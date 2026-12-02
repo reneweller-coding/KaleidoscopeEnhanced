@@ -4770,6 +4770,10 @@ std::vector<OsdItem> GLwidget::osdRootItems()
         { return RenderPipeline::hdrBuffersSetting(); },
                        []( bool b )
         { RenderPipeline::setHdrBuffers( b ); } ),
+            osdToggle( S_OSD_MOD, []
+        { return RenderPipeline::modulation(); },
+                       []( bool b )
+        { RenderPipeline::setModulation( b ); } ),
             osdToggle( S_OSD_NOWPLAYING, [this]
         { return nowPlayingEnabled(); },
                        [this]( bool b )

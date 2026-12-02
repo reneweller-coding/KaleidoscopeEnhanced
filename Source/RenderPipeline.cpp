@@ -465,6 +465,8 @@ QList<QPair<QString, QVariant>> RenderPipeline::lookSettings()
         { "latencyLead", M_LatencyLead },
         { "pictureGuard", M_PictureGuard },
         { "hdrBuffers", M_HdrBuffers },
+        { "modulation", EffectShader::M_ModOn },
+        { "modAmount", EffectShader::M_ModUser },
         { "stereoMode", M_StereoMode },
         { "stereoDepth", M_StereoDepth },
         { "renderScale", M_RenderScale },

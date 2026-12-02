@@ -541,6 +541,12 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     }
     m_fakePulse *= expf( -dt / 0.5f );
     audio_fx.dropPulse = std::max( audio_fx.dropPulse, m_fakePulse );
+    // The hit rises like every other visible envelope, over about 150 ms, never in one frame (02.12.2026): the
+    // analyser sets it to 1 at once, and 63 shaders light with it -- AnglerfishAbyss' lamp went 3.5 times as bright
+    // in a single frame, in Ambient on a drop the detector merely thought it heard.  The cut on the drop is the
+    // drop counter's, not this pulse's.
+    m_dropSmooth = slewToward( m_dropSmooth, audio_fx.dropPulse, 7.0f, dt );
+    audio_fx.dropPulse = m_dropSmooth;
 
     // ---- Virtual camera (global "Regie" layer, applied in the present
     // pass): micro drift keeps every effect subtly "filmed"; the downbeat

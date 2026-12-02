@@ -751,6 +751,18 @@ public:
      * @param on  On or off. (in)
      **/
     static void setPictureGuard( bool on ) { M_PictureGuard = on; }
+    /**  Whether the modulation is on (Modulation.h; ini modulation, default on).
+     *
+     * @return
+     *   True when it is on.
+     **/
+    static bool modulation() { return EffectShader::M_ModOn; }
+    /**  Switches the modulation (the menu): the knobs at once; the constants of a scene not yet compiled at the
+     * next start (a program is built with or without them).
+     *
+     * @param on  On or off. (in)
+     **/
+    static void setModulation( bool on ) { EffectShader::M_ModOn = on; }
     /**  The guard's mode from its inputs (guardMode() passes this run's; the self test its own).
      *
      * @param env       The value of KALEIDO_GUARD (0/off, 1/on, log; empty = not set). (in)

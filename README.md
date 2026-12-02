@@ -701,15 +701,17 @@ Since 02.12.2026 the knobs that can move without a jump, and a few of each shade
 a fold, a thickness), are moved while the scene runs -- the way a synthesiser's LFOs and envelopes move a sound. The
 sources: slow sines and drifts, the music's swell, energy, brightness and key, and systems with more dimensions whose
 channels move together -- a Lorenz and a Thomas attractor, a point on a torus knot, four coupled oscillators that fall
-into step when the music grows intense, a double-well oscillator, a point wandering over a sphere. Each appearance
+into step when the music grows intense, a double-well oscillator, a point wandering over a sphere -- and the piece's
+form, a new pose for every section of the music, glided into over some ten seconds. Each appearance
 wires one to three targets (more in the wild genres) and fades them in over its first ten seconds.
 
 Nothing jumps: before anything moves, the program reads the shader and follows each knob and each number through it.
 Whatever reaches a step (a count, a variant, a loop), a switch that is the same for the whole picture, or a product
 with a clock (a speed) stays fixed; the knobs of the walking chain labs and of the 3D scenes stay as they were. The
 genre presets set how much and how fast (`modAmount`, `modRate` on the preset; Ambient moves little and slowly,
-Psychedelic most). `modulation=false` in `kaleidoscope_settings.ini` switches it off, `modAmount=0.5` halves it (up to
-2); `KALEIDO_MOD=0` or `=<amount>` does the same for one run, `KALEIDO_MOD_LOG=1` logs each scene's wiring (`MOD ...`
+Psychedelic most). The menu (Picture & overlays: *Modulation of the scenes*) and the Setup tool (*Modulation*) switch
+it; the moving constants follow at the next start. `modulation=false` in `kaleidoscope_settings.ini` switches it off,
+`modAmount=0.5` halves it (up to 2); `KALEIDO_MOD=0` or `=<amount>` does the same for one run, `KALEIDO_MOD_LOG=1` logs each scene's wiring (`MOD ...`
 lines). Comparison runs with a frozen clock never modulate. The shaders with moving numbers are written to
 `cache\modsrc` on their first use. Details: docs/engine-internals.md, section (74).
 

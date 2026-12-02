@@ -451,6 +451,9 @@ enum StrIdE
     S_OSD_HDR,
     S_WR_HDR,
     S_SETUP_HDR,
+    // The modulation (02.12.2026, Modulation.h).
+    S_OSD_MOD,
+    S_SETUP_MOD,
 
     S_COUNT
 };

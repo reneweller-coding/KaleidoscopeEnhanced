@@ -420,6 +420,9 @@ const char *kDE[S_COUNT] = {
     /* S_SETUP_HDR */
     "16-Bit-Zwischenbilder: Licht über Weiß bleibt für das Leuchten erhalten (0,1–0,4 ms je Bild, etwa 330 MB "
     "Grafikspeicher)",
+    /* S_OSD_MOD */ "Modulation der Szenen (Konstanten ab dem nächsten Start)",
+    /* S_SETUP_MOD */
+    "Modulation: Regler und Zahlen der Szenen bewegen sich stetig mit langsamen Modulatoren und der Musik",
 };
 
 /** The English texts, in the same order as kDE. */
@@ -817,6 +820,8 @@ const char *kEN[S_COUNT] = {
     /* S_SETUP_HDR */
     "16-bit intermediates: light above white survives into the glow (0.1–0.4 ms a frame, about 330 MB of GPU "
     "memory)",
+    /* S_OSD_MOD */ "Modulation of the scenes (constants from the next start)",
+    /* S_SETUP_MOD */ "Modulation: the scenes' knobs and numbers move continuously with slow modulators and the music",
 };
 
 } // namespace

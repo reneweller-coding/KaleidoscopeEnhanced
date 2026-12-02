@@ -274,6 +274,7 @@ private:
     float m_barShow = 0.f;    ///< The bar phase the shaders see: glides toward the counted bar (glideClock()).
     float m_motionS = 0.f;    ///< The motion term of the rotation's and the advance's speed, smoothed (0.35 s).
     float m_advRateS = 0.f;   ///< audioAdvance's speed, smoothed (0.35 s): a surge, not a jerk.
+    float m_dropSmooth = 0.f; ///< The drop pulse as the shaders see it: rises over ~150 ms (slewToward, 7/s).
     float m_phraseShow = 0.f; ///< The phrase phase the shaders see: glides toward m_phrasePos, runs on without tempo.
     float m_phraseSecsLeft = 0.f; ///< Seconds to the next 8-bar boundary (0 = tempo unknown).
 

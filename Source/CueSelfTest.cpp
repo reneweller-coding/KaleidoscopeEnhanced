@@ -1913,6 +1913,7 @@ void modulationChecks()
             m.centroid = 0.5f + 0.3f * std::sin( t * 0.05f );
             m.chromaHue = 0.3f * t * 0.01f + ( ( i / 6000 ) % 2 ? 2.f : 0.f ); // the key jumps; its circle may not
             m.presence = ( i / 30000 ) % 5 == 4 ? 0.f : 1.f;
+            m.section = i / 1200 + ( i / 7000 ) * 3; // a new section every 20 s, now and then several at once
             b.step( dt, m );
             for ( int fam = 0; fam < modulation::FAMILY_COUNT; ++fam )
                 for ( int c = 0; c < modulation::channelsOf( fam ); ++c )

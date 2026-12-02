@@ -352,6 +352,8 @@ void SetupWindow::buildContent()
     f_start->addRow( QString(), m_strictLight );
     m_hdrBuffers = new QCheckBox( uiString( S_SETUP_HDR ) );
     f_start->addRow( QString(), m_hdrBuffers );
+    m_modulation = new QCheckBox( uiString( S_SETUP_MOD ) );
+    f_start->addRow( QString(), m_modulation );
 
     // Photo source. Empty means "whatever the preset says", which is the
     // bundled Images folder -- deliberately NOT a path written into the presets,
@@ -588,6 +590,7 @@ void SetupWindow::loadFromIni()
     m_idleDisplayOff->setChecked( s.value( "idleDisplayOff", false ).toBool() );
     m_strictLight->setChecked( s.value( "lightProtectionStrict", false ).toBool() );
     m_hdrBuffers->setChecked( s.value( "hdrBuffers", true ).toBool() ); // RenderPipeline::DefaultHdrBuffers
+    m_modulation->setChecked( s.value( "modulation", true ).toBool() );  // EffectShader::M_ModOn in the show
     m_imageDir->setText( s.value( "imageDirectory", QString() ).toString() );
 
     m_lyricsMode->setCurrentIndex( qBound( 0, s.value( "lyricsMode", 2 ).toInt(), 2 ) );
@@ -654,6 +657,7 @@ void SetupWindow::saveToIni()
     s.setValue( "idleDisplayOff", m_idleDisplayOff->isChecked() );
     s.setValue( "lightProtectionStrict", m_strictLight->isChecked() );
     s.setValue( "hdrBuffers", m_hdrBuffers->isChecked() );
+    s.setValue( "modulation", m_modulation->isChecked() );
     s.setValue( "imageDirectory", m_imageDir->text().trimmed() );
 
     s.setValue( "lyricsMode", m_lyricsMode->currentIndex() );

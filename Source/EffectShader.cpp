@@ -3988,6 +3988,7 @@ void EffectShader::applyModulation( const AudioFeatures &f )
     m.centroid = f.spectralCentroid;
     m.chromaHue = f.chromaHue;
     m.presence = f.musicPresence;
+    m.section = f.sectionCount;
     m_modBank.step( std::max( 0.f, now - m_modLastT ), m );
     m_modLastT = now;
     if ( m_modProg != m_shProgId )

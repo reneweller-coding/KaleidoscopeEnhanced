@@ -13,8 +13,8 @@
  *  drift of incommensurate sines run systems of more dimensions whose channels move together -- a Lorenz and a Thomas
  *  attractor (chaotic, never repeating, never jumping), a point running along a torus knot, four coupled Kuramoto
  *  oscillators that fall into step when the music grows intense and drift apart when it calms, a driven Duffing
- *  oscillator rocking between two wells, a point wandering over a sphere, and the music itself (its swell, its
- *  energy, its brightness, the circle of its key).
+ *  oscillator rocking between two wells, a point wandering over a sphere, the music itself (its swell, its energy,
+ *  its brightness, the circle of its key), and the piece's form: a new pose for every section, glided into.
  *
  *  Every output is continuous by construction: the systems integrate (the music changes their speed and their
  *  parameters, never their state), the music's own channels are smoothed and slew-limited.  Outputs lie in -1..1.
@@ -47,6 +47,7 @@ struct MusicIn
     float centroid = 0.5f; ///< brightness of the sound
     float chromaHue = 0.f; ///< the key's hue (radians, continuous)
     float presence = 1.f;  ///< music playing (the gate)
+    int   section = 0;     ///< the section counter (a new section of the piece: a new pose for SECTION)
 };
 
 /** The modulator families. */
@@ -62,6 +63,7 @@ enum FamilyE
     SPHERE,   ///< a point wandering over the unit sphere (x, y, z)
     MUSIC,    ///< swell, energy, brightness, smoothed
     CHROMA,   ///< the key's hue as a point on a circle (cos, sin)
+    SECTION,  ///< a pose per section of the piece, reached over ~10 s by a critically damped spring (x, y, z)
     FAMILY_COUNT
 };
 
@@ -74,7 +76,7 @@ enum FamilyE
  **/
 inline int channelsOf( int f )
 {
-    static const int N[FAMILY_COUNT] = { 3, 3, 3, 3, 3, 4, 2, 3, 3, 2 };
+    static const int N[FAMILY_COUNT] = { 3, 3, 3, 3, 3, 4, 2, 3, 3, 2, 3 };
     return f >= 0 && f < FAMILY_COUNT ? N[f] : 0;
 }
 /**  A family's name (logs, the table).
@@ -86,8 +88,8 @@ inline int channelsOf( int f )
  **/
 inline const char *familyName( int f )
 {
-    static const char *N[FAMILY_COUNT] = { "lfo",      "drift",   "lorenz", "thomas", "knot",
-                                           "kuramoto", "duffing", "sphere", "music",  "chroma" };
+    static const char *N[FAMILY_COUNT] = { "lfo",      "drift",   "lorenz", "thomas", "knot",   "kuramoto",
+                                           "duffing",  "sphere",  "music",  "chroma", "section" };
     return f >= 0 && f < FAMILY_COUNT ? N[f] : "?";
 }
 
@@ -183,7 +185,12 @@ public:
         m_sy = r * std::sin( a );
         m_sz = z;
         for ( int k = 0; k < 3; ++k )
+        {
             m_spPh[k] = m_rng.next();
+            m_secX[k] = m_secT[k] = m_rng.in( -0.8f, 0.8f );
+            m_secV[k] = 0.f;
+        }
+        m_secLast = -1;
         m_first = true;
     }
 
@@ -288,6 +295,30 @@ public:
             m_sy /= l;
             m_sz /= l;
         }
+        // the piece's sections: each new one a new pose, reached by a critically damped spring (no overshoot, no
+        // jump; about 10 s at the normal pace, never a step in the velocity either)
+        {
+            if ( m_secLast < 0 )
+                m_secLast = m.section;
+            if ( m.section != m_secLast )
+            {
+                m_secLast = m.section;
+                for ( int k = 0; k < 3; ++k )
+                    m_secT[k] = m_rng.in( -0.9f, 0.9f );
+            }
+            const float w = 6.2831853f / 10.f;
+            float       t = h;
+            while ( t > 0.f )
+            {
+                const float s = std::min( t, 0.02f );
+                for ( int k = 0; k < 3; ++k )
+                {
+                    m_secV[k] += s * ( w * w * ( m_secT[k] - m_secX[k] ) - 2.f * w * m_secV[k] );
+                    m_secX[k] += s * m_secV[k];
+                }
+                t -= s;
+            }
+        }
         // the music's own channels: centred, then slew-limited (at most a third of the range a second)
         {
             const float target[3] = { soft( ( m_sw - 0.2f ) * 4.f ), 2.f * m_ar - 1.f, 2.f * m_ce - 1.f };
@@ -344,6 +375,8 @@ public:
             return c == 0 ? m_sx : c == 1 ? m_sy : m_sz;
         case MUSIC:
             return m_mu[c % 3];
+        case SECTION:
+            return std::clamp( m_secX[c % 3], -1.f, 1.f );
         case CHROMA:
         {
             const float l = std::sqrt( m_cc * m_cc + m_cs * m_cs );
@@ -456,6 +489,8 @@ private:
     float m_dx = 1.f, m_dv = 0.f, m_dPh = 0.f;                                       ///< Duffing state.
     float m_sx = 0.f, m_sy = 0.f, m_sz = 1.f, m_spPh[3] = {};                        ///< The sphere walker.
     float m_mu[3] = {};                                                              ///< The music's channels.
+    float m_secX[3] = {}, m_secV[3] = {}, m_secT[3] = {}; ///< The section pose: position, velocity, target.
+    int   m_secLast = -1;                                 ///< The section counter at the last step.
 };
 
 /** One modulated target. */
@@ -491,7 +526,7 @@ struct Patch
         n = std::clamp( n, 1, std::min( 5, knobs + consts ) );
         // one family drives most targets, channel by channel (a coherent motion: an attractor moves three knobs as
         // one point in space); a second may take the rest
-        static const float W[FAMILY_COUNT] = { 1.f, 1.4f, 1.3f, 1.1f, 1.1f, 1.f, 0.8f, 1.2f, 0.7f, 0.4f };
+        static const float W[FAMILY_COUNT] = { 1.f, 1.4f, 1.3f, 1.1f, 1.1f, 1.f, 0.8f, 1.2f, 0.7f, 0.4f, 1.1f };
         auto pick = [&]()
         {
             float sum = 0.f;

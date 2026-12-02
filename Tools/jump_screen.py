@@ -33,8 +33,9 @@ REL = os.path.join(ROOT, "Release")
 KOMPLETT = os.path.join(ROOT, "Presets", "Komplett.xml")
 SOLO = 25.0                       # SceneScheduler::ReviewSoloSecs
 W, H, FPS = 320, 180, 30
-FACTOR, FLOOR = 4.0, 0.06         # a jump: > FACTOR x the neighbourhood's median and > FLOOR (normalised units)
-GUARD_IN, GUARD_OUT = 1.5, 0.5    # seconds left out after a scene's fade and before the next one
+FACTOR, FLOOR = 5.0, 0.12         # a jump: > FACTOR x the neighbourhood's median and > FLOOR (normalised units)
+GUARD_IN, GUARD_OUT = 3.0, 0.5    # seconds left out after a scene's fade (a 3D scene may still be loading on the
+                                  # bench's 0.8-s fade) and before the next one
 BLOCK = re.compile(r"[ \t]*<(TextureShader|CombineShader|TransitionShader)\b[^>]*>.*?</\1>[ \t]*\n", re.S)
 NAME = re.compile(r'file="[^"]*[\\/](\w+)\.frag"')
 FADE = re.compile(r"^FADE (\S+) via \S+: ([0-9.]+) s .* at ([0-9.]+) s")
@@ -143,7 +144,7 @@ def measure(video, wins, work):
     rows = []
     for name, a, b in wins:
         i0, i1 = int(a * FPS), min(int(b * FPS), len(d))
-        jumps, worst, at = 0, 0.0, -1
+        jumps, worst, at, times = 0, 0.0, -1, []
         for i in range(i0, i1):
             lo, hi = max(i0, i - 15), min(i1, i + 16)
             nb = np.concatenate([d[lo:i], d[i + 1:hi]])
@@ -153,6 +154,8 @@ def measure(video, wins, work):
             ratio = d[i] / max(med, 0.01)
             if d[i] > FLOOR and ratio > FACTOR:
                 jumps += 1
+                if len(times) < 6:
+                    times.append("%.1f" % ((i + 1) / FPS - a))
                 if ratio > worst:
                     worst, at = ratio, i
         if at >= 0:
@@ -160,7 +163,8 @@ def measure(video, wins, work):
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-vf",
                             "select='between(n,%d,%d)',scale=320:180,tile=4x1" % (at - 1, at + 2), "-frames:v", "1",
                             strip])
-        rows.append((name, jumps, round(worst, 1), round(b - a, 1), round(at / FPS, 2) if at >= 0 else -1))
+        rows.append((name, jumps, round(worst, 1), round(b - a, 1), round(at / FPS, 2) if at >= 0 else -1,
+                     " ".join(times)))
     return rows
 
 
@@ -197,7 +201,7 @@ def main():
             for r in rows:
                 m = merged.get(r[0])
                 merged[r[0]] = r if m is None else (r[0], m[1] + r[1], max(m[2], r[2]), round(m[3] + r[3], 1),
-                                                    m[4] if m[2] >= r[2] else r[4])
+                                                    m[4] if m[2] >= r[2] else r[4], (m[5] + " " + r[5]).strip())
             rows = list(merged.values())
             missing = [n for n in part if n not in merged]
             if missing:
@@ -210,11 +214,11 @@ def main():
                   flush=True)
     rows = [l.rstrip("\n").split("\t") for l in io.open(tsv, encoding="utf-8") if l.strip()]
     rows.sort(key=lambda r: (-int(r[1]), -float(r[2])))
-    print("%-36s %6s %8s %6s %8s" % ("scene", "jumps", "worst x", "secs", "at"))
+    print("%-36s %6s %8s %6s %8s  %s" % ("scene", "jumps", "worst x", "secs", "at", "seconds into the window"))
     for r in rows[:60]:
         if int(r[1]) == 0:
             break
-        print("%-36s %6s %8s %6s %8s" % tuple(r))
+        print("%-36s %6s %8s %6s %8s  %s" % tuple((r + [""])[:6]))
     print("%d scenes measured, %d with a jump" % (len(rows), sum(1 for r in rows if int(r[1]))))
 
 

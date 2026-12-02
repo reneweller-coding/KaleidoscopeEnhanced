@@ -13988,6 +13988,7 @@ All run together for each appearance (a few hundred flops a frame) and each outp
 | sphere | 3 | a point wandering over the unit sphere, turned about an axis that drifts itself |
 | music | 3 | swell, energy, brightness -- smoothed (2-4 s) and slew-limited (a third of the range a second) |
 | chroma | 2 | the key's hue as a point on a circle (cos, sin), smoothed 3 s; a wandering key shrinks it to its centre |
+| section | 3 | the piece's form: every new section (the analyser's section counter) a new pose, reached over about 10 s by a critically damped spring -- no overshoot, no step even in the velocity (added later that night) |
 
 **Continuity by construction**: the systems integrate (Runge-Kutta for the attractors, small steps), the music changes
 their speed and their parameters (rho, damping, coupling, drive), never their state; every phase wraps only after a
@@ -14060,3 +14061,27 @@ Now the advance's rate and the motion term of both rates pass a one-pole low-pas
 beat (a 2-Hz pulse keeps about a fifth of its depth through the filter, and the rotation's in-tempo breath is meant).
 2,210 shaders read `audioAdvance`, 1,749 `audioPhase`; the mean speeds stay (0.0373 -> 0.0371 per second).
 `Tools/analyzer_regress.py` unchanged (its baseline has no column for the clocks' speed).
+
+## 02.12.2026 (76): the drop's pulse rises like every other light, and a switch for the modulation
+
+**The drop pulse.**  The analyser sets `dropPulse` to 1 in the block a drop is detected and lets it decay over 1.5 s;
+the conditioner handed it on as it was, so the 63 shaders that light with `audioDrop` jumped in one frame -- against
+the rule every other visible envelope keeps (a rise to full in no less than about 150 ms).  The jump screening found
+it in AnglerfishAbyss (Scene3D), whose lamp burns `( 1 + 2.5 x audioDrop )` times as bright: in Ambient, on a drop the
+detector merely thought it heard, the lamp flared in a single frame.  `audio_fx.dropPulse` now rises at 7 a second
+(`m_dropSmooth`, `slewToward()`, the rate of the kick's envelope); its tail is the analyser's.  The cut on a drop is
+the drop counter's and stays instant; the letterbox and the camera (off with calmMotion) see the pulse ~70 ms later.
+`Tools/analyzer_regress.py`: as the baseline (3 of 3 drops seen).
+
+**The switch.**  The modulation can be switched in the menu (Picture & overlays: *Modulation of the scenes*) and in
+the Setup tool (*Modulation*), stored as `modulation` in `kaleidoscope_settings.ini` (and `modAmount` with the other
+look settings).  From the menu the knobs follow at once; a scene's moving constants exist only in a program compiled
+with them, so switching them on or off takes the next start for every scene already built.
+
+**The jump screening, calibrated.**  The first full run (factor 4, floor 0.06, 1.5 s after the bench's 0.8-s fade)
+flagged every second scene: a Scene3D scene can still be loading when the bench's short fade ends and pops in a few
+tenths later (BorromeanRingsOrbit, CathedralGlass -- in a show its fade is 8 s and the pop falls into it), and a
+nearly still scene's tiny change is many times its neighbourhood's.  Now: factor 5, floor 0.12, 3 s after the fade,
+the jump times per scene in the table.  What remains is mostly thin, high-contrast patterns (rays, tiles) whose
+in-tempo speed breath moves many pixels at once, and a few real pops (AuroraVeil when the music starts,
+AnglerfishAbyss' lamp, AbyssalLuminescence's glow).
