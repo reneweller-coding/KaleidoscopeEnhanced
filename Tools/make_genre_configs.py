@@ -102,6 +102,23 @@ SCENE_FADE_MIN = {
     "Downtempo": 6,
 }
 
+# The modulation's character per genre (Modulation.h, docs/engine-internals.md (74)), written as modAmount and modRate:
+# how much of their range the scenes' free knobs and constants move (1 normal; up to 2) and how fast the modulators
+# run (1 normal).  The calm genres move little and slowly, the wild ones more and faster; Cinematic keeps the photo
+# recognisable.  (The user asked for it on 02.12.2026: "modulation like in a synthesiser, also of the shaders'
+# constants, wherever it makes sense -- and always continuous".)  Komplett and Allround keep 1 / 1.
+MODULATION = {
+    "Ambient": (0.7, 0.55),
+    "SpaceAmbient": (0.75, 0.5),
+    "Downtempo": (0.85, 0.7),
+    "Cinematic": (0.6, 0.6),
+    "Noir": (0.7, 0.7),
+    "Electronic": (1.1, 1.2),
+    "Club": (1.1, 1.3),
+    "Psychedelic": (1.4, 1.1),
+    "Psytrance": (1.25, 1.4),
+}
+
 # (name, scene rule, hidden [, FX/transition rule])
 # SpaceAmbient selects its SCENES by the curated `space` tag, but no FX or
 # transition carries that tag -- filtering overlays by it would leave the
@@ -555,6 +572,8 @@ for entry in GENRES:
         tim += ' labShare="%.2f"' % LAB_SHARE[name]
     if name in BUILD_UP_NEW:
         tim += ' buildUp="new"'
+    if name in MODULATION:
+        tim += ' modAmount="%.2f" modRate="%.2f"' % MODULATION[name]
     out = ['<?xml version="1.0" encoding="utf-8" ?>',
            '<configuration ImageDirectory="%s" ConfigurationName="%s"%s%s >'
            % (IMAGE_DIR, name, hid, tim),

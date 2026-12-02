@@ -357,6 +357,16 @@ public:
     {
         m_scheduler.setSceneFadeMin( secs );
     }
+    /**  The preset's character of the modulation (preset attributes modAmount, modRate; Modulation.h).
+     *
+     * @param amount  How much: 0 none, 1 normal, up to 2. (in)
+     * @param rate    How fast: 1 normal, 0.5 half as fast. (in)
+     **/
+    void setModulation( float amount, float rate )
+    {
+        m_modAmount = amount < 0.f ? 0.f : ( amount > 2.f ? 2.f : amount );
+        m_modRate = rate < 0.1f ? 0.1f : ( rate > 3.f ? 3.f : rate );
+    }
     /**  The walking chain labs' share of the screen time (preset attribute labShare); see
      * SceneScheduler::setLabShare().
      *
@@ -2200,6 +2210,8 @@ private:
     QString      m_photoActPath;     ///< The photo on screen (m_actTex), as far as known.
     QString      m_photoNextPath;    ///< The photo uploaded into m_nextTex.
     float        m_calibPhase = 0.f; ///< calibState(): the last conditioned beat phase.
+    float        m_modAmount = 1.f;  ///< The preset's amount of modulation (setModulation()).
+    float        m_modRate = 1.f;    ///< The preset's speed of modulation (setModulation()).
     float        m_calibKick = 0.f;  ///< calibState(): the last conditioned kick.
     // Audio-Konditionierung (Envelopes, Slews, integrierte Phasen, Beat-PLL,
     // virtuelle Kamera, Zeit-Regie): komplett in AudioConditioner gekapselt.

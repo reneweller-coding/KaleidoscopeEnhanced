@@ -13888,3 +13888,153 @@ Open:
 - Other scenes that rotate a body through the projection's pole or the camera may cut the same way; a screening of the
   calm presets with `Tools/frame_spikes.py` would find them (not run).
 - The trembling the user saw is not identified; with photos back, to be asked again by scene name.
+
+## 02.12.2026 (74): modulation -- the knobs and the shaders' own numbers move, and nothing jumps
+
+The user, at night, after the calm presets: synthesisers move their values with LFOs, envelopes and other functions;
+would modulating the shaders' knobs -- and the numbers that are still fixed in the shaders -- not widen what the
+visualiser can show?  Build it, also the constants, wherever it makes sense and gives something interesting; more-
+dimensional modulators beyond the classic ones are welcome; **always continuous**.
+
+The state before: 9,635 `<float>` knobs in Komplett.xml, each rolled once per appearance and then held (in Ambient a
+walking lab holds them 6-15 minutes); 2,594 formulas, of which some 2,300 only turn the hue.  Nothing moved a scene's
+shape in time except its own code.
+
+### Two parts
+
+- **`Source/ShaderModScan.h`** reads a fragment shader and says, for a knob or a float literal, what it may do:
+  `cont` (free), `disc` (reaches a step or a switch), `time` (multiplied with a growing clock), `unused`.  It also picks
+  up to six literals per shader worth moving and rewrites the source with `uniform float kmodC_[n]` -- each chosen
+  literal `c` becomes `(c*(1.0+kmodC_[i]))`, so at 0 the shader is the one it was.
+- **`Source/Modulation.h`**: the modulators (`Bank`) and the wiring of one appearance (`Patch`).
+
+`EffectShader` joins them: `prepareModulation()` (once per shader, called from `fragmentFile()`, so the background
+build compiles the rewritten file) and `applyModulation()` (every frame, after the knobs are uploaded and before the
+formulas).  `RenderPipeline` reads the switches and hands each frame the drawing preset's character; `Configuration`
+reads `modAmount` and `modRate` from the preset.
+
+### The scan
+
+A lexer and a token-level data flow, not a compiler.  Each value (a knob's name, a literal's token) is followed through
+assignments, declarations, function parameters, return values, out-parameters and globals to a fixpoint; then every
+place it is read is judged:
+
+- **a step**: an argument of `floor`, `ceil`, `round`, `trunc`, `int()`, `step`, `sign`, an array index, a `for` or
+  `while` header;
+- **a comparison** (`<`, `>`, `==` ... in a branch, a ternary's condition, a loop bound);
+- **a product with a clock**: a factor (or divisor, or a `mod`/`pow`/`atan` argument) beside anything reached by
+  `sceneTime`, `time`, `audioAdvance`, `sceneAdvance`, `audioHarmAdvance`, `audioPhase`, `audioRotPhase`,
+  `audioChromaHue` (unwrapped) or `audioSectionAge`.
+
+Three refinements decide whether the scan is useful or merely safe:
+
+1. **A comparison or a step of something that differs from pixel to pixel draws an edge**, and the value moves the
+   edge -- a silhouette, a ray's hit test, a cell wall: continuous.  Only one that is the same for the whole frame
+   switches the frame.  Without this every ray-marched scene would be frozen (everything reaches `if ( d < eps )`).
+   "Per pixel" is the taint of `gl_FragCoord` (and the `in` variables), spread *without* entering functions through
+   parameters: under-approximated, so a doubtful comparison counts as a switch.
+2. **A clock stops growing inside a bounded call** (`sin`, `cos`, `fract`, `mod`, `clamp`, `smoothstep`, `tanh`,
+   `atan`, `normalize`, `texture` ...): a camera circling with `cos( 0.03 * sceneTime )` is a bounded path, and a
+   knob multiplied with it is free.  Inside such a call the clock still counts (`sin( sceneTime * k )` is `time`).
+   The shared noise, hash, fbm and colour helpers count as bounded too (a camera that flies through a noise field
+   with the clock gives a bounded density).
+3. **Calls count by their site.**  Each function's parameters are summarised once (`m_reach`: does parameter p reach
+   the result; a separate table for a clock, which stops at bounded calls), and a call's result carries a value only
+   if the value reaches it without parameters (globals, literals) or through an argument *at this site* whose
+   parameter reaches the result.  Before this, FlatTorusUnfold's distance function, called once with the camera and
+   once with the ray, made the camera's inside/outside test look per-pixel, and the clock that turns the torus
+   reached every colour through `rot2( rot.x )`.  A global written from a parameter (`gTh = ...` in `torusD`) is the
+   one side channel: its readers' results then count at every site.
+
+FlatTorusUnfold, the user's scene of that night, as the test that pins this: `gridP` -> `disc` (`floor( 3.0 + 6.0 *
+gridP )`), `thickP` -> `disc` (`torusD( ro, rot, th ) < 0.0` decides for the whole frame whether the ray starts in the
+sheet), `photoP` -> `cont`; of its literals the speeds (`0.03 * sceneTime`, `0.25 * audioPhase`) are `time`, the camera
+distance `5.2` is `disc` (it moves the camera into the sheet), the focal length `1.7` is free.
+
+**Its limits.**  The flow is per variable, not per component: PigmentNebulaKaleido's `cloud()` returns
+`vec4( d, 0.0, q.xy )`, and because `q.z` grows with the flight, the whole result counts as growing -- its density knob
+stays fixed although it would be free.  The errors all lean towards "fixed".  Overloaded functions share one
+summary (the last definition's parameters).
+
+**Picking constants.**  Candidates are float literals in a scene's own functions -- not in the shared helpers (hash,
+noise, fbm, colour conversion, the photo look-ups, the finish, the rhythm clocks), not in `const` declarations or
+file-scope initialisers, not epsilons (< 0.02), not >= 100, not the structural 0.5, 1, 2 and the pi family, not luma
+weights, not values with more than four decimals (a hash's).  Each is scored: 3 a factor of a per-pixel coordinate
+(a frequency, a zoom), 2 an argument beside one (a smoothstep edge, a mix), 1 anything else; +0.25 in `main()`; -1.5
+for a comparison's operand (a cut-off), -1 for the step of an accumulator (`t += 2.5 * eps`).  Only scores above 1
+are taken, at most six, at most two per statement.  Judging a literal follows it through the whole source, so the
+candidates are ranked cheaply first (a per-pixel statement, `main()`) and only the first 24 are judged.
+
+**Cost**, measured over the 2,444 non-lab entries of Komplett: 8.8 s in all, 3.6 ms on average, 65 ms at most
+(Chain3DPolarTunnelBoxes); before the cap of 24, 93 s with outliers of 0.3-0.7 s in the Chain* scenes (the walking
+labs, which are excluded anyway, took up to 24 s).  Each shader is scanned once: the verdict goes beside the rewritten
+source (`cache\modsrc\<path>.scan`, keyed by an FNV hash of the source and the scan's revision), and a later start
+reads it.  Yield: 2,402 of 2,444 shaders get moving constants (13,772 slots); of 5,177 knobs 1,967 are free, 2,259
+step or switch, 344 multiply a clock, 607 are not read.
+
+### The modulators
+
+All run together for each appearance (a few hundred flops a frame) and each output lies in -1..1:
+
+| family | channels | what moves |
+|---|---|---|
+| lfo | 3 | sines of 28-80 s |
+| drift | 3 | three incommensurate sines each (41, 67, 109 s, jittered): never the same within hours |
+| lorenz | 3 | the Lorenz attractor, one loop in about 30 s, a wing change every few minutes; rho 24..32 with the energy |
+| thomas | 3 | Thomas' cyclically symmetric attractor; its damping eases towards order in calm music |
+| knot | 3 | a point on a (2,3), (3,4) or (3,5) torus knot, one turn in 90-160 s |
+| kuramoto | 4 | four coupled phase oscillators (30-75 s); coupling from below the critical (each its own way) to four times above it (one step) with the energy |
+| duffing | 2 | a driven double-well oscillator (position, velocity); the swell pushes it over the hill |
+| sphere | 3 | a point wandering over the unit sphere, turned about an axis that drifts itself |
+| music | 3 | swell, energy, brightness -- smoothed (2-4 s) and slew-limited (a third of the range a second) |
+| chroma | 2 | the key's hue as a point on a circle (cos, sin), smoothed 3 s; a wandering key shrinks it to its centre |
+
+**Continuity by construction**: the systems integrate (Runge-Kutta for the attractors, small steps), the music changes
+their speed and their parameters (rho, damping, coupling, drive), never their state; every phase wraps only after a
+whole turn.  The pace of everything is `modRate x (0.55 + 0.9 x energy) x (0.35 + 0.65 x presence)`: calm music slows
+the modulators, silence nearly stops them.  The seed comes from the hash that already seeds the scene's clocks
+(`resetParameters()`), never from `rand()` -- an extra draw would shift every later roll of the scene.
+
+### The wiring
+
+On an appearance's first frame `Patch::wire()` takes 1-5 targets (about `(1.2..3.5) x amount`), knobs and constant
+slots mixed; one family drives most of them channel by channel -- an attractor moves three targets as one point in
+space -- and in a third of the appearances a second family takes the rest.  Depth: a knob moves 28-65 % of half its
+range around its rolled value (clamped to the range), a constant 10-28 % of itself; both scale with the amount (a
+first try with 22-60 % and 7-23 % read as too shy on the stills of the comparison below).  The
+routes fade in over 8-14 s, from the first second (a smoothstep), so nothing pops in; a knob a formula drives, the
+audio-scaled `power`, the knobs of the walking labs and of the 3D scenes are never routed.
+
+The character per preset (`Tools/make_genre_configs.py`, `MODULATION`): Ambient 0.70 / 0.55, SpaceAmbient 0.75 / 0.50,
+Downtempo 0.85 / 0.70, Cinematic 0.60 / 0.60, Noir 0.70 / 0.70, Electronic 1.10 / 1.20, Club 1.10 / 1.30, Psychedelic
+1.40 / 1.10, Psytrance 1.25 / 1.40 (amount / rate); Komplett and Allround 1 / 1.  Like the calm fade floor, the
+values are set every frame by the pipeline that draws (each preset has its own).
+
+**Switches**: ini `modulation` (default true), `modAmount` (0..2, default 1); `KALEIDO_MOD=0` off, `=<amount>` for one
+run; `KALEIDO_MOD_LOG=1` (and every `KALEIDO_SEED` run) logs `MOD <scene>: <routes>`.  A frozen comparison run
+(`KALEIDO_FREEZE_TIME`) never modulates and compiles the original sources, so the snapshot baselines stay valid; the
+editor and the tools have it off.
+
+### Checks
+
+- **Self test** (`Kaleidoscope.exe -q`, `modulationChecks()`): eleven snippets for the knob classes (a step, a clock
+  product direct and through a variable, an offset to a moving phase, a frame-wide and a per-pixel comparison, a
+  function that steps its parameter, a loop bound, a bounded camera path, a clock's period, an unread knob); the
+  literal candidates and their ranking, the rewrite; FlatTorusUnfold's three knobs; two hours of every modulator at
+  60 frames a second with made-up music (finite, within -1..1, the largest step a frame under 0.02 -- the whole range
+  in 1.7 s at the fastest -- and each moving 0.01-0.25 a second); the Kuramoto order 0.44 in calm, 0.99 in intense
+  music; the patch's bounds and its fade-in.  The first run found three faults: the Lorenz and the Duffing systems
+  crossed their whole range in about a second at a wing change (slowed to half), and the coupling of the oscillators
+  was four times what it should be (a sum instead of a mean: they were in step even in calm music).
+- **Every shader compiles rewritten**: `KALEIDO_COMPILE_ALL=1 KALEIDO_MOD=1 Kaleidoscope.exe -c Komplett -l` --
+  2,690 scenes, 30 overlays, 217 transitions, not one error in the log (4 minutes, the scans included).
+- **With against without** (the night's `mod_clips.py`: two 60-s exports of the same seed, the same photo and 60 s of
+  Ironic, KALEIDO_MOD 1 and 0, 23 scenes of Ambient's catalogue): frames that change more than four times as much as
+  the 30 around them 526 without, 501 with -- the modulation adds no jump; 18 of the 23 differ visibly (the three
+  Scene3D scenes, PigmentNebulaKaleido with no free target, and ChainWarpQuasi, whose moving constants sit in the
+  relief and neon looks while the roll showed the photo, do not).  A sheet of frames at 12-59 s, with and without,
+  showed the effect as too shy; the depths were raised (above).
+- **`Tools/jump_screen.py <preset>`** screens a preset's scenes for jumps on the review bench (alphabetical, 25 s
+  each) as full-rate exports, each frame normalised to zero mean and unit deviation so a light pulse does not count,
+  the modulation on as in a show.  The same night's clips showed scenes that jump without any modulation
+  (WaterGlassRowFlip about every two seconds, VocoderBandBank, StokesletTapRipples): what the screening is for.

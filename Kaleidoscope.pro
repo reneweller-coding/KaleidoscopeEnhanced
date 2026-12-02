@@ -112,6 +112,8 @@ HEADERS += \
     Source/PhotoDepth.h \
     Source/Platform.h \
     Source/PictureGuard.h \
+    Source/Modulation.h \
+    Source/ShaderModScan.h \
     Source/PlatformQt.h \
     Source/PresentPass.h \
     Source/QMyWindow.h \

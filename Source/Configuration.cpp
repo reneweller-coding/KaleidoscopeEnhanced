@@ -379,6 +379,9 @@ void Configuration::readConfiguration( const QString &filenameIn )
     // presets (Ambient, SpaceAmbient): with a beat in the music the scheduler
     // otherwise clamps fades to four beats, which is not what a calm preset is for.
     m_renderPipeline->setSceneFadeMin( doc_elem.attribute( "timeSceneFadeMin" ).toFloat() );
+    // The modulation's character (Modulation.h): how much and how fast the scenes' knobs and constants move.
+    m_renderPipeline->setModulation( doc_elem.attribute( "modAmount", "1" ).toFloat(),
+                                     doc_elem.attribute( "modRate", "1" ).toFloat() );
 
     // Optional share of the screen time for the walking chain labs (0..1; the
     // genre presets ask for 20..50 %).  With it the labs come when the

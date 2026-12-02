@@ -26,6 +26,7 @@
 #include "Uniform.h"
 #include "AudioFeatures.h"
 #include "ExprEval.h"
+#include "Modulation.h"
 
 /** @class EffectShader
  *
@@ -179,7 +180,10 @@ public:
      **/
     const char *fragmentFile() const
     {
+        if ( m_compileFile.empty() && !m_fragmentShaderFilename.empty() )
+            prepareModulation(); // decided once: the source with its moving constants, or the file itself
         return !m_compileFile.empty()             ? m_compileFile.c_str()
+               : !m_modFile.empty()               ? m_modFile.c_str()
                : m_fragmentShaderFilename.empty() ? nullptr
                                                   : m_fragmentShaderFilename.c_str();
     }
@@ -695,6 +699,21 @@ public:
      * times faster still -- the "abrupt transitions" the user saw, while every scene fade kept its 8 s).
      **/
     static float M_CalmFadeMin;
+    /** The modulation (Modulation.h, docs/engine-internals.md (74)): on for the show (RenderPipeline::loadSettings(),
+     * ini "modulation", env KALEIDO_MOD), off in the editor, the tools and a frozen comparison run. */
+    static bool M_ModOn;
+    /** The user's amount of modulation (ini "modAmount", env KALEIDO_MOD=<amount>): 1 as the presets ask. */
+    static float M_ModUser;
+    /** The drawing preset's amount and speed of modulation (preset attributes modAmount, modRate), set every frame by
+     * the pipeline that draws. */
+    static float M_ModAmount;
+    static float M_ModRate; ///< See M_ModAmount.
+    /**  The modulation of this activation in words (the log, the remote).
+     *
+     * @return
+     *   "knob sizeP <- lorenz.0 (40 %), const 2 (6.0 in main) <- lorenz.1 (+-12 %)", or "" without routes.
+     **/
+    std::string modInfo() const;
     /** Supersampling of the sparkling chain classes (ini "chainSupersample", KALEIDO_CHAIN_SS=0 off): their chain
      * passes run on a doubled grid and the last pass averages four photo samples; only at chainScale 1.
      **/
@@ -1265,6 +1284,31 @@ protected:
         bool                                  hasLast = false;  ///< last is valid.
         std::minstd_rand rng; ///< Own random stream (keeps the scene's rand() stream untouched per frame).
     } m_walk;                                                   ///< The walk of this activation (chain labs only).
+
+    // ---- the modulation (Modulation.h, ShaderModScan.h) ----
+    /**  Decides once which knobs and constants of this scene may move, and writes the program's source with its
+     * moving constants (cache/modsrc) -- called from fragmentFile(), so the background build compiles that file.
+     **/
+    void prepareModulation() const;
+    /**  Moves this frame's knobs and constants (the program bound): wires the activation on its first frame, steps
+     * the modulators, uploads.
+     *
+     * @param f  The frame's music. (in)
+     **/
+    void applyModulation( const AudioFeatures &f );
+    mutable bool             m_modPrepared = false; ///< prepareModulation() ran.
+    mutable std::string      m_modFile;             ///< The rewritten source ("" = the scene's own file).
+    mutable int              m_modConsts = 0;       ///< Constant slots in the program (kmodC_).
+    mutable std::vector<std::string> m_modConstText; ///< Per slot: the literal and where it stands (modInfo()).
+    mutable std::vector<int> m_modKnobs;            ///< The knobs free to move (indices into m_uniforms).
+    modulation::Bank         m_modBank;             ///< The modulators of this activation.
+    modulation::Patch        m_modPatch;            ///< Its wiring.
+    uint32_t                 m_modSeed = 1u;        ///< The activation's seed (from the clocks' hash, not rand()).
+    bool                     m_modWired = false;    ///< The activation is wired.
+    float                    m_modLastT = 0.f;      ///< sceneTime at the last step.
+    GLuint                   m_modProg = 0;         ///< Program the locations below belong to.
+    GLint                    m_modConstLoc = -1;    ///< Location of kmodC_.
+    std::vector<GLint>       m_modKnobLoc;          ///< Locations of the routed knobs (per route).
 
 public:
     /** A new song: a walking lab forgets the looks and tilts it gave the last song's sections. */

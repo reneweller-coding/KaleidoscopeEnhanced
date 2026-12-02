@@ -27,6 +27,9 @@
 #include "AudioAnalyzer.h"
 #include "AudioConditioner.h"
 #include "PhotoDepth.h"
+#include "Modulation.h"
+#include "ShaderModScan.h"
+#include "textfile.h"
 #include "RenderPipeline.h"
 #include "SettingsFile.h"
 #include "Strings.h"
@@ -1799,6 +1802,183 @@ void delayChecks()
     }
 }
 
+/**  The modulation (Modulation.h, ShaderModScan.h, docs/engine-internals.md (74)): the scan sorts knobs and constants
+ * by what they reach, the modulators never jump, the patch fades in.
+ **/
+void modulationChecks()
+{
+    printf( "\nthe modulation (Modulation.h, ShaderModScan.h)\n" );
+    using modscan::ClassE;
+    auto cls = []( const std::string &body, const char *knob )
+    {
+        const std::string src = "#version 330 core\nout vec4 fragColor;\nuniform float sceneTime;\nuniform float k;\n"
+                                "uniform float audioAdvance;\n" + body;
+        return modscan::Scan( src ).classifyName( knob );
+    };
+    check( cls( "void main(){ float n = floor( 3.0 + 6.0 * k ); fragColor = vec4( n ); }", "k" ) == ClassE::DISC,
+           "a knob in floor(): a step" );
+    check( cls( "void main(){ fragColor = vec4( sin( sceneTime * k ) ); }", "k" ) == ClassE::TIME,
+           "a knob times the clock: a jump in the phase" );
+    check( cls( "void main(){ float s = k * 2.0; float ph = 0.1 * sceneTime * s; fragColor = vec4( sin( ph ) ); }",
+                "k" ) == ClassE::TIME,
+           "a knob that reaches the clock through a variable: the same" );
+    check( cls( "void main(){ fragColor = vec4( sin( 0.3 * sceneTime + k ) ); }", "k" ) == ClassE::CONT,
+           "a knob added to a moving phase: free" );
+    check( cls( "void main(){ vec3 c = vec3( 0.0 ); if ( k > 0.5 ) c = vec3( 1.0 ); fragColor = vec4( c, 1.0 ); }",
+                "k" ) == ClassE::DISC,
+           "a knob compared for the whole frame: a switch" );
+    check( cls( "void main(){ float d = length( gl_FragCoord.xy ) - k; vec3 c = vec3( 0.0 );"
+                " if ( d < 0.0 ) c = vec3( 1.0 ); fragColor = vec4( c, 1.0 ); }",
+                "k" ) == ClassE::CONT,
+           "a knob compared pixel by pixel: an edge that moves, free" );
+    check( cls( "float f( float x ) { return floor( x * 4.0 ); }\nvoid main(){ fragColor = vec4( f( k ) ); }", "k" ) ==
+               ClassE::DISC,
+           "a knob handed to a function that steps it: a step" );
+    check( cls( "void main(){ float a = 0.0; for ( int i = 0; i < int( k * 8.0 ); i++ ) a += 0.1;"
+                " fragColor = vec4( a ); }",
+                "k" ) == ClassE::DISC,
+           "a knob in a loop bound: a step" );
+    check( cls( "void main(){ vec3 ro = vec3( cos( 0.03 * sceneTime ), 0.0, 1.0 ); float d = length( ro ) * k;"
+                " fragColor = vec4( d ); }",
+                "k" ) == ClassE::CONT,
+           "a knob times a camera that circles with the clock (a bounded path): free" );
+    check( cls( "void main(){ fragColor = vec4( mod( sceneTime, k ) ); }", "k" ) == ClassE::TIME,
+           "a knob as the period of the clock: a jump" );
+    check( cls( "void main(){ fragColor = vec4( 1.0 ); }", "k" ) == ClassE::UNUSED, "a knob never read: unused" );
+    {
+        const std::string src =
+            "#version 330 core\nout vec4 fragColor;\nuniform float sceneTime;\n"
+            "float hash11( float n ) { return fract( sin( n * 127.1 ) * 43758.5453 ); }\n"
+            "void main(){ const float C = 0.37; vec2 p = gl_FragCoord.xy / 100.0;\n"
+            "  float a = sin( p.x * 6.3 ) + 0.42 * cos( 0.7 * sceneTime );\n"
+            "  fragColor = vec4( a * 0.8 + hash11( p.y ) * C, 0.0, 0.0, 1.0 ); }\n";
+        const modscan::Scan                 sc( src );
+        const std::vector<modscan::Literal> lit = sc.literals();
+        auto                                find = [&]( const char *t ) -> const modscan::Literal *
+        {
+            for ( const modscan::Literal &l : lit )
+                if ( sc.tokens()[l.tok].s == t )
+                    return &l;
+            return nullptr;
+        };
+        const modscan::Literal *freq = find( "6.3" ), *speed = find( "0.7" ), *amp = find( "0.42" );
+        check( freq && freq->cls == ClassE::CONT && freq->score >= 3.f,
+               "a constant that scales a coordinate: free, ranked first" );
+        check( speed && speed->cls == ClassE::TIME, "a constant times the clock (a speed): not free" );
+        check( amp && amp->cls == ClassE::CONT && amp->score < 3.f, "an amplitude: free, ranked lower" );
+        check( !find( "127.1" ) && !find( "0.37" ) && !find( "100.0" ),
+               "no candidates in a hash, a const declaration, or a huge value",
+               std::to_string( lit.size() ) + " candidates" );
+        const std::vector<modscan::Literal> pick = sc.pickLiterals( 6 );
+        const std::string                   re = sc.rewrite( pick );
+        check( !pick.empty() && re.find( "uniform float kmodC_[" + std::to_string( pick.size() ) + "];" ) != std::string::npos &&
+                   re.find( "(6.3*(1.0+kmodC_[" ) != std::string::npos &&
+                   re.find( "#version 330 core\nuniform float kmodC_" ) != std::string::npos,
+               "the rewrite declares the slots after #version and wraps the chosen constants" );
+    }
+    {
+        // a real scene: FlatTorusUnfold's grid count steps, its sheet's thickness decides inside/outside for the whole
+        // frame (the ray starts in or out of it), its photo share only blends
+        const std::string src = textFileRead( "..\\Scene2D\\FlatTorusUnfold.frag" );
+        if ( !src.empty() )
+        {
+            const modscan::Scan sc( src );
+            check( sc.classifyName( "gridP" ) == ClassE::DISC && sc.classifyName( "thickP" ) == ClassE::DISC &&
+                       sc.classifyName( "photoP" ) == ClassE::CONT,
+                   "FlatTorusUnfold: gridP steps, thickP switches, photoP is free",
+                   std::string( modscan::className( sc.classifyName( "gridP" ) ) ) + " " +
+                       modscan::className( sc.classifyName( "thickP" ) ) + " " +
+                       modscan::className( sc.classifyName( "photoP" ) ) + " | thickP " + sc.explainName( "thickP" ) +
+                       " | photoP " + sc.explainName( "photoP" ) );
+        }
+    }
+    // the modulators: two hours of made-up music at 60 frames a second -- never a jump, never out of range
+    {
+        modulation::Bank b;
+        b.reset( 12345u, 1.f );
+        modulation::MusicIn m;
+        const float dt = 1.f / 60.f;
+        float       maxStep[modulation::FAMILY_COUNT] = {}, travel[modulation::FAMILY_COUNT] = {};
+        float       prev[modulation::FAMILY_COUNT][4] = {};
+        bool        finite = true, inRange = true;
+        float       orderCalm = 0.f, orderWild = 0.f;
+        const int   N = 2 * 3600 * 60;
+        for ( int i = 0; i < N; ++i )
+        {
+            const float t = static_cast<float>( i ) * dt;
+            // calm for the first hour, intense for the second; a swell every 40 s; silence now and then
+            m.arousal = i < N / 2 ? 0.1f + 0.05f * std::sin( t * 0.1f ) : 0.9f + 0.05f * std::sin( t * 0.13f );
+            m.swell = std::max( 0.f, std::sin( t * 6.2831853f / 40.f ) );
+            m.level = 0.5f + 0.4f * std::sin( t * 0.7f );
+            m.centroid = 0.5f + 0.3f * std::sin( t * 0.05f );
+            m.chromaHue = 0.3f * t * 0.01f + ( ( i / 6000 ) % 2 ? 2.f : 0.f ); // the key jumps; its circle may not
+            m.presence = ( i / 30000 ) % 5 == 4 ? 0.f : 1.f;
+            b.step( dt, m );
+            for ( int fam = 0; fam < modulation::FAMILY_COUNT; ++fam )
+                for ( int c = 0; c < modulation::channelsOf( fam ); ++c )
+                {
+                    const float v = b.out( fam, c );
+                    finite = finite && std::isfinite( v );
+                    inRange = inRange && v >= -1.0001f && v <= 1.0001f;
+                    if ( i > 0 )
+                    {
+                        const float d = std::fabs( v - prev[fam][c] );
+                        maxStep[fam] = std::max( maxStep[fam], d );
+                        travel[fam] += d;
+                    }
+                    prev[fam][c] = v;
+                }
+            if ( i > N / 2 - 600 * 60 && i < N / 2 )
+                orderCalm += b.kuramotoOrder();
+            if ( i > N - 600 * 60 )
+                orderWild += b.kuramotoOrder();
+        }
+        std::string steps, speeds;
+        bool        smooth = true, moving = true;
+        for ( int fam = 0; fam < modulation::FAMILY_COUNT; ++fam )
+        {
+            const float perSec = travel[fam] / ( 7200.f * static_cast<float>( modulation::channelsOf( fam ) ) );
+            char        d[64];
+            snprintf( d, sizeof d, "%s %.4f ", modulation::familyName( fam ), maxStep[fam] );
+            steps += d;
+            snprintf( d, sizeof d, "%s %.3f/s ", modulation::familyName( fam ), perSec );
+            speeds += d;
+            // the key's circle may turn as fast as the key's hue is smoothed; everything else at most 1/60 a frame
+            smooth = smooth && maxStep[fam] < ( fam == modulation::CHROMA ? 0.03f : 0.02f );
+            moving = moving && ( fam == modulation::CHROMA || fam == modulation::MUSIC || ( perSec > 0.008f && perSec < 0.25f ) );
+        }
+        check( finite && inRange, "two hours of every modulator: finite and within -1..1" );
+        check( smooth, "no modulator jumps: the largest step a frame (1/60 s) under 0.02 (the range in 1.7 s)", steps );
+        check( moving, "every modulator moves, slowly: its mean travel a second", speeds );
+        check( orderWild > orderCalm * 1.15f, "the coupled oscillators fall into step with intense music",
+               std::to_string( orderCalm / 36000.f ).substr( 0, 5 ) + " calm, " +
+                   std::to_string( orderWild / 36000.f ).substr( 0, 5 ) + " intense" );
+    }
+    // the patch: within its bounds, nothing without an amount, a fade-in that starts at 0
+    {
+        modulation::Rng rng;
+        rng.s = 777u;
+        bool ok = true;
+        for ( int k = 0; k < 200; ++k )
+        {
+            modulation::Patch p;
+            p.wire( rng, 3, 2, 1.f );
+            ok = ok && !p.routes.empty() && p.routes.size() <= 5;
+            for ( const modulation::Route &r : p.routes )
+                ok = ok && r.depth > 0.f && ( r.isConst ? r.depth <= 0.4f && r.target < 2 : r.depth <= 0.9f && r.target < 3 ) &&
+                     r.channel < modulation::channelsOf( r.family );
+        }
+        modulation::Patch none;
+        none.wire( rng, 3, 2, 0.f );
+        modulation::Patch p;
+        p.wire( rng, 1, 0, 1.f );
+        check( ok && none.routes.empty(), "the patch keeps its bounds; no amount, no routes" );
+        check( p.ramp( 0.f ) == 0.f && p.ramp( 1.f ) == 0.f && p.ramp( p.fadeIn + 1.f ) == 1.f &&
+                   p.ramp( 3.f ) < p.ramp( 6.f ),
+               "the patch fades in from nothing over its first seconds" );
+    }
+}
+
 /**  The picture guard (PictureGuard.h, docs/PLAN_2026-11-26.md W1): a black and a frozen scene with made-up samples,
  * against the scenes that must never trigger it -- and the scheduler's early change on the phrase.
  **/
@@ -2482,6 +2662,7 @@ int runCueSelfTest()
     runUpChecks();
     delayChecks();
     guardChecks();
+    modulationChecks();
     depthChecks();
 
     printf( "\n%d passed, %d failed\n", g_passed, g_failed );

@@ -284,6 +284,18 @@ void RenderPipeline::loadSettings()
         M_LatencyLead = clampParam( qEnvironmentVariable( "KALEIDO_LATENCY" ).toFloat(), LatencyMin, LatencyMax );
     // The picture guard (PictureGuard.h, docs/PLAN_2026-11-26.md W1).
     M_PictureGuard = s.value( "pictureGuard", M_PictureGuard ).toBool();
+    // The modulation (Modulation.h, docs/engine-internals.md (74)): on unless the ini or KALEIDO_MOD=0 says off;
+    // KALEIDO_MOD=<amount> scales it for a test run.  Never in a frozen comparison run (a picture against a picture).
+    EffectShader::M_ModOn = s.value( "modulation", true ).toBool();
+    EffectShader::M_ModUser = clampParam( s.value( "modAmount", 1.0 ).toFloat(), 0.f, 2.f );
+    if ( qEnvironmentVariableIsSet( "KALEIDO_MOD" ) )
+    {
+        const float m = qEnvironmentVariable( "KALEIDO_MOD" ).toFloat();
+        EffectShader::M_ModOn = m > 0.f;
+        EffectShader::M_ModUser = clampParam( m, 0.f, 2.f );
+    }
+    if ( freezeTime() >= 0.f )
+        EffectShader::M_ModOn = false;
     // 16-bit intermediates (docs/engine-internals.md (70)): read here, used from the first pipeline on (hdrBuffers()).
     M_HdrBuffers = s.value( "hdrBuffers", M_HdrBuffers ).toBool();
     setStereoMode( s.value( "stereoMode", M_StereoMode ).toInt() ); // 0..5; anything else is off
@@ -705,7 +717,9 @@ void RenderPipeline::start( int width, int height )
     m_scheduler.setReadyCallback( [this]( unsigned int i )
     {
         return i < m_effectTextures.size()
-               && ( m_effectTextures[i]->isCompiled() || shaderPrebuildReady( m_effectTextures[i]->fragmentName() ) );
+               && ( m_effectTextures[i]->isCompiled()
+                    || shaderPrebuildReady( m_effectTextures[i]->fragmentFile() ? m_effectTextures[i]->fragmentFile()
+                                                                                : m_effectTextures[i]->fragmentName() ) );
     } );
     if ( !scriptedRun() )
     {
@@ -2684,6 +2698,8 @@ void RenderPipeline::applyTransportModifiers( const AudioFeatures &audio, float 
                                                               // run
     // Every preset has its own pipeline (GLwidget builds them all at the start): the one that draws says how calm.
     EffectShader::M_CalmFadeMin = m_scheduler.sceneFadeMin();
+    EffectShader::M_ModAmount = m_modAmount; // the modulation's character is the preset's too
+    EffectShader::M_ModRate = m_modRate;
     EffectShader::M_FreezeTime = freezeTime();
     // the fixed frames step the scenes' own fields too (stepState()): 1/120 s each, 0 while waiting for programs
     EffectShader::M_FixedDt = freezeTime() >= 0.f && !M_Freeze ? timeSinceLastFrameSec : -1.f;

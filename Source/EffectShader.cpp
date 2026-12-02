@@ -19,6 +19,8 @@
 #include "LongRunVariety.h"
 #include "coreclock.h"
 #include "textfile.h"
+#include "ShaderModScan.h"
+#include "SettingsFile.h"
 #include <string>
 #include <cstring>
 #include <cmath>
@@ -227,6 +229,10 @@ bool                          EffectShader::M_ExprLog = qEnvironmentVariableIsSe
 int                           EffectShader::M_ExprCompiled = 0;
 float                         EffectShader::M_ChainScale = 1.f;
 float                         EffectShader::M_CalmFadeMin = 0.f;
+bool                          EffectShader::M_ModOn = false; // the editor and the tools: off; the show turns it on
+float                         EffectShader::M_ModUser = 1.f;
+float                         EffectShader::M_ModAmount = 1.f;
+float                         EffectShader::M_ModRate = 1.f;
 bool                          EffectShader::M_ChainSS = true;
 float                         EffectShader::M_FreezeTime = -1.f;
 bool                          EffectShader::M_Frozen = false;
@@ -386,6 +392,9 @@ void EffectShader::resetParameters()
         // The 3D chains' camera (flight start, hold times) from the same hash: under KALEIDO_SEED a sample of
         // rolls shows the same views in every run, so two shader versions can be compared picture by picture.
         m_cam.seed = ( h ^ 0x9e3779b9u ) | 1u;
+        // the modulation's seed from the same hash (its patch is wired on the first frame, see applyModulation())
+        m_modSeed = ( h ^ 0x85ebca6bu ) | 1u;
+        m_modWired = false;
     }
     m_sceneProgress = 0.f;
 
@@ -1086,6 +1095,9 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
         glUniform1f( locs[AL_FLATNESS], f.spectralFlatness );
     if ( locs[AL_ZCR] >= 0 )
         glUniform1f( locs[AL_ZCR], f.zeroCrossingRate );
+
+    // ---- MODULATION: the free knobs and constants move (Modulation.h) ----
+    applyModulation( f );
 
     // ---- FORMULA LAYER: evaluate the preset's <expr> mappings ----
     // Runs AFTER the random <float> params (setUniforms), so a formula on
@@ -3822,6 +3834,224 @@ void EffectShader::stepChainCam( const AudioFeatures &f )
     glUniform1f( m_camHostLoc, 1.f );
     glUniform1f( m_camZLoc, m_cam.z );
     glUniform3f( m_camGazeLoc, static_cast<float>( m_cam.g0 ), static_cast<float>( m_cam.g1 ), m_cam.f );
+}
+
+void EffectShader::prepareModulation() const
+{
+    if ( m_modPrepared )
+        return;
+    m_modPrepared = true;
+    if ( !M_ModOn || !m_compileFile.empty() || m_fragmentShaderFilename.empty() )
+        return;
+    const std::string src = textFileRead( m_fragmentShaderFilename.c_str() );
+    // the walking labs walk on their own; a scene with a geometry of its own (Scene3D) keeps its knobs, whose
+    // vertex stages the scan does not read
+    if ( src.empty() || src.find( "// @chainclasses" ) != std::string::npos ||
+         m_fragmentShaderFilename.find( "Scene3D" ) != std::string::npos ||
+         const_cast<EffectShader *>( this )->isWalkingLab() )
+        return;
+    // the knobs that may move at all: float knobs no formula drives
+    std::set<std::string>    driven;
+    std::vector<int>         cand;
+    std::vector<std::string> names;
+    for ( const ExprEntry &e : m_exprs )
+        driven.insert( e.name );
+    for ( unsigned int i = 0; i < m_uniforms.size(); ++i )
+    {
+        float              lo, hi;
+        const std::string &n = m_uniforms[i]->getName();
+        if ( m_uniforms[i]->floatRange( lo, hi ) && hi - lo > 1e-6f && !driven.count( n ) && n != "power" )
+        {
+            cand.push_back( static_cast<int>( i ) );
+            names.push_back( n );
+        }
+    }
+    // where the moving source and the scan's verdict live (written once per source; a changed source, or a
+    // knob the verdict does not name, scans again)
+    // (one name however the preset spells the path: "..\\Scene2D\\X.frag" and "..\Scene2D\X.frag" are one file)
+    std::string base;
+    for ( char c : m_fragmentShaderFilename )
+    {
+        if ( c == '\\' || c == '/' || c == ':' )
+            c = '_';
+        if ( c == '_' && !base.empty() && base.back() == '_' )
+            continue;
+        base += c;
+    }
+    while ( !base.empty() && ( base[0] == '.' || base[0] == '_' ) )
+        base.erase( 0, 1 );
+    const QString path = SettingsFile::writablePath( QString( "..\\cache\\modsrc\\" ) + QString::fromStdString( base ),
+                                                     SettingsFile::UserDir::Cache );
+    const std::string file = path.toLocal8Bit().constData();
+    const std::string side = file + ".scan";
+    uint64_t          h = 1469598103934665603ull; // FNV-1a of the source and the scan's revision
+    for ( unsigned char c : src + "#modscan 4" )
+        h = ( h ^ c ) * 1099511628211ull;
+    char hs[24];
+    snprintf( hs, sizeof hs, "%016llx", static_cast<unsigned long long>( h ) );
+    std::map<std::string, std::string> verdict; // knob -> class
+    std::vector<std::string>           slotText;   // per constant slot: "6.0 in main"
+    bool                               cached = false;
+    {
+        std::istringstream in( textFileRead( side.c_str() ) );
+        std::string        line;
+        if ( std::getline( in, line ) && line == std::string( "modscan " ) + hs )
+        {
+            cached = true;
+            while ( std::getline( in, line ) )
+            {
+                if ( line.rfind( "knob ", 0 ) == 0 )
+                {
+                    const size_t sp = line.find( ' ', 5 );
+                    if ( sp != std::string::npos )
+                        verdict[line.substr( 5, sp - 5 )] = line.substr( sp + 1 );
+                }
+                else if ( line.rfind( "slot ", 0 ) == 0 )
+                    slotText.push_back( line.substr( 5 ) );
+            }
+            for ( const std::string &n : names )
+                if ( !verdict.count( n ) )
+                    cached = false;
+            if ( !slotText.empty() && textFileRead( file.c_str() ).empty() )
+                cached = false;
+        }
+    }
+    if ( !cached )
+    {
+        verdict.clear();
+        slotText.clear();
+        const modscan::Scan scan( src );
+        for ( const std::string &n : names )
+            verdict[n] = modscan::className( scan.classifyName( n ) );
+        std::vector<modscan::Literal> lits;
+        if ( plainFragment() )
+            lits = scan.pickLiterals( 6 );
+        for ( const modscan::Literal &l : lits )
+            slotText.push_back( scan.tokens()[l.tok].s + " in " + l.where );
+        QDir().mkpath( QFileInfo( path ).absolutePath() );
+        if ( !lits.empty() )
+        {
+            const std::string text = scan.rewrite( lits );
+            if ( textFileRead( file.c_str() ) != text )
+            {
+                std::ofstream o( file, std::ios::binary );
+                o << text;
+            }
+        }
+        std::ofstream o( side, std::ios::binary );
+        o << "modscan " << hs << "\n";
+        for ( const auto &kv : verdict )
+            o << "knob " << kv.first << " " << kv.second << "\n";
+        for ( const std::string &sl : slotText )
+            o << "slot " << sl << "\n";
+    }
+    for ( size_t k = 0; k < names.size(); ++k )
+        if ( verdict[names[k]] == "cont" )
+            m_modKnobs.push_back( cand[k] );
+    if ( !slotText.empty() && !textFileRead( file.c_str() ).empty() )
+    {
+        m_modFile = file;
+        m_modConsts = static_cast<int>( slotText.size() );
+        m_modConstText = slotText;
+    }
+}
+
+void EffectShader::applyModulation( const AudioFeatures &f )
+{
+    if ( !M_ModOn || M_FreezeTime >= 0.f || m_shProgId == 0 )
+        return;
+    prepareModulation();
+    const int knobs = static_cast<int>( m_modKnobs.size() );
+    if ( knobs + m_modConsts == 0 )
+        return;
+    const float now = m_lastSceneTime;
+    if ( !m_modWired )
+    {
+        modulation::Rng rng;
+        rng.s = m_modSeed;
+        const float amount = std::clamp( M_ModAmount * M_ModUser, 0.f, 2.f );
+        m_modPatch.wire( rng, knobs, m_modConsts, amount );
+        m_modBank.reset( m_modSeed * 2654435761u + 1u, M_ModRate );
+        m_modWired = true;
+        m_modLastT = now;
+        m_modProg = 0;
+        static const bool Log = getenv( "KALEIDO_MOD_LOG" ) != nullptr || getenv( "KALEIDO_SEED" ) != nullptr;
+        if ( Log && !m_modPatch.routes.empty() )
+            fprintf( stderr, "MOD %s: %s\n", fragmentName(), modInfo().c_str() );
+    }
+    if ( m_modPatch.routes.empty() )
+        return;
+    modulation::MusicIn m;
+    m.arousal = f.arousal;
+    m.swell = f.swell;
+    m.level = f.overallLevel;
+    m.centroid = f.spectralCentroid;
+    m.chromaHue = f.chromaHue;
+    m.presence = f.musicPresence;
+    m_modBank.step( std::max( 0.f, now - m_modLastT ), m );
+    m_modLastT = now;
+    if ( m_modProg != m_shProgId )
+    {
+        m_modProg = m_shProgId;
+        m_modConstLoc = m_modConsts ? glGetUniformLocation( m_shProgId, "kmodC_" ) : -1;
+        m_modKnobLoc.assign( m_modPatch.routes.size(), -1 );
+        for ( size_t r = 0; r < m_modPatch.routes.size(); ++r )
+            if ( !m_modPatch.routes[r].isConst )
+                m_modKnobLoc[r] = glGetUniformLocation(
+                    m_shProgId,
+                    m_uniforms[static_cast<size_t>( m_modKnobs[static_cast<size_t>( m_modPatch.routes[r].target )] )]
+                        ->getName()
+                        .c_str() );
+    }
+    const float ramp = m_modPatch.ramp( now );
+    float       consts[8] = {};
+    for ( size_t r = 0; r < m_modPatch.routes.size(); ++r )
+    {
+        const modulation::Route &ro = m_modPatch.routes[r];
+        const float              x = ro.sign * m_modBank.out( ro.family, ro.channel ) * ro.depth * ramp;
+        if ( ro.isConst )
+        {
+            if ( ro.target >= 0 && ro.target < 8 )
+                consts[ro.target] = x;
+            continue;
+        }
+        if ( m_modKnobLoc[r] < 0 )
+            continue;
+        const Uniform *u = m_uniforms[static_cast<size_t>( m_modKnobs[static_cast<size_t>( ro.target )] )];
+        float          lo, hi;
+        u->floatRange( lo, hi );
+        const float v = u->snapshotValue() + x * 0.5f * ( hi - lo );
+        glUniform1f( m_modKnobLoc[r], std::clamp( v, std::min( lo, hi ), std::max( lo, hi ) ) );
+    }
+    if ( m_modConstLoc >= 0 )
+        glUniform1fv( m_modConstLoc, m_modConsts, consts );
+}
+
+std::string EffectShader::modInfo() const
+{
+    std::string s;
+    for ( const modulation::Route &ro : m_modPatch.routes )
+    {
+        if ( !s.empty() )
+            s += ", ";
+        char d[64];
+        if ( ro.isConst )
+        {
+            const std::string what = ro.target < static_cast<int>( m_modConstText.size() )
+                                         ? m_modConstText[static_cast<size_t>( ro.target )]
+                                         : std::string( "?" );
+            snprintf( d, sizeof d, " (+-%.0f %%)", 100.f * ro.depth );
+            s += "const " + what + " <- " + modulation::familyName( ro.family ) + "." + std::to_string( ro.channel ) + d;
+        }
+        else
+        {
+            const int k = m_modKnobs[static_cast<size_t>( ro.target )];
+            snprintf( d, sizeof d, " (%.0f %% of half its range)", 100.f * ro.depth );
+            s += "knob " + m_uniforms[static_cast<size_t>( k )]->getName() + " <- " +
+                 modulation::familyName( ro.family ) + "." + std::to_string( ro.channel ) + d;
+        }
+    }
+    return s;
 }
 
 std::string EffectShader::chainInfo()

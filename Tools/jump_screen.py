@@ -1,0 +1,212 @@
+# -*- coding: utf-8 -*-
+r"""Screen a preset's scenes for jumps: frames in which the picture's structure changes much more than around them.
+
+FlatTorusUnfold (02.12.2026, docs/engine-internals.md (73)) cut its whole picture every few seconds -- its torus'
+wall swept through the camera -- and nothing in the toolbox looked for that: the catalogue screening (screen.py)
+samples 5 frames a second, too coarse for a one-frame cut.  This runs the scenes on the review bench (a preset whose
+name starts with "Test" walks its scenes alphabetically, SceneScheduler::ReviewSoloSecs each) as video exports at full
+frame rate, finds each scene's window from the scheduler's FADE lines, and counts the frames whose change against the
+previous one is more than FACTOR times the median of the 30 around it.  Each frame is normalised to zero mean and unit
+deviation first, so a light pulse (a kick's flash, a swell) does not count -- a change of the shapes does.
+
+The modulation (Modulation.h) is on as in a show (KALEIDO_MOD, default 1): the screening checks it too.
+
+    python Tools/jump_screen.py Ambient                 # every scene of the preset, 30 to a chunk
+    python Tools/jump_screen.py Ambient --scenes A,B    # only these
+    python Tools/jump_screen.py Ambient --mod 0         # without the modulation
+    python Tools/jump_screen.py --report Ambient        # rank what was measured
+
+Everything lands in .screen/jumps/<preset>/: the chunk presets' videos and logs, jumps.tsv (scene, jump frames,
+largest jump against its neighbourhood, seconds measured), and a strip of the frames around each scene's largest jump.
+"""
+import argparse
+import io
+import os
+import re
+import subprocess
+import sys
+
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REL = os.path.join(ROOT, "Release")
+KOMPLETT = os.path.join(ROOT, "Presets", "Komplett.xml")
+SOLO = 25.0                       # SceneScheduler::ReviewSoloSecs
+W, H, FPS = 320, 180, 30
+FACTOR, FLOOR = 4.0, 0.06         # a jump: > FACTOR x the neighbourhood's median and > FLOOR (normalised units)
+GUARD_IN, GUARD_OUT = 1.5, 0.5    # seconds left out after a scene's fade and before the next one
+BLOCK = re.compile(r"[ \t]*<(TextureShader|CombineShader|TransitionShader)\b[^>]*>.*?</\1>[ \t]*\n", re.S)
+NAME = re.compile(r'file="[^"]*[\\/](\w+)\.frag"')
+FADE = re.compile(r"^FADE (\S+) via \S+: ([0-9.]+) s .* at ([0-9.]+) s")
+
+
+def blocks():
+    """Komplett's scene blocks by name, and its neutral overlay and transition."""
+    src = io.open(KOMPLETT, encoding="utf-8").read()
+    scenes, plain, cross = {}, None, None
+    for m in BLOCK.finditer(src):
+        tag, blk = m.group(1), m.group(0)
+        nm = NAME.search(blk.split(">", 1)[0])
+        nm = nm.group(1) if nm else "?"
+        if tag == "TextureShader":
+            scenes.setdefault(nm, blk)
+        elif nm == "FxPlain":
+            plain = blk
+        elif nm == "Crossfade":
+            cross = blk
+    return scenes, plain, cross
+
+
+def preset_scenes(preset):
+    """The scene names a generated preset shows (its lab variants and Scene3D entries included)."""
+    src = io.open(os.path.join(ROOT, "Presets", preset + ".xml"), encoding="utf-8", errors="replace").read()
+    out = []
+    for m in re.finditer(r"<TextureShader\b[^>]*>", src):
+        nm = NAME.search(m.group(0))
+        if nm and nm.group(1) not in out:
+            out.append(nm.group(1))
+    return out
+
+
+def music(seconds, work):
+    """A wav of real music at least this long (the score-cued tracks of .screen/music, one after the other)."""
+    path = os.path.join(work, "music_%d.wav" % int(seconds))
+    if os.path.exists(path):
+        return path
+    tracks = [os.path.join(ROOT, ".screen", "music", t) for t in
+              ("prodigy_breathe.wav", "dmt.wav", "ironic.wav", "daftpunk_atw.wav", "astrix_mel.wav",
+               "thunderstruck.wav", "infected_kadafi.wav")]
+    tracks = [t for t in tracks if os.path.exists(t)]
+    lst = os.path.join(work, "music.txt")
+    io.open(lst, "w").write("".join("file '%s'\n" % t.replace("\\", "/") for t in tracks * 3))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-t", str(seconds),
+                    "-ac", "2", "-ar", "44100", "-c:a", "pcm_s16le", path], check=True)
+    return path
+
+
+def frames(path):
+    """The clip as grey frames, each normalised to zero mean and unit deviation."""
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-vf", "scale=%d:%d,format=gray" % (W, H), "-f",
+                          "rawvideo", "-"], capture_output=True).stdout
+    f = np.frombuffer(raw, np.uint8).reshape(-1, H, W).astype(np.float32)
+    m = f.mean(axis=(1, 2), keepdims=True)
+    s = f.std(axis=(1, 2), keepdims=True)
+    return (f - m) / np.maximum(s, 2.0)
+
+
+def run_chunk(k, names, scenes, plain, cross, work, mod):
+    """Exports one chunk on the review bench; returns (video, log text)."""
+    pname = "TestJump%02d" % k
+    preset = os.path.join(ROOT, "Presets", pname + ".xml")
+    body = "".join(scenes[n] for n in names) + plain + cross
+    io.open(preset, "w", encoding="utf-8").write(
+        '<?xml version="1.0" encoding="utf-8" ?>\n<configuration ImageDirectory="..\\\\Images" ConfigurationName="%s"'
+        ' hidden="true" >\n%s</configuration>\n' % (pname, body))
+    secs = SOLO * (len(names) + 1) + 3
+    wav = music(secs, work)
+    video = os.path.join(work, "%s.mp4" % pname)
+    ini = os.path.join(work, "%s.ini" % pname)
+    io.open(ini, "w").write("")
+    env = dict(os.environ, KALEIDO_SETTINGS=ini, KALEIDO_NO_ACTIVATE="1", KALEIDO_MAX_RUNTIME_SECS="3000",
+               KALEIDO_SEED="5", KALEIDO_FADE_LOG="1", KALEIDO_MOD=str(mod), KALEIDO_NP_FAKE="none|none@999999")
+    try:
+        r = subprocess.run([os.path.join(REL, "Kaleidoscope.exe"), "-c", pname, "-e", wav, "-g", "640x360", "-p",
+                            str(FPS), "-d", video, "-t", "0"], cwd=REL, env=env, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=3600)
+        log = (r.stdout or "") + (r.stderr or "")
+    finally:
+        os.remove(preset)
+    io.open(os.path.join(work, "%s.log" % pname), "w", encoding="utf-8").write(log)
+    return video, log
+
+
+def windows(log, total):
+    """(scene, start, end) per scene on screen, from the FADE lines (the bench's clock is the video's)."""
+    fades = []
+    for line in log.splitlines():
+        m = FADE.match(line)
+        if m:
+            fades.append((m.group(1), float(m.group(3)), float(m.group(2))))
+    out = []
+    for i, (name, at, dur) in enumerate(fades):
+        a = at + dur + GUARD_IN
+        b = (fades[i + 1][1] if i + 1 < len(fades) else total) - GUARD_OUT
+        if b - a > 3.0:
+            out.append((re.sub(r".*[\\/]", "", name).replace(".frag", ""), a, b))
+    return out
+
+
+def measure(video, wins, work):
+    """Per window: the jump frames, the largest against its neighbourhood, and a strip around it."""
+    f = frames(video)
+    d = np.abs(f[1:] - f[:-1]).mean(axis=(1, 2))
+    rows = []
+    for name, a, b in wins:
+        i0, i1 = int(a * FPS), min(int(b * FPS), len(d))
+        jumps, worst, at = 0, 0.0, -1
+        for i in range(i0, i1):
+            lo, hi = max(i0, i - 15), min(i1, i + 16)
+            nb = np.concatenate([d[lo:i], d[i + 1:hi]])
+            if len(nb) < 5:
+                continue
+            med = float(np.median(nb))
+            ratio = d[i] / max(med, 0.01)
+            if d[i] > FLOOR and ratio > FACTOR:
+                jumps += 1
+                if ratio > worst:
+                    worst, at = ratio, i
+        if at >= 0:
+            strip = os.path.join(work, "jump_%s.png" % name)
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-vf",
+                            "select='between(n,%d,%d)',scale=320:180,tile=4x1" % (at - 1, at + 2), "-frames:v", "1",
+                            strip])
+        rows.append((name, jumps, round(worst, 1), round(b - a, 1), round(at / FPS, 2) if at >= 0 else -1))
+    return rows
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("preset")
+    ap.add_argument("--scenes", default="")
+    ap.add_argument("--chunk", type=int, default=30)
+    ap.add_argument("--mod", default="1")
+    ap.add_argument("--report", action="store_true")
+    a = ap.parse_args()
+    work = os.path.join(ROOT, ".screen", "jumps", a.preset)
+    os.makedirs(work, exist_ok=True)
+    tsv = os.path.join(work, "jumps.tsv")
+    if not a.report:
+        scenes, plain, cross = blocks()
+        names = a.scenes.split(",") if a.scenes else preset_scenes(a.preset)
+        names = sorted(n for n in names if n in scenes and "Lab" not in n and n != "ChainSlice3D")
+        done = set()
+        if os.path.exists(tsv):
+            done = {l.split("\t")[0] for l in io.open(tsv, encoding="utf-8") if l.strip()}
+        todo = [n for n in names if n not in done]
+        print("%d scenes, %d measured before, %d to go" % (len(names), len(done), len(todo)), flush=True)
+        for k in range(0, len(todo), a.chunk):
+            part = todo[k:k + a.chunk]
+            video, log = run_chunk(k // a.chunk, part, scenes, plain, cross, work, a.mod)
+            if not os.path.exists(video):
+                print("chunk %d: no video" % (k // a.chunk), flush=True)
+                continue
+            total = SOLO * (len(part) + 1)
+            rows = measure(video, [w for w in windows(log, total) if w[0] in part], work)
+            with io.open(tsv, "a", encoding="utf-8") as o:
+                for r in rows:
+                    o.write("\t".join(str(x) for x in r) + "\n")
+            os.remove(video)
+            print("chunk %d: %d scenes, %d with jumps" % (k // a.chunk, len(rows), sum(1 for r in rows if r[1])),
+                  flush=True)
+    rows = [l.rstrip("\n").split("\t") for l in io.open(tsv, encoding="utf-8") if l.strip()]
+    rows.sort(key=lambda r: (-int(r[1]), -float(r[2])))
+    print("%-36s %6s %8s %6s %8s" % ("scene", "jumps", "worst x", "secs", "at"))
+    for r in rows[:60]:
+        if int(r[1]) == 0:
+            break
+        print("%-36s %6s %8s %6s %8s" % tuple(r))
+    print("%d scenes measured, %d with a jump" % (len(rows), sum(1 for r in rows if int(r[1]))))
+
+
+if __name__ == "__main__":
+    main()
