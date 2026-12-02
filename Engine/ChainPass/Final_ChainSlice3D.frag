@@ -288,6 +288,7 @@ uniform vec3 walkA, walkB, walkC, walkD, walkS; ///< walkA: Stage A of the app's
                                                 ///< (shown class, target class, fade).
 /** @} */
 uniform float walkHost; ///< 1 when the app walks this lab's stages (walk uniforms valid).
+uniform float geomHide;
 /**  Chain walk.
  *
  * @return
@@ -675,6 +676,7 @@ void main()
             col += iso * iso_l * iso_m * fade * rim_c * ( 0.9 + 0.8 * kick );
         }
     }
+    col = mix( col, fog_c, clamp( geomHide, 0.0, 1.0 ) );
 
 
     col = voiceRoles( col, screenP() );

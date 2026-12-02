@@ -31,6 +31,15 @@ changes alternate between a step and nothing instead: J = mean |d(t+1) - d(t)| /
 that and 0.1..0.4 for a continuous motion.  Only where the picture moves at all (mean d above STEP_FLOOR).
 
     python Tools/jump_screen.py --report Ambient --steps   # rank by stepping instead
+
+The labs (a labWalk( lab or a chain lab) walk through hundreds of classes, so 25 s of one shows a handful.  The
+ordinary runs leave them out (by their source, not their name: until 02.12.2026 a name with "Lab" in it was left out,
+and with it ten scenes such as BismuthLabyrinth and LabradoriteSchiller); --labs measures them, every class of every
+slot held once (lab_runs) and each lab walking freely as well:
+
+    python Tools/jump_screen.py Labs --labs                      # all labs
+    python Tools/jump_screen.py LabsB --labs --scenes ChainLab2D,BismuthLabyrinth --first-chunk 50
+                                                    # these labs (and any ordinary scene named beside them)
 """
 import argparse
 import io
@@ -53,6 +62,9 @@ GUARD_IN, GUARD_OUT = 3.0, 0.5    # seconds left out after a scene's fade (a 3D 
 BLOCK = re.compile(r"[ \t]*<(TextureShader|CombineShader|TransitionShader)\b[^>]*>.*?</\1>[ \t]*\n", re.S)
 NAME = re.compile(r'file="[^"]*[\\/](\w+)\.frag"')
 FADE = re.compile(r"^FADE (\S+) via \S+: ([0-9.]+) s .* at ([0-9.]+) s")
+LABWALK = re.compile(r"\blabWalk\s*\(\s*seedP[^;]*?ivec4\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)")
+STAGE = re.compile(r"pickStage\(\s*chain([A-D])P\s*,\s*(\d+)\s*\)")
+COPY = re.compile(r"[\\/]f[\\/]([^\\/]+)[\\/][^\\/]+$")   # a lab run's copy: .../f/<run>/<lab>.frag
 
 
 def blocks():
@@ -80,6 +92,73 @@ def preset_scenes(preset):
         nm = NAME.search(m.group(0))
         if nm and nm.group(1) not in out:
             out.append(nm.group(1))
+    return out
+
+
+def lab_kind(name):
+    """A lab's vocabulary from its source: ("lab", classes of each slot), ("chain", {stage: classes}) or None."""
+    path = os.path.join(ROOT, "Scene2D", name + ".frag")
+    if not os.path.exists(path):
+        return None
+    src = io.open(path, encoding="utf-8", errors="replace").read()
+    m = LABWALK.search(src)
+    if m:
+        return "lab", [int(x) for x in m.groups()]
+    st = dict(STAGE.findall(src))
+    if len(st) == 4:
+        return "chain", {s: int(n) for s, n in st.items()}
+    return None
+
+
+def lab_runs(scenes, work):
+    """The labs' pinned runs: run i holds every slot (stage) on its class i modulo the slot's count, so the largest
+    count of runs shows every class of every slot once.  Each run is the lab's own source copied into a folder of its
+    own (work/f/<run>/<lab>.frag: a chain lab finds its pass shaders by the file's name), so the bench's FADE lines tell
+    the runs apart.  A lab's variants are pinned as well (labPinV, another one each run).  A chain lab's classes are
+    frozen the way a liked roll is (lines 'const float chainAP = ...' in the copy, read by EffectShader::
+    parseChainSource; they also keep the lab before from carrying its chain over), the knobs held on the same values,
+    and its walk is off (morphP 0).  The sub-variant inside a class is chosen where the engine's rule "one opening,
+    half as often" (EffectShader::resetChainWalk) keeps the class; a second opening in the same run still moves."""
+    out = {}
+    for nm in sorted(scenes):
+        kind = lab_kind(nm)
+        if not kind:
+            continue
+        stem = os.path.join(ROOT, "Scene2D", nm)
+        src = io.open(stem + ".frag", encoding="utf-8", errors="replace").read()
+        runs = []
+        if kind[0] == "lab":
+            n = kind[1]
+            for i in range(max(n)):
+                pins = "".join('    <expr name="labPin%s" formula="%d"/>\n' % (s, i % k + 1)
+                               for s, k in zip("ABCD", n) if k)
+                pins += '    <expr name="labPinV" formula="%d"/>\n' % (1 + (i * 37 + 11) % 100)
+                runs.append((src, pins, {}))
+        else:
+            n = kind[1]
+            for i in range(max(n.values())):
+                vals = {}
+                for s in "ABCD":
+                    for j in range(40):
+                        v = (i % n[s] + 0.1 + 0.8 * (((i + j) * 0.618034) % 1.0)) / n[s]
+                        if (v * 9173.13) % 1.0 >= 0.5:
+                            break
+                    vals["chain%sP" % s] = v
+                vals["morphP"] = 0.0
+                frozen = "".join("const float %s = %.5f;\n" % (k, v) for k, v in vals.items() if k != "morphP")
+                runs.append((src.rstrip("\n") + "\n" + frozen, "", vals))
+        for i, (text, pins, vals) in enumerate(runs):
+            tag = "%s_%03d" % (nm, i)
+            d = os.path.join(work, "f", tag)
+            os.makedirs(d, exist_ok=True)
+            io.open(os.path.join(d, nm + ".frag"), "w", encoding="utf-8", newline="\n").write(text)
+            rel = os.path.relpath(os.path.join(d, nm + ".frag"), ROOT).replace("/", "\\").replace("\\", "\\\\")
+            blk = re.sub(r'file="[^"]*"', 'file="..\\\\%s"' % rel, scenes[nm], count=1)
+            for k, v in vals.items():
+                blk = re.sub(r'<float name="%s"[^>]*>' % k, '<float name="%s" minValue="%.5f" maxValue="%.5f">' % (k, v, v),
+                             blk)
+            blk = blk.replace("</TextureShader>", pins + "  </TextureShader>")
+            out[tag] = blk
     return out
 
 
@@ -146,8 +225,9 @@ def windows(log, total):
     for i, (name, at, dur) in enumerate(fades):
         a = at + dur + GUARD_IN
         b = (fades[i + 1][1] if i + 1 < len(fades) else total) - GUARD_OUT
+        run = COPY.search(name)
         if b - a > 3.0:
-            out.append((re.sub(r".*[\\/]", "", name).replace(".frag", ""), a, b))
+            out.append((run.group(1) if run else re.sub(r".*[\\/]", "", name).replace(".frag", ""), a, b))
     return out
 
 
@@ -190,10 +270,14 @@ def main():
     ap.add_argument("--scenes", default="")
     ap.add_argument("--chunk", type=int, default=30)
     ap.add_argument("--first-chunk", type=int, default=0, help="number of the first chunk preset (parallel runs)")
+    ap.add_argument("--only-chunk", type=int, default=-1,
+                    help="run only this chunk of the list (0-based; to repeat one in its own company of scenes)")
     ap.add_argument("--mod", default="1")
     ap.add_argument("--report", action="store_true")
     ap.add_argument("--keep", action="store_true", help="keep the chunk videos")
     ap.add_argument("--steps", action="store_true", help="report: rank by stepping")
+    ap.add_argument("--labs", action="store_true", help="the labs, every class held once (lab_runs) and walking")
+    ap.add_argument("--no-pins", action="store_true", help="with --labs: only the labs walking, no pinned runs")
     a = ap.parse_args()
     work = os.path.join(ROOT, ".screen", "jumps", a.preset)
     os.makedirs(work, exist_ok=True)
@@ -201,14 +285,22 @@ def main():
     if not a.report:
         scenes, plain, cross = blocks()
         spec = io.open(a.scenes[1:], encoding="utf-8").read() if a.scenes.startswith("@") else a.scenes
-        names = [n.strip() for n in re.split(r"[,\s]+", spec) if n.strip()] if spec else preset_scenes(a.preset)
-        names = sorted(n for n in names if n in scenes and "Lab" not in n and n != "ChainSlice3D")
+        names = [n.strip() for n in re.split(r"[,\s]+", spec) if n.strip()] if spec else ([] if a.labs else preset_scenes(a.preset))
+        if a.labs:
+            labs = [n for n in (names if spec else scenes) if n in scenes and lab_kind(n)]
+            runs = {} if a.no_pins else lab_runs({n: scenes[n] for n in labs}, work)
+            scenes.update(runs)
+            names = sorted(set(labs) | set(runs) | {n for n in names if spec and n in scenes})
+        else:
+            names = sorted(n for n in names if n in scenes and not lab_kind(n))
         done = set()
         if os.path.exists(tsv):
             done = {l.split("\t")[0] for l in io.open(tsv, encoding="utf-8") if l.strip()}
         todo = [n for n in names if n not in done]
         print("%d scenes, %d measured before, %d to go" % (len(names), len(done), len(todo)), flush=True)
         for k in range(0, len(todo), a.chunk):
+            if a.only_chunk >= 0 and k // a.chunk != a.only_chunk:
+                continue
             part = todo[k:k + a.chunk]
             video, log = run_chunk(a.first_chunk + k // a.chunk, part, scenes, plain, cross, work, a.mod)
             if not os.path.exists(video):

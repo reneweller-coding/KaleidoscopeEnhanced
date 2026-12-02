@@ -631,7 +631,10 @@ vec3 stripePattern( vec2 p, float pat, float W, float sh )
         }
         acc += w;
     }
-    float sid = per * 7.0 + float( kk ) + pat * 3.0;
+    // a stripe's photo window by its place in the pattern alone: the bar's running (sh) starts over at every bar
+    // line, a whole period back, and with the period's number in it every stripe changed its window there
+    // (the jump screening, 02.12.2026)
+    float sid = float( kk ) + pat * 3.0;
     float h = hash21( vec2( sid, 1.3 ) );
     vec2  uv = vec2( p.x * 0.8 + 0.5 + 0.35 * ( h - 0.5 ),
                      p.y * 0.8 + 0.5 + 0.3 * ( hash21( vec2( sid, 8.1 ) ) - 0.5 ) );

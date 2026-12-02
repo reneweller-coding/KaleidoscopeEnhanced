@@ -5572,6 +5572,9 @@ uniform vec3 walkA, walkB, walkC, walkD, walkS; ///< walkA: Stage A of the app's
                                                 ///< (shown class, target class, fade).
 /** @} */
 uniform float walkHost; ///< 1 when the app walks this lab's stages (walk uniforms valid).
+/** 1 while the app has no geometry program for the world yet (all fog), falling to 0 over a second once it has one
+ * (EffectShader::runChain3D): the world fades in instead of appearing in one frame.  0 in the editor. */
+uniform float geomHide;
 
 // Stage A: a global map.
 #ifndef SPEC_A0
@@ -8850,6 +8853,7 @@ void main()
                         rim * 1.3 + rim_c * 0.12 * ao, smoothstep( 0.5, 1.0, st ) );
         col = mix( fog_c, sc, exp( -t * ( 0.09 + 0.04 * swell ) ) );
     }
+    col = mix( col, fog_c, clamp( geomHide, 0.0, 1.0 ) ); // the world fades in once its program is there
     // the voices on col itself: Engine/ChainPass/Final_ChainLab3D.frag ends in a finish(col) of its own
     // (make_chainpass.py, write_3d), and a role applied only inside this call would not reach the app
     col = voiceRoles( col, screenP() );

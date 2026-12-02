@@ -1420,8 +1420,10 @@ public:
     static void retireIdleChainTextures();
 
 protected:
-    GLuint m_stTex = 0;      ///< Its texture (RGBA32F; the chain textures are RG32F).
-    float  m_geomWait = 0.f; ///< Seconds a structure fade has waited for its geometry variant.
+    GLuint m_stTex = 0;       ///< Its texture (RGBA32F; the chain textures are RG32F).
+    float  m_geomWait = 0.f;  ///< Seconds a structure fade has waited for its geometry variant.
+    float  m_geomHide = 0.f;  ///< 1 while the 3D lab has no geometry program (fog), falling to 0 over ~1 s after.
+    float  m_geomHideT = 0.f; ///< The scene time m_geomHide was last stepped at.
     /**  The geometry program for a walk state (world 0 = shown, world 1 = faded to); 0 while the helper builds it.
      *
      * @param x0      Knob value shown per walk stage (indexed like kWalkKnob). (in)

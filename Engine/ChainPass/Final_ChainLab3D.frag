@@ -392,7 +392,8 @@ uniform vec3 walkA, walkB, walkC, walkD, walkS; ///< walkA: Stage A of the app's
                                                 ///< class, target class, fade); walkS: The style of the app's walk:
                                                 ///< (shown class, target class, fade).
 /** @} */
-uniform float     walkHost;     ///< 1 when the app walks this lab's stages (walk uniforms valid).
+uniform float     walkHost; ///< 1 when the app walks this lab's stages (walk uniforms valid).
+uniform float     geomHide;
 uniform float     glowP;        ///< Glow / afterglow knob, 0..1.
 uniform sampler2D texPrevFrame; ///< The last frame, fully composited (feedback).
 /**  Afterglow: the brighter of the colour and the decayed previous frame (from glowP 0.15).
@@ -600,6 +601,7 @@ void main()
                         rim * 1.3 + rim_c * 0.12 * ao, smoothstep( 0.5, 1.0, st ) );
         col = mix( fog_c, sc, exp( -t * ( 0.09 + 0.04 * swell ) ) );
     }
+    col = mix( col, fog_c, clamp( geomHide, 0.0, 1.0 ) );
 
 
     col = voiceRoles( col, screenP() );

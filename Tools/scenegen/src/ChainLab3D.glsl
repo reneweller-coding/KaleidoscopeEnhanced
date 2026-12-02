@@ -55,6 +55,9 @@ int ords(int i) { if (i == 0) return 0; if (i == 1) return 1; if (i == 2) return
 // when the app steers (otherwise the hash walk below runs, e.g. in the editor).
 uniform vec3 walkA, walkB, walkC, walkD, walkS;
 uniform float walkHost;
+/** 1 while the app has no geometry program for the world yet (all fog), falling to 0 over a second once it has one
+ * (EffectShader::runChain3D): the world fades in instead of appearing in one frame.  0 in the editor. */
+uniform float geomHide;
 
 // Stage A: a global map.
 vec2 stageAk(vec2 uv, int k, float v)
@@ -823,6 +826,7 @@ void main()
         vec3 sc = mix(surf + rimC * fres * (chainPhotoOnly ? 0.0 : 0.15 + 0.6 * kick), rim * 1.3 + rimC * 0.12 * ao, smoothstep(0.5, 1.0, st));
         col = mix(fogC, sc, exp(-t * (0.09 + 0.04 * swell)));
     }
+    col = mix(col, fogC, clamp(geomHide, 0.0, 1.0));   // the world fades in once its program is there
     // the voices on col itself: Engine/ChainPass/Final_ChainLab3D.frag ends in a finish(col) of its own
     // (make_chainpass.py, write_3d), and a role applied only inside this call would not reach the app
     col = voiceRoles(col, screenP());

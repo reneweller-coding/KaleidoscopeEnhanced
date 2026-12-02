@@ -849,8 +849,11 @@ void main()
     vec3  col = famCol( fh, 0.45 ) * 0.012;
     // the current crystal grows; the last one fades
     float s_now, s_old;
-    float now = crystal( p, cyc, 1.4 * u, arms, fan, turn, s_now );
-    float old = crystal( p, cyc - 1.0, 1.4, arms, fan, turn + 1.0, s_old ) * ( 1.0 - smoothstep( 0.0, 0.35, u ) );
+    // each crystal keeps the turn it grew with (its number's own offset): the finished one was drawn a radian further
+    // on once the next began -- it turned in one frame (the jump screening, 02.12.2026)
+    float now = crystal( p, cyc, 1.4 * u, arms, fan, turn + mod( cyc, 6.0 ), s_now );
+    float old = crystal( p, cyc - 1.0, 1.4, arms, fan, turn + mod( cyc - 1.0, 6.0 ), s_old )
+                * ( 1.0 - smoothstep( 0.0, 0.35, u ) );
     col += famLight( fh, 0.2 + 0.6 * s_now, 0.3 * s_now ) * now * 0.5
            + famLight( fh, 0.2 + 0.6 * s_old, 0.2 ) * old * 0.5;
     finish( famExpose( col, 1.85, 0.70, 0.03, fh ) );

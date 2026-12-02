@@ -2874,7 +2874,25 @@ void EffectShader::runChain3D( const AudioFeatures &f )
     static std::set<GLuint> drawn_once;
     warmPasses( m_chainOrd, true ); // the 3D lab built its passes on first use: 25-80 ms frames at every new class
     retireIdleChains();
-    const GLuint geom = geomProgram( m_walk.x0, m_walk.x1, m_walk.fading );
+    GLuint geom = geomProgram( m_walk.x0, m_walk.x1, m_walk.fading );
+    if ( !geom )
+    {
+        // A structure fade waits at 0 % until its program (both worlds) is built (stepChainWalk), but this frame
+        // asked for that program and drew no geometry while it was being forged: one frame of fog, black, at every
+        // walk that started a structure fade (ChainSlice3D at a section change, the jump screening of the labs,
+        // 02.12.2026).  The world without the waiting fade -- the same picture at 0 %, built before -- stands in.
+        bool fd[9];
+        for ( int o = 0; o < WalkN; ++o )
+            fd[o] = m_walk.fading[o] && !( isStructure( o ) && m_walk.f[o] <= 0.f );
+        geom = geomProgram( m_walk.x0, m_walk.x1, fd );
+    }
+    // Without a program the world is fog; the program forged meanwhile (18 s under load in the screening) brought the
+    // whole world in one frame.  The last pass mixes it in over ~1 s instead (geomHide).
+    {
+        const float dt_h = std::clamp( m_lastSceneTime - m_geomHideT, 0.f, 0.1f );
+        m_geomHideT = m_lastSceneTime;
+        m_geomHide = !geom ? 1.f : ( M_FreezeTime >= 0.f ? 0.f : std::max( 0.f, m_geomHide - dt_h ) );
+    }
     const double t_sel = ms_since( tc0 );
 
     GLint vp[4], draw_fb = 0, read_fb = 0, active_tex = 0, vao = 0;
@@ -3219,6 +3237,9 @@ void EffectShader::runChain3D( const AudioFeatures &f )
     const GLint lo = glGetUniformLocation( m_shProgId, "chainOff" );
     if ( lo >= 0 )
         glUniform2f( lo, static_cast<float>( vp[0] ), static_cast<float>( vp[1] ) );
+    const GLint lh = glGetUniformLocation( m_shProgId, "geomHide" );
+    if ( lh >= 0 )
+        glUniform1f( lh, m_geomHide );
     glActiveTexture( static_cast<GLenum>( active_tex ) );
     const double t_all = ms_since( tc0 );
     if ( spec_log && t_all > 15.0 )
@@ -3896,7 +3917,7 @@ void EffectShader::prepareModulation() const
     const std::string file = path.toLocal8Bit().constData();
     const std::string side = file + ".scan";
     uint64_t          h = 1469598103934665603ull; // FNV-1a of the source and the scan's revision
-    for ( unsigned char c : src + "#modscan 5" )
+    for ( unsigned char c : src + "#modscan 6" )
         h = ( h ^ c ) * 1099511628211ull;
     char hs[24];
     snprintf( hs, sizeof hs, "%016llx", static_cast<unsigned long long>( h ) );

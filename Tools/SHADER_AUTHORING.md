@@ -544,6 +544,36 @@ beliebig dicht: per `fwidth` zum Mittelwert ausblenden, sonst flackern sie.
 Pruefen: `python Tools/jump_screen.py <Preset>` -- die Spalte steps (J)
 findet regelmaessiges Stufen, das der Sprungzaehler uebersieht.
 
+### V7g — Identitaet ueber einen Umlauf, Zaehlen ohne Saegezahn
+
+```glsl
+float sh = rhyBar() * 8.0; float per = floor((p.x / W + sh) / 8.0);
+float sid = per * 7.0 + float(k);                   // FALSCH - am Taktstrich springt sh um 8, per um 1: alles neu
+float sid = float(k);                               // richtig - die Identitaet haengt nicht an der Periode
+crystal(cyc - 1.0, ..., turn + 1.0)                 // FALSCH - der fertige Kristall dreht sich beim Umlauf
+crystal(cyc - 1.0, ..., turn + mod(cyc - 1.0, 6.0)) // richtig - jeder Kristall behaelt seine eigene Drehung
+smoothstep(jj - 0.5, jj + 0.5, barPos)              // FALSCH - fuellt bis zum Taktstrich, leert alles auf einmal
+float dc = mod(barPos - (jj + 0.5) + nb, nb);       // richtig - Schlaege seit dem Durchgang, Licht an
+                                                    //   beiden Enden 0 (MeterLab, 02.12.2026)
+float bf = 3.0 + 5.0 * rhyPhrase();                 // FALSCH - springt am Phrasenende von 8 auf 3
+float bf = 3.0 + 5.0 * (1.0 - abs(2.0 * rhyPhrase() - 1.0)); // richtig - hin und zurueck
+```
+
+Was ein Objekt ist (sein Fotoausschnitt, seine Drehung, sein Zufallswert),
+haengt an seiner eigenen Nummer, nie an der Nummer der Periode, in der es
+gerade steht: beim Umlauf einer Phase (Takt, Phrase, Wachstumszyklus) rueckt
+jedes Objekt in die naechste Periode und darf dabei nichts aendern
+(TresilloStripes, DLAGlowCrystal3D, 02.12.2026). Ein Zaehler, der eine
+Phase anzeigt (welcher Schlag leuchtet, wie weit gefuellt), rechnet mit der
+Zeit seit dem Durchgang und ist an beiden Enden 0; was er beleuchtet,
+steigt ueber mindestens einen Schlag (eine Spirale aus fuenf Armen: ein
+Fuenftel des Bildes). Eine Auswahl, die auf `floor(Uhr * Rate)` wechselt
+(ein Operator, ein Stil), blendet die letzten Sekunden ueber.
+Ein Wert, der in eine Funktion ohne Rueckgabe geht und dort in Globals
+schreibt (labWalk), wird seit `#modscan 6` von der Modulations-Pruefung
+verfolgt; vorher galt er als frei, und die Modulation bewegte den Seed
+jedes Labors.
+
 Pruefwerkzeug fuer V7c/V7d/V8e: `python Tools/shake_scan.py` (ganzer Katalog) oder `--files a.frag b.vert` (vor dem Commit). Kategorien FRAME/SHAKE/HULL/STEP/PIXEL; jeden Treffer lesen.
 
 ### V8 — Registrierung

@@ -343,8 +343,10 @@ private:
     float m_audioFluxSmooth = 0.f;  ///< Slew-limited (3/s) copy of audio.spectralFlux (0..1); published as spectralFlux
                                     ///< * gate.
     float m_arousalSmooth = -1.f;   ///< ~1.5 s average of audio.arousal, published as arousal (-1: not yet started).
-    float m_spreadSmooth = -1.f; ///< ~1.5 s average of audio.spectralSpread, published as spectralSpread (-1: not yet
-                                 ///< seeded).
+    float m_spreadSmooth = -1.f;  ///< ~1.5 s average of audio.spectralSpread, published as spectralSpread (-1: not yet
+                                  ///< seeded).
+    float m_roughSmooth = -1.f;   ///< ~1.5 s average of audio.roughness, published as roughness (-1: not yet seeded).
+    float m_valenceSmooth = -1.f; ///< ~1.5 s average of audio.valence, published as valence (-1: not yet seeded).
     float m_chromaSlow[12] = {};             ///< ~1.2 s average of audio.chroma, published as chromaSlow.
 
     // ---- colour-chase ----

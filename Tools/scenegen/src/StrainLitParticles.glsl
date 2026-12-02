@@ -8,12 +8,14 @@
  *
  * Audio Reactivity (structure, not only light):
  *   audioAdvance   -> the vortices wander (integrated) and the particles drift
- *   audioOnset     -> the vortices' strength surges (the glow flares where they shear)
+ *   audioOnset     -> the glow flares where the vortices shear (light; it surged the vortices' strength, and
+ *                     the particles, which drift with the flow, jerked on every beat -- 02.12.2026)
+ *   audioSwell      -> the vortices' strength
  *   audioRoughness -> the cores' size (the water's viscosity): rough sound, tighter vortices
  *
  * Knobs: vortexP (how many vortices), grainP (the particles' density), hueP.
 //@params vortexP grainP
-//@audio audioOnset audioRoughness
+//@audio audioOnset audioRoughness audioSwell
 //@body
 /**  The strain rate of the vortex field at a point.
  *
@@ -57,7 +59,7 @@ void main()
     float S = 0.03 - 0.012 * clamp(grainP, 0.0, 1.0);
     float t = 0.05 * sceneTime + 0.2 * audioAdvance;
     float core = 0.05 + 0.08 * (1.0 - clamp(audioRoughness, 0.0, 1.0));
-    float gain = 0.12 * (1.0 + 1.2 * clamp(audioOnset, 0.0, 1.0));
+    float gain = 0.12 * (1.0 + 1.2 * clamp(audioSwell, 0.0, 1.0));
     vec3 col = famCol(fh, 0.45) * 0.012;
     vec2 g0 = floor(p / S);
     for (int k = 0; k < 9; ++k) {
@@ -69,7 +71,7 @@ void main()
         vec2 at = base + vel * 0.15;                            // a little drift with the flow
         float d = length(p - at);
         float size = 0.0035 + 0.002 * fract(hc * 5.7);
-        float lit = smoothstep(0.1, 1.2, s * 3.0);
+        float lit = smoothstep(0.1, 1.2, s * 3.0 * (1.0 + 0.8 * clamp(audioOnset, 0.0, 1.0)));
         col += famLight(fh, 0.3 + 0.4 * hc, 0.5 * lit) * (smoothstep(size, size * 0.5, d) + 0.2 * exp(-d / (size * 2.0))) * (0.06 + 2.2 * lit);
     }
     finish(col);

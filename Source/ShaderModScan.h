@@ -904,8 +904,24 @@ private:
             };
             for ( const Stmt &st : m_stmt )
             {
-                if ( ( only >= 0 && st.func != only ) || !rangeTainted( t, st.a, st.b ) )
+                if ( only >= 0 && st.func != only )
                     continue;
+                // A statement counts by its value, in which a call of this source's function stands for its result
+                // (rangeTainted() skips the arguments of a call whose result does not carry the taint).  Entering the
+                // functions, its calls' arguments count as well: `labWalk( seedP * 83.0, ... );` returns nothing and
+                // writes the lab's classes into globals -- judged by the statement alone, the seed never entered it,
+                // and the scan let the modulation move it (every 2D lab's classes flickered, the jump screening of
+                // 02.12.2026).
+                if ( !rangeTainted( t, st.a, st.b ) )
+                {
+                    bool arg = false;
+                    if ( params )
+                        for ( const Call &c : st.calls )
+                            for ( const auto &r : c.args )
+                                arg = arg || rangeTainted( t, r.first, r.second );
+                    if ( !arg )
+                        continue;
+                }
                 if ( st.ret && !params )
                     set( t.retNP, st.func );
                 for ( const Assign &as : st.assigns )

@@ -1,6 +1,6 @@
 //@doc
  * @brief BITWISE XOR CASCADE: binary patterns -- x XOR y, x AND y, x OR y -- as a carpet of cells over which the photo lies as a palette: the value of every cell picks a colour out of the photo; the carpet scrolls, and at every bar it
- * grows by one more binary place, so the patterns of fine triangles that fill in are born in the order of the bits.  The scroll is the drive of the music, the number of places follows the phrase (one more each bar, crossing over smoothly).
+ * grows by one more binary place, so the patterns of fine triangles that fill in are born in the order of the bits.  The scroll is the drive of the music, the number of places follows the phrase (one more each bar up to its middle and one fewer each bar after it, crossing over smoothly).
  *
  * Audio Reactivity (structure, not only light):
  *   audioPhrasePos  -> the number of binary places (one more each bar, crossing over)
@@ -47,14 +47,26 @@ void main()
     ivec2 cell = ivec2(floor(g));
     float sh = 0.4 * audioAdvance + 0.5 * sceneTime;
     int s0 = int(floor(sh));
-    float bf = 3.0 + 5.0 * rhyPhrase();
+    // the places grow over the first half of the phrase and go back over the second: at the phrase's end they ran
+    // from 8 back to 3 in one frame, and the operator changed every 50 s at once (the jump screening, 02.12.2026)
+    float ph = rhyPhrase();
+    float bf = 3.0 + 5.0 * (1.0 - abs(2.0 * ph - 1.0));
     int b0 = int(floor(bf));
-    int op = int(mod(floor(0.02 * sceneTime), 3.0));
+    float of = 0.02 * sceneTime;
+    int op0 = int(mod(floor(of), 3.0));
+    int op1 = int(mod(floor(of) + 1.0, 3.0));
+    float fo = smoothstep(0.9, 1.0, fract(of));   // the next operator over the last 5 s
     float fb = smoothstep(0.0, 1.0, fract(bf));
     float fs = smoothstep(0.0, 1.0, fract(sh));
-    vec3 a0 = mix(xorPic(cell, s0, b0, op), xorPic(cell, s0 + 1, b0, op), fs);
-    vec3 a1 = mix(xorPic(cell, s0, b0 + 1, op), xorPic(cell, s0 + 1, b0 + 1, op), fs);
+    vec3 a0 = mix(xorPic(cell, s0, b0, op0), xorPic(cell, s0 + 1, b0, op0), fs);
+    vec3 a1 = mix(xorPic(cell, s0, b0 + 1, op0), xorPic(cell, s0 + 1, b0 + 1, op0), fs);
+    vec3 pic = mix(a0, a1, fb);
+    if (fo > 0.0) {   // the same for the whole frame: no divergence
+        vec3 c0 = mix(xorPic(cell, s0, b0, op1), xorPic(cell, s0 + 1, b0, op1), fs);
+        vec3 c1 = mix(xorPic(cell, s0, b0 + 1, op1), xorPic(cell, s0 + 1, b0 + 1, op1), fs);
+        pic = mix(pic, mix(c0, c1, fb), fo);
+    }
     vec2 f = fract(g) - 0.5;
     float box = smoothstep(0.55, 0.45, max(abs(f.x), abs(f.y)));
-    finish(mix(a0, a1, fb) * mix(0.8, 1.1, box) * 1.05);
+    finish(pic * mix(0.8, 1.1, box) * 1.05);
 }

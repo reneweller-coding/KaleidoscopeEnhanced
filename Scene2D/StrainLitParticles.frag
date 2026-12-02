@@ -16,7 +16,9 @@
  *
  *  Audio Reactivity (structure, not only light):
  *    audioAdvance   -> the vortices wander (integrated) and the particles drift
- *    audioOnset     -> the vortices' strength surges (the glow flares where they shear)
+ *    audioOnset     -> the glow flares where the vortices shear (light; it surged the vortices' strength, and
+ *                      the particles, which drift with the flow, jerked on every beat -- 02.12.2026)
+ *    audioSwell      -> the vortices' strength
  *    audioRoughness -> the cores' size (the water's viscosity): rough sound, tighter vortices
  *
  *  Knobs: vortexP (how many vortices), grainP (the particles' density), hueP.
@@ -41,6 +43,7 @@ uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unw
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioOnset;     ///< Onset envelope (any instrument), 0..1.
 uniform float audioRoughness; ///< Roughness (dissonance) of the sound, 0..1.
+uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 
 uniform float vortexP; ///< Vortex knob: how many vortices, 0..1.
 uniform float grainP;  ///< Grain knob: the particles' density, 0..1.
@@ -551,6 +554,33 @@ vec3 famLight( float h, float t, float w )
     return mix( famCol( h, t ), vec3( 1.0, 0.93, 0.82 ), clamp( w, 0.0, 1.0 ) );
 }
 
+/**  The scene's light lifted toward a fuller picture (22.10.2026: the 400 new scenes were half as bright as the old
+ * ones): a gain, a gamma below one that widens the glows' soft falloffs, and a faint haze of the colour family that
+ * drifts slowly where the picture is dark.
+ *
+ * @param col   The scene's light. (in)
+ * @param gain  The gain. (in)
+ * @param gam   The gamma: 1 keeps the falloffs, below 1 widens them. (in)
+ * @param haze  The haze's strength (0: none). (in)
+ * @param h     The family's hue. (in)
+ *
+ * @return
+ *   The light.
+ *
+ * The lift starts above a toe of 0.02, so a scene's flat dark ground stays dark instead of turning into a flat coloured
+ * wash.  Each scene's values come from its catalogue frames.
+ **/
+vec3 famExpose( vec3 col, float gain, float gam, float haze, float h )
+{
+    const float Toe = 0.02;
+    vec3        c = max( col, vec3( 0.0 ) );
+    col = min( c, vec3( Toe ) ) + gain * pow( max( c - Toe, vec3( 0.0 ) ), vec3( gam ) );
+    vec2  q = screenP();
+    float n = fbm( 1.1 * q + vec2( 0.011, -0.007 ) * sceneTime );
+    vec3  mist = famCol( h, 0.3 + 0.4 * n ) * haze * ( 0.45 + 0.55 * n );
+    return col + mist * ( 1.0 - smoothstep( 0.0, 0.25, luma( col ) ) );
+}
+
 /**  The strain rate of the vortex field at a point.
  *
  * @param x     The point. (in)
@@ -597,7 +627,7 @@ void main()
     float S = 0.03 - 0.012 * clamp( grainP, 0.0, 1.0 );
     float t = 0.05 * sceneTime + 0.2 * audioAdvance;
     float core = 0.05 + 0.08 * ( 1.0 - clamp( audioRoughness, 0.0, 1.0 ) );
-    float gain = 0.12 * ( 1.0 + 1.2 * clamp( audioOnset, 0.0, 1.0 ) );
+    float gain = 0.12 * ( 1.0 + 1.2 * clamp( audioSwell, 0.0, 1.0 ) );
     vec3  col = famCol( fh, 0.45 ) * 0.012;
     vec2  g0 = floor( p / S );
     for ( int k = 0; k < 9; ++k )
@@ -610,7 +640,7 @@ void main()
         vec2  at = base + vel * 0.15; // a little drift with the flow
         float d = length( p - at );
         float size = 0.0035 + 0.002 * fract( hc * 5.7 );
-        float lit = smoothstep( 0.1, 1.2, s * 3.0 );
+        float lit = smoothstep( 0.1, 1.2, s * 3.0 * ( 1.0 + 0.8 * clamp( audioOnset, 0.0, 1.0 ) ) );
         col += famLight( fh, 0.3 + 0.4 * hc, 0.5 * lit )
                * ( smoothstep( size, size * 0.5, d ) + 0.2 * exp( -d / ( size * 2.0 ) ) ) * ( 0.06 + 2.2 * lit );
     }

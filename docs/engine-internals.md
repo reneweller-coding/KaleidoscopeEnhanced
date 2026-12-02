@@ -14354,3 +14354,68 @@ TextureElectroluminescent's panels (gentler); VolumetricFire's flames flicker as
 one or two flagged frames each were read in the recheck as light or not reproduced at other places in the music.
 The screening measures 25 s per scene at one place in the music: an event that comes once a minute, or only at a
 certain kind of passage, can still escape it.
+
+## 02.12.2026 (81): the labs screened -- every class held once, the scan that never entered labWalk, MeterLab's sawtooth counts, and the 3D lab's frame of fog
+
+The ordinary runs of `Tools/jump_screen.py` left the labs out, and with them, by a filter on the name ("Lab" in it),
+ten ordinary scenes: AnamorphicMirrorLabyrinth, BismuthHyperLabyrinth, BismuthLabyrinth, BistableLabyrinths,
+FerrofluidLabyrinth, GyroidTriplyPeriodicLabyrinth, LabradoriteSchiller, MirrorLabyrinthPanels,
+NonEuclideanOctahedralLabyrinth and ThomasAttractorCosmicLabyrinth.  The filter reads the source now (`lab_kind`: a
+`labWalk( seedP ...` call or four `pickStage( chainXP, n )` stages).  A lab walks through hundreds of classes, so 25 s
+of one shows a handful: `--labs` holds every class of every slot once instead (`lab_runs`: run i pins each slot on its
+class i modulo the slot's count -- labPinA..D and a variant by labPinV for the 20 labWalk labs; frozen
+`const float chainAP = ...` lines and knobs held on the same value, the walk off, for the four chain labs), each run a
+copy of the lab's source in a folder of its own so the bench's FADE lines tell the runs apart, and each lab once more
+walking freely.  385 pinned runs + 24 walking + the ten scenes, two runs side by side, 17 and 20 minutes.
+`--only-chunk N` repeats one chunk in the company it had; `--no-pins` measures the labs walking only.
+
+**The scan never entered labWalk.**  `ShaderModScan`'s spread took a statement into account only by its value, in
+which a call stands for its result -- and skipped the arguments of a call whose result does not carry the value.
+`labWalk( seedP * 83.0, ... );` returns nothing and writes the classes into globals, so the seed never entered it: the
+scan called seedP continuous and the modulation moved it.  Every move of the seed re-hashed every slot's class, so a
+lab whose patch took seedP (FoldLab, MirrorBilliardLab in the screening) changed its classes in every frame for
+seconds at a time.  The spread now enters a call through any argument the taint reaches (two self tests: a void
+function that steps a knob into a global, one that multiplies it with the clock).  Over the catalogue's 2,130
+shaders, 93 knob verdicts in 60 shaders changed (34 continuous -> discrete: the 20 labs' seeds, MirrorBilliardLab's
+skew, PartitionLab's cells, EinsteinHatTiling's and RauzyFractalTiles' scale, KintsugiGoldSeams' shards ...; 55
+continuous -> time; 4 time -> discrete), and 95 shaders lost 192 constants the modulation had picked (the 83.0 of
+every lab's seed among them).  The scan's revision is 6.
+
+**MeterLab** (the bar as geometry) showed the count in four ways, two of them sawtooths: the filling sweep lit every
+cell up to the count and emptied all of them at the downbeat, the fading trail lit a cell in one frame when the count
+reached it (88 and 66 jump frames, stepping J 1.1-1.3).  Both now run on the beats since the count passed the cell,
+and both are 0 at both ends: the sweep carries half a bar of filled cells round with the count, the trail rises over
+one count and has faded to nothing when the count comes round (over a third of a count, as first written, a spiral
+arm -- a fifth of the picture -- still flashed with every beat).  Measured again: 0 jumps in all nine runs.
+
+**ChainSlice3D: a frame of fog.**  When the walk starts a structure fade, the fade waits at 0 % until the geometry
+program with both worlds is forged (stepChainWalk) -- but `runChain3D` asked for that program in the same frame and,
+getting none, drew no geometry at all: one black frame at every structure walk (reproduced at the same frame twice).
+The world without the waiting fade -- the same picture at 0 %, built before -- stands in until the new one is there.
+And at the start, while no program for the world exists at all (18 s under the load of two runs side by side), the
+world was fog and then came in one frame: the last pass mixes it in from the fog over ~1 s now (`geomHide`, 1 without
+a program, falling by the scene clock; 0 in the editor and in frozen renders).  The chunk measured again: 0 jumps.
+
+**Roughness and valence over ~1.5 s (AudioConditioner).**  The roughness (beating partials) follows every note within
+~0.14 s: on seven real tracks it moved by 0.1 in half a second as a rule and by 0.3-0.43 in one case in twenty, ten
+times as fast as the (already slowed) spread -- and 183 shaders scale a warp, a ripple, a spatial frequency or a
+scatter with it (BandLab's shear).  The valence, a third of it the consonance, moved by 0.06-0.10 in half a second,
+and some 2,100 shaders set their saturation with it.  Both reach the shaders over ~1.5 s now, like the arousal and
+the spread; the analysis keeps the fast ones.  The analyzer baseline's conditioned valence moved accordingly.
+
+**The scenes whose modulation changed**, measured again (86, the labs apart) at other places in the music: six with
+a jump, and four of them real.  BitwiseXorCascade ran its binary places from 3 to 8 over a phrase and back to 3 in one
+frame at its end, and changed its operator every 50 s at once: up and down over the phrase now, the operator
+cross-faded over 5 s.  DLAGlowCrystal3D drew the finished crystal a radian further on once the next began: each
+crystal keeps its own turn.  StrainLitParticles surged its vortices -- and the particles drifting with them -- on the
+onset: the swell now, the onset lights.  TresilloStripes gave each stripe its photo window by the period it stood in,
+and the bar's running starts over a whole period back at every bar line: by its place in the pattern alone.  The
+seven measured again: 0 jumps.  (Rule V7g in Tools/SHADER_AUTHORING.md.)
+
+**Not reproduced.**  The walking ChainLabTunnel flickered between two looks from frame to frame for nine seconds
+after a section change, in one of the two runs side by side; the same chunk again, alone and beside another run, and
+the lab alone for four minutes showed nothing.  LayerCutLab, walking, moved its whole photo by a few pixels in one
+frame three times in 22 s in the walking recheck, and once in 150 s alone (none with its variants held, none in its
+eight pinned runs).  For the tunnel a race of the pass shaders' timing is the likeliest cause; both are open.  The
+section changes themselves are no risk for the labs' 8-s re-roll fade: on seven real tracks two changes
+came at least 13.1 s apart (42 changes).

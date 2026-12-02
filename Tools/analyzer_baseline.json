@@ -242,9 +242,9 @@
     "p90": 1.0
    },
    "valence": {
-    "mean": 0.8718,
+    "mean": 0.8705,
     "moves": true,
-    "p90": 0.939
+    "p90": 0.879
    },
    "valence_raw": {
     "mean": 0.8718,
@@ -484,9 +484,9 @@
     "p90": 1.0
    },
    "valence": {
-    "mean": 0.6725,
+    "mean": 0.674,
     "moves": true,
-    "p90": 0.897
+    "p90": 0.872
    },
    "valence_raw": {
     "mean": 0.6725,
@@ -726,9 +726,9 @@
     "p90": 1.0
    },
    "valence": {
-    "mean": 0.8431,
+    "mean": 0.8456,
     "moves": true,
-    "p90": 0.906
+    "p90": 0.894
    },
    "valence_raw": {
     "mean": 0.8431,

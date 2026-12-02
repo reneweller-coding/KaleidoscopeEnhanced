@@ -4,7 +4,8 @@
  * accented beats larger, its counts turned a step further, its windows moved.  The vocabulary of metres is 4/4, 3/4,
  * 6/8, 5/4 (three and two), 7/8 (two, two and three), a three-against-four polyrhythm, the tresillo 3-3-2 and the
  * Euclidean rhythm E(5,8).  A second stage chooses the cell mapping, a third how the counting shows (a glow on the
- * playing beat, accent contrast, a filling sweep, a fading trail), a fourth the layout (a grid, rings, a slanted grid,
+ * playing beat, accent contrast, a sweep that carries half a bar of filled cells, a fading trail), a fourth the layout
+ * (a grid, rings, a slanted grid,
  * a spiral).  The counting itself comes from the music's beat, bar and phrase phases, which are continuous, so every
  * glow rises and falls without a jump; the cells keep their place.  The walk changes one stage at a time and
  * cross-fades; a new section changes all four.
@@ -139,8 +140,19 @@ vec3 meterLook(ivec4 k, ivec4 kv, vec2 p, float t, float nr, float sp, float sw)
     float st = 0.6 + 0.5 * sw;
     if (k.z == 0) m = lv(kv.z, 3.0, 0.25, 0.65) + lv(kv.z, 4.0, 0.65, 1.25) * st * glowB * (0.6 + 0.4 * glowR);
     else if (k.z == 1) { col = mix(vec3(luma(col)), col, lv(kv.z, 5.0, 0.1, 0.5) + lv(kv.z, 6.0, 0.5, 1.3) * acc); m = lv(kv.z, 7.0, 0.4, 0.8) + lv(kv.z, 8.0, 0.3, 0.7) * acc * st; }
-    else if (k.z == 2) m = lv(kv.z, 9.0, 0.2, 0.6) + lv(kv.z, 10.0, 0.5, 1.3) * smoothstep(jj - 0.5, jj + 0.5, pb) * (0.7 + 0.3 * glowR);
-    else m = lv(kv.z, 9.0, 0.2, 0.6) + lv(kv.z, 4.0, 0.65, 1.25) * st * exp(-lv(kv.z, 11.0, 1.5, 3.5) * mod(pb - (jj + 0.5) + nb, nb) / max(nb * 0.5, 1.0)) * (0.7 + 0.3 * glowR);
+    // the beats since the count passed the cell's middle, 0 .. nb: both looks below are 0 at both ends, so a cell
+    // never switches -- the sweep filled to the bar line and emptied every cell at the downbeat, the trail lit a cell
+    // in one frame (MeterLab, the jump screening of the labs, 02.12.2026)
+    float dc = mod(pb - (jj + 0.5) + nb, nb);
+    if (k.z == 2) {   // a sweep: the half bar behind the count is filled
+        float fill = smoothstep(0.0, 1.0, dc) * (1.0 - smoothstep(0.5 * nb - 1.0, 0.5 * nb + 1.0, dc));
+        m = lv(kv.z, 9.0, 0.2, 0.6) + lv(kv.z, 10.0, 0.5, 1.3) * fill * (0.7 + 0.3 * glowR);
+    } else if (k.z == 3) {   // a trail: lit over one count, faded to nothing when the count comes round (lit over a
+                             // third of a count, a spiral arm -- a fifth of the picture -- flashed with every beat)
+        float c = lv(kv.z, 11.0, 1.5, 3.5) / max(nb * 0.5, 1.0);
+        float tr = smoothstep(0.0, 1.0, dc) * max(exp(-c * dc) - exp(-c * nb), 0.0) / max(1.0 - exp(-c * nb), 1e-3);
+        m = lv(kv.z, 9.0, 0.2, 0.6) + lv(kv.z, 4.0, 0.65, 1.25) * st * tr * (0.7 + 0.3 * glowR);
+    }
     return col * m;
 }
 

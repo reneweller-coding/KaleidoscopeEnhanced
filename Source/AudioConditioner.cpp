@@ -770,8 +770,15 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
             }
         }
     }
-    // Mood signals collapse to neutral (0.5 / 0) as music fades out.
-    audio_fx.valence = 0.5f + ( audio.valence - 0.5f ) * gate;
+    // Mood signals collapse to neutral (0.5 / 0) as music fades out.  The valence is a mood as well, but a third of it
+    // is the consonance (1 - roughness) of the last ~0.14 s: it moved by 0.06 .. 0.10 in half a second (a quarter of
+    // its range in one case in twenty, seven real tracks), and some 2,100 shaders set their saturation with it
+    // (mix( grey, colour, 0.55 + 0.45 * audioValence )) -- the colour breathed with every chord.  ~1.5 s, like the
+    // arousal (02.12.2026).
+    if ( m_valenceSmooth < 0.f )
+        m_valenceSmooth = audio.valence;
+    m_valenceSmooth += ( audio.valence - m_valenceSmooth ) * ( 1.f - expf( -dt / 1.5f ) );
+    audio_fx.valence = 0.5f + ( m_valenceSmooth - 0.5f ) * gate;
     // The arousal is a mood, but 30 % of it is the spectral flux of the last ~0.1 s: a scene that melts a crystal or
     // spreads a swarm with it trembled with every frame (ChargedDustCrystal, the jump screening of 02.12.2026).  The
     // shaders get it over ~1.5 s, like the spread.
@@ -809,7 +816,14 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     audio_fx.harmonicChange = m_harmSmooth * gate;
     audio_fx.harmAdvance = static_cast<float>( m_harmAdvance );
     audio_fx.harmAdvanceD = m_harmAdvance;
-    audio_fx.roughness = audio.roughness * gate;
+    // The roughness (beating partials) follows every note within ~0.14 s: on seven real tracks it moved by 0.1 in half
+    // a second as a rule and by 0.3 .. 0.43 in one case in twenty, ten times as fast as the spread.  183 shaders scale
+    // a warp, a ripple, a spatial frequency or a scatter with it (BandLab's shear, warp = 1.5 * ( 1 + 0.55 * rough )):
+    // the shape wobbled with the notes.  The shaders get it over ~1.5 s, like the spread (02.12.2026).
+    if ( m_roughSmooth < 0.f )
+        m_roughSmooth = audio.roughness;
+    m_roughSmooth += ( audio.roughness - m_roughSmooth ) * ( 1.f - expf( -dt / 1.5f ) );
+    audio_fx.roughness = m_roughSmooth * gate;
     audio_fx.sharpness = audio.sharpness * gate;
     audio_fx.deltaPitch = audio.deltaPitch * gate;
 
