@@ -197,9 +197,9 @@ void main()
     col += kick_blast * vec3( 1.0, 0.4, 0.8 );
 
     // Fine viscous sparkles on high frequencies
-    if ( audioHigh > 0.4 )
     {
-        float sparkle = pow( dye3, 6.0 ) * audioHigh * 3.0;
+        float gate = smoothstep( 0.3, 0.55, audioHigh ); // eases in instead of switching on at the threshold (02.12.2026: the step read as flicker)
+        float sparkle = pow( dye3, 6.0 ) * audioHigh * 3.0 * gate;
         col += vec3( 0.9, 1.0, 1.0 ) * sparkle;
     }
 

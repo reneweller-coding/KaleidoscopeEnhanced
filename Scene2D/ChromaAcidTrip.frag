@@ -160,9 +160,9 @@ void main()
     col += isolines * vec3( 1.0, 0.9, 0.2 ) * ( 0.8 + audioHigh * 1.2 );
 
     // Audio-reactive chromatic solarization flash on kick
-    if ( audioKick > 0.65 )
     {
-        col = abs( col - vec3( audioKick * 0.8 ) );
+        float gate = smoothstep( 0.55, 0.8, audioKick ); // eases in instead of switching on at the threshold (02.12.2026: the step read as flicker)
+        col = mix( col, abs( col - vec3( audioKick * 0.8 ) ), gate );
     }
 
     if ( hue > 0.001 )

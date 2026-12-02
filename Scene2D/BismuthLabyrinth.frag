@@ -327,9 +327,9 @@ void main()
     col += min( thinFilmColor( haze_t + hit_layer * 0.2 ) * vol_glow * 0.35, vec3( 0.30 ) );
 
     // Audio-reactive rainbow laser pulse on kick
-    if ( audioKick > 0.6 )
     {
-        col += thinFilmColor( audioPhase * 2.0 + audioAdvance ) * audioKick * 0.4;
+        float gate = smoothstep( 0.5, 0.75, audioKick ); // eases in instead of switching on at the threshold (02.12.2026: the step read as flicker)
+        col += thinFilmColor( audioPhase * 2.0 + audioAdvance ) * audioKick * 0.4 * gate;
     }
     col = min( col, vec3( 1.0 ) );
 

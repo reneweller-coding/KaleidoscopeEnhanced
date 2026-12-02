@@ -249,9 +249,9 @@ void main()
     }
 
     // Audio-reactive bioluminescent discharge on heavy kicks
-    if ( audioKick > 0.6 )
     {
-        col += vec3( 0.1, 0.7, 1.0 ) * audioKick * 0.5 * exp( -length( uv ) * 2.0 );
+        float gate = smoothstep( 0.5, 0.75, audioKick ); // eases in instead of switching on at the threshold (02.12.2026: the step read as flicker)
+        col += vec3( 0.1, 0.7, 1.0 ) * audioKick * 0.5 * exp( -length( uv ) * 2.0 ) * gate;
     }
 
     if ( hue > 0.001 )

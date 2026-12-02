@@ -322,12 +322,12 @@ void main()
     }
 
     // Audio-reactive lightning strike flash
-    if ( audioKick > 0.65 )
     {
+        float gate = smoothstep( 0.55, 0.8, audioKick ); // eases in instead of switching on at the threshold (02.12.2026: the step read as flicker)
         // Full-frame flash: budget caps whole-frame brightness at 3 Hz.
         // A 20 Hz re-roll strobed for as long as the kick decayed.
         float strike = pow( hash21( vec2( floor( time * 3.00 ), 12.0 ) ), 12.0 );
-        col += vec3( 0.6, 0.8, 1.0 ) * strike * audioKick * 2.0;
+        col += vec3( 0.6, 0.8, 1.0 ) * strike * audioKick * 2.0 * gate;
     }
 
     // Global color styling & hue rotation

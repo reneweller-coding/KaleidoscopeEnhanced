@@ -193,9 +193,9 @@ void main()
     col *= horizon_mask;
 
     // Relativistic warp pulse on heavy kicks
-    if ( audioKick > 0.65 )
     {
-        float pulse = exp( -abs( r - fract( time * 2.0 ) ) * 6.0 ) * audioKick * 1.5;
+        float gate = smoothstep( 0.55, 0.8, audioKick ); // eases in instead of switching on at the threshold (02.12.2026: the step read as flicker)
+        float pulse = exp( -abs( r - fract( time * 2.0 ) ) * 6.0 ) * audioKick * 1.5 * gate;
         col += vec3( 0.8, 0.95, 1.0 ) * pulse;
     }
 

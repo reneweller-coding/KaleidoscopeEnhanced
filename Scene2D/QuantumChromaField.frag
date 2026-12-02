@@ -188,9 +188,9 @@ void main()
     col += photo * ( 0.3 + 0.4 * audioLevel );
 
     // Core state collapse flash on heavy beat
-    if ( audioKick > 0.6 )
     {
-        float core_flash = exp( -length( z ) * 3.0 ) * audioKick * 2.0;
+        float gate = smoothstep( 0.5, 0.75, audioKick ); // eases in instead of switching on at the threshold (02.12.2026: the step read as flicker)
+        float core_flash = exp( -length( z ) * 3.0 ) * audioKick * 2.0 * gate;
         col += vec3( 0.9, 0.95, 1.0 ) * core_flash;
     }
 

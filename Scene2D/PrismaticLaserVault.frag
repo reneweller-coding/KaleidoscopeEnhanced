@@ -200,9 +200,9 @@ void main()
                   * exp( -dot( smf, smf ) * 3.5 );
     col += laser_rgb * ( 1.0 + audioKick * 3.0 ) * ( 0.8 + 0.4 * audioSwell * smk );
 
-    if ( audioHigh > 0.4 )
     {
-        col += vec3( 1.0, 0.9, 0.7 ) * smoke * audioHigh * 0.8;
+        float gate = smoothstep( 0.3, 0.55, audioHigh ); // eases in instead of switching on at the threshold (02.12.2026: the step read as flicker)
+        col += vec3( 1.0, 0.9, 0.7 ) * smoke * audioHigh * 0.8 * gate;
     }
 
     if ( hue > 0.001 )
