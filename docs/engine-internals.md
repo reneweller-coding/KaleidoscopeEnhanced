@@ -14155,3 +14155,82 @@ WomersleyPulseSheet (4-10), NoirSmokeBacklight (1-8), WaveformRiver, Magnetohydr
 with one to three.
 
 `Tools/jump_screen.py --keep` keeps the chunk videos.  Shader check: 31 files, 0 errors; the cue self test passes.
+
+## 02.12.2026 (78): the melody ring read by whole steps, a palette that flashed on fine photo detail, and the rest of the Ambient screening
+
+What (77) left open, done the next morning, and what the follow-up measurements found on the way.
+
+**The melody ring by whole steps (16 scenes).**  audioMelody is a ring of 96 entries, one every 80 ms; sixteen scenes
+read it without audioMelodyPhase.  Three kinds:
+- A mean of the newest samples weighted toward the newest (AuroraCoronaRays, GlowDischargeVeils, HertzDipoleLoops,
+  IslimiScrollGrowth, WhistlerModeSpirals over 48; ConwayCriterionTiles, ScarredMembraneDrum over 16;
+  CurvedMirrorFunhouse, MelodyGeodesics over 24): the newest sample came in at full weight, so the mean -- a fold
+  depth, a line spacing, a spatial frequency -- jumped every 80 ms.  Five of them also read `(hi + 96 - j) % 96`:
+  j = 0 is the write head, the OLDEST sample, the next to be overwritten, at the highest weight.  Now one helper,
+  `melodyWindow( n )` (scenegen), weighs each sample by its continuous age a = j + phase, `smoothstep( 0, 2, a ) *
+  ( n - a )`, zero at both ends, with a prior of 5 % of the window at 0.5 so silence eases in and out.
+- Eight ages of twelve samples each (AuroraRibbonVolume, DinoflagellateWakeField, VenusGirdleRibbons, the same head
+  error): samples moved from one window to the next in whole steps.  Now triangles over the continuous ages, the
+  newest fading in, the oldest out.
+- Scrolling traces and beads (MelodyKaleidoscope, MelodyRidgeline, PianoRollWaterfall, ShepardPitchHelix): the trace
+  moved one sample every 80 ms -- MelodyRidgeline's ridges 24 px at a time.  Now read at `age - phase`; the segment
+  between two samples fades in by its own age (`k0 + phase`, which runs on through a step -- a fade by the screen age
+  or by the read position would jump at the step), the oldest fades out before its sample is overwritten.
+  ShepardPitchHelix read `head - k`: its brightest bead with the kick's glow sat on the note of 7.7 s ago.
+
+The jump counter never saw most of this: a picture that steps regularly raises the neighbourhood's median with the
+steps.  `Tools/jump_screen.py` reports a stepping column now, J = mean |d(t+1) - d(t)| / mean d(t) over the window.
+Before / after on the review bench, the same music, modulation off: MelodyRidgeline 48 jumps, J 1.40 -> 0 jumps, J
+0.08; MelodyKaleidoscope 8, 1.05 -> 0, 0.16; PianoRollWaterfall 0, 0.95 -> 0, 0.08; DinoflagellateWakeField 0.78 ->
+0.11; GlowDischargeVeils 4, 0.75 -> 0, 0.18; ShepardPitchHelix 11, 0.68 -> 0, 0.37 (the one left was a palette flash,
+below); VenusGirdleRibbons 0.58 -> 0.11; HertzDipoleLoops 0.36 -> 0.04.
+
+**The house palette at full detail (2291 shaders).**  `imgPalette( t )` reads ONE point of the photo, on a circle that
+turns with audioChromaHue (slew-limited to 0.055/s) and audioAdvance, and tints large areas with it.  At full
+resolution every fine line the point crossed -- wire wool, terrazzo grains, a crack in a glaze -- flashed the palette
+for a few frames: ShepardPitchHelix's whole background lit up for four frames on drahtwolle-indigo-fuchsia.jpg.  The
+point now reads mip 4 (64 x 64 texels of the 1024 x 1024 photos).  Measured on 60 random photos, three radii, the
+circle in 4000 steps: mean chroma of the colours read 0.254 at full detail, 0.247 at mip 4 (97 %); the 99th
+percentile of the colour change per step 0.101 -> 0.0088 (1/11).  1530 scenegen scenes call `imgLod( ..., 4.0 )`
+(gen.py's library has it), 761 hand-written ones read `textureLod( tex0/tex1, puv, 4.0 )` directly.  Aperture,
+SPHFluidSplash and CfxMandelbrot have palettes of their own without the drifting point.
+
+**The flows' standstill (32 shaders).**  scenegen's `licSmear()` stepped along `normalize( v + 1e-4 )`: when a whole
+flow stood still for a moment -- WomersleyPulseSheet's pulse once a bar -- the bias tipped every smear to 45 degrees
+for a frame.  Now `v / max( length( v ), 1e-6 )`.
+
+**The rest of the Ambient screening.**
+- TransitLightCurveStars: the three featured hosts were PICKED by the tonal centre; whenever it crossed a star, the
+  panel's light curve and the stars' sizes changed in a frame.  The hosts are places on the ring of stars now, each
+  blending the two stars round it (a hat); the transiting planet slides into the disc instead of popping.
+- NoirSmokeBacklight: audioRoughness (~0.14 s) scaled the whole smoke field about the centre.  The roughness lights
+  the smoke's burning edge now.
+- MagnetohydrodynamicSolarGranulation: the kick lifted the lane flares five times -- the lane network flashed white
+  and the cells read as inverted for a frame.  Half again now.
+- PlanetaryNebulaShells: its log-periodic zoom was not self-similar.  At the wrap the camera distance D doubled, and
+  the star's glow (scaled by 40 / D) halved, the depth fade (`exp( -0.08 t )`) jumped, the innermost shell vanished and
+  the outermost appeared, and each shell's mottling (seeded by its index relative to the camera) changed.  All lengths
+  against D now, the outermost shell grows in over a period and the innermost fades out, the mottling by the shell's
+  absolute index.
+- FourierEpicycleDraw: 30 % of each circle's radius came from its spectrum band (attack ~45 ms): every note reshaped
+  the drawn curve.  The radii breathe with the swell; the band lights its circle.
+- WaveformRiver: audioWave is a new 43-ms snippet in every frame, and at 0.6 the water's whole light pattern changed
+  with each frame.  A faint shimmer of five samples now; the ripples carry the light.
+- FireflyForestSync: the light front swept as a sawtooth from x = -1.3 to 1.9 and wrapped; at -1.3 the left trunks,
+  ferns and fireflies were still in its reach and lit at once.  It fades in off the left edge and out off the right.
+- KaleidoscopeOrganism, CoralGrowth: the mesh is scaled to the colony's reach, and a grain sticking outside the old
+  reach raised it in one frame -- the whole organism shrank 3-5 %.  The simulation pass eases the reach over ~0.4 s
+  into the state buffer's `pad0`; the mesh pass reads that.
+- AbyssalLuminescence: the photo bell's wobble took its depth from audioBass (now the swell); the kick's glow over the
+  dark water and on the tentacle nodes is half as strong.
+
+What stays: light on the kick or onset in CathedralGlass, OortCloudDrift's comet tails and the rest of
+AbyssalLuminescence -- the envelopes rise over at least ~140 ms (AudioConditioner's slew, the photosensitivity
+limit), and the screen counts a light that changes the picture's contrast pattern.
+
+**Afterwards.**  The 23 scenes of (77)'s remaining list and the two fixed then, measured again on the bench (other
+places in the music): 20 with a jump before, 5 after this round (AbyssalLuminescence, FireflyForestSync,
+CathedralGlass, KaleidoscopeOrganism, OortCloudDrift), then FireflyForestSync, KaleidoscopeOrganism and
+AbyssalLuminescence as above; those five with CoralGrowth and the MHD granulation once more: 0 jumps, stepping
+0.0..0.44 (other places in the music again -- a light on the kick counts only where it falls).  Only the Ambient
+preset's 801 scenes have been screened so far; the other ~1900 of the catalogue have not.  `Tools/SHADER_AUTHORING.md` V7f has the three traps.  Shader check: 2293 files, 0 errors.

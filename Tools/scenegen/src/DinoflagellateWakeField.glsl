@@ -14,7 +14,7 @@
  * Knobs: wakeP (how long the wakes last), swimP (how far the melody sways the paths), hueP.
 //@params wakeP swimP
 //@light
-//@audio audioMelody[96] audioMelodyHead audioSwell
+//@audio audioMelody[96] audioMelodyHead audioMelodyPhase audioSwell
 //@body
 vec4 gMelA = vec4(0.5);    // the melody at ages 0..3, smoothed
 vec4 gMelB = vec4(0.5);    // the melody at ages 4..7
@@ -23,18 +23,27 @@ vec4 gMelB = vec4(0.5);    // the melody at ages 4..7
  **/
 void melodyControls()
 {
-    int hi = int(audioMelodyHead * 96.0);
+    // Each age's window is a triangle over the samples' continuous ages (whole steps plus the step under way), the
+    // newest fading in and the oldest out: until 02.12.2026 the samples moved from one window to the next in whole
+    // steps, every age jumped every 80 ms, and the ring was read from its write head (docs/engine-internals.md (78)).
+    int hi = int(audioMelodyHead * 96.0 + 0.5) % 96;
+    float ph = clamp(audioMelodyPhase, 0.0, 1.0);
     float g[8];
     for (int k = 0; k < 8; ++k) {
+        float c = 12.0 * float(k) + 5.5;
         float s = 0.0, w = 0.0;
-        for (int j = 0; j < 12; ++j) {
-            int age = k * 12 + j;
-            float m = audioMelody[(hi + 96 - age) % 96];
-            float wj = (6.5 - abs(float(j) - 5.5)) * step(0.001, m);
+        for (int t = 0; t < 13; ++t) {
+            int j = 12 * k - 1 + t;
+            if (j < 0)
+                continue;
+            float a = float(j) + ph;
+            float m = audioMelody[(hi + 95 - j) % 96];
+            float wj = max(6.5 - abs(a - c), 0.0) * smoothstep(0.0, 2.0, a) * (1.0 - smoothstep(93.0, 95.0, a))
+                       * step(0.001, m);
             s += wj * m;
             w += wj;
         }
-        g[k] = w > 0.0 ? s / w : 0.5;
+        g[k] = (s + 0.5 * 2.0) / (w + 2.0); // a prior of 5 % of a full window (42) at 0.5
     }
     gMelA = vec4(g[0], g[1], g[2], g[3]);
     gMelB = vec4(g[4], g[5], g[6], g[7]);

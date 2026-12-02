@@ -8,9 +8,8 @@
  *  ABYSSAL LUMINESCENCE: Deep ocean bioluminescent ecosystem with undulating siphonophores, translucent glowing
  *  tentacles, underwater volumetric caustic sunbeams, deep thermal marine snow, and organic fluid currents.
  *
- *    audioBass    -> pulses organism bell contraction & tentacle wave velocity
  *    audioHigh    -> sparks bioluminescent marine snow & plankton flashes
- *    audioSwell   -> thickens volumetric oceanic mist & caustic ray depth
+ *    audioSwell   -> thickens volumetric oceanic mist & caustic ray depth; the photo bell's wobble
  *    audioKick    -> ignites bright chromatic bioluminescent discharge
  *
  *  Per-activation variety:
@@ -38,7 +37,6 @@ uniform float audioKick;     ///< Kick-drum envelope, 0..1 (fast attack, short d
 uniform float audioCentroid; ///< Spectral centroid (brightness of the sound), 0..1.
 uniform float audioValence;  ///< Mood valence: 0 dark .. 1 bright.
 uniform float audioSubBass;  ///< Sub-bass band level, 0..1.
-uniform float audioBass;     ///< Bass band level, 0..1.
 uniform float audioMid;      ///< Mid band level, 0..1.
 uniform float audioHigh;     ///< High band level, 0..1.
 uniform float audioFlux;     ///< Spectral flux (how fast the spectrum changes), 0..1.
@@ -75,7 +73,11 @@ vec3 imgPalette( float t )
 {
     float ang = audioChromaHue + audioAdvance * 0.04 + t * 6.2831853;
     float rad = 0.16 + 0.08 * sin( audioAdvance * 0.013 );
-    vec3  pc = img( clamp( vec2( 0.5 ) + rad * vec2( cos( ang ), sin( ang ) ), 0.0, 1.0 ) );
+    // the photo at a coarse mip (~64 texels): the point drifts with the key, and at full detail every fine line it
+    // crossed flashed the palette for a few frames (the jump screening of 02.12.2026)
+    vec2  puv = clamp( vec2( 0.5 ) + rad * vec2( cos( ang ), sin( ang ) ), 0.0, 1.0 );
+    vec3  pc = ( interpolation * textureLod( tex0, puv, 4.0 ) + ( 1.0 - interpolation ) * textureLod( tex1, puv, 4.0 ) )
+                   .rgb;
     float pg = dot( pc, vec3( 0.333 ) );
     return mix( vec3( pg ), pc, 0.55 + 0.45 * audioValence );
 }
@@ -214,7 +216,7 @@ void main()
         // Bell nodes & pulsating photophores along the filament
         float nodes = pow( sin( r * 24.0 - arm_phase * 3.0 ) * 0.5 + 0.5, 8.0 );
         glow += nodes * ( 0.005 / ( tent_dist + 0.0015 ) )
-                * ( 1.0 + audioKick * 0.8 ) * smoothstep( 0.03, 0.18, r );
+                * ( 1.0 + audioKick * 0.4 ) * smoothstep( 0.03, 0.18, r );
 
         tentacle_col += arm_c * glow * exp( -r * ( 1.2 * dpth ) );
     }
@@ -227,7 +229,8 @@ void main()
     float bell_r = length( uv - vec2( 0.0, 0.1 + 0.05 * sin( t * 1.5 ) ) );
     if ( bell_r < 0.7 )
     {
-        vec2  dist_uv = st + vec2( sin( uv.y * 10.0 + t ), cos( uv.x * 10.0 + t ) ) * 0.02 * ( 1.0 + audioBass );
+        // the wobble's depth on the slow swell (on the bass, until 02.12.2026, the photo wobbled with every hit)
+        vec2  dist_uv = st + vec2( sin( uv.y * 10.0 + t ), cos( uv.x * 10.0 + t ) ) * 0.02 * ( 1.0 + audioSwell );
         vec3  bell_img = img( clamp( dist_uv, 0.0, 1.0 ) );
         float bell_mask = smoothstep( 0.7, 0.2, bell_r ) * ( 0.12 + 0.18 * audioLevel );
         col += bell_img * bell_mask * vec3( 0.4, 0.9, 1.0 );
@@ -250,8 +253,10 @@ void main()
 
     // Audio-reactive bioluminescent discharge on heavy kicks
     {
-        float gate = smoothstep( 0.5, 0.75, audioKick ); // eases in instead of switching on at the threshold (02.12.2026: the step read as flicker)
-        col += vec3( 0.1, 0.7, 1.0 ) * audioKick * 0.5 * exp( -length( uv ) * 2.0 ) * gate;
+        float gate = smoothstep( 0.5, 0.75, audioKick ); // eases in instead of switching on at the threshold
+                                                         // (02.12.2026: the step read as flicker)
+        // half as strong (02.12.2026: the glow over the dark water was the jump screening's most flagged frame)
+        col += vec3( 0.1, 0.7, 1.0 ) * audioKick * 0.25 * exp( -length( uv ) * 2.0 ) * gate;
     }
 
     if ( hue > 0.001 )

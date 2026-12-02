@@ -13,7 +13,8 @@
  *  photo shows through the drawn shape.  Camera still.
  *
  *  Audio Reactivity:
- *    audioSpectrum[32] -> epicycle radii (light-sized, low harmonics dominate)
+ *    audioSpectrum[32] -> the circles' light (one band each)
+ *    audioSwell        -> the circles' size (slow)
  *    sceneAdvance      -> the rotation and the pen (continuous)
  *    audioKick         -> pen light (light)
  *    audioHigh         -> circle sparkle (light)
@@ -38,6 +39,7 @@ uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
 uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioHigh;         ///< High band level, 0..1.
 uniform float audioLevel;        ///< Overall loudness, 0..1.
+uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioChromaHue;    ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioValence;      ///< Mood valence: 0 dark .. 1 bright.
 
@@ -68,7 +70,11 @@ vec3 imgPalette( float t )
 {
     float ang = audioChromaHue + audioAdvance * 0.04 + t * 6.2831853;
     float rad = 0.16 + 0.08 * sin( audioAdvance * 0.013 );
-    vec3  col = img( clamp( vec2( 0.5 ) + rad * vec2( cos( ang ), sin( ang ) ), 0.0, 1.0 ) );
+    // the photo at a coarse mip (~64 texels): the point drifts with the key, and at full detail every fine line it
+    // crossed flashed the palette for a few frames (the jump screening of 02.12.2026)
+    vec2  puv = clamp( vec2( 0.5 ) + rad * vec2( cos( ang ), sin( ang ) ), 0.0, 1.0 );
+    vec3 col = ( interpolation * textureLod( tex0, puv, 4.0 ) + ( 1.0 - interpolation ) * textureLod( tex1, puv, 4.0 ) )
+                   .rgb;
     float g = dot( col, vec3( 0.333 ) );
     return mix( vec3( g ), col, 0.55 + 0.45 * audioValence );
 }
@@ -85,8 +91,7 @@ float hash11( float n )
     return fract( sin( n * 127.1 ) * 43758.5453 );
 }
 
-/**  Radius of term k: a fixed geometric fall-off times the band energy (kept small so the shape is steady, the bands
- * only breathe it).
+/**  Radius of term k: a fixed geometric fall-off, breathing with the slow swell; the band energy only lights it.
  *
  * @param k  The term. (in)
  * @param e  Receives the band energy, 0..1. (out)
@@ -97,7 +102,9 @@ float hash11( float n )
 float termRadius( int k, out float e )
 {
     e = clamp( audioSpectrum[int( mod( float( k ) * 3.0 + 1.0, 32.0 ) )] * 1.5, 0.0, 1.0 );
-    return ( 0.34 / ( 1.0 + float( k ) * 0.9 ) ) * ( 0.7 + 0.3 * e );
+    // Until 02.12.2026 the radius took 30 % from the band itself: the spectrum rises within ~45 ms, and every note
+    // reshaped the whole drawn curve in a frame or two (the jump screening of that night).
+    return ( 0.34 / ( 1.0 + float( k ) * 0.9 ) ) * ( 0.75 + 0.25 * clamp( audioSwell, 0.0, 1.0 ) );
 }
 
 /**  Position of the pen (end of the chain) at phase t (0..1), and the circle centres along the way for drawing.

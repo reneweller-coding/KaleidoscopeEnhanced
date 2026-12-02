@@ -18,7 +18,16 @@ The modulation (Modulation.h) is on as in a show (KALEIDO_MOD, default 1): the s
     python Tools/jump_screen.py Check --scenes A,B --keep   # keep the videos (.screen/jumps/Check/TestJump00.mp4)
 
 Everything lands in .screen/jumps/<preset>/: the chunk presets' videos and logs, jumps.tsv (scene, jump frames,
-largest jump against its neighbourhood, seconds measured), and a strip of the frames around each scene's largest jump.
+largest jump against its neighbourhood, seconds measured, where, the first times, stepping), and a strip of the frames
+around each scene's largest jump.
+
+Stepping (the last column): a picture that moves in regular steps -- a ring read by whole samples every 80 ms, a grid
+that snaps -- raises the neighbourhood's median along with the steps, so the jump rule above never fires on it (the 16
+melody-ring scenes of 02.12.2026: PianoRollWaterfall moved a sample every 80 ms and counted 0 jumps).  Its frame
+changes alternate between a step and nothing instead: J = mean |d(t+1) - d(t)| / mean d(t) is about 1 or more for
+that and 0.1..0.4 for a continuous motion.  Only where the picture moves at all (mean d above STEP_FLOOR).
+
+    python Tools/jump_screen.py --report Ambient --steps   # rank by stepping instead
 """
 import argparse
 import io
@@ -35,6 +44,7 @@ KOMPLETT = os.path.join(ROOT, "Presets", "Komplett.xml")
 SOLO = 25.0                       # SceneScheduler::ReviewSoloSecs
 W, H, FPS = 320, 180, 30
 FACTOR, FLOOR = 5.0, 0.12         # a jump: > FACTOR x the neighbourhood's median and > FLOOR (normalised units)
+STEP_FLOOR = 0.02                 # stepping is judged only where the mean frame change is above this
 GUARD_IN, GUARD_OUT = 3.0, 0.5    # seconds left out after a scene's fade (a 3D scene may still be loading on the
                                   # bench's 0.8-s fade) and before the next one
 BLOCK = re.compile(r"[ \t]*<(TextureShader|CombineShader|TransitionShader)\b[^>]*>.*?</\1>[ \t]*\n", re.S)
@@ -164,8 +174,10 @@ def measure(video, wins, work):
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-vf",
                             "select='between(n,%d,%d)',scale=320:180,tile=4x1" % (at - 1, at + 2), "-frames:v", "1",
                             strip])
+        seg = d[i0:i1]
+        steps = float(np.abs(np.diff(seg)).mean() / seg.mean()) if len(seg) > 2 and seg.mean() > STEP_FLOOR else 0.0
         rows.append((name, jumps, round(worst, 1), round(b - a, 1), round(at / FPS, 2) if at >= 0 else -1,
-                     " ".join(times)))
+                     " ".join(times), round(steps, 2)))
     return rows
 
 
@@ -177,6 +189,7 @@ def main():
     ap.add_argument("--mod", default="1")
     ap.add_argument("--report", action="store_true")
     ap.add_argument("--keep", action="store_true", help="keep the chunk videos")
+    ap.add_argument("--steps", action="store_true", help="report: rank by stepping")
     a = ap.parse_args()
     work = os.path.join(ROOT, ".screen", "jumps", a.preset)
     os.makedirs(work, exist_ok=True)
@@ -203,7 +216,8 @@ def main():
             for r in rows:
                 m = merged.get(r[0])
                 merged[r[0]] = r if m is None else (r[0], m[1] + r[1], max(m[2], r[2]), round(m[3] + r[3], 1),
-                                                    m[4] if m[2] >= r[2] else r[4], (m[5] + " " + r[5]).strip())
+                                                    m[4] if m[2] >= r[2] else r[4], (m[5] + " " + r[5]).strip(),
+                                                    max(m[6], r[6]))
             rows = list(merged.values())
             missing = [n for n in part if n not in merged]
             if missing:
@@ -216,13 +230,23 @@ def main():
             print("chunk %d: %d scenes, %d with jumps" % (k // a.chunk, len(rows), sum(1 for r in rows if r[1])),
                   flush=True)
     rows = [l.rstrip("\n").split("\t") for l in io.open(tsv, encoding="utf-8") if l.strip()]
-    rows.sort(key=lambda r: (-int(r[1]), -float(r[2])))
-    print("%-36s %6s %8s %6s %8s  %s" % ("scene", "jumps", "worst x", "secs", "at", "seconds into the window"))
+    rows = [r + [""] * (7 - len(r)) for r in rows]  # rows from before the stepping column
+
+    def stp(r):
+        return float(r[6] or 0)
+
+    if a.steps:
+        rows.sort(key=lambda r: -stp(r))
+    else:
+        rows.sort(key=lambda r: (-int(r[1]), -float(r[2])))
+    print("%-36s %6s %8s %6s %8s %6s  %s" % ("scene", "jumps", "worst x", "secs", "at", "steps",
+                                             "seconds into the window"))
     for r in rows[:60]:
-        if int(r[1]) == 0:
+        if (stp(r) < 0.6) if a.steps else (int(r[1]) == 0):
             break
-        print("%-36s %6s %8s %6s %8s  %s" % tuple((r + [""])[:6]))
-    print("%d scenes measured, %d with a jump" % (len(rows), sum(1 for r in rows if int(r[1]))))
+        print("%-36s %6s %8s %6s %8s %6s  %s" % (r[0], r[1], r[2], r[3], r[4], r[6], r[5]))
+    print("%d scenes measured, %d with a jump, %d stepping (J >= 0.6)" % (
+        len(rows), sum(1 for r in rows if int(r[1])), sum(1 for r in rows if stp(r) >= 0.6)))
 
 
 if __name__ == "__main__":

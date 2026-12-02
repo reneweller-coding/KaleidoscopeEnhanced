@@ -67,7 +67,11 @@ vec3 imgPalette( float t )
 {
     float ang = audioChromaHue + audioAdvance * 0.04 + t * 6.2831853;
     float rad = 0.16 + 0.08 * sin( audioAdvance * 0.013 );
-    vec3  pc = img( clamp( vec2( 0.5 ) + rad * vec2( cos( ang ), sin( ang ) ), 0.0, 1.0 ) );
+    // the photo at a coarse mip (~64 texels): the point drifts with the key, and at full detail every fine line it
+    // crossed flashed the palette for a few frames (the jump screening of 02.12.2026)
+    vec2  puv = clamp( vec2( 0.5 ) + rad * vec2( cos( ang ), sin( ang ) ), 0.0, 1.0 );
+    vec3  pc = ( interpolation * textureLod( tex0, puv, 4.0 ) + ( 1.0 - interpolation ) * textureLod( tex1, puv, 4.0 ) )
+                   .rgb;
     float pg = dot( pc, vec3( 0.333 ) );
     return mix( vec3( pg ), pc, 0.55 + 0.45 * audioValence );
 }
@@ -162,7 +166,11 @@ void main()
     // The flash waves: a front sweeping across the forest, then a pause.
     float period = 7.0;
     float wave_pos = fract( T / period ) * 3.2 - 1.3; // the front's x position
-    float bursts = 1.0 + 0.8 * kick;
+    // The front fades in off the left edge and out off the right: the sweep wraps from x = 1.9 back to -1.3, and
+    // until 02.12.2026 the left trunks, ferns and fireflies, still in the front's reach there, lit at once on every
+    // wrap (the jump screening of that night).
+    float wave_on = smoothstep( -1.3, -0.95, wave_pos ) * ( 1.0 - smoothstep( 1.55, 1.9, wave_pos ) );
+    float bursts = ( 1.0 + 0.8 * kick ) * wave_on;
 
     // Layers of trunks from far to near; fireflies between the layers.
     for ( int L = 0; L < 4; ++L )

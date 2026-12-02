@@ -184,6 +184,17 @@ void writeVertex( uint slot, vec3 p, vec3 n, float age, float depth )
     verts[o + 7u] = depth;
 }
 
+/**  The colony's reach as the mesh shows it: the reach eased over ~0.4 s, kept in pad0 by the simulation pass.
+ *
+ * @return
+ *   The reach.
+ **/
+float colonyShown()
+{
+    float rs = uintBitsToFloat( pad0 );
+    return rs > 0.1 ? rs : float( radiusQ ) / 4096.0;
+}
+
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
@@ -214,6 +225,7 @@ void main()
                 {
                     nodeCount = uint( Seeds );
                     radiusQ = uint( 0.5 * 4096.0 );
+                    pad0 = 0u; // the eased reach starts over
                 }
             }
             return;
@@ -251,6 +263,15 @@ void main()
 
         if ( id >= uint( Walkers ) )
             return;
+        if ( id == 0u )
+        {
+            // The mesh scales to the colony's reach, and a grain that stuck outside the old reach raised it in one
+            // frame: the whole organism shrank 3-5 % at once (the jump screening of 02.12.2026).  The mesh follows
+            // the reach eased over ~0.4 s instead.
+            float cr = float( radiusQ ) / 4096.0;
+            float rs = uintBitsToFloat( pad0 );
+            pad0 = floatBitsToUint( rs > 0.1 ? rs + ( cr - rs ) * 0.04 : cr );
+        }
 
         int count = int( nodeCount );
         if ( count >= Nodes )
@@ -360,7 +381,7 @@ void main()
 
     int nfold = clamp( int( nfoldP ), 3, 8 );
 
-    float colony_r = float( radiusQ ) / 4096.0;
+    float colony_r = colonyShown();
     float sc = 2.0 / max( colony_r, 0.6 );
 
     int parent = int( getF( OffNodes + int( id ) * 4 + 3 ) );

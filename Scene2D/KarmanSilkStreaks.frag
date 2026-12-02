@@ -315,7 +315,9 @@ vec3 imgPalette( float t )
 {
     float ang = audioChromaHue + audioAdvance * 0.04 + t * 6.2831853;
     float rad = 0.16 + 0.08 * sin( audioAdvance * 0.013 );
-    vec3  pc = img( clamp( vec2( 0.5 ) + rad * vec2( cos( ang ), sin( ang ) ), 0.0, 1.0 ) );
+    // the photo at a coarse mip (~64 texels): the point drifts with the key, and at full detail every fine line it
+    // crossed flashed the palette for a few frames (the jump screening of 02.12.2026)
+    vec3  pc = imgLod( clamp( vec2( 0.5 ) + rad * vec2( cos( ang ), sin( ang ) ), 0.0, 1.0 ), 4.0 );
     float pg = dot( pc, vec3( 0.333 ) );
     return mix( vec3( pg ), pc, 0.55 + 0.45 * audioValence );
 }
@@ -544,7 +546,11 @@ vec3 licSmear( vec2 p, float t, float len, int ch )
         {
             vec2  v = licVel( x, t, ch );
             float jit = 1.0 + 0.7 * ( hash21( gl_FragCoord.xy + vec2( 17.0 * float( i ), 71.0 * float( sg ) ) ) - 0.5 );
-            x += ( sg == 0 ? 1.0 : -1.0 ) * normalize( v + 1e-4 ) * h * jit * ( 0.4 + 0.6 * min( length( v ), 1.5 ) );
+            // the direction keeps its own heading down to a standstill: normalize(v + 1e-4) tipped the smear to 45
+            // degrees whenever a whole flow stood still for a moment (WomersleyPulseSheet once a bar, a blurred frame;
+            // the jump screening of 02.12.2026)
+            x += ( sg == 0 ? 1.0 : -1.0 ) * ( v / max( length( v ), 1e-6 ) ) * h * jit
+                 * ( 0.4 + 0.6 * min( length( v ), 1.5 ) );
             float fi = float( i ) / 7.0;
             float w = 1.0 - 0.85 * fi;
             sum += w * imgLod( x * 0.8 + 0.5, 0.5 + 1.5 * fi );

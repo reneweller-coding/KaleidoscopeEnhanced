@@ -77,7 +77,11 @@ vec3 imgPalette( float t )
 {
     float ang = audioChromaHue + audioAdvance * 0.04 + t * 6.2831853;
     float rad = 0.16 + 0.08 * sin( audioAdvance * 0.013 );
-    vec3  pc = img( clamp( vec2( 0.5 ) + rad * vec2( cos( ang ), sin( ang ) ), 0.0, 1.0 ) );
+    // the photo at a coarse mip (~64 texels): the point drifts with the key, and at full detail every fine line it
+    // crossed flashed the palette for a few frames (the jump screening of 02.12.2026)
+    vec2  puv = clamp( vec2( 0.5 ) + rad * vec2( cos( ang ), sin( ang ) ), 0.0, 1.0 );
+    vec3  pc = ( interpolation * textureLod( tex0, puv, 4.0 ) + ( 1.0 - interpolation ) * textureLod( tex1, puv, 4.0 ) )
+                   .rgb;
     float pg = dot( pc, vec3( 0.333 ) );
     return mix( vec3( pg ), pc, 0.55 + 0.45 * audioValence );
 }
@@ -201,7 +205,8 @@ void main()
     col += laser_rgb * ( 1.0 + audioKick * 3.0 ) * ( 0.8 + 0.4 * audioSwell * smk );
 
     {
-        float gate = smoothstep( 0.3, 0.55, audioHigh ); // eases in instead of switching on at the threshold (02.12.2026: the step read as flicker)
+        float gate = smoothstep( 0.3, 0.55, audioHigh ); // eases in instead of switching on at the threshold
+                                                         // (02.12.2026: the step read as flicker)
         col += vec3( 1.0, 0.9, 0.7 ) * smoke * audioHigh * 0.8 * gate;
     }
 

@@ -69,7 +69,11 @@ vec3 imgPalette( float t )
 {
     float ang = audioChromaHue + audioAdvance * 0.04 + t * 6.2831853;
     float rad = 0.16 + 0.08 * sin( audioAdvance * 0.013 );
-    vec3  col = img( clamp( vec2( 0.5 ) + rad * vec2( cos( ang ), sin( ang ) ), 0.0, 1.0 ) );
+    // the photo at a coarse mip (~64 texels): the point drifts with the key, and at full detail every fine line it
+    // crossed flashed the palette for a few frames (the jump screening of 02.12.2026)
+    vec2  puv = clamp( vec2( 0.5 ) + rad * vec2( cos( ang ), sin( ang ) ), 0.0, 1.0 );
+    vec3 col = ( interpolation * textureLod( tex0, puv, 4.0 ) + ( 1.0 - interpolation ) * textureLod( tex1, puv, 4.0 ) )
+                   .rgb;
     float g = dot( col, vec3( 0.333 ) );
     return mix( vec3( g ), col, 0.55 + 0.45 * audioValence );
 }
@@ -148,13 +152,19 @@ void main()
     vec3  col = vec3( 0.0 );
     float trans = 1.0;
     // Central star.
+    // Every length below is measured against the camera's distance D, so the picture repeats exactly at the wrap,
+    // where D doubles: until 02.12.2026 the star's glow halved its size there, the depth fade jumped, the innermost
+    // shell vanished and the outermost appeared at once, and each shell's mottling changed with its index relative
+    // to the camera (the jump screening of that night).
     vec3  to_star = normalize( -ro );
-    float core = exp( -acos( clamp( dot( rd, to_star ), -1.0, 1.0 ) ) * 40.0 / max( D, 0.5 ) );
+    float core = exp( -acos( clamp( dot( rd, to_star ), -1.0, 1.0 ) ) * 9.5 );
     vec3  star_col = vec3( 0.85, 0.9, 1.0 );
 
     for ( int k = 3; k >= -3; --k )
     {
         float R = 6.0 * exp( -zf ) * exp( float( k ) * L ) * 0.55; // radii relative to the camera distance
+        // the outermost shell grows in over a period, the innermost fades out: the set the wrap hands on
+        float life = k == 3 ? zf / L : ( k == -3 ? 1.0 - zf / L : 1.0 );
         // Ray-sphere: |ro + t rd| = R.
         float b = dot( ro, rd );
         float cc = dot( ro, ro ) - R * R;
@@ -176,12 +186,12 @@ void main()
             if ( t < 0.0 )
                 continue;
             vec3  h = ( ro + rd * t ) / R; // point on the unit sphere
-            float mottle = fbm( h * 4.0 + float( k ) * 1.3 + vec3( 0.0, sceneTime * 0.02, 0.0 ) );
+            float mottle = fbm( h * 4.0 + mod( m + float( k ), 64.0 ) * 1.3 + vec3( 0.0, sceneTime * 0.02, 0.0 ) );
             float gas = smoothstep( 0.35, 0.7, mottle ) * ( 0.6 + 0.6 * clamp( audioSwell, 0.0, 1.0 ) );
             // Grazing rays pass through more gas (limb brightening).
             float graze = 1.0 / max( abs( dot( normalize( ro + rd * t ), rd ) ), 0.2 );
-            float a = clamp( gas * thick * graze * 2.5, 0.0, 0.85 );
-            float depth_fade = exp( -t * 0.08 );
+            float a = clamp( gas * thick * graze * 2.5, 0.0, 0.85 ) * life;
+            float depth_fade = exp( -0.34 * t / D );
             col += shell_col * a * trans * depth_fade * 1.6;
             trans *= 1.0 - a * 0.6;
         }

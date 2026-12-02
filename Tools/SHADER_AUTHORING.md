@@ -498,6 +498,33 @@ liest, gleitet (Kopf mit Bruchteil, 1,5 Eintraege Nachlauf), statt um ein Feld
 zu springen. Objekte, die aus einem Pool ersetzt werden, blenden vorher aus
 (TextureInkClouds3D). Pruefen: `python Tools/jump_screen.py <Preset>`.
 
+### V7f — Ringe, Fotopunkte und Nullvektoren
+
+```glsl
+float m = audioMelody[(hi + 96 - j) % 96];          // FALSCH - j = 0 ist der Schreibkopf, die AELTESTE Note
+float m = audioMelody[(hi + 95 - j) % 96];          // richtig - j = 0 ist die neueste
+float w = (48.0 - float(j)) * step(0.001, m);       // FALSCH - die neueste Note kommt mit vollem Gewicht
+float a = float(j) + audioMelodyPhase;              // richtig - stetiges Alter,
+float w = smoothstep(0.0, 2.0, a) * (48.0 - a);     //   an beiden Enden 0
+vec3 pc = img(pointOnCircle);                       // FALSCH - Palette aus voller Aufloesung
+vec3 pc = imgLod(pointOnCircle, 4.0);               // richtig - Mip 4: 97 % der Farbkraft, 1/11 der Spruenge
+x += normalize(v + 1e-4) * h;                       // FALSCH - steht v still, kippt die Richtung auf 45 Grad
+x += v / max(length(v), 1e-6) * h;                  // richtig
+```
+
+Der Melodie-Ring (audioMelody, ein Eintrag alle 80 ms) wird nur mit
+audioMelodyPhase gelesen: Alter = ganze Schritte + Phase, Mittelwerte mit
+Gewichten, die an beiden Enden auf 0 gehen, gescrollte Spuren mit einer
+Einblendung je Segment nach dessen eigenem Alter (`k0 + ph`), Sterne/Perlen
+mit `smoothstep(0, 1, k + ph)`. Ohne Phase rueckt alles alle 80 ms um einen
+Eintrag (16 Szenen bis 02.12.2026). Ein einzelner Fotopunkt, der mit der
+Tonart wandert (imgPalette), liest eine grobe Mip-Stufe -- in voller
+Aufloesung blitzt die Palette bei jeder feinen Linie, die er kreuzt. Eine
+Auswahl nach der Tonart (welcher Stern, welches Intervall) blendet zwischen
+den Nachbarn statt zu waehlen (TransitLightCurveStars, Harmonograph).
+Pruefen: `python Tools/jump_screen.py <Preset>` -- die Spalte steps (J)
+findet regelmaessiges Stufen, das der Sprungzaehler uebersieht.
+
 Pruefwerkzeug fuer V7c/V7d/V8e: `python Tools/shake_scan.py` (ganzer Katalog) oder `--files a.frag b.vert` (vor dem Commit). Kategorien FRAME/SHAKE/HULL/STEP/PIXEL; jeden Treffer lesen.
 
 ### V8 — Registrierung

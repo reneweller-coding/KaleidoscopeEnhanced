@@ -14,8 +14,38 @@
  * Knobs: stripP (how many strips), bendP (the curvature's base), hueP.  Distinct from CurvedMirrorKaleido, which is
  * a kaleidoscope.
 //@params stripP bendP
-//@audio audioMelody[96] audioMelodyHead audioSwell
+//@audio audioMelody[96] audioMelodyHead audioMelodyPhase audioSwell
 //@body
+/**  A mean of the melody ring's newest samples that glides: each sample weighs by its continuous age (whole steps
+ * plus the step under way, audioMelodyPhase), rising over the first two steps and falling to nothing at the window's
+ * end, the sounding samples only, with a small prior at 0.5 so silence eases in and out.
+ *
+ * @param n  The window in samples, at most 96. (in)
+ *
+ * @return
+ *   The pitch, 0..1 (0.5 when nothing sounds).
+ *
+ * Until 02.12.2026 the newest sample came in at full weight, so the mean jumped every 80 ms, and some scenes
+ * read the ring from its write head -- the oldest sample, the next to be overwritten (docs/engine-internals.md (78)).
+ **/
+float melodyWindow(float n)
+{
+    int hi = int(audioMelodyHead * 96.0 + 0.5) % 96;
+    float ph = clamp(audioMelodyPhase, 0.0, 1.0);
+    float s = 0.0, w = 0.0;
+    for (int j = 0; j < 96; ++j) {
+        float a = float(j) + ph;
+        if (a >= n)
+            break;
+        float m = audioMelody[(hi + 95 - j) % 96];
+        float wj = smoothstep(0.0, 2.0, a) * (n - a) * step(0.001, m);
+        s += wj * m;
+        w += wj;
+    }
+    float w0 = 0.025 * n * n; // the prior: 5 % of the full window's weight
+    return (s + 0.5 * w0) / (w + w0);
+}
+
 /**  The melody, smoothed (triangle-weighted mean of the newest sounding samples).
  *
  * @return
@@ -23,15 +53,7 @@
  **/
 float smoothNoteF()
 {
-    int hi = int(audioMelodyHead * 96.0);
-    float s = 0.0, w = 0.0;
-    for (int j = 0; j < 24; ++j) {
-        float m = audioMelody[(hi + 95 - j) % 96];
-        float wj = (24.0 - float(j)) * step(0.001, m);
-        s += wj * m;
-        w += wj;
-    }
-    return w > 0.0 ? s / w : 0.5;
+    return melodyWindow(24.0);
 }
 
 void main()

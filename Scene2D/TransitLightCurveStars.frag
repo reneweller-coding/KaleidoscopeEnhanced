@@ -14,7 +14,7 @@
  *
  *  Audio Reactivity:
  *    sceneAdvance   -> orbital phases and curve scroll (continuous)
- *    audioChromaHue -> which stars are the three featured hosts (slow)
+ *    audioChromaHue -> which stars are the three featured hosts (slow, blended between neighbours)
  *    audioKick      -> twinkle (light)
  *    audioSwell     -> nebula glow (slow)
  *    audioLevel     -> brightness
@@ -67,7 +67,11 @@ vec3 imgPalette( float t )
 {
     float ang = audioChromaHue + audioAdvance * 0.04 + t * 6.2831853;
     float rad = 0.16 + 0.08 * sin( audioAdvance * 0.013 );
-    vec3  col = img( clamp( vec2( 0.5 ) + rad * vec2( cos( ang ), sin( ang ) ), 0.0, 1.0 ) );
+    // the photo at a coarse mip (~64 texels): the point drifts with the key, and at full detail every fine line it
+    // crossed flashed the palette for a few frames (the jump screening of 02.12.2026)
+    vec2  puv = clamp( vec2( 0.5 ) + rad * vec2( cos( ang ), sin( ang ) ), 0.0, 1.0 );
+    vec3 col = ( interpolation * textureLod( tex0, puv, 4.0 ) + ( 1.0 - interpolation ) * textureLod( tex1, puv, 4.0 ) )
+                   .rgb;
     float g = dot( col, vec3( 0.333 ) );
     return mix( vec3( g ), col, 0.55 + 0.45 * audioValence );
 }
@@ -109,6 +113,23 @@ float transit( float phase, float halfW )
     return smoothstep( halfW, halfW * 0.6, d );
 }
 
+/**  How much a star is a featured host whose place on the ring of stars is pos: a hat, 1 on the star, 0 one star
+ * away.
+ *
+ * @param i    The star's index. (in)
+ * @param pos  The host's place on the ring (any value; the ring wraps every n stars). (in)
+ * @param n    The number of stars. (in)
+ *
+ * @return
+ *   The weight, 0..1 (two neighbouring stars' weights add up to 1).
+ **/
+float hostW( float i, float pos, float n )
+{
+    float d = i - pos;
+    d -= n * floor( d / n + 0.5 );
+    return max( 1.0 - abs( d ), 0.0 );
+}
+
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
@@ -135,15 +156,15 @@ void main()
     col += vec3( 0.7 ) * smoothstep( 0.14, 0.03, length( sf - so * 0.6 ) ) * step( 0.985, hash21( sc ) )
            * step( sky_bot, p.y );
 
-    // The three featured hosts: indices from the tonal centre (slow).
-    float sel = audioChromaHue / 6.2831853;
-    int   host0 = int( mod( floor( sel * float( n_stars ) ), float( n_stars ) ) );
-    int   host1 = int( mod( float( host0 ) + 7.0, float( n_stars ) ) );
-    int   host2 = int( mod( float( host0 ) + 13.0, float( n_stars ) ) );
+    // The three featured hosts: places on the ring of stars from the tonal centre (slow), each blending the two stars
+    // round its place by how near.  Until 02.12.2026 the nearest star was picked, and whenever the tonal centre
+    // crossed a star the panel's curve and the stars' sizes changed in a frame (the jump screening).
+    float nst = float( n_stars );
+    float pos0 = audioChromaHue / 6.2831853 * nst;
     float curves[3];
-    curves[0] = 1.0;
-    curves[1] = 1.0;
-    curves[2] = 1.0;
+    curves[0] = 0.0;
+    curves[1] = 0.0;
+    curves[2] = 0.0;
 
     for ( int i = 0; i < 32; ++i )
     {
@@ -158,9 +179,9 @@ void main()
         float dip = transit( phase, halfW ) * depth * ( 0.6 + 0.4 * hash11( fi * 2.3 ) );
         float bright = 1.0 - dip;
         float sz = 0.008 + 0.012 * hash11( fi * 4.9 );
-        bool  featured = ( i == host0 || i == host1 || i == host2 );
-        if ( featured )
-            sz *= 1.6;
+        float w0 = hostW( fi, pos0, nst ), w1 = hostW( fi, pos0 + 7.0, nst ), w2 = hostW( fi, pos0 + 13.0, nst );
+        float feat = max( w0, max( w1, w2 ) );
+        sz *= 1.0 + 0.6 * feat;
         float d = length( p - sp );
         vec3  sc3 = mix( vec3( 1.0, 0.95, 0.85 ), imgPalette( hue * 0.159 + hash11( fi * 6.1 ) ), 0.5 ) * 1.6;
         float disc = smoothstep( sz, sz * 0.5, d );
@@ -170,17 +191,18 @@ void main()
         // The transiting planet as a dark round dot crossing the disc.
         float px = ( fract( phase ) - 0.5 ) / halfW * sz * 1.3;
         float planet = smoothstep( sz * 0.32, sz * 0.2, length( p - sp - vec2( px, sz * 0.15 ) ) )
-                       * step( abs( px ), sz * 1.2 );
+                       * smoothstep( sz * 1.25, sz, abs( px ) ); // slides in and out instead of popping
         col = mix( col, col * 0.15, planet * step( 0.0, bright ) );
-        if ( featured )
+        if ( feat > 0.0 )
         {
-            int slot = ( i == host0 ) ? 0 : ( ( i == host1 ) ? 1 : 2 );
             // The curve: brightness as a function of time offset along x.
             float x = ( p.x / aspect + 0.5 ); // 0..1 across
             float t_off = ( x - 0.85 ) * 1.4; // right edge = now
             float ph = ( clock + t_off ) / period + hash11( fi * 9.1 );
             float c = 1.0 - transit( ph, halfW ) * depth * ( 0.6 + 0.4 * hash11( fi * 2.3 ) );
-            curves[slot] = c;
+            curves[0] += w0 * c;
+            curves[1] += w1 * c;
+            curves[2] += w2 * c;
         }
     }
     // Light-curve panel below the sky: three traces, each in its host's tint.

@@ -13,7 +13,7 @@
  *  the bars' colour. Camera fixed above the keys.
  *
  *  Audio Reactivity:
- *    audioMelody[96] / audioMelodyHead -> the falling bars (continuous history)
+ *    audioMelody[96] / audioMelodyHead / audioMelodyPhase -> the falling bars (continuous history, gliding)
  *    audioChroma[12] -> key light (light)
  *    audioKick       -> hammer flash (light)
  *    audioSwell      -> stage light (slow)
@@ -30,19 +30,20 @@ uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
-uniform float sceneAdvance;    ///< The music's advance since this scene was activated (integrated, never jumps).
-uniform float sceneTime;       ///< Seconds since this scene was activated.
-uniform float audioAdvance;    ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                               ///< backwards).
-uniform float audioMelody[96]; ///< The melody: the dominant pitch every ~80 ms, a ring of 96 (~7.7 s); 0 = no clear
-                               ///< pitch.
-uniform float audioMelodyHead; ///< Head of the audioMelody ring as a position 0..1 (the newest sample just behind it).
-uniform float audioChroma[12]; ///< Pitch-class energies (12 values).
-uniform float audioKick;       ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioSwell;      ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioLevel;      ///< Overall loudness, 0..1.
-uniform float audioChromaHue;  ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
-uniform float audioValence;    ///< Mood valence: 0 dark .. 1 bright.
+uniform float sceneAdvance;     ///< The music's advance since this scene was activated (integrated, never jumps).
+uniform float sceneTime;        ///< Seconds since this scene was activated.
+uniform float audioAdvance;     ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                ///< backwards).
+uniform float audioMelody[96];  ///< The melody: the dominant pitch every ~80 ms, a ring of 96 (~7.7 s); 0 = no clear
+                                ///< pitch.
+uniform float audioMelodyHead;  ///< Head of the audioMelody ring as a position 0..1 (the newest sample just behind it).
+uniform float audioMelodyPhase; ///< Progress toward the next audioMelody sample, 0..1 (the history glides by it).
+uniform float audioChroma[12];  ///< Pitch-class energies (12 values).
+uniform float audioKick;        ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioLevel;       ///< Overall loudness, 0..1.
+uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
 
 uniform float octavesP; ///< Octaves knob, 0..1.
 uniform float widthP;   ///< Width knob, 0..1.
@@ -71,27 +72,39 @@ vec3 imgPalette( float t )
 {
     float ang = audioChromaHue + audioAdvance * 0.04 + t * 6.2831853;
     float rad = 0.16 + 0.08 * sin( audioAdvance * 0.013 );
-    vec3  col = img( clamp( vec2( 0.5 ) + rad * vec2( cos( ang ), sin( ang ) ), 0.0, 1.0 ) );
+    // the photo at a coarse mip (~64 texels): the point drifts with the key, and at full detail every fine line it
+    // crossed flashed the palette for a few frames (the jump screening of 02.12.2026)
+    vec2  puv = clamp( vec2( 0.5 ) + rad * vec2( cos( ang ), sin( ang ) ), 0.0, 1.0 );
+    vec3 col = ( interpolation * textureLod( tex0, puv, 4.0 ) + ( 1.0 - interpolation ) * textureLod( tex1, puv, 4.0 ) )
+                   .rgb;
     float g = dot( col, vec3( 0.333 ) );
     return mix( vec3( g ), col, 0.55 + 0.45 * audioValence );
 }
 
-/**  Melody value at a fractional age (samples ago), interpolated.
+/**  The melody at an age on the screen, gliding with the step under way.
  *
- * @param ago  Samples ago (fractional). (in)
+ * @param ago  Samples ago (0 = the newest edge, continuous). (in)
+ * @param vis  How far the segment there is shown: the newest fades in over its first step, the oldest out. (out)
  *
  * @return
  *   The melody pitch, 0..1.
+ *
+ * The ring is read at ago - audioMelodyPhase, so the history scrolls continuously; the segment between two samples
+ * fades by its own age (whole steps plus the step under way), which runs on through a step.  Until 02.12.2026 the
+ * history sat on the ring's whole steps -- everything moved one sample every 80 ms -- and the newest edge was mixed
+ * with the ring's write head, the oldest sample.
  **/
-float melodyAt( float ago )
+float melodyAt( float ago, out float vis )
 {
-    float head = audioMelodyHead * 96.0;
-    float f = head - ago;
-    int   i0 = int( floor( f ) );
-    float t = f - floor( f );
-    int   a = ( ( i0 % 96 ) + 96 ) % 96;
-    int   b = ( ( i0 + 1 ) % 96 + 96 ) % 96;
-    return mix( audioMelody[a], audioMelody[b], t );
+    float ph = clamp( audioMelodyPhase, 0.0, 1.0 );
+    int   hi = int( audioMelodyHead * 96.0 + 0.5 ) % 96;
+    float k = clamp( ago - ph, -1.0, 94.0 );
+    float k0 = floor( k );
+    float s = k0 + ph; // the segment's own age
+    vis = smoothstep( 0.0, 1.0, s ) * ( 1.0 - smoothstep( 92.0, 94.0, s ) );
+    int i0 = int( k0 );
+    return mix( audioMelody[( hi + 95 - max( i0, 0 ) ) % 96], audioMelody[( hi + 95 - min( i0 + 1, 95 ) ) % 96],
+                k - k0 );
 }
 
 /** Entry point of this shader stage (the file description says what it draws). */
@@ -121,19 +134,20 @@ void main()
     float ago = ( p.y - key_top ) / ( 0.5 - key_top ) * 90.0;
     if ( p.y > key_top && p.y < 0.5 )
     {
-        float m = melodyAt( ago );
+        float vis;
+        float m = melodyAt( ago, vis );
         // A bar exists where the melody value is non-zero: its x is the
         // pitch mapped onto the keys.
         float key = floor( m * keys ); // quantised to a key: bars, not a wavy line
         float x = ( ( key + 0.5 ) / keys - 0.5 ) * span;
         float key_w = span / keys;
-        float bar = smoothstep( key_w * 0.5, key_w * 0.42, abs( p.x - x ) ) * step( 0.02, m );
+        float bar = smoothstep( key_w * 0.5, key_w * 0.42, abs( p.x - x ) ) * step( 0.02, m ) * vis;
         // The bar segments: brightness by the age (newest bright), colour
         // by the pitch class of the sample.
         int  cls = int( mod( floor( m * keys ), 12.0 ) );
         vec3 bc = imgPalette( hue * 0.159 + float( cls ) / 12.0 ) * 1.5 + 0.2;
         col = mix( col, bc * ( 1.0 - ago / 96.0 * 0.6 ) * light, bar * 0.9 );
-        col += bc * exp( -abs( p.x - x ) * 12.0 ) * step( 0.02, m ) * 0.2 * ( 1.0 - ago / 96.0 );
+        col += bc * exp( -abs( p.x - x ) * 12.0 ) * step( 0.02, m ) * 0.2 * ( 1.0 - ago / 96.0 ) * vis;
     }
     // The keyboard: white and black keys; the sounding classes light.
     if ( p.y <= key_top && p.y > -0.5 )

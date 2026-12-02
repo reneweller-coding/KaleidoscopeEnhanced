@@ -30,18 +30,20 @@ uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
-uniform float sceneTime;       ///< Seconds since this scene was activated.
-uniform float sceneAdvance;    ///< The music's advance since this scene was activated (integrated, never jumps).
-uniform float audioAdvance;    ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                               ///< backwards).
-uniform float audioLevel;      ///< Overall loudness, 0..1.
-uniform float audioValence;    ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;  ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
-uniform float audioPhase;      ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioMelody[96]; ///< The melody: the dominant pitch every ~80 ms, a ring of 96 (~7.7 s); 0 = no clear
-                               ///< pitch.
-uniform float audioMelodyHead; ///< Head of the audioMelody ring as a position 0..1 (the newest sample just behind it).
-uniform float audioSwell;      ///< Slow loudness envelope, 0..1 (seconds).
+uniform float sceneTime;        ///< Seconds since this scene was activated.
+uniform float sceneAdvance;     ///< The music's advance since this scene was activated (integrated, never jumps).
+uniform float audioAdvance;     ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                ///< backwards).
+uniform float audioLevel;       ///< Overall loudness, 0..1.
+uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
+uniform float audioMelody[96];  ///< The melody: the dominant pitch every ~80 ms, a ring of 96 (~7.7 s); 0 = no clear
+                                ///< pitch.
+uniform float audioMelodyHead;  ///< Head of the audioMelody ring as a position 0..1 (the newest sample just behind it).
+uniform float audioMelodyPhase; ///< Progress toward the next audioMelody sample, 0..1 (lets a scrolling trace move
+                                ///< smoothly).
+uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
 
 uniform float lineP;  ///< Line knob: how many lines, 0..1.
 uniform float scaleP; ///< Scale knob.
@@ -320,7 +322,9 @@ vec3 imgPalette( float t )
 {
     float ang = audioChromaHue + audioAdvance * 0.04 + t * 6.2831853;
     float rad = 0.16 + 0.08 * sin( audioAdvance * 0.013 );
-    vec3  pc = img( clamp( vec2( 0.5 ) + rad * vec2( cos( ang ), sin( ang ) ), 0.0, 1.0 ) );
+    // the photo at a coarse mip (~64 texels): the point drifts with the key, and at full detail every fine line it
+    // crossed flashed the palette for a few frames (the jump screening of 02.12.2026)
+    vec3  pc = imgLod( clamp( vec2( 0.5 ) + rad * vec2( cos( ang ), sin( ang ) ), 0.0, 1.0 ), 4.0 );
     float pg = dot( pc, vec3( 0.333 ) );
     return mix( vec3( pg ), pc, 0.55 + 0.45 * audioValence );
 }
@@ -577,6 +581,37 @@ vec3 famExpose( vec3 col, float gain, float gam, float haze, float h )
     return col + mist * ( 1.0 - smoothstep( 0.0, 0.25, luma( col ) ) );
 }
 
+/**  A mean of the melody ring's newest samples that glides: each sample weighs by its continuous age (whole steps
+ * plus the step under way, audioMelodyPhase), rising over the first two steps and falling to nothing at the
+ * window's end, the sounding samples only, with a small prior at 0.5 so silence eases in and out.
+ *
+ * @param n  The window in samples, at most 96. (in)
+ *
+ * @return
+ *   The pitch, 0..1 (0.5 when nothing sounds).
+ *
+ * Until 02.12.2026 the newest sample came in at full weight, so the mean jumped every 80 ms, and some scenes
+ * read the ring from its write head -- the oldest sample, the next to be overwritten (docs/engine-internals.md (78)).
+ **/
+float melodyWindow( float n )
+{
+    int   hi = int( audioMelodyHead * 96.0 + 0.5 ) % 96;
+    float ph = clamp( audioMelodyPhase, 0.0, 1.0 );
+    float s = 0.0, w = 0.0;
+    for ( int j = 0; j < 96; ++j )
+    {
+        float a = float( j ) + ph;
+        if ( a >= n )
+            break;
+        float m = audioMelody[( hi + 95 - j ) % 96];
+        float wj = smoothstep( 0.0, 2.0, a ) * ( n - a ) * step( 0.001, m );
+        s += wj * m;
+        w += wj;
+    }
+    float w0 = 0.025 * n * n; // the prior: 5 % of the full window's weight
+    return ( s + 0.5 * w0 ) / ( w + w0 );
+}
+
 /**  The melody's recent mean: the sounding samples of the ring, triangle-weighted toward the newest.
  *
  * @return
@@ -584,16 +619,7 @@ vec3 famExpose( vec3 col, float gain, float gam, float haze, float h )
  **/
 float melodyMean()
 {
-    int   hi = int( audioMelodyHead * 96.0 );
-    float s = 0.0, w = 0.0;
-    for ( int j = 0; j < 48; ++j )
-    {
-        float m = audioMelody[( hi + 96 - j ) % 96];
-        float wj = ( 48.0 - float( j ) ) * step( 0.001, m );
-        s += wj * m;
-        w += wj;
-    }
-    return w > 0.0 ? s / w : 0.5;
+    return melodyWindow( 48.0 );
 }
 
 /**  The dipole's field-line function.

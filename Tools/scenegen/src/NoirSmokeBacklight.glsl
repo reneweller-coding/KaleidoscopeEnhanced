@@ -10,7 +10,7 @@
  *   audioAdvance    -> the smoke drifts (integrated, jump-free)
  *   audioPhase      -> the lamp wanders (integrated)
  *   audioSpread     -> the shafts reach farther
- *   audioRoughness  -> the smoke curls tighter
+ *   audioRoughness  -> the smoke's thin edges burn brighter (light)
  *   audioMode       -> the light's temperature: cold in minor, warm in major (slow blend)
  *   audioHarmChange -> the lamp swells (slow envelope)
  *   audioBass       -> the lamp's strength (light)
@@ -22,15 +22,17 @@
 //@body
 /**  The smoke's density at a point: drifting, curled noise mixed with the photo's broad masses.
  *
- * @param p      The point (screen coordinates). (in)
- * @param rough  The music's roughness, 0..1: tighter curls. (in)
+ * @param p  The point (screen coordinates). (in)
  *
  * @return
  *   Density 0..1 (0 clear air, 1 opaque smoke).
+ *
+ * Until 02.12.2026 the roughness scaled the whole field ("tighter curls"): the roughness follows the music within
+ * ~0.14 s, and the smoke zoomed about the frame's centre with it (the jump screening of that night).
  **/
-float smokeAt(vec2 p, float rough)
+float smokeAt(vec2 p)
 {
-    vec2 q = p * (2.0 + 1.6 * clamp(sizeP, 0.0, 1.0)) * (1.0 + 0.4 * rough)
+    vec2 q = p * (2.0 + 1.6 * clamp(sizeP, 0.0, 1.0))
              + vec2(0.04 * sceneTime + 0.25 * audioAdvance, -0.021 * sceneTime);
     vec2 w = vec2(fbm3(q + 4.1), fbm3(q.yx + 1.3)) - 0.5;
     float photo = luma(imgLod(p * 0.3 + 0.5 + 0.12 * w, 5.0));
@@ -58,7 +60,7 @@ void main()
     // The lamp: wanders on a slow Lissajous path, sometimes just outside the frame.
     float wt = 0.012 * sceneTime + 0.08 * audioPhase;
     vec2 lamp = vec2(0.75 * sin(wt * 1.3 + 0.4), 0.42 * sin(wt * 1.7 + 2.1));
-    float here = smokeAt(p, rough);
+    float here = smokeAt(p);
     float swell = 1.0 + 0.5 * clamp(audioHarmChange, 0.0, 1.0);
     // Shafts (screen-space light scattering): the light that comes through the gaps, gathered along the way to
     // the lamp with a falloff -- where the smoke opens, a shaft; where it closes, its shadow.
@@ -69,7 +71,7 @@ void main()
     {
         vec2 x = p + toL * (float(i) / 16.0) * reach;
         vec2 dx = lamp - x;
-        rays += fall * lampLight(dx) * (1.0 - smokeAt(x, rough));
+        rays += fall * lampLight(dx) * (1.0 - smokeAt(x));
         fall *= 0.92;
     }
     rays *= swell / 16.0;
@@ -78,7 +80,7 @@ void main()
     vec3 cold = vec3(0.72, 0.82, 1.0), warm = vec3(1.0, 0.82, 0.58);
     vec3 lightC = mix(mix(cold, warm, clamp(audioMode, 0.0, 1.0)), hsv2rgb(vec3(hueP, 0.4, 1.0)), 0.12);
     float direct = g0 * (1.0 - here);                       // the lamp seen through a gap here
-    float rim = here * (1.0 - here) * 4.0 * g0 * 0.7;       // the smoke's thin edge burns
+    float rim = here * (1.0 - here) * 4.0 * g0 * (0.55 + 0.4 * rough); // the smoke's thin edge burns
     // A faint backdrop of lit air everywhere: the smoke reads as a silhouette across the whole frame, not only near
     // the lamp.
     float back = 0.10 * (1.0 - here);

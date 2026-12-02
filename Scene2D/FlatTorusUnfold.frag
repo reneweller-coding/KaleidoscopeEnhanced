@@ -320,7 +320,9 @@ vec3 imgPalette( float t )
 {
     float ang = audioChromaHue + audioAdvance * 0.04 + t * 6.2831853;
     float rad = 0.16 + 0.08 * sin( audioAdvance * 0.013 );
-    vec3  pc = img( clamp( vec2( 0.5 ) + rad * vec2( cos( ang ), sin( ang ) ), 0.0, 1.0 ) );
+    // the photo at a coarse mip (~64 texels): the point drifts with the key, and at full detail every fine line it
+    // crossed flashed the palette for a few frames (the jump screening of 02.12.2026)
+    vec3  pc = imgLod( clamp( vec2( 0.5 ) + rad * vec2( cos( ang ), sin( ang ) ), 0.0, 1.0 ), 4.0 );
     float pg = dot( pc, vec3( 0.333 ) );
     return mix( vec3( pg ), pc, 0.55 + 0.45 * audioValence );
 }
@@ -538,10 +540,10 @@ float torusD( vec3 x, vec2 rot, float th )
  **/
 vec3 sheetColour( vec3 x, vec3 rd, float t, vec2 rot, float th, vec3 tone )
 {
-    vec2  e = vec2( 0.002 * ( 1.0 + 0.3 * t ), 0.0 );
-    vec3  n = normalize( vec3( torusD( x + e.xyy, rot, th ) - torusD( x - e.xyy, rot, th ),
-                               torusD( x + e.yxy, rot, th ) - torusD( x - e.yxy, rot, th ),
-                               torusD( x + e.yyx, rot, th ) - torusD( x - e.yyx, rot, th ) ) );
+    vec2 e = vec2( 0.002 * ( 1.0 + 0.3 * t ), 0.0 );
+    vec3 n = normalize( vec3( torusD( x + e.xyy, rot, th ) - torusD( x - e.xyy, rot, th ),
+                              torusD( x + e.yxy, rot, th ) - torusD( x - e.yxy, rot, th ),
+                              torusD( x + e.yyx, rot, th ) - torusD( x - e.yyx, rot, th ) ) );
     torusD( x, rot, th ); // the angles of the place itself (the stencil above left a neighbour's)
     vec2  ang = gTh;
     vec3  photo = imgLod( mirrorUV( ang / 3.14159265 ), 0.4 );

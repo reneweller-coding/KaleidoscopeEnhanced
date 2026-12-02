@@ -14,7 +14,7 @@
  *  a continuous meander cut into it.
  *
  *  Audio Reactivity:
- *    audioWave[64]    -> ripples on the water (the whole point)
+ *    audioWave[64]    -> a shimmer on the water (a new snippet every frame: kept faint)
  *    audioMelodyPitch -> glow hue of the water
  *    audioSwell       -> river width and water level (slow)
  *    audioBass        -> glow of the water
@@ -73,7 +73,11 @@ vec3 imgPalette( float t )
 {
     float ang = audioChromaHue + audioAdvance * 0.04 + t * 6.2831853;
     float rad = 0.16 + 0.08 * sin( audioAdvance * 0.013 );
-    vec3  col = img( clamp( vec2( 0.5 ) + rad * vec2( cos( ang ), sin( ang ) ), 0.0, 1.0 ) );
+    // the photo at a coarse mip (~64 texels): the point drifts with the key, and at full detail every fine line it
+    // crossed flashed the palette for a few frames (the jump screening of 02.12.2026)
+    vec2  puv = clamp( vec2( 0.5 ) + rad * vec2( cos( ang ), sin( ang ) ), 0.0, 1.0 );
+    vec3 col = ( interpolation * textureLod( tex0, puv, 4.0 ) + ( 1.0 - interpolation ) * textureLod( tex1, puv, 4.0 ) )
+                   .rgb;
     float g = dot( col, vec3( 0.333 ) );
     return mix( vec3( g ), col, 0.55 + 0.45 * audioValence );
 }
@@ -212,14 +216,17 @@ void main()
             // The waveform along the river: the 64 samples laid over ~18
             // units ahead, brightness only -- the geometry stays still.
             float u = clamp( ( pos.z - cam.z ) / 18.0, 0.0, 0.999 );
-            // Three neighbouring samples averaged: the waveform as a texture
-            // of light, not a strobe.
+            // Five neighbouring samples averaged, and only a shimmer: the waveform is a new 43-ms snippet in every
+            // frame, and at 0.6 the water's whole light pattern changed with each frame (the jump screening of
+            // 02.12.2026 caught it on the loud passages); the ripples carry the light now.
             int   wi = int( u * 63.0 );
-            float w = ( audioWave[max( wi - 1, 0 )] + audioWave[wi] + audioWave[min( wi + 1, 63 )] ) / 3.0;
+            float w = ( audioWave[max( wi - 2, 0 )] + audioWave[max( wi - 1, 0 )] + audioWave[wi]
+                        + audioWave[min( wi + 1, 63 )] + audioWave[min( wi + 2, 63 )] )
+                      / 5.0;
             float ripple = 0.5 + 0.5 * sin( pos.z * 9.0 + pos.x * 3.0 - sceneTime * 4.0 );
             vec3  water_col = imgPalette( hue * 0.159 + 0.15 + 0.35 * mel );
             float depth_shade = clamp( ( water - land ) * 2.5, 0.0, 1.0 );
-            col = sky * 0.6 + water_col * ( 0.45 + 0.6 * abs( w ) + 0.35 * ripple ) * ( 0.5 + 0.5 * depth_shade );
+            col = sky * 0.6 + water_col * ( 0.5 + 0.15 * abs( w ) + 0.45 * ripple ) * ( 0.5 + 0.5 * depth_shade );
             col += water_col * ( audioKick * 0.6 + audioBass * 0.3 );
             // Reflection of the photo, streaked.
             col += img( vec2( fract( pos.x * 0.15 + 0.5 ), fract( pos.z * 0.05 ) ) ) * 0.15;

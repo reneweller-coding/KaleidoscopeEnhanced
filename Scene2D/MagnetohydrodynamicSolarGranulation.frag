@@ -75,7 +75,11 @@ vec3 imgPalette( float t )
 {
     float ang = audioChromaHue + audioAdvance * 0.04 + t * 6.2831853;
     float rad = 0.16 + 0.08 * sin( audioAdvance * 0.013 );
-    vec3  col = img( clamp( vec2( 0.5 ) + rad * vec2( cos( ang ), sin( ang ) ), 0.0, 1.0 ) );
+    // the photo at a coarse mip (~64 texels): the point drifts with the key, and at full detail every fine line it
+    // crossed flashed the palette for a few frames (the jump screening of 02.12.2026)
+    vec2  puv = clamp( vec2( 0.5 ) + rad * vec2( cos( ang ), sin( ang ) ), 0.0, 1.0 );
+    vec3 col = ( interpolation * textureLod( tex0, puv, 4.0 ) + ( 1.0 - interpolation ) * textureLod( tex1, puv, 4.0 ) )
+                   .rgb;
     float g = dot( col, vec3( 0.333 ) );
     return mix( vec3( g ), col, 0.55 + 0.45 * audioValence );
 }
@@ -181,7 +185,9 @@ void main()
     // reason the photosphere clipped to a flat white sheet. The base is
     // saturated before the power, and the result is bounded afterwards.
     float flare_active = ( 1.0 - lane ) * ( flareP > 0.01 ? min( flareP, 2.5 ) : 1.5 );
-    float micro_flare = min( pow( min( flare_active, 1.25 ), 4.0 ) * ( 1.0 + 4.0 * audioKick ), 2.2 );
+    // The kick lifts the flares by half again (until 02.12.2026 five times: the whole lane network flashed white on
+    // every kick and the cells read as inverted for a frame -- the jump screening of that night).
+    float micro_flare = min( pow( min( flare_active, 1.25 ), 4.0 ) * ( 1.0 + 1.5 * audioKick ), 2.2 );
 
     // Color synthesis: Incandescent solar plasma identity tinted with photo palette
     vec3 hot_plasma = vec3( 1.0, 0.9, 0.6 );
