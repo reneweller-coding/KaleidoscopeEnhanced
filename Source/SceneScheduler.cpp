@@ -173,7 +173,7 @@ void SceneScheduler::reset()
     }
     // NOTE: unlike the texture pick above, this deliberately does NOT exclude
     // m_nextFx == m_actFx -- see the long comment on the identical pick in
-    // tickFx()'s fade-end for why forbidding a dominant-probability FX (e.g.
+    // beginFxSolo() for why forbidding a dominant-probability FX (e.g.
     // FxPlain at probability=1.0) from following itself mathematically caps
     // it at ~50%, regardless of its configured probability.
     for ( unsigned int i = 0; i < MaxSearch; ++i )
@@ -204,10 +204,11 @@ void SceneScheduler::reset()
  *
  * Takes the same immediate path as a manual 'n' cut (forceEffectChange).
  * m_nextTexture is decided one fade cycle in advance (rolled/forced at the
- * PREVIOUS fade's end, see tick()'s fade-end branch) -- while idle (Solo),
+ * PREVIOUS fade's end, see beginSolo()) -- while idle (Solo),
  * that value is just sitting there waiting for the next fade to start, so
  * it is safe and correct to overwrite it right here for an immediate jump
- * to @p idx. Mid-fade, the current fade is already committed to its
+ * to @p idx. A jump to the scene on screen starts no fade: that scene keeps
+ * running as it is (tick()). Mid-fade, the current fade is already committed to its
  * outgoing/incoming pair (retargeting it would jump the interpolation), so
  * @p idx is instead queued in m_forcedNextTexture and only applied once
  * that fade finishes, exactly as before. The parameter is documented in
@@ -548,6 +549,9 @@ bool SceneScheduler::moodAccept( EffectShader *s ) const
  *  - Section-memory parameter restore happens at FADE START (not fade end)
  *    so the incoming shader blends in already showing the stored look,
  *    instead of snapping to it the instant the fade completes.
+ *  - A fade never starts onto the scene on screen (a preset with one scene,
+ *    a jump to the scene on screen): that scene keeps running, nothing of it
+ *    is rolled anew, and its solo starts over (beginSolo()).
  **/
 void SceneScheduler::tick( const Tick &t )
 {
@@ -969,6 +973,26 @@ void SceneScheduler::tick( const Tick &t )
                 m_pendingEffectAge = 0.f;
                 m_guardEnd = false; // this fade answers the picture guard too, whoever started it
 
+                // NOTHING TO FADE TO (02.12.2026): the scene to come is the one on screen -- a preset with one scene
+                // (the step after the pick wraps back onto it), or a jump to the scene on screen (forceScene(), a
+                // sweep).  The fade used to start all the same, the scene cross-fading into itself: at its end
+                // resetParameters() rolled every knob anew, re-based the scene's clocks (`time`, sceneTime and the
+                // music's advance start over) and re-wired its modulation, and at its start startInterpolators() had
+                // restarted the knobs' ramps -- the whole picture jumped, once per solo (one lab alone on the review
+                // bench: a jump frame every 25.87 s, Tools/jump_screen.py).  The scene keeps running instead: no
+                // transition is rolled, nothing is reset, and its solo starts over.  A drop has nothing to cut to,
+                // and a section's stored look is not put over the running one (as for a section whose scene is on
+                // screen, above).
+                if ( m_nextTexture == m_actTexture )
+                {
+                    m_dropCutPending = false;
+                    m_pendingSectionRestore = -1;
+                    m_labClock.add( m_shownSecs, isLab( m_actTexture ) );
+                    m_shownSecs = 0.f;
+                    beginSolo( t );
+                    return;
+                }
+
                 m_texState = 1;
                 m_changeOnPhrase = phrase_due;
 
@@ -1184,135 +1208,166 @@ void SceneScheduler::tick( const Tick &t )
             if ( m_onHistory && !bench )
                 m_onHistory( m_recent.names() );
 
-            // Song-structure memory: the RESTORE now happens at the START OF
-            // THE FADE (see above, the effect fades in with the stored look);
-            // here at completion only the look of a NEW section is stored
-            // (the final parameters must be settled for that - the end of
-            // the fade is the right moment).
-            if ( m_pendingSectionStore >= 0 )
-            {
-                m_sectionEffect[m_pendingSectionStore] = m_actTexture;
-                m_sectionFx[m_pendingSectionStore] =
-                    ( m_fxState != 0 ) ? m_nextFx : m_actFx;
-                m_sectionParams[m_pendingSectionStore] =
-                    tex[m_actTexture]->snapshotParameters();
-                m_sectionStamp[m_pendingSectionStore] = t.sectionCount;
-                m_sectionTime[m_pendingSectionStore] = ClockT::now();
-                m_pendingSectionStore = -1;
-            }
-
-            // The rating walk names the scene after this one (a remote jump still wins).
-            const int rate_pick = ( m_rateSecs > 0.f && m_rateNext && m_forcedNextTexture < 0 )
-                                      ? m_rateNext( m_actTexture )
-                                      : -1;
-            // A remote direct jump wins over EVERYTHING (review too).
-            if ( m_forcedNextTexture >= 0
-                 && m_forcedNextTexture < static_cast<int>( tex.size() ) )
-            {
-                m_nextTexture = m_forcedNextTexture;
-                m_nextHow = "forced";
-                m_forcedNextTexture = -1;
-                // A remote jump supersedes a deferred section replay too --
-                // it must not surface later at some unrelated fade-end.
-                m_pendingSectionNext = -1;
-                m_pendingSectionNextId = -1;
-                fprintf( stderr, "Forced: %s\n", tex[m_nextTexture]->fragmentName() );
-                // Resume the review walk AFTER the scene that was jumped to.
-                for ( unsigned int k = 0; k < m_reviewOrder.size(); ++k )
-                    if ( m_reviewOrder[k] == static_cast<int>( m_nextTexture ) )
-                    {
-                        m_reviewPos = ( k + 1 ) % static_cast<int>( m_reviewOrder.size() );
-                        break;
-                    }
-            }
-            else if ( rate_pick >= 0 && rate_pick < static_cast<int>( tex.size() ) )
-            {
-                m_nextTexture = static_cast<unsigned int>( rate_pick );
-                m_nextHow = "rate";
-                m_pendingSectionNext = -1;
-                m_pendingSectionNextId = -1;
-            }
-            else if ( m_reviewMode && !tex.empty() )
-            {
-                // REVIEW MODE: step strictly alphabetically (built lazily).
-                if ( m_reviewOrder.size() != tex.size() )
-                {
-                    m_reviewOrder.clear();
-                    for ( unsigned int k = 0; k < tex.size(); ++k )
-                        m_reviewOrder.push_back( static_cast<int>( k ) );
-                    std::sort( m_reviewOrder.begin(), m_reviewOrder.end(),
-                               [&tex]( int a, int b )
-                    { return baseLess( tex[a]->fragmentName(),
-                                       tex[b]->fragmentName() ); } );
-                    m_reviewPos = 0;
-                }
-                m_nextTexture = m_reviewOrder[m_reviewPos % m_reviewOrder.size()];
-                m_nextHow = "review";
-                m_reviewPos = ( m_reviewPos + 1 ) % static_cast<int>( m_reviewOrder.size() );
-                fprintf( stderr, "Review: %s\n", tex[m_nextTexture]->fragmentName() );
-            }
-            else if ( m_pendingSectionNext >= 0
-                      && static_cast<unsigned>( m_pendingSectionNext ) < tex.size() )
-            {
-                // A section-repeat retarget that arrived mid-fade earlier:
-                // apply it now, at a safe (Solo-just-ended) point, instead of
-                // where it originally landed.
-                m_nextTexture = static_cast<unsigned>( m_pendingSectionNext );
-                m_nextHow = "section";
-                m_pendingSectionRestore = m_pendingSectionNextId;
-                m_pendingSectionNext = -1;
-                m_pendingSectionNextId = -1;
-            }
-            else
-            {
-                m_nextTexture = pickScene( static_cast<int>( m_actTexture ), false );
-                m_nextHow = "roll";
-                // The reserve holds until its drop: a section cut just before a drop (the rule in dance music)
-                // took the reserved scene, and the drop then cut to whatever came next.  While the drop is still
-                // ahead, the scene after the cut is a spectacle again.
-                if ( m_spectacleFor > 0.f && m_sceneFadeMin <= 0.f && !tex[m_actTexture]->walksWithMusic()
-                     && !isLab( m_nextTexture ) )
-                {
-                    const int pick = pickSpectacle( static_cast<int>( m_actTexture ) );
-                    if ( pick >= 0 )
-                    {
-                        m_nextTexture = static_cast<unsigned int>( pick );
-                        m_nextHow = "spectacle";
-                        fprintf( stderr, "REGIE: Spektakel bleibt fuer den Drop: %s (interest %d)\n",
-                                 tex[m_nextTexture]->fragmentName(), tex[m_nextTexture]->interest() );
-                    }
-                }
-            }
-
-            if ( m_nextTexture == m_actTexture )
-            {
-                m_nextHow = "step";
-                m_nextTexture += 1;
-                if ( m_nextTexture == tex.size() )
-                    m_nextTexture = 0;
-            }
-
-            m_texInterp = 1.0;
-
-            // A chain lab walking with the music sets its own pace (its walk runs in
-            // music time), so its stay is not shortened by the music's timing scale:
-            // at 2.6 a 3-minute lab would have ended after 70 s.
-            m_texFadeDur = static_cast<float>( tex[m_actTexture]->getTimeSolo() )
-                           / ( tex[m_actTexture]->walksWithMusic() ? 1.f : t.timingScale );
-            // A liked scene stays longer, a disliked one shorter (16.10.2026): with the no-repeat memory the taste
-            // hardly changes how often a scene comes (1.08-fold for the strongest like, simulated), so it acts on
-            // how long it stays -- the square root of the taste (0.3..2.5), held in 0.7..1.5.  Not for a walking
-            // lab: its stay is its share of the screen time.
-            if ( !tex[m_actTexture]->walksWithMusic() )
-                m_texFadeDur *= std::clamp( std::sqrt( tasteOf( tex[m_actTexture]->fragmentName() ) ), 0.7f, 1.5f );
-            // The scene's sceneProgress ends with this solo, not with the solo rolled from its config.
-            if ( m_rateSecs > 0.f )
-                m_texFadeDur = m_rateSecs;
-            tex[m_actTexture]->setStayIn( m_reviewMode ? std::min( m_texFadeDur, ReviewSoloSecs ) : m_texFadeDur );
-
-            restart( m_clockEffectTexture );
+            beginSolo( t );
         }
     }
+}
+
+/**  Start the solo of the scene on screen.
+ *
+ * The parameter is documented in SceneScheduler.h. This is the second half of what used to be tick()'s fade-end
+ * branch: the scene on screen is decided (tick() has moved m_actTexture on, or left it where it was), and what
+ * follows is the same in both cases -- a new section's look is stored, the scene to come is chosen one cycle ahead,
+ * and the solo's length is rolled. It never touches the scene's own state: no resetParameters(), no
+ * startInterpolators().
+ **/
+void SceneScheduler::beginSolo( const Tick &t )
+{
+    std::vector<EffectShader *> &tex = *m_textures;
+
+    // Song-structure memory: the RESTORE now happens at the START OF
+    // THE FADE (see above, the effect fades in with the stored look);
+    // here at completion only the look of a NEW section is stored
+    // (the final parameters must be settled for that - the end of
+    // the fade is the right moment).
+    if ( m_pendingSectionStore >= 0 )
+    {
+        m_sectionEffect[m_pendingSectionStore] = m_actTexture;
+        m_sectionFx[m_pendingSectionStore] =
+            ( m_fxState != 0 ) ? m_nextFx : m_actFx;
+        m_sectionParams[m_pendingSectionStore] =
+            tex[m_actTexture]->snapshotParameters();
+        m_sectionStamp[m_pendingSectionStore] = t.sectionCount;
+        m_sectionTime[m_pendingSectionStore] = ClockT::now();
+        m_pendingSectionStore = -1;
+    }
+
+    // A section replay deferred during the very fade that brought its scene in: that scene is on screen now, and its
+    // look stays as it is (as in tick() for a section whose scene is on screen).  It used to be stepped on to the
+    // next entry (below), which then faded in with this scene's stored knob values.
+    if ( m_pendingSectionNext == static_cast<int>( m_actTexture ) )
+    {
+        m_pendingSectionNext = -1;
+        m_pendingSectionNextId = -1;
+    }
+
+    // The rating walk names the scene after this one (a remote jump still wins).
+    const int rate_pick = ( m_rateSecs > 0.f && m_rateNext && m_forcedNextTexture < 0 )
+                              ? m_rateNext( m_actTexture )
+                              : -1;
+    // A remote direct jump wins over EVERYTHING (review too).
+    bool asked = false; // the scene to come was asked for by name
+    if ( m_forcedNextTexture >= 0
+         && m_forcedNextTexture < static_cast<int>( tex.size() ) )
+    {
+        m_nextTexture = m_forcedNextTexture;
+        m_nextHow = "forced";
+        asked = true;
+        m_forcedNextTexture = -1;
+        // A remote jump supersedes a deferred section replay too --
+        // it must not surface later at some unrelated fade-end.
+        m_pendingSectionNext = -1;
+        m_pendingSectionNextId = -1;
+        fprintf( stderr, "Forced: %s\n", tex[m_nextTexture]->fragmentName() );
+        // Resume the review walk AFTER the scene that was jumped to.
+        for ( unsigned int k = 0; k < m_reviewOrder.size(); ++k )
+            if ( m_reviewOrder[k] == static_cast<int>( m_nextTexture ) )
+            {
+                m_reviewPos = ( k + 1 ) % static_cast<int>( m_reviewOrder.size() );
+                break;
+            }
+    }
+    else if ( rate_pick >= 0 && rate_pick < static_cast<int>( tex.size() ) )
+    {
+        m_nextTexture = static_cast<unsigned int>( rate_pick );
+        m_nextHow = "rate";
+        m_pendingSectionNext = -1;
+        m_pendingSectionNextId = -1;
+    }
+    else if ( m_reviewMode && !tex.empty() )
+    {
+        // REVIEW MODE: step strictly alphabetically (built lazily).
+        if ( m_reviewOrder.size() != tex.size() )
+        {
+            m_reviewOrder.clear();
+            for ( unsigned int k = 0; k < tex.size(); ++k )
+                m_reviewOrder.push_back( static_cast<int>( k ) );
+            std::sort( m_reviewOrder.begin(), m_reviewOrder.end(),
+                       [&tex]( int a, int b )
+            { return baseLess( tex[a]->fragmentName(),
+                               tex[b]->fragmentName() ); } );
+            m_reviewPos = 0;
+        }
+        m_nextTexture = m_reviewOrder[m_reviewPos % m_reviewOrder.size()];
+        m_nextHow = "review";
+        m_reviewPos = ( m_reviewPos + 1 ) % static_cast<int>( m_reviewOrder.size() );
+        fprintf( stderr, "Review: %s\n", tex[m_nextTexture]->fragmentName() );
+    }
+    else if ( m_pendingSectionNext >= 0
+              && static_cast<unsigned>( m_pendingSectionNext ) < tex.size() )
+    {
+        // A section-repeat retarget that arrived mid-fade earlier:
+        // apply it now, at a safe (Solo-just-ended) point, instead of
+        // where it originally landed.
+        m_nextTexture = static_cast<unsigned>( m_pendingSectionNext );
+        m_nextHow = "section";
+        m_pendingSectionRestore = m_pendingSectionNextId;
+        m_pendingSectionNext = -1;
+        m_pendingSectionNextId = -1;
+    }
+    else
+    {
+        m_nextTexture = pickScene( static_cast<int>( m_actTexture ), false );
+        m_nextHow = "roll";
+        // The reserve holds until its drop: a section cut just before a drop (the rule in dance music)
+        // took the reserved scene, and the drop then cut to whatever came next.  While the drop is still
+        // ahead, the scene after the cut is a spectacle again.
+        if ( m_spectacleFor > 0.f && m_sceneFadeMin <= 0.f && !tex[m_actTexture]->walksWithMusic()
+             && !isLab( m_nextTexture ) )
+        {
+            const int pick = pickSpectacle( static_cast<int>( m_actTexture ) );
+            if ( pick >= 0 )
+            {
+                m_nextTexture = static_cast<unsigned int>( pick );
+                m_nextHow = "spectacle";
+                fprintf( stderr, "REGIE: Spektakel bleibt fuer den Drop: %s (interest %d)\n",
+                         tex[m_nextTexture]->fragmentName(), tex[m_nextTexture]->interest() );
+            }
+        }
+    }
+
+    // The pick fell on the scene on screen: the next entry.  With one scene in the preset that wraps back onto it,
+    // and the scene to come stays the one on screen -- the change that is due then finds nothing to fade to and lets
+    // it run on (tick()).  A scene asked for by name is not stepped on to its neighbour either: a second jump to a
+    // scene while it was still fading in (two taps in the remote's scene browser, a sweep's retry) used to cut to
+    // the entry after it 0.6 s later.
+    if ( m_nextTexture == m_actTexture && !asked )
+    {
+        m_nextHow = "step";
+        m_nextTexture += 1;
+        if ( m_nextTexture == tex.size() )
+            m_nextTexture = 0;
+    }
+
+    m_texInterp = 1.0;
+
+    // A chain lab walking with the music sets its own pace (its walk runs in
+    // music time), so its stay is not shortened by the music's timing scale:
+    // at 2.6 a 3-minute lab would have ended after 70 s.
+    m_texFadeDur = static_cast<float>( tex[m_actTexture]->getTimeSolo() )
+                   / ( tex[m_actTexture]->walksWithMusic() ? 1.f : t.timingScale );
+    // A liked scene stays longer, a disliked one shorter (16.10.2026): with the no-repeat memory the taste
+    // hardly changes how often a scene comes (1.08-fold for the strongest like, simulated), so it acts on
+    // how long it stays -- the square root of the taste (0.3..2.5), held in 0.7..1.5.  Not for a walking
+    // lab: its stay is its share of the screen time.
+    if ( !tex[m_actTexture]->walksWithMusic() )
+        m_texFadeDur *= std::clamp( std::sqrt( tasteOf( tex[m_actTexture]->fragmentName() ) ), 0.7f, 1.5f );
+    // The scene's sceneProgress ends with this solo, not with the solo rolled from its config.
+    if ( m_rateSecs > 0.f )
+        m_texFadeDur = m_rateSecs;
+    tex[m_actTexture]->setStayIn( m_reviewMode ? std::min( m_texFadeDur, ReviewSoloSecs ) : m_texFadeDur );
+
+    restart( m_clockEffectTexture );
 }
 
 /**  Advance the combine Solo/Fade state machine.
@@ -1325,12 +1380,14 @@ void SceneScheduler::tick( const Tick &t )
  * resumes accruing once the hold lifts. Unlike the effect side, the combine
  * machine has no review-mode fast path and no song-structure memory of its
  * own (its "which combine replays with a section" wiring lives in tick()).
+ * A change whose overlay to come is the one on screen starts no fade: the
+ * overlay keeps running and its solo starts over (beginFxSolo()), lengthened
+ * by the time the fade would have taken.
  * Both parameters (@p t, the per-frame inputs; @p trueStereoHold, the
  * stereo freeze) are documented in SceneScheduler.h.
  **/
 void SceneScheduler::tickFx( const Tick &t, bool trueStereoHold )
 {
-    std::vector<EffectShader *> &tex = *m_textures;
     std::vector<EffectShader *> &comb = *m_fxShaders;
 
     // ---- Combine state machine: Solo ----
@@ -1384,8 +1441,6 @@ void SceneScheduler::tickFx( const Tick &t, bool trueStereoHold )
                 m_pendingFxSoft = false;
                 m_pendingFxAge = 0.f;
 
-                m_fxState = 1;
-
                 unsigned int time_act = comb[m_actFx]->getTimeInterpolation();
                 unsigned int time_next = comb[m_nextFx]->getTimeInterpolation();
 
@@ -1410,6 +1465,24 @@ void SceneScheduler::tickFx( const Tick &t, bool trueStereoHold )
                     }
                 }
 
+                // NOTHING TO FADE TO (02.12.2026): the overlay to come is the one on screen -- the rule here, not
+                // the exception: the roll may land on the overlay on screen (see beginFxSolo()), and the resident
+                // FxPlain follows itself in three of four changes (the scene plan run: 74..97 % of all combine
+                // fades).  The overlay used to cross-fade into itself like a scene (tick()): drawn twice a frame
+                // for the length of the fade, and rolled anew at its end -- for FxPlain nothing to see, for any
+                // overlay with knobs a jump (a preset with one overlay: at every change).  It keeps running
+                // instead.  Its stay is the time the fade would have taken plus the solo rolled now, so the
+                // overlays come as often as before: without a beat a fade is 30..50 s long, and without it
+                // the next overlay would be rolled half again as often.
+                if ( m_nextFx == m_actFx )
+                {
+                    const float fade = m_fxFadeDur;
+                    beginFxSolo( t );
+                    m_fxFadeDur += fade;
+                    return;
+                }
+
+                m_fxState = 1;
                 comb[m_nextFx]->startInterpolators();
 
                 restart( m_clockEffectFx );
@@ -1430,89 +1503,103 @@ void SceneScheduler::tickFx( const Tick &t, bool trueStereoHold )
             comb[m_actFx]->resetParameters();
             m_actFx = m_nextFx;
 
-            if ( m_pendingSectionNextFx >= 0
-                 && static_cast<unsigned>( m_pendingSectionNextFx ) < comb.size() )
-            {
-                // A section-repeat combine retarget that arrived mid-fade
-                // earlier (see tick()): apply it now, at a safe point.
-                m_nextFx = static_cast<unsigned>( m_pendingSectionNextFx );
-                m_pendingSectionNextFx = -1;
-            }
-            else
-            { // braces added: the calm-FX filter declares a local, and the old
-                // brace-less else made only its first statement the else branch
-                // Deliberately NOT excluding m_nextFx == m_actFx here (unlike the
-                // texture pick's equivalent loop): a preset FX pool is typically
-                // dominated by one near-probability=1.0 "carrier" (FxPlain here,
-                // probability=1.00, vs the other ~28 at 0.002-0.006 each) plus a
-                // long tail of rare accent overlays. Forbidding a candidate from
-                // following ITSELF turns "act -> exclude self -> pick next" into a
-                // two-state Markov chain where leaving the dominant candidate is
-                // mandatory and returning to it is merely LIKELY: solving that
-                // chain's stationary distribution caps the dominant candidate at
-                // ~50% NO MATTER HOW HIGH its configured probability is (verified
-                // empirically: removing the exclusion took a simulation using
-                // Komplett.xml's real FX probabilities from 44% actual Plain share
-                // up to 88%, matching its ~89% theoretical probability-weighted
-                // share). A "fade" that lands back on the same FX is visually a
-                // no-op blend anyway -- it just re-rolls that FX's own <float>/
-                // <expr> parameters and resets its solo timer, exactly like
-                // letting it simply continue.
-                // Over a loaded model only CALM overlays are admissible (see
-                // isMeshCalmFx above) -- the rejection loop simply demands it, so the
-                // accent variety survives: a model can still get godrays, a halftone,
-                // a colour grade, just nothing that displaces the frame.
-                const bool mesh_calm_needed =
-                    tex[m_actTexture]->isMeshScene()
-                    || ( m_texState != 0 && tex[m_nextTexture]->isMeshScene() );
-                // forceFx() bypasses every acceptance test below -- the whole point
-                // of an FX sweep is to see the one that was ASKED for, including
-                // the ones the budget or the mesh-calm rule would normally veto.
-                if ( m_forcedNextFx >= 0 && m_forcedNextFx < static_cast<int>( comb.size() ) )
-                {
-                    m_nextFx = static_cast<unsigned int>( m_forcedNextFx );
-                    m_forcedNextFx = -1;
-                }
-                else
-                {
-                    for ( unsigned int i = 0; i < MaxSearch; ++i )
-                    {
-                        m_nextFx = rand() % comb.size();
-                        if ( ( ( tex[m_actTexture]->getComplexity() + tex[m_nextTexture]->getComplexity()
-                                 + comb[m_actFx]->getComplexity() + comb[m_nextFx]->getComplexity() )
-                               < ComplexityBudget )
-                             && comb[m_nextFx]->useShader() && moodAccept( comb[m_nextFx] )
-                             && ( !mesh_calm_needed || isMeshCalmFx( comb[m_nextFx]->fragmentName() ) ) )
-                            break;
-                    }
-                    // Unlucky rolls on a mesh scene fall back to the pass-through --
-                    // never to a warping overlay.
-                    if ( mesh_calm_needed && !isMeshCalmFx( comb[m_nextFx]->fragmentName() ) )
-                    {
-                        for ( unsigned int i = 0; i < comb.size(); ++i )
-                        {
-                            const char *frag = comb[i]->fragmentName();
-                            if ( !frag )
-                                continue;
-                            const char *base = frag;
-                            for ( const char *q = frag; *q; ++q )
-                                if ( *q == '\\' || *q == '/' )
-                                    base = q + 1;
-                            if ( strcmp( base, "FxPlain.frag" ) == 0 )
-                            {
-                                m_nextFx = i;
-                                break;
-                            }
-                        }
-                    }
-                } // end: no forced FX choice
-            }
-
-            m_fxInterp = 1.0;
-
-            m_fxFadeDur = static_cast<float>( comb[m_actFx]->getTimeSolo() ) / t.timingScale;
-
-            restart( m_clockEffectFx );
+            beginFxSolo( t );
         }
     }
+}
+
+/**  Start the solo of the overlay on screen.
+ *
+ * The parameter is documented in SceneScheduler.h. The second half of what used to be tickFx()'s fade-end branch:
+ * the overlay to come is chosen one cycle ahead and the solo's length is rolled; the overlay's own state is not
+ * touched.
+ **/
+void SceneScheduler::beginFxSolo( const Tick &t )
+{
+    std::vector<EffectShader *> &tex = *m_textures;
+    std::vector<EffectShader *> &comb = *m_fxShaders;
+
+    if ( m_pendingSectionNextFx >= 0
+         && static_cast<unsigned>( m_pendingSectionNextFx ) < comb.size() )
+    {
+        // A section-repeat combine retarget that arrived mid-fade
+        // earlier (see tick()): apply it now, at a safe point.
+        m_nextFx = static_cast<unsigned>( m_pendingSectionNextFx );
+        m_pendingSectionNextFx = -1;
+    }
+    else
+    { // braces added: the calm-FX filter declares a local, and the old
+        // brace-less else made only its first statement the else branch
+        // Deliberately NOT excluding m_nextFx == m_actFx here (unlike the
+        // texture pick's equivalent loop): a preset FX pool is typically
+        // dominated by one near-probability=1.0 "carrier" (FxPlain here,
+        // probability=1.00, vs the other ~28 at 0.002-0.006 each) plus a
+        // long tail of rare accent overlays. Forbidding a candidate from
+        // following ITSELF turns "act -> exclude self -> pick next" into a
+        // two-state Markov chain where leaving the dominant candidate is
+        // mandatory and returning to it is merely LIKELY: solving that
+        // chain's stationary distribution caps the dominant candidate at
+        // ~50% NO MATTER HOW HIGH its configured probability is (verified
+        // empirically: removing the exclusion took a simulation using
+        // Komplett.xml's real FX probabilities from 44% actual Plain share
+        // up to 88%, matching its ~89% theoretical probability-weighted
+        // share). An FX that follows itself is not faded: it simply
+        // continues (tickFx(), NOTHING TO FADE TO).  Until 02.12.2026 it
+        // cross-faded into itself, which re-rolled its own <float>/<expr>
+        // parameters at the end -- a jump for every FX that has some.
+        // Over a loaded model only CALM overlays are admissible (see
+        // isMeshCalmFx above) -- the rejection loop simply demands it, so the
+        // accent variety survives: a model can still get godrays, a halftone,
+        // a colour grade, just nothing that displaces the frame.
+        const bool mesh_calm_needed =
+            tex[m_actTexture]->isMeshScene()
+            || ( m_texState != 0 && tex[m_nextTexture]->isMeshScene() );
+        // forceFx() bypasses every acceptance test below -- the whole point
+        // of an FX sweep is to see the one that was ASKED for, including
+        // the ones the budget or the mesh-calm rule would normally veto.
+        if ( m_forcedNextFx >= 0 && m_forcedNextFx < static_cast<int>( comb.size() ) )
+        {
+            m_nextFx = static_cast<unsigned int>( m_forcedNextFx );
+            m_forcedNextFx = -1;
+        }
+        else
+        {
+            for ( unsigned int i = 0; i < MaxSearch; ++i )
+            {
+                m_nextFx = rand() % comb.size();
+                if ( ( ( tex[m_actTexture]->getComplexity() + tex[m_nextTexture]->getComplexity()
+                         + comb[m_actFx]->getComplexity() + comb[m_nextFx]->getComplexity() )
+                       < ComplexityBudget )
+                     && comb[m_nextFx]->useShader() && moodAccept( comb[m_nextFx] )
+                     && ( !mesh_calm_needed || isMeshCalmFx( comb[m_nextFx]->fragmentName() ) ) )
+                    break;
+            }
+            // Unlucky rolls on a mesh scene fall back to the pass-through --
+            // never to a warping overlay.
+            if ( mesh_calm_needed && !isMeshCalmFx( comb[m_nextFx]->fragmentName() ) )
+            {
+                for ( unsigned int i = 0; i < comb.size(); ++i )
+                {
+                    const char *frag = comb[i]->fragmentName();
+                    if ( !frag )
+                        continue;
+                    const char *base = frag;
+                    for ( const char *q = frag; *q; ++q )
+                        if ( *q == '\\' || *q == '/' )
+                            base = q + 1;
+                    if ( strcmp( base, "FxPlain.frag" ) == 0 )
+                    {
+                        m_nextFx = i;
+                        break;
+                    }
+                }
+            }
+        } // end: no forced FX choice
+    }
+
+    m_fxInterp = 1.0;
+
+    m_fxFadeDur = static_cast<float>( comb[m_actFx]->getTimeSolo() ) / t.timingScale;
+
+    restart( m_clockEffectFx );
 }

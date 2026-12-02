@@ -1592,6 +1592,195 @@ void runUpChecks()
         "to #" + std::to_string( built ) + " / #" + std::to_string( none ) );
 }
 
+/**  Nothing to fade to (SceneScheduler, 02.12.2026): a change whose scene to come is the one on screen -- a preset
+ * with one scene, a jump to the scene on screen, an overlay that follows itself -- starts no fade and rolls nothing
+ * anew; the entry keeps running and its solo starts over.  Until then the entry cross-faded into itself and was
+ * rolled anew at the end of that fade: the whole picture jumped once per solo.  The scheduler alone, with synthetic
+ * ticks at 120 BPM on the engine clock's virtual time.
+ **/
+void stayChecks()
+{
+    printf( "\nnothing to fade to: the scene or the overlay on screen keeps running (SceneScheduler)\n" );
+    // An entry that counts how often it is rolled anew (the scheduler does that at the end of a fade, to the entry
+    // that went out).
+    struct Counted : EffectShader
+    {
+        Counted( unsigned int lo, unsigned int hi )
+            : EffectShader( lo, hi, 1, 2 )
+        {
+        }
+        void resetParameters() override
+        {
+            ++rolls;
+            EffectShader::resetParameters();
+        }
+        int rolls = 0;
+    };
+    // What a run saw: fades started, fades onto the entry on screen, restarts of the scene's solo clock.
+    struct Seen
+    {
+        int   fades = 0, self = 0, restarts = 0, fxFades = 0, fxSelf = 0;
+        float fxStay = 0.f; // the longest overlay solo the scheduler set
+    };
+    // Never deleted: their destructor frees GL objects, and -q has no GL context.
+    static std::vector<Counted *>      c_one, c_four, c_fx;
+    static std::vector<EffectShader *> one, four, fx_long, fx_one, fx_two, trans;
+    if ( one.empty() )
+    {
+        c_one.push_back( new Counted( 3, 4 ) );
+        for ( int i = 0; i < 4; ++i )
+            c_four.push_back( new Counted( 60, 61 ) ); // a minute's solo: no change by the timer here
+        for ( int i = 0; i < 2; ++i )
+            c_fx.push_back( new Counted( 3, 4 ) );
+        one.assign( c_one.begin(), c_one.end() );
+        four.assign( c_four.begin(), c_four.end() );
+        fx_long.push_back( new EffectShader( 600, 601, 1, 2 ) );
+        fx_one.push_back( c_fx[0] );
+        fx_two.assign( c_fx.begin(), c_fx.end() );
+    }
+    // Runs the scheduler for `secs` of its own time (60 fps, a bar every 2 s); `act` is called before each tick with
+    // the frame's number.
+    auto run =
+        [&]( SceneScheduler &s, double t0, int secs, Seen &seen, const std::function<void( int )> &act = nullptr )
+    {
+        int   prev = s.texState(), fx_prev = s.fxState();
+        float age = s.actElapsedSec();
+        for ( int f = 1; f <= secs * 60; ++f )
+        {
+            EngineClock::setVirtualSeconds( t0 + f / 60.0 );
+            if ( act )
+                act( f );
+            SceneScheduler::Tick t{};
+            t.dt = 1.f / 60.f;
+            t.gateSmooth = 1.f;
+            t.timingScale = 1.f;
+            t.musicPresence = 1.f;
+            t.rhythmStrength = 0.8f;
+            t.estimatedBPM = 0.5f;
+            t.downbeatTick = f % 120 == 0;
+            s.tick( t );
+            s.tickFx( t, false );
+            if ( prev == 0 && s.texState() == 1 )
+            {
+                ++seen.fades;
+                seen.self += s.nextTexture() == s.actTexture() ? 1 : 0;
+            }
+            if ( fx_prev == 0 && s.fxState() == 1 )
+            {
+                ++seen.fxFades;
+                seen.fxSelf += s.nextFx() == s.actFx() ? 1 : 0;
+            }
+            if ( s.fxState() == 0 )
+                seen.fxStay = std::max( seen.fxStay, s.fxFadeDur() );
+            if ( s.texState() == 0 && prev == 0 && s.actElapsedSec() < age - 0.5f )
+                ++seen.restarts;
+            age = s.actElapsedSec();
+            prev = s.texState();
+            fx_prev = s.fxState();
+        }
+    };
+
+    // One scene, by the timer -- and on the review bench (a Test* preset), whose walk has one entry to step to.
+    for ( int review = 0; review < 2; ++review )
+    {
+        SceneScheduler s;
+        s.attach( &one, &fx_long, &trans );
+        s.setReviewMode( review != 0 );
+        const double t0 = 500000.0 + 10000.0 * review;
+        EngineClock::setVirtualSeconds( t0 );
+        s.reset();
+        const int rolls = c_one[0]->rolls;
+        Seen      seen;
+        run( s, t0, 60, seen );
+        s.setReviewMode( false ); // the span it published is a static of EffectShader
+        check( seen.fades == 0 && c_one[0]->rolls == rolls && seen.restarts >= 10,
+               review ? "on the review bench too (the alphabetical walk of one scene)"
+                      : "a preset with one scene never fades into itself: nothing is rolled anew, the solo starts over",
+               std::to_string( seen.fades ) + " fades, " + std::to_string( c_one[0]->rolls - rolls ) + " rolls, "
+                   + std::to_string( seen.restarts ) + " solos in 60 s" );
+    }
+
+    // A jump to the scene on screen (the remote's scene browser, a sweep) leaves it running.
+    {
+        SceneScheduler s;
+        s.attach( &four, &fx_long, &trans );
+        const double t0 = 520000.0;
+        EngineClock::setVirtualSeconds( t0 );
+        s.reset();
+        const unsigned int on = s.actTexture();
+        const int          rolls = c_four[on]->rolls;
+        Seen               seen;
+        run( s, t0, 12, seen, [&]( int f )
+        {
+            if ( f == 5 * 60 )
+                s.forceScene( static_cast<int>( on ) );
+        } );
+        check( seen.fades == 0 && s.actTexture() == on && c_four[on]->rolls == rolls && seen.restarts == 1,
+               "a jump to the scene on screen starts no fade either",
+               std::to_string( seen.fades ) + " fades, " + std::to_string( c_four[on]->rolls - rolls ) + " rolls, "
+                   + std::to_string( seen.restarts ) + " new solo" );
+    }
+
+    // A second jump to a scene while it is still fading in (two taps): it stays, and is not cut away to the entry
+    // after it 0.6 s later.
+    {
+        SceneScheduler s;
+        s.attach( &four, &fx_long, &trans );
+        const double t0 = 530000.0;
+        EngineClock::setVirtualSeconds( t0 );
+        s.reset();
+        const unsigned int to = ( s.actTexture() + 1 ) % 4;
+        const int          rolls = c_four[to]->rolls;
+        Seen               seen;
+        run( s, t0, 12, seen, [&]( int f )
+        {
+            if ( f == 300 || f == 318 ) // at 5.0 s, and 0.3 s into the 0.8-s fade
+                s.forceScene( static_cast<int>( to ) );
+        } );
+        check( seen.fades == 1 && seen.self == 0 && s.actTexture() == to && c_four[to]->rolls == rolls,
+               "a second jump to a scene that is still fading in keeps that scene (it cut to the next entry)",
+               std::to_string( seen.fades ) + " fade(s), on screen #" + std::to_string( s.actTexture() ) + ", asked #"
+                   + std::to_string( to ) );
+    }
+
+    // One overlay: it follows itself at every change.  Its stay is the solo (3 s) and the time of the fade that did
+    // not happen (1 s: the entries' interpolation time, under the four beats).
+    {
+        SceneScheduler s;
+        s.attach( &four, &fx_one, &trans );
+        const double t0 = 540000.0;
+        EngineClock::setVirtualSeconds( t0 );
+        s.reset();
+        const int rolls = c_fx[0]->rolls;
+        Seen      seen;
+        run( s, t0, 50, seen );
+        check( seen.fxFades == 0 && c_fx[0]->rolls == rolls && std::fabs( seen.fxStay - 4.f ) < 0.01f,
+               "an overlay that follows itself keeps running; its stay is the solo and the fade's time",
+               std::to_string( seen.fxFades ) + " fades, " + std::to_string( c_fx[0]->rolls - rolls )
+                   + " rolls, stay " + std::to_string( seen.fxStay ) + " s" );
+    }
+
+    // Two overlays: the roll falls on the other one or on the one on screen (some forty rolls in 200 s).  Every fade
+    // goes to the other one, and only an overlay that went out is rolled anew; the scenes change by their timer
+    // meanwhile (a minute each), each to another scene.
+    {
+        SceneScheduler s;
+        s.attach( &four, &fx_two, &trans );
+        const double t0 = 550000.0;
+        EngineClock::setVirtualSeconds( t0 );
+        s.reset();
+        const int rolls = c_fx[0]->rolls + c_fx[1]->rolls;
+        Seen      seen;
+        run( s, t0, 200, seen );
+        const int rolled = c_fx[0]->rolls + c_fx[1]->rolls - rolls;
+        check( seen.fxFades >= 1 && seen.fxSelf == 0 && rolled >= seen.fxFades - 1 && rolled <= seen.fxFades
+                   && seen.fades >= 2 && seen.self == 0,
+               "with two overlays every fade goes to the other one, and the scenes beside them change as before",
+               std::to_string( seen.fxFades ) + " overlay fades, " + std::to_string( seen.fxSelf ) + " onto itself, "
+                   + std::to_string( rolled ) + " rolls; " + std::to_string( seen.fades ) + " scene fades" );
+    }
+}
+
 /**  The feature delay (FeatureDelay.h, docs/PLAN_2026-11-26.md Z1): every feature arrives exactly the set time later,
  * the counters never step back while the delay changes, and at zero nothing is different.
  **/
@@ -2681,6 +2870,7 @@ int runCueSelfTest()
     exportChecks();
     phraseChecks(); // after exportChecks(): it needs the virtual engine clock
     runUpChecks();
+    stayChecks();
     delayChecks();
     guardChecks();
     modulationChecks();

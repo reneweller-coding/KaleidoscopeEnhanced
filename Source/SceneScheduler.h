@@ -760,6 +760,26 @@ private:
      *   The texture index, or -1 when the preset has none (no interest in its entries) or none passed.
      **/
     int pickSpectacle( int act, bool readyOnly = false );
+    /**  Starts the solo of the scene on screen: stores a new section's look, chooses the scene to come after it (a
+     * remote jump, the rating walk, the review walk, a section replay or the roll), rolls the solo's length and
+     * restarts the solo clock.
+     *
+     * @param t  Frame inputs (the timing scale and the section count). (in)
+     *
+     * Called at the end of a fade, for the scene that has just come in, and when a change is due but the scene to
+     * come is the one on screen (tick(): a preset with one scene, a jump to the scene on screen) -- that scene then
+     * keeps running as it is, with no fade and no new roll.
+     **/
+    void beginSolo( const Tick &t );
+    /**  Starts the solo of the overlay on screen: chooses the overlay to come after it (a section replay, a forced
+     * one or the roll), rolls the solo's length and restarts the combine clock.
+     *
+     * @param t  Frame inputs (the timing scale). (in)
+     *
+     * Called at the end of a combine fade and when a change is due but the overlay to come is the one on screen
+     * (tickFx()).
+     **/
+    void beginFxSolo( const Tick &t );
     /** The show value a scene needs to be a drop's target (pickSpectacle()). */
     static const int SpectacleInterest = 8;
     /** A drop's own pick (built scenes only) may bring back a spectacle shown more than this many scenes ago: a built
