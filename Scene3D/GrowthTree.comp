@@ -11,8 +11,8 @@
  *
  *  audioAdvance drives a growth wave that sweeps outward through the tree's
  *  depth levels (each level unfurls only once the wave passes it);
- *  audioKick and audioSubBass shove that wave forward so the crown bursts
- *  open on the beat, audioLevel widens the branching angle, the per-pitch-
+ *  audioSwell pushes that wave further and widens the branching angle (slow:
+ *  no crown bursts open on a beat, leaves grow in with their tips), the per-pitch-
  *  class audioChroma array widens the angle at whichever branch depth is
  *  tied to that pitch (a bright chord opens the crown), and audioHigh
  *  scales leaf size. Each thread writes its branch/leaf triangles (position,
@@ -66,8 +66,6 @@ uniform float audioAdvance;    ///< The music's advance: integrated tempo-weight
                                ///< backwards).
 uniform float audioSwell;      ///< slow envelope, the calm replacement for the fast one (V7d)
 uniform float audioLevel;      ///< Overall loudness, 0..1.
-uniform float audioKick;       ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioSubBass;    ///< Sub-bass band level, 0..1.
 uniform float audioHigh;       ///< High band level, 0..1.
 uniform float audioChroma[12]; ///< Pitch-class energies (12 values).
 
@@ -210,10 +208,13 @@ void main()
     vec3  root = vec3( cos( tang ) * trad, Groundy + 0.05, sin( tang ) * trad );
 
     // The growth wave.  It breathes in and out rather than restarting, so the
-    // crown never pops back to a stump between cycles.
+    // crown never pops back to a stump between cycles; the music's swell
+    // pushes it further.  Until 02.12.2026 the kick (2.2 levels) and the sub
+    // bass (1.2) shoved it in one frame: whole crowns and their leaves burst
+    // open for a frame or two and fell back (jump screening of that night).
     float wave = growthP * ( float( Maxdepth ) + 1.5 )
                      * ( 0.55 + 0.45 * sin( audioAdvance * 0.055 ) )
-                 + 2.2 * audioKick + 1.2 * audioSubBass;
+                 + 1.6 * audioSwell;
     float open = clamp( wave - float( depth ), 0.0, 1.0 );
     if ( open <= 0.002 )
         return; // this level has not grown yet
@@ -280,14 +281,14 @@ void main()
         emitTri( b0, t1, t0, n0, n1, n0, depthN, 0.0 );
     }
 
-    // ---- a leaf at every fully grown tip ----
-    if ( depth >= Maxdepth - 1 && open > 0.5 )
+    // ---- a leaf at every fully grown tip, growing in with the tip ----
+    if ( depth >= Maxdepth - 1 && open > 0.3 )
     {
         // Sized from the twig it grows on, not from a constant.  A fixed size
         // is a leaf that happens to fit ONE generation; here it is bigger than
         // the whole branch and the crown turns into a pile of slabs.
         float sz = leafP * seg_len * 1.15 * ( 0.6 + 0.8 * hash1( float( n ) + 3.7 + ft * 57.3 ) )
-                   * ( 0.75 + 0.6 * audioHigh );
+                   * ( 0.75 + 0.6 * audioHigh ) * smoothstep( 0.3, 1.0, open );
         vec3  c = p1 + dir * sz * 0.7;
         vec3  e0 = u * sz, e1 = v * sz * 0.55;
         vec3  ln = normalize( cross( e0, e1 ) );

@@ -409,7 +409,8 @@ private:
               /**< `audioSubBass`: sub-bass band level. */ audioHigh = -1; ///< `audioHigh`: high band level.
         GLint audioBass = -1, /**< `audioBass`: bass band level. */ audioMid = -1,
               /**< `audioMid`: mid band level. */ audioChroma = -1,
-              /**< `audioChroma`: float[12] pitch-class energies. */ audioSpectrum =
+              /**< `audioChroma`: float[12] pitch-class energies. */ audioChromaSlow = -1,
+              /**< `audioChromaSlow`: float[12] pitch-class energies slowed to ~1.2 s. */ audioSpectrum =
                   -1; ///< `audioSpectrum`:
                       ///< float[AudioFeatures::SpectrumBands]
                       ///< band spectrum.

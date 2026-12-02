@@ -25,7 +25,7 @@ uniform mat4  projM;        ///< Projection matrix.
 uniform float eyeOff;       ///< Stereo eye offset (0 in mono).
 uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                             ///< backwards).
-uniform float audioLevel;   ///< Overall loudness, 0..1.
+uniform float audioSwell; ///< Slow swell of the music (seconds), 0..1.
 
 uniform float camDistP; ///< Camera distance knob, 0..1.
 uniform float camHP;    ///< Camera height knob, 0..1.
@@ -42,7 +42,9 @@ void main()
     // The grove needs the camera much further back than the single tree did:
     // its ring reaches ~9.8 units out from the centre, and the eye has to sit
     // clear of that or a trunk swings straight through it as the grove turns.
-    float dist = camDistP * 2.15 * ( 1.0 - 0.04 * audioLevel );
+    // The camera comes closer on the slow swell; on audioLevel it pumped with every hit -- the frame never
+    // moves on a fast envelope (jump screening, 02.12.2026).
+    float dist = camDistP * 2.15 * ( 1.0 - 0.04 * audioSwell );
     vec3  vp = vec3( pw.x - eyeOff, pw.y - camHP, pw.z + dist );
 
     vObj = p;

@@ -518,7 +518,7 @@ void main()
                         * core * ( 1.0 + 1.4 * audioSwell + 1.7 * audioKick ) * glw;
             }
             // Navigation strobe.
-            float strobe = pow( max( 0.0, 1.0 - abs( fract( audioBeatPhase ) - 0.05 ) * 10.0 ), 3.0 );
+            float strobe = pow( max( 0.0, 1.0 - abs( fract( audioBeatPhase - 0.05 + 0.5 ) - 0.5 ) * 10.0 ), 3.0 );
             float at_top = smoothstep( 0.85, 1.15, hp.y );
             scol += vec3( 1.0, 0.32, 0.28 ) * at_top * strobe * 0.8 * glw;
 

@@ -1177,6 +1177,7 @@ void Scene3DShader::runGenerator( float time )
         m_genLocs.audioBass = glGetUniformLocation( p, "audioBass" );
         m_genLocs.audioMid = glGetUniformLocation( p, "audioMid" );
         m_genLocs.audioChroma = glGetUniformLocation( p, "audioChroma" );
+        m_genLocs.audioChromaSlow = glGetUniformLocation( p, "audioChromaSlow" );
         m_genLocs.audioSpectrum = glGetUniformLocation( p, "audioSpectrum" );
         m_genLocs.audioPhase = glGetUniformLocation( p, "audioPhase" );
         m_genLocs.audioSwell = glGetUniformLocation( p, "audioSwell" );
@@ -1227,6 +1228,8 @@ void Scene3DShader::runGenerator( float time )
     set_f( m_genLocs.sceneProgress, m_sceneProgress );
     if ( m_genLocs.audioChroma >= 0 )
         glUniform1fv( m_genLocs.audioChroma, 12, a.chroma );
+    if ( m_genLocs.audioChromaSlow >= 0 )
+        glUniform1fv( m_genLocs.audioChromaSlow, 12, a.chromaSlow );
     if ( m_genLocs.audioSpectrum >= 0 )
         glUniform1fv( m_genLocs.audioSpectrum, AudioFeatures::SpectrumBands, a.spectrum );
     // The host binds the spectrogram to unit 28 whenever usesSpectro() says

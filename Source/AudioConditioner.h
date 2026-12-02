@@ -341,6 +341,7 @@ private:
                                     ///< * gate.
     float m_spreadSmooth = -1.f; ///< ~1.5 s average of audio.spectralSpread, published as spectralSpread (-1: not yet
                                  ///< seeded).
+    float m_chromaSlow[12] = {}; ///< ~1.2 s average of audio.chroma, published as chromaSlow.
 
     // ---- colour-chase ----
     float m_chasePhase = 0.f;     ///< 0..1, the lamps' chase phase, gliding after m_chaseTarget.

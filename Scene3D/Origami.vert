@@ -30,7 +30,7 @@ uniform float shadowPass;   ///< 1 during the shadow map's depth-only pass.
 uniform float eyeOff;       ///< Stereo eye offset (0 in mono).
 uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                             ///< backwards).
-uniform float audioLevel;   ///< Overall loudness, 0..1.
+uniform float audioSwell; ///< Slow swell of the music (seconds), 0..1.
 uniform float time;         ///< Seconds since this activation, plus a rolled start (see sceneTime).
 
 uniform float camDistP; ///< Camera distance knob, 0..1.
@@ -50,7 +50,9 @@ void main()
 
     vec3  pw = rot * p;
     float cd = ( camDistP > 0.0 ) ? camDistP : 7.0; // param defaults to 0 -> guard
-    float dist = cd * 1.35 * ( 1.0 - 0.04 * audioLevel );
+    // The camera comes closer on the slow swell; on audioLevel it pumped with every hit -- the frame never
+    // moves on a fast envelope (jump screening, 02.12.2026).
+    float dist = cd * 1.35 * ( 1.0 - 0.04 * audioSwell );
     vec3  vp = vec3( pw.x - eyeOff, pw.y, pw.z + dist );
 
     vObj = p;

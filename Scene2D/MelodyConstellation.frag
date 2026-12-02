@@ -34,6 +34,7 @@ uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0
 uniform float audioMelody[96]; ///< The melody: the dominant pitch every ~80 ms, a ring of 96 (~7.7 s); 0 = no clear
                                ///< pitch.
 uniform float audioMelodyHead; ///< Head of the audioMelody ring as a position 0..1 (the newest sample just behind it).
+uniform float audioMelodyPhase; ///< Progress toward the next audioMelody sample, 0..1 (the stars glide by it).
 uniform float audioDeltaPitch; ///< Melodic activity: how fast the dominant pitch changes (~0 for a held note).
 uniform float audioOnset;      ///< Onset envelope (any instrument), 0..1.
 uniform float audioSwell;      ///< Slow loudness envelope, 0..1 (seconds).
@@ -105,16 +106,16 @@ float melodyAgo( int k )
 
 /**  Where star k sits: a slow spiral in time, radius from pitch.
  *
- * @param k       Index of the star (its age). (in)
+ * @param kc      The star's age in ring steps, continuous (its index plus the step under way). (in)
  * @param m       Its melody pitch, 0..1. (in)
  * @param spread  Spread of the spiral. (in)
  *
  * @return
  *   The position.
  **/
-vec2 starPos( int k, float m, float spread )
+vec2 starPos( float kc, float m, float spread )
 {
-    float age = float( k ) / 96.0;                // 0 newest .. 1 oldest
+    float age = kc / 96.0;                        // 0 newest .. 1 oldest
     float ang = -age * 9.5 + sceneAdvance * 0.15; // (a bar-phase term here JUMPED at every bar wrap)
     float rad = ( 0.12 + 0.62 * m + 0.25 * age ) * spread;
     return rad * vec2( cos( ang ), sin( ang ) );
@@ -162,29 +163,37 @@ void main()
     vec3  line_col = imgPalette( hue * 0.159 + 0.3 );
     float acc = 0.0, lines = 0.0;
     vec2  prev_pos = vec2( 0.0 );
-    float prev_m = 0.0;
+    float prev_m = 0.0, prev_ends = 0.0;
+    // The stars glide along the spiral with the step under way (audioMelodyPhase): on the ring's whole steps every
+    // star moved one place at once, 12.5 times a second while a melody played (163 jump frames in 22 s, jump
+    // screening of 02.12.2026).  The newest fades in over its step, the oldest out over its last two.
+    float ph = clamp( audioMelodyPhase, 0.0, 1.0 );
     for ( int k = 0; k < 96; ++k )
     {
         float m = melodyAgo( k );
         float pen = smoothstep( 0.02, 0.06, m );
-        vec2  sp = starPos( k, m, spread );
-        float age = float( k ) / 96.0;
+        float kc = float( k ) + ph;
+        vec2  sp = starPos( kc, m, spread );
+        float age = kc / 96.0;
+        float ends = smoothstep( 0.0, 1.0, kc ) * ( 1.0 - smoothstep( 94.0, 96.0, kc ) );
         float d = length( p - sp );
-        float bright = ( 1.0 - age * 0.85 ) * pen;
-        // Star core + halo; the newest one flares on an onset.
+        float bright = ( 1.0 - age * 0.85 ) * pen * ends;
+        // Star core + halo; the newest ones flare on an onset (by their continuous age: by index the flare left a
+        // star at every step).
         float core = exp( -d * d * ( 2500.0 / ( sz * sz ) ) );
         float halo = exp( -d * ( 28.0 / sz ) ) * 0.22;
-        float flare = ( k == 0 ) ? ( 1.0 + 2.5 * audioOnset ) : 1.0;
+        float flare = 1.0 + 2.5 * audioOnset * ( 1.0 - smoothstep( 0.0, 2.0, kc ) );
         acc += ( core + halo ) * bright * flare;
         if ( k > 0 )
         {
             float both = pen * smoothstep( 0.02, 0.06, prev_m );
             float ld = segDist( p, prev_pos, sp );
             float leap = abs( m - prev_m );
-            lines += exp( -ld * 380.0 ) * both * ( 0.6 + 1.2 * leap ) * ( 1.0 - age * 0.8 );
+            lines += exp( -ld * 380.0 ) * both * ( 0.6 + 1.2 * leap ) * ( 1.0 - age * 0.8 ) * ends * prev_ends;
         }
         prev_pos = sp;
         prev_m = m;
+        prev_ends = ends;
     }
     // Twinkle with melodic activity.
     float tw = 0.85 + 0.35 * sin( sceneAdvance * 6.0 + p.x * 40.0 ) * clamp( audioDeltaPitch * 2.0, 0.0, 1.0 );

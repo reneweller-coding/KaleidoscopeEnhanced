@@ -733,6 +733,11 @@ float stLod( vec2 cc, float cellPx )
     return clamp( log2( max( max( length( ux ), length( uy ) ) * 1024.0 / max( cellPx, 1e-3 ), 1.0 ) ), 0.0, 6.0 );
 }
 
+/// A cloud's life in seconds: it fades out over the last 4, and its slot takes a new cloud only after it.  Until
+/// 02.12.2026 a new cloud took the oldest slot whatever was still in it, and a cloud 4 s old (half its ink still
+/// there) vanished in one frame -- the jump screening of that night counted 14 such frames in 22 s.
+const float InkLife = 10.0;
+
 /**  The state pass: ten cloud slots and an eleventh that remembers the last onset, the clouds so far, the last
  * release's time and the last beat phase.
  *
@@ -747,8 +752,10 @@ vec4 stateStep()
     float on = clamp( audioOnset, 0.0, 1.0 ), bt = clamp( audioBeatPhase, 0.0, 1.0 );
     if ( stateFrame < 0.5 )
         return j == 10 ? vec4( on, 0.0, -1.0, bt ) : vec4( -100.0, 0.0, 0.0, 0.0 );
-    vec4 book = texelFetch( texState, ivec2( 10, 0 ), 0 );
-    bool rel = ( on > 0.45 && book.x <= 0.45 && now - book.z > 0.4 ) || ( bt < book.w - 0.5 && now - book.z > 2.0 );
+    vec4  book = texelFetch( texState, ivec2( 10, 0 ), 0 );
+    float slotBirth = texelFetch( texState, ivec2( int( mod( book.y, 10.0 ) ), 0 ), 0 ).x; // the slot a release takes
+    bool  rel = now - slotBirth > InkLife
+               && ( ( on > 0.45 && book.x <= 0.45 && now - book.z > 0.4 ) || ( bt < book.w - 0.5 && now - book.z > 2.0 ) );
     if ( j == 10 )
         return vec4( on, rel ? mod( book.y + 1.0, 1000.0 ) : book.y, rel ? now : book.z, bt );
     if ( rel && j == int( mod( book.y, 10.0 ) ) )
@@ -804,7 +811,7 @@ void main()
         for ( int j = 0; j < 10; ++j )
         {
             float age = now - cl[j].x;
-            if ( age < 0.0 || age > 14.0 )
+            if ( age < 0.0 || age > InkLife )
                 continue;
             vec3  c = vec3( cl[j].yz * 2.2, 3.2 + 1.2 * fract( cl[j].w * 7.0 ) );
             float R = grow * sqrt( age + 0.05 );
@@ -814,7 +821,7 @@ void main()
                 continue;
             float n = fbm( d.xy * 2.5 / R + vec2( d.z * 1.7, drift + cl[j].w * 9.0 ) );
             float dj = smoothstep( 0.0, 0.5, b + curl * ( n - 0.5 ) ) * exp( -age * 0.18 )
-                       * smoothstep( 0.0, 0.4, age );
+                       * smoothstep( 0.0, 0.4, age ) * ( 1.0 - smoothstep( InkLife - 4.0, InkLife, age ) );
             dens += dj;
             ink += tone( imgLod( vec2( 0.2 + 0.6 * cl[j].w, 0.5 + 0.3 * sin( cl[j].w * 20.0 ) ), 2.0 ), fh ) * dj;
         }

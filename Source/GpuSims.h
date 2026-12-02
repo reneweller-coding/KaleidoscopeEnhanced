@@ -123,20 +123,30 @@ public:
     void run( const AudioFeatures &audio, float dt, const Demand &need, const Frame &f );
 
     // ---- Ring bookkeeping for the audioFx uniforms (export BEFORE run()!) ----
-    /**  Normalized [0,1) write-head position in the self-similarity ring, for the audioFx uniform.
+    /**  Continuous "now" coordinate of the self-similarity ring, for the audioFx uniform.
      *
      * @return
-     *   Head position as a fraction of SSMSize.
+     *   Head position as a fraction of SSMSize (may be a little below 0; the shaders wrap it).
      *
-     * Must be read BEFORE run() advances the ring.
+     * Must be read BEFORE run() advances the ring.  Lags the write head by 1.5 entries and folds in the fraction of
+     * the entry under way, as spectroHeadNorm() does: the matrix glides.  Until 02.12.2026 it was the write head
+     * itself, and the whole matrix jumped one cell every SSMStride (0.35 s) -- the jump screening counted 51 jump
+     * frames in 43 s of SelfSimilarity.
      **/
-    float ssmHeadNorm() const { return static_cast<float>( m_ssmHead ) / static_cast<float>( SSMSize ); }
-    /**  Normalized [0,1] fraction of the self-similarity ring populated so far.
+    float ssmHeadNorm() const
+    {
+        return ( static_cast<float>( m_ssmHead ) - 1.5f + ssmFrac() ) / static_cast<float>( SSMSize );
+    }
+    /**  Normalized [0,1] fraction of the self-similarity ring populated so far (continuous, like the head).
      *
      * @return
      *   Fill fraction of SSMSize.
      **/
-    float ssmFillNorm() const { return static_cast<float>( m_ssmCount ) / static_cast<float>( SSMSize ); }
+    float ssmFillNorm() const
+    {
+        const float n = static_cast<float>( m_ssmCount ) + ( m_ssmCount < SSMSize ? ssmFrac() : 0.f );
+        return n / static_cast<float>( SSMSize );
+    }
     /**  Continuous "now" T-coordinate of the spectrogram ring, for the audioFx uniform.
      *
      * @return
@@ -220,6 +230,16 @@ private:
      * @param f      Per-frame context; supplies time to the agent-update shader. (in)
      **/
     void stepPhysarum( const AudioFeatures &audio, const Frame &f );
+    /**  How far the self-similarity ring's next entry is under way.
+     *
+     * @return
+     *   0..1: the seconds accumulated toward it over SSMStride.
+     **/
+    float ssmFrac() const
+    {
+        const float f = m_ssmAccum / SSMStride;
+        return f < 0.f ? 0.f : ( f > 1.f ? 1.f : f );
+    }
     /**  Accumulates one row/column of the self-similarity matrix roughly every SSMStride seconds, from a normalized
      * chroma + coarse spectral-shape feature vector.
      *

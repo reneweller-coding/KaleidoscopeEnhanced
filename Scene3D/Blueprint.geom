@@ -47,7 +47,7 @@ uniform float eyeOff;       ///< Stereo eye offset (0 in mono).
 uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                             ///< backwards).
 uniform float time;         ///< Seconds since this activation, plus a rolled start (see sceneTime).
-uniform float audioLevel;   ///< Overall loudness, 0..1.
+uniform float audioSwell; ///< Slow swell of the music (seconds), 0..1.
 
 uniform float camDistP; ///< Camera distance knob, 0..1.
 
@@ -110,7 +110,9 @@ void main()
     mat3  pitch = mat3( 1.0, 0.0, 0.0, 0.0, cos( pa ), sin( pa ), 0.0, -sin( pa ), cos( pa ) );
     mat3  rot = yaw * pitch;
 
-    float dist = camDistP * ( 1.0 - 0.04 * audioLevel );
+    // The camera comes closer on the slow swell; on audioLevel it pumped with every hit -- the frame never
+    // moves on a fast envelope (jump screening, 02.12.2026).
+    float dist = camDistP * ( 1.0 - 0.04 * audioSwell );
     vec3  corner[3] = vec3[3]( a, b, c );
     vec3  bary[3] = vec3[3]( vec3( 1.0, 0.0, 0.0 ), vec3( 0.0, 1.0, 0.0 ), vec3( 0.0, 0.0, 1.0 ) );
 

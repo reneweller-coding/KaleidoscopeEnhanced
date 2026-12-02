@@ -42,7 +42,9 @@ void main()
     // Four wave trains: two broad rollers plus two short chops — liquid
     // chrome needs CURVATURE, or the mirror has nothing to bend.
     float ph = time * 0.35 + audioAdvance * 0.3;
-    float wgt = 1.0 + 1.2 * audioBass + 0.5 * audioSwell;
+    // The waves' height on the slow swell only: on the bass (1 + 1.2 audioBass) the whole frame-filling surface
+    // pumped with every bass note -- a frame that moves on a fast envelope (jump screening, 02.12.2026).
+    float wgt = 1.0 + 0.9 * audioSwell;
     float h = sin( x * 0.045 + z * 0.030 + ph ) * 2.6
               + sin( x * 0.020 - z * 0.050 + ph * 0.6 ) * 3.4
               + sin( x * 0.130 + z * 0.095 - ph * 1.7 ) * 0.85

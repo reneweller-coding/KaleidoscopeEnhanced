@@ -733,7 +733,6 @@ void GpuSims::stepSSM( const AudioFeatures &a, float dt )
     m_ssmAccum += dt;
     if ( m_ssmAccum < SSMStride )
         return;
-    m_ssmAccum = fmodf( m_ssmAccum, SSMStride );
 
     float v[SSMDims];
     for ( int i = 0; i < 12; ++i )
@@ -751,7 +750,11 @@ void GpuSims::stepSSM( const AudioFeatures &a, float dt )
     for ( int i = 0; i < SSMDims; ++i )
         n2 += v[i] * v[i];
     if ( n2 < 1e-8f )
-        return; // silence: keep the last written entry
+    {
+        m_ssmAccum = SSMStride; // silence: keep the last written entry, and the gliding head waits at it
+        return;
+    }
+    m_ssmAccum = fmodf( m_ssmAccum, SSMStride );
     float inv = 1.f / sqrtf( n2 );
     for ( int i = 0; i < SSMDims; ++i )
         v[i] *= inv;

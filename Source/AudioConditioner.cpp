@@ -445,6 +445,17 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
         m_spreadSmooth = audio.spectralSpread;
     m_spreadSmooth += ( audio.spectralSpread - m_spreadSmooth ) * ( 1.f - expf( -dt / 1.5f ) );
     audio_fx.spectralSpread = m_spreadSmooth;
+    // The chroma slowed to ~1.2 s, for shapes that take their form from the harmony: the analyzer's own ~0.5 s
+    // follows a chord change within a few frames, and Harmonograph's figure, weighing its intervals by it, turned
+    // into the next one in a single frame (jump screening, 02.12.2026).
+    {
+        const float k = 1.f - expf( -dt / 1.2f );
+        for ( int i = 0; i < 12; ++i )
+        {
+            m_chromaSlow[i] += ( audio.chroma[i] - m_chromaSlow[i] ) * k;
+            audio_fx.chromaSlow[i] = m_chromaSlow[i];
+        }
+    }
 
     // Colour-chase phase: the target advances a quarter-turn on each fresh onset (music-gated), so the corner cones
     // light up in sequence (a chase / Lauflicht).  The lamps follow it, a quarter turn in about 200 ms and never

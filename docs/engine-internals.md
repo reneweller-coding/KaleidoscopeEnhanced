@@ -14085,3 +14085,73 @@ nearly still scene's tiny change is many times its neighbourhood's.  Now: factor
 the jump times per scene in the table.  What remains is mostly thin, high-contrast patterns (rays, tiles) whose
 in-tempo speed breath moves many pixels at once, and a few real pops (AuroraVeil when the music starts,
 AnglerfishAbyss' lamp, AbyssalLuminescence's glow).
+
+## 02.12.2026 (77): the Ambient preset screened for jumps -- a beat zoom in the present pass, cameras on the loudness, and a dozen wraps
+
+`Tools/jump_screen.py Ambient` ran over all 801 scenes the preset shows (25 s each on the review bench, real music,
+the modulation on): 126 had at least one frame whose structure changed more than five times as much as the 30 frames
+around it.  Each case was then exported again with `--keep` (the chunk video stays) and read frame by frame
+(`ffmpeg -ss`, the per-frame change, a line's cross-correlation).  What (76) called "the in-tempo speed breath of
+thin patterns" was not that:
+
+**A beat zoom in the present pass.**  `Engine/Present.frag` zoomed the whole frame by up to 2.4 % on every beat
+(`camz = ( 1 + 0.04 x scene_pulse ) x camZoom`, scene_pulse = 0.6 x (beat + 0.4 downbeat)) -- a "breath" written
+before the rule that the frame never moves on a fast envelope, and outside the calmMotion switch, which turns off the
+conditioner's own camera but never saw this.  On SpiralPhoto's 9-px lines every beat pushed the picture 2 px in and
+back out within four frames; every scene with a fine pattern (FeatherBarbuleComb, CrossStitchSwell,
+ViscousThreadBuckling, ShagCarpetPileCombing ...) showed it as a jump twice a second, and it is the most likely
+source of the trembling the user saw in the calm presets.  The pulse now only lifts the brightness.
+
+**Cameras on the loudness.**  Fifteen Scene3D scenes set their camera distance from `audioLevel` (one from
+`audioSubBass`): `dist = camDistP x ( 1 - 0.04 x audioLevel )`, a 4-6 % zoom on every hit (BloomSculpt, Blueprint,
+CathedralGlass, CoralGrowth, Detonation, DrumSkin, FeatherStorm, GrowthTree, Harmonograph, KaleidoscopeOrganism,
+Magnetosphere, MetaSculpt, Origami, PrismExplode, VideoRelief).  They come closer on `audioSwell` now.  ChromeFlow's
+frame-filling surface scaled its height by `1 + 1.2 x audioBass` (now `1 + 0.9 x audioSwell`); GrowthTree's growth wave
+was shoved 2.2 levels by the kick and 1.2 by the sub-bass, so whole crowns and their leaves burst open for a frame or
+two (now pushed by the swell, the leaves growing in with their tips).  `Tools/shake_scan.py` counts `dist`/`camDist`
+as frame variables now; it flags the old line and finds nothing else.
+
+**Wraps that were not seamless.**
+- SelfSimilarity, SelfSimilarityCorridor, -Mandala, -Terrain, TemporalZoomSSM: `ssmHead` was the matrix ring's write
+  head, and the whole matrix moved one cell every 0.35 s (51 jump frames in 43 s).  `GpuSims::ssmHeadNorm()` now lags
+  1.5 entries and adds the fraction under way, as `spectroHeadNorm()` always did; in silence the head waits.
+- PhyllotaxisZoom: the zoom's wrap turned the angle against the seed step (`- m G`): every wrap (2.5 a second)
+  turned the field by two golden angles, relabelled the seeds' pitch-class colours and moved the photo layer.  Now
+  `+ m G`, the colours by the seed's identity `n - m`, the photo in the zoom's own log-radius, and the melody's detune
+  a twist by the screen's log-radius (as the wrap's angle it turned the picture by the detune times the wrap count).
+- Harmonograph: the two loudest pitch classes were picked, and every change of the pick snapped the whole figure to
+  another ratio; 45:32 at its own scale was 2.5 rad a point, a jagged polygon.  Now every pair weighs in (16th power
+  of its energy product against the strongest, the root blended by the energies' difference) and the figure is the
+  weighted mean of the just figures, each drawn with both frequencies scaled until the faster is 3.  The weights take
+  a new `audioChromaSlow[12]` (AudioFeatures::chromaSlow, the conditioner's one-pole of the chroma over 1.2 s, for
+  Scene3D generators): on the analyzer's ~0.5-s chroma one figure still turned into the next in a frame.
+- MelodyConstellation: its 96 stars sat on the melody ring's whole steps, and every 80 ms each moved to its
+  neighbour's place (163 jump frames in 22 s of a melodic passage).  They glide by `audioMelodyPhase` now, the newest
+  fading in, the oldest out, the onset's flare by the continuous age.  Sixteen more scenes read the ring by whole
+  steps without the phase (AuroraCoronaRays, VenusGirdleRibbons, MelodyRidgeline, PianoRollWaterfall ...); the
+  screening flagged two of them, five frames each -- left for their own round.
+- PillarHall: the light band climbed on the pillar's own height, which the spectrum sets -- half the frame in one
+  frame on the near pillars.  It climbs in world height now.
+- TextureInkClouds3D: a new cloud took the oldest of ten slots whatever was in it; clouds live 10 s now, fade out over
+  the last 4, and a slot is free only then.
+- WhipPanSmear: a Gaussian of `fract( barPhase + 0.1 )` stood at 0.5 where fract wrapped (now a von Mises bump).
+  The same kind of wrap in four strobes (CapitalShipCruise, OrbitalRingStation x2, StarshipPlanetaryOrbit: a periodic
+  distance now), SpiralArray's climbing pulse (fades at both ends) and WaveFrontFolding's fronts (fade in at the source,
+  out at the last place).
+- DustRevealsForms: blown away, 40 % of the dust still shone at the phrase's end and vanished as the next began.
+- TextureFloatingLights: a lantern entered at full light a quarter of the frame high (it fades in over dz 0.5..1).
+
+**The modulation.**  16 of the worst scenes with and without it: the same jumps within a few, except SelfSimilarity
+(51 with, 13 without, both from the matrix's step; 0 after the fix, with the modulation on).
+
+**What stays.**  AbyssalLuminescence's glow on the kick (light; the screen normalises each frame, a glow that lifts
+the dark background still counts), CoralGrowth and KaleidoscopeOrganism adding a grain to their growth now and then,
+VideoRelief following its video, one change of Magnetosphere's field lines.
+
+**Afterwards.**  The 126 flagged scenes measured again (`AmbientRecheck`, the same bench, other places in the music
+for most): 20 with a jump, then MelodyConstellation and Harmonograph fixed as above (0 each, MelodyConstellation also
+at the melodic passage where it had 163).  Left: AbyssalLuminescence (light), TransitLightCurveStars (2-12),
+WomersleyPulseSheet (4-10), NoirSmokeBacklight (1-8), WaveformRiver, MagnetohydrodynamicSolarGranulation and a few
+with one to three.
+
+`Tools/jump_screen.py --keep` keeps the chunk videos.  Shader check: 31 files, 0 errors; the cue self test passes.

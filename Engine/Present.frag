@@ -497,23 +497,21 @@ void main()
         uv.y = fract( uv.y * 2.0 );
     }
 
-    // Subtle whole-scene beat pulse: a gentle zoom "breath" on each beat (a little
-    // bigger on the downbeat).  It's motion, not a flash, and uses the already
-    // slew-limited beat, so it reads as a soft pump rather than a strobe - easy on
-    // the eyes.  Sampled from puv; the corner lights below keep the un-zoomed uv.
-    // Damped (was unclamped up to 1.0 -> a 4% zoom pulse on EVERY beat):
-    // user feedback, the reaction to the beat was too present overall.
+    // The beat's pulse (a little bigger on the downbeat) lifts the brightness below -- light only.  Until
+    // 02.12.2026 it also zoomed the whole frame by up to 2.4 % on every beat (a "breath"), past the calmMotion
+    // switch and against the standing rule that the frame never moves on a fast envelope: on a fine pattern
+    // (SpiralPhoto's 9-px lines) every beat pushed the picture 2 px in and back out within four frames -- the
+    // jump screening of that night measured it, and it read as trembling.
     float scene_pulse = clamp( audioBeat + 0.4 * audioDownbeat, 0.0, 1.0 ) * 0.6;
-    // Virtual camera: aspect-true roll + punch-in zoom + drift/shake offset,
-    // combined with the beat "breath".  The host guarantees the zoom covers
-    // the offset + rotation, so no edge ever samples outside the frame
+    // Virtual camera: aspect-true roll + punch-in zoom + drift/shake offset (all off with calmMotion).  The host
+    // guarantees the zoom covers the offset + rotation, so no edge ever samples outside the frame
     // (camZoom defaults to 0 when unset -> the max() keeps it a no-op).
     float aspect2 = frameRes.x / frameRes.y;
     vec2  cuv = uv - 0.5;
     cuv.x *= aspect2;
     cuv = rot2( cuv, camRot );
     cuv.x /= aspect2;
-    float camz = ( 1.0 + 0.040 * scene_pulse ) * max( camZoom, 1.0 );
+    float camz = max( camZoom, 1.0 );
     vec2  puv = cuv / camz + 0.5 - camOff;
 
     // --- 2.5D parallax: the camera drift moves NEAR structures up to 1.8x
@@ -695,8 +693,7 @@ void main()
     }
 
     // Loudness → brightness, spectral flux → shimmer (kept small so already-bright
-    // content does not blow out).  A gentle brightness lift on the beat (with the
-    // zoom above = subtle whole-scene pump), and the slow SWELL lets ambient
+    // content does not blow out).  A gentle brightness lift on the beat, and the slow SWELL lets ambient
     // builds visibly brighten and fade-outs breathe back down.
     c *= ( 1.0 + 0.12 * audioLevel + 0.06 * audioFlux + 0.10 * scene_pulse
            + 0.08 * audioSwell );

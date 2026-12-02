@@ -277,10 +277,12 @@ void main()
 
     // Emissive band climbing the pillars, a little brighter on the kick.  At ( 0.25 + 1.5 kick ) x 2.2 it went
     // from 0.55 to 3.85 on every beat: on the near pillars, which fill the frame's sides, hard bright blocks that
-    // jumped with the drums (17.10.2026).
+    // jumped with the drums (17.10.2026).  The band climbs in world height, every 9 units: on the pillar's own
+    // height (vHeight, 0 at the base, 1 at the top) it jumped whenever the spectrum jumped the pillar's height --
+    // on the near pillars filling the frame's sides, half the frame in one frame (jump screening, 02.12.2026).
     if ( vKind > 0.5 )
     {
-        float band = fract( vHeight * 1.2 - time * 0.30 );
+        float band = fract( vWorld.y * 0.11 - time * 0.30 );
         col += hue2rgb( fract( hue + 0.5 ) )
                * pow( max( 1.0 - abs( band - 0.5 ) * 7.0, 0.0 ), 3.0 )
                * ( 0.8 + 0.5 * audioKick ) * 0.9;

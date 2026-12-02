@@ -46,6 +46,7 @@ uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted 
 uniform float audioKick;    ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioSubBass; ///< Sub-bass band level, 0..1.
 uniform float audioLevel;   ///< Overall loudness, 0..1.
+uniform float audioSwell; ///< Slow swell of the music (seconds), 0..1.
 uniform float audioHigh;    ///< High band level, 0..1.
 
 uniform float blastP;   ///< preset: how far the shards fly
@@ -152,7 +153,9 @@ void main()
         fn = -fn;
     fn = rot * rotAxis( fn, axis, spin );
 
-    float dist = camDistP * ( 1.0 - 0.04 * audioLevel );
+    // The camera comes closer on the slow swell; on audioLevel it pumped with every hit -- the frame never
+    // moves on a fast envelope (jump screening, 02.12.2026).
+    float dist = camDistP * ( 1.0 - 0.04 * audioSwell );
     vec3  corner[3] = vec3[3]( a, b, c );
 
     for ( int i = 0; i < 3; ++i )

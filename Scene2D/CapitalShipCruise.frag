@@ -474,7 +474,7 @@ void main()
         col += vec3( 0.35, 0.85, 1.0 ) * bead * ( 0.35 + 1.5 * chase * audioKick ) * glw;
 
         // ---- navigation strobe on the spine ----
-        float strobe = pow( max( 0.0, 1.0 - abs( fract( audioBeatPhase ) - 0.06 ) * 9.0 ), 3.0 );
+        float strobe = pow( max( 0.0, 1.0 - abs( fract( audioBeatPhase - 0.06 + 0.5 ) - 0.5 ) * 9.0 ), 3.0 );
         float at_top = smoothstep( 1.35, 1.65, hp.y ) * smoothstep( 0.9, 0.4, abs( hp.x ) );
         col += vec3( 1.0, 0.35, 0.30 ) * at_top * strobe * 0.85 * glw;
 

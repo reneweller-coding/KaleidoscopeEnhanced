@@ -19,7 +19,8 @@ import io, os, re, sys, glob, collections
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FAST = r"audio(Kick|Beat|Onset|Snare|Hat|Bass|SubBass|Level|StereoL|StereoR|Stereo|Drop|BarPhase|BeatPhase|High|Flux|Mid|LowMid|UpperMid|Spectrum|Wave|Centroid|MelodyPitch|HarmChange)\b"
-FRAME_VAR = r"^\s*(vec[234]\s+|float\s+)?(p|uv|q|ro|rd|cam\w*|eye\w*|vp|zoom\w*|scale\w*|radius\w*|rad|r|rr|rot\w*|ang\w*|a|off\w*|cen\w*|shift\w*|sway\w*|roll\w*|yaw\w*|pitch\w*|fov\w*|tilt\w*)\s*(=|\+=|-=|\*=)"
+# dist / camDist: fifteen Scene3D cameras came closer on audioLevel (4-6 %) until 02.12.2026, unseen here.
+FRAME_VAR = r"^\s*(vec[234]\s+|float\s+)?(p|uv|q|ro|rd|cam\w*|eye\w*|vp|zoom\w*|dist|camDist\w*|scale\w*|radius\w*|rad|r|rr|rot\w*|ang\w*|a|off\w*|cen\w*|shift\w*|sway\w*|roll\w*|yaw\w*|pitch\w*|fov\w*|tilt\w*)\s*(=|\+=|-=|\*=)"
 LIGHT_WORDS = r"\b(col|color|colour|light|glow|bright|lum|alpha|fog|tint|emis|halo|seam|lamp|flash|spark|ring\s*\*=|intensity|expos)\w*"
 # A line continues the statement above if that one ends in an open parenthesis, a comma or an operator, or if
 # it starts with an operator itself (the code breaks before operators: "    * jitter * spread;").

@@ -30,7 +30,7 @@ uniform float time;         ///< Seconds since this activation, plus a rolled st
 uniform vec2  resolution;   ///< Size of the render target in pixels.
 uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                             ///< backwards).
-uniform float audioLevel;   ///< Overall loudness, 0..1.
+uniform float audioSwell; ///< Slow swell of the music (seconds), 0..1.
 
 uniform float camDistP; ///< Camera distance knob, 0..1.
 
@@ -81,7 +81,9 @@ void main()
     // +0.8: the body's field domain grew from +-1.65 to +-2.70, so on a loud
     // bar with a wide spread the surface can reach ~3.5 units from the origin
     // -- past the camera at the old 3.23-unit minimum distance.
-    float dist = camDistP * ( 1.0 - 0.05 * audioLevel ) + 0.8;
+    // The camera comes closer on the slow swell; on audioLevel it pumped with every hit -- the frame never
+    // moves on a fast envelope (jump screening, 02.12.2026).
+    float dist = camDistP * ( 1.0 - 0.05 * audioSwell ) + 0.8;
     vec3  vp = vec3( pw.x - eyeOff, pw.y, pw.z + dist );
 
     vObj = p;

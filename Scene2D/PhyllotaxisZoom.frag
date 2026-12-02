@@ -95,16 +95,26 @@ void main()
 
     const float B = 0.0105; // log-radius per seed
     float       chir = ( tiltP > 0.5 ) ? 1.0 : -1.0;
-    // Golden angle, detuned by the melody -- tiny, continuous, the arms tilt.
-    float G = chir * ( 2.39996323 + 0.0035 * ( clamp( audioMelodyPitch, 0.0, 1.0 ) - 0.5 ) );
+    // Golden angle.  The melody tilts the arms -- tiny, continuous: a twist by log-radius, as a detuned golden
+    // angle would (n x detune, n = log-radius / B), but in the screen's own log-radius, so the zoom's wrap stays
+    // exact (a detuned angle in the wrap turned the field by the detune at every wrap, and by the detune times
+    // the wrap count -- growing with the scene -- whenever the melody moved).
+    float G = chir * 2.39996323;
+    float tilt = chir * 0.0035 * ( clamp( audioMelodyPitch, 0.0, 1.0 ) - 0.5 );
     float hue = ( hueP > 0.001 ) ? hueP : 0.0;
 
     // The zoom: pattern flows outward.  Periodic in one seed step, and the
-    // wrap is an exact symmetry of the pattern, so it cannot be seen.
+    // wrap is an exact symmetry of the pattern, so it cannot be seen: a wrap
+    // moves every coordinate one seed step (rho + B, angle + G), and the seed
+    // that was n is now n + 1 at the same place (its identity, n - m, below).
+    // Until 02.12.2026 the angle turned AGAINST the step (- m G): every wrap
+    // turned the field by two golden angles and relabelled the seeds' colours,
+    // a jump 2.5 times a second that the jump screening caught.
     float zoom = sceneAdvance * 0.16 * ( zoomP > 0.05 ? zoomP : 1.0 ) + sceneTime * 0.02;
     float m = floor( zoom / B );
-    float rho = log( length( p ) + 1e-5 ) - ( zoom - m * B );
-    float th = atan( p.y, p.x ) - m * G;
+    float lr = log( length( p ) + 1e-5 );
+    float rho = lr - ( zoom - m * B );
+    float th = atan( p.y, p.x ) + m * G - lr / B * tilt;
 
     // Nearest seeds: candidates around n0 = rho / B; only the ones whose
     // angle happens to fall near ours matter, the loop finds them.
@@ -132,19 +142,21 @@ void main()
 
     // Colour: pitch class of the seed decides how bright it glows; the
     // palette walks along a 21-parastichy so neighbouring arms differ.
-    float pc = mod( best_n, 12.0 );
+    float seed = best_n - m; // the seed's identity: the same across a wrap
+    float pc = mod( seed, 12.0 );
     if ( pc < 0.0 )
         pc += 12.0;
     float e = clamp( audioChroma[int( pc )], 0.0, 1.0 );
-    vec3  seed_col = imgPalette( hue * 0.159 + fract( best_n / 21.0 ) );
+    vec3  seed_col = imgPalette( hue * 0.159 + fract( seed / 21.0 ) );
     vec3  col = seed_col * disc * ( 0.55 + 1.4 * e + 0.3 * audioLevel );
     col += seed_col * rim * ( 0.3 + 0.5 * e );
     // Gaps between seeds: a faint version of the photo so the field is never
     // black.
     float r = length( p );
     // The photo mirrored round the circle, not wrapped: it does not tile, and fract() drew a cut on the right
-    // axis (17.10.2026).  A triangle wave of th / (2 pi) closes after a turn.
-    vec2 puv = vec2( rho * 0.35, th * 0.159 );
+    // axis (17.10.2026).  A triangle wave of the plain angle / (2 pi) meets itself at the cut (0.5 on both sides);
+    // the wrapped rho and th jumped at every wrap, the zoom's own log-radius flows.
+    vec2 puv = vec2( ( log( r + 1e-5 ) - zoom ) * 0.35, atan( p.y, p.x ) * 0.159 );
     col += img( abs( fract( puv * 0.5 ) * 2.0 - 1.0 ) ) * 0.12 * ( 1.0 - disc );
 
     // Kick: light from the centre.  The very centre is aliased seed-dust, so

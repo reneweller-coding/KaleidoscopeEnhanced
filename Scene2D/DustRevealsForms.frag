@@ -632,7 +632,9 @@ void main()
         float d = length( cross( dp - ro, rd ) );
         float near = ( 1.0 - m ) * exp( -pow( formD( gp, k_a ) / 0.02, 2.0 ) )
                      + m * exp( -pow( formD( gp, k_b ) / 0.02, 2.0 ) );
-        float lit = exp( -pow( d / ( 0.16 * D ), 2.0 ) ) * near * max( settle, blow ) * ( 1.0 - 0.6 * blow );
+        // Blown away, the dust has gone by the phrase's end: at ( 1 - 0.6 blow ) 40 % of it still shone at the end
+        // and vanished in one frame as the next phrase began (02.12.2026).
+        float lit = exp( -pow( d / ( 0.16 * D ), 2.0 ) ) * near * max( settle, blow ) * ( 1.0 - blow );
         col += famLight( fh, 0.3 + 0.4 * hd, 0.4 ) * lit * 0.7;
         t += D * 0.7;
     }

@@ -450,6 +450,8 @@ p -= 0.05 * vec2(sin(audioBarPhase * 6.28), 0.0);   // FALSCH - Kamera schwankt 
 float r = length(p) * (1.0 - 0.1 * audioBass);      // FALSCH - Tunnel pumpt mit dem Bass
 zoom *= 1.0 - 0.06 * audioBeat;                       // FALSCH - Bild zoomt auf jedem Schlag
 float radius = 1.0 + 0.45 * audioStereoL;             // FALSCH - Wand zittert mit der Energie
+float dist = camDistP * (1.0 - 0.04 * audioLevel);    // FALSCH - 3D-Kamera zoomt auf jedem Treffer
+float dist = camDistP * (1.0 - 0.04 * audioSwell);    // richtig - kommt mit dem Swell naeher
 col *= 1.0 + 0.4 * audioKick * exp(-r * 4.0);         // richtig - der Kick ist LICHT
 ```
 
@@ -468,7 +470,33 @@ Der Host selbst hatte eine virtuelle Kamera (Downbeat-Punch, Kick-Shake,
 Bar-Schwanken, Gate-Weave, Drop-Rewind, Bass-Schockwelle, Trail-Beat-Warp);
 seit 03.09. schaltet der Settings-Schluessel `calmMotion` (Default an) all das
 ab. Wer eine Szene auf Erschuetterungen prueft, prueft mit calmMotion=true --
-sonst sieht man die Kamera des Hosts, nicht die Szene.
+sonst sieht man die Kamera des Hosts, nicht die Szene.  Ausserhalb dieses
+Schalters zoomte `Engine/Present.frag` bis 02.12.2026 jedes Bild um bis zu 2,4 %
+auf dem Schlag; das Sprung-Screening des Ambient-Presets fand es (und 15
+Scene3D-Kameras auf audioLevel), docs/engine-internals.md (77).
+
+### V7e — Umbrueche: eine Phase nur in periodische Funktionen
+
+```glsl
+float pulse = exp(-pow((fract(audioBarPhase + 0.1) - 0.15) / 0.18, 2.0)); // FALSCH - 0 -> 0.5 am Umbruch
+float pulse = exp(1.56 * (cos(6.2831853 * (audioBarPhase - 0.05)) - 1.0)); // richtig - von Mises, periodisch
+float d = abs(fract(audioBeatPhase) - 0.06);                // FALSCH - Abstand springt am Umbruch
+float d = abs(fract(audioBeatPhase - 0.06 + 0.5) - 0.5);    // richtig - periodischer Abstand
+```
+
+audioBeatPhase, audioBarPhase, audioPhrasePos und jedes `fract()`/`mod()` einer
+Uhr springen von 1 auf 0. Was daraus folgt, muss an beiden Enden gleich sein:
+sin/cos, ein periodischer Abstand, oder an beiden Enden auf 0 ausgeblendet
+(ein Puls, der am Molekuel hochklettert: `* sin(3.14159 * phase)`; Fronten, die
+nachruecken: an der Quelle ein-, am letzten Platz ausblenden; Staub, der am
+Phrasenende weggeweht ist: bei phrasePos 1 ganz weg). Eine Zoom-Schleife
+(`m = floor(zoom / B)`) ist nur nahtlos, wenn der Umbruch das Muster exakt auf
+sich selbst abbildet -- auch Farben, die an einer Zaehlnummer haengen, und eine
+Fotoschicht in den umgebrochenen Koordinaten (PhyllotaxisZoom drehte bis
+02.12.2026 bei jedem Umbruch falsch herum). Ein Ringpuffer, den ein Shader
+liest, gleitet (Kopf mit Bruchteil, 1,5 Eintraege Nachlauf), statt um ein Feld
+zu springen. Objekte, die aus einem Pool ersetzt werden, blenden vorher aus
+(TextureInkClouds3D). Pruefen: `python Tools/jump_screen.py <Preset>`.
 
 Pruefwerkzeug fuer V7c/V7d/V8e: `python Tools/shake_scan.py` (ganzer Katalog) oder `--files a.frag b.vert` (vor dem Commit). Kategorien FRAME/SHAKE/HULL/STEP/PIXEL; jeden Treffer lesen.
 

@@ -6,14 +6,13 @@
  *
  *  @brief
  *  Draws a 3D harmonograph wire figure -- three damped pendulums (two driving the plane, their sum driving depth)
- *  -- whose frequency ratio is the just-intonation interval between the two loudest pitch classes right now,
- *  snapped from their semitone distance via a lookup table, so the figure's shape literally is the interval being
- *  played.
+ *  -- whose frequency ratio is the just-intonation interval between the two loudest pitch classes right now, taken
+ *  from their semitone distance via a lookup table, so the figure's shape literally is the interval being played.
  *
- *  The audioChroma pitch-class array picks which two pitch classes rank
- *  highest (quantized before ranking so near-tied energies don't jitter the
- *  whole figure between shapes) and sets its brightness "energy" from their
- *  combined strength; audioAdvance drives the curve's phase drift,
+ *  The audioChromaSlow pitch-class array (the chroma slowed to ~1.2 s) weighs every pair of pitch classes
+ *  (sharply, so the loudest pair's figure stands alone at rest, and one figure
+ *  morphs into the next while the energies cross -- never a snap) and sets the
+ *  brightness "energy" from their combined strength; audioAdvance drives the curve's phase drift,
  *  audioSubBass speeds up the pendulum's decay/damping, and audioKick
  *  thickens the wire. Each thread walks along the curve and writes one tube
  *  segment (position, normal, along-trace coordinate, energy) into the
@@ -58,7 +57,7 @@ uniform float audioAdvance;    ///< The music's advance: integrated tempo-weight
 uniform float audioLevel;      ///< Overall loudness, 0..1.
 uniform float audioKick;       ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioSubBass;    ///< Sub-bass band level, 0..1.
-uniform float audioChroma[12]; ///< Pitch-class energies (12 values).
+uniform float audioChromaSlow[12]; ///< The pitch-class energies slowed to ~1.2 s (the figure's form follows them).
 
 uniform float sizeP; ///< preset: figure size
 uniform float dampP; ///< preset: how fast the pendulum decays
@@ -82,6 +81,22 @@ const vec2 Just[12] = vec2[12](
     vec2( 16.0, 9.0 ),  // minor seventh
     vec2( 15.0, 8.0 )   // major seventh
 );
+
+/**  The frequencies drawn for an interval: its just ratio, both scaled down together until the faster is 3 at most.
+ *
+ * The same closed figure, traversed slower, so the 3600 points still sample it finely: 45:32 at its own scale turned
+ * 2.5 rad a point, and the tritone came out as a jagged polygon instead of a curve.
+ *
+ * @param semis  Semitones from the root up to the other class, 1..11. (in)
+ *
+ * @return
+ *   The two plane pendulums' frequencies.
+ **/
+vec2 drawnRatio( int semis )
+{
+    vec2 r = Just[semis];
+    return r * min( 1.0, 3.0 / r.x );
+}
 
 /**  The curve.
  *
@@ -137,47 +152,62 @@ void main()
         return;
 
     // ---- which interval is sounding ----
-    // Every thread repeats this: twelve comparisons is cheaper than any way of
-    // sharing the answer between threads would be.
+    // Every pair of pitch classes weighs in by the product of their energies,
+    // sharpened (16th power against the strongest pair), and its weight goes to
+    // the interval from its louder class up to the other -- blended across the
+    // two directions while their energies are close.  The figure is the
+    // weighted mean of the intervals' curves, point by point: at rest the
+    // loudest pair's just figure stands alone (a pair 25 % weaker weighs about
+    // 3 %), and when the harmony moves, one figure morphs into the next while
+    // the energies cross -- the SLOW chroma's (~1.2 s): on the analyzer's own
+    // the figure still turned into the next one in a frame.
     //
-    // The whole curve is re-evaluated from scratch every frame (no state
-    // buffer persists which pair won last time), so the ranking below has to
-    // be noise-tolerant on its own: two pitch classes sitting close in energy
-    // will otherwise cross back and forth from ordinary analysis jitter, and
-    // every crossing snaps the ENTIRE 3D figure to a different ratio's shape
-    // -- a hard geometric teleport, not just a colour change.  Quantizing the
-    // energies before ranking turns near-ties into flat plateaus that small
-    // noise can't cross, so only a genuine, meaningful shift in which pitch
-    // dominates changes the figure.  (Only the ranking is quantized; `energy`
-    // below still uses the exact values, so brightness stays smooth.)
-    int   i1 = 0, i2 = 1;
-    float e1 = -1.0, e2 = -1.0;
+    // Until 02.12.2026 the shader PICKED the two loudest classes (energies
+    // quantized against jitter), and every change of the pick snapped the
+    // whole figure to another ratio in one frame; the jump screening of that
+    // night caught it (Tools/jump_screen.py, docs/engine-internals.md (77)).
+    // Every thread repeats this: 66 pairs are cheaper than sharing the answer.
+    float pmax = 1e-6;
     for ( int i = 0; i < 12; ++i )
-    {
-        float e = floor( audioChroma[i] * 12.0 ) / 12.0;
-        if ( e > e1 )
+        for ( int j = i + 1; j < 12; ++j )
+            pmax = max( pmax, audioChromaSlow[i] * audioChromaSlow[j] );
+    float W[12];
+    for ( int s = 0; s < 12; ++s )
+        W[s] = 0.0;
+    W[7] = 1e-4; // silence: the fifth
+    float wsum = 1e-4, esum = 0.0;
+    for ( int i = 0; i < 12; ++i )
+        for ( int j = i + 1; j < 12; ++j )
         {
-            e2 = e1;
-            i2 = i1;
-            e1 = e;
-            i1 = i;
+            float ci = audioChromaSlow[i], cj = audioChromaSlow[j];
+            float q = ci * cj / pmax;
+            q *= q;
+            q *= q;
+            q *= q;
+            q *= q;
+            float o = smoothstep( -0.02, 0.02, ci - cj ); // 1: i is the louder one, the root
+            W[j - i] += q * o;
+            W[12 - ( j - i )] += q * ( 1.0 - o );
+            wsum += q;
+            esum += q * ( ci + cj );
         }
-        else if ( e > e2 )
-        {
-            e2 = e;
-            i2 = i;
-        }
-    }
-    int   semis = int( mod( float( i2 - i1 ) + 12.0, 12.0 ) );
-    vec2  ratio = Just[semis];
-    float energy = clamp( ( audioChroma[i1] + audioChroma[i2] ) * 4.0, 0.0, 1.5 );
+    float energy = clamp( esum / wsum * 4.0, 0.0, 1.5 );
 
     float damp = dampP * ( 0.6 + 0.5 * audioSubBass );
 
     float t0 = float( id ) * 0.055;
     float t1 = float( id + 1 ) * 0.055;
-    vec3  p0 = curveAt( t0, ratio, damp );
-    vec3  p1 = curveAt( t1, ratio, damp );
+    vec3  p0 = vec3( 0.0 ), p1 = vec3( 0.0 );
+    for ( int s = 1; s < 12; ++s )
+    {
+        if ( W[s] < 1e-7 * wsum )
+            continue; // weighs nothing visible
+        vec2 ratio = drawnRatio( s );
+        p0 += W[s] * curveAt( t0, ratio, damp );
+        p1 += W[s] * curveAt( t1, ratio, damp );
+    }
+    p0 /= wsum;
+    p1 /= wsum;
 
     vec3  dir = p1 - p0;
     float L = length( dir );

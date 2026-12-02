@@ -82,6 +82,9 @@ void main()
     // The whole molecule slowly turns; a beat pulse climbs it.
     float spin = time * 0.35;
     float pulse_h = fract( audioBeatPhase ); // 0 bottom .. 1 top
+    // The pulse fades in at the bottom and out at the top: at full strength at both ends it vanished from the top
+    // and stood at the bottom from one frame to the next, once a beat (02.12.2026).
+    float pulse_w = sin( 3.1415927 * pulse_h );
 
     // DROP UNZIP: the strands tear apart horizontally, most near the top.
     float unzip = audioDrop;
@@ -105,7 +108,7 @@ void main()
         col = hueRot( ( strand < 0.5 ) ? vec3( 0.25, 0.85, 1.0 )
                                        : vec3( 1.0, 0.55, 0.25 ),
                       audioChromaHue );
-        float pulse = exp( -abs( h - pulse_h ) * 8.0 );
+        float pulse = exp( -abs( h - pulse_h ) * 8.0 ) * pulse_w;
         bright = 0.45 + 0.9 * pulse + 0.4 * audioSwell;
         size_mul = 0.8 + 0.6 * pulse;
     }
@@ -132,7 +135,7 @@ void main()
         float pc = mod( ri, 12.0 );
         float e = audioChroma[int( pc )] * 4.0;
         col = hueRot( vec3( 0.9, 0.5, 0.9 ), pc / 12.0 * 3.1415927 + audioChromaHue );
-        float pulse = exp( -abs( h - pulse_h ) * 8.0 );
+        float pulse = exp( -abs( h - pulse_h ) * 8.0 ) * pulse_w;
         bright = ( 0.10 + 2.2 * e + 0.6 * pulse ) * ( 1.0 - gap );
         size_mul = 0.6 + 0.5 * e;
     }

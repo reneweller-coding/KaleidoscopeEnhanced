@@ -359,6 +359,13 @@ struct AudioFeatures
      **/
     float chroma[12] = {};
 
+    /** #chroma slowed to ~1.2 s by the conditioner (a one-pole); uploaded as `audioChromaSlow[12]` to Scene3D generators.
+     *
+     * For shapes that take their FORM from the harmony: #chroma follows a chord change within a few frames, and a
+     * shape weighing its forms by it changes as fast (Harmonograph's figure did, in one frame).
+     **/
+    float chromaSlow[12] = {};
+
     /** Fundamental frequency estimated via Harmonic Product Spectrum, log-normalised over 60..1200 Hz → 0..1.
      *
      * 0 = low bass drone (~60 Hz), 1 = high treble tone (~1200 Hz).

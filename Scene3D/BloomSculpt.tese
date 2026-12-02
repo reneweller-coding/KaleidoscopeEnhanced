@@ -49,7 +49,7 @@ uniform float audioAdvance;    ///< The music's advance: integrated tempo-weight
                                ///< backwards).
 uniform float audioChroma[12]; ///< Pitch-class energies (12 values).
 uniform float audioSubBass;    ///< Sub-bass band level, 0..1.
-uniform float audioLevel;      ///< Overall loudness, 0..1.
+uniform float audioSwell; ///< Slow swell of the music (seconds), 0..1.
 
 uniform float bloomP;   ///< preset: how far the lobes reach
 uniform float camDistP; ///< preset: distance to the sculpture
@@ -184,7 +184,9 @@ void main()
     vec3 pw = rot * p;
     vec3 nw = rot * n;
 
-    float dist = camDistP * ( 1.0 - 0.05 * audioLevel );
+    // The camera comes closer on the slow swell; on audioLevel it pumped with every hit -- the frame never
+    // moves on a fast envelope (jump screening, 02.12.2026).
+    float dist = camDistP * ( 1.0 - 0.05 * audioSwell );
     vec3  vp = vec3( pw.x - eyeOff, pw.y, pw.z + dist );
 
     vObj = p;

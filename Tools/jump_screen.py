@@ -15,6 +15,7 @@ The modulation (Modulation.h) is on as in a show (KALEIDO_MOD, default 1): the s
     python Tools/jump_screen.py Ambient --scenes A,B    # only these
     python Tools/jump_screen.py Ambient --mod 0         # without the modulation
     python Tools/jump_screen.py --report Ambient        # rank what was measured
+    python Tools/jump_screen.py Check --scenes A,B --keep   # keep the videos (.screen/jumps/Check/TestJump00.mp4)
 
 Everything lands in .screen/jumps/<preset>/: the chunk presets' videos and logs, jumps.tsv (scene, jump frames,
 largest jump against its neighbourhood, seconds measured), and a strip of the frames around each scene's largest jump.
@@ -175,6 +176,7 @@ def main():
     ap.add_argument("--chunk", type=int, default=30)
     ap.add_argument("--mod", default="1")
     ap.add_argument("--report", action="store_true")
+    ap.add_argument("--keep", action="store_true", help="keep the chunk videos")
     a = ap.parse_args()
     work = os.path.join(ROOT, ".screen", "jumps", a.preset)
     os.makedirs(work, exist_ok=True)
@@ -209,7 +211,8 @@ def main():
             with io.open(tsv, "a", encoding="utf-8") as o:
                 for r in rows:
                     o.write("\t".join(str(x) for x in r) + "\n")
-            os.remove(video)
+            if not a.keep:
+                os.remove(video)
             print("chunk %d: %d scenes, %d with jumps" % (k // a.chunk, len(rows), sum(1 for r in rows if r[1])),
                   flush=True)
     rows = [l.rstrip("\n").split("\t") for l in io.open(tsv, encoding="utf-8") if l.strip()]
