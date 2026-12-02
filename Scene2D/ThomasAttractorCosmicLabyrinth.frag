@@ -14,7 +14,8 @@
  *    audioAdvance -> drives continuous integration along Thomas attractor curve
  *    audioKick    -> flashes attractor loop nodes & shoots energy pulses
  *    audioCentroid-> modulates damping parameter b & trajectory sharpness
- *    audioSubBass -> expands attractor labyrinth spatial volume
+ *    audioSwell   -> expands attractor labyrinth spatial volume (slowly; on the sub-bass, until 02.12.2026, the
+ *                    whole picture zoomed with every note)
  *    audioChromaHue-> rotates the chaotic cyclic attractor palette
  *
  *  @author René Weller
@@ -104,7 +105,10 @@ void main()
     // Sub-bass shrinks the world-units-per-screen factor, so the labyrinth
     // volume swells into the frame. The integrated attractor state itself is
     // left alone -- rescaling a trajectory mid-flight would jump the curve.
-    vec2 p_rot = mat2( cs, -sn, sn, cs ) * uv * ( 8.0 + 1.5 * sin( audioSwell * 2.0 ) ) / ( 1.0 + 0.35 * audioSubBass );
+    // the volume opens with the swell: on the sub-bass the whole picture zoomed by up to a third with every note
+    // (the jump screening of 02.12.2026; this file had been left out of it by its name)
+    vec2 p_rot = mat2( cs, -sn, sn, cs ) * uv * ( 8.0 + 1.5 * sin( audioSwell * 2.0 ) )
+                 / ( 1.0 + 0.35 * clamp( audioSwell, 0.0, 1.0 ) );
 
     // Multi-step numerical RK2 integration along the Thomas attractor curve,
     // seeded from a FIXED point shared by every pixel -- not the pixel's own

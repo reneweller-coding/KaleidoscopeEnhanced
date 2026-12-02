@@ -620,7 +620,9 @@ void main()
     float lk = floor( lay ), lm = smoothstep( 0.3, 0.7, fract( lay ) );
     float glow = 0.6 + 0.6 * clamp( audioSwell, 0.0, 1.0 );
     vec2  g = p / S;
-    vec2  a = kolam( g, lk, lw ), b = kolam( g, lk + 1.0, lw );
+    // the next layer's number through an integer (lk + 1.0 is folded into the layer's hash arithmetic: another
+    // number than the layer has a step later -- 02.12.2026)
+    vec2  a = kolam( g, lk, lw ), b = kolam( g, float( int( lk ) + 1 ), lw );
     float line = ( 1.0 - lm ) * a.x + lm * b.x;
     float reach = clock * ( length( vec2( 0.9, 0.5 ) ) / S + 1.5 );
     float drawn = smoothstep( reach + 0.3, reach - 0.3, a.y );

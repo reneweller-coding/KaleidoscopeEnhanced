@@ -14419,3 +14419,86 @@ frame three times in 22 s in the walking recheck, and once in 150 s alone (none 
 eight pinned runs).  For the tunnel a race of the pass shaders' timing is the likeliest cause; both are open.  The
 section changes themselves are no risk for the labs' 8-s re-roll fade: on seven real tracks two changes
 came at least 13.1 s apart (42 changes).
+
+## 02.12.2026 (82): the labs' two open cases -- a next step the compiler folds, and a switch left on in a shared pass program
+
+Both cases (81) left open had causes of their own, and both reached far beyond the scene they showed in.
+
+**The next step, folded (LayerCutLab; every lab).**  With a log of every clock and knob per frame
+(`KALEIDO_KNOB_LOG=<file>`, new: one line per frame and shader with sceneTime, the music's advance and phase, swell,
+spread, the section and every knob's value) LayerCutLab's jump showed no input moving at all; simulated from that
+log, the jump sat in the very frame a slot's cross-fade ended (row 2218, 72.27 s: slot 0's epoch turned over).
+`labWalk` computes the class and the variant a slot fades TO as `labCls( s, e + 1.0, sd, n )` and the ones it HAS as
+`labCls( s, e, sd, n )`, and labCls hashes `e * 1.7 + seed`: the compiler folds the `+ 1.0` into that sum, the hash's
+argument differs in its last bit, and a hash is chaotic.  Measured on the GPU with the editor (the lab's own
+functions, the "next" value at step offset 0 against the "current" one at offset 1): the variant differed in 23.0 %
+of 2 million handovers and the class in 2.0 % -- so about every fourth class change of every lab ended in a jump to
+other constants, and every fiftieth in another class.  Handed over through an integer (`float( int( e ) + 1 )`) the
+compiler has nothing to fold: 0 of 2 million, and the current values are bit for bit the old ones (a liked roll
+looks as it did).  The same in the chain labs' own walk (`walkPick( c + 1.0, ... )` into `hash11( c * 7.31 + s )`:
+the look's walk in the app, every stage in the editor), ChordRailwaySwitches' next track
+(`hash11( ( seg + 1.0 ) * 3.3 + routeSeed )`), KolamLoopWeave, PatchMatchNearestFieldMorph,
+WangTileStochasticFloor, PatchShuffleKaleido (the mosaic's next count), TextureSynthesisGrowth (the next patch scale)
+and SubwayMapPulse (a segment's end against the next one's start).  Which forms are affected, measured (`Tools/next_hash_probe.py`): the plain ones --
+`hash( k + 1.0 )`, `hash( vec2( k + 1.0, id ) )`, the cross-fades of the clock-rerolled draws of (79) and (80) -- in
+no handover; a step scaled inside a sum (`K * 1.7 + seed`) in 29 %, `n * 12.9898 + c` inside the hash in 1 %.
+`Tools/check_next_step.py` (CI, release_check's rules) reports a call `f( ..., k + 1.0, ... )` whose function
+multiplies that parameter inside a sum, and the literal form; eight calls that are no handover (a continuous
+function, an id whose arithmetic is exact) are listed there with the reason.  Rule V7h in Tools/SHADER_AUTHORING.md.
+
+**A switch left on (ChainLabTunnel after ChainLab3D; every flat chain lab after a 3D one).**  The flicker was not a
+race.  The runs were not the same run: under the load of two exports the first scene had started 5 s early
+(19.9 s instead of 24.8 s), every lab met other music, and the tunnel's walk went to other classes than in the
+repeats.  And its picture had collapsed before it flickered: one colour with the tunnel's shade over it, later black
+but for an arc.  The pass programs of Engine/ChainPass are shared by all chain labs (s_passProgs), and a program keeps
+its uniforms: the 3D labs start their first pass from their own start texture (`useStart` 1, unit 47), the flat labs'
+pass never set that switch.  A flat lab whose first stage used a pass a 3D lab had started a chain with read the 3D
+lab's stale start texture instead of the screen -- nothing, once that lab's textures were retired.  All 29 stage-A
+passes of the tunnel lab are also the 3D lab's, 58 of the 2D lab's 72.  Reproduced on the bench (ChainLab3D frozen
+with stage A on branch 13, then ChainLabTunnel with the same): alone 0 flicker frames in five windows, after the 3D
+lab 6, 40 and 5 (a frame's mean colour unlike both neighbours').  Both pass lambdas (runChainPasses, runChain3D) now
+set every uniform the pass shaders declare -- the start switch and its texture in the flat one, the walk's tilt in
+the 3D one: 0 flicker frames, the richness of the picture as alone.
+
+**The screening could not see it.**  A picture that has collapsed to one colour and changes it from frame to frame is
+all noise once normalised, and so is its neighbourhood: 2 jump frames, stepping 0.23.  `jump_screen.py` has a third
+column for that, flicker: the frames whose mean colour is unlike both neighbours' while those two agree (more than 15
+levels, the channels summed; `--report --flicker` ranks by it).  On the first run's video: 37 for the walking tunnel
+lab, 0 for the 31 other windows.  `--music-lead S` starts the music S seconds late (to repeat a run that started
+early).  On its first full run the column found two of the ten scenes the name filter had left out:
+BismuthLabyrinth added its kick pulse to the whole frame, the dark haze included, behind a gate
+(`smoothstep( 0.5, 0.75, audioKick )`) that took the envelope's rise of four frames down to one -- a flash of the
+whole picture in one frame, several a second (74 flicker frames in 43 s); it now lifts the light that is there, by
+the envelope itself, and its corridor opens with the swell instead of the sub-bass.  BismuthHyperLabyrinth's laser
+rings lifted the whole frame's cyan to two and a half times its level with every kick (12 frames): 1.1 instead of 2.5.
+
+**Both runners checked.**  `Tools/check_pass_uniforms.py` (CI, release_check's rules) reads the source: every uniform
+a pass shader declares has a location in passProg(), and each of the two pass lambdas uploads every one of them.
+Against the code before this fix it reports four: texStart and useStart in the flat runner, tiltA and walkHost in
+the 3D one.
+
+**The frame on fast audio, a wider net.**  ThomasAttractorCosmicLabyrinth (one of the ten left out by their name)
+divided its whole picture's scale by `1 + 0.35 * audioSubBass`: a zoom of up to a third with every note, unseen by
+`Tools/shake_scan.py`, whose FRAME rule knew neither a coordinate named `p_rot` nor the operator `/=`.  With both
+(`p_...`, `uv...`, `st`, `pos...`, `xy`, `coord...`; names that are no coordinates -- a point's size, a sticking
+probability, a glow -- left out) it reported 21 new lines; read one by one, eleven scenes moved a part of the frame's
+geometry with the sub-bass, the bass, the mids or the kick, and all of them now do it with the swell:
+FerrofluidMagneticSpikeSurge (the lattice's scale, the spikes' height), FluidChladniKaleidoResonance (the curl's
+warp), FluidChromaMarangoniConvection, HyperspaceKaleidoscopicMatrix, LorenzAttractorHyperLoom and
+RosslerAttractorHyperRibbon (the picture's scale), HarmonicRings (its "subwoofer membrane" pumped the whole ring stack
+by up to a third on sub-bass and kick), HyperDimensionalTesseractTunnel (the tube's radius), LiquidMarbleEbruAcidWash
+(the comb's strength), NeuralAxonSynapseCloud (the clusters' size) and StellarNurseryCollapse (the jets' length).
+BauhausGeo's "minimal beat breath" (`p /= 1 + 0.02 * audioBeat`) is gone.  Two lines accepted in the baseline were
+cameras: SpectroCanyon's eye rose with the sub-bass, SpectrumCity's with the level -- both with the swell.  Two scales
+on the spectral centroid stay, as known lines: it moves 0.02 .. 0.04 in half a second (five real tracks), as slowly
+as the smoothed spread.  FerrofluidMagneticSpikeSurge's kick light (four times the field's level with every kick: 20
+flicker frames in 43 s) is 1.2 and 1.0 instead of 3.0 and 2.5.
+
+**Measured again** with the repaired build: the 20 labs and the four chain labs, every class held once and each lab
+walking, the ten scenes left out by their name and the scenes changed here (423 windows, two runs side by side, 16
+and 20 minutes): no jump but ThomasAttractorCosmicLabyrinth's zoom (since repaired), one pinned run over the stepping
+line (MicroscopeLab's fifth class of slot A, J 0.65: interference fringes on a phase linear in the clock -- continuous;
+the alternation is the video encoder's on a fine, nearly still pattern, a mean frame change of 0.03), no flicker but
+the two Bismuth scenes' (since repaired).  The 24
+walking labs: 0 jump frames, 0 flicker frames.  The scenes changed after that run, again: 0 jumps, 0 stepping, 0
+flickering.  The catalogue outside the labs has not been measured with the flicker column.

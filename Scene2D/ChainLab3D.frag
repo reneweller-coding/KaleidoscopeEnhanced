@@ -6611,6 +6611,9 @@ bool walks( int stage )
  * @param salt  Per-stage salt of the hash. (in)
  * @param k     Receives the transform. (out)
  * @param v     Receives the sub-variant. (out)
+ *
+ * (The next position is handed over as float(int(c) + 1), not c + 1.0: see the labs' walk in gen.py -- folded into c
+ * * 7.31 + s, the class a stage faded to was another one than it had a step later, in 29 % of the handovers.)
  **/
 void walkPick( float c, int k0, float v0, int n, float salt, out int k, out float v )
 {
@@ -6688,7 +6691,7 @@ vec2 stageA( vec2 uv )
         {
             float kf = walkPos( 1 ), c = floor( kf );
             walkPick( c, k0, v0, 58, 1.3, ka, va );
-            walkPick( c + 1.0, k0, v0, 58, 1.3, kb, vb );
+            walkPick( float( int( c ) + 1 ), k0, v0, 58, 1.3, kb, vb );
             f = walkFade( kf );
         }
     }
@@ -6733,7 +6736,7 @@ vec2 stageB( vec2 uv )
         {
             float kf = walkPos( 2 ), c = floor( kf );
             walkPick( c, k0, v0, 20, 2.9, ka, va );
-            walkPick( c + 1.0, k0, v0, 20, 2.9, kb, vb );
+            walkPick( float( int( c ) + 1 ), k0, v0, 20, 2.9, kb, vb );
             f = walkFade( kf );
         }
     }
@@ -6778,7 +6781,7 @@ vec2 stageC( vec2 uv )
         {
             float kf = walkPos( 3 ), c = floor( kf );
             walkPick( c, k0, v0, 18, 4.7, ka, va );
-            walkPick( c + 1.0, k0, v0, 18, 4.7, kb, vb );
+            walkPick( float( int( c ) + 1 ), k0, v0, 18, 4.7, kb, vb );
             f = walkFade( kf );
         }
     }
@@ -6856,7 +6859,7 @@ vec2 stageD( vec2 uv )
         {
             float kf = walkPos( 4 ), c = floor( kf );
             walkPick( c, k0, v0, 20, 6.1, ka, va );
-            walkPick( c + 1.0, k0, v0, 20, 6.1, kb, vb );
+            walkPick( float( int( c ) + 1 ), k0, v0, 20, 6.1, kb, vb );
             f = walkFade( kf );
         }
     }

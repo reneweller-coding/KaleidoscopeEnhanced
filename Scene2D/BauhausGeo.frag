@@ -13,7 +13,6 @@
  *
  *    snare  -> a hashed subset of panels flashes its accent (envelope, smooth)
  *    barPhase -> a diagonal accent sweep crosses the grid once per bar
- *    beat   -> the composition breathes minimally
  *    arousal-> handled by the host's selection (complexity)
  *  Jump-free: panel spins ride time + audioPhase (integrated).
  *
@@ -123,9 +122,9 @@ void main()
 
     vec2 p = ( gl_FragCoord.xy - 0.5 * resolution ) / resolution.y;
 
-    // Whole-canvas slow rotation + minimal beat breath.
+    // Whole-canvas slow rotation.  (No breath on the beat any more: p /= 1 + 0.02 * audioBeat zoomed the whole
+    // picture with every beat -- the standing rule, nothing of the frame on fast audio; 02.12.2026.)
     p = rot( time * 0.010 * spin + audioPhase * 0.03 ) * p;
-    p /= ( 1.0 + 0.02 * audioBeat );
 
     float g = float( n );
     vec2  q = p * g * 0.85;

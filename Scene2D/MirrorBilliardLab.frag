@@ -816,10 +816,15 @@ void labWalk( float seed, ivec4 n, float period )
                 continue;
             float w = clk + float( s ) / float( n_s );
             float e = floor( w );
+            // The next epoch's number through an integer: handed over as `e + 1.0`, the compiler folds the sum into
+            // the hash's own arithmetic (e * 1.7 + seed), and the class and the variant a slot fades TO were not the
+            // ones it HAS an epoch later -- measured on the GPU, the variant differed in 23 % of the handovers and
+            // the class in 2 %: the look jumped in the frame its cross-fade ended (LayerCutLab, 02.12.2026).
+            float e1 = float( int( e ) + 1 );
             base[s] = labCls( s, e, sd, n[s] );
-            alt[s] = labCls( s, e + 1.0, sd, n[s] );
+            alt[s] = labCls( s, e1, sd, n[s] );
             vbase[s] = labVar( s, e, sd );
-            valt[s] = labVar( s, e + 1.0, sd );
+            valt[s] = labVar( s, e1, sd );
             float f = smoothstep( 1.0 - LabFade, 1.0, w - e );
             if ( f > 0.0 )
             {

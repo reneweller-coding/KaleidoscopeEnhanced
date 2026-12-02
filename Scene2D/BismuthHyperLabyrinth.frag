@@ -259,12 +259,15 @@ void main()
 
         // Stepped laser resonance pulses on kick
         float terrace_ring = sin( length( hit_uvw ) * 20.0 - time * 6.0 );
-        float laser_glow = exp( -abs( terrace_ring ) * 4.0 ) * audioKick * 2.5;
+        // 1.1: at 2.5 every kick lifted the whole frame's cyan to two and a half times its level (the screening's
+        // flicker column, 02.12.2026)
+        float laser_glow = exp( -abs( terrace_ring ) * 4.0 ) * audioKick * 1.1;
 
         // Combine metallic bismuth shading
         vec3 metal_albedo = mix( vec3( 0.85, 0.88, 0.92 ), film_col, 0.75 ) * photo_col;
         col = metal_albedo * ( diff * 0.6 + 0.3 ) + vec3( 1.0 ) * spec * 0.8 + film_col * fresnel * 1.2;
-        col += vec3( 0.2, 0.8, 1.0 ) * laser_glow;
+        col += vec3( 0.2, 0.8, 1.0 ) * laser_glow * ( 0.3 + 0.6 * diff ); // on the lit faces: flat over the dark
+                                                                          // ones it tripled the frame's light
 
         // Ambient occlusion from raymarching steps
         float ao = clamp( 1.0 - float( hit_steps ) / 80.0, 0.0, 1.0 );

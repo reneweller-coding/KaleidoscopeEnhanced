@@ -6,8 +6,9 @@ Steps (each with its own threshold; --skip leaves steps out):
   schedule   Tools/check_schedule.py --quick -- the real scheduler over 6 h of silence and 6 h of the structure track
              per genre preset (Kaleidoscope.exe --schedule): solo ranges, holds, labs, lab share, fade floors
   rules      Tools/temporal_budget.py, check_uniform_types.py, check_enum_tables.py, check_strings.py,
-             check_mood_tags.py, and shake_scan.py against Tools/shake_baseline.tsv (red only for NEW
-             SHAKE/FRAME/STEP hits) -- the standing rules, in seconds
+             check_mood_tags.py, shake_scan.py against Tools/shake_baseline.tsv (red only for NEW
+             SHAKE/FRAME/STEP hits), check_next_step.py and check_pass_uniforms.py -- the standing rules, in
+             seconds
   buildlists Tools/check_build_lists.py -- CMakeLists.txt and Kaleidoscope.pro list what the vcxproj builds;
              Tools/check_settings_path.py -- the settings file is named in SettingsFile.h only
   analyzer   Tools/analyzer_regress.py -- chord changes, drops and tempo of synthetic tracks with a known truth,
@@ -72,7 +73,9 @@ def step_rules():
               ("enum tables", [PY, "Tools/check_enum_tables.py"]),
               ("strings", [PY, "Tools/check_strings.py"]),
               ("mood tags", [PY, "Tools/check_mood_tags.py"]),
-              ("shake", [PY, "Tools/shake_scan.py", "--summary", "--baseline", "Tools/shake_baseline.tsv"])]
+              ("shake", [PY, "Tools/shake_scan.py", "--summary", "--baseline", "Tools/shake_baseline.tsv"]),
+              ("next step", [PY, "Tools/check_next_step.py"]),
+              ("pass uniforms", [PY, "Tools/check_pass_uniforms.py"])]
     red, parts, total = [], [], 0.0
     for name, cmd in checks:
         rc, out, dt = run(cmd, 600)

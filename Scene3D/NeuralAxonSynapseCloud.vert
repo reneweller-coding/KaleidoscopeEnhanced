@@ -137,7 +137,9 @@ void main()
     // Global cognitive wave surge on kick
     float cognitive_surge = exp( -length( local_pos ) * 2.0 ) * audioKick * 1.5 * pls;
 
-    vec3 pos = cluster_center + local_pos * ( 1.0 + 0.3 * audioBass );
+    vec3 pos = cluster_center + local_pos * ( 1.0 + 0.3 * clamp( audioSwell, 0.0, 1.0 ) ); // the swell: nothing of the
+                                                                                           // frame on fast audio
+                                                                                           // (shake_scan, 02.12.2026)
 
     // 3D rotation of connectome
     float rot_y = t * 0.3 + audioPhase * 0.1;

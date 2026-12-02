@@ -93,7 +93,9 @@ float ferroHeight( vec2 p, float t, float sDens, float sHeight )
 {
     // Two ends of the same lattice scale: brightness subdivides the Rosensweig
     // pattern into more, finer cones, sub-bass widens each fluid pool cell.
-    vec2  p_grid = p * ( 6.0 * sDens ) * ( 1.0 + 0.25 * audioCentroid ) / ( 1.0 + 0.35 * audioSubBass );
+    // the lattice opens with the swell: on the sub-bass the whole field of spikes zoomed with every note
+    // (shake_scan's wider net, 02.12.2026)
+    vec2 p_grid = p * ( 6.0 * sDens ) * ( 1.0 + 0.25 * audioCentroid ) / ( 1.0 + 0.35 * clamp( audioSwell, 0.0, 1.0 ) );
     vec2  grid_fract = fract( p_grid ) - 0.5;
     float r_spike = length( grid_fract );
 
@@ -102,7 +104,8 @@ float ferroHeight( vec2 p, float t, float sDens, float sHeight )
     float cone = max( 0.0, 0.45 * ( 1.0 - 0.25 * audioCentroid ) - r_spike );
     float pulse = sin( p.x * 2.0 + t * 3.0 ) * cos( p.y * 2.0 - t * 2.5 );
 
-    return cone * ( 1.2 + 0.8 * pulse + 1.2 * audioBass ) * sHeight * ( 1.0 + 0.4 * audioSubBass );
+    return cone * ( 1.2 + 0.8 * pulse + 1.2 * clamp( audioSwell, 0.0, 1.0 ) ) * sHeight
+           * ( 1.0 + 0.4 * clamp( audioSwell, 0.0, 1.0 ) );
 }
 
 /** Entry point of this shader stage (the file description says what it draws). */
@@ -144,8 +147,10 @@ void main()
     vec3 col = mix( liquid_base, tex_col, 0.35 ) * ( 0.6 + 0.4 * diff );
 
     // Add chrome specular glints & spike tip flashes
-    vec3  chrome_spec = vec3( 1.5, 1.4, 1.7 ) * spec * ( 1.0 + 3.0 * audioKick ) * glw;
-    float spike_tip_glow = exp( -abs( h - 0.4 ) * 15.0 ) * ( 1.0 + 2.5 * audioKick );
+    // 1.2 and 1.0 (3.0 and 2.5 before): every kick lifted the whole field's light to four times its level and let
+    // it fall again within a fifth of a second (the screening's flicker column, 02.12.2026: 20 frames in 43 s)
+    vec3  chrome_spec = vec3( 1.5, 1.4, 1.7 ) * spec * ( 1.0 + 1.2 * audioKick ) * glw;
+    float spike_tip_glow = exp( -abs( h - 0.4 ) * 15.0 ) * ( 1.0 + 1.0 * audioKick );
 
     col += chrome_spec + vec3( 1.6, 1.2, 0.4 ) * spike_tip_glow * 0.6;
 

@@ -113,7 +113,9 @@ void main()
     // Convection coordinates
     // Dividing the convection lattice frequency widens every Benard cell, so
     // the honeycomb swells with the drone instead of just brightening.
-    vec2 p_conv = uv * ( 6.0 * c_sc ) / ( 1.0 + 0.4 * audioSubBass );
+    vec2 p_conv = uv * ( 6.0 * c_sc ) / ( 1.0 + 0.4 * clamp( audioSwell, 0.0, 1.0 ) ); // the swell: nothing of the
+                                                                                       // frame on fast audio
+                                                                                       // (shake_scan, 02.12.2026)
 
     // Evaluate Bénard convection thermal upwelling
     float temp_field = benardCell( p_conv, t );

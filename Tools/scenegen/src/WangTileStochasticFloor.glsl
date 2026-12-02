@@ -37,7 +37,7 @@ void main()
     float k = floor(ph);
     float w = smoothstep(0.7, 1.0, fract(ph));
     vec3 a = tilePick(ci, f, k);
-    vec3 b = tilePick(ci, f, k + 1.0);
+    vec3 b = tilePick(ci, f, float(int(k) + 1));   // through an integer: k + 1.0 is folded into the pick's hash
     vec3 col = mix(a, b, w);
     float edge = smoothstep(0.0, 0.03, min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)));
     finish(col * (0.85 + 0.15 * edge) * 1.1);

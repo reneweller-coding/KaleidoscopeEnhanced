@@ -50,12 +50,16 @@ void main()
     vec2 p = screenP();
     float h = max(audioHarmAdvance, 0.0);
     float g = smoothstep(0.2, 0.8, fract(h));
-    float sA = 2.5 + 1.5 * hash11(floor(h) * 1.7 + 0.3) + 2.0 * clamp(patchP, 0.0, 1.0);
-    float sB = 2.5 + 1.5 * hash11((floor(h) + 1.0) * 1.7 + 0.3) + 2.0 * clamp(patchP, 0.0, 1.0);
+    // the next step through an integer: as (floor(h) + 1.0) * 1.7 + 0.3 it is not the number the step has once it
+    // is there (the sum is folded, the hash is chaotic), and the patches changed their scale as the cross-fade ended
+    // (Tools/check_next_step.py, 02.12.2026)
+    float h0 = floor(h), h1 = float(int(h0) + 1);
+    float sA = 2.5 + 1.5 * hash11(h0 * 1.7 + 0.3) + 2.0 * clamp(patchP, 0.0, 1.0);
+    float sB = 2.5 + 1.5 * hash11(h1 * 1.7 + 0.3) + 2.0 * clamp(patchP, 0.0, 1.0);
     float sharp = 1.0 + 4.0 * (1.0 - clamp(mixP, 0.0, 1.0));
     vec2 slide = vec2(0.04 * sceneTime + 0.15 * audioAdvance, 0.017 * sceneTime);
-    vec3 cA = synth(p * sA + slide, 0.11, floor(h), sharp);
-    vec3 cB = g > 0.001 ? synth(p * sB + slide, 0.11, floor(h) + 1.0, sharp) : cA;
+    vec3 cA = synth(p * sA + slide, 0.11, h0, sharp);
+    vec3 cB = g > 0.001 ? synth(p * sB + slide, 0.11, h1, sharp) : cA;
     vec3 syn = mix(cA, cB, g);
     // the synthesis grows outward from the middle over the plain photo as the scene begins
     vec3 photo = imgLod(p * 0.5 + 0.5, 0.0);

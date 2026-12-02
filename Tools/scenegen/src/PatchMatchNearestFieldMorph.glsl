@@ -38,7 +38,7 @@ void main()
     float k = floor(ph);
     float w = smoothstep(0.6, 1.0, fract(ph));
     vec3 a = pmPick(ci, f, k, S);
-    vec3 b = pmPick(ci, f, k + 1.0, S);
+    vec3 b = pmPick(ci, f, float(int(k) + 1), S);   // through an integer: k + 1.0 is folded into the pick's hash
     vec3 col = mix(a, b, w);
     float edge = smoothstep(0.0, 0.05, min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)));
     finish(col * (0.9 + 0.1 * edge) * 1.1);

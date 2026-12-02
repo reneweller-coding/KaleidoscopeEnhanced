@@ -712,7 +712,7 @@ void main()
         {
             float kf = 0.2 * gMw + 0.6, c = floor( kf );
             walkPick( c, s0, 0.0, 5, 23.0, s0, dummy );
-            walkPick( c + 1.0, pickStage( styleP, 5 ), 0.0, 5, 23.0, s1, dummy );
+            walkPick( float( int( c ) + 1 ), pickStage( styleP, 5 ), 0.0, 5, 23.0, s1, dummy );
             sf = smoothstep( 0.7, 1.0, fract( kf ) );
         }
     }

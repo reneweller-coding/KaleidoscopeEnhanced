@@ -40,8 +40,8 @@ uniform float audioPhase;       ///< Rotation phase driven by the music (integra
 uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
                                 ///< back).
 
-uniform float patchP; ///< Patch knob: the base patch size.
-uniform float mixP;   ///< Mix knob: how far the patches overlap.
+uniform float patchP; ///< Patch knob: the base patch size, 0..1.
+uniform float mixP;   ///< Mix knob: how far the patches overlap, 0..1.
 uniform float photoP; ///< Photo knob: how much of the photo shows, 0..1.
 uniform float hueP;   ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 
@@ -553,12 +553,16 @@ void main()
     vec2  p = screenP();
     float h = max( audioHarmAdvance, 0.0 );
     float g = smoothstep( 0.2, 0.8, fract( h ) );
-    float s_a = 2.5 + 1.5 * hash11( floor( h ) * 1.7 + 0.3 ) + 2.0 * clamp( patchP, 0.0, 1.0 );
-    float s_b = 2.5 + 1.5 * hash11( ( floor( h ) + 1.0 ) * 1.7 + 0.3 ) + 2.0 * clamp( patchP, 0.0, 1.0 );
+    // the next step through an integer: as (floor(h) + 1.0) * 1.7 + 0.3 it is not the number the step has once it
+    // is there (the sum is folded, the hash is chaotic), and the patches changed their scale as the cross-fade ended
+    // (Tools/check_next_step.py, 02.12.2026)
+    float h0 = floor( h ), h1 = float( int( h0 ) + 1 );
+    float s_a = 2.5 + 1.5 * hash11( h0 * 1.7 + 0.3 ) + 2.0 * clamp( patchP, 0.0, 1.0 );
+    float s_b = 2.5 + 1.5 * hash11( h1 * 1.7 + 0.3 ) + 2.0 * clamp( patchP, 0.0, 1.0 );
     float sharp = 1.0 + 4.0 * ( 1.0 - clamp( mixP, 0.0, 1.0 ) );
     vec2  slide = vec2( 0.04 * sceneTime + 0.15 * audioAdvance, 0.017 * sceneTime );
-    vec3  c_a = synth( p * s_a + slide, 0.11, floor( h ), sharp );
-    vec3  c_b = g > 0.001 ? synth( p * s_b + slide, 0.11, floor( h ) + 1.0, sharp ) : c_a;
+    vec3  c_a = synth( p * s_a + slide, 0.11, h0, sharp );
+    vec3  c_b = g > 0.001 ? synth( p * s_b + slide, 0.11, h1, sharp ) : c_a;
     vec3  syn = mix( c_a, c_b, g );
     // the synthesis grows outward from the middle over the plain photo as the scene begins
     vec3  photo = imgLod( p * 0.5 + 0.5, 0.0 );

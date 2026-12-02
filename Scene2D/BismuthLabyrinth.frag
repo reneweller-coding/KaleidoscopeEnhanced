@@ -10,11 +10,11 @@
  *  Stepped 90-degree geometric terraces, thin-film optical interference rainbow oxidation layers, specular metallic
  *  reflections, and audio-reactive architectural fractals filling the screen.
  *
- *    audioSwell   -> pulses fractal hopper terrace depth & step density
- *    audioKick    -> flashes chromatic iridescent oxidation reflection
+ *    audioSwell   -> pulses fractal hopper terrace depth & step density, and opens out the flight corridor
+ *                    carved through the crystal (the chamber widens as the music swells; on the sub-bass, until
+ *                    02.12.2026, its walls pumped with every note)
+ *    audioKick    -> lifts the chromatic iridescent oxidation reflection where the crystal is lit
  *    audioCentroid-> shifts thin-film rainbow oxide thickness
- *    audioSubBass -> opens out the flight corridor carved through the crystal
- *                    (the chamber widens as the sub-bass fills)
  *
  *  Per-activation variety:
  *    iterP         float fractal iteration / step scale    (0.6..1.8)
@@ -219,7 +219,7 @@ void main()
     // open crystal air.  SUB-BASS opens the chamber out (documented mapping;
     // it was declared but never actually used before).
     gAxis = vec2( cam_x, cam_y );
-    gCorrR = 0.72 + 0.24 * clamp( audioSubBass, 0.0, 1.0 );
+    gCorrR = 0.72 + 0.24 * clamp( audioSwell, 0.0, 1.0 ); // the swell: on the sub-bass the walls pumped with every note
 
     // Look-at direction with gentle banking
     float look_z = cam_z + 3.0;
@@ -328,8 +328,13 @@ void main()
 
     // Audio-reactive rainbow laser pulse on kick
     {
-        float gate = smoothstep( 0.5, 0.75, audioKick ); // eases in instead of switching on at the threshold (02.12.2026: the step read as flicker)
-        col += thinFilmColor( audioPhase * 2.0 + audioAdvance ) * audioKick * 0.4 * gate;
+        // On the light that is there, by the kick's own envelope: the gate over it ( smoothstep( 0.5, 0.75, kick ) )
+        // took the envelope's rise of four frames down to one, and the pulse was added to the whole frame, the dark
+        // haze included -- a flash of the whole picture in one frame, several a second (the screening's flicker
+        // column, 02.12.2026: 74 frames in 43 s).
+        float kp = clamp( audioKick, 0.0, 1.0 );
+        col += thinFilmColor( audioPhase * 2.0 + audioAdvance ) * kp * kp * 0.45
+               * smoothstep( 0.03, 0.4, dot( col, vec3( 0.299, 0.587, 0.114 ) ) );
     }
     col = min( col, vec3( 1.0 ) );
 

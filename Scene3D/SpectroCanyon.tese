@@ -140,7 +140,8 @@ void main()
     // A gentle sway, so the flight is not a rail.
     float sway = 5.0 * sin( audioAdvance * 0.08 ) * ( 0.6 + 0.4 * audioSwell );
     vec3  vp = vec3( p.x - sway - eyeOff,
-                     p.y - camHP - 2.0 * audioSubBass,
+                     p.y - camHP - 2.0 * clamp( audioSwell, 0.0, 1.0 ), // the eye rises with the swell: on the
+                                                                        // sub-bass the camera bobbed with every note
                      p.z );
     gl_Position = projM * vec4( vp.x, vp.y, -vp.z, 1.0 );
     gl_Position.x += eyeOff * 0.045 * gl_Position.w;

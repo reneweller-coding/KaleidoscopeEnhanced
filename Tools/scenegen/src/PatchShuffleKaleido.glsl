@@ -56,8 +56,12 @@ void main()
     vec2 p = screenP();
     float h = max(audioHarmAdvance, 0.0);
     float g = smoothstep(0.2, 0.8, fract(h));
-    float nA = 5.0 + floor(6.0 * hash11(floor(h) * 1.9 + 0.4)) + 4.0 * clamp(sizeP, 0.0, 1.0);
-    float nB = 5.0 + floor(6.0 * hash11((floor(h) + 1.0) * 1.9 + 0.4)) + 4.0 * clamp(sizeP, 0.0, 1.0);
+    // the next step through an integer: as (floor(h) + 1.0) * 1.9 + 0.4 it is not the number the step has once it
+    // is there (the sum is folded, the hash is chaotic), and the mosaic changed its count as the cross-fade ended
+    // (Tools/check_next_step.py, 02.12.2026)
+    float h0 = floor(h), h1 = float(int(h0) + 1);
+    float nA = 5.0 + floor(6.0 * hash11(h0 * 1.9 + 0.4)) + 4.0 * clamp(sizeP, 0.0, 1.0);
+    float nB = 5.0 + floor(6.0 * hash11(h1 * 1.9 + 0.4)) + 4.0 * clamp(sizeP, 0.0, 1.0);
     int tries = int(3.0 + 5.0 * clamp(choiceP, 0.0, 1.0));
     float draw = 0.06 * sceneTime + 0.1 * audioAdvance;
     vec3 col = mosaic(p, nA, draw, tries);

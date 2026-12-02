@@ -32,6 +32,13 @@ that and 0.1..0.4 for a continuous motion.  Only where the picture moves at all 
 
     python Tools/jump_screen.py --report Ambient --steps   # rank by stepping instead
 
+Flicker (the column after it): the frames whose mean colour is unlike both neighbours' while those two agree (by more
+than FLICK levels, the three channels summed).  A picture that has collapsed to one colour and changes it from frame
+to frame is invisible to both rules above -- normalised, an empty frame is all noise, and so is its neighbourhood
+(ChainLabTunnel reading another lab's stale start texture, 02.12.2026: 0.2 jumps a second, 40 flicker frames in 24 s).
+
+    python Tools/jump_screen.py --report Labs --flicker    # rank by flicker
+
 The labs (a labWalk( lab or a chain lab) walk through hundreds of classes, so 25 s of one shows a handful.  The
 ordinary runs leave them out (by their source, not their name: until 02.12.2026 a name with "Lab" in it was left out,
 and with it ten scenes such as BismuthLabyrinth and LabradoriteSchiller); --labs measures them, every class of every
@@ -57,6 +64,7 @@ SOLO = 25.0                       # SceneScheduler::ReviewSoloSecs
 W, H, FPS = 320, 180, 30
 FACTOR, FLOOR = 5.0, 0.12         # a jump: > FACTOR x the neighbourhood's median and > FLOOR (normalised units)
 STEP_FLOOR = 0.02                 # stepping is judged only where the mean frame change is above this
+FLICK = 15.0                      # flicker: a frame's mean colour this far (R + G + B, 8 bit) from both neighbours
 GUARD_IN, GUARD_OUT = 3.0, 0.5    # seconds left out after a scene's fade (a 3D scene may still be loading on the
                                   # bench's 0.8-s fade) and before the next one
 BLOCK = re.compile(r"[ \t]*<(TextureShader|CombineShader|TransitionShader)\b[^>]*>.*?</\1>[ \t]*\n", re.S)
@@ -162,9 +170,12 @@ def lab_runs(scenes, work):
     return out
 
 
+LEAD = 0.0                        # seconds of silence before the music (--music-lead)
+
+
 def music(seconds, work):
     """A wav of real music at least this long (the score-cued tracks of .screen/music, one after the other)."""
-    path = os.path.join(work, "music_%d.wav" % int(seconds))
+    path = os.path.join(work, "music_%d%s.wav" % (int(seconds), "_lead%g" % LEAD if LEAD > 0 else ""))
     if os.path.exists(path):
         return path
     tracks = [os.path.join(ROOT, ".screen", "music", t) for t in
@@ -173,8 +184,11 @@ def music(seconds, work):
     tracks = [t for t in tracks if os.path.exists(t)]
     lst = os.path.join(work, "music.txt")
     io.open(lst, "w").write("".join("file '%s'\n" % t.replace("\\", "/") for t in tracks * 3))
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-t", str(seconds),
-                    "-ac", "2", "-ar", "44100", "-c:a", "pcm_s16le", path], check=True)
+    # --music-lead: the music starts that much later, so every scene meets it that much earlier (a run under load
+    # started its first scene 5 s early and so walked its labs differently: to repeat it)
+    lead = ["-af", "adelay=%d:all=1" % int(LEAD * 1000)] if LEAD > 0 else []
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst] + lead + [
+                    "-t", str(seconds), "-ac", "2", "-ar", "44100", "-c:a", "pcm_s16le", path], check=True)
     return path
 
 
@@ -186,6 +200,13 @@ def frames(path):
     m = f.mean(axis=(1, 2), keepdims=True)
     s = f.std(axis=(1, 2), keepdims=True)
     return (f - m) / np.maximum(s, 2.0)
+
+
+def colour_means(path):
+    """The clip's mean colour per frame (R, G, B, 8 bit)."""
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-vf", "scale=64:36", "-f", "rawvideo", "-pix_fmt",
+                          "rgb24", "-"], capture_output=True).stdout
+    return np.frombuffer(raw, np.uint8).reshape(-1, 36, 64, 3).astype(np.float32).mean(axis=(1, 2))
 
 
 def run_chunk(k, names, scenes, plain, cross, work, mod):
@@ -235,6 +256,11 @@ def measure(video, wins, work):
     """Per window: the jump frames, the largest against its neighbourhood, and a strip around it."""
     f = frames(video)
     d = np.abs(f[1:] - f[:-1]).mean(axis=(1, 2))
+    m = colour_means(video)
+    # how far a frame is from both neighbours beyond what those two differ by
+    alt = np.zeros(len(m))
+    alt[1:-1] = (np.abs(m[1:-1] - m[:-2]).sum(axis=1) + np.abs(m[1:-1] - m[2:]).sum(axis=1)
+                 - np.abs(m[:-2] - m[2:]).sum(axis=1)) / 2
     rows = []
     for name, a, b in wins:
         i0, i1 = int(a * FPS), min(int(b * FPS), len(d))
@@ -259,8 +285,9 @@ def measure(video, wins, work):
                             strip])
         seg = d[i0:i1]
         steps = float(np.abs(np.diff(seg)).mean() / seg.mean()) if len(seg) > 2 and seg.mean() > STEP_FLOOR else 0.0
+        flick = int((alt[i0 + 1:min(i1, len(alt))] > FLICK).sum())
         rows.append((name, jumps, round(worst, 1), round(b - a, 1), round(at / FPS, 2) if at >= 0 else -1,
-                     " ".join(times), round(steps, 2)))
+                     " ".join(times), round(steps, 2), flick))
     return rows
 
 
@@ -276,9 +303,13 @@ def main():
     ap.add_argument("--report", action="store_true")
     ap.add_argument("--keep", action="store_true", help="keep the chunk videos")
     ap.add_argument("--steps", action="store_true", help="report: rank by stepping")
+    ap.add_argument("--flicker", action="store_true", help="report: rank by flicker frames")
+    ap.add_argument("--music-lead", type=float, default=0.0, help="seconds of silence before the music")
     ap.add_argument("--labs", action="store_true", help="the labs, every class held once (lab_runs) and walking")
     ap.add_argument("--no-pins", action="store_true", help="with --labs: only the labs walking, no pinned runs")
     a = ap.parse_args()
+    global LEAD
+    LEAD = a.music_lead
     work = os.path.join(ROOT, ".screen", "jumps", a.preset)
     os.makedirs(work, exist_ok=True)
     tsv = os.path.join(work, "jumps.tsv")
@@ -314,7 +345,7 @@ def main():
                 m = merged.get(r[0])
                 merged[r[0]] = r if m is None else (r[0], m[1] + r[1], max(m[2], r[2]), round(m[3] + r[3], 1),
                                                     m[4] if m[2] >= r[2] else r[4], (m[5] + " " + r[5]).strip(),
-                                                    max(m[6], r[6]))
+                                                    max(m[6], r[6]), m[7] + r[7])
             rows = list(merged.values())
             missing = [n for n in part if n not in merged]
             if missing:
@@ -327,23 +358,29 @@ def main():
             print("chunk %d: %d scenes, %d with jumps" % (k // a.chunk, len(rows), sum(1 for r in rows if r[1])),
                   flush=True)
     rows = [l.rstrip("\n").split("\t") for l in io.open(tsv, encoding="utf-8") if l.strip()]
-    rows = [r + [""] * (7 - len(r)) for r in rows]  # rows from before the stepping column
+    rows = [r + [""] * (8 - len(r)) for r in rows]  # rows from before the stepping and the flicker columns
 
     def stp(r):
         return float(r[6] or 0)
 
-    if a.steps:
+    def flk(r):
+        return int(r[7] or 0)
+
+    if a.flicker:
+        rows.sort(key=lambda r: -flk(r))
+    elif a.steps:
         rows.sort(key=lambda r: -stp(r))
     else:
         rows.sort(key=lambda r: (-int(r[1]), -float(r[2])))
-    print("%-36s %6s %8s %6s %8s %6s  %s" % ("scene", "jumps", "worst x", "secs", "at", "steps",
-                                             "seconds into the window"))
+    print("%-36s %6s %8s %6s %8s %6s %6s  %s" % ("scene", "jumps", "worst x", "secs", "at", "steps", "flick",
+                                                 "seconds into the window"))
     for r in rows[:60]:
-        if (stp(r) < 0.6) if a.steps else (int(r[1]) == 0):
+        if (flk(r) < 3) if a.flicker else ((stp(r) < 0.6) if a.steps else (int(r[1]) == 0)):
             break
-        print("%-36s %6s %8s %6s %8s %6s  %s" % (r[0], r[1], r[2], r[3], r[4], r[6], r[5]))
-    print("%d scenes measured, %d with a jump, %d stepping (J >= 0.6)" % (
-        len(rows), sum(1 for r in rows if int(r[1])), sum(1 for r in rows if stp(r) >= 0.6)))
+        print("%-36s %6s %8s %6s %8s %6s %6s  %s" % (r[0], r[1], r[2], r[3], r[4], r[6], r[7], r[5]))
+    print("%d scenes measured, %d with a jump, %d stepping (J >= 0.6), %d flickering (3 frames or more)" % (
+        len(rows), sum(1 for r in rows if int(r[1])), sum(1 for r in rows if stp(r) >= 0.6),
+        sum(1 for r in rows if flk(r) >= 3)))
 
 
 if __name__ == "__main__":

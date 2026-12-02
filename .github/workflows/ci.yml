@@ -124,9 +124,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
       # The rest of release_check's "rules" step (Tools/release_check.py), which until 20.11.2026 ran only on the
-      # reference machine: every UI text in both languages, the mood tags against their vocabulary, and no new
-      # camera shake (rotation, zoom or position on an audio signal) against the accepted baseline.
-      - name: Self-test -- UI strings, mood tags, camera shake (no GL)
+      # reference machine: every UI text in both languages, the mood tags against their vocabulary, no new
+      # camera shake (rotation, zoom or position on an audio signal) against the accepted baseline, and no "next
+      # value" handed into a hash as k + 1.0 where the hash scales its step (Tools/check_next_step.py, 02.12.2026),
+      # and both chain runners set every uniform of the pass shaders they share (Tools/check_pass_uniforms.py).
+      - name: Self-test -- UI strings, mood tags, camera shake, next steps, pass uniforms (no GL)
         shell: pwsh
         run: |
           python Tools\check_strings.py
@@ -134,6 +136,10 @@ jobs:
           python Tools\check_mood_tags.py
           if ($LASTEXITCODE -ne 0) { exit 1 }
           python Tools\shake_scan.py --summary --baseline Tools\shake_baseline.tsv
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          python Tools\check_next_step.py
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          python Tools\check_pass_uniforms.py
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
       # Every shader's documentation block in step with its uniforms, and the layout of C++ and GLSL after the

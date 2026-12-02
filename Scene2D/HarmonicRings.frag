@@ -47,6 +47,7 @@ uniform int       rotate;        ///< 1: the picture turns.
 uniform float audioBeat;      ///< Beat envelope, 0..1.
 uniform float audioBeatPhase; ///< Position within the current beat, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioDrop;      ///< Drop envelope: high after a detected drop, decaying.
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioFlip;      ///< Rotation direction, +1 or -1 (flips on strong beats).
@@ -152,10 +153,11 @@ void main()
     float r = length( p );
     float a = atan( p.y, p.x );
 
-    // SUBWOOFER MEMBRANE: the whole ring stack pumps in and out with the
-    // bass like a speaker cone (centre-weighted, so the middle excursions
-    // are biggest) — the picture IS the driver making the sound.
-    r /= 1.0 + 0.30 * ( audioSubBass + 0.6 * audioKick ) * exp( -r * 0.8 );
+    // MEMBRANE: the whole ring stack breathes in and out like a speaker cone
+    // (centre-weighted, so the middle excursions are biggest) -- with the
+    // swell.  On the sub-bass and the kick, until 02.12.2026, the whole picture
+    // pumped by up to a third with every note: a zoom on fast audio.
+    r /= 1.0 + 0.30 * clamp( audioSwell, 0.0, 1.0 ) * exp( -r * 0.8 );
 
     // Slowly rotating angle: smooth base drift + jump-free integrated audio phase
     float at = a + time * speed + audioPhase * 0.35;

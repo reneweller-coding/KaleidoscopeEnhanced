@@ -84,7 +84,9 @@ void main()
         float jet_h = ( seed.y * 4.0 + 0.5 ) * jet_sign;
         float jet_r = ( 0.05 + 0.08 * abs( jet_h ) ) * ( 0.5 + 0.5 * seed.z );
         float jet_phi = angle * 2.0;
-        pos = vec3( cos( jet_phi ) * jet_r, jet_h * ( 1.0 + 0.5 * audioKick ), sin( jet_phi ) * jet_r );
+        // the jet's length with the swell (on the kick it shot out and back with every beat)
+        pos = vec3( cos( jet_phi ) * jet_r, jet_h * ( 1.0 + 0.5 * clamp( audioSwell, 0.0, 1.0 ) ),
+                    sin( jet_phi ) * jet_r );
     }
 
     // Temperature (core is ultra-hot white-blue, outer disk is reddish-orange)

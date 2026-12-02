@@ -109,7 +109,8 @@ void main()
     // since its trajectory is an integration and rescaling it mid-flight would
     // jump the traced curve.
     vec2 p_rot = mat2( cs, -sn, sn, cs ) * uv * ( 22.0 + 4.0 * sin( audioSwell * 2.0 ) )
-                 / ( 1.0 + 0.35 * audioSubBass );
+                 / ( 1.0 + 0.35 * clamp( audioSwell, 0.0, 1.0 ) ); // the swell: nothing of the frame on fast audio
+                                                                   // (shake_scan, 02.12.2026)
 
     // Numerical integration along a Rössler trajectory seeded from a FIXED
     // point shared by every pixel -- not the pixel's own position -- so the

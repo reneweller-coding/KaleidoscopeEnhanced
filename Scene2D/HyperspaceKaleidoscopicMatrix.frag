@@ -126,7 +126,12 @@ void main()
 
     // Sub-bass drones push the whole folded mandala outward (radius divided),
     // a slow swell of the figure rather than of its light.
-    vec2 p_fold = vec2( cos( a ), sin( a ) ) * ( r / ( 1.0 + 0.3 * audioSubBass ) );
+    vec2 p_fold = vec2( cos( a ), sin( a ) ) * ( r / ( 1.0 + 0.3 * clamp( audioSwell, 0.0, 1.0 ) ) ); // the swell:
+                                                                                                      // nothing of the
+                                                                                                      // frame on fast
+                                                                                                      // audio
+                                                                                                      // (shake_scan,
+                                                                                                      // 02.12.2026)
 
     // Digital matrix rain streaming down the folded coordinates. Only the
     // spatial term carries the density factor; the t*8.0 stream offset below

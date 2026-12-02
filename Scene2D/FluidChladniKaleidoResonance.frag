@@ -138,7 +138,8 @@ void main()
     for ( int k = 0; k < 3; ++k )
     {
         vec2 curl = curlNoise( p_fluid * 2.5, t + float( k ) * 1.5 );
-        p_fluid += curl * ( 0.18 * visc + 0.12 * audioSubBass );
+        p_fluid += curl * ( 0.18 * visc + 0.12 * clamp( audioSwell, 0.0, 1.0 ) ); // the swell: nothing of the frame on
+                                                                                  // fast audio (shake_scan, 02.12.2026)
     }
 
     // Modal frequencies selected by audio centroid and per-activation mode

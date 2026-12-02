@@ -20,7 +20,9 @@ import io, os, re, sys, glob, collections
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FAST = r"audio(Kick|Beat|Onset|Snare|Hat|Bass|SubBass|Level|StereoL|StereoR|Stereo|Drop|BarPhase|BeatPhase|High|Flux|Mid|LowMid|UpperMid|Spectrum|Wave|Centroid|MelodyPitch|HarmChange)\b"
 # dist / camDist: fifteen Scene3D cameras came closer on audioLevel (4-6 %) until 02.12.2026, unseen here.
-FRAME_VAR = r"^\s*(vec[234]\s+|float\s+)?(p|uv|q|ro|rd|cam\w*|eye\w*|vp|zoom\w*|dist|camDist\w*|scale\w*|radius\w*|rad|r|rr|rot\w*|ang\w*|a|off\w*|cen\w*|shift\w*|sway\w*|roll\w*|yaw\w*|pitch\w*|fov\w*|tilt\w*)\s*(=|\+=|-=|\*=)"
+# p_rot, uv2, st, pos, xy ... and "/=": ThomasAttractorCosmicLabyrinth scaled `vec2 p_rot` by the sub-bass and BauhausGeo
+# wrote `p /= 1 + 0.02 * audioBeat` -- a zoom of the whole picture each, unseen here until 02.12.2026.
+FRAME_VAR = r"^\s*(vec[234]\s+|float\s+)?(p|p_\w+|p[0-9]\w*|uv\w*|q|q[0-9_]\w*|st|pos\w*|xy|coord\w*|ro|rd|cam\w*|eye\w*|vp|zoom\w*|dist|camDist\w*|scale\w*|radius\w*|rad|r|rr|rot\w*|ang\w*|a|off\w*|cen\w*|shift\w*|sway\w*|roll\w*|yaw\w*|pitch\w*|fov\w*|tilt\w*)\s*(=|\+=|-=|\*=|/=)"
 LIGHT_WORDS = r"\b(col|color|colour|light|glow|bright|lum|alpha|fog|tint|emis|halo|seam|lamp|flash|spark|ring\s*\*=|intensity|expos)\w*"
 # A line continues the statement above if that one ends in an open parenthesis, a comma or an operator, or if
 # it starts with an operator itself (the code breaks before operators: "    * jitter * spread;").
@@ -81,7 +83,9 @@ def scan_shader(path):
         fast = re.search(FAST, line) is not None
         light = re.search(LIGHT_WORDS, line) is not None
         # FRAME: a coordinate-like variable written with a fast signal, not a light line
-        if fast and not light and re.search(FRAME_VAR, line):
+        fv = re.search(FRAME_VAR, line)
+        # ... and no coordinate by its name: a point's size, a sticking or dying probability, a glow (q_glow1)
+        if fast and not light and fv and not re.search(r"(size|stick|die|glow|prob)", fv.group(2), re.I):
             hits["FRAME"].append((n, line.strip()))
         # SHAKE: explicit identifiers
         if re.search(r"\b(shake|jitter|wobble|judder|punch|quake)\w*\s*(=|\*|\+)", line, re.I) and not light:

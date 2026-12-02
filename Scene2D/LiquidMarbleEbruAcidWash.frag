@@ -150,7 +150,9 @@ void main()
     vec2  p_marb = uv;
     float base_freq = ( 8.0 + 4.0 * audioCentroid ) * c_freq;
 
-    p_marb = ebruComb( p_marb, t, base_freq, 1.0 + 0.5 * audioSubBass );
+    p_marb = ebruComb( p_marb, t, base_freq, 1.0 + 0.5 * clamp( audioSwell, 0.0, 1.0 ) ); // the swell: nothing of the
+                                                                                          // frame on fast audio
+                                                                                          // (shake_scan, 02.12.2026)
     p_marb.xy = p_marb.yx;
     p_marb = ebruComb( p_marb, -t * 0.8, base_freq * 1.4, -1.0 );
     p_marb.xy = p_marb.yx;

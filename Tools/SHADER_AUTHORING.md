@@ -574,6 +574,30 @@ schreibt (labWalk), wird seit `#modscan 6` von der Modulations-Pruefung
 verfolgt; vorher galt er als frei, und die Modulation bewegte den Seed
 jedes Labors.
 
+### V7h — Der naechste Schritt geht ueber eine Ganzzahl
+
+```glsl
+float k = floor( clock );
+mix( pick( k ), pick( k + 1.0 ), fract( clock ) )            // FALSCH, wenn pick() k skaliert UND addiert:
+float pick( float k ) { return hash( k * 1.7 + seed ); }     //   der Compiler zieht das + 1.0 in k * 1.7 + seed,
+                                                             //   das letzte Bit weicht ab, der Hash ist chaotisch
+float k1 = float( int( k ) + 1 );                            // richtig - ueber eine Ganzzahl kann er nichts falten
+mix( pick( k ), pick( k1 ), fract( clock ) )
+```
+
+Eine Ueberblendung zum naechsten Zufallswert verlaesst sich darauf, dass
+`pick( k + 1.0 )` der Wert ist, den `pick( k )` einen Schritt spaeter hat.
+Auf der GPU stimmt das nur fuer die schlichten Formen (`hash( k + 1.0 )`,
+`hash( vec2( k + 1.0, id ) )`: 0 % Abweichung). Wo der Schritt in einer
+Summe skaliert wird (`k * 1.7 + seed`), wichen 29 % der Uebergaben ab,
+bei `n * 12.9898 + c` im Hash 1 % (`python Tools/next_hash_probe.py`
+misst es mit dem Editor). Folge: Das Bild springt in dem Bild, in dem die
+Ueberblendung endet -- jedes Labor tat das (labWalk: Variante in 23 %,
+Klasse in 2 % der Wechsel), dazu der eigene Gang der Kettenlabore und
+ChordRailwaySwitches (02.12.2026). `python Tools/check_next_step.py`
+(CI) meldet jeden neuen Fall; Aufrufe, die keine Uebergabe sind (eine
+stetige Funktion, eine Kennung), stehen dort in KNOWN mit Begruendung.
+
 Pruefwerkzeug fuer V7c/V7d/V8e: `python Tools/shake_scan.py` (ganzer Katalog) oder `--files a.frag b.vert` (vor dem Commit). Kategorien FRAME/SHAKE/HULL/STEP/PIXEL; jeden Treffer lesen.
 
 ### V8 — Registrierung

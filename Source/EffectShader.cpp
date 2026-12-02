@@ -983,6 +983,25 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
     m_audioSeen.harmAdvance = static_cast<float>( features.harmAdvanceD - m_clockH0 );
     const AudioFeatures &f = m_audioSeen;
 
+    // KALEIDO_KNOB_LOG=<file>: one line per frame and shader with its clocks, the slow audio signals and every knob's
+    // value -- to find which input moved when a picture jumped (LayerCutLab's layers, 02.12.2026).
+    {
+        static FILE *klog = []
+        {
+            const char *e = getenv( "KALEIDO_KNOB_LOG" );
+            return e ? fopen( e, "w" ) : nullptr;
+        }();
+        if ( klog )
+        {
+            fprintf( klog, "%s act=%u sceneTime=%.4f advance=%.5f phase=%.5f swell=%.4f spread=%.4f secId=%d",
+                     fragmentName(), m_activations, m_lastSceneTime, f.audioAdvance, f.audioRotPhase, f.swell,
+                     f.spectralSpread, f.sectionId );
+            for ( const Uniform *u : m_uniforms )
+                fprintf( klog, " %s=%.5f", u->getName().c_str(), u->snapshotValue() );
+            fputc( 10, klog );
+        }
+    }
+
     // Cached for stepBake(), called later from draw() -- which, unlike this
     // function, takes no AudioFeatures parameter.
     m_lastAudioForBake = f;
@@ -2669,10 +2688,21 @@ void EffectShader::runChainPasses( const AudioFeatures &f )
         glBindTexture( GL_TEXTURE_2D, in >= 0 ? m_cpTex[in] : glcoreDummyTex2D() );
         glActiveTexture( GL_TEXTURE0 + 42 );
         glBindTexture( GL_TEXTURE_2D, inB >= 0 ? m_cpTex[inB] : glcoreDummyTex2D() );
+        // The pass programs are shared with the 3D labs (s_passProgs), and a program keeps its uniforms: the 3D lab
+        // starts its first pass from its own start texture (useStart 1, unit 47) and left that switch on.  A flat lab
+        // whose first stage then used the same pass read the 3D lab's stale start texture instead of the screen --
+        // an empty, flickering picture (ChainLabTunnel after ChainLab3D, the jump screening of the labs,
+        // 02.12.2026).  Every pass sets every switch it reads.
+        glActiveTexture( GL_TEXTURE0 + 47 );
+        glBindTexture( GL_TEXTURE_2D, glcoreDummyTex2D() );
         if ( p.texIn >= 0 )
             glUniform1i( p.texIn, 41 );
         if ( p.texB >= 0 )
             glUniform1i( p.texB, 42 );
+        if ( p.texStart >= 0 )
+            glUniform1i( p.texStart, 47 );
+        if ( p.useStart >= 0 )
+            glUniform1i( p.useStart, 0 );
         if ( p.firstPass >= 0 )
             glUniform1i( p.firstPass, in < 0 ? 1 : 0 );
         if ( p.subV >= 0 )
@@ -3111,6 +3141,11 @@ void EffectShader::runChain3D( const AudioFeatures &f )
             glUniform1f( p.swell, f.swell );
         if ( p.scale >= 0 )
             glUniform1f( p.scale, 1.f );
+        // (shared programs, see runChainPasses(): what the flat labs set there is set here as well)
+        if ( p.tiltA >= 0 )
+            glUniform1f( p.tiltA, m_walk.tiltA );
+        if ( p.walkHost >= 0 )
+            glUniform1f( p.walkHost, m_walk.active ? 1.f : 0.f );
         const auto td = ClockT::now();
         glDrawArrays( GL_TRIANGLES, 0, 3 );
         if ( spec_log && drawn_once.insert( p.prog ).second && ms_since( td ) > 2.0 )

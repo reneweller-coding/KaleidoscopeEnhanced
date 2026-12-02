@@ -129,7 +129,12 @@ void main()
         // projection, driving the two fixed-point lobes apart on screen; done
         // here rather than on beta so the ODE integration itself stays at its
         // tuned, stable parameters.
-        vec2  p_proj = p_lorenz.xy * ( 1.0 + 0.35 * audioSubBass ) - vec2( 0.0, 5.0 );
+        vec2 p_proj = p_lorenz.xy * ( 1.0 + 0.35 * clamp( audioSwell, 0.0, 1.0 ) ) - vec2( 0.0, 5.0 ); // the swell:
+                                                                                                       // nothing of the
+                                                                                                       // frame on fast
+                                                                                                       // audio
+                                                                                                       // (shake_scan,
+                                                                                                       // 02.12.2026)
         float d = length( p_rot - p_proj );
         min_dist = min( min_dist, d );
         energy_acc += exp( -d * 0.4 );

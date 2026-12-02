@@ -108,7 +108,11 @@ float routeLateral( float s, float routeSeed )
     float f = fract( s / 0.2 );
     // Track at this segment and the next (a random walk within 0..4).
     float t0 = floor( hash11( seg * 3.3 + routeSeed ) * 5.0 );
-    float t1 = floor( hash11( ( seg + 1.0 ) * 3.3 + routeSeed ) * 5.0 );
+    // the next segment's number through an integer: as ( seg + 1.0 ) * 3.3 + routeSeed it was not the number the
+    // segment has once the train is on it (the sum is folded, the hash is chaotic), and the train changed track at
+    // the segment's end (measured: 29 % of such handovers, 02.12.2026)
+    float seg1 = float( int( seg ) + 1 );
+    float t1 = floor( hash11( seg1 * 3.3 + routeSeed ) * 5.0 );
     if ( abs( t1 - t0 ) > 1.0 )
         t1 = t0 + sign( t1 - t0 );            // only to a neighbour
     float blend = smoothstep( 0.55, 1.0, f ); // the S-curve at the end of the segment

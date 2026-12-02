@@ -29,6 +29,7 @@ uniform float eyeOff;       ///< Stereo eye offset (0 in mono).
 uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                             ///< backwards).
 uniform float audioLevel;   ///< Overall loudness, 0..1.
+uniform float audioSwell;   ///< Slow loudness envelope, 0..1 (seconds).
 
 uniform float camHP; ///< Camera height knob, 0..1.
 
@@ -52,7 +53,8 @@ void main()
     float sway = 9.0 * sin( audioAdvance * 0.05 );
 
     vec3 vp = vec3( p.x - sway - eyeOff,
-                    p.y - camHP - 3.0 * audioLevel,
+                    p.y - camHP - 3.0 * clamp( audioSwell, 0.0, 1.0 ), // the eye rises with the swell (on the
+                                                                       // level the camera followed the loudness)
                     p.z );
 
     vWorld = p;

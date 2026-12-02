@@ -237,6 +237,8 @@ bool walks(int stage)
     return int(min(floor((m - 0.15) / 0.35 * 4.0), 3.0)) + 1 == stage;
 }
 // The transform (k) and sub-variant (v) shown in walk cycle c; cycle 0 is the rolled one.
+// (The next position is handed over as float(int(c) + 1), not c + 1.0: see the labs' walk in gen.py -- folded into
+// c * 7.31 + s, the class a stage faded to was another one than it had a step later, in 29 % of the handovers.)
 void walkPick(float c, int k0, float v0, int n, float salt, out int k, out float v)
 {
     if (c < 0.5) { k = k0; v = v0; return; }
@@ -261,7 +263,7 @@ vec2 stageA(vec2 uv)
         } else {
             float kf = walkPos(1), c = floor(kf);
             walkPick(c, k0, v0, 58, 1.3, ka, va);
-            walkPick(c + 1.0, k0, v0, 58, 1.3, kb, vb);
+            walkPick(float(int(c) + 1), k0, v0, 58, 1.3, kb, vb);
             f = walkFade(kf);
         }
     }
@@ -284,7 +286,7 @@ vec2 stageB(vec2 uv)
         } else {
             float kf = walkPos(2), c = floor(kf);
             walkPick(c, k0, v0, 20, 2.9, ka, va);
-            walkPick(c + 1.0, k0, v0, 20, 2.9, kb, vb);
+            walkPick(float(int(c) + 1), k0, v0, 20, 2.9, kb, vb);
             f = walkFade(kf);
         }
     }
@@ -307,7 +309,7 @@ vec2 stageC(vec2 uv)
         } else {
             float kf = walkPos(3), c = floor(kf);
             walkPick(c, k0, v0, 18, 4.7, ka, va);
-            walkPick(c + 1.0, k0, v0, 18, 4.7, kb, vb);
+            walkPick(float(int(c) + 1), k0, v0, 18, 4.7, kb, vb);
             f = walkFade(kf);
         }
     }
@@ -342,7 +344,7 @@ vec2 stageD(vec2 uv)
         } else {
             float kf = walkPos(4), c = floor(kf);
             walkPick(c, k0, v0, 20, 6.1, ka, va);
-            walkPick(c + 1.0, k0, v0, 20, 6.1, kb, vb);
+            walkPick(float(int(c) + 1), k0, v0, 20, 6.1, kb, vb);
             f = walkFade(kf);
         }
     }

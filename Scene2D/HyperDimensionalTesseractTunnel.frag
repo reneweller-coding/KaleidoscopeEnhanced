@@ -117,10 +117,11 @@ void main()
 
     // 4D embedding: construct a 4D position from tunnel coordinates
     vec4 p4 = vec4(
-        cos( angle ) * ( 1.2 + 0.4 * audioBass ),
-        sin( angle ) * ( 1.2 + 0.4 * audioBass ),
+        // the tube's radius and its fourth coordinate with the swell (on the bass and the mids the tunnel pumped)
+        cos( angle ) * ( 1.2 + 0.4 * clamp( audioSwell, 0.0, 1.0 ) ),
+        sin( angle ) * ( 1.2 + 0.4 * clamp( audioSwell, 0.0, 1.0 ) ),
         mod( z, 4.0 ) - 2.0,
-        sin( z * 0.8 + time * 0.5 ) * ( 1.0 + 0.5 * audioMid ) );
+        sin( z * 0.8 + time * 0.5 ) * ( 1.0 + 0.5 * clamp( audioSwell, 0.0, 1.0 ) ) );
 
     // Multi-plane 4D rotations (continuous + kick hyper-flips)
     // A softly started quarter turn instead of a floor() snap + a jerk on the

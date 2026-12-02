@@ -174,8 +174,10 @@ void main()
         float best = 1e9, best_s = 0.0;
         for ( int k = 0; k < 6; ++k )
         {
-            vec2  a = node( f_l, float( k ), aspect, bench );
-            vec2  b = node( f_l, float( k ) + 1.0, aspect, bench );
+            vec2 a = node( f_l, float( k ), aspect, bench );
+            // the next node's number as a whole number: float( k ) + 1.0 is folded into the node's own sum
+            // ( L * 4.7 + k * 1.31 ), and a segment's end was not the next one's start (Tools/check_next_step.py)
+            vec2  b = node( f_l, float( k + 1 ), aspect, bench );
             float t;
             float d = segD( p, a, b, t );
             if ( d < best )
