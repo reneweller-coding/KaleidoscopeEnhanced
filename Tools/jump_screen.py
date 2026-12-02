@@ -102,7 +102,7 @@ def run_chunk(k, names, scenes, plain, cross, work, mod):
     io.open(preset, "w", encoding="utf-8").write(
         '<?xml version="1.0" encoding="utf-8" ?>\n<configuration ImageDirectory="..\\\\Images" ConfigurationName="%s"'
         ' hidden="true" >\n%s</configuration>\n' % (pname, body))
-    secs = SOLO * (len(names) + 1) + 3
+    secs = SOLO * (len(names) + 2) + 3  # the bench starts with a scene of its own choice: one window more
     wav = music(secs, work)
     video = os.path.join(work, "%s.mp4" % pname)
     ini = os.path.join(work, "%s.ini" % pname)
@@ -190,8 +190,18 @@ def main():
             if not os.path.exists(video):
                 print("chunk %d: no video" % (k // a.chunk), flush=True)
                 continue
-            total = SOLO * (len(part) + 1)
+            total = SOLO * (len(part) + 2) + 3
             rows = measure(video, [w for w in windows(log, total) if w[0] in part], work)
+            # a scene the bench showed twice: one row (the jumps summed, the worst kept)
+            merged = {}
+            for r in rows:
+                m = merged.get(r[0])
+                merged[r[0]] = r if m is None else (r[0], m[1] + r[1], max(m[2], r[2]), round(m[3] + r[3], 1),
+                                                    m[4] if m[2] >= r[2] else r[4])
+            rows = list(merged.values())
+            missing = [n for n in part if n not in merged]
+            if missing:
+                print("chunk %d: not on screen long enough: %s" % (k // a.chunk, ",".join(missing)), flush=True)
             with io.open(tsv, "a", encoding="utf-8") as o:
                 for r in rows:
                     o.write("\t".join(str(x) for x in r) + "\n")

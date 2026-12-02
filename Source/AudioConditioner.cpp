@@ -326,6 +326,12 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     // 0.40 rad/s, 16.10.2026).  Within a track the level still drives it; a
     // calm track as a whole turns about 40 % slower, an energetic one ~5 %.
     float motion = 0.25f * audio.arousal + 0.75f * audio.overallLevel * ( 0.55f + 0.45f * audio.arousal );
+    // The SPEEDS below follow the music within a third of a second, not from frame to frame (02.12.2026): the level
+    // and the flux are per 10-ms block, and the speed of audioAdvance changed by a median 17 % of itself every 50 ms
+    // (p99 148 %, Ironic), the rotation's by 16 % (p99 47 %).  The positions never jumped, but the motion jerked --
+    // 2,210 shaders slide, scroll and fly with audioAdvance, and on a finely drawn photo it read as trembling.
+    m_motionS += ( motion - m_motionS ) * ( 1.f - expf( -dt / 0.35f ) );
+    motion = m_motionS;
 
     // A gentle in-tempo "breathing" from the continuous (PLL) beat phase.
     float beat_breath = 0.5f - 0.5f * cosf( m_beatPhasePLL * 6.2831853f );
@@ -351,7 +357,8 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     float adv_rate = Reactivity * gate
                      * ( 0.015f + 0.08f * audio.spectralFlux + 0.02f * motion
                          + 0.03f * swell ); // ambient builds surge gently
-    m_audioAdvance += dt * adv_rate;
+    m_advRateS += ( adv_rate - m_advRateS ) * ( 1.f - expf( -dt / 0.35f ) ); // a surge, not a jerk (see m_motionS)
+    m_audioAdvance += dt * m_advRateS;
     // KALEIDO_ADVANCE_START (a test): what a long show has gathered by now.  With KALEIDO_TIME_START a late run shows
     // a scene after a day or more -- `time`, `audioAdvance` and `audioRotPhase` all far from zero, where a camera
     // flying on them and a sine hash lose their precision.  The scene clocks (sceneTime, sceneAdvance) stay small.

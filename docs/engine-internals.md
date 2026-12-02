@@ -14038,3 +14038,25 @@ editor and the tools have it off.
   each) as full-rate exports, each frame normalised to zero mean and unit deviation so a light pulse does not count,
   the modulation on as in a show.  The same night's clips showed scenes that jump without any modulation
   (WaterGlassRowFlip about every two seconds, VocoderBandBank, StokesletTapRipples): what the screening is for.
+
+## 02.12.2026 (75): the speed of the motion follows the music within a third of a second
+
+The trembling the user saw in the calm presets had no scene name yet; the same night's clips gave a lead.
+WaterGlassRowFlip on a finely drawn photo (a ball of wire) showed 126 frames in a minute whose structure changed far
+more than the frames around them -- not a jump of the shapes but of their speed: the glasses slide with
+`audioAdvance`, and its rate was formed from the analyser's per-block level and spectral flux without any smoothing
+(AudioConditioner, "Tunnel forward advance: also transient-dominated").  The position never jumped (it is integrated);
+its speed did, on every onset.
+
+Measured with `PresetEditor --features` on 60 s of Ironic (every 50 ms):
+
+| clock | the speed's change per 50 ms, median / p99, of its mean | after |
+|---|---|---|
+| audioAdvance | 17 % / 148 % | 16 % / 37 % |
+| audioRotPhase | 16 % / 47 % | 17 % / 39 % |
+
+Now the advance's rate and the motion term of both rates pass a one-pole low-pass of 0.35 s (`m_advRateS`,
+`m_motionS`): a burst of the music is a surge, not a jerk.  What is left is the wanted breathing in time with the
+beat (a 2-Hz pulse keeps about a fifth of its depth through the filter, and the rotation's in-tempo breath is meant).
+2,210 shaders read `audioAdvance`, 1,749 `audioPhase`; the mean speeds stay (0.0373 -> 0.0371 per second).
+`Tools/analyzer_regress.py` unchanged (its baseline has no column for the clocks' speed).
