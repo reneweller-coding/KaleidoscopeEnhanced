@@ -195,7 +195,9 @@ void main()
 
     // The photo behind the storm: darkened and cooled, because that is what
     // heavy snowfall does to everything behind it.
-    vec3 photo = texture( tex0, uv * ( 1.0 - 0.04 * depthP ) + 0.02 * depthP ).rgb;
+    // through both photo slots: read from tex0 alone, the photo changed in one frame at its cross-fade's end
+    // (02.12.2026, Tools/check_photo_fade.py)
+    vec3 photo = img( uv * ( 1.0 - 0.04 * depthP ) + 0.02 * depthP );
     vec3 haze = palTint( mix( vec3( 0.10, 0.13, 0.19 ), vec3( 0.42, 0.48, 0.58 ),
                               0.25 + 0.45 * audioAmbient ),
                          0.20, 0.22 );

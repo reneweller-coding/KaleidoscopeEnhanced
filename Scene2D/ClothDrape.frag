@@ -115,14 +115,20 @@ void main()
     float sheen = pow( 1.0 - max( dot( n, V ), 0.0 ), 2.0 );
 
     // Mirrored at the photo's edges, not clamped: a clamp smears the edge row into stripes.
-    vec3 fabric = texture( tex0, 1.0 - abs( 1.0 - 2.0 * fract( warp * 0.5 ) ) ).rgb;
+    // through both photo slots: read from tex0 alone, the photo changed in one frame at its cross-fade's end
+    // (02.12.2026, Tools/check_photo_fade.py)
+    vec3 fabric = img( 1.0 - abs( 1.0 - 2.0 * fract( warp * 0.5 ) ) );
     fabric = mix( vec3( dot( fabric, vec3( 0.33 ) ) ), fabric, 0.4 + 0.6 * printP );
 
     vec3 tint = imgPalette( 0.0 ) * 1.35;
 
-    vec3 col = fabric * ( 0.20 + 1.25 * diff )
-               + tint * spec * ( 0.9 + 2.2 * audioKick )
-               + tint * sheen * ( 0.18 + 0.35 * audioBeat );
+    // The kick's light at 1.2: the envelope's peak is one frame, and at 2.2 that frame stood 5 to 8 levels of 255
+    // above both its neighbours in every channel (three flicker frames in 20 minutes of Ambient,
+    // Tools/fade_screen.py, 02.12.2026).
+    float kp = clamp( audioKick, 0.0, 1.0 );
+    vec3  col = fabric * ( 0.20 + 1.25 * diff )
+                + tint * spec * ( 0.9 + 1.2 * kp )
+                + tint * sheen * ( 0.18 + 0.35 * audioBeat );
 
     col += vec3( 0.9, 0.95, 1.0 ) * spec * audioHigh * 0.6;
     col *= 0.85 + 0.35 * audioAmbient;

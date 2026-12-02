@@ -88,7 +88,9 @@ void main()
 {
     vec2 uv = gl_FragCoord.xy / resolution;
 
-    vec3 photo = texture( tex0, uv ).rgb;
+    // through both photo slots: read from tex0 alone, the photo changed in one frame at its cross-fade's end
+    // (02.12.2026, Tools/check_photo_fade.py)
+    vec3 photo = img( uv );
     vec4 fft = texture( texFFT, uv );
 
     float lf = fft.r;              // filtered luminance

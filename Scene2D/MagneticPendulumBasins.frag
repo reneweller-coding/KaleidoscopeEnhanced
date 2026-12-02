@@ -511,8 +511,13 @@ void main()
 {
     vec2  p = screenP();
     float h = max( audioHarmAdvance, 0.0 );
-    float nm = 3.0 + mod( floor( h ), 4.0 );
-    float grow = smoothstep( 0.2, 0.8, fract( h ) ); // the next magnet grows in while the harmony changes
+    // The number of magnets climbs from 3 to 6 and comes down again, one growing in or shrinking away while the
+    // harmony changes.  As 3 + mod( floor( h ), 4.0 ) it climbed to 7 and fell back to 3 in one frame at every
+    // fourth change of the harmony: four magnets gone at once, the others re-spaced, every basin redrawn
+    // (02.12.2026).
+    float m = 3.0 + 3.0 * ( 1.0 - abs( mod( h, 6.0 ) / 3.0 - 1.0 ) );
+    float nm = min( floor( m ), 6.0 );
+    float grow = smoothstep( 0.2, 0.8, m - nm );
     int   count = int( nm ) + 1;
     vec2  mag[7];
     float str[7];

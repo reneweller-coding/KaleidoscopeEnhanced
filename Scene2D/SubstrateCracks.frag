@@ -413,10 +413,21 @@ void main()
     float side = 0.0;
     float trail_d = 9.0;
     vec2  trail_id = id;
+    // The deepest level fades in: its crack grows out of its start and its two halves take their own colours by
+    // `w_last`.  As `if ( float( k ) >= depth ) break` it came and went whole, from one frame to the next, whenever
+    // the sound's spread crossed a third or two thirds -- every region of the picture split or merged at once
+    // (2.5 s into the Ambient show that Tools/fade_screen.py measured, 02.12.2026).
+    vec2  id_par = id;     // the region before the level that is fading in ...
+    float trail_par = 9.0; // ... and its trail
+    float w_last = 1.0;
     for ( int k = 0; k < 7; ++k )
     {
-        if ( float( k ) >= depth )
+        float w = clamp( depth - float( k ), 0.0, 1.0 );
+        if ( w <= 0.0 )
             break;
+        id_par = id;
+        trail_par = trail_d;
+        w_last = w;
         float h = hash21( id + float( k ) * 13.1 );
         vec2  sz = hi - lo;
         bool  vert = sz.x > sz.y ? h < 0.8 : h < 0.2;
@@ -426,7 +437,7 @@ void main()
         if ( vert )
         {
             float x = mix( lo.x, hi.x, s );
-            float grown = smoothstep( 0.0, 0.3, birth ) * smoothstep( 1.0, 0.9, birth );
+            float grown = smoothstep( 0.0, 0.3, birth ) * smoothstep( 1.0, 0.9, birth ) * w;
             float y_end = mix( lo.y, hi.y, grown );
             float d = abs( q.x - x ) + max( q.y - y_end, 0.0 ) * 10.0;
             if ( d < dmin )
@@ -449,7 +460,7 @@ void main()
         else
         {
             float y = mix( lo.y, hi.y, s );
-            float grown = smoothstep( 0.0, 0.3, birth ) * smoothstep( 1.0, 0.9, birth );
+            float grown = smoothstep( 0.0, 0.3, birth ) * smoothstep( 1.0, 0.9, birth ) * w;
             float x_end = mix( lo.x, hi.x, grown );
             float d = abs( q.y - y ) + max( q.x - x_end, 0.0 ) * 10.0;
             if ( d < dmin )
@@ -478,6 +489,12 @@ void main()
     // Sand-painted colour trail on one side of each crack.
     vec3 pc = imgLod( hash22( id ) * 0.8 + 0.1, 3.0 );
     pc = glowColour( pc, id * 0.01, hueP * 0.159 );
+    if ( w_last < 1.0 ) // the level that is fading in: from its parent's colour and trail to its own
+    {
+        vec3 pp = imgLod( hash22( id_par ) * 0.8 + 0.1, 3.0 );
+        pc = mix( glowColour( pp, id_par * 0.01, hueP * 0.159 ), pc, w_last );
+        trail_d = mix( trail_par, trail_d, w_last );
+    }
     float tw = 0.02 + 0.06 * clamp( trailP, 0.0, 1.0 ) * ( 0.6 + 0.8 * swell );
     float grain = noise2( p * 700.0 ); // sand grain (smooth noise, no pixel grid)
     float trail = exp( -trail_d / tw ) * step( grain, exp( -trail_d / tw ) * 0.9 );

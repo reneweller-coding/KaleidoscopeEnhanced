@@ -385,9 +385,19 @@ float trOrder( sampler2D col, sampler2D dep, vec2 p, float valid, float photo )
     for ( int j = 0; j < 5; ++j )
         for ( int i = 0; i < 5; ++i )
         {
-            vec2  q = ( vec2( float( i ), float( j ) ) + 0.5 ) / 5.0;
-            float gz = trFar( texture( dep, q ).r, photo );
-            float gl = 1.0 - trLuma( texture( col, q ).rgb );
+            vec2 q = ( vec2( float( i ), float( j ) ) + 0.5 ) / 5.0;
+            // Each mark is the mean of four taps a hundredth of the frame apart.  One texel alone flipped between
+            // near and far from frame to frame under a scene of sprites, and with it a twenty-fifth of the order
+            // of every pixel: the front flickered over the whole picture (DepthWorldsMerge into MobiusOrbs,
+            // Tools/fade_screen.py, 02.12.2026).
+            float gz = 0.0;
+            float gl = 0.0;
+            for ( int k = 0; k < 4; ++k )
+            {
+                vec2 o = 0.01 * vec2( ( k & 1 ) == 0 ? -1.0 : 1.0, k < 2 ? -1.0 : 1.0 );
+                gz += 0.25 * trFar( texture( dep, q + o ).r, photo );
+                gl += 0.25 * ( 1.0 - trLuma( texture( col, q + o ).rgb ) );
+            }
             rz += smoothstep( gz - 0.05, gz + 0.05, fz );
             rl += smoothstep( gl - 0.1, gl + 0.1, fl );
             m += gz;

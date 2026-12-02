@@ -217,7 +217,12 @@ void main()
         }
 
         // The slideshow photo shows through very dimly, low on the sky.
-        vec3 photo = textureLod( tex0, fract( vec2( vHue + time * 0.003, clamp( el, 0.0, 1.0 ) * 0.4 ) ), 0.0 ).rgb;
+        // through both photo slots: read from tex0 alone, the photo changed in one frame at its cross-fade's end
+        // (02.12.2026, Tools/check_photo_fade.py)
+        vec2 photo_uv = fract( vec2( vHue + time * 0.003, clamp( el, 0.0, 1.0 ) * 0.4 ) );
+        vec3 photo = ( interpolation * textureLod( tex0, photo_uv, 0.0 )
+                       + ( 1.0 - interpolation ) * textureLod( tex1, photo_uv, 0.0 ) )
+                         .rgb;
         col = mix( col, col * 0.6 + photo * 0.13, 0.5 * skyP );
 
         col *= ( 1.0 + 0.6 * audioAmbient )
@@ -247,7 +252,12 @@ void main()
     // A faint night sky and haze, so the sparks sit in air rather than in a
     // vacuum.  The slideshow photo shows through very dimly, low on the frame.
     vec2 suv = vec2( vWorld.x / 90.0 + 0.5, clamp( vWorld.y / 40.0, 0.0, 1.0 ) );
-    vec3 photo = textureLod( tex0, fract( suv * vec2( 1.0, 0.4 ) + vec2( time * 0.003, 0.0 ) ), 0.0 ).rgb;
+    // through both photo slots: read from tex0 alone, the photo changed in one frame at its cross-fade's end
+    // (02.12.2026, Tools/check_photo_fade.py)
+    vec2 photo_uv = fract( suv * vec2( 1.0, 0.4 ) + vec2( time * 0.003, 0.0 ) );
+    vec3 photo = ( interpolation * textureLod( tex0, photo_uv, 0.0 )
+                   + ( 1.0 - interpolation ) * textureLod( tex1, photo_uv, 0.0 ) )
+                     .rgb;
     vec3 sky = mix( vec3( 0.012, 0.016, 0.032 ), vec3( 0.05, 0.06, 0.10 ), suv.y );
     sky = mix( sky, sky * 0.6 + photo * 0.18, 0.5 * skyP ) * ( 1.0 + 0.6 * audioAmbient );
 

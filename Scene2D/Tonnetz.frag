@@ -162,7 +162,9 @@ void main()
     vec3 col = vec3( 0.0 );
 
     // The photo, very dark, as the ground the lattice floats over.
-    vec3 photo = texture( tex0, uv * 0.9 + 0.05 ).rgb;
+    // through both photo slots: read from tex0 alone, the photo changed in one frame at its cross-fade's end
+    // (02.12.2026, Tools/check_photo_fade.py)
+    vec3 photo = img( uv * 0.9 + 0.05 );
     col += mix( vec3( 0.015, 0.018, 0.030 ), photo * 0.22, photoP )
            * ( 1.0 + 0.5 * audioAmbient );
 

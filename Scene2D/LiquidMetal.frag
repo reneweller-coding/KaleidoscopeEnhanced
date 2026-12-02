@@ -150,7 +150,9 @@ void main()
     metal *= 0.55 + 0.45 * smoothstep( 0.0, 0.5, n.z );
 
     // Background: the photo, dimmed, so the drops read as sitting in a room.
-    vec3 bg = texture( tex0, uv ).rgb;
+    // through both photo slots: read from tex0 alone, the photo changed in one frame at its cross-fade's end
+    // (02.12.2026, Tools/check_photo_fade.py)
+    vec3 bg = img( uv );
     bg = mix( vec3( dot( bg, vec3( 0.33 ) ) ), bg, 0.5 ) * 0.16;
     // The drop's shadow, a little below it.
     bg *= 1.0 - 0.5 * smoothstep( 0.2, 0.7, height( uv + vec2( 0.0, tx.y * 8.0 ), tx ) );

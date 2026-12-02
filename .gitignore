@@ -116,3 +116,6 @@ Tools/catalog_check.json
 
 # Arbeitsverzeichnis von Tools/screen.py (Messwerte, Logs, WAV)
 .screen/
+# the screening tools' presets, written for the length of a run (Tools/jump_screen.py, Tools/fade_screen.py)
+Presets/TestJump*.xml
+Presets/JumpShow*.xml

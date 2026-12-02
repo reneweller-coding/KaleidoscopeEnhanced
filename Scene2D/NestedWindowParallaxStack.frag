@@ -514,7 +514,10 @@ void main()
     for ( int i = 1; i < 9; ++i )
     {
         float fi = float( i );
-        if ( fi > n )
+        // The innermost window fades in: as `if ( fi > n ) break` it stood there whole from one frame to the next
+        // whenever the sound's spread crossed a quarter (02.12.2026).
+        float w = clamp( n - fi + 1.0, 0.0, 1.0 );
+        if ( w <= 0.0 )
             break;
         s *= sc;
         off += 0.06 * s * vec2( sin( t * ( 1.0 + 0.2 * fi ) + 1.7 * fi ), cos( t * ( 0.8 + 0.2 * fi ) + 2.3 * fi ) );
@@ -524,9 +527,9 @@ void main()
             vec2  uv = ( p - off ) / s;
             vec3  c = imgLod( uv * 0.85 + 0.5 + 0.02 * vec2( cos( fi ), sin( fi ) ), 0.6 );
             float tint = 0.9 + 0.2 * sin( fi );
-            col = c * tint * 1.05;
+            col = mix( col, c * tint * 1.05, w );
             float e = max( abs( d.x ), abs( d.y ) );
-            edge_acc = max( edge_acc, 1.0 - smoothstep( 0.0, 0.02, abs( e - 1.0 ) ) );
+            edge_acc = max( edge_acc, w * ( 1.0 - smoothstep( 0.0, 0.02, abs( e - 1.0 ) ) ) );
         }
     }
     col = mix( col, vec3( 0.05, 0.05, 0.07 ), edge_acc * 0.8 );

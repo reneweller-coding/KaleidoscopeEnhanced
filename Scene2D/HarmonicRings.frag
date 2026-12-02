@@ -265,9 +265,13 @@ void main()
     // the whole stack once per beat (radius rides beatPhase, brightness the
     // kick) — the stack stops being static wallpaper and starts drumming.
     {
+        // Gone before the phase wraps: at 0.4 of its strength the ring stood outside the stack at the end of a
+        // beat and at the centre one frame later -- with a kick that came early, a frame a third brighter than
+        // both its neighbours (16.7 / 22.1 / 16.6 of 255, the screening's flicker column, 02.12.2026).
         float shock_r = audioBeatPhase * 1.35;
         float shock = exp( -abs( r - shock_r ) * 22.0 )
-                      * audioKick * ( 1.0 - audioBeatPhase * 0.6 );
+                      * audioKick * ( 1.0 - audioBeatPhase * 0.6 )
+                      * ( 1.0 - smoothstep( 0.55, 0.92, audioBeatPhase ) );
         vec3  sc = imgPalette( 0.30 * audioCentroid ) * 1.9;
         acc_color += sc * shock * 1.6;
         acc_alpha += shock;

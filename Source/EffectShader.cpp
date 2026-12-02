@@ -4224,6 +4224,20 @@ bool EffectShader::usesSceneLod()
     return m_usesSceneLod == 1;
 }
 
+bool EffectShader::usesSceneDepth()
+{
+    if ( m_usesSceneDepth < 0 )
+    {
+        m_usesSceneDepth = 0;
+        if ( !m_fragmentShaderFilename.empty() )
+        {
+            const std::string src = textFileRead( m_fragmentShaderFilename.c_str() );
+            m_usesSceneDepth = src.find( "texDepth1" ) != std::string::npos ? 1 : 0;
+        }
+    }
+    return m_usesSceneDepth == 1;
+}
+
 bool EffectShader::usesMandelbrot()
 {
     if ( !m_glReady )

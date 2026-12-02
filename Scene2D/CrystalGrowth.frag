@@ -139,7 +139,9 @@ void main()
            * ( 0.9 + 2.4 * audioHigh + 1.5 * audioKick ) * ( 0.5 + sharpP );
 
     // The photo shows through the un-frozen glass, dimmed and cooled.
-    vec3  photo = texture( tex0, uv ).rgb;
+    // through both photo slots: read from tex0 alone, the photo changed in one frame at its cross-fade's end
+    // (02.12.2026, Tools/check_photo_fade.py)
+    vec3  photo = img( uv );
     float clear = 1.0 - clamp( solid + halo * 0.8, 0.0, 1.0 );
     col += photo * photo * clear * ( 0.10 + 0.16 * audioAmbient );
 

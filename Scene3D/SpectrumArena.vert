@@ -25,6 +25,7 @@ uniform float cubeBudget; ///< FPS detail budget gliding 1..0.5: every 2nd cube 
 
 uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
 uniform float audioBass;         ///< Bass band level, 0..1.
+uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                                  ///< backwards).
 uniform float audioChromaHue;    ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
@@ -80,14 +81,16 @@ void main()
     int   band = int( min( m * 31.0, 31.0 ) );
     float lvl = audioSpectrum[band];
 
-    float R = 30.0 * ( 1.0 + 0.05 * audioBass );
+    // The arena breathes with the swell.  On the bass its whole wall moved in and out around the camera with every
+    // note (02.12.2026: nothing of the frame on fast audio).
+    float R = 30.0 * ( 1.0 + 0.05 * clamp( audioSwell, 0.0, 1.0 ) );
     // KICK SHOCKWAVE: every kick sends a ring of columns bulging outward,
     // rolling around the arena once per beat — the wall itself dances.
     float ring_ph = fract( col_i / 98.0 * 2.0 - audioBeatPhase );
     R += 3.5 * audioKick * exp( -ring_ph * 6.0 );
     float y = ( row - 6.0 ) * 1.75;
-    // Downbeat: the whole arena JUMPS a step upward and settles.
-    y += 1.4 * audioDownbeat;
+    // (Until 02.12.2026 the whole arena jumped most of a row upward on every downbeat and settled: the camera
+    // stands inside it, so that was the whole frame shaking once a bar.)
 
     // Meter: a cube is LIT while its row sits below the band level; dead
     // cubes stay as a faint skeleton so the arena always reads as a space.

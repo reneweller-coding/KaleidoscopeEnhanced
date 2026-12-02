@@ -172,6 +172,7 @@ public:
         m_usesSpectro = m_usesShadow = m_usesShadow2 = m_usesOit = m_usesBake = -1;
         m_usesMandelbrot = -1;
         m_usesSceneLod = -1;
+        m_usesSceneDepth = -1;
     }
     /**  The fragment shader file (for background builds).
      *
@@ -935,6 +936,16 @@ public:
      * once and cached; reset on recompile.
      **/
     bool usesSceneLod();
+    /**  True if this shader reads the depth of both scenes of a fade (`texDepth1` in its source).
+     *
+     * @return
+     *   True if the source names texDepth1 (read once, then cached).
+     *
+     * An overlay that does draws its effect once for each scene of a fade, each through that scene's own depth, and
+     * mixes the two by `interpolation`; RenderPipeline::renderOverlayPass() hands it the fade's weight for that.
+     * Read from the source file once and cached; reset on recompile.
+     **/
+    bool usesSceneDepth();
     /**  Sets the colour grades this entry may wear: the preset attribute grade="fade,grey,sepia".
      *
      * @param list  Comma-separated grade names (fade, grey, sepia). (in)
@@ -1249,10 +1260,11 @@ protected:
     int m_usesOit = -1;  ///< Cached usesOit() result (-1 = not yet queried): order-independent transparency, `oitPass`.
     int m_usesBake = -1; ///< Cached usesBake() result (-1 = not yet queried): the per-scene baked-field texture,
                          ///< `texBake`.
-    int              m_usesSceneLod = -1; ///< Cached usesSceneLod() result (-1 = not yet read from the source file).
+    int              m_usesSceneLod = -1;   ///< Cached usesSceneLod() result (-1 = not yet read from the source file).
+    int m_usesSceneDepth = -1;     ///< Cached usesSceneDepth() result (-1 = not yet read from the source file).
     std::vector<int> m_gradeModes; ///< Grades this entry may wear (1 faded, 2 grey, 3 sepia), from the preset attribute
                                    ///< grade="...".
-    int m_gradeMode = 0;                  ///< Grade rolled for the current activation (0 = none).
+    int m_gradeMode = 0;                    ///< Grade rolled for the current activation (0 = none).
 
     /** Host side of the chain lab's walk (uniforms walkA..walkD, walkS, walkHost).
      *

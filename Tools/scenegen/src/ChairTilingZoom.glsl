@@ -42,12 +42,22 @@ void main()
     float path = 0.0;
     float used = 0.0;
     float depth = 2.0 + 1.2 * clamp(depthP, 0.0, 1.0) + 0.6 * clamp(audioSwell, 0.0, 1.0);
+    // The deepest level of the division fades in (wLast): the picture of the level above is kept and mixed with it.
+    // As `if (float(i) >= depth) break` the level came and went whole, every tile at once from one frame to the
+    // next, whenever the swell carried `depth` over a whole number (02.12.2026).
+    vec2 qPar = q;
+    int rotPar = 0;
+    float pathPar = 0.0;
+    float usedPar = 0.0;
+    float wLast = 1.0;
     for (int i = 0; i < 9; ++i) {
-        if (float(i) >= depth) break;
+        float w = clamp(depth - float(i), 0.0, 1.0);
+        if (w <= 0.0) break;
         vec2 P = q * 2.0;
         vec2 box;
         int miss;
         if (!chairSub(ivec2(floor(P)), box, miss)) break;
+        qPar = q; rotPar = rot; pathPar = path; usedPar = used; wLast = w;
         vec2 l = P - box - 1.0;
         if (miss == 2) { l = vec2(l.y, -l.x); rot += 1; }
         else if (miss == 1) { l = vec2(-l.y, l.x); rot += 3; }
@@ -59,5 +69,11 @@ void main()
     float ang = 1.5707963 * float(rot) + 0.1 * (sceneTime * 0.3 + 3.0 * audioPhase);
     vec2 uv = rot2(ang) * (q - 1.0) * 0.5 * 0.9 + 0.5;
     vec3 col = imgLod(uv, max(used - 1.0, 0.0) + 0.3) * (0.85 + 0.25 * hash21(vec2(mod(path, 877.0), 2.0)));
+    if (wLast < 1.0) {
+        float angP = 1.5707963 * float(rotPar) + 0.1 * (sceneTime * 0.3 + 3.0 * audioPhase);
+        vec2 uvP = rot2(angP) * (qPar - 1.0) * 0.5 * 0.9 + 0.5;
+        vec3 colP = imgLod(uvP, max(usedPar - 1.0, 0.0) + 0.3) * (0.85 + 0.25 * hash21(vec2(mod(pathPar, 877.0), 2.0)));
+        col = mix(colP, col, wLast);
+    }
     finish(col * 1.05);
 }

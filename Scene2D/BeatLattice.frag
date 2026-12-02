@@ -134,8 +134,11 @@ void main()
     vec3 pic = img( fract( iuv ) );
 
     // Ring wave riding the CONTINUOUS beat phase: expands outward once per beat.
+    // It grows out of the centre and is gone before the phase wraps: at full strength at both ends a disc stood in
+    // the centre from one frame to the next, once a beat, while the ring left through the corners (02.12.2026).
     float ring_r = audioBeatPhase * 1.15;
-    float ring = exp( -pow( ( r - ring_r ) * 9.0, 2.0 ) );
+    float ring = exp( -pow( ( r - ring_r ) * 9.0, 2.0 ) )
+                 * smoothstep( 0.0, 0.25, audioBeatPhase ) * ( 1.0 - smoothstep( 0.8, 1.0, audioBeatPhase ) );
     // Downbeat: a wider, brighter surge on the bar's "1".
     float db_ring = exp( -pow( ( r - audioBarPhase * 1.3 ) * 5.0, 2.0 ) ) * audioDownbeat;
 

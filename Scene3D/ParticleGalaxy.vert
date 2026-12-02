@@ -129,8 +129,11 @@ void main()
               + sin( ang * 3.0 + r4 * 6.2831 ) * 0.3;
 
     // Kick shock ring: rides outward with the beat phase, lit by the kick.
+    // It fades in at the core and out at the rim: at full strength at both ends it left the rim and stood at the
+    // core from one frame to the next, once a beat (02.12.2026).
     float ring_r = 4.0 + audioBeatPhase * 26.0;
-    float ring = exp( -abs( rad - ring_r ) * 0.35 ) * audioKick;
+    float ring = exp( -abs( rad - ring_r ) * 0.35 ) * audioKick
+                 * smoothstep( 0.0, 0.12, audioBeatPhase ) * ( 1.0 - smoothstep( 0.75, 1.0, audioBeatPhase ) );
 
     vec3 world = vec3( cos( ang ) * rad, y, sin( ang ) * rad );
 

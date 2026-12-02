@@ -849,10 +849,26 @@ void PresentPass::run( const Inputs &in )
         // The old 4.5/10 rates existed to compensate for want arriving late,
         // and with early knowledge they only made the correction a visible
         // step of its own.
+        //
+        // ... of a CUT.  A long fade (02.12.2026, Inputs::fadeSecs) is none: `calm` is 0 up to 1.5 s and 1 from 4 s,
+        // and with it the rates, the measurement's pace and the end-of-fade snap go over to the standing ones.
+        const float calm = std::clamp( ( in.fadeSecs - 1.5f ) / 2.5f, 0.f, 1.f );
         glUniform1f( glGetUniformLocation( m_autoExpProg, "slew" ),
-                     ( in.sceneFade ? 2.0f : 0.9f ) * in.dtFrame );
+                     ( in.sceneFade ? 2.0f + ( 0.9f - 2.0f ) * calm : 0.9f ) * in.dtFrame );
         glUniform1f( glGetUniformLocation( m_autoExpProg, "slewDown" ),
-                     ( in.sceneFade ? 2.5f : 2.f ) * in.dtFrame );
+                     ( in.sceneFade ? 2.5f + ( 2.f - 2.5f ) * calm : 2.f ) * in.dtFrame );
+        // The gain's way spread over what is left of a long fade: each frame it takes dt / left of the distance to
+        // where it wants to be, so it arrives with the fade's end (a distance that does not change is walked in a
+        // straight line).  0 = off: the whole distance at once, held by the rates alone, as ever.
+        {
+            float glide = 0.f;
+            if ( in.sceneFadeStrict && in.fadeLeft > 0.f && calm > 0.f )
+            {
+                const float g = std::min( 1.f, in.dtFrame / std::max( in.fadeLeft, in.dtFrame ) );
+                glide = std::max( 1.f + ( g - 1.f ) * calm, 1e-4f );
+            }
+            glUniform1f( glGetUniformLocation( m_autoExpProg, "fadeGlide" ), glide );
+        }
         // EMA weight for the percentiles: ~1.75 s standing, near-instant while
         // the scheduler cross-fades, so a scene change still lands inside the
         // fade while a beat flash inside a scene barely moves the measurement.
@@ -863,12 +879,13 @@ void PresentPass::run( const Inputs &in )
             // (measured: an Apollonian intro flash pulled the gain to 0.59 and
             // back within one fade at tau 0.12). 0.8 s of fade is still 2.7 tau,
             // and the end-of-fade snap covers the remainder.
-            const float tau = in.sceneFadeStrict ? 0.30f : 1.75f;
+            const float tau = in.sceneFadeStrict ? 0.30f + ( 1.75f - 0.30f ) * calm : 1.75f;
             float       k = in.dtFrame / tau;
             if ( k > 1.f )
                 k = 1.f;
             if ( in.expoSnap )
-                k = 1.f; // first standing frame: adopt the new scene's statistics outright
+                k += ( 1.f - k ) * ( 1.f - calm ); // first standing frame after a cut: adopt the new scene's
+                                                   // statistics outright (a long fade has measured it all along)
             glUniform1f( glGetUniformLocation( m_autoExpProg, "smoothK" ), k );
         }
         // Stage 0: one work group per 64 x 64 tile counts its samples into the bins (until 27.11.2026 one work group

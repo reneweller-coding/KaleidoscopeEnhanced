@@ -125,7 +125,9 @@ void main()
 
     // Reflection: the photo, sampled along the normal — the ferrofluid mirrors
     // the room it stands in, which is what sells it as a liquid metal.
-    vec3 refl = texture( tex0, clamp( uv + n.xy * ( 0.10 + 0.22 * reflectP ), 0.0, 1.0 ) ).rgb;
+    // through both photo slots: read from tex0 alone, the photo changed in one frame at its cross-fade's end
+    // (02.12.2026, Tools/check_photo_fade.py)
+    vec3 refl = img( clamp( uv + n.xy * ( 0.10 + 0.22 * reflectP ), 0.0, 1.0 ) );
 
     // Body is nearly black; almost all the light is specular + reflection.
     vec3 body = vec3( 0.15, 0.16, 0.21 ) * ( 0.8 + 2.0 * diff );

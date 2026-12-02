@@ -92,7 +92,9 @@ void main()
 
     // The gaps: where no shard is, the frame falls away into near-black with
     // just a memory of the photo, which is what sells the pieces as SOLID.
-    vec3 bg = texture( tex0, uv ).rgb;
+    // through both photo slots: read from tex0 alone, the photo changed in one frame at its cross-fade's end
+    // (02.12.2026, Tools/check_photo_fade.py)
+    vec3 bg = img( uv );
     bg *= bg * ( 0.10 - 0.07 * voidP );
     // Harder shard/void decision: the soft 0.05..0.35 ramp blended every
     // shard into its neighbours, which is what made the field read as

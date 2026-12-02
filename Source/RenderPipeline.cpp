@@ -3741,12 +3741,37 @@ GLuint RenderPipeline::renderTransitionPass( const AudioFeatures &audioFx, GLuin
     return scene_tex;
 }
 
+/**  The `interpolation` an overlay gets: the scene fade's weight for one that reads both scenes' depth, else 1.
+ *
+ * @param scheduler  The scheduler (is a scene fade running, and how far is it). (in)
+ * @param fx         The overlay. (in/out: its cached answer to usesSceneDepth())
+ *
+ * @return
+ *   1 = the outgoing scene alone .. 0 = the incoming one alone.
+ *
+ * The overlays' two colour inputs are the same finished frame (renderOverlayPass()), so for the colour the value
+ * does not matter.  The depth is another thing: units 29/30 hold the outgoing and the incoming scene's depth, and
+ * the eight overlays that read them (FxEdgeInk, FxDepthFog, FxRimLight, FxSunShafts, FxAmbientOcclusion,
+ * FxDepthField, FxHeatShimmer, FxWiggle) draw their effect once through each and mix the two by `interpolation` --
+ * written when the overlays still cross-faded the scenes themselves.  Pinned at 1 they drew through the outgoing
+ * scene's depth alone until the fade's last frame, over a picture that had long become the incoming one, and took
+ * the incoming scene's depth in one frame at its end: FxEdgeInk kept a jellyfish's outline and its flat wash at
+ * full strength for the whole fade into a 2D scene and dropped them at the end, and went from its luminance edges
+ * to its depth edges in one frame at the end of the fade towards it (two of the three jumps at a fade's end in
+ * 20 minutes of SpaceAmbient, Tools/fade_screen.py, 02.12.2026).
+ **/
+static float overlaySceneWeight( const SceneScheduler &scheduler, EffectShader *fx )
+{
+    return ( scheduler.texState() != 0 && fx->usesSceneDepth() ) ? std::clamp( scheduler.texInterp(), 0.f, 1.f ) : 1.f;
+}
+
 void RenderPipeline::renderOverlayPass( const AudioFeatures &audioFx, GLuint sceneTex )
 {
     // OVERLAY pass: the combine/FX shader reads the FINISHED scene.  Both
     // units carry the same texture and interpolation is pinned to 1.0
     // ("old scene fully visible"), so overlays never see a half-blended
     // pair — scene mixing is entirely the transition pass's job now.
+    // (An overlay that reads the scenes' DEPTH gets the fade's weight: overlaySceneWeight().)
     glActiveTexture( GL_TEXTURE3 );
     glBindTexture( GL_TEXTURE_2D, sceneTex );
     // An FX that samples the scene at explicit mip levels (FxChain: a transform
@@ -3777,7 +3802,8 @@ void RenderPipeline::renderOverlayPass( const AudioFeatures &audioFx, GLuint sce
     glActiveTexture( GL_TEXTURE0 );
 
     m_effectFx[m_scheduler.actFx()]->enableShader();
-    m_effectFx[m_scheduler.actFx()]->setUniforms( m_globaltime, 1.0f, 3, 4 );
+    m_effectFx[m_scheduler.actFx()]->setUniforms(
+        m_globaltime, overlaySceneWeight( m_scheduler, m_effectFx[m_scheduler.actFx()] ), 3, 4 );
     m_effectFx[m_scheduler.actFx()]->applyAudioFeatures( audioFx );
     m_effectFx[m_scheduler.actFx()]->draw();
 }
@@ -3792,7 +3818,8 @@ void RenderPipeline::renderNextOverlayPass( const AudioFeatures &audioFx )
     if ( m_scheduler.fxState() != 0 )
     {
         m_effectFx[m_scheduler.nextFx()]->enableShader();
-        m_effectFx[m_scheduler.nextFx()]->setUniforms( m_globaltime, 1.0f, 3, 4 );
+        m_effectFx[m_scheduler.nextFx()]->setUniforms(
+            m_globaltime, overlaySceneWeight( m_scheduler, m_effectFx[m_scheduler.nextFx()] ), 3, 4 );
         m_effectFx[m_scheduler.nextFx()]->applyAudioFeatures( audioFx );
         m_effectFx[m_scheduler.nextFx()]->draw();
     }
@@ -4105,11 +4132,18 @@ void RenderPipeline::runPresentPass( GLuint presentSource, const AudioFeatures &
         // for a visible second. Half a second of grace closes that at the fast
         // rate while everything on screen is still settling from the change.
         if ( m_scheduler.texState() != 0 )
+        {
             m_expoFadeTail = 0.5f;
+            m_expoFadeSecs = m_scheduler.texFadeDur(); // (after the fade it is the solo's length: kept for the tail)
+        }
         else if ( m_expoFadeTail > 0.f )
             m_expoFadeTail -= timeSinceLastFrameSec;
         pin.sceneFade = ( m_scheduler.texState() != 0 || m_expoFadeTail > 0.f );
         pin.sceneFadeStrict = ( m_scheduler.texState() != 0 );
+        // How long the fade is and how much of it is left: a long fade is no cut, and the exposure glides through it
+        // instead of arriving in its first half second (PresentPass::Inputs::fadeSecs).
+        pin.fadeSecs = pin.sceneFade ? m_expoFadeSecs : 0.f;
+        pin.fadeLeft = pin.sceneFadeStrict ? std::clamp( m_scheduler.texInterp(), 0.f, 1.f ) * m_expoFadeSecs : 0.f;
         pin.expoSnap = ( m_expoWasFading && !pin.sceneFadeStrict );
         pin.fadeMeasureTex = m_fadeInTex;
         m_expoWasFading = pin.sceneFadeStrict;
@@ -4216,16 +4250,30 @@ void RenderPipeline::runPresentPass( GLuint presentSource, const AudioFeatures &
         }
         // ---- rays (27.11.2026): light shafts through the photo's depth (Engine/Present.frag, raysLight()) -- BEGIN
         // ---- The active scene's preset knob `depthRaysP` (0 where its entry has none; not `raysP`, which two older
-        // scenes, AnticrepuscularRays and CrepuscularRaysForest, use for their own rays) times "a photo's depth is up",
-        // slewed at 1.2/s: neither a scene change nor a photo with or without a map makes the light jump.
+        // scenes, AnticrepuscularRays and CrepuscularRaysForest, use for their own rays) times "a photo's depth is up".
         // KALEIDO_RAYS=<x> forces the knob for every scene (to look at it: the presets do not set it).
+        //
+        // The shafts belong to the scene on screen alone -- they are cast through ITS depth -- so they go out with it
+        // and come in after it (02.12.2026).  Until then the knob was the active scene's whatever the fade did, slewed
+        // at 1.2/s: through a fade the outgoing scene's shafts lay at full strength over the incoming one, and at
+        // the fade's end the knob became the new scene's within its own tenth of a second (a knob of 0.14 in four
+        // frames) -- every fade into a scene with the knob ended in a step of the whole picture's brightness, 13 to
+        // 27 % in the 20 minutes of SpaceAmbient that Tools/fade_screen.py measured.  Now the outgoing scene's
+        // shafts fade with its share of the frame (gone when the depth they are cast through changes hands), and
+        // the incoming scene's rise over about three seconds of its solo, as a photo's with or without a map do.
         {
             static const QByteArray RaysEnv = qgetenv( "KALEIDO_RAYS" );
             const float knob = RaysEnv.isEmpty()
                                    ? m_effectTextures[m_scheduler.actTexture()]->namedParameter( "depthRaysP", 0.f )
                                    : RaysEnv.toFloat();
             const float             up = full_src ? 0.f : EffectShader::M_DepthPhoto[0] * EffectShader::M_DepthValid[0];
-            m_raysUp = slewToward( m_raysUp, ( knob > 0.f ? knob : 0.f ) * up, 1.2f, dtWall );
+            const bool              fading = m_scheduler.texState() != 0;
+            const float             share = fading ? std::clamp( m_scheduler.texInterp(), 0.f, 1.f ) : 1.f;
+            const float             target = ( knob > 0.f ? knob : 0.f ) * up * share;
+            float rate = std::max( std::max( target, m_raysUp ), 0.05f ) / 3.f; // on or off in about 3 s
+            if ( fading ) // ... and never slower than the fade itself, however short: gone with the scene
+                rate = std::max( rate, m_raysUp / std::max( share * m_scheduler.texFadeDur(), 0.02f ) );
+            m_raysUp = slewToward( m_raysUp, target, rate, dtWall );
             pin.raysP = m_raysUp;
         }
         // ---- rays -- END ----
@@ -4485,8 +4533,14 @@ GLuint RenderPipeline::rig2Transform( EffectShader *fx, GLuint srcTex, int slot 
                           0, m_texFormat, m_texType, NULL );
             glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR );
             glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR );
-            glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE );
-            glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE );
+            // Mirrored like the scene's own frame (setupFBOTexture()), which this one stands in for: an overlay or a
+            // transition that reads outside 0..1 must find the same picture there with a rig or without.  Clamped
+            // to the edge (until 02.12.2026) FxShroom, which reads at -uv, showed one texel's colour over the whole
+            // frame for as long as a scene with a rig stood alone -- 5 and 13 s of a flat, flickering screen in
+            // 20 minutes of SpaceAmbient -- and flipped to the picture and back in one frame at every scene fade's
+            // start and end, where the transition's frame (mirrored) takes over (Tools/fade_screen.py).
+            glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_MIRRORED_REPEAT );
+            glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_MIRRORED_REPEAT );
             if ( m_rig2Fbo[i] == 0 )
                 glGenFramebuffers( 1, &m_rig2Fbo[i] );
             glBindFramebuffer( GL_FRAMEBUFFER, m_rig2Fbo[i] );

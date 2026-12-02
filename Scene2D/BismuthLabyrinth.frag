@@ -332,8 +332,12 @@ void main()
         // took the envelope's rise of four frames down to one, and the pulse was added to the whole frame, the dark
         // haze included -- a flash of the whole picture in one frame, several a second (the screening's flicker
         // column, 02.12.2026: 74 frames in 43 s).
+        // ... and by the envelope itself, not its square: the envelope the shaders get rises and falls by at most
+        // 0.23 a frame, so its peak is one frame, and squared that frame stood 0.41 of the pulse above both its
+        // neighbours (12 levels of 255: two frames of the 21 s in the recheck) -- as it is, 0.23 of it, whatever
+        // the kick's height.
         float kp = clamp( audioKick, 0.0, 1.0 );
-        col += thinFilmColor( audioPhase * 2.0 + audioAdvance ) * kp * kp * 0.45
+        col += thinFilmColor( audioPhase * 2.0 + audioAdvance ) * kp * 0.36
                * smoothstep( 0.03, 0.4, dot( col, vec3( 0.299, 0.587, 0.114 ) ) );
     }
     col = min( col, vec3( 1.0 ) );

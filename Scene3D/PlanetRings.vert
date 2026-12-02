@@ -137,11 +137,15 @@ void main()
         float rad = 13.0 + 13.0 * pow( r2, 1.4 );
         float om = 9.0 * pow( rad, -1.5 );
         float ang = r4 * 6.2831853 + ( time + audioPhase * 1.5 ) * om * 2.0;
+        // (the wobble with the swell: on the bass the whole ring plane heaved with every note, 02.12.2026)
         float y = ( r3 - 0.5 ) * 0.5
-                  + sin( ang * 2.0 + time * 0.2 ) * 0.35 * audioBass;
+                  + sin( ang * 2.0 + time * 0.2 ) * 0.35 * clamp( audioSwell, 0.0, 1.0 );
         world = vec3( cos( ang ) * rad, y, sin( ang ) * rad );
+        // The density wave fades in at the inner edge and out at the outer one: at full strength at both ends it
+        // left the rim and stood at the inner edge from one frame to the next, once a beat (02.12.2026).
         float wave = exp( -abs( rad - ( 14.0 + audioBeatPhase * 12.0 ) ) * 0.5 )
-                     * audioKick;
+                     * audioKick
+                     * smoothstep( 0.0, 0.12, audioBeatPhase ) * ( 1.0 - smoothstep( 0.8, 1.0, audioBeatPhase ) );
         float gap = smoothstep( 0.02, 0.10, abs( r2 - 0.55 ) ); // Cassini gap
         col = hueRot( vec3( 0.75, 0.65, 0.55 ), audioChromaHue * 0.6 + r2 * 0.5 )
               * ( 0.45 + 0.6 * r3 ) * gap * ( 1.0 + 2.2 * wave + 1.2 * audioDrop );

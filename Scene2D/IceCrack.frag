@@ -191,7 +191,9 @@ void main()
                 + outward * 0.004 * shatter;
     vec2 suv = clamp( uv + refr, vec2( 0.001 ), vec2( 0.999 ) );
 
-    vec3 base = texture( tex0, suv ).rgb;
+    // through both photo slots: read from tex0 alone, the photo changed in one frame at its cross-fade's end
+    // (02.12.2026, Tools/check_photo_fade.py)
+    vec3 base = img( suv );
 
     // Ice: cold, slightly desaturated, brighter where the shard tilts to catch
     // the light.

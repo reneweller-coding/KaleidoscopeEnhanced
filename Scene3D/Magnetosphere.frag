@@ -235,7 +235,12 @@ void main()
         // --- planet: the photo as its surface, lit hard from one side ---
         vec2 uv = vec2( atan( vObj.z, vObj.x ) / 6.2831853 + 0.5,
                         clamp( vObj.y * 0.5 + 0.5, 0.0, 1.0 ) );
-        vec3 surf = textureLod( tex0, fract( uv * vec2( 1.0, 0.9 ) ), 0.0 ).rgb;
+        // through both photo slots: read from tex0 alone, the photo changed in one frame at its cross-fade's end
+        // (02.12.2026, Tools/check_photo_fade.py)
+        vec2 surf_uv = fract( uv * vec2( 1.0, 0.9 ) );
+        vec3 surf = ( interpolation * textureLod( tex0, surf_uv, 0.0 )
+                      + ( 1.0 - interpolation ) * textureLod( tex1, surf_uv, 0.0 ) )
+                        .rgb;
         surf = mix( vec3( dot( surf, vec3( 0.333 ) ) ), surf, 0.6 ) * 0.85;
         if ( reliefP > 0.0 ) // the photo's relief on the planet (patch_relief3d.py)
             n = reliefNormal( n, reliefFrame( vObj, uv * vec2( 1.0, 0.9 ) ), fract( uv * vec2( 1.0, 0.9 ) ), reliefP );

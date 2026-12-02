@@ -284,6 +284,21 @@ public:
          *  are the honest measurement.
          **/
         bool expoSnap = false;
+        /** Length in seconds of the scene fade that runs or has just ended (its tail), 0 otherwise.
+         *
+         *  The fast exposure of a fade was made for a cut: the destination is measured from the fade's first frame
+         *  and the gain travels at 2 to 2.5 per second, so it has arrived after half a second -- inside a fade of
+         *  0.8 s, where everything changes anyway.  A calm preset fades for 8 to 10 s (its floor), and there the
+         *  same half second fell on the fade's first moments, with the outgoing scene still filling the frame:
+         *  its brightness halved or doubled in a dozen frames (36 -> 17 and 63 -> 120 of 255 in the measured show,
+         *  Tools/fade_screen.py, 02.12.2026), and at the fade's end the snap of the measurement and the fast tail
+         *  moved it once more (41 -> 54 in four frames).  From 4 s on a fade is no cut: the measurement keeps its
+         *  standing pace, the gain its standing rates, and the gain is spread over the time that is left
+         *  (fadeLeft) so that it arrives with the fade's end; below 1.5 s everything is as before, in between
+         *  the two are blended.
+         **/
+        float fadeSecs = 0.f;
+        float fadeLeft = 0.f; ///< Seconds left of the running scene fade (0 outside one, and in its tail).
         /** During a scene fade: the INCOMING scene's own composite.
          *
          *  The auto-exposure measures this instead of the presented mix while

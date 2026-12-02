@@ -14579,3 +14579,143 @@ three marks the largest change within 0.1 s is 1.7, 1.6 and 1.2 times its neighb
 clip was rendered before `rollTimes()` and the overlays' run-on came in; neither touches a scene on the bench (its
 solo is the bench's 25 s, and FxPlain has nothing to draw differently).  `jump_screen.py` now measures a one-scene
 run over the whole clip (it has no fade, so no FADE line to cut windows from).
+
+## 02.12.2026 (84): the fades screened -- the preset measured as a show, and what only a show has
+
+The jump screening of this day ((77) to (83)) holds every scene on the review bench for 25 s and measures the time
+between two fades: the bench fades in 0.8 s by a cross-fade, and the windows begin 3 s after it.  Nothing had looked
+at a fade as a show makes it -- the preset's own transitions over their real lengths (a calm preset's floor of 8 or
+10 s), a scene's first seconds seen through the fade, the handover at the fade's end, the overlays and the photos
+changing beside it.
+
+**`Tools/fade_screen.py <preset>`** does.  It runs a copy of the preset that is no bench (its name does not start
+with "Test") and whose solos are shortened to 5..9 s, so that a fade comes every 17 s, as a video export with the
+scheduler's FADE lines and with `KALEIDO_KNOB_LOG` (a line per frame for every shader drawn: the frames each
+transition really ran -- a fade towards a scene whose program or model is still being built is parked at its start
+and begins up to 1.8 s of video after its FADE line).  Every frame of the clip is measured: a *jump* (the structure
+changes more than five times its neighbourhood's median, frames normalised as in `jump_screen.py`), a *level* step
+(the mean colour moves by more than 6 of 3 x 255 and five times its neighbourhood: a step in brightness, which the
+normalised frames cannot see) and a *flicker* frame, and each hit is placed: at a fade's first or last frame,
+inside the fade, within 3 s after it, or in a solo.  Beside the single hits it prints the mean of all fades around
+their first and their last frame.  Twenty minutes each of SpaceAmbient (65 fades) and Ambient (71), the same seed
+before and after; the runs lie in `.screen/jumps/Show<preset>/`.  The 217 transition shaders themselves had passed
+`PresetEditor --transcheck` (end points, jump) before and do now; what follows is what the engine and the scenes do
+around them.
+
+**The exposure in a long fade.**  The auto exposure treats a scene fade as a cut: from the fade's first frame it
+measures the incoming scene alone, with a measurement that follows in 0.3 s and a gain that travels at 2 to 2.5 a
+second -- it has arrived after half a second, inside a fade of 0.8 s, where everything changes anyway.  In a calm
+preset the same half second falls on the first moments of a fade of 8 to 10 s, with the outgoing scene still
+filling the frame: its brightness halved or doubled in a dozen frames (36 -> 17 and 63 -> 120 of 255 in the pilot,
+the gain 1.77 -> 0.85 in 0.4 s), and at the fade's end the snap of the measurement and the fast tail moved the
+picture once more (41 -> 54 in four frames).  In SpaceAmbient the frame's brightness changed within 0.4 s of a
+fade's start by a median of 36 % (41 of 63 fades by more than a quarter), in Ambient by 28 % (36 of 69).  Now a
+fade of 4 s or more is no cut (`PresentPass::Inputs::fadeSecs`, `fadeLeft`): the measurement keeps its standing
+pace (1.75 s), the gain its standing rates (0.9 up, 2.0 down), the end-of-fade snap is off, and each frame the gain
+takes `dt / left` of the distance to where it wants to be (`fadeGlide` in Engine/CfxHistogram.comp), so it arrives
+with the fade's end; up to 1.5 s everything is as before, in between the two are blended.  The exposure's own log
+(`KALEIDO_EXPOSURE_DEBUG`) shows the gain walk from 1.57 to 1.80 over the eight seconds of a fade where it used to
+jump.  After: 12 % in SpaceAmbient (13 of 63 over a quarter) and 11 % in Ambient (6 of 69) -- what the
+picture does anyway: the same number taken in the middle of a solo is 9 % in both presets (8 of 53 and 6 of 66 over
+a quarter), in the middle of a fade 12 and 10 %.  At a fade's end it was and is 8 to 9 %.
+
+**Light shafts.**  The shafts through a photo's depth (`depthRaysP`, Engine/Present.frag) took the active scene's
+knob whatever the fade did, slewed at 1.2 a second: through a fade the outgoing scene's shafts lay at full strength
+over the incoming one, and at the fade's end the knob became the new scene's within a tenth of a second (a knob of
+0.14 in four frames) -- a step of the whole picture's brightness of 13 to 27 % at the end of every fade into a
+scene with the knob.  Now the outgoing scene's shafts fade with its share of the frame (gone when the depth they
+are cast through changes hands), and the incoming scene's rise over about three seconds.
+
+**Overlays that read the depth.**  The overlays' two colour inputs are the same finished frame and their
+`interpolation` is pinned at 1 since the transitions took the scenes' mixing over.  Eight overlays (FxEdgeInk,
+FxDepthFog, FxRimLight, FxSunShafts, FxAmbientOcclusion, FxDepthField, FxHeatShimmer, FxWiggle) also read the two
+scenes' depth and draw their effect once through each, mixed by `interpolation` -- so they drew through the
+outgoing scene's depth alone to the fade's last frame and took the incoming one's in one frame.  FxEdgeInk kept a
+jellyfish's outline and its wash at full strength for the whole fade into a 2D scene and dropped them at the end
+(a jump of 10 times the neighbourhood), and went from its luminance edges to its depth edges in one frame at the
+end of the fade towards the jellyfish.  An overlay whose source names `texDepth1`
+(`EffectShader::usesSceneDepth()`) now gets the scene fade's weight as `interpolation`.
+
+**The rig's frame.**  A 2D scene with a camera rig is copied through Engine/Rig2D.frag, and that copy stands in for
+the scene's frame as the overlays' and the transitions' input.  It was clamped to its edge where the scene's own
+frame is mirrored.  FxShroom reads at -uv: over a scene with a rig it showed one texel's colour on the whole frame
+for as long as that scene stood alone -- 5 and 13 s of a flat, flickering screen in the 20 minutes -- and flipped
+to the picture and back in one frame at the start and the end of every scene fade, where the transition's frame
+(mirrored) takes over.  The copy is mirrored now.
+
+**The photo from one slot.**  At the end of a photo's cross-fade the two slots change places in one frame.  A scene
+that reads `texture( tex0, ... )` instead of the mix shows the old photo to that frame and the new one from the
+next: ClothDrape's fabric did, in the middle of a scene fade, and with it 14 more (CrystalGrowth, FerroSpikes,
+Halftone, IceCrack, LiquidMetal, ShatterField, Snowfall, SpectrumFilter, Tonnetz, VoronoiShatter, HairCurtain,
+Magnetosphere, Skyburst, SpectroCanyon).  All read through both slots now; `Tools/check_photo_fade.py` (CI,
+release_check) flags a function that samples tex0 and names tex1 nowhere.  The bench seldom holds a photo's change
+in a scene's 25 s, so `jump_screen.py` had not met it.
+
+**A count from the sound.**  SubstrateCracks broke its loop at `depth = 4 + 3 * spread`: a whole level of the
+subdivision came or went in one frame whenever the sound's spread crossed a third (2.5 s into the Ambient show).
+The same form in ChairTilingZoom (the swell carries the division's depth over a whole number),
+FareyIdealTriangles (6 + int( 8 * spread ) steps of the reduction) and NestedWindowParallaxStack (windows by the
+spread); in each the deepest level now fades in by `w = clamp( depth - k, 0, 1 )` -- the state before it is kept
+and the result mixed.  (FareyIdealTriangles with its eight levels from the sixth on then followed every quick move
+of the spread: three frames at 26 times their neighbourhood in 21 s on the bench, where the whole steps had shown
+none at that place.  It has three levels from the eighth on: the early levels are large on screen, the deep ones a
+strip at the foot.)  MagneticPendulumBasins counted its magnets 3 + mod( floor( h ), 4 ): seven magnets fell
+back to three in one frame at every fourth change of the harmony; the count climbs to six and comes down again.
+
+**Rings on the beat's phase** (found through the one flicker frame HarmonicRings had left on the bench): its shock
+ring rode `audioBeatPhase * 1.35` at 0.4 of its strength to the end of the beat and stood in the centre one frame
+later.  With it BeatLattice, HelixTower, ParticleGalaxy and PlanetRings; each ring is gone before the wrap now,
+and `Tools/check_phase_bumps.py` (CI, release_check) looks for the form.  On the way: SpectrumArena's whole arena
+jumped most of a row upward on every downbeat and breathed with the bass, Halftone's screen of dots zoomed by a
+fifth with every kick, PlanetRings' plane heaved with the bass -- all on the swell now.
+
+**The depth transitions' marks.**  The seven Depth*.frag transitions order each scene by its depth against 25
+marks of the same frame.  A mark was one texel; under a scene of sprites it flipped between near and far from
+frame to frame, and with it a twenty-fifth of the order of every pixel (DepthWorldsMerge into MobiusOrbs: ten
+frames of flicker).  Each mark is the mean of four taps now (Tools/transgen/tgen.py and the seven shaders;
+Tools/transition_profile.tsv measured again, all seven soft as before).
+
+**The residues of (81) and (82).**  BismuthLabyrinth's two flicker frames were the kick's light at its peak: the
+envelope the shaders get rises and falls by at most 0.23 a frame, so its top is one frame wide, and squared that
+frame stood 0.41 of the pulse above both its neighbours (12 levels).  The pulse goes by the envelope itself now
+(0.23 of it, whatever the kick's height), ClothDrape's specular light by 1.2 instead of 2.2 of it.  (A first try
+cut the envelope at three quarters for a flat top: a full kick's top was three frames wide, a medium kick's peak
+steeper than before -- 18 flicker frames on the bench where there had been 2.)  MicroscopeLab_004's stepping
+(J 0.65) is the encoder's: the clip's frames are IBBBP..., and the frame change by the type of the later frame is
+P 0.038, B 0.052, I 0.102 -- a period of four locked to the stream, not to the scene.
+
+**After.**  The two shows again, the same seed (the runs numbered 3):
+
+    SpaceAmbient, 65 fades          before   after        Ambient, 71 fades              before   after
+    jump frames                          7       2        jump frames                         2       0
+      at a fade's first / last frame     5       0        flicker frames                      3       1
+    flicker frames                      15       4        brightness within 0.4 s of a fade's start
+      FxShroom's flat screen            13       0          median                         28 %    11 %
+    brightness within 0.4 s of a fade's start               fades over a quarter        36 / 69  6 / 69
+      median                          36 %    12 %        ... in the middle of a solo       9 %     9 %
+      fades over a quarter         41 / 63 13 / 63
+    ... in the middle of a solo       11 %     9 %
+
+The two jump frames left in SpaceAmbient are 5.1 and 5.5 times their neighbourhood against a threshold of 5, the
+flicker frames 15 to 20 against 15; no knob and no clock moves at them in the per-frame log.  The shows are not the
+same frame for frame from run to run (programs that are still being built come in a few frames earlier or later),
+so two of the four flicker frames are new against the run before.  The 27 changed scenes on the bench
+(`jump_screen.py Fix6`, then the last three again): HarmonicRings, BismuthLabyrinth and ClothDrape without a
+flicker frame, SubstrateCracks, ChairTilingZoom, FareyIdealTriangles, NestedWindowParallaxStack and
+MagneticPendulumBasins without a jump.  Magnetosphere shows 5 jump frames at 5 to 8 (its field lines' light on the
+kick in a frame that is mostly black; 6 in the first SpaceAmbient screening, 0 at other places in the music),
+Snowfall 2 at 5.4.  BeatLattice (27 to 61), SpectrumFilter (33) and ShatterField (11) show flicker frames: they
+were in the list for their photo lookup and met the flicker column for the first time -- the catalogue outside the
+labs has not been measured with it ((82)).  BeatLattice's and ShatterField's are the beat's light; SpectrumFilter
+rewrites the photo's structure by the spectrum of each frame and is in the Ambient preset, where the spectrum's
+rise is limited and the bench's is not: not measured there, open.  The cue self test passes (217), the shader
+check and the static checks are clean.
+
+**What a show's measurement does not cover.**  One seed and twenty minutes a preset: 65 and 71 fades of the 93
+transitions each preset holds, and the scenes the roll brought.  The music is the screening's (dance tracks, a beat
+throughout); with it every fade is the floor's length, none the 22..45 s of the preset's own fade time.  The level
+steps inside the fades that remain are the scenes' own light on the kick, as in a solo -- read on the ten largest,
+not on all.  And the export differs from the live show in one thing found on the way: at a track's boundary it asks
+for a cut as a key press does (0.8 s, `requestSceneChange()`), where the live show takes a new song as a natural
+change with the preset's fade; the two cuts in each run are that.  A music's own stop and drop still dims and
+slams the picture back (two of the remaining steps at a fade's end in Ambient were exactly that, by the log).

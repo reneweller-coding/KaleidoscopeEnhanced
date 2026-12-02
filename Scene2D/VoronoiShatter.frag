@@ -188,7 +188,9 @@ void main()
     // with plausible content instead of clamping to a smear of edge pixels.
     vec2 muv = abs( fract( suv * 0.5 ) * 2.0 - 1.0 );
 
-    vec3 col = texture( tex0, muv ).rgb;
+    // through both photo slots: read from tex0 alone, the photo changed in one frame at its cross-fade's end
+    // (02.12.2026, Tools/check_photo_fade.py)
+    vec3 col = img( muv );
 
     // Shade each shard by its own tilt, so the field reads as solid pieces
     // catching light rather than as a flat collage.

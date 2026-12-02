@@ -598,6 +598,50 @@ ChordRailwaySwitches (02.12.2026). `python Tools/check_next_step.py`
 (CI) meldet jeden neuen Fall; Aufrufe, die keine Uebergabe sind (eine
 stetige Funktion, eine Kennung), stehen dort in KNOWN mit Begruendung.
 
+### V7i — Was erst die Show zeigt: Fotoplaetze, Ebenenzahl, Taktring
+
+```glsl
+vec3 fabric = texture( tex0, uv ).rgb;                 // FALSCH - das Foto springt am Ende seiner Ueberblendung
+vec3 fabric = img( uv );                               // richtig - beide Plaetze, mit interpolation gemischt
+
+if ( float( k ) >= depth ) break;                      // FALSCH, wenn depth an einem Audiowert haengt:
+                                                       //   die ganze Ebene kommt und geht in einem Bild
+float w = clamp( depth - float( k ), 0.0, 1.0 );       // richtig - die tiefste Ebene blendet ein:
+if ( w <= 0.0 ) break;                                 //   ihr Riss waechst mit w, ihre Farbe mischt vom Elternfeld
+
+float ring = exp( -abs( r - audioBeatPhase * 1.35 ) * 22.0 ) * audioKick;   // FALSCH - steht aussen und im
+                                                                            //   naechsten Bild in der Mitte
+ring *= 1.0 - smoothstep( 0.55, 0.92, audioBeatPhase );                     // richtig - am Umbruch ist er weg
+```
+
+Drei Formen, die der Pruefstand (25 s je Szene, `Tools/jump_screen.py`) fast nie
+trifft und die erst eine laufende Show zeigt (`Tools/fade_screen.py <Preset>`,
+02.12.2026):
+
+- **Foto nur aus tex0.** Die Fotos wechseln per Ueberblendung; an ihrem Ende
+  tauschen die beiden Plaetze in EINEM Bild (tex0 ist dann das neue Foto,
+  `interpolation` wieder 1). Wer die Mischung liest, merkt davon nichts; wer
+  tex0 allein liest, zeigt bis zum letzten Bild das alte Foto und im naechsten
+  das neue. 15 Szenen taten das (ClothDrape mitten in einer Szenenblende).
+  `python Tools/check_photo_fade.py` (CI) meldet jede Funktion, die tex0
+  abtastet und tex1 nicht nennt.
+- **Eine Anzahl aus einem Audiowert.** Unterteilungstiefe, Fensterzahl,
+  Iterationen: als ganze Zahl springt bei jeder Schwelle das ganze Bild
+  (SubstrateCracks bei Klangbreite 1/3, ChairTilingZoom mit dem Swell,
+  FareyIdealTriangles, NestedWindowParallaxStack). Die letzte Ebene bekommt ein
+  Gewicht `w = clamp( depth - k, 0, 1 )`: der Zustand davor wird gemerkt und
+  das Ergebnis mit `w` gemischt. Ein Zaehler, der zurueckspringt (3 + mod( n, 4 )),
+  laeuft als Dreieck hin und zurueck (MagneticPendulumBasins).
+- **Ein Ring auf der Taktphase** ist V7e: am Umbruch muss er weg sein.
+  `python Tools/check_phase_bumps.py` (CI) sucht die Form `exp( ... Phase ... )`
+  ohne Fenster auf der Phase.
+
+Fuer Overlays (`FX/`): Wer die Tiefe liest, zeichnet seinen Effekt EINMAL JE
+SZENE (texDepth0 mit depthValid.x, texDepth1 mit depthValid.y) und mischt beide
+mit `interpolation` -- die Engine gibt Tiefen-Overlays waehrend einer
+Szenenblende deren Gewicht (sonst 1.0). Nur texDepth0 zu lesen heisst: die
+Kontur der alten Szene steht bis zum letzten Bild der Blende voll im Bild.
+
 Pruefwerkzeug fuer V7c/V7d/V8e: `python Tools/shake_scan.py` (ganzer Katalog) oder `--files a.frag b.vert` (vor dem Commit). Kategorien FRAME/SHAKE/HULL/STEP/PIXEL; jeden Treffer lesen.
 
 ### V8 — Registrierung
@@ -836,6 +880,10 @@ Szene:
 - **FX-Overlay** (`FX/`, `<CombineShader>`): läuft DAUERHAFT über der
   fertigen Szene, `interpolation` ist fest 1.0, tex0 und tex1 zeigen
   dasselbe Bild. Darf permanent färben/verzerren — das ist sein Zweck.
+  Ausnahme seit 02.12.2026: ein Overlay, das `texDepth1` nennt, bekommt
+  während einer Szenenblende deren Gewicht als `interpolation` und mischt
+  damit seine beiden Tiefen-Schichten (V7i). Liest ein Overlay außerhalb
+  0..1, findet es das Bild gespiegelt (mit und ohne Kamerafahrt der Szene).
 - **Übergang** (`Transitions/`, `<TransitionShader>`): läuft NUR während
   einer Szenen-Überblendung. `interpolation` läuft von 1 (alte Szene,
   tex0) nach 0 (neue Szene, tex1).

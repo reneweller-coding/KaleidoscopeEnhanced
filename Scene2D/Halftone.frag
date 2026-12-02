@@ -43,6 +43,7 @@ uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioBeat;      ///< Beat envelope, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioSubBass;   ///< Sub-bass band level, 0..1.
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
@@ -89,6 +90,18 @@ float screenDot( vec2 p, float ang, float value, float freq )
     return smoothstep( r + aa, r - aa, d );
 }
 
+/**  The photo at a coordinate: the cross-fade of tex0 and tex1.
+ *
+ * @param uv  Coordinate in the photo, 0..1. (in)
+ *
+ * @return
+ *   The cross-faded photo colour (RGB).
+ **/
+vec3 img( vec2 uv )
+{
+    return ( interpolation * texture( tex0, uv ) + ( 1.0 - interpolation ) * texture( tex1, uv ) ).rgb;
+}
+
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
@@ -96,21 +109,26 @@ void main()
     float aspect = resolution.x / max( resolution.y, 1.0 );
     vec2  p = vec2( uv.x * aspect, uv.y );
 
-    // Screen frequency in dots across the frame; the kick coarsens it briefly,
-    // the way a press dropping to a coarser screen would.
-    float freq = ( 36.0 + 150.0 * dotP ) * ( 1.0 - 0.22 * audioKick );
+    // Screen frequency in dots across the frame; the swell coarsens it, the way a
+    // press dropping to a coarser screen would.  (On the kick, until 02.12.2026,
+    // the whole screen of dots zoomed by a fifth with every beat, and the plates
+    // below slid with it: nothing of the frame on fast audio.)
+    float sw = clamp( audioSwell, 0.0, 1.0 );
+    float freq = ( 36.0 + 150.0 * dotP ) * ( 1.0 - 0.22 * sw );
 
-    // Misregistration: the plates drift apart on the beat, which is the single
-    // most recognisable failure mode of colour printing.
-    float slip = slipP * ( 0.0016 + 0.010 * audioKick + 0.004 * audioSubBass );
+    // Misregistration: the plates drift apart as the music swells, which is the
+    // single most recognisable failure mode of colour printing.
+    float slip = slipP * ( 0.0016 + 0.014 * sw );
     vec2  s1 = vec2( slip, 0.0 );
     vec2  s2 = vec2( -slip * 0.6, slip * 0.8 );
     vec2  s3 = vec2( slip * 0.3, -slip * 0.9 );
 
-    vec3 rgb_c = texture( tex0, uv + s1 ).rgb;
-    vec3 rgb_m = texture( tex0, uv + s2 ).rgb;
-    vec3 rgb_y = texture( tex0, uv + s3 ).rgb;
-    vec3 rgb_k = texture( tex0, uv ).rgb;
+    // through both photo slots: read from tex0 alone, the photo changed in one frame at its cross-fade's end
+    // (02.12.2026, Tools/check_photo_fade.py)
+    vec3 rgb_c = img( uv + s1 );
+    vec3 rgb_m = img( uv + s2 );
+    vec3 rgb_y = img( uv + s3 );
+    vec3 rgb_k = img( uv );
 
     // RGB -> CMYK.  K is pulled out first (under-colour removal), which is what
     // gives print its deep blacks instead of a muddy three-ink overlap.
