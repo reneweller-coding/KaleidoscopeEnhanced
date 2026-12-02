@@ -687,6 +687,14 @@ public:
      * 1 the chain passes run on a coarser grid and the lab's last pass reads them bilinearly (not across seams).
      **/
     static float M_ChainScale;
+    /** The drawing preset's floor on scene fades (timeSceneFadeMin, seconds; 0 = not a calm preset), set every frame by
+     * the pipeline that draws (each preset has its own pipeline, so not where the preset is read).
+     * A walking chain lab in a calm preset changes like the scenes around it: every stage fade at least this long, never
+     * hurried past the music's normal speed, and no turn on a drop (02.12.2026: in Ambient and SpaceAmbient the labs,
+     * 35-40 % of the screen time, swapped their whole map in 4 s on every section and in 1.5 s on a drop, up to 2.5
+     * times faster still -- the "abrupt transitions" the user saw, while every scene fade kept its 8 s).
+     **/
+    static float M_CalmFadeMin;
     /** Supersampling of the sparkling chain classes (ini "chainSupersample", KALEIDO_CHAIN_SS=0 off): their chain
      * passes run on a doubled grid and the last pass averages four photo samples; only at chainScale 1.
      **/

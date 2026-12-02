@@ -504,7 +504,7 @@ void finish( vec3 col )
 void main()
 {
     vec2  p = screenP();
-    float prog = audioPhrasePos > 0.001 ? audioPhrasePos : fract( sceneTime / 16.0 );
+    float prog = audioPhrasePos;
     float phr = floor( sceneTime / 16.0 );
     vec2  uv = p * 0.7 + 0.5;
     vec3  photo = imgLod( uv, 0.4 );

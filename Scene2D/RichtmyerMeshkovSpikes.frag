@@ -507,7 +507,7 @@ void finish( vec3 col )
 void main()
 {
     vec2  p = screenP();
-    float prog = audioPhrasePos > 0.001 ? audioPhrasePos : fract( sceneTime / 16.0 );
+    float prog = audioPhrasePos;
     float layers = 3.0 + 3.0 * clamp( layersP, 0.0, 1.0 );
     // the shock: a front that crosses the frame in the first fifth of the phrase
     float sweep = prog / 0.2;

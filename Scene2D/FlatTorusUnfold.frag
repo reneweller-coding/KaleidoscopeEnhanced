@@ -11,6 +11,8 @@
  *  closes again from the other side.
  *
  *  The photo lies on it flat and undistorted in its own coordinates, with a square grid that shows how it is glued.
+ *  Near the eye the sheet is glass: a wall that sweeps through the camera thins out as it comes and fades in as it
+ *  leaves, so the passage is no cut.
  *
  *  Audio Reactivity (structure, not only light):
  *    audioPhrasePos  -> one full turn in four dimensions each phrase (continuous)
@@ -522,52 +524,85 @@ float torusD( vec3 x, vec2 rot, float th )
     return ( abs( a - 0.7853982 ) - th ) * 0.5 * ( 1.0 + r2 ) * 0.8;
 }
 
+/**  The sheet's colour where a ray meets it.
+ *
+ * @param x     The place on the sheet. (in)
+ * @param rd    The ray's direction. (in)
+ * @param t     The distance along the ray (widens the normal's stencil). (in)
+ * @param rot   The two turns in four dimensions. (in)
+ * @param th    The sheet's half thickness (as an angle). (in)
+ * @param tone  The palette colour of this moment. (in)
+ *
+ * @return
+ *   The lit colour: the photo flat in the torus' own coordinates, the grid over it.
+ **/
+vec3 sheetColour( vec3 x, vec3 rd, float t, vec2 rot, float th, vec3 tone )
+{
+    vec2  e = vec2( 0.002 * ( 1.0 + 0.3 * t ), 0.0 );
+    vec3  n = normalize( vec3( torusD( x + e.xyy, rot, th ) - torusD( x - e.xyy, rot, th ),
+                               torusD( x + e.yxy, rot, th ) - torusD( x - e.yxy, rot, th ),
+                               torusD( x + e.yyx, rot, th ) - torusD( x - e.yyx, rot, th ) ) );
+    torusD( x, rot, th ); // the angles of the place itself (the stencil above left a neighbour's)
+    vec2  ang = gTh;
+    vec3  photo = imgLod( mirrorUV( ang / 3.14159265 ), 0.4 );
+    float cells = floor( 3.0 + 6.0 * clamp( gridP, 0.0, 1.0 ) );
+    vec2  gq = abs( fract( ang * cells / 6.2831853 + 0.5 ) - 0.5 );
+    float grid = 1.0 - smoothstep( 0.0, 0.04, min( gq.x, gq.y ) );
+    float diff = 0.3 + 0.7 * abs( dot( n, normalize( vec3( 0.4, 0.8, 0.3 ) ) ) );
+    float head = abs( dot( n, rd ) );
+    vec3  c = mix( tone * 1.2, photo * 1.35, 0.45 + 0.45 * clamp( photoP, 0.0, 1.0 ) ) * ( 0.5 * diff + 0.5 * head );
+    return mix( c, mix( tone, vec3( 1.0 ), 0.5 ) * ( 0.4 + 0.8 * clamp( audioKick, 0.0, 1.0 ) ), grid * 0.6 );
+}
+
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
     vec2  p = screenP();
-    float prog = audioPhrasePos > 0.001 ? audioPhrasePos : fract( sceneTime / 16.0 );
+    float prog = audioPhrasePos;
     vec2  rot = vec2( 6.2831853 * prog, 0.02 * audioPhase + 0.03 * sceneTime );
     float th = 0.01 + 0.015 * clamp( thickP, 0.0, 1.0 );
     float ya = 0.03 * sceneTime, pa = 0.4 * sin( 0.021 * sceneTime );
     vec3  ro = 5.2 * vec3( cos( pa ) * sin( ya ), sin( pa ), cos( pa ) * cos( ya ) );
     vec3  fw = normalize( -ro ), rt = normalize( cross( vec3( 0.0, 1.0, 0.0 ), fw ) ), up = cross( fw, rt );
     vec3  rd = normalize( fw * 1.7 + rt * p.x + up * p.y );
-    float side = torusD( ro, rot, th ) < 0.0 ? -1.0 : 1.0; // inside the sheet: march to its wall
+    vec3  tone = imgPalette( 0.4 + 0.03 * audioPhase );
+    vec3  bg = imgLod( p * 0.3 + 0.5, 3.5 ) * 0.14 + tone * 0.04;
+    // The torus opens to infinity once a turn, so its wall sweeps through the camera -- every few seconds, and
+    // until 02.12.2026 the whole picture changed in that one frame (the wall arrives from behind as often as from
+    // ahead).  Now a wall is glass near the eye: its opacity grows with the distance over the first three units, and
+    // the ray goes on through it to what lies behind.  A wall coming closer thins out and is gone when it passes; one
+    // that has passed fades in as it leaves.  The torus at its usual distance (2.8 units and more) stays solid.
+    float side = torusD( ro, rot, th ) < 0.0 ? -1.0 : 1.0; // inside the sheet: the first crossing leads out of it
     float t = 0.0;
-    bool  hit = false;
-    for ( int i = 0; i < 100; ++i )
+    float seen = 0.0; // the opacity gathered along the ray
+    vec3  col = vec3( 0.0 );
+    for ( int i = 0; i < 150; ++i )
     {
+        float eps = 0.0008 * ( 1.0 + t );
         float d = side * torusD( ro + rd * t, rot, th );
-        if ( d < 0.0008 * ( 1.0 + t ) )
+        if ( d < eps )
         {
-            hit = true;
-            break;
+            if ( side > 0.0 ) // a face seen from outside
+            {
+                // solid from three units on; gone before the far cut (it used to end at a quarter of its light)
+                float a = smoothstep( 0.0, 3.0, t ) * smoothstep( 30.0, 20.0, t );
+                if ( a > 0.002 )
+                {
+                    vec3 c = sheetColour( ro + rd * t, rd, t, rot, th, tone );
+                    c = mix( bg, c, exp( -0.05 * max( t - 2.0, 0.0 ) ) );
+                    col += ( 1.0 - seen ) * a * c;
+                    seen += ( 1.0 - seen ) * a;
+                    if ( seen > 0.995 )
+                        break;
+                }
+            }
+            side = -side; // through the face: on inside the wall, or out of it
+            t += 2.5 * eps;
+            continue;
         }
         t += d;
         if ( t > 30.0 )
             break;
     }
-    vec3 tone = imgPalette( 0.4 + 0.03 * audioPhase );
-    vec3 bg = imgLod( p * 0.3 + 0.5, 3.5 ) * 0.14 + tone * 0.04;
-    vec3 col = bg;
-    if ( hit )
-    {
-        vec3  x = ro + rd * t;
-        vec2  ang = gTh;
-        vec2  e = vec2( 0.002 * ( 1.0 + 0.3 * t ), 0.0 );
-        vec3  n = normalize( vec3( torusD( x + e.xyy, rot, th ) - torusD( x - e.xyy, rot, th ),
-                                   torusD( x + e.yxy, rot, th ) - torusD( x - e.yxy, rot, th ),
-                                   torusD( x + e.yyx, rot, th ) - torusD( x - e.yyx, rot, th ) ) );
-        vec3  photo = imgLod( mirrorUV( ang / 3.14159265 ), 0.4 );
-        float cells = floor( 3.0 + 6.0 * clamp( gridP, 0.0, 1.0 ) );
-        vec2  gq = abs( fract( ang * cells / 6.2831853 + 0.5 ) - 0.5 );
-        float grid = 1.0 - smoothstep( 0.0, 0.04, min( gq.x, gq.y ) );
-        float diff = 0.3 + 0.7 * abs( dot( n, normalize( vec3( 0.4, 0.8, 0.3 ) ) ) );
-        float head = abs( dot( n, rd ) );
-        vec3 c = mix( tone * 1.2, photo * 1.35, 0.45 + 0.45 * clamp( photoP, 0.0, 1.0 ) ) * ( 0.5 * diff + 0.5 * head );
-        c = mix( c, mix( tone, vec3( 1.0 ), 0.5 ) * ( 0.4 + 0.8 * clamp( audioKick, 0.0, 1.0 ) ), grid * 0.6 );
-        col = mix( bg, c, exp( -0.05 * max( t - 2.0, 0.0 ) ) );
-    }
-    finish( col );
+    finish( col + ( 1.0 - seen ) * bg );
 }

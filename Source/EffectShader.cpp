@@ -226,6 +226,7 @@ bool                          EffectShader::M_Headless = false;
 bool                          EffectShader::M_ExprLog = qEnvironmentVariableIsSet( "KALEIDO_EXPR_LOG" );
 int                           EffectShader::M_ExprCompiled = 0;
 float                         EffectShader::M_ChainScale = 1.f;
+float                         EffectShader::M_CalmFadeMin = 0.f;
 bool                          EffectShader::M_ChainSS = true;
 float                         EffectShader::M_FreezeTime = -1.f;
 bool                          EffectShader::M_Frozen = false;
@@ -1853,6 +1854,7 @@ void EffectShader::startWalk( int s, float target, float dur )
     const float bpm = 40.f + 160.f * m_lastAudioForBake.estimatedBPM;
     if ( m_lastAudioForBake.estimatedBPM > 0.01f && m_lastAudioForBake.rhythmStrength > 0.35f )
         dur = floorf( dur * 2.f + 0.5f ) * 60.f / bpm; // beats at 120 BPM -> seconds now
+    dur = std::max( dur, M_CalmFadeMin ); // a calm preset: as long as its scene fades (the walk's rate stays <= 1)
     m_walk.fadeDur[s] = dur > 0.3f ? dur : 0.3f;
     m_walk.fading[s] = true;
     fprintf( stderr, "WALK %s stage %s: %.3f -> %.3f, %.1f s at music speed %.2f\n", fragmentName(), kWalkName[s],
@@ -1961,7 +1963,8 @@ void EffectShader::stepChainWalk( const AudioFeatures &audio )
     {
         // a build-up hurries the walk toward the drop
         float r = 0.35f + 0.9f * m_walk.energyFast + 1.2f * m_walk.fluxS + 0.8f * f.buildUp;
-        m_walk.rate = r < 0.25f ? 0.25f : ( r > 2.5f ? 2.5f : r );
+        const float top = M_CalmFadeMin > 0.f ? 1.f : 2.5f; // a calm preset: a burst never hurries a fade
+        m_walk.rate = r < 0.25f ? 0.25f : ( r > top ? top : r );
     }
     std::uniform_real_distribution<float> uni( 0.f, 1.f );
     // A target on the calm..energetic scale of the classes, with some spread.
@@ -2090,7 +2093,10 @@ void EffectShader::stepChainWalk( const AudioFeatures &audio )
         if ( m_tiltALoc >= 0 )
             glUniform1f( m_tiltALoc, m_walk.tiltA );
     }
-    // 2. A drop: the frame, the warp and the look turn fast (about a bar).
+    // 2. A drop: the frame, the warp and the look turn fast (about a bar).  Not in a calm preset, which never snaps on
+    //    a drop (SceneScheduler: the same for the scene cut) -- ambient music fires the detector now and then.
+    if ( f.dropCount != m_walk.lastDrop && M_CalmFadeMin > 0.f )
+        m_walk.lastDrop = f.dropCount;
     if ( f.dropCount != m_walk.lastDrop )
     {
         m_walk.lastDrop = f.dropCount;

@@ -528,7 +528,7 @@ void main()
 {
     vec2  p = screenP();
     float r = length( p ), th = atan( p.y, p.x ) + 0.05 * audioPhase + 0.01 * sceneTime;
-    float prog = audioPhrasePos > 0.001 ? audioPhrasePos : fract( sceneTime / 16.0 );
+    float prog = audioPhrasePos;
     float hist = 0.15 + 0.35 * clamp( historyP, 0.0, 1.0 );
     // the present at the centre, earlier moments outward (the history wraps round the period)
     float t = 6.2831853 * ( prog - r * hist );

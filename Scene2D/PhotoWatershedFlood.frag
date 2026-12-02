@@ -503,7 +503,7 @@ void finish( vec3 col )
 void main()
 {
     vec2  p = screenP();
-    float prog = audioPhrasePos > 0.001 ? audioPhrasePos : fract( sceneTime / 16.0 );
+    float prog = audioPhrasePos;
     vec2  drift = 0.04 * vec2( sin( 0.014 * sceneTime + 0.01 * audioAdvance ), cos( 0.011 * sceneTime ) );
     vec2  uv = p * 0.5 + 0.5 + drift;
     float lod_b = 3.5 + 1.5 * clamp( basinP, 0.0, 1.0 );

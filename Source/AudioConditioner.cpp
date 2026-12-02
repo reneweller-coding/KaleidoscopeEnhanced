@@ -87,6 +87,31 @@ const char *AudioConditioner::firstNonFinite( const AudioFeatures &f )
     return nullptr;
 }
 
+/**  One step of a musical clock the shaders see: it runs at its rate and steers toward a target by its speed alone.
+ *
+ * @param show        The clock's phase, 0..1. (in)
+ * @param target      Where it should be, 0..1 (read only if hasTarget). (in)
+ * @param hasTarget   False: the clock runs at its rate and steers nowhere. (in)
+ * @param rate        Phases per second at the target's own pace (0: the clock stands). (in)
+ * @param gain        How hard it steers: the speed is 1 + gain x the phase error, clamped to 0.5 .. 2. (in)
+ * @param dt          Seconds since the last step. (in)
+ *
+ * @return
+ *   The new phase, 0..1: continuous, never backwards; a wrap only after a whole turn.
+ **/
+static float glideClock( float show, float target, bool hasTarget, float rate, float gain, float dt )
+{
+    float speed = 1.f;
+    if ( hasTarget )
+    {
+        float e = target - show;
+        e -= floorf( e + 0.5f ); // the shorter way round: -0.5 .. 0.5
+        speed = std::clamp( 1.f + gain * e, 0.5f, 2.f );
+    }
+    show += dt * rate * speed;
+    return show - floorf( show );
+}
+
 void AudioConditioner::reset()
 {
     // The members are many and all have their defaults in the class: a fresh object in this place is the reset.
@@ -455,12 +480,22 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     audio_fx.onsetHat = m_hatSmooth * gate * m_drumGate;
     audio_fx.beatPhase = phase_lead; // continuous (PLL + latency lead)
     audio_fx.swell = swell * gate;
-    // Bar phase with the same lead, kept continuous across the beat wrap
-    // by leading the raw bar position (not the wrapped phase).
+    // The bar and the phrase as the shaders see them (02.12.2026): clocks that steer toward the counted position by
+    // running faster or slower, never by a jump and never backwards (glideClock()).  The counts themselves jump: a
+    // downbeat resyncs the bar count (the bar ran back by up to half a bar 8 times in 90 s of Ironic), a drop
+    // re-anchors the phrase, a score cue rounds it -- and 164 shaders move geometry with the bar, 243 with the
+    // phrase (FlatTorusUnfold turns the whole torus once a phrase).  Bar target with the same lead as the beat.
+    // Where the tempo is not known the bar stands (as the beat does) and the phrase runs on at 120 BPM, the
+    // sixteen-second clock the shaders used to switch to; the scheduler keeps the counted grid (phraseSecsLeft).
     {
-        float bar_pos = static_cast<float>( m_barBeatHost ) + m_beatPhasePLL + ctx.latencyLead * rate_lead;
-        audio_fx.barPhase = ( bar_pos - floorf( bar_pos * 0.25f ) * 4.f ) * 0.25f;
-        audio_fx.phrasePos = m_phrasePos;
+        float       bar_pos = static_cast<float>( m_barBeatHost ) + m_beatPhasePLL + ctx.latencyLead * rate_lead;
+        const float bar_target = ( bar_pos - floorf( bar_pos * 0.25f ) * 4.f ) * 0.25f;
+        m_barShow = glideClock( m_barShow, bar_target, true, 0.25f * rate_lead * gate, 3.f, dt );
+        const bool tempo_known = audio.estimatedBPM > 0.004f;
+        m_phraseShow = glideClock( m_phraseShow, m_phrasePos, tempo_known,
+                                   ( tempo_known ? bpm_lead / 60.f : 2.f ) / 32.f * gate, 4.f, dt );
+        audio_fx.barPhase = m_barShow;
+        audio_fx.phrasePos = m_phraseShow;
         audio_fx.phraseSecsLeft = m_phraseSecsLeft;
     }
     audio_fx.overallLevel = m_audioLevelSmooth * gate;

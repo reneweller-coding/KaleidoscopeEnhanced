@@ -13853,3 +13853,38 @@ Now:
 
 A regression that makes such a scene black even with music still shows as newly black; one that makes a lit scene
 dark only in silence now shows as changed (its music frame against the old silent one).
+
+## 02.12.2026 (73): a night with the calm presets -- an installation without photos, clocks that jumped, a wall through the camera, labs in a hurry
+
+The user watched Ambient and SpaceAmbient and reported washed-out colour fields in scene after scene, a trembling,
+abrupt changes, and "permanent discontinuities" in FlatTorusUnfold.  Four causes, none of them the one first suspected.
+
+| what | cause | fix | measured |
+|---|---|---|---|
+| the same washed-out colour bands in every photo scene | the live installation (`dist\KaleidoscopeVisualizer`, also the staging folder) had no photos and no models since the release of 28.11.: `deploy.ps1` deleted the folder with all the user had in it, and every photo scene fell back to `RenderPipeline::fallbackImage()` | `deploy.ps1`: the installation's own files (`$userItems`: Images, Models, Presets, cache, ThumbCache, the settings, liked_rolls.tsv, bin\screenshots, replays, recordings, scene-cost.json, the log) wait in `dist\_keep_<package>` while the package is staged, zipped and compiled, and go back at the end or on an error (trap); going back never overwrites what the fresh package brings | mock folder: 8 cases pass (normal, failed, killed then a second run, first staging); the real post-build staging of 03:33: settings identical by SHA-1, 1,266 photos + maps, 191 model files, cache; the zip holds none of it |
+| the bar and the phrase as the shaders see them jumped | the counts jump by design (a downbeat resyncs the bar, a drop re-anchors the phrase, a score cue rounds it), and 57 shaders switched to a `sceneTime` clock for every frame a phase lay in [0, 0.001] (`audioX > 0.001 ? audioX : fract( sceneTime * k )`, from gen.py's RHY_LIB) | `AudioConditioner`: `glideClock()` -- barPhase and phrasePos steer toward the count by running 0.5..2 times as fast, never back, never by a jump; without a tempo the phrase runs at 16 s, in silence all stand.  The switch is gone from gen.py and the 57 shaders (135 places).  The scheduler keeps the counted grid (`phraseSecsLeft`) | 90 s of Ironic / of the structure track at 30 fps: bar backwards 8 / 4 -> 0 / 0, bar jumps 0 / 2 -> 0, largest bar step 0.49 / 0.48 -> 0.03 / 0.04 of a bar; phrase jumps 0 / 1 -> 0 |
+| FlatTorusUnfold: the whole picture changed in one frame every few seconds | not the clock: the torus opens to infinity once a turn, so its wall sweeps through the camera, from behind as often as from ahead | the march goes on through a wall near the eye: a face's opacity is `smoothstep( 0, 3, t )`, what lies behind shows through (and a face fades out before the far cut instead of ending at a quarter of its light) | frames that change more than 4 times as much as the 30 around them, same seed, 2,700 frames: 31 -> 2 (Ironic), 28 -> 5 (structure track); the rest are the probe preset fading the scene into itself and three quick but continuous passages |
+| "abrupt transitions" although no scene fade is shorter than 8 s | the walking chain labs (35-40 % of the screen time) did not know the preset is calm: a stage fade of 4 s on a section, 1.5-2 s on a drop, hurried up to 2.5 times by a burst | `EffectShader::M_CalmFadeMin` (the drawing pipeline's `timeSceneFadeMin`, set every frame -- every preset has its own pipeline, a value set where the preset is read is the last preset's): a stage fade at least that long, the walk's speed at most 1, no turn on a drop | ChainLab2D on the structure track, 90 s: shortest stage fade 1.5 -> 8.0 s, highest speed 1.43 -> 1.00, 15 -> 10 fades; without the attribute unchanged |
+
+Checks: self test 186 / 0, `check_schedule.py Ambient,SpaceAmbient 6` without violations (18 h: no cut, labs 35.2-41.7 %),
+`shadercheck.py --new HEAD` 56 files, 0 errors.
+
+Traps of the night:
+
+- **A build stages.**  `Kaleidoscope.vcxproj`'s post-build step runs `deploy.ps1`; the first build of the night took the
+  installation's settings and cache (rebuilt from the backup of 28.11. and what had been read that night).  Whatever a
+  build may touch has to be safe before the build, not before the release.
+- **The scene on screen is the last entry of `[history]/<preset>`** in the installation's ini (written when its fade
+  starts) -- enough to follow what the user is looking at without the remote.
+- **A one-scene probe preset fades the scene into itself** on a musical trigger (a fresh roll, a new `sceneTime`): two
+  of the remaining jump frames were that, not the shader.
+- **`Tools/frame_spikes.py <clip> ...`** (a frame's mean change against the median of the 30 around it) separates a cut from a quick
+  motion; the clocks' log (`KALEIDO_FEATURE_LOG`) did not show the torus' jumps, the picture did.
+
+Open:
+
+- The snapshots of the 57 scenes that lost the clock switch differ from the baseline `2026-11-27-evening` (at a frozen
+  phase of 0 they showed the `sceneTime` clock's picture); the next catalogue run rebases them.
+- Other scenes that rotate a body through the projection's pole or the camera may cut the same way; a screening of the
+  calm presets with `Tools/frame_spikes.py` would find them (not run).
+- The trembling the user saw is not identified; with photos back, to be asked again by scene name.

@@ -506,7 +506,7 @@ void finish( vec3 col )
 void main()
 {
     vec2  p = screenP();
-    float prog = audioPhrasePos > 0.001 ? audioPhrasePos : fract( sceneTime / 16.0 );
+    float prog = audioPhrasePos;
     // growth over the phrase, settling back in its last tenth
     float grow = smoothstep( 0.0, 0.7, prog ) * ( 1.0 - smoothstep( 0.9, 1.0, prog ) );
     float drive = 0.6 + 0.5 * clamp( audioLevel, 0.0, 1.0 ) + 0.5 * clamp( audioBuildUp, 0.0, 1.0 );

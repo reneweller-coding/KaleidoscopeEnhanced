@@ -78,45 +78,59 @@ function Test-Under([string]$path, [string]$dir) {
     $path -and $path.StartsWith($dir.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)
 }
 
-# The package folder is also the user's live installation: the optional photo and model packs unpacked into its
-# Images and Models folders are not ours to delete.  Until 02.12.2026 the staging deleted them with the folder, and the
+# The package folder is also the user's live installation, and what the user has in it is not ours to delete: the
+# optional photo and model packs unpacked into Images and Models, the settings, the caches, shots, recordings and logs
+# the program writes beside itself (SettingsFile::writablePath(): relative to bin\, the working directory), and presets
+# saved there.  Until 02.12.2026 the staging deleted all of it with the folder -- after the release of 28.11. the
 # installation showed every photo scene on the procedural fallback texture (the same washed-out colour bands in each)
-# and no 3D models.  Now they wait beside it in dist\_keep_<package> while the package is staged, zipped and compiled
-# into the installer (none of which may carry them) and go back at the end, also when a step fails.
-$keepDir  = Join-Path $distRoot "_keep_$pkgName"
-$keptDirs = @("Images", "Models")
-function Test-OnlyNote([string]$dir) {
-    -not (Get-ChildItem $dir -Force | Where-Object { $_.Name -notlike "LIESMICH-*" })
-}
-function Save-UserContent {
-    foreach ($d in $keptDirs) {
-        $from = Join-Path $pkgDir $d
-        $to = Join-Path $keepDir $d
-        if (Test-Path $to) {
-            # left by a run that failed before its restore: that copy is the user's
-            Info "kept $d from an earlier run waits in $to"
-            continue
-        }
-        if ((Test-Path $from) -and -not (Test-OnlyNote $from)) {
-            New-Item -ItemType Directory -Force -Path $keepDir | Out-Null
-            Move-Item $from $to
-            Info "the installation's $d waits in $to while the package is built"
-        }
+# and no 3D models, and the post-build staging of 02.12. took the settings and the cache.  Now these wait beside the
+# package in dist\_keep_<package> while it is staged, zipped and compiled into the installer (none of which may carry
+# them) and go back at the end, also when a step fails (the trap below step 1).  Going back never overwrites: a file
+# the fresh package brings itself stays (a shipped preset, the notes in Images and Models), the kept one is dropped.
+$keepDir   = Join-Path $distRoot "_keep_$pkgName"
+$userItems = @("Images", "Models", "Presets", "cache", "ThumbCache", "kaleidoscope_settings.ini", "liked_rolls.tsv",
+               "bin\screenshots", "bin\replays", "bin\recordings", "bin\scene-cost.json", "bin\kaleidoscope.log")
+function Merge-Back([string]$from, [string]$to) {
+    if (-not (Test-Path -LiteralPath $to)) {
+        New-Item -ItemType Directory -Force -Path (Split-Path $to -Parent) | Out-Null
+        Move-Item -LiteralPath $from -Destination $to
+        return
     }
+    if (Test-Path -LiteralPath $from -PathType Leaf) {
+        Remove-Item -LiteralPath $from -Force   # the fresh package has this file: its copy stays
+        return
+    }
+    Get-ChildItem -LiteralPath $from -Force | ForEach-Object { Merge-Back $_.FullName (Join-Path $to $_.Name) }
+    if (-not (Get-ChildItem -LiteralPath $from -Force)) { Remove-Item -LiteralPath $from -Force }
 }
 function Restore-UserContent {
-    foreach ($d in $keptDirs) {
-        $from = Join-Path $keepDir $d
-        if (-not (Test-Path $from)) { continue }
-        $to = Join-Path $pkgDir $d
-        New-Item -ItemType Directory -Force -Path $to | Out-Null
-        # everything but the old note goes back; the freshly written note stays
-        Get-ChildItem $from -Force | Where-Object { $_.Name -notlike "LIESMICH-*" } |
-            ForEach-Object { Move-Item $_.FullName (Join-Path $to $_.Name) }
-        if (Test-OnlyNote $from) { Remove-Item $from -Recurse -Force }
-        Info "the installation's $d is back in $to"
+    if (-not (Test-Path -LiteralPath $keepDir)) { return }
+    $keptPresets = Join-Path $keepDir "Presets"
+    if (Test-Path -LiteralPath $keptPresets) {
+        $own = @(Get-ChildItem -LiteralPath $keptPresets -File |
+                 Where-Object { -not (Test-Path -LiteralPath (Join-Path $pkgDir "Presets\$($_.Name)")) })
+        if ($own.Count) { Info "presets of the installation that are not part of the package stay: $($own.Name -join ', ')" }
     }
-    if ((Test-Path $keepDir) -and -not (Get-ChildItem $keepDir -Force)) { Remove-Item $keepDir -Force }
+    foreach ($i in $userItems) {
+        $from = Join-Path $keepDir $i
+        if (Test-Path -LiteralPath $from) { Merge-Back $from (Join-Path $pkgDir $i) }
+    }
+    $binKept = Join-Path $keepDir "bin"
+    if ((Test-Path -LiteralPath $binKept) -and -not (Get-ChildItem -LiteralPath $binKept -Force)) { Remove-Item -LiteralPath $binKept -Force }
+    if (-not (Get-ChildItem -LiteralPath $keepDir -Force)) { Remove-Item -LiteralPath $keepDir -Force }
+    Info "the installation's own files (photos, models, settings, caches, presets) are back in $pkgDir"
+}
+function Save-UserContent {
+    # Left by a run that ended before its restore: first back into the folder, then everything aside again.
+    if (Test-Path -LiteralPath $keepDir) { Restore-UserContent }
+    foreach ($i in $userItems) {
+        $from = Join-Path $pkgDir $i
+        if (-not (Test-Path -LiteralPath $from)) { continue }
+        $to = Join-Path $keepDir $i
+        New-Item -ItemType Directory -Force -Path (Split-Path $to -Parent) | Out-Null
+        Move-Item -LiteralPath $from -Destination $to
+    }
+    if (Test-Path -LiteralPath $keepDir) { Info "the installation's own files wait in $keepDir while the package is built" }
 }
 
 # --- 0. optional build -------------------------------------------------------

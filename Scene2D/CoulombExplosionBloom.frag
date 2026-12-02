@@ -523,7 +523,7 @@ float radiusNow( float r0 )
 void main()
 {
     vec2  p = screenP();
-    float prog = audioPhrasePos > 0.001 ? audioPhrasePos : fract( sceneTime / 16.0 );
+    float prog = audioPhrasePos;
     gSig = 0.06 + 0.05 * clamp( spreadP, 0.0, 1.0 );
     gKick = 0.7 + 0.8 * clamp( audioSwell, 0.0, 1.0 );
     gTau = 3.2 * prog;

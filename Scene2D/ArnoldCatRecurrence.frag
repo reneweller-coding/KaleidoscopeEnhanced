@@ -522,7 +522,7 @@ void main()
     float n = g == 0 ? 89.0 : ( g == 1 ? 144.0 : 377.0 );
     float period = g == 0 ? 22.0 : ( g == 1 ? 12.0 : 14.0 );
     // the progress through the period: the phrase position, or a 16-second clock when the music gives none
-    float prog = audioPhrasePos > 0.001 ? audioPhrasePos : fract( sceneTime / 16.0 );
+    float prog = audioPhrasePos;
     float t = prog * period;
     float steps = floor( t ), f = fract( t );
     // the screen shows the torus (one unit high) a few times across

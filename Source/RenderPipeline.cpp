@@ -2682,6 +2682,8 @@ void RenderPipeline::applyTransportModifiers( const AudioFeatures &audio, float 
     }
     EffectShader::M_Frozen = M_Freeze || freezeTime() >= 0.f; // the walk and the 3D flight never move in a comparison
                                                               // run
+    // Every preset has its own pipeline (GLwidget builds them all at the start): the one that draws says how calm.
+    EffectShader::M_CalmFadeMin = m_scheduler.sceneFadeMin();
     EffectShader::M_FreezeTime = freezeTime();
     // the fixed frames step the scenes' own fields too (stepState()): 1/120 s each, 0 while waiting for programs
     EffectShader::M_FixedDt = freezeTime() >= 0.f && !M_Freeze ? timeSinceLastFrameSec : -1.f;

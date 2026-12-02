@@ -573,7 +573,7 @@ vec2 monogenic( vec2 uv, float k, bool second )
 void main()
 {
     vec2  p = screenP();
-    float prog = audioPhrasePos > 0.001 ? audioPhrasePos : fract( sceneTime / 16.0 );
+    float prog = audioPhrasePos;
     float m = 0.5 - 0.5 * cos( 6.2831853 * prog ); // over and back once a phrase
     vec2  drift = 0.05 * vec2( sin( 0.019 * sceneTime + 0.01 * audioAdvance ), cos( 0.016 * sceneTime ) );
     vec2  uv_a = 0.5 + p * 0.5 + drift;

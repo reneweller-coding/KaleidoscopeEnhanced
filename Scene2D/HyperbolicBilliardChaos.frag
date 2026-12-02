@@ -632,7 +632,7 @@ void main()
 {
     vec2 p = screenP();
     // the table mirrored across the frame: the stadium's box is 4 x 2, the Sinai square 2 x 2
-    float prog = audioPhrasePos > 0.001 ? audioPhrasePos : fract( sceneTime / 16.0 );
+    float prog = audioPhrasePos;
     float nb = ( 2.0 + 10.0 * clamp( bouncesP, 0.0, 1.0 ) ) * sin( 3.14159265 * prog );
     float ang = 0.15 * audioPhase + 0.05 * sceneTime;
     vec2  d = vec2( cos( ang ), sin( ang ) );

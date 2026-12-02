@@ -511,32 +511,32 @@ void finish( vec3 col )
 
 
 // ---- the beat, the bar and the phrase as clocks ----
-/**  The position inside the beat, 0..1 (a steady two-beats-a-second clock where the tempo is not known).
+/**  The position inside the beat, 0..1 (it stands where the tempo is not known).
  *
  * @return
  *   The phase; use it only through periodic functions, it wraps once a beat.
  **/
 float rhyBeat()
 {
-    return audioBeatPhase > 0.001 ? audioBeatPhase : fract( sceneTime * 2.0 );
+    return audioBeatPhase;
 }
-/**  The position inside the bar (four beats), 0..1 (a two-second clock where the tempo is not known).
+/**  The position inside the bar (four beats), 0..1, continuous (it stands where the tempo is not known).
  *
  * @return
  *   The phase; it wraps once a bar.
  **/
 float rhyBar()
 {
-    return audioBarPhase > 0.001 ? audioBarPhase : fract( sceneTime * 0.5 );
+    return audioBarPhase;
 }
-/**  The position inside the phrase (eight bars), 0..1 (a sixteen-second clock where the tempo is not known).
+/**  The position inside the phrase (eight bars), 0..1, continuous (16 s a phrase where the tempo is not known).
  *
  * @return
  *   The phase; it wraps once a phrase.
  **/
 float rhyPhrase()
 {
-    return audioPhrasePos > 0.001 ? audioPhrasePos : fract( sceneTime * 0.0625 );
+    return audioPhrasePos;
 }
 /**  A smooth bump on a cycle: 1 at a position, 0 farther away than a width, the cycle closing round (no jump at its
  * end).

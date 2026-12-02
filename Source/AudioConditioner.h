@@ -271,6 +271,8 @@ private:
     float m_phraseBeats = 0.f;    ///< Beats integrated from the tempo since the last drop (the phrase anchor).
     int   m_phraseDrop = 0;       ///< audio.dropCount at the last phrase reset.
     float m_phrasePos = 0.f;      ///< 0..1 inside the current 8-bar phrase.
+    float m_barShow = 0.f;    ///< The bar phase the shaders see: glides toward the counted bar (glideClock()).
+    float m_phraseShow = 0.f; ///< The phrase phase the shaders see: glides toward m_phrasePos, runs on without tempo.
     float m_phraseSecsLeft = 0.f; ///< Seconds to the next 8-bar boundary (0 = tempo unknown).
 
     // ---- swell / fade-out envelopes ----
