@@ -78,6 +78,47 @@ function Test-Under([string]$path, [string]$dir) {
     $path -and $path.StartsWith($dir.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)
 }
 
+# The package folder is also the user's live installation: the optional photo and model packs unpacked into its
+# Images and Models folders are not ours to delete.  Until 02.12.2026 the staging deleted them with the folder, and the
+# installation showed every photo scene on the procedural fallback texture (the same washed-out colour bands in each)
+# and no 3D models.  Now they wait beside it in dist\_keep_<package> while the package is staged, zipped and compiled
+# into the installer (none of which may carry them) and go back at the end, also when a step fails.
+$keepDir  = Join-Path $distRoot "_keep_$pkgName"
+$keptDirs = @("Images", "Models")
+function Test-OnlyNote([string]$dir) {
+    -not (Get-ChildItem $dir -Force | Where-Object { $_.Name -notlike "LIESMICH-*" })
+}
+function Save-UserContent {
+    foreach ($d in $keptDirs) {
+        $from = Join-Path $pkgDir $d
+        $to = Join-Path $keepDir $d
+        if (Test-Path $to) {
+            # left by a run that failed before its restore: that copy is the user's
+            Info "kept $d from an earlier run waits in $to"
+            continue
+        }
+        if ((Test-Path $from) -and -not (Test-OnlyNote $from)) {
+            New-Item -ItemType Directory -Force -Path $keepDir | Out-Null
+            Move-Item $from $to
+            Info "the installation's $d waits in $to while the package is built"
+        }
+    }
+}
+function Restore-UserContent {
+    foreach ($d in $keptDirs) {
+        $from = Join-Path $keepDir $d
+        if (-not (Test-Path $from)) { continue }
+        $to = Join-Path $pkgDir $d
+        New-Item -ItemType Directory -Force -Path $to | Out-Null
+        # everything but the old note goes back; the freshly written note stays
+        Get-ChildItem $from -Force | Where-Object { $_.Name -notlike "LIESMICH-*" } |
+            ForEach-Object { Move-Item $_.FullName (Join-Path $to $_.Name) }
+        if (Test-OnlyNote $from) { Remove-Item $from -Recurse -Force }
+        Info "the installation's $d is back in $to"
+    }
+    if ((Test-Path $keepDir) -and -not (Get-ChildItem $keepDir -Force)) { Remove-Item $keepDir -Force }
+}
+
 # --- 0. optional build -------------------------------------------------------
 if ($Build) {
     Info "Building Release|x64 ..."
@@ -121,6 +162,9 @@ foreach ($p in (Get-Visualizers)) {
 
 # --- 1. clean staging --------------------------------------------------------
 Info "Staging into $pkgDir ..."
+if (Test-Path $pkgDir) { Save-UserContent }
+# Any error from here on puts the user's photos and models back before the script stops.
+trap { Restore-UserContent; break }
 if (Test-Path $pkgDir) { Remove-Item $pkgDir -Recurse -Force }
 New-Item -ItemType Directory -Path $binDir -Force | Out-Null
 
@@ -604,3 +648,6 @@ if ($isccPath -and (Test-Path $iss)) {
     Info "To build a classic installer later, install Inno Setup (free) and run:"
     Info "    ISCC.exe installer.iss"
 }
+
+# --- 8. the installation's photos and models back (taken aside in step 1) ---
+Restore-UserContent
