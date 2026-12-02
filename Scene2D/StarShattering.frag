@@ -239,7 +239,13 @@ void main()
         float crack = smoothstep( 0.6 - shatter_zone * 0.4 * sp, 1.0, shatter_noise );
 
         // Violent kick explosions tearing chunks out of the star
-        float explosion = step( 0.9, hash11( floor( p3.x * 5.0 ) + floor( time * 4.00 ) ) ) * shatter_zone; // was 10 Hz
+        // the selection fades into the next one over the interval instead of switching in a frame (the jump screening
+        // of 02.12.2026)
+        float sel = time * 4.00;
+        float explosion = mix( step( 0.9, hash11( floor( p3.x * 5.0 ) + floor( sel ) ) ),
+                               step( 0.9, hash11( floor( p3.x * 5.0 ) + floor( sel ) + 1.0 ) ),
+                               smoothstep( 0.0, 1.0, fract( sel ) ) )
+                          * shatter_zone;
 
         vec3 surface_col = mix( star_color * ( 0.5 + surface * 0.5 ), dark_plasma, crack * 0.8 );
         surface_col += star_color * explosion * audioKick * 5.0 * sp;

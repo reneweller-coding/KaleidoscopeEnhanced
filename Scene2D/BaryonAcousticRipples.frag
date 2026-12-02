@@ -175,7 +175,10 @@ void main()
         vec2  f = fract( gu ) - 0.5;
         vec2  off = vec2( hash21( cell + 3.1 ), hash21( cell + 7.7 ) ) - 0.5;
         float h = hash21( cell );
-        float present = step( 1.0 - clamp( density, 0.0, 1.0 ) * 0.8 - 0.06, h );
+        // a galaxy fades in and out as the density passes its threshold (step() popped it, the density following
+        // the spectrum -- the jump screening of 02.12.2026)
+        float thr = 1.0 - clamp( density, 0.0, 1.0 ) * 0.8 - 0.06;
+        float present = smoothstep( thr - 0.04, thr + 0.04, h );
         float d = length( f - off * 0.6 );
         float sz = 0.08 + 0.14 * hash21( cell + 9.9 );
         float dot_ = smoothstep( sz, sz * 0.3, d ) * present;

@@ -319,8 +319,10 @@ void main()
     float t = sceneTime * 0.05 + sceneAdvance * 0.15;
     float drift = sceneTime * 8.0 + sceneAdvance * 20.0;
 
-    // Camera travels with the fleet
-    vec3 ro = vec3( 0.0, 2.0 * sin( t * 0.4 ), drift * 0.5 );
+    // Camera travels with the fleet, above its line: the ships stand at x = 0, y = 0 and reach 0.9 up.  Until
+    // 02.12.2026 it swung between y = -2 and 2 through the ships every 60 units, and for seconds the whole frame was
+    // the inside of a hull -- a flat grey that flickered to black (the jump screening of that day).
+    vec3 ro = vec3( 0.0, 2.4 + 1.4 * sin( t * 0.4 ), drift * 0.5 );
     vec3 ta = ro + vec3( 0.5 * sin( t * 0.3 ), -0.2, 1.0 );
 
     vec3 ww = normalize( ta - ro );

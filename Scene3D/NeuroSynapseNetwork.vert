@@ -26,7 +26,6 @@ uniform float audioAdvance;      ///< The music's advance: integrated tempo-weig
                                  ///< backwards).
 uniform float audioPhase;        ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioSubBass;      ///< Sub-bass band level, 0..1.
 uniform float audioBass;         ///< Bass band level, 0..1.
 uniform float audioHigh;         ///< High band level, 0..1.
 uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
@@ -134,11 +133,15 @@ void main()
     float brain_wave = sin( brain_dist * 1.5 - time * 4.0 - audioPhase * 6.0 );
 
     // Action potential electrical discharge
-    float action_potential = pow( sin( seeds.x * 100.0 - time * 8.0 - audioKick * 6.0 ) * 0.5 + 0.5, 12.0 ) * sprk;
+    // The kick brightens the spikes instead of shifting their phase: -6 x audioKick ran every spike through a whole
+    // cycle within the envelope's rise, the cloud flashed in sync on every kick (the jump screening of 02.12.2026).
+    float action_potential = pow( sin( seeds.x * 100.0 - time * 8.0 ) * 0.5 + 0.5, 12.0 ) * sprk
+                             * ( 1.0 + 0.8 * audioKick );
 
     vec3 final_pos = mix( lobe_pos, axon_pos, 0.5 );
     final_pos += vec3( 0.0, sin( time + seeds.y * 6.28 ) * 0.3, 0.0 );
-    final_pos += ( seeds.xyz - 0.5 ) * audioSubBass * 1.5;
+    final_pos += ( seeds.xyz - 0.5 ) * audioSwell * 1.5; // the cloud widens on the swell (on the sub-bass, until
+                                                         // 02.12.2026, it pumped with every note)
 
     // Orbiting 3D camera
     float cam_angle = time * 0.12 + audioAdvance * 0.04;
@@ -160,7 +163,10 @@ void main()
     // Point sprite size by depth and action potential — capped low: the
     // additive network integrates sprite AREA, the old 64 px cap was the
     // real reason the palette washed to white.
-    float p_size = ( 2.0 + action_potential * 9.0 + audioHigh * 2.0 ) * ( 25.0 / max( view_p.z, 1.0 ) ); // sprite sweep
+    // A particle runs its axon as a sawtooth and wraps back: it fades out before the wrap and in after it.
+    float axon_life = smoothstep( 0.0, 0.08, axon_phase ) * ( 1.0 - smoothstep( 0.92, 1.0, axon_phase ) );
+    float p_size = ( 2.0 + action_potential * 9.0 + audioHigh * 2.0 ) * ( 25.0 / max( view_p.z, 1.0 ) )
+                   * axon_life; // sprite sweep
     gl_PointSize = ( clamp( p_size, 1.0, 26.0 ) ) * PointScale;
 
     // Synaptic colour from the photo arc (house standard); action potentials
@@ -171,6 +177,6 @@ void main()
     if ( hue > 0.001 )
         base_col = hueRot( base_col, hue );
 
-    vCol = vec4( base_col, 1.0 );
-    vLife = action_potential;
+    vCol = vec4( base_col * axon_life, 1.0 );
+    vLife = action_potential * axon_life;
 }

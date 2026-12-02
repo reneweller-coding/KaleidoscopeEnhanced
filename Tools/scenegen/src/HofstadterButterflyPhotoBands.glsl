@@ -42,22 +42,31 @@ void main()
     float ac = 0.5 + 0.35 * sin(0.03 * audioHarmAdvance + 0.015 * sceneTime);
     float alpha = clamp(ac + p.x / asp * wd, 0.0, 1.0);
     float E = p.y * 8.4;
+    // The largest denominator follows the spread; the picture blends between the best fluxes with denominators up
+    // to floor(Q) and up to one more, by Q's fraction -- until 02.12.2026 a column switched to a new flux in a frame
+    // whenever Q crossed a whole number (the jump screening of that day).
     float Q = 6.0 + 10.0 * clamp(audioSpread, 0.0, 1.0);
+    float Qa = min(floor(Q), 15.0);
+    float fQ = smoothstep(0.0, 1.0, clamp(Q - Qa, 0.0, 1.0));
     float bestD = 9.0;
     float bestP = 0.0;
     float bestQ = 1.0;
+    float nextD = 9.0;
+    float nextP = 0.0;
+    float nextQ = 1.0;
     for (int q = 1; q <= 16; ++q) {
         float fq = float(q);
-        if (fq > Q) break;
+        if (fq > Qa + 1.0) break;
         float pp = floor(alpha * fq + 0.5);
         float dd = abs(alpha - pp / fq);
-        if (dd < bestD - 1e-5) { bestD = dd; bestP = pp; bestQ = fq; }
+        if (fq <= Qa && dd < bestD - 1e-5) { bestD = dd; bestP = pp; bestQ = fq; }
+        if (dd < nextD - 1e-5) { nextD = dd; nextP = pp; nextQ = fq; }
     }
-    float tr = harper(E, bestP, bestQ).x;
-    float best = 1.0 - smoothstep(3.8, 4.15, abs(tr));
+    float bestA = 1.0 - smoothstep(3.8, 4.15, abs(harper(E, bestP, bestQ).x));
+    float bestB = 1.0 - smoothstep(3.8, 4.15, abs(harper(E, nextP, nextQ).x));
     vec3 c = imgLod(vec2(alpha, p.y + 0.5) * 0.85 + 0.075, 0.8);
     c = mix(vec3(luma(c)), c, 1.45);
-    float br = best * (0.55 + 0.7 * (1.0 - bestQ / 17.0));
+    float br = mix(bestA * (0.55 + 0.7 * (1.0 - bestQ / 17.0)), bestB * (0.55 + 0.7 * (1.0 - nextQ / 17.0)), fQ);
     vec3 bg = imgLod(p * 0.85 + 0.5, 2.5) * 0.08 + vec3(0.01, 0.01, 0.025);
     vec3 col = bg + c * br * 1.5;
     finish(col);

@@ -246,10 +246,15 @@ void main()
         float tear = fbm( vec3( ring_p * 3.0, sceneTime * 2.0 + sceneAdvance * 5.0 ) );
 
         // Intensity spikes on audioKick (violent unstable sparking)
-        float spark_trigger = step( 0.95,
-                                    mix( hash11( floor( sceneTime * 4.00 ) + floor( angle * 5.0 ) ),
-                                         hash11( floor( sceneTime * 4.00 ) + floor( ( angle - 6.2831853 ) * 5.0 ) ),
-                                         seamW( angle ) ) ); // was 10 Hz
+        // the selection fades into the next one over the interval instead of switching in a frame (the jump screening
+        // of 02.12.2026)
+        float sel = sceneTime * 4.00, nsel = floor( sel ), fsel = smoothstep( 0.0, 1.0, fract( sel ) );
+        float spark_trigger = mix(
+            step( 0.95, mix( hash11( nsel + floor( angle * 5.0 ) ),
+                             hash11( nsel + floor( ( angle - 6.2831853 ) * 5.0 ) ), seamW( angle ) ) ),
+            step( 0.95, mix( hash11( nsel + 1.0 + floor( angle * 5.0 ) ),
+                             hash11( nsel + 1.0 + floor( ( angle - 6.2831853 ) * 5.0 ) ), seamW( angle ) ) ),
+            fsel );
         float spark_int = spark_trigger * audioKick * 10.0 * sp;
 
         // Energy arcs jumping across the inner radius
@@ -258,7 +263,9 @@ void main()
         col += energy_col * arc * ( 0.9 + spark_int + audioSwell * 1.5 );
 
         // Occasional violent flash filling the center (failed opening attempt)
-        float massive_flash = step( 0.98, hash11( floor( time * 2.00 ) ) );
+        float msel = time * 2.00;
+        float massive_flash = mix( step( 0.98, hash11( floor( msel ) ) ), step( 0.98, hash11( floor( msel ) + 1.0 ) ),
+                                   smoothstep( 0.0, 1.0, fract( msel ) ) );
         col += energy_col * massive_flash * audioKick * 5.0 * sp * exp( -dist_to_center * 5.0 );
     }
 

@@ -287,7 +287,12 @@ void main()
         float spec = pow( max( dot( reflect( bg_light_dir, n ), -rd ), 0.0 ), 32.0 );
 
         // Flash logic based on time and the crystal's seed
-        float flash = step( 0.75, hash11( g * 100.0 + floor( time * 1.50 ) ) );
+        // the selection fades into the next one over the interval instead of switching in a frame (the jump screening
+        // of 02.12.2026)
+        float sel = time * 1.50;
+        float flash = mix( step( 0.75, hash11( g * 100.0 + floor( sel ) ) ),
+                           step( 0.75, hash11( g * 100.0 + floor( sel ) + 1.0 ) ),
+                           smoothstep( 0.0, 1.0, fract( sel ) ) );
         col += crys_color * spec * ( 1.0 + flash * audioKick * 10.0 ) * gp;
 
         // Distance fog

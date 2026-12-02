@@ -166,7 +166,8 @@ void main()
                      - 0.5 )
                    * aspect * 0.8;
         float rr = length( ( p - vec2( cx, ion_y ) ) * vec2( 1.0, 6.0 ) );
-        float ring = exp( -abs( rr - ph * 0.9 ) * 25.0 ) * ( 1.0 - ph ) * ( 1.0 - ph );
+        // a new ring rises from nothing at its new place (it started at full light: a pop on every launch)
+        float ring = exp( -abs( rr - ph * 0.9 ) * 25.0 ) * ( 1.0 - ph ) * ( 1.0 - ph ) * smoothstep( 0.0, 0.08, ph );
         col += blue * ring * 0.8;
     }
 
@@ -189,7 +190,14 @@ void main()
         float column = body * tendril * smoothstep( 0.0, 0.15, h ) * ( 1.0 - smoothstep( 0.85, 1.0, h ) );
         // The bright halo at the top of each sprite.
         float halo = exp( -length( vec2( dx, p.y - top * 0.85 ) * vec2( 1.0, 2.0 ) ) * 8.0 ) * 0.6;
-        float response = kick * ( 0.35 + 0.65 * hash11( fi * 2.7 + floor( sceneAdvance * 0.5 ) ) );
+        // the columns' share fades into the next draw instead of switching when the count moves (the jump
+        // screening of 02.12.2026)
+        float rsel = sceneAdvance * 0.5;
+        float response = kick
+                         * ( 0.35
+                             + 0.65
+                                   * mix( hash11( fi * 2.7 + floor( rsel ) ), hash11( fi * 2.7 + floor( rsel ) + 1.0 ),
+                                          smoothstep( 0.0, 1.0, fract( rsel ) ) ) );
         col += red * ( column + halo ) * response * 1.6;
         col += vec3( 1.0, 0.8, 0.8 ) * column * clamp( audioHigh * 2.0, 0.0, 1.0 ) * response * step( 0.7, h ) * 0.6;
     }

@@ -11,7 +11,7 @@
  *  Reads no audio uniforms directly: per-particle position, the electrical
  *  action-potential flashes and colour are all computed in the paired
  *  NeuroSynapseNetwork.vert (which itself reacts to audioKick, audioBass,
- *  audioSubBass, audioHigh, audioSwell and the spectrum bins) and arrive
+ *  audioHigh, audioSwell and the spectrum bins) and arrive
  *  here as vCol and vLife. vLife brightens the glow for firing particles,
  *  and a soft-knee tone-map compresses hot additive overlap instead of
  *  clipping the whole frame to white.

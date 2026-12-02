@@ -3846,6 +3846,8 @@ def assemble(name):
         out.append("// @state %s %s %s%s" % (st.group(1), st.group(2), st.group(3), " 32" if st.group(4) else ""))
         out += ["uniform sampler2D texState;", "uniform int statePass;", "uniform float stateFrame;",
                 "uniform vec2 stateRes;", "uniform float stateFrac;"]
+        if re.search(r"\btexStatePrev\b", src):  # the field one step before (EffectShader::StatePrevUnit)
+            out.append("uniform sampler2D texStatePrev;")
     depth = re.search(r"^//@depth\s*$", src, re.M)          # the scene writes the photo's depth (DEPTH_LIB)
     if depth:
         out += ["// @depth", "uniform vec2 photoDepthAmt;", "uniform vec2 photoDepthWin;"]

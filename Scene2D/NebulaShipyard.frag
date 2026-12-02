@@ -331,7 +331,12 @@ void main()
 
         // Add welding flares
         float weld_dist = length( p - sparkPos );
-        float weld_pulse = step( 0.9, hash21( floor( p.xz * 2.0 ) + floor( t * 10.0 ) ) );
+        // the selection fades into the next one over the interval instead of switching in a frame (the jump screening
+        // of 02.12.2026)
+        float wsel = t * 10.0;
+        float weld_pulse = mix( step( 0.9, hash21( floor( p.xz * 2.0 ) + floor( wsel ) ) ),
+                                step( 0.9, hash21( floor( p.xz * 2.0 ) + floor( wsel ) + 1.0 ) ),
+                                smoothstep( 0.0, 1.0, fract( wsel ) ) );
         if ( weld_dist < 2.0 )
         {
             col += weld_color * exp( -weld_dist * 4.0 ) * weld_pulse * ( 2.0 + audioKick * 5.0 ) * sp;

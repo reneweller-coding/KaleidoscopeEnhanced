@@ -35,7 +35,7 @@ uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unw
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 
-uniform float dropsP; ///< Drops knob: how many drops per row.
+uniform float dropsP; ///< Drops knob: how many drops per row, 0..1.
 uniform float hueP;   ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 
 // ---- shared building blocks (texture pool, noise, shapes) ----
@@ -522,7 +522,14 @@ void main()
             vec2 uv2 = vec2( 0.5 ) - vec2( l.x * 0.2, -l.y * 0.3 ) - ( p * 0.8 + 0.5 - 0.5 ) * 0.5 * 0.0
                        + ( uv - 0.5 ) * 0.5;
             col = mix( col, imgLod( uv2, 0.8 ) * 1.4, shape );
-            glint += shape * smoothstep( 0.7, 0.9, hash21( vec2( i * 3.1, fr + floor( t * 3.0 ) ) ) ) * 0.4;
+            // the selection fades into the next one over the interval instead of switching in a frame (the jump
+            // screening of 02.12.2026)
+            float gsel = t * 3.0;
+            glint += shape
+                     * mix( smoothstep( 0.7, 0.9, hash21( vec2( i * 3.1, fr + floor( gsel ) ) ) ),
+                            smoothstep( 0.7, 0.9, hash21( vec2( i * 3.1, fr + floor( gsel ) + 1.0 ) ) ),
+                            smoothstep( 0.0, 1.0, fract( gsel ) ) )
+                     * 0.4;
         }
     }
     finish( col + glint );

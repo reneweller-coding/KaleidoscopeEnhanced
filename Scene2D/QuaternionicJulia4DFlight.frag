@@ -24,10 +24,10 @@
  *
  *  The distance field itself is BAKED by the companion QuaternionicJulia4DFlight.comp
  *  into texBake (a 96^3 RG32F volume: R = distance, G = orbit trap), re-baked
- *  every few frames rather than evaluated live at every one of the march's 48
- *  steps -- see EffectShader::stepBake(). The 9-iteration quaternion-squaring
- *  formula itself now lives ONLY in the .comp file; this file just samples the
- *  result, so a change to the fractal formula belongs there, not here.
+ *  every frame rather than evaluated live at every one of the march's 48
+ *  steps -- see EffectShader::stepBake() (every 6th frame until 02.12.2026: the shape moved in steps). The 9-iteration
+ * quaternion-squaring formula itself now lives ONLY in the .comp file; this file just samples the result, so a change
+ * to the fractal formula belongs there, not here.
  *
  *  @author René Weller
  */
@@ -172,8 +172,14 @@ void main()
     vec3 ro = vec3( 0.0, 0.0, -2.4 );
     vec3 rd = normalize( vec3( uv, 1.2 ) ); // was 1.2 - 0.25*audioKick: the FOV lurched on every kick
 
-    rd.yz = rot2D( sin( t * 0.4 ) * 0.3 ) * rd.yz;
-    rd.xz = rot2D( t * 0.5 ) * rd.xz;
+    // The camera circles the set, position and view together.  Until 02.12.2026 only the view turned, from a fixed
+    // place: for half of every turn (some 40 s) it looked away from the set into empty space and the frame stayed
+    // black (the jump screening of that day).
+    mat2 r_yz = rot2D( sin( t * 0.4 ) * 0.3 ), r_xz = rot2D( t * 0.5 );
+    ro.yz = r_yz * ro.yz;
+    rd.yz = r_yz * rd.yz;
+    ro.xz = r_xz * ro.xz;
+    rd.xz = r_xz * rd.xz;
 
     float d_o = 0.0;
     float hit_dist = -1.0;

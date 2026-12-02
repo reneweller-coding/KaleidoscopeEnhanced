@@ -693,10 +693,10 @@ public:
     static float M_ChainScale;
     /** The drawing preset's floor on scene fades (timeSceneFadeMin, seconds; 0 = not a calm preset), set every frame by
      * the pipeline that draws (each preset has its own pipeline, so not where the preset is read).
-     * A walking chain lab in a calm preset changes like the scenes around it: every stage fade at least this long, never
-     * hurried past the music's normal speed, and no turn on a drop (02.12.2026: in Ambient and SpaceAmbient the labs,
-     * 35-40 % of the screen time, swapped their whole map in 4 s on every section and in 1.5 s on a drop, up to 2.5
-     * times faster still -- the "abrupt transitions" the user saw, while every scene fade kept its 8 s).
+     * A walking chain lab in a calm preset changes like the scenes around it: every stage fade at least this long,
+     * never hurried past the music's normal speed, and no turn on a drop (02.12.2026: in Ambient and SpaceAmbient the
+     * labs, 35-40 % of the screen time, swapped their whole map in 4 s on every section and in 1.5 s on a drop, up
+     * to 2.5 times faster still -- the "abrupt transitions" the user saw, while every scene fade kept its 8 s).
      **/
     static float M_CalmFadeMin;
     /** The modulation (Modulation.h, docs/engine-internals.md (74)): on for the show (RenderPipeline::loadSettings(),
@@ -1135,9 +1135,10 @@ protected:
     AudioFeatures m_lastAudioForBake; ///< This frame's features, cached by applyAudioFeatures() so stepBake() -- called
                                       ///< from draw(), which takes no audio parameter -- has them.
     static const int BakeRes = 96;           ///< Cube resolution of the baked 3D texture (96^3 texels).
-    static const int BakeIntervalFrames = 6; ///< Re-bake every N frames: amortizes the compute cost while keeping slow
-                                             ///< parameter drift (e.g. an audio-morphed fractal constant) visibly
-                                             ///< continuous rather than frozen.
+    static const int BakeIntervalFrames = 1; ///< Re-bake every N frames.  1: every 6th frame, as until 02.12.2026,
+                                             ///< the shape moved in steps of six frames (the jump screening measured
+                                             ///< them), and a bake of 96^3 texels costs little beside the per-pixel
+                                             ///< march that samples it.
     /**  Lazily compiles the companion X.comp (if present) and allocates the 3D texture backing "texBake".
      *
      * Attempted once; soft-fails (usesBake() draws will silently see an all-zero field) if there is no companion file
@@ -1188,7 +1189,11 @@ protected:
     GLint            m_stateFrameUni = -1;     ///< Location of "stateFrame".
     GLint            m_stateResUni = -1;       ///< Location of "stateRes".
     GLint            m_stateFracUni = -1;      ///< Location of "stateFrac".
+    GLint            m_statePrevUni = -1;      ///< Location of "texStatePrev" (-1: the scene shows only the newest).
     static const int StateUnit = 37;           ///< Texture unit of texState.
+    static const int StatePrevUnit = 48;       ///< Texture unit of texStatePrev: the field one step before, so a
+                                               ///< scene can show mix( prev, newest, stateFrac ) -- a field stepped
+                                               ///< 20 times a second otherwise changes in steps (DeJongNebula).
 
     std::string m_vertexShaderFilename; ///< Path to the vertex shader source (always "..\\standard.vert" in practice).
     std::string m_fragmentShaderFilename; ///< Path to this effect's fragment shader source.
@@ -1295,20 +1300,20 @@ protected:
      *
      * @param f  The frame's music. (in)
      **/
-    void applyModulation( const AudioFeatures &f );
-    mutable bool             m_modPrepared = false; ///< prepareModulation() ran.
-    mutable std::string      m_modFile;             ///< The rewritten source ("" = the scene's own file).
-    mutable int              m_modConsts = 0;       ///< Constant slots in the program (kmodC_).
-    mutable std::vector<std::string> m_modConstText; ///< Per slot: the literal and where it stands (modInfo()).
-    mutable std::vector<int> m_modKnobs;            ///< The knobs free to move (indices into m_uniforms).
-    modulation::Bank         m_modBank;             ///< The modulators of this activation.
-    modulation::Patch        m_modPatch;            ///< Its wiring.
-    uint32_t                 m_modSeed = 1u;        ///< The activation's seed (from the clocks' hash, not rand()).
-    bool                     m_modWired = false;    ///< The activation is wired.
-    float                    m_modLastT = 0.f;      ///< sceneTime at the last step.
-    GLuint                   m_modProg = 0;         ///< Program the locations below belong to.
-    GLint                    m_modConstLoc = -1;    ///< Location of kmodC_.
-    std::vector<GLint>       m_modKnobLoc;          ///< Locations of the routed knobs (per route).
+    void                             applyModulation( const AudioFeatures &f );
+    mutable bool                     m_modPrepared = false; ///< prepareModulation() ran.
+    mutable std::string              m_modFile;             ///< The rewritten source ("" = the scene's own file).
+    mutable int                      m_modConsts = 0;       ///< Constant slots in the program (kmodC_).
+    mutable std::vector<std::string> m_modConstText;        ///< Per slot: the literal and where it stands (modInfo()).
+    mutable std::vector<int>         m_modKnobs;            ///< The knobs free to move (indices into m_uniforms).
+    modulation::Bank                 m_modBank;             ///< The modulators of this activation.
+    modulation::Patch                m_modPatch;            ///< Its wiring.
+    uint32_t                         m_modSeed = 1u; ///< The activation's seed (from the clocks' hash, not rand()).
+    bool                             m_modWired = false;    ///< The activation is wired.
+    float                            m_modLastT = 0.f;      ///< sceneTime at the last step.
+    GLuint                           m_modProg = 0;         ///< Program the locations below belong to.
+    GLint                            m_modConstLoc = -1;    ///< Location of kmodC_.
+    std::vector<GLint>               m_modKnobLoc;          ///< Locations of the routed knobs (per route).
 
 public:
     /** A new song: a walking lab forgets the looks and tilts it gave the last song's sections. */

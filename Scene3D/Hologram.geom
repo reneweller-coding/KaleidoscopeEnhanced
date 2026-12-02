@@ -109,9 +109,15 @@ void main()
     // trigger a dropout, and only some bands take part -- a glitch on every
     // beat stops reading as a fault and just becomes the animation.
     float band_id = floor( ( gPos[0].y + 0.5 ) * 14.0 );
-    float band_rnd = hash11( band_id * 3.7 + floor( time * 3.0 ) * 11.0 );
-    float fire = step( 0.62, audioKick ) * step( 0.72, band_rnd );
-    float slip = ( band_rnd - 0.5 ) * 2.0 * fire * 0.09;
+    // The bands that take part fade into the next draw, and the kick eases them in, instead of switching in a
+    // frame (the jump screening of 02.12.2026).
+    float bsel = time * 3.0, fb = smoothstep( 0.0, 1.0, fract( bsel ) );
+    float band_rnd0 = hash11( band_id * 3.7 + floor( bsel ) * 11.0 );
+    float band_rnd1 = hash11( band_id * 3.7 + ( floor( bsel ) + 1.0 ) * 11.0 );
+    float kick_on = smoothstep( 0.55, 0.75, audioKick );
+    float slip = mix( ( band_rnd0 - 0.5 ) * step( 0.72, band_rnd0 ), ( band_rnd1 - 0.5 ) * step( 0.72, band_rnd1 ), fb )
+                 * 2.0 * kick_on * 0.09;
+    float fire = mix( step( 0.72, band_rnd0 ), step( 0.72, band_rnd1 ), fb ) * kick_on;
 
     vec3 bary[3] = vec3[3]( vec3( 1.0, 0.0, 0.0 ), vec3( 0.0, 1.0, 0.0 ), vec3( 0.0, 0.0, 1.0 ) );
 

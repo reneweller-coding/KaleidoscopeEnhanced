@@ -1974,7 +1974,7 @@ void EffectShader::stepChainWalk( const AudioFeatures &audio )
     m_walk.fluxS += ( f.spectralFlux - m_walk.fluxS ) * ( dt * 2.f < 1.f ? dt * 2.f : 1.f );
     {
         // a build-up hurries the walk toward the drop
-        float r = 0.35f + 0.9f * m_walk.energyFast + 1.2f * m_walk.fluxS + 0.8f * f.buildUp;
+        float       r = 0.35f + 0.9f * m_walk.energyFast + 1.2f * m_walk.fluxS + 0.8f * f.buildUp;
         const float top = M_CalmFadeMin > 0.f ? 1.f : 2.5f; // a calm preset: a burst never hurries a fade
         m_walk.rate = r < 0.25f ? 0.25f : ( r > top ? top : r );
     }
@@ -3846,9 +3846,9 @@ void EffectShader::prepareModulation() const
     const std::string src = textFileRead( m_fragmentShaderFilename.c_str() );
     // the walking labs walk on their own; a scene with a geometry of its own (Scene3D) keeps its knobs, whose
     // vertex stages the scan does not read
-    if ( src.empty() || src.find( "// @chainclasses" ) != std::string::npos ||
-         m_fragmentShaderFilename.find( "Scene3D" ) != std::string::npos ||
-         const_cast<EffectShader *>( this )->isWalkingLab() )
+    if ( src.empty() || src.find( "// @chainclasses" ) != std::string::npos
+         || m_fragmentShaderFilename.find( "Scene3D" ) != std::string::npos
+         || const_cast<EffectShader *>( this )->isWalkingLab() )
         return;
     // the knobs that may move at all: float knobs no formula drives
     std::set<std::string>    driven;
@@ -3889,8 +3889,8 @@ void EffectShader::prepareModulation() const
         h = ( h ^ c ) * 1099511628211ull;
     char hs[24];
     snprintf( hs, sizeof hs, "%016llx", static_cast<unsigned long long>( h ) );
-    std::map<std::string, std::string> verdict; // knob -> class
-    std::vector<std::string>           slotText;   // per constant slot: "6.0 in main"
+    std::map<std::string, std::string> verdict;  // knob -> class
+    std::vector<std::string>           slotText; // per constant slot: "6.0 in main"
     bool                               cached = false;
     {
         std::istringstream in( textFileRead( side.c_str() ) );
@@ -4042,14 +4042,15 @@ std::string EffectShader::modInfo() const
                                          ? m_modConstText[static_cast<size_t>( ro.target )]
                                          : std::string( "?" );
             snprintf( d, sizeof d, " (+-%.0f %%)", 100.f * ro.depth );
-            s += "const " + what + " <- " + modulation::familyName( ro.family ) + "." + std::to_string( ro.channel ) + d;
+            s += "const " + what + " <- " + modulation::familyName( ro.family ) + "." + std::to_string( ro.channel )
+                 + d;
         }
         else
         {
             const int k = m_modKnobs[static_cast<size_t>( ro.target )];
             snprintf( d, sizeof d, " (%.0f %% of half its range)", 100.f * ro.depth );
-            s += "knob " + m_uniforms[static_cast<size_t>( k )]->getName() + " <- " +
-                 modulation::familyName( ro.family ) + "." + std::to_string( ro.channel ) + d;
+            s += "knob " + m_uniforms[static_cast<size_t>( k )]->getName() + " <- "
+                 + modulation::familyName( ro.family ) + "." + std::to_string( ro.channel ) + d;
         }
     }
     return s;
@@ -4177,6 +4178,7 @@ bool EffectShader::usesState()
     m_stateFrameUni = glGetUniformLocation( m_shProgId, "stateFrame" );
     m_stateResUni = glGetUniformLocation( m_shProgId, "stateRes" );
     m_stateFracUni = glGetUniformLocation( m_shProgId, "stateFrac" );
+    m_statePrevUni = glGetUniformLocation( m_shProgId, "texStatePrev" );
     m_usesState = ( m_stateTexUni >= 0 && m_statePassUni >= 0 ) ? 1 : 0;
     if ( m_usesState == 1 )
     {
@@ -4303,6 +4305,13 @@ void EffectShader::stepState()
         glUniform1f( m_stateFracUni, m_stateAcc );
     glActiveTexture( GL_TEXTURE0 + StateUnit );
     glBindTexture( GL_TEXTURE_2D, m_stateTex[m_stateCur] );
+    if ( m_statePrevUni >= 0 )
+    {
+        // The ping-pong's other texture holds the field one step before the newest (02.12.2026).
+        glUniform1i( m_statePrevUni, StatePrevUnit );
+        glActiveTexture( GL_TEXTURE0 + StatePrevUnit );
+        glBindTexture( GL_TEXTURE_2D, m_stateTex[1 - m_stateCur] );
+    }
     glActiveTexture( GL_TEXTURE0 );
 }
 
@@ -4395,6 +4404,10 @@ void EffectShader::stepBake( float time, const AudioFeatures &audio )
     const int groups = ( BakeRes + 3 ) / 4; // matches the bake shaders' local_size 4x4x4
     glDispatchCompute( groups, groups, groups );
     glMemoryBarrier( GL_TEXTURE_FETCH_BARRIER_BIT );
+    // Back to the scene's own program: draw() goes on to draw with whatever is current, and until 02.12.2026 that
+    // was the compute program after every bake -- the draw failed and the frame stayed black (the jump screening of
+    // that day: QuaternionicJulia4DFlight, 58 jump frames in 22 s).
+    glUseProgram( m_shProgId );
 
     glActiveTexture( GL_TEXTURE0 + 33 );
     glBindTexture( GL_TEXTURE_3D, m_bakeTex );

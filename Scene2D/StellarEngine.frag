@@ -193,7 +193,12 @@ void main()
         local_col += star_col * heat * ( 1.0 + audioSwell * 2.0 );
 
         // Impact flares on the mirror surface
-        float impact = step( 0.99, hash11( floor( polar_star.y * 20.0 ) + floor( time * 4.00 ) ) );
+        // the selection fades into the next one over the interval instead of switching in a frame (the jump screening
+        // of 02.12.2026)
+        float sel = time * 4.00;
+        float impact = mix( step( 0.99, hash11( floor( polar_star.y * 20.0 ) + floor( sel ) ) ),
+                            step( 0.99, hash11( floor( polar_star.y * 20.0 ) + floor( sel ) + 1.0 ) ),
+                            smoothstep( 0.0, 1.0, fract( sel ) ) );
         local_col += star_col * impact * audioKick * 5.0 * fp;
 
         col = local_col;

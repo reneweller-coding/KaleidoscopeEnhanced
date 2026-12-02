@@ -595,7 +595,10 @@ void main()
     float ku = floor( u + 0.5 );
     float d = abs( u - ku );
     float since_beat = fract( bp - mod( ku, 4.0 ) / 4.0 );
-    float flare = 0.25 + 1.2 * exp( -5.0 * since_beat );
+    // rises over 0.06 of the bar and decays to exactly 0 at the next beat: exp(-5 s) alone stood at 0.26 before the
+    // beat and at 1.45 on it, a switch in one frame four times a bar (the jump screening of 02.12.2026)
+    float flare = 0.25
+                  + 1.2 * ( exp( -5.0 * since_beat ) - 0.0067379 ) / 0.9932621 * smoothstep( 0.0, 0.06, since_beat );
     float arms = exp( -pow( d * 6.2831853 / 4.0 * r / ( 0.05 + 0.08 * r ), 2.0 ) ) * flare;
     float core = exp( -r * r / 0.01 );
     // the stars: a jittered field, brighter in the arms
@@ -603,7 +606,8 @@ void main()
     vec2  cid = floor( g );
     vec2  sp = cid + 0.2 + 0.6 * hash22( cid );
     float hs = hash21( cid + 3.0 );
-    float star = smoothstep( 0.12, 0.05, length( g - sp ) ) * step( 1.0 - dens * ( 0.15 + 0.85 * arms ), hs );
+    float thr = 1.0 - dens * ( 0.15 + 0.85 * arms );
+    float star = smoothstep( 0.12, 0.05, length( g - sp ) ) * smoothstep( thr - 0.04, thr + 0.04, hs ); // fade, not pop
     vec3  col = famCol( fh, 0.45 ) * 0.015;
     col += famLight( fh, 0.3 + 0.3 * arms, 0.3 ) * arms * exp( -r * 1.2 ) * 0.8 * glow;
     col += famLight( fh, 0.6, 0.9 ) * ( core * 1.2 + star * 0.8 );

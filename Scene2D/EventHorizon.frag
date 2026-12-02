@@ -12,7 +12,7 @@
  *  in, or
  *  crosses the disk; the photo becomes the background starfield, so lensed pixels visibly smear the slideshow
  *  around the
- *  shadow. audioSubBass and audioBass deepen the black hole's mass so the shadow breathes, audioAdvance drives the
+ *  shadow. audioSwell deepens the black hole's mass so the shadow breathes, audioAdvance drives the
  *  camera's orbit and the disk's turbulent banding, integrated so it stays jump-free, audioLevel pulls the camera
  *  closer, audioKick brightens the photon ring at the shadow's edge, audioHigh adds point-star sparkle from the
  *  photo's
@@ -47,8 +47,6 @@ uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioSwell;     ///< slow envelope, the calm replacement for the fast one (V7d)
 uniform float audioBeat;      ///< Beat envelope, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioSubBass;   ///< Sub-bass band level, 0..1.
-uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
@@ -101,7 +99,8 @@ void main()
     vec3 rd = normalize( fw * 1.5 + rt * q.x + up * q.y );
 
     // Mass: the bass literally deepens the well, so the shadow breathes.
-    float M = ( 0.40 + 0.45 * massP ) * ( 1.0 + 0.35 * audioSubBass + 0.25 * audioBass );
+    // the mass bends the whole frame: on the slow swell (02.12.2026: on the bass, the frame pumped with every note)
+    float M = ( 0.40 + 0.45 * massP ) * ( 1.0 + 0.45 * audioSwell );
 
     // ---- set up the photon's orbit plane ----
     // Everything happens in the plane spanned by the camera position and the

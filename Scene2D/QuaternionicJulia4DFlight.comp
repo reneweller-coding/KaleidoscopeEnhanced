@@ -9,10 +9,9 @@
  *  orbit-trap value), so the fragment shader's per-pixel march samples a texture instead of re-evaluating 9
  *  quaternion-squaring iterations at every one of its 48 steps.
  *
- *  Re-baked every EffectShader::kBakeIntervalFrames frames (see EffectShader::stepBake), not every frame -- the
- *  SHAPE (the C constant and the 4D hyper-rotation) still keeps morphing with the music, just in small per-interval
- *  steps rather than continuously; at the ~6-frame interval this engine reuses everywhere the step is far below
- *  what a beat-driven visual needs to read as smooth.
+ *  Re-baked every frame (EffectShader::BakeIntervalFrames, see EffectShader::stepBake): the SHAPE (the C constant
+ *  and the 4D hyper-rotation) keeps morphing with the music.  Until 02.12.2026 it was re-baked every 6th frame, and the
+ *  shape moved in steps of six frames.
  *
  *  Must stay byte-for-byte in step with the C/w_coord/hyper-rotation formulas
  *  in QuaternionicJulia4DFlight.frag's main() -- this is the SAME field,

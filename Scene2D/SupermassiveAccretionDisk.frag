@@ -203,13 +203,15 @@ void main()
     col *= horizon_mask;
 
     // High frequency synchrotron radiation sparks
-    if ( audioHigh > 0.4 && disk_mask > 0.1 )
+    // The sparks ease in with the highs and fade into the next draw, instead of switching on at a threshold and
+    // being re-rolled in a frame four times a second (the jump screening of 02.12.2026).
+    if ( disk_mask > 0.1 )
     {
-        float spark = hash21( floor( disk_coord * 60.0 ) + vec2( floor( time * 4.00 ), 5.0 ) );
-        if ( spark > 0.96 )
-        {
-            col += vec3( 1.5, 1.2, 0.9 ) * audioHigh * 2.0;
-        }
+        float sel = time * 4.00;
+        float spark = mix( step( 0.96, hash21( floor( disk_coord * 60.0 ) + vec2( floor( sel ), 5.0 ) ) ),
+                           step( 0.96, hash21( floor( disk_coord * 60.0 ) + vec2( floor( sel ) + 1.0, 5.0 ) ) ),
+                           smoothstep( 0.0, 1.0, fract( sel ) ) );
+        col += vec3( 1.5, 1.2, 0.9 ) * audioHigh * 2.0 * spark * smoothstep( 0.3, 0.5, audioHigh );
     }
 
     if ( hue > 0.001 )

@@ -274,7 +274,12 @@ void main()
         stripe = smoothstep( 0.45, 0.9, stripe ); // sharp stripes, but wide enough to actually appear
 
         // Reaction to kick
-        float flash = step( 0.9, hash11( floor( p.y * 0.5 ) + floor( time * 4.00 ) ) );
+        // the selection fades into the next one over the interval instead of switching in a frame (the jump screening
+        // of 02.12.2026)
+        float sel = time * 4.00;
+        float flash = mix( step( 0.9, hash11( floor( p.y * 0.5 ) + floor( sel ) ) ),
+                           step( 0.9, hash11( floor( p.y * 0.5 ) + floor( sel ) + 1.0 ) ),
+                           smoothstep( 0.0, 1.0, fract( sel ) ) );
 
         col += biolum_color * stripe * gp * ( 1.35 + flash * audioKick * 5.0 );
 

@@ -215,10 +215,14 @@ void main()
             {
                 float s_int = 0.001 / max( d2_star * d2_star, 0.0001 );
                 // Flares / tidal disruption near the black hole
-                if ( orbit_radius < 0.4 && hash11( floor( time * 1.2 ) + seed ) > 0.8 )
-                {
-                    s_int *= 2.0 + audioKick * 5.0; // bright flash
-                }
+                // the selection fades into the next one over the interval instead of switching in a frame (the jump
+                // screening of 02.12.2026)
+                float sel = time * 1.2;
+                float flaring = mix( step( 0.8, hash11( floor( sel ) + seed ) ),
+                                     step( 0.8, hash11( floor( sel ) + 1.0 + seed ) ),
+                                     smoothstep( 0.0, 1.0, fract( sel ) ) )
+                                * ( 1.0 - smoothstep( 0.37, 0.43, orbit_radius ) );
+                s_int *= mix( 1.0, 2.0 + audioKick * 5.0, flaring ); // bright flash
 
                 vec3 s_color = imgPalette( hash11( seed + 3.0 ) );
                 col += s_color * s_int * sp;

@@ -140,31 +140,31 @@ void main()
     float       m = floor( zoom / L );
     float       zf = zoom - m * L;
 
-    // Camera on the axis at distance D from the star, flying inward; the
-    // shells are at radii R_k = 2^k.  In log space we are at -zf: the
-    // configuration repeats every ln 2, and the wrap moves every shell to
-    // the next one's place (with its band index shifting by one), so the
-    // picture is identical.
-    float D = 6.0 * exp( -zf );
-    vec3  ro = vec3( 0.0, 0.0, -D );
-    vec3  rd = normalize( vec3( p.x, p.y, 1.2 ) );
-    // The shell we are just outside of has index m; shells m-3 .. m+2 visible.
-    vec3  col = vec3( 0.0 );
-    float trans = 1.0;
+    // The flight, seen from the camera: it stays at distance D from the star and the shells grow past it,
+    // R_k = 3.3 * 2^k * e^zf.  The configuration repeats every ln 2 -- at the wrap every shell takes the next one's
+    // place, so a shell's absolute number is m - k -- and the picture is identical.  The outermost shell fades out
+    // over the period, a new innermost one fades in, and a layer fades as it comes close to the camera, before a
+    // shell grows through it.
+    //
+    // Until 02.12.2026 the camera's distance shrank with the shells, so nothing moved but what did not scale with
+    // them -- the star's glow (40 / D), the depth fade (exp( -0.08 t )), the outermost and innermost shell and the
+    // mottling (by m + k) -- and all of them jumped at the wrap (the jump screening of that day).
+    const float D = 6.0;
+    vec3        ro = vec3( 0.0, 0.0, -D );
+    vec3        rd = normalize( vec3( p.x, p.y, 1.2 ) );
+    vec3        col = vec3( 0.0 );
+    float       trans = 1.0;
     // Central star.
-    // Every length below is measured against the camera's distance D, so the picture repeats exactly at the wrap,
-    // where D doubles: until 02.12.2026 the star's glow halved its size there, the depth fade jumped, the innermost
-    // shell vanished and the outermost appeared at once, and each shell's mottling changed with its index relative
-    // to the camera (the jump screening of that night).
     vec3  to_star = normalize( -ro );
     float core = exp( -acos( clamp( dot( rd, to_star ), -1.0, 1.0 ) ) * 9.5 );
     vec3  star_col = vec3( 0.85, 0.9, 1.0 );
 
     for ( int k = 3; k >= -3; --k )
     {
-        float R = 6.0 * exp( -zf ) * exp( float( k ) * L ) * 0.55; // radii relative to the camera distance
-        // the outermost shell grows in over a period, the innermost fades out: the set the wrap hands on
-        float life = k == 3 ? zf / L : ( k == -3 ? 1.0 - zf / L : 1.0 );
+        float R = 3.3 * exp( float( k ) * L + zf );
+        float n = m - float( k ); // the shell's absolute number: the same before and after a wrap
+        // the outermost shell fades out over a period, a new innermost one fades in: the set the wrap hands on
+        float life = k == 3 ? 1.0 - zf / L : ( k == -3 ? zf / L : 1.0 );
         // Ray-sphere: |ro + t rd| = R.
         float b = dot( ro, rd );
         float cc = dot( ro, ro ) - R * R;
@@ -173,9 +173,8 @@ void main()
             continue;
         float sq = sqrt( disc );
         float t_a = -b - sq, t_b = -b + sq;
-        // Band for this shell: the absolute shell index m + k, wrapped over 32
-        // bands in a fixed way so the wrap of zf keeps the band with the shell.
-        int   band = int( mod( float( m ) + float( k ) + 16.0, 32.0 ) );
+        // Band for this shell: its absolute number, wrapped over 32 bands, so the wrap keeps the band with the shell.
+        int   band = int( mod( n + 16.0, 32.0 ) );
         float e = clamp( audioSpectrum[band] * 1.6, 0.0, 1.0 );
         vec3  shell_col = imgPalette( hue * 0.159 + float( band ) / 32.0 * 0.8 ) * ( 0.25 + 1.4 * e );
         // Two crossings (front and back of the shell), each a thin glowing
@@ -186,11 +185,11 @@ void main()
             if ( t < 0.0 )
                 continue;
             vec3  h = ( ro + rd * t ) / R; // point on the unit sphere
-            float mottle = fbm( h * 4.0 + mod( m + float( k ), 64.0 ) * 1.3 + vec3( 0.0, sceneTime * 0.02, 0.0 ) );
+            float mottle = fbm( h * 4.0 + mod( n, 64.0 ) * 1.3 + vec3( 0.0, sceneTime * 0.02, 0.0 ) );
             float gas = smoothstep( 0.35, 0.7, mottle ) * ( 0.6 + 0.6 * clamp( audioSwell, 0.0, 1.0 ) );
             // Grazing rays pass through more gas (limb brightening).
             float graze = 1.0 / max( abs( dot( normalize( ro + rd * t ), rd ) ), 0.2 );
-            float a = clamp( gas * thick * graze * 2.5, 0.0, 0.85 ) * life;
+            float a = clamp( gas * thick * graze * 2.5, 0.0, 0.85 ) * life * smoothstep( 0.0, 0.6, t );
             float depth_fade = exp( -0.34 * t / D );
             col += shell_col * a * trans * depth_fade * 1.6;
             trans *= 1.0 - a * 0.6;

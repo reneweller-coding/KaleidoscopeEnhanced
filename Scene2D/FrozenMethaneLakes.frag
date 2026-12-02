@@ -240,8 +240,13 @@ void main()
             if ( gaps > 0.0 )
             {
                 // Flash on kick (meteor impacts in the rings)
-                float ring_flash = step( 0.95, hash11( floor( ruv.x * 10.0 ) + floor( time * 4.00 ) ) ) * audioKick
-                                   * 3.0 * rp;
+                // the selection fades into the next one over the interval instead of switching in a frame (the jump
+                // screening of 02.12.2026)
+                float sel = time * 4.00;
+                float ring_flash = mix( step( 0.95, hash11( floor( ruv.x * 10.0 ) + floor( sel ) ) ),
+                                        step( 0.95, hash11( floor( ruv.x * 10.0 ) + floor( sel ) + 1.0 ) ),
+                                        smoothstep( 0.0, 1.0, fract( sel ) ) )
+                                   * audioKick * 3.0 * rp;
 
                 vec3 local_ring_col = ring_color * ( 0.5 + ring_tex * 0.5 ) * ( 1.0 + audioSwell ) * gaps;
                 local_ring_col += ring_color * ring_flash;

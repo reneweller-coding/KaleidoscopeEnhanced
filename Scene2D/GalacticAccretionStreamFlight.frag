@@ -13,7 +13,7 @@
  *    audioAdvance -> drives continuous high-velocity helical plunge trajectory
  *    audioKick    -> flashes accretion disk reconnection bursts & jet shockwaves
  *    audioCentroid-> modulates synchrotron radiation frequency & plasma filament density
- *    audioSubBass -> expands accretion disk magnetic coil breathing
+ *    audioSwell   -> expands accretion disk magnetic coil breathing
  *    audioChromaHue-> steers the relativistic plasma spectrum
  *
  *  @author René Weller
@@ -34,8 +34,6 @@ uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioSubBass;   ///< Sub-bass band level, 0..1.
-uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioFlux;      ///< Spectral flux (how fast the spectrum changes), 0..1.
@@ -118,7 +116,7 @@ void main()
         float y_disk = p.y;
 
         // Thin Keplerian accretion disk in XZ plane
-        float disk_density = exp( -abs( y_disk ) * ( 12.0 - 4.0 * audioSubBass ) ) * smoothstep( 0.4, 0.8, r_disk )
+        float disk_density = exp( -abs( y_disk ) * ( 12.0 - 4.0 * audioSwell ) ) * smoothstep( 0.4, 0.8, r_disk )
                              * smoothstep( 4.5, 1.5, r_disk );
 
         // Relativistic spiral arms in accretion disk
@@ -156,12 +154,13 @@ void main()
     vec3 pal_jet = imgPalette( jet_acc * 0.3 + 0.7 );
 
     vec3 plasma_col = mix( pal_inner, tex_col, 0.35 );
-    vec3 jet_col = vec3( 0.3, 1.2, 1.9 ) * jet_acc * ( 1.0 + 2.0 * audioKick ) * glw;
+    // the kick lifts jets and ring half as much as until 02.12.2026 (every kick was a jump in the screening)
+    vec3 jet_col = vec3( 0.3, 1.2, 1.9 ) * jet_acc * ( 1.0 + 1.0 * audioKick ) * glw;
 
     vec3 final_col = ( plasma_col * plasma_acc * 2.5 + jet_col ) * horizon_mask;
 
     // Photon ring flare around event horizon
-    float photon_ring = exp( -abs( center_dist - 0.22 ) * 45.0 ) * ( 1.5 + 3.0 * audioKick );
+    float photon_ring = exp( -abs( center_dist - 0.22 ) * 45.0 ) * ( 1.5 + 1.5 * audioKick );
     final_col += vec3( 1.8, 1.5, 1.1 ) * photon_ring;
 
     final_col = pow( final_col, vec3( 0.88 ) );

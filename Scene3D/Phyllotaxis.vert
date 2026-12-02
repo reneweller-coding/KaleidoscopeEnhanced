@@ -8,16 +8,13 @@
  *  Vertex stage companion to Phyllotaxis.frag -- see that file's header for this scene's description.
  *
  *  Audio Reactivity:
- *    audioBarPhase  -> ring of light rolling centre -> rim once per bar
- *    audioSwell     -> dome breath, divergence-angle drift, overall glow
- *    audioBass      -> small radius pulse of the whole head
+ *    audioBarPhase  -> ring of light rolling centre -> rim once per bar (faded at both ends)
+ *    audioSwell     -> dome breath, a small radius pulse, divergence-angle drift, overall glow
  *    audioChromaHue -> hue wind along the spiral (musical key)
  *    audioSpread    -> how far the head OPENS: a narrow spectrum (pure tone)
  *                      keeps the florets packed, rich wide harmonics spread
  *                      the whole seed head outward.  Only ever expands, so the
  *                      60k additive points can never bunch up and blow out
- *    audioRolloff   -> dome height: bass-heavy music presses the head flat,
- *                      energy reaching into the highs lifts the crown
  *    audioMode      -> floret colour temperature: minor harmony turns the head
  *                      to a cold blue-violet, major to its warm sunflower gold
  *
@@ -47,10 +44,8 @@ uniform vec2  resolution; ///< Size of the render target in pixels.
 
 uniform float audioBarPhase;  ///< Position within the current bar, 0..1.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioSpread;    ///< Spectral spread, 0..1.
-uniform float audioRolloff;   ///< Spectral rolloff: how far the energy reaches into the highs, 0..1.
 uniform float audioMode;      ///< Mode of the music: 0 minor .. 1 major.
 uniform float sceneSeed;      ///< A random number fixed per activation.
 
@@ -91,14 +86,14 @@ void main()
     // packed tight, rich wide harmonics push the whole disc outward.  The
     // factor only ever grows from 1.0 -- shrinking would concentrate 60k
     // additive sprites into a smaller disc and brighten the frame.
-    float R = fr * 24.0 * ( 1.0 + 0.03 * audioBass )
+    // (The head breathed 3 % on audioBass until 02.12.2026 -- the whole frame pumped with every bass note; the
+    // swell now.)
+    float R = fr * 24.0 * ( 1.0 + 0.03 * audioSwell )
               * ( 1.0 + 0.30 * clamp( audioSpread, 0.0, 1.0 ) );
 
-    // Gentle dome; it breathes with the swell, and ROLLOFF sets its resting
-    // height -- bass-heavy music presses the head flat, energy reaching up
-    // into the highs lifts the crown.  (Neutral rolloff 0.5 -> factor 1.0.)
-    float dome = ( 1.0 - fr * fr ) * ( 4.0 + 3.0 * audioSwell )
-                 * ( 0.72 + 0.56 * clamp( audioRolloff, 0.0, 1.0 ) );
+    // Gentle dome; it breathes with the swell.  (Until 02.12.2026 the rolloff, which follows the sound within
+    // ~0.2 s, also set its height by +-28 %: the whole head rose and sank with the timbre.)
+    float dome = ( 1.0 - fr * fr ) * ( 4.0 + 3.0 * audioSwell );
 
     vec2  p = vec2( cos( th ), sin( th ) ) * R;
     float tilt = 0.65;
@@ -119,7 +114,10 @@ void main()
 
     // A soft ring of light rolls from the centre to the rim once per bar;
     // floret hue winds slowly along the spiral.
-    float ring = exp( -abs( fr - audioBarPhase ) * 7.0 );
+    // It rises at the centre and fades at the rim: the bar phase wraps from 1 to 0, and until 02.12.2026 the ring
+    // left the rim at full light and stood at the centre in the same frame.
+    float bp = clamp( audioBarPhase, 0.0, 1.0 );
+    float ring = exp( -abs( fr - bp ) * 7.0 ) * smoothstep( 0.0, 0.12, bp ) * ( 1.0 - smoothstep( 0.85, 1.0, bp ) );
     // MODE sets the head's temperature before the key's hue wind is applied:
     // a minor key cools the sunflower to a blue-violet seed head, a major key
     // restores its warm gold.  The two ends are luminance-matched.

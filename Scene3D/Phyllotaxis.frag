@@ -12,13 +12,11 @@
  *  shader only shapes the result into a gaussian point.
  *
  *  Audio Reactivity (all applied in Phyllotaxis.vert):
- *    audioBarPhase  -> ring of light rolling centre -> rim once per bar
- *    audioSwell     -> dome breath, divergence-angle drift, overall glow
- *    audioBass      -> small radius pulse of the whole head
+ *    audioBarPhase  -> ring of light rolling centre -> rim once per bar (faded at both ends)
+ *    audioSwell     -> dome breath, a small radius pulse, divergence-angle drift, overall glow
  *    audioChromaHue -> hue wind along the spiral (musical key)
  *    audioSpread    -> how far the seed head opens (narrow tone = packed,
  *                      rich harmonics = spread wide)
- *    audioRolloff   -> dome height (bass-heavy = flat, highs = lifted crown)
  *    audioMode      -> floret temperature (minor = cold blue-violet head,
  *                      major = warm sunflower gold)
  *

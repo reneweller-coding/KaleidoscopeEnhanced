@@ -14,7 +14,7 @@
  *    audioAdvance -> drives continuous vertical plunge velocity into the trench
  *    audioKick    -> flashes hydrothermal chimney vent eruption cores & coral bio-bursts
  *    audioCentroid-> sharpens rock wall normal textures & glowing coral tentacles
- *    audioSubBass -> expands abyss trench canyon width breathing
+ *    audioSwell   -> expands abyss trench canyon width breathing
  *    audioChromaHue-> rotates the deep ocean cyan / indigo / emerald spectrum
  *
  *  @author René Weller
@@ -35,8 +35,6 @@ uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioSubBass;   ///< Sub-bass band level, 0..1.
-uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioFlux;      ///< Spectral flux (how fast the spectrum changes), 0..1.
@@ -110,7 +108,10 @@ float photoLevel()
  **/
 float mapTrench( vec3 p, float t, float cWidth, out float bioNode )
 {
-    float w = 1.4 * cWidth * ( 1.0 + 0.15 * sin( audioSwell * 2.0 ) ) * ( 1.0 + 0.35 * audioSubBass );
+    float w = 1.4 * cWidth * ( 1.0 + 0.15 * sin( audioSwell * 2.0 ) ) * ( 1.0 + 0.35 * audioSwell ); // (02.12.2026: on
+                                                                                                     // the bass, the
+                                                                                                     // frame pumped
+                                                                                                     // with every note)
     // Brightness raises the wall-detail frequency but drops its amplitude by the
     // same factor, so the estimator's slope -- and therefore the safe step size
     // the march relies on -- stays where it was.

@@ -62,7 +62,10 @@ void main()
     if (statePass == 1) { fragColor = stateStep(); return; }
     vec2 p = screenP();
     vec2 cc = (p / vec2(1.7777778, 1.0) + 0.5) * stateRes;
-    float dens = stLin(cc).r;
+    // between the newest step and the one before, by the step under way: the field takes 20 steps a second and
+    // each mixes in 12 % of a fresh stretch of the orbit, and the newest step alone changed the grain in steps
+    // (the jump screening of 02.12.2026)
+    float dens = mix(texture(texStatePrev, cc / stateRes).r, stLin(cc).r, clamp(stateFrac, 0.0, 1.0));
     float lit = 1.0 - exp(-dens * 8.0);
     vec2 uv = p * 0.7 + 0.5;
     vec3 photo = imgLod(uv, 1.0);

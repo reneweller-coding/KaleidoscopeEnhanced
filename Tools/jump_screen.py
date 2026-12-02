@@ -16,6 +16,8 @@ The modulation (Modulation.h) is on as in a show (KALEIDO_MOD, default 1): the s
     python Tools/jump_screen.py Ambient --mod 0         # without the modulation
     python Tools/jump_screen.py --report Ambient        # rank what was measured
     python Tools/jump_screen.py Check --scenes A,B --keep   # keep the videos (.screen/jumps/Check/TestJump00.mp4)
+    python Tools/jump_screen.py SpaceA --scenes ... --first-chunk 50   # a second run beside the first (its chunk
+                                                    # presets are TestJump50, 51 ...; the first run's TestJump00 ...)
 
 Everything lands in .screen/jumps/<preset>/: the chunk presets' videos and logs, jumps.tsv (scene, jump frames,
 largest jump against its neighbourhood, seconds measured, where, the first times, stepping), and a strip of the frames
@@ -186,6 +188,7 @@ def main():
     ap.add_argument("preset")
     ap.add_argument("--scenes", default="")
     ap.add_argument("--chunk", type=int, default=30)
+    ap.add_argument("--first-chunk", type=int, default=0, help="number of the first chunk preset (parallel runs)")
     ap.add_argument("--mod", default="1")
     ap.add_argument("--report", action="store_true")
     ap.add_argument("--keep", action="store_true", help="keep the chunk videos")
@@ -205,7 +208,7 @@ def main():
         print("%d scenes, %d measured before, %d to go" % (len(names), len(done), len(todo)), flush=True)
         for k in range(0, len(todo), a.chunk):
             part = todo[k:k + a.chunk]
-            video, log = run_chunk(k // a.chunk, part, scenes, plain, cross, work, a.mod)
+            video, log = run_chunk(a.first_chunk + k // a.chunk, part, scenes, plain, cross, work, a.mod)
             if not os.path.exists(video):
                 print("chunk %d: no video" % (k // a.chunk), flush=True)
                 continue

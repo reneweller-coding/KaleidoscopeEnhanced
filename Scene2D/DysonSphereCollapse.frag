@@ -244,7 +244,12 @@ void main()
             float internal_plasma = fbm( vec3( p3 * 5.0 - vec3( 0.0, time * 2.0, 0.0 ) ) );
 
             // Brightness spikes with audio kicks
-            float kick_spike = step( 0.7, hash11( cell_hash * 100.0 + floor( time * 1.50 ) ) );
+            // the selection fades into the next one over the interval instead of switching in a frame (the jump
+            // screening of 02.12.2026)
+            float ksel = time * 1.50;
+            float kick_spike = mix( step( 0.7, hash11( cell_hash * 100.0 + floor( ksel ) ) ),
+                                    step( 0.7, hash11( cell_hash * 100.0 + floor( ksel ) + 1.0 ) ),
+                                    smoothstep( 0.0, 1.0, fract( ksel ) ) );
             float intensity = 1.0 + ( kick_spike * audioKick * 10.0 * fp );
 
             // Blinding heat
@@ -297,9 +302,13 @@ void main()
         float flare_falloff = exp( -( dist - sphere_rad ) * ( 10.0 / fp ) );
 
         // Flash on kick
-        float jet_spike = step( 0.95, mix( hash11( floor( angle * 5.0 ) + floor( time * 4.00 ) ),
-                                           hash11( floor( ( angle - 6.2831853 ) * 5.0 ) + floor( time * 4.00 ) ),
-                                           seamW( angle ) ) );
+        float jsel = time * 4.00, njsel = floor( jsel );
+        float jet_spike = mix(
+            step( 0.95, mix( hash11( floor( angle * 5.0 ) + njsel ),
+                             hash11( floor( ( angle - 6.2831853 ) * 5.0 ) + njsel ), seamW( angle ) ) ),
+            step( 0.95, mix( hash11( floor( angle * 5.0 ) + njsel + 1.0 ),
+                             hash11( floor( ( angle - 6.2831853 ) * 5.0 ) + njsel + 1.0 ), seamW( angle ) ) ),
+            smoothstep( 0.0, 1.0, fract( jsel ) ) );
         float jet_intensity = 1.0 + ( jet_spike * audioKick * 10.0 * fp );
 
         float flare = smoothstep( 0.3, 0.8, flare_noise ) * flare_falloff * edge_hole_mask;

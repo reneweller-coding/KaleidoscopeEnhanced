@@ -14234,3 +14234,57 @@ CathedralGlass, KaleidoscopeOrganism, OortCloudDrift), then FireflyForestSync, K
 AbyssalLuminescence as above; those five with CoralGrowth and the MHD granulation once more: 0 jumps, stepping
 0.0..0.44 (other places in the music again -- a light on the kick counts only where it falls).  Only the Ambient
 preset's 801 scenes have been screened so far; the other ~1900 of the catalogue have not.  `Tools/SHADER_AUTHORING.md` V7f has the three traps.  Shader check: 2293 files, 0 errors.
+
+## 02.12.2026 (79): the SpaceAmbient preset screened -- black frames from the bake, a camera through the hulls, and random draws that switched in a frame
+
+`Tools/jump_screen.py SpaceAmbient` over the preset's 396 scenes (two runs side by side, `--first-chunk` keeps their
+chunk presets apart; 16 minutes): 28 with a jump, 5 stepping.  Read frame by frame (`--keep`), fixed, measured again.
+
+**The engine.**
+- `EffectShader::stepBake()` dispatched the bake shader and left its program current: `draw()` then drew with the
+  compute program, the draw failed, and every bake frame stayed black -- QuaternionicJulia4DFlight, the one scene with
+  a `texBake`, flashed black every 6th frame (58 jump frames in 22 s).  The scene's program is restored after the
+  dispatch.  It also re-baked only every 6th frame, so the shape moved in steps of six frames: every frame now
+  (`BakeIntervalFrames` 1; a bake of 96^3 texels costs little beside the per-pixel march that samples it).
+- A `//@state` field steps at its own rate and a scene saw only the newest step: DeJongNebula's 20 steps a second,
+  each mixing in 12 % of a fresh stretch of the orbit, read as stepping grain (J 0.86).  `stepState()` binds the
+  ping-pong's other texture as `texStatePrev` (unit 48, only where a scene declares it; scenegen declares it when the
+  source uses it), and DeJongNebula shows `mix( prev, newest, stateFrac )`.
+
+**Cameras.**
+- DeepSpaceArmada swung between y = -2 and 2 through the line of its ships (they reach 0.9 up) and flew through a hull
+  every 60 units: for seconds the frame was the inside of a hull, a flat grey flickering to black.  It flies above the
+  fleet now (y 1.0 .. 3.8).
+- QuaternionicJulia4DFlight turned only its view, from a fixed place: half of every turn (some 40 s) it looked away
+  from the set and the frame stayed black.  Position and view circle the set together.
+- PlanetaryNebulaShells' flight was never a flight: the camera's distance shrank with the shells, so nothing moved but
+  what did not scale with them -- exactly what jumped at the wrap ((78) had made those scale too, which left a still
+  picture).  The camera stays at D = 6 and the shells grow past it (R_k = 3.3 * 2^k * e^zf, the absolute number m - k);
+  the outermost fades out over a period, a new innermost fades in, a layer fades as it nears the camera.
+
+**Random draws re-rolled on a clock.**  `step( s, hash( x + floor( time * 4.0 ) ) )` switched a selection of sparks,
+eruptions, impacts or bands in one frame, four times a second, mostly while the kick lit them.  In the preset's
+scenes and Ambient's: AbandonedStarGate, BinaryStarSystem, CrystalAsteroidField, DysonSphereCollapse (two),
+FrozenMethaneLakes, GalacticCoreBlackHole, Hologram (the band slip, its kick threshold eased too), NebulaShipyard,
+RogueWanderer (and its eruptions half as bright), StarShattering, StellarEngine, SupermassiveAccretionDisk (and its
+`audioHigh > 0.4` switch), VoidLeviathan, ChandelierCrystalDrops, SpriteElvesUpperLightning (and its elves rise from
+nothing), BeyondTheEdge (its cells, kick light halved).  Each blends into the next draw over the interval.  16 more
+scenes outside the two presets have the pattern -- left for the evening's run over the rest of the catalogue.
+
+**Geometry on fast signals.**  EventHorizon's black-hole mass (the lensing of the whole frame) on sub-bass and bass;
+NeuroSynapseNetwork's cloud widened 1.5 units on the sub-bass, its particles ran their axons as a sawtooth (they fade
+at the wrap now) and the kick shifted every spike's phase by 6 rad (it brightens them now);
+BioluminescentDeepSeaTrenchDive's canyon width, GalacticAccretionStreamFlight's disk thickness and
+AizawaAttractorSphereVortex's sphere on the sub-bass; Phyllotaxis' head on the bass and its dome on the rolloff
+(~0.2 s), Magnetosphere's planet on the sub-bass and its tubes 3.2 times thicker on band and kick (1.6 now).  All on
+the swell.  Phyllotaxis' light ring left the rim at full light and stood at the centre in the same frame when the bar
+phase wrapped (faded at both ends now).
+
+**Wraps and switches.**  BeatArmGalaxy's arms flared with `exp( -5 * sinceBeat )`, 0.26 before the beat and 1.45 on it
+(now rising over 0.06 of the bar and exactly periodic), and its stars popped with `step()`; BaryonAcousticRipples'
+galaxies too; HofstadterButterflyPhotoBands switched whole columns to a new flux when the largest denominator (on the
+spread) crossed a whole number (blended between the two now).
+
+**Afterwards.**  The 29 flagged scenes again: 11 with a jump; after the second round 5, after the last 0 for the
+cameras.  Left, all light: BaryonAcousticRipples' rings and ExoplanetOcean's water follow the spectrum (it rises within
+~45 ms), BeatArmGalaxy's flare, SolarMagnetoPlasmaLoop's kick.  Self test 209 / 0; shader check 0 errors.

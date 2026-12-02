@@ -43,17 +43,19 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 
-uniform float shapeP; ///< Shape knob: the base parameter set.
+uniform float shapeP; ///< Shape knob: the base parameter set, 0..1.
 uniform float glowP;  ///< Glow / afterglow knob, 0..1.
 uniform float photoP; ///< Photo knob: how much of the photo shows, 0..1.
 uniform float hueP;   ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 // @state 400 225 20
-uniform sampler2D texState;   ///< The scene's own field from the last step (EffectShader::stepState).
-uniform int       statePass;  ///< 1 while the scene computes its next state, 0 while it draws the frame.
-uniform float     stateFrame; ///< Steps of the scene's own field since the activation (0: seed it).
-uniform vec2      stateRes;   ///< Size of the scene's own field in texels.
-uniform float     stateFrac;  ///< Share of the next step of the scene's own field already due, 0..1 (motion between two
-                              ///< steps).
+uniform sampler2D texState;     ///< The scene's own field from the last step (EffectShader::stepState).
+uniform int       statePass;    ///< 1 while the scene computes its next state, 0 while it draws the frame.
+uniform float     stateFrame;   ///< Steps of the scene's own field since the activation (0: seed it).
+uniform vec2      stateRes;     ///< Size of the scene's own field in texels.
+uniform float     stateFrac; ///< Share of the next step of the scene's own field already due, 0..1 (motion between two
+                             ///< steps).
+uniform sampler2D texStatePrev; ///< The field one step before texState: mix( prev, newest, stateFrac ) shows it without
+                                ///< steps.
 
 // ---- shared building blocks (texture pool, noise, shapes) ----
 /**  Pseudo-random number 0..1 from a float.
@@ -738,9 +740,12 @@ void main()
         fragColor = stateStep();
         return;
     }
-    vec2  p = screenP();
-    vec2  cc = ( p / vec2( 1.7777778, 1.0 ) + 0.5 ) * stateRes;
-    float dens = stLin( cc ).r;
+    vec2 p = screenP();
+    vec2 cc = ( p / vec2( 1.7777778, 1.0 ) + 0.5 ) * stateRes;
+    // between the newest step and the one before, by the step under way: the field takes 20 steps a second and
+    // each mixes in 12 % of a fresh stretch of the orbit, and the newest step alone changed the grain in steps
+    // (the jump screening of 02.12.2026)
+    float dens = mix( texture( texStatePrev, cc / stateRes ).r, stLin( cc ).r, clamp( stateFrac, 0.0, 1.0 ) );
     float lit = 1.0 - exp( -dens * 8.0 );
     vec2  uv = p * 0.7 + 0.5;
     vec3  photo = imgLod( uv, 1.0 );

@@ -522,6 +522,16 @@ Tonart wandert (imgPalette), liest eine grobe Mip-Stufe -- in voller
 Aufloesung blitzt die Palette bei jeder feinen Linie, die er kreuzt. Eine
 Auswahl nach der Tonart (welcher Stern, welches Intervall) blendet zwischen
 den Nachbarn statt zu waehlen (TransitLightCurveStars, Harmonograph).
+Eine Zufallsauswahl, die auf `floor(Uhr * Rate)` neu gewuerfelt wird (Funken,
+Ausbrueche, Glitch-Baender), blendet ueber das Intervall zur naechsten ueber:
+`mix(step(s, hash(n)), step(s, hash(n + 1.0)), smoothstep(0, 1, fract(Uhr * Rate)))`
+-- 30 Szenen schalteten bis 02.12.2026 in einem Bild um. Eine Kamera fliegt nie
+durch die Geometrie ihrer Szene (DeepSpaceArmada flog alle 60 Einheiten durch
+einen Rumpf: sekundenlang flackerndes Grau), und eine Kamera, die um ihr Motiv
+kreist, dreht Ort UND Blick (QuaternionicJulia4DFlight drehte nur den Blick und
+sah die halbe Zeit ins Leere). Ein gebackenes oder schrittweises Feld
+(texBake, //@state) zeigt Zwischenstaende: jedes Bild backen bzw.
+`mix(texStatePrev, texState, stateFrac)`.
 Pruefen: `python Tools/jump_screen.py <Preset>` -- die Spalte steps (J)
 findet regelmaessiges Stufen, das der Sprungzaehler uebersieht.
 

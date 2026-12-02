@@ -236,8 +236,13 @@ void main()
         float magma_glow = total_cracks * ( 0.2 + magma_flow * 0.8 ) * mp;
 
         // Kicks cause eruptions/flashes in the magma
-        float eruption = step( 0.9, hash11( floor( p3.x * 5.0 ) + floor( time * 4.00 ) ) );
-        magma_glow *= ( 1.0 + eruption * audioKick * 5.0 );
+        // The erupting stripes fade into the next draw (they were re-rolled four times a second and switched in a
+        // frame) and flare half as much (the jump screening of 02.12.2026).
+        float sel = time * 4.00;
+        float eruption = mix( step( 0.9, hash11( floor( p3.x * 5.0 ) + floor( sel ) ) ),
+                              step( 0.9, hash11( floor( p3.x * 5.0 ) + floor( sel ) + 1.0 ) ),
+                              smoothstep( 0.0, 1.0, fract( sel ) ) );
+        magma_glow *= ( 1.0 + eruption * audioKick * 2.5 );
 
         // Subsurface scattering (ice glowing from the magma underneath)
         float subsurface = smoothstep( 0.5, 0.8, ridged( p3 * 5.0 ) ) * 0.5;

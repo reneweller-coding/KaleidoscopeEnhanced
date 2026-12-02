@@ -11,9 +11,8 @@
  *
  *  Each shell is tied to one band of audioSpectrum, so bass lights the
  *  tight inner shells and treble streams the far outer ones; audioKick
- *  fattens every tube's radius and punches the planet's radius outward;
- *  audioSubBass strengthens the central "core" term that keeps the field
- *  one connected mass; audioAdvance (not raw time) drives the dipole's
+ *  fattens every tube's radius a little; audioSwell breathes the planet's
+ *  radius; audioAdvance (not raw time) drives the dipole's
  *  slow tumble and an equator-to-pole plasma pulse, so nothing jumps when
  *  the music's level changes. shellsP/tubeP/tiltP are user presets for
  *  reach, thickness and axial tilt. Output feeds Magnetosphere.frag via
@@ -56,7 +55,7 @@ uniform float audioAdvance;      ///< The music's advance: integrated tempo-weig
                                  ///< backwards).
 uniform float audioLevel;        ///< Overall loudness, 0..1.
 uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioSubBass;      ///< Sub-bass band level, 0..1.
+uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioHigh;         ///< High band level, 0..1.
 uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
 
@@ -204,7 +203,7 @@ void main()
         vec3 p11 = vec3( sin( v1 ) * cos( u1 ), cos( v1 ), sin( v1 ) * sin( u1 ) );
         vec3 p01 = vec3( sin( v1 ) * cos( u0 ), cos( v1 ), sin( v1 ) * sin( u0 ) );
 
-        float R = PlanetR * ( 1.0 + 0.02 * audioSubBass );
+        float R = PlanetR * ( 1.0 + 0.02 * audioSwell ); // on the sub-bass until 02.12.2026: the planet pumped
         vec3  a = M * ( p00 * R ), b = M * ( p10 * R );
         vec3  c = M * ( p11 * R ), d = M * ( p01 * R );
         vec3  na = M * p00, nb = M * p10, nc = M * p11, nd = M * p01;
@@ -252,7 +251,9 @@ void main()
 
     // Thickness swells with the band's energy, so a loud band physically
     // fattens its own shell rather than only brightening it.
-    float rad = tubeP * 0.014 * ( 1.0 + 2.2 * energy + 0.8 * audioKick );
+    // The band and the kick thicken the tube by up to 1.6 times (until 02.12.2026 3.2 times: every line of the
+    // field swelled within a frame or two of a note, the jump screening of that day).
+    float rad = tubeP * 0.014 * ( 1.0 + 1.2 * energy + 0.4 * audioKick );
 
     vec3 up = abs( dir.y ) < 0.9 ? vec3( 0.0, 1.0, 0.0 ) : vec3( 1.0, 0.0, 0.0 );
     vec3 u = normalize( cross( dir, up ) );

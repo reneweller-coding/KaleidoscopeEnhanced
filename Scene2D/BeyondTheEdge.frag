@@ -210,8 +210,14 @@ void main()
         {
             vec3  center = i_cell + vec3( 0.5 );
             float d_to_center = length( cell_p - center );
-            float trigger = step( 0.5, hash11( cell_hash * 10.0 + floor( drift * 2.0 ) ) );
-            float flash = trigger * audioKick * 3.5 * ap;
+            // The selection blends into the next one instead of switching when floor( drift * 2 ) counts on, and
+            // the ignition is half as strong (02.12.2026: cells lit or went dark in a frame when the count moved
+            // during a kick, and every kick read as a jump in the jump screening).
+            float sel = drift * 2.0;
+            float trigger = mix( step( 0.5, hash11( cell_hash * 10.0 + floor( sel ) ) ),
+                                 step( 0.5, hash11( cell_hash * 10.0 + floor( sel ) + 1.0 ) ),
+                                 smoothstep( 0.0, 1.0, fract( sel ) ) );
+            float flash = trigger * audioKick * 1.75 * ap;
             float fracture = fbm( p3 * 20.0 + drift * 3.0 );
             float mask = smoothstep( 0.45, 0.0, d_to_center ) * fracture;
             vec3  anomaly_col = imgPalette( 0.9 + audioCentroid * 0.1 );

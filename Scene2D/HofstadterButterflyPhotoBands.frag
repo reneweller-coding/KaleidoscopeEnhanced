@@ -536,29 +536,44 @@ void main()
     float ac = 0.5 + 0.35 * sin( 0.03 * audioHarmAdvance + 0.015 * sceneTime );
     float alpha = clamp( ac + p.x / asp * wd, 0.0, 1.0 );
     float E = p.y * 8.4;
+    // The largest denominator follows the spread; the picture blends between the best fluxes with denominators up
+    // to floor(Q) and up to one more, by Q's fraction -- until 02.12.2026 a column switched to a new flux in a frame
+    // whenever Q crossed a whole number (the jump screening of that day).
     float Q = 6.0 + 10.0 * clamp( audioSpread, 0.0, 1.0 );
+    float qa = min( floor( Q ), 15.0 );
+    float f_q = smoothstep( 0.0, 1.0, clamp( Q - qa, 0.0, 1.0 ) );
     float best_d = 9.0;
     float best_p = 0.0;
     float best_q = 1.0;
+    float next_d = 9.0;
+    float next_p = 0.0;
+    float next_q = 1.0;
     for ( int q = 1; q <= 16; ++q )
     {
         float fq = float( q );
-        if ( fq > Q )
+        if ( fq > qa + 1.0 )
             break;
         float pp = floor( alpha * fq + 0.5 );
         float dd = abs( alpha - pp / fq );
-        if ( dd < best_d - 1e-5 )
+        if ( fq <= qa && dd < best_d - 1e-5 )
         {
             best_d = dd;
             best_p = pp;
             best_q = fq;
         }
+        if ( dd < next_d - 1e-5 )
+        {
+            next_d = dd;
+            next_p = pp;
+            next_q = fq;
+        }
     }
-    float tr = harper( E, best_p, best_q ).x;
-    float best = 1.0 - smoothstep( 3.8, 4.15, abs( tr ) );
+    float best_a = 1.0 - smoothstep( 3.8, 4.15, abs( harper( E, best_p, best_q ).x ) );
+    float best_b = 1.0 - smoothstep( 3.8, 4.15, abs( harper( E, next_p, next_q ).x ) );
     vec3  c = imgLod( vec2( alpha, p.y + 0.5 ) * 0.85 + 0.075, 0.8 );
     c = mix( vec3( luma( c ) ), c, 1.45 );
-    float br = best * ( 0.55 + 0.7 * ( 1.0 - best_q / 17.0 ) );
+    float br = mix( best_a * ( 0.55 + 0.7 * ( 1.0 - best_q / 17.0 ) ),
+                    best_b * ( 0.55 + 0.7 * ( 1.0 - next_q / 17.0 ) ), f_q );
     vec3  bg = imgLod( p * 0.85 + 0.5, 2.5 ) * 0.08 + vec3( 0.01, 0.01, 0.025 );
     vec3  col = bg + c * br * 1.5;
     finish( col );
