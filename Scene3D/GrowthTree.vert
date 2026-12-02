@@ -25,7 +25,7 @@ uniform mat4  projM;        ///< Projection matrix.
 uniform float eyeOff;       ///< Stereo eye offset (0 in mono).
 uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                             ///< backwards).
-uniform float audioSwell; ///< Slow swell of the music (seconds), 0..1.
+uniform float audioSwell;   ///< Slow swell of the music (seconds), 0..1.
 
 uniform float camDistP; ///< Camera distance knob, 0..1.
 uniform float camHP;    ///< Camera height knob, 0..1.

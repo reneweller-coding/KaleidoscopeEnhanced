@@ -46,7 +46,7 @@ uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted 
 uniform float audioKick;    ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioSubBass; ///< Sub-bass band level, 0..1.
 uniform float audioLevel;   ///< Overall loudness, 0..1.
-uniform float audioSwell; ///< Slow swell of the music (seconds), 0..1.
+uniform float audioSwell;   ///< Slow swell of the music (seconds), 0..1.
 uniform float audioHigh;    ///< High band level, 0..1.
 
 uniform float blastP;   ///< preset: how far the shards fly

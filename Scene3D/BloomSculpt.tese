@@ -49,7 +49,7 @@ uniform float audioAdvance;    ///< The music's advance: integrated tempo-weight
                                ///< backwards).
 uniform float audioChroma[12]; ///< Pitch-class energies (12 values).
 uniform float audioSubBass;    ///< Sub-bass band level, 0..1.
-uniform float audioSwell; ///< Slow swell of the music (seconds), 0..1.
+uniform float audioSwell;      ///< Slow swell of the music (seconds), 0..1.
 
 uniform float bloomP;   ///< preset: how far the lobes reach
 uniform float camDistP; ///< preset: distance to the sculpture

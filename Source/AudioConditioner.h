@@ -271,10 +271,10 @@ private:
     float m_phraseBeats = 0.f;    ///< Beats integrated from the tempo since the last drop (the phrase anchor).
     int   m_phraseDrop = 0;       ///< audio.dropCount at the last phrase reset.
     float m_phrasePos = 0.f;      ///< 0..1 inside the current 8-bar phrase.
-    float m_barShow = 0.f;    ///< The bar phase the shaders see: glides toward the counted bar (glideClock()).
-    float m_motionS = 0.f;    ///< The motion term of the rotation's and the advance's speed, smoothed (0.35 s).
-    float m_advRateS = 0.f;   ///< audioAdvance's speed, smoothed (0.35 s): a surge, not a jerk.
-    float m_dropSmooth = 0.f; ///< The drop pulse as the shaders see it: rises over ~150 ms (slewToward, 7/s).
+    float m_barShow = 0.f;        ///< The bar phase the shaders see: glides toward the counted bar (glideClock()).
+    float m_motionS = 0.f;        ///< The motion term of the rotation's and the advance's speed, smoothed (0.35 s).
+    float m_advRateS = 0.f;       ///< audioAdvance's speed, smoothed (0.35 s): a surge, not a jerk.
+    float m_dropSmooth = 0.f;     ///< The drop pulse as the shaders see it: rises over ~150 ms (slewToward, 7/s).
     float m_phraseShow = 0.f; ///< The phrase phase the shaders see: glides toward m_phrasePos, runs on without tempo.
     float m_phraseSecsLeft = 0.f; ///< Seconds to the next 8-bar boundary (0 = tempo unknown).
 
@@ -341,7 +341,7 @@ private:
                                     ///< * gate.
     float m_spreadSmooth = -1.f; ///< ~1.5 s average of audio.spectralSpread, published as spectralSpread (-1: not yet
                                  ///< seeded).
-    float m_chromaSlow[12] = {}; ///< ~1.2 s average of audio.chroma, published as chromaSlow.
+    float m_chromaSlow[12] = {};             ///< ~1.2 s average of audio.chroma, published as chromaSlow.
 
     // ---- colour-chase ----
     float m_chasePhase = 0.f;     ///< 0..1, the lamps' chase phase, gliding after m_chaseTarget.

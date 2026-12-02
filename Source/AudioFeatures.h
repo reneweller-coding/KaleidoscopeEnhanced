@@ -359,7 +359,8 @@ struct AudioFeatures
      **/
     float chroma[12] = {};
 
-    /** #chroma slowed to ~1.2 s by the conditioner (a one-pole); uploaded as `audioChromaSlow[12]` to Scene3D generators.
+    /** #chroma slowed to ~1.2 s by the conditioner (a one-pole); uploaded as `audioChromaSlow[12]` to Scene3D
+     * generators.
      *
      * For shapes that take their FORM from the harmony: #chroma follows a chord change within a few frames, and a
      * shape weighing its forms by it changes as fast (Harmonograph's figure did, in one frame).

@@ -356,7 +356,7 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     // audioAdvance -- forward on every chord; harmAdvance below carries it.)
     float adv_rate = Reactivity * gate
                      * ( 0.015f + 0.08f * audio.spectralFlux + 0.02f * motion
-                         + 0.03f * swell ); // ambient builds surge gently
+                         + 0.03f * swell );                                  // ambient builds surge gently
     m_advRateS += ( adv_rate - m_advRateS ) * ( 1.f - expf( -dt / 0.35f ) ); // a surge, not a jerk (see m_motionS)
     m_audioAdvance += dt * m_advRateS;
     // KALEIDO_ADVANCE_START (a test): what a long show has gathered by now.  With KALEIDO_TIME_START a late run shows

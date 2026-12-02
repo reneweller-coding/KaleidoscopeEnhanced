@@ -559,7 +559,8 @@ void main()
             if ( hit_part > 0.5 && hit_part < 1.5 )
             {
                 float hb = smoothstep( 0.9, 1.15, hp.y );
-                float flash = pow( max( 0.0, 1.0 - abs( fract( audioBeatPhase * 0.5 - 0.08 + 0.5 ) - 0.5 ) * 8.0 ), 3.0 );
+                float flash = pow( max( 0.0, 1.0 - abs( fract( audioBeatPhase * 0.5 - 0.08 + 0.5 ) - 0.5 ) * 8.0 ),
+                                   3.0 );
                 scol += vec3( 0.45, 1.0, 0.75 ) * hb * flash * 1.2 * glw;
             }
 

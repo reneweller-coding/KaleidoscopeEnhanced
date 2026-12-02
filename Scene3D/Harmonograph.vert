@@ -25,7 +25,7 @@ uniform mat4  projM;        ///< Projection matrix.
 uniform float eyeOff;       ///< Stereo eye offset (0 in mono).
 uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                             ///< backwards).
-uniform float audioSwell; ///< Slow swell of the music (seconds), 0..1.
+uniform float audioSwell;   ///< Slow swell of the music (seconds), 0..1.
 uniform float time;         ///< Seconds since this activation, plus a rolled start (see sceneTime).
 
 uniform float camDistP; ///< Camera distance knob, 0..1.
@@ -44,7 +44,7 @@ void main()
     mat3  roll = mat3( cos( ro ), sin( ro ), 0.0, -sin( ro ), cos( ro ), 0.0, 0.0, 0.0, 1.0 );
     mat3  rot = yaw * pitch * roll;
 
-    vec3  pw = rot * p;
+    vec3 pw = rot * p;
     // The camera comes closer on the slow swell; on audioLevel it pumped with every hit -- the frame never
     // moves on a fast envelope (jump screening, 02.12.2026).
     float dist = camDistP * ( 1.0 - 0.05 * audioSwell );

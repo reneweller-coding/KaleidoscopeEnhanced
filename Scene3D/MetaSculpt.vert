@@ -30,7 +30,7 @@ uniform float time;         ///< Seconds since this activation, plus a rolled st
 uniform vec2  resolution;   ///< Size of the render target in pixels.
 uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                             ///< backwards).
-uniform float audioSwell; ///< Slow swell of the music (seconds), 0..1.
+uniform float audioSwell;   ///< Slow swell of the music (seconds), 0..1.
 
 uniform float camDistP; ///< Camera distance knob, 0..1.
 

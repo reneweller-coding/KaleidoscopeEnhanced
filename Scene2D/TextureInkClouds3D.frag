@@ -755,7 +755,8 @@ vec4 stateStep()
     vec4  book = texelFetch( texState, ivec2( 10, 0 ), 0 );
     float slotBirth = texelFetch( texState, ivec2( int( mod( book.y, 10.0 ) ), 0 ), 0 ).x; // the slot a release takes
     bool  rel = now - slotBirth > InkLife
-               && ( ( on > 0.45 && book.x <= 0.45 && now - book.z > 0.4 ) || ( bt < book.w - 0.5 && now - book.z > 2.0 ) );
+                && ( ( on > 0.45 && book.x <= 0.45 && now - book.z > 0.4 )
+                     || ( bt < book.w - 0.5 && now - book.z > 2.0 ) );
     if ( j == 10 )
         return vec4( on, rel ? mod( book.y + 1.0, 1000.0 ) : book.y, rel ? now : book.z, bt );
     if ( rel && j == int( mod( book.y, 10.0 ) ) )

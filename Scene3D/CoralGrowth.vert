@@ -40,7 +40,7 @@ void main()
     mat3  pitch = mat3( 1.0, 0.0, 0.0, 0.0, cos( pa ), sin( pa ), 0.0, -sin( pa ), cos( pa ) );
     mat3  rot = yaw * pitch;
 
-    vec3  pw = rot * p;
+    vec3 pw = rot * p;
     // The camera comes 4 % closer on the slow swell; on the loudness (audioLevel) it pumped with every hit -- the
     // frame never moves on a fast envelope (jump screening, 02.12.2026).
     float dist = camDistP * ( 1.0 - 0.04 * audioSwell );

@@ -519,7 +519,8 @@ void main()
         float T = ( float( f ) + fract( audioBeatPhase ) ) * spacing; // this front's travel time
         // The fronts fade in at the source and out at the last one's place: once a beat the farthest front left and
         // a new one started at the source in one frame (02.12.2026).
-        float life = smoothstep( 0.0, spacing, T ) * ( 1.0 - smoothstep( float( nf - 1 ) * spacing, float( nf ) * spacing, T ) );
+        float life = smoothstep( 0.0, spacing, T )
+                     * ( 1.0 - smoothstep( float( nf - 1 ) * spacing, float( nf ) * spacing, T ) );
         // the front: points s on the source y0(s) = amp cos(kx s), moved by T along the normal; find the samples
         // closest to q among 48 along the visible stretch
         float best = 1e9;
