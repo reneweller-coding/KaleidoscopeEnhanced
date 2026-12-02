@@ -188,7 +188,12 @@ void main()
     float beam_intensity = core + ( plasma_strands * exp( -dist_distort * 10.0 ) );
 
     // Audio Kick triggers catastrophic spikes in the beam
-    float kick_spike = step( 0.9, hash11( floor( time * 4.00 ) ) ) * audioKick * 10.0; // was 15 Hz
+    // the draw fades into the next one over the interval instead of switching in a frame (the jump screening of
+    // 02.12.2026), and half as strong
+    float sel = time * 4.00;
+    float kick_spike = mix( step( 0.9, hash11( floor( sel ) ) ), step( 0.9, hash11( floor( sel ) + 1.0 ) ),
+                            smoothstep( 0.0, 1.0, fract( sel ) ) )
+                       * audioKick * 5.0;
     beam_intensity *= ( 1.0 + kick_spike );
 
     col += beam_color * beam_intensity * ( 1.25 + audioSwell * 2.0 );

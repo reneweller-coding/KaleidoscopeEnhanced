@@ -720,8 +720,9 @@ void RenderPipeline::start( int width, int height )
     {
         return i < m_effectTextures.size()
                && ( m_effectTextures[i]->isCompiled()
-                    || shaderPrebuildReady( m_effectTextures[i]->fragmentFile() ? m_effectTextures[i]->fragmentFile()
-                                                                                : m_effectTextures[i]->fragmentName() ) );
+                    || shaderPrebuildReady( m_effectTextures[i]->fragmentFile()
+                                                ? m_effectTextures[i]->fragmentFile()
+                                                : m_effectTextures[i]->fragmentName() ) );
     } );
     if ( !scriptedRun() )
     {
@@ -2823,6 +2824,7 @@ AudioFeatures RenderPipeline::conditionAudio( const AudioFeatures &audio, float 
     ac_ctx.trailDepth3D = m_trailDepth3D;
     ac_ctx.meshUp = m_meshUp;
     ac_ctx.calm = M_CalmMotion;
+    ac_ctx.calmPreset = m_scheduler.sceneFadeMin() > 0.f;
     ac_ctx.reactivity = M_Reactivity;
     ac_ctx.latencyLead = std::max( M_LatencyLead, 0.f ); // below zero it is the analyzer's delay, not a lead
     ac_ctx.ssmHead = m_sims.ssmHeadNorm();

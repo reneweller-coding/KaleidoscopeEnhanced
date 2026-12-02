@@ -95,7 +95,10 @@ void main()
     // (or loses) the tempo must not jump the rings.
     float known = smoothstep( 0.0, 0.6, audioPhraseLeft );
     float left = mix( 12.0, audioPhraseLeft, known );
-    float tension = clamp( 1.0 - left / 16.0, 0.0, 1.0 ) * ( 0.35 + 0.65 * audioBuildUp );
+    // The tension built toward the boundary lets go over the next phrase's first 8 % instead of in one frame (the
+    // throat sprang open at every boundary -- the jump screening of 02.12.2026).
+    float release = 1.0 - smoothstep( 0.0, 0.08, clamp( audioPhrasePos, 0.0, 1.0 ) );
+    float tension = max( clamp( 1.0 - left / 16.0, 0.0, 1.0 ), release ) * ( 0.35 + 0.65 * audioBuildUp );
     float drop = audioDrop;
 
     float r = length( p );
@@ -110,7 +113,9 @@ void main()
     // Rings one beat apart along the depth.  Their phase is the countdown:
     // as seconds-to-boundary shrink, the rings slide toward the throat.
     // (left in seconds; a ring per beat at ~0.47 s means ~2 rings per second.)
-    float rings_phase = left * 2.1 + audioPhrasePos * 32.0;
+    // one ring per beat on the phrase's own clock (32 beats): left x 2.1 sprang by the phrase's length at every
+    // boundary, a whole number of rings only at 126 bpm
+    float rings_phase = audioPhrasePos * 32.0;
     float ring_coord = depth * 1.4 - rings_phase + sceneAdvance * 0.0;
     float ring = pow( 0.5 + 0.5 * cos( ring_coord * 6.2831853 ), 6.0 );
     // Each ring pulses on its beat.

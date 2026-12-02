@@ -11,7 +11,7 @@
  *  pulses over photos.
  *
  *    audioKick    -> injects explosive new expanding neon dye vortex rings
- *    audioBass    -> swirls macroscopic fluid bodies and advection currents
+ *    audioSwell   -> swirls macroscopic fluid bodies and advection currents (the photo warp)
  *    audioHigh    -> creates fine turbulent viscous tendrils and sparkling eddies
  *    audioSwell   -> thickens fluid viscosity & increases color saturation
  *
@@ -39,8 +39,6 @@ uniform float audioLevel;    ///< Overall loudness, 0..1.
 uniform float audioKick;     ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid; ///< Spectral centroid (brightness of the sound), 0..1.
 uniform float audioValence;  ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioSubBass;  ///< Sub-bass band level, 0..1.
-uniform float audioBass;     ///< Bass band level, 0..1.
 uniform float audioMid;      ///< Mid band level, 0..1.
 uniform float audioHigh;     ///< High band level, 0..1.
 uniform float audioFlux;     ///< Spectral flux (how fast the spectrum changes), 0..1.
@@ -184,11 +182,12 @@ void main()
 
     // Dynamic dye injection blast on audioKick
     float shock_dist = length( uv );
-    float shockwave = sin( shock_dist * 16.0 - t * 8.0 - audioSubBass * 6.0 ) * exp( -shock_dist * 2.5 );
+    // (the sub-bass shifted the rings' phase by up to 6 rad until 02.12.2026: they leapt with every note)
+    float shockwave = sin( shock_dist * 16.0 - t * 8.0 ) * exp( -shock_dist * 2.5 );
     float kick_blast = shockwave * audioKick * 2.0;
 
     // Liquid marbling of input photo
-    vec2 photo_warp = st + ( advected_p - p ) * 0.18 * ( 1.0 + audioBass * 0.8 );
+    vec2 photo_warp = st + ( advected_p - p ) * 0.18 * ( 1.0 + audioSwell * 0.8 ); // on the swell (the bass pumped it)
     vec3 photo = img( clamp( photo_warp, 0.0, 1.0 ) );
 
     // Combine fluid luminescence
@@ -198,7 +197,8 @@ void main()
 
     // Fine viscous sparkles on high frequencies
     {
-        float gate = smoothstep( 0.3, 0.55, audioHigh ); // eases in instead of switching on at the threshold (02.12.2026: the step read as flicker)
+        float gate = smoothstep( 0.3, 0.55, audioHigh ); // eases in instead of switching on at the threshold
+                                                         // (02.12.2026: the step read as flicker)
         float sparkle = pow( dye3, 6.0 ) * audioHigh * 3.0 * gate;
         col += vec3( 0.9, 1.0, 1.0 ) * sparkle;
     }

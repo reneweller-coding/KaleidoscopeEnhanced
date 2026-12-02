@@ -331,7 +331,12 @@ void main()
                                                          // (02.12.2026: the step read as flicker)
         // Full-frame flash: budget caps whole-frame brightness at 3 Hz.
         // A 20 Hz re-roll strobed for as long as the kick decayed.
-        float strike = pow( hash21( vec2( floor( time * 3.00 ), 12.0 ) ), 12.0 );
+        // the draw fades into the next one over the interval instead of switching in a frame (the jump screening of
+        // 02.12.2026)
+        float sel = time * 3.00;
+        float strike = mix( pow( hash21( vec2( floor( sel ), 12.0 ) ), 12.0 ),
+                            pow( hash21( vec2( floor( sel ) + 1.0, 12.0 ) ), 12.0 ),
+                            smoothstep( 0.0, 1.0, fract( sel ) ) );
         col += vec3( 0.6, 0.8, 1.0 ) * strike * audioKick * 2.0 * gate;
     }
 

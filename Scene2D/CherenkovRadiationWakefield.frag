@@ -14,7 +14,7 @@
  *    audioKick    -> triggers high-gradient plasma cavitation detonations
  *    audioCentroid-> modulates Cherenkov cone opening angle & optical dispersion
  *    audioSwell   -> intensifies background dielectric polarization glow
- *    audioSubBass -> pulses plasma wakefield bubble diameter
+ *    audioSwell   -> pulses plasma wakefield bubble diameter
  *
  *  Per-activation variety:
  *    machP    float Cherenkov Mach angle & dispersion       (0.6..1.8)
@@ -41,7 +41,6 @@ uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short 
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
-uniform float audioSubBass;   ///< Sub-bass band level, 0..1.
 uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
@@ -110,19 +109,24 @@ void main()
     vec2 p = uv;
     p.y += sin( p.x * 2.5 + t * 0.8 ) * 0.08;
 
-    float beam_pos = fract( t * 0.3 ) * 3.0 - 1.5;
+    // The beam runs from x = -1.5 to 1.5 and starts over; its cone covers the whole frame when it is off the left edge
+    // and nothing when off the right, so the cone fades in at the start of a run and out at its end -- until
+    // 02.12.2026 the whole frame of fringes appeared in one frame at every restart (the jump screening of that day).
+    float run_ph = fract( t * 0.3 );
+    float run_on = smoothstep( 0.0, 0.12, run_ph ) * ( 1.0 - smoothstep( 0.88, 1.0, run_ph ) );
+    float beam_pos = run_ph * 3.0 - 1.5;
     float dx = p.x - beam_pos;
     float r = abs( p.y );
 
     // Cherenkov cone geometry (Mach angle)
     float mach_angle = ( 0.75 + 0.25 * sin( audioCentroid * 3.14 ) ) * ( machP > 0.01 ? machP : 1.0 );
     float cone_d = dx * mach_angle - r;
-    float in_cone = smoothstep( 0.0, 0.15, cone_d );
+    float in_cone = smoothstep( 0.0, 0.15, cone_d ) * run_on;
 
     // Plasma wakefield cavitation bubbles
     float bubble_freq = 5.0 * ( bubbleP > 0.01 ? bubbleP : 1.0 );
     float bubble_phase = dx * bubble_freq + t * 4.0;
-    float bubble_cavity = exp( -r * ( 6.0 - 2.0 * audioSubBass ) ) * ( 0.5 + 0.5 * cos( bubble_phase ) );
+    float bubble_cavity = exp( -r * ( 6.0 - 2.0 * audioSwell ) ) * ( 0.5 + 0.5 * cos( bubble_phase ) );
 
     // Optical Mach fringes & high-gradient interference
     float fringe_density = 18.0 * ( fringeP > 0.01 ? fringeP : 1.5 );

@@ -276,7 +276,12 @@ void main()
         col *= 1.0 + max( p.y, 0.0 ) * 0.5;
 
         // Audio kick explosion on the surface
-        float flash = step( 0.9, hash11( floor( p.x * 2.0 ) + floor( p.z * 2.0 ) + floor( time * 4.00 ) ) );
+        // the draw fades into the next one over the interval instead of switching in a frame (the jump screening of
+        // 02.12.2026)
+        float sel = time * 4.00;
+        float flash = mix( step( 0.9, hash11( floor( p.x * 2.0 ) + floor( p.z * 2.0 ) + floor( sel ) ) ),
+                           step( 0.9, hash11( floor( p.x * 2.0 ) + floor( p.z * 2.0 ) + floor( sel ) + 1.0 ) ),
+                           smoothstep( 0.0, 1.0, fract( sel ) ) );
         col += color_hot * flash * audioKick * 3.0;
     }
 

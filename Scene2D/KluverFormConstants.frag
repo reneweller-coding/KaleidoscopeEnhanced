@@ -118,7 +118,10 @@ void main()
     float field = w.x * tunnel + w.y * spiral + w.z * lattice + w.w * cobweb;
     // Stripes: the field thresholded softly; contrast on the swell.
     float contrast = 0.35 + 0.5 * clamp( audioSwell, 0.0, 1.0 );
-    float stripe = smoothstep( -0.2, 0.2, field );
+    // Toward the centre the rings crowd below a pixel (lr -> -inf); there the stripes fade to their mean instead of
+    // aliasing into a flicker as they flow (the jump screening of 02.12.2026).
+    float crowd = smoothstep( 0.6, 1.6, fwidth( lr * dens ) );
+    float stripe = mix( smoothstep( -0.2, 0.2, field ), 0.5, crowd );
     // Colour: the photo sampled by the field phase and the angle.
     // Mirrored, not wrapped: the photo does not tile, and fract() cut it along the left axis and in rings.  Across
     // the angle the triangle wave has period 1 in th / 2 pi, so it meets itself after a turn.

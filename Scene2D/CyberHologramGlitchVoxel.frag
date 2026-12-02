@@ -95,8 +95,13 @@ void main()
 
     // Digital glitch / data-mosh horizontal slice shift
     float slice_block = floor( gl_FragCoord.y / 16.0 );
-    float slice_hash = hash21( vec2( slice_block, floor( time * 4.00 ) ) );
-    float glitch_shift = ( slice_hash - 0.5 ) * 0.08 * step( 0.82, slice_hash ) * ( 1.0 + 3.0 * audioKick ) * glt;
+    // The slices slide to the next draw over the interval instead of jumping there (the jump screening of
+    // 02.12.2026).
+    float sel = time * 4.00;
+    float sh0 = hash21( vec2( slice_block, floor( sel ) ) ), sh1 = hash21( vec2( slice_block, floor( sel ) + 1.0 ) );
+    float glitch_shift = mix( ( sh0 - 0.5 ) * step( 0.82, sh0 ), ( sh1 - 0.5 ) * step( 0.82, sh1 ),
+                              smoothstep( 0.0, 1.0, fract( sel ) ) )
+                         * 0.08 * ( 1.0 + 3.0 * audioKick ) * glt;
 
     vec2 scan_uv = uv + vec2( glitch_shift, 0.0 );
 

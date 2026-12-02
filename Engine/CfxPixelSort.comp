@@ -43,6 +43,21 @@ uniform int   reverse; ///< 1 = bright-to-dark
 shared uint hist[256]; ///< Histogram of the work group (256 bins).
 shared uint ofs[256];  ///< Start of each histogram bin (prefix sums).
 
+/**  The sort key of a colour: a periodic function of its brightness turned by the bias.
+ *
+ * @param c  The colour. (in)
+ *
+ * @return
+ *   The key, 0..1.
+ *
+ * Until 02.12.2026 the key was fract( luma + bias ): as the bias turned, every pixel whose key passed 1 jumped from
+ * one end of its row to the other (the jump screening of that day).  A cosine has no such end.
+ **/
+float sortKey( vec3 c )
+{
+    return 0.5 + 0.5 * cos( 6.2831853 * ( dot( c, vec3( 0.299, 0.587, 0.114 ) ) + bias ) );
+}
+
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
@@ -58,7 +73,7 @@ void main()
     for ( int x = int( lid ); x < size.x; x += 256 )
     {
         vec3  c = texture( texSrc, ( vec2( x, y ) + 0.5 ) / vec2( size ) ).rgb;
-        float l = fract( dot( c, vec3( 0.299, 0.587, 0.114 ) ) + bias );
+        float l = sortKey( c );
         uint  b = uint( clamp( l, 0.0, 0.999 ) * 256.0 );
         if ( reverse == 1 )
             b = 255u - b;
@@ -82,7 +97,7 @@ void main()
     for ( int x = int( lid ); x < size.x; x += 256 )
     {
         vec3  c = texture( texSrc, ( vec2( x, y ) + 0.5 ) / vec2( size ) ).rgb;
-        float l = fract( dot( c, vec3( 0.299, 0.587, 0.114 ) ) + bias );
+        float l = sortKey( c );
         uint  b = uint( clamp( l, 0.0, 0.999 ) * 256.0 );
         if ( reverse == 1 )
             b = 255u - b;

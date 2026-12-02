@@ -15,7 +15,7 @@
  *    audioAdvance -> drives continuous infinite zoom progression into Penrose tiles
  *    audioKick    -> flashes Penrose vertex nodes & triggers deflation scale bursts
  *    audioCentroid-> sharpens golden kite-and-dart tile edge lines
- *    audioSubBass -> expands Penrose star cluster breathing scale
+ *    audioSwell   -> expands Penrose star cluster breathing scale
  *    audioChromaHue-> rotates the golden aperiodic crystal spectrum
  *
  *  @author René Weller
@@ -36,7 +36,6 @@ uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioSubBass;   ///< Sub-bass band level, 0..1.
 uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
@@ -126,17 +125,21 @@ void main()
     for ( int k = 0; k < 4; ++k )
     {
         float kf = float( k );
+        // the layer's own number runs on through the wrap (layer k becomes layer k - 1 there): by its relative
+        // number every layer's turn -- even its direction -- and colour jumped at each wrap (the jump screening of
+        // 02.12.2026)
+        float ln = kf + floor( t * 0.7 );
         // Sub-bass dilates every octave's star cluster: a smaller layer scale fits
         // fewer kites across the frame, so the pentagonal clusters swell. zoom_prog
         // itself is untouched, keeping the golden-ratio octave crossfade seamless.
-        float layer_scale = pow( Phi, kf - zoom_prog + 2.0 ) * ( 2.0 * sc_mod ) / ( 1.0 + 0.3 * audioSubBass );
+        float layer_scale = pow( Phi, kf - zoom_prog + 2.0 ) * ( 2.0 * sc_mod ) / ( 1.0 + 0.3 * audioSwell );
         float layer_fade = smoothstep( 0.0, 0.3, kf - zoom_prog ) * smoothstep( 3.8, 2.5, kf - zoom_prog );
 
         if ( layer_fade <= 0.001 )
             continue;
 
         // 5-Fold rotated coordinate per octave
-        float rot_a = t * 0.1 * ( k % 2 == 0 ? 1.0 : -1.0 ) + kf * 0.628;
+        float rot_a = t * 0.1 * ( mod( ln, 2.0 ) < 0.5 ? 1.0 : -1.0 ) + ln * 0.628;
         float cs = cos( rot_a ), sn = sin( rot_a );
         vec2  p_pen = mat2( cs, -sn, sn, cs ) * uv * layer_scale;
 
@@ -147,7 +150,7 @@ void main()
         // Sample distorted background photo
         vec2 sample_uv = fract( p_pen * 0.15 + 0.5 );
         vec3 tex_col = img( sample_uv );
-        vec3 pal_col = imgPalette( kf * 0.25 + pot * 0.3 );
+        vec3 pal_col = imgPalette( ln * 0.25 + pot * 0.3 );
 
         vec3 tile_col = mix( tex_col, pal_col, 0.5 );
         tile_col += vec3( 1.5, 1.3, 0.5 ) * edge_glow * ( 1.0 + 2.5 * audioKick );

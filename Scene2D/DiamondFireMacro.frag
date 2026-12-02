@@ -201,9 +201,14 @@ void main()
     col += vec3( 0.9, 0.95, 1.0 ) * clamp( edges, 0.0, 1.0 ) * 0.25;
 
     // Scintillation: tiny sparks on the facet edges, round.
-    vec2  sg = p * 70.0;
-    vec2  sc = floor( sg ), sf = fract( sg ) - 0.5;
-    float spark = smoothstep( 0.2, 0.0, length( sf ) ) * step( 0.985, hash21( sc + floor( sceneTime * 2.0 ) ) );
+    vec2 sg = p * 70.0;
+    vec2 sc = floor( sg ), sf = fract( sg ) - 0.5;
+    // the draw fades into the next one over the interval instead of switching in a frame (the jump screening of
+    // 02.12.2026)
+    float sel = sceneTime * 2.0;
+    float spark = smoothstep( 0.2, 0.0, length( sf ) )
+                  * mix( step( 0.985, hash21( sc + floor( sel ) ) ), step( 0.985, hash21( sc + floor( sel ) + 1.0 ) ),
+                         smoothstep( 0.0, 1.0, fract( sel ) ) );
     col += vec3( 1.0 ) * spark * clamp( edges, 0.0, 1.0 ) * ( 0.5 + 2.0 * hi );
 
     col *= 0.85 + 0.35 * swell;

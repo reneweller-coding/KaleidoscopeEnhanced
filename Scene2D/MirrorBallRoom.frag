@@ -215,7 +215,11 @@ void main()
         float ca = cos( g_rot ), sa = sin( g_rot );
         vec3  nr = vec3( ca * n.x + sa * n.z, n.y, -sa * n.x + ca * n.z );
         vec2  fc = floor( vec2( atan( nr.z, nr.x ) * 8.0, asin( nr.y ) * 10.0 ) );
-        float flash = pow( hash21( fc + floor( sceneTime * 3.0 ) ), 12.0 );
+        // the draw fades into the next one over the interval instead of switching in a frame (the jump screening of
+        // 02.12.2026)
+        float sel = sceneTime * 3.0;
+        float flash = mix( pow( hash21( fc + floor( sel ) ), 12.0 ), pow( hash21( fc + floor( sel ) + 1.0 ), 12.0 ),
+                           smoothstep( 0.0, 1.0, fract( sel ) ) );
         vec3  mir = vec3( 0.35 ) + vec3( 1.2 ) * flash * spot;
         mir *= 0.6 + 0.4 * hash21( fc );
         col = mir;

@@ -7,11 +7,11 @@
  *  @brief
  *  THE BIG BOUNCE: The end and the beginning.
  *
- *  The entire universe collapses rapidly into an infinitely dense, blinding singularity, only to violently explode
- *  outward again in a new Big Bang, driven by the audio kicks.
+ *  The entire universe contracts toward an infinitely dense, blinding singularity and expands again in a new Big
+ *  Bang, one slow breath of some 20 seconds on the music's advance.
  *
- *    audioAdvance -> chaotic movement of the primordial plasma
- *    audioKick    -> triggers the catastrophic collapse and subsequent explosion
+ *    audioAdvance -> chaotic movement of the primordial plasma; the pace of the bounce
+ *    audioKick    -> the singularity flares
  *    audioSwell   -> blinding brightness of the singularity
  *    audioChromaHue-> palette offset for the newborn universe
  *
@@ -163,27 +163,12 @@ void main()
     vec3 hot_color = imgPalette( 0.8 + audioCentroid * 0.1 ); // White/hot center
     vec3 cool_color = imgPalette( 0.3 );                      // Edge expanding gas
 
-    // The "Bounce" state
-    // We use a continuous time function that snaps violently to 0 on audioKick
-    // We approximate this by creating a cyclic expansion/collapse based on time and kick
-
-    // A cyclic variable that represents the scale of the universe
-    // 0 = singularity, >0 = expanded
-    float cycle_time = time * 2.0 * bp;
-    // We want it to suddenly snap to 0 when there's a strong kick
-    // Since we don't have state, we use hash of time to simulate kicks triggering it
-    float kick_trigger = step( 0.9, hash11( floor( sceneTime * 4.00 ) ) ) * audioKick;
-
-    // Scale of the universe (expands over time, snaps back on trigger)
-    float u_scale = fract( cycle_time + audioAdvance ) + ( 1.0 - kick_trigger );
-
-    // We remap scale so it expands fast, then slows down, then collapses instantly
-    // u_scale is 0..2
-    float expansion = pow( u_scale * 0.5, 0.5 ); // 0.0 to 1.0
-
-    // If a kick is happening right now, expansion is near 0 (singularity)
-    if ( kick_trigger > 0.5 )
-        expansion = 0.01;
+    // The bounce: the universe breathes between a quarter of its size and all of it, one slow cycle on the scene
+    // clock and the music's advance.  Until 02.12.2026 it was fract( time * 2 * bounceP + audioAdvance ): the whole
+    // picture snapped back from 100 % to 71 % about twice a second, and on a random draw of the kicks
+    // (step( 0.9, hash( floor( sceneTime * 4 ) ) )) it fell to a point in one frame (the jump screening of that day).
+    float ph = fract( sceneTime * 0.05 * bp + audioAdvance * 0.05 );
+    float expansion = 0.25 + 0.75 * ( 0.5 - 0.5 * cos( 6.2831853 * ph ) );
 
     float dist = length( uv );
 
@@ -235,7 +220,7 @@ void main()
     }
 
     // The glaring light of the singularity penetrates everything
-    col += hot_color * singularity * ( 0.1 + audioSwell * 0.5 + kick_trigger * 2.0 );
+    col += hot_color * singularity * ( 0.1 + audioSwell * 0.5 + audioKick * 1.0 );
 
     if ( hue > 0.001 )
         col = hueRot( col, 0.2 * sin( hue ) );

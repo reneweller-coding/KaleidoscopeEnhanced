@@ -36,6 +36,7 @@ uniform float sceneTime;         ///< Seconds since this scene was activated.
 uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                                  ///< backwards).
 uniform float audioPhrasePos;    ///< Position within the current 8-bar phrase, 0..1.
+uniform float audioSectionAge;   ///< Seconds since the current section began (the newest tower fades in over it).
 uniform float audioSectionCount; ///< Number of section changes so far (counts up at every detected change).
 uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
 uniform float audioDrop;         ///< Drop envelope: high after a detected drop, decaying.
@@ -177,10 +178,15 @@ void main()
         vec3  tc = tower( p, cx, hw * ( 0.7 + 0.5 * hash11( fi * 7.1 ) ), ground + h, floorH, 0.6, drop, fi + 1.0,
                           ground, cov );
         tc *= 0.75; // behind: a little dimmer
+        // the newest finished tower rises out of the night as its section begins (it stood there in one frame)
+        if ( i == done - 1 )
+            cov *= smoothstep( 0.0, 3.0, audioSectionAge );
         col = mix( col, tc, cov );
     }
     // The current tower: rising with the phrase, centre-right, in front.
-    float cur_top = ground + 0.05 + ( max_top - ground - 0.05 ) * pos;
+    // It rises over the phrase and sinks back in its last twelfth: until 02.12.2026 it fell from the top to the
+    // ground in one frame when the next phrase began (the jump screening of that day).
+    float cur_top = ground + 0.05 + ( max_top - ground - 0.05 ) * pos * ( 1.0 - smoothstep( 0.92, 1.0, pos ) );
     float cov;
     vec3  tc = tower( p, 0.15, hw, cur_top, floorH, 1.0, drop, 0.0, ground, cov );
     col = mix( col, tc, cov );

@@ -14,7 +14,7 @@
  *    audioAdvance -> drives continuous 4D rotation & forward plunge through hypercube cells
  *    audioKick    -> flashes 4D vertex nodes & triggers Schlegel cell inversion burst
  *    audioCentroid-> modulates 4D wireframe edge strut thickness & sharpness
- *    audioSubBass -> expands 4D hypercube spatial volume breathing
+ *    audioSwell   -> expands 4D hypercube spatial volume breathing
  *    audioChromaHue-> rotates the glowing 4D neon wireframe spectrum
  *
  *  @author René Weller
@@ -35,7 +35,6 @@ uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioSubBass;   ///< Sub-bass band level, 0..1.
 uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
@@ -131,13 +130,15 @@ void main()
     // music (the reported "looks like a still picture" class).
 
     // Continuous 4D forward plunge: w component advances continuously
-    float w_plunge = mod( t * 0.8, 2.0 ) - 1.0;
+    // ... back and forth through the cube: mod( t * 0.8, 2 ) - 1 sprang from 1 back to -1 (the jump screening of
+    // 02.12.2026)
+    float w_plunge = -cos( 3.1415927 * t * 0.4 );
 
     // Sub-bass swells the projected hypercube itself. It scales the final 2D
     // projection radius, NOT the 4D rotation or plunge phase -- a plain
     // per-frame size factor can breathe freely without remapping any
     // accumulated angle.
-    float vol_breath = 1.0 + 0.35 * audioSubBass;
+    float vol_breath = 1.0 + 0.35 * audioSwell; // the swell (on the sub-bass the cube pumped with every note)
 
     // Project 16 vertices of 4D Tesseract (+-1, +-1, +-1, +-1)
     vec2  proj_v[16];

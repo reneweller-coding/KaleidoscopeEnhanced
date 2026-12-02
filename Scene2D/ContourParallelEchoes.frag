@@ -513,7 +513,9 @@ void main()
     float sp = 0.012 + 0.03 * clamp( audioSwell, 0.0, 1.0 );
     float s = d / sp - 0.04 * audioAdvance - 0.06 * sceneTime;
     float fr = abs( fract( s ) - 0.5 ) * 2.0;
-    float line = 1.0 - smoothstep( 0.1, 0.25, fr );
+    // fade the lines where they crowd closer than about a pixel: in the photo's flat parts d / sp changes fast, and the
+    // moving lines aliased into a flicker from frame to frame (the jump screening of 02.12.2026)
+    float line = ( 1.0 - smoothstep( 0.1, 0.25, fr ) ) * ( 1.0 - smoothstep( 0.25, 0.5, fwidth( s ) ) );
     vec3  c = imgLod( uv, 0.8 );
     c = mix( vec3( luma( c ) ), c, 1.4 );
     float inside = smoothstep( -0.01, 0.01, d );

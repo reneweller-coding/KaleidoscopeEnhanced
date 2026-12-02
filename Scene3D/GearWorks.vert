@@ -283,7 +283,12 @@ void main()
     // KICK SPARKS: random teeth flash white-hot on the kick (metal striking
     // metal), a drop sets the whole machine glowing.
     col = col;
-    float spark_g = step( 0.85, hash11( idx * 7.7 + floor( time * 8.0 ) ) ) * audioKick;
+    // the draw fades into the next one over the interval instead of switching in a frame (the jump screening of
+    // 02.12.2026)
+    float sel = time * 8.0;
+    float spark_g = mix( step( 0.85, hash11( idx * 7.7 + floor( sel ) ) ),
+                         step( 0.85, hash11( idx * 7.7 + floor( sel ) + 1.0 ) ), smoothstep( 0.0, 1.0, fract( sel ) ) )
+                    * audioKick;
     col += vec3( 1.0, 0.9, 0.6 ) * spark_g * 1.8;
     vCol = vec4( col * glow_b * ( 0.9 + 0.3 * r4 ) * 1.4, 1.0 );
     vCorner = attrA.xyz;

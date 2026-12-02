@@ -1283,9 +1283,20 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
     // change (age starts large), so no door opens on scene start.
     {
         const double now = std::chrono::duration<double>( EngineClock::now().time_since_epoch() ).count();
+        // "Known" eases from what was shown to the new section's value over its first 4 s: as a 0/1 it switched the
+        // colours or the whole view of the scenes reading it in one frame at every change (MotifMirrorHall's hall of
+        // mirrors fell back to the plain figures at once -- the jump screening of 02.12.2026).
+        auto known_eased = [this]( double t )
+        {
+            float s = static_cast<float>( t - m_secT0 ) / 4.f;
+            s = s < 0.f ? 0.f : ( s > 1.f ? 1.f : s );
+            s = s * s * ( 3.f - 2.f * s );
+            return m_secKnownPrev + ( m_secKnown - m_secKnownPrev ) * s;
+        };
         if ( f.sectionCount != m_secCount )
         {
             const bool first = ( m_secCount < 0 );
+            m_secKnownPrev = first ? ( f.sectionKnown ? 1.f : 0.f ) : known_eased( now );
             m_secPrev = first ? f.sectionId : m_secCur;
             m_secCur = f.sectionId;
             m_secCount = f.sectionCount;
@@ -1299,7 +1310,7 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
         if ( locs[AL_SECTIONAGE] >= 0 )
             glUniform1f( locs[AL_SECTIONAGE], static_cast<float>( now - m_secT0 ) );
         if ( locs[AL_SECTIONKNOWN] >= 0 )
-            glUniform1f( locs[AL_SECTIONKNOWN], m_secKnown );
+            glUniform1f( locs[AL_SECTIONKNOWN], known_eased( now ) );
         if ( locs[AL_SECTIONCOUNT] >= 0 )
             glUniform1f( locs[AL_SECTIONCOUNT], static_cast<float>( m_secCount ) );
     }
@@ -3885,7 +3896,7 @@ void EffectShader::prepareModulation() const
     const std::string file = path.toLocal8Bit().constData();
     const std::string side = file + ".scan";
     uint64_t          h = 1469598103934665603ull; // FNV-1a of the source and the scan's revision
-    for ( unsigned char c : src + "#modscan 4" )
+    for ( unsigned char c : src + "#modscan 5" )
         h = ( h ^ c ) * 1099511628211ull;
     char hs[24];
     snprintf( hs, sizeof hs, "%016llx", static_cast<unsigned long long>( h ) );

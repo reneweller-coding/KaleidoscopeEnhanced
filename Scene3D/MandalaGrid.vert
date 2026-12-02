@@ -22,7 +22,6 @@ uniform mat4  projM;  ///< Projection matrix.
 uniform float eyeOff; ///< Stereo eye offset (0 in mono).
 uniform float time;   ///< Seconds since this activation, plus a rolled start (see sceneTime).
 
-uniform float audioBass;    ///< Bass band level, 0..1.
 uniform float audioSwell;   ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                             ///< backwards).
@@ -41,9 +40,9 @@ void main()
 
     // Radial standing waves + a gentle m=6 angular mode; all slow.
     float ph = time * 0.5 + audioAdvance * 0.4;
-    float h = sin( w * 14.0 - ph ) * ( 0.8 + 1.8 * audioBass )
-              + sin( w * 6.0 + ph * 0.6 ) * 0.7
-              + sin( ang * 6.0 + ph * 0.35 ) * 0.5 * w;
+    float h = sin( w * 14.0 - ph ) * ( 0.8 + 1.8 * audioSwell ) /* the swell: on the bass the surface pumped with every
+                                                                   note (02.12.2026) */
+              + sin( w * 6.0 + ph * 0.6 ) * 0.7 + sin( ang * 6.0 + ph * 0.35 ) * 0.5 * w;
     h *= ( 0.6 + 0.6 * audioSwell ) * ( 1.0 - w * 0.5 );
 
     // Tilted toward the camera like an altar disc.

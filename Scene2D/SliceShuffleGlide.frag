@@ -42,7 +42,7 @@ uniform float audioSectionId; ///< Slot of the current song section in the analy
 uniform float audioSectionPrev; ///< Slot of the previous song section.
 uniform float audioSectionAge;  ///< Seconds since the current song section began.
 
-uniform float sliceP; ///< Slice knob: the slices' width.
+uniform float sliceP; ///< Slice knob: the slices' width, 0..1.
 uniform float hueP;   ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 
 // ---- shared building blocks (texture pool, noise, shapes) ----
@@ -618,7 +618,10 @@ void main()
         if ( ds < -8.0 )
             ds += 16.0;
         float pos = s0 + ds * gl;
+        // a slice taking the short way round leaves one edge and comes in at the other: until 02.12.2026 it vanished
+        // off the edge and stood at its new place in one frame when the bar turned (the jump screening of that day)
         float fr = x16 - pos;
+        fr -= 16.0 * floor( fr / 16.0 );
         if ( fr >= 0.0 && fr < 1.0 )
         {
             float lift = 0.5 - abs( fr - 0.5 );

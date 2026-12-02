@@ -198,9 +198,13 @@ void main()
     // Atmospheric smoke volume scattering
     // Weicher Dunst statt harter uv-Zellen: floor(uv*120) leuchtete ganze
     // ~16-px-Quadrate auf, sobald audioHigh anzog.
-    vec2  smg = uv * 120.0;
-    vec2  smf = fract( smg ) - 0.5;
-    float smoke = hash21( floor( smg ) + vec2( floor( time * 4.00 ), 0.0 ) )
+    vec2 smg = uv * 120.0;
+    vec2 smf = fract( smg ) - 0.5;
+    // the draw fades into the next one over the interval instead of switching in a frame (the jump screening of
+    // 02.12.2026)
+    float sel = time * 4.00;
+    float smoke = mix( hash21( floor( smg ) + vec2( floor( sel ), 0.0 ) ),
+                       hash21( floor( smg ) + vec2( floor( sel ) + 1.0, 0.0 ) ), smoothstep( 0.0, 1.0, fract( sel ) ) )
                   * exp( -dot( smf, smf ) * 3.5 );
     col += laser_rgb * ( 1.0 + audioKick * 3.0 ) * ( 0.8 + 0.4 * audioSwell * smk );
 

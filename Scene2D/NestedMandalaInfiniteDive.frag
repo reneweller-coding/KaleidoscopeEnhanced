@@ -12,7 +12,7 @@
  *    audioAdvance -> drives continuous forward plunge velocity through mandala gates
  *    audioKick    -> triggers gate puncture shatter & radial shockwave expansion
  *    audioCentroid-> modulates mandala petal symmetry order & fine filigree
- *    audioSubBass -> expands radial gate aperture breathing
+ *    audioSwell   -> expands radial gate aperture breathing
  *    audioChromaHue-> rotates the luminous temple gate palette
  *
  *  @author René Weller
@@ -33,7 +33,6 @@ uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioSubBass;   ///< Sub-bass band level, 0..1.
 uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
@@ -136,6 +135,9 @@ void main()
     {
         float kf = float( k );
         float plane_z = ( kf * spc - gate_phase ) + 0.3;
+        // the plane's own number runs on through the wrap (plane k becomes plane k - 1 there): by its relative number
+        // every plane's turn and mandala jumped at each wrap (the jump screening of 02.12.2026)
+        float pn = kf + floor( z_dive / spc );
 
         if ( plane_z <= 0.05 )
             continue; // Behind camera
@@ -145,19 +147,19 @@ void main()
         vec2  p_plane = uv * plane_z;
 
         // Plane gate rotation
-        float rot_a = t * 0.2 + kf * 0.5;
+        float rot_a = t * 0.2 + pn * 0.5;
         float cs = cos( rot_a ), sn = sin( rot_a );
         p_plane = mat2( cs, -sn, sn, cs ) * p_plane;
 
         // Radial breathing
-        p_plane /= ( 1.0 + 0.15 * sin( audioSwell * 2.5 + kf ) + 0.1 * audioSubBass );
+        p_plane /= ( 1.0 + 0.15 * sin( audioSwell * 2.5 + pn ) );
 
         // Center aperture through which camera punches
         float center_rad = length( p_plane );
         float aperture_glow = exp( -abs( center_rad - 0.4 ) * 8.0 );
 
         // Evaluate mandala geometry
-        float d_mandala = sdMandala( p_plane, n_petals, t + kf );
+        float d_mandala = sdMandala( p_plane, n_petals, t + pn );
         float line_glow = exp( -abs( d_mandala ) * ( 20.0 + 10.0 * audioCentroid ) ) * glw;
 
         // Depth fading and bokeh blur attenuation
@@ -166,7 +168,7 @@ void main()
         // Sample texture on gate plane
         vec2 sample_uv = fract( p_plane * 0.3 + 0.5 );
         vec3 tex_col = img( sample_uv );
-        vec3 pal_col = imgPalette( kf * 0.15 + t * 0.05 );
+        vec3 pal_col = imgPalette( pn * 0.15 + t * 0.05 );
 
         vec3 plane_col = mix( tex_col, pal_col, 0.45 );
 

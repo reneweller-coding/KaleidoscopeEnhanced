@@ -519,11 +519,14 @@ void main()
         float ph = fk + 1.7 * sin( 0.2 * fk + 0.015 * audioAdvance + 0.02 * sceneTime )
                    + 0.6 * sin( 0.03 * audioAdvance * ( fk + 1.0 ) );
         float y_r = ( fract( ( ph + 40.0 ) / n ) * n + 0.0 ) / n - 0.5;
+        // a band leaving the top comes back at the bottom: it fades out before and in after (fract() moved it in a
+        // frame -- the jump screening of 02.12.2026)
+        float wrap_in = smoothstep( 0.5, 0.42, abs( y_r ) );
         y_r = clamp( y_r * 0.9, -0.45, 0.45 );
         float y = mix( y_l * 0.92, y_r, flow );
         float hw = 0.3 / n * sw;
         float d = abs( p.y - y );
-        float al = 1.0 - smoothstep( hw * 0.7, hw, d );
+        float al = ( 1.0 - smoothstep( hw * 0.7, hw, d ) ) * mix( 1.0, wrap_in, flow );
         vec3  c = imgLod( vec2( p.x * 0.85 + 0.5, y * 0.85 + 0.5 ), 2.0 + 0.5 * fk );
         c = mix( vec3( luma( c ) ), c, 1.3 );
         float edge = 0.75 + 0.25 * smoothstep( 0.0, hw, hw - d );

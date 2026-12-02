@@ -651,7 +651,9 @@ void GpuSims::stepPhysarum( const AudioFeatures &audio, const Frame &f )
     if ( m_physAgentTurnUni >= 0 )
         glUniform1f( m_physAgentTurnUni, ( 0.30f + 0.25f * audio.onsetStrength ) * f.stepScale );
     if ( m_physAgentScatUni >= 0 )
-        glUniform1f( m_physAgentScatUni, ( audio.onsetKick > 0.75f ) ? std::min( 1.f, 0.10f * f.stepScale ) : 0.f );
+        glUniform1f( m_physAgentScatUni, // eases in with the kick (a switch at 0.75 scattered the swarm in a frame)
+                     std::min( 1.f, 0.10f * f.stepScale )
+                         * std::min( 1.f, std::max( 0.f, ( audio.onsetKick - 0.6f ) / 0.3f ) ) );
     drawFullscreen();
 
     // ---- 2) Deposit: 65k points into the CURRENT trail (additive) ----
@@ -857,8 +859,11 @@ void GpuSims::stepReactionDiffusion( const AudioFeatures &audio )
         glUniform1f( m_rdFeedUni, rd_feed );
     if ( m_rdKillUni >= 0 )
         glUniform1f( m_rdKillUni, rd_kill );
-    // Onsets / beats inject fresh reagent so the field blossoms with the music.
-    float inject = ( audio.onsetStrength > 0.2f || audio.beatDecay > 0.3f ) ? 1.f : 0.f;
+    // Onsets / beats inject fresh reagent so the field blossoms with the music -- as a strength, and the shader lets
+    // the spots grow over a few steps: switched on at a threshold, a tenth of the field filled with reagent in one
+    // frame and the pattern turned from worms to dots at once (the jump screening of 02.12.2026).
+    float inject = std::min( 1.f, std::max( 0.f, ( audio.onsetStrength - 0.15f ) * 3.f )
+                                      + std::max( 0.f, ( audio.beatDecay - 0.25f ) * 3.f ) );
     if ( m_rdInjectUni >= 0 )
         glUniform1f( m_rdInjectUni, inject );
 

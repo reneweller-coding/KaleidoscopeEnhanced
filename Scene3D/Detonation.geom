@@ -121,7 +121,9 @@ void main()
     // Loudness lifts the whole shell a little; the kick drives the ring.  The
     // resting term stays small on purpose — a shell that is always half open
     // has nothing left to do when the kick lands.
-    float drive = blastP * ( 0.035 + 0.10 * audioSubBass + 0.85 * audioKick * ring + 0.30 * ring * audioLevel );
+    // the kick throws the shards half as far as until 02.12.2026, the swell carries the rest of the breath (the
+    // jump screening of that day: every kick a jump of the whole shell)
+    float drive = blastP * ( 0.035 + 0.10 * audioSwell + 0.40 * audioKick * ring + 0.30 * ring * audioSwell );
     float fly = drive * ( 0.55 + 0.9 * h.x + 0.5 * tw );
 
     // Plates shrink toward their own centre as they leave, so the cracks open

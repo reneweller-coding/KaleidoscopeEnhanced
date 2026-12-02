@@ -48,7 +48,9 @@ void main()
     // its turn: the panel's beat came this many beats ago
     float age = mod(beats - band, 6.0);
     float after = 0.8 + 2.0 * clamp(afterP, 0.0, 1.0);
-    float lit = smoothstep(0.0, 0.12, age) * exp(-age / after) + 0.12;
+    // rises over a quarter beat and decays to exactly the floor by its next turn (0.12 of a beat and a step back at
+    // the turn read as jumps over whole panels -- the jump screening of 02.12.2026)
+    float lit = 0.3 + 0.7 * smoothstep(0.0, 0.5, age) * max(exp(-age / after) - exp(-6.0 / after), 0.0);
     vec3 tint = imgLod(uv, 4.0);
     vec3 foil = mix(famLight(fh, 0.3 + 0.08 * band, 0.25), famCol(fh, 0.5) * (0.4 + luma(tint)), 0.3);
     float glow = 0.6 + 0.6 * clamp(audioSwell, 0.0, 1.0);

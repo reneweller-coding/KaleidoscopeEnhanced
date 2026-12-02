@@ -14288,3 +14288,69 @@ spread) crossed a whole number (blended between the two now).
 **Afterwards.**  The 29 flagged scenes again: 11 with a jump; after the second round 5, after the last 0 for the
 cameras.  Left, all light: BaryonAcousticRipples' rings and ExoplanetOcean's water follow the spectrum (it rises within
 ~45 ms), BeatArmGalaxy's flare, SolarMagnetoPlasmaLoop's kick.  Self test 209 / 0; shader check 0 errors.
+
+## 02.12.2026 (80): the rest of the catalogue screened -- the modulation crossing smoothstep's edges, cameras in the geometry, endless zooms by the wrong number, and switches in the engine
+
+`Tools/jump_screen.py` over the 1445 scenes outside Ambient and SpaceAmbient (two runs side by side, `--scenes
+@file` for the long lists; 58 minutes): 115 with a jump, 25 stepping.  The flagged 123 measured again with `--keep`
+after the fixes below, read frame by frame, a third round for what was left.
+
+**In the engine.**
+- The modulation (ShaderModScan) moved the two edges of a `smoothstep` apart: `smoothstep( 1.0, 0.95, x )` with 0.95
+  carried to 1.12 flips for the whole frame (ChihulyPersianCeiling's glass vanished at once).  smoothstep's edges and
+  clamp's bounds are discrete uses now (not modulated); the scan's revision is 5, so every cached verdict is redone.
+- `ComputeFX::stepPixelSort` turned the sort direction on `beatPhase > 0.5` (the whole sorted picture turned round
+  twice a beat: PixelMelt, 88 jump frames) and sorted by `fract( luma + bias )`, so pixels whose key passed 1 jumped
+  from one end of their row to the other.  One direction, a cosine key.
+- `GpuSims`: the reaction-diffusion's injection was switched at a threshold and filled a tenth of the field with
+  reagent in one frame (ReactionDiffusion, ReactionDiffusionKaleidoscope: worms to dots at once); a strength now, and
+  the shader lets the spots grow over a few steps.  The physarum's scatter eases in with the kick.
+- `EffectShader`: audioSectionKnown was a 0/1 set at the change; it eases from what was shown over the section's
+  first 4 s (five scenes switched colours or views; MotifMirrorHall's hall of mirrors fell back to the plain figures).
+- `AudioConditioner`: the arousal (30 % raw spectral flux) reaches the shaders over ~1.5 s (ChargedDustCrystal's
+  lattice trembled); in a calm preset (timeSceneFadeMin > 0: Ambient, SpaceAmbient, Downtempo, Cinematic) the spectrum
+  rises over ~0.14 s like the drum envelopes instead of ~0.045 s.
+
+**Cameras in the geometry.**  CyborgHiveShip flew along its shaft's axis straight through the pillars (noise and
+black frames for a third of a second every few seconds): a passage through every pillar along the camera's line.
+
+**Endless zooms by the relative number.**  A zoom of layers (`mod( zoom, 1 )`; layer k becomes layer k - 1 at the
+wrap) gave each layer's turn, 4D place, colour and pattern by k: everything jumped at every wrap
+(RecursiveTesseractZoomAbyss, HyperbolicPenroseZoomAbyss -- whose layers even turned their direction by k's parity --,
+NestedMandalaInfiniteDive).  Now by the absolute number `k + floor( zoom )`, the outermost fading to nothing exactly
+at the wrap.  FractalPortalRecursionHall's levels turn against each other, so its sawtooth was no loop: a raised
+cosine dive.  RecursiveTesseractWireframeZoom's plunge swings back and forth.  HyperbolicTilingPolyhedralFlight's cell
+breathed on the sub-bass while the flight wrapped at the unbreathed period.
+
+**Runs that start over.**  CherenkovRadiationWakefield's beam (its cone filled the frame at one end of the run and
+was gone at the other), PhraseSkyscraper's tower (fell to the ground at the phrase's end), DropCountdownVortex's
+tension and rings, DoubleDiffusiveStaircase's steps, SankeyColourRiver's bands (fract), SliceShuffleGlide's slices
+(the short way round left the edge), MandalaGrid's bar ring (the Phyllotaxis trap again), MutoscopeCardRiffle's
+card pictures (fj + id0 instead of the card's own fj - id0), BismuthFerriteMultiferroicDomains (all domains changed
+type every ~14 s), CavityModeMosaicHotSpots (whole mode numbers), FormantVowelSpace (only the nearest vowel lit).
+
+**Automata and fields.**  RuleThirtyCurtain and RuleHundredTenGliders held their fall at random steps (a jerk) and
+showed whole rows; they fall every step, shown a step's fraction further on.  BriansBrainStorm, CyclicTrafficJam-
+Diagonals (12 steps a second now), SirEpidemicWaveFronts and DeJongNebula blend the step before (texStatePrev) into
+the newest by stateFrac.  TempoSpiralDensity shows its measured tempo eased over ~1.5 s.
+
+**Strobes, the rest.**  The 14 remaining clock-rerolled draws (AntimatterWeapon, GammaRayBurst, CyberGridCity,
+CyberHologramGlitchVoxel, DiamondFireMacro, HyperlaneJunction, MirrorBallRoom, PlanetaryCollision, PrismaticLaserVault,
+PrismaticRainbowCloud, SolarFlareCorona, SolarFlareSurfing, GearWorks, TeslaLightningTree); TheBigBounce snapped the
+whole universe back twice a second (fract( time * 2 )) and fell to a point on random kicks -- a slow breath now.
+
+**Geometry on fast signals.**  On the sub-bass, bass, rolloff or level, now the swell: AizawaAttractorSphereVortex
+(earlier), BioNeuralDendriteZoom, CherenkovRadiationWakefield, CollatzFractalTreeAbyss, FractalPortalRecursionHall
+(and the flux in its turn), HolographicDiffractionGratingMandala, HyperbolicPenroseZoomAbyss, MandalaGrid,
+NeonFluidDynamics (and a 6-rad phase on the sub-bass), NestedMandalaInfiniteDive, OrganPipeFormantStack (the rolloff
+set the bands' spatial frequency), PhotoelasticStressFringes (the fringe order), RecursiveTesseract*, Detonation and
+DrumSkin (kick halved), VolcanicLightningPlume's fountain.  ContourParallelEchoes and KluverFormConstants fade lines
+crowding below a pixel (fwidth) instead of aliasing.
+
+**What stays.**  Light on the kick, onset or spectrum with the envelopes' rise: TaikoSilhouettes' backlight,
+TextureCrystalCluster's facets, DiscoFloorTiles (an equaliser of tiles), BeamSplitterLattice's second beam,
+QuantumQubitArray, NeonPoolNight, HaboobDustWall's and VolcanicLightningPlume's lightning (both softened),
+TextureElectroluminescent's panels (gentler); VolumetricFire's flames flicker as fire does.  About fifty scenes with
+one or two flagged frames each were read in the recheck as light or not reproduced at other places in the music.
+The screening measures 25 s per scene at one place in the music: an event that comes once a minute, or only at a
+certain kind of passage, can still escape it.

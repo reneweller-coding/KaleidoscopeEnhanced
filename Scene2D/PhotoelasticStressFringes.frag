@@ -9,13 +9,12 @@
  *
  *  Where the material is stressed it turns the light, and the difference of the principal stresses paints closed
  *  rainbow contours -- one full colour cycle per fringe order.  Two loads press on the part and are driven by the
- *  swell (slow), so the fringe pattern breathes and grows; the bass raises the fringe order (more rings), the
+ *  swell (slow), so the fringe pattern breathes and grows; the swell also raises the fringe order (more rings), the
  *  treble is the isoclinic dark brushes sharpening.  The whole part turns slowly on the scene clock.  Camera fixed
  *  on the polariscope.
  *
  *  Audio Reactivity:
  *    audioSwell -> load magnitude: how tightly the fringes crowd (slow)
- *    audioBass  -> fringe order (slow)
  *    audioHigh  -> the dark isoclinic brushes (light)
  *    sceneAdvance -> the part rotates steadily (continuous)
  *    audioLevel -> brightness
@@ -36,7 +35,6 @@ uniform float sceneTime;      ///< Seconds since this scene was activated.
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
@@ -120,7 +118,6 @@ void main()
     float loads = 2.0 + floor( clamp( loadsP, 0.0, 1.0 ) * 3.0 ); // once per activation
     float order_scale = 0.8 + 1.2 * clamp( orderP, 0.0, 1.0 );
     float swell = clamp( audioSwell, 0.0, 1.0 );
-    float bass = clamp( audioBass, 0.0, 1.0 );
     float hi = clamp( audioHigh * 2.0, 0.0, 1.0 );
     float spin = sceneAdvance * 0.06 + sceneTime * 0.012;
 
@@ -161,7 +158,8 @@ void main()
     sigma += 0.35 / ( 1.0 + pow( length( q - vec2( -0.44, 0.0 ) ) * 9.0, 2.5 ) );
     sigma += 0.35 / ( 1.0 + pow( length( q - vec2( 0.44, 0.0 ) ) * 9.0, 2.5 ) );
     // Fringe order: how many full wavelengths of retardation.
-    float n = sigma * order_scale * ( 0.6 + 0.8 * bass );
+    // the fringe order on the swell: on the bass every band ran through the picture with each note (02.12.2026)
+    float n = sigma * order_scale * ( 0.6 + 0.8 * swell );
     vec3  fringes = fringeColour( n );
     // Isochromatic brightness between crossed polarisers goes as sin^2.
     float bright = pow( abs( sin( n * 3.14159 ) ), 0.7 );

@@ -44,7 +44,10 @@ void main()
         if (ds > 8.0) ds -= 16.0;
         if (ds < -8.0) ds += 16.0;
         float pos = s0 + ds * gl;
+        // a slice taking the short way round leaves one edge and comes in at the other: until 02.12.2026 it vanished
+        // off the edge and stood at its new place in one frame when the bar turned (the jump screening of that day)
         float fr = x16 - pos;
+        fr -= 16.0 * floor(fr / 16.0);
         if (fr >= 0.0 && fr < 1.0) {
             float lift = 0.5 - abs(fr - 0.5);
             vec2 uv = vec2(0.5 + ((fi + fr) / 16.0 - 0.5) * asp * 0.8, p.y * 0.8 + 0.5);

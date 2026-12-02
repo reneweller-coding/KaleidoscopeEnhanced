@@ -5,19 +5,21 @@
  * fall back into rows.  The frame is filled with the glowing round grains, coloured by the photo where they sit.
  *
  * Audio Reactivity (structure, not only light):
- *   audioArousal    -> the temperature: excited music melts the crystal
+ *   audioSwell      -> the temperature: swelling music melts the crystal (slow)
  *   audioAdvance    -> the liquid's wandering (integrated)
  *   audioKick       -> the grains flash (light)
  *
  * Knobs: spacingP (the lattice spacing), meltP (the base temperature), photoP (photo share), hueP.
 //@params spacingP meltP photoP
-//@audio audioArousal audioKick
+//@audio audioSwell audioKick
 //@body
 void main()
 {
     vec2 p = screenP();
     float a = 0.045 + 0.035 * clamp(spacingP, 0.0, 1.0);
-    float T = clamp(0.35 * clamp(meltP, 0.0, 1.0) + 0.7 * clamp(audioArousal, 0.0, 1.0) - 0.05, 0.0, 1.0);   // the temperature
+    // the temperature, on the slow swell: on the arousal, which carries the raw spectral flux, the grains' reach
+    // trembled with every frame and the lattice stepped (the jump screening of 02.12.2026)
+    float T = clamp(0.35 * clamp(meltP, 0.0, 1.0) + 0.7 * clamp(audioSwell, 0.0, 1.0) - 0.05, 0.0, 1.0);
     float tw = 0.4 * sceneTime + 1.2 * audioAdvance;            // the grains' own time
     // the hexagonal lattice in skewed coordinates; each grain trembles (and, hot, wanders) about its site
     vec2 sk = vec2(p.x - p.y * 0.57735, p.y * 1.1547) / a;

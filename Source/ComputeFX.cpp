@@ -910,7 +910,9 @@ GLuint ComputeFX::stepPixelSort( const AudioFeatures &a, float dt, [[maybe_unuse
     glUniform1i( glGetUniformLocation( p, "texSrc" ), 0 );
     glUniform2i( glGetUniformLocation( p, "size" ), f.w, f.h );
     glUniform1f( glGetUniformLocation( p, "bias" ), bias );
-    glUniform1i( glGetUniformLocation( p, "reverse" ), ( a.beatPhase > 0.5f ) ? 1 : 0 );
+    // One direction: on beatPhase > 0.5 the whole sorted picture turned round twice a beat (PixelMelt, 88 jump frames
+    // in 22 s in the jump screening of 02.12.2026).
+    glUniform1i( glGetUniformLocation( p, "reverse" ), 0 );
     glDispatchCompute( f.h, 1, 1 ); // one workgroup per row
     glMemoryBarrier( GL_SHADER_IMAGE_ACCESS_BARRIER_BIT | GL_TEXTURE_FETCH_BARRIER_BIT );
 

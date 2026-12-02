@@ -531,7 +531,16 @@ einen Rumpf: sekundenlang flackerndes Grau), und eine Kamera, die um ihr Motiv
 kreist, dreht Ort UND Blick (QuaternionicJulia4DFlight drehte nur den Blick und
 sah die halbe Zeit ins Leere). Ein gebackenes oder schrittweises Feld
 (texBake, //@state) zeigt Zwischenstaende: jedes Bild backen bzw.
-`mix(texStatePrev, texState, stateFrac)`.
+`mix(texStatePrev, texState, stateFrac)`. Ein Endlos-Zoom aus Ebenen
+(`mod(zoom, 1)`, Ebene k wird beim Umbruch zu Ebene k - 1) gibt jeder Ebene
+Drehung, Farbe und Muster nach ihrer ABSOLUTEN Nummer `k + floor(zoom)` und
+blendet die aeusserste genau bis zur Umbruchgrenze aus -- nach `k` allein
+sprangen alle Ebenen bei jedem Umbruch (RecursiveTesseractZoomAbyss,
+HyperbolicPenroseZoomAbyss, NestedMandalaInfiniteDive). Was ueber eine
+Strecke laeuft und wieder von vorn beginnt (`fract(t) * 3 - 1.5`: ein Strahl,
+eine Welle, eine Kamerafahrt), blendet an beiden Enden aus. Feine Muster aus
+`log(r)` oder Gradienten-Quotienten werden zur Mitte bzw. in flachen Stellen
+beliebig dicht: per `fwidth` zum Mittelwert ausblenden, sonst flackern sie.
 Pruefen: `python Tools/jump_screen.py <Preset>` -- die Spalte steps (J)
 findet regelmaessiges Stufen, das der Sprungzaehler uebersieht.
 

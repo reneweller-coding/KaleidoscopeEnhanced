@@ -125,7 +125,7 @@ void main()
 
         // Reconnection flare at the apex of the loop (a_arc near pi/2)
         float apex_dist = length( rel - vec2( 0.0, arc_radius ) );
-        float flare_node = exp( -apex_dist * 14.0 ) * ( 1.0 + 3.0 * audioKick ) * flare_int;
+        float flare_node = exp( -apex_dist * 14.0 ) * ( 1.0 + 1.5 * audioKick ) * flare_int; // half (02.12.2026)
         flare_acc += flare_node;
 
         // Color gradient of loop (golden hydrogen alpha to extreme ultraviolet core)
@@ -146,7 +146,7 @@ void main()
     vec3 final_col = base_col * 0.4 + loop_acc;
 
     // Global coronal halo flare
-    float coronal_glow = exp( -length( uv + vec2( 0.0, 0.4 ) ) * 3.0 ) * ( 0.8 + 1.5 * audioKick );
+    float coronal_glow = exp( -length( uv + vec2( 0.0, 0.4 ) ) * 3.0 ) * ( 0.8 + 0.75 * audioKick );
     final_col += imgPalette( 0.85 ) * coronal_glow;
 
     final_col = pow( final_col, vec3( 0.88 ) );

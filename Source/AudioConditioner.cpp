@@ -134,11 +134,16 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     // GEOMETRY with it makes towers/surfaces tremble nervously (the
     // "zittern" feedback).  Meter ballistics fix it: near-instant attack
     // keeps the punch, a slow release lets bars fall gracefully.
+    //
+    // In a calm preset the attack is the drum envelopes' (~0.14 s): at ~0.045 s every note lit whatever a scene hangs
+    // on its band within two or three frames -- BaryonAcousticRipples' shells, ExoplanetOcean's water -- the jump
+    // screening of 02.12.2026 counted those as jumps in the SpaceAmbient preset.
+    const float spec_attack = ctx.calmPreset ? 7.f : 22.f;
     for ( int i = 0; i < AudioFeatures::SpectrumBands; ++i )
     {
         float v = audio.spectrum[i];
         if ( v >= m_specVis[i] )
-            m_specVis[i] += ( v - m_specVis[i] ) * std::min( 1.f, dt * 22.f );
+            m_specVis[i] += ( v - m_specVis[i] ) * std::min( 1.f, dt * spec_attack );
         else
             m_specVis[i] += ( v - m_specVis[i] ) * std::min( 1.f, dt * 3.2f );
         audio_fx.spectrum[i] = m_specVis[i];
@@ -767,7 +772,13 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     }
     // Mood signals collapse to neutral (0.5 / 0) as music fades out.
     audio_fx.valence = 0.5f + ( audio.valence - 0.5f ) * gate;
-    audio_fx.arousal = 0.5f + ( audio.arousal - 0.5f ) * gate;
+    // The arousal is a mood, but 30 % of it is the spectral flux of the last ~0.1 s: a scene that melts a crystal or
+    // spreads a swarm with it trembled with every frame (ChargedDustCrystal, the jump screening of 02.12.2026).  The
+    // shaders get it over ~1.5 s, like the spread.
+    if ( m_arousalSmooth < 0.f )
+        m_arousalSmooth = audio.arousal;
+    m_arousalSmooth += ( audio.arousal - m_arousalSmooth ) * ( 1.f - expf( -dt / 1.5f ) );
+    audio_fx.arousal = 0.5f + ( m_arousalSmooth - 0.5f ) * gate;
     audio_fx.spectralCentroid = 0.5f + ( audio.spectralCentroid - 0.5f ) * gate;
     // Key colour: slew the chroma hue AROUND the colour circle (shortest
     // way, max ~20 deg/s) so key changes glide instead of jumping the

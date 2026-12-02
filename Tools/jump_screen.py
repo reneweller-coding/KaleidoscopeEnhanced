@@ -13,6 +13,7 @@ The modulation (Modulation.h) is on as in a show (KALEIDO_MOD, default 1): the s
 
     python Tools/jump_screen.py Ambient                 # every scene of the preset, 30 to a chunk
     python Tools/jump_screen.py Ambient --scenes A,B    # only these
+    python Tools/jump_screen.py Rest --scenes @list.txt # the names from a file (comma- or line-separated)
     python Tools/jump_screen.py Ambient --mod 0         # without the modulation
     python Tools/jump_screen.py --report Ambient        # rank what was measured
     python Tools/jump_screen.py Check --scenes A,B --keep   # keep the videos (.screen/jumps/Check/TestJump00.mp4)
@@ -199,7 +200,8 @@ def main():
     tsv = os.path.join(work, "jumps.tsv")
     if not a.report:
         scenes, plain, cross = blocks()
-        names = a.scenes.split(",") if a.scenes else preset_scenes(a.preset)
+        spec = io.open(a.scenes[1:], encoding="utf-8").read() if a.scenes.startswith("@") else a.scenes
+        names = [n.strip() for n in re.split(r"[,\s]+", spec) if n.strip()] if spec else preset_scenes(a.preset)
         names = sorted(n for n in names if n in scenes and "Lab" not in n and n != "ChainSlice3D")
         done = set()
         if os.path.exists(tsv):

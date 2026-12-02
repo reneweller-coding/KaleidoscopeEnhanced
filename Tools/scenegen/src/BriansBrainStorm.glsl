@@ -62,7 +62,9 @@ void main()
     vec2 p = screenP();
     float zoom = 0.5 + 0.45 * clamp(scaleP, 0.0, 1.0);
     vec2 cc = stView(p + 0.02 * vec2(sin(0.037 * sceneTime), cos(0.029 * sceneTime)), zoom);
-    vec4 s = stLin(cc);
+    // between the newest step and the one before, by the step under way: the automaton takes 40 steps a second,
+    // and the newest alone switched its cells in steps (the jump screening of 02.12.2026)
+    vec4 s = mix(texture(texStatePrev, cc / stateRes), stLin(cc), clamp(stateFrac, 0.0, 1.0));
     vec2 uv = cc / stateRes.y * 0.65;
     vec3 photo = imgLod(uv, 0.8);
     vec3 smoke = mix(photo, imgPalette(0.3 + 0.4 * s.b + 0.03 * audioPhase), 0.35);

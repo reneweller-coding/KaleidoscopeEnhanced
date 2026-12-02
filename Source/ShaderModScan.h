@@ -65,7 +65,9 @@ enum class ClassE
  **/
 inline const char *className( ClassE c )
 {
-    return c == ClassE::CONT ? "cont" : c == ClassE::DISC ? "disc" : c == ClassE::TIME ? "time" : "unused";
+    return c == ClassE::CONT ? "cont" : c == ClassE::DISC ? "disc"
+                                    : c == ClassE::TIME   ? "time"
+                                                          : "unused";
 }
 
 /** One token of the source. */
@@ -74,29 +76,29 @@ struct Tok
     /** The token kinds. */
     enum KindE
     {
-        IDENT,  ///< a name
-        NUMBER, ///< a literal
-        PUNCT   ///< an operator or bracket
-    } kind = PUNCT;      ///< What it is.
-    std::string s;       ///< Its text.
-    size_t      pos = 0; ///< Byte offset in the source.
-    bool isFloat = false; ///< NUMBER only: a float literal (a '.' or an exponent), not an int.
-    int  depth = 0;      ///< Nesting of ( and [ around it (braces not counted; a bracket has its outside depth).
-    int  func = -1;      ///< Index of the function whose body holds it, -1 outside every body.
-    int  stmt = -1;      ///< Index of its statement, -1 outside every body.
-    int  var = -1;       ///< A variable read or written here: its scope-qualified id; -1 for anything else.
-    int  call = -1;      ///< A call of a function of this source: its index; -1 otherwise.
+        IDENT,                   ///< a name
+        NUMBER,                  ///< a literal
+        PUNCT                    ///< an operator or bracket
+    } kind = PUNCT;              ///< What it is.
+    std::string s;               ///< Its text.
+    size_t      pos = 0;         ///< Byte offset in the source.
+    bool        isFloat = false; ///< NUMBER only: a float literal (a '.' or an exponent), not an int.
+    int         depth = 0; ///< Nesting of ( and [ around it (braces not counted; a bracket has its outside depth).
+    int         func = -1;       ///< Index of the function whose body holds it, -1 outside every body.
+    int         stmt = -1;       ///< Index of its statement, -1 outside every body.
+    int         var = -1;        ///< A variable read or written here: its scope-qualified id; -1 for anything else.
+    int         call = -1;       ///< A call of a function of this source: its index; -1 otherwise.
 };
 
 /** A function definition. */
 struct Func
 {
-    std::string              name;   ///< Its name.
-    std::vector<std::string> params; ///< Parameter names in order.
+    std::string              name;     ///< Its name.
+    std::vector<std::string> params;   ///< Parameter names in order.
     std::vector<int>         paramVar; ///< Their variable ids.
-    std::vector<bool>        outs;   ///< Per parameter: out or inout.
-    size_t                   b0 = 0; ///< First token of the body (after '{').
-    size_t                   b1 = 0; ///< Its closing '}'.
+    std::vector<bool>        outs;     ///< Per parameter: out or inout.
+    size_t                   b0 = 0;   ///< First token of the body (after '{').
+    size_t                   b1 = 0;   ///< Its closing '}'.
 };
 
 /** A float literal the scan may let move. */
@@ -117,7 +119,8 @@ public:
      *
      * @param src  The GLSL source. (in)
      **/
-    explicit Scan( const std::string &src ) : m_src( src )
+    explicit Scan( const std::string &src )
+        : m_src( src )
     {
         lex();
         structure();
@@ -202,10 +205,11 @@ public:
         for ( size_t i : cand )
         {
             const Stmt &st = m_stmt[static_cast<size_t>( m_tok[i].stmt )];
-            pre[i] = ( rangeTainted( m_space, st.a, st.b ) ? 2.f : 0.f ) +
-                     ( m_func[static_cast<size_t>( m_tok[i].func )].name == "main" ? 0.5f : 0.f );
+            pre[i] = ( rangeTainted( m_space, st.a, st.b ) ? 2.f : 0.f )
+                     + ( m_func[static_cast<size_t>( m_tok[i].func )].name == "main" ? 0.5f : 0.f );
         }
-        std::stable_sort( cand.begin(), cand.end(), [&]( size_t x, size_t y ) { return pre[x] > pre[y]; } );
+        std::stable_sort( cand.begin(), cand.end(), [&]( size_t x, size_t y )
+        { return pre[x] > pre[y]; } );
         std::vector<Literal> ok;
         for ( size_t k = 0; k < cand.size() && k < evalMax; ++k )
         {
@@ -213,7 +217,8 @@ public:
             if ( l.cls == ClassE::CONT && l.score > 1.f )
                 ok.push_back( l );
         }
-        std::stable_sort( ok.begin(), ok.end(), []( const Literal &x, const Literal &y ) { return x.score > y.score; } );
+        std::stable_sort( ok.begin(), ok.end(), []( const Literal &x, const Literal &y )
+        { return x.score > y.score; } );
         std::vector<Literal> out;
         std::map<int, int>   perStmt;
         for ( const Literal &l : ok )
@@ -226,7 +231,8 @@ public:
             ++c;
             out.push_back( l );
         }
-        std::sort( out.begin(), out.end(), []( const Literal &x, const Literal &y ) { return x.tok < y.tok; } );
+        std::sort( out.begin(), out.end(), []( const Literal &x, const Literal &y )
+        { return x.tok < y.tok; } );
         return out;
     }
 
@@ -272,7 +278,7 @@ private:
     /** A taint: the variables and the function results a value reaches, plus the literal it started from. */
     struct Taint
     {
-        std::vector<char> var;              ///< Per variable id: reached.
+        std::vector<char> var;                ///< Per variable id: reached.
         std::vector<char> retNP; ///< Per function: its result is reached without entering through its parameters.
         size_t            lit = size_t( -1 ); ///< The literal token it started from (-1: from names).
         bool bounded = false; ///< A clock's taint: it does not pass through a bounded call (sin, fract, clamp ...).
@@ -293,32 +299,32 @@ private:
     /** A statement inside a body. */
     struct Stmt
     {
-        size_t              a = 0;     ///< First token.
-        size_t              b = 0;     ///< One past the last token.
-        int                 func = -1; ///< The function it is in.
+        size_t              a = 0;       ///< First token.
+        size_t              b = 0;       ///< One past the last token.
+        int                 func = -1;   ///< The function it is in.
         bool                ret = false; ///< A return statement.
-        std::vector<Assign> assigns;   ///< Its assignments.
-        std::vector<Call>   calls;     ///< Its calls of this source's functions.
+        std::vector<Assign> assigns;     ///< Its assignments.
+        std::vector<Call>   calls;       ///< Its calls of this source's functions.
     };
 
-    std::string                     m_src;       ///< The source.
-    std::vector<Tok>                m_tok;       ///< Its tokens.
-    std::vector<Func>               m_func;      ///< Its functions.
-    std::vector<Stmt>               m_stmt;      ///< Its statements (in bodies).
-    std::vector<char>               m_stmtConst; ///< Per statement: a const declaration.
-    std::vector<std::string>        m_inputs;    ///< `in` variables at file scope.
-    std::set<std::string>           m_structs;   ///< Struct names.
-    std::map<std::string, int>      m_funcIdx;   ///< Function name -> index (the last of an overloaded name).
-    std::map<std::string, int>      m_varId;     ///< "f::name" / "::name" -> variable id.
-    std::map<int, std::set<std::string>> m_locals; ///< Per function: its parameters and declared locals.
+    std::string                                         m_src;         ///< The source.
+    std::vector<Tok>                                    m_tok;         ///< Its tokens.
+    std::vector<Func>                                   m_func;        ///< Its functions.
+    std::vector<Stmt>                                   m_stmt;        ///< Its statements (in bodies).
+    std::vector<char>                                   m_stmtConst;   ///< Per statement: a const declaration.
+    std::vector<std::string>                            m_inputs;      ///< `in` variables at file scope.
+    std::set<std::string>                               m_structs;     ///< Struct names.
+    std::map<std::string, int> m_funcIdx; ///< Function name -> index (the last of an overloaded name).
+    std::map<std::string, int>                          m_varId;       ///< "f::name" / "::name" -> variable id.
+    std::map<int, std::set<std::string>>                m_locals; ///< Per function: its parameters and declared locals.
     std::vector<char> m_boundedOpen; ///< Per token: a '(' opening a call whose result is bounded.
-    std::vector<size_t> m_matchOf;   ///< Per '(' or '[': the index of its partner.
-    std::vector<std::vector<std::pair<size_t, size_t>>> m_callArgs; ///< Per call name token: its argument ranges.
+    std::vector<size_t>                                 m_matchOf;     ///< Per '(' or '[': the index of its partner.
+    std::vector<std::vector<std::pair<size_t, size_t>>> m_callArgs;    ///< Per call name token: its argument ranges.
     std::vector<std::vector<char>> m_reach;  ///< Per function and parameter: the parameter reaches the result.
     std::vector<std::vector<char>> m_reachB; ///< The same for a clock (which stops at bounded calls).
-    std::vector<char> m_globalVar; ///< Per variable id: a file-scope name.
-    Taint m_time;  ///< What the growing clocks reach.
-    Taint m_space; ///< What the fragment's coordinate reaches.
+    std::vector<char>                                   m_globalVar;   ///< Per variable id: a file-scope name.
+    Taint                                               m_time;        ///< What the growing clocks reach.
+    Taint                                               m_space;       ///< What the fragment's coordinate reaches.
 
     /**  True for a type keyword or a struct of this source.
      *
@@ -330,10 +336,10 @@ private:
     bool isType( const std::string &s ) const
     {
         static const std::set<std::string> T = {
-            "float",  "int",    "uint",   "bool",   "vec2",   "vec3",   "vec4",   "ivec2",     "ivec3",
-            "ivec4",  "uvec2",  "uvec3",  "uvec4",  "bvec2",  "bvec3",  "bvec4",  "mat2",      "mat3",
-            "mat4",   "mat2x2", "mat2x3", "mat2x4", "mat3x2", "mat3x3", "mat3x4", "mat4x2",    "mat4x3",
-            "mat4x4", "void",   "sampler2D", "sampler3D", "samplerCube", "sampler2DArray", "usampler2D",
+            "float", "int", "uint", "bool", "vec2", "vec3", "vec4", "ivec2", "ivec3",
+            "ivec4", "uvec2", "uvec3", "uvec4", "bvec2", "bvec3", "bvec4", "mat2", "mat3",
+            "mat4", "mat2x2", "mat2x3", "mat2x4", "mat3x2", "mat3x3", "mat3x4", "mat4x2", "mat4x3",
+            "mat4x4", "void", "sampler2D", "sampler3D", "samplerCube", "sampler2DArray", "usampler2D",
             "isampler2D" };
         return T.count( s ) != 0 || m_structs.count( s ) != 0;
     }
@@ -381,7 +387,8 @@ private:
         const size_t       n = s.size();
         size_t             i = 0;
         bool               lineStart = true;
-        auto digit = [&]( size_t k ) { return k < n && isdigit( static_cast<unsigned char>( s[k] ) ) != 0; };
+        auto               digit = [&]( size_t k )
+        { return k < n && isdigit( static_cast<unsigned char>( s[k] ) ) != 0; };
         while ( i < n )
         {
             const char c = s[i];
@@ -439,8 +446,9 @@ private:
                     while ( digit( j ) )
                         ++j;
                 }
-                if ( j < n && ( s[j] == 'e' || s[j] == 'E' ) &&
-                     ( digit( j + 1 ) || ( j + 1 < n && ( s[j + 1] == '-' || s[j + 1] == '+' ) && digit( j + 2 ) ) ) )
+                if ( j < n && ( s[j] == 'e' || s[j] == 'E' )
+                     && ( digit( j + 1 )
+                          || ( j + 1 < n && ( s[j + 1] == '-' || s[j + 1] == '+' ) && digit( j + 2 ) ) ) )
                 {
                     fl = true;
                     j += 2;
@@ -481,7 +489,8 @@ private:
      **/
     size_t match( size_t i ) const
     {
-        const std::string open = m_tok[i].s, close = open == "(" ? ")" : open == "[" ? "]" : "}";
+        const std::string open = m_tok[i].s, close = open == "(" ? ")" : open == "[" ? "]"
+                                                                                     : "}";
         int               d = 0;
         for ( size_t j = i; j < m_tok.size(); ++j )
         {
@@ -524,8 +533,8 @@ private:
                 i = j + 1;
                 continue;
             }
-            if ( m_tok[i].kind == Tok::IDENT && i + 2 < m_tok.size() && m_tok[i + 1].kind == Tok::IDENT &&
-                 m_tok[i + 2].s == "(" && isType( m_tok[i].s ) )
+            if ( m_tok[i].kind == Tok::IDENT && i + 2 < m_tok.size() && m_tok[i + 1].kind == Tok::IDENT
+                 && m_tok[i + 2].s == "(" && isType( m_tok[i].s ) )
             {
                 const size_t close = match( i + 2 );
                 if ( close + 1 < m_tok.size() && m_tok[close + 1].s == "{" )
@@ -581,8 +590,8 @@ private:
             }
             if ( isIn )
                 for ( size_t k = i; k < j && k + 1 < m_tok.size(); ++k )
-                    if ( m_tok[k].kind == Tok::IDENT && m_tok[k].depth == 0 && !isType( m_tok[k].s ) &&
-                         ( m_tok[k + 1].s == ";" || m_tok[k + 1].s == "," || m_tok[k + 1].s == "[" ) )
+                    if ( m_tok[k].kind == Tok::IDENT && m_tok[k].depth == 0 && !isType( m_tok[k].s )
+                         && ( m_tok[k + 1].s == ";" || m_tok[k + 1].s == "," || m_tok[k + 1].s == "[" ) )
                         m_inputs.push_back( m_tok[k].s );
             i = j + 1;
         }
@@ -594,8 +603,8 @@ private:
                 m_func[fi].paramVar.push_back( varId( std::to_string( fi ) + "::" + p ) );
         // the calls whose result stays bounded however their argument grows (a clock inside them stops growing)
         static const std::set<std::string> Bounded = {
-            "sin",   "cos",   "tan",  "fract", "mod",   "clamp",       "smoothstep", "step",  "sign",
-            "tanh",  "atan",  "asin", "acos",  "normalize", "texture", "textureLod", "texelFetch", "cross" };
+            "sin", "cos", "tan", "fract", "mod", "clamp", "smoothstep", "step", "sign",
+            "tanh", "atan", "asin", "acos", "normalize", "texture", "textureLod", "texelFetch", "cross" };
         m_matchOf.assign( m_tok.size(), 0 );
         {
             std::vector<size_t> st;
@@ -719,12 +728,13 @@ private:
         for ( size_t k = a; k < b; ++k )
             m_tok[k].stmt = si;
         for ( size_t k = a; k + 1 < b; ++k )
-            if ( m_tok[k].kind == Tok::IDENT && isType( m_tok[k].s ) && m_tok[k + 1].kind == Tok::IDENT &&
-                 ( k + 2 >= b || m_tok[k + 2].s != "(" ) )
+            if ( m_tok[k].kind == Tok::IDENT && isType( m_tok[k].s ) && m_tok[k + 1].kind == Tok::IDENT
+                 && ( k + 2 >= b || m_tok[k + 2].s != "(" ) )
             {
                 const int dep = m_tok[k].depth;
                 for ( size_t q = k + 1; q < b && m_tok[q].depth >= dep; ++q )
-                    if ( m_tok[q].kind == Tok::IDENT && m_tok[q].depth == dep && ( q == k + 1 || m_tok[q - 1].s == "," ) )
+                    if ( m_tok[q].kind == Tok::IDENT && m_tok[q].depth == dep
+                         && ( q == k + 1 || m_tok[q - 1].s == "," ) )
                         m_locals[fi].insert( m_tok[q].s );
             }
         m_stmt.push_back( st );
@@ -748,9 +758,9 @@ private:
                     ++e;
                 // the target: walk left over the lvalue (name, .xy, [i]) to its first name
                 size_t q = k;
-                while ( q > st.a && m_tok[q - 1].depth >= dep &&
-                        ( m_tok[q - 1].kind == Tok::IDENT || m_tok[q - 1].kind == Tok::NUMBER ||
-                          m_tok[q - 1].s == "." || m_tok[q - 1].s == "[" || m_tok[q - 1].s == "]" ) )
+                while ( q > st.a && m_tok[q - 1].depth >= dep
+                        && ( m_tok[q - 1].kind == Tok::IDENT || m_tok[q - 1].kind == Tok::NUMBER
+                             || m_tok[q - 1].s == "." || m_tok[q - 1].s == "[" || m_tok[q - 1].s == "]" ) )
                 {
                     if ( m_tok[q - 1].kind == Tok::IDENT && isType( m_tok[q - 1].s ) )
                         break;
@@ -765,7 +775,7 @@ private:
             }
             if ( m_tok[k].call >= 0 && k + 1 < st.b && m_tok[k + 1].s == "(" )
             {
-                Call         c;
+                Call c;
                 c.func = m_tok[k].call;
                 const size_t close = match( k + 1 );
                 size_t       a = k + 2;
@@ -1093,13 +1103,13 @@ private:
     bool separator( size_t q, bool terms ) const
     {
         const std::string &s = m_tok[q].s;
-        if ( s == "," || s == "?" || s == ":" || s == "=" || s == "+=" || s == "-=" || s == "*=" || s == "/=" ||
-             s == "return" || s == ";" )
+        if ( s == "," || s == "?" || s == ":" || s == "=" || s == "+=" || s == "-=" || s == "*=" || s == "/="
+             || s == "return" || s == ";" )
             return true;
         if ( !terms )
             return false;
-        if ( s == "+" || s == "<" || s == ">" || s == "<=" || s == ">=" || s == "==" || s == "!=" || s == "&&" ||
-             s == "||" )
+        if ( s == "+" || s == "<" || s == ">" || s == "<=" || s == ">=" || s == "==" || s == "!=" || s == "&&"
+             || s == "||" )
             return true;
         return s == "-" && q > 0 && endsOperand( q - 1 );
     }
@@ -1114,7 +1124,8 @@ private:
     void spanAt( size_t i, int dep, bool terms, size_t &a, size_t &b ) const
     {
         const Stmt &st = m_stmt[static_cast<size_t>( m_tok[i].stmt )];
-        auto stop = [&]( size_t q ) { return m_tok[q].depth < dep || ( m_tok[q].depth == dep && separator( q, terms ) ); };
+        auto        stop = [&]( size_t q )
+        { return m_tok[q].depth < dep || ( m_tok[q].depth == dep && separator( q, terms ) ); };
         a = i;
         while ( a > st.a && !stop( a - 1 ) )
             --a;
@@ -1151,9 +1162,9 @@ private:
     bool discreteUse( size_t i, const Taint &src ) const
     {
         static const std::set<std::string> Step = {
-            "floor", "ceil",  "round", "roundEven", "trunc", "int",      "uint",        "bool",
-            "ivec2", "ivec3", "ivec4", "uvec2",     "uvec3", "uvec4",    "bvec2",       "bvec3",
-            "bvec4", "step",  "sign",  "lessThan",  "greaterThan", "equal", "notEqual", "lessThanEqual",
+            "floor", "ceil", "round", "roundEven", "trunc", "int", "uint", "bool",
+            "ivec2", "ivec3", "ivec4", "uvec2", "uvec3", "uvec4", "bvec2", "bvec3",
+            "bvec4", "step", "sign", "lessThan", "greaterThan", "equal", "notEqual", "lessThanEqual",
             "greaterThanEqual", "isnan", "isinf" };
         // A comparison or a step of something that differs from pixel to pixel draws an edge, and the value moves
         // the edge (a silhouette, a ray's hit, a cell wall): continuous.  One that is the same for the whole frame
@@ -1165,8 +1176,9 @@ private:
             for ( size_t q = a; q < b; ++q )
             {
                 const std::string &s = m_tok[q].s;
-                if ( m_tok[q].depth == dep && ( s == "<" || s == ">" || s == "<=" || s == ">=" || s == "==" || s == "!=" ) &&
-                     !rangeTainted( m_space, a, b ) )
+                if ( m_tok[q].depth == dep
+                     && ( s == "<" || s == ">" || s == "<=" || s == ">=" || s == "==" || s == "!=" )
+                     && !rangeTainted( m_space, a, b ) )
                     return true;
             }
             if ( dep == 0 )
@@ -1183,6 +1195,19 @@ private:
                     return true;
                 if ( Step.count( fn ) && !rangeTainted( m_space, o + 1, match( o ) ) )
                     return true;
+                // smoothstep's two edges and clamp's two bounds: modulated apart they can cross --
+                // smoothstep( 1.0, 0.95, x ) with 0.95 carried to 1.12 -- and the result flips for the whole frame
+                // (ChihulyPersianCeiling's glass vanished at once, the jump screening of 02.12.2026).  The value they
+                // weigh stays modulated.
+                if ( fn == "smoothstep" || fn == "clamp" )
+                {
+                    int commas = 0;
+                    for ( size_t q = o + 1; q < i; ++q )
+                        if ( m_tok[q].depth == dep && m_tok[q].s == "," )
+                            ++commas;
+                    if ( fn == "smoothstep" ? commas < 2 : commas >= 1 )
+                        return true;
+                }
                 // an argument of this source's function: what happens to it there is judged there; outside, only
                 // the result counts, and only if the value reaches it
                 if ( m_tok[o - 1].call >= 0 && !callTainted( src, o - 1 ) )
@@ -1225,8 +1250,8 @@ private:
             if ( o > 0 && m_tok[o - 1].kind == Tok::IDENT )
             {
                 const std::string &fn = m_tok[o - 1].s;
-                if ( ( fn == "mod" || fn == "pow" || fn == "atan" || fn == "modf" ) &&
-                     ( rangeTainted( other, o + 1, a ) || rangeTainted( other, b, close ) ) )
+                if ( ( fn == "mod" || fn == "pow" || fn == "atan" || fn == "modf" )
+                     && ( rangeTainted( other, o + 1, a ) || rangeTainted( other, b, close ) ) )
                     return true;
                 atomA = o - 1; // the call is the factor one level out
             }
@@ -1251,7 +1276,8 @@ private:
             const Tok &t = m_tok[i];
             if ( t.kind != Tok::NUMBER || !t.isFloat || t.func < 0 || t.stmt < 0 )
                 continue;
-            if ( m_stmtConst[static_cast<size_t>( t.stmt )] || helperFunc( m_func[static_cast<size_t>( t.func )].name ) )
+            if ( m_stmtConst[static_cast<size_t>( t.stmt )]
+                 || helperFunc( m_func[static_cast<size_t>( t.func )].name ) )
                 continue;
             if ( interestingValue( atof( t.s.c_str() ), t.s ) )
                 out.push_back( i );
@@ -1305,8 +1331,8 @@ private:
         for ( size_t q = a; q < b; ++q )
         {
             const std::string &s = m_tok[q].s;
-            if ( m_tok[q].depth == m_tok[i].depth &&
-                 ( s == "<" || s == ">" || s == "<=" || s == ">=" || s == "==" || s == "!=" ) )
+            if ( m_tok[q].depth == m_tok[i].depth
+                 && ( s == "<" || s == ">" || s == "<=" || s == ">=" || s == "==" || s == "!=" ) )
                 return true;
         }
         return false;
@@ -1373,8 +1399,9 @@ private:
             if ( isCall ? !callTainted( t, i ) : !tokenTainted( t, i ) )
                 continue;
             // written, not read: an assignment's target or a declared name
-            if ( i != lit && m_tok[i].var >= 0 && i + 1 < m_tok.size() &&
-                 ( m_tok[i + 1].s == "=" || ( i > 0 && m_tok[i - 1].kind == Tok::IDENT && isType( m_tok[i - 1].s ) ) ) )
+            if ( i != lit && m_tok[i].var >= 0 && i + 1 < m_tok.size()
+                 && ( m_tok[i + 1].s == "="
+                      || ( i > 0 && m_tok[i - 1].kind == Tok::IDENT && isType( m_tok[i - 1].s ) ) ) )
                 continue;
             used = true;
             if ( discreteUse( i, t ) )
@@ -1390,7 +1417,8 @@ private:
                     *why = "time: " + text( i );
             }
         }
-        return !used ? ClassE::UNUSED : time ? ClassE::TIME : ClassE::CONT;
+        return !used ? ClassE::UNUSED : time ? ClassE::TIME
+                                             : ClassE::CONT;
     }
 
     /**  True for the shared helpers whose constants are not a scene's own: hashing, noise, colour conversion, the
@@ -1406,11 +1434,11 @@ private:
         std::string l = f;
         for ( char &c : l )
             c = static_cast<char>( tolower( static_cast<unsigned char>( c ) ) );
-        static const char *Parts[] = { "hash",   "noise",   "rand",    "fbm",       "perlin",   "simplex",
-                                       "worley", "voronoi", "finish",  "screenp",   "luma",     "hsv",
-                                       "rgb",    "hue",     "sat",     "mirror",    "palette",  "rot2",
-                                       "rhy",    "grade",   "srgb",    "dither",    "photo",    "depth",
-                                       "relief", "glowcolour", "neonof", "texgrad", "texedge",  "texheight",
+        static const char *Parts[] = { "hash", "noise", "rand", "fbm", "perlin", "simplex",
+                                       "worley", "voronoi", "finish", "screenp", "luma", "hsv",
+                                       "rgb", "hue", "sat", "mirror", "palette", "rot2",
+                                       "rhy", "grade", "srgb", "dither", "photo", "depth",
+                                       "relief", "glowcolour", "neonof", "texgrad", "texedge", "texheight",
                                        "imgscroll", "tonemap", "voice", "light" };
         for ( const char *p : Parts )
             if ( l.find( p ) != std::string::npos )
@@ -1450,9 +1478,9 @@ private:
         const double a = std::fabs( v );
         if ( a < 0.02 || a >= 100.0 )
             return false;
-        static const double Fixed[] = { 0.5,     1.0,     2.0,     3.14159, 6.28318, 1.5708, 0.7854, 0.31831,
-                                        0.15915, 0.299,   0.587,   0.114,   0.2126,  0.7152, 0.0722, 0.3333,
-                                        1.41421, 0.70711, 2.71828, 1.0472,  0.5236,  2.0944, 4.18879 };
+        static const double Fixed[] = { 0.5, 1.0, 2.0, 3.14159, 6.28318, 1.5708, 0.7854, 0.31831,
+                                        0.15915, 0.299, 0.587, 0.114, 0.2126, 0.7152, 0.0722, 0.3333,
+                                        1.41421, 0.70711, 2.71828, 1.0472, 0.5236, 2.0944, 4.18879 };
         for ( double f : Fixed )
             if ( std::fabs( a - f ) < 2e-4 * std::max( 1.0, f ) )
                 return false;

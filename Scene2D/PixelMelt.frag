@@ -13,7 +13,7 @@
  *  audioAdvance, so the reveal moves through the image in bands rather than
  *  switching all at once; a horizontal blur adds smear motion once a row is
  *  mid-melt. audioBuildUp pushes the melted area outward in advance of a
- *  drop, audioDrop and audioKick momentarily melt more of the frame at once,
+ *  drop, audioDrop momentarily melts more of the frame at once,
  *  audioHigh sparkles along the melt boundary, and audioBeat brightens the
  *  whole result.
  *
@@ -31,7 +31,6 @@ uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0
 
 uniform float audioLevel;   ///< Overall loudness, 0..1.
 uniform float audioBeat;    ///< Beat envelope, 0..1.
-uniform float audioKick;    ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioDrop;    ///< Drop envelope: high after a detected drop, decaying.
 uniform float audioBuildUp; ///< Build-up toward a drop, 0..1.
 uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
@@ -68,10 +67,10 @@ void main()
     float wave = 0.5 + 0.5 * sin( audioAdvance * 0.55 + phase );
 
     // Build-ups push the melt outward, a drop melts everything at once.
-    float amount = clamp( meltP * 0.55 + 0.45 * audioBuildUp + 1.2 * audioDrop
-                              + 0.30 * audioKick,
-                          0.0, 1.0 );
-    float m = smoothstep( 1.0 - amount, 1.05 - amount, wave );
+    // (Until 02.12.2026 the kick pushed the amount too and a row turned over within 0.05 of its wave: rows flipped
+    // between the photo and its sorted copy on every kick -- the jump screening of that day.)
+    float amount = clamp( meltP * 0.55 + 0.45 * audioBuildUp + 1.2 * audioDrop, 0.0, 1.0 );
+    float m = smoothstep( 1.0 - amount, 1.25 - amount, wave );
 
     vec3 col = mix( orig, sorted, m );
 

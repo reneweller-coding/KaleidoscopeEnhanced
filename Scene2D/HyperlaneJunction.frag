@@ -195,7 +195,12 @@ void main()
                 float pulse = step( 0.95, fract( axis_pos * 2.0 - time * speed * dir ) );
 
                 // Kick flashes at intersections
-                float intersection = step( 0.9, hash31( id + floor( time * 4.00 ) ) );
+                // the draw fades into the next one over the interval instead of switching in a frame (the jump
+                // screening of 02.12.2026)
+                float sel = time * 4.00;
+                float intersection = mix( step( 0.9, hash31( id + floor( sel ) ) ),
+                                          step( 0.9, hash31( id + floor( sel ) + 1.0 ) ),
+                                          smoothstep( 0.0, 1.0, fract( sel ) ) );
                 float flash = intersection * audioKick * 5.0;
 
                 vec3 local_col = lane_color * alpha * ( 0.75 + audioSwell * 0.5 );

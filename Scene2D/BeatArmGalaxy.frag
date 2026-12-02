@@ -595,10 +595,10 @@ void main()
     float ku = floor( u + 0.5 );
     float d = abs( u - ku );
     float since_beat = fract( bp - mod( ku, 4.0 ) / 4.0 );
-    // rises over 0.06 of the bar and decays to exactly 0 at the next beat: exp(-5 s) alone stood at 0.26 before the
+    // rises over 0.12 of the bar and decays to exactly 0 at the next beat: exp(-5 s) alone stood at 0.26 before the
     // beat and at 1.45 on it, a switch in one frame four times a bar (the jump screening of 02.12.2026)
     float flare = 0.25
-                  + 1.2 * ( exp( -5.0 * since_beat ) - 0.0067379 ) / 0.9932621 * smoothstep( 0.0, 0.06, since_beat );
+                  + 1.2 * ( exp( -5.0 * since_beat ) - 0.0067379 ) / 0.9932621 * smoothstep( 0.0, 0.12, since_beat );
     float arms = exp( -pow( d * 6.2831853 / 4.0 * r / ( 0.05 + 0.08 * r ), 2.0 ) ) * flare;
     float core = exp( -r * r / 0.01 );
     // the stars: a jittered field, brighter in the arms

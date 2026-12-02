@@ -40,7 +40,7 @@ uniform float audioSpread;    ///< Spectral spread, 0..1.
 
 uniform float scaleP; ///< Scale knob.
 uniform float hueP;   ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
-// @state 480 270 44 32
+// @state 480 270 30 32
 uniform sampler2D texState;   ///< The scene's own field from the last step (EffectShader::stepState).
 uniform int       statePass;  ///< 1 while the scene computes its next state, 0 while it draws the frame.
 uniform float     stateFrame; ///< Steps of the scene's own field since the activation (0: seed it).
@@ -707,8 +707,6 @@ vec4 stateStep()
         float a = ip.y == H - 1 && stRand( 0 ) < d ? 1.0 : 0.0;
         return vec4( a, float( ip.x ), float( ip.y ), 1.0 );
     }
-    if ( stRandStep( 0 ) > 0.55 + 0.45 * clamp( audioSwell, 0.0, 1.0 ) )
-        return stAt( ip );
     if ( ip.y < H - 1 )
         return stAt( ip + ivec2( 0, 1 ) );
     vec4  L = stAt( ip + ivec2( -1, 0 ) );
@@ -735,9 +733,13 @@ void main()
     vec2  p = screenP();
     float zoom = 1.0 - 0.5 * clamp( scaleP, 0.0, 1.0 );
     vec2  cc = stView( p, zoom );
-    vec4  s = texelFetch( texState, stWrap( ivec2( floor( cc ) ) ), 0 );
-    vec3  ph = phAt( s.gb, 1.5 );
-    vec3  bg = phAt( cc, 2.5 ) * 0.06;
-    vec3  col = bg + mix( vec3( luma( ph ) ), ph, 1.4 ) * s.r * 1.2;
+    // the curtain falls a row every step: shown a step's fraction further on, it glides instead of dropping a row
+    // at a time -- and it falls every step (a random hold per step made it jerk; the jump screening of 02.12.2026)
+    vec4 s = texelFetch(
+        texState,
+        stWrap( ivec2( floor( cc.x ), min( floor( cc.y + clamp( stateFrac, 0.0, 1.0 ) ), stateRes.y - 1.0 ) ) ), 0 );
+    vec3 ph = phAt( s.gb, 1.5 );
+    vec3 bg = phAt( cc, 2.5 ) * 0.06;
+    vec3 col = bg + mix( vec3( luma( ph ) ), ph, 1.4 ) * s.r * 1.2;
     finish( col );
 }

@@ -86,19 +86,23 @@ void main()
     float ix = mod( q_index, grid_dim );
     float iy = floor( q_index / grid_dim );
 
-    // Domain type classification (0, 1, 2)
-    float domain_type = mod( ix + iy * 2.0 + floor( t * 0.2 ), 3.0 );
-    vDomainType = domain_type;
+    // Domain type classification (0, 1, 2), turning on to the next over the last fifth of its time; every quantity
+    // that follows it is periodic over the three types (heights, a 120-degree turn, the palette), so type 3 is type 0.
+    // Until 02.12.2026 floor( t * 0.2 ) switched every domain's height, turn and colour in one frame every ~14 s (the
+    // jump screening of that day).
+    float dx = ix + iy * 2.0 + t * 0.2;
+    float domain_type = floor( dx ) + smoothstep( 0.8, 1.0, fract( dx ) );
+    vDomainType = mod( domain_type, 3.0 );
 
     // Domain terrace step heights
     float step_h = ( stepHeightP > 0.001 ? stepHeightP : 0.08 ) * ( 1.0 + 0.5 * audioSwell );
-    float z_step = ( domain_type * step_h ) + sin( ix * 0.5 + t ) * 0.04;
+    float z_step = step_h * ( 1.0 - cos( 2.0943951 * domain_type ) ) + sin( ix * 0.5 + t ) * 0.04;
 
     float scale = ( domainScaleP > 0.01 ? domainScaleP : 0.22 );
     vec2  center_pos = ( vec2( ix, iy ) - grid_dim * 0.5 ) * scale;
 
     // Quad orientation based on ferroelectric polarization direction
-    float pol_angle = domain_type * 1.2566 + audioPhase * 0.3;
+    float pol_angle = domain_type * 2.0943951 + audioPhase * 0.3;
     float cp = cos( pol_angle ), sp = sin( pol_angle );
     vec2  rot_corner = vec2( local_corner.x * cp - local_corner.y * sp, local_corner.x * sp + local_corner.y * cp )
                        * ( scale * 0.48 );
@@ -106,7 +110,7 @@ void main()
     vec3 world_pos = vec3( center_pos + rot_corner, z_step );
 
     vNormal = normalize( vec3( sp * 0.3, cp * 0.3, 1.0 ) );
-    vCol = imgPalette( fract( domain_type * 0.33 + q_index * 0.01 + audioCentroid ) );
+    vCol = imgPalette( fract( domain_type / 3.0 + q_index * 0.01 + audioCentroid ) );
 
     // Camera Transform (V3)
     vec3 vp = world_pos;

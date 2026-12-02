@@ -9,7 +9,7 @@
  * Knobs: scaleP (cell size), hueP.
 //@params scaleP
 //@audio audioSwell audioAdvance
-//@state 320 180 30 32
+//@state 320 180 12 32
 //@body
 /**  The photo at a field cell (the photo fitted to the field's height, 0.8 of it).
  *
@@ -58,14 +58,19 @@ void main()
     vec2 p = screenP();
     float zoom = 1.0 - 0.45 * clamp(scaleP, 0.0, 1.0);
     vec2 cc = stView(p, zoom);
-    vec4 s = texelFetch(texState, stWrap(ivec2(floor(cc))), 0);
+    // the cell as the step before and as now, blended by the step under way: the cars hop a cell 30 times a second,
+    // and the newest step alone made the picture step (the jump screening of 02.12.2026)
+    ivec2 ic = stWrap(ivec2(floor(cc)));
     vec3 ph = phAt(cc, 1.0);
-    vec3 car = phAt(s.gb + 6.0 * vec2(sin(0.02 * audioAdvance), cos(0.017 * audioAdvance)), 1.5);
-    car = mix(vec3(luma(car)), car, 1.3);
-    vec3 red = car * vec3(1.35, 0.85, 0.7);
-    vec3 blue = car * vec3(0.75, 0.95, 1.4);
-    vec3 col = ph * 0.14;
-    if (abs(s.r - 1.0) < 0.5) col = red;
-    else if (abs(s.r - 2.0) < 0.5) col = blue;
+    vec3 col = vec3(0.0);
+    for (int k = 0; k < 2; ++k) {
+        vec4 s = k == 0 ? texelFetch(texStatePrev, ic, 0) : texelFetch(texState, ic, 0);
+        vec3 car = phAt(s.gb + 6.0 * vec2(sin(0.02 * audioAdvance), cos(0.017 * audioAdvance)), 1.5);
+        car = mix(vec3(luma(car)), car, 1.3);
+        vec3 c = ph * 0.14;
+        if (abs(s.r - 1.0) < 0.5) c = car * vec3(1.35, 0.85, 0.7);
+        else if (abs(s.r - 2.0) < 0.5) c = car * vec3(0.75, 0.95, 1.4);
+        col += c * (k == 0 ? 1.0 - clamp(stateFrac, 0.0, 1.0) : clamp(stateFrac, 0.0, 1.0));
+    }
     finish(col * 1.1);
 }

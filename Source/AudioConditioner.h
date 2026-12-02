@@ -63,6 +63,9 @@ public:
         bool calm = true; ///< Settings key calmMotion (default on): NO beat-driven motion of the whole frame -- virtual
                           ///< camera still, no drop rewind / break scrub, no bass shockwave. Rene has gaming sickness;
                           ///< see rule V7d.
+        bool calmPreset = false;  ///< The drawing preset is a calm one (its scenes fade at least timeSceneFadeMin:
+                                  ///< Ambient, SpaceAmbient, Downtempo, Cinematic): the spectrum rises like the drum
+                                  ///< envelopes, over ~0.14 s instead of ~0.045 s.
         float trailDepth3D = 0.f; ///< Previous frame's "a 3D scene is up" blend (RenderPipeline::m_trailDepth3D) --
                                   ///< widens the virtual camera's safety zoom.
         float reactivity = 1.f;   ///< Global audio-motion master gain (RenderPipeline::M_Reactivity).
@@ -339,6 +342,7 @@ private:
                                     ///< * gate.
     float m_audioFluxSmooth = 0.f;  ///< Slew-limited (3/s) copy of audio.spectralFlux (0..1); published as spectralFlux
                                     ///< * gate.
+    float m_arousalSmooth = -1.f;   ///< ~1.5 s average of audio.arousal, published as arousal (-1: not yet started).
     float m_spreadSmooth = -1.f; ///< ~1.5 s average of audio.spectralSpread, published as spectralSpread (-1: not yet
                                  ///< seeded).
     float m_chromaSlow[12] = {};             ///< ~1.2 s average of audio.chroma, published as chromaSlow.

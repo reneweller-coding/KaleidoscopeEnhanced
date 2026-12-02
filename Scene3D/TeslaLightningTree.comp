@@ -232,7 +232,12 @@ void main()
         }
 
         // Return stroke heat / ionization flash
-        float is_main_stroke = step( 0.85, hash11( bolt_seed + floor( time * 3.0 ) ) );
+        // the main stroke passes to the next draw over the interval -- its heat and thickness switched in a frame
+        // three times a second (the jump screening of 02.12.2026)
+        float sel = time * 3.0;
+        float is_main_stroke = mix( step( 0.85, hash11( bolt_seed + floor( sel ) ) ),
+                                    step( 0.85, hash11( bolt_seed + floor( sel ) + 1.0 ) ),
+                                    smoothstep( 0.0, 1.0, fract( sel ) ) );
         float heat = ( 1.0 - t0 ) * ( 0.6 + 2.0 * audioKick * is_main_stroke );
 
         float thickness = ( 0.02 + 0.03 * is_main_stroke + 0.015 * audioKick ) * ( 1.0 - t0 * 0.5 );

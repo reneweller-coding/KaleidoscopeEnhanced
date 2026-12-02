@@ -28,7 +28,9 @@ void main()
         float sz = 0.62;
         vec2 q = rot2(-(u - 0.5) * (0.12 + 0.5 * sp)) * (p - o) / sz;
         if (abs(q.x) < 0.9 && abs(q.y) < 0.5) {
-            vec3 c = imgLod(q * 0.85 + 0.5 + 0.01 * (fj + id0) * vec2(1.0, 0.5), 0.5);
+            // a card's own number is fj - id0: at the wrap card j becomes card j + 1 and id0 counts on; fj + id0
+            // shifted every card's picture by 0.02 there (the jump screening of 02.12.2026)
+            vec3 c = imgLod(q * 0.85 + 0.5 + 0.01 * (fj - id0) * vec2(1.0, 0.5), 0.5);
             float par = mod(fj + id0, 2.0);
             c *= 0.8 + 0.28 * par;
             float edge = smoothstep(0.0, 0.03, 0.9 - abs(q.x)) * smoothstep(0.0, 0.03, 0.5 - abs(q.y));

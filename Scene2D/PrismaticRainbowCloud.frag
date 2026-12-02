@@ -258,16 +258,20 @@ void main()
     {
         // Round sparks instead of brightened uv cells: floor(uv*40) lights up a
         // whole ~48 px SQUARE.
-        vec2  kg = uv * 40.0;
-        vec2  kid = floor( kg );
-        vec2  kf = fract( kg ) - 0.5;
-        float sparkle = hash21( kid + floor( time * 4.00 ) );
-        if ( sparkle > 0.97 && cloud_density > 0.3 )
+        vec2 kg = uv * 40.0;
+        vec2 kid = floor( kg );
+        vec2 kf = fract( kg ) - 0.5;
+        // The sparkles of this draw and of the next, blended over the interval: a draw re-rolled four times a
+        // second switched them in a frame (the jump screening of 02.12.2026); the cloud's edge fades them too.
+        float sel = time * 4.00;
+        for ( int j = 0; j < 2; ++j )
         {
+            float sparkle = hash21( kid + floor( sel ) + float( j ) );
+            float wj = ( j == 0 ? 1.0 - smoothstep( 0.0, 1.0, fract( sel ) ) : smoothstep( 0.0, 1.0, fract( sel ) ) )
+                       * smoothstep( 0.96, 0.975, sparkle ) * smoothstep( 0.25, 0.35, cloud_density );
             vec2  kp = ( vec2( fract( sparkle * 7.3 ), fract( sparkle * 13.7 ) ) - 0.5 ) * 0.7;
             float kd = dot( kf - kp, kf - kp );
-            col += glowSat( vec3( 1.2, 1.1, 1.0 ), audioHigh * 1.5, 0.85 )
-                   * exp( -kd * 55.0 );
+            col += glowSat( vec3( 1.2, 1.1, 1.0 ), audioHigh * 1.5, 0.85 ) * exp( -kd * 55.0 ) * wj;
         }
     }
 

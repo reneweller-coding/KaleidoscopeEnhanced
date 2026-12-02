@@ -11,7 +11,7 @@
  *
  *  Each mode is driven by its own slice of audioSpectrum so a strike bright in
  *  the top end excites the high modes while a soft one leaves the fundamental
- *  ringing; audioLevel and audioKick scale the overall displacement amplitude,
+ *  ringing; audioSwell and a little of audioKick scale the overall displacement amplitude,
  *  and audioAdvance (not raw time) advances each mode's phase at a rate
  *  proportional to its own Bessel-zero frequency, keeping the motion
  *  audio-synced without flicker. The preset uniforms ampP/modeP/tensionP scale
@@ -64,6 +64,7 @@ uniform float sceneSeed;         ///< A random number fixed per activation.
 uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                                  ///< backwards).
 uniform float audioLevel;        ///< Overall loudness, 0..1.
+uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioSubBass;      ///< Sub-bass band level, 0..1.
 uniform float audioHigh;         ///< High band level, 0..1.
@@ -219,7 +220,9 @@ void main()
     // a tenth of a unit each average out to almost nothing once they are summed
     // with alternating signs, so the sum needs a good deal more gain than the
     // individual mode amplitudes suggest.
-    float amp = clamp( ampP, 0.1, 2.5 ) * 2.10 * ( 0.50 + 0.9 * audioLevel + 0.7 * audioKick );
+    // the membrane's swing on the swell and a little of the kick (on the level and 0.7 kick until 02.12.2026 the skin
+    // jumped with every hit -- the jump screening of that day)
+    float amp = clamp( ampP, 0.1, 2.5 ) * 2.10 * ( 0.50 + 0.9 * audioSwell + 0.3 * audioKick );
     float modes = clamp( modeP, 0.35, 1.0 ) * float( Nmodes - 1 );
     float speed = clamp( tensionP, 0.3, 2.5 );
 

@@ -232,6 +232,11 @@ float map( vec3 p, float tp )
         }
     }
 
+    // A passage through every pillar along the camera's line (x = y = 0): the camera flew straight through them,
+    // and for a third of a second every few seconds every ray started inside a pillar -- noise and black frames
+    // (the jump screening of 02.12.2026).
+    d = max( d, 1.2 - length( p.xy ) );
+
     hitMat = mat;
     hitGlow = glow;
 

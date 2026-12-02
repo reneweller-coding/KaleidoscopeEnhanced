@@ -13,7 +13,7 @@
  *    audioAdvance -> drives continuous grating phase translation & rainbow rotation
  *    audioKick    -> flashes holographic laser nodes & expands diffraction bandwidth
  *    audioCentroid-> modulates micro-etched grating line frequency
- *    audioSubBass -> expands holographic mandala radius breathing
+ *    audioSwell   -> expands holographic mandala radius breathing
  *    audioChromaHue-> steers the prismatic holographic foil spectrum
  *
  *  @author René Weller
@@ -34,7 +34,6 @@ uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioSubBass;   ///< Sub-bass band level, 0..1.
 uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
@@ -120,7 +119,7 @@ void main()
     // mandala swells outward on drones. Only the radius term is scaled -- the t
     // phase terms below stay untouched so the rings keep drifting smoothly.
     float r = length( uv );
-    float r_breath = r / ( 1.0 + 0.35 * audioSubBass );
+    float r_breath = r / ( 1.0 + 0.35 * audioSwell ); // the swell (on the sub-bass the mandala pumped with each note)
 
     // Holographic rainbow dispersion across view angle & position
     float foil_angle = atan( uv.y, uv.x ) + r_breath * 4.0 + t * 0.5;

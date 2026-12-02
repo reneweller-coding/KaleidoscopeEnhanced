@@ -218,7 +218,7 @@ void main()
 
         // Bioluminescence in the wave crests (high wave peaks)
         float crests = smoothstep( 0.4, 0.8, w );
-        float bio_flash = crests * ( 0.5 + audioKick * 3.0 ) * wp;
+        float bio_flash = crests * ( 0.5 + audioKick * 1.5 ) * wp; // half the kick (02.12.2026: a jump on every kick)
         surface_col += bio_color * bio_flash;
 
         // Distance fog / haze fading to sky color

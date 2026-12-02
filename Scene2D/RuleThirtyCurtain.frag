@@ -42,7 +42,7 @@ uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every c
 
 uniform float scaleP; ///< Scale knob.
 uniform float hueP;   ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
-// @state 480 270 44 32
+// @state 480 270 30 32
 uniform sampler2D texState;   ///< The scene's own field from the last step (EffectShader::stepState).
 uniform int       statePass;  ///< 1 while the scene computes its next state, 0 while it draws the frame.
 uniform float     stateFrame; ///< Steps of the scene's own field since the activation (0: seed it).
@@ -719,8 +719,6 @@ vec4 stateStep()
         float l = luma( phAt( vec2( ip ) + 0.5, 1.0 ) );
         return vec4( ip.y == H - 1 && l > 0.5 ? 1.0 : 0.0, 0.0, 0.0, 1.0 );
     }
-    if ( stRandStep( 0 ) > 0.55 + 0.45 * clamp( audioSwell, 0.0, 1.0 ) )
-        return stAt( ip );
     if ( ip.y < H - 1 )
         return stAt( ip + ivec2( 0, 1 ) );
     float l = stAt( ip + ivec2( -1, 0 ) ).r;
@@ -751,7 +749,11 @@ void main()
     vec2  p = screenP();
     float zoom = 1.0 - 0.5 * clamp( scaleP, 0.0, 1.0 );
     vec2  cc = stView( p, zoom );
-    vec4  s = texelFetch( texState, stWrap( ivec2( floor( cc ) ) ), 0 );
+    // the curtain falls a row every step: shown a step's fraction further on, it glides instead of dropping a row
+    // at a time -- and it falls every step (a random hold per step made it jerk; the jump screening of 02.12.2026)
+    vec4 s = texelFetch(
+        texState,
+        stWrap( ivec2( floor( cc.x ), min( floor( cc.y + clamp( stateFrac, 0.0, 1.0 ) ), stateRes.y - 1.0 ) ) ), 0 );
     vec3  ph = phAt( cc, 0.8 );
     float fall = smoothstep( 0.0, 0.8, 1.0 - cc.y / stateRes.y );
     vec3  col = ph * ( 0.06 + 1.15 * s.r * ( 0.75 + 0.35 * fall ) );

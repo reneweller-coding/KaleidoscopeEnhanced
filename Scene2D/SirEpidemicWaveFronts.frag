@@ -40,12 +40,14 @@ uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float scaleP; ///< Scale knob.
 uniform float hueP;   ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 // @state 320 180 30 32
-uniform sampler2D texState;   ///< The scene's own field from the last step (EffectShader::stepState).
-uniform int       statePass;  ///< 1 while the scene computes its next state, 0 while it draws the frame.
-uniform float     stateFrame; ///< Steps of the scene's own field since the activation (0: seed it).
-uniform vec2      stateRes;   ///< Size of the scene's own field in texels.
-uniform float     stateFrac;  ///< Share of the next step of the scene's own field already due, 0..1 (motion between two
-                              ///< steps).
+uniform sampler2D texState;     ///< The scene's own field from the last step (EffectShader::stepState).
+uniform int       statePass;    ///< 1 while the scene computes its next state, 0 while it draws the frame.
+uniform float     stateFrame;   ///< Steps of the scene's own field since the activation (0: seed it).
+uniform vec2      stateRes;     ///< Size of the scene's own field in texels.
+uniform float     stateFrac; ///< Share of the next step of the scene's own field already due, 0..1 (motion between two
+                             ///< steps).
+uniform sampler2D texStatePrev; ///< The field one step before texState: mix( prev, newest, stateFrac ) shows it without
+                                ///< steps.
 
 // ---- shared building blocks (texture pool, noise, shapes) ----
 /**  Pseudo-random number 0..1 from a float.
@@ -747,14 +749,22 @@ void main()
     vec2  p = screenP();
     float zoom = 1.0 - 0.45 * clamp( scaleP, 0.0, 1.0 );
     vec2  cc = stView( p, zoom );
-    vec4  s = texelFetch( texState, stWrap( ivec2( floor( cc ) ) ), 0 );
+    // the cell as the step before and as now, blended by the step under way: 30 steps a second, and the newest
+    // alone made the fronts step (the jump screening of 02.12.2026)
+    ivec2 ic = stWrap( ivec2( floor( cc ) ) );
     vec3  ph = phAt( cc, 0.8 );
-    vec3  col = ph * 0.05;
-    if ( s.r < 0.5 )
-        col = ph * 0.95;
-    else if ( s.r < 1.5 )
-        col = mix( ph, vec3( 1.0, 0.75, 0.3 ), 0.7 ) * 1.5;
-    else if ( s.r < 2.5 )
-        col = vec3( luma( ph ) ) * vec3( 0.45, 0.5, 0.65 ) * ( 0.8 + 0.4 * ( 1.0 - s.g / 70.0 ) );
+    vec3  col = vec3( 0.0 );
+    for ( int k = 0; k < 2; ++k )
+    {
+        vec4 s = k == 0 ? texelFetch( texStatePrev, ic, 0 ) : texelFetch( texState, ic, 0 );
+        vec3 c = ph * 0.05;
+        if ( s.r < 0.5 )
+            c = ph * 0.95;
+        else if ( s.r < 1.5 )
+            c = mix( ph, vec3( 1.0, 0.75, 0.3 ), 0.7 ) * 1.5;
+        else if ( s.r < 2.5 )
+            c = vec3( luma( ph ) ) * vec3( 0.45, 0.5, 0.65 ) * ( 0.8 + 0.4 * ( 1.0 - s.g / 70.0 ) );
+        col += c * ( k == 0 ? 1.0 - clamp( stateFrac, 0.0, 1.0 ) : clamp( stateFrac, 0.0, 1.0 ) );
+    }
     finish( col );
 }

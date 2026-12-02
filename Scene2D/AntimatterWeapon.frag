@@ -234,7 +234,12 @@ void main()
     float blast_mask = exp( -d_impact * 5.0 );
 
     // Violent flashes on audio kicks
-    float explosion = step( 0.8, hash11( floor( time * 4.00 ) ) ) * audioKick * 10.0 * blast; // was 15 Hz
+    // the draw fades into the next one over the interval instead of switching in a frame (the jump screening of
+    // 02.12.2026), and half as strong
+    float sel = time * 4.00;
+    float explosion = mix( step( 0.8, hash11( floor( sel ) ) ), step( 0.8, hash11( floor( sel ) + 1.0 ) ),
+                           smoothstep( 0.0, 1.0, fract( sel ) ) )
+                      * audioKick * 5.0 * blast;
 
     // Core of the impact is completely blown out white
     float impact_core = exp( -d_impact * 20.0 ) * ( 2.0 + explosion );

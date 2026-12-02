@@ -58,7 +58,10 @@ void main()
     float N = floor(2.0 + 2.0 * clamp(formP, 0.0, 1.0));
     float nm = floor(5.0 + 4.0 * clamp(mirrorP, 0.0, 1.0));
     float m = smoothstep(0.0, 6.0, audioSectionAge);
-    float known = clamp(audioSectionKnown, 0.0, 1.0) * m;            // the hall opens as a known section begins
+    // the hall opens as a known section begins: audioSectionKnown eases over the section's first 4 s (EffectShader);
+    // until 02.12.2026 it was a 0/1 times m, which fell to 0 at every change -- a known section's hall dropped to the
+    // plain figures in one frame (the jump screening of that day)
+    float known = clamp(audioSectionKnown, 0.0, 1.0);
     float run = 0.05 * sceneTime + 0.2 * audioAdvance;
     float glow = 0.6 + 0.6 * clamp(audioSwell, 0.0, 1.0);
     float sidA = max(audioSectionPrev, 0.0), sidB = max(audioSectionId, 0.0);
@@ -71,7 +74,9 @@ void main()
         // the hall of mirrors: the place folded into one mirrored sector
         float sec = 6.2831853 / nm;
         float a = abs(mod(atan(p.y, p.x) + 0.1 * run, sec) - 0.5 * sec);
-        hall = figures(length(p) * vec2(cos(a), sin(a)) * 1.6 - vec2(0.3, 0.0), sidB, N, run);
+        vec2 hp = length(p) * vec2(cos(a), sin(a)) * 1.6 - vec2(0.3, 0.0);
+        hall = m * figures(hp, sidB, N, run);
+        if (m < 0.999) hall += (1.0 - m) * figures(hp, sidA, N, run); // the last section's figures fade out here too
     }
     float g = mix(plain, hall, known);
     vec3 col = famCol(fh, 0.45) * (0.015 + 0.02 * fbm(1.5 * p + 0.02 * run)) + famLight(fh, 0.4 + 0.2 * known, 0.5) * g * glow;

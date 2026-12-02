@@ -225,7 +225,11 @@ void main()
                            pure_impact );
 
         // Add violent flashes on kicks directly in the impact zone
-        float explosion = step( 0.9, hash11( floor( time * 4.00 ) ) ); // was 10 Hz
+        // the draw fades into the next one over the interval instead of switching in a frame (the jump screening of
+        // 02.12.2026)
+        float sel = time * 4.00;
+        float explosion = mix( step( 0.9, hash11( floor( sel ) ) ), step( 0.9, hash11( floor( sel ) + 1.0 ) ),
+                               smoothstep( 0.0, 1.0, fract( sel ) ) );
         surface_col += magma_color * explosion * audioKick * 10.0 * hp * pure_impact;
 
         col += surface_col * mass;

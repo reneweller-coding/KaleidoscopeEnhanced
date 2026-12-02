@@ -772,7 +772,7 @@ vec4 stateStep()
 {
     float bp = rhyBeat();
     if ( stateFrame < 0.5 )
-        return vec4( 0.0, bp, 0.0, 1.0 );
+        return vec4( 0.0, bp, 0.0, 0.0 );
     vec4  old = texelFetch( texState, ivec2( 0, 0 ), 0 );
     float steps = old.z + 1.0;
     float tempo = old.x;
@@ -783,7 +783,10 @@ vec4 stateStep()
             tempo = tempo < 0.1 ? bps : mix( tempo, bps, 0.25 );
         steps = 0.0;
     }
-    return vec4( tempo, bp, steps, 1.0 );
+    // w: the tempo the picture shows, following the measured one over ~1.5 s -- the measurement moves a quarter of the
+    // way on every beat, and the arms changed in steps there (the jump screening of 02.12.2026)
+    float shown = old.w < 0.1 ? tempo : old.w + ( tempo - old.w ) * 0.022;
+    return vec4( tempo, bp, steps, shown );
 }
 /**  A spiral of n arms, the photo in every arm.
  *
@@ -816,7 +819,7 @@ void main()
     }
     vec2  p = screenP();
     vec4  st = texelFetch( texState, ivec2( 0, 0 ), 0 );
-    float bpm = st.x > 0.1 ? st.x * 60.0 : 120.0;
+    float bpm = st.w > 0.1 ? st.w * 60.0 : 120.0;
     float arms = 3.0 + 9.0 * clamp( ( bpm - 70.0 ) / 100.0, 0.0, 0.999 );
     float n0 = floor( arms );
     float spin = 0.03 * audioAdvance + 0.01 * sceneTime;

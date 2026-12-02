@@ -14,7 +14,7 @@
  *    audioAdvance -> drives continuous forward plunge through the recursive portals
  *    audioKick    -> flashes portal event horizons & triggers dimensional zoom leaps
  *    audioCentroid-> modulates portal frame rotation angle & laser ring sharpness
- *    audioSubBass -> expands portal ellipse aspect ratio breathing
+ *    audioSwell   -> expands portal ellipse aspect ratio breathing
  *    audioChromaHue-> rotates the transfinite portal gate spectrum
  *
  *  @author René Weller
@@ -35,11 +35,9 @@ uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioSubBass;   ///< Sub-bass band level, 0..1.
 uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
-uniform float audioFlux;      ///< Spectral flux (how fast the spectrum changes), 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 
 // Per-activation variety
@@ -96,7 +94,10 @@ void main()
     // music (the reported "looks like a still picture" class).
 
     // Logarithmic scale progression for infinite plunge
-    float zoom_prog = mod( t * 0.8, 1.0 );
+    // The levels turn against each other, so a sawtooth zoom (mod( t * 0.8, 1 )) was no loop: the picture jumped at
+    // every wrap.  A raised cosine dives in and eases back out instead -- continuous in value and speed (the jump
+    // screening of 02.12.2026).
+    float zoom_prog = 0.5 - 0.5 * cos( 6.2831853 * fract( t * 0.4 ) );
     vec2  p = uv * exp( zoom_prog * log( p_scale ) );
 
     vec3  col_acc = vec3( 0.0 );
@@ -110,7 +111,7 @@ void main()
         float layer_fade = smoothstep( 0.0, 0.4, kf ) * smoothstep( 7.5, 5.0, kf );
 
         // Elliptical portal frame distance
-        vec2  p_ellip = p * vec2( 1.0, 1.3 + 0.2 * sin( audioSubBass ) );
+        vec2  p_ellip = p * vec2( 1.0, 1.3 + 0.2 * sin( audioSwell ) );
         float d_frame = abs( length( p_ellip ) - 1.1 );
         float frame_glow = exp( -d_frame * ( 22.0 + 12.0 * audioCentroid ) ) * layer_fade * glw;
 
@@ -127,7 +128,7 @@ void main()
         glow_acc += frame_glow;
 
         // Step through portal into the next inner dimension: rotate and scale
-        float cur_rot = rot_step + 0.15 * sin( t * 0.4 + kf ) + 0.1 * audioFlux;
+        float cur_rot = rot_step + 0.15 * sin( t * 0.4 + kf ); // (+ 0.1 x the flux turned every level per frame)
         float cs = cos( cur_rot ), sn = sin( cur_rot );
         p = mat2( cs, -sn, sn, cs ) * p * p_scale;
     }

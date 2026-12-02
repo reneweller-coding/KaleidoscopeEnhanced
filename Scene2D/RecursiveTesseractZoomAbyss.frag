@@ -14,7 +14,7 @@
  *    audioAdvance -> drives continuous forward plunge through 4D hypercube cells
  *    audioKick    -> triggers dimension-crossing portal flashes & edge burst
  *    audioCentroid-> modulates 4D rotation hyper-plane speed
- *    audioSubBass -> expands tesseract frame breathing
+ *    audioSwell   -> expands tesseract frame breathing
  *    audioChromaHue-> steers the recursive hypercube spectrum
  *
  *  @author René Weller
@@ -35,7 +35,6 @@ uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioSubBass;   ///< Sub-bass band level, 0..1.
 uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
@@ -146,7 +145,11 @@ void main()
     {
         float kf = float( k );
         float layer_scale = exp( ( kf - cell_phase ) * 0.62 ) * dpth;
-        float layer_fade = smoothstep( 0.0, 0.3, kf - cell_phase ) * smoothstep( 8.6, 6.0, kf - cell_phase );
+        // a layer's own number runs on through the wrap (layer k becomes layer k - 1 there), and the outermost
+        // fades to nothing exactly at the wrap; until 02.12.2026 every layer's turn and 4D place jumped by its
+        // relative number and the new outermost appeared at 13 % (the jump screening of that day)
+        float ln = kf + floor( zoom_speed );
+        float layer_fade = smoothstep( 0.0, 0.3, kf - cell_phase ) * smoothstep( 8.0, 6.0, kf - cell_phase );
 
         if ( layer_fade <= 0.001 )
             continue;
@@ -158,11 +161,11 @@ void main()
         // top as a bounded extra offset, so a rising centroid still swings the
         // hyper-plane forward -- i.e. it adds to the rotation RATE for as long
         // as the timbre keeps brightening, then relaxes.
-        float rot_xy = t * 0.2 + kf * 0.4 + 0.8 * audioSwell;
+        float rot_xy = t * 0.2 + ln * 0.4 + 0.8 * audioSwell;
         float rot_zw = t * 0.15 + audioPhase * 0.1 + 0.6 * audioSwell;
 
         // Project 2D screen into 4D tesseract coordinates
-        vec4 p4 = vec4( p_layer, sin( kf * 1.2 + t * 0.4 ), cos( kf * 1.2 + t * 0.4 ) );
+        vec4 p4 = vec4( p_layer, sin( ln * 1.2 + t * 0.4 ), cos( ln * 1.2 + t * 0.4 ) );
 
         // 4D Rotations
         float c1 = cos( rot_xy ), s1 = sin( rot_xy );
@@ -173,7 +176,7 @@ void main()
         // Sub-bass swells the frame's half-extent. It is a plain per-frame
         // size parameter (no accumulated phase runs through it), so it can
         // breathe freely -- unlike the rotation angles above.
-        float frame_r = 1.2 * ( 1.0 + 0.32 * audioSubBass );
+        float frame_r = 1.2 * ( 1.0 + 0.32 * audioSwell ); // the swell (on the sub-bass it pumped with every note)
 
         // Compute distance to 4D wireframe edges
         vec4  q = abs( p4 );

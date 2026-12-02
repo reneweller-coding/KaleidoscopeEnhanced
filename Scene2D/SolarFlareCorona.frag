@@ -319,14 +319,21 @@ void main()
     if ( spark_gate > 0.001 )
     {
         // Runde Funken statt ganzer uv-Zellen (Quadrat-Pixel).
-        vec2  kg = uv * 50.0;
-        vec2  kid = floor( kg );
-        vec2  kf = fract( kg ) - 0.5;
-        float spark = hash21( kid + vec2( floor( time * 4.00 ), 3.0 ) );
-        vec2  kp = ( vec2( fract( spark * 7.3 ), fract( spark * 13.7 ) ) - 0.5 ) * 0.7;
-        float kd = dot( kf - kp, kf - kp );
-        col += vec3( 1.5, 1.2, 0.8 ) * smoothstep( 0.965, 0.985, spark )
-               * exp( -kd * 70.0 ) * audioHigh * 1.8 * spark_gate;
+        vec2 kg = uv * 50.0;
+        vec2 kid = floor( kg );
+        vec2 kf = fract( kg ) - 0.5;
+        // the sparks of this draw and of the next, blended over the interval (re-rolled four times a second they
+        // switched in a frame -- the jump screening of 02.12.2026)
+        float sel = time * 4.00;
+        for ( int j = 0; j < 2; ++j )
+        {
+            float spark = hash21( kid + vec2( floor( sel ) + float( j ), 3.0 ) );
+            float wj = j == 0 ? 1.0 - smoothstep( 0.0, 1.0, fract( sel ) ) : smoothstep( 0.0, 1.0, fract( sel ) );
+            vec2  kp = ( vec2( fract( spark * 7.3 ), fract( spark * 13.7 ) ) - 0.5 ) * 0.7;
+            float kd = dot( kf - kp, kf - kp );
+            col += vec3( 1.5, 1.2, 0.8 ) * smoothstep( 0.965, 0.985, spark ) * exp( -kd * 70.0 ) * audioHigh * 1.8
+                   * spark_gate * wj;
+        }
     }
 
     if ( hue > 0.001 )

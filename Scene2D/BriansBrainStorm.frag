@@ -46,12 +46,14 @@ uniform float trailP; ///< Trail knob: how long the trails glow, 0..1.
 uniform float scaleP; ///< Scale knob.
 uniform float hueP;   ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 // @state 480 270 40
-uniform sampler2D texState;   ///< The scene's own field from the last step (EffectShader::stepState).
-uniform int       statePass;  ///< 1 while the scene computes its next state, 0 while it draws the frame.
-uniform float     stateFrame; ///< Steps of the scene's own field since the activation (0: seed it).
-uniform vec2      stateRes;   ///< Size of the scene's own field in texels.
-uniform float     stateFrac;  ///< Share of the next step of the scene's own field already due, 0..1 (motion between two
-                              ///< steps).
+uniform sampler2D texState;     ///< The scene's own field from the last step (EffectShader::stepState).
+uniform int       statePass;    ///< 1 while the scene computes its next state, 0 while it draws the frame.
+uniform float     stateFrame;   ///< Steps of the scene's own field since the activation (0: seed it).
+uniform vec2      stateRes;     ///< Size of the scene's own field in texels.
+uniform float     stateFrac; ///< Share of the next step of the scene's own field already due, 0..1 (motion between two
+                             ///< steps).
+uniform sampler2D texStatePrev; ///< The field one step before texState: mix( prev, newest, stateFrac ) shows it without
+                                ///< steps.
 
 // ---- shared building blocks (texture pool, noise, shapes) ----
 /**  Pseudo-random number 0..1 from a float.
@@ -638,6 +640,51 @@ vec2 stView( vec2 p, float zoom )
 {
     return ( p * zoom + vec2( 0.5 * stateRes.x / stateRes.y, 0.5 ) ) * stateRes.y;
 }
+/**  The photo carried by a flow, one step (state pass).
+ *
+ * @param vel    The fluid's displacement at this cell this step, in cells. (in)
+ * @param fresh  The share pulled back toward the plain photo this step. (in)
+ *
+ * @return
+ *   The new displacement (rg) and the carried b, a.
+ *
+ * The field's rg hold the displacement D = uv - x / H of the photo coordinate each cell shows: periodic where uv itself
+ * is not, so the torus has no seam.  Moving the fluid by vel gives D_new(x) = D(x - vel) - vel / H (traced back,
+ * linearly filtered); fresh pulls it back toward the plain photo.  b and a travel along with the fluid.
+ **/
+vec4 stCarry( vec2 vel, float fresh )
+{
+    vec4 c = stLin( vec2( stCell() ) + 0.5 - vel );
+    c.rg = ( c.rg - vel / stateRes.y ) * ( 1.0 - fresh );
+    return c;
+}
+/**  The photo coordinate the frame shows at a field coordinate (a field carried by stCarry()).
+ *
+ * @param cc  The coordinate in cells. (in)
+ *
+ * @return
+ *   The photo coordinate.
+ **/
+vec2 stUV( vec2 cc )
+{
+    return cc / stateRes.y + stLin( cc ).rg;
+}
+/**  The mip level for a carried photo: how much the map stretches one screen pixel (strands finer than a pixel are
+ * averaged, not aliased).
+ *
+ * @param cc      The coordinate in cells. (in)
+ * @param cellPx  Screen pixels per cell. (in)
+ *
+ * @return
+ *   The mip level, 0..6.
+ **/
+float stLod( vec2 cc, float cellPx )
+{
+    vec2 d0 = stLin( cc ).rg;
+    vec2 ux = stLin( cc + vec2( 1.0, 0.0 ) ).rg - d0 + vec2( 1.0 / stateRes.y, 0.0 );
+    vec2 uy = stLin( cc + vec2( 0.0, 1.0 ) ).rg - d0 + vec2( 0.0, 1.0 / stateRes.y );
+    return clamp( log2( max( max( length( ux ), length( uy ) ) * 1024.0 / max( cellPx, 1e-3 ), 1.0 ) ), 0.0, 6.0 );
+}
 
 /**  One step of Brian's Brain for this cell (the state pass).
  *
@@ -698,11 +745,13 @@ void main()
     vec2  p = screenP();
     float zoom = 0.5 + 0.45 * clamp( scaleP, 0.0, 1.0 );
     vec2  cc = stView( p + 0.02 * vec2( sin( 0.037 * sceneTime ), cos( 0.029 * sceneTime ) ), zoom );
-    vec4  s = stLin( cc );
-    vec2  uv = cc / stateRes.y * 0.65;
-    vec3  photo = imgLod( uv, 0.8 );
-    vec3  smoke = mix( photo, imgPalette( 0.3 + 0.4 * s.b + 0.03 * audioPhase ), 0.35 );
-    vec3  col = photo * 0.06 + smoke * s.b * 0.9;
+    // between the newest step and the one before, by the step under way: the automaton takes 40 steps a second,
+    // and the newest alone switched its cells in steps (the jump screening of 02.12.2026)
+    vec4 s = mix( texture( texStatePrev, cc / stateRes ), stLin( cc ), clamp( stateFrac, 0.0, 1.0 ) );
+    vec2 uv = cc / stateRes.y * 0.65;
+    vec3 photo = imgLod( uv, 0.8 );
+    vec3 smoke = mix( photo, imgPalette( 0.3 + 0.4 * s.b + 0.03 * audioPhase ), 0.35 );
+    vec3 col = photo * 0.06 + smoke * s.b * 0.9;
     col += mix( imgPalette( 0.7 + 0.03 * audioPhase ), vec3( 1.0 ), 0.5 ) * s.g
            * ( 0.9 + 0.9 * clamp( audioKick, 0.0, 1.0 ) );
     finish( col );

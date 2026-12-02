@@ -9,7 +9,7 @@
  *  magma fountains, turbulent curl-noise smoke billowing, and branched electrostatic volcanic lightning discharges.
  *
  *    audioKick    -> triggers explosive volcanic eruption burst & branched lightning
- *    audioSubBass -> rumbles seismic ground tremors and lava fountain height
+ *    audioSwell   -> rumbles seismic ground tremors and lava fountain height
  *    audioHigh    -> sparks electrostatic lightning branches and crackles
  *    audioSwell   -> billows ash column into the upper atmosphere
  *
@@ -37,7 +37,6 @@ uniform float audioLevel;    ///< Overall loudness, 0..1.
 uniform float audioKick;     ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid; ///< Spectral centroid (brightness of the sound), 0..1.
 uniform float audioValence;  ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioSubBass;  ///< Sub-bass band level, 0..1.
 uniform float audioBass;     ///< Bass band level, 0..1.
 uniform float audioMid;      ///< Mid band level, 0..1.
 uniform float audioHigh;     ///< High band level, 0..1.
@@ -197,7 +196,8 @@ void main()
     float ash_density = smoothstep( 1.2, 0.2, plume_dist ) * smoothstep( 0.0, 0.2, plume_coord.y ) * billow;
 
     // Lava fountain at the vent mouth
-    float fountain_height = ( 0.25 + 0.35 * audioSubBass + 0.2 * audioKick ) * erp;
+    // the fountain breathes on the swell (on the sub-bass and the kick it leapt with every hit until 02.12.2026)
+    float fountain_height = ( 0.25 + 0.35 * audioSwell + 0.05 * audioKick ) * erp;
     float lava_dist = length( vec2( plume_coord.x * 3.0, max( plume_coord.y - fountain_height * 0.5, 0.0 ) ) );
     float lava_glow = ( 0.015 / ( lava_dist * lava_dist + 0.005 ) ) * ( 1.0 + audioKick * 3.0 );
     vec3  lava_col = palTint( mix( vec3( 1.0, 0.2, 0.0 ), vec3( 1.0, 0.9, 0.3 ), clamp( lava_glow * 0.3, 0.0, 1.0 ) ),
@@ -205,17 +205,26 @@ void main()
                      * lava_glow;
 
     // Branched Volcanic Lightning discharges inside the ash plume
+    // The discharges ease in with the highs and the kick, and each bolt fades into the next one over a third of a
+    // second; until 02.12.2026 they switched on at a threshold and a new bolt stood there in one frame three times a
+    // second (the jump screening of that day).
     float lightning_flash = 0.0;
-    if ( audioHigh > 0.35 || audioKick > 0.5 )
+    float strike = smoothstep( 0.2, 0.9, audioKick ); // the kick's envelope rises over >= 0.14 s; the highs do not
+    if ( strike > 0.001 )
     {
-        // Lightning is a large bright structure: treat as full-frame,
-        // 3 Hz. 12 re-rolls a second read as flicker, not weather.
-        float bolt_seed = floor( time * 3.00 );
-        float bolt_path = ( noise( vec2( plume_coord.y * 15.0, bolt_seed ) ) - 0.5 ) * 0.3;
-        float bolt_dist = abs( plume_coord.x - bolt_path );
-        float bolt = ( 0.0015 * blt ) / ( bolt_dist * bolt_dist + 0.0001 );
-        bolt *= step( 0.05, plume_coord.y ) * step( plume_coord.y, 0.85 );
-        lightning_flash = bolt * ( audioHigh + audioKick * 2.0 );
+        float sel = time * 3.00;
+        for ( int j = 0; j < 2; ++j )
+        {
+            float bolt_seed = floor( sel ) + float( j );
+            float bolt_path = ( noise( vec2( plume_coord.y * 15.0, bolt_seed ) ) - 0.5 ) * 0.3;
+            float bolt_dist = abs( plume_coord.x - bolt_path );
+            float bolt = ( 0.0015 * blt ) / ( bolt_dist * bolt_dist + 0.0001 );
+            bolt *= smoothstep( 0.02, 0.08, plume_coord.y ) * smoothstep( 0.88, 0.82, plume_coord.y );
+            float wj = j == 0 ? 1.0 - smoothstep( 0.0, 1.0, fract( sel ) ) : smoothstep( 0.0, 1.0, fract( sel ) );
+            lightning_flash += bolt * wj;
+        }
+        lightning_flash *= strike * audioKick * 0.5; // a quarter: at 2.0 a sliver of the rise saturated to white at
+                                                     // once
     }
     vec3 lightning_col = vec3( 0.5, 0.8, 1.0 ) * lightning_flash * 2.0;
 

@@ -9,12 +9,12 @@
  *  the picture is a field of pipes whose interior is filled with the photo as a cut through the antinodes of the
  *  wave, lined up in a pipe front.
  *
- *  The pipes grow in length with the scale (the key), and the overtone mixture, set by the rolloff, decides how
- *  many bulges the wave in the pipe has.
+ *  The pipes grow in length with the scale (the key), and the overtone mixture, drifting with the harmony, decides
+ *  how many bulges the wave in the pipe has.
  *
  *  Audio Reactivity (structure, not only light):
  *    audioHarmAdvance -> the scale slides: the lengths of the pipes follow the key (integrated)
- *    audioRolloff     -> the overtone mixture: the number of bulges
+ *    audioHarmAdvance -> the overtone mixture: the number of bulges (slow)
  *
  *  Knobs: sizeP (the number of pipes), hueP.
  *
@@ -36,7 +36,6 @@ uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
 uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioRolloff;     ///< Spectral rolloff: how far the energy reaches into the highs, 0..1.
 uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
                                 ///< back).
 
@@ -514,7 +513,9 @@ void main()
     float y0 = -0.5;
     float y = p.y - y0;
     float u = clamp( y / L, 0.0, 1.0 );
-    float k = 1.0 + 3.0 * clamp( audioRolloff, 0.0, 1.0 );
+    // the number of bulges drifts with the harmony: on the rolloff (~0.2 s) every change of timbre moved the bands
+    // at the pipes' top by up to half a period within a few frames (the jump screening of 02.12.2026)
+    float k = 1.0 + 3.0 * ( 0.5 + 0.5 * sin( 0.11 * audioHarmAdvance + 0.013 * sceneTime + 1.3 ) );
     float bulge = 0.5 + 0.5 * cos( 3.1415927 * k * u * 2.0 + 0.4 * sceneTime );
     float inside = step( 0.0, y ) * step( y, L ) * smoothstep( 0.0, 0.07, fx ) * ( 1.0 - smoothstep( 0.93, 1.0, fx ) );
     float mouth = smoothstep( 0.0, 0.03, y ) * ( 1.0 - smoothstep( 0.1, 0.13, y ) );

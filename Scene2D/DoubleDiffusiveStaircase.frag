@@ -707,8 +707,10 @@ void main()
     }
     float swell_clock = texelFetch( texState, ivec2( 0, 0 ), 0 ).r; // seconds, run faster as the music swells
     vec2  p = screenP();
-    float prog = audioPhrasePos;
-    float steps = 4.0 + 4.0 * clamp( stepsP, 0.0, 1.0 ) + smoothstep( 0.3, 0.9, prog );
+    float prog = audioPhrasePos > 0.001 ? audioPhrasePos : fract( sceneTime / 16.0 );
+    // one more step at the phrase's height and back by its end: smoothstep(0.3, 0.9, prog) fell back a whole step in
+    // one frame when the next phrase began (the jump screening of 02.12.2026)
+    float steps = 4.0 + 4.0 * clamp( stepsP, 0.0, 1.0 ) + ( 0.5 - 0.5 * cos( 6.2831853 * prog ) );
     // the staircase, mirrored at the centre: a slow wave bends the layers so they never stand quite still
     float y = abs( p.y ) * 2.0 + 0.03 * sin( 2.0 * p.x + 0.1 * sceneTime );
     float ys = y * steps;

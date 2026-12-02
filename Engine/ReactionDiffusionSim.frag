@@ -21,7 +21,7 @@ uniform vec2      resolution; ///< grid size
 uniform float     seedMode;   ///< 1.0 -> write the initial seed pattern and return
 uniform float     feed;       ///< Gray-Scott feed rate  (audio-modulated, ~0.055)
 uniform float     kill;       ///< Gray-Scott kill rate  (~0.062)
-uniform float     inject;     ///< 1.0 on a beat/onset -> add reagent at fixed spots
+uniform float     inject;     ///< 0..1 on a beat/onset -> add reagent at fixed spots, a little each step
 
 /**  Pseudo random hash for plankton sparkles
  *
@@ -76,11 +76,13 @@ void main()
     // On a beat, scatter fresh reagent across the WHOLE field (hash-based) so the
     // entire pattern re-blooms with the music, rather than a few fixed dots
     // wobbling in one place.
-    if ( inject > 0.5 )
+    // (02.12.2026: n_b = 1.0 at once on the beat filled a tenth of the field in one frame; now the spots grow over a
+    // few steps.)
+    if ( inject > 0.001 )
     {
         float n = hash( floor( gl_FragCoord.xy / 5.0 ) );
         if ( n > 0.90 )
-            n_b = 1.0;
+            n_b = mix( n_b, 1.0, 0.04 * inject );
     }
 
     fragColor = vec4( clamp( n_a, 0.0, 1.0 ), clamp( n_b, 0.0, 1.0 ), 0.0, 1.0 );

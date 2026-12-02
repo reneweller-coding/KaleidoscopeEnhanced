@@ -14,7 +14,7 @@
  *    audioAdvance -> continuous forward flight trajectory through hyperbolic arches
  *    audioKick    -> flashes polyhedral facet vertex nodes & shockwave burst
  *    audioCentroid-> modulates structural strut density & ribbing
- *    audioSubBass -> expands hyperbolic space curvature radius
+ *    audioSwell   -> expands hyperbolic space curvature radius
  *    audioChromaHue-> rotates the luminous stained-glass arch palette
  *
  *  @author René Weller
@@ -35,7 +35,6 @@ uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioSubBass;   ///< Sub-bass band level, 0..1.
 uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
@@ -172,13 +171,15 @@ void main()
     vec3 vv = cross( uu, ww );
     vec3 rd = normalize( uv.x * uu + uv.y * vv + ( 1.25 + 0.2 * sin( audioSwell ) ) * ww );
 
-    float strutWidth = ( 0.04 + 0.02 * audioLevel ) * strt;
+    float strutWidth = ( 0.04 + 0.02 * audioSwell ) * strt;
 
     // Sub-bass widens the curvature radius that sets both the reflection-plane
     // offset and the strut ring radius, so the whole H^3 cell -- the cathedral
     // vault the camera flies through -- breathes outward on drones. Strut width
     // stays fixed, so the DE keeps its conservative step size.
-    float crv_b = crv * ( 1.0 + 0.3 * audioSubBass );
+    // (Until 02.12.2026 the sub-bass widened it by 30 % -- but the flight wraps at 4 x crv, so the space no longer
+    // repeated where the camera wrapped and the picture jumped at every wrap: the cell stays as it is.)
+    float crv_b = crv;
 
     // Raymarching through hyperbolic space
     float tot_dist = 0.0;

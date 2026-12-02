@@ -188,7 +188,10 @@ void main()
         vec2  q = p - V[v];
         float r = length( q );
         vec3  vc = imgPalette( hue * 0.159 + float( v ) * 0.125 ) * 1.3 + 0.15;
-        float lit = ( v == nearest ) ? smoothstep( 0.35, 0.05, nd ) : 0.0;
+        // every vowel lights by its own distance to the marker: lit only on the nearest, the light jumped from one
+        // vowel to the next in a frame as the marker passed the middle between them (the jump screening of
+        // 02.12.2026)
+        float lit = smoothstep( 0.35, 0.05, length( m0 - V[v] ) );
         // The blob: a photo disc.
         vec3 face = img( clamp( q / blob * 0.35 + 0.5, 0.0, 1.0 ) ) * mix( vec3( 1.0 ), vc, 0.4 ) * 1.2 * light;
         face += vc * lit * 0.6;

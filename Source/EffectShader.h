@@ -1661,7 +1661,9 @@ protected:
            sight after activation. */
         m_secCount = -1; ///< Section memory for the shader (audioSectionId/Prev/Count); -1 = nothing seen since
                          ///< activation.
-    float  m_secKnown = 0.f;       ///< 1 if the current section was recognised as returning.
+    float m_secKnown = 0.f;        ///< 1 if the current section was recognised as returning.
+    float m_secKnownPrev = 0.f;    ///< audioSectionKnown as shown at the last change: the upload eases from it to
+                                   ///< m_secKnown over the section's first 4 s.
     double m_secT0 = 0.0;          ///< steady_clock seconds of the last section change (audioSectionAge).
     float  m_progressT0 = -1.0e9f; ///< Origin of the sceneProgress ramp; equals m_activationTime unless setClimaxIn()
                                    ///< re-timed the arc.

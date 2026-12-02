@@ -106,7 +106,10 @@ void main()
     vec3 col = imgPalette( v * 0.5 + r * 0.19 ) * 1.35;
 
     // A soft ring of light breathes outward once per bar; petal edges glow.
-    float ring = exp( -abs( r - audioBarPhase ) * 6.0 );
+    // it rises at the centre and fades at the rim: the bar phase wraps, and until 02.12.2026 the ring left the rim at
+    // full light and stood at the centre in the same frame, once a bar (the jump screening of that day)
+    float bp = clamp( audioBarPhase, 0.0, 1.0 );
+    float ring = exp( -abs( r - bp ) * 6.0 ) * smoothstep( 0.0, 0.12, bp ) * ( 1.0 - smoothstep( 0.85, 1.0, bp ) );
     float petal = smoothstep( 0.75, 1.0, sin( a8 * 24.0 ) * sin( r * 30.0 ) );
     col *= 0.45 + 0.35 * ring + 0.45 * audioSwell + 0.6 * audioDrop;
     col += vec3( 0.9, 0.8, 0.55 ) * petal * 0.18;
