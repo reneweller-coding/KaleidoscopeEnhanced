@@ -1616,11 +1616,12 @@ void stayChecks()
         }
         int rolls = 0;
     };
-    // What a run saw: fades started, fades onto the entry on screen, restarts of the scene's solo clock.
+    // What a run saw: fades started, fades onto the entry on screen, restarts of the scene's solo clock, and when an
+    // overlay began to run on (fxRunsOn()).
     struct Seen
     {
-        int   fades = 0, self = 0, restarts = 0, fxFades = 0, fxSelf = 0;
-        float fxStay = 0.f; // the longest overlay solo the scheduler set
+        int                 fades = 0, self = 0, restarts = 0, fxFades = 0, fxSelf = 0;
+        std::vector<double> fxOn;
     };
     // Never deleted: their destructor frees GL objects, and -q has no GL context.
     static std::vector<Counted *>      c_one, c_four, c_fx;
@@ -1644,6 +1645,7 @@ void stayChecks()
         [&]( SceneScheduler &s, double t0, int secs, Seen &seen, const std::function<void( int )> &act = nullptr )
     {
         int   prev = s.texState(), fx_prev = s.fxState();
+        bool  on_prev = s.fxRunsOn();
         float age = s.actElapsedSec();
         for ( int f = 1; f <= secs * 60; ++f )
         {
@@ -1670,8 +1672,9 @@ void stayChecks()
                 ++seen.fxFades;
                 seen.fxSelf += s.nextFx() == s.actFx() ? 1 : 0;
             }
-            if ( s.fxState() == 0 )
-                seen.fxStay = std::max( seen.fxStay, s.fxFadeDur() );
+            if ( s.fxRunsOn() && !on_prev )
+                seen.fxOn.push_back( f / 60.0 );
+            on_prev = s.fxRunsOn();
             if ( s.texState() == 0 && prev == 0 && s.actElapsedSec() < age - 0.5f )
                 ++seen.restarts;
             age = s.actElapsedSec();
@@ -1743,8 +1746,9 @@ void stayChecks()
                    + std::to_string( to ) );
     }
 
-    // One overlay: it follows itself at every change.  Its stay is the solo (3 s) and the time of the fade that did
-    // not happen (1 s: the entries' interpolation time, under the four beats).
+    // One overlay: it follows itself at every change.  It runs on for the fade's time (1 s: the entries' interpolation
+    // time, under the four beats), then its solo (3 s) begins; it ends a frame after a downbeat, and the change waits
+    // for the next one (every 2 s): a change every 6 s, as with the fade it no longer needs.
     {
         SceneScheduler s;
         s.attach( &four, &fx_one, &trans );
@@ -1754,10 +1758,13 @@ void stayChecks()
         const int rolls = c_fx[0]->rolls;
         Seen      seen;
         run( s, t0, 50, seen );
-        check( seen.fxFades == 0 && c_fx[0]->rolls == rolls && std::fabs( seen.fxStay - 4.f ) < 0.01f,
-               "an overlay that follows itself keeps running; its stay is the solo and the fade's time",
-               std::to_string( seen.fxFades ) + " fades, " + std::to_string( c_fx[0]->rolls - rolls )
-                   + " rolls, stay " + std::to_string( seen.fxStay ) + " s" );
+        bool every6 = seen.fxOn.size() >= 7;
+        for ( size_t i = 1; i < seen.fxOn.size(); ++i )
+            every6 = every6 && std::fabs( seen.fxOn[i] - seen.fxOn[i - 1] - 6.0 ) < 0.02;
+        check( seen.fxFades == 0 && c_fx[0]->rolls == rolls && every6,
+               "an overlay that follows itself keeps running, through the fade's time and a new solo",
+               std::to_string( seen.fxFades ) + " fades, " + std::to_string( c_fx[0]->rolls - rolls ) + " rolls, "
+                   + std::to_string( seen.fxOn.size() ) + " changes 6 s apart" );
     }
 
     // Two overlays: the roll falls on the other one or on the one on screen (some forty rolls in 200 s).  Every fade

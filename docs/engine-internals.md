@@ -14502,3 +14502,80 @@ the alternation is the video encoder's on a fine, nearly still pattern, a mean f
 the two Bismuth scenes' (since repaired).  The 24
 walking labs: 0 jump frames, 0 flicker frames.  The scenes changed after that run, again: 0 jumps, 0 stepping, 0
 flickering.  The catalogue outside the labs has not been measured with the flicker column.
+
+## 02.12.2026 (83): a scene alone runs on -- nothing to fade to
+
+A preset that holds one scene cross-faded that scene into itself, once per solo.  After the pick, the step
+`if ( m_nextTexture == m_actTexture ) m_nextTexture += 1` wrapped back onto the same index when the preset had one
+entry, and the change started its fade all the same: `startInterpolators()` restarted the knobs' ramps on the scene
+on screen, and at the end of the fade `resetParameters()` rolled every knob anew, re-based the scene's clocks (`time`
+0..600 s, the music's advance 0..40 and phase 0..100 rad; sceneTime starts at 0), re-wired its modulation and started
+a lab's walk over -- the whole picture in one frame.  On the review bench (a preset named Test*, 25 s a scene) one lab
+alone (`Tools/jump_screen.py OneScene --scenes LayerCutLab --labs --no-pins`) showed it every 25.87 s (25 s of solo,
+the bench's 0.8-s fade): three jump frames in 78 s, at 25.63, 51.50 and 77.37 s, 31, 22 and 9 times the change of
+the frames around them -- each at the end of a fade.  The same happened outside the bench at every musical cut (a
+section, a drop), and at a jump to the scene on screen (the remote's scene browser, a sweep's retry).
+
+`jump_screen.py`'s own table showed nothing on that run: its windows begin 3 s after each fade's end (GUARD_IN: a 3D
+scene may still be loading), and the jump sat exactly at the fade's end.  On the whole clip its rule finds the three.
+
+**Now.**  When a change is due and the scene to come is the one on screen, `tick()` starts no fade: no transition is
+rolled, nothing of the scene is reset or restarted, a pending drop cut has nothing to cut to and a section's stored
+look is not put over the running one (as for a section whose scene is on screen).  The scene's screen time goes on
+the lab clock, its solo and fade lengths are rolled anew (`EffectShader::rollTimes()`), and `beginSolo()` -- the
+bookkeeping that used to end the fade branch, now a function of its own -- stores a new section's look, chooses the
+scene to come (a remote jump, the rating walk, the review walk, a section replay, the roll), rolls the solo's length
+and restarts the solo clock.  So the scene runs on and its solo starts over; with one scene the next change finds the
+same scene again and lets it run on again.  The review bench takes the same path (its alphabetical walk of one entry
+hands back the scene on screen).  One consequence: the picture guard's second stage (`requestGuardChange()`) has no
+other scene to go to in a one-scene preset and changes nothing there (it used to re-roll the scene; the guard does
+not watch the bench).
+
+Two neighbours of the same step, found reading the code, not seen on screen:
+
+- A second jump to a scene while it is still fading in (two taps in the scene browser): the fade's end took the jump
+  as the scene to come, which was the scene now on screen -- and the step turned it into the entry after it, cut to
+  0.6 s later.  A scene asked for by name is not stepped on now; the change finds it on screen and lets it run.
+- A section replay deferred during the very fade that brought its own scene in (`m_pendingSectionNext`): at the fade's
+  end it named the scene on screen, the step moved it to the neighbour, and the neighbour faded in with the stored
+  knob values of the other shader (`restoreParameters()` by registration order).  Such a replay is dropped now; the
+  scene on screen keeps its look.
+
+**The overlays.**  `tickFx()` had the same fade into itself, and there it was the rule, not the exception: the roll
+deliberately allows the overlay on screen to follow itself (a dominant FxPlain at probability 1 would otherwise be
+capped at half the time), and in the scene plans of the ten genre presets (`Tools/check_schedule.py --quick`, before
+this change) 77..99 % of all combine fades were an overlay into itself -- 5,961 of 6,785 in 120 hours, all but one
+of them FxPlain.  Each drew the overlay twice a frame for the length of the fade (`renderNextOverlayPass()`), and
+rolled it anew at the end: nothing to see for FxPlain, which has no knobs, a jump for any overlay that has some
+(FxPulse, FxRotate, the grades ...), at every change in a preset with one overlay.  Now an overlay that follows
+itself runs on through the time the fade would have taken (`m_fxRunOn`, `fxRunsOn()`: `fxState()` stays 0, so it is
+drawn once and nothing of it changes; a change is held meanwhile as during a fade, and a section's overlay replay
+waits for its end); then `beginFxSolo()` rolls the next overlay and the solo, as at a fade's end.
+
+The first version started the solo at once (the fade's time added to it) and rolled the next overlay right away, on
+the downbeat that started the change.  The overlays changed as often as before (4,953 changes due in the 60 hours of
+music against 4,904, the cycle 43.5 s against 44.0 s), but the roll landed on another overlay in 15.7 % of them
+instead of 13.2 %, and the accent overlays came a fifth more often (779 changes to another overlay against 646);
+without music nothing moved.  Rolled where the fade would have ended, as now: 13.5 % (664), without music 9.0 %
+against 9.5 % (170 against 178).
+
+**rollTimes().**  `resetParameters()` rolled the solo and fade lengths with everything else, and every `setUniforms()`
+rolls them again (the app draws every entry on screen, so its next solo is always a fresh roll).  The scene plan run
+(`Kaleidoscope.exe --schedule`) draws nothing: without the reset an overlay that ran on kept one solo length for
+hours (in the silent runs its changes went up or down threefold, by where each run's FxPlain solo had stuck).
+`EffectShader::rollTimes()` rolls exactly those two numbers for an entry that runs on.  The scene plan has a line
+for it now: `sceneon` / `fxon` where a change found the entry on screen and let it run on (the overlay's line ends
+with the length of the fade it did not need); `check_schedule.py` and `long_run_sim.py` read only their own kinds.
+
+**Checked.**  `Kaleidoscope.exe -q` has six new checks (`stayChecks()`: one scene by the timer, the same on the review
+bench, a jump to the scene on screen, a second jump during the fade-in, one overlay -- no fade, no roll, a change
+every 6 s as with the fade (1 s of fade time, 3 s of solo, the next downbeat) --, two overlays beside changing
+scenes); with the old scheduler and the new checks all six fail (10 fades and 10 rolls of the one scene in 60 s, 15
+on the bench; the second jump ends on the entry after the one asked for; 8 fades of the one overlay, 20 of 33
+overlay fades onto itself) -- with the new one 217 passed, 0 failed.  `check_schedule.py --quick`: all 20 plans
+within the rules before and after, the scene changes 4,639 against 4,661 with music and 1,883 against 1,912
+without, no fade onto the entry on screen.  The lab alone on the bench again: no jump frame in the whole clip; at the
+three marks the largest change within 0.1 s is 1.7, 1.6 and 1.2 times its neighbourhood's (before: 31, 22, 9).  That
+clip was rendered before `rollTimes()` and the overlays' run-on came in; neither touches a scene on the bench (its
+solo is the bench's 25 s, and FxPlain has nothing to draw differently).  `jump_screen.py` now measures a one-scene
+run over the whole clip (it has no fade, so no FADE line to cut windows from).

@@ -350,6 +350,17 @@ public:
      *   The currently rolled solo duration (seconds) for this effect.
      **/
     unsigned int getTimeSolo() const;
+    /**  Rolls the solo and the interpolation duration anew within the entry's ranges, and nothing else.
+     *
+     * resetParameters() and every setUniforms() do it too.  The scheduler calls it for an entry that keeps running
+     * into a new solo (SceneScheduler: nothing to fade to) -- without a draw in between (the scene plan run,
+     * Kaleidoscope.exe --schedule) its solo would otherwise stay on one roll for hours.
+     **/
+    void rollTimes()
+    {
+        m_timeSolo = getInterpolatedTime( m_minTimeSolo, m_maxTimeSolo );
+        m_timeInterpolation = getInterpolatedTime( m_minTimeInterpolation, m_maxTimeInterpolation );
+    }
     /**  The entry's solo range, as the preset gave it (absent or 0: 20..90 s).
      *
      * @return

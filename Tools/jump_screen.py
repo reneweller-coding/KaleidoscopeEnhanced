@@ -24,6 +24,10 @@ Everything lands in .screen/jumps/<preset>/: the chunk presets' videos and logs,
 largest jump against its neighbourhood, seconds measured, where, the first times, stepping), and a strip of the frames
 around each scene's largest jump.
 
+A run of one scene (--scenes A) has no FADE lines: a scene alone on the bench keeps running, its solo starts over
+every 25 s and nothing fades (until 02.12.2026 it cross-faded into itself and was rolled anew at the end of that fade,
+a jump frame every 25.87 s that the windows between the fades never showed).  Its window is the whole clip.
+
 Stepping (the last column): a picture that moves in regular steps -- a ring read by whole samples every 80 ms, a grid
 that snaps -- raises the neighbourhood's median along with the steps, so the jump rule above never fires on it (the 16
 melody-ring scenes of 02.12.2026: PianoRollWaterfall moved a sample every 80 ms and counted 0 jumps).  Its frame
@@ -338,7 +342,12 @@ def main():
                 print("chunk %d: no video" % (k // a.chunk), flush=True)
                 continue
             total = SOLO * (len(part) + 2) + 3
-            rows = measure(video, [w for w in windows(log, total) if w[0] in part], work)
+            wins = [w for w in windows(log, total) if w[0] in part]
+            if len(part) == 1 and not any(FADE.match(line) for line in log.splitlines()):
+                # one scene alone never fades: the scheduler lets it run on and starts its solo over (docs/
+                # engine-internals.md (83)).  The whole clip is its window, the bench's 25-s marks included.
+                wins = [(part[0], GUARD_IN, total - GUARD_OUT)]
+            rows = measure(video, wins, work)
             # a scene the bench showed twice: one row (the jumps summed, the worst kept)
             merged = {}
             for r in rows:

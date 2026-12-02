@@ -436,6 +436,13 @@ public:
      *   Combine state machine phase: 0 = Solo, 1 = Fade.
      **/
     int fxState() const { return m_fxState; }
+    /**  Whether the overlay on screen runs on through the time of a fade it did not need (the overlay to come was the
+     * one on screen; tickFx()).  fxState() is 0 meanwhile: it is drawn once and nothing of it changes.
+     *
+     * @return
+     *   True from that change until the next overlay is rolled and the solo begins.
+     **/
+    bool fxRunsOn() const { return m_fxRunOn; }
     /**  Effect cross-fade blend factor: 1 while solo, then runs 1 -> 0 over the fade (weight of the outgoing
      * actTexture()); the transition shaders receive it as their progress uniform.
      *
@@ -601,9 +608,11 @@ private:
     int          m_forcedNextFx = -1; ///< FX index forced by forceFx(); -1 = free choice. Consumed once.
     int          m_texState = 0;                             ///< Effect state machine phase: 0 = Solo, 1 = Fade.
     int          m_fxState = 0;                              ///< Combine state machine phase: 0 = Solo, 1 = Fade.
-    float        m_texInterp = 1.f;                          ///< Effect cross-fade blend factor.
-    float        m_fxInterp = 1.f;                           ///< Combine cross-fade blend factor.
-    float        m_texFadeDur = 10.f; ///< Duration in seconds of the effect slot's CURRENT phase: the solo span while
+    bool m_fxRunOn = false; ///< The overlay on screen runs on for the length of the fade it did not need (fxRunsOn()):
+                            ///< m_fxFadeDur holds that length; the next overlay is rolled at its end.
+    float m_texInterp = 1.f;                                 ///< Effect cross-fade blend factor.
+    float m_fxInterp = 1.f;                                  ///< Combine cross-fade blend factor.
+    float m_texFadeDur = 10.f; ///< Duration in seconds of the effect slot's CURRENT phase: the solo span while
                                ///< m_texState == 0, the fade span while m_texState == 1 (one dual-purpose field, as in
                                ///< the old inline code).
     float              m_fxFadeDur = 10.f;                   ///< Current Solo *or* Fade duration for the combine slot.
@@ -776,8 +785,8 @@ private:
      *
      * @param t  Frame inputs (the timing scale). (in)
      *
-     * Called at the end of a combine fade and when a change is due but the overlay to come is the one on screen
-     * (tickFx()).
+     * Called at the end of a combine fade, and when an overlay that followed itself has run on for the length of
+     * the fade it did not need (tickFx()).
      **/
     void beginFxSolo( const Tick &t );
     /** The show value a scene needs to be a drop's target (pickSpectacle()). */

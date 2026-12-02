@@ -192,6 +192,7 @@ void SceneScheduler::reset()
 
     m_texState = 0;
     m_fxState = 0;
+    m_fxRunOn = false;
     m_texInterp = 1.f;
     m_fxInterp = 1.f;
     restart( m_clockEffectTexture );
@@ -749,7 +750,7 @@ void SceneScheduler::tick( const Tick &t )
 
                 if ( fx_target >= 0 )
                 {
-                    if ( m_fxState == 0 )
+                    if ( m_fxState == 0 && !m_fxRunOn ) // running on, it is a fade to the combine machine
                     {
                         m_nextFx = fx_target;
                         m_forceFxChange = true;
@@ -989,6 +990,7 @@ void SceneScheduler::tick( const Tick &t )
                     m_pendingSectionRestore = -1;
                     m_labClock.add( m_shownSecs, isLab( m_actTexture ) );
                     m_shownSecs = 0.f;
+                    tex[m_actTexture]->rollTimes(); // a new solo's length, as resetParameters() rolled it
                     beginSolo( t );
                     return;
                 }
@@ -1381,14 +1383,28 @@ void SceneScheduler::beginSolo( const Tick &t )
  * machine has no review-mode fast path and no song-structure memory of its
  * own (its "which combine replays with a section" wiring lives in tick()).
  * A change whose overlay to come is the one on screen starts no fade: the
- * overlay keeps running and its solo starts over (beginFxSolo()), lengthened
- * by the time the fade would have taken.
+ * overlay keeps running through the time the fade would have taken, then the
+ * next one is rolled and its solo starts over (beginFxSolo()), as at the end
+ * of a fade.
  * Both parameters (@p t, the per-frame inputs; @p trueStereoHold, the
  * stereo freeze) are documented in SceneScheduler.h.
  **/
 void SceneScheduler::tickFx( const Tick &t, bool trueStereoHold )
 {
     std::vector<EffectShader *> &comb = *m_fxShaders;
+
+    // ---- Combine state machine: the overlay runs on through the time its fade would have taken (see below) ----
+    if ( m_fxRunOn )
+    {
+        m_fxInterp = 1.0;
+        if ( secsSince( m_clockEffectFx ) > m_fxFadeDur )
+        {
+            m_fxRunOn = false;
+            comb[m_actFx]->rollTimes(); // its next solo's length, as resetParameters() rolled it at a fade's end
+            beginFxSolo( t );
+        }
+        return;
+    }
 
     // ---- Combine state machine: Solo ----
     if ( m_fxState == 0 )
@@ -1467,18 +1483,20 @@ void SceneScheduler::tickFx( const Tick &t, bool trueStereoHold )
 
                 // NOTHING TO FADE TO (02.12.2026): the overlay to come is the one on screen -- the rule here, not
                 // the exception: the roll may land on the overlay on screen (see beginFxSolo()), and the resident
-                // FxPlain follows itself in three of four changes (the scene plan run: 74..97 % of all combine
-                // fades).  The overlay used to cross-fade into itself like a scene (tick()): drawn twice a frame
-                // for the length of the fade, and rolled anew at its end -- for FxPlain nothing to see, for any
-                // overlay with knobs a jump (a preset with one overlay: at every change).  It keeps running
-                // instead.  Its stay is the time the fade would have taken plus the solo rolled now, so the
-                // overlays come as often as before: without a beat a fade is 30..50 s long, and without it
-                // the next overlay would be rolled half again as often.
+                // FxPlain follows itself in nearly nine changes of ten (the scene plan run of the genre presets:
+                // 77..99 % of all combine fades).  The overlay used to cross-fade into itself like a scene (tick()):
+                // drawn twice a frame for the length of the fade, and rolled anew at its end -- for FxPlain nothing to
+                // see, for any overlay with knobs a jump (a preset with one overlay: at every change).  It keeps
+                // running instead, through the time the fade would have taken (m_fxRunOn: drawn once, nothing
+                // reset, the changes held as during a fade), and the next overlay is rolled at its end, where the
+                // fade would have ended.  Rolled at once, on the downbeat that started the change, the roll landed
+                // on another overlay in 15.7 instead of 13.2 % of the changes on the structure track, and the
+                // presets' accent overlays came a fifth more often (the same number of changes, 4,953 against
+                // 4,904 in 60 hours).
                 if ( m_nextFx == m_actFx )
                 {
-                    const float fade = m_fxFadeDur;
-                    beginFxSolo( t );
-                    m_fxFadeDur += fade;
+                    m_fxRunOn = true; // m_fxFadeDur holds the fade's length
+                    restart( m_clockEffectFx );
                     return;
                 }
 

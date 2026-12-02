@@ -249,8 +249,9 @@ int runScheduleSim( int argc, char **argv )
     solo.planned = s.texFadeDur();
     Fade                       fade, fx_fade;
     int                        tex_state = s.texState(), fx_state = s.fxState();
-    float                      hit_prev = 0.f;
-    long long                  scenes = 0, combines = 0;
+    float                      hit_prev = 0.f, tex_age = 0.f;
+    bool                       fx_on = false;
+    long long                  scenes = 0, combines = 0, scenes_on = 0, combines_on = 0;
     std::map<std::string, int> whys;
     for ( long long k = 1; k <= frames; ++k )
     {
@@ -327,6 +328,24 @@ int runScheduleSim( int argc, char **argv )
             fx_fade.start = -1.0;
             fx_solo.since = t;
         }
+        // A change that found the scene or the overlay on screen as the one to come: no fade, the entry runs on and
+        // its solo starts over (SceneScheduler: nothing to fade to).  One line each, so the plan holds every change
+        // that came due: the scene's solo clock went back; the overlay runs on for the length of the fade it did
+        // not need (the line's last column), and the overlay to come is rolled at its end.
+        if ( tex_state == 0 && s.texState() == 0 && s.actElapsedSec() < tex_age - 0.5f )
+        {
+            fprintf( out, "sceneon\t%.3f\t%s\t%s\t%s\n", t, fileOf( tex[s.actTexture()]->fragmentName() ).c_str(),
+                     fileOf( tex[s.nextTexture()]->fragmentName() ).c_str(), s.changeWhy() );
+            ++scenes_on;
+        }
+        if ( s.fxRunsOn() && !fx_on )
+        {
+            fprintf( out, "fxon\t%.3f\t%s\t%s\t%s\t%.3f\n", t, fileOf( fx[s.actFx()]->fragmentName() ).c_str(),
+                     fileOf( fx[s.nextFx()]->fragmentName() ).c_str(), s.fxChangeWhy(), s.fxFadeDur() );
+            ++combines_on;
+        }
+        tex_age = s.actElapsedSec();
+        fx_on = s.fxRunsOn();
         tex_state = s.texState();
         fx_state = s.fxState();
         if ( k % static_cast<long long>( 3600.0 * fps ) == 0 )
@@ -340,8 +359,9 @@ int runScheduleSim( int argc, char **argv )
     std::string why_list;
     for ( const auto &w : whys )
         why_list += " " + w.first + "=" + std::to_string( w.second );
-    printf( "schedule %s, %s, %g h: %lld scene changes (%.1f an hour;%s), %lld combine changes -> %s\n",
+    printf( "schedule %s, %s, %g h: %lld scene changes (%.1f an hour;%s), %lld combine changes; %lld scene and %lld "
+            "combine runs on -> %s\n",
             qPrintable( cfg->getConfigurationName() ), song ? qPrintable( QFileInfo( audio ).fileName() ) : "silence",
-            hours, scenes, scenes / hours, why_list.c_str(), combines, argv[3] );
+            hours, scenes, scenes / hours, why_list.c_str(), combines, scenes_on, combines_on, argv[3] );
     return 0;
 }
