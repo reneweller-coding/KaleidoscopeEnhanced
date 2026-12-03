@@ -31,6 +31,7 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
@@ -107,7 +108,7 @@ vec2 superfluidField( vec2 p, float t, float nVortices, out float minCoreDist )
         // Sub-bass swells the orbit RADIUS only, never the orbit angle: the
         // condensate cloud breathes wider on drones while each core keeps
         // travelling along its own continuous t-driven phase.
-        float r_orbit = ( 0.45 + 0.2 * sin( t * 0.5 + kf * 1.5 ) ) * ( 1.0 + 0.35 * audioSwell );
+        float r_orbit = ( 0.45 + 0.2 * sin( t * 0.5 + kf * 1.5 ) ) * ( 1.0 + 0.35 * audioBassSlow );
         vec2  v_core = vec2( cos( a_orbit ), sin( a_orbit ) ) * r_orbit;
 
         vec2  diff = p - v_core;

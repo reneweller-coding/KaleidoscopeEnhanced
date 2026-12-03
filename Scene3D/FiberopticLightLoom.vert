@@ -142,7 +142,9 @@ void main()
 
     // Optical pulse packet
     float pulse = fract( z_abs * 0.06 - time * 4.5 - ri * 0.1 );
-    float pulse_glow = exp( -pulse * 6.0 ) * 2.5;
+    // (the front rises over a tenth of the pulse: where fract() wraps it stood at full from nothing -- found with
+    // QuantumHallEdgeCurrents on the bench with the event piece, 03.12.2026)
+    float pulse_glow = exp( -pulse * 6.0 ) * 2.5 * smoothstep( 0.0, 0.1, pulse );
 
     // Fiberoptic cyan, violet, neon gold palette
     vec3 col = imgPalette( ( ri * 0.5 + time ) * 0.159 ) * 1.5;

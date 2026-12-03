@@ -6,10 +6,13 @@ whenever the shared library or a source changes.  On 03.12.2026, 740 of 1530 gen
 gen.py would write today; almost all of it was layout and comments, but 25 sources lacked a fix their shader had got
 on its own (the phrase clock's fallback in 17, FlatTorusUnfold's glass walls, WhipPanSmear's periodic pulse, ...).
 
-This compares the logic only: comments, whitespace and line breaks, the spelling of a name (slotBirth / slot_birth),
-uniform declarations, and what one side alone defines -- a helper function (by its signature: overloads count apart)
-or a top-level variable the other does without -- are left out.  A helper whose body changed is compared; one whose
-parameters changed shows in its calls.  Nothing is written.
+This compares the logic only: comments, whitespace and line breaks, uniform declarations, and what one side alone
+defines -- a helper function (by its signature: overloads count apart) or a top-level variable the other does
+without -- are left out.  A helper whose body changed is compared; one whose parameters changed shows in its calls.
+Names are compared as they are spelled, after the generator's own renaming: since the evening of 03.12.2026 gen.py
+leaves out what a scene never calls and every scene was built again, so the tree is the generator's output (until
+then slotBirth and slot_birth counted as one name -- which hid a source that declared phiC and used phi_c,
+FordCirclesCascade: it did not compile when it was built).  Nothing is written.
 
 Usage:
     python Tools/check_scenegen_drift.py              every source; exit code 1 if any differs
@@ -95,7 +98,6 @@ def logic(s, drop, drop_vars):
     s = "\n".join(l for l in s.split("\n") if not re.match(r"\s*uniform\s", l))
     if drop_vars:
         s = GLOBAL.sub(lambda m: "" if m.group(1) in drop_vars else m.group(0), s)
-    s = re.sub(r"[A-Za-z_]\w*", lambda m: m.group(0).replace("_", "").lower(), s)
     s = re.sub(r"\s+", "", s)
     # one statement per line, for a readable diff
     return [x for x in re.split(r"(?<=[;{}])", s) if x]

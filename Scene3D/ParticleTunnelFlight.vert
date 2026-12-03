@@ -30,13 +30,14 @@ uniform mat4  projM;  ///< Projection matrix.
 uniform float eyeOff; ///< Stereo eye offset (0 in mono).
 uniform float time;   ///< Seconds since this activation, plus a rolled start (see sceneTime).
 
-uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                            ///< backwards).
-uniform float audioPhase;   ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioKick;    ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioSwell;   ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioSubBass; ///< Sub-bass band level, 0..1.
-uniform float audioHigh;    ///< High band level, 0..1.
+uniform float audioAdvance;  ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                             ///< backwards).
+uniform float audioPhase;    ///< Rotation phase driven by the music (integrated, never jumps).
+uniform float audioKick;     ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioSwell;    ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioHighSlow; ///< The high band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float audioSubBass;  ///< Sub-bass band level, 0..1.
+uniform float audioHigh;     ///< High band level, 0..1.
 
 uniform int       sidesP;         ///< kaleidoscope wedge count (0 -> 6; 4..10)
 uniform float     speedP;         ///< flight speed multiplier (0 -> 1.0; 0.6..1.8)
@@ -172,7 +173,7 @@ void main()
 
     // Point sprite size by depth and shock -- capped low (V8c): 60,000
     // additive sprites integrate area, not just gain.
-    float p_size = ( 2.5 + shock * 5.0 + audioSwell * 1.5 ) * ( 26.0 / max( vp.z, 1.0 ) ); // sprite sweep
+    float p_size = ( 2.5 + shock * 5.0 + audioHighSlow * 1.5 ) * ( 26.0 / max( vp.z, 1.0 ) ); // sprite sweep
     gl_PointSize = ( clamp( p_size, 1.0, 30.0 ) ) * PointScale;
 
     vec3 base_col = imgPalette( 0.5 + 0.5 * sin( ang * sides_v * 0.5 + rel_z * 0.1 ) ) * 2.0;

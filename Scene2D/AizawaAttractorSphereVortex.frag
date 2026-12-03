@@ -14,7 +14,7 @@
  *    audioAdvance -> drives continuous integration of Aizawa attractor vortex
  *    audioKick    -> flashes central axial vortex funnel & triggers ring pulse
  *    audioCentroid-> sharpens orbital trajectory lines & sphere shell resolution
- *    audioSwell   -> expands spherical attractor breathing radius
+ *    audioBassSlow   -> expands spherical attractor breathing radius
  *    audioChromaHue-> rotates the luminous celestial sphere spectrum
  *
  *  @author René Weller
@@ -31,6 +31,7 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
@@ -148,7 +149,7 @@ void main()
     float spd = ( speedP > 0.01 ) ? speedP : 1.0;
     // The swell breathes the shell's apparent radius (the view scale).  On the sub-bass, until 02.12.2026, the
     // sphere pumped with every note (the jump screening of that day).
-    float s_rad = ( ( sphereRadP > 0.01 ) ? sphereRadP : 1.0 ) * ( 1.0 + 0.35 * audioSwell );
+    float s_rad = ( ( sphereRadP > 0.01 ) ? sphereRadP : 1.0 ) * ( 1.0 + 0.35 * audioBassSlow );
     float vrtx = ( vortexP > 0.01 ) ? vortexP : 1.0;
     float glw = ( glowP > 0.01 ) ? glowP : 1.0;
 

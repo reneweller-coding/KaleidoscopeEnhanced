@@ -23,17 +23,18 @@ const vec3 CubeFaceNormals[6] = vec3[6](
     vec3( -1.0, 0.0, 0.0 ), vec3( 1.0, 0.0, 0.0 ),
     vec3( 0.0, 1.0, 0.0 ), vec3( 0.0, -1.0, 0.0 ) );
 
-uniform mat4  projM;        ///< Projection matrix.
-uniform float eyeOff;       ///< Stereo eye offset (0 in mono).
-uniform float time;         ///< Seconds since this activation, plus a rolled start (see sceneTime).
-uniform float audioPhase;   ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                            ///< backwards).
-uniform float audioKick;    ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioBass;    ///< Bass band level, 0..1.
-uniform float audioMid;     ///< Mid band level, 0..1.
-uniform float audioHigh;    ///< High band level, 0..1.
-uniform float audioSwell;   ///< Slow loudness envelope, 0..1 (seconds).
+uniform mat4  projM;         ///< Projection matrix.
+uniform float eyeOff;        ///< Stereo eye offset (0 in mono).
+uniform float time;          ///< Seconds since this activation, plus a rolled start (see sceneTime).
+uniform float audioPhase;    ///< Rotation phase driven by the music (integrated, never jumps).
+uniform float audioAdvance;  ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                             ///< backwards).
+uniform float audioKick;     ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioBass;     ///< Bass band level, 0..1.
+uniform float audioMid;      ///< Mid band level, 0..1.
+uniform float audioHigh;     ///< High band level, 0..1.
+uniform float audioSwell;    ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow; ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 out vec3  vPos;    ///< Position (from the vertex stage).
 out vec3  vNormal; ///< Surface normal (from the vertex stage).
@@ -63,7 +64,7 @@ void main()
                       * ( 1.0 - smoothstep( 0.85, 1.0, fract( time * 0.8 ) ) ) * audioSwell * 2.0;
     // (03.12.2026: the frame follows the slow swell, V7d)
 
-    float height = ( pyramid * 1.8 + ripple * 0.6 + shockwave ) * ( 0.8 + 0.6 * audioSwell );
+    float height = ( pyramid * 1.8 + ripple * 0.6 + shockwave ) * ( 0.8 + 0.6 * audioBassSlow );
 
     // Position of cube instance
     vec3 cube_center = vec3( grid_uv.x * 5.0, height - 1.2, grid_uv.y * 5.0 );

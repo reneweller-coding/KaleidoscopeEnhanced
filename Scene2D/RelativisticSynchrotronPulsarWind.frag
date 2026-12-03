@@ -36,6 +36,7 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
@@ -113,7 +114,7 @@ void main()
     float r_torus = length( p_torus );
 
     // Equatorial termination shock torus
-    float r_shock = ( torusRadiusP > 0.01 ? torusRadiusP : 0.5 ) * ( 0.85 + 0.3 * audioSwell );
+    float r_shock = ( torusRadiusP > 0.01 ? torusRadiusP : 0.5 ) * ( 0.85 + 0.3 * audioBassSlow );
     float torus_ring = exp( -abs( r_torus - r_shock ) * 18.0 );
 
     // Moving dynamic synchrotron wisps expanding outward from shock

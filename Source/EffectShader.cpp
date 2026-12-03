@@ -934,6 +934,10 @@ enum AudioLocE
     AL_PHOTOMASK,
     // Where the weight of the sound sits, -1 left .. +1 right, slow (AudioFeatures::stereoBalance; plan 26.11.2026).
     AL_STEREOBAL,
+    // The three slow bands (AudioFeatures::bassSlow ...): what geometry may follow beside the swell.
+    AL_BASSSLOW,
+    AL_MIDSLOW,
+    AL_HIGHSLOW,
     AL_COUNT
 };
 /** The audio uniforms' names, indexed by AudioLocE (the order must match). */
@@ -964,7 +968,8 @@ const char *kAudioLocNames[AL_COUNT] = {
     "texPhotoB0", "texPhotoB1", "photoBMix",
     "photoDepthAmt", "photoFocus", "photoSubject",
     "photoDepthWin", "depthPhoto", "photoMask",
-    "audioStereoBal" };
+    "audioStereoBal",
+    "audioBassSlow", "audioMidSlow", "audioHighSlow" };
 }
 
 void EffectShader::applyAudioFeatures( const AudioFeatures &features )
@@ -1299,6 +1304,12 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
         glUniform1f( locs[AL_MELODYPITCH], f.melodyPitch );
     if ( locs[AL_STEREOBAL] >= 0 )
         glUniform1f( locs[AL_STEREOBAL], f.stereoBalance );
+    if ( locs[AL_BASSSLOW] >= 0 )
+        glUniform1f( locs[AL_BASSSLOW], f.bassSlow );
+    if ( locs[AL_MIDSLOW] >= 0 )
+        glUniform1f( locs[AL_MIDSLOW], f.midSlow );
+    if ( locs[AL_HIGHSLOW] >= 0 )
+        glUniform1f( locs[AL_HIGHSLOW], f.highSlow );
     if ( locs[AL_PHRASEPOS] >= 0 )
         glUniform1f( locs[AL_PHRASEPOS], f.phrasePos );
     if ( locs[AL_PHRASELEFT] >= 0 )
@@ -1427,6 +1438,9 @@ void EffectShader::fillExprVars( const AudioFeatures &f, float timeVal,
     v[ExprVars::V_SEED1] = seeds[0];
     v[ExprVars::V_SEED2] = seeds[1];
     v[ExprVars::V_SEED3] = seeds[2];
+    v[ExprVars::V_BASSSLOW] = f.bassSlow;
+    v[ExprVars::V_MIDSLOW] = f.midSlow;
+    v[ExprVars::V_HIGHSLOW] = f.highSlow;
 }
 
 

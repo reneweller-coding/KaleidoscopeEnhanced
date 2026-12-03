@@ -35,6 +35,7 @@ uniform float audioPhase;    ///< Rotation phase driven by the music (integrated
 uniform float audioAdvance;  ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                              ///< backwards).
 uniform float audioSwell;    ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow; ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;    ///< Overall loudness, 0..1.
 uniform float audioKick;     ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid; ///< Spectral centroid (brightness of the sound), 0..1.
@@ -150,7 +151,7 @@ void main()
     // The horizon grows with the slow swell.  On the sub-bass (and the lensing below on the bass) the whole lens
     // -- every pixel's deflection -- moved within a frame of each low note (the calm bench over the SpaceAmbient
     // preset, 03.12.2026: 19 flickering frames in 22 s; geometry follows the slow swell only).
-    float rs = 0.28 * lns * ( 1.0 + 0.3 * audioSwell ); // Schwarzschild radius
+    float rs = 0.28 * lns * ( 1.0 + 0.3 * audioBassSlow ); // Schwarzschild radius
     float deflection = rs / max( r - rs * 0.5, 0.01 );
 
     // Warped radius

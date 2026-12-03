@@ -15,7 +15,7 @@
  *    audioAdvance -> drives continuous infinite zoom progression into Penrose tiles
  *    audioKick    -> flashes Penrose vertex nodes & triggers deflation scale bursts
  *    audioCentroid-> sharpens golden kite-and-dart tile edge lines
- *    audioSwell   -> expands Penrose star cluster breathing scale
+ *    audioBassSlow   -> expands Penrose star cluster breathing scale
  *    audioChromaHue-> rotates the golden aperiodic crystal spectrum
  *
  *  @author René Weller
@@ -32,6 +32,7 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.

@@ -621,6 +621,54 @@ void PresentPass::run( const Inputs &in )
         glBindBuffer( GL_PIXEL_PACK_BUFFER, 0 );
     }
 
+    // The continuity watch's picture (setWatchWanted(), ContinuityWatch.h): the same read from the mip whose long side
+    // is at most WatchSide texels, but every frame -- a jump is one frame -- through three buffers in turn.
+    if ( m_wantWatch )
+    {
+        if ( !m_watchPbo[0] )
+        {
+            glGenBuffers( 3, m_watchPbo );
+            for ( GLuint pbo : m_watchPbo )
+            {
+                glBindBuffer( GL_PIXEL_PACK_BUFFER, pbo );
+                glBufferData( GL_PIXEL_PACK_BUFFER, WatchSide * WatchSide * 4 * sizeof( float ), nullptr,
+                              GL_STREAM_READ );
+            }
+        }
+        const int slot = static_cast<int>( m_watchFrame++ % 3u );
+        glBindBuffer( GL_PIXEL_PACK_BUFFER, m_watchPbo[slot] );
+        if ( m_watchPending[slot] )
+        {
+            const int w = m_watchDims[slot][0], h = m_watchDims[slot][1];
+            if ( const float *p = static_cast<const float *>( glMapBuffer( GL_PIXEL_PACK_BUFFER, GL_READ_ONLY ) ) )
+            {
+                for ( int i = 0; i < w * h; ++i )
+                    for ( int c = 0; c < 3; ++c )
+                        m_watchRgb[3 * i + c] = std::max( 0.f, std::min( p[4 * i + c], 1.f ) ); // (as the guard's)
+                m_watchW = w;
+                m_watchH = h;
+                ++m_watchSeq;
+                glUnmapBuffer( GL_PIXEL_PACK_BUFFER );
+            }
+            m_watchPending[slot] = false;
+        }
+        GLint w0 = 0, h0 = 0;
+        glGetTexLevelParameteriv( GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &w0 );
+        glGetTexLevelParameteriv( GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &h0 );
+        int lvl = 0;
+        for ( int d = std::max( w0, h0 ); d > WatchSide; d >>= 1 )
+            ++lvl;
+        const int lw = std::max( 1, w0 >> lvl ), lh = std::max( 1, h0 >> lvl );
+        if ( w0 > 0 && h0 > 0 && lw <= WatchSide && lh <= WatchSide )
+        {
+            glGetTexImage( GL_TEXTURE_2D, lvl, GL_RGBA, GL_FLOAT, nullptr );
+            m_watchDims[slot][0] = lw;
+            m_watchDims[slot][1] = lh;
+            m_watchPending[slot] = true;
+        }
+        glBindBuffer( GL_PIXEL_PACK_BUFFER, 0 );
+    }
+
     // The programs and the buffer they share (binding 3), made once: the photosensitivity limiter
     // (Engine/SafetyLimit.comp) and the percentile auto-exposure (Engine/CfxHistogram.comp).
     if ( !m_autoExpTried )

@@ -31,6 +31,7 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
@@ -167,7 +168,7 @@ void main()
     // visible, so sub-bass swells it here; scaling the wave trains inside
     // causticIntensity instead would fight the jacobian floor and just dim
     // the caustic web rather than making it heave.
-    vec2 floor_uv = fract( uv * 0.4 + caustic_rgb.xy * ( 0.05 * ( 1.0 + 0.9 * audioSwell ) ) + 0.5 );
+    vec2 floor_uv = fract( uv * 0.4 + caustic_rgb.xy * ( 0.05 * ( 1.0 + 0.9 * audioBassSlow ) ) + 0.5 );
     vec3 floor_tex = img( floor_uv );
 
     // Crystal vault ambient palette. This base mix alone sat close to the

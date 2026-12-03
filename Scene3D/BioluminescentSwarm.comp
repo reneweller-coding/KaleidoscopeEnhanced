@@ -215,7 +215,9 @@ void main()
     // the rate is a constant coefficient on `time`, so it is anti-flicker safe.
     float flash_rate = 0.11 + 0.17 * seed.z;
     float flash_ph = fract( seed.y * 7.31 + time * flash_rate + audioAdvance * 0.05 );
-    float flash = exp( -flash_ph * 5.5 ) * 2.4;
+    // (the front rises over a tenth of the pulse: where fract() wraps it stood at full from nothing -- found with
+    // QuantumHallEdgeCurrents on the bench with the event piece, 03.12.2026)
+    float flash = exp( -flash_ph * 5.5 ) * 2.4 * smoothstep( 0.0, 0.1, flash_ph );
 
     float glow_amp = ( 0.55 + flash + spec_pulse * 2.0 + audioKick * 1.5 ) * glw;
 

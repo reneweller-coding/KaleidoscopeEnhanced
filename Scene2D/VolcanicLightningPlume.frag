@@ -9,7 +9,7 @@
  *  magma fountains, turbulent curl-noise smoke billowing, and branched electrostatic volcanic lightning discharges.
  *
  *    audioKick    -> triggers explosive volcanic eruption burst & branched lightning
- *    audioSwell   -> rumbles seismic ground tremors and lava fountain height
+ *    audioBassSlow   -> rumbles seismic ground tremors and lava fountain height
  *    audioHigh    -> sparks electrostatic lightning branches and crackles
  *    audioSwell   -> billows ash column into the upper atmosphere
  *
@@ -33,6 +33,7 @@ uniform float audioPhase;    ///< Rotation phase driven by the music (integrated
 uniform float audioAdvance;  ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                              ///< backwards).
 uniform float audioSwell;    ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow; ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;    ///< Overall loudness, 0..1.
 uniform float audioKick;     ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid; ///< Spectral centroid (brightness of the sound), 0..1.

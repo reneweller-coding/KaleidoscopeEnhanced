@@ -29,6 +29,7 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
@@ -137,7 +138,7 @@ float mapSacred( vec3 p, float t, float rBase )
         // (03.12.2026: the frame follows the slow swell, V7d)
 
         // Spherical node at intersection
-        d = min( d, sdSphere( p - center, 0.08 + 0.03 * audioSwell ) );
+        d = min( d, sdSphere( p - center, 0.08 + 0.03 * audioBassSlow ) );
     }
 
     // 3D extrusion along Z: INTERSECT with the slab (keep |z| < 0.25).

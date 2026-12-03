@@ -36,6 +36,7 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
@@ -110,7 +111,7 @@ void main()
     float theta = atan( uv.y, uv.x );
 
     // Inflowing fluid velocity field: v(r) ~ -1/r (accelerating inwards)
-    float r_h = ( horizonRadP > 0.01 ? horizonRadP : 0.38 ) * ( 1.0 + 0.2 * audioSwell );
+    float r_h = ( horizonRadP > 0.01 ? horizonRadP : 0.38 ) * ( 1.0 + 0.2 * audioBassSlow );
 
     // Local Mach number: M(r) = (r_h / r)^gamma
     float gamma_mach = ( machGradP > 0.01 ? machGradP : 1.2 );

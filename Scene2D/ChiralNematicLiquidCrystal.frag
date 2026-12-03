@@ -30,6 +30,7 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
@@ -112,7 +113,7 @@ void main()
     // Elastic distortion amplitude of the domain texture -- sub-bass lets the
     // crossed director wave deform the fingerprint pattern further, i.e. a
     // softer (more elastic) crystal, without touching the pitch itself.
-    helical_phase += cross_pitch * 1.5 * ( 1.0 + 0.5 * audioSwell );
+    helical_phase += cross_pitch * 1.5 * ( 1.0 + 0.5 * audioBassSlow );
 
     // Bragg diffraction selective color reflection formula: lambda = 2 * n * p * cos(theta)
     vec3 bragg_color = vec3(

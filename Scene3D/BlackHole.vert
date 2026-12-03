@@ -42,6 +42,7 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioDrop;      ///< Drop envelope: high after a detected drop, decaying.
 
@@ -159,7 +160,7 @@ void main()
             float rad = 7.0 + 37.0 * pow( r2, 1.15 );
             float om = 30.0 * pow( rad, -1.5 );
             float ang = r3 * 6.2831853 + ( time + audioAdvance * 1.5 ) * om;
-            float th = ( r4 - 0.5 ) * ( 0.35 + 0.05 * rad ) * ( 1.0 + 1.2 * audioSwell );
+            float th = ( r4 - 0.5 ) * ( 0.35 + 0.05 * rad ) * ( 1.0 + 1.2 * audioBassSlow );
             world = vec3( cos( ang ) * rad, th, sin( ang ) * rad );
 
             // Temperature falls outward; the approaching side is boosted.

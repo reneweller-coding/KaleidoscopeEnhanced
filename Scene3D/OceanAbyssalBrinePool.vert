@@ -22,6 +22,7 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
@@ -63,7 +64,7 @@ void main()
 
     // Dense hypersaline internal waves on the brine pool surface
     float internal_wave = sin( grid_uv.x * 12.0 * hlc + t * 2.0 ) * cos( grid_uv.y * 10.0 - t * 1.5 ) * 0.08
-                          * ( 1.0 + audioSwell * 0.6 );
+                          * ( 1.0 + audioBassSlow * 0.6 );
 
     float height = basin_depth + internal_wave;
     vec3  pos = vec3( grid_uv.x * 4.6, height, grid_uv.y * 4.6 );

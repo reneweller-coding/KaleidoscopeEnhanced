@@ -121,6 +121,9 @@ float RenderPipeline::featureDelay()
 // The two defaults the user switched on on 27.11.2026 (ini hdrBuffers, pictureGuard).
 bool RenderPipeline::M_HdrBuffers = DefaultHdrBuffers;
 bool RenderPipeline::M_PictureGuard = DefaultPictureGuard;
+// The continuity watch (ContinuityWatch.h) counts in every ordinary run; the drums' light is the presets'.
+bool  RenderPipeline::M_ContinuityWatch = true;
+float RenderPipeline::M_DrumLight = 1.f;
 
 bool RenderPipeline::hdrBuffers()
 {
@@ -284,6 +287,12 @@ void RenderPipeline::loadSettings()
         M_LatencyLead = clampParam( qEnvironmentVariable( "KALEIDO_LATENCY" ).toFloat(), LatencyMin, LatencyMax );
     // The picture guard (PictureGuard.h, docs/PLAN_2026-11-26.md W1).
     M_PictureGuard = s.value( "pictureGuard", M_PictureGuard ).toBool();
+    M_ContinuityWatch = s.value( "continuityWatch", M_ContinuityWatch ).toBool();
+    // The user's light on the drums (docs/engine-internals.md (90)): times each preset's drumLight.
+    // KALEIDO_DRUM_LIGHT=<factor> for one run.
+    M_DrumLight = clampParam( s.value( "drumLight", 1.0 ).toFloat(), 0.f, 2.f );
+    if ( qEnvironmentVariableIsSet( "KALEIDO_DRUM_LIGHT" ) )
+        M_DrumLight = clampParam( qEnvironmentVariable( "KALEIDO_DRUM_LIGHT" ).toFloat(), 0.f, 2.f );
     // The modulation (Modulation.h, docs/engine-internals.md (74)): on unless the ini or KALEIDO_MOD=0 says off;
     // KALEIDO_MOD=<amount> scales it for a test run.  Never in a frozen comparison run (a picture against a picture).
     EffectShader::M_ModOn = s.value( "modulation", true ).toBool();
@@ -464,6 +473,8 @@ QList<QPair<QString, QVariant>> RenderPipeline::lookSettings()
         { "mood", M_MoodStrength },
         { "latencyLead", M_LatencyLead },
         { "pictureGuard", M_PictureGuard },
+        { "continuityWatch", M_ContinuityWatch },
+        { "drumLight", M_DrumLight },
         { "hdrBuffers", M_HdrBuffers },
         { "modulation", EffectShader::M_ModOn },
         { "modAmount", EffectShader::M_ModUser },
@@ -2830,6 +2841,8 @@ AudioFeatures RenderPipeline::conditionAudio( const AudioFeatures &audio, float 
     ac_ctx.meshUp = m_meshUp;
     ac_ctx.calm = M_CalmMotion;
     ac_ctx.calmPreset = m_scheduler.sceneFadeMin() > 0.f;
+    ac_ctx.drumLight = m_drumLight * M_DrumLight; // the preset's times the user's
+    ac_ctx.dropFlash = m_dropFlash;
     ac_ctx.reactivity = M_Reactivity;
     ac_ctx.latencyLead = std::max( M_LatencyLead, 0.f ); // below zero it is the analyzer's delay, not a lead
     ac_ctx.ssmHead = m_sims.ssmHeadNorm();
@@ -3045,6 +3058,73 @@ void RenderPipeline::updateGuard( const AudioFeatures &audio, const AudioFeature
     }
     if ( a != PictureGuard::ActionE::NONE )
         noteGuard( a, mode == 1 );
+}
+
+void RenderPipeline::updateWatch( const AudioFeatures &audio, float dtWall )
+{
+    static const QByteArray Env = qgetenv( "KALEIDO_WATCH" );
+    const int               mode = watchModeFor( Env, M_ContinuityWatch, scriptedRun() );
+    m_present.setWatchWanted( mode != 0 );
+    if ( mode == 0 || m_effectTextures.empty() )
+        return;
+    const bool       fading = m_scheduler.texState() != 0;
+    const QByteArray scene( m_effectTextures[m_scheduler.actTexture()]->fragmentName() );
+    if ( fading || scene != m_watchScene )
+    {
+        flushWatch( mode == 2 ); // the scene leaves: its line
+        m_watch.gap();
+        m_watchSolo = 0.f;
+        if ( !fading )
+            m_watchScene = scene;
+    }
+    else
+        m_watchSolo += dtWall;
+    m_watchDt += dtWall;
+    int          w = 0, h = 0;
+    const float *rgb = m_present.watchSample( w, h );
+    if ( !rgb || m_present.watchSeq() == m_watchSeq )
+        return;
+    m_watchSeq = m_present.watchSeq();
+    const float dt = m_watchDt;
+    m_watchDt = 0.f;
+
+    const bool lit = !M_Blackout && !M_RestDim && M_Dim > 0.99f && m_present.blackLevel() < 0.01f;
+    const bool held = M_Freeze || M_Pinned || m_breakSmooth > 0.02f || audio.breakHold > 0.f || freezeTime() >= 0.f;
+    if ( fading || m_watchSolo < 3.f || !lit || held || m_liveTex != 0 )
+    {
+        m_watch.gap();
+        return;
+    }
+    m_watch.sample( rgb, w * h, dt );
+}
+
+void RenderPipeline::flushWatch( bool log )
+{
+    const ContinuityWatch::Found f = m_watch.take();
+    if ( m_watchScene.isEmpty() || f.secs < 5.f )
+        return;
+    QByteArray scene = m_watchScene.mid( std::max( m_watchScene.lastIndexOf( '\\' ), m_watchScene.lastIndexOf( '/' ) )
+                                         + 1 );
+    if ( scene.endsWith( ".frag" ) )
+        scene.chop( 5 );
+    if ( log )
+        fprintf( stderr, "WATCH scene=%s secs=%.1f jumps=%d flat=%d flicker=%d worst=%.1f at=%.1f\n", scene.constData(),
+                 f.secs, f.jumps, f.flat, f.flicker, f.worst, m_guardWall );
+    // One line per showing, appended: nothing is rewritten, and a crash loses nothing.  Tools/watch_report.py adds
+    // them up per scene.
+    const QString path = QFileInfo( SettingsFile::path() ).absolutePath() + "/kaleidoscope_watch.tsv";
+    const bool    fresh = !QFileInfo::exists( path );
+    QFile         file( path );
+    if ( !file.open( QIODevice::WriteOnly | QIODevice::Append | QIODevice::Text ) )
+        return;
+    QTextStream out( &file );
+    if ( fresh )
+        out << "# The continuity watch (docs/engine-internals.md (90)): one line per showing of a scene -- the "
+               "seconds judged and\n# what was found in them, by the review bench's rules (Tools/watch_report.py).\n"
+               "when\tpreset\tscene\tsecs\tjumps\tflat\tflicker\tworst\n";
+    out << QDateTime::currentDateTime().toString( Qt::ISODate ) << '\t' << m_presetName << '\t'
+        << QString::fromUtf8( scene ) << '\t' << QString::number( f.secs, 'f', 1 ) << '\t' << f.jumps << '\t' << f.flat
+        << '\t' << f.flicker << '\t' << QString::number( f.worst, 'f', 1 ) << '\n';
 }
 
 void RenderPipeline::noteGuard( PictureGuard::ActionE a, bool acts )
@@ -4170,7 +4250,7 @@ void RenderPipeline::runPresentPass( GLuint presentSource, const AudioFeatures &
         pin.stereoDepth = M_StereoDepth;
         pin.blackout = M_Blackout || M_RestDim;
         pin.dim = M_Dim;
-        pin.breakSmooth = m_breakDim;
+        pin.breakSmooth = m_breakDim * m_stopDim; // (the preset's stopDim; PresentPass takes a quarter of it)
         pin.fadeOutEnv = audioFx.fadeOut;
         // REVIEW BENCH: neutral colour. The presets' key-following hue shift
         // (Present.frag rotates the whole frame by audioChromaHue) painted the
@@ -4205,7 +4285,7 @@ void RenderPipeline::runPresentPass( GLuint presentSource, const AudioFeatures &
         // the catalogue bench's piece (03.12.2026; HyperbolicPseudosphereTractroid 99 -> 194 of 765 in five frames).
         // The pulse has fallen to about three fifths by then, so the flashback peaks near 0.3 and fades with it.
         {
-            const float want = 0.50f * audioFx.dropPulse;
+            const float want = 0.50f * audioFx.dropPulse * std::min( m_dropFlash, 2.f ); // (the preset's dropFlash)
             m_echoDrop = slewToward( m_echoDrop, want, want > m_echoDrop ? 1.25f : 4.f, dtWall );
         }
         pin.echoAmt = std::max( m_echoDrop, 0.20f * audio.ambientFactor * audio.musicPresence )
@@ -4435,6 +4515,7 @@ void RenderPipeline::paint( const float *rotMatrix, float tx, float ty, float tz
     runPresentPass( present_source, audio, audio_fx, time_since_last_frame_sec, dt_wall );
     glcoreDebugMark( "guard+spout" );
     updateGuard( audio, audio_fx, dt_wall );
+    updateWatch( audio, dt_wall );
 
     // Spout output (-o): publish the displayed frame for OBS / Resolume etc. -- the one the present pass just wrote,
     // so the receiver gets what the room sees: the brightness limiter, the blackout, the grade, the stereo packing,

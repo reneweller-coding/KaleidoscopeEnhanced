@@ -22,6 +22,7 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
@@ -64,7 +65,7 @@ void main()
     // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Magnetic dipole field line displacement
-    float dipole_field = sin( p.x * 3.0 + t ) * cos( p.y * 2.0 - t * 0.5 ) * ( 0.8 + 0.6 * audioSwell );
+    float dipole_field = sin( p.x * 3.0 + t ) * cos( p.y * 2.0 - t * 0.5 ) * ( 0.8 + 0.6 * audioBassSlow );
 
     // Auroral curtain oscillations (Kelvin-Helmholtz waves)
     float kh_wave = sin( p.x * 6.0 - time * 6.0 ) * sin( p.y * 4.0 + audioPhase );

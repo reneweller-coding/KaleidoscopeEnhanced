@@ -36,6 +36,8 @@ uniform float audioKick;     ///< Kick-drum envelope, 0..1 (fast attack, short d
 uniform float audioBass;     ///< Bass band level, 0..1.
 uniform float audioCentroid; ///< Spectral centroid (brightness of the sound), 0..1.
 uniform float audioSwell;    ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioHighSlow; ///< The high band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float audioBassSlow; ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioHigh;     ///< High band level, 0..1.
 
 uniform float     nodeP;          ///< Node knob, 0.5..2.
@@ -149,7 +151,7 @@ void main()
         standing_wave = sin( x * k ) * cos( zz * k ) * sin( t * 3.0 );
         // (03.12.2026: the frame follows the slow swell, V7d)
         y += standing_wave * 0.55 * lft
-             + sin( x * 0.8 + zz * 0.8 + t * 4.0 ) * 0.28 * ( 1.0 + audioSwell );
+             + sin( x * 0.8 + zz * 0.8 + t * 4.0 ) * 0.28 * ( 1.0 + audioBassSlow );
         // (03.12.2026: the frame follows the slow swell, V7d)
 
         // Kick particle ejection jump — widened so the whole field reacts.
@@ -164,7 +166,7 @@ void main()
 
         // Near-constant on-screen size: a fixed 0.12 world cube was under four
         // pixels across at this depth, which is why the frame read as black.
-        float vs = clamp( 0.024 * dep, 0.16, 0.78 ) * ( 1.0 + 0.30 * audioSwell );
+        float vs = clamp( 0.024 * dep, 0.16, 0.78 ) * ( 1.0 + 0.30 * audioHighSlow );
         vec3  local_pos = rot_y * ( corner * vec3( vs ) );
 
         rel_p = vec3( x, y - 0.6, dep ) + local_pos;

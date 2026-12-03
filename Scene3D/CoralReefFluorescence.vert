@@ -14,17 +14,18 @@ in vec4 attrA; ///< Vertex attribute A (meaning per geometry kind, see the stage
                ///< index).
 in vec4 attrB; ///< Vertex attribute B (meaning per geometry kind; e.g. normal or per-element seeds).
 
-uniform mat4  projM;        ///< Projection matrix.
-uniform float eyeOff;       ///< Stereo eye offset (0 in mono).
-uniform float time;         ///< Seconds since this activation, plus a rolled start (see sceneTime).
-uniform float audioPhase;   ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                            ///< backwards).
-uniform float audioKick;    ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioBass;    ///< Bass band level, 0..1.
-uniform float audioMid;     ///< Mid band level, 0..1.
-uniform float audioHigh;    ///< High band level, 0..1.
-uniform float audioSwell;   ///< Slow loudness envelope, 0..1 (seconds).
+uniform mat4  projM;         ///< Projection matrix.
+uniform float eyeOff;        ///< Stereo eye offset (0 in mono).
+uniform float time;          ///< Seconds since this activation, plus a rolled start (see sceneTime).
+uniform float audioPhase;    ///< Rotation phase driven by the music (integrated, never jumps).
+uniform float audioAdvance;  ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                             ///< backwards).
+uniform float audioKick;     ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioBass;     ///< Bass band level, 0..1.
+uniform float audioMid;      ///< Mid band level, 0..1.
+uniform float audioHigh;     ///< High band level, 0..1.
+uniform float audioSwell;    ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow; ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 out vec3  vPos;          ///< Position (from the vertex stage).
 out vec3  vNormal;       ///< Surface normal (from the vertex stage).
@@ -46,7 +47,7 @@ void main()
     // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Rhythmic underwater ocean current sea fan sway
-    float sway = sin( grid_uv.x * 6.0 + t * 2.0 ) * 0.3 * ( 0.8 + 0.5 * audioSwell );
+    float sway = sin( grid_uv.x * 6.0 + t * 2.0 ) * 0.3 * ( 0.8 + 0.5 * audioBassSlow );
 
     float height = ( ridge1 + ridge2 + polyp + sway ) * ( 0.8 + 0.4 * audioSwell );
 

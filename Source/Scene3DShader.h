@@ -445,9 +445,12 @@ private:
         // generators already declared and used them -- glGetUniformLocation was
         // never called for them, so they silently stayed 0 for the generator's
         // whole lifetime and that reactivity simply never happened.
-        GLint audioPhase = -1, /**< `audioPhase`: accumulated audio rotation angle in radians
-                                  (AudioFeatures::audioRotPhase, hue-offset applied). */
-            audioSwell = -1;   ///< `audioSwell`: slow swell envelope.
+        GLint audioPhase = -1,    /**< `audioPhase`: accumulated audio rotation angle in radians
+                                     (AudioFeatures::audioRotPhase, hue-offset applied). */
+            audioSwell = -1;      ///< `audioSwell`: slow swell envelope.
+        GLint audioBassSlow = -1, /**< `audioBassSlow`, `audioMidSlow`, `audioHighSlow`: the bands over about a second
+                                     (AudioFeatures::bassSlow ...). */
+            audioMidSlow = -1, audioHighSlow = -1;
         // The scene clocks were missing too: a generator declaring sceneAdvance /
         // sceneTime / sceneProgress read 0 forever (StarlingMurmuration's flow
         // field never moved, DysonSwarmConstruction never assembled).

@@ -30,6 +30,7 @@ uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0
 uniform float audioAdvance;  ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                              ///< backwards).
 uniform float audioSwell;    ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow; ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioPhase;    ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioBeat;     ///< Beat envelope, 0..1.
 uniform float audioOnset;    ///< Onset envelope (any instrument), 0..1.
@@ -163,7 +164,7 @@ float orbDist( vec2 uv, vec2 p, float i, float stretchAmt, float shapeAmt )
     // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Length variance: per-orb aspect, breathing slowly, pumped by the bass.
-    float asp = 1.0 + stretchAmt * ( 0.5 + 0.5 * sin( i * 1.7 + time * 0.11 ) ) * ( 1.0 + 0.30 * audioSwell );
+    float asp = 1.0 + stretchAmt * ( 0.5 + 0.5 * sin( i * 1.7 + time * 0.11 ) ) * ( 1.0 + 0.30 * audioBassSlow );
     d.x /= asp;
 
     // Shape variance: exponent 2 = circle, higher = soft superellipse.

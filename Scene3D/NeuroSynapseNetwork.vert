@@ -29,6 +29,7 @@ uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, sho
 uniform float audioBass;         ///< Bass band level, 0..1.
 uniform float audioHigh;         ///< High band level, 0..1.
 uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioHighSlow;     ///< The high band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
 
 uniform float     densityP;       ///< Density knob, 0..1.
@@ -167,7 +168,7 @@ void main()
     // A particle runs its axon as a sawtooth and wraps back: it fades out before the wrap and in after it.
     float axon_life = smoothstep( 0.0, 0.08, axon_phase ) * ( 1.0 - smoothstep( 0.92, 1.0, axon_phase ) );
     // (03.12.2026: the frame follows the slow swell, V7d)
-    float p_size = ( 2.0 + action_potential * 9.0 + audioSwell * 2.0 ) * ( 25.0 / max( view_p.z, 1.0 ) )
+    float p_size = ( 2.0 + action_potential * 9.0 + audioHighSlow * 2.0 ) * ( 25.0 / max( view_p.z, 1.0 ) )
                    * axon_life; // sprite sweep
     gl_PointSize = ( clamp( p_size, 1.0, 26.0 ) ) * PointScale;
 

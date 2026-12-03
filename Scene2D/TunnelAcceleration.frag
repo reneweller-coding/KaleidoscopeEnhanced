@@ -44,6 +44,7 @@ uniform int       rotate;                ///< 1: the picture turns.
 uniform float     speedTunnelAccel;      ///< Acceleration of the flight through the tunnel.
 uniform float     audioPhase;            ///< integrated audio rotation phase (radians, jump-free)
 uniform float     audioSwell;            ///< Slow loudness envelope, 0..1 (seconds).
+uniform float     audioMidSlow; ///< The middle band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float     audioAdvance;          ///< integrated audio tunnel advance (jump-free)
 uniform float     audioKick;             ///< subtle brightness pulse on kicks
 uniform float     audioBuildUp;          ///< 0..1 EDM tension rising toward a climax -> throat tightening

@@ -3813,6 +3813,94 @@ import doc_shaders as _doc   # Doxygen comments on what gen.py writes (Tools/doc
 import cgvr_glsl_names as _cgvr   # names and layout of the CGVR guidelines (Tools/cgvr_glsl_names.py)
 
 
+_STRIP_DEF = re.compile(r"^[ \t]*(?:[A-Za-z_]\w*[ \t]+)+([A-Za-z_]\w*)[ \t]*\(([^;{}]*?)\)[ \t\n]*\{", re.M)
+_STRIP_CALL = re.compile(r"\b([A-Za-z_]\w*)[ \t\n]*\(")
+
+
+def strip_unused(text):
+    """The shader without the functions nothing calls (main() is the root, with whatever stands outside every
+    function: initialisers, macros, prototypes).
+
+    The libraries grew with every round, and each scene carried all of them: a scene of twenty lines came with
+    seven hundred of helpers it never calls.  The drivers throw them away, but they parse them first (the NVIDIA
+    compile is the cost of a scene's first frame), and a shader built today differed from the one in the tree by
+    every helper added since -- so a source and its shader could drift apart unseen (Tools/check_scenegen_drift.py,
+    03.12.2026).  A function goes with the comment that stands directly above it.  Calls are found by name in every
+    branch of the preprocessor, overloads stay or go together."""
+    # comments blanked out (same length), so braces and names in them do not count
+    mask = re.sub(r"/\*.*?\*/|//[^\n]*", lambda m: re.sub(r"[^\n]", " ", m.group(0)), text, flags=re.S)
+    depth, d = [], 0
+    for ch in mask:
+        depth.append(d)
+        if ch == "{":
+            d += 1
+        elif ch == "}":
+            d -= 1
+    defs = []                                                    # (name, start of the header, end of the body)
+    for m in _STRIP_DEF.finditer(mask):
+        if depth[m.start()] != 0 or m.group(1) in ("if", "for", "while", "switch"):
+            continue
+        i = m.end() - 1                                          # the body's opening brace
+        j = i + 1
+        while j < len(mask) and depth[j] > depth[i]:
+            j += 1
+        defs.append((m.group(1), m.start(), j + 1))
+    if not any(n == "main" for n, _, _ in defs):
+        return text
+    names = {n for n, _, _ in defs}
+    calls = {n: set() for n in names}
+    inside = [False] * len(mask)
+    for n, a, b in defs:
+        head_end = mask.index("{", a)
+        calls[n] |= {c for c in _STRIP_CALL.findall(mask[head_end:b]) if c in names}
+        for k in range(a, b):
+            inside[k] = True
+    outside = "".join(ch if not inside[k] else " " for k, ch in enumerate(mask))
+    todo = ["main"] + [c for c in _STRIP_CALL.findall(outside) if c in names]
+    keep = set()
+    while todo:
+        n = todo.pop()
+        if n not in keep:
+            keep.add(n)
+            todo.extend(calls[n])
+    lines_start = [0]
+    for k, ch in enumerate(text):
+        if ch == "\n":
+            lines_start.append(k + 1)
+    import bisect
+    out, last = [], len(text)
+    for n, a, b in sorted(defs, key=lambda x: -x[1]):
+        if n in keep:
+            continue
+        # back over the comment directly above: // lines, or a block comment that ends on the line before
+        li = bisect.bisect_right(lines_start, a) - 1
+        start = lines_start[li]
+        while li > 0:
+            prev = text[lines_start[li - 1]:lines_start[li]].strip()
+            if prev.startswith("//") and not prev.startswith("//@") and not prev.startswith("// @"):
+                li -= 1
+            elif prev.endswith("*/"):
+                while li > 0 and "/*" not in text[lines_start[li - 1]:lines_start[li]]:
+                    li -= 1
+                li -= 1
+            else:
+                break
+            start = lines_start[li]
+        end = b
+        if text[end:end + 1] == "\n":
+            end += 1
+        out.append(text[end:last])
+        last = start
+    out.append(text[:last])
+    res = "".join(reversed(out))
+    return re.sub(r"\n{4,}", "\n\n\n", res)
+
+
+# The four labs are read by make_chainpass.py in their assembled form (it cuts pass shaders out of them, and those
+# call what the lab's own main() does not): they keep every function.
+STRIP_KEEP_ALL = ("ChainLab2D", "FxChain", "ChainLab3D", "ChainSlice3D")
+
+
 def assemble(name):
     """Returns (folder, text) of Scene2D|FX/<name>.frag as generated, Doxygen comments included, before
     Tools/cgvr_format.py lays it out; make_chainpass.py reads the chain labs in this form."""
@@ -3945,7 +4033,10 @@ def assemble(name):
     # //@target fx: an overlay (CombineShader) -- tex0/tex1 are then the finished
     # scene frame instead of the photos; the same library applies.
     folder = "FX" if re.search(r"^//@target\s+fx\b", src, re.M) else "Scene2D"
-    return folder, _doc.annotate("\n".join(out), os.path.join(folder, name + ".frag"))
+    text = "\n".join(out)
+    if name not in STRIP_KEEP_ALL:
+        text = strip_unused(text)
+    return folder, _doc.annotate(text, os.path.join(folder, name + ".frag"))
 
 
 def build(name):

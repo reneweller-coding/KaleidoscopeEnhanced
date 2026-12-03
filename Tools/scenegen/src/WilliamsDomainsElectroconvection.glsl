@@ -5,7 +5,7 @@
  * birefringence paints interference colours over the photo, banded like an oil film.
  *
  * Audio Reactivity (structure, not only light):
- *   audioSwell      -> the voltage (the control parameter): deeper rolls, sharper colours
+ *   audioBassSlow   -> the voltage (the control parameter): deeper rolls, sharper colours
  *   audioHarmAdvance -> each change of harmony turns the director a little further (the rolls reorient)
  *   audioPhase      -> the polarisers turn (integrated): the colours shift
  *   audioKick       -> the roll crests flash (light)
@@ -13,7 +13,7 @@
  * Knobs: aniP (how strongly the director orders the rolls), tiltP (the base turning speed), filmP (the colour
  * order: thin film or thick), hueP.
 //@params aniP tiltP filmP
-//@audio audioSwell audioKick audioHarmAdvance
+//@audio audioBassSlow audioKick audioHarmAdvance
 //@state 320 180 900
 //@body
 /**  The directional operator D = d_nn + eta d_tt of one channel of the field at a cell (cells 0.75 apart).
@@ -56,9 +56,10 @@ vec4 stateStep()
     float u = stAt(ip).r;
     float Du = dirOp(ip, 0, n, eta);
     float DDu = dirOp(ip, 1, n, eta);
-    // the control parameter, on the swell: on the bass the drive rose eightfold with a note, thirty steps a frame,
-    // and the rolls re-formed across the whole frame within a third of a second (the catalogue bench, 03.12.2026)
-    float voltage = 0.05 + 0.4 * clamp(audioSwell, 0.0, 1.0);
+    // the control parameter, on the bass over about a second: on the bass itself the drive rose eightfold with a
+    // note, thirty steps a frame, and the rolls re-formed across the whole frame within a third of a second (the
+    // catalogue bench, 03.12.2026)
+    float voltage = 0.05 + 0.4 * clamp(audioBassSlow, 0.0, 1.0);
     float du = voltage * u - (u + 2.0 * Du + DDu) - u * u * u;
     return vec4(clamp(u + dt * du, -2.0, 2.0), Du, 0.0, 1.0);
 }

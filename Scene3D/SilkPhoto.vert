@@ -22,10 +22,11 @@ uniform mat4  projM;  ///< Projection matrix.
 uniform float eyeOff; ///< Stereo eye offset (0 in mono).
 uniform float time;   ///< Seconds since this activation, plus a rolled start (see sceneTime).
 
-uniform float audioLevel; ///< Overall loudness, 0..1.
-uniform float audioSwell; ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioKick;  ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioBass;  ///< Bass band level, 0..1.
+uniform float audioLevel;    ///< Overall loudness, 0..1.
+uniform float audioSwell;    ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow; ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float audioKick;     ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioBass;     ///< Bass band level, 0..1.
 
 out vec2  vUV;    ///< Texture coordinate 0..1 over the screen (from the vertex stage).
 out float vShade; ///< Shade (from the vertex stage).
@@ -50,7 +51,7 @@ void main()
     float ripple = sin( d * 40.0 - time * 9.0 ) * exp( -d * 4.0 ) * audioSwell * 0.5;
 
     float amp = ( 0.25 + 0.75 * w ) * wind;
-    p.z += ( sway + ripple ) * amp + sin( w * 6.0 + time * 1.1 ) * 0.6 * audioSwell;
+    p.z += ( sway + ripple ) * amp + sin( w * 6.0 + time * 1.1 ) * 0.6 * audioBassSlow;
 
     vec3 vp = p;
     vp.x -= eyeOff;

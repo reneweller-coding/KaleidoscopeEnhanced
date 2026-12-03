@@ -15254,3 +15254,84 @@ photo change or a phrase's end shows only in the scene that was there (the two h
 missed by every bench before for that reason).  The measure is the whole frame at 64 x 36: flicker of small things
 does not show.  The labs, the chain classes and the transitions were not in this run, and the calm presets were
 last measured before these changes.
+
+## 03.12.2026 (90): one place for the drums' light, three slow bands, a piece of music with every event, the bench's measures in the running show and per tile, the scenes that show little, and a generator that writes what the tree holds
+
+Seven things the rounds of (86) to (89) had shown to be missing.  (An eighth, a limiter on the frame's light at the
+output, was not built: the user prefers a fault found and repaired in its shader.)
+
+**The light on the music's events, per preset.**  The rounds before turned the drums' light down shader by shader
+(some 400 lines).  The envelopes the shaders' light gets (`kickVis` ... `downbeatVis`, `dropVis`) pass one place in
+AudioConditioner; they are scaled there now: `Context::drumLight` -- the preset's attribute `drumLight` times the
+user's ini key of the same name (`KALEIDO_DRUM_LIGHT` for one run) -- and `Context::dropFlash` (the preset's
+`dropFlash`, which RenderPipeline also puts on the flashback, `m_echoDrop`).  `stopDim` scales the dim at a stop of
+the music.  0 switches the one off, the result stays within 0..1, and the raw envelopes (triggers, the scheduler,
+the simulations' triggers) are not touched.  The genre presets (`make_genre_configs.py`, `EVENT_LIGHT`): Ambient and
+SpaceAmbient 0.5 / 0 / 0, Cinematic 0.6 / 0.5 / 0.5, Downtempo 0.7 / 0.5 / 0.5, Noir 0.8 / 1 / 1; the others 1 / 1 / 1.
+A self-test holds two conditioners against each other (half the light: half the envelopes, the raw ones equal).
+
+**Three slow bands.**  For what a scene's geometry may follow (rule V7d) there was the swell alone, and the rounds
+of 02. and 03.12. put some hundreds of lines on it: the scenes all breathed alike.  `audioBassSlow`, `audioMidSlow`,
+`audioHighSlow` (the formulas' `bassSlow`, `midSlow`, `highSlow`) are each the mean of two band levels over about a
+second and move at most 0.6 a second, as the swell does (self-test).  From git, the lines that had gone from a band
+to the swell: 202 in 182 files.  They were read one by one: 95 files that shape a thing *in* the picture -- a
+bubble's radius, the height of spikes, a wave's amplitude -- are on the slow band of their own again (bass in all
+but eleven); 47 scenes whose line moves the *frame* -- a tunnel's or a throat's radius, the scale of a whole
+pattern or fractal, a dome, a fold's centre -- stay on the swell, with the four camera lines and 23 lines that named
+the swell twice.  A slow band moves with the music all the time, the swell only when it rises, and the frame is the
+user's horizon.
+
+**The piece with every event** (`Tools/make_event_wav.py`, `jump_screen.py --events`).  A loop of ten bars at 128
+BPM, 18.75 s: the full groove (and, where the loop starts over, the drop after 7.5 s without kick and bass), a bar
+of the kick alone, a stop of the music of 0.94 s with its slam-back into another key and section, and a breakdown
+with a rising noise and a snare roll.  It is shorter than a scene's window, so every scene meets every event
+wherever its window starts; the bench's presets get a photo cycle of nine seconds with it.  The analyser finds a
+drop and a stop in every turn (a stop of one beat it did not take for one: its level takes half a second to fall).
+The bench prints per chunk how many drops and stops fell into how many windows.  First results: the light's largest
+step per frame at the drops is +4 % in the median (+9 % at most), at the slam-backs +12 % (the music comes back from
+silence); QuantumHallEdgeCurrents showed 35 jumps the real music had hidden -- a pulse `exp( -6 fract( .. ) )` that
+stands at full where `fract()` wraps, a hard front running down every ribbon; the same in six more vertex and compute
+stages (BioluminescentMyceliumCave, CyberRibbonHighway, FiberopticLightLoom, SpectralTorus and SpectrumArena -- there
+it is geometry --, BioluminescentSwarm).  The fronts rise over a tenth of the pulse now.
+
+**The bench's measures in the running show** (`Source/ContinuityWatch.h`, `RenderPipeline::updateWatch`).  The
+present pass reads the scene's picture every frame at the mip of at most 32 texels (30 x 17 at 1080p; three
+pixel-pack buffers in turn, nothing waits).  The watch takes about thirty of them a second whatever the frame rate
+and applies the bench's three rules -- a jump against the second around it, a flat frame, a flicker frame --, each
+sample judged a second later when its neighbourhood is complete; nothing is judged across a fade, in the three
+seconds after it, in a held or darkened picture.  When a scene leaves, one line is appended to
+`kaleidoscope_watch.tsv` beside the settings file (when, preset, scene, seconds judged, jumps, flat, flicker, the
+worst jump); `Tools/watch_report.py` adds them up per scene.  On by default (ini `continuityWatch`), off in
+scripted runs unless `KALEIDO_WATCH=1|log`; the bench sets `log`, so each chunk's log carries the app's own count
+beside the tool's (`WATCH scene=...`).  Six self-tests on made-up pictures.
+
+**Tiles** (`jump_screen.py`, column `tiles`, `--report --tiles`).  The bench's measures take the whole frame.  The
+frame in 8 x 6 tiles: a tile whose mean is more than 12 levels from both its neighbours in time, while the whole
+frame's is not half as far and none of its eight neighbours blinks in the frame before or after (that is a thing
+passing through), blinks in place.  On the kept videos it found dots that change colour from frame to frame (Vortex),
+a welding light that comes for a frame (NebulaShipyard), debris on screen for a frame or two (HyperlaneJunction).
+A strip with the tile outlined is kept (`tile_<scene>.png`), the tile means go into the chunk's `stats_*.npz`.
+
+**The scenes that show little** (`Tools/weak_scenes.py`, `docs/weak-scenes.md`).  From the measures the catalogue
+run of (89) kept, at no further cost (the first ninety scenes were measured again, they had run before the measures
+were kept): of 2451 scenes 86 are dark (median light under 5 % of full), 41 empty (spatial deviation under 6 of 255),
+133 nearly still.  Not faults -- the list where a round of looking at the pictures starts.
+
+**The generator writes what the tree holds.**  `gen.py` put every library into every scene; the libraries grew with
+each round, and a shader built today differed from the one in the tree by every helper added since -- which is how
+25 sources could fall behind unseen (89).  `strip_unused()` leaves out the functions nothing calls (main() and what
+stands outside every function are the roots; by name, in every branch of the preprocessor; the four labs, whose pass
+shaders `make_chainpass.py` cuts out of them, keep everything).  All 1526 scenes were built again: 35.5 MB of
+shader source became 14.2 MB (671 000 lines less), they compile, and their logic is the sources' (the drift check,
+which now compares names as they are spelled -- folding slotBirth and slot_birth together had hidden a source that
+declared `phiC` and used `phi_c`: FordCirclesCascade did not compile when it was built).
+
+**Not done, not covered.**
+- The whole catalogue with the event piece and the tile column is the next run (some three hours); until it has
+  run, the tile column has seen about 300 scenes and the event piece 180.
+- The tile findings so far are not repaired (BioluminescentSwarm, CyberRibbonHighway, SpectrumArena, CyberGridCity,
+  FerrofluidHexMatrix, NeonHighwayDrive ... ): a list for the next round.
+- QuantumQubitArray puts its columns' height on the spectrum band itself -- one of the 76 places in 3D vertex
+  stages that read the spectrum, still unread.
+- The watch has counted nothing yet but two bench runs; what it finds needs evenings of the user's music.
+- The preset formulas' glow knobs follow kick and snare at full; `drumLight` scales them with the envelopes.

@@ -25,6 +25,7 @@ uniform float audioPhase;        ///< Rotation phase driven by the music (integr
 uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                                  ///< backwards).
 uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;     ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;        ///< Overall loudness, 0..1.
 uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;     ///< Spectral centroid (brightness of the sound), 0..1.
@@ -102,7 +103,7 @@ void main()
     // Relativistic fireball expansion shockwave
     // (the fireball's size on the swell, V7d: on the bass it grew by two fifths with a note -- the catalogue bench,
     // 03.12.2026)
-    float fireball_r = ( 0.7 + 0.3 * sin( t * 0.8 ) ) * ( 1.0 + 0.4 * audioSwell );
+    float fireball_r = ( 0.7 + 0.3 * sin( t * 0.8 ) ) * ( 1.0 + 0.4 * audioBassSlow );
     float fireball_mask = smoothstep( fireball_r + 0.2, fireball_r - 0.1, r );
 
     // SU(3) Non-Abelian color flux tubes

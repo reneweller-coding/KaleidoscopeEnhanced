@@ -13,7 +13,7 @@
  *    audioKick    -> flashes attractor density caustic peaks & shockwave ripple
  *    audioCentroid-> sharpens the silk glow
  *    audioPhase   -> modulates trigonometric frequency parameters (a, c)
- *    audioSwell   -> expands silk ribbon fold amplitude
+ *    audioBassSlow   -> expands silk ribbon fold amplitude
  *    audioChromaHue-> rotates the flowing iridescent silk spectrum
  *
  *  @author René Weller
@@ -30,6 +30,7 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
@@ -102,7 +103,7 @@ void main()
     // c/d scale the cosine terms, i.e. how far each Clifford step folds the
     // sheet back on itself; sub-bass swells that fold depth. Bounded well
     // under the |x|,|y| <= 1+c limit so the attractor stays finite.
-    float fold_amp = 1.0 + 0.35 * audioSwell;
+    float fold_amp = 1.0 + 0.35 * audioBassSlow;
     float c = ( 1.0 + 0.3 * sin( t * 0.4 + audioPhase * 0.3 ) ) * fold_amp;
     float d = ( 0.7 + 0.3 * cos( t * 0.35 ) ) * fold_amp;
 

@@ -34,6 +34,7 @@ uniform float audioPhase;    ///< Rotation phase driven by the music (integrated
 uniform float audioAdvance;  ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                              ///< backwards).
 uniform float audioSwell;    ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow; ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;    ///< Overall loudness, 0..1.
 uniform float audioKick;     ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid; ///< Spectral centroid (brightness of the sound), 0..1.
@@ -157,7 +158,7 @@ float mapLattice( vec3 p, float fDensity, float shatter )
     // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Bevel cut
-    float plane_bevel = dot( local_pos, normalize( vec3( 1.0 ) ) ) - ( 0.42 + 0.05 * audioSwell );
+    float plane_bevel = dot( local_pos, normalize( vec3( 1.0 ) ) ) - ( 0.42 + 0.05 * audioBassSlow );
     float lat = max( box_sdf, plane_bevel ) / fDensity;
     // The lattice fills ALL of space; the orbiting camera (r = 3) sat
     // permanently inside a crystal, so every frame was one facet's flat

@@ -26,6 +26,7 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioHigh;      ///< High band level, 0..1.
 
@@ -78,7 +79,7 @@ void main()
     // Rolling wave crest
     float billow_wave = sin( phase ) * ( 1.0 + 0.5 * cos( z * 0.3 ) );
     float billow_crest = exp( -pow( sin( phase * 0.5 ), 2.0 ) * 6.0 );
-    float y = ( billow_wave * 0.8 + billow_crest * 1.8 ) * blw * ( 1.0 + 0.3 * audioSwell );
+    float y = ( billow_wave * 0.8 + billow_crest * 1.8 ) * blw * ( 1.0 + 0.3 * audioBassSlow );
 
     // Lateral curl
     x += cos( phase ) * 0.6 * billow_crest;

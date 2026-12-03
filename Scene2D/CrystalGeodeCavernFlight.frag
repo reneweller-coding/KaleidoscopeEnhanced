@@ -12,7 +12,7 @@
  *    audioAdvance -> drives continuous forward flight through crystal tunnels
  *    audioKick    -> flashes interior gemstone crystal nodes & specular bursts
  *    audioCentroid-> sharpens the crystals' glow
- *    audioSwell   -> expands geode cavern chamber diameter
+ *    audioBassSlow   -> expands geode cavern chamber diameter
  *    audioChromaHue-> rotates the amethyst/emerald/sapphire crystal spectrum
  *
  *  @author René Weller
@@ -29,6 +29,7 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.

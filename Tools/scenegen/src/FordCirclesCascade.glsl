@@ -28,13 +28,13 @@ vec2 cdivF(vec2 a, vec2 b) { return vec2(a.x * b.x + a.y * b.y, a.y * b.x - a.x 
 void main()
 {
     vec2 p = screenP();
-    const float phi = 1.6180340, phiC = -0.6180340;             // the fixed points of z -> (2z + 1) / (z + 1)
+    const float phi = 1.6180340, phi_c = -0.6180340;             // the fixed points of z -> (2z + 1) / (z + 1)
     float wide = 0.25 + 0.5 * clamp(viewP, 0.0, 1.0);
     vec2 w = vec2(phi + p.x * wide, abs(p.y) * wide + 1e-4);    // the view near phi, mirrored about the real line
     // the hyperbolic flow: in u = (z - phi) / (z - phi'), the map acts as u -> phi^-4 u; a fraction t of it
     float t = fract((0.03 + 0.08 * clamp(speedP, 0.0, 1.0)) * sceneTime + 0.01 * audioAdvance);
-    vec2 u = cdivF(w - vec2(phi, 0.0), w - vec2(phiC, 0.0)) * exp(4.0 * log(phi) * t);
-    vec2 z = cdivF(vec2(phi, 0.0) - phiC * u, vec2(1.0, 0.0) - u);
+    vec2 u = cdivF(w - vec2(phi, 0.0), w - vec2(phi_c, 0.0)) * exp(4.0 * log(phi) * t);
+    vec2 z = cdivF(vec2(phi, 0.0) - phi_c * u, vec2(1.0, 0.0) - u);
     // reduce z by the modular group, keeping the matrix: the cusp p/q whose horocycle (Ford circle) holds z
     float a = 1.0, b = 0.0, c = 0.0, d = 1.0;                   // z0 = (a z + b) / (c z + d) as we go
     vec2 zz = z;

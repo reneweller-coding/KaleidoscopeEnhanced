@@ -44,6 +44,7 @@ uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0
 
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioBeat;      ///< Beat envelope, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioSubBass;   ///< Sub-bass band level, 0..1.
@@ -84,7 +85,7 @@ void main()
     // (03.12.2026: the frame follows the slow swell, V7d)
     // Spectral spread = how far the dust sprawls: a pure, narrow spectrum keeps
     // the haze hugging the arms, rich broadband material scatters it outward.
-    float r2 = 0.030 + 0.045 * glowP + 0.02 * audioSwell
+    float r2 = 0.030 + 0.045 * glowP + 0.02 * audioBassSlow
                + 0.024 * clamp( audioSpread, 0.0, 1.0 );
     for ( int i = 0; i < 8; ++i )
     {

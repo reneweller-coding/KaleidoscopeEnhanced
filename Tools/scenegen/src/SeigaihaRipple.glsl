@@ -12,7 +12,7 @@
  *
  * Knobs: scaleP (the scales' size), ringP (how many arcs a scale has), hueP.
 //@params scaleP ringP
-//@audio audioBass audioSwell
+//@audio audioBass audioSwell audioBassSlow
 //@body
 /**  The photo's colour calmed toward the colour family.
  *
@@ -35,7 +35,7 @@ void main()
     float R = 0.07 + 0.05 * clamp(scaleP, 0.0, 1.0);
     float rings = floor(4.0 + 3.0 * clamp(ringP, 0.0, 1.0));
     float sw = clamp(audioSwell, 0.0, 1.0);
-    float lift = R * (0.08 + 0.25 * mix(sw, clamp(audioSwell, 0.0, 1.0), 0.5));
+    float lift = R * (0.08 + 0.25 * mix(sw, clamp(audioBassSlow, 0.0, 1.0), 0.5));
     float run = 0.3 * sceneTime + 1.2 * audioAdvance;
     float dy = 0.5 * R;
     float j0 = floor(p.y / dy);

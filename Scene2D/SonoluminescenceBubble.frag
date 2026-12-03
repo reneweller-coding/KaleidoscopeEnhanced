@@ -35,6 +35,7 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
@@ -120,7 +121,7 @@ void main()
     // Ultrasonic standing wave cycle: expansion -> violent collapse -> rebound
     float cycle = fract( t * 1.5 + audioPhase * 0.5 );
     // (03.12.2026: the frame follows the slow swell, V7d)
-    float bubble_r = ( 0.28 * sin( cycle * 3.14159 ) + 0.05 ) * cav * ( 1.0 + 0.3 * audioSwell );
+    float bubble_r = ( 0.28 * sin( cycle * 3.14159 ) + 0.05 ) * cav * ( 1.0 + 0.3 * audioBassSlow );
 
     // Instant of maximum collapse and picosecond flash
     float flash_instant = exp( -pow( cycle - 0.95, 2.0 ) * 120.0 ) * ( audioKick * 4.0 + 0.8 );

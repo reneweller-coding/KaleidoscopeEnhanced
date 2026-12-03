@@ -34,6 +34,7 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
@@ -133,7 +134,7 @@ void main()
 
     // Lateral particle spread (Greisen function profile: widens towards bottom)
     float altitude = clamp( shower_y + 0.6, 0.01, 1.2 );
-    float lateral_spread = pow( 1.2 - altitude, 1.5 ) * ( 0.45 * csc + 0.2 * audioSwell );
+    float lateral_spread = pow( 1.2 - altitude, 1.5 ) * ( 0.45 * csc + 0.2 * audioBassSlow );
 
     // Lateral distance from shower core
     float dist_to_core = abs( shower_x ) / max( lateral_spread, 0.01 );

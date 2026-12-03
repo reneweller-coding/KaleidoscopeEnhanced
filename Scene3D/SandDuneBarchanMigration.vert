@@ -33,6 +33,8 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioHighSlow;  ///< The high band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
@@ -89,7 +91,7 @@ void main()
     // squash, so the far field reads as a dune sea and not as a flat plain.
     float far_gain = 1.0 + 0.75 * depth01;
     float dune_height = max( 0.0, sin( p.x * 2.0 * dne ) * cos( crescent_y * 2.0 ) )
-                        * 1.2 * far_gain * ( 1.0 + 0.3 * audioSwell );
+                        * 1.2 * far_gain * ( 1.0 + 0.3 * audioBassSlow );
 
     // Wind saltation ripples along the windward slope.  The ZERO-CROSSING
     // RATE is the wind: a clean tone leaves the slip faces smooth, hissy
@@ -100,7 +102,7 @@ void main()
     // are far past what 120 grid rows can sample, and left in they would boil
     // into moire instead of grain.
     float rip_fade = exp( -max( zw, 0.0 ) * 0.16 );
-    float rip_amp = ( 0.70 + audioSwell * 0.8 + 1.10 * clamp( audioZCR, 0.0, 1.0 ) )
+    float rip_amp = ( 0.70 + audioHighSlow * 0.8 + 1.10 * clamp( audioZCR, 0.0, 1.0 ) )
                     * rip_fade;
     float rip_ph = p.x * 35.0 * rpl + p.y * 15.0;
     float ripples = sin( rip_ph ) * 0.04 * rip_amp;

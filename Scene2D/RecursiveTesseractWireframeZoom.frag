@@ -14,7 +14,7 @@
  *    audioAdvance -> drives continuous 4D rotation & forward plunge through hypercube cells
  *    audioKick    -> flashes 4D vertex nodes & triggers Schlegel cell inversion burst
  *    audioCentroid-> modulates 4D wireframe edge strut thickness & sharpness
- *    audioSwell   -> expands 4D hypercube spatial volume breathing
+ *    audioBassSlow   -> expands 4D hypercube spatial volume breathing
  *    audioChromaHue-> rotates the glowing 4D neon wireframe spectrum
  *
  *  @author René Weller
@@ -31,6 +31,7 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.

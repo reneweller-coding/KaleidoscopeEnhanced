@@ -57,6 +57,7 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioMidRel;    ///< Mids now relative to their slow average (1 = as usual).
 uniform float audioSpread;    ///< Spectral spread, 0..1.
@@ -190,7 +191,7 @@ void main()
         // self-normalises to any mix.  Bounded well away from collapsing the
         // tube to zero.
         float mp = clamp( audioSwell - 0.5, -0.5, 0.5 ); // (the swell, from the mids' relative level: 03.12.2026, V7d)
-        float tube = ( 0.5 + 1.1 * r2 ) * ( 1.0 + 0.35 * audioSwell + 0.30 * mp )
+        float tube = ( 0.5 + 1.1 * r2 ) * ( 1.0 + 0.35 * audioBassSlow + 0.30 * mp )
                      * ( outer ? 1.9 : 1.0 );
 
         float a2 = r3 * 6.2831853;

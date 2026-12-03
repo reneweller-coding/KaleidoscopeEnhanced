@@ -43,6 +43,28 @@ to frame is invisible to both rules above -- normalised, an empty frame is all n
 
     python Tools/jump_screen.py --report Labs --flicker    # rank by flicker
 
+Tiles (the last column): the frames in which one tile of the frame (8 x 6 of them) is unlike both its neighbours in
+time by more than TILE_FLICK levels while the whole frame is not -- a small thing that blinks, pops in for a frame or
+changes colour from frame to frame.  The measures above take the whole frame; a dot of a hundredth of it that
+flickers moves none of them (Vortex' dots changed colour frame by frame, NebulaShipyard's welding light came and
+went: found by this column on 03.12.2026).  A tile counts only if it blinks in place: where one of its eight
+neighbours blinks in the frame before or after, a bright thing is passing through, and that is motion.  Things that
+fly more than a tile a frame still count (HyperlaneJunction's debris is on screen for a frame or two each): read
+the strip (tile_<scene>.png, the tile outlined).
+
+    python Tools/jump_screen.py --report Full --tiles      # rank by flickering tiles
+
+--events plays the piece of Tools/make_event_wav.py instead of real music: a loop of 18.75 s with a drop, a kick
+alone, a stop of the music with its slam-back, a change of key and section and a breakdown -- shorter than a scene's
+window, so every scene meets every event; and the presets get a photo cycle of nine seconds, so every window holds
+a change of photo.  With real music a scene meets what its twenty seconds happen to hold (the host's two steps of
+light at every stop and drop had passed every bench for that reason, docs/engine-internals.md (89)).
+
+    python Tools/jump_screen.py Events --events --scenes @.screen/jumps/lists/komplett.txt
+
+The app's own continuity watch (Source/ContinuityWatch.h) runs along in every chunk (KALEIDO_WATCH=log): its line
+per scene (WATCH scene=... jumps=... flat=... flicker=...) stands in the chunk's log, to hold against this tool's.
+
 The bench's presets are no calm ones: the conditioner lets the spectrum rise three times as fast as in a preset with
 a fade floor (AudioConditioner: 22 against 7 a second), so a scene that takes its light from the spectrum flickers
 more here than in Ambient or SpaceAmbient.  --calm gives the chunk presets a fade floor (timeSceneFadeMin: the bench
@@ -78,6 +100,9 @@ STEP_FLOOR = 0.02                 # stepping is judged only where the mean frame
 FLICK = 15.0                      # flicker: a frame's mean colour this far (R + G + B, 8 bit) from both neighbours
 FLAT, FLAT_FLOOR = 0.35, 4.0      # a flat frame: its spatial deviation under FLAT x the median of the second around it
                                   # (and that median above FLAT_FLOOR, 8 bit) -- the eye inside a wall, a frame of fog
+TILE_W, TILE_H, TILE_FLICK = 8, 6, 12.0   # tiles across and down; a tile flickers: its mean this far (8 bit) from
+                                  # both neighbours in time while the whole frame's is not half as far
+EVENTS = False                    # --events: the piece with every event in it, and a photo cycle of nine seconds
 GUARD_IN, GUARD_OUT = 3.0, 0.5    # seconds left out after a scene's fade (a 3D scene may still be loading on the
                                   # bench's 0.8-s fade) and before the next one
 BLOCK = re.compile(r"[ \t]*<(TextureShader|CombineShader|TransitionShader)\b[^>]*>.*?</\1>[ \t]*\n", re.S)
@@ -188,6 +213,12 @@ LEAD = 0.0                        # seconds of silence before the music (--music
 
 def music(seconds, work):
     """A wav of real music at least this long (the score-cued tracks of .screen/music, one after the other)."""
+    if EVENTS:
+        path = os.path.join(work, "events_%d.wav" % int(seconds))
+        if not os.path.exists(path):
+            subprocess.run([sys.executable, os.path.join(ROOT, "Tools", "make_event_wav.py"), path, str(seconds)],
+                           check=True, stdout=subprocess.DEVNULL)
+        return path
     path = os.path.join(work, "music_%d%s.wav" % (int(seconds), "_lead%g" % LEAD if LEAD > 0 else ""))
     if os.path.exists(path):
         return path
@@ -238,14 +269,19 @@ def run_chunk(k, names, scenes, plain, cross, work, mod):
     body = "".join(scenes[n] for n in names) + plain + cross
     io.open(preset, "w", encoding="utf-8").write(
         '<?xml version="1.0" encoding="utf-8" ?>\n<configuration ImageDirectory="..\\\\Images" ConfigurationName="%s"'
-        ' hidden="true"%s >\n%s</configuration>\n' % (pname, ' timeSceneFadeMin="10"' if CALM else "", body))
+        ' hidden="true"%s%s >\n%s</configuration>\n'
+        % (pname, ' timeSceneFadeMin="10"' if CALM else "",
+           # --events: a photo for five to six seconds, a cross-fade of three to four -- one in every window
+           ' timeTextureSoloMin="5" timeTextureSoloMax="6" timeTextureInterpolationMin="3"'
+           ' timeTextureInterpolationMax="4"' if EVENTS else "", body))
     secs = SOLO * (len(names) + 2) + 3  # the bench starts with a scene of its own choice: one window more
     wav = music(secs, work)
     video = os.path.join(work, "%s.mp4" % pname)
     ini = os.path.join(work, "%s.ini" % pname)
     io.open(ini, "w").write("")
     env = dict(os.environ, KALEIDO_SETTINGS=ini, KALEIDO_NO_ACTIVATE="1", KALEIDO_MAX_RUNTIME_SECS="3000",
-               KALEIDO_SEED="5", KALEIDO_FADE_LOG="1", KALEIDO_MOD=str(mod), KALEIDO_NP_FAKE="none|none@999999")
+               KALEIDO_SEED="5", KALEIDO_FADE_LOG="1", KALEIDO_MOD=str(mod), KALEIDO_NP_FAKE="none|none@999999",
+               KALEIDO_WATCH="log")
     try:
         r = subprocess.run([os.path.join(REL, "Kaleidoscope.exe"), "-c", pname, "-e", wav, "-g", "640x360", "-p",
                             str(FPS), "-d", video, "-t", "0"], cwd=REL, env=env, capture_output=True, text=True,
@@ -274,6 +310,22 @@ def windows(log, total):
     return out
 
 
+def tile_means(path):
+    """The clip's mean grey level per tile and frame (frames x TILE_H x TILE_W, 8 bit)."""
+    w, h = 12 * TILE_W, 9 * TILE_H
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-vf", "scale=%d:%d,format=gray" % (w, h), "-f",
+                          "rawvideo", "-"], capture_output=True).stdout
+    f = np.frombuffer(raw, np.uint8).reshape(-1, TILE_H, 9, TILE_W, 12).astype(np.float32)
+    return f.mean(axis=(2, 4))
+
+
+def window_events(log, wins):
+    """--events: per window the drops and the stops of the music the analyser found in it, from the chunk's log."""
+    drops = [float(x) for x in re.findall(r"^DROP #\d+ .*t=([0-9.]+)s\)", log, re.M)]
+    stops = [float(x) for x in re.findall(r"^BREAK: stop detected \(t=([0-9.]+)s\)", log, re.M)]
+    return [(name, sum(1 for x in drops if a <= x <= b), sum(1 for x in stops if a <= x <= b)) for name, a, b in wins]
+
+
 def strip_at(video, i, path):
     """Eight frames of the clip from three before frame i, side by side (seeking, not decoding the clip up to it)."""
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "%.3f" % max(0.0, (i - 3) / FPS), "-i", video, "-vf",
@@ -292,7 +344,27 @@ def measure(video, wins, work):
     # The chunk's per-frame measures, kept before they are judged (the video goes unless --keep): a finding can be
     # read again -- or the thresholds changed -- without rendering the scenes anew, and a run that is stopped keeps
     # them.  Small: some 30 000 frames x 6 numbers.
+    tm = tile_means(video)
+    talt = np.zeros_like(tm)
+    talt[1:-1] = (np.abs(tm[1:-1] - tm[:-2]) + np.abs(tm[1:-1] - tm[2:]) - np.abs(tm[:-2] - tm[2:])) / 2
+    whole = tm.mean(axis=(1, 2))
+    walt = np.zeros(len(whole))
+    walt[1:-1] = (np.abs(whole[1:-1] - whole[:-2]) + np.abs(whole[1:-1] - whole[2:])
+                  - np.abs(whole[:-2] - whole[2:])) / 2
+    # a tile blinks in place: over the threshold, the whole frame not, and none of its eight neighbours half as far
+    # in the frame before or after (a thing that passes lights the next tile then)
+    hot = talt > 0.5 * TILE_FLICK
+    pad = np.pad(hot, ((0, 0), (1, 1), (1, 1)))
+    beside = np.zeros_like(hot)
+    for dy in range(3):
+        for dx in range(3):
+            if dy != 1 or dx != 1:
+                beside |= pad[:, dy:dy + hot.shape[1], dx:dx + hot.shape[2]]
+    passing = np.zeros_like(hot)
+    passing[1:-1] = beside[:-2] | beside[2:]
+    tblink = (talt > TILE_FLICK) & (walt[:, None, None] < 0.5 * TILE_FLICK) & ~passing
     np.savez_compressed(os.path.join(work, "stats_%s.npz" % (wins[0][0] if wins else "none")), d=d, m=m, sd=sd, alt=alt,
+                        tiles=tm.astype(np.float16),
                         names=np.array([w[0] for w in wins]), a=np.array([w[1] for w in wins]),
                         b=np.array([w[2] for w in wins]), fps=FPS)
     rows = []
@@ -341,8 +413,22 @@ def measure(video, wins, work):
         if flick >= 3:
             w = i0 + 1 + int(np.argmax(alt[i0 + 1:min(i1, len(alt))]))
             strip_at(video, w, os.path.join(work, "flick_%s.png" % name))
+        # tiles: a tile unlike both its neighbours in time, the whole frame not (a small thing that blinks or pops)
+        j0, j1 = i0 + 1, min(i1, len(talt) - 1)
+        tflick = 0
+        if j1 > j0:
+            seg = talt[j0:j1]
+            hit = tblink[j0:j1]
+            tflick = int(hit.any(axis=(1, 2)).sum())
+            if tflick >= 3:
+                k = np.unravel_index(int(np.argmax(np.where(hit, seg, 0.0))), seg.shape)
+                x, y = int(k[2]) * 640 // TILE_W, int(k[1]) * 360 // TILE_H
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "%.3f" % max(0.0, (j0 + int(k[0]) - 3) / FPS),
+                                "-i", video, "-vf", "drawbox=x=%d:y=%d:w=%d:h=%d:color=red@0.9:t=2,scale=320:180,"
+                                "tile=8x1" % (x, y, 640 // TILE_W, 360 // TILE_H), "-frames:v", "1",
+                                os.path.join(work, "tile_%s.png" % name)])
         rows.append((name, jumps, round(worst, 1), round(b - a, 1), round(at / FPS, 2) if at >= 0 else -1,
-                     " ".join(times), round(steps, 2), flick, flat))
+                     " ".join(times), round(steps, 2), flick, flat, tflick))
     return rows
 
 
@@ -360,14 +446,18 @@ def main():
     ap.add_argument("--steps", action="store_true", help="report: rank by stepping")
     ap.add_argument("--flicker", action="store_true", help="report: rank by flicker frames")
     ap.add_argument("--flat", action="store_true", help="report: the scenes with flat frames (the eye in a wall)")
+    ap.add_argument("--tiles", action="store_true", help="report: rank by flickering tiles (small things that blink)")
+    ap.add_argument("--events", action="store_true",
+                    help="the piece with every event in it (Tools/make_event_wav.py) and a photo cycle of nine seconds")
     ap.add_argument("--music-lead", type=float, default=0.0, help="seconds of silence before the music")
     ap.add_argument("--labs", action="store_true", help="the labs, every class held once (lab_runs) and walking")
     ap.add_argument("--no-pins", action="store_true", help="with --labs: only the labs walking, no pinned runs")
     ap.add_argument("--calm", action="store_true", help="the chunk presets carry a fade floor: a calm preset's audio")
     a = ap.parse_args()
-    global LEAD, CALM
+    global LEAD, CALM, EVENTS
     LEAD = a.music_lead
     CALM = a.calm
+    EVENTS = a.events
     work = os.path.join(ROOT, ".screen", "jumps", a.preset)
     os.makedirs(work, exist_ok=True)
     tsv = os.path.join(work, "jumps.tsv")
@@ -408,7 +498,7 @@ def main():
                 m = merged.get(r[0])
                 merged[r[0]] = r if m is None else (r[0], m[1] + r[1], max(m[2], r[2]), round(m[3] + r[3], 1),
                                                     m[4] if m[2] >= r[2] else r[4], (m[5] + " " + r[5]).strip(),
-                                                    max(m[6], r[6]), m[7] + r[7], m[8] + r[8])
+                                                    max(m[6], r[6]), m[7] + r[7], m[8] + r[8], m[9] + r[9])
             rows = list(merged.values())
             missing = [n for n in part if n not in merged]
             if missing:
@@ -420,8 +510,17 @@ def main():
                 os.remove(video)
             print("chunk %d: %d scenes, %d with jumps" % (k // a.chunk, len(rows), sum(1 for r in rows if r[1])),
                   flush=True)
+            if EVENTS:
+                ev = window_events(log, wins)
+                bare = [n for n, dr, st in ev if dr == 0 or st == 0]
+                print("chunk %d: %d drops and %d stops in %d windows%s" % (
+                    k // a.chunk, sum(e[1] for e in ev), sum(e[2] for e in ev), len(ev),
+                    "; without a drop or a stop: " + ",".join(bare) if bare else ""), flush=True)
     rows = [l.rstrip("\n").split("\t") for l in io.open(tsv, encoding="utf-8") if l.strip()]
-    rows = [r + [""] * (9 - len(r)) for r in rows]  # rows from before the stepping, flicker and flat columns
+    rows = [r + [""] * (10 - len(r)) for r in rows]  # rows from before the stepping, flicker, flat and tile columns
+
+    def til(r):
+        return int(r[9] or 0)
 
     def stp(r):
         return float(r[6] or 0)
@@ -432,6 +531,16 @@ def main():
     def flt(r):
         return int(r[8] or 0)
 
+    if a.tiles:
+        rows.sort(key=lambda r: -til(r))
+        print("%-36s %6s %6s %6s %6s" % ("scene", "tiles", "jumps", "flick", "flat"))
+        for r in rows[:80]:
+            if til(r) < 3:
+                break
+            print("%-36s %6s %6s %6s %6s" % (r[0], r[9], r[1], r[7], r[8]))
+        print("%d scenes measured, %d with a flickering tile (3 frames or more)"
+              % (len(rows), sum(1 for r in rows if til(r) >= 3)))
+        return
     if a.flat:
         rows.sort(key=lambda r: -flt(r))
         print("%-36s %6s %6s %6s" % ("scene", "flat", "jumps", "flick"))
@@ -454,9 +563,9 @@ def main():
             break
         print("%-36s %6s %8s %6s %8s %6s %6s  %s" % (r[0], r[1], r[2], r[3], r[4], r[6], r[7], r[5]))
     print("%d scenes measured, %d with a jump, %d stepping (J >= 0.6), %d flickering (3 frames or more), "
-          "%d with a flat frame" % (len(rows), sum(1 for r in rows if int(r[1])),
-                                    sum(1 for r in rows if stp(r) >= 0.6), sum(1 for r in rows if flk(r) >= 3),
-                                    sum(1 for r in rows if flt(r))))
+          "%d with a flat frame, %d with a flickering tile (3 frames or more)"
+          % (len(rows), sum(1 for r in rows if int(r[1])), sum(1 for r in rows if stp(r) >= 0.6),
+             sum(1 for r in rows if flk(r) >= 3), sum(1 for r in rows if flt(r)), sum(1 for r in rows if til(r) >= 3)))
 
 
 if __name__ == "__main__":

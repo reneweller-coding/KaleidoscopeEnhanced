@@ -527,6 +527,14 @@ struct AudioFeatures
      **/
     float swell = 0.f;
 
+    /** The low, the middle and the high band over about a second (`audioBassSlow`, `audioMidSlow`, `audioHighSlow`;
+     * the formulas' bassSlow, midSlow, highSlow): what a scene's geometry may follow beside the swell (rule V7d).
+     * As slow as the swell -- they rise and fall at most 0.6 a second -- but three signals that do not move together:
+     * with the swell alone every scene breathed the same way (03.12.2026).  Each is the mean of its two band levels
+     * (sub-bass and bass, low-mid and mid, upper-mid and high).
+     **/
+    float bassSlow = 0.f, midSlow = 0.f, highSlow = 0.f;
+
     /** Continuous 0..1 position within the BAR (4 beats), from the host's beat-phase PLL + downbeat sync
      * (host-filled).
      *

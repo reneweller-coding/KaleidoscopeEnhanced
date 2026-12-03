@@ -177,6 +177,25 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
             *band[i] = m_bandVis[i];
         }
     }
+    // The three slow bands (AudioFeatures::bassSlow, midSlow, highSlow): each pair of band levels over about a
+    // second, and never faster than the swell (0.6 a second).  For what the frame may follow (rule V7d) there was the
+    // swell alone, and the rounds of 02. and 03.12.2026 put some hundreds of scenes on it -- they all breathe alike
+    // now.  These three are as slow and tell the scenes apart again: one swells with the bass, one with the highs.
+    {
+        const float  src[3] = { 0.5f * ( audio_fx.subBassLevel + audio_fx.bassLevel ),
+                                0.5f * ( audio_fx.lowMidLevel + audio_fx.midLevel ),
+                                0.5f * ( audio_fx.upperMidLevel + audio_fx.highLevel ) };
+        float *const dst[3] = { &audio_fx.bassSlow, &audio_fx.midSlow, &audio_fx.highSlow };
+        const float  k = 1.f - expf( -dt / 1.0f );
+        for ( int i = 0; i < 3; ++i )
+        {
+            if ( m_bandSlow[i] < 0.f )
+                m_bandSlow[i] = m_bandSlowShown[i] = src[i];
+            m_bandSlow[i] += ( src[i] - m_bandSlow[i] ) * k;
+            m_bandSlowShown[i] = slewToward( m_bandSlowShown[i], m_bandSlow[i], 0.6f, dt );
+            *dst[i] = m_bandSlowShown[i];
+        }
+    }
 
     // Global reactivity strength.  All audio-driven MOTION is scaled by this
     // single knob — raise it for a wilder show, lower it for calm.  (Motion is
@@ -537,10 +556,13 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
                                 audio_fx.beatDecay, audio_fx.onsetStrength, audio_fx.downbeat };
         float *const vis[6] = { &audio_fx.kickVis, &audio_fx.snareVis, &audio_fx.hatVis,
                                 &audio_fx.beatVis, &audio_fx.onsetVis, &audio_fx.downbeatVis };
+        // ... times the preset's and the user's light on the drums (Context::drumLight, 03.12.2026): one place for
+        // what the rounds before had to turn down shader by shader.  Within 0..1 whatever the factor.
+        const float light = std::max( ctx.drumLight, 0.f );
         for ( int i = 0; i < 6; ++i )
         {
             m_drumVis[i] += ( raw[i] - m_drumVis[i] ) * k;
-            *vis[i] = m_drumVis[i];
+            *vis[i] = std::min( m_drumVis[i] * light, 1.f );
         }
         // the pitch classes through a stage of 0.2 s (AudioFeatures::chromaVis)
         const float kc = 1.f - expf( -dt / 0.2f );
@@ -617,8 +639,8 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     // drop counter's, not this pulse's.
     m_dropSmooth = slewToward( m_dropSmooth, audio_fx.dropPulse, 7.0f, dt );
     audio_fx.dropPulse = m_dropSmooth;
-    m_drumVis[6] += ( m_dropSmooth - m_drumVis[6] ) * ( 1.f - expf( -dt / 0.05f ) ); // AudioFeatures::dropVis
-    audio_fx.dropVis = m_drumVis[6];
+    m_drumVis[6] += ( m_dropSmooth - m_drumVis[6] ) * ( 1.f - expf( -dt / 0.05f ) );   // AudioFeatures::dropVis
+    audio_fx.dropVis = std::min( m_drumVis[6] * std::max( ctx.dropFlash, 0.f ), 1.f ); // (Context::dropFlash)
 
     // ---- Virtual camera (global "Regie" layer, applied in the present
     // pass): micro drift keeps every effect subtly "filmed"; the downbeat

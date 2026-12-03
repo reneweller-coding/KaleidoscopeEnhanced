@@ -30,6 +30,7 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
@@ -147,7 +148,7 @@ void main()
     // Liquid dripping/melting downward displacement
     vec2 p_melt = uv;
     // (03.12.2026: the frame follows the slow swell, V7d)
-    p_melt.y += sin( p_melt.x * 8.0 + t * 2.0 ) * ( 0.15 * mlt + 0.1 * audioSwell );
+    p_melt.y += sin( p_melt.x * 8.0 + t * 2.0 ) * ( 0.15 * mlt + 0.1 * audioBassSlow );
     p_melt += vec2( sin( p_melt.y * 6.0 - t ), cos( p_melt.x * 6.0 + t ) ) * 0.08;
 
     // Compute Turing morphogenetic field.

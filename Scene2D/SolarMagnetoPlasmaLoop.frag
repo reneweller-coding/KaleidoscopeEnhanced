@@ -29,6 +29,7 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
@@ -96,7 +97,7 @@ void main()
     // Boiling solar surface granulation background
     float gran_noise = sin( uv.x * 20.0 + t * 2.0 ) * cos( uv.y * 20.0 - t * 1.5 );
     // (03.12.2026: the frame follows the slow swell, V7d)
-    float gran = smoothstep( -0.4, 0.8, gran_noise ) * ( 0.6 + 0.4 * audioSwell );
+    float gran = smoothstep( -0.4, 0.8, gran_noise ) * ( 0.6 + 0.4 * audioBassSlow );
 
     vec3  loop_acc = vec3( 0.0 );
     float flare_acc = 0.0;

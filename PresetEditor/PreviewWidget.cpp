@@ -792,6 +792,9 @@ float PreviewWidget::evalExpr( const ExprProgram &prog ) const
     v[ExprVars::V_SEED1] = 0.3f;
     v[ExprVars::V_SEED2] = 0.6f;
     v[ExprVars::V_SEED3] = 0.9f;
+    v[ExprVars::V_BASSSLOW] = 0.5f * ( f.subBassLevel + f.bassLevel ); // the preview's audio is slow already
+    v[ExprVars::V_MIDSLOW] = 0.5f * ( f.lowMidLevel + f.midLevel );
+    v[ExprVars::V_HIGHSLOW] = 0.5f * ( f.upperMidLevel + f.highLevel );
     return prog.eval( v );
 }
 

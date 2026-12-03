@@ -15,17 +15,18 @@ in vec4 attrA; ///< Vertex attribute A (meaning per geometry kind, see the stage
                ///< index).
 in vec4 attrB; ///< Vertex attribute B (meaning per geometry kind; e.g. normal or per-element seeds).
 
-uniform mat4  projM;        ///< Projection matrix.
-uniform float eyeOff;       ///< Stereo eye offset (0 in mono).
-uniform float time;         ///< Seconds since this activation, plus a rolled start (see sceneTime).
-uniform float audioPhase;   ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                            ///< backwards).
-uniform float audioKick;    ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioBass;    ///< Bass band level, 0..1.
-uniform float audioMid;     ///< Mid band level, 0..1.
-uniform float audioHigh;    ///< High band level, 0..1.
-uniform float audioSwell;   ///< Slow loudness envelope, 0..1 (seconds).
+uniform mat4  projM;         ///< Projection matrix.
+uniform float eyeOff;        ///< Stereo eye offset (0 in mono).
+uniform float time;          ///< Seconds since this activation, plus a rolled start (see sceneTime).
+uniform float audioPhase;    ///< Rotation phase driven by the music (integrated, never jumps).
+uniform float audioAdvance;  ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                             ///< backwards).
+uniform float audioKick;     ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioBass;     ///< Bass band level, 0..1.
+uniform float audioMid;      ///< Mid band level, 0..1.
+uniform float audioHigh;     ///< High band level, 0..1.
+uniform float audioSwell;    ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow; ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 out vec3  vPos;       ///< Position (from the vertex stage).
 out vec2  vUV;        ///< Texture coordinate 0..1 over the screen (from the vertex stage).
@@ -44,7 +45,7 @@ void main()
     // Periodic undulator wiggling magnets
     float wiggles = 24.0;
     // (03.12.2026: the frame follows the slow swell, V7d)
-    float wiggle_amp = ( 0.15 + 0.1 * audioSwell ) * sin( t_along * wiggles );
+    float wiggle_amp = ( 0.15 + 0.1 * audioBassSlow ) * sin( t_along * wiggles );
 
     float ring_angle = t_along + time * 0.5 + audioAdvance * 0.3;
     float r = R0 + wiggle_amp;

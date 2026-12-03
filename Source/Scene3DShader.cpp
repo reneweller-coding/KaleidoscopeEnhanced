@@ -1181,6 +1181,9 @@ void Scene3DShader::runGenerator( float time )
         m_genLocs.audioSpectrum = glGetUniformLocation( p, "audioSpectrum" );
         m_genLocs.audioPhase = glGetUniformLocation( p, "audioPhase" );
         m_genLocs.audioSwell = glGetUniformLocation( p, "audioSwell" );
+        m_genLocs.audioBassSlow = glGetUniformLocation( p, "audioBassSlow" );
+        m_genLocs.audioMidSlow = glGetUniformLocation( p, "audioMidSlow" );
+        m_genLocs.audioHighSlow = glGetUniformLocation( p, "audioHighSlow" );
         m_genLocs.sceneAdvance = glGetUniformLocation( p, "sceneAdvance" );
         m_genLocs.sceneTime = glGetUniformLocation( p, "sceneTime" );
         m_genLocs.sceneProgress = glGetUniformLocation( p, "sceneProgress" );
@@ -1217,6 +1220,9 @@ void Scene3DShader::runGenerator( float time )
     set_f( m_genLocs.audioMid, a.midLevel );
     set_f( m_genLocs.audioPhase, a.audioRotPhase );
     set_f( m_genLocs.audioSwell, a.swell );
+    set_f( m_genLocs.audioBassSlow, a.bassSlow );
+    set_f( m_genLocs.audioMidSlow, a.midSlow );
+    set_f( m_genLocs.audioHighSlow, a.highSlow );
     // Scene clocks, same definitions as the fragment stage: advance and time
     // since this activation, and the staged progress the regie may bend.
     set_f( m_genLocs.sceneAdvance, ( m_advanceAtReset > -1.0e8f ) ? a.audioAdvance - m_advanceAtReset : 0.f );

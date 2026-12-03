@@ -125,6 +125,35 @@ public:
      *   The count.
      **/
     unsigned guardSeq() const { return m_guardSeq; }
+    /**  Asks for (or stops) the continuity watch's picture (ContinuityWatch.h): the mip whose long side is at most
+     * WatchSide texels, EVERY frame, through a ring of three pixel-pack buffers -- the one read three frames ago is
+     * mapped, so nothing waits.
+     *
+     * @param on  Whether it is wanted. (in)
+     **/
+    void setWatchWanted( bool on ) { m_wantWatch = on; }
+    /** The watch's sample: the longest side of the mip it reads, in texels (30 x 17 at 1080p). */
+    static const int WatchSide = 32;
+    /**  The watch's newest sample: the scene's picture before exposure, grade and blackout, three frames old.
+     *
+     * @param w  Its width in texels. (out)
+     * @param h  Its height. (out)
+     *
+     * @return
+     *   The texels, rgb interleaved, 0..1 (w * h of them); null before the first read.
+     **/
+    const float *watchSample( int &w, int &h ) const
+    {
+        w = m_watchW;
+        h = m_watchH;
+        return m_watchSeq ? m_watchRgb : nullptr;
+    }
+    /**  How many watch samples have come back so far: a new number is a new sample.
+     *
+     * @return
+     *   The count.
+     **/
+    unsigned watchSeq() const { return m_watchSeq; }
     /**  Mean absolute change against the previous measured frame.
      *
      * @return
@@ -532,6 +561,15 @@ private:
     int      m_guardH = 0;                               ///< guardSample(): height.
     unsigned m_guardSeq = 0;                             ///< guardSeq()
     float    m_guardRgb[GuardSide * GuardSide * 3] = {}; ///< guardSample(): the texels.
+    bool     m_wantWatch = false;                        ///< setWatchWanted()
+    bool     m_watchPending[3] = {};                     ///< The watch's pixel-pack buffer holds a read not yet taken.
+    GLuint   m_watchPbo[3] = {}; ///< The watch's three pixel-pack buffers (RGBA float, WatchSide^2).
+    int      m_watchDims[3][2] = {};                     ///< The size of the level each buffer's read took.
+    unsigned m_watchFrame = 0;                           ///< Frames counted for the watch's ring.
+    int      m_watchW = 0;                               ///< watchSample(): width.
+    int      m_watchH = 0;                               ///< watchSample(): height.
+    unsigned m_watchSeq = 0;                             ///< watchSeq()
+    float    m_watchRgb[WatchSide * WatchSide * 3] = {}; ///< watchSample(): the texels.
 
     // ---- Bloom ----
     GLuint m_texBloom[2] = { 0, 0 }; ///< Ping-pong bloom textures (quarter resolution).

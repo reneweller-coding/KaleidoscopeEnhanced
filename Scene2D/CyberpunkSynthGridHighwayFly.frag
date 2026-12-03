@@ -29,6 +29,7 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
@@ -100,7 +101,7 @@ float terrainHeight( vec2 p, float t, float hMult )
     float n3 = abs( sin( p.x * 3.2 + p.y * 2.5 ) ) * 0.25;
     // (03.12.2026: the frame follows the slow swell, V7d)
 
-    h = ( n1 + n2 + n3 ) * ( 1.2 + 1.5 * audioSwell ) * hMult * highway_mask;
+    h = ( n1 + n2 + n3 ) * ( 1.2 + 1.5 * audioBassSlow ) * hMult * highway_mask;
     return h;
 }
 

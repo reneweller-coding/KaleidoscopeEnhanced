@@ -29,6 +29,7 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
@@ -118,7 +119,7 @@ void main()
     // Only the amplitude is audio-driven -- the phase term stays untouched so
     // the ring echo cannot be remapped mid-flight by a sub-bass swell.
     float wave = sin( r * 28.0 - ring_time * 4.0 + ring_idx ) * ( 0.03 + 0.04 * audioSwell )
-                 * ( 1.0 + 0.6 * audioSwell );
+                 * ( 1.0 + 0.6 * audioBassSlow );
     p_fold += vec2( sin( p_fold.y * 15.0 ), cos( p_fold.x * 15.0 ) ) * wave;
 
     // Sampling image at chrono-delayed coordinates

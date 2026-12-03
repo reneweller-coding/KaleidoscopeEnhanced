@@ -66,6 +66,10 @@ public:
         bool calmPreset = false;  ///< The drawing preset is a calm one (its scenes fade at least timeSceneFadeMin:
                                   ///< Ambient, SpaceAmbient, Downtempo, Cinematic): the spectrum rises like the drum
                                   ///< envelopes, over ~0.14 s instead of ~0.045 s.
+        float drumLight = 1.f;    ///< The drums' light as the shaders get it: the preset's attribute drumLight times
+                                  ///< the user's ini key of the same name.  Scales kickVis .. downbeatVis (the result
+                               ///< stays within 0..1); the raw envelopes -- triggers, the scheduler -- are not touched.
+        float dropFlash = 1.f;    ///< The same for the drop (dropVis; preset attribute dropFlash).
         float trailDepth3D = 0.f; ///< Previous frame's "a 3D scene is up" blend (RenderPipeline::m_trailDepth3D) --
                                   ///< widens the virtual camera's safety zoom.
         float reactivity = 1.f;   ///< Global audio-motion master gain (RenderPipeline::M_Reactivity).
@@ -339,7 +343,7 @@ private:
     /** Peak-hold envelope of audio.onsetSnare (0..1, exponential release, tau 0.20 s). */
     float m_snareEnv = 0.f, m_snareSmooth = 0.f; ///< Slew-limited (7/s) snare onset; published as onsetSnare * gate.
     /** Peak-hold envelope of audio.onsetHat (0..1, exponential release, tau 0.14 s -- hats snap). */
-    float m_hatEnv = 0.f, m_hatSmooth = 0.f; ///< Slew-limited (8/s) hat onset; published as onsetHat * gate.
+    float m_hatEnv = 0.f, m_hatSmooth = 0.f;    ///< Slew-limited (8/s) hat onset; published as onsetHat * gate.
     float m_drumVis[7] = {}; ///< The drum envelopes and the drop through the shaders' stage (AudioFeatures::kickVis).
     float m_chromaVis[12] = {}; ///< The pitch classes through the shaders' stage (AudioFeatures::chromaVis).
     float m_drumGate = 1.f; ///< Share of the drum onsets (kick, snare, hat) published: 0.35 without a steady rhythm,
@@ -355,7 +359,10 @@ private:
     float m_valenceSmooth = -1.f; ///< ~1.5 s average of audio.valence, published as valence (-1: not yet seeded).
     float m_flatSmooth = -1.f;    ///< ~0.4 s average of audio.spectralFlatness, published as spectralFlatness (-1: not
                                   ///< yet seeded).
-    float m_chromaSlow[12] = {};             ///< ~1.2 s average of audio.chroma, published as chromaSlow.
+    float m_bandSlow[3] = { -1.f, -1.f, -1.f }; ///< ~1 s averages of the low, middle and high band (-1: not yet
+                                                ///< seeded).
+    float m_bandSlowShown[3] = {};              ///< The same, rising and falling at most 0.6 a second: bassSlow ...
+    float m_chromaSlow[12] = {};                ///< ~1.2 s average of audio.chroma, published as chromaSlow.
 
     // ---- colour-chase ----
     float m_chasePhase = 0.f;     ///< 0..1, the lamps' chase phase, gliding after m_chaseTarget.

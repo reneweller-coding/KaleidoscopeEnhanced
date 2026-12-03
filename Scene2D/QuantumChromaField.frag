@@ -35,6 +35,7 @@ uniform float audioPhase;    ///< Rotation phase driven by the music (integrated
 uniform float audioAdvance;  ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                              ///< backwards).
 uniform float audioSwell;    ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow; ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;    ///< Overall loudness, 0..1.
 uniform float audioKick;     ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid; ///< Spectral centroid (brightness of the sound), 0..1.
@@ -145,7 +146,7 @@ void main()
     {
         float theta = float( k ) * ( 6.2831853 / float( poles ) ) + t * 0.5;
         // (03.12.2026: the frame follows the slow swell, V7d)
-        float r = 0.9 + 0.3 * sin( t * 1.2 + float( k ) * 1.5 ) + 0.2 * audioSwell;
+        float r = 0.9 + 0.3 * sin( t * 1.2 + float( k ) * 1.5 ) + 0.2 * audioBassSlow;
         vec2  pole = vec2( cos( theta ), sin( theta ) ) * r;
 
         vec2  delta = z - pole;

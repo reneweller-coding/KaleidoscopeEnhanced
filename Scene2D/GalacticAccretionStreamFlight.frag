@@ -13,7 +13,7 @@
  *    audioAdvance -> drives continuous high-velocity helical plunge trajectory
  *    audioKick    -> flashes accretion disk reconnection bursts & jet shockwaves
  *    audioCentroid-> modulates synchrotron radiation frequency & plasma filament density
- *    audioSwell   -> expands accretion disk magnetic coil breathing
+ *    audioBassSlow   -> expands accretion disk magnetic coil breathing
  *    audioChromaHue-> steers the relativistic plasma spectrum
  *
  *  @author René Weller
@@ -30,6 +30,7 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
@@ -116,7 +117,7 @@ void main()
         float y_disk = p.y;
 
         // Thin Keplerian accretion disk in XZ plane
-        float disk_density = exp( -abs( y_disk ) * ( 12.0 - 4.0 * audioSwell ) ) * smoothstep( 0.4, 0.8, r_disk )
+        float disk_density = exp( -abs( y_disk ) * ( 12.0 - 4.0 * audioBassSlow ) ) * smoothstep( 0.4, 0.8, r_disk )
                              * smoothstep( 4.5, 1.5, r_disk );
 
         // Relativistic spiral arms in accretion disk

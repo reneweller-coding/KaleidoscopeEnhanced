@@ -13,7 +13,7 @@
  *    audioAdvance -> drives continuous deep lightning tree zoom trajectory
  *    audioKick    -> strikes violent high-voltage discharge arcs & flashes
  *    audioCentroid-> modulates streamer branching frequency & electrical spark density
- *    audioSwell   -> expands plasma tree voltage glow
+ *    audioBassSlow   -> expands plasma tree voltage glow
  *    audioChromaHue-> rotates the electrical discharge spectrum
  *
  *  @author René Weller
@@ -30,6 +30,7 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
@@ -192,7 +193,7 @@ void main()
     // corona swells on drones without lifting its peak.
     // (the corona on the swell: on the sub-bass it widened over the whole frame within a third of a second, and
     // after the inversion below the frame stood an even grey -- 63 flat frames on the catalogue bench, 03.12.2026)
-    float arc_glow = exp( -min_arc_dist * ( 130.0 + 60.0 * audioCentroid ) / ( 1.0 + 0.4 * audioSwell ) ) * glw;
+    float arc_glow = exp( -min_arc_dist * ( 130.0 + 60.0 * audioCentroid ) / ( 1.0 + 0.4 * audioBassSlow ) ) * glw;
     float core_spark = exp( -min_arc_dist * 500.0 );
 
     // Palette mixing

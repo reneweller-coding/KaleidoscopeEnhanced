@@ -12,18 +12,20 @@
 layout( location = 0 ) in vec3 inPos;    ///< Pos (vertex attribute).
 layout( location = 1 ) in vec3 inNormal; ///< Normal (vertex attribute).
 
-uniform mat4  projM;        ///< Projection matrix.
-uniform float eyeOff;       ///< Stereo eye offset (0 in mono).
-uniform float time;         ///< Seconds since this activation, plus a rolled start (see sceneTime).
-uniform float audioPhase;   ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                            ///< backwards).
-uniform float audioKick;    ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioBass;    ///< Bass band level, 0..1.
-uniform float audioMid;     ///< Mid band level, 0..1.
-uniform float audioHigh;    ///< High band level, 0..1.
-uniform float audioSwell;   ///< Slow loudness envelope, 0..1 (seconds).
-uniform vec2  resolution;   ///< Size of the render target in pixels (point sprites scale with it).
+uniform mat4  projM;         ///< Projection matrix.
+uniform float eyeOff;        ///< Stereo eye offset (0 in mono).
+uniform float time;          ///< Seconds since this activation, plus a rolled start (see sceneTime).
+uniform float audioPhase;    ///< Rotation phase driven by the music (integrated, never jumps).
+uniform float audioAdvance;  ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                             ///< backwards).
+uniform float audioKick;     ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioBass;     ///< Bass band level, 0..1.
+uniform float audioMid;      ///< Mid band level, 0..1.
+uniform float audioHigh;     ///< High band level, 0..1.
+uniform float audioSwell;    ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioHighSlow; ///< The high band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float audioBassSlow; ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform vec2  resolution;    ///< Size of the render target in pixels (point sprites scale with it).
 
 out vec3  vPos;     ///< Position (from the vertex stage).
 out float vEnergy;  ///< Energy (from the vertex stage).
@@ -73,7 +75,7 @@ void main()
 
     // Magnetic solenoid field curvature: helical Lorentz force trajectory
     float charge = ( seed > 0.5 ) ? 1.0 : -1.0;
-    float b_field = ( 1.5 + audioSwell * 2.0 ) * charge;
+    float b_field = ( 1.5 + audioBassSlow * 2.0 ) * charge;
 
     float r = t_collision * burst_speed;
     float helix_angle = phi + r * b_field;
@@ -99,5 +101,5 @@ void main()
     // centre integrates ~1/r overdraw — area, not gain, decides whether the
     // species colours survive (the old 32 px cap summed to pure white).
     // sprite sweep 2026-08-22: measured luma 0.031, area x4.6
-    gl_PointSize = ( clamp( ( 3.2 + 2.5 * vEnergy + audioSwell * 1.5 ) * ( 5.5 / vp.z ), 1.0, 20.0 ) ) * PointScale;
+    gl_PointSize = ( clamp( ( 3.2 + 2.5 * vEnergy + audioHighSlow * 1.5 ) * ( 5.5 / vp.z ), 1.0, 20.0 ) ) * PointScale;
 }

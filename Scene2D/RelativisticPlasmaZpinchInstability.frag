@@ -36,6 +36,7 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
@@ -118,7 +119,7 @@ void main()
     // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Plasma pinch core radius
-    float base_r = ( pinchRadiusP > 0.01 ? pinchRadiusP : 0.18 ) * ( 1.0 - 0.3 * audioSwell );
+    float base_r = ( pinchRadiusP > 0.01 ? pinchRadiusP : 0.18 ) * ( 1.0 - 0.3 * audioBassSlow );
     float pinch_r = base_r * ( 0.35 + 0.65 * sausage_necks );
 
     float r = abs( dx );

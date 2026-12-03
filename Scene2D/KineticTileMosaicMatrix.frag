@@ -23,6 +23,7 @@ uniform float audioPhase;        ///< Rotation phase driven by the music (integr
 uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                                  ///< backwards).
 uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;     ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;        ///< Overall loudness, 0..1.
 uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;     ///< Spectral centroid (brightness of the sound), 0..1.
@@ -112,7 +113,8 @@ void main()
     float wave_x = sin( tile_id.x * 0.3 + t * 3.0 );
     float wave_y = cos( tile_id.y * 0.3 - t * 2.5 );
     // (03.12.2026: the frame follows the slow swell, V7d)
-    float height = ( tile_lum * 1.5 + band_val * 2.0 + ( wave_x + wave_y ) * 0.4 ) * dpt * ( 0.8 + 0.6 * audioSwell );
+    float height = ( tile_lum * 1.5 + band_val * 2.0 + ( wave_x + wave_y ) * 0.4 ) * dpt
+                   * ( 0.8 + 0.6 * audioBassSlow );
 
     // Mechanical tile flip / tilt angle
     float flip_wave = sin( dot( tile_id, vec2( 0.5, 0.8 ) ) * 0.4 - time * 6.0 );

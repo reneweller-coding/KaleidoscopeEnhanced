@@ -14,7 +14,7 @@
  * Knobs: pairP (how many pairs), pointP (how many points per ring), hueP.
 //@params pairP pointP
 //@light
-//@audio audioBass audioSwell
+//@audio audioBass audioSwell audioBassSlow
 //@body
 void main()
 {
@@ -23,7 +23,7 @@ void main()
     float pairs = floor(3.0 + 1.0 * clamp(pairP, 0.0, 1.0));
     float M = floor(24.0 + 12.0 * clamp(pointP, 0.0, 1.0));
     float ph = 0.25 * sceneTime + 1.0 * audioAdvance;
-    float R0 = 0.4 + 0.1 * clamp(audioSwell, 0.0, 1.0);
+    float R0 = 0.4 + 0.1 * clamp(audioBassSlow, 0.0, 1.0);
     float glow = 0.7 + 0.6 * clamp(audioSwell, 0.0, 1.0);
     vec3 col = famCol(fh, 0.45) * 0.012;
     for (int k = 0; k < 4; ++k) {

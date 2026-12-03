@@ -36,6 +36,7 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
@@ -141,7 +142,7 @@ void main()
     // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Conical Rosensweig spike height profile: z(r) ~ exp(-r * sharpness)
-    float k_sharp = ( sharpnessP > 0.01 ? sharpnessP : 2.5 ) * ( 1.0 + 0.4 * audioSwell );
+    float k_sharp = ( sharpnessP > 0.01 ? sharpnessP : 2.5 ) * ( 1.0 + 0.4 * audioBassSlow );
     float spike_height = exp( -min_dist * k_sharp );
 
     // Spike tip specular highlight (oily surfactant sheen)

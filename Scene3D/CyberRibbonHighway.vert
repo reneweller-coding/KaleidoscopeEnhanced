@@ -155,7 +155,9 @@ void main()
 
     // Highway neon pulse packets traveling down the lanes
     float pulse = fract( z_abs * 0.05 - time * 3.0 * spd - ri * 0.1 );
-    float pulse_glow = exp( -pulse * 6.0 ) * 2.0;
+    // (the front rises over a tenth of the pulse: where fract() wraps it stood at full from nothing -- found with
+    // QuantumHallEdgeCurrents on the bench with the event piece, 03.12.2026)
+    float pulse_glow = exp( -pulse * 6.0 ) * 2.0 * smoothstep( 0.0, 0.1, pulse );
 
     // Color gradient across ribbons: Cyberpunk teal, neon magenta, electric yellow
     vec3 ribbon_col = imgPalette( ( ri * 0.6 + time ) * 0.159 ) * 1.5;

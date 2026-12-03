@@ -15,7 +15,7 @@
  *    audioAdvance -> drives continuous chemical reaction wave propagation & spiral rotation
  *    audioKick    -> initiates new spiral wave tip singularities & wavefront shockwaves
  *    audioCentroid-> modulates diffusion rate & fine wave curvature resolution
- *    audioSwell   -> expands spiral wave core breathing scale
+ *    audioBassSlow   -> expands spiral wave core breathing scale
  *    audioChromaHue-> rotates the excitable medium chemical reagent spectrum
  *
  *  @author René Weller
@@ -32,6 +32,7 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
@@ -133,7 +134,7 @@ void main()
         // constellation outward without touching its rotation phase.
         // (the cores' size on the swell, V7d: on the sub-bass every core swelled by a third with a note -- the
         // catalogue bench, 03.12.2026)
-        float r_center = ( 0.35 + 0.15 * sin( t * 0.4 + kf ) ) * ( 1.0 + 0.38 * audioSwell );
+        float r_center = ( 0.35 + 0.15 * sin( t * 0.4 + kf ) ) * ( 1.0 + 0.38 * audioBassSlow );
         vec2  c_pos = vec2( cos( a_center ), sin( a_center ) ) * r_center;
 
         float dir = ( k % 2 == 0 ) ? 1.0 : -1.0;

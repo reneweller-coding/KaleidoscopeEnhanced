@@ -14,7 +14,7 @@
  *    audioAdvance -> drives continuous complex plane zoom & spire navigation
  *    audioKick    -> flashes Collatz parity branch singularity nodes
  *    audioCentroid-> sharpens transcendental cosine needle oscillations
- *    audioSwell   -> expands branch needle thickness breathing
+ *    audioBassSlow   -> expands branch needle thickness breathing
  *    audioChromaHue-> rotates the spiky needle forest spectrum
  *
  *  @author René Weller
@@ -33,6 +33,7 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
 uniform float sceneAdvance;   ///< The music's advance since this scene was activated (integrated, never jumps).
 uniform float sceneTime;      ///< Seconds since this scene was activated.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
@@ -204,7 +205,7 @@ void main()
     // Sub-bass divides the falloff constant rather than adding light: a smaller
     // exponent widens the trap band each needle occupies, so the filigree
     // breathes THICKER on drones without raising its peak brightness.
-    float needle_glow = exp( -trap * ( 20.0 + 10.0 * audioCentroid ) * ndl / ( 1.0 + 0.45 * audioSwell ) ) * glw;
+    float needle_glow = exp( -trap * ( 20.0 + 10.0 * audioCentroid ) * ndl / ( 1.0 + 0.45 * audioBassSlow ) ) * glw;
     if ( !escaped )
         needle_glow *= 0.15;
     // The interior was one flat colour field (iter_count pinned at 24 makes

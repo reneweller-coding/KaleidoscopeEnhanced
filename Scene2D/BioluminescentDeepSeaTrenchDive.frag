@@ -14,7 +14,7 @@
  *    audioAdvance -> drives continuous vertical plunge velocity into the trench
  *    audioKick    -> flashes hydrothermal chimney vent eruption cores & coral bio-bursts
  *    audioCentroid-> sharpens rock wall normal textures & glowing coral tentacles
- *    audioSwell   -> expands abyss trench canyon width breathing
+ *    audioBassSlow   -> expands abyss trench canyon width breathing
  *    audioChromaHue-> rotates the deep ocean cyan / indigo / emerald spectrum
  *
  *  @author René Weller
@@ -31,6 +31,7 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.

@@ -33,6 +33,7 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
@@ -202,7 +203,7 @@ void main()
         // (03.12.2026: the frame follows the slow swell, V7d)
 
         // Tornado funnel profile: r(y) narrows near base, flares at top
-        float funnel_r = ( 0.25 + 0.35 * pow( max( y + 1.0, 0.0 ), 1.2 ) ) * trn + 0.1 * audioSwell;
+        float funnel_r = ( 0.25 + 0.35 * pow( max( y + 1.0, 0.0 ), 1.2 ) ) * trn + 0.1 * audioBassSlow;
 
         // Upward vortex motion: the noise is sampled in a frame that twists with the height and turns with time --
         // the same swirl as theta * 2 + y * 2 - t * 6, without the angle's cut (17.10.2026: the noise of atan()

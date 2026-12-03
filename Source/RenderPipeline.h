@@ -40,6 +40,7 @@
 #include "ComputeFX.h"
 #include "GpuSims.h"
 #include "PictureGuard.h"
+#include "ContinuityWatch.h"
 #include "PhotoDepth.h"
 #include "PresentPass.h"
 #include "SceneScheduler.h"
@@ -366,6 +367,24 @@ public:
     {
         m_modAmount = amount < 0.f ? 0.f : ( amount > 2.f ? 2.f : amount );
         m_modRate = rate < 0.1f ? 0.1f : ( rate > 3.f ? 3.f : rate );
+    }
+    /**  The preset's light on the music's events (preset attributes drumLight, dropFlash, stopDim; 1 each where a
+     * preset does not say): how much of the drums' envelopes the shaders get (AudioConditioner::Context::drumLight),
+     * how strong the drop is for them and how strong the flashback that comes with it, and how far the picture dims at
+     * a stop of the music.  0 switches the one off.
+     *
+     * @param drums  The drums' light: 0 none, 1 as the scenes are written, up to 2. (in)
+     * @param drop   The drop's light and its flashback: 0 none, 1 normal, up to 2. (in)
+     * @param stop   The dim at a stop: 0 none, 1 a quarter of the light, up to 2 (a half). (in)
+     *
+     * @warning
+     *   Changes m_drumLight, m_dropFlash, m_stopDim.
+     **/
+    void setEventLight( float drums, float drop, float stop )
+    {
+        m_drumLight = drums < 0.f ? 0.f : ( drums > 2.f ? 2.f : drums );
+        m_dropFlash = drop < 0.f ? 0.f : ( drop > 2.f ? 2.f : drop );
+        m_stopDim = stop < 0.f ? 0.f : ( stop > 2.f ? 2.f : stop );
     }
     /**  The walking chain labs' share of the screen time (preset attribute labShare); see
      * SceneScheduler::setLabShare().
@@ -751,6 +770,27 @@ public:
      * @param on  On or off. (in)
      **/
     static void setPictureGuard( bool on ) { M_PictureGuard = on; }
+    /**  What the continuity watch does in a run, from its inputs (watchMode() passes this run's; the self test its
+     * own): 0 off, 1 it counts into kaleidoscope_watch.tsv, 2 it logs each scene's line to stderr as well.
+     *
+     * @param env       KALEIDO_WATCH as given (0/off, 1/on, log; anything else: the setting). (in)
+     * @param setting   The ini key continuityWatch. (in)
+     * @param scripted  Whether this is a scripted run (a snapshot, a sweep, an export): off unless the env asks. (in)
+     *
+     * @return
+     *   The mode.
+     **/
+    static int watchModeFor( const QByteArray &env, bool setting, bool scripted )
+    {
+        const QByteArray e = env.trimmed().toLower();
+        if ( e == "0" || e == "off" )
+            return 0;
+        if ( e == "log" )
+            return 2;
+        if ( e == "1" || e == "on" )
+            return 1;
+        return setting && !scripted ? 1 : 0;
+    }
     /**  Whether the modulation is on (Modulation.h; ini modulation, default on).
      *
      * @return
@@ -1969,6 +2009,27 @@ private:
      * @param acts  Whether it is carried out (mode 1), not only watched. (in)
      **/
     void noteGuard( PictureGuard::ActionE a, bool acts );
+    /**  Feeds the continuity watch (ContinuityWatch.h) with the present pass's picture of the scene on screen, and
+     * writes the scene's line when it leaves: the bench's measures -- jumps, flat frames, flicker -- from the running
+     * show.  Nothing is judged in a fade, in the first three seconds after it, in a held or a darkened picture.
+     *
+     * @param audio   This frame's raw features (the stop of the music holds the picture). (in)
+     * @param dtWall  Wall-clock seconds of this frame (the frame step in an export). (in)
+     *
+     * @warning
+     *   Changes m_watch, m_watchSeq, m_watchDt, m_watchSolo, m_watchScene.
+     **/
+    void updateWatch( const AudioFeatures &audio, float dtWall );
+    /**  Writes what the watch found in the scene that leaves (a line in kaleidoscope_watch.tsv beside the settings
+     * file: time, preset, scene, seconds judged, jumps, flat frames, flicker frames, the worst jump) -- if it was
+     * judged for five seconds or more -- and starts the count for the next.
+     *
+     * @param log  Whether the line goes to stderr as well (KALEIDO_WATCH=log). (in)
+     *
+     * @warning
+     *   Changes m_watch.
+     **/
+    void flushWatch( bool log );
     /**  Fills the scheduler tick and runs the scene half of it (the combine half, tickFx(), must stay after the
      * effect passes -- it needs m_trueStereoHold).
      *
@@ -2226,18 +2287,26 @@ private:
     float m_simDropPulse = 0.f;  ///< simulatedDropPulse().
 
     // The picture guard (PictureGuard.h, docs/PLAN_2026-11-26.md W1) and the latency calibration ring (Z1).
-    PictureGuard m_guard;            ///< Detection and stages for this pipeline (updateGuard()).
-    unsigned     m_guardSeq = 0;     ///< The present pass's guard sample last fed to m_guard.
-    float        m_guardDt = 0.f;    ///< Wall seconds since the last sample was fed.
-    float        m_guardSolo = 0.f;  ///< Wall seconds the scene on screen has stood alone (0 during a fade).
-    float        m_guardLogT = 0.f;  ///< KALEIDO_GUARD_LOG: seconds since the last sample line.
-    double       m_guardWall = 0.0;  ///< Wall seconds painted -- in an export the video's time -- for the log lines.
-    QString      m_photoActPath;     ///< The photo on screen (m_actTex), as far as known.
-    QString      m_photoNextPath;    ///< The photo uploaded into m_nextTex.
-    float        m_calibPhase = 0.f; ///< calibState(): the last conditioned beat phase.
-    float        m_modAmount = 1.f;  ///< The preset's amount of modulation (setModulation()).
-    float        m_modRate = 1.f;    ///< The preset's speed of modulation (setModulation()).
-    float        m_calibKick = 0.f;  ///< calibState(): the last conditioned kick.
+    PictureGuard    m_guard;            ///< Detection and stages for this pipeline (updateGuard()).
+    ContinuityWatch m_watch;            ///< Jumps, flat frames and flicker of the scene on screen (updateWatch()).
+    unsigned        m_watchSeq = 0;     ///< The present pass's watch sample last fed to m_watch.
+    float           m_watchDt = 0.f;    ///< Wall seconds since the last sample was fed.
+    float           m_watchSolo = 0.f;  ///< Wall seconds the scene on screen has stood alone (0 during a fade).
+    QByteArray      m_watchScene;       ///< The scene the watch is counting for (its fragment file).
+    unsigned        m_guardSeq = 0;     ///< The present pass's guard sample last fed to m_guard.
+    float           m_guardDt = 0.f;    ///< Wall seconds since the last sample was fed.
+    float           m_guardSolo = 0.f;  ///< Wall seconds the scene on screen has stood alone (0 during a fade).
+    float           m_guardLogT = 0.f;  ///< KALEIDO_GUARD_LOG: seconds since the last sample line.
+    double          m_guardWall = 0.0;  ///< Wall seconds painted -- in an export the video's time -- for the log lines.
+    QString         m_photoActPath;     ///< The photo on screen (m_actTex), as far as known.
+    QString         m_photoNextPath;    ///< The photo uploaded into m_nextTex.
+    float           m_calibPhase = 0.f; ///< calibState(): the last conditioned beat phase.
+    float           m_modAmount = 1.f;  ///< The preset's amount of modulation (setModulation()).
+    float           m_modRate = 1.f;    ///< The preset's speed of modulation (setModulation()).
+    float           m_drumLight = 1.f;  ///< The preset's light on the drums (setEventLight()).
+    float           m_dropFlash = 1.f;  ///< The preset's light on the drop and its flashback (setEventLight()).
+    float           m_stopDim = 1.f;    ///< The preset's dim at a stop of the music (setEventLight()).
+    float           m_calibKick = 0.f;  ///< calibState(): the last conditioned kick.
     // Audio-Konditionierung (Envelopes, Slews, integrierte Phasen, Beat-PLL,
     // virtuelle Kamera, Zeit-Regie): komplett in AudioConditioner gekapselt.
     AudioConditioner m_audioConditioner; ///< Turns each frame's raw AudioFeatures into the anti-flicker copy +
@@ -2255,6 +2324,9 @@ private:
     static bool  M_StrictLight;      ///< Strict light protection (ini lightProtectionStrict).
     static bool  M_HdrBuffers;       ///< The setting hdrBuffers: 16-bit intermediates from the next start.
     static bool  M_PictureGuard;     ///< The picture guard (ini pictureGuard; pictureGuard()).
+    static bool  M_ContinuityWatch;  ///< The continuity watch (ini continuityWatch, default on; watchModeFor()).
+    static float M_DrumLight;        ///< The user's light on the drums (ini drumLight, 0..2, default 1): times the
+                                     ///< preset's (setEventLight()).
     static float M_LatencyLead;      ///< latency in seconds (default 0.05): > 0 phase lead, < 0 delay of all features.
     static bool  M_Blackout; ///< VJ blackout target (smoothed per instance) — actual fade is smoothed in PresentPass.
     static bool  M_RestDim;          ///< The rest mode's blackout target (setRestDim()).

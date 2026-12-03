@@ -42,6 +42,7 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
@@ -103,7 +104,7 @@ void main()
 
     // Rayleigh-Bénard convection vorticity rolls: psi(x, y) = sin(k_x * x) * sin(k_y * y)
     float roll_x = sin( p.x + sin( p.y * 2.0 + t ) * 0.6 );
-    float roll_y = cos( p.y - t * 1.4 ) * ( 0.8 + 0.3 * audioSwell );
+    float roll_y = cos( p.y - t * 1.4 ) * ( 0.8 + 0.3 * audioBassSlow );
     float convection_stream = roll_x * roll_y;
 
     // Secondary boundary-layer fingering, so the cell field keeps structure

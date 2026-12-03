@@ -382,6 +382,11 @@ void Configuration::readConfiguration( const QString &filenameIn )
     // The modulation's character (Modulation.h): how much and how fast the scenes' knobs and constants move.
     m_renderPipeline->setModulation( doc_elem.attribute( "modAmount", "1" ).toFloat(),
                                      doc_elem.attribute( "modRate", "1" ).toFloat() );
+    // The light on the music's events (docs/engine-internals.md (90)): how much of the drums the shaders' light gets,
+    // how strong the drop and its flashback are, how far the picture dims at a stop.  1 each where a preset is silent.
+    m_renderPipeline->setEventLight( doc_elem.attribute( "drumLight", "1" ).toFloat(),
+                                     doc_elem.attribute( "dropFlash", "1" ).toFloat(),
+                                     doc_elem.attribute( "stopDim", "1" ).toFloat() );
 
     // Optional share of the screen time for the walking chain labs (0..1; the
     // genre presets ask for 20..50 %).  With it the labs come when the

@@ -14,7 +14,7 @@
  *    audioAdvance -> surges the forward plunge along the axon on top of a steady flight
  *    audioKick    -> flashes synaptic neurotransmitter bursts & triggers action potential
  *    audioCentroid-> tightens the axon halo around rays that miss the arborization
- *    audioSwell   -> expands soma neuron cell body diameter breathing
+ *    audioBassSlow   -> expands soma neuron cell body diameter breathing
  *    audioSwell   -> field of view of the dive
  *    audioLevel   -> brightness of the neuropil behind the branches
  *    audioChromaHue-> rotates the bioluminescent neural bio-fluorescence spectrum
@@ -33,6 +33,7 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
@@ -140,7 +141,7 @@ float mapNeural( vec3 p, float t, float brMod, out float synapseNode )
         // camera for nearly every ray -- a flat wash instead of branching
         // dendrites.
         // the branches breathe on the swell (on the sub-bass, until 02.12.2026, they wobbled with every note)
-        float d_branch = ( length( q.xy ) - 0.05 * ( 1.0 + 0.2 * sin( audioSwell ) ) ) / dend_scale;
+        float d_branch = ( length( q.xy ) - 0.05 * ( 1.0 + 0.2 * sin( audioBassSlow ) ) ) / dend_scale;
         d = min( d, d_branch );
 
         synapseNode += exp( -length( q ) * 8.0 );

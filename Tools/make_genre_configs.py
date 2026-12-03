@@ -102,6 +102,20 @@ SCENE_FADE_MIN = {
     "Downtempo": 6,
 }
 
+# The light on the music's events per genre (docs/engine-internals.md (90)), written as drumLight, dropFlash and
+# stopDim: how much of the drum envelopes the shaders' light gets (1: as the scenes are written), how strong the drop
+# and the flashback that comes with it are, and how far the picture dims at a stop of the music (1: a quarter).
+# The calm genres pulse half as much and know neither a flashback nor a dim -- what the detector takes for a drop in
+# an ambient piece is a swell.  The genres not named keep 1 / 1 / 1.  The user's ini key drumLight multiplies the
+# first for every preset.
+EVENT_LIGHT = {
+    "Ambient": (0.5, 0.0, 0.0),
+    "SpaceAmbient": (0.5, 0.0, 0.0),
+    "Cinematic": (0.6, 0.5, 0.5),
+    "Downtempo": (0.7, 0.5, 0.5),
+    "Noir": (0.8, 1.0, 1.0),
+}
+
 # The modulation's character per genre (Modulation.h, docs/engine-internals.md (74)), written as modAmount and modRate:
 # how much of their range the scenes' free knobs and constants move (1 normal; up to 2) and how fast the modulators
 # run (1 normal).  The calm genres move little and slowly, the wild ones more and faster; Cinematic keeps the photo
@@ -574,6 +588,8 @@ for entry in GENRES:
         tim += ' buildUp="new"'
     if name in MODULATION:
         tim += ' modAmount="%.2f" modRate="%.2f"' % MODULATION[name]
+    if name in EVENT_LIGHT:
+        tim += ' drumLight="%.2f" dropFlash="%.2f" stopDim="%.2f"' % EVENT_LIGHT[name]
     out = ['<?xml version="1.0" encoding="utf-8" ?>',
            '<configuration ImageDirectory="%s" ConfigurationName="%s"%s%s >'
            % (IMAGE_DIR, name, hid, tim),

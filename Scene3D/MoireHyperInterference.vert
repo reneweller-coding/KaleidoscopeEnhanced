@@ -26,6 +26,7 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioHigh;      ///< High band level, 0..1.
 
@@ -122,7 +123,7 @@ void main()
     // Moiré superlattice beat frequency
     float moire = g1 * g2;
     // (03.12.2026: the frame follows the slow swell, V7d)
-    float y = moire * 1.8 * dpt * ( 1.0 + 0.3 * audioSwell );
+    float y = moire * 1.8 * dpt * ( 1.0 + 0.3 * audioBassSlow );
     // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Kick elevation

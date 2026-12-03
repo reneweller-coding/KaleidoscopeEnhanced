@@ -34,6 +34,7 @@ uniform float audioPhase;    ///< Rotation phase driven by the music (integrated
 uniform float audioAdvance;  ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                              ///< backwards).
 uniform float audioSwell;    ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow; ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;    ///< Overall loudness, 0..1.
 uniform float audioKick;     ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid; ///< Spectral centroid (brightness of the sound), 0..1.
@@ -147,8 +148,8 @@ void main()
     float t = time * 0.3 * spn + audioAdvance * 0.15;
 
     // Kerr black hole parameters
-    float rs = 0.22 * ( 1.0 + 0.3 * audioSwell ); // Event horizon radius
-    float r_ergo = rs * 1.6;                      // Ergosphere radius
+    float rs = 0.22 * ( 1.0 + 0.3 * audioBassSlow ); // Event horizon radius
+    float r_ergo = rs * 1.6;                         // Ergosphere radius
 
     // Gravitational lensing curvature
     float deflection = rs / max( r - rs * 0.7, 0.015 );

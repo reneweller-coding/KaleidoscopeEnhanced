@@ -466,6 +466,25 @@ audioBarPhase, audioBeatPhase. Die schnellen Signale treiben LICHT und FARBE
 ein Panel), nie den Blickpunkt. Kein Kamera-Schwanken, auch kein kleines.
 Pruefen: `grep -n "p -= \|p += \|zoom.*audio\|radius.*audio\|vp\.z.*audio" Scene2D/*.frag Scene3D/*.vert`.
 
+**Drei langsame Baender (seit 03.12.2026): `audioBassSlow`, `audioMidSlow`, `audioHighSlow`** -- die Baender ueber
+etwa eine Sekunde, nie schneller als 0,6 je Sekunde (wie der Swell), in Formeln `bassSlow`, `midSlow`, `highSlow`.
+
+```glsl
+float bubble_r = 0.28 * ( 1.0 + 0.3 * audioBass );        // FALSCH - die Blase springt mit jedem Basston
+float bubble_r = 0.28 * ( 1.0 + 0.3 * audioSwell );       // erlaubt - aber so atmen ALLE Szenen gleich
+float bubble_r = 0.28 * ( 1.0 + 0.3 * audioBassSlow );    // richtig - ein DING im Bild auf seinem eigenen Band
+float tunnel_r = 1.4 * ( 1.0 + 0.2 * audioBassSlow );     // FALSCH - der Tunnel ist der Bildrahmen: audioSwell
+```
+
+- **Dinge IM Bild** (Radius einer Blase, Hoehe von Spitzen, Dicke eines Fadens, Amplitude einer Welle, Groesse eines
+  Kerns) nehmen das langsame Band, das zu ihnen passt. Mit dem Swell allein atmeten nach den Runden vom 02./03.12.
+  einige hundert Szenen im selben Takt.
+- **Der Bildrahmen** (Tunnel- und Schlundradius, Gesamtmassstab eines Musters oder Fraktals, Kuppel, Faltzentrum,
+  alles, was die Koordinaten des ganzen Bildes skaliert oder verbiegt) bleibt auf `audioSwell`. Ein langsames Band
+  bewegt sich staendig mit der Musik; der Swell nur, wenn sie anschwillt -- und der Rahmen ist Renes Horizont.
+- Eine **Wellenzahl oder Frequenz** gehoert auf keines von beiden ueber einen weiten Bereich (Wellenzahl x Ort =
+  Phase, V7n).
+
 Der Host selbst hatte eine virtuelle Kamera (Downbeat-Punch, Kick-Shake,
 Bar-Schwanken, Gate-Weave, Drop-Rewind, Bass-Schockwelle, Trail-Beat-Warp);
 seit 03.09. schaltet der Settings-Schluessel `calmMotion` (Default an) all das
@@ -877,6 +896,27 @@ vec3  c = mix( thread( i, 3.0 + floor( rs ) ), thread( i, 4.0 + floor( rs ) ), w
   `gen.py X` verloren; `python Tools/check_scenegen_drift.py` (CI) vergleicht die Logik. Neu erzeugen bringt
   unbenutzte Helfer (famExpose, stCarry ...) zurueck, die der Baum nicht hat -- dann den Shader von Hand nachziehen.
 
+
+### V7o — Werkzeuge seit dem Abend des 03.12.2026
+
+- **Pruefstueck statt Zufall**: `python Tools/jump_screen.py <Lauf> --events --scenes ...` spielt eine Schleife von
+  18,75 s mit Drop, Kick allein, Musikstopp samt Wiedereinsatz, Tonart- und Abschnittswechsel und Breakdown
+  (`Tools/make_event_wav.py`) und gibt den Presets einen Fotowechsel alle neun Sekunden: jede Szene sieht in ihrem
+  Fenster jedes Ereignis. Die Zeile `chunk N: D drops and S stops in W windows` sagt, ob die Analyse sie gefunden hat.
+- **Kacheln**: Spalte `tiles` (`--report --tiles`, Streifen `tile_<Szene>.png` mit rotem Rahmen): eine von 8 x 6
+  Kacheln blinkt an Ort und Stelle, das ganze Bild nicht -- Punkte, die von Bild zu Bild die Farbe wechseln
+  (Vortex), ein Licht, das fuer ein Bild aufpoppt (NebulaShipyard). Was nur durchfliegt, zaehlt nicht.
+- **Live-Messung**: die App zaehlt dieselben drei Dinge (Sprung, flaches Bild, Flackern) im laufenden Betrieb je
+  Szene in `kaleidoscope_watch.tsv`; `python Tools/watch_report.py` listet die Auffaelligsten je Minute.
+  `KALEIDO_WATCH=log` schreibt die Zeile je Szene auch ins Log (der Pruefstand setzt das: `WATCH scene=...`).
+- **Schwache Szenen**: `python Tools/weak_scenes.py <Lauf> ...` listet aus den gespeicherten Messreihen eines Laufs
+  die dunklen, leeren und stehenden Szenen (`docs/weak-scenes.md`).
+- **Generator**: `gen.py` laesst weg, was eine Szene nie aufruft (die Shader im Baum sind seitdem genau die
+  Ausgabe des Generators: 35,5 MB -> 14,2 MB). Eine Generator-Szene aendert man in `Tools/scenegen/src/X.glsl`
+  und baut sie mit `python Tools/scenegen/gen.py X`; `check_scenegen_drift.py` vergleicht jetzt auch die
+  Schreibweise der Namen.
+- **Trommellicht je Preset**: `drumLight`, `dropFlash`, `stopDim` am `<configuration>` (README); im Shader bleibt
+  das Trommellicht bei hoechstens 40 % -- der Regler skaliert die Huellkurven davor.
 
 ### V8 — Registrierung
 

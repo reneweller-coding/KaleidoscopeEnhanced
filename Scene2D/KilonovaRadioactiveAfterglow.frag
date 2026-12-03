@@ -36,6 +36,7 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
@@ -123,7 +124,7 @@ void main()
         amp *= 0.5;
     }
 
-    float ejecta_dist = r + turb * 0.12 * ( 0.8 + 0.5 * audioSwell );
+    float ejecta_dist = r + turb * 0.12 * ( 0.8 + 0.5 * audioBassSlow );
 
     // Core radioactive engine (thermal glow)
     float core_radius = 0.15 * ( coreP > 0.01 ? coreP : 1.0 ) * ( 1.0 + 0.3 * audioSubBass );

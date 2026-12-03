@@ -341,6 +341,24 @@ up to you. Each action is one log line (`GUARD photo dark scene=...`), which
 `KALEIDO_GUARD_LOG=1` adds a line a second with what it sees, and
 `Tools/guard_run.py` runs it over hours of music as video exports.
 
+**Continuity watch.** On by default (`continuityWatch=false` in the ini switches
+it off). While the show runs it measures the scene on screen the way the review
+bench does -- a small copy of the picture, thirty times a second -- and counts
+three things: a *jump* (the picture changes far more from one frame to the next
+than in the second around it), a *flat frame* (it collapses to one colour for a
+moment: the camera inside a wall) and *flicker* (a frame's colour unlike both its
+neighbours'). It changes nothing in the show. When a scene leaves, one line goes
+to `kaleidoscope_watch.tsv` beside the settings file: when, the preset, the scene,
+the seconds judged and what was found. `python Tools/watch_report.py` adds them
+up per scene and lists the ones with the most findings a minute -- after a few
+evenings that is a list of the scenes that are not smooth with *your* music,
+including what happens only at a drop, a stop or a change of photo, which no
+twenty-second test meets by plan. Nothing is counted during a scene fade, the
+three seconds after it, a blackout, a freeze, a pin or a stop of the music.
+`KALEIDO_WATCH=1` switches it on in scripted runs and exports too,
+`KALEIDO_WATCH=log` also prints each scene's line (`WATCH scene=...`),
+`KALEIDO_WATCH=0` keeps it off. Details: docs/engine-internals.md, section (90).
+
 **Latency: the picture and the sound you hear.** The loopback hears the music
 the moment the program hands it to the sound card; Bluetooth headphones play it
 150-250 ms later, a television 50-150 ms. `latencyLead` (keys `;` and `'`, the
@@ -714,6 +732,31 @@ it; the moving constants follow at the next start. `modulation=false` in `kaleid
 `modAmount=0.5` halves it (up to 2); `KALEIDO_MOD=0` or `=<amount>` does the same for one run, `KALEIDO_MOD_LOG=1` logs each scene's wiring (`MOD ...`
 lines). Comparison runs with a frozen clock never modulate. The shaders with moving numbers are written to
 `cache\modsrc` on their first use. Details: docs/engine-internals.md, section (74).
+
+### How strongly the picture answers the drums, the drop and a stop
+
+Three attributes on a preset's `<configuration>` say how much light the music's
+events get; each is 1 where a preset does not name it:
+
+| attribute | what it scales | 0 | 1 |
+|---|---|---|---|
+| `drumLight` | the kick, snare, hi-hat, beat and onset envelopes as the shaders' light gets them (up to 2) | no pulse on the drums | as the scenes are written |
+| `dropFlash` | the drop for the shaders, and the flashback of the picture that comes with it | none | as before |
+| `stopDim` | how far the picture dims while the music holds its breath | no dim (the picture still holds) | a quarter |
+
+The calm genre presets ship quieter: Ambient and SpaceAmbient `drumLight="0.5"`
+with no flashback and no dim, Cinematic 0.6 and Downtempo 0.7 with half of
+both, Noir 0.8 (`Tools/make_genre_configs.py`, `EVENT_LIGHT`). For all presets at
+once there is `drumLight=<0..2>` in `kaleidoscope_settings.ini` (it multiplies
+each preset's value) and `KALEIDO_DRUM_LIGHT=<factor>` for one run. The raw
+envelopes -- what triggers a scene change or a simulation -- are not touched;
+only what the picture's light follows.
+
+For shader authors there are three slow signals beside `audioSwell`:
+`audioBassSlow`, `audioMidSlow` and `audioHighSlow` (in formulas `bassSlow`,
+`midSlow`, `highSlow`) -- the bands over about a second, never faster than
+0.6 a second. Things *in* the picture may be shaped by them; the frame itself
+(a tunnel's radius, the whole pattern's scale) stays on the swell.
 
 ---
 

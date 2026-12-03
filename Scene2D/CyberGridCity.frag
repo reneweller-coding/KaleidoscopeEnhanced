@@ -35,6 +35,7 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
@@ -226,7 +227,7 @@ void main()
 
         float h_seed = hash21( cell_id );
         // (03.12.2026: the frame follows the slow swell, V7d)
-        float b_height = ( 1.5 + 5.0 * pow( h_seed, 2.5 ) + audioSwell * 1.5 * step( 0.85, h_seed ) ) * street_mask;
+        float b_height = ( 1.5 + 5.0 * pow( h_seed, 2.5 ) + audioBassSlow * 1.5 * step( 0.85, h_seed ) ) * street_mask;
         float b_width = cell_w * 0.38 * ( 0.6 + 0.4 * hash21( cell_id + 17.1 ) );
 
         vec3  b_center = vec3( 0.0, b_height * 0.5, 0.0 );

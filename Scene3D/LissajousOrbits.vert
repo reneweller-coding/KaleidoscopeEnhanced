@@ -33,6 +33,7 @@ uniform vec2  resolution; ///< Size of the render target in pixels.
 uniform float audioAdvance;       ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                                   ///< backwards).
 uniform float     audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float     audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float     audioBass;      ///< Bass band level, 0..1.
 uniform float     audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform sampler2D tex0;           ///< The current photo.

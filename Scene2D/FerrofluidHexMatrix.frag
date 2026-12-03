@@ -23,6 +23,8 @@ uniform float audioPhase;        ///< Rotation phase driven by the music (integr
 uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                                  ///< backwards).
 uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioMidSlow;      ///< The middle band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float audioBassSlow;     ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;        ///< Overall loudness, 0..1.
 uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;     ///< Spectral centroid (brightness of the sound), 0..1.
@@ -138,7 +140,7 @@ float mapFerrofluid( vec3 p, float spk, float visc )
     // Rosensweig cone shape
     float local_r = length( local_pos );
     // (03.12.2026: the frame follows the slow swell, V7d)
-    float spike_height = ( 0.6 + 1.2 * band_energy + 0.8 * audioSwell ) * spk;
+    float spike_height = ( 0.6 + 1.2 * band_energy + 0.8 * audioBassSlow ) * spk;
     // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Kick geyser pulse
@@ -149,7 +151,7 @@ float mapFerrofluid( vec3 p, float spk, float visc )
     // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Fluid base ripples
-    float ripple = sin( r * 8.0 - time * 4.0 ) * 0.06 * ( 0.5 + 0.5 * audioSwell );
+    float ripple = sin( r * 8.0 - time * 4.0 ) * 0.06 * ( 0.5 + 0.5 * audioMidSlow );
 
     float height = cone + ripple - 0.4;
     return p.y - height;

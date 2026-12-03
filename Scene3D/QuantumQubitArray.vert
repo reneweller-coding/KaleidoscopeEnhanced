@@ -31,6 +31,7 @@ uniform float audioBass;         ///< Bass band level, 0..1.
 uniform float audioMid;          ///< Mid band level, 0..1.
 uniform float audioHigh;         ///< High band level, 0..1.
 uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;     ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
 
 out vec3  vPos;        ///< Position (from the vertex stage).
@@ -65,7 +66,8 @@ void main()
     // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Tower height
-    float height = ( 0.2 + band_val * 1.2 + abs( sin( theta ) ) * 0.5 + gate_flip * 0.6 ) * ( 0.7 + 0.5 * audioSwell );
+    float height = ( 0.2 + band_val * 1.2 + abs( sin( theta ) ) * 0.5 + gate_flip * 0.6 )
+                   * ( 0.7 + 0.5 * audioBassSlow );
 
     // Local qubit cube rotation (Bloch sphere rotation around Y and X)
     vec3  local_p = attrA.xyz;

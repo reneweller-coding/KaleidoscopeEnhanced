@@ -34,6 +34,7 @@ uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
 
@@ -125,7 +126,7 @@ void main()
     float terrain = sin( world_x * 0.35 + scrolled_z * 0.08 ) * 0.9
                     + sin( world_x * 0.9 - scrolled_z * 0.14 ) * 0.35;
     // (03.12.2026: the frame follows the slow swell, V7d)
-    terrain *= terrain_v * ( 1.0 + 0.35 * audioSwell );
+    terrain *= terrain_v * ( 1.0 + 0.35 * audioBassSlow );
 
     // Road-surface shimmer (subtle, so it still reads as a road not dunes).
     float shimmer = sin( world_x * 6.0 + scrolled_z * 2.5 ) * 0.02 * ( 1.0 + audioHigh * 1.5 );

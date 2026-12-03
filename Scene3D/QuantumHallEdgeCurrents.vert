@@ -27,6 +27,7 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioHigh;      ///< High band level, 0..1.
 
@@ -117,7 +118,7 @@ void main()
     // Cyclotron skipping orbits: cycloid curve along z: r(z) = r0 + r_cyc * (1 - cos(omega*z))
     float omega = 0.25 * orb;
     // (03.12.2026: the frame follows the slow swell, V7d)
-    float r_cyc = 0.8 * ( 1.0 + 0.5 * audioSwell );
+    float r_cyc = 0.8 * ( 1.0 + 0.5 * audioBassSlow );
     float skip_radius = edge_radius + r_cyc * ( 1.0 - cos( z_abs * omega ) );
     float skip_angle = boundary_angle + sin( z_abs * omega ) * 0.15;
 
@@ -146,8 +147,12 @@ void main()
     vLength = t;
 
     // Chiral pulse wave
+    // (the pulse's front rises over a tenth of its length: at the wrap of fract() the glow stood at full from nothing,
+    // a hard edge that ran down every ribbon three and a half times a second -- every fifth frame a ribbon's front
+    // reached the near end and its light stood there at once; 35 jumps in 14 s on the bench with the event piece,
+    // 03.12.2026)
     float pulse = fract( z_abs * 0.05 - time * 3.5 - ri * 0.2 );
-    float pulse_glow = exp( -pulse * 6.0 ) * 2.0;
+    float pulse_glow = exp( -pulse * 6.0 ) * 2.0 * smoothstep( 0.0, 0.1, pulse );
 
     // Landau level color palette (topological emerald, gold, cyan)
     vec3 col = imgPalette( ( ri * 0.7 + time ) * 0.159 ) * 1.4;

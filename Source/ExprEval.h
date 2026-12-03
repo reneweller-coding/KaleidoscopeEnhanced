@@ -79,6 +79,10 @@ enum IndexE
     V_SEED1,
     V_SEED2,
     V_SEED3,
+    // The three slow bands (AudioFeatures::bassSlow ...): what a geometry knob may follow beside `swell`.
+    V_BASSSLOW,
+    V_MIDSLOW,
+    V_HIGHSLOW,
     V_COUNT
 };
 // Names in Index order (size V_COUNT) -- for building an editor menu /

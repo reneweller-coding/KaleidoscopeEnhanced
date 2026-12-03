@@ -790,6 +790,56 @@ void inputChecks()
                std::string( "caught in " ) + ( bad ? bad : "nothing" ) );
     }
 
+    // 6b. The preset's light on the drums and the three slow bands (03.12.2026).  Two conditioners hear the same
+    //     drums; one has half the drums' light and no drop.  The envelopes the shaders get are half, the raw ones the
+    //     same, the drop is gone.  The slow bands follow, and never faster than 0.6 a second.
+    {
+        AudioConditioner          full, half;
+        AudioConditioner::Context cf, ch;
+        ch.drumLight = 0.5f;
+        ch.dropFlash = 0.f;
+        AudioAnalyzer az;
+        const float   dt = 0.01f;
+        float         peak = 0.f, off = 0.f, raw_off = 0.f, drop_full = 0.f, drop_none = 0.f;
+        float         slow_max = 0.f, slow_step = 0.f, prev_slow[3] = { -1.f, -1.f, -1.f };
+        for ( size_t at = 0; at + block <= drums.size(); at += block )
+        {
+            az.feedBlock( drums.data() + at, block, 1, rate );
+            cf.globalTime += dt;
+            ch.globalTime += dt;
+            AudioFeatures in = az.getFeatures();
+            in.dropPulse = 1.f; // a drop standing: how much of it the shaders get is the preset's
+            const AudioFeatures a = full.update( in, dt, cf ), b = half.update( in, dt, ch );
+            const float         va[6] = { a.kickVis, a.snareVis, a.hatVis, a.beatVis, a.onsetVis, a.downbeatVis };
+            const float         vb[6] = { b.kickVis, b.snareVis, b.hatVis, b.beatVis, b.onsetVis, b.downbeatVis };
+            for ( int i = 0; i < 6; ++i )
+            {
+                peak = std::max( peak, va[i] );
+                off = std::max( off, std::fabs( vb[i] - 0.5f * va[i] ) );
+            }
+            raw_off = std::max( raw_off, std::fabs( a.onsetKick - b.onsetKick ) + std::fabs( a.beatDecay - b.beatDecay )
+                                             + std::fabs( a.onsetStrength - b.onsetStrength ) );
+            drop_full = std::max( drop_full, a.dropVis );
+            drop_none = std::max( drop_none, b.dropVis );
+            const float s[3] = { a.bassSlow, a.midSlow, a.highSlow };
+            for ( int i = 0; i < 3; ++i )
+            {
+                if ( prev_slow[i] >= 0.f )
+                    slow_step = std::max( slow_step, std::fabs( s[i] - prev_slow[i] ) );
+                prev_slow[i] = s[i];
+                slow_max = std::max( slow_max, s[i] );
+            }
+        }
+        check( peak > 0.05f && off < 1e-5f && raw_off == 0.f && drop_full > 0.5f && drop_none == 0.f,
+               "half the drums' light halves the envelopes the shaders get, not the raw ones; no drop light at 0",
+               "peak " + std::to_string( peak ) + ", off by " + std::to_string( off ) + ", raw differ by "
+                   + std::to_string( raw_off ) + ", drop " + std::to_string( drop_full ) + " / "
+                   + std::to_string( drop_none ) );
+        check( slow_max > 0.02f && slow_step <= 0.6f * dt + 1e-5f,
+               "the slow bands follow the music and move at most 0.6 a second",
+               "largest " + std::to_string( slow_max ) + ", largest step " + std::to_string( slow_step ) );
+    }
+
     // 7. Short capture packets (20.11.2026): the beat tracker counts its period in BLOCKS, and the capture loop hands
     //    over whatever WASAPI delivers. With a tempo standing, 1-ms packets made the period 500 blocks and
     //    TempoTracker::predictBeat() overran its stack array -- the process ended with 0xC0000409, so before the
@@ -2269,6 +2319,69 @@ void guardChecks()
                && !RenderPipeline::hdrBuffersFor( "0", true ) && RenderPipeline::hdrBuffersFor( "1", false )
                && !RenderPipeline::hdrBuffersFor( "yes", false ),
            "16-bit intermediates on by default; KALEIDO_HDR_BUFFERS=0|1 decides first" );
+    // The continuity watch (ContinuityWatch.h, 03.12.2026): the bench's rules on made-up pictures of 30 x 17 texels,
+    // thirty a second.  A pattern that drifts evenly is nothing; a leap of it is one jump, three frames of one colour
+    // are three flat frames, one frame half as bright again is one flicker frame; nothing is judged across a gap.
+    {
+        const int wn = 30 * 17;
+        auto      pic = [&]( float shift, float gain, bool flat )
+        {
+            std::vector<float> v( static_cast<size_t>( 3 * wn ) );
+            for ( int i = 0; i < wn; ++i )
+            {
+                const float x = static_cast<float>( i % 30 ) / 30.f, y = static_cast<float>( i / 30 ) / 17.f;
+                const float l = flat ? 0.5f
+                                     : 0.5f
+                                           + 0.3f * std::sin( 6.2831853f * ( 2.f * x + shift ) )
+                                                 * std::cos( 6.2831853f * ( y + 0.5f * shift ) );
+                v[static_cast<size_t>( 3 * i )] = v[static_cast<size_t>( 3 * i + 1 )] =
+                    v[static_cast<size_t>( 3 * i + 2 )] = gain * l;
+            }
+            return v;
+        };
+        auto run = [&]( const std::function<std::vector<float>( int )> &frame, int frames, int gap_at = -1 )
+        {
+            ContinuityWatch w;
+            for ( int k = 0; k < frames; ++k )
+            {
+                if ( k == gap_at )
+                    w.gap();
+                const std::vector<float> f = frame( k );
+                w.sample( f.data(), wn, 1.f / 30.f );
+            }
+            return w.found();
+        };
+        const ContinuityWatch::Found steady = run( [&]( int k )
+        { return pic( 0.004f * k, 1.f, false ); }, 300 );
+        const ContinuityWatch::Found leap =
+            run( [&]( int k )
+        { return pic( 0.004f * k + ( k >= 150 ? 0.37f : 0.f ), 1.f, false ); }, 300 );
+        const ContinuityWatch::Found wall =
+            run( [&]( int k )
+        { return pic( 0.004f * k, 1.f, k >= 150 && k < 153 ); }, 300 );
+        const ContinuityWatch::Found flash =
+            run( [&]( int k )
+        { return pic( 0.004f * k, k == 150 ? 1.5f : 1.f, false ); }, 300 );
+        const ContinuityWatch::Found cut = run( [&]( int k )
+        { return pic( 0.004f * k, 1.f, false ); }, 80, 40 );
+        check( steady.secs > 7.f && steady.jumps == 0 && steady.flat == 0 && steady.flicker == 0,
+               "the watch: a picture that drifts evenly is nothing",
+               std::to_string( steady.secs ) + " s, " + std::to_string( steady.jumps ) + " / "
+                   + std::to_string( steady.flat ) + " / " + std::to_string( steady.flicker ) );
+        check( leap.jumps == 1 && leap.worst > 5.f && leap.flat == 0,
+               "the watch: one leap of the pattern is one jump",
+               std::to_string( leap.jumps ) + " jumps, worst " + std::to_string( leap.worst ) );
+        check( wall.flat == 3, "the watch: three frames of one colour between ordinary ones are three flat frames",
+               std::to_string( wall.flat ) + " flat" );
+        check( flash.flicker == 1 && flash.flat == 0, "the watch: one frame half as bright again is one flicker frame",
+               std::to_string( flash.flicker ) + " flicker" );
+        check( cut.secs == 0.f && cut.jumps == 0, "the watch: nothing is judged across a gap" );
+        check( RenderPipeline::watchModeFor( QByteArray(), true, false ) == 1
+                   && RenderPipeline::watchModeFor( QByteArray(), true, true ) == 0
+                   && RenderPipeline::watchModeFor( "log", false, true ) == 2
+                   && RenderPipeline::watchModeFor( " 0 ", true, false ) == 0,
+               "the watch counts by default, not in scripted runs; KALEIDO_WATCH=0|1|log decides first" );
+    }
     const int          n = 15 * 8; // the mip of a 1080p frame
     std::vector<float> black( 3 * n, 0.f ), still( 3 * n ), dim( 3 * n, 0.004f ), lit( 3 * n );
     for ( int i = 0; i < 3 * n; ++i )

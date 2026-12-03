@@ -13,7 +13,7 @@
  *
  * Knobs: rangeP (how much of the chart), swingP (how far the photo swings), photoP (photo share), hueP.
 //@params rangeP swingP photoP
-//@audio audioBass audioKick audioBeatPhase audioSwell
+//@audio audioBass audioKick audioBeatPhase audioSwell audioBassSlow
 //@body
 void main()
 {
@@ -35,7 +35,7 @@ void main()
     float tr = x.x + v.y;                                       // the monodromy matrix's trace
     float unstable = smoothstep(2.0, 2.2, abs(tr));
     float growth = log(max(abs(tr), 1.0) + 1e-3);
-    float drive = 0.5 + 0.8 * clamp(audioSwell, 0.0, 1.0);
+    float drive = 0.5 + 0.8 * clamp(audioBassSlow, 0.0, 1.0);
     float swing = unstable * sin(6.2831853 * audioBeatPhase + growth * 3.0) * drive;
     vec2 uv = p * 0.7 + 0.5 + vec2(0.0, 0.02 + 0.06 * clamp(swingP, 0.0, 1.0)) * swing;
     vec3 photo = imgLod(uv, 0.4);

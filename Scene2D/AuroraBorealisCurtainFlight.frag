@@ -30,6 +30,7 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
@@ -117,7 +118,7 @@ void main()
             // Curtain baseline position along X
             // Sub-bass swells the sway AMPLITUDE only -- the wave's phase terms
             // stay untouched so the curtains never jump sideways on a bass hit.
-            float curtain_x = sin( p.z * 0.4 + t * 0.8 + kf * 1.5 ) * ( 1.2 * wv ) * ( 1.0 + 0.4 * audioSwell )
+            float curtain_x = sin( p.z * 0.4 + t * 0.8 + kf * 1.5 ) * ( 1.2 * wv ) * ( 1.0 + 0.4 * audioBassSlow )
                               + ( kf - 1.5 ) * 1.0;
             float d_curtain = abs( p.x - curtain_x );
 
