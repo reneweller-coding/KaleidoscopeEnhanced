@@ -66,7 +66,9 @@ void main()
 
     // Action potential electrical wave propagating down the mycelium
     float pulse = fract( u * 2.0 - time * 2.0 - strand_id * 0.1 );
-    float pulse_glow = exp( -pulse * 6.0 ) * ( 1.5 + audioKick * 3.0 );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    float pulse_glow = exp( -pulse * 6.0 ) * ( 1.5 + audioKick * 1.2 );
 
     // Bio-luminescence palette: Cave emerald green, bio-blue, spore gold
     vec3 bio_emerald = vec3( 0.1, 0.95, 0.4 );

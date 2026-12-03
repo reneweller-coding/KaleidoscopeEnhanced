@@ -246,11 +246,15 @@ void main()
         // A passing elevator car: a bright pod sliding along the tether.
         float car_phase = fract( transit_speed * 0.03 );
         float car = exp( -pow( ( uv.y - ( car_phase * 2.4 - 1.2 ) ) * 6.0, 2.0 ) );
-        local_tether += neon_color * car * ( 1.2 + audioKick * 1.5 );
+        // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+        // catalogue bench)
+        local_tether += neon_color * car * ( 1.2 + audioKick * 0.6 );
 
         // Neon tracking lights sliding past
         float track_light = step( 0.98, fract( slide_y * 0.1 ) ) * step( tether_width * 0.8, dist_to_tether );
-        local_tether += neon_color * track_light * ( 2.0 + audioKick * 5.0 );
+        // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+        // catalogue bench)
+        local_tether += neon_color * track_light * ( 2.0 + audioKick * 2.0 );
 
         // Add passing support beams overlapping the tether
         float beam = step( 0.95, fract( slide_y * 0.05 ) );

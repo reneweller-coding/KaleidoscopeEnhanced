@@ -153,7 +153,8 @@ void main()
         vec3 pal_col = imgPalette( ln * 0.25 + pot * 0.3 );
 
         vec3 tile_col = mix( tex_col, pal_col, 0.5 );
-        tile_col += vec3( 1.5, 1.3, 0.5 ) * edge_glow * ( 1.0 + 2.5 * audioKick );
+        // (03.12.2026: the kick's light at 40 %)
+        tile_col += vec3( 1.5, 1.3, 0.5 ) * edge_glow * ( 1.0 + 1.0 * audioKick );
 
         col_acc += tile_col * layer_fade;
         weight_acc += layer_fade;
@@ -162,7 +163,12 @@ void main()
     vec3 final_col = col_acc / max( 0.001, weight_acc );
 
     // Center deflation burst
-    float center_pulse = pow( max( 0.0, 1.0 - abs( zoom_prog - 0.5 ) * 4.0 ), 3.0 ) * ( 0.6 + 1.5 * audioKick );
+    // at the centre: the burst lay on the whole frame, and with the clamp below it turned the frame one plain colour
+    // for a third of a second at the height of every deflation, every 4 s (15 flat frames on the catalogue bench,
+    // 03.12.2026); the kick at 40 %
+    float centre_fall = exp( -dot( uv, uv ) * 5.0 ); // the burst's falloff from the centre (light, not the frame)
+    float center_pulse = pow( max( 0.0, 1.0 - abs( zoom_prog - 0.5 ) * 4.0 ), 3.0 ) * ( 0.6 + 0.6 * audioKick );
+    center_pulse *= centre_fall;
     final_col += imgPalette( 0.85 ) * center_pulse;
 
     final_col = pow( final_col, vec3( 0.88 ) );

@@ -12,12 +12,9 @@
  *    audioSwell     -> overall glow of the gas
  *    audioLevel     -> overall glow of the gas
  *    audioCentroid  -> brightness lift with spectral centre of mass
- *    audioFlatness  -> knot condensation: a tonal, single-band sound draws the
- *                      particles into tight bright clumps, broadband noise
- *                      lets each clump disperse into diffuse fog
- *    audioRolloff   -> vertical extent: bass-concentrated music flattens the
- *                      nebula into a pancake, energy reaching into the highs
- *                      stretches it into a tall column
+ *    audioSwell     -> knot condensation and vertical extent: the cloud opens as the music swells (until
+ *                      03.12.2026 by the flatness and the rolloff, which move within a fraction of a second --
+ *                      and with them every particle of the cloud)
  *    audioMode      -> emission-vs-reflection balance: major harmony biases
  *                      the cloud toward the warm emission family, minor toward
  *                      the cold blue reflection family
@@ -85,7 +82,9 @@ void main()
     // knot field flattens toward a disc, with energy reaching into the highs
     // it stands up into a column.  (Neutral rolloff ~0.5 reproduces the
     // original 0.55 flattening factor.)
-    float v_ext = 0.36 + 0.40 * clamp( audioRolloff, 0.0, 1.0 ); // 0.36 .. 0.76
+    // (by the swell too, with the clumps below: the rolloff moves within a fifth of a second, and it moved every
+    // knot of the cloud up or down -- 03.12.2026, V7d)
+    float v_ext = 0.36 + 0.40 * clamp( audioSwell, 0.0, 1.0 ); // 0.36 .. 0.76
     float knot = floor( attrA.w / 1500.0 );
     vec3  ck = vec3( hash11( knot * 3.1 + 0.7 ) - 0.5,
                      ( hash11( knot * 5.3 + 1.9 ) - 0.5 ) * v_ext,
@@ -96,7 +95,10 @@ void main()
     // pulls the gas into tight clumps, broadband noise (-> 1) blows them out
     // into diffuse fog.  Dispersing only ever thins the additive overlap, so
     // the wide end cannot brighten the frame.
-    float clump = 9.0 * ( 0.92 + 0.50 * clamp( audioFlatness, 0.0, 1.0 ) );
+    // (by the swell since 03.12.2026, V7d: the spread moves every particle of the cloud, and on the flatness -- which
+    // changes with every new sound -- the fine field of points shimmered: 10 jumps in 22 s on the recheck of the
+    // catalogue bench, the frame's light unchanged)
+    float clump = 9.0 * ( 0.92 + 0.50 * clamp( audioSwell, 0.0, 1.0 ) );
     vec3  world = ck + ( vec3( r1 + r2, r2 + r3, r3 + r4 ) - 1.0 ) * clump;
 
     // Slow sine winds knead the cloud; the whole nebula rotates.

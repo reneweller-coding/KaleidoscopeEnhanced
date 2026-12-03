@@ -43,7 +43,10 @@ void main()
     float rim = smoothstep(0.75, 1.0, rr);
     vec3 tone = imgPalette(0.4 + 0.03 * audioPhase);
     col *= 1.0 - 0.4 * rim;
+    // (the kick at 40 %: the rims are a ring round every lens, a net over the whole frame, and the first kick after
+    // a passage without drums tripled them within four frames -- the frame's light up by a seventh; the catalogue
+    // bench, 03.12.2026, read in the kept video of the chunk run again)
     col += mix(tone, vec3(1.0), 0.6) * rim * (1.0 - smoothstep(1.0, 1.1, rr)) * (0.08 + 0.3 * clamp(rimP, 0.0, 1.0))
-           * (0.5 + clamp(audioKick, 0.0, 1.0));
+           * (0.5 + 0.4 * clamp(audioKick, 0.0, 1.0));
     finish(col);
 }

@@ -139,7 +139,13 @@ vec3 city( vec2 uv, float blur )
         float disc = smoothstep( rad, rad - 0.06 * blur - 0.01, d );
         float rim = smoothstep( rad - 0.05, rad, d ) * disc;
         int   band = int( mod( hash21( ci + 2.0 + fl ) * 32.0, 32.0 ) );
-        float e = clamp( audioSpectrum[band] * 1.5, 0.0, 1.0 );
+        // (the band with its neighbours, and a disc from 0.6 of its light to 1.2 rather than 0.4 to 1.4: the discs are
+        // large, many share a band, and one note lifted the frame's light by half within three frames -- the
+        // catalogue bench, 03.12.2026)
+        float e = clamp( ( audioSpectrum[max( band - 1, 0 )] + 2.0 * audioSpectrum[band]
+                           + audioSpectrum[min( band + 1, 31 )] )
+                             * 0.375,
+                         0.0, 1.0 );
         // City lights: mostly warm street light, some from the photo's arc,
         // a few signal reds and greens.
         float kind = hash21( ci + 5.0 );
@@ -150,7 +156,7 @@ vec3 city( vec2 uv, float blur )
         bc *= 0.8 + 0.4 * hash21( ci + 8.0 );
         // City lights sit low in the frame: fewer in the sky.
         float low = smoothstep( 1.1, 0.45, uv.y );
-        c += bc * ( disc * 0.7 + rim * 0.4 ) * pres * ( 0.4 + 1.0 * e ) * low * ( 1.0 - 0.3 * fl );
+        c += bc * ( disc * 0.7 + rim * 0.4 ) * pres * ( 0.6 + 0.6 * e ) * low * ( 1.0 - 0.3 * fl );
     }
     return c;
 }

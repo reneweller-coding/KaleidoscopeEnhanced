@@ -159,7 +159,9 @@ void main()
     float shadow = smoothstep( r_schwarzschild * 0.7, r_schwarzschild * 1.1, r );
 
     // Photon sphere bright ring
-    float photon_ring = exp( -abs( r - r_photon_sphere ) * 35.0 ) * ( 1.2 + audioKick * 2.5 );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    float photon_ring = exp( -abs( r - r_photon_sphere ) * 35.0 ) * ( 1.2 + audioKick * 1.0 );
 
     // Combine visualizer
     vec3 col = photo * ( 0.8 + 0.3 * audioLevel ) * shadow;

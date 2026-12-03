@@ -174,7 +174,8 @@ void main()
     vec3 col = exp( -p * 0.15 - 0.5 * length( v ) )
                * ( imgPalette( p * 1.337 ) * 2.2 + 0.2 );
     col = max( col, 0.0 );
-    col *= 1.0 + 0.5 * audioBeat + 0.3 * audioOnset;
+    // (03.12.2026: the drums' and the drop's gain of the whole frame at 40 % -- the recheck of the catalogue bench)
+    col *= 1.0 + 0.2 * audioBeat + 0.12 * audioOnset;
 
     // Mood grade.
     col *= mix( vec3( 0.70, 0.85, 1.25 ), vec3( 1.30, 1.05, 0.70 ), audioCentroid );

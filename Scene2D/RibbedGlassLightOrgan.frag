@@ -595,12 +595,15 @@ void main()
     {
         float fi = float( i );
         vec2  at = vec2( -0.75 + 0.214 * fi + 0.08 * sin( drift + 1.7 * fi ), 0.25 * sin( 0.7 * drift + 2.3 * fi ) );
-        float lvl = clamp( audioSpectrum[3 + 3 * i], 0.0, 1.0 );
+        float lvl = clamp(
+            ( audioSpectrum[2 + 3 * i] + 2.0 * audioSpectrum[3 + 3 * i] + audioSpectrum[4 + 3 * i] ) * 0.25, 0.0, 1.0 );
         float d = length( vec2( seen_x - at.x, p.y - at.y ) ) / size;
         // (a lamp from 0.35 of its light to 1.2, not from 0.15 to 1.35: the eight lamps cover the frame, a band reaches
         // its level within a frame or two, and the frame's light rose by a third in two frames -- 14 jumps in 21 s on
         // the catalogue bench, 03.12.2026)
-        float glow = exp( -d * d * 1.5 ) * ( 0.35 + 0.85 * lvl );
+        // (and since the second bench the band with its neighbours, from 0.5 to 1.1: still a sixth more light in two
+        // frames, 03.12.2026)
+        float glow = exp( -d * d * 1.5 ) * ( 0.5 + 0.6 * lvl );
         col += famLight( fh, fi / 7.0, 0.3 * lvl ) * glow;
     }
     col *= focus * 0.6;

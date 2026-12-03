@@ -138,7 +138,14 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     // In a calm preset the attack is the drum envelopes' (~0.14 s): at ~0.045 s every note lit whatever a scene hangs
     // on its band within two or three frames -- BaryonAcousticRipples' shells, ExoplanetOcean's water -- the jump
     // screening of 02.12.2026 counted those as jumps in the SpaceAmbient preset.
-    const float spec_attack = ctx.calmPreset ? 7.f : 22.f;
+    //
+    // In the other presets 12 a second (~0.08 s, two or three frames), not 22 (~0.045 s): the catalogue bench over
+    // the whole catalogue with a lively preset's audio (03.12.2026) found the same in a dozen scenes that light a
+    // large area or shape a body by a band -- CathedralGlass' panes, BaryonAcousticRipples' rings, DiscoFloorTiles'
+    // rows, PowersOfTenZoom's bodies, RainOnWindowCity's discs, SpectralOrb's and SpectralTorus' modes: the frame's
+    // light up by a sixth to a half within one or two frames.  A note still lands within the frames it sounds; it no
+    // longer arrives as a step.  The band levels below share the attack.
+    const float spec_attack = ctx.calmPreset ? 7.f : 12.f;
     for ( int i = 0; i < AudioFeatures::SpectrumBands; ++i )
     {
         float v = audio.spectrum[i];
@@ -150,12 +157,12 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     }
 
     // The six band levels and the three relative ones get the spectrum's ballistics: its attack (7 a second in a calm
-    // preset, 22 in the others) and its release (3.2).  They came through as the analyser makes them: its attack is
-    // 14 ms for the highs to 45 ms for the sub-bass, so a band stood at a third to two thirds of a new note within
-    // one frame, and its release in beat mode is 80 ms, so between two hi-hats the highs fell away and came back --
-    // a frame lit and dark again, and 827 shaders hang their light on audioHigh, 768 on audioBass, 510 on audioMid.
-    // The spectrum had got these ballistics long ago, the levels had been overlooked: on the calm bench over the
-    // SpaceAmbient preset (03.12.2026) CochleaTonotopicSpiral's rings stood lit for single frames, and
+    // preset, 12 in the others since 03.12.2026, 22 before) and its release (3.2).  They came through as the analyser
+    // makes them: its attack is 14 ms for the highs to 45 ms for the sub-bass, so a band stood at a third to two thirds
+    // of a new note within one frame, and its release in beat mode is 80 ms, so between two hi-hats the highs fell away
+    // and came back -- a frame lit and dark again, and 827 shaders hang their light on audioHigh, 768 on audioBass, 510
+    // on audioMid. The spectrum had got these ballistics long ago, the levels had been overlooked: on the calm bench
+    // over the SpaceAmbient preset (03.12.2026) CochleaTonotopicSpiral's rings stood lit for single frames, and
     // TimeReflectionPond's glints dipped for two frames between the hats (26 flickering frames in 78 s).  With the
     // fast attack a hit still lands in the frame it sounds; it no longer drops out in the next.
     {
@@ -835,6 +842,14 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
         m_arousalSmooth = audio.arousal;
     m_arousalSmooth += ( audio.arousal - m_arousalSmooth ) * ( 1.f - expf( -dt / 1.5f ) );
     audio_fx.arousal = 0.5f + ( m_arousalSmooth - 0.5f ) * gate;
+    // The flatness (noise against tone) over ~0.4 s.  The analyser's is averaged over ~0.14 s and on a busy mix still
+    // moves by a fifth of its range from one frame to the next; TunnelPlain shapes its bore with it, and 0.1 / r made
+    // that the tunnel's texture flickering back and forth at half the frame rate (the catalogue bench, 03.12.2026).
+    // Nine more scenes shape a curtain, a clump or a line's width with it.
+    if ( m_flatSmooth < 0.f )
+        m_flatSmooth = audio.spectralFlatness;
+    m_flatSmooth += ( audio.spectralFlatness - m_flatSmooth ) * ( 1.f - expf( -dt / 0.4f ) );
+    audio_fx.spectralFlatness = m_flatSmooth;
     audio_fx.spectralCentroid = 0.5f + ( audio.spectralCentroid - 0.5f ) * gate;
     // Key colour: slew the chroma hue AROUND the colour circle (shortest
     // way, max ~20 deg/s) so key changes glide instead of jumping the

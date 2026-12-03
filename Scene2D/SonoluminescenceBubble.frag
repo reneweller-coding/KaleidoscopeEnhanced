@@ -148,7 +148,9 @@ void main()
     // Combine visualizer
     vec3 col = photo * ( 0.8 + 0.3 * audioLevel );
     col += bubble_wall * vec3( 0.4, 0.9, 1.0 ) * ( 1.0 + audioMid );
-    col += acoustic_rings * vec3( 0.3, 0.7, 1.0 ) * ( 1.2 + audioKick * 2.0 );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    col += acoustic_rings * vec3( 0.3, 0.7, 1.0 ) * ( 1.2 + audioKick * 0.8 );
     col += caustic * vec3( 0.2, 0.5, 0.8 ) * 0.6;
     col += exp( -r * 25.0 ) * plasma_color * flash_instant * 3.5;
 

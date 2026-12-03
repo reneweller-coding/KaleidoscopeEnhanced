@@ -181,7 +181,9 @@ void main()
         ring_col = particle_col * dens * ( 1.0 - spoke * 0.6 )
                    // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
                    + imgPalette( hue * 0.159 + 0.9 ) * spoke * audioKick * 0.6;
-        ring_a = clamp( dens + spoke * audioKick, 0.0, 1.0 );
+        // (the spokes' cover at 40 % too: a kick made the ring opaque over its spokes in a frame, and the frame's light
+        // rose by a quarter -- the catalogue bench, 03.12.2026)
+        ring_a = clamp( dens + spoke * audioKick * 0.4, 0.0, 1.0 );
         // The planet's shadow across the rings.
         float shadow = smoothstep( 0.1, 0.0, abs( a - 2.6 ) ) * smoothstep( 1.0, 0.7, r );
         ring_col *= 1.0 - shadow * 0.8;

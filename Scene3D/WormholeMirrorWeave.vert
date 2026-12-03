@@ -161,5 +161,9 @@ void main()
     // (the tube's far end comes in from nothing: a ribbon's end jumped back by a segment at full light each time a
     // vertex looped round -- found in the source on 03.12.2026)
     col *= smoothstep( TubeLen, TubeLen - 6.0, z );
+    // ... and the near end goes to nothing before the cut at 0.6: a segment there spans the frame's edge, it stood or
+    // went in one frame as its vertex crossed the cut, and the kick lit the nearest segments most -- a bright panel at
+    // both edges of the frame on every kick, 25 jumps in 22 s on the catalogue bench (03.12.2026)
+    col *= smoothstep( 0.6, 3.0, z );
     vCol = col;
 }

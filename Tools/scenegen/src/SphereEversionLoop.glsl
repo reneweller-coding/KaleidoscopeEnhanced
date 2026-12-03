@@ -64,7 +64,7 @@ float evMap(vec3 x, float k, float tw, float prog, float step)
 void main()
 {
     vec2 p = screenP();
-    float prog = audioPhrasePos > 0.001 ? audioPhrasePos : fract(sceneTime / 16.0);
+    float prog = audioPhrasePos;
     float k = floor(2.0 + 4.99 * clamp(lobesP, 0.0, 1.0));
     float tw = 0.02 * audioPhase + 0.3 * sceneTime;
     float step = 0.15 + 0.6 * clamp(stepP, 0.0, 1.0);

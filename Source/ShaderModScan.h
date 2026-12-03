@@ -1193,7 +1193,7 @@ private:
      * @return
      *   True for a discrete use.
      **/
-    bool discreteUse( size_t i, const Taint &src ) const
+    bool discreteUse( size_t i, const Taint &src, bool region = false ) const
     {
         static const std::set<std::string> Step = {
             "floor", "ceil", "round", "roundEven", "trunc", "int", "uint", "bool",
@@ -1212,7 +1212,7 @@ private:
                 const std::string &s = m_tok[q].s;
                 if ( m_tok[q].depth == dep
                      && ( s == "<" || s == ">" || s == "<=" || s == ">=" || s == "==" || s == "!=" )
-                     && !rangeTainted( m_spaceS, a, b ) )
+                     && ( region || !rangeTainted( m_spaceS, a, b ) ) )
                     return true;
             }
             if ( dep == 0 )
@@ -1232,7 +1232,7 @@ private:
                     return true;
                 if ( fn == "for" || fn == "while" )
                     return true;
-                if ( Step.count( fn ) && !rangeTainted( m_spaceS, o + 1, match( o ) ) )
+                if ( Step.count( fn ) && ( region || !rangeTainted( m_spaceS, o + 1, match( o ) ) ) )
                     return true;
                 // a wrap of a cell's value: fract( hash( cell ) * 7.3 ), mod( cell.x + cell.y, 3.0 ) -- each cell
                 // jumps when its value crosses a whole number, one at a time (383 such literals moved until
@@ -1418,6 +1418,36 @@ private:
         return rangeTainted( other, o + 1, match( o ) );
     }
 
+    /**  True if the literal at @p lit is the whole value a variable is given (x = 24.0; float x = 24.0;) and the
+     * variable is given other values elsewhere: over the pixels where this assignment holds, the field is the
+     * literal, the same for all of them.  A comparison or a step of that field is no moving edge there -- the rule
+     * in discreteUse() for values that differ from pixel to pixel -- but a switch of the whole region: the fallback
+     * count of CollatzFractalTreeAbyss' interior, iter_count = 24.0 beside iter_count = float( i ) - ..., was moved by
+     * +-20 % and its interior changed colour in one frame where it crossed iter_count >= 23.5 (the catalogue bench,
+     * 03.12.2026).
+     *
+     * @param lit  The literal's token. (in)
+     *
+     * @return
+     *   True for a region's value.
+     **/
+    bool regionValue( size_t lit ) const
+    {
+        size_t a = lit;
+        if ( a >= 1 && ( m_tok[a - 1].s == "-" || m_tok[a - 1].s == "+" ) )
+            --a; // a signed literal
+        if ( a < 2 || lit + 1 >= m_tok.size() || m_tok[a - 1].s != "=" || m_tok[a - 2].var < 0 )
+            return false;
+        if ( m_tok[lit + 1].s != ";" && m_tok[lit + 1].s != "," )
+            return false;
+        const int                          v = m_tok[a - 2].var;
+        static const std::set<std::string> Assign = { "=", "+=", "-=", "*=", "/=" };
+        for ( size_t k = 0; k + 1 < m_tok.size(); ++k )
+            if ( k != a - 2 && m_tok[k].var == v && Assign.count( m_tok[k + 1].s ) )
+                return true;
+        return false;
+    }
+
     /**  The class of a taint: the worst use of anything it reaches.
      *
      * @param t    The taint. (in)
@@ -1429,8 +1459,9 @@ private:
      **/
     ClassE classify( const Taint &t, size_t lit, std::string *why = nullptr ) const
     {
-        bool used = false, time = false;
-        auto text = [&]( size_t i )
+        bool       used = false, time = false;
+        const bool region = lit != size_t( -1 ) && regionValue( lit );
+        auto       text = [&]( size_t i )
         {
             const Stmt &st = m_stmt[static_cast<size_t>( m_tok[i].stmt )];
             std::string s = m_func[static_cast<size_t>( st.func )].name + ": ";
@@ -1451,10 +1482,10 @@ private:
                       || ( i > 0 && m_tok[i - 1].kind == Tok::IDENT && isType( m_tok[i - 1].s ) ) ) )
                 continue;
             used = true;
-            if ( discreteUse( i, t ) )
+            if ( discreteUse( i, t, region ) )
             {
                 if ( why )
-                    *why = "disc: " + text( i );
+                    *why = ( region ? "disc (a region's value): " : "disc: " ) + text( i );
                 return ClassE::DISC;
             }
             if ( !time && inProductWith( i, m_time, t ) )

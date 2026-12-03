@@ -155,7 +155,8 @@ void main()
     base *= 0.35 + 1.4 * imgPal( c * 0.5 + 0.6 * sin( audioBarPhase * 6.28318 ) );
     vec3 col = max( base, 0.0 );
 
-    col *= 1.0 + 0.4 * audioBeat + 0.3 * audioOnset;
+    // (03.12.2026: the drums' and the drop's gain of the whole frame at 40 % -- the recheck of the catalogue bench)
+    col *= 1.0 + 0.16 * audioBeat + 0.12 * audioOnset;
     col *= mix( vec3( 0.75, 0.85, 1.20 ), vec3( 1.25, 1.05, 0.75 ), audioCentroid );
     float lum = dot( col, vec3( 0.299, 0.587, 0.114 ) );
     col = mix( vec3( lum ), col, 0.6 + 0.6 * audioValence );

@@ -126,7 +126,9 @@ void main()
 
     // Quantized vortex cores (zeros of superconducting order parameter)
     float core_grid = abs( sin( p.x * 0.866 + p.y * 0.5 ) * sin( p.x * 0.866 - p.y * 0.5 ) * sin( p.y ) );
-    float vortex_cores = exp( -core_grid * 15.0 ) * ( 1.0 + audioKick * 2.5 );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    float vortex_cores = exp( -core_grid * 15.0 ) * ( 1.0 + audioKick * 1.0 );
 
     // Superconducting phase isobars (interference lines)
     float isobars = sin( phase_field * 12.0 + audioPhase * 4.0 );
@@ -143,7 +145,9 @@ void main()
     // Combine visualizer
     vec3 col = mix( photo * 0.85, phase_color, 0.45 + 0.25 * audioSwell );
     col += lines * vec3( 0.2, 0.9, 1.0 ) * ( 0.8 + audioHigh * 1.2 );
-    col += vortex_cores * vec3( 1.0, 0.85, 0.3 ) * ( 1.5 + audioKick * 2.0 );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    col += vortex_cores * vec3( 1.0, 0.85, 0.3 ) * ( 1.5 + audioKick * 0.8 );
 
     if ( audioChromaHue != 0.0 )
         if ( hue > 0.001 )

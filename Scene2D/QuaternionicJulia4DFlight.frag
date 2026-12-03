@@ -241,7 +241,9 @@ void main()
         vec3 irid = imgPalette( ( trap_min * 12.0 + audioPhase ) * 0.159 );
 
         col = mix( photo * 0.9, irid, 0.5 );
-        col = col * ( 0.3 + 0.7 * diff ) + spec * vec3( 1.0, 0.95, 0.9 ) * ( 1.2 + audioKick * 2.0 );
+        // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+        // catalogue bench)
+        col = col * ( 0.3 + 0.7 * diff ) + spec * vec3( 1.0, 0.95, 0.9 ) * ( 1.2 + audioKick * 0.8 );
 
         // Depth fog
         col = mix( col, vec3( 0.02, 0.02, 0.06 ), 1.0 - exp( -hit_dist * 0.3 ) );

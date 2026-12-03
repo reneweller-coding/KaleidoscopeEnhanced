@@ -135,7 +135,9 @@ void main()
     // Combine visualizer
     vec3 col = mix( photo * 0.85, spin_color, 0.45 + 0.2 * audioSwell );
     col += edge_lines * bulk_gold * ( 1.0 + audioHigh * 1.5 );
-    col += dirac_cone * vec3( 0.2, 0.9, 1.0 ) * ( 1.2 + audioKick * 2.5 );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    col += dirac_cone * vec3( 0.2, 0.9, 1.0 ) * ( 1.2 + audioKick * 1.0 );
 
     if ( audioChromaHue != 0.0 )
         col = hueRot( col, audioChromaHue );

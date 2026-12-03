@@ -811,6 +811,73 @@ col += glow * smoothstep( -0.3, -0.7, n.y );                 // richtig
 
 Pruefwerkzeug fuer V7c/V7d/V8e: `python Tools/shake_scan.py` (ganzer Katalog) oder `--files a.frag b.vert` (vor dem Commit). Kategorien FRAME/SHAKE/HULL/STEP/PIXEL; jeden Treffer lesen.
 
+### V7n — Was der ganze Katalog mit der Spalte `flat` zeigte (03.12.2026, nachmittags)
+
+```glsl
+float bubble_phase = dx * f + t;                             // FALSCH - dx = p.x - strahl_ort, der Ort faengt neu an
+float bubble_phase = p.x * f + t;                            // richtig - Phase entlang des Bildes
+
+z.x += t * 0.2;                                              // FALSCH - gleiche Fahrt in jeder Zoomtiefe (80x: 3 Bildbreiten/s)
+z.x += 1.667 * ( c + 0.2122 * sin( 6.2832 * c ) + 0.0265 * sin( 12.566 * c ) );   // richtig - schnell weit, ruhig tief
+
+float l0 = luma( imgLod( uv0, float( d ) * 0.6 ) );          // FALSCH - Punktprobe entscheidet ueber eine Viertelbild-Zelle
+float l0 = luma( imgLod( uv0, max( float( d ) * 0.6, photoMip + log2( 0.2 / n ) ) ) );   // richtig - Mittel der Zellflaeche
+
+if ( iter_count == 0.0 ) iter_count = 24.0;                  // FALSCH - die Modulation verschiebt die 24.0, ...
+if ( iter_count >= 23.5 ) glow *= 0.15;                      //          ... das ganze Innere kippt in einem Bild
+if ( !escaped ) glow *= 0.15;                                // richtig - ein Flag sagt, was innen ist
+
+float c = caustic( q, T * 0.5 * ( 1.0 + 0.6 * bass ) );      // FALSCH - Uhr (30 s) MAL Bass: die Phase springt
+float c = caustic( q, T * 0.5 );                             // richtig - die Musik schiebt ueber sceneAdvance in T
+
+float run = 3.0 + floor( 6.0 * audioSwell );                 // FALSCH - alle Fadengruppen neu, wenn der Swell 1/6 kreuzt
+float rs = 6.0 * audioSwell, wr = smoothstep( 0.0, 1.0, fract( rs ) );
+vec3  c = mix( thread( i, 3.0 + floor( rs ) ), thread( i, 4.0 + floor( rs ) ), wr );     // richtig
+```
+
+- **Was am Ort eines Dings haengt, das neu anfaengt, springt mit ihm** (CherenkovRadiationWakefield: Blasen in Phase
+  mit dem Strahl, der alle 8 s von vorn kommt). Phase am Bild festmachen, nicht am wandernden Ort.
+- **Eine Fahrt in einem Zoom laeuft in Bildeinheiten**, nicht in Fraktaleinheiten: bei 80-facher Tiefe ist 0.2/s eine
+  Raserei, das Motiv verschwindet und das Bild wird flach (CollatzFractalTreeAbyss).
+- **Grosse Zellen entscheiden und faerben nach ihrer Flaeche**: eine Punktprobe des Fotos bei LOD 0 fuer eine
+  Viertelbild-Zelle springt, sobald etwas den Ausschnitt verschiebt -- auch die Modulation (ContrastQuadtreeBloom).
+- **Ein Literal als ganzer Wert einer Region** (`x = 24.0;` neben `x = f( i );`) ist eine Schwelle fuer die ganze
+  Region; der Modulations-Scanner behandelt es seit `#modscan 9` als Schalter, besser fragt die Szene ein Flag.
+- **Kein Produkt aus Uhr und schnellem Audio** -- auch nicht versteckt als `T * k * ( 1 + a * bass )`
+  (NeonPoolNight). Die Musik gehoert in eine integrierte Uhr (sceneAdvance, audioPhase).
+- **Alle Ringe in einer Phase pulsieren das ganze Bild**: Ebenen gegeneinander versetzen, Phase nach aussen laufen
+  lassen (FractalBloom: das Licht fiel alle 2,8 s auf ein Zehntel).
+- **Ein "Mitten"-Licht gehoert in die Mitte** (`* exp( -dot( uv, uv ) * k )`): ueber das ganze Bild gelegt und
+  geclampt wird das Bild eine Farbe (HyperbolicPenroseZoomAbyss).
+- **Ein Strahl, der durch Waende fliegt, braucht Glas am Auge** (HyperbolicKaleidoRoom, wie FlatTorusUnfold): die
+  Deckkraft einer Flaeche waechst ueber die erste halbe Einheit, der Strahl laeuft hindurch weiter.
+- **Das nahe Ende einer Roehre geht vor dem Schnitt auf null** (WormholeMirrorWeave: `smoothstep( 0.6, 3.0, z )`),
+  nicht nur das ferne -- und der Kick beleuchtet nicht vorzugsweise das Naechste.
+- **Richtung eines fast verschwindenden Vektors** (`atan( vel.y, vel.x )` mit |vel| -> 0) dreht in wenigen Bildern um:
+  mit `smoothstep( 0.05, 0.25, length( vel ) )` gewichten (BogoliubovShockFronts).
+- **Kontrollparameter einer Simulation am Swell**, nicht am Bass: dreissig Schritte je Bild verstaerken jeden Ton zu
+  einem neuen Muster (WilliamsDomainsElectroconvection).
+- **Trommellicht hoechstens 40 % -- in jeder Schreibweise.** Der Durchgang vom Vormittag fand `( 1.0 + 3.0 * audioKick )`,
+  aber weder `( 1.0 + audioKick * 3.0 )` (62 Stellen) noch die Verstaerkung des ganzen Bildes
+  `col *= 1.0 + 0.5 * audioBeat + 0.3 * audioOnset;` bzw. `col *= 1.0 + 0.9 * audioDrop;` (24 Szenen). Vor einer
+  Massenaenderung per Suchmuster alle Schreibweisen zaehlen (Faktor davor/danach, Summe mehrerer Trommeln, `*=`).
+- **Geometrie haengt am Swell, auch nicht an Flachheit oder Rolloff**: beide aendern sich mit jedem neuen Klang
+  (NebulaCloud, SnowDrift: alle Partikel wanderten). Und auch am Swell keine **Wellenzahl ueber einen weiten
+  Bereich** -- Wellenzahl mal Ort ist eine Phase, das ganze Muster laeuft, solange der Swell sich bewegt
+  (BogoliubovShockFronts: Bereich 1.25..2.65 -> 1.55..1.85).
+- **Ein Zoom endet, wo das Detail endet** (KaleidoscopicLichtenbergZoom: 8 Faltungen x 1.45 = 19,5-fach, gezoomt
+  wurde 148-fach -> sekundenlang ein leeres graues Bild). **Ein Zoom-Knopf ist eine Brennweite, kein Abstand**, wenn
+  der Abstand das Auge ins Objekt bringen kann (MandelbulbHyperRealm).
+- **Was der Host bei Drop und Musikstopp tut, sieht jede Szene**: der Stopp dimmt um ein Viertel (jetzt 0,4 s ab,
+  0,25 s auf), der Drop blendet das Bild von vor 1,4 s als Rueckblende ein (jetzt ueber ~0,3 s). Ein Sprung genau
+  an einer `DROP`- oder `BREAK`-Zeile des Logs ist erst dort zu suchen, nicht im Shader.
+- **Unerklaerte Funde im eigenen Abschnitt nachstellen**: `jump_screen.py <Name> --keep --scenes @liste` mit genau
+  den 30 Szenen des Abschnitts trifft dieselbe Stelle der Musik bildgenau (die Namen stehen in `stats_*.npz`).
+- **Generator-Szenen: Quelle UND Shader aendern.** Eine Korrektur nur in `Scene2D/X.frag` geht beim naechsten
+  `gen.py X` verloren; `python Tools/check_scenegen_drift.py` (CI) vergleicht die Logik. Neu erzeugen bringt
+  unbenutzte Helfer (famExpose, stCarry ...) zurueck, die der Baum nicht hat -- dann den Shader von Hand nachziehen.
+
+
 ### V8 — Registrierung
 
 Jeder Shader braucht einen Eintrag in `Presets/Komplett.xml` (die

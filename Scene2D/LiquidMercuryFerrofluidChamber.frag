@@ -245,7 +245,9 @@ void main()
         vec3 mirror = env_col * ( 0.45 + 0.95 * photo );
         col = mix( metal * 0.28, mirror, 0.60 + 0.32 * fresnel );
         col += metal * diff * 0.22;
-        col += spec * vec3( 1.0, 1.0, 1.0 ) * ( 1.2 + audioKick * 2.5 );
+        // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+        // catalogue bench)
+        col += spec * vec3( 1.0, 1.0, 1.0 ) * ( 1.2 + audioKick * 1.0 );
 
         // Distance fog. At 0.2/unit the far half of the pool -- which is most of
         // the frame at this grazing camera angle -- was already 60-80% dissolved

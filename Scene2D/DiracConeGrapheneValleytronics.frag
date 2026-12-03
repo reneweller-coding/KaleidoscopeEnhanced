@@ -133,7 +133,9 @@ void main()
     float valley_polarization = sin( k_coord.x * 2.0 + k_coord.y * 3.464 + t * 3.0 ) * vly;
 
     // Berry curvature flux peaks around Dirac points
-    float berry_curvature = exp( -hex_band * 12.0 ) * ( 1.0 + audioKick * 3.0 );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    float berry_curvature = exp( -hex_band * 12.0 ) * ( 1.0 + audioKick * 1.2 );
 
     // Photo texture mapping onto Dirac Fermi contours
     vec2 photo_uv = st + vec2( h1, h2 ) * 0.03 * ( 1.0 + audioKick * 0.7 );

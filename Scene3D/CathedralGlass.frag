@@ -156,7 +156,8 @@ void main()
     // (a pane from 0.55 of its light to 1.75, not from 0.30 to 1.95: the wheel fills the frame, neighbouring panes
     // hold neighbouring bands, and a hit across the spectrum lit them all within two frames -- the frame's light up
     // by two thirds, 9 times its neighbourhood on the rechecks of the catalogue bench, 03.12.2026)
-    float lit = ( 0.55 + 1.2 * vLevel ) * front;
+    // (and from 0.65 to 1.65 since the second bench, the band with its neighbours in the compute stage)
+    float lit = ( 0.65 + 1.0 * vLevel ) * front;
     vec3  col = tint * lit * ( 0.55 + 0.9 * glowP )
                 * ( 0.75 + 0.55 * audioLevel + 0.18 * audioKick );
 

@@ -151,14 +151,24 @@ void main()
     // -- a hard cut. A raised cosine over the same period dives in and eases
     // back out instead: continuous in value AND velocity (the derivative
     // vanishes at both turns), so no seam anywhere.
-    float zc = 0.5 - 0.5 * cos( 6.2831853 * fract( t * 0.6 / 5.0 ) ); // 0..1..0
+    float cyc = fract( t * 0.6 / 5.0 );
+    float zc = 0.5 - 0.5 * cos( 6.2831853 * cyc ); // 0..1..0
     float zoom_level = exp( zc * 5.0 ) * ( 0.55 * zm );
     vec2  z = uv / zoom_level;
 
-    // Translation along real axis
-    z.x += t * 0.2;
+    // Translation along the real axis, at the old 0.2 on average but fast when the view is wide and at rest when it is
+    // deep: its rate is (2/3)( 1 + cos )^2 of the dive's phase.  At 0.2 throughout the view crossed two or three
+    // frame widths a second at 80 times the zoom, the tree ran out of the frame, and the frame stood a plain grey
+    // between its branches -- 15 flat frames and 4 jumps on the catalogue bench, 03.12.2026.
+    float pan = t * 0.6 / 5.0 + 0.21220659 * sin( 6.2831853 * cyc ) + 0.026525824 * sin( 12.5663706 * cyc );
+    z.x += pan * 1.6666667;
 
     float iter_count = 0.0;
+    // The interior is the points that never escaped, said by a flag: it was iter_count >= 23.5 with the fallback
+    // count 24.0, the modulation moved that constant (+-20 %), and the whole interior -- the abyss's colour and the
+    // needles held back in it -- switched in one frame when it crossed 23.5 (the recheck of the catalogue bench,
+    // 03.12.2026).
+    bool  escaped = false;
     float trap = 1e5;
 
     for ( int i = 0; i < 24; ++i )
@@ -173,11 +183,12 @@ void main()
             // Smooth (fractional) escape count: the integer count painted a
             // hard concentric stripe per iteration on every exterior shell.
             iter_count = float( i ) - log2( max( 1.0, log2( r2 ) / 6.0 ) );
+            escaped = true;
             break;
         }
     }
 
-    if ( iter_count == 0.0 )
+    if ( !escaped )
         iter_count = 24.0;
 
     // Sample texture on chaotic coordinate
@@ -194,13 +205,13 @@ void main()
     // exponent widens the trap band each needle occupies, so the filigree
     // breathes THICKER on drones without raising its peak brightness.
     float needle_glow = exp( -trap * ( 20.0 + 10.0 * audioCentroid ) * ndl / ( 1.0 + 0.45 * audioSwell ) ) * glw;
-    if ( iter_count >= 23.5 )
+    if ( !escaped )
         needle_glow *= 0.15;
     // The interior was one flat colour field (iter_count pinned at 24 makes
     // the palette constant).  Carve concentric potential bands out of the
     // orbit trap so the abyss reads as DEPTH instead of a blob.
     float abyss_band = 1.0;
-    if ( iter_count >= 23.5 )
+    if ( !escaped )
         abyss_band = 0.13
                      + 0.55
                            * pow( 0.5 + 0.5 * sin( length( z ) * 7.0 + trap * 30.0 - t * 1.6 + audioPhase * 0.25 ),

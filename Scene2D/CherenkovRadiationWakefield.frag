@@ -12,7 +12,7 @@
  *
  *    audioAdvance -> drives relativistic particle beam & shockwave propagation
  *    audioKick    -> triggers high-gradient plasma cavitation detonations
- *    audioCentroid-> modulates Cherenkov cone opening angle & optical dispersion
+ *    audioSwell   -> modulates Cherenkov cone opening angle & optical dispersion
  *    audioSwell   -> intensifies background dielectric polarization glow
  *    audioSwell   -> pulses plasma wakefield bubble diameter
  *
@@ -119,13 +119,18 @@ void main()
     float r = abs( p.y );
 
     // Cherenkov cone geometry (Mach angle)
-    float mach_angle = ( 0.75 + 0.25 * sin( audioCentroid * 3.14 ) ) * ( machP > 0.01 ? machP : 1.0 );
+    // (the cone's angle on the swell, not on the centroid, as V7d has it for geometry: the fringes are 27 to the unit
+    // of cone_d, and when the sound changed, the centroid -- smoothed over half a second -- still moved the far part
+    // of the cone by a fringe within a few frames; 03.12.2026)
+    float mach_angle = ( 0.75 + 0.25 * sin( audioSwell * 3.14 ) ) * ( machP > 0.01 ? machP : 1.0 );
     float cone_d = dx * mach_angle - r;
     float in_cone = smoothstep( 0.0, 0.15, cone_d ) * run_on;
 
     // Plasma wakefield cavitation bubbles
     float bubble_freq = 5.0 * ( bubbleP > 0.01 ? bubbleP : 1.0 );
-    float bubble_phase = dx * bubble_freq + t * 4.0;
+    // The bubbles' phase along the frame, not from the beam: dx jumps by 3 when the beam starts over, and the bands of
+    // bubbles across the whole frame jumped with it every 8 s (the catalogue bench, 03.12.2026).
+    float bubble_phase = p.x * bubble_freq + t * 4.0;
     float bubble_cavity = exp( -r * ( 6.0 - 2.0 * audioSwell ) ) * ( 0.5 + 0.5 * cos( bubble_phase ) );
 
     // Optical Mach fringes & high-gradient interference
@@ -148,11 +153,12 @@ void main()
 
     vec3 col = photo_bg * 0.25;
     col += shock_tint * ( in_cone * 0.8 + fringes * 0.6 ) * ( glowP > 0.01 ? glowP : 1.2 );
-    col += palTint( vec3( 0.2, 0.8, 1.0 ), dx * 0.1, 0.25 ) * bubble_cavity * ( 0.8 + 0.6 * audioSwell );
+    col += palTint( vec3( 0.2, 0.8, 1.0 ), p.x * 0.1, 0.25 ) * bubble_cavity * ( 0.8 + 0.6 * audioSwell );
     col += vec3( 0.8, 0.95, 1.0 ) * spark;
 
     // Kick flash
-    col += shock_tint * audioKick * 0.35;
+    // (with the run: its colour is the cone's, which turns over when the beam starts over)
+    col += shock_tint * audioKick * 0.35 * run_on;
 
     // Soft knee compression
     col /= 1.0 + 0.35 * max( col.r, max( col.g, col.b ) );

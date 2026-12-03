@@ -109,7 +109,9 @@ void main()
     float edge_glow = pow( abs( vTexCoord.y - 0.5 ) * 2.0, 3.0 );
 
     vec3 col = mix( photo, bragg_color, 0.5 );
-    col += edge_glow * vec3( 1.0, 0.95, 0.6 ) * ( 1.2 + audioKick * 2.5 );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    col += edge_glow * vec3( 1.0, 0.95, 0.6 ) * ( 1.2 + audioKick * 1.0 );
 
     // Distance fog
     float dist = length( vWorldPos );

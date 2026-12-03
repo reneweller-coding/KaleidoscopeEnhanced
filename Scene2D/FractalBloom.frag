@@ -128,13 +128,18 @@ void main()
         vec3 pic = img( fract( uv + 0.5 + 0.12 * vec2( cos( T * 0.1 ), sin( T * 0.08 ) ) ) );
         c *= mix( vec3( 1.0 ), pic * 1.7, 0.6 );
 
-        d = sin( d * ring_freq + T ) / ring_freq;
+        // Each level a quarter of the rings' period after the one before, and the phase running out from the centre:
+        // every cell of every level had its ring at the same phase, the frame lit when they met the cells' centres
+        // and fell to a tenth of that light within 0.3 s, every 2.8 s (13 flat frames on the catalogue bench,
+        // 03.12.2026).  The rings travel outward now and the levels take turns.
+        d = sin( d * ring_freq + T + float( i ) * 0.785398 + length( uv0 ) * 1.5 ) / ring_freq;
         d = abs( d );
         d = pow( 0.01 / d, 1.2 );
         col += c * d;
     }
 
-    col *= 1.0 + 0.5 * audioBeat + 0.3 * audioOnset; // beat glow
+    // beat glow (03.12.2026: at 40 %, the whole frame half as bright again on a beat)
+    col *= 1.0 + 0.2 * audioBeat + 0.12 * audioOnset;
 
     // Mood grade.
     col *= mix( vec3( 0.75, 0.85, 1.20 ), vec3( 1.25, 1.05, 0.75 ), audioCentroid );

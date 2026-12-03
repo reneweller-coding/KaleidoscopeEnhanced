@@ -130,7 +130,9 @@ void main()
 
     // Majorana bound zero-mode endpoints (solitons at wire ends & crossings)
     float zero_mode_cross = wire_glow1 * wire_glow2 * 4.0 + wire_glow1 * wire_glow3 * 4.0;
-    float majorana_flash = zero_mode_cross * ( 1.0 + audioKick * 3.5 );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    float majorana_flash = zero_mode_cross * ( 1.0 + audioKick * 1.4 );
 
     // Topological phase accumulation in the loop
     float loop_phase = sin( p.x * 3.0 + p.y * 3.0 + t * 2.0 );

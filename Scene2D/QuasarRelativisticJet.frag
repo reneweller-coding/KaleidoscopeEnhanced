@@ -167,7 +167,9 @@ void main()
         // Shock diamonds: periodic supersonic compression nodes along z
         float diamond_z = sin( abs( z ) * 6.0 - t * 8.0 );
         float diamond = exp( -abs( diamond_z ) * 8.0 ) * exp( -r * 8.0 );
-        shock_diamonds += diamond * ( 1.5 + audioKick * 3.0 );
+        // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+        // catalogue bench)
+        shock_diamonds += diamond * ( 1.5 + audioKick * 1.2 );
         // Luminous beam core so the jet reads as a BEAM, not a haze.
         accum_density += exp( -r * 10.0 ) * 0.55 * step_size * ( 1.0 + 0.6 * audioLevel );
 
@@ -189,7 +191,9 @@ void main()
 
     // Combine visualizer
     vec3 final_col = mix( photo * 0.9, beam_color, clamp( accum_density * 1.5 * jet, 0.0, 1.0 ) );
-    final_col += shock_diamonds * vec3( 1.0, 0.95, 0.85 ) * ( 1.2 + audioKick * 2.0 );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    final_col += shock_diamonds * vec3( 1.0, 0.95, 0.85 ) * ( 1.2 + audioKick * 0.8 );
     final_col += exp( -length( uv ) * 12.0 ) * vec3( 1.0, 0.9, 0.6 ) * ( 1.5 + audioSubBass * 2.0 );
 
     if ( audioChromaHue != 0.0 )

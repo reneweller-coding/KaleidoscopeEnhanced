@@ -16,7 +16,7 @@
 void main()
 {
     vec2 p = screenP();
-    float prog = audioPhrasePos > 0.001 ? audioPhrasePos : fract(sceneTime / 16.0);
+    float prog = audioPhrasePos;
     float open = clamp(0.1 + 0.35 * clamp(openP, 0.0, 1.0) + 0.3 * sin(3.14159265 * prog), 0.0, 0.75);
     float th = open * 0.7854;                                   // each square turns by up to 45 degrees
     // the lattice spacing grows as the squares turn (corner hinges keep them joined)

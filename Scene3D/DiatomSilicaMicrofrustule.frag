@@ -121,7 +121,9 @@ void main()
     float rim_glow = smoothstep( 0.7, 0.98, r );
 
     vec3 col = mix( photo, glass_irid, 0.45 ) * ( 0.6 + 0.4 * pore_mask );
-    col += rim_glow * vec3( 0.3, 0.95, 1.0 ) * ( 1.0 + audioKick * 2.5 );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    col += rim_glow * vec3( 0.3, 0.95, 1.0 ) * ( 1.0 + audioKick * 1.0 );
 
     // Distance fog
     float dist = length( vWorldPos );

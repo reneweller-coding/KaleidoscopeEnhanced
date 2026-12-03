@@ -182,7 +182,9 @@ void main()
         // Bioluminescent pulse travelling down the tentacle
         // The kick brightens the pulse (below); it no longer moves it -- it made the pulse jump (17.10.2026).
         float bio_glow = exp( -abs( tentacle_len * 0.5 - mod( time * 2.2, 1.6 ) ) * 6.0 );
-        bio_glow *= ( 1.0 + audioKick * 2.5 );
+        // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+        // catalogue bench)
+        bio_glow *= ( 1.0 + audioKick * 1.0 );
 
         emitSegment( rim_p, tip, fract( medusa_id * 0.317 + 0.45 ), bio_glow, 0.012 );
     }

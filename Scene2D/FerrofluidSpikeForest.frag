@@ -218,7 +218,9 @@ void main()
         vec3  ferro_body = vec3( 0.03, 0.03, 0.04 );
         float irid_spread = 0.30 + 0.70 * pow( 1.0 - cos_theta, 1.6 );
         col = mix( ferro_body, photo, 0.3 ) * diff + oil_irid * irid_spread * 1.3 * oil;
-        col += vec3( 1.0, 1.0, 1.0 ) * spec * ( 1.5 + audioKick * 3.0 );
+        // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+        // catalogue bench)
+        col += vec3( 1.0, 1.0, 1.0 ) * spec * ( 1.5 + audioKick * 1.2 );
     }
     else
     {

@@ -139,7 +139,8 @@ void main()
     col += veins * ( 0.9 + 0.5 * audioSwell + 0.35 * audioBeat );
     col += vec3( 1.0, 0.95, 0.85 ) * pow( h_c * 0.6, 3.0 ) * 0.35; // hot cores
 
-    col *= 1.0 + 0.15 * audioOnset + 0.8 * audioDrop;
+    // (03.12.2026: the drums' and the drop's gain of the whole frame at 40 % -- the recheck of the catalogue bench)
+    col *= 1.0 + 0.06 * audioOnset + 0.32 * audioDrop;
     col *= 0.9 + 0.3 * audioLevel;
 
     fragColor = vec4( clamp( col, 0.0, 1.0 ), 1.0 );

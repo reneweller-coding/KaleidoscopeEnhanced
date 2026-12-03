@@ -177,7 +177,8 @@ void main()
     }
 
     vec3 col = O.rgb;
-    col *= 1.0 + 0.6 * audioBeat + 0.4 * audioOnset; // beat glow
+    // (03.12.2026: the drums' gain of the whole frame at 40 % -- the recheck of the catalogue bench)
+    col *= 1.0 + 0.24 * audioBeat + 0.16 * audioOnset; // beat glow
 
     // Mood grade.
     col *= mix( vec3( 0.70, 0.85, 1.25 ), vec3( 1.30, 1.05, 0.70 ), audioCentroid );

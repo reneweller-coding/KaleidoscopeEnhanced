@@ -274,6 +274,12 @@ def windows(log, total):
     return out
 
 
+def strip_at(video, i, path):
+    """Eight frames of the clip from three before frame i, side by side (seeking, not decoding the clip up to it)."""
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "%.3f" % max(0.0, (i - 3) / FPS), "-i", video, "-vf",
+                    "scale=240:135,tile=8x1", "-frames:v", "1", path])
+
+
 def measure(video, wins, work):
     """Per window: the jump frames, the largest against its neighbourhood, and a strip around it."""
     f = frames(video)
@@ -283,6 +289,12 @@ def measure(video, wins, work):
     alt = np.zeros(len(m))
     alt[1:-1] = (np.abs(m[1:-1] - m[:-2]).sum(axis=1) + np.abs(m[1:-1] - m[2:]).sum(axis=1)
                  - np.abs(m[:-2] - m[2:]).sum(axis=1)) / 2
+    # The chunk's per-frame measures, kept before they are judged (the video goes unless --keep): a finding can be
+    # read again -- or the thresholds changed -- without rendering the scenes anew, and a run that is stopped keeps
+    # them.  Small: some 30 000 frames x 6 numbers.
+    np.savez_compressed(os.path.join(work, "stats_%s.npz" % (wins[0][0] if wins else "none")), d=d, m=m, sd=sd, alt=alt,
+                        names=np.array([w[0] for w in wins]), a=np.array([w[1] for w in wins]),
+                        b=np.array([w[2] for w in wins]), fps=FPS)
     rows = []
     for name, a, b in wins:
         i0, i1 = int(a * FPS), min(int(b * FPS), len(d))
@@ -314,13 +326,21 @@ def measure(video, wins, work):
         # Counted where the collapse is abrupt (a neighbour within two frames has twice the deviation) and the frame
         # keeps its light (40 % of the neighbourhood's): a scene that fades to black between its events
         # (SteppedLeaderRace) or goes into a veil over half a second is none.
-        flat, light = 0, m.sum(axis=1)
+        flat, light, first_flat = 0, m.sum(axis=1), -1
         for i in range(i0, min(i1, len(sd))):
             lo, hi = max(i0, i - 30), min(i1, i + 31)
             med = float(np.median(sd[lo:hi]))
             if (med > FLAT_FLOOR and sd[i] < FLAT * med and light[i] > 0.4 * float(np.median(light[lo:hi]))
                     and float(sd[max(i0, i - 2):min(i1, i + 3)].max()) > 2.0 * sd[i]):
                 flat += 1
+                if first_flat < 0:
+                    first_flat = i
+        # strips of eight frames around the first flat frame and the worst flicker frame, as for the jumps
+        if first_flat >= 0:
+            strip_at(video, first_flat, os.path.join(work, "flat_%s.png" % name))
+        if flick >= 3:
+            w = i0 + 1 + int(np.argmax(alt[i0 + 1:min(i1, len(alt))]))
+            strip_at(video, w, os.path.join(work, "flick_%s.png" % name))
         rows.append((name, jumps, round(worst, 1), round(b - a, 1), round(at / FPS, 2) if at >= 0 else -1,
                      " ".join(times), round(steps, 2), flick, flat))
     return rows

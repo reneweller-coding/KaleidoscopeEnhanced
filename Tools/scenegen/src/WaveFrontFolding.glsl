@@ -26,6 +26,9 @@ void main()
     for (int f = 0; f < 10; ++f) {
         if (f >= nf) break;
         float T = (float(f) + fract(audioBeatPhase)) * spacing;  // this front's travel time
+        // The fronts fade in at the source and out at the last one's place: once a beat the farthest front left and
+        // a new one started at the source in one frame (02.12.2026).
+        float life = smoothstep(0.0, spacing, T) * (1.0 - smoothstep(float(nf - 1) * spacing, float(nf) * spacing, T));
         // the front: points s on the source y0(s) = amp cos(kx s), moved by T along the normal; find the samples
         // closest to q among 48 along the visible stretch
         float best = 1e9;
@@ -40,8 +43,8 @@ void main()
             best = min(best, d);
             dens += exp(-d * d * 20000.0);
         }
-        lineSum += exp(-best * best * 30000.0);
-        caus += max(dens - 1.0, 0.0);                             // several branches of a front meet: a caustic
+        lineSum += exp(-best * best * 30000.0) * life;
+        caus += max(dens - 1.0, 0.0) * life;                             // several branches of a front meet: a caustic
     }
     vec2 uv = p * 0.7 + 0.5;
     vec3 photo = imgLod(uv, 0.5);

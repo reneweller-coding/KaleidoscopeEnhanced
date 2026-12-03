@@ -82,7 +82,9 @@ void main()
             float reflB = smoothstep(0.7, 0.1, length(lr * vec2(1.3, 0.7)));
             vec3 lc = mix(warm, glowColour(imgLod(hash22(id + 5.0), 4.0), id, hueP * 0.159), 0.35);
             float flick = 0.85 + 0.15 * sin(sceneTime * (3.0 + 4.0 * h) + h * 30.0);
-            float far = smoothstep(40.0, 15.0, dz);
+            // The lanterns drift away from the viewer: a new one enters at dz 0.5, a quarter of the frame high --
+            // it fades in there instead of standing at full light from one frame to the next (02.12.2026).
+            float far = smoothstep(40.0, 15.0, dz) * smoothstep(0.5, 1.0, dz);
             col += lc * body * max(glowIn, 0.05) * flick * (1.4 + 1.5 * kick) * far;
             col += lc * reflB * 0.25 * flick * (0.6 + 0.8 * swell) * far;
             col += lc * exp(-length(p - base - vec2(0.0, S * 0.5)) / S * 1.5) * 0.08 * (0.5 + swell) * far;

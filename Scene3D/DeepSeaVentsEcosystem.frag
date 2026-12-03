@@ -149,7 +149,9 @@ void main()
     vec3 abyssal = vec3( dot( col, vec3( 0.30, 0.42, 0.28 ) ) ) * vec3( 0.45, 0.80, 1.15 );
     col = mix( abyssal, col, 0.62 + 0.38 * clamp( audioMode, 0.0, 1.0 ) );
 
-    col *= ( 0.8 + 0.6 * vBioGlow ) * ( 1.0 + audioKick * 2.5 ) * glw;
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    col *= ( 0.8 + 0.6 * vBioGlow ) * ( 1.0 + audioKick * 1.0 ) * glw;
 
     if ( hue > 0.001 )
         col = hueRot( col, hue );

@@ -254,7 +254,9 @@ void main()
         // Caustic edge glow on kick
         float edge = smoothstep( thickness * 0.7, thickness,
                                  abs( exp( sin( p.z * scale ) ) * cos( p.x * scale ) - cos( p.y * scale ) ) );
-        col += edge * vec3( 0.3, 0.85, 1.0 ) * ( 1.0 + audioKick * 2.5 );
+        // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+        // catalogue bench)
+        col += edge * vec3( 0.3, 0.85, 1.0 ) * ( 1.0 + audioKick * 1.0 );
 
         // Distance fog
         col = mix( col, vec3( 0.02, 0.03, 0.07 ), 1.0 - exp( -hit_dist * 0.18 ) );

@@ -11,8 +11,8 @@
  *  Audio Reactivity:
  *    audioAdvance -> drives continuous forward flight through crystal tunnels
  *    audioKick    -> flashes interior gemstone crystal nodes & specular bursts
- *    audioCentroid-> sharpens crystal facet normal reflections
- *    audioSubBass -> expands geode cavern chamber diameter
+ *    audioCentroid-> sharpens the crystals' glow
+ *    audioSwell   -> expands geode cavern chamber diameter
  *    audioChromaHue-> rotates the amethyst/emerald/sapphire crystal spectrum
  *
  *  @author René Weller
@@ -116,13 +116,16 @@ float mapGeode( vec3 p, float t, float cDens, out float crystalFacet )
     float cav_r = 1.65 + 0.2 * sin( audioSwell * 2.0 ) + 0.15 * audioSwell;
     float d_tunnel = cav_r - r;
 
-    // Crystal clusters growing from cavern walls
-    vec3 q = p;
-    q.xy = vec2( r, a * 1.5 );
-    vec3 c_cell = fract( q * ( 1.8 * cDens ) ) - 0.5;
+    // Crystal clusters growing from cavern walls.  A whole number of cells around (the angle times 2.7 per unit
+    // gave 17 cells less a bit, and the cells met out of step where atan wraps: a seam down the left wall).
+    float k_around = max( 3.0, floor( 16.96 * cDens + 0.5 ) );
+    vec3  c_cell = vec3( fract( vec2( r, p.z ) * ( 1.8 * cDens ) ), fract( a * k_around / 6.2831853 ) ).xzy - 0.5;
 
-    // Faceted hexagonal prism crystal SDF
-    float d_crystal = length( c_cell.xy ) + abs( c_cell.z ) * 0.5 - 0.28;
+    // Faceted hexagonal prism crystal SDF -- and none within 0.8 of the axis: the lattice filled the whole tunnel,
+    // its first ring of cells round the eye's path (radius 0 to 0.57), and the eye flew through crystals: the frame
+    // one flat colour for a frame and another view after it (7 flat frames and 8 flickering ones on the catalogue
+    // bench, 03.12.2026).  They grow from the walls now, as the name says.
+    float d_crystal = max( length( c_cell.xy ) + abs( c_cell.z ) * 0.5 - 0.28, 0.8 - r );
     crystalFacet = dot( c_cell, c_cell );
 
     return min( d_tunnel, d_crystal );

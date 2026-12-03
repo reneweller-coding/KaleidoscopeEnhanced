@@ -189,7 +189,9 @@ void main()
 
     // Combine visualizer
     vec3 col = mix( photo * 0.85, dichroic, 0.45 + 0.2 * audioSwell );
-    col += edge_accum * vec3( 0.3, 0.9, 1.0 ) * ( 1.2 + audioKick * 2.5 );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    col += edge_accum * vec3( 0.3, 0.9, 1.0 ) * ( 1.2 + audioKick * 1.0 );
     col += glint * vec3( 1.0, 0.98, 0.9 );
 
     if ( audioChromaHue != 0.0 )

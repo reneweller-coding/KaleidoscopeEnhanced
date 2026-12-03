@@ -190,7 +190,8 @@ void main()
     vec3 col = ( cos( o * stripe_v + vec3( 0.0, 1.0, 2.0 ) * 0.8 ) * 5.0 ) / exp( o * 0.2 + length( n ) );
     col = max( col, 0.0 );
     col = palTint( col, 0.05 * o, 0.28 );
-    col *= 1.0 + 0.5 * audioBeat + 0.3 * audioOnset;
+    // (03.12.2026: the drums' and the drop's gain of the whole frame at 40 % -- the recheck of the catalogue bench)
+    col *= 1.0 + 0.2 * audioBeat + 0.12 * audioOnset;
 
     // Mood grade.
     col *= mix( vec3( 0.70, 0.85, 1.25 ), vec3( 1.30, 1.05, 0.70 ), audioCentroid );

@@ -43,7 +43,7 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 
 uniform float foldP; ///< Fold knob, 0..1.
-uniform float turnP; ///< Turn knob: how the view turns.
+uniform float turnP; ///< Turn knob: how the view turns, 0..1.
 uniform float hueP;  ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 
 // ---- shared building blocks (texture pool, noise, shapes) ----
@@ -619,40 +619,53 @@ void main()
     vec3        rt = cos( tw ) * rt0 + sin( tw ) * up0, up = -sin( tw ) * rt0 + cos( tw ) * up0;
     vec3        fw = normalize( ax + 0.3 * rt * sin( 0.04 * sceneTime ) + 0.25 * up * cos( 0.03 * sceneTime ) );
     vec3        rd = normalize( fw * 1.0 + rt * p.x + up * p.y );
-    float       t = 0.0;
-    bool        hit = false;
-    float       aa = dot( a, a );
-    for ( int i = 0; i < 80; ++i )
+    // The drift crosses a face every inradius, and the eye went through it: the face filled the frame, one plain
+    // colour, and the next room stood there in the frame after (the catalogue bench, 03.12.2026).  A face is glass
+    // near the eye now -- its opacity grows over the first half unit of hyperbolic distance, and the ray goes on
+    // through it to the faces behind.
+    float t = 0.0;
+    float aa = dot( a, a );
+    vec3  bg = famCol( fh, 0.45 ) * 0.05;
+    vec3  col = vec3( 0.0 );
+    float seen = 0.0; // the opacity gathered along the ray
+    for ( int i = 0; i < 96; ++i )
     {
         vec3  x = rd * t;
         float ax2 = 2.0 * dot( a, x ), xx = dot( x, x );
         vec3  y = ( ( 1.0 + ax2 + xx ) * a + ( 1.0 - aa ) * x ) / ( 1.0 + ax2 + aa * xx );
         float sc = ( 1.0 - dot( y, y ) ) / max( 1.0 - xx, 1e-5 );
         float d = roomD( y ) / max( sc, 1e-5 );
-        if ( abs( d ) < 0.0006 * ( 1.0 - xx ) )
+        float eps = 0.0006 * ( 1.0 - xx );
+        if ( abs( d ) < eps )
         {
-            hit = true;
-            break;
+            float hd = 2.0 * atanh( min( t, 0.999 ) );
+            float op = smoothstep( 0.08, 0.55, hd );
+            if ( op > 0.002 )
+            {
+                // the face's kaleidoscope: the folded point seen from the face's centre, folded five ways
+                const vec3 C = vec3( 0.0, 0.6916863, 1.1191720 );
+                vec3       nrm = normalize( C ); // the face's axis (fixed: one frame per face)
+                vec3       u1 = normalize( cross( nrm, vec3( 1.0, 0.0, 0.0 ) ) ), u2 = cross( nrm, u1 );
+                vec2       q = vec2( dot( gF, u1 ), dot( gF, u2 ) ) * 2.0 / fold;
+                float      ang = atan( q.y, q.x ), sec = 6.2831853 / 5.0;
+                ang = abs( mod( ang, sec ) - 0.5 * sec );
+                vec2  k = length( q ) * vec2( cos( ang ), sin( ang ) );
+                vec3  c = tone( imgLod( k * 0.5 + vec2( 0.45, 0.4 ), 0.6 + 0.3 * gN ), fh );
+                float rim = exp( -pow( length( q ) * fold - 0.95, 2.0 ) / 0.004 );
+                vec3  face = mix( bg, c + famLight( fh, 0.6, 0.5 ) * rim * rims, exp( -0.3 * hd ) );
+                col += ( 1.0 - seen ) * op * face;
+                seen += ( 1.0 - seen ) * op;
+                if ( seen > 0.995 )
+                    break;
+            }
+            t += 4.0 * eps + 0.002; // through the face
+            if ( t > 0.995 )
+                break;
+            continue;
         }
         t += abs( d ) * 0.8;
         if ( t > 0.995 )
             break;
     }
-    vec3 col = famCol( fh, 0.45 ) * 0.05;
-    if ( hit )
-    {
-        // the face's kaleidoscope: the folded point seen from the face's centre, folded five ways
-        const vec3 C = vec3( 0.0, 0.6916863, 1.1191720 );
-        vec3       nrm = normalize( C ); // the face's axis (fixed: one frame per face)
-        vec3       u1 = normalize( cross( nrm, vec3( 1.0, 0.0, 0.0 ) ) ), u2 = cross( nrm, u1 );
-        vec2       q = vec2( dot( gF, u1 ), dot( gF, u2 ) ) * 2.0 / fold;
-        float      ang = atan( q.y, q.x ), sec = 6.2831853 / 5.0;
-        ang = abs( mod( ang, sec ) - 0.5 * sec );
-        vec2  k = length( q ) * vec2( cos( ang ), sin( ang ) );
-        vec3  c = tone( imgLod( k * 0.5 + vec2( 0.45, 0.4 ), 0.6 + 0.3 * gN ), fh );
-        float hd = 2.0 * atanh( min( t, 0.999 ) );
-        float rim = exp( -pow( length( q ) * fold - 0.95, 2.0 ) / 0.004 );
-        col = mix( col, c + famLight( fh, 0.6, 0.5 ) * rim * rims, exp( -0.3 * hd ) );
-    }
-    finish( col );
+    finish( col + ( 1.0 - seen ) * bg );
 }

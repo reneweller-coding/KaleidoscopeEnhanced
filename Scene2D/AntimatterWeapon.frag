@@ -244,7 +244,9 @@ void main()
     // Core of the impact is completely blown out white
     float impact_core = exp( -d_impact * 20.0 ) * ( 2.0 + explosion );
 
-    col += am_color * blast_wave * blast_mask * ( 1.0 + audioKick * 2.0 ) * blast;
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    col += am_color * blast_wave * blast_mask * ( 1.0 + audioKick * 0.8 ) * blast;
     col += am_color * impact_core * blast;
 
     // Background space (stars getting distorted by gravity/energy)

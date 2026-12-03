@@ -136,7 +136,9 @@ void main()
 
     float dot1 = max( dot( normalize( uv ), beam_dir1 ), 0.0 );
     float dot2 = max( dot( normalize( uv ), beam_dir2 ), 0.0 );
-    float beam_pass = pow( max( dot1, dot2 ), 24.0 ) * bm * ( 1.0 + audioKick * 3.5 );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    float beam_pass = pow( max( dot1, dot2 ), 24.0 ) * bm * ( 1.0 + audioKick * 1.4 );
 
     vec3 beam_col = imgPalette( 0.25 * beam_pass ) * 1.4 * beam_pass * 3.0;
 
@@ -148,7 +150,9 @@ void main()
 
     // Neutron star central core (radius ~ 0.06)
     float core_dist = length( uv );
-    float core_glow = ( 0.008 / ( core_dist * core_dist + 0.001 ) ) * ( 1.0 + audioKick * 2.0 );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    float core_glow = ( 0.008 / ( core_dist * core_dist + 0.001 ) ) * ( 1.0 + audioKick * 0.8 );
     vec3  core_col = vec3( 1.0, 1.0, 1.0 ) * core_glow;
 
     // Warped background photo

@@ -23,8 +23,11 @@
 vec3 thread(float idx, float horizontal, float run, float seed)
 {
     float k = floor(idx / run);
-    float u = fract(0.137 * k + seed);
-    vec2 uv = horizontal > 0.5 ? vec2(u * 0.8 + 0.1, 0.5 + 0.2 * sin(k)) : vec2(0.5 + 0.2 * sin(2.0 * k), u * 0.8 + 0.1);
+    // the place on the photo on a circle, not by fract(): the modulation moves the seed, and a group of threads whose
+    // fract() wrapped took its colour from the other side of the photo in one frame (03.12.2026)
+    float u = 6.2831853 * (0.137 * k + seed);
+    vec2 uv = horizontal > 0.5 ? vec2(0.5 + 0.4 * sin(u), 0.5 + 0.2 * sin(k))
+                               : vec2(0.5 + 0.2 * sin(2.0 * k), 0.5 + 0.4 * sin(u));
     vec3 c = imgLod(uv, 2.3);
     return mix(vec3(luma(c)), c, 1.3) * 0.9;
 }
@@ -36,12 +39,16 @@ void main()
     vec2 g = fc / T;
     vec2 ci = floor(g);
     vec2 f = fract(g) - 0.5;
-    float run = 3.0 + floor(6.0 * clamp(audioSwell, 0.0, 1.0));
+    // The run of one colour, 3 to 9 threads with the swell, between two whole runs: by floor() alone every group of
+    // threads took another colour in the frame the swell crossed a sixth (a jump at 18 times its neighbourhood on the
+    // catalogue bench, 03.12.2026).
+    float rs = 6.0 * clamp(audioSwell, 0.0, 1.0);
+    float run = 3.0 + floor(rs), wr = smoothstep(0.0, 1.0, fract(rs));
     float sh = 0.03 * audioAdvance + 0.04 * sceneTime;
     float s0 = floor(sh);
     float fs = smoothstep(0.0, 1.0, fract(sh));
-    vec3 warp = thread(ci.x, 1.0, run, 0.31);
-    vec3 weft = thread(ci.y, 0.0, run, 0.73);
+    vec3 warp = mix(thread(ci.x, 1.0, run, 0.31), thread(ci.x, 1.0, run + 1.0, 0.31), wr);
+    vec3 weft = mix(thread(ci.y, 0.0, run, 0.73), thread(ci.y, 0.0, run + 1.0, 0.73), wr);
     float up0 = mod(ci.x - ci.y + s0, 4.0) < 2.0 ? 1.0 : 0.0;
     float up1 = mod(ci.x - ci.y + s0 + 1.0, 4.0) < 2.0 ? 1.0 : 0.0;
     float up = mix(up0, up1, fs);

@@ -85,7 +85,9 @@ void main()
     // is audio-free; only the falloff width moves (and tightening only ever
     // removes glow, never adds).
     float pulse_tight = 2.0 * ( 1.0 + 1.3 * clamp( audioUpperMid, 0.0, 1.0 ) );
-    float trans_pulse = exp( -abs( t_along - mod( time * 6.0, 20.0 ) ) * pulse_tight ) * ( 1.0 + audioKick * 2.5 );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    float trans_pulse = exp( -abs( t_along - mod( time * 6.0, 20.0 ) ) * pulse_tight ) * ( 1.0 + audioKick * 1.0 );
 
     vPos = pos;
     vUV = vec2( attrA.x, attrA.y * 0.5 + 0.5 );

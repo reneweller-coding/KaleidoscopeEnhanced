@@ -115,7 +115,9 @@ void main()
 
     vPos = pos;
     vNodalDist = abs( w );
-    vPlateEnergy = ( 1.0 - abs( w ) ) * ( 1.0 + audioKick * 2.0 );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    vPlateEnergy = ( 1.0 - abs( w ) ) * ( 1.0 + audioKick * 0.8 );
 
     // Stereoscopic 3D camera projection with downward plate angle
     vec3  vp = pos;

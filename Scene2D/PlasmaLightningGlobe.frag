@@ -155,7 +155,9 @@ void main()
 
     // Central high-voltage graphite electrode core at r = 0.08
     float core_dist = length( uv );
-    float core_glow = ( 0.005 / ( core_dist * core_dist + 0.001 ) ) * ( 1.0 + audioKick * 2.0 );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    float core_glow = ( 0.005 / ( core_dist * core_dist + 0.001 ) ) * ( 1.0 + audioKick * 0.8 );
     vec3  core_color = vec3( 0.9, 0.3, 1.0 ) * core_glow;
 
     // Snaking plasma filaments

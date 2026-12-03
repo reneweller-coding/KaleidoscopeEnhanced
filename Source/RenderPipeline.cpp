@@ -2723,6 +2723,11 @@ void RenderPipeline::applyTransportModifiers( const AudioFeatures &audio, float 
     // additionally hits the camera below (breakSlam -> dropPulse).
     m_breakSmooth = slewToward( m_breakSmooth, audio.breakHold, 9.f, dtWall );
     timeSinceLastFrameSec *= 1.f - 0.95f * m_breakSmooth;
+    // The dim that goes with the stop (PresentPass: a quarter of the light) has an envelope of its own: on the
+    // freeze's the frame lost a quarter of its light within three frames, and got it back as fast -- the catalogue
+    // bench of 03.12.2026 counted a jump in both scenes that were on screen at a stop of the music
+    // (HyperbolicPseudosphereTractroid, PolaritonCondensateVortexLattice).  0.4 s down, 0.25 s back up.
+    m_breakDim = slewToward( m_breakDim, audio.breakHold, audio.breakHold > m_breakDim ? 2.5f : 4.f, dtWall );
 }
 
 void RenderPipeline::updateTitleReveal( const AudioFeatures &audio, float dtWall )
@@ -4165,7 +4170,7 @@ void RenderPipeline::runPresentPass( GLuint presentSource, const AudioFeatures &
         pin.stereoDepth = M_StereoDepth;
         pin.blackout = M_Blackout || M_RestDim;
         pin.dim = M_Dim;
-        pin.breakSmooth = m_breakSmooth;
+        pin.breakSmooth = m_breakDim;
         pin.fadeOutEnv = audioFx.fadeOut;
         // REVIEW BENCH: neutral colour. The presets' key-following hue shift
         // (Present.frag rotates the whole frame by audioChromaHue) painted the
@@ -4194,8 +4199,16 @@ void RenderPipeline::runPresentPass( GLuint presentSource, const AudioFeatures &
         // rewind it pauses (history on history would be mush).
         pin.rewindSecs = m_audioConditioner.rewindBack();
         pin.rewindMix = m_audioConditioner.rewindMix();
-        pin.echoAmt = std::max( 0.50f * audioFx.dropPulse,
-                                0.20f * audio.ambientFactor * audio.musicPresence )
+        // The flashback comes up over some 0.3 s, not with the drop pulse itself (0.14 s): the echo is a second
+        // picture screen-blended over the frame, and at half strength within four frames the frame's light rose by
+        // 46 to 63 % at every drop and every slam-back after a stop of the music -- measured at the four stops of
+        // the catalogue bench's piece (03.12.2026; HyperbolicPseudosphereTractroid 99 -> 194 of 765 in five frames).
+        // The pulse has fallen to about three fifths by then, so the flashback peaks near 0.3 and fades with it.
+        {
+            const float want = 0.50f * audioFx.dropPulse;
+            m_echoDrop = slewToward( m_echoDrop, want, want > m_echoDrop ? 1.25f : 4.f, dtWall );
+        }
+        pin.echoAmt = std::max( m_echoDrop, 0.20f * audio.ambientFactor * audio.musicPresence )
                       * ( 1.f - m_audioConditioner.rewindMix() );
         // ...but barely, while a loaded model is on screen. The echo blends the
         // frame from 1.4 s ago at 4.5 % larger scale, which on an abstract

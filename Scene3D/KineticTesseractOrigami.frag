@@ -112,7 +112,9 @@ void main()
     vec3 paper_irid = imgPalette( ( vFoldAngle * 4.0 + audioPhase ) * 0.159 );
 
     // Glowing crease lines on beat kicks
-    vec3 crease_neon = vec3( 1.0, 0.8, 0.2 ) * edge * ( 1.0 + audioKick * 3.0 );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    vec3 crease_neon = vec3( 1.0, 0.8, 0.2 ) * edge * ( 1.0 + audioKick * 1.2 );
 
     vec3 col = mix( photo, paper_irid, 0.3 ) * ( 0.8 + 0.4 * audioSwell ) + crease_neon;
 

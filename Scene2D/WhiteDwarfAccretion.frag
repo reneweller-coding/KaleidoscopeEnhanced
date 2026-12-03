@@ -242,7 +242,9 @@ void main()
 
         vec3 local_disk = mix( rg_color, wd_color, smoothstep( disk_outer, disk_inner, d_wd ) );
 
-        col += local_disk * disk_profile * ( 0.5 + turbulence * 1.2 ) * dp * ( 1.0 + audioKick * 2.0 );
+        // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+        // catalogue bench)
+        col += local_disk * disk_profile * ( 0.5 + turbulence * 1.2 ) * dp * ( 1.0 + audioKick * 0.8 );
     }
 
     // --- 4. White Dwarf ---
@@ -251,7 +253,9 @@ void main()
     float wd_glow = exp( -d_wd * 30.0 );
 
     col += wd_color * smoothstep( wd_core * 2.0, wd_core, d_wd ) * 2.0;
-    col += wd_color * wd_glow * ( 1.0 + audioKick * 3.0 );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    col += wd_color * wd_glow * ( 1.0 + audioKick * 1.2 );
 
     // Polar Jets from the White Dwarf
     // Assuming rotation axis is somewhat arbitrary, let's say it's Z-axis (pointing at us)

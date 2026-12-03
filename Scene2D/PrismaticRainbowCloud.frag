@@ -230,7 +230,9 @@ void main()
     float god_ray = ( 0.5 + 0.5 * sin( sun_angle * 18.0 + t * 0.5 ) ) * exp( -sun_dist * 1.5 ) * ry;
     // rayP alone reaches 2.2 and a kick trebles it, so the TINTED vector
     // carries the cap; bounding the scalar would have left the tint free.
-    vec3 ray_color = glowSat( vec3( 1.0, 0.85, 0.6 ), god_ray * ( 1.0 + audioKick * 2.0 ), 1.05 );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    vec3 ray_color = glowSat( vec3( 1.0, 0.85, 0.6 ), god_ray * ( 1.0 + audioKick * 0.8 ), 1.05 );
 
     // Hold the sheet back to a fixed exposure: both the cirrus layer and the
     // iridescence are photo samples, so a light photo used to pin the whole sky

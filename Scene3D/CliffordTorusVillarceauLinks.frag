@@ -137,7 +137,9 @@ void main()
     {
         col = mix( photo, torus_color, 0.45 );
         col = col * ( 0.26 + 0.80 * diff )
-              + vec3( 1.0, 0.95, 0.8 ) * min( spec * ( 1.0 + audioKick * 2.0 ), 1.1 );
+              // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of
+              // the catalogue bench)
+              + vec3( 1.0, 0.95, 0.8 ) * min( spec * ( 1.0 + audioKick * 0.8 ), 1.1 );
 
         // Distance fog.
         // This used length(vWorldPos) -- the distance from the TORUS's own

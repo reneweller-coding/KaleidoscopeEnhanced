@@ -220,7 +220,9 @@ void main()
         vec3 klein_rainbow = imgPalette( ( u_p + v_p * 2.0 + audioPhase ) * 0.159 );
 
         col = mix( refr_photo, klein_rainbow, 0.35 );
-        col += vec3( 1.0, 0.95, 0.8 ) * fresnel * ( 1.2 + audioKick * 2.5 );
+        // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+        // catalogue bench)
+        col += vec3( 1.0, 0.95, 0.8 ) * fresnel * ( 1.2 + audioKick * 1.0 );
     }
     else
     {
@@ -230,7 +232,9 @@ void main()
 
     // Add glowing glass edges
     vec3 glow_col = imgPalette( 0.5 + 0.2 * sin( time * 2.5 ) );
-    col += glow_col * glow * ( 1.0 + audioKick * 3.0 );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    col += glow_col * glow * ( 1.0 + audioKick * 1.2 );
 
     if ( hue > 0.001 )
         col = hueRot( col, hue );

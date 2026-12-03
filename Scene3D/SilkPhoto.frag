@@ -72,7 +72,8 @@ void main()
     col += hueRot( vec3( 0.30, 0.28, 0.35 ), audioChromaHue ) * sheen
            * ( 0.5 + 0.6 * audioSwell );
 
-    col *= 1.0 + 0.8 * audioDrop;
+    // (03.12.2026: the drums' and the drop's gain of the whole frame at 40 % -- the recheck of the catalogue bench)
+    col *= 1.0 + 0.32 * audioDrop;
 
     fragColor = vec4( col * 1.15, 1.0 );
 }

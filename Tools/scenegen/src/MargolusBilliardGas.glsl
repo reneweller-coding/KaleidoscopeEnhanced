@@ -80,6 +80,8 @@ void main()
     vec3 gasB = mix(mix(photo, own, cut) * 0.25, tB * 0.5, 0.5 * apart);       // dark, the other tone
     float tot = max(dens.x + dens.y, 1e-3);
     vec3 col = mix(gasB, gasA, dens.x / tot) * (0.35 + 1.3 * tot);
-    col += mix(gasA, vec3(1.0), 0.5) * c.b * 0.25 * (0.5 + clamp(audioKick, 0.0, 1.0));
+    // (the kick at 40 %: every ball of the light gas lit at once, a still frame stepped on each kick -- the
+    // catalogue bench, 03.12.2026)
+    col += mix(gasA, vec3(1.0), 0.5) * c.b * 0.25 * (0.5 + 0.4 * clamp(audioKick, 0.0, 1.0));
     finish(col);
 }

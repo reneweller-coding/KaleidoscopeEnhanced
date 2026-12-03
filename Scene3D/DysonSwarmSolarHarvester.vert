@@ -81,7 +81,9 @@ void main()
     vec3 pos = orb_pos + ( offset.x * tangent + offset.y * bitangent ) * mirror_scale;
 
     // Laser relay pulses firing between swarm satellites on beat kicks
-    float relay = ( 0.5 + 0.5 * sin( sat_idx * 0.5 + time * 6.0 ) ) * ( 1.0 + audioKick * 3.0 );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    float relay = ( 0.5 + 0.5 * sin( sat_idx * 0.5 + time * 6.0 ) ) * ( 1.0 + audioKick * 1.2 );
 
     vPos = pos;
     vUV = attrA.xy;

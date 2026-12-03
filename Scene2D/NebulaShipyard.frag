@@ -339,7 +339,9 @@ void main()
                                 smoothstep( 0.0, 1.0, fract( wsel ) ) );
         if ( weld_dist < 2.0 )
         {
-            col += weld_color * exp( -weld_dist * 4.0 ) * weld_pulse * ( 2.0 + audioKick * 5.0 ) * sp;
+            // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+            // catalogue bench)
+            col += weld_color * exp( -weld_dist * 4.0 ) * weld_pulse * ( 2.0 + audioKick * 2.0 ) * sp;
         }
 
         col *= clamp( 1.0 - float( steps ) * 0.015, 0.2, 1.0 );

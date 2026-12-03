@@ -81,7 +81,9 @@ void main()
     vec3 pos = vec3( r * cos( helix_angle ), r * sin( helix_angle ), dir.z * r * 2.0 );
 
     vPos = pos;
-    vEnergy = ( 1.0 - t_collision ) * ( 1.0 + audioKick * 2.0 );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    vEnergy = ( 1.0 - t_collision ) * ( 1.0 + audioKick * 0.8 );
     vSpecies = seed;
 
     // Stereoscopic 3D camera projection

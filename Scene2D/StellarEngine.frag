@@ -224,7 +224,9 @@ void main()
             float flares = smoothstep( 0.5, 0.8, flare_dist ) * exp( -( d_star - 0.3 ) * 5.0 );
 
             col += star_col * corona * ( 0.5 + audioSwell * 0.5 );
-            col += star_col * flares * fp * ( 1.0 + audioKick * 2.0 );
+            // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+            // catalogue bench)
+            col += star_col * flares * fp * ( 1.0 + audioKick * 0.8 );
 
             // Propulsion exhaust escaping the open side
             if ( abs( angle_diff ) > 1.2 )

@@ -78,7 +78,8 @@ void main()
 
     // Equator flash band on the kick; a drop lights the whole globe.
     float eq = exp( -abs( vUV.y - 0.5 ) * 14.0 );
-    col *= 1.0 + 1.2 * eq * audioKick + 0.9 * audioDrop;
+    // (03.12.2026: the drums' and the drop's gain of the whole frame at 40 % -- the recheck of the catalogue bench)
+    col *= 1.0 + 1.2 * eq * audioKick + 0.36 * audioDrop;
 
     fragColor = vec4( col * 1.25, 1.0 );
 }

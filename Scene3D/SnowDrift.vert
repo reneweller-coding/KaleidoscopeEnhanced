@@ -11,11 +11,9 @@
  *    audioSwell     -> wind lean across the column + overall glow
  *    audioLevel     -> overall glow
  *    audioChromaHue -> faint key tint of the flakes
- *    audioFlatness  -> WIDTH OF THE SNOWFALL: a held tone keeps the flakes in
- *                      a narrow near column, broadband noise (wind, hiss,
- *                      white-ish texture) opens it into a wide diffuse
- *                      curtain.  It only ever widens, so the additive sprites
- *                      cannot bunch up and brighten the frame
+ *    audioSwell     -> WIDTH OF THE SNOWFALL: the curtain opens as the music swells (until 03.12.2026 by the
+ *                      flatness, which moved every flake sideways with each new sound).  It only ever widens, so
+ *                      the additive sprites cannot bunch up and brighten the frame
  *    audioSharpness  -> SPARKLE CONTRAST: dull dark material gives an even,
  *                      matte snowfall; bright harsh material (cymbals, hiss)
  *                      deepens each flake's tumble-glint into a hard twinkle.
@@ -82,7 +80,9 @@ void main()
     // narrow near column, broadband noise spreads them wide across the view.
     // The factor only ever grows from 1.0 -- narrowing would crowd the
     // additive sprites together and brighten the frame.
-    float curtain = 120.0 * ( 1.0 + 0.38 * clamp( audioFlatness, 0.0, 1.0 ) );
+    // (by the swell since 03.12.2026, V7d: the width moves every flake sideways at once -- found with NebulaCloud's
+    // clumps on the recheck of the catalogue bench)
+    float curtain = 120.0 * ( 1.0 + 0.38 * clamp( audioSwell, 0.0, 1.0 ) );
 
     // Depth distribution biased hard toward the camera.
     // With a flat 8..88 spread, four flakes in five sat past 40 units, where the

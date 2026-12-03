@@ -162,7 +162,9 @@ void main()
     col += halo * plasma_violet * 0.6;
     col += core_plasma * plasmoid_color * 1.5;
     col += arc_flash * core_white * 2.5;
-    col += exp( -r * 20.0 ) * core_white * ( 1.0 + audioKick * 3.0 );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    col += exp( -r * 20.0 ) * core_white * ( 1.0 + audioKick * 1.2 );
 
     if ( audioChromaHue != 0.0 )
         col = hueRot( col, audioChromaHue );

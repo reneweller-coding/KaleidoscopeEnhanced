@@ -15110,3 +15110,147 @@ ChromaAcidTrip two flicker frames where the bass comes in; everything else none.
 - 76 places in the 3D generators read the spectrum into a vertex's level (CathedralGlass' panes): the search for
   large strokes read fragment sources.
 - Still the bench's sample: 21 s at one place in the music.
+
+## 03.12.2026 (89): the whole catalogue with the flat-frame column -- what the measures saved, a rule of the modulation scan, and sources that had fallen behind their shaders
+
+`jump_screen.py Full2` over the 2451 scenes of Komplett (lively audio, the modulation on), now with the column
+`flat`.  The run keeps what it measured, chunk by chunk: the rows (as before), the per-frame measures of the chunk
+(`stats_<first scene>.npz`: the frame difference, mean colour, spatial deviation and the flicker measure) and a
+strip of eight frames around the first flat frame and the worst flicker frame of every scene that has one -- the
+video is deleted after the chunk, and until now a finding could only be read again by rendering the scene anew.  A
+run that is stopped loses the chunk under way; started again, it goes on where it stood.  (The run was restarted
+after 90 scenes to save this, and kept them.)
+
+**Read frame by frame** (the strips, the saved measures, two rechecks with the videos kept):
+
+- *A band on a large area, again*: BaryonAcousticRipples' rings (a third of the frame across) lit from dark to full
+  within two frames on one band, and the galaxies on them crossed their thresholds with the density; CathedralGlass'
+  panes after the first narrowing; DiscoFloorTiles' rows.  The band with its two neighbours ( ( b-1 + 2 b + b+1 ) /
+  4 ), the stroke narrowed once more, and the galaxies follow the ring's shape alone.
+- *What hangs on a place that starts over*: CherenkovRadiationWakefield's wake bubbles were in phase with the beam's
+  place, which runs from one side to the other and starts over -- the bands across the whole frame jumped every 8 s.
+  Their phase runs along the frame now.
+- *A pan at one speed at every depth*: CollatzFractalTreeAbyss panned 0.2 a unit of its clock at 80 times the zoom
+  -- two or three frame widths a second; the tree ran out of the frame and the frame stood grey between its
+  branches.  The pan's rate is ( 2/3 )( 1 + cos )^2 of the dive's phase now: fast when the view is wide, at rest
+  when it is deep.
+- *The eye in the crystals*: CrystalGeodeCavernFlight's lattice of crystals filled the whole tunnel, its first ring
+  of cells round the eye's path; they grow from the walls now (none within 0.8 of the axis), and a whole number of
+  cells round the axis closes a seam down the left wall.
+- *A direction of a near-zero vector*: BogoliubovShockFronts' wakes turned with the sources' velocity, whose two
+  components pass near zero together now and then -- the wake behind a source turned over within a few frames.  A
+  wake goes with its source's speed.
+- *Point samples of the photo judging a large cell*: ContrastQuadtreeBloom decided a quadrant's split by four single
+  texels and painted it with one; the modulation scales the photo's mapping (the 0.8, +-20 %), the points ran over
+  the photo's fine detail, and a quadrant fell back to coarse and lit up for two frames -- at the same second in
+  two runs with two pieces of music.  A cell's contrast and colour come from the mip of its own area.
+- *All the rings in one phase*: FractalBloom's cells of every level had their ring at the same phase; the frame lit
+  when the rings met the cells' centres and fell to a tenth of that within 0.3 s, every 2.8 s.  The levels a quarter
+  period apart, the phase running out from the centre.
+- *A burst over the whole frame*: HyperbolicPenroseZoomAbyss' "centre" burst lay on the whole frame and with the
+  clamp turned it one plain colour at the height of every deflation.  At the centre now.
+- *An inverted corona on the sub-bass*: KaleidoscopicLichtenbergZoom widens its arcs with the low end; after the
+  inversion the frame went an even grey within a third of a second.  On the swell.
+- *The drums*: CliffordAttractorSilkRibbons (3.5 times the silk on a kick), CalabiYauManifold, MargolusBilliardGas
+  (every ball of the light gas), HyperbolicPenroseZoomAbyss' edges -- at 40 %, as in (87).
+- *The eye through the faces*: HyperbolicKaleidoRoom drifts through the honeycomb and crossed a face every
+  inradius -- the face filled the frame, one plain colour, and the next room stood there a frame later.  A face is
+  glass near the eye (its opacity grows over the first half unit of hyperbolic distance) and the ray goes on.
+- *The near end of a tube*: WormholeMirrorWeave cut its ribbons per vertex at 0.6 before the eye; a segment there
+  spans the frame's edge, and the kick lit the nearest segments most -- a bright panel at both edges on every kick,
+  25 jumps in 22 s.  The near end fades to nothing before the cut.
+- *A run of threads by floor()*: TartanTwillBlend's colour groups are 3 to 9 threads wide with the swell; every
+  group took another colour in the frame the swell crossed a sixth.  Between the two whole runs now; and the
+  photo's place for a group goes round a circle, since the modulation moves the seed and `fract()` wrapped.
+- *A clock times the bass*: NeonPoolNight's caustics ran on `T * 0.5 * ( 1 + 0.6 bass )`.
+- *A simulation's control parameter on the bass*: WilliamsDomainsElectroconvection (thirty steps a frame).
+- *Zoomed past the detail*: KaleidoscopicLichtenbergZoom dived to 148 times into a tree of eight folds of 1.45
+  (19.5 times): an even grey for three and a half seconds of every dive.  To 20 times.
+
+**A rule of the modulation scan.**  CollatzFractalTreeAbyss' interior is `iter_count >= 23.5` with the fallback
+count `iter_count = 24.0`; the scan moved the 24.0 by +-20 %, and the whole interior changed colour in one frame
+where it crossed 23.5.  The scan had read the comparison as a moving edge -- `iter_count` differs from pixel to
+pixel -- but over the pixels where the fallback holds, the field *is* the constant.  `ShaderModScan::regionValue()`:
+a literal that is the whole value a variable is given, where the variable is given other values elsewhere, is a
+switch when it reaches a comparison or a step (`#modscan 9`, a self-test).  The scene asks a flag now.
+
+**Sources that had fallen behind.**  `Tools/scenegen/gen.py` builds 1530 shaders from their sources; a fix made in
+the shader alone goes the next time the source is built.  740 shaders differed from what gen.py writes today --
+almost all of it layout, comments and helpers the shader had dropped -- but 25 sources lacked a fix their shader had:
+the phrase clock's fallback (`audioPhrasePos > 0.001 ? audioPhrasePos : fract( sceneTime / 16.0 )`, gone from the
+shaders on 02.12.2026) in 17, FlatTorusUnfold's glass walls, WhipPanSmear's periodic pulse, TextureInkClouds3D's
+cloud life, WaveFrontFolding's fading fronts, DustRevealsForms, NoirBlindsLight, TextureFloatingLights,
+WaxDripCascade and TwentyFourCellBreathing's loop bound.  The sources have them now.  DoubleDiffusiveStaircase had
+the fallback in both: for the frame the phrase clock wrapped through 0 the staircase took another clock.
+`Tools/check_scenegen_drift.py` compares the logic only (comments, layout, the spelling of names, uniforms and what
+one side alone defines or never calls are left out), in CI and in `release_check.py`'s rules; it was seen failing on
+the old WhipPanSmear source.
+
+**Two envelopes of the host, found in the two findings that had stayed unexplained.**  Both were run again in their
+own chunk of thirty scenes with the video kept; the bench reproduced them to the frame.
+
+- HyperbolicPseudosphereTractroid (and PolaritonCondensateVortexLattice in the first run) lost a quarter of its light
+  in three frames with nothing moving.  The log has `BREAK: stop detected (t=683.0s)` there: at a stop of the music
+  the picture freezes (RenderPipeline, the hold slewed at 9 a second), and PresentPass dims the frame by a quarter
+  *on the same slew*.  The dim has an envelope of its own now (`m_breakDim`: 0.4 s down, 0.25 s up).
+- The slam-back 0.36 s later was the larger step, and the bench had not flagged it beside the first: 99 -> 194 (of
+  765) in five frames.  The time echo -- the frame of 1.4 s ago, screen-blended over the picture -- "flashes up as a
+  flashback after a drop" at half the drop pulse, which rises at 7 a second.  It comes up at 1.25 a second now
+  (`m_echoDrop`), peaks near 0.3 and fades with the pulse.  Measured at the piece's stops, before -> after: the
+  largest step of the frame's light per frame +22 % -> +12 % and -9 % -> -4 % at 683.0 s, +23 % -> +13 % at 624.4 s.
+  Every scene on screen at a drop or a stop had these two steps; the bench saw them only in the two that happened
+  to be there.
+- LightFieldParallaxLattice: +14 % in four frames, logged next to a photo change.  The kept video shows the rims of
+  all lenses coming up -- the first kick after a passage without drums ( 0.5 + kick ) on a net of rims over the whole
+  frame.  At 40 %; after it 0 jumps (+2 % a frame).
+
+**Three spellings the 40-% pass of (87) had not matched.**  PrismaticLaserVault still flickered on the recheck: its
+lasers -- the whole picture -- stood at `( 1.0 + audioKick * 3.0 )`.  The pass had read `( 1.0 + 3.0 * audioKick )`.
+- the factor after the audio value: 62 places in 53 files (44 fragment stages, 9 vertex and compute stages whose
+  value is a glow), all to 40 %;
+- a gain of the whole frame, `col *= 1.0 + 0.5 * audioBeat + 0.3 * audioOnset;` and `col *= 1.0 + 0.9 * audioDrop;`:
+  24 scenes (BreathingFractal and its two kin, ChromeDreams, DiscoGodrays, FlowingWires, HexKaleido, InsideSystem,
+  NeonTubes, PsychedelicPills, SphereGrid, TheCore, Vortex, Fluid, EventHorizon, GalleryHall, MosaicWave,
+  OceanNight, SilkPhoto ...); gains limited to the centre ( `* exp( -r * k )` ) stay;
+- geometry on signals that are neither drums nor the swell: NebulaCloud spread its clumps by the flatness and its
+  height by the rolloff, SnowDrift its curtain by the flatness -- every particle moved with each new sound (10 jumps
+  with the frame's light unchanged).  By the swell.  The flatness itself reaches the shaders over 0.4 s now
+  (TunnelPlain's bore, whose `0.1 / r` made the texture run back and forth at half the frame rate).
+
+**The engine, for every scene.**  The spectrum and the band levels rise at 12 a second for the shaders outside the
+calm presets (22 before, 7 in the calm ones): a dozen scenes that light a large area or shape a body by a band
+(CathedralGlass, BaryonAcousticRipples, DiscoFloorTiles, PowersOfTenZoom, RainOnWindowCity, SpectralOrb,
+SpectralTorus) had the frame's light up by a sixth to a half within one or two frames.
+
+**Taken back.**  The spectral centroid looked like a fast signal in three scenes' glows; it reaches the shaders
+smoothed over about half a second (AudioAnalyzer, 0.98 / 0.02 per 10-ms block), and the change in
+CrystalGeodeCavernFlight went back.  A palette read through `fract()` in 45 vertex stages looked like a wrap per
+vertex; the palette is periodic and the colours are interpolated after it -- nothing to fix.
+
+Three more turned up on the benches after the fixes: BogoliubovShockFronts' wave numbers followed the swell over
+too wide a range (a wave number times the place is a phase: the wake ran whenever the swell moved),
+MandelbulbHyperRealm's orbit dipped into the bulb with its zoom knob up (the knob is the lens now), and
+ForceDirectedMeshSettle's kick started at rest but at full speed (eased in).
+
+**The numbers.**  The catalogue (2451 scenes): 47 with a jump, 24 stepping, 3 flickering, 10 with a flat frame.  The
+103 flagged or changed, after the fixes and one build: 10 / 3 / 2 / 4.  The 123 changed in all or still flagged,
+after the second build: 8 / 3 / 3 / 3.  The twelve fixed last: 2 with a jump, none else.  Self-test 224 / 0;
+`check_scenegen_drift.py` 1530 / 0.
+
+**Left, and why.**
+- Measured, not faults of continuity: IsoluminantShimmer (two colours of one luminance by design -- the bench's grey
+  difference is the encoder's noise there), OstracodLightTrains, PaintCollisionSlowMo, FleetJump and
+  SteppedLeaderRace (near-black frames: a few lit pixels are "eight times the neighbourhood"),
+  HarmonicChangeLightning and SpriteElvesUpperLightning (a stroke of lightning is the scene),
+  ReactionDiffusionMandala (an almost even field since October -- its look, not its continuity).
+- Kept on purpose: ForceDirectedMeshSettle's kick twice a phrase (eased in over 0.4 s now) and the drums' light
+  at 40 % everywhere -- a pulse, not a step.  The drop and the slam-back still lift the frame by about half within
+  a quarter of a second; half as steep as before.
+- Stepping by nature (cellular automata, scan-line codecs, 24 scenes with J >= 0.6): not read one by one.
+- The preset formulas still put glow knobs on the drums at full ( `glowP = ... + 0.765 * ( 0.6 kick + 0.4 snare )` ).
+
+**Not covered.**  Each scene was on the bench for some 20 s at one place of one piece of music; a drop, a stop, a
+photo change or a phrase's end shows only in the scene that was there (the two host envelopes above had been
+missed by every bench before for that reason).  The measure is the whole frame at 64 x 36: flicker of small things
+does not show.  The labs, the chain classes and the transitions were not in this run, and the calm presets were
+last measured before these changes.

@@ -261,7 +261,7 @@ private:
                               ///< used to drive geometry so towers/surfaces don't tremble on raw detector jitter.
     static constexpr int BandVisCount = 9;             ///< The six band levels and the three relative ones.
     float                m_bandVis[BandVisCount] = {}; ///< The band levels as the shaders get them: with the spectrum's
-                                                       ///< ballistics (attack 7 or 22 a second, release 3.2).
+                                                       ///< ballistics (attack 7 or 12 a second, release 3.2).
     float m_gateSmooth = 0.f; ///< Slewed music gate (no global reactivity pumping) -- multiplies every audio-reactive
                               ///< signal so classifier wobble near its threshold doesn't pump the show.
 
@@ -353,6 +353,8 @@ private:
                                   ///< seeded).
     float m_roughSmooth = -1.f;   ///< ~1.5 s average of audio.roughness, published as roughness (-1: not yet seeded).
     float m_valenceSmooth = -1.f; ///< ~1.5 s average of audio.valence, published as valence (-1: not yet seeded).
+    float m_flatSmooth = -1.f;    ///< ~0.4 s average of audio.spectralFlatness, published as spectralFlatness (-1: not
+                                  ///< yet seeded).
     float m_chromaSlow[12] = {};             ///< ~1.2 s average of audio.chroma, published as chromaSlow.
 
     // ---- colour-chase ----

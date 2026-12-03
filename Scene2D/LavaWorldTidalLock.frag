@@ -212,7 +212,9 @@ void main()
                            smoothstep( 0.67, 1.0, e_k - e_k0 ) );
         float e_shape = exp( -dot( e_frac, e_frac ) * 9.0 );
         float e_pulse = 0.5 + 0.5 * sin( time * 2.5 + eh * 40.0 );
-        float eruption_flash = e_sel * e_shape * e_pulse * ( 0.6 + audioKick * 2.0 ) * lp;
+        // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+        // catalogue bench)
+        float eruption_flash = e_sel * e_shape * e_pulse * ( 0.6 + audioKick * 0.8 ) * lp;
 
         vec3 surface_col = mix( magma_color * ( heat + eruption_flash ) * 2.0, crust_color, crust_mask );
 
@@ -254,7 +256,9 @@ void main()
             flares = smoothstep( 0.6, 0.9, flares ) * exp( -( d_star - star_rad ) * 5.0 );
 
             col += star_color * corona * sp * ( 0.5 + audioSwell );
-            col += star_color * flares * sp * ( 1.0 + audioKick * 3.0 );
+            // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+            // catalogue bench)
+            col += star_color * flares * sp * ( 1.0 + audioKick * 1.2 );
         }
 
         // Dense, burning atmosphere

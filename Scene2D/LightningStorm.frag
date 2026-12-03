@@ -230,7 +230,8 @@ void main()
                    * ( 1.0 + min( 0.65 * clamp( audioSnare, 0.0, 1.0 ), 0.65 ) );
     col += lit * ( 0.38 + min( reveal, 1.30 ) );
 
-    col *= 1.0 + 0.5 * audioDrop;
+    // (03.12.2026: the drums' and the drop's gain of the whole frame at 40 % -- the recheck of the catalogue bench)
+    col *= 1.0 + 0.2 * audioDrop;
     col = col / ( 1.0 + col * 0.38 );
     fragColor = vec4( col, interpolation );
 }

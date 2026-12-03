@@ -11,8 +11,9 @@
  *  Audio Reactivity:
  *    audioAdvance -> drives continuous Clifford parameter modulation & ribbon flow
  *    audioKick    -> flashes attractor density caustic peaks & shockwave ripple
- *    audioCentroid-> modulates trigonometric frequency parameters (a, b)
- *    audioSubBass -> expands silk ribbon fold amplitude
+ *    audioCentroid-> sharpens the silk glow
+ *    audioPhase   -> modulates trigonometric frequency parameters (a, c)
+ *    audioSwell   -> expands silk ribbon fold amplitude
  *    audioChromaHue-> rotates the flowing iridescent silk spectrum
  *
  *  @author René Weller
@@ -142,7 +143,9 @@ void main()
     col = mix( col, tex_col, 0.35 + 0.15 * audioValence );
 
     // Add glowing silk ribbon sheets and kick flashes
-    vec3 silk_tint = vec3( 1.3, 1.1, 1.7 ) * ( silk_glow + density_acc * 0.08 ) * ( 1.0 + 2.5 * audioKick );
+    // (the kick's light at 40 %: 3.5 times the silk on a kick, and the frame's light fell by a fifth within a third
+    // of a second after it, where nothing else moved -- the catalogue bench, 03.12.2026)
+    vec3 silk_tint = vec3( 1.3, 1.1, 1.7 ) * ( silk_glow + density_acc * 0.08 ) * ( 1.0 + 1.0 * audioKick );
     col += silk_tint;
 
     col = pow( col, vec3( 0.88 ) );

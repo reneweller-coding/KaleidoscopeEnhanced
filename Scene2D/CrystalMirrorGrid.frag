@@ -263,7 +263,9 @@ void main()
         // Specular spark on kick drum
         vec3  light_dir = normalize( vec3( 0.5, 1.0, -1.0 ) );
         float spec = pow( max( dot( R, light_dir ), 0.0 ), 16.0 );
-        final_col += vec3( 1.0, 0.9, 0.7 ) * spec * ( 1.0 + audioKick * 2.0 );
+        // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+        // catalogue bench)
+        final_col += vec3( 1.0, 0.9, 0.7 ) * spec * ( 1.0 + audioKick * 0.8 );
 
         // Edge glow
         float edge = 1.0 - max( dot( -rd, N ), 0.0 );

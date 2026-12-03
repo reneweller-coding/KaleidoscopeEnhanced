@@ -191,7 +191,8 @@ void main()
     // whisper as the matrix fills in and takes over.
     col += img( uv ) * ( 0.11 + 0.27 * ( 1.0 - clamp( ssmFill, 0.0, 1.0 ) ) );
 
-    col *= 1.0 + 0.15 * audioOnset + 0.9 * audioDrop;
+    // (03.12.2026: the drums' and the drop's gain of the whole frame at 40 % -- the recheck of the catalogue bench)
+    col *= 1.0 + 0.06 * audioOnset + 0.36 * audioDrop;
     col *= 0.9 + 0.3 * audioLevel;
 
     // The light above white is kept (block L, 16-bit intermediates); an 8-bit target cuts it at 1.

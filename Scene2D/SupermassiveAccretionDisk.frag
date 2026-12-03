@@ -182,14 +182,18 @@ void main()
 
     // Photon sphere bright glowing ring at 1.5 * rs
     float photon_ring_dist = abs( r - rs * 1.5 );
-    float photon_ring = ( 0.003 / ( photon_ring_dist * photon_ring_dist + 0.0002 ) ) * ( 1.0 + audioKick * 2.0 );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    float photon_ring = ( 0.003 / ( photon_ring_dist * photon_ring_dist + 0.0002 ) ) * ( 1.0 + audioKick * 0.8 );
     vec3  ring_col = vec3( 1.0, 0.9, 0.6 ) * photon_ring;
 
     // Relativistic polar plasma jets shooting perpendicular to disk
     float jet_dist_x = abs( uv.x ) / max( abs( uv.y ), 0.05 );
     float jet_glow = ( 0.008 * jt ) / ( jet_dist_x * jet_dist_x + 0.01 ) * exp( -abs( uv.y ) * 0.3 );
     jet_glow *= ( 0.5 + 0.5 * sin( uv.y * 30.0 - time * 15.0 ) );
-    vec3 jet_col = vec3( 0.1, 0.7, 1.0 ) * jet_glow * ( 1.0 + audioKick * 3.0 );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    vec3 jet_col = vec3( 0.1, 0.7, 1.0 ) * jet_glow * ( 1.0 + audioKick * 1.2 );
 
     // Gravitationally warped photo background
     vec2 photo_uv = st + ( uv / max( r, 0.01 ) ) * deflection * 0.06 * ( 1.0 + audioBass );

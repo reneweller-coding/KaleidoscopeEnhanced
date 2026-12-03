@@ -114,7 +114,9 @@ void main()
 
     // Glowing neon voxel top face edge lines
     float top_face = step( 0.8, vNormal.y );
-    vec3  neon_rim = imgPalette( 0.45 + 0.30 * top_face ) * 1.5 * neo * ( 0.8 + audioKick * 2.0 );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    vec3 neon_rim = imgPalette( 0.45 + 0.30 * top_face ) * 1.5 * neo * ( 0.8 + audioKick * 0.8 );
 
     vec3 col = mix( photo, height_color, 0.45 ) * diff;
     col += neon_rim * top_face * ( 0.6 + 0.4 * vHeight );

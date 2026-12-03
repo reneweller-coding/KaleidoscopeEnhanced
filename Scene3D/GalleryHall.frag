@@ -91,6 +91,7 @@ void main()
         col = vec3( 1.0, 0.97, 0.9 ) * body * vLight;
     }
 
-    col *= 1.0 + 0.7 * audioDrop;
+    // (03.12.2026: the drums' and the drop's gain of the whole frame at 40 % -- the recheck of the catalogue bench)
+    col *= 1.0 + 0.28 * audioDrop;
     fragColor = vec4( col * 1.8 * ( 0.85 + 0.30 * audioLevel + 0.35 * audioKick ), 1.0 );
 }

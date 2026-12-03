@@ -117,7 +117,13 @@ void main()
             continue;
         float abs_level = float( m ) + float( k );
         int   band = int( mod( abs_level * 5.0 + 8.0, 32.0 ) );
-        float e = clamp( audioSpectrum[band] * 1.6, 0.0, 1.0 );
+        // (the band with its neighbours, and the bodies' glow from 0.6 to 1.3 rather than 0.3 to 1.3: the nearest
+        // level's bodies are a fifth of the frame with their glow, and one note lifted the frame's light by a third
+        // in one frame -- the catalogue bench, 03.12.2026)
+        float e = clamp( ( audioSpectrum[max( band - 1, 0 )] + 2.0 * audioSpectrum[band]
+                           + audioSpectrum[min( band + 1, 31 )] )
+                             * 0.4,
+                         0.0, 1.0 );
         // Each level turns at a rate of its own, kept for as long as it lives.  By its k ( 0.25 * 2.2^-k: "inner
         // levels turn faster") the rate changed at the wrap, where a level's k steps down -- and the rate
         // multiplies the whole advance so far, so every body stood somewhere else on its orbit from one frame to
@@ -143,7 +149,7 @@ void main()
             float body = smoothstep( bs, bs * 0.6, d );
             float glow = exp( -d / ( bs * 3.0 ) ) * 1.2;
             vec3  bc = mix( level_col, img( fract( vec2( aj * 0.2, abs_level * 0.1 ) ) ), 0.35 );
-            col += bc * ( body * ( 1.2 + 1.0 * e ) + glow * ( 0.3 + e ) ) * lw;
+            col += bc * ( body * ( 1.3 + 0.6 * e ) + glow * ( 0.6 + 0.7 * e ) ) * lw;
         }
         // Haze of this level's disc (a galaxy's arms, a system's dust).
         float haze = exp( -pow( ( r - R * 0.7 ) / ( R * 0.5 ), 2.0 ) )

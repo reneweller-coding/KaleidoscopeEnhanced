@@ -222,7 +222,9 @@ void main()
             // We use cell_hash to trigger random flashes
             // Sanftes Aufglimmen statt 5-Hz-Strobo.
             float collision = pow( 0.5 + 0.5 * sin( time * ( 0.6 + cell_hash * 1.5 ) + cell_hash * 40.0 ), 8.0 );
-            local_col += bubble_color * collision * ( 0.5 + audioKick * 2.0 ) * bkp;
+            // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+            // catalogue bench)
+            local_col += bubble_color * collision * ( 0.5 + audioKick * 0.8 ) * bkp;
 
             // Fresnel effect for the bubble (brighter on edges)
             // We approximate normal based on local_p

@@ -251,7 +251,8 @@ void main()
     float hr = 0.13 * sin( audioChromaHue );
     col.rb = mat2( cos( hr ), -sin( hr ), sin( hr ), cos( hr ) ) * col.rb;
 
-    col *= 1.0 + 0.30 * audioBeat + 0.8 * audioDrop;
+    // (03.12.2026: the drums' and the drop's gain of the whole frame at 40 % -- the recheck of the catalogue bench)
+    col *= 1.0 + 0.12 * audioBeat + 0.32 * audioDrop;
     col = col / ( 1.0 + col * 0.42 );
     fragColor = vec4( col, interpolation );
 }

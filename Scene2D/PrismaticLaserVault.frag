@@ -206,7 +206,9 @@ void main()
     float smoke = mix( hash21( floor( smg ) + vec2( floor( sel ), 0.0 ) ),
                        hash21( floor( smg ) + vec2( floor( sel ) + 1.0, 0.0 ) ), smoothstep( 0.0, 1.0, fract( sel ) ) )
                   * exp( -dot( smf, smf ) * 3.5 );
-    col += laser_rgb * ( 1.0 + audioKick * 3.0 ) * ( 0.8 + 0.4 * audioSwell * smk );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    col += laser_rgb * ( 1.0 + audioKick * 1.2 ) * ( 0.8 + 0.4 * audioSwell * smk );
 
     {
         float gate = smoothstep( 0.3, 0.55, audioHigh ); // eases in instead of switching on at the threshold

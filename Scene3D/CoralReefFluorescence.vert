@@ -61,7 +61,9 @@ void main()
     vec3  n = normalize( vec3( h_l - h_r, 2.0 * eps, h_d - h_u ) );
 
     // Ultraviolet fluorescence emission intensity
-    float fluor = ( polyp * 3.0 + 0.5 ) * ( 1.0 + audioKick * 2.5 );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    float fluor = ( polyp * 3.0 + 0.5 ) * ( 1.0 + audioKick * 1.0 );
 
     vPos = pos;
     vNormal = n;

@@ -15,7 +15,7 @@
  *    audioAdvance -> drives continuous chemical reaction wave propagation & spiral rotation
  *    audioKick    -> initiates new spiral wave tip singularities & wavefront shockwaves
  *    audioCentroid-> modulates diffusion rate & fine wave curvature resolution
- *    audioSubBass -> expands spiral wave core breathing scale
+ *    audioSwell   -> expands spiral wave core breathing scale
  *    audioChromaHue-> rotates the excitable medium chemical reagent spectrum
  *
  *  @author René Weller
@@ -131,7 +131,9 @@ void main()
         // Sub-bass drives the spiral cores apart: r_center is the orbit radius
         // of each phase singularity, so scaling it breathes the whole core
         // constellation outward without touching its rotation phase.
-        float r_center = ( 0.35 + 0.15 * sin( t * 0.4 + kf ) ) * ( 1.0 + 0.38 * audioSubBass );
+        // (the cores' size on the swell, V7d: on the sub-bass every core swelled by a third with a note -- the
+        // catalogue bench, 03.12.2026)
+        float r_center = ( 0.35 + 0.15 * sin( t * 0.4 + kf ) ) * ( 1.0 + 0.38 * audioSwell );
         vec2  c_pos = vec2( cos( a_center ), sin( a_center ) ) * r_center;
 
         float dir = ( k % 2 == 0 ) ? 1.0 : -1.0;

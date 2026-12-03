@@ -303,7 +303,9 @@ void main()
         if ( g > 0.0 )
         {
             float pulse = sin( p.z * 5.0 - time * 10.0 ) * 0.5 + 0.5;
-            col += vein_color * g * pulse * vp * ( 1.0 + audioKick * 3.0 );
+            // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+            // catalogue bench)
+            col += vein_color * g * pulse * vp * ( 1.0 + audioKick * 1.2 );
         }
 
         col *= clamp( 1.0 - float( steps ) * 0.015, 0.1, 1.0 );

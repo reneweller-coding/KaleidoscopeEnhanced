@@ -158,7 +158,9 @@ void main()
     sun_col = mix( sun_col, imgPalette( hue * 0.159 + 0.1 ), 0.2 );
     // A cloud passing: the kick makes it deeper, but its motion is on the clock.
     float cloud = smoothstep( 0.45, 0.75, fbm( p * 1.2 + vec2( clock * 0.12, 0.0 ) ) );
-    float shade = 1.0 - ( 0.2 + 0.4 * audioKick ) * cloud;
+    // (the kick at 40 %: under a cloud the lawn went from 0.4 to 0.8 of its light as a kick died away, the frame's
+    // light doubled in five frames -- the catalogue bench, 03.12.2026)
+    float shade = 1.0 - ( 0.2 + 0.16 * audioKick ) * cloud;
 
     // The lawn around the dial.
     vec3 grass = img( uv * 1.6 ) * mix( vec3( 0.28, 0.42, 0.2 ), imgPalette( hue * 0.159 + 0.33 ), 0.3 );

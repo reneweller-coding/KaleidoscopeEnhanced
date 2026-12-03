@@ -15,7 +15,7 @@
  *  Audio Reactivity:
  *    sceneProgress     -> expansion (the arc, continuous)
  *    sceneAdvance      -> slow drift (continuous)
- *    audioSpectrum[32] -> shell glow per ring (light)
+ *    audioSpectrum[32] -> shell glow per ring (light, from 0.35 to full; the band with its neighbours)
  *    audioBass         -> web glow (light)
  *    audioLevel        -> brightness
  *
@@ -158,10 +158,17 @@ void main()
         float r = length( q - c );
         float ring = exp( -pow( ( r - horizon ) / 0.022, 2.0 ) );
         float core = exp( -r * r / 0.004 );
+        // The ring's band with its neighbours, and the ring lit from 0.35 of its glow to the full, not from dark: a
+        // note lit a ring a third of the frame across within two frames, and its galaxies came with it (the density
+        // followed the band and crossed their thresholds) -- 9 jumps in 22 s on the catalogue bench, 03.12.2026.  The
+        // galaxies follow the ring's shape alone now; the light carries the music.
         int   band = int( mod( fi * 4.0 + 2.0, 32.0 ) );
-        float e = clamp( audioSpectrum[band] * 1.6, 0.0, 1.0 );
-        shells += ring * ( 0.5 + 0.5 * e ) + core * 0.8;
-        shell_col += imgPalette( hue * 0.159 + fi * 0.11 ) * ring * e;
+        float e = clamp( ( audioSpectrum[max( band - 1, 0 )] + 2.0 * audioSpectrum[band]
+                           + audioSpectrum[min( band + 1, 31 )] )
+                             * 0.4,
+                         0.0, 1.0 );
+        shells += ring * 0.75 + core * 0.8;
+        shell_col += imgPalette( hue * 0.159 + fi * 0.11 ) * ring * ( 0.35 + 0.65 * e );
     }
     float density = clamp( web * 0.9 + shells * 0.9, 0.0, 2.0 );
 

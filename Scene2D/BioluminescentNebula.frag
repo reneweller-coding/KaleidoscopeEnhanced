@@ -271,7 +271,9 @@ void main()
         if ( fract( sin( dot( cell, vec3( 12.9898, 78.233, 37.719 ) ) ) * 43758.5453 ) > 0.93 )
         {
             float b = exp( -length( f ) * 120.0 );
-            spore_col += mix( color_base2, vec3( 1.0 ), hash11( cell.x ) ) * b * ( 1.0 + audioKick * 3.0 ) * gp;
+            // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+            // catalogue bench)
+            spore_col += mix( color_base2, vec3( 1.0 ), hash11( cell.x ) ) * b * ( 1.0 + audioKick * 1.2 ) * gp;
         }
     }
     col += spore_col;

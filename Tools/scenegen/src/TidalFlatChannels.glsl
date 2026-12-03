@@ -40,7 +40,7 @@ float flatH(vec2 x, float t, float octs)
 void main()
 {
     vec2 p = screenP();
-    float prog = audioPhrasePos > 0.001 ? audioPhrasePos : fract(sceneTime / 16.0);
+    float prog = audioPhrasePos;
     float t = 0.2 * sceneTime + 0.6 * audioAdvance;
     float octs = 3.0 + 3.0 * clamp(branchP, 0.0, 1.0);
     float h = flatH(p, t, octs);

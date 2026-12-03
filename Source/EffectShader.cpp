@@ -3965,8 +3965,8 @@ void EffectShader::prepareModulation() const
     const std::string side = file + ".scan";
     uint64_t          h = 1469598103934665603ull; // FNV-1a of the source and the scan's revision
     // (revision 7, 03.12.2026: a step of a cell's number is a switch -- ShaderModScan's m_spaceS; 8: a hash's
-    // argument is one too)
-    for ( unsigned char c : src + "#modscan 8" )
+    // argument is one too; 9: a constant that is a region's whole value, compared, switches the region)
+    for ( unsigned char c : src + "#modscan 9" )
         h = ( h ^ c ) * 1099511628211ull;
     char hs[24];
     snprintf( hs, sizeof hs, "%016llx", static_cast<unsigned long long>( h ) );

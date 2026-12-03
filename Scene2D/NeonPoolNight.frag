@@ -151,7 +151,8 @@ void main()
         // Refraction: the floor seen through rippling water.
         vec2 rip = vec2( noise2( q * 8.0 + vec2( T * 0.3, 0.0 ) ), noise2( q * 8.0 + vec2( 0.0, T * 0.27 ) + 5.0 ) )
                    - 0.5;
-        vec2 fq = q + rip * 0.01 * ( 1.0 + bass );
+        // (the ripples' height on the swell, V7d: on the bass the water's surface jumped with every note)
+        vec2 fq = q + rip * 0.01 * ( 1.0 + swell );
         // Tiles and lane lines.
         vec2  tq = fq * 40.0;
         vec2  tf = abs( fract( tq ) - 0.5 );
@@ -174,8 +175,11 @@ void main()
             light += lc * exp( -d * 70.0 ) * 2.0; // the lamp itself
         }
         light += vec3( 0.05, 0.2, 0.35 ) * 0.4; // ambient underwater glow
-        float c = caustic( fq * 14.0, T * 0.5 * ( 1.0 + 0.6 * bass ) );
-        vec3  w = floor_c * light * ( 0.45 + 1.1 * c * ( 0.6 + 0.8 * bass ) );
+        // The caustics run on the scene's clock alone: T times ( 1 + 0.6 bass ) is a clock some 30 s on times the bass,
+        // and a note moved the pattern by several radians within a frame -- the pool's light changed by a sixth in
+        // three frames on the catalogue bench (03.12.2026).  The bass lights them, at a third of the old stroke.
+        float c = caustic( fq * 14.0, T * 0.5 );
+        vec3  w = floor_c * light * ( 0.45 + 1.1 * c * ( 0.75 + 0.35 * bass ) );
         // Depth tint: deeper toward one end.
         w *= mix( vec3( 1.0 ), vec3( 0.4, 0.7, 1.0 ), smoothstep( -0.5, 0.6, q.x ) * 0.5 );
         // The inflatable ring drifting across, and its shadow on the floor.

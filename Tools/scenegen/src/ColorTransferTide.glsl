@@ -46,7 +46,7 @@ vec3 fromLab(vec3 l)
 void main()
 {
     vec2 p = screenP();
-    float prog = audioPhrasePos > 0.001 ? audioPhrasePos : fract(sceneTime / 16.0);
+    float prog = audioPhrasePos;
     vec2 drift = 0.04 * vec2(sin(0.016 * sceneTime + 0.01 * audioAdvance), cos(0.013 * sceneTime));
     float cut = clamp(cutP, 0.0, 1.0);
     mat2 RB = rot2(0.6 * (cut - 0.5));

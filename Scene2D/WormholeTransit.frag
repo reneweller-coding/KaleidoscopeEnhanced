@@ -164,7 +164,9 @@ void main()
     // Add some "stars" or debris flying past
     float debris = sin( tu.x * 40.0 ) * cos( tu.y * 40.0 );
     debris = smoothstep( 0.9, 1.0, debris );
-    col += c2 * debris * ( 1.0 + audioKick * 2.0 ) * horizon * glw;
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    col += c2 * debris * ( 1.0 + audioKick * 0.8 ) * horizon * glw;
 
     if ( hue > 0.001 )
         col = hueRot( col, 0.2 * sin( hue ) );

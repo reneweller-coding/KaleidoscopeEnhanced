@@ -100,7 +100,9 @@ void main()
     float angle = atan( uv.y, uv.x );
 
     // Relativistic fireball expansion shockwave
-    float fireball_r = ( 0.7 + 0.3 * sin( t * 0.8 ) ) * ( 1.0 + 0.4 * audioBass );
+    // (the fireball's size on the swell, V7d: on the bass it grew by two fifths with a note -- the catalogue bench,
+    // 03.12.2026)
+    float fireball_r = ( 0.7 + 0.3 * sin( t * 0.8 ) ) * ( 1.0 + 0.4 * audioSwell );
     float fireball_mask = smoothstep( fireball_r + 0.2, fireball_r - 0.1, r );
 
     // SU(3) Non-Abelian color flux tubes
@@ -119,7 +121,9 @@ void main()
     float q1 = exp( -dot( quark_pos1, quark_pos1 ) * 30.0 );
     float q2 = exp( -dot( quark_pos2, quark_pos2 ) * 30.0 );
     float q3 = exp( -dot( quark_pos3, quark_pos3 ) * 30.0 );
-    float quark_glow = ( q1 + q2 + q3 ) * ( 1.5 + 2.5 * audioKick );
+    // (03.12.2026: the drums' light at 40 % here, on the fireball's whitening and on the burst -- the frame lit and
+    // dark again within three frames on a kick, the catalogue bench)
+    float quark_glow = ( q1 + q2 + q3 ) * ( 1.5 + 1.0 * audioKick );
 
     // Photo texture embedded into the deconfined color fields
     vec2 photo_uv = uv * 0.5 + vec2( 0.5 ) + ( su3.xy - 0.5 ) * 0.1;
@@ -131,10 +135,10 @@ void main()
     vec3 qcd_cyan = vec3( 0.0, 0.85, 1.0 ) * 2.0;
 
     vec3 plasma_col = mix( qcd_cyan, qcd_magenta, su3.r );
-    plasma_col = mix( plasma_col, qcd_white, fireball_mask * ( 0.5 + 0.5 * audioKick ) );
+    plasma_col = mix( plasma_col, qcd_white, fireball_mask * ( 0.5 + 0.2 * audioKick ) );
 
     // Collision burst on kick
-    float collision_burst = exp( -r * 3.0 ) * ( audioKick * 3.0 + audioSubBass * 1.5 );
+    float collision_burst = exp( -r * 3.0 ) * ( audioKick * 1.2 + audioSubBass * 0.6 );
 
     vec3 col = photo_plasma * ( plasma_col * 0.8 + 0.2 ) * pls;
     col += plasma_col * string_break * 1.5;

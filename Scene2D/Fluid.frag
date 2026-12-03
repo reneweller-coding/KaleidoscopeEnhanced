@@ -138,7 +138,8 @@ void main()
     vec3 base = img( uv ) * 0.25;
     vec3 col = max( dye * 1.35, base );
 
-    col *= 1.0 + 0.35 * audioBeat + 0.20 * audioOnset;
+    // (03.12.2026: the drums' and the drop's gain of the whole frame at 40 % -- the recheck of the catalogue bench)
+    col *= 1.0 + 0.14 * audioBeat + 0.08 * audioOnset;
 
     // Mood grade + per-bar hue sweep (continuous at the wrap).
     col *= mix( vec3( 0.78, 0.88, 1.15 ), vec3( 1.22, 1.02, 0.78 ), audioCentroid );

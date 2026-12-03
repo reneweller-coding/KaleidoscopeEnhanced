@@ -143,7 +143,9 @@ void main()
     // cladding sat past exp(-3r) and the guided glow never reached it.
     float core_dist = length( vWorldPos.xy );
     col += supercontinuum * pulse * exp( -core_dist * 0.16 ) * 2.2;
-    col += exp( -vCoreDist * 0.9 ) * supercontinuum * ( 1.5 + audioKick * 3.0 );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    col += exp( -vCoreDist * 0.9 ) * supercontinuum * ( 1.5 + audioKick * 1.2 );
 
     // Distance fog
     float dist = length( vWorldPos );

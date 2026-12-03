@@ -104,7 +104,9 @@ void main()
     vec3 core_color = imgPalette( 0.30 * vStrand ) * 1.4;
     core_color = mix( core_color, vec3( 1.0, 0.95, 0.7 ), pow( vHeat, 2.0 ) * ht );
 
-    float intensity = ( 0.8 + 0.6 * vHeat ) * ( 1.0 + audioKick * 2.5 ) * glw;
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    float intensity = ( 0.8 + 0.6 * vHeat ) * ( 1.0 + audioKick * 1.0 ) * glw;
     vec3  col = core_color * intensity;
 
     if ( hue > 0.001 )

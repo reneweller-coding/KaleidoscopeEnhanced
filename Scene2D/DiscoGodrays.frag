@@ -196,7 +196,8 @@ void main()
     vec3 col = max( O.rgb, 0.0 );
     // Instrument accents: the KICK bursts the rays, HATS add a glitter
     // shimmer on top of the general beat glow.
-    col *= 1.0 + 0.45 * audioBeat + 0.35 * audioKick + 0.25 * audioOnset;
+    // (03.12.2026: the drums' and the drop's gain of the whole frame at 40 % -- the recheck of the catalogue bench)
+    col *= 1.0 + 0.18 * audioBeat + 0.14 * audioKick + 0.1 * audioOnset;
     col *= 1.0 + 0.12 * audioHat * ( 0.5 + 0.5 * hash( gl_FragCoord.xy * 0.7 ) );
 
     // Mood grade.

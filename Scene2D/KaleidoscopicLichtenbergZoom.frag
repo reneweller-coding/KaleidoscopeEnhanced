@@ -13,7 +13,7 @@
  *    audioAdvance -> drives continuous deep lightning tree zoom trajectory
  *    audioKick    -> strikes violent high-voltage discharge arcs & flashes
  *    audioCentroid-> modulates streamer branching frequency & electrical spark density
- *    audioSubBass -> expands plasma tree voltage glow
+ *    audioSwell   -> expands plasma tree voltage glow
  *    audioChromaHue-> rotates the electrical discharge spectrum
  *
  *  @author René Weller
@@ -134,7 +134,10 @@ void main()
     // eases back out instead: continuous in value AND velocity (the
     // derivative vanishes at both turns), so no seam anywhere.
     float zc = 0.5 - 0.5 * cos( 6.2831853 * fract( t * 0.7 / 5.0 ) ); // 0..1..0
-    float zoom_level = exp( zc * 5.0 );
+    // To 20 times, not 148: the tree has eight folds of 1.45 (19.5 times in all), and deeper than that there was
+    // nothing left to see -- the frame stood one even grey for three and a half seconds of every dive, and single
+    // arcs then swept through it at full light (10 flat frames on the recheck of the catalogue bench, 03.12.2026).
+    float zoom_level = exp( zc * 3.0 );
     vec2  p = uv / zoom_level;
 
     // 6-Fold hexagonal kaleidoscope symmetry
@@ -187,7 +190,9 @@ void main()
     // Sub-bass divides the falloff instead of adding light: a shallower
     // exponent widens the band each arc occupies, so the discharge tree's
     // corona swells on drones without lifting its peak.
-    float arc_glow = exp( -min_arc_dist * ( 130.0 + 60.0 * audioCentroid ) / ( 1.0 + 0.4 * audioSubBass ) ) * glw;
+    // (the corona on the swell: on the sub-bass it widened over the whole frame within a third of a second, and
+    // after the inversion below the frame stood an even grey -- 63 flat frames on the catalogue bench, 03.12.2026)
+    float arc_glow = exp( -min_arc_dist * ( 130.0 + 60.0 * audioCentroid ) / ( 1.0 + 0.4 * audioSwell ) ) * glw;
     float core_spark = exp( -min_arc_dist * 500.0 );
 
     // Palette mixing

@@ -7,8 +7,9 @@ Steps (each with its own threshold; --skip leaves steps out):
              per genre preset (Kaleidoscope.exe --schedule): solo ranges, holds, labs, lab share, fade floors
   rules      Tools/temporal_budget.py, check_uniform_types.py, check_enum_tables.py, check_strings.py,
              check_mood_tags.py, shake_scan.py against Tools/shake_baseline.tsv (red only for NEW
-             SHAKE/FRAME/STEP hits), check_next_step.py, check_pass_uniforms.py, check_photo_fade.py and
-             check_phase_bumps.py -- the standing rules, in seconds
+             SHAKE/FRAME/STEP hits), check_next_step.py, check_pass_uniforms.py, check_photo_fade.py,
+             check_phase_bumps.py and check_scenegen_drift.py (every generated shader says what its source says;
+             about a minute and a half) -- the standing rules
   buildlists Tools/check_build_lists.py -- CMakeLists.txt and Kaleidoscope.pro list what the vcxproj builds;
              Tools/check_settings_path.py -- the settings file is named in SettingsFile.h only
   analyzer   Tools/analyzer_regress.py -- chord changes, drops and tempo of synthetic tracks with a known truth,
@@ -77,7 +78,8 @@ def step_rules():
               ("next step", [PY, "Tools/check_next_step.py"]),
               ("pass uniforms", [PY, "Tools/check_pass_uniforms.py"]),
               ("photo slots", [PY, "Tools/check_photo_fade.py"]),
-              ("phase wraps", [PY, "Tools/check_phase_bumps.py"])]
+              ("phase wraps", [PY, "Tools/check_phase_bumps.py"]),
+              ("generator sources", [PY, "Tools/check_scenegen_drift.py"])]
     red, parts, total = [], [], 0.0
     for name, cmd in checks:
         rc, out, dt = run(cmd, 600)

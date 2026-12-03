@@ -148,7 +148,9 @@ void main()
                       + vec3( frond_len * cos( frond_angle ), -0.2 + sway * 0.5, frond_len * sin( frond_angle ) );
 
     // Bioluminescent glow pulse on beat kicks
-    float bio_glow = ( 0.4 + 0.6 * sin( seed * 0.2 + time * 3.0 ) ) * ( 1.0 + audioKick * 2.5 );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    float bio_glow = ( 0.4 + 0.6 * sin( seed * 0.2 + time * 3.0 ) ) * ( 1.0 + audioKick * 1.0 );
     float flora_type = rand1;
 
     emitSegment( branch_base, frond_tip, flora_type, bio_glow, 0.012 );

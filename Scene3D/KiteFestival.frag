@@ -157,7 +157,8 @@ void main()
         vec2  c = vTexCoord;
         float spar = 0.0;
         col += imgPalette( hue * 0.159 + 0.9 ) * spar;
-        col *= 1.0 + 0.5 * audioKick;
+        // (03.12.2026: the drums' and the drop's gain of the whole frame at 40 % -- the recheck of the catalogue bench)
+        col *= 1.0 + 0.2 * audioKick;
     }
     col *= 0.75 + 0.5 * audioLevel;
 

@@ -194,8 +194,14 @@ void main()
         // Each sector is a spectrum band, so the wheel is a spectrum analyser
         // that happens to be a window.  Neighbouring sectors get neighbouring
         // bands, which is what makes a sweep read as a sweep.
+        // A band with its neighbours: one note lit its pane alone, from dark to full within two frames, and the
+        // panes are large -- 11 jumps in 22 s on the catalogue bench, 03.12.2026, after the range had been narrowed
+        // once.  A sweep still reads as a sweep.
         int   band = ( s * 32 / Sect + r * 2 ) % 32;
-        float lvl = clamp( audioSpectrum[band] * 1.6, 0.0, 1.0 );
+        float lvl = clamp( ( audioSpectrum[max( band - 1, 0 )] + 2.0 * audioSpectrum[band]
+                             + audioSpectrum[min( band + 1, 31 )] )
+                               * 0.4,
+                           0.0, 1.0 );
 
         // The kind carries the layer index as well as "this is glass".  Three
         // equally strong wheels summed together average out to brown; the

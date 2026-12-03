@@ -18,7 +18,7 @@
 void main()
 {
     vec2 p = screenP();
-    float prog = audioPhrasePos > 0.001 ? audioPhrasePos : fract(sceneTime / 16.0);
+    float prog = audioPhrasePos;
     // the flight: each carpet's middle hole (fixed, not breathing) holds the next carpet, brc / 3 of its size; the
     // view grows by 3 / brc per generation, wrapped -- the same picture one generation on
     float brc = 0.8;

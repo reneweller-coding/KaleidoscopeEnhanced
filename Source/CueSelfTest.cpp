@@ -2114,6 +2114,35 @@ void modulationChecks()
                "the rewrite declares the slots after #version and wraps the chosen constants" );
     }
     {
+        // a constant that is a field's whole value over a region (the field has other values elsewhere): compared
+        // there it switches the whole region, it moves no edge -- CollatzFractalTreeAbyss' interior, iter_count = 24.0
+        // beside iter_count = float( i ) - ..., changed colour in one frame (03.12.2026).  A constant that is a
+        // variable's only value, compared with a coordinate, still moves an edge.
+        const std::string
+                                            src = "#version 330 core\nout vec4 fragColor;\n"
+                                                  "void main(){ vec2 p = gl_FragCoord.xy / 100.0; float n = 0.0;\n"
+                                                  "  for ( int i = 0; i < 8; ++i ) { if ( p.x * float( i ) > 3.0 ) { n = float( i ) - p.y; "
+                                                  "break; } }\n"
+                                                  "  if ( n == 0.0 ) n = 24.0;\n"
+                                                  "  float r = 0.65;\n"
+                                                  "  float g = n >= 23.5 ? 0.2 : 1.0;\n"
+                                                  "  fragColor = vec4( g, length( p ) < r ? 1.0 : 0.0, 0.0, 1.0 ); }\n";
+        const modscan::Scan                 sc( src );
+        const std::vector<modscan::Literal> lit = sc.literals();
+        auto                                find = [&]( const char *t ) -> const modscan::Literal *
+        {
+            for ( const modscan::Literal &l : lit )
+                if ( sc.tokens()[l.tok].s == t )
+                    return &l;
+            return nullptr;
+        };
+        const modscan::Literal *fall = find( "24.0" ), *rad = find( "0.65" );
+        check( fall && fall->cls == ClassE::DISC, "a region's whole value that reaches a threshold: a switch, not free",
+               fall ? sc.explainLiteral( fall->tok ) : std::string( "not a candidate" ) );
+        check( rad && rad->cls == ClassE::CONT, "a variable's only value compared with a coordinate (an edge): free",
+               rad ? sc.explainLiteral( rad->tok ) : std::string( "not a candidate" ) );
+    }
+    {
         // a real scene: FlatTorusUnfold's grid count steps, its sheet's thickness decides inside/outside for the whole
         // frame (the ray starts in or out of it), its photo share only blends
         const std::string src = textFileRead( "..\\Scene2D\\FlatTorusUnfold.frag" );

@@ -13,7 +13,7 @@
  *  the photo, banded like an oil film.
  *
  *  Audio Reactivity (structure, not only light):
- *    audioBass       -> the voltage (the control parameter): deeper rolls, sharper colours
+ *    audioSwell      -> the voltage (the control parameter): deeper rolls, sharper colours
  *    audioHarmAdvance -> each change of harmony turns the director a little further (the rolls reorient)
  *    audioPhase      -> the polarisers turn (integrated): the colours shift
  *    audioKick       -> the roll crests flash (light)
@@ -39,7 +39,7 @@ uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
 uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioBass;        ///< Bass band level, 0..1.
+uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioKick;        ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
                                 ///< back).
@@ -686,7 +686,9 @@ vec4 stateStep()
     float u = stAt( ip ).r;
     float Du = dirOp( ip, 0, n, eta );
     float d_du = dirOp( ip, 1, n, eta );
-    float voltage = 0.05 + 0.4 * clamp( audioBass, 0.0, 1.0 ); // the control parameter
+    // the control parameter, on the swell: on the bass the drive rose eightfold with a note, thirty steps a frame,
+    // and the rolls re-formed across the whole frame within a third of a second (the catalogue bench, 03.12.2026)
+    float voltage = 0.05 + 0.4 * clamp( audioSwell, 0.0, 1.0 );
     float du = voltage * u - ( u + 2.0 * Du + d_du ) - u * u * u;
     return vec4( clamp( u + dt * du, -2.0, 2.0 ), Du, 0.0, 1.0 );
 }
@@ -710,6 +712,7 @@ void main()
     vec3  photo = imgLod( uv, 0.5 );
     vec3  tone = imgPalette( 0.4 + 0.03 * audioPhase );
     vec3  col = mix( photo * 0.5, photo * film * 2.0, 0.8 ) * ( 0.6 + 0.5 * abs( u ) );
-    col += mix( tone, vec3( 1.0 ), 0.5 ) * smoothstep( 0.5, 1.0, u ) * ( 0.15 + 0.4 * clamp( audioKick, 0.0, 1.0 ) );
+    // (the kick at 40 %)
+    col += mix( tone, vec3( 1.0 ), 0.5 ) * smoothstep( 0.5, 1.0, u ) * ( 0.15 + 0.16 * clamp( audioKick, 0.0, 1.0 ) );
     finish( col );
 }

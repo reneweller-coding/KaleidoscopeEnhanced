@@ -2264,6 +2264,10 @@ private:
                                   ///< profile).
     static bool M_Pinned;            ///< VJ pin: no effect/combine switches.
     float m_breakSmooth = 0.f; ///< slewed DJ-stop hold (freezes motion) — dampens frame-time advance during a DJ stop.
+    float m_breakDim = 0.f;    ///< The DJ stop's dim for the present pass: the hold on a slower envelope (0.4 s down,
+                               ///< 0.25 s up), so the light does not step with the freeze.
+    float m_echoDrop = 0.f;    ///< The drop's share of the time echo (the flashback): half the drop pulse, rising at
+                               ///< most 1.25 a second.
 
     // ---- Taste learning (persistent, PER PRESET + shader FILE basename) ----
     // Selection-weight factors in [0.3, 2.5], default 1.0, keyed

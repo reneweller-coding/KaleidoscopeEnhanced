@@ -521,7 +521,10 @@ vec2 nodePos( vec2 cj, float S, float k, float cyc )
     // mesh somewhere else in one frame, twice a phrase (19 times its neighbourhood on the recheck of the catalogue
     // bench, 03.12.2026) -- and its pace followed the swell, a phase times an audio value.  The swell sets how fast
     // the swing dies.
-    float swing = sin( cyc * 17.0 * ( 0.7 + 0.6 * h.y ) ) * decay * ( 1.0 - smoothstep( 0.8, 1.0, cyc ) ) * 1.6;
+    // (and eases in over the cycle's first twentieth: a sine starts at rest but at its full speed -- the mesh, the
+    // whole frame, was under way within one frame; the last bench of 03.12.2026)
+    float swing = sin( cyc * 17.0 * ( 0.7 + 0.6 * h.y ) ) * decay * ( 1.0 - smoothstep( 0.8, 1.0, cyc ) ) * 1.6
+                  * smoothstep( 0.0, 0.05, cyc );
     return ( cj + 0.5 + kick * swing ) * S;
 }
 /** Entry point of this shader stage (the file description says what it draws). */

@@ -124,7 +124,8 @@ void main()
     // Sky glow above the horizon line reflected in the far water.
     col += vec3( 0.10, 0.13, 0.20 ) * clamp( vDist / 160.0, 0.0, 1.0 );
 
-    col *= 1.0 + 1.1 * audioDrop;
+    // (03.12.2026: the drums' and the drop's gain of the whole frame at 40 % -- the recheck of the catalogue bench)
+    col *= 1.0 + 0.44 * audioDrop;
     col *= mix( vec3( 0.9, 0.95, 1.05 ), vec3( 1.05, 1.0, 0.92 ), audioCentroid );
     col = palTint( col, 0.10 + vDist * 0.002, 0.18 );
     col *= exp( -vDist * 0.006 ); // haze

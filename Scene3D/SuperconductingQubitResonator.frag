@@ -88,7 +88,9 @@ void main()
     vec3 qubit_color = mix( nb_cyan, gold_pad, sin( vQubitIndex * 6.28 + audioPhase ) * 0.5 + 0.5 );
 
     vec3 col = mix( photo, qubit_color, 0.45 );
-    col += photon_packet * vec3( 1.0, 0.98, 0.9 ) * ( 1.5 + audioKick * 3.0 );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    col += photon_packet * vec3( 1.0, 0.98, 0.9 ) * ( 1.5 + audioKick * 1.2 );
 
     // Edge glow
     float edge = pow( abs( vTexCoord.y - 0.5 ) * 2.0, 3.0 );

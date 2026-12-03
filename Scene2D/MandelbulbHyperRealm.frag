@@ -162,18 +162,23 @@ void main()
     vec2 st = gl_FragCoord.xy / resolution;
 
     // Dynamic Mandelbulb power modulated by audio swell
-    float active_power = pwr + 2.0 * sin( audioAdvance * 0.2 + time * 0.3 ) + 1.5 * audioSwell;
+    // (not below 3.5: at lower powers the bulb reaches out to where the eye orbits)
+    float active_power = max( pwr + 2.0 * sin( audioAdvance * 0.2 + time * 0.3 ) + 1.5 * audioSwell, 3.5 );
 
     // Orbiting / diving camera path
     float t = time * 0.25 + audioAdvance * 0.15;
-    float cam_dist = ( 1.8 - 0.6 * sin( t * 0.5 ) ) / zm;
+    // The eye stays outside the bulb (radius about 1.2): from 1.8 to 2.7, and the zoom knob is the lens below.  As
+    // ( 1.8 - 0.6 sin ) / zm with the knob up to 1.8 the orbit dipped to 0.67 -- inside the bulb, the frame black for
+    // four frames and the light between 54 and 255 from one third of a second to the next (5 flat and 5 flickering
+    // frames on the last bench of 03.12.2026).
+    float cam_dist = 2.25 - 0.45 * sin( t * 0.5 );
     vec3  ro = vec3( sin( t ) * cam_dist, 0.5 * cos( t * 0.7 ), cos( t ) * cam_dist );
     vec3  ta = vec3( 0.0, 0.0, 0.0 );
 
     vec3 ww = normalize( ta - ro );
     vec3 uu = normalize( cross( ww, vec3( 0.0, 1.0, 0.0 ) ) );
     vec3 vv = cross( uu, ww );
-    vec3 rd = normalize( uv.x * uu + uv.y * vv + 1.5 * ww );
+    vec3 rd = normalize( uv.x * uu + uv.y * vv + 1.5 * zm * ww );
 
     float total_dist = 0.0;
     float trap = 0.0;
@@ -229,7 +234,9 @@ void main()
         vec3 photo = img( photo_coord );
 
         col = mix( base_col, photo, 0.4 ) * ( diff * 0.8 + 0.2 );
-        col += vec3( 1.0, 0.9, 0.7 ) * spec * ( 1.5 + audioKick * 3.0 );
+        // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+        // catalogue bench)
+        col += vec3( 1.0, 0.9, 0.7 ) * spec * ( 1.5 + audioKick * 1.2 );
 
         // Distance fog
         col = mix( col, vec3( 0.01, 0.02, 0.06 ), smoothstep( 2.5, 7.0, total_dist ) );
@@ -237,7 +244,9 @@ void main()
 
     // Add interior fractal glow
     vec3 glow_color = mix( vec3( 0.9, 0.2, 0.5 ), vec3( 0.2, 0.8, 1.0 ), sin( audioPhase + time ) * 0.5 + 0.5 );
-    col += glow_color * glow_acc * ( 1.0 + audioKick * 2.5 );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    col += glow_color * glow_acc * ( 1.0 + audioKick * 1.0 );
 
     if ( hue > 0.001 )
         col = hueRot( col, hue );

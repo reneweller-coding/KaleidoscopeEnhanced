@@ -214,20 +214,26 @@ void main()
         // Ejecta gets destroyed/fades as it gets pushed further out
         float ejecta_fade = exp( -( dist - 0.1 ) * 5.0 );
 
-        col += shock_color * ejecta * ejecta_fade * ( 1.0 + audioKick * 3.0 ) * ( 0.5 + audioSwell );
+        // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+        // catalogue bench)
+        col += shock_color * ejecta * ejecta_fade * ( 1.0 + audioKick * 1.2 ) * ( 0.5 + audioSwell );
 
         // A massive lateral shockwave (equatorial plane of the star)
         // We approximate it by creating a bright horizontal line that is distorted
         float lateral = abs( uv.y + fbm( vec3( uv.x * 5.0, time, 0.0 ) ) * 0.1 );
         float lateral_wave = exp( -lateral * 20.0 ) * exp( -abs( uv.x ) * 2.0 );
-        col += beam_color * lateral_wave * sp * ( 1.0 + audioKick * 5.0 );
+        // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+        // catalogue bench)
+        col += beam_color * lateral_wave * sp * ( 1.0 + audioKick * 2.0 );
     }
 
     // 3. Glare and Lens effects (the energy is overwhelming)
     // Massive radial glare rays
     float rays = fbm( vec3( ring * 20.0, time * 0.5 ) );
     float rays_mask = smoothstep( 0.6, 0.9, rays ) * exp( -dist * 3.0 );
-    col += beam_color * rays_mask * 0.5 * ( 1.0 + audioKick * 2.0 );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    col += beam_color * rays_mask * 0.5 * ( 1.0 + audioKick * 0.8 );
 
     // Overall blinding haze
     float haze = exp( -dist * 1.35 );

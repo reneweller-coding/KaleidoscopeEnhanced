@@ -134,7 +134,8 @@ void main()
     vec3 body_col = imgPalette( hue * 0.159 + 0.15 + 0.2 * b );
     vec3 edge_col = imgPalette( hue * 0.159 + 0.65 ) * 1.5;
     vec3 wash = imgPalette( hue * 0.159 + 0.4 ) * 0.12 * a;
-    vec3 col = wash + body_col * body * ( 0.7 + 0.5 * audioLevel + 0.3 * audioBeat ) + edge_col * edge * 0.8;
+    // (03.12.2026: the beat's light at 40 %, the catalogue bench)
+    vec3 col = wash + body_col * body * ( 0.7 + 0.5 * audioLevel + 0.12 * audioBeat ) + edge_col * edge * 0.8;
 
     // Fold seams glow faintly so the symmetry reads even in a quiet field.
     float sector = 6.2831853 / n;

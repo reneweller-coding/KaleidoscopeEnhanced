@@ -219,13 +219,15 @@ void main()
         vec3 manifold_color = imgPalette( ( g_field * 8.0 + audioCentroid * 3.0 ) * 0.159 );
         col = mix( manifold_color, photo, 0.35 ) * ( diff * 0.8 + 0.2 );
         // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
-        col += vec3( 1.0, 0.95, 0.8 ) * spec * ( 1.5 + audioKick * 1.2 );
+        // (03.12.2026: the drums' light at 40 % here and on the glow, the catalogue bench counted the rim lit for
+        // three frames on a kick as flicker)
+        col += vec3( 1.0, 0.95, 0.8 ) * spec * ( 1.5 + audioKick * 0.5 );
     }
 
     // Add internal energy glow
     vec3 glow_col = imgPalette( 0.45 + 0.20 * sin( sceneTime * 2.0 ) );
     // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
-    col += glow_col * glow * ( 1.0 + audioKick * 1.0 );
+    col += glow_col * glow * ( 1.0 + audioKick * 0.4 );
 
     if ( hue > 0.001 )
         col = hueRot( col, hue );

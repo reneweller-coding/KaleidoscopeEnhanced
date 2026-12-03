@@ -17,7 +17,7 @@
 void main()
 {
     vec2 p = screenP();
-    float prog = audioPhrasePos > 0.001 ? audioPhrasePos : fract(sceneTime / 16.0);
+    float prog = audioPhrasePos;
     int nl = 1 + int(2.99 * clamp(layersP, 0.0, 1.0));
     vec3 col = imgLod(p * 0.6 + 0.5, 2.5) * 0.15;
     for (int k = 0; k < 3; ++k) {

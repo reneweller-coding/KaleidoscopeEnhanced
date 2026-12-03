@@ -23,7 +23,10 @@ vec2 expPath(vec2 p, float u, float t)
 {
     float L = (0.45 + 0.9 * clamp(lengthP, 0.0, 1.0)) * (0.5 + 0.9 * clamp(audioSwell, 0.0, 1.0));
     float R = 0.1 + 0.6 * clamp(reachP, 0.0, 1.0);
-    float pulse = exp(-pow((fract(audioBarPhase + 0.1) - 0.15) / 0.18, 2.0));
+    // A periodic bump (von Mises, as wide as the Gaussian it replaces): the Gaussian of fract( phase + 0.1 ) stood at
+    // 0.5 where fract wrapped and was 0 a frame before -- the smear sprang to half its length once a bar (jump
+    // screening, 02.12.2026).
+    float pulse = exp(1.56 * (cos(6.2831853 * (audioBarPhase - 0.05)) - 1.0));
     return p + vec2((0.1 + 0.8 * pulse) * 0.45 * L * u, 0.0);
 }
 void main()

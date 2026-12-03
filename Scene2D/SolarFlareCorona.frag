@@ -273,7 +273,9 @@ void main()
         float arch_h = 0.25 * sin( max( 0.0, 3.14159 - abs( diff_a ) * 6.0 ) );
         float d_arch = abs( r - ( arch_r + arch_h ) ) + abs( diff_a ) * 0.2;
 
-        promen_glow += ( 0.012 / ( d_arch * d_arch + 0.003 ) ) * ( 0.8 + audioKick * 1.5 );
+        // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+        // catalogue bench)
+        promen_glow += ( 0.012 / ( d_arch * d_arch + 0.003 ) ) * ( 0.8 + audioKick * 0.6 );
     }
 
     // Solar thermal temperature calculation.

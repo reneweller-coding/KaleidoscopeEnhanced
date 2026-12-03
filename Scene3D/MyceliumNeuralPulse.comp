@@ -159,7 +159,9 @@ void main()
     float dist_from_center = length( parent_pos );
     float pulse_speed = 4.0;
     float pulse = exp( -abs( dist_from_center - mod( time * pulse_speed + audioAdvance * 2.0, 3.5 ) ) * 6.0 );
-    pulse *= ( 1.0 + audioKick * 3.0 );
+    // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
+    // catalogue bench)
+    pulse *= ( 1.0 + audioKick * 1.2 );
 
     float branch_level = mod( seed, 4.0 ) / 4.0;
 
