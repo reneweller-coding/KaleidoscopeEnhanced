@@ -192,15 +192,20 @@ void main()
                 else
                     axis_pos = q.z;
 
-                float pulse = step( 0.95, fract( axis_pos * 2.0 - time * speed * dir ) );
+                // (a smooth periodic crest, not a step: a lane seen head-on lit and went dark in single frames -- the
+                // recheck of the catalogue bench, 03.12.2026)
+                float pulse = pow( 0.5 + 0.5 * cos( 6.2831853 * ( axis_pos * 2.0 - time * speed * dir - 0.975 ) ),
+                                   40.0 );
 
                 // Kick flashes at intersections
                 // the draw fades into the next one over the interval instead of switching in a frame (the jump
                 // screening of 02.12.2026)
-                float sel = time * 4.00;
-                float intersection = mix( step( 0.9, hash31( id + floor( sel ) ) ),
-                                          step( 0.9, hash31( id + floor( sel ) + 1.0 ) ),
-                                          smoothstep( 0.0, 1.0, fract( sel ) ) );
+                // (once a second, not four times: the lights twinkled; the next draw as float( int ) + 1 -- the GPU
+                // folds floor( sel ) + 1.0 inside the hash, 03.12.2026)
+                float sel = time * 1.00;
+                float sel0 = floor( sel ), sel1 = float( int( sel0 ) + 1 );
+                float intersection = mix( step( 0.9, hash31( id + sel0 ) ), step( 0.9, hash31( id + sel1 ) ),
+                                          smoothstep( 0.0, 1.0, sel - sel0 ) );
                 // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
                 float flash = intersection * audioKick * 2.0;
 
@@ -209,7 +214,9 @@ void main()
                 local_col += ship_color * pulse * alpha * ( 2.0 + audioKick * 0.8 ) * tp;
                 local_col += vec3( 1.0 ) * flash * alpha;
 
-                col += local_col * exp( -d * 0.05 );
+                // (nothing at the eye itself: where the eye stood in a lane, its glow counted for every ray and the
+                // whole frame was one purple for a frame -- the recheck of the catalogue bench, 03.12.2026)
+                col += local_col * exp( -d * 0.05 ) * smoothstep( 0.05, 0.8, d );
             }
         }
 

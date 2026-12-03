@@ -337,18 +337,24 @@ void main()
 
         if ( g == 1.0 )
         {
-            float blink = smoothstep( 0.2, 0.8, sin( p.z * 5.0 - time * 10.0 ) + audioSwell ); // (eased: on and off in
-                                                                                               // a frame, 03.12.2026)
+            // A soft wave that runs across a face too, at a third of the pace: along z alone a wall seen face-on (one z
+            // all over) lit whole within two frames on the sine's steep edge -- every pass of a wall, a frame of light
+            // over half the picture (the recheck of the catalogue bench, 03.12.2026; it was a step before that).
+            float blink = 0.5 + 0.5 * sin( p.z * 5.0 + ( p.x + p.y ) * 4.0 - time * 3.0 + 2.0 * audioSwell );
             // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
             col += hive_color * blink * gp * ( 1.0 + audioKick * 0.8 );
         }
 
         // Scanning lasers traversing the walls
+        // (a soft band that fades near the eye: the hard band swept past the eye every two seconds and lit the whole
+        // frame for one -- 7 flicker frames in 21 s on the recheck of the catalogue bench, 03.12.2026)
         float scan_z = fract( p.z * 0.1 - time * 0.5 ) * 10.0;
-        if ( abs( scan_z - 5.0 ) < 0.1 )
-        {
-            col += laser_color * 5.0 * gp * ( 1.0 + audioKick );
-        }
+        // ... and only on faces across the laser's plane (one of constant z): a face turned toward the flight lies in
+        // that plane, and the band crossed the whole of it within a frame (the passage's back wall, a frame of pink
+        // over a third of the picture every few seconds)
+        float laser = exp( -pow( ( scan_z - 5.0 ) / 0.08, 2.0 ) ) * smoothstep( 1.5, 6.0, length( p - ro ) )
+                      * pow( 1.0 - abs( n.z ), 2.0 );
+        col += laser_color * 5.0 * laser * gp * ( 1.0 + 0.4 * audioKick );
 
         col *= clamp( 1.0 - float( steps ) * 0.015, 0.1, 1.0 );
     }

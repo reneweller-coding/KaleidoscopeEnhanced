@@ -544,7 +544,12 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
         }
     }
     audio_fx.beatPhase = phase_lead; // continuous (PLL + latency lead)
-    audio_fx.swell = swell * gate;
+    // The swell as the shaders get it rises and falls at most 0.6 a second.  It is the slow signal the picture's
+    // frame may follow (V7d) -- hundreds of scenes put a lens, a zoom, a layer's scale on it -- but as fast minus slow
+    // average it rose at up to 2.7 a second where the music came in loud, and fine stripes scaled about the middle ran
+    // past the frame's edges in a wagon-wheel flicker (VarveYearBands; 03.12.2026).
+    m_swellShown = slewToward( m_swellShown, swell * gate, 0.6f, dt );
+    audio_fx.swell = m_swellShown;
     // The bar and the phrase as the shaders see them (02.12.2026): clocks that steer toward the counted position by
     // running faster or slower, never by a jump and never backwards (glideClock()).  The counts themselves jump: a
     // downbeat resyncs the bar count (the bar ran back by up to half a bar 8 times in 90 s of Ironic), a drop

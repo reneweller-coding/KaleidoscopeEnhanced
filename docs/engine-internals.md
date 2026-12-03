@@ -14987,6 +14987,18 @@ itself.  Read frame by frame, about a third of the rest are the measure's own: c
 nearly black or a still frame (OstracodLightTrains between its swarms, PaintCollisionSlowMo's start from black,
 IsoluminantShimmer, CrystalAsteroidField, the frames the export parks while the next scene's program builds).
 
+**Later that morning** -- the flickering ones read frame by frame:
+- *The swell is slow now* (`AudioConditioner`, `m_swellShown`): it rises and falls at most 0.6 a second.  As fast
+  minus slow average it rose at up to 2.7 a second where the music came in loud -- and hundreds of scenes put a lens,
+  a zoom or a layer's scale on it since (V7d).
+- *A hash's argument is a switch* (ShaderModScan, "#modscan 8"): `hash21( vec2( yr, 7.0 ) )` with the 7.0 moved gave
+  every layer of VarveYearBands another value each frame (12 flicker frames, then none); about a hundred scenes had a
+  hash's seed among their moving constants.  A noise is continuous in its argument and stays free.
+- *A face that lies in a moving pattern's plane lights whole*: CyborgHiveShip's blink ran along z and its laser was a
+  plane of constant z, and a wall turned toward the flight -- one z all over -- lit within a frame (a soft wave across
+  the face now, the laser only on faces across its plane).  HyperlaneJunction's glow counted from the eye itself, and
+  where the eye stood in a lane the frame was one colour for a frame.
+
 **Not covered.**
 - The bench measures the frame's mean; a small light or a small part that pops passes it.  The source searches above
   (far ends, corner-wise loops, clocked steps, cells under the modulation) are searches for the kinds found, not for
@@ -14997,7 +15009,6 @@ IsoluminantShimmer, CrystalAsteroidField, the frames the export parks while the 
   formula.
 - A spectrum band lighting a large area from a tenth to the full: DiscoFloorTiles and ProtoplanetaryDiscRings are
   narrowed, the kind is not searched.
-- Measured and not read yet: VarveYearBands (12 flicker frames), HyperlaneJunction, CyborgHiveShip,
-  TextureCrystalLatticeFlight, and jumps in DragonCurveFolding3D, KaleidoscopicLichtenbergZoom,
+- Measured and not read yet: TextureCrystalLatticeFlight (a few flicker frames), and jumps in DragonCurveFolding3D, KaleidoscopicLichtenbergZoom,
   CollatzFractalTreeAbyss, RibbedGlassLightOrgan, SandpileIdentityMandala, HaboobDustWall, SteppedLeaderRace,
   CathedralGlass, CityBokeh (a quarter in two frames where the beat comes in), AttractorLightRibbons and a few with one.

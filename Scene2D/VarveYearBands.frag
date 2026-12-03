@@ -503,7 +503,10 @@ void main()
 {
     vec2  p = screenP();
     float N = 18.0 + 22.0 * clamp( sizeP, 0.0, 1.0 );
-    float th = 0.7 + 0.5 * clamp( audioSwell, 0.0, 1.0 );
+    // (the swell stretches the layers by an eighth, not by seven tenths: N layers about the frame's middle, and where
+    // the swell rose fast, up to 0.8 of a layer a frame ran past the top and the bottom, each with its own colour --
+    // a wagon-wheel flicker, 12 frames on the recheck of the catalogue bench, 03.12.2026)
+    float th = 0.85 + 0.12 * clamp( audioSwell, 0.0, 1.0 );
     float warp = 0.5 * fbm( vec2( p.y * 6.0, 3.0 + 0.05 * sceneTime ) ) + 0.1 * sin( 3.0 * p.x + 0.3 * p.y );
     float s = ( p.y * N + 3.0 * warp ) * th;
     float k = floor( s );

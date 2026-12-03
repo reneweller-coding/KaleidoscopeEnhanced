@@ -1225,6 +1225,11 @@ private:
             if ( o > 0 && m_tok[o - 1].kind == Tok::IDENT )
             {
                 const std::string &fn = m_tok[o - 1].s;
+                // a hash's argument: the smallest change of it gives another number, every frame (03.12.2026:
+                // hash21( vec2( yr, 7.0 ) ) with the 7.0 moved flickered every layer of VarveYearBands; about a hundred
+                // scenes had a hash's seed moved).  A noise is continuous in its argument and stays free.
+                if ( hashName( fn ) )
+                    return true;
                 if ( fn == "for" || fn == "while" )
                     return true;
                 if ( Step.count( fn ) && !rangeTainted( m_spaceS, o + 1, match( o ) ) )
@@ -1488,6 +1493,20 @@ private:
         return l.rfind( "img", 0 ) == 0;
     }
 
+    /**  True for a hash or a random function by its name: not continuous in its argument.
+     *
+     * @param f  The function's name. (in)
+     *
+     * @return
+     *   True for such a function.
+     **/
+    static bool hashName( const std::string &f )
+    {
+        std::string l = f;
+        for ( char &c : l )
+            c = static_cast<char>( tolower( static_cast<unsigned char>( c ) ) );
+        return l.find( "hash" ) != std::string::npos || l.find( "rand" ) != std::string::npos;
+    }
     /**  True for a shared helper whose result is bounded however its argument grows (noise, hash, fbm, colour).
      *
      * @param f  The function's name. (in)

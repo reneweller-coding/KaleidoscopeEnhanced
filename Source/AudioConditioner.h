@@ -287,6 +287,7 @@ private:
     // ---- swell / fade-out envelopes ----
     float m_swellFast = 0.f;  ///< Fast (~1.5 s) exponential average of overallLevel, for the swell envelope.
     float m_swellSlow = 0.f;  ///< Slow (~8 s) exponential average of overallLevel, for the swell envelope.
+    float m_swellShown = 0.f; ///< The swell as published (audio_fx.swell): rising and falling at most 0.6 a second.
     float m_fadeSlow6 = 0.f;  ///< 6 s loudness average, for song-end fade-out detection.
     float m_fadeSlow20 = 0.f; ///< 20 s loudness average, for song-end fade-out detection.
     float m_fadeOutEnv = 0.f; ///< Slewed fade-out envelope (0..1) -- derived from m_fadeSlow6 sinking below

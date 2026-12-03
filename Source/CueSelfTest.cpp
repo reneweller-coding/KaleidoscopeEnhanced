@@ -2050,6 +2050,11 @@ void modulationChecks()
                 "k" )
                == ClassE::CONT,
            "a threshold on the distance inside a cell: a circle's edge that moves, free" );
+    check( cls( "float hash11( float n ) { return fract( sin( n * 127.1 ) * 43758.5453 ); }\n"
+                "void main(){ vec2 p = gl_FragCoord.xy / 100.0; fragColor = vec4( hash11( floor( p.y ) + k ) ); }",
+                "k" )
+               == ClassE::DISC,
+           "a knob in a hash's argument: another number every frame it moves" );
     check( cls( "float f( float x ) { return floor( x * 4.0 ); }\nvoid main(){ fragColor = vec4( f( k ) ); }", "k" )
                == ClassE::DISC,
            "a knob handed to a function that steps it: a step" );
