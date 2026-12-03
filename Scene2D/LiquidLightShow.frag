@@ -418,6 +418,29 @@ float hueBlend( float h, vec3 ph )
     return atan( v.y, v.x ) / 6.2831853;
 }
 
+/**  The photo's hue at a place, taken from each of the two photos of the cross-fade and turned from the one to the
+ * other along the shorter way as the fade goes.
+ *
+ * @param h    The hue to take where a photo is grey, in turns. (in)
+ * @param uv   Where in the photo. (in)
+ * @param lod  The mip level. (in)
+ *
+ * @return
+ *   The hue in turns (take fract() of it).
+ *
+ * hueBlend() of the faded colour swept through half the circle in 0.4 s where the two photos' colours met near grey
+ * (LiquidLightShow on the calm recheck of the catalogue bench, 03.12.2026).
+ **/
+float photoHue( float h, vec2 uv, float lod )
+{
+    uv = mirrorUV( uv );
+    float ha = hueBlend( h, textureLod( tex0, uv, lod ).rgb );
+    float hb = hueBlend( h, textureLod( tex1, uv, lod ).rgb );
+    float d = ha - hb;
+    d -= floor( d + 0.5 );
+    return hb + d * clamp( interpolation, 0.0, 1.0 );
+}
+
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
@@ -437,8 +460,7 @@ void main()
     // set of rings; later (inner) rings overlay earlier ones.
     int   n_b = 6 + int( clamp( bloomsP, 0.0, 1.0 ) * 3.99 );
     float scale = 0.9 - 0.4 * clamp( audioSpread, 0.0, 1.0 );
-    vec3  photo_c = imgLod( vec2( 0.5 ) + 0.25 * vec2( sin( gT * 0.2 ), cos( gT * 0.17 ) ), 6.0 );
-    float h0 = hueBlend( hueP * 0.159, photo_c );
+    float h0 = photoHue( hueP * 0.159, vec2( 0.5 ) + 0.25 * vec2( sin( gT * 0.2 ), cos( gT * 0.17 ) ), 6.0 );
     // The background liquid: itself a mix of dyes, swirling slowly.
     float bg_n = fbm( q * 0.9 + vec2( gT * 0.2, -gT * 0.15 ) );
     vec3  col = hsv2rgb( vec3( fract( h0 + 0.5 + 0.35 * bg_n ), 0.85, 0.55 + 0.35 * bg_n ) );

@@ -79,18 +79,17 @@ void main()
     mat3 rot_mat = mat3( right, real_up, dir );
 
     vec3 local_pos = attrA.xyz * scale * budget_k;
-    vec3 world = centre + rot_mat * local_pos;
 
-    // Camera is inside the sphere, offset by drift
+    // Camera is inside the sphere, offset by drift; the space loops so it never runs out of panels.  The loop is
+    // taken by the panel's centre and the whole panel moves with it: wrapped corner by corner, a panel across the
+    // loop's plane had corners 150 units ahead and 150 behind the eye, and its triangles crossed the whole view for a
+    // frame -- 14 flicker frames in 21 s on the recheck of the catalogue bench (03.12.2026).
     float cam_z = time * 2.0 + audioAdvance * 5.0;
-    world.z -= cam_z;
-
-    // Loop the space so we never run out of panels (wrap them around)
-    // Actually, it's a sphere, so we just let it rotate. We move the camera inside.
-    // If the camera moves too far, wrap the world position.
-    world.z = mod( world.z + radius, radius * 2.0 ) - radius;
-    world.x = mod( world.x + radius, radius * 2.0 ) - radius;
-    world.y = mod( world.y + radius, radius * 2.0 ) - radius;
+    vec3  c = centre - vec3( 0.0, 0.0, cam_z );
+    vec3  cw = mod( c + radius, radius * 2.0 ) - radius;
+    // ... and it shrinks to nothing before it reaches that plane, so it leaves the far end without a jump
+    local_pos *= 1.0 - smoothstep( 0.8 * radius, 0.97 * radius, abs( cw.z ) );
+    vec3 world = cw + rot_mat * local_pos;
 
     // Distance check for culling.
     //

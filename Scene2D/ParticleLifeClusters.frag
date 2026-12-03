@@ -416,6 +416,29 @@ float hueBlend( float h, vec3 ph )
     return atan( v.y, v.x ) / 6.2831853;
 }
 
+/**  The photo's hue at a place, taken from each of the two photos of the cross-fade and turned from the one to the
+ * other along the shorter way as the fade goes.
+ *
+ * @param h    The hue to take where a photo is grey, in turns. (in)
+ * @param uv   Where in the photo. (in)
+ * @param lod  The mip level. (in)
+ *
+ * @return
+ *   The hue in turns (take fract() of it).
+ *
+ * hueBlend() of the faded colour swept through half the circle in 0.4 s where the two photos' colours met near grey
+ * (LiquidLightShow on the calm recheck of the catalogue bench, 03.12.2026).
+ **/
+float photoHue( float h, vec2 uv, float lod )
+{
+    uv = mirrorUV( uv );
+    float ha = hueBlend( h, textureLod( tex0, uv, lod ).rgb );
+    float hb = hueBlend( h, textureLod( tex1, uv, lod ).rgb );
+    float d = ha - hb;
+    d -= floor( d + 0.5 );
+    return hb + d * clamp( interpolation, 0.0, 1.0 );
+}
+
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
@@ -442,8 +465,7 @@ void main()
             if ( r > 1.3 )
                 continue;
             float ang = atan( d.y, d.x );
-            vec3  ph = imgLod( id * 0.113 + 0.5, 5.0 );
-            float h0 = hueBlend( hueP * 0.159 + hash21( id ) * 0.3, ph );
+            float h0 = photoHue( hueP * 0.159 + hash21( id ) * 0.3, id * 0.113 + 0.5, 5.0 );
             // Rings of particles, one per species, each spinning at its own rate.
             for ( int s = 0; s < 4; ++s )
             {

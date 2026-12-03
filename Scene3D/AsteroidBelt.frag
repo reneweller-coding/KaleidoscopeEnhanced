@@ -30,6 +30,8 @@ void main()
     float e2 = smoothstep( 0.86, 0.99, a.y );
     float e3 = smoothstep( 0.86, 0.99, a.z );
     float edge = clamp( e1 * e2 + e2 * e3 + e1 * e3, 0.0, 1.0 );
-    vec3  col = vCol.rgb + vec3( 0.10, 0.12, 0.16 ) * edge;
+    // (the edge light fades with the rock: added at full strength, the edges of a rock stood in the frame at once
+    // when it came within 130 units -- found in the source on 03.12.2026)
+    vec3 col = vCol.rgb + vec3( 0.10, 0.12, 0.16 ) * edge * vCol.a;
     fragColor = vec4( col, 1.0 );
 }

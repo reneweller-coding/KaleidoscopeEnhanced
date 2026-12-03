@@ -481,6 +481,29 @@ float hueBlend( float h, vec3 ph )
     return atan( v.y, v.x ) / 6.2831853;
 }
 
+/**  The photo's hue at a place, taken from each of the two photos of the cross-fade and turned from the one to the
+ * other along the shorter way as the fade goes.
+ *
+ * @param h    The hue to take where a photo is grey, in turns. (in)
+ * @param uv   Where in the photo. (in)
+ * @param lod  The mip level. (in)
+ *
+ * @return
+ *   The hue in turns (take fract() of it).
+ *
+ * hueBlend() of the faded colour swept through half the circle in 0.4 s where the two photos' colours met near grey
+ * (LiquidLightShow on the calm recheck of the catalogue bench, 03.12.2026).
+ **/
+float photoHue( float h, vec2 uv, float lod )
+{
+    uv = mirrorUV( uv );
+    float ha = hueBlend( h, textureLod( tex0, uv, lod ).rgb );
+    float hb = hueBlend( h, textureLod( tex1, uv, lod ).rgb );
+    float d = ha - hb;
+    d -= floor( d + 0.5 );
+    return hb + d * clamp( interpolation, 0.0, 1.0 );
+}
+
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
@@ -497,11 +520,10 @@ void main()
     // Dyes: saturated colours from the photo (or a hue pair where it is grey);
     // the second dye sits across the colour wheel from the first.
     float h0 = hueP * 0.159 + 0.08 * clamp( audioMode, 0.0, 1.0 );
-    vec3  photo_c = imgLod( vec2( 0.5 ) + 0.25 * vec2( sin( 0.01 * sceneTime ), cos( 0.013 * sceneTime ) ), 6.0 );
     // Subtractive dyes like the real oils: bright colours that each absorb
     // one band (yellow, magenta, cyan family), a third of the wheel apart,
     // so their overlaps give the deep red, green and blue.
-    float h_a = hueBlend( h0, photo_c );
+    float h_a = photoHue( h0, vec2( 0.5 ) + 0.25 * vec2( sin( 0.01 * sceneTime ), cos( 0.013 * sceneTime ) ), 6.0 );
     vec3  d_a = hsv2rgb( vec3( fract( h_a ), 0.85, 1.0 ) );
     vec3  d_b = hsv2rgb( vec3( fract( h_a + 0.333 ), 0.85, 1.0 ) );
     d_a = 1.0 - ( 1.0 - d_a ) * 1.1;

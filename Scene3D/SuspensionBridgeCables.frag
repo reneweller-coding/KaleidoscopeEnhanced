@@ -93,6 +93,24 @@ float hash21( vec2 p )
     return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 );
 }
 
+/**  The sky's colour: dusk from the photo, deepening upward (the quad 70 units ahead).
+ *
+ * @param uv    The place on the sky quad, 0..1. (in)
+ * @param hue   The palette offset. (in)
+ * @param dusk  The light of the dusk. (in)
+ *
+ * @return
+ *   The colour, before the haze.
+ **/
+vec3 skyColour( vec2 uv, float hue, float dusk )
+{
+    vec3 col = img( uv ) * mix( vec3( 0.5, 0.55, 0.75 ), imgPalette( hue * 0.159 + 0.6 ), 0.35 ) * dusk;
+    col = mix( col * 1.2, col * 0.45, smoothstep( 0.35, 0.9, uv.y ) );
+    col += mix( vec3( 1.0, 0.55, 0.35 ), imgPalette( hue * 0.159 + 0.1 ), 0.3 ) * smoothstep( 0.45, 0.1, uv.y ) * 0.3
+           * dusk;
+    return col;
+}
+
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
@@ -123,11 +141,7 @@ void main()
     }
     else if ( vKind < -0.5 )
     {
-        // Sky: dusk from the photo, deepening upward.
-        col = img( uv ) * mix( vec3( 0.5, 0.55, 0.75 ), imgPalette( hue * 0.159 + 0.6 ), 0.35 ) * dusk;
-        col = mix( col * 1.2, col * 0.45, smoothstep( 0.35, 0.9, uv.y ) );
-        col += mix( vec3( 1.0, 0.55, 0.35 ), imgPalette( hue * 0.159 + 0.1 ), 0.3 ) * smoothstep( 0.45, 0.1, uv.y )
-               * 0.3 * dusk;
+        col = skyColour( uv, hue, dusk );
     }
     else if ( vKind > 3.5 )
     {
@@ -186,6 +200,16 @@ void main()
         col *= 0.88 + 0.2 * sin( uv.y * 90.0 + uv.x * 6.0 );
     }
     // Distance fog: the far end of the bridge goes into the dusk.
+    // What comes from behind the sky (a quad 70 units ahead) comes out of the sky's own colour: the towers loop
+    // round behind it, and each stood in front of it at once, every 15 to 20 s, with a sixth of its own colour
+    // against the haze (found in the source on 03.12.2026).  The eye sits at the origin, so the sky behind a place
+    // is that place carried along its ray to z = 70.
+    if ( vKind > -0.5 )
+    {
+        vec3 s = vWorld * ( 70.0 / max( vWorld.z, 1.0 ) );
+        vec2 suv = vec2( s.x / 120.0 + 1.0, ( s.y - 6.0 ) / 46.0 + 1.0 ) * 0.5;
+        col = mix( col, skyColour( suv, hue, dusk ), smoothstep( 56.0, 69.5, vWorld.z ) );
+    }
     float fog = 1.0 - exp( -max( vWorld.z - 8.0, 0.0 ) * ( 0.02 + 0.02 * ( 1.0 - clamp( audioSwell, 0.0, 1.0 ) ) ) );
     vec3  fog_col = mix( vec3( 0.3, 0.33, 0.42 ), imgPalette( hue * 0.159 + 0.6 ) * 0.5, 0.4 ) * dusk;
     col = mix( col, fog_col, clamp( fog, 0.0, 0.85 ) * step( -1.5, vKind ) );

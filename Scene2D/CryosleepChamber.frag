@@ -354,8 +354,10 @@ void main()
                 float is_awake = step( 0.95, hash21( vec2( z_id, y_id + time * 0.1 ) ) ); // some pods randomly
                                                                                           // wake/alarm
 
-                vec3  l_col = mix( pod_color, alert_color, is_awake + audioKick );
-                float blink = is_awake > 0.0 ? step( 0.5, fract( time * 5.0 ) ) : 1.0;
+                vec3 l_col = mix( pod_color, alert_color, is_awake + audioKick );
+                // (a soft alarm pulse at 1.5 a second, not a square wave at 5 -- a strobe -- found in the source on
+                // 03.12.2026)
+                float blink = is_awake > 0.0 ? 0.5 + 0.5 * sin( 6.2831853 * time * 1.5 ) : 1.0;
 
                 col += l_col * blink * ( 2.0 + audioKick * 3.0 ) * gp;
             }

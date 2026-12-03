@@ -70,6 +70,28 @@ float hueBlend(float h, vec3 ph)
     return atan(v.y, v.x) / 6.2831853;
 }
 
+/**  The photo's hue at a place, taken from each of the two photos of the cross-fade and turned from the one to the
+ * other along the shorter way as the fade goes.  hueBlend() of the faded colour swept through half the circle in
+ * 0.4 s where the two photos' colours met near grey (LiquidLightShow on the calm recheck of the catalogue bench,
+ * 03.12.2026).
+ *
+ * @param h    The hue to take where a photo is grey, in turns. (in)
+ * @param uv   Where in the photo. (in)
+ * @param lod  The mip level. (in)
+ *
+ * @return
+ *   The hue in turns (take fract() of it).
+ **/
+float photoHue(float h, vec2 uv, float lod)
+{
+    uv = mirrorUV(uv);
+    float ha = hueBlend(h, textureLod(tex0, uv, lod).rgb);
+    float hb = hueBlend(h, textureLod(tex1, uv, lod).rgb);
+    float d = ha - hb;
+    d -= floor(d + 0.5);
+    return hb + d * clamp(interpolation, 0.0, 1.0);
+}
+
 void main()
 {
     vec2 p = screenP();
@@ -94,8 +116,7 @@ void main()
     float thick = clamp((f - thr) / (thr * 1.8), 0.0, 1.0);
 
     // Colours: the wax and the liquid, from the photo where it has colour.
-    vec3 ph = imgLod(vec2(0.5) + 0.2 * vec2(sin(0.02 * sceneTime), cos(0.017 * sceneTime)), 6.0);
-    float h = hueBlend(hueP * 0.159, ph);
+    float h = photoHue(hueP * 0.159, vec2(0.5) + 0.2 * vec2(sin(0.02 * sceneTime), cos(0.017 * sceneTime)), 6.0);
     h += 0.06 * clamp(audioMode, 0.0, 1.0);
     vec3 waxHot = hsv2rgb(vec3(fract(h), 0.9, 1.0));
     vec3 waxDeep = hsv2rgb(vec3(fract(h - 0.03), 1.0, 0.45));

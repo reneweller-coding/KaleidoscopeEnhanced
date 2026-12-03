@@ -86,7 +86,8 @@ void main()
                        ri * 0.55 + audioChromaHue * 1.4 );
     col *= ( 0.5 + 0.5 * attrB.w )
            * ( 0.8 + 1.4 * pulse + 2.0 * pass + 1.6 * audioDrop )
-           * exp( -zg * 0.007 );
+           * exp( -zg * 0.007 )
+           * smoothstep( L, L - 40.0, zg ); // (a gate passed came back at the far end at 7 % -- 03.12.2026)
     vCol = vec4( col * 1.8, 1.0 );
     vSide = sd;
 }

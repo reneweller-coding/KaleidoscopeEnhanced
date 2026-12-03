@@ -203,7 +203,13 @@ void main()
         vec2  e_cell = floor( plane_uv * 4.0 );
         vec2  e_frac = fract( plane_uv * 4.0 ) - 0.5;
         float eh = fract( sin( dot( e_cell, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
-        float e_sel = step( 0.8, fract( eh + floor( time * 4.00 ) * 0.31 ) );
+        // Which vents erupt changes every two seconds and fades over the last third of the slot: re-picked four
+        // times a second by floor( time * 4 ), a fifth of all vents switched on and off at once (found in the source
+        // on 03.12.2026).  The next slot as float( int ) + 1 (the GPU folds k + 1.0 inside the product).
+        float e_k = time * 0.5;
+        float e_k0 = floor( e_k ), e_k1 = float( int( e_k0 ) + 1 );
+        float e_sel = mix( step( 0.8, fract( eh + e_k0 * 0.31 ) ), step( 0.8, fract( eh + e_k1 * 0.31 ) ),
+                           smoothstep( 0.67, 1.0, e_k - e_k0 ) );
         float e_shape = exp( -dot( e_frac, e_frac ) * 9.0 );
         float e_pulse = 0.5 + 0.5 * sin( time * 2.5 + eh * 40.0 );
         float eruption_flash = e_sel * e_shape * e_pulse * ( 0.6 + audioKick * 2.0 ) * lp;

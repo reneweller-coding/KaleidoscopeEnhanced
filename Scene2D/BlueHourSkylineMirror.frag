@@ -248,8 +248,11 @@ void main()
         float hull = step( abs( bq.x ), 0.035 ) * step( abs( bq.y ), 0.006 );
         col = mix( col, vec3( 0.02 ), hull );
         col += vec3( 1.0, 0.85, 0.6 ) * exp( -dot( bq - vec2( 0.02, 0.01 ), bq - vec2( 0.02, 0.01 ) ) * 30000.0 ) * 1.5;
+        // (the wake fades while the boat leaves on the right: it trails far behind, and a stretch of it stood in
+        // the frame when the boat's run started over on the left -- every two minutes or less, unseen by the 25 s
+        // bench, found in the source on 03.12.2026)
         float wake = exp( -abs( bq.y + 0.004 ) * 400.0 ) * smoothstep( 0.0, -0.4, bq.x ) * exp( bq.x * 3.0 )
-                     * step( bq.x, -0.03 );
+                     * step( bq.x, -0.03 ) * smoothstep( 1.2, 1.0, bx );
         col += vec3( 0.8, 0.85, 1.0 ) * wake * 0.3;
     }
 

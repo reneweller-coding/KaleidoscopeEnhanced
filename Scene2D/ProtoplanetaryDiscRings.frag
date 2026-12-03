@@ -149,7 +149,10 @@ void main()
 
     vec3  ring_col = imgPalette( hue * 0.159 + u * 0.8 );
     float in_disc = smoothstep( r_in - 0.02, r_in + 0.02, r ) * ( 1.0 - smoothstep( r_out - 0.05, r_out + 0.05, r ) );
-    col += ring_col * dust * gap * in_disc * ( 0.12 + 1.3 * e ) * ( 0.7 + 0.3 * ring_edge );
+    // (a ring from a quarter of its light to its full, not from a tenth: a band reaches its level in a frame or two,
+    // and the outer rings -- the treble's -- are most of the disc; it lit by half in one frame on the recheck of the
+    // catalogue bench, 03.12.2026)
+    col += ring_col * dust * gap * in_disc * ( 0.25 + 0.8 * e ) * ( 0.7 + 0.3 * ring_edge );
     // Haze between rings on the swell.
     col += ring_col * in_disc * 0.08 * clamp( audioSwell, 0.0, 1.0 );
     col += imgPalette( hue * 0.159 + 0.95 ) * planet_light * in_disc;

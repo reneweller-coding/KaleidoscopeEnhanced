@@ -127,11 +127,15 @@ void main()
     // decides the weft colour per row and thread.
     if ( p.y < fell_y && in_warp > 0.5 )
     {
-        float row_f = ( fell_y - p.y ) / row_h + fract( rows_done ); // rows below the fell (continuous scroll)
-        float row = floor( row_f );
-        float row_idx = floor( rows_done ) - row;
-        float rw = fract( row_f ) - 0.5;
-        float over = mod( floor( tx ) + row * weave, 2.0 ); // weave pattern: which thread is on top
+        // The row at this place, counted from the first: the cloth runs down from the fell as rows are woven, and
+        // a row keeps its number, its pattern card line and its over-and-under all the way.  Counted from the
+        // fell with the woven fraction added, the rows ran up toward the fell and fell back a row at every new
+        // one: the over-and-under flipped and every row took the card line two further on, at once (22 times its
+        // neighbourhood on the recheck of the catalogue bench, 03.12.2026).
+        float s = rows_done - ( fell_y - p.y ) / row_h;
+        float row_idx = floor( s );
+        float rw = fract( s ) - 0.5;
+        float over = mod( floor( tx ) + row_idx * weave, 2.0 ); // weave pattern: which thread is on top
         vec2  card_uv = vec2( fract( tx / 32.0 ), fract( row_idx * 0.013 ) );
         vec3  weft = img( card_uv ) * 1.3;
         weft = mix( weft, weft * imgPalette( hue * 0.159 + 0.3 ) * 1.5, 0.3 ) * lamp;

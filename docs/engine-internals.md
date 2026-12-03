@@ -14818,3 +14818,186 @@ own light.
 period is longer than 78 s, or that jumps only at a rare place in the music, can still pass.  Light that follows
 the kick is measured as a jump only where it is large against a quiet neighbourhood; EinsteinHatTiling (the chroma
 lights single hats), Magnetosphere, Snowfall and ExoticStation keep theirs.
+
+## 03.12.2026 (86): the bench with a calm preset's audio -- the band levels, the section before, the frame on fast envelopes
+
+"I thought Ambient was clean?"  It had been measured clean as (77) to (80) measured: each scene for 25 s at one
+place in the music, with the audio conditioning of a preset that is not calm, counting jumps of the structure.
+`Tools/jump_screen.py --calm` (85) runs the bench as the user's two presets run -- a fade floor, and with it the
+calm conditioning -- and counts flicker beside the jumps.  Over the 997 scenes of SpaceAmbient and Ambient it found
+29 with a jump and 9 flickering.  Read one by one they are four systematic causes that the sample had not met or
+that were filed wrongly, and a handful of single ones.  From here on a cause found is looked for in the source of
+every scene (a grep, a scan), not waited for in the next sample.
+
+**The band levels came through raw.**  (80) gave the 32-band spectrum a calm attack of 7 a second.  The six band
+levels the shaders read far more often -- audioHigh in 827 shaders, audioBass in 768, audioMid in 510, audioSubBass
+in 390 -- and the three relative ones passed the conditioner as the analyser makes them: an attack of 14 ms (highs)
+to 45 ms (sub-bass), a release of 80 ms in beat mode.  A band stood at a third to two thirds of a new note within
+one frame and fell away between two hi-hats.  CochleaTonotopicSpiral's rings stood lit for single frames;
+TimeReflectionPond's glints dipped the whole frame by a seventh for two frames, 26 times in 78 s (first taken for
+the drop's time reversal -- the scene's reversal now runs on its own clock, and the flicker was still there).  In
+a calm preset the levels get the spectrum's ballistics, attack and release (`AudioConditioner::update()`,
+`m_bandVis`); every other preset got them with an attack of 22 a second in (87).
+
+**The section before is not "the id minus one".**  `audioSectionId` is a slot of the analyser's store of eight
+fingerprints: a returning section gets its old slot, a new one a recycled slot.  Thirteen scenes cross-fade a look
+per section over four seconds and took the look to fade from as `mod( k + 2, 3 )`, `mod( k + 1, 2 )` or
+`hash( k - 1 )`: whenever the slot before was another one, the picture stood in a look it had not shown and faded
+back from there (GirihStrapwork: the other tiling for one frame, 15 times its neighbourhood; PoissonGradientRemix
+at the section change that every chunk of the bench shares).  They read `audioSectionPrev` now (CellularFlowMixing,
+FaradayQuasipattern, GirihStrapwork, HexToTriMorph, HyperbolicBilliardChaos, IsohedralTileMorph,
+KolmogorovMeanders, PoissonGradientRemix, SilkSpinningLoom, TalbotCarpet, TilingSubstitutionAutomaton,
+TwentyFourCellBreathing, ZonalJetBelts), and the special case "slot 0 is the first section, no fade" is gone -- slot 0
+returns.  HexToTriMorph's "2 -> 0 glides on through 3" ended in a stage that is not stage 0; it mixes the two
+stages directly.  The other eight scenes that read the id without the one before feed it to a state pass (a rule,
+a count) and need none.
+
+**The frame on fast envelopes.**  V7d names the camera, the zoom, the rotation, a tunnel's radius, the horizon.
+`shake_scan.py` finds them by the names it knows.  A scan of every statement in the two presets' scenes that
+assigns something that is not a colour and reads a band level, the kick, the beat, the onset or a local made of
+one (490 statements, read) found about 80 places in 60 scenes where the frame hung on them under other names: a
+lens's or a horizon's radius on the sub-bass (StargateWormhole, EinsteinRingGravitationalLens,
+SupermassiveAccretionDisk, SchwarzschildWormholeTunnel and six more), a whole field's warp or swirl on the bass
+(HyperbolicMetamaterialSpacetime, InkWater, FluidPhotoMarblingEbru, StructureTensorLens, CausticWeb), the zoom on
+the beat (FractalFlame, BreathingFractalZoom), the wind of all flakes on sub-bass and kick (Snowfall -- filed as
+"light" in (85)), a sea's or a sheet's height (OceanNight at 1.6 of the bass and 2.2 of the kick, PlasmaSheet,
+KelvinHelmholtzCloudWaves, BioluminescentOceanSwell), a dome's or a sphere's radius (KaleidoDome, PhotoSphere),
+the relief of the whole photo (VideoRelief), a field of grass (GrassField).  All go by audioSwell.  Single objects
+that answer the drums -- a bubble, a ribbon, a jelly's body -- stay.  Fourteen of the 29 scenes with a jump were
+in this list before their row was read.
+
+**Wraps in view.**  SmokeHall's rows of pillars slide toward the eye and wrap: the nearest row stood six units
+ahead, a fifth of the frame wide, and was gone in the next frame; the rows begin behind the eye now (two more
+rows).  QuantumWormholeFlythrough set the eye back eight units at the end of each passage, and the next throat
+stood ahead at once -- every 9 s; the view is a function (`flightView()`), and the last fifth of a passage mixes in
+the next one seen from eight units further back.  StargateWormhole's pulse ring rode `fract( time * 2 )` and
+stood in the middle of the horizon one frame after it had left the corners; with it five scenes outside the two
+presets (a `smoothstep` window over the phase).  TachyonCommRelay's pulse repeats every 200 units instead of
+starting over.
+
+**Switches.**  A pigment taken from the photo's hue where `satOf( photo ) > 0.2` and from the knob otherwise
+flipped when a photo's cross-fade carried the sample over the threshold (AlcoholInkBlooms: 12 times its
+neighbourhood; LouisVeilPours, NeonRingTunnel, TextureStainedGlassField; TextureSpillBloom in (85)): the two
+pigments are mixed as colours over a band of the saturation.  A gate `smoothstep( 0.55, 0.8, audioKick )` -- put in
+on 02.12. against a hard threshold -- opens within one frame of the envelope's rise: over the whole rise now
+(five scenes), and StargateWormhole's ring goes by the kick's square.  SchroedingerPhotoPotential fed its new
+wave packet at the full rate from the first frame: a dot of a third of the full glow at once; it comes in as a
+bump.  MelodyGeodesics turns the whole picture's flow by the melody: a note after a rest came in at full weight
+after two steps and swung the heading by half a radian in five frames; a sample comes in over a second.
+
+**The kick's light.**  The envelope rises and falls at 7 a second: a short kick is a triangle two to four frames
+wide.  Where a scene multiplies a large part of the frame by `1 + 3 kick` or more, that triangle is a jump or a
+flicker frame: StarShattering (a band across the star at five times), CalabiYau... (the specular fold at four
+times), EinsteinHatTiling (every line of the lattice from black to bright -- filed in (85) as "the chroma lights
+single hats"), ClothDrape (59 flicker frames alone on the calm bench), MobiusOrbs (the whole frame at 1.8 times
+on beat and onset), DysonSphereCore, WhiteHoleFountain, TextureVortexCloud, CityBokeh.  Each is down to a share
+that passes alone on the calm bench.  With music that has no steady rhythm the drums count at 35 % anyway
+((67), the drum gate); the bench plays dance music.
+
+**Again, over all 997.**  The calm bench a second time over both presets, after the fixes above (3e29a640):
+SpaceAmbient from 10 scenes with a jump and 7 flickering to 6 and 1, Ambient from 19 and 2 to 7 and 0.  The 176
+scenes the other calm presets (Cinematic, Downtempo ...) add over the two: 6 with a jump, none flickering.  What
+was left there -- SilkSpinningLoom rolling a row a beat, AlcoholInkBlooms' lot against a modulated knob, four more
+hues switched by the photo's saturation (`hueBlend()`), marbles rolled through the eye, splats at and behind the
+eye in three flights, and 26 more statements of the frame on fast audio that a second pass of the trace found --
+went in with ad35d290.  The rest of the catalogue is (87).
+
+**Not covered.**  The scan for the frame on fast envelopes read the scenes of the two presets, not the other
+1,700 ((87) read them); the statement's left side decided what was read (a colour's name was skipped unseen).  The bench is a
+sample of 25 s at one place in the music, the long bench of 78 s from the music's start: SpriteElvesUpperLightning
+and ThunderstormFromOrbit flash by design; a hit where the music itself turns (the beat's entry 14 s into the
+first track lit CityBokeh and TimeReflectionPond in the same frame) is the music's.  DroneDepths and
+SurfaceQGFronts each keep one frame at 5.1 and 5.2 times against a threshold of 5 whose cause was not found.
+
+## 03.12.2026 (87): the whole catalogue with a lively preset's audio -- the drums and the band levels rounded for every scene, two traps of the modulation closed in the engine, and what only the source shows
+
+"Of course I use the other presets too, and nothing should be discontinuous or flicker anywhere."  (86) measured the
+two calm presets.  This round measured all 2,451 scenes of the catalogue (`jump_screen.py Full`, 25 s each, the audio
+conditioning of a preset that is not calm, 154 minutes), fixed what it found, measured the flagged ones again
+(`Recheck`, with the videos kept), and looked in the source of every scene for each cause found.
+
+**The engine, for every scene.**
+- The drum envelopes the shaders get (audioKick, audioSnare, audioHat, audioBeat, audioOnset, audioDownbeat) pass a
+  further stage of 50 ms (`AudioFeatures::kickVis` ...): a short hit was a triangle two to four frames wide whose tip
+  stood out against both neighbours.  The pitch classes (`audioChroma[12]`) pass a stage of 0.2 s (`chromaVis`), the
+  drop (`audioDrop`) the drums' stage (`dropVis`) -- for the 2D scenes, the 3D generators and the present pass.
+- The band levels get the spectrum's ballistics in every preset (attack 22 a second outside the calm presets, 7 in
+  them, release 3.2): they fell away between two hi-hats.
+- The simulations' continuous inputs take the same envelopes (GpuSims' smoke, reaction-diffusion, fluid and
+  Physarum, ComputeFX's kick and drop uniforms): the smoke's turbulence rose from 0.8 past 5 on every raw kick and
+  VolumetricFire churned for four frames.  Their triggers (a bolt, a burst, a re-seed past a threshold) keep the raw
+  envelopes.  The reaction-diffusion's reagent, injected at 4 % a step, filled its spots within one frame of a 30 fps
+  export (24 steps): 0.4 % now, a bloom over half a second.  A shard burst on shards still in flight adds its velocity
+  instead of putting them home (`CfxShardInit.comp keep`).
+
+**The modulation (74), two traps closed where they arise.**
+- *A formula written twice* (the trap of 03.12. night): the rewrite gives every literal its own slot, so the two
+  copies of a formula -- the picture before a boundary and after it, mixed by a weight -- moved apart, and the picture
+  jumped at the hand-over.  A scan of the rewritten sources (`cache/modsrc`) found 83 such pairs in 76 scenes and 40
+  statements holding both copies at once (KaleidoHelixTower's tiles at a change of the fold count, BarberPoleAperture's
+  sections).  Slots that hold the same number now move as one (`EffectShader::m_modConstSame`).
+- *A cell's number is not a coordinate.*  ShaderModScan let a literal move wherever a step or a comparison stood on
+  something that differs from pixel to pixel -- a moving edge.  But `floor( p * 4.0 )` is the same over a whole cell,
+  and `step( 0.985, hash21( cell ) )`, `fract( hh * 7.3 )`, `fract( sin( k * 12.9898 ) * 43758.5 )` are switches per
+  cell: 382 literals of this kind were chosen, and knobs like StellatedStarFlight's density, whose stars came and went
+  one by one -- each too small for the bench's whole-frame measure, together a sparkle.  The coordinate's taint now
+  stops at a step (`m_spaceS`); a step, a comparison, a `fract` or a `mod` of a cell's value is a switch.  The verdicts
+  are cached by revision ("#modscan 7").  Not covered: a value per object from a loop's counter (frame-wide to the
+  scan) -- the bench sees those only when the object is large.
+
+**What the bench found, by kind** (the commits of 03.12.2026 name each scene):
+- a clock that wraps in view: a dive by mod() (SierpinskiOctahedronAbyss, then a cosine that went through the
+  octahedron's face -- it stops short of it now), a shell on the beat's phase (MirrorShatterExplosion), the cloth of
+  RhythmLoomWeave counted from the fell (its rows ran up and fell back a row, the over-and-under flipped), a tension on
+  the counted phrase grid (PhraseClockRosette, DropCountdownVortex: `audioPhraseLeft` does not wrap in the frame
+  `audioPhrasePos` does, and a drop re-anchors it -- both on the gliding clock now);
+- the frame on the audio: FifthsCircleHalls turned the whole hall to atan( key vector ), which jumped where no key
+  stood out -- a heading in its state now, turning at most 0.6 rad a second;
+- stop-and-go: CyclicTrafficJamDiagonals skipped whole steps of its automaton in quiet music -- each car moves with a
+  chance now;
+- light: whole-frame drum light at 40 % in some 40 more scenes (CathedralGlass' three stacked terms doubled the frame
+  in three frames), TextureElectroluminescent's panels rise over most of a beat, FireflyField's synchrony wave a third
+  as long so the meadow no longer blinks in step;
+- the eye in the geometry: MandelboxHyperCubeMetamaterial's orbit runs through the box when its scale follows the
+  swell down to 1.5 -- a veil as the eye nears the wall;
+- slices gliding across the frame in half a second (SliceShuffleGlide: over the whole bar now, gaps filled).
+
+**What only the source shows.**  The bench measures the whole frame; a pop of 60 pixels passes it.  Searched in the
+source of every scene:
+- far ends of looping 3D fields: GalleryHall's pictures stood at full light 90 units ahead, KelpForest's fronds at
+  half light, AsteroidBelt's edge light ignored the rock's fade, MonolithField's fades stopped at 5 to 10 %, and
+  ParticleTunnelFlight, PortalRush, RibbonTunnel, CrystalCave, CubeWave, WormholeMirrorWeave and SpaceElevator came in
+  at 3 to 100 % -- each fades to zero at its cut now; SuspensionBridgeCables' towers came out from behind the sky quad
+  at 70 units with a sixth of their own colour -- they turn into the sky's colour behind them;
+- loops taken corner by corner: DysonSphereCore, SpaceElevator and TachyonCommRelay wrapped and culled each vertex, and
+  a part across the loop's plane had corners 200 units apart -- slivers through the frame; by the part's centre now,
+  shrinking to nothing before the eye and the far cut;
+- a boat's wake left in the frame when its run wrapped (BlueHourSkylineMirror, every two minutes or less), comet tails
+  cut at the end of HilbertSpaceFillingCurveZoom's path.
+- hard blinks on the clock: `step( c, fract( time * k ) )` lit a beacon for a frame or two (InterstellarGenerationShip,
+  ShipDocking, SpaceElevator, ExoplanetRings, TachyonCommRelay's flow lines -- whole on the spire's end face), a 5 Hz
+  square wave in CryosleepChamber, a re-pick four times a second in LavaWorldTidalLock and GlitchMatrixHypercube --
+  soft pulses, cross-fades and gliding slices now.
+
+**The numbers.**  The whole catalogue: 91 scenes with a jump, 24 flickering (most fixed while the run went on).  The
+flagged ones again (111): 40 and 15.  With the engine's changes (123, with the scenes changed since): 29 and 8.  The
+scenes changed after that, the simulations' users and the rest (47): 24 and 6; the calm list (20): 4 and 0.  The runs
+take the scenes in other company, so each meets the music at another place: the counts are not one scene against
+itself.  Read frame by frame, about a third of the rest are the measure's own: changes below one level of grey on a
+nearly black or a still frame (OstracodLightTrains between its swarms, PaintCollisionSlowMo's start from black,
+IsoluminantShimmer, CrystalAsteroidField, the frames the export parks while the next scene's program builds).
+
+**Not covered.**
+- The bench measures the frame's mean; a small light or a small part that pops passes it.  The source searches above
+  (far ends, corner-wise loops, clocked steps, cells under the modulation) are searches for the kinds found, not for
+  every kind.
+- 21 s of each scene at one place in the music, with a lively and a calm preset's audio; a section change, a drop or a
+  long loop may fall outside.
+- The modulation: a value per object from a loop's counter; two literals of nearly the same value in two copies of a
+  formula.
+- A spectrum band lighting a large area from a tenth to the full: DiscoFloorTiles and ProtoplanetaryDiscRings are
+  narrowed, the kind is not searched.
+- Measured and not read yet: VarveYearBands (12 flicker frames), HyperlaneJunction, CyborgHiveShip,
+  TextureCrystalLatticeFlight, and jumps in DragonCurveFolding3D, KaleidoscopicLichtenbergZoom,
+  CollatzFractalTreeAbyss, RibbedGlassLightOrgan, SandpileIdentityMandala, HaboobDustWall, SteppedLeaderRace,
+  CathedralGlass, CityBokeh (a quarter in two frames where the beat comes in), AttractorLightRibbons and a few with one.

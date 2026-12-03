@@ -155,7 +155,7 @@ void main()
 
     float lit = ( 0.30 + 1.65 * vLevel ) * front;
     vec3  col = tint * lit * ( 0.55 + 0.9 * glowP )
-                * ( 0.75 + 0.55 * audioLevel + 0.45 * audioKick );
+                * ( 0.75 + 0.55 * audioLevel + 0.18 * audioKick );
 
     // The oculus stays open, so the ring around it has to do its work: it burns
     // brightest at its inner edge and falls away outward, which reads as light
@@ -167,7 +167,7 @@ void main()
     // is the only thing a rose window is for.
     col += mix( vec3( 1.0, 0.88, 0.62 ), tint, 0.72 ) * eye
            // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
-           * ( 0.55 + 0.9 * glowP ) * ( 0.85 + 0.6 * audioKick + 0.5 * audioLevel );
+           * ( 0.55 + 0.9 * glowP ) * ( 0.85 + 0.24 * audioKick + 0.5 * audioLevel );
 
     // A faint sheen so the pane is a surface and not a hole in the wall.
     vec3 L = normalize( vec3( 0.35, 0.55, 0.75 ) );
@@ -175,7 +175,9 @@ void main()
     // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
     col += vec3( 1.0 ) * pow( max( dot( n, H ), 0.0 ), 60.0 ) * ( 0.25 + 0.44 * audioHigh );
     col += tint * 0.30 * audioAmbient;
-    col *= 1.0 + 0.20 * audioBeat + 0.14 * audioSubBass;
+    // (the drums at 40 % here and on the panes and the oculus: the three stacked, and the frame's light doubled
+    // within three frames on a kick -- the recheck of the catalogue bench, 03.12.2026)
+    col *= 1.0 + 0.08 * audioBeat + 0.06 * audioSubBass;
 
     // Tone-map BEFORE accumulating, not after resolving.  The accumulation
     // target is RGBA16F and the OIT weight multiplies by up to a few hundred, so

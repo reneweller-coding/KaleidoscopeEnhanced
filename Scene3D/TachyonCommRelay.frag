@@ -148,7 +148,10 @@ void main()
 
     // Data stream lines
     float line = step( 0.9, hash21( grid + vCol.xy ) );
-    float flow = step( 0.5, fract( uv.x * 0.1 + time * 3.0 ) );
+    // (the flow along the lines a soft wave at 1.2 a second, not a step at 3: on the spire's end face, seen head-on,
+    // uv.x hardly changes, and every line there switched on and off together three times a second -- the recheck of
+    // the catalogue bench, 03.12.2026)
+    float flow = 0.5 + 0.5 * sin( 6.2831853 * ( uv.x * 0.1 + time * 1.2 ) );
 
     if ( is_spire > 0.5 )
     {

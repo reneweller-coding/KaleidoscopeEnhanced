@@ -157,7 +157,9 @@ vec3 floorGlow( vec2 w )
     // darkened whole rows at once -- the catalogue bench, 03.12.2026)
     float eq = smoothstep( row / 8.0 - 0.12, row / 8.0 + 0.12, e );
     float chk = mod( ti.x + ti.y, 2.0 ) * ( 0.35 + 0.65 * noise2( vec2( ti.x * 0.3, ti.y * 0.3 + sceneTime * 0.2 ) ) );
-    float on = mix( eq, chk, g_pat * 0.6 ) * 0.6 + 0.4;
+    // (a lit tile at 1.5 times an unlit one, from 2.5: a band reaches a row's level within a frame or two, and the
+    // near rows are a third of the frame -- the recheck of the catalogue bench, 03.12.2026)
+    float on = mix( eq, chk, g_pat * 0.6 ) * 0.35 + 0.65;
     // Tile colour: a disco floor is gel colours by nature (documented
     // rainbow identity, V8b) -- a hue per column group, nudged by the
     // photo's key so each activation has its own colour scheme.
@@ -167,7 +169,9 @@ vec3 floorGlow( vec2 w )
     // Diffuser: brighter in the middle of each tile.
     float diff = 0.7 + 0.3 * ( 1.0 - length( tf - 0.5 ) * 1.4 );
     float kick = clamp( audioKick, 0.0, 2.0 );
-    return c * on * grout * diff * ( 0.9 + 0.5 * kick );
+    // (the kick at 40 %: it lit the whole floor by half again within a frame -- the recheck of the catalogue bench,
+    // 03.12.2026)
+    return c * on * grout * diff * ( 0.9 + 0.2 * kick );
 }
 
 /** Entry point of this shader stage (the file description says what it draws). */

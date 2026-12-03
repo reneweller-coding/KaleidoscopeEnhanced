@@ -178,11 +178,17 @@ void main()
     // Camera setup
     // USER-FEEDBACK: the old fly-through sat INSIDE the solid core (flat
     // brown wall).  Orbit outside, looking at the metamaterial lattice.
-    vec3 ro = vec3( sin( t * 0.3 ) * 7.5, 2.6 * sin( t * 0.21 ), cos( t * 0.3 ) * 7.5 );
-    vec3 ww = normalize( -ro );
-    vec3 uu = normalize( cross( ww, vec3( 0.0, 1.0, 0.0 ) ) );
-    vec3 vv = cross( uu, ww );
-    vec3 rd = normalize( uv.x * uu + uv.y * vv + 1.25 * ww ); // Kick-FOV-Pumpen raus
+    // The orbit stays outside the box's corners -- its half-size is 2 fold (s + 1) / (s - 1) for the scale s, and
+    // scaleP follows the swell down to 1.5, where the box reaches 10 and the orbit's 7.5 ran through it (the frame a
+    // flat colour, then the far side at once; the recheck of the catalogue bench, 03.12.2026) -- and the lens and the
+    // march grow with it, so the box fills the frame as before.
+    float box = 2.0 * fld * ( scl + 1.0 ) / max( scl - 1.0, 0.25 );
+    float orbit = max( 7.5, 1.9 * box ), k_o = orbit / 7.5;
+    vec3  ro = vec3( sin( t * 0.3 ) * orbit, 2.6 * k_o * sin( t * 0.21 ), cos( t * 0.3 ) * orbit );
+    vec3  ww = normalize( -ro );
+    vec3  uu = normalize( cross( ww, vec3( 0.0, 1.0, 0.0 ) ) );
+    vec3  vv = cross( uu, ww );
+    vec3  rd = normalize( uv.x * uu + uv.y * vv + 1.25 * k_o * ww ); // Kick-FOV-Pumpen raus
 
     float d_o = 0.0;
     float hit_dist = -1.0;
@@ -202,7 +208,7 @@ void main()
             hit_p = p;
             break;
         }
-        if ( d_o > 22.0 )
+        if ( d_o > 22.0 * k_o )
             break;
         d_o += d_s * 0.65;
     }
@@ -244,8 +250,14 @@ void main()
         col += edge * vec3( 0.1, 0.9, 1.0 ) * ( 1.2 + audioKick * 1.0 );
 
         // Distance fog
-        col = mix( col, vec3( 0.02, 0.03, 0.07 ), 1.0 - exp( -hit_dist * 0.15 ) );
+        col = mix( col, vec3( 0.02, 0.03, 0.07 ), 1.0 - exp( -hit_dist * 0.15 / k_o ) );
     }
+
+    // A veil as the eye nears a wall, should the orbit still meet one (the bound above is an estimate).
+    float t_c;
+    float d_cam = mandelboxSDF( ro, scl, fld, t_c );
+    vec3  veil = vec3( 0.02, 0.03, 0.06 ) + imgPalette( 0.3 + 0.02 * t ) * 0.12;
+    col = mix( col, veil, 1.0 - smoothstep( 0.06, 0.5, d_cam ) );
 
     if ( audioChromaHue != 0.0 )
         if ( hue > 0.001 )

@@ -77,12 +77,15 @@ void main()
     // entire pattern re-blooms with the music, rather than a few fixed dots
     // wobbling in one place.
     // (02.12.2026: n_b = 1.0 at once on the beat filled a tenth of the field in one frame; now the spots grow over a
-    // few steps.)
+    // few steps.)  The sim takes six steps per 120th of a second, 24 per frame of a 30 fps export: at 0.04 a step the
+    // spots stood full in one frame and were spread in the next, a frame of bright dots over the whole field on
+    // every beat (ReactionDiffusionKaleidoscope, 39 flicker frames in 21 s on the recheck of the catalogue bench,
+    // 03.12.2026).  At 0.004 they bloom over about half a second.
     if ( inject > 0.001 )
     {
         float n = hash( floor( gl_FragCoord.xy / 5.0 ) );
         if ( n > 0.90 )
-            n_b = mix( n_b, 1.0, 0.04 * inject );
+            n_b = mix( n_b, 1.0, 0.004 * inject );
     }
 
     fragColor = vec4( clamp( n_a, 0.0, 1.0 ), clamp( n_b, 0.0, 1.0 ), 0.0, 1.0 );

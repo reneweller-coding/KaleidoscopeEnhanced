@@ -122,11 +122,13 @@ void main()
     // Blink: own slow rhythm + a soft synchrony wave sweeping in x with
     // the beat phase — smooth envelopes only, no strobing.
     float own = 0.5 + 0.5 * sin( time * ( 0.8 + r2 * 1.4 ) + r3 * 40.0 );
-    float sync = 0.5 + 0.5 * sin( 6.2831853 * audioBeatPhase - world.x * 0.05 );
+    // (the wave a third as long, 0.15 a unit: at 0.05 the whole meadow in sight blinked in step, and the frame's light
+    // rose and fell by three fifths on every beat -- the recheck of the catalogue bench, 03.12.2026)
+    float sync = 0.5 + 0.5 * sin( 6.2831853 * audioBeatPhase - world.x * 0.15 );
     // Arousal decides how hard the swarm LOCKS: a calm passage leaves every
     // firefly on its own rhythm, an intense one pulls the entire meadow into
     // a single sweeping synchronous wave (real fireflies do exactly this).
-    float sync_w = 0.25 + 0.55 * clamp( audioArousal, 0.0, 1.0 );
+    float sync_w = 0.2 + 0.45 * clamp( audioArousal, 0.0, 1.0 );
     // The squared envelope left most of the meadow sitting at zero; 1.6 keeps
     // the soft breathing blink but lets an unlit lamp stay faintly present.
     float blink = pow( own * ( 1.0 - sync_w ) + sync * sync_w, 1.6 );

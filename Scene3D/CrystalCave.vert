@@ -100,7 +100,9 @@ void main()
     gem = hueRot( gem, audioChromaHue * 1.2 + r2 * 0.5 );
     float flare = audioKick * exp( -abs( z - 15.0 ) * 0.09 );
     float sparkle = audioSnare * step( 0.7, fract( r3 * 13.7 ) );
-    float fog = exp( -z * 0.016 );
+    // (the loop's far end comes in from nothing: what wrapped there stood at the end of the run at once -- found in
+    // the source on 03.12.2026)
+    float fog = exp( -z * 0.016 ) * smoothstep( L, L - 25.0, z );
     vCol = vec4( gem * ( 0.55 + 0.45 * audioSwell + 1.8 * flare + 1.0 * sparkle + 1.4 * audioDrop ) * fog,
                  1.0 );
     vCorner = attrA.xyz;

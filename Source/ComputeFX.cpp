@@ -441,9 +441,9 @@ GLuint ComputeFX::stepFlame( const AudioFeatures &a, float dt, float t )
     glUniform1ui( glGetUniformLocation( p, "frame" ), static_cast<GLuint>( t * 1000.f ) );
     glUniform1f( glGetUniformLocation( p, "hue" ), a.chromaHue );
     glUniform1f( glGetUniformLocation( p, "level" ), a.overallLevel );
-    glUniform1f( glGetUniformLocation( p, "kick" ), a.onsetKick );
+    glUniform1f( glGetUniformLocation( p, "kick" ), a.kickVis );
     glUniform1f( glGetUniformLocation( p, "bright" ), a.spectralCentroid );
-    glUniform1f( glGetUniformLocation( p, "drop" ), a.dropPulse );
+    glUniform1f( glGetUniformLocation( p, "drop" ), a.dropVis );
     glDispatchCompute( 256, 1, 1 ); // 256 x 256 walkers
     glMemoryBarrier( GL_SHADER_STORAGE_BARRIER_BIT );
 
@@ -503,10 +503,10 @@ GLuint ComputeFX::stepParticles( const AudioFeatures &a, float dt, float t,
     glUniform1f( glGetUniformLocation( ps, "dt" ), dt );
     glUniform1f( glGetUniformLocation( ps, "flow" ), flow );
     glUniform1f( glGetUniformLocation( ps, "curlPhase" ), curl_phase );
-    glUniform1f( glGetUniformLocation( ps, "kick" ), a.onsetKick );
+    glUniform1f( glGetUniformLocation( ps, "kick" ), a.kickVis );
     glUniform1f( glGetUniformLocation( ps, "level" ), a.overallLevel );
     glUniform1f( glGetUniformLocation( ps, "hue" ), a.chromaHue );
-    glUniform1f( glGetUniformLocation( ps, "drop" ), a.dropPulse );
+    glUniform1f( glGetUniformLocation( ps, "drop" ), a.dropVis );
     glUniform1ui( glGetUniformLocation( ps, "frame" ), static_cast<GLuint>( t * 1000.f ) );
     // Plan 27.11. P7: the photo's depth (alpha of both photo slots) as a landscape -- setParticleRelief(). Amount
     // 0: nothing more is bound and the shader's branch is not taken, the old step.
@@ -581,7 +581,7 @@ GLuint ComputeFX::stepNBody( const AudioFeatures &a, float dt, float t )
     glUniform1ui( glGetUniformLocation( ps, "count" ), static_cast<GLuint>( Bodies ) );
     glUniform1f( glGetUniformLocation( ps, "dt" ), dt * 0.60f );
     glUniform1f( glGetUniformLocation( ps, "bass" ), a.bassRel );
-    glUniform1f( glGetUniformLocation( ps, "kick" ), a.onsetKick );
+    glUniform1f( glGetUniformLocation( ps, "kick" ), a.kickVis );
     glUniform1f( glGetUniformLocation( ps, "hue" ), a.chromaHue );
     glUniform1f( glGetUniformLocation( ps, "level" ), a.overallLevel );
     glDispatchCompute( groups( Bodies, 256 ), 1, 1 );
@@ -658,9 +658,9 @@ GLuint ComputeFX::stepBoids( const AudioFeatures &a, float dt, [[maybe_unused]] 
     glUniform1i( glGetUniformLocation( ps, "perCell" ), PerCell );
     glUniform1f( glGetUniformLocation( ps, "dt" ), dt );
     glUniform1f( glGetUniformLocation( ps, "goalPhase" ), goal );
-    glUniform1f( glGetUniformLocation( ps, "kick" ), a.onsetKick );
+    glUniform1f( glGetUniformLocation( ps, "kick" ), a.kickVis );
     glUniform1f( glGetUniformLocation( ps, "level" ), a.overallLevel );
-    glUniform1f( glGetUniformLocation( ps, "drop" ), a.dropPulse );
+    glUniform1f( glGetUniformLocation( ps, "drop" ), a.dropVis );
     glUniform1f( glGetUniformLocation( ps, "hue" ), a.chromaHue );
     glUniform1f( glGetUniformLocation( ps, "bright" ), a.spectralCentroid );
     glDispatchCompute( groups( Boids, 256 ), 1, 1 );
@@ -726,7 +726,7 @@ GLuint ComputeFX::stepCrystal( const AudioFeatures &a, [[maybe_unused]] float dt
     // Below ~0.1 walkers can slip past the tips into the fjords and the
     // characteristic dendrites appear.
     glUniform1f( glGetUniformLocation( pstep, "stickiness" ),
-                 0.015f + 0.075f * a.overallLevel + 0.05f * a.onsetKick );
+                 0.015f + 0.075f * a.overallLevel + 0.05f * a.kickVis );
     glUniform1f( glGetUniformLocation( pstep, "drift" ),
                  0.55f + 0.8f * a.overallLevel );
     glDispatchCompute( groups( Walkers, 256 ), 1, 1 );
@@ -798,7 +798,7 @@ GLuint ComputeFX::stepLightning( const AudioFeatures &a, [[maybe_unused]] float 
     glUniform1f( glGetUniformLocation( pstep, "branchP" ),
                  0.030f + 0.055f * a.spectralCentroid );
     glUniform1f( glGetUniformLocation( pstep, "charge" ),
-                 std::min( 1.f, a.onsetKick + 0.35f * a.overallLevel ) );
+                 std::min( 1.f, a.kickVis + 0.35f * a.overallLevel ) );
     glDispatchCompute( groups( Tips, 128 ), 1, 1 );
     glMemoryBarrier( GL_SHADER_STORAGE_BARRIER_BIT );
 
@@ -840,7 +840,7 @@ GLuint ComputeFX::stepCaustics( const AudioFeatures &a, [[maybe_unused]] float d
         glUniform2i( glGetUniformLocation( pw, "size" ), w_w, w_h );
         glUniform1f( glGetUniformLocation( pw, "damp" ), 0.9965f );
         glUniform1f( glGetUniformLocation( pw, "speed" ), 0.30f );
-        glUniform1f( glGetUniformLocation( pw, "kick" ), a.onsetKick );
+        glUniform1f( glGetUniformLocation( pw, "kick" ), a.kickVis );
         // One stone per sub-step at most; kicks and snares drop them in
         // different places so the surface never looks periodic.
         float amp = 0.f;
@@ -1026,7 +1026,7 @@ GLuint ComputeFX::stepFerro( const AudioFeatures &a, [[maybe_unused]] float dt, 
     // Hexagonal spikes only win NEAR the threshold; push r far above it and the
     // stripe (labyrinth) phase takes over, so keep the ceiling low.
     float r = -0.15f + 0.40f * a.bassRel * ( 0.35f + a.overallLevel )
-              + 0.25f * a.onsetKick;
+              + 0.25f * a.kickVis;
     if ( r > 0.30f )
         r = 0.30f;
 
@@ -1046,11 +1046,11 @@ GLuint ComputeFX::stepFerro( const AudioFeatures &a, [[maybe_unused]] float dt, 
         glUniform1f( glGetUniformLocation( p, "qScale" ), 1.20f );
         glUniform1f( glGetUniformLocation( p, "gQuad" ), 0.60f );
         glUniform1f( glGetUniformLocation( p, "dt" ), 0.018f );
-        glUniform1f( glGetUniformLocation( p, "kick" ), a.onsetKick );
+        glUniform1f( glGetUniformLocation( p, "kick" ), a.kickVis );
         // A flat field is a fixed point of the equation, so it needs a seed to
         // break symmetry — always a trickle, a burst on transients.
         glUniform1f( glGetUniformLocation( p, "seedAmp" ),
-                     f.seeded ? ( 0.004f + 0.10f * a.onsetKick ) : 0.9f );
+                     f.seeded ? ( 0.004f + 0.10f * a.kickVis ) : 0.9f );
         glUniform1ui( glGetUniformLocation( p, "frame" ),
                       static_cast<GLuint>( t * 997.f ) + static_cast<GLuint>( s ) );
         glDispatchCompute( groups( f.w, 16 ), groups( f.h, 16 ), 1 );
@@ -1105,7 +1105,7 @@ GLuint ComputeFX::stepErosion( const AudioFeatures &a, [[maybe_unused]] float dt
     glUniform1ui( glGetUniformLocation( pstep, "frame" ), static_cast<GLuint>( t * 1000.f ) );
     glUniform1f( glGetUniformLocation( pstep, "rain" ), 0.5f + 1.6f * a.overallLevel );
     glUniform1f( glGetUniformLocation( pstep, "capacityK" ),
-                 2.2f + 2.5f * a.onsetKick );
+                 2.2f + 2.5f * a.kickVis );
     glDispatchCompute( groups( Drops, 256 ), 1, 1 );
     glMemoryBarrier( GL_SHADER_IMAGE_ACCESS_BARRIER_BIT | GL_TEXTURE_FETCH_BARRIER_BIT );
 
@@ -1159,7 +1159,7 @@ GLuint ComputeFX::stepNSFluid( const AudioFeatures &a, float dt, [[maybe_unused]
         glUniform2i( glGetUniformLocation( pa, "size" ), W, H );
         glUniform1f( glGetUniformLocation( pa, "dt" ), 0.9f );
         glUniform1f( glGetUniformLocation( pa, "dissipation" ), 0.994f );
-        glUniform1f( glGetUniformLocation( pa, "kick" ), a.onsetKick );
+        glUniform1f( glGetUniformLocation( pa, "kick" ), a.kickVis );
         glUniform1f( glGetUniformLocation( pa, "level" ), a.overallLevel );
         glUniform1f( glGetUniformLocation( pa, "hue" ), a.chromaHue );
         float jx = 0.5f + 0.32f * sinf( jet_phase * 0.7f );
@@ -1168,7 +1168,7 @@ GLuint ComputeFX::stepNSFluid( const AudioFeatures &a, float dt, [[maybe_unused]
         glUniform2f( glGetUniformLocation( pa, "jetDir" ),
                      cosf( jet_phase * 1.7f ), sinf( jet_phase * 1.7f ) );
         glUniform1f( glGetUniformLocation( pa, "jetAmp" ),
-                     0.010f + 0.055f * a.onsetKick + 0.020f * a.overallLevel );
+                     0.010f + 0.055f * a.kickVis + 0.020f * a.overallLevel );
         glDispatchCompute( groups( W, 16 ), groups( H, 16 ), 1 );
         glMemoryBarrier( GL_SHADER_IMAGE_ACCESS_BARRIER_BIT );
         vel.idx = vn;
@@ -1252,7 +1252,7 @@ GLuint ComputeFX::stepMetal( const AudioFeatures &a, float dt, float t, GLuint )
         glUniform1i( glGetUniformLocation( ps, "gridN" ), Grid );
         glUniform1i( glGetUniformLocation( ps, "perCell" ), PerCell );
         glUniform1f( glGetUniformLocation( ps, "frameDt" ), dt );
-        glUniform1f( glGetUniformLocation( ps, "kick" ), a.onsetKick );
+        glUniform1f( glGetUniformLocation( ps, "kick" ), a.kickVis );
         glUniform1f( glGetUniformLocation( ps, "level" ), a.overallLevel );
         glUniform1f( glGetUniformLocation( ps, "phase" ), t );
         glUniform1i( glGetUniformLocation( ps, "mode" ), mode );
@@ -1321,14 +1321,17 @@ GLuint ComputeFX::stepShards( const AudioFeatures &a, [[maybe_unused]] float dt,
     if ( !c.seeded || burst )
     {
         last_burst = t;
+        // a burst on shards already out adds its velocity and keeps them where they are (CfxShardInit.comp `keep`)
+        const float keep = c.seeded ? 1.f : 0.f;
         c.seeded = true;
         glUseProgram( pi );
         glBindBufferBase( GL_SHADER_STORAGE_BUFFER, 1, m_buf[CFX_SHARDS] );
         glBindBufferBase( GL_SHADER_STORAGE_BUFFER, 2, m_buf2[CFX_SHARDS] );
+        glUniform1f( glGetUniformLocation( pi, "keep" ), keep );
         glUniform1ui( glGetUniformLocation( pi, "count" ), static_cast<GLuint>( Shards ) );
         glUniform1ui( glGetUniformLocation( pi, "seed" ), static_cast<GLuint>( t * 733.f ) + 1u );
         glUniform1f( glGetUniformLocation( pi, "burst" ),
-                     0.10f + 0.16f * a.onsetKick + 0.18f * a.dropPulse );
+                     0.10f + 0.16f * a.kickVis + 0.18f * a.dropVis );
         glDispatchCompute( groups( Shards, 256 ), 1, 1 );
         glMemoryBarrier( GL_SHADER_STORAGE_BARRIER_BIT );
     }
@@ -1406,7 +1409,7 @@ GLuint ComputeFX::stepCloth( const AudioFeatures &a, float dt, float t )
         glUniform1f( glGetUniformLocation( ps, "gravity" ), 1.7e-6f );
         glUniform1f( glGetUniformLocation( ps, "windPhase" ), wind );
         glUniform1f( glGetUniformLocation( ps, "windAmp" ), 0.0016f );
-        glUniform1f( glGetUniformLocation( ps, "kick" ), a.onsetKick * 0.004f );
+        glUniform1f( glGetUniformLocation( ps, "kick" ), a.kickVis * 0.004f );
         glUniform1f( glGetUniformLocation( ps, "level" ), a.overallLevel );
         glUniform1f( glGetUniformLocation( ps, "time" ), t );
         glDispatchCompute( groups( W, 16 ), groups( H, 16 ), 1 );

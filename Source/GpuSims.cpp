@@ -323,10 +323,10 @@ void GpuSims::stepFluid( const AudioFeatures &audio, const Frame &f )
                      f.globalTime * 0.05f + f.audioAdvance * 0.20f );
     if ( m_fluidImpulseUni >= 0 )
         glUniform1f( m_fluidImpulseUni,
-                     audio.bassLevel * 0.7f + audio.beatDecay * 0.3f );
+                     audio.bassLevel * 0.7f + audio.beatVis * 0.3f );
     if ( m_fluidInjectUni >= 0 )
         glUniform1f( m_fluidInjectUni,
-                     0.012f + 0.020f * audio.onsetStrength );
+                     0.012f + 0.020f * audio.onsetVis );
     if ( m_fluidStepUni >= 0 )
         glUniform1f( m_fluidStepUni, f.stepScale );
     if ( m_fluidDepthUni >= 0 )
@@ -428,19 +428,20 @@ void GpuSims::stepSmoke3DPass( const AudioFeatures &audio, const Frame &f, float
     if ( m_smoke3DTimeUni >= 0 )
         glUniform1f( m_smoke3DTimeUni, f.globalTime );
     // Treble/onset energy drives per-cell turbulence; kick/bass/drop drives how
-    // hard fresh fuel is injected at the base cells.
+    // hard fresh fuel is injected at the base cells.  The drums as the shaders get them (AudioFeatures::kickVis) and
+    // at two fifths: from 0.8 the turbulence rose past 5 on every hit, and the whole fire churned for four frames
+    // (VolumetricFire, the recheck of the catalogue bench, 03.12.2026).
     if ( m_smoke3DTurbUni >= 0 )
         glUniform1f( m_smoke3DTurbUni,
-                     0.8f + 1.8f * audio.highLevel + 1.4f * audio.onsetStrength
-                         + 1.2f * audio.onsetKick );
+                     0.8f + 1.2f * audio.highLevel + 0.55f * audio.onsetVis + 0.45f * audio.kickVis );
     // A fire that burns in quiet music too (17.10.2026): from 0.20 the injection climbed to 2.2 on kick, bass and
     // drop, and the brightness goes with about its square -- without drums the fire shrank to embers, the frame to
     // 0.02 (0.39 with them).  Now 0.70 .. 1.6.
     if ( m_smoke3DInjectUni >= 0 )
         glUniform1f( m_smoke3DInjectUni,
                      0.70f + 0.20f * audio.bassLevel
-                         + 0.35f * audio.onsetKick
-                         + 0.35f * audio.dropPulse );
+                         + 0.35f * audio.kickVis
+                         + 0.35f * audio.dropVis );
     // Wandering emitter positions ride the integrated advance phase (jump-free).
     if ( m_smoke3DEmitPhaseUni >= 0 )
         glUniform1f( m_smoke3DEmitPhaseUni, f.audioAdvance * 0.5f );
@@ -642,18 +643,18 @@ void GpuSims::stepPhysarum( const AudioFeatures &audio, const Frame &f )
     // lays down that much more or less.
     if ( m_physAgentSpeedUni >= 0 )
         glUniform1f( m_physAgentSpeedUni,
-                     ( 0.0016f + 0.0022f * audio.overallLevel + 0.0018f * audio.onsetKick ) * f.stepScale );
+                     ( 0.0016f + 0.0022f * audio.overallLevel + 0.0018f * audio.kickVis ) * f.stepScale );
     if ( m_physAgentSensAUni >= 0 )
         glUniform1f( m_physAgentSensAUni,
                      0.75f - 0.35f * audio.spectralCentroid );
     if ( m_physAgentSensDUni >= 0 )
         glUniform1f( m_physAgentSensDUni, 0.014f );
     if ( m_physAgentTurnUni >= 0 )
-        glUniform1f( m_physAgentTurnUni, ( 0.30f + 0.25f * audio.onsetStrength ) * f.stepScale );
+        glUniform1f( m_physAgentTurnUni, ( 0.30f + 0.25f * audio.onsetVis ) * f.stepScale );
     if ( m_physAgentScatUni >= 0 )
         glUniform1f( m_physAgentScatUni, // eases in with the kick (a switch at 0.75 scattered the swarm in a frame)
                      std::min( 1.f, 0.10f * f.stepScale )
-                         * std::min( 1.f, std::max( 0.f, ( audio.onsetKick - 0.6f ) / 0.3f ) ) );
+                         * std::min( 1.f, std::max( 0.f, ( audio.kickVis - 0.6f ) / 0.3f ) ) );
     drawFullscreen();
 
     // ---- 2) Deposit: 65k points into the CURRENT trail (additive) ----
@@ -665,7 +666,7 @@ void GpuSims::stepPhysarum( const AudioFeatures &audio, const Frame &f )
     if ( m_physDepAgentsUni >= 0 )
         glUniform1i( m_physDepAgentsUni, 0 );
     if ( m_physDepAmtUni >= 0 )
-        glUniform1f( m_physDepAmtUni, ( 0.06f + 0.05f * audio.onsetStrength ) * f.stepScale );
+        glUniform1f( m_physDepAmtUni, ( 0.06f + 0.05f * audio.onsetVis ) * f.stepScale );
     glEnable( GL_BLEND );
     glBlendFunc( GL_ONE, GL_ONE );
     glEnable( GL_VERTEX_PROGRAM_POINT_SIZE );
@@ -852,7 +853,7 @@ void GpuSims::stepReactionDiffusion( const AudioFeatures &audio )
     // (F=0.0545, k=0.062) so the simulation can neither die out nor explode.
     float rd_kill = 0.0660f - 0.0070f * audio.spectralCentroid;
     float rd_feed = 0.0500f + 0.0120f * audio.swell
-                    + 0.0160f * audio.beatDecay;
+                    + 0.0160f * audio.beatVis;
     rd_kill = std::min( std::max( rd_kill, 0.058f ), 0.066f );
     rd_feed = std::min( std::max( rd_feed, 0.035f ), 0.070f );
     if ( m_rdFeedUni >= 0 )
@@ -862,8 +863,9 @@ void GpuSims::stepReactionDiffusion( const AudioFeatures &audio )
     // Onsets / beats inject fresh reagent so the field blossoms with the music -- as a strength, and the shader lets
     // the spots grow over a few steps: switched on at a threshold, a tenth of the field filled with reagent in one
     // frame and the pattern turned from worms to dots at once (the jump screening of 02.12.2026).
-    float inject = std::min( 1.f, std::max( 0.f, ( audio.onsetStrength - 0.15f ) * 3.f )
-                                      + std::max( 0.f, ( audio.beatDecay - 0.25f ) * 3.f ) );
+    // (the envelopes as the shaders get them, AudioFeatures::onsetVis: the sim is a picture -- 03.12.2026)
+    float inject = std::min( 1.f, std::max( 0.f, ( audio.onsetVis - 0.15f ) * 3.f )
+                                      + std::max( 0.f, ( audio.beatVis - 0.25f ) * 3.f ) );
     if ( m_rdInjectUni >= 0 )
         glUniform1f( m_rdInjectUni, inject );
 

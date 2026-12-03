@@ -7,13 +7,13 @@
  *  @brief
  *  DROP COUNTDOWN VORTEX: a vortex that counts down to the drop.
  *
- *  The host predicts the next 8-bar boundary (audioPhraseLeft, seconds); rings of the vortex are spaced one beat
- *  apart and slide toward the throat as the boundary nears, tightening and heating with the build-up -- and on the
+ *  The phrase's own clock counts toward the next 8-bar boundary (audioPhrasePos); rings of the vortex, one a bar,
+ *  slide toward the throat as the boundary nears, tightening and heating with the build-up -- and on the
  *  drop they snap shut and the vortex blows out into a bright tube.  When no tempo is known the vortex just turns
  *  and breathes with the level.
  *
  *  Audio Reactivity:
- *    audioPhraseLeft -> ring spacing/speed (the countdown)
+ *    audioPhrasePos  -> the rings slide toward the throat, the tension builds toward the boundary
  *    audioBuildUp    -> the throat narrows and the colour heats
  *    audioDrop       -> the snap and blow-out
  *    audioBeatPhase  -> each ring pulses on its beat
@@ -93,12 +93,15 @@ void main()
 
     // Tempo known?  A smooth blend, not a step: the moment the tracker locks
     // (or loses) the tempo must not jump the rings.
-    float known = smoothstep( 0.0, 0.6, audioPhraseLeft );
-    float left = mix( 12.0, audioPhraseLeft, known );
-    // The tension built toward the boundary lets go over the next phrase's first 8 % instead of in one frame (the
-    // throat sprang open at every boundary -- the jump screening of 02.12.2026).
-    float release = 1.0 - smoothstep( 0.0, 0.08, clamp( audioPhrasePos, 0.0, 1.0 ) );
-    float tension = max( clamp( 1.0 - left / 16.0, 0.0, 1.0 ), release ) * ( 0.35 + 0.65 * audioBuildUp );
+    // The tension on the phrase's own clock alone: it rises over the phrase and lets go over the next one's first
+    // 8 %.  audioPhraseLeft is the counted grid, which a drop re-anchors and a cue rounds, and it does not wrap in the
+    // frame the gliding clock does; blended with an "unknown tempo" that took the seconds left toward 0 as the
+    // boundary came, the tension fell in the last 0.6 s and sprang back after it (the recheck of the catalogue
+    // bench, 03.12.2026).
+    // (The throat had sprung open at every boundary -- the jump screening of 02.12.2026.)
+    float ph = clamp( audioPhrasePos, 0.0, 1.0 );
+    float tension = max( smoothstep( 0.08, 1.0, ph ), 1.0 - smoothstep( 0.0, 0.08, ph ) )
+                    * ( 0.35 + 0.65 * audioBuildUp );
     float drop = audioDrop;
 
     float r = length( p );
@@ -110,19 +113,22 @@ void main()
     float throat = 0.10 * thr * mix( 1.0, 0.55, tension );
     float depth = throat / max( r, 0.01 );
 
-    // Rings one beat apart along the depth.  Their phase is the countdown:
-    // as seconds-to-boundary shrink, the rings slide toward the throat.
-    // (left in seconds; a ring per beat at ~0.47 s means ~2 rings per second.)
-    // one ring per beat on the phrase's own clock (32 beats): left x 2.1 sprang by the phrase's length at every
-    // boundary, a whole number of rings only at 126 bpm
-    float rings_phase = audioPhrasePos * 32.0;
+    // Rings along the depth; their phase is the countdown: as the phrase runs on, the rings slide toward the throat,
+    // on the phrase's own clock (seconds-to-boundary x 2.1 sprang by the phrase's length at every boundary, a whole
+    // number of rings only at 126 bpm).  One ring a bar, not a beat: the depth is 1/r, and toward the rim one ring is
+    // wider than the frame, so every place there ran through a whole ring each beat -- the rim lit in step on every
+    // beat (15 flicker frames in 15 s on the recheck of the catalogue bench, 03.12.2026).  Eight to the phrase: whole
+    // again at its wrap.
+    float rings_phase = audioPhrasePos * 8.0;
     float ring_coord = depth * 1.4 - rings_phase + sceneAdvance * 0.0;
     float ring = pow( 0.5 + 0.5 * cos( ring_coord * 6.2831853 ), 6.0 );
     // Each ring pulses on its beat.
-    ring *= 0.6 + 0.6 * ( 0.5 + 0.5 * cos( audioBeatPhase * 6.2831853 ) );
+    ring *= 0.75 + 0.3 * ( 0.5 + 0.5 * cos( audioBeatPhase * 6.2831853 ) );
 
     // Spiral arms twisting into the throat, turning with the music.
-    float arms = 0.5 + 0.5 * cos( a * 5.0 + depth * tw * 1.6 - sceneAdvance * 0.8 - drop * 4.0 );
+    // (the drop turns the arms by 0.6 rad of their phase, not 4: the whole five-armed spiral swung by 46 degrees
+    // within the drop's rise -- 03.12.2026, V7d)
+    float arms = 0.5 + 0.5 * cos( a * 5.0 + depth * tw * 1.6 - sceneAdvance * 0.8 - drop * 0.6 );
     arms = pow( arms, 3.0 );
 
     // Colour: cool at the rim, heating toward the throat and with the tension.
@@ -137,9 +143,10 @@ void main()
     col += img( fract( tuv ) ) * 0.18 * ( 1.0 - tension * 0.5 );
 
     // Throat glow with the bass; on the drop the throat floods the picture.
-    // (the bass at 0.6, from 1.4: the throat flared with every bass note -- 27 flicker frames on the catalogue
-    // bench, 03.12.2026)
-    float glow = exp( -r / ( 0.12 + 0.3 * drop ) ) * ( 0.5 + 0.6 * audioBass + 2.0 * drop );
+    // (the bass at 0.25, from 1.4 and then 0.6: the throat flared with every bass note -- 27 flicker frames on the
+    // catalogue bench; in a drop the glow is wide, and at 0.6 the bass still pumped most of the frame on every kick,
+    // with the rings' beat pulse halved too -- 12 on the recheck, 03.12.2026)
+    float glow = exp( -r / ( 0.12 + 0.3 * drop ) ) * ( 0.5 + 0.25 * audioBass + 2.0 * drop );
     col += hot * glow;
 
     // Depth fog: far rings fade (fog rises with distance, correct sign).

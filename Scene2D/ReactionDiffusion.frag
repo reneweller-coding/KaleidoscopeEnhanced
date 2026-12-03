@@ -198,8 +198,10 @@ void main()
     float m = smoothstep( 0.04, 0.35, b );
     vec3  col = pic * ( 0.40 + 0.85 * m ) * ( 0.65 + 0.35 * diff );
     col = mix( col, col * front_col * 1.6, 0.55 * m ); // stain active regions
-    col += edge * ( 0.32 + 0.40 * audioBeat + 0.15 * audioOnset ) * front_col;
-    col += spec * m * ( 0.35 + 0.25 * audioBeat ); // glossy highlights
+    // (the beat's and the onset's share at 40 %: the fronts cover half the frame, and the frame's light rose by a
+    // fifth in one frame on every beat -- the recheck of the catalogue bench, 03.12.2026)
+    col += edge * ( 0.32 + 0.16 * audioBeat + 0.06 * audioOnset ) * front_col;
+    col += spec * m * ( 0.35 + 0.10 * audioBeat ); // glossy highlights
     col *= 0.85 + 0.30 * audioCentroid;
     col *= 0.95 + 0.25 * audioLevel;
 

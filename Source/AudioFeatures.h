@@ -465,8 +465,10 @@ struct AudioFeatures
      * -- or the dip where a new hit catches a falling one -- stood out against both neighbouring frames: the review
      * bench counted such frames as flicker wherever a scene hangs a large area's light on a drum.  Through the stage
      * the tip is round (a single frame's excess over its neighbours a quarter of what it was at 120 BPM, a fortieth
-     * for a lone hit), two frames later and a fifth lower.  The host's own uses (the simulations' triggers in
-     * ComputeFX, the scheduler) keep the envelopes as they were.
+     * for a lone hit), two frames later and a fifth lower.  The simulations' continuous inputs (GpuSims' smoke,
+     * reaction-diffusion, fluid and Physarum, ComputeFX's kick and drop uniforms) take these too since 03.12.2026 --
+     * the smoke's turbulence on the raw kick churned VolumetricFire for four frames a hit; their triggers (a bolt, a
+     * burst, a re-seed past a threshold) and the scheduler keep the envelopes as they were.
      **/
     float kickVis = 0.f, snareVis = 0.f, hatVis = 0.f, beatVis = 0.f, onsetVis = 0.f, downbeatVis = 0.f;
     float dropVis = 0.f; ///< dropPulse through the same stage (audioDrop).

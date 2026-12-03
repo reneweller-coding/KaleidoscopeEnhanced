@@ -1084,7 +1084,7 @@ void PresentPass::run( const Inputs &in )
         if ( m_presentGradeUni >= 0 )
             glUniform4f( m_presentGradeUni, in.gradeModeA, in.gradeAmtA, in.gradeModeB, in.gradeAmtB );
         if ( m_presentDropUni >= 0 )
-            glUniform1f( m_presentDropUni, audio_fx.dropPulse );
+            glUniform1f( m_presentDropUni, audio_fx.dropVis ); // (AudioFeatures::dropVis, 03.12.2026)
     }
 
     // ---- Welle 2: Letterbox, Schockwelle, Palette, Zeilen-Slam, Parallaxe ----

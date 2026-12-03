@@ -183,17 +183,23 @@ void main()
     vec2 uv = ( gl_FragCoord.xy - 0.5 * resolution ) / resolution.y;
 
     // Audio-reactive glitch slicing
-    float glitch_time = floor( time * 4.00 );
+    // The slices glide out and back within their slot (a half sine), the slot is half a second, and a slice comes
+    // in over a band of the swell: re-picked four times a second, a third of the rows stood shifted by up to a tenth
+    // of the frame and back in single frames (found in the source on 03.12.2026; the glitch stays, the jumps go).
+    float g_k = time * 2.0;
+    float glitch_time = floor( g_k );
     float slice_seed = hash21( vec2( floor( st.y * 24.0 ), glitch_time ) );
+    float g_env = sin( 3.14159265 * ( g_k - glitch_time ) );
     // (03.12.2026: the frame follows the slow swell, V7d)
-    float slice_active = step( 0.85 - 0.25 * audioSwell, slice_seed ) * glt;
+    float slice_active = smoothstep( 0.82 - 0.25 * audioSwell, 0.88 - 0.25 * audioSwell, slice_seed ) * glt;
 
     vec2 glitched_uv = uv;
     vec2 glitched_st = st;
-    if ( slice_active > 0.5 )
+    if ( slice_active > 0.001 )
     {
         // (03.12.2026: the frame follows the slow swell, V7d)
-        float x_shift = ( hash21( vec2( slice_seed, 1.2 ) ) - 0.5 ) * 0.12 * ( 1.0 + audioSwell * 1.5 );
+        float x_shift = ( hash21( vec2( slice_seed, 1.2 ) ) - 0.5 ) * 0.12 * ( 1.0 + audioSwell * 1.5 ) * g_env
+                        * slice_active;
         glitched_uv.x += x_shift;
         glitched_st.x += x_shift;
     }

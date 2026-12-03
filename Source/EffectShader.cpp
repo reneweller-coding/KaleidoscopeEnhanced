@@ -3961,7 +3961,8 @@ void EffectShader::prepareModulation() const
     const std::string file = path.toLocal8Bit().constData();
     const std::string side = file + ".scan";
     uint64_t          h = 1469598103934665603ull; // FNV-1a of the source and the scan's revision
-    for ( unsigned char c : src + "#modscan 6" )
+    // (revision 7, 03.12.2026: a step of a cell's number is a switch -- ShaderModScan's m_spaceS)
+    for ( unsigned char c : src + "#modscan 7" )
         h = ( h ^ c ) * 1099511628211ull;
     char hs[24];
     snprintf( hs, sizeof hs, "%016llx", static_cast<unsigned long long>( h ) );
@@ -4029,6 +4030,16 @@ void EffectShader::prepareModulation() const
         m_modFile = file;
         m_modConsts = static_cast<int>( slotText.size() );
         m_modConstText = slotText;
+        // Slots that hold the same number move as one (applyModulation()): a formula written twice -- the picture
+        // before a boundary and after it, mixed by a weight -- had each copy moved by its own modulator, and the
+        // picture jumped where one copy handed over to the other (KaleidoHelixTower's tiles at a change of the fold
+        // count, BarberPoleAperture's sections, ChairTilingZoom; 03.12.2026).
+        m_modConstSame.assign( slotText.size(), -1 );
+        for ( size_t k = 1; k < slotText.size(); ++k )
+            for ( size_t j = 0; j < k && m_modConstSame[k] < 0; ++j )
+                if ( m_modConstSame[j] < 0
+                     && strtof( slotText[j].c_str(), nullptr ) == strtof( slotText[k].c_str(), nullptr ) )
+                    m_modConstSame[k] = static_cast<int>( j );
     }
 }
 
@@ -4100,6 +4111,9 @@ void EffectShader::applyModulation( const AudioFeatures &f )
         const float v = u->snapshotValue() + x * 0.5f * ( hi - lo );
         glUniform1f( m_modKnobLoc[r], std::clamp( v, std::min( lo, hi ), std::max( lo, hi ) ) );
     }
+    for ( size_t k = 0; k < m_modConstSame.size() && k < 8; ++k )
+        if ( m_modConstSame[k] >= 0 )
+            consts[k] = consts[m_modConstSame[k]];
     if ( m_modConstLoc >= 0 )
         glUniform1fv( m_modConstLoc, m_modConsts, consts );
 }

@@ -1227,7 +1227,7 @@ void Scene3DShader::runGenerator( float time )
     set_f( m_genLocs.sceneTime, m_lastSceneTime );
     set_f( m_genLocs.sceneProgress, m_sceneProgress );
     if ( m_genLocs.audioChroma >= 0 )
-        glUniform1fv( m_genLocs.audioChroma, 12, a.chroma );
+        glUniform1fv( m_genLocs.audioChroma, 12, a.chromaVis ); // as the render stages get it (03.12.2026)
     if ( m_genLocs.audioChromaSlow >= 0 )
         glUniform1fv( m_genLocs.audioChromaSlow, 12, a.chromaSlow );
     if ( m_genLocs.audioSpectrum >= 0 )

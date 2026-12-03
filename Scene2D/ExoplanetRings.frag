@@ -322,7 +322,9 @@ void main()
         if ( id > 0.9 )
         {
             // Only on kicks, without a constant 5 Hz strobe.
-            float flash = step( 0.93, fract( time * 0.7 + id * 10.0 ) );
+            // (a soft beacon, not a step of fract( time ): on and off within a frame, a light that flickered -- found
+            // in the source on 03.12.2026)
+            float flash = pow( 0.5 + 0.5 * cos( 6.2831853 * ( time * 0.7 + id * 10.0 ) ), 10.0 );
             // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
             col += flash_color * flash * audioKick * 1.0;
         }

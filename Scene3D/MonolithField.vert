@@ -139,7 +139,9 @@ void main()
             vFlat = 0.0;
             return;
         }
-        fade = clamp( 1.0 - z / 185.0, 0.0, 1.0 );
+        // (each fade reaches zero where its band is cut: 1 - z / 185 stood at 5 % at the cut of 175, and a
+        // monolith stood in the frame at once when it came within it -- found in the source on 03.12.2026)
+        fade = clamp( 1.0 - z / 175.0, 0.0, 1.0 );
     }
     else if ( idx < 1300.0 )
     {
@@ -159,7 +161,7 @@ void main()
             vFlat = 0.0;
             return;
         }
-        fade = clamp( 1.0 - z / 155.0, 0.0, 1.0 );
+        fade = clamp( 1.0 - z / 145.0, 0.0, 1.0 );
     }
     else if ( idx < 2500.0 )
     {
@@ -213,7 +215,7 @@ void main()
             vFlat = 0.0;
             return;
         }
-        fade = clamp( 1.0 - z / 220.0, 0.10, 1.0 );
+        fade = clamp( 1.0 - z / 220.0, 0.10, 1.0 ) * smoothstep( 205.0, 185.0, z );
         vFlat = 1.0;
     }
 

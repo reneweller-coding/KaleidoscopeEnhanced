@@ -174,8 +174,9 @@ void main()
     col = palTint( col, 0.30 * r4, 0.15 );
     col = col;
     col *= 1.0 + 1.6 * audioDrop;
-    col *= clamp( 1.0 - z / 130.0, 0.0, 1.0 ) * 1.5;
+    float far_k = clamp( 1.0 - z / 130.0, 0.0, 1.0 );
+    col *= far_k * 1.5;
 
-    vCol = vec4( col, 1.0 );
+    vCol = vec4( col, far_k ); // a: the distance fade, for the fragment stage's edge light
     vCorner = attrA.xyz;
 }

@@ -737,6 +737,37 @@ Messen: `python Tools/jump_screen.py <Name> --calm --scenes @liste` (Pruefstand 
 Presets) und `python Tools/long_bench.py <Name> --calm --scenes A,B` (jede Szene 78 s allein). Beide sind
 Stichproben an einer Musikstelle -- ein Muster, das man gefunden hat, sucht man danach im QUELLTEXT aller Szenen.
 
+### V7l — Was der lebhafte Pruefstand fand (03.12.2026)
+
+```glsl
+float burst = pow( 1.0 - audioBeatPhase, 2.2 );                    // FALSCH - steht zu Beginn jedes Schlags ganz oben
+float burst = 0.5 - 0.5 * cos( 6.2831853 * ( 0.08 * time + 0.25 * audioAdvance ) );   // richtig - eigene ruhige Uhr
+
+float dive = mod( t * 0.6, 2.0 );                                   // FALSCH - setzt das Auge am Ende zurueck
+float dive = 1.0 - cos( 3.14159265 * t * 0.3 );                     // richtig - hinein und wieder hinaus
+
+float n = floor( nf ); float fr = fract( nf + 0.3 * adv );          // FALSCH - Anzahl n+1 -> n beim Umbruch von fr
+float g = mix( cos( ph + n * th ), cos( ph + ( n + 1.0 ) * th ), fr );   // richtig - zwei ganze Muster MISCHEN
+
+float x = r * x * ( 1.0 - x );                                      // Logistik-Abbildung im Zustandspass:
+// bei r > 3 wechselt sie JEDEN Schritt zwischen zwei Werten - zeigen: den Mittelwert ueber einige Schritte
+```
+
+- **Eine Phase, die umbricht, zeigt man nur periodisch**: `sin( 2 pi phase )`, ein Fenster, das an beiden Enden
+  null ist, oder gar nicht. `pow( 1 - audioBeatPhase, k )`, `fract( audioBarPhase * n )` als Zaehlung oder
+  `mod( t, T )` als Ort springen bei jedem Umbruch (GenevaWheelField, MirrorShatterExplosion, PhraseClockRosette,
+  MargolusBilliardGas, SierpinskiOctahedronAbyss).
+- **Was im Takt der Phrase neu entsteht, kommt aus dem Nichts**: ein Blitzkanal, ein Ring, ein Abschnitt steht im
+  ersten Bild der Phrase nicht schon in vollem Licht (SteppedLeaderRace, RubatoStretchTunnel); was am Auge
+  abgeschnitten wird, ist vorher ausgeblendet.
+- **Eine Bewegung, die Lautstaerke mal Zeit ist**, springt mit dem Pegel (V7d, `audio-reactive-phase`): FeatherStorm
+  multiplizierte den ganzen Vorschub mit dem Pegel. Vorschub ist `audioAdvance`.
+- **Haelften, die sich das Licht uebergeben**, tun es als Sinus, nicht als `smoothstep` um den Nulldurchgang
+  (KotekanInterlockLattice: die Haelfte aller Zellen in einer Sekunde).
+- **Die Tonklassen** (`audioChroma[12]`) kommen durch eine Stufe von 0,2 s (`AudioFeatures::chromaVis`), der
+  Drop (`audioDrop`) durch die 50-ms-Stufe der Trommeln. Ein Segment je Tonklasse nach seinem Anteil am staerksten
+  flackerte, wenn zwei Anteile die Plaetze tauschten (ChromaKaleidoscope).
+
 Pruefwerkzeug fuer V7c/V7d/V8e: `python Tools/shake_scan.py` (ganzer Katalog) oder `--files a.frag b.vert` (vor dem Commit). Kategorien FRAME/SHAKE/HULL/STEP/PIXEL; jeden Treffer lesen.
 
 ### V8 — Registrierung

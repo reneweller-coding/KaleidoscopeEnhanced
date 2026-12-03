@@ -13,16 +13,35 @@
  * Knobs: archP (the arches' height), fovP (how wide the view is), hueP.
 //@params archP fovP
 //@audio audioChroma[12] audioSwell
-//@state 12 1 60
+//@state 13 1 60
 //@body
-/**  The state pass: each pitch class's strength smoothed over a second or two.
+/**  The state pass: each pitch class's strength smoothed over a second or two (cells 0..11), and in cell 12 the
+ * view's heading toward the key on the circle of fifths, unwrapped, turning at most 0.6 rad a second and the less
+ * the vaguer the key.  The heading was atan( v ) of the classes' vector each frame: where no key stood out the vector
+ * came near zero, and the whole hall turned in one frame (the recheck of the catalogue bench, 03.12.2026: the frame
+ * on the audio, V7d).
  *
  * @return
- *   This pitch class's smoothed strength, 0, 0, 1.
+ *   This cell's value in r, 0, 0, 1.
  **/
 vec4 stateStep()
 {
     int k = stCell().x;
+    if (k == 12) {
+        vec2 v = vec2(0.0);
+        for (int j = 0; j < 12; ++j) {
+            float c = texelFetch(texState, ivec2(j, 0), 0).r;
+            float fi = mod(float(j) * 7.0, 12.0);
+            v += c * c * vec2(cos(6.2831853 * fi / 12.0), sin(6.2831853 * fi / 12.0));
+        }
+        float target = atan(v.y, v.x + 1e-5);
+        if (stateFrame < 1.5) return vec4(target, 0.0, 0.0, 1.0);
+        float old = texelFetch(texState, ivec2(12, 0), 0).r;
+        float d = target - old;
+        d -= 6.2831853 * floor(d / 6.2831853 + 0.5);
+        float sure = smoothstep(0.02, 0.12, length(v));
+        return vec4(old + clamp(d * 0.03, -0.01, 0.01) * sure, 0.0, 0.0, 1.0);
+    }
     float c = clamp(audioChroma[k], 0.0, 1.0);
     float old = stateFrame < 0.5 ? c : texelFetch(texState, ivec2(k, 0), 0).r;
     return vec4(mix(old, c, 0.02), 0.0, 0.0, 1.0);
@@ -50,14 +69,8 @@ void main()
     float archH = 0.2 + 0.15 * clamp(archP, 0.0, 1.0);
     float fov = 0.9 + 0.5 * clamp(fovP, 0.0, 1.0);
     float glow = 0.6 + 0.6 * clamp(audioSwell, 0.0, 1.0);
-    // the key's direction on the circle of fifths
-    vec2 v = vec2(0.0);
-    for (int k = 0; k < 12; ++k) {
-        float c = texelFetch(texState, ivec2(k, 0), 0).r;
-        float fi = mod(float(k) * 7.0, 12.0);
-        v += c * c * vec2(cos(6.2831853 * fi / 12.0), sin(6.2831853 * fi / 12.0));
-    }
-    float yaw = atan(v.y, v.x + 1e-5);
+    // the key's direction on the circle of fifths (the state's cell 12, turning slowly)
+    float yaw = texelFetch(texState, ivec2(12, 0), 0).r;
     float a = yaw + p.x * fov;
     const float SEC = 0.5235988;
     float j = floor(a / SEC + 0.5);

@@ -32,11 +32,13 @@ void main()
     float u = rhyPhrase() * 8.0;
     float f = fract(u);
     float bar = u - f;
-    // (the glide takes the bar's last two fifths, not its last third: sixteen slices crossing the frame in half a
-    // second flickered -- the catalogue bench, 03.12.2026)
-    float gl = smoothstep(0.45, 0.97, f);
+    // The glide takes the whole bar, on a cosine (at rest at the bar's turn, at most half the speed of before), and
+    // where no slice stands the photo shows dimmed, not black: sixteen slices crossing in the bar's last two fifths
+    // opened black gaps between them, and the frame's light swung between 38 and 68 frame by frame for half a
+    // second each bar (the recheck of the catalogue bench, 03.12.2026; the last third before that).
+    float gl = 0.5 - 0.5 * cos(3.14159265 * f);
     float x16 = (p.x / asp + 0.5) * 16.0;
-    vec3 col = vec3(0.03);
+    vec3 col = imgLod(vec2(0.5 + p.x * 0.8, p.y * 0.8 + 0.5), 1.5) * 0.3;
     float shade = 1.0;
     for (int ii = 0; ii < 16; ++ii) {
         float fi = float(ii);

@@ -12,9 +12,8 @@
  *
  *  Audio Reactivity:
  *    audioAdvance -> drives continuous forward plunge into recursive pyramid voids
- *    audioKick    -> flashes octahedron vertex nodes & triggers lattice expansion burst
  *    audioCentroid-> sharpens triangular facet edge resolution
- *    audioSubBass -> expands octahedron breathing scale
+ *    audioSwell   -> the octahedron breathes (slow); the dive stops short of its face
  *    audioChromaHue-> rotates the luminous geometric crystal palette
  *
  *  @author René Weller
@@ -134,7 +133,13 @@ void main()
     // to its first place in one frame at the end of every dive (15 times the neighbourhood on the catalogue bench,
     // 03.12.2026).  The octahedron is not self-similar about its centre, so a loop cannot be seamless.
     float dive_prog = 1.0 - cos( 3.14159265 * t * 0.3 );
-    vec3  ro = vec3( 2.5 - dive_prog * 0.8, 2.5 - dive_prog * 0.8, 2.5 - dive_prog * 0.8 ) * sc;
+    // The dive slows to a stop (a smooth maximum) before the octahedron's face, which stands at 1.18 on the diagonal
+    // and breathes with the swell: down to 0.63 the eye went through it, the frame a flat grey for four frames and
+    // then the hollow inside at once (the recheck of the catalogue bench, 03.12.2026).
+    float breath = 1.0 + 0.30 * audioSwell;
+    float s_raw = ( 2.5 - dive_prog * 0.8 ) * sc, s_min = 1.4 * breath;
+    float s = 0.5 * ( s_raw + s_min + sqrt( ( s_raw - s_min ) * ( s_raw - s_min ) + 0.0625 ) );
+    vec3  ro = vec3( s );
     vec3  ta = vec3( 0.0, 0.0, 0.0 );
 
     vec3 ww = normalize( ta - ro );
@@ -153,7 +158,6 @@ void main()
     // uniform-scale wrap (divide the sample point, multiply the returned
     // distance) so the estimator stays conservative -- scaling only one side
     // would overshoot the surface and punch holes in the fractal.
-    float breath = 1.0 + 0.30 * audioSwell;
 
     for ( int i = 0; i < 54; ++i )
     {

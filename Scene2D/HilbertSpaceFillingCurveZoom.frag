@@ -238,8 +238,11 @@ void main()
     for ( int k = 0; k < 10; ++k )
     {
         float head = mod( T * 14.0 * spd + float( k ) * Total / 10.0, Total );
-        float behind = head - best_along;
-        comet += ( behind >= 0.0 ) ? exp( -behind / ( 110.0 * spd ) ) : 0.0;
+        // The path is a loop for the comets: a tail runs on from the curve's start to its end.  Cut at the start,
+        // the tail left at the end went dark in one frame each time a head began the path again (found in the
+        // source on 03.12.2026).
+        float behind = mod( head - best_along, Total );
+        comet += exp( -behind / ( 110.0 * spd ) );
     }
     comet = min( comet, 1.5 );
 

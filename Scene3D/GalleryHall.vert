@@ -83,6 +83,10 @@ void main()
         return;
     }
 
+    // A picture and a light strip come in from the dark over the last thirty units before the cull: they stood at
+    // full light the frame they came within 90 units, one every few seconds on each wall (a pop of 60 pixels, too
+    // small for the bench's measure of the whole frame -- found in the source on 03.12.2026).
+    vLight *= 1.0 - smoothstep( 60.0, 88.0, centre.z );
     if ( centre.z < 1.0 || centre.z > 90.0 ) // cull whole quad outside view
     {
         gl_Position = vec4( 0.0, 0.0, -3.0, 1.0 );

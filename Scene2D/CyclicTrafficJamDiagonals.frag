@@ -12,7 +12,7 @@
  *  the diagonal bands of the traffic.  Red cars move in the even steps, blue ones in the odd.
  *
  *  Audio Reactivity (structure, not only light):
- *    audioSwell   -> the pace: quiet music skips steps
+ *    audioSwell   -> the pace: in quiet music fewer cars move in each step
  *    audioAdvance -> the colours of the cars drift through the photo (integrated)
  *
  *  Knobs: scaleP (cell size), hueP.
@@ -692,6 +692,19 @@ vec3 phAt( vec2 c, float lod )
 {
     return imgLod( ( c - 0.5 * stateRes ) / stateRes.y * 0.8 + 0.5, lod );
 }
+/**  Whether the car at a cell may move this step: a number 0..1 per cell and step, the same wherever it is asked (the
+ * car's own cell and the cell it would move into ask for the same car).
+ *
+ * @param cell  The car's cell, anywhere (wrapped into the field). (in)
+ *
+ * @return
+ *   A pseudo-random number 0..1.
+ **/
+float carGo( ivec2 cell )
+{
+    uvec2 c = uvec2( stWrap( cell ) );
+    return float( stHashU( c.x + stHashU( c.y + stHashU( uint( stateFrame ) * 8u + 5u ) ) ) >> 8u ) / 16777216.0;
+}
 /**  The state pass: the next state of this cell from the last one (the rule of the scene).
  *
  * @return
@@ -708,25 +721,27 @@ vec4 stateStep()
         float t = r < rho ? ( stRand( 1 ) < 0.5 ? 1.0 : 2.0 ) : 0.0;
         return vec4( t, float( ip.x ), float( ip.y ), 1.0 );
     }
-    if ( stRandStep( 0 ) > 0.5 + 0.5 * clamp( audioSwell, 0.0, 1.0 ) )
-        return stAt( ip );
-    vec4 c = stAt( ip );
-    bool red_phase = ( int( stateFrame ) & 1 ) == 0;
+    // Each car moves with a chance that the swell sets; the step itself always runs.  Until 03.12.2026 quiet music
+    // skipped whole steps: the whole field stood for a twelfth of a second and drove on, at random, a stop-and-go of
+    // all the cars at once (56 jumps in 21 s on the recheck of the catalogue bench).
+    float go = 0.5 + 0.5 * clamp( audioSwell, 0.0, 1.0 );
+    vec4  c = stAt( ip );
+    bool  red_phase = ( int( stateFrame ) & 1 ) == 0;
     if ( red_phase )
     {
         vec4 left = stAt( ip - ivec2( 1, 0 ) );
         vec4 right = stAt( ip + ivec2( 1, 0 ) );
-        if ( abs( c.r - 1.0 ) < 0.5 && right.r < 0.5 )
+        if ( abs( c.r - 1.0 ) < 0.5 && right.r < 0.5 && carGo( ip ) < go )
             return vec4( 0.0, c.gb, 1.0 );
-        if ( c.r < 0.5 && abs( left.r - 1.0 ) < 0.5 )
+        if ( c.r < 0.5 && abs( left.r - 1.0 ) < 0.5 && carGo( ip - ivec2( 1, 0 ) ) < go )
             return left;
         return c;
     }
     vec4 below = stAt( ip - ivec2( 0, 1 ) );
     vec4 above = stAt( ip + ivec2( 0, 1 ) );
-    if ( abs( c.r - 2.0 ) < 0.5 && above.r < 0.5 )
+    if ( abs( c.r - 2.0 ) < 0.5 && above.r < 0.5 && carGo( ip ) < go )
         return vec4( 0.0, c.gb, 1.0 );
-    if ( c.r < 0.5 && abs( below.r - 2.0 ) < 0.5 )
+    if ( c.r < 0.5 && abs( below.r - 2.0 ) < 0.5 && carGo( ip - ivec2( 0, 1 ) ) < go )
         return below;
     return c;
 }

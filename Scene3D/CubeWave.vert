@@ -166,7 +166,9 @@ void main()
     col = mix( col, vec3( 1.0, 0.8, 0.3 ), audioCentroid * 0.4 );
     col = hueRot( col, seed * 0.8 );
     col *= 0.8 + 1.2 * audioDrop + 0.8 * audioKick * exp( -abs( gx ) * 0.10 );
-    float fog = exp( -z * 0.014 );
+    // (the loop's far end comes in from nothing: what wrapped there stood at the end of the run at once -- found in
+    // the source on 03.12.2026)
+    float fog = exp( -z * 0.014 ) * smoothstep( field_l, field_l - 25.0, z );
     vCol = vec4( col * fog, 1.0 );
     vCorner = attrA.xyz;
 }

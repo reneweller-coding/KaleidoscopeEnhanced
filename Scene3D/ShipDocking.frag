@@ -309,7 +309,9 @@ void main()
         col += vec3( 0.45, 0.75, 1.0 ) * aft * burn * ( 0.9 + 1.4 * audioKick );
 
         // Its own navigation strobes.
-        float strobe = step( 0.97, fract( time * 1.3 ) ) * step( 0.9, fract( vLocalPos.z * 7.0 ) );
+        // (a soft beacon, not a step of fract( time ): on and off within a frame, a light that flickered -- found in
+        // the source on 03.12.2026)
+        float strobe = pow( 0.5 + 0.5 * cos( 6.2831853 * time * 1.3 ), 24.0 ) * step( 0.9, fract( vLocalPos.z * 7.0 ) );
         col += vec3( 1.0, 0.9, 0.8 ) * strobe * 1.2;
     }
     else

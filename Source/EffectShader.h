@@ -1328,6 +1328,7 @@ protected:
     mutable std::string              m_modFile;             ///< The rewritten source ("" = the scene's own file).
     mutable int                      m_modConsts = 0;       ///< Constant slots in the program (kmodC_).
     mutable std::vector<std::string> m_modConstText;        ///< Per slot: the literal and where it stands (modInfo()).
+    mutable std::vector<int>         m_modConstSame;        ///< Per slot: the first slot with the same number, or -1.
     mutable std::vector<int>         m_modKnobs;            ///< The knobs free to move (indices into m_uniforms).
     modulation::Bank                 m_modBank;             ///< The modulators of this activation.
     modulation::Patch                m_modPatch;            ///< Its wiring.

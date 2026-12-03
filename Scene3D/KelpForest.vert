@@ -146,7 +146,10 @@ void main()
     col = col;
     col *= ( 0.85 + 0.5 * audioLevel + 0.4 * audioSwell )
            * clamp( 1.0 - vp.z / 100.0, 0.0, 1.0 ) * 1.15
-           * smoothstep( 6.0, 10.0, vp.z ); // fade fronds out as they pass us
+           * smoothstep( 6.0, 10.0, vp.z ) // fade fronds out as they pass us
+           * smoothstep( 52.0, 40.0, rz ); // and in from the far end of the loop
+    // (a frond that passed us came back 52 units ahead at half its light -- a blade a third of the frame high stood
+    // there at once, every few seconds somewhere; found in the source on 03.12.2026)
 
     vCol = vec4( col, 1.0 );
     vSide = side;

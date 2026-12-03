@@ -153,7 +153,9 @@ void main()
         // Strobes
         if ( mod( vCol.y * 100.0, 20.0 ) < 1.0 )
         {
-            float blink = step( 0.95, fract( time * 2.0 + vCol.x * 10.0 ) );
+            // (a soft beacon, not a step of fract( time ): on and off within a frame, a light that flickered -- found
+            // in the source on 03.12.2026)
+            float blink = pow( 0.5 + 0.5 * cos( 6.2831853 * ( time * 0.8 + vCol.x * 10.0 ) ), 12.0 );
             // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
             col += warn_col * blink * ( 2.0 + audioKick * 1.2 ) * gp;
         }
@@ -188,6 +190,9 @@ void main()
     vec3 sky_col = mix( vec3( 0.01, 0.02, 0.05 ), vec3( 0.3, 0.5, 0.8 ), ( 0.2 + 0.8 * audioSwell ) );
 
     col = mix( sky_col, col, clamp( atm, 0.0, 1.0 ) );
+    // Into the black before the cull at 170 units ahead: a part that looped round stood there at once with 43 % of
+    // its light and the haze's colour in front of the black backdrop (found in the source on 03.12.2026).
+    col *= 1.0 - smoothstep( 135.0, 168.0, vPos.z );
 
     if ( hue > 0.001 )
         col = hueRot( col, 0.2 * sin( hue ) );

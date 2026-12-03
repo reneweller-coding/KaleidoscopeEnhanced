@@ -34,6 +34,10 @@ layout( std430, binding = 2 ) buffer ShardB
 uniform uint  count; ///< Number of elements (boids, particles, walkers ...).
 uniform uint  seed;  ///< Random seed of the run.
 uniform float burst; ///< Strength of the burst.
+/// 1: a new burst on shards that may still be in flight -- they keep where they are and the burst's velocity is added
+/// (03.12.2026: put back home at every strong kick, the shards still out jumped home in one frame -- ShatterField's
+/// flicker on the recheck of the catalogue bench); 0: the first launch from home.
+uniform float keep;
 
 /**  PCG random step: advances the state, returns 32 random bits.
  *
@@ -72,8 +76,15 @@ void main()
 
     float a = rnd( rs ) * 6.2831853;
     float sp = burst * ( 0.35 + 0.9 * rnd( rs ) );
+    float w = ( rnd( rs ) - 0.5 ) * burst * 5.0;
+    float sd = rnd( rs );
 
+    if ( keep > 0.5 )
+    {
+        vec4 b = sb[i];
+        sb[i] = vec4( b.xy + vec2( cos( a ), sin( a ) ) * sp, b.z + w, b.w );
+        return;
+    }
     sa[i] = vec4( 0.0, 0.0, 0.0, 0.0 );
-    sb[i] = vec4( cos( a ) * sp, sin( a ) * sp,
-                  ( rnd( rs ) - 0.5 ) * burst * 5.0, rnd( rs ) );
+    sb[i] = vec4( cos( a ) * sp, sin( a ) * sp, w, sd );
 }

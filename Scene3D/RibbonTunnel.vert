@@ -119,7 +119,9 @@ void main()
     // A touch less fog than the old 0.020: with the ribbons spread over nested
     // shells, the far half of the tunnel is what carries the frame's edges,
     // and at 0.020 it had faded to nothing before it got there.
-    float fog = exp( -z * 0.016 );
+    // (the loop's far end comes in from nothing: what wrapped there stood at the end of the run at once -- found in
+    // the source on 03.12.2026)
+    float fog = exp( -z * 0.016 ) * smoothstep( L, L - 20.0, z );
     vCol = vec4( col * fog * 1.15, 1.0 );
     vSide = side;
 }

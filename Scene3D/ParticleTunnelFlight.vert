@@ -180,6 +180,11 @@ void main()
     if ( hueP > 0.001 )
         base_col = hueRot( base_col, hueP );
 
+    // A mote comes in from nothing at the tunnel's far end and goes before the near one: it wrapped from 1.4 units
+    // ahead (a 30-pixel sprite) to 41 units at full light, a steady twinkle at the vanishing point (found in the
+    // source on 03.12.2026).
+    base_col *= smoothstep( 0.0, 2.5, rel_z ) * smoothstep( TunnelLen, TunnelLen - 8.0, rel_z );
+
     vCol = vec4( base_col, 1.0 );
     vLife = shock;
 }

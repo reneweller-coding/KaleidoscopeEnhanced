@@ -125,7 +125,7 @@ vec3 bokehLayer( vec2 p, float scale, float drift, float size, float layerSeed )
             vec3 lc = img( fract( pos * 0.13 + 0.31 ) );
             lc = lc * ( 0.35 + 0.65 * hash21( cell + 7.7 ) ) + vec3( 0.25, 0.18, 0.08 );
             acc += lc * ( disc * 0.85 + rim * 0.5 )
-                   * ( 0.55 + 0.25 * audioKick * kick_sel );
+                   * ( 0.55 + 0.12 * audioKick * kick_sel );
         }
     return acc;
 }
@@ -169,7 +169,10 @@ void main()
     col *= mix( vec3( 0.72, 0.82, 1.20 ), vec3( 1.25, 1.02, 0.70 ), audioCentroid );
     float lum = dot( col, vec3( 0.299, 0.587, 0.114 ) );
     col = mix( vec3( lum ), col, 0.6 + 0.55 * audioValence );
-    col *= 0.85 + 0.4 * audioLevel;
+    // (the level at 0.25 and the kick's lights at half: where the beat came in, level, kick and the warmer colour
+    // together lit the frame by nine tenths within a tenth of a second -- the recheck of the catalogue bench,
+    // 03.12.2026)
+    col *= 0.85 + 0.25 * audioLevel;
 
     // Vignette.
     col *= 1.0 - 0.35 * dot( p, p );

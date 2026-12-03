@@ -313,7 +313,9 @@ void main()
         float pz_id = floor( p.z * hp );
         if ( mod( pz_id, 10.0 ) == 0.0 )
         {
-            float blink = step( 0.95, fract( time * 2.0 + pz_id * 0.1 ) );
+            // (a soft beacon, not a step of fract( time ): on and off within a frame, a light that flickered -- found
+            // in the source on 03.12.2026)
+            float blink = pow( 0.5 + 0.5 * cos( 6.2831853 * ( time * 0.8 + pz_id * 0.1 ) ), 12.0 );
             vec3  strobe_col = vec3( 1.0, 0.2, 0.1 );
             col += strobe_col * blink * ( 2.0 + audioKick * 3.0 ) * glw * step( 0.8, n.x );
         }

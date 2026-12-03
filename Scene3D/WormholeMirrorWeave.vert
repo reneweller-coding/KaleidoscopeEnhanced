@@ -158,5 +158,8 @@ void main()
     col = mix( col, vec3( 1.0, 0.9, 0.6 ), clamp( 0.35 * audioKick * exp( -z * 0.4 ), 0.0, 1.0 ) );
     if ( hueP > 0.001 )
         col = hueRot( col, hueP );
+    // (the tube's far end comes in from nothing: a ribbon's end jumped back by a segment at full light each time a
+    // vertex looped round -- found in the source on 03.12.2026)
+    col *= smoothstep( TubeLen, TubeLen - 6.0, z );
     vCol = col;
 }

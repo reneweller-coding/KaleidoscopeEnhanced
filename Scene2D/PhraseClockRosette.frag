@@ -14,7 +14,7 @@
  *
  *  Audio Reactivity:
  *    audioPhrasePos   -> the hand and the filled petals
- *    audioPhraseLeft  -> tension toward the boundary (petals close in)
+ *    audioPhrasePos   -> tension toward the boundary (petals close in, open again after it)
  *    audioBuildUp     -> the flower contracts and heats up
  *    audioDrop        -> bloom (petals spring open, a shockwave ring)
  *    audioBeatPhase   -> the innermost ring ticks every beat
@@ -92,8 +92,16 @@ void main()
     float hue = ( hueP > 0.001 ) ? hueP : 0.0;
 
     // Tension: seconds to the boundary, mapped to 0 (far) .. 1 (imminent).
-    float left = ( audioPhraseLeft > 0.01 ) ? audioPhraseLeft : 15.0;
-    float tension = clamp( 1.0 - left / 15.0, 0.0, 1.0 ) * ( 0.4 + 0.6 * audioBuildUp );
+    // The tension on the phrase's own clock alone: it rises over the phrase and lets go over the next one's first
+    // 8 %.  audioPhraseLeft is the counted grid, which a drop re-anchors and a cue rounds, and it does not wrap in the
+    // frame the gliding clock does; blended with an "unknown tempo" that took the seconds left toward 0 as the
+    // boundary came, the tension fell in the last 0.6 s and sprang back after it (the recheck of the catalogue
+    // bench, 03.12.2026).
+    // (At the boundary the seconds left went from 0 to a whole phrase, and the rosette, drawn in to 55 %, stood at its
+    // full size in the next frame: 30 times its neighbourhood.)
+    float ph = clamp( audioPhrasePos, 0.0, 1.0 );
+    float tension = max( smoothstep( 0.08, 1.0, ph ), 1.0 - smoothstep( 0.0, 0.08, ph ) )
+                    * ( 0.4 + 0.6 * audioBuildUp );
     // The drop blooms the flower open and sends a ring outward.
     float bloom = audioDrop;
 

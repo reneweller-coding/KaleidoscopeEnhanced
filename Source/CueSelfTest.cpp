@@ -2031,6 +2031,25 @@ void modulationChecks()
                 "k" )
                == ClassE::CONT,
            "a knob compared pixel by pixel: an edge that moves, free" );
+    check(
+        cls( "void main(){ vec2 c = floor( gl_FragCoord.xy / 20.0 );"
+             " float h = fract( sin( dot( c, vec2( 12.9, 78.2 ) ) ) * 43758.5 ); fragColor = vec4( step( k, h ) ); }",
+             "k" )
+            == ClassE::DISC,
+        "a threshold on a cell's hash: a switch per cell, not an edge" );
+    check(
+        cls( "void main(){ vec2 c = floor( gl_FragCoord.xy / 20.0 ); fragColor = vec4( fract( ( c.x + c.y ) * k ) ); }",
+             "k" )
+            == ClassE::DISC,
+        "a cell's value wrapped by fract(): each cell jumps on its own" );
+    check( cls( "void main(){ vec2 p = gl_FragCoord.xy / 100.0; fragColor = vec4( fract( p.x * k ) ); }", "k" )
+               == ClassE::CONT,
+           "a coordinate wrapped by fract(): stripes that move, free" );
+    check( cls( "void main(){ vec2 p = gl_FragCoord.xy / 100.0; float d = length( fract( p * 4.0 ) - 0.5 );"
+                " fragColor = vec4( step( k, d ) ); }",
+                "k" )
+               == ClassE::CONT,
+           "a threshold on the distance inside a cell: a circle's edge that moves, free" );
     check( cls( "float f( float x ) { return floor( x * 4.0 ); }\nvoid main(){ fragColor = vec4( f( k ) ); }", "k" )
                == ClassE::DISC,
            "a knob handed to a function that steps it: a step" );

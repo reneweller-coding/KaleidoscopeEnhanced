@@ -86,21 +86,35 @@ void main()
     }
 
     vec3 local_pos = attrA.xyz * scale * budget_k;
-    vec3 world = centre + rot_mat * local_pos;
 
     // Camera travels slowly along the Z axis inside the rings
     float cam_z = time * 8.0 + audioAdvance * 15.0;
+    // The loop and the cull are taken by the part's centre, and the part shrinks to nothing within six units of the
+    // eye and before the far cut: wrapped and culled corner by corner, a part crossing the eye's plane had corners
+    // 200 units apart, and the corners culled to a point in the middle of the frame drew slivers toward it for a
+    // frame (found in the source on 03.12.2026, after DysonSphereCore's torn panels on the recheck of the catalogue
+    // bench).
+    // (by its near end and its far end, half its length from the centre: the spire on the eye's axis is up to 20
+    // long, and by its centre it reached the eye unshrunk -- the eye inside it, its faces filling the frame, 23
+    // flicker frames on the recheck)
+    // Only a part whose cross-section holds the eye's path shrinks at the eye (the spire); the others pass beside it.
+    // The loop runs from 12 behind the eye, so a part is wholly behind it when it goes round, and only a part wholly
+    // behind it is culled: by the centre at 1 ahead, a panel beside the eye whose front half was still in the frame
+    // vanished at once (the fourth recheck, 03.12.2026).  What crosses the near plane the GPU clips.
+    float cz = mod( centre.z - cam_z + 12.0, 200.0 ) - 12.0, hz = 0.5 * scale.z;
+    float hw = 0.75 * max( scale.x, scale.y ), side = length( centre.xy + vec2( 0.0 ) );
+    float in_path = 1.0 - smoothstep( hw + 0.3, hw + 1.5, side );
+    local_pos *= mix( 1.0, smoothstep( 1.5, 6.0, cz - hz ), in_path ) * ( 1.0 - smoothstep( 150.0, 168.0, cz + hz ) );
+    vec3 world = vec3( centre.xy, cz ) + rot_mat * local_pos;
 
     // Wrap around for infinite relay
     // WRAP-SIGN FIX (root cause of this scene's black frames, found via
     // SpaceElevator): projM is handed `-vp.z`, so only world.z > 0 is in
     // front of the camera -- the old [-180, 2] band kept everything except
     // a 2-unit slice BEHIND the lens (a hardcoded-magenta fragment stayed
-    // black because nothing was ever rasterised). Wrap AHEAD instead.
-    world.z = mod( world.z - cam_z, 200.0 );
-
+    // black because nothing was ever rasterised). Wrap AHEAD instead (cz above).
     // Cull things behind camera or too far
-    if ( world.z < 1.5 || world.z > 170.0 )
+    if ( cz + hz < 0.0 || cz - hz > 170.0 )
     {
         gl_Position = vec4( 0.0, 0.0, -3.0, 1.0 );
         vCol = vec4( 0.0 );

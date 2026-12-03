@@ -132,6 +132,7 @@ public:
         for ( const std::string &v : m_inputs )
             spatial.push_back( v );
         m_space = taintFromNames( spatial, false, true );
+        m_spaceS = taintFromNames( spatial, false, true, true );
     }
 
     /**  What a knob (a uniform of the shader) may do.
@@ -282,6 +283,7 @@ private:
         std::vector<char> retNP; ///< Per function: its result is reached without entering through its parameters.
         size_t            lit = size_t( -1 ); ///< The literal token it started from (-1: from names).
         bool bounded = false; ///< A clock's taint: it does not pass through a bounded call (sin, fract, clamp ...).
+        bool stepped = false; ///< The coordinate's taint that stops at a step (floor, int ...): a cell's number.
     };
     /** An assignment (or initialisation) inside a statement. */
     struct Assign
@@ -318,13 +320,18 @@ private:
     std::map<std::string, int>                          m_varId;       ///< "f::name" / "::name" -> variable id.
     std::map<int, std::set<std::string>>                m_locals; ///< Per function: its parameters and declared locals.
     std::vector<char> m_boundedOpen; ///< Per token: a '(' opening a call whose result is bounded.
+    std::vector<char> m_stepOpen;    ///< Per token: a '(' opening a step (floor, int, ivec2 ...).
     std::vector<size_t>                                 m_matchOf;     ///< Per '(' or '[': the index of its partner.
     std::vector<std::vector<std::pair<size_t, size_t>>> m_callArgs;    ///< Per call name token: its argument ranges.
     std::vector<std::vector<char>> m_reach;  ///< Per function and parameter: the parameter reaches the result.
     std::vector<std::vector<char>> m_reachB; ///< The same for a clock (which stops at bounded calls).
+    std::vector<std::vector<char>> m_reachS; ///< The same for the coordinate stopped at steps (m_spaceS).
     std::vector<char>                                   m_globalVar;   ///< Per variable id: a file-scope name.
     Taint                                               m_time;        ///< What the growing clocks reach.
     Taint                                               m_space;       ///< What the fragment's coordinate reaches.
+    /** What it reaches without passing a step: floor( p * 4.0 ) is the same over a whole cell, and a hash of it, a
+     * threshold on that hash, its fract are a switch per cell, not an edge that moves (03.12.2026). */
+    Taint m_spaceS;
 
     /**  True for a type keyword or a struct of this source.
      *
@@ -623,6 +630,13 @@ private:
         for ( size_t k = 1; k < m_tok.size(); ++k )
             if ( m_tok[k].s == "(" && m_tok[k - 1].kind == Tok::IDENT && Bounded.count( m_tok[k - 1].s ) )
                 m_boundedOpen[k] = 1;
+        static const std::set<std::string> Steps = { "floor", "ceil", "round", "roundEven", "trunc", "int",
+                                                     "uint", "ivec2", "ivec3", "ivec4", "uvec2", "uvec3",
+                                                     "uvec4" };
+        m_stepOpen.assign( m_tok.size(), 0 );
+        for ( size_t k = 1; k < m_tok.size(); ++k )
+            if ( m_tok[k].s == "(" && m_tok[k - 1].kind == Tok::IDENT && Steps.count( m_tok[k - 1].s ) )
+                m_stepOpen[k] = 1;
         // pass 3: resolve every name in a body to a variable id or a call
         for ( size_t k = 0; k < m_tok.size(); ++k )
         {
@@ -827,7 +841,7 @@ private:
         if ( t.retNP[f] )
             return true;
         const std::vector<std::pair<size_t, size_t>> &args = m_callArgs[i];
-        const std::vector<char>                      &reach = ( t.bounded ? m_reachB : m_reach )[f];
+        const std::vector<char> &reach = ( t.bounded ? m_reachB : ( t.stepped ? m_reachS : m_reach ) )[f];
         for ( size_t p = 0; p < args.size() && p < reach.size(); ++p )
             if ( reach[p] && rangeTainted( t, args[p].first, args[p].second ) )
                 return true;
@@ -860,7 +874,7 @@ private:
             }
             if ( k.s == "(" )
             {
-                const char bnd = t.bounded ? m_boundedOpen[i] : 0;
+                const char bnd = t.bounded ? m_boundedOpen[i] : ( t.stepped ? m_stepOpen[i] : 0 );
                 open.push_back( bnd );
                 inside += bnd;
             }
@@ -962,9 +976,10 @@ private:
      **/
     void computeReach()
     {
-        for ( int bounded = 0; bounded < 2; ++bounded )
+        for ( int mode = 0; mode < 3; ++mode )
         {
-            std::vector<std::vector<char>> &R = bounded ? m_reachB : m_reach;
+            const bool                      bounded = mode == 1;
+            std::vector<std::vector<char>> &R = mode == 1 ? m_reachB : ( mode == 2 ? m_reachS : m_reach );
             R.assign( m_func.size(), {} );
             for ( size_t f = 0; f < m_func.size(); ++f )
                 R[f].assign( m_func[f].params.size(), 0 );
@@ -977,7 +992,8 @@ private:
                         if ( R[f][p] )
                             continue;
                         Taint t = blank();
-                        t.bounded = bounded != 0;
+                        t.bounded = bounded;
+                        t.stepped = mode == 2;
                         t.var[static_cast<size_t>( m_func[f].paramVar[p] )] = 1;
                         spread( t, false, static_cast<int>( f ) );
                         if ( t.retNP[f] )
@@ -1068,10 +1084,12 @@ private:
      * @return
      *   The spread taint.
      **/
-    Taint taintFromNames( const std::vector<std::string> &names, bool bounded = false, bool local = false ) const
+    Taint taintFromNames( const std::vector<std::string> &names, bool bounded = false, bool local = false,
+                          bool stepped = false ) const
     {
         Taint t = blank();
         t.bounded = bounded;
+        t.stepped = stepped;
         for ( const std::string &n : names )
         {
             auto it = m_varId.find( "::" + n );
@@ -1194,7 +1212,7 @@ private:
                 const std::string &s = m_tok[q].s;
                 if ( m_tok[q].depth == dep
                      && ( s == "<" || s == ">" || s == "<=" || s == ">=" || s == "==" || s == "!=" )
-                     && !rangeTainted( m_space, a, b ) )
+                     && !rangeTainted( m_spaceS, a, b ) )
                     return true;
             }
             if ( dep == 0 )
@@ -1209,7 +1227,15 @@ private:
                 const std::string &fn = m_tok[o - 1].s;
                 if ( fn == "for" || fn == "while" )
                     return true;
-                if ( Step.count( fn ) && !rangeTainted( m_space, o + 1, match( o ) ) )
+                if ( Step.count( fn ) && !rangeTainted( m_spaceS, o + 1, match( o ) ) )
+                    return true;
+                // a wrap of a cell's value: fract( hash( cell ) * 7.3 ), mod( cell.x + cell.y, 3.0 ) -- each cell
+                // jumps when its value crosses a whole number, one at a time (383 such literals moved until
+                // 03.12.2026: cells that changed colour or lit one by one, too small for the bench's whole-frame
+                // measure).  A wrap of a continuous coordinate is a moving stripe, of a frame-wide value a hue's
+                // or a phase's turn (judged elsewhere).
+                if ( ( fn == "fract" || fn == "mod" ) && rangeTainted( m_space, o + 1, match( o ) )
+                     && !rangeTainted( m_spaceS, o + 1, match( o ) ) )
                     return true;
                 // smoothstep's two edges and clamp's two bounds: modulated apart they can cross --
                 // smoothstep( 1.0, 0.95, x ) with 0.95 carried to 1.12 -- and the result flips for the whole frame
