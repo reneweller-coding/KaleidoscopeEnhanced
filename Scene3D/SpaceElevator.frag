@@ -154,14 +154,16 @@ void main()
         if ( mod( vCol.y * 100.0, 20.0 ) < 1.0 )
         {
             float blink = step( 0.95, fract( time * 2.0 + vCol.x * 10.0 ) );
-            col += warn_col * blink * ( 2.0 + audioKick * 3.0 ) * gp;
+            // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+            col += warn_col * blink * ( 2.0 + audioKick * 1.2 ) * gp;
         }
     }
     else if ( type < 0.8 )
     {
         // Support Rings
         float glow_edge = step( 0.9, hash21( grid * 0.1 ) );
-        col += light_col * glow_edge * ( 1.0 + audioKick * 2.0 ) * gp;
+        // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+        col += light_col * glow_edge * ( 1.0 + audioKick * 0.8 ) * gp;
     }
     else
     {
@@ -169,7 +171,8 @@ void main()
         // Intense glow
         float car_glow = step( 0.5, hash21( grid ) );
         vec3  car_col = imgPalette( vCol.x );
-        col += car_col * car_glow * ( 1.5 + audioKick * 2.0 ) * gp * 2.0;
+        // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+        col += car_col * car_glow * ( 1.5 + audioKick * 0.8 ) * gp * 2.0;
 
         // Engine trails pointing down
         if ( n.y < -0.5 )

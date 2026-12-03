@@ -176,7 +176,8 @@ void main()
 
     vec3 H = normalize( L + V );
     col += vec3( 1.0, 0.97, 0.9 ) * pow( max( dot( n, H ), 0.0 ), 60.0 )
-           * ( 0.4 + 1.8 * audioHigh );
+           // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+           * ( 0.4 + 0.72 * audioHigh );
 
     col += tint * 0.10 * audioAmbient;
 

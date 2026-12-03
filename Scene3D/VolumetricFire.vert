@@ -107,7 +107,9 @@ void main()
 
     // The fire LEAPS on every kick (sharp upward flare, quick settle) and
     // breathes with the swell — an aggressive bonfire, not a candle.
-    float pulse = 1.0 + 0.30 * audioKick + 0.10 * audioSwell
+    // The fire breathes with the swell; it leapt on every kick (0.30 of its height, 0.12 of its width) -- the
+    // whole fire jerked with the drum (V7d; the catalogue bench, 03.12.2026).
+    float pulse = 1.0 + 0.25 * audioSwell
                   + 0.05 * sin( time * 1.7 + j * 1.3 );
 
     // Bases sit just below the bottom edge, tips reach the top edge or past
@@ -124,7 +126,7 @@ void main()
 
     // Wider at the bed, narrowing into the tongue.
     float widen = 1.0 + 0.55 * ( 1.0 - vv );
-    float lx = ( u - 0.5 ) * 2.0 * sw * widen * half_w * ( 1.0 + 0.12 * audioKick );
+    float lx = ( u - 0.5 ) * 2.0 * sw * widen * half_w * ( 1.0 + 0.08 * audioSwell );
 
     vec3 local = vec3( sx * half_w + lx,
                        mix( base_y, top_y, vv ),

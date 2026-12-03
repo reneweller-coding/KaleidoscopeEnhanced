@@ -236,7 +236,8 @@ void main()
     float seam_glow = 1.0 - smoothstep( 0.0, 0.12 + 0.08 * bass, vSeam );
     vec3  melt = mix( vec3( 1.0, 0.45, 0.08 ), imgPalette( hue * 0.159 + 0.05 ), 0.3 );
     vec3  hot = mix( melt, vec3( 1.0, 0.9, 0.6 ), bass * 0.6 );
-    float pulse = 0.8 + 0.6 * bass + 1.2 * audioKick;
+    // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+    float pulse = 0.8 + 0.6 * bass + 0.48 * audioKick;
     vec3  col = mix( crust, hot * pulse * 1.6, seam_glow );
     // The glow bleeds onto the plate edges.
     float bleed = exp( -vSeam * 6.0 ) * ( 0.3 + 0.7 * bass );

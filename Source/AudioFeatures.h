@@ -469,6 +469,12 @@ struct AudioFeatures
      * ComputeFX, the scheduler) keep the envelopes as they were.
      **/
     float kickVis = 0.f, snareVis = 0.f, hatVis = 0.f, beatVis = 0.f, onsetVis = 0.f, downbeatVis = 0.f;
+    float dropVis = 0.f; ///< dropPulse through the same stage (audioDrop).
+    /** The twelve pitch classes as the shaders get them (audioChroma[12]): chroma through a stage of 0.2 s
+     * (AudioConditioner::update(), 03.12.2026).  The analyser's chroma follows in about 0.12 s, and scenes that light
+     * a segment per class by its share of the strongest ( chroma[k] / max ) flickered as the shares changed places
+     * (ChromaKaleidoscope: 20 frames in 21 s on the catalogue bench). */
+    float chromaVis[12] = {};
 
     /** Build-up tension, 0..1 (EDM dramaturgy).
      *

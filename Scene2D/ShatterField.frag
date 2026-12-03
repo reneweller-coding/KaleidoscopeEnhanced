@@ -110,7 +110,8 @@ void main()
     float edge = clamp( length( vec2( cx, cy ) ) * 5.0, 0.0, 1.0 );
 
     vec3 tint = imgPalette( 0.0 ) * 1.35;
-    col += tint * edge * ( 0.35 + 0.9 * glowP ) * ( 0.6 + 1.6 * audioKick );
+    // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+    col += tint * edge * ( 0.35 + 0.9 * glowP ) * ( 0.6 + 0.64 * audioKick );
     col += vec3( 0.9, 0.95, 1.0 ) * edge * audioHigh * 0.5;
 
     // A drop flashes the whole break pattern.

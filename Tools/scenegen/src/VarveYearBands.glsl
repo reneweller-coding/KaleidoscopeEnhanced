@@ -22,7 +22,8 @@ void main()
     float yr = floor(k * 0.5);
     float summer = mod(k, 2.0);
     float h = hash21(vec2(yr, 7.0));
-    float flood = step(0.88 - 0.05 * sin(6.2831853 * audioPhrasePos), h);
+    // (a band floods over a little of its lot, not at a step: bands came and went in a frame -- 03.12.2026)
+    float flood = smoothstep(-0.015, 0.015, h - (0.88 - 0.05 * sin(6.2831853 * audioPhrasePos)));
     vec3 c = imgLod(vec2(p.x * 0.85 + 0.5 + 0.1 * (h - 0.5), yr * 0.017 + 0.5), 1.5);
     c = mix(vec3(luma(c)), c, 1.25);
     vec3 pale = mix(vec3(0.82, 0.74, 0.58), c * 1.2, 0.45);

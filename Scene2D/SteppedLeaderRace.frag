@@ -645,7 +645,9 @@ void main()
     float fork = 0.5 + 0.5 * clamp( forkP, 0.0, 1.0 );
     float pos = clamp( audioPhrasePos, 0.0, 1.0 );
     float grow = 1.0 + 8.0 * smoothstep( 0.0, 0.8, pos );
-    float fade_all = 1.0 - smoothstep( 0.9, 1.0, pos );
+    // (the leaders come in over the phrase's first twentieth: the new stubs stood at full light in the frame the
+    // phrase began -- the catalogue bench, 03.12.2026)
+    float fade_all = smoothstep( 0.0, 0.05, pos ) * ( 1.0 - smoothstep( 0.9, 1.0, pos ) );
     float chosen_glow = smoothstep( 0.75, 0.9, pos ) * ( 1.0 - smoothstep( 0.95, 1.0, pos ) );
     float sway = 0.01 * sceneTime + 0.04 * audioAdvance;
     float glow = 0.6 + 0.6 * clamp( audioSwell, 0.0, 1.0 );

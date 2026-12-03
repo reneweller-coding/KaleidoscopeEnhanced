@@ -19,7 +19,9 @@ void main()
     float k = floor(s);
     float f = fract(s);
     float stairs = k + smoothstep(0.55, 1.0, f);
-    float delta = 0.2 + 0.4 * clamp(audioSwell, 0.0, 1.0);
+    // (the swell turns the stack by 0.15 a disk, not 0.4: multiplied by the stair's height the top disks swung
+    // round by whole turns as the swell rose -- the catalogue bench, 03.12.2026)
+    float delta = 0.2 + 0.15 * clamp(audioSwell, 0.0, 1.0);
     float ang = delta * stairs + 0.03 * audioAdvance + 0.01 * sceneTime;
     vec3 c = imgLod(rot2(ang) * p * 0.8 + 0.5, 0.7);
     float lit = 0.8 + 0.2 * smoothstep(0.0, 1.0, f);

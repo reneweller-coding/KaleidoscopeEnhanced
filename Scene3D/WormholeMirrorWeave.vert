@@ -155,7 +155,7 @@ void main()
 
     vSide = side;
     vec3 col = imgPalette( 0.5 + 0.5 * sin( ang0 * sides_v * 0.5 + z * 0.08 ) ) * 1.5;
-    col = mix( col, vec3( 1.0, 0.9, 0.6 ), clamp( audioKick * exp( -z * 0.4 ), 0.0, 1.0 ) );
+    col = mix( col, vec3( 1.0, 0.9, 0.6 ), clamp( 0.35 * audioKick * exp( -z * 0.4 ), 0.0, 1.0 ) );
     if ( hueP > 0.001 )
         col = hueRot( col, hueP );
     vCol = col;

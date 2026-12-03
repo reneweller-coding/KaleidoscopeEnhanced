@@ -1106,7 +1106,7 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
     if ( locs[AL_DAYPHASE] >= 0 )
         glUniform1f( locs[AL_DAYPHASE], f.dayPhase );
     if ( locs[AL_CHROMA12] >= 0 )
-        glUniform1fv( locs[AL_CHROMA12], 12, f.chroma );
+        glUniform1fv( locs[AL_CHROMA12], 12, f.chromaVis ); // (AudioFeatures::chromaVis, 03.12.2026)
     if ( locs[AL_FADEOUT] >= 0 )
         glUniform1f( locs[AL_FADEOUT], f.fadeOut );
     if ( locs[AL_MELODY] >= 0 )
@@ -1286,7 +1286,7 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
     if ( locs[AL_BUILDUP] >= 0 )
         glUniform1f( locs[AL_BUILDUP], f.buildUp );
     if ( locs[AL_DROP] >= 0 )
-        glUniform1f( locs[AL_DROP], f.dropPulse );
+        glUniform1f( locs[AL_DROP], f.dropVis );
     if ( locs[AL_PHASE] >= 0 )
         glUniform1f( locs[AL_PHASE], f.audioRotPhase );
     if ( locs[AL_ADVANCE] >= 0 )

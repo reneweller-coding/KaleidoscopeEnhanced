@@ -32,7 +32,9 @@ void main()
     float u = rhyPhrase() * 8.0;
     float f = fract(u);
     float bar = u - f;
-    float gl = smoothstep(0.62, 0.95, f);
+    // (the glide takes the bar's last two fifths, not its last third: sixteen slices crossing the frame in half a
+    // second flickered -- the catalogue bench, 03.12.2026)
+    float gl = smoothstep(0.45, 0.97, f);
     float x16 = (p.x / asp + 0.5) * 16.0;
     vec3 col = vec3(0.03);
     float shade = 1.0;

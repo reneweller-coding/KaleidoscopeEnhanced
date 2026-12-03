@@ -535,6 +535,13 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
             m_drumVis[i] += ( raw[i] - m_drumVis[i] ) * k;
             *vis[i] = m_drumVis[i];
         }
+        // the pitch classes through a stage of 0.2 s (AudioFeatures::chromaVis)
+        const float kc = 1.f - expf( -dt / 0.2f );
+        for ( int i = 0; i < 12; ++i )
+        {
+            m_chromaVis[i] += ( audio_fx.chroma[i] - m_chromaVis[i] ) * kc;
+            audio_fx.chromaVis[i] = m_chromaVis[i];
+        }
     }
     audio_fx.beatPhase = phase_lead; // continuous (PLL + latency lead)
     audio_fx.swell = swell * gate;
@@ -598,6 +605,8 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     // drop counter's, not this pulse's.
     m_dropSmooth = slewToward( m_dropSmooth, audio_fx.dropPulse, 7.0f, dt );
     audio_fx.dropPulse = m_dropSmooth;
+    m_drumVis[6] += ( m_dropSmooth - m_drumVis[6] ) * ( 1.f - expf( -dt / 0.05f ) ); // AudioFeatures::dropVis
+    audio_fx.dropVis = m_drumVis[6];
 
     // ---- Virtual camera (global "Regie" layer, applied in the present
     // pass): micro drift keeps every effect subtly "filmed"; the downbeat

@@ -207,7 +207,8 @@ void main()
     col *= 0.85 + 0.15 * sin( p.x * 60.0 + fbm( p * 4.0 ) * 3.0 ); // folds of the cloth
     // Kick: a burst of warm light from behind the drums through the haze.
     float burst = exp( -dot( p - vec2( 0.0, -0.25 ), p - vec2( 0.0, -0.25 ) ) * 3.0 );
-    col += vec3( 1.0, 0.6, 0.3 ) * burst * kick * 0.9;
+    // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+    col += vec3( 1.0, 0.6, 0.3 ) * burst * kick * 0.36;
 
     float stage = -0.3;
     // Drummers standing behind the drums, spread across the stage.
@@ -248,7 +249,8 @@ void main()
         if ( body < 0.05 )
         {
             float skin = smoothstep( 0.02, -0.02, body + 0.12 );
-            vec3  sc = vec3( 0.85, 0.75, 0.55 ) * ( 0.08 + 1.2 * kick * ( big ? 1.0 : 0.7 ) )
+            // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+            vec3  sc = vec3( 0.85, 0.75, 0.55 ) * ( 0.08 + 0.48 * kick * ( big ? 1.0 : 0.7 ) )
                        * ( 0.7 + 0.3 * ( 1.0 - length( dq ) ) );
             vec3  rim_c = vec3( 0.25, 0.1, 0.05 ); // the wooden shell edge / tacks
             float tacks = step( 0.8, fract( atan( dq.y, dq.x ) / 6.2831853 * 32.0 ) )

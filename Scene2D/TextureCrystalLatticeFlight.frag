@@ -539,7 +539,8 @@ void main()
         vec3  sc = ph * lc * diff;
         // Nodes: bright where all three axes meet.
         float node = exp( -length( q ) / ( r * 3.0 ) );
-        sc += gc * node * ( 0.8 + 2.0 * kick );
+        // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+        sc += gc * node * ( 0.8 + 0.8 * kick );
         sc += gc * ( 0.1 + 0.4 * clamp( glowP, 0.0, 1.0 ) ) * pow( 1.0 - abs( dot( n, -rd ) ), 3.0 );
         col = mix( sc, gc * 0.25, 1.0 - exp( -t_hit * fog_k ) );
     }

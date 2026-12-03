@@ -130,7 +130,10 @@ void main()
     // music (the reported "looks like a still picture" class).
 
     // Continuous dive along diagonal axis towards origin
-    float dive_prog = mod( t * 0.6, 2.0 );
+    // The dive goes in and comes back out (a cosine), instead of starting over: mod( t * 0.6, 2.0 ) set the eye back
+    // to its first place in one frame at the end of every dive (15 times the neighbourhood on the catalogue bench,
+    // 03.12.2026).  The octahedron is not self-similar about its centre, so a loop cannot be seamless.
+    float dive_prog = 1.0 - cos( 3.14159265 * t * 0.3 );
     vec3  ro = vec3( 2.5 - dive_prog * 0.8, 2.5 - dive_prog * 0.8, 2.5 - dive_prog * 0.8 ) * sc;
     vec3  ta = vec3( 0.0, 0.0, 0.0 );
 

@@ -52,6 +52,7 @@ uniform float time;         ///< Seconds since this activation, plus a rolled st
 uniform float sceneSeed;    ///< A random number fixed per activation.
 uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                             ///< backwards).
+uniform float audioSwell;   ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioLevel;   ///< Overall loudness, 0..1.
 uniform float audioKick;    ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioSubBass; ///< Sub-bass band level, 0..1.
@@ -196,9 +197,9 @@ void main()
     // a bright knot in the middle.  Scaling the floor by the segment's own
     // depth pins the far strands at ~7 px at 1080p while leaving the near ones
     // (where the energy term is already far above the floor) untouched.
-    float r0 = max( thickP * ( 0.045 + 0.300 * e0 ) * ( 1.0 + 0.25 * audioKick ),
+    float r0 = max( thickP * ( 0.045 + 0.300 * e0 ) * ( 1.0 + 0.25 * audioSwell ),
                     0.0034 * z0 );
-    float r1 = max( thickP * ( 0.045 + 0.300 * e1 ) * ( 1.0 + 0.25 * audioKick ),
+    float r1 = max( thickP * ( 0.045 + 0.300 * e1 ) * ( 1.0 + 0.25 * audioSwell ),
                     0.0034 * z1 );
 
     vec3  dir = p1 - p0;
