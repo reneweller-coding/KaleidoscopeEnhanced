@@ -13,7 +13,7 @@
  *
  * Knobs: cellP (the lattice's mesh), spreadP (how far the tree spreads before it fades), hueP.
 //@params cellP spreadP
-//@audio audioHarmAdvance audioOnset
+//@audio audioHarmAdvance audioOnset audioSwell
 //@body
 /**  The logarithm of n! (Stirling with the first correction, exact enough from 0).
  *
@@ -58,7 +58,9 @@ void main()
     vec3 col = famCol(fh, 0.5) * 0.02;
     for (int src = 0; src < 2; ++src) {
         vec2 q = src == 0 ? g : vec2(g.x, -(g.y - (0.84 / S)));  // the second beam enters from the top, heading down
-        float amp = src == 0 ? 1.0 : 1.4 * clamp(audioOnset, 0.0, 1.0);
+        // The second source shines with the slow swell and a little of the onset: on the onset alone its whole
+        // interference lattice came and went with every note (23 jumps in 43 s on the catalogue bench, 03.12.2026).
+        float amp = src == 0 ? 1.0 : 0.3 + 0.8 * clamp(audioSwell, 0.0, 1.0) + 0.3 * clamp(audioOnset, 0.0, 1.0);
         if (amp < 0.01) continue;
         vec2 c = floor(q + 0.5);
         vec2 f = q - c;

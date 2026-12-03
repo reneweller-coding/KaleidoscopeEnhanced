@@ -56,6 +56,7 @@ uniform float time;         ///< Seconds since this activation, plus a rolled st
 uniform float sceneSeed;    ///< A random number fixed per activation.
 uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                             ///< backwards).
+uniform float audioSwell;   ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioLevel;   ///< Overall loudness, 0..1.
 uniform float audioKick;    ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioSubBass; ///< Sub-bass band level, 0..1.
@@ -137,12 +138,15 @@ void main()
     float omega = swirl * ( 1.9 / ( 0.9 + r0 * 0.55 ) );
     float ang = a0 + audioAdvance * omega * 0.35;
 
-    float rise = mod( y0 + audioAdvance * ( 0.55 + 0.5 * h2.x ) * ( 0.6 + 0.7 * audioLevel ),
+    // The rise goes by the music's advance alone: a factor of the level ( 0.6 + 0.7 * audioLevel ) multiplied the
+    // whole advance so far, and every feather stood elsewhere in the column with every change of loudness (the
+    // catalogue bench, 03.12.2026; never a clock times an audio value).
+    float rise = mod( y0 + audioAdvance * ( 0.55 + 0.5 * h2.x ) * 0.95,
                       12.0 )
                  - 6.0;
     // A gentle breathing of the radius, so the column is not a cylinder.
     float r = r0 * ( 1.0 + 0.10 * sin( audioAdvance * 0.4 + fi * 0.7 ) )
-              * ( 1.0 + 0.18 * audioSubBass );
+              * ( 1.0 + 0.18 * audioSwell ); // (the column's radius on the swell, V7d)
 
     vec3 c = vec3( cos( ang ) * r, rise, sin( ang ) * r );
 
@@ -158,7 +162,7 @@ void main()
     // at a third of its length it is a leaf whatever the fragment shader does
     // to the outline.
     float len = clamp( sizeP, 0.3, 2.2 ) * ( 0.75 + 0.85 * h2.z )
-                * ( 1.0 + 0.25 * audioKick );
+                * ( 1.0 + 0.25 * audioSwell );
     float wid = len * 0.17;
 
     vec3 A = c - shaft * len * 0.5 - side * wid;

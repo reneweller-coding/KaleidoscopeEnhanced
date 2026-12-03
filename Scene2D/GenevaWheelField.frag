@@ -10,10 +10,11 @@
  *  exact kinematics of the Geneva drive, so that the cross rests and moves again in the soft rhythm of the
  *  mechanism (no jerk: the cross sets off and comes to rest with zero speed).
  *
- *  The photo lies on each wheel and steps with it.  The pins make one turn a bar; each wheel's phase is its own.
+ *  The photo lies on each wheel and steps with it.  The pins turn on the music's advance; each wheel's phase is
+ *  its own.
  *
  *  Audio Reactivity (structure, not only light):
- *    audioBarPhase   -> the driver pins turn once a bar (continuous), each wheel with its own phase
+ *    audioAdvance    -> the driver pins turn (integrated), each wheel with its own phase
  *    audioSwell      -> the light on the wheels
  *
  *  Knobs: sizeP (the size of the wheels), hueP.
@@ -609,7 +610,10 @@ void main()
     vec2  d = p - cell * s;
     float h = hash21( cell );
     float n = h < 0.5 ? 4.0 : 6.0;
-    float Phi = rhyBar() + h * 3.0;
+    // The driver turns on the music's advance, about a turn in two seconds.  On the bar's phase it started over
+    // at every bar: the wheel's count of steps went back by one, and the photo on it -- not symmetric as the cross
+    // is -- stood a step back in the frame of the wrap (11 jumps in 21 s on the catalogue bench, 03.12.2026).
+    float Phi = 0.25 * sceneTime + 1.6 * audioAdvance + h * 3.0;
     float th = genevaAngle( Phi, n );
     float R = 0.46 * s;
     float r = length( d );

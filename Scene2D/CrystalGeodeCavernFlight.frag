@@ -206,7 +206,8 @@ void main()
     // carries the cap -- bounding only crystal_glow still let
     // vec3(1.3,1.1,1.8) * it run past white on every kick.
     float crystal_glow = exp( -min_d * ( 25.0 + 12.0 * audioCentroid ) ) * glw;
-    vec3  glow_tint = glowSat( vec3( 1.3, 1.1, 1.8 ), crystal_glow * ( 1.0 + 2.5 * audioKick ), 0.90 );
+    // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+    vec3 glow_tint = glowSat( vec3( 1.3, 1.1, 1.8 ), crystal_glow * ( 1.0 + 1.0 * audioKick ), 0.90 );
 
     vec3 bg_col = imgPalette( 0.3 ) * exp_gain * 0.55;
     vec3 final_col = mix( bg_col, hit_col, hit_mask );

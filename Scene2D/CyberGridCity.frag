@@ -274,7 +274,8 @@ void main()
 
             vec3 grid_col = imgPalette( ( hp.z * 0.1 ) * 0.159 ) * 1.5;
             mat_col = vec3( 0.02, 0.02, 0.04 );
-            mat_col += grid_glow * grid_col * ( 1.2 + audioKick * 1.5 ) * neo;
+            // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+            mat_col += grid_glow * grid_col * ( 1.2 + audioKick * 0.6 ) * neo;
             mat_col += traffic_beam * vec3( 0.0, 1.0, 0.9 ) * 3.0 + traffic_beam_l * vec3( 1.0, 0.2, 0.2 ) * 3.0;
 
             // Puddle reflection
@@ -298,7 +299,8 @@ void main()
                 vec3 photo_col = img( clamp( b_uv, 0.0, 1.0 ) );
                 // Scanlines on billboard
                 photo_col *= 0.8 + 0.2 * sin( hp.y * 80.0 + time * 10.0 );
-                mat_col = photo_col * ( 1.5 + audioKick * 1.0 );
+                // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+                mat_col = photo_col * ( 1.5 + audioKick * 0.4 );
             }
             else
             {
@@ -315,7 +317,8 @@ void main()
                 vec2  cell_xz = mod( hp.xz + cell_w * 0.5, cell_w ) - cell_w * 0.5;
                 float edge_glow = smoothstep( 0.08, 0.0, abs( abs( cell_xz.x ) - cell_w * 0.18 ) )
                                   + smoothstep( 0.08, 0.0, abs( abs( cell_xz.y ) - cell_w * 0.18 ) );
-                b_base += edge_glow * vec3( 0.9, 0.1, 0.8 ) * ( 1.0 + audioKick * 1.5 );
+                // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+                b_base += edge_glow * vec3( 0.9, 0.1, 0.8 ) * ( 1.0 + audioKick * 0.6 );
                 mat_col = b_base;
             }
         }
@@ -338,7 +341,8 @@ void main()
         float strike = mix( pow( hash21( vec2( floor( sel ), 12.0 ) ), 12.0 ),
                             pow( hash21( vec2( floor( sel ) + 1.0, 12.0 ) ), 12.0 ),
                             smoothstep( 0.0, 1.0, fract( sel ) ) );
-        col += vec3( 0.6, 0.8, 1.0 ) * strike * audioKick * 2.0 * gate;
+        // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+        col += vec3( 0.6, 0.8, 1.0 ) * strike * audioKick * 0.8 * gate;
     }
 
     // Global color styling & hue rotation

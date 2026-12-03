@@ -51,6 +51,7 @@ uniform float time;         ///< Seconds since this activation, plus a rolled st
 uniform float sceneSeed;    ///< A random number fixed per activation.
 uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                             ///< backwards).
+uniform float audioSwell;   ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioLevel;   ///< Overall loudness, 0..1.
 uniform float audioKick;    ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioSubBass; ///< Sub-bass band level, 0..1.
@@ -115,7 +116,7 @@ vec3 potential( vec3 p )
 
     // A gentle rotation about the vertical, so the whole field turns while its
     // detail churns.  Bass widens the vortex.
-    vec3 base = vec3( -p.z, 0.0, p.x ) * ( 0.10 + 0.16 * audioSubBass );
+    vec3 base = vec3( -p.z, 0.0, p.x ) * ( 0.10 + 0.16 * audioSwell ); // (the swirl on the swell, V7d, 03.12.2026)
     return ( vec3( a, b, c ) - 0.5 ) * 2.2 + base;
 }
 
@@ -188,7 +189,7 @@ void main()
     if ( base + need > maxVertices )
         return;
 
-    float width = widthP * ( 0.028 + 0.045 * h.y ) * ( 1.0 + 0.5 * audioKick );
+    float width = widthP * ( 0.028 + 0.045 * h.y ) * ( 1.0 + 0.5 * audioSwell );
     float twist = twistP * ( 1.4 + 3.0 * h.z );
 
     vec3 prev = p;

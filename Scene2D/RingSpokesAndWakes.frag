@@ -179,7 +179,8 @@ void main()
                              * sun * 1.5;
         particle_col = mix( particle_col, particle_col * imgPalette( hue * 0.159 + 0.5 ) * 1.6, 0.2 );
         ring_col = particle_col * dens * ( 1.0 - spoke * 0.6 )
-                   + imgPalette( hue * 0.159 + 0.9 ) * spoke * audioKick * 1.5;
+                   // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+                   + imgPalette( hue * 0.159 + 0.9 ) * spoke * audioKick * 0.6;
         ring_a = clamp( dens + spoke * audioKick, 0.0, 1.0 );
         // The planet's shadow across the rings.
         float shadow = smoothstep( 0.1, 0.0, abs( a - 2.6 ) ) * smoothstep( 1.0, 0.7, r );

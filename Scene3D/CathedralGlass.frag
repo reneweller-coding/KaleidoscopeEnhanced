@@ -166,12 +166,14 @@ void main()
     // pane at full strength washes the colour out of the window, and the colour
     // is the only thing a rose window is for.
     col += mix( vec3( 1.0, 0.88, 0.62 ), tint, 0.72 ) * eye
-           * ( 0.55 + 0.9 * glowP ) * ( 0.85 + 1.5 * audioKick + 0.5 * audioLevel );
+           // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+           * ( 0.55 + 0.9 * glowP ) * ( 0.85 + 0.6 * audioKick + 0.5 * audioLevel );
 
     // A faint sheen so the pane is a surface and not a hole in the wall.
     vec3 L = normalize( vec3( 0.35, 0.55, 0.75 ) );
     vec3 H = normalize( L + V );
-    col += vec3( 1.0 ) * pow( max( dot( n, H ), 0.0 ), 60.0 ) * ( 0.25 + 1.1 * audioHigh );
+    // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+    col += vec3( 1.0 ) * pow( max( dot( n, H ), 0.0 ), 60.0 ) * ( 0.25 + 0.44 * audioHigh );
     col += tint * 0.30 * audioAmbient;
     col *= 1.0 + 0.20 * audioBeat + 0.14 * audioSubBass;
 

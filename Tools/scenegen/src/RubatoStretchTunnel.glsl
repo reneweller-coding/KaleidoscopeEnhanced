@@ -69,26 +69,33 @@ void main()
     float V = pace();
     // the rings just nearer and just farther than this place
     float zN = -1.0, zFr = 1e9, nN = 0.0;
-    float ringD = 9.0;
+    float px = R0 / (r * r * resolution.y);
+    float rw = (0.015 + 0.02 * clamp(ringP, 0.0, 1.0)) + 1.5 * px;
+    // A ring comes in from nothing at the far end and goes at the near one, and so does the section it bounds.
+    // Born at full light and cut at z = 0, the ring stood in the frame at once each beat, and when the nearest one
+    // passed the eye the whole rim of the frame -- the section it had bounded -- went dark in one frame (25 flicker
+    // frames in 21 s on the catalogue bench, 03.12.2026).
+    float ringL = 0.0;
     for (int j = 0; j < 32; ++j) {
         vec4 b = texelFetch(texState, ivec2(j, 0), 0);
         float zr = ZF - V * (now - b.x);                              // where this beat's ring stands now
         if (zr < 0.0 || zr > ZF) continue;
-        ringD = min(ringD, abs(z - zr));
+        float d = abs(z - zr);
+        float on = smoothstep(0.0, 0.6, zr) * (1.0 - smoothstep(ZF - 1.5, ZF, zr));
+        ringL = max(ringL, (exp(-pow(d / rw, 2.0)) + 0.2 * exp(-d / (4.0 * rw))) * on);
         if (zr <= z && zr > zN) { zN = zr; nN = b.y; }
         if (zr > z && zr < zFr) zFr = zr;
     }
-    float px = R0 / (r * r * resolution.y);
     vec3 col = famCol(fh, 0.4) * 0.03;
     if (zN >= 0.0 && zFr < 1e8) {
         float u = (z - zN) / max(zFr - zN, 1e-3);                     // across the section, stretched with it
         vec2 puv = vec2(0.5 + 0.32 * cos(a), 0.5 + 0.32 * sin(a)) * vec2(1.0, 0.6) + vec2(0.0, 0.4 * u);
         puv = fract(puv + vec2(0.37, 0.21) * mod(nN, 7.0));
-        col = tone(imgLod(puv, 2.0), fh) * (0.35 + 0.3 * u) * exp(-0.06 * z);
+        float secOn = smoothstep(0.0, 0.6, zN) * (1.0 - smoothstep(ZF - 1.5, ZF, zFr));
+        col = mix(col, tone(imgLod(puv, 2.0), fh) * (0.35 + 0.3 * u) * exp(-0.06 * z), secOn);
     }
     float glow = 0.6 + 0.6 * clamp(audioSwell, 0.0, 1.0);
-    float rw = (0.015 + 0.02 * clamp(ringP, 0.0, 1.0)) + 1.5 * px;
-    col += famLight(fh, 0.6, 0.6) * (exp(-pow(ringD / rw, 2.0)) + 0.2 * exp(-ringD / (4.0 * rw))) * glow * exp(-0.05 * z);
+    col += famLight(fh, 0.6, 0.6) * ringL * glow * exp(-0.05 * z);
     col = mix(col, famCol(fh, 0.5) * 0.3, smoothstep(10.0, ZF + 4.0, z));
     col += famLight(fh, 0.5, 0.6) * exp(-r * 9.0) * 0.3;
     finish(col);

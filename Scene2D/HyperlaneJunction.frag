@@ -201,10 +201,12 @@ void main()
                 float intersection = mix( step( 0.9, hash31( id + floor( sel ) ) ),
                                           step( 0.9, hash31( id + floor( sel ) + 1.0 ) ),
                                           smoothstep( 0.0, 1.0, fract( sel ) ) );
-                float flash = intersection * audioKick * 5.0;
+                // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+                float flash = intersection * audioKick * 2.0;
 
                 vec3 local_col = lane_color * alpha * ( 0.75 + audioSwell * 0.5 );
-                local_col += ship_color * pulse * alpha * ( 2.0 + audioKick * 2.0 ) * tp;
+                // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+                local_col += ship_color * pulse * alpha * ( 2.0 + audioKick * 0.8 ) * tp;
                 local_col += vec3( 1.0 ) * flash * alpha;
 
                 col += local_col * exp( -d * 0.05 );

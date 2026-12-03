@@ -34,6 +34,7 @@ uniform float sceneTime;        ///< Seconds since this scene was activated.
 uniform float sceneAdvance;     ///< The music's advance since this scene was activated (integrated, never jumps).
 uniform float audioAdvance;     ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                                 ///< backwards).
+uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
 uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
@@ -552,7 +553,9 @@ void main()
     // minus one" was another look than the one on screen and the picture jumped at the change (03.12.2026).
     float n_now = foldOf( k0 ), n_before = foldOf( k0 - max( audioSectionId, 0.0 ) + max( audioSectionPrev, 0.0 ) );
     float m = smoothstep( 0.0, 4.0, audioSectionAge );
-    float amp = ( 0.5 + 0.8 * clamp( audioBass, 0.0, 1.0 ) ) * sin( 6.2831853 * 2.0 * audioBarPhase + 0.7 );
+    // (the waves' height on the swell: on the bass the whole pattern's relief pumped with every note -- V7d,
+    // 03.12.2026)
+    float amp = ( 0.5 + 0.8 * clamp( audioSwell, 0.0, 1.0 ) ) * sin( 6.2831853 * 2.0 * audioBarPhase + 0.7 );
     float e = 0.002;
     vec3  h = vec3( 0.0 ); // height and its two slopes
     for ( int j = 0; j < 3; ++j )

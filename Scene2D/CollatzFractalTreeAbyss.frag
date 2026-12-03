@@ -217,7 +217,8 @@ void main()
     col *= abyss_band;
 
     // Add glowing spiky tree needles and kick flash
-    vec3 needle_tint = vec3( 1.2, 1.4, 1.8 ) * needle_glow * ( 1.0 + 2.5 * audioKick );
+    // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+    vec3 needle_tint = vec3( 1.2, 1.4, 1.8 ) * needle_glow * ( 1.0 + 1.0 * audioKick );
     col += needle_tint;
 
     col = pow( col, vec3( 0.88 ) );

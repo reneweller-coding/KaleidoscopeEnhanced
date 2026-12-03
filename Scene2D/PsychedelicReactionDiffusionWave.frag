@@ -155,7 +155,8 @@ void main()
     chem_col = mix( chem_col, tex_col, 0.35 + 0.15 * audioValence );
 
     // Add glowing wavefront crests and kick flashes
-    vec3 crest_tint = vec3( 1.4, 1.1, 1.8 ) * crest_glow * ( 1.0 + 2.5 * audioKick );
+    // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+    vec3 crest_tint = vec3( 1.4, 1.1, 1.8 ) * crest_glow * ( 1.0 + 1.0 * audioKick );
     chem_col += crest_tint;
 
     chem_col = pow( chem_col, vec3( 0.88 ) );

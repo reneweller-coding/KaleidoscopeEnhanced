@@ -126,7 +126,8 @@ void main()
     // happens to catch the light.
     vec3 H = normalize( L + V );
     col += vec3( 1.0, 0.97, 0.92 ) * pow( max( dot( n, H ), 0.0 ), 90.0 )
-           * ( 0.8 + 2.4 * audioHigh ) * ( 0.5 + glowP );
+           // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+           * ( 0.8 + 0.96 * audioHigh ) * ( 0.5 + glowP );
 
     // Iridescence: the hue shifts with the viewing angle, the way a thin film
     // does.  It is what stops a mass of ribbons reading as coloured plastic.
@@ -137,7 +138,8 @@ void main()
     // A pulse travelling along each ribbon on the kick.
     float pulse = fract( vAlong * 1.5 - time * 0.5 - vRnd * 3.0 );
     col += tint * pow( max( 1.0 - abs( pulse - 0.5 ) * 6.0, 0.0 ), 3.0 )
-           * ( 0.2 + 1.4 * audioKick );
+           // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+           * ( 0.2 + 0.56 * audioKick );
 
     col += tint * 0.12 * audioAmbient;
 

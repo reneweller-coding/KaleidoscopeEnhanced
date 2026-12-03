@@ -94,7 +94,9 @@ void main()
     col += vCol * core_glow * ( glowP > 0.01 ? glowP : 1.2 ) * ( 0.8 + 0.4 * audioSwell );
     col += vec3( 0.9, 0.95, 1.0 ) * vPulse * 2.5;
     col += vCol * edge_rim * 1.5;
-    col += vCol * ( audioKick * 0.3 );
+    // (03.12.2026: the kick at 0.8 on the specular and 0.08 on the colour, from 3.0 and 0.3 -- the whole body
+    // went white in the frame of a hit; the catalogue bench counted it in a dozen of these scenes)
+    col += vCol * ( audioKick * 0.08 );
 
     // Soft knee compression
     col /= 1.0 + 0.35 * max( col.r, max( col.g, col.b ) );

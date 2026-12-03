@@ -109,7 +109,8 @@ void main()
 
     // C60 cage vibration pulse (breathing mode), travelling through the
     // crystal as a wave.
-    float pulse = exp( -abs( fract( r * 0.8 - t * 2.0 ) - 0.5 ) * 16.0 ) * ( 1.0 + 3.0 * audioKick );
+    // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+    float pulse = exp( -abs( fract( r * 0.8 - t * 2.0 ) - 0.5 ) * 16.0 ) * ( 1.0 + 1.2 * audioKick );
     vBuckyPulse = pulse;
 
     float b_size = 0.065 * ( 1.0 + 0.25 * pulse );

@@ -323,7 +323,8 @@ void main()
         {
             // Only on kicks, without a constant 5 Hz strobe.
             float flash = step( 0.93, fract( time * 0.7 + id * 10.0 ) );
-            col += flash_color * flash * audioKick * 2.5;
+            // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+            col += flash_color * flash * audioKick * 1.0;
         }
 
         col *= clamp( 1.0 - float( steps ) * 0.01, 0.2, 1.0 );

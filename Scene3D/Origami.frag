@@ -182,12 +182,14 @@ void main()
     vec3 H = normalize( L + V );
     vec3 H2 = normalize( L2 + V );
     col += vec3( 1.0, 0.97, 0.90 ) * pow( max( dot( n, H ), 0.0 ), 78.0 ) * sh
-           * ( 0.5 + 0.9 * audioHigh ) * ( 0.5 + 1.1 * glowP );
+           // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+           * ( 0.5 + 0.36 * audioHigh ) * ( 0.5 + 1.1 * glowP );
     col += foil * pow( max( dot( n, H2 ), 0.0 ), 16.0 ) * 0.30;
 
     // A rim along the crease silhouettes: grazing panels catch a thin line.
     col += hue2rgb( fract( hue + 0.5 ) ) * pow( sheen, 5.0 )
-           * ( 0.30 + 0.8 * glowP ) * ( 0.5 + 1.0 * audioKick );
+           // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+           * ( 0.30 + 0.8 * glowP ) * ( 0.5 + 0.4 * audioKick );
 
     col *= 0.80 + 0.13 * audioBeat + 0.10 * audioSubBass;
     col = col / ( 1.0 + col * 0.55 );

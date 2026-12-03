@@ -153,7 +153,9 @@ vec3 floorGlow( vec2 w )
     int   band = int( col_idx );
     float e = clamp( audioSpectrum[band] * 1.5, 0.0, 1.0 );
     float row = mod( ti.y, 8.0 );
-    float eq = smoothstep( row / 8.0 - 0.05, row / 8.0 + 0.05, e );
+    // (a row lights over an eighth of the band's level, not a tenth of a row: a band's jump of a frame lit or
+    // darkened whole rows at once -- the catalogue bench, 03.12.2026)
+    float eq = smoothstep( row / 8.0 - 0.12, row / 8.0 + 0.12, e );
     float chk = mod( ti.x + ti.y, 2.0 ) * ( 0.35 + 0.65 * noise2( vec2( ti.x * 0.3, ti.y * 0.3 + sceneTime * 0.2 ) ) );
     float on = mix( eq, chk, g_pat * 0.6 ) * 0.6 + 0.4;
     // Tile colour: a disco floor is gel colours by nature (documented

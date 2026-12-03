@@ -74,7 +74,9 @@ void main()
     col += vCol * fresnel * 1.6;
     col += vec3( 0.95, 0.95, 1.0 ) * vTriplePoint * 2.2;
     col *= ( 0.85 + 0.35 * audioSwell );
-    col += vCol * ( audioKick * 0.3 );
+    // (03.12.2026: the kick at 0.8 on the specular and 0.08 on the colour, from 3.0 and 0.3 -- the whole body
+    // went white in the frame of a hit; the catalogue bench counted it in a dozen of these scenes)
+    col += vCol * ( audioKick * 0.08 );
 
     // Per-shell / dust brightness (hero 1.0, mid 0.62, outer 0.36, motes ~0.3)
     col *= vDim;

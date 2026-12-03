@@ -134,7 +134,8 @@ void main()
     fringes *= in_cone * exp( -max( 0.0, -dx ) * 0.8 );
 
     // Core ionization spark
-    float spark = exp( -dot( vec2( dx, p.y ), vec2( dx, p.y ) ) * 45.0 ) * ( 1.0 + 3.0 * audioKick );
+    // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+    float spark = exp( -dot( vec2( dx, p.y ), vec2( dx, p.y ) ) * 45.0 ) * ( 1.0 + 1.2 * audioKick );
 
     // Dielectric background polarization
     vec2 bg_uv = gl_FragCoord.xy / resolution;

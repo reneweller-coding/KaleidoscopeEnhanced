@@ -159,7 +159,10 @@ void main()
 
     // Stateless explode/settle envelope: audioBeatPhase already re-triggers
     // itself every beat, so no persistent "time since last beat" is needed.
-    float burst = pow( clamp( 1.0 - audioBeatPhase, 0.0, 1.0 ), 2.2 );
+    // The shell breathes out and in on a slow clock of its own.  On the beat's phase ( pow( 1 - beatPhase, 2.2 ) )
+    // it stood at its widest in the frame each beat began and the whole sculpture leapt outward four times a
+    // second -- the frame on the beat's clock (V7d; the catalogue bench, 03.12.2026).
+    float burst = 0.5 - 0.5 * cos( 6.2831853 * ( 0.08 * time + 0.25 * audioAdvance ) );
     float shell_r = 1.05 + 1.05 * seeds.x;
     // (03.12.2026: the frame follows the slow swell, V7d)
     // Settled (burst=0) still reads as a real shattered mass, not a

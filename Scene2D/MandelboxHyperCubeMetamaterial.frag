@@ -240,7 +240,8 @@ void main()
 
         // Neon edge line glow
         float edge = smoothstep( 0.05, 0.01, abs( dot( n, normalize( hit_p ) ) ) );
-        col += edge * vec3( 0.1, 0.9, 1.0 ) * ( 1.2 + audioKick * 2.5 );
+        // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+        col += edge * vec3( 0.1, 0.9, 1.0 ) * ( 1.2 + audioKick * 1.0 );
 
         // Distance fog
         col = mix( col, vec3( 0.02, 0.03, 0.07 ), 1.0 - exp( -hit_dist * 0.15 ) );

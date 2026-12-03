@@ -191,7 +191,8 @@ void main()
     final_col = mix( final_col, tex_col, 0.35 + 0.15 * audioValence );
 
     // Add neon pearl highlights and kick flash
-    vec3 pearl_tint = vec3( 1.3, 1.1, 1.7 ) * pearl_glow * ( 1.0 + 3.0 * audioKick );
+    // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+    vec3 pearl_tint = vec3( 1.3, 1.1, 1.7 ) * pearl_glow * ( 1.0 + 1.2 * audioKick );
     final_col += pearl_tint;
 
     // Cusp center bloom

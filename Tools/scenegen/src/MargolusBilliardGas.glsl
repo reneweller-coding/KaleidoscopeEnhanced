@@ -69,7 +69,9 @@ void main()
     dens /= 9.0;
     vec4 c = stLin(cc);
     vec2 uv = cc / stateRes.y * 0.62;
-    float apart = 0.35 + 0.65 * smoothstep(0.4, 1.0, audioPhrasePos);
+    // (the colours come back together over the phrase's last tenth: they stood apart to its last frame and were
+    // together in the next -- the catalogue bench, 03.12.2026)
+    float apart = 0.35 + 0.65 * smoothstep(0.4, 0.9, audioPhrasePos) * (1.0 - smoothstep(0.9, 1.0, audioPhrasePos));
     vec3 photo = imgLod(uv, 1.0);
     vec3 own = imgLod(uv * 1.3 + vec2(0.4, 0.2), 1.0);
     float cut = 0.3 + 0.5 * clamp(audioSwell, 0.0, 1.0);

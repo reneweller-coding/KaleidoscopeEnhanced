@@ -178,7 +178,9 @@ void main()
 
     // Beat/onset brighten BEFORE the compressive tone-map (afterwards, values
     // are already saturating toward 1 and a multiply would barely show).
-    o *= 1.0 + 0.4 * audioBeat + 0.25 * audioOnset;
+    // (the beat at 0.15 and the onset at 0.1, from 0.4 and 0.25: the whole frame pulsed -- 21 flicker frames on
+    // the catalogue bench, 03.12.2026)
+    o *= 1.0 + 0.15 * audioBeat + 0.1 * audioOnset;
     o = tanh4( o * o / 3e7 );
 
     vec3 col = max( o.rgb, 0.0 );

@@ -66,10 +66,12 @@ void main()
     vec3 photo = img( photo_uv );
 
     vec3 col = vCol * ( 0.6 + 0.4 * photo ) * ( 0.4 + 0.6 * diff );
-    col += vec3( 0.95, 0.95, 1.0 ) * spec * ( 1.0 + 3.0 * audioKick );
+    // (03.12.2026: the kick at 0.8 on the specular and 0.08 on the colour, from 3.0 and 0.3 -- the whole body
+    // went white in the frame of a hit; the catalogue bench counted it in a dozen of these scenes)
+    col += vec3( 0.95, 0.95, 1.0 ) * spec * ( 1.0 + 0.8 * audioKick );
     col += vCol * edge_glow * 1.5;
     col *= ( 0.85 + 0.35 * audioSwell );
-    col += vCol * ( audioKick * 0.3 );
+    col += vCol * ( audioKick * 0.08 );
 
     // Shell depth cue.  vQuasiShell (the rhomb's distance from the lattice
     // centre) was passed through and never read; with the whole 4900-cube

@@ -29,7 +29,7 @@ vec3 phAt(vec2 c, float lod) { return imgLod((c - 0.5 * stateRes) / stateRes.y *
 vec4 stateStep()
 {
     ivec2 ip = stCell();
-    if (stateFrame < 0.5) return vec4(stRand(0), 0.0, 0.0, 1.0);
+    if (stateFrame < 0.5) return vec4(stRand(0), 0.0, stRand(0), 1.0);
     vec4 c = stAt(ip);
     float l = luma(phAt(vec2(ip) + 0.5, 1.5));
     float r = 3.55 + 0.4 * (l - 0.2) + 0.1 * (clamp(audioSpread, 0.0, 1.0) - 0.5);
@@ -45,7 +45,10 @@ vec4 stateStep()
         s += r * xn * (1.0 - xn);
     }
     float nx = clamp((1.0 - eps) * fx + eps * 0.25 * s, 0.0, 1.0);
-    return vec4(nx, mix(c.g, abs(nx - x), 0.3), 0.0, 1.0);
+    // The picture shows the state averaged over about five steps (b).  The logistic maps run at r = 3.3 .. 3.99,
+    // where a cell alternates between two values from one step to the next: shown as it is, the whole lattice
+    // flickered at half the frame rate (78 flicker frames in 10 s on the catalogue bench, 03.12.2026).
+    return vec4(nx, mix(c.g, abs(nx - x), 0.3), mix(c.b, nx, 0.2), 1.0);
 }
 void main()
 {
@@ -55,7 +58,7 @@ void main()
     vec2 cc = stView(p, zoom);
     vec4 s = stLin(cc);
     vec3 ph = phAt(cc, 0.8);
-    vec3 col = ph * (0.15 + 1.2 * s.r) * (0.8 + 0.5 * s.g * 4.0);
-    col += imgPalette(0.2 + 0.5 * s.r) * s.g * 0.8;
+    vec3 col = ph * (0.15 + 1.2 * s.b) * (0.8 + 0.5 * s.g * 4.0);
+    col += imgPalette(0.2 + 0.5 * s.b) * s.g * 0.8;
     finish(col);
 }

@@ -206,7 +206,8 @@ void main()
     // Facet edges catch the light: without them a shard is a smooth blob and the
     // shell reads as a cloud rather than as broken glass.
     col += hue2rgb( fract( hueBase + 0.30 + 0.25 * vSeed ) ) * f
-           * ( 0.25 + 0.8 * glowP ) * ( 0.4 + 1.2 * audioKick );
+           // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+           * ( 0.25 + 0.8 * glowP ) * ( 0.4 + 0.48 * audioKick );
 
     col += vec3( 0.10, 0.12, 0.18 ) * audioAmbient;
     col *= 1.0 + 0.22 * audioBeat + 0.14 * audioSubBass;

@@ -66,10 +66,12 @@ void main()
     vec3 photo = img( photo_uv );
 
     vec3 col = vCol * ( 0.6 + 0.4 * photo ) * ( 0.42 + 0.68 * diff );
-    col += vec3( 0.95, 0.95, 1.0 ) * min( spec * ( 1.0 + 3.0 * audioKick ), 1.4 );
+    // (03.12.2026: the kick at 0.8 on the specular and 0.08 on the colour, from 3.0 and 0.3 -- the whole body
+    // went white in the frame of a hit; the catalogue bench counted it in a dozen of these scenes)
+    col += vec3( 0.95, 0.95, 1.0 ) * min( spec * ( 1.0 + 0.8 * audioKick ), 1.4 );
     col += vec3( 1.0, 0.45, 0.1 ) * min( vBasaltGlow * 2.2, 2.6 );
     col *= ( 0.85 + 0.35 * audioSwell );
-    col += vCol * ( audioKick * 0.3 );
+    col += vCol * ( audioKick * 0.08 );
 
     // Cooling haze over the far terraces: the causeway now runs all the way
     // to the top of the frame, and without it the distance reads as a flat

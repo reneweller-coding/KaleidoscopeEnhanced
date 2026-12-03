@@ -695,7 +695,9 @@ vec4 stateStep()
         z2 += 4.0 * beta; // four burning configurations a step: the same in the end
     else if ( feed )
         z2 += beta;
-    float glow = fire > 0.5 ? 1.0 : c.g * 0.96;
+    // (a toppling cell glows up over a few steps: lit at once, an avalanche lit half the mandala in one frame --
+    // the catalogue bench, 03.12.2026)
+    float glow = fire > 0.5 ? mix( c.g, 1.0, 0.3 ) : c.g * 0.96;
     return vec4( z2, glow, max( c.b, fire > 0.5 ? 1.0 : 0.0 ), 1.0 );
 }
 

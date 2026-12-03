@@ -143,12 +143,14 @@ void main()
     }
     // The fell line and the beater: a flash on the kick.
     col += imgPalette( hue * 0.159 + 0.9 ) * smoothstep( 0.01, 0.0, abs( p.y - fell_y ) ) * in_warp
-           * ( 0.3 + 1.5 * audioKick );
+           // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+           * ( 0.3 + 0.6 * audioKick );
     // The shuttle: a bright bobbin crossing at the fell on the clock.
     float sx = ( shuttle_t * 2.0 - 1.0 ) * span * 0.5 * ( mod( floor( rows_done ), 2.0 ) * 2.0 - 1.0 );
     float shuttle = smoothstep( 0.05, 0.03, abs( p.x - sx ) ) * smoothstep( 0.02, 0.012, abs( p.y - fell_y - 0.02 ) );
     col = mix( col, vec3( 0.9, 0.75, 0.45 ) * lamp, shuttle );
-    col += vec3( 1.0 ) * shuttle * clamp( audioHigh * 2.0, 0.0, 1.0 ) * 0.6;
+    // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+    col += vec3( 1.0 ) * shuttle * clamp( audioHigh * 0.8, 0.0, 1.0 ) * 0.6;
     // The weft trailing from the shuttle back to the selvedge.
     float trailing = step( min( sx, -span * 0.5 * ( mod( floor( rows_done ), 2.0 ) * 2.0 - 1.0 ) ), p.x )
                      * step( p.x, max( sx, -span * 0.5 * ( mod( floor( rows_done ), 2.0 ) * 2.0 - 1.0 ) ) );

@@ -116,7 +116,8 @@ void main()
 
     // Harmonic 3D weave undulation
     float weave_offset = sin( z_abs * 0.08 * wv + lane * 1.5 ) * is_warp * 1.6;
-    float kick_undulate = sin( z_abs * 0.12 - time * 6.0 ) * audioKick * 1.4;
+    // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+    float kick_undulate = sin( z_abs * 0.12 - time * 6.0 ) * audioKick * 0.56;
 
     vec3 center_pos = vec3(
         ( is_warp > 0.0 ) ? lane * 1.5 : weave_offset * 1.5,

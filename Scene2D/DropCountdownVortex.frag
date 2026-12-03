@@ -137,7 +137,9 @@ void main()
     col += img( fract( tuv ) ) * 0.18 * ( 1.0 - tension * 0.5 );
 
     // Throat glow with the bass; on the drop the throat floods the picture.
-    float glow = exp( -r / ( 0.12 + 0.3 * drop ) ) * ( 0.5 + 1.4 * audioBass + 2.0 * drop );
+    // (the bass at 0.6, from 1.4: the throat flared with every bass note -- 27 flicker frames on the catalogue
+    // bench, 03.12.2026)
+    float glow = exp( -r / ( 0.12 + 0.3 * drop ) ) * ( 0.5 + 0.6 * audioBass + 2.0 * drop );
     col += hot * glow;
 
     // Depth fog: far rings fade (fog rises with distance, correct sign).

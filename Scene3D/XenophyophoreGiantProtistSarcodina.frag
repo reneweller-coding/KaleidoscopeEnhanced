@@ -65,7 +65,9 @@ void main()
     col += vec3( 0.95, 1.0, 0.9 ) * vBioPulse * core * 2.0;
     col += vCol * edge * 1.6;
     col *= ( 0.85 + 0.35 * audioSwell );
-    col += vCol * ( audioKick * 0.3 );
+    // (03.12.2026: the kick at 0.8 on the specular and 0.08 on the colour, from 3.0 and 0.3 -- the whole body
+    // went white in the frame of a hit; the catalogue bench counted it in a dozen of these scenes)
+    col += vCol * ( audioKick * 0.08 );
 
     // Soft knee compression.  The network is drawn ADDITIVELY with no depth
     // test, and the reticulate mesh crosses itself far more often than the old

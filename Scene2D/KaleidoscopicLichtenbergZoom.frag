@@ -207,8 +207,10 @@ void main()
     // Add high-voltage electric blue/violet arcs & white spark cores. The tint
     // constants exceed 1.0 per channel on their own, so the TINTED vectors are
     // capped -- capping only the scalar glow left them unbounded.
-    vec3 arc_color = glowSat( vec3( 1.1, 1.4, 1.9 ), arc_glow * ( 1.0 + 2.5 * audioKick ), 1.25 );
-    vec3 spark_color = glowSat( vec3( 1.8, 1.8, 2.0 ), core_spark * ( 1.5 + 3.5 * audioKick ), 1.5 );
+    // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+    vec3 arc_color = glowSat( vec3( 1.1, 1.4, 1.9 ), arc_glow * ( 1.0 + 1.0 * audioKick ), 1.25 );
+    // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+    vec3 spark_color = glowSat( vec3( 1.8, 1.8, 2.0 ), core_spark * ( 1.5 + 1.4 * audioKick ), 1.5 );
     col += arc_color + spark_color;
 
     // Ambient discharge haze (on the same exposure gain as the base, since it

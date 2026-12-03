@@ -157,7 +157,8 @@ void main()
     // The star: a glow at the centre, flashing on the kick.
     float sr = length( vec2( p.x, p.y + 0.08 ) );
     col += mix( imgPalette( hue * 0.159 + 0.95 ), vec3( 1.0, 0.95, 0.8 ), 0.6 )
-           * ( exp( -sr * 14.0 ) * ( 1.2 + 1.5 * audioKick ) + exp( -sr * 4.0 ) * ( 0.15 + 0.3 * audioLevel ) );
+           // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+           * ( exp( -sr * 14.0 ) * ( 1.2 + 0.6 * audioKick ) + exp( -sr * 4.0 ) * ( 0.15 + 0.3 * audioLevel ) );
     // Background: faint stars.
     vec2 cell = floor( p * 70.0 );
     vec2 f = fract( p * 70.0 ) - 0.5;

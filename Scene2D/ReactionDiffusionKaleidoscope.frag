@@ -124,7 +124,9 @@ void main()
     float a = texture( texSim, suv ).r;
 
     // Boiling: spectral change contrasts the field harder.
-    float boil = 0.8 + 2.2 * clamp( audioFlux * 4.0, 0.0, 1.0 );
+    // (the reaction's pace on the swell: on the spectral flux the whole pattern boiled up and settled with every
+    // note -- 54 flicker frames on the catalogue bench, 03.12.2026)
+    float boil = 0.8 + 2.2 * clamp( audioSwell, 0.0, 1.0 );
     float body = smoothstep( 0.12, 0.45, b * boil );
 
     // Colour: body from one palette position, membrane (edge) from another,

@@ -9,7 +9,7 @@
  *
  * Knobs: sizeP (the size of the wheels), hueP.
 //@params sizeP
-//@audio audioSwell
+//@audio audioSwell audioAdvance
 //@body
 /**  The angle of a Geneva-driven wheel for a given angle of the driver (the exact drive).
  *
@@ -38,7 +38,10 @@ void main()
     vec2 d = p - cell * s;
     float h = hash21(cell);
     float n = h < 0.5 ? 4.0 : 6.0;
-    float Phi = rhyBar() + h * 3.0;
+    // The driver turns on the music's advance, about a turn in two seconds.  On the bar's phase it started over
+    // at every bar: the wheel's count of steps went back by one, and the photo on it -- not symmetric as the cross
+    // is -- stood a step back in the frame of the wrap (11 jumps in 21 s on the catalogue bench, 03.12.2026).
+    float Phi = 0.25 * sceneTime + 1.6 * audioAdvance + h * 3.0;
     float th = genevaAngle(Phi, n);
     float R = 0.46 * s;
     float r = length(d);

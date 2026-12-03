@@ -591,7 +591,7 @@ void main()
     float k = floor( across / W + 0.5 );
     float v = across - k * W; // -W/2 .. W/2 across the lane
     float hk = fract( sin( k * 12.9898 ) * 43758.5453 );
-    float built = clamp( 0.25 + audioSpectrum[int( mod( 3.0 + 3.0 * ( k + 10.0 ), 30.0 ) )] * 2.0, 0.0, 1.0 );
+    float built = clamp( 0.25 + audioSpectrum[int( mod( 3.0 + 3.0 * ( k + 10.0 ), 30.0 ) )] * 1.5, 0.0, 1.0 );
     float u = along / M + drift * ( hk < 0.5 ? 1.0 : -1.0 ) * 4.0;
     float m = floor( u );
     float f = u - m;
@@ -617,7 +617,9 @@ void main()
         d = abs( v - ( stp - 0.4 ) * 0.6 * W );
     }
     // a motif shows only as far as its lane has built (its own threshold, so they come and go one by one)
-    float show = smoothstep( hm - 0.05, hm + 0.05, built );
+    // (a motif comes in over a quarter of the lane's build, not a twentieth: the spectrum rises in a frame or two, and
+    // a whole lane's motifs stood in the picture at once (the catalogue bench, 03.12.2026))
+    float show = smoothstep( hm - 0.25, hm + 0.25, built );
     float line = exp( -pow( d / 0.004, 2.0 ) ) * show * smoothstep( 0.5 * W, 0.42 * W, abs( v ) );
     vec3  col = famLight( fh, fract( hk * 3.0 ), 0.75 ) * line;
     col += famCol( fh, 0.45 ) * 0.015;

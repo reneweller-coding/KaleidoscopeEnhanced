@@ -21,8 +21,11 @@ void main()
     float par = mod(ci.x + ci.y, 2.0);
     float ph = 6.2831853 * audioPhrasePos;
     float dens = 0.1 + 0.5 * clamp(audioSwell, 0.0, 1.0);
-    float a = smoothstep(-dens, dens + 0.3, sin(ph));
-    float b = smoothstep(-dens, dens + 0.3, -sin(ph));
+    // The two halves of the lattice hand the light over as a sine over the phrase.  Through smoothstep( -dens, dens
+    // + 0.3, sin ) half of all cells went dark and the other half lit within a second at every crossing (11 jumps
+    // in 21 s on the catalogue bench, 03.12.2026); the swell sets how deep the dark half goes.
+    float a = mix(0.5, 0.5 + 0.5 * sin(ph), 0.6 + 0.6 * dens);
+    float b = mix(0.5, 0.5 - 0.5 * sin(ph), 0.6 + 0.6 * dens);
     float lit = par < 0.5 ? a : b;
     vec2 uvp = (fc - 0.5 * resolution) / resolution.y * 0.85 + 0.5;
     vec3 c = imgLod(uvp, 0.4);

@@ -76,7 +76,8 @@ void main()
         float cross_ = gx * gy + gy * gz + gz * gx;                   // where the sets come close
         float fade = exp(-0.1 * t) * smoothstep(0.05, 0.5, t);
         col += (famLight(fh, 0.2, 0.1) * gx + famLight(fh, 0.5, 0.1) * gy + famLight(fh, 0.8, 0.1) * gz
-                + famLight(fh, 0.5, 0.2) * gf * 0.6 + famLight(fh, 0.5, 0.7) * cross_ * flash * 3.0) * fade * 0.065;
+                // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+                + famLight(fh, 0.5, 0.2) * gf * 0.6 + famLight(fh, 0.5, 0.7) * cross_ * flash * 1.2) * fade * 0.065;
         float d = min(min(dx, dy), dz);
         d = min(d, fine > 0.01 ? min(min(ex, ey), ez) : 1e3);
         t += clamp(0.6 * d, 0.015, 0.3);

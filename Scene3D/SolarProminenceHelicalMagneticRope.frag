@@ -100,7 +100,9 @@ void main()
                * min( vFlarePulse * ( flareGlowP > 0.01 ? flareGlowP : 1.4 ) * 2.2, 3.0 );
         col += vCol * edge * 1.5;
         col *= ( 0.85 + 0.35 * audioSwell );
-        col += vCol * ( audioKick * 0.3 );
+        // (03.12.2026: the kick at 0.8 on the specular and 0.08 on the colour, from 3.0 and 0.3 -- the whole body
+        // went white in the frame of a hit; the catalogue bench counted it in a dozen of these scenes)
+        col += vCol * ( audioKick * 0.08 );
     }
 
     // additive pass dim: ribbons render GL_ONE/GL_ONE without depth --

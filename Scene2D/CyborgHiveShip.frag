@@ -337,8 +337,10 @@ void main()
 
         if ( g == 1.0 )
         {
-            float blink = step( 0.5, sin( p.z * 5.0 - time * 10.0 ) + audioSwell );
-            col += hive_color * blink * gp * ( 1.0 + audioKick * 2.0 );
+            float blink = smoothstep( 0.2, 0.8, sin( p.z * 5.0 - time * 10.0 ) + audioSwell ); // (eased: on and off in
+                                                                                               // a frame, 03.12.2026)
+            // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+            col += hive_color * blink * gp * ( 1.0 + audioKick * 0.8 );
         }
 
         // Scanning lasers traversing the walls
