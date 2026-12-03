@@ -248,13 +248,14 @@ void main()
         float snow_blink = pow( sin( snow_rand * 100.0 + t * 4.0 ) * 0.5 + 0.5, 6.0 );
 
         vec3 snow_col = ( snow_rand > 0.97 ) ? vec3( 0.2, 1.0, 0.6 ) : vec3( 0.3, 0.8, 1.0 );
-        col += snow_col * snow_glow * snow_blink * ( 1.0 + audioHigh * 2.5 );
+        col += snow_col * snow_glow * snow_blink * ( 1.0 + audioHigh * 0.9 ); // (from 2.5: the calm bench over the
+                                                                              // SpaceAmbient preset, 03.12.2026)
     }
 
     // Audio-reactive bioluminescent discharge on heavy kicks
     {
-        float gate = smoothstep( 0.5, 0.75, audioKick ); // eases in instead of switching on at the threshold
-                                                         // (02.12.2026: the step read as flicker)
+        float gate = smoothstep( 0.2, 0.9, audioKick ); // eases in instead of switching on at the threshold
+                                                        // (02.12.2026: the step read as flicker)
         // half as strong (02.12.2026: the glow over the dark water was the jump screening's most flagged frame)
         col += vec3( 0.1, 0.7, 1.0 ) * audioKick * 0.25 * exp( -length( uv ) * 2.0 ) * gate;
     }

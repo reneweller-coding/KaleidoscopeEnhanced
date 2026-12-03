@@ -43,6 +43,7 @@ uniform float     time;          ///< Seconds since this activation, plus a roll
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
 uniform float audioLevel;     ///< Overall loudness, 0..1.
+uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioBeat;      ///< Beat envelope, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioSubBass;   ///< Sub-bass band level, 0..1.
@@ -71,7 +72,7 @@ void main()
     float cy = dot( texture( texCaustics, uv + vec2( 0.0, px.y * 3.0 ) ).rgb
                         - texture( texCaustics, uv - vec2( 0.0, px.y * 3.0 ) ).rgb,
                     vec3( 0.33 ) );
-    vec2  refr = vec2( cx, cy ) * ( 0.020 + 0.050 * warpP ) * ( 1.0 + 0.6 * audioSubBass );
+    vec2  refr = vec2( cx, cy ) * ( 0.020 + 0.050 * warpP ) * ( 1.0 + 0.6 * audioSwell );
 
     vec3 floor_col = texture( tex0, uv + refr ).rgb;
 
@@ -119,7 +120,7 @@ void main()
     vec3  water = mix( vec3( 0.16, 0.44, 0.74 ), vec3( 0.40, 0.76, 0.70 ),
                        clamp( audioRolloff, 0.0, 1.0 ) );
     float depth_t = 1.0 - clamp( dot( light, vec3( 0.4 ) ), 0.0, 1.0 );
-    float depth_mix = ( 0.36 + 0.22 * clamp( audioLowMid, 0.0, 1.0 ) ) * depth_t;
+    float depth_mix = ( 0.36 + 0.22 * clamp( audioSwell, 0.0, 1.0 ) ) * depth_t;
     // Vertical depth gradient: the far end of the pool lies deeper.
     depth_mix = clamp( depth_mix + 0.18 * ( 1.0 - uv.y ), 0.0, 0.9 );
     vec3 col = floor_col * mix( vec3( 1.0 ), water, depth_mix );

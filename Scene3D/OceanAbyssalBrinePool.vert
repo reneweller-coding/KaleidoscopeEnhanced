@@ -63,7 +63,7 @@ void main()
 
     // Dense hypersaline internal waves on the brine pool surface
     float internal_wave = sin( grid_uv.x * 12.0 * hlc + t * 2.0 ) * cos( grid_uv.y * 10.0 - t * 1.5 ) * 0.08
-                          * ( 1.0 + audioBass * 0.6 );
+                          * ( 1.0 + audioSwell * 0.6 );
 
     float height = basin_depth + internal_wave;
     vec3  pos = vec3( grid_uv.x * 4.6, height, grid_uv.y * 4.6 );

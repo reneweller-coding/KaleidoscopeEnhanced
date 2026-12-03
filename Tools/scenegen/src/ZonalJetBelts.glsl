@@ -11,7 +11,7 @@
  *
  * Knobs: jetsP (the base number of jets), eddyP (the eddies' strength), freshP (how fast the photo returns), hueP.
 //@params jetsP eddyP freshP
-//@audio audioSwell audioKick audioSectionId audioSectionAge
+//@audio audioSwell audioKick audioSectionId audioSectionAge audioSectionPrev
 //@state 384 216 120 32
 //@body
 /**  The belts' velocity: zonal jets plus chains of vortices between them, drifting with the jets.
@@ -45,8 +45,10 @@ vec4 stateStep()
     if (stateFrame < 0.5) return vec4(0.0, 0.0, 0.0, 1.0);
     vec2 x = (vec2(stCell()) + 0.5) / stateRes.y;
     float s = floor(3.0 * clamp(jetsP, 0.0, 0.999)) + max(audioSectionId, 0.0);
-    float nNow = 3.0 + mod(s, 3.0), nBefore = 3.0 + mod(s + 2.0, 3.0);
-    float w = audioSectionId < 0.5 ? 1.0 : smoothstep(0.0, 4.0, audioSectionAge);
+    // The section before is audioSectionPrev: the ids are slots of the analyser's store, not a count, so "the id
+    // minus one" was another look than the one on screen and the picture jumped at the change (03.12.2026).
+    float nNow = 3.0 + mod(s, 3.0), nBefore = 3.0 + mod(s - max(audioSectionId, 0.0) + max(audioSectionPrev, 0.0), 3.0);
+    float w = smoothstep(0.0, 4.0, audioSectionAge);
     float speed = 0.0012 * stateRes.y;
     return stCarry(mix(belts(x, nBefore), belts(x, nNow), w) * speed, 0.0006 + 0.003 * clamp(freshP, 0.0, 1.0));
 }

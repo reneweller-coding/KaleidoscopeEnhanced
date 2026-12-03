@@ -123,7 +123,7 @@ void main()
         amp *= 0.5;
     }
 
-    float ejecta_dist = r + turb * 0.12 * ( 0.8 + 0.5 * audioBass );
+    float ejecta_dist = r + turb * 0.12 * ( 0.8 + 0.5 * audioSwell );
 
     // Core radioactive engine (thermal glow)
     float core_radius = 0.15 * ( coreP > 0.01 ? coreP : 1.0 ) * ( 1.0 + 0.3 * audioSubBass );

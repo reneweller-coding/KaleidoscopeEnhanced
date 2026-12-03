@@ -86,7 +86,7 @@ void main()
     float h = lum( suv );
     // Bass lifts the whole sheet, the kick punches it: the relief breathes with
     // the low end rather than only with the picture.
-    float amp = clamp( reliefP, 0.0, 3.0 ) * ( 0.55 + 0.55 * audioSubBass + 0.5 * audioKick );
+    float amp = clamp( reliefP, 0.0, 3.0 ) * ( 0.55 + 1.0 * audioSwell );
     float y = ( h - 0.45 ) * amp;
 
     // Two texels, not one: an 8-bit source quantises smaller differences into

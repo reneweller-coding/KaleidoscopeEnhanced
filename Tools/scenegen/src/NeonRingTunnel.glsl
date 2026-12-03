@@ -47,7 +47,11 @@ void main()
         float fade = smoothstep(0.03, 0.25, r);
         float w = (0.004 + 0.008 * clamp(thickP, 0.0, 1.0)) * (r + 0.1);
         vec3 ph = imgLod(vec2(ri * 0.213, ri * 0.117) + 0.5, 5.0);
-        vec3 nc = hsv2rgb(vec3(fract((satOf(ph) > 0.2 ? hue_of(ph) : hueP * 0.159) + ri * 0.13), 0.85, 1.0));
+        // The photo's hue where the photo has one, the knob's where it is grey -- mixed as colours over a band of
+        // the saturation.  Chosen by `satOf( ph ) > 0.2` the colour flipped in one frame when a photo's cross-fade
+        // carried the sample across the threshold (the calm bench, 03.12.2026; TextureSpillBloom had the same).
+        vec3 nc = mix(hsv2rgb(vec3(fract(hueP * 0.159 + ri * 0.13), 0.85, 1.0)),
+                      hsv2rgb(vec3(fract(hue_of(ph) + ri * 0.13), 0.85, 1.0)), smoothstep(0.12, 0.28, satOf(ph)));
         float flare = 1.0 + 1.2 * kick * exp(-pow((u - (ri + 0.5) * sp) * 3.0, 2.0));
         col += mix(nc, vec3(1.0), 0.5) * exp(-ds * ds / (w * w)) * 1.4 * flare * fade;
         col += nc * exp(-ds / (w * 5.0)) * 0.35 * (0.6 + 0.8 * swell) * flare * fade;

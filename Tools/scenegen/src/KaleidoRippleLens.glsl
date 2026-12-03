@@ -12,7 +12,7 @@
  *
  * Knobs: sidesP (the rosette's symmetry), depthP (the water's depth: how strongly it bends), hueP.
 //@params sidesP depthP
-//@audio audioOnset audioBass
+//@audio audioOnset audioBass audioSwell
 //@body
 /**  The dihedral fold: a direction folded into one mirror sector of the given count.
  *
@@ -50,8 +50,8 @@ void main()
     float sides = floor(6.0 + 4.0 * clamp(sidesP, 0.0, 1.0));
     float depth = 0.05 + 0.1 * clamp(depthP, 0.0, 1.0);
     float run = 0.6 * sceneTime + 2.5 * audioAdvance;
-    float ring = 0.015 + 0.05 * clamp(audioOnset, 0.0, 1.0);
-    float swell = 0.02 + 0.05 * clamp(audioBass, 0.0, 1.0);
+    float ring = 0.015 + 0.05 * clamp(audioSwell, 0.0, 1.0);
+    float swell = 0.02 + 0.05 * clamp(audioSwell, 0.0, 1.0);
     // the water's slope: rings from three points and a broad swell
     vec2 g = swell * vec2(cos(2.1 * p.x + 0.4 * run), 0.7 * cos(1.7 * p.y - 0.3 * run + 1.0)) * 2.0;
     vec3 glint = vec3(0.0);

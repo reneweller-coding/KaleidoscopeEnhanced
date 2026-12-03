@@ -10,7 +10,7 @@
  *
  * Knobs: sizeP (the lenses' size), pullP (the base pull), photoP (photo share), hueP.
 //@params sizeP pullP photoP
-//@audio audioBass
+//@audio audioBass audioSwell
 //@body
 void main()
 {
@@ -18,7 +18,7 @@ void main()
     vec2 drift = 0.04 * vec2(sin(0.014 * sceneTime + 0.01 * audioAdvance), cos(0.011 * sceneTime));
     vec2 uv = p * 0.5 + 0.5 + drift;
     float R = 0.35 + 0.35 * clamp(sizeP, 0.0, 1.0);
-    float pull = (0.01 + 0.025 * clamp(pullP, 0.0, 1.0)) * (0.5 + 1.2 * clamp(audioBass, 0.0, 1.0));
+    float pull = (0.01 + 0.025 * clamp(pullP, 0.0, 1.0)) * (0.5 + 1.2 * clamp(audioSwell, 0.0, 1.0));
     // the grain's direction: the structure tensor, smoothed over a neighbourhood
     vec3 J = vec3(0.0);
     for (int k = 0; k < 5; ++k) {

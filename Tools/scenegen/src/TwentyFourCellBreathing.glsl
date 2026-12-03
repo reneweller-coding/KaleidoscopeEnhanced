@@ -12,7 +12,7 @@
  *
  * Knobs: spinP (the rotation's speed), thickP (the edges' thickness), photoP (photo share), hueP.
 //@params spinP thickP photoP
-//@audio audioKick audioSectionId audioSectionAge
+//@audio audioKick audioSectionId audioSectionAge audioSectionPrev
 //@body
 vec4 gZ = vec4(0.0);       // the hit point on the three-sphere, before folding (for its colour)
 float gVert = 0.0;         // 1 where the corner balls are nearer than the edges
@@ -88,8 +88,10 @@ void main()
     float rad = 0.03 + 0.03 * clamp(thickP, 0.0, 1.0);
     // the corner: the 24-cell's (on all mirrors but the first) or its dual's (all but the last), gliding by section
     float k = max(audioSectionId, 0.0);
-    float now = mod(k, 2.0), before = 1.0 - now;
-    float m = audioSectionId < 0.5 ? 1.0 : smoothstep(0.0, 4.0, audioSectionAge);
+    // The section before is audioSectionPrev: the ids are slots of the analyser's store, not a count, so "the id
+    // minus one" was another look than the one on screen and the picture jumped at the change (03.12.2026).
+    float now = mod(k, 2.0), before = mod(max(audioSectionPrev, 0.0), 2.0);
+    float m = smoothstep(0.0, 4.0, audioSectionAge);
     float tm = mix(before, now, m);
     vec4 v = normalize(mix(vec4(0.7071068, 0.7071068, 0.0, 0.0), vec4(1.0, 0.0, 0.0, 0.0), tm));
     // the eye circles the projection slowly

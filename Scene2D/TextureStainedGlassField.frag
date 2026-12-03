@@ -426,10 +426,13 @@ void main()
     // The piece's colour: the photo at the piece's centre, made into deep glass.
     vec2 cuv = ( gi + c1 ) / sc * 0.7 + 0.5;
     vec3 ph = imgLod( cuv, 4.0 );
-    vec3 glass = hsv2rgb(
-        vec3( fract( ( satOf( ph ) > 0.15 ? hueOf( ph ) : fract( hueP * 0.159 + hash21( id ) * 0.6 ) )
-                     + 0.3 * ( hash21( id + 4.0 ) - 0.5 ) ),
-              0.75 + 0.2 * clamp( saturateP, 0.0, 1.0 ), 1.0 ) );
+    // The photo's hue where the photo has one, the knob's where it is grey -- mixed as colours over a band of
+    // the saturation.  Chosen by `satOf( ph ) > 0.2` the colour flipped in one frame when a photo's cross-fade
+    // carried the sample across the threshold (the calm bench, 03.12.2026; TextureSpillBloom had the same).
+    float ho = 0.3 * ( hash21( id + 4.0 ) - 0.5 );
+    vec2  sv = vec2( 0.75 + 0.2 * clamp( saturateP, 0.0, 1.0 ), 1.0 );
+    vec3  glass = mix( hsv2rgb( vec3( fract( hueP * 0.159 + hash21( id ) * 0.6 + ho ), sv ) ),
+                       hsv2rgb( vec3( fract( hueOf( ph ) + ho ), sv ) ), smoothstep( 0.08, 0.22, satOf( ph ) ) );
     glass = mix( glass, glass * glass, 0.5 * clamp( saturateP, 0.0, 1.0 ) );
     glass *= 0.6 + 0.6 * luma( ph );
     // Backlight: drifting brightness waves, warm or cool.

@@ -11,7 +11,7 @@
  *  shifts, hyper-velocity star streaks, and explosive accretion corona bursts on audio transients.
  *
  *    audioAdvance -> accelerates warp tunnel velocity & streak velocity
- *    audioSubBass -> expands gravitational lensing ring & singularity radius
+ *    audioSwell   -> expands gravitational lensing ring & singularity radius (slowly)
  *    audioKick    -> flashes relativistic shockwave accretion flares
  *    audioHigh    -> sparks quantum particle emissions & blue Doppler shift
  *
@@ -147,7 +147,10 @@ void main()
     float a = atan( uv.y, uv.x );
 
     // Relativistic gravitational light bending around event horizon
-    float rs = 0.28 * lns * ( 1.0 + 0.3 * audioSubBass ); // Schwarzschild radius
+    // The horizon grows with the slow swell.  On the sub-bass (and the lensing below on the bass) the whole lens
+    // -- every pixel's deflection -- moved within a frame of each low note (the calm bench over the SpaceAmbient
+    // preset, 03.12.2026: 19 flickering frames in 22 s; geometry follows the slow swell only).
+    float rs = 0.28 * lns * ( 1.0 + 0.3 * audioSwell ); // Schwarzschild radius
     float deflection = rs / max( r - rs * 0.5, 0.01 );
 
     // Warped radius
@@ -178,17 +181,17 @@ void main()
                                  0.22 );
     doppler_col = mix( doppler_col, vec3( 0.9, 0.4, 1.0 ), sin( tunnel_z * 0.2 ) * 0.5 + 0.5 );
 
-    vec3 col = doppler_col * streak_glow * ( 0.8 + audioHigh * 1.2 );
+    vec3 col = doppler_col * streak_glow * ( 0.9 + audioHigh * 0.5 );
 
     // Accretion disk photon sphere ring
     float ring_dist = abs( r - rs * 1.4 );
-    float photon_ring = ( 0.004 / ( ring_dist * ring_dist + 0.0003 ) ) * ( 1.0 + audioKick * 2.0 );
+    float photon_ring = ( 0.004 / ( ring_dist * ring_dist + 0.0003 ) ) * ( 1.0 + audioKick * 0.6 );
     vec3  ring_col = palTint(
         mix( vec3( 1.0, 0.9, 0.4 ), vec3( 0.2, 1.0, 0.8 ), sin( a * 4.0 + time * 3.0 ) * 0.5 + 0.5 ), 0.20, 0.22 );
     col += ring_col * photon_ring;
 
     // Gravitational lensing photo mapping
-    vec2 lens_uv = st + ( uv / max( r, 0.01 ) ) * deflection * 0.08 * ( 1.0 + audioBass );
+    vec2 lens_uv = st + ( uv / max( r, 0.01 ) ) * deflection * 0.08 * ( 1.0 + 0.6 * audioSwell );
     vec3 photo = img( clamp( lens_uv, 0.0, 1.0 ) );
     col += photo * ( 0.4 + 0.4 * audioLevel ) * exp( -r * 0.6 );
 
@@ -198,9 +201,12 @@ void main()
 
     // Relativistic warp pulse on heavy kicks
     {
-        float gate = smoothstep( 0.55, 0.8, audioKick ); // eases in instead of switching on at the threshold
-                                                         // (02.12.2026: the step read as flicker)
-        float pulse = exp( -abs( r - fract( time * 2.0 ) ) * 6.0 ) * audioKick * 1.5 * gate;
+        // The ring's light goes by the square of the kick (03.12.2026).  A gate over the kick (smoothstep 0.55 .. 0.8)
+        // opened within one frame of the envelope's rise, and the ring -- a glow as wide as half the frame -- stood
+        // in the picture or was gone from one frame to the next: 26 flickering frames in 78 s on the calm bench.
+        float ring_ph = fract( time * 2.0 );
+        float ring_w = smoothstep( 0.0, 0.2, ring_ph ) * ( 1.0 - smoothstep( 0.75, 1.0, ring_ph ) );
+        float pulse = exp( -abs( r - ring_ph ) * 6.0 ) * audioKick * audioKick * 0.4 * ring_w;
         col += vec3( 0.8, 0.95, 1.0 ) * pulse;
     }
 

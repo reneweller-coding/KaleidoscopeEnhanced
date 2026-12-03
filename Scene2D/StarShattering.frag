@@ -248,7 +248,9 @@ void main()
                           * shatter_zone;
 
         vec3 surface_col = mix( star_color * ( 0.5 + surface * 0.5 ), dark_plasma, crack * 0.8 );
-        surface_col += star_color * explosion * audioKick * 5.0 * sp;
+        // (the kick at 1.2 here and 1.5 in the stream below, from 5.0: a band across the whole star stood white in
+        // the frame of a hit -- the calm bench over the SpaceAmbient preset, 03.12.2026)
+        surface_col += star_color * explosion * audioKick * 1.2 * sp;
 
         // Limb darkening
         float limb = smoothstep( star_rad, star_rad - 0.1, star_distorted );
@@ -294,7 +296,7 @@ void main()
             float core = smoothstep( stream_width, 0.0, actual_dist_from_stream ) * plasma_noise;
 
             vec3 stream_col = star_color * core * ( 1.0 + heat * 5.0 ) * gp;
-            stream_col *= ( 1.0 + pulse * audioKick * 5.0 * sp );
+            stream_col *= ( 1.0 + pulse * audioKick * 1.5 * sp );
 
             col += stream_col * ( 1.0 + audioSwell );
         }

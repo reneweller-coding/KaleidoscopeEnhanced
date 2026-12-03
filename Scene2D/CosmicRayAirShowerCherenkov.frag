@@ -133,7 +133,7 @@ void main()
 
     // Lateral particle spread (Greisen function profile: widens towards bottom)
     float altitude = clamp( shower_y + 0.6, 0.01, 1.2 );
-    float lateral_spread = pow( 1.2 - altitude, 1.5 ) * ( 0.45 * csc + 0.2 * audioBass );
+    float lateral_spread = pow( 1.2 - altitude, 1.5 ) * ( 0.45 * csc + 0.2 * audioSwell );
 
     // Lateral distance from shower core
     float dist_to_core = abs( shower_x ) / max( lateral_spread, 0.01 );

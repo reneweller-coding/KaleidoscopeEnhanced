@@ -120,7 +120,7 @@ void main()
     // Sub-bass widens the funnel throat by dilating the radial coordinate the
     // dipole mapping is built from -- the -t*3.0 plunge term stays untouched
     // so the flight phase is never remapped.
-    float rf = max( 0.01, r / ( 1.0 + 0.35 * audioSubBass ) );
+    float rf = max( 0.01, r / ( 1.0 + 0.35 * audioSwell ) );
     float z_funnel = ( 1.0 / pow( rf, pnch ) ) * 0.4 - t * 3.0;
 
     // Helical magnetic field line twisting; tonal brightness thickens the

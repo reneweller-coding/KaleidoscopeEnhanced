@@ -42,7 +42,7 @@ void main()
     float spin = time * 0.12 + audioAdvance * 0.30;
     n.xz = mat2( cos( spin ), -sin( spin ), sin( spin ), cos( spin ) ) * n.xz;
 
-    float R = 13.0 * ( 1.0 + 0.05 * audioBass + 0.03 * audioSwell );
+    float R = 13.0 * ( 1.0 + 0.05 * audioSwell + 0.03 * audioSwell );
     vec3  world = n * R + vec3( 0.0, 0.0, 32.0 );
 
     // The camera bobs gently around the equator plane.

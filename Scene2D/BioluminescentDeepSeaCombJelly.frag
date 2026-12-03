@@ -99,8 +99,8 @@ void main()
     float a = atan( uv.y, uv.x );
 
     // Oval body envelope with audio respiration
-    float jelly_r = ( 0.33 + 0.06 * sin( audioSwell * 2.5 ) + 0.04 * audioSubBass ); // 0.65 was LARGER than the frame
-                                                                                     // half-height
+    float jelly_r = ( 0.33 + 0.06 * sin( audioSwell * 2.5 ) + 0.04 * audioSwell ); // 0.65 was LARGER than the frame
+                                                                                   // half-height
     vec2  p_oval = uv * vec2( 1.0, 0.75 );
     float d_body = abs( length( p_oval ) - jelly_r );
 

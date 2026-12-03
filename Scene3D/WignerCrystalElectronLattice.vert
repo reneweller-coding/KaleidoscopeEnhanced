@@ -98,7 +98,7 @@ void main()
     vPhononAmp = phonon_wave * 0.5 + 0.5;
 
     // Quantum zero-point jitter
-    float jit_str = ( jitterP > 0.001 ? jitterP : 0.02 ) * ( 1.0 + 2.0 * audioKick );
+    float jit_str = ( jitterP > 0.001 ? jitterP : 0.02 ) * ( 1.0 + 1.0 * audioSwell );
     vec3  jitter = ( seed - 0.5 ) * jit_str;
 
     float z = phonon_wave * 0.25 * ( 1.0 + 0.5 * audioSwell );
@@ -108,7 +108,7 @@ void main()
 
     // Controlled Point Size (Rule V8c: Cap 10-16 px for 60k points)
     // sprite sweep 2026-08-22: measured luma 0.049, area x2.9
-    gl_PointSize = ( clamp( 18.6 + audioKick * 1.0, 4.0, 27.0 ) ) * PointScale;
+    gl_PointSize = ( clamp( 18.6 + audioSwell * 1.0, 4.0, 27.0 ) ) * PointScale;
 
     // Camera Transform (V3). Tilt FIRST, about the lattice centre -- the
     // old tilt-after-dolly shifted the structure down by 4.8*sin(0.55)

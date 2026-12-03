@@ -13,7 +13,7 @@
  *
  * Knobs: foldP (the first symmetry), waveP (the wavelength), depthP (how strongly the surface refracts), hueP.
 //@params foldP waveP depthP
-//@audio audioBass audioKick audioBarPhase audioSectionId audioSectionAge
+//@audio audioBass audioKick audioBarPhase audioSectionId audioSectionAge audioSectionPrev
 //@body
 /**  The surface height of a quasipattern of n plane waves at a point.
  *
@@ -49,8 +49,10 @@ void main()
     vec2 p = screenP();
     float k = 6.2831853 / (0.045 + 0.05 * clamp(waveP, 0.0, 1.0));
     float k0 = floor(clamp(foldP, 0.0, 0.999) * 3.0) + max(audioSectionId, 0.0);
-    float nNow = foldOf(k0), nBefore = foldOf(k0 + 2.0);
-    float m = audioSectionId < 0.5 ? 1.0 : smoothstep(0.0, 4.0, audioSectionAge);
+    // The section before is audioSectionPrev: the ids are slots of the analyser's store, not a count, so "the id
+    // minus one" was another look than the one on screen and the picture jumped at the change (03.12.2026).
+    float nNow = foldOf(k0), nBefore = foldOf(k0 - max(audioSectionId, 0.0) + max(audioSectionPrev, 0.0));
+    float m = smoothstep(0.0, 4.0, audioSectionAge);
     float amp = (0.5 + 0.8 * clamp(audioBass, 0.0, 1.0)) * sin(6.2831853 * 2.0 * audioBarPhase + 0.7);
     float e = 0.002;
     vec3 h = vec3(0.0);                                        // height and its two slopes

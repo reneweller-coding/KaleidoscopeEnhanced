@@ -190,7 +190,7 @@ void main()
         // self-normalises to any mix.  Bounded well away from collapsing the
         // tube to zero.
         float mp = clamp( audioMidRel - 1.0, -0.8, 1.2 );
-        float tube = ( 0.5 + 1.1 * r2 ) * ( 1.0 + 0.35 * audioBass + 0.30 * mp )
+        float tube = ( 0.5 + 1.1 * r2 ) * ( 1.0 + 0.35 * audioSwell + 0.30 * mp )
                      * ( outer ? 1.9 : 1.0 );
 
         float a2 = r3 * 6.2831853;

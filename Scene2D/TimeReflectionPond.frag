@@ -9,13 +9,13 @@
  *  a time reflection: when the medium changes abruptly in time (the drop), every wave reverses, its outgoing rings
  *  running back to their sources.
  *
- *  The reversal is a smooth change of the phase velocity sign over the drop envelope (the waves slow, stop, run
- *  back), so it is continuous; the drop is the one cut the rules allow.  Sources ring on the scene clock; the swell
- *  is the wave amplitude; the treble the glints.  Camera still.
+ *  The reversal is a smooth change of the phase velocity sign (the waves slow, stop, run back) on the scene's own
+ *  clock, over twelve seconds once in 48; the drop tints the pond.  Sources ring on the scene clock; the swell is
+ *  the wave amplitude; the treble the glints.  Camera still.
  *
  *  Audio Reactivity:
  *    sceneAdvance -> wave propagation (continuous)
- *    audioDrop    -> time reversal (the drop)
+ *    audioDrop    -> the pond's tint for its moment (light)
  *    audioSwell   -> amplitude (slow)
  *    audioHigh    -> glints (light)
  *    audioLevel   -> brightness
@@ -117,8 +117,13 @@ void main()
     // We integrate nothing: the wave phase uses an effective time built
     // from the clock and a reversal term that is a smooth pulse.
     float clock = sceneAdvance * 0.6 + sceneTime * 0.12;
-    float reversal = sin( clamp( drop, 0.0, 1.0 ) * 3.14159 ); // 0 -> 1 -> 0 over the drop
-    float t_eff = clock - reversal * 2.2;                      // the waves run back while it rises
+    // The reversal comes on the scene's own clock, once in 48 s and over twelve of them.  Until 03.12.2026 it was
+    // sin( pi * audioDrop ): the drop's envelope rises in a seventh of a second and fires on ordinary accents too,
+    // so the whole pond's waves ran back two wavelengths within four frames and forward again -- 28 flickering
+    // frames in 78 s on the calm bench.  The drop keeps the tint (light).
+    float rev_cyc = fract( sceneTime / 48.0 );
+    float reversal = pow( sin( 3.14159 * smoothstep( 0.0, 0.25, rev_cyc ) ), 2.0 ); // 0 -> 1 -> 0, then rest
+    float t_eff = clock - reversal * 2.2;                                           // the waves run back while it rises
 
     // Height field: rings from sources, each with its own age since its
     // last ring (periodic on the clock), damped with distance.
@@ -152,7 +157,7 @@ void main()
     // Caustics: the floor brightens where the surface focuses light.
     col += floor_col * clamp( -h * 40.0, 0.0, 1.0 ) * 0.5;
     // The reversal tints the whole pond for its moment.
-    col = mix( col, col * imgPalette( hue * 0.159 + 0.9 ) * 1.6, reversal * 0.35 );
+    col = mix( col, col * imgPalette( hue * 0.159 + 0.9 ) * 1.6, reversal * 0.35 + 0.12 * drop );
     // The sources: round pebbles where the rings begin.
     for ( int i = 0; i < 7; ++i )
     {

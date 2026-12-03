@@ -40,7 +40,7 @@ void main()
     float x = ( u - 0.5 ) * 240.0;
     float z = 2.0 + w * 200.0;
 
-    float sea = 1.0 + 1.6 * audioBass + 0.8 * audioSwell;
+    float sea = 1.0 + 1.6 * audioSwell;
 
     // Three wave trains (phase carries the music's advance).
     float t1 = time * 0.9 + audioAdvance * 1.2;
@@ -54,7 +54,7 @@ void main()
 
     // Kick ring rolling outward from the moon's reflection point.
     float d = length( vec2( x, z - 90.0 ) );
-    h += sin( d * 0.35 - time * 6.0 ) * exp( -d * 0.03 ) * 2.2 * audioKick;
+    h += sin( d * 0.35 - time * 6.0 ) * exp( -d * 0.03 ) * 0.8 * audioSwell;
 
     vec3 vp = vec3( x, h - 7.0, z );
     vp.x -= eyeOff;

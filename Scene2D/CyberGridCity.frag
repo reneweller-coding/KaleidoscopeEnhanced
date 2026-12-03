@@ -327,8 +327,8 @@ void main()
 
     // Audio-reactive lightning strike flash
     {
-        float gate = smoothstep( 0.55, 0.8, audioKick ); // eases in instead of switching on at the threshold
-                                                         // (02.12.2026: the step read as flicker)
+        float gate = smoothstep( 0.2, 0.9, audioKick ); // eases in instead of switching on at the threshold
+                                                        // (02.12.2026: the step read as flicker)
         // Full-frame flash: budget caps whole-frame brightness at 3 Hz.
         // A 20 Hz re-roll strobed for as long as the kick decayed.
         // the draw fades into the next one over the interval instead of switching in a frame (the jump screening of

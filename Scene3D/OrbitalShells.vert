@@ -59,7 +59,7 @@ void main()
         // ---- Nucleus: a dense warm core, breathing with the sub-bass.
         float th = r2 * 6.2831853;
         float ph = acos( 2.0 * r3 - 1.0 );
-        float R = ( 1.2 + 1.6 * r4 * r4 ) * ( 1.0 + 0.30 * audioSubBass );
+        float R = ( 1.2 + 1.6 * r4 * r4 ) * ( 1.0 + 0.30 * audioSwell );
         world = vec3( sin( ph ) * cos( th ), cos( ph ), sin( ph ) * sin( th ) ) * R;
         col = vec3( 1.0, 0.72, 0.30 ) * ( 1.1 + 0.8 * audioSubBass );
     }

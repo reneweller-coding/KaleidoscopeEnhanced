@@ -13,7 +13,7 @@
  * Knobs: foldP (the kaleidoscope's sides), waveP (the waves' base height), hueP.  Distinct from LiquidMetal, which
  * shows flowing metal.
 //@params foldP waveP
-//@audio audioBass audioOnset
+//@audio audioBass audioOnset audioSwell
 //@body
 /**  The pool's wave height and its slope at a point.
  *
@@ -48,8 +48,8 @@ void main()
     vec2 p = screenP();
     float fh = famHue();
     float sides = floor(5.0 + 4.0 * clamp(foldP, 0.0, 1.0));
-    float base = (0.05 + 0.08 * clamp(waveP, 0.0, 1.0)) * (0.5 + 1.0 * clamp(audioBass, 0.0, 1.0));
-    float ring = 0.02 + 0.06 * clamp(audioOnset, 0.0, 1.0);
+    float base = (0.05 + 0.08 * clamp(waveP, 0.0, 1.0)) * (0.5 + 1.0 * clamp(audioSwell, 0.0, 1.0));
+    float ring = 0.02 + 0.06 * clamp(audioSwell, 0.0, 1.0);
     float run = 0.5 * sceneTime + 2.0 * audioAdvance;
     float turn = 0.03 * sceneTime + 0.15 * audioAdvance;
     // the eye above the pool, looking down at a slant

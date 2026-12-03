@@ -178,7 +178,7 @@ void main()
     {
         vec2  vc = 0.22 * vec2( sin( time * 0.07 ), cos( time * 0.053 ) );
         vec2  vd = p - vc;
-        float va = ( 0.40 * audioBass + 0.18 * audioSwell ) * swirl
+        float va = ( 0.45 * audioSwell ) * swirl
                    * exp( -length( vd ) * 2.2 );
         p = vc + rot( va ) * vd;
     }
@@ -189,7 +189,7 @@ void main()
                      fbm( p * 1.8 + vec2( 4.7, t * 1.13 ) ) );
     vec2  w2 = vec2( fbm( p * 3.1 + 2.2 * w1 + vec2( 1.9, -t * 0.7 ) ),
                      fbm( p * 3.1 + 2.2 * w1 + vec2( 6.4, t * 0.5 ) ) );
-    vec2  wp = p + ( w2 - 0.5 ) * ( 0.34 + 0.20 * audioSwell + 0.12 * audioBass ) * swirl;
+    vec2  wp = p + ( w2 - 0.5 ) * ( 0.34 + 0.20 * audioSwell + 0.12 * audioSwell ) * swirl;
 
     // Ink density: sum of plumes, each a vertical column that sinks from the
     // top and widens with depth (classic ink-drop look).  EVERY PLUME HAS

@@ -107,7 +107,7 @@ vec2 superfluidField( vec2 p, float t, float nVortices, out float minCoreDist )
         // Sub-bass swells the orbit RADIUS only, never the orbit angle: the
         // condensate cloud breathes wider on drones while each core keeps
         // travelling along its own continuous t-driven phase.
-        float r_orbit = ( 0.45 + 0.2 * sin( t * 0.5 + kf * 1.5 ) ) * ( 1.0 + 0.35 * audioSubBass );
+        float r_orbit = ( 0.45 + 0.2 * sin( t * 0.5 + kf * 1.5 ) ) * ( 1.0 + 0.35 * audioSwell );
         vec2  v_core = vec2( cos( a_orbit ), sin( a_orbit ) ) * r_orbit;
 
         vec2  diff = p - v_core;

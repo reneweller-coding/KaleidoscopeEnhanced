@@ -97,7 +97,7 @@ void main()
     // Center coordinate for meditating Buddhabrot: center around c = (-0.5, 0.0)
     // Rotate 90 degrees so Buddha sits upright
     vec2 c = vec2( -uv.y * 1.6 - 0.45, uv.x * 1.6 );
-    c /= ( 1.0 + 0.15 * sin( audioSwell * 2.5 ) + 0.1 * audioSubBass );
+    c /= ( 1.0 + 0.15 * sin( audioSwell * 2.5 ) + 0.1 * audioSwell );
 
     // Multi-spectral orbit density sampling across 3 exposure depths (R, G, B channels)
     vec3 orbit_density = vec3( 0.0 );

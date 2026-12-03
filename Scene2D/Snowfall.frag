@@ -40,6 +40,7 @@ uniform float     time;          ///< Seconds since this activation, plus a roll
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
 uniform float audioLevel;     ///< Overall loudness, 0..1.
+uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioBeat;      ///< Beat envelope, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioHigh;      ///< High band level, 0..1.
@@ -150,7 +151,7 @@ float layer( vec2 uv, float aspect, float cells, float speed, float soft, float 
     // down the frame rather than shifting everything at once.
     float wind = windP
                  * ( 0.35 * sin( audioAdvance * 0.5 + uv.y * 2.2 ) + 0.20 * sin( audioAdvance * 0.9 + uv.y * 5.1 ) )
-                 * ( 0.6 + 0.9 * audioSubBass + 0.5 * audioKick );
+                 * ( 0.6 + 1.0 * audioSwell );
 
     vec2 p = vec2( uv.x * aspect, uv.y );
     // Falling: the phase comes from audioAdvance, so gusts change the drift

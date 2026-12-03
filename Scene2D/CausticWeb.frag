@@ -33,6 +33,7 @@ uniform float sceneTime;        ///< Seconds since this scene was activated.
 uniform float sceneAdvance;     ///< The music's advance since this scene was activated (integrated, never jumps).
 uniform float audioAdvance;     ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                                 ///< backwards).
+uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
 uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
@@ -558,7 +559,7 @@ void main()
     float h = max( audioHarmAdvance, 0.0 );
     float n = 2.0 + mod( floor( h ), 4.0 ), n_next = 2.0 + mod( floor( h ) + 1.0, 4.0 );
     float g = smoothstep( 0.2, 0.8, fract( h ) );
-    float D = ( 0.06 + 0.1 * clamp( audioBass, 0.0, 1.0 ) ) * ( 0.7 + 0.6 * clamp( sharpP, 0.0, 1.0 ) );
+    float D = ( 0.06 + 0.1 * clamp( audioSwell, 0.0, 1.0 ) ) * ( 0.7 + 0.6 * clamp( sharpP, 0.0, 1.0 ) );
     float light = 0.0, cross = 1.0;
     for ( int i = 0; i < 6; ++i )
     {
@@ -577,6 +578,6 @@ void main()
     vec3  tone = imgPalette( 0.15 + 0.3 * lit + 0.03 * audioPhase );
     vec3  col = photo * 0.12 + mix( tone * 1.3, photo * 1.6, 0.35 + 0.5 * clamp( photoP, 0.0, 1.0 ) ) * lit;
     col += mix( tone, vec3( 1.0 ), 0.7 ) * smoothstep( 3.0, 12.0, cross ) * 0.3
-           * ( 0.5 + clamp( audioKick, 0.0, 1.0 ) );
+           * ( 0.6 + 0.6 * clamp( audioKick, 0.0, 1.0 ) );
     finish( col );
 }

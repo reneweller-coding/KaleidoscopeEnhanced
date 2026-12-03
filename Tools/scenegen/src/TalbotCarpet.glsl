@@ -11,7 +11,7 @@
  *
  * Knobs: periodP (grating periods across the frame), slitP (the first slit width), photoP (photo share), hueP.
 //@params periodP slitP photoP
-//@audio audioKick audioSectionId audioSectionAge
+//@audio audioKick audioSectionId audioSectionAge audioSectionPrev
 //@body
 /**  The carpet's complex amplitude: the grating's Fourier series propagated (Fresnel), 25 orders.
  *
@@ -41,8 +41,10 @@ void main()
     float x = p.x * periods;
     float z = abs(p.y) * 1.2 + 0.03 * sceneTime + 0.004 * audioAdvance;
     float k = floor(clamp(slitP, 0.0, 0.999) * 3.0) + max(audioSectionId, 0.0);
-    float wNow = 0.12 + 0.08 * mod(k, 3.0), wBefore = 0.12 + 0.08 * mod(k + 2.0, 3.0);
-    float m = audioSectionId < 0.5 ? 1.0 : smoothstep(0.0, 4.0, audioSectionAge);
+    // The section before is audioSectionPrev: the ids are slots of the analyser's store, not a count, so "the id
+    // minus one" was another look than the one on screen and the picture jumped at the change (03.12.2026).
+    float wNow = 0.12 + 0.08 * mod(k, 3.0), wBefore = 0.12 + 0.08 * mod(k - max(audioSectionId, 0.0) + max(audioSectionPrev, 0.0), 3.0);
+    float m = smoothstep(0.0, 4.0, audioSectionAge);
     vec2 a = mix(carpet(x, z, wBefore), carpet(x, z, wNow), m);
     float I = dot(a, a);
     float lit = 1.0 - exp(-I * 6.0);

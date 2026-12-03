@@ -161,7 +161,7 @@ void main()
                                   : normalize( cross( tangent, vec3( 1.0, 0.0, 0.0 ) ) );
 
     float ribbon_width = ( 0.115 + 0.045 * sin( s * 15.0 + t * 3.0 ) ) * wdp
-                         * ( 1.0 + audioKick * 0.7 );
+                         * ( 1.0 + audioSwell * 0.4 );
     vec3  world_pos = p0 + binormal * ( side * ribbon_width );
     vWorldPos = world_pos;
 

@@ -154,7 +154,7 @@ void main()
 
         // Magnetic funnel envelope, opening away from the core BOTH ways
         float funnel_r = ( 0.16 + 0.30 * pow( abs( z ) * 1.5 + 0.10, 0.65 ) ) / col;
-        funnel_r += 0.08 * sin( z * 4.0 - t * 6.0 ) * ( 1.0 + audioKick );
+        funnel_r += 0.08 * sin( z * 4.0 - t * 6.0 ) * ( 1.0 + 0.6 * audioSwell );
 
         // Helical magnetic field lines
         float angle = atan( p.y, p.x ) + z * 2.5 * col - t * 4.0;

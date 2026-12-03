@@ -259,6 +259,9 @@ private:
     // ---- envelopes / slews on the raw signal set ----
     float m_specVis[32] = {}; ///< Meter-ballistics-smoothed copy of the audio spectrum (fast attack, slow release),
                               ///< used to drive geometry so towers/surfaces don't tremble on raw detector jitter.
+    static constexpr int BandVisCount = 9;             ///< The six band levels and the three relative ones.
+    float m_bandVis[BandVisCount] = {}; ///< The band levels as the shaders get them: in a calm preset they rise
+                                        ///< by the spectrum's attack (7 a second) and fall as the analyser's do.
     float m_gateSmooth = 0.f; ///< Slewed music gate (no global reactivity pumping) -- multiplies every audio-reactive
                               ///< signal so classifier wobble near its threshold doesn't pump the show.
 

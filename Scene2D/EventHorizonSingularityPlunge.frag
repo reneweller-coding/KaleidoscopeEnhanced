@@ -98,7 +98,7 @@ void main()
     float a = atan( uv.y, uv.x );
 
     // Relativistic tidal stretching (spaghettification along radial coordinate)
-    float tidal_stretch = ( 1.5 + 0.8 * sin( audioSwell * 2.5 ) + 0.5 * audioSubBass ) * tdl;
+    float tidal_stretch = ( 1.5 + 0.8 * sin( audioSwell * 2.5 ) + 0.5 * audioSwell ) * tdl;
     vec2  p_tidal = vec2(
         ( uv.x / max( 0.1, r ) ) * pow( r, 1.0 / tidal_stretch ),
         ( uv.y / max( 0.1, r ) ) * pow( r, tidal_stretch ) );

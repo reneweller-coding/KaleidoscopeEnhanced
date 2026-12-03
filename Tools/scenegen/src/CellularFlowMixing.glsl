@@ -12,7 +12,7 @@
  *
  * Knobs: cellsP (the first cell size), rollP (how fast the cells turn), freshP (how fast the tiles return), hueP.
 //@params cellsP rollP freshP
-//@audio audioSwell audioKick audioBeatPhase audioSectionId audioSectionAge
+//@audio audioSwell audioKick audioBeatPhase audioSectionId audioSectionAge audioSectionPrev
 //@state 384 216 120 32
 //@body
 /**  The oscillating cellular flow: psi = sin(k (x - s)) sin(k y), with whole cells across the field.
@@ -43,8 +43,10 @@ vec4 stateStep()
     if (stateFrame < 0.5) return vec4(0.0, 0.0, 0.0, 1.0);
     vec2 x = vec2(stCell()) + 0.5;
     float s = floor(clamp(cellsP, 0.0, 0.999) * 3.0) + max(audioSectionId, 0.0);
-    float nNow = 4.0 + 2.0 * mod(s, 3.0), nBefore = 4.0 + 2.0 * mod(s + 2.0, 3.0);
-    float w = audioSectionId < 0.5 ? 1.0 : smoothstep(0.0, 4.0, audioSectionAge);
+    // The section before is audioSectionPrev: the ids are slots of the analyser's store, not a count, so "the id
+    // minus one" was another look than the one on screen and the picture jumped at the change (03.12.2026).
+    float nNow = 4.0 + 2.0 * mod(s, 3.0), nBefore = 4.0 + 2.0 * mod(s - max(audioSectionId, 0.0) + max(audioSectionPrev, 0.0), 3.0);
+    float w = smoothstep(0.0, 4.0, audioSectionAge);
     vec2 v = mix(cellular(x, nBefore), cellular(x, nNow), w);
     return stCarry(v * (0.2 + 0.5 * clamp(rollP, 0.0, 1.0)), 0.0008 + 0.003 * clamp(freshP, 0.0, 1.0));
 }

@@ -205,6 +205,6 @@ void main()
     float dist = max( vp.z, 0.5 );
     float gain = ( pointSizeP > 0.01 ? pointSizeP : 12.0 ) / 12.0;
     gl_PointSize = clamp( size_base * gain * ( 0.6 + 0.5 * vDensity ) * px / dist
-                              + min( audioKick * 1.2, 2.0 ),
+                              + min( audioSwell * 1.2, 2.0 ), // (the swell: a size is geometry)
                           size_min, max( size_cap * px, size_min ) );
 }

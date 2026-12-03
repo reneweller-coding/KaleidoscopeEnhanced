@@ -91,7 +91,7 @@ void main()
     // tight around the hub, rich wide harmonics spread them into a broad
     // gyroscope.  R feeds no integrated phase (ang's time term is
     // independent of it), so this is a safe static shape parameter.
-    float R = ( 6.0 + ring * 3.6 ) * ( 1.0 + 0.06 * audioBass )
+    float R = ( 6.0 + ring * 3.6 ) * ( 1.0 + 0.06 * audioSwell )
               * ( 0.86 + 0.30 * clamp( audioSpread, 0.0, 1.0 ) );
     float ang = ( node / count ) * 6.2831853
                 + time * ( 0.22 - ring * 0.028 ) * ( ( mod( ring, 2.0 ) < 0.5 ) ? 1.0 : -1.0 );

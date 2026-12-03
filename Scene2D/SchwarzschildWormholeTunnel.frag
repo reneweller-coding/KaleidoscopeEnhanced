@@ -134,7 +134,7 @@ void main()
     vec3  rd = normalize( vec3( uv, 1.2 ) );
 
     // Throat radius profile: r(l) = sqrt(r0^2 + l^2)
-    float r0 = ( 0.7 + 0.25 * audioSubBass ) * thrt;
+    float r0 = ( 0.7 + 0.25 * audioSwell ) * thrt;
 
     // Ray deflection through wormhole metric
     vec3  p = ro;

@@ -152,14 +152,14 @@ void main()
     float angle = atan( rel.y, rel.x );
 
     // Einstein radius with audio swell & mass
-    float r_einstein = ( 0.32 + 0.12 * audioSwell + 0.08 * audioSubBass ) * lns * sqrt( mss );
+    float r_einstein = ( 0.32 + 0.12 * audioSwell + 0.08 * audioSwell ) * lns * sqrt( mss );
     // The frame is only 0.5 uv units tall from the centre: past ~0.42 the
     // luminous ring leaves the picture and the shadow disc below swallows
     // everything (the recording showed exactly that -- an 85%-black frame).
     r_einstein = min( r_einstein, 0.40 );
 
     // Gravitational wave metric ripples on kick
-    float gw_ripple = sin( r * 35.0 - t * 8.0 ) * exp( -r * 3.0 ) * audioKick * 0.08;
+    float gw_ripple = sin( r * 35.0 - t * 8.0 ) * exp( -r * 3.0 ) * audioSwell * 0.04;
 
     // Relativistic light deflection formula: alpha(r) = 4GM / r
     // Deflection angle theta_source = theta - r_einstein^2 / theta
@@ -168,7 +168,7 @@ void main()
 
     // Frame dragging swirl near the photon sphere
     float frame_drag = ( 0.25 * mss ) / ( r * r * r * 8.0 + 1.0 );
-    warped_rel = rot2D( frame_drag * ( 1.0 + audioBass * 1.5 ) ) * warped_rel;
+    warped_rel = rot2D( frame_drag * ( 1.0 + audioSwell * 1.5 ) ) * warped_rel;
 
     // Reconstruct texture coordinate
     vec2 photo_uv = ( warped_rel * resolution.y + 0.5 * resolution ) / resolution;

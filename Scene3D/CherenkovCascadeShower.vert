@@ -122,7 +122,7 @@ void main()
     // Point size attenuation — hi-hats/cymbals spark a scattered SUBSET of the
     // tracks into brief bright grains (bounded, so the frame cannot flood).
     float hat_spark = min( audioHat, 1.0 ) * step( 0.62, seeds.z ) * ( 1.0 - cycle );
-    gl_PointSize = ( ( 7.0 + 12.0 * audioKick * ( 1.0 - cycle ) + 4.5 * hat_spark )
+    gl_PointSize = ( ( 7.0 + 5.0 * audioSwell * ( 1.0 - cycle ) + 4.5 * hat_spark )
                      * ( 1.0 / max( gl_Position.w * 0.1, 0.5 ) ) )
                    * PointScale;
 

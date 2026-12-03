@@ -40,7 +40,7 @@ void main()
     float ph = time * 0.55 + audioAdvance * 0.5;
     float h = sin( x * 0.14 + y * 0.09 + ph ) * 2.0
               + sin( x * 0.07 - y * 0.15 + ph * 0.7 ) * 2.6;
-    h *= ( 0.5 + 0.9 * audioBass + 0.4 * audioSwell );
+    h *= ( 0.5 + 1.0 * audioSwell );
 
     // Sheet leans back gently like a projection canvas.
     float tilt = 0.35;

@@ -29,17 +29,18 @@ uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
-uniform float sceneTime;       ///< Seconds since this scene was activated.
-uniform float sceneAdvance;    ///< The music's advance since this scene was activated (integrated, never jumps).
-uniform float audioAdvance;    ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                               ///< backwards).
-uniform float audioLevel;      ///< Overall loudness, 0..1.
-uniform float audioValence;    ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;  ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
-uniform float audioPhase;      ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioKick;       ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioSectionId;  ///< Slot of the current song section in the analyzer's fingerprint store (-1: none yet).
-uniform float audioSectionAge; ///< Seconds since the current song section began.
+uniform float sceneTime;        ///< Seconds since this scene was activated.
+uniform float sceneAdvance;     ///< The music's advance since this scene was activated (integrated, never jumps).
+uniform float audioAdvance;     ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                ///< backwards).
+uniform float audioLevel;       ///< Overall loudness, 0..1.
+uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
+uniform float audioKick;        ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioSectionId; ///< Slot of the current song section in the analyzer's fingerprint store (-1: none yet).
+uniform float audioSectionPrev; ///< Slot of the previous song section.
+uniform float audioSectionAge;  ///< Seconds since the current song section began.
 
 uniform float periodP; ///< Period knob: grating periods across the frame.
 uniform float slitP;   ///< Slit knob: the first slit width.
@@ -533,8 +534,11 @@ void main()
     float x = p.x * periods;
     float z = abs( p.y ) * 1.2 + 0.03 * sceneTime + 0.004 * audioAdvance;
     float k = floor( clamp( slitP, 0.0, 0.999 ) * 3.0 ) + max( audioSectionId, 0.0 );
-    float w_now = 0.12 + 0.08 * mod( k, 3.0 ), w_before = 0.12 + 0.08 * mod( k + 2.0, 3.0 );
-    float m = audioSectionId < 0.5 ? 1.0 : smoothstep( 0.0, 4.0, audioSectionAge );
+    // The section before is audioSectionPrev: the ids are slots of the analyser's store, not a count, so "the id
+    // minus one" was another look than the one on screen and the picture jumped at the change (03.12.2026).
+    float w_now = 0.12 + 0.08 * mod( k, 3.0 ),
+          w_before = 0.12 + 0.08 * mod( k - max( audioSectionId, 0.0 ) + max( audioSectionPrev, 0.0 ), 3.0 );
+    float m = smoothstep( 0.0, 4.0, audioSectionAge );
     vec2  a = mix( carpet( x, z, w_before ), carpet( x, z, w_now ), m );
     float I = dot( a, a );
     float lit = 1.0 - exp( -I * 6.0 );

@@ -124,7 +124,7 @@ void main()
 
     float px = resolution.y / 1080.0;
     float dist = max( z, 1.0 );
-    float hyper = audioDrop + 0.35 * audioKick;
+    float hyper = audioDrop + 0.35 * audioSwell;
     gl_PointSize = clamp( 175.0 * ( 0.4 + 0.8 * r4 ) * px / dist, 1.0, 28.0 * px )
                    * ( 1.0 + 0.5 * hyper );
 

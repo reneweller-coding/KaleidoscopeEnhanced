@@ -78,7 +78,7 @@ void main()
     // top so quiet productions still breathe.
     float bass_punch = clamp( audioBassRel - 1.0, -1.0, 1.0 );
     float disk_height = exp( -abs( r - 2.5 ) * 1.2 ) * ( 0.8 + 0.4 * sin( spiral_theta * 3.0 + t ) )
-                        * ( 1.0 + 0.4 * audioBass + 0.30 * bass_punch );
+                        * ( 1.0 + 0.5 * audioSwell );
 
     // Sensory dissonance churns the smooth spiral density waves into ragged
     // convective turbulence; a consonant passage lets the torus lie flat.

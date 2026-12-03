@@ -169,8 +169,10 @@ void main()
     // Edges: the kite lattice lines, darker within a hat, bright between
     // hats (approximated by the hat key change), glowing on the kick.
     float line = smoothstep( 0.06, 0.02, edge );
-    vec3  edge_col = mix( vec3( 0.05 ), imgPalette( hue * 0.159 + 0.9 ) * 1.5, audioKick * 0.8 );
-    vec3  col = mix( tile, edge_col, line * 0.8 );
+    // (the kick at 0.3, from 0.8: every line of the lattice went from near black to bright with a hit -- the whole
+    // frame's structure turned over within a few frames; 25 jumps in 78 s alone on the bench, 03.12.2026)
+    vec3 edge_col = mix( vec3( 0.05 ), imgPalette( hue * 0.159 + 0.9 ) * 1.5, audioKick * 0.3 );
+    vec3 col = mix( tile, edge_col, line * 0.8 );
     col *= 0.75 + 0.5 * audioLevel;
 
     vec3 cat_tone = max( col, 0.0 );

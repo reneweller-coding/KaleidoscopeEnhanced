@@ -34,6 +34,7 @@ uniform float sceneTime;      ///< Seconds since this scene was activated.
 uniform float sceneAdvance;   ///< The music's advance since this scene was activated (integrated, never jumps).
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
+uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
@@ -586,8 +587,8 @@ void main()
     vec2  p = screenP();
     float fh = famHue();
     float sides = floor( 5.0 + 4.0 * clamp( foldP, 0.0, 1.0 ) );
-    float base = ( 0.05 + 0.08 * clamp( waveP, 0.0, 1.0 ) ) * ( 0.5 + 1.0 * clamp( audioBass, 0.0, 1.0 ) );
-    float ring = 0.02 + 0.06 * clamp( audioOnset, 0.0, 1.0 );
+    float base = ( 0.05 + 0.08 * clamp( waveP, 0.0, 1.0 ) ) * ( 0.5 + 1.0 * clamp( audioSwell, 0.0, 1.0 ) );
+    float ring = 0.02 + 0.06 * clamp( audioSwell, 0.0, 1.0 );
     float run = 0.5 * sceneTime + 2.0 * audioAdvance;
     float turn = 0.03 * sceneTime + 0.15 * audioAdvance;
     // the eye above the pool, looking down at a slant

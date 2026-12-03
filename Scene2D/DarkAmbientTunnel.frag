@@ -34,6 +34,7 @@ uniform int       rotate;        ///< 1: the picture turns.
 
 // Core audio uniforms (uploaded by EffectShader::applyAudioFeatures)
 uniform float audioBeat;     ///< decaying beat pulse 0..1
+uniform float audioSwell;    ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioLevel;    ///< overall smoothed loudness 0..1
 uniform float audioFlip;     ///< rotation direction +1 or -1
 uniform float audioCentroid; ///< tonal brightness 0=dark drone 1=bright shimmer
@@ -90,7 +91,7 @@ void main()
     // ---- Low-mid harmonic wave distortion ----
     // Slow lateral shimmer proportional to 150-500 Hz harmonic content.
     // Creates a sense of resonance and room mode.
-    float warp = audioLowMid * 0.05 * sin( uv.x * 3.7 + time * 0.45 );
+    float warp = audioSwell * 0.05 * sin( uv.x * 3.7 + time * 0.45 );
     uv.y += warp;
 
     // ---- Texture sample ----

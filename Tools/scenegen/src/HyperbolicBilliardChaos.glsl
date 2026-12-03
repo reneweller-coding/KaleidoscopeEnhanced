@@ -13,7 +13,7 @@
  *
  * Knobs: bouncesP (the most bounces), tableP (the first table), photoP (photo share), hueP.
 //@params bouncesP tableP photoP
-//@audio audioKick audioPhrasePos audioSectionId audioSectionAge
+//@audio audioKick audioPhrasePos audioSectionId audioSectionAge audioSectionPrev
 //@body
 /**  Where a ray from a point in a direction lands after a number of bounces, in a stadium (straight sides of
  * length 2, round ends of radius 1) or a Sinai table (a 2 x 2 square with a round obstacle of radius 0.55).
@@ -76,8 +76,10 @@ void main()
     float ang = 0.15 * audioPhase + 0.05 * sceneTime;
     vec2 d = vec2(cos(ang), sin(ang));
     float k = floor(clamp(tableP, 0.0, 0.999) * 2.0) + max(audioSectionId, 0.0);
-    bool now = mod(k, 2.0) > 0.5, before = !now;
-    float m = audioSectionId < 0.5 ? 1.0 : smoothstep(0.0, 4.0, audioSectionAge);
+    // The section before is audioSectionPrev: the ids are slots of the analyser's store, not a count, so "the id
+    // minus one" was another look than the one on screen and the picture jumped at the change (03.12.2026).
+    bool now = mod(k, 2.0) > 0.5, before = mod(k - max(audioSectionId, 0.0) + max(audioSectionPrev, 0.0), 2.0) > 0.5;
+    float m = smoothstep(0.0, 4.0, audioSectionAge);
     vec3 col = vec3(0.0);
     for (int pass = 0; pass < 2; ++pass) {
         bool sinai = pass == 0 ? now : before;

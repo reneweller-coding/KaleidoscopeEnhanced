@@ -94,7 +94,7 @@ void main()
     // Relativistic coordinate warping
     float r = length( uv );
     float a = atan( uv.y, uv.x );
-    float warp = ( warpP > 0.01 ? warpP : 0.8 ) * ( 0.5 + 0.5 * audioBass );
+    float warp = ( warpP > 0.01 ? warpP : 0.8 ) * ( 0.5 + 0.5 * audioSwell );
     a += warp / ( r + 0.25 ) + audioPhase * 0.5;
 
     vec2 p = vec2( cos( a ), sin( a ) ) * r;

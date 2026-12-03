@@ -162,14 +162,14 @@ void main()
     vec2 c2 = vec2( cos( t * 0.4 + 2.0 ) * 0.45, sin( t * 0.7 + 1.0 ) * 0.35 );
     vec2 c3 = vec2( sin( t * 0.5 + 4.0 ) * 0.35, cos( t * 0.6 + 3.0 ) * 0.4 );
 
-    float swirl_strength = ( 2.2 + 1.5 * audioBass ) * swl;
+    float swirl_strength = ( 2.2 + 1.5 * audioSwell ) * swl;
     p = ebruVortex( p, c1, swirl_strength, 0.4 );
     p = ebruVortex( p, c2, -swirl_strength * 0.8, 0.45 );
     p = ebruVortex( p, c3, swirl_strength * 0.9, 0.35 );
 
     // Kick shockwave rings expanding through the marbled liquid
     float kick_dist = length( uv - c1 );
-    float kick_ring = sin( kick_dist * 16.0 - time * 8.0 ) * exp( -kick_dist * 3.0 ) * audioKick * 0.15;
+    float kick_ring = sin( kick_dist * 16.0 - time * 8.0 ) * exp( -kick_dist * 3.0 ) * audioSwell * 0.07;
     p += ( uv - c1 ) * kick_ring;
 
     // Sample marbled photo texture

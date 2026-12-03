@@ -122,13 +122,14 @@ void main()
 
     vec3 tint = imgPalette( 0.0 ) * 1.35;
 
-    // The kick's light at 1.2: the envelope's peak is one frame, and at 2.2 that frame stood 5 to 8 levels of 255
-    // above both its neighbours in every channel (three flicker frames in 20 minutes of Ambient,
-    // Tools/fade_screen.py, 02.12.2026).
+    // The kick's light at 0.5 and the beat's at 0.15: the envelope's peak is one frame, and at 2.2 that frame stood
+    // 5 to 8 levels of 255 above both its neighbours in every channel (three flicker frames in 20 minutes of
+    // Ambient, Tools/fade_screen.py, 02.12.2026); at 1.2 and 0.35 the scene alone on the calm bench still showed
+    // 59 such frames in 78 s -- the whole fabric a fifth brighter for two frames (03.12.2026).
     float kp = clamp( audioKick, 0.0, 1.0 );
     vec3  col = fabric * ( 0.20 + 1.25 * diff )
-                + tint * spec * ( 0.9 + 1.2 * kp )
-                + tint * sheen * ( 0.18 + 0.35 * audioBeat );
+                + tint * spec * ( 0.9 + 0.5 * kp )
+                + tint * sheen * ( 0.18 + 0.15 * audioBeat );
 
     col += vec3( 0.9, 0.95, 1.0 ) * spec * audioHigh * 0.6;
     col *= 0.85 + 0.35 * audioAmbient;

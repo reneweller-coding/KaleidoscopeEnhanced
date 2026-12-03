@@ -128,7 +128,7 @@ void main()
         }
         // Hi-hats and cymbals ARE the drizzle: every hat onset makes the drops
         // land harder, so the rings bite deeper into the surface.
-        h *= 0.8 + 0.5 * audioLevel + 0.40 * clamp( audioHat, 0.0, 1.0 );
+        h *= 0.8 + 0.7 * audioSwell;
 
         // Angular coordinate across the frame: the swell and the chop are
         // written against it so their wavelength stays roughly constant ON

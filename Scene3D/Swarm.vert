@@ -74,7 +74,7 @@ void main()
 
     // Scatter breathes with the music: onsets puff the flock apart.
     float spread = ( 0.8 + 5.5 * lag )
-                   * ( 1.0 + 1.8 * audioOnset + 0.6 * audioLevel + 2.5 * audioDrop );
+                   * ( 1.0 + 1.2 * audioSwell + 2.5 * audioDrop );
     vec3  off = vec3( sin( si * 3.7 + r2 * 40.0 ),
                       sin( si * 4.3 + r3 * 40.0 ),
                       sin( si * 2.9 + r4 * 40.0 ) )

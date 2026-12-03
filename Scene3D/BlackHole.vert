@@ -159,7 +159,7 @@ void main()
             float rad = 7.0 + 37.0 * pow( r2, 1.15 );
             float om = 30.0 * pow( rad, -1.5 );
             float ang = r3 * 6.2831853 + ( time + audioAdvance * 1.5 ) * om;
-            float th = ( r4 - 0.5 ) * ( 0.35 + 0.05 * rad ) * ( 1.0 + 1.2 * audioBass );
+            float th = ( r4 - 0.5 ) * ( 0.35 + 0.05 * rad ) * ( 1.0 + 1.2 * audioSwell );
             world = vec3( cos( ang ) * rad, th, sin( ang ) * rad );
 
             // Temperature falls outward; the approaching side is boosted.

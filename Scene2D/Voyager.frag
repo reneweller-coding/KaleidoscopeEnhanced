@@ -141,7 +141,7 @@ void main()
     // and (slew-limited) bass — the research's "modulate the fold constants":
     // the whole repeating world gently expands with the music's energy.
     float ch = ( ( cellH <= 0.01 ) ? 2.0 : cellH )
-               * ( 1.0 + 0.20 * audioSwell + 0.08 * audioBass );
+               * ( 1.0 + 0.20 * audioSwell + 0.08 * audioSwell );
     vec3  f = vec3( 0.2, ch, 0.2 ); // cell size
 
     // Ray direction: the folded coord, rotated slowly over time (+ gentle audio).

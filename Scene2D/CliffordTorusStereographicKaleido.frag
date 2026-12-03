@@ -132,7 +132,7 @@ void main()
     // R2 = 0.5 is the canonical (equal-radius) torus; sub-bass breathes that
     // major radius. dot(p4.xy,p4.xy) spans 0..1 for the normalized p4, so the
     // swollen radius stays inside the hypersphere.
-    float torus_r2 = 0.5 * ( 1.0 + 0.30 * audioSubBass );
+    float torus_r2 = 0.5 * ( 1.0 + 0.30 * audioSwell );
     float d_clifford = abs( dot( p4.xy, p4.xy ) - torus_r2 );
 
     // Villarceau nested circular streamlines

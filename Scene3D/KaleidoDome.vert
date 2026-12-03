@@ -35,7 +35,7 @@ void main()
     float az = ( attrA.x - 0.5 ) * 2.62;
     float el = ( attrA.y - 0.5 ) * 2.20;
 
-    float R = 40.0 * ( 1.0 + 0.04 * audioBass );
+    float R = 40.0 * ( 1.0 + 0.04 * audioSwell );
     vec3  vp = vec3( sin( az ) * cos( el ), sin( el ), cos( az ) * cos( el ) ) * R;
 
     // Gentle observer sway so the dome feels physical.

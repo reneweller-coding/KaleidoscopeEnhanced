@@ -12,7 +12,7 @@
  *
  * Knobs: sizeP (cell size), strapP (strap width), photoP (photo share), hueP.
 //@params sizeP strapP photoP
-//@audio audioKick audioSectionId audioSectionAge
+//@audio audioKick audioSectionId audioSectionAge audioSectionPrev
 //@body
 /**  The strapwork in one cell of a regular tiling: the distance to the nearest strap, where straps leave every edge
  * midpoint at the contact angle.
@@ -54,8 +54,10 @@ void main()
     float theta = 0.35 + 0.35 * sin(0.03 * audioPhase + 0.02 * sceneTime) + 0.2;
     float w = 0.07 + 0.07 * clamp(strapP, 0.0, 1.0);
     float k = max(audioSectionId, 0.0);
-    float now = mod(k, 2.0), before = mod(k + 1.0, 2.0);
-    float m = audioSectionId < 0.5 ? 1.0 : smoothstep(0.0, 4.0, audioSectionAge);
+    // The section before is audioSectionPrev: the ids are slots of the analyser's store, not a count, so "the id
+    // minus one" was another look than the one on screen and the picture jumped at the change (03.12.2026).
+    float now = mod(k, 2.0), before = mod(max(audioSectionPrev, 0.0), 2.0);
+    float m = smoothstep(0.0, 4.0, audioSectionAge);
     vec3 col = vec3(0.0);
     for (int j = 0; j < 2; ++j) {
         float hex = j == 0 ? now : before;

@@ -12,7 +12,7 @@
  *
  * Knobs: sizeP (cell size), lineP (line width), photoP (photo share), hueP.
 //@params sizeP lineP photoP
-//@audio audioKick audioSectionId audioSectionAge
+//@audio audioKick audioSectionId audioSectionAge audioSectionPrev
 //@body
 void main()
 {
@@ -21,10 +21,11 @@ void main()
     vec2 x = p / sz;
     // the stage: 0 triangles, 1 kagome, 2 hexagons, gliding
     float k = max(audioSectionId, 0.0);
-    float now = mod(k, 3.0), before = mod(k + 2.0, 3.0);
-    float m = audioSectionId < 0.5 ? 1.0 : smoothstep(0.0, 4.0, audioSectionAge);
+    // The section before is audioSectionPrev: the ids are slots of the analyser's store, not a count, so "the id
+    // minus one" was another look than the one on screen and the picture jumped at the change (03.12.2026).
+    float now = mod(k, 3.0), before = mod(max(audioSectionPrev, 0.0), 3.0);
+    float m = smoothstep(0.0, 4.0, audioSectionAge);
     float stage = mix(before, now, m);
-    if (abs(now - before) > 1.5) stage = mix(before, before + 1.0, m);   // 2 -> 0 glides on through 3 (= 0)
     float shift = 0.5 * clamp(stage, 0.0, 1.0);                // the families' offset: 0 triangles, 1/2 kagome
     float hideTri = clamp(stage - 1.0, 0.0, 1.0) * (stage < 2.5 ? 1.0 : 3.0 - stage);
     float sumK = 0.0, dmin = 1e9;

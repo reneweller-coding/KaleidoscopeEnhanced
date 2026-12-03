@@ -13,7 +13,7 @@
  *
  * Knobs: tileP (the first tiling: chair or table), genP (the base generation), zoomP (zoom speed), hueP.
 //@params tileP genP zoomP
-//@audio audioKick audioHarmAdvance audioSectionId audioSectionAge
+//@audio audioKick audioHarmAdvance audioSectionId audioSectionAge audioSectionPrev
 //@body
 /**  An integer hash (Wellons' lowbias32).
  *
@@ -125,9 +125,10 @@ void main()
     float gen = 1.5 + 2.0 * clamp(genP, 0.0, 1.0) + 2.0 * tri;
     // a new section crossfades from the last tiling to the next
     float k = floor(clamp(tileP, 0.0, 0.999) * 2.0) + max(audioSectionId, 0.0);
-    float now = mod(k, 2.0), before = mod(k + 1.0, 2.0);
+    // The section before is audioSectionPrev: the ids are slots of the analyser's store, not a count, so "the id
+    // minus one" was another look than the one on screen and the picture jumped at the change (03.12.2026).
+    float now = mod(k, 2.0), before = mod(k - max(audioSectionId, 0.0) + max(audioSectionPrev, 0.0), 2.0);
     float m = mix(before, now, smoothstep(0.0, 4.0, audioSectionAge));
-    if (audioSectionId < 0.5) m = now;
     vec3 col = vec3(0.0);
     if (m < 0.999) col += (1.0 - m) * tiling(p, false, zf, gen);
     if (m > 0.001) col += m * tiling(p, true, zf, gen);

@@ -165,8 +165,8 @@ void main()
 
     // Audio-reactive chromatic solarization flash on kick
     {
-        float gate = smoothstep( 0.55, 0.8, audioKick ); // eases in instead of switching on at the threshold
-                                                         // (02.12.2026: the step read as flicker)
+        float gate = smoothstep( 0.2, 0.9, audioKick ); // eases in instead of switching on at the threshold
+                                                        // (02.12.2026: the step read as flicker)
         col = mix( col, abs( col - vec3( audioKick * 0.8 ) ), gate );
     }
 

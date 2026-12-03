@@ -90,7 +90,7 @@ void main()
         if ( a < 0.03 )
             discard;
         vec3 hot = mix( vec3( 1.0, 0.97, 0.9 ), imgPalette( hue * 0.159 + 0.9 ), 0.3 );
-        col = hot * ( core * 3.0 + halo * 0.8 ) * ( 1.0 + 1.5 * audioKick );
+        col = hot * ( core * 3.0 + halo * 0.8 ) * ( 1.0 + 0.5 * audioKick );
     }
     else
     {
@@ -100,7 +100,7 @@ void main()
         float fade = 1.0 - smoothstep( 0.75, 1.0, vLife );
         vec3  tint = imgPalette( hue * 0.159 + 0.1 );
         col = mix( photo * ( 0.9 + 0.5 * audioLevel ), vec3( 1.0, 0.95, 0.85 ) * 2.5,
-                   heat * ( 0.8 + 0.6 * audioKick ) );
+                   heat * ( 0.8 + 0.25 * audioKick ) );
         col = mix( col, col * tint * 1.6, 0.25 );
         col *= fade;
         // A soft edge on the tile.

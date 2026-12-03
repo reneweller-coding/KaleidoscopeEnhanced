@@ -115,7 +115,7 @@ void main()
         // Bounded rectangular glass plate SDF
         // Sub-bass swells the plate half-extents on top of the per-plate swell
         // breathing -- the glass itself grows, the film/laser pattern on it does not.
-        vec2  plate_half = vec2( 0.7, 0.45 + 0.1 * sin( audioSwell * 2.0 + kf ) ) * ( 1.0 + 0.30 * audioSubBass );
+        vec2  plate_half = vec2( 0.7, 0.45 + 0.1 * sin( audioSwell * 2.0 + kf ) ) * ( 1.0 + 0.30 * audioSwell );
         vec2  d_box = abs( p_plate ) - plate_half;
         float plate_dist = max( d_box.x, d_box.y );
 

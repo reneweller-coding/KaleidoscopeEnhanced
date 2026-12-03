@@ -12,7 +12,7 @@
  * Knobs: bandsP (the first band count), meanderP (how far the bands meander), freshP (how fast the photo returns),
  * hueP.
 //@params bandsP meanderP freshP
-//@audio audioBass audioKick audioSectionId audioSectionAge
+//@audio audioBass audioKick audioSectionId audioSectionAge audioSectionPrev
 //@state 384 216 120 32
 //@body
 /**  The meandering jets' velocity: the stream function cos(k y + B sin(k2 x - w t)) for n bands across the field.
@@ -44,8 +44,10 @@ vec4 stateStep()
     if (stateFrame < 0.5) return vec4(0.0, 0.0, 0.0, 1.0);
     vec2 x = (vec2(stCell()) + 0.5) / stateRes.y;
     float s = floor(clamp(bandsP, 0.0, 0.999) * 3.0) + max(audioSectionId, 0.0);
-    float nNow = 2.0 + mod(s, 3.0), nBefore = 2.0 + mod(s + 2.0, 3.0);
-    float m = audioSectionId < 0.5 ? 1.0 : smoothstep(0.0, 4.0, audioSectionAge);
+    // The section before is audioSectionPrev: the ids are slots of the analyser's store, not a count, so "the id
+    // minus one" was another look than the one on screen and the picture jumped at the change (03.12.2026).
+    float nNow = 2.0 + mod(s, 3.0), nBefore = 2.0 + mod(s - max(audioSectionId, 0.0) + max(audioSectionPrev, 0.0), 3.0);
+    float m = smoothstep(0.0, 4.0, audioSectionAge);
     vec2 v = mix(jets(x, nBefore), jets(x, nNow), m);
     float speed = (0.0006 + 0.0014 * clamp(audioBass, 0.0, 1.0)) * stateRes.y;
     return stCarry(v * speed, 0.0005 + 0.003 * clamp(freshP, 0.0, 1.0));

@@ -11,7 +11,7 @@
  *
  * Knobs: scaleP (the cells' size), sharpP (how sharp the lines are), photoP (photo share), hueP.
 //@params scaleP sharpP photoP
-//@audio audioBass audioKick audioHarmAdvance
+//@audio audioBass audioKick audioHarmAdvance audioSwell
 //@body
 /**  One sheet's height: a few drifting waves.
  *
@@ -64,7 +64,7 @@ void main()
     float h = max(audioHarmAdvance, 0.0);
     float n = 2.0 + mod(floor(h), 4.0), nNext = 2.0 + mod(floor(h) + 1.0, 4.0);
     float g = smoothstep(0.2, 0.8, fract(h));
-    float D = (0.06 + 0.1 * clamp(audioBass, 0.0, 1.0)) * (0.7 + 0.6 * clamp(sharpP, 0.0, 1.0));
+    float D = (0.06 + 0.1 * clamp(audioSwell, 0.0, 1.0)) * (0.7 + 0.6 * clamp(sharpP, 0.0, 1.0));
     float light = 0.0, cross = 1.0;
     for (int i = 0; i < 6; ++i) {
         float fi = float(i);
@@ -80,6 +80,6 @@ void main()
     vec3 photo = imgLod(uv, 1.0);
     vec3 tone = imgPalette(0.15 + 0.3 * lit + 0.03 * audioPhase);
     vec3 col = photo * 0.12 + mix(tone * 1.3, photo * 1.6, 0.35 + 0.5 * clamp(photoP, 0.0, 1.0)) * lit;
-    col += mix(tone, vec3(1.0), 0.7) * smoothstep(3.0, 12.0, cross) * 0.3 * (0.5 + clamp(audioKick, 0.0, 1.0));
+    col += mix(tone, vec3(1.0), 0.7) * smoothstep(3.0, 12.0, cross) * 0.3 * (0.6 + 0.6 * clamp(audioKick, 0.0, 1.0));
     finish(col);
 }

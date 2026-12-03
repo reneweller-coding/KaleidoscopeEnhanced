@@ -59,6 +59,6 @@ void main()
     col += skyC * eye * 0.8;
     // Lightning: flickers in a wandering band sector.
     float sector = pow(0.5 + 0.5 * cos(a - 0.7 * sceneTime), 20.0);
-    col += vec3(0.8, 0.85, 1.0) * kick * sector * dens * smoothstep(0.55, 0.8, cl) * 1.5;
+    col += vec3(0.8, 0.85, 1.0) * kick * sector * dens * smoothstep(0.55, 0.8, cl) * 0.7;
     finish(col);
 }

@@ -100,7 +100,7 @@ uniform float heightP;  ///< preset: hall height
 uniform float camHP;    ///< preset: eye height
 
 const int Cols = 4; ///< pillar columns (two per side)
-const int Rows = 6; ///< pillar rows along the hall
+const int Rows = 8; ///< pillar rows along the hall (the first ones stand behind the eye, see main())
 // The roof is mostly SOLID, with narrow slots between the beams.  Both earlier
 // attempts went the other way, on the reasoning that the beams' black undersides
 // were filling the frame — but that was a framing problem, not a roof one.  What
@@ -216,7 +216,12 @@ void main()
         float xs = ( col < 2 ) ? -1.0 : 1.0;
         float xo = ( col % 2 == 0 ) ? 4.6 : 8.6;
         float cx = xs * xo;
-        float cz = float( row + 1 ) * pitch - scroll;
+        // The rows begin behind the eye (it stands at z = -6, a pillar is 0.62 wide), so the row that wraps is out
+        // of the picture when it does.  Until 03.12.2026 they began at the wrap itself: the nearest row stood six
+        // units ahead of the eye, a fifth of the frame wide, and was gone in the next frame -- once every pitch of
+        // the hall's slide (the calm bench with the scene alone: a jump of 11 times its neighbourhood).
+        float back = ceil( 6.7 / pitch );
+        float cz = ( float( row + 1 ) - back ) * pitch - scroll;
         float w = 0.62;
 
         // Four sides of a box.  Which side this invocation owns comes from the

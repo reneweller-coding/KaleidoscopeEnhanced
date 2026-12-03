@@ -111,7 +111,7 @@ vec3 torusPoint( float u, float v )
     // KICK WAVE: a fat bulge races once around the ring on every beat —
     // the clearest possible "the music runs through this body" signal.
     float wave_pos = fract( u - audioBeatPhase );
-    defo += 0.35 * audioKick * exp( -wave_pos * 9.0 );
+    defo += 0.2 * audioSwell * exp( -wave_pos * 9.0 );
     // A drop TWISTS the tube: v-offset shear that unwinds as it decays.
     vec3 p = base + nrm * ( r * defo );
 

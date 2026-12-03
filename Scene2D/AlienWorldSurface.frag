@@ -262,7 +262,7 @@ void main()
     vec3 flora_tint = imgPalette( 0.34 );
     flora_tint = mix( vec3( 0.25, 0.95, 0.80 ), flora_tint, 0.35 );
 
-    float relief = rel * ( 1.0 + 0.09 * audioBass );
+    float relief = rel * ( 1.0 + 0.09 * audioSwell );
 
     // ---------------- sky ----------------
     vec3 col;

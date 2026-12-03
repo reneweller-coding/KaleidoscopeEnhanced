@@ -409,6 +409,7 @@ void main()
 {
     vec2  p = screenP();
     float bass = clamp( audioBass, 0.0, 1.0 );
+    float swell_ = clamp( audioSwell, 0.0, 1.0 );
     float kick = clamp( audioKick, 0.0, 1.0 );
     float swell = clamp( audioSwell, 0.0, 1.0 );
     float mode = clamp( audioMode, 0.0, 1.0 );
@@ -425,7 +426,7 @@ void main()
             break;
         vec2  c = vec2( 0.8 * sin( T * ( 0.6 + 0.2 * fi ) + fi * 2.1 ),
                         0.45 * cos( T * ( 0.5 + 0.3 * fi ) + fi * 1.3 ) );
-        float press = 0.02 + 0.05 * bass + 0.02 * sin( 0.2 * sceneTime + fi );
+        float press = 0.02 + 0.05 * swell_ + 0.02 * sin( 0.2 * sceneTime + fi );
         float g = max( dot( p - c, p - c ) * curv - press, 0.0 );
         gap = min( gap, g );
     }

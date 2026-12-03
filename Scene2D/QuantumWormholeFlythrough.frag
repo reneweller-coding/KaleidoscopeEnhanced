@@ -14,7 +14,7 @@
  *    audioAdvance -> drives relativistic forward plunge through the wormhole throat
  *    audioKick    -> flashes throat event singularity & gravitational wave chirp
  *    audioCentroid-> modulates photon ring diffraction ring density
- *    audioSubBass -> expands throat diameter breathing
+ *    audioSwell   -> expands throat diameter breathing, the frame dragging
  *    audioChromaHue-> shifts universe 1 vs universe 2 chromatic palette
  *
  *  @author René Weller
@@ -81,26 +81,24 @@ vec3 imgPalette( float t )
     return mix( vec3( pg ), pc, 0.55 + 0.45 * audioValence );
 }
 
-/** Entry point of this shader stage (the file description says what it draws). */
-void main()
+/**  The view from a place on the flight's axis: the rays bent by the throat, the sky they end in, the throat's glow.
+ *
+ * @param uv         The pixel's centred coordinate. (in)
+ * @param cz         The eye's place on the axis; the throat is at 0. (in)
+ * @param universe2  True if the eye started this passage in the second universe. (in)
+ * @param t          The flight's clock. (in)
+ * @param r_throat   The throat's radius. (in)
+ * @param a_spin     The frame dragging's strength. (in)
+ * @param glw        The glow's strength. (in)
+ *
+ * @return
+ *   The colour, before the Doppler tint and the tone curve.
+ *
+ * A function, so that main() can draw the end of one passage and the beginning of the next and mix them.
+ **/
+vec3 flightView( vec2 uv, float cz, bool universe2, float t, float r_throat, float a_spin, float glw )
 {
-    vec2 uv = ( gl_FragCoord.xy - 0.5 * resolution.xy ) / min( resolution.x, resolution.y );
-
-    float spd = ( speedP > 0.01 ) ? speedP : 1.0;
-    float r_throat = ( throatRadiusP > 0.01 ) ? throatRadiusP : 0.8;
-    float a_spin = ( spinP > 0.01 ) ? spinP : 1.0;
-    float glw = ( glowP > 0.01 ) ? glowP : 1.0;
-
-    float t = time * 0.35 * spd + audioAdvance * 0.28 * spd; // Zeit-Basis:
-    // audioAdvance alone stands still in quiet music ("looks like a still picture").
-
-    // Relativistic camera flight along wormhole Z-axis
-    // zThroat goes continuously from -infinity to +infinity (repeating universe cycles)
-    float z_flight = t * 1.8;
-    float cycle_z = mod( z_flight, 8.0 ) - 4.0; // Distance to throat center at z = 0
-    bool  universe2 = ( mod( floor( z_flight / 8.0 ), 2.0 ) == 1.0 );
-
-    vec3 ro = vec3( 0.0, 0.0, cycle_z );
+    vec3 ro = vec3( 0.0, 0.0, cz );
     vec3 rd = normalize( vec3( uv, 1.3 + 0.2 * sin( audioSwell * 2.0 ) ) );
 
     // Ray deflection in Ellis/Kerr wormhole metric: ds^2 = -dt^2 + dl^2 + (r0^2 + l^2)(dtheta^2 + sin^2 theta dphi^2)
@@ -116,7 +114,9 @@ void main()
         float r = sqrt( r_sq );
 
         // Effective wormhole radial throat radius
-        float r_throat_eff = r_throat * ( 1.0 + 0.15 * sin( audioSwell * 2.5 ) + 0.1 * audioSubBass );
+        // (the throat and the frame dragging below follow the slow swell: on the sub-bass and the spectral flux
+        // every ray bent anew with each note -- the calm bench over the SpaceAmbient preset, 03.12.2026)
+        float r_throat_eff = r_throat * ( 1.0 + 0.15 * sin( audioSwell * 2.5 ) + 0.1 * audioSwell );
         float r_l = sqrt( r_throat_eff * r_throat_eff + l * l );
 
         // Gravitational lensing curvature acceleration
@@ -125,7 +125,7 @@ void main()
         rd = normalize( rd );
 
         // Kerr frame dragging spin
-        float spin_angle = a_spin * ( 0.04 / ( r_sq + 0.2 ) ) * ( 1.0 + audioFlux );
+        float spin_angle = a_spin * ( 0.04 / ( r_sq + 0.2 ) ) * ( 1.0 + 0.6 * audioSwell );
         float cs_s = cos( spin_angle ), sn_s = sin( spin_angle );
         rd.xy = mat2( cs_s, -sn_s, sn_s, cs_s ) * rd.xy;
 
@@ -162,12 +162,43 @@ void main()
 
     // Photon ring throat laser glow
     float throat_laser = exp( -min_throat_dist * ( 24.0 + 12.0 * audioCentroid ) ) * glw;
-    vec3  laser_tint = vec3( 1.4, 1.2, 1.8 ) * ( throat_laser + ring_glow * 0.5 ) * ( 1.0 + 2.5 * audioKick );
+    vec3  laser_tint = vec3( 1.4, 1.2, 1.8 ) * ( throat_laser + ring_glow * 0.5 ) * ( 1.0 + 0.7 * audioKick );
 
-    vec3 final_col = exit_col + laser_tint;
+    return exit_col + laser_tint;
+}
+
+/** Entry point of this shader stage (the file description says what it draws). */
+void main()
+{
+    vec2 uv = ( gl_FragCoord.xy - 0.5 * resolution.xy ) / min( resolution.x, resolution.y );
+
+    float spd = ( speedP > 0.01 ) ? speedP : 1.0;
+    float r_throat = ( throatRadiusP > 0.01 ) ? throatRadiusP : 0.8;
+    float a_spin = ( spinP > 0.01 ) ? spinP : 1.0;
+    float glw = ( glowP > 0.01 ) ? glowP : 1.0;
+
+    float t = time * 0.35 * spd + audioAdvance * 0.28 * spd; // Zeit-Basis:
+    // audioAdvance alone stands still in quiet music ("looks like a still picture").
+
+    // Relativistic camera flight along wormhole Z-axis
+    // zThroat goes continuously from -infinity to +infinity (repeating universe cycles)
+    float z_flight = t * 1.8;
+    float cyc = fract( z_flight / 8.0 );
+    float cycle_z = cyc * 8.0 - 4.0; // Distance to throat center at z = 0
+    bool  universe2 = ( mod( floor( z_flight / 8.0 ), 2.0 ) == 1.0 );
+
+    vec3 final_col = flightView( uv, cycle_z, universe2, t, r_throat, a_spin, glw );
+    // The next passage comes up over the last stretch of this one: the same flight seen from eight units further
+    // back, where the next throat lies ahead.  Until 03.12.2026 the eye was set back those eight units in one frame:
+    // the throat, its ring and the other universe's sky around it stood in the picture at once -- every 9 s at rest
+    // (the calm bench with the scene alone for 78 s: six jumps of 7.6 times their neighbourhood; in the bench's
+    // 25 s it had passed).
+    float w_next = smoothstep( 0.82, 1.0, cyc );
+    if ( w_next > 0.0 )
+        final_col = mix( final_col, flightView( uv, cycle_z - 8.0, !universe2, t, r_throat, a_spin, glw ), w_next );
 
     // Relativistic Doppler redshift/blueshift chromatic ring
-    float doppler = 0.02 * ( audioFlux + audioKick );
+    float doppler = 0.012 * ( audioSwell + audioKick );
     final_col.r *= ( 1.0 + doppler * 8.0 );
     final_col.b *= ( 1.0 - doppler * 4.0 );
 

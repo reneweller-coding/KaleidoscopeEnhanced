@@ -39,6 +39,7 @@ uniform mat4  projM;        ///< Projection matrix.
 uniform float eyeOff;       ///< Stereo eye offset (0 in mono).
 uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                             ///< backwards).
+uniform float audioSwell;   ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioSubBass; ///< Sub-bass band level, 0..1.
 uniform float audioKick;    ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioLevel;   ///< Overall loudness, 0..1.
@@ -145,7 +146,7 @@ void main()
     // Wind as a travelling wave across the field, plus a gust on the bass.
     // The phase comes from audioAdvance (host-integrated), never from
     // time x level — that product jitters the whole field on every beat.
-    float gust = windP * ( 0.55 + 0.5 * audioSubBass + 0.35 * audioKick );
+    float gust = windP * ( 0.55 + 0.75 * audioSwell );
     float phase = dot( root.xz, vec2( 0.22, 0.31 ) ) - audioAdvance * 1.6;
     float bend = gust * ( 0.42 * sin( phase ) + 0.18 * sin( phase * 2.7 + 1.3 ) );
     bend += 0.10 * gust * sin( audioAdvance * 0.9 + h.x * 31.0 ); // per-blade flutter

@@ -571,7 +571,7 @@ void main()
     float D = 0.09 + 0.06 * clamp( frillP, 0.0, 1.0 );
     float ruf = 0.006 + 0.01 * clamp( ruffleP, 0.0, 1.0 );
     float sw = clamp( audioSwell, 0.0, 1.0 );
-    float amp = 0.012 + 0.03 * mix( sw, clamp( audioBass, 0.0, 1.0 ), 0.5 );
+    float amp = 0.012 + 0.03 * mix( sw, clamp( audioSwell, 0.0, 1.0 ), 0.5 );
     float run = 0.15 * sceneTime + 0.6 * audioAdvance;
     vec3  col = famCol( fh, 0.45 ) * 0.02;
     float j0 = floor( p.y / D );

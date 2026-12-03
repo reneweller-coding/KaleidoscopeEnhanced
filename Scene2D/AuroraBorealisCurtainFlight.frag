@@ -117,7 +117,7 @@ void main()
             // Curtain baseline position along X
             // Sub-bass swells the sway AMPLITUDE only -- the wave's phase terms
             // stay untouched so the curtains never jump sideways on a bass hit.
-            float curtain_x = sin( p.z * 0.4 + t * 0.8 + kf * 1.5 ) * ( 1.2 * wv ) * ( 1.0 + 0.4 * audioSubBass )
+            float curtain_x = sin( p.z * 0.4 + t * 0.8 + kf * 1.5 ) * ( 1.2 * wv ) * ( 1.0 + 0.4 * audioSwell )
                               + ( kf - 1.5 ) * 1.0;
             float d_curtain = abs( p.x - curtain_x );
 

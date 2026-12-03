@@ -54,7 +54,10 @@ vec4 stateStep()
         vec2 kdir = vec2(cos(dirA), sin(dirA));
         vec2 start = stateRes * (0.5 - 0.38 * kdir);
         vec2 d = vec2(ip) + 0.5 - start;
-        float amp = 0.014 * exp(-dot(d, d) / 50.0);
+        // The packet comes in over the 90 frames as a bump (its sum as before).  At a constant 0.014 a frame its
+        // first frame already stood in the picture as a dot of a third of the full glow -- the glow goes by the
+        // density to the power 0.6 (the calm bench over the SpaceAmbient preset, 03.12.2026).
+        float amp = 0.014 * (1.0 - cos(6.2831853 * ph / 90.0)) * exp(-dot(d, d) / 50.0);
         float kk = 0.7 + 0.8 * clamp(audioSwell, 0.0, 1.0);
         float phs = kk * dot(d, kdir);
         R += amp * cos(phs); I += amp * sin(phs);

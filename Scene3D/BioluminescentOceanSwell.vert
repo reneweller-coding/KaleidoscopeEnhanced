@@ -81,7 +81,7 @@ void main()
     vec3 n = vec3( 0.0, 1.0, 0.0 );
     vec3 disp = vec3( 0.0 );
 
-    float amp = ( 0.7 + 0.6 * audioBass ) * ( 0.8 + 0.4 * audioSwell ) * ( 1.0 - 0.75 * far );
+    float amp = ( 0.7 + 0.6 * audioSwell ) * ( 0.8 + 0.4 * audioSwell ) * ( 1.0 - 0.75 * far );
 
     // Superposition of 4 Gerstner wave harmonics
     disp += gerstnerWave( wp, normalize( vec2( 1.0, 0.2 ) ), 0.30 * amp, 3.2, 0.6, n );
@@ -90,7 +90,7 @@ void main()
     disp += gerstnerWave( wp, normalize( vec2( 0.9, -0.3 ) ), 0.10 * amp, 0.8, 1.5, n );
 
     // Beat splash impulse
-    float splash = sin( length( world_xz ) * 4.0 - time * 6.0 ) * audioKick * 0.25 * ( 1.0 - far );
+    float splash = sin( length( world_xz ) * 4.0 - time * 6.0 ) * audioSwell * 0.12 * ( 1.0 - far );
     disp.y += splash;
 
     vec3 pos = vec3( world_xz.x + disp.x, disp.y - 2.2, world_xz.y + disp.z );

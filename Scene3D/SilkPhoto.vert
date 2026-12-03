@@ -47,10 +47,10 @@ void main()
 
     // Kick ripple expanding from the banner centre.
     float d = length( vec2( u - 0.5, w - 0.5 ) );
-    float ripple = sin( d * 40.0 - time * 9.0 ) * exp( -d * 4.0 ) * audioKick * 1.4;
+    float ripple = sin( d * 40.0 - time * 9.0 ) * exp( -d * 4.0 ) * audioSwell * 0.5;
 
     float amp = ( 0.25 + 0.75 * w ) * wind;
-    p.z += ( sway + ripple ) * amp + sin( w * 6.0 + time * 1.1 ) * 0.6 * audioBass;
+    p.z += ( sway + ripple ) * amp + sin( w * 6.0 + time * 1.1 ) * 0.6 * audioSwell;
 
     vec3 vp = p;
     vp.x -= eyeOff;

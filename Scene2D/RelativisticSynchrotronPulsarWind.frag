@@ -113,7 +113,7 @@ void main()
     float r_torus = length( p_torus );
 
     // Equatorial termination shock torus
-    float r_shock = ( torusRadiusP > 0.01 ? torusRadiusP : 0.5 ) * ( 0.85 + 0.3 * audioBass );
+    float r_shock = ( torusRadiusP > 0.01 ? torusRadiusP : 0.5 ) * ( 0.85 + 0.3 * audioSwell );
     float torus_ring = exp( -abs( r_torus - r_shock ) * 18.0 );
 
     // Moving dynamic synchrotron wisps expanding outward from shock

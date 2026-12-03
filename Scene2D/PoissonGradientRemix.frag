@@ -30,16 +30,17 @@ uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
-uniform float sceneTime;       ///< Seconds since this scene was activated.
-uniform float sceneAdvance;    ///< The music's advance since this scene was activated (integrated, never jumps).
-uniform float audioAdvance;    ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                               ///< backwards).
-uniform float audioLevel;      ///< Overall loudness, 0..1.
-uniform float audioValence;    ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;  ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
-uniform float audioPhase;      ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSectionId;  ///< Slot of the current song section in the analyzer's fingerprint store (-1: none yet).
-uniform float audioSectionAge; ///< Seconds since the current song section began.
+uniform float sceneTime;        ///< Seconds since this scene was activated.
+uniform float sceneAdvance;     ///< The music's advance since this scene was activated (integrated, never jumps).
+uniform float audioAdvance;     ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                ///< backwards).
+uniform float audioLevel;       ///< Overall loudness, 0..1.
+uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
+uniform float audioSectionId; ///< Slot of the current song section in the analyzer's fingerprint store (-1: none yet).
+uniform float audioSectionPrev; ///< Slot of the previous song section.
+uniform float audioSectionAge;  ///< Seconds since the current song section began.
 
 uniform float     cutP;       ///< Cut knob: the base cut-off, 0..1.
 uniform float     contrastP;  ///< Contrast knob: how strongly the edges are set in, 0..1.
@@ -534,8 +535,11 @@ void main()
     vec2  uv_b = 0.5 + rot2( 0.6 * ( cut2 - 0.5 ) ) * ( p * 0.5 - 0.7 * drift ) + 0.08 * vec2( -cut2, cut2 );
     // the cut-off level: below it the second picture, above it the first one's detail
     float k = max( audioSectionId, 0.0 );
-    float lv_now = 1.5 + 3.0 * hash11( k * 1.37 + 0.2 ), lv_before = 1.5 + 3.0 * hash11( ( k - 1.0 ) * 1.37 + 0.2 );
-    float m = audioSectionId < 0.5 ? 1.0 : smoothstep( 0.0, 4.0, audioSectionAge );
+    // The section before is audioSectionPrev: the ids are slots of the analyser's store, not a count, so "the id
+    // minus one" was another look than the one on screen and the picture jumped at the change (03.12.2026).
+    float lv_now = 1.5 + 3.0 * hash11( k * 1.37 + 0.2 ),
+          lv_before = 1.5 + 3.0 * hash11( max( audioSectionPrev, 0.0 ) * 1.37 + 0.2 );
+    float m = smoothstep( 0.0, 4.0, audioSectionAge );
     float cut_lv = mix( lv_before, lv_now, m ) + 1.5 * ( clamp( cutP, 0.0, 1.0 ) - 0.5 );
     float gain = 1.0 + 0.8 * clamp( contrastP, 0.0, 1.0 );
     vec3  col = imgB( uv_b, cut_lv ); // the second photo's broad surfaces

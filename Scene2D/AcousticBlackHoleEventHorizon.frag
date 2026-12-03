@@ -110,7 +110,7 @@ void main()
     float theta = atan( uv.y, uv.x );
 
     // Inflowing fluid velocity field: v(r) ~ -1/r (accelerating inwards)
-    float r_h = ( horizonRadP > 0.01 ? horizonRadP : 0.38 ) * ( 1.0 + 0.2 * audioBass );
+    float r_h = ( horizonRadP > 0.01 ? horizonRadP : 0.38 ) * ( 1.0 + 0.2 * audioSwell );
 
     // Local Mach number: M(r) = (r_h / r)^gamma
     float gamma_mach = ( machGradP > 0.01 ? machGradP : 1.2 );

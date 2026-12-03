@@ -105,7 +105,7 @@ void main()
 
     // Accretion disk inner radius (ISCO) and outer envelope
     float r_isco = 0.25;
-    float r_outer = 1.1 * ( 1.0 + 0.15 * sin( audioSwell * 2.0 ) ) * ( 1.0 + 0.32 * audioSubBass );
+    float r_outer = 1.1 * ( 1.0 + 0.15 * sin( audioSwell * 2.0 ) ) * ( 1.0 + 0.32 * audioSwell );
     float disk_mask = smoothstep( r_isco - 0.02, r_isco + 0.05, r ) * smoothstep( r_outer + 0.2, r_outer - 0.1, r );
 
     // Relativistic Doppler beaming: approaching side (x < 0) boosted by factor (1 + v/c)^4

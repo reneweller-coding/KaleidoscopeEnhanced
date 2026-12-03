@@ -41,6 +41,7 @@ uniform float shadowPass2;       ///< 1 during the second light's depth-only sha
 uniform float eyeOff;            ///< Stereo eye offset (0 in mono).
 uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                                  ///< backwards).
+uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioLevel;        ///< Overall loudness, 0..1.
 uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioSubBass;      ///< Sub-bass band level, 0..1.
@@ -117,7 +118,7 @@ void main()
         // tall about the origin, and a pillar whose top leaves it stops
         // casting.
         float h = heightP * ( 7.0 + 20.0 * e * ( 0.5 + 0.9 * attrB.x ) )
-                  * ( 1.0 + 0.04 * audioKick ); // a breath on the kick, no hop
+                  * ( 1.0 + 0.04 * audioSwell ); // a breath on the kick, no hop
         h = max( h, 6.0 );
 
         vec3 size = vec3( 2.2 + 1.4 * attrB.y, h, 2.2 + 1.4 * attrB.z );

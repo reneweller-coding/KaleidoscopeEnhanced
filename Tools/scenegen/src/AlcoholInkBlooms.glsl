@@ -59,7 +59,12 @@ void main()
             // Ink: pale in the middle (the alcohol pushed it out), dense at the rim.
             float dens2 = mix(0.35, 1.0, smoothstep(0.3, 0.97, r));
             vec3 ph = imgLod(id * 0.093 + gen * 0.17, 5.0);
-            vec3 ink = hsv2rgb(vec3(fract((satOf(ph) > 0.2 ? hue_of(ph) : hueP * 0.159) + 0.12 * hash21(id + gen) + 0.1 * fl), 0.85, 0.85));
+            // The photo's hue where the photo has one, the knob's where it is grey -- mixed as colours over a band of
+            // the saturation.  Chosen by `satOf( ph ) > 0.2` the colour flipped in one frame when a photo's cross-fade
+            // carried the sample across the threshold (the calm bench, 03.12.2026; TextureSpillBloom had the same).
+            float ho = 0.12 * hash21(id + gen) + 0.1 * fl;
+            vec3 ink = mix(hsv2rgb(vec3(fract(hueP * 0.159 + ho), 0.85, 0.85)),
+                           hsv2rgb(vec3(fract(hue_of(ph) + ho), 0.85, 0.85)), smoothstep(0.12, 0.28, satOf(ph)));
             ink = mix(vec3(1.0), ink, (0.55 + 0.4 * swell) * dens2);
             // Fade out at the end of life (covered by the next layer anyway).
             float a = inside * smoothstep(0.0, 0.05, life) * smoothstep(1.0, 0.8, life);

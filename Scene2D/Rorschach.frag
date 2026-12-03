@@ -43,6 +43,7 @@ uniform float     divisor;       ///< Detail of the blot.
 uniform float     fiOffset;      ///< original = 0.1
 // uniform float timefactor;
 uniform float audioAdvance;   ///< integrated drift: the inkblot morphs with the music (jump-free)
+uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioKick;      ///< kick throb on the blot intensity
 uniform float audioLevel;     ///< louder music = denser ink
 uniform float audioFlatness;  ///< 0=tonal/one band .. 1=noise-like -> crisp vs bleeding ink edges
@@ -132,8 +133,8 @@ void main( void )
     // Ink field: noise minus a centre-weighted falloff keeps the blot compact;
     // kick dilates it, level densifies the ink.
     float field = f1 * 0.85 + f2 * 0.55
-                  - dot( p, p ) * ( 2.1 - 0.3 * audioLevel )
-                  + 0.05 * audioKick;
+                  - dot( p, p ) * ( 2.1 - 0.3 * audioSwell )
+                  + 0.05 * audioSwell;
     // Spectral flatness sets how the ink meets the paper: a tonal, single-band
     // spectrum prints a razor-crisp edge, a noise-like one lets it BLEED.  The
     // threshold band stays centred on 0.35, so total ink coverage is unchanged

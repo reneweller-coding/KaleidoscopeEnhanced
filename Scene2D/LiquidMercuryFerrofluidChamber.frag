@@ -141,11 +141,11 @@ float ferroHeight( vec2 p, float t, float spk, float far )
     float hex_pattern = ( h1 + h2 + h3 ) / 3.0;
 
     // Rosensweig sharp cone spikes (nonlinear sharpening)
-    float spikes = pow( max( 0.0, hex_pattern * 0.5 + 0.5 ), 4.0 ) * ( 0.35 + audioKick * 0.8 ) * spk;
+    float spikes = pow( max( 0.0, hex_pattern * 0.5 + 0.5 ), 4.0 ) * ( 0.35 + audioSwell * 0.6 ) * spk;
 
     // Faraday standing waves
     float r = length( p );
-    float faraday = sin( r * 7.0 - t * 6.0 ) * cos( atan( p.y, p.x ) * 6.0 ) * 0.09 * far * ( 1.0 + audioBass );
+    float faraday = sin( r * 7.0 - t * 6.0 ) * cos( atan( p.y, p.x ) * 6.0 ) * 0.09 * far * ( 1.0 + audioSwell );
 
     return spikes + faraday;
 }

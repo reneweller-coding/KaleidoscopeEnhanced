@@ -103,7 +103,7 @@ void main()
 
     // Rayleigh-Bénard convection vorticity rolls: psi(x, y) = sin(k_x * x) * sin(k_y * y)
     float roll_x = sin( p.x + sin( p.y * 2.0 + t ) * 0.6 );
-    float roll_y = cos( p.y - t * 1.4 ) * ( 0.8 + 0.3 * audioBass );
+    float roll_y = cos( p.y - t * 1.4 ) * ( 0.8 + 0.3 * audioSwell );
     float convection_stream = roll_x * roll_y;
 
     // Secondary boundary-layer fingering, so the cell field keeps structure
@@ -143,7 +143,7 @@ void main()
 
     // Photo texture mapping into molten magma flow (mirrored wrap: the old
     // fract() left an animated seam at the frame edge that read as a JUMP)
-    vec2 magma_warp = st + vec2( roll_x, roll_y ) * 0.04 * ( 1.0 + audioKick * 0.7 );
+    vec2 magma_warp = st + vec2( roll_x, roll_y ) * 0.04 * ( 1.0 + audioSwell * 0.5 );
     vec3 photo = img( abs( fract( magma_warp * 0.5 ) * 2.0 - 1.0 ) );
 
     // Viscous magma temperature palette — pulled off the saturation ceiling

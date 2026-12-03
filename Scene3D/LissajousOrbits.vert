@@ -170,7 +170,7 @@ void main()
         float s = u * 6.2831853 + time * 0.12 + audioAdvance * 0.2;
         float drift = time * 0.015;
 
-        float A = ( 17.0 + stream * 1.8 ) * ( 1.0 + 0.05 * audioBass );
+        float A = ( 17.0 + stream * 1.8 ) * ( 1.0 + 0.05 * audioSwell );
         vec3  world = vec3( sin( fa * s + drift ) * A,
                             sin( fb * s + drift * 1.6 ) * A * 0.62,
                             sin( fc * s + drift * 0.7 ) * A * 0.5 );

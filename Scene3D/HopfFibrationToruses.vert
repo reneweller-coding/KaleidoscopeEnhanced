@@ -69,16 +69,19 @@ void main()
     // 20 threads in a 1080-line frame, which is why the scan read the scene as
     // near-black despite reasonable coverage.  These are ribbons, so they are
     // wide enough to be seen as surfaces.
-    vec3  tangent = normalize( vec3( -sin( psi ) * sin( eta ), cos( psi ) * sin( eta ), 0.0 ) );
-    vec3  normal_4d = normalize( cross( tangent, vec3( 0.0, 0.0, 1.0 ) ) );
-    float ribbon_width = ( 0.09 + 0.035 * sin( t_along * 4.0 ) ) * ( 1.0 + audioKick * 0.5 );
+    vec3 tangent = normalize( vec3( -sin( psi ) * sin( eta ), cos( psi ) * sin( eta ), 0.0 ) );
+    vec3 normal_4d = normalize( cross( tangent, vec3( 0.0, 0.0, 1.0 ) ) );
+    // (the ribbons widen with the slow swell and take the kick's light at 0.6: on the kick every ribbon was half
+    // again as wide and three times as bright in the frame of a hit -- the calm bench over the SpaceAmbient preset,
+    // 03.12.2026: 11 flickering frames in 22 s)
+    float ribbon_width = ( 0.09 + 0.035 * sin( t_along * 4.0 ) ) * ( 1.0 + audioSwell * 0.35 );
 
     vec3 pos = hopf_r3 + normal_4d * ( attrA.y * 0.5 ) * ribbon_width;
 
     vPos = pos;
     vUV = vec2( attrA.x, attrA.y * 0.5 + 0.5 );
     vFiberID = fu;
-    vEnergy = ( 0.8 + 0.4 * sin( t_along * 8.0 - time * 6.0 ) ) * ( 1.0 + audioKick * 2.0 );
+    vEnergy = ( 0.8 + 0.4 * sin( t_along * 8.0 - time * 6.0 ) ) * ( 1.0 + audioKick * 0.6 );
 
     // Stereoscopic 3D camera projection
     vec3 vp = pos;

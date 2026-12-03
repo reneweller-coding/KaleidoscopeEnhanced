@@ -97,7 +97,7 @@ void main()
     float wave2 = cos( uv.x * 4.0 * crt - t * 2.5 ) * 0.18 + cos( uv.x * 8.0 + t * 2.0 ) * 0.08;
 
     // Distance to lower curtain boundary (bottom fold)
-    float base_altitude = -0.15 + 0.1 * audioBass;
+    float base_altitude = -0.15 + 0.1 * audioSwell;
     float dist1 = uv.y - ( base_altitude + wave1 );
     float dist2 = uv.y - ( base_altitude + wave2 + 0.15 );
 

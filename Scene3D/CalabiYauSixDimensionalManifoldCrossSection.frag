@@ -66,10 +66,12 @@ void main()
     vec3 photo = img( vUV );
 
     vec3 col = vCol * ( 0.6 + 0.4 * photo ) * ( 0.4 + 0.6 * diff );
-    col += vec3( 0.95, 0.95, 1.0 ) * spec * ( 1.0 + 3.0 * audioKick );
+    // (the kick at 0.8 here and 0.08 below, from 3.0 and 0.3: a whole fold went white in the frame of a hit --
+    // the calm bench over the SpaceAmbient preset, 03.12.2026)
+    col += vec3( 0.95, 0.95, 1.0 ) * spec * ( 1.0 + 0.8 * audioKick );
     col += vCol * grid_line * 0.8;
     col *= ( 0.85 + 0.35 * audioSwell );
-    col += vCol * ( audioKick * 0.3 );
+    col += vCol * ( audioKick * 0.08 );
 
     // Soft knee compression
     col /= 1.0 + 0.35 * max( col.r, max( col.g, col.b ) );

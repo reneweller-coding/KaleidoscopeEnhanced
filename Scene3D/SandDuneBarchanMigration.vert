@@ -89,7 +89,7 @@ void main()
     // squash, so the far field reads as a dune sea and not as a flat plain.
     float far_gain = 1.0 + 0.75 * depth01;
     float dune_height = max( 0.0, sin( p.x * 2.0 * dne ) * cos( crescent_y * 2.0 ) )
-                        * 1.2 * far_gain * ( 1.0 + 0.3 * audioBass );
+                        * 1.2 * far_gain * ( 1.0 + 0.3 * audioSwell );
 
     // Wind saltation ripples along the windward slope.  The ZERO-CROSSING
     // RATE is the wind: a clean tone leaves the slip faces smooth, hissy
@@ -100,7 +100,7 @@ void main()
     // are far past what 120 grid rows can sample, and left in they would boil
     // into moire instead of grain.
     float rip_fade = exp( -max( zw, 0.0 ) * 0.16 );
-    float rip_amp = ( 0.70 + audioHigh * 0.8 + 1.10 * clamp( audioZCR, 0.0, 1.0 ) )
+    float rip_amp = ( 0.70 + audioSwell * 0.8 + 1.10 * clamp( audioZCR, 0.0, 1.0 ) )
                     * rip_fade;
     float rip_ph = p.x * 35.0 * rpl + p.y * 15.0;
     float ripples = sin( rip_ph ) * 0.04 * rip_amp;

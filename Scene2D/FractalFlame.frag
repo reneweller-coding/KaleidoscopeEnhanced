@@ -32,6 +32,7 @@ uniform float     time;          ///< Seconds since this activation, plus a roll
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
 uniform float audioLevel;     ///< Overall loudness, 0..1.
+uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioBeat;      ///< Beat envelope, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
@@ -50,7 +51,7 @@ void main()
     // Slow drift + beat-pumped zoom around the centre keeps the frame alive
     // even where the attractor itself is momentarily still.
     vec2  c = uv - 0.5;
-    float z = 1.0 - 0.035 * audioBeat - 0.02 * audioLevel;
+    float z = 1.0 - 0.055 * audioSwell;
     float a = 0.035 * sin( audioAdvance * 0.20 );
     mat2  R = mat2( cos( a ), -sin( a ), sin( a ), cos( a ) );
     vec2  fuv = R * c * z + 0.5;

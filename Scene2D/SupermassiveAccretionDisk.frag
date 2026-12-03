@@ -147,8 +147,8 @@ void main()
     float t = time * 0.3 * spn + audioAdvance * 0.15;
 
     // Kerr black hole parameters
-    float rs = 0.22 * ( 1.0 + 0.3 * audioSubBass ); // Event horizon radius
-    float r_ergo = rs * 1.6;                        // Ergosphere radius
+    float rs = 0.22 * ( 1.0 + 0.3 * audioSwell ); // Event horizon radius
+    float r_ergo = rs * 1.6;                      // Ergosphere radius
 
     // Gravitational lensing curvature
     float deflection = rs / max( r - rs * 0.7, 0.015 );

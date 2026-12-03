@@ -197,7 +197,7 @@ void main()
 
         // theta runs twice around for closure; particles stream along it.
         float th = r2 * 12.5663706 + time * thr + audioAdvance * 0.15;
-        float R = R0 * abs( cos( k * th ) ) * ( 1.0 + 0.05 * audioBass );
+        float R = R0 * abs( cos( k * th ) ) * ( 1.0 + 0.05 * audioSwell );
 
         // PETAL FRAY: sensory dissonance serrates the petal outline.  Only the
         // amplitude is audio-driven; the 9.0 spatial frequency on theta stays a

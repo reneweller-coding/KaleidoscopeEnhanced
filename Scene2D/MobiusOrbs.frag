@@ -238,7 +238,9 @@ void main()
     // across the wide range of glow sums the rolled parameters produce, and it can
     // never exceed 1.0 no matter how hot the field gets.
     vec3 col = 1.0 - exp( -max( acc.rgb, 0.0 ) * 0.070 );
-    col *= 1.0 + 0.5 * audioBeat + 0.3 * audioOnset;
+    // (0.22 and 0.12, from 0.5 and 0.3: the whole frame at up to 1.8 times its light within two frames of a beat --
+    // ten flickering frames in 78 s on the calm bench, 03.12.2026)
+    col *= 1.0 + 0.22 * audioBeat + 0.12 * audioOnset;
 
     // Mood grade.
     col *= mix( vec3( 0.75, 0.85, 1.20 ), vec3( 1.25, 1.05, 0.75 ), audioCentroid );

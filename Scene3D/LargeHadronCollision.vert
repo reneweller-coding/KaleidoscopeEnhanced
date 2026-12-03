@@ -64,7 +64,7 @@ void main()
     // helical arcs mid-flight, fading ends.  Kick gain on the speed is
     // moderate for the same reason (x1.5 blew everything off-screen).
     float t_collision = fract( time * 0.8 + audioAdvance * 0.3 + seed );
-    float burst_speed = ( 2.0 + 3.0 * seed2 ) * ( 1.0 + audioKick * 0.5 );
+    float burst_speed = ( 2.0 + 3.0 * seed2 ) * ( 1.0 + audioSwell * 0.5 );
 
     // Initial ejection direction (isotropic spherical spray)
     float theta = acos( seed2 * 2.0 - 1.0 );
@@ -73,7 +73,7 @@ void main()
 
     // Magnetic solenoid field curvature: helical Lorentz force trajectory
     float charge = ( seed > 0.5 ) ? 1.0 : -1.0;
-    float b_field = ( 1.5 + audioBass * 2.0 ) * charge;
+    float b_field = ( 1.5 + audioSwell * 2.0 ) * charge;
 
     float r = t_collision * burst_speed;
     float helix_angle = phi + r * b_field;

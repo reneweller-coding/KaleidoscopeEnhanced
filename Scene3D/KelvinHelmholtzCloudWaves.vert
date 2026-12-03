@@ -78,13 +78,13 @@ void main()
     // Rolling wave crest
     float billow_wave = sin( phase ) * ( 1.0 + 0.5 * cos( z * 0.3 ) );
     float billow_crest = exp( -pow( sin( phase * 0.5 ), 2.0 ) * 6.0 );
-    float y = ( billow_wave * 0.8 + billow_crest * 1.8 ) * blw * ( 1.0 + 0.3 * audioBass );
+    float y = ( billow_wave * 0.8 + billow_crest * 1.8 ) * blw * ( 1.0 + 0.3 * audioSwell );
 
     // Lateral curl
     x += cos( phase ) * 0.6 * billow_crest;
 
     // Kick puff
-    y += audioKick * 1.5 * billow_crest;
+    y += audioSwell * 0.6 * billow_crest;
 
     vec3 world_p = vec3( x, y, z );
 

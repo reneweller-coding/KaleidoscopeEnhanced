@@ -11,7 +11,7 @@
  *
  * Knobs: threadsP (threads across), sheenP (the silk's sheen), photoP (photo share), hueP.
 //@params threadsP sheenP photoP
-//@audio audioBeatPhase audioKick audioSectionId audioSectionAge
+//@audio audioBeatPhase audioKick audioSectionId audioSectionAge audioSectionPrev
 //@state 1 1 120
 //@body
 /**  The state pass: counts the beats (wraps of the beat phase).
@@ -54,9 +54,11 @@ void main()
     vec2 g = q / w;
     vec2 cell = floor(g), f = fract(g) - 0.5;
     float k = max(audioSectionId, 0.0);
-    float m = audioSectionId < 0.5 ? 1.0 : smoothstep(0.0, 4.0, audioSectionAge);
+    float m = smoothstep(0.0, 4.0, audioSectionAge);
     float overNow = warpOver(cell.x, cell.y, int(mod(k, 3.0)));
-    float overBefore = warpOver(cell.x, cell.y, int(mod(k + 2.0, 3.0)));
+    // The section before is audioSectionPrev: the ids are slots of the analyser's store, not a count, so "the id
+    // minus one" was another look than the one on screen and the picture jumped at the change (03.12.2026).
+    float overBefore = warpOver(cell.x, cell.y, int(mod(max(audioSectionPrev, 0.0), 3.0)));
     float over = mix(overBefore, overNow, m);
     // the threads' profiles: round across, swelling at the top of each bend
     float warpH = (1.0 - 4.0 * f.x * f.x) * (0.6 + 0.4 * over) * smoothstep(0.5, 0.42, abs(f.x));

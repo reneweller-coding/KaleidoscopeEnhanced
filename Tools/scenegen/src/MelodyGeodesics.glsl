@@ -36,7 +36,7 @@ float melodyWindow(float n)
         if (a >= n)
             break;
         float m = audioMelody[(hi + 95 - j) % 96];
-        float wj = smoothstep(0.0, 2.0, a) * (n - a) * step(0.001, m);
+        float wj = smoothstep(0.0, 12.0, a) * (n - a) * step(0.001, m);
         s += wj * m;
         w += wj;
     }
@@ -51,7 +51,10 @@ float melodyWindow(float n)
  **/
 float smoothNote()
 {
-    return melodyWindow(24.0);
+    // (a sample comes in over twelve steps -- a second -- and the window is 48: the heading turns the whole
+    // picture's flow, and with a sample at full weight after two steps a note after a rest swung it by half a
+    // radian in five frames; 12 jumps in 78 s on the calm bench, 03.12.2026)
+    return melodyWindow(48.0);
 }
 
 /**  The direction of the paths at a point: a heading bent by the hills' slopes (a geodesic's turn follows the

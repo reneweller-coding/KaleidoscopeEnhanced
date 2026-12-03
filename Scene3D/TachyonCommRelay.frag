@@ -140,8 +140,11 @@ void main()
     vec3 energy_color = imgPalette( 0.3 + 0.1 * audioKick );
 
     // Tachyon pulses
-    float pulse_dist = abs( vPos.z - mod( time * 50.0, 200.0 ) );
-    float pulse = exp( -pulse_dist * 0.05 ) * audioKick * 3.0;
+    // A pulse every 200 units, running on (the distance modulo the spacing): one pulse that started over stood at
+    // the other end of the relay in the frame of its wrap.  The kick at 1.2, from 3.0 (the calm bench over the
+    // SpaceAmbient preset, 03.12.2026).
+    float pulse_dist = abs( mod( vPos.z - time * 50.0 + 100.0, 200.0 ) - 100.0 );
+    float pulse = exp( -pulse_dist * 0.05 ) * audioKick * 1.2;
 
     // Data stream lines
     float line = step( 0.9, hash21( grid + vCol.xy ) );
