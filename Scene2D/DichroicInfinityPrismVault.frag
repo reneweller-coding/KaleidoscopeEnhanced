@@ -130,7 +130,11 @@ void main()
 
     // Raymarching camera through infinite prism vault
     // Fluss halbiert (Nutzer: "zu schnell").
-    vec3 ro = vec3( t * 0.7, sin( t * 0.5 ) * 0.4, cos( t * 0.4 ) * 0.4 );
+    // The eye keeps to the lane between the prisms: they sit in the cells' middles and reach 0.35 of a cell, so along
+    // x at y and z within 0.08 of a cell's edge nothing is nearer than their glow.  With a sway of 0.4 (a third of a
+    // cell) the eye went through them: a face swept over the whole frame in six frames, then the inside (the recheck
+    // of the catalogue bench, 03.12.2026).
+    vec3 ro = vec3( t * 0.7, vec2( sin( t * 0.5 ), cos( t * 0.4 ) ) * ( 0.08 / ( 0.8 * prs ) ) );
     vec3 rd = normalize( vec3( uv, 1.2 ) ); // Kick-FOV-Pumpen entfernt
 
     rd.yz = rot2D( sin( t * 0.3 ) * 0.3 ) * rd.yz;

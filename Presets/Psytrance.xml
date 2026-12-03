@@ -63,7 +63,7 @@
   <TextureShader minTimeSolo="69" maxTimeSolo="181" interest="8" file="..\\Scene2D\\HexKaleido.frag" type="normal" mood="psychedelic,bright" probability="0.5" complexity="10" gpuMs="0.46">
     <rig preset="flat"/>
     <float name="zoomP" minValue="0.7" maxValue="1.6"></float>
-    <expr name="swirlP" formula="clamp(0.25 + 0.1*(seed3*2.0-1.0) + 0.175*(flux), 0, 0.5)"/>
+    <expr name="swirlP" formula="clamp(0.25 + 0.1*(seed3*2.0-1.0) + 0.175*(swell), 0, 0.5)"/>
     <float name="swirlP" minValue="0.0" maxValue="0.5"></float>
   </TextureShader>
   <TextureShader minTimeSolo="45" maxTimeSolo="118" interest="7" file="..\\Scene2D\\HyperCube.frag" type="normal" mood="psychedelic,bright" probability="0.4" complexity="8" gpuMs="0.49">
@@ -85,11 +85,11 @@
   </TextureShader>
   <TextureShader minTimeSolo="36" maxTimeSolo="95" interest="7" file="..\\Scene2D\\Metamorph.frag" type="normal" mood="psychedelic,dreamy" probability="0.6" complexity="9" gpuMs="0.43">
     <rig preset="flat"/>
-    <expr name="warpAmtP" formula="clamp(0.10 + 0.12*midRel, 0.12, 0.38)"/>
+    <expr name="warpAmtP" formula="clamp(0.10 + 0.12*swell, 0.12, 0.38)"/>
     <int name="sidesP" minValue="4" maxValue="10"></int>
     <float name="latticeP" minValue="2.0" maxValue="4.5"></float>
     <float name="warpAmtP" minValue="0.15" maxValue="0.35"></float>
-    <expr name="swirlP" formula="clamp(0.35 + 0.14*(seed1*2.0-1.0) + 0.245*(flux), 0, 0.7)"/>
+    <expr name="swirlP" formula="clamp(0.35 + 0.14*(seed1*2.0-1.0) + 0.245*(swell), 0, 0.7)"/>
     <float name="swirlP" minValue="0.0" maxValue="0.7"></float>
   </TextureShader>
   <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="9" file="..\\Scene2D\\NeonTubes.frag" type="normal" probability="0.4" mood="aggressive,bright,psychedelic" complexity="10" gpuMs="0.50">
@@ -102,22 +102,22 @@
   </TextureShader>
   <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="9" file="..\\Scene2D\\NoiseSpiral.frag" type="normal" mood="psychedelic,dark" probability="0.4" complexity="10" gpuMs="1.07">
     <rig preset="flat"/>
-    <expr name="twistP" formula="clamp(0.225 + 0.05*(seed2*2.0-1.0) + 0.0875*(flux), 0.1, 0.35)"/>
+    <expr name="twistP" formula="clamp(0.225 + 0.05*(seed2*2.0-1.0) + 0.0875*(swell), 0.1, 0.35)"/>
     <float name="twistP" minValue="0.1" maxValue="0.35"></float>
-    <expr name="turbP" formula="clamp(0.315 + 0.054*(seed1*2.0-1.0) + 0.0945*(flux), 0.18, 0.45)"/>
+    <expr name="turbP" formula="clamp(0.315 + 0.054*(seed1*2.0-1.0) + 0.0945*(swell), 0.18, 0.45)"/>
     <float name="turbP" minValue="0.18" maxValue="0.45"></float>
   </TextureShader>
   <TextureShader minTimeSolo="19" maxTimeSolo="49" interest="6" file="..\\Scene2D\\OrganicFlow.frag" type="normal" probability="0.4" mood="calm" complexity="6" gpuMs="0.49">
     <rig preset="flat"/>
     <int name="sidesP" minValue="3" maxValue="9"></int>
     <float name="veinP" minValue="5.0" maxValue="10.0"></float>
-    <expr name="swirlP" formula="clamp(0.4 + 0.16*(seed1*2.0-1.0) + 0.28*(flux), 0, 0.8)"/>
+    <expr name="swirlP" formula="clamp(0.4 + 0.16*(seed1*2.0-1.0) + 0.28*(swell), 0, 0.8)"/>
     <float name="swirlP" minValue="0.0" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="85" maxTimeSolo="225" interest="8" file="..\\Scene2D\\PsychedelicPills.frag" type="normal" probability="0.4" mood="bright" complexity="9" gpuMs="0.47">
     <rig preset="flat"/>
     <float name="pillP" minValue="0.07" maxValue="0.14"></float>
-    <expr name="wobbleP" formula="clamp(0.25 + 0.04*(seed1*2.0-1.0) + 0.08*(max(bassRel-0.9,0.0)), 0.15, 0.35)"/>
+    <expr name="wobbleP" formula="clamp(0.25 + 0.04*(seed1*2.0-1.0) + 0.08*(swell), 0.15, 0.35)"/>
     <float name="wobbleP" minValue="0.15" maxValue="0.35"></float>
     <float name="spinP" minValue="0.6" maxValue="1.5"></float>
     <int name="kSides" minValue="0" maxValue="9"></int>
@@ -126,7 +126,7 @@
   <TextureShader minTimeSolo="15" maxTimeSolo="40" interest="5" file="..\\Scene2D\\RaymarchTunnel.frag" type="normal" mood="dark,aggressive" probability="0.45" complexity="8" gpuMs="0.48">
     <rig preset="flat"/>
     <int name="sidesP" minValue="4" maxValue="11"></int>
-    <expr name="twistP" formula="clamp(0.1 + 0.04*(seed1*2.0-1.0) + 0.07*(flux), 0, 0.2)"/>
+    <expr name="twistP" formula="clamp(0.1 + 0.04*(seed1*2.0-1.0) + 0.07*(swell), 0, 0.2)"/>
     <float name="twistP" minValue="0.0" maxValue="0.20"></float>
     <float name="snakeP" minValue="0.15" maxValue="0.55"></float>
   </TextureShader>
@@ -143,9 +143,9 @@
   </TextureShader>
   <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="9" file="..\\Scene2D\\TheCore.frag" type="normal" probability="0.4" mood="aggressive,psychedelic" complexity="9" gpuMs="0.64">
     <rig preset="flat"/>
-    <expr name="coreP" formula="clamp(0.8 + 0.5*max(bassRel-0.85,0) + 0.4*drop, 0.6, 1.7)"/>
+    <expr name="coreP" formula="clamp(0.8 + 0.5*swell + 0.4*swell, 0.6, 1.7)"/>
     <float name="coreP" minValue="0.6" maxValue="1.6"></float>
-    <expr name="twistP" formula="clamp(0.325 + 0.07*(seed1*2.0-1.0) + 0.1225*(flux), 0.15, 0.5)"/>
+    <expr name="twistP" formula="clamp(0.325 + 0.07*(seed1*2.0-1.0) + 0.1225*(swell), 0.15, 0.5)"/>
     <float name="twistP" minValue="0.15" maxValue="0.5"></float>
     <float name="tubeP" minValue="0.06" maxValue="0.16"></float>
     <int name="kSides" minValue="0" maxValue="9"></int>
@@ -483,7 +483,7 @@
   </TextureShader>
   <TextureShader minTimeSolo="19" maxTimeSolo="49" interest="6" file="..\\Scene3D\\SpectroWeave.frag" type="scene3d" geom="indirect" probability="0.5" mood="dark,dreamy" complexity="10" gpuMs="0.47">
     <rig preset="procedural"/>
-    <expr name="twistP" formula="clamp(1.1 + 0.2*(seed2*2.0-1.0) + 0.35*(flux), 0.6, 1.6)"/>
+    <expr name="twistP" formula="clamp(1.1 + 0.2*(seed2*2.0-1.0) + 0.35*(swell), 0.6, 1.6)"/>
     <float name="twistP"  minValue="0.6"  maxValue="1.6"></float>
     <float name="spreadP" minValue="0.75" maxValue="1.35"></float>
     <expr name="thickP" formula="clamp(1.05 + 0.175*(seed1*2.0-1.0) + 0.175*(swell), 0.7, 1.4)"/>
@@ -506,9 +506,9 @@
   <TextureShader minTimeSolo="69" maxTimeSolo="181" interest="8" file="..\Scene2D\HyperWarpTunnel.frag" type="normal" probability="0.5" mood="aggressive,dark,psychedelic" complexity="9" gpuMs="0.35">
     <rig preset="flat"/>
     <float name="speedP" minValue="0.5" maxValue="1.8"></float>
-    <expr name="warpP" formula="clamp(1.25 + 0.3*(seed1*2.0-1.0) + 0.525*(flux), 0.5, 2)"/>
+    <expr name="warpP" formula="clamp(1.25 + 0.3*(seed1*2.0-1.0) + 0.525*(swell), 0.5, 2)"/>
     <float name="warpP" minValue="0.5" maxValue="2.0"></float>
-    <expr name="twistP" formula="clamp(0.9 + 0.24*(seed3*2.0-1.0) + 0.42*(flux), 0.3, 1.5)"/>
+    <expr name="twistP" formula="clamp(0.9 + 0.24*(seed3*2.0-1.0) + 0.42*(swell), 0.3, 1.5)"/>
     <float name="twistP" minValue="0.3" maxValue="1.5"></float>
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
@@ -556,7 +556,7 @@
   </TextureShader>
   <TextureShader minTimeSolo="69" maxTimeSolo="181" interest="8" file="..\Scene2D\StargateWormhole.frag" type="normal" probability="0.48" mood="aggressive,dark,psychedelic" complexity="9" gpuMs="0.33">
     <rig preset="flat"/>
-    <expr name="warpP" formula="clamp(1.35 + 0.34*(seed3*2.0-1.0) + 0.595*(flux), 0.5, 2.2)"/>
+    <expr name="warpP" formula="clamp(1.35 + 0.34*(seed3*2.0-1.0) + 0.595*(swell), 0.5, 2.2)"/>
     <float name="warpP" minValue="0.5" maxValue="2.2"></float>
     <float name="lensP" minValue="0.5" maxValue="2.0"></float>
     <float name="speedP" minValue="0.5" maxValue="1.8"></float>
@@ -573,7 +573,7 @@
   </TextureShader>
   <TextureShader minTimeSolo="85" maxTimeSolo="225" interest="8" file="..\Scene2D\ChromaAcidTrip.frag" type="normal" probability="0.46" mood="psychedelic,bright" complexity="8" gpuMs="0.34">
     <rig preset="flat"/>
-    <expr name="meltP" formula="clamp(1.35 + 0.34*(seed3*2.0-1.0) + 0.595*(flux), 0.5, 2.2)"/>
+    <expr name="meltP" formula="clamp(1.35 + 0.34*(seed3*2.0-1.0) + 0.595*(swell), 0.5, 2.2)"/>
     <float name="meltP" minValue="0.5" maxValue="2.2"></float>
     <float name="feedbackP" minValue="0.5" maxValue="1.8"></float>
     <float name="speedP" minValue="0.5" maxValue="1.8"></float>
@@ -583,7 +583,7 @@
   <TextureShader minTimeSolo="36" maxTimeSolo="95" interest="7" file="..\Scene3D\CyberRibbonHighway.frag" type="scene3d" geom="ribbon" probability="0.48" mood="aggressive,dark" complexity="10" gpuMs="0.45">
     <rig preset="procedural"/>
     <float name="speedP" minValue="0.5" maxValue="1.8"></float>
-    <expr name="twistP" formula="clamp(1.25 + 0.3*(seed3*2.0-1.0) + 0.525*(flux), 0.5, 2)"/>
+    <expr name="twistP" formula="clamp(1.25 + 0.3*(seed3*2.0-1.0) + 0.525*(swell), 0.5, 2)"/>
     <float name="twistP" minValue="0.5" maxValue="2.0"></float>
     <expr name="widthP" formula="clamp(1.15 + 0.325*(seed1*2.0-1.0) + 0.325*(swell), 0.5, 1.8)"/>
     <float name="widthP" minValue="0.5" maxValue="1.8"></float>
@@ -601,9 +601,9 @@
   </TextureShader>
   <TextureShader minTimeSolo="36" maxTimeSolo="95" interest="7" file="..\Scene3D\LaserSpireArray.frag" type="scene3d" geom="scatter" probability="0.46" mood="aggressive,bright,psychedelic" complexity="10" gpuMs="0.50">
     <rig preset="procedural"/>
-    <expr name="heightP" formula="clamp(1.25 + 0.3*(seed2*2.0-1.0) + 0.6*(max(bassRel-0.9,0.0)), 0.5, 2)"/>
+    <expr name="heightP" formula="clamp(1.25 + 0.3*(seed2*2.0-1.0) + 0.6*(swell), 0.5, 2)"/>
     <float name="heightP"  minValue="0.5" maxValue="2.0"></float>
-    <expr name="beamP" formula="clamp(1.25 + 0.3*(seed1*2.0-1.0) + 0.6*(max(bassRel-0.9,0.0)), 0.5, 2)"/>
+    <expr name="beamP" formula="clamp(1.25 + 0.3*(seed1*2.0-1.0) + 0.6*(swell), 0.5, 2)"/>
     <float name="beamP"    minValue="0.5" maxValue="2.0"></float>
     <float name="camDistP" minValue="0.6" maxValue="1.5"></float>
     <expr name="hueP" formula="chromaHue + seed3*6.28"/>
@@ -654,7 +654,7 @@
   </TextureShader>
   <TextureShader minTimeSolo="23" maxTimeSolo="61" interest="6" file="..\Scene2D\PrismaticLaserVault.frag" type="normal" probability="0.5" mood="aggressive,bright,psychedelic" complexity="9" gpuMs="0.44">
     <rig preset="flat"/>
-    <expr name="beamP" formula="clamp(1.35 + 0.34*(seed3*2.0-1.0) + 0.68*(max(bassRel-0.9,0.0)), 0.5, 2.2)"/>
+    <expr name="beamP" formula="clamp(1.35 + 0.34*(seed3*2.0-1.0) + 0.68*(swell), 0.5, 2.2)"/>
     <float name="beamP"  minValue="0.5" maxValue="2.2"></float>
     <float name="prismP" minValue="0.5" maxValue="1.8"></float>
     <float name="smokeP" minValue="0.5" maxValue="2.0"></float>
@@ -673,7 +673,7 @@
   <TextureShader minTimeSolo="55" maxTimeSolo="146" interest="8" file="..\Scene2D\PulsarMagnetosphereJets.frag" type="normal" probability="0.5" mood="aggressive,bright" complexity="9" gpuMs="0.46">
     <rig preset="flat"/>
     <float name="spinP"  minValue="0.5" maxValue="2.2"></float>
-    <expr name="beamP" formula="clamp(1.35 + 0.34*(seed2*2.0-1.0) + 0.68*(max(bassRel-0.9,0.0)), 0.5, 2.2)"/>
+    <expr name="beamP" formula="clamp(1.35 + 0.34*(seed2*2.0-1.0) + 0.68*(swell), 0.5, 2.2)"/>
     <float name="beamP"  minValue="0.5" maxValue="2.2"></float>
     <float name="fieldP" minValue="0.5" maxValue="1.8"></float>
     <expr name="hueP" formula="chromaHue + seed3*6.28"/>
@@ -704,9 +704,9 @@
   </TextureShader>
   <TextureShader minTimeSolo="19" maxTimeSolo="49" interest="6" file="..\Scene2D\PrismaticSuperradiance.frag" type="normal" probability="0.5" mood="aggressive,dark" complexity="6" gpuMs="0.67">
     <rig preset="flat"/>
-    <expr name="beamP" formula="clamp(1.35 + 0.34*(seed1*2.0-1.0) + 0.68*(max(bassRel-0.9,0.0)), 0.5, 2.2)"/>
+    <expr name="beamP" formula="clamp(1.35 + 0.34*(seed1*2.0-1.0) + 0.68*(swell), 0.5, 2.2)"/>
     <float name="beamP"       minValue="0.5" maxValue="2.2"></float>
-    <expr name="dispersionP" formula="clamp(1.25 + 0.3*(seed2*2.0-1.0) + 0.6*(max(bassRel-0.9,0.0)), 0.5, 2)"/>
+    <expr name="dispersionP" formula="clamp(1.25 + 0.3*(seed2*2.0-1.0) + 0.6*(swell), 0.5, 2)"/>
     <float name="dispersionP" minValue="0.5" maxValue="2.0"></float>
     <float name="speedP"      minValue="0.5" maxValue="2.0"></float>
     <expr name="hueP" formula="chromaHue + seed3*6.28"/>
@@ -886,7 +886,7 @@
   </TextureShader>
   <TextureShader minTimeSolo="29" maxTimeSolo="76" interest="7" file="..\Scene3D\KineticMirrorHexagonArray.frag" type="scene3d" geom="quads" probability="0.5" mood="bright" complexity="10" gpuMs="0.45">
     <rig preset="procedural"/>
-    <expr name="waveP" formula="clamp(1.25 + 0.3*(seed3*2.0-1.0) + 0.6*(max(bassRel-0.9,0.0)), 0.5, 2)"/>
+    <expr name="waveP" formula="clamp(1.25 + 0.3*(seed3*2.0-1.0) + 0.6*(swell), 0.5, 2)"/>
     <float name="waveP"  minValue="0.5" maxValue="2.0"></float>
     <float name="tiltP"  minValue="0.5" maxValue="2.0"></float>
     <float name="speedP" minValue="0.5" maxValue="2.0"></float>
@@ -895,9 +895,9 @@
   </TextureShader>
   <TextureShader minTimeSolo="36" maxTimeSolo="95" interest="7" file="..\Scene3D\HypercubeLatticePillars.frag" type="scene3d" geom="cubes" probability="0.5" mood="bright" complexity="8" gpuMs="0.48">
     <rig preset="procedural"/>
-    <expr name="heightP" formula="clamp(1.25 + 0.3*(seed1*2.0-1.0) + 0.6*(max(bassRel-0.9,0.0)), 0.5, 2)"/>
+    <expr name="heightP" formula="clamp(1.25 + 0.3*(seed1*2.0-1.0) + 0.6*(swell), 0.5, 2)"/>
     <float name="heightP" minValue="0.5" maxValue="2.0"></float>
-    <expr name="twistP" formula="clamp(1.25 + 0.3*(seed3*2.0-1.0) + 0.525*(flux), 0.5, 2)"/>
+    <expr name="twistP" formula="clamp(1.25 + 0.3*(seed3*2.0-1.0) + 0.525*(swell), 0.5, 2)"/>
     <float name="twistP"  minValue="0.5" maxValue="2.0"></float>
     <float name="speedP"  minValue="0.5" maxValue="2.0"></float>
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
@@ -962,7 +962,7 @@
   <TextureShader minTimeSolo="45" maxTimeSolo="118" interest="7" file="..\Scene3D\CosmicStringHyperspaceWeb.frag" type="scene3d" geom="ribbon" probability="0.5" mood="bright" complexity="10" gpuMs="0.44">
     <rig preset="procedural"/>
     <float name="tensionP" minValue="0.5" maxValue="2.0"></float>
-    <expr name="waveP" formula="clamp(1.25 + 0.3*(seed2*2.0-1.0) + 0.6*(max(bassRel-0.9,0.0)), 0.5, 2)"/>
+    <expr name="waveP" formula="clamp(1.25 + 0.3*(seed2*2.0-1.0) + 0.6*(swell), 0.5, 2)"/>
     <float name="waveP"    minValue="0.5" maxValue="2.0"></float>
     <expr name="widthP" formula="clamp(1.25 + 0.375*(seed3*2.0-1.0) + 0.375*(swell), 0.5, 2)"/>
     <float name="widthP"   minValue="0.5" maxValue="2.0"></float>
@@ -4822,7 +4822,7 @@
   </CombineShader>
   <CombineShader file="..\\FX\\FxPulse.frag" type="normal" mood="aggressive,bright" probability="0.005" complexity="1">
     <expr name="breathAmtP" formula="0.03 + 0.03*swell"/>
-    <expr name="waveAmtP" formula="clamp(0.008 + 0.014*trebRel, 0.008, 0.04)"/>
+    <expr name="waveAmtP" formula="clamp(0.008 + 0.014*swell, 0.008, 0.04)"/>
     <float name="breathAmtP" minValue="0.02" maxValue="0.06"></float>
     <float name="waveAmtP" minValue="0.008" maxValue="0.03"></float>
     <float name="spinP" minValue="0.02" maxValue="0.12"></float>

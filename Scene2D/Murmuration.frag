@@ -23,6 +23,7 @@ out vec4 fragColor; ///< The pixel's colour (output).
 // on contrast shaping: dense regions go dark and solid, thin regions glow.
 
 uniform sampler2D tex0;          ///< The current photo.
+uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform sampler2D texBoids;      ///< <- requests the flocking sim
 uniform vec2      resolution;    ///< Size of the render target in pixels.
 uniform float     time;          ///< Seconds since this activation, plus a rolled start (see sceneTime).
@@ -37,6 +38,21 @@ uniform float audioAmbient;   ///< How ambient (sustained, beatless) the music i
 
 uniform float inkP;  ///< preset: how "ink-like" the dense parts get
 uniform float glowP; ///< Glow / afterglow knob, 0..1.
+
+/**  The photo at a coordinate: the cross-fade of tex0 and tex1.
+ *
+ * @param uv  Texture coordinate. (in)
+ *
+ * @return
+ *   The cross-faded photo colour (RGB).
+ *
+ * (Until 03.12.2026 this scene declared tex0 alone and showed the old photo to the cross-fade's last frame and the new
+ * one from the next -- EventHorizon's sky changed in one frame on the catalogue bench.)
+ **/
+vec3 img( vec2 uv )
+{
+    return ( interpolation * texture( tex0, uv ) + ( 1.0 - interpolation ) * texture( tex1, uv ) ).rgb;
+}
 
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
@@ -62,8 +78,8 @@ void main()
     // turned both into mush — the flock only becomes readable against a clean
     // gradient.  Two widely spaced taps give the photo's palette, a vertical
     // ramp between them gives the evening sky, and a low sun anchors it.
-    vec3  pa = texture( tex0, vec2( 0.25, 0.80 ) ).rgb;
-    vec3  pb = texture( tex0, vec2( 0.75, 0.20 ) ).rgb;
+    vec3  pa = img( vec2( 0.25, 0.80 ) );
+    vec3  pb = img( vec2( 0.75, 0.20 ) );
     float la = dot( pa, vec3( 0.299, 0.587, 0.114 ) );
     float lb = dot( pb, vec3( 0.299, 0.587, 0.114 ) );
     vec3  hi = mix( vec3( la ), pa, 0.45 ) * 1.70 + 0.20; // zenith

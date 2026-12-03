@@ -49,7 +49,12 @@ void main()
     float thick = 0.15 + 0.35 * clamp(audioSwell, 0.0, 1.0);
     float fly = 0.08 * sceneTime + 0.3 * audioAdvance;
     float run = 0.2 * sceneTime + 0.6 * audioAdvance;
-    vec3 x = vec3(0.3 * sin(0.21 * fly), 0.25 * cos(0.17 * fly), fly);
+    // The eye flies down one of the gyroid's straight channels: along ( pi / 2, 0, z ) the field is 1 for every z, and
+    // within 0.2 of that axis it stays above 0.68 -- clear of the glass, which is at most 0.5 thick.  On its old
+    // path ( 0.3 sin, 0.25 cos ) the eye went through the walls, and the frame it entered or left the glass every
+    // ray lost or gained its first refraction: the whole picture somewhere else at once (10 times the neighbourhood
+    // on the recheck of the catalogue bench, 03.12.2026).
+    vec3 x = vec3((1.5707963 + 0.2 * sin(0.21 * fly)) / sc, 0.2 * cos(0.17 * fly) / sc, fly);
     vec3 dir = normalize(vec3(p, 1.3));
     dir.xz = rot2(0.25 * sin(0.05 * fly)) * dir.xz;
     dir.yz = rot2(0.2 * sin(0.04 * fly + 1.0)) * dir.yz;

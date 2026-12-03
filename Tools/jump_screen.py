@@ -76,6 +76,8 @@ W, H, FPS = 320, 180, 30
 FACTOR, FLOOR = 5.0, 0.12         # a jump: > FACTOR x the neighbourhood's median and > FLOOR (normalised units)
 STEP_FLOOR = 0.02                 # stepping is judged only where the mean frame change is above this
 FLICK = 15.0                      # flicker: a frame's mean colour this far (R + G + B, 8 bit) from both neighbours
+FLAT, FLAT_FLOOR = 0.35, 4.0      # a flat frame: its spatial deviation under FLAT x the median of the second around it
+                                  # (and that median above FLAT_FLOOR, 8 bit) -- the eye inside a wall, a frame of fog
 GUARD_IN, GUARD_OUT = 3.0, 0.5    # seconds left out after a scene's fade (a 3D scene may still be loading on the
                                   # bench's 0.8-s fade) and before the next one
 BLOCK = re.compile(r"[ \t]*<(TextureShader|CombineShader|TransitionShader)\b[^>]*>.*?</\1>[ \t]*\n", re.S)
@@ -213,11 +215,17 @@ def frames(path):
     return (f - m) / np.maximum(s, 2.0)
 
 
-def colour_means(path):
-    """The clip's mean colour per frame (R, G, B, 8 bit)."""
+def colour_stats(path):
+    """The clip's mean colour per frame (R, G, B, 8 bit) and each frame's spatial deviation (grey, 8 bit)."""
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-vf", "scale=64:36", "-f", "rawvideo", "-pix_fmt",
                           "rgb24", "-"], capture_output=True).stdout
-    return np.frombuffer(raw, np.uint8).reshape(-1, 36, 64, 3).astype(np.float32).mean(axis=(1, 2))
+    f = np.frombuffer(raw, np.uint8).reshape(-1, 36, 64, 3).astype(np.float32)
+    return f.mean(axis=(1, 2)), f.mean(axis=3).std(axis=(1, 2))
+
+
+def colour_means(path):
+    """The clip's mean colour per frame (R, G, B, 8 bit)."""
+    return colour_stats(path)[0]
 
 
 CALM = False                      # --calm: the chunk presets carry a fade floor (the calm presets' audio)
@@ -270,7 +278,7 @@ def measure(video, wins, work):
     """Per window: the jump frames, the largest against its neighbourhood, and a strip around it."""
     f = frames(video)
     d = np.abs(f[1:] - f[:-1]).mean(axis=(1, 2))
-    m = colour_means(video)
+    m, sd = colour_stats(video)
     # how far a frame is from both neighbours beyond what those two differ by
     alt = np.zeros(len(m))
     alt[1:-1] = (np.abs(m[1:-1] - m[:-2]).sum(axis=1) + np.abs(m[1:-1] - m[2:]).sum(axis=1)
@@ -300,8 +308,21 @@ def measure(video, wins, work):
         seg = d[i0:i1]
         steps = float(np.abs(np.diff(seg)).mean() / seg.mean()) if len(seg) > 2 and seg.mean() > STEP_FLOOR else 0.0
         flick = int((alt[i0 + 1:min(i1, len(alt))] > FLICK).sum())
+        # flat frames: the picture collapses to almost one colour for a few frames and comes back (the eye passing
+        # through a wall: SierpinskiOctahedronAbyss, MandelboxHyperCubeMetamaterial, TextureCrystalLatticeFlight --
+        # until 03.12.2026 found only where the jump before or after it happened to be counted)
+        # Counted where the collapse is abrupt (a neighbour within two frames has twice the deviation) and the frame
+        # keeps its light (40 % of the neighbourhood's): a scene that fades to black between its events
+        # (SteppedLeaderRace) or goes into a veil over half a second is none.
+        flat, light = 0, m.sum(axis=1)
+        for i in range(i0, min(i1, len(sd))):
+            lo, hi = max(i0, i - 30), min(i1, i + 31)
+            med = float(np.median(sd[lo:hi]))
+            if (med > FLAT_FLOOR and sd[i] < FLAT * med and light[i] > 0.4 * float(np.median(light[lo:hi]))
+                    and float(sd[max(i0, i - 2):min(i1, i + 3)].max()) > 2.0 * sd[i]):
+                flat += 1
         rows.append((name, jumps, round(worst, 1), round(b - a, 1), round(at / FPS, 2) if at >= 0 else -1,
-                     " ".join(times), round(steps, 2), flick))
+                     " ".join(times), round(steps, 2), flick, flat))
     return rows
 
 
@@ -318,6 +339,7 @@ def main():
     ap.add_argument("--keep", action="store_true", help="keep the chunk videos")
     ap.add_argument("--steps", action="store_true", help="report: rank by stepping")
     ap.add_argument("--flicker", action="store_true", help="report: rank by flicker frames")
+    ap.add_argument("--flat", action="store_true", help="report: the scenes with flat frames (the eye in a wall)")
     ap.add_argument("--music-lead", type=float, default=0.0, help="seconds of silence before the music")
     ap.add_argument("--labs", action="store_true", help="the labs, every class held once (lab_runs) and walking")
     ap.add_argument("--no-pins", action="store_true", help="with --labs: only the labs walking, no pinned runs")
@@ -366,7 +388,7 @@ def main():
                 m = merged.get(r[0])
                 merged[r[0]] = r if m is None else (r[0], m[1] + r[1], max(m[2], r[2]), round(m[3] + r[3], 1),
                                                     m[4] if m[2] >= r[2] else r[4], (m[5] + " " + r[5]).strip(),
-                                                    max(m[6], r[6]), m[7] + r[7])
+                                                    max(m[6], r[6]), m[7] + r[7], m[8] + r[8])
             rows = list(merged.values())
             missing = [n for n in part if n not in merged]
             if missing:
@@ -379,7 +401,7 @@ def main():
             print("chunk %d: %d scenes, %d with jumps" % (k // a.chunk, len(rows), sum(1 for r in rows if r[1])),
                   flush=True)
     rows = [l.rstrip("\n").split("\t") for l in io.open(tsv, encoding="utf-8") if l.strip()]
-    rows = [r + [""] * (8 - len(r)) for r in rows]  # rows from before the stepping and the flicker columns
+    rows = [r + [""] * (9 - len(r)) for r in rows]  # rows from before the stepping, flicker and flat columns
 
     def stp(r):
         return float(r[6] or 0)
@@ -387,6 +409,18 @@ def main():
     def flk(r):
         return int(r[7] or 0)
 
+    def flt(r):
+        return int(r[8] or 0)
+
+    if a.flat:
+        rows.sort(key=lambda r: -flt(r))
+        print("%-36s %6s %6s %6s" % ("scene", "flat", "jumps", "flick"))
+        for r in rows[:60]:
+            if flt(r) < 1:
+                break
+            print("%-36s %6s %6s %6s" % (r[0], r[8], r[1], r[7]))
+        print("%d scenes measured, %d with a flat frame" % (len(rows), sum(1 for r in rows if flt(r))))
+        return
     if a.flicker:
         rows.sort(key=lambda r: -flk(r))
     elif a.steps:
@@ -399,9 +433,10 @@ def main():
         if (flk(r) < 3) if a.flicker else ((stp(r) < 0.6) if a.steps else (int(r[1]) == 0)):
             break
         print("%-36s %6s %8s %6s %8s %6s %6s  %s" % (r[0], r[1], r[2], r[3], r[4], r[6], r[7], r[5]))
-    print("%d scenes measured, %d with a jump, %d stepping (J >= 0.6), %d flickering (3 frames or more)" % (
-        len(rows), sum(1 for r in rows if int(r[1])), sum(1 for r in rows if stp(r) >= 0.6),
-        sum(1 for r in rows if flk(r) >= 3)))
+    print("%d scenes measured, %d with a jump, %d stepping (J >= 0.6), %d flickering (3 frames or more), "
+          "%d with a flat frame" % (len(rows), sum(1 for r in rows if int(r[1])),
+                                    sum(1 for r in rows if stp(r) >= 0.6), sum(1 for r in rows if flk(r) >= 3),
+                                    sum(1 for r in rows if flt(r))))
 
 
 if __name__ == "__main__":

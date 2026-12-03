@@ -30,6 +30,7 @@ in float vTint;   ///< Tint (from the vertex stage).
 in float vKind;   ///< Element kind (from the vertex stage).
 
 uniform sampler2D tex0;          ///< The current photo.
+uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 uniform float     time;          ///< Seconds since this activation, plus a rolled start (see sceneTime).
 
@@ -44,6 +45,33 @@ uniform float audioAmbient;   ///< How ambient (sustained, beatless) the music i
 uniform float camHP; ///< Camera height knob, 0..1.
 uniform float hueP;  ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 uniform float skyP;  ///< Sky knob, 0.4..1.
+
+/**  The photo at a coordinate: the cross-fade of tex0 and tex1.
+ *
+ * @param uv  Texture coordinate. (in)
+ *
+ * @return
+ *   The cross-faded photo colour (RGB).
+ *
+ * (Until 03.12.2026 this scene declared tex0 alone and showed the old photo to the cross-fade's last frame and the new
+ * one from the next -- EventHorizon's sky changed in one frame on the catalogue bench.)
+ **/
+vec3 img( vec2 uv )
+{
+    return ( interpolation * texture( tex0, uv ) + ( 1.0 - interpolation ) * texture( tex1, uv ) ).rgb;
+}
+/**  The photo at a coordinate and mip level: the cross-fade of tex0 and tex1.
+ *
+ * @param uv   Texture coordinate. (in)
+ * @param lod  Mip level. (in)
+ *
+ * @return
+ *   The cross-faded photo colour (RGB).
+ **/
+vec3 imgLod( vec2 uv, float lod )
+{
+    return ( interpolation * textureLod( tex0, uv, lod ) + ( 1.0 - interpolation ) * textureLod( tex1, uv, lod ) ).rgb;
+}
 
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
@@ -63,7 +91,7 @@ void main()
     {
         // --- sky: the slideshow photo, heavily softened, over a gradient ---
         vec2 uv = vWorld.xy * 0.5 + 0.5;
-        vec3 photo = textureLod( tex0, fract( uv * vec2( 1.0, 0.55 ) + vec2( time * 0.004, 0.25 ) ), 0.0 ).rgb;
+        vec3 photo = imgLod( fract( uv * vec2( 1.0, 0.55 ) + vec2( time * 0.004, 0.25 ) ), 0.0 );
         photo = mix( vec3( dot( photo, vec3( 0.333 ) ) ), photo, 0.65 );
         float g = clamp( uv.y, 0.0, 1.0 );
         col = mix( sky_lo, sky_hi, g );

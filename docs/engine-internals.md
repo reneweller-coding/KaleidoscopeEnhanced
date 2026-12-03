@@ -15012,3 +15012,101 @@ IsoluminantShimmer, CrystalAsteroidField, the frames the export parks while the 
 - Measured and not read yet: TextureCrystalLatticeFlight (a few flicker frames), and jumps in DragonCurveFolding3D, KaleidoscopicLichtenbergZoom,
   CollatzFractalTreeAbyss, RibbedGlassLightOrgan, SandpileIdentityMandala, HaboobDustWall, SteppedLeaderRace,
   CathedralGlass, CityBokeh (a quarter in two frames where the beat comes in), AttractorLightRibbons and a few with one.
+
+## 03.12.2026 (88): the open points of (87) -- the measured scenes read, two kinds searched in the source, and flat frames as a measure
+
+(87) left about fifteen scenes measured and not read, and two kinds of fault not searched.  Each of the scenes was
+read frame by frame in the kept videos; what one of them showed was then looked for in the source of all.
+
+**One photo slot.**  EventHorizon's sky changed from one photo to the next in one frame.  Eight scenes declared `tex0`
+alone (CausticPool, EventHorizon, FractalFlame, GalaxyCollision, LightningStorm, Murmuration, PixelMelt, GrassField)
+and showed the old photo to the cross-fade's last frame.  `check_photo_fade.py` had passed a scene without `tex1` as
+"another matter"; it flags it now (seen failing on the unrepaired file).  They read `img()` / `imgLod()`.
+
+**A place in a row is not a number.**  GlassNaveFlight's bays slide toward the eye and wrap; band and glass colour
+went by the bay's place in the row, so every pane took its neighbour's colour in the frame a bay passed the eye.
+A bay keeps `place + floor( travel / bay )`; the farthest bay rises from the floor.  The same in
+SuspensionBridgeCables' lamp beads (found by the search).
+
+**Decisions on a wandering value.**
+- DragonCurveFolding3D: the coarse curve and the glow took the fold count as it stood (`int( fk ) - 3`,
+  `min( d_a, d_b )`) while the fine curves were cross-faded -- the coarse lines stood on another curve in one frame.
+- DoublingMapBinaryShift: "weight 1 for the newest stage, the coupling for the others" (`n == int( floor( nf ) )`)
+  let the stage before fall from 1 to the coupling when the count passed a whole number.
+- HuffmanTreemapTiles: a level cut its rectangle along the longer side *as it was* -- the wandering cuts carried a
+  rectangle across the square, the cut flipped, and everything inside was laid out anew.  By the even halving now.
+- SpaceElevator: `if ( n.y < -0.5 )` on the normal of a car that turns about the tether.
+
+**The eye in the geometry, again.**  GlassGyroidRefraction flew a slanted line through the gyroid's glass walls (the
+frame the eye entered the glass every ray lost its first refraction); TextureCrystalLatticeFlight flew through the
+struts.  Both fly down a free channel now: the gyroid's field is 1 along ( pi/2, 0, z ), and a lattice of struts
+through the cells' middles is clear along the cells' edges.  Assembly's chunks start in every direction, also behind
+the eye, and one that came through the near plane stood in the frame at once: a chunk is nothing near the eye.
+CalabiYauSix...'s two halves of the sheet changed sides in depth whenever `cos( phase / 2 )` passed zero, one sheet
+through the other almost flat on: a third of the figure another sheet within a frame.  They keep their sides.
+
+**A start at full.**  ForceDirectedMeshSettle "kicked" its mesh as a cosine times a decay: every node at its farthest
+in the frame the cycle began.  A kicked spring starts at rest (a sine), and dies to nothing before the next kick.
+Its pace followed the swell -- a phase times an audio value; the swell sets the decay only.
+
+**A state shown as it stands.**  SandpileIdentityMandala topples 32 steps a frame; every cell of an avalanche had
+another height in every frame, half the mandala another picture 30 times a second.  The state keeps each cell's
+height averaged over a fifth of a second, and the picture mixes the looks of the two whole heights about it.
+AttractorLightRibbons: where a new section handed the particles to the next attractor they shot off, each drawing a
+streak at full light; a long segment spreads its light along its length now.
+
+**The two searches.**
+- *A spectrum band lighting a large area with a large stroke* (`( A + B * e )`, ( A + B ) / A of 3.5 or more): 21
+  scenes.  The catalogue bench had flagged two of them (RibbedGlassLightOrgan with 14 jumps, LiquidCrystalOfBubbles
+  with 4) -- in the others a band lights one of many small things.  The two are narrowed.
+- *A pattern along one coordinate on a face that lies across it*: about fifty sines and saw-teeth of one coordinate
+  and the clock were read.  Hard ones: CryosleepChamber's vitals (a step of the sine plus the level),
+  HigherDimensionAscension's layer flash; the saw-teeth are all windowed to zero at their wrap.  With it:
+  NeonHighwayDrive's pylons stood up by three fifths on every kick (geometry of the whole road, V7d).
+- *A decay at full on a wrapping music phase* (after ForceDirectedMeshSettle): five places, three of them travelling
+  fronts on the beat's phase (continuous in time, a moving cliff in space -- left), one windowed already.
+
+**Flat frames.**  The eye inside a wall shows as a frame of almost one colour between two ordinary ones.
+`jump_screen.py` counts them now (column `flat`, `--report --flat`): a frame whose spatial deviation is under 35 % of
+the median of the second around it, where the collapse is abrupt (a neighbour within two frames has twice the
+deviation) and the frame keeps its light -- a scene that fades to black between its events, or goes into a veil over
+half a second, is none.
+
+**The formulas in the presets.**  CityBokeh doubled its light within five frames at the same place of the music on
+every recheck, with nothing fast left in its shader.  The preset sets its knob by a formula:
+`sizeP = clamp( 0.9 + 0.5 * max( bassRel - 0.9, 0 ), 0.7, 1.5 )` -- every disc grew by two thirds where the bass came
+in.  No scan had read the formulas (shader sources only; `shake_scan.py` read the camera rigs' alone).  Of the 2,594
+formulas in Komplett.xml 57 put a knob of the geometry on the relative bass, mid or treble or on the spectral flux
+(twist, swirl, warp, melt, turbulence, wave height, dispersion, sway, size, beam ...), and six more a knob that a
+vertex or compute stage reads on the drums or the drop (TheCore's core, PhotonicCrystalFiberCore's core, three pulse
+knobs, a spark knob).  All 63 go by the swell now; the genre presets are regenerated (`make_genre_configs.py`,
+formula lines only).  The 78 glow formulas on `0.6 * kick + 0.4 * snare` stay -- light -- and the formulas get the
+drums and the drop as the shaders do (`EffectShader::fillExprVars`: kickVis ...; they had the raw envelopes).
+`shake_scan.py` reads the knob formulas now (category EXPR, gated in CI with the baseline).
+
+**What the flat-frame column found at once** (in the 70 scenes of the recheck, none of them counted as a jump):
+- HigherDimensionAscension: the eye stands still and the folded struts turn through it -- with the eye inside one,
+  every ray hit at once and the whole frame was one bright colour for six frames, 25 such frames in 21 s.  Nothing
+  counts within 0.6 of the eye now.
+- CrystalAsteroidField ("black/grey frames" since 02.12., cause unknown): an empty cell of its field answered 1e10
+  and ended the ray, so with a quarter of the cells empty most rays ended in the first few cells -- one flat colour
+  with a crystal at the frame's edge for seconds.  An empty cell is a step to the next cell.
+- DichroicInfinityPrismVault flew through its prisms (a sway of a third of a cell): the lane between them now.
+- PrismExplode: a shard's "decaying impulse" stood at its farthest in the frame its cycle began, and the burst's size
+  hung on the kick and the sub-bass.  It starts at the shard's place and goes by the swell.
+
+**The numbers.**  The scenes changed in this round and the ones left over from (87), lively audio (42): 11 with a
+jump, none flickering.  With the formulas changed (70): 9 and 1, 7 with flat frames.  The last ten and the last
+four, each after its repair: CathedralGlass keeps six light steps of about a sixth of the frame's light on a drum
+hit (its panes, its glow formula and the level stack; rounded envelopes -- left as the window's answer to the music),
+ChromaAcidTrip two flicker frames where the bass comes in; everything else none.  The calm list (24): 1 with a jump
+-- PaintCollisionSlowMo's start from black, the measure's own.
+
+**Not covered.**
+- The flat-frame column is three hours old: the catalogue has not been measured with it.  It found four scenes in
+  seventy that the jump and flicker counts had passed.  [The catalogue run with it was started after this commit.]
+- The formulas were classified by the knob's name and by which stage reads it; a geometry knob read in a fragment
+  stage under a light-like name would pass (`shake_scan.py` EXPR lists by name).
+- 76 places in the 3D generators read the spectrum into a vertex's level (CathedralGlass' panes): the search for
+  large strokes read fragment sources.
+- Still the bench's sample: 21 s at one place in the music.

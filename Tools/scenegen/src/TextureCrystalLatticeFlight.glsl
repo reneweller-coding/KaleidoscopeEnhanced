@@ -32,8 +32,12 @@ void main()
     rd.xz = rot2(0.35) * rd.xz;
     rd.yz = rot2(0.25) * rd.yz;
     float travel = 0.6 * sceneTime + 4.0 * audioAdvance;
-    vec3 ro = vec3(0.3, 0.2, 1.0) * travel;
     float cs = 1.0 + 0.8 * clamp(cellP, 0.0, 1.0);
+    // The eye flies down a channel of the lattice: the struts run through the cells' middles, so along z at x and y
+    // near a whole number of cells nothing is nearer than a fifth of a cell.  On the slanted line ( 0.3, 0.2, 1 )
+    // it went through the struts: one filled the frame, then the eye was inside it and out the other side -- the
+    // picture another one for ten frames (the rechecks of the catalogue bench, 03.12.2026).
+    vec3 ro = vec3(0.2 * cs * sin(0.13 * travel), 0.2 * cs * cos(0.11 * travel), travel);
     float r = (0.03 + 0.05 * clamp(audioSpread, 0.0, 1.0)) * cs;
     // Sphere-trace the lattice of struts along the three axes.
     float t = 0.05;

@@ -129,6 +129,34 @@ def scan_rigs():
         pass
     return out
 
+LIGHT_KNOB = re.compile(r"^(glow|light|bright|photo|dark|flash|lum|expos|hue|colou?r|sat|tint|shine|gain)", re.I)
+FAST_EXPR = re.compile(r"\b(bass|mid|treb|bassRel|midRel|trebRel|subBass|high|level|flux|kick|snare|hat|onset|beat|"
+                       r"downbeat|drop)\b")
+
+
+def scan_exprs():
+    """Knob formulas in Komplett.xml that put something other than light on fast audio.
+
+    A formula sets a knob every frame.  Until 03.12.2026 64 of them moved geometry with the bass, the flux or the
+    drums -- CityBokeh's `sizeP = 0.9 + 0.5 * max( bassRel - 0.9, 0 )` grew every disc by two thirds where the bass
+    came in, the frame's light doubled in five frames -- and no scan read them (shader sources only).  Light knobs
+    (glowP ...) may follow the drums; everything else goes by swell, advance, phase, the seeds."""
+    p = os.path.join(ROOT, "Presets", "Komplett.xml")
+    out, cur = [], None
+    try:
+        s = io.open(p, encoding="utf-8", errors="replace").read()
+    except OSError:
+        return out
+    for line in s.split("\n"):
+        m = re.search(r'<TextureShader file="([^"]+)"', line)
+        if m:
+            cur = os.path.basename(m.group(1).replace("\\", "/"))
+        m = re.search(r'<expr name="(\w+)" formula="([^"]+)"', line)
+        if m and not m.group(1).startswith("rig") and not LIGHT_KNOB.match(m.group(1)) and FAST_EXPR.search(m.group(2)):
+            out.append((cur, m.group(1), m.group(2)))
+    return out
+
+
 def baseline_key(f, k, line):
     """A hit's identity for the baseline: the category, the file and the line's text (not its number, which moves)."""
     return "%s\t%s\t%s" % (k, f.replace("\\", "/"), " ".join(line.split()))
@@ -157,7 +185,12 @@ def main():
             for k, v in h.items():
                 totals[k] += len(v)
     rigs = scan_rigs()
+    exprs = scan_exprs() if "--files" not in args else []
     if not summary:
+        if exprs:
+            print("== EXPR (Komplett.xml)")
+            for scene, name, formula in exprs:
+                print("  EXPR  %s: %s = %s" % (scene, name, formula))
         for f, h in per_file.items():
             print("== " + f)
             for k in ("FRAME", "SHAKE", "HULL", "STEP", "PIXEL"):
@@ -173,8 +206,10 @@ def main():
         nf = sum(1 for h in per_file.values() if h.get(k))
         print("  %-5s %4d Zeilen in %3d Dateien" % (k, totals[k], nf))
     print("  RIG   %4d Formeln" % len(rigs))
+    print("  EXPR  %4d Formeln" % len(exprs))
     gated = [baseline_key(f, k, l) for f, h in per_file.items() for k in ("SHAKE", "FRAME", "STEP")
              for _, l in h.get(k, [])]
+    gated += [baseline_key("Presets/Komplett.xml:" + (sc or "?"), "EXPR", nm + " = " + fo) for sc, nm, fo in exprs]
     if base_out:
         io.open(base_out, "w", encoding="utf-8", newline="\n").write("\n".join(sorted(set(gated))) + "\n")
         print("baseline written: %d known SHAKE/FRAME/STEP hit(s) -> %s" % (len(set(gated)), base_out))
@@ -183,7 +218,7 @@ def main():
         new = sorted(set(gated) - known)
         for n in new:
             print("  NEW   " + n.replace("\t", "  "))
-        print("shake baseline: %d new SHAKE/FRAME/STEP hit(s), %d known" % (len(new), len(set(gated) & known)))
+        print("shake baseline: %d new SHAKE/FRAME/STEP/EXPR hit(s), %d known" % (len(new), len(set(gated) & known)))
         sys.exit(1 if new else 0)
 
 if __name__ == "__main__":

@@ -34,7 +34,9 @@ void main()
         site += a * disorder * (vec2(noise2(c * 0.7 + tw), noise2(c * 0.7 + 5.0 + tw)) - 0.5) * 2.0;
         int band = int(h.x * 31.99);
         float lvl = clamp(audioSpectrum[band] * 1.6, 0.0, 1.0);
-        float r = a * (0.18 + 0.5 * lvl) * (0.8 + 0.4 * h.y);
+        // (a bubble from 0.26 to 0.68 of the cell, not from 0.18: a drum hit raises several bands at once, and every
+        // bubble on them grew to nearly four times its size within two frames -- the catalogue bench, 03.12.2026)
+        float r = a * (0.26 + 0.42 * lvl) * (0.8 + 0.4 * h.y);
         vec2 d = q - site;
         float dl = length(d);
         // the bubble in front: the one whose surface lies highest here (a power diagram of domes)

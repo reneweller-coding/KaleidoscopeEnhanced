@@ -168,9 +168,13 @@ float map( vec3 p, float dp )
     vec3 h = hash33( cell );
 
     // Determine if cell has a crystal (density control)
+    // An empty cell is a step on toward the next cell, and a crystal's distance counts only as far as its own cell
+    // reaches.  An empty cell answered 1e10: the ray was over in it, and with a quarter of the cells empty most
+    // rays ended in the first few cells -- the frame one flat colour with a crystal at its edge for seconds on end
+    // (the bench's "black/grey frames" of 02.12.; the flat-frame column, 03.12.2026).
     if ( h.x > 0.74 )
     {
-        return 1e10; // Empty cell
+        return cell_size * 0.4; // Empty cell
     }
 
     // Offset position within cell
@@ -190,7 +194,7 @@ float map( vec3 p, float dp )
 
     hitGlow = h.z; // Use seed for glow intensity/color
 
-    return d;
+    return min( d, cell_size * 0.5 );
 }
 
 /**  Surface normal of the distance field by central differences.

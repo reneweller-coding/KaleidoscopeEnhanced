@@ -162,9 +162,15 @@ void main()
     // being struck, so it never goes completely still.
     vec3 jolt = dir * audioSwell * 0.012 * seat;
 
+    // A chunk whose way leads past the eye is nothing there and grows as it gets clear of it: the chunks start up to
+    // 64 model sizes out in every direction, also behind the eye, and one that came through the near plane stood in
+    // the frame at once, a patch a sixth of the picture wide (7 times the neighbourhood on the rechecks of the
+    // catalogue bench, 03.12.2026).
+    float near_k = smoothstep( 4.0, 14.0, ( ( cell_mid + offset - meshCenter ) * ( 78.0 * sz * fit ) ).z + 78.0 );
+
     for ( int i = 0; i < 3; ++i )
     {
-        vec3 p = cell_mid + spin * ( gPos[i] - cell_mid ) + offset + jolt;
+        vec3 p = cell_mid + spin * ( gPos[i] - cell_mid ) * near_k + offset + jolt;
         vec3 world = ( p - meshCenter ) * ( 78.0 * sz * fit );
         world.z += 78.0;
 

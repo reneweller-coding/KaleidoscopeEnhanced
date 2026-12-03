@@ -153,7 +153,10 @@ void main()
     tint = clamp( mix( vec3( tl ), tint, 2.3 ), 0.0, 1.0 );
     tint = mix( tint, vec3( 1.0, 0.93, 0.78 ), 0.04 * layer );
 
-    float lit = ( 0.30 + 1.65 * vLevel ) * front;
+    // (a pane from 0.55 of its light to 1.75, not from 0.30 to 1.95: the wheel fills the frame, neighbouring panes
+    // hold neighbouring bands, and a hit across the spectrum lit them all within two frames -- the frame's light up
+    // by two thirds, 9 times its neighbourhood on the rechecks of the catalogue bench, 03.12.2026)
+    float lit = ( 0.55 + 1.2 * vLevel ) * front;
     vec3  col = tint * lit * ( 0.55 + 0.9 * glowP )
                 * ( 0.75 + 0.55 * audioLevel + 0.18 * audioKick );
 

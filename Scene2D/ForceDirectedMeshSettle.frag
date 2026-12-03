@@ -12,7 +12,7 @@
  *  the springs are drawn in a colour that follows their tension, and the photo glows between.
  *
  *  Audio Reactivity (structure, not only light):
- *    audioSwell   -> the spring stiffness: the swing's speed and how fast it dies
+ *    audioSwell   -> the spring stiffness: how fast the swing dies
  *    audioPhrasePos -> the cycle of kicking and settling (periodic)
  *
  *  Knobs: sizeP (the size of the mesh), hueP.
@@ -516,7 +516,12 @@ vec2 nodePos( vec2 cj, float S, float k, float cyc )
     float decay = exp( -cyc * ( 2.0 + 4.0 * k ) );
     float ang = 6.2831853 * h.x;
     vec2  kick = ( h - 0.5 ) * 2.0 * 0.4 + rest * vec2( cos( ang ), sin( ang ) );
-    float swing = cos( cyc * ( 10.0 + 14.0 * k ) + 6.28 * h.y ) * decay;
+    // A kicked spring: the node leaves its rest place with a speed, swings at its own pace and dies away to nothing
+    // before the next kick.  As a cosine it stood at its farthest in the frame the cycle began -- every node of the
+    // mesh somewhere else in one frame, twice a phrase (19 times its neighbourhood on the recheck of the catalogue
+    // bench, 03.12.2026) -- and its pace followed the swell, a phase times an audio value.  The swell sets how fast
+    // the swing dies.
+    float swing = sin( cyc * 17.0 * ( 0.7 + 0.6 * h.y ) ) * decay * ( 1.0 - smoothstep( 0.8, 1.0, cyc ) ) * 1.6;
     return ( cj + 0.5 + kick * swing ) * S;
 }
 /** Entry point of this shader stage (the file description says what it draws). */

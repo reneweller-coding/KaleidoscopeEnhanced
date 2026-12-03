@@ -62,7 +62,11 @@ def findings(path):
     """The file's functions that sample tex0 and never name tex1, or tex1 without its weight: (function, line, why)."""
     src = io.open(path, encoding="utf-8", errors="replace").read()
     if not re.search(r"\buniform\s+sampler2D\s+tex1\b", src):
-        return []  # a scene with one photo slot declared shows no photo cross-fade at all: another matter
+        # a scene that declares one slot only shows the old photo to the cross-fade's last frame and the new one from
+        # the next -- until 03.12.2026 this was passed as "another matter", and eight scenes read tex0 alone
+        # (EventHorizon's sky changed in one frame on the catalogue bench)
+        return [(name, line, "samples tex0, and the scene does not declare tex1: the photo changes in one frame")
+                for name, line, body in functions(src) if SAMPLE.search(body)]
     out = [(name, line, "samples tex0 and not tex1: the photo's cross-fade ends in a jump there")
            for name, line, body in functions(src) if SAMPLE.search(body) and not re.search(r"\btex1\b", body)]
     # ... and a function that samples the slots without their weight takes them for two pictures of its own: at the

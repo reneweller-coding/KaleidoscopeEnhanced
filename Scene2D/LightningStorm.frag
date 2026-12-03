@@ -47,6 +47,7 @@ out vec4 fragColor; ///< The pixel's colour (output).
 // here is a wide halo and using the bolt's own brightness to light the photo.
 
 uniform sampler2D tex0;          ///< The current photo.
+uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform sampler2D texLightning;  ///< <- requests the discharge sim
 uniform vec2      resolution;    ///< Size of the render target in pixels.
 uniform float     time;          ///< Seconds since this activation, plus a rolled start (see sceneTime).
@@ -63,6 +64,21 @@ uniform float audioZCR;       ///< 0=pure tone .. 1=broadband noise -> corona cr
 
 uniform float glowP; ///< Glow / afterglow knob, 0..1.
 uniform float skyP;  ///< how much of the photo the flash reveals
+
+/**  The photo at a coordinate: the cross-fade of tex0 and tex1.
+ *
+ * @param uv  Texture coordinate. (in)
+ *
+ * @return
+ *   The cross-faded photo colour (RGB).
+ *
+ * (Until 03.12.2026 this scene declared tex0 alone and showed the old photo to the cross-fade's last frame and the new
+ * one from the next -- EventHorizon's sky changed in one frame on the catalogue bench.)
+ **/
+vec3 img( vec2 uv )
+{
+    return ( interpolation * texture( tex0, uv ) + ( 1.0 - interpolation ) * texture( tex1, uv ) ).rgb;
+}
 
 /**  One instance of the discharge: the raw filament plus its two halo scales.
  *
@@ -199,7 +215,7 @@ void main()
 
     // The storm lights the scene: the photo is dark until a bolt fires, then
     // it is briefly revealed, cold and desaturated like real lightning.
-    vec3  photo = texture( tex0, uv ).rgb;
+    vec3  photo = img( uv );
     float lum = dot( photo, vec3( 0.299, 0.587, 0.114 ) );
     vec3  lit = mix( vec3( lum ), photo, 0.5 ) * vec3( 0.80, 0.88, 1.10 );
     // Base share raised again (was 0.045, then 0.16): with 16% photo light

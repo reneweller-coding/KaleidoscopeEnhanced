@@ -10,8 +10,8 @@
  *
  *  Each shard gets a Fibonacci-sphere direction, a decaying outward impulse
  *  (fract(audioAdvance * 0.11 + seed) drives its per-shard launch phase), and
- *  a facet spin driven by audioAdvance. audioKick and audioSubBass scale the
- *  burst strength so the shell blows apart harder on transients. The wedge
+ *  a facet spin driven by audioAdvance. audioSwell scales the burst strength, so
+ *  the shell blows apart farther while the music builds. The wedge
  *  corners, normal and wedge angle are written into the Verts SSBO (with the
  *  Cmd SSBO's atomic counter tracking the draw count) for indirect drawing;
  *  PrismExplode.frag consumes that per-vertex wedge angle and seed to compute
@@ -53,6 +53,7 @@ uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted 
 uniform float audioLevel;   ///< Overall loudness, 0..1.
 uniform float audioKick;    ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioSubBass; ///< Sub-bass band level, 0..1.
+uniform float audioSwell;   ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioHigh;    ///< High band level, 0..1.
 
 uniform float burstP; ///< preset: how far the shards fly
@@ -118,9 +119,12 @@ void main()
     // A decaying outward impulse.  Each shard has its own phase in the cycle, so
     // they do not all leave and return together.
     float phase = fract( audioAdvance * 0.11 + h.z );
-    float launch = exp( -phase * 4.5 ) * ( 1.0 - phase );
-    float burst = clamp( burstP, 0.2, 2.5 )
-                  * ( 0.7 + 1.9 * audioKick + 0.7 * audioSubBass );
+    // The impulse starts at the shard's place: exp( -phase * 4.5 ) alone stood at its farthest in the frame the
+    // shard's cycle began -- every shard out there at once when its turn came -- and the burst's size hung on the
+    // kick and the sub-bass, so all the shards under way leapt out and back with every hit (10 jumps in 19 s on
+    // the recheck of the catalogue bench, 03.12.2026; V7d).  It goes by the slow swell.
+    float launch = ( 1.0 - exp( -phase * 30.0 ) ) * exp( -phase * 4.5 ) * ( 1.0 - phase ) * 1.25;
+    float burst = clamp( burstP, 0.2, 2.5 ) * ( 0.8 + 1.3 * clamp( audioSwell, 0.0, 1.0 ) );
     float rad = 1.45 + burst * launch * ( 0.6 + 0.9 * h2.x )
                 + 0.12 * sin( audioAdvance * 0.6 + fi );
 

@@ -39,6 +39,7 @@ out vec4 fragColor; ///< The pixel's colour (output).
 // -----------------------------------------------------------------------
 
 uniform sampler2D tex0;          ///< The current photo.
+uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform vec2      resolution;    ///< Size of the render target in pixels.
 uniform float     time;          ///< Seconds since this activation, plus a rolled start (see sceneTime).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
@@ -57,6 +58,33 @@ uniform float audioMusic;     ///< Music presence, 0..1 (low when there is no mu
 uniform float massP; ///< preset: how strongly it lenses
 uniform float diskP; ///< preset: disk brightness
 uniform float tiltP; ///< preset: viewing angle onto the disk
+
+/**  The photo at a coordinate: the cross-fade of tex0 and tex1.
+ *
+ * @param uv  Texture coordinate. (in)
+ *
+ * @return
+ *   The cross-faded photo colour (RGB).
+ *
+ * (Until 03.12.2026 this scene declared tex0 alone and showed the old photo to the cross-fade's last frame and the new
+ * one from the next -- EventHorizon's sky changed in one frame on the catalogue bench.)
+ **/
+vec3 img( vec2 uv )
+{
+    return ( interpolation * texture( tex0, uv ) + ( 1.0 - interpolation ) * texture( tex1, uv ) ).rgb;
+}
+/**  The photo at a coordinate and mip level: the cross-fade of tex0 and tex1.
+ *
+ * @param uv   Texture coordinate. (in)
+ * @param lod  Mip level. (in)
+ *
+ * @return
+ *   The cross-faded photo colour (RGB).
+ **/
+vec3 imgLod( vec2 uv, float lod )
+{
+    return ( interpolation * textureLod( tex0, uv, lod ) + ( 1.0 - interpolation ) * textureLod( tex1, uv, lod ) ).rgb;
+}
 
 /**  Blackbody-ish ramp for the disk: inner edge white-hot, outer edge deep red.
  *
@@ -198,10 +226,10 @@ void main()
         // direction changes enormously between adjacent pixels, so the
         // automatic derivative picks a very coarse mip and the sky breaks into
         // hard blocks.  Averaging a few taps takes the aliasing back out.
-        vec3 star = textureLod( tex0, fract( sky ), 0.0 ).rgb;
-        star += textureLod( tex0, fract( sky + vec2( 0.002, 0.0 ) ), 0.0 ).rgb;
-        star += textureLod( tex0, fract( sky + vec2( -0.002, 0.0 ) ), 0.0 ).rgb;
-        star += textureLod( tex0, fract( sky + vec2( 0.0, 0.002 ) ), 0.0 ).rgb;
+        vec3 star = imgLod( fract( sky ), 0.0 );
+        star += imgLod( fract( sky + vec2( 0.002, 0.0 ) ), 0.0 );
+        star += imgLod( fract( sky + vec2( -0.002, 0.0 ) ), 0.0 );
+        star += imgLod( fract( sky + vec2( 0.0, 0.002 ) ), 0.0 );
         star *= 0.25;
 
         // Darken the sky so the disk stays the brightest thing in frame.

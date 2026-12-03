@@ -37,6 +37,7 @@ out vec4 fragColor; ///< The pixel's colour (output).
 // seen THROUGH moving water rather than having a light pattern laid over it.
 
 uniform sampler2D tex0;          ///< The current photo.
+uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform sampler2D texCaustics;   ///< <- requests the wave + photon sim
 uniform vec2      resolution;    ///< Size of the render target in pixels.
 uniform float     time;          ///< Seconds since this activation, plus a rolled start (see sceneTime).
@@ -56,6 +57,21 @@ uniform float audioLowMid;    ///< 150-500 Hz harmonic warmth -> water body / de
 uniform float warpP; ///< refraction strength
 uniform float glowP; ///< Glow / afterglow knob, 0..1.
 
+/**  The photo at a coordinate: the cross-fade of tex0 and tex1.
+ *
+ * @param uv  Texture coordinate. (in)
+ *
+ * @return
+ *   The cross-faded photo colour (RGB).
+ *
+ * (Until 03.12.2026 this scene declared tex0 alone and showed the old photo to the cross-fade's last frame and the new
+ * one from the next -- EventHorizon's sky changed in one frame on the catalogue bench.)
+ **/
+vec3 img( vec2 uv )
+{
+    return ( interpolation * texture( tex0, uv ) + ( 1.0 - interpolation ) * texture( tex1, uv ) ).rgb;
+}
+
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
@@ -74,7 +90,7 @@ void main()
                     vec3( 0.33 ) );
     vec2  refr = vec2( cx, cy ) * ( 0.020 + 0.050 * warpP ) * ( 1.0 + 0.6 * audioSwell );
 
-    vec3 floor_col = texture( tex0, uv + refr ).rgb;
+    vec3 floor_col = img( uv + refr );
 
     // Caustic glow, slightly blurred so the net has body.  A sharp, incisive
     // mix (cymbals, bright transients) pulls the blur in so the net reads as a

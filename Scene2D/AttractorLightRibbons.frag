@@ -34,17 +34,18 @@ uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
-uniform float sceneTime;      ///< Seconds since this scene was activated.
-uniform float sceneAdvance;   ///< The music's advance since this scene was activated (integrated, never jumps).
-uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                              ///< backwards).
-uniform float audioLevel;     ///< Overall loudness, 0..1.
-uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
-uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSectionId; ///< Slot of the current song section in the analyzer's fingerprint store (-1: none yet).
-uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioOnset;     ///< Onset envelope (any instrument), 0..1.
+uniform float sceneTime;       ///< Seconds since this scene was activated.
+uniform float sceneAdvance;    ///< The music's advance since this scene was activated (integrated, never jumps).
+uniform float audioAdvance;    ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                               ///< backwards).
+uniform float audioLevel;      ///< Overall loudness, 0..1.
+uniform float audioValence;    ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioChromaHue;  ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioPhase;      ///< Rotation phase driven by the music (integrated, never jumps).
+uniform float audioSectionId;  ///< Slot of the current song section in the analyzer's fingerprint store (-1: none yet).
+uniform float audioSectionAge; ///< Seconds since the current song section began.
+uniform float audioSwell;      ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioOnset;      ///< Onset envelope (any instrument), 0..1.
 
 uniform float trailP; ///< Trail knob: how long the ribbons last, 0..1.
 uniform float widthP; ///< Width knob, 0..1.
@@ -832,7 +833,11 @@ vec4 stateStep()
         }
         if ( ip.y == 1 )
             return now; // the place a step ago
-        float dt = ( 0.006 + 0.014 * clamp( audioSwell, 0.0, 1.0 ) ) * ( kind < 0.5 ? 2.5 : 1.0 );
+        // (a fifth of the pace right after a section's change, the full pace four seconds on: the new attractor's flow
+        // took the particles from where the old one had left them at full pace, and they shot across the frame --
+        // 03.12.2026)
+        float dt = ( 0.006 + 0.014 * clamp( audioSwell, 0.0, 1.0 ) ) * ( kind < 0.5 ? 2.5 : 1.0 )
+                   * mix( 0.2, 1.0, smoothstep( 0.0, 4.0, audioSectionAge ) );
         vec3  x = now.xyz;
         for ( int i = 0; i < 3; ++i )
         {
@@ -868,7 +873,12 @@ vec4 stateStep()
         // (a segment at or behind the eye is not drawn: its depth was held at 0.05, and a particle passing the eye drew
         // a streak across the frame that was gone in the next -- the calm bench over Cinematic and Downtempo,
         // 03.12.2026)
-        float g = exp( -dot( d, d ) / ( w * w ) ) / za * smoothstep( 0.05, 0.3, min( za, zb ) );
+        // ... and a long segment spreads its light along its length (a moving light's exposure): where a new section
+        // handed the particles to the next attractor, they shot off for a few steps, and every one drew a streak
+        // across the frame at full light -- the frame's light up by three quarters in four frames, at the same place
+        // of the music on every recheck of the catalogue bench (03.12.2026).
+        float g = exp( -dot( d, d ) / ( w * w ) ) / za * smoothstep( 0.05, 0.3, min( za, zb ) )
+                  * ( 24.0 / max( length( ab ), 24.0 ) );
         light += g;
         shade += g * fract( float( i ) * 0.618034 );
     }

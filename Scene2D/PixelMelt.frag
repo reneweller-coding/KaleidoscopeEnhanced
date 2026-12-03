@@ -24,6 +24,7 @@ out vec4 fragColor; ///< The pixel's colour (output).
 // instead of just being permanently scrambled.
 
 uniform sampler2D tex0;          ///< The current photo.
+uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform sampler2D texSorted;     ///< <- requests the pixel-sort pass
 uniform vec2      resolution;    ///< Size of the render target in pixels.
 uniform float     time;          ///< Seconds since this activation, plus a rolled start (see sceneTime).
@@ -39,6 +40,21 @@ uniform float audioHigh;    ///< High band level, 0..1.
 
 uniform float meltP; ///< how much of the frame melts at rest
 uniform float bandP; ///< band structure of the mask
+
+/**  The photo at a coordinate: the cross-fade of tex0 and tex1.
+ *
+ * @param uv  Texture coordinate. (in)
+ *
+ * @return
+ *   The cross-faded photo colour (RGB).
+ *
+ * (Until 03.12.2026 this scene declared tex0 alone and showed the old photo to the cross-fade's last frame and the new
+ * one from the next -- EventHorizon's sky changed in one frame on the catalogue bench.)
+ **/
+vec3 img( vec2 uv )
+{
+    return ( interpolation * texture( tex0, uv ) + ( 1.0 - interpolation ) * texture( tex1, uv ) ).rgb;
+}
 
 /**  Pseudo-random number 0..1 from a float.
  *
@@ -57,7 +73,7 @@ void main()
 {
     vec2 uv = gl_FragCoord.xy / resolution;
 
-    vec3 orig = texture( tex0, uv ).rgb;
+    vec3 orig = img( uv );
     vec3 sorted = texture( texSorted, uv ).rgb;
 
     // Per-row mask: each row melts at its own moment, so the effect sweeps

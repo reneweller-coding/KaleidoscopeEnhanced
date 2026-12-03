@@ -679,7 +679,7 @@ vec4 stateStep()
     ivec2 ip = stCell();
     ivec2 r = rectSize();
     if ( stateFrame < 0.5 || ip.x >= r.x || ip.y >= r.y )
-        return vec4( 0.0, 0.0, 0.0, 1.0 );
+        return vec4( 0.0 );
     vec4  c = texelFetch( texState, ip, 0 );
     float z = c.r;
     float fire = floor( z / 4.0 );
@@ -697,8 +697,15 @@ vec4 stateStep()
         z2 += beta;
     // (a toppling cell glows up over a few steps: lit at once, an avalanche lit half the mandala in one frame --
     // the catalogue bench, 03.12.2026)
-    float glow = fire > 0.5 ? mix( c.g, 1.0, 0.3 ) : c.g * 0.96;
-    return vec4( z2, glow, max( c.b, fire > 0.5 ? 1.0 : 0.0 ), 1.0 );
+    // (at 0.012 a step up and 0.994 down: the pile takes 32 steps a frame, and at 0.3 and 0.96 a toppling cell was
+    // at full glow within the frame and dark three frames later -- an avalanche lit a third of the mandala for five
+    // frames, 11 times its neighbourhood on the recheck of the catalogue bench, 03.12.2026)
+    float glow = fire > 0.5 ? mix( c.g, 1.0, 0.012 ) : c.g * 0.994;
+    // a: the cell's height averaged over about a fifth of a second (200 of the 960 steps a second) -- what the
+    // picture shows.  The pile topples 32 steps a frame, and shown as it stood, every cell of an avalanche had
+    // another height in every frame: half the mandala another picture 30 times a second (the rechecks of the
+    // catalogue bench, 03.12.2026).
+    return vec4( z2, glow, max( c.b, fire > 0.5 ? 1.0 : 0.0 ), mix( c.a, min( z2, 4.0 ), 0.005 ) );
 }
 
 /** Entry point of this shader stage (the file description says what it draws). */
@@ -717,13 +724,18 @@ void main()
     vec2  m = rs - abs( mod( q, 2.0 * rs ) - rs );
     ivec2 cell = clamp( ivec2( floor( m ) ), ivec2( 0 ), r - 1 );
     vec4  c = texelFetch( texState, cell, 0 );
-    float h = min( c.r, 4.0 );
+    // the averaged height (the state's a): the looks of the two whole heights about it, mixed
+    float hs = clamp( c.a, 0.0, 4.0 );
+    float h0 = floor( hs ), h1 = min( h0 + 1.0, 4.0 ), hw = hs - h0;
     vec2  f = abs( fract( m ) - 0.5 );
     float bevel = 1.0 - 0.3 * smoothstep( 0.32, 0.5, max( f.x, f.y ) );
-    vec2  uv = q / rs.y * 0.7 + 0.012 * sceneTime * vec2( 1.0, 0.6 );  // the photo drifts under the mandala
-    vec3  photo = imgLod( uv + vec2( 0.31, 0.53 ) * floor( h ), 0.4 ); // every height its own cut of the photo
-    vec3  tone = imgPalette( floor( h ) * 0.17 + 0.03 * audioPhase );
-    vec3  col = mix( photo, tone, 0.45 ) * ( 0.15 + 0.3 * floor( h ) ) * bevel;
+    vec2  uv = q / rs.y * 0.7 + 0.012 * sceneTime * vec2( 1.0, 0.6 ); // the photo drifts under the mandala
+    // every height its own cut of the photo
+    vec3 tone0 = imgPalette( h0 * 0.17 + 0.03 * audioPhase ), tone1 = imgPalette( h1 * 0.17 + 0.03 * audioPhase );
+    vec3 tone = mix( tone0, tone1, hw );
+    vec3 col = mix( mix( imgLod( uv + vec2( 0.31, 0.53 ) * h0, 0.4 ), tone0, 0.45 ) * ( 0.15 + 0.3 * h0 ),
+                    mix( imgLod( uv + vec2( 0.31, 0.53 ) * h1, 0.4 ), tone1, 0.45 ) * ( 0.15 + 0.3 * h1 ), hw )
+               * bevel;
     col += mix( tone, vec3( 1.0 ), 0.4 ) * c.g * ( 0.5 + 0.8 * clamp( audioKick, 0.0, 1.0 ) );
     col += mix( tone, vec3( 1.0 ), 0.5 ) * min( max( c.r - 3.5, 0.0 ) * 0.05, 0.6 ); // piles above three glow
     finish( col );

@@ -162,7 +162,9 @@ void main()
     wall_col *= 0.5 + 0.5 * smoothstep( wall_top, ground, p.y ); // darker toward the base
     // Lightning inside the dust: a diffuse flash with a branching shape on the kick.
     float bolt = pow( fbm( vec2( p.x * 8.0, p.y * 3.0 + clock ) ), 4.0 ) * 6.0;
-    wall_col += vec3( 1.0, 0.95, 0.85 ) * ( 0.3 + bolt ) * audioKick * 0.45 * in_wall; // lightning, softer (02.12.2026)
+    // lightning, softer (02.12.2026); the share that lights the whole wall at 0.1, from 0.3: with every kick the wall
+    // -- a third of the frame -- rose by a third within four frames (the rechecks of the catalogue bench, 03.12.2026)
+    wall_col += vec3( 1.0, 0.95, 0.85 ) * ( 0.1 + bolt ) * audioKick * 0.45 * in_wall;
     // The wall's edge: a softer boundary where the dust thins.
     float edge_soft = smoothstep( wall_top, wall_top - 0.08, p.y );
     col = mix( col, wall_col, in_wall * edge_soft );

@@ -127,7 +127,9 @@ void main()
     // Per-activation character (constant during the scene).  The core radius
     // additionally PUMPS with the (slew-limited) bass — the heart of the tunnel
     // beats with the music; tubes breathe slowly with the swell.
-    float core_r = ( ( coreP <= 0.01 ) ? 1.0 : coreP ) * ( 1.0 + 0.12 * audioBass );
+    // (the core's radius on the slow swell, here and in the preset's formula for coreP, which had put it on the drop:
+    // the core is the picture's middle -- found in the source on 03.12.2026, V7d)
+    float core_r = ( ( coreP <= 0.01 ) ? 1.0 : coreP ) * ( 1.0 + 0.12 * audioSwell );
     float twist_v = ( twistP <= 0.001 ) ? 0.3 : twistP;
     float tube_r = ( ( tubeP <= 0.001 ) ? 0.1 : tubeP ) * ( 1.0 + 0.15 * audioSwell );
 

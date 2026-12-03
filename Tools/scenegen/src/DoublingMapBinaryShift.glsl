@@ -24,7 +24,10 @@ void main()
     for (int n = 0; n < 7; ++n) {
         float w = clamp(nf - float(n), 0.0, 1.0);
         vec3 c = imgLod(x * 0.9 + 0.05, 0.4 + 0.2 * float(n));
-        float sw = (n == int(floor(nf))) ? 1.0 : cp;
+        // A stage's share goes from 1 to the coupling as it fades in: taken as "1 for the newest stage, the coupling
+        // for the others", the stage before fell from 1 to the coupling in the frame the number of foldings passed a
+        // whole number (8 times the neighbourhood on the rechecks of the catalogue bench, 03.12.2026).
+        float sw = mix(1.0, cp, w);
         sum += c * w * sw;
         ws += w * sw;
         x = vec2(1.0) - abs(2.0 * x - vec2(1.0));

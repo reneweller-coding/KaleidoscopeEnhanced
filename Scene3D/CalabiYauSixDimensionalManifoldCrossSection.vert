@@ -94,11 +94,14 @@ void main()
 
     float c_scale = ( calabiScaleP > 0.01 ? calabiScaleP : 1.3 ) * ( 0.85 + 0.35 * audioSwell );
 
-    // Toric and spheroidal complex folds
+    // Toric and spheroidal complex folds.  The two halves of the sheet (u below and above zero) keep their sides in
+    // depth: with r2 cos( phase / 2 ) they changed sides whenever the cosine passed zero, the one sheet through the
+    // other almost flat on, and a third of the figure was another sheet -- brighter by half -- within a frame (15
+    // times its neighbourhood on the calm recheck of the catalogue bench, 03.12.2026).
     vec3 world_pos = vec3(
                          r1 * cos( v ) + 0.3 * cos( phase ) * sin( v ),
                          r1 * sin( v ) - 0.3 * cos( phase ) * cos( v ),
-                         r2 * cos( phase * 0.5 ) + 0.25 * sin( v * 3.0 ) )
+                         r2 * ( 0.65 + 0.35 * cos( phase * 0.5 ) ) + 0.25 * sin( v * 3.0 ) )
                      * ( c_scale * 1.5 );
 
     // Normal estimation

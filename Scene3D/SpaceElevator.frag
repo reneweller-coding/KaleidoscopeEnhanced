@@ -177,10 +177,10 @@ void main()
         col += car_col * car_glow * ( 1.5 + audioKick * 0.8 ) * gp * 2.0;
 
         // Engine trails pointing down
-        if ( n.y < -0.5 )
-        {
-            col += car_col * ( 2.0 + audioSwell * 3.0 ) * gp * 3.0;
-        }
+        // (over a band of the normal: the cars turn about the tether, and at a threshold a face a tenth of the frame
+        // wide went from its own colour to white in the frame its normal passed -0.5 -- the recheck of the catalogue
+        // bench, 03.12.2026)
+        col += car_col * ( 2.0 + audioSwell * 3.0 ) * gp * 3.0 * smoothstep( -0.3, -0.7, n.y );
     }
 
     // Atmospheric scattering (fading into the blue/black sky)

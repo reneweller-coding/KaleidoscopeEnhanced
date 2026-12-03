@@ -36,6 +36,7 @@ out vec4 fragColor; ///< The pixel's colour (output).
 // long soft halos, so the bloom here is wide and the core is left sharp.
 
 uniform sampler2D tex0;          ///< The current photo.
+uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform sampler2D texNBody;      ///< <- requests the N-body sim
 uniform vec2      resolution;    ///< Size of the render target in pixels.
 uniform float     time;          ///< Seconds since this activation, plus a rolled start (see sceneTime).
@@ -54,6 +55,21 @@ uniform float audioTrebRel;   ///< 0..2.5, ~1 = "as loud as usual" -> star-glow 
 
 uniform float glowP; ///< preset: halo width
 uniform float dustP; ///< preset: interstellar dust haze
+
+/**  The photo at a coordinate: the cross-fade of tex0 and tex1.
+ *
+ * @param uv  Texture coordinate. (in)
+ *
+ * @return
+ *   The cross-faded photo colour (RGB).
+ *
+ * (Until 03.12.2026 this scene declared tex0 alone and showed the old photo to the cross-fade's last frame and the new
+ * one from the next -- EventHorizon's sky changed in one frame on the catalogue bench.)
+ **/
+vec3 img( vec2 uv )
+{
+    return ( interpolation * texture( tex0, uv ) + ( 1.0 - interpolation ) * texture( tex1, uv ) ).rgb;
+}
 
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
@@ -106,7 +122,7 @@ void main()
     col = col / ( 1.0 + col * 0.40 );
 
     // Deep-space backdrop from the photo, heavily darkened.
-    vec3 photo = texture( tex0, uv ).rgb;
+    vec3 photo = img( uv );
     col += photo * photo * photo * 0.10 * ( 1.0 - clamp( lum, 0.0, 1.0 ) );
 
     fragColor = vec4( col, interpolation );

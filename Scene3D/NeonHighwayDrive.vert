@@ -138,7 +138,9 @@ void main()
     float pylon_spacing = 5.5;
     float z_phase = mod( scrolled_z, pylon_spacing ) / pylon_spacing; // 0..1
     float pylon_shape = pow( max( 0.0, cos( z_phase * 6.2831853 ) ), 10.0 );
-    float kick_pulse = 1.0 + audioKick * 0.6;
+    // (the pylons' height on the slow swell: on the kick every pylon along the road stood up by three fifths with each
+    // hit -- geometry of the whole frame, V7d; found in the source on 03.12.2026)
+    float kick_pulse = 1.0 + audioSwell * 0.6;
     float pylon_height = lane_mask * pylon_shape * 5.0 * pylon_v * kick_pulse;
 
     float height = mix( terrain, 0.0, road_mask ) + shimmer + pylon_height;

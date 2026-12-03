@@ -631,12 +631,16 @@ void main()
     {
         vec2  z = rot2( 1.5707963 * float( q ) ) * z0;
         float d_a = dragonDist( z, int( fk ), iA, iB, r ), d_b = dragonDist( z, int( fk ) + 1, iA, iB, r );
-        float d_coarse = dragonDist( z, int( fk ) - 3, iA, iB, r );
+        // The coarse curve keeps the fold count of the activation, and the glow follows the two fine curves by
+        // their weights.  Both took the count as it stood ( int( fk ) - 3, min( d_a, d_b ) ): where the phrase
+        // carried the count over a whole number, the wide coarse lines stood on another curve in one frame (10 to
+        // 14 times the neighbourhood on every recheck of the catalogue bench, 03.12.2026).
+        float d_coarse = dragonDist( z, int( 7.0 + 3.0 * clamp( foldP, 0.0, 1.0 ) ) - 3, iA, iB, r );
         float g_a = exp( -pow( d_a / ( px * band ), 2.0 ) ), g_b = exp( -pow( d_b / ( px * band * 0.8 ), 2.0 ) );
         float g_c = exp( -pow( d_coarse / ( px * band * 4.0 ), 2.0 ) );
         float sh = 0.15 + 0.2 * float( q );
         col += famLight( fh, sh, 0.3 ) * ( ( 1.0 - fm ) * g_a + fm * g_b ) * 0.8 + famCol( fh, sh + 0.3 ) * g_c * 0.25;
-        col += famCol( fh, sh ) * 0.05 * exp( -min( d_a, d_b ) / ( px * 20.0 ) );
+        col += famCol( fh, sh ) * 0.05 * mix( exp( -d_a / ( px * 20.0 ) ), exp( -d_b / ( px * 20.0 ) ), fm );
     }
     col += famCol( fh, 0.5 ) * 0.012;
     finish( col );

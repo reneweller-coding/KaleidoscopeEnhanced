@@ -26,6 +26,7 @@ out vec4 fragColor; ///< The pixel's colour (output).
 // photo underneath so the slideshow still breathes through the fractal.
 
 uniform sampler2D tex0;          ///< The current photo.
+uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform sampler2D texFlame;      ///< <- requests the fractal-flame sim
 uniform vec2      resolution;    ///< Size of the render target in pixels.
 uniform float     time;          ///< Seconds since this activation, plus a rolled start (see sceneTime).
@@ -42,6 +43,21 @@ uniform float audioMusic;     ///< Music presence, 0..1 (low when there is no mu
 
 uniform float glowP;  ///< preset: bloom strength
 uniform float photoP; ///< preset: how much photo shows through
+
+/**  The photo at a coordinate: the cross-fade of tex0 and tex1.
+ *
+ * @param uv  Texture coordinate. (in)
+ *
+ * @return
+ *   The cross-faded photo colour (RGB).
+ *
+ * (Until 03.12.2026 this scene declared tex0 alone and showed the old photo to the cross-fade's last frame and the new
+ * one from the next -- EventHorizon's sky changed in one frame on the catalogue bench.)
+ **/
+vec3 img( vec2 uv )
+{
+    return ( interpolation * texture( tex0, uv ) + ( 1.0 - interpolation ) * texture( tex1, uv ) ).rgb;
+}
 
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
@@ -100,7 +116,7 @@ void main()
 
     // The photo only shows where the flame is dark, so it reads as the room
     // the fractal is burning in rather than a competing layer.
-    vec3  photo = texture( tex0, uv ).rgb;
+    vec3  photo = img( uv );
     float hole = 1.0 - clamp( dot( col, vec3( 0.33 ) ), 0.0, 1.0 );
     col += photo * photo * ( 0.05 + photoP ) * hole * audioMusic;
 

@@ -1081,7 +1081,7 @@
   </TextureShader>
   <TextureShader minTimeSolo="42" maxTimeSolo="112" interest="8" file="..\Scene2D\StargateWormhole.frag" type="normal" probability="0.48" mood="aggressive,dark,psychedelic" complexity="9" gpuMs="0.33">
     <rig preset="flat"/>
-    <expr name="warpP" formula="clamp(1.35 + 0.34*(seed3*2.0-1.0) + 0.595*(flux), 0.5, 2.2)"/>
+    <expr name="warpP" formula="clamp(1.35 + 0.34*(seed3*2.0-1.0) + 0.595*(swell), 0.5, 2.2)"/>
     <float name="warpP" minValue="0.5" maxValue="2.2"></float>
     <float name="lensP" minValue="0.5" maxValue="2.0"></float>
     <float name="speedP" minValue="0.5" maxValue="1.8"></float>
@@ -1091,7 +1091,7 @@
   <TextureShader minTimeSolo="8" maxTimeSolo="20" interest="4" file="..\Scene3D\NeuroSynapseNetwork.frag" type="scene3d" geom="points" probability="0.48" mood="dark" complexity="10" gpuMs="0.47">
     <rig preset="procedural"/>
     <float name="densityP" minValue="0.5" maxValue="1.8"></float>
-    <expr name="sparkP" formula="clamp(1.35 + 0.34*(seed2*2.0-1.0) + 0.765*(0.6*kick+0.4*snare), 0.5, 2.2)"/>
+    <expr name="sparkP" formula="clamp(1.35 + 0.34*(seed2*2.0-1.0) + 0.765*(swell), 0.5, 2.2)"/>
     <float name="sparkP"   minValue="0.5" maxValue="2.2"></float>
     <float name="camDistP" minValue="0.6" maxValue="1.5"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
@@ -1285,7 +1285,7 @@
   <TextureShader minTimeSolo="12" maxTimeSolo="30" interest="5" file="..\Scene3D\BioluminescentSiphonophoreChain.frag" type="scene3d" geom="indirect" probability="0.5" mood="calm,dark,dreamy" complexity="10" gpuMs="0.60">
     <rig preset="procedural"/>
     <float name="chainP" minValue="0.5" maxValue="2.0"></float>
-    <expr name="pulseP" formula="clamp(1.25 + 0.3*(seed1*2.0-1.0) + 0.675*(0.6*kick+0.4*snare), 0.5, 2)"/>
+    <expr name="pulseP" formula="clamp(1.25 + 0.3*(seed1*2.0-1.0) + 0.675*(swell), 0.5, 2)"/>
     <float name="pulseP" minValue="0.5" maxValue="2.0"></float>
     <float name="speedP" minValue="0.5" maxValue="2.0"></float>
     <expr name="hueP" formula="chromaHue + seed3*6.28"/>

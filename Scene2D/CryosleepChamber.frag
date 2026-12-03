@@ -339,7 +339,10 @@ void main()
             // Pod window glow
             if ( g == 1.0 )
             {
-                float vitals = step( 0.5, sin( p.z * 10.0 - time * 5.0 ) + audioLevel );
+                // (over a band, not at a step: the wave runs along z, and a pod's face turned toward the flight --
+                // one z all over -- switched whole in a frame, and with every move of the level; found in the source on
+                // 03.12.2026, after CyborgHiveShip's walls)
+                float vitals = smoothstep( 0.1, 0.9, sin( p.z * 10.0 - time * 5.0 ) + audioLevel );
                 col += pod_color * vitals * gp * ( 0.5 + audioSwell );
 
                 // Reflection on glass

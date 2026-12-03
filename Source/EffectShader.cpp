@@ -1392,17 +1392,20 @@ void EffectShader::fillExprVars( const AudioFeatures &f, float timeVal,
     v[ExprVars::V_SUBBASS] = f.subBassLevel;
     v[ExprVars::V_HIGH] = f.highLevel;
     v[ExprVars::V_LEVEL] = f.overallLevel;
-    v[ExprVars::V_KICK] = f.onsetKick;
-    v[ExprVars::V_SNARE] = f.onsetSnare;
-    v[ExprVars::V_HAT] = f.onsetHat;
-    v[ExprVars::V_ONSET] = f.onsetStrength;
-    v[ExprVars::V_BEAT] = f.beatDecay;
+    // The drums and the drop as the shaders get them (AudioFeatures::kickVis ...): a formula sets a knob of the
+    // picture -- 78 of them a glow by 0.6 kick + 0.4 snare -- and took the raw envelopes until 03.12.2026, a tip of
+    // one frame on a knob that scales the whole scene's light.
+    v[ExprVars::V_KICK] = f.kickVis;
+    v[ExprVars::V_SNARE] = f.snareVis;
+    v[ExprVars::V_HAT] = f.hatVis;
+    v[ExprVars::V_ONSET] = f.onsetVis;
+    v[ExprVars::V_BEAT] = f.beatVis;
     v[ExprVars::V_BEATPH] = f.beatPhase;
     v[ExprVars::V_BARPH] = f.barPhase;
-    v[ExprVars::V_DOWNBEAT] = f.downbeat;
+    v[ExprVars::V_DOWNBEAT] = f.downbeatVis;
     v[ExprVars::V_SWELL] = f.swell;
     v[ExprVars::V_BUILDUP] = f.buildUp;
-    v[ExprVars::V_DROP] = f.dropPulse;
+    v[ExprVars::V_DROP] = f.dropVis;
     v[ExprVars::V_CHROMA] = f.chromaHue;
     v[ExprVars::V_CENTROID] = f.spectralCentroid;
     v[ExprVars::V_FLUX] = f.spectralFlux;

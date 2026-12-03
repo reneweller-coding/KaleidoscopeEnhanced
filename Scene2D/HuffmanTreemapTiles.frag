@@ -505,13 +505,19 @@ void main()
     float asp = resolution.x / resolution.y;
     vec2  lo = vec2( 0.0 );
     vec2  hi = vec2( 1.0 );
+    vec2  even = vec2( asp, 1.0 ); // the rectangle's size if every cut were even
     float follow = 0.45 + 0.5 * clamp( audioSwell, 0.0, 1.0 );
     int   maxd = 5 + int( floor( 2.99 * clamp( sizeP, 0.0, 1.0 ) ) );
     for ( int d = 0; d < 8; ++d )
     {
         if ( d >= maxd )
             break;
-        bool  vert = ( hi.x - lo.x ) * asp >= ( hi.y - lo.y );
+        // Which way a level cuts goes by the even halving (the size the rectangle has without the wandering), so it
+        // is fixed for the level.  By the rectangle's own shape it flipped whenever the wandering cuts carried a
+        // rectangle across the square, and everything inside it was laid out anew in one frame (11 to 18 times the
+        // neighbourhood on the rechecks of the catalogue bench, 03.12.2026).
+        bool vert = even.x >= even.y;
+        even *= vert ? vec2( 0.5, 1.0 ) : vec2( 1.0, 0.5 );
         float fd = float( d );
         vec2  ext = hi - lo;
         float lod = max( 0.0, 5.5 - fd * 0.9 );

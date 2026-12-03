@@ -15,7 +15,7 @@
  * Knobs: trailP (how long the ribbons last), widthP (the ribbons' width), hueP.  Distinct from the attractor scenes,
  * which each show one curve.
 //@params trailP widthP
-//@audio audioSectionId audioSwell audioOnset
+//@audio audioSectionId audioSectionAge audioSwell audioOnset
 //@state 384 218 60 32
 //@body
 /**  The flow of the attractor of a kind: Thomas (0), Halvorsen (1), Dadras (2).
@@ -81,7 +81,10 @@ vec4 stateStep()
             now = vec4(seed * (kind < 0.5 ? 3.0 : 1.5), kindScale(kind));
         }
         if (ip.y == 1) return now;                               // the place a step ago
-        float dt = (0.006 + 0.014 * clamp(audioSwell, 0.0, 1.0)) * (kind < 0.5 ? 2.5 : 1.0);
+        // (a fifth of the pace right after a section's change, the full pace four seconds on: the new attractor's flow
+        // took the particles from where the old one had left them at full pace, and they shot across the frame --
+        // 03.12.2026)
+        float dt = (0.006 + 0.014 * clamp(audioSwell, 0.0, 1.0)) * (kind < 0.5 ? 2.5 : 1.0) * mix(0.2, 1.0, smoothstep(0.0, 4.0, audioSectionAge));
         vec3 x = now.xyz;
         for (int i = 0; i < 3; ++i) {
             vec3 k1 = flow(x, kind);
@@ -112,7 +115,11 @@ vec4 stateStep()
         float w = sig * (1.2 / za);
         // (a segment at or behind the eye is not drawn: its depth was held at 0.05, and a particle passing the eye drew
         // a streak across the frame that was gone in the next -- the calm bench over Cinematic and Downtempo, 03.12.2026)
-        float g = exp(-dot(d, d) / (w * w)) / za * smoothstep(0.05, 0.3, min(za, zb));
+        // ... and a long segment spreads its light along its length (a moving light's exposure): where a new section
+        // handed the particles to the next attractor, they shot off for a few steps, and every one drew a streak
+        // across the frame at full light -- the frame's light up by three quarters in four frames, at the same place
+        // of the music on every recheck of the catalogue bench (03.12.2026).
+        float g = exp(-dot(d, d) / (w * w)) / za * smoothstep(0.05, 0.3, min(za, zb)) * (24.0 / max(length(ab), 24.0));
         light += g;
         shade += g * fract(float(i) * 0.618034);
     }

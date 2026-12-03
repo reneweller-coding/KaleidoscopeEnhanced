@@ -768,6 +768,47 @@ float x = r * x * ( 1.0 - x );                                      // Logistik-
   Drop (`audioDrop`) durch die 50-ms-Stufe der Trommeln. Ein Segment je Tonklasse nach seinem Anteil am staerksten
   flackerte, wenn zwei Anteile die Plaetze tauschten (ChromaKaleidoscope).
 
+### V7m — Was beim Lesen der Reste herauskam (03.12.2026, vormittags)
+
+```glsl
+vec3 star = textureLod( tex0, uv, 0.0 ).rgb;                 // FALSCH - nur ein Fotoplatz: am Ende der Fotoblende ein Sprung
+vec3 star = imgLod( uv, 0.0 );                               // richtig - immer die Ueberblendung aus tex0 UND tex1
+
+float band_f = mod( float( b ) * 3.0, 32.0 );                // FALSCH - b ist der PLATZ in einer Reihe, die vorbeizieht
+float band_f = mod( ( float( b ) + floor( travel / bay ) ) * 3.0, 32.0 );   // richtig - die eigene Nummer des Jochs
+
+float sw = ( n == int( floor( nf ) ) ) ? 1.0 : cp;           // FALSCH - Gewicht springt, wenn nf eine ganze Zahl passiert
+float sw = mix( 1.0, cp, clamp( nf - float( n ), 0.0, 1.0 ) );              // richtig
+
+bool vert = ( hi.x - lo.x ) * asp >= ( hi.y - lo.y );        // FALSCH - Entscheidung an einer wandernden Form
+bool vert = even.x >= even.y;                                // richtig - an der festen Sollform der Ebene
+
+float swing = cos( cyc * w + ph ) * exp( -cyc * k );         // FALSCH - "angestossen" steht im ersten Bild ganz aussen
+float swing = sin( cyc * w ) * exp( -cyc * k ) * ( 1.0 - smoothstep( 0.8, 1.0, cyc ) );   // richtig - startet in Ruhe
+
+if ( n.y < -0.5 ) col += glow;                               // FALSCH - Schwelle auf einer DREHENDEN Normalen
+col += glow * smoothstep( -0.3, -0.7, n.y );                 // richtig
+```
+
+- **Jede Szene liest das Foto aus beiden Plaetzen**; wer nur `tex0` deklariert, springt am Ende jeder Fotoblende
+  (acht Szenen, EventHorizon). `check_photo_fade.py` meldet das jetzt auch, wenn `tex1` gar nicht deklariert ist.
+- **Was in einer Reihe vorbeizieht, behaelt seine Nummer**: Band, Farbe, Zufallswahl haengen an
+  `platz + floor( weg / abstand )`, nie am Platz allein (GlassNaveFlight: alle Scheiben wechselten die Farbe, wenn
+  ein Joch das Auge passierte; SuspensionBridgeCables: die Lampen wurden neu gewuerfelt). Das fernste Element
+  waechst aus dem Nichts.
+- **Das Auge fliegt durch freie Kanaele, nicht durch Material**: im Gyroid entlang ( pi/2, 0, z ), im Strebengitter
+  auf den Zellgrenzen. Eine schraege Gerade durch ein periodisches Gebilde trifft immer irgendwann eine Wand
+  (GlassGyroidRefraction, TextureCrystalLatticeFlight, MandelboxHyperCube, SierpinskiOctahedron). Was von HINTEN
+  am Auge vorbeifliegt, ist dort nichts und waechst erst davor (Assembly).
+- **Zwei Flaechen, die fast parallel durcheinander gehen**, tauschen in einem Bild die Sichtbarkeit: Haelften einer
+  Flaeche behalten ihre Seite (CalabiYauSix: `r2 * cos( phase / 2 )` -> `r2 * ( 0.65 + 0.35 * cos( .. ) )`).
+- **Ein Automat mit vielen Schritten je Bild zeigt gemittelte Zustaende** (SandpileIdentityMandala: 32 Schritte je
+  Bild, jede Zelle jedes Bild eine andere Hoehe -> Hoehe ueber eine Fuenftelsekunde im Zustand mitteln).
+- **Ein langes Liniensegment verteilt sein Licht** ( `* L0 / max( len, L0 )` ): schnelle Teilchen zeichneten sonst
+  Striche in voller Helligkeit quer durchs Bild (AttractorLightRibbons beim Abschnittswechsel).
+- **Ein Spektralband auf grosser Flaeche** hebt das Bild in ein, zwei Bildern: Hub hoechstens etwa 1 : 3
+  (`0.35 + 0.85 * e` statt `0.15 + 1.2 * e`), wenn die beleuchtete Flaeche gross ist (RibbedGlassLightOrgan).
+
 Pruefwerkzeug fuer V7c/V7d/V8e: `python Tools/shake_scan.py` (ganzer Katalog) oder `--files a.frag b.vert` (vor dem Commit). Kategorien FRAME/SHAKE/HULL/STEP/PIXEL; jeden Treffer lesen.
 
 ### V8 — Registrierung

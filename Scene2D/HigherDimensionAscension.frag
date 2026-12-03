@@ -170,6 +170,10 @@ void main()
         float d3 = length( p_fold.yz ) - 0.05;
 
         float dist_to_struct = min( min( d1, d2 ), d3 );
+        // Nothing within 0.6 of the eye: the eye stands still and the folded struts turn through it, and with the eye
+        // inside one every ray hit at once -- the whole frame one bright colour for six frames, 25 such frames in 21 s
+        // (the bench's flat-frame column, 03.12.2026).
+        dist_to_struct = max( dist_to_struct, 0.6 - d );
 
         min_dist = min( min_dist, dist_to_struct );
 
@@ -195,7 +199,9 @@ void main()
         vec3 surface_col = mix( light_col, dark_col, depth );
 
         // Flashes on structure
-        float flash = step( 0.9, sin( iter * 100.0 + time * 10.0 ) ) * audioKick * gp;
+        // (a soft crest, not a step of the sine: a whole layer went on and off within a frame -- found in the source
+        // on 03.12.2026)
+        float flash = pow( 0.5 + 0.5 * sin( iter * 100.0 + time * 10.0 ), 10.0 ) * audioKick * gp;
 
         col = surface_col * ( 1.0 - iter ) * ( 1.0 + audioSwell * 2.0 + flash );
     }

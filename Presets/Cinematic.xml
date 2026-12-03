@@ -685,7 +685,7 @@
     <expr name="inkHueP" formula="chromaHue + 0.3*sin(0.07*time)"/>
     <int name="plumesP" minValue="2" maxValue="5"></int>
     <float name="inkHueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="swirlP" formula="clamp(1.2 + 0.24*(seed3*2.0-1.0) + 0.42*(flux), 0.6, 1.8)"/>
+    <expr name="swirlP" formula="clamp(1.2 + 0.24*(seed3*2.0-1.0) + 0.42*(swell), 0.6, 1.8)"/>
     <float name="swirlP" minValue="0.6" maxValue="1.8"></float>
     <float name="speedP" minValue="0.6" maxValue="1.5"></float>
   </TextureShader>
@@ -702,7 +702,7 @@
   <TextureShader minTimeSolo="46" maxTimeSolo="120" interest="7" file="..\\Scene2D\\CityBokeh.frag" type="normal" probability="0.4" mood="dark,dreamy" complexity="5" gpuMs="0.42">
     <rig preset="flat"/>
     <expr name="hueP" formula="chromaHue + seed1*0.8"/>
-    <expr name="sizeP" formula="clamp(0.9 + 0.5*max(bassRel-0.9,0), 0.7, 1.5)"/>
+    <expr name="sizeP" formula="clamp(0.9 + 0.5*swell, 0.7, 1.5)"/>
     <float name="densityP" minValue="0.7" maxValue="1.6"></float>
     <float name="sizeP" minValue="0.7" maxValue="1.5"></float>
     <float name="driftP" minValue="0.5" maxValue="1.5"></float>
@@ -764,7 +764,7 @@
   </TextureShader>
   <TextureShader minTimeSolo="37" maxTimeSolo="97" interest="6" file="..\\Scene2D\\CausticPool.frag" type="normal" mood="calm,bright,dreamy" probability="0.45" complexity="7" gpuMs="0.45">
     <rig preset="flat"/>
-    <expr name="warpP" formula="clamp(0.6 + 0.12*(seed1*2.0-1.0) + 0.21*(flux), 0.3, 0.9)"/>
+    <expr name="warpP" formula="clamp(0.6 + 0.12*(seed1*2.0-1.0) + 0.21*(swell), 0.3, 0.9)"/>
     <float name="warpP" minValue="0.3" maxValue="0.9"></float>
     <expr name="glowP" formula="clamp(0.55 + 0.1*(seed3*2.0-1.0) + 0.225*(0.6*kick+0.4*snare), 0.3, 0.8)"/>
     <float name="glowP" minValue="0.3" maxValue="0.8"></float>
@@ -792,7 +792,7 @@
     <float name="detailP"  minValue="0.75" maxValue="1.25"></float>
     <float name="swellP"   minValue="0.8"  maxValue="1.5"></float>
     <float name="choppyP"  minValue="0.7"  maxValue="1.1"></float>
-    <expr name="foamP" formula="clamp(0.65 + 0.1*(seed2*2.0-1.0) + 0.2*(max(bassRel-0.9,0.0)), 0.4, 0.9)"/>
+    <expr name="foamP" formula="clamp(0.65 + 0.1*(seed2*2.0-1.0) + 0.2*(swell), 0.4, 0.9)"/>
     <float name="foamP"    minValue="0.4"  maxValue="0.9"></float>
     <float name="glitterP" minValue="0.35" maxValue="0.85"></float>
     <float name="envP" minValue="0.5" maxValue="1"></float>
@@ -830,9 +830,9 @@
   <TextureShader minTimeSolo="19" maxTimeSolo="51" interest="5" file="..\\Scene3D\\ShadowForest.frag" type="scene3d" geom="indirect" shadowExtent="34" probability="0.45" mood="calm,dark" complexity="9" gpuMs="0.44">
     <rig preset="procedural"/>
     <float name="densityP" minValue="0.70" maxValue="1.40"></float>
-    <expr name="heightP" formula="clamp(1.075 + 0.15*(seed3*2.0-1.0) + 0.3*(max(bassRel-0.9,0.0)), 0.7, 1.45)"/>
+    <expr name="heightP" formula="clamp(1.075 + 0.15*(seed3*2.0-1.0) + 0.3*(swell), 0.7, 1.45)"/>
     <float name="heightP"  minValue="0.70" maxValue="1.45"></float>
-    <expr name="swayP" formula="clamp(0.95 + 0.26*(seed3*2.0-1.0) + 0.52*(max(bassRel-0.9,0.0)), 0.3, 1.6)"/>
+    <expr name="swayP" formula="clamp(0.95 + 0.26*(seed3*2.0-1.0) + 0.52*(swell), 0.3, 1.6)"/>
     <float name="swayP"    minValue="0.30" maxValue="1.60"></float>
     <float name="camHP"    minValue="1.30" maxValue="2.40"></float>
     <expr name="mistP" formula="clamp(1.05 + 0.165*(seed2*2.0-1.0) + 0.33*(ambient), 0.5, 1.6)"/>
