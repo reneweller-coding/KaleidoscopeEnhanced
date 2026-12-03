@@ -528,7 +528,11 @@ void main()
     float zz = pow( G, lz );
     float w = smoothstep( 0.0, 1.0, lz );
     vec2  pp = p * 1.0;
-    vec3  a = stage( pp * zz, 0.0, G, stepAng );
-    vec3  b = stage( rot2( stepAng ) * pp * ( zz / G ), 0.0, G, stepAng );
+    // The picture turns with the zoom: by one step over one stage, so that the coarser grid -- a step ahead --
+    // stands at the wrap exactly where the finer one begins.  Until 03.12.2026 the finer grid was not turned at all
+    // and the coarser one by the whole step: at every wrap the picture turned back by the step in one frame (the
+    // review bench with the scene alone for 78 s: a jump of 16 times its neighbourhood every 24 s).
+    vec3 a = stage( rot2( -lz * stepAng ) * pp * zz, 0.0, G, stepAng );
+    vec3 b = stage( rot2( ( 1.0 - lz ) * stepAng ) * pp * ( zz / G ), 0.0, G, stepAng );
     finish( mix( a, b, w ) * 1.15 );
 }

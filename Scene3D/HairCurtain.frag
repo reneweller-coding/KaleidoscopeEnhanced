@@ -173,7 +173,10 @@ void main()
     // close to 1 over a wide range, so a specular power in the hundreds
     // collapses the band to nothing and the curtain goes dead flat.
     float s1 = hairSpec( T, H, -0.09, 26.0 + 44.0 * sheenP );
-    col += vec3( 1.0, 0.97, 0.92 ) * s1 * ao * ( 0.40 + 1.3 * audioHigh ) * ( 0.3 + 0.6 * sheenP );
+    // (the highs at 0.6 and the kick's wave below at 0.22, from 1.3 and 0.35: with every hi-hat the white band
+    // over the whole curtain stood a frame at up to three times its light -- single frames a tenth brighter than
+    // both neighbours on the review bench with the scene alone, 03.12.2026)
+    col += vec3( 1.0, 0.97, 0.92 ) * s1 * ao * ( 0.55 + 0.6 * audioHigh ) * ( 0.3 + 0.6 * sheenP );
 
     // Secondary highlight: shifted the other way, tinted by the pigment, wider,
     // and glittering because it comes back out at slightly random angles.
@@ -185,7 +188,7 @@ void main()
     float band = fract( vAlong * 0.9 - time * 0.22 );
     col += hue2rgb( fract( hue + 0.45 ) )
            * pow( max( 1.0 - abs( band - 0.5 ) * 5.0, 0.0 ), 3.0 )
-           * ao * ( 0.35 * audioKick + 0.15 * audioSubBass ) * 2.2;
+           * ao * ( 0.22 * audioKick + 0.15 * audioSubBass ) * 2.2;
 
     col *= 1.0 + 0.16 * audioBeat;
     col *= 1.9; // measured-dark lift (visual pass)

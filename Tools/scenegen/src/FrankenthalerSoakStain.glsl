@@ -29,6 +29,7 @@ void main()
     float weave = 0.5 + 0.5 * sin(p.x * 900.0) * sin(p.y * 900.0);
     canvas *= 0.95 + 0.05 * weave;
     vec3 col = canvas;
+    float cover = 0.0;
     float T = 0.02 * sceneTime + 0.15 * audioAdvance;
     float nP = 4.0 + 4.0 * clamp(poolP, 0.0, 1.0);
     float size = 0.35 + 0.25 * clamp(audioSpread, 0.0, 1.0);
@@ -58,8 +59,13 @@ void main()
         // Multiply like a transparent stain (watercolour mixing).
         float density = (0.75 + 0.6 * rim * (0.5 + clamp(edgeP, 0.0, 1.0))) * alpha * inside;
         density *= 0.85 + 0.15 * fbm3(p * 6.0 + h * 4.0);
-        col *= mix(vec3(1.0), pc * (0.9 + 0.3 * kick), clamp(density, 0.0, 1.0));
+        col *= mix(vec3(1.0), pc * 0.95, clamp(density, 0.0, 1.0));
+        cover = max(cover, clamp(density, 0.0, 1.0));
     }
+    // The kick's light once, over what is stained.  Inside the loop ( pc * ( 0.9 + 0.3 * kick ) ) every pool
+    // multiplied it in again: where three pools lie over one another a hit more than doubled the colour within a
+    // frame or two (the review bench with the scene alone for 78 s, 03.12.2026).
+    col *= 1.0 + 0.14 * kick * cover;
     // The canvas weave shows through the washes.
     col = mix(col, col * (0.9 + 0.2 * weave), 0.3 + 0.5 * clamp(canvasP, 0.0, 1.0));
     finish(col);

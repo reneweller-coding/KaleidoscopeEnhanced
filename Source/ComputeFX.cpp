@@ -922,8 +922,19 @@ GLuint ComputeFX::stepPixelSort( const AudioFeatures &a, float dt, [[maybe_unuse
 // 9. 2D FFT — the audio spectrum filters the image's spatial frequencies.
 // ---------------------------------------------------------------------------
 
-GLuint ComputeFX::stepFFT( const AudioFeatures &a, [[maybe_unused]] float dt, float t, GLuint srcImage )
+GLuint ComputeFX::stepFFT( const AudioFeatures &a, float dt, float t, GLuint srcImage )
 {
+    // The mask's bands follow the analyser's in 0.35 s.  Taken raw, every band moved with every analysis block and
+    // the mask rewrote the whole picture's structure from frame to frame: SpectrumFilter, a scene of the Ambient
+    // preset, showed 33 flicker frames in 21 s on the review bench (the frame's mean colour unlike both
+    // neighbours', Tools/jump_screen.py, 02.12.2026).  The music's timbre still shapes the picture; a single kick
+    // no longer redraws it.
+    {
+        const float k = m_fftSpecSet ? 1.f - expf( -dt / 0.35f ) : 1.f;
+        for ( int i = 0; i < 32; ++i )
+            m_fftSpec[i] += ( a.spectrum[i] - m_fftSpec[i] ) * k;
+        m_fftSpecSet = true;
+    }
     const int N = 256;
     Field    &f = m_field[CFX_FFT];
     if ( !ensureField( f, N, N, GL_RGBA16F ) )
@@ -968,7 +979,7 @@ GLuint ComputeFX::stepFFT( const AudioFeatures &a, [[maybe_unused]] float dt, fl
     // 3) the mask: 32 audio bands mapped onto the radius (= spatial frequency)
     glUseProgram( pm );
     glUniform1i( glGetUniformLocation( pm, "N" ), N );
-    glUniform1fv( glGetUniformLocation( pm, "spec" ), 32, a.spectrum );
+    glUniform1fv( glGetUniformLocation( pm, "spec" ), 32, m_fftSpec );
     glUniform1f( glGetUniformLocation( pm, "gain" ), 7.5f );
     glUniform1f( glGetUniformLocation( pm, "tilt" ), 0.35f + 0.9f * a.spectralCentroid );
     glUniform1f( glGetUniformLocation( pm, "swirl" ), t * 0.35f );

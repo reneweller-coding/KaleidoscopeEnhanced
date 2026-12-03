@@ -636,6 +636,55 @@ trifft und die erst eine laufende Show zeigt (`Tools/fade_screen.py <Preset>`,
   `python Tools/check_phase_bumps.py` (CI) sucht die Form `exp( ... Phase ... )`
   ohne Fenster auf der Phase.
 
+**Die beiden Bilder einer einblendenden Ebene kommen aus EINER Funktion**
+(03.12.2026). Die Modulation (ShaderModScan) bewegt jede Zahl im Quelltext
+einzeln. Steht dieselbe Formel zweimal da -- einmal fuer den Zustand vor der
+Ebene, einmal danach --, wird nur eine Kopie moduliert: die beiden Bilder
+unterscheiden sich um den Modulationsbetrag, und bei jedem Ebenenwechsel
+springt das Bild (ChairTilingZoom: das ganze Bild 18 % heller in einem Bild;
+FareyIdealTriangles: drei Spruenge in 21 s). Also `vec3 shown( Zustand )`
+schreiben und zweimal aufrufen. Dasselbe gilt ueberall, wo zwei Ausdruecke
+gleich sein MUESSEN.
+
+**Die Foto-Tiefe ist die gewichtete Summe**, nicht geteilt durch die Summe der
+Gewichte: `w0 * a0 + w1 * a1` mit `w0 = interpolation * photoDepthAmt.x`.
+Geteilt stand ein Foto mit Karte vom ersten Bild der Ueberblendung an in
+voller Tiefe im Bild, wenn das alte keine Karte hatte (47 Szenen und Labore,
+ChainLab2D in der Show).
+
+### V7j — Zoom-Schleifen: was am Umbruch gleich bleiben muss
+
+```glsl
+float m = floor( zoom / L ), zf = zoom - m * L;      // Ebene k laeuft -1 .. 2, am Umbruch wird aus k -> k - 1
+float rate = 0.25 * pow( 2.2, -float( k ) );         // FALSCH - die Rate haengt am relativen k und multipliziert
+float turn = sceneAdvance * rate;                    //   die ganze Uhr: am Umbruch steht alles woanders
+float rate = 0.25 * ( 0.5 + 1.2 * hash11( m + float( k ) ) );   // richtig - an der ABSOLUTEN Ebene m + k
+
+glow += ring * scale;                                // FALSCH - scale = exp( -k * L ) springt am Umbruch um e^L
+glow += ring * scale * exp( zf - 0.5 * L );          // richtig - die Groesse AM BILDSCHIRM ist stetig
+```
+
+Eine endlose Fahrt zeichnet die Ebenen k = -1 .. 2 um die laufende Ebene m;
+am Umbruch von `zf` wird aus Ebene k die Ebene k - 1. Stetig ist das nur,
+wenn fuer DIESELBE Ebene vorher und nachher dasselbe herauskommt:
+
+- Nichts haengt am relativen k, was sich nicht mit `zf` zu einer Groesse am
+  Bildschirm ergaenzt: keine Rate mal Uhr (PowersOfTenZoom), keine Helligkeit
+  (GravityLensingZoom: jede Linse leuchtete ab dem Umbruch fuenfmal so hell).
+- Was die Summe abschneidet, traegt am Rand nichts mehr bei: die aeusserste
+  Ebene blendet aus, die innerste ein (`smoothstep` ueber den stetigen Index
+  `k - zf / L`). Eine Punktmasse lenkt alles ab, wie fern sie auch ist -- die
+  wegfallende Linse verschob das ganze Bild.
+- Ein Deckel ueber der abgeschnittenen Mitte hat EINE Groesse (nicht `exp( -zf )`).
+- Farben haengen an etwas, das die Abbildung der Fahrt erhaelt: an der
+  absoluten Ebene `m + k`, oder -- wo die Fahrt eine Moebius-Abbildung ist
+  (FordCirclesCascade) -- an einer Invariante ihrer Bahn, nicht an p / q.
+
+Der Pruefstand zeigt eine Szene 25 s; ein Umbruch alle 46 s faellt dort oefter
+aus dem Fenster als hinein. `python Tools/long_bench.py Long --scenes Name`
+laesst die Szene 78 s allein laufen (drei Soli ohne Blende) und misst den
+ganzen Clip.
+
 Fuer Overlays (`FX/`): Wer die Tiefe liest, zeichnet seinen Effekt EINMAL JE
 SZENE (texDepth0 mit depthValid.x, texDepth1 mit depthValid.y) und mischt beide
 mit `interpolation` -- die Engine gibt Tiefen-Overlays waehrend einer

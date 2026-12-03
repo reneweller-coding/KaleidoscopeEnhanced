@@ -37,6 +37,7 @@ uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioBeat;      ///< Beat envelope, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioSubBass;   ///< Sub-bass band level, 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
@@ -105,11 +106,13 @@ void main()
     // Where the filter is doing the most work, glow in the chroma colour —
     // this is the visible trace of the spectrum acting on the image.
     vec3 tint = imgPalette( 0.0 ) * 1.35;
-    col += tint * work * ( 0.8 + 2.2 * glowP ) * ( 0.5 + audioBeat );
+    // (The fast light at half its strength, the bloom's reach on the swell: with the filter's bands calmed
+    // (ComputeFX::stepFFT) these were what was left of the scene's flicker on the review bench, 03.12.2026.)
+    col += tint * work * ( 0.8 + 2.2 * glowP ) * ( 0.6 + 0.45 * audioBeat );
 
     // Sub-bass pushes a soft bloom (the low bands are the coarse structure).
     vec3  soft = vec3( 0.0 );
-    float r = 0.004 + 0.014 * audioSubBass;
+    float r = 0.004 + 0.014 * clamp( audioSwell, 0.0, 1.0 );
     for ( int i = 0; i < 6; ++i )
     {
         float t = float( i ) * 1.0472;
@@ -119,9 +122,9 @@ void main()
 
     // Treble sharpens: unsharp mask against the filtered luma.
     float hi = lf - ( soft.r / 6.0 );
-    col += vec3( hi ) * audioHigh * 1.1;
+    col += vec3( hi ) * audioHigh * 0.5;
 
-    col *= 1.0 + 0.20 * audioKick;
+    col *= 1.0 + 0.10 * audioKick;
     col = col / ( 1.0 + col * 0.25 );
     fragColor = vec4( col, interpolation );
 }

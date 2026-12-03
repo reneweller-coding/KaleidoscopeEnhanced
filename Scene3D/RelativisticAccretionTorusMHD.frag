@@ -86,10 +86,13 @@ void main()
         d *= vec2( 5.5, 3.0 );
         hs += exp( -dot( d, d ) );
     }
-    col += vec3( 1.0, 0.95, 0.85 ) * ( 0.12 + 1.8 * audioKick )
+    // (03.12.2026: the kick at 0.5 here and 0.08 below, from 1.8 and 0.3.  The spots went from 0.4 to 1.4 in the
+    // frame of a hit and the whole flow rose by more than half with them: 50 jumps and 27 flickering frames in
+    // 78 s on the review bench with the scene alone.)
+    col += vec3( 1.0, 0.95, 0.85 ) * ( 0.12 + 0.5 * audioKick )
            * ( flareGlowP > 0.01 ? flareGlowP : 1.3 ) * 0.4 * min( hs, 1.6 );
     col *= ( 0.85 + 0.35 * audioSwell );
-    col += vCol * ( audioKick * 0.3 );
+    col += vCol * ( audioKick * 0.08 );
 
     // Base shading still saturated past the knee on the full tube -- dim at source.
     col *= 0.60;

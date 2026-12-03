@@ -52,10 +52,18 @@ void main()
     bool inside = zz.y > 1.0;
     float rim = inside ? smoothstep(1.0, 1.0 + 0.05 + 0.15 * clamp(audioSwell, 0.0, 1.0), zz.y) : 0.0;
     float qq = max(qd, 1.0);
+    // The cusp's key: its place within one turn of the zoom's flow.  In u = ( x - phi ) / ( x - phi' ) the zoom's
+    // map multiplies by phi^-4, so the logarithm of |u| over 4 ln phi, taken modulo 1, is the same for a cusp and
+    // for the cusp the map sends it to (and its side of phi stays).  Until 03.12.2026 a circle took its photo, its
+    // tone and its note from the fraction p / q itself: after every turn of the zoom the same picture stood there
+    // with every circle another colour -- a jump every 18 s at rest (the review bench with the scene alone for
+    // 78 s; in 25 s it had not shown).
+    float uc = (pn / qq - phi) / (pn / qq - phi_c);
+    float key = fract(log(abs(uc) + 1e-9) / (4.0 * log(phi)) + (uc < 0.0 ? 0.5 : 0.0));
     vec2 uv = vec2(zz.x * 0.5 + 0.5, 1.0 / zz.y);
-    vec3 photo = imgLod(uv * vec2(1.0, 0.8) + vec2(fract(pn / qq * 3.7), 0.1), 0.5);
-    vec3 tone = imgPalette(fract(log2(qq) * 0.23) + 0.03 * audioPhase);
-    float note = exp(-pow((fract(pn / qq) - clamp(audioMelodyPitch, 0.0, 1.0)) * 40.0, 2.0));
+    vec3 photo = imgLod(uv * vec2(1.0, 0.8) + vec2(fract(key * 3.7), 0.1), 0.5);
+    vec3 tone = imgPalette(fract(key * 2.3) + 0.03 * audioPhase);
+    float note = exp(-pow((key - clamp(audioMelodyPitch, 0.0, 1.0)) * 40.0, 2.0));
     vec3 col = inside ? mix(tone * 1.1, photo, 0.4 + 0.5 * clamp(photoP, 0.0, 1.0)) * (0.5 + 0.6 * rim) : imgLod(p * 0.7 + 0.5, 3.0) * 0.08;
     col += inside ? mix(tone, vec3(1.0), 0.5) * ((1.0 - rim) * (0.4 + 0.6 * clamp(audioKick, 0.0, 1.0)) + 0.5 * note) : vec3(0.0);
     finish(col);

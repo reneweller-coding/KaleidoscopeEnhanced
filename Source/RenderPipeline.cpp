@@ -3322,7 +3322,11 @@ void RenderPipeline::stepSimulations( const AudioFeatures &audio, float timeSinc
 
         if ( need )
         {
-            GLuint src = m_liveTex ? m_liveTex : m_actTex;
+            // The photo the simulations read: the two slots' cross-fade (photoForSims()).  The particles keep the
+            // slot on screen while their relief is on -- it mixes the two slots' depth itself (setParticleRelief()).
+            const GLuint src_act = m_liveTex ? m_liveTex : m_actTex;
+            const GLuint src = photoForSims();
+            bool         relief_on = false;
             // Plan 27.11. P7: the particles' photo relief -- the knob `partDepthP` of the scene that shows them (0
             // where a preset does not roll it), the second photo and the cross-fade. A live input has no map: 0.
             if ( need & ( 1u << CFX_PARTICLES ) )
@@ -3336,6 +3340,7 @@ void RenderPipeline::stepSimulations( const AudioFeatures &audio, float timeSinc
                         for ( const auto &p : e->namedParameters() )
                             if ( p.first == "partDepthP" )
                                 part_depth = std::max( part_depth, p.second );
+                relief_on = !m_liveTex && part_depth > 0.f;
                 m_cfx.setParticleRelief( m_liveTex ? 0.f : part_depth, m_nextTex,
                                          static_cast<float>( m_interpolationTexture ),
                                          EffectShader::M_PhotoDepthAmt[0], EffectShader::M_PhotoDepthAmt[1] );
@@ -3359,8 +3364,9 @@ void RenderPipeline::stepSimulations( const AudioFeatures &audio, float timeSinc
                 // dt 0 for 1/60 s and run on -- the last published state is bound again.
                 GLuint tex = ( M_Freeze && m_cfxLast[k] )
                                  ? m_cfxLast[k]
-                                 : m_cfx.step( k, audio, timeSinceLastFrameSec, static_cast<float>( m_globaltime ), src,
-                                               m_width, m_height );
+                                 : m_cfx.step( k, audio, timeSinceLastFrameSec, static_cast<float>( m_globaltime ),
+                                               ( k == CFX_PARTICLES && relief_on ) ? src_act : src, m_width,
+                                               m_height );
                 m_cfxLast[k] = tex;
                 // The stand-in when the sim has no output yet -- its first frames of
                 // seeding, or right after retireIdle() deleted the previous tenant's
@@ -4574,6 +4580,77 @@ GLuint RenderPipeline::rig2Transform( EffectShader *fx, GLuint srcTex, int slot 
     glBindVertexArray( 0 );
     checkGLErrors( "RenderPipeline::rig2Transform" );
     return m_rig2Tex[slot];
+}
+
+GLuint RenderPipeline::photoForSims()
+{
+    if ( m_liveTex )
+        return m_liveTex;
+    const float t = std::clamp( static_cast<float>( m_interpolationTexture ), 0.f, 1.f );
+    if ( t >= 0.9995f || m_nextTex == 0 || m_actTex == 0 )
+        return m_actTex; // one photo on screen: the slot itself, nothing drawn
+
+    static GLuint prog = 0;
+    static GLint  u_a = -1, u_b = -1, u_mix = -1, u_res = -1;
+    if ( prog == 0 )
+    {
+        prog = setShaders( "..\\standard.vert", "..\\Engine\\PhotoMix.frag" );
+        u_a = glGetUniformLocation( prog, "tex0" );
+        u_b = glGetUniformLocation( prog, "tex1" );
+        u_mix = glGetUniformLocation( prog, "interpolation" );
+        u_res = glGetUniformLocation( prog, "resolution" );
+    }
+    if ( prog == 0 )
+        return m_actTex; // compile failed: fail open
+
+    if ( m_simPhotoW != static_cast<int>( m_width ) || m_simPhotoH != static_cast<int>( m_height ) )
+    {
+        if ( m_simPhotoTex == 0 )
+            glGenTextures( 1, &m_simPhotoTex );
+        glBindTexture( GL_TEXTURE_2D, m_simPhotoTex );
+        glTexImage2D( GL_TEXTURE_2D, 0, GL_RGBA8, m_width, m_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL );
+        glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR );
+        glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR );
+        glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_MIRRORED_REPEAT );
+        glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_MIRRORED_REPEAT );
+        if ( m_simPhotoFbo == 0 )
+            glGenFramebuffers( 1, &m_simPhotoFbo );
+        glBindFramebuffer( GL_FRAMEBUFFER, m_simPhotoFbo );
+        glFramebufferTexture2D( GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_simPhotoTex, 0 );
+        m_simPhotoW = static_cast<int>( m_width );
+        m_simPhotoH = static_cast<int>( m_height );
+    }
+
+    // Whatever was bound stays bound for the passes that follow.
+    GLint prev_fbo = 0, prev_vp[4] = { 0, 0, 0, 0 };
+    glGetIntegerv( GL_FRAMEBUFFER_BINDING, &prev_fbo );
+    glGetIntegerv( GL_VIEWPORT, prev_vp );
+    glBindFramebuffer( GL_FRAMEBUFFER, m_simPhotoFbo );
+    glViewport( 0, 0, m_simPhotoW, m_simPhotoH );
+    glDisable( GL_DEPTH_TEST );
+    glDisable( GL_BLEND );
+    glUseProgram( prog );
+    glActiveTexture( GL_TEXTURE1 );
+    glBindTexture( GL_TEXTURE_2D, m_nextTex );
+    glActiveTexture( GL_TEXTURE0 );
+    glBindTexture( GL_TEXTURE_2D, m_actTex );
+    if ( u_a >= 0 )
+        glUniform1i( u_a, 0 );
+    if ( u_b >= 0 )
+        glUniform1i( u_b, 1 );
+    if ( u_mix >= 0 )
+        glUniform1f( u_mix, t );
+    if ( u_res >= 0 )
+        glUniform2f( u_res, static_cast<float>( m_simPhotoW ), static_cast<float>( m_simPhotoH ) );
+    glBindVertexArray( fullscreenVAO() );
+    glDrawArrays( GL_TRIANGLES, 0, 3 );
+    glBindVertexArray( 0 );
+    glBindFramebuffer( GL_FRAMEBUFFER, static_cast<GLuint>( prev_fbo ) );
+    glViewport( prev_vp[0], prev_vp[1], prev_vp[2], prev_vp[3] );
+    glBindTexture( GL_TEXTURE_2D, m_simPhotoTex );
+    glGenerateMipmap( GL_TEXTURE_2D );
+    checkGLErrors( "RenderPipeline::photoForSims" );
+    return m_simPhotoTex;
 }
 
 void RenderPipeline::blitTexture( GLuint tex )

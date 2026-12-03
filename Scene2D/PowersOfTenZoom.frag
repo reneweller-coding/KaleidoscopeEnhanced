@@ -118,12 +118,19 @@ void main()
         float abs_level = float( m ) + float( k );
         int   band = int( mod( abs_level * 5.0 + 8.0, 32.0 ) );
         float e = clamp( audioSpectrum[band] * 1.6, 0.0, 1.0 );
-        float rate = 0.25 * pow( 2.2, -float( k ) ); // inner levels turn faster
+        // Each level turns at a rate of its own, kept for as long as it lives.  By its k ( 0.25 * 2.2^-k: "inner
+        // levels turn faster") the rate changed at the wrap, where a level's k steps down -- and the rate
+        // multiplies the whole advance so far, so every body stood somewhere else on its orbit from one frame to
+        // the next (03.12.2026; with the centre body below, a jump at 15.6 times its neighbourhood).
+        float rate = 0.25 * ( 0.5 + 1.2 * hash11( abs_level * 1.7 ) );
         float turn = sceneAdvance * rate + hash11( abs_level * 3.1 ) * 6.28;
+        // A level comes in from nothing where it is far larger than the frame (it was skipped up to R = 6 and stood
+        // there whole).
+        float lw = 1.0 - smoothstep( 3.5, 6.0, R );
         vec3  level_col = imgPalette( hue * 0.159 + fract( abs_level * 0.13 ) );
         // Orbit ring, faint.
         float ring = exp( -abs( r - R ) / ( R * 0.03 + 0.002 ) ) * 0.3;
-        col += level_col * ring * ( 0.3 + e );
+        col += level_col * ring * ( 0.3 + e ) * lw;
         // Bodies on the orbit: round, sized to the level.
         for ( int j = 0; j < 7; ++j )
         {
@@ -136,15 +143,17 @@ void main()
             float body = smoothstep( bs, bs * 0.6, d );
             float glow = exp( -d / ( bs * 3.0 ) ) * 1.2;
             vec3  bc = mix( level_col, img( fract( vec2( aj * 0.2, abs_level * 0.1 ) ) ), 0.35 );
-            col += bc * ( body * ( 1.2 + 1.0 * e ) + glow * ( 0.3 + e ) );
+            col += bc * ( body * ( 1.2 + 1.0 * e ) + glow * ( 0.3 + e ) ) * lw;
         }
         // Haze of this level's disc (a galaxy's arms, a system's dust).
         float haze = exp( -pow( ( r - R * 0.7 ) / ( R * 0.5 ), 2.0 ) )
                      * ( 0.08 + 0.12 * clamp( audioSwell, 0.0, 1.0 ) );
-        col += level_col * haze * ( 0.5 + 0.5 * cos( a * 2.0 - turn * 2.0 ) );
+        col += level_col * haze * ( 0.5 + 0.5 * cos( a * 2.0 - turn * 2.0 ) ) * lw;
     }
     // The centre body: the photo, glowing; flashes on the kick.
-    float cr = 0.55 * exp( -1.0 * L - zf ) * 0.55 + 0.02; // the innermost visible body
+    // The centre body at one size: the levels sink into it.  Sized by the zoom ( 0.55 * exp( -L - zf ) * 0.55 +
+    // 0.02 ) it shrank from 0.050 to 0.023 over a turn and stood at 0.050 again in the frame of the wrap.
+    float cr = 0.032; // the innermost visible body
     float core = smoothstep( cr, cr * 0.7, r );
     col = mix( col, img( fract( p / max( cr, 0.02 ) * 0.5 + 0.5 ) ) * 1.3, core );
     col += imgPalette( hue * 0.159 + 0.95 ) * exp( -r / max( cr, 0.02 ) ) * ( 0.3 + 1.2 * audioKick );

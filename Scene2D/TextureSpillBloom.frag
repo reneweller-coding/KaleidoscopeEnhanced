@@ -415,7 +415,11 @@ void main()
             for ( int i = -1; i <= 1; ++i )
             {
                 vec2 id = gi + vec2( i, j );
-                if ( hash21( id + gen * 2.3 ) > 0.4 + 0.4 * clamp( bloomsP, 0.0, 1.0 ) )
+                // A bloom is there by its lot against the knob -- over a band: the knob is modulated, and a bloom
+                // whose lot it crossed stood in the picture, or was gone, from one frame to the next (03.12.2026).
+                float there = smoothstep( -0.03, 0.03,
+                                          0.4 + 0.4 * clamp( bloomsP, 0.0, 1.0 ) - hash21( id + gen * 2.3 ) );
+                if ( there <= 0.0 )
                     continue;
                 vec2  c = id + 0.5 + 0.3 * ( hash22( id + gen ) - 0.5 );
                 vec2  d = q - c;
@@ -428,12 +432,18 @@ void main()
                 float r = length( d ) / R + edge_n;
                 float inside = smoothstep( 1.0, 0.96, r );
                 vec3  ph = imgLod( id * 0.09 + gen * 0.13 + 0.5, 4.0 );
-                float h = ( satOf( ph ) > 0.2 ? hueOf( ph ) : hueP * 0.159 + hash21( id ) * 0.4 )
-                          + 0.05 * clamp( audioMode, 0.0, 1.0 );
-                vec3  pig = hsv2rgb( vec3( fract( h ), 0.5 + 0.35 * swell, 0.9 ) );
+                // The pigment is the photo's hue where the photo has one and the knob's where it is grey, mixed as
+                // colours over a band of the saturation.  Chosen by `satOf( ph ) > 0.2`, a bloom changed its colour
+                // in one frame when a photo's cross-fade carried the sample across the threshold (the review bench
+                // with the scene alone for 78 s, 03.12.2026).
+                float hm = 0.05 * clamp( audioMode, 0.0, 1.0 );
+                vec2  sv = vec2( 0.5 + 0.35 * swell, 0.9 );
+                vec3  pig = mix( hsv2rgb( vec3( fract( hueP * 0.159 + hash21( id ) * 0.4 + hm ), sv ) ),
+                                 hsv2rgb( vec3( fract( hueOf( ph ) + hm ), sv ) ),
+                                 smoothstep( 0.12, 0.28, satOf( ph ) ) );
                 // Pale inside, darker toward the rim (pigment pushed out).
                 float load = mix( 0.35, 0.8, smoothstep( 0.2, 0.95, r ) );
-                float fade = smoothstep( 0.0, 0.06, life ) * smoothstep( 1.0, 0.75, life );
+                float fade = smoothstep( 0.0, 0.06, life ) * smoothstep( 1.0, 0.75, life ) * there;
                 col = mix( col, col * mix( vec3( 1.0 ), pig, load ), inside * fade );
                 edge_acc = max( edge_acc, exp( -pow( ( r - 0.98 ) / 0.02, 2.0 ) ) * fade );
             }

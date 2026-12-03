@@ -23,7 +23,7 @@ out float gMorph; ///< Morph (from the geometry stage).
 uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                             ///< backwards).
 uniform float audioLevel;   ///< Overall loudness, 0..1.
-uniform float audioSubBass; ///< Sub-bass band level, 0..1.
+uniform float audioSwell;   ///< Slow loudness envelope, 0..1 (seconds).
 uniform float morphP;       ///< Morph knob: how the scene changes over time, 0..1.
 
 const float Pi = 3.14159265; ///< Pi.
@@ -37,8 +37,11 @@ void main()
     // Where in the morph cycle we are.  Two shapes are always blended, so the
     // body is almost never one of the pure forms — which is what makes it read
     // as a designed object rather than a demo of three primitives.
+    // The music's share is the slow swell.  On the sub-bass (until 03.12.2026) the whole body changed its shape
+    // within a frame of every low hit: two jumps of nine times their neighbourhood in 78 s on the review bench
+    // (geometry follows the slow swell only).
     float m = morphP * ( 0.5 + 0.5 * sin( audioAdvance * 0.06 ) )
-              + 0.12 * audioSubBass;
+              + 0.12 * audioSwell;
     m = clamp( m, 0.0, 1.0 );
 
     // Torus.

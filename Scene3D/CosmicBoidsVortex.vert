@@ -11,9 +11,9 @@
  */
 // CosmicBoidsVortex.vert — Full-screen 3D particle swarm vortex.
 // Thousands of particles swirling in a massive 3D vortex surrounding the camera.
-//   audioKick       -> explosive radial impulse pushing particles towards the camera lens
+//   audioKick       -> the sparks' light (a small lift)
 //   audioAdvance    -> vortex spin velocity & Z-drift
-//   audioSwell      -> vortex radius expansion
+//   audioSwell      -> vortex radius expansion, the bulge of the tube's middle, the sparks' size
 //   audioChromaHue  -> particle color spectrum shift
 
 in vec4 attrA; ///< Vertex attribute A (meaning per geometry kind, see the stage's header; e.g. position or u/v and an
@@ -106,8 +106,11 @@ void main()
     float radius = ( 1.6 + r1 * r1 * 13.5 ) * ( 1.0 + 0.22 * audioSwell );
     float angle = r2 * 6.2831853 + time * ( 0.30 + r3 * 0.5 ) + audioAdvance * 0.4;
 
-    // Radial kick explosion impulse
-    float impulse = audioKick * exp( -abs( r1 - 0.5 ) * 4.0 ) * 2.6;
+    // The middle of the tube bulges on the slow swell.  Until 03.12.2026 this was the kick ( audioKick * ... * 2.6,
+    // "explosive radial impulse"): every particle stood up to 2.6 units further out in the frame after a hit and
+    // fell back within a few, grew by four fifths and shone at nearly twice its light -- the whole swarm jerked
+    // with the drum (57 flickering frames in 78 s on the review bench; geometry follows the slow swell only).
+    float impulse = audioSwell * exp( -abs( r1 - 0.5 ) * 4.0 ) * 1.1;
     radius += impulse;
 
     // Streaming down the tube. Each particle wraps individually at the far end,
@@ -134,7 +137,7 @@ void main()
     float px = resolution.y / 1080.0;
     float dist = max( vp.z, 0.5 );
     gl_PointSize = clamp( 180.0 * ( 0.5 + 0.8 * r4 ) * px / dist, 2.0, 24.0 * px )
-                   * ( 1.0 + 0.8 * audioKick );
+                   * ( 1.0 + 0.3 * audioSwell );
 
     // Dynamic particle color spectrum. Depth tint keeps near sparks hot and the
     // far end of the tube cool, so the swarm has real range instead of one tone.
@@ -145,8 +148,8 @@ void main()
 
     // Fade in at the mouth and out at the far end: the far fade is what hides the
     // per-particle wrap of z_drift.
-    float alpha = smoothstep( 0.0, 5.0, vp.z )
+    float alpha = smoothstep( 0.7, 5.0, vp.z ) // (from 0.7, where a particle starts anew: it comes in from nothing)
                   * clamp( 1.0 - vp.z / ZLen, 0.0, 1.0 )
                   * ( 0.6 + 0.4 * audioLevel );
-    vCol = vec4( base_col * ( 2.0 + audioKick * 1.6 ), alpha );
+    vCol = vec4( base_col * ( 2.2 + audioKick * 0.5 ), alpha );
 }

@@ -118,7 +118,15 @@ void main()
         float scale = exp( -float( k ) * L );
         float ang = hash11( per * 3.7 ) * 6.2831853;
         vec2  c = vec2( cos( ang ), sin( ang ) ) * 0.25 * scale;
-        float theta_e2 = mass * scale * scale; // Einstein radius^2 at this scale
+        // The outermost lens goes out before the wrap drops it, the innermost comes in from nothing: its place in
+        // the fall, kk, runs from 2 (just entered, a point at the centre) to -2 (about to be dropped).  A point mass
+        // deflects everything, however far away -- the lens of the period before bent the whole visible picture by
+        // more than its own width, and at every wrap of the zoom (every 46 s at rest) it left the sum at full
+        // strength: the picture was another one from one frame to the next (the show under music without a beat,
+        // where a scene stands for minutes; Tools/fade_screen.py, 03.12.2026).
+        float kk = float( k ) - zf / L;
+        float lens_w = smoothstep( -2.0, -1.0, kk ) * ( 1.0 - smoothstep( 1.0, 2.0, kk ) );
+        float theta_e2 = mass * scale * scale * lens_w; // Einstein radius^2 at this scale
         vec2  d = uvq - c;
         float dd = max( dot( d, d ), 1e-6 );
         // Point-mass deflection: the source position is the image minus
@@ -126,8 +134,12 @@ void main()
         uvq -= theta_e2 * d / dd;
         float theta_e = sqrt( theta_e2 );
         float rr = sqrt( dd );
-        ring_glow += exp( -abs( rr - theta_e ) / ( theta_e * 0.25 + 1e-4 ) ) * scale;
-        arc_glow += exp( -abs( rr - theta_e * 1.6 ) / ( theta_e * 0.4 + 1e-4 ) ) * scale * 0.4;
+        // The glow by the lens's size ON SCREEN ( scale * exp( zf ) ), not by its size in the picture's own space:
+        // by `scale` alone every lens glowed e^L = five times as bright from the frame of the wrap on, where its k
+        // steps down by one (what was left of the jump once the outer lens faded: 10.5 times the neighbourhood).
+        float seen = scale * exp( zf - 0.5 * L );
+        ring_glow += exp( -abs( rr - theta_e ) / ( theta_e * 0.25 + 1e-4 ) ) * seen * lens_w;
+        arc_glow += exp( -abs( rr - theta_e * 1.6 ) / ( theta_e * 0.4 + 1e-4 ) ) * seen * 0.4 * lens_w;
     }
 
     // Endless zoom by layered copies of the photo: copy k has size

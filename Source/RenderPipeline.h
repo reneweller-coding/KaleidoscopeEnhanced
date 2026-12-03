@@ -1532,6 +1532,17 @@ private:
      * @param src  The photo texture to copy: a photo slot, the same size as the second photo's slots. (in)
      **/
     void takePhotoB( GLuint src );
+    /**  The photo as the compute simulations read it: the two slots' cross-fade while one runs, else the slot on
+     * screen (a live input stands in for both).
+     *
+     * @return
+     *   The texture to hand to ComputeFX::step().
+     *
+     * A simulation that reads the photo every frame took the slot on screen alone, and so the old photo to the last
+     * frame of the cross-fade and the new one from the next (Engine/PhotoMix.frag says which).  While a cross-fade
+     * runs the mix is drawn into a target of the frame's size, mipmapped and mirrored like a photo slot.
+     **/
+    GLuint photoForSims();
 
 
     Mesh *m_mesh; ///< Legacy OBJ mesh for the (currently unused) drawScene() preview path; see loadObj().
@@ -2503,6 +2514,10 @@ private:
     // current one: at every swap the photo just faded out is copied into the hidden one of two slots, and the second
     // photo fades over to it.  m_nextTex cannot serve: the loader overwrites it right after the swap, a hard change.
     GLuint m_photoBTex[2] = { 0, 0 }; ///< The second photo's slots, bound to units EffectShader::PhotoBUnit and +1.
+    GLuint m_simPhotoTex = 0;         ///< The photos' cross-fade for the compute simulations (photoForSims()).
+    GLuint m_simPhotoFbo = 0;         ///< Its framebuffer.
+    int    m_simPhotoW = 0;           ///< The width it was allocated at (the frame's; 0 = not yet).
+    int    m_simPhotoH = 0;           ///< The height it was allocated at.
     GLuint m_photoBFbo[2] = { 0, 0 }; ///< Read and draw framebuffers that copy a photo into a slot (a blit).
     int    m_photoBSize = 0;          ///< The slots' width and height (every photo slot is prepareImage()'s square).
     float  m_photoBMix = 0.f;         ///< How far the second photo has faded from slot 0 toward slot 1, 0..1.

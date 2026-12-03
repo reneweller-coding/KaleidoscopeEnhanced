@@ -25,6 +25,11 @@ frame stands out there even where no single one crosses a threshold.
     python Tools/fade_screen.py Ambient --minutes 10 --run 1       # another run (its own seed, video and rows)
     python Tools/fade_screen.py SpaceAmbient --solo 4,6 --seed 9
     python Tools/fade_screen.py --report SpaceAmbient              # what the runs so far measured
+    python Tools/fade_screen.py SpaceAmbient --run 5 --music calm.wav   # another music, looped to the run's length
+
+The screening's own music (the tracks of .screen/music) has a beat throughout: with it every fade is four beats long
+and so the preset's floor (8 or 10 s).  A preset's own fade time (SpaceAmbient: 22 to 45 s) shows only under music
+without a beat -- --music with a pad or a drone.
 
 Everything lands in .screen/jumps/Show<preset>/: the videos and logs (kept: a hit is read frame by frame),
 fades.tsv (run, start, length, the scene going, the scene coming, the transition, hits), hits.tsv (run, kind, time,
@@ -90,12 +95,21 @@ def show_preset(preset, pname, solo):
     return path
 
 
-def export(preset, run, minutes, solo, seed, work):
+def looped(path, secs, work):
+    """The wav looped to the run's length (44.1 kHz stereo, as the screening's music)."""
+    out = os.path.join(work, "loop_%s_%d.wav" % (os.path.splitext(os.path.basename(path))[0], secs))
+    if not os.path.exists(out):
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-stream_loop", "-1", "-i", path, "-t", str(secs), "-ac", "2",
+                        "-ar", "44100", "-c:a", "pcm_s16le", out], check=True)
+    return out
+
+
+def export(preset, run, minutes, solo, seed, work, music=""):
     """Runs the show; returns (video, log text)."""
     pname = "JumpShow%02d" % run
     path = show_preset(preset, pname, solo)
     secs = int(minutes * 60)
-    wav = js.music(secs, work)
+    wav = looped(music, secs, work) if music else js.music(secs, work)
     video = os.path.join(work, "show%02d.mp4" % run)
     ini = os.path.join(work, "show%02d.ini" % run)
     io.open(ini, "w").write("")
@@ -285,6 +299,7 @@ def main():
     ap.add_argument("--seed", type=int, default=-1, help="the show's seed (default: 5 + the run's number)")
     ap.add_argument("--report", action="store_true")
     ap.add_argument("--remeasure", action="store_true", help="measure the run's kept video again, no export")
+    ap.add_argument("--music", default="", help="a wav to play instead of the screening's tracks (looped)")
     a = ap.parse_args()
     work = os.path.join(ROOT, ".screen", "jumps", "Show" + a.preset)
     os.makedirs(work, exist_ok=True)
@@ -296,7 +311,8 @@ def main():
         video = os.path.join(work, "show%02d.mp4" % a.run)
         log = io.open(os.path.join(work, "show%02d.log" % a.run), encoding="utf-8").read()
     else:
-        video, log = export(a.preset, a.run, a.minutes, solo, a.seed if a.seed >= 0 else 5 + a.run, work)
+        video, log = export(a.preset, a.run, a.minutes, solo, a.seed if a.seed >= 0 else 5 + a.run, work,
+                            a.music)
     if not os.path.exists(video):
         raise SystemExit("no video (see %s)" % os.path.join(work, "show%02d.log" % a.run))
     rows, hits, mean = measure(video, log, a.run, work)

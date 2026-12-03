@@ -12,7 +12,7 @@
  *  in sync with the audio.
  *
  *    audioAdvance -> slow rotation/drift of the crumbling sphere
- *    audioKick    -> massive plasma eruptions blowing off armor plates
+ *    audioKick    -> the star's light through some of the open panels, the jets flaring (light)
  *    audioSwell   -> blinding internal brightness of the trapped star
  *    audioChromaHue-> palette offset for the escaping stellar plasma
  *
@@ -250,7 +250,11 @@ void main()
             float kick_spike = mix( step( 0.7, hash11( cell_hash * 100.0 + floor( ksel ) ) ),
                                     step( 0.7, hash11( cell_hash * 100.0 + floor( ksel ) + 1.0 ) ),
                                     smoothstep( 0.0, 1.0, fract( ksel ) ) );
-            float intensity = 1.0 + ( kick_spike * audioKick * 10.0 * fp );
+            // The kick lifts the chosen panels by half.  At ten times -- and with the shell wide open at the
+            // height of the collapse -- a third of the sphere went white in one frame with every hit (the review
+            // bench with the scene alone for 78 s: 42 jumps; in 25 s the collapse had not come that far,
+            // 03.12.2026).
+            float intensity = 1.0 + ( kick_spike * audioKick * 0.5 * fp );
 
             // Blinding heat
             surface_col = mix( surface_col,
@@ -309,7 +313,7 @@ void main()
             step( 0.95, mix( hash11( floor( angle * 5.0 ) + njsel + 1.0 ),
                              hash11( floor( ( angle - 6.2831853 ) * 5.0 ) + njsel + 1.0 ), seamW( angle ) ) ),
             smoothstep( 0.0, 1.0, fract( jsel ) ) );
-        float jet_intensity = 1.0 + ( jet_spike * audioKick * 10.0 * fp );
+        float jet_intensity = 1.0 + ( jet_spike * audioKick * 3.0 * fp ); // (a jet is narrow: it may flare)
 
         float flare = smoothstep( 0.3, 0.8, flare_noise ) * flare_falloff * edge_hole_mask;
         col += plasma_col * flare * jet_intensity * ( 1.0 + audioSwell );

@@ -552,7 +552,11 @@ float photoDepthLod( vec2 uv, float lod )
 {
     uv = mirrorUV( uv );
     float w0 = interpolation * photoDepthAmt.x, w1 = ( 1.0 - interpolation ) * photoDepthAmt.y;
-    return ( w0 * textureLod( tex0, uv, lod ).a + w1 * textureLod( tex1, uv, lod ).a ) / max( w0 + w1, 1e-4 );
+    // The sum as it is, not divided by w0 + w1: divided, a photo with a map stood at its full depth from the first
+    // frame of the cross-fade out of a photo without one (and to the last frame of the fade into one), and whatever
+    // a scene does with the depth came or went in one frame (ChainLab2D in the SpaceAmbient show,
+    // Tools/fade_screen.py, 03.12.2026).  Two photos with maps sum to 1 as before.
+    return w0 * textureLod( tex0, uv, lod ).a + w1 * textureLod( tex1, uv, lod ).a;
 }
 
 /**  Writes the pixel's depth for whatever reads the scene's depth (the depth effects, the 2.5D parallax, the stereo):
@@ -587,7 +591,7 @@ vec4 imgDepthOff( vec2 uv, vec2 o0, vec2 o1, float lod )
     vec4  a = textureLod( tex0, mirrorUV( uv + o0 ), lod ), b = textureLod( tex1, mirrorUV( uv + o1 ), lod );
     float w0 = interpolation * photoDepthAmt.x, w1 = ( 1.0 - interpolation ) * photoDepthAmt.y;
     return vec4( ( interpolation * a + ( 1.0 - interpolation ) * b ).rgb,
-                 ( w0 * a.a + w1 * b.a ) / max( w0 + w1, 1e-4 ) );
+                 w0 * a.a + w1 * b.a ); // (the plain sum: see photoDepthLod())
 }
 
 /**  How far one photo's subject lies from the picture's centre (plan M2): the shift that puts it where the fold's

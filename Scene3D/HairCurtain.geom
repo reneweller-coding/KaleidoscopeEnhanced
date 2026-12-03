@@ -43,10 +43,8 @@ uniform float eyeOff;       ///< Stereo eye offset (0 in mono).
 uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                             ///< backwards).
 uniform float time;         ///< Seconds since this activation, plus a rolled start (see sceneTime).
-uniform float audioSubBass; ///< Sub-bass band level, 0..1.
-uniform float audioKick;    ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioSwell;   ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioLevel;   ///< Overall loudness, 0..1.
-uniform float audioHigh;    ///< High band level, 0..1.
 
 uniform float lengthP; ///< preset: strand length
 uniform float swayP;   ///< preset: how far the wave throws them
@@ -123,7 +121,10 @@ void main()
 
     // The wave runs across the curtain and DOWN each strand.  Amplitude grows
     // with distance from the root, because that is what being limp means.
-    float amp = swayP * ( 0.35 + 0.55 * audioSubBass + 0.45 * audioKick );
+    // How far the wave throws them follows the slow swell.  On the sub-bass and the kick (until 03.12.2026) every
+    // strand swung out within a frame of a hit and the tips' shimmer followed the hi-hat: the whole curtain twitched
+    // with the drums (geometry follows the slow swell only).
+    float amp = swayP * ( 0.35 + 0.75 * audioSwell );
     float phase = root.x * 0.55 + root.z * 0.3 - time * 0.8 - audioAdvance * 1.35;
 
     vec3 prev = root;
@@ -141,7 +142,7 @@ void main()
         vec3  p = root + path * len * t;
         p.x += s * ( 0.9 * sin( phase + t * 3.4 ) + 0.3 * sin( phase * 2.3 + t * 7.1 ) );
         p.z += s * 0.45 * sin( phase * 0.8 + t * 2.6 + h.x * 6.28 );
-        p.x += 0.06 * t * t * sin( audioAdvance * 3.1 + h.y * 40.0 ) * ( 0.3 + audioHigh );
+        p.x += 0.06 * t * t * sin( audioAdvance * 3.1 + h.y * 40.0 ) * ( 0.3 + 0.7 * audioSwell );
 
         vec3 tang = ( i == 0 ) ? vec3( 0.0, -1.0, 0.0 ) : normalize( p - prev );
         prev = p;

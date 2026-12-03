@@ -392,6 +392,24 @@ void finish( vec3 col )
     fragColor = vec4( clamp( t, 0.0, 1.0 ), 1.0 );
 }
 
+/**  A region's sand colour: the photo's colour at the region's own place, in the scene's tint.
+ *
+ * @param id  The region's number. (in)
+ *
+ * @return
+ *   The colour.
+ *
+ * One function for both pictures of the level that fades in (main()): the modulation moves each number of the source
+ * on its own (ShaderModScan), and written out twice only one copy moved -- the two pictures differed by it, and the
+ * picture jumped whenever a level came or went (ChairTilingZoom on the review bench: the whole frame 18 % brighter
+ * from one frame to the next, 03.12.2026).
+ **/
+vec3 regionTint( vec2 id )
+{
+    vec3 pc = imgLod( hash22( id ) * 0.8 + 0.1, 3.0 );
+    return glowColour( pc, id * 0.01, hueP * 0.159 );
+}
+
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
@@ -487,12 +505,10 @@ void main()
     float px = fwidth( q.x ) * 1.2;
     float crack = smoothstep( px * 1.5, 0.0, dmin );
     // Sand-painted colour trail on one side of each crack.
-    vec3 pc = imgLod( hash22( id ) * 0.8 + 0.1, 3.0 );
-    pc = glowColour( pc, id * 0.01, hueP * 0.159 );
+    vec3 pc = regionTint( id );
     if ( w_last < 1.0 ) // the level that is fading in: from its parent's colour and trail to its own
     {
-        vec3 pp = imgLod( hash22( id_par ) * 0.8 + 0.1, 3.0 );
-        pc = mix( glowColour( pp, id_par * 0.01, hueP * 0.159 ), pc, w_last );
+        pc = mix( regionTint( id_par ), pc, w_last );
         trail_d = mix( trail_par, trail_d, w_last );
     }
     float tw = 0.02 + 0.06 * clamp( trailP, 0.0, 1.0 ) * ( 0.6 + 0.8 * swell );

@@ -1464,6 +1464,7 @@ protected:
     void             runChain3D( const AudioFeatures &f );
     std::vector<int> m_permCodes;           ///< The 24 stage orders (base-4 digits), from "int permCode(int i)".
     float            m_lastSceneTime = 0.f; ///< sceneTime as uploaded this frame (the passes need the same value).
+    float            m_lastInterp = 1.f; ///< `interpolation` as uploaded this frame (setUniforms()): KALEIDO_KNOB_LOG.
     /**  Runs this frame's chain as passes and binds the result as texChain (program must be bound; restores the GL
      * state it touches).
      *

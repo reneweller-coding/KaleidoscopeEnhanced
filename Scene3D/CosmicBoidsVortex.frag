@@ -10,8 +10,8 @@
  *
  *  All audio reactivity for this scene lives upstream in
  *  CosmicBoidsVortex.vert, which sets the incoming vCol per particle:
- *  audioKick drives a radial explosion impulse, audioAdvance the vortex spin
- *  and Z-drift, audioSwell the vortex radius, audioChromaHue the colour
+ *  audioKick lifts the sparks' light a little, audioAdvance the vortex spin
+ *  and Z-drift, audioSwell the vortex radius and the sparks' size, audioChromaHue the colour
  *  spectrum, and audioLevel the particle alpha. This fragment stage simply
  *  shapes that colour into a glowing dot.
  *

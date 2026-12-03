@@ -538,6 +538,30 @@ bool chairSub( ivec2 cell, out vec2 box, out int miss )
     }
     return false;
 }
+/**  The picture of one state of the division: the photo in the sub-chair reached, turned as the chair is, at the
+ * level its size on screen asks for, and the tile's own brightness.
+ *
+ * @param q     The point in the sub-chair reached. (in)
+ * @param rot   The quarter turns taken on the way. (in)
+ * @param path  The tile's key (the missing corners on the way, counted from 3). (in)
+ * @param used  The steps taken. (in)
+ * @param f     The zoom's place in its turn, 0..1. (in)
+ *
+ * @return
+ *   The colour.
+ *
+ * One function for both pictures of the level that fades in (main()): the modulation moves each number of the source
+ * on its own (ShaderModScan), and written out twice only one copy moved -- the two pictures differed by it, and the
+ * picture jumped whenever a level came or went (ChairTilingZoom on the review bench: the whole frame 18 % brighter
+ * from one frame to the next, 03.12.2026).
+ **/
+vec3 chairShown( vec2 q, int rot, float path, float used, float f )
+{
+    float ang = 1.5707963 * float( rot ) + 0.1 * ( sceneTime * 0.3 + 3.0 * audioPhase );
+    vec2  uv = rot2( ang ) * ( q - 1.0 ) * 0.5 * 0.9 + 0.5;
+    return imgLod( uv, max( used - f - 1.0, 0.0 ) + 0.3 ) * ( 0.85 + 0.25 * hash21( vec2( mod( path, 877.0 ), 2.0 ) ) );
+}
+
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
@@ -549,7 +573,14 @@ void main()
     int   rot = 0;
     float path = 0.0;
     float used = 0.0;
-    float depth = 2.0 + 1.2 * clamp( depthP, 0.0, 1.0 ) + 0.6 * clamp( audioSwell, 0.0, 1.0 );
+    // + f: the zoom's own level.  The picture zooms out by two over one turn of `run`, and at the wrap the frame
+    // lies inside the first sub-chair, whose step is the identity (box 0, nothing missing but the far corner): one
+    // level more before the wrap is the same picture as one level less after it.  With the depth left alone every
+    // tile split in two at the wrap, once a turn (some 50 s: one jump at 10.9 times its neighbourhood on the review
+    // bench, 03.12.2026, in a window that happened to hold a wrap).  The tile's key below counts the missing corner
+    // from 3, so that identity steps in front leave it alone, and the photo's level follows the tile's size on
+    // screen ( used - f ).
+    float depth = 2.0 + 1.2 * clamp( depthP, 0.0, 1.0 ) + 0.6 * clamp( audioSwell, 0.0, 1.0 ) + f;
     // The deepest level of the division fades in (w_last): the picture of the level above is kept and mixed with
     // it.  As `if ( float( i ) >= depth ) break` the level came and went whole, every tile at once from one frame
     // to the next, whenever the swell carried `depth` over a whole number (02.12.2026).
@@ -590,19 +621,11 @@ void main()
             rot += 2;
         }
         q = l + 1.0;
-        path = path * 1.7 + float( miss ) + 1.0;
+        path = path * 1.7 + float( miss ) - 3.0;
         used += 1.0;
     }
-    float ang = 1.5707963 * float( rot ) + 0.1 * ( sceneTime * 0.3 + 3.0 * audioPhase );
-    vec2  uv = rot2( ang ) * ( q - 1.0 ) * 0.5 * 0.9 + 0.5;
-    vec3 col = imgLod( uv, max( used - 1.0, 0.0 ) + 0.3 ) * ( 0.85 + 0.25 * hash21( vec2( mod( path, 877.0 ), 2.0 ) ) );
+    vec3 col = chairShown( q, rot, path, used, f );
     if ( w_last < 1.0 )
-    {
-        float ang_p = 1.5707963 * float( rot_par ) + 0.1 * ( sceneTime * 0.3 + 3.0 * audioPhase );
-        vec2  uv_p = rot2( ang_p ) * ( q_par - 1.0 ) * 0.5 * 0.9 + 0.5;
-        vec3  col_p = imgLod( uv_p, max( used_par - 1.0, 0.0 ) + 0.3 )
-                      * ( 0.85 + 0.25 * hash21( vec2( mod( path_par, 877.0 ), 2.0 ) ) );
-        col = mix( col_p, col, w_last );
-    }
+        col = mix( chairShown( q_par, rot_par, path_par, used_par, f ), col, w_last );
     finish( col * 1.05 );
 }

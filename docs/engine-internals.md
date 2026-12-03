@@ -14656,10 +14656,10 @@ subdivision came or went in one frame whenever the sound's spread crossed a thir
 The same form in ChairTilingZoom (the swell carries the division's depth over a whole number),
 FareyIdealTriangles (6 + int( 8 * spread ) steps of the reduction) and NestedWindowParallaxStack (windows by the
 spread); in each the deepest level now fades in by `w = clamp( depth - k, 0, 1 )` -- the state before it is kept
-and the result mixed.  (FareyIdealTriangles with its eight levels from the sixth on then followed every quick move
-of the spread: three frames at 26 times their neighbourhood in 21 s on the bench, where the whole steps had shown
-none at that place.  It has three levels from the eighth on: the early levels are large on screen, the deep ones a
-strip at the foot.)  MagneticPendulumBasins counted its magnets 3 + mod( floor( h ), 4 ): seven magnets fell
+and the result mixed.  (The first version of this fade jumped at every level -- FareyIdealTriangles three times in
+21 s on the bench at 26 times the neighbourhood, where the whole steps had shown none -- and what stood here for a
+day, "it followed every quick move of the spread", was wrong: see (85), the modulation and a formula written out
+twice.)  MagneticPendulumBasins counted its magnets 3 + mod( floor( h ), 4 ): seven magnets fell
 back to three in one frame at every fourth change of the harmony; the count climbs to six and comes down again.
 
 **Rings on the beat's phase** (found through the one flicker frame HarmonicRings had left on the bench): its shock
@@ -14719,3 +14719,102 @@ not on all.  And the export differs from the live show in one thing found on the
 for a cut as a key press does (0.8 s, `requestSceneChange()`), where the live show takes a new song as a natural
 change with the preset's fade; the two cuts in each run are that.  A music's own stop and drop still dims and
 slams the picture back (two of the remaining steps at a fade's end in Ambient were exactly that, by the log).
+
+## 03.12.2026 (85): what (84) left open -- a formula written out twice, the photos' depth, zooms that wrap, and the scenes alone for 78 s
+
+(84) ended with two jump frames and a handful of flicker frames it could not place, SpectrumFilter's flicker
+outside the labs, and the export's cut at a track's boundary.  Each was followed to its cause; three of the causes
+are classes of their own, and one new bench came of it.
+
+**The modulation and a formula written out twice.**  ShaderModScan moves every number of a scene's source on its
+own (`(c*(1.0+kmodC_[i]))`, "const 0.9 in main <- lorenz.0" in the knob log).  The level fades of (84) wrote the
+picture's formula twice -- once for the state before the last level, once after it, mixed by the level's weight.
+Only one of the two copies of a number was moved: the two pictures differed by the modulation's amount, and the
+picture jumped at every crossing of a whole level.  ChairTilingZoom: the whole frame 18 % brighter from one frame
+to the next where the depth crossed 3.0; FareyIdealTriangles: three jumps in 21 s at 26 times the neighbourhood
+(what (84) first blamed on the spread's quick moves); SubstrateCracks the same in its region's tint.  Each now has
+ONE function for the picture of a state (`chairShown()`, `fareyShown()`, `regionTint()`), called twice.  Farey's
+6 + 8 * spread steps stand again.  The rule (Tools/SHADER_AUTHORING.md V7i): where two expressions must be equal,
+they are one function -- the structural 0, 0.5, 1, 2 and pi are never moved, every other number may be.
+
+**The photos' depth is the weighted sum.**  `photoDepthLod()` and `imgDepthOff()` (the generator's library, 46
+scenes, the chain labs' final pass) divided the two photos' depth by the sum of their weights.  In the cross-fade
+from a photo without a depth map to one with a map the sum is the new photo's weight alone: the new photo stood at
+its full depth from the fade's first frame (and to the last frame the other way round), and whatever a scene does
+with the depth came in one frame -- ChainLab2D in the SpaceAmbient show.  The plain sum `w0 * a0 + w1 * a1` rises
+with the fade; two photos with maps sum to 1 as before.
+
+**The simulations' photo.**  The compute simulations (ComputeFX) read the active slot's
+photo and took the next one in the frame the slots change places.  `RenderPipeline::photoForSims()` hands them the
+cross-faded photo (Engine/PhotoMix.frag into a texture of the frame's size); the particles keep the active slot
+while the relief is on, where they need the depth beside the colour.  `ComputeFX::stepFFT()` follows the
+analyser's 32 bands in 0.35 s instead of taking them raw: SpectrumFilter's mask rewrote the picture's structure
+with every analysis block -- 33 flicker frames in 21 s on the bench, none now -- and its light takes the beat at
+0.45 and the kick at a tenth.
+
+**The export's new song.**  At a track's boundary the export called `requestSceneChange( false )` as a key press
+does: a cut in 0.8 s where the live show (`updateSongBoundary()`) fades for the preset's 8 or 10 s.  It calls
+`newSong()` now.
+
+**Zooms that wrap** (V7j).  An endless zoom draws the levels k = -1 .. 2 around the running level and at the wrap
+level k becomes k - 1.  GravityLensingZoom dropped its outermost lens there -- a point mass bends everything
+however far away -- and its rings' glow hung on exp( -k L ), five times brighter from the wrap on: the lenses fade
+in and out over the continuous index and the glow goes by the size on screen.  FordCirclesCascade took a circle's
+photo, tone and note from its fraction p / q, which the zoom's Moebius map changes: the same picture with every
+circle another colour after each turn; they hang on an invariant of the map's orbit now (the logarithm of
+|( x - phi ) / ( x - phi' )| over 4 ln phi, modulo 1).  PowersOfTenZoom's levels turned at 0.25 * 2.2^-k times the
+whole clock -- every body somewhere else on its orbit at the wrap -- and its centre body shrank over a turn and
+stood large again: the rate hangs on the absolute level, the body has one size.  ZoomingGridOfSelves cross-fades
+a grid into the one three times coarser, turned by a step, and began again unturned: the picture turned back by
+the step (0.05 .. 0.35 rad) at every wrap.  The turn runs with the zoom now, `rot2( -lz * step )` and
+`rot2( ( 1 - lz ) * step )`.
+
+**`Tools/long_bench.py`: a scene alone for 78 s.**  None of these four had shown on the bench: it holds a scene
+for 25 s, and a wrap every 24 to 49 s falls out of that window more often than into it.  A scene that is alone in
+its preset keeps running (83), and `jump_screen.py` then measures the whole clip.  `long_bench.py <name> --scenes
+...` does so for every scene named, one after the other (15 s each), and keeps the video of those with a finding.
+57 scenes picked by their slow clocks (a fract() or a floor() of a slow clock, a zoom's level) ran so; nine had
+something, all nine are clean now:
+
+    ExemplarInpaintFrontSpread     2 jumps at 41 x   the front started over: the filled picture was the hole again in
+                                                     one frame.  Two fronts run on now, the one that fills and half a
+                                                     period behind it one that takes the picture apart again.
+    ZoomingGridOfSelves            3 at 16 x         (above)
+    DysonSphereCollapse           42 at 9 x          the kick lit a third of the open panels at eleven times: at the
+                                                     height of the collapse a third of the sphere went white in a
+                                                     frame.  The kick lifts them by half; the jets flare at 3.
+    RelativisticAccretionTorusMHD 50 at 9 x, 27 fl.  the kick at 1.8 in the hot spots and 0.3 on the whole flow: 0.5
+                                                     and 0.08.
+    Blueprint                      2 at 9 x          the body's morph took 0.12 of the sub-bass: the swell.
+    TextureSpillBloom              1 at 7 x          a bloom's pigment was chosen by `satOf( photo ) > 0.2` and
+                                                     flipped when a photo's cross-fade crossed it: mixed as colours
+                                                     over a band.  Its lot against the knob bloomsP is a band too.
+    FrankenthalerSoakStain         2 at 6 x          every pool multiplied the kick's light in again: once, over
+                                                     what is stained.
+    CosmicBoidsVortex             57 flicker frames  the kick threw every particle up to 2.6 units outward, grew it
+                                                     by four fifths and nearly doubled its light: the swell bulges
+                                                     the tube, the kick lifts the light by a fifth.
+    HairCurtain                    4 flicker frames  the sway went by sub-bass and kick, the tips by the highs: the
+                                                     swell; the highlight takes the highs at 0.6 instead of 1.3.
+
+The 48 others had no jump and at most two flicker frames in their 78 s.
+
+**The tools.**  `fade_screen.py --music <wav>` runs the show to other music (looped to the show's length);
+`jump_screen.py --calm` gives the bench a calm preset's fade floor and with it the calm audio conditioning (the
+spectrum's attack 7 instead of 22 a second), as the user's presets have it.  `KALEIDO_KNOB_LOG` lists per shader
+and frame also the scene mix, the photos' depth amounts and validity, the second photo's mix, and the kick and
+beat envelopes -- what placed the hits of this section.
+
+**After.**  SpaceAmbient, 20 minutes, the same seed: one jump frame (5.1 times its neighbourhood against a
+threshold of 5) and three flicker frames, each on a kick's or a beat's rise in a scene that takes its light from
+them.  Ambient: three jump frames (5.1 to 5.8 times) and the flicker frames inside one fade -- a kick's light
+through a transition that orders the two scenes by their brightness (FogBankLayerSwap; DepthFromBehind where
+neither scene has a depth), which carries the light into its front.  With music that has no beat (a 20-minute pad
+of slow chords) a fade stretches to 27 .. 189 s and the brightness within 0.4 s moves by 2 to 4 % everywhere --
+what remains at a fade's start with dance music (11 to 12 %, against 9 % in the middle of a solo) is the music's
+own light.
+
+**Not covered.**  The long bench ran the 57 scenes found by their slow clocks, not the catalogue; a scene whose
+period is longer than 78 s, or that jumps only at a rare place in the music, can still pass.  Light that follows
+the kick is measured as a jump only where it is large against a quiet neighbourhood; EinsteinHatTiling (the chroma
+lights single hats), Magnetosphere, Snowfall and ExoticStation keep theirs.

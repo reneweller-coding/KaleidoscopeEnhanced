@@ -19,6 +19,17 @@
 //@params scaleP trailP photoP
 //@audio audioSpread audioKick audioMode audioRoughness audioSwell
 //@body
+// A region's sand colour: the photo's colour at the region's own place, in the scene's tint.
+// One function for both pictures of the level that fades in (main()): the modulation moves each number of the source
+// on its own (ShaderModScan), and written out twice only one copy moved -- the two pictures differed by it, and the
+// picture jumped whenever a level came or went (ChairTilingZoom on the review bench: the whole frame 18 % brighter
+// from one frame to the next, 03.12.2026).
+vec3 regionTint(vec2 id)
+{
+    vec3 pc = imgLod(hash22(id) * 0.8 + 0.1, 3.0);
+    return glowColour(pc, id * 0.01, hueP * 0.159);
+}
+
 void main()
 {
     vec2 p = screenP();
@@ -76,11 +87,9 @@ void main()
     float px = fwidth(q.x) * 1.2;
     float crack = smoothstep(px * 1.5, 0.0, dmin);
     // Sand-painted colour trail on one side of each crack.
-    vec3 pc = imgLod(hash22(id) * 0.8 + 0.1, 3.0);
-    pc = glowColour(pc, id * 0.01, hueP * 0.159);
+    vec3 pc = regionTint(id);
     if (wLast < 1.0) {      // the level that is fading in: from its parent's colour and trail to its own
-        vec3 pp = imgLod(hash22(idPar) * 0.8 + 0.1, 3.0);
-        pc = mix(glowColour(pp, idPar * 0.01, hueP * 0.159), pc, wLast);
+        pc = mix(regionTint(idPar), pc, wLast);
         trailD = mix(trailPar, trailD, wLast);
     }
     float tw = 0.02 + 0.06 * clamp(trailP, 0.0, 1.0) * (0.6 + 0.8 * swell);

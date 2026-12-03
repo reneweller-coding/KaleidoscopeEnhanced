@@ -508,6 +508,7 @@ void EffectShader::setUniforms( double programTime, float interpolation, GLint t
     glUniform2f( m_texSizeRcpUni, static_cast<float>( m_width ), static_cast<float>( m_height ) );
     glUniform1f( m_timeUni, time );
     glUniform1f( m_interpolationUni, interpolation );
+    m_lastInterp = interpolation;
 
     // sceneProgress: 0 at activation, 1 at the end of the rolled solo span.
     // The length is normally captured by resetParameters(), but the FIRST
@@ -996,6 +997,13 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
             fprintf( klog, "%s act=%u sceneTime=%.4f advance=%.5f phase=%.5f swell=%.4f spread=%.4f secId=%d",
                      fragmentName(), m_activations, m_lastSceneTime, f.audioAdvance, f.audioRotPhase, f.swell,
                      f.spectralSpread, f.sectionId );
+            // What a scene does not decide itself (03.12.2026): its `interpolation` (the photos' cross-fade for a
+            // scene, the fade's weight for a transition or a depth overlay), the two photo slots' depth as the
+            // shaders get it, the second photo's fade, and the fast light (kick, beat) -- a hit of the screening
+            // that no knob explains is one of these or the scene's own clock.
+            fprintf( klog, " mix=%.4f map=%.2f/%.2f dvalid=%.2f/%.2f dphoto=%.0f/%.0f bmix=%.3f kick=%.3f beat=%.3f",
+                     m_lastInterp, M_PhotoDepthAmt[0], M_PhotoDepthAmt[1], M_DepthValid[0], M_DepthValid[1],
+                     M_DepthPhoto[0], M_DepthPhoto[1], M_PhotoBMix, f.onsetKick, f.beatDecay );
             for ( const Uniform *u : m_uniforms )
                 fprintf( klog, " %s=%.5f", u->getName().c_str(), u->snapshotValue() );
             fputc( 10, klog );

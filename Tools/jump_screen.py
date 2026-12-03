@@ -43,6 +43,13 @@ to frame is invisible to both rules above -- normalised, an empty frame is all n
 
     python Tools/jump_screen.py --report Labs --flicker    # rank by flicker
 
+The bench's presets are no calm ones: the conditioner lets the spectrum rise three times as fast as in a preset with
+a fade floor (AudioConditioner: 22 against 7 a second), so a scene that takes its light from the spectrum flickers
+more here than in Ambient or SpaceAmbient.  --calm gives the chunk presets a fade floor (timeSceneFadeMin: the bench
+itself still fades in 0.8 s) and so the calm presets' audio:
+
+    python Tools/jump_screen.py CalmSpace --calm --scenes @spaceambient.txt
+
 The labs (a labWalk( lab or a chain lab) walk through hundreds of classes, so 25 s of one shows a handful.  The
 ordinary runs leave them out (by their source, not their name: until 02.12.2026 a name with "Lab" in it was left out,
 and with it ten scenes such as BismuthLabyrinth and LabradoriteSchiller); --labs measures them, every class of every
@@ -213,6 +220,9 @@ def colour_means(path):
     return np.frombuffer(raw, np.uint8).reshape(-1, 36, 64, 3).astype(np.float32).mean(axis=(1, 2))
 
 
+CALM = False                      # --calm: the chunk presets carry a fade floor (the calm presets' audio)
+
+
 def run_chunk(k, names, scenes, plain, cross, work, mod):
     """Exports one chunk on the review bench; returns (video, log text)."""
     pname = "TestJump%02d" % k
@@ -220,7 +230,7 @@ def run_chunk(k, names, scenes, plain, cross, work, mod):
     body = "".join(scenes[n] for n in names) + plain + cross
     io.open(preset, "w", encoding="utf-8").write(
         '<?xml version="1.0" encoding="utf-8" ?>\n<configuration ImageDirectory="..\\\\Images" ConfigurationName="%s"'
-        ' hidden="true" >\n%s</configuration>\n' % (pname, body))
+        ' hidden="true"%s >\n%s</configuration>\n' % (pname, ' timeSceneFadeMin="10"' if CALM else "", body))
     secs = SOLO * (len(names) + 2) + 3  # the bench starts with a scene of its own choice: one window more
     wav = music(secs, work)
     video = os.path.join(work, "%s.mp4" % pname)
@@ -311,9 +321,11 @@ def main():
     ap.add_argument("--music-lead", type=float, default=0.0, help="seconds of silence before the music")
     ap.add_argument("--labs", action="store_true", help="the labs, every class held once (lab_runs) and walking")
     ap.add_argument("--no-pins", action="store_true", help="with --labs: only the labs walking, no pinned runs")
+    ap.add_argument("--calm", action="store_true", help="the chunk presets carry a fade floor: a calm preset's audio")
     a = ap.parse_args()
-    global LEAD
+    global LEAD, CALM
     LEAD = a.music_lead
+    CALM = a.calm
     work = os.path.join(ROOT, ".screen", "jumps", a.preset)
     os.makedirs(work, exist_ok=True)
     tsv = os.path.join(work, "jumps.tsv")

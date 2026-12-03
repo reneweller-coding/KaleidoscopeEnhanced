@@ -3079,8 +3079,12 @@ void GLwidget::exportStep()
         // A sweep in an export walks on the frame clock: a catalogue rendered as fast as the GPU allows, every scene
         // at a known time of the video (Tools/render_catalog_export.py).
         stepSweeps( std::llround( m_export->engineSeconds( k ) * 1000.0 ) );
+        // A new song as the live show takes it (updateSongBoundary()): a natural change with the preset's fade.
+        // Until 03.12.2026 the export asked for a cut as a key press does, and a calm preset's video cut in 0.8 s at
+        // every track's boundary, where the show fades for its 8 or 10 s (two of 65 fades in 20 minutes of
+        // SpaceAmbient, Tools/fade_screen.py).
         if ( audio.trackChange && !sweepActive() )
-            rp->requestSceneChange( false );
+            rp->newSong();
         if ( m_export->titleDue( k ) )
             rp->showTitle( m_export->title(), m_export->artist() );
         rp->setDefaultFBO( m_export->renderFbo() );
