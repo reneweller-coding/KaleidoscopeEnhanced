@@ -97,7 +97,8 @@ void main()
     float f_scale = ( flakeScaleP > 0.01 ? flakeScaleP : 1.3 ) * ( 0.85 + 0.35 * audioSwell );
 
     // Faceted prism thickness
-    float z_thick = ( 0.15 - 0.08 * r + 0.04 * branch ) * ( 1.0 + 0.2 * audioKick );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float z_thick = ( 0.15 - 0.08 * r + 0.04 * branch ) * ( 1.0 + 0.2 * audioSwell );
 
     vec3 world_pos = vec3( uv.x * 3.9, uv.y * 3.9, z_thick ) * f_scale;
 

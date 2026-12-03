@@ -809,7 +809,9 @@ vec4 stateStep()
             z = vec2( z.x * z.x - z.y * z.y, 2.0 * z.x * z.y ) + c;
             vec3 pr = projectB( z, depth, eye, fw, rt, up );
             vec2 d = ( here - pr.xy ) / ( sig * 3.0 / pr.z );
-            acc += band * exp( -dot( d, d ) ) * ( 3.0 / pr.z );
+            // (a point at or behind the eye is not drawn: its depth was held at 0.05 and it stood as a blob of fifty
+            // times its size and light in the frame it passed the eye -- 03.12.2026)
+            acc += band * exp( -dot( d, d ) ) * ( 3.0 / pr.z ) * smoothstep( 0.05, 0.3, pr.z );
         }
     }
     vec4 old = stateFrame < 0.5 ? vec4( 0.0 ) : stAt( stCell() );

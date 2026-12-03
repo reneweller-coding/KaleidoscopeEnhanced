@@ -423,7 +423,11 @@ void main()
             for ( int i = -1; i <= 1; ++i )
             {
                 vec2 id = gi + vec2( i, j );
-                if ( hash21( id + gen * 3.1 ) > dens )
+                // A bloom is there by its lot against the knob -- over a band: the knob is modulated, and blooms whose
+                // lot it crossed stood in the picture, or were gone, from one frame to the next (the calm bench over
+                // Ambient, 03.12.2026: still 10 times the neighbourhood after the pigment's switch had gone).
+                float there = smoothstep( -0.03, 0.03, dens - hash21( id + gen * 3.1 ) );
+                if ( there <= 0.0 )
                     continue;
                 vec2 c = id + 0.5 + 0.3 * ( hash22( id + gen ) - 0.5 );
                 vec2 d = q - c;
@@ -449,13 +453,14 @@ void main()
                                  smoothstep( 0.12, 0.28, satOf( ph ) ) );
                 ink = mix( vec3( 1.0 ), ink, ( 0.55 + 0.4 * swell ) * dens2 );
                 // Fade out at the end of life (covered by the next layer anyway).
-                float a = inside * smoothstep( 0.0, 0.05, life ) * smoothstep( 1.0, 0.8, life );
+                float a = inside * smoothstep( 0.0, 0.05, life ) * smoothstep( 1.0, 0.8, life ) * there;
                 col = mix( col, col * ink, a );
                 float rim = exp( -pow( ( r - 0.99 ) / 0.018, 2.0 ) ) * smoothstep( 0.0, 0.05, life )
-                            * smoothstep( 1.0, 0.8, life );
+                            * smoothstep( 1.0, 0.8, life ) * there;
                 rim_acc = max( rim_acc, rim );
+                // (the gold rim fades in with its bloom: it stood at once in the frame a generation was born)
                 gold_acc = max( gold_acc, exp( -pow( ( r - 1.015 ) / 0.008, 2.0 ) ) * step( 0.5, hash21( id + 17.0 ) )
-                                              * smoothstep( 1.0, 0.8, life ) );
+                                              * smoothstep( 0.0, 0.05, life ) * smoothstep( 1.0, 0.8, life ) * there );
             }
     }
     // Dark lacy rims, and gold lines along some of them.

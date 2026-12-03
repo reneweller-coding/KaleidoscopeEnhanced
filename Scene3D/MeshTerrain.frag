@@ -239,7 +239,9 @@ void main()
     // Ridge lines: faces turning sharply away from the sun catch a rim, which
     // is what picks out a skyline from the air.
     float ridge = pow( clamp( 1.0 - abs( lam ), 0.0, 1.0 ), 6.0 ) * max( n.y, 0.0 );
-    col += tint * ridge * ( 0.35 + 1.1 * audioKick );
+    // (the kick at 0.45, from 1.1: every ridge of the land lit up with a hit -- the calm bench over Cinematic and
+    // Downtempo, 03.12.2026)
+    col += tint * ridge * ( 0.35 + 0.45 * audioKick );
 
     // Aerial perspective. Everything far away tends toward the sky it is seen
     // against; this single term is what makes the scale read as kilometres.

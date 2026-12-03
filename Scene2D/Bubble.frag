@@ -134,11 +134,12 @@ void main( void )
             continue;
         float born_t = smoothstep( 0.0, 0.07, ly );  // scale-in at birth
         float pop_t = smoothstep( 0.90, 0.985, ly ); // burst near the top
+                                                     // (03.12.2026: the frame follows the slow swell, V7d)
 
         float rad = ( 0.09 + 0.45 * siz
                       + sin( speed * time / 60.0 + pha * 500.0 + siz ) / 22.0 )
                         * born_t * ( 1.0 + 0.55 * pop_t )
-                    + 0.025 * audioKick * ( 0.3 + 0.7 * siz );
+                    + 0.025 * audioSwell * ( 0.3 + 0.7 * siz );
         vec2  pos = vec2( pox + sin( speed * time / 40.0 + 0.15 * audioAdvance + pha + siz ),
                           -1.0 - rad + ( 2.0 + 2.0 * rad ) * ly );
 

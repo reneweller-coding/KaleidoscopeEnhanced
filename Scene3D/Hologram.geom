@@ -48,6 +48,7 @@ uniform float time;   ///< Seconds since this activation, plus a rolled start (s
 
 uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                             ///< backwards).
+uniform float audioSwell;   ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioKick;    ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 
 uniform float sizeP; ///< Size knob, 0..1.
@@ -114,7 +115,8 @@ void main()
     float bsel = time * 3.0, fb = smoothstep( 0.0, 1.0, fract( bsel ) );
     float band_rnd0 = hash11( band_id * 3.7 + floor( bsel ) * 11.0 );
     float band_rnd1 = hash11( band_id * 3.7 + ( floor( bsel ) + 1.0 ) * 11.0 );
-    float kick_on = smoothstep( 0.2, 0.9, audioKick );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float kick_on = smoothstep( 0.2, 0.9, audioSwell );
     float slip = mix( ( band_rnd0 - 0.5 ) * step( 0.72, band_rnd0 ), ( band_rnd1 - 0.5 ) * step( 0.72, band_rnd1 ), fb )
                  * 2.0 * kick_on * 0.09;
     float fire = mix( step( 0.72, band_rnd0 ), step( 0.72, band_rnd1 ), fb ) * kick_on;

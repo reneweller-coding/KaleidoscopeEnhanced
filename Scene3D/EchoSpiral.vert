@@ -103,9 +103,10 @@ void main()
 
     // Ribbon thickness: fat glowing head, thin tail; side pushes along a
     // stable normal (perp to the local velocity).
-    vec3  vel = orbit( ri, ph + 0.02 ) - p;
-    vec3  nrm = normalize( cross( vel, vec3( 0.0, 1.0, 0.35 ) ) + vec3( 1e-4 ) );
-    float thick = mix( 0.55, 0.06, t ) * ( 1.0 + 0.5 * audioKick );
+    vec3 vel = orbit( ri, ph + 0.02 ) - p;
+    vec3 nrm = normalize( cross( vel, vec3( 0.0, 1.0, 0.35 ) ) + vec3( 1e-4 ) );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float thick = mix( 0.55, 0.06, t ) * ( 1.0 + 0.5 * audioSwell );
     p += nrm * side * thick;
 
     // Slow orbit camera around the braid.

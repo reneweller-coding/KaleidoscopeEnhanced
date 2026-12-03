@@ -147,7 +147,8 @@ void main()
     // camera's current position, strongest near it and fading with distance.
     float cam_zflight = time * 1.6 * speed_v + audioAdvance * 2.2 * speed_v;
     float rel_z = mod( base_z - cam_zflight, TunnelLen );
-    float shock = audioKick * exp( -rel_z * 0.35 );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float shock = audioSwell * exp( -rel_z * 0.35 );
     rad += shock * 0.6;
 
     // Cross-section spin: integrated audio phase, jump-free.
@@ -167,10 +168,11 @@ void main()
     vp.x -= eyeOff;
     gl_Position = projM * vec4( vp.x, vp.y, -vp.z, 1.0 );
     gl_Position.x += eyeOff * 0.045 * gl_Position.w;
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Point sprite size by depth and shock -- capped low (V8c): 60,000
     // additive sprites integrate area, not just gain.
-    float p_size = ( 2.5 + shock * 5.0 + audioHigh * 1.5 ) * ( 26.0 / max( vp.z, 1.0 ) ); // sprite sweep
+    float p_size = ( 2.5 + shock * 5.0 + audioSwell * 1.5 ) * ( 26.0 / max( vp.z, 1.0 ) ); // sprite sweep
     gl_PointSize = ( clamp( p_size, 1.0, 30.0 ) ) * PointScale;
 
     vec3 base_col = imgPalette( 0.5 + 0.5 * sin( ang * sides_v * 0.5 + rel_z * 0.1 ) ) * 2.0;

@@ -1,11 +1,11 @@
 //@doc
  * @brief SILK SPINNING LOOM: hundreds of silk threads weaving themselves into an endless cloth -- the warp running
  * up the frame, the weft shooting across it row after row, every crossing over or under by the weave's pattern
- * (plain, twill, satin), the threads swelling and shading where they bend over each other.  New rows of weft beat in
- * with the music's beat and the cloth rolls on; the threads gently undulate, and the photo dyes them.
+ * (plain, twill, satin), the threads swelling and shading where they bend over each other.  New rows of weft come in
+ * as the music goes on and the cloth rolls on; the threads gently undulate, and the photo dyes them.
  *
  * Audio Reactivity (structure, not only light):
- *   audioBeatPhase  -> the cloth rolls on one row per beat (the beats counted on the state pass: continuous)
+ *   audioAdvance    -> the cloth rolls on (integrated, about a row a second)
  *   audioSectionId  -> each section changes the weave (plain, twill, satin; crossfaded over four seconds)
  *   audioKick       -> the threads' sheen flashes (light)
  *
@@ -46,10 +46,14 @@ void main()
 {
     if (statePass == 1) { fragColor = stateStep(); return; }
     vec2 p = screenP();
-    float beats = texelFetch(texState, ivec2(0, 0), 0).r + smoothstep(0.0, 0.6, clamp(audioBeatPhase, 0.0, 1.0));
+    // The cloth rolls on the music's advance, about a row a second.  Until 03.12.2026 it rolled a row a beat -- the
+    // beats counted on the state pass plus smoothstep( 0, 0.6, audioBeatPhase ): the whole frame moved on the beat's
+    // clock (V7d), and where the counted beat and the phase's wrap fell into different frames it stood a row back for
+    // a frame -- 31 jumps in 22 s on the calm bench over Ambient, at a place in the music where the tempo turns.
+    float beats = 0.5 * sceneTime + 2.5 * audioAdvance;
     float n = floor(40.0 + 50.0 * clamp(threadsP, 0.0, 1.0));
     float w = 1.0 / n;
-    vec2 q = p + vec2(0.0, beats * w);                          // the cloth rolls on a row a beat
+    vec2 q = p + vec2(0.0, beats * w);                          // the cloth rolls on
     q += vec2(0.004 * sin(6.0 * q.y + 0.7 * sceneTime), 0.003 * sin(5.0 * q.x - 0.5 * sceneTime));   // undulating
     vec2 g = q / w;
     vec2 cell = floor(g), f = fract(g) - 0.5;

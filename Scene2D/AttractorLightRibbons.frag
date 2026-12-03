@@ -865,7 +865,10 @@ vec4 stateStep()
         float t = clamp( dot( here - pa, ab ) / max( dot( ab, ab ), 1e-4 ), 0.0, 1.0 );
         vec2  d = here - pa - ab * t;
         float w = sig * ( 1.2 / za );
-        float g = exp( -dot( d, d ) / ( w * w ) ) / za;
+        // (a segment at or behind the eye is not drawn: its depth was held at 0.05, and a particle passing the eye drew
+        // a streak across the frame that was gone in the next -- the calm bench over Cinematic and Downtempo,
+        // 03.12.2026)
+        float g = exp( -dot( d, d ) / ( w * w ) ) / za * smoothstep( 0.05, 0.3, min( za, zb ) );
         light += g;
         shade += g * fract( float( i ) * 0.618034 );
     }

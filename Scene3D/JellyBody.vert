@@ -109,11 +109,12 @@ vec3 jellyPoint( float u, float v )
 
     float defo = modes( d, th2, ph2 );
     vec3  p = d * 8.5 * ( 1.0 + defo );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Volume-preserving squash-and-stretch on the kick: as it flattens in
     // y it bulges in xz (the classic animation principle, physically the
     // incompressibility of a jelly).
-    float sq = 1.0 - 0.16 * audioKick * cos( time * 9.0 );
+    float sq = 1.0 - 0.16 * audioSwell * cos( time * 9.0 );
     p.y *= sq;
     p.xz /= sqrt( sq );
 

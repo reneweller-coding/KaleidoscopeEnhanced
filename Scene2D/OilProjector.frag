@@ -460,6 +460,27 @@ vec3 wheel( vec2 q, vec3 dyeA, vec3 dyeB, out float edgeA, out float edgeB )
     return T;
 }
 
+/**  A hue from the photo where the photo has colour and from a given hue where it is grey, blended on the circle.
+ *
+ * @param h   The hue to take where the photo is grey, in turns. (in)
+ * @param ph  The photo's colour. (in)
+ *
+ * @return
+ *   The hue in turns (-0.5..0.5; take fract() of it).
+ *
+ * Chosen by `satOf( ph ) > 0.2` the hue of the whole picture flipped in one frame when a photo's cross-fade carried
+ * the sample over the threshold (LiquidLightShow on the calm bench over Cinematic and Downtempo: from green and blue
+ * to red and orange between two frames, 25 times its neighbourhood; 03.12.2026).  Mixed as two directions on the
+ * circle it turns over the band of saturation 0.12 .. 0.28.
+ **/
+float hueBlend( float h, vec3 ph )
+{
+    float w = smoothstep( 0.12, 0.28, satOf( ph ) );
+    vec2  v = mix( vec2( cos( 6.2831853 * h ), sin( 6.2831853 * h ) ),
+                   vec2( cos( 6.2831853 * hueOf( ph ) ), sin( 6.2831853 * hueOf( ph ) ) ), w );
+    return atan( v.y, v.x ) / 6.2831853;
+}
+
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
@@ -480,7 +501,7 @@ void main()
     // Subtractive dyes like the real oils: bright colours that each absorb
     // one band (yellow, magenta, cyan family), a third of the wheel apart,
     // so their overlaps give the deep red, green and blue.
-    float h_a = ( satOf( photo_c ) > 0.2 ) ? hueOf( photo_c ) : h0;
+    float h_a = hueBlend( h0, photo_c );
     vec3  d_a = hsv2rgb( vec3( fract( h_a ), 0.85, 1.0 ) );
     vec3  d_b = hsv2rgb( vec3( fract( h_a + 0.333 ), 0.85, 1.0 ) );
     d_a = 1.0 - ( 1.0 - d_a ) * 1.1;

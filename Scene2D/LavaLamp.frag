@@ -441,6 +441,27 @@ float waxField( vec2 q, out float neck )
     return f;
 }
 
+/**  A hue from the photo where the photo has colour and from a given hue where it is grey, blended on the circle.
+ *
+ * @param h   The hue to take where the photo is grey, in turns. (in)
+ * @param ph  The photo's colour. (in)
+ *
+ * @return
+ *   The hue in turns (-0.5..0.5; take fract() of it).
+ *
+ * Chosen by `satOf( ph ) > 0.2` the hue of the whole picture flipped in one frame when a photo's cross-fade carried
+ * the sample over the threshold (LiquidLightShow on the calm bench over Cinematic and Downtempo: from green and blue
+ * to red and orange between two frames, 25 times its neighbourhood; 03.12.2026).  Mixed as two directions on the
+ * circle it turns over the band of saturation 0.12 .. 0.28.
+ **/
+float hueBlend( float h, vec3 ph )
+{
+    float w = smoothstep( 0.12, 0.28, satOf( ph ) );
+    vec2  v = mix( vec2( cos( 6.2831853 * h ), sin( 6.2831853 * h ) ),
+                   vec2( cos( 6.2831853 * hueOf( ph ) ), sin( 6.2831853 * hueOf( ph ) ) ), w );
+    return atan( v.y, v.x ) / 6.2831853;
+}
+
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
@@ -467,7 +488,7 @@ void main()
 
     // Colours: the wax and the liquid, from the photo where it has colour.
     vec3  ph = imgLod( vec2( 0.5 ) + 0.2 * vec2( sin( 0.02 * sceneTime ), cos( 0.017 * sceneTime ) ), 6.0 );
-    float h = ( satOf( ph ) > 0.2 ) ? hueOf( ph ) : hueP * 0.159;
+    float h = hueBlend( hueP * 0.159, ph );
     h += 0.06 * clamp( audioMode, 0.0, 1.0 );
     vec3 wax_hot = hsv2rgb( vec3( fract( h ), 0.9, 1.0 ) );
     vec3 wax_deep = hsv2rgb( vec3( fract( h - 0.03 ), 1.0, 0.45 ) );

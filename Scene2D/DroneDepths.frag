@@ -11,8 +11,8 @@
  *
  *    swell (slow loudness build)  -> luminous breathing + LOOMING zoom
  *                                    (loudness -> expansion/approach);
- *    dominantPitch                -> vertical drift of the whole nebula
- *                                    (pitch -> elevation);
+ *    audioHarmAdvance             -> vertical drift of the whole nebula
+ *                                    (the chords -> elevation, integrated);
  *    centroid                     -> brightness / colour temperature;
  *    harmonicChange               -> slow morphs of the cloud structure.
  *  The image is the substance of the nebula (image-forward), softly rounded
@@ -36,7 +36,6 @@ uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioCentroid;    ///< Spectral centroid (brightness of the sound), 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioPitch;       ///< The dominant pitch, 0..1 over the tracked range (0 = no clear pitch).
 uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
                                 ///< back).
 
@@ -151,8 +150,10 @@ void main()
     p /= ( 1.0 + 0.12 * audioSwell );
     p = rot( audioPhase * 0.06 + time * 0.008 ) * p;
 
-    // Pitch -> elevation: rising tones lift the cloud field, falling tones sink it.
-    float lift = ( audioPitch - 0.5 ) * 0.35;
+    // The harmony -> elevation: the cloud field rises and sinks as the chords go by (integrated).  On the dominant
+    // pitch ( ( audioPitch - 0.5 ) * 0.35 ) the whole field moved by a tenth of the frame within a third of a second
+    // of every new note (the calm bench over Ambient, 03.12.2026: two jumps; the frame follows slow signals, V7d).
+    float lift = 0.12 * sin( 0.45 * audioHarmAdvance );
 
     // Very slow, majestic multi-layer warp; harmonic changes morph the structure.
     float t = time * 0.015 + audioAdvance * 0.10 + audioHarmAdvance * 0.15;

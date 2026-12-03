@@ -149,8 +149,9 @@ void main()
     float w = smoothstep( 0.75, 1.0, fract( clockv ) );
 
     // Grain home + kick scatter (decays with the kick envelope itself).
-    vec2  p = vec2( r1, r2 );
-    float sc = audioKick * 0.045 * ( 0.3 + 0.7 * r4 );
+    vec2 p = vec2( r1, r2 );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float sc = audioSwell * 0.045 * ( 0.3 + 0.7 * r4 );
     p += vec2( hash11( idx * 3.1 ) - 0.5, hash11( idx * 7.7 ) - 0.5 ) * sc;
 
     // Gradient descent of F² onto the nodal lines of the BLENDED field.

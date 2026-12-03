@@ -91,10 +91,11 @@ void main()
 
     gl_Position = projM * vec4( vp.x, vp.y, -vp.z, 1.0 );
     gl_Position.x += eyeOff * 0.045 * gl_Position.w;
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Small sprites on purpose: every track converges at the vertex, so the
     // centre integrates ~1/r overdraw — area, not gain, decides whether the
     // species colours survive (the old 32 px cap summed to pure white).
     // sprite sweep 2026-08-22: measured luma 0.031, area x4.6
-    gl_PointSize = ( clamp( ( 3.2 + 2.5 * vEnergy + audioHigh * 1.5 ) * ( 5.5 / vp.z ), 1.0, 20.0 ) ) * PointScale;
+    gl_PointSize = ( clamp( ( 3.2 + 2.5 * vEnergy + audioSwell * 1.5 ) * ( 5.5 / vp.z ), 1.0, 20.0 ) ) * PointScale;
 }

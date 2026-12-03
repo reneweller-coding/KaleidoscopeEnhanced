@@ -24,6 +24,17 @@
 //@body
 float gT;
 
+// A hue from the photo where the photo has colour and from a given hue where it is grey, blended on the circle (in
+// turns, -0.5..0.5).  Chosen by `satOf(ph) > 0.2` the hue of the whole picture flipped in one frame when a photo's
+// cross-fade carried the sample over the threshold (LiquidLightShow on the calm bench, 03.12.2026).
+float hueBlend(float h, vec3 ph)
+{
+    float w = smoothstep(0.12, 0.28, satOf(ph));
+    vec2 v = mix(vec2(cos(6.2831853 * h), sin(6.2831853 * h)),
+                 vec2(cos(6.2831853 * hue_of(ph)), sin(6.2831853 * hue_of(ph))), w);
+    return atan(v.y, v.x) / 6.2831853;
+}
+
 void main()
 {
     vec2 p = screenP();
@@ -43,7 +54,7 @@ void main()
     int nB = 6 + int(clamp(bloomsP, 0.0, 1.0) * 3.99);
     float scale = 0.9 - 0.4 * clamp(audioSpread, 0.0, 1.0);
     vec3 photoC = imgLod(vec2(0.5) + 0.25 * vec2(sin(gT * 0.2), cos(gT * 0.17)), 6.0);
-    float h0 = (satOf(photoC) > 0.2) ? hue_of(photoC) : hueP * 0.159;
+    float h0 = hueBlend(hueP * 0.159, photoC);
     // The background liquid: itself a mix of dyes, swirling slowly.
     float bgN = fbm(q * 0.9 + vec2(gT * 0.2, -gT * 0.15));
     vec3 col = hsv2rgb(vec3(fract(h0 + 0.5 + 0.35 * bgN), 0.85, 0.55 + 0.35 * bgN));

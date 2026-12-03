@@ -135,10 +135,11 @@ void main()
         vec3        world = rung ? mix( p_a, p_b, r3 )
                                  : ( strand > 0.5 ? p_b : p_a )
                                        + vec3( r3 - 0.5, 0.0, r4 - 0.5 ) * 1.2;
+        // (03.12.2026: the frame follows the slow swell, V7d)
 
         // Kick wave climbing the tower with the beat phase.  It fades in at the foot and out at the top: at full
         // strength at both ends it left the top and stood at the foot from one frame to the next (02.12.2026).
-        wave = exp( -abs( y - ( audioBeatPhase * 100.0 - 50.0 ) ) * 0.15 ) * audioKick
+        wave = exp( -abs( y - ( audioBeatPhase * 100.0 - 50.0 ) ) * 0.15 ) * audioSwell
                * smoothstep( 0.0, 0.15, audioBeatPhase ) * ( 1.0 - smoothstep( 0.85, 1.0, audioBeatPhase ) );
 
         // Camera spirals around the tower.

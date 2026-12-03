@@ -131,12 +131,13 @@ void main()
     // Dynamic neural wave propagation (depolarization waves)
     float brain_dist = length( lobe_pos );
     float brain_wave = sin( brain_dist * 1.5 - time * 4.0 - audioPhase * 6.0 );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Action potential electrical discharge
-    // The kick brightens the spikes instead of shifting their phase: -6 x audioKick ran every spike through a whole
+    // The kick brightens the spikes instead of shifting their phase: -6 x audioSwell ran every spike through a whole
     // cycle within the envelope's rise, the cloud flashed in sync on every kick (the jump screening of 02.12.2026).
     float action_potential = pow( sin( seeds.x * 100.0 - time * 8.0 ) * 0.5 + 0.5, 12.0 ) * sprk
-                             * ( 1.0 + 0.8 * audioKick );
+                             * ( 1.0 + 0.8 * audioSwell );
 
     vec3 final_pos = mix( lobe_pos, axon_pos, 0.5 );
     final_pos += vec3( 0.0, sin( time + seeds.y * 6.28 ) * 0.3, 0.0 );
@@ -165,7 +166,8 @@ void main()
     // real reason the palette washed to white.
     // A particle runs its axon as a sawtooth and wraps back: it fades out before the wrap and in after it.
     float axon_life = smoothstep( 0.0, 0.08, axon_phase ) * ( 1.0 - smoothstep( 0.92, 1.0, axon_phase ) );
-    float p_size = ( 2.0 + action_potential * 9.0 + audioHigh * 2.0 ) * ( 25.0 / max( view_p.z, 1.0 ) )
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float p_size = ( 2.0 + action_potential * 9.0 + audioSwell * 2.0 ) * ( 25.0 / max( view_p.z, 1.0 ) )
                    * axon_life; // sprite sweep
     gl_PointSize = ( clamp( p_size, 1.0, 26.0 ) ) * PointScale;
 

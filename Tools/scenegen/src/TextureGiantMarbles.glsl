@@ -59,7 +59,12 @@ void main()
     // the marbles
     for (int i = 0; i < 8; ++i) {
         float k = k0 + float(i);
-        vec3 c = vec3(1.1 * (hash11(k * 3.1) - 0.5) * 2.0, R, k * D - walk + 1.5);
+        // A marble rolls past the eye on the left or the right, at least 0.3 beside it.  Placed anywhere in -1.1 .. 1.1
+        // across, one rolled through the eye now and then: its glass filled the frame and was gone in the next frame,
+        // when the eye was inside it (the calm bench over Cinematic and Downtempo: 13 times the neighbourhood;
+        // 03.12.2026).  The floor's caustics and shadows take the same places (they had 1.3 for 1.1).
+        float sx = hash11(k * 3.1) - 0.5;
+        vec3 c = vec3((sx < 0.0 ? -1.0 : 1.0) * (R + 0.3 + 1.2 * abs(sx)), R, k * D - walk + 1.5);
         vec3 oc = ro - c;
         float b = dot(oc, rd), q = dot(oc, oc) - R * R, disc = b * b - q;
         if (disc < 0.0) continue;
@@ -89,7 +94,8 @@ void main()
             float caus = 0.0, shadow = 1.0;
             for (int i = 0; i < 8; ++i) {
                 float k = k0 + float(i);
-                vec3 c = vec3(1.3 * (hash11(k * 3.1) - 0.5) * 2.0, R, k * D - walk + 1.5);
+                float sx = hash11(k * 3.1) - 0.5;
+                vec3 c = vec3((sx < 0.0 ? -1.0 : 1.0) * (R + 0.3 + 1.2 * abs(sx)), R, k * D - walk + 1.5);
                 vec2 off = x.xz - (c.xz - L.xz / L.y * R * 1.6);            // where the light gathers behind it
                 float dd = length(off);
                 caus += exp(-dd * dd / (0.08 * R * R)) * (0.6 + 0.4 * cos(dd * 40.0 / R)) + 0.3 * exp(-dd / (0.4 * R));

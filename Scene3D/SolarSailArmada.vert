@@ -94,9 +94,10 @@ void main()
     float cp = cos( pitch_angle ), sp = sin( pitch_angle );
     sail_normal = normalize( sail_normal * cp + tangent_y * sp );
     tangent_y = cross( tangent_x, sail_normal );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Sail size and local vertex extrusion
-    float sail_size = ( 0.12 + 0.06 * seed.w ) * ( 1.0 + 0.3 * audioKick );
+    float sail_size = ( 0.12 + 0.06 * seed.w ) * ( 1.0 + 0.3 * audioSwell );
     vec2  local_offset = ( corner_uv - vec2( 0.5 ) ) * sail_size;
     vec3  pos = center + tangent_x * local_offset.x + tangent_y * local_offset.y;
 

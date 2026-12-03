@@ -95,7 +95,8 @@ void main()
     // the plate: the grains lose their grip on the lines and have to settle
     // all over again as the new harmony holds.
     float retune = clamp( audioHarmChange, 0.0, 1.0 );
-    float drift = 0.4 * ( 1.0 - 0.5 * audioKick ) * ( 1.0 - 0.55 * retune );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float drift = 0.4 * ( 1.0 - 0.5 * audioSwell ) * ( 1.0 - 0.55 * retune );
     vec2  nodal_pos = p - grad_w * w * drift;
 
     // Broadband hiss keeps the sand skittering across the plate; a pure held
@@ -105,9 +106,10 @@ void main()
     nodal_pos += vec2( sin( audioPhase * 3.0 + seed_x * 40.0 ),
                        cos( audioPhase * 2.6 + seed_y * 40.0 ) )
                  * scatter;
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Bounce height on beat kicks
-    float bounce = abs( w ) * ( 0.2 + 0.8 * audioKick ) * ( 0.8 + 0.4 * audioBass );
+    float bounce = abs( w ) * ( 0.2 + 0.8 * audioSwell ) * ( 0.8 + 0.4 * audioSwell );
 
     vec3 pos = vec3( nodal_pos.x * 3.0, bounce - 0.8, nodal_pos.y * 3.0 );
 

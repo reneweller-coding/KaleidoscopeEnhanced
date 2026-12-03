@@ -110,8 +110,9 @@ void main()
 
     gl_Position = projM * vec4( rotated_vp.x, rotated_vp.y, -rotated_vp.z, 1.0 );
     gl_Position.x += eyeOff * 0.045 * gl_Position.w;
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Dynamic point size (larger near core and during beat hits)
-    float p_size = ( 1.5 + temp * 4.0 + 3.0 * audioKick * step( 0.8, temp ) ) * ( 1.0 + 0.5 * audioSwell );
+    float p_size = ( 1.5 + temp * 4.0 + 3.0 * audioSwell * step( 0.8, temp ) ) * ( 1.0 + 0.5 * audioSwell );
     gl_PointSize = ( clamp( p_size * ( 6.5 / rotated_vp.z ), 1.0, 48.0 ) ) * PointScale;
 }

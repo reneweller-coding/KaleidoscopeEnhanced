@@ -156,8 +156,9 @@ void main()
         vec3 c = vec3( px * hx * 1.15, py * hy * 1.15, dz );
 
         // Cell-local corner in {-1,+1}^2 -> a camera-facing mote quad.
-        vec2  cq = clamp( guv * vec2( Gw, GH ) - vec2( cx, cy ), 0.0, 1.0 ) * 2.0 - 1.0;
-        float msz = 0.0045 * dz * ( 0.6 + 0.7 * s3 ) * ( 1.0 + 0.6 * audioKick );
+        vec2 cq = clamp( guv * vec2( Gw, GH ) - vec2( cx, cy ), 0.0, 1.0 ) * 2.0 - 1.0;
+        // (03.12.2026: the frame follows the slow swell, V7d)
+        float msz = 0.0045 * dz * ( 0.6 + 0.7 * s3 ) * ( 1.0 + 0.6 * audioSwell );
 
         vp = c + vec3( cq * msz, 0.0 );
         vNormal = normalize( vec3( 0.28, 0.36, 0.89 ) );

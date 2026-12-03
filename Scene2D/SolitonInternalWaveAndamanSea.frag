@@ -191,7 +191,8 @@ void main()
     float sol = solitons( w, vec2( -3.5, -1.6 ), 0.9, nSol, T * 0.25 )
                 + 0.6 * solitons( w, vec2( -2.8, 3.2 ), 0.9, nSol - 1.0, T * 0.25 + 11.0 );
     float R = 1.0 + streak * 0.35 * rough + sol * 0.9 * contrast * ( 0.8 + 0.4 * swell );
-    R += fine * 0.12 * rough * ( 0.6 + 0.8 * audioMid ) * ( 1.0 + abs( sol ) * 2.0 );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    R += fine * 0.12 * rough * ( 0.6 + 0.8 * audioSwell ) * ( 1.0 + abs( sol ) * 2.0 );
 
     // In the glint core rough water scatters light away (darker); at the
     // edge it catches more (brighter) -- the reversal the photos show.

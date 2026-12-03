@@ -592,14 +592,17 @@ void main()
     float fh = famHue();
     vec2  uv = vec2( 0.5 ) + p * vec2( 0.55, 0.95 );
     float pp = clamp( audioPhrasePos, 0.0, 1.0 );
-    float g = smoothstep( 0.0, 0.85, pp ) * ( 1.0 - smoothstep( 0.9, 1.0, pp ) );
+    // The reveal goes back over the last quarter of the phrase and its edge is at least 0.03 of the reach wide: it
+    // went back in the last tenth, with an edge of a pixel, and the photo under whole regions of the same reach
+    // turned over in a few frames (the calm bench over Cinematic and Downtempo, 03.12.2026).
+    float g = smoothstep( 0.0, 0.7, pp ) * ( 1.0 - smoothstep( 0.75, 1.0, pp ) );
     float vein = clamp( ( luma( imgLod( uv, 1.5 ) ) - luma( imgLod( uv, 4.5 ) ) ) * 6.0, 0.0, 1.0 );
     float spread = fbm( p * 3.0 + 0.02 * sceneTime );
     float reach = vein * 0.7 + spread * ( 0.4 + 0.4 * clamp( reachP, 0.0, 1.0 ) );
     float thr = 1.05 - 0.95 * g;
     float d = reach - thr;
     float px = max( length( vec2( dFdx( reach ), dFdy( reach ) ) ), 1e-3 );
-    float m = smoothstep( -px, px, d );
+    float m = smoothstep( -max( px, 0.03 ), max( px, 0.03 ), d );
     vec3  a = tone( imgLod( uv, 1.0 ), fh ) * 0.85, b = tone( imgB( uv, 1.0 ), fh );
     vec3  col = mix( a, b, m );
     float front = exp( -pow( d / ( 2.0 * px + 0.01 ), 2.0 ) );

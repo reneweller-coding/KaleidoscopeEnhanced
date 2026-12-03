@@ -22,6 +22,17 @@
 //@params speciesP densityP sizeP
 //@audio audioPhase audioSpread audioRoughness audioHigh audioSwell
 //@body
+// A hue from the photo where the photo has colour and from a given hue where it is grey, blended on the circle (in
+// turns, -0.5..0.5).  Chosen by `satOf(ph) > 0.2` the hue of the whole picture flipped in one frame when a photo's
+// cross-fade carried the sample over the threshold (LiquidLightShow on the calm bench, 03.12.2026).
+float hueBlend(float h, vec3 ph)
+{
+    float w = smoothstep(0.12, 0.28, satOf(ph));
+    vec2 v = mix(vec2(cos(6.2831853 * h), sin(6.2831853 * h)),
+                 vec2(cos(6.2831853 * hue_of(ph)), sin(6.2831853 * hue_of(ph))), w);
+    return atan(v.y, v.x) / 6.2831853;
+}
+
 void main()
 {
     vec2 p = screenP();
@@ -42,7 +53,7 @@ void main()
         if (r > 1.3) continue;
         float ang = atan(d.y, d.x);
         vec3 ph = imgLod(id * 0.113 + 0.5, 5.0);
-        float h0 = (satOf(ph) > 0.2) ? hue_of(ph) : hueP * 0.159 + hash21(id) * 0.3;
+        float h0 = hueBlend(hueP * 0.159 + hash21(id) * 0.3, ph);
         // Rings of particles, one per species, each spinning at its own rate.
         for (int s = 0; s < 4; ++s) {
             if (s >= nS) break;

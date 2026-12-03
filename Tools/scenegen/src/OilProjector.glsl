@@ -61,6 +61,17 @@ vec3 wheel(vec2 q, vec3 dyeA, vec3 dyeB, out float edgeA, out float edgeB)
     return T;
 }
 
+// A hue from the photo where the photo has colour and from a given hue where it is grey, blended on the circle (in
+// turns, -0.5..0.5).  Chosen by `satOf(ph) > 0.2` the hue of the whole picture flipped in one frame when a photo's
+// cross-fade carried the sample over the threshold (LiquidLightShow on the calm bench, 03.12.2026).
+float hueBlend(float h, vec3 ph)
+{
+    float w = smoothstep(0.12, 0.28, satOf(ph));
+    vec2 v = mix(vec2(cos(6.2831853 * h), sin(6.2831853 * h)),
+                 vec2(cos(6.2831853 * hue_of(ph)), sin(6.2831853 * hue_of(ph))), w);
+    return atan(v.y, v.x) / 6.2831853;
+}
+
 void main()
 {
     vec2 p = screenP();
@@ -80,7 +91,7 @@ void main()
     // Subtractive dyes like the real oils: bright colours that each absorb
     // one band (yellow, magenta, cyan family), a third of the wheel apart,
     // so their overlaps give the deep red, green and blue.
-    float hA = (satOf(photoC) > 0.2) ? hue_of(photoC) : h0;
+    float hA = hueBlend(h0, photoC);
     vec3 dA = hsv2rgb(vec3(fract(hA), 0.85, 1.0));
     vec3 dB = hsv2rgb(vec3(fract(hA + 0.333), 0.85, 1.0));
     dA = 1.0 - (1.0 - dA) * 1.1; dB = 1.0 - (1.0 - dB) * 1.1;

@@ -31,6 +31,7 @@ uniform float     time;          ///< Seconds since this activation, plus a roll
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
 uniform float audioLevel;     ///< Overall loudness, 0..1.
+uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioBeat;      ///< Beat envelope, 0..1.
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
@@ -68,8 +69,9 @@ void main()
     col = max( col, sm * 0.30 );
 
     // Halo
-    vec3  glow = vec3( 0.0 );
-    float r = 0.008 + 0.012 * audioBeat;
+    vec3 glow = vec3( 0.0 );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float r = 0.008 + 0.012 * audioSwell;
     for ( int i = 0; i < 8; ++i )
     {
         float t = float( i ) * 0.7854;

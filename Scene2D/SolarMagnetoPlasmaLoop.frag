@@ -95,7 +95,8 @@ void main()
 
     // Boiling solar surface granulation background
     float gran_noise = sin( uv.x * 20.0 + t * 2.0 ) * cos( uv.y * 20.0 - t * 1.5 );
-    float gran = smoothstep( -0.4, 0.8, gran_noise ) * ( 0.6 + 0.4 * audioSubBass );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float gran = smoothstep( -0.4, 0.8, gran_noise ) * ( 0.6 + 0.4 * audioSwell );
 
     vec3  loop_acc = vec3( 0.0 );
     float flare_acc = 0.0;

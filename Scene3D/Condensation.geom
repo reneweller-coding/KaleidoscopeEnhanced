@@ -161,10 +161,11 @@ void main()
     vec3 gas_pos = mid + ( wander * 0.20 + drift * 0.32 ) * cloud;
 
     vec3 p = mix( gas_pos, mid, formed );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Even once formed, the surface keeps a little breath on the beat, so the
     // object never sets into something inert.
-    p += nrm * audioKick * 0.02 * formed;
+    p += nrm * audioSwell * 0.02 * formed;
 
     vec3 world = ( p - meshCenter ) * ( 88.0 * sz * fit );
     world.z += 84.0;

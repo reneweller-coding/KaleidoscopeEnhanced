@@ -189,7 +189,7 @@ void main()
         // punches it: ~1.0 means "as loud as usual right now", so this
         // self-normalises to any mix.  Bounded well away from collapsing the
         // tube to zero.
-        float mp = clamp( audioMidRel - 1.0, -0.8, 1.2 );
+        float mp = clamp( audioSwell - 0.5, -0.5, 0.5 ); // (the swell, from the mids' relative level: 03.12.2026, V7d)
         float tube = ( 0.5 + 1.1 * r2 ) * ( 1.0 + 0.35 * audioSwell + 0.30 * mp )
                      * ( outer ? 1.9 : 1.0 );
 

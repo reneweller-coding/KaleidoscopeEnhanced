@@ -137,10 +137,11 @@ void main()
         }
     }
     float d = sqrt( best );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Seed disc in log-polar space: the same size for every seed there,
     // so on screen it grows with the radius.  The beat swells them.
-    float rad = 0.09 * ( 1.0 + 0.18 * audioBeat );
+    float rad = 0.09 * ( 1.0 + 0.18 * audioSwell );
     float disc = smoothstep( rad, rad * 0.78, d );
     float rim = smoothstep( rad * 0.78, rad * 0.55, d );
 

@@ -49,6 +49,7 @@ uniform float     time;          ///< Seconds since this activation, plus a roll
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
 uniform float audioLevel;     ///< Overall loudness, 0..1.
+uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioBeat;      ///< Beat envelope, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioHigh;      ///< High band level, 0..1.
@@ -181,10 +182,11 @@ void main()
     // The shard's own identity, used for its refraction and its tilt.
     vec2 id = gi + best_off;
     vec2 rnd = hash22( id * 1.37 + 4.1 );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // A shatter impulse: the sheet breaks harder on kicks, and the shards ride
     // outward from their seed while it decays.
-    float shatter = clamp( 0.25 + 1.5 * audioKick + 0.5 * audioSubBass, 0.0, 2.0 );
+    float shatter = clamp( 0.25 + 1.5 * audioSwell + 0.5 * audioSwell, 0.0, 2.0 );
 
     vec2 outward = normalize( gf - best_seed + vec2( 1e-4 ) );
     vec2 refr = ( rnd - 0.5 ) * ( 0.010 + 0.030 * clamp( refractP, 0.0, 2.0 ) )

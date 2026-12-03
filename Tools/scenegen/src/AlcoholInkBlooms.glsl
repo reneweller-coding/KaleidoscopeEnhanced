@@ -45,7 +45,11 @@ void main()
         vec2 gi = floor(q);
         for (int j = -1; j <= 1; ++j) for (int i = -1; i <= 1; ++i) {
             vec2 id = gi + vec2(i, j);
-            if (hash21(id + gen * 3.1) > dens) continue;
+            // A bloom is there by its lot against the knob -- over a band: the knob is modulated, and blooms whose
+            // lot it crossed stood in the picture, or were gone, from one frame to the next (the calm bench over
+            // Ambient, 03.12.2026: still 10 times the neighbourhood after the pigment's switch had gone).
+            float there = smoothstep(-0.03, 0.03, dens - hash21(id + gen * 3.1));
+            if (there <= 0.0) continue;
             vec2 c = id + 0.5 + 0.3 * (hash22(id + gen) - 0.5);
             vec2 d = q - c;
             d += 0.18 * vec2(fbm3(q * 1.3 + id), fbm3(q * 1.3 + id + 5.0)) - 0.09;     // organic, not circular
@@ -67,11 +71,12 @@ void main()
                            hsv2rgb(vec3(fract(hue_of(ph) + ho), 0.85, 0.85)), smoothstep(0.12, 0.28, satOf(ph)));
             ink = mix(vec3(1.0), ink, (0.55 + 0.4 * swell) * dens2);
             // Fade out at the end of life (covered by the next layer anyway).
-            float a = inside * smoothstep(0.0, 0.05, life) * smoothstep(1.0, 0.8, life);
+            float a = inside * smoothstep(0.0, 0.05, life) * smoothstep(1.0, 0.8, life) * there;
             col = mix(col, col * ink, a);
-            float rim = exp(-pow((r - 0.99) / 0.018, 2.0)) * smoothstep(0.0, 0.05, life) * smoothstep(1.0, 0.8, life);
+            float rim = exp(-pow((r - 0.99) / 0.018, 2.0)) * smoothstep(0.0, 0.05, life) * smoothstep(1.0, 0.8, life) * there;
             rimAcc = max(rimAcc, rim);
-            goldAcc = max(goldAcc, exp(-pow((r - 1.015) / 0.008, 2.0)) * step(0.5, hash21(id + 17.0)) * smoothstep(1.0, 0.8, life));
+            // (the gold rim fades in with its bloom: it stood at once in the frame a generation was born)
+            goldAcc = max(goldAcc, exp(-pow((r - 1.015) / 0.008, 2.0)) * step(0.5, hash21(id + 17.0)) * smoothstep(0.0, 0.05, life) * smoothstep(1.0, 0.8, life) * there);
         }
     }
     // Dark lacy rims, and gold lines along some of them.

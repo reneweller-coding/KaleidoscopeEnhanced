@@ -107,9 +107,10 @@ void main()
     world_p.xy += vec2( sin( seeds.x * 91.7 + cycle * 17.0 ),
                         cos( seeds.y * 73.3 + cycle * 13.0 ) )
                   * jitter * spread * 3.0;
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Kick shockwave explosion
-    world_p += normalize( world_p + vec3( 0.001 ) ) * audioKick * 2.0 * exp( -cycle * 3.0 );
+    world_p += normalize( world_p + vec3( 0.001 ) ) * audioSwell * 2.0 * exp( -cycle * 3.0 );
 
     // Camera space
     vec3 cam_pos = vec3( 0.0, 0.0, -10.0 );

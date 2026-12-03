@@ -76,9 +76,10 @@ void main()
         // residual beat-periodic motion (autocorr 0.46 @ 1s) after every other
         // coupling was removed. The summed coefficient keeps the average pace.
         float phase = time * 1.7 * frq;
+        // (03.12.2026: the frame follows the slow swell, V7d)
         // The music makes the stroke deeper, not faster -- speed changes
         // read as the animation glitching, depth reads as effort.
-        float drive = amp * ( 0.75 + 0.45 * audioSwell + 0.35 * audioKick );
+        float drive = amp * ( 0.75 + 0.45 * audioSwell + 0.35 * audioSwell );
 
         if ( mode == 0 )
         {

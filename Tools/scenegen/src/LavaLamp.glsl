@@ -59,6 +59,17 @@ float waxField(vec2 q, out float neck)
     return f;
 }
 
+// A hue from the photo where the photo has colour and from a given hue where it is grey, blended on the circle (in
+// turns, -0.5..0.5).  Chosen by `satOf(ph) > 0.2` the hue of the whole picture flipped in one frame when a photo's
+// cross-fade carried the sample over the threshold (LiquidLightShow on the calm bench, 03.12.2026).
+float hueBlend(float h, vec3 ph)
+{
+    float w = smoothstep(0.12, 0.28, satOf(ph));
+    vec2 v = mix(vec2(cos(6.2831853 * h), sin(6.2831853 * h)),
+                 vec2(cos(6.2831853 * hue_of(ph)), sin(6.2831853 * hue_of(ph))), w);
+    return atan(v.y, v.x) / 6.2831853;
+}
+
 void main()
 {
     vec2 p = screenP();
@@ -84,7 +95,7 @@ void main()
 
     // Colours: the wax and the liquid, from the photo where it has colour.
     vec3 ph = imgLod(vec2(0.5) + 0.2 * vec2(sin(0.02 * sceneTime), cos(0.017 * sceneTime)), 6.0);
-    float h = (satOf(ph) > 0.2) ? hue_of(ph) : hueP * 0.159;
+    float h = hueBlend(hueP * 0.159, ph);
     h += 0.06 * clamp(audioMode, 0.0, 1.0);
     vec3 waxHot = hsv2rgb(vec3(fract(h), 0.9, 1.0));
     vec3 waxDeep = hsv2rgb(vec3(fract(h - 0.03), 1.0, 0.45));

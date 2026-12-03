@@ -203,7 +203,8 @@ void main()
         float n = fbm3D( p * 1.5 + vec3( 0.0, 0.0, sceneTime * 0.4 * spd ) );
 
         float d = smoothstep( 2.5, 0.2, dist ) * n * dens * 0.045; // the broad fog was drawing a solid ball
-        d += shock_front * ( 0.9 + 0.6 * ( audioKick + audioBass ) );
+        // (03.12.2026: the frame follows the slow swell, V7d)
+        d += shock_front * ( 0.9 + 0.6 * ( audioSwell + audioSwell ) );
 
         // Radial EJECTA filaments streaking away from the core, plus a
         // white-hot centre - the difference between fog and an explosion.

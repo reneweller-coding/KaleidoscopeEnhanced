@@ -88,7 +88,9 @@ vec4 stateStep()
         vec2 s = vec2(dot(v, rt), dot(v, up)) / d * 1.1;
         vec2 pc = (s / vec2(aspect, 1.0) + 0.5) * stateRes;
         vec2 e = (here - pc) / (sig * 2.6 / d);
-        float g = exp(-dot(e, e)) * (2.6 / d);
+        // (a point at or behind the eye is not drawn: its depth was held at 0.05 and it stood as a blob of fifty times its
+        // size and light in the frame it passed the eye -- 03.12.2026)
+        float g = exp(-dot(e, e)) * (2.6 / d) * smoothstep(0.05, 0.3, d);
         acc += g;
         accC += g * cc;
     }

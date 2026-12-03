@@ -404,8 +404,9 @@ void main()
     vec3  thin = mix( vec3( 1.0, 0.72, 0.22 ), vec3( 1.0, 0.88, 0.5 ), mode );
     vec3  thick = mix( vec3( 0.3, 0.09, 0.01 ), vec3( 0.6, 0.3, 0.04 ), mode );
     vec3  phc = imgLod( p * 0.3 + 0.5, 6.0 );
-    if ( satOf( phc ) > 0.25 )
-        thin = mix( thin, hsv2rgb( vec3( hueOf( phc ), 0.6, 1.0 ) ), 0.2 );
+    // (the photo's tint comes in over a band of its saturation: switched at 0.25 it was on or off in one frame when a
+    // photo's cross-fade carried the sample over the threshold -- 03.12.2026)
+    thin = mix( thin, hsv2rgb( vec3( hueOf( phc ), 0.6, 1.0 ) ), 0.2 * smoothstep( 0.17, 0.33, satOf( phc ) ) );
     // Folds of a viscous sheet: a domain-warped field, folded over itself
     // (the absolute value makes the creases), creeping slowly.
     float sc = 1.2 + 1.5 * clamp( coilP, 0.0, 1.0 );
