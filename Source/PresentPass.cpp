@@ -401,7 +401,7 @@ GLuint PresentPass::measureTexture( const Inputs &in )
     // The glow Present.frag adds back from the bright pass: the bloom (0.12 + 0.05 beat + 0.10 swell) and the
     // streaks (0.30 x (0.10 + 0.30 swell + 0.80 drop) of the bloom, their cool tint 0.75 in luma).
     const AudioFeatures &a = *in.fx;
-    const float          glow = 0.12f + 0.05f * a.beatDecay + 0.10f * a.swell
+    const float          glow = 0.12f + 0.05f * a.beatVis + 0.10f * a.swell
                                 + 0.30f * 0.75f * ( 0.10f + 0.30f * a.swell + 0.80f * a.dropPulse );
     glBindFramebuffer( GL_FRAMEBUFFER, m_measureFbo );
     glViewport( 0, 0, mw, mh );
@@ -1178,12 +1178,13 @@ void PresentPass::run( const Inputs &in )
         glUniform1f( m_presentFluxUni, audio_fx.spectralFlux * ms );
     if ( m_presentHueUni >= 0 )
         glUniform1f( m_presentHueUni, audio_fx.chromaHue * ms );
+    // the drums as the shaders' light gets them (AudioFeatures::kickVis)
     if ( m_presentBeatUni >= 0 )
-        glUniform1f( m_presentBeatUni, audio_fx.beatDecay );
+        glUniform1f( m_presentBeatUni, audio_fx.beatVis );
     if ( m_presentDownbeatUni >= 0 )
-        glUniform1f( m_presentDownbeatUni, audio_fx.downbeat );
+        glUniform1f( m_presentDownbeatUni, audio_fx.downbeatVis );
     if ( m_presentOnsetUni >= 0 )
-        glUniform1f( m_presentOnsetUni, audio_fx.onsetStrength );
+        glUniform1f( m_presentOnsetUni, audio_fx.onsetVis );
     // CAS sharpening compensates the upsample when renderScale < 1.
     {
         GLint loc_sharp = glGetUniformLocation( m_presentProgId, "sharpen" );

@@ -118,11 +118,12 @@ float mapBismuth( vec3 p, float t, float nSteps, out float stepLevel )
         q *= 1.45;
         stepLevel += dot( q, q ) * 0.1;
     }
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Manhattan box step edge distance. A smaller box radius on sub-bass sinks
     // the hopper pits deeper into each terrace (still an exact box DE, just for
     // the shrunken box), so drones breathe the cavity depth.
-    float d_box = max( max( q.x, q.y ), q.z ) - ( 1.2 - 0.2 * audioSubBass );
+    float d_box = max( max( q.x, q.y ), q.z ) - ( 1.2 - 0.2 * audioSwell );
     return d_box / pow( 1.45, 6.0 );
 }
 

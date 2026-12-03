@@ -12,7 +12,7 @@
  *
  * Knobs: tiltP (how strongly the tilt combs the corridors), widthP (corridor width), glossP (how mirror-like), hueP.
 //@params tiltP widthP glossP
-//@audio audioBass audioKick audioOnset audioHarmAdvance
+//@audio audioBass audioKick audioOnset audioHarmAdvance audioSwell
 //@state 320 180 600
 //@body
 /**  One explicit FitzHugh-Nagumo step for this cell with diffusion combed along the field's tilt (the state pass).
@@ -38,7 +38,7 @@ vec4 stateStep()
     float an = 0.85 * clamp(tiltP, 0.0, 1.0);
     vec2 dtt = t.x * t.x * uxx + 2.0 * t.x * t.y * uxy + t.y * t.y * uyy;
     vec2 diff = (1.0 - 0.5 * an) * (uxx + uyy) + an * dtt;
-    float sc = (0.6 + 0.8 * clamp(widthP, 0.0, 1.0)) * (1.2 - 0.5 * clamp(audioBass, 0.0, 1.0));
+    float sc = (0.6 + 0.8 * clamp(widthP, 0.0, 1.0)) * (1.2 - 0.5 * clamp(audioSwell, 0.0, 1.0));
     float eps = 0.04, a1 = 2.0, a0 = -0.05, delta = 4.0, dt = 0.022;   // stable with the combed diffusion
     float u = c.r, v = c.g;
     float u2 = u + dt * (u - u * u * u - v + sc * diff.x);

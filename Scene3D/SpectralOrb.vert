@@ -141,7 +141,8 @@ vec3 orbPoint( float u, float v )
     float ph2 = acos( clamp( d.y, -1.0, 1.0 ) );
 
     float defo = modeSum( d, th2, ph2 );
-    float R = 9.5 * ( 1.0 + 0.03 * audioKick );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float R = 9.5 * ( 1.0 + 0.03 * audioSwell );
     return d * R * ( 1.0 + defo );
 }
 

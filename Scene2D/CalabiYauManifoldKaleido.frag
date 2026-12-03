@@ -108,10 +108,11 @@ void main()
     float glw = ( glowP > 0.01 ) ? glowP : 1.0;
 
     float t = time * 0.30 * spd + audioAdvance * 0.24 * spd; // Zeit-Basis:
+    // (03.12.2026: the frame follows the slow swell, V7d)
     // audioAdvance alone stands still in quiet music ("looks like a still picture").
 
     // Moduli space deformation parameter psi
-    float psi = ( 0.85 + 0.4 * sin( t * 0.35 ) + 0.2 * audioFlux ) * psi_mod;
+    float psi = ( 0.85 + 0.4 * sin( t * 0.35 ) + 0.2 * audioSwell ) * psi_mod;
 
     // 5-Fold / multi-fold symmetry fold in complex plane
     float a = atan( uv.y, uv.x );

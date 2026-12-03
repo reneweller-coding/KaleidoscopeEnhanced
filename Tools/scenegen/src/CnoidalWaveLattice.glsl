@@ -37,7 +37,7 @@ float trains(vec2 x)
     float k = 6.2831853 / (0.06 + 0.08 * clamp(waveP, 0.0, 1.0));
     float sh = 2.0 + 10.0 * clamp(sharpP, 0.0, 1.0);
     float t = 0.4 * sceneTime + 0.05 * audioAdvance;
-    float amp = 0.5 + 0.8 * clamp(audioBass, 0.0, 1.0);
+    float amp = 0.5 + 0.8 * clamp(audioSwell, 0.0, 1.0);
     return amp * (cnoidal(k * dot(x, d1) - t, sh) + cnoidal(k * dot(x, d2) - t * 1.07, sh));
 }
 

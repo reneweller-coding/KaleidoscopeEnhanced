@@ -147,21 +147,24 @@ void main()
 
         float k = 1.2 * nod;
         standing_wave = sin( x * k ) * cos( zz * k ) * sin( t * 3.0 );
+        // (03.12.2026: the frame follows the slow swell, V7d)
         y += standing_wave * 0.55 * lft
-             + sin( x * 0.8 + zz * 0.8 + t * 4.0 ) * 0.28 * ( 1.0 + audioBass );
+             + sin( x * 0.8 + zz * 0.8 + t * 4.0 ) * 0.28 * ( 1.0 + audioSwell );
+        // (03.12.2026: the frame follows the slow swell, V7d)
 
         // Kick particle ejection jump — widened so the whole field reacts.
-        y += audioKick * 1.6 * exp( -length( vec2( x, zz ) ) * 0.12 );
+        y += audioSwell * 1.6 * exp( -length( vec2( x, zz ) ) * 0.12 );
 
         float dep = max( zz + 19.0, 1.2 );
 
         // Voxel rotation on acoustic torque
         float spin = t * 2.0 + attrB.z * 6.2831853;
         mat3  rot_y = mat3( cos( spin ), 0.0, sin( spin ), 0.0, 1.0, 0.0, -sin( spin ), 0.0, cos( spin ) );
+        // (03.12.2026: the frame follows the slow swell, V7d)
 
         // Near-constant on-screen size: a fixed 0.12 world cube was under four
         // pixels across at this depth, which is why the frame read as black.
-        float vs = clamp( 0.024 * dep, 0.16, 0.78 ) * ( 1.0 + 0.30 * audioHigh );
+        float vs = clamp( 0.024 * dep, 0.16, 0.78 ) * ( 1.0 + 0.30 * audioSwell );
         vec3  local_pos = rot_y * ( corner * vec3( vs ) );
 
         rel_p = vec3( x, y - 0.6, dep ) + local_pos;

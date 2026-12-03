@@ -61,7 +61,8 @@ void main()
     // KICK QUAKE: every kick rolls a ground shockwave down the valley
     // toward the camera; a DROP ruptures the whole terrain upward once.
     float qz = fract( z_abs * 0.012 - audioBeatPhase );
-    h += 3.5 * audioKick * exp( -qz * 9.0 ) * ( 0.3 + 0.7 * abs( sin( x * 0.15 ) ) );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    h += 3.5 * audioSwell * exp( -qz * 9.0 ) * ( 0.3 + 0.7 * abs( sin( x * 0.15 ) ) );
     h += 6.0 * audioDrop * exp( -abs( x ) * 0.04 ) * sin( z_abs * 0.10 );
 
     // CAMERA: banking low-level flight — swings across the valley and rolls

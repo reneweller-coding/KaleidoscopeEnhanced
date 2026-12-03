@@ -135,9 +135,10 @@ void main()
     // Apply kaleidoscopic mirror fold to each octave coordinate
     uv1 = abs( uv1 * 2.0 - 1.0 );
     uv2 = abs( uv2 * 2.0 - 1.0 );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Kick shockwave ripple
-    float shock = sin( r * 18.0 - time * 8.0 ) * 0.04 * ( 1.0 + 2.0 * audioKick );
+    float shock = sin( r * 18.0 - time * 8.0 ) * 0.04 * ( 1.0 + 2.0 * audioSwell );
     uv1 += shock;
     uv2 += shock;
 

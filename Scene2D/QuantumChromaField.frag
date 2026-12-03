@@ -144,7 +144,8 @@ void main()
     for ( int k = 0; k < poles; ++k )
     {
         float theta = float( k ) * ( 6.2831853 / float( poles ) ) + t * 0.5;
-        float r = 0.9 + 0.3 * sin( t * 1.2 + float( k ) * 1.5 ) + 0.2 * audioSubBass;
+        // (03.12.2026: the frame follows the slow swell, V7d)
+        float r = 0.9 + 0.3 * sin( t * 1.2 + float( k ) * 1.5 ) + 0.2 * audioSwell;
         vec2  pole = vec2( cos( theta ), sin( theta ) ) * r;
 
         vec2  delta = z - pole;

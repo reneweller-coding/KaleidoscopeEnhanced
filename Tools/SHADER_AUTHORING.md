@@ -691,6 +691,52 @@ mit `interpolation` -- die Engine gibt Tiefen-Overlays waehrend einer
 Szenenblende deren Gewicht (sonst 1.0). Nur texDepth0 zu lesen heisst: die
 Kontur der alten Szene steht bis zum letzten Bild der Blende voll im Bild.
 
+### V7k — Was die ruhige Messung fand (03.12.2026)
+
+```glsl
+float before = mod( k + 2.0, 3.0 );                        // FALSCH - "der Abschnitt davor" ist nicht die Nummer - 1
+float before = mod( max( audioSectionPrev, 0.0 ), 3.0 );   // richtig - die Engine sagt, welcher es war
+float m = smoothstep( 0.0, 4.0, audioSectionAge );         // (ohne Sonderfall fuer Nummer 0: Platz 0 kehrt wieder)
+
+float rs = 0.28 * ( 1.0 + 0.3 * audioSubBass );            // FALSCH - der Linsenradius IST der Bildrahmen
+float rs = 0.28 * ( 1.0 + 0.3 * audioSwell );              // richtig
+
+float gate = smoothstep( 0.55, 0.8, audioKick );           // FALSCH - oeffnet in EINEM Bild des Huellkurvenanstiegs
+float gate = smoothstep( 0.2, 0.9, audioKick );            // richtig - ueber den ganzen Anstieg (0,14 s)
+
+float h = satOf( ph ) > 0.2 ? hueOf( ph ) : hueP * 0.159;  // FALSCH - kippt, wenn eine Fotoblende die Schwelle kreuzt
+vec3  c = mix( hsv( hueP * 0.159 ), hsv( hueOf( ph ) ), smoothstep( 0.12, 0.28, satOf( ph ) ) );   // richtig: FARBEN mischen
+```
+
+- **`audioSectionId` ist ein Speicherplatz** (0..7, wiederverwendet), keine Zaehlung. Wer zwischen "vorher" und
+  "jetzt" ueberblendet, nimmt `audioSectionPrev` -- 13 Szenen rechneten Nummer - 1 und standen beim Wechsel ein
+  Bild lang im falschen Muster (GirihStrapwork). Zaehlen will: `audioSectionCount`.
+- **Der Bildrahmen sind auch Radien, Verzerrungen und Hoehen ganzer Flaechen**: Linsen- und Tunnelradius, die
+  Verzerrung eines ganzen Felds, die Hoehe eines Meers, der Radius einer Kuppel, der Gesamt-Zoom, der Wind aller
+  Flocken. Sie gehen auf `audioSwell`, nie auf Bandpegel, Kick, Beat, Onset oder Level (V7d). `shake_scan.py` kennt
+  nur bestimmte Namen -- ein `rs`, `warp`, `amp`, `R` sieht er nicht; nach dem Schreiben selbst lesen: an welcher
+  Zahl haengt jeder Audiowert? Einzelne Objekte (eine Blase, ein Band, ein Funke) duerfen reagieren.
+- **Die Bandpegel** (`audioSubBass` .. `audioHigh`, `audio*Rel`) haben die Ballistik des Spektrums: Anstieg 7/s
+  in ruhigen Presets, 22/s in den anderen, Abfall 3,2/s. Bis 03.12.2026 kamen sie roh (14..45 ms auf, 80 ms ab):
+  zwischen zwei Hi-Hats fiel ein Pegel weg und kam wieder -- ein Bild hell, das naechste dunkel.
+- **Die Trommeln** (`audioKick`, `audioSnare`, `audioHat`, `audioBeat`, `audioOnset`, `audioDownbeat`) bekommen die
+  Shader durch eine weitere Glaettungsstufe von 50 ms (`AudioFeatures::kickVis`): die Huellkurve steigt und faellt
+  mit 6..8/s, ein kurzer Schlag war ein Dreieck von 2..4 Bildern, und seine Spitze stand ueber beiden Nachbarbildern.
+  Jetzt ist die Spitze rund, zwei Bilder spaeter und ein Fuenftel niedriger. Trotzdem: `( 1.0 + 3.0 * audioKick )`
+  auf einer bildfuellenden Flaeche ist ein Helligkeitssprung; ueblich sind 0,3..0,8. Ein Licht, das in JEDER
+  ueberlagerten Schicht multipliziert wird, potenziert sich (FrankenthalerSoakStain).
+- **Ein Umbruch liegt ausser Sicht**: eine Reihe, die sich wiederholt, bricht HINTER dem Auge um (SmokeHall: sechs
+  Einheiten davor verschwand sie in einem Bild); eine Flugschleife zeichnet den naechsten Durchgang schon vor
+  ihrem Ende und blendet (QuantumWormholeFlythrough, `flightView()` zweimal); ein Ring auf `fract( time * r )` ist
+  vor dem Umbruch aus (`smoothstep`-Fenster ueber die Phase, wie bei den Taktringen).
+- **Ein Ereignis braucht Zeit**: was in einem Zustandspass eingespeist wird, kommt als Hoecker ueber die Dauer
+  (`1 - cos`), nicht mit voller Rate ab dem ersten Bild (SchroedingerPhotoPotential: ein heller Punkt im ersten
+  Bild); eine Richtung, die das ganze Bild fuehrt, folgt einer Melodie ueber eine Sekunde (MelodyGeodesics).
+
+Messen: `python Tools/jump_screen.py <Name> --calm --scenes @liste` (Pruefstand mit dem Audio eines ruhigen
+Presets) und `python Tools/long_bench.py <Name> --calm --scenes A,B` (jede Szene 78 s allein). Beide sind
+Stichproben an einer Musikstelle -- ein Muster, das man gefunden hat, sucht man danach im QUELLTEXT aller Szenen.
+
 Pruefwerkzeug fuer V7c/V7d/V8e: `python Tools/shake_scan.py` (ganzer Katalog) oder `--files a.frag b.vert` (vor dem Commit). Kategorien FRAME/SHAKE/HULL/STEP/PIXEL; jeden Treffer lesen.
 
 ### V8 — Registrierung

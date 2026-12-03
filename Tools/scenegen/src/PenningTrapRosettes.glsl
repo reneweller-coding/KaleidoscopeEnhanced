@@ -12,7 +12,7 @@
  *
  * Knobs: trapP (the traps' spacing), spanP (how much of each path shows), hueP.
 //@params trapP spanP
-//@audio audioBass audioHarmAdvance
+//@audio audioBass audioHarmAdvance audioSwell
 //@body
 void main()
 {
@@ -21,7 +21,7 @@ void main()
     float h = max(audioHarmAdvance, 0.0);
     float S = 0.4 + 0.2 * clamp(trapP, 0.0, 1.0);
     float ratio = 9.0 + 4.0 * sin(0.5 * h) + 1.5 * sin(0.21 * h + 1.0);   // w+ / w-
-    float Rm = S * (0.32 + 0.12 * clamp(audioBass, 0.0, 1.0));
+    float Rm = S * (0.32 + 0.12 * clamp(audioSwell, 0.0, 1.0));
     float Rc = S * 0.16;
     float span = 6.2831853 * (0.6 + 0.8 * clamp(spanP, 0.0, 1.0));
     float run = 0.2 * sceneTime + 0.8 * audioAdvance;

@@ -131,9 +131,10 @@ void main()
     // Superconducting phase isobars (interference lines)
     float isobars = sin( phase_field * 12.0 + audioPhase * 4.0 );
     float lines = smoothstep( 0.65, 0.95, abs( isobars ) );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Photo texture mapping modulated by phase gradient
-    vec2 phase_grad = vec2( phi1, phi2 ) * 0.04 * ( 1.0 + audioKick * 0.8 );
+    vec2 phase_grad = vec2( phi1, phi2 ) * 0.04 * ( 1.0 + audioSwell * 0.8 );
     vec3 photo = img( fract( st + phase_grad ) );
 
     // Quantum phase palette

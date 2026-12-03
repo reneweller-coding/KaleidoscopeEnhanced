@@ -149,15 +149,15 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
         audio_fx.spectrum[i] = m_specVis[i];
     }
 
-    // The six band levels and the three relative ones get the spectrum's ballistics in a calm preset: its attack and
-    // its release.  They came through as the analyser makes them: its attack is 14 ms for the highs to 45 ms for
-    // the sub-bass, so a band stood at a third to two thirds of a new note within one frame, and its release in
-    // beat mode is 80 ms, so between two hi-hats the highs fell away and came back -- and 827 shaders hang their
-    // light on audioHigh, 768 on audioBass, 510 on audioMid.  The spectrum had got its calm attack on 02.12.2026,
-    // the levels had been overlooked: on the calm bench over the SpaceAmbient preset (03.12.2026)
-    // CochleaTonotopicSpiral's rings stood lit for single frames, and with the attack alone TimeReflectionPond's
-    // glints still dipped for two frames between the hats (26 flickering frames in 78 s).  In every other preset
-    // the levels pass unchanged.
+    // The six band levels and the three relative ones get the spectrum's ballistics: its attack (7 a second in a calm
+    // preset, 22 in the others) and its release (3.2).  They came through as the analyser makes them: its attack is
+    // 14 ms for the highs to 45 ms for the sub-bass, so a band stood at a third to two thirds of a new note within
+    // one frame, and its release in beat mode is 80 ms, so between two hi-hats the highs fell away and came back --
+    // a frame lit and dark again, and 827 shaders hang their light on audioHigh, 768 on audioBass, 510 on audioMid.
+    // The spectrum had got these ballistics long ago, the levels had been overlooked: on the calm bench over the
+    // SpaceAmbient preset (03.12.2026) CochleaTonotopicSpiral's rings stood lit for single frames, and
+    // TimeReflectionPond's glints dipped for two frames between the hats (26 flickering frames in 78 s).  With the
+    // fast attack a hit still lands in the frame it sounds; it no longer drops out in the next.
     {
         float *const band[BandVisCount] = { &audio_fx.subBassLevel, &audio_fx.bassLevel, &audio_fx.lowMidLevel,
                                             &audio_fx.midLevel, &audio_fx.upperMidLevel, &audio_fx.highLevel,
@@ -166,10 +166,7 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
         for ( int i = 0; i < BandVisCount; ++i )
         {
             const float v = *band[i];
-            if ( ctx.calmPreset )
-                m_bandVis[i] += ( v - m_bandVis[i] ) * ( v > m_bandVis[i] ? k_up : k_down );
-            else
-                m_bandVis[i] = v;
+            m_bandVis[i] += ( v - m_bandVis[i] ) * ( v > m_bandVis[i] ? k_up : k_down );
             *band[i] = m_bandVis[i];
         }
     }
@@ -526,6 +523,19 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     audio_fx.onsetKick = m_kickSmooth * gate * m_drumGate;
     audio_fx.onsetSnare = m_snareSmooth * gate * m_drumGate;
     audio_fx.onsetHat = m_hatSmooth * gate * m_drumGate;
+    // The drum envelopes as the shaders' light gets them: one more stage of 50 ms (AudioFeatures::kickVis).
+    {
+        const float  k = 1.f - expf( -dt / 0.05f );
+        const float  raw[6] = { audio_fx.onsetKick, audio_fx.onsetSnare, audio_fx.onsetHat,
+                                audio_fx.beatDecay, audio_fx.onsetStrength, audio_fx.downbeat };
+        float *const vis[6] = { &audio_fx.kickVis, &audio_fx.snareVis, &audio_fx.hatVis,
+                                &audio_fx.beatVis, &audio_fx.onsetVis, &audio_fx.downbeatVis };
+        for ( int i = 0; i < 6; ++i )
+        {
+            m_drumVis[i] += ( raw[i] - m_drumVis[i] ) * k;
+            *vis[i] = m_drumVis[i];
+        }
+    }
     audio_fx.beatPhase = phase_lead; // continuous (PLL + latency lead)
     audio_fx.swell = swell * gate;
     // The bar and the phrase as the shaders see them (02.12.2026): clocks that steer toward the counted position by

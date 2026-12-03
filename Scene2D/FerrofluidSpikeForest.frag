@@ -136,9 +136,10 @@ float ferroHeight( vec2 p, float spk, float rng )
     float rings = sin( r * 14.0 * rng - t * 2.0 );
     float petals = cos( a * 6.0 + sin( r * 8.0 ) );
     float spikes = max( rings * petals, 0.0 );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Height of spikes driven by sub-bass
-    float spike_h = pow( spikes, 2.5 ) * ( 0.8 + 1.2 * audioSubBass + 0.5 * audioKick ) * spk;
+    float spike_h = pow( spikes, 2.5 ) * ( 0.8 + 1.2 * audioSwell + 0.5 * audioSwell ) * spk;
     return spike_h * exp( -r * 0.6 );
 }
 

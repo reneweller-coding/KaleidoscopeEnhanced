@@ -42,6 +42,7 @@ uniform float     time;          ///< Seconds since this activation, plus a roll
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
 uniform float audioLevel;     ///< Overall loudness, 0..1.
+uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioBeat;      ///< Beat envelope, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioDrop;      ///< Drop envelope: high after a detected drop, decaying.
@@ -157,13 +158,14 @@ void main()
     cell_centre.x /= aspect;
 
     vec4 rnd = vec4( hash22( best_seed ), hash22( best_seed + 17.3 ) );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // How far this frame has thrown the shards.  Drops blow it wide open and
     // a build-up loosens everything in advance; the kick only nudges it --
     // it used to jolt as hard as a drop, so the shards re-shattered on every
     // single beat instead of holding together between the real dramatic
     // moments.
-    float blast = flyP * ( 0.05 + 0.55 * audioDrop + 0.12 * audioKick + 0.30 * audioBuildUp + 0.06 * audioSubBass );
+    float blast = flyP * ( 0.05 + 0.55 * audioDrop + 0.12 * audioSwell + 0.30 * audioBuildUp + 0.06 * audioSwell );
 
     // Each shard flies outward from the frame's centre, spins about its own
     // centre, and drifts back.  Flying along a shared direction would slide the

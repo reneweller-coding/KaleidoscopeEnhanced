@@ -35,6 +35,7 @@ uniform float sceneTime;        ///< Seconds since this scene was activated.
 uniform float sceneAdvance;     ///< The music's advance since this scene was activated (integrated, never jumps).
 uniform float audioAdvance;     ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                                 ///< backwards).
+uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
 uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
@@ -558,7 +559,8 @@ void main()
     float h = max( audioHarmAdvance, 0.0 );
     int   o0 = int( mod( floor( h ), 4.0 ) ), o1 = int( mod( floor( h ) + 1.0, 4.0 ) );
     float g = smoothstep( 0.2, 0.8, fract( h ) );
-    float sc = ( 0.6 + 1.6 * clamp( scarP, 0.0, 1.0 ) ) * ( 0.6 + 0.8 * clamp( audioBass, 0.0, 1.0 ) );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float sc = ( 0.6 + 1.6 * clamp( scarP, 0.0, 1.0 ) ) * ( 0.6 + 0.8 * clamp( audioSwell, 0.0, 1.0 ) );
     float d0 = orbitDist( x, o0 ), d1 = orbitDist( x, o1 );
     float env = mix( exp( -d0 * d0 * k * 0.8 ), exp( -d1 * d1 * k * 0.8 ), g );
     float scar = cos( k * mix( d0, d1, g ) + ph ) * env; // fringes running along the orbit

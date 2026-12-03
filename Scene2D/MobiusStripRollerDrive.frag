@@ -175,11 +175,12 @@ void main()
     vec3  track_pos = vec3( rB * cos( u_cam ), rB * sin( u_cam ), 0.0 );
     vec3  T = vec3( -sin( u_cam ), cos( u_cam ), 0.0 );
     vec3  N = vec3( -cos( u_cam ) * sh, -sin( u_cam ) * sh, ch );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Strip width breathes with sub-bass. Note the camera clearance below is
     // measured along N, perpendicular to the face, so widening the ribbon
     // cannot pull the surface toward the camera.
-    float       halfW = s_w * ( 1.0 + 0.25 * audioSubBass );
+    float       halfW = s_w * ( 1.0 + 0.25 * audioSwell );
     const float thick = 0.035;
 
     // Chase-cam: ride ABOVE the ribbon's face and look ALONG the tangent, so

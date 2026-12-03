@@ -70,8 +70,9 @@ void main()
 
     // Negative refraction superlens focusing peak at y = -0.5
     float superlens_focus = exp( -length( vec2( grid_uv.x * 2.0, grid_uv.y + 0.5 ) ) * 6.0 );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
-    float height = sin( wave_phase ) * 0.35 * ( 1.0 + 0.3 * audioBass ) + superlens_focus * ( 0.6 + audioKick * 0.8 );
+    float height = sin( wave_phase ) * 0.35 * ( 1.0 + 0.3 * audioSwell ) + superlens_focus * ( 0.6 + audioSwell * 0.8 );
     vec3  pos = vec3( grid_uv.x * 4.6, height, grid_uv.y * 4.6 );
     vWorldPos = pos;
 

@@ -12,7 +12,7 @@
  *
  * Knobs: waveP (the wavenumber: finer or coarser waves), scarP (the base scar strength), photoP (photo share), hueP.
 //@params waveP scarP photoP
-//@audio audioBass audioKick audioHarmAdvance
+//@audio audioBass audioKick audioHarmAdvance audioSwell
 //@body
 /**  The distance from a point to one of the stadium's periodic orbits (stadium: straight sides of length 2, round
  * ends of radius 1).
@@ -58,7 +58,7 @@ void main()
     float h = max(audioHarmAdvance, 0.0);
     int o0 = int(mod(floor(h), 4.0)), o1 = int(mod(floor(h) + 1.0, 4.0));
     float g = smoothstep(0.2, 0.8, fract(h));
-    float sc = (0.6 + 1.6 * clamp(scarP, 0.0, 1.0)) * (0.6 + 0.8 * clamp(audioBass, 0.0, 1.0));
+    float sc = (0.6 + 1.6 * clamp(scarP, 0.0, 1.0)) * (0.6 + 0.8 * clamp(audioSwell, 0.0, 1.0));
     float d0 = orbitDist(x, o0), d1 = orbitDist(x, o1);
     float env = mix(exp(-d0 * d0 * k * 0.8), exp(-d1 * d1 * k * 0.8), g);
     float scar = cos(k * mix(d0, d1, g) + ph) * env;           // fringes running along the orbit

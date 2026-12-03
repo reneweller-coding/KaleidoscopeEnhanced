@@ -154,8 +154,9 @@ void main()
     // Per-activation character (constant during the scene):
     float sides = float( ( sidesP >= 3 ) ? sidesP : 6 );
     float snake_v = ( snakeP <= 0.01 ) ? 0.35 : snakeP;
+    // (03.12.2026: the frame follows the slow swell, V7d)
     // Bore width breathes slowly with the swell (+ a whisper of bass).
-    float widen = 0.10 * audioSwell + 0.08 * audioBass;
+    float widen = 0.10 * audioSwell + 0.08 * audioSwell;
 
     float fly = time * 1.2 + audioAdvance * 4.0;
     vec3  ro = vec3( 0.0, 0.0, fly );

@@ -126,9 +126,10 @@ void main()
 
     float r = length( uv );
     float angle = atan( uv.y, uv.x );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Toroidal plasma core radius
-    float plasmoid_radius = ( 0.32 + 0.08 * sin( t * 1.5 ) + 0.12 * audioBass ) * pls;
+    float plasmoid_radius = ( 0.32 + 0.08 * sin( t * 1.5 ) + 0.12 * audioSwell ) * pls;
     float core_dist = abs( r - plasmoid_radius );
 
     // Helical internal magnetic vortex filaments

@@ -129,9 +129,10 @@ void main()
 
     float r = length( uv );
     float angle = atan( uv.y, uv.x );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Event horizon radius: r_s
-    float r_schwarzschild = ( 0.22 + 0.08 * sin( t * 0.7 ) + 0.1 * audioSubBass ) * hrz;
+    float r_schwarzschild = ( 0.22 + 0.08 * sin( t * 0.7 ) + 0.1 * audioSwell ) * hrz;
     float r_photon_sphere = r_schwarzschild * 1.5;
 
     // Relativistic gravitational light deflection: theta = r - r_s^2 / r

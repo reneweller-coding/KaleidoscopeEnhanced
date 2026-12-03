@@ -110,9 +110,10 @@ float mapGeode( vec3 p, float t, float cDens, out float crystalFacet )
 {
     float r = length( p.xy );
     float a = atan( p.y, p.x );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Cavern base tunnel radius
-    float cav_r = 1.65 + 0.2 * sin( audioSwell * 2.0 ) + 0.15 * audioSubBass;
+    float cav_r = 1.65 + 0.2 * sin( audioSwell * 2.0 ) + 0.15 * audioSwell;
     float d_tunnel = cav_r - r;
 
     // Crystal clusters growing from cavern walls

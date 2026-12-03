@@ -119,9 +119,10 @@ void main()
     float tot_dist = 0.0;
     vec3  hit_pos = vec3( 0.0 );
     float laser_beams_acc = 0.0;
+    // (03.12.2026: the frame follows the slow swell, V7d)
     // A wider lumen gives the flight real depth: with the old 1.2-unit radius a
     // ray reached the wall in about two units and the tunnel had no length to it.
-    float r_hex = t_rad * 2.6 * ( 1.0 + 0.1 * sin( audioSubBass ) );
+    float r_hex = t_rad * 2.6 * ( 1.0 + 0.1 * sin( audioSwell ) );
 
     for ( int i = 0; i < 56; ++i )
     {

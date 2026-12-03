@@ -138,9 +138,10 @@ void main()
             }
         }
     }
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Conical Rosensweig spike height profile: z(r) ~ exp(-r * sharpness)
-    float k_sharp = ( sharpnessP > 0.01 ? sharpnessP : 2.5 ) * ( 1.0 + 0.4 * audioBass );
+    float k_sharp = ( sharpnessP > 0.01 ? sharpnessP : 2.5 ) * ( 1.0 + 0.4 * audioSwell );
     float spike_height = exp( -min_dist * k_sharp );
 
     // Spike tip specular highlight (oily surfactant sheen)

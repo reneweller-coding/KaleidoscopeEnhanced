@@ -75,10 +75,12 @@ void main()
 
     // Monolithic tower height displacement (concentric cyber rings)
     float ring_wave = sin( dist_from_center * 5.0 - t * 3.0 + audioPhase );
-    float pillar_height = ( 0.3 + 0.9 * max( ring_wave, 0.0 ) + 0.6 * audioBass ) * hgt;
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float pillar_height = ( 0.3 + 0.9 * max( ring_wave, 0.0 ) + 0.6 * audioSwell ) * hgt;
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Kick height surge
-    pillar_height += exp( -dist_from_center * 2.0 ) * audioKick * 1.5;
+    pillar_height += exp( -dist_from_center * 2.0 ) * audioSwell * 1.5;
     vHeight = pillar_height;
 
     // Scale cube into rectangular monolithic tower

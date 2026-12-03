@@ -32,6 +32,9 @@ uniform float     time;          ///< Seconds since this activation, plus a roll
 uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
+uniform sampler2D texPhotoB0;    ///< The second photo, slot 0: the photo shown before the current one (unit 38).
+uniform sampler2D texPhotoB1;    ///< The second photo, slot 1: the next one it fades over to (unit 39).
+uniform float     photoBMix;     ///< How far the second photo has faded from slot 0 to slot 1, 0..1.
 
 uniform float sceneAdvance;   ///< The music's advance since this scene was activated (integrated, never jumps).
 uniform float sceneTime;      ///< Seconds since this scene was activated.
@@ -80,6 +83,19 @@ vec3 imgPalette( float t )
     return mix( vec3( g ), col, 0.55 + 0.45 * audioValence );
 }
 
+/**  The second photo at a coordinate: the photo shown before the current one, cross-faded on its own.
+ *
+ * @param uv  Coordinate in the photo, 0..1. (in)
+ *
+ * @return
+ *   The second photo's colour (RGB).
+ **/
+vec3 imgB( vec2 uv )
+{
+    float m = smoothstep( 0.0, 1.0, clamp( photoBMix, 0.0, 1.0 ) );
+    return mix( texture( texPhotoB0, uv ), texture( texPhotoB1, uv ), m ).rgb;
+}
+
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
@@ -109,8 +125,11 @@ void main()
     // Refraction across the rib: the image under it is magnified (the
     // classic smear); sample with an offset.
     vec2 suv = uv + vec2( within * 0.012, 0.0 );
-    vec3 A = texture( tex0, clamp( suv, 0.0, 1.0 ) ).rgb;
-    vec3 B = texture( tex1, clamp( suv, 0.0, 1.0 ) ).rgb;
+    // The two prints are the photo and the second photo (03.12.2026).  They were the two slots of the photo's own
+    // cross-fade ( tex0 and tex1 ): at the end of a photo's fade the slots change places, and both prints were
+    // other pictures from one frame to the next.
+    vec3 A = img( clamp( suv, 0.0, 1.0 ) );
+    vec3 B = imgB( clamp( suv, 0.0, 1.0 ) );
     vec3 col = mix( A, B, mix_ab );
     // A printed lenticular is punchy: lift contrast and saturation (the
     // catalogue's quiet photos made the sheet a grey wash).

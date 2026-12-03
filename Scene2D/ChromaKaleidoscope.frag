@@ -144,7 +144,8 @@ void main()
     // Wedge seams; the kick pulses a ring inward.
     float seam = exp( -min( loc, sector - loc ) * 50.0 ) * 0.25;
     col += imgPalette( hue * 0.159 + 0.85 ) * seam * ( 0.5 + e );
-    float ring_r = 0.55 - 0.3 * audioKick;
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float ring_r = 0.55 - 0.3 * audioSwell;
     col += tint * exp( -abs( r - ring_r ) * 20.0 ) * 0.5 * audioKick;
     // The ring itself, dark centre so the wedges read.
     col *= smoothstep( 0.02, 0.12, r );

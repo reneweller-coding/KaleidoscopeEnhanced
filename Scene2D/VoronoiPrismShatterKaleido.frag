@@ -156,11 +156,12 @@ void main()
 
     // Voronoi cell coordinates
     vec2 p_vor = p_fold * ( 6.0 * c_dens );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Shatter displacement shockwave on kicks, plus a slow sub-bass swell that
     // pushes the cells outward along the same radial axis -- the crystal
     // breathes apart on drones between the sharp kick bursts.
-    vec2 shatter_offset = ( p_fold / max( 0.1, r ) ) * ( ( audioKick * 0.4 + 0.35 * audioSubBass ) * shtr );
+    vec2 shatter_offset = ( p_fold / max( 0.1, r ) ) * ( ( audioSwell * 0.4 + 0.35 * audioSwell ) * shtr );
     p_vor += shatter_offset;
 
     vec4  v_info = voronoi( p_vor, t );

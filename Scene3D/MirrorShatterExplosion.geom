@@ -41,6 +41,7 @@ uniform float time;   ///< Seconds since this activation, plus a rolled start (s
 
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
+uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioBeatPhase; ///< Position within the current beat, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
@@ -160,10 +161,11 @@ void main()
     // itself every beat, so no persistent "time since last beat" is needed.
     float burst = pow( clamp( 1.0 - audioBeatPhase, 0.0, 1.0 ), 2.2 );
     float shell_r = 1.05 + 1.05 * seeds.x;
+    // (03.12.2026: the frame follows the slow swell, V7d)
     // Settled (burst=0) still reads as a real shattered mass, not a
     // near-invisible dot waiting for the next beat -- only the ADDED
     // travel between beats is scaled by explode_v.
-    float rad = shell_r * ( 1.0 + 0.45 * explode_v * burst ) + audioKick * 0.4 * burst;
+    float rad = shell_r * ( 1.0 + 0.45 * explode_v * burst ) + audioSwell * 0.4 * burst;
 
     vec3 dir_flat = normalize( vec3( cos( ang ), 0.0, sin( ang ) ) );
     vec3 base_pos = dir_flat * rad + vec3( 0.0, elev * ( 0.3 + 0.7 * burst ), 0.0 );

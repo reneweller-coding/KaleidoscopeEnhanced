@@ -103,7 +103,8 @@ void main()
 
     float hue = ( hueP > 0.001 ) ? hueP : 0.0;
     float rings = 6.0 + 8.0 * clamp( ringsP, 0.0, 1.0 );
-    float disp = ( 0.008 + 0.018 * clamp( dispP, 0.0, 1.0 ) ) * ( 0.7 + 0.5 * clamp( audioHigh * 2.0, 0.0, 1.0 ) );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float disp = ( 0.008 + 0.018 * clamp( dispP, 0.0, 1.0 ) ) * ( 0.7 + 0.5 * clamp( audioSwell * 2.0, 0.0, 1.0 ) );
     float rot = sceneAdvance * 0.15 + sceneTime * 0.03;
 
     // The lens: concentric prism rings about a bull's-eye that turns with the

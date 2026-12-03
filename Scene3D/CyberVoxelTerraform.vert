@@ -55,11 +55,15 @@ void main()
     float t = time * 0.4 + audioAdvance * 0.2;
     float ripple = sin( dist * 12.0 - t * 3.0 ) * cos( dist * 6.0 + t );
     float pyramid = max( 1.0 - max( abs( grid_uv.x ), abs( grid_uv.y ) ) * 1.4, 0.0 );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Kick shockwave ripple
-    float shockwave = exp( -abs( dist - fract( time * 0.8 ) * 1.5 ) * 8.0 ) * audioKick * 2.0;
+    float shockwave = exp( -abs( dist - fract( time * 0.8 ) * 1.5 ) * 8.0 )
+                      * smoothstep( 0.0, 0.15, fract( time * 0.8 ) )
+                      * ( 1.0 - smoothstep( 0.85, 1.0, fract( time * 0.8 ) ) ) * audioSwell * 2.0;
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
-    float height = ( pyramid * 1.8 + ripple * 0.6 + shockwave ) * ( 0.8 + 0.6 * audioBass );
+    float height = ( pyramid * 1.8 + ripple * 0.6 + shockwave ) * ( 0.8 + 0.6 * audioSwell );
 
     // Position of cube instance
     vec3 cube_center = vec3( grid_uv.x * 5.0, height - 1.2, grid_uv.y * 5.0 );

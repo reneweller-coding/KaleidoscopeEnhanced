@@ -39,6 +39,7 @@ uniform float time;   ///< Seconds since this activation, plus a rolled start (s
 
 uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                                  ///< backwards).
+uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioSubBass;      ///< Sub-bass band level, 0..1.
 uniform float audioHigh;         ///< High band level, 0..1.
@@ -116,7 +117,8 @@ void main()
     // Spectrum height modulation
     int   band = int( clamp( seeds.x * 31.0, 0.0, 31.0 ) );
     float spire_h = ( 3.0 + 8.0 * pow( seeds.w, 1.5 ) + audioSpectrum[band] * 12.0 ) * hgt;
-    spire_h += audioKick * 3.0 * step( 0.7, seeds.z );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    spire_h += audioSwell * 3.0 * step( 0.7, seeds.z );
 
     float spire_radius = 0.35 * ( 0.7 + 0.3 * seeds.z );
 

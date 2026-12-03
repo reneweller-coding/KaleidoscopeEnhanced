@@ -51,6 +51,7 @@ uniform float time;   ///< Seconds since this activation, plus a rolled start (s
 
 uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                             ///< backwards).
+uniform float audioSwell;   ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioKick;    ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 
 uniform float sizeP;  ///< Size knob, 0..1.
@@ -148,7 +149,8 @@ void main()
     // the statue standing INTACT is half the effect, so it has to be the
     // resting state, with the burst reading as a brief event.
     cycle = pow( cycle, 2.6 );
-    float burst = clamp( cycle * 0.9 + audioKick * 0.16, 0.0, 1.1 ) * bp;
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float burst = clamp( cycle * 0.9 + audioSwell * 0.16, 0.0, 1.1 ) * bp;
     burst = smoothstep( 0.04, 1.0, burst );
 
     vec3 shard_mid = ( gPos[0] + gPos[1] + gPos[2] ) / 3.0;

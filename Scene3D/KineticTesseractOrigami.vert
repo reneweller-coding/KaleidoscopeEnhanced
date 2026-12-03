@@ -60,7 +60,8 @@ void main()
 
     // Folding angle gamma (0 = flat, pi/2 = fully folded compact)
     float t = time * 0.35 + audioAdvance * 0.2;
-    float fold = ( 0.5 + 0.45 * sin( t * 0.7 + length( grid_uv ) * 2.0 ) ) * ( 1.0 - 0.3 * audioKick );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float fold = ( 0.5 + 0.45 * sin( t * 0.7 + length( grid_uv ) * 2.0 ) ) * ( 1.0 - 0.3 * audioSwell );
 
     // Miura-ori fold equations:
     float a = 0.12;      // Facet length
@@ -72,7 +73,8 @@ void main()
 
     float x = ( grid_x - 25.0 ) * a * cos( v );
     float y = ( grid_y - 30.0 ) * b * cos( u );
-    float z = ( ( mod( grid_x + grid_y, 2.0 ) == 0.0 ) ? 1.0 : -1.0 ) * a * sin( fold ) * ( 1.0 + audioBass * 0.5 );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float z = ( ( mod( grid_x + grid_y, 2.0 ) == 0.0 ) ? 1.0 : -1.0 ) * a * sin( fold ) * ( 1.0 + audioSwell * 0.5 );
 
     vec3 facet_center = vec3( x, y, z );
 

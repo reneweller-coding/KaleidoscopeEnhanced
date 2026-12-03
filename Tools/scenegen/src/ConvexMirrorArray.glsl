@@ -40,7 +40,7 @@ void main()
     vec2 cid = floor(p / S + 0.5);
     float hc = fract(sin(dot(cid, vec2(12.9898, 78.233))) * 43758.5453);
     // the swing: each bauble on its thread, a row pushed further by onsets
-    float push = 1.0 + 1.5 * clamp(audioOnset, 0.0, 1.0) * step(0.5, fract(cid.y * 0.5));
+    float push = 1.0 + 1.5 * clamp(audioSwell, 0.0, 1.0) * step(0.5, fract(cid.y * 0.5));
     vec2 swing = S * 0.12 * push * vec2(sin(ph + 6.2831853 * hc), 0.3 * sin(2.0 * ph + 6.2831853 * hc));
     vec2 q = p - cid * S - swing;
     float r = length(q) / R;

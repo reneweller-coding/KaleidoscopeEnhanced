@@ -150,8 +150,9 @@ void main()
     // How far out the cloud is, driven by the music: it breathes with the
     // swell and blows out on a drop.
     float breathe = 0.5 - 0.5 * cos( time * 0.55 + audioAdvance * 0.20 );
+    // (03.12.2026: the frame follows the slow swell, V7d)
     float open = clamp( breathe * ( 0.35 + 0.75 * audioSwell )
-                            + audioKick * 0.25 + audioDrop * 0.9,
+                            + audioSwell * 0.25 + audioDrop * 0.9,
                         0.0, 1.6 );
 
     // Each particle keeps its own scale of travel, so the cloud has depth

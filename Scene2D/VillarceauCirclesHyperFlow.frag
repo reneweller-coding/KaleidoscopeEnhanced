@@ -97,7 +97,8 @@ void main()
 
     // Torus parameters: R (major), r (minor)
     float R = 1.2 * ( 1.0 + 0.1 * sin( audioSwell * 2.0 ) );
-    float r_tor = 0.55 * ( 1.0 + 0.15 * audioSubBass );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float r_tor = 0.55 * ( 1.0 + 0.15 * audioSwell );
 
     vec3  col_acc = vec3( 0.0 );
     float glow_acc = 0.0;

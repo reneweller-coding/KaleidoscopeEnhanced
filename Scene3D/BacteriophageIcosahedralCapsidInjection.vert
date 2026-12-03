@@ -219,7 +219,8 @@ void main()
 
         float is_head = smoothstep( -0.2, 0.2, uv.y );
         float head_r = ( 0.7 + 0.15 * cos( u * 5.0 ) * sin( v * 5.0 ) ) * is_head;
-        float contract = ( tailContractP > 0.01 ? tailContractP : 1.0 ) * ( 1.0 + 0.3 * audioKick );
+        // (03.12.2026: the frame follows the slow swell, V7d)
+        float contract = ( tailContractP > 0.01 ? tailContractP : 1.0 ) * ( 1.0 + 0.3 * audioSwell );
         float tail_r = ( 0.2 + 0.04 * sin( uv.y * 24.0 * contract ) ) * ( 1.0 - is_head );
         float r = head_r + tail_r;
         float z_h = uv.y * 1.8;

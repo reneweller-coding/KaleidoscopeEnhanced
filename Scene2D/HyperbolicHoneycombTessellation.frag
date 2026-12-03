@@ -132,13 +132,14 @@ void main()
     float glw = ( glowP > 0.01 ) ? glowP : 1.0;
 
     float t = time * 0.192 * spd + audioAdvance * 0.192 * spd;
+    // (03.12.2026: the frame follows the slow swell, V7d)
     // Time base + music push: audioAdvance ALONE stands still in quiet
     // music (the reported "looks like a still picture" class).
 
     // Scale disk. Sub-bass shrinks the coordinate multiplier, which pushes the
     // r_disk==1 boundary (and the rim halo that rings it) further out on screen --
     // the Poincare disk itself breathes wider on drones.
-    vec2  z = uv * ( 1.8 * sc ) / ( 1.0 + 0.3 * audioSubBass );
+    vec2  z = uv * ( 1.8 * sc ) / ( 1.0 + 0.3 * audioSwell );
     float r_disk = length( z );
 
     // Hyperbolic translation offset in unit disk

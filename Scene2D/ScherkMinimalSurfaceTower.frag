@@ -177,7 +177,8 @@ void main()
     vec3 rd = normalize( uv.x * uu + uv.y * vv + 1.25 * ww );
 
     float scale = 1.7 * twr;
-    float thickness = ( 0.13 + 0.04 * sin( t ) + 0.05 * audioBass ) * sdl;
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float thickness = ( 0.13 + 0.04 * sin( t ) + 0.05 * audioSwell ) * sdl;
 
     float d_o = 0.0;
     float hit_dist = -1.0;

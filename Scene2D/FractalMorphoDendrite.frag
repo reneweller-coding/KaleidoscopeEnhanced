@@ -145,8 +145,9 @@ void main()
     float min_dendrite_dist = 1e5;
     float branch_accum = 0.0;
     float tip_glow = 0.0;
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
-    float fold_angle = ( 0.75 + 0.25 * sin( t * 0.4 + cell_h * 6.2831853 ) + 0.15 * audioFlux ) * f_ang;
+    float fold_angle = ( 0.75 + 0.25 * sin( t * 0.4 + cell_h * 6.2831853 ) + 0.15 * audioSwell ) * f_ang;
     mat2  rot_fold = mat2( cos( fold_angle ), -sin( fold_angle ), sin( fold_angle ), cos( fold_angle ) );
 
     float branch_scale = 1.0;

@@ -142,12 +142,13 @@ void main()
     float iter_count = 0.0;
     float min_cusp_dist = 1e5;
     float trap = 1e5;
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Radius of the inversion circle of generator b. Sub-bass has to drive BOTH
     // the generator and the pearl-line distance below -- moving only the
     // measured radius would slide the highlight off the orbit points that
     // actually exist and simply extinguish the necklace.
-    float circ_r = 1.0 + 0.18 * audioSubBass;
+    float circ_r = 1.0 + 0.18 * audioSwell;
 
     // Iterated Kleinian group generator transformations:
     // a: z -> z + 2

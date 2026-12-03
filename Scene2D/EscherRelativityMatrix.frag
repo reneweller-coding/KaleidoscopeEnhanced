@@ -206,7 +206,8 @@ void main()
     // The print sways almost imperceptibly; the kick makes the stone breathe.
     float sway = 0.02 * sin( time * 0.15 );
     uv = mat2( cos( sway ), -sin( sway ), sin( sway ), cos( sway ) ) * uv;
-    float breathe = 1.0 + 0.03 * audioKick;
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float breathe = 1.0 + 0.03 * audioSwell;
     uv /= ( 1.05 * breathe );
     uv.y += 0.045;
 

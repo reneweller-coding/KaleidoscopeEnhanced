@@ -74,8 +74,9 @@ void main()
     // Tangent & Binormal
     vec3 tangent = normalize( vec3( cos( s * 25.0 * mnd ) * 6.25, 0.0, 5.0 ) );
     vec3 binormal = normalize( cross( tangent, vec3( 0.0, 1.0, 0.0 ) ) );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
-    float ribbon_width = ( 0.035 + 0.015 * sin( s * 30.0 + t * 4.0 ) ) * wdp * ( 1.0 + audioKick * 0.6 );
+    float ribbon_width = ( 0.035 + 0.015 * sin( s * 30.0 + t * 4.0 ) ) * wdp * ( 1.0 + audioSwell * 0.6 );
     vec3  world_pos = p0 + binormal * ( side * ribbon_width );
     vWorldPos = world_pos;
 

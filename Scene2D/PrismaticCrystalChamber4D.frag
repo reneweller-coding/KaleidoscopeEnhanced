@@ -111,10 +111,11 @@ vec4 rotate4D( vec4 p, float a1, float a2 )
 float map4D( vec4 p, float facet )
 {
     vec4 q = abs( p );
+    // (03.12.2026: the frame follows the slow swell, V7d)
     // Sub-bass breathes the chamber open. These constants are pure facet
     // OFFSETS, so scaling them moves every wall outward together without
     // touching the estimator's Lipschitz bound -- the march stays conservative.
-    float grow = 1.0 + 0.25 * audioSubBass;
+    float grow = 1.0 + 0.25 * audioSwell;
     // 16-Cell SDF in 4D: (sum |x_i|) - R
     float d16 = ( q.x + q.y + q.z + q.w - 2.2 * grow ) * 0.5;
     // Hypercube bounds

@@ -126,8 +126,9 @@ void main()
 
     vec3 radial_dir = normalize( vec3( cos( node_angle ), sin( node_angle ), 0.0 ) );
     vec3 tangent_dir = vec3( -radial_dir.y, radial_dir.x, 0.0 );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
-    float ribbon_width = ( 0.35 * wid ) * ( 1.0 + 0.3 * audioKick );
+    float ribbon_width = ( 0.35 * wid ) * ( 1.0 + 0.3 * audioSwell );
     vec3  world_p = center_pos + tangent_dir * ( side * ribbon_width );
 
     // Camera space

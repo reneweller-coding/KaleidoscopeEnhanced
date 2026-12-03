@@ -11,7 +11,7 @@
  *
  * Knobs: lineP (the base number of lines), jagP (how jagged the lines are), hueP.
 //@params lineP jagP
-//@audio audioOnset audioLevel
+//@audio audioOnset audioLevel audioSwell
 //@body
 void main()
 {
@@ -19,7 +19,7 @@ void main()
     float fh = famHue();
     float n = floor(24.0 + 24.0 * clamp(lineP, 0.0, 1.0));
     float jag = 0.3 + 0.7 * clamp(jagP, 0.0, 1.0);
-    float swing = 0.02 + 0.1 * clamp(audioOnset, 0.0, 1.0);
+    float swing = 0.02 + 0.1 * clamp(audioSwell, 0.0, 1.0);
     float ph = 0.6 * sceneTime + 2.5 * audioAdvance;
     float dens = 0.35 + 0.6 * clamp(audioLevel, 0.0, 1.0);
     float S = 1.8 / n;

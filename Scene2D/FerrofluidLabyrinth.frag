@@ -34,6 +34,7 @@ uniform float sceneTime;        ///< Seconds since this scene was activated.
 uniform float sceneAdvance;     ///< The music's advance since this scene was activated (integrated, never jumps).
 uniform float audioAdvance;     ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                                 ///< backwards).
+uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
 uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
@@ -711,7 +712,8 @@ vec4 stateStep()
     float an = 0.85 * clamp( tiltP, 0.0, 1.0 );
     vec2  dtt = t.x * t.x * uxx + 2.0 * t.x * t.y * uxy + t.y * t.y * uyy;
     vec2  diff = ( 1.0 - 0.5 * an ) * ( uxx + uyy ) + an * dtt;
-    float sc = ( 0.6 + 0.8 * clamp( widthP, 0.0, 1.0 ) ) * ( 1.2 - 0.5 * clamp( audioBass, 0.0, 1.0 ) );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float sc = ( 0.6 + 0.8 * clamp( widthP, 0.0, 1.0 ) ) * ( 1.2 - 0.5 * clamp( audioSwell, 0.0, 1.0 ) );
     float eps = 0.04, a1 = 2.0, a0 = -0.05, delta = 4.0, dt = 0.022; // stable with the combed diffusion
     float u = c.r, v = c.g;
     float u2 = u + dt * ( u - u * u * u - v + sc * diff.x );

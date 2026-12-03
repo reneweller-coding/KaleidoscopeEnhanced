@@ -117,13 +117,14 @@ void main()
     float ang = acos( clamp( dot( dir, epi ), -1.0, 1.0 ) ); // 0 .. PI
     float ring_r = fract( audioAdvance * 0.20 ) * ( Pi + 0.9 ) - 0.45;
     float ring = exp( -pow( ( ang - ring_r ) / 0.30, 2.0 ) );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Loudness lifts the whole shell a little; the kick drives the ring.  The
     // resting term stays small on purpose — a shell that is always half open
     // has nothing left to do when the kick lands.
     // the kick throws the shards half as far as until 02.12.2026, the swell carries the rest of the breath (the
     // jump screening of that day: every kick a jump of the whole shell)
-    float drive = blastP * ( 0.035 + 0.10 * audioSwell + 0.40 * audioKick * ring + 0.30 * ring * audioSwell );
+    float drive = blastP * ( 0.035 + 0.10 * audioSwell + 0.40 * audioSwell * ring + 0.30 * ring * audioSwell );
     float fly = drive * ( 0.55 + 0.9 * h.x + 0.5 * tw );
 
     // Plates shrink toward their own centre as they leave, so the cracks open

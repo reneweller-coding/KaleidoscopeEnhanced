@@ -74,8 +74,9 @@ void main()
     // Ribbon cross-section width
     vec3 tangent = normalize( vec3( -sin( helix_angle + strand_phase ), 0.4, cos( helix_angle + strand_phase ) ) );
     vec3 normal = vec3( 0.0, 1.0, 0.0 );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
-    float width = ( 0.075 + 0.03 * sin( t_along * 4.0 ) ) * ( 1.0 + audioKick * 0.5 );
+    float width = ( 0.075 + 0.03 * sin( t_along * 4.0 ) ) * ( 1.0 + audioSwell * 0.5 );
     vec3  pos = helix_pos + normal * ( attrA.y * 0.5 ) * width;
 
     // Transcription pulse traveling along DNA.  The 2-6 kHz metallic edge

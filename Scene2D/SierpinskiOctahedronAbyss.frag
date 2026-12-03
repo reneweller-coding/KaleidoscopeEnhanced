@@ -144,12 +144,13 @@ void main()
     float min_d = 1e4;
     float hit_trap = 0.0;
     vec3  hit_col = vec3( 0.0 );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Sub-bass breathes the whole octahedron lattice. Done as the textbook
     // uniform-scale wrap (divide the sample point, multiply the returned
     // distance) so the estimator stays conservative -- scaling only one side
     // would overshoot the surface and punch holes in the fractal.
-    float breath = 1.0 + 0.30 * audioSubBass;
+    float breath = 1.0 + 0.30 * audioSwell;
 
     for ( int i = 0; i < 54; ++i )
     {

@@ -98,8 +98,9 @@ float terrainHeight( vec2 p, float t, float hMult )
     float n1 = sin( p.x * 0.8 + t * 0.2 ) * cos( p.y * 0.6 );
     float n2 = sin( p.x * 1.6 - p.y * 1.2 ) * 0.5;
     float n3 = abs( sin( p.x * 3.2 + p.y * 2.5 ) ) * 0.25;
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
-    h = ( n1 + n2 + n3 ) * ( 1.2 + 1.5 * audioBass ) * hMult * highway_mask;
+    h = ( n1 + n2 + n3 ) * ( 1.2 + 1.5 * audioSwell ) * hMult * highway_mask;
     return h;
 }
 

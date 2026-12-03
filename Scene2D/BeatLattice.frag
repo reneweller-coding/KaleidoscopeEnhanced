@@ -30,6 +30,7 @@ uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpol
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
+uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioBeat;      ///< Beat envelope, 0..1.
 uniform float audioOnset;     ///< Onset envelope (any instrument), 0..1.
 uniform float audioDownbeat;  ///< Downbeat accent: a decaying pulse on the bar's 1, 0..1.
@@ -124,8 +125,9 @@ void main()
     float r = length( p );
 
     // 8-fold angular fold + a second hard crease -> crisp percussive shards.
-    vec2  fp = kaleido( p, 8.0 );
-    vec2  g = abs( fract( fp * ( 2.6 + 0.4 * audioBass ) ) - 0.5 );
+    vec2 fp = kaleido( p, 8.0 );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    vec2  g = abs( fract( fp * ( 2.6 + 0.4 * audioSwell ) ) - 0.5 );
     float crease = min( g.x, g.y );
     float edges = smoothstep( 0.12, 0.02, crease );
 

@@ -93,9 +93,10 @@ float mapTendrilTunnel( vec3 p, float t, float sway, out float pulseVal )
 {
     float r = length( p.xy );
     float a = atan( p.y, p.x );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Tunnel wall baseline radius
-    float tunnel_r = 1.45 + 0.2 * sin( audioSwell * 2.0 ) + 0.15 * audioSubBass;
+    float tunnel_r = 1.45 + 0.2 * sin( audioSwell * 2.0 ) + 0.15 * audioSwell;
 
     // Swaying tendril displacement around perimeter
     float n_tendrils = 8.0;

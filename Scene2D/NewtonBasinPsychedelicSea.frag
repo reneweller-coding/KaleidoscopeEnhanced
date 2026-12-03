@@ -173,11 +173,12 @@ void main()
 
     // Polynomial power (3 to 6)
     int n_power = int( clamp( 3.0 + floor( powerP * 2.0 + audioCentroid * 2.0 ), 3.0, 6.0 ) );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Dynamic constant offset c = c_r + i * c_i
     vec2 c_const = vec2(
         1.0 + 0.3 * sin( t * 0.4 ),
-        0.3 * cos( t * 0.35 + audioFlux ) );
+        0.3 * cos( t * 0.35 + audioSwell ) );
 
     // Initial complex coordinate with zoom & rotation
     float zoom = 1.45 + 0.25 * sin( audioSwell * 2.0 );

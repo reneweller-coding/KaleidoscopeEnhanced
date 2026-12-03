@@ -134,7 +134,8 @@ void main()
     // the tube (a real hourglass silhouette repeating down its length),
     // deepened by the bass and briefly shocked outward on a kick.
     float pinch_phase = z * ( 6.2831853 * throats_v / TubeLen );
-    float throat = 1.0 - pinch_v * ( 1.0 + 0.35 * audioBass ) * pow( 0.5 + 0.5 * cos( pinch_phase ), 3.0 );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float throat = 1.0 - pinch_v * ( 1.0 + 0.35 * audioSwell ) * pow( 0.5 + 0.5 * cos( pinch_phase ), 3.0 );
     // Floor kept well clear of zero: a pinch point that closes down near the
     // camera's own z would bring ribbons close enough to the lens to smear
     // additively across the whole peripheral field of view (a blown-out

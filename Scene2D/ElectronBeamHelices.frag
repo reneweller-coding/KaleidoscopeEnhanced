@@ -586,7 +586,8 @@ void main()
     float N = floor( 4.0 + 3.0 * clamp( beamP, 0.0, 1.0 ) );
     float pitch = 0.05 + 0.12 * clamp( pitchP, 0.0, 1.0 );
     float sw = clamp( audioSwell, 0.0, 1.0 );
-    float B = 0.8 + 0.6 * mix( sw, clamp( audioBass, 0.0, 1.0 ), 0.4 );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float B = 0.8 + 0.6 * mix( sw, clamp( audioSwell, 0.0, 1.0 ), 0.4 );
     float run = 0.3 * sceneTime + 1.2 * audioAdvance;
     vec3  col = famCol( fh, 0.45 ) * 0.015;
     for ( int i = 0; i < 7; ++i )

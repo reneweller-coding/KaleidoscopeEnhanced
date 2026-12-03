@@ -457,6 +457,19 @@ struct AudioFeatures
     float onsetSnare = 0.f; ///< Snare/claps/vocal-hit onset envelope (mid group).
     float onsetHat = 0.f;   ///< Hi-hat/cymbal onset envelope (high group).
 
+    /** The drum envelopes as the shaders get them (audioKick, audioSnare, audioHat, audioBeat, audioOnset,
+     * audioDownbeat): onsetKick, onsetSnare, onsetHat, beatDecay, onsetStrength and downbeat through one more
+     * smoothing stage of 50 ms (AudioConditioner::update(), 03.12.2026).
+     *
+     * The envelopes rise and fall at 6 to 8 a second, a short hit is a triangle two to four frames wide, and its tip
+     * -- or the dip where a new hit catches a falling one -- stood out against both neighbouring frames: the review
+     * bench counted such frames as flicker wherever a scene hangs a large area's light on a drum.  Through the stage
+     * the tip is round (a single frame's excess over its neighbours a quarter of what it was at 120 BPM, a fortieth
+     * for a lone hit), two frames later and a fifth lower.  The host's own uses (the simulations' triggers in
+     * ComputeFX, the scheduler) keep the envelopes as they were.
+     **/
+    float kickVis = 0.f, snareVis = 0.f, hatVis = 0.f, beatVis = 0.f, onsetVis = 0.f, downbeatVis = 0.f;
+
     /** Build-up tension, 0..1 (EDM dramaturgy).
      *
      * Rises when the music is BUILDING toward a climax — climbing onset

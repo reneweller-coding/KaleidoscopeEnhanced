@@ -108,10 +108,11 @@ void main()
 
     // Second crossed helical director wave
     float cross_pitch = sin( uv.x * base_pitch * 0.8 + t * 2.0 ) * cos( uv.y * base_pitch * 0.8 - t * 2.0 );
+    // (03.12.2026: the frame follows the slow swell, V7d)
     // Elastic distortion amplitude of the domain texture -- sub-bass lets the
     // crossed director wave deform the fingerprint pattern further, i.e. a
     // softer (more elastic) crystal, without touching the pitch itself.
-    helical_phase += cross_pitch * 1.5 * ( 1.0 + 0.5 * audioSubBass );
+    helical_phase += cross_pitch * 1.5 * ( 1.0 + 0.5 * audioSwell );
 
     // Bragg diffraction selective color reflection formula: lambda = 2 * n * p * cos(theta)
     vec3 bragg_color = vec3(

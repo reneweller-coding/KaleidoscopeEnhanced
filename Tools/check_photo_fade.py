@@ -13,6 +13,11 @@ This flags, in the scenes (Scene2D/*.frag, Scene3D's stages), every function tha
 textureLod(), texelFetch(), textureGrad() with tex0 as the sampler -- and names tex1 nowhere.  A function that only
 asks for tex0's size is none.  What is fine for another reason stands in KNOWN with that reason.
 
+It also flags a function that samples tex1 and names neither `interpolation` nor a weight `w1` handed in: such a
+function takes the two slots for two pictures of its own (SchwarzschildWormholeTunnel's two universes,
+LenticularFlip's two prints, 03.12.2026), and at the swap each of them is another photo.  A scene's second picture is
+the second photo: texPhotoB0 and texPhotoB1, mixed by photoBMix.
+
     python Tools/check_photo_fade.py             # exit code 1 on a finding
     python Tools/check_photo_fade.py --list      # also print what KNOWN excuses
 """
@@ -24,6 +29,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SAMPLE = re.compile(r"\b(?:texture|textureLod|texelFetch|textureGrad|textureOffset|textureLodOffset)\s*\(\s*tex0\b")
+SAMPLE1 = re.compile(r"\b(?:texture|textureLod|texelFetch|textureGrad|textureOffset|textureLodOffset)\s*\(\s*tex1\b")
 # (file, function): why reading tex0 alone shows no swap
 KNOWN = {
 }
@@ -53,12 +59,19 @@ def functions(src):
 
 
 def findings(path):
-    """The file's functions that sample tex0 and never name tex1: (function, line)."""
+    """The file's functions that sample tex0 and never name tex1, or tex1 without its weight: (function, line, why)."""
     src = io.open(path, encoding="utf-8", errors="replace").read()
     if not re.search(r"\buniform\s+sampler2D\s+tex1\b", src):
         return []  # a scene with one photo slot declared shows no photo cross-fade at all: another matter
-    return [(name, line) for name, line, body in functions(src)
-            if SAMPLE.search(body) and not re.search(r"\btex1\b", body)]
+    out = [(name, line, "samples tex0 and not tex1: the photo's cross-fade ends in a jump there")
+           for name, line, body in functions(src) if SAMPLE.search(body) and not re.search(r"\btex1\b", body)]
+    # ... and a function that samples the slots without their weight takes them for two pictures of its own: at the
+    # swap each becomes another photo (SchwarzschildWormholeTunnel's two universes, LenticularFlip's two prints,
+    # 03.12.2026).  The second photo is texPhotoB0/texPhotoB1 with photoBMix.
+    out += [(name, line, "samples tex1 without `interpolation`: the slots are one photo's cross-fade, not two photos")
+            for name, line, body in functions(src)
+            if SAMPLE1.search(body) and not re.search(r"\binterpolation\b|\bw1\b", body)]  # (w1: the weight handed in)
+    return out
 
 
 def main():
@@ -68,7 +81,7 @@ def main():
         files += sorted(glob.glob(os.path.join(ROOT, pat)))
     bad = excused = 0
     for path in files:
-        for name, line in findings(path):
+        for name, line, why in findings(path):
             key = (os.path.basename(path), name)
             if key in KNOWN:
                 excused += 1
@@ -76,8 +89,7 @@ def main():
                     print("known  %s:%d  %s() -- %s" % (os.path.relpath(path, ROOT), line, name, KNOWN[key]))
                 continue
             bad += 1
-            print("%s:%d  %s() samples tex0 and not tex1: the photo's cross-fade ends in a jump there" % (
-                os.path.relpath(path, ROOT), line, name))
+            print("%s:%d  %s() %s" % (os.path.relpath(path, ROOT), line, name, why))
     print("check_photo_fade: %d files, %d finding(s), %d known" % (len(files), bad, excused))
     return 1 if bad else 0
 

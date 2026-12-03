@@ -110,12 +110,14 @@ float liquidHeight( vec2 p, float t, float nVortices )
         // Vortex swirling depression + spiral ripple arms
         float vortex_spiral = sin( angle * 3.0 - dist * 12.0 + t * 3.0 );
         float sink = -1.0 / ( dist * 3.0 + 0.4 );
+        // (03.12.2026: the frame follows the slow swell, V7d)
 
-        h += ( sink * 0.5 + vortex_spiral * 0.25 ) * ( 0.8 + 0.6 * audioSubBass );
+        h += ( sink * 0.5 + vortex_spiral * 0.25 ) * ( 0.8 + 0.6 * audioSwell );
     }
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // High-frequency capillary ripples
-    float capillary = sin( p.x * 25.0 + t * 4.0 ) * cos( p.y * 25.0 - t * 3.5 ) * ( 0.05 + 0.08 * audioKick );
+    float capillary = sin( p.x * 25.0 + t * 4.0 ) * cos( p.y * 25.0 - t * 3.5 ) * ( 0.05 + 0.08 * audioSwell );
     return h + capillary;
 }
 

@@ -208,7 +208,8 @@ void main()
     col += mix( cherenkov_col, pair_plasma_col, sin( t + b_dipole ) * 0.5 + 0.5 ) * flux_tube * mag;
 
     // Relativistic gamma-ray burst shockwave covering 100% of viewport
-    float shock_ring = exp( -abs( r - fract( time * 0.6 ) * 1.6 ) * 8.0 ) * audioKick * 2.0;
+    float shock_ring = exp( -abs( r - fract( time * 0.6 ) * 1.6 ) * 8.0 ) * smoothstep( 0.0, 0.15, fract( time * 0.6 ) )
+                       * ( 1.0 - smoothstep( 0.85, 1.0, fract( time * 0.6 ) ) ) * audioKick * 2.0;
     col += vec3( 0.9, 0.95, 1.0 ) * shock_ring;
 
     // Polar magnetic beacon synchrotron sweep

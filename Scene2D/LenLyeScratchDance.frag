@@ -33,6 +33,7 @@ uniform float sceneTime;      ///< Seconds since this scene was activated.
 uniform float sceneAdvance;   ///< The music's advance since this scene was activated (integrated, never jumps).
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
+uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
@@ -582,7 +583,8 @@ void main()
     float fh = famHue();
     float n = floor( 24.0 + 24.0 * clamp( lineP, 0.0, 1.0 ) );
     float jag = 0.3 + 0.7 * clamp( jagP, 0.0, 1.0 );
-    float swing = 0.02 + 0.1 * clamp( audioOnset, 0.0, 1.0 );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float swing = 0.02 + 0.1 * clamp( audioSwell, 0.0, 1.0 );
     float ph = 0.6 * sceneTime + 2.5 * audioAdvance;
     float dens = 0.35 + 0.6 * clamp( audioLevel, 0.0, 1.0 );
     float S = 1.8 / n;

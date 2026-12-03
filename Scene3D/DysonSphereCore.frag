@@ -147,7 +147,7 @@ void main()
     float pat = techPattern( uv * pp );
     albedo *= 0.5 + 0.5 * pat;
 
-    vec3 energy_color = imgPalette( 0.8 + 0.1 * audioKick );
+    vec3 energy_color = imgPalette( 0.8 + 0.1 * audioSwell );
     vec3 panel_color = imgPalette( 0.2 );
 
     vec3 col = albedo * ( 0.1 + dif * ( 1.0 + audioSwell ) ) * panel_color;
@@ -157,9 +157,10 @@ void main()
     float energy_lines = step( pat, 0.1 ) * fract( sin( vCol.w * 100.0 ) * 43758.5 );
     energy_lines *= smoothstep( 0.0, 0.2, sin( uv.x * 2.0 + time * 2.0 + audioAdvance * 5.0 ) );
 
-    // (the kick at 0.9, from 3.0: all cracks at three times their light in the frame of a hit -- the calm bench over
-    // the SpaceAmbient preset, 03.12.2026)
-    col += energy_color * energy_lines * ( 1.5 + 0.9 * audioKick ) * ep;
+    // (the kick at 0.35, from 3.0, and the cracks' colour by the swell: all cracks at three times their light and
+    // another colour in the frame of a hit -- 8 flickering frames on the calm bench over SpaceAmbient, and still 15
+    // at 0.9; 03.12.2026)
+    col += energy_color * energy_lines * ( 1.5 + 0.35 * audioKick ) * ep;
 
     // Central star glow on the panels (atmospheric/corona scattering)
     float dist_to_center = length( vPos );

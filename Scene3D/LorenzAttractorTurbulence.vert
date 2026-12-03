@@ -87,9 +87,10 @@ void main()
     if ( abs( dot( dir, up_ref ) ) > 0.95 )
         up_ref = vec3( 1.0, 0.0, 0.0 );
     vec3 side_vec = normalize( cross( dir, up_ref ) );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Dynamic ribbon width (thicker on beats and high velocity)
-    float width = ( 0.05 + 0.04 * audioKick + 0.03 * sin( t * 20.0 - time * 6.0 ) ) * ( 0.8 + 0.4 * audioSwell );
+    float width = ( 0.05 + 0.04 * audioSwell + 0.03 * sin( t * 20.0 - time * 6.0 ) ) * ( 0.8 + 0.4 * audioSwell );
     vec3  pos = p + side_vec * ( side * width );
 
     vPos = pos;

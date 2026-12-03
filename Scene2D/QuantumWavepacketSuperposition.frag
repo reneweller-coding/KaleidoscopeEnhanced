@@ -111,10 +111,11 @@ void main()
     float glw = ( glowP > 0.01 ) ? glowP : 1.0;
 
     float t = time * 0.210 * spd + audioAdvance * 0.210 * spd;
+    // (03.12.2026: the frame follows the slow swell, V7d)
     // Time base + music push: audioAdvance ALONE stands still in quiet
     // music (the reported "looks like a still picture" class).
 
-    float sigma = 0.45 * ( 1.0 + 0.15 * audioSubBass );
+    float sigma = 0.45 * ( 1.0 + 0.15 * audioSwell );
     float k_mag = ( 18.0 + 10.0 * audioCentroid ) * k_mod;
 
     // 3 Colliding Gaussian wavepackets

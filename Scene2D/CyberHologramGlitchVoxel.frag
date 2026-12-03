@@ -113,8 +113,9 @@ void main()
         scan_uv.x * sin( cam_yaw ) + scan_uv.y * cos( cam_yaw ) );
 
     // Sample photo with chromatic aberration
-    vec2  photo_center = scan_uv * 0.65 + vec2( 0.5 );
-    float disp_amt = ( 0.01 + 0.02 * audioKick ) * glt;
+    vec2 photo_center = scan_uv * 0.65 + vec2( 0.5 );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float disp_amt = ( 0.01 + 0.02 * audioSwell ) * glt;
 
     vec3 photo_r = img( fract( photo_center + vec2( disp_amt, 0.0 ) ) );
     vec3 photo_g = img( fract( photo_center ) );

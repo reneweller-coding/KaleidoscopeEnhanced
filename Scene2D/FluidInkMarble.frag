@@ -181,12 +181,14 @@ void main()
 
     // Audio-driven splash ripples from kick drum
     float r = length( p );
-    float splash_wave = sin( r * 18.0 - time * 6.0 ) * exp( -r * 2.5 ) * audioKick * 0.15;
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float splash_wave = sin( r * 18.0 - time * 6.0 ) * exp( -r * 2.5 ) * audioSwell * 0.15;
     vec2  splash_disp = normalize( p + 1e-5 ) * splash_wave;
 
     // Advect texture UV coordinates through fluid velocity field
     vec2 fluid_uv = st + ( v * 0.12 * swrl + splash_disp );
-    fluid_uv += vec2( sin( flow_time + audioFlux ), cos( flow_time * 0.8 ) ) * 0.02;
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    fluid_uv += vec2( sin( flow_time + audioSwell ), cos( flow_time * 0.8 ) ) * 0.02;
 
     // Sample source ink texture
     vec3 ink_col = img( fract( fluid_uv ) );

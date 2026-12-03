@@ -160,7 +160,8 @@ void main()
     for ( int i = 1; i <= 6; ++i )
     {
         float fi = float( i );
-        float dist = fi * reach * ( 0.5 + 1.0 * hi );
+        // (03.12.2026: the frame follows the slow swell, V7d)
+        float dist = fi * reach * ( 0.5 + 1.0 * clamp( audioSwell, 0.0, 1.0 ) );
         vec2  q = uv - n * dist; // look back along the gradient
         float src = clamp( length( vec2( luma( q + vec2( e.x, 0.0 ) ) - luma( q - vec2( e.x, 0.0 ) ),
                                          luma( q + vec2( 0.0, e.y ) ) - luma( q - vec2( 0.0, e.y ) ) ) )

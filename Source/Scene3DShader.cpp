@@ -1210,7 +1210,7 @@ void Scene3DShader::runGenerator( float time )
     set_f( m_genLocs.audioAdvance, a.audioAdvance );
     set_f( m_genLocs.audioLevel, a.overallLevel );
     set_f( m_genLocs.audioBeat, a.beatDecay );
-    set_f( m_genLocs.audioKick, a.onsetKick );
+    set_f( m_genLocs.audioKick, a.kickVis );
     set_f( m_genLocs.audioSubBass, a.subBassLevel );
     set_f( m_genLocs.audioHigh, a.highLevel );
     set_f( m_genLocs.audioBass, a.bassLevel );

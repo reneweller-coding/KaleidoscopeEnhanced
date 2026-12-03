@@ -97,10 +97,11 @@ void main()
     // made the attractor's shape twitch instead of flow.
     float a = -1.4 + 0.4 * sin( t * 0.3 ) + 0.08 * sin( audioPhase * 0.5 );
     float b = 1.6 + 0.3 * cos( t * 0.25 );
+    // (03.12.2026: the frame follows the slow swell, V7d)
     // c/d scale the cosine terms, i.e. how far each Clifford step folds the
     // sheet back on itself; sub-bass swells that fold depth. Bounded well
     // under the |x|,|y| <= 1+c limit so the attractor stays finite.
-    float fold_amp = 1.0 + 0.35 * audioSubBass;
+    float fold_amp = 1.0 + 0.35 * audioSwell;
     float c = ( 1.0 + 0.3 * sin( t * 0.4 + audioPhase * 0.3 ) ) * fold_amp;
     float d = ( 0.7 + 0.3 * cos( t * 0.35 ) ) * fold_amp;
 

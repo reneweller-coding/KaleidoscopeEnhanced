@@ -43,7 +43,7 @@ void main()
     vec2 p = screenP();
     float fh = famHue();
     float sw = clamp(audioSwell, 0.0, 1.0);
-    float R0 = (0.18 + 0.08 * clamp(sizeP, 0.0, 1.0)) * (0.85 + 0.3 * mix(sw, clamp(audioBass, 0.0, 1.0), 0.4));
+    float R0 = (0.18 + 0.08 * clamp(sizeP, 0.0, 1.0)) * (0.85 + 0.3 * mix(sw, clamp(audioSwell, 0.0, 1.0), 0.4));
     float lobes = floor(8.0 + 6.0 * clamp(frayP, 0.0, 1.0));
     float stir = 0.2 * sceneTime + 0.8 * audioAdvance;
     vec3 cA = famLight(fh, 0.2, 0.2), cB = famLight(fh, 0.8, 0.2);

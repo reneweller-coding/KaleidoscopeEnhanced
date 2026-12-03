@@ -91,7 +91,8 @@ void main()
     // edge).  Rational q is also where the islands of a real tokamak sit.
     float q_safety = 2.0 + floor( clamp( hel, 0.0, 1.0 ) * 2.99 ); // Safety factor q, integer
     float phi = angle + t * 0.5;                                   // Toroidal coordinate
-    float theta = ( 1.0 / ( r + 0.1 ) ) * ( 1.2 + 0.4 * audioBass ) + phi * q_safety;
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float theta = ( 1.0 / ( r + 0.1 ) ) * ( 1.2 + 0.4 * audioSwell ) + phi * q_safety;
 
     // Helical magnetic field lines & plasma filaments
     float filament1 = sin( theta * 6.0 - phi * 18.0 - time * 6.0 );
@@ -101,11 +102,12 @@ void main()
     // Alfvén wave turbulence ripples
     float alfven_wave = sin( r * 20.0 - time * 10.0 + sin( theta * 4.0 ) * 2.0 );
     float turbulence = exp( -abs( alfven_wave ) * 8.0 ) * ( 0.6 + 0.8 * audioHigh );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Photo texture advected by helical plasma vorticity
     // The V coordinate must wrap with phi too: theta carries q*phi, so it is
     // split into the radial part and a q*phi/(2pi) term that fract() closes.
-    float theta_r = ( 1.0 / ( r + 0.1 ) ) * ( 1.2 + 0.4 * audioBass );
+    float theta_r = ( 1.0 / ( r + 0.1 ) ) * ( 1.2 + 0.4 * audioSwell );
     vec2  plasma_uv = vec2( phi / 6.28318 + 0.5, fract( theta_r * 0.15 + q_safety * phi / 6.28318 ) );
     plasma_uv += vec2( filament1, filament2 ) * 0.04 * ( 1.0 + 1.5 * audioKick );
     vec3 photo_plasma = img( fract( plasma_uv ) );

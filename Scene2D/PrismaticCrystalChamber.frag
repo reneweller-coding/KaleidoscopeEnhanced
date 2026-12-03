@@ -168,8 +168,9 @@ void main()
         normal = normalize( normal + vec3( facet_f * 0.4, 0.0 ) );
 
         // Sample photo with chromatic dispersion (RGB channel offset)
-        vec2  sample_uv = facet_uv * 0.25 + vec2( 0.5 ) + vec2( float( bounce ) * 0.1 );
-        float disp_amt = 0.02 * disp * ( 1.0 + 0.5 * audioKick );
+        vec2 sample_uv = facet_uv * 0.25 + vec2( 0.5 ) + vec2( float( bounce ) * 0.1 );
+        // (03.12.2026: the frame follows the slow swell, V7d)
+        float disp_amt = 0.02 * disp * ( 1.0 + 0.5 * audioSwell );
 
         vec3 photo_r = img( fract( sample_uv + vec2( disp_amt, 0.0 ) ) );
         vec3 photo_g = img( fract( sample_uv ) );

@@ -27,7 +27,7 @@
 vec2 rates(float i)
 {
     float hi = fract(sin(i * 12.9898) * 43758.5453);
-    float B = 0.7 + 0.6 * mix(clamp(audioSwell, 0.0, 1.0), clamp(audioBass, 0.0, 1.0), 0.4);
+    float B = 0.7 + 0.6 * mix(clamp(audioSwell, 0.0, 1.0), clamp(audioSwell, 0.0, 1.0), 0.4);
     float E = 0.6 + 0.4 * sin(0.6 * max(audioHarmAdvance, 0.0) + 2.0 * hi);
     return vec2(3.0 * B * (0.8 + 0.4 * hi), 0.06 * E / B * (0.8 + 0.4 * hi));
 }

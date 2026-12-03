@@ -157,7 +157,8 @@ void main()
     // CAMERA turns.
     float v_rot = time * 0.06 + audioAdvance * 0.05;
     vec2  ruv = mat2( cos( v_rot ), -sin( v_rot ), sin( v_rot ), cos( v_rot ) ) * uv;
-    vec2  c = c_center + vec2( ruv.x / ( 1.0 + 0.3 * audioSubBass ), ruv.y ) / zoom_level;
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    vec2 c = c_center + vec2( ruv.x / ( 1.0 + 0.3 * audioSwell ), ruv.y ) / zoom_level;
 
     vec2  z = c;
     float iter_count = 0.0;

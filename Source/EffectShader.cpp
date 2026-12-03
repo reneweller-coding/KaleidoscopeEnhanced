@@ -1052,12 +1052,13 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
     if ( m_powerUniform )
         m_powerUniform->setGLValueScaled( f.powerScale );
 
+    // The drums as the shaders' light gets them: rounded by one more stage (AudioFeatures::kickVis, 03.12.2026).
     if ( locs[AL_KICK] >= 0 )
-        glUniform1f( locs[AL_KICK], f.onsetKick );
+        glUniform1f( locs[AL_KICK], f.kickVis );
     if ( locs[AL_SNARE] >= 0 )
-        glUniform1f( locs[AL_SNARE], f.onsetSnare );
+        glUniform1f( locs[AL_SNARE], f.snareVis );
     if ( locs[AL_HAT] >= 0 )
-        glUniform1f( locs[AL_HAT], f.onsetHat );
+        glUniform1f( locs[AL_HAT], f.hatVis );
     if ( locs[AL_AROUSAL] >= 0 )
         glUniform1f( locs[AL_AROUSAL], f.arousal );
     if ( locs[AL_VALENCE] >= 0 )
@@ -1069,9 +1070,9 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
     if ( locs[AL_SHARP] >= 0 )
         glUniform1f( locs[AL_SHARP], f.sharpness );
     if ( locs[AL_ONSET] >= 0 )
-        glUniform1f( locs[AL_ONSET], f.onsetStrength );
+        glUniform1f( locs[AL_ONSET], f.onsetVis );
     if ( locs[AL_DOWNBEAT] >= 0 )
-        glUniform1f( locs[AL_DOWNBEAT], f.downbeat );
+        glUniform1f( locs[AL_DOWNBEAT], f.downbeatVis );
     if ( locs[AL_BEATPH] >= 0 )
         glUniform1f( locs[AL_BEATPH], f.beatPhase );
     if ( locs[AL_STEREO] >= 0 )
@@ -1344,7 +1345,7 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
     if ( locs[AL_SCENEADVANCE] >= 0 )
         glUniform1f( locs[AL_SCENEADVANCE], f.audioAdvance - m_advanceAtReset );
     if ( locs[AL_BEAT] >= 0 )
-        glUniform1f( locs[AL_BEAT], f.beatDecay );
+        glUniform1f( locs[AL_BEAT], f.beatVis );
     if ( locs[AL_LEVEL] >= 0 )
         glUniform1f( locs[AL_LEVEL], f.overallLevel );
     if ( locs[AL_SIDES] >= 0 )
@@ -3044,7 +3045,7 @@ void EffectShader::runChain3D( const AudioFeatures &f )
             glUniform1f( l, f.swell );
         l = loc( "audioKick" );
         if ( l >= 0 )
-            glUniform1f( l, f.onsetKick );
+            glUniform1f( l, f.kickVis );
         l = loc( "audioMode" );
         if ( l >= 0 )
             glUniform1f( l, f.musicalMode );
@@ -4468,7 +4469,7 @@ void EffectShader::stepBake( float time, const AudioFeatures &audio )
         glUniform1f( lt, time );
     GLint lk = glGetUniformLocation( m_bakeProg, "audioKick" );
     if ( lk >= 0 )
-        glUniform1f( lk, audio.onsetKick );
+        glUniform1f( lk, audio.kickVis );
     GLint lb = glGetUniformLocation( m_bakeProg, "audioBass" );
     if ( lb >= 0 )
         glUniform1f( lb, audio.bassLevel );

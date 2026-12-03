@@ -112,7 +112,8 @@ void main()
     float n_vortices = ( vortexTrainP > 1.0 ? vortexTrainP : 5.0 );
 
     float k_x = uv.x * n_vortices * 3.14159265 - t * 3.5 * v_gamma;
-    float thick = ( shearThickP > 0.01 ? shearThickP : 1.0 ) * ( 0.85 + 0.35 * audioBass );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float thick = ( shearThickP > 0.01 ? shearThickP : 1.0 ) * ( 0.85 + 0.35 * audioSwell );
 
     // Stuart cat's-eye vortex stream function: psi(x, y) = ln(cosh(y/Delta) - C * cos(k*x))
     float cosh_y = cosh( uv.y * 5.0 / thick );

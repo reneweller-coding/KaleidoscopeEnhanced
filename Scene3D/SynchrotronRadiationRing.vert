@@ -43,7 +43,8 @@ void main()
 
     // Periodic undulator wiggling magnets
     float wiggles = 24.0;
-    float wiggle_amp = ( 0.15 + 0.1 * audioBass ) * sin( t_along * wiggles );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float wiggle_amp = ( 0.15 + 0.1 * audioSwell ) * sin( t_along * wiggles );
 
     float ring_angle = t_along + time * 0.5 + audioAdvance * 0.3;
     float r = R0 + wiggle_amp;

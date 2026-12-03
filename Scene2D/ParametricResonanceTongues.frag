@@ -34,6 +34,7 @@ uniform float sceneTime;      ///< Seconds since this scene was activated.
 uniform float sceneAdvance;   ///< The music's advance since this scene was activated (integrated, never jumps).
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
+uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
@@ -527,7 +528,8 @@ void main()
     float tr = x.x + v.y; // the monodromy matrix's trace
     float unstable = smoothstep( 2.0, 2.2, abs( tr ) );
     float growth = log( max( abs( tr ), 1.0 ) + 1e-3 );
-    float drive = 0.5 + 0.8 * clamp( audioBass, 0.0, 1.0 );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float drive = 0.5 + 0.8 * clamp( audioSwell, 0.0, 1.0 );
     float swing = unstable * sin( 6.2831853 * audioBeatPhase + growth * 3.0 ) * drive;
     vec2  uv = p * 0.7 + 0.5 + vec2( 0.0, 0.02 + 0.06 * clamp( swingP, 0.0, 1.0 ) ) * swing;
     vec3  photo = imgLod( uv, 0.4 );

@@ -115,9 +115,10 @@ void main()
         vec2  rel = uv - center;
         float r = length( rel );
         float a = atan( rel.y, rel.x );
+        // (03.12.2026: the frame follows the slow swell, V7d)
 
         // Cylindrical mirror radius
-        float mirror_r = 0.28 + 0.08 * sin( audioSwell * 2.5 + kf ) + 0.05 * audioSubBass;
+        float mirror_r = 0.28 + 0.08 * sin( audioSwell * 2.5 + kf ) + 0.05 * audioSwell;
 
         // Anamorphic coordinate unrolling
         // Inside/near mirror: unroll cylinder reflection; outside: polar stretch

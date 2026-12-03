@@ -185,13 +185,15 @@ void main()
     // Audio-reactive glitch slicing
     float glitch_time = floor( time * 4.00 );
     float slice_seed = hash21( vec2( floor( st.y * 24.0 ), glitch_time ) );
-    float slice_active = step( 0.85 - 0.25 * audioKick, slice_seed ) * glt;
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float slice_active = step( 0.85 - 0.25 * audioSwell, slice_seed ) * glt;
 
     vec2 glitched_uv = uv;
     vec2 glitched_st = st;
     if ( slice_active > 0.5 )
     {
-        float x_shift = ( hash21( vec2( slice_seed, 1.2 ) ) - 0.5 ) * 0.12 * ( 1.0 + audioKick * 1.5 );
+        // (03.12.2026: the frame follows the slow swell, V7d)
+        float x_shift = ( hash21( vec2( slice_seed, 1.2 ) ) - 0.5 ) * 0.12 * ( 1.0 + audioSwell * 1.5 );
         glitched_uv.x += x_shift;
         glitched_st.x += x_shift;
     }
@@ -283,9 +285,10 @@ void main()
     }
 
     col += wire_color * ( 0.7 + audioKick * 0.8 );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Multi-planar photo mapping with RGB chromatic aberration
-    float chrom_off = ( 0.015 + 0.02 * audioKick ) * glt;
+    float chrom_off = ( 0.015 + 0.02 * audioSwell ) * glt;
     vec3  photo_r = img( clamp( glitched_st + vec2( chrom_off, 0.0 ), 0.0, 1.0 ) );
     vec3  photo_g = img( clamp( glitched_st, 0.0, 1.0 ) );
     vec3  photo_b = img( clamp( glitched_st - vec2( chrom_off, 0.0 ), 0.0, 1.0 ) );

@@ -136,7 +136,8 @@ void main()
     float spec_sheen = pow( max( cos_theta, 0.0 ), 16.0 ) * ( 0.8 + 1.2 * audioHigh );
 
     // Flash wave across scales on beat kick
-    float flash_wave = exp( -abs( r - fract( time * 0.7 ) * 1.5 ) * 6.0 ) * audioKick * 2.5;
+    float flash_wave = exp( -abs( r - fract( time * 0.7 ) * 1.5 ) * 6.0 ) * smoothstep( 0.0, 0.15, fract( time * 0.7 ) )
+                       * ( 1.0 - smoothstep( 0.85, 1.0, fract( time * 0.7 ) ) ) * audioKick * 2.5;
 
     vec3 col = ( struct_color * 1.8 + photo_base * 0.6 ) * ( 0.7 + 0.3 * ribbing );
     col += vec3( 1.0 ) * spec_sheen * 1.2 + struct_color * flash_wave;

@@ -116,7 +116,8 @@ void main()
 
     // Cyclotron skipping orbits: cycloid curve along z: r(z) = r0 + r_cyc * (1 - cos(omega*z))
     float omega = 0.25 * orb;
-    float r_cyc = 0.8 * ( 1.0 + 0.5 * audioBass );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float r_cyc = 0.8 * ( 1.0 + 0.5 * audioSwell );
     float skip_radius = edge_radius + r_cyc * ( 1.0 - cos( z_abs * omega ) );
     float skip_angle = boundary_angle + sin( z_abs * omega ) * 0.15;
 
@@ -128,8 +129,9 @@ void main()
     // Kick phase jump
     center_pos += vec3( cos( boundary_angle ), sin( boundary_angle ), 0.0 ) * audioSwell * 0.8;
 
-    vec3  tangent_dir = vec3( -sin( skip_angle ), cos( skip_angle ), 0.0 );
-    float ribbon_width = ( 0.32 * wid ) * ( 1.0 + 0.3 * audioKick );
+    vec3 tangent_dir = vec3( -sin( skip_angle ), cos( skip_angle ), 0.0 );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float ribbon_width = ( 0.32 * wid ) * ( 1.0 + 0.3 * audioSwell );
     vec3  world_p = center_pos + tangent_dir * ( side * ribbon_width );
 
     // Camera space

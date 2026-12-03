@@ -178,9 +178,10 @@ void main()
     // pixel instead of leaving a broad soft centre with nothing in it.
     vec3 ro = vec3( 0.0, 0.0, t * 2.5 );
     vec3 rd = normalize( vec3( uv, 0.95 + 0.12 * sin( audioSwell * 2.0 ) ) );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Hexagonal mirror tunnel radius with audio breathing
-    float hex_radius = r_hex * ( 1.0 + 0.15 * sin( audioSwell * 2.5 ) + 0.1 * audioSubBass );
+    float hex_radius = r_hex * ( 1.0 + 0.15 * sin( audioSwell * 2.5 ) + 0.1 * audioSwell );
 
     vec3  col_acc = vec3( 0.0 );
     vec3  ray_color = vec3( 1.0 );
@@ -302,7 +303,8 @@ void main()
     {
         float ir = t * 0.4;
         vec2  pr = mat2( cos( ir ), -sin( ir ), sin( ir ), cos( ir ) ) * uv;
-        float iris_r = 0.034 * ( 1.0 - 0.45 * audioKick );
+        // (03.12.2026: the frame follows the slow swell, V7d)
+        float iris_r = 0.034 * ( 1.0 - 0.45 * audioSwell );
         float ring = exp( -abs( sdHexagon( pr, iris_r ) ) * 210.0 );
         col_acc += glowSat( vec3( 1.2, 1.0, 1.7 ), ring * ( 0.7 + 1.8 * audioKick ), 0.85 );
         col_acc += imgPalette( 0.5 ) * exp( -length( pr ) * 34.0 ) * 0.30 * exp_gain;

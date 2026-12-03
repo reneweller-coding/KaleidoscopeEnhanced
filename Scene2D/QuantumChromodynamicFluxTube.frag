@@ -108,11 +108,12 @@ void main()
     float glw = ( glowP > 0.01 ) ? glowP : 1.0;
 
     float t = time * 0.192 * spd + audioAdvance * 0.192 * spd;
+    // (03.12.2026: the frame follows the slow swell, V7d)
     // Time base + music push: audioAdvance ALONE stands still in quiet
     // music (the reported "looks like a still picture" class).
 
     // 3 Quarks (Red, Green, Blue) orbiting in a triangular nucleon bag
-    float bag_r = ( q_r + 0.15 * sin( audioSwell * 2.5 ) + 0.1 * audioSubBass );
+    float bag_r = ( q_r + 0.15 * sin( audioSwell * 2.5 ) + 0.1 * audioSwell );
     vec2  q1 = vec2( cos( t * 0.8 ), sin( t * 0.8 ) ) * bag_r;
     vec2  q2 = vec2( cos( t * 0.8 + 2.094395 ), sin( t * 0.8 + 2.094395 ) ) * bag_r;
     vec2  q3 = vec2( cos( t * 0.8 + 4.188790 ), sin( t * 0.8 + 4.188790 ) ) * bag_r;

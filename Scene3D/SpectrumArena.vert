@@ -87,7 +87,8 @@ void main()
     // KICK SHOCKWAVE: every kick sends a ring of columns bulging outward,
     // rolling around the arena once per beat — the wall itself dances.
     float ring_ph = fract( col_i / 98.0 * 2.0 - audioBeatPhase );
-    R += 3.5 * audioKick * exp( -ring_ph * 6.0 );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    R += 3.5 * audioSwell * exp( -ring_ph * 6.0 );
     float y = ( row - 6.0 ) * 1.75;
     // (Until 02.12.2026 the whole arena jumped most of a row upward on every downbeat and settled: the camera
     // stands inside it, so that was the whole frame shaking once a bar.)

@@ -79,7 +79,8 @@ void main()
         float th = r2 * 6.2831853;
         float ph = acos( 2.0 * r3 - 1.0 );
         vec3  n = vec3( sin( ph ) * cos( th ), cos( ph ), sin( ph ) * sin( th ) );
-        float R = 42.0 * ( 1.0 + 0.05 * audioBass )
+        // (03.12.2026: the frame follows the slow swell, V7d)
+        float R = 42.0 * ( 1.0 + 0.05 * audioSwell )
                   + sin( th * 8.0 + time * 0.6 ) * 0.9
                   + sin( ph * 11.0 - time * 0.5 ) * 0.9;
         world = n * R;
@@ -93,7 +94,8 @@ void main()
         float ph = acos( 2.0 * r3 - 1.0 );
         float rr = ( r4 < 0.3 ) ? 2.2 * pow( fract( r4 * 10.0 ), 0.5 )
                                 : 5.5 + 2.2 * pow( fract( r4 * 7.0 ), 2.0 );
-        rr *= 1.0 + 0.12 * audioBass + 0.05 * sin( time * 2.2 );
+        // (03.12.2026: the frame follows the slow swell, V7d)
+        rr *= 1.0 + 0.12 * audioSwell + 0.05 * sin( time * 2.2 );
         world = vec3( sin( ph ) * cos( th ), cos( ph ), sin( ph ) * sin( th ) ) * rr;
         col = hueRot( vec3( 0.85, 0.45, 0.80 ), audioChromaHue * 0.5 );
         glow = ( 0.5 + 0.5 * audioLevel ) * ( 1.4 - rr * 0.12 );

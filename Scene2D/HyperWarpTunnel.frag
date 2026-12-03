@@ -244,12 +244,14 @@ void main()
     a += twist * sin( z * 0.05 + time * 0.5 );
 
     // Dynamic FBM domain warping on tunnel wall
-    vec2  tunnel_uv = vec2( a / 3.14159265, z * 0.2 + audioAdvance * spd * 0.4 );
-    float warp_pattern = fbm( tunnel_uv * 3.0 + vec2( audioFlux * 0.5, time * 0.2 ) ) * wrp;
+    vec2 tunnel_uv = vec2( a / 3.14159265, z * 0.2 + audioAdvance * spd * 0.4 );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float warp_pattern = fbm( tunnel_uv * 3.0 + vec2( audioSwell * 0.5, time * 0.2 ) ) * wrp;
 
     // Distort UVs with warp pattern and sub-bass pulse
     tunnel_uv += vec2( sin( z * 2.0 + time ), cos( a * 4.0 ) ) * 0.05 * warp_pattern;
-    tunnel_uv.y += audioSubBass * 0.08 * sin( a * 6.0 );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    tunnel_uv.y += audioSwell * 0.08 * sin( a * 6.0 );
 
     // ---- Tunnel wall: the photo, but level-normalised and contrast-expanded ----
     // The wall used to be the raw photo sample, so with the library's dark
@@ -275,9 +277,10 @@ void main()
     float wall_lit = depth_fade * ( 0.14 + 0.95 * relief );
 
     vec3 col = wall_c * wall_lit;
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Chromatic aberration towards screen edges
-    vec2 ca_offset = uv * 0.02 * ( audioHigh + audioKick );
+    vec2 ca_offset = uv * 0.02 * ( audioSwell + audioSwell );
     col.r = min( img( fract( tunnel_uv + ca_offset ) ).r * gain * wexp, 2.2 ) * wall_lit;
     col.b = min( img( fract( tunnel_uv - ca_offset ) ).b * gain * wexp, 2.2 ) * wall_lit;
 

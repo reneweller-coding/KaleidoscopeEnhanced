@@ -545,7 +545,8 @@ void main()
     float gs = 0.013 + 0.012 * clamp( grainP, 0.0, 1.0 ); // grain spacing (screen units)
     float k = 6.2831853
               / ( gs * ( 5.0 + 5.0 * clamp( waveP, 0.0, 1.0 ) ) * ( 1.0 + 0.15 * clamp( audioSwell, 0.0, 1.0 ) ) );
-    float drive = clamp( 0.25 + 0.5 * clamp( driveP, 0.0, 1.0 ) + 0.5 * ( clamp( audioBass, 0.0, 1.0 ) - 0.4 ), 0.0,
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float drive = clamp( 0.25 + 0.5 * clamp( driveP, 0.0, 1.0 ) + 0.5 * ( clamp( audioSwell, 0.0, 1.0 ) - 0.4 ), 0.0,
                          1.0 );
     float sub = sin( 6.2831853 * 2.0 * audioBarPhase ); // the answer at half the beat
     // the nearest grain: jittered centres on a grid, 3 x 3 cells searched

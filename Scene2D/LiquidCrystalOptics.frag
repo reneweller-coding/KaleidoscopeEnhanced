@@ -105,9 +105,10 @@ void main()
 
     // Combined molecular director angle theta(x, y)
     float theta = a1 + a2 + a3 + uv.x * 2.0 + uv.y * 1.5 + audioPhase * 0.3;
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Electro-hydrodynamic Williams convection rolls
-    float rolls = sin( uv.x * 24.0 + sin( uv.y * 12.0 + t ) * 2.0 ) * ( 0.3 + 0.4 * audioBass );
+    float rolls = sin( uv.x * 24.0 + sin( uv.y * 12.0 + t ) * 2.0 ) * ( 0.3 + 0.4 * audioSwell );
     theta += rolls * def;
 
     // Cross-polarizer transmission intensity: I = I0 * sin^2(2*theta) * sin^2(pi*delta / lambda)
@@ -117,10 +118,12 @@ void main()
     // Optical path retardation delta
     float delta = ( length( uv ) * 2.5 + sin( theta * 3.0 ) * 0.8 + audioSwell * 0.6 ) * ret;
     vec3  biref_col = michelLevy( delta );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Polarized dual-axis photo sampling (ordinary and extraordinary rays)
-    vec2 ord_uv = uv + vec2( cos( theta ), sin( theta ) ) * ( 0.02 + 0.03 * audioKick );
-    vec2 ext_uv = uv - vec2( sin( theta ), cos( theta ) ) * ( 0.02 + 0.03 * audioKick );
+    vec2 ord_uv = uv + vec2( cos( theta ), sin( theta ) ) * ( 0.02 + 0.03 * audioSwell );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    vec2 ext_uv = uv - vec2( sin( theta ), cos( theta ) ) * ( 0.02 + 0.03 * audioSwell );
     vec3 photo_ord = img( fract( ord_uv + 0.5 ) );
     vec3 photo_ext = img( fract( ext_uv + 0.5 ) );
     vec3 photo_biref = mix( photo_ord, photo_ext, extinction );

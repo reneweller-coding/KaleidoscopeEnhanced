@@ -165,7 +165,8 @@ float foldScale( float scaleMod )
  **/
 float mapApollonian( vec3 p, vec3 c, float s, out float orbitTrap )
 {
-    float breath = 1.0 + 0.12 * audioSubBass;
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float breath = 1.0 + 0.12 * audioSwell;
     p = c + ( p - c ) / breath;
 
     float scale = 1.0;

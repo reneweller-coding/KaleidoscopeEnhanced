@@ -6,7 +6,7 @@
  *
  *  @brief
  *  SCHWARZSCHILD WORMHOLE TUNNEL: Raymarched flight through a traversable Morris-Thorne wormhole connecting two
- *  distinct universes (tex0 and tex1).
+ *  distinct universes (the photo and the second photo).
  *
  *  Relativistic spacetime throat curvature, gravitational lensing arcs, chromatic dispersion, and seamless
  *  topological universe transitions.
@@ -31,6 +31,9 @@ uniform float     time;          ///< Seconds since this activation, plus a roll
 uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
+uniform sampler2D texPhotoB0;    ///< The second photo, slot 0: the photo shown before the current one (unit 38).
+uniform sampler2D texPhotoB1;    ///< The second photo, slot 1: the next one it fades over to (unit 39).
+uniform float     photoBMix;     ///< How far the second photo has faded from slot 0 to slot 1, 0..1.
 
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
@@ -115,6 +118,19 @@ mat2 rot2D( float a )
     return mat2( c, -s, s, c );
 }
 
+/**  The second photo at a coordinate: the photo shown before the current one, cross-faded on its own.
+ *
+ * @param uv  Coordinate in the photo, 0..1. (in)
+ *
+ * @return
+ *   The second photo's colour (RGB).
+ **/
+vec3 imgB( vec2 uv )
+{
+    float m = smoothstep( 0.0, 1.0, clamp( photoBMix, 0.0, 1.0 ) );
+    return mix( texture( texPhotoB0, uv ), texture( texPhotoB1, uv ), m ).rgb;
+}
+
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
@@ -130,6 +146,7 @@ void main()
 
     // Camera trajectory moving forward along z through the wormhole
     float cam_z = mod( t * 3.0, 20.0 ) - 10.0; // from -10 to +10
+    float pass_no = floor( t * 3.0 / 20.0 );   // which passage this is
     vec3  ro = vec3( sin( t * 0.5 ) * 0.2, cos( t * 0.4 ) * 0.2, cam_z );
     vec3  rd = normalize( vec3( uv, 1.2 ) );
 
@@ -172,23 +189,30 @@ void main()
     // Map asymptotic ray angles to celestial sphere coordinates
     celestial_uv = fract( vec2( atan( rd.y, rd.x ) * 0.15915 + t * 0.05, rd.z * 0.5 + 0.5 ) );
 
-    // Sample Universe 1 (tex0) or Universe 2 (tex1) depending on throat traversal
-    vec3 u1 = texture( tex0, celestial_uv ).rgb;
-    vec3 u2 = texture( tex1, celestial_uv ).rgb;
+    // The two universes are the photo and the second photo.  They were the two slots of the photo's own cross-fade
+    // ( tex0 and tex1, without `interpolation` ): when the slots changed places at the end of a photo's fade, each
+    // universe became another picture in one frame.
+    vec3 u1 = img( celestial_uv );
+    vec3 u2 = imgB( celestial_uv );
 
-    // Blend across throat transition
+    // Blend across throat transition.  Every other passage runs from the second universe back into the first:
+    // until 03.12.2026 each passage began in the first again, and the whole sky was the other photo in the frame
+    // the flight's cycle wrapped -- every 15 s at rest (the calm bench over SpaceAmbient: the one frame that was
+    // left after the throat's radius had gone to the slow swell).
     float transition = smoothstep( -1.5, 1.5, p.z );
-    vec3  photo = mix( u1, u2, transition );
+    if ( mod( pass_no, 2.0 ) > 0.5 )
+        transition = 1.0 - transition;
+    vec3 photo = mix( u1, u2, transition );
 
     // Gravitational lensing photon ring
     float r_screen = length( uv );
-    float photon_ring = exp( -abs( r_screen - 0.45 * thrt ) * 35.0 ) * ( 1.2 + audioKick * 3.0 );
+    float photon_ring = exp( -abs( r_screen - 0.45 * thrt ) * 35.0 ) * ( 1.2 + audioKick * 1.0 );
     vec3  ring_color = imgPalette( 0.30 * transition ) * 1.5;
 
     // Combine visualizer
     vec3 col = photo * ( 0.85 + 0.3 * audioLevel );
     col += photon_ring * ring_color * 1.5;
-    col += throat_glow * vec3( 1.0, 0.9, 0.6 ) * ( 1.0 + audioKick * 2.0 );
+    col += throat_glow * vec3( 1.0, 0.9, 0.6 ) * ( 1.0 + audioKick * 0.6 );
 
     if ( audioChromaHue != 0.0 )
         if ( hue > 0.001 )

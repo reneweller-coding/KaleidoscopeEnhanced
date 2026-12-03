@@ -66,7 +66,8 @@ void main()
     float fw = t * 62.999;
     int   wi = int( fw );
     float wv = mix( audioWave[wi], audioWave[wi + 1], fract( fw ) );
-    float R = ( 3.5 + ri * 1.55 ) * ( 1.0 + 0.05 * audioBass )
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float R = ( 3.5 + ri * 1.55 ) * ( 1.0 + 0.05 * audioSwell )
               + sin( ang * mode + time * 0.7 + ri * 0.9
                      + audioAdvance * 0.4 )
                     * ( 0.25 + 2.6 * lvl )

@@ -123,7 +123,8 @@ void main()
     // hard kicks — they arc outward and sink back as the envelope decays.
     if ( r4 > 0.94 )
     {
-        float fling = audioKick * ( 0.5 + 0.5 * sin( r3 * 40.0 ) );
+        // (03.12.2026: the frame follows the slow swell, V7d)
+        float fling = audioSwell * ( 0.5 + 0.5 * sin( r3 * 40.0 ) );
         r += fling * 22.0;
         y += fling * ( r2 - 0.3 ) * 14.0;
     }

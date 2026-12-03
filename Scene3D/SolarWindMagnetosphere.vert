@@ -61,16 +61,18 @@ void main()
     // Magnetopause bow shock curve (parabolic shield facing supersonic solar wind)
     float r = length( p );
     float bow_curve = -0.3 * ( p.x * p.x ) + 1.2;
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Magnetic dipole field line displacement
-    float dipole_field = sin( p.x * 3.0 + t ) * cos( p.y * 2.0 - t * 0.5 ) * ( 0.8 + 0.6 * audioBass );
+    float dipole_field = sin( p.x * 3.0 + t ) * cos( p.y * 2.0 - t * 0.5 ) * ( 0.8 + 0.6 * audioSwell );
 
     // Auroral curtain oscillations (Kelvin-Helmholtz waves)
     float kh_wave = sin( p.x * 6.0 - time * 6.0 ) * sin( p.y * 4.0 + audioPhase );
     float aurora_height = kh_wave * ( 0.5 + 1.0 * audioHigh ) * aur;
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Solar wind compression on kick
-    float solar_surge = exp( -abs( p.y - bow_curve ) * 2.0 ) * audioKick * 0.8 * bsp;
+    float solar_surge = exp( -abs( p.y - bow_curve ) * 2.0 ) * audioSwell * 0.8 * bsp;
 
     float z = ( dipole_field + aurora_height + solar_surge ) * ( 0.7 + 0.3 * audioSwell );
     vHeight = z;

@@ -54,6 +54,7 @@ uniform vec3  meshCenter;    ///< Centre of the scene's mesh bounding box.
 
 uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                             ///< backwards).
+uniform float audioSwell;   ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioKick;    ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 
 uniform float sizeP;   ///< Size knob, 0..1.
@@ -155,10 +156,11 @@ void main()
         c + ax.x * ax.x * ic, ax.x * ax.y * ic + ax.z * s, ax.x * ax.z * ic - ax.y * s,
         ax.y * ax.x * ic - ax.z * s, c + ax.y * ax.y * ic, ax.y * ax.z * ic + ax.x * s,
         ax.z * ax.x * ic + ax.y * s, ax.z * ax.y * ic - ax.x * s, c + ax.z * ax.z * ic );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // A seated piece jolts on the beat -- the object is assembled but still
     // being struck, so it never goes completely still.
-    vec3 jolt = dir * audioKick * 0.012 * seat;
+    vec3 jolt = dir * audioSwell * 0.012 * seat;
 
     for ( int i = 0; i < 3; ++i )
     {

@@ -124,7 +124,8 @@ void main()
     // Rolling terrain either side of the road.
     float terrain = sin( world_x * 0.35 + scrolled_z * 0.08 ) * 0.9
                     + sin( world_x * 0.9 - scrolled_z * 0.14 ) * 0.35;
-    terrain *= terrain_v * ( 1.0 + 0.35 * audioBass );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    terrain *= terrain_v * ( 1.0 + 0.35 * audioSwell );
 
     // Road-surface shimmer (subtle, so it still reads as a road not dunes).
     float shimmer = sin( world_x * 6.0 + scrolled_z * 2.5 ) * 0.02 * ( 1.0 + audioHigh * 1.5 );

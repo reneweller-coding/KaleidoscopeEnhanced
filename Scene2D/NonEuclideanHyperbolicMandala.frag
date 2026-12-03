@@ -121,7 +121,8 @@ void main()
 
     // Hyperbolic space zoom & translation
     float t = time * 0.25 * spd + audioAdvance * 0.15;
-    vec2  z = uv * ( 1.6 / zm ) * ( 1.0 - 0.2 * audioBass );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    vec2 z = uv * ( 1.6 / zm ) * ( 1.0 - 0.2 * audioSwell );
 
     // Hyperbolic isometry translation vector
     vec2 a = vec2( sin( t * 0.6 ), cos( t * 0.4 ) ) * 0.45 * ( 1.0 + 0.15 * audioSwell );

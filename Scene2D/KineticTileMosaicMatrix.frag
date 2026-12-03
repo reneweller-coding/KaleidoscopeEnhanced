@@ -111,7 +111,8 @@ void main()
     // Audio-driven kinetic tile height displacement (3D relief)
     float wave_x = sin( tile_id.x * 0.3 + t * 3.0 );
     float wave_y = cos( tile_id.y * 0.3 - t * 2.5 );
-    float height = ( tile_lum * 1.5 + band_val * 2.0 + ( wave_x + wave_y ) * 0.4 ) * dpt * ( 0.8 + 0.6 * audioBass );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float height = ( tile_lum * 1.5 + band_val * 2.0 + ( wave_x + wave_y ) * 0.4 ) * dpt * ( 0.8 + 0.6 * audioSwell );
 
     // Mechanical tile flip / tilt angle
     float flip_wave = sin( dot( tile_id, vec2( 0.5, 0.8 ) ) * 0.4 - time * 6.0 );

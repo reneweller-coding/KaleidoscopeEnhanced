@@ -225,7 +225,8 @@ void main()
         float street_mask = step( 0.8, abs( cell_id.x ) ); // Open central boulevard
 
         float h_seed = hash21( cell_id );
-        float b_height = ( 1.5 + 5.0 * pow( h_seed, 2.5 ) + audioSubBass * 1.5 * step( 0.85, h_seed ) ) * street_mask;
+        // (03.12.2026: the frame follows the slow swell, V7d)
+        float b_height = ( 1.5 + 5.0 * pow( h_seed, 2.5 ) + audioSwell * 1.5 * step( 0.85, h_seed ) ) * street_mask;
         float b_width = cell_w * 0.38 * ( 0.6 + 0.4 * hash21( cell_id + 17.1 ) );
 
         vec3  b_center = vec3( 0.0, b_height * 0.5, 0.0 );

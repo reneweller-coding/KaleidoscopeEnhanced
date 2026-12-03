@@ -34,6 +34,7 @@ uniform vec3  meshExtent;      ///< Half size of the scene's mesh bounding box.
 uniform vec3  meshCenter;      ///< Centre of the scene's mesh bounding box.
 
 uniform float audioSubBass;  ///< Sub-bass band level, 0..1.
+uniform float audioSwell;    ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioBass;     ///< Bass band level, 0..1.
 uniform float audioLowMid;   ///< Low-mid band level (150-500 Hz), 0..1.
 uniform float audioMid;      ///< Mid band level, 0..1.
@@ -93,10 +94,11 @@ void main()
                * sin( 4.3 * q.z + time * 6.0 ) * cos( 3.5 * q.y );
         amp += ( audioUpperMid + audioHigh ) * 0.20
                * sin( 7.9 * q.x + time * 10.2 ) * cos( 6.4 * q.z );
+        // (03.12.2026: the frame follows the slow swell, V7d)
 
         // A strike: the kick briefly drives every mode at once, the way hitting
         // a bell excites its whole spectrum before the highs die away first.
-        amp *= 1.0 + 1.6 * audioKick;
+        amp *= 1.0 + 1.6 * audioSwell;
 
         float disp = amp * 0.105 * g;
         p += flex * disp * max( dot( abs( flex ), meshExtent ), 0.05 ) * 2.2;

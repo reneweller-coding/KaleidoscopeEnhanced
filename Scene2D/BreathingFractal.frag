@@ -124,11 +124,12 @@ void main()
 
     vec2  p = ( gl_FragCoord.xy - v * 0.5 ) * zoom_v / v.y;
     float tt = time + audioAdvance * 2.0; // jump-free (host-integrated) clock
+                                          // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Breathing effect: a touch stronger on the beat, deeper with the slow
     // swell (loudness -> size).
     p += p * sin( dot( p, p ) * breath_v - tt )
-         * ( 0.04 + 0.02 * audioBeat + 0.02 * audioSwell );
+         * ( 0.04 + 0.02 * audioSwell + 0.02 * audioSwell );
 
     vec4 c = vec4( 0.0 );
     for ( float i = 0.5; i < 8.0; i += 1.0 )

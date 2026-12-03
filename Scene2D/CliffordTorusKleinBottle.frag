@@ -138,7 +138,8 @@ float mapKlein( vec3 p, float rad, out float uParam, out float vParam )
 
     // Figure-8 Klein bottle cross-section
     float r_torus = 1.8 * rad;
-    float tube_r = 0.55 * ( 0.8 + 0.3 * audioBass );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float tube_r = 0.55 * ( 0.8 + 0.3 * audioSwell );
 
     // Twisted figure-8 shape
     float cross_dist = length( vec2( r - r_torus, p.z ) ) - tube_r * ( 1.0 + 0.35 * sin( u * 0.5 + t_4d ) );

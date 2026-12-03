@@ -46,8 +46,9 @@ void main()
 
     // Harmonic radius ripples travelling down the tube — all smooth.
     float ph = time * 0.8 + audioAdvance * 1.0;
+    // (03.12.2026: the frame follows the slow swell, V7d)
     float r = 10.0
-              + sin( z * 0.20 - ph ) * ( 0.7 + 1.4 * audioBass )
+              + sin( z * 0.20 - ph ) * ( 0.7 + 1.4 * audioSwell )
               + sin( z * 0.09 + ph * 0.5 ) * 0.8
               + sin( ang * 3.0 + z * 0.06 - ph * 0.3 ) * 0.6;
     r *= 1.0 + 0.06 * audioSwell;

@@ -143,11 +143,12 @@ void main()
         // 13.7 -- which would have put half the donut behind the lens.
         float size_k = 3.0 * ( 0.72 + 0.28 * clamp( trs, 0.5, 2.0 ) );
         vec3  torus_center = p_4d.xyz / denom * size_k;
+        // (03.12.2026: the frame follows the slow swell, V7d)
 
         // Cube size: big enough that neighbouring units on the 70 x 70 lattice
         // OVERLAP into a continuous surface.
         float cube_scale = ( 0.145 + 0.045 * sin( u * 3.0 + t * 2.0 ) )
-                           * ( 1.0 + min( audioKick * 0.8, 1.0 ) );
+                           * ( 1.0 + min( audioSwell * 0.8, 1.0 ) );
         vWorldPos = torus_center + cube_corner * cube_scale;
         vDust = 0.0;
 

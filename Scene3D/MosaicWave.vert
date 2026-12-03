@@ -47,8 +47,9 @@ void main()
     float wave_pos = fract( audioBarPhase + time * 0.02 );
     float dist = abs( cx / 100.0 - wave_pos );
     dist = min( dist, 1.0 - dist );
+    // (03.12.2026: the frame follows the slow swell, V7d)
     float flip = 3.14159265 * exp( -dist * 9.0 )
-                 * ( 0.55 + 0.45 * audioSwell + 0.6 * audioKick );
+                 * ( 0.55 + 0.45 * audioSwell + 0.6 * audioSwell );
 
     vec2 corner = ( attrA.xy - 0.5 ) * 1.45; // tile 1.45 x 1.45
 

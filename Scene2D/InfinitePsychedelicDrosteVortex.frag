@@ -120,10 +120,11 @@ vec3 vortexAt( float a, vec2 uv, float r, float spd, float twst, float glw, floa
     // Multi-octave blending for seamless infinite zoom
     vec3  col_acc = vec3( 0.0 );
     float weight_acc = 0.0;
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Sub-bass swells the radius of the recursive sample ring, so the whole
     // vortex breathes wider on drones while the zoom phase stays untouched.
-    float vortex_scale = 0.35 * ( 1.0 + 0.32 * audioSubBass );
+    float vortex_scale = 0.35 * ( 1.0 + 0.32 * audioSwell );
 
     for ( int k = -1; k <= 1; ++k )
     {

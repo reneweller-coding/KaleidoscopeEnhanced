@@ -133,6 +133,7 @@ void main()
     float glw = ( glowP > 0.01 ) ? glowP : 1.0;
 
     float t = time * 0.240 * spd + audioAdvance * 0.240 * spd;
+    // (03.12.2026: the frame follows the slow swell, V7d)
     // Time base + music push: audioAdvance ALONE stands still in quiet
     // music (the reported "looks like a still picture" class).
 
@@ -140,7 +141,7 @@ void main()
     // together, so the track keeps its (3,7) shape and simply breathes outward.
     // The chase camera is built from the same parametrisation, so it breathes
     // with the rail instead of being left inside/outside the tube.
-    float env_b = 1.0 + 0.25 * audioSubBass;
+    float env_b = 1.0 + 0.25 * audioSwell;
     float R = 2.2 * k_r * env_b;
     float r = 0.85 * k_r * env_b * ( 1.0 + 0.1 * sin( audioSwell * 2.0 ) );
 

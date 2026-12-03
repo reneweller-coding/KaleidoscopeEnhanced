@@ -260,8 +260,8 @@ private:
     float m_specVis[32] = {}; ///< Meter-ballistics-smoothed copy of the audio spectrum (fast attack, slow release),
                               ///< used to drive geometry so towers/surfaces don't tremble on raw detector jitter.
     static constexpr int BandVisCount = 9;             ///< The six band levels and the three relative ones.
-    float m_bandVis[BandVisCount] = {}; ///< The band levels as the shaders get them: in a calm preset they rise
-                                        ///< by the spectrum's attack (7 a second) and fall as the analyser's do.
+    float                m_bandVis[BandVisCount] = {}; ///< The band levels as the shaders get them: with the spectrum's
+                                                       ///< ballistics (attack 7 or 22 a second, release 3.2).
     float m_gateSmooth = 0.f; ///< Slewed music gate (no global reactivity pumping) -- multiplies every audio-reactive
                               ///< signal so classifier wobble near its threshold doesn't pump the show.
 
@@ -339,8 +339,9 @@ private:
     float m_snareEnv = 0.f, m_snareSmooth = 0.f; ///< Slew-limited (7/s) snare onset; published as onsetSnare * gate.
     /** Peak-hold envelope of audio.onsetHat (0..1, exponential release, tau 0.14 s -- hats snap). */
     float m_hatEnv = 0.f, m_hatSmooth = 0.f; ///< Slew-limited (8/s) hat onset; published as onsetHat * gate.
-    float m_drumGate = 1.f; ///< Share of the drum onsets (kick, snare, hat) published: 0.35 without a steady rhythm,
-                            ///< 1 with one (slewed 1/s).
+    float m_drumVis[6] = {}; ///< The drum envelopes through the shaders' smoothing stage (AudioFeatures::kickVis).
+    float m_drumGate = 1.f;  ///< Share of the drum onsets (kick, snare, hat) published: 0.35 without a steady rhythm,
+                             ///< 1 with one (slewed 1/s).
     float m_audioLevelSmooth = 0.f; ///< Slew-limited (3/s) copy of audio.overallLevel (0..1); published as overallLevel
                                     ///< * gate.
     float m_audioFluxSmooth = 0.f;  ///< Slew-limited (3/s) copy of audio.spectralFlux (0..1); published as spectralFlux

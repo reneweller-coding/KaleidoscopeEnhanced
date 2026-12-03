@@ -91,11 +91,14 @@ void main()
     vec2 st = gl_FragCoord.xy / resolution;
 
     float t = time * 0.4 * spd + audioAdvance * 0.2;
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Quadrupolar gravitational wave metric strain: delta L_x = -delta L_y
-    float gw_frequency = 14.0 + 8.0 * audioKick;
-    float strain_plus = sin( t * gw_frequency ) * 0.25 * str * ( 1.0 + 1.5 * audioKick + audioBass );
-    float strain_cross = cos( t * gw_frequency ) * 0.25 * str * ( 1.0 + 1.5 * audioKick + audioBass );
+    float gw_frequency = 14.0 + 8.0 * audioSwell;
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float strain_plus = sin( t * gw_frequency ) * 0.25 * str * ( 1.0 + 1.5 * audioSwell + audioSwell );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float strain_cross = cos( t * gw_frequency ) * 0.25 * str * ( 1.0 + 1.5 * audioSwell + audioSwell );
 
     // Strained coordinates (quadrupolar squeeze / stretch)
     vec2 strained_uv = vec2(

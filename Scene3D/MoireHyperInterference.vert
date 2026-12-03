@@ -121,10 +121,12 @@ void main()
 
     // Moiré superlattice beat frequency
     float moire = g1 * g2;
-    float y = moire * 1.8 * dpt * ( 1.0 + 0.3 * audioBass );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float y = moire * 1.8 * dpt * ( 1.0 + 0.3 * audioSwell );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Kick elevation
-    y += audioKick * 1.5 * abs( moire );
+    y += audioSwell * 1.5 * abs( moire );
 
     vec3 world_p = vec3( x, y, z );
 

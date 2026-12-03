@@ -96,9 +96,10 @@ void main()
     float ring_coord = r * num_rings;
     float ring_idx = floor( ring_coord );
     float ring_frac = fract( ring_coord );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Staggered temporal phase per ring (chronological echo)
-    float time_lag = ring_idx * ( 0.35 + 0.15 * audioFlux );
+    float time_lag = ring_idx * ( 0.35 + 0.15 * audioSwell );
     float ring_time = audioAdvance * 0.25 * spd - time_lag;
 
     // Alternating counter-rotation per ring
@@ -111,12 +112,13 @@ void main()
     rot_a = abs( rot_a );
 
     vec2 p_fold = vec2( cos( rot_a ), sin( rot_a ) ) * r;
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Synaptic neural energy conduits (wavy pulses)
     // Only the amplitude is audio-driven -- the phase term stays untouched so
     // the ring echo cannot be remapped mid-flight by a sub-bass swell.
-    float wave = sin( r * 28.0 - ring_time * 4.0 + ring_idx ) * ( 0.03 + 0.04 * audioKick )
-                 * ( 1.0 + 0.6 * audioSubBass );
+    float wave = sin( r * 28.0 - ring_time * 4.0 + ring_idx ) * ( 0.03 + 0.04 * audioSwell )
+                 * ( 1.0 + 0.6 * audioSwell );
     p_fold += vec2( sin( p_fold.y * 15.0 ), cos( p_fold.x * 15.0 ) ) * wave;
 
     // Sampling image at chrono-delayed coordinates

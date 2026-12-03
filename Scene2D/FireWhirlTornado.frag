@@ -199,9 +199,10 @@ void main()
         p += rd * step_size;
         float y = p.y;
         float r = length( p.xz );
+        // (03.12.2026: the frame follows the slow swell, V7d)
 
         // Tornado funnel profile: r(y) narrows near base, flares at top
-        float funnel_r = ( 0.25 + 0.35 * pow( max( y + 1.0, 0.0 ), 1.2 ) ) * trn + 0.1 * audioBass;
+        float funnel_r = ( 0.25 + 0.35 * pow( max( y + 1.0, 0.0 ), 1.2 ) ) * trn + 0.1 * audioSwell;
 
         // Upward vortex motion: the noise is sampled in a frame that twists with the height and turns with time --
         // the same swirl as theta * 2 + y * 2 - t * 6, without the angle's cut (17.10.2026: the noise of atan()

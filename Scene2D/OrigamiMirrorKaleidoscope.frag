@@ -90,7 +90,8 @@ void main()
 
     // Folding kinematics angle (Miura-ori dihedral angle alpha)
     float fold_angle = ( 0.5 + 0.35 * sin( audioPhase * 0.8 + t ) ) * fld;
-    fold_angle += audioKick * 0.4; // Snap fold on kick
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    fold_angle += audioSwell * 0.4; // Snap fold on kick
 
     // 3D Surface normal of the folding facet
     float nx = f.x * fold_angle * facet_id;

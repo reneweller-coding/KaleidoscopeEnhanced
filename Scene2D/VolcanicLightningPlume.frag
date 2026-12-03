@@ -194,10 +194,11 @@ void main()
     // Ash plume density
     float plume_dist = abs( plume_coord.x ) / max( plume_radius, 0.01 );
     float ash_density = smoothstep( 1.2, 0.2, plume_dist ) * smoothstep( 0.0, 0.2, plume_coord.y ) * billow;
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Lava fountain at the vent mouth
     // the fountain breathes on the swell (on the sub-bass and the kick it leapt with every hit until 02.12.2026)
-    float fountain_height = ( 0.25 + 0.35 * audioSwell + 0.05 * audioKick ) * erp;
+    float fountain_height = ( 0.25 + 0.35 * audioSwell + 0.05 * audioSwell ) * erp;
     float lava_dist = length( vec2( plume_coord.x * 3.0, max( plume_coord.y - fountain_height * 0.5, 0.0 ) ) );
     float lava_glow = ( 0.015 / ( lava_dist * lava_dist + 0.005 ) ) * ( 1.0 + audioKick * 3.0 );
     vec3  lava_col = palTint( mix( vec3( 1.0, 0.2, 0.0 ), vec3( 1.0, 0.9, 0.3 ), clamp( lava_glow * 0.3, 0.0, 1.0 ) ),

@@ -123,10 +123,11 @@ void main()
     // Slow zoom oscillation (bounded, so it never crosses zero / flips sign).
     float zoom = -5.0 + abs( sin( tt * osc_v ) ) * deep_v;
     p = ( ( p - v * 0.5 ) * 0.4 / v.y ) / zoom;
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Breathing effect: stronger on the beat, deeper with the slow swell.
     p += p * sin( dot( p, p ) * breath_v - tt )
-         * ( 0.04 + 0.02 * audioBeat + 0.02 * audioSwell );
+         * ( 0.04 + 0.02 * audioSwell + 0.02 * audioSwell );
 
     vec4 c = vec4( 0.0 );
     for ( float i = 0.5; i < 8.0; i += 1.0 )

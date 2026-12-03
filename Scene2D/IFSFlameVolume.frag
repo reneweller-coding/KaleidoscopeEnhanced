@@ -817,8 +817,11 @@ vec4 stateStep()
     vec3  rt = normalize( cross( fw, vec3( 0.0, 1.0, 0.0 ) ) );
     vec3  up = cross( rt, fw );
     float ph = 0.15 * audioAdvance + 0.01 * sceneTime;
+    // (03.12.2026: the frame follows the slow swell, V7d)
     vec3  var = 0.2
-                + 0.8 * vec3( clamp( audioBass, 0.0, 1.0 ), clamp( audioMid, 0.0, 1.0 ), clamp( audioHigh, 0.0, 1.0 ) );
+                + 0.8
+                      * vec3( clamp( audioSwell, 0.0, 1.0 ), clamp( audioSwell, 0.0, 1.0 ),
+                              clamp( audioSwell, 0.0, 1.0 ) );
     float sig = 0.8 + 1.4 * clamp( glowP, 0.0, 1.0 );
     float aspect = stateRes.x / stateRes.y;
     vec3  x = vec3( stRandStep( 0 ), stRandStep( 1 ), stRandStep( 2 ) ) * 2.0 - 1.0;

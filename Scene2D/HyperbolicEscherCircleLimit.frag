@@ -149,9 +149,10 @@ void main()
     float rot_angle = t * 0.15 + audioPhase * 0.1;
     float cs = cos( rot_angle ), sn = sin( rot_angle );
     vec2  z = mat2( cs, -sn, sn, cs ) * uv * ( 1.45 + 0.15 * sin( audioSwell * 2.0 ) );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Möbius translation: z -> (z - a) / (1 - conj(a)*z)
-    vec2 a_mob = 0.45 * vec2( sin( t * 0.4 ), cos( t * 0.31 ) ) * ( 0.8 + 0.4 * audioSubBass );
+    vec2 a_mob = 0.45 * vec2( sin( t * 0.4 ), cos( t * 0.31 ) ) * ( 0.8 + 0.4 * audioSwell );
     z = cDiv( z - a_mob, vec2( 1.0, 0.0 ) - cMul( vec2( a_mob.x, -a_mob.y ), z ) );
 
     // Fullscreen seamless tiling via repeated circle inversions

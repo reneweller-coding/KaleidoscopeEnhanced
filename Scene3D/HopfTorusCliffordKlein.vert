@@ -134,8 +134,9 @@ void main()
 
     vec3 tangent = normalize( center_next - center_pos );
     vec3 binormal = normalize( cross( tangent, normalize( center_pos ) ) );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
-    float ribbon_width = ( 0.28 * wid ) * ( 1.0 + 0.3 * audioKick );
+    float ribbon_width = ( 0.28 * wid ) * ( 1.0 + 0.3 * audioSwell );
     vec3  world_p = center_pos + binormal * ( side * ribbon_width );
 
     // Camera space

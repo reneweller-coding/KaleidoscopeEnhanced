@@ -147,15 +147,17 @@ float mapLattice( vec3 p, float fDensity, float shatter )
 
     // Shatter offset per crystal cell
     float cell_hash = hash3D( grid_pos );
-    float kick_disp = sin( cell_hash * 6.28 + time * 4.0 ) * shatter * audioKick;
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float kick_disp = sin( cell_hash * 6.28 + time * 4.0 ) * shatter * audioSwell;
     local_pos += vec3( sin( cell_hash * 3.14 ), cos( cell_hash * 1.5 ), sin( cell_hash * 9.2 ) ) * kick_disp * 0.4;
 
     // Box SDF with bevelled crystal facets
     vec3  d = abs( local_pos ) - vec3( 0.38 + 0.08 * sin( time + cell_hash * 10.0 ) );
     float box_sdf = length( max( d, 0.0 ) ) + min( max( d.x, max( d.y, d.z ) ), 0.0 );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Bevel cut
-    float plane_bevel = dot( local_pos, normalize( vec3( 1.0 ) ) ) - ( 0.42 + 0.05 * audioBass );
+    float plane_bevel = dot( local_pos, normalize( vec3( 1.0 ) ) ) - ( 0.42 + 0.05 * audioSwell );
     float lat = max( box_sdf, plane_bevel ) / fDensity;
     // The lattice fills ALL of space; the orbiting camera (r = 3) sat
     // permanently inside a crystal, so every frame was one facet's flat

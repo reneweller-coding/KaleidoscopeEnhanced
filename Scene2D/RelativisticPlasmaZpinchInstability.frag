@@ -115,9 +115,10 @@ void main()
     // m=0 sausage mode (necking along axis where radius squeezes to near zero)
     float sausage_freq = ( sausageP > 0.01 ? sausageP : 8.0 );
     float sausage_necks = sin( uv.y * sausage_freq - t * 2.0 ) * 0.5 + 0.5;
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Plasma pinch core radius
-    float base_r = ( pinchRadiusP > 0.01 ? pinchRadiusP : 0.18 ) * ( 1.0 - 0.3 * audioBass );
+    float base_r = ( pinchRadiusP > 0.01 ? pinchRadiusP : 0.18 ) * ( 1.0 - 0.3 * audioSwell );
     float pinch_r = base_r * ( 0.35 + 0.65 * sausage_necks );
 
     float r = abs( dx );

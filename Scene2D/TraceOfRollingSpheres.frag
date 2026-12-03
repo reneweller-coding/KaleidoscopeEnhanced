@@ -584,7 +584,8 @@ void main()
     vec2  p = screenP();
     float fh = famHue();
     float tracks = floor( 18.0 + 22.0 * clamp( trackP, 0.0, 1.0 ) );
-    float relief = ( 0.25 + 0.35 * clamp( reliefP, 0.0, 1.0 ) ) * ( 0.6 + 0.6 * clamp( audioBass, 0.0, 1.0 ) );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float relief = ( 0.25 + 0.35 * clamp( reliefP, 0.0, 1.0 ) ) * ( 0.6 + 0.6 * clamp( audioSwell, 0.0, 1.0 ) );
     float roll = 0.06 * sceneTime + 0.25 * audioAdvance;
     float drift = 0.02 * sceneTime;
     float glow = 0.7 + 0.6 * clamp( audioSwell, 0.0, 1.0 );

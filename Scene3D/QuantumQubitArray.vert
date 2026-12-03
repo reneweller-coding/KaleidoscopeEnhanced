@@ -56,12 +56,16 @@ void main()
     // Qubit superposition state & Bloch sphere angle theta
     float theta = ( sin( grid_x * 0.4 + time * 2.0 ) * cos( grid_z * 0.4 - audioAdvance * 0.5 ) ) * 0.55;
     float phi = ( grid_uv.x * 3.0 + grid_uv.y * 3.0 + audioPhase );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Gate flip transient on kick
-    float gate_flip = exp( -abs( dist - fract( time * 0.9 ) * 1.4 ) * 6.0 ) * audioKick * 0.8;
+    float gate_flip = exp( -abs( dist - fract( time * 0.9 ) * 1.4 ) * 6.0 )
+                      * smoothstep( 0.0, 0.15, fract( time * 0.9 ) )
+                      * ( 1.0 - smoothstep( 0.85, 1.0, fract( time * 0.9 ) ) ) * audioSwell * 0.8;
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Tower height
-    float height = ( 0.2 + band_val * 1.2 + abs( sin( theta ) ) * 0.5 + gate_flip * 0.6 ) * ( 0.7 + 0.5 * audioBass );
+    float height = ( 0.2 + band_val * 1.2 + abs( sin( theta ) ) * 0.5 + gate_flip * 0.6 ) * ( 0.7 + 0.5 * audioSwell );
 
     // Local qubit cube rotation (Bloch sphere rotation around Y and X)
     vec3  local_p = attrA.xyz;

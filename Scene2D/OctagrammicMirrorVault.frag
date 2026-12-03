@@ -133,9 +133,10 @@ void main()
         // octagram's circumradius, i.e. the dome's aperture.
         float star_scale = ( 0.5 + kf * 0.45 ) * dpth * ( 1.0 + 0.15 * sin( audioSwell * 2.5 + kf ) )
                            * ( 1.0 + 0.32 * audioSubBass );
+        // (03.12.2026: the frame follows the slow swell, V7d)
 
         // Facet fold sharpness
-        float m_sharp = ( 0.7 + 0.3 * sin( t * 0.5 + kf ) + 0.2 * audioFlux ) * fld;
+        float m_sharp = ( 0.7 + 0.3 * sin( t * 0.5 + kf ) + 0.2 * audioSwell ) * fld;
         float d_star = sdOctagram( p, star_scale, m_sharp );
 
         float edge_glow = exp( -abs( d_star ) * ( 25.0 + 12.0 * audioCentroid ) ) * glw;

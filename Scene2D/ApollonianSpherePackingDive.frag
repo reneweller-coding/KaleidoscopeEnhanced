@@ -159,6 +159,7 @@ void main()
     // the `time` term the whole dive was driven by audioAdvance alone, which
     // barely moves on quiet material -- the scene sat frozen on one frame.
     float t = time * 0.30 * spd + audioAdvance * 0.28 * spd;
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Continuous dive trajectory through sphere gaps. `scaleP` sets the packing
     // density via the Soddy radius rather than scaling the camera position:
@@ -167,7 +168,7 @@ void main()
     // barely a third of the frame found any structure.
     // K sets the packing character (1.05..1.30 is the pretty band); sub-bass
     // breathes it very gently -- K shifts sphere sizes, not the camera.
-    float sph_r = ( 1.08 + 0.10 * sc ) * ( 1.0 + 0.02 * audioSubBass );
+    float sph_r = ( 1.08 + 0.10 * sc ) * ( 1.0 + 0.02 * audioSwell );
 
     float dive_prog = t * 0.6;
     // The dive runs along a CELL EDGE of the period-2 lattice, not through

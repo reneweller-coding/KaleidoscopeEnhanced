@@ -101,7 +101,8 @@ void main()
 
     // Alcubierre shaping function: f(r_s) = (tanh(sigma*(r_s + R)) - tanh(sigma*(r_s - R))) / (2*tanh(sigma*R))
     float sigma = 6.0;
-    float r_warp = 0.55 * ( 1.0 + 0.15 * sin( audioSwell * 2.0 ) + 0.1 * audioSubBass );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float r_warp = 0.55 * ( 1.0 + 0.15 * sin( audioSwell * 2.0 ) + 0.1 * audioSwell );
     float f_warp = ( tanh( sigma * ( r + r_warp ) ) - tanh( sigma * ( r - r_warp ) ) )
                    / ( 2.0 * tanh( sigma * r_warp ) );
 

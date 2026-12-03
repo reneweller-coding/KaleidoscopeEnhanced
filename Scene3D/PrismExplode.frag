@@ -52,6 +52,7 @@ uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0
 uniform float     time;          ///< Seconds since this activation, plus a rolled start (see sceneTime).
 
 uniform float audioLevel;     ///< Overall loudness, 0..1.
+uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioBeat;      ///< Beat envelope, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioHigh;      ///< High band level, 0..1.
@@ -157,13 +158,14 @@ void main()
         n = -n;
 
     float hueBase = fract( 0.55 * hueP + 0.08 * sin( audioChromaHue ) );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Cauchy indices for the three channels.  The spread is exaggerated by the
     // preset and by the shard's wedge, because a physically correct 0.005 would
     // be invisible at this scale.
     float spread = ( 0.35 + 1.5 * clamp( dispP, 0.0, 2.0 ) )
                    * ( 0.35 + 0.85 * vWedge )
-                   * ( 0.7 + 0.9 * audioKick + 0.4 * audioSubBass );
+                   * ( 0.7 + 0.9 * audioSwell + 0.4 * audioSwell );
     float A = 1.52;
     float n_r = A + 0.0045 / ( 0.65 * 0.65 );
     float n_g = A + 0.0045 / ( 0.55 * 0.55 );

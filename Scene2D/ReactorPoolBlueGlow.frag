@@ -587,7 +587,8 @@ void main()
     float S = 0.11 + 0.05 * clamp( rodP, 0.0, 1.0 );
     float k = 6.0 + 6.0 * clamp( waveP, 0.0, 1.0 );
     float run = 0.3 * sceneTime + 1.2 * audioAdvance;
-    float amp = 0.004 + 0.01 * mix( clamp( audioSwell, 0.0, 1.0 ), clamp( audioBass, 0.0, 1.0 ), 0.5 );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float amp = 0.004 + 0.01 * mix( clamp( audioSwell, 0.0, 1.0 ), clamp( audioSwell, 0.0, 1.0 ), 0.5 );
     float glow = 0.6 + 0.7 * clamp( audioSwell, 0.0, 1.0 );
     vec3  sf = surface( p, run, amp, k );
     vec2  q = p + sf.xy * 0.9; // the view bent by the surface

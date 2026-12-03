@@ -128,9 +128,10 @@ void main()
     vec3 center_pos = vec3( center_weave.x, center_weave.y, z_rel );
     vec3 radial_dir = vec3( cos( lane_angle ), sin( lane_angle ), 0.0 );
     vec3 tangent_dir = vec3( -sin( lane_angle ), cos( lane_angle ), 0.0 );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Ribbon width & banking
-    float ribbon_width = ( 0.45 * wid ) * ( 1.0 + 0.3 * audioKick );
+    float ribbon_width = ( 0.45 * wid ) * ( 1.0 + 0.3 * audioSwell );
     vec3  world_p = center_pos + radial_dir * radius + tangent_dir * ( side * ribbon_width );
 
     // Camera space

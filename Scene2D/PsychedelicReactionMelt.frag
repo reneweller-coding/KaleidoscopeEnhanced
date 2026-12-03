@@ -146,7 +146,8 @@ void main()
 
     // Liquid dripping/melting downward displacement
     vec2 p_melt = uv;
-    p_melt.y += sin( p_melt.x * 8.0 + t * 2.0 ) * ( 0.15 * mlt + 0.1 * audioSubBass );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    p_melt.y += sin( p_melt.x * 8.0 + t * 2.0 ) * ( 0.15 * mlt + 0.1 * audioSwell );
     p_melt += vec2( sin( p_melt.y * 6.0 - t ), cos( p_melt.x * 6.0 + t ) ) * 0.08;
 
     // Compute Turing morphogenetic field.

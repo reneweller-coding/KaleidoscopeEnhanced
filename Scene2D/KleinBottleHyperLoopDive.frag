@@ -117,11 +117,12 @@ float mapKlein( vec3 p, float t, float rBase, out float uCoord )
     // Figure-8 cross section: r(v) = (rBase + cos(u/2)*sin(v) - sin(u/2)*sin(2v))
     float u_half = a * 0.5 + t * 0.4;
     float v = atan( p.z, r - rBase );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Sub-bass swells the base cross-section, i.e. the neck the camera flies
     // through; only the constant term is scaled so the figure-8 lobes keep
     // their shape and cross_sec_r can never approach 0 (min stays ~0.35).
-    float cross_sec_r = 0.65 * ( 1.0 + 0.3 * audioSubBass ) + 0.25 * cos( u_half ) * sin( v )
+    float cross_sec_r = 0.65 * ( 1.0 + 0.3 * audioSwell ) + 0.25 * cos( u_half ) * sin( v )
                         - 0.25 * sin( u_half ) * sin( 2.0 * v );
     float d = length( vec2( r - rBase, p.z ) ) - cross_sec_r;
 

@@ -137,15 +137,19 @@ float mapFerrofluid( vec3 p, float spk, float visc )
 
     // Rosensweig cone shape
     float local_r = length( local_pos );
-    float spike_height = ( 0.6 + 1.2 * band_energy + 0.8 * audioBass ) * spk;
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float spike_height = ( 0.6 + 1.2 * band_energy + 0.8 * audioSwell ) * spk;
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Kick geyser pulse
-    spike_height += exp( -abs( r - fract( time * 0.7 ) * 4.0 ) * 4.0 ) * audioKick * 1.5;
+    spike_height += exp( -abs( r - fract( time * 0.7 ) * 4.0 ) * 4.0 ) * smoothstep( 0.0, 0.15, fract( time * 0.7 ) )
+                    * ( 1.0 - smoothstep( 0.85, 1.0, fract( time * 0.7 ) ) ) * audioSwell * 1.5;
 
     float cone = exp( -local_r * 5.0 * visc ) * spike_height;
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Fluid base ripples
-    float ripple = sin( r * 8.0 - time * 4.0 ) * 0.06 * ( 0.5 + 0.5 * audioMid );
+    float ripple = sin( r * 8.0 - time * 4.0 ) * 0.06 * ( 0.5 + 0.5 * audioSwell );
 
     float height = cone + ripple - 0.4;
     return p.y - height;

@@ -88,9 +88,10 @@ void main()
     vp.x -= eyeOff;
     gl_Position = projM * vec4( vp.x, vp.y, -vp.z, 1.0 );
     gl_Position.x += eyeOff * 0.045 * gl_Position.w;
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Point sprite size
     // sprite sweep 2026-08-22: measured luma 0.016, area x4.8
     gl_PointSize = PointScale
-                   * ( clamp( ( 39.6 / max( gl_Position.w, 0.4 ) ) * ( 1.0 + audioKick * 1.2 ), 2.0, 64.0 ) );
+                   * ( clamp( ( 39.6 / max( gl_Position.w, 0.4 ) ) * ( 1.0 + audioSwell * 1.2 ), 2.0, 64.0 ) );
 }

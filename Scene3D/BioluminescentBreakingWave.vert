@@ -105,9 +105,10 @@ void main()
     float ripple = sin( x0 * 1.5 + z0 * 0.8 + t * 4.0 ) * 0.15 * ( 1.0 + audioHigh );
 
     vec3 world_p = vec3( x0 + dx, dy + ripple, z0 + dz );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Kick breaker explosion
-    world_p.y += audioKick * 0.8 * crest_profile;
+    world_p.y += audioSwell * 0.8 * crest_profile;
 
     // Camera: low over the near edge and pitched DOWN onto the water.  The
     // old camera sat at 6.5 looking dead level, so the sea was a strip along

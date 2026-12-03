@@ -117,8 +117,9 @@ float sdSphere( vec3 p, float s )
  **/
 float mapSacred( vec3 p, float t, float rBase )
 {
+    // (03.12.2026: the frame follows the slow swell, V7d)
     // Central sphere / Merkaba core
-    float d = sdSphere( p, 0.35 + 0.1 * audioKick );
+    float d = sdSphere( p, 0.35 + 0.1 * audioSwell );
 
     // 6 outer intersecting Flower of Life circles in hexagonal arrangement
     float ring_r = rBase;
@@ -133,9 +134,10 @@ float mapSacred( vec3 p, float t, float rBase )
         float a = float( i ) * 1.04719755; // 60 degrees
         vec3  center = vec3( cos( a ), sin( a ), 0.0 ) * ring_r;
         d = min( d, sdTorus( p - center, vec2( ring_r, tube_r ) ) );
+        // (03.12.2026: the frame follows the slow swell, V7d)
 
         // Spherical node at intersection
-        d = min( d, sdSphere( p - center, 0.08 + 0.03 * audioSubBass ) );
+        d = min( d, sdSphere( p - center, 0.08 + 0.03 * audioSwell ) );
     }
 
     // 3D extrusion along Z: INTERSECT with the slab (keep |z| < 0.25).

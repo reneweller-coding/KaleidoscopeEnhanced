@@ -123,8 +123,9 @@ void main()
         ( is_warp < 0.0 ) ? lane * 1.5 : weave_offset * 1.5 + kick_undulate,
         z_rel );
 
-    vec3  tangent_dir = ( is_warp > 0.0 ) ? vec3( 1.0, 0.0, 0.0 ) : vec3( 0.0, 1.0, 0.0 );
-    float ribbon_width = ( 0.35 * wid ) * ( 1.0 + 0.3 * audioKick );
+    vec3 tangent_dir = ( is_warp > 0.0 ) ? vec3( 1.0, 0.0, 0.0 ) : vec3( 0.0, 1.0, 0.0 );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float ribbon_width = ( 0.35 * wid ) * ( 1.0 + 0.3 * audioSwell );
     vec3  world_p = center_pos + tangent_dir * ( side * ribbon_width );
 
     // Camera space

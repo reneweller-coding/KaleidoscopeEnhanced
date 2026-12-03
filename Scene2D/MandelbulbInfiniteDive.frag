@@ -150,11 +150,12 @@ void main()
     vec3 uu = normalize( cross( ww, vec3( 0.0, 1.0, 0.0 ) ) );
     vec3 vv = cross( uu, ww );
     vec3 rd = normalize( uv.x * uu + uv.y * vv + ( 1.2 + 0.2 * sin( audioSwell ) ) * ww );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Sub-bass swells the bulb itself. Evaluating the DE in a shrunken space
     // and re-multiplying by the same factor keeps the estimator conservative,
     // which a naive "d * k" would not.
-    float bulb_scale = 1.0 + 0.30 * audioSubBass;
+    float bulb_scale = 1.0 + 0.30 * audioSwell;
     float inv_bulb = 1.0 / bulb_scale;
 
     // Raymarching loop

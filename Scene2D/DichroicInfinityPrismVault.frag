@@ -167,9 +167,10 @@ void main()
             uv_sample = fract( cell_p.xy * 2.0 + 0.5 );
         }
     }
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Chromatic RGB dispersion sampling
-    float disp_spread = 0.02 * dsp * ( 1.0 + audioKick * 0.8 );
+    float disp_spread = 0.02 * dsp * ( 1.0 + audioSwell * 0.8 );
     vec3  photo_r = img( fract( st + vec2( disp_spread, 0.0 ) ) );
     vec3  photo_g = img( fract( st ) );
     vec3  photo_b = img( fract( st - vec2( disp_spread, 0.0 ) ) );

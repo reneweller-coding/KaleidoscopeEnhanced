@@ -43,9 +43,10 @@ void main()
     float ridge1 = sin( p.x * 2.0 + sin( p.y * 3.0 ) ) * cos( p.y * 2.0 );
     float ridge2 = sin( p.x * 4.0 - p.y * 4.0 + t ) * 0.4;
     float polyp = sin( p.x * 12.0 ) * cos( p.y * 12.0 ) * 0.15;
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Rhythmic underwater ocean current sea fan sway
-    float sway = sin( grid_uv.x * 6.0 + t * 2.0 ) * 0.3 * ( 0.8 + 0.5 * audioBass );
+    float sway = sin( grid_uv.x * 6.0 + t * 2.0 ) * 0.3 * ( 0.8 + 0.5 * audioSwell );
 
     float height = ( ridge1 + ridge2 + polyp + sway ) * ( 0.8 + 0.4 * audioSwell );
 

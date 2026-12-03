@@ -118,7 +118,8 @@ void main()
     // music (the reported "looks like a still picture" class).
 
     float rMajor = 3.5 * r_mod;
-    float rMinor = 1.15 * ( 1.0 + 0.15 * sin( audioSwell * 2.5 ) + 0.1 * audioSubBass );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float rMinor = 1.15 * ( 1.0 + 0.15 * sin( audioSwell * 2.5 ) + 0.1 * audioSwell );
 
     // Camera ride coordinate inside toroid
     float a_cam = t * 0.7;

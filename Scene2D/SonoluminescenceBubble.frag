@@ -119,7 +119,8 @@ void main()
 
     // Ultrasonic standing wave cycle: expansion -> violent collapse -> rebound
     float cycle = fract( t * 1.5 + audioPhase * 0.5 );
-    float bubble_r = ( 0.28 * sin( cycle * 3.14159 ) + 0.05 ) * cav * ( 1.0 + 0.3 * audioBass );
+    // (03.12.2026: the frame follows the slow swell, V7d)
+    float bubble_r = ( 0.28 * sin( cycle * 3.14159 ) + 0.05 ) * cav * ( 1.0 + 0.3 * audioSwell );
 
     // Instant of maximum collapse and picosecond flash
     float flash_instant = exp( -pow( cycle - 0.95, 2.0 ) * 120.0 ) * ( audioKick * 4.0 + 0.8 );

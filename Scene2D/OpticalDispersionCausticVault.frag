@@ -160,13 +160,14 @@ void main()
     float caustic_b = causticIntensity( uv, t, d_lambda, scale );
 
     vec3 caustic_rgb = vec3( caustic_r, caustic_g, caustic_b ) * ( 0.12 + 0.18 * audioLevel );
+    // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Sample distorted background photo texture on the pool floor. This
     // refraction offset is the only place the water's wave AMPLITUDE is
     // visible, so sub-bass swells it here; scaling the wave trains inside
     // causticIntensity instead would fight the jacobian floor and just dim
     // the caustic web rather than making it heave.
-    vec2 floor_uv = fract( uv * 0.4 + caustic_rgb.xy * ( 0.05 * ( 1.0 + 0.9 * audioSubBass ) ) + 0.5 );
+    vec2 floor_uv = fract( uv * 0.4 + caustic_rgb.xy * ( 0.05 * ( 1.0 + 0.9 * audioSwell ) ) + 0.5 );
     vec3 floor_tex = img( floor_uv );
 
     // Crystal vault ambient palette. This base mix alone sat close to the
