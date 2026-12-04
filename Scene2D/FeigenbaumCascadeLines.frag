@@ -9,7 +9,8 @@
  *  the way to chaos; the surface is filled with vertical strips of photo and the attractor of each strip as a
  *  density of points, and the parameter range wanders through the cascade.
  *
- *  The strips take the photo's colours; the dots are the attractor's values for that strip's parameter.
+ *  The strips take the photo's colours; the dots are the attractor's values for that strip's parameter, and where
+ *  the orbit is chaotic a haze over its band, veined by the images of the critical point.
  *
  *  Audio Reactivity (structure, not only light):
  *    audioSwell   -> the parameter range moves over seconds (the picture sweeps through the cascade)
@@ -89,20 +90,51 @@ void main()
     float r = clamp( cen - 0.5 * w + w * q.x, 2.9, 3.999 );
     float acc = 0.0;
     float sig = 0.006 + 0.01 * ( 1.0 - clamp( sizeP, 0.0, 1.0 ) );
+    // Every point is carried with its sensitivity to the parameter, dx/dr.  Where the orbit is chaotic that grows
+    // without bound: the point lands elsewhere for every small change of r -- in every frame as the range wanders, and
+    // from one pixel column to the next.  Such points are left out and shown as what they average to: a haze over the
+    // chaotic band, veined by the images of the critical point, which stay smooth in r (since 04.12.2026: drawn as
+    // points, the band was a new scatter every frame -- shimmer 1.04 with 14 points an orbit, 1.08 with 48, on the
+    // catalogue bench with the event piece).
+    float kept = 0.0;
     for ( int o = 0; o < 3; ++o )
     {
         float x = 0.21 + 0.3 * float( o );
+        float dx = 0.0;
         for ( int i = 0; i < 60; ++i )
+        {
+            dx = clamp( x * ( 1.0 - x ) + r * ( 1.0 - 2.0 * x ) * dx, -1e8, 1e8 );
             x = r * x * ( 1.0 - x );
-        // 48 points of each orbit, each a third as bright (since 04.12.2026: with 14 the chaotic band was a few dozen
-        // dots per column that the drifting window scattered anew every frame -- the shimmer measure 1.04 on the
-        // catalogue bench; denser, the band reads as its density)
+        }
         for ( int i = 0; i < 48; ++i )
         {
+            dx = clamp( x * ( 1.0 - x ) + r * ( 1.0 - 2.0 * x ) * dx, -1e8, 1e8 );
             x = r * x * ( 1.0 - x );
-            float d = ( q.y * 1.0 - ( 0.08 + 0.84 * x ) ) / sig;
-            acc += exp( -d * d ) * ( 14.0 / 48.0 );
+            float k = 1.0 - smoothstep( 20.0, 100.0, abs( dx ) );
+            float d = ( q.y - ( 0.08 + 0.84 * x ) ) / sig;
+            acc += exp( -d * d ) * ( 14.0 / 48.0 ) * k;
+            kept += k;
         }
+    }
+    float chaos = 1.0 - kept / 144.0;
+    // the band the chaotic orbit fills: between the first two images of the critical point, r/4 and f(r/4); lit as
+    // the 144 points spread evenly over it would light it on average
+    float x1 = 0.25 * r;
+    float x2 = r * x1 * ( 1.0 - x1 );
+    float y_lo = 0.08 + 0.84 * x2;
+    float y_hi = 0.08 + 0.84 * x1;
+    float band = smoothstep( y_lo - 1.5 * sig, y_lo + 1.5 * sig, q.y )
+                 * ( 1.0 - smoothstep( y_hi - 1.5 * sig, y_hi + 1.5 * sig, q.y ) );
+    acc += chaos * band * 74.4 * sig / max( y_hi - y_lo, 0.05 );
+    // its veins: the further images of the critical point, each as long as it is smooth in r
+    float xc = 0.5;
+    float dc = 0.0;
+    for ( int i = 0; i < 12; ++i )
+    {
+        dc = clamp( xc * ( 1.0 - xc ) + r * ( 1.0 - 2.0 * xc ) * dc, -1e8, 1e8 );
+        xc = r * xc * ( 1.0 - xc );
+        float d = ( q.y - ( 0.08 + 0.84 * xc ) ) / sig;
+        acc += exp( -d * d ) * 0.6 * chaos * ( 1.0 - smoothstep( 20.0, 100.0, abs( dc ) ) );
     }
     vec2  p = vec2( ( q.x - 0.5 ) * resolution.x / resolution.y, q.y - 0.5 );
     vec3  c = imgLod( vec2( q.x, q.y ) * 0.85 + 0.075, 0.8 );

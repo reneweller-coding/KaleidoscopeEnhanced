@@ -11,7 +11,7 @@
  *
  *  Audio Reactivity:
  *    audioAdvance -> surges the branch unfolding & growth on top of a steady base growth
- *    audioKick    -> flashes electric branch tip discharges & shoots lightning arcs
+ *    audioKick    -> lifts the electric filaments and branch tip discharges (by at most 40 %)
  *    audioCentroid-> sharpens the branch/gap falloff (finer tendrils)
  *    audioSubBass -> expands branch trunk thickness breathing
  *    audioLevel   -> plasma in the water between the colonies
@@ -225,9 +225,11 @@ void main()
     // Electric filaments and discharge tips ride ON TOP of that, tightly
     // localised. Both caps are applied to the TINTED vec3 (house rule) and
     // sized so the brightest channel peaks at 0.76 -- clipHi stays 0.000.
-    vec3 electric_tint = min( vec3( 1.1, 1.4, 1.8 ) * core * glw * ( 0.28 + 1.6 * audioKick ),
+    // The kick lifts both by at most 40 % of their own base (04.12.2026: 1.6 on a base of 0.28 lit the filaments
+    // six-fold, and the first kick after a break stood on the bench as a jump of 13.5 in an otherwise dark frame).
+    vec3 electric_tint = min( vec3( 1.1, 1.4, 1.8 ) * core * glw * ( 0.36 + 0.14 * audioKick ),
                               vec3( 0.46, 0.59, 0.76 ) );
-    vec3 tip_discharge = min( vec3( 1.5, 0.8, 1.6 ) * ( tip_glow * 0.12 ) * ( 0.9 + 2.0 * audioKick ),
+    vec3 tip_discharge = min( vec3( 1.5, 0.8, 1.6 ) * ( tip_glow * 0.12 ) * ( 1.1 + 0.44 * audioKick ),
                               vec3( 0.48, 0.26, 0.51 ) );
     col += electric_tint + tip_discharge;
 

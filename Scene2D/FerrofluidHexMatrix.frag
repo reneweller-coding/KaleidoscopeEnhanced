@@ -233,8 +233,11 @@ void main()
 
         float diff1 = max( dot( n, l1 ), 0.0 );
         float diff2 = max( dot( n, l2 ), 0.0 );
-        float spec1 = pow( max( dot( reflect( -l1, n ), -rd ), 0.0 ), 48.0 );
-        float spec2 = pow( max( dot( reflect( -l2, n ), -rd ), 0.0 ), 32.0 );
+        // (broader highlights since the evening of 04.12.2026, 48 and 32 until then: on the steep spikes the narrow
+        // ones lit and went out within a frame or two as the camera circled -- 12 tile frames in 22 s on the catalogue
+        // bench)
+        float spec1 = pow( max( dot( reflect( -l1, n ), -rd ), 0.0 ), 24.0 );
+        float spec2 = pow( max( dot( reflect( -l2, n ), -rd ), 0.0 ), 16.0 );
         float fresnel = pow( 1.0 - max( dot( -rd, n ), 0.0 ), 4.0 );
 
         // Oily rainbow thin-film sheen
@@ -247,7 +250,8 @@ void main()
         // Jet-black ferrofluid base color with specular glints
         vec3 fluid_base = vec3( 0.04, 0.04, 0.05 ) + photo_ref * 0.15;
         col = fluid_base * ( diff1 * 0.5 + diff2 * 0.3 + 0.2 );
-        col += ( vec3( 1.0 ) * spec1 + vec3( 0.7, 0.9, 1.0 ) * spec2 ) * ( 0.8 + 0.5 * audioHigh );
+        col += ( vec3( 1.0 ) * spec1 + vec3( 0.7, 0.9, 1.0 ) * spec2 ) * ( 0.8 + 0.32 * audioHigh ); // (0.5 until
+                                                                                                     // 04.12.2026)
         col += oil_sheen * fresnel * ( 0.6 + 0.8 * audioLevel );
 
         // Glow on spike crests
