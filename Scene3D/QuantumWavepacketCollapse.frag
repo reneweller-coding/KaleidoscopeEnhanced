@@ -121,7 +121,7 @@ void main()
 
     // Probability density intensity modulation (kick gain kept moderate for
     // the same reason: the old *2.5 burned the whole cloud to white).
-    vec3 col = phase_color * ( 0.30 + 0.55 * vProb ) * ( 1.0 + audioKick * 1.1 ) * glw;
+    vec3 col = phase_color * ( 0.30 + 0.55 * vProb ) * ( 1.0 + audioKick * 0.4 ) * glw; // (1.1 until 04.12.2026)
 
     if ( hue > 0.001 )
         col = hueRot( col, hue );

@@ -126,7 +126,7 @@ void main()
     // Laser read pulse illumination
     // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
     // catalogue bench)
-    vec3 laser_col = vec3( 0.0, 1.0, 0.8 ) * vReadLaser * lsr * ( 1.0 + audioKick * 1.2 );
+    vec3 laser_col = vec3( 0.0, 1.0, 0.8 ) * vReadLaser * lsr * ( 1.0 + audioKick * 0.4 ); // (1.2 until 04.12.2026)
 
     // Combine wafer appearance
     vec3 col = mix( photo, irid, 0.35 ) * ( 0.8 + 0.4 * audioSwell );

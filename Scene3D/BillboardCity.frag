@@ -71,8 +71,10 @@ void main()
     vec3 col = img( uv );
 
     // The board's spectrum band lights the screen; some boards flicker.
-    float flicker = 0.9 + 0.1 * sin( time * ( 20.0 + vSeed.w * 40.0 ) );
-    col *= ( 0.45 + 1.5 * vBand ) * flicker;
+    // (a slow shimmer since 04.12.2026: at 20 to 60 radians a second the boards flickered at three to ten hertz, which
+    // thirty frames a second only alias; the band from 0.7 of the light, not 0.45)
+    float flicker = 0.95 + 0.05 * sin( time * ( 1.5 + vSeed.w * 3.0 ) );
+    col *= ( 0.7 + 0.7 * vBand ) * flicker;
 
     // Neon border in the board's own hue.
     vec2  b = min( vUV, 1.0 - vUV );

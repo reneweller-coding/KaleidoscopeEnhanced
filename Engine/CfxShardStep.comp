@@ -86,16 +86,22 @@ void main()
     vec4 B = sb[id];
 
     // Spring home + gravity while away.
-    vec2 off = A.xy;
-    vec2 vel = B.xy;
-    vel += ( -off * springK - vec2( 0.0, gravity * min( length( off ) * 6.0, 1.0 ) ) ) * dt;
+    // The spring's step is a small unit of time, h, not the host's 0.9 a frame: with a spring of 2.2 that swung
+    // every shard to the other side of home every two or three frames, a quarter of the frame each way -- the
+    // picture was a field of blinking pieces (71 frames of a blinking tile on the catalogue bench with the event
+    // piece, 04.12.2026).  Now a burst sends the shards out over half a second and the spring brings them home
+    // over about one and a half; the rotation settles in a quarter of a second instead of being undone each frame.
+    float h = dt * 0.06;
+    vec2  off = A.xy;
+    vec2  vel = B.xy;
+    vel += ( -off * springK - vec2( 0.0, gravity * min( length( off ) * 6.0, 1.0 ) ) ) * h;
     vel *= damp;
-    off += vel * dt;
+    off += vel * h;
 
-    float rot = A.z + B.z * dt;
+    float rot = A.z + B.z * h;
     B.z *= damp;
     // Rotation settles back to square as the shard comes home.
-    rot = mix( rot, 0.0, clamp( dt * springK * 0.5, 0.0, 1.0 ) );
+    rot = mix( rot, 0.0, clamp( h * springK * 0.5, 0.0, 1.0 ) );
 
     sa[id] = vec4( off, rot, 0.0 );
     sb[id] = vec4( vel, B.z, B.w );

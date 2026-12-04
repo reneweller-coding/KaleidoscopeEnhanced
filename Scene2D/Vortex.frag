@@ -12,7 +12,7 @@
  *  A kaleidoscopic raymarched vortex/tunnel.  Reconstructed from the code-golfed
  *  original and adapted to our engine: image-forward (the picture colours the
  *  vortex + drifts as a faint nebula), audio-reactive & jump-free (forward travel
- *  via audioAdvance, spin via audioPhase; beats brighten; centroid/valence grade).
+ *  via audioAdvance, spin via audioPhase; beats brighten; valence grades).
  *
  *  @author kishimisu (the original shader, CC BY-NC-SA 4.0), René Weller (adaptation)
  */
@@ -30,9 +30,7 @@ uniform float audioPhase;    ///< Rotation phase driven by the music (integrated
 uniform float audioBeat;     ///< Beat envelope, 0..1.
 uniform float audioOnset;    ///< Onset envelope (any instrument), 0..1.
 uniform float audioLevel;    ///< Overall loudness, 0..1.
-uniform float audioCentroid; ///< Spectral centroid (brightness of the sound), 0..1.
 uniform float audioValence;  ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioSwell;    ///< slow loudness swell -> tunnel cells breathe
 uniform float audioBarPhase; ///< 0..1 per bar -> gentle per-bar hue sweep
 
 // Per-activation variety (re-rolled each activation; 0 = default):
@@ -124,8 +122,11 @@ void main()
     float trav_v = ( travP <= 0.01 ) ? 1.0 : travP;
     float curve_v = ( curveP <= 0.001 ) ? 0.09 : curveP;
     float seg = 3.14159265 / float( ( sectorsP >= 2 ) ? sectorsP : 10 );
-    // Repeat cell length breathes gently with the slow swell (loudness -> size).
-    float cell_l = 0.2 * ( 1.0 + 0.08 * audioSwell );
+    // Repeat cell length.
+    // (a fixed cell since 04.12.2026: scaled by the swell, the lattice of dots moved its far cells by whole cells for
+    // a small change -- the dots at the frame's rim blinked, 44 tile frames on the catalogue bench with the event
+    // piece)
+    float cell_l = 0.2;
     float adv = ( time + audioAdvance * 2.0 ) * trav_v; // forward scroll (jump-free)
     vec4  O = vec4( 0.0 );
     float t = 0.1, x = 0.0;
@@ -151,7 +152,9 @@ void main()
     col *= 1.0 + 0.2 * audioBeat + 0.12 * audioOnset;
 
     // Mood grade.
-    col *= mix( vec3( 0.70, 0.85, 1.25 ), vec3( 1.30, 1.05, 0.70 ), audioCentroid );
+    // (warm or cool by the valence, which moves over seconds; on the centroid the whole frame changed its tint from
+    // frame to frame -- 04.12.2026)
+    col *= mix( vec3( 0.70, 0.85, 1.25 ), vec3( 1.30, 1.05, 0.70 ), clamp( audioValence, 0.0, 1.0 ) );
     float lum = dot( col, vec3( 0.299, 0.587, 0.114 ) );
     col = mix( vec3( lum ), col, 0.6 + 0.6 * audioValence );
 

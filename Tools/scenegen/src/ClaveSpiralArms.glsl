@@ -24,12 +24,15 @@ void main()
     float step16 = rhyBar() * 16.0;
     float hit = (arm < 0.5 || (arm > 2.5 && arm < 3.5) || (arm > 5.5 && arm < 6.5) || (arm > 9.5 && arm < 10.5) || (arm > 11.5 && arm < 12.5)) ? 1.0 : 0.0;
     float dl = mod(step16 - arm - 0.5 + 8.0, 16.0) - 8.0;
-    float glow = exp(-max(dl, 0.0) * 0.5 + min(dl, 0.0) * 2.5);
-    float wid = 0.3 + 0.2 * clamp(audioSwell, 0.0, 1.0) + 0.25 * glow * hit;
+    // The arm's hit comes up over about a step, not a third of one, and lights its arm by 40 %, zooming its photo by a
+    // quarter: rising at 2.5 a step, an arm went to two and a half times its light and twice its zoom within three
+    // or four frames (40 frames of a blinking tile on the catalogue bench with the event piece, 04.12.2026).
+    float glow = exp(-max(dl, 0.0) * 0.5 + min(dl, 0.0) * 1.0);
+    float wid = 0.3 + 0.2 * clamp(audioSwell, 0.0, 1.0) + 0.1 * glow * hit;
     float body = smoothstep(wid, wid - 0.08, abs(f - 0.5));
-    float zoom = 0.7 + 0.8 * glow;
+    float zoom = 0.8 + 0.25 * glow;
     vec3 c = imgLod(p * 0.8 * zoom + 0.5 + vec2(0.05 * sin(arm), 0.05 * cos(1.7 * arm)), 0.6);
     vec3 ghost = imgLod(p * 0.8 + 0.5, 1.5) * 0.4;
-    vec3 col = mix(ghost * mix(0.5, 1.2, body), c * (0.65 + 1.0 * glow), body * hit);
+    vec3 col = mix(ghost * mix(0.5, 1.2, body), c * (0.85 + 0.35 * glow), body * hit);
     finish(col * 1.1);
 }

@@ -78,7 +78,10 @@ void main()
     vec3 pos = wafer_center + local_pos;
 
     // Read laser scanning beam on audio kicks & mid frequencies
-    float laser_hit = exp( -abs( height - sin( time * 3.0 ) * 2.0 ) * 4.0 ) * ( 0.8 + audioMid * 1.2 );
+    // (at 1.2 radians a second and twice as wide since 04.12.2026, the mid at 40 %: the narrow band ran up and down at
+    // six units a second and lit the rings it passed to twice their light within a frame or two -- 39 frames of a
+    // blinking tile on the catalogue bench with the event piece)
+    float laser_hit = exp( -abs( height - sin( time * 1.2 ) * 2.0 ) * 2.0 ) * ( 0.9 + audioMid * 0.36 );
 
     vPos = pos;
     vUV = attrA.xy;

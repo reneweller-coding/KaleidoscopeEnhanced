@@ -18,7 +18,7 @@
  */
 out vec4 fragColor; ///< The pixel's colour (output).
 
-in vec4  vCol;    ///< Colour (from the vertex stage).
+in vec4  vCol;    ///< Colour (from the vertex stage); alpha: the ribbon's fade before the eye.
 in float vSide;   ///< Which side of a strip (from the vertex stage).
 in float vLength; ///< Length (from the vertex stage).
 
@@ -33,6 +33,6 @@ void main()
     float center_line = smoothstep( 0.12, 0.0, abs( vSide ) ) * step( 0.35, fract( vLength * 120.0 ) );
     glow += center_line * 2.0;
 
-    vec3 col = vCol.rgb * glow;
+    vec3 col = vCol.rgb * glow * vCol.a;
     fragColor = vec4( col, 1.0 );
 }

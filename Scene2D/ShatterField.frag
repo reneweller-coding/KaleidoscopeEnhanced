@@ -15,7 +15,7 @@
  *  rim-light glow there, tinted by imgPalette (a rotating sample arc over the
  *  live photo, itself driven by audioChromaHue/audioAdvance and saturated by
  *  audioValence). That rim glow is scaled by glowP and pulses with audioKick,
- *  sparkles white with audioHigh, flashes fully on audioDrop, and the whole
+ *  sparkles white with audioHighSlow, flashes on audioDropSlow, and the whole
  *  frame brightens with audioBeat. voidP darkens the gaps between shards.
  *
  *  @author René Weller
@@ -34,8 +34,8 @@ uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioBeat;      ///< Beat envelope, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioDrop;      ///< Drop envelope: high after a detected drop, decaying.
-uniform float audioHigh;      ///< High band level, 0..1.
+uniform float audioDropSlow;  ///< The drop envelope through two more stages: rises over half a second, 0..1.
+uniform float audioHighSlow;  ///< The high band over about a second, 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 
 uniform float     glowP;        ///< Glow / afterglow knob, 0..1.
@@ -111,11 +111,12 @@ void main()
 
     vec3 tint = imgPalette( 0.0 ) * 1.35;
     // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
-    col += tint * edge * ( 0.35 + 0.9 * glowP ) * ( 0.6 + 0.64 * audioKick );
-    col += vec3( 0.9, 0.95, 1.0 ) * edge * audioHigh * 0.5;
+    // (the kick at 40 % of the rims' own light and the treble slowed since 04.12.2026)
+    col += tint * edge * ( 0.35 + 0.9 * glowP ) * ( 0.85 + 0.34 * audioKick );
+    col += vec3( 0.9, 0.95, 1.0 ) * edge * audioHighSlow * 0.5;
 
     // A drop flashes the whole break pattern.
-    col += tint * edge * audioDrop * 1.2;
+    col += tint * edge * audioDropSlow * 0.5; // (the drop itself at 1.2 until 04.12.2026)
 
     col *= 1.0 + 0.15 * audioBeat;
     col = col / ( 1.0 + col * 0.28 );

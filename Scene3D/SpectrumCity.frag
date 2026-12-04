@@ -126,6 +126,11 @@ void main()
     vec3 wall = mix( vec3( 0.030, 0.033, 0.042 ), vec3( 0.070, 0.068, 0.075 ), vLot );
     vec3 col = wall * ( 0.35 + 0.45 * max( n.y, 0.0 ) );
 
+    // The windows' footprint in cells a pixel, taken before the branch (fwidth() inside it reads across faces): where
+    // a window is only a few pixels, the panes fade to their mean -- the far facades shimmered as the eye flew past
+    // (04.12.2026).
+    float fw_cell = max( fwidth( vFaceU / 1.15 ), fwidth( vUp / 1.6 ) );
+
     if ( n.y < 0.5 )
     {
         // ---- windows ----
@@ -138,26 +143,35 @@ void main()
         // Frame around each pane.
         float pane = step( 0.12, f.x ) * step( f.x, 0.88 )
                      * step( 0.16, f.y ) * step( f.y, 0.84 );
+        pane = mix( pane, 0.5, smoothstep( 0.2, 0.5, fw_cell ) );
 
         // Which windows are lit at all: a stable per-window draw, biased by the
         // band energy of the building, so a loud band lights up its tower.
         float r = hash1( idx + vec2( vLot * 91.0, vLot * 37.0 ) );
-        float lit = step( r, 0.34 + 0.5 * vEnergy * ( 0.5 + 0.9 * glowP ) );
+        // (each window fades over a margin of the energy: switched by step(), a loud band put rows of windows on and
+        // off within a frame -- 53 frames of a blinking tile on the catalogue bench with the event piece, 04.12.2026)
+        float lit_p = 0.34 + 0.5 * vEnergy * ( 0.5 + 0.9 * glowP );
+        float lit = smoothstep( r - 0.06, r + 0.06, lit_p );
+        // where a window is only a few pixels, the lit and dark windows -- a random draw per window -- fade to their
+        // share, and the slow flicker to its mean: drawn one by one there they crawled as the eye flew past (shimmer
+        // 1.19 on the bench, 04.12.2026)
+        float far_w = smoothstep( 0.2, 0.5, fw_cell );
+        lit = mix( lit, clamp( lit_p, 0.0, 1.0 ), far_w );
 
         // A few flicker slowly; a city with perfectly static windows is dead.
-        float flick = 0.75 + 0.25 * sin( time * ( 0.7 + 3.0 * r ) + r * 41.0 );
+        float flick = 0.75 + 0.25 * sin( time * ( 0.7 + 3.0 * r ) + r * 41.0 ) * ( 1.0 - far_w );
 
         float hue = fract( 0.09 + 0.16 * hash1( idx * 1.7 + vLot )
                            + 0.06 * sin( audioChromaHue ) );
         vec3  warm = mix( vec3( 1.0, 0.82, 0.45 ), hue2rgb( hue ), 0.35 );
 
         col += warm * pane * lit * flick * ( 0.9 + 1.6 * glowP )
-               * ( 0.7 + 0.6 * audioLevel );
+               * ( 0.85 + 0.3 * audioLevel ); // (0.7 + 0.6 until 04.12.2026)
 
         // Kick runs a bright band UP the towers.
         float sweep = fract( vUp * 0.045 - time * 0.35 );
         col += warm * pane * pow( max( 1.0 - abs( sweep - 0.5 ) * 6.0, 0.0 ), 3.0 )
-               * audioKick * 1.3;
+               * audioKick * 0.4; // (1.3 until 04.12.2026: the windows it passed at twice their light)
     }
     else
     {

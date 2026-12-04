@@ -75,7 +75,9 @@ void main()
     pcg( rs );
 
     float a = rnd( rs ) * 6.2831853;
-    float sp = burst * ( 0.35 + 0.9 * rnd( rs ) );
+    // (at 60 % of the former speed since 04.12.2026: with the spring's new step a shard moves at most about its own
+    // size a frame)
+    float sp = 0.6 * burst * ( 0.35 + 0.9 * rnd( rs ) );
     float w = ( rnd( rs ) - 0.5 ) * burst * 5.0;
     float sd = rnd( rs );
 

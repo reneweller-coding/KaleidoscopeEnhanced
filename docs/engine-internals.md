@@ -15740,3 +15740,26 @@ five units now); its hue turn read the frame's brightness, so every pulse of lig
 up to a radian (the photo's brightness now), and its level, beat and centroid lights are calmed: 85 to none.
 RubatoStretchTunnel's nearest section fades from a depth of one: 83 (before the rings were blurred) to 16.  The
 count of a single run varies with where the run's window falls in the piece (RaymarchTunnel unchanged: 7, then 12).
+
+**Tiles, the list from the top** (`EvTiles4` to `EvTiles7`).  ShatterField's shards were stepped by the host's 0.9
+a frame against a spring of 2.2: every shard swung to the other side of home every two or three frames, a quarter of
+the frame each way, and the rotation was undone each frame (`Engine/CfxShardStep.comp` takes a small unit of time
+now, the burst at 60 %): 71 tile frames to none.  CyclicAutomatonSpirals ran 120 steps a second, four cells a frame
+under sharp bands (60 now, softer bands), and its pace skipped steps at random, so a frame took none, one or two and
+the picture stood and lurched in turn -- eleven jumps on the first look (skipped evenly now): 75 to none.
+HallThrusterSpokes' rings and spokes, faded only at the eye, swept the corners (faded from a depth of 1.8): 55 to
+none.  BillboardCity's screens followed the fast bands and flickered at three to ten hertz (slowed bands, a slow
+shimmer): 57 to none.  MeshMetronomes' weights lit for two or three frames at each end of the swing
+(`pow( |swing|, 14 )`; the fourth power now, the kick at 40 %): 56 to none.  ClaveSpiralArms' hit arms went to two
+and a half times their light and twice their zoom within three frames: 40 to none.  HolographicMemoryCore's read
+laser ran up and down at six units a second (slower, wider): 39 to none.  QuantumWavepacketCollapse drew the whole
+cloud together on the kick -- a shape on a fast value (the slowed bass, half as far): 37 to none.
+CyberRibbonHighway's ribbons come in before the eye as the fiberoptic loom's do: 46 to 8-13.  Vortex's lattice no
+longer scales with the swell, its tint no longer follows the centroid: 44 to 4.  TachyonCommRelay's ring faces lit
+by a threshold on their facing, and its pattern was projected by the world normal, so a turning face changed its
+pattern in one frame (faded by the facing, the pattern on the part's own coordinates): 47 to 27-35.
+PulsarMagnetosphereJets' beam turns slower and is wider, the kick at 40 %: 44 to 17, then 46 with the same shader.
+SpectrumCity's windows switched by a threshold of the band, its towers rose with the kick, its near towers followed
+every row of the spectrogram, and its far windows aliased: smoothed, averaged and faded where a window is a few
+pixels -- 53 to 32-56 and a shimmer of 1.17, not repaired.  One run's count of tiles depends on where its window
+falls in the piece: a scene unchanged between two runs went from 17 to 46.

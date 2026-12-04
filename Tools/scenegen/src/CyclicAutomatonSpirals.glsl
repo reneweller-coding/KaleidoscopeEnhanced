@@ -17,7 +17,7 @@
  * bandP (how sharp the wave bands are), hueP.
 //@params ruleP scaleP bandP
 //@audio audioSwell audioOnset audioKick audioSectionId
-//@state 480 270 120
+//@state 480 270 60
 //@body
 const float TAU = 6.2831853;
 
@@ -87,7 +87,12 @@ vec4 stateStep()
     if (stateFrame < 0.5) return encode(floor(hash21(vec2(ip) + 17.3) * n), n, 0.0);
     vec4 c = texelFetch(texState, ip, 0);
     // pace: in quiet music whole steps are skipped (every cell alike, so the spirals stay coherent)
-    if (hash11(stateFrame * 0.7313 + 0.17) > 0.45 + 0.55 * clamp(audioSwell, 0.0, 1.0)) return c;
+    // -- evenly, at the pace's share of the steps.  (Skipped at random until 04.12.2026: at 60 steps a second a frame
+    // took none, one or two of them, and the picture stood and lurched in turn -- eleven jumps on the bench with the
+    // event piece.  And 60 steps a second, not 120: the fronts moved four cells a frame under sharp bands, 75 frames
+    // of a blinking tile on the catalogue bench.)
+    float pace = 0.45 + 0.55 * clamp(audioSwell, 0.0, 1.0);
+    if (floor(stateFrame * pace) == floor((stateFrame - 1.0) * pace)) return c;
     float s = cellState(c, n);
     float nxt = mod(s + 1.0, n);
     int reach = int(r.x);
@@ -120,11 +125,11 @@ void main()
     float ph = fract(atan(c.g, c.r) / TAU);
     float mag = length(c.rg);                                  // < 1 where cells of different states blend
     // the phase as light bands (a wave front is the bright edge of each band) and a ring through the photo
-    float sharp = 1.5 + 6.0 * clamp(bandP, 0.0, 1.0);
+    float sharp = 1.5 + 3.0 * clamp(bandP, 0.0, 1.0);   // (up to 7.5 until 04.12.2026)
     float band = pow(0.5 + 0.5 * cos(TAU * ph), sharp);
     vec3 base = imgPalette(ph * 0.5 + 0.02 * audioPhase);
     vec3 under = imgLod(uv * 1.4 + 0.08 * vec2(cos(TAU * ph), sin(TAU * ph)), 1.5);
     vec3 col = mix(under, base, 0.45) * (0.25 + 1.1 * band) * (0.6 + 0.4 * smoothstep(0.2, 0.9, mag));
-    col += base * c.b * band * (0.2 + 0.6 * clamp(audioKick, 0.0, 1.0));
+    col += base * c.b * band * (0.5 + 0.2 * clamp(audioKick, 0.0, 1.0));   // (0.2 + 0.6 until 04.12.2026)
     finish(col);
 }

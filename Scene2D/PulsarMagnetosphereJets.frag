@@ -129,7 +129,10 @@ void main()
     float a = atan( uv.y, uv.x );
 
     // Pulsar rotation angle
-    float rot_angle = time * 3.0 * spn + audioAdvance * 0.8;
+    // (two radians a second, not three, and the beam twice as wide -- 12th power, not 24th: the narrow beam swept
+    // over a tile in two or three frames, and with the kick at 2.4 times it blinked there; 44 tile frames on the
+    // catalogue bench with the event piece, 04.12.2026)
+    float rot_angle = time * 2.0 * spn + audioAdvance * 0.8;
 
     // Relativistic polar lighthouse beam (sweeping across screen)
     vec2 beam_dir1 = vec2( cos( rot_angle ), sin( rot_angle ) );
@@ -139,7 +142,7 @@ void main()
     float dot2 = max( dot( normalize( uv ), beam_dir2 ), 0.0 );
     // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
     // catalogue bench)
-    float beam_pass = pow( max( dot1, dot2 ), 24.0 ) * bm * ( 1.0 + audioKick * 1.4 );
+    float beam_pass = pow( max( dot1, dot2 ), 12.0 ) * bm * ( 1.0 + audioKick * 0.4 );
 
     vec3 beam_col = imgPalette( 0.25 * beam_pass ) * 1.4 * beam_pass * 3.0;
 
@@ -153,7 +156,7 @@ void main()
     float core_dist = length( uv );
     // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
     // catalogue bench)
-    float core_glow = ( 0.008 / ( core_dist * core_dist + 0.001 ) ) * ( 1.0 + audioKick * 0.8 );
+    float core_glow = ( 0.008 / ( core_dist * core_dist + 0.001 ) ) * ( 1.0 + audioKick * 0.4 );
     vec3  core_col = vec3( 1.0, 1.0, 1.0 ) * core_glow;
 
     // Warped background photo

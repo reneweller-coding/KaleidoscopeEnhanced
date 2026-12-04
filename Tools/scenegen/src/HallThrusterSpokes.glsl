@@ -38,9 +38,13 @@ void main()
         float R = 0.55 / dz;
         float band = exp(-pow((r - R) / (wr / dz), 2.0));
         if (band < 0.001) continue;
-        float th = atan(d.y, d.x) - spin * (0.6 + 0.4 / dz) - 0.7 * k;
+        float th = atan(d.y, d.x) - spin * (0.6 + 0.4 / max(dz, 1.0)) - 0.7 * k;
         float spokes = (1.0 - m) * pow(0.5 + 0.5 * cos(nA * th), 4.0) + m * pow(0.5 + 0.5 * cos(nB * th), 4.0);
-        float fade = smoothstep(0.0, 0.6, dz) * smoothstep(30.0 * sp, 26.0 * sp, dz) * exp(-0.08 * dz);
+        // A ring goes before it reaches the frame's rim: there it grew by a tenth of the frame a frame and its
+        // spokes, spun faster the nearer the ring, swept the corners (55 frames of a blinking tile on the catalogue
+        // bench with the event piece, 04.12.2026).  Faded out from a depth of 1.8 to 0.7 now, not to 0, and the
+        // spin no longer grows nearer than a depth of one.
+        float fade = smoothstep(0.7, 1.8, dz) * smoothstep(30.0 * sp, 26.0 * sp, dz) * exp(-0.08 * dz);
         col += famLight(fh, 0.35 + 0.3 * fract(k * 0.17), 0.3 + 0.5 * spokes) * band * (0.25 + 1.3 * spokes) * fade * glow;
     }
     finish(famExpose(col, 1.40, 1.00, 0.00, fh));

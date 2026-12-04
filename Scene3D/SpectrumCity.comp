@@ -14,7 +14,7 @@
  *  a time offset into the scrolling spectrogram ring (sampled from
  *  texSpectro at spectroHead, which advances continuously so the skyline
  *  flows toward the camera), and the sampled band energy sets the tower's
- *  height (scaled by heightP, punched by audioKick). densityP and avenueP
+ *  height (scaled by heightP). densityP and avenueP
  *  gate which lots are built on and how wide the central corridor is, and
  *  sceneSeed reseeds the per-lot hash so each activation gets a different
  *  layout. The emitted vertices are consumed by an indirect draw and shaded
@@ -60,7 +60,6 @@ uniform float sceneSeed;    ///< A random number fixed per activation.
 uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                             ///< backwards).
 uniform float audioLevel;   ///< Overall loudness, 0..1.
-uniform float audioKick;    ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioSubBass; ///< Sub-bass band level, 0..1.
 
 uniform sampler2D texSpectro;  ///< Spectrogram ring: band energies (x) over time (y).
@@ -178,12 +177,22 @@ void main()
     // side by a fraction of a bar keeps the structure and kills the symmetry.
     float t = spectroHead - ( float( j ) / float( Rows ) ) * AgeSpan
               - ( ( cx > 0.0 ) ? 0.045 : 0.0 );
-    float e = texture( texSpectro, vec2( freq, fract( t ) ) ).r;
+    // Near the eye a lot's height is the rows averaged over a short span of time, the taps reaching back only (ahead
+    // of the newest row the ring holds its oldest): a loud row stood a near tower up and down again within a frame
+    // or two, a block at the frame's lower edge (56 frames of a blinking tile on the bench with the event piece,
+    // 04.12.2026).  Farther on, a row is built as it was.
+    float span = 0.012 * ( 1.0 - smoothstep( 0.0, 0.3, float( j ) / float( Rows ) ) );
+    float e = ( texture( texSpectro, vec2( freq, fract( t ) ) ).r
+                + 2.0 * texture( texSpectro, vec2( freq, fract( t - span ) ) ).r
+                + 3.0 * texture( texSpectro, vec2( freq, fract( t - 2.0 * span ) ) ).r
+                + 2.0 * texture( texSpectro, vec2( freq, fract( t - 3.0 * span ) ) ).r
+                + texture( texSpectro, vec2( freq, fract( t - 4.0 * span ) ) ).r )
+              / 9.0;
     e *= smoothstep( 0.0, 0.12, spectroFill );
 
     float base = 2.0 + 9.0 * h2r; // every city has a low-rise floor
     float h = base + e * heightP * 46.0 * ( 0.55 + 0.75 * h2r );
-    h *= 1.0 + 0.10 * audioKick;
+    // (no longer on the kick, 04.12.2026: the towers' height is a shape -- rule V7d)
 
     // NOT "half": that is a reserved GLSL keyword and the compiler rejects it
     // with a bare syntax error that names the token and nothing else.

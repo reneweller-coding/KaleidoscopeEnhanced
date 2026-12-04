@@ -166,5 +166,9 @@ void main()
     if ( hue > 0.001 )
         ribbon_col = hueRot( ribbon_col, hue );
 
-    vCol = vec4( ribbon_col * ( 1.0 + pulse_glow + audioHigh * 0.4 ), 1.0 ); // (the highs at 40 %: every ribbon)
+    // The ribbons come in over their first eight units before the eye (alpha): there they swept across the frame's
+    // corners within a frame or two (46 frames of a blinking tile on the catalogue bench with the event piece,
+    // 04.12.2026).
+    vCol = vec4( ribbon_col * ( 1.0 + pulse_glow + audioHigh * 0.4 ), smoothstep( 1.5, 8.0, z_rel ) ); // (the highs at
+                                                                                                       // 40 %)
 }

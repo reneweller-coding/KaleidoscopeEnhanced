@@ -21,10 +21,11 @@ uniform mat4  projM;  ///< Projection matrix.
 uniform float eyeOff; ///< Stereo eye offset (0 in mono).
 uniform float time;   ///< Seconds since this activation, plus a rolled start (see sceneTime).
 
-uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                 ///< backwards).
-uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
-uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioAdvance;          ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                     ///< backwards).
+uniform float audioSpectrum[32];     ///< Spectrum bands, 0..1.
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1.
+uniform float audioSwell;            ///< Slow loudness envelope, 0..1 (seconds).
 
 out vec2  vUV;   ///< Texture coordinate 0..1 over the screen (from the vertex stage).
 out vec4  vSeed; ///< Per-instance random seed (from the vertex stage).
@@ -72,7 +73,9 @@ void main()
     vUV = attrA.xy;
     vSeed = attrB;
     int band = int( mod( idx, 32.0 ) );
-    vBand = audioSpectrum[band];
+    // (the slowed band, the fast one a fifth, since 04.12.2026: a screen went to four times its light within a frame
+    // on the fast band -- the board in the middle of the avenue blinked in its tile)
+    vBand = 0.8 * audioSpectrumSlow[band] + 0.2 * audioSpectrum[band];
     // A screen dims over its last eight units before the eye and is dark where it is culled (z < 1.2).  Lit to the
     // end, a screen that filled a quarter of the frame was gone in the next one -- at the flight's 5 to 20 units a
     // second it stood there for a frame or two: 66 frames with a tile that blinked in place on the bench with the

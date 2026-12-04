@@ -29,10 +29,11 @@ uniform int            texMeshMaterialLayers;  ///< Number of layers in texMeshM
 uniform sampler2DArray texMeshMaterial2;       ///< the rod
 uniform int            texMeshMaterialLayers2; ///< Number of layers in the second mesh's material textures.
 
-uniform float time;              ///< Seconds since this activation, plus a rolled start (see sceneTime).
-uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
-uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
+uniform float time;                  ///< Seconds since this activation, plus a rolled start (see sceneTime).
+uniform float audioSpectrum[32];     ///< Spectrum bands, 0..1.
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1.
+uniform float audioKick;             ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioSwell;            ///< Slow loudness envelope, 0..1 (seconds).
 
 uniform float hueP; ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 
@@ -303,7 +304,9 @@ void main()
     // music.
     float lamp = 0.75 + 0.5 * swell;
     int   i = int( vInst + 0.5 );
-    float band = clamp( audioSpectrum[( i * 2 + 3 ) % 32] * 1.5, 0.0, 1.0 );
+    // (the slowed band, the fast one a fifth, since 04.12.2026: each plate went from dark to full within a frame)
+    float band = clamp( ( 0.8 * audioSpectrumSlow[( i * 2 + 3 ) % 32] + 0.2 * audioSpectrum[( i * 2 + 3 ) % 32] ) * 1.5,
+                        0.0, 1.0 );
     bool  arm = vArm > 0.5;
 
     vec4  base;
@@ -353,8 +356,11 @@ void main()
         // The weight (the sphere, now at the top): the kick's glint, and the
         // tick at the ends of the swing.
         float weight = smoothstep( 0.2, 0.55, -vLocal.y ); // the sphere is the model's bottom, flipped up
-        float tick = pow( abs( vSwing ), 14.0 );
-        col += vec3( 1.0, 0.9, 0.7 ) * weight * ( 0.6 * kick + 0.5 * tick );
+        // (the fourth power and the kick at 40 % since 04.12.2026: at the fourteenth the tick lit the weight for two
+        // or three frames at each end of the swing, and with the kick it blinked -- 56 frames of a blinking tile on
+        // the catalogue bench with the event piece)
+        float tick = pow( abs( vSwing ), 4.0 );
+        col += vec3( 1.0, 0.9, 0.7 ) * weight * ( 0.12 + 0.16 * kick + 0.2 * tick );
     }
     else
     {

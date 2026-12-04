@@ -17,18 +17,18 @@ in vec4 attrA; ///< Vertex attribute A (meaning per geometry kind, see the stage
                ///< index).
 in vec4 attrB; ///< Vertex attribute B (meaning per geometry kind; e.g. normal or per-element seeds).
 
-uniform mat4  projM;        ///< Projection matrix.
-uniform float eyeOff;       ///< Stereo eye offset (0 in mono).
-uniform float time;         ///< Seconds since this activation, plus a rolled start (see sceneTime).
-uniform float audioPhase;   ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                            ///< backwards).
-uniform float audioKick;    ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioBass;    ///< Bass band level, 0..1.
-uniform float audioMid;     ///< Mid band level, 0..1.
-uniform float audioHigh;    ///< High band level, 0..1.
-uniform float audioSwell;   ///< Slow loudness envelope, 0..1 (seconds).
-uniform vec2  resolution;   ///< Size of the render target in pixels (point sprites scale with it).
+uniform mat4  projM;         ///< Projection matrix.
+uniform float eyeOff;        ///< Stereo eye offset (0 in mono).
+uniform float time;          ///< Seconds since this activation, plus a rolled start (see sceneTime).
+uniform float audioPhase;    ///< Rotation phase driven by the music (integrated, never jumps).
+uniform float audioAdvance;  ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                             ///< backwards).
+uniform float audioBassSlow; ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float audioBass;     ///< Bass band level, 0..1.
+uniform float audioMid;      ///< Mid band level, 0..1.
+uniform float audioHigh;     ///< High band level, 0..1.
+uniform float audioSwell;    ///< Slow loudness envelope, 0..1 (seconds).
+uniform vec2  resolution;    ///< Size of the render target in pixels (point sprites scale with it).
 
 out vec3  vPos;   ///< Position (from the vertex stage).
 out float vProb;  ///< Prob (from the vertex stage).
@@ -78,9 +78,11 @@ void main()
     float prob = ( psi_re * psi_re + psi_im * psi_im ) * ( 0.8 + 0.4 * audioSwell );
     float q_phase = atan( psi_im, psi_re );
 
-    // Beat transient triggers localized wavepacket collapse towards a nodal singularity
-    vec3  collapse_center = vec3( sin( t * 0.7 ) * 1.5, cos( t * 0.5 ) * 1.2, sin( t * 0.3 ) * 1.0 );
-    float collapse_amount = audioKick * 0.7;
+    // The slow bass draws the packet together towards a nodal singularity
+    vec3 collapse_center = vec3( sin( t * 0.7 ) * 1.5, cos( t * 0.5 ) * 1.2, sin( t * 0.3 ) * 1.0 );
+    // (on the slowed bass since 04.12.2026, and half as far: on the kick the whole cloud drew together to a point by
+    // seven tenths within a frame -- a shape on a fast value, rule V7d; 37 tile frames on the catalogue bench)
+    float collapse_amount = clamp( audioBassSlow, 0.0, 1.0 ) * 0.35;
 
     vec3 pos = mix( seed_pos * ( 1.5 + 0.8 * prob ),
                     collapse_center + normalize( seed_pos - collapse_center ) * ( 0.3 + 0.5 * seed ), collapse_amount );

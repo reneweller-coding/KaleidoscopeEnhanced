@@ -121,16 +121,14 @@ void main()
 
     vec3 albedo = vec3( 0.15, 0.16, 0.18 ); // Dark tech metal
 
-    // Tech patterning
-    vec2 uv = vec2( 0.0 );
-    if ( abs( n.x ) > 0.5 )
-        uv = vPos.yz;
-    else if ( abs( n.y ) > 0.5 )
-        uv = vPos.xz;
-    else
-        uv = vPos.xy;
+    // Tech patterning, on the part's own corner coordinates: the face is the axis the corner position is largest on,
+    // so the pattern turns with the part.  (Projected by the world normal until 04.12.2026: as the rings turned, a face
+    // crossed |n.x| = 0.5 and its whole pattern and light changed in one frame -- 35 frames of a blinking tile on the
+    // bench with the event piece.)
+    vec3 ac = abs( vCorner );
+    vec2 uv = ( ac.x >= max( ac.y, ac.z ) ) ? vCorner.yz : ( ( ac.y >= ac.z ) ? vCorner.xz : vCorner.xy );
 
-    vec2  grid = floor( uv * 1.5 * rp );
+    vec2  grid = floor( uv * 6.0 * rp );
     float pat = hash21( grid );
     albedo *= 0.5 + 0.5 * pat;
 
@@ -144,7 +142,7 @@ void main()
     // the other end of the relay in the frame of its wrap.  The kick at 1.2, from 3.0 (the calm bench over the
     // SpaceAmbient preset, 03.12.2026).
     float pulse_dist = abs( mod( vPos.z - time * 50.0 + 100.0, 200.0 ) - 100.0 );
-    float pulse = exp( -pulse_dist * 0.05 ) * audioKick * 1.2;
+    float pulse = exp( -pulse_dist * 0.05 ) * audioKick * 0.4; // (1.2 until 04.12.2026)
 
     // Data stream lines
     float line = step( 0.9, hash21( grid + vCol.xy ) );
@@ -156,7 +154,7 @@ void main()
     if ( is_spire > 0.5 )
     {
         // Core spire pulses intensely
-        col += energy_color * line * flow * ( 1.0 + pulse * 2.0 ) * gp * 1.5;
+        col += energy_color * line * flow * ( 1.0 + pulse ) * gp * 1.5;
         col += energy_color * pulse * 0.5 * gp;
     }
     else
@@ -164,10 +162,9 @@ void main()
         // Rings emit energy inward
         col += energy_color * line * ( 0.5 + audioSwell ) * gp;
         // Inner face of rings glows intensely
-        if ( dot( n, -light_dir ) > 0.8 )
-        {
-            col += energy_color * ( 1.0 + pulse ) * gp;
-        }
+        // (faded in by the facing, not switched at 0.8: as the rings turn, whole faces went on and off within a
+        // frame -- 47 frames of a blinking tile on the catalogue bench with the event piece, 04.12.2026)
+        col += energy_color * ( 1.0 + pulse ) * gp * smoothstep( 0.65, 0.9, dot( n, -light_dir ) );
     }
 
     // Central energy beam (volumetric effect, faked by distance to center)
