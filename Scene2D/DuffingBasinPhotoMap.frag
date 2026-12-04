@@ -14,7 +14,7 @@
  *
  *  Audio Reactivity (structure, not only light):
  *    audioSwell   -> the driving (the arms twist harder)
- *    audioRolloff -> the damping
+ *    audioHighSlow -> the damping (the spectral rolloff until 04.12.2026)
  *    audioAdvance -> the phase of the driving runs on (integrated)
  *
  *  Knobs: sizeP (the zoom into the phase plane), hueP.
@@ -38,7 +38,7 @@ uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioRolloff;   ///< Spectral rolloff: how far the energy reaches into the highs, 0..1.
+uniform float audioHighSlow;  ///< The high band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float sizeP; ///< Size knob, 0..1.
 uniform float hueP;  ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
@@ -99,7 +99,10 @@ void main()
     vec2  s = p * zoom * vec2( 1.0, 1.0 );
     float x = s.x;
     float v = s.y;
-    float dmp = 0.14 + 0.2 * clamp( audioRolloff, 0.0, 1.0 );
+    // (on the slowed treble since 04.12.2026: the damping reshapes the fractal basins of the whole frame, and on the
+    // fast spectral rolloff they rearranged within frames -- 2 jumps of 5.4 on the catalogue bench with the event
+    // piece; the whole frame's shape follows slow values, rule V7d)
+    float dmp = 0.14 + 0.2 * clamp( audioHighSlow, 0.0, 1.0 );
     float gam = 0.1 + 0.28 * clamp( audioSwell, 0.0, 1.0 );
     float ph = 0.05 * audioAdvance + 0.03 * sceneTime;
     float dt = 0.1;

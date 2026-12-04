@@ -4,12 +4,12 @@
  *
  * Audio Reactivity (structure, not only light):
  *   audioSwell   -> the driving (the arms twist harder)
- *   audioRolloff -> the damping
+ *   audioHighSlow -> the damping (the spectral rolloff until 04.12.2026)
  *   audioAdvance -> the phase of the driving runs on (integrated)
  *
  * Knobs: sizeP (the zoom into the phase plane), hueP.
 //@params sizeP
-//@audio audioSwell audioRolloff audioAdvance
+//@audio audioSwell audioHighSlow audioAdvance
 //@body
 void main()
 {
@@ -18,7 +18,10 @@ void main()
     vec2 s = p * zoom * vec2(1.0, 1.0);
     float x = s.x;
     float v = s.y;
-    float dmp = 0.14 + 0.2 * clamp(audioRolloff, 0.0, 1.0);
+    // (on the slowed treble since 04.12.2026: the damping reshapes the fractal basins of the whole frame, and on the
+    // fast spectral rolloff they rearranged within frames -- 2 jumps of 5.4 on the catalogue bench with the event piece;
+    // the whole frame's shape follows slow values, rule V7d)
+    float dmp = 0.14 + 0.2 * clamp(audioHighSlow, 0.0, 1.0);
     float gam = 0.1 + 0.28 * clamp(audioSwell, 0.0, 1.0);
     float ph = 0.05 * audioAdvance + 0.03 * sceneTime;
     float dt = 0.1;
