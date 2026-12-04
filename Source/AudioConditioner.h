@@ -279,8 +279,10 @@ private:
     float m_specVis[32] = {};  ///< Meter-ballistics-smoothed copy of the audio spectrum (fast attack, slow release),
                                ///< used to drive geometry so towers/surfaces don't tremble on raw detector jitter.
     float m_specSlow[32] = {}; ///< m_specVis over half a second (AudioFeatures::spectrumSlow before its slew).
-    float m_specSlowShown[32] = {}; ///< m_specSlow, at most 1.2 a second: AudioFeatures::spectrumSlow.
-    bool  m_specSlowSet = false;    ///< The two above hold values (the first update starts them at the spectrum).
+    float m_specSlowShown[32] = {};                    ///< m_specSlow, at most 1.2 a second.
+    float m_specSlowRound[32] = {};                    ///< m_specSlowShown with its corners rounded (CornerSecs):
+                                                       ///< AudioFeatures::spectrumSlow.
+    bool m_specSlowSet = false; ///< The three above hold values (the first update starts them at the spectrum).
     static constexpr int BandVisCount = 9;             ///< The six band levels and the three relative ones.
     float                m_bandVis[BandVisCount] = {}; ///< The band levels as the shaders get them: with the spectrum's
                                                        ///< ballistics (attack 7 or 12 a second, release 3.2).
@@ -313,7 +315,8 @@ private:
     // ---- swell / fade-out envelopes ----
     float m_swellFast = 0.f;  ///< Fast (~1.5 s) exponential average of overallLevel, for the swell envelope.
     float m_swellSlow = 0.f;  ///< Slow (~8 s) exponential average of overallLevel, for the swell envelope.
-    float m_swellShown = 0.f; ///< The swell as published (audio_fx.swell): rising and falling at most 0.6 a second.
+    float m_swellShown = 0.f; ///< The swell, rising and falling at most 0.6 a second.
+    float m_swellRound = 0.f; ///< m_swellShown with its corners rounded (CornerSecs): the published audio_fx.swell.
     float m_fadeSlow6 = 0.f;  ///< 6 s loudness average, for song-end fade-out detection.
     float m_fadeSlow20 = 0.f; ///< 20 s loudness average, for song-end fade-out detection.
     float m_fadeOutEnv = 0.f; ///< Slewed fade-out envelope (0..1) -- derived from m_fadeSlow6 sinking below
@@ -386,7 +389,8 @@ private:
                                   ///< yet seeded).
     float m_bandSlow[3] = { -1.f, -1.f, -1.f }; ///< ~1 s averages of the low, middle and high band (-1: not yet
                                                 ///< seeded).
-    float m_bandSlowShown[3] = {};              ///< The same, rising and falling at most 0.6 a second: bassSlow ...
+    float m_bandSlowShown[3] = {};              ///< The same, rising and falling at most 0.6 a second.
+    float m_bandSlowRound[3] = {}; ///< m_bandSlowShown with its corners rounded: bassSlow, midSlow, highSlow.
     float m_chromaSlow[12] = {};                ///< ~1.2 s average of audio.chroma, published as chromaSlow.
 
     // ---- colour-chase ----

@@ -42,6 +42,12 @@ static float slewToward( float cur, float target, float rate, float dt )
     else
         return ( cur - target < max_step ) ? target : cur - max_step;
 }
+/** The time of the stage that rounds the corners of the slow values' slews (the swell, the slow bands, the slowed
+ * spectrum).  A slew runs at its full rate and stops where it meets its target -- in one frame: what follows the value
+ * stopped as abruptly (ChainLab2D's distortion on the swell went from 14 levels a frame to 2, a jump of 7.7 on the
+ * bench with the event piece, 04.12.2026).  A one-pole of this time after the slew starts and stops it over a few
+ * frames. */
+static constexpr float CornerSecs = 0.15f;
 /**  Clamps @p v into [@p lo, @p hi].
  *
  * @param v   Value to clamp. (in)
@@ -156,14 +162,15 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     // again -- CubeWave's blocks at fifteen times their height: 78 frames with a tile that blinked in place on the
     // jump bench with the event piece.  The light keeps the fast spectrum.
     {
-        const float k = 1.f - expf( -dt / 0.5f );
+        const float k = 1.f - expf( -dt / 0.5f ), kc = 1.f - expf( -dt / CornerSecs );
         for ( int i = 0; i < AudioFeatures::SpectrumBands; ++i )
         {
             if ( !m_specSlowSet )
-                m_specSlow[i] = m_specSlowShown[i] = m_specVis[i];
+                m_specSlow[i] = m_specSlowShown[i] = m_specSlowRound[i] = m_specVis[i];
             m_specSlow[i] += ( m_specVis[i] - m_specSlow[i] ) * k;
             m_specSlowShown[i] = slewToward( m_specSlowShown[i], m_specSlow[i], 1.2f, dt );
-            audio_fx.spectrumSlow[i] = m_specSlowShown[i];
+            m_specSlowRound[i] += ( m_specSlowShown[i] - m_specSlowRound[i] ) * kc;
+            audio_fx.spectrumSlow[i] = m_specSlowRound[i];
         }
         m_specSlowSet = true;
     }
@@ -198,14 +205,15 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
                                 0.5f * ( audio_fx.lowMidLevel + audio_fx.midLevel ),
                                 0.5f * ( audio_fx.upperMidLevel + audio_fx.highLevel ) };
         float *const dst[3] = { &audio_fx.bassSlow, &audio_fx.midSlow, &audio_fx.highSlow };
-        const float  k = 1.f - expf( -dt / 1.0f );
+        const float  k = 1.f - expf( -dt / 1.0f ), kc = 1.f - expf( -dt / CornerSecs );
         for ( int i = 0; i < 3; ++i )
         {
             if ( m_bandSlow[i] < 0.f )
-                m_bandSlow[i] = m_bandSlowShown[i] = src[i];
+                m_bandSlow[i] = m_bandSlowShown[i] = m_bandSlowRound[i] = src[i];
             m_bandSlow[i] += ( src[i] - m_bandSlow[i] ) * k;
             m_bandSlowShown[i] = slewToward( m_bandSlowShown[i], m_bandSlow[i], 0.6f, dt );
-            *dst[i] = m_bandSlowShown[i];
+            m_bandSlowRound[i] += ( m_bandSlowShown[i] - m_bandSlowRound[i] ) * kc;
+            *dst[i] = m_bandSlowRound[i];
         }
     }
 
@@ -604,7 +612,9 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     // average it rose at up to 2.7 a second where the music came in loud, and fine stripes scaled about the middle ran
     // past the frame's edges in a wagon-wheel flicker (VarveYearBands; 03.12.2026).
     m_swellShown = slewToward( m_swellShown, swell * gate, 0.6f, dt );
-    audio_fx.swell = m_swellShown;
+    m_swellRound += ( m_swellShown - m_swellRound ) * ( 1.f - expf( -dt / CornerSecs ) ); // (corners rounded,
+                                                                                          // 04.12.2026)
+    audio_fx.swell = m_swellRound;
     // The bar and the phrase as the shaders see them (02.12.2026): clocks that steer toward the counted position by
     // running faster or slower, never by a jump and never backwards (glideClock()).  The counts themselves jump: a
     // downbeat resyncs the bar count (the bar ran back by up to half a bar 8 times in 90 s of Ironic), a drop

@@ -833,6 +833,8 @@ void inputChecks()
         const float   dt = 0.01f;
         float         peak = 0.f, off = 0.f, raw_off = 0.f, drop_full = 0.f, drop_none = 0.f;
         float         slow_max = 0.f, slow_step = 0.f, prev_slow[3] = { -1.f, -1.f, -1.f };
+        float         slow_kink = 0.f, prev_d[3] = { 0.f, 0.f, 0.f };
+        int           slow_n = 0;
         float         spec_max = 0.f, spec_step = 0.f, spec_fast = 0.f;
         float         drop_slow = 0.f, drop_slow_step = 0.f, drop_vis_step = 0.f, prev_ds = 0.f, prev_dv = 0.f;
         float         prev_spec[AudioFeatures::SpectrumBands], prev_fast[AudioFeatures::SpectrumBands];
@@ -865,7 +867,13 @@ void inputChecks()
             for ( int i = 0; i < 3; ++i )
             {
                 if ( prev_slow[i] >= 0.f )
-                    slow_step = std::max( slow_step, std::fabs( s[i] - prev_slow[i] ) );
+                {
+                    const float d = s[i] - prev_slow[i];
+                    slow_step = std::max( slow_step, std::fabs( d ) );
+                    if ( slow_n >= 2 )
+                        slow_kink = std::max( slow_kink, std::fabs( d - prev_d[i] ) );
+                    prev_d[i] = d;
+                }
                 prev_slow[i] = s[i];
                 slow_max = std::max( slow_max, s[i] );
             }
@@ -881,6 +889,7 @@ void inputChecks()
                 spec_max = std::max( spec_max, a.spectrumSlow[i] );
             }
             spec_seen = true;
+            ++slow_n;
         }
         check( peak > 0.05f && off < 1e-5f && raw_off == 0.f && drop_full > 0.5f && drop_none == 0.f,
                "half the drums' light halves the envelopes the shaders get, not the raw ones; no drop light at 0",
@@ -890,6 +899,12 @@ void inputChecks()
         check( slow_max > 0.02f && slow_step <= 0.6f * dt + 1e-5f,
                "the slow bands follow the music and move at most 0.6 a second",
                "largest " + std::to_string( slow_max ) + ", largest step " + std::to_string( slow_step ) );
+        // their pace changes over a few steps, never from the full rate to nothing in one (04.12.2026: a slew stopped
+        // where it met its target, and what followed it stopped as abruptly)
+        check( slow_kink <= 0.25f * 0.6f * dt,
+               "the slow bands start and stop their slews over a few steps",
+               "largest change of the step " + std::to_string( slow_kink ) + " against the full step "
+                   + std::to_string( 0.6f * dt ) );
         // (in this harness the drop's light itself rises at the pace of the opening gate, 1.2 a second: the slow
         // drop can only be shown to be no faster)
         check( drop_slow > 0.9f && drop_slow_step <= drop_vis_step + 1e-6f,
