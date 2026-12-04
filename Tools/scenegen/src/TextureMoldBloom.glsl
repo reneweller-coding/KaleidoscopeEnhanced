@@ -9,7 +9,7 @@
  *
  * Audio Reactivity (structure, not only light):
  *   audioAdvance    -> the colonies grow (integrated, jump-free)
- *   audioSpread     -> colony size
+ *   audioSwell      -> colony size (the spectral spread until 04.12.2026: a shape on a fast value)
  *   audioMode       -> palette: blue-green-grey in minor, ochre-orange-pink in major (tint)
  *   audioRoughness  -> the margins get fuzzier
  *   audioKick       -> the margins glow (light)
@@ -17,7 +17,7 @@
  *
  * Knobs: colonyP (colony density), ringP (ring zones), fuzzP (margin fuzz), hueP.
 //@params colonyP ringP fuzzP
-//@audio audioSpread audioMode audioRoughness audioKick audioSwell
+//@audio audioMode audioRoughness audioKick audioSwell
 //@body
 void main()
 {
@@ -43,7 +43,11 @@ void main()
         float age = fract(cyc);
         float gen = floor(cyc);
         vec2 c = id + 0.2 + 0.6 * hash22(id + gen * 1.37);
-        float R = (0.25 + 0.5 * age) * (0.7 + 0.5 * clamp(audioSpread, 0.0, 1.0)) * smoothstep(0.0, 0.1, age);
+        // (the colony shrinks to nothing over the last eighth of its life since 04.12.2026: at the end of its cycle it
+        // vanished from three quarters of its size in one frame, and its neighbours took its place at once -- a jump of
+        // 5.4 on the catalogue bench with the event piece; its size on the swell, not the fast spectral spread)
+        float R = (0.25 + 0.5 * age) * (0.7 + 0.5 * clamp(audioSwell, 0.0, 1.0)) * smoothstep(0.0, 0.1, age)
+                  * smoothstep(1.0, 0.88, age);
         vec2 dv = g - c;
         float ang = atan(dv.y, dv.x);
         vec2 u = vec2(cos(ang), sin(ang));
@@ -70,7 +74,7 @@ void main()
         // Fuzzy bright margin.
         float margin = smoothstep(-fuzz * 2.0, 0.0, best);
         colony = mix(colony, mix(cc, vec3(1.0), 0.5), margin * 0.6);
-        colony += cc * margin * kick * 0.6;
+        colony += cc * margin * kick * 0.3;                   // (0.6 until 04.12.2026: 80 % of the margin's light, V7d)
         // Old colonies fade back into the picture.
         float fade = smoothstep(1.0, 0.7, bAge);
         float show = (0.5 + 0.3 * swell);

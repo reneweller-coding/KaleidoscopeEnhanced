@@ -85,7 +85,7 @@ void main()
     vPos = pos;
     // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
     // catalogue bench)
-    vEnergy = ( 1.0 - t_collision ) * ( 1.0 + audioKick * 0.8 );
+    vEnergy = ( 1.0 - t_collision ) * ( 1.0 + audioKick * 0.4 ); // (0.8 until 04.12.2026: 80 %, V7d)
     vSpecies = seed;
 
     // Stereoscopic 3D camera projection

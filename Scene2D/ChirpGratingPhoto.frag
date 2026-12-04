@@ -96,7 +96,10 @@ void main()
     vec2  dir = vec2( cos( a ), sin( a ) );
     float d = dot( p, dir ) + 0.3 * sin( 0.17 * t );
     float f0 = 6.0 + 14.0 * clamp( baseP, 0.0, 1.0 );
-    float chirp = ( 14.0 + 40.0 * clamp( audioSwell, 0.0, 1.0 ) );
+    // (the swell's share of the chirp 12 since 04.12.2026, it was 40: the phase moves by pi * chirp * d^2, and as the
+    // swell fell at a quarter a second the stripes at the frame's edge ran 1.5 rad a frame -- a jump of 5.3 on the
+    // catalogue bench with the event piece)
+    float chirp = ( 14.0 + 12.0 * clamp( audioSwell, 0.0, 1.0 ) );
     float ph = 6.2831853 * ( f0 * d + 0.5 * chirp * d * d ) - 0.5 * t;
     float slope = 6.2831853 * ( f0 + chirp * d );
     vec2  uv = p * 0.8 + 0.5

@@ -82,7 +82,10 @@ void main()
     vec3 outside = tone(imgLod(vec2(0.5 + 0.35 * cos(a), 0.5 + 0.35 * sin(a)), 3.0), fh)
                  * (0.7 + 0.6 * clamp(audioSwell, 0.0, 1.0));
     vec2 lv = louvre(z + fly, S, beats, px);
-    float through = mix(0.35, lv.x, detail);
+    // the slats nearest the eye fade to their mean (since 04.12.2026): in the frame's corners a slat is a ring half a
+    // unit wide that sweeps through in a few frames -- 15 frames of a blinking corner tile in 22 s on the catalogue
+    // bench with the event piece
+    float through = mix(0.35, lv.x, detail * smoothstep(0.4, 0.6, z));
     vec3 slat = famCol(fh, 0.35) * (0.08 + 0.2 * (1.0 - lv.y)) + outside * 0.08;
     vec3 col = mix(slat, outside * 1.2, through);
     // the shafts: the same stripes nearer in the haze, soft and faint

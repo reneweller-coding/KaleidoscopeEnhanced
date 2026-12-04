@@ -38,6 +38,9 @@ uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
 uniform float audioSubBass;   ///< Sub-bass band level, 0..1.
 uniform float audioBass;      ///< Bass band level, 0..1.
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1.
+uniform float audioHighSlow;  ///< The high band over about a second, 0..1.
+uniform float audioDropSlow;  ///< The drop envelope through two more stages: rises over half a second, 0..1.
 uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioFlux;      ///< Spectral flux (how fast the spectrum changes), 0..1.
@@ -89,8 +92,12 @@ void main()
     float vent_z = ( hash11( plume_id * 2.3 ) - 0.5 ) * 8.0;
 
     // Plume altitude: y in [0, 6]
-    float y1 = u1 * 6.0 * gys * ( 1.0 + 0.3 * audioBass );
-    float y2 = u2 * 6.0 * gys * ( 1.0 + 0.3 * audioBass );
+    // (the plumes' height, burst and width on the slowed bass, the eased drop and the slowed treble since
+    // 04.12.2026: on the bass, the kick -- two units up in a frame -- and the treble every plume changed its shape
+    // from frame to frame, a jump of 5.8 on the catalogue bench with the event piece; shapes follow the slow values,
+    // rule V7d)
+    float y1 = u1 * 6.0 * gys * ( 1.0 + 0.3 * audioBassSlow );
+    float y2 = u2 * 6.0 * gys * ( 1.0 + 0.3 * audioBassSlow );
 
     // Lateral plume dispersion in vacuum
     float spread1 = pow( u1, 1.5 ) * 1.8 * plm + sin( u1 * 10.0 - t * 3.0 ) * 0.2;
@@ -99,16 +106,16 @@ void main()
     float angle1 = plume_id * 1.5 + u1 * 4.0 + t;
     float angle2 = plume_id * 1.5 + u2 * 4.0 + t;
 
-    // Kick eruption burst
-    float kick_erupt1 = audioKick * 2.0 * u1;
-    float kick_erupt2 = audioKick * 2.0 * u2;
+    // Eruption burst on a drop (eased)
+    float kick_erupt1 = audioDropSlow * 1.5 * u1;
+    float kick_erupt2 = audioDropSlow * 1.5 * u2;
 
     vec3 p_a = vec3( vent_x + cos( angle1 ) * spread1, y1 + kick_erupt1 - 2.5, vent_z + sin( angle1 ) * spread1 );
     vec3 p_b = vec3( vent_x + cos( angle2 ) * spread2, y2 + kick_erupt2 - 2.5, vent_z + sin( angle2 ) * spread2 );
 
     vec3  forward = normalize( p_b - p_a );
     vec3  binormal = normalize( vec3( -forward.z, 0.0, forward.x ) );
-    float ribbon_width = ( 0.02 + 0.04 * u1 ) * ( 1.0 + audioHigh * 0.5 );
+    float ribbon_width = ( 0.02 + 0.04 * u1 ) * ( 1.0 + audioHighSlow * 0.5 );
 
     vec3 v0 = p_a - binormal * ribbon_width;
     vec3 v1 = p_a + binormal * ribbon_width;

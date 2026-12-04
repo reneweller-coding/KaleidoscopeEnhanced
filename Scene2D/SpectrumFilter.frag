@@ -108,8 +108,11 @@ void main()
     vec3 tint = imgPalette( 0.0 ) * 1.35;
     // (The fast light at half its strength, the bloom's reach on the swell: with the filter's bands calmed
     // (ComputeFX::stepFFT) these were what was left of the scene's flicker on the review bench, 03.12.2026.)
-    // (the beat 40 % over the glow since 04.12.2026, it was 75 %)
-    col += tint * work * ( 0.8 + 2.2 * glowP ) * ( 0.6 + 0.24 * audioBeat );
+    // (the beat 40 % over the glow since 04.12.2026, it was 75 %; a sixth since the evening: the glow lies over most
+    // of the frame, and with the kick the beat brightened the whole picture by a tenth within three frames -- a jump of
+    // 12.3 on the catalogue bench with the event piece, where the filter's mask itself no longer moves on the fast
+    // bands)
+    col += tint * work * ( 0.8 + 2.2 * glowP ) * ( 0.6 + 0.1 * audioBeat );
 
     // Sub-bass pushes a soft bloom (the low bands are the coarse structure).
     vec3  soft = vec3( 0.0 );
@@ -127,7 +130,7 @@ void main()
     // the catalogue bench with the event piece, where the hats come in)
     col += vec3( hi ) * audioHighSlow * 0.5;
 
-    col *= 1.0 + 0.10 * audioKick;
+    col *= 1.0 + 0.05 * audioKick; // (0.10 until 04.12.2026, see the glow above)
     col = col / ( 1.0 + col * 0.25 );
     fragColor = vec4( col, interpolation );
 }

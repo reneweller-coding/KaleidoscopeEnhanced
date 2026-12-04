@@ -120,10 +120,11 @@ void main()
     vec2  g = fc / T;
     vec2  ci = floor( g );
     vec2  f = fract( g ) - 0.5;
-    // The run of one colour, 3 to 9 threads with the swell, between two whole runs: by floor() alone every group of
+    // The run of one colour, 3 to 6 threads with the swell, between two whole runs: by floor() alone every group of
     // threads took another colour in the frame the swell crossed a sixth (a jump at 18 times its neighbourhood on the
-    // catalogue bench, 03.12.2026).
-    float rs = 6.0 * clamp( audioSwell, 0.0, 1.0 );
+    // catalogue bench, 03.12.2026).  3 to 6 since 04.12.2026: over 3 to 9 a fast rise of the swell recoloured the
+    // whole cloth within ten frames (a jump of 5.1 on the bench with the event piece).
+    float rs = 3.0 * clamp( audioSwell, 0.0, 1.0 );
     float run = 3.0 + floor( rs ), wr = smoothstep( 0.0, 1.0, fract( rs ) );
     float sh = 0.03 * audioAdvance + 0.04 * sceneTime;
     float s0 = floor( sh );

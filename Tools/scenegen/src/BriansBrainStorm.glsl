@@ -48,7 +48,9 @@ vec4 stateStep()
         vec2 at = vec2(hash11(slot * 1.91 + 0.2), hash11(slot * 6.13 + 0.5)) * stateRes;
         vec2 d = abs(vec2(ip) - at);
         d = min(d, stateRes - d);
-        if (mod(stateFrame, 20.0) < 1.0 && clamp(audioOnset, 0.0, 1.0) > 0.5 && length(d) < 7.0 && stRand(2) < 0.3)
+        // (an onset's burst over a radius of 5 cells at 15 % since 04.12.2026: at 7 cells and 30 % a blob of some 45
+        // cells caught fire in one step -- a jump of 5.0 on the catalogue bench with the event piece)
+        if (mod(stateFrame, 20.0) < 1.0 && clamp(audioOnset, 0.0, 1.0) > 0.5 && length(d) < 5.0 && stRand(2) < 0.15)
             s2 = 1.0;
     }
     float firing = abs(s2 - 1.0) < 0.5 ? 1.0 : 0.0;
@@ -64,11 +66,13 @@ void main()
     vec2 cc = stView(p + 0.02 * vec2(sin(0.037 * sceneTime), cos(0.029 * sceneTime)), zoom);
     // between the newest step and the one before, by the step under way: the automaton takes 40 steps a second,
     // and the newest alone switched its cells in steps (the jump screening of 02.12.2026)
-    vec4 s = mix(texture(texStatePrev, cc / stateRes), stLin(cc), clamp(stateFrac, 0.0, 1.0));
+    vec4 s = stLin(cc); // (stLin() itself between the two steps since 04.12.2026)
     vec2 uv = cc / stateRes.y * 0.65;
     vec3 photo = imgLod(uv, 0.8);
     vec3 smoke = mix(photo, imgPalette(0.3 + 0.4 * s.b + 0.03 * audioPhase), 0.35);
     vec3 col = photo * 0.06 + smoke * s.b * 0.9;
-    col += mix(imgPalette(0.7 + 0.03 * audioPhase), vec3(1.0), 0.5) * s.g * (0.9 + 0.9 * clamp(audioKick, 0.0, 1.0));
+    // (the kick at 40 % of the firing cells' light since 04.12.2026: at 100 % an onset's burst -- a blob of cells set
+    // firing in one step, mostly on a kick -- stood in the picture at twice its light, a jump of 5.1 on the bench)
+    col += mix(imgPalette(0.7 + 0.03 * audioPhase), vec3(1.0), 0.5) * s.g * (0.9 + 0.36 * clamp(audioKick, 0.0, 1.0));
     finish(col);
 }

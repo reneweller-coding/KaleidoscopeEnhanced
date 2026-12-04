@@ -74,7 +74,9 @@ void main()
               + sin( ang * mode + time * 0.7 + ri * 0.9
                      + audioAdvance * 0.4 )
                     * ( 0.25 + 2.6 * lvl_s )
-              + wv * 1.5 * exp( -ri * 0.30 );
+              // (the waveform's swing 0.6 since 04.12.2026: at 1.5 the inner rings leapt with every frame's new
+              // wave where the treble came in -- a jump of 5.4 on the catalogue bench with the event piece)
+              + wv * 0.6 * exp( -ri * 0.30 );
 
     // Tilted disc, slowly turning as a whole; sd = radial line thickness.
     float spin = time * 0.06 + audioAdvance * 0.10;
@@ -91,7 +93,9 @@ void main()
 
     vec3 col = hueRot( vec3( 0.2, 0.85, 0.75 ),
                        audioChromaHue + ri * 0.28 );
-    col *= ( 0.45 + 1.8 * lvl + 0.35 * audioSwell )
+    // (the band's light mostly slowed since 04.12.2026: on the fast band a ring went to four times its light within a
+    // frame or two where the treble came in -- a jump of 5.1 on the catalogue bench with the event piece)
+    col *= ( 0.45 + 1.8 * mix( lvl_s, lvl, 0.3 ) + 0.35 * audioSwell )
            * ( 1.0 - ri / 30.0 );
 
     vCol = vec4( col * 1.5, 1.0 );

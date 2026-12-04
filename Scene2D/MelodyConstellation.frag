@@ -184,9 +184,11 @@ void main()
         float bright = ( 1.0 - age * 0.85 ) * pen * ends;
         // Star core + halo; the newest ones flare on an onset (by their continuous age: by index the flare left a
         // star at every step).
-        float core = exp( -d * d * ( 2500.0 / ( sz * sz ) ) );
+        // (the core 1.4 times as wide, its peak as bright, since 04.12.2026: a star of 0.02 slid about its own size a
+        // frame along the spiral and the sky shimmered -- the measure 1.0 on the catalogue bench)
+        float core = exp( -d * d * ( 1280.0 / ( sz * sz ) ) );
         float halo = exp( -d * ( 28.0 / sz ) ) * 0.22;
-        float flare = 1.0 + 2.5 * audioOnset * ( 1.0 - smoothstep( 0.0, 2.0, kc ) );
+        float flare = 1.0 + 0.4 * audioOnset * ( 1.0 - smoothstep( 0.0, 2.0, kc ) ); // (2.5 until 04.12.2026, V7d)
         acc += ( core + halo ) * bright * flare;
         if ( k > 0 )
         {
@@ -207,15 +209,18 @@ void main()
 
     // Fallback when the host has no melody yet (probe render, silence): a
     // slow procedural constellation, so the sky is never just empty.
+    // (faded in and out over 0.01 .. 0.03 of the melody's energy since 04.12.2026: switched at 0.02, the procedural
+    // stars stood in the sky or left it in one frame whenever a melody came or went)
     float energy = audioMelody[0] + audioMelody[24] + audioMelody[48] + audioMelody[72];
-    if ( energy < 0.02 )
+    float fallback = 1.0 - smoothstep( 0.01, 0.03, energy );
+    if ( fallback > 0.0 )
     {
         float ph = sceneAdvance * 0.4;
         for ( int k = 0; k < 12; ++k )
         {
             float fk = float( k );
             vec2  sp = 0.45 * spread * vec2( cos( fk * 1.7 + ph ), sin( fk * 2.3 + ph * 0.7 ) );
-            col += star_col * exp( -length( p - sp ) * length( p - sp ) * 900.0 ) * 1.0;
+            col += star_col * exp( -length( p - sp ) * length( p - sp ) * 900.0 ) * fallback;
         }
     }
 

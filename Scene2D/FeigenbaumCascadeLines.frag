@@ -94,11 +94,14 @@ void main()
         float x = 0.21 + 0.3 * float( o );
         for ( int i = 0; i < 60; ++i )
             x = r * x * ( 1.0 - x );
-        for ( int i = 0; i < 14; ++i )
+        // 48 points of each orbit, each a third as bright (since 04.12.2026: with 14 the chaotic band was a few dozen
+        // dots per column that the drifting window scattered anew every frame -- the shimmer measure 1.04 on the
+        // catalogue bench; denser, the band reads as its density)
+        for ( int i = 0; i < 48; ++i )
         {
             x = r * x * ( 1.0 - x );
             float d = ( q.y * 1.0 - ( 0.08 + 0.84 * x ) ) / sig;
-            acc += exp( -d * d );
+            acc += exp( -d * d ) * ( 14.0 / 48.0 );
         }
     }
     vec2  p = vec2( ( q.x - 0.5 ) * resolution.x / resolution.y, q.y - 0.5 );

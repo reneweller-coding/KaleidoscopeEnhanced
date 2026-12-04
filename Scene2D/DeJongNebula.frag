@@ -177,10 +177,15 @@ ivec2 stCell()
  *
  * @return
  *   The interpolated state.
+ *
+ * Outside the state pass it lies between the step before and the newest by the share of the next step already due
+ * (stateFrac): the field takes its steps at its own rate, and shown as the newest alone it moved on unevenly -- one
+ * step in one frame, two in the next (WaveSpeedPhotoTank, the shimmer measure 0.85 on the catalogue bench, 04.12.2026).
  **/
 vec4 stLin( vec2 c )
 {
-    return texture( texState, c / stateRes );
+    vec4 now = texture( texState, c / stateRes );
+    return statePass == 1 ? now : mix( texture( texStatePrev, c / stateRes ), now, clamp( stateFrac, 0.0, 1.0 ) );
 }
 /**  The attractor's four parameters at this moment.
  *
@@ -226,7 +231,10 @@ vec4 stateStep()
         acc += exp( -dot( d, d ) );
     }
     float old = stateFrame < 0.5 ? acc : stAt( stCell() ).r;
-    return vec4( mix( old, acc, 0.12 ), 0.0, 0.0, 1.0 );
+    // (6 % of a fresh stretch a step since 04.12.2026, 12 % until then: where the map runs through a periodic window
+    // its few points split in two at a bifurcation, and at 12 % the new ones stood in the dark sky within two frames --
+    // a jump of 8.0 on the catalogue bench with the event piece; they come in over about a second now)
+    return vec4( mix( old, acc, 0.06 ), 0.0, 0.0, 1.0 );
 }
 
 /** Entry point of this shader stage (the file description says what it draws). */
@@ -240,15 +248,18 @@ void main()
     vec2 p = screenP();
     vec2 cc = ( p / vec2( 1.7777778, 1.0 ) + 0.5 ) * stateRes;
     // between the newest step and the one before, by the step under way: the field takes 20 steps a second and
-    // each mixes in 12 % of a fresh stretch of the orbit, and the newest step alone changed the grain in steps
+    // each mixes in 6 % of a fresh stretch of the orbit, and the newest step alone changed the grain in steps
     // (the jump screening of 02.12.2026)
-    float dens = mix( texture( texStatePrev, cc / stateRes ).r, stLin( cc ).r, clamp( stateFrac, 0.0, 1.0 ) );
+    float dens = stLin( cc ).r; // (stLin() itself between the two steps since 04.12.2026)
     float lit = 1.0 - exp( -dens * 8.0 );
     vec2  uv = p * 0.7 + 0.5;
     vec3  photo = imgLod( uv, 1.0 );
     vec3  tone = imgPalette( 0.2 + 0.6 * lit + 0.03 * audioPhase );
     vec3  col = mix( tone * 1.3, photo * 1.6, 0.3 + 0.5 * clamp( photoP, 0.0, 1.0 ) ) * lit;
-    col += mix( tone, vec3( 1.0 ), 0.6 ) * smoothstep( 0.85, 1.0, lit ) * 0.3 * ( 0.5 + clamp( audioKick, 0.0, 1.0 ) );
+    // (the kick at 40 % of the highlight since 04.12.2026: 0.5 + kick took the densest parts to twice their light
+    // within three frames on a kick -- a jump of 7.8 on the catalogue bench with the event piece)
+    col += mix( tone, vec3( 1.0 ), 0.6 ) * smoothstep( 0.85, 1.0, lit ) * 0.3
+           * ( 0.5 + 0.2 * clamp( audioKick, 0.0, 1.0 ) );
     col += imgLod( uv, 3.0 ) * 0.05;
     finish( col );
 }

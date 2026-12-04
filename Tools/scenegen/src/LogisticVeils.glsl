@@ -7,13 +7,13 @@
  *
  * Audio Reactivity (structure, not only light):
  *   audioSwell      -> the range of r shown: quiet music lingers in the period doublings, loud music in the chaos
- *   audioDrop       -> a drop lights the veils up (light)
+ *   audioDropSlow   -> a drop lights the veils up (light, eased)
  *   audioAdvance    -> the curtains roll (integrated)
  *   audioKick       -> the threads flash (light)
  *
  * Knobs: spanP (how wide a range of r), glowP (how soft the threads are), photoP (photo share), hueP.
 //@params spanP glowP photoP
-//@audio audioSwell audioKick audioDrop
+//@audio audioSwell audioKick audioDropSlow
 //@body
 void main()
 {
@@ -26,7 +26,9 @@ void main()
     float r = clamp(lo + (q.x / 1.7777778 + 0.5) * span, 2.5, 4.0);
     float y = 1.0 - q.y * 2.0;                                  // x of the map, 0 at the edges .. 1 in the middle
     float pix = 2.0 / resolution.y;
-    float sig = pix * (1.5 + 4.0 * clamp(glowP, 0.0, 1.0));
+    // (at least 2.5 pixels since 04.12.2026, 1.5 until then: in the chaos the orbit's points are a new scatter every
+    // frame, and a pixel and a half apart they sparkled -- the shimmer measure 1.06 on the catalogue bench)
+    float sig = pix * (2.5 + 4.0 * clamp(glowP, 0.0, 1.0));
     // the orbit's density at this height: count the orbit points falling near it (after a run-in)
     float x = 0.3;
     for (int i = 0; i < 60; ++i) x = r * x * (1.0 - x);
@@ -42,6 +44,7 @@ void main()
     vec3 tone = imgPalette(0.25 + 0.5 * (r - 2.9) + 0.03 * audioPhase);
     vec3 veil = mix(tone * 1.3, photo * 1.4, 0.3 + 0.5 * clamp(photoP, 0.0, 1.0));
     vec3 col = imgLod(uv, 3.0) * 0.08
-               + veil * dens * (0.8 + 0.6 * clamp(audioKick, 0.0, 1.0) * dens + 0.5 * clamp(audioDrop, 0.0, 1.0));
+               // (the kick and the eased drop at 40 % since 04.12.2026: 0.6 kick and 0.5 of the raw drop, V7d)
+               + veil * dens * (0.8 + 0.32 * clamp(audioKick, 0.0, 1.0) * dens + 0.32 * clamp(audioDropSlow, 0.0, 1.0));
     finish(col);
 }

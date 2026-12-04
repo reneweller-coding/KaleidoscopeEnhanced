@@ -130,6 +130,12 @@ void main()
     float A = 0.08 + 0.12 * clamp( audioSwell, 0.0, 1.0 );
     vec3  c = imgLod( ( p + A * vec2( w, w * 0.7 ) ) * 0.8 + 0.5, 0.7 );
     float lam = clamp( 0.8 + 0.12 * dot( normalize( vec3( -g * 0.05, 1.0 ) ), vec3( -0.4, 0.5, 0.8 ) ), 0.5, 1.2 );
-    float node = smoothstep( 0.22, 0.0, abs( w ) );
+    // The nodal lines as wide as the plate swings now (since 04.12.2026): where its main mode passed through zero the
+    // whole plate's swing was small, and a fixed width lit large parts of it as "node" twice in a period -- a flash
+    // every 19 frames, 21 frames of a blinking tile in 22 s on the catalogue bench with the event piece.
+    float wa2 = 0.12 * ( ma * ma + na * na ), wb2 = 0.12 * ( mb * mb + nb * nb );
+    float amp_a = length( vec2( cos( wa2 * tt ), 0.6 * cos( wa2 * tt + 1.0 ) ) );
+    float amp_b = length( vec2( cos( wb2 * tt ), 0.6 * cos( wb2 * tt + 1.0 ) ) );
+    float node = smoothstep( 0.22 * max( mix( amp_a, amp_b, fr ), 0.15 ), 0.0, abs( w ) );
     finish( c * lam + node * ( 0.2 + 0.5 * clamp( lineP, 0.0, 1.0 ) ) * vec3( 1.0, 0.95, 0.85 ) );
 }

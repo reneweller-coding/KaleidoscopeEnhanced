@@ -76,7 +76,7 @@ void main()
     if ( hue > 0.001 )
         col = hueRot( col, hue );
 
-    vColor = vec4( col * ( 0.8 + 0.6 * audioLevel ), 1.0 );
+    vColor = vec4( col * ( 0.9 + 0.2 * audioLevel ), 1.0 ); // (0.8 + 0.6 until 04.12.2026: the whole frame by 75 %)
 
     vec3 vp = pos;
     vp.z += 6.5;
