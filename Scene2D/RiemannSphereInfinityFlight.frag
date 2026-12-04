@@ -36,6 +36,7 @@ uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short 
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
 uniform float audioSubBass;   ///< Sub-bass band level, 0..1.
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
@@ -137,7 +138,9 @@ void main()
 
     // Dynamic Möbius automorphism coefficients: f(z) = (az + b) / (cz + d)
     vec2 a_mob = vec2( cos( t * 0.4 ), sin( t * 0.4 ) );
-    vec2 b_mob = vec2( sin( t * 0.5 ), cos( t * 0.3 ) ) * ( 0.6 + 0.4 * audioSubBass ) * wrp;
+    // (the Moebius map of the whole frame on the slow low band: on the sub-bass the frame warped with every note --
+    // rule V7d; four jumps on the catalogue bench with the event piece, 04.12.2026)
+    vec2 b_mob = vec2( sin( t * 0.5 ), cos( t * 0.3 ) ) * ( 0.6 + 0.4 * audioBassSlow ) * wrp;
     vec2 c_mob = vec2( cos( t * 0.35 ), -sin( t * 0.45 ) ) * 0.5;
     vec2 d_mob = vec2( 1.0, 0.0 );
 
@@ -156,7 +159,8 @@ void main()
     // multiplies only the phi/theta wave numbers -- both are bounded angles,
     // so a finer grid stays a pure spatial refinement and never touches the
     // t-driven drift phase added next to them.
-    float grid_res = 1.0 + 0.6 * audioCentroid;
+    float grid_res = 1.0 + 0.6 * audioSwell; // (on the centroid until 04.12.2026: the grid rescaled from frame to
+                                             // frame)
     float meridians = abs( sin( phi * 12.0 * grid_res + t * 2.0 ) );
     float parallels = abs( sin( theta * 16.0 * grid_res - t * 3.0 ) );
     float grid = min( smoothstep( 0.88, 1.0, meridians ), smoothstep( 0.88, 1.0, parallels ) );
@@ -173,8 +177,10 @@ void main()
     col = mix( col, tex_col, 0.4 + 0.15 * audioValence );
 
     // Glowing coordinate lines and singular pole flashes
-    float pole_glow = ( exp( -theta * 6.0 ) + exp( -( 3.14159265 - theta ) * 6.0 ) ) * ( 1.0 + 2.5 * audioKick );
-    col += vec3( 1.3, 1.1, 1.7 ) * grid * glw * ( 0.8 + 1.5 * audioLevel );
+    float pole_glow = ( exp( -theta * 6.0 ) + exp( -( 3.14159265 - theta ) * 6.0 ) )
+                      * ( 1.0 + 0.4 * audioKick ); // (04.12.2026: the drums' light at 40 % of the rest -- the poles on
+                                                   // the catalogue bench with the event piece)
+    col += vec3( 1.3, 1.1, 1.7 ) * grid * glw * ( 0.9 + 0.4 * audioLevel ); // (1.5 times the level until 04.12.2026)
     col += imgPalette( 0.85 ) * pole_glow;
 
     col = pow( col, vec3( 0.88 ) );

@@ -115,7 +115,9 @@ void main()
     float blue_reflection = pow( bragg_plane * 0.5 + 0.5, 3.0 ) * ( blueReflectP > 0.01 ? blueReflectP : 1.3 );
 
     // Switching flash on kick
-    float switch_flash = exp( -r * 12.0 ) * ( 1.0 + 3.5 * audioKick );
+    // (04.12.2026: the drums' light at 40 % of the rest -- four jumps of seven times the neighbourhood on the catalogue
+    // bench with the event piece)
+    float switch_flash = exp( -r * 12.0 ) * ( 1.0 + 0.4 * audioKick );
 
     // Blue Phase deep sapphire / cobalt / violet palette
     float pal_angle = fract( twist_angle * 0.159 + length( cell ) * 0.08 + audioCentroid );

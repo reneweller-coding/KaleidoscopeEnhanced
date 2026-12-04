@@ -144,7 +144,9 @@ void main()
     float honey_vis = ( honeyP > 0.01 ? honeyP : 0.6 ) * ( 0.6 + 0.8 * audioHigh );
 
     // Correlated electron bursts on kick
-    float mott_flash = flat_band_intensity * ( 1.0 + 3.0 * audioKick );
+    // (04.12.2026: the drums' light at 40 % of the rest -- four jumps of seven times the neighbourhood on the catalogue
+    // bench with the event piece)
+    float mott_flash = flat_band_intensity * ( 1.0 + 0.4 * audioKick );
 
     // Assign photo palette
     float pal_moire = fract( moire_hex * 0.25 + t * 0.05 + audioCentroid );
