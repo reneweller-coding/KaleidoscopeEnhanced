@@ -16195,3 +16195,41 @@ within 40 %: on the transition bench 2 flat and 15 tile frames -> 0 and 0, Risog
 ChainLab2D's runs 69 and 70 (the edges' kick at 40 % since the afternoon): 47 and 48 tile frames -> 26 and 11 in their
 chunk -- a magnified part of the photo still races near the singularities of their first stage.  The rest of the
 shimmer band (1.0 .. 1.2) and the single jumps of about 5 at the edges of a window stand as listed above.
+
+**Late at night: the catalogue on the final build (EventsFull4).**  2451 scenes with the event piece: 5 with a jump,
+50 with a tile that blinks three frames or more, the shimmer band as before.  Every finding was measured again in its
+own chunk under a fresh run name -- `jump_screen.py` resumes a folder that already holds rows ("N measured before")
+and then cuts *the rest* of the list into chunks, so `--only-chunk k` in a used folder measures other scenes while the
+old rows stay in `jumps.tsv` looking new.  The bench renders 640 x 360 at 30 frames a second; a periodic pattern that
+moves delta periods a frame scores d2/d1 = 2 |cos( pi delta )|, so a third of a period a frame is already 1.0.  The
+causes and what each became in its chunk:
+
+* *Chaos drawn as points* (FeigenbaumCascadeLines 1.08, LogisticVeils 1.05): every orbit point now carries dx/dr;
+  where it grows without bound the point is left out and the band shown as its mean haze, veined by f^n( 1/2 ) --
+  both calm.  ContinuedFractionStripes (1.09): the Gauss map's derivative sets the photo's mip, four samples a pixel,
+  sub-sample stripes give way to the soft photo row -- calm.
+* *Thin lines sampled once a cell* (HyperlaneJunction 1.05): the nearest approach of the ray to each of a cell's three
+  lanes, lanes under 1.5 pixels widened and dimmed, the haze raised to 0.15 a unit -- 1.15 at the former brightness.
+* *Patterns that slide faster than a frame shows*: HolographicLaserDiffractionGrid's comb of overlapping cards (0.32
+  periods a frame) at half the ring speed, its photo and grating limited by the card's speed (1.02 -> 1.48);
+  PlasmaVortexGrid's lines fade by the slide the vertex stage works out from its own position a frame earlier and a
+  cell further (1.08 -> 1.47); LycraSleeveTunnel's stitches across the flight dropped (calm); LargeHadronCollision a
+  slower helix and six dots a track over its last frame (1.01 -> 1.38); BioluminescentSwarm's creatures trail by their
+  way in a frame (1.07 -> 1.17, tiles 8 -> 5); NeonRingTunnel's rings as wide as half their path at the rim (21 tile
+  frames in the catalogue, 4 in its chunk before, 0 after); LambWaveGuidePhoto's photo at the mip of its scale and of
+  the waves' displacement (20 -> 0 tiles, 1.58); DysonSphereCore's sub-pixel panel cells as their mean (1.07 -> 1.31).
+* *Gratings beyond the mesh* (MoireHyperInterference, 48 tile frames in the catalogue, 2 in two other runs): the
+  product written as sum and difference terms, each fading by its own frequency per vertex -- 0, smooth hills.
+* *The fast signals on the whole frame*: FractalMorphoDendrite's kick (six-fold the filaments; the first kick after a
+  break a jump of 13.5) at 40 % -- 0; LenticularFlip's sheet on the raw level (a break and its slam-back two jumps)
+  on the swell; PetrifiedRingSlice's ring density on the swell, not the one-pole spread; VinylGrooveMicroscope's walls
+  carved by the raw waveform (a new shape every frame) on the slowed spectrum, periodic -- d2/d1 1.10 -> 1.70;
+  WormholeTransit's kick pulse (it tripled the frame's light) at 40 % and its debris within a pixel and a frame -- the frame-against-its-neighbours measure p99 6.1 -> 0.8.
+* Not reproduced in their own chunk and left: IkedaSpiralCarpet's 5.1 at the window's end, Tunnel's two flat frames,
+  XYVortexGas's 17 and RotatingLouverTunnel's 13 tile frames (1 and 4), CyberGridCity 12 -> 6 and FerrofluidHexMatrix
+  12 -> 7 after their fixes earlier in the evening.
+
+Open, not built: the spread, roughness, arousal, valence, chroma and flatness reach the shaders through a one-pole
+alone, whose pace starts in a single frame when the raw value steps -- the kink the swell and the slow bands lost this
+evening.  Some 450 shaders shape geometry with the spread or the roughness; no jump on the bench has been traced to
+it yet.
