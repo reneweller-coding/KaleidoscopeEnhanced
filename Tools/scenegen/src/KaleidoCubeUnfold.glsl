@@ -50,15 +50,16 @@ vec3 tone(vec3 photo, float fh)
  * @param sides  The symmetry. (in)
  * @param rot    The turn. (in)
  * @param fh     The colour family. (in)
+ * @param lod    The photo's mip level. (in)
  *
  * @return
  *   The light.
  **/
-vec3 squareK(vec2 f, float id, float sides, float rot, float fh)
+vec3 squareK(vec2 f, float id, float sides, float rot, float fh, float lod)
 {
     float h = fract(sin(id * 12.9898) * 43758.5453);
     vec2 k = kfold(rot2(rot + 6.2831853 * h) * f, sides);
-    return tone(imgLod(k * 0.6 + vec2(0.2 + 0.6 * h, 0.3 + 0.4 * fract(h * 3.7)), 0.7), fh);
+    return tone(imgLod(k * 0.6 + vec2(0.2 + 0.6 * h, 0.3 + 0.4 * fract(h * 3.7)), lod), fh);
 }
 
 void main()
@@ -70,6 +71,13 @@ void main()
     float rot = 0.03 * sceneTime + 0.15 * audioAdvance;
     float fold = (0.5 - 0.5 * cos(6.2831853 * audioPhrasePos)) * (0.6 + 0.4 * clamp(audioSwell, 0.0, 1.0));
     float ang = 1.5707963 * fold;                                // the arms' angle up from the floor
+    // The photo's mip level from the squares' scale (since 04.12.2026; a fixed 0.7 until then): a square shows 0.6 of
+    // the photo on S of the screen's height, some seven to twenty-five texels to a pixel, and read that much too fine
+    // the turning kaleidoscopes aliased -- 68 to 231 frames of a blinking tile in 22 s on the bench with the event
+    // piece.  The fold keeps lengths, so the scale is the same everywhere in a square; an arm is squeezed by 1 / c on
+    // top of it.  (Not fwidth(): its derivatives jump at the mirrors' seams.)
+    vec2 tsz = vec2(textureSize(tex0, 0));
+    float lod0 = max(0.7, log2(0.6 * max(tsz.x, tsz.y) / (S * resolution.y)));
     // the crosses tile the plane on the lattice (2, 1), (-1, 2) in squares; a cross is its centre square and four arms
     vec2 g = p / S;
     vec2 sq = floor(g + 0.5);
@@ -86,7 +94,7 @@ void main()
     vec2 centre = sq - off;
     vec3 col;
     if (dot(off, off) < 0.5) {
-        col = squareK(f, dot(centre, vec2(7.0, 13.0)), sides, rot, fh);
+        col = squareK(f, dot(centre, vec2(7.0, 13.0)), sides, rot, fh, lod0);
     } else {
         // an arm folding up about its hinge (the side toward the centre): seen from above, squeezed toward the hinge
         float along = dot(f, off) + 0.5;                         // 0 at the hinge, 1 at the free edge
@@ -95,7 +103,8 @@ void main()
             col = famCol(fh, 0.4) * 0.05;                        // the floor below the lifted arm
         } else {
             vec2 fu = f + off * (along / max(c, 0.05) - along);  // back into the arm's own square
-            col = squareK(fu, dot(sq, vec2(7.0, 13.0)), sides, rot, fh) * (0.45 + 0.55 * c);
+            col = squareK(fu, dot(sq, vec2(7.0, 13.0)), sides, rot, fh, lod0 + log2(1.0 / max(c, 0.05)))
+                  * (0.45 + 0.55 * c);
         }
     }
     // the squares' seams

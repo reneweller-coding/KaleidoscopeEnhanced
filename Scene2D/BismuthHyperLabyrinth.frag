@@ -261,7 +261,10 @@ void main()
         float terrace_ring = sin( length( hit_uvw ) * 20.0 - time * 6.0 );
         // 1.1: at 2.5 every kick lifted the whole frame's cyan to two and a half times its level (the screening's
         // flicker column, 02.12.2026)
-        float laser_glow = exp( -abs( terrace_ring ) * 4.0 ) * audioKick * 1.1;
+        // (since 04.12.2026 the rings glow, and the kick lifts them by 40 %: as a light that existed only on the kick
+        // it still lifted the whole frame by a fifth within two frames -- 4 to 6 flickering frames in 22 s on the
+        // bench with the event piece)
+        float laser_glow = exp( -abs( terrace_ring ) * 4.0 ) * ( 0.3 + 0.12 * audioKick );
 
         // Combine metallic bismuth shading
         vec3 metal_albedo = mix( vec3( 0.85, 0.88, 0.92 ), film_col, 0.75 ) * photo_col;

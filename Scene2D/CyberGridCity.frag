@@ -263,9 +263,12 @@ void main()
         if ( hit_mat == 0.0 )
         {
             // Wet asphalt street with glowing neon grid
-            vec2  g_uv = fract( hp.xz * 0.8 );
-            vec2  g_line = smoothstep( 0.06, 0.01, abs( g_uv - 0.5 ) );
-            float grid_glow = max( g_line.x, g_line.y );
+            vec2 g_uv = fract( hp.xz * 0.8 );
+            vec2 g_line = smoothstep( 0.06, 0.01, abs( g_uv - 0.5 ) );
+            // (the grid comes in over 1.5 .. 5 units from the eye since 04.12.2026: nearer, its lines ran a sixth to a
+            // quarter of a cell a frame and strobed along the frame's bottom edge -- 48 to 72 frames of a blinking tile
+            // in 22 s there on the bench with the event piece)
+            float grid_glow = max( g_line.x, g_line.y ) * smoothstep( 1.5, 5.0, hit_dist );
 
             // Traffic speed lines
             float traffic_z = fract( hp.z * 0.2 - time * 2.0 * spd - audioAdvance * 1.2 );
