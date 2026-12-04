@@ -78,7 +78,7 @@ RayleighTaylorInstability	465.26	0.750	0.031	0.20	25.0
 KaleidoscopicPolytope	1148.35	0.775	0.037	0.81	29.5
 AbrikosovVortexLatticeSweep	186.62	0.775	0.047	1.27	18.5
 PlasmaFilamentPinch	130.78	0.800	0.060	0.68	16.8
-SolitonWaveCollision	594.53	0.650	0.039	0.17	38.1
+SolitonWaveCollision	555.02	0.650	0.039	0.20	29.2
 ChromatographySeparation	418.28	0.650	0.053	0.20	29.3
 LiquidCrystalDefectDomain	339.34	0.825	0.042	0.22	0.0
 FresnelDiffractionEdge	307.07	0.775	0.039	0.01	16.4
@@ -86,13 +86,13 @@ AcousticChladniResonance	723.85	0.750	0.032	0.60	20.9
 KerrSchildWarpSheet	1166.54	0.800	0.048	0.93	19.2
 BioluminescentPhytoplanktonBloom	348.45	0.875	0.047	1.07	19.1
 FerroelectricDomainFlip	549.98	0.775	0.031	0.22	22.0
-SuperfluidHe4Fountain	375.39	0.825	0.039	1.10	30.8
+SuperfluidHe4Fountain	374.30	0.825	0.039	1.11	29.6
 CosmicStringLensing	816.92	0.800	0.031	0.55	18.4
 PageTurnFolio	232.51	0.600	0.044	0.01	10.8
 RisographDrumOffset	132.74	0.825	0.061	0.07	9.3
 CyanotypeSunPrint	143.30	0.575	0.079	0.06	1.6
 PolaroidDevelopSquare	105.67	0.775	0.053	0.04	20.0
-LetterpressImpression	170.85	0.800	0.080	0.10	18.3
+LetterpressImpression	168.00	0.800	0.070	0.10	17.7
 ScratchboardReveal	163.70	0.775	0.036	0.11	0.0
 TalbotCarpetRevival	150.50	0.800	0.035	0.52	16.7
 SchlierenKnifeEdge	231.74	0.600	0.034	0.05	6.4
@@ -103,7 +103,7 @@ MartensiticTwinBands	256.70	0.575	0.072	0.23	10.4
 DewettingFilmRupture	111.25	0.475	0.070	0.15	9.0
 LeidenfrostSkitter	207.84	0.800	0.035	0.47	0.0
 RecrystallisationGrainGrowth	143.72	0.600	0.074	0.21	0.0
-CavitationBubbleCollapse	163.98	0.550	0.049	0.09	0.0
+CavitationBubbleCollapse	158.79	0.500	0.051	0.08	0.0
 ChromatophoreSkinWave	118.10	0.550	0.080	0.16	10.2
 LeafVeinPerfusion	71.30	0.550	0.053	0.11	0.0
 MurmurationHandoff	68.68	0.800	0.045	0.24	0.0
@@ -145,7 +145,7 @@ PollenDriftHaze	90.47	0.825	0.034	0.09	21.5
 PetalWindScatterMask	65.35	0.600	0.039	0.33	0.4
 BreathFogGlassWipe	80.78	0.725	0.040	0.02	8.2
 RainRivuletClearing	91.12	0.700	0.033	0.02	10.2
-SandVeilPassing	140.03	0.800	0.085	0.12	23.4
+SandVeilPassing	138.68	0.675	0.048	0.12	23.8
 FireflyGlowHandoff	142.52	0.750	0.031	0.26	30.0
 MeltwaterRillReveal	90.96	0.700	0.041	0.02	7.5
 StarTwinkleDissolve	105.51	0.575	0.043	0.02	1.8
@@ -208,7 +208,7 @@ EdgeCurrentHallSweep	121.65	0.525	0.050	0.17	6.0
 CymaticNodeLineArrival	72.35	0.525	0.068	0.02	0.8
 RadialSpeedRushCut	164.47	0.775	0.061	0.14	5.5
 DiagonalSliceStaircase	406.25	0.625	0.039	0.02	1.1
-FoldedCardFlipPair	268.83	0.700	0.048	0.01	0.2
+FoldedCardFlipPair	261.50	0.725	0.050	0.01	0.2
 ZoomPunchBlurHandoff	432.31	0.800	0.041	0.24	11.1
 HorizontalStreakRelease	183.61	0.800	0.060	0.57	1.9
 BloomWhiteFloodHandoff	185.49	0.725	0.041	0.04	75.4

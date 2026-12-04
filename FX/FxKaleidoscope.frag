@@ -35,7 +35,10 @@ void main()
     p.x -= 0.5 * resolution.x / resolution.y;
     p.y -= 0.5;
 
-    p = 4.0 * ( 1.0 - 0.08 * audioSwell ) * p;
+    // (1.5, not 4: at four the frame's rim lay eight units out, the turn moved its samples there across whole
+    // repeats of the picture, and their seams ran through the frame -- 23 jumps of up to 33 times on the bench with
+    // the event piece, 04.12.2026)
+    p = 1.5 * ( 1.0 - 0.08 * audioSwell ) * p;
 
     // cartesian to polar coordinates
     float r = length( p );
@@ -51,5 +54,7 @@ void main()
     // polar to cartesian coordinates
     p = r * vec2( cos( a ), sin( a ) );
 
-    fragColor = interpolation * texture( tex0, p + 0.5 ) + ( 1.0 - interpolation ) * texture( tex1, p + 0.5 );
+    // mirrored, not repeated: the picture meets itself at its edges without a seam
+    vec2 uv = abs( fract( ( p + 0.5 ) * 0.5 ) * 2.0 - 1.0 );
+    fragColor = interpolation * texture( tex0, uv ) + ( 1.0 - interpolation ) * texture( tex1, uv );
 }

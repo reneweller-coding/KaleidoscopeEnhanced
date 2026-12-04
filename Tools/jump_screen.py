@@ -146,6 +146,11 @@ COPY = re.compile(r"[\\/]f[\\/]([^\\/]+)[\\/][^\\/]+$")   # a lab run's copy: ..
 OVERLAYS = {}  # Komplett's overlay blocks by name (blocks() fills it; --fx)
 TRANSITIONS = {}  # Komplett's transition blocks by name (blocks() fills it; --trans)
 TURNS = False  # --trans: the scenes take turns every seven to eight seconds (run_chunk())
+FADE_FLOOR = 0.0  # --trans: the chunk's fade floor (timeSceneFadeMin): the transition's minFade, at least 2 s.
+# Without it the fast music asks for fades of 1.2 s, and the bench -- a frame against the thirty around it -- counts
+# the start of every fade, the plain Crossfade's too (13 jumps against 2-3 with the floor; 04.12.2026).  A side
+# effect: a preset with a fade floor counts as calm (RenderPipeline: calmPreset), so the audio is conditioned as in
+# a calm preset.
 
 
 def blocks():
@@ -313,7 +318,10 @@ def chunk_secs(n):
 
 def run_chunk(k, names, scenes, plain, cross, work, mod):
     """Exports one chunk on the review bench; returns (video, log text)."""
-    pname = "TestJump%02d" % k
+    # --trans: a name without "Test", so the app does not take the chunk for its review bench (Configuration.cpp:
+    # setReviewMode) -- the review bench fades in 0.8 s and skips every floor, a show fades a transition at least as
+    # long as its minFade
+    pname = ("BenchTr%02d" if TURNS else "TestJump%02d") % k
     preset = os.path.join(ROOT, "Presets", pname + ".xml")
     body = "".join(scenes[n] for n in names)
     if EVENTS:
@@ -329,7 +337,7 @@ def run_chunk(k, names, scenes, plain, cross, work, mod):
     io.open(preset, "w", encoding="utf-8").write(
         '<?xml version="1.0" encoding="utf-8" ?>\n<configuration ImageDirectory="..\\\\Images" ConfigurationName="%s"'
         ' hidden="true"%s%s >\n%s</configuration>\n'
-        % (pname, ' timeSceneFadeMin="10"' if CALM else "",
+        % (pname, ' timeSceneFadeMin="10"' if CALM else (' timeSceneFadeMin="%g"' % FADE_FLOOR if FADE_FLOOR > 0 else ""),
            # --events: a photo for five to six seconds and a cross-fade of twenty, both over the music's timing scale
            # (up to 2.6): a fade of eight seconds or more in every window.  That is the fastest a show has (its
            # presets ask for 20 to 80 s); with the three to four seconds asked for until 03.12.2026 the fade took one
@@ -691,7 +699,10 @@ def main():
         todo = [n for n in tr if "TR_" + n not in done]
         print("%d transitions between %s, %d measured before, %d to go" % (len(tr), "/".join(pair), len(tr) - len(todo),
                                                                         len(todo)), flush=True)
+        global FADE_FLOOR
         for k, n in enumerate(todo):
+            mf = re.search(r'minFade="([0-9.]+)"', TRANSITIONS[n])
+            FADE_FLOOR = max(float(mf.group(1)) if mf else 0.0, 2.0)
             video, log = run_chunk(a.first_chunk + k, pair, scenes, plain, TRANSITIONS[n], work, a.mod)
             if not os.path.exists(video):
                 print("%s: no video" % n, flush=True)

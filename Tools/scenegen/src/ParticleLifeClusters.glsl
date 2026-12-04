@@ -41,6 +41,10 @@ float hueBlend(float h, vec3 ph)
     return atan(v.y, v.x) / 6.2831853;
 }
 
+// The trust of the last photoHue(): 1, or less where the two photos' hues are opposite and their blended direction
+// is short -- the colours grey there instead of flipping by half the circle (04.12.2026).
+float gHueTrust = 1.0;
+
 /**  The photo's hue at a place, taken from each of the two photos of the cross-fade and turned from the one to the
  * other along the shorter way as the fade goes.  hueBlend() of the faded colour swept through half the circle in
  * 0.4 s where the two photos' colours met near grey (LiquidLightShow on the calm recheck of the catalogue bench,
@@ -58,9 +62,10 @@ float photoHue(float h, vec2 uv, float lod)
     uv = mirrorUV(uv);
     float ha = hueBlend(h, textureLod(tex0, uv, lod).rgb);
     float hb = hueBlend(h, textureLod(tex1, uv, lod).rgb);
-    float d = ha - hb;
-    d -= floor(d + 0.5);
-    return hb + d * clamp(interpolation, 0.0, 1.0);
+    vec2 v = mix(vec2(cos(6.2831853 * hb), sin(6.2831853 * hb)), vec2(cos(6.2831853 * ha), sin(6.2831853 * ha)),
+                 clamp(interpolation, 0.0, 1.0));
+    gHueTrust = smoothstep(0.0, 0.5, length(v));   // the colours grey where the two hues are opposite
+    return atan(v.y, v.x) / 6.2831853;
 }
 
 void main()
@@ -97,13 +102,13 @@ void main()
             vec2 pp = vec2(cos(ak), sin(ak)) * R;
             float dd = length(d - pp);
             float pr = (0.028 + 0.01 * fs) * (1.1 - 0.4 * clamp(densityP, 0.0, 1.0));
-            vec3 sc = hsv2rgb(vec3(fract(h0 + fs * 0.27), 0.85, 1.0));
+            vec3 sc = hsv2rgb(vec3(fract(h0 + fs * 0.27), 0.85 * gHueTrust, 1.0));
             float glow = smoothstep(pr, pr * 0.3, dd) * 1.3 + exp(-dd / (pr * 2.5)) * 0.25 * (0.6 + 0.8 * swell);
             float tw = 0.8 + 0.2 * sin(sceneTime * 4.0 + k * 1.7 + fs);
             col += sc * glow * tw * (0.8 + 0.6 * hi);
         }
         // The nucleus.
-        vec3 nc = hsv2rgb(vec3(fract(h0 + 0.5), 0.6, 1.0));
+        vec3 nc = hsv2rgb(vec3(fract(h0 + 0.5), 0.6 * gHueTrust, 1.0));
         col += nc * exp(-r * 14.0) * 0.6 * (0.6 + 0.6 * swell);
     }
     finish(col);

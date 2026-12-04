@@ -42,26 +42,28 @@ float hueBlend(float h, vec3 ph)
     return atan(v.y, v.x) / 6.2831853;
 }
 
-/**  The photo's hue at a place, taken from each of the two photos of the cross-fade and turned from the one to the
- * other along the shorter way as the fade goes.  hueBlend() of the faded colour swept through half the circle in
- * 0.4 s where the two photos' colours met near grey (LiquidLightShow on the calm recheck of the catalogue bench,
- * 03.12.2026).
+/**  The photo's hue at a place, taken from each of the two photos of the cross-fade and blended as directions: x the
+ * hue, y how far to trust it (the length of the blended direction -- small where the two hues are opposite, so the
+ * colours grey there instead of flipping).  hueBlend() of the faded colour swept through half the circle in 0.4 s
+ * where the two photos' colours met near grey (LiquidLightShow on the calm recheck of the catalogue bench,
+ * 03.12.2026); turned along the shorter way, the hue flipped by half the circle where the two were opposite and the
+ * shorter way changed sides -- every colour swapped in one frame (the transitions bench, 04.12.2026).
  *
  * @param h    The hue to take where a photo is grey, in turns. (in)
  * @param uv   Where in the photo. (in)
  * @param lod  The mip level. (in)
  *
  * @return
- *   The hue in turns (take fract() of it).
+ *   x the hue in turns (take fract() of it), y the trust 0..1.
  **/
-float photoHue(float h, vec2 uv, float lod)
+vec2 photoHue(float h, vec2 uv, float lod)
 {
     uv = mirrorUV(uv);
     float ha = hueBlend(h, textureLod(tex0, uv, lod).rgb);
     float hb = hueBlend(h, textureLod(tex1, uv, lod).rgb);
-    float d = ha - hb;
-    d -= floor(d + 0.5);
-    return hb + d * clamp(interpolation, 0.0, 1.0);
+    vec2 v = mix(vec2(cos(6.2831853 * hb), sin(6.2831853 * hb)), vec2(cos(6.2831853 * ha), sin(6.2831853 * ha)),
+                 clamp(interpolation, 0.0, 1.0));
+    return vec2(atan(v.y, v.x) / 6.2831853, smoothstep(0.0, 0.5, length(v)));
 }
 
 void main()
@@ -85,10 +87,11 @@ void main()
     // frame -- grew and shrank by a third from frame to frame; three jumps on the catalogue bench with the event
     // piece.
     float scale = 0.8 - 0.15 * swell;
-    float h0 = photoHue(hueP * 0.159, vec2(0.5) + 0.25 * vec2(sin(gT * 0.2), cos(gT * 0.17)), 6.0);
+    vec2 hs = photoHue(hueP * 0.159, vec2(0.5) + 0.25 * vec2(sin(gT * 0.2), cos(gT * 0.17)), 6.0);
     // The background liquid: itself a mix of dyes, swirling slowly.
     float bgN = fbm(q * 0.9 + vec2(gT * 0.2, -gT * 0.15));
-    vec3 col = hsv2rgb(vec3(fract(h0 + 0.5 + 0.35 * bgN), 0.85, 0.55 + 0.35 * bgN));
+    float h0 = hs.x;
+    vec3 col = hsv2rgb(vec3(fract(h0 + 0.5 + 0.35 * bgN), 0.85 * hs.y, 0.55 + 0.35 * bgN));
     float outline = 0.0;
     for (int k = 0; k < 9; ++k) {
         if (k >= nB) break;
@@ -105,7 +108,7 @@ void main()
         float inside = smoothstep(1.02, 0.98, r);
         // Rings: the dye thins toward the rim and bands into rings.
         float rings = 0.6 + 0.4 * cos(r * (6.0 + 10.0 * clamp(ringP, 0.0, 1.0)) - gT * 2.0);
-        vec3 dye = hsv2rgb(vec3(fract(h0 + fk * 0.19 + 0.07 * r), 0.9, 1.0));
+        vec3 dye = hsv2rgb(vec3(fract(h0 + fk * 0.19 + 0.07 * r), 0.9 * hs.y, 1.0));
         vec3 bc = dye * (0.35 + 0.75 * rings) * (1.2 - 0.5 * r);
         // Fading in at birth and out at the end of life (never a pop).
         float a = inside * smoothstep(0.0, 0.08, life) * smoothstep(1.0, 0.85, life);

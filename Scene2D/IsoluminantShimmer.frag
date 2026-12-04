@@ -139,6 +139,10 @@ void finish( vec3 col )
 }
 
 
+// ---- the scene's colour family ----
+float gFamSat = 1.0; ///< How far to trust famHue() (1, less where the two photos' hues are opposite): famCol()'s
+                     ///< saturation follows it (04.12.2026).
+
 /**  The hue one photo gives the two tones: that of its broad colour at a slowly wandering place, or the hue knob
  * where that colour is grey.
  *

@@ -124,6 +124,9 @@ void finish( vec3 col )
 
 
 // ---- the scene's colour family ----
+float gFamSat = 1.0; ///< How far to trust famHue() (1, less where the two photos' hues are opposite): famCol()'s
+                     ///< saturation follows it (04.12.2026).
+
 /**  The hue one photo gives the family: that of its broad colour, or the hue knob where that colour is grey.
  *
  * @param b  The photo's broad colour. (in)
@@ -151,15 +154,18 @@ float famAngle( vec3 b )
  * Until 03.12.2026 it was the hue of the two photos' mixed colour.  Where that mix passes the grey between two
  * colours -- green and red, say -- its hue runs through a third of the circle within a tenth of the fade:
  * ChihulyPersianCeiling went from green to red in five frames on the bench with the event piece (fades of a second).
+ * Until 04.12.2026 it turned the short way round, which changes sides where the two hues are opposite: the hue
+ * flipped by half the circle in one frame there.  The two hues are blended as directions now, and gFamSat -- the
+ * blended direction's length -- greys the family's colours (famCol()) where the two are opposite.
  **/
 float famHue()
 {
     vec2  at = mirrorUV( vec2( 0.5 )
                          + 0.28 * vec2( cos( 0.009 * sceneTime + 0.013 * audioAdvance ), sin( 0.007 * sceneTime ) ) );
     float a0 = famAngle( textureLod( tex0, at, 7.0 ).rgb ), a1 = famAngle( textureLod( tex1, at, 7.0 ).rgb );
-    float d = a1 - a0;
-    d -= 6.2831853 * floor( d / 6.2831853 + 0.5 );
-    return fract( ( a0 + ( 1.0 - interpolation ) * d ) / 6.2831853 + 1.0 );
+    vec2  v = mix( vec2( cos( a0 ), sin( a0 ) ), vec2( cos( a1 ), sin( a1 ) ), 1.0 - interpolation );
+    gFamSat = smoothstep( 0.0, 0.5, length( v ) );
+    return fract( atan( v.y, v.x ) / 6.2831853 + 1.0 );
 }
 
 /**  A colour of the family: t walks the neighbouring hues (a tenth of the circle around the base), at a fixed
@@ -173,7 +179,7 @@ float famHue()
  **/
 vec3 famCol( float h, float t )
 {
-    return hsv2rgb( vec3( fract( h + 0.1 * ( t - 0.5 ) ), 0.7, 1.0 ) );
+    return hsv2rgb( vec3( fract( h + 0.1 * ( t - 0.5 ) ), 0.7 * gFamSat, 1.0 ) );
 }
 
 /**  A family colour lifted toward warm white light: the highlights and cores of glowing things.

@@ -15800,3 +15800,43 @@ continuous colour sweep, not a flicker; left as it is.
 (`--fx-base`, AuroraTubeFlight), one chunk each, rows FX_<name>; `--trans all|names` every transition between two
 scenes (`--trans-scenes`, AuroraTubeFlight and LiquidLightShow) that take turns every seven to eight seconds through
 it, the whole clip one window, rows TR_<name>.  Their first runs follow.
+
+**The overlays measured** (`FxEv`, `FxEv2`: each over AuroraTubeFlight, 77 s of the event piece).  Most overlays had
+one to three jumps of five to six times at 55.3 and 57.1 s -- the same moments under nearly every overlay, and under
+FxPlain too: the base scene's, not theirs.  Three were the overlays' own: FxKaleidoscope sampled the picture out to
+eight units of radius, repeated, and its turn moved the samples there across whole repeats -- 23 jumps of up to 33
+times (1.5 units and a mirrored picture now: 19 of up to 19 times, not repaired); FxLichtenstein's dots read one texel
+at the cell's corner and pumped their radius with the beat behind a hard rim -- 18 jumps and 7 flat frames (each dot
+the mean of its cell from the mip level of its size, a soft rim, the beat at a twentieth: none); FxWiggle boiled on
+purpose, the whole frame jumping to a new wobble and registration six to fourteen times a second, wider with the kick
+(the holds cross-faded, the kick out: none).
+
+**The colour family's singularity, closed.**  On the transitions' first look LiquidLightShow -- one of the two scenes
+taking turns -- swapped every colour of the frame in one frame, 43 times the neighbourhood: its hue turned from the
+one photo's to the other's the short way round, and where the two were opposite the short way changed sides.
+The same blend sat in the generator's famHue(), which some four hundred scenes build their colours on, and in the
+photoHue() of LavaLamp, OilProjector and ParticleLifeClusters.  The hues are blended as directions now; where the
+two are opposite the blended direction is short, and its length (gFamSat, gHueTrust) takes the colours' saturation
+down toward grey for that moment instead of flipping them.  403 scenes built again, forty of them measured (`EvFamily`):
+no jump, flicker, flat frame or tile.
+
+**The transitions measured** (`TransEv`: 216 transitions, AuroraTubeFlight and LiquidLightShow taking turns).  The
+review bench fades every scene in 0.8 s and skips every floor (SceneScheduler: `bench`) -- a transition made for six
+seconds measured as a cut; the transition chunks are named outside it (BenchTr*), and their preset carries a fade floor
+of the transition's minFade, at least two seconds: without one, the plain Crossfade counted 13 jumps (a frame against
+the thirty around it sees the start of every quick fade), with it 2 to 3, all at the base scenes' moments.  Taken off
+the moments shared by many transitions (19.6, 36.6, 55.3, 57.1, 74.1, 92.9 s), 52 transitions kept jumps of their own,
+most of them one or two.  Repaired: LetterpressImpression (its ink came over a threshold of 0.1 on the plate's height;
+on a scene of even light the whole area crossed it in two frames -- 44 times; a threshold of 1.2 over a press of 4.4:
+a fast, even change of ten frames), SandVeilPassing (its veil stood at 80 per cent on the frame's edge at both ends of
+the fade and so appeared and vanished in a frame -- 41 times; faded with the progress: none of its own),
+FoldedCardFlipPair (the ground behind the card switched by `step( 0.5, u )` with the card edge-on: cross-faded; what
+remains is the flip itself, fast and even), CavitationBubbleCollapse (the last tenth of the fade converted what the
+collapses had left: the last 40 per cent now; none of its own).  Their profiles and endpoint checks: 0 failed.
+
+**Not done, not covered.**  Datamosh (71 jumps) and GlitchPixelSort (9) are glitches by design: their picture is a
+discontinuity -- left for a decision whether they stay in the presets.  BioluminescentSparkle, VoronoiPlateSlideApart,
+WaveFunctionCollapseTiles, RaindropLensRefraction, PetalIrisOpening, PolaroidDevelopSquare, TideLineWashSand and some
+forty more with one or two jumps of their own were not read.  FxKaleidoscope keeps 19 jumps.  The 216 transitions
+were measured with the floor in place before the four repairs only for those four.  ChainSlice3D keeps single jumps in
+four runs, ChainLab2D blinks in two tiles.

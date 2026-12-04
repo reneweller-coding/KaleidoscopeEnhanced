@@ -80,6 +80,10 @@ float hueBlend(float h, vec3 ph)
     return atan(v.y, v.x) / 6.2831853;
 }
 
+// The trust of the last photoHue(): 1, or less where the two photos' hues are opposite and their blended direction
+// is short -- the colours grey there instead of flipping by half the circle (04.12.2026).
+float gHueTrust = 1.0;
+
 /**  The photo's hue at a place, taken from each of the two photos of the cross-fade and turned from the one to the
  * other along the shorter way as the fade goes.  hueBlend() of the faded colour swept through half the circle in
  * 0.4 s where the two photos' colours met near grey (LiquidLightShow on the calm recheck of the catalogue bench,
@@ -97,9 +101,10 @@ float photoHue(float h, vec2 uv, float lod)
     uv = mirrorUV(uv);
     float ha = hueBlend(h, textureLod(tex0, uv, lod).rgb);
     float hb = hueBlend(h, textureLod(tex1, uv, lod).rgb);
-    float d = ha - hb;
-    d -= floor(d + 0.5);
-    return hb + d * clamp(interpolation, 0.0, 1.0);
+    vec2 v = mix(vec2(cos(6.2831853 * hb), sin(6.2831853 * hb)), vec2(cos(6.2831853 * ha), sin(6.2831853 * ha)),
+                 clamp(interpolation, 0.0, 1.0));
+    gHueTrust = smoothstep(0.0, 0.5, length(v));   // the colours grey where the two hues are opposite
+    return atan(v.y, v.x) / 6.2831853;
 }
 
 void main()
@@ -121,8 +126,8 @@ void main()
     // one band (yellow, magenta, cyan family), a third of the wheel apart,
     // so their overlaps give the deep red, green and blue.
     float hA = photoHue(h0, vec2(0.5) + 0.25 * vec2(sin(0.01 * sceneTime), cos(0.013 * sceneTime)), 6.0);
-    vec3 dA = hsv2rgb(vec3(fract(hA), 0.85, 1.0));
-    vec3 dB = hsv2rgb(vec3(fract(hA + 0.333), 0.85, 1.0));
+    vec3 dA = hsv2rgb(vec3(fract(hA), 0.85 * gHueTrust, 1.0));
+    vec3 dB = hsv2rgb(vec3(fract(hA + 0.333), 0.85 * gHueTrust, 1.0));
     dA = 1.0 - (1.0 - dA) * 1.1; dB = 1.0 - (1.0 - dB) * 1.1;
     dA = clamp(dA * vec3(1.0) + (1.0 - max(dA.r, max(dA.g, dA.b))), 0.0, 1.0);
     dB = clamp(dB + (1.0 - max(dB.r, max(dB.g, dB.b))), 0.0, 1.0);

@@ -322,10 +322,14 @@ vec4 trans( vec2 p, float d )
     float streak = fbm2( vec2( along * ( 1.5 / gKB ), across * 22.0 ) + vec2( trClock() * 3.0, 0.0 ) );
     float f = clamp( s + 0.18 * ( streak - 0.5 ), 0.0, 1.0 );
     float w = trThresh( f, d, 0.1 );
-    float t = d * 1.2 - 0.1;
+    float t = d * 1.5 - 0.25; // the core starts and ends beyond the frame's edges
     float core = exp( -pow( ( f - t ) / 0.22, 2.0 ) );
     vec4  c = mix( a, b, w );
-    float veil = core * clamp( 0.35 + 0.65 * streak, 0.0, 1.0 ) * 0.7 * gKA * ( 1.0 + 0.2 * audioSwell );
+    // (faded in and out with the progress, and its core beyond the edges at both ends: at d = 0 the core stood at 80 %
+    // on the left edge and at d = 1 on the right one, so the sand appeared in the frame a fade began and vanished in
+    // the frame it ended -- up to 41 times the neighbourhood on the transitions bench, 04.12.2026)
+    float veil = core * clamp( 0.35 + 0.65 * streak, 0.0, 1.0 ) * 0.7 * gKA * ( 1.0 + 0.2 * audioSwell )
+                 * smoothstep( 0.0, 0.12, d ) * ( 1.0 - smoothstep( 0.88, 1.0, d ) );
     return vec4( mix( c.rgb, vec3( 0.82, 0.68, 0.46 ), clamp( veil, 0.0, 0.75 ) ), c.a );
 }
 

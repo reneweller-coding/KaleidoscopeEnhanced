@@ -144,7 +144,9 @@ void main()
                 converted = max( converted, smoothstep( rs, rs * 0.86, dist ) );
             }
         }
-    converted = mix( converted, 1.0, smoothstep( 0.90, 1.0, d ) );
+    // (over the last 40 % of the fade, not the last 10 %: what the collapses had not yet taken -- most of the frame
+    // where the bubbles are few -- went over in a sixth of a second; 12 jumps on the transitions bench, 04.12.2026)
+    converted = mix( converted, 1.0, smoothstep( 0.6, 1.0, d ) );
 
     vec3 liquid = texture( tex0, uv ).rgb;
     vec3 after = texture( tex1, uv ).rgb;

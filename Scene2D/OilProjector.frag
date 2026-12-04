@@ -292,6 +292,10 @@ float hueBlend( float h, vec3 ph )
     return atan( v.y, v.x ) / 6.2831853;
 }
 
+/// The trust of the last photoHue(): 1, or less where the two photos' hues are opposite and their blended direction
+/// is short -- the colours grey there instead of flipping by half the circle (04.12.2026).
+float gHueTrust = 1.0;
+
 /**  The photo's hue at a place, taken from each of the two photos of the cross-fade and turned from the one to the
  * other along the shorter way as the fade goes.
  *
@@ -310,9 +314,10 @@ float photoHue( float h, vec2 uv, float lod )
     uv = mirrorUV( uv );
     float ha = hueBlend( h, textureLod( tex0, uv, lod ).rgb );
     float hb = hueBlend( h, textureLod( tex1, uv, lod ).rgb );
-    float d = ha - hb;
-    d -= floor( d + 0.5 );
-    return hb + d * clamp( interpolation, 0.0, 1.0 );
+    vec2  v = mix( vec2( cos( 6.2831853 * hb ), sin( 6.2831853 * hb ) ),
+                   vec2( cos( 6.2831853 * ha ), sin( 6.2831853 * ha ) ), clamp( interpolation, 0.0, 1.0 ) );
+    gHueTrust = smoothstep( 0.0, 0.5, length( v ) ); // the colours grey where the two hues are opposite
+    return atan( v.y, v.x ) / 6.2831853;
 }
 
 /** Entry point of this shader stage (the file description says what it draws). */
@@ -335,8 +340,8 @@ void main()
     // one band (yellow, magenta, cyan family), a third of the wheel apart,
     // so their overlaps give the deep red, green and blue.
     float h_a = photoHue( h0, vec2( 0.5 ) + 0.25 * vec2( sin( 0.01 * sceneTime ), cos( 0.013 * sceneTime ) ), 6.0 );
-    vec3  d_a = hsv2rgb( vec3( fract( h_a ), 0.85, 1.0 ) );
-    vec3  d_b = hsv2rgb( vec3( fract( h_a + 0.333 ), 0.85, 1.0 ) );
+    vec3  d_a = hsv2rgb( vec3( fract( h_a ), 0.85 * gHueTrust, 1.0 ) );
+    vec3  d_b = hsv2rgb( vec3( fract( h_a + 0.333 ), 0.85 * gHueTrust, 1.0 ) );
     d_a = 1.0 - ( 1.0 - d_a ) * 1.1;
     d_b = 1.0 - ( 1.0 - d_b ) * 1.1;
     d_a = clamp( d_a * vec3( 1.0 ) + ( 1.0 - max( d_a.r, max( d_a.g, d_a.b ) ) ), 0.0, 1.0 );

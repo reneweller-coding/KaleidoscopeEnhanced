@@ -204,6 +204,10 @@ float hueBlend( float h, vec3 ph )
     return atan( v.y, v.x ) / 6.2831853;
 }
 
+/// The trust of the last photoHue(): 1, or less where the two photos' hues are opposite and their blended direction
+/// is short -- the colours grey there instead of flipping by half the circle (04.12.2026).
+float gHueTrust = 1.0;
+
 /**  The photo's hue at a place, taken from each of the two photos of the cross-fade and turned from the one to the
  * other along the shorter way as the fade goes.
  *
@@ -222,9 +226,10 @@ float photoHue( float h, vec2 uv, float lod )
     uv = mirrorUV( uv );
     float ha = hueBlend( h, textureLod( tex0, uv, lod ).rgb );
     float hb = hueBlend( h, textureLod( tex1, uv, lod ).rgb );
-    float d = ha - hb;
-    d -= floor( d + 0.5 );
-    return hb + d * clamp( interpolation, 0.0, 1.0 );
+    vec2  v = mix( vec2( cos( 6.2831853 * hb ), sin( 6.2831853 * hb ) ),
+                   vec2( cos( 6.2831853 * ha ), sin( 6.2831853 * ha ) ), clamp( interpolation, 0.0, 1.0 ) );
+    gHueTrust = smoothstep( 0.0, 0.5, length( v ) ); // the colours grey where the two hues are opposite
+    return atan( v.y, v.x ) / 6.2831853;
 }
 
 /** Entry point of this shader stage (the file description says what it draws). */
@@ -255,9 +260,9 @@ void main()
     float h = photoHue( hueP * 0.159, vec2( 0.5 ) + 0.2 * vec2( sin( 0.02 * sceneTime ), cos( 0.017 * sceneTime ) ),
                         6.0 );
     h += 0.06 * clamp( audioMode, 0.0, 1.0 );
-    vec3 wax_hot = hsv2rgb( vec3( fract( h ), 0.9, 1.0 ) );
-    vec3 wax_deep = hsv2rgb( vec3( fract( h - 0.03 ), 1.0, 0.45 ) );
-    vec3 liquid = hsv2rgb( vec3( fract( h + 0.5 ), 0.75, 0.35 ) );
+    vec3 wax_hot = hsv2rgb( vec3( fract( h ), 0.9 * gHueTrust, 1.0 ) );
+    vec3 wax_deep = hsv2rgb( vec3( fract( h - 0.03 ), 1.0 * gHueTrust, 0.45 ) );
+    vec3 liquid = hsv2rgb( vec3( fract( h + 0.5 ), 0.75 * gHueTrust, 0.35 ) );
 
     // The liquid, lit from the heat below, and bent by the blobs (lens).
     vec2 bend = -gr * 0.004;

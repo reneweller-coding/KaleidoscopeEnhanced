@@ -127,8 +127,11 @@ void main()
     // The platen closes: the inked area grows until it has taken the whole
     // plate, which is what makes the endpoint exact.
     float press = smoothstep( 0.0, 1.0, d );
-    float ink_t = h_c + ( press * 2.3 - 1.15 );
-    float ink = smoothstep( -0.05, 0.05, ink_t );
+    // (a threshold of 1.2, not 0.1, over a press of 4.4, not 2.3, since 04.12.2026: where the plate is flat -- a scene
+    // of even light -- the whole area crossed the narrow threshold within two frames, from the old scene to the new
+    // one; 44 times the neighbourhood on the transitions bench.  The endpoints stay exact for plate heights 0..1.)
+    float ink_t = h_c + ( press * 4.4 - 2.2 );
+    float ink = smoothstep( -0.6, 0.6, ink_t );
 
     // Lighting off the plate's own gradient: light from the upper left.
     vec3  n = normalize( vec3( -grad.x, -grad.y, 1.0 ) );

@@ -8,12 +8,12 @@
  *  FX WIGGLE: hand-drawn "boil" -- the frame-to-frame line wobble of traditional cel animation shot on twos/threes.
  *
  *  A noise field re-seeds only on quantised time holds, never every frame
- *  and never at a rate the music can shift, so the whole drawing steps as
- *  one instead of dissolving into per-pixel video noise; a secondary coarse
- *  field adds a registration drift and paper grain, also held.
+ *  and never at a rate the music can shift, and each hold eases into the
+ *  next, so the whole drawing wobbles as one instead of dissolving into
+ *  per-pixel video noise; a secondary coarse field adds a registration
+ *  drift and paper grain, eased the same way.
  *    interpolation -> cross-fades the two wiggled scene layers
  *    audioLevel    -> strengthens the line-boil displacement
- *    audioKick     -> punches the displacement briefly
  *    audioChromaHue-> sets the hue of the highlight tint added in the highs
  *    audioHigh     -> adds a touch of that harmonic-hue tint
  *    audioSubBass  -> subtle overall brightness pulse
@@ -51,7 +51,6 @@ uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0
 
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioBeat;      ///< Beat envelope, 0..1.
-uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioSubBass;   ///< Sub-bass band level, 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
@@ -114,21 +113,31 @@ void main()
     // The hold.  A fixed rate, quantised — see the note at the top on why this
     // must not follow the music.
     float rate = mix( 6.0, 14.0, clamp( holdP, 0.0, 1.0 ) );
-    float hold = floor( time * rate );
+    // (04.12.2026: the holds are cross-faded now -- each drawing eases into the next over the second half of its hold
+    // -- and the kick no longer sets how far the line moves.  Stepped, the whole frame jumped to a new wobble and a
+    // new registration six to fourteen times a second: discontinuous by design, and the show must not be anywhere;
+    // three jumps on the bench with the event piece.  The look of the boil stays, its steps do not.)
+    float th = time * rate;
+    float hold = floor( th );
+    float blend = smoothstep( 0.5, 1.0, fract( th ) );
+    float hnext = float( int( hold ) + 1 ); // (not hold + 1.0: the GPU folds that into the next step's product and
+                                            // the hash differs at the turn -- the trap of 02.12.2026)
 
     // A low-frequency field, re-seeded on every hold, so the whole drawing
     // shifts as one rather than dissolving into per-pixel noise.
     vec2  q = vec2( uv.x * aspect, uv.y ) * 3.2;
-    float nx = vnoise3( vec3( q, hold * 1.7 ) ) - 0.5;
-    float ny = vnoise3( vec3( q + 17.3, hold * 1.7 + 4.1 ) ) - 0.5;
+    float nx = mix( vnoise3( vec3( q, hold * 1.7 ) ), vnoise3( vec3( q, hnext * 1.7 ) ), blend ) - 0.5;
+    float ny = mix( vnoise3( vec3( q + 17.3, hold * 1.7 + 4.1 ) ), vnoise3( vec3( q + 17.3, hnext * 1.7 + 4.1 ) ),
+                    blend )
+               - 0.5;
 
     // A second, coarser field gives the whole frame a slight drift, which is the
     // registration error of the paper on the pegs.
-    float rx = hash31( vec3( hold, 3.0, 7.0 ) ) - 0.5;
-    float ry = hash31( vec3( hold, 11.0, 2.0 ) ) - 0.5;
+    float rx = mix( hash31( vec3( hold, 3.0, 7.0 ) ), hash31( vec3( hnext, 3.0, 7.0 ) ), blend ) - 0.5;
+    float ry = mix( hash31( vec3( hold, 11.0, 2.0 ) ), hash31( vec3( hnext, 11.0, 2.0 ) ), blend ) - 0.5;
 
     float amp = ( 0.0022 + 0.0075 * clamp( wiggleP, 0.0, 2.0 ) )
-                * ( 0.55 + 0.9 * audioLevel + 0.6 * audioKick );
+                * ( 0.6 + 0.8 * audioLevel );
     vec2  off = ( vec2( nx, ny ) * 1.0 + vec2( rx, ry ) * 0.35 ) * amp;
 
     vec3 a = texture( tex0, uv + off ).rgb;
