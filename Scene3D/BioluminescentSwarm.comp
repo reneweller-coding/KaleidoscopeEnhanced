@@ -115,7 +115,7 @@ void writeVertex( uint slot, vec3 p, vec3 n, float hue, float glow )
  * @param hue      Per-vertex value written to the buffer (the vertex stage gives it its meaning). (in)
  * @param glow     Per-vertex value written to the buffer (the vertex stage gives it its meaning). (in)
  **/
-void emitBoid( vec3 center, vec3 forward, float size, float hue, float glow )
+void emitBoid( vec3 center, vec3 forward, float size, float hue, float glow, float trail )
 {
     uint base = atomicAdd( cmd[4], 6u );
     if ( base + 6u > maxVertices )
@@ -125,11 +125,15 @@ void emitBoid( vec3 center, vec3 forward, float size, float hue, float glow )
     vec3 right = normalize( cross( forward, up ) );
     up = cross( right, forward );
 
+    // The wings trail behind the tip by the way the creature flies in a frame, and its light is spread over that
+    // length (since 04.12.2026: the outer orbits flew up to half a unit a frame of 1/30 s, about the creature's own
+    // length -- each frame the swarm stood somewhere else, shimmer 1.07 on the catalogue bench).
     vec3 tip = center + forward * ( size * 1.5 );
-    vec3 tail = center - forward * ( size * 0.8 );
-    vec3 left_p = center - right * ( size * 0.6 );
-    vec3 rgt_p = center + right * ( size * 0.6 );
-    vec3 top_p = center + up * ( size * 0.5 );
+    vec3 back = center - forward * trail;
+    vec3 left_p = back - right * ( size * 0.6 );
+    vec3 rgt_p = back + right * ( size * 0.6 );
+    vec3 top_p = back + up * ( size * 0.5 );
+    glow *= ( 1.5 * size ) / ( 1.5 * size + trail );
 
     // Two triangles forming a 3D winged creature
     vec3 n1 = normalize( cross( tip - left_p, top_p - left_p ) );
@@ -230,5 +234,7 @@ void main()
     // handful of pixels, so the swarm read as dust rather than as animals.
     float boid_size = 0.40 * ( 0.8 + 0.4 * seed.y );
 
-    emitBoid( boid_pos, forward, boid_size, boid_hue, glow_amp );
+    // how far it flies along its orbit in a frame of 1/30 s (the music's push adds ~0.05 radians a second)
+    float trail = ( orbit_radius + torus_r * cos( phi ) ) * ( orbit_speed + 0.05 ) / 30.0;
+    emitBoid( boid_pos, forward, boid_size, boid_hue, glow_amp, trail );
 }
