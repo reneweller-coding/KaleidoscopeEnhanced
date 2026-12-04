@@ -1157,6 +1157,28 @@ Nachtrag 04.12.2026 (Kacheln, Uhr-Faktoren, Uebergaenge an ihren Enden):
 - **Der Hostwert `sides` hiess wie ein Knopf** (Nachtrag in docs/engine-internals.md (94)): ein Uniform, das der
   Host fuer jeden Shader schreibt, traegt nie den Namen eines Preset-Knopfs.
 
+Nachtrag 04.12.2026 nachmittags (die Kachel-Liste, docs/engine-internals.md (96)):
+
+- **Ein Hash, ausgeschrieben, ist ein Hash.** `fract( sin( id * 12.9898 ) * 43758.5453 )` mitten im Code: die
+  Modulation bewegte die Zahlen, die `id` bilden (`dot( centre, vec2( 7.0, 13.0 ) )`, KaleidoCubeUnfold), und jedes
+  Quadrat zeigte jedes Bild ein anderes Kaleidoskop -- ausser dem mit der Nummer 0 (das Erkennungszeichen). Der
+  Scanner kennt das Muster seit 04.12. (`Scan::inlineHash()`); gewaehlte Konstanten je Shader:
+  `Kaleidoscope.exe --modslots <liste>`, oder `cache/modsrc/<datei>.scan` (`slot`-Zeilen).
+- **Ein stark verkleinertes Foto braucht seine Mip-Stufe.** `imgLod( ..., 0.7 )` bei sieben bis 25 Texeln je Pixel
+  flimmert, sobald sich etwas dreht; die Stufe aus dem Massstab rechnen (`log2( texel / pixel )`), nicht mit
+  `fwidth()` an Spiegelnaehten.
+- **Ein endloser Zoom schliesst nur am Fixpunkt.** Bei `mod( zoom, L )` um einen Punkt s muss die Kopie dort sitzen,
+  wohin die Skalierung das Bild legt (`s + ( bild - s ) * ratio`), sonst springt das Bild am Periodenende; was mit der
+  Tiefe der Kopien wechselt, zaehlt die Tiefe stetig weiter (`tiefe - zf / L`).
+- **Was schneller als ein Drittel seiner Groesse je Bild zieht, wird als Weg gezeichnet.** Sterne, Kometenkoepfe,
+  Funken: als Bogen oder Strecke, die sie in 1/30 s zuruecklegen (Abstand zur Kapsel), oder langsamer.
+- **Eine Abbildung, die je Schritt wechselt, zeigt man gemittelt.** Logistische Abbildungen bei r > 3 springen je
+  Schritt zwischen zwei Werten, Neuronen-Abbildungen feuern je Schritt: den Mittelwert ueber die Periode zeigen (zwei
+  Schritte; Bursts ueber etwa vier), nie den rohen Zustand. Ein Reiz, der ein erregbares Medium in einem Bild zuendet,
+  ist ein Sprung: ueber mehrere Schritte einspeisen.
+- **`audioPitch` springt bei jedem Tonwechsel** (0.04 je Bild im 99. Perzentil): nie Zoom, Massstab oder Form des
+  ganzen Bildes.
+
 ### V8 — Registrierung
 
 Jeder Shader braucht einen Eintrag in `Presets/Komplett.xml` (die

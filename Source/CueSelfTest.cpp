@@ -2276,6 +2276,38 @@ void modulationChecks()
                "the rewrite declares the slots after #version and wraps the chosen constants" );
     }
     {
+        // a hash written out where it is used, and a square's number that reaches it through a call: KaleidoCubeUnfold
+        // had the 7.0 and 13.0 of its squares' numbers moved, and every square but the one numbered 0 showed another
+        // kaleidoscope every frame (04.12.2026).  A wave's frequency beside it stays free.
+        const std::string src =
+            "#version 330 core\nout vec4 fragColor;\n"
+            "float pick( vec2 f, float id ) { return fract( sin( id * 12.9898 ) * 43758.5453 ) + f.x\n"
+            "  + 437.5 * cos( id * 3.7 ); }\n"
+            "void main(){ vec2 p = gl_FragCoord.xy / 100.0;\n"
+            "  float h = pick( fract( p ), dot( floor( p ), vec2( 7.0, 13.0 ) ) );\n"
+            "  fragColor = vec4( h, sin( p.x * 6.3 ), 0.0, 1.0 ); }\n";
+        const modscan::Scan                 sc( src );
+        const std::vector<modscan::Literal> lit = sc.literals();
+        auto                                find = [&]( const char *t ) -> const modscan::Literal *
+        {
+            for ( const modscan::Literal &l : lit )
+                if ( sc.tokens()[l.tok].s == t )
+                    return &l;
+            return nullptr;
+        };
+        auto isFree = [&]( const char *t )
+        {
+            const modscan::Literal *l = find( t );
+            return l && l->cls == ClassE::CONT;
+        };
+        check( !isFree( "12.9898" ) && !isFree( "3.7" ), "a sine scaled by a huge factor is a hash: its constants stay",
+               find( "12.9898" ) ? sc.explainLiteral( find( "12.9898" )->tok ) : std::string( "not a candidate" ) );
+        check( !isFree( "7.0" ) && !isFree( "13.0" ), "a number that reaches such a hash through a call stays",
+               find( "7.0" ) ? sc.explainLiteral( find( "7.0" )->tok ) : std::string( "not a candidate" ) );
+        check( isFree( "6.3" ), "a wave's frequency beside it: free",
+               find( "6.3" ) ? sc.explainLiteral( find( "6.3" )->tok ) : std::string( "not a candidate" ) );
+    }
+    {
         // a constant that is a field's whole value over a region (the field has other values elsewhere): compared
         // there it switches the whole region, it moves no edge -- CollatzFractalTreeAbyss' interior, iter_count = 24.0
         // beside iter_count = float( i ) - ..., changed colour in one frame (03.12.2026).  A constant that is a

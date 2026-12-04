@@ -575,7 +575,8 @@ private:
     bool  m_ok = false;         ///< true once init() has detected usable GL compute support
     int   m_maxTexUnits = 16;   ///< cached GL_MAX_TEXTURE_IMAGE_UNITS, used to decide which kinds fit
     float m_now = 0.f;          ///< last time value seen by step(); recorded for bookkeeping
-    float m_fftSpec[32] = {};   ///< The spectrum the FFT filter's mask takes: the analyser's bands, followed in 0.35 s.
+    float m_fftSpec[32] = {};   ///< The spectrum the FFT filter's mask takes: the slowed bands, followed in a second.
+    float m_fftTilt = 0.f;      ///< The spectral centroid the mask's tilt takes, followed in a second.
     bool  m_fftSpecSet = false; ///< m_fftSpec holds a spectrum (the first step takes the analyser's as it is).
 
     float  m_partDepth = 0.f;           ///< The particles' relief amount (setParticleRelief()); 0 = the old step.

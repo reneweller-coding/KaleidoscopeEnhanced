@@ -59,6 +59,7 @@
  *                     (ScheduleSim.h); Tools/check_schedule.py checks it.
  *   - `--knobclock <jobs>` (first argument): for the shader stages and names listed in the job file, where a name
  *                     is a factor of a growing clock (ShaderModScan.h; Tools/check_knob_clock.py).
+ *   - `--modslots <list>` (first argument): the constants the modulation moves in each listed fragment shader.
  *
  *  There is only one runtime path after parsing: the normal windowed Qt application
  *  (QApplication + QMyWindow, shown either windowed or fullscreen). The various flags
@@ -580,6 +581,45 @@ static int runKnobClock( const char *jobs )
     return 0;
 }
 
+/**  `--modslots <list>`: the constants the modulation moves in each listed fragment shader.
+ *
+ * The list holds one path a line.  Printed per shader: its path and the chosen constants, "<value> in <function>",
+ * tab-separated (modscan::Scan::pickLiterals(), as EffectShader::prepareModulation() chooses them) -- to compare the
+ * choices of two revisions of the scan.
+ *
+ * @param list  Path of the list. (in)
+ *
+ * @return
+ *   0; 2 if the list cannot be read.
+ **/
+static int runModSlots( const char *list )
+{
+    std::ifstream in( list, std::ios::binary );
+    if ( !in )
+    {
+        fprintf( stderr, "--modslots: cannot read %s\n", list );
+        return 2;
+    }
+    std::string line;
+    while ( std::getline( in, line ) )
+    {
+        if ( !line.empty() && line.back() == '\r' )
+            line.pop_back();
+        std::ifstream     f( line, std::ios::binary );
+        std::stringstream ss;
+        ss << f.rdbuf();
+        const std::string src = ss.str();
+        if ( src.empty() )
+            continue;
+        const modscan::Scan scan( src );
+        printf( "%s", line.c_str() );
+        for ( const modscan::Literal &l : scan.pickLiterals( 6 ) )
+            printf( "\t%s in %s", scan.tokens()[l.tok].s.c_str(), l.where.c_str() );
+        printf( "\n" );
+    }
+    return 0;
+}
+
 /**  Keeps the newest few crash dumps in the working directory and deletes the older ones.
  *
  * @param keep  How many to keep. (in)
@@ -621,6 +661,9 @@ int main( int argc, char *argv[] )
     // --knobclock: which values of which shader stages are factors of a growing clock (no window, no settings).
     if ( argc >= 3 && strcmp( argv[1], "--knobclock" ) == 0 )
         return runKnobClock( argv[2] );
+    // --modslots: the constants the modulation moves in each listed shader (no window, no settings).
+    if ( argc >= 3 && strcmp( argv[1], "--modslots" ) == 0 )
+        return runModSlots( argv[2] );
 
     // Seed the C-runtime RNG for THIS (main/render) thread. rand() was never
     // seeded anywhere in this codebase, so it always started from the C

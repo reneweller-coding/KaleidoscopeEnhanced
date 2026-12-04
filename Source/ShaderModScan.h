@@ -1276,6 +1276,11 @@ private:
                 // scenes had a hash's seed moved).  A noise is continuous in its argument and stays free.
                 if ( hashName( fn ) )
                     return true;
+                // the same for a hash written out where it is used, fract( sin( id * 12.9898 ) * 43758.5453 ): since
+                // 04.12.2026 -- with the 12.9898 moved every square of KaleidoCubeUnfold but the one numbered 0 showed
+                // another kaleidoscope every frame; some 650 shaders write such a sine, most of them in a hash helper
+                if ( inlineHash( o - 1 ) )
+                    return true;
                 if ( fn == "for" || fn == "while" )
                     return true;
                 if ( Step.count( fn ) && ( region || !rangeTainted( m_spaceS, o + 1, match( o ) ) ) )
@@ -1583,6 +1588,27 @@ private:
         for ( char &c : l )
             c = static_cast<char>( tolower( static_cast<unsigned char>( c ) ) );
         return l.find( "hash" ) != std::string::npos || l.find( "rand" ) != std::string::npos;
+    }
+    /**  True for a sine or a cosine scaled by a huge factor, fract( sin( id * 12.9898 ) * 43758.5453 ): a hash written
+     * out where it is used, no wave.
+     *
+     * @param fn  The function name's token (the bracket follows it). (in)
+     *
+     * @return
+     *   True for such a call.
+     **/
+    bool inlineHash( size_t fn ) const
+    {
+        if ( m_tok[fn].s != "sin" && m_tok[fn].s != "cos" )
+            return false;
+        auto huge = [&]( size_t q )
+        {
+            return q < m_tok.size() && m_tok[q].kind == Tok::NUMBER && std::fabs( atof( m_tok[q].s.c_str() ) ) >= 100.0;
+        };
+        const size_t close = match( fn + 1 );
+        if ( close != std::string::npos && close + 2 < m_tok.size() && m_tok[close + 1].s == "*" && huge( close + 2 ) )
+            return true;
+        return fn >= 2 && m_tok[fn - 1].s == "*" && huge( fn - 2 );
     }
     /**  True for a shared helper whose result is bounded however its argument grows (noise, hash, fbm, colour).
      *

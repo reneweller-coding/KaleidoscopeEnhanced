@@ -928,11 +928,15 @@ GLuint ComputeFX::stepFFT( const AudioFeatures &a, float dt, float t, GLuint src
     // the mask rewrote the whole picture's structure from frame to frame: SpectrumFilter, a scene of the Ambient
     // preset, showed 33 flicker frames in 21 s on the review bench (the frame's mean colour unlike both
     // neighbours', Tools/jump_screen.py, 02.12.2026).  The music's timbre still shapes the picture; a single kick
-    // no longer redraws it.
+    // no longer redraws it.  Since 04.12.2026 the mask takes the slowed bands (AudioFeatures::spectrumSlow) and the
+    // tilt a centroid followed in a second: on the fast bands in 0.35 s and the raw centroid, the onset of a snare
+    // still rewrote the whole picture's structure within a frame (one jump of 6.7 on the bench with the event piece);
+    // the mask shapes the whole frame, so it follows the slow values (rule V7d).
     {
-        const float k = m_fftSpecSet ? 1.f - expf( -dt / 0.35f ) : 1.f;
+        const float k = m_fftSpecSet ? 1.f - expf( -dt / 1.f ) : 1.f;
         for ( int i = 0; i < 32; ++i )
-            m_fftSpec[i] += ( a.spectrum[i] - m_fftSpec[i] ) * k;
+            m_fftSpec[i] += ( a.spectrumSlow[i] - m_fftSpec[i] ) * k;
+        m_fftTilt += ( a.spectralCentroid - m_fftTilt ) * k;
         m_fftSpecSet = true;
     }
     const int N = 256;
@@ -981,7 +985,7 @@ GLuint ComputeFX::stepFFT( const AudioFeatures &a, float dt, float t, GLuint src
     glUniform1i( glGetUniformLocation( pm, "N" ), N );
     glUniform1fv( glGetUniformLocation( pm, "spec" ), 32, m_fftSpec );
     glUniform1f( glGetUniformLocation( pm, "gain" ), 7.5f );
-    glUniform1f( glGetUniformLocation( pm, "tilt" ), 0.35f + 0.9f * a.spectralCentroid );
+    glUniform1f( glGetUniformLocation( pm, "tilt" ), 0.35f + 0.9f * m_fftTilt );
     glUniform1f( glGetUniformLocation( pm, "swirl" ), t * 0.35f );
     glDispatchCompute( groups( N, 16 ), groups( N, 16 ), 1 );
     glMemoryBarrier( GL_SHADER_STORAGE_BARRIER_BIT );
