@@ -13,9 +13,9 @@
  *  texturing.
  *
  *    audioAdvance -> navigates magnetic flux pinning creep & levitating magnet precession
- *    audioKick    -> flashes magnetic flux expulsion compression & quantum pinning bursts
+ *    audioKick    -> brightens magnetic flux expulsion compression & quantum pinning bursts (light, 40 %)
  *    audioSwell   -> widens magnetic levitation gap distance & superconducting diamagnetic glow
- *    audioCentroid-> shifts YBCO superconducting transition & diamagnetic color spectra
+ *    audioHighSlow-> shifts YBCO superconducting transition & diamagnetic color spectra (slow)
  *
  *  Per-activation variety:
  *    diskScaleP float superconductor disk scale, remapped to a narrow band now
@@ -74,7 +74,8 @@ void main()
     vec3 col = vCol * ( 0.6 + 0.4 * photo ) * ( 0.4 + 0.6 * diff ) * fluxon;
     // (03.12.2026: the kick at 0.8 on the specular and 0.08 on the colour, from 3.0 and 0.3 -- the whole body
     // went white in the frame of a hit; the catalogue bench counted it in a dozen of these scenes)
-    col += vec3( 0.95, 0.95, 1.0 ) * min( spec * ( 1.0 + 0.8 * audioKick ), 1.6 );
+    // (0.4 since 04.12.2026)
+    col += vec3( 0.95, 0.95, 1.0 ) * min( spec * ( 1.0 + 0.4 * audioKick ), 1.6 );
     col += min( vec3( 0.2, 0.85, 1.0 ) * vMeissnerGlow * 2.2, vec3( 0.35, 1.10, 1.30 ) );
     col *= ( 0.85 + 0.35 * audioSwell );
     col += vCol * ( audioKick * 0.08 );

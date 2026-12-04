@@ -108,7 +108,8 @@ void main()
     vec3 tint = imgPalette( 0.0 ) * 1.35;
     // (The fast light at half its strength, the bloom's reach on the swell: with the filter's bands calmed
     // (ComputeFX::stepFFT) these were what was left of the scene's flicker on the review bench, 03.12.2026.)
-    col += tint * work * ( 0.8 + 2.2 * glowP ) * ( 0.6 + 0.45 * audioBeat );
+    // (the beat 40 % over the glow since 04.12.2026, it was 75 %)
+    col += tint * work * ( 0.8 + 2.2 * glowP ) * ( 0.6 + 0.24 * audioBeat );
 
     // Sub-bass pushes a soft bloom (the low bands are the coarse structure).
     vec3  soft = vec3( 0.0 );

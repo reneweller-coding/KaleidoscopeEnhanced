@@ -11,7 +11,7 @@
  *  audioLevel and glowP set how many windows are lit, weighted per-building
  *  by vEnergy (that tower's band energy); audioChromaHue tints the window
  *  hue; audioKick drives a bright band sweeping up each tower; audioBeat
- *  blinks the roof warning lights and pulses overall exposure; audioSubBass
+ *  lifts the roof warning lights and pulses overall exposure; audioBassSlow
  *  washes the tallest towers (by vUp against heightP) in their band colour;
  *  and audioAmbient warms the sky haze the towers fade into with distance
  *  (vDist). camHP positions the view vector used for the sky-coloured rim
@@ -24,13 +24,13 @@ out vec4 fragColor; ///< The pixel's colour (output).
 // from the windows, so the window grid is the shader, and the surface material
 // is barely more than dark glass to hang it on.
 
-in vec3  vWorld;  ///< World position (from the vertex stage).
-in vec3  vNormal; ///< Surface normal (from the vertex stage).
-in float vFaceU;  ///< Face u (from the vertex stage).
-in float vUp;     ///< Up (from the vertex stage).
-in float vLot;    ///< Lot (from the vertex stage).
-in float vEnergy; ///< Energy (from the vertex stage).
-in float vDist;   ///< Distance (from the vertex stage).
+in vec3       vWorld;  ///< World position (from the vertex stage).
+in vec3       vNormal; ///< Surface normal (from the vertex stage).
+in float      vFaceU;  ///< Face u (from the vertex stage).
+in float      vUp;     ///< Up (from the vertex stage).
+flat in float vLot;    ///< Lot (from the vertex stage, one value per building; see the .vert).
+flat in float vEnergy; ///< Energy (from the vertex stage, one value per building).
+in float      vDist;   ///< Distance (from the vertex stage).
 
 uniform sampler2D tex0;          ///< The current photo.
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
@@ -40,7 +40,7 @@ uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioBeat;      ///< Beat envelope, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioHigh;      ///< High band level, 0..1.
-uniform float audioSubBass;   ///< Sub-bass band level, 0..1.
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioAmbient;   ///< How ambient (sustained, beatless) the music is, 0..1.
 
@@ -181,9 +181,10 @@ void main()
         // the whole roof quad, so at full strength every tower gets a glowing
         // red lid and the roofs become the brightest thing in the frame.
         float r = hash1( vec2( vLot * 13.0, vLot * 71.0 ) );
+        // (the beat 40 % over the light since 04.12.2026, it was 0.06 + 0.16: the whole roof blinked)
         if ( r > 0.72 )
             col += vec3( 1.0, 0.12, 0.05 )
-                   * ( 0.06 + 0.16 * audioBeat ) * ( 0.4 + 0.9 * glowP );
+                   * ( 0.08 + 0.032 * audioBeat ) * ( 0.4 + 0.9 * glowP );
     }
 
     // Rim from the sky, so silhouettes separate against the haze.
@@ -193,7 +194,7 @@ void main()
     // The tallest towers catch a wash of their own band's colour.
     col += hue2rgb( fract( 0.55 + 0.3 * vEnergy ) ) * vEnergy
            * clamp( vUp / max( heightP * 46.0, 1.0 ), 0.0, 1.0 )
-           * 0.35 * ( 0.5 + 1.2 * audioSubBass );
+           * 0.35 * ( 0.5 + 1.2 * audioBassSlow ); // (on the slowed bass since 04.12.2026: the sub-bass pumped it)
 
     // Distance haze — the single strongest depth cue in a city at night.
     float haze = clamp( vDist / 210.0, 0.0, 1.0 );

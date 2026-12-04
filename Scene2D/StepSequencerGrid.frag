@@ -15,8 +15,8 @@
  *  Audio Reactivity:
  *    sceneAdvance      -> the playhead sweeps (continuous)
  *    audioChroma[12]   -> the row colours and which rows are active (light)
- *    audioSpectrum[32] -> the pad glow (light)
- *    audioKick         -> the column under the playhead (light)
+ *    audioSpectrumSlow[32] -> the pad glow (light)
+ *    audioKick         -> the column under the playhead (light, 40 %)
  *    audioSwell        -> the panel light (slow)
  *
  *  Per-activation variety: stepsP, voicesP, hueP.
@@ -30,18 +30,18 @@ uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
-uniform float sceneAdvance;      ///< The music's advance since this scene was activated (integrated, never jumps).
-uniform float sceneTime;         ///< Seconds since this scene was activated.
-uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                 ///< backwards).
-uniform float audioChroma[12];   ///< Pitch-class energies (12 values).
-uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
-uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioHigh;         ///< High band level, 0..1.
-uniform float audioLevel;        ///< Overall loudness, 0..1.
-uniform float audioChromaHue;    ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
-uniform float audioValence;      ///< Mood valence: 0 dark .. 1 bright.
+uniform float sceneAdvance;          ///< The music's advance since this scene was activated (integrated, never jumps).
+uniform float sceneTime;             ///< Seconds since this scene was activated.
+uniform float audioAdvance;          ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                     ///< backwards).
+uniform float audioChroma[12];       ///< Pitch-class energies (12 values).
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over about a second, 0..1.
+uniform float audioSwell;            ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioKick;             ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioHigh;             ///< High band level, 0..1.
+uniform float audioLevel;            ///< Overall loudness, 0..1.
+uniform float audioChromaHue;        ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioValence;          ///< Mood valence: 0 dark .. 1 bright.
 
 uniform float stepsP;  ///< Steps knob, 0..1.
 uniform float voicesP; ///< Voices knob, 0..1.
@@ -130,16 +130,23 @@ void main()
     float in_grid = step( 0.0, gi.x ) * step( gi.x, steps - 1.0 ) * step( 0.0, gi.y ) * step( gi.y, voices - 1.0 );
     // The playhead: a steady sweep, and a soft width so it never flickers.
     float head = fract( clock * 0.12 ) * steps;
-    float at_head = exp( -pow( ( gi.x + 0.5 - head ) * 1.4, 2.0 ) );
+    // (the distance to the head around the loop since 04.12.2026: at the wrap the lit column jumped from the last
+    // step to the first in one frame)
+    float hd = gi.x + 0.5 - head;
+    hd -= steps * floor( hd / steps + 0.5 );
+    float at_head = exp( -pow( hd * 1.4, 2.0 ) );
     if ( in_grid > 0.5 )
     {
         int   cls = int( mod( gi.y * 2.0 + 1.0, 12.0 ) );
         float e = clamp( audioChroma[cls] * 1.6, 0.0, 1.0 );
         int   band = int( mod( gi.x + gi.y * 5.0, 32.0 ) );
-        float be = clamp( audioSpectrum[band] * 1.6, 0.0, 1.0 );
+        // (on the slowed bands since 04.12.2026: on the fast spectrum the pads blinked with every note)
+        float be = clamp( audioSpectrumSlow[band] * 1.6, 0.0, 1.0 );
         vec3  row_col = imgPalette( hue * 0.159 + float( cls ) / 12.0 ) * 1.4 + 0.15;
         // The step pattern: which pads are switched on, fixed per activation.
-        float on = step( 0.55 - 0.2 * e, hash21( vec2( gi.x, gi.y * 3.0 + 1.0 ) ) );
+        // (faded over a margin of the chroma since 04.12.2026: switched by step(), a pad went from white to dark in
+        // one frame when its row's pitch class moved -- 9 jumps up to 7.0 on the catalogue bench with the event piece)
+        float on = smoothstep( 0.47 - 0.2 * e, 0.63 - 0.2 * e, hash21( vec2( gi.x, gi.y * 3.0 + 1.0 ) ) );
         // The pad body: a rounded square with the photo in its window.
         vec2  q = gf - 0.5;
         float pad = smoothstep( 0.44, 0.4, max( abs( q.x ), abs( q.y ) ) );
@@ -148,10 +155,11 @@ void main()
         // Lit: on-pads glow with their band, and the playhead lifts them.
         float lit = on * ( 0.25 + 0.75 * be ) * ( 0.35 + 1.1 * at_head );
         pad_col += row_col * lit;
-        pad_col += row_col * lit * at_head * ( 0.3 + 1.1 * audioKick ) * 0.6;
+        pad_col += row_col * lit * at_head * ( 0.3 + 0.12 * audioKick ) * 0.6; // (1.1 until 04.12.2026)
         // The pad's own bevel and its lens highlight.
         pad_col *= 0.7 + 0.5 * smoothstep( 0.44, 0.3, max( abs( q.x ), abs( q.y ) ) );
-        pad_col += vec3( 1.0 ) * smoothstep( 0.1, 0.0, length( q - vec2( -0.18, 0.18 ) ) ) * ( 0.1 + 0.4 * hi )
+        pad_col += vec3( 1.0 ) * smoothstep( 0.1, 0.0, length( q - vec2( -0.18, 0.18 ) ) )
+                   * ( 0.25 + 0.1 * hi ) // (0.1 + 0.4 until 04.12.2026)
                    * ( 0.3 + on * 0.7 );
         col = mix( col, pad_col * panel_light, pad );
         // The dark seat each pad sits in.
@@ -159,9 +167,13 @@ void main()
                    smoothstep( 0.5, 0.44, max( abs( q.x ), abs( q.y ) ) ) * ( 1.0 - pad ) );
     }
     // The playhead bar over the whole column, faint.
+    // (around the loop as the pads, and the kick 40 % over it, since 04.12.2026: the bar leapt from the right
+    // edge to the left at the wrap, and 0.12 + 0.4 on the kick flashed it)
     float head_x = ( head / steps - 0.5 ) * gw;
-    col += vec3( 0.8, 0.9, 1.0 ) * exp( -abs( p.x - head_x ) * 26.0 ) * step( abs( p.y - 0.03 ), 0.34 )
-           * ( 0.12 + 0.4 * audioKick );
+    float bx = p.x - head_x;
+    bx -= gw * floor( bx / gw + 0.5 );
+    col += vec3( 0.8, 0.9, 1.0 ) * exp( -abs( bx ) * 26.0 ) * step( abs( p.y - 0.03 ), 0.34 )
+           * ( 0.12 + 0.048 * audioKick );
     // The transport row along the bottom: buttons and a level meter.
     float ty = -0.4;
     for ( int k = 0; k < 4; ++k )
@@ -174,7 +186,7 @@ void main()
             b_col = mix( b_col, vec3( 0.2, 0.9, 0.35 ), 0.6 ); // run
         if ( k == 1 )
             b_col = mix( b_col, vec3( 0.9, 0.7, 0.2 ), 0.4 );
-        col = mix( col, b_col * panel_light * ( 0.7 + 0.5 * hi * float( k == 0 ) ), b );
+        col = mix( col, b_col * panel_light * ( 0.7 + 0.28 * hi * float( k == 0 ) ), b ); // (0.5 until 04.12.2026)
     }
     // The meter: eight segments driven by the level.
     for ( int k = 0; k < 8; ++k )
@@ -182,7 +194,8 @@ void main()
         float fk = float( k );
         vec2  mc = vec2( aspect * 0.42 - fk * 0.035, ty );
         float seg = smoothstep( 0.014, 0.01, max( abs( p.x - mc.x ) * 1.6, abs( p.y - mc.y ) ) );
-        float lit = step( fk / 8.0, clamp( audioSwell * 1.4, 0.0, 1.0 ) );
+        // (a segment fades in over a margin since 04.12.2026, it switched)
+        float lit = smoothstep( fk / 8.0 - 0.04, fk / 8.0 + 0.04, clamp( audioSwell * 1.4, 0.0, 1.0 ) );
         vec3  seg_col = mix( vec3( 0.2, 0.9, 0.3 ), vec3( 1.0, 0.35, 0.2 ), fk / 7.0 );
         col = mix( col, mix( vec3( 0.12 ), seg_col, lit ) * panel_light, seg );
     }

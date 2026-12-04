@@ -20,9 +20,12 @@ out vec3  vWorld;  ///< World position (from the vertex stage).
 out vec3  vNormal; ///< Surface normal (from the vertex stage).
 out float vFaceU;  ///< Face u (from the vertex stage).
 out float vUp;     ///< Up (from the vertex stage).
-out float vLot;    ///< Lot (from the vertex stage).
-out float vEnergy; ///< Energy (from the vertex stage).
-out float vDist;   ///< Distance (from the vertex stage).
+// (flat since 04.12.2026: interpolated, the lot hash came out a hair different on every pixel, and the window hash
+// of it -- times 43758 -- turned each window into noise that changed every frame: 69 frames of a blinking tile on
+// the bench with the event piece)
+flat out float vLot;    ///< Lot (from the vertex stage, one value per building).
+flat out float vEnergy; ///< Energy (from the vertex stage, one value per building).
+out float      vDist;   ///< Distance (from the vertex stage).
 
 uniform mat4  projM;        ///< Projection matrix.
 uniform float eyeOff;       ///< Stereo eye offset (0 in mono).

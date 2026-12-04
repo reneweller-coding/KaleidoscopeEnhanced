@@ -7,18 +7,18 @@
  *  @brief
  *  SPRITES AND ELVES: the lightning above the storm.
  *
- *  A thundercloud on the horizon glows from within with the bass; above it, red sprites -- columns of tendrils
- *  reaching up to the ionosphere -- flare on the kick (light: their shapes are fixed per column, only their
- *  brightness comes and goes), and elves -- expanding rings of light at the base of the ionosphere -- are launched
- *  on the scene clock and spread outward.  The photo is the night landscape below and the star sky above.  Camera
- *  still.
+ *  A thundercloud on the horizon glows from within with the slowed bass; above it, red sprites -- columns of
+ *  tendrils reaching up to the ionosphere -- flare each on its own clock, a little brighter on the kick (light: their
+ *  shapes are fixed per column, only their brightness comes and goes), and elves -- expanding rings of light at the
+ *  base of the ionosphere -- are launched on the scene clock and spread outward.  The photo is the night landscape
+ *  below and the star sky above.  Camera still.
  *
  *  Audio Reactivity:
- *    audioKick    -> sprites flare (light)
- *    audioBass    -> the cloud glows from within (light)
- *    sceneAdvance -> elves launch and expand (continuous)
- *    audioHigh    -> the tendril tips sparkle (light)
- *    audioLevel   -> brightness
+ *    audioKick     -> sprites a little brighter (light, 40 %)
+ *    audioBassSlow -> the cloud glows from within, the sprites' strength (light)
+ *    sceneAdvance  -> elves launch and expand, sprites flare faster when the music surges (continuous)
+ *    audioHigh     -> the tendril tips sparkle (light)
+ *    audioLevel    -> brightness (17 %)
  *
  *  Per-activation variety: columnsP, elveP, hueP.
  *
@@ -36,7 +36,7 @@ uniform float sceneTime;      ///< Seconds since this scene was activated.
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioBass;      ///< Bass band level, 0..1.
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
@@ -143,7 +143,9 @@ void main()
     int   n_cols = 3 + int( clamp( columnsP, 0.0, 1.0 ) * 4.0 );
     float elve_rate = 0.5 + 0.5 * clamp( elveP, 0.0, 1.0 );
     float clock = sceneAdvance * 0.4 + sceneTime * 0.08;
-    float bass = clamp( audioBass, 0.0, 1.0 );
+    // (the cloud's glow on the slowed bass since 04.12.2026: on the band level the whole cloud band pumped 0.2 ->
+    // 1.1 with every bass note)
+    float bass = clamp( audioBassSlow, 0.0, 1.0 );
     vec3  red = mix( vec3( 1.0, 0.25, 0.3 ), imgPalette( hue * 0.159 + 0.0 ), 0.25 );
     vec3  blue = mix( vec3( 0.4, 0.5, 1.0 ), imgPalette( hue * 0.159 + 0.6 ), 0.3 );
 
@@ -193,11 +195,16 @@ void main()
         // the columns' share fades into the next draw instead of switching when the count moves (the jump
         // screening of 02.12.2026)
         float rsel = sceneAdvance * 0.5;
-        float response = kick
-                         * ( 0.35
-                             + 0.65
-                                   * mix( hash11( fi * 2.7 + floor( rsel ) ), hash11( fi * 2.7 + floor( rsel ) + 1.0 ),
-                                          smoothstep( 0.0, 1.0, fract( rsel ) ) ) );
+        float share = 0.35
+                      + 0.65
+                            * mix( hash11( fi * 2.7 + floor( rsel ) ), hash11( fi * 2.7 + floor( rsel ) + 1.0 ),
+                                   smoothstep( 0.0, 1.0, fract( rsel ) ) );
+        // (each column flares on its own clock since 04.12.2026 -- a rise over 6..10 frames, faster when the music
+        // surges -- and the kick is only 40 % over it: on the kick alone the sprites stood in the dark sky from
+        // nothing in two frames, 10 jumps up to 8.8 on the catalogue bench with the event piece)
+        float fclk = ( sceneTime * 0.4 + sceneAdvance * 4.0 ) * ( 0.8 + 0.4 * hash11( fi * 4.3 ) ) + fi * 0.37 + 0.5;
+        float flare = pow( 0.5 + 0.5 * cos( fclk * 6.2831853 ), 4.0 ) * smoothstep( 0.0, 2.0, sceneTime );
+        float response = share * flare * ( 0.5 + 0.5 * clamp( audioBassSlow, 0.0, 1.0 ) ) * ( 0.72 + 0.28 * kick );
         col += red * ( column + halo ) * response * 1.6;
         col += vec3( 1.0, 0.8, 0.8 ) * column * clamp( audioHigh * 2.0, 0.0, 1.0 ) * response * step( 0.7, h ) * 0.6;
     }
@@ -213,7 +220,8 @@ void main()
     float ground = step( p.y, -0.3 );
     vec3  land = img( vec2( p.x / aspect + 0.5, ( p.y + 0.5 ) * 0.6 ) ) * 0.15 * imgPalette( hue * 0.159 + 0.55 );
     col = mix( col, land, ground );
-    col *= 0.75 + 0.5 * audioLevel;
+    // (17 % on the level since 04.12.2026, it was 67 % over the base: the whole frame pumped with the loudness)
+    col *= 0.85 + 0.15 * audioLevel;
 
     vec3 cat_tone = max( col, 0.0 );
     cat_tone /= 1.0 + 0.35 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );

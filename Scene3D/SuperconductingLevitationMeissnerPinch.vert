@@ -38,7 +38,7 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
+uniform float audioHighSlow;  ///< The high band over about a second, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 
@@ -211,9 +211,13 @@ void main()
     // the gap, with a second ring on the YBCO disc's rim where the field wraps.
     float pinch = exp( -abs( p - 0.565 ) * 15.0 );
     float rim_glow = exp( -abs( p - 0.210 ) * 24.0 );
-    vMeissnerGlow = ( pinch * 1.15 + rim_glow * 0.75 ) * ( 1.0 + 3.5 * audioKick );
+    // (the kick 40 % over the glow since 04.12.2026, it was 350 %: the flux column and the rim flashed white in
+    // the frame of a hit)
+    vMeissnerGlow = ( pinch * 1.15 + rim_glow * 0.75 ) * ( 1.0 + 0.4 * audioKick );
 
-    vCol = imgPalette( fract( pr.x * 0.3 + mag_part * 0.5 + h1 * 0.37 + audioCentroid ) );
+    // (the colour shift on the slowed treble since 04.12.2026: on the spectral centroid every body's colour moved
+    // with each note's brightness within a frame -- 3 jumps up to 7.3 on the catalogue bench with the event piece)
+    vCol = imgPalette( fract( pr.x * 0.3 + mag_part * 0.5 + h1 * 0.37 + 0.6 * audioHighSlow ) );
 
     // Camera Transform (V3): tilt BEFORE the translate (after it, the fixed
     // tilt swings the scene centre down by sin(tilt)*4.5).  The sign is
