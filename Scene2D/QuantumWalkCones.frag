@@ -47,12 +47,14 @@ uniform float sourcesP; ///< Sources knob: how many sources, 0..1.
 uniform float scaleP;   ///< Scale knob.
 uniform float hueP;     ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 // @state 400 225 60
-uniform sampler2D texState;   ///< The scene's own field from the last step (EffectShader::stepState).
-uniform int       statePass;  ///< 1 while the scene computes its next state, 0 while it draws the frame.
-uniform float     stateFrame; ///< Steps of the scene's own field since the activation (0: seed it).
-uniform vec2      stateRes;   ///< Size of the scene's own field in texels.
-uniform float     stateFrac;  ///< Share of the next step of the scene's own field already due, 0..1 (motion between two
-                              ///< steps).
+uniform sampler2D texState;     ///< The scene's own field from the last step (EffectShader::stepState).
+uniform int       statePass;    ///< 1 while the scene computes its next state, 0 while it draws the frame.
+uniform float     stateFrame;   ///< Steps of the scene's own field since the activation (0: seed it).
+uniform vec2      stateRes;     ///< Size of the scene's own field in texels.
+uniform float     stateFrac; ///< Share of the next step of the scene's own field already due, 0..1 (motion between two
+                             ///< steps).
+uniform sampler2D texStatePrev; ///< The field one step before texState: mix( prev, newest, stateFrac ) shows it without
+                                ///< steps.
 
 // ---- shared building blocks (texture pool, noise, shapes) ----
 /**  Pseudo-random number 0..1 from a float.

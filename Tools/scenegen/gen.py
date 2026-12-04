@@ -1007,14 +1007,21 @@ vec4 stAt(ivec2 ip) { return texelFetch(texState, stWrap(ip), 0); }
  *   The cell's integer coordinate.
  **/
 ivec2 stCell() { return ivec2(gl_FragCoord.xy); }
-/**  The field filtered at a coordinate in cells (linear, wrapped).
+/**  The field filtered at a coordinate in cells (linear, wrapped).  Outside the state pass it lies between the step
+ * before and the newest by the share of the next step already due (stateFrac): the field takes its steps at its own
+ * rate, and shown as the newest alone it moved on unevenly -- one step in one frame, two in the next (WaveSpeedPhotoTank,
+ * the shimmer measure 0.85 on the catalogue bench, 04.12.2026).
  *
  * @param c  The coordinate in cells (cell centres at .5). (in)
  *
  * @return
  *   The interpolated state.
  **/
-vec4 stLin(vec2 c) { return texture(texState, c / stateRes); }
+vec4 stLin(vec2 c)
+{
+    vec4 now = texture(texState, c / stateRes);
+    return statePass == 1 ? now : mix(texture(texStatePrev, c / stateRes), now, clamp(stateFrac, 0.0, 1.0));
+}
 /**  The five-point Laplacian of the field at a cell.
  *
  * @param ip  The cell. (in)
@@ -3969,8 +3976,8 @@ def assemble(name):
         out.append("// @state %s %s %s%s" % (st.group(1), st.group(2), st.group(3), " 32" if st.group(4) else ""))
         out += ["uniform sampler2D texState;", "uniform int statePass;", "uniform float stateFrame;",
                 "uniform vec2 stateRes;", "uniform float stateFrac;"]
-        if re.search(r"\btexStatePrev\b", src):  # the field one step before (EffectShader::StatePrevUnit)
-            out.append("uniform sampler2D texStatePrev;")
+        # the field one step before (EffectShader::StatePrevUnit): stLin() shows the field between it and the newest
+        out.append("uniform sampler2D texStatePrev;")
     depth = re.search(r"^//@depth\s*$", src, re.M)          # the scene writes the photo's depth (DEPTH_LIB)
     if depth:
         out += ["// @depth", "uniform vec2 photoDepthAmt;", "uniform vec2 photoDepthWin;"]

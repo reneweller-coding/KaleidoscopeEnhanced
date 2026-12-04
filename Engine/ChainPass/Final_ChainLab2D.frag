@@ -688,7 +688,7 @@ void main()
     float own_w = ( 0.5 + 0.4 * smoothstep( 0.06, 0.3, psat ) ) * ( 1.0 - 0.5 * clamp( paletteP, 0.0, 1.0 ) );
     vec3  gc = mix( gbase, own, own_w );
     float edge = smoothstep( 0.01, 0.14, length( grad ) );
-    vec3  neon = gc * edge * ( 1.6 + 1.6 * kick ) + photo * 0.22;
+    vec3  neon = gc * edge * ( 1.6 + 0.64 * kick ) + photo * 0.22;
 
     float xi = m * 12.0 - gT * 6.0;
     float pxi = fwidth( xi ) + 1e-4;

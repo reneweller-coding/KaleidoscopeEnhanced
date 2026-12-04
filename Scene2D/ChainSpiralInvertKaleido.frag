@@ -472,7 +472,10 @@ void main()
     // Glowing edges: gradient magnitude as neon in the photo's colour, over the photo held down to a sixth (at 6 %
     // the frame was near black wherever the chain is smooth: ChainHexTunnel's catalogue frames, mean 3 of 255).
     float edge = smoothstep( 0.02, 0.25, length( grad ) );
-    vec3  neon = glowColour( ph, p, hueP * 0.159 ) * edge * ( 1.2 + 1.2 * kick ) + photo * 0.16;
+    vec3  neon = glowColour( ph, p, hueP * 0.159 ) * edge * ( 1.2 + 0.48 * kick ) + photo * 0.16; // (the kick at 40 %
+                                                                                                  // since
+                                                                                                  // 04.12.2026: 1.2
+                                                                                                  // + 1.2, V7d)
     // Isolines of the chain's luma: glowing contour lines.
     float xi = m * 12.0 - gT * 6.0; // the contour lines flow uphill (integrated, jump-free)
     float pxi = fwidth( xi ) + 1e-4;

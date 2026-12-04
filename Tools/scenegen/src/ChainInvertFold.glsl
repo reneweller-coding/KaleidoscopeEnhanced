@@ -27,7 +27,10 @@ vec2 chain(vec2 p)
 {
     vec2 uv = p * 0.5 + 0.5;
     vec2 cw = vec2(0.5) + 0.15 * vec2(sin(0.017 * sceneTime), cos(0.013 * sceneTime));
-    uv = tInvert(uv, cw, 0.25 + 0.1 * gSpread);
+    // (the radius at 0.03 of the swell since 04.12.2026, it was 0.1: near its centre the inversion magnifies the
+    // radius's change without bound, and the swell's fall at a stop of the music -- 0.07 to 0 in ten frames --
+    // turned the picture there over, a jump of 5.6 on the bench with the event piece)
+    uv = tInvert(uv, cw, 0.25 + 0.03 * gSpread);
     uv = mirrorUV(uv);
     uv = tFold(uv, 0.4 + 0.3 * sin(gT), 1.25, 3.0);
     return uv;
@@ -56,7 +59,7 @@ void main()
     // Glowing edges: gradient magnitude as neon in the photo's colour, over the photo held down to a sixth (at 6 %
     // the frame was near black wherever the chain is smooth: ChainHexTunnel's catalogue frames, mean 3 of 255).
     float edge = smoothstep(0.02, 0.25, length(grad));
-    vec3 neon = glowColour(ph, p, hueP * 0.159) * edge * (1.2 + 1.2 * kick) + photo * 0.16;
+    vec3 neon = glowColour(ph, p, hueP * 0.159) * edge * (1.2 + 0.48 * kick) + photo * 0.16; // (the kick at 40 % since 04.12.2026: 1.2 + 1.2, V7d)
     // Isolines of the chain's luma: glowing contour lines.
     float xi = m * 12.0 - gT * 6.0;                          // the contour lines flow uphill (integrated, jump-free)
     float pxi = fwidth(xi) + 1e-4;

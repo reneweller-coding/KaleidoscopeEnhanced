@@ -64,7 +64,12 @@ void main()
     int y = int( gl_WorkGroupID.x );
     if ( y >= size.y )
         return;
-    uint lid = gl_LocalInvocationID.x;
+    // the source at the mip level of the sorted grid (since 04.12.2026): a compute stage reads texture() at the base
+    // level, and the source is the photo in one frame and the screen-sized cross-fade of two photos in the next
+    // (RenderPipeline::photoForSims()) -- each aliased in its own way, a change of the picture where a fade began
+    vec2  src_size = vec2( textureSize( texSrc, 0 ) );
+    float src_lod = max( log2( max( src_size.x / float( size.x ), src_size.y / float( size.y ) ) ), 0.0 );
+    uint  lid = gl_LocalInvocationID.x;
 
     hist[lid] = 0u;
     barrier();
@@ -72,7 +77,7 @@ void main()
     // --- histogram ---
     for ( int x = int( lid ); x < size.x; x += 256 )
     {
-        vec3  c = texture( texSrc, ( vec2( x, y ) + 0.5 ) / vec2( size ) ).rgb;
+        vec3  c = textureLod( texSrc, ( vec2( x, y ) + 0.5 ) / vec2( size ), src_lod ).rgb;
         float l = sortKey( c );
         uint  b = uint( clamp( l, 0.0, 0.999 ) * 256.0 );
         if ( reverse == 1 )
@@ -96,7 +101,7 @@ void main()
     // --- scatter ---
     for ( int x = int( lid ); x < size.x; x += 256 )
     {
-        vec3  c = texture( texSrc, ( vec2( x, y ) + 0.5 ) / vec2( size ) ).rgb;
+        vec3  c = textureLod( texSrc, ( vec2( x, y ) + 0.5 ) / vec2( size ), src_lod ).rgb;
         float l = sortKey( c );
         uint  b = uint( clamp( l, 0.0, 0.999 ) * 256.0 );
         if ( reverse == 1 )

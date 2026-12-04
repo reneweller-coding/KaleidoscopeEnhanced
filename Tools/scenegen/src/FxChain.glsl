@@ -471,7 +471,7 @@ void main()
     float ownW = (0.5 + 0.4 * smoothstep(0.06, 0.3, psat)) * (1.0 - 0.5 * clamp(paletteP, 0.0, 1.0));
     vec3 gc = mix(gbase, own, ownW);
     float edge = smoothstep(0.01, 0.14, length(grad));        // lab audit: 0.02..0.25 left smooth chains nearly black
-    vec3 neon = gc * edge * (1.6 + 1.6 * kick) + photo * 0.22;
+    vec3 neon = gc * edge * (1.6 + 0.64 * kick) + photo * 0.22; // (the kick at 40 % since 04.12.2026: 1.6 + 1.6, V7d)
     // Isolines of the chain's luma: glowing contour lines.
     float xi = m * 12.0 - gT * 6.0;                          // the contour lines flow uphill (integrated, jump-free)
     float pxi = fwidth(xi) + 1e-4;

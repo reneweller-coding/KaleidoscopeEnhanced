@@ -47,12 +47,14 @@ uniform float fingerP; ///< Finger knob: finger spacing, 0..1.
 uniform float stirP;   ///< Stir knob: the stirring inside a layer, 0..1.
 uniform float hueP;    ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 // @state 1 1 60 32
-uniform sampler2D texState;   ///< The scene's own field from the last step (EffectShader::stepState).
-uniform int       statePass;  ///< 1 while the scene computes its next state, 0 while it draws the frame.
-uniform float     stateFrame; ///< Steps of the scene's own field since the activation (0: seed it).
-uniform vec2      stateRes;   ///< Size of the scene's own field in texels.
-uniform float     stateFrac;  ///< Share of the next step of the scene's own field already due, 0..1 (motion between two
-                              ///< steps).
+uniform sampler2D texState;     ///< The scene's own field from the last step (EffectShader::stepState).
+uniform int       statePass;    ///< 1 while the scene computes its next state, 0 while it draws the frame.
+uniform float     stateFrame;   ///< Steps of the scene's own field since the activation (0: seed it).
+uniform vec2      stateRes;     ///< Size of the scene's own field in texels.
+uniform float     stateFrac; ///< Share of the next step of the scene's own field already due, 0..1 (motion between two
+                             ///< steps).
+uniform sampler2D texStatePrev; ///< The field one step before texState: mix( prev, newest, stateFrac ) shows it without
+                                ///< steps.
 
 /**  Mirror-repeat in the shader (the engine's textures mirror, the editor's repeat -- doing it here makes both
  * identical).

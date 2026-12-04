@@ -47,12 +47,14 @@ uniform float spreadP; ///< Spread knob, 0..1.
 uniform float photoP;  ///< Photo knob: how much of the photo shows, 0..1.
 uniform float hueP;    ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 // @state 256 160 40 32
-uniform sampler2D texState;   ///< The scene's own field from the last step (EffectShader::stepState).
-uniform int       statePass;  ///< 1 while the scene computes its next state, 0 while it draws the frame.
-uniform float     stateFrame; ///< Steps of the scene's own field since the activation (0: seed it).
-uniform vec2      stateRes;   ///< Size of the scene's own field in texels.
-uniform float     stateFrac;  ///< Share of the next step of the scene's own field already due, 0..1 (motion between two
-                              ///< steps).
+uniform sampler2D texState;     ///< The scene's own field from the last step (EffectShader::stepState).
+uniform int       statePass;    ///< 1 while the scene computes its next state, 0 while it draws the frame.
+uniform float     stateFrame;   ///< Steps of the scene's own field since the activation (0: seed it).
+uniform vec2      stateRes;     ///< Size of the scene's own field in texels.
+uniform float     stateFrac; ///< Share of the next step of the scene's own field already due, 0..1 (motion between two
+                             ///< steps).
+uniform sampler2D texStatePrev; ///< The field one step before texState: mix( prev, newest, stateFrac ) shows it without
+                                ///< steps.
 
 /**  Pseudo-random number 0..1 from a 2D point.
  *
@@ -189,10 +191,15 @@ ivec2 stCell()
  *
  * @return
  *   The interpolated state.
+ *
+ * Outside the state pass it lies between the step before and the newest by the share of the next step already due
+ * (stateFrac): the field takes its steps at its own rate, and shown as the newest alone it moved on unevenly -- one
+ * step in one frame, two in the next (WaveSpeedPhotoTank, the shimmer measure 0.85 on the catalogue bench, 04.12.2026).
  **/
 vec4 stLin( vec2 c )
 {
-    return texture( texState, c / stateRes );
+    vec4 now = texture( texState, c / stateRes );
+    return statePass == 1 ? now : mix( texture( texStatePrev, c / stateRes ), now, clamp( stateFrac, 0.0, 1.0 ) );
 }
 /**  One propagation step for this cell (the state pass): the ring buffer's next row is the saturable 1D nonlinear
  * Schroedinger equation advanced by leapfrog from the two rows before it; every other row keeps its step.

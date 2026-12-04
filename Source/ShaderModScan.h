@@ -133,6 +133,10 @@ public:
             spatial.push_back( v );
         m_space = taintFromNames( spatial, false, true );
         m_spaceS = taintFromNames( spatial, false, true, true );
+        m_angle = blank();
+        m_angle.bounded = true; // a sine of the angle is no angle any more
+        m_angle.angle = true;
+        spreadAll( m_angle, false );
     }
 
     /**  What a knob (a uniform of the shader) may do.
@@ -327,6 +331,7 @@ private:
         size_t            lit = size_t( -1 ); ///< The literal token it started from (-1: from names).
         bool bounded = false; ///< A clock's taint: it does not pass through a bounded call (sin, fract, clamp ...).
         bool stepped = false; ///< The coordinate's taint that stops at a step (floor, int ...): a cell's number.
+        bool angle = false;   ///< Seeded by every atan() call: an angle, up to the periodic call that takes it.
     };
     /** An assignment (or initialisation) inside a statement. */
     struct Assign
@@ -375,6 +380,9 @@ private:
     /** What it reaches without passing a step: floor( p * 4.0 ) is the same over a whole cell, and a hash of it, a
      * threshold on that hash, its fract are a switch per cell, not an edge that moves (03.12.2026). */
     Taint m_spaceS;
+    /** What an angle from atan() reaches before a periodic or bounded call takes it: a factor of it must stay a whole
+     * number, or the angle's jump of 2 pi where atan() wraps becomes a seam (04.12.2026). */
+    Taint m_angle;
 
     /**  True for a type keyword or a struct of this source.
      *
@@ -862,6 +870,8 @@ private:
         const Tok &k = m_tok[i];
         if ( i == t.lit )
             return true;
+        if ( t.angle && k.kind == Tok::IDENT && k.s == "atan" && i + 1 < m_tok.size() && m_tok[i + 1].s == "(" )
+            return true;
         return k.var >= 0 && static_cast<size_t>( k.var ) < t.var.size() && t.var[static_cast<size_t>( k.var )];
     }
     /**  True if a call of this source's function carries the taint at this site: its result is reached without
@@ -1281,6 +1291,19 @@ private:
                 // another kaleidoscope every frame; some 650 shaders write such a sine, most of them in a hash helper
                 if ( inlineHash( o - 1 ) )
                     return true;
+                // mod()'s period: of a whole number (a pitch class, a tile's index) every value that crosses a
+                // multiple switches, and of a coordinate the wrap runs the faster the farther out -- 37 periods were
+                // moved until 04.12.2026, twelve of them the 12 of the pitch classes
+                // (a period of a growing clock is judged as a clock's factor below: a jump of the clock, TIME)
+                if ( fn == "mod" )
+                {
+                    size_t comma = std::string::npos;
+                    for ( size_t q = o + 1; q < i && comma == std::string::npos; ++q )
+                        if ( m_tok[q].depth == dep && m_tok[q].s == "," )
+                            comma = q;
+                    if ( comma != std::string::npos && !rangeTainted( m_time, o + 1, comma ) )
+                        return true;
+                }
                 if ( fn == "for" || fn == "while" )
                     return true;
                 if ( Step.count( fn ) && ( region || !rangeTainted( m_spaceS, o + 1, match( o ) ) ) )
@@ -1373,6 +1396,12 @@ private:
         {
             const Tok &t = m_tok[i];
             if ( t.kind != Tok::NUMBER || !t.isFloat || t.func < 0 || t.stmt < 0 )
+                continue;
+            // nothing in a field's step (the generator's stateStep(), the state pass): a simulation's constants keep
+            // it stable and in balance -- WaveSpeedPhotoTank's wave speed moved past the grid's limit (c2 0.45 to
+            // 0.54 where 0.5 is the most) and its Laplacian's 4.0 off its neighbours' sum, and the tank swung up to
+            // its clamp, its sign turning every step (04.12.2026)
+            if ( m_func[static_cast<size_t>( t.func )].name == "stateStep" )
                 continue;
             if ( m_stmtConst[static_cast<size_t>( t.stmt )]
                  || helperFunc( m_func[static_cast<size_t>( t.func )].name ) )
@@ -1537,6 +1566,14 @@ private:
             {
                 if ( why )
                     *why = ( region ? "disc (a region's value): " : "disc: " ) + text( i );
+                return ClassE::DISC;
+            }
+            // a factor of an angle from atan(): sin( a * 12.0 ) round the centre is whole only for a whole factor --
+            // QuantumSlipstream's 12.0 moved cut a seam left of the centre, where atan() wraps (04.12.2026)
+            if ( inProductWith( i, m_angle, t ) )
+            {
+                if ( why )
+                    *why = "disc (a factor of an angle): " + text( i );
                 return ClassE::DISC;
             }
             if ( !time && inProductWith( i, m_time, t ) )

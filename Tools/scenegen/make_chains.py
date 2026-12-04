@@ -19,7 +19,7 @@ SPECS = [
    "vec2 pa = vec2(0.5) + 0.25 * vec2(sin(gT), cos(gT * 0.7)), pb = vec2(0.5) - 0.25 * vec2(sin(gT * 0.8), cos(gT));",
    "uv = tMobius(uv, pa, pb, 0.3 + 0.2 * gSpread);"]),
  ("ChainInvertFold", "a circle inversion of the photo, folded by an iterated fractal kaleidoscope",
-  [W, "uv = tInvert(uv, cw, 0.25 + 0.1 * gSpread);", M, "uv = tFold(uv, 0.4 + 0.3 * sin(gT), 1.25, 3.0);"]),
+  [W, "uv = tInvert(uv, cw, 0.25 + 0.03 * gSpread);", M, "uv = tFold(uv, 0.4 + 0.3 * sin(gT), 1.25, 3.0);"]),
  ("ChainFoldSpiral", "an iterated fractal fold wound into a zooming log-polar spiral",
   ["uv = tFold(uv, 0.5 + 0.3 * sin(gT * 0.7), 1.3, 3.0);", M, "uv = tSpiral(uv, vec2(0.5), 4.0, 1.0, gT * 2.0);"]),
  ("ChainSquareKaleido", "the photo squared in the complex plane (every angle doubled), then folded five-fold",
@@ -152,7 +152,7 @@ void main()
     // Glowing edges: gradient magnitude as neon in the photo's colour, over the photo held down to a sixth (at 6 %
     // the frame was near black wherever the chain is smooth: ChainHexTunnel's catalogue frames, mean 3 of 255).
     float edge = smoothstep(0.02, 0.25, length(grad));
-    vec3 neon = glowColour(ph, p, hueP * 0.159) * edge * (1.2 + 1.2 * kick) + photo * 0.16;
+    vec3 neon = glowColour(ph, p, hueP * 0.159) * edge * (1.2 + 0.48 * kick) + photo * 0.16; // (the kick at 40 % since 04.12.2026: 1.2 + 1.2, V7d)
     // Isolines of the chain's luma: glowing contour lines.
     float xi = m * 12.0 - gT * 6.0;                          // the contour lines flow uphill (integrated, jump-free)
     float pxi = fwidth(xi) + 1e-4;

@@ -2308,6 +2308,50 @@ void modulationChecks()
                find( "6.3" ) ? sc.explainLiteral( find( "6.3" )->tok ) : std::string( "not a candidate" ) );
     }
     {
+        // mod()'s period and a factor of an angle from atan() stay (04.12.2026): the 12 of the pitch classes moved
+        // switched cells one by one, QuantumSlipstream's sin( a * 12.0 ) moved cut a seam where atan() wraps.  A
+        // wave's frequency and the amplitude of the angle's sine stay free.
+        const std::string                   src = "#version 330 core\nout vec4 fragColor;\n"
+                                                  "void main(){ vec2 p = gl_FragCoord.xy / 100.0; float a = atan( p.y, p.x );\n"
+                                                  "  float c = mod( floor( p.x * 3.0 ) + p.y, 12.0 );\n"
+                                                  "  fragColor = vec4( 0.45 * sin( a * 5.0 ), c, sin( p.x * 6.3 ), 1.0 ); }\n";
+        const modscan::Scan                 sc( src );
+        const std::vector<modscan::Literal> lit = sc.literals();
+        auto                                find = [&]( const char *t ) -> const modscan::Literal *
+        {
+            for ( const modscan::Literal &l : lit )
+                if ( sc.tokens()[l.tok].s == t )
+                    return &l;
+            return nullptr;
+        };
+        auto isFree = [&]( const char *t )
+        {
+            const modscan::Literal *l = find( t );
+            return l && l->cls == ClassE::CONT;
+        };
+        auto why = [&]( const char *t )
+        { return find( t ) ? sc.explainLiteral( find( t )->tok ) : std::string( "not a candidate" ); };
+        {
+            // nothing in a field's step: WaveSpeedPhotoTank's wave speed moved past the grid's limit (04.12.2026)
+            const modscan::Scan st(
+                "#version 330 core\nout vec4 fragColor;\nuniform int statePass;\n"
+                "vec4 stateStep(){ vec2 p = gl_FragCoord.xy; return vec4( 0.45 * sin( p.x * 0.7 ) ); }\n"
+                "void main(){ if ( statePass == 1 ) { fragColor = stateStep(); return; }\n"
+                "  fragColor = vec4( sin( gl_FragCoord.x * 6.3 ) ); }\n" );
+            bool inStep = false, wave = false;
+            for ( const modscan::Literal &l : st.literals() )
+            {
+                inStep = inStep || l.where == "stateStep";
+                wave = wave || st.tokens()[l.tok].s == "6.3";
+            }
+            check( !inStep && wave, "no constant of a field's step is a candidate; main's are" );
+        }
+        check( !isFree( "12.0" ), "mod()'s period stays", why( "12.0" ) );
+        check( !isFree( "5.0" ), "a factor of an angle from atan() stays", why( "5.0" ) );
+        check( isFree( "6.3" ) && isFree( "0.45" ), "a wave's frequency and the angle's sine's amplitude: free",
+               why( "6.3" ) + " | " + why( "0.45" ) );
+    }
+    {
         // a constant that is a field's whole value over a region (the field has other values elsewhere): compared
         // there it switches the whole region, it moves no edge -- CollatzFractalTreeAbyss' interior, iter_count = 24.0
         // beside iter_count = float( i ) - ..., changed colour in one frame (03.12.2026).  A constant that is a
