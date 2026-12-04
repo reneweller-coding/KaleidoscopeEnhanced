@@ -145,6 +145,15 @@ void main()
         uv = vPos.xy;
 
     float pat = techPattern( uv * pp );
+    // The panel cells are a fifth or a tenth of a unit, their seams a tenth of that, and the shell is 100 to 200 units
+    // away: they fade to their mean as the cells shrink from 20 pixels to 5 -- the plates to 0.48, the seams (where
+    // the energy lines run) to the 36 % of the area they take (since 04.12.2026: below a pixel they were a new
+    // pattern every frame as the shell turned -- shimmer 1.07 on the catalogue bench, all over the frame).
+    vec2  uv_cells = uv * pp * 5.0;
+    float cell_fw = 2.0 * max( fwidth( uv_cells.x ), fwidth( uv_cells.y ) );
+    float far_k = smoothstep( 0.05, 0.2, cell_fw );
+    float seam = mix( step( pat, 0.1 ), 0.36, far_k );
+    pat = mix( pat, 0.48, far_k );
     albedo *= 0.5 + 0.5 * pat;
 
     vec3 energy_color = imgPalette( 0.8 + 0.1 * audioSwell );
@@ -154,7 +163,7 @@ void main()
     col += albedo * fill * 0.2;
 
     // Energy lines in the cracks
-    float energy_lines = step( pat, 0.1 ) * fract( sin( vCol.w * 100.0 ) * 43758.5 );
+    float energy_lines = seam * fract( sin( vCol.w * 100.0 ) * 43758.5 );
     energy_lines *= smoothstep( 0.0, 0.2, sin( uv.x * 2.0 + time * 2.0 + audioAdvance * 5.0 ) );
 
     // (the kick at 0.35, from 3.0, and the cracks' colour by the swell: all cracks at three times their light and
