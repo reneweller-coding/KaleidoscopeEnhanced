@@ -4,7 +4,8 @@
  * slower as the music swells -- in two or three colours of the photo.  The paint is a metaball field: the jets are
  * capsules sliding in, the crown a ring of balls on a growing ring, the droplets small balls flying outward; the
  * surface is lit from its field's gradient with a glossy highlight, and its colour is each part's colour weighted by
- * its share of the field.  Everything fades before the phrase ends, so the next collision starts clean.
+ * its share of the field.  Everything fades before the phrase ends, so the next collision starts clean; the ground is
+ * the photo, dim and broad.
  *
  * Audio Reactivity (structure, not only light):
  *   audioPhrasePos -> every phrase a new collision: the jets meet, the crown rises, the drops fly, all fades
@@ -103,7 +104,10 @@ void main()
     vec3 base = a.xyz / max(a.w, 1e-4);
     float dif = 0.4 + 0.6 * max(dot(n, normalize(vec3(-0.4, 0.6, 0.7))), 0.0);
     float spec = pow(max(dot(n, normalize(vec3(-0.4, 0.6, 1.7))), 0.0), 40.0);
-    vec3 col = famCol(fh, 0.45) * 0.02;
+    // The ground: the photo, dim and broad (since 04.12.2026; the family's colour at 0.02 until then -- between two
+    // collisions the frame was the mist alone, one colour, and the jets came out of it: 6 flat frames in 22 s on the
+    // bench with the event piece, 13 in the running show's own watch)
+    vec3 col = famCol(fh, 0.45) * 0.02 + imgLod(p * 0.5 + 0.5, 2.5) * 0.045;
     col = mix(col, base * dif + vec3(1.0) * spec * 0.6, inside * life);
     finish(famExpose(col, 3.65, 0.80, 0.05, fh));
 }

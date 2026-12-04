@@ -277,7 +277,11 @@ vec4 stateStep()
                + stAt( ip - ivec2( 0, 1 ) );
     float nx = alpha / ( 1.0 + x * x ) + y + D * ( 0.25 * nb.r - x );
     float ny = y - mu * ( x + 1.0 - sigma );
-    return vec4( clamp( nx, -3.0, 3.0 ), clamp( ny, -4.0, 0.0 ), 0.0, 1.0 );
+    // b: the spikes averaged over about four steps (since 04.12.2026).  A burst is a spike at every step, every frame,
+    // and shown as it was the bursting cells flickered at the frame rate -- the shimmer measure 1.0, the change over
+    // two frames no larger than over one.
+    nx = clamp( nx, -3.0, 3.0 );
+    return vec4( nx, clamp( ny, -4.0, 0.0 ), mix( c.b, smoothstep( -0.2, 1.4, nx ), 0.25 ), 1.0 );
 }
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
@@ -292,7 +296,7 @@ void main()
     vec2  cc = stView( p, zoom );
     vec4  s = stLin( cc );
     vec3  ph = phAt( cc, 0.8 );
-    float spike = smoothstep( -0.2, 1.4, s.r );
+    float spike = s.b;
     vec3  col = ph * ( 0.25 + 1.2 * spike ) + imgPalette( fract( 0.5 + 0.15 * s.g ) ) * spike * 0.35;
     finish( col );
 }

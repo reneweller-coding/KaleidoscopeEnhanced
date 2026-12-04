@@ -258,8 +258,11 @@ vec4 stateStep()
     float nx = clamp( ( 1.0 - eps ) * fx + eps * 0.25 * s, 0.0, 1.0 );
     // The picture shows the state averaged over about five steps (b).  The logistic maps run at r = 3.3 .. 3.99,
     // where a cell alternates between two values from one step to the next: shown as it is, the whole lattice
-    // flickered at half the frame rate (78 flicker frames in 10 s on the catalogue bench, 03.12.2026).
-    return vec4( nx, mix( c.g, abs( nx - x ), 0.3 ), mix( c.b, nx, 0.2 ), 1.0 );
+    // flickered at half the frame rate (78 flicker frames in 10 s on the catalogue bench, 03.12.2026).  The average
+    // takes the mean of the last two steps (since 04.12.2026): it cancels the two values' alternation exactly, where
+    // the single step left a tenth of it in -- the shimmer measure 0.55, the change over two frames half the change
+    // over one.
+    return vec4( nx, mix( c.g, abs( nx - x ), 0.3 ), mix( c.b, 0.5 * ( nx + x ), 0.2 ), 1.0 );
 }
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()

@@ -216,14 +216,20 @@ vec4 stateStep()
     float bar = rhyBar();
     float slot = floor( bar * 4.0 );
     float within = fract( bar * 4.0 );
-    if ( within < 0.08 )
+    // The stimulus over a fifth of its quarter bar, a third as strong a step (since 04.12.2026: over 0.08 of it --
+    // one or two frames -- it set a blob of the medium alight at once, and each quarter bar's new blob was a jump of
+    // 6.3 times the motion around it on the bench with the event piece).
+    if ( within < 0.2 )
     {
         vec2 at = stateRes * ( 0.2 + 0.6 * vec2( hash11( slot * 1.7 + 0.4 ), hash11( slot * 3.1 + 2.2 ) ) );
         vec2 d = vec2( ip ) + 0.5 - at;
-        un += ( 0.6 + 0.4 * clamp( audioSwell, 0.0, 1.0 ) ) * exp( -dot( d, d ) / 22.0 )
-              * smoothstep( 0.0, 0.03, within ) * smoothstep( 0.08, 0.05, within );
+        un += 0.35 * ( 0.6 + 0.4 * clamp( audioSwell, 0.0, 1.0 ) ) * exp( -dot( d, d ) / 22.0 )
+              * smoothstep( 0.0, 0.08, within ) * smoothstep( 0.2, 0.12, within );
     }
-    return vec4( clamp( un, -0.3, 1.3 ), clamp( wn, -0.3, 1.0 ), 0.0, 1.0 );
+    un = clamp( un, -0.3, 1.3 );
+    // b: the medium as shown, a short average of u (about three steps): a cell fires within a few steps, and shown as
+    // it is every new front stood in the picture at once
+    return vec4( un, clamp( wn, -0.3, 1.0 ), mix( c.b, un, 0.35 ), 1.0 );
 }
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
@@ -236,9 +242,9 @@ void main()
     vec2  p = screenP();
     float asp = resolution.x / resolution.y;
     vec2  cc = ( p / vec2( asp, 1.0 ) + 0.5 ) * stateRes;
-    float u = stLin( cc ).r;
-    vec2  g = vec2( stLin( cc + vec2( 1.5, 0.0 ) ).r - stLin( cc - vec2( 1.5, 0.0 ) ).r,
-                    stLin( cc + vec2( 0.0, 1.5 ) ).r - stLin( cc - vec2( 0.0, 1.5 ) ).r );
+    float u = stLin( cc ).b; // (the shown average, not the state itself, since 04.12.2026)
+    vec2  g = vec2( stLin( cc + vec2( 1.5, 0.0 ) ).b - stLin( cc - vec2( 1.5, 0.0 ) ).b,
+                    stLin( cc + vec2( 0.0, 1.5 ) ).b - stLin( cc - vec2( 0.0, 1.5 ) ).b );
     vec3  c = imgLod( p * 0.8 + 0.5 + g * 0.02, 0.7 );
     float ex = smoothstep( 0.1, 0.8, u );
     finish( c * ( 0.5 + 0.9 * ex ) + 0.35 * ex * mix( c, vec3( 1.0 ), 0.5 ) );
