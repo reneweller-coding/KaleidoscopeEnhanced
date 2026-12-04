@@ -254,8 +254,11 @@ vec4 stateStep()
 {
     int   j = stCell().x;
     float bp = clamp( audioBeatPhase, 0.0, 1.0 );
+    // (The slots start long past, so the tunnel fills with the music's own beats from the far end, since 04.12.2026:
+    // seeded with made-up beats of the last sixteen seconds it flew through them once and, where the music had no
+    // beat yet, emptied within a few frames -- up to eleven times the motion around it on the bench.)
     if ( stateFrame < 0.5 )
-        return j == 32 ? vec4( bp, 0.0, 0.0, 1.0 ) : vec4( -0.5 * float( 32 - j ), float( j ) - 32.0, 0.0, 1.0 );
+        return j == 32 ? vec4( bp, 0.0, 0.0, 1.0 ) : vec4( -1000.0 + float( j ), float( j ) - 32.0, 0.0, 1.0 );
     vec4 book = texelFetch( texState, ivec2( 32, 0 ), 0 );
     bool beat = bp < book.x - 0.5;
     if ( j == 32 )
@@ -315,7 +318,10 @@ void main()
         if ( zr < 0.0 || zr > ZF )
             continue;
         float d = abs( z - zr );
-        float on = smoothstep( 0.0, 0.6, zr ) * ( 1.0 - smoothstep( ZF - 1.5, ZF, zr ) );
+        // (a tenth of its light at the frame's corners since 04.12.2026: they lie at a depth of about 0.4, and a ring
+        // at three quarters of its light crossed a corner tile within one or two frames on every beat -- 23 frames of a
+        // blinking tile in 22 s on the bench with the event piece)
+        float on = smoothstep( 0.2, 1.2, zr ) * ( 1.0 - smoothstep( ZF - 1.5, ZF, zr ) );
         ring_l = max( ring_l, ( exp( -pow( d / rwb, 2.0 ) ) + 0.2 * exp( -d / ( 4.0 * rwb ) ) ) * rwk * on );
         if ( zr <= z && zr > z_n )
         {

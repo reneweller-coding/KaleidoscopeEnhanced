@@ -16029,3 +16029,16 @@ presets only SpectralPrismSplit was in one (Downtempo).  PresetEditor --transche
 not reproduce outside the profile run: rendered alone with the profile's photos, still scene, drone and its knobs at mid
 range, the clock's change per frame at d = 0.25 / 0.5 / 0.75 is 0.54 / 1.05 / 0.75 against the committed version's 0.67
 / 1.05 / 0.94 -- smaller.  The table is the rule for the genres, so it stands; the discrepancy is open.
+**RubatoStretchTunnel (after the commit).**  Its corners blinked once a beat: the corners lie at a depth of about 0.4,
+and each beat's ring crossed a corner tile within one or two frames at three quarters of its light.  The rings fade
+between depths 1.2 and 0.2 now (a tenth of their light at the corners).  And its state started from made-up beats of
+the last sixteen seconds: the tunnel flew through them once and, where the music had no beat yet, emptied within a few
+frames (six jumps of up to eleven times the motion around them at the scene's start, measured on the committed
+version too).  The slots start long past now; the tunnel fills with the music's own beats from the far end.  77 s on
+the bench: no jump, no tile (from 6 jumps and 34 tile frames).
+
+**Left on the tile list.**  TachyonCommRelay: 4 single-frame spikes in 22 s in the middle of the frame (the spire's
+parts; cause not found).  SpectrumCity: 53 tile frames in 77 s at the right edge, where the near facades pass by and
+their window grid runs several cells a frame through a tile -- temporal aliasing of a fast near pattern; a wider fade
+of the windows over the band energy did not change it (taken back).  It wants the windows fading to their mean by
+their speed on the screen, as they already do by their size.
