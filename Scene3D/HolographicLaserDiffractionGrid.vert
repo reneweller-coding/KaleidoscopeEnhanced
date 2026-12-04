@@ -47,6 +47,7 @@ out vec4          vCol;          ///< Colour (from the vertex stage).
 out vec2          vUV;           ///< Texture coordinate 0..1 over the screen (from the vertex stage).
 out vec3          vNormal;       ///< Surface normal (from the vertex stage).
 out vec3          vWorldPos;     ///< World position (from the vertex stage).
+out float         vMotion;       ///< How far the card moves in a frame of 1/30 s, in card widths.
 
 /**  The photo at a coordinate: the cross-fade of tex0 and tex1.
  *
@@ -116,7 +117,10 @@ void main()
     float ring_idx = floor( qi / 300.0 ); // 10 rings
     float slot_idx = mod( qi, 300.0 );
 
-    float angle = ( slot_idx / 300.0 ) * 6.2831853 + time * 0.2 * ( ( mod( ring_idx, 2.0 ) > 0.5 ) ? 1.0 : -1.0 );
+    // (0.1 radians a second since 04.12.2026, 0.2 until then: a ring's 300 cards overlap, their edges are a comb with
+    // a period of 2 pi / 300, and at 0.2 it ran a third of that period a frame of 1/30 s -- shimmer 1.02-1.04 on
+    // the catalogue bench with the event piece, the whole lower half of the picture)
+    float angle = ( slot_idx / 300.0 ) * 6.2831853 + time * 0.1 * ( ( mod( ring_idx, 2.0 ) > 0.5 ) ? 1.0 : -1.0 );
     float radius = ( 4.0 + ring_idx * 1.5 ) * grt + audioSwell * 1.8;
     float y = ( ring_idx - 5.0 ) * 1.6 * dpt + sin( angle * 4.0 + t ) * 0.6;
 
@@ -148,6 +152,13 @@ void main()
     gl_Position.x += eyeOff * 0.045 * gl_Position.w;
 
     vUV = attrA.xy;
+    // The card's speed: along its ring (0.1 radians a second) and up and down with the wave.  It slides in its own
+    // plane, so its photo and grating slide by the same distance (since 04.12.2026: the near rings moved a card a tenth
+    // of its width a frame -- their photo detail and the grating's dots were a new pattern in every frame, the whole
+    // lower half of the picture at shimmer 1.02-1.04 on the catalogue bench).
+    float v_ring = 0.1 * length( center_pos.xz );
+    float v_wave = 0.6 * abs( cos( angle * 4.0 + t ) ) * ( 0.4 + 0.4 * spd );
+    vMotion = sqrt( v_ring * v_ring + v_wave * v_wave ) / 30.0 / max( card_size.x, 0.05 );
     vNormal = rot_y * vec3( 0.0, 0.0, 1.0 );
     vWorldPos = world_p;
 
