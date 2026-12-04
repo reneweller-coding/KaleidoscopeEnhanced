@@ -77,11 +77,13 @@ void main()
                   + sin( t * 6.2831853 * 3.0 + ph * 0.53 ) * ( 0.7 + 3.0 * b3 )
                   + sin( t * 6.2831853 * 5.0 - ph * 0.41 ) * ( 0.35 + 2.2 * b4 );
 
-    float front = 1.0 - li / 19.0; // 1 front .. 0 deepest
     // (the raw waveform at a third of the front line, not 85 %, since 04.12.2026: it is a new stretch of the signal
     // every frame, unrelated to the last, and on a snare or an onset the front line leapt -- 24 frames of a blinking
     // tile in 22 s on the bench with the event piece; the smooth harmonic ghost carries the shape)
-    float y = mix( ghost, wv * 9.0, 0.10 + 0.25 * front );
+    // (and only in the front lines since the evening: an echo shows the wave as it was, but the raw signal is only the
+    // current one -- at a tenth on every echo the whole ribbon trembled with each frame's new stretch, the shimmer
+    // measure 1.05 on the catalogue bench; 0.3 on the front line, falling off by echo)
+    float y = mix( ghost, wv * 9.0, 0.3 * exp( -li * 0.8 ) );
     y *= 0.9 + 0.5 * audioSwell;
 
     // Older echoes sit deeper and drift gently upward; sd gives the line

@@ -148,7 +148,9 @@ void main()
     vec3  col = mix( land, groove_floor, in_groove );
     // The walls catch the light: a bright rim on one side (the microscope lamp), glinting on the treble.
     float side = step( 0.0, gt - mod_ );
-    col += vec3( 0.7, 0.75, 0.85 ) * wall_edge * ( 0.4 + 0.6 * side ) * ( 0.7 + 0.9 * hi );
+    // (the treble at 40 % of the rim since 04.12.2026: 0.7 + 0.9 lit every wall to twice its light on each hat -- the
+    // shimmer measure 1.08 on the catalogue bench)
+    col += vec3( 0.7, 0.75, 0.85 ) * wall_edge * ( 0.4 + 0.6 * side ) * ( 0.7 + 0.28 * hi );
     // Micro-texture along the walls: the waveform as faint ridges.
     col += vec3( 0.3 ) * in_groove * pow( 0.5 + 0.5 * sin( s * 3.0 ), 8.0 ) * 0.4;
     // The stylus: a dark diamond tip in the centre groove, its shank rising to the top right.
@@ -166,10 +168,11 @@ void main()
     vec2  go = vec2( hash21( gc + 1.3 ), hash21( gc + 5.9 ) ) - 0.5;
     float mote = smoothstep( 0.2, 0.08, length( gf - go * 0.6 ) ) * step( 1.0 - 0.06 * dust, hash21( gc ) );
     col = mix( col, vec3( 0.7, 0.68, 0.6 ), mote * 0.8 );
-    col += vec3( 1.0, 0.95, 0.9 ) * mote * audioKick * 1.5 * step( 0.8, hash21( gc + 9.9 ) );
+    col += vec3( 1.0, 0.95, 0.9 ) * mote * audioKick * 0.3 * step( 0.8, hash21( gc + 9.9 ) ); // (1.5 until 04.12.2026,
+                                                                                              // V7d)
     // The microscope field: a circular vignette.
     col *= smoothstep( 0.75, 0.45, length( p * vec2( 0.8, 1.0 ) ) );
-    col *= 0.75 + 0.5 * audioLevel;
+    col *= 0.9 + 0.2 * audioLevel; // (0.75 + 0.5 until 04.12.2026: the whole frame by two thirds on the fast level)
 
     vec3 cat_tone = max( col, 0.0 );
     cat_tone /= 1.0 + 0.35 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );

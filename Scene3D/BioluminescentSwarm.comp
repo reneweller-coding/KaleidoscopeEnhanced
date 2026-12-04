@@ -9,10 +9,10 @@
  *  murmuration in 3D space.
  *
  *  audioAdvance drives each creature's orbital angle and the murmuration's
- *  slow torus breathing; audioKick scatters creatures radially outward on
- *  each hit; audioSpectrum[] (one band per creature, picked from its random
+ *  slow torus breathing; audioBassSlow opens the swarm radially outward;
+ *  audioSpectrumSlow[] (one band per creature, picked from its random
  *  seed) drives that creature's individual emission glow, layered with a
- *  general audioKick boost; swarmP scales the orbit radius, speedP scales the
+ *  small audioKick boost; swarmP scales the orbit radius, speedP scales the
  *  orbital/torus speed, and glowP scales overall brightness. Each invocation
  *  emits one faceted diamond creature (two triangles, 6 vertices) into the
  *  shared vertex/command buffers, which the sibling BioluminescentSwarm.frag
@@ -36,16 +36,18 @@ layout( std430, binding = 1 ) buffer Cmd
     uint cmd[];
 };
 
-uniform uint  maxVertices;       ///< Capacity of the vertex buffer (compute stage).
-uniform float time;              ///< Seconds since this activation, plus a rolled start (see sceneTime).
-uniform float sceneSeed;         ///< A random number fixed per activation.
-uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                 ///< backwards).
-uniform float audioLevel;        ///< Overall loudness, 0..1.
-uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioSubBass;      ///< Sub-bass band level, 0..1.
-uniform float audioHigh;         ///< High band level, 0..1.
-uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
+uniform uint  maxVertices;           ///< Capacity of the vertex buffer (compute stage).
+uniform float time;                  ///< Seconds since this activation, plus a rolled start (see sceneTime).
+uniform float sceneSeed;             ///< A random number fixed per activation.
+uniform float audioAdvance;          ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                     ///< backwards).
+uniform float audioLevel;            ///< Overall loudness, 0..1.
+uniform float audioKick;             ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioSubBass;          ///< Sub-bass band level, 0..1.
+uniform float audioHigh;             ///< High band level, 0..1.
+uniform float audioBassSlow;         ///< The low band over about a second, 0..1.
+uniform float audioSpectrumSlow[32]; ///< The spectrum through a slower stage, 0..1 (shapes may follow it, V7d).
+uniform float audioSpectrum[32];     ///< Spectrum bands, 0..1.
 
 uniform float swarmP; ///< Swarm knob, 0.5..1.8.
 uniform float speedP; ///< Speed knob, 0..1.
@@ -192,9 +194,11 @@ void main()
         torus_r * sin( phi ) * 1.9 + sin( angle * 2.0 ) * 6.0,
         ( orbit_radius + torus_r * cos( phi ) ) * sin( angle ) );
 
-    // Sudden scatter reaction on audioKick
+    // The swarm opens out with the slowed bass (since 04.12.2026: it scattered by four units on every kick, each
+    // creature leaping in a frame -- a whole swarm's shape on a drum, rule V7d; the shimmer measure 1.06 on the
+    // catalogue bench)
     vec3 scatter_dir = normalize( seed - 0.5 );
-    boid_pos += scatter_dir * audioKick * 4.0;
+    boid_pos += scatter_dir * audioBassSlow * 2.0;
 
     // Velocity / Forward facing tangent
     vec3 forward = normalize( vec3(
@@ -204,7 +208,7 @@ void main()
 
     // Audio-reactive bioluminescent emission waves
     int   band = int( clamp( seed.x * 31.0, 0.0, 31.0 ) );
-    float spec_pulse = audioSpectrum[band];
+    float spec_pulse = audioSpectrumSlow[band]; // (the fast band until 04.12.2026)
     float boid_hue = fract( seed.x * 0.4 + time * 0.05 + audioAdvance * 0.02 );
 
     // Individual bioluminescent FLASH: sharp attack, exponential decay, on each
@@ -219,7 +223,8 @@ void main()
     // QuantumHallEdgeCurrents on the bench with the event piece, 03.12.2026)
     float flash = exp( -flash_ph * 5.5 ) * 2.4 * smoothstep( 0.0, 0.1, flash_ph );
 
-    float glow_amp = ( 0.55 + flash + spec_pulse * 2.0 + audioKick * 1.5 ) * glw;
+    // (the kick at 40 % of the base light since 04.12.2026: 1.5 over 0.55, V7d)
+    float glow_amp = ( 0.55 + flash + spec_pulse * 2.0 + audioKick * 0.22 ) * glw;
 
     // Bigger creatures: at the 28-unit camera distance a 0.25-unit diamond is a
     // handful of pixels, so the swarm read as dust rather than as animals.
