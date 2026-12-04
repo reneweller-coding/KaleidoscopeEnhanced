@@ -16120,4 +16120,7 @@ the mask alone; CyborgHiveShip 13 tile frames (a near pillar's gleam), Holograph
 LambWaveGuidePhoto 13 (a mip by the map's stretch did not help); single jumps of 5 to 8 in NoirSearchlights and
 FractalMorphoDendrite that did not come back in their chunks, PianoStringHammerWaves likewise; DeJongNebula (one of
 7.8), RecursiveTesseractZoomAbyss (2 flat frames), OscilloRings (5.2), seen in the verification chunks.  The catalogue
-run resumes at row 2041 on this build.
+run's last 410 rows on this build (2451 scenes measured in all): TextureCrystalCluster's facets lit from nothing on the
+kick (2 jumps of 9.1 -> 0, 40 % of their own light now); WaveSpeedPhotoTank keeps a shimmer of 0.85 (the mean of the
+leapfrog's last two steps did not change it -- taken back), WaterJetArchway 16 tile frames, single jumps of about 5 in
+TartanTwillBlend and TextureMoldBloom.

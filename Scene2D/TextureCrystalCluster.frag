@@ -8,7 +8,7 @@
  *  TEXTURE CRYSTAL CLUSTER: a cluster of crystals seen close up, filling the picture: long six-sided prisms with
  *  pointed tips rising from below, the photo glowing inside them and shifted by every facet, their edges bright; a
  *  light wanders round with the music's phase, the crystals' inner glow grows as it swells, and kicks make single
- *  facets flash.
+ *  facets brighten.
  *
  *  Each crystal is a prism along its own direction, drawn from the back ones to the front: a place inside it lies
  *  on one of its three visible faces or on a face of its tip; every face has its normal, lit by the wandering
@@ -18,7 +18,7 @@
  *  Audio Reactivity (structure, not only light):
  *    audioPhase  -> the light wanders round the cluster (integrated)
  *    audioSwell  -> the crystals' inner glow grows
- *    audioKick   -> single facets flash
+ *    audioKick   -> single facets brighten (40 %)
  *
  *  Knobs: countP (how many crystals), refractP (how far the faces shift the photo), hueP.
  *
@@ -296,8 +296,11 @@ void main()
         vec3  inner = tone( imgLod( fract( vec2( 0.5 ) + p * 0.45 + nrm.xy * refr * 3.0 + h * 0.3 ), 1.0 ), fh );
         float glow_in = 0.45 + 0.7 * sw * ( 1.0 - abs( v ) / max( wv, 1e-3 ) );
         float fid = i * 6.0 + face + ( on_tip ? 3.0 : 0.0 );
-        float flash = kick * step( 0.8, hash11( fid * 1.31 ) ); // the same few facets flash on every kick
-        vec3  c = inner * ( 0.35 + 0.65 * diff ) * glow_in + famLight( fh, 0.6, 0.8 ) * ( spec * 0.8 + flash * 0.6 );
+        float flash = kick * step( 0.8, hash11( fid * 1.31 ) ); // the same few facets brighten on every kick
+        // (by 40 % of their own light since 04.12.2026: a light of 0.6 added from nothing on the kick lit a facet up in
+        // a frame -- 2 jumps of 9.1 on the catalogue bench with the event piece; rule V7d)
+        vec3 c = ( inner * ( 0.35 + 0.65 * diff ) * glow_in + famLight( fh, 0.6, 0.8 ) * spec * 0.8 )
+                 * ( 1.0 + 0.4 * flash );
         // the edges between the faces and round the outline
         float e = min( abs( abs( v ) - wv / 3.0 ), wv - abs( v ) );
         e = min( e, abs( u - len ) + max( abs( v ) - wv, 0.0 ) );
