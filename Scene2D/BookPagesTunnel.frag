@@ -144,10 +144,11 @@ vec3 shadePage( vec3 best, float bestAng, vec3 rd, float hue )
     vec3  back = mix( ( 1.0 - photo ) * pal * 1.3, pal, 0.4 ) * 1.5 + 0.12;
     vec3  col = mix( back, photo * 1.4 + imgPalette( hue * 0.159 + 0.3 ) * 0.15 + 0.08, face );
     float lit = 0.65 + 0.35 * abs( n.y );
-    col *= lit * ( 0.7 + 0.5 * audioLevel ) * ( 0.85 + 0.35 * clamp( audioSwell, 0.0, 1.0 ) );
+    col *= lit * ( 0.85 + 0.17 * audioLevel ) * ( 0.85 + 0.35 * clamp( audioSwell, 0.0, 1.0 ) ); // (0.7 + 0.5 level
+                                                                                                 // until 04.12.2026)
     vec2  e = min( uv, 1.0 - uv );
     float edge = exp( -min( e.x, e.y ) * 40.0 );
-    col += imgPalette( hue * 0.159 + 0.9 ) * edge * ( 0.3 + 1.0 * audioKick );
+    col += imgPalette( hue * 0.159 + 0.9 ) * edge * ( 0.3 + 0.12 * audioKick ); // (1.0 until 04.12.2026, V7d)
     col *= 0.9 + 0.1 * pow( 0.5 + 0.5 * sin( uv.y * 120.0 ), 8.0 );
     float fog = 1.0 - exp( -best.x * 0.12 );
     return mix( col, imgPalette( hue * 0.159 + 0.6 ) * 0.25, clamp( fog, 0.0, 0.85 ) );
