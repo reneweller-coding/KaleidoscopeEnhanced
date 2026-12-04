@@ -19,23 +19,23 @@ uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
-uniform float audioPhase;        ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                 ///< backwards).
-uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioMidSlow;      ///< The middle band over about a second, 0..1: geometry may follow it (rule V7d).
-uniform float audioBassSlow;     ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
-uniform float audioLevel;        ///< Overall loudness, 0..1.
-uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioCentroid;     ///< Spectral centroid (brightness of the sound), 0..1.
-uniform float audioValence;      ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioSubBass;      ///< Sub-bass band level, 0..1.
-uniform float audioBass;         ///< Bass band level, 0..1.
-uniform float audioMid;          ///< Mid band level, 0..1.
-uniform float audioHigh;         ///< High band level, 0..1.
-uniform float audioFlux;         ///< Spectral flux (how fast the spectrum changes), 0..1.
-uniform float audioChromaHue;    ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
-uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
+uniform float audioPhase;            ///< Rotation phase driven by the music (integrated, never jumps).
+uniform float audioAdvance;          ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                     ///< backwards).
+uniform float audioSwell;            ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioMidSlow;          ///< The middle band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float audioBassSlow;         ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float audioLevel;            ///< Overall loudness, 0..1.
+uniform float audioKick;             ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioCentroid;         ///< Spectral centroid (brightness of the sound), 0..1.
+uniform float audioValence;          ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioSubBass;          ///< Sub-bass band level, 0..1.
+uniform float audioBass;             ///< Bass band level, 0..1.
+uniform float audioMid;              ///< Mid band level, 0..1.
+uniform float audioHigh;             ///< High band level, 0..1.
+uniform float audioFlux;             ///< Spectral flux (how fast the spectrum changes), 0..1.
+uniform float audioChromaHue;        ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioSpectrumSlow[32]; ///< The spectrum through a slower stage, 0..1 (shapes may follow it, V7d).
 
 uniform float spikeP;     ///< Spike knob, 0.5..2.2.
 uniform float viscosityP; ///< Viscosity knob, 0.5..2.
@@ -124,7 +124,12 @@ float mapFerrofluid( vec3 p, float spk, float visc )
 
     // Vortex swirl advection
     float r = length( xz );
-    float angle = atan( xz.y, xz.x ) + ( time * 0.4 + audioAdvance * 0.2 ) / ( r * 0.8 + 1.0 );
+    // The swirl: a common turn plus a difference between the centre and the rim that swings to and fro (since
+    // 04.12.2026).  Turned by its own pace at every radius, the clock divided by the radius, the lattice wound up
+    // without end -- some 300 radians between the centre and the rim after a quarter of an hour, a spiral of fine
+    // threads that shimmered.  sin( k Th ) / k is Th at first and never more than 1 / k.
+    float th = time * 0.4 + audioAdvance * 0.2;
+    float angle = atan( xz.y, xz.x ) + th * 0.55 + ( 1.0 / ( r * 0.8 + 1.0 ) - 0.55 ) * sin( th * 0.25 ) / 0.25;
     vec2  swirled = vec2( cos( angle ), sin( angle ) ) * r;
 
     // Hexagonal magnetic spike lattice
@@ -135,7 +140,7 @@ float mapFerrofluid( vec3 p, float spk, float visc )
     // Hash for per-cell magnetic pulse
     float cell_hash = fract( sin( dot( hex_center, vec2( 127.1, 311.7 ) ) ) * 43758.5453 );
     int   spec_idx = int( clamp( cell_hash * 31.0, 0.0, 31.0 ) );
-    float band_energy = audioSpectrum[spec_idx];
+    float band_energy = audioSpectrumSlow[spec_idx]; // (the fast spectrum until 04.12.2026: a shape, V7d)
 
     // Rosensweig cone shape
     float local_r = length( local_pos );

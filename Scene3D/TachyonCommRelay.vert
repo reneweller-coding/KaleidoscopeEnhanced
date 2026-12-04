@@ -104,7 +104,10 @@ void main()
     float cz = mod( centre.z - cam_z + 12.0, 200.0 ) - 12.0, hz = 0.5 * scale.z;
     float hw = 0.75 * max( scale.x, scale.y ), side = length( centre.xy + vec2( 0.0 ) );
     float in_path = 1.0 - smoothstep( hw + 0.3, hw + 1.5, side );
-    local_pos *= mix( 1.0, smoothstep( 1.5, 6.0, cz - hz ), in_path ) * ( 1.0 - smoothstep( 150.0, 168.0, cz + hz ) );
+    // (a part in the flight's path shrinks from 12 units ahead, not 6, since 04.12.2026: the eye flies along the spire,
+    // and the end faces of its parts filled the view one after the other, a new pattern of blocks almost every frame
+    // -- 31 frames of a blinking tile in 22 s in the middle of the frame on the bench with the event piece)
+    local_pos *= mix( 1.0, smoothstep( 2.5, 12.0, cz - hz ), in_path ) * ( 1.0 - smoothstep( 150.0, 168.0, cz + hz ) );
     vec3 world = vec3( centre.xy, cz ) + rot_mat * local_pos;
 
     // Wrap around for infinite relay

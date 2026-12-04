@@ -138,7 +138,10 @@ void main()
         gap += exp( -pow( ( r - rk * ( 1.0 + 0.0 ) ) / w, 2.0 ) );
     }
     float wk = 0.03 * audioAdvance + 0.04 * sceneTime;
-    float om = wk / pow( r + 0.1, 1.5 );
+    // (each ring of cells turns rigidly, at the pace of its middle, since 04.12.2026: at the pace of every radius the
+    // cells of a ring 0.008 wide sheared apart without end -- some 8 radians across a ring after ten minutes, the
+    // grains broken into slivers that shimmered; the rings still slide past one another as Kepler has them)
+    float om = wk / pow( ( floor( r / 0.008 ) + 0.5 ) * 0.008 + 0.1, 1.5 );
     float aa = a + om * 3.0;
     float cell_r = floor( r / 0.008 );
     float cell_a = floor( aa / 6.2831853 * ( r * 900.0 ) );
