@@ -342,7 +342,7 @@ void main()
             // over half the picture (the recheck of the catalogue bench, 03.12.2026; it was a step before that).
             float blink = 0.5 + 0.5 * sin( p.z * 5.0 + ( p.x + p.y ) * 4.0 - time * 3.0 + 2.0 * audioSwell );
             // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
-            col += hive_color * blink * gp * ( 1.0 + audioKick * 0.8 );
+            col += hive_color * blink * gp * ( 1.0 + audioKick * 0.4 ); // (0.8 until 04.12.2026, V7d)
         }
 
         // Scanning lasers traversing the walls
@@ -356,7 +356,10 @@ void main()
                       * pow( 1.0 - abs( n.z ), 2.0 );
         col += laser_color * 5.0 * laser * gp * ( 1.0 + 0.4 * audioKick );
 
-        col *= clamp( 1.0 - float( steps ) * 0.015, 0.1, 1.0 );
+        // (darkened where the eye grazes a face, not by the march's step count, since 04.12.2026: the count is a whole
+        // number that differs from one frame to the next where a ray grazes a wall, and the frame's edges blinked by
+        // its steps -- 20 to 26 frames of a blinking tile in 22 s on the bench with the event piece)
+        col *= 0.45 + 0.55 * abs( dot( n, rd ) );
     }
 
     // Atmospheric darkness -- weight grows with distance (exp(-d*k) alone

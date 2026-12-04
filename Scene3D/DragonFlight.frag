@@ -8,8 +8,8 @@
  *  Point-sprite shader shared by every particle of the flying dragon (body scales, wing membranes, fire breath and
  *  sky embers): a soft additive glow dot with Gaussian falloff.
  *
- *  All of this scene's audio reactivity -- the beat-locked wingbeat
- *  (audioBeatPhase), the fire breath's intensity on audioDrop/audioKick, body
+ *  All of this scene's audio reactivity -- the bar-locked wingbeat
+ *  (audioBarPhase), the fire breath's intensity on audioDropSlow/audioKick, body
  *  shimmer from audioBass/audioSwell, and hue drift from audioChromaHue -- is
  *  computed per-particle upstream in DragonFlight.vert and arrives here
  *  already baked into vCol; this stage only shapes it into a glowing point.

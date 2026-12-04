@@ -26,11 +26,11 @@ uniform vec2  resolution; ///< Size of the render target in pixels.
 
 uniform float audioAdvance;       ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                                   ///< backwards).
-uniform float     audioBeatPhase; ///< Position within the current beat, 0..1.
+uniform float     audioBarPhase;  ///< Position within the current bar, 0..1.
 uniform float     audioBass;      ///< Bass band level, 0..1.
 uniform float     audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float     audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
-uniform float     audioDrop;      ///< Drop envelope: high after a detected drop, decaying.
+uniform float     audioDropSlow;  ///< The drop envelope through two more stages: rises over half a second, 0..1.
 uniform float     audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform sampler2D tex0;           ///< The current photo.
 uniform sampler2D tex1;           ///< The next photo (cross-faded in by interpolation).
@@ -147,8 +147,10 @@ void main()
         vec3  R = normalize( cross( T, vec3( 0.0, 1.0, 0.0 ) ) );
         vec3  U = cross( R, T );
 
-        // Wingbeat locked to the beat, tip lagging the root.
-        float flap = sin( 6.2831853 * audioBeatPhase - span * 1.8 ) * 0.85
+        // Wingbeat locked to the bar, tip lagging the root.  (Once a bar since 04.12.2026: once a beat, the tips of
+        // wings eleven units long swept some four units a frame and crossed a tile of the frame on every beat --
+        // blinking tiles on the bench with the event piece, nine of ten on a drum.)
+        float flap = sin( 6.2831853 * audioBarPhase - span * 1.8 ) * 0.85
                      - 0.15;
         vec3  wing = R * side * cos( flap ) + U * sin( flap );
         world = spine + wing * span * ( 11.0 + 3.0 * audioSwell )
@@ -156,7 +158,7 @@ void main()
 
         col = imgPalette( 0.35 ) * 1.3;
         glow = ( 0.22 + 0.35 * ( 1.0 - span ) )
-               * ( 0.8 + 0.5 * sin( 6.2831853 * audioBeatPhase ) );
+               * ( 0.8 + 0.3 * sin( 6.2831853 * audioBarPhase ) );
     }
     else if ( r1 < 0.95 )
     {
@@ -168,7 +170,9 @@ void main()
                 + ( vec3( r3, r4, fract( r2 * 7.7 ) ) - 0.5 ) * ( 0.5 + d * 0.45 );
         col = mix( vec3( 1.0, 0.95, 0.7 ), vec3( 1.0, 0.35, 0.05 ),
                    smoothstep( 0.0, 16.0, d ) );
-        glow = ( 0.05 + 3.0 * audioDrop + 0.5 * audioKick )
+        // (the drop eased over half a second and the kick at 40 % of the breath's own light since 04.12.2026: from
+        // 0.05 the breath went to three times white in a frame on a drop and to ten times its light on a kick)
+        glow = ( 0.05 + 2.0 * audioDropSlow + 0.02 * audioKick )
                * exp( -d * 0.10 );
     }
     else

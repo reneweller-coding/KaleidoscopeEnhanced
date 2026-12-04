@@ -33,5 +33,6 @@ void main()
     float d = abs( vSide );
     float core = exp( -d * d * 12.0 );
     float halo = exp( -d * d * 2.5 ) * 0.30;
-    fragColor = vec4( vCol.rgb * ( core + halo ) * ( 0.85 + 0.30 * audioLevel + 0.35 * audioKick ), 1.0 );
+    fragColor = vec4( vCol.rgb * ( core + halo ) * ( 0.85 + 0.17 * audioLevel + 0.34 * audioKick ),
+                      1.0 ); // (0.30 level until 04.12.2026)
 }

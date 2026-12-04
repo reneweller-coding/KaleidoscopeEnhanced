@@ -8,13 +8,13 @@
  *  Geometry stage companion to LaserSpireArray.frag -- see that file's header for this scene's description.
  *
  *  Audio Reactivity:
- *    audioSpectrum -> per-spire height (each spire reads its own FFT band)
+ *    audioSpectrumSlow -> per-spire height (each spire reads its own band; the fast spectrum until 04.12.2026)
  *    audioKick     -> height punch on a subset of spires + gold tint
  *    audioAdvance  -> ring rotation + camera orbit (pre-integrated, jump-free)
  *    audioBuildUp  -> rising EDM tension stretches the sky beams upward, the
  *                     classic riser, and they fall back after the drop
  *    audioTrebRel  -> mix-independent treble punch thickens the laser columns
- *    audioUpperMid -> (fragment stage) metallic chrome glint on the facets
+ *    (the facets' metal is a fixed middle one since 04.12.2026, see the fragment stage)
  *
  *  @author René Weller
  */
@@ -37,15 +37,15 @@ uniform mat4  projM;  ///< Projection matrix.
 uniform float eyeOff; ///< Stereo eye offset (0 in mono).
 uniform float time;   ///< Seconds since this activation, plus a rolled start (see sceneTime).
 
-uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                 ///< backwards).
-uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioSubBass;      ///< Sub-bass band level, 0..1.
-uniform float audioHigh;         ///< High band level, 0..1.
-uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
-uniform float audioBuildUp;      ///< EDM tension rising toward the drop
-uniform float audioTrebRel;      ///< 0..2.5, treble "as loud as usual right now"
+uniform float audioAdvance;          ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                     ///< backwards).
+uniform float audioSwell;            ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioKick;             ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioSubBass;          ///< Sub-bass band level, 0..1.
+uniform float audioHigh;             ///< High band level, 0..1.
+uniform float audioSpectrumSlow[32]; ///< The spectrum through a slower stage, 0..1 (shapes may follow it, V7d).
+uniform float audioBuildUp;          ///< EDM tension rising toward the drop
+uniform float audioTrebRel;          ///< 0..2.5, treble "as loud as usual right now"
 
 uniform float heightP;  ///< Height knob, 0..1.
 uniform float beamP;    ///< Beam knob, 0.5..2.
@@ -115,12 +115,14 @@ void main()
     vec3  base_pos = vec3( cos( a ) * r, -4.0, sin( a ) * r );
 
     // Spectrum height modulation
-    int   band = int( clamp( seeds.x * 31.0, 0.0, 31.0 ) );
-    float spire_h = ( 3.0 + 8.0 * pow( seeds.w, 1.5 ) + audioSpectrum[band] * 12.0 ) * hgt;
+    int band = int( clamp( seeds.x * 31.0, 0.0, 31.0 ) );
+    // (on the slowed spectrum since 04.12.2026: on the fast one every spire grew and shrank by up to twelve units
+    // within frames -- 49 frames of a blinking tile in 22 s on the bench with the event piece; shapes follow the
+    // slow bands, rule V7d)
+    float spire_h = ( 3.0 + 8.0 * pow( seeds.w, 1.5 ) + audioSpectrumSlow[band] * 12.0 ) * hgt;
     // (03.12.2026: the frame follows the slow swell, V7d)
     spire_h += audioSwell * 3.0 * step( 0.7, seeds.z );
 
-    float spire_radius = 0.35 * ( 0.7 + 0.3 * seeds.z );
 
     // Camera
     float cam_angle = time * 0.15 + audioAdvance * 0.05;
@@ -132,9 +134,19 @@ void main()
     vec3 uu = normalize( cross( ww, vec3( 0.0, 1.0, 0.0 ) ) );
     vec3 vv = cross( uu, ww );
 
+    // A spire near the camera shrinks to nothing (since 04.12.2026): with camDistP below one the camera flies through
+    // the field, and a spire or its beam passing a few units from it stood across the frame for a frame or two -- 51 to
+    // 55 frames of a blinking tile in 22 s on the bench with the event piece.
+    float near = smoothstep( 2.5, 8.0, length( base_pos.xz - camPos.xz ) );
+    if ( near < 0.001 )
+        return;
+    spire_h *= near;
+
+    float spire_radius = 0.35 * ( 0.7 + 0.3 * seeds.z ) * near;
+
     // Base color
     vec3 spire_col = mix( vec3( 0.0, 0.9, 1.0 ), vec3( 1.0, 0.1, 0.7 ), seeds.x );
-    spire_col = mix( spire_col, vec3( 1.0, 0.9, 0.3 ), audioKick * 0.8 );
+    spire_col = mix( spire_col, vec3( 1.0, 0.9, 0.3 ), audioKick * 0.3 ); // (0.8 until 04.12.2026)
     if ( hue > 0.001 )
         spire_col = hueRot( spire_col, hue );
 
@@ -165,7 +177,7 @@ void main()
         // Treble punch relative to this mix's own average thickens the columns
         // — a hi-hat-heavy bar fattens the lasers regardless of master level.
         float treb_punch = clamp( audioTrebRel - 1.0, -0.8, 1.0 );
-        float beam_w = 0.12 * ( 1.0 + 0.45 * treb_punch );
+        float beam_w = 0.12 * ( 1.0 + 0.15 * treb_punch ) * near; // (0.45 until 04.12.2026: a fast value on a shape)
 
         vec3 tip_pos = base_pos + vec3( 0.0, spire_h, 0.0 );
         vec3 beam_end = tip_pos + vec3( 0.0, 35.0 * bm * riser, 0.0 );

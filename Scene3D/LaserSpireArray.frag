@@ -8,7 +8,7 @@
  *  Shades the crystalline laser-spire array extruded by LaserSpireArray.geom: lit hexagonal pillar facets, or
  *  (where gBeam marks a beam quad) a pure emissive skyward laser column.
  *
- *  All colour, including the audioSpectrum-driven per-spire height/hue
+ *  All colour, including the audioSpectrumSlow-driven per-spire height/hue
  *  and the audioKick pulse baked into gCol by the geometry stage, arrives
  *  pre-computed; this fragment stage only adds a fixed-direction diffuse
  *  and specular term to the pillar facets and adds a height-based energy
@@ -53,7 +53,9 @@ void main()
     // the crystal reads: dull/warm gives a broad matte sheen, scraping-bright
     // gives a hard chrome glint.  Gain drops as the highlight widens, so the
     // total specular energy stays put.
-    float mtl = clamp( audioUpperMid, 0.0, 1.0 );
+    // (a fixed middle metal since 04.12.2026: on the fast 2-6 kHz band the highlight narrowed and widened from frame
+    // to frame, and it popped)
+    float mtl = 0.5;
     vec3  view_dir = normalize( -gWorld );
     vec3  refl = reflect( -light_dir, n );
     float spec = pow( max( dot( view_dir, refl ), 0.0 ), mix( 8.0, 48.0, mtl ) )

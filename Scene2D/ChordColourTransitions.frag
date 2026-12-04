@@ -202,7 +202,12 @@ void main()
             }
             q0 = q1;
         }
-        float al = 1.0 - smoothstep( w * 0.5, w, dmin );
+        // (each curve as strong as its ends are coloured since 04.12.2026: the hue of a nearly grey sample is the
+        // direction of a tiny vector, and as the samples wandered over the photo such an end leapt round the ring --
+        // 24 frames of a blinking tile in 22 s on the bench with the event piece)
+        float ch_a = length( vec2( 1.7320508 * ( ca.g - ca.b ), 2.0 * ca.r - ca.g - ca.b ) ) * 0.5;
+        float ch_b = length( vec2( 1.7320508 * ( cb.g - cb.b ), 2.0 * cb.r - cb.g - cb.b ) ) * 0.5;
+        float al = ( 1.0 - smoothstep( w * 0.5, w, dmin ) ) * smoothstep( 0.03, 0.12, min( ch_a, ch_b ) );
         vec3  cr = mix( ca, cb, sbest );
         cr = mix( vec3( luma( cr ) ), cr, 1.7 );
         col = mix( col, cr * ( 1.3 + 0.45 * kick ), al * 0.8 );

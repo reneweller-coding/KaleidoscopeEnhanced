@@ -28,7 +28,7 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioBuildUp;   ///< Build-up toward a drop, 0..1.
-uniform float audioDrop;      ///< Drop envelope: high after a detected drop, decaying.
+uniform float audioDropSlow;  ///< The drop envelope through two more stages: rises over half a second, 0..1.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 
@@ -128,7 +128,9 @@ void main()
         float dist = s_a - s_cam;                      // 0..96 ahead
         float pass = exp( -abs( dist - 4.0 ) * 0.25 ); // the gate you pass
         col = hueRot( vec3( 1.0, 0.25, 0.65 ), audioChromaHue + a * 0.8 );
-        bright = ( 0.45 + 1.6 * pass * audioKick + 1.4 * audioDrop
+        // (the kick at 40 % of the ember's light and the drop eased since 04.12.2026: the embers at the gate went
+        // to four times their light on a kick)
+        bright = ( 0.45 + 0.18 * pass * audioKick + 0.6 * audioDropSlow
                    + 0.4 * audioBuildUp )
                  * clamp( 1.0 - dist / 100.0, 0.0, 1.0 ) * 1.2;
     }
@@ -141,7 +143,7 @@ void main()
                            cos( p * 1.71 ) * 90.0 );
         world = base + vec3( sd * 0.5, t * ( 26.0 + r2 * 18.0 ), 0.0 );
         col = hueRot( vec3( 0.35, 0.25, 0.8 ), audioChromaHue * 0.5 + p );
-        bright = 0.35 + 0.3 * audioSwell + 0.8 * audioDrop;
+        bright = 0.35 + 0.3 * audioSwell + 0.8 * audioDropSlow; // (the raw drop until 04.12.2026)
     }
 
     // View transform (camera basis).

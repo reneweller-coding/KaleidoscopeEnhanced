@@ -298,7 +298,7 @@ void main()
                            step( 0.75, hash11( g * 100.0 + floor( sel ) + 1.0 ) ),
                            smoothstep( 0.0, 1.0, fract( sel ) ) );
         // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
-        col += crys_color * spec * ( 1.0 + flash * audioKick * 4.0 ) * gp;
+        col += crys_color * spec * ( 1.0 + flash * audioKick * 0.4 ) * gp; // (4.0 until 04.12.2026, V7d)
 
         // Distance fog
         col = mix( col, bg_col, smoothstep( 10.0, 40.0, d ) );

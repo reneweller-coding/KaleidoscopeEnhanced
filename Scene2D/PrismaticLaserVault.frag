@@ -201,8 +201,10 @@ void main()
         // A beam that sweeps past the eye fades out before it reaches it: its glow goes with 1 / dist^2, and a beam
         // through the camera filled the frame with white for two frames (4 flickering frames on the bench with the
         // event piece, 04.12.2026).
-        beam_glow *= smoothstep( 0.25, 0.8, length( cross( w0, b_dir ) ) );
-        beam_glow *= ( 0.8 + 0.4 * sin( tc * 4.0 - time * 12.0 ) ); // High speed pulse packets
+        // (from 0.4 .. 1.2 since 04.12.2026: a beam a little farther off still swept the frame's corner within frames,
+        // 28 frames of a blinking tile in 22 s there)
+        beam_glow *= smoothstep( 0.4, 1.2, length( cross( w0, b_dir ) ) );
+        beam_glow *= ( 0.8 + 0.4 * sin( tc * 4.0 - time * 5.0 ) ); // pulse packets (at 12 until 04.12.2026)
 
         // Distinct dichroic RGB color per beam
         vec3 b_col = imgPalette( ( fi * 0.8 + audioPhase ) * 0.159 );

@@ -178,7 +178,7 @@ void main()
 
     vec3 col = O.rgb;
     // (03.12.2026: the drums' gain of the whole frame at 40 % -- the recheck of the catalogue bench)
-    col *= 1.0 + 0.24 * audioBeat + 0.16 * audioOnset; // beat glow
+    col *= 1.0 + 0.12 * audioBeat + 0.08 * audioOnset; // beat glow (half of it since 04.12.2026: the whole frame)
 
     // Mood grade.
     col *= mix( vec3( 0.70, 0.85, 1.25 ), vec3( 1.30, 1.05, 0.70 ), audioCentroid );
@@ -203,10 +203,12 @@ void main()
         kp = mat2( cos( ka ), sin( ka ), -sin( ka ), cos( ka ) ) * kp;
         vec3  ros = img( fract( kaleido( kp, float( kSides ) ) * 0.8 + 0.5 ) );
         float ros_w = ( rosetteP <= 0.001 ) ? 0.22 : rosetteP;
-        col += ros * ros * ros_w * ( 0.6 + 0.4 * audioLevel );
+        col += ros * ros * ros_w * ( 0.7 + 0.28 * audioLevel ); // (0.6 + 0.4 until 04.12.2026)
     }
 
-    col *= 0.9 + 0.5 * audioLevel;
+    // (the level lifts the whole frame by a fifth, not by half, since 04.12.2026: the fast loudness on the whole
+    // picture -- 23 frames of a blinking tile in 22 s on the bench with the event piece)
+    col *= 0.95 + 0.2 * audioLevel;
 
     fragColor = vec4( col, 1.0 );
 }

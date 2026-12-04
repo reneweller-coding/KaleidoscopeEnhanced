@@ -35,7 +35,7 @@ uniform float     audioKick;         ///< Kick-drum envelope, 0..1 (fast attack,
 uniform float     audioCentroid;     ///< Spectral centroid (brightness of the sound), 0..1.
 uniform float     audioChromaHue;    ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float     audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
-uniform float     audioDrop;         ///< Drop envelope: high after a detected drop, decaying.
+uniform float     audioDropSlow;     ///< The drop envelope through two more stages: rises over half a second, 0..1.
 uniform sampler2D tex0;              ///< The current photo.
 uniform sampler2D tex1;              ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation;     ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
@@ -171,7 +171,9 @@ void main()
     vec3  col = imgPalette( 0.30 * h_norm ) * 1.4;
     col = mix( col, vec3( 1.0, 0.8, 0.3 ), audioCentroid * 0.4 );
     col = hueRot( col, seed * 0.8 );
-    col *= 0.8 + 1.2 * audioDrop + 0.8 * audioKick * exp( -abs( gx ) * 0.10 );
+    // (the drop eased and the kick at 40 % of the cubes' light since 04.12.2026: a drop took every cube to two and
+    // a half times its light in a frame)
+    col *= 0.8 + 0.8 * audioDropSlow + 0.32 * audioKick * exp( -abs( gx ) * 0.10 );
     // (the loop's far end comes in from nothing: what wrapped there stood at the end of the run at once -- found in
     // the source on 03.12.2026)
     float fog = exp( -z * 0.014 ) * smoothstep( field_l, field_l - 25.0, z );
