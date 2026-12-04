@@ -116,10 +116,10 @@ void main()
     float ray_streak = pow( max( 0.0, sin( angle * 40.0 * str + t * 4.0 ) ), streak_sharp ) * mid_transition;
     vec3  streak_cyan = vec3( 0.3, 0.9, 1.0 );
     float scene_lum = dot( col, vec3( 0.333 ) );
-    col += ray_streak * streak_cyan * ( 0.2 + 0.5 * scene_lum ) * ( 0.6 + audioKick * 0.6 );
+    col += ray_streak * streak_cyan * ( 0.2 + 0.5 * scene_lum ) * ( 0.6 + audioKick * 0.24 );
 
     // Center arrival flash on kick
-    float center_flash = exp( -r * 8.0 ) * mid_transition * ( 0.25 + audioKick * 0.35 );
+    float center_flash = exp( -r * 8.0 ) * mid_transition * ( 0.25 + audioKick * 0.1 );
     col += center_flash * vec3( 1.0, 0.98, 0.9 );
 
     if ( audioChromaHue != 0.0 )

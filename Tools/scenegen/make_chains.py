@@ -140,7 +140,7 @@ void main()
     float swell = clamp(audioSwell, 0.0, 1.0);
     float mode = clamp(audioMode, 0.0, 1.0);
     gT = (0.03 + 0.06 * clamp(speedP, 0.0, 1.0)) * sceneTime + 0.25 * audioAdvance;
-    gSpread = clamp(audioSpread, 0.0, 1.0);
+    gSpread = clamp(audioSwell, 0.0, 1.0);
     vec2 grad;
     vec3 ph = imgChain(p, 1.0 - 1.2 * clamp(detailP, 0.0, 1.0), grad);
     float m = luma(ph);

@@ -99,7 +99,7 @@ void main()
 
     // Glowing fluid interface boundary
     float interface_glow = exp( -abs( dist_to_interface ) * 20.0 ) * mid_transition;
-    col.rgb += interface_glow * vec3( 0.2, 0.9, 0.6 ) * ( 1.4 + audioKick * 1.0 );
+    col.rgb += interface_glow * vec3( 0.2, 0.9, 0.6 ) * ( 1.4 + audioKick * 0.56 );
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

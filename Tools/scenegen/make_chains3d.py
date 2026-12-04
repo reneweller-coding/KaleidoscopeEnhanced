@@ -123,7 +123,7 @@ void main()
     float mode = clamp(audioMode, 0.0, 1.0);
     gT = (0.15 + 0.25 * clamp(speedP, 0.0, 1.0)) * sceneTime + 1.5 * audioAdvance;
     gRot = 0.02 * sceneTime + 0.2 * audioPhase;
-    gSpread = clamp(audioSpread, 0.0, 1.0);
+    gSpread = clamp(audioSwell, 0.0, 1.0);
     // The world at 1/{WORLDK} of its size around the camera (17.10.2026): at full size the camera flew a hand's breadth
     // from walls and bodies as large as the view -- a few huge alike faces filled the picture.
     gWorldK = {WORLDK};

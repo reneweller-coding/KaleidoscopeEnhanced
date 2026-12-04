@@ -143,7 +143,7 @@ void main()
     // audio-hot, so the old *15 gain pushed the add to ~25x and blew the
     // whole frame out.
     float liquid_glint = min( length( curl ) * 2.0, 0.5 ) * mid_transition;
-    col.rgb += liquid_glint * vec3( 0.2, 0.85, 1.0 ) * ( 0.4 + audioKick * 0.4 );
+    col.rgb += liquid_glint * vec3( 0.2, 0.85, 1.0 ) * ( 0.4 + audioKick * 0.16 );
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

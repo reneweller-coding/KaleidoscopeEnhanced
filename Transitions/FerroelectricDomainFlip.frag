@@ -99,7 +99,7 @@ void main()
 
     // Glowing ferroelectric domain walls (bound charge accumulation)
     float wall_glow = exp( -abs( polarization ) * 20.0 * wal ) * mid_transition;
-    col.rgb += wall_glow * vec3( 1.0, 0.4, 0.85 ) * ( 1.4 + audioKick * 1.0 );
+    col.rgb += wall_glow * vec3( 1.0, 0.4, 0.85 ) * ( 1.4 + audioKick * 0.56 );
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

@@ -97,7 +97,7 @@ void main()
 
     // Specular highlight on spike tips
     float spike_tip = pow( cones, 2.0 ) * mid_transition;
-    col.rgb += spike_tip * vec3( 0.3, 0.9, 1.0 ) * ( 1.2 + audioKick * 1.0 );
+    col.rgb += spike_tip * vec3( 0.3, 0.9, 1.0 ) * ( 1.2 + audioKick * 0.48 );
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

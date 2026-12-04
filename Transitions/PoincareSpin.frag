@@ -128,7 +128,7 @@ void main()
     // Glowing geodesic circle rim
     float r = length( z_prime );
     float rim = exp( -abs( r - 1.0 ) * 15.0 ) * mid_transition;
-    col.rgb += rim * vec3( 0.1, 0.9, 1.0 ) * ( 1.3 + audioKick * 0.8 ); // was 1.5 + kick (C3)
+    col.rgb += rim * vec3( 0.1, 0.9, 1.0 ) * ( 1.3 + audioKick * 0.52 ); // was 1.5 + kick (C3)
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

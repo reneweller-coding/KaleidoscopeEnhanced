@@ -172,10 +172,10 @@ void main()
             vec3  face = mix( sheet, mix( behind, paper, 0.45 ), through );
 
             col = face * shade;
-            col += paper * spec * ( 0.08 + 0.24 * clamp( audioKick, 0.0, 1.0 ) );
+            col += paper * spec * ( 0.08 + 0.03 * clamp( audioKick, 0.0, 1.0 ) );
             // The free edge catches the light as a thin bright line.
             float edge = smoothstep( 0.030, 0.0, sheet_len - s );
-            col += paper * edge * ( 0.12 + 0.34 * clamp( audioHigh * 2.0, 0.0, 1.0 ) );
+            col += paper * edge * ( 0.25 + 0.1 * clamp( audioHigh * 2.0, 0.0, 1.0 ) );
             // Paper tooth, so the roll is not a plastic tube.
             col *= 0.94 + 0.12 * hash21( floor( page_uv * resolution.y * 0.5 ) );
         }

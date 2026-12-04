@@ -176,7 +176,7 @@ void main()
     vec3 print = mix( card, picture, area );
     // A gloss band across the whole print.
     float gloss = exp( -pow( ( p.x * 0.5 + p.y - 0.16 ) / 0.34, 2.0 ) );
-    print += vec3( 1.0 ) * gloss * 0.05 * ( 0.4 + 1.2 * clamp( audioHigh * 2.0, 0.0, 1.0 ) ) * grow * leave;
+    print += vec3( 1.0 ) * gloss * 0.05 * ( 0.8 + 0.32 * clamp( audioHigh * 2.0, 0.0, 1.0 ) ) * grow * leave;
 
     // The card covers the outgoing scene, and at the end the picture is the
     // whole frame, so this lands exactly on the incoming scene.

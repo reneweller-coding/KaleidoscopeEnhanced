@@ -118,7 +118,7 @@ void main()
     // Luminous bloom glow on kick -- masked to the frame's own highlights;
     // a flat full-frame add whited the whole picture out at strong kicks.
     float hi = smoothstep( 0.55, 1.0, dot( col, vec3( 0.333 ) ) );
-    float bloom_glow = mid_transition * hi * ( audioKick * 0.15 + audioSwell * 0.10 );
+    float bloom_glow = mid_transition * hi * ( 0.06 + audioKick * 0.03 + audioSwell * 0.10 );
     col += bloom_glow * vec3( 1.0, 0.95, 0.85 );
 
     if ( audioChromaHue != 0.0 )

@@ -134,7 +134,7 @@ void main()
     // Iridophores under the sacs: a thin structural sheen.
     vec3 sheen = mix( vec3( 0.55, 0.85, 0.95 ), vec3( 0.95, 0.75, 0.55 ), irid );
     vec3 sac = pigment * ( 0.88 + 0.26 * irid );
-    sac += sheen * ( 0.05 + 0.20 * clamp( audioHigh * 2.0, 0.0, 1.0 ) ) * arc * ( 1.0 - irid * 0.5 );
+    sac += sheen * ( 0.12 + 0.05 * clamp( audioHigh * 2.0, 0.0, 1.0 ) ) * arc * ( 1.0 - irid * 0.5 );
 
     vec3 col = mix( skin, sac, best );
     // The sacs cannot tile the plane, so the last of the skin goes at the end.

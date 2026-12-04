@@ -18,7 +18,7 @@
  *    audioAdvance    -> the flow through the chain (integrated, jump-free)
  *    sceneAdvance    -> the chain morphs on to the next transform (integrated)
  *    audioPhase      -> the kaleidoscopes turn, the colour field wanders (integrated)
- *    audioSpread     -> the strength of the distorting stages
+ *    audioSwell      -> the strength of the distorting stages (slow; the spread until 04.12.2026)
  *    audioKick       -> the edges flare (light)
  *    audioMode       -> the tint: cool in minor, warm in major
  *    audioSwell      -> the relief light (slow)
@@ -6267,7 +6267,8 @@ void main()
     float swell = clamp( audioSwell, 0.0, 1.0 );
     float mode = clamp( audioMode, 0.0, 1.0 );
     gT = ( 0.03 + 0.06 * clamp( speedP, 0.0, 1.0 ) ) * sceneTime + 0.25 * audioAdvance;
-    gSpread = clamp( audioSpread, 0.0, 1.0 );
+    gSpread = clamp( audioSwell, 0.0, 1.0 ); // the swell (the spectral spread until 04.12.2026: a shape of the whole
+                                             // frame on a fast value)
     gRot = 0.02 * sceneTime + 0.2 * audioPhase;
     gMw = 0.012 * sceneTime + 0.15 * sceneAdvance; // morph position (integrated, never jumps)
     gCw = vec2( 0.5 ) + 0.15 * vec2( sin( 0.017 * sceneTime ), cos( 0.013 * sceneTime ) );

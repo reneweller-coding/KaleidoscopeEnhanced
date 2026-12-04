@@ -106,7 +106,9 @@ void main()
     // very end (a bright blue pillar popping off with the pass).
     float droplet_glow = pow( max( 0.0, film_waves ), 4.0 ) * mid_transition;
     vec3  cryo_blue = vec3( 0.3, 0.85, 1.0 );
-    col.rgb += ( droplet_glow + fountain_flow * 0.6 * mid_transition ) * cryo_blue * ( 1.4 + audioKick * 1.0 );
+    col.rgb += ( droplet_glow + fountain_flow * 0.6 * mid_transition ) * cryo_blue
+               * ( 0.85 + audioKick * 0.34 ); // (the flash above the brighter scene at most about 30 levels,
+                                              // 04.12.2026)
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

@@ -129,7 +129,7 @@ void main()
 
     // Glowing magnetic flux cores (quantum vortex lines)
     float core_glow = pow( vortex_core, 3.0 ) * mid_transition;
-    col.rgb += core_glow * vec3( 0.2, 0.95, 1.0 ) * ( 1.5 + audioKick * 1.17 );
+    col.rgb += core_glow * vec3( 0.2, 0.95, 1.0 ) * ( 1.5 + audioKick * 0.6 );
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

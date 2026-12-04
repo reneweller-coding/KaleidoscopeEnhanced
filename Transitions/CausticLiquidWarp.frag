@@ -102,7 +102,9 @@ void main()
 
     // Shimmering aquatic caustic highlights
     vec3 caustic_cyan = vec3( 0.2, 0.9, 1.0 );
-    col.rgb += caustics * caustic_cyan * mid_transition * ( 1.2 + audioKick * 1.0 );
+    col.rgb += caustics * caustic_cyan * mid_transition * ( 0.6 + audioKick * 0.24 ); // (the flash above the brighter
+                                                                                      // scene at most about 30 levels,
+                                                                                      // 04.12.2026)
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

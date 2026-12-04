@@ -89,6 +89,19 @@ slot held once (lab_runs) and each lab walking freely as well:
     python Tools/jump_screen.py Labs --labs                      # all labs
     python Tools/jump_screen.py LabsB --labs --scenes ChainLab2D,BismuthLabyrinth --first-chunk 50
                                                     # these labs (and any ordinary scene named beside them)
+
+The overlays (Komplett's CombineShaders) are measured with --fx: one chunk each, a fixed base scene (--fx-base) under
+the overlay instead of the neutral FxPlain; the rows are named FX_<overlay>.  Until 04.12.2026 no overlay had been on
+the bench at all:
+
+    python Tools/jump_screen.py FxEv --fx all --events --first-chunk 300
+    python Tools/jump_screen.py FxEvB --fx FxWater,FxPulse --fx-base AuroraTubeFlight --events
+
+The transitions are measured with --trans: one chunk each, two scenes (--trans-scenes) taking turns every seven to
+eight seconds through that transition only; the whole clip is the window, so the fades are judged with the scenes;
+the rows are named TR_<transition>:
+
+    python Tools/jump_screen.py TransEv --trans all --events --first-chunk 400
 """
 import argparse
 import io
@@ -130,8 +143,13 @@ STAGE = re.compile(r"pickStage\(\s*chain([A-D])P\s*,\s*(\d+)\s*\)")
 COPY = re.compile(r"[\\/]f[\\/]([^\\/]+)[\\/][^\\/]+$")   # a lab run's copy: .../f/<run>/<lab>.frag
 
 
+OVERLAYS = {}  # Komplett's overlay blocks by name (blocks() fills it; --fx)
+TRANSITIONS = {}  # Komplett's transition blocks by name (blocks() fills it; --trans)
+TURNS = False  # --trans: the scenes take turns every seven to eight seconds (run_chunk())
+
+
 def blocks():
-    """Komplett's scene blocks by name, and its neutral overlay and transition."""
+    """Komplett's scene blocks by name, and its neutral overlay and transition (and every overlay in OVERLAYS)."""
     src = io.open(KOMPLETT, encoding="utf-8").read()
     scenes, plain, cross = {}, None, None
     for m in BLOCK.finditer(src):
@@ -140,9 +158,13 @@ def blocks():
         nm = nm.group(1) if nm else "?"
         if tag == "TextureShader":
             scenes.setdefault(nm, blk)
-        elif nm == "FxPlain":
-            plain = blk
-        elif nm == "Crossfade":
+        elif tag == "CombineShader":
+            OVERLAYS.setdefault(nm, blk)
+            if nm == "FxPlain":
+                plain = blk
+        if tag == "TransitionShader":
+            TRANSITIONS.setdefault(nm, blk)
+        if tag == "TransitionShader" and nm == "Crossfade":
             cross = blk
     return scenes, plain, cross
 
@@ -300,6 +322,9 @@ def run_chunk(k, names, scenes, plain, cross, work, mod):
         # were shorter than the piece's loop of 18.75 s and so had not met every event.
         body = re.sub(r' (?:min|max)TimeSolo="[^"]*"', "", body)
         body = body.replace("<TextureShader ", '<TextureShader minTimeSolo="150" maxTimeSolo="151" ')
+    if TURNS:
+        body = re.sub(r' (?:min|max)TimeSolo="[^"]*"', "", body)
+        body = body.replace("<TextureShader ", '<TextureShader minTimeSolo="7" maxTimeSolo="8" ')
     body += plain + cross
     io.open(preset, "w", encoding="utf-8").write(
         '<?xml version="1.0" encoding="utf-8" ?>\n<configuration ImageDirectory="..\\\\Images" ConfigurationName="%s"'
@@ -635,6 +660,11 @@ def main():
     ap.add_argument("--labs", action="store_true", help="the labs, every class held once (lab_runs) and walking")
     ap.add_argument("--no-pins", action="store_true", help="with --labs: only the labs walking, no pinned runs")
     ap.add_argument("--calm", action="store_true", help="the chunk presets carry a fade floor: a calm preset's audio")
+    ap.add_argument("--fx", default="", help="the overlays, one chunk each over --fx-base: 'all' or names")
+    ap.add_argument("--fx-base", default="AuroraTubeFlight", help="with --fx: the scene under the overlay")
+    ap.add_argument("--trans", default="", help="the transitions, one chunk each: 'all' or names")
+    ap.add_argument("--trans-scenes", default="AuroraTubeFlight,LiquidLightShow",
+                    help="with --trans: the two scenes that take turns")
     ap.add_argument("--uniforms", action="store_true",
                     help="keep the audio uniforms of every frame per chunk (TestJumpNN.uniforms.csv, some 15 MB each)")
     a = ap.parse_args()
@@ -648,6 +678,61 @@ def main():
     tsv = os.path.join(work, "jumps.tsv")
     if a.rejudge:
         rejudge(work, tsv)
+    elif a.trans and not a.report:
+        global TURNS
+        TURNS = True
+        scenes, plain, cross = blocks()
+        pair = [n.strip() for n in a.trans_scenes.split(",") if n.strip() in scenes][:2]
+        tr = sorted(n for n in TRANSITIONS if n != "Crossfade") if a.trans == "all" else \
+            [n.strip() for n in a.trans.split(",") if n.strip() in TRANSITIONS]
+        done = set()
+        if os.path.exists(tsv):
+            done = {l.split("\t")[0] for l in io.open(tsv, encoding="utf-8") if l.strip()}
+        todo = [n for n in tr if "TR_" + n not in done]
+        print("%d transitions between %s, %d measured before, %d to go" % (len(tr), "/".join(pair), len(tr) - len(todo),
+                                                                        len(todo)), flush=True)
+        for k, n in enumerate(todo):
+            video, log = run_chunk(a.first_chunk + k, pair, scenes, plain, TRANSITIONS[n], work, a.mod)
+            if not os.path.exists(video):
+                print("%s: no video" % n, flush=True)
+                continue
+            total = chunk_secs(len(pair))
+            fades = sum(1 for line in log.splitlines() if FADE.match(line))
+            rows = merge_rows(measure(video, [("TR_" + n, GUARD_IN, total - GUARD_OUT)], work, holds(log)))
+            with io.open(tsv, "a", encoding="utf-8") as o:
+                for r in rows:
+                    o.write("\t".join(str(x) for x in r) + "\n")
+            if not a.keep:
+                os.remove(video)
+            print("%s: %d fades, %s" % (n, fades, " ".join(str(x) for x in rows[0][1:4]) if rows else "no window"),
+                  flush=True)
+    elif a.fx and not a.report:
+        scenes, plain, cross = blocks()
+        fx = sorted(n for n in OVERLAYS if n != "FxPlain") if a.fx == "all" else \
+            [n.strip() for n in a.fx.split(",") if n.strip() in OVERLAYS]
+        done = set()
+        if os.path.exists(tsv):
+            done = {l.split("\t")[0] for l in io.open(tsv, encoding="utf-8") if l.strip()}
+        todo = [n for n in fx if "FX_" + n not in done]
+        print("%d overlays over %s, %d measured before, %d to go" % (len(fx), a.fx_base, len(fx) - len(todo),
+                                                                    len(todo)), flush=True)
+        for k, n in enumerate(todo):
+            video, log = run_chunk(a.first_chunk + k, [a.fx_base], scenes, OVERLAYS[n], cross, work, a.mod)
+            if not os.path.exists(video):
+                print("%s: no video" % n, flush=True)
+                continue
+            total = chunk_secs(1)
+            wins = [w for w in windows(log, total) if w[0] == a.fx_base]
+            if not any(FADE.match(line) for line in log.splitlines()):
+                wins = [(a.fx_base, GUARD_IN, total - GUARD_OUT)]
+            rows = merge_rows(measure(video, wins, work, holds(log)))
+            rows = [("FX_" + n,) + tuple(r[1:]) for r in rows]
+            with io.open(tsv, "a", encoding="utf-8") as o:
+                for r in rows:
+                    o.write("\t".join(str(x) for x in r) + "\n")
+            if not a.keep:
+                os.remove(video)
+            print("%s: %s" % (n, " ".join(str(x) for x in rows[0][1:4]) if rows else "no window"), flush=True)
     elif not a.report:
         scenes, plain, cross = blocks()
         spec = io.open(a.scenes[1:], encoding="utf-8").read() if a.scenes.startswith("@") else a.scenes

@@ -163,7 +163,7 @@ void main()
     col *= 1.0 - line * 0.45 * arc;
     // The growing margin is paler than the crust behind it.
     float margin = exp( -pow( e1 / ( cell * 0.055 ), 2.0 ) ) * ( 1.0 - smoothstep( 0.86, 1.0, d ) );
-    col += sp * margin * arc * ( 0.10 + 0.26 * clamp( audioHigh * 2.0, 0.0, 1.0 ) );
+    col += sp * margin * arc * ( 0.2 + 0.08 * clamp( audioHigh * 2.0, 0.0, 1.0 ) );
     // The crust is a tint on the picture beneath, and the tint has to go with
     // the turn: without this the last frame is the incoming scene in lichen
     // colours rather than the incoming scene.

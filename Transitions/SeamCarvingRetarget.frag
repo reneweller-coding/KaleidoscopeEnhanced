@@ -179,7 +179,7 @@ void main()
     float pinch = clamp( ( cheap_left0 - uv.x ) * 6.0, -1.0, 1.0 );
     float seam = exp( -pow( fract( uv.x * 34.0 + pinch * 3.0 ) - 0.5, 2.0 ) / 0.02 ) * carve;
     vec3  glow = mix( vec3( 0.90, 0.94, 1.0 ), vec3( 1.0, 0.95, 0.86 ), fract( hue * 0.159 ) );
-    col += glow * seam * ( 0.03 + 0.12 * clamp( audioHigh * 2.0, 0.0, 1.0 ) );
+    col += glow * seam * ( 0.08 + 0.03 * clamp( audioHigh * 2.0, 0.0, 1.0 ) );
 
     fragColor = vec4( clamp( col, 0.0, 1.0 ), 1.0 );
 }

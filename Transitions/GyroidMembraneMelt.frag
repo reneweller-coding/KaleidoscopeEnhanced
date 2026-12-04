@@ -121,7 +121,8 @@ void main()
     // Glowing minimal surface boundary
     float surface_glow = exp( -abs( dist_to_surface ) * 12.0 / iso ) * mid_transition;
     vec3  glow_color = mix( vec3( 0.2, 0.9, 1.0 ), vec3( 1.0, 0.4, 0.8 ), sin( q.z ) * 0.5 + 0.5 );
-    col.rgb += surface_glow * glow_color * ( 1.4 + audioKick * 1.0 );
+    col.rgb += surface_glow * glow_color * ( 1.25 + audioKick * 0.5 ); // (the flash above the brighter scene at most
+                                                                       // about 30 levels, 04.12.2026)
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

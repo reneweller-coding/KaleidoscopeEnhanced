@@ -125,7 +125,10 @@ void main()
     // High-voltage ozone blue-violet ionization arc
     vec3  arc_color = mix( vec3( 0.2, 0.8, 1.0 ), vec3( 0.8, 0.3, 1.0 ), sin( p.y * 10.0 ) * 0.5 + 0.5 );
     float discharge_glow = ( arc_pattern + exp( -abs( dist_to_sweep ) * 20.0 ) ) * mid_transition * vlt;
-    col.rgb += discharge_glow * arc_color * ( 1.6 + audioKick * 1.17 + audioHigh * 1.5 );
+    col.rgb += discharge_glow * arc_color * ( 1.45 + audioKick * 0.58 + audioHigh * 0.58 ); // (the flash above the
+                                                                                            // brighter scene at most
+                                                                                            // about 30 levels,
+                                                                                            // 04.12.2026)
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

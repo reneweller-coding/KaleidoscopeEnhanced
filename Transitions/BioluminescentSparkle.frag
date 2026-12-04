@@ -114,7 +114,7 @@ void main()
 
     // Bioluminescent cyan-emerald glow
     vec3 bio_cyan = vec3( 0.1, 0.95, 0.9 );
-    col.rgb += sparkle_flash * bio_cyan * ( 1.5 + audioKick * 1.17 + audioHigh * 1.5 );
+    col.rgb += sparkle_flash * bio_cyan * ( 1.5 + audioKick * 0.6 + audioHigh * 1.5 );
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

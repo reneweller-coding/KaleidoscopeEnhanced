@@ -178,7 +178,7 @@ void main()
     // The moment a tile settles it flashes, and the grid shows while it works.
     float snap = exp( -pow( ( d - when ) / 0.05, 2.0 ) );
     vec3  glow = mix( vec3( 0.86, 0.92, 1.0 ), vec3( 1.0, 0.94, 0.84 ), fract( hue * 0.159 ) );
-    col += glow * snap * arc * ( 0.06 + 0.26 * clamp( audioHigh * 2.0, 0.0, 1.0 ) );
+    col += glow * snap * arc * ( 0.15 + 0.06 * clamp( audioHigh * 2.0, 0.0, 1.0 ) );
     float edge = smoothstep( 0.05, 0.0, min( min( gf.x, 1.0 - gf.x ), min( gf.y, 1.0 - gf.y ) ) );
     col *= 1.0 - edge * 0.22 * arc * ( 1.0 - settled );
     col += glow * edge * arc * 0.05 * clamp( audioKick, 0.0, 1.0 );

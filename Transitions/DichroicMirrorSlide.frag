@@ -119,7 +119,7 @@ void main()
 
     // Glass edge flare
     float glass_edge = exp( -abs( dist_to_mirror ) * 20.0 ) * mid_transition;
-    col.rgb += glass_edge * dichroic_reflect * ( 1.5 + audioKick * 1.0 );
+    col.rgb += glass_edge * dichroic_reflect * ( 1.5 + audioKick * 0.6 );
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

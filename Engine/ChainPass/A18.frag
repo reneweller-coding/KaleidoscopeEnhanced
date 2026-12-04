@@ -25,7 +25,6 @@ uniform float     sceneTime;    ///< Seconds since this scene was activated.
 uniform float     audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                                 ///< backwards).
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSpread;      ///< Spectral spread, 0..1.
 uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
 uniform float speedP;           ///< Speed knob, 0..1.
 /**  Mirrored repeat of a coordinate into 0..1 (seamless at every edge).
@@ -163,7 +162,7 @@ vec2 cls( vec2 uv, float v )
 void main()
 {
     gT = ( 0.03 + 0.06 * clamp( speedP, 0.0, 1.0 ) ) * sceneTime + 0.25 * audioAdvance;
-    gSpread = clamp( audioSpread, 0.0, 1.0 );
+    gSpread = clamp( audioSwell, 0.0, 1.0 );
     gRot = 0.02 * sceneTime + 0.2 * audioPhase;
     gCw = vec2( 0.5 ) + 0.15 * vec2( sin( 0.017 * sceneTime ), cos( 0.013 * sceneTime ) );
     gCt = vec2( 0.5 )

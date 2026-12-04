@@ -180,8 +180,8 @@ void main()
     vec3 tint = mix( coarse * 1.15, vec3( 0.55, 0.58, 0.66 ), 0.35 );
     tint = mix( tint, tint.gbr, fract( hue * 0.159 ) * 0.4 );
     tint = mix( tint, tint * vec3( 1.06, 1.0, 0.94 ), clamp( audioMid * 2.0, 0.0, 1.0 ) * 0.35 );
-    vec3 noisy = tint + grain * ( 0.55 + 0.45 * clamp( audioHigh * 2.0, 0.0, 1.0 ) );
-    noisy += vec3( 0.10 ) * clamp( audioKick, 0.0, 1.0 ) * arc;
+    vec3 noisy = tint + grain * ( 0.6 + 0.24 * clamp( audioHigh * 2.0, 0.0, 1.0 ) );
+    noisy += vec3( 0.04 ) * clamp( audioKick, 0.0, 1.0 ) * arc;
 
     // The sample at this noise level.
     vec3 x = mix( target, noisy, sigma * sigma * 0.95 );

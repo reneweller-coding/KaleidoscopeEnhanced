@@ -123,7 +123,7 @@ void main()
 
     // Glowing spiral arm highlights
     float arm_glow = exp( -abs( spiral_wave ) * 12.0 ) * mid_transition;
-    col.rgb += arm_glow * vec3( 1.0, 0.85, 0.3 ) * ( 1.2 + audioKick * 1.0 );
+    col.rgb += arm_glow * vec3( 1.0, 0.85, 0.3 ) * ( 1.2 + audioKick * 0.48 );
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

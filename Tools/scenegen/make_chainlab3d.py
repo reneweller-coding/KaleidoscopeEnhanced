@@ -295,8 +295,8 @@ vec2 chain(vec2 uv)
 t3 = io.open(os.path.join(SP, "src", "Chain3DTwistTorus.glsl"), encoding="utf-8").read()
 m = t3.index("// The palette's base hue")   # the palette helpers, then the planes
 MAIN = t3[m:]
-MAIN = MAIN.replace("    gSpread = clamp(audioSpread, 0.0, 1.0);\n",
-    "    gSpread = clamp(audioSpread, 0.0, 1.0);\n"
+MAIN = MAIN.replace("    gSpread = clamp(audioSwell, 0.0, 1.0);\n",
+    "    gSpread = clamp(audioSwell, 0.0, 1.0);\n"
     "    gTC = (0.03 + 0.06 * clamp(speedP, 0.0, 1.0)) * sceneTime + 0.25 * audioAdvance;\n"
     "    gMw = 0.012 * sceneTime + 0.15 * sceneAdvance;          // colour-chain morph position (integrated)\n"
     "    gCw = vec2(0.5) + 0.15 * vec2(sin(0.017 * sceneTime), cos(0.013 * sceneTime));\n"

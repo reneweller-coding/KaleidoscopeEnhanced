@@ -103,7 +103,7 @@ void main()
 
     // Golden sand mineral glints
     float glint = exp( -abs( dist_to_front ) * 15.0 ) * ripple_shape * mid_transition;
-    col.rgb += glint * vec3( 1.0, 0.85, 0.4 ) * ( 1.5 + audioKick * 1.0 );
+    col.rgb += glint * vec3( 1.0, 0.85, 0.4 ) * ( 1.5 + audioKick * 0.6 );
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

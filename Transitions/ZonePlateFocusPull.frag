@@ -135,7 +135,7 @@ void main()
     vec3  col = mix( a, b, clamp( pick, 0.0, 1.0 ) );
 
     // The crests carry the light, the troughs are where the plate is opaque.
-    col *= 1.0 + ( zone - 0.5 ) * 0.55 * arc * ( 0.6 + 0.8 * clamp( audioHigh * 2.0, 0.0, 1.0 ) );
+    col *= 1.0 + ( zone - 0.5 ) * 0.55 * arc * ( 0.9 + 0.36 * clamp( audioHigh * 2.0, 0.0, 1.0 ) );
     col += vec3( 0.80, 0.86, 1.0 ) * clamp( zone - 0.72, 0.0, 0.3 ) * arc
            * ( 0.12 + 0.55 * clamp( audioKick, 0.0, 1.0 ) );
 

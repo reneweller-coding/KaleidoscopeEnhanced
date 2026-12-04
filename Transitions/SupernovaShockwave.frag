@@ -126,12 +126,12 @@ void main()
     // where the falloff is widest (measured 2.5/255 across the middle third).
     float shock_ring = exp( -abs( dist_to_shock ) * 35.0 / shk ) * mid_t;
     vec3  shock_color = mix( vec3( 0.1, 0.9, 1.0 ), vec3( 1.0, 0.9, 0.3 ), exp( -r * 3.0 ) );
-    col.rgb += shock_ring * shock_color * ( 1.5 + audioKick * 1.17 );
+    col.rgb += shock_ring * shock_color * ( 1.5 + audioKick * 0.6 );
 
     // Central supernova core flash — windowed by the transition envelope:
     // the old (1.0 - t_prog) factor left the flash at FULL brightness at the
     // fade's end (t_prog=0), a bright dot popping off when the pass stops.
-    float core_flash = exp( -r * 15.0 ) * mid_t * ( 2.0 + audioKick * 1.33 );
+    float core_flash = exp( -r * 15.0 ) * mid_t * ( 2.0 + audioKick * 0.8 );
     col.rgb += core_flash * vec3( 1.0, 0.98, 0.92 );
 
     if ( audioChromaHue != 0.0 )

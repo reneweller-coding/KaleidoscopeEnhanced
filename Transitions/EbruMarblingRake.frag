@@ -97,7 +97,7 @@ void main()
 
     // Pigment gold vein lines
     float vein = exp( -abs( tooth_sign ) * 15.0 ) * mid_transition;
-    col.rgb += vein * vec3( 1.0, 0.85, 0.4 ) * ( 1.0 + audioKick * 0.83 );
+    col.rgb += vein * vec3( 1.0, 0.85, 0.4 ) * ( 1.0 + audioKick * 0.4 );
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

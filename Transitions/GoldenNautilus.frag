@@ -170,7 +170,7 @@ void main()
 
     // Glowing chamber septum walls
     float wall_glow = exp( -wall_dist * 30.0 ) * mid_transition;
-    col.rgb += wall_glow * vec3( 1.0, 0.9, 0.4 ) * ( 1.2 + audioKick * 1.0 );
+    col.rgb += wall_glow * vec3( 1.0, 0.9, 0.4 ) * ( 1.2 + audioKick * 0.48 );
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

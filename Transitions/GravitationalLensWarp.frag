@@ -114,7 +114,7 @@ void main()
 
     // Glowing Einstein photon ring
     float photon_ring = exp( -abs( r - r_photon_ring ) * 35.0 ) * mid_transition;
-    col.rgb += photon_ring * vec3( 0.2, 0.9, 1.0 ) * ( 1.5 + audioKick * 1.0 );
+    col.rgb += photon_ring * vec3( 0.2, 0.9, 1.0 ) * ( 1.5 + audioKick * 0.6 );
 
     // Central event horizon shadow
     float shadow = smoothstep( r_schwarzschild * 0.7, r_schwarzschild * 1.1, r );

@@ -108,7 +108,7 @@ void main()
 
     // Glowing lipid bilayer cell membrane
     float membrane = exp( -abs( meta - 1.0 ) * 8.0 ) * mid_transition;
-    col.rgb += membrane * vec3( 0.2, 0.9, 0.6 ) * ( 1.5 + audioKick * 1.0 );
+    col.rgb += membrane * vec3( 0.2, 0.9, 0.6 ) * ( 1.5 + audioKick * 0.6 );
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

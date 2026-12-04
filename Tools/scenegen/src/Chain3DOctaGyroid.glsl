@@ -9,7 +9,7 @@
  * Audio Reactivity (structure, not only light):
  *   audioAdvance    -> the flight (integrated, jump-free)
  *   audioPhase      -> the folds turn (integrated)
- *   audioSpread     -> the bodies thicken
+ *   audioSwell      -> the bodies thicken (slow; the spread until 04.12.2026)
  *   audioKick       -> the rims flare (light)
  *   audioMode       -> the light: cool in minor, warm in major
  *   audioSwell      -> the fog glow, the colour saturation and the width of the flight tube (slow)
@@ -103,7 +103,7 @@ void main()
     float mode = clamp(audioMode, 0.0, 1.0);
     gT = (0.15 + 0.25 * clamp(speedP, 0.0, 1.0)) * sceneTime + 1.5 * audioAdvance;
     gRot = 0.02 * sceneTime + 0.2 * audioPhase;
-    gSpread = clamp(audioSpread, 0.0, 1.0);
+    gSpread = clamp(audioSwell, 0.0, 1.0);   // the swell (the spectral spread until 04.12.2026: a shape of the whole frame on a fast value)
     // The world at 1/2.0 of its size around the camera (17.10.2026): at full size the camera flew a hand's breadth
     // from walls and bodies as large as the view -- a few huge alike faces filled the picture.
     gWorldK = 2.0;

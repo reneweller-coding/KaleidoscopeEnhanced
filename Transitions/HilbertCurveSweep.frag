@@ -132,7 +132,7 @@ void main()
     // The advancing front carries a little light.
     float band = exp( -pow( ( pos - front ) / max( w, 1e-4 ), 2.0 ) ) * arc;
     vec3  glow = mix( vec3( 0.85, 0.92, 1.0 ), vec3( 1.0, 0.92, 0.82 ), fract( hue * 0.159 ) );
-    col += glow * band * ( 0.10 + 0.30 * clamp( audioHigh * 2.0, 0.0, 1.0 ) + 0.16 * clamp( audioKick, 0.0, 1.0 ) );
+    col += glow * band * ( 0.30 + 0.08 * clamp( audioHigh * 2.0, 0.0, 1.0 ) + 0.04 * clamp( audioKick, 0.0, 1.0 ) );
     // And the cell grid shows faintly while the curve is working.
     float grid = smoothstep( 0.035, 0.0, min( min( f.x, 1.0 - f.x ), min( f.y, 1.0 - f.y ) ) );
     col *= 1.0 - grid * 0.16 * arc;

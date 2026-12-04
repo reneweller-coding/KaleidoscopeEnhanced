@@ -135,7 +135,7 @@ void main()
     // edge_min covers much of the frame, so the old wide exp(-x*25) falloff
     // at 1.2+kick*3 gain buried the scene in gold.
     float grid_glow = exp( -edge_min * 55.0 ) * mid_transition;
-    col.rgb += grid_glow * vec3( 1.0, 0.9, 0.4 ) * ( 0.3 + audioKick * 0.35 );
+    col.rgb += grid_glow * vec3( 1.0, 0.9, 0.4 ) * ( 0.3 + audioKick * 0.12 );
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

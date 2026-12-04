@@ -141,7 +141,7 @@ void main()
     // and the outgoing scene should still be legible under the press.
     float blank = 0.55 * smoothstep( 0.0, 0.30, d ) * ( 1.0 - smoothstep( 0.72, 1.0, d ) );
     vec3  stock = vec3( 0.72, 0.70, 0.66 );
-    stock *= 0.94 + 0.11 * noise2( p * 340.0 ) * ( 0.5 + 1.0 * clamp( audioHigh * 2.0, 0.0, 1.0 ) );
+    stock *= 0.94 + 0.11 * noise2( p * 340.0 ) * ( 0.8 + 0.32 * clamp( audioHigh * 2.0, 0.0, 1.0 ) );
     vec3 sheet = mix( src0, stock, blank );
 
     // The ink itself, a touch warmer or cooler with the midrange.

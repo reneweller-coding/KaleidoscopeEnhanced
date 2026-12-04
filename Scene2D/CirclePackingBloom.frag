@@ -14,7 +14,7 @@
  *
  *  Audio Reactivity (structure, not only light):
  *    audioAdvance    -> the discs breathe (integrated, jump-free)
- *    audioSpread     -> the big discs grow, pushing the small ones out
+ *    audioSwell      -> the big discs grow, pushing the small ones out (slow; the spread until 04.12.2026)
  *    audioKick       -> the rims flash (light)
  *    audioMode       -> fill: cool photo tint in minor, warm in major
  *    audioRoughness  -> the concentric bands
@@ -295,7 +295,8 @@ void main()
     vec2  x = p * S + vec2( 0.03, 0.02 ) * sceneTime;
     gGap = 0.01 + 0.03 * clamp( gapP, 0.0, 1.0 );
     gT = 0.25 * sceneTime + 1.5 * audioAdvance;
-    gSpread = clamp( audioSpread, 0.0, 1.0 );
+    gSpread = clamp( audioSwell, 0.0, 1.0 ); // the swell (the spectral spread until 04.12.2026: a shape of the whole
+                                             // frame on a fast value)
     // Find the disc covering x: level 0, then 1, then 2.
     float pxx = fwidth( x.x ); // derivatives before any branch
     vec3  D = vec3( 0.0, 0.0, -1.0 );

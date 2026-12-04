@@ -115,7 +115,8 @@ void main()
 
     // Solvent meniscus line glow
     float meniscus = exp( -abs( dist_to_solvent ) * 25.0 ) * mid_transition;
-    col += meniscus * vec3( 0.3, 0.85, 1.0 ) * ( 1.3 + audioKick * 1.0 );
+    col += meniscus * vec3( 0.3, 0.85, 1.0 ) * ( 1.0 + audioKick * 0.4 ); // (the flash above the brighter scene at most
+                                                                          // about 30 levels, 04.12.2026)
 
     if ( audioChromaHue != 0.0 )
         col = hueRot( col, audioChromaHue * mid_transition );

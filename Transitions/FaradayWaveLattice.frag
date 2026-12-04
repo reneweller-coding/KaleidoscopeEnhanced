@@ -99,7 +99,7 @@ void main()
 
     // Standing wave crest specular glints
     float crest_glint = pow( max( 0.0, faraday_wave ), 4.0 ) * mid_transition;
-    col.rgb += crest_glint * vec3( 0.25, 0.9, 1.0 ) * ( 1.3 + audioKick * 1.0 );
+    col.rgb += crest_glint * vec3( 0.25, 0.9, 1.0 ) * ( 1.3 + audioKick * 0.52 );
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

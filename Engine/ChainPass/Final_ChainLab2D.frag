@@ -27,7 +27,6 @@ uniform float     audioAdvance;  ///< The music's advance: integrated tempo-weig
                                  ///< backwards).
 uniform float audioLevel;        ///< Overall loudness, 0..1.
 uniform float audioPhase;        ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSpread;       ///< Spectral spread, 0..1.
 uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioMode;         ///< Mode of the music: 0 minor .. 1 major.
 uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
@@ -226,10 +225,10 @@ float photoDepthLod( vec2 uv, float lod )
 {
     uv = mirrorUV( uv );
     float w0 = interpolation * photoDepthAmt.x, w1 = ( 1.0 - interpolation ) * photoDepthAmt.y;
-    // The sum as it is, not divided by w0 + w1: divided, a photo with a map stood at its full depth from the first
-    // frame of the cross-fade out of a photo without one (and to the last frame of the fade into one), and whatever
-    // a scene does with the depth came or went in one frame (ChainLab2D in the SpaceAmbient show,
-    // Tools/fade_screen.py, 03.12.2026).  Two photos with maps sum to 1 as before.
+
+
+
+
     return w0 * textureLod( tex0, uv, lod ).a + w1 * textureLod( tex1, uv, lod ).a;
 }
 /**  Writes the pixel's depth (gl_FragDepth) from the photo's depth: the host's window depths, far without a map.
@@ -255,8 +254,7 @@ vec4 imgDepthOff( vec2 uv, vec2 o0, vec2 o1, float lod )
 {
     vec4  a = textureLod( tex0, mirrorUV( uv + o0 ), lod ), b = textureLod( tex1, mirrorUV( uv + o1 ), lod );
     float w0 = interpolation * photoDepthAmt.x, w1 = ( 1.0 - interpolation ) * photoDepthAmt.y;
-    return vec4( ( interpolation * a + ( 1.0 - interpolation ) * b ).rgb,
-                 w0 * a.a + w1 * b.a ); // (the plain sum: see photoDepthLod())
+    return vec4( ( interpolation * a + ( 1.0 - interpolation ) * b ).rgb, w0 * a.a + w1 * b.a );
 }
 /**  How far one photo's subject lies from the picture's centre; zero without a map or a sure measure.
  *
@@ -637,7 +635,7 @@ void main()
     float swell = clamp( audioSwell, 0.0, 1.0 );
     float mode = clamp( audioMode, 0.0, 1.0 );
     gT = ( 0.03 + 0.06 * clamp( speedP, 0.0, 1.0 ) ) * sceneTime + 0.25 * audioAdvance;
-    gSpread = clamp( audioSpread, 0.0, 1.0 );
+    gSpread = clamp( audioSwell, 0.0, 1.0 );
     gRot = 0.02 * sceneTime + 0.2 * audioPhase;
     gMw = 0.012 * sceneTime + 0.15 * sceneAdvance;
     gCw = vec2( 0.5 ) + 0.15 * vec2( sin( 0.017 * sceneTime ), cos( 0.013 * sceneTime ) );

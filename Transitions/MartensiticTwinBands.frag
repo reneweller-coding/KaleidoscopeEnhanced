@@ -156,7 +156,7 @@ void main()
     col += vec3( 0.90, 0.92, 1.0 ) * edge * arc
            * ( 0.06 + 0.20 * clamp( audioHigh * 2.0, 0.0, 1.0 ) );
     // A band that has just snapped into place carries the light of the event.
-    col += vec3( 1.0, 0.96, 0.88 ) * fresh * arc * 0.35 * clamp( audioKick, 0.0, 1.0 );
+    col += vec3( 1.0, 0.96, 0.88 ) * fresh * arc * ( 0.12 + 0.05 * clamp( audioKick, 0.0, 1.0 ) );
 
     fragColor = vec4( clamp( col, 0.0, 1.0 ), 1.0 );
 }

@@ -152,7 +152,7 @@ void main()
     vec3  smoke_glow = mix( vec3( 0.3, 0.4, 0.6 ), vec3( 0.9, 0.85, 0.8 ), smoke_density );
     float dens = clamp( smoke_density, 0.0, 1.0 );
     col.rgb = mix( col.rgb, smoke_glow, dens * 0.55 );
-    col.rgb += dens * dens * smoke_glow * ( 0.08 + audioKick * 0.15 );
+    col.rgb += dens * dens * smoke_glow * ( 0.08 + audioKick * 0.03 );
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

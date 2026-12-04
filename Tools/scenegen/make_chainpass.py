@@ -18,7 +18,7 @@ Pass contract (uniforms set by the app):
   texIn      the previous coordinate (RG32F), read at this pixel
   firstPass  1: start from the screen (screenP() * 0.5 + 0.5) instead of texIn
   subV       the class's sub-variant 0..1 (mirrors, arms, lattice ...)
-  resolution, sceneTime, audioAdvance, audioPhase, audioSpread, speedP
+  resolution, sceneTime, audioAdvance, audioPhase, audioSwell, speedP
              the same values the lab receives (they drive gT, gRot, gCw ...)
 Special passes: Id (identity, mirrored: carries a 'none' stage through a
 fade), Mix (texA/texB mirrored and mixed by mixF -- a stage fade or an order
@@ -512,7 +512,7 @@ def main():
     lab_main = funcs.pop("main")[0]              # the lab's own main is never part of a pass
 
     PRE = """    gT = (0.03 + 0.06 * clamp(speedP, 0.0, 1.0)) * sceneTime + 0.25 * audioAdvance;
-    gSpread = clamp(audioSpread, 0.0, 1.0);
+    gSpread = clamp(audioSwell, 0.0, 1.0);
     gRot = 0.02 * sceneTime + 0.2 * audioPhase;
     gCw = vec2(0.5) + 0.15 * vec2(sin(0.017 * sceneTime), cos(0.013 * sceneTime));
     gCt = vec2(0.5) + vec2(0.22 * sin(0.023 * sceneTime + 0.3 * sin(0.011 * sceneTime)), 0.16 * cos(0.019 * sceneTime));

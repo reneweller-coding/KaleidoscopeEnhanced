@@ -123,7 +123,7 @@ void main()
 
     // Relativistic beaming headlamp beam
     float headlamp = exp( -abs( proj ) * 15.0 ) * mid_transition;
-    col.rgb += headlamp * vec3( 1.0, 0.95, 0.85 ) * ( 1.0 + audioKick * 1.0 );
+    col.rgb += headlamp * vec3( 1.0, 0.95, 0.85 ) * ( 1.0 + audioKick * 0.4 );
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

@@ -19,7 +19,7 @@
  *  Audio Reactivity (structure, not only light):
  *    audioAdvance    -> the flight and the flow through the colour chain (integrated, jump-free)
  *    audioPhase      -> the folds turn, the colours wander (integrated)
- *    audioSpread     -> the bodies thicken, the colour chain distorts more
+ *    audioSwell      -> the bodies thicken, the colour chain distorts more (slow; the spread until 04.12.2026)
  *    audioKick       -> the rims flare (light)
  *    audioMode       -> the light and the palette: cool in minor, warm in major
  *    audioSwell      -> the fog glow, the colour saturation and the width of the flight tube (slow)
@@ -8760,7 +8760,8 @@ void main()
     float mode = clamp( audioMode, 0.0, 1.0 );
     gT = ( 0.15 + 0.25 * clamp( speedP, 0.0, 1.0 ) ) * sceneTime + 1.5 * audioAdvance;
     gRot = 0.02 * sceneTime + 0.2 * audioPhase;
-    gSpread = clamp( audioSpread, 0.0, 1.0 );
+    gSpread = clamp( audioSwell, 0.0, 1.0 ); // the swell (the spectral spread until 04.12.2026: a shape of the whole
+                                             // frame on a fast value)
     gTC = ( 0.03 + 0.06 * clamp( speedP, 0.0, 1.0 ) ) * sceneTime + 0.25 * audioAdvance;
     gMw = 0.012 * sceneTime + 0.15 * sceneAdvance; // colour-chain morph position (integrated)
     gCw = vec2( 0.5 ) + 0.15 * vec2( sin( 0.017 * sceneTime ), cos( 0.013 * sceneTime ) );

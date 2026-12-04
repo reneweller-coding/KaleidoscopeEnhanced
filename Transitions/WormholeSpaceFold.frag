@@ -123,7 +123,7 @@ void main()
 
     // Exotic matter throat glowing ring
     float throat_glow = exp( -abs( r - throat_radius ) * 20.0 ) * mid_transition;
-    col.rgb += throat_glow * vec3( 0.4, 0.95, 1.0 ) * ( 1.1 + audioKick * 0.7 ); // was 1.5 + kick (C3)
+    col.rgb += throat_glow * vec3( 0.4, 0.95, 1.0 ) * ( 1.1 + audioKick * 0.44 ); // was 1.5 + kick (C3)
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

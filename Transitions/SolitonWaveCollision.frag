@@ -121,8 +121,11 @@ void main()
     vec4  col = mix( c0, c1, wipe_mask );
 
     // Glowing soliton wave crests
-    float crest_glow = pow( wave, 2.0 ) * mid_transition;
-    col.rgb += crest_glow * vec3( 0.2, 0.9, 1.0 ) * ( 1.5 + audioKick * 1.17 );
+    // (capped at one since 04.12.2026: where the two solitons meet the crest's square reached four, the brightest flash
+    // of all transitions over the brighter scene)
+    float crest_glow = min( pow( wave, 2.0 ), 1.0 ) * mid_transition;
+    col.rgb += crest_glow * vec3( 0.2, 0.9, 1.0 ) * ( 0.5 + audioKick * 0.2 ); // (the flash above the brighter scene at
+                                                                               // most about 30 levels, 04.12.2026)
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

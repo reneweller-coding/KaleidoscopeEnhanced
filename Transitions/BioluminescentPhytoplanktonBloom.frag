@@ -99,7 +99,7 @@ void main()
     // Bioluminescent turquoise emission
     float light_emission = pow( max( 0.0, bloom_field ), 3.0 ) * mid_transition;
     vec3  bio_turquoise = vec3( 0.08, 0.96, 0.88 );
-    col.rgb += light_emission * bio_turquoise * ( 1.5 + audioKick * 1.17 );
+    col.rgb += light_emission * bio_turquoise * ( 1.5 + audioKick * 0.6 );
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

@@ -117,7 +117,7 @@ void main()
     // Spectral rainbow flare lines
     float spectral_streak = pow( max( 0.0, sin( dot( p, disp_dir ) * 40.0 - t * 4.0 ) ), 6.0 ) * mid_transition;
     vec3  rainbow = 0.5 + 0.5 * cos( vec3( 0.0, 2.0, 4.0 ) + dot( p, disp_dir ) * 10.0 + audioPhase );
-    col += spectral_streak * rainbow * ( 1.5 + audioKick * 1.0 );
+    col += spectral_streak * rainbow * ( 1.5 + audioKick * 0.6 );
 
     if ( audioChromaHue != 0.0 )
         col = hueRot( col, audioChromaHue * mid_transition );

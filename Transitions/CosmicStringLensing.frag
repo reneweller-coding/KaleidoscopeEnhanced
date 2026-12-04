@@ -98,7 +98,7 @@ void main()
     // Glowing 1D cosmic string core line
     float string_core = exp( -abs( dist_to_string ) * 35.0 ) * mid_transition;
     vec3  core_color = mix( vec3( 0.2, 0.9, 1.0 ), vec3( 1.0, 0.98, 0.9 ), string_core );
-    col.rgb += string_core * core_color * ( 1.6 + audioKick * 1.17 );
+    col.rgb += string_core * core_color * ( 1.6 + audioKick * 0.64 );
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

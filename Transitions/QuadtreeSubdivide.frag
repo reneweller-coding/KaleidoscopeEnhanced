@@ -134,7 +134,7 @@ void main()
     // Neon grid border glow -- calibrated so the tiles' content stays
     // visible between the lines (old gain 1.2+kick*3 washed it cyan).
     float border_glow = grid_border * mid_transition * grd;
-    col.rgb += border_glow * vec3( 0.1, 0.9, 1.0 ) * ( 0.3 + audioKick * 0.35 );
+    col.rgb += border_glow * vec3( 0.1, 0.9, 1.0 ) * ( 0.3 + audioKick * 0.12 );
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

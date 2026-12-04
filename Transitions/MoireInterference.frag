@@ -125,7 +125,7 @@ void main()
 
     // Glowing interference fringe highlights
     float fringe_glow = pow( max( 0.0, moire_wave ), 4.0 ) * mid_transition;
-    col.rgb += fringe_glow * vec3( 0.2, 0.9, 1.0 ) * ( 1.2 + audioKick * 1.0 );
+    col.rgb += fringe_glow * vec3( 0.2, 0.9, 1.0 ) * ( 1.2 + audioKick * 0.48 );
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

@@ -15,7 +15,7 @@
  *  Audio Reactivity (structure, not only light):
  *    audioAdvance    -> the flow through the chain (integrated, jump-free)
  *    audioPhase      -> the kaleidoscope turns (integrated)
- *    audioSpread     -> the strength of the distorting stages
+ *    audioSwell      -> the strength of the distorting stages (slow; the spread until 04.12.2026)
  *    audioKick       -> the edges flare (light)
  *    audioMode       -> the tint: cool in minor, warm in major
  *    audioSwell      -> the relief light (slow)
@@ -437,7 +437,8 @@ void main()
     float swell = clamp( audioSwell, 0.0, 1.0 );
     float mode = clamp( audioMode, 0.0, 1.0 );
     gT = ( 0.03 + 0.06 * clamp( speedP, 0.0, 1.0 ) ) * sceneTime + 0.25 * audioAdvance;
-    gSpread = clamp( audioSpread, 0.0, 1.0 );
+    gSpread = clamp( audioSwell, 0.0, 1.0 ); // the swell (the spectral spread until 04.12.2026: a shape of the whole
+                                             // frame on a fast value)
     vec2 grad;
     vec3 ph = imgChain( p, 1.0 - 1.2 * clamp( detailP, 0.0, 1.0 ), grad );
     // The photo's depth where the chain ends, at the colour's mip level (26.11.2026): for the depth effects, the

@@ -31,7 +31,6 @@ uniform float     audioAdvance;  ///< The music's advance: integrated tempo-weig
                                  ///< backwards).
 uniform float audioLevel;        ///< Overall loudness, 0..1.
 uniform float audioPhase;        ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSpread;       ///< Spectral spread, 0..1.
 uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioMode;         ///< Mode of the music: 0 minor .. 1 major.
 uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
@@ -392,9 +391,8 @@ uniform vec3 walkA, walkB, walkC, walkD, walkS; ///< walkA: Stage A of the app's
                                                 ///< class, target class, fade); walkS: The style of the app's walk:
                                                 ///< (shown class, target class, fade).
 /** @} */
-uniform float walkHost;         ///< 1 when the app walks this lab's stages (walk uniforms valid).
-uniform float geomHide; ///< 1 while the app has no geometry program for the world yet (all fog), falling to 0 over a
-                        ///< second once it has one (EffectShader::runChain3D); 0 in the editor.
+uniform float     walkHost; ///< 1 when the app walks this lab's stages (walk uniforms valid).
+uniform float     geomHide;
 uniform float     glowP;        ///< Glow / afterglow knob, 0..1.
 uniform sampler2D texPrevFrame; ///< The last frame, fully composited (feedback).
 /**  Afterglow: the brighter of the colour and the decayed previous frame (from glowP 0.15).
@@ -522,7 +520,7 @@ void main()
     float mode = clamp( audioMode, 0.0, 1.0 );
     gT = ( 0.15 + 0.25 * clamp( speedP, 0.0, 1.0 ) ) * sceneTime + 1.5 * audioAdvance;
     gRot = 0.02 * sceneTime + 0.2 * audioPhase;
-    gSpread = clamp( audioSpread, 0.0, 1.0 );
+    gSpread = clamp( audioSwell, 0.0, 1.0 );
     gTC = ( 0.03 + 0.06 * clamp( speedP, 0.0, 1.0 ) ) * sceneTime + 0.25 * audioAdvance;
     gMw = 0.012 * sceneTime + 0.15 * sceneAdvance;
     gCw = vec2( 0.5 ) + 0.15 * vec2( sin( 0.017 * sceneTime ), cos( 0.013 * sceneTime ) );

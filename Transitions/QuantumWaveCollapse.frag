@@ -113,7 +113,7 @@ void main()
 
     // Glowing quantum phase rings
     vec3 phase_color = 0.5 + 0.5 * cos( vec3( 0.0, 2.0, 4.0 ) + interference * 6.28 + audioPhase );
-    col.rgb += interference * phase_color * mid_transition * ( 0.8 + audioKick * 0.6 ); // was 1.2 + kick (C3)
+    col.rgb += interference * phase_color * mid_transition * ( 0.8 + audioKick * 0.32 ); // was 1.2 + kick (C3)
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

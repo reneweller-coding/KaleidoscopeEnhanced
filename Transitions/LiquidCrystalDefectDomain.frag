@@ -132,7 +132,7 @@ void main()
     // Defect core singularity glow -- small and local; the old 1.5+kick*3
     // gain turned both cores into giant white blobs.
     float core_glow = ( exp( -length( p - d1 ) * 30.0 ) + exp( -length( p - d2 ) * 30.0 ) ) * mid_transition;
-    col.rgb += core_glow * vec3( 1.0, 0.85, 0.4 ) * ( 0.25 + audioKick * 0.3 );
+    col.rgb += core_glow * vec3( 1.0, 0.85, 0.4 ) * ( 0.25 + audioKick * 0.1 );
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

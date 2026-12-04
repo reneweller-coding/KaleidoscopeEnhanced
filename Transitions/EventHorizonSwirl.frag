@@ -114,7 +114,7 @@ void main()
     // Ergosphere boundary glow
     float r_ergo = 0.35 * mid_transition;
     float ergo_glow = exp( -abs( r - r_ergo ) * 25.0 ) * mid_transition;
-    col.rgb += ergo_glow * vec3( 1.0, 0.6, 0.1 ) * ( 1.5 + audioKick * 1.0 );
+    col.rgb += ergo_glow * vec3( 1.0, 0.6, 0.1 ) * ( 1.5 + audioKick * 0.6 );
 
     // Center horizon shadow
     float shadow = smoothstep( r_ergo * 0.4, r_ergo * 0.9, r );

@@ -113,7 +113,7 @@ void main()
     // Hologram laser glow (electric cyan / neon violet)
     vec3 holo_color = mix( vec3( 0.1, 0.9, 1.0 ), vec3( 0.8, 0.2, 1.0 ), sin( uv.y * 10.0 + t ) * 0.5 + 0.5 );
     col += scan_intense * holo_color * 0.3 * mid_transition;
-    col += phase_shift * vec3( 1.0, 0.98, 0.9 ) * ( 2.0 + audioKick * 1.0 );
+    col += phase_shift * vec3( 1.0, 0.98, 0.9 ) * ( 2.0 + audioKick * 0.8 );
 
     if ( audioChromaHue != 0.0 )
         col = hueRot( col, audioChromaHue * mid_transition );

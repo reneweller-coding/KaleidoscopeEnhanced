@@ -113,7 +113,7 @@ void main()
     // into a glowing grid with the scene gone underneath.
     float wire_edge = max( abs( sin( p.x * 12.0 * slc ) ), abs( sin( p.y * 12.0 * slc ) ) );
     float wire_glow = smoothstep( 0.985, 1.0, wire_edge ) * mid_transition;
-    col.rgb += wire_glow * vec3( 0.2, 0.9, 1.0 ) * ( 0.3 + audioKick * 0.4 );
+    col.rgb += wire_glow * vec3( 0.2, 0.9, 1.0 ) * ( 0.3 + audioKick * 0.12 );
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

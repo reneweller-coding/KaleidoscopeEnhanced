@@ -98,7 +98,7 @@ void main()
 
     // Glowing high-temperature plasma core
     vec3 plasma_color = mix( vec3( 0.95, 0.3, 0.1 ), vec3( 0.3, 0.85, 1.0 ), pinch_core );
-    col.rgb += pinch_core * plasma_color * mid_transition * ( 1.6 + audioKick * 1.17 );
+    col.rgb += pinch_core * plasma_color * mid_transition * ( 1.6 + audioKick * 0.64 );
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

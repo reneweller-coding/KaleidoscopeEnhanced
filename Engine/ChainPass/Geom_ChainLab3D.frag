@@ -21,7 +21,6 @@ uniform float sceneAdvance; ///< The music's advance since this scene was activa
 uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                             ///< backwards).
 uniform float audioPhase;   ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSpread;  ///< Spectral spread, 0..1.
 uniform float audioKick;    ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioMode;    ///< Mode of the music: 0 minor .. 1 major.
 uniform float audioSwell;   ///< Slow loudness envelope, 0..1 (seconds).
@@ -1876,7 +1875,7 @@ void main()
     float mode = clamp( audioMode, 0.0, 1.0 );
     gT = ( 0.15 + 0.25 * clamp( speedP, 0.0, 1.0 ) ) * sceneTime + 1.5 * audioAdvance;
     gRot = 0.02 * sceneTime + 0.2 * audioPhase;
-    gSpread = clamp( audioSpread, 0.0, 1.0 );
+    gSpread = clamp( audioSwell, 0.0, 1.0 );
     gTC = ( 0.03 + 0.06 * clamp( speedP, 0.0, 1.0 ) ) * sceneTime + 0.25 * audioAdvance;
     gMw = 0.012 * sceneTime + 0.15 * sceneAdvance;
     gCw = vec2( 0.5 ) + 0.15 * vec2( sin( 0.017 * sceneTime ), cos( 0.013 * sceneTime ) );

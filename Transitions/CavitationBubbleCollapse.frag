@@ -157,7 +157,7 @@ void main()
            * ( 0.05 + 0.12 * clamp( audioHigh * 2.0, 0.0, 1.0 ) );
 
     // The collapse itself, and the ring it sends out.
-    col += vec3( 1.0, 0.96, 0.90 ) * flash * arc * ( 0.10 + 0.34 * clamp( audioKick, 0.0, 1.0 ) );
+    col += vec3( 1.0, 0.96, 0.90 ) * flash * arc * ( 0.10 + 0.04 * clamp( audioKick, 0.0, 1.0 ) );
     col += vec3( 0.80, 0.90, 1.0 ) * shock * arc
            * ( 0.07 + 0.18 * clamp( audioHigh * 2.0, 0.0, 1.0 ) );
     // The ring compresses the liquid it passes through.

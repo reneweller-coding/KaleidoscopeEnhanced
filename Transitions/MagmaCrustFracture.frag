@@ -143,7 +143,7 @@ void main()
 
     // Glowing magma rivers along fault lines
     vec3 magma_col = mix( vec3( 0.95, 0.2, 0.05 ), vec3( 1.0, 0.85, 0.3 ), cracks );
-    col.rgb += cracks * magma_col * mid_transition * het * ( 1.5 + audioKick * 1.17 );
+    col.rgb += cracks * magma_col * mid_transition * het * ( 1.5 + audioKick * 0.6 );
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

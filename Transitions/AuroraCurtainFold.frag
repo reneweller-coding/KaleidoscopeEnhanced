@@ -106,7 +106,7 @@ void main()
     vec3 aurora_col = mix( emerald, violet, clamp( curtain_y * 2.0 + 0.5, 0.0, 1.0 ) );
 
     float aurora_glow = exp( -abs( dist_to_front ) * 12.0 ) * ( 0.6 + 0.4 * rays ) * mid_transition;
-    col.rgb += aurora_glow * aurora_col * ( 1.5 + audioKick * 1.0 );
+    col.rgb += aurora_glow * aurora_col * ( 1.5 + audioKick * 0.6 );
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

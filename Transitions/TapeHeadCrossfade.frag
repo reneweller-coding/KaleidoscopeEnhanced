@@ -107,14 +107,14 @@ void main()
     col *= 1.0 - join * 0.35 * arc;
     // The head bump: the join lifts the tape off the head for an instant.
     col += vec3( 0.92, 0.90, 0.84 ) * join * arc
-           * ( 0.10 + 0.34 * clamp( audioHigh * 2.0, 0.0, 1.0 )
-               + 0.20 * clamp( audioSubBass, 0.0, 1.0 ) );
+           * ( 0.3 + 0.08 * clamp( audioHigh * 2.0, 0.0, 1.0 )
+               + 0.04 * clamp( audioSubBass, 0.0, 1.0 ) );
 
     // Oxide: the tape's own colour and its hiss.
     vec3 oxide = mix( vec3( 1.03, 0.99, 0.93 ), vec3( 0.96, 0.99, 1.04 ), fract( hue * 0.159 ) );
     col *= mix( vec3( 1.0 ), oxide, arc * ( 0.4 + 0.6 * clamp( audioMid * 2.0, 0.0, 1.0 ) ) );
     float hiss = hash21( floor( uv * resolution.y * 0.6 ) + floor( audioAdvance * 6.0 ) ) - 0.5;
-    col += vec3( hiss ) * 0.035 * arc * ( 0.5 + 1.2 * clamp( audioFlux * 2.0, 0.0, 1.0 ) );
+    col += vec3( hiss ) * 0.035 * arc * ( 0.9 + 0.36 * clamp( audioFlux * 2.0, 0.0, 1.0 ) );
 
     fragColor = vec4( clamp( col, 0.0, 1.0 ), 1.0 );
 }

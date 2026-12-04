@@ -182,7 +182,7 @@ void main()
     float ink = 0.88 * smoothstep( 0.0, 0.14, d );
     // hueP runs the board from cold black to the warm brown boards.
     vec3 board = mix( vec3( 0.020, 0.019, 0.028 ), vec3( 0.036, 0.024, 0.016 ), fract( hue * 0.159 ) );
-    board *= 1.0 + 0.8 * clamp( audioBass, 0.0, 1.0 );
+    board *= 1.0 + 0.3 * clamp( audioBass, 0.0, 1.0 ); // (0.8 until 04.12.2026)
     board *= 0.85 + 0.30 * noise2( p * 260.0 );
     vec3 ground = mix( src0, board, ink );
 
@@ -209,7 +209,7 @@ void main()
     // A fresh scrape throws up a chalky edge.
     float fresh = clamp( s1 * ( 1.0 - g2 ) + s2 * ( 1.0 - g3 ) + s3, 0.0, 1.0 );
     float edge = fresh * ( 1.0 - scraped * 0.55 ) * ( 1.0 - smoothstep( 0.74, 1.0, d ) );
-    col += vec3( 0.92, 0.90, 0.84 ) * edge * ( 0.08 + 0.30 * clamp( audioHigh * 2.0, 0.0, 1.0 ) );
+    col += vec3( 0.92, 0.90, 0.84 ) * edge * ( 0.18 + 0.07 * clamp( audioHigh * 2.0, 0.0, 1.0 ) );
 
     fragColor = vec4( clamp( col, 0.0, 1.0 ), 1.0 );
 }

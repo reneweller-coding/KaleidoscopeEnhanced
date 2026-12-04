@@ -111,7 +111,9 @@ void main()
     float ph = 0.1 * audioPhase + 0.015 * sceneTime;
     vec2  L = 0.35 * vec2( cos( ph ), sin( 0.8 * ph + 1.0 ) );
     vec2  q = p * ( 1.0 + 0.6 * dot( p, L ) ) + 0.3 * L * ( 1.0 + length( p ) );
-    float s = 0.11 + 0.08 * clamp( audioSpread, 0.0, 1.0 );
+    // A fixed mesh: scaled by the spectral spread, the fence moved its far wires by whole cells from frame to frame
+    // (04.12.2026).
+    float s = 0.15;
     float u = ( q.x + q.y ) / s, v = ( q.x - q.y ) / s;
     float wr = 0.05 + 0.07 * clamp( wireP, 0.0, 1.0 );
     float soft = 0.02 + 0.03 * length( p );

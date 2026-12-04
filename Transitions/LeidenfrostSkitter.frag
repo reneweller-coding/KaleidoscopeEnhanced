@@ -175,7 +175,7 @@ void main()
 
     // The plate, seen through the vapour.
     vec3 plate = textureLod( tex1, clamp( uv + bend * sc, 0.0, 1.0 ), 0.0 ).rgb;
-    plate *= 1.0 + cush_d * 0.20 * arc * ( 0.3 + 0.9 * clamp( audioKick, 0.0, 1.0 ) );
+    plate *= 1.0 + cush_d * 0.20 * arc * ( 0.3 + 0.12 * clamp( audioKick, 0.0, 1.0 ) );
 
     // textureLod: the lens offset is picked per pixel by a branch, so its
     // implicit derivative jumps at a drop's edge and the sampler would drop

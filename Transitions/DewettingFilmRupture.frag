@@ -139,7 +139,7 @@ void main()
            * ( 0.10 + 0.28 * clamp( audioHigh * 2.0, 0.0, 1.0 ) );
     // A ligament snapping: the thinnest surviving film flashes.
     float ligament = film * smoothstep( 0.030, 0.004, best ) * ( 1.0 - rim );
-    col += vec3( 1.0, 0.94, 0.86 ) * ligament * arc * 0.30 * clamp( audioKick, 0.0, 1.0 );
+    col += vec3( 1.0, 0.94, 0.86 ) * ligament * arc * ( 0.15 + 0.06 * clamp( audioKick, 0.0, 1.0 ) );
     // A hole's floor is wet: it keeps a faint sheen of the film's colour.
     col += mix( vec3( 0.5 ), texture( tex0, uv ).rgb, 0.5 )
            * ( 1.0 - film ) * exp( -max( -best, 0.0 ) * 26.0 ) * 0.14 * arc;

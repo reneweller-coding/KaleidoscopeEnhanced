@@ -167,7 +167,7 @@ void main()
 
     // Glowing cell borders
     float border = exp( -cell_dist * 20.0 ) * mid_transition;
-    vec3  border_glow = vec3( 0.3, 0.85, 1.0 ) * border * ( 1.5 + audioKick * 1.0 );
+    vec3  border_glow = vec3( 0.3, 0.85, 1.0 ) * border * ( 1.5 + audioKick * 0.6 );
     col.rgb += border_glow;
 
     if ( audioChromaHue != 0.0 )

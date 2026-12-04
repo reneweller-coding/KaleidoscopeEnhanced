@@ -173,7 +173,7 @@ void main()
                                         // pass 14.09.2026)
     // The bass is audible in the light the filled network gives off, not in
     // where that network has got to.
-    float pressure = 0.75 + 0.5 * clamp( audioBass, 0.0, 1.0 );
+    float pressure = 0.85 + 0.3 * clamp( audioBass, 0.0, 1.0 );
     float lamina = smoothstep( 1.0 + spread * 9.0, 0.9, best );
 
     float wet = clamp( max( vein, lamina * 0.92 ) * filled, 0.0, 1.0 );

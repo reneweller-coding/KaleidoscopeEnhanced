@@ -109,7 +109,7 @@ void main()
     // and the old 1.4+kick*3 gain overexposed the fringes.
     float s_phase = sin( phase_diff );
     float fringe_intensity = pow( s_phase * s_phase, 4.0 ) * mid_transition;
-    col.rgb += fringe_intensity * isochromatic * ( 0.3 + audioKick * 0.3 );
+    col.rgb += fringe_intensity * isochromatic * ( 0.3 + audioKick * 0.12 );
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

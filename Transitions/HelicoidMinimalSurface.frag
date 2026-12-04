@@ -121,7 +121,7 @@ void main()
 
     // Glowing helicoid ruling lines
     float ruling_glow = exp( -ramp_dist * 20.0 ) * mid_transition;
-    col.rgb += ruling_glow * vec3( 1.0, 0.85, 0.3 ) * ( 1.3 + audioKick * 1.0 );
+    col.rgb += ruling_glow * vec3( 1.0, 0.85, 0.3 ) * ( 1.3 + audioKick * 0.52 );
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

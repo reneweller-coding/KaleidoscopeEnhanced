@@ -115,7 +115,7 @@ void main()
 
     // Glowing primary fringe maximum
     float primary_peak = exp( -abs( v - 1.22 ) * 10.0 ) * mid_transition;
-    col.rgb += primary_peak * vec3( 0.2, 0.9, 1.0 ) * ( 1.5 + audioKick * 1.0 );
+    col.rgb += primary_peak * vec3( 0.2, 0.9, 1.0 ) * ( 1.5 + audioKick * 0.6 );
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

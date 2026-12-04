@@ -100,7 +100,7 @@ void main()
 
     // Sea foam whitecaps
     vec3 foam_white = vec3( 0.9, 0.98, 1.0 );
-    col.rgb += crest_foam * foam_white * mid_transition * ( 1.5 + audioKick * 1.17 );
+    col.rgb += crest_foam * foam_white * mid_transition * ( 1.5 + audioKick * 0.6 );
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

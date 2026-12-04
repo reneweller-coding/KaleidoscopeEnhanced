@@ -122,7 +122,8 @@ void main()
     // Glowing mirror intersection lines
     float line_glow = exp( -mirror_dist * 40.0 ) * mid_transition;
     vec3  mirror_color = 0.5 + 0.5 * cos( vec3( 0.0, 2.0, 4.0 ) + length( q ) * 15.0 + audioPhase );
-    col.rgb += line_glow * mirror_color * ( 1.3 + audioKick * 1.0 );
+    col.rgb += line_glow * mirror_color * ( 0.35 + audioKick * 0.14 ); // (the flash above the brighter scene at most
+                                                                       // about 30 levels, 04.12.2026)
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

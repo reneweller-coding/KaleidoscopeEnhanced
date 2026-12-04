@@ -113,7 +113,7 @@ void main()
     // Glowing reaction boundary lines
     float boundary = exp( -abs( turing_pattern ) * 15.0 ) * mid_transition;
     vec3  chem_color = 0.5 + 0.5 * cos( vec3( 0.0, 2.0, 4.0 ) + turing_pattern * 5.0 + audioPhase );
-    col.rgb += boundary * chem_color * ( 1.2 + audioKick * 1.0 );
+    col.rgb += boundary * chem_color * ( 1.2 + audioKick * 0.48 );
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

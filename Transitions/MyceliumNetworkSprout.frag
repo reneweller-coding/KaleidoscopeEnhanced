@@ -130,7 +130,7 @@ void main()
     // Bioluminescent action-potential pulses along hyphae
     float pulse = sin( r * 30.0 - t * 8.0 ) * 0.5 + 0.5;
     vec3  bio_green = vec3( 0.2, 1.0, 0.5 );
-    col.rgb += hyphae_pattern * pulse * bio_green * mid_transition * ( 1.5 + audioKick * 1.17 );
+    col.rgb += hyphae_pattern * pulse * bio_green * mid_transition * ( 1.5 + audioKick * 0.6 );
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

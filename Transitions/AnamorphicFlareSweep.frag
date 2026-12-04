@@ -109,8 +109,8 @@ void main()
     vec3 flare_core = vec3( 1.0, 0.98, 0.9 );
 
     float mid_transition = sin( t_prog * 3.14159265 );
-    col.rgb += vertical_bar * flare_blue * ( 1.5 + audioKick * 1.0 ) * mid_transition;
-    col.rgb += horiz_streak * flare_core * ( 2.0 + audioKick * 1.33 ) * mid_transition;
+    col.rgb += vertical_bar * flare_blue * ( 1.5 + audioKick * 0.6 ) * mid_transition;
+    col.rgb += horiz_streak * flare_core * ( 2.0 + audioKick * 0.8 ) * mid_transition;
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

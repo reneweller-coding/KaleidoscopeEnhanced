@@ -105,7 +105,7 @@ void main()
     vec4  col = mix( c1, c0, blend );
 
     // Glowing resonant nodal lines
-    col.rgb += nodal_line * vec3( 1.0, 0.85, 0.35 ) * mid_transition * ( 1.3 + audioKick * 1.0 );
+    col.rgb += nodal_line * vec3( 1.0, 0.85, 0.35 ) * mid_transition * ( 1.3 + audioKick * 0.52 );
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

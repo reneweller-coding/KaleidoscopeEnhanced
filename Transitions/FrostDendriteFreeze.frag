@@ -119,7 +119,7 @@ void main()
 
     // Crystalline frost white/cyan glow
     vec3 frost_white = vec3( 0.85, 0.95, 1.0 );
-    col.rgb += frost_pattern * frost_white * mid_transition * 0.7 * ( 1.0 + audioKick * 0.83 );
+    col.rgb += frost_pattern * frost_white * mid_transition * 0.7 * ( 1.0 + audioKick * 0.4 );
 
     if ( audioChromaHue != 0.0 )
         col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );

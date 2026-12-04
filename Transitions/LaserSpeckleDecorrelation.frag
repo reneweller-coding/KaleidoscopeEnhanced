@@ -122,7 +122,7 @@ void main()
 
     // The brightest grains are where the waves all agree; those flare.
     float hot = clamp( I - 2.1, 0.0, 1.4 );
-    col += vec3( 0.85, 0.90, 1.0 ) * hot * arc * ( 0.04 + 0.13 * clamp( audioKick, 0.0, 1.0 ) );
+    col += vec3( 0.85, 0.90, 1.0 ) * hot * arc * ( 0.04 + 0.016 * clamp( audioKick, 0.0, 1.0 ) );
 
     // A laser is one colour; the field pulls the picture toward it mid-turn.
     vec3 laser = vec3( 0.95, 0.35, 0.42 );

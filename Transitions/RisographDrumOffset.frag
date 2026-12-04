@@ -161,7 +161,7 @@ void main()
     // Paper, then ink on ink: multiplicative, the way a press actually works.
     vec3  paper = vec3( 0.95, 0.94, 0.90 );
     float fibre = noise2( p * 380.0 ) * 0.5 + noise2( p * 90.0 ) * 0.5;
-    paper *= 0.90 + 0.16 * fibre * ( 0.6 + 0.9 * clamp( audioFlux * 2.0, 0.0, 1.0 ) );
+    paper *= 0.90 + 0.16 * fibre * ( 0.9 + 0.36 * clamp( audioFlux * 2.0, 0.0, 1.0 ) );
 
     // Paper is the white point: a print can never be brighter than its stock.
     // Lifting the sheet with a gain instead blew every highlight in the picture
@@ -173,7 +173,7 @@ void main()
 
     // Roller streaks: faint horizontal bands from an uneven drum.
     float streak = noise2( vec2( p.y * 26.0, 3.7 ) ) - 0.5;
-    printed *= 1.0 + streak * 0.12 * ( 0.4 + 0.8 * clamp( audioHigh * 2.0, 0.0, 1.0 ) );
+    printed *= 1.0 + streak * 0.12 * ( 0.7 + 0.28 * clamp( audioHigh * 2.0, 0.0, 1.0 ) );
 
     // The ink wells up at the edge of a solid, leaving a darker margin.
     float dens = max( a1, a2 );

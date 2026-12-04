@@ -15763,3 +15763,40 @@ SpectrumCity's windows switched by a threshold of the band, its towers rose with
 every row of the spectrogram, and its far windows aliased: smoothed, averaged and faded where a window is a few
 pixels -- 53 to 32-56 and a shimmer of 1.17, not repaired.  One run's count of tiles depends on where its window
 falls in the piece: a scene unchanged between two runs went from 17 to 46.
+
+## 04.12.2026 (93): the labs, the transitions and the overlays on the bench -- the chains' distortion on the swell, the drums' light in the transitions, and two new modes of the bench
+
+Until tonight the bench saw the scenes only: under the neutral overlay (FxPlain), faded by the neutral Crossfade,
+the labs left out of the catalogue.  The labs had last been measured on 02.12. (`--labs`), before the event piece.
+
+**The labs with the event piece** (`LabsEv`, 409 runs: every class of every slot held once and each lab walking): 4
+with a jump, 1 flickering, 5 with a few tile frames.  The worst, ChainSlice3D's run 29, jumped ten times by up to 11.5
+times where the drums came in: the 3D labs' bodies -- gyroid, Neovius, Lidinoid -- take their thickness from
+`gSpread`, and `gSpread` was the spectral spread, a fast value; in the 2D chains it is the strength of the distorting
+stages, the whole frame's shape.  It is the swell now, in all 47 generator sources and in the templates of
+make_chainpass.py, make_chains.py, make_chains3d.py, make_chainlabtunnel.py, make_chainlab3d.py and patch_tilt.py;
+the chain passes receive `audioSwell` already.  The four labs were built again with their 159 passes, the 43 other
+chain scenes from their sources; ChainLinkFenceShadow's mesh no longer scales with the spread.  Measured again
+(`LabsEv2`, the five chain labs and ten chain scenes, 230 runs): run 29 clean, the ten scenes clean; ChainSlice3D keeps
+single jumps in four other runs (once 17.9 times; a lasting darkening of the frame by half, every six seconds or so,
+with no step in any audio input -- not found), ChainLab2D's runs 69 and 70 blink in 47 and 48 tile frames.  The
+geometry passes of the 3D labs do not compile alone (their `SPEC_*` defines come from the app): compiled with the
+defines set, eight variants, 0 failed.
+
+**The transitions.**  217 transitions; `Tools/transition_profile.py` measures them on a still photo with a drone
+(peak step, flicker of the clock, flash over the brighter end).  None steps; 24 move a little faster with their clock
+than the soft genres allow (flick 1.0 to 1.5 -- they leave them out), 9 flashed by 30 to 75 levels over the brighter
+scene.  The drums: 60 expressions `( A + audioKick * B )` in 57 transitions stood at 67 to 80 per cent of their base
+(B = 0.4 A now), 24 more of the treble, the flux, the bass and the kick in other forms were brought to 40 % of a raised
+base by hand (a ScratchboardReveal board lit to 1.8 times by the bass, the noise of LatentDenoiseArrival added on the
+kick over the whole frame).  The flashes: the glow terms of seven transitions dimmed, SolitonWaveCollision's crest --
+squared where the two waves meet, up to four -- capped at one; five of them under 30 now.  BloomWhiteFloodHandoff stays:
+its white rises over four seconds and is capped at 45 per cent, a fade and not a flash.  Profiles and endpoint checks
+of all 73 changed transitions: 0 failed.  The hue turn `hueRot( col, audioChromaHue * mid_transition )` in 56
+transitions was looked at: the key's hue is unwrapped but slewed at 0.055 turns a second and small, so the turn is a
+continuous colour sweep, not a flicker; left as it is.
+
+**Two new modes of the bench.**  `--fx all|names` measures every overlay (Komplett's CombineShaders) over a fixed scene
+(`--fx-base`, AuroraTubeFlight), one chunk each, rows FX_<name>; `--trans all|names` every transition between two
+scenes (`--trans-scenes`, AuroraTubeFlight and LiquidLightShow) that take turns every seven to eight seconds through
+it, the whole clip one window, rows TR_<name>.  Their first runs follow.

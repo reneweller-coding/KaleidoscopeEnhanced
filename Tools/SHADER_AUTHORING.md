@@ -1059,6 +1059,18 @@ jede wurde danach im Quelltext aller Szenen gesucht:
 - **Die Pruefbank bei fast schwarzen Bildern**: sie misst die Aenderung gegen die Abweichung des Bildes selbst; ein
   Bild ohne Abweichung zaehlt das Rauschen des Encoders. Ein Sprung braucht jetzt ein Bild mit Abweichung ueber 3
   (8 Bit, `SD_MIN` in `Tools/jump_screen.py`). Eine Abblende auf Schwarz ist kein Fehler.
+- **Uebergaenge halten dieselbe Regel** (04.12.2026): Leuchtteile mit `( 1.5 + audioKick * 1.0 )` standen bei
+  67 % ueber ihrem Licht; 60 Ausdruecke in 57 Uebergaengen auf 40 % des Grundwerts gebracht, die Hoehen und der
+  Fluss (`audioHigh * 2.0`, `audioFlux * 2.0`) ebenso. Ein Lichtblitz ueber dem helleren Bild hoechstens rund 30
+  Stufen (`Tools/transition_profile.py`, Spalte flash); ein quadrierter Wellenkamm, wo zwei Wellen sich treffen,
+  wird begrenzt (`min( pow( wave, 2.0 ), 1.0 )`).
+- **Die Ketten verzerren auf dem Swell** (04.12.2026): `gSpread` -- die Staerke der verzerrenden Stufen der 2D-Ketten,
+  die Dicke der Koerper der 3D-Labore -- kam aus `audioSpread`, einem schnellen Wert; wo die Drums einsetzten, aenderten
+  die Minimalflaechen des ChainSlice3D ihre Dicke in wenigen Frames (zehn Spruenge bis 11,5-fach). In allen
+  Generatorquellen und -vorlagen jetzt `gSpread = clamp(audioSwell, 0.0, 1.0)`; die Pass-Shader bekommen `audioSwell`.
+- **Pruefbank fuer Overlays und Uebergaenge**: `--fx all|Namen` misst jedes Overlay (CombineShader) ueber einer festen
+  Szene (`--fx-base`), `--trans all|Namen` jeden Uebergang zwischen zwei Szenen, die sich alle sieben bis acht
+  Sekunden abwechseln (der ganze Clip ist das Fenster). Bis 04.12.2026 sah die Bank nur `FxPlain` und `Crossfade`.
 
 **Neue Eingaenge und was sich an alten geaendert hat**
 
