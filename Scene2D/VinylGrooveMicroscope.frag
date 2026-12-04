@@ -5,15 +5,15 @@
 /*! @file
  *
  *  @brief
- *  VINYL GROOVE MICROSCOPE: the record under a microscope -- the groove walls carved by the waveform (audioWave
- *  shapes the wall), the stylus riding in the groove, the groove scrolling past on the scene clock, dust as round
- *  motes, the vinyl's black sheen carrying the photo as a rainbow of diffraction.
+ *  VINYL GROOVE MICROSCOPE: the record under a microscope -- the groove walls carved by the slowed spectrum
+ *  (audioSpectrumSlow shapes the wall), the stylus riding in the groove, the groove scrolling past on the scene clock,
+ * dust as round motes, the vinyl's black sheen carrying the photo as a rainbow of diffraction.
  *
  *  The kick is a crackle flash, the treble the wall glints, the bass widens the modulation (slow).  Camera fixed
  *  over the stylus.
  *
  *  Audio Reactivity:
- *    audioWave[64] -> the groove wall shape (light-sized, scrolling)
+ *    audioSpectrumSlow[32] -> the groove wall shape (light-sized, scrolling)
  *    sceneAdvance  -> the groove scrolls (continuous)
  *    audioKick     -> crackle flash (light)
  *    audioHigh     -> wall glints (light)
@@ -31,18 +31,18 @@ uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
-uniform float sceneAdvance;   ///< The music's advance since this scene was activated (integrated, never jumps).
-uniform float sceneTime;      ///< Seconds since this scene was activated.
-uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                              ///< backwards).
-uniform float audioWave[64];  ///< The waveform: 64 points of the time signal, -1..1.
-uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioHigh;      ///< High band level, 0..1.
-uniform float audioBass;      ///< Bass band level, 0..1.
-uniform float audioLevel;     ///< Overall loudness, 0..1.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
-uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float sceneAdvance;          ///< The music's advance since this scene was activated (integrated, never jumps).
+uniform float sceneTime;             ///< Seconds since this scene was activated.
+uniform float audioAdvance;          ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                     ///< backwards).
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1.
+uniform float audioKick;             ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioHigh;             ///< High band level, 0..1.
+uniform float audioBass;             ///< Bass band level, 0..1.
+uniform float audioLevel;            ///< Overall loudness, 0..1.
+uniform float audioChromaHue;        ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioValence;          ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioBassSlow;         ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float pitchP; ///< Pitch knob, 0..1.
 uniform float dustP;  ///< Dust knob, 0..1.
@@ -92,8 +92,8 @@ float hash21( vec2 p )
     return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 );
 }
 
-/**  The wall modulation at groove position s (scroll coordinate): the waveform sampled by position, so the shape is
- * fixed in the vinyl and scrolls past, plus a slow bass-widened swell.
+/**  The wall modulation at groove position s (scroll coordinate): the slowed spectrum sampled by position, so the
+ * shape is fixed in the vinyl and scrolls past, plus a slow bass-widened swell.
  *
  * @param s      Position along the groove. (in)
  * @param depth  Depth of the modulation. (in)
@@ -103,11 +103,14 @@ float hash21( vec2 p )
  **/
 float wall( float s, float depth )
 {
-    float f = fract( s * 0.02 ) * 63.0;
+    // The slowed spectrum, its 32 bands round the period and back to the first (since 04.12.2026 the raw waveform
+    // until then: a new shape in every frame, every wall of the field by up to a third of the groove spacing -- shimmer
+    // 1.08-1.09 on the catalogue bench; and its last point stood against its first at the period's end).
+    float f = fract( s * 0.02 ) * 32.0;
     int   i0 = int( floor( f ) );
-    int   i1 = min( i0 + 1, 63 );
-    float w = mix( audioWave[i0], audioWave[i1], fract( f ) );
-    return w * depth;
+    int   i1 = ( i0 + 1 ) % 32;
+    float w = mix( audioSpectrumSlow[i0], audioSpectrumSlow[i1], fract( f ) );
+    return ( 2.0 * w - 0.6 ) * depth;
 }
 
 /** Entry point of this shader stage (the file description says what it draws). */
