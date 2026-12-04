@@ -15728,3 +15728,15 @@ not changed, and the rest of the 93 tile scenes of the catalogue was not read.  
 whole: the repairs of (91) and (92) were measured scene by scene, and the shimmer column has not yet been measured
 across the catalogue.  The colour family's singularity and the differential winding of FerrofluidHexMatrix and
 KirkwoodGapRings are as (91) left them.
+
+**Tiles, after the commit.**  Four tunnels and a loom whose things near the eye move faster than their size:
+FiberopticLightLoom's ribbons swept across the frame in their first units before the eye, where the weave moves them
+by a screen's width in a few frames, and undulated with the kick (they come in over their first eight units now,
+photo and all, and undulate on the slowed bass): 69 tile frames to none.  SpectroCanyon's loud rows are thin spikes
+that the perspective sweeps past the upper corners (near the eye a row is averaged over a short span of time, the
+taps reaching back only -- ahead of the newest row the ring holds its oldest): 46 to 2.  RaymarchTunnel's light ring
+was born at full light at the eye with every beat and swept from the corners inward (it comes in over its first
+five units now); its hue turn read the frame's brightness, so every pulse of light turned the whole frame's hue by
+up to a radian (the photo's brightness now), and its level, beat and centroid lights are calmed: 85 to none.
+RubatoStretchTunnel's nearest section fades from a depth of one: 83 (before the rings were blurred) to 16.  The
+count of a single run varies with where the run's window falls in the piece (RaymarchTunnel unchanged: 7, then 12).

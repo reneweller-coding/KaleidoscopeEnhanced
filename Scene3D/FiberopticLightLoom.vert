@@ -24,8 +24,7 @@ uniform float time;   ///< Seconds since this activation, plus a rolled start (s
 
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
-uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioBass;      ///< Bass band level, 0..1.
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioHigh;      ///< High band level, 0..1.
@@ -116,8 +115,9 @@ void main()
 
     // Harmonic 3D weave undulation
     float weave_offset = sin( z_abs * 0.08 * wv + lane * 1.5 ) * is_warp * 1.6;
-    // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
-    float kick_undulate = sin( z_abs * 0.12 - time * 6.0 ) * audioKick * 0.56;
+    // (on the slowed bass since 04.12.2026: a shape on the kick -- the ribbons near the eye leapt across the frame
+    // with every hit)
+    float kick_undulate = sin( z_abs * 0.12 - time * 6.0 ) * audioBassSlow * 0.56;
 
     vec3 center_pos = vec3(
         ( is_warp > 0.0 ) ? lane * 1.5 : weave_offset * 1.5,
@@ -154,5 +154,9 @@ void main()
         if ( hue > 0.001 )
             col = hueRot( col, hue );
 
-    vCol = vec4( col * ( 1.0 + pulse_glow + audioHigh * 0.8 ), 1.0 );
+    // The ribbons come in over their first eight units before the eye: there the weave moves them by a screen's
+    // width in a few frames, and they swept over the corners (69 frames of a blinking tile on the bench with the
+    // event piece, 04.12.2026).  The treble at 40 % (0.8 until then).
+    float near_in = smoothstep( 1.5, 8.0, z_rel );
+    vCol = vec4( col * ( 1.0 + pulse_glow + audioHigh * 0.4 ), near_in ); // alpha: the fade before the eye
 }

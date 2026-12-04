@@ -96,7 +96,9 @@ void main()
         float u = (z - zN) / max(zFr - zN, 1e-3);                     // across the section, stretched with it
         vec2 puv = vec2(0.5 + 0.32 * cos(a), 0.5 + 0.32 * sin(a)) * vec2(1.0, 0.6) + vec2(0.0, 0.4 * u);
         puv = fract(puv + vec2(0.37, 0.21) * mod(nN, 7.0));
-        float secOn = smoothstep(0.0, 0.6, zN) * (1.0 - smoothstep(ZF - 1.5, ZF, zFr));
+        // (from a depth of one, not 0.6, since 04.12.2026: the photo's edge of the nearest section swept past the
+        // frame's rim within a frame or two -- 51 frames of a blinking tile after the rings were blurred)
+        float secOn = smoothstep(0.1, 1.0, zN) * (1.0 - smoothstep(ZF - 1.5, ZF, zFr));
         col = mix(col, tone(imgLod(puv, 2.0), fh) * (0.35 + 0.3 * u) * exp(-0.06 * z), secOn);
     }
     float glow = 0.6 + 0.6 * clamp(audioSwell, 0.0, 1.0);

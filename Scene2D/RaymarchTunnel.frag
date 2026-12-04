@@ -34,7 +34,6 @@ uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioBeatPhase; ///< continuous beat phase -> travelling light rings
 uniform float audioBarPhase;  ///< 0..1 per bar -> gentle hue sweep
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
@@ -200,24 +199,32 @@ void main()
     // so their relationship to the wall is unchanged -- only the level moves.
     float exp_gain = clamp( 0.28 / max( 0.05, photoLevel() ), 0.28, 2.4 );
 
-    vec3 col = pic * exp_gain * fog * rib * ( 0.75 + 0.9 * audioLevel );
+    // (the level, the beat and the drums at 40 % since 04.12.2026: the whole bore went to twice its light with the
+    // level and flashed with the beat -- 12 frames of a blinking tile on the bench with the event piece)
+    vec3 col = pic * exp_gain * fog * rib * ( 0.85 + 0.3 * audioLevel );
 
     // Tempo-locked light rings racing down the bore: positioned by the
     // CONTINUOUS beat phase, so they travel smoothly and land on the beat.
     float ring = pow( 0.5 + 0.5 * cos( 2.0 * Pi * ( hit.z * 0.25 - audioBeatPhase - fly * 0.25 ) ), 12.0 );
-    vec3  ring_col = imgPalette( 0.30 * audioValence ) * exp_gain * 1.7;
-    col += min( ring_col * ring * fog * ( 0.25 + 0.75 * audioBeat ), vec3( 0.75 ) );
+    // A ring is born at the eye with every beat and runs into the bore: it comes in over its first five units --
+    // born at full light, it swept from the frame's corners to the middle within a few frames (85 frames of a
+    // blinking tile on the bench with the event piece, 04.12.2026).
+    ring *= smoothstep( 1.0, 5.0, t );
+    vec3 ring_col = imgPalette( 0.30 * audioValence ) * exp_gain * 1.7;
+    col += min( ring_col * ring * fog * ( 0.6 + 0.24 * audioBeat ), vec3( 0.75 ) );
 
     // Warm light at the end of the tunnel, breathing with the slow swell.
     float glow = exp( -2.6 * dot( uv, uv ) / ( 0.4 + fog ) );
-    col += min( imgPalette( 0.30 * audioCentroid ) * exp_gain * 1.7
+    col += min( imgPalette( 0.30 * audioValence ) * exp_gain * 1.7 // (on the centroid until 04.12.2026)
                     * glow * ( 1.0 - fog ) * ( 0.25 + 0.45 * audioSwell ),
                 vec3( 0.70 ) );
 
-    col += fog * audioBeat * 0.18;
+    col += fog * audioBeat * 0.07;
 
     // Image-driven hue variance + per-bar sweep (continuous at the wrap).
-    float himg = dot( imgPal( dot( col, vec3( 0.333 ) ) * 6.0 + fang * 2.0 ), vec3( 0.333 ) );
+    // (from the photo's brightness, not the frame's: with the frame's, every pulse of light above turned the hue of
+    // the whole frame by up to a radian -- 04.12.2026)
+    float himg = dot( imgPal( dot( pic, vec3( 0.333 ) ) * 6.0 + fang * 2.0 ), vec3( 0.333 ) );
     col = hueRot( col, ( himg - 0.5 ) * 2.0 + time * 0.04
                            + 0.35 * sin( audioBarPhase * 2.0 * Pi ) );
 

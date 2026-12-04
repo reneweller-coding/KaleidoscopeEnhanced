@@ -76,7 +76,17 @@ float terrain( vec2 uv, out float energy, out float freq )
     freq = 1.0 - abs( uv.x - 0.5 ) * 2.0;
 
     float t = spectroHead - uv.y * AgeSpan;
-    energy = texture( texSpectro, vec2( freq, fract( t ) ) ).r;
+    // Near the eye the rows are averaged over a short span of time: there a loud row is a thin spike that the
+    // perspective sweeps past the frame's upper corners within a frame or two (46 frames of a blinking tile on the
+    // bench with the event piece, 04.12.2026).  Farther on, a row is drawn as it was.  The taps reach back only:
+    // ahead of the newest row the ring holds its oldest.
+    float span = 0.012 * ( 1.0 - smoothstep( 0.0, 0.3, uv.y ) );
+    energy = ( texture( texSpectro, vec2( freq, fract( t ) ) ).r
+               + 2.0 * texture( texSpectro, vec2( freq, fract( t - span ) ) ).r
+               + 3.0 * texture( texSpectro, vec2( freq, fract( t - 2.0 * span ) ) ).r
+               + 2.0 * texture( texSpectro, vec2( freq, fract( t - 3.0 * span ) ) ).r
+               + texture( texSpectro, vec2( freq, fract( t - 4.0 * span ) ) ).r )
+             / 9.0;
 
     // Fade the very oldest rows out, and fade in while the ring is still
     // filling, so a fresh start rises out of a flat plain instead of showing a

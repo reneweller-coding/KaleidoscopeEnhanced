@@ -18,7 +18,7 @@
  */
 out vec4 fragColor; ///< The pixel's colour (output).
 
-in vec4  vCol;    ///< Colour (from the vertex stage).
+in vec4  vCol;    ///< Colour (from the vertex stage); alpha: the ribbon's fade before the eye.
 in float vSide;   ///< Which side of a strip (from the vertex stage).
 in float vLength; ///< Length (from the vertex stage).
 
@@ -36,6 +36,7 @@ void main()
     float edge = smoothstep( 0.7, 0.98, abs( vSide ) );
     vec3  col = mix( vCol.rgb * 0.55, photo * 1.35, 0.65 );
     col += edge * vCol.rgb * 1.7;
+    col *= vCol.a; // the ribbon comes in before the eye, photo and all (04.12.2026)
 
     // Catalogue review: soft-knee exposure — hot audio compresses
     // instead of clipping the whole frame to white.
