@@ -176,14 +176,20 @@ vec3 facadeLight( vec3 hp, vec3 cell, float hm, float tt, float neo, float cell_
     float window_x = floor( hp.x * 3.0 + hp.z * 3.0 );
     float win_rand = hash21( vec2( window_x, floor_level ) + cell.xy );
     float win_grid = step( 0.25, fract( hp.y * 3.0 ) ) * step( 0.25, fract( ( hp.x + hp.z ) * 3.0 ) );
+    // Within 4 units of the eye the windows fade to their mean (since the evening of 04.12.2026): a near facade passes
+    // several of its windows a frame, each another colour, and they blinked in the frame's side tiles -- 12 tile frames
+    // in 22 s on the catalogue bench with the event piece.
+    float near_w = smoothstep( 1.5, 4.0, dist );
     if ( win_rand > 0.45 && win_grid > 0.5 )
     {
         vec3 win_col = ( win_rand > 0.8 )   ? vec3( 1.0, 0.9, 0.3 )
                        : ( win_rand > 0.6 ) ? vec3( 0.1, 0.9, 1.0 )
                                             : vec3( 1.0, 0.2, 0.7 );
         // (0.8 + 0.6 * audioHigh until 04.12.2026: every lit window of the city at 75 % on a fast band)
-        b_base += win_col * ( 0.85 + 0.3 * audioHigh ) * neo;
+        b_base += win_col * ( 0.85 + 0.3 * audioHigh ) * neo * near_w;
     }
+    // what the near windows add on the mean: about a third of the facade lit, in the three colours' mean
+    b_base += vec3( 0.7, 0.67, 0.67 ) * 0.33 * ( 0.85 + 0.3 * audioHigh ) * neo * ( 1.0 - near_w );
     // Building edge neon trim
     vec2  cell_xz = mod( hp.xz + cell_w * 0.5, cell_w ) - cell_w * 0.5;
     float edge_glow = smoothstep( 0.08, 0.0, abs( abs( cell_xz.x ) - cell_w * 0.18 ) )
