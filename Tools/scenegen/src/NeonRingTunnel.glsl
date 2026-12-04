@@ -52,9 +52,17 @@ void main()
         // carried the sample across the threshold (the calm bench, 03.12.2026; TextureSpillBloom had the same).
         vec3 nc = mix(hsv2rgb(vec3(fract(hueP * 0.159 + ri * 0.13), 0.85, 1.0)),
                       hsv2rgb(vec3(fract(hue_of(ph) + ri * 0.13), 0.85, 1.0)), smoothstep(0.12, 0.28, satOf(ph)));
-        float flare = 1.0 + 1.2 * kick * exp(-pow((u - (ri + 0.5) * sp) * 3.0, 2.0));
-        col += mix(nc, vec3(1.0), 0.5) * exp(-ds * ds / (w * w)) * 1.4 * flare * fade;
-        col += nc * exp(-ds / (w * 5.0)) * 0.35 * (0.6 + 0.8 * swell) * flare * fade;
+        // (the kick's flare at 40 % since 04.12.2026, 1.2 until then)
+        float flare = 1.0 + 0.4 * kick * exp(-pow((u - (ri + 0.5) * sp) * 3.0, 2.0));
+        // A ring sweeps outward at r^2 v / throat (v ~ 1 depth unit a second with the flight): in the corners some 65
+        // pixels a frame of 1/30 s at 360 lines, against its width of four or five -- there it was in one frame and gone
+        // in the next (21 tile frames in the corners on the catalogue bench with the event piece, 04.12.2026).  It is
+        // drawn as wide as half its path in a frame and as much dimmer: a streak where it is fast, unchanged where not.
+        float m = 0.5 * r * r / (throat * 30.0);
+        float wc = sqrt(w * w + m * m);
+        float wh = sqrt(25.0 * w * w + m * m);
+        col += mix(nc, vec3(1.0), 0.5) * exp(-ds * ds / (wc * wc)) * (w / wc) * 1.4 * flare * fade;
+        col += nc * exp(-ds / wh) * (5.0 * w / wh) * 0.35 * (0.6 + 0.8 * swell) * flare * fade;
         // the wet wall between the rings catches their light
         col += nc * exp(-abs(du) / sp * 2.0) * 0.05 * (0.5 + 0.8 * swell) * fade;
     }

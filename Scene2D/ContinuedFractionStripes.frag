@@ -92,15 +92,17 @@ void finish( vec3 col )
 
 /**  The Gauss map iterated: the renormalised coordinate after some digits.
  *
- * @param x  The coordinate in 0..1. (in)
- * @param n  The number of digits. (in)
+ * @param x     The coordinate in 0..1. (in)
+ * @param n     The number of digits. (in)
+ * @param dens  How fast the result runs with x: |d result / d x|, the stripes per unit of x. (out)
  *
  * @return
  *   The coordinate (x after n steps) in x, the product of the digits in y.
  **/
-vec2 gaussIter( float x, int n )
+vec2 gaussIter( float x, int n, out float dens )
 {
     float id = 0.0;
+    dens = 1.0;
     for ( int i = 0; i < 9; ++i )
     {
         if ( i >= n )
@@ -109,6 +111,7 @@ vec2 gaussIter( float x, int n )
         float a = floor( inv );
         id = fract( id * 0.618 + a * 0.317 );
         x = inv - a;
+        dens = min( dens * inv * inv, 1e8 );
     }
     return vec2( x, id );
 }
@@ -117,15 +120,32 @@ void main()
 {
     vec2  p = screenP();
     float asp = resolution.x / resolution.y;
-    float X = p.x / asp + 0.5 + 0.01 * audioAdvance + 0.003 * sceneTime;
-    X = clamp( 1.0 - abs( fract( X * 0.5 ) * 2.0 - 1.0 ), 0.0005, 0.9995 );
+    float X0 = p.x / asp + 0.5 + 0.01 * audioAdvance + 0.003 * sceneTime;
     float rows = 5.0 + 3.0 * ( 0.4 + 0.6 * clamp( rowP, 0.0, 1.0 ) ) + 2.0 * clamp( audioSwell, 0.0, 1.0 );
     float yy = ( 0.5 - p.y ) * rows;
     int   dig = 1 + min( int( floor( yy ) ), 4 );
     float fr = fract( yy );
-    vec2  gi = gaussIter( X, dig );
-    vec2  uv = vec2( 0.1 + 0.8 * gi.x, p.y * 0.8 + 0.5 );
-    vec3  c = imgLod( uv, 0.9 + 0.5 * float( dig ) );
+    // Deeper rows pack the stripes ever tighter (toward every rational point without end), and each stripe holds the
+    // whole photo row.  The photo is read at the mip of that squeeze, the pixel takes four samples along x, and
+    // stripes finer than the samples give way to the photo row itself, softly, drifting with the stripes (since
+    // 04.12.2026: at a fixed mip, a stripe a few pixels wide sampled 0.8 of the photo's width at random, and the drift
+    // made it a new pattern every frame -- shimmer 1.09 on the catalogue bench with the event piece; the row's mean in
+    // their place left the deep rows still).
+    float tw = float( textureSize( tex0, 0 ).x );
+    float step_x = 0.25 / resolution.x;
+    float vy = p.y * 0.8 + 0.5;
+    vec3  c = vec3( 0.0 );
+    for ( int s = 0; s < 4; ++s )
+    {
+        float X = X0 + ( float( s ) - 1.5 ) * step_x;
+        X = clamp( 1.0 - abs( fract( X * 0.5 ) * 2.0 - 1.0 ), 0.0005, 0.9995 );
+        float dens;
+        vec2  gi = gaussIter( X, dig, dens );
+        float lod = max( 0.9 + 0.5 * float( dig ), log2( max( 0.8 * dens * step_x * tw, 1.0 ) ) );
+        vec3  cs = imgLod( vec2( 0.1 + 0.8 * gi.x, vy ), lod ) * ( 0.7 + 0.45 * gi.y );
+        c += mix( cs, imgLod( vec2( 0.1 + 0.8 * X, vy ), 4.0 ) * 0.925, smoothstep( 0.25, 1.0, dens * step_x ) );
+    }
+    c *= 0.25;
     float joint = smoothstep( 0.0, 0.06, fr ) * smoothstep( 1.0, 0.94, fr );
-    finish( c * ( 0.7 + 0.45 * gi.y ) * ( 0.6 + 0.4 * joint ) * 1.1 );
+    finish( c * ( 0.6 + 0.4 * joint ) * 1.1 );
 }

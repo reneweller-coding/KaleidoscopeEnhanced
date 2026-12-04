@@ -1,14 +1,14 @@
 //@doc
  * @brief PETRIFIED RING SLICE: a slice through a petrified tree trunk: annual rings, each a little irregular, coloured by the photo -- the pale early wood and the dark late wood of every year -- with cracks running out from the
- * heart and minerals that have grown into the gaps as small bright crystals.  The density of the rings follows the spectral spread; the heart drifts slowly with the music, so that the rings are never quite the same.
+ * heart and minerals that have grown into the gaps as small bright crystals.  The density of the rings follows the swell; the heart drifts slowly with the music, so that the rings are never quite the same.
  *
  * Audio Reactivity (structure, not only light):
- *   audioSpread     -> the density of the rings
+ *   audioSwell      -> the density of the rings
  *   audioAdvance    -> the heart drifts (integrated)
  *
  * Knobs: crackP (how many cracks), hueP.
 //@params crackP
-//@audio audioSpread
+//@audio audioSwell
 //@body
 void main()
 {
@@ -17,7 +17,10 @@ void main()
     vec2 d = p - c0;
     float r = length(d), a = atan(d.y, d.x);
     float irr = 1.0 + 0.1 * fbm(vec2(cos(a), sin(a)) * 1.5 + 3.0) + 0.04 * sin(3.0 * a + r * 4.0);
-    float N = (12.0 + 18.0 * clamp(audioSpread, 0.0, 1.0));
+    // the density of the rings on the swell (since 04.12.2026, the spread until then: the whole slice is its rings, and
+    // the spread's smoothing starts at its full pace in one frame -- the outer rings, which move r times as fast, stood
+    // on the catalogue bench as a jump of 5.2; whole-frame geometry follows the swell and the slow bands, V7d)
+    float N = (12.0 + 18.0 * clamp(audioSwell, 0.0, 1.0));
     float s = r * irr * N;
     float yr = floor(s), f = fract(s);
     float early = smoothstep(0.0, 0.6, f) * smoothstep(1.0, 0.7, f);

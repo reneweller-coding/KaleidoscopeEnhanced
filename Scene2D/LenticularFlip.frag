@@ -15,9 +15,9 @@
  *  Audio Reactivity:
  *    audioSwell   -> viewing angle (slow)
  *    sceneAdvance -> angle drift and the wave across the sheet (continuous)
- *    audioKick    -> the ribs catch a highlight (light)
- *    audioHigh    -> rainbow fringe (light/colour)
- *    audioLevel   -> brightness
+ *    audioKick    -> the ribs catch a highlight (light, at most 40 %)
+ *    audioHighSlow-> rainbow fringe (light/colour)
+ *    audioSwell   -> brightness
  *
  *  A holographic foil over the print throws rainbow bands and winking
  *  glitter that sweep with the same viewing angle.
@@ -42,8 +42,7 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioHigh;      ///< High band level, 0..1.
-uniform float audioLevel;     ///< Overall loudness, 0..1.
+uniform float audioHighSlow;  ///< The high band over about a second, 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
 
@@ -159,20 +158,24 @@ void main()
         float spark = smoothstep( 0.16, 0.0, length( gf - gc ) ) * step( 0.7, h ) * wink;
         col += ( holo * 0.6 + 0.6 ) * spark * 0.9;
     }
-    // Rainbow fringe at the flip (dispersion), stronger with the treble.
+    // Rainbow fringe at the flip (dispersion), stronger with the treble -- the treble over a second (since
+    // 04.12.2026: the raw band lit every fringe of the sheet by up to 440 % with the hats).
     float fr = exp( -abs( seen - 0.5 ) * 8.0 );
-    float hi = clamp( audioHigh * 2.0, 0.0, 1.0 );
+    float hi = clamp( audioHighSlow * 2.0, 0.0, 1.0 );
     vec3  rainbow = 0.5 + 0.5 * cos( 6.2831853 * ( seen * 2.0 + vec3( 0.0, 0.33, 0.66 ) ) );
     col += rainbow * fr * ( 0.08 + 0.35 * hi );
     // The ribs: a highlight where the lens surface faces the light; the
-    // kick brightens it.
+    // kick brightens it by at most 40 % (since 04.12.2026: 0.35 on a base of 0.06 lit all the sheet's ribs six-fold
+    // on a kick).
     float rib = pow( 1.0 - abs( within ) * 2.0, 6.0 );
-    col += imgPalette( hue * 0.159 + 0.9 ) * rib * ( 0.06 + 0.35 * audioKick );
+    col += imgPalette( hue * 0.159 + 0.9 ) * rib * ( 0.15 + 0.06 * audioKick );
     // Slight darkening at the rib edges (the lens seam).
     col *= 0.85 + 0.15 * ( 1.0 - pow( abs( within ) * 2.0, 8.0 ) );
     // Sheet vignette.
     col *= 0.7 + 0.3 * ( 1.0 - length( p ) * 0.6 );
-    col *= 0.75 + 0.5 * audioLevel;
+    // the sheet's light on the swell (since 04.12.2026, the raw level until then: up to 67 % of the whole frame,
+    // which a break and the slam-back after it put on the catalogue bench as two jumps a second apart)
+    col *= 0.75 + 0.5 * clamp( audioSwell, 0.0, 1.0 );
 
     vec3 cat_tone = max( col, 0.0 );
     cat_tone /= 1.0 + 0.35 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );
