@@ -54,10 +54,17 @@ void main()
     // Sized for 1080p and scaled to the render size (17.10.2026): in pixels alone, the sprites covered 2.25 times
     // the picture at 720p -- where the adaptive resolution goes when the GPU is busy -- and ran into a flat sheet.
     PointScale = resolution.y > 0.0 ? resolution.y / 1080.0 : 1.0;
-    float id = float( gl_VertexID );
-    float seed = hash11( id );
-    float seed2 = hash11( id + 1000.0 );
-    float seed3 = hash11( id + 2000.0 );
+    // Each track is six dots along the way it went in the last frame of 1/30 s, the newest first: a track that
+    // moves is a streak whose end joins the next frame's start (since 04.12.2026, one dot a track until then -- on
+    // the catalogue bench the dots were a pixel and a half wide and flew 50 to 80 pixels a frame along their
+    // helices, each frame a new scatter of sparks: shimmer 1.01-1.02).  10 000 tracks of six dots, the light of the
+    // 60 000 single dots before.
+    const float TRAIL = 6.0;
+    float       id = floor( float( gl_VertexID ) / TRAIL );
+    float       tm = time - ( float( gl_VertexID ) - id * TRAIL ) / ( TRAIL - 1.0 ) / 30.0;
+    float       seed = hash11( id );
+    float       seed2 = hash11( id + 1000.0 );
+    float       seed3 = hash11( id + 2000.0 );
 
     // Continuous collision stream: the phase spread over the FULL cycle
     // matters — with a shared phase (the old seed * 0.1) every particle flew
@@ -65,7 +72,8 @@ void main()
     // cycle.  Fully spread, tracks of every age coexist: a bright vertex,
     // helical arcs mid-flight, fading ends.  Kick gain on the speed is
     // moderate for the same reason (x1.5 blew everything off-screen).
-    float t_collision = fract( time * 0.8 + audioAdvance * 0.3 + seed );
+    // (a cycle of four seconds and the music's push at 0.1 since 04.12.2026, 0.8 and 0.3 until then)
+    float t_collision = fract( tm * 0.25 + audioAdvance * 0.1 + seed );
     float burst_speed = ( 2.0 + 3.0 * seed2 ) * ( 1.0 + audioSwell * 0.5 );
 
     // Initial ejection direction (isotropic spherical spray)
@@ -75,7 +83,8 @@ void main()
 
     // Magnetic solenoid field curvature: helical Lorentz force trajectory
     float charge = ( seed > 0.5 ) ? 1.0 : -1.0;
-    float b_field = ( 1.5 + audioBassSlow * 2.0 ) * charge;
+    // (0.6 + 0.8 bass since 04.12.2026, 1.5 + 2.0 until then: up to 15 radians a second round the helix)
+    float b_field = ( 0.6 + audioBassSlow * 0.8 ) * charge;
 
     float r = t_collision * burst_speed;
     float helix_angle = phi + r * b_field;

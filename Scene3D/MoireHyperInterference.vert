@@ -117,11 +117,24 @@ void main()
     vec2 p1 = vec2( cos( a1 ) * x - sin( a1 ) * z, sin( a1 ) * x + cos( a1 ) * z ) * frq;
     vec2 p2 = vec2( cos( a2 ) * x - sin( a2 ) * z, sin( a2 ) * x + cos( a2 ) * z ) * ( frq * 1.05 );
 
-    float g1 = sin( p1.x * 6.0 ) * sin( p1.y * 6.0 );
-    float g2 = sin( p2.x * 6.0 ) * sin( p2.y * 6.0 );
-
-    // Moiré superlattice beat frequency
-    float moire = g1 * g2;
+    // Moiré superlattice beat frequency: the product of the two gratings,
+    //   sin a1 sin b1 sin a2 sin b2 = 1/4 ( cos( a1 - a2 ) - cos( a1 + a2 ) ) ( cos( b1 - b2 ) - cos( b1 + b2 ) ),
+    // written out so that each term can fade where the mesh cannot carry it: on the 220 x 120 grid over 20 units the
+    // sum terms turn some 2 radians a vertex at freqP 1 and 4 at freqP 2, and as the gratings turned they aliased into
+    // facets that lit and went from frame to frame -- most where the near grid is large on screen (48 tile frames in
+    // the bottom corners on the catalogue bench with the event piece, 04.12.2026).  The difference terms -- the beat,
+    // the superlattice the scene is about -- are slow while the gratings are near parallel and as fast as the sums
+    // when they stand across each other; they fade by their own frequency.  Each grating's phase runs at 6 freqP along
+    // its own axis: the terms run at 6 freqP | u1 -+ 1.05 u2 |, 1/6 of a unit a vertex along the 120 lines.  The field
+    // is 1.6 times the product, the depth and light the aliased product had on average.
+    float a1s = p1.x * 6.0, b1s = p1.y * 6.0, a2s = p2.x * 6.0, b2s = p2.y * 6.0;
+    float c12 = cos( a1 - a2 );
+    float f_dif = 6.0 * frq * sqrt( max( 2.1025 - 2.1 * c12, 0.0 ) ) * ( 20.0 / 120.0 );
+    float f_sum = 6.0 * frq * sqrt( 2.1025 + 2.1 * c12 ) * ( 20.0 / 120.0 );
+    float dif_k = 1.0 - smoothstep( 0.8, 1.6, f_dif );
+    float sum_k = 1.0 - smoothstep( 0.8, 1.6, f_sum );
+    float moire = 0.4 * ( dif_k * cos( a1s - a2s ) - sum_k * cos( a1s + a2s ) )
+                  * ( dif_k * cos( b1s - b2s ) - sum_k * cos( b1s + b2s ) );
     // (03.12.2026: the frame follows the slow swell, V7d)
     float y = moire * 1.8 * dpt * ( 1.0 + 0.3 * audioBassSlow );
     // (03.12.2026: the frame follows the slow swell, V7d)
@@ -150,5 +163,5 @@ void main()
         if ( hue > 0.001 )
             col = hueRot( col, hue );
 
-    vCol = vec4( col * ( 0.8 + 0.6 * audioHigh ), 1.0 );
+    vCol = vec4( col * ( 0.8 + 0.32 * audioHigh ), 1.0 ); // (the treble at 40 % since 04.12.2026, 0.6 until then)
 }

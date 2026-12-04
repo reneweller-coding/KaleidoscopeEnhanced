@@ -18,6 +18,7 @@ out vec4 fragColor; ///< The pixel's colour (output).
 in vec3 vWorld; ///< World position (from the vertex stage).
 in vec2 vUV;    ///< Texture coordinate 0..1 over the screen (from the vertex stage).
 in vec4 vCol;   ///< Colour (from the vertex stage).
+in vec2 vSlide; ///< How far the grid slides under the pixel in a frame of 1/30 s, in cells (from the vertex stage).
 
 uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
@@ -37,6 +38,8 @@ void main()
     vec2 grid_d = abs( fract( grid_g ) - 0.5 );
     vec2 grid_lines = clamp( ( 0.05 + 0.5 * grid_fw - grid_d ) / grid_fw, 0.0, 1.0 );
     grid_lines = mix( grid_lines, vec2( 0.1 ), smoothstep( 0.2, 0.5, grid_fw ) );
+    // and their mean where they slide more than an eighth of a cell in a frame (since 04.12.2026, see vSlide)
+    grid_lines = mix( grid_lines, vec2( 0.1 ), smoothstep( vec2( 0.12 ), vec2( 0.25 ), vSlide ) );
     float grid_glow = max( grid_lines.x, grid_lines.y );
 
     // Sample texture projected onto the whirlpool

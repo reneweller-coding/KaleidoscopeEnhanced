@@ -1185,6 +1185,41 @@ Nachtrag 04.12.2026 nachmittags (die Kachel-Liste, docs/engine-internals.md (96)
 - **Die Modulation laesst `stateStep()` in Ruhe** (Revision 12): Numerik-Konstanten einer Simulation (CFL-Grenzen,
   Laplace-Gewichte) sind kein Stilmittel; ebenso mod()-Perioden und Faktoren eines atan()-Winkels.
 
+Nachtrag 04.12.2026 spaet abends (der Katalog EventsFull4 und seine Befunde):
+
+- **Die Bank rendert 640 x 360 mit 30 Bildern/s.** Was dort unter einem Pixel liegt oder mehr als ein Achtel seiner
+  Periode je Bild wandert, misst sie als Schimmer -- auch wenn es bei 1080p/60 noch ruhig aussaehe. Ein periodisches
+  Muster, das je Bild delta Perioden zieht, hat das Verhaeltnis d2/d1 = 2 |cos( pi delta )|: bei 0.32 Perioden schon
+  1.08. Massstab ist deshalb immer `resolution` und eine Bilddauer von 1/30 s.
+- **Ein chaotischer Orbit ist je Bild ein neuer Wurf.** Logistische Abbildung (FeigenbaumCascadeLines, LogisticVeils):
+  jeder Punkt fuehrt seine Empfindlichkeit dx/dr mit (`dx = x ( 1 - x ) + r ( 1 - 2x ) dx`, auf 1e8 begrenzt);
+  wo sie waechst, faellt der Punkt weg und das Band erscheint als sein Mittel (gleichmaessiger Schleier zwischen r/4
+  und f( r/4 )) mit den Bildern des kritischen Punkts f^n( 1/2 ) als Adern, solange die glatt in r sind. Mehr Punkte
+  oder mehr Weichzeichnung helfen nicht.
+- **Iterierte Abbildungen mit Foto je Streifen** (ContinuedFractionStripes): die Ableitung mitfuehren, die Mip-Stufe
+  aus ihr rechnen, mehrfach je Pixel abtasten, Streifen unter der Abtastweite durch ein ruhiges, mitlaufendes Bild
+  ersetzen -- nicht durch einen flachen Mittelwert, sonst steht die halbe Flaeche still.
+- **Duenne Linien im Raymarch nicht abtasten, sondern ausrechnen.** HyperlaneJunction sah seine Bahnen nur an dem
+  einen Punkt, wo der Strahl die Zelle betrat: jede Bahn war gepunktet, und der Flug streute die Punkte je Bild neu.
+  Je Zelle die naechste Annaeherung des Strahlstuecks an jede Linie rechnen; Linien unter 1.5 Pixeln so breit und
+  entsprechend dunkler zeichnen. Danach zaehlt jede Linie in Reichweite: Nebel und Verstaerkung neu einstellen (die
+  Summe ueber 40 Einheiten hob die Leere auf das Dreifache).
+- **Ein Muster, das mit der Bewegung zieht, braucht eine zeitliche Grenze, nicht nur eine raeumliche.** Strick quer
+  zum Flug (LycraSleeveTunnel, `sin( Y * 220 )`), Gitterlinien auf einem drehenden Netz (PlasmaVortexGrid), Lamellen
+  aus ueberlappenden Karten (HolographicLaserDiffractionGrid), Pulskaemme auf Bahnen in Flugrichtung: je Bild
+  gezogene Perioden ausrechnen und darueber zum Mittel blenden, verwischen oder langsamer machen. Der Vertex-Stage
+  kann seine eigene Bildschirmbewegung bestimmen: dieselbe Positionsfunktion eine Bilddauer frueher und eine Zelle
+  daneben auswerten, die Verschiebung durch die Jacobi-Matrix teilen (`vSlide` in PlasmaVortexGrid.vert).
+- **Produkte von Gittern auf einem Netz:** in Summen- und Differenzterme zerlegen
+  (`sin a sin b = ( cos( a - b ) - cos( a + b ) ) / 2`) und jeden Term nach seiner eigenen Frequenz je Vertex
+  ausblenden (MoireHyperInterference) -- die Differenz ist nur langsam, solange die Gitter fast parallel stehen.
+- **Ringe, die nach aussen laufen, sind am Rand schnell** (r^2 v / Kehle): als Streifen so breit wie ihr halber Weg
+  je Bild und entsprechend dunkler (NeonRingTunnel).
+- **Der rohe Pegel auf dem ganzen Bild** (`col *= 0.75 + 0.5 * audioLevel`) macht aus jeder Pause mit Wiedereinsatz
+  zwei Spruenge: Helligkeit des ganzen Bildes auf `audioSwell`.
+- **`audioSpread`, `audioRoughness` & Co. sind nur einpolig geglaettet**: ihre Steigung springt, wenn der Rohwert
+  springt. Geometrie des ganzen Bildes auf Swell und die langsamen Baender (V7d), nicht auf sie (PetrifiedRingSlice).
+
 ### V8 — Registrierung
 
 Jeder Shader braucht einen Eintrag in `Presets/Komplett.xml` (die
