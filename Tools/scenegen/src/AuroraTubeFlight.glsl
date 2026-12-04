@@ -34,7 +34,9 @@ vec3 melodyFrame(int hi, float ph)
         s2 += w * m * m;
         n += w;
     }
-    float mean = n > 0.01 ? s / n : 0.5;
+    // (eased in with the weight of the notes heard: switched at a weight of 0.01 the mean went from 0.5 to the first
+    // note after a pause in one frame -- 04.12.2026)
+    float mean = mix(0.5, s / max(n, 1e-4), smoothstep(0.0, 0.5, n));
     // The trust grows with the weight of the notes in the window: when the first note came after a pause, the mean
     // went from 0.5 to that note and the spread from its floor to the note's distance in one frame, and every
     // curtain swung to the other side of the tube -- two jumps on the catalogue bench with the event piece
@@ -54,7 +56,11 @@ vec3 melodyFrame(int hi, float ph)
  **/
 float melodyAt(float age, int hi, float ph, vec3 mf)
 {
-    float k = clamp(age - ph, 0.0, 93.99);
+    // One sample behind the newest (age + 1 - ph): read at its true age, the newest sample stood in the picture at
+    // full the frame it arrived -- where a note began or changed, the curtains nearest the eye leapt, every 80 ms
+    // anew (three jumps in 77 s on the bench with the event piece, 04.12.2026).  Shifted by one sample the value
+    // glides: at the arrival every sample moves up by one and the reading stays where it was.
+    float k = clamp(max(age, 0.0) + 1.0 - ph, 0.0, 93.99);
     int k0 = int(floor(k));
     float m0 = audioMelody[(hi + 95 - k0) % 96], m1 = audioMelody[(hi + 94 - k0) % 96];
     float r0 = m0 > 0.001 ? (m0 - mf.x) / (2.0 * mf.y) : 0.0, r1 = m1 > 0.001 ? (m1 - mf.x) / (2.0 * mf.y) : 0.0;

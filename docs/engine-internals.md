@@ -15890,3 +15890,13 @@ written beside the pass for the length of the check): alone they cannot compile,
 reported two errors that were none.  Not found: ChainLab2D's runs 69 and 70 blink in a tile (47 and 48 frames) -- a
 strongly magnified region of the photo whose content races; the two A classes of those runs (tSqrtSheet,
 tGammaPoles) are smooth in time themselves.
+
+**The newest melody sample at the eye.**  AuroraTubeFlight, clean in its 22-s windows, kept three jumps in 77 s --
+the moments every overlay and every transition run shared.  Its curtains read the melody's ring at the sample's true
+age, so the newest sample stood in the picture at full the frame it arrived (every 80 ms), and where a note began or
+changed the curtains nearest the eye leapt.  Read one sample behind (`age + 1 - phase`), the value glides: at an
+arrival every sample moves up by one and the reading stays where it was.  The same in TextureRibbonCloud; and the
+melody's mean, switched from 0.5 to the notes' mean at a weight of 0.01, eases in with the weight now in the five
+scenes that measure the melody against it (ArpeggioSpiralSteps, AuroraTubeFlight, LightScoreFlythrough,
+LumiaWilfred, TextureRibbonCloud).  Each of the five for 77 s under the neutral overlay: no jump, no flicker, no
+tile.

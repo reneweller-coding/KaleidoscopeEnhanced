@@ -302,7 +302,9 @@ vec2 melodyFrame( int hi, float ph )
         s2 += w * m * m;
         n += w;
     }
-    float mean = n > 0.01 ? s / n : 0.5;
+    // (eased in with the weight of the notes heard: switched at a weight of 0.01 the mean went from 0.5 to the first
+    // note after a pause in one frame -- 04.12.2026)
+    float mean = mix( 0.5, s / max( n, 1e-4 ), smoothstep( 0.0, 0.5, n ) );
     return vec2( mean, max( sqrt( max( s2 / max( n, 0.01 ) - mean * mean, 0.0 ) ), 0.03 ) );
 }
 

@@ -216,7 +216,9 @@ float melodyMean( int hi, float ph )
         s += w * m;
         n += w;
     }
-    return n > 0.01 ? s / n : 0.5;
+    // (eased in with the weight of the notes heard: switched at a weight of 0.01 the mean went from 0.5 to the first
+    // note after a pause in one frame -- 04.12.2026)
+    return mix( 0.5, s / max( n, 1e-4 ), smoothstep( 0.0, 0.5, n ) );
 }
 
 /** Entry point of this shader stage (the file description says what it draws). */

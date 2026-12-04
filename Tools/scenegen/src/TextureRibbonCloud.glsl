@@ -35,7 +35,9 @@ vec2 melodyFrame(int hi, float ph)
         s2 += w * m * m;
         n += w;
     }
-    float mean = n > 0.01 ? s / n : 0.5;
+    // (eased in with the weight of the notes heard: switched at a weight of 0.01 the mean went from 0.5 to the first
+    // note after a pause in one frame -- 04.12.2026)
+    float mean = mix(0.5, s / max(n, 1e-4), smoothstep(0.0, 0.5, n));
     return vec2(mean, max(sqrt(max(s2 / max(n, 0.01) - mean * mean, 0.0)), 0.03));
 }
 
@@ -53,7 +55,9 @@ float melodyAt(float age, int hi, float ph, vec2 mf)
 {
     float acc = 0.0;
     for (int t = -2; t <= 2; ++t) {
-        float k = clamp(age - ph + 1.5 * float(t), 0.0, 93.99);
+        // (one sample behind the newest, age + 1 - ph: read at its true age the newest sample stood in the picture at
+        // full the frame it arrived -- AuroraTubeFlight on the bench with the event piece, 04.12.2026)
+        float k = clamp(max(age + 1.5 * float(t), 0.0) + 1.0 - ph, 0.0, 93.99);
         int k0 = int(floor(k));
         float m0 = audioMelody[(hi + 95 - k0) % 96], m1 = audioMelody[(hi + 94 - k0) % 96];
         float r0 = m0 > 0.001 ? (m0 - mf.x) / (2.0 * mf.y) : 0.0, r1 = m1 > 0.001 ? (m1 - mf.x) / (2.0 * mf.y) : 0.0;
