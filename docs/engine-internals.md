@@ -16182,3 +16182,16 @@ PulsarJet turned its whole system at 10 rad a second and scrolled the jets' grai
 the photo over: their amplitude falls as 1 / (1 + 0.5 k) (shimmer 1.05 -> 1.11; its tile frames in that window, a fan
 of fine lines, not solved).  HyperlaneJunction's crests at a fifth of their pace and DysonSphereCore's near panels
 shrinking instead of popping out left their shimmer measure as it was (1.05, 1.08): its cause there is elsewhere.
+
+**Later the same evening.**  SpectrumFilter's jump was the photo the simulations read: `photoForSims()` handed out the
+slot itself while one photo was on screen and the screen-sized cross-fade during a fade, two sources filtered
+differently, and the FFT amplifies its bands up to 7.5 times (shown alone, the photo was smooth and the FFT's source
+luminance jumped at the end of every photo fade).  The cross-fade is drawn every frame now: 0 jumps in its chunk.
+CyborgHiveShip's laser band (0.08 wide at 5 units a second) at 2 units a second and 0.12 wide: 13 tile frames -> 5;
+WaterJetArchway's nearest arches fade between depths 1.4 and 0.5: 13 -> 3; CubeWave's towers on 8 times the slowed
+band (14): 13 -> 3; DuffingBasinPhotoMap's damping on the slowed treble (the spectral rolloff reshaped the fractal
+basins of the whole frame): 2 jumps -> 0; CyanotypeSunPrint's exposure edge at least 0.15 wide and its front's gloss
+within 40 %: on the transition bench 2 flat and 15 tile frames -> 0 and 0, RisographDrumOffset 0 there as well.
+ChainLab2D's runs 69 and 70 (the edges' kick at 40 % since the afternoon): 47 and 48 tile frames -> 26 and 11 in their
+chunk -- a magnified part of the photo still races near the singularities of their first stage.  The rest of the
+shimmer band (1.0 .. 1.2) and the single jumps of about 5 at the edges of a window stand as listed above.
