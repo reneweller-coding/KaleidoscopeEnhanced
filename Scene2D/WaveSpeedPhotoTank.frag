@@ -50,7 +50,7 @@ uniform float audioSectionAge;  ///< Seconds since the current song section bega
 
 uniform float depthP; ///< Depth knob, 0..1.
 uniform float hueP;   ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
-// @state 320 180 240 32
+// @state 320 180 120 32
 uniform sampler2D texState;     ///< The scene's own field from the last step (EffectShader::stepState).
 uniform int       statePass;    ///< 1 while the scene computes its next state, 0 while it draws the frame.
 uniform float     stateFrame;   ///< Steps of the scene's own field since the activation (0: seed it).
@@ -206,8 +206,14 @@ vec4 stateStep()
     vec4  c = stAt( ip );
     float lap = stAt( ip + ivec2( 1, 0 ) ).r + stAt( ip - ivec2( 1, 0 ) ).r + stAt( ip + ivec2( 0, 1 ) ).r
                 + stAt( ip - ivec2( 0, 1 ) ).r - 4.0 * c.r;
-    float l = luma( imgLod( photoUV( vec2( ip ) + 0.5 ), 2.0 ) );
-    float c2 = 0.45 * ( 0.12 + 0.88 * pow( l, 0.5 + 1.5 * clamp( depthP, 0.0, 1.0 ) ) );
+    // (the speed from a broader mip and at most 0.3 since 04.12.2026, 0.45 and mip 2 until then: the photo's sharp
+    // lines set sharp jumps of the speed, which scatter the waves into the grid's finest modes, and at 0.45 those turn
+    // by some 140 degrees a step -- nearly a new sign every frame, the refracted photo jumping to and fro along every
+    // crack: the shimmer measure 0.84 on the catalogue bench; at 0.3 they turn by some 100 degrees.  And 120 steps a
+    // second, not 240: the sources swing at 0.03 .. 0.05 of a turn a step, at 240 steps 7 to 12 Hz -- the ripples
+    // themselves flickered)
+    float l = luma( imgLod( photoUV( vec2( ip ) + 0.5 ), 3.0 ) );
+    float c2 = 0.3 * ( 0.12 + 0.88 * pow( l, 0.5 + 1.5 * clamp( depthP, 0.0, 1.0 ) ) );
     float un = 2.0 * c.r - c.g + c2 * lap;
     vec2  q = ( vec2( ip ) + 0.5 ) / stateRes;
     float edge = min( min( q.x, 1.0 - q.x ), min( q.y, 1.0 - q.y ) );

@@ -101,8 +101,14 @@ void main()
     vec3 tone = imgPalette(rot * 0.25 + 0.03 * audioPhase);
     vec2 f = abs(fract(cc) - 0.5);
     float bevel = 1.0 - 0.3 * smoothstep(0.32, 0.5, max(f.x, f.y));
-    vec3 col = c.b > 0.5 ? mix(photo, tone, 0.4) * (0.5 + 0.2 * rot) * bevel : imgLod(uv, 2.0) * 0.16;
-    col += mix(tone, vec3(1.0), 0.5) * s.a * 0.35 * (0.6 + clamp(audioKick, 0.0, 1.0));
+    // where chips still pass, a cell's rotor turns dozens of times a frame (960 steps a second) and its cut of the
+    // photo with it: such cells show the calm mean of the rotor colours instead (since 04.12.2026: they were a new
+    // pattern every frame -- the shimmer measure 1.07 on the catalogue bench); the frozen rotors keep their mandala
+    vec3 settled = mix(photo, tone, 0.4) * (0.5 + 0.2 * rot);
+    vec3 calm = mix(imgLod(uv, 1.5), imgPalette(0.375 + 0.03 * audioPhase), 0.4) * 0.8;
+    vec3 col = c.b > 0.5 ? mix(settled, calm, smoothstep(0.05, 0.4, s.a)) * bevel : imgLod(uv, 2.0) * 0.16;
+    // (the busy cells' kick at 40 % since 04.12.2026: 0.6 + kick, rule V7d)
+    col += mix(tone, vec3(1.0), 0.5) * s.a * 0.35 * (0.6 + 0.24 * clamp(audioKick, 0.0, 1.0));
     // fade out before the next cycle, in at its start
     float cyc = mod(stateFrame, cycleSteps());
     col *= smoothstep(cycleSteps(), cycleSteps() - 2400.0, cyc) * smoothstep(0.0, 960.0, cyc);
