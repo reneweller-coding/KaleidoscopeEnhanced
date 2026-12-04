@@ -192,7 +192,10 @@ void main()
     mat2 tilt = rot( 0.5 );
 
     // Fast rotation of the pulsar
-    float fast_spin = time * 10.0 * sp + audioPhase * 5.0;
+    // (1.5 rad a second times the knob and half the music's phase since 04.12.2026, 10 and 5 until then: the disk's and
+    // the jets' grain turned a third of a unit a frame at a radius of one -- a new pattern every frame, the shimmer
+    // measure 1.06 on the catalogue bench)
+    float fast_spin = time * 1.5 * sp + audioPhase * 0.5;
 
     for ( int i = 0; i < 60; ++i )
     {
@@ -229,13 +232,18 @@ void main()
         if ( jet < 0.0 && abs( sp.y ) > 0.15 )
         {
             // Pulses traveling up/down the jet
-            float pulse = step( 0.8, fract( abs( sp.y ) * 2.0 - time * 20.0 - audioBassSlow * 2.0 ) );
-            float jet_noise = fbm( vec3( sp.xz * 10.0, sp.y - time * 30.0 ) );
+            // (the pulses soft and at a fifth of their pace, the jet's grain scrolling at 6 units a second, and the
+            // pulses' kick at 40 % since 04.12.2026: the grain ran a whole unit a frame -- a new pattern every frame,
+            // the shimmer measure 1.06 on the catalogue bench -- and hard pulse fronts raced along the jet at ten units
+            // a second, five times as bright on a kick)
+            float pf = fract( abs( sp.y ) * 2.0 - time * 4.0 - audioBassSlow * 2.0 );
+            float pulse = smoothstep( 0.6, 0.85, pf ) * smoothstep( 1.0, 0.9, pf );
+            float jet_noise = fbm( vec3( sp.xz * 10.0, sp.y - time * 6.0 ) );
 
             float alpha = ( 0.0 - jet ) * 20.0 * jet_noise;
             float fade = exp( -abs( sp.y ) * 0.5 );
 
-            col += jet_color * alpha * fade * ( 1.0 + pulse * 5.0 * audioKick ) * ep * 0.1;
+            col += jet_color * alpha * fade * ( 1.0 + pulse * 0.4 * audioKick ) * ep * 0.1;
         }
 
         // Volumetric scattering/halo
