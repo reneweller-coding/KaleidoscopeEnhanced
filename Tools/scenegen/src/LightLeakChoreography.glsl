@@ -17,12 +17,20 @@ void main()
 {
     vec2 p = screenP();
     float prog = audioPhrasePos;
-    float phr = floor(sceneTime / 16.0);
+    // The set of leaks changes every sixteen seconds -- cross-faded over the last two of them.  (Switched by floor(),
+    // every leak that stood in the frame leapt to another path and tint in one frame: 17 times the neighbourhood on
+    // the catalogue bench with the event piece, 04.12.2026.)
+    float phrT = sceneTime / 16.0;
+    float phrW = smoothstep(0.875, 1.0, fract(phrT));
     vec2 uv = p * 0.7 + 0.5;
     vec3 photo = imgLod(uv, 0.4);
     int n = 3 + int(5.0 * clamp(leaksP, 0.0, 1.0));
     float sz = 0.22 + 0.3 * clamp(sizeP, 0.0, 1.0);
     vec3 light = vec3(0.0);
+    for (int sset = 0; sset < 2; ++sset) {
+    float wSet = sset == 0 ? 1.0 - phrW : phrW;
+    if (wSet <= 0.0) continue;
+    float phr = float(int(floor(phrT)) + sset);
     for (int i = 0; i < 8; ++i) {
         if (i >= n) break;
         float fi = float(i);
@@ -42,7 +50,8 @@ void main()
         float fade = sin(3.14159265 * s);
         vec3 tint = imgPalette(hash11(fi * 2.3 + phr) + 0.03 * audioPhase);
         tint /= max(max(tint.r, tint.g), max(tint.b, 0.05));
-        light += tint * b * fade;
+        light += tint * b * fade * wSet;
+    }
     }
     float str = 0.9 + 0.8 * clamp(audioSwell, 0.0, 1.0);
     // screen blend: the light brightens the photo without washing it out

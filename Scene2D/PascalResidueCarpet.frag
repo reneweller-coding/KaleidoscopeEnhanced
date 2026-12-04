@@ -15,7 +15,7 @@
  *
  *  Audio Reactivity (structure, not only light):
  *    audioHarmAdvance -> the modulus glides through 2, 3, 5, 7 (crossing over)
- *    audioSwell      -> the depth of the rows (finer holes fading in)
+ *    audioSwell      -> the carpet's light
  *
  *  Knobs: sizeP (the size of the carpet), hueP.
  *
@@ -155,7 +155,12 @@ void main()
     float nb = pb == 3 ? 81.0 : ( pb == 5 ? 125.0 : 49.0 );
     float sz = 0.3 + 0.5 * clamp( sizeP, 0.0, 1.0 );
     vec2  q = p / sz;
-    float d = clamp( 0.5 + 0.7 * clamp( audioSwell, 0.0, 1.0 ), 0.5, 1.0 );
-    vec3 col = mix( pascalCarpet( q, pa, na * d ), pascalCarpet( q, pb, nb * d ), smoothstep( 0.0, 1.0, fract( kp ) ) );
+    // A fixed depth of rows: scaled by the swell, every pixel's cell was another one wherever the scale moved, and
+    // the residues -- a fractal of cells -- flickered across the carpet (four jumps on the catalogue bench with the
+    // event piece, 04.12.2026).  The swell lights the carpet instead.
+    float d = 0.75;
+    float lift = 0.85 + 0.3 * clamp( audioSwell, 0.0, 1.0 );
+    vec3  col = mix( pascalCarpet( q, pa, na * d ), pascalCarpet( q, pb, nb * d ), smoothstep( 0.0, 1.0, fract( kp ) ) )
+                * lift;
     finish( col );
 }

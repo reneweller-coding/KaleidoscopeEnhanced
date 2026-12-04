@@ -28,7 +28,9 @@ vec4 stateStep()
     if (stateFrame < 0.5) return vec4(0.0);
     bool xs = mod(stateFrame, 2.0) < 1.0;
     ivec2 e = xs ? ivec2(1, 0) : ivec2(0, 1);
-    float th = 0.785398 + (clamp(coinP, 0.0, 1.0) - 0.5) * 0.9 + (audioMode > 0.5 ? 0.12 : -0.12);
+    // (the mode turns the coin softly: a step at 0.5 turned it by a quarter radian in one step of the walk, and the
+    // whole pattern changed course -- the catalogue bench, 04.12.2026)
+    float th = 0.785398 + (clamp(coinP, 0.0, 1.0) - 0.5) * 0.9 + 0.24 * (smoothstep(0.35, 0.65, audioMode) - 0.5);
     float ph = 0.05 * audioPhase;
     float ct = cos(th), sn = sin(th);
     vec2 rot = vec2(cos(ph), sin(ph));
@@ -41,13 +43,15 @@ vec4 stateStep()
     vec4 psi = vec4(up, dn) * 0.9985;                           // the old pattern fades, slowly
     // sources: every 240 steps (and on onsets, every 40) a few points start a new walk
     float every = clamp(audioOnset, 0.0, 1.0) > 0.6 ? 40.0 : 240.0;
-    if (mod(stateFrame, every) < 1.0 || stateFrame < 1.5) {
+    // A new walk is fed in over eight steps, not one: started in one step it stood there as a bright point at
+    // once (04.12.2026).
+    if (mod(stateFrame, every) < 8.0 || stateFrame < 1.5) {
         float k = floor(stateFrame / 40.0);
         int count = 1 + int(4.0 * clamp(sourcesP, 0.0, 1.0));
         for (int i = 0; i < 5; ++i) {
             if (i >= count) break;
             ivec2 at = ivec2(vec2(hash11(k * 3.1 + float(i) * 7.3), hash11(k * 5.7 + float(i) * 2.9)) * stateRes);
-            if (ip == at) psi += vec4(0.7071, 0.0, 0.0, 0.7071) * 6.0;
+            if (ip == at) psi += vec4(0.7071, 0.0, 0.0, 0.7071) * 0.75;
         }
     }
     return psi;
