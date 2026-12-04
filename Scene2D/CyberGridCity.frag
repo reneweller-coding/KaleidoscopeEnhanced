@@ -144,6 +144,55 @@ float sdBox( vec3 p, vec3 b )
     return min( max( d.x, max( d.y, d.z ) ), 0.0 ) + length( max( d, 0.0 ) );
 }
 
+/**  A skyscraper's facade light at a point: the billboard photo, or the window grid and the neon trim.
+ *
+ * @param hp      The point on the facade. (in)
+ * @param cell    The building's cell (xy) and its height seed (z). (in)
+ * @param hm      The material: 1 building, 2 billboard tower. (in)
+ * @param tt      The time to draw it at. (in)
+ * @param neo     The neon intensity. (in)
+ * @param cell_w  The width of a building's cell. (in)
+ * @param dist    The distance from the eye. (in)
+ *
+ * @return
+ *   The facade's colour there (RGB).
+ **/
+vec3 facadeLight( vec3 hp, vec3 cell, float hm, float tt, float neo, float cell_w, float dist )
+{
+    vec3 b_base = vec3( 0.03, 0.03, 0.06 );
+    if ( hm == 2.0 && hp.y > 1.0 && hp.y < 3.5 )
+    {
+        // Giant Holographic Billboard projecting active photo
+        vec2 b_uv = vec2( fract( hp.z * 0.4 + 0.5 ), ( hp.y - 1.0 ) / 2.5 );
+        vec3 photo_col = img( clamp( b_uv, 0.0, 1.0 ) );
+        // Scanlines on billboard (fading out over 6 .. 14 units since 04.12.2026: farther, a line is under two pixels
+        // and the lines beat with the pixels as the billboard comes near)
+        photo_col *= 0.8 + 0.2 * sin( hp.y * 80.0 + tt * 10.0 ) * ( 1.0 - smoothstep( 6.0, 14.0, dist ) );
+        // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+        return photo_col * ( 1.5 + audioKick * 0.4 );
+    }
+    // Glowing Cyber Windows
+    float floor_level = floor( hp.y * 3.0 );
+    float window_x = floor( hp.x * 3.0 + hp.z * 3.0 );
+    float win_rand = hash21( vec2( window_x, floor_level ) + cell.xy );
+    float win_grid = step( 0.25, fract( hp.y * 3.0 ) ) * step( 0.25, fract( ( hp.x + hp.z ) * 3.0 ) );
+    if ( win_rand > 0.45 && win_grid > 0.5 )
+    {
+        vec3 win_col = ( win_rand > 0.8 )   ? vec3( 1.0, 0.9, 0.3 )
+                       : ( win_rand > 0.6 ) ? vec3( 0.1, 0.9, 1.0 )
+                                            : vec3( 1.0, 0.2, 0.7 );
+        // (0.8 + 0.6 * audioHigh until 04.12.2026: every lit window of the city at 75 % on a fast band)
+        b_base += win_col * ( 0.85 + 0.3 * audioHigh ) * neo;
+    }
+    // Building edge neon trim
+    vec2  cell_xz = mod( hp.xz + cell_w * 0.5, cell_w ) - cell_w * 0.5;
+    float edge_glow = smoothstep( 0.08, 0.0, abs( abs( cell_xz.x ) - cell_w * 0.18 ) )
+                      + smoothstep( 0.08, 0.0, abs( abs( cell_xz.y ) - cell_w * 0.18 ) );
+    // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
+    b_base += edge_glow * vec3( 0.9, 0.1, 0.8 ) * ( 1.0 + audioKick * 0.4 ); // (0.6 until 04.12.2026: 60 %)
+    return b_base;
+}
+
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
@@ -194,7 +243,9 @@ void main()
         float star_n = hash21( floor( star_uv * 60.0 ) );
         if ( star_n > 0.985 )
         {
-            col += vec3( 0.8, 0.9, 1.0 ) * pow( sin( star_n * 100.0 + time * 3.0 ) * 0.5 + 0.5, 4.0 ) * audioHigh;
+            // (on a base since 04.12.2026: the star was lit by the fast high band alone, 0 .. full within frames)
+            col += vec3( 0.8, 0.9, 1.0 ) * pow( sin( star_n * 100.0 + time * 3.0 ) * 0.5 + 0.5, 4.0 )
+                   * ( 0.6 + 0.24 * audioHigh );
         }
     }
 
@@ -255,35 +306,85 @@ void main()
         t += max( d * 0.6, 0.04 );
     }
 
+    // The hit made exact (since 04.12.2026): the march stops up to its least step (0.04) inside a face, and at the
+    // grazing angle of a facade along the flight or of the street that is up to a tenth of a window along the face --
+    // other from frame to frame and from pixel to pixel, the windows' and the grid's edges frayed and blinked.  The
+    // street is the plane y = 0, a building the box of the cell the march stopped in.
+    float hit_face = 0.0; // 0: x (a side face, along the flight), 1: y (the roof), 2: z (a front face)
+    if ( hit_dist > 0.0 )
+    {
+        if ( hit_mat == 0.0 )
+        {
+            if ( rd.y < -1e-4 )
+                hit_dist = -ro.y / rd.y;
+        }
+        else
+        {
+            float hs = hit_cell.z;
+            float bh = 1.5 + 5.0 * pow( hs, 2.5 ) + audioBassSlow * 1.5 * step( 0.85, hs );
+            float bw = cell_w * 0.38 * ( 0.6 + 0.4 * hash21( hit_cell.xy + 17.1 ) );
+            vec3  bc = vec3( hit_cell.x * cell_w, bh * 0.5, hit_cell.y * cell_w );
+            vec3  bhalf = vec3( bw, bh * 0.5, bw );
+            vec3  rs = vec3( abs( rd.x ) < 1e-5 ? 1e-5 : rd.x, abs( rd.y ) < 1e-5 ? 1e-5 : rd.y,
+                             abs( rd.z ) < 1e-5 ? 1e-5 : rd.z );
+            vec3  t0 = ( bc - bhalf - ro ) / rs;
+            vec3  t1 = ( bc + bhalf - ro ) / rs;
+            vec3  tmn = min( t0, t1 );
+            vec3  tmx = max( t0, t1 );
+            float tn = max( max( tmn.x, tmn.y ), tmn.z );
+            float tf = min( min( tmx.x, tmx.y ), tmx.z );
+            if ( tn <= tf && tn > 0.0 )
+            {
+                hit_dist = tn;
+                hit_face = ( tn == tmn.x ) ? 0.0 : ( tn == tmn.y ) ? 1.0
+                                                                   : 2.0;
+            }
+        }
+    }
+
     if ( hit_dist > 0.0 )
     {
         vec3 hp = ro + rd * hit_dist;
         vec3 mat_col = vec3( 0.0 );
 
+        // The street and the facades are drawn as the frame's thirtieth of a second, at four instants across it: the
+        // camera flies along z, a hit point on the ground or on a side facade (both lie along the flight) slides by
+        // the camera's travel, and a window (a third of a unit), a trim line or a grid line (a sixth) ran a third to
+        // three quarters of itself a frame and strobed on every facade at every distance (since 04.12.2026; the
+        // travel is cam_z's rate with the advance's ~0.05 a second -- 48 frames of a blinking tile in 22 s on the
+        // bench with the event piece before)
+        float cam_v = 3.5 * spd + 0.3;
+
         if ( hit_mat == 0.0 )
         {
             // Wet asphalt street with glowing neon grid
-            vec2 g_uv = fract( hp.xz * 0.8 );
-            vec2 g_line = smoothstep( 0.06, 0.01, abs( g_uv - 0.5 ) );
+            float grid_glow = 0.0, traffic_beam = 0.0, traffic_beam_l = 0.0;
+            for ( int k = 0; k < 4; ++k )
+            {
+                float dt = ( float( k ) / 3.0 - 0.5 ) / 30.0;
+                vec2  gq = vec2( hp.x, hp.z + cam_v * dt );
+                vec2  g_uv = fract( gq * 0.8 );
+                vec2  g_line = smoothstep( 0.06, 0.01, abs( g_uv - 0.5 ) );
+                grid_glow += 0.25 * max( g_line.x, g_line.y );
+                // Traffic speed lines
+                float traffic_z = fract( gq.y * 0.2 - ( time + dt ) * 2.0 * spd - audioAdvance * 1.2 );
+                // (04.12.2026: the phase starts over at full strength -- in one frame at every turn; it rises over
+                // some frames now)
+                traffic_beam += 0.25 * exp( -traffic_z * 3.0 ) * smoothstep( 0.0, 0.25, traffic_z );
+                float traffic_zl = fract( -gq.y * 0.2 - ( time + dt ) * 2.0 * spd );
+                traffic_beam_l += 0.25 * exp( -traffic_zl * 3.0 ) * smoothstep( 0.0, 0.25, traffic_zl );
+            }
             // (the grid comes in over 1.5 .. 5 units from the eye since 04.12.2026: nearer, its lines ran a sixth to a
             // quarter of a cell a frame and strobed along the frame's bottom edge -- 48 to 72 frames of a blinking tile
             // in 22 s there on the bench with the event piece)
-            float grid_glow = max( g_line.x, g_line.y ) * smoothstep( 1.5, 5.0, hit_dist );
-
-            // Traffic speed lines
-            float traffic_z = fract( hp.z * 0.2 - time * 2.0 * spd - audioAdvance * 1.2 );
-            float traffic_beam = smoothstep( 0.08, 0.0, abs( hp.x - 0.5 ) ) * exp( -traffic_z * 3.0 )
-                                 * smoothstep( 0.0, 0.25, traffic_z ); // (04.12.2026: the phase starts over at full
-                                                                       // strength -- in one frame at every turn; it
-                                                                       // rises over some frames now)
-            float traffic_zl = fract( -hp.z * 0.2 - time * 2.0 * spd );
-            float traffic_beam_l = smoothstep( 0.08, 0.0, abs( hp.x + 0.5 ) )
-                                   * exp( -traffic_zl * 3.0 ) * smoothstep( 0.0, 0.25, traffic_zl );
+            grid_glow *= smoothstep( 1.5, 5.0, hit_dist );
+            traffic_beam *= smoothstep( 0.08, 0.0, abs( hp.x - 0.5 ) );
+            traffic_beam_l *= smoothstep( 0.08, 0.0, abs( hp.x + 0.5 ) );
 
             vec3 grid_col = imgPalette( ( hp.z * 0.1 ) * 0.159 ) * 1.5;
             mat_col = vec3( 0.02, 0.02, 0.04 );
             // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
-            mat_col += grid_glow * grid_col * ( 1.2 + audioKick * 0.6 ) * neo;
+            mat_col += grid_glow * grid_col * ( 1.2 + audioKick * 0.48 ) * neo; // (0.6 until 04.12.2026: 50 %)
             mat_col += traffic_beam * vec3( 0.0, 1.0, 0.9 ) * 3.0 + traffic_beam_l * vec3( 1.0, 0.2, 0.2 ) * 3.0;
 
             // Puddle reflection
@@ -293,41 +394,17 @@ void main()
         }
         else
         {
-            // Skyscraper facade
-            float floor_level = floor( hp.y * 3.0 );
-            float window_x = floor( hp.x * 3.0 + hp.z * 3.0 );
-            float win_rand = hash21( vec2( window_x, floor_level ) + hit_cell.xy );
-
-            vec3 b_base = vec3( 0.03, 0.03, 0.06 );
-
-            if ( hit_mat == 2.0 && hp.y > 1.0 && hp.y < 3.5 )
+            // Skyscraper facade, at four instants of the frame (see cam_v): on a side face (one along the flight) the
+            // hit point slides by the camera's travel along z; on a front face (one across it) by the travel's
+            // perspective shift across the face; the roof slides along z too
+            bool front = hit_face == 2.0 && abs( rd.z ) > 0.05;
+            vec3 slide = front ? vec3( -rd.x / rd.z, -rd.y / rd.z, 0.0 ) : vec3( 0.0, 0.0, 1.0 );
+            for ( int k = 0; k < 4; ++k )
             {
-                // Giant Holographic Billboard projecting active photo
-                vec2 b_uv = vec2( fract( hp.z * 0.4 + 0.5 ), ( hp.y - 1.0 ) / 2.5 );
-                vec3 photo_col = img( clamp( b_uv, 0.0, 1.0 ) );
-                // Scanlines on billboard
-                photo_col *= 0.8 + 0.2 * sin( hp.y * 80.0 + time * 10.0 );
-                // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
-                mat_col = photo_col * ( 1.5 + audioKick * 0.4 );
-            }
-            else
-            {
-                // Glowing Cyber Windows
-                float win_grid = step( 0.25, fract( hp.y * 3.0 ) ) * step( 0.25, fract( ( hp.x + hp.z ) * 3.0 ) );
-                if ( win_rand > 0.45 && win_grid > 0.5 )
-                {
-                    vec3 win_col = ( win_rand > 0.8 )   ? vec3( 1.0, 0.9, 0.3 )
-                                   : ( win_rand > 0.6 ) ? vec3( 0.1, 0.9, 1.0 )
-                                                        : vec3( 1.0, 0.2, 0.7 );
-                    b_base += win_col * ( 0.8 + 0.6 * audioHigh ) * neo;
-                }
-                // Building edge neon trim
-                vec2  cell_xz = mod( hp.xz + cell_w * 0.5, cell_w ) - cell_w * 0.5;
-                float edge_glow = smoothstep( 0.08, 0.0, abs( abs( cell_xz.x ) - cell_w * 0.18 ) )
-                                  + smoothstep( 0.08, 0.0, abs( abs( cell_xz.y ) - cell_w * 0.18 ) );
-                // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
-                b_base += edge_glow * vec3( 0.9, 0.1, 0.8 ) * ( 1.0 + audioKick * 0.6 );
-                mat_col = b_base;
+                float dt = ( float( k ) / 3.0 - 0.5 ) / 30.0;
+                mat_col += 0.25
+                           * facadeLight( hp + slide * ( cam_v * dt ), hit_cell, hit_mat, time + dt, neo, cell_w,
+                                          hit_dist );
             }
         }
 

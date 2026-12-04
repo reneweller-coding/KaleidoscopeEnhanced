@@ -32,8 +32,11 @@ uniform float     time;          ///< Seconds since this activation, plus a roll
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
-    vec2 uv = vec2( vSide * 0.5 + 0.5, fract( vLength * 4.0 + time * 0.2 ) );
-    vec3 photo = ( interpolation * texture( tex0, uv ) + ( 1.0 - interpolation ) * texture( tex1, uv ) ).rgb;
+    // (mirrored since 04.12.2026: fract() cut a seam across the photo that ran down every ribbon, and the texture
+    // lookup drew a line of the coarsest mip along it)
+    float v = vLength * 4.0 + time * 0.2;
+    vec2  uv = vec2( vSide * 0.5 + 0.5, abs( fract( v * 0.5 ) * 2.0 - 1.0 ) );
+    vec3  photo = ( interpolation * texture( tex0, uv ) + ( 1.0 - interpolation ) * texture( tex1, uv ) ).rgb;
 
     float edge = smoothstep( 0.7, 0.98, abs( vSide ) );
     vec3  col = mix( vCol.rgb * 0.55, photo * 1.35, 0.65 );

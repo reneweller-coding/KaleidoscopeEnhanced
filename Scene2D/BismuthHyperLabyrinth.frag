@@ -212,7 +212,6 @@ void main()
     float total_dist = 0.0;
     float min_dist = 1000.0;
     vec3  hit_uvw = vec3( 0.0 );
-    int   hit_steps = 0;
     // The 0.15*audioBass breathing moved the WALLS of the labyrinth;
     // a numeric probe showed the open channel closing over the camera on
     // bass swells (the recording's flat-grey frame is the inside of a
@@ -226,12 +225,10 @@ void main()
         float d = mapBismuth( p, uvw, stepScale );
         d = smax( d, 0.50 - length( p - ro ), 0.18 ); // camera clearance bubble
         min_dist = min( min_dist, d );
+        hit_uvw = uvw; // (the last step's when the march runs out: it kept the start's 0 until 04.12.2026, a colour of
+                       // its own for every ray that grazed a terrace, other from frame to frame)
         if ( d < 0.003 || total_dist > 20.0 )
-        {
-            hit_uvw = uvw;
-            hit_steps = i;
             break;
-        }
         total_dist += d * 0.75;
     }
 
@@ -272,13 +269,28 @@ void main()
         col += vec3( 0.2, 0.8, 1.0 ) * laser_glow * ( 0.3 + 0.6 * diff ); // on the lit faces: flat over the dark
                                                                           // ones it tripled the frame's light
 
-        // Ambient occlusion from raymarching steps
-        float ao = clamp( 1.0 - float( hit_steps ) / 80.0, 0.0, 1.0 );
-        col *= ao;
+        // Ambient occlusion from the field along the normal (since 04.12.2026; from the march's step count before: a
+        // whole number that differs from one frame to the next where a ray grazes a terrace, and the terraces' edges
+        // blinked by it -- 28 frames of a blinking tile in 22 s on the bench with the event piece; 0.6 for about the
+        // frame's level under the count, not measured)
+        float ao_s = 0.0;
+        for ( int k = 1; k <= 4; ++k )
+        {
+            vec3  du;
+            float h = 0.05 * float( k );
+            ao_s += ( h - mapBismuth( p + n * h, du, stepScale ) ) * pow( 0.6, float( k - 1 ) );
+        }
+        col *= 0.6 * clamp( 1.0 - 2.5 * ao_s, 0.15, 1.0 );
 
         // Volumetric crystal depth fog.  At 0.12 the corridor (total_dist
         // 10..20) sat in 70-90% fog -- THE reason the probe was near-black.
         col = mix( col, vec3( 0.02, 0.01, 0.05 ), 1.0 - exp( -total_dist * 0.045 ) );
+        // Dark where the march stops on the camera's clearance bubble (within about 0.55 .. 1 of the eye; since
+        // 04.12.2026): the normal and the film there are the rock's inside, other from frame to frame, and the
+        // headlight made the bulges sliding past the lens the frame's brightest things -- the corner tiles blinked
+        // most (41 and 13 frames of a blinking tile in its two showings, 43 s, on the bench with the event piece; not
+        // measured after this change)
+        col = mix( vec3( 0.02, 0.01, 0.05 ), col, smoothstep( 0.55, 1.0, total_dist ) );
     }
     else
     {
@@ -291,9 +303,9 @@ void main()
 
     // Headlight: the corridors carried no near light at all and probed
     // near-black front to back.
-    col *= 1.0 + 1.5 * exp( -total_dist * 0.30 );
-    // Headlight: the corridors carried no near light at all and probed
-    // near-black front to back.
-    col *= 1.0 + 1.5 * exp( -total_dist * 0.30 );
+    // (written once since 04.12.2026, squared: it stood here twice, and the modulation moves the constants of each copy
+    // on its own)
+    float head = 1.0 + 1.5 * exp( -total_dist * 0.30 );
+    col *= head * head;
     fragColor = vec4( col, 1.0 );
 }

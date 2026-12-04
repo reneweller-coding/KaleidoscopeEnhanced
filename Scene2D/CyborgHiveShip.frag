@@ -217,7 +217,9 @@ float map( vec3 p, float tp )
         {
             d = pillar;
             mat = 3.0;
-            glow = step( 0.9, hash21( pq.yz ) );
+            // (a lit panel of the pillar since 04.12.2026: a hash of the point itself lit a tenth of the pillar's
+            // pixels, another tenth every frame -- a sparkling pillar on the bench with the event piece)
+            glow = step( 0.9, hash21( floor( pq.yz * 2.0 + 0.5 ) ) );
         }
     }
     else
@@ -228,7 +230,7 @@ float map( vec3 p, float tp )
         {
             d = pillar;
             mat = 3.0;
-            glow = step( 0.9, hash21( pq.xz ) );
+            glow = step( 0.9, hash21( floor( pq.xz * 2.0 + 0.5 ) ) ); // (see above)
         }
     }
 
@@ -241,6 +243,28 @@ float map( vec3 p, float tp )
     hitGlow = glow;
 
     return d;
+}
+
+/**  How much a point lies on a glowing hive node of the walls (the greeble boxes the field draws with glow 1).
+ *
+ * @param p   The point. (in)
+ * @param tp  Scene parameter (see the file). (in)
+ *
+ * @return
+ *   1 on a node's surface, 0 off it.
+ **/
+float nodeGlow( vec3 p, float tp )
+{
+    vec3 cell = floor( p * 2.0 );
+    vec3 lq = fract( p * 2.0 ) - 0.5;
+    if ( max( abs( cell.x ), abs( cell.y ) ) < 7.0 )
+        return 0.0;
+    float h = hash31( cell );
+    if ( h >= 0.8 * tp || h >= 0.1 )
+        return 0.0;
+    float b = sdBox( lq,
+                     vec3( 0.4 * hash31( cell + 1.0 ), 0.4 * hash31( cell + 2.0 ), 0.4 + 0.2 * hash31( cell + 3.0 ) ) );
+    return 1.0 - smoothstep( 0.03, 0.08, b );
 }
 
 /**  Surface normal of the distance field by central differences.
@@ -335,14 +359,25 @@ void main()
         float spec = pow( max( dot( reflect( -normalize( ro - p ), n ), -rd ), 0.0 ), 32.0 );
         col += vec3( 0.5 ) * spec;
 
-        if ( g == 1.0 )
+        // A node of the wall drawn as the frame's thirtieth of a second, at four instants across it (since 04.12.2026):
+        // the walls lie along the flight, the camera passes a node's end at a third of a cell a frame, and the lit ends
+        // and the gaps between them blinked (15 frames of a blinking tile in 22 s on the bench with the event piece;
+        // the travel is drift's rate with the advance's ~0.05 a second)
+        if ( m == 2.0 )
+        {
+            float gs = 0.0;
+            for ( int k = 0; k < 4; ++k )
+                gs += 0.25 * nodeGlow( p + vec3( 0.0, 0.0, 4.75 * ( float( k ) / 3.0 - 0.5 ) / 30.0 ), tp );
+            g = gs;
+        }
+        if ( g > 0.0 )
         {
             // A soft wave that runs across a face too, at a third of the pace: along z alone a wall seen face-on (one z
             // all over) lit whole within two frames on the sine's steep edge -- every pass of a wall, a frame of light
             // over half the picture (the recheck of the catalogue bench, 03.12.2026; it was a step before that).
             float blink = 0.5 + 0.5 * sin( p.z * 5.0 + ( p.x + p.y ) * 4.0 - time * 3.0 + 2.0 * audioSwell );
             // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
-            col += hive_color * blink * gp * ( 1.0 + audioKick * 0.4 ); // (0.8 until 04.12.2026, V7d)
+            col += hive_color * blink * g * gp * ( 1.0 + audioKick * 0.4 ); // (0.8 until 04.12.2026, V7d)
         }
 
         // Scanning lasers traversing the walls
@@ -360,6 +395,12 @@ void main()
         // number that differs from one frame to the next where a ray grazes a wall, and the frame's edges blinked by
         // its steps -- 20 to 26 frames of a blinking tile in 22 s on the bench with the event piece)
         col *= 0.45 + 0.55 * abs( dot( n, rd ) );
+
+        // Dark within 3.5 units of the eye (since 04.12.2026): only a pillar comes that near -- the flight passes
+        // through its hole 1.2 from its faces -- and its faces and the head-on gleam of the camera's light on them
+        // swept over a corner of the frame within a few frames, lit (21 frames of a blinking tile in 22 s on the bench
+        // with the event piece, the most in the corners the pillar passed; not measured after this change)
+        col *= smoothstep( 1.2, 3.5, d );
     }
 
     // Atmospheric darkness -- weight grows with distance (exp(-d*k) alone

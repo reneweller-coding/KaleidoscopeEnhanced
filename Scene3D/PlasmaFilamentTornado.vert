@@ -50,9 +50,12 @@ void main()
     vec3 core_white = vec3( 1.0, 0.98, 0.95 );
 
     vec3 col = mix( plasma_cyan, plasma_violet, sin( strand_id * 0.2 + time ) * 0.5 + 0.5 );
-    col = mix( col, core_white, exp( -length( pos.xz ) * 3.0 ) * ( 0.5 + 1.0 * audioKick ) );
+    // (the kick's share 0.2 and the level's 0.16 since 04.12.2026: 1.0 and 0.6 were drums at more than 40 % and the
+    // fast level at 75 % on the whole funnel; the rest of the level's light now rides the swell.  x0.6 since the
+    // ribbons face the lens: their full width shows on the funnel's front and back too.)
+    col = mix( col, core_white, exp( -length( pos.xz ) * 3.0 ) * ( 0.5 + 0.2 * audioKick ) );
 
-    vColor = vec4( col * ( 0.8 + 0.6 * audioLevel ), 1.0 );
+    vColor = vec4( col * ( 0.8 + 0.16 * audioLevel + 0.44 * audioSwell ) * 0.6, 1.0 );
 
     // Stereo 3D camera projection
     vec3 vp = pos;

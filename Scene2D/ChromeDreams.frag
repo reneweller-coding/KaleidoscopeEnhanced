@@ -115,7 +115,14 @@ vec3 imgPal( float x )
     vec2 cc = vec2( 0.5 )
               + 0.32 * vec2( cos( time * 0.045 + audioPhase * 0.12 ), sin( time * 0.033 + audioPhase * 0.09 ) );
     vec2 iuv = cc + 0.24 * vec2( cos( x ), sin( x * 1.31 ) );
-    return img( fract( iuv ) );
+    // The photo at a coarse mip (~64 texels), folded back at its borders (since 04.12.2026): a torus at one depth
+    // takes one point of the photo, the point runs up to a fiftieth of the photo a frame on the bar's swing, and at
+    // full detail every fine line it crossed darkened the whole near torus for a frame or two; fract() jumped it to the
+    // photo's other side at a border -- 3 flickering frames and 13 of a blinking tile in 22 s on the bench with the
+    // event piece
+    vec2 fuv = 1.0 - abs( 1.0 - mod( iuv, 2.0 ) );
+    return ( interpolation * textureLod( tex0, fuv, 4.0 ) + ( 1.0 - interpolation ) * textureLod( tex1, fuv, 4.0 ) )
+        .rgb;
 }
 
 /** Entry point of this shader stage (the file description says what it draws). */

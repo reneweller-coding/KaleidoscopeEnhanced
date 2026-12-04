@@ -255,14 +255,28 @@ void main()
     float a = reach * 1.2 * wave; // -reach .. reach (radians, up to past edge-on)
     float w = cos( a );
     // the panel seen at an angle: cos(a) wide; outside that the dark gap behind it
-    float inside = step( abs( f.x ), 0.5 * abs( w ) * 0.94 ) * step( abs( f.y ), 0.47 );
-    float u = f.x / max( abs( w ), 0.05 );
+    // (since 04.12.2026 the panel's borders are a pixel soft, the squeezed picture is read at its mip, and edge-on the
+    // panel keeps a thickness of about three pixels: hard step() borders and the fixed mip 0.8 of a picture squeezed
+    // to cos(a) gave 38 blinking-tile frames on the bench with the event piece, 21 after this; and at a swell above
+    // 0.5 the panel would shrink to nothing past edge-on, its edge light below on a sliver under a pixel)
+    float pxf = 1.0 / ( resolution.y * S );
+    float hw = max( 0.5 * abs( w ) * 0.94, 1.5 * pxf );
+    float inside = ( 1.0 - smoothstep( hw - pxf, hw + pxf, abs( f.x ) ) )
+                   * ( 1.0 - smoothstep( 0.47 - pxf, 0.47 + pxf, abs( f.y ) ) );
+    float u = clamp( f.x / max( abs( w ), 0.05 ), -0.5, 0.5 );
+    // the squeezed picture at a matching mip: a panel cos(a) wide shows the photo 1/cos(a) narrower
+    float lod = 0.8 + log2( 1.0 / max( abs( w ), 0.05 ) );
     // the reflection: the picture seen 2a further round, squeezed; the back side shows the photo before
-    vec2 uv = vec2( centre.x * 0.8 + u * S * 0.8 + 0.6 * sin( 2.0 * a ) + drift, centre.y * 0.8 + f.y * S * 0.8 ) + 0.5;
-    vec3 pic = w > 0.0 ? imgLod( uv, 0.8 ) : imgB( uv, 0.8 );
+    // (the turn shifts the picture by 0.12 since 04.12.2026: at 0.6 a panel turning with the bar slid the photo by a
+    // tenth of its width a frame, and its light changed tile by tile -- the 21 blinking-tile frames left on the bench
+    // with the event piece after the fix above; 0 after this)
+    vec2 uv = vec2( centre.x * 0.8 + u * S * 0.8 + 0.12 * sin( 2.0 * a ) + drift, centre.y * 0.8 + f.y * S * 0.8 )
+              + 0.5;
+    vec3 pic = w > 0.0 ? imgLod( uv, lod ) : imgB( uv, lod );
     vec3 col = famCol( fh, 0.15 + 0.7 * luma( pic ) ) * ( 0.25 + 1.2 * luma( pic ) ) * ( 0.35 + 0.65 * abs( w ) );
     // the panel's edge catches the light as it passes edge-on
-    col += famLight( fh, 0.6, 0.6 ) * exp( -pow( abs( w ) / 0.08, 2.0 ) ) * 0.6;
+    // (over |cos a| < ~0.25 since 04.12.2026: 0.08 was one frame of the turn at a bar's speed and a swell above 0.5)
+    col += famLight( fh, 0.6, 0.6 ) * exp( -pow( abs( w ) / 0.22, 2.0 ) ) * 0.6;
     col *= inside;
     col += famCol( fh, 0.4 ) * 0.025;
     finish( col );

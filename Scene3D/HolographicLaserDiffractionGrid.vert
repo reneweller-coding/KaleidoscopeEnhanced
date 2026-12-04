@@ -30,6 +30,7 @@ uniform float audioBass;     ///< Bass band level, 0..1.
 uniform float audioCentroid; ///< Spectral centroid (brightness of the sound), 0..1.
 uniform float audioSwell;    ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioHigh;     ///< High band level, 0..1.
+uniform float audioHighSlow; ///< The high band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float gratingP;       ///< Grating knob, 0.5..2.
 uniform float depthP;         ///< Depth knob, 0..1.
@@ -128,12 +129,18 @@ void main()
     float yaw = angle + 1.5708;
     mat3  rot_y = mat3( cos( yaw ), 0.0, sin( yaw ), 0.0, 1.0, 0.0, -sin( yaw ), 0.0, cos( yaw ) );
 
-    vec3 card_size = vec3( 0.65, 0.65, 0.0 );
-    vec3 local_pos = rot_y * vec3( corner.x * card_size.x, corner.y * card_size.y, 0.0 );
-    vec3 world_p = center_pos + local_pos;
-
     // Camera space
     vec3 cam_pos = vec3( 0.0, 3.0, -18.0 );
+
+    // (shrunk and faded toward the lens since 04.12.2026: the outer rings run through the camera's place -- radius
+    // 17.5 against the lens 18 off the axis, farther with gratingP -- and a card a unit from the lens filled a corner,
+    // swept across it in four frames and went; 5-6 frames of a blinking tile on the catalogue bench with the event
+    // piece.  Rule: near things fade, nothing reaches the eye.)
+    float near_k = smoothstep( 1.5, 4.0, length( center_pos - cam_pos ) );
+    vec3  card_size = vec3( 0.65, 0.65, 0.0 ) * near_k;
+    vec3  local_pos = rot_y * vec3( corner.x * card_size.x, corner.y * card_size.y, 0.0 );
+    vec3  world_p = center_pos + local_pos;
+
     vec3 rel_p = world_p - cam_pos;
     rel_p.x -= eyeOff;
 
@@ -151,5 +158,7 @@ void main()
         if ( hue > 0.001 )
             col = hueRot( col, hue );
 
-    vCol = vec4( col * ( 0.85 + 0.5 * audioHigh ), 1.0 );
+    // (on the slowed highs since 04.12.2026: 0.5 * audioHigh lit every card by up to 59 % with the hats -- a fast value
+    // on the whole frame)
+    vCol = vec4( col * ( 0.85 + 0.5 * audioHighSlow ), near_k );
 }

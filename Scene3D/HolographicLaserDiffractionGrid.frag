@@ -36,6 +36,11 @@ void main()
     vec2  p = vUV * 25.0;
     float grating = sin( p.x ) * sin( p.y );
     float fringe = smoothstep( 0.6, 0.95, abs( grating ) );
+    // (faded to its mean where its dots shrink under three pixels since 04.12.2026: on the far cards, a few pixels
+    // wide, eight by eight dots per card aliased into a different speckle every frame -- shimmer 1.02-1.03 on the
+    // catalogue bench with the event piece)
+    float fw = max( max( fwidth( p.x ), fwidth( p.y ) ), 1e-4 );
+    fringe = mix( 0.15, fringe, 1.0 - smoothstep( 3.14159 / 6.0, 3.14159 / 3.0, fw ) );
 
     // Specular laser glint
     vec3  n = normalize( vNormal );
@@ -46,6 +51,7 @@ void main()
     vec3 col = mix( vCol.rgb * 0.45, photo * 1.4, 0.65 );
     col += fringe * vCol.rgb * 1.6;
     col += spec * vec3( 1.0, 1.0, 1.0 );
+    col *= vCol.a; // the card's fade toward the lens (see the vertex stage)
 
     fragColor = vec4( col, 1.0 );
 }

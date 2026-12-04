@@ -30,6 +30,7 @@ uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioHigh;      ///< High band level, 0..1.
+uniform float audioHighSlow;  ///< The high band over about a second, 0..1.
 
 uniform float     orbitP;        ///< Orbit knob, 0.5..2.
 uniform float     channelP;      ///< Channel knob, 0.5..2.
@@ -153,6 +154,10 @@ void main()
     // 03.12.2026)
     float pulse = fract( z_abs * 0.05 - time * 3.5 - ri * 0.2 );
     float pulse_glow = exp( -pulse * 6.0 ) * 2.0 * smoothstep( 0.0, 0.1, pulse );
+    // (fades in from 4 to 24 units off the eye since 04.12.2026: the pulse runs about 46 units a second against the
+    // camera, 1.5 units a frame -- near the eye, where a ribbon fills a corner, its doubled light swept the corner in
+    // two frames; 72 blinking-tile frames in 22 s on the bench with the event piece, 0 after)
+    pulse_glow *= smoothstep( 4.0, 24.0, z_rel );
 
     // Landau level color palette (topological emerald, gold, cyan)
     vec3 col = imgPalette( ( ri * 0.7 + time ) * 0.159 ) * 1.4;
@@ -162,5 +167,7 @@ void main()
         if ( hue > 0.001 )
             col = hueRot( col, hue );
 
-    vCol = vec4( col * ( 1.0 + pulse_glow + audioHigh * 0.8 ), 1.0 );
+    // (the fast high band at most 20 % on all ribbons since 04.12.2026, the rest on its slow form: 0.8 x audioHigh lit
+    // the whole frame on every hat)
+    vCol = vec4( col * ( 1.0 + pulse_glow + audioHigh * 0.2 + audioHighSlow * 0.6 ), 1.0 );
 }

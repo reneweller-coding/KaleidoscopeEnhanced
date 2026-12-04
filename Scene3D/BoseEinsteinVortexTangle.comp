@@ -202,15 +202,18 @@ void main()
     float r_base = ( 2.2 + 1.9 * sin( float( strand_id ) * 1.5 ) ) * ( becP > 0.0 ? becP : 1.0 );
 
     // Quantized vortex tangle dynamics: helical rotation + reconnection kinks
-    float helix = sin( z * 2.2 * ( vortexP > 0.0 ? vortexP : 1.0 ) - t * 4.0 + float( strand_id ) );
-    float helix_cos = cos( z * 2.2 * ( vortexP > 0.0 ? vortexP : 1.0 ) - t * 4.0 + float( strand_id ) );
+    // (the helix at t * 1.5, the kinks at t * 2.0 and the strands' turn at t * 0.25 since 04.12.2026: at t * 4.0,
+    // t * 6.0 and t * 0.5 every core sprite moved about its own diameter per frame -- 12288 beads that strobed instead
+    // of gliding, shimmer 1.03 and 9 frames of a blinking tile on the catalogue bench with the event piece)
+    float helix = sin( z * 2.2 * ( vortexP > 0.0 ? vortexP : 1.0 ) - t * 1.5 + float( strand_id ) );
+    float helix_cos = cos( z * 2.2 * ( vortexP > 0.0 ? vortexP : 1.0 ) - t * 1.5 + float( strand_id ) );
     // (the kinks and the tubes' radius on the slowed bands since 04.12.2026: on the kick every tube swelled to more
     // than three times its radius within two frames -- shapes on fast values, rule V7d; 32 frames of a blinking tile
     // on the catalogue bench with the event piece)
-    float kink = sin( z * 6.5 + t * 6.0 ) * ( 0.30 + 0.18 * audioBassSlow );
+    float kink = sin( z * 6.5 + t * 2.0 ) * ( 0.30 + 0.18 * audioBassSlow );
 
-    float x = cos( angle + t * 0.5 ) * r_base + helix * 0.75 + kink;
-    float y = sin( angle + t * 0.5 ) * r_base + helix_cos * 0.75 + kink;
+    float x = cos( angle + t * 0.25 ) * r_base + helix * 0.75 + kink;
+    float y = sin( angle + t * 0.25 ) * r_base + helix_cos * 0.75 + kink;
 
     vec3 pos = vec3( x, y, z );
     vec3 normal = normalize( vec3( helix, helix_cos, 0.5 ) );

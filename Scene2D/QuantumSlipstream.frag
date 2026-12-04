@@ -10,7 +10,7 @@
  *  Energetic, fluid-like bands of quantum energy twist and wrap around the camera, pulsating violently to the beat.
  *
  *    audioAdvance -> flight speed through the slipstream
- *    audioKick    -> high-frequency energy ripples and flashes
+ *    audioKick    -> a flash of the tunnel's light and the particles (at most 40 %)
  *    audioSwell   -> tunnel width and overall brightness
  *    audioChromaHue-> palette offset for the quantum energies
  *
@@ -113,10 +113,13 @@ void main()
     float twist = a + r * 2.0 * tp * sin( time * 0.2 + audioPhase ) + z * 0.1;
 
     // Create energy bands by sampling sine waves with different frequencies
-    float band1 = sin( twist * 5.0 + z * 2.0 );
-    float band2 = sin( twist * 8.0 - z * 1.5 );
-    float band3 = sin( a * 12.0 + z * 3.0 + audioBassSlow * 5.0 ); // (the slow signal: it places the pattern, rule V7d,
-                                                                   // 03.12.2026)
+    // (the arms around the angle are whole numbers in const declarations since 04.12.2026: the modulation moved the
+    // literal 12.0 by 20 %, and a non-whole count of arms cuts a seam where atan() wraps, left of the centre)
+    const float kArms1 = 5.0, kArms2 = 8.0, kArms3 = 12.0, kArmsCol = 3.0;
+    float       band1 = sin( twist * kArms1 + z * 2.0 );
+    float       band2 = sin( twist * kArms2 - z * 1.5 );
+    float       band3 = sin( a * kArms3 + z * 3.0 + audioBassSlow * 5.0 ); // (the slow signal: it places the pattern,
+                                                                           // rule V7d, 03.12.2026)
 
     // Interference pattern
     float pattern = band1 * band2 + band3 * 0.5;
@@ -128,20 +131,44 @@ void main()
 
     // Color mapping based on polar angle and time
     vec3 col1 = imgPalette( 0.2 + audioCentroid * 0.2 );
-    vec3 col2 = imgPalette( 0.8 + audioKick * 0.1 );
+    vec3 col2 = imgPalette( 0.8 + audioSwell * 0.1 ); // (on the swell since 04.12.2026: the kick moved the colour)
 
-    vec3 col = mix( col1, col2, sin( twist * 3.0 ) * 0.5 + 0.5 );
+    vec3 col = mix( col1, col2, sin( twist * kArmsCol ) * 0.5 + 0.5 );
 
     // Apply pattern and intensity
     col *= pattern * intensity * intensity * ep;
 
     // Flash effect on kick
-    col += col2 * ( audioKick * 1.5 ) * ( 1.0 / ( r * 10.0 + 1.0 ) );
+    // (40 % over the tunnel's own light since 04.12.2026: 1.5 x the kick added light from nothing at the centre)
+    col *= 1.0 + 0.4 * audioKick / ( r * 10.0 + 1.0 );
 
-    // Add some noise/particles flying past
-    float particle_noise = fract( sin( dot( vec2( a, 1.0 / r + z ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
-    float particles = step( 0.98, particle_noise );
-    col += col1 * particles * 5.0 * ( 1.0 + audioKick );
+    // Particles flying past: round streaks on a lattice in (angle, depth) that the flight carries outward
+    // (since 04.12.2026: a hash of every pixel's depth, new each frame, was TV static over the whole frame -- 2 frames
+    // of the whole frame alternating and 4 blinking tiles on the bench with the event piece; a particle now keeps its
+    // place in depth, is drawn as the streak it covers in about a frame, and fades in away from the vanishing point;
+    // 0 and 0 after)
+    float       dep = 1.0 / max( r, 0.02 ) + z;
+    const float kSectors = 48.0;
+    const vec3  kHashK = vec3( 0.1031, 0.1030, 0.0973 ); // (a const: the modulation must not move a hash's factors)
+    const float kHashAdd = 33.33;
+    float       fa = ( a / 6.2831853 + 0.5 ) * kSectors;
+    float       ia = floor( fa );
+    float       rho = 0.004 + 0.01 * r;
+    float       parts = 0.0;
+    for ( int k = -1; k <= 1; ++k )
+    {
+        float jd = floor( dep ) + float( k );
+        vec2  cid = vec2( mod( ia, kSectors ), jd );
+        vec3  h3 = fract( vec3( cid.xyx ) * kHashK );
+        h3 += dot( h3, h3.yzx + kHashAdd );
+        h3 = fract( ( h3.xxy + h3.yzz ) * h3.zyx );
+        float head = jd + 0.35 + 0.3 * h3.y;                          // the streak's head in depth
+        float dd = max( abs( dep - ( head - 0.125 ) ) - 0.125, 0.0 ); // 0.25 of depth behind it: about a frame
+        float da = ( fa - ( ia + 0.3 + 0.4 * h3.x ) ) * ( 6.2831853 / kSectors );
+        float dist = length( vec2( dd * r * r, da * r ) );
+        parts += step( h3.z, 0.3 ) * ( 1.0 - smoothstep( 0.4 * rho, rho, dist ) );
+    }
+    col += col1 * min( parts, 1.0 ) * 3.0 * ( 1.0 + 0.4 * audioKick ) * smoothstep( 0.12, 0.3, r );
 
     if ( hue > 0.001 )
         col = hueRot( col, 0.2 * sin( hue ) );

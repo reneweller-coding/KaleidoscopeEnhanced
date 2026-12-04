@@ -175,8 +175,10 @@ void main()
 
         // Beam origin and direction
         vec3 b_org = vec3( sin( beam_angle ) * 2.0, cos( beam_angle * 2.0 ) * 1.5, cos( beam_angle ) * 2.0 );
+        // (the tilt at t * 0.6 since 04.12.2026: at t * 2 a near beam's glow swung through the frame's corner about
+        // 15 pixels a frame, up and back -- 12 frames of a blinking tile in 22 s on the bench with the event piece)
         vec3 b_dir = normalize(
-            vec3( -sin( beam_angle + 1.57 ), sin( t * 2.0 + fi ) * 0.5, -cos( beam_angle + 1.57 ) ) );
+            vec3( -sin( beam_angle + 1.57 ), sin( t * 0.6 + fi ) * 0.5, -cos( beam_angle + 1.57 ) ) );
 
         // Closest point between camera ray and laser beam ray
         vec3  w0 = ro - b_org;
@@ -204,7 +206,10 @@ void main()
         // (from 0.4 .. 1.2 since 04.12.2026: a beam a little farther off still swept the frame's corner within frames,
         // 28 frames of a blinking tile in 22 s there)
         beam_glow *= smoothstep( 0.4, 1.2, length( cross( w0, b_dir ) ) );
-        beam_glow *= ( 0.8 + 0.4 * sin( tc * 4.0 - time * 5.0 ) ); // pulse packets (at 12 until 04.12.2026)
+        // pulse packets (at 12 until 04.12.2026); (since 04.12.2026 they fade where a packet is shorter than about
+        // eight pixels on the screen: down a beam into the distance they became beads that aliased)
+        float pkPx = 1.571 * length( cross( b_dir, rd ) ) / max( sc, 0.05 ) * 1.2 * resolution.y;
+        beam_glow *= ( 0.8 + 0.4 * smoothstep( 6.0, 14.0, pkPx ) * sin( tc * 4.0 - time * 5.0 ) );
 
         // Distinct dichroic RGB color per beam
         vec3 b_col = imgPalette( ( fi * 0.8 + audioPhase ) * 0.159 );

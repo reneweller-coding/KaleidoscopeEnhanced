@@ -87,7 +87,8 @@ void main()
     // Photo texture mapping from world coords.  0.25 was tuned for a 2-unit
     // knot; the tangle now spans the frustum and that rate tiled the slide
     // many times over.
-    vec2 photo_uv = fract( vWorldPos.xy * 0.07 + 0.5 );
+    // (mirrored since 04.12.2026: fract cut a seam at |x| = 7.1 that a sprite's whole photo colour jumped across)
+    vec2 photo_uv = 1.0 - abs( 1.0 - mod( vWorldPos.xy * 0.07 + 0.5, 2.0 ) );
     vec3 photo = img( photo_uv );
 
     // attrB = (sprite radius, layer marker, 0).  A NEGATIVE marker is the
@@ -113,6 +114,9 @@ void main()
     // of the lens out to ~16 units.  Without it near and far sprites read as
     // one flat sheet.  vViewZ is the true post-orbit view depth.
     col *= clamp( 6.5 / max( vViewZ, 1.0 ), 0.30, 1.0 );
+    // (faded out toward the lens since 04.12.2026: the orbit swings sprites to within 0.4 of the lens, where one bead
+    // filled a corner, swept across it within a few frames and vanished at the near cut -- rule: near things fade)
+    col *= smoothstep( 0.8, 2.2, vViewZ );
 
     if ( hue > 0.001 )
         col = hueRot( col, hue );

@@ -42,6 +42,8 @@ uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioFlux;      ///< Spectral flux (how fast the spectrum changes), 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float audioHighSlow;  ///< The high band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float vortexP; ///< Vortex knob, 0.5..2.2.
 uniform float pinchP;  ///< Pinch knob, 0.5..2.
@@ -90,11 +92,19 @@ void main()
     float y2 = ( u2 - 0.5 ) * 5.0;
 
     // Tornado funnel radius (widens at top and base)
-    float r1 = ( 0.3 + 0.4 * ( y1 * y1 ) + 0.3 * sin( y1 * 2.0 + t ) ) * vtx * ( 1.0 + 0.3 * audioBass );
-    float r2 = ( 0.3 + 0.4 * ( y2 * y2 ) + 0.3 * sin( y2 * 2.0 + t ) ) * vtx * ( 1.0 + 0.3 * audioBass );
+    // (on the slowed bass since 04.12.2026: on audioBass the whole funnel breathed with every bass note -- the
+    // shape of everything on a fast value, rule V7d)
+    float r1 = ( 0.3 + 0.4 * ( y1 * y1 ) + 0.3 * sin( y1 * 2.0 + t ) ) * vtx * ( 1.0 + 0.3 * audioBassSlow );
+    float r2 = ( 0.3 + 0.4 * ( y2 * y2 ) + 0.3 * sin( y2 * 2.0 + t ) ) * vtx * ( 1.0 + 0.3 * audioBassSlow );
 
     // Helical swirl angle
-    float strand_offset = strand_id * ( 6.2831853 / 64.0 );
+    // (16 bundles of four strands since 04.12.2026: 64 strands evenly 2pi/64 apart, wound 3.5 rad per unit of
+    // height, lay 0.028 units (1.5 px) apart on the screen and turned a third to two thirds of that spacing per frame
+    // -- a sheet finer than the pixels whose stripes alternated between frames; shimmer 0.91 on the catalogue bench
+    // with the event piece.  The bundles are four times as far apart and move about a tenth of that per frame.)
+    float bundle = floor( strand_id / 4.0 );
+    float lane = strand_id - 4.0 * bundle;
+    float strand_offset = bundle * ( 6.2831853 / 16.0 ) + ( lane - 1.5 ) * 0.035;
     float a1 = strand_offset + y1 * 3.5 * pnc + t * 2.5;
     float a2 = strand_offset + y2 * 3.5 * pnc + t * 2.5;
 
@@ -102,15 +112,22 @@ void main()
     vec3 p_a = vec3( cos( a1 ) * r1, y1, sin( a1 ) * r1 );
     vec3 p_b = vec3( cos( a2 ) * r2, y2, sin( a2 ) * r2 );
 
-    // Z-Pinch magnetic compression shockwave on kick
-    float pinch_compression = exp( -abs( y1 ) * 2.0 ) * audioKick * 0.6;
+    // Z-Pinch magnetic compression of the waist
+    // (on the slowed bass since 04.12.2026: on the kick the waist shrank by up to 60 % within two frames and sprang
+    // back -- geometry on a drum, rule V7d)
+    float pinch_compression = exp( -abs( y1 ) * 2.0 ) * audioBassSlow * 0.4;
     p_a.xz *= ( 1.0 - pinch_compression );
     p_b.xz *= ( 1.0 - pinch_compression );
 
     // Ribbon width vectors
+    // (facing the lens since 04.12.2026: the width lay along the funnel's radius, so every ribbon on the funnel's
+    // front and back was seen edge-on -- slivers under a pixel wide that the rasteriser caught in one frame and missed
+    // in the next.  The width on the slowed highs: on audioHigh every ribbon's width followed the hats.)
     vec3  forward = normalize( p_b - p_a );
-    vec3  binormal = normalize( vec3( -forward.z, 0.0, forward.x ) );
-    float ribbon_width = ( 0.02 + 0.02 * audioHigh );
+    vec3  to_eye = 0.5 * ( p_a + p_b ) + vec3( 0.0, 0.0, 6.5 ); // the vertex stage puts the lens at z = -6.5
+    vec3  side = cross( forward, to_eye );
+    vec3  binormal = ( dot( side, side ) > 1e-10 ) ? normalize( side ) : vec3( 1.0, 0.0, 0.0 );
+    float ribbon_width = ( 0.028 + 0.012 * audioHighSlow );
 
     // 4 ribbon quad corners
     vec3 v0 = p_a - binormal * ribbon_width;
