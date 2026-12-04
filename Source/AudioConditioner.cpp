@@ -434,7 +434,11 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
                      * ( 0.06f * motion                    // tiny steady drift
                          + 1.20f * m_rotEnergy             // smooth, clearly-varying audio speed
                          + 0.10f * motion * beat_breath ); // gentle in-tempo breathing
-    m_audioRotPhase += dt * rot_rate;
+    // Its corners rounded (04.12.2026): the energy envelope is slewed and the gate multiplies it, so the speed began
+    // and ended every change at its full pace in one frame -- what turns with audioPhase started and stopped turning
+    // as abruptly (the swell and the slow bands lost the same corners this evening).
+    m_rotRateR += ( rot_rate - m_rotRateR ) * ( 1.f - expf( -dt / CornerSecs ) );
+    m_audioRotPhase += dt * m_rotRateR;
 
     // Tunnel forward advance: also transient-dominated (flux), with only a
     // whisper of steady loudness, so busy passages surge briefly.  (The
@@ -445,7 +449,11 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
                      * ( 0.015f + 0.08f * audio.spectralFlux + 0.02f * motion
                          + 0.03f * swell );                                  // ambient builds surge gently
     m_advRateS += ( adv_rate - m_advRateS ) * ( 1.f - expf( -dt / 0.35f ) ); // a surge, not a jerk (see m_motionS)
-    m_audioAdvance += dt * m_advRateS;
+    // and its corners rounded (04.12.2026): a one-pole's pace starts at its full rate when its target steps -- at a
+    // stop of the music and at its slam-back the 2,210 shaders that fly and scroll with audioAdvance began to slow or
+    // to speed in one frame
+    m_advRateR += ( m_advRateS - m_advRateR ) * ( 1.f - expf( -dt / CornerSecs ) );
+    m_audioAdvance += dt * m_advRateR;
     // KALEIDO_ADVANCE_START (a test): what a long show has gathered by now.  With KALEIDO_TIME_START a late run shows
     // a scene after a day or more -- `time`, `audioAdvance` and `audioRotPhase` all far from zero, where a camera
     // flying on them and a sine hash lose their precision.  The scene clocks (sceneTime, sceneAdvance) stay small.

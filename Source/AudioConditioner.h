@@ -306,6 +306,8 @@ private:
     float m_phrasePace = 1.f;     ///< The shown phrase's pace against the tempo's (glideClock()).
     float m_motionS = 0.f;        ///< The motion term of the rotation's and the advance's speed, smoothed (0.35 s).
     float m_advRateS = 0.f;       ///< audioAdvance's speed, smoothed (0.35 s): a surge, not a jerk.
+    float m_advRateR = 0.f;       ///< m_advRateS with its corners rounded (CornerSecs): the speed audioAdvance runs at.
+    float m_rotRateR = 0.f;       ///< The rotation's speed with its corners rounded (CornerSecs): audioRotPhase's pace.
     float m_dropSmooth = 0.f;     ///< The drop pulse as the shaders see it: rises over ~150 ms (slewToward, 7/s).
     float m_dropSlowA = 0.f;      ///< dropVis over 0.15 s: the first of the two stages of AudioFeatures::dropSlow.
     float m_dropSlowB = 0.f;      ///< m_dropSlowA over 0.15 s: AudioFeatures::dropSlow.

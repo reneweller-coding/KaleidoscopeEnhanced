@@ -2316,31 +2316,33 @@ private:
 
     // Live-tunable look parameters (static → one shared setting across all configs).
     static float M_Reactivity; ///< audio-motion master gain (default 1.0) — shared across all loaded configurations.
-    static float M_TrailAmount;      ///< feedback trail length 0..0.95 (default 0.6).
+    static float M_TrailAmount;       ///< feedback trail length 0..0.95 (default 0.6).
     static bool M_CalmMotion; ///< settings key calmMotion (default true): no beat-driven whole-frame motion anywhere in
                               ///< the host (virtual camera, rewind, shockwave, trail beat-warp). Rule V7d; Rene has
                               ///< gaming sickness.
-    static float M_MoodStrength;     ///< global mood-grade strength (default 1.0).
-    static float M_LightShow;        ///< 0 = corner lamps/light-show off (default), 1 = on.
-    static bool  M_StrictLight;      ///< Strict light protection (ini lightProtectionStrict).
-    static bool  M_HdrBuffers;       ///< The setting hdrBuffers: 16-bit intermediates from the next start.
-    static bool  M_PictureGuard;     ///< The picture guard (ini pictureGuard; pictureGuard()).
-    static bool  M_ContinuityWatch;  ///< The continuity watch (ini continuityWatch, default on; watchModeFor()).
-    static float M_DrumLight;        ///< The user's light on the drums (ini drumLight, 0..2, default 1): times the
-                                     ///< preset's (setEventLight()).
-    static float M_LatencyLead;      ///< latency in seconds (default 0.05): > 0 phase lead, < 0 delay of all features.
+    static float M_MoodStrength;      ///< global mood-grade strength (default 1.0).
+    static float M_LightShow;         ///< 0 = corner lamps/light-show off (default), 1 = on.
+    static bool  M_StrictLight;       ///< Strict light protection (ini lightProtectionStrict).
+    static bool  M_HdrBuffers;        ///< The setting hdrBuffers: 16-bit intermediates from the next start.
+    static bool  M_PictureGuard;      ///< The picture guard (ini pictureGuard; pictureGuard()).
+    static bool  M_ContinuityWatch;   ///< The continuity watch (ini continuityWatch, default on; watchModeFor()).
+    static float M_DrumLight;         ///< The user's light on the drums (ini drumLight, 0..2, default 1): times the
+                                      ///< preset's (setEventLight()).
+    static float M_LatencyLead;       ///< latency in seconds (default 0.05): > 0 phase lead, < 0 delay of all features.
     static bool  M_Blackout; ///< VJ blackout target (smoothed per instance) — actual fade is smoothed in PresentPass.
-    static bool  M_RestDim;          ///< The rest mode's blackout target (setRestDim()).
-    static float M_Dim;              ///< The sleep timer's dimming, 1 = full (setDim()).
-    static bool  M_Freeze;           ///< VJ freeze: hold the picture — forces frame time to 0.
+    static bool  M_RestDim;           ///< The rest mode's blackout target (setRestDim()).
+    static float M_Dim;               ///< The sleep timer's dimming, 1 = full (setDim()).
+    static bool  M_Freeze;            ///< VJ freeze: hold the picture — forces frame time to 0.
     static float M_ChainScaleIni; ///< chainScale as the ini has it (the session's value may be lowered by the quality
                                   ///< profile).
-    static bool M_Pinned;            ///< VJ pin: no effect/combine switches.
+    static bool M_Pinned;             ///< VJ pin: no effect/combine switches.
     float m_breakSmooth = 0.f; ///< slewed DJ-stop hold (freezes motion) — dampens frame-time advance during a DJ stop.
-    float m_breakDim = 0.f;    ///< The DJ stop's dim for the present pass: the hold on a slower envelope (0.4 s down,
-                               ///< 0.25 s up), so the light does not step with the freeze.
-    float m_echoDrop = 0.f;    ///< The drop's share of the time echo (the flashback): half the drop pulse, rising at
-                               ///< most 1.25 a second.
+    float m_breakSlew = 0.f;   ///< The DJ-stop hold slewed (0.25 s); m_breakSmooth follows it with its corners rounded.
+    float m_breakDimSlew = 0.f; ///< The DJ stop's dim slewed (0.4 s down, 0.25 s up); m_breakDim follows it, rounded.
+    float m_breakDim = 0.f;     ///< The DJ stop's dim for the present pass: the hold on a slower envelope (0.4 s down,
+                                ///< 0.25 s up), so the light does not step with the freeze.
+    float m_echoDrop = 0.f;     ///< The drop's share of the time echo (the flashback): half the drop pulse, rising at
+                                ///< most 1.25 a second.
 
     // ---- Taste learning (persistent, PER PRESET + shader FILE basename) ----
     // Selection-weight factors in [0.3, 2.5], default 1.0, keyed

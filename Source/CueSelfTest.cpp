@@ -835,6 +835,8 @@ void inputChecks()
         float         slow_max = 0.f, slow_step = 0.f, prev_slow[3] = { -1.f, -1.f, -1.f };
         float         slow_kink = 0.f, prev_d[3] = { 0.f, 0.f, 0.f };
         int           slow_n = 0;
+        double        pos_hist[2][4] = { { 0.0, 0.0, 0.0, 0.0 }, { 0.0, 0.0, 0.0, 0.0 } }; // advance, rotation
+        double        pos_acc[2] = { 0.0, 0.0 }, pos_jerk[2] = { 0.0, 0.0 };
         float         spec_max = 0.f, spec_step = 0.f, spec_fast = 0.f;
         float         drop_slow = 0.f, drop_slow_step = 0.f, drop_vis_step = 0.f, prev_ds = 0.f, prev_dv = 0.f;
         float         prev_spec[AudioFeatures::SpectrumBands], prev_fast[AudioFeatures::SpectrumBands];
@@ -889,6 +891,22 @@ void inputChecks()
                 spec_max = std::max( spec_max, a.spectrumSlow[i] );
             }
             spec_seen = true;
+            // the second and third differences of the two integrated clocks: their speed's change and the change of
+            // that (after a few steps of warm-up)
+            const double pos_now[2] = { a.audioAdvanceD, static_cast<double>( a.audioRotPhase ) };
+            for ( int i = 0; i < 2; ++i )
+            {
+                double *h = pos_hist[i];
+                h[3] = h[2];
+                h[2] = h[1];
+                h[1] = h[0];
+                h[0] = pos_now[i];
+                if ( slow_n >= 8 )
+                {
+                    pos_acc[i] = std::max( pos_acc[i], std::fabs( h[0] - 2.0 * h[1] + h[2] ) );
+                    pos_jerk[i] = std::max( pos_jerk[i], std::fabs( h[0] - 3.0 * h[1] + 3.0 * h[2] - h[3] ) );
+                }
+            }
             ++slow_n;
         }
         check( peak > 0.05f && off < 1e-5f && raw_off == 0.f && drop_full > 0.5f && drop_none == 0.f,
@@ -905,6 +923,15 @@ void inputChecks()
                "the slow bands start and stop their slews over a few steps",
                "largest change of the step " + std::to_string( slow_kink ) + " against the full step "
                    + std::to_string( 0.6f * dt ) );
+        // audioAdvance and audioRotPhase: their speeds change over a few steps, the change of the speed never sets in
+        // at its full size in one (04.12.2026: a one-pole's pace and a slew's start at their full rate when the target
+        // steps -- what flies and turns with them began to slow and to speed in one frame at every stop of the music)
+        check( pos_acc[0] > 0.0 && pos_acc[1] > 0.0 && pos_jerk[0] <= 0.4 * pos_acc[0]
+                   && pos_jerk[1] <= 0.4 * pos_acc[1],
+               "the advance and the rotation change their pace over a few steps, never from one step to the next",
+               "advance: largest change of the speed's change " + std::to_string( pos_jerk[0] )
+                   + " against its largest " + std::to_string( pos_acc[0] ) + "; rotation "
+                   + std::to_string( pos_jerk[1] ) + " against " + std::to_string( pos_acc[1] ) );
         // (in this harness the drop's light itself rises at the pace of the opening gate, 1.2 a second: the slow
         // drop can only be shown to be no faster)
         check( drop_slow > 0.9f && drop_slow_step <= drop_vis_step + 1e-6f,

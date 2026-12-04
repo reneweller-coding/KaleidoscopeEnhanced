@@ -2729,17 +2729,24 @@ void RenderPipeline::applyTransportModifiers( const AudioFeatures &audio, float 
         m_scheduler.rearmEffectClocks();
 
     // DJ-STOP dramaturgy: while the music holds its breath the PICTURE holds
-    // too — motion freezes within ~0.1 s (95 % dt cut, slewed so it eases in
-    // rather than snapping) and releases just as fast on the slam-back, which
+    // too — motion freezes (95 % dt cut) and releases on the slam-back, which
     // additionally hits the camera below (breakSlam -> dropPulse).
-    m_breakSmooth = slewToward( m_breakSmooth, audio.breakHold, 9.f, dtWall );
+    // Eased in and out since 04.12.2026: the freeze came within ~0.1 s on a slew alone, which starts and stops at
+    // its full pace, and the picture stopped and started as abruptly -- a jump on the catalogue bench at the stops of
+    // its piece (HexagonalLaserMatrixTunnel: four frames all but the same, then the full motion).  Now a slew of
+    // 0.25 s followed by a stage of 0.12 s that rounds its corners: the motion slows and gathers over a third of a
+    // second, still well inside the half-second stops.
+    m_breakSlew = slewToward( m_breakSlew, audio.breakHold, 4.f, dtWall );
+    m_breakSmooth += ( m_breakSlew - m_breakSmooth ) * ( 1.f - expf( -dtWall / 0.12f ) );
     timeSinceLastFrameSec *= 1.f - 0.95f * m_breakSmooth;
     EffectShader::M_TimeRate = 1.f - 0.95f * m_breakSmooth; // the scenes' own fields stand still below 0.3
     // The dim that goes with the stop (PresentPass: a quarter of the light) has an envelope of its own: on the
     // freeze's the frame lost a quarter of its light within three frames, and got it back as fast -- the catalogue
     // bench of 03.12.2026 counted a jump in both scenes that were on screen at a stop of the music
     // (HyperbolicPseudosphereTractroid, PolaritonCondensateVortexLattice).  0.4 s down, 0.25 s back up.
-    m_breakDim = slewToward( m_breakDim, audio.breakHold, audio.breakHold > m_breakDim ? 2.5f : 4.f, dtWall );
+    m_breakDimSlew = slewToward( m_breakDimSlew, audio.breakHold, audio.breakHold > m_breakDimSlew ? 2.5f : 4.f,
+                                 dtWall );
+    m_breakDim += ( m_breakDimSlew - m_breakDim ) * ( 1.f - expf( -dtWall / 0.12f ) ); // (corners rounded, 04.12.2026)
 }
 
 void RenderPipeline::updateTitleReveal( const AudioFeatures &audio, float dtWall )
@@ -2939,8 +2946,11 @@ void RenderPipeline::updateImageState( float timeSinceLastFrameSec )
     {
         float ts = static_cast<float>( m_timeTexture.elapsed() ) * 0.001;
 
-        m_interpolationTexture = 1.0 - ts / m_timeTextureInterpolation; // 0.5*(cos( ts/m_timeInterpolation * M_PI )
-                                                                        // + 1.0);
+        // Eased at both ends (04.12.2026; a straight line until then): the fade began and ended at its full pace in
+        // one frame, and a calm scene stood still and then changed at once -- what reads a threshold or a contour of
+        // the photo jumped there on the catalogue bench (ContourParallelEchoes, IkedaSpiralCarpet).
+        const float u = std::min( std::max( ts / m_timeTextureInterpolation, 0.f ), 1.f );
+        m_interpolationTexture = 1.f - u * u * ( 3.f - 2.f * u );
 
         if ( ts > m_timeTextureInterpolation )
         {
