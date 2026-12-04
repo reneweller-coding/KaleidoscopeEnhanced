@@ -8810,9 +8810,16 @@ void main()
     vec3 col = fog_c;
     if ( hit )
     {
-        vec3  q = ro + rd * t;
-        vec3  n = normal3( q );
-        float lod = clamp( log2( t * gWorldK * 2.0 ) + 1.5 * ( 1.0 - clamp( detailP, 0.0, 1.0 ) ), 0.0, 7.0 );
+        vec3 q = ro + rd * t;
+        vec3 n = normal3( q );
+        // The photo is read in the folded space, which the folds stretch by fdr around the hit (the relief below
+        // allows for it): its mip grows by log2(fdr) as well (since 04.12.2026 -- by the distance alone, a sharp
+        // detailP rolled with a stretching fold read the photo many texels a pixel apart, and the surfaces sparkled
+        // anew every frame: shimmer 1.06-1.09 in three runs of the lab bench, 1.4-1.6 in the same runs with other
+        // rolled knobs).
+        float lod = clamp( log2( t * gWorldK * 2.0 ) + log2( max( fdr, 1.0 ) )
+                               + 1.5 * ( 1.0 - clamp( detailP, 0.0, 1.0 ) ),
+                           0.0, 7.0 );
         vec3  n_geo = n; // texture on the geometric normal, light on the bumped one
         if ( !ChainPhotoOnly && reliefP > 0.3 )
         { // a knob: every pixel takes the same branch

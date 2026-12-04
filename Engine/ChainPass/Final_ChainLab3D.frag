@@ -573,6 +573,10 @@ void main()
     }
     if ( hit )
     {
+
+
+
+
         vec3  n_geo = n;
         vec3  tex = tex0;
         float tm = luma( tex );
