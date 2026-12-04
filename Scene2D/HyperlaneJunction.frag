@@ -180,7 +180,10 @@ void main()
                 float alpha = smoothstep( line_thickness, 0.0, dl );
 
                 // Traffic pulses along the lines
-                float speed = 5.0 + hash11( h ) * 10.0;
+                // (1 to 3 units a second and a wider crest since 04.12.2026: at 5 to 15 a crest a fortieth of its
+                // period wide moved ten to twenty times its width a frame and every lane strobed -- the shimmer
+                // measure 1.05 on the catalogue bench)
+                float speed = 1.0 + hash11( h ) * 2.0;
                 float dir = ( hash11( h + 1.0 ) > 0.5 ) ? 1.0 : -1.0;
 
                 // Determine which axis we are on to animate the pulse correctly
@@ -195,7 +198,7 @@ void main()
                 // (a smooth periodic crest, not a step: a lane seen head-on lit and went dark in single frames -- the
                 // recheck of the catalogue bench, 03.12.2026)
                 float pulse = pow( 0.5 + 0.5 * cos( 6.2831853 * ( axis_pos * 2.0 - time * speed * dir - 0.975 ) ),
-                                   40.0 );
+                                   12.0 );
 
                 // Kick flashes at intersections
                 // the draw fades into the next one over the interval instead of switching in a frame (the jump

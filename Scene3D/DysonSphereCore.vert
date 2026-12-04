@@ -89,6 +89,10 @@ void main()
     vec3  cw = mod( c + radius, radius * 2.0 ) - radius;
     // ... and it shrinks to nothing before it reaches that plane, so it leaves the far end without a jump
     local_pos *= 1.0 - smoothstep( 0.8 * radius, 0.97 * radius, abs( cw.z ) );
+    // ... and near the eye too, between 6 and 2.5 units (since 04.12.2026: a panel that came closer than 2 was culled
+    // in one frame, and the eye flies through the shell at two units a second and more -- near panels popped out of the
+    // view; the shimmer measure 1.07 on the catalogue bench)
+    local_pos *= smoothstep( 2.5, 6.0, length( cw ) );
     vec3 world = cw + rot_mat * local_pos;
 
     // Distance check for culling.
