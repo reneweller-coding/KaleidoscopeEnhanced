@@ -15840,3 +15840,11 @@ WaveFunctionCollapseTiles, RaindropLensRefraction, PetalIrisOpening, PolaroidDev
 forty more with one or two jumps of their own were not read.  FxKaleidoscope keeps 19 jumps.  The 216 transitions
 were measured with the floor in place before the four repairs only for those four.  ChainSlice3D keeps single jumps in
 four runs, ChainLab2D blinks in two tiles.
+
+**Two transitions out of the shows** (the user's decision, 04.12.2026).  Datamosh and GlitchPixelSort are
+discontinuities by design; `Tools/make_genre_configs.py` keeps them out of every generated preset (`NOT_IN_SHOWS`).
+They stay in Komplett.xml, the hidden master, with their shaders, for a hand-made preset.  Built again, the presets
+lose them in Allround, Club, Electronic, Psytrance and Psychedelic -- and Cinematic gains four transitions, Downtempo
+two, that the night's dimming brought under the soft genres' flash limit of 30 (ChromatographySeparation,
+LichtenbergLightningWipe, SolitonWaveCollision, SuperfluidHe4Fountain; KaleidoscopicPolytope).  The scene plan: 20
+plans, 0 with violations.

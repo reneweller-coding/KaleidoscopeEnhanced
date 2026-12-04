@@ -338,6 +338,14 @@ if _unmeasured:
 GEOMETRIC_GENRES = {"Club": {"wipe", "blocky"}, "Electronic": {"wipe", "blocky"}, "Psytrance": {"wipe", "blocky"},
                     "Cinematic": {"wipe"}}
 
+# ---- Transitions that are a discontinuity by design (04.12.2026) --------------
+# Datamosh shifts stripes of the picture sideways, other stripes every frame; GlitchPixelSort covers bands with
+# grain that change from frame to frame.  Their effect IS the jump (71 and 9 jumps in 100 s on the transitions bench
+# with the event piece), and "nowhere unsteady, nowhere flickering" holds for every preset (user, 03.12.2026; taken
+# out with the user's consent on 04.12.2026).  They stay in Komplett.xml, the master, with their shaders -- a
+# hand-made preset may list them -- and go into no generated show.
+NOT_IN_SHOWS = {"Datamosh", "GlitchPixelSort"}
+
 def geometric_ok(genre, b):
     """Whether a transition is let into a genre by its geometric tag alone."""
     return bool(b[2] & GEOMETRIC_GENRES.get(genre, set()))
@@ -572,7 +580,8 @@ for entry in GENRES:
     if labs:
         sel_s = [b for b in sel_s if b[1] not in CHAIN_LABS] + labs
     sel_f = [b for b in fx    if fxRule(b[2], b[4]) or b[1] in ALWAYS]
-    sel_t = [b for b in trans if (fxRule(b[2], b[4]) or b[1] in ALWAYS or geometric_ok(name, b)) and soft_enough(name, b)]
+    sel_t = [b for b in trans if (fxRule(b[2], b[4]) or b[1] in ALWAYS or geometric_ok(name, b)) and soft_enough(name, b)
+             and b[1] not in NOT_IN_SHOWS]
     hid = ' hidden="true"' if hidden else ""
     tim = ""
     if name in TIMING:
