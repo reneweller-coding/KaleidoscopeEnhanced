@@ -423,8 +423,13 @@ void main()
     // the music; the ribbons glow in the hue of their family.
     float hue = hueP * 0.159 + 0.12 * audioPhase + 0.3 * mode + h * 0.22 + ang * 0.29;
     vec3  pane_c = hsv2rgb( vec3( fract( hue ), 0.75, 1.0 ) );
-    vec3  rib_c = hsv2rgb(
-        vec3( fract( hueP * 0.159 + 0.12 * audioPhase + float( w1 > w2 ? r : s ) * 0.2 ), 0.85, 1.0 ) );
+    // (the two families' hues weighted by their waves since 04.12.2026: the hue of the stronger wave, w1 > w2, switched
+    // a tile's light from one family's colour to the other's in one frame where two crests crossed it -- a green pane
+    // turned blue between two frames on the catalogue bench with the event piece, the 11.8 jump)
+    float rib_h = hueP * 0.159 + 0.12 * audioPhase;
+    vec3  rib_r = hsv2rgb( vec3( fract( rib_h + float( r ) * 0.2 ), 0.85, 1.0 ) );
+    vec3  rib_s = hsv2rgb( vec3( fract( rib_h + float( s ) * 0.2 ), 0.85, 1.0 ) );
+    vec3  rib_c = ( rib_r * w1 + rib_s * w2 ) / max( w1 + w2, 1e-4 );
     // Three looks, one knob.
     float st = clamp( styleP, 0.0, 1.0 ) * 2.0;
     vec3  photo_pane = max( ( ph - luma( ph ) ) * 1.4 + luma( ph ), 0.0 ) * mix( tint, pane_c, 0.35 ) * 1.3
@@ -433,7 +438,9 @@ void main()
     vec3  light_c = photo_pane * 0.25 + rib_c * ribbon * 1.2 * ( 0.3 + 0.7 * bevel );
     vec3  col = mix( photo_pane, glass, smoothstep( 0.0, 1.0, st ) );
     col = mix( col, light_c, smoothstep( 1.0, 2.0, st ) );
-    col += rib_c * ribbon * ( 0.35 + 0.9 * kick ) * ( 0.4 + 0.6 * bevel );
+    // (the kick's light at 40 % since 04.12.2026: 0.35 + 0.9 kick lit every wave crest to three and a half times its
+    // base on each hit, and multiplied the colour switch above)
+    col += rib_c * ribbon * ( 0.35 + 0.14 * kick ) * ( 0.4 + 0.6 * bevel );
     vec3 glow = rib_c;
     // Grout: dark lead, catching a little ribbon light.
     vec3 lead = vec3( 0.03, 0.03, 0.04 ) + glow * ribbon * 0.08;

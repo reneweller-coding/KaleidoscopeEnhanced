@@ -95,11 +95,18 @@ void main()
 
     // Spokes: thin wedges at rot + k * 2pi/spokes.  Angular width in radians
     // shrinks with radius so the painted line has constant thickness.
+    // (drawn as the sweep they cover in a frame since 04.12.2026: the spoke stepped 0.017..0.023 rad per frame, half
+    // to all of its own width, so the fresh line jumped from place to place and the frame alternated -- shimmer 0.94 on
+    // the catalogue bench with the event piece.  The swept wedge trails the spoke by the turn of 1/30 s, estimated
+    // from the mean pace since activation, and its paint is scaled so a pass leaves as much as the thin spoke did.)
     float sector = 6.2831853 / spokes;
-    float rel = mod( a - rot, sector );
-    float d_ang = min( rel, sector - rel );
+    float s_ang = mod( a - rot + 0.5 * sector, sector ) - 0.5 * sector; // signed: < 0 is behind the spoke
     float line_w = 0.012 / max( r, 0.05 );
-    float on_spoke = 1.0 - smoothstep( line_w * 0.5, line_w, d_ang );
+    float pace = sceneAdvance / max( sceneTime, 2.0 );                 // mean music pace, slow and continuous
+    float omega = 2.6 * ( speedP > 0.05 ? speedP : 1.0 ) * pace + 0.5; // d rot / d t (rad/s)
+    float sweep = 1.25 * omega / 30.0;                                 // the turn of one frame, with a margin
+    float d_ang = max( max( s_ang, -sweep - s_ang ), 0.0 );            // distance to the swept arc
+    float on_spoke = ( 1.0 - smoothstep( line_w * 0.5, line_w, d_ang ) ) * ( 1.5 * line_w / ( sweep + 1.5 * line_w ) );
 
     // What the spoke paints: the photo at this pixel, weighted by the
     // spectrum band of this radius.
@@ -121,7 +128,8 @@ void main()
     // brightness factor inside the loop shortened the persistence to a few
     // frames and the picture never built up).
     vec3 fresh = paint * on_spoke * 0.9 * ( 0.9 + 0.2 * audioLevel );
-    fresh += imgPalette( hue * 0.159 + 0.95 ) * exp( -r * 25.0 ) * ( 0.5 + 1.5 * audioKick );
+    // (the kick's light at 40 % since 04.12.2026: 0.5 + 1.5 kick flashed the hub to four times its base)
+    fresh += imgPalette( hue * 0.159 + 0.95 ) * exp( -r * 25.0 ) * ( 0.5 + 0.2 * audioKick );
     fresh *= 1.0 - 0.5 * smoothstep( 0.92, 1.1, r );
     vec3 col = prev + fresh;
 

@@ -6,7 +6,7 @@
  * Each region carries its own cut of the photo.
  *
  * Audio Reactivity (structure, not only light):
- *   audioHarmAdvance -> each change of harmony adds two families (five, seven ... thirteen, crossfaded)
+ *   audioHarmAdvance -> every second change of harmony adds two families (five, seven ... thirteen, crossfaded)
  *   audioPhase      -> the families slide (integrated)
  *   audioKick       -> the grid lines flash (light)
  *
@@ -44,22 +44,30 @@ void main()
     vec2 p = screenP();
     float dens = 4.0 + 8.0 * clamp(densityP, 0.0, 1.0);
     vec2 x = p * dens;
-    float h = max(audioHarmAdvance, 0.0);
+    // (every second change of harmony, faded over the whole step, since 04.12.2026: the two mosaics of different
+    // family counts were swapped within 0.6 of one change -- the whole frame rebuilt in about a second while the
+    // families slide far slower; 2 jumps 6.5 on the catalogue bench with the event piece)
+    float h = 0.5 * max(audioHarmAdvance, 0.0);
     float nA = 5.0 + 2.0 * mod(floor(h), 5.0), nB = 5.0 + 2.0 * mod(floor(h) + 1.0, 5.0);
-    float g = smoothstep(0.2, 0.8, fract(h));
+    float g = smoothstep(0.0, 1.0, fract(h));
     vec3 a = multigrid(x, nA), b = multigrid(x, nB);
     vec3 col = vec3(0.0);
     for (int j = 0; j < 2; ++j) {
         vec3 m = j == 0 ? a : b;
         float w = j == 0 ? 1.0 - g : g;
         if (w < 0.001) continue;
-        float lvl = mod(m.x, 4.0) / 3.0;
-        vec2 uv = p * 0.6 + 0.5 + vec2(m.y, fract(m.y * 7.3)) * 0.3;
+        // (the shade's period and the photo offset's factor are constants the modulation may not move, since
+        // 04.12.2026: m.x and m.y are a tile's whole numbers, and with 4.0 or 7.3 moved the tiles changed shade or
+        // photo one after another; m also carries a distance, so the scanner took them for continuous)
+        const float Levels = 4.0, OffsetK = 7.3;
+        float lvl = mod(m.x, Levels) / (Levels - 1.0);
+        vec2 uv = p * 0.6 + 0.5 + vec2(m.y, fract(m.y * OffsetK)) * 0.3;
         vec3 photo = imgLod(uv, 0.5);
         vec3 tone = imgPalette(m.y + 0.03 * audioPhase);
         vec3 c = mix(tone * (0.5 + 0.6 * lvl), photo * (0.6 + 0.6 * lvl), 0.4 + 0.5 * clamp(photoP, 0.0, 1.0));
         float line = 1.0 - smoothstep(0.0, 0.06, m.z);
-        c = mix(c, mix(tone, vec3(1.0), 0.5) * (0.4 + 0.8 * clamp(audioKick, 0.0, 1.0)), line * (0.2 + 0.6 * clamp(linesP, 0.0, 1.0)));
+        // (the kick's light at 40 % since 04.12.2026: 0.4 + 0.8 kick tripled every line of the fine mosaic at once)
+        c = mix(c, mix(tone, vec3(1.0), 0.5) * (0.4 + 0.16 * clamp(audioKick, 0.0, 1.0)), line * (0.2 + 0.6 * clamp(linesP, 0.0, 1.0)));
         col += w * c;
     }
     finish(col);
