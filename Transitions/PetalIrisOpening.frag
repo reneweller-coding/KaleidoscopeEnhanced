@@ -317,7 +317,10 @@ vec4 trans( vec2 p, float d )
     float n = floor( 5.0 + 3.0 * gKA );
     float ang = atan( r.y, r.x ) + 1.4 * gKB * d + 0.8 * rad;
     float lobe = 0.75 + 0.25 * cos( n * ang );
-    float R = d * 1.45 * lobe;
+    // (at the end the narrowest petal reaches past the corners, 1.02 away at 16:9: at 1.45 lobe it stopped at
+    // 0.72 and the corners went over to the new scene in the last frame -- 10 times the motion around it on the
+    // bench with the event piece, 04.12.2026)
+    float R = d * ( 1.1 + 0.9 * ( lobe - 0.5 ) );
     float w = smoothstep( R, R - 0.06, rad );
     return mix( a, b, w );
 }

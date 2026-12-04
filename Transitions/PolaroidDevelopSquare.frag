@@ -124,7 +124,9 @@ void main()
     // The card: border in at the start, off the frame at the end, so nothing
     // of it survives into the last frame.
     float grow = smoothstep( 0.0, 0.42, d );
-    float leave = 1.0 - smoothstep( 0.80, 1.0, d );
+    // (the card leaves over the last third, not the last fifth, since 04.12.2026: its bright border and tab -- a
+    // quarter of the frame -- went in fifteen frames of a 2.5 s fade, six times the motion around it on the bench)
+    float leave = 1.0 - smoothstep( 0.62, 1.0, d );
     float bw = 0.055 * grow * leave; // border width
     float tab = bw * 2.6;            // the wide bottom tab
 
@@ -181,7 +183,7 @@ void main()
     // The card covers the outgoing scene, and at the end the picture is the
     // whole frame, so this lands exactly on the incoming scene.
     vec3 col = mix( src0, print, grow );
-    col = mix( col, src1, smoothstep( 0.88, 1.0, d ) );
+    col = mix( col, src1, smoothstep( 0.70, 1.0, d ) );
 
     fragColor = vec4( clamp( col, 0.0, 1.0 ), 1.0 );
 }

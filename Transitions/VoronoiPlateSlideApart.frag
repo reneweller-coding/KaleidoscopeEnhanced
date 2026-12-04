@@ -339,8 +339,12 @@ vec4 trans( vec2 p, float d )
     vec2  pc = c1 / n / vec2( asp, 1.0 );
     vec2  l = p - pc;
     vec4  a = tAm( pc + l / k );
-    float inside = 1.0 - smoothstep( k - 0.04, k, t );
-    float seam = smoothstep( k + 0.05, k, t ) * ( 1.0 - inside );
+    // The plate's edge starts outside the cell (t reaches 1 on its border): with the edge at k the borders
+    // showed the new scene from the first frame of the fade on, a net over the whole picture -- 15 times the
+    // motion around it on the bench with the event piece, 04.12.2026.
+    float ke = k + 0.04 * ( 1.0 - u );
+    float inside = 1.0 - smoothstep( ke - 0.04, ke, t );
+    float seam = smoothstep( ke + 0.05, ke, t ) * ( 1.0 - inside );
     vec4  c = mix( tB( p ), a, inside );
     c.rgb *= 1.0 - 0.5 * gKB * seam * sin( Pi * u );
     return c;

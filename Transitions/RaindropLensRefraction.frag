@@ -333,7 +333,9 @@ vec4 trans( vec2 p, float d )
             }
         }
     float grow = smoothstep( 0.0, 0.85, d );
-    float R = ( 0.2 + 0.25 * rnd ) * ( 0.3 + 1.6 * grow );
+    // (the drops grow from nothing: at 0.3 + 1.6 grow they stood there at a sixth of their size from the first
+    // frame of the fade on -- 22 times the motion around it on the bench with the event piece, 04.12.2026)
+    float R = ( 0.2 + 0.25 * rnd ) * 1.9 * grow;
     float inside = 1.0 - smoothstep( R * 0.9, R, best );
     float upright = smoothstep( 0.55, 1.0, d );
     float k = mix( -0.8 * gKB, 1.0, upright );

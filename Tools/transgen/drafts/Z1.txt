@@ -136,7 +136,7 @@ minfade: 6
 prob: 0.06
 cx: 2
 huegain: 0.05
-warp: 0.0000 0.3770 0.4918 0.5810 0.6435 0.6870 0.7191 0.7449 0.7669 0.7866 0.8051 0.8232 0.8417 0.8614 0.8839 0.9125 1.0000
+warp: 0.0000 0.3299 0.4458 0.5325 0.5930 0.6371 0.6719 0.7020 0.7292 0.7548 0.7794 0.8038 0.8285 0.8544 0.8827 0.9162 1.0000
 ---
 /**  The roughness of the outgoing scene at a place: the spread of its brightness over a small neighbourhood.
  *

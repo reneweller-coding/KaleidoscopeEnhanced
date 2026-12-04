@@ -51,10 +51,13 @@ void main()
     float w1 = d;         // weight of the NEW scene
     float dark = 1.0;     // optional dip factor
 
-    float a0 = d * 0.55;            // old twists away
-    float a1 = -( 1.0 - d ) * 0.55; // new untwists in
-    float z0 = 1.0 + 0.55 * d;
-    float z1 = 1.0 + 0.55 * ( 1.0 - d );
+    // (the frame moves with the progress eased in and out since 04.12.2026: straight in d it set off at its full
+    // pace in the first frame of the fade and stopped dead in the last)
+    float de = d * d * ( 3.0 - 2.0 * d );
+    float a0 = de * 0.55;            // old twists away
+    float a1 = -( 1.0 - de ) * 0.55; // new untwists in
+    float z0 = 1.0 + 0.55 * de;
+    float z1 = 1.0 + 0.55 * ( 1.0 - de );
     vec2  s0 = mat2( cos( a0 ), -sin( a0 ), sin( a0 ), cos( a0 ) ) * cc;
     vec2  s1 = mat2( cos( a1 ), -sin( a1 ), sin( a1 ), cos( a1 ) ) * cc;
     s0.x /= aspect;

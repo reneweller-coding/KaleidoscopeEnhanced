@@ -71,7 +71,10 @@ huegain: 0.0
 vec4 trans( vec2 p, float d )
 {
     float side = ( p.x < 0.5 ) ? 0.0 : 1.0;
-    float L = 0.35 * gKA;
+    // (the lag between the cards 0.19 .. 0.43 of the fade since 04.12.2026: at 0.35 cardsP it reached 0.77, and each
+    // card turned over in a quarter of the fade -- half the frame in fifteen frames of a 4 s fade, the bench with the
+    // event piece)
+    float L = 0.12 + 0.14 * gKA;
     float u = clamp( ( d - L * side ) / ( 1.0 - L ), 0.0, 1.0 );
     if ( u <= 0.0 )
         return tA( p );
@@ -88,7 +91,10 @@ vec4 trans( vec2 p, float d )
     // (the ground behind the card cross-fades over the middle of the flip: switched by step( 0.5, u ), the half-frame
     // around the card edge-on went from the old scene to the new one in a frame -- 15 jumps on the transitions bench,
     // 04.12.2026)
-    return mix( vec4( mix( tA( p ), tB( p ), smoothstep( 0.3, 0.7, u ) ).rgb * 0.4, 1.0 ), col, inside );
+    // (the ground darkens as the card turns, and lightens again before it lies flat: at 0.4 from the start a dark
+    // band opened beside the card in its first frames -- the bench with the event piece, 04.12.2026)
+    float dim = smoothstep( 0.0, 0.35, min( u, 1.0 - u ) );
+    return mix( vec4( mix( tA( p ), tB( p ), smoothstep( 0.3, 0.7, u ) ).rgb * ( 1.0 - 0.6 * dim ), 1.0 ), col, inside );
 }
 
 === ZoomPunchBlurHandoff

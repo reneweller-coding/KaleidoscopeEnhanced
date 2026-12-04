@@ -29,7 +29,8 @@
  *                                             in [0,1] -- comb.frag should then be a
  *                                             folder-qualified "Transitions/X.frag")
  *    PresetEditor.exe --transcheck            verify every shader in Transitions/:
- *                                             exact A at d=0 / exact B at d=1 and
+ *                                             exact A at d=0 / exact B at d=1 (and within
+ *                                             1.5/255 of them at d=0.002 / 0.998) and
  *                                             no temporal jumps across the sweep
  *                                             (optional --only A,B)
  *    PresetEditor.exe --transprofile          measure how each registered transition
@@ -840,8 +841,11 @@ int main( int argc, char *argv[] )
             w->setTransTest( 0, 1.f );
             QImage ref_b = w->grabFramebuffer();
             int    fails = 0;
-            fprintf( stderr, "TRANSCHECK  %d transition(s)  (endpoints <= 1.5/255; jump = maxStep/medianStep <= 6)\n",
-                     static_cast<int>( trans_files.size() ) );
+            fprintf(
+                stderr,
+                "TRANSCHECK  %d transition(s)  (endpoints and d = 0.002 / 0.998 <= 1.5/255; jump = maxStep/medianStep "
+                "<= 6)\n",
+                static_cast<int>( trans_files.size() ) );
             for ( const QString &tf : trans_files )
             {
                 // Folder-qualified: a bare name would resolve through the
@@ -868,14 +872,24 @@ int main( int argc, char *argv[] )
                     }
                     prev = f;
                 }
+                // Just inside the ends (04.12.2026): most transitions return scene A at d = 0 and scene B at d = 1
+                // before they draw anything, so the ends themselves are always exact -- and a transition whose own
+                // drawing (drops, a net, petals) stood there at a third of its size from the first frame of the fade
+                // on passed.  At d = 0.002 a transition may have changed the picture by a fifth of a percent of its
+                // whole change, far below the 1.5 levels; the bench with the event piece found 17 that had not.
+                w->setTransTest( 0, 0.002f );
+                const double near_a = mean_diff( w->grabFramebuffer(), ref_a );
+                w->setTransTest( 0, 0.998f );
+                const double near_b = mean_diff( w->grabFramebuffer(), ref_b );
                 std::sort( step_diffs.begin(), step_diffs.end() );
                 double med = step_diffs[step_diffs.size() / 2];
                 double jump = ( med > 0.05 ) ? max_step / med : 0.0;
-                bool   ok = end_a <= 1.5 && end_b <= 1.5 && jump <= 6.0;
+                bool   ok = end_a <= 1.5 && end_b <= 1.5 && near_a <= 1.5 && near_b <= 1.5 && jump <= 6.0;
                 if ( !ok )
                     ++fails;
-                fprintf( stderr, "%-38s endA %5.2f  endB %5.2f  maxStep %6.2f  jump %5.1fx  %s\n",
-                         qPrintable( tf ), end_a, end_b, max_step, jump, ok ? "OK" : "FAIL" );
+                fprintf( stderr,
+                         "%-38s endA %5.2f  endB %5.2f  nearA %5.2f  nearB %5.2f  maxStep %6.2f  jump %5.1fx  %s\n",
+                         qPrintable( tf ), end_a, end_b, near_a, near_b, max_step, jump, ok ? "OK" : "FAIL" );
             }
             if ( fails )
                 fprintf( stderr, "TRANSCHECK: %d transition(s) FAILED\n", fails );

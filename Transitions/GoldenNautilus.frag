@@ -97,9 +97,12 @@ float evenProgress( float d )
     float       pm = K[max( i - 1, 0 )];
     float       pn = K[min( i + 2, 16 )];
     float       dl = p1 - p0;
-    // Tangents limited to three times the flatter neighbouring slope: the curve never runs backwards.
-    float m0 = ( i == 0 ) ? dl : min( 0.5 * ( p1 - pm ), 3.0 * min( dl, p0 - pm ) );
-    float m1 = ( i == 15 ) ? dl : min( 0.5 * ( pn - p0 ), 3.0 * min( dl, pn - p1 ) );
+    // Tangents limited to three times the flatter neighbouring slope: the curve never runs backwards.  At both ends
+    // no slope (04.12.2026): the first and the last stretch often skip, at five times the mean pace, a part where
+    // the transition shows nothing -- and the change set off at that pace in the first frames of the fade and
+    // stopped from it in the last (SpinodalDecomposition, WaveFunctionCollapseTiles on the bench).
+    float m0 = ( i == 0 ) ? 0.0 : min( 0.5 * ( p1 - pm ), 3.0 * min( dl, p0 - pm ) );
+    float m1 = ( i == 15 ) ? 0.0 : min( 0.5 * ( pn - p0 ), 3.0 * min( dl, pn - p1 ) );
     float f2 = f * f;
     float f3 = f2 * f;
     return ( 2.0 * f3 - 3.0 * f2 + 1.0 ) * p0 + ( f3 - 2.0 * f2 + f ) * m0 + ( 3.0 * f2 - 2.0 * f3 ) * p1
@@ -119,7 +122,11 @@ void main()
 
     float t = time * 0.4 * spd; // clock only: audioAdvance integrates transients and sped the motion up on every surge
     float t_prog = 1.0 - evenProgress( clamp( 1.0 - interpolation, 0.0, 1.0 ) );
+    // (squared since 04.12.2026: it rises from the ends with no slope.  As sin() it was steepest exactly at the
+    // ends, and what it gates set off at its full pace in the first frame of the fade -- the bench with the
+    // event piece and PresetEditor --transcheck just inside the ends)
     float mid_transition = sin( t_prog * 3.14159265 );
+    mid_transition *= mid_transition;
 
     float r = length( p );
     float angle = atan( p.y, p.x );
@@ -172,8 +179,10 @@ void main()
     float wall_glow = exp( -wall_dist * 30.0 ) * mid_transition;
     col.rgb += wall_glow * vec3( 1.0, 0.9, 0.4 ) * ( 1.2 + audioKick * 0.48 );
 
+    // (the key's hue through sin() since 04.12.2026: unwrapped it grows by a turn with every round of the circle
+    // of fifths, and times the envelope it spun the colours through the fade the more, the longer the show ran)
     if ( audioChromaHue != 0.0 )
-        col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );
+        col.rgb = hueRot( col.rgb, sin( audioChromaHue ) * mid_transition );
     if ( hue > 0.001 )
         col.rgb = hueRot( col.rgb, hue * mid_transition );
 

@@ -87,28 +87,24 @@ const char *AudioConditioner::firstNonFinite( const AudioFeatures &f )
     return nullptr;
 }
 
-/**  One step of a musical clock the shaders see: it runs at its rate and steers toward a target by its speed alone.
- *
- * @param show        The clock's phase, 0..1. (in)
- * @param target      Where it should be, 0..1 (read only if hasTarget). (in)
- * @param hasTarget   False: the clock runs at its rate and steers nowhere. (in)
- * @param rate        Phases per second at the target's own pace (0: the clock stands). (in)
- * @param gain        How hard it steers: the speed is 1 + gain x the phase error, clamped to 0.5 .. 2. (in)
- * @param dt          Seconds since the last step. (in)
- *
- * @return
- *   The new phase, 0..1: continuous, never backwards; a wrap only after a whole turn.
- **/
-static float glideClock( float show, float target, bool hasTarget, float rate, float gain, float dt )
+float AudioConditioner::glideClock( float show, float target, bool hasTarget, float rate, float gain, float dt,
+                                    float &pace )
 {
-    float speed = 1.f;
+    float want = 1.f;
     if ( hasTarget )
     {
         float e = target - show;
         e -= floorf( e + 0.5f ); // the shorter way round: -0.5 .. 0.5
-        speed = std::clamp( 1.f + gain * e, 0.5f, 2.f );
+        want = std::clamp( 1.f + gain * e, 0.5f, 2.f );
     }
-    show += dt * rate * speed;
+    // The pace eases to the wanted one over GlidePaceSecs.  Taken at once, a count that jumped -- a drop that
+    // re-anchors the bar -- set the clock off at up to twice its pace from one frame to the next: no jump of the
+    // phase, but everything that rides on it (LaserArena's beams sweep with the bar) changed its speed in a frame
+    // (the bench with the event piece, 04.12.2026: the bar's step from 0.0186 to 0.0319 a frame).  With the bar's
+    // gain of 3 and a rate of a third of a bar a second the pair is critically damped at a quarter of a second.
+    pace += ( want - pace ) * ( 1.f - expf( -dt / GlidePaceSecs ) );
+    pace = std::clamp( pace, 0.5f, 2.f );
+    show += dt * rate * pace;
     return show - floorf( show );
 }
 
@@ -619,10 +615,10 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     {
         float       bar_pos = static_cast<float>( m_barBeatHost ) + m_beatPhasePLL + ctx.latencyLead * rate_lead;
         const float bar_target = ( bar_pos - floorf( bar_pos * 0.25f ) * 4.f ) * 0.25f;
-        m_barShow = glideClock( m_barShow, bar_target, true, 0.25f * rate_lead * gate, 3.f, dt );
+        m_barShow = glideClock( m_barShow, bar_target, true, 0.25f * rate_lead * gate, 3.f, dt, m_barPace );
         const bool tempo_known = audio.estimatedBPM > 0.004f;
         m_phraseShow = glideClock( m_phraseShow, m_phrasePos, tempo_known,
-                                   ( tempo_known ? bpm_lead / 60.f : 2.f ) / 32.f * gate, 4.f, dt );
+                                   ( tempo_known ? bpm_lead / 60.f : 2.f ) / 32.f * gate, 4.f, dt, m_phrasePace );
         audio_fx.barPhase = m_barShow;
         audio_fx.phrasePos = m_phraseShow;
         audio_fx.phraseSecsLeft = m_phraseSecsLeft;

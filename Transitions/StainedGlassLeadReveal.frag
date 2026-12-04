@@ -335,7 +335,10 @@ vec4 trans( vec2 p, float d )
     float order = hash21( id + 2.2 );
     float w = trThresh( order, d, 0.07 );
     float lead = 1.0 - smoothstep( 0.0, 0.07, f2 - f1 );
-    float win = exp( -pow( ( order - ( d * 1.14 - 0.07 ) ) / 0.12, 2.0 ) );
+    // (the stained light comes in and goes out with the fade: ungated it tinted the panes next in line from the first
+    // frame on and the last ones until the last -- PresetEditor --transcheck just inside the ends, 04.12.2026)
+    float win = exp( -pow( ( order - ( d * 1.14 - 0.07 ) ) / 0.12, 2.0 ) ) * smoothstep( 0.0, 0.15, d )
+                * ( 1.0 - smoothstep( 0.85, 1.0, d ) );
     vec3  glass = hueRot( vec3( 1.0, 0.6, 0.3 ), 6.2831853 * hash21( id + 9.9 ) );
     vec4  c = mix( a, b, w );
     c.rgb = mix( c.rgb, c.rgb * glass * 1.4, clamp( 0.5 * gKB * win, 0.0, 0.6 ) );

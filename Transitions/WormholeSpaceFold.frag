@@ -94,7 +94,11 @@ void main()
     float t = time * 0.0209 * spd; // clock rate measured down to about 1.2/255 of change per frame (PresetEditor
                                    // --transprofile); it spun many times that and read as frantic
     float t_prog = clamp( interpolation, 0.0, 1.0 );
+    // (squared since 04.12.2026: it rises from the ends with no slope.  As sin() it was steepest exactly at the
+    // ends, and what it gates set off at its full pace in the first frame of the fade -- the bench with the
+    // event piece and PresetEditor --transcheck just inside the ends)
     float mid_transition = sin( t_prog * 3.14159265 );
+    mid_transition *= mid_transition;
 
     float r = length( p );
     float angle = atan( p.y, p.x );
@@ -110,8 +114,10 @@ void main()
     // Spacetime curvature deflection
     float deflection = ( throat_radius / max( r, 0.05 ) ) * mid_transition * crv;
     // The time-driven swirl term must be windowed by the envelope too — an
-    // ungated t*0.4 rotated the WHOLE frame at both fade endpoints.
-    vec2 p_warp = rot2D( deflection * 1.5 + t * 0.4 * mid_transition ) * ( p * ( 1.0 + deflection * 0.8 ) );
+    // ungated t*0.4 rotated the WHOLE frame at both fade endpoints.  And bounded (04.12.2026): the clock times the
+    // envelope turned the frame by the clock's whole count -- hundreds of radians an hour into a show -- through
+    // every fade, and by a tenth of that in its first frame.
+    vec2 p_warp = rot2D( deflection * 1.5 + 0.4 * sin( t ) * mid_transition ) * ( p * ( 1.0 + deflection * 0.8 ) );
     vec2 warp_uv = ( p_warp * resolution.y + 0.5 * resolution ) / resolution;
 
     vec4 c1 = texture( tex1, fract( warp_uv ) );
@@ -125,8 +131,10 @@ void main()
     float throat_glow = exp( -abs( r - throat_radius ) * 20.0 ) * mid_transition;
     col.rgb += throat_glow * vec3( 0.4, 0.95, 1.0 ) * ( 1.1 + audioKick * 0.44 ); // was 1.5 + kick (C3)
 
+    // (the key's hue through sin() since 04.12.2026: unwrapped it grows by a turn with every round of the circle
+    // of fifths, and times the envelope it spun the colours through the fade the more, the longer the show ran)
     if ( audioChromaHue != 0.0 )
-        col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );
+        col.rgb = hueRot( col.rgb, sin( audioChromaHue ) * mid_transition );
     if ( hue > 0.001 )
         col.rgb = hueRot( col.rgb, hue * mid_transition );
 

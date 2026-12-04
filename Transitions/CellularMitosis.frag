@@ -77,7 +77,11 @@ void main()
 
     float t = time * 0.4 * spd; // clock only: audioAdvance integrates transients and sped the motion up on every surge
     float t_prog = clamp( interpolation, 0.0, 1.0 );
+    // (squared since 04.12.2026: it rises from the ends with no slope.  As sin() it was steepest exactly at the
+    // ends, and what it gates set off at its full pace in the first frame of the fade -- the bench with the
+    // event piece and PresetEditor --transcheck just inside the ends)
     float mid_transition = sin( t_prog * 3.14159265 );
+    mid_transition *= mid_transition;
 
     // audioBass undulates membrane elasticity & expansion.  Both factors are
     // folded in through mid_transition, so at t_prog 0 and 1 they collapse to the
@@ -110,8 +114,10 @@ void main()
     float membrane = exp( -abs( meta - 1.0 ) * 8.0 ) * mid_transition;
     col.rgb += membrane * vec3( 0.2, 0.9, 0.6 ) * ( 1.5 + audioKick * 0.6 );
 
+    // (the key's hue through sin() since 04.12.2026: unwrapped it grows by a turn with every round of the circle
+    // of fifths, and times the envelope it spun the colours through the fade the more, the longer the show ran)
     if ( audioChromaHue != 0.0 )
-        col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );
+        col.rgb = hueRot( col.rgb, sin( audioChromaHue ) * mid_transition );
     if ( hue > 0.001 )
         col.rgb = hueRot( col.rgb, hue * mid_transition );
 

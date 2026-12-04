@@ -11,8 +11,10 @@ Steps (each with its own threshold; --skip leaves steps out):
              check_phase_bumps.py, check_phase_products.py (no growing clock times a level of the music),
              check_hull_audio.py (no vertex position on a fast audio value, followed through the variables),
              check_clock_music.py (no growing clock times the music through variables, helpers and the presets'
-             formulas, against Tools/clock_music_baseline.tsv), check_sawtooth_pulse.py (no pulse that a fract() of
-             the clock starts at full strength, against Tools/sawtooth_baseline.tsv) and
+             formulas, against Tools/clock_music_baseline.tsv), check_knob_clock.py (the same with the modulation's
+             scanner, Kaleidoscope.exe --knobclock: audio values, moving knobs and a transition's progress as a
+             factor of a growing clock, against Tools/knob_clock_baseline.tsv), check_sawtooth_pulse.py (no
+             pulse that a fract() of the clock starts at full strength, against Tools/sawtooth_baseline.tsv) and
              check_scenegen_drift.py (every generated shader says what its source says;
              about a minute and a half) -- the standing rules
   buildlists Tools/check_build_lists.py -- CMakeLists.txt and Kaleidoscope.pro list what the vcxproj builds;
@@ -87,6 +89,7 @@ def step_rules():
               ("clock times level", [PY, "Tools/check_phase_products.py"]),
               ("positions on fast audio", [PY, "Tools/check_hull_audio.py"]),
               ("clock times music, traced", [PY, "Tools/check_clock_music.py"]),
+              ("clock factors, scanner", [PY, "Tools/check_knob_clock.py"]),
               ("sawtooth pulses", [PY, "Tools/check_sawtooth_pulse.py"]),
               ("generator sources", [PY, "Tools/check_scenegen_drift.py"])]
     red, parts, total = [], [], 0.0

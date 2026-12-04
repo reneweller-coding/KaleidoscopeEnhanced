@@ -78,7 +78,11 @@ void main()
     float t = time * 0.07 * spd; // clock rate measured down to about 1.2/255 of change per frame (PresetEditor
                                  // --transprofile); it spun many times that and read as frantic
     float t_prog = clamp( interpolation, 0.0, 1.0 );
+    // (squared since 04.12.2026: it rises from the ends with no slope.  As sin() it was steepest exactly at the
+    // ends, and what it gates set off at its full pace in the first frame of the fade -- the bench with the
+    // event piece and PresetEditor --transcheck just inside the ends)
     float mid_transition = sin( t_prog * 3.14159265 );
+    mid_transition *= mid_transition;
 
     // Oceanic fluid eddy streamline fields
     vec2 q1 = p * 8.0 * blm + vec2( sin( p.y * 5.0 + t ), cos( p.x * 5.0 - t ) );
@@ -101,8 +105,10 @@ void main()
     vec3  bio_turquoise = vec3( 0.08, 0.96, 0.88 );
     col.rgb += light_emission * bio_turquoise * ( 1.5 + audioKick * 0.6 );
 
+    // (the key's hue through sin() since 04.12.2026: unwrapped it grows by a turn with every round of the circle
+    // of fifths, and times the envelope it spun the colours through the fade the more, the longer the show ran)
     if ( audioChromaHue != 0.0 )
-        col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );
+        col.rgb = hueRot( col.rgb, sin( audioChromaHue ) * mid_transition );
     if ( hue > 0.001 )
         col.rgb = hueRot( col.rgb, hue * mid_transition );
 

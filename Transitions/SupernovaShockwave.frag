@@ -80,7 +80,11 @@ void main()
     // Single fade envelope: 0 at BOTH endpoints, 1 mid-fade. Every decorative
     // term below is multiplied by it, which is what keeps d=0 exactly scene A
     // and d=1 exactly scene B.
+    // (squared since 04.12.2026: it rises from the ends with no slope.  As sin() it was steepest exactly at the
+    // ends, and what it gates set off at its full pace in the first frame of the fade -- the bench with the
+    // event piece and PresetEditor --transcheck just inside the ends)
     float mid_t = sin( t_prog * 3.14159265 );
+    mid_t *= mid_t;
 
     float r = length( p );
     float angle = atan( p.y, p.x );
@@ -99,7 +103,12 @@ void main()
     // pow(0.0, y) goes through log2(0) = -inf and can come back NaN. An
     // unguarded version of this line measured 120/255 over the whole frame at
     // t_prog == 0 for exactly that reason.
-    float r_shock = ( ( t_prog > 0.0 ) ? pow( t_prog, 1.0 / bls ) : 0.0 ) * 1.45;
+    // (For blastP above 1 the mirrored power since 04.12.2026: pow( t_prog, 1 / blastP ) is infinitely steep at 0
+    // there, and the last disc of the old scene vanished in the last frame of the fade -- the bench with the event
+    // piece. Both forms run from 0 to 1 with a finite slope everywhere and are the same at blastP = 1.)
+    float sh = ( bls <= 1.0 ) ? ( ( t_prog > 0.0 ) ? pow( t_prog, 1.0 / bls ) : 0.0 )
+                              : ( ( t_prog < 1.0 ) ? 1.0 - pow( 1.0 - t_prog, bls ) : 1.0 );
+    float r_shock = sh * 1.45;
     float dist_to_shock = r - r_shock;
 
     // Shock front compression displacement. This warps the texture LOOKUP, so
@@ -134,8 +143,10 @@ void main()
     float core_flash = exp( -r * 15.0 ) * mid_t * ( 2.0 + audioKick * 0.8 );
     col.rgb += core_flash * vec3( 1.0, 0.98, 0.92 );
 
+    // (the key's hue through sin() since 04.12.2026: unwrapped it grows by a turn with every round of the circle
+    // of fifths, and times the envelope it spun the colours through the fade the more, the longer the show ran)
     if ( audioChromaHue != 0.0 )
-        col.rgb = hueRot( col.rgb, audioChromaHue * mid_t );
+        col.rgb = hueRot( col.rgb, sin( audioChromaHue ) * mid_t );
     if ( hue > 0.001 )
         col.rgb = hueRot( col.rgb, hue * mid_t );
 

@@ -345,11 +345,17 @@ vec4 trans( vec2 p, float d )
     float s = dot( p - 0.5, dir ) * 0.7 + 0.5;
     float lace = fbm2( p * vec2( 9.0, 9.0 ) + vec2( trClock(), 0.0 ) ) - 0.5;
     float nF = floor( 2.0 + gKA );
-    float f = clamp( s + 0.07 * sin( s * 6.2831853 * nF + 1.7 * lace ) + 0.09 * lace, 0.0, 1.0 );
+    float fr = s + 0.07 * sin( s * 6.2831853 * nF + 1.7 * lace ) + 0.09 * lace;
+    float f = clamp( fr, 0.0, 1.0 );
     float t = d * ( 1.0 + 2.0 * 0.11 ) - 0.11;
     float w = smoothstep( f - 0.11, f + 0.11, t );
-    float foam = exp( -pow( ( f - t ) / 0.025, 2.0 ) ) * smoothstep( 0.0, 0.12, d )
-                 * ( 1.0 - smoothstep( 0.88, 1.0, d ) );
+    // (the foam rides the unclamped line: on the clamped f the far corner is one value, and the foam lit all of it
+    // for four frames as the line passed 1 -- the bench with the event piece, 04.12.2026)
+    // (and it comes and goes with the fade's own time, not the re-timed progress: the re-timing runs the first and the
+    // last sixteenth fast, and the foam's whole entrance fell into a few frames)
+    float raw = clamp( 1.0 - interpolation, 0.0, 1.0 );
+    float foam = exp( -pow( ( fr - t ) / 0.025, 2.0 ) ) * smoothstep( 0.0, 0.12, raw )
+                 * ( 1.0 - smoothstep( 0.88, 1.0, raw ) );
     vec4  c = mix( a, b, w );
     c.rgb = c.rgb * ( 1.0 - 0.12 * w * ( 1.0 - w ) * 4.0 ) + trVeil( vec3( 0.95, 0.97, 1.0 ) ) * foam * 0.55 * gKB;
     return c;
@@ -365,8 +371,8 @@ vec4 trans( vec2 p, float d )
  **/
 float evenProgress( float d )
 {
-    const float K[17] = float[17]( 0.0000, 0.2124, 0.2486, 0.3247, 0.4143, 0.4546, 0.4734, 0.4850, 0.4977, 0.5129,
-                                   0.5256, 0.5512, 0.6070, 0.6983, 0.7544, 0.7859, 1.0000 );
+    const float K[17] = float[17]( 0.0000, 0.1853, 0.2302, 0.3053, 0.3916, 0.4344, 0.4588, 0.4780, 0.4980, 0.5204,
+                                   0.5404, 0.5710, 0.6300, 0.7161, 0.7737, 0.8127, 1.0000 );
     float       x = clamp( d, 0.0, 1.0 ) * 16.0;
     int         i = int( min( floor( x ), 15.0 ) );
     float       f = x - float( i );
@@ -375,9 +381,12 @@ float evenProgress( float d )
     float       pm = K[max( i - 1, 0 )];
     float       pn = K[min( i + 2, 16 )];
     float       dl = p1 - p0;
-    // Tangents limited to three times the flatter neighbouring slope: the curve never runs backwards.
-    float m0 = ( i == 0 ) ? dl : min( 0.5 * ( p1 - pm ), 3.0 * min( dl, p0 - pm ) );
-    float m1 = ( i == 15 ) ? dl : min( 0.5 * ( pn - p0 ), 3.0 * min( dl, pn - p1 ) );
+    // Tangents limited to three times the flatter neighbouring slope: the curve never runs backwards.  At both ends
+    // no slope (04.12.2026): the first and the last stretch often skip, at five times the mean pace, a part where
+    // the transition shows nothing -- and the change set off at that pace in the first frames of the fade and
+    // stopped from it in the last (SpinodalDecomposition, WaveFunctionCollapseTiles on the bench).
+    float m0 = ( i == 0 ) ? 0.0 : min( 0.5 * ( p1 - pm ), 3.0 * min( dl, p0 - pm ) );
+    float m1 = ( i == 15 ) ? 0.0 : min( 0.5 * ( pn - p0 ), 3.0 * min( dl, pn - p1 ) );
     float f2 = f * f;
     float f3 = f2 * f;
     return ( 2.0 * f3 - 3.0 * f2 + 1.0 ) * p0 + ( f3 - 2.0 * f2 + f ) * m0 + ( 3.0 * f2 - 2.0 * f3 ) * p1

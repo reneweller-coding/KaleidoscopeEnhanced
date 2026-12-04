@@ -15900,3 +15900,132 @@ melody's mean, switched from 0.5 to the notes' mean at a weight of 0.01, eases i
 scenes that measure the melody against it (ArpeggioSpiralSteps, AuroraTubeFlight, LightScoreFlythrough,
 LumiaWilfred, TextureRibbonCloud).  Each of the five for 77 s under the neutral overlay: no jump, no flicker, no
 tile.
+
+## 04.12.2026 (95): a knob the music moves as a factor of a clock, the transitions just inside their ends, and the modulation that moved their ends
+
+**The tile batch.**  Eight scenes whose small parts blinked on the catalogue bench with the event piece:
+PulsarLighthouse (the cones turn once in two bars, not once a beat, and wider), RunwayApproachLights (the rabbit once in
+one and a half seconds, its distance taken the short way round), StarshipPlanetaryOrbit (the strobe wider, the kick at
+40 %), BoseEinsteinVortexTangle (the tubes' radius and kinks on the slowed bands), SpiralArray (the pulse once a bar, a
+Gaussian), LaserArena (the beat's breath at a quarter of its swing, kick and drop at 40 % of the beams' own light),
+FiberopticLightLoom and CyberRibbonHighway (soft pulse packets at a third of the pace).  All at 0 blinking tiles except
+LaserArena (3 to 8 frames in 22-s windows, from 34) and CyberRibbonHighway -- whose real fault was elsewhere:
+
+**A knob the presets move, times the distance flown.**  CyberRibbonHighway's tiles and its one jump came from
+`lane_angle = ... + z_abs * ( 0.025 * twistP )`: the presets bind twistP to the swell (`... + 0.525*(swell)`), z_abs is
+the distance flown -- thousands of units into a flight -- and every change of the swell turned the whole bundle by the
+distance times that change.  On the bench the picture moved eight times as much wherever the swell moved and stood
+nearly still wherever it rested, the change between the two within three frames (the frame difference correlated 0.80
+with the swell's rate of change).  The knob now winds the stretch before the eye (`z_rel`); the distance flown turns
+the bundle at the knob's middle.  With the earlier look restored (the packets as they were) the scene measured 0 jumps
+and 174 tile frames in 77 s, with the soft packets 18, with a near fade over 4 .. 22 units 0.
+
+The same search over everything the presets move: `Kaleidoscope.exe --knobclock` asks modscan::Scan::clockUses() --
+the modulation's own scanner, which follows a value through variables, parameters, return values and globals -- for
+every statement where a value is a factor of a growing clock, without classifyName()'s early answer DISC (nearly every
+knob is compared once, `( k > 0.0 ) ? k : 1.0`, and so never reached the clock test).  Tools/check_knob_clock.py writes
+the jobs -- every audio uniform that is no clock, every knob a preset binds to a moving formula, a transition's
+`interpolation` -- and holds the findings against Tools/knob_clock_baseline.tsv (1342 accepted: light amplitudes on a
+term whose ray marched from a moving eye, hashes of a cell, bounded functions of a clock).  Repaired:
+
+* two rates bound to the swell in Komplett.xml (BloomSculpt's twistP times the advance, FeatherStorm's swirlP times the
+  advance): rolled now, never moved;
+* periods and spacings that followed the music: LavaLamp (the heat divided by a period on the spread; the spread shapes
+  the blobs now), FenceCorridorMoire (the way divided by a gap on the phrase; the gap bends the fences' places now),
+  CalendarHeatmapWeave (the slide times a week's length on the phrase; the slide counts in the unbreathed length),
+  OilWheelMacro (the turn divided by a stretch on the spread), SphereGrid (the flight modulo a spacing on the swell;
+  the flight is stretched like the spacing, the eye keeps its cell), StarryNightFlow (the grooves carried by the whole
+  way times a flow whose wind follows the swell; two takes half a cycle apart now), AiryBeamCurves (the flow times a
+  lobe's height on the melody);
+* the transitions below.
+Each of the scenes 21 to 77 s on the bench: no jump, no flicker, no tile (CalendarHeatmapWeave after its photo is read
+at level 5: the days crossed the photo's fine detail as the weeks breathed; AiryBeamCurves after the bend's reach is two
+thirds: the melody's pitch sets off at its full pace when a note comes).
+
+**The glided clocks ease their pace.**  AudioConditioner::glideClock() steered the shown bar and phrase toward the count
+by their pace, taken at once: a drop that re-anchors the bar set it off at up to twice its pace from one frame to the
+next (the bar's step from 0.0186 to 0.0319 a frame; LaserArena's beams sweep with the bar).  The pace eases to the
+wanted one over GlidePaceSecs = 0.25 s now; with the bar's gain of 3 the pair is critically damped.  Self-test: the
+shown bar after a jump of three tenths never runs back, never above twice its pace, changes its pace by less than a
+twelfth from frame to frame, and has caught up within ten seconds.
+
+**All 216 transitions again, between two clean scenes (TransEvB).**  19 with a jump of their own, 2 with a flat frame,
+7 with a blinking tile.  Placed in their fades, nearly all jumps fell on the first frame (progress 0.00 .. 0.08) or the
+last (0.92 .. 1.00).  The ends themselves are always exact -- `d <= 0` returns scene A and `d >= 1` scene B before
+anything is drawn -- so PresetEditor --transcheck, which compares exactly d = 0 and 1, never saw them.  It compares d =
+0.002 and 0.998 with the two scenes too now (the same 1.5 levels): 16 failed at first, among them KerrSchildWarpSheet
+(19 levels), PoincareSpin (18) and Push (8) that the bench had not flagged.  The classes:
+
+* *The envelope steepest at the ends.*  `mid_transition = sin( pi t )` in 56 hand-written transitions and `mid =
+  sin( Pi d )` in 13 classic ones gates glows, displacements, a rotation of the whole frame and a hue turned by up to
+  a whole turn -- and sin() is steepest exactly at 0 and 1.  Squared, it rises from the ends with no slope.
+* *The key's hue as a turn.*  55 transitions (and PageTurnFolio with its `arc`) turned the colours by `audioChromaHue *
+  mid_transition`.  The key's hue is unwrapped: a turn more with every round of the circle of fifths, so the colours
+  spun through each fade the more turns the longer the show had run (the bench, a minute long, saw the hue below 0.25
+  rad).  Through sin() now: at most a radian, continuous.  WormholeSpaceFold turned the frame by the clock times the
+  envelope (hundreds of radians an hour into a show) -- by its sine now; HilbertCurveSweep's front drifted by 0.0004
+  of the advance, which only grows: after a long show the front stood past the end of the curve and the transition
+  was a cut -- half an edge at most now, gone at both ends.
+* *A drawing that does not start from nothing.*  RaindropLensRefraction and DewCondensationBloom grew their drops from
+  a sixth of their size; VoronoiPlateSlideApart's plate edge sat on the cell border (the new scene in a net over the
+  frame from the first frame on); PetalIrisOpening's narrowest petal stopped at 0.72 at the end (the corners, 1.02
+  away, went over in the last frame); MovingSourceCrestFan's and StainedGlassLeadReveal's light had no envelope;
+  TideLineWashSand's foam rode a clamped value (the far corner one value, lit for four frames); PolaroidDevelopSquare's
+  card left in fifteen frames.
+* *A motion of the whole frame straight in d* (Push, SlidingDoors, SpinZoom, ClockSweep, AbrikosovVortexLatticeSweep's
+  front): eased in and out.
+* *A measured re-timing with a slope at its ends.*  evenProgress() (Tools/transition_warp.py) often skipped, at five
+  times the mean pace, a first or last stretch in which the transition shows nothing -- and the change set off at that
+  pace.  Its end tangents are 0 now (eleven transitions and the template).
+* *A threshold over a value that is one over large areas:* LetterpressImpression's ink over a new scene of one
+  brightness (eleven frames; half the press now), CyanotypeSunPrint's exposure (a slow mottle mixed in, the old scene
+  faint through the sheet, the rinse over 60 % of the turn with a softer edge), FlatAreasFirst's clamped mottle,
+  DepthSilhouette's edge over a flat scene's one depth, SpinodalDecomposition's level.
+* *A grid scaled with a value:* Pixelation read one point per block, and the block's colour jumped wherever its index
+  stepped.  Two fixed grids an octave apart, cross-faded by where the count lies between them.
+* *A card that turns in a quarter of the fade:* FoldedCardFlipPair's lag reached 0.77 of the fade at the top of
+  cardsP; 0.19 .. 0.43 now.
+* RisographDrumOffset printed a dark scene as one flat sheet of ink; the scene's dark places print darker now (never
+  lighter -- a softer ink curve kept the gradation but lifted the print 54 levels above the brighter scene).
+
+**The modulation moved the transitions' ends.**  After the repairs Push and SpinZoom jumped on the bench at the last
+frame of every fade: the eased slide stood at two thirds of its way, and the rest came in one frame.  In the editor
+the shader was right.  The show's modulation had rewritten it (cache/modsrc/Transitions_Push.frag): the 3.0 of the ease
+`d * d * ( 3.0 - 2.0 * d )` was one of its moving constants, and the ease no longer reached 1.  213 of the 216
+transitions had up to six moving constants, 687 in all -- among them exactly the ones that hold the ends (ClockSweep's
+front at 1.07 and 0.035, WaveFunctionCollapseTiles' tile timings, SpinZoom's twist and zoom).  A transition must end in
+the two scenes it joins, and it lasts seconds, not the minutes the modulators are made for:
+EffectShader::prepareModulation() leaves Transitions/ alone now (the rewritten files in the cache are no longer read).
+This had been so since the modulation came (02.12.2026, (74)); the editor and --transcheck run without it and could
+not see it.
+
+**The bench again, all 216 with the modulation off for them (TransEvD):** 11 with a jump of their own (from 19), 2
+with a flat frame, 4 with a blinking tile.  Two are Datamosh and GlitchPixelSort (deliberate, in no show).  The nine
+others were taken once more and each measured again alone afterwards, all at no jump:
+
+* AbrikosovVortexLatticeSweep: the vortex cores' glow over the whole frame at 0.9 (from 1.5; the kick at 40 % of it).
+* CyanotypeSunPrint: the rinse over 60 % of the turn with a wider edge (it had crossed most of the frame in eight
+  frames).  Left: 2 flat frames and 11 tile frames in 102 s (from 9 and 10).
+* DepthSilhouette: a sixth of a slow mottle in the order and a re-timing (Tools/transition_warp.py at strength 0.6):
+  core80 0.725, in the soft genres.
+* FlatAreasFirst, TideLineWashSand, SpinodalDecomposition, WaveFunctionCollapseTiles: their re-timings were measured on
+  the profile's still photos, where the first and last sixteenths show nothing -- on a dark scene they do.  Re-timed at
+  strength 0.6 (a full strength made FlatAreasFirst's first knot steeper still, none at all failed the editor's jump
+  test at 7.9x); and what decorates them -- TideLine's foam, Spinodal's seam light and its 8 % brightness swing,
+  WaveFunctionCollapse's tile edges, snap light and last settle -- follows the fade's own time now, not the re-timed
+  progress.  WaveFunctionCollapseTiles' common start over 0.4 of the progress (every tile near a seed began with it).
+* FoldedCardFlipPair: the lag between its cards 0.19 .. 0.43 of the fade (cardsP had taken it to 0.77, and each card
+  turned in a quarter of the fade).
+* SupernovaShockwave: for blastP above 1 the shock's radius follows the mirrored power `1 - ( 1 - t )^blastP`; the
+  power `t^( 1 / blastP )` is infinitely steep at the end of the fade (a smoothstep instead failed the editor's jump
+  test at 9.6x).
+Left: small tile counts in ChromatographySeparation (3 frames), GravitationalLensWarp (4: fine lens rings), KaleidoSpin
+(5), and one flat frame in RisographDrumOffset (from 9).
+
+**Tools/transition_profile.py** reads the --transcheck lines with the near-end columns (the run before reported "0
+checked").  Re-profiled: every changed transition; SupernovaShockwave (core80 0.450 -> 0.400, the squared envelope puts
+its decorations into the middle) and SpectralPrismSplit (flick 0.95 -> 4.83) leave the soft genres -- in the generated
+presets only SpectralPrismSplit was in one (Downtempo).  PresetEditor --transcheck: all 217 pass. The prism's flick does
+not reproduce outside the profile run: rendered alone with the profile's photos, still scene, drone and its knobs at mid
+range, the clock's change per frame at d = 0.25 / 0.5 / 0.75 is 0.54 / 1.05 / 0.75 against the committed version's 0.67
+/ 1.05 / 0.94 -- smaller.  The table is the rule for the genres, so it stands; the discrepancy is open.

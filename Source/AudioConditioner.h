@@ -105,6 +105,21 @@ public:
      * Every value here is an integrator or a slew: one NaN stays in it for good, and the picture with it.
      **/
     static const char *firstNonFinite( const AudioFeatures &f );
+    /**  One step of a musical clock the shaders see: it runs at its rate and steers toward a target by its pace alone.
+     *
+     * @param show        The clock's phase, 0..1. (in)
+     * @param target      Where it should be, 0..1 (read only if hasTarget). (in)
+     * @param hasTarget   False: the clock runs at its rate and steers nowhere. (in)
+     * @param rate        Phases per second at the target's own pace (0: the clock stands). (in)
+     * @param gain        How hard it steers: the wanted pace is 1 + gain x the phase error, clamped to 0.5 .. 2. (in)
+     * @param dt          Seconds since the last step. (in)
+     * @param pace        The clock's pace against its rate: eases to the wanted one over GlidePaceSecs. (in/out)
+     *
+     * @return
+     *   The new phase, 0..1: continuous, never backwards, its pace continuous too; a wrap only after a whole turn.
+     **/
+    static float glideClock( float show, float target, bool hasTarget, float rate, float gain, float dt, float &pace );
+    static constexpr float GlidePaceSecs = 0.25f; ///< Over this long a glided clock's pace follows the wanted one.
     /** Back to the state of a freshly made conditioner (after a non-finite result: better a reset than NaN forever). */
     void reset();
 
@@ -285,6 +300,8 @@ private:
     int   m_phraseDrop = 0;       ///< audio.dropCount at the last phrase reset.
     float m_phrasePos = 0.f;      ///< 0..1 inside the current 8-bar phrase.
     float m_barShow = 0.f;        ///< The bar phase the shaders see: glides toward the counted bar (glideClock()).
+    float m_barPace = 1.f;        ///< The shown bar's pace against the tempo's (glideClock()).
+    float m_phrasePace = 1.f;     ///< The shown phrase's pace against the tempo's (glideClock()).
     float m_motionS = 0.f;        ///< The motion term of the rotation's and the advance's speed, smoothed (0.35 s).
     float m_advRateS = 0.f;       ///< audioAdvance's speed, smoothed (0.35 s): a surge, not a jerk.
     float m_dropSmooth = 0.f;     ///< The drop pulse as the shaders see it: rises over ~150 ms (slewToward, 7/s).

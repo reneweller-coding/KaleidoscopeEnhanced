@@ -77,7 +77,11 @@ void main()
 
     float t = time * 0.4 * spd; // clock only: audioAdvance integrates transients and sped the motion up on every surge
     float t_prog = clamp( interpolation, 0.0, 1.0 );
+    // (squared since 04.12.2026: it rises from the ends with no slope.  As sin() it was steepest exactly at the
+    // ends, and what it gates set off at its full pace in the first frame of the fade -- the bench with the
+    // event piece and PresetEditor --transcheck just inside the ends)
     float mid_transition = sin( t_prog * 3.14159265 );
+    mid_transition *= mid_transition;
 
     // Solvent front moving upward
     float solvent_front = mix( -1.2, 1.2, t_prog ) * slv;
@@ -118,8 +122,10 @@ void main()
     col += meniscus * vec3( 0.3, 0.85, 1.0 ) * ( 1.0 + audioKick * 0.4 ); // (the flash above the brighter scene at most
                                                                           // about 30 levels, 04.12.2026)
 
+    // (the key's hue through sin() since 04.12.2026: unwrapped it grows by a turn with every round of the circle
+    // of fifths, and times the envelope it spun the colours through the fade the more, the longer the show ran)
     if ( audioChromaHue != 0.0 )
-        col = hueRot( col, audioChromaHue * mid_transition );
+        col = hueRot( col, sin( audioChromaHue ) * mid_transition );
     if ( hue > 0.001 )
         col = hueRot( col, hue * mid_transition );
 

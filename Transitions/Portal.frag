@@ -77,6 +77,9 @@ void main()
     // No beat surge any more: pushing the progress forward on every beat
     // made the geometry jump in time with the music (speed pass 14.09.2026).
     float mid = sin( Pi * d ); // 0 at both ends, 1 mid-transition
+    // (squared since 04.12.2026: it rises from the ends with no slope -- as sin() it was steepest exactly there,
+    // and what it gates set off at its full pace in the first frame of the fade)
+    mid *= mid;
     // mid follows the progress only: a rotation, zoom or push that breathes with
     // the music is what the no-shake rule forbids, however slow the envelope.
     float aspect = resolution.x / resolution.y;

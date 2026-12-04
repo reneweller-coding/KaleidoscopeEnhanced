@@ -77,7 +77,11 @@ void main()
 
     float t = time * 0.4 * spd; // clock only: audioAdvance integrates transients and sped the motion up on every surge
     float t_prog = clamp( interpolation, 0.0, 1.0 );
+    // (squared since 04.12.2026: it rises from the ends with no slope.  As sin() it was steepest exactly at the
+    // ends, and what it gates set off at its full pace in the first frame of the fade -- the bench with the
+    // event piece and PresetEditor --transcheck just inside the ends)
     float mid_t = sin( t_prog * 3.14159265 );
+    mid_t *= mid_t;
 
     // Flare sweep front moving left to right
     float sweep_x = mix( -0.2, 1.2, t_prog );
@@ -108,12 +112,18 @@ void main()
     vec3 flare_blue = vec3( 0.15, 0.7, 1.0 );
     vec3 flare_core = vec3( 1.0, 0.98, 0.9 );
 
+    // (squared since 04.12.2026: it rises from the ends with no slope.  As sin() it was steepest exactly at the
+    // ends, and what it gates set off at its full pace in the first frame of the fade -- the bench with the
+    // event piece and PresetEditor --transcheck just inside the ends)
     float mid_transition = sin( t_prog * 3.14159265 );
+    mid_transition *= mid_transition;
     col.rgb += vertical_bar * flare_blue * ( 1.5 + audioKick * 0.6 ) * mid_transition;
     col.rgb += horiz_streak * flare_core * ( 2.0 + audioKick * 0.8 ) * mid_transition;
 
+    // (the key's hue through sin() since 04.12.2026: unwrapped it grows by a turn with every round of the circle
+    // of fifths, and times the envelope it spun the colours through the fade the more, the longer the show ran)
     if ( audioChromaHue != 0.0 )
-        col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );
+        col.rgb = hueRot( col.rgb, sin( audioChromaHue ) * mid_transition );
     if ( hue > 0.001 )
         col.rgb = hueRot( col.rgb, hue * mid_transition );
 

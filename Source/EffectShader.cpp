@@ -3964,9 +3964,15 @@ void EffectShader::prepareModulation() const
         return;
     const std::string src = textFileRead( m_fragmentShaderFilename.c_str() );
     // the walking labs walk on their own; a scene with a geometry of its own (Scene3D) keeps its knobs, whose
-    // vertex stages the scan does not read
+    // vertex stages the scan does not read; and a transition keeps its constants (04.12.2026): it must end exactly in
+    // the two scenes it joins, and its constants hold those ends -- a front that clears the frame at 1.07, an ease
+    // that reaches 1 -- while it lasts seconds, not the minutes the modulators are made for.  213 transitions had up
+    // to six constants moving; Push's ease stopped at two thirds of its way and the rest of it came in one frame at
+    // the end of the fade (the bench with the event piece; PresetEditor --transcheck has no modulation and never saw
+    // it).
     if ( src.empty() || src.find( "// @chainclasses" ) != std::string::npos
          || m_fragmentShaderFilename.find( "Scene3D" ) != std::string::npos
+         || m_fragmentShaderFilename.find( "Transitions" ) != std::string::npos
          || const_cast<EffectShader *>( this )->isWalkingLab() )
         return;
     // the knobs that may move at all: float knobs no formula drives

@@ -461,13 +461,49 @@ vec4 trans( vec2 p, float d )
 {
     float oA = trOrderA( p );
     // the new scene takes the old one's far places first, about two thirds of the picture ...
-    float behind = trThresh( 1.0 - oA, 0.68 * smoothstep( 0.0, 0.6, d ), 0.08 + 0.05 * gKB );
+    // (a wider edge and a sixth of a slow mottle in the order since 04.12.2026: where the old scene's depth order is
+    // one value over a large area -- the black ground of a flat 2D scene -- the edge took all of it within sixteen
+    // frames, the bench with the event piece)
+    float behind = trThresh( mix( 1.0 - oA, fbm2( p * 3.0 + 5.0 ), 0.15 ), 0.68 * smoothstep( 0.0, 0.6, d ),
+                             0.14 + 0.06 * gKB );
     // ... the near things that remain lose their light ...
     vec4 a = tA( p );
     a.rgb *= 1.0 - ( 0.45 + 0.15 * gKA ) * smoothstep( 0.1, 0.55, d );
     // ... and dissolve in the last part
     float w = max( behind, smoothstep( 0.55, 1.0, d ) );
     return mix( a, tB( p ), w );
+}
+
+/**  The progress, re-timed so that the change is spread evenly over the fade (knots measured by
+ * Tools/transition_warp.py; a monotone cubic through them, identity at 0 and 1).
+ *
+ * @param d  The progress, 0..1. (in)
+ *
+ * @return
+ *   The re-timed progress, 0..1.
+ **/
+float evenProgress( float d )
+{
+    const float K[17] = float[17]( 0.0000, 0.1746, 0.2109, 0.2411, 0.2681, 0.2939, 0.3194, 0.3454, 0.3730, 0.4037,
+                                   0.4382, 0.4777, 0.5249, 0.5882, 0.7848, 0.8742, 1.0000 );
+    float       x = clamp( d, 0.0, 1.0 ) * 16.0;
+    int         i = int( min( floor( x ), 15.0 ) );
+    float       f = x - float( i );
+    float       p0 = K[i];
+    float       p1 = K[i + 1];
+    float       pm = K[max( i - 1, 0 )];
+    float       pn = K[min( i + 2, 16 )];
+    float       dl = p1 - p0;
+    // Tangents limited to three times the flatter neighbouring slope: the curve never runs backwards.  At both ends
+    // no slope (04.12.2026): the first and the last stretch often skip, at five times the mean pace, a part where
+    // the transition shows nothing -- and the change set off at that pace in the first frames of the fade and
+    // stopped from it in the last (SpinodalDecomposition, WaveFunctionCollapseTiles on the bench).
+    float m0 = ( i == 0 ) ? 0.0 : min( 0.5 * ( p1 - pm ), 3.0 * min( dl, p0 - pm ) );
+    float m1 = ( i == 15 ) ? 0.0 : min( 0.5 * ( pn - p0 ), 3.0 * min( dl, pn - p1 ) );
+    float f2 = f * f;
+    float f3 = f2 * f;
+    return ( 2.0 * f3 - 3.0 * f2 + 1.0 ) * p0 + ( f3 - 2.0 * f2 + f ) * m0 + ( 3.0 * f2 - 2.0 * f3 ) * p1
+           + ( f3 - f2 ) * m1;
 }
 
 /** Entry point of this shader stage (the file description says what it draws). */
@@ -477,7 +513,7 @@ void main()
     gKB = ( softP > 0.0 ) ? softP : 1.0;
     gSpd = ( speedP > 0.0 ) ? speedP : 1.0;
     vec2  p = gl_FragCoord.xy / resolution;
-    float d = clamp( 1.0 - interpolation, 0.0, 1.0 );
+    float d = evenProgress( clamp( 1.0 - interpolation, 0.0, 1.0 ) );
     if ( d <= 0.0 )
     {
         fragColor = tA( p );

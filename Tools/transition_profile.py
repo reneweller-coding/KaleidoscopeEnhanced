@@ -108,14 +108,16 @@ def main():
             if len(v) >= 2:
                 known[v[0]] = float(v[1])
     jumps, failed, accepted = {}, [], []
-    for m in re.finditer(r"^(\w+)\.frag\s+endA\s+([\d.]+)\s+endB\s+([\d.]+)\s+maxStep\s+([\d.]+)\s+jump\s+([\d.]+)x\s+(\w+)", check, re.M):
-        jumps[m.group(1)] = (float(m.group(2)), float(m.group(3)), float(m.group(5)), m.group(6))
-        if m.group(6) != "OK":
-            ends_ok = float(m.group(2)) <= 1.5 and float(m.group(3)) <= 1.5
-            if ends_ok and m.group(1) in known and float(m.group(5)) <= 1.2 * known[m.group(1)]:
-                accepted.append("%s %.1fx" % (m.group(1), float(m.group(5))))
+    # (the near-end columns since 04.12.2026: d = 0.002 and 0.998 against the two scenes, the same 1.5 levels)
+    for m in re.finditer(r"^(\w+)\.frag\s+endA\s+([\d.]+)\s+endB\s+([\d.]+)(?:\s+nearA\s+([\d.]+)\s+nearB\s+([\d.]+))?\s+maxStep\s+([\d.]+)\s+jump\s+([\d.]+)x\s+(\w+)", check, re.M):
+        jumps[m.group(1)] = (float(m.group(2)), float(m.group(3)), float(m.group(7)), m.group(8))
+        if m.group(8) != "OK":
+            ends_ok = float(m.group(2)) <= 1.5 and float(m.group(3)) <= 1.5 and float(m.group(4) or 0) <= 1.5 \
+                and float(m.group(5) or 0) <= 1.5
+            if ends_ok and m.group(1) in known and float(m.group(7)) <= 1.2 * known[m.group(1)]:
+                accepted.append("%s %.1fx" % (m.group(1), float(m.group(7))))
             else:
-                failed.append("%s %.1fx" % (m.group(1), float(m.group(5))))
+                failed.append("%s %.1fx" % (m.group(1), float(m.group(7))))
 
     lines = io.open(TABLE, encoding="utf-8", newline="").read().replace("\r\n", "\n").split("\n")
     old = {ln.split("\t")[0]: ln.split("\t")[1:6] for ln in lines if ln and not ln.startswith("#") and "\t" in ln}

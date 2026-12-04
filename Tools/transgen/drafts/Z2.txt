@@ -78,7 +78,9 @@ vec4 trans( vec2 p, float d )
     vec2  c = dropNearest( q, 0.0, rnd );
     float dist = length( q - c );
     float grow = smoothstep( 0.0, 0.85, d );
-    float R = ( 0.18 + 0.28 * rnd ) * ( 0.3 + 1.5 * grow );
+    // (the drops grow from nothing: at 0.3 + 1.5 grow they stood there at a sixth of their size from the first
+    // frame of the fade on -- 17 times the motion around it on the bench with the event piece, 04.12.2026)
+    float R = ( 0.18 + 0.28 * rnd ) * 1.8 * grow;
     float inside = 1.0 - smoothstep( R * 0.92, R, dist );
     float upright = smoothstep( 0.55, 1.0, d );
     float k = mix( -0.9 * gKB, 1.0, upright );
@@ -104,7 +106,7 @@ minfade: 7
 prob: 0.08
 cx: 1
 huegain: 0.05
-warp: 0.0000 0.2124 0.2486 0.3247 0.4143 0.4546 0.4734 0.4850 0.4977 0.5129 0.5256 0.5512 0.6070 0.6983 0.7544 0.7859 1.0000
+warp: 0.0000 0.1853 0.2302 0.3053 0.3916 0.4344 0.4588 0.4780 0.4980 0.5204 0.5404 0.5710 0.6300 0.7161 0.7737 0.8127 1.0000
 ---
 vec4 trans( vec2 p, float d )
 {
@@ -115,10 +117,16 @@ vec4 trans( vec2 p, float d )
     float s = dot( p - 0.5, dir ) * 0.7 + 0.5;
     float lace = fbm2( p * vec2( 9.0, 9.0 ) + vec2( trClock(), 0.0 ) ) - 0.5;
     float nF = floor( 2.0 + gKA );
-    float f = clamp( s + 0.07 * sin( s * 6.2831853 * nF + 1.7 * lace ) + 0.09 * lace, 0.0, 1.0 );
+    float fr = s + 0.07 * sin( s * 6.2831853 * nF + 1.7 * lace ) + 0.09 * lace;
+    float f = clamp( fr, 0.0, 1.0 );
     float t = d * ( 1.0 + 2.0 * 0.11 ) - 0.11;
     float w = smoothstep( f - 0.11, f + 0.11, t );
-    float foam = exp( -pow( ( f - t ) / 0.025, 2.0 ) ) * smoothstep( 0.0, 0.12, d ) * ( 1.0 - smoothstep( 0.88, 1.0, d ) );
+    // (the foam rides the unclamped line: on the clamped f the far corner is one value, and the foam lit all of it
+    // for four frames as the line passed 1 -- the bench with the event piece, 04.12.2026)
+    // (and it comes and goes with the fade's own time, not the re-timed progress: the re-timing runs the first and the
+    // last sixteenth fast, and the foam's whole entrance fell into a few frames)
+    float raw = clamp( 1.0 - interpolation, 0.0, 1.0 );
+    float foam = exp( -pow( ( fr - t ) / 0.025, 2.0 ) ) * smoothstep( 0.0, 0.12, raw ) * ( 1.0 - smoothstep( 0.88, 1.0, raw ) );
     vec4  c = mix( a, b, w );
     c.rgb = c.rgb * ( 1.0 - 0.12 * w * ( 1.0 - w ) * 4.0 ) + trVeil( vec3( 0.95, 0.97, 1.0 ) ) * foam * 0.55 * gKB;
     return c;

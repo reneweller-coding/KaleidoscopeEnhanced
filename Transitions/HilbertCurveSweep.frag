@@ -20,7 +20,7 @@
  *  index is monotonic along the curve, so the covered set only ever grows.
  *
  *  Audio Reactivity:
- *    audioAdvance  -> a slow drift of the front (continuous)
+ *    audioAdvance  -> a slow sway of the front, half its edge at most (continuous)
  *    audioHigh     -> the light on the advancing front (light)
  *    audioKick     -> the front's brightness (light)
  *
@@ -124,7 +124,10 @@ void main()
 
     // The front, with a soft edge a couple of cells wide.
     float w = ( 1.6 * edge_w ) / total * fn; // in units of the whole curve
-    float front = d * ( 1.0 + 2.0 * w ) - w + audioAdvance * 0.0004;
+    // (the drift by the music's advance is half an edge at most and gone at both ends: the advance only grows, and
+    // at 0.0004 of it the front stood past the end of the curve after a long show -- the transition a cut;
+    // 04.12.2026)
+    float front = d * ( 1.0 + 2.0 * w ) - w + 0.5 * w * sin( audioAdvance * 0.05 ) * arc;
     float taken = smoothstep( front + w, front - w, pos );
 
     vec3 col = mix( texture( tex0, uv ).rgb, texture( tex1, uv ).rgb, taken );

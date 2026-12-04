@@ -110,7 +110,10 @@ void main()
 
     // The rinse front sweeps across at the end of the turn; the paper cockles
     // in a narrow band right at the water's edge and nowhere else.
-    float fx = mix( -half_w - 0.25, half_w + 0.25, smoothstep( 0.66, 1.0, d ) );
+    // (Over the last 60 % of the turn since 04.12.2026, with a softer edge and a wider margin that the edge clears at
+    // both ends: over the last third it crossed most of the frame in eight frames of a 2 s fade, seven times the
+    // motion around it on the bench with the event piece.)
+    float fx = mix( -half_w - 0.35, half_w + 0.35, smoothstep( 0.40, 1.0, d ) );
     float band = exp( -pow( ( p.x - fx ) / ( 0.075 * wash ), 2.0 ) );
     vec2  cockle = vec2( 0.0 );
     cockle.y = band * 0.010 * sin( p.y * 34.0 + audioAdvance * 0.05 );
@@ -124,7 +127,10 @@ void main()
     // past all of them.  The two ends are exact by construction -- at d = 0 the
     // value sits below every threshold, at d = 1 above every one.
     float w = clamp( 0.06 + 0.22 / max( con, 0.2 ) + 0.10 * clamp( audioSwell, 0.0, 1.0 ), 0.03, 0.45 );
-    float thr = lum( src1 );
+    // (the sheet exposes by the new scene's light and a slow mottle since 04.12.2026: by the light alone a scene of
+    // one brightness -- a dark one -- exposed everywhere at once, one flat sheet of blue within a few frames on the
+    // bench with the event piece)
+    float thr = mix( lum( src1 ), noise2( p * 3.0 + 7.3 ), 0.35 );
     float e = d * ( 1.0 + 2.0 * w ) - w;
     float a = smoothstep( thr - w, thr + w, e );
 
@@ -150,10 +156,11 @@ void main()
     blue *= 0.93 + 0.14 * fibre * ( 1.0 - a * 0.6 );
 
     // The emulsion sits ON the outgoing scene and takes it over as it exposes.
-    vec3 col = mix( src0, blue, a );
+    // (the old scene shows faintly through the sheet: the paper is a print of it)
+    vec3 col = mix( src0, blue, a * 0.85 );
 
     // The rinse: unexposed sensitiser washes out and the real picture returns.
-    float wet = smoothstep( fx + 0.10 * wash, fx - 0.10 * wash, p.x );
+    float wet = smoothstep( fx + 0.18 * wash, fx - 0.18 * wash, p.x );
     col = mix( col, src1, wet );
 
     // Wet paper is glossy right at the front, and only there.

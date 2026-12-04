@@ -135,7 +135,10 @@ vec4 trans( vec2 p, float d )
     float w = trThresh( f, d, 0.07 * ( 1.0 + 0.3 * audioSwell ) );
     float crest = pow( 0.5 + 0.5 * cos( f * 6.2831853 * 14.0 * gKA ), 6.0 );
     vec4  c = mix( a, b, w );
-    c.rgb += 0.14 * crest * exp( -pow( ( f - ( d * 1.14 - 0.07 ) ) / 0.15, 2.0 ) );
+    // (the crests' light comes in and goes out with the fade: ungated it stood over the left edge from the first
+    // frame on and over the right one until the last -- the bench with the event piece, 04.12.2026)
+    c.rgb += 0.14 * crest * exp( -pow( ( f - ( d * 1.14 - 0.07 ) ) / 0.15, 2.0 ) )
+             * smoothstep( 0.0, 0.15, d ) * ( 1.0 - smoothstep( 0.85, 1.0, d ) );
     return c;
 }
 

@@ -93,8 +93,8 @@ float noise2( vec2 p )
  **/
 float evenProgress( float d )
 {
-    const float K[17] = float[17]( 0.0000, 0.1080, 0.1445, 0.1738, 0.2032, 0.2310, 0.2557, 0.2786, 0.3015, 0.3259,
-                                   0.3516, 0.3792, 0.4103, 0.4464, 0.4925, 0.5530, 1.0000 );
+    const float K[17] = float[17]( 0.0000, 0.0989, 0.1381, 0.1722, 0.2064, 0.2400, 0.2714, 0.3008, 0.3300, 0.3602,
+                                   0.3916, 0.4251, 0.4611, 0.5015, 0.5502, 0.6135, 1.0000 );
     float       x = clamp( d, 0.0, 1.0 ) * 16.0;
     int         i = int( min( floor( x ), 15.0 ) );
     float       f = x - float( i );
@@ -103,9 +103,12 @@ float evenProgress( float d )
     float       pm = K[max( i - 1, 0 )];
     float       pn = K[min( i + 2, 16 )];
     float       dl = p1 - p0;
-    // Tangents limited to three times the flatter neighbouring slope: the curve never runs backwards.
-    float m0 = ( i == 0 ) ? dl : min( 0.5 * ( p1 - pm ), 3.0 * min( dl, p0 - pm ) );
-    float m1 = ( i == 15 ) ? dl : min( 0.5 * ( pn - p0 ), 3.0 * min( dl, pn - p1 ) );
+    // Tangents limited to three times the flatter neighbouring slope: the curve never runs backwards.  At both ends
+    // no slope (04.12.2026): the first and the last stretch often skip, at five times the mean pace, a part where
+    // the transition shows nothing -- and the change set off at that pace in the first frames of the fade and
+    // stopped from it in the last (SpinodalDecomposition, WaveFunctionCollapseTiles on the bench).
+    float m0 = ( i == 0 ) ? 0.0 : min( 0.5 * ( p1 - pm ), 3.0 * min( dl, p0 - pm ) );
+    float m1 = ( i == 15 ) ? 0.0 : min( 0.5 * ( pn - p0 ), 3.0 * min( dl, pn - p1 ) );
     float f2 = f * f;
     float f3 = f2 * f;
     return ( 2.0 * f3 - 3.0 * f2 + 1.0 ) * p0 + ( f3 - 2.0 * f2 + f ) * m0 + ( 3.0 * f2 - 2.0 * f3 ) * p1
@@ -123,7 +126,11 @@ void main()
     vec2  uv = gl_FragCoord.xy / resolution;
 
     float d = evenProgress( clamp( 1.0 - interpolation, 0.0, 1.0 ) );
-    float arc = sin( d * Pi );
+    // The decorations come and go with the fade's own time, squared (no slope at the ends), since 04.12.2026: on the
+    // re-timed progress -- which runs the first and the last sixteenth at several times the mean pace -- their
+    // whole entrance fell into a few frames (the bench with the event piece).
+    float arc = sin( clamp( 1.0 - interpolation, 0.0, 1.0 ) * Pi );
+    arc *= arc;
 
     float nx = tiles; // constant: ny below is floored, so any envelope here stepped the grid
     float ny = max( 3.0, floor( nx / aspect ) );
@@ -171,9 +178,14 @@ void main()
     vec3 tile = mix( sup, definite, settled );
 
     // Before anything has reached a tile it is still showing the old picture.
-    float touched = smoothstep( 0.0, 0.20, d ) * smoothstep( when - 0.22, when, d );
+    // (the common start over 0.4 of the progress, not 0.2, since 04.12.2026: every tile near a seed starts with it, a
+    // large share of the frame, and over 0.2 it went within seven frames of a 2 s fade -- the bench with the event
+    // piece)
+    float touched = smoothstep( 0.0, 0.40, d ) * smoothstep( when - 0.22, when, d );
     vec3  col = mix( texture( tex0, uv ).rgb, tile, clamp( touched, 0.0, 1.0 ) );
-    col = mix( col, definite, smoothstep( 0.90, 1.0, d ) );
+    // (the last settle over the fade's own last fifth: on the re-timed progress it took the last 40 % of it within
+    // the last sixteenth of the fade)
+    col = mix( col, definite, smoothstep( 0.80, 1.0, clamp( 1.0 - interpolation, 0.0, 1.0 ) ) );
 
     // The moment a tile settles it flashes, and the grid shows while it works.
     float snap = exp( -pow( ( d - when ) / 0.05, 2.0 ) );

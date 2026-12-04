@@ -120,8 +120,8 @@ float banded( vec2 p, float k )
  **/
 float evenProgress( float d )
 {
-    const float K[17] = float[17]( 0.0000, 0.3228, 0.3636, 0.3894, 0.4107, 0.4298, 0.4482, 0.4661, 0.4835, 0.5006,
-                                   0.5177, 0.5354, 0.5543, 0.5752, 0.6020, 0.6513, 1.0000 );
+    const float K[17] = float[17]( 0.0000, 0.2854, 0.3288, 0.3598, 0.3870, 0.4126, 0.4374, 0.4618, 0.4858, 0.5095,
+                                   0.5332, 0.5574, 0.5825, 0.6092, 0.6405, 0.6925, 1.0000 );
     float       x = clamp( d, 0.0, 1.0 ) * 16.0;
     int         i = int( min( floor( x ), 15.0 ) );
     float       f = x - float( i );
@@ -130,9 +130,12 @@ float evenProgress( float d )
     float       pm = K[max( i - 1, 0 )];
     float       pn = K[min( i + 2, 16 )];
     float       dl = p1 - p0;
-    // Tangents limited to three times the flatter neighbouring slope: the curve never runs backwards.
-    float m0 = ( i == 0 ) ? dl : min( 0.5 * ( p1 - pm ), 3.0 * min( dl, p0 - pm ) );
-    float m1 = ( i == 15 ) ? dl : min( 0.5 * ( pn - p0 ), 3.0 * min( dl, pn - p1 ) );
+    // Tangents limited to three times the flatter neighbouring slope: the curve never runs backwards.  At both ends
+    // no slope (04.12.2026): the first and the last stretch often skip, at five times the mean pace, a part where
+    // the transition shows nothing -- and the change set off at that pace in the first frames of the fade and
+    // stopped from it in the last (SpinodalDecomposition, WaveFunctionCollapseTiles on the bench).
+    float m0 = ( i == 0 ) ? 0.0 : min( 0.5 * ( p1 - pm ), 3.0 * min( dl, p0 - pm ) );
+    float m1 = ( i == 15 ) ? 0.0 : min( 0.5 * ( pn - p0 ), 3.0 * min( dl, pn - p1 ) );
     float f2 = f * f;
     float f3 = f2 * f;
     return ( 2.0 * f3 - 3.0 * f2 + 1.0 ) * p0 + ( f3 - 2.0 * f2 + f ) * m0 + ( 3.0 * f2 - 2.0 * f3 ) * p1
@@ -151,7 +154,11 @@ void main()
     vec2  p = ( uv - 0.5 ) * vec2( aspect, 1.0 );
 
     float d = evenProgress( clamp( 1.0 - interpolation, 0.0, 1.0 ) );
-    float arc = sin( d * Pi );
+    // The decorations come and go with the fade's own time, squared (no slope at the ends), since 04.12.2026: on the
+    // re-timed progress -- which runs the first and the last sixteenth at several times the mean pace -- their
+    // whole entrance fell into a few frames (the bench with the event piece).
+    float arc = sin( clamp( 1.0 - interpolation, 0.0, 1.0 ) * Pi );
+    arc *= arc;
 
     // Coarsening: the characteristic length grows as the cube root of time.
     float age = 0.05 + d * 1.6 * crs; // constant: an envelope on a scale re-lays the whole pattern (speed

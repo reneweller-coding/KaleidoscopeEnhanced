@@ -152,9 +152,12 @@ float evenProgress( float d )
     float       pm = K[max( i - 1, 0 )];
     float       pn = K[min( i + 2, 16 )];
     float       dl = p1 - p0;
-    // Tangents limited to three times the flatter neighbouring slope: the curve never runs backwards.
-    float m0 = ( i == 0 ) ? dl : min( 0.5 * ( p1 - pm ), 3.0 * min( dl, p0 - pm ) );
-    float m1 = ( i == 15 ) ? dl : min( 0.5 * ( pn - p0 ), 3.0 * min( dl, pn - p1 ) );
+    // Tangents limited to three times the flatter neighbouring slope: the curve never runs backwards.  At both ends
+    // no slope (04.12.2026): the first and the last stretch often skip, at five times the mean pace, a part where
+    // the transition shows nothing -- and the change set off at that pace in the first frames of the fade and
+    // stopped from it in the last (SpinodalDecomposition, WaveFunctionCollapseTiles on the bench).
+    float m0 = ( i == 0 ) ? 0.0 : min( 0.5 * ( p1 - pm ), 3.0 * min( dl, p0 - pm ) );
+    float m1 = ( i == 15 ) ? 0.0 : min( 0.5 * ( pn - p0 ), 3.0 * min( dl, pn - p1 ) );
     float f2 = f * f;
     float f3 = f2 * f;
     return ( 2.0 * f3 - 3.0 * f2 + 1.0 ) * p0 + ( f3 - 2.0 * f2 + f ) * m0 + ( 3.0 * f2 - 2.0 * f3 ) * p1
@@ -191,7 +194,9 @@ void main()
     float drift = audioAdvance * 0.012;
     float wid = ( 0.30 + 0.14 * clamp( audioSwell, 0.0, 1.0 ) );
 
-    float g1 = smoothstep( 0.06, 0.34, d );
+    // (the first layer sets in while the ink still settles, and more gently, since 04.12.2026: after the board had
+    // stood still it began within a few frames -- the bench with the event piece)
+    float g1 = smoothstep( 0.03, 0.40, d );
     float g2 = smoothstep( 0.20, 0.56, d );
     float g3 = smoothstep( 0.36, 0.78, d );
 

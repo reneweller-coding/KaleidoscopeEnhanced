@@ -1482,6 +1482,36 @@ void exportChecks()
 void phraseChecks()
 {
     printf( "\nscene changes on the phrase (SceneScheduler: phrase wait)\n" );
+    {
+        // glideClock(): the shown bar after its count jumped by three tenths of a bar -- a drop that re-anchors it.
+        // The phase never jumps and never runs back, and since 04.12.2026 its pace does not jump either.
+        float       show = 0.2f, pace = 1.f, target = 0.2f;
+        const float dt = 1.f / 60.f, rate = 0.333f;
+        float       max_step = 0.f, max_bend = 0.f, min_step = 1.f, prev_step = dt * rate;
+        for ( int i = 0; i < 600; ++i )
+        {
+            target += dt * rate;
+            target -= floorf( target );
+            if ( i == 60 )
+                target = fmodf( target + 0.3f, 1.f );
+            const float was = show;
+            show = AudioConditioner::glideClock( show, target, true, rate, 3.f, dt, pace );
+            float step = show - was;
+            step -= floorf( step + 0.5f );
+            max_step = std::max( max_step, step );
+            min_step = std::min( min_step, step );
+            max_bend = std::max( max_bend, fabsf( step - prev_step ) );
+            prev_step = step;
+        }
+        float e = target - show;
+        e -= floorf( e + 0.5f );
+        check( min_step > 0.f && max_step <= 2.001f * dt * rate,
+               "the shown bar never runs back and at most twice its pace",
+               std::to_string( min_step ) + " .. " + std::to_string( max_step ) );
+        check( max_bend < 0.08f * dt * rate, "its pace changes by less than a twelfth of itself from frame to frame",
+               std::to_string( max_bend / ( dt * rate ) ) );
+        check( fabsf( e ) < 0.01f, "and it has caught up after ten seconds", std::to_string( e ) );
+    }
     // Never deleted: their destructor frees GL objects, and -q has no GL context.
     static std::vector<EffectShader *> tex, fx, trans;
     if ( tex.empty() )
@@ -2193,6 +2223,26 @@ void modulationChecks()
     check( cls( "void main(){ fragColor = vec4( mod( sceneTime, k ) ); }", "k" ) == ClassE::TIME,
            "a knob as the period of the clock: a jump" );
     check( cls( "void main(){ fragColor = vec4( 1.0 ); }", "k" ) == ClassE::UNUSED, "a knob never read: unused" );
+    {
+        // clockUses(): a factor of a growing clock, whatever else the value reaches (CyberRibbonHighway's twist,
+        // 04.12.2026: compared once like every knob -- DISC -- and then multiplied with the distance flown)
+        auto use = []( const std::string &body )
+        {
+            return modscan::Scan( "#version 330 core\nout vec4 fragColor;\nuniform float time;\nuniform float k;\n"
+                                  "uniform float audioAdvance;\nin vec4 attrA;\n"
+                                  + body )
+                .clockUses( "k" );
+        };
+        const std::string
+            fly = "void main(){ float tws = ( k > 0.0 ) ? k : 1.0; float cam_z = time * 8.0 + audioAdvance;"
+                  " float z_rel = attrA.x * 180.0; float z_abs = z_rel + cam_z;";
+        check( !use( fly + " fragColor = vec4( sin( z_abs * ( 0.025 * tws ) ) ); }" ).empty(),
+               "a knob compared once and then multiplied with the distance flown: a factor of the clock" );
+        check( use( fly + " fragColor = vec4( sin( cam_z * 0.03 + z_rel * ( 0.025 * tws ) ) ); }" ).empty(),
+               "the same knob on the stretch before the eye only: none" );
+        check( use( "void main(){ fragColor = vec4( sin( 0.3 * time ) * k ); }" ).empty(),
+               "a knob times a bounded function of the clock: none" );
+    }
     {
         const std::string src =
             "#version 330 core\nout vec4 fragColor;\nuniform float sceneTime;\n"

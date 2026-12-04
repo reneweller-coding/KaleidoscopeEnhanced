@@ -48,7 +48,10 @@ void main()
     float w1 = d;         // weight of the NEW scene
     float dark = 1.0;     // optional dip factor
 
-    float shift = d * 0.54;
+    // (the frame moves with the progress eased in and out since 04.12.2026: straight in d it set off at its full
+    // pace in the first frame of the fade and stopped dead in the last)
+    float de = d * d * ( 3.0 - 2.0 * d );
+    float shift = de * 0.54;
     p0 = vec2( clamp( p.x + ( ( p.x < 0.5 ) ? shift : -shift ), 0.0, 1.0 ), p.y );
     // The gap eases in - without the window the soft edge shows a centre
     // stripe of the new scene the moment the transition starts.

@@ -52,7 +52,11 @@ void main()
     float dark = 1.0;     // optional dip factor
 
     float ang = atan( cc.y, cc.x ) / ( 2.0 * Pi ) + 0.5;
-    w1 = smoothstep( ang - 0.035, ang + 0.035, d * 1.07 - 0.035 );
+    // (the hand sets off from rest and comes to rest, eased since 04.12.2026: straight in d it swept the widest part of
+    // the frame -- toward the far left corner -- at its full pace in the first frames of the fade, six times the
+    // motion before it on the bench with the event piece)
+    float de = d * d * ( 3.0 - 2.0 * d );
+    w1 = smoothstep( ang - 0.035, ang + 0.035, de * 1.07 - 0.035 );
 
     vec4 c0 = texture( tex0, p0 );
     vec4 c1 = texture( tex1, p1 );

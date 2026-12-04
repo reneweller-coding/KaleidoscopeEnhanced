@@ -138,7 +138,7 @@ jobs:
       # (04.12.2026).  Every generated shader says what its source says
       # (Tools/check_scenegen_drift.py, 03.12.2026: 25 sources lacked fixes their shaders had got on their own, and
       # the next gen.py run would have taken them back out).
-      - name: Self-test -- UI strings, mood tags, camera shake, next steps, pass uniforms, photo slots, phase wraps, clock products, positions on audio, clock times music, sawtooth pulses, generator sources (no GL)
+      - name: Self-test -- UI strings, mood tags, camera shake, next steps, pass uniforms, photo slots, phase wraps, clock products, positions on audio, clock times music, clock factors (scanner), sawtooth pulses, generator sources (no GL)
         shell: pwsh
         run: |
           python Tools\check_strings.py
@@ -160,6 +160,8 @@ jobs:
           python Tools\check_hull_audio.py
           if ($LASTEXITCODE -ne 0) { exit 1 }
           python Tools\check_clock_music.py
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          python Tools\check_knob_clock.py
           if ($LASTEXITCODE -ne 0) { exit 1 }
           python Tools\check_sawtooth_pulse.py
           if ($LASTEXITCODE -ne 0) { exit 1 }

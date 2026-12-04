@@ -1114,6 +1114,49 @@ jede wurde danach im Quelltext aller Szenen gesucht:
   `python Tools/uniform_steps.py LOG --at <sekunde>` zeigt, welcher Eingang sich im Frame eines Sprungs am
   staerksten bewegt hat. Springt keiner, liegt der Sprung in der Formel.
 
+Nachtrag 04.12.2026 (Kacheln, Uhr-Faktoren, Uebergaenge an ihren Enden):
+
+- **Ein Knopf, den das Preset mit der Musik bewegt, ist keine Konstante.** CyberRibbonHighway multiplizierte
+  `twistP` (im Preset `... + 0.525*(swell)`) mit der geflogenen Strecke `z_abs`: jede Aenderung des Swells drehte
+  das ganze Buendel um Tausende Einheiten mal die Aenderung -- achtmal so viel Bewegung, wo der Swell sich bewegte,
+  fast Stillstand, wo er ruhte, der Wechsel in drei Frames. Richtig: der Knopf wirkt auf die Strecke vor dem Auge
+  (`z_rel`), die geflogene Strecke dreht mit dem festen Mittelwert. Ein Knopf, der eine Uhr multipliziert (eine
+  Rate wie BloomSculpts `twistP`, FeatherStorms `swirlP`), bekommt im Preset keine Musik-Formel, nur den Wurf.
+- **Eine Periode, die der Musik folgt, ist dasselbe.** `uhr / periode(musik)`, `mod( strecke, abstand(musik) )`,
+  `strecke * massstab(musik)` -- LavaLamp, FenceCorridorMoire, CalendarHeatmapWeave, OilWheelMacro, SphereGrid,
+  StarryNightFlow, AiryBeamCurves. Die Musik formt das Ding (Groesse, Dehnung, Biegung), nicht den Takt der Uhr;
+  muss die Uhr in Einheiten der Musik zaehlen, dann mit dem ungedehnten Mass (`W0` statt `W`).
+- **Pruefen:** `python Tools/check_knob_clock.py` fragt den Scanner der Modulation (`Kaleidoscope.exe --knobclock`)
+  fuer jede Stufe nach Audio-Werten, bewegten Knoepfen und dem Fortschritt eines Uebergangs als Faktor einer
+  wachsenden Uhr; gegen `Tools/knob_clock_baseline.tsv`, rot nur bei einem neuen Fund.
+- **Die Tonart-Farbe ist eine Uhr.** `audioChromaHue` ist ungewickelt und waechst mit jeder Runde durch den
+  Quintenzirkel um eine Umdrehung. `hueRot( c, audioChromaHue * huellkurve )` drehte die Farben durch jede Blende
+  um so mehr Umdrehungen, je laenger die Show lief (56 Uebergaenge). Richtig: `sin( audioChromaHue ) * huellkurve`
+  (beschraenkt, stetig) oder die volle Drehung mit der Huellkurve ueberblenden. Ein Pruefstand von einer Minute
+  sieht das nicht (die Tonart-Farbe blieb unter 0.25 rad).
+- **Die Huellkurve eines Uebergangs hat an den Enden keine Steigung.** `sin( Pi d )` ist genau an den Enden am
+  steilsten: was sie steuert (Leuchten, Verschiebung, eine Drehung des ganzen Bildes), setzt im ersten Bild der
+  Blende mit voller Geschwindigkeit ein. Richtig: `sin( Pi d )` quadriert, oder `smoothstep( 0, a, d ) *
+  ( 1 - smoothstep( 1 - a, 1, d ) )`. Dasselbe fuer eine Bewegung des ganzen Bildes mit dem Fortschritt selbst
+  (Push, SlidingDoors, SpinZoom, ClockSweep): `de = d * d * ( 3 - 2 d )`.
+- **Was ein Uebergang selbst zeichnet, waechst aus dem Nichts.** Tropfen mit `R = r * ( 0.3 + 1.6 grow )` standen
+  ab dem ersten Bild mit einem Sechstel ihrer Groesse da; Zellraender mit der Kante bei `k = 1` zeigten von Anfang
+  an die neue Szene; ein Leuchten ohne Huellkurve stand bis zum letzten Bild. Die Enden selbst sind immer exakt
+  (`d <= 0` gibt Szene A zurueck) -- deshalb vergleicht `PresetEditor --transcheck` jetzt auch d = 0.002 und
+  0.998 mit den beiden Szenen (1.5 Stufen, wie an den Enden).
+- **Eine gemessene Zeitverzerrung (`evenProgress()`) beginnt und endet ohne Steigung.** Ihr erstes und letztes
+  Stueck uebersprang oft mit fuenffachem Tempo einen Teil, in dem der Uebergang nichts zeigt -- und die Aenderung
+  setzte mit diesem Tempo ein (SpinodalDecomposition, WaveFunctionCollapseTiles).
+- **Eine Schwelle ueber einem Wert, der grosse Flaechen gleich hat, schaltet die Flaeche auf einmal.** Ueber dem
+  geklemmten Wert eines Uebergangs (der ferne Winkel ist ueberall 1), ueber der Helligkeit einer dunklen Szene
+  (Cyanotypie, Letterpress), ueber der Tiefe einer flachen Szene: die Kante breiter machen, den Wert ungeklemmt
+  nehmen oder einen langsamen Fleck beimischen.
+- **Ein Raster, das mit einem Wert skaliert, laesst jede Zelle springen.** Pixelation las je Block einen Punkt;
+  wo der Index eines Blocks wechselte, sprang seine Farbe um den Kontrast des Fotos ueber den Block. Richtig: zwei
+  feste Raster eine Oktave auseinander, nach dem Anteil zwischen ihnen ueberblendet (wie die Spiegelzahl).
+- **Der Hostwert `sides` hiess wie ein Knopf** (Nachtrag in docs/engine-internals.md (94)): ein Uniform, das der
+  Host fuer jeden Shader schreibt, traegt nie den Namen eines Preset-Knopfs.
+
 ### V8 — Registrierung
 
 Jeder Shader braucht einen Eintrag in `Presets/Komplett.xml` (die

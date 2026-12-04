@@ -45,13 +45,19 @@ void main()
     // No beat surge any more: pushing the progress forward on every beat
     // made the geometry jump in time with the music (speed pass 14.09.2026).
     float mid = sin( Pi * d ); // 0 at both ends, 1 mid-transition
+    // (squared since 04.12.2026: it rises from the ends with no slope -- as sin() it was steepest exactly there,
+    // and what it gates set off at its full pace in the first frame of the fade)
+    mid *= mid;
     // mid follows the progress only: a rotation, zoom or push that breathes with
     // the music is what the no-shake rule forbids, however slow the envelope.
     vec2  p0 = p, p1 = p; // sample coords old / new
     float w1 = d;         // weight of the NEW scene
     float dark = 1.0;     // optional dip factor
 
-    float xs = p.x + d;
+    // (the frame moves with the progress eased in and out since 04.12.2026: straight in d it set off at its full
+    // pace in the first frame of the fade and stopped dead in the last)
+    float de = d * d * ( 3.0 - 2.0 * d );
+    float xs = p.x + de;
     p0 = vec2( clamp( xs, 0.0, 1.0 ), p.y );
     p1 = vec2( clamp( xs - 1.0, 0.0, 1.0 ), p.y );
     // Seam softness windowed by mid: a soft seam sitting exactly on the

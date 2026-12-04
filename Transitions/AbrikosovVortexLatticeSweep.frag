@@ -91,7 +91,11 @@ void main()
     float t = time * 0.2727 * spd; // clock rate measured down to about 1.2/255 of change per frame (PresetEditor
                                    // --transprofile); it spun many times that and read as frantic
     float t_prog = clamp( interpolation, 0.0, 1.0 );
+    // (squared since 04.12.2026: it rises from the ends with no slope.  As sin() it was steepest exactly at the
+    // ends, and what it gates set off at its full pace in the first frame of the fade -- the bench with the
+    // event piece and PresetEditor --transcheck just inside the ends)
     float mid_transition = sin( t_prog * 3.14159265 );
+    mid_transition *= mid_transition;
 
     // Triangular Abrikosov lattice coordinates
     vec2  hex_p = p * 16.0 * vrt;
@@ -121,7 +125,9 @@ void main()
     // pixel-exact for every sweepP.
     // Guarded because GLSL evaluates pow as exp2(y*log2(x)): pow(0.0, y) goes
     // through log2(0) = -inf and can return NaN on some drivers.
-    float sweep_front = mix( -1.2, 1.2, ( t_prog > 0.0 ) ? pow( t_prog, 1.0 / swp ) : 0.0 );
+    // (eased at both ends since 04.12.2026: pow( t_prog, 1 / sweepP ) set off at up to twice the mean pace in the first
+    // frame of the fade -- the bench with the event piece)
+    float sweep_front = mix( -1.2, 1.2, smoothstep( 0.0, 1.0, ( t_prog > 0.0 ) ? pow( t_prog, 1.0 / swp ) : 0.0 ) );
     float dist_to_front = p.x - sweep_front;
     float wipe_mask = smoothstep( -0.04, 0.04, dist_to_front );
 
@@ -129,10 +135,14 @@ void main()
 
     // Glowing magnetic flux cores (quantum vortex lines)
     float core_glow = pow( vortex_core, 3.0 ) * mid_transition;
-    col.rgb += core_glow * vec3( 0.2, 0.95, 1.0 ) * ( 1.5 + audioKick * 0.6 );
+    // (at 0.9 since 04.12.2026, the kick at 40 % of it: the glow lies over the whole frame, and at 1.5 it rose within a
+    // few frames of a 2 s fade -- five times the motion around it on the bench with the event piece)
+    col.rgb += core_glow * vec3( 0.2, 0.95, 1.0 ) * ( 0.9 + audioKick * 0.36 );
 
+    // (the key's hue through sin() since 04.12.2026: unwrapped it grows by a turn with every round of the circle
+    // of fifths, and times the envelope it spun the colours through the fade the more, the longer the show ran)
     if ( audioChromaHue != 0.0 )
-        col.rgb = hueRot( col.rgb, audioChromaHue * mid_transition );
+        col.rgb = hueRot( col.rgb, sin( audioChromaHue ) * mid_transition );
     if ( hue > 0.001 )
         col.rgb = hueRot( col.rgb, hue * mid_transition );
 

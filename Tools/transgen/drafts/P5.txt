@@ -202,12 +202,17 @@ minfade: 5
 prob: 0.07
 cx: 3
 huegain: 0.0
+warp: 0.0000 0.1746 0.2109 0.2411 0.2681 0.2939 0.3194 0.3454 0.3730 0.4037 0.4382 0.4777 0.5249 0.5882 0.7848 0.8742 1.0000
 ---
 vec4 trans( vec2 p, float d )
 {
     float oA = trOrderA( p );
     // the new scene takes the old one's far places first, about two thirds of the picture ...
-    float behind = trThresh( 1.0 - oA, 0.68 * smoothstep( 0.0, 0.6, d ), 0.08 + 0.05 * gKB );
+    // (a wider edge and a sixth of a slow mottle in the order since 04.12.2026: where the old scene's depth order is
+    // one value over a large area -- the black ground of a flat 2D scene -- the edge took all of it within sixteen
+    // frames, the bench with the event piece)
+    float behind = trThresh( mix( 1.0 - oA, fbm2( p * 3.0 + 5.0 ), 0.15 ), 0.68 * smoothstep( 0.0, 0.6, d ),
+                             0.14 + 0.06 * gKB );
     // ... the near things that remain lose their light ...
     vec4  a = tA( p );
     a.rgb *= 1.0 - ( 0.45 + 0.15 * gKA ) * smoothstep( 0.1, 0.55, d );

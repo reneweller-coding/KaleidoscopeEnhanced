@@ -57,6 +57,8 @@
  *   - `--schedule <preset> <audio.wav|silence> <hours> <out.tsv>` (first argument): the scene plan of a long run,
  *                     computed by the real scheduler on a virtual clock without a window, GL or settings
  *                     (ScheduleSim.h); Tools/check_schedule.py checks it.
+ *   - `--knobclock <jobs>` (first argument): for the shader stages and names listed in the job file, where a name
+ *                     is a factor of a growing clock (ShaderModScan.h; Tools/check_knob_clock.py).
  *
  *  There is only one runtime path after parsing: the normal windowed Qt application
  *  (QApplication + QMyWindow, shown either windowed or fullscreen). The various flags
@@ -80,6 +82,7 @@
 #include "EffectShader.h"
 #include "CueReceiver.h"
 #include "ShaderForgeMain.h"
+#include "ShaderModScan.h"
 #include "VideoExport.h"
 
 #include <QtWidgets/QApplication>
@@ -103,6 +106,8 @@
 #pragma comment( lib, "shell32.lib" )
 #endif
 #include <atomic>
+#include <fstream>
+#include <sstream>
 #include <thread>
 
 // NOTE: keep this AFTER any Windows headers.  With C++17 std::byte and a
@@ -529,6 +534,52 @@ static LONG WINAPI writeCrashDump( EXCEPTION_POINTERS *info )
 }
 #endif
 
+/**  `--knobclock <jobs>`: for the names of each listed shader stage, where each is a factor of a growing clock.
+ *
+ * The job file holds one stage a line: its path, then the names to ask for (knobs the presets move with the music,
+ * audio uniforms), tab-separated.  Printed per finding: path, name and "<function>: <statement>", tab-separated
+ * (modscan::Scan::clockUses(); Tools/check_knob_clock.py writes the jobs and reads the lines).
+ *
+ * @param jobs  Path of the job file. (in)
+ *
+ * @return
+ *   0; 2 if the job file cannot be read.
+ **/
+static int runKnobClock( const char *jobs )
+{
+    std::ifstream in( jobs, std::ios::binary );
+    if ( !in )
+    {
+        fprintf( stderr, "--knobclock: cannot read %s\n", jobs );
+        return 2;
+    }
+    std::string line;
+    while ( std::getline( in, line ) )
+    {
+        if ( !line.empty() && line.back() == '\r' )
+            line.pop_back();
+        std::vector<std::string> col;
+        std::istringstream       ls( line );
+        for ( std::string c; std::getline( ls, c, '\t' ); )
+            col.push_back( c );
+        if ( col.size() < 2 )
+            continue;
+        std::ifstream     f( col[0], std::ios::binary );
+        std::stringstream ss;
+        ss << f.rdbuf();
+        const std::string src = ss.str();
+        if ( src.empty() )
+            continue;
+        const modscan::Scan scan( src );
+        for ( size_t k = 1; k < col.size(); ++k )
+        {
+            for ( const std::string &use : scan.clockUses( col[k] ) )
+                printf( "%s\t%s\t%s\n", col[0].c_str(), col[k].c_str(), use.c_str() );
+        }
+    }
+    return 0;
+}
+
 /**  Keeps the newest few crash dumps in the working directory and deletes the older ones.
  *
  * @param keep  How many to keep. (in)
@@ -567,6 +618,9 @@ int main( int argc, char *argv[] )
     // A ShaderForge helper run (this executable started by itself, ShaderForge.h): build one program and end.
     if ( shaderForgeIsCommand( argc, argv ) )
         return shaderForgeMain( argc, argv );
+    // --knobclock: which values of which shader stages are factors of a growing clock (no window, no settings).
+    if ( argc >= 3 && strcmp( argv[1], "--knobclock" ) == 0 )
+        return runKnobClock( argv[2] );
 
     // Seed the C-runtime RNG for THIS (main/render) thread. rand() was never
     // seeded anywhere in this codebase, so it always started from the C

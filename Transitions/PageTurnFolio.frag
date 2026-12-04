@@ -189,8 +189,10 @@ void main()
         col = under * ( 1.0 - sh );
     }
 
+    // (the key's hue through sin() since 04.12.2026: unwrapped it grows by a turn with every round of the circle of
+    // fifths, and times the envelope it spun the colours through the fade the more, the longer the show ran)
     if ( audioChromaHue != 0.0 )
-        col = hueRot( col, audioChromaHue * arc * 0.5 );
+        col = hueRot( col, sin( audioChromaHue ) * arc * 0.5 );
     if ( hue > 0.001 )
         col = hueRot( col, hue * arc * 0.5 );
 

@@ -159,6 +159,49 @@ public:
         classify( taintFromNames( { name } ), size_t( -1 ), &why );
         return why;
     }
+    /**  Where a value is a factor of a growing clock, whatever else it reaches: every such statement.
+     *
+     * classifyName() answers DISC at the first step or comparison -- and nearly every knob is compared once
+     * (`float s = ( k > 0.0 ) ? k : 1.0`).  A value that the music moves must not multiply a clock either way: the
+     * presets bind knobs to formulas with the swell in them, and CyberRibbonHighway's twist times the distance flown
+     * turned the whole bundle with every change of the swell (04.12.2026; Tools/check_knob_clock.py asks this for
+     * every such knob and every audio uniform of every stage).
+     *
+     * @param name   The name: a uniform of the stage (a knob, an audio value). (in)
+     * @param local  Only what surely carries the value (true: fewer findings through shared helpers). (in)
+     *
+     * @return
+     *   "<function>: <statement>" per statement with such a use, the first factor in it in square brackets; empty
+     *   if there is none.
+     **/
+    std::vector<std::string> clockUses( const std::string &name, bool local = true ) const
+    {
+        const Taint              t = taintFromNames( { name }, false, local );
+        std::vector<std::string> out;
+        int                      last = -1;
+        for ( size_t i = 0; i < m_tok.size(); ++i )
+        {
+            if ( m_tok[i].stmt < 0 )
+                continue;
+            const bool isCall = m_tok[i].call >= 0 && i + 1 < m_tok.size() && m_tok[i + 1].s == "(";
+            if ( isCall ? !callTainted( t, i ) : !tokenTainted( t, i ) )
+                continue;
+            // written, not read: an assignment's target or a declared name
+            if ( m_tok[i].var >= 0 && i + 1 < m_tok.size()
+                 && ( m_tok[i + 1].s == "="
+                      || ( i > 0 && m_tok[i - 1].kind == Tok::IDENT && isType( m_tok[i - 1].s ) ) ) )
+                continue;
+            if ( m_tok[i].stmt == last || !inProductWith( i, m_time, t ) )
+                continue;
+            last = m_tok[i].stmt;
+            const Stmt &st = m_stmt[static_cast<size_t>( m_tok[i].stmt )];
+            std::string s = m_func[static_cast<size_t>( st.func )].name + ": ";
+            for ( size_t q = st.a; q < st.b && q < st.a + 60; ++q )
+                s += ( q == i ? "[" : "" ) + m_tok[q].s + ( q == i ? "]" : "" ) + " ";
+            out.push_back( s );
+        }
+        return out;
+    }
     /**  Why a literal is not free (see explainName()).
      *
      * @param tok  The literal's token index. (in)

@@ -179,6 +179,11 @@ void main()
     float dens = max( a1, a2 );
     float well_up = clamp( fwidth( dens ) * 9.0, 0.0, 1.0 );
     printed *= 1.0 - 0.30 * well_up;
+    // The scene's own dark places print darker (never lighter) since 04.12.2026: the ink is full wherever a scene is
+    // dark, and a dark scene printed as one flat sheet of ink -- the picture collapsed to one colour for nine frames
+    // on the bench with the event piece.  (A softer ink curve kept the gradation, but lifted the print by 54 levels
+    // above the brighter scene.)
+    printed *= min( 1.0, 0.6 + 0.8 * dot( base_here, vec3( 0.299, 0.587, 0.114 ) ) );
 
     vec3 col = mix( base_here, printed, sep );
     fragColor = vec4( clamp( col, 0.0, 1.0 ), 1.0 );
