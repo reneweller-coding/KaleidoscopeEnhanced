@@ -330,7 +330,10 @@ void main()
         float dz = k * D - fly;
         vec2  w = p * dz / F;
         float px = dz / F / resolution.y;
-        float fade = exp( -0.09 * dz ) * smoothstep( 0.0, 0.5, dz );
+        // (gone between depths 1.4 and 0.5 since 04.12.2026, within the last 0.5 until then: nearer than about 1.2 an
+        // arch is wider than the frame and its crest swept over the frame's top within a few frames -- 13 to 17 frames
+        // of a blinking tile in 22 s on the catalogue bench with the event piece)
+        float fade = exp( -0.09 * dz ) * smoothstep( 0.5, 1.4, dz );
         float dir = mod( k, 2.0 ) < 0.5 ? 1.0 : -1.0;
         float x = clamp( w.x * dir, -W, W );
         float y_a = Y0 + H * ( 1.0 - x * x / ( W * W ) );

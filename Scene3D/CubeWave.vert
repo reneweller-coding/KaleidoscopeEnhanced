@@ -141,8 +141,10 @@ void main()
     // Column height = its spectrum band, bass at the street edges.
     int   band = int( clamp( ( abs( gx ) - 2.5 ) / 32.0 * 31.0, 0.0, 31.0 ) );
     float h = ( 0.6 + attrB.y * 1.6 )
-              * ( 1.0 + 14.0 * audioSpectrumSlow[band] )
-              * ( 1.0 + 0.25 * audioSwell ) * near_fade;
+              // (8 times the slowed band since 04.12.2026, 14 until then: the band moves up to 0.04 a frame, and the
+              // tall towers' tops ran half their base height a frame along the frame's top -- 12 to 13 frames of a
+              // blinking tile in 22 s on the catalogue bench with the event piece)
+              * ( 1.0 + 8.0 * audioSpectrumSlow[band] ) * ( 1.0 + 0.25 * audioSwell ) * near_fade;
 
     // Street-level kick flash lifts the near columns a touch.
     float lift = 0.5 * audioBassSlow * exp( -abs( gx ) * 0.10 );

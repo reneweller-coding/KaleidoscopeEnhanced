@@ -383,13 +383,15 @@ void main()
         // Scanning lasers traversing the walls
         // (a soft band that fades near the eye: the hard band swept past the eye every two seconds and lit the whole
         // frame for one -- 7 flicker frames in 21 s on the recheck of the catalogue bench, 03.12.2026)
-        float scan_z = fract( p.z * 0.1 - time * 0.5 ) * 10.0;
+        // (at 2 units a second and 0.12 wide since the evening of 04.12.2026, 5 and 0.08 until then: the band ran twice
+        // its width a frame through the shaft and strobed)
+        float scan_z = fract( p.z * 0.1 - time * 0.2 ) * 10.0;
         // ... and only on faces across the laser's plane (one of constant z): a face turned toward the flight lies in
         // that plane, and the band crossed the whole of it within a frame (the passage's back wall, a frame of pink
         // over a third of the picture every few seconds)
-        float laser = exp( -pow( ( scan_z - 5.0 ) / 0.08, 2.0 ) ) * smoothstep( 1.5, 6.0, length( p - ro ) )
+        float laser = exp( -pow( ( scan_z - 5.0 ) / 0.12, 2.0 ) ) * smoothstep( 1.5, 6.0, length( p - ro ) )
                       * pow( 1.0 - abs( n.z ), 2.0 );
-        col += laser_color * 5.0 * laser * gp * ( 1.0 + 0.4 * audioKick );
+        col += laser_color * 3.3 * laser * gp * ( 1.0 + 0.4 * audioKick ); // (5.0 for the narrower band)
 
         // (darkened where the eye grazes a face, not by the march's step count, since 04.12.2026: the count is a whole
         // number that differs from one frame to the next where a ray grazes a wall, and the frame's edges blinked by
