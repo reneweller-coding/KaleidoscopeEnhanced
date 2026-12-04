@@ -35,6 +35,7 @@ uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
 uniform float audioMode;      ///< Mode of the music: 0 minor .. 1 major.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 const float Pi = 3.14159265358979; ///< Pi.
 
@@ -114,7 +115,7 @@ void main()
     float z = depth * 3.0 - move;
 
     // Glowing edge wherever z crosses an integer; bass fattens the edges.
-    float ew = 0.12 + 0.10 * audioBass;
+    float ew = 0.12 + 0.10 * audioBassSlow;
     float frame = fract( z );
     float edge = smoothstep( ew, 0.0, frame ) + smoothstep( ew, 0.0, 1.0 - frame );
     edge *= 0.8 + 0.4 * sin( audioBeatPhase * 6.2831 ); // in-tempo pulse

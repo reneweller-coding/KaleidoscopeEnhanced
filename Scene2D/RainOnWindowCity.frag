@@ -39,6 +39,7 @@ uniform float audioHigh;         ///< High band level, 0..1.
 uniform float audioLevel;        ///< Overall loudness, 0..1.
 uniform float audioChromaHue;    ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioValence;      ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioHighSlow;     ///< The high band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float rainP; ///< Rain knob: drop density, 0..1.
 uniform float hueP;  ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
@@ -169,7 +170,7 @@ void main()
     vec2 p = ( uv - 0.5 ) * vec2( g_aspect, 1.0 );
     g_hue = ( hueP > 0.001 ) ? hueP : 0.0;
     float swell = clamp( audioSwell, 0.0, 1.0 );
-    float hi = clamp( audioHigh * 2.0, 0.0, 1.0 );
+    float hi = clamp( audioHighSlow * 2.0, 0.0, 1.0 );
     float dens = mix( 0.22, 0.45, clamp( rainP, 0.0, 1.0 ) );
     float t = sceneTime;
 

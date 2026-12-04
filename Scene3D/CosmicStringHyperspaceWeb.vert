@@ -117,7 +117,10 @@ void main()
     // Standing Kelvin wave oscillations along strings
     float wave1 = sin( z_abs * 0.08 * tns + time * 3.0 ) * cos( ri * 1.5 ) * 1.8 * wav;
     float wave2 = cos( z_abs * 0.06 * tns - time * 2.5 ) * sin( ri * 2.1 ) * 1.8 * wav;
-    float kick_jolt = sin( z_abs * 0.15 - time * 8.0 ) * audioKick * 2.2;
+    // (a wave on the swell, not a jolt on the kick: 2.2 units of every strand within a frame of every hit, and the
+    // strands are the frame -- rule V7d; 177 frames with a tile that blinked in place on the bench with the event
+    // piece, 03.12.2026.  The wave runs at a third of its pace too: at 8 a second a strand crossed a tile in a frame.)
+    float kick_jolt = sin( z_abs * 0.15 - time * 2.5 ) * audioSwell * 1.2;
 
     vec3 center_pos = vec3(
         cos( node_angle ) * web_radius + wave1,
@@ -142,9 +145,11 @@ void main()
     vSide = side;
     vLength = t;
 
-    // Relativistic light packet traveling down cosmic string
-    float packet = fract( z_abs * 0.04 - time * 4.0 - ri * 0.15 );
-    float packet_glow = exp( -packet * 8.0 ) * 2.5;
+    // Relativistic light packet traveling down cosmic string: a round bump that rises and falls over some frames.
+    // (Until 03.12.2026 a sawtooth, exp( -8 fract( .. ) ) at 4 a second: every vertex went from dark to 2.5 in one
+    // frame four times a second -- the tiles that blinked in place on the catalogue bench, 113 frames.)
+    float packet = fract( z_abs * 0.04 - time * 1.3 - ri * 0.15 );
+    float packet_glow = pow( 0.5 + 0.5 * cos( 6.2831853 * packet ), 8.0 ) * 2.5;
 
     // Cosmic string palette: Gravitational electric blue / violet / white
     vec3 col = imgPalette( ( ri * 0.5 + time ) * 0.159 ) * 1.4;
@@ -154,5 +159,8 @@ void main()
         if ( hue > 0.001 )
             col = hueRot( col, hue );
 
-    vCol = vec4( col * ( 1.0 + packet_glow + audioHigh * 0.8 ), 1.0 );
+    // The strands begin at the eye: there a strand sweeps across a tile within a frame.  They fade in from two to
+    // ten units ahead (in alpha, which the fragment stage multiplies in).
+    vCol = vec4( col * ( 1.0 + packet_glow + audioHigh * 0.4 ), smoothstep( 2.0, 10.0, rel_p.z ) ); // (the highs at 40
+                                                                                                    // %)
 }

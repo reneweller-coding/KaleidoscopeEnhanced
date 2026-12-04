@@ -46,6 +46,7 @@ uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioFlux;      ///< Spectral flux (how fast the spectrum changes), 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float crustP; ///< Crust knob: crust fracture density & fault lines, 0.5..2.2.
 uniform float burstP; ///< Burst knob: gamma-ray burst & flare radiance, 0.5..2.
@@ -201,7 +202,7 @@ void main()
     float quake_glow = fault_lines * ( audioKick * 4.0 * brs + audioHigh * 2.0 );
 
     // Dipolar magnetosphere field lines in exterior: r > star_radius
-    float dipole_angle = angle + sin( r * 8.0 - t * 4.0 ) * 0.6 * ( 1.0 + audioBass );
+    float dipole_angle = angle + sin( r * 8.0 - t * 4.0 ) * 0.6 * ( 1.0 + audioBassSlow );
     float dipole_field = abs( sin( dipole_angle * 6.0 ) );
     float alfven_waves = sin( r * 30.0 - t * 10.0 ) * exp( -r * 2.0 );
     float magnetosphere = dipole_field * exp( -abs( r - star_radius ) * 4.0 ) * ( 1.0 + alfven_waves * 0.5 );
@@ -212,7 +213,10 @@ void main()
     float sgr_flare = exp( -pole_dist * 8.0 ) * ( audioKick * 3.5 * brs + audioSubBass * 1.5 );
 
     // Photo texture mapping into crust plates and magnetic sheets
-    vec2 photo_uv = st + vec2( sin( dipole_angle ), cos( dipole_angle ) ) * 0.04 * ( 1.0 + audioKick * 0.6 );
+    vec2 photo_uv = st
+                    + vec2( sin( dipole_angle ), cos( dipole_angle ) ) * 0.04
+                          * ( 1.0 + audioSwell * 0.4 ); // (the slow signal: it places the pattern, rule V7d,
+                                                        // 03.12.2026)
     vec3 photo = img( fract( photo_uv ) );
 
     // Magnetar color palette (neutron iron crust, gamma violet-cyan, plasma white)

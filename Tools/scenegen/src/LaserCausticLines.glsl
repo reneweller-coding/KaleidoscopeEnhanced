@@ -6,14 +6,14 @@
  * run at several angles over the whole picture, each a white-hot core in a colour of the family from the photo.
  *
  * Audio Reactivity (structure, not only light):
- *   audioBass    -> the water's waves: the lines wriggle wider with the bass
+ *   audioBassSlow -> the water's waves: the lines wriggle wider with the bass (over a second)
  *   audioAdvance -> the waves travel (integrated)
  *   audioSwell   -> the lasers' brightness
  *
  * Knobs: lineP (how many lasers), waveP (how fine the waves are), hueP.
 //@params lineP waveP
 //@light
-//@audio audioBass audioSwell
+//@audio audioBassSlow audioSwell
 //@body
 void main()
 {
@@ -22,7 +22,9 @@ void main()
     float N = floor(8.0 + 4.0 * clamp(lineP, 0.0, 1.0));
     float kw = 5.0 + 6.0 * clamp(waveP, 0.0, 1.0);
     float run = 0.2 * sceneTime + 0.8 * audioAdvance;
-    float amp = 0.025 + 0.035 * clamp(audioBass, 0.0, 1.0);
+    // (the slow band: on the bass itself every line jumped sideways with each bass entry -- five jumps on the
+    // catalogue bench with the event piece, 04.12.2026; rule V7d)
+    float amp = 0.025 + 0.035 * clamp(audioBassSlow, 0.0, 1.0);
     float bright = 0.6 + 0.6 * clamp(audioSwell, 0.0, 1.0);
     vec3 col = famCol(fh, 0.45) * 0.015;
     for (int i = 0; i < 12; ++i) {

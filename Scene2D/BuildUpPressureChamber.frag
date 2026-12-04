@@ -109,12 +109,15 @@ void main()
 
     // Ribs every 2 units, lamps on them flashing with the kick.
     float rib = pow( 0.5 + 0.5 * cos( wz * 3.14159265 ), 14.0 );
-    float lamp = rib * ( 0.4 + 1.2 * audioKick );
+    // (The level, the bass and the kick at about 40 % of what each of them lights, here and below: with 0.4 / 0.8 /
+    // 1.2 on bases of 0.35 / 0.15 / 0.4 the frame stood at three times its light four frames after the music came
+    // back from a stop -- the bench with the event piece, 03.12.2026.)
+    float lamp = rib * ( 0.6 + 0.5 * audioKick );
     vec3  col;
     if ( wall < 0.5 )
     {
         vec2 uv = vec2( fract( wz * 0.1 ), hit.y / H * 0.5 + 0.5 );
-        col = img( uv ) * light_col * 1.6 * ( 0.35 + 0.4 * audioLevel );
+        col = img( uv ) * light_col * 1.6 * ( 0.5 + 0.25 * audioLevel );
         // Pressure lines: the walls show stress fractures as the build rises.
         float stress = pow( 0.5 + 0.5 * sin( hit.y * 40.0 + wz * 2.0 ), 20.0 ) * build;
         col += tense_col * stress * 0.6;
@@ -122,12 +125,12 @@ void main()
     else if ( wall < 1.5 )
     {
         vec2 uv = vec2( fract( hit.x / W * 0.5 + 0.5 ), fract( wz * 0.1 ) );
-        col = img( uv ) * light_col * 0.9 * ( 0.3 + 0.3 * audioLevel );
-        col += light_col * ( 0.15 + 0.8 * clamp( audioBass, 0.0, 1.0 ) ) * exp( -abs( hit.x ) / W * 2.5 ) * 0.5;
+        col = img( uv ) * light_col * 0.9 * ( 0.4 + 0.2 * audioLevel );
+        col += light_col * ( 0.35 + 0.4 * clamp( audioBass, 0.0, 1.0 ) ) * exp( -abs( hit.x ) / W * 2.5 ) * 0.5;
     }
     else
     {
-        col = light_col * 0.25 * ( 0.4 + 0.5 * audioLevel );
+        col = light_col * 0.25 * ( 0.55 + 0.3 * audioLevel );
     }
     col += light_col * lamp * 0.9;
 

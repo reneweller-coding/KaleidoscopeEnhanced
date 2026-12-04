@@ -48,6 +48,8 @@ uniform float heatP;          ///< Heat knob: thermal color intensity, 0.6..1.8.
 uniform float flareP;         ///< Flare knob: coronal prominence reach, 0.5..2.2.
 uniform float hueP;           ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float audioMidSlow;   ///< The middle band over about a second, 0..1: geometry may follow it (rule V7d).
 
 /**  The photo at a coordinate: the cross-fade of tex0 and tex1.
  *
@@ -287,7 +289,7 @@ void main()
     // corona are dark instead of already saturated.
     float core_heat = exp( -r * ( 2.4 / heat ) ) * 2.1;
     float surface_heat = ( granules - 0.44 ) * 2.4 + promen_glow * 0.45;
-    float shockwave = sin( r * 20.0 - t * 6.0 - audioSubBass * 8.0 ) * exp( -r * 2.0 ) * audioKick * 1.8;
+    float shockwave = sin( r * 20.0 - t * 6.0 - audioBassSlow * 8.0 ) * exp( -r * 2.0 ) * audioKick * 1.8;
 
     float total_thermal = core_heat + surface_heat + shockwave;
 
@@ -308,7 +310,7 @@ void main()
     col += corona_col * corona_rays * ( 0.6 + audioSwell * 0.8 ) * exp( -r * 0.8 );
 
     // Sample texture with thermal distortion
-    vec2 photo_uv = st + curlNoise( p_rot * 2.0 ) * 0.02 * ( 1.0 + audioMid * 1.5 );
+    vec2 photo_uv = st + curlNoise( p_rot * 2.0 ) * 0.02 * ( 1.0 + audioMidSlow * 1.5 );
     vec3 photo = img( clamp( photo_uv, 0.0, 1.0 ) );
     col += photo * ( 0.25 + 0.3 * audioLevel ) * vec3( 1.2, 0.9, 0.4 );
 

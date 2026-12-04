@@ -112,6 +112,7 @@ void main()
     // Height in the funnel (dense near the ground).  Taller than before
     // (was 42) - user feedback: the scene should fill more of the screen.
     float y = -18.0 + 50.0 * pow( r1, 1.5 );
+    float y_spin = y; // the spin's height: the flung debris keeps its pace (below)
 
     // Funnel radius grows with height; the kick cinches it, a DROP rips it
     // wide open for a beat.  Stronger growth in width (was 1.8/0.28) for a
@@ -134,7 +135,9 @@ void main()
     bool is_bolt = ( r4 > 0.91 && r4 <= 0.94 );
 
     // Spin: fast at the bottom, music-driven (advance = integrated energy).
-    float om = 2.6 / ( 0.35 + ( y + 18.0 ) * 0.05 );
+    // (From the height before the fling: the swell lifts the debris, and its pace times the clock turned it by the
+    // clock times every change of the swell; 03.12.2026.)
+    float om = 2.6 / ( 0.35 + ( y_spin + 18.0 ) * 0.05 );
     float ang = r3 * 6.2831853 + ( time * 0.55 + audioAdvance * 1.15 ) * om;
 
     // The funnel snakes.

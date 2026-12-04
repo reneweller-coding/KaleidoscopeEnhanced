@@ -13,7 +13,7 @@
  *  (sharply, so the loudest pair's figure stands alone at rest, and one figure
  *  morphs into the next while the energies cross -- never a snap) and sets the
  *  brightness "energy" from their combined strength; audioAdvance drives the curve's phase drift,
- *  audioSubBass speeds up the pendulum's decay/damping, and audioKick
+ *  audioBassSlow (the low band over a second) speeds up the pendulum's decay/damping and
  *  thickens the wire. Each thread walks along the curve and writes one tube
  *  segment (position, normal, along-trace coordinate, energy) into the
  *  shared Verts buffer that the paired Harmonograph.frag reads back as its
@@ -57,6 +57,7 @@ uniform float audioAdvance;        ///< The music's advance: integrated tempo-we
 uniform float audioLevel;          ///< Overall loudness, 0..1.
 uniform float audioKick;           ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioSubBass;        ///< Sub-bass band level, 0..1.
+uniform float audioBassSlow;       ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioChromaSlow[12]; ///< The pitch-class energies slowed to ~1.2 s (the figure's form follows them).
 
 uniform float sizeP; ///< preset: figure size
@@ -153,12 +154,12 @@ void main()
 
     // ---- which interval is sounding ----
     // Every pair of pitch classes weighs in by the product of their energies,
-    // sharpened (16th power against the strongest pair), and its weight goes to
+    // sharpened (fourth power against the strongest pair), and its weight goes to
     // the interval from its louder class up to the other -- blended across the
     // two directions while their energies are close.  The figure is the
     // weighted mean of the intervals' curves, point by point: at rest the
-    // loudest pair's just figure stands alone (a pair 25 % weaker weighs about
-    // 3 %), and when the harmony moves, one figure morphs into the next while
+    // loudest pair's just figure leads (a pair 25 % weaker weighs about
+    // 30 %), and when the harmony moves, one figure morphs into the next while
     // the energies cross -- the SLOW chroma's (~1.2 s): on the analyzer's own
     // the figure still turned into the next one in a frame.
     //
@@ -180,9 +181,11 @@ void main()
         for ( int j = i + 1; j < 12; ++j )
         {
             float ci = audioChromaSlow[i], cj = audioChromaSlow[j];
+            // The fourth power (the 16th until 04.12.2026): sharpened that far the weight went from one interval to
+            // the next while the slow chroma's energies differed by a few per cent -- within a tenth of a second at
+            // a change of key, the whole figure another one (19 jumps of nine times the neighbourhood on the bench
+            // with the event piece).  Now the figures blend over a quarter of the energy and morph for half a second.
             float q = ci * cj / pmax;
-            q *= q;
-            q *= q;
             q *= q;
             q *= q;
             float o = smoothstep( -0.02, 0.02, ci - cj ); // 1: i is the louder one, the root
@@ -193,7 +196,10 @@ void main()
         }
     float energy = clamp( esum / wsum * 4.0, 0.0, 1.5 );
 
-    float damp = dampP * ( 0.6 + 0.5 * audioSubBass );
+    // The damping on the slow low band: the curve's far windings scale by exp( -damp * 11 ), and on the sub-bass
+    // itself every hit of the bass resized the whole outer figure within a frame (14 jumps on the catalogue bench
+    // with the event piece, 04.12.2026; rule V7d).
+    float damp = dampP * ( 0.6 + 0.5 * audioBassSlow );
 
     float t0 = float( id ) * 0.055;
     float t1 = float( id + 1 ) * 0.055;
@@ -219,7 +225,7 @@ void main()
     // harmonograph fades as its arm loses swing.
     float along = float( id ) / float( Steps );
     float r = wireP * 0.020 * ( 1.0 - 0.55 * along ) * ( 1.0 + 0.5 * energy )
-              * ( 1.0 + 0.3 * audioKick );
+              * ( 1.0 + 0.3 * audioBassSlow ); // (the wire on the kick until 04.12.2026: a shape, V7d)
 
     vec3 up = abs( dir.y ) < 0.9 ? vec3( 0.0, 1.0, 0.0 ) : vec3( 1.0, 0.0, 0.0 );
     vec3 u = normalize( cross( dir, up ) );

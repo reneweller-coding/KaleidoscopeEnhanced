@@ -32,6 +32,7 @@ uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioFlux;      ///< Spectral flux (how fast the spectrum changes), 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float pcfP;   ///< Pcf knob, 0.5..2.
 uniform float coreP;  ///< Fold core class knob of the 3D chain, 0..1.
@@ -47,6 +48,9 @@ out float vKind;     ///< 0 = capillary, 1 = the glass slab behind the lattice
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
+    // (03.12.2026, rule V7d: what reaches a position follows the slow signals -- the low, middle and high band over
+    // a second, the swell, the eased drop --, not the drums' or the bands' own envelopes: on those the shape stood
+    // elsewhere within a frame or two of every hit.  Found by following the variables to gl_Position.)
     float pcf = ( pcfP > 0.0 ) ? pcfP : 1.0;
     float cor = ( coreP > 0.0 ) ? coreP : 1.0;
     float spd = ( speedP > 0.0 ) ? speedP : 1.0;
@@ -103,11 +107,11 @@ void main()
 
     // Z-axis longitudinal wave
     float z = ( float( li % 20 ) / 20.0 - 0.5 ) * 4.0;
-    float pulse = sin( z * 8.0 - t * 6.0 ) * ( 0.10 + 0.09 * audioBass );
+    float pulse = sin( z * 8.0 - t * 6.0 ) * ( 0.10 + 0.09 * audioBassSlow );
 
     // Capillary walls as a fixed FRACTION of the pitch, so the cladding keeps
     // its density whatever the lattice is scaled to.
-    float cube_scale = sp * 0.60 * is_hollow * ( 1.0 + audioKick * 0.5 );
+    float cube_scale = sp * 0.60 * is_hollow * ( 1.0 + audioBassSlow * 0.5 );
     vec3  world_pos = vec3( x, y + pulse, z ) + cube_corner * cube_scale;
     vWorldPos = world_pos;
 

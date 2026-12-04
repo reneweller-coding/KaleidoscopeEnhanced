@@ -47,6 +47,7 @@ uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioFlux;      ///< Spectral flux (how fast the spectrum changes), 0..1.
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float crystalPitchP; ///< Crystal pitch knob: triangular skyrmion lattice density, 2..6.
 uniform float spinRadiusP;   ///< Spin radius knob: skyrmion spin-texture transition width, 0.4..1.8.
@@ -125,7 +126,7 @@ void main()
     }
 
     // Skyrmion spin profile: theta(r) in quantum Hall state
-    float spin_w = ( spinRadiusP > 0.01 ? spinRadiusP : 1.0 ) * ( 0.8 + 0.4 * audioBass );
+    float spin_w = ( spinRadiusP > 0.01 ? spinRadiusP : 1.0 ) * ( 0.8 + 0.4 * audioBassSlow );
     float spin_angle = 3.14159265 * exp( -min_dist * min_dist * 2.5 * spin_w );
     float azim = atan( closest_offset.y, closest_offset.x ) + spin_angle + audioPhase * 0.5;
 

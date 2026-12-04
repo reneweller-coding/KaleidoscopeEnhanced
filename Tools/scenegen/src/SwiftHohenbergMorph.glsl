@@ -42,8 +42,9 @@ vec4 stateStep()
     float g = 0.3 + 1.2 * clamp(hexP, 0.0, 1.0) * (0.5 + 0.5 * smoothstep(0.3, 0.7, audioMode));
     float du = r * u - (u + 2.0 * lap + bih) + g * u * u - u * u * u;
     float u2 = u + dt * du;
-    // a change of harmony: a gentle disturbance, once per 60 steps at most
-    if (mod(stateFrame, 60.0) < 1.0 && clamp(audioHarmChange, 0.0, 1.0) > 0.5) u2 += 0.15 * (stRand(1) - 0.5);
+    // a change of harmony: a gentle disturbance, a little in every step while the change is heard (the same in
+    // sum as the 0.15 it got in one step of sixty until 03.12.2026 -- a grain over the whole field in one frame)
+    u2 += 0.02 * (stRand(1) - 0.5) * smoothstep(0.4, 0.8, clamp(audioHarmChange, 0.0, 1.0));
     return vec4(clamp(u2, -2.0, 2.0), 0.0, 0.0, 1.0);
 }
 

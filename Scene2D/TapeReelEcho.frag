@@ -206,7 +206,7 @@ void main()
         float dial = smoothstep( 0.1, 0.098, length( vq ) ) * step( 0.0, vq.y );
         vec3  dial_col = vec3( 0.9, 0.85, 0.65 ) * light;
         float scale_arc = smoothstep( 0.004, 0.0, abs( length( vq ) - 0.085 ) ) * step( 0.0, vq.y );
-        float needle_ang = 2.6 - 2.2 * clamp( audioLevel, 0.0, 1.0 );
+        float needle_ang = 2.6 - 2.2 * clamp( audioSwell, 0.0, 1.0 );
         vec2  nd = vec2( cos( needle_ang ), sin( needle_ang ) );
         float tn;
         float needle = smoothstep( 0.004, 0.001, segDist( vq, vec2( 0.0 ), nd * 0.09, tn ) );

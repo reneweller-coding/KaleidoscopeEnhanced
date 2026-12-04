@@ -199,7 +199,9 @@ void main()
         float disc = 1.0 - smoothstep( 0.85, 1.0, e1 * e1 + e2 * e2 );
         float dimple = 1.0 - 0.35 * exp( -( e1 * e1 + e2 * e2 ) * 4.0 );
         float near = 1.0 - smoothstep( 0.0, 0.05, ph ); // fade out as it passes the camera
-        vec3  cc = cell_col * dimple * ( 0.7 + 0.6 * audioKick ) * ( 0.5 + 0.5 * ( 1.0 - ph ) );
+        vec3  cc = cell_col * dimple * ( 0.7 + 0.6 * audioKick ) * ( 0.5 + 0.5 * ( 1.0 - ph ) )
+                   * smoothstep( 0.0, 0.1, ph ); // (04.12.2026: the phase starts over at full strength -- in one frame
+                                                 // at every turn; it rises over some frames now)
         col = mix( col, cc, disc * ( 1.0 - near ) * ( 1.0 - smoothstep( 10.0, 13.0, zc ) ) );
     }
 

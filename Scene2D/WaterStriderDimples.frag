@@ -241,7 +241,27 @@ void main()
         float ring = exp( -abs( d - rad ) * 60.0 ) * ( 1.0 - ph ) * smoothstep( 0.0, 0.1, ph );
         col += mix( vec3( 0.85, 0.95, 1.0 ), imgPalette( hue * 0.159 + 0.55 ), 0.3 ) * ring * ( 0.5 + 0.8 * audioKick )
                * day;
-        col *= 1.0 - 0.12 * exp( -abs( d - rad * 0.92 ) * 60.0 ) * ( 1.0 - ph );
+        col *= 1.0
+               - 0.12 * exp( -abs( d - rad * 0.92 ) * 60.0 ) * ( 1.0 - ph )
+                     * smoothstep( 0.0, 0.1, ph ); // (04.12.2026:
+                                                   // the
+                                                   // phase
+                                                   // starts
+                                                   // over at
+                                                   // full
+                                                   // strength
+                                                   // -- in
+                                                   // one
+                                                   // frame
+                                                   // at
+                                                   // every
+                                                   // turn;
+                                                   // it
+                                                   // rises
+                                                   // over
+                                                   // some
+                                                   // frames
+                                                   // now)
     }
     // Litter on the surface: round pollen and a few leaves.
     vec2  lg = p * 55.0;

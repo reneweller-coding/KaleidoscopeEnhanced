@@ -167,7 +167,15 @@ void main()
     float yc = bend * sin( 2.6 * p.x - 0.15 * t );
     float n = p.y - yc;
     float u = max( 1.0 - ( n / 0.4 ) * ( n / 0.4 ), 0.0 );
-    vec2  pp = vec2( p.x - ( 0.05 + 0.5 * u ) * 0.2 * t, n * 1.2 );
-    vec3  col_s = licSmear( pp, t, len, 0 );
+    // The flow carries the photo in two layers that start over in turn, half a period apart, and cross-fade:
+    // each runs for six units of the clock at most.  (Carried by the whole clock, the middle had run hundreds of
+    // units further than the bank after some minutes: the photo was drawn into streaks, and the meander's travel
+    // and the swell's bend moved a place across them by the clock times the change -- a new picture within a
+    // frame, worse the longer the scene ran; 03.12.2026.)
+    float v = 0.1 * u; // what the middle runs ahead of the bank
+    float ph1 = fract( t / 6.0 ), ph2 = fract( t / 6.0 + 0.5 );
+    vec3  c1 = licSmear( vec2( p.x - v * 6.0 * ph1 - 0.01 * t, n * 1.2 ), t, len, 0 );
+    vec3  c2 = licSmear( vec2( p.x - v * 6.0 * ph2 - 0.01 * t + 0.37, n * 1.2 ), t, len, 0 );
+    vec3  col_s = mix( c1, c2, smoothstep( 0.0, 1.0, abs( 2.0 * ph1 - 1.0 ) ) ); // 1 where layer 1 starts over
     finish( col_s * 1.05 );
 }

@@ -330,7 +330,9 @@ void main()
             vec2  rc = floor( fp.xz * 3.0 ), rf = fract( fp.xz * 3.0 ) - 0.5;
             vec2  rj = vec2( hash21( rc + 3.1 ), hash21( rc + 8.7 ) ) - 0.5;
             float ph = fract( sceneTime * 0.7 + hash21( rc ) );
-            float ring = exp( -abs( length( rf - rj * 0.5 ) - ph * 0.45 ) * 60.0 ) * ( 1.0 - ph );
+            float ring = exp( -abs( length( rf - rj * 0.5 ) - ph * 0.45 ) * 60.0 ) * ( 1.0 - ph )
+                         * smoothstep( 0.0, 0.1, ph ); // (04.12.2026: the phase starts over at full strength -- in one
+                                                       // frame at every turn; it rises over some frames now)
             vec2  wob = vec2( noise2( fp.xz * 9.0 + sceneTime ), noise2( fp.xz * 9.0 - sceneTime ) ) - 0.5;
             vec3  rr = normalize( vec3( rd.x + wob.x * 0.02, -rd.y, rd.z + wob.y * 0.02 + ring * 0.03 ) );
             float dummy;

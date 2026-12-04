@@ -27,6 +27,7 @@ uniform float camHP;                         ///< Camera height knob, 0..1.
 uniform float detailP;                       ///< Detail knob, 0..1.
 uniform float audioHigh;                     ///< High band level, 0..1.
 uniform float audioSwell;                    ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioHighSlow; ///< The high band over about a second, 0..1: geometry may follow it (rule V7d).
 
 /**  The flat ground position of a patch coordinate (before the displacement).
  *
@@ -54,13 +55,16 @@ float levelFor( vec2 uvA, vec2 uvB )
     float d = distance( mid, vec3( 0.0, camHP, 0.0 ) );
     // Fineness: the treble (a quarter) and the swell (three quarters) so the
     // level breathes over seconds, not per frame.
-    float fine = 0.6 + 0.8 * ( 0.25 * clamp( audioHigh * 2.0, 0.0, 1.0 ) + 0.75 * clamp( audioSwell, 0.0, 1.0 ) );
+    float fine = 0.6 + 0.8 * ( 0.25 * clamp( audioHighSlow * 2.0, 0.0, 1.0 ) + 0.75 * clamp( audioSwell, 0.0, 1.0 ) );
     return clamp( 190.0 * detailP * fine / max( d, 2.0 ), 1.0, 26.0 );
 }
 
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
+    // (03.12.2026, rule V7d: what reaches a position follows the slow signals -- the low, middle and high band over
+    // a second, the swell, the eased drop --, not the drums' or the bands' own envelopes: on those the shape stood
+    // elsewhere within a frame or two of every hit.  Found by following the variables to gl_Position.)
     tcUV[gl_InvocationID] = vUV[gl_InvocationID];
     tcSeed[gl_InvocationID] = vSeed[gl_InvocationID];
     if ( gl_InvocationID == 0 )

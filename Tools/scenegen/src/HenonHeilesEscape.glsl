@@ -5,13 +5,13 @@
  * exits turn slowly; each basin is one of three cuts of the photo, shaded by how long the escape took.
  *
  * Audio Reactivity (structure, not only light):
- *   audioLevel      -> the energy (louder: the exits open wider, the basins coarsen)
+ *   audioSwell      -> the energy (as the music swells the exits open wider, the basins coarsen)
  *   audioPhase      -> the exits turn round the well (integrated)
  *   audioKick       -> the Wada boundaries flash (light)
  *
  * Knobs: spanP (how much of the well the frame shows), launchP (the launch direction), photoP (photo share), hueP.
 //@params spanP launchP photoP
-//@audio audioKick
+//@audio audioKick audioSwell
 //@body
 /**  The Henon-Heiles force at a point.
  *
@@ -28,7 +28,10 @@ void main()
     float span = 0.6 + 0.4 * clamp(spanP, 0.0, 1.0);
     float turn = 0.05 * audioPhase + 0.01 * sceneTime;
     vec2 q = rot2(turn) * p * span;
-    float E = 0.19 + 0.08 * clamp(audioLevel, 0.0, 1.0);        // escape needs E > 1/6
+    // escape needs E > 1/6.  On the slow swell: the basins' boundaries are fractal, and every one of them moves
+    // with the energy -- on the level itself the whole picture was redrawn where the music's level stepped (four
+    // jumps of up to nine times the neighbourhood on the bench with the event piece, 03.12.2026).
+    float E = 0.19 + 0.08 * clamp(audioSwell, 0.0, 1.0);
     float V = 0.5 * dot(q, q) + q.x * q.x * q.y - q.y * q.y * q.y / 3.0;
     vec3 col;
     float idf = -2.0;                                           // which exit (-2: the wall, -1: still trapped)

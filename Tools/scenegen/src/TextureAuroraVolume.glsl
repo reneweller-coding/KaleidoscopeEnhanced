@@ -11,7 +11,7 @@
  *   audioSpread     -> the curtains spread across the sky
  *   audioBass       -> the curtains brighten (light)
  *   audioMode       -> colours: green-violet in minor, red-gold in major (tint)
- *   audioRoughness  -> the fine rays flicker
+ *   audioRoughness  -> the fine rays shift (bounded)
  *   audioSwell      -> the corona (slow)
  *
  * Knobs: curtainP (curtain count), rayP (ray density), photoP (photo tint), hueP.
@@ -53,7 +53,9 @@ void main()
         // Curtain height: bright lower edge, fading upward (toward the zenith side).
         float lower = smoothstep(-0.01, 0.02, d) * exp(-max(d, 0.0) * (6.0 - 2.0 * swell));
         // Rays along the curtain: vertical streaks flickering.
-        float rays = 0.6 + 0.4 * noise2(vec2(p.x * (30.0 + 40.0 * clamp(rayP, 0.0, 1.0)) + fk * 7.0, T * (2.0 + 3.0 * rough)));
+        // (The roughness was a factor of the rays' pace: the clock times its change moved every ray at once,
+        // 03.12.2026.  It shifts them by a bounded amount now.)
+        float rays = 0.6 + 0.4 * noise2(vec2(p.x * (30.0 + 40.0 * clamp(rayP, 0.0, 1.0)) + fk * 7.0, T * 3.5 + 1.5 * rough));
         float I = lower * rays;
         vec3 c = mix(green, violet, smoothstep(0.02, 0.25, d));
         col += c * I * (0.5 + 0.7 * bass) * on;

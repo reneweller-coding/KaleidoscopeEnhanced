@@ -11,11 +11,20 @@
 //@params scaleP
 //@audio audioSpread
 //@body
-// The picture of one state of the reduction: the photo in the reduced point, the triangles' walls and their turn.
-// One function for both pictures of the level that fades in (main()): the modulation moves each number of the source
-// on its own (ShaderModScan), and written out twice only one copy moved -- the two pictures differed by it, and the
-// picture jumped whenever a level came or went (ChairTilingZoom on the review bench: the whole frame 18 % brighter
-// from one frame to the next, 03.12.2026).
+/**  The picture of one state of the reduction: the photo in the reduced point, the triangles' walls and their turn.
+ *
+ * @param z      The reduced point in the half-plane. (in)
+ * @param flip   How many inversions the reduction took (its parity shades the triangle). (in)
+ * @param steps  How many steps the reduction took (the photo's level of detail). (in)
+ *
+ * @return
+ *   The colour.
+ *
+ * One function for both pictures of the level that fades in (main()): the modulation moves each number of the source
+ * on its own (ShaderModScan), and written out twice only one copy moved -- the two pictures differed by it, and the
+ * picture jumped whenever a level came or went (ChairTilingZoom on the review bench: the whole frame 18 % brighter
+ * from one frame to the next, 03.12.2026).
+ **/
 vec3 fareyShown(vec2 z, float flip, float steps)
 {
     z.x -= floor(z.x + 0.5);

@@ -213,8 +213,10 @@ void main()
     float stream_spd = 2.5 + hash21( vec2( matrix_uv.x, 9.0 ) ) * 4.0;
     float stream_y = fract( matrix_uv.y + time * stream_spd * 0.2 );
     float glyph_rand = hash21( vec2( matrix_uv.x, floor( glitched_st.y * 35.0 - time * stream_spd * 7.0 ) ) );
-    float char_mask = step( 0.4, glyph_rand ) * pow( 1.0 - stream_y, 3.0 );
-    vec3  matrix_glyph = vec3( 0.1, 1.0, 0.4 ) * char_mask * ( 0.4 + audioHigh * 0.8 );
+    float char_mask = step( 0.4, glyph_rand ) * pow( 1.0 - stream_y, 3.0 )
+                      * smoothstep( 0.0, 0.08, stream_y ); // (04.12.2026: the phase starts over at full strength -- in
+                                                           // one frame at every turn; it rises over some frames now)
+    vec3 matrix_glyph = vec3( 0.1, 1.0, 0.4 ) * char_mask * ( 0.4 + audioHigh * 0.8 );
     col += matrix_glyph;
 
     // 16 Vertices of a 4D Unit Hypercube: (±1, ±1, ±1, ±1)

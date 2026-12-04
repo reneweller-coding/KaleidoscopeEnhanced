@@ -73,6 +73,10 @@ void main()
     vSeed = attrB;
     int band = int( mod( idx, 32.0 ) );
     vBand = audioSpectrum[band];
-    vFade = clamp( 1.0 - z / 110.0, 0.0, 1.0 )
+    // A screen dims over its last eight units before the eye and is dark where it is culled (z < 1.2).  Lit to the
+    // end, a screen that filled a quarter of the frame was gone in the next one -- at the flight's 5 to 20 units a
+    // second it stood there for a frame or two: 66 frames with a tile that blinked in place on the bench with the
+    // event piece, 03.12.2026.
+    vFade = clamp( 1.0 - z / 110.0, 0.0, 1.0 ) * smoothstep( 1.2, 9.0, z )
             * ( 0.75 + 0.5 * audioSwell );
 }

@@ -164,7 +164,12 @@ void main()
         // twist along the travel axis -> a spiralling, kaleidoscopic tunnel.
         p = vec3( u * d, d + tt + tt );
         p = 2.0 - abs( abs( p ) - 2.0 );
-        p.xy = p.xy * mat2( cos( p.z * twist + audioPhase * 0.05 + vec4( 0.0, 33.0, 11.0, 0.0 ) ) );
+        // The twist of the way already flown at a fixed 0.225, the knob's twist ahead of the eye: the presets
+        // breathe twistP with the swell, and p.z grows with the flight -- the whole tunnel turned by the flight times
+        // every change of it (03.12.2026).
+        p.xy = p.xy
+               * mat2( cos( ( p.z - tt - tt ) * twist + ( tt + tt ) * 0.225 + audioPhase * 0.05
+                            + vec4( 0.0, 33.0, 11.0, 0.0 ) ) );
         s = sin( p.y + p.x );
 
         // Layered turbulence eats into the base distance estimate.

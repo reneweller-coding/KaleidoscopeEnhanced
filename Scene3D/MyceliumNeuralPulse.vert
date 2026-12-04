@@ -38,6 +38,7 @@ uniform float time;           ///< Seconds since this activation, plus a rolled 
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioLowMid;    ///< Low-mid band level (150-500 Hz), 0..1.
 uniform float audioRoughness; ///< Roughness (dissonance) of the sound, 0..1.
+uniform float audioMidSlow;   ///< The middle band over about a second, 0..1: geometry may follow it (rule V7d).
 
 out vec3  vPos;   ///< Position (from the vertex stage).
 out float vPulse; ///< Pulse (from the vertex stage).
@@ -46,11 +47,14 @@ out float vLevel; ///< Level (from the vertex stage).
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
+    // (03.12.2026, rule V7d: what reaches a position follows the slow signals -- the low, middle and high band over
+    // a second, the swell, the eased drop --, not the drums' or the bands' own envelopes: on those the shape stood
+    // elsewhere within a frame or two of every hit.  Found by following the variables to gl_Position.)
     vec3 world_p = attrA.xyz;
 
     // HARMONIC BREATH: pad/body warmth (150-500 Hz) inflates the mat; a thin
     // harmony lets it settle back.  Pure shape scale -- no time factor.
-    world_p *= 1.0 + 0.26 * clamp( audioLowMid, 0.0, 1.0 );
+    world_p *= 1.0 + 0.26 * clamp( audioMidSlow, 0.0, 1.0 );
 
     // DISSONANCE TANGLE: a smooth (C1-continuous) spatial field, so every
     // vertex of one hyphae ribbon moves together -- a per-vertex hash here

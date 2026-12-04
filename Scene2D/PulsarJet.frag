@@ -35,6 +35,7 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
@@ -228,7 +229,7 @@ void main()
         if ( jet < 0.0 && abs( sp.y ) > 0.15 )
         {
             // Pulses traveling up/down the jet
-            float pulse = step( 0.8, fract( abs( sp.y ) * 2.0 - time * 20.0 - audioKick * 2.0 ) );
+            float pulse = step( 0.8, fract( abs( sp.y ) * 2.0 - time * 20.0 - audioBassSlow * 2.0 ) );
             float jet_noise = fbm( vec3( sp.xz * 10.0, sp.y - time * 30.0 ) );
 
             float alpha = ( 0.0 - jet ) * 20.0 * jet_noise;

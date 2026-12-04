@@ -8,7 +8,7 @@
  *
  * Knobs: sizeP (the ring spacing), hueP.
 //@params sizeP
-//@audio audioSubBass audioBass audioMid audioHigh audioRolloff
+//@audio audioSubBass audioBass audioMid audioHigh audioRolloff audioBassSlow audioMidSlow audioHighSlow
 //@body
 void main()
 {
@@ -18,10 +18,10 @@ void main()
     float sp = 5.0 + 5.0 * (1.0 - clamp(sizeP, 0.0, 1.0));
     float t = sceneTime;
     float rolloff = 0.4 + 0.6 * clamp(audioRolloff, 0.0, 1.0);
-    float a0 = 0.4 + 0.6 * clamp(audioSubBass, 0.0, 1.0);
-    float a1 = 0.4 + 0.6 * clamp(audioBass, 0.0, 1.0);
-    float a2 = (0.3 + 0.7 * clamp(audioMid, 0.0, 1.0)) * rolloff;
-    float a3 = (0.3 + 0.7 * clamp(audioHigh, 0.0, 1.0)) * rolloff * rolloff;
+    float a0 = 0.4 + 0.6 * clamp(audioBassSlow, 0.0, 1.0);
+    float a1 = 0.4 + 0.6 * clamp(audioBassSlow, 0.0, 1.0);
+    float a2 = (0.3 + 0.7 * clamp(audioMidSlow, 0.0, 1.0)) * rolloff;
+    float a3 = (0.3 + 0.7 * clamp(audioHighSlow, 0.0, 1.0)) * rolloff * rolloff;
     float w0 = a0 * cos(sp * 1.0 * r * 6.2831853 - 0.7 * t) * cos(2.0 * th + 0.1 * t);
     float w1 = a1 * cos(sp * 1.2 * r * 6.2831853 - 0.9 * t) * cos(3.0 * th - 0.12 * t);
     float w2 = a2 * cos(sp * 1.5 * r * 6.2831853 - 1.2 * t) * cos(4.0 * th + 0.14 * t);

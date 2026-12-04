@@ -60,7 +60,10 @@ void main()
     vec3 tangent = normalize( vec3( -sin( ring_angle ), 0.0, cos( ring_angle ) ) );
     vec3 normal = vec3( 0.0, 1.0, 0.0 );
 
-    float width = ( 0.05 + 0.03 * radiation ) * ( 1.0 + audioSwell * 0.5 );
+    // the ribbon's width on the slow bass; its light (vRadiation) keeps the kick (03.12.2026, rule V7d: the shape on
+    // the slow signal, the light on the fast one)
+    float width = ( 0.05 + 0.03 * abs( cos( t_along * wiggles ) ) * ( 1.0 + audioBassSlow * 0.7 ) )
+                  * ( 1.0 + audioSwell * 0.5 );
     vec3  pos = orbit_center + normal * ( attrA.y * 0.5 ) * width;
 
     // Half the ribbons are TANGENTIAL RADIATION JETS: light thrown off

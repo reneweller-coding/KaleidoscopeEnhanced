@@ -590,7 +590,7 @@ void SetupWindow::loadFromIni()
     m_idleDisplayOff->setChecked( s.value( "idleDisplayOff", false ).toBool() );
     m_strictLight->setChecked( s.value( "lightProtectionStrict", false ).toBool() );
     m_hdrBuffers->setChecked( s.value( "hdrBuffers", true ).toBool() ); // RenderPipeline::DefaultHdrBuffers
-    m_modulation->setChecked( s.value( "modulation", true ).toBool() );  // EffectShader::M_ModOn in the show
+    m_modulation->setChecked( s.value( "modulation", true ).toBool() ); // EffectShader::M_ModOn in the show
     m_imageDir->setText( s.value( "imageDirectory", QString() ).toString() );
 
     m_lyricsMode->setCurrentIndex( qBound( 0, s.value( "lyricsMode", 2 ).toInt(), 2 ) );

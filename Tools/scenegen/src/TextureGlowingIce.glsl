@@ -53,7 +53,9 @@ void main()
         if (L >= nL) break;
         float fl = float(L);
         float z = 1.0 + fl * spread;
-        vec2 q = p / z + vec2(0.02 * sceneTime + 0.2 * audioAdvance, 0.01 * sceneTime) * (1.0 / z) + fl * 3.7;
+        // The drift's parallax from a fixed depth: with the layer's depth on the spread the drift moved by the clock
+        // times every change of it (03.12.2026); the spread still sets how far the layers sink.
+        vec2 q = p / z + vec2(0.02 * sceneTime + 0.2 * audioAdvance, 0.01 * sceneTime) / (1.0 + fl * 0.55) + fl * 3.7;
         vec2 uv = q * 0.6 + 0.5;
         float lum = luma(imgLod(uv, 2.0 + fl * 0.5));
         float avg = luma(imgLod(uv, 7.0));

@@ -126,7 +126,10 @@ void main()
 
     // Heading: the fleet's course recedes and drifts to one side (chosen per activation), each squadron a degree or
     // two off it.
-    float side = ( hueP > 3.14159 ) ? -1.0 : 1.0;
+    // (hueP follows the key's hue in the presets -- chromaHue + a seed --, so a threshold on it flipped the course to
+    // the other side in one frame wherever a change of key carried it across pi: a step on an audio value, found
+    // in the source on 04.12.2026.  The side is a smooth function of it now; a change of key swings it over.)
+    float side = clamp( 2.0 * cos( hueP ), -1.0, 1.0 );
     vec3  course = normalize( vec3( 0.30 * side, 0.05, 1.0 ) );
     float yaw_g = ( hg3 - 0.5 ) * 0.07, pit_g = ( hg4 - 0.5 ) * 0.08;
     vec3  f = normalize( course + vec3( yaw_g, pit_g, 0.0 ) );

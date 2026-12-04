@@ -31,6 +31,9 @@ uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unw
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioZCR;       ///< 0 = pure tone, 1 = broadband hiss
 uniform float audioLowMid;    ///< 150-500 Hz harmonic warmth / pad body
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float audioMidSlow;   ///< The middle band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float audioHighSlow;  ///< The high band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float waveHeightP; ///< Wave height knob, 0.5..2.
 uniform float steepnessP;  ///< Steepness knob, 0.5..2.
@@ -60,6 +63,9 @@ vec3 hueRot( vec3 c, float a )
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
+    // (03.12.2026, rule V7d: what reaches a position follows the slow signals -- the low, middle and high band over
+    // a second, the swell, the eased drop --, not the drums' or the bands' own envelopes: on those the shape stood
+    // elsewhere within a frame or two of every hit.  Found by following the variables to gl_Position.)
     vec2 grid_uv = attrA.xy; // 0..1
 
     float hgt = ( waveHeightP > 0.0 ) ? waveHeightP : 1.0;
@@ -98,11 +104,11 @@ void main()
     // swell underneath the breaker — it lifts the whole water column, where
     // audioBass only pumps the crest.
     float dy = ( cos( phase ) + crest_profile * 2.0 )
-               * ( 0.85 * hgt + 0.35 * audioBass + 0.30 * audioLowMid );
+               * ( 0.85 * hgt + 0.35 * audioBassSlow + 0.30 * audioMidSlow );
     float dz = -sin( phase ) * 1.2 * stp;
 
     // Cross-swell ripples
-    float ripple = sin( x0 * 1.5 + z0 * 0.8 + t * 4.0 ) * 0.15 * ( 1.0 + audioHigh );
+    float ripple = sin( x0 * 1.5 + z0 * 0.8 + t * 4.0 ) * 0.15 * ( 1.0 + audioHighSlow );
 
     vec3 world_p = vec3( x0 + dx, dy + ripple, z0 + dz );
     // (03.12.2026: the frame follows the slow swell, V7d)

@@ -36,6 +36,7 @@ uniform sampler2D tex0;           ///< The current photo.
 uniform sampler2D tex1;           ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation;  ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 uniform float     audioValence;   ///< Mood valence: 0 dark .. 1 bright.
+uniform float     audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 out vec4 vCol; ///< Colour (from the vertex stage).
 
@@ -106,6 +107,9 @@ vec3 leader( float tt )
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
+    // (03.12.2026, rule V7d: what reaches a position follows the slow signals -- the low, middle and high band over
+    // a second, the swell, the eased drop --, not the drums' or the bands' own envelopes: on those the shape stood
+    // elsewhere within a frame or two of every hit.  Found by following the variables to gl_Position.)
     float r1 = attrB.x, r2 = attrB.y, r3 = attrB.z, r4 = attrB.w;
 
     float tp = time * 0.55 + audioAdvance * 0.7;
@@ -120,7 +124,7 @@ void main()
         float s = r1 / 0.55; // 0 head .. 1 tail tip
         vec3  spine = leader( tp - s * 2.6 );
         float prof = 0.6 + 2.6 * sin( 3.14159 * pow( min( s * 1.25, 1.0 ), 0.8 ) );
-        prof *= 1.0 + 0.12 * audioBass;
+        prof *= 1.0 + 0.12 * audioBassSlow;
         float th = r2 * 6.2831853;
         vec3  T = normalize( leader( tp - s * 2.6 + 0.05 ) - spine );
         vec3  R = normalize( cross( T, vec3( 0.0, 1.0, 0.0 ) ) );

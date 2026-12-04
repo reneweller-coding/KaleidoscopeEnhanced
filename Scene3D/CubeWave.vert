@@ -28,7 +28,9 @@ uniform float cubeBudget; ///< FPS detail budget gliding 1..0.5: every 2nd cube 
 
 uniform float audioAdvance;          ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                                      ///< backwards).
-uniform float     audioSpectrum[32]; ///< Spectrum bands, 0..1.
+uniform float audioSpectrum[32];     ///< Spectrum bands, 0..1.
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (rule
+                                     ///< V7d).
 uniform float     audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float     audioCentroid;     ///< Spectral centroid (brightness of the sound), 0..1.
 uniform float     audioChromaHue;    ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
@@ -38,6 +40,7 @@ uniform sampler2D tex0;              ///< The current photo.
 uniform sampler2D tex1;              ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation;     ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 uniform float     audioValence;      ///< Mood valence: 0 dark .. 1 bright.
+uniform float     audioBassSlow;     ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 out vec4 vCol;    ///< Colour (from the vertex stage).
 out vec3 vCorner; ///< Corner (from the vertex stage).
@@ -95,6 +98,9 @@ vec3 hueRot( vec3 c, float a )
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
+    // (03.12.2026, rule V7d: what reaches a position follows the slow signals -- the low, middle and high band over
+    // a second, the swell, the eased drop --, not the drums' or the bands' own envelopes: on those the shape stood
+    // elsewhere within a frame or two of every hit.  Found by following the variables to gl_Position.)
     float i = attrA.w;
 
     // FPS budget (gliding 1 -> 0.5): every 2nd cube shrinks away with it and is not drawn once gone (checkerboard
@@ -135,11 +141,11 @@ void main()
     // Column height = its spectrum band, bass at the street edges.
     int   band = int( clamp( ( abs( gx ) - 2.5 ) / 32.0 * 31.0, 0.0, 31.0 ) );
     float h = ( 0.6 + attrB.y * 1.6 )
-              * ( 1.0 + 14.0 * audioSpectrum[band] )
+              * ( 1.0 + 14.0 * audioSpectrumSlow[band] )
               * ( 1.0 + 0.25 * audioSwell ) * near_fade;
 
     // Street-level kick flash lifts the near columns a touch.
-    float lift = 0.5 * audioKick * exp( -abs( gx ) * 0.10 );
+    float lift = 0.5 * audioBassSlow * exp( -abs( gx ) * 0.10 );
 
     vec3 world;
     world.x = gx * spacing;

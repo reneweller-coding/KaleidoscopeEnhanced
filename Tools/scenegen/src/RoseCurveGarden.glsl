@@ -36,7 +36,10 @@ void main()
     float lw = 0.0018 + 0.0018 * clamp(lineP, 0.0, 1.0);
     float h = max(audioHarmAdvance, 0.0);
     float hk = floor(h), hm = smoothstep(0.15, 0.85, h - hk);
-    float k = mix(roseK(hk), roseK(hk + 1.0), hm);
+    // The two roses cross-fade; the petal number is not morphed.  Between two fractions the curve's fourteen
+    // branches turn by k pi j: a change of k by a sixth turned the outer ones by seven radians within the third of a
+    // second a change of harmony takes -- the garden flickered (eight frames on the catalogue bench, 04.12.2026).
+    float k0 = roseK(hk), k1 = roseK(float(int(hk) + 1));
     float turn = 0.02 * sceneTime + 0.08 * audioAdvance;
     float glow = 0.6 + 0.6 * clamp(audioSwell, 0.0, 1.0);
     // the mirrored cells: every other cell is flipped, so the roses meet without seams
@@ -47,15 +50,19 @@ void main()
     float R = 0.47 * S;
     float r = length(q) / R;
     float th = atan(q.y, q.x) + turn;
-    float best = 9.0;
-    for (int j = 0; j < 14; ++j) {
-        float fj = float(j);
-        float rr = cos(k * (th + 3.14159265 * fj)) * (mod(fj, 2.0) < 0.5 ? 1.0 : -1.0);
-        if (rr < 0.0) continue;                                       // that branch lies on the other side
-        best = min(best, abs(r - rr));
+    float line = 0.0;
+    for (int m = 0; m < 2; ++m) {
+        float k = m == 0 ? k0 : k1;
+        float best = 9.0;
+        for (int j = 0; j < 14; ++j) {
+            float fj = float(j);
+            float rr = cos(k * (th + 3.14159265 * fj)) * (mod(fj, 2.0) < 0.5 ? 1.0 : -1.0);
+            if (rr < 0.0) continue;                                   // that branch lies on the other side
+            best = min(best, abs(r - rr));
+        }
+        float d = best * R;
+        line += (m == 0 ? 1.0 - hm : hm) * (exp(-pow(d / lw, 2.0)) + 0.2 * exp(-d / (6.0 * lw)));
     }
-    float d = best * R;
-    float line = exp(-pow(d / lw, 2.0)) + 0.2 * exp(-d / (6.0 * lw));
     vec3 col = famCol(fh, 0.45) * 0.02 + famLight(fh, 0.3 + 0.4 * r, 0.5) * line * glow * smoothstep(1.05, 0.95, r);
     finish(famExpose(col, 2.00, 0.90, 0.00, fh));
 }

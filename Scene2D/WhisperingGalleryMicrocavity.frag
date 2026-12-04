@@ -47,6 +47,7 @@ uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioFlux;      ///< Spectral flux (how fast the spectrum changes), 0..1.
+uniform float audioHighSlow;  ///< The high band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float deformP; ///< Deform knob: cavity boundary deformation parameter, 0.05..0.35.
 uniform float orbitP;  ///< Orbit knob: ray-orbit chaos & bounce density, 1..3.
@@ -103,7 +104,7 @@ void main()
     float dist_to_bound = r - r_theta;
 
     // Whispering gallery modes (confined near inner boundary r < r_theta)
-    float mode_freq = ( fringeP > 0.01 ? fringeP : 16.0 ) + 4.0 * audioHigh;
+    float mode_freq = ( fringeP > 0.01 ? fringeP : 16.0 ) + 4.0 * audioHighSlow;
     float wgm_mode = sin( theta * mode_freq - t * 3.0 ) * 0.5 + 0.5;
     float radial_falloff = exp( -abs( dist_to_bound ) * 22.0 );
     float wgm_intensity = wgm_mode * radial_falloff * ( dist_to_bound < 0.0 ? 1.0 : 0.1 );

@@ -36,7 +36,9 @@ void main()
     // The beams: lamps on a ring beyond the frame, each swinging on its own slow sine.
     float n = floor(3.0 + 3.99 * clamp(beamsP, 0.0, 1.0));
     float width = 0.012 + 0.02 * clamp(audioSpread, 0.0, 1.0);
-    float swing = 0.35 + 0.25 * clamp(audioHarmChange, 0.0, 1.0);
+    // (a tenth of a radian further at most: at 0.25 the thin beams swung their own width a frame where a change of
+    // harmony began -- nine jumps on the look run after the catalogue bench, 04.12.2026)
+    float swing = 0.35 + 0.1 * clamp(audioHarmChange, 0.0, 1.0);
     float reach = 1.2 + 1.4 * clamp(reachP, 0.0, 1.0);
     float light = 0.0;
     for (int i = 0; i < 6; ++i)
@@ -57,7 +59,9 @@ void main()
     }
     vec3 cold = vec3(0.74, 0.83, 1.0), warm = vec3(1.0, 0.85, 0.64);
     vec3 lightC = mix(mix(cold, warm, clamp(audioMode, 0.0, 1.0)), hsv2rgb(vec3(hueP, 0.35, 1.0)), 0.1);
-    vec3 col = lightC * light * (0.15 + 1.2 * haze) * (0.8 + 0.5 * bass) * 1.5;
+    // The lamps' strength on the bass at 35 % of the rest (at 0.5 the dark frame's beams rose by 60 % within two
+    // frames of every bass entry: 20 jumps on the catalogue bench with the event piece, 04.12.2026).
+    vec3 col = lightC * light * (0.15 + 1.2 * haze) * (0.85 + 0.3 * bass) * 1.5;
     col += lightC * 0.02 * haze;           // the night itself, barely
     finish(col);
 }

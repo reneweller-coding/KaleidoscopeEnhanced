@@ -19,22 +19,24 @@ uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
-uniform float audioPhase;        ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                 ///< backwards).
-uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioBassSlow;     ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
-uniform float audioLevel;        ///< Overall loudness, 0..1.
-uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioCentroid;     ///< Spectral centroid (brightness of the sound), 0..1.
-uniform float audioValence;      ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioSubBass;      ///< Sub-bass band level, 0..1.
-uniform float audioBass;         ///< Bass band level, 0..1.
-uniform float audioMid;          ///< Mid band level, 0..1.
-uniform float audioHigh;         ///< High band level, 0..1.
-uniform float audioFlux;         ///< Spectral flux (how fast the spectrum changes), 0..1.
-uniform float audioChromaHue;    ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
-uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
+uniform float audioPhase;            ///< Rotation phase driven by the music (integrated, never jumps).
+uniform float audioAdvance;          ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                     ///< backwards).
+uniform float audioSwell;            ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;         ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float audioLevel;            ///< Overall loudness, 0..1.
+uniform float audioKick;             ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioCentroid;         ///< Spectral centroid (brightness of the sound), 0..1.
+uniform float audioValence;          ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioSubBass;          ///< Sub-bass band level, 0..1.
+uniform float audioBass;             ///< Bass band level, 0..1.
+uniform float audioMid;              ///< Mid band level, 0..1.
+uniform float audioHigh;             ///< High band level, 0..1.
+uniform float audioFlux;             ///< Spectral flux (how fast the spectrum changes), 0..1.
+uniform float audioChromaHue;        ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioSpectrum[32];     ///< Spectrum bands, 0..1.
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (rule
+                                     ///< V7d).
 
 uniform float densityP; ///< Density knob, 0..1.
 uniform float depthP;   ///< Depth knob, 0..1.
@@ -107,7 +109,7 @@ void main()
     // Spectrum band elevation per tile column
     float tile_hash = hash21( tile_id );
     int   spec_band = int( clamp( tile_hash * 31.0, 0.0, 31.0 ) );
-    float band_val = audioSpectrum[spec_band];
+    float band_val = audioSpectrumSlow[spec_band];
 
     // Audio-driven kinetic tile height displacement (3D relief)
     float wave_x = sin( tile_id.x * 0.3 + t * 3.0 );
@@ -118,7 +120,7 @@ void main()
 
     // Mechanical tile flip / tilt angle
     float flip_wave = sin( dot( tile_id, vec2( 0.5, 0.8 ) ) * 0.4 - time * 6.0 );
-    float flip_angle = ( height * 0.4 + smoothstep( 0.7, 1.0, flip_wave ) * 1.2 * audioKick );
+    float flip_angle = ( height * 0.4 + smoothstep( 0.7, 1.0, flip_wave ) * 1.2 * audioBassSlow );
 
     // Tile border & beveled face
     vec2  beveled = abs( local_uv ) * 2.0;

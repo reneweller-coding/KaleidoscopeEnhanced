@@ -18,6 +18,11 @@ function takes the two slots for two pictures of its own (SchwarzschildWormholeT
 LenticularFlip's two prints, 03.12.2026), and at the swap each of them is another photo.  A scene's second picture is
 the second photo: texPhotoB0 and texPhotoB1, mixed by photoBMix.
 
+And the direction: `interpolation` is 1 while tex0 stands alone.  A mix( .. tex1 .., .. tex0 .., 1.0 - interpolation )
+shows tex1 there -- the slot the loader writes the next photo into --, and the picture changes in one frame at every
+load and at every swap (Aperture and ShadowTheatre, 03.12.2026: the one frame the jump bench with its photo change
+in every window showed 23 times over its neighbourhood).
+
     python Tools/check_photo_fade.py             # exit code 1 on a finding
     python Tools/check_photo_fade.py --list      # also print what KNOWN excuses
 """
@@ -58,6 +63,48 @@ def functions(src):
     return out
 
 
+def call_args(text, start):
+    """The top-level arguments of the call whose argument list begins at start."""
+    depth, j, cur, out = 1, start, "", []
+    while j < len(text) and depth:
+        ch = text[j]
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if depth == 0:
+                break
+        if depth == 1 and ch == ",":
+            out.append(cur)
+            cur = ""
+        else:
+            cur += ch
+        j += 1
+    out.append(cur)
+    return out
+
+
+def wrong_way(body):
+    """True if the function mixes the two slots so that interpolation = 1 shows tex1."""
+    flat = " ".join(body.split())
+    for m in re.finditer(r"\bmix\s*\(", flat):
+        a = [s.strip() for s in call_args(flat, m.end())]
+        if len(a) != 3 or "interpolation" not in a[2]:
+            continue
+        slot = [("tex0" if re.search(r"\btex0\b", s) else "") + ("tex1" if re.search(r"\btex1\b", s) else "")
+                for s in a[:2]]
+        if sorted(slot) != ["tex0", "tex1"]:
+            continue
+        w = a[2].replace(" ", "")
+        at_one = slot[1] if w == "interpolation" else slot[0] if w in ("1.0-interpolation", "(1.0-interpolation)") \
+            else "tex0"
+        if at_one != "tex0":
+            return True
+    # the weighted sum, the usual spelling
+    return bool(re.search(r"\binterpolation\s*\*\s*texture(?:Lod)?\s*\(\s*tex1\b", flat)
+                or re.search(r"\(\s*1\.0\s*-\s*interpolation\s*\)\s*\*\s*texture(?:Lod)?\s*\(\s*tex0\b", flat))
+
+
 def findings(path):
     """The file's functions that sample tex0 and never name tex1, or tex1 without its weight: (function, line, why)."""
     src = io.open(path, encoding="utf-8", errors="replace").read()
@@ -75,6 +122,8 @@ def findings(path):
     out += [(name, line, "samples tex1 without `interpolation`: the slots are one photo's cross-fade, not two photos")
             for name, line, body in functions(src)
             if SAMPLE1.search(body) and not re.search(r"\binterpolation\b|\bw1\b", body)]  # (w1: the weight handed in)
+    out += [(name, line, "cross-fades the slots the wrong way round: interpolation = 1 must show tex0")
+            for name, line, body in functions(src) if wrong_way(body)]
     return out
 
 

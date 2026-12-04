@@ -43,6 +43,9 @@ uniform float audioHigh;     ///< High band level, 0..1.
 uniform float audioAdvance;  ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                              ///< backwards).
 uniform float audioKick;     ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioBassSlow; ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float audioMidSlow;  ///< The middle band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float audioHighSlow; ///< The high band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float sizeP; ///< Size knob, 0..1.
 uniform float spinP; ///< Spin knob, 0..1.
@@ -58,6 +61,9 @@ out float vBg;       ///< Background flag (from the vertex stage).
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
+    // (03.12.2026, rule V7d: what reaches a position follows the slow signals -- the low, middle and high band over
+    // a second, the swell, the eased drop --, not the drums' or the bands' own envelopes: on those the shape stood
+    // elsewhere within a frame or two of every hit.  Found by following the variables to gl_Position.)
     vec3 world, n;
     bool is_bg = gl_VertexID >= meshVertexCount;
 
@@ -88,11 +94,11 @@ void main()
         // laid over the shape and buried the pattern the low modes make. Their
         // energy is folded into the ones that can actually be seen.
         float amp = 0.0;
-        amp += audioSubBass * 1.00 * sin( 1.6 * dot( q, vec3( 0.2, 1.0, 0.3 ) ) + time * 2.7 );
-        amp += audioBass * 0.80 * sin( 2.7 * q.x - time * 3.9 ) * cos( 2.2 * q.z );
-        amp += ( audioLowMid + audioMid ) * 0.45
+        amp += audioBassSlow * 1.00 * sin( 1.6 * dot( q, vec3( 0.2, 1.0, 0.3 ) ) + time * 2.7 );
+        amp += audioBassSlow * 0.80 * sin( 2.7 * q.x - time * 3.9 ) * cos( 2.2 * q.z );
+        amp += ( audioMidSlow + audioMidSlow ) * 0.45
                * sin( 4.3 * q.z + time * 6.0 ) * cos( 3.5 * q.y );
-        amp += ( audioUpperMid + audioHigh ) * 0.20
+        amp += ( audioHighSlow + audioHighSlow ) * 0.20
                * sin( 7.9 * q.x + time * 10.2 ) * cos( 6.4 * q.z );
         // (03.12.2026: the frame follows the slow swell, V7d)
 

@@ -742,6 +742,37 @@ void inputChecks()
                    + std::to_string( 40.f + 160.f * f96.estimatedBPM ).substr( 0, 5 ) );
     }
 
+    // 4b. Silence after music: the spectral descriptors hold what the music had (03.12.2026).  Of an empty spectrum
+    //     the centroid's formula gives 0, the flatness' 1, the rolloff's and the spread's 0 -- until then they ran
+    //     there within half a second of every stop of the music, and the scenes' palettes and shapes with them.
+    {
+        AudioAnalyzer az;
+        for ( size_t at = 0; at + block <= drums.size(); at += block )
+            az.feedBlock( drums.data() + at, block, 1, rate );
+        const AudioFeatures      with_music = az.getFeatures();
+        const std::vector<float> none( block, 0.f );
+        for ( int i = 0; i < 100; ++i ) // a second of nothing
+            az.feedBlock( none.data(), block, 1, rate );
+        const AudioFeatures after = az.getFeatures();
+        check( with_music.spectralCentroid > 0.1f
+                   && std::fabs( after.spectralCentroid - with_music.spectralCentroid )
+                          < 0.3f * with_music.spectralCentroid
+                   && std::fabs( after.spectralFlatness - with_music.spectralFlatness ) < 0.25f
+                   && std::fabs( after.spectralRolloff - with_music.spectralRolloff )
+                          < 0.35f * with_music.spectralRolloff + 0.01f
+                   && std::fabs( after.spectralSpread - with_music.spectralSpread )
+                          < 0.35f * with_music.spectralSpread + 0.03f,
+               "a second of silence leaves centroid, flatness, rolloff and spread where the music had them",
+               "centroid " + std::to_string( with_music.spectralCentroid ).substr( 0, 5 ) + " -> "
+                   + std::to_string( after.spectralCentroid ).substr( 0, 5 ) + ", flatness "
+                   + std::to_string( with_music.spectralFlatness ).substr( 0, 5 ) + " -> "
+                   + std::to_string( after.spectralFlatness ).substr( 0, 5 ) + ", rolloff "
+                   + std::to_string( with_music.spectralRolloff ).substr( 0, 5 ) + " -> "
+                   + std::to_string( after.spectralRolloff ).substr( 0, 5 ) + ", spread "
+                   + std::to_string( with_music.spectralSpread ).substr( 0, 5 ) + " -> "
+                   + std::to_string( after.spectralSpread ).substr( 0, 5 ) );
+    }
+
     // 5. Broken samples: NaN and infinity in the stream leave every feature finite.
     {
         AudioAnalyzer      az;
@@ -802,6 +833,10 @@ void inputChecks()
         const float   dt = 0.01f;
         float         peak = 0.f, off = 0.f, raw_off = 0.f, drop_full = 0.f, drop_none = 0.f;
         float         slow_max = 0.f, slow_step = 0.f, prev_slow[3] = { -1.f, -1.f, -1.f };
+        float         spec_max = 0.f, spec_step = 0.f, spec_fast = 0.f;
+        float         drop_slow = 0.f, drop_slow_step = 0.f, drop_vis_step = 0.f, prev_ds = 0.f, prev_dv = 0.f;
+        float         prev_spec[AudioFeatures::SpectrumBands], prev_fast[AudioFeatures::SpectrumBands];
+        bool          spec_seen = false;
         for ( size_t at = 0; at + block <= drums.size(); at += block )
         {
             az.feedBlock( drums.data() + at, block, 1, rate );
@@ -820,6 +855,11 @@ void inputChecks()
             raw_off = std::max( raw_off, std::fabs( a.onsetKick - b.onsetKick ) + std::fabs( a.beatDecay - b.beatDecay )
                                              + std::fabs( a.onsetStrength - b.onsetStrength ) );
             drop_full = std::max( drop_full, a.dropVis );
+            drop_slow = std::max( drop_slow, a.dropSlow );
+            drop_slow_step = std::max( drop_slow_step, std::fabs( a.dropSlow - prev_ds ) );
+            drop_vis_step = std::max( drop_vis_step, std::fabs( a.dropVis - prev_dv ) );
+            prev_ds = a.dropSlow;
+            prev_dv = a.dropVis;
             drop_none = std::max( drop_none, b.dropVis );
             const float s[3] = { a.bassSlow, a.midSlow, a.highSlow };
             for ( int i = 0; i < 3; ++i )
@@ -829,6 +869,18 @@ void inputChecks()
                 prev_slow[i] = s[i];
                 slow_max = std::max( slow_max, s[i] );
             }
+            for ( int i = 0; i < AudioFeatures::SpectrumBands; ++i )
+            {
+                if ( spec_seen )
+                {
+                    spec_step = std::max( spec_step, std::fabs( a.spectrumSlow[i] - prev_spec[i] ) );
+                    spec_fast = std::max( spec_fast, std::fabs( a.spectrum[i] - prev_fast[i] ) );
+                }
+                prev_spec[i] = a.spectrumSlow[i];
+                prev_fast[i] = a.spectrum[i];
+                spec_max = std::max( spec_max, a.spectrumSlow[i] );
+            }
+            spec_seen = true;
         }
         check( peak > 0.05f && off < 1e-5f && raw_off == 0.f && drop_full > 0.5f && drop_none == 0.f,
                "half the drums' light halves the envelopes the shaders get, not the raw ones; no drop light at 0",
@@ -838,6 +890,16 @@ void inputChecks()
         check( slow_max > 0.02f && slow_step <= 0.6f * dt + 1e-5f,
                "the slow bands follow the music and move at most 0.6 a second",
                "largest " + std::to_string( slow_max ) + ", largest step " + std::to_string( slow_step ) );
+        // (in this harness the drop's light itself rises at the pace of the opening gate, 1.2 a second: the slow
+        // drop can only be shown to be no faster)
+        check( drop_slow > 0.9f && drop_slow_step <= drop_vis_step + 1e-6f,
+               "the slow drop reaches the drop's level and never steps further than the drop's light does",
+               "level " + std::to_string( drop_slow ) + ", largest step " + std::to_string( drop_slow_step )
+                   + " against " + std::to_string( drop_vis_step ) );
+        check( spec_max > 0.02f && spec_step <= 1.2f * dt + 1e-5f && spec_fast > 2.f * spec_step,
+               "the slow spectrum follows the music and moves at most 1.2 a second (the fast one steps further)",
+               "largest " + std::to_string( spec_max ) + ", largest step " + std::to_string( spec_step ) + " against "
+                   + std::to_string( spec_fast ) );
     }
 
     // 7. Short capture packets (20.11.2026): the beat tracker counts its period in BLOCKS, and the capture loop hands

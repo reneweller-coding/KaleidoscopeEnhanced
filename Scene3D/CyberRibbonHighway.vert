@@ -166,5 +166,5 @@ void main()
     if ( hue > 0.001 )
         ribbon_col = hueRot( ribbon_col, hue );
 
-    vCol = vec4( ribbon_col * ( 1.0 + pulse_glow + audioHigh * 0.8 ), 1.0 );
+    vCol = vec4( ribbon_col * ( 1.0 + pulse_glow + audioHigh * 0.4 ), 1.0 ); // (the highs at 40 %: every ribbon)
 }

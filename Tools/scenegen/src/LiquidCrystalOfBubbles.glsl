@@ -11,7 +11,7 @@
  *
  * Knobs: sizeP (the raft's spacing), orderP (how close to a perfect packing), photoP (photo share), hueP.
 //@params sizeP orderP photoP
-//@audio audioSpectrum[32] audioKick
+//@audio audioSpectrum[32] audioKick audioSpectrumSlow[32]
 //@body
 void main()
 {
@@ -33,7 +33,7 @@ void main()
         vec2 site = vec2(c.x + 0.5 * c.y, c.y * 0.8660254) * a;
         site += a * disorder * (vec2(noise2(c * 0.7 + tw), noise2(c * 0.7 + 5.0 + tw)) - 0.5) * 2.0;
         int band = int(h.x * 31.99);
-        float lvl = clamp(audioSpectrum[band] * 1.6, 0.0, 1.0);
+        float lvl = clamp(audioSpectrumSlow[band] * 1.6, 0.0, 1.0);
         // (a bubble from 0.26 to 0.68 of the cell, not from 0.18: a drum hit raises several bands at once, and every
         // bubble on them grew to nearly four times its size within two frames -- the catalogue bench, 03.12.2026)
         float r = a * (0.26 + 0.42 * lvl) * (0.8 + 0.4 * h.y);

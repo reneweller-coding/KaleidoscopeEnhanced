@@ -142,7 +142,8 @@ void main()
     vec2  p = screenP();
     int   nb = 2 + int( 3.0 * clamp( beamsP, 0.0, 1.0 ) );
     float h = max( audioHarmAdvance, 0.0 );
-    float order = mod( floor( h ), 4.0 ) + smoothstep( 0.2, 0.8, fract( h ) );
+    // the order now, the one the harmony glides to (after the third the zeroth again), and how far it has come
+    float n0 = mod( floor( h ), 4.0 ), n1 = mod( n0 + 1.0, 4.0 ), f = smoothstep( 0.2, 0.8, fract( h ) );
     float k = ( 25.0 + 30.0 * clamp( ringP, 0.0, 1.0 ) ) * ( 0.9 + 0.2 * clamp( audioSwell, 0.0, 1.0 ) );
     vec2  s = vec2( 0.0 );
     for ( int i = 0; i < 5; ++i )
@@ -154,9 +155,8 @@ void main()
                   * vec2( 1.4, 0.8 );
         vec2  d = p - c;
         float r = length( d ), th = atan( d.y, d.x );
-        float n0 = floor( order ), f = fract( order );
-        float J = mix( besselJ( n0, k * r ), besselJ( n0 + 1.0, k * r ), f );
-        float ph = mix( n0, n0 + 1.0, f ) * th + 0.1 * audioPhase * ( 1.0 + fi * 0.3 );
+        float J = mix( besselJ( n0, k * r ), besselJ( n1, k * r ), f );
+        float ph = mix( n0, n1, f ) * th + 0.1 * audioPhase * ( 1.0 + fi * 0.3 );
         s += J * vec2( cos( ph ), sin( ph ) );
     }
     float I = dot( s, s );

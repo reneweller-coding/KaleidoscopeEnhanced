@@ -229,8 +229,10 @@ void main()
         if ( dens > 0.01 )
         {
             // Smooth travelling pulse instead of the old hard step bands
+            // (the kick's share at 40 %: at 1.5 the whole cloud lit up and went dark with every kick -- seven frames of
+            // flicker on the catalogue bench with the event piece, 04.12.2026)
             float pulse = pow( 0.5 + 0.5 * sin( dens * 12.0 - time * 3.0 ), 4.0 )
-                          * audioKick * 1.5;
+                          * audioKick * 0.4;
 
             // Color mapping based on density. Brightness floor 0.45: the old
             // 0.2 + swell*0.8 went black on every quiet passage -- the
@@ -273,7 +275,7 @@ void main()
             float b = exp( -length( f ) * 120.0 );
             // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
             // catalogue bench)
-            spore_col += mix( color_base2, vec3( 1.0 ), hash11( cell.x ) ) * b * ( 1.0 + audioKick * 1.2 ) * gp;
+            spore_col += mix( color_base2, vec3( 1.0 ), hash11( cell.x ) ) * b * ( 1.0 + audioKick * 0.4 ) * gp;
         }
     }
     col += spore_col;

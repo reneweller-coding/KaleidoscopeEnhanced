@@ -16,7 +16,9 @@ void main()
     vec2 uv = p * 0.8 + 0.5;
     float l = luma(imgLod(uv, 2.5));
     vec2 sw = vec2(fbm(p * 3.0 + 0.02 * sceneTime), fbm(p * 3.0 + 7.0 - 0.02 * sceneTime)) - 0.5;
-    float K = (6.0 + 10.0 * clamp(lineP, 0.0, 1.0)) * (0.7 + 0.6 * clamp(audioSpread, 0.0, 1.0));
+    // (the spread over 1 : 1.13, from 1 : 1.9: the ridges' phase is K times the photo's brightness, some ten
+    // radians where it is bright, and every ridge crawled by the share the spread moved -- 03.12.2026)
+    float K = (6.0 + 10.0 * clamp(lineP, 0.0, 1.0)) * (0.94 + 0.12 * clamp(audioSpread, 0.0, 1.0));
     float s = pow(clamp(l, 0.02, 1.0), 0.55) * K + 0.8 * (fbm(p * 2.2 + sw) - 0.5) * 3.0 - 0.15 * audioPhase - 0.03 * sceneTime;
     float f = fract(s);
     float ridge = smoothstep(0.65, 0.35, abs(f - 0.5) * 2.0);

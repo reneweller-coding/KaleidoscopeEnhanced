@@ -118,7 +118,10 @@ void main()
         vec2  d = p - L;
         float r = length( d );
         float w = exp( -r * r / ( rw * rw ) );
-        float om = ( k == 0 ? 1.0 : -1.0 ) * t * 6.0 / ( r / rw + 0.4 );
+        // The circling's pace from the loops' width without the swell (the swell widens them through w alone):
+        // the music set the pace of a clock that only grows, so every change of it moved the picture by the clock times
+        // the change -- a whole new picture within a frame minutes into the scene (03.12.2026).
+        float om = ( k == 0 ? 1.0 : -1.0 ) * t * 6.0 / ( r / ( rw - 0.06 * clamp( audioSwell, 0.0, 1.0 ) ) + 0.4 );
         vec2  dr = rot2( om * w ) * d;
         q = mix( q, L + dr, w );
         float ell = length( d * vec2( 1.0, 1.7 ) ) / rw;

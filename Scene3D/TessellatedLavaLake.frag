@@ -42,6 +42,7 @@ uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, sho
 uniform float audioBass;         ///< Bass band level, 0..1.
 uniform float audioChromaHue;    ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioValence;      ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioBassSlow;     ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float camHP;             ///< Camera height knob, 0..1.
 uniform float hueP;              ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 
@@ -220,6 +221,8 @@ void main()
     vec3  n = normalize( vNormal );
     vec3  V = normalize( vec3( 0.0, camHP, 0.0 ) - vWorld );
     float bass = clamp( audioBass, 0.0, 1.0 );
+    // (a slow twin for what places things: rule V7d, 03.12.2026)
+    float bass_s = clamp( audioBassSlow, 0.0, 1.0 );
 
     // Crust: dark basalt with the photo scorched into it, per plate offset.
     vec2 cuv = fract( vWorld.xz * 0.02 + vPlate * 0.37 );
@@ -233,7 +236,7 @@ void main()
     crust *= 0.4 + 0.8 * diff;
     // The melt in the seams: orange-white, brighter with the bass, flaring
     // on the kick; the seam width grows a little with the bass (light only).
-    float seam_glow = 1.0 - smoothstep( 0.0, 0.12 + 0.08 * bass, vSeam );
+    float seam_glow = 1.0 - smoothstep( 0.0, 0.12 + 0.08 * bass_s, vSeam );
     vec3  melt = mix( vec3( 1.0, 0.45, 0.08 ), imgPalette( hue * 0.159 + 0.05 ), 0.3 );
     vec3  hot = mix( melt, vec3( 1.0, 0.9, 0.6 ), bass * 0.6 );
     // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)

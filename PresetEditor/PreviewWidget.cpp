@@ -591,6 +591,9 @@ void PreviewWidget::applyCommonUniforms( QOpenGLShaderProgram *p )
         int spec_loc = p->uniformLocation( "audioSpectrum" );
         if ( spec_loc >= 0 )
             glUniform1fv( spec_loc, 32, f.spectrum );
+        spec_loc = p->uniformLocation( "audioSpectrumSlow" );
+        if ( spec_loc >= 0 )
+            glUniform1fv( spec_loc, 32, f.spectrumSlow );
 
         // Per-shader config params (same defaults as the synthetic path).
         p->setUniformValue( "sides", 6 );
@@ -678,6 +681,17 @@ void PreviewWidget::applyCommonUniforms( QOpenGLShaderProgram *p )
         for ( int i = 0; i < 32; ++i )
             spec[i] = 0.15f
                       + 0.7f * sw( t * 2.0f + static_cast<float>( i ) * 0.6f )
+                            * std::exp( -static_cast<float>( i ) / 40.f );
+        glUniform1fv( spec_loc, 32, spec );
+    }
+    // ... and the slow one (audioSpectrumSlow[32]): the same bands at a fifth of the pace.
+    spec_loc = p->uniformLocation( "audioSpectrumSlow" );
+    if ( spec_loc >= 0 )
+    {
+        float spec[32];
+        for ( int i = 0; i < 32; ++i )
+            spec[i] = 0.15f
+                      + 0.7f * sw( t * 0.4f + static_cast<float>( i ) * 0.6f )
                             * std::exp( -static_cast<float>( i ) / 40.f );
         glUniform1fv( spec_loc, 32, spec );
     }

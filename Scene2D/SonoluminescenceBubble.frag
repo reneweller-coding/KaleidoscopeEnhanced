@@ -124,7 +124,9 @@ void main()
     float bubble_r = ( 0.28 * sin( cycle * 3.14159 ) + 0.05 ) * cav * ( 1.0 + 0.3 * audioBassSlow );
 
     // Instant of maximum collapse and picosecond flash
-    float flash_instant = exp( -pow( cycle - 0.95, 2.0 ) * 120.0 ) * ( audioKick * 4.0 + 0.8 );
+    // The flash's distance from 0.95 the short way round the cycle: cut at the cycle's end it went from 0.74 to
+    // nothing in one frame at every turn (04.12.2026).
+    float flash_instant = exp( -pow( fract( cycle - 0.95 + 0.5 ) - 0.5, 2.0 ) * 120.0 ) * ( audioKick * 4.0 + 0.8 );
 
     // Spherical acoustic shockwaves radiating outwards
     float shockwave1 = sin( r * 32.0 - t * 14.0 ) * exp( -r * 2.5 );

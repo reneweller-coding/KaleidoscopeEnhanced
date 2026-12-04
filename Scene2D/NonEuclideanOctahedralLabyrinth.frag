@@ -142,7 +142,17 @@ void main()
     float size = 2.55 + 0.35 * sin( t * 0.4 ) * fld;
 
     // Drift through the chamber lattice, gently yawing.
-    vec3  ro = vec3( 0.35 * sin( t * 0.5 ), 0.30 * cos( t * 0.4 ), t * 0.9 );
+    // The flight in the chambers' own units (scaled back into the world): the presets breathe scaleP with the
+    // swell, and the march multiplies the place by it -- with the eye at 0.9 t in the world, every change of the
+    // scale moved it by the flight times the change, a new view within a frame (03.12.2026).
+    // The sway stays inside the octahedral room: at a room's end (its vertex, where the next room begins) the opening
+    // is size - 2 wide in |x| + |y|, and a sway of 0.65 there put the eye in the wall -- the wall filled the frame and
+    // the room behind came in within three frames (11 frames with a blinking tile on the bench with the event piece,
+    // 04.12.2026).  The sway is in the rooms' own units now and shrinks to what the room allows at the eye's depth.
+    float qz = t * 1.125;
+    float dz = abs( mod( qz + 2.0, 4.0 ) - 2.0 ); // 0 in a room's middle .. 2 at its end
+    float roomk = clamp( ( size - 0.15 - dz ) / 0.65, 0.0, 1.0 );
+    vec3  ro = vec3( vec2( 0.35 * sin( t * 0.5 ), 0.30 * cos( t * 0.4 ) ) * roomk / scl, qz / scl );
     float yaw = t * 0.35 + audioPhase * 0.2;
     vec3  rd = normalize( vec3( uv, 1.25 ) );
     rd.xz = vec2( rd.x * cos( yaw ) - rd.z * sin( yaw ), rd.x * sin( yaw ) + rd.z * cos( yaw ) );

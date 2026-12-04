@@ -38,7 +38,9 @@ void main()
     float line = 0.0, dmin = 1e3, along = 0.0;
     for (int j = -1; j <= 1; ++j) for (int i = -1; i <= 1; ++i) {
         vec2 c = gi + vec2(i, j);
-        float wave = sin(dot(c, vec2(0.21, 0.13)) * (1.0 + clamp(audioSpread, 0.0, 1.0)) - T + hash21(c) * 2.0);
+        // The flip waves lie on the screen, not on the drifting cells: the cells' number grows with the drift, and
+        // its product with the spread moved the waves by the clock times every change of it (03.12.2026).
+        float wave = sin(dot(c - vec2(0.1, 0.05) * sceneTime, vec2(0.21, 0.13)) * (1.0 + clamp(audioSpread, 0.0, 1.0)) - T + hash21(c) * 2.0);
         float o = smoothstep(-0.3, 0.3, wave);
         float d1 = sdSeg(g, c, c + 1.0);
         float d2 = sdSeg(g, c + vec2(1.0, 0.0), c + vec2(0.0, 1.0));

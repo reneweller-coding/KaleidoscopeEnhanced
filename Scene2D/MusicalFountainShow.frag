@@ -30,16 +30,18 @@ uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
-uniform float sceneAdvance;      ///< The music's advance since this scene was activated (integrated, never jumps).
-uniform float sceneTime;         ///< Seconds since this scene was activated.
-uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                 ///< backwards).
-uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
-uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioLevel;        ///< Overall loudness, 0..1.
-uniform float audioChromaHue;    ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
-uniform float audioValence;      ///< Mood valence: 0 dark .. 1 bright.
+uniform float sceneAdvance;          ///< The music's advance since this scene was activated (integrated, never jumps).
+uniform float sceneTime;             ///< Seconds since this scene was activated.
+uniform float audioAdvance;          ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                     ///< backwards).
+uniform float audioSpectrum[32];     ///< Spectrum bands, 0..1.
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (rule
+                                     ///< V7d).
+uniform float audioSwell;            ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioKick;             ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioLevel;            ///< Overall loudness, 0..1.
+uniform float audioChromaHue;        ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioValence;          ///< Mood valence: 0 dark .. 1 bright.
 
 uniform float jetsP; ///< Jets knob: number of jets, 0..1.
 uniform float hueP;  ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
@@ -156,9 +158,10 @@ vec3 fountain( vec2 p, float wl )
         float x = mix( -span, span, ( fk + 0.5 ) / g_n );
         int   band = int( clamp( fk / g_n * 31.0, 0.0, 31.0 ) );
         float e = clamp( audioSpectrum[band] * 1.4, 0.0, 1.0 );
+        float e_s = clamp( audioSpectrumSlow[band] * 1.4, 0.0, 1.0 ); // the jet's height: the slow band (03.12.2026)
         // Centre jets are the tall ones and breathe with the swell.
         float centre = exp( -pow( x / ( span * 0.18 ), 2.0 ) );
-        float hgt = 0.08 + 0.42 * e + centre * ( 0.15 + 0.3 * clamp( audioSwell, 0.0, 1.0 ) );
+        float hgt = 0.08 + 0.42 * e_s + centre * ( 0.15 + 0.3 * clamp( audioSwell, 0.0, 1.0 ) );
         float y = p.y - wl;
         if ( y < -0.01 || y > hgt + 0.08 )
             continue;

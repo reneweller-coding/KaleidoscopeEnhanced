@@ -35,6 +35,7 @@ uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioFlux;      ///< Spectral flux (how fast the spectrum changes), 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float plasmaP;  ///< Plasma knob, 0.5..2.2.
 uniform float helicalP; ///< Helical knob, 0.5..2.
@@ -109,7 +110,7 @@ void main()
     // split into the radial part and a q*phi/(2pi) term that fract() closes.
     float theta_r = ( 1.0 / ( r + 0.1 ) ) * ( 1.2 + 0.4 * audioSwell );
     vec2  plasma_uv = vec2( phi / 6.28318 + 0.5, fract( theta_r * 0.15 + q_safety * phi / 6.28318 ) );
-    plasma_uv += vec2( filament1, filament2 ) * 0.04 * ( 1.0 + 1.5 * audioKick );
+    plasma_uv += vec2( filament1, filament2 ) * 0.04 * ( 1.0 + 1.5 * audioBassSlow );
     vec3 photo_plasma = img( fract( plasma_uv ) );
 
     // Thermonuclear fusion temperatures: Ultra-hot deuterium-tritium plasma core (100M Kelvin)

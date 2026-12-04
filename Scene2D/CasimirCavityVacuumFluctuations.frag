@@ -44,6 +44,7 @@ uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioFlux;      ///< Spectral flux (how fast the spectrum changes), 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float gapP;   ///< Gap knob: cavity plate separation gap, 0.5..2.2.
 uniform float fluctP; ///< Fluct knob: vacuum fluctuation amplitude, 0.5..2.
@@ -147,12 +148,14 @@ void main()
 
     // Dynamic cavity gap spacing
     float cavity_gap = ( 0.45 + 0.15 * sin( t * 0.8 ) + 0.2 * audioSubBass ) * gp;
+    // (a slow twin for what places things: rule V7d, 03.12.2026)
+    float cavity_gap_s = ( 0.45 + 0.15 * sin( t * 0.8 ) + 0.2 * audioBassSlow ) * gp;
 
     // Quantized cavity standing wave modes: sin(n * pi * x / L)
     float standing_modes = 0.0;
     for ( float n = 1.0; n <= 6.0; ++n )
     {
-        float k = n * 3.14159 / cavity_gap;
+        float k = n * 3.14159 / cavity_gap_s;
         float wave = sin( uv.y * k + t * n * 0.8 ) * cos( uv.x * k * 0.7 - t * n * 0.5 );
         standing_modes += wave / n;
     }

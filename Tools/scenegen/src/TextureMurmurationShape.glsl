@@ -16,12 +16,12 @@
  *
  * Knobs: birdP (bird density), waveP (ripple strength), shapeP (how much the photo shapes the flock), hueP.
 //@params birdP waveP shapeP
-//@audio audioSpread audioKick audioMode audioRoughness audioSwell
+//@audio audioSpread audioKick audioMode audioRoughness audioSwell audioBassSlow
 //@body
 void main()
 {
     vec2 p = screenP();
-    float kick = clamp(audioKick, 0.0, 1.0);
+    float kick = clamp(audioBassSlow, 0.0, 1.0);
     float swell = clamp(audioSwell, 0.0, 1.0);
     float mode = clamp(audioMode, 0.0, 1.0);
     float rough = clamp(audioRoughness, 0.0, 1.0);

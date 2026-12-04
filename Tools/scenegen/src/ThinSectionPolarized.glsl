@@ -46,9 +46,14 @@ void main()
     float swell = clamp(audioSwell, 0.0, 1.0);
     float hi = clamp(audioHigh * 1.5, 0.0, 1.0);
     float sc = (3.0 + 5.0 * clamp(grainP, 0.0, 1.0)) * (0.8 + 0.5 * clamp(audioSpread, 0.0, 1.0));
-    vec2 q = p * sc + vec2(0.02, 0.015) * sceneTime + vec2(0.2, 0.1) * audioAdvance;
+    vec2 drift = vec2(0.02, 0.015) * sceneTime + vec2(0.2, 0.1) * audioAdvance;
+    vec2 q = p * sc + drift;
+    // The photo under the section slides by the drift over a fixed grain size: divided by the size on the spread,
+    // the drift -- hundreds of grains after some minutes -- moved the photo by the drift times each change of it
+    // (03.12.2026).
+    float sc0 = (3.0 + 5.0 * clamp(grainP, 0.0, 1.0)) * 1.05;
     // Grains: Voronoi cells, their boundaries bent by the photo's structure.
-    vec2 uvp = q / sc * 0.6 + 0.5;
+    vec2 uvp = ((q - drift) / sc + drift / sc0) * 0.6 + 0.5;
     vec2 warp = (vec2(luma(imgLod(uvp, 4.0)), luma(imgLod(uvp + 0.3, 4.0))) - 0.5) * 1.2;
     vec2 wq = q + warp;
     vec2 gi = floor(wq), gf = fract(wq);
@@ -63,7 +68,7 @@ void main()
     // brightness at the grain, so the photo's structure sets the colours).
     float axis = hash21(id) * 3.14159;
     // grain-scale brightness (plus a little strain across the grain)
-    float ph = luma(imgLod((id + 0.5 - warp) / sc * 0.6 + 0.5, 5.0)) + 0.06 * (luma(imgLod(uvp, 3.0)) - 0.5);
+    float ph = luma(imgLod(((id + 0.5 - warp - drift) / sc + drift / sc0) * 0.6 + 0.5, 5.0)) + 0.06 * (luma(imgLod(uvp, 3.0)) - 0.5);
     float order = 0.6 + 1.6 * clamp(orderP, 0.0, 1.0) + 0.6 * clamp(audioMode, 0.0, 1.0);
     float R = (0.3 + order * (0.3 * hash21(id + 3.0) + 0.7 * ph)) + hueP * 0.05;
     // Twinning: stripes within some grains with the axis flipped.

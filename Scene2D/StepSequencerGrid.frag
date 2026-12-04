@@ -182,7 +182,7 @@ void main()
         float fk = float( k );
         vec2  mc = vec2( aspect * 0.42 - fk * 0.035, ty );
         float seg = smoothstep( 0.014, 0.01, max( abs( p.x - mc.x ) * 1.6, abs( p.y - mc.y ) ) );
-        float lit = step( fk / 8.0, clamp( audioLevel * 1.4, 0.0, 1.0 ) );
+        float lit = step( fk / 8.0, clamp( audioSwell * 1.4, 0.0, 1.0 ) );
         vec3  seg_col = mix( vec3( 0.2, 0.9, 0.3 ), vec3( 1.0, 0.35, 0.2 ), fk / 7.0 );
         col = mix( col, mix( vec3( 0.12 ), seg_col, lit ) * panel_light, seg );
     }

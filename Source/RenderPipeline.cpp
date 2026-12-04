@@ -2909,7 +2909,16 @@ void RenderPipeline::updateImageState( float timeSinceLastFrameSec )
         if ( m_pendingImgChange )
         {
             m_pendingImgAge += timeSinceLastFrameSec;
-            if ( m_audioConditioner.downbeatTick() || m_pendingImgAge > 2.5f || m_audioConditioner.gate() < 0.25f )
+            // The photo to fade to must stand in its slot first (m_waitForImageToLoad: asked of the loader thread,
+            // not uploaded yet).  Until 03.12.2026 the fade began whether it did or not: the slot still held the photo
+            // that had just faded out, the fade went back to that one, and the new photo cut in wherever the fade
+            // stood when the loader was done.  A show's solos (20 s and more) outlast every load; an export runs at
+            // twenty times the wall clock, and with the bench's photo cycle of nine seconds (jump_screen.py --events)
+            // the loader's 50 ms poll alone was a second of video: there the cut could come in any fade, and the
+            // bench counts it as the jump of the scene on screen.
+            if ( !m_waitForImageToLoad
+                 && ( m_audioConditioner.downbeatTick() || m_pendingImgAge > 2.5f
+                      || m_audioConditioner.gate() < 0.25f ) )
             {
                 m_pendingImgChange = false;
                 m_pendingImgAge = 0.f;
@@ -4516,6 +4525,7 @@ void RenderPipeline::paint( const float *rotMatrix, float tx, float ty, float tz
     glcoreDebugMark( "guard+spout" );
     updateGuard( audio, audio_fx, dt_wall );
     updateWatch( audio, dt_wall );
+    EffectShader::flushUniformLog( m_guardWall ); // KALEIDO_UNIFORM_LOG: this frame's audio uniforms
 
     // Spout output (-o): publish the displayed frame for OBS / Resolume etc. -- the one the present pass just wrote,
     // so the receiver gets what the room sees: the brightness limiter, the blackout, the grade, the stereo packing,

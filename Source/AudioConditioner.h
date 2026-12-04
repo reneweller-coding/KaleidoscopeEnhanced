@@ -261,8 +261,11 @@ public:
 
 private:
     // ---- envelopes / slews on the raw signal set ----
-    float m_specVis[32] = {}; ///< Meter-ballistics-smoothed copy of the audio spectrum (fast attack, slow release),
-                              ///< used to drive geometry so towers/surfaces don't tremble on raw detector jitter.
+    float m_specVis[32] = {};  ///< Meter-ballistics-smoothed copy of the audio spectrum (fast attack, slow release),
+                               ///< used to drive geometry so towers/surfaces don't tremble on raw detector jitter.
+    float m_specSlow[32] = {}; ///< m_specVis over half a second (AudioFeatures::spectrumSlow before its slew).
+    float m_specSlowShown[32] = {}; ///< m_specSlow, at most 1.2 a second: AudioFeatures::spectrumSlow.
+    bool  m_specSlowSet = false;    ///< The two above hold values (the first update starts them at the spectrum).
     static constexpr int BandVisCount = 9;             ///< The six band levels and the three relative ones.
     float                m_bandVis[BandVisCount] = {}; ///< The band levels as the shaders get them: with the spectrum's
                                                        ///< ballistics (attack 7 or 12 a second, release 3.2).
@@ -285,6 +288,8 @@ private:
     float m_motionS = 0.f;        ///< The motion term of the rotation's and the advance's speed, smoothed (0.35 s).
     float m_advRateS = 0.f;       ///< audioAdvance's speed, smoothed (0.35 s): a surge, not a jerk.
     float m_dropSmooth = 0.f;     ///< The drop pulse as the shaders see it: rises over ~150 ms (slewToward, 7/s).
+    float m_dropSlowA = 0.f;      ///< dropVis over 0.15 s: the first of the two stages of AudioFeatures::dropSlow.
+    float m_dropSlowB = 0.f;      ///< m_dropSlowA over 0.15 s: AudioFeatures::dropSlow.
     float m_phraseShow = 0.f; ///< The phrase phase the shaders see: glides toward m_phrasePos, runs on without tempo.
     float m_phraseSecsLeft = 0.f; ///< Seconds to the next 8-bar boundary (0 = tempo unknown).
 

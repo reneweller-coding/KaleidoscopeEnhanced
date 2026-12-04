@@ -130,10 +130,15 @@ jobs:
       # and both chain runners set every uniform of the pass shaders they share (Tools/check_pass_uniforms.py).
       # From the show's fades (Tools/fade_screen.py, 02.12.2026): a scene reads the photo through both slots
       # (Tools/check_photo_fade.py), and a ring that rides a musical phase is gone where the phase wraps
-      # (Tools/check_phase_bumps.py).  Every generated shader says what its source says
+      # (Tools/check_phase_bumps.py); no clock that only grows is multiplied by a level of the music
+      # (Tools/check_phase_products.py, 03.12.2026), and no vertex position hangs on a fast audio value through
+      # a variable (Tools/check_hull_audio.py, 03.12.2026); no growing clock times the music through variables,
+      # helpers and the presets' formulas (Tools/check_clock_music.py) and no pulse that a fract() of the clock
+      # starts at full strength (Tools/check_sawtooth_pulse.py), both against their reviewed baselines
+      # (04.12.2026).  Every generated shader says what its source says
       # (Tools/check_scenegen_drift.py, 03.12.2026: 25 sources lacked fixes their shaders had got on their own, and
       # the next gen.py run would have taken them back out).
-      - name: Self-test -- UI strings, mood tags, camera shake, next steps, pass uniforms, photo slots, phase wraps, generator sources (no GL)
+      - name: Self-test -- UI strings, mood tags, camera shake, next steps, pass uniforms, photo slots, phase wraps, clock products, positions on audio, clock times music, sawtooth pulses, generator sources (no GL)
         shell: pwsh
         run: |
           python Tools\check_strings.py
@@ -149,6 +154,14 @@ jobs:
           python Tools\check_photo_fade.py
           if ($LASTEXITCODE -ne 0) { exit 1 }
           python Tools\check_phase_bumps.py
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          python Tools\check_phase_products.py
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          python Tools\check_hull_audio.py
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          python Tools\check_clock_music.py
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          python Tools\check_sawtooth_pulse.py
           if ($LASTEXITCODE -ne 0) { exit 1 }
           python Tools\check_scenegen_drift.py
           if ($LASTEXITCODE -ne 0) { exit 1 }

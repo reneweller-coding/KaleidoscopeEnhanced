@@ -30,17 +30,19 @@ uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
-uniform float sceneAdvance;      ///< The music's advance since this scene was activated (integrated, never jumps).
-uniform float sceneTime;         ///< Seconds since this scene was activated.
-uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                 ///< backwards).
-uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
-uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioHigh;         ///< High band level, 0..1.
-uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioLevel;        ///< Overall loudness, 0..1.
-uniform float audioChromaHue;    ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
-uniform float audioValence;      ///< Mood valence: 0 dark .. 1 bright.
+uniform float sceneAdvance;          ///< The music's advance since this scene was activated (integrated, never jumps).
+uniform float sceneTime;             ///< Seconds since this scene was activated.
+uniform float audioAdvance;          ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                     ///< backwards).
+uniform float audioSpectrum[32];     ///< Spectrum bands, 0..1.
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (rule
+                                     ///< V7d).
+uniform float audioSwell;            ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioHigh;             ///< High band level, 0..1.
+uniform float audioKick;             ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioLevel;            ///< Overall loudness, 0..1.
+uniform float audioChromaHue;        ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioValence;          ///< Mood valence: 0 dark .. 1 bright.
 
 uniform float rodsP;  ///< Rods knob, 0..1.
 uniform float beadsP; ///< Beads knob, 0..1.
@@ -162,7 +164,9 @@ void main()
         float rod_x = ( ( ri + 0.5 ) / rods - 0.5 ) * 2.0 * frame_half;
         int   band = int( mod( ri, 32.0 ) );
         float e = clamp( audioSpectrum[band] * 1.7, 0.0, 1.0 );
-        vec3  tint = imgPalette( hue * 0.159 + float( band ) / 32.0 ) * 1.35 + 0.15;
+        float e_s = clamp( audioSpectrumSlow[band] * 1.7, 0.0, 1.0 ); // where the beads stand: the slow band
+                                                                      // (03.12.2026)
+        vec3 tint = imgPalette( hue * 0.159 + float( band ) / 32.0 ) * 1.35 + 0.15;
         // The rod: a thin bamboo pin.
         float rod_d = abs( p.x - rod_x );
         float rod_w = 0.004;
@@ -176,7 +180,7 @@ void main()
         // band passes half.  Its travel is a smoothstep, so it glides.
         float heaven_rest = frame_top - 0.07;
         float heaven_down = bar_y + bead_h + 0.008;
-        float heaven_y = mix( heaven_rest, heaven_down, smoothstep( 0.35, 0.75, e ) );
+        float heaven_y = mix( heaven_rest, heaven_down, smoothstep( 0.35, 0.75, e_s ) );
         float hb = beadShape( vec2( p.x - rod_x, p.y - heaven_y ), bead_w, bead_h );
         float at_bar_h = smoothstep( 0.06, 0.0, abs( heaven_y - heaven_down ) );
         vec3  wood = mix( vec3( 0.5, 0.3, 0.16 ), tint, 0.2 + 0.45 * at_bar_h );
@@ -195,7 +199,7 @@ void main()
         // The earth beads below: as many as the band's value slide UP to
         // the bar, the rest stay at the bottom.  Their positions are a
         // continuous function of the value, so no bead ever teleports.
-        float value = e * lower; // how many are counted
+        float value = e_s * lower; // how many are counted
         for ( int k = 0; k < 6; ++k )
         {
             float fk = float( k );

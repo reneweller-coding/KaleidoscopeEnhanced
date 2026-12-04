@@ -1179,11 +1179,13 @@ void Scene3DShader::runGenerator( float time )
         m_genLocs.audioChroma = glGetUniformLocation( p, "audioChroma" );
         m_genLocs.audioChromaSlow = glGetUniformLocation( p, "audioChromaSlow" );
         m_genLocs.audioSpectrum = glGetUniformLocation( p, "audioSpectrum" );
+        m_genLocs.audioSpectrumSlow = glGetUniformLocation( p, "audioSpectrumSlow" );
         m_genLocs.audioPhase = glGetUniformLocation( p, "audioPhase" );
         m_genLocs.audioSwell = glGetUniformLocation( p, "audioSwell" );
         m_genLocs.audioBassSlow = glGetUniformLocation( p, "audioBassSlow" );
         m_genLocs.audioMidSlow = glGetUniformLocation( p, "audioMidSlow" );
         m_genLocs.audioHighSlow = glGetUniformLocation( p, "audioHighSlow" );
+        m_genLocs.audioDropSlow = glGetUniformLocation( p, "audioDropSlow" );
         m_genLocs.sceneAdvance = glGetUniformLocation( p, "sceneAdvance" );
         m_genLocs.sceneTime = glGetUniformLocation( p, "sceneTime" );
         m_genLocs.sceneProgress = glGetUniformLocation( p, "sceneProgress" );
@@ -1223,6 +1225,7 @@ void Scene3DShader::runGenerator( float time )
     set_f( m_genLocs.audioBassSlow, a.bassSlow );
     set_f( m_genLocs.audioMidSlow, a.midSlow );
     set_f( m_genLocs.audioHighSlow, a.highSlow );
+    set_f( m_genLocs.audioDropSlow, a.dropSlow );
     // Scene clocks, same definitions as the fragment stage: advance and time
     // since this activation, and the staged progress the regie may bend.
     set_f( m_genLocs.sceneAdvance, ( m_advanceAtReset > -1.0e8f ) ? a.audioAdvance - m_advanceAtReset : 0.f );
@@ -1238,6 +1241,8 @@ void Scene3DShader::runGenerator( float time )
         glUniform1fv( m_genLocs.audioChromaSlow, 12, a.chromaSlow );
     if ( m_genLocs.audioSpectrum >= 0 )
         glUniform1fv( m_genLocs.audioSpectrum, AudioFeatures::SpectrumBands, a.spectrum );
+    if ( m_genLocs.audioSpectrumSlow >= 0 )
+        glUniform1fv( m_genLocs.audioSpectrumSlow, AudioFeatures::SpectrumBands, a.spectrumSlow );
     // The host binds the spectrogram to unit 28 whenever usesSpectro() says
     // somebody wants it — which, for an indirect scene, includes this program.
     if ( m_genLocs.texSpectro >= 0 )

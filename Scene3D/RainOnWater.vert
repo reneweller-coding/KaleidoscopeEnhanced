@@ -120,9 +120,10 @@ void main()
 
             float d = length( vec2( x, z ) - vec2( cx, cz ) );
             float ring_r = t01 * 42.0;
-            float wave = sin( ( d - ring_r ) * 0.9 )
-                         * exp( -abs( d - ring_r ) * 0.28 )
-                         * ( 1.0 - t01 ) * 0.8;
+            float wave = sin( ( d - ring_r ) * 0.9 ) * exp( -abs( d - ring_r ) * 0.28 ) * ( 1.0 - t01 )
+                         * smoothstep( 0.0, 0.08, t01 ) * 0.8; // (04.12.2026: the phase starts over at full strength --
+                                                               // in one frame at every turn; it rises over some frames
+                                                               // now)
             h += wave;
             slope += wave * 0.9;
         }

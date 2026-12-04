@@ -151,7 +151,7 @@ void main()
     float spark_density = 25.0 * ( sparkP > 0.01 ? sparkP : 1.5 );
     vec2  spark_cell = floor( q * spark_density );
     float h = hash( spark_cell );
-    float spark = pow( max( 0.0, sin( h * 6.28 + t * 8.0 + audioFlux * 5.0 ) ), 16.0 );
+    float spark = pow( max( 0.0, sin( h * 6.28 + t * 8.0 ) ), 16.0 );
     spark *= smoothstep( 0.3, 0.9, cloud ) * ( 0.6 + 3.0 * audioKick );
 
     // Ash & incandescence color palettes

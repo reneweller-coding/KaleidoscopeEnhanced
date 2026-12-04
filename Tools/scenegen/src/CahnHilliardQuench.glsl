@@ -13,7 +13,7 @@
  *
  * Knobs: ratioP (the base mixing ratio), scaleP (domain size on screen), seamP (how bright the seams are), hueP.
 //@params ratioP scaleP seamP
-//@audio audioKick audioHarmChange audioSectionId
+//@audio audioKick audioHarmChange audioHarmAdvance audioSectionId
 //@state 320 180 600
 //@body
 /**  The mixing ratio this section aims for (the mean of c).
@@ -55,9 +55,12 @@ vec4 stateStep()
     float bih = 20.0 * c - 8.0 * s4 + 2.0 * sd + sf;
     float c2 = c + dt * (lapF - kappa * bih);
     c2 += 0.0004 * (ratioNow() - c);                            // a slow pull toward the section's ratio
-    // a change of harmony: a new quench (the field stirred back toward the mixture), once per 200 steps at most
-    if (mod(stateFrame, 200.0) < 1.0 && clamp(audioHarmChange, 0.0, 1.0) > 0.5)
-        c2 = mix(c2, ratioNow() + 0.3 * (stRand(1) - 0.5), 0.85);
+    // A change of harmony: a new quench -- the field is stirred back toward the mixture (a noise of its own for
+    // every harmony) while the change is heard, some thirds of a second, and separates again.  Until 03.12.2026 in
+    // one step, once per 200: the whole picture another one from one frame to the next (the bench with the event
+    // piece: two jumps of fifteen times the neighbourhood in twenty seconds).
+    float stir = 0.006 * smoothstep(0.4, 0.8, clamp(audioHarmChange, 0.0, 1.0));
+    c2 = mix(c2, ratioNow() + 0.3 * (hash21(vec2(ip) + 17.0 * floor(max(audioHarmAdvance, 0.0))) - 0.5), stir);
     return vec4(clamp(c2, -1.5, 1.5), 0.0, 0.0, 1.0);
 }
 

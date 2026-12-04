@@ -45,6 +45,7 @@ uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short 
 uniform float audioMode;      ///< Mode of the music: 0 minor .. 1 major.
 uniform float audioRoughness; ///< Roughness (dissonance) of the sound, 0..1.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float birdP;  ///< Bird knob: bird density, 0..1.
 uniform float waveP;  ///< Wave knob.
@@ -232,7 +233,7 @@ void finish( vec3 col )
 void main()
 {
     vec2  p = screenP();
-    float kick = clamp( audioKick, 0.0, 1.0 );
+    float kick = clamp( audioBassSlow, 0.0, 1.0 );
     float swell = clamp( audioSwell, 0.0, 1.0 );
     float mode = clamp( audioMode, 0.0, 1.0 );
     float rough = clamp( audioRoughness, 0.0, 1.0 );

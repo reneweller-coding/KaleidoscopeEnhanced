@@ -101,5 +101,9 @@ void main()
     // centre integrates ~1/r overdraw — area, not gain, decides whether the
     // species colours survive (the old 32 px cap summed to pure white).
     // sprite sweep 2026-08-22: measured luma 0.031, area x4.6
-    gl_PointSize = ( clamp( ( 3.2 + 2.5 * vEnergy + audioHighSlow * 1.5 ) * ( 5.5 / vp.z ), 1.0, 20.0 ) ) * PointScale;
+    // the tracks' size on the slow bass; their light (vEnergy) keeps the kick (03.12.2026, rule V7d: the shape on the
+    // slow signal, the light on the fast one)
+    float size_energy = ( 1.0 - t_collision ) * ( 1.0 + audioBassSlow * 0.8 );
+    gl_PointSize = ( clamp( ( 3.2 + 2.5 * size_energy + audioHighSlow * 1.5 ) * ( 5.5 / vp.z ), 1.0, 20.0 ) )
+                   * PointScale;
 }

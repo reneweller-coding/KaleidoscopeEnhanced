@@ -25,7 +25,10 @@ vec4 params()
 {
     vec4 base = mix(vec4(1.4, -2.3, 2.4, -2.1), vec4(-2.7, -0.09, -0.86, -2.2), clamp(shapeP, 0.0, 1.0));
     float h = audioChromaHue;
-    return base + vec4(0.25 * sin(h), 0.25 * cos(0.7 * h), 0.2 * (clamp(audioSwell, 0.0, 1.0) - 0.5),
+    // A third as far: the map is chaotic in its parameters, and a change of key carried two of them half a unit
+    // within a second -- through one bifurcation after the other, the orbit's points rearranged from frame to frame
+    // (the catalogue bench with the event piece, 04.12.2026).
+    return base + vec4(0.08 * sin(h), 0.08 * cos(0.7 * h), 0.07 * (clamp(audioSwell, 0.0, 1.0) - 0.5),
                        0.2 * sin(0.03 * sceneTime));
 }
 

@@ -176,7 +176,10 @@ void main()
 
     vec3 hit = ro + rd * t;
     // Spiral twist: the fold angle advances with depth -> corkscrew wedges.
-    float ang = atan( hit.y, hit.x ) + hit.z * twistP;
+    // The twist of the way already flown at a fixed 0.135, the knob's twist ahead of the eye: the presets breathe
+    // twistP with the swell, and hit.z grows with the flight -- the whole tunnel turned by the flight times every
+    // change of it (03.12.2026).
+    float ang = atan( hit.y, hit.x ) + ( hit.z - fly ) * twistP + fly * 0.135;
 
     // Mirror-fold the angle so the image radiates in symmetric wedges (count
     // fixed per activation - audio-stepped folds snap).

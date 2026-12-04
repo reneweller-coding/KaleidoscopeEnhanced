@@ -232,10 +232,13 @@ void main()
     // into finer domains by the roughness, bent further by the photo's own
     // gradient -- no hard cell edges.
     float dsz = 1.2 + 2.0 * clamp( domainP, 0.0, 1.0 ) + 2.5 * clamp( audioRoughness, 0.0, 1.0 );
-    vec2  tilt = vec2( fbm( uv * dsz + 3.0 ), fbm( uv * dsz + 11.0 ) ) * 1.6 - 0.8;
-    vec2  g = texGrad( uv, 3.5 ) * 0.02;
-    vec3  n = normalize( vec3( tilt + g, 1.0 ) );
-    vec2  bid = floor( uv * dsz * 2.0 );
+    // The domains drift in their own units: the photo's drift scaled by the domain size would move them by the
+    // clock times every change of the roughness (03.12.2026).
+    vec2 ud = ( p * sc + 0.5 ) * dsz + vec2( 0.004, -0.003 ) * 2.45 * sceneTime;
+    vec2 tilt = vec2( fbm( ud + 3.0 ), fbm( ud + 11.0 ) ) * 1.6 - 0.8;
+    vec2 g = texGrad( uv, 3.5 ) * 0.02;
+    vec3 n = normalize( vec3( tilt + g, 1.0 ) );
+    vec2 bid = floor( ud * 2.0 );
     // The wandering light: it moves on a slow Lissajous path.
     float lp = 0.05 * sceneTime + 0.25 * audioPhase;
     vec3  L = normalize( vec3( 0.7 * sin( lp ), 0.6 * cos( lp * 0.83 ), 1.0 ) );
@@ -245,7 +248,7 @@ void main()
     float flash = pow( max( ang, 0.0 ), width );
     // Interference colour: the lamella spacing varies with the photo and the
     // domain, so each sheet flashes its own spectral colour.
-    float spacing = 0.55 + 0.35 * fbm3( uv * dsz * 1.3 + 7.0 ) + 0.25 * luma( imgLod( uv, 2.0 ) );
+    float spacing = 0.55 + 0.35 * fbm3( ud * 1.3 + 7.0 ) + 0.25 * luma( imgLod( uv, 2.0 ) );
     float mode = clamp( audioMode, 0.0, 1.0 );
     // Labradorite runs blue -> teal -> green -> gold -> orange with lamella
     // spacing; minor sits on the blue end, major on the gold end.

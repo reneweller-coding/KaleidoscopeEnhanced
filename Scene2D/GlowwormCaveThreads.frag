@@ -153,7 +153,9 @@ void main()
             vec2  c = vec2( ( hash21( vec2( fk, 3.0 ) ) - 0.5 ) * aspect,
                             water_y - 0.05 - hash21( vec2( fk, 4.0 ) ) * 0.3 );
             float rr = length( ( p - c ) * vec2( 1.0, 4.0 ) );
-            col += glow * exp( -abs( rr - ph * 0.3 ) * 50.0 ) * ( 1.0 - ph ) * ( 0.15 + 0.6 * audioKick ) * 0.6;
+            col += glow * exp( -abs( rr - ph * 0.3 ) * 50.0 ) * ( 1.0 - ph ) * smoothstep( 0.0, 0.1, ph )
+                   * ( 0.15 + 0.6 * audioKick ) * 0.6; // (04.12.2026: the phase starts over at full strength -- in one
+                                                       // frame at every turn; it rises over some frames now)
         }
     }
     col *= 0.75 + 0.5 * audioLevel;

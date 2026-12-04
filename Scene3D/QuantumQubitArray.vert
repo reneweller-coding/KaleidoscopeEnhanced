@@ -20,19 +20,21 @@ const vec3 CubeFaceNormals[6] = vec3[6](
     vec3( -1.0, 0.0, 0.0 ), vec3( 1.0, 0.0, 0.0 ),
     vec3( 0.0, 1.0, 0.0 ), vec3( 0.0, -1.0, 0.0 ) );
 
-uniform mat4  projM;             ///< Projection matrix.
-uniform float eyeOff;            ///< Stereo eye offset (0 in mono).
-uniform float time;              ///< Seconds since this activation, plus a rolled start (see sceneTime).
-uniform float audioPhase;        ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                 ///< backwards).
-uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioBass;         ///< Bass band level, 0..1.
-uniform float audioMid;          ///< Mid band level, 0..1.
-uniform float audioHigh;         ///< High band level, 0..1.
-uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioBassSlow;     ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
-uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
+uniform mat4  projM;                 ///< Projection matrix.
+uniform float eyeOff;                ///< Stereo eye offset (0 in mono).
+uniform float time;                  ///< Seconds since this activation, plus a rolled start (see sceneTime).
+uniform float audioPhase;            ///< Rotation phase driven by the music (integrated, never jumps).
+uniform float audioAdvance;          ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                     ///< backwards).
+uniform float audioKick;             ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioBass;             ///< Bass band level, 0..1.
+uniform float audioMid;              ///< Mid band level, 0..1.
+uniform float audioHigh;             ///< High band level, 0..1.
+uniform float audioSwell;            ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;         ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float audioSpectrum[32];     ///< Spectrum bands, 0..1.
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (rule
+                                     ///< V7d).
 
 out vec3  vPos;        ///< Position (from the vertex stage).
 out vec3  vNormal;     ///< Surface normal (from the vertex stage).
@@ -53,6 +55,7 @@ void main()
     // Spectrum band assignment
     int   band_idx = int( clamp( dist * 31.0, 0.0, 31.0 ) );
     float band_val = audioSpectrum[band_idx];
+    float band_slow = audioSpectrumSlow[band_idx]; // the column's height follows the slow band, its light the fast
 
     // Qubit superposition state & Bloch sphere angle theta
     float theta = ( sin( grid_x * 0.4 + time * 2.0 ) * cos( grid_z * 0.4 - audioAdvance * 0.5 ) ) * 0.55;
@@ -66,7 +69,7 @@ void main()
     // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Tower height
-    float height = ( 0.2 + band_val * 1.2 + abs( sin( theta ) ) * 0.5 + gate_flip * 0.6 )
+    float height = ( 0.2 + band_slow * 1.2 + abs( sin( theta ) ) * 0.5 + gate_flip * 0.6 )
                    * ( 0.7 + 0.5 * audioBassSlow );
 
     // Local qubit cube rotation (Bloch sphere rotation around Y and X)

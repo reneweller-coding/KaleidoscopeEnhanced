@@ -61,6 +61,12 @@ struct AudioFeatures
      * Uploaded as `audioSpectrum[32]`.
      **/
     float spectrum[SpectrumBands] = {};
+    /** #spectrum slowed by the conditioner -- a one-pole of half a second, then at most 1.2 a second: what a shape
+     * may follow where a scene builds its geometry from the bands (columns, ridges, a terrain), as the swell and the
+     * three slow bands are for single values (rule V7d).  The light keeps #spectrum.  Uploaded as
+     * `audioSpectrumSlow[32]`.
+     **/
+    float spectrumSlow[SpectrumBands] = {};
 
     // ---- Time-domain waveform (for oscilloscope-style effects) ----
     /** Number of points in #wave. */
@@ -470,8 +476,19 @@ struct AudioFeatures
      * the smoke's turbulence on the raw kick churned VolumetricFire for four frames a hit; their triggers (a bolt, a
      * burst, a re-seed past a threshold) and the scheduler keep the envelopes as they were.
      **/
-    float kickVis = 0.f, snareVis = 0.f, hatVis = 0.f, beatVis = 0.f, onsetVis = 0.f, downbeatVis = 0.f;
-    float dropVis = 0.f; ///< dropPulse through the same stage (audioDrop).
+    float kickVis = 0.f;     ///< onsetKick through the stage (audioKick).
+    float snareVis = 0.f;    ///< onsetSnare through the stage (audioSnare).
+    float hatVis = 0.f;      ///< onsetHat through the stage (audioHat).
+    float beatVis = 0.f;     ///< beatDecay through the stage (audioBeat).
+    float onsetVis = 0.f;    ///< onsetStrength through the stage (audioOnset).
+    float downbeatVis = 0.f; ///< downbeat through the stage (audioDownbeat).
+    float dropVis = 0.f;     ///< dropPulse through the same stage (audioDrop).
+    /** #dropVis through two more stages of 0.15 s each: it rises over half a second in an S and falls with the
+     * pulse -- what a shape may follow where a scene stages the drop (an orbit that closes, a swarm that scatters,
+     * a photo that shatters).  On #dropVis, which stands at full within five frames, those shapes jumped.  Uploaded
+     * as `audioDropSlow` (03.12.2026).
+     **/
+    float dropSlow = 0.f;
     /** The twelve pitch classes as the shaders get them (audioChroma[12]): chroma through a stage of 0.2 s
      * (AudioConditioner::update(), 03.12.2026).  The analyser's chroma follows in about 0.12 s, and scenes that light
      * a segment per class by its share of the strongest ( chroma[k] / max ) flickered as the shares changed places
@@ -533,7 +550,9 @@ struct AudioFeatures
      * with the swell alone every scene breathed the same way (03.12.2026).  Each is the mean of its two band levels
      * (sub-bass and bass, low-mid and mid, upper-mid and high).
      **/
-    float bassSlow = 0.f, midSlow = 0.f, highSlow = 0.f;
+    float bassSlow = 0.f; ///< The low band over about a second (audioBassSlow).
+    float midSlow = 0.f;  ///< The middle band over about a second (audioMidSlow).
+    float highSlow = 0.f; ///< The high band over about a second (audioHighSlow).
 
     /** Continuous 0..1 position within the BAR (4 beats), from the host's beat-phase PLL + downbeat sync
      * (host-filled).

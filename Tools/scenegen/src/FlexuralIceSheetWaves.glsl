@@ -1,9 +1,9 @@
 //@doc
  * @brief FLEXURAL ICE SHEET WAVES: bending waves of an ice sheet (omega proportional to k squared): the short waves run fast and ahead, the long ones slowly behind, so a disturbance fans out into a train of ever finer ripples; the ice
- * cracks where the bending is greatest, thin dark cracks that open and close; the photo lies under the ice, seen through and shifted by the waves.  The stiffness of the sheet follows the swell of the music.
+ * cracks where the bending is greatest, thin dark cracks that open and close; the photo lies under the ice, seen through and shifted by the waves.  The height of the waves follows the swell of the music.
  *
  * Audio Reactivity (structure, not only light):
- *   audioSwell      -> the stiffness of the sheet (the speed of the short waves)
+ *   audioSwell      -> the height of the waves (until 03.12.2026 the stiffness: their speed)
  *   audioAdvance    -> the waves run on (integrated)
  *
  * Knobs: crackP (how many cracks), hueP.
@@ -14,7 +14,10 @@ void main()
 {
     vec2 p = screenP();
     float tt = 0.5 * sceneTime + 0.4 * audioAdvance;
-    float stiff = 0.02 + 0.05 * clamp(audioSwell, 0.0, 1.0);
+    // A fixed stiffness: the speed of a wave times the clock is its place, and with the stiffness on the swell the music set the pace of a clock that only grows, so every change of it moved the picture by the clock times the change -- a whole new picture within a frame minutes into the scene (03.12.2026).
+    // The swell lifts the waves instead.
+    float stiff = 0.045;
+    float lift = 0.7 + 0.6 * clamp(audioSwell, 0.0, 1.0);
     vec2 D = vec2(0.0), G = vec2(0.0);
     float eta = 0.0;
     for (int i = 0; i < 32; ++i) {
@@ -25,7 +28,7 @@ void main()
         vec2 dir = vec2(cos(th), sin(th));
         float w = stiff * k * k;
         float ph = k * dot(p, dir) - w * tt + 6.2831853 * h.z;
-        float a = 0.2 / pow(k, 0.9);
+        float a = 0.2 / pow(k, 0.9) * lift;
         D += a * dir * cos(ph);
         eta += a * k * k * sin(ph) * 0.12;
         G += a * k * dir * cos(ph);

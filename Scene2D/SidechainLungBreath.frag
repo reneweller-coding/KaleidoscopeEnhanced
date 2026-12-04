@@ -40,6 +40,7 @@ uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, sho
 uniform float audioLevel;        ///< Overall loudness, 0..1.
 uniform float audioChromaHue;    ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioValence;      ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioBassSlow;     ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float depthP; ///< Depth knob, 0..1.
 uniform float cellP;  ///< Cell size knob, 0..1.
@@ -214,7 +215,7 @@ void main()
     // The gain-reduction meter at the right edge: a vertical bar dropping with the kick.
     vec2  mq = p - vec2( aspect * 0.5 - 0.09, 0.0 );
     float frame = step( abs( mq.x ), 0.03 ) * step( abs( mq.y ), 0.3 );
-    float fill = step( abs( mq.x ), 0.022 ) * step( mq.y, 0.28 ) * step( 0.28 - 0.56 * audioKick, mq.y );
+    float fill = step( abs( mq.x ), 0.022 ) * step( mq.y, 0.28 ) * step( 0.28 - 0.56 * audioBassSlow, mq.y );
     vec3  meter_col = mix( vec3( 0.2, 0.8, 0.3 ), vec3( 1.0, 0.3, 0.2 ), clamp( ( 0.28 - mq.y ) / 0.56, 0.0, 1.0 ) );
     col = mix( col, vec3( 0.06 ), frame );
     col = mix( col, meter_col * 1.2, fill );

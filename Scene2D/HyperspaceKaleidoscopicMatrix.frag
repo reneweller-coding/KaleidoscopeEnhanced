@@ -149,7 +149,12 @@ void main()
 
     // Trail intensity calculation along each column
     float trail_phase = fract( ( p_grid.y - t * 6.0 * col_speed ) * 0.1 );
-    float trail_intensity = exp( -trail_phase * 6.0 );
+    float trail_intensity = exp( -trail_phase * 6.0 ) * smoothstep( 0.0, 0.06, trail_phase ); // (04.12.2026: the phase
+                                                                                              // starts over at full
+                                                                                              // strength -- in one
+                                                                                              // frame at every turn; it
+                                                                                              // rises over some frames
+                                                                                              // now)
 
     // Render digital glyph inside cell
     float char_glyph = glyph( cell_uv, char_seed );

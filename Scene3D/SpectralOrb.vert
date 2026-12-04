@@ -41,13 +41,15 @@ uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted 
                             ///< backwards).
 uniform float sceneSeed;    ///< A random number fixed per activation.
 
-uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
-uniform vec3  audioStereoL;      ///< Energy of the left channel, 0..1.
-uniform vec3  audioStereoR;      ///< Energy of the right channel, 0..1.
-uniform float audioChromaHue;    ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
-uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioDrop;         ///< Drop envelope: high after a detected drop, decaying.
+uniform float audioSpectrum[32];     ///< Spectrum bands, 0..1.
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (rule
+                                     ///< V7d).
+uniform vec3  audioStereoL;          ///< Energy of the left channel, 0..1.
+uniform vec3  audioStereoR;          ///< Energy of the right channel, 0..1.
+uniform float audioChromaHue;        ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioKick;             ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioSwell;            ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioDrop;             ///< Drop envelope: high after a detected drop, decaying.
 
 out vec3  vNorm; ///< Norm (from the vertex stage).
 out vec3  vView; ///< View vector (from the vertex stage).
@@ -75,23 +77,23 @@ float modeSum( vec3 d, float th, float ph )
     // deformation but would saturate the antinode glow everywhere.  The very
     // lowest bands go to the MULTI-lobed l=2 modes first, so bass-heavy
     // material already shows structured standing waves, not just a lean.
-    s += audioSpectrum[0] * 0.140 * ( 3.0 * z * z - 1.0 ) * 0.5; // Y20
-    s += audioSpectrum[1] * 0.140 * x;                           // Y11c
-    s += audioSpectrum[2] * 0.130 * ( x * x - y * y );           // Y22c
-    s += audioSpectrum[3] * 0.130 * z;                           // Y10
-    s += audioSpectrum[4] * 0.120 * ( 2.0 * x * y );             // Y22s
-    s += audioSpectrum[5] * 0.120 * y;                           // Y11s
-    s += audioSpectrum[6] * 0.120 * ( x * z );                   // Y21
-    s += audioSpectrum[7] * 0.110 * ( 2.5 * z * z - 1.5 ) * z;   // Y30
+    s += audioSpectrumSlow[0] * 0.140 * ( 3.0 * z * z - 1.0 ) * 0.5; // Y20
+    s += audioSpectrumSlow[1] * 0.140 * x;                           // Y11c
+    s += audioSpectrumSlow[2] * 0.130 * ( x * x - y * y );           // Y22c
+    s += audioSpectrumSlow[3] * 0.130 * z;                           // Y10
+    s += audioSpectrumSlow[4] * 0.120 * ( 2.0 * x * y );             // Y22s
+    s += audioSpectrumSlow[5] * 0.120 * y;                           // Y11s
+    s += audioSpectrumSlow[6] * 0.120 * ( x * z );                   // Y21
+    s += audioSpectrumSlow[7] * 0.110 * ( 2.5 * z * z - 1.5 ) * z;   // Y30
 
     // ---- l=3..4 tesseral/sectoral, exact (bands 8..13) ----
     float sp = sin( ph );
-    s += audioSpectrum[8] * 0.100 * cos( 3.0 * th ) * sp * sp * sp;                                  // Y33
-    s += audioSpectrum[9] * 0.095 * x * ( 5.0 * z * z - 1.0 );                                       // Y31
-    s += audioSpectrum[10] * 0.090 * cos( 4.0 * th ) * sp * sp * sp * sp;                            // Y44
-    s += audioSpectrum[11] * 0.090 * sin( 3.0 * th + 1.3 ) * sp * sp * sp * z;                       // Y43-ish
-    s += audioSpectrum[12] * 0.085 * cos( 2.0 * th + 0.7 ) * sp * sp * ( 7.0 * z * z - 1.0 ) * 0.25; // Y42
-    s += audioSpectrum[13] * 0.085 * cos( 5.0 * th ) * pow( sp, 5.0 );                               // Y55
+    s += audioSpectrumSlow[8] * 0.100 * cos( 3.0 * th ) * sp * sp * sp;                                  // Y33
+    s += audioSpectrumSlow[9] * 0.095 * x * ( 5.0 * z * z - 1.0 );                                       // Y31
+    s += audioSpectrumSlow[10] * 0.090 * cos( 4.0 * th ) * sp * sp * sp * sp;                            // Y44
+    s += audioSpectrumSlow[11] * 0.090 * sin( 3.0 * th + 1.3 ) * sp * sp * sp * z;                       // Y43-ish
+    s += audioSpectrumSlow[12] * 0.085 * cos( 2.0 * th + 0.7 ) * sp * sp * ( 7.0 * z * z - 1.0 ) * 0.25; // Y42
+    s += audioSpectrumSlow[13] * 0.085 * cos( 5.0 * th ) * pow( sp, 5.0 );                               // Y55
 
     // ---- Fine modes: zonal Legendre asymptotics + high sectorals ----
     // P_l(cos φ) ~ sqrt(2/(π l sin φ)) · cos((l+1/2)φ − π/4) — the standard
@@ -103,9 +105,9 @@ float modeSum( vec3 d, float th, float ph )
         float zn = cos( ( l + 0.5 ) * ph - 0.7853982 ) * win;
         float m = 3.0 + float( k ); // twist per band
         float ang = m * th + float( k ) * 1.7 + sceneSeed * 6.2831853;
-        s += audioSpectrum[14 + 2 * k] * ( 0.060 - 0.003 * float( k ) ) * zn;
+        s += audioSpectrumSlow[14 + 2 * k] * ( 0.060 - 0.003 * float( k ) ) * zn;
         if ( 14 + 2 * k + 1 < 32 )
-            s += audioSpectrum[14 + 2 * k + 1] * ( 0.055 - 0.003 * float( k ) )
+            s += audioSpectrumSlow[14 + 2 * k + 1] * ( 0.055 - 0.003 * float( k ) )
                  * cos( ang ) * pow( sp, min( m, 8.0 ) );
     }
 

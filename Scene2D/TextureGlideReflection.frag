@@ -207,7 +207,9 @@ void main()
     float ts = 0.12 + 0.15 * clamp( tileP, 0.0, 1.0 );
     float asp = 2.0 + 2.0 * clamp( audioSpread, 0.0, 1.0 );
     vec2  q = rot2( 0.02 * sceneTime + 0.2 * audioPhase + 0.785 ) * p / ts;
-    q.x += 0.3 * sceneTime + 1.5 * audioAdvance;
+    // The glide counts in planks of a fixed length: divided by the aspect on the spread, the glide -- hundreds
+    // after some minutes -- moved every plank by the glide times each change of the spread (03.12.2026).
+    q.x += ( 0.3 * sceneTime + 1.5 * audioAdvance ) * asp / 3.0;
     // Herringbone: rows alternate direction; each row shifted by the glide.
     float row = floor( q.y );
     float glide = ( 0.5 + 0.5 * clamp( shiftP, 0.0, 1.0 ) ) * asp;

@@ -269,9 +269,13 @@ void main()
 
             // Traffic speed lines
             float traffic_z = fract( hp.z * 0.2 - time * 2.0 * spd - audioAdvance * 1.2 );
-            float traffic_beam = smoothstep( 0.08, 0.0, abs( hp.x - 0.5 ) ) * exp( -traffic_z * 3.0 );
+            float traffic_beam = smoothstep( 0.08, 0.0, abs( hp.x - 0.5 ) ) * exp( -traffic_z * 3.0 )
+                                 * smoothstep( 0.0, 0.25, traffic_z ); // (04.12.2026: the phase starts over at full
+                                                                       // strength -- in one frame at every turn; it
+                                                                       // rises over some frames now)
+            float traffic_zl = fract( -hp.z * 0.2 - time * 2.0 * spd );
             float traffic_beam_l = smoothstep( 0.08, 0.0, abs( hp.x + 0.5 ) )
-                                   * exp( -fract( -hp.z * 0.2 - time * 2.0 * spd ) * 3.0 );
+                                   * exp( -traffic_zl * 3.0 ) * smoothstep( 0.0, 0.25, traffic_zl );
 
             vec3 grid_col = imgPalette( ( hp.z * 0.1 ) * 0.159 ) * 1.5;
             mat_col = vec3( 0.02, 0.02, 0.04 );

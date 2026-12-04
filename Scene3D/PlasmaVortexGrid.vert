@@ -23,15 +23,17 @@ uniform mat4  projM;  ///< Projection matrix.
 uniform float eyeOff; ///< Stereo eye offset (0 in mono).
 uniform float time;   ///< Seconds since this activation, plus a rolled start (see sceneTime).
 
-uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                 ///< backwards).
-uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioSubBass;      ///< Sub-bass band level, 0..1.
-uniform float audioBass;         ///< Bass band level, 0..1.
-uniform float audioHigh;         ///< High band level, 0..1.
-uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioDrop;         ///< Drop envelope: high after a detected drop, decaying.
-uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
+uniform float audioAdvance;          ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                     ///< backwards).
+uniform float audioKick;             ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioSubBass;          ///< Sub-bass band level, 0..1.
+uniform float audioBass;             ///< Bass band level, 0..1.
+uniform float audioHigh;             ///< High band level, 0..1.
+uniform float audioSwell;            ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioDrop;             ///< Drop envelope: high after a detected drop, decaying.
+uniform float audioSpectrum[32];     ///< Spectrum bands, 0..1.
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (rule
+                                     ///< V7d).
 
 uniform float     depthP;         ///< Depth knob, 0..1.
 uniform float     rippleP;        ///< Ripple knob, 0.5..2.2.
@@ -42,6 +44,7 @@ uniform sampler2D tex1;           ///< The next photo (cross-faded in by interpo
 uniform float     interpolation;  ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 uniform float     audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float     audioValence;   ///< Mood valence: 0 dark .. 1 bright.
+uniform float     audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 out vec3 vWorld; ///< World position (from the vertex stage).
 out vec2 vUV;    ///< Texture coordinate 0..1 over the screen (from the vertex stage).
@@ -100,6 +103,9 @@ vec3 hueRot( vec3 c, float a )
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
+    // (03.12.2026, rule V7d: what reaches a position follows the slow signals -- the low, middle and high band over
+    // a second, the swell, the eased drop --, not the drums' or the bands' own envelopes: on those the shape stood
+    // elsewhere within a frame or two of every hit.  Found by following the variables to gl_Position.)
     float u = attrA.x;
     float v = attrA.y;
 
@@ -119,19 +125,24 @@ void main()
     // neighbouring grid rings apart without limit — after a few seconds the
     // mesh tore into the hard glitch shards the user reported.
     float T = time * 1.5 + audioAdvance * 2.0;
-    float twisted_a = a + 0.35 * T
+    // (The rigid turn at a third of its pace: at 0.35 T the grid ran about one cell a frame at half the radius -- its
+    // lines strobed, each frame all but a new picture, the change over two frames 1.06 times that over one on the
+    // bench, 04.12.2026.)
+    float twisted_a = a + 0.12 * T
                       + 1.6 * sin( r * 0.22 - T * 0.30 ) * ( 4.0 / ( r * 0.3 + 3.0 ) );
 
     // Gravitational funnel depth
-    float funnel = -( 18.0 * dpth ) / ( r * 0.25 + 1.2 ) - audioSubBass * 4.0;
+    float funnel = -( 18.0 * dpth ) / ( r * 0.25 + 1.2 ) - audioBassSlow * 4.0;
 
     // Bessel wave ripples propagating outwards
     float ripple_phase = r * ( 0.6 * rpl ) - time * 4.0 - audioAdvance * 2.0;
     int   band = int( clamp( r / 40.0 * 31.0, 0.0, 31.0 ) );
-    float wave_h = sin( ripple_phase ) * ( 1.5 + audioSpectrum[band] * 2.5 );
+    float wave_h = sin( ripple_phase ) * ( 1.5 + audioSpectrumSlow[band] * 2.5 );
 
     // Shockwave tsunami from audioKick
-    float shock = sin( r * 0.8 - fract( time * 2.0 ) * 20.0 ) * exp( -r * 0.08 ) * audioKick * 3.5;
+    // (A wave that runs on, on the slow bass: with fract( time * 2.0 ) * 20.0 its phase sprang back by 20 radians
+    // twice a second, and on the kick the whole grid heaved 3.5 units within a frame of every hit -- 03.12.2026.)
+    float shock = sin( r * 0.8 - time * 6.0 ) * exp( -r * 0.08 ) * audioBassSlow * 1.75;
 
     float final_h = funnel + wave_h + shock;
 

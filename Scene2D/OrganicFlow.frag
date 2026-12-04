@@ -190,7 +190,7 @@ void main()
     float v = fbm( fp * 2.5 + 4.0 * rr );
 
     // The flow field warps and marbles the folded picture.
-    vec2 iuv = fp * 0.6 + 0.5 + ( rr - 0.5 ) * ( 0.10 + 0.12 * audioLevel );
+    vec2 iuv = fp * 0.6 + 0.5 + ( rr - 0.5 ) * ( 0.10 + 0.12 * audioSwell );
     vec3 pic = img( fract( iuv ) );
 
     // Glowing veins along the cell boundaries.  Vein frequency is constant per

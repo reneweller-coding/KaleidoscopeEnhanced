@@ -33,6 +33,7 @@ uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioFlux;      ///< Spectral flux (how fast the spectrum changes), 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float qubitP;   ///< Qubit knob, 0.5..2.
 uniform float meanderP; ///< Meander knob, 0.5..2.
@@ -46,6 +47,9 @@ out float vQubitIndex; ///< Qubit index (from the vertex stage).
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
+    // (03.12.2026, rule V7d: what reaches a position follows the slow signals -- the low, middle and high band over
+    // a second, the swell, the eased drop --, not the drums' or the bands' own envelopes: on those the shape stood
+    // elsewhere within a frame or two of every hit.  Found by following the variables to gl_Position.)
     float qbt = ( qubitP > 0.0 ) ? qubitP : 1.0;
     float mnd = ( meanderP > 0.0 ) ? meanderP : 1.0;
     float wdp = ( widthP > 0.0 ) ? widthP : 1.0;
@@ -67,7 +71,7 @@ void main()
     float z = ( s - 0.5 ) * 5.0;
 
     // Microwave standing wave voltage: V(s) = V_0 * cos(n * pi * s)
-    float standing_voltage = cos( s * 12.566 - t * 4.0 ) * ( 0.08 + 0.04 * audioBass );
+    float standing_voltage = cos( s * 12.566 - t * 4.0 ) * ( 0.08 + 0.04 * audioBassSlow );
 
     vec3 p0 = vec3( x_base + y_meander, standing_voltage, z );
 

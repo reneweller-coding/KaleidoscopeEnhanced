@@ -79,6 +79,6 @@ void main()
     float border = 1.0 - smoothstep( 0.02, 0.06, min( b.x, b.y ) );
     col = mix( col, hueRot( vec3( 1.0, 0.3, 0.8 ), vSeed.w * 4.0 + audioChromaHue ), border );
 
-    col *= vFade * ( 1.0 + 0.9 * audioDrop );
+    col *= vFade * ( 1.0 + 0.4 * audioDrop ); // (the drop at 40 %: every screen at once)
     fragColor = vec4( col * 1.25, 1.0 );
 }

@@ -78,8 +78,10 @@ vec4 stateStep()
     vec2 at = vec2(hash11(slot * 2.3 + 0.1), hash11(slot * 4.9 + 0.5)) * stateRes;
     vec2 d = x - at;
     d -= stateRes * floor(d / stateRes + 0.5);
-    if (mod(stateFrame, 300.0) < 1.0 && clamp(audioHarmChange, 0.0, 1.0) > 0.5 && length(d) < 9.0)
-        u2 = 0.6 * hexAt(d, 6.2831853 * hash11(slot * 0.77));
+    // (it grows in over the slot's third of a second and has a soft rim: set in one step, a disc of crystal stood
+    // in the melt from one frame to the next, 03.12.2026)
+    float seed = 0.015 * smoothstep(0.4, 0.8, clamp(audioHarmChange, 0.0, 1.0)) * smoothstep(9.0, 5.0, length(d));
+    u2 = mix(u2, 0.6 * hexAt(d, 6.2831853 * hash11(slot * 0.77)), seed);
     return vec4(clamp(u2, -2.0, 2.0), 0.0, 0.0, 1.0);
 }
 

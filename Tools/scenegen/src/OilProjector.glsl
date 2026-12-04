@@ -61,9 +61,17 @@ vec3 wheel(vec2 q, vec3 dyeA, vec3 dyeB, out float edgeA, out float edgeB)
     return T;
 }
 
-// A hue from the photo where the photo has colour and from a given hue where it is grey, blended on the circle (in
-// turns, -0.5..0.5).  Chosen by `satOf(ph) > 0.2` the hue of the whole picture flipped in one frame when a photo's
-// cross-fade carried the sample over the threshold (LiquidLightShow on the calm bench, 03.12.2026).
+/**  A hue from the photo where the photo has colour and from a given hue where it is grey, blended on the circle.
+ *
+ * @param h   The hue to take where the photo is grey, in turns. (in)
+ * @param ph  The photo's colour. (in)
+ *
+ * @return
+ *   The hue in turns, -0.5..0.5.
+ *
+ * Chosen by `satOf(ph) > 0.2` the hue of the whole picture flipped in one frame when a photo's cross-fade carried
+ * the sample over the threshold (LiquidLightShow on the calm bench, 03.12.2026).
+ **/
 float hueBlend(float h, vec3 ph)
 {
     float w = smoothstep(0.12, 0.28, satOf(ph));

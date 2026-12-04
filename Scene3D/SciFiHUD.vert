@@ -25,14 +25,16 @@ uniform mat4  projM;  ///< Projection matrix.
 uniform float eyeOff; ///< Stereo eye offset (0 in mono).
 uniform float time;   ///< Seconds since this activation, plus a rolled start (see sceneTime).
 
-uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                 ///< backwards).
-uniform float audioWave[64];     ///< The waveform: 64 points of the time signal, -1..1.
-uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
-uniform float audioOnset;        ///< Onset envelope (any instrument), 0..1.
-uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioChromaHue;    ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
-uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioAdvance;          ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                     ///< backwards).
+uniform float audioWave[64];         ///< The waveform: 64 points of the time signal, -1..1.
+uniform float audioSpectrum[32];     ///< Spectrum bands, 0..1.
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (rule
+                                     ///< V7d).
+uniform float audioOnset;            ///< Onset envelope (any instrument), 0..1.
+uniform float audioKick;             ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioChromaHue;        ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioSwell;            ///< Slow loudness envelope, 0..1 (seconds).
 
 out vec4  vCol;  ///< Colour (from the vertex stage).
 out float vSide; ///< Which side of a strip (from the vertex stage).
@@ -135,7 +137,7 @@ void main()
         int   band = int( min( tt, 31.0 ) );
         float lf = fract( tt );
         float a = -0.9 + ( band / 32.0 ) * 1.8; // bottom arc, +-0.9 rad
-        float lvl = audioSpectrum[band];
+        float lvl = audioSpectrumSlow[band];
         float radius = 6.0 + lvl * 4.5 * lf + sdw * 0.04;
         pos = vec2( sin( a ), -cos( a ) ) * radius + vec2( 0.0, -6.5 );
         col = hueRot( vec3( 1.0, 0.6, 0.2 ), audioChromaHue * 0.3 );
@@ -176,7 +178,13 @@ void main()
         float ring = ri - 13.0; // 0..2
         float a = t * 6.2831853;
         float base_r = 3.2 + ring * 1.35;
-        float pulse = exp( -fract( time * 0.7 - ring * 0.12 ) * 5.0 ) * audioOnset;
+        float pulse_ph = fract( time * 0.7 - ring * 0.12 );
+        float pulse = exp( -pulse_ph * 5.0 ) * smoothstep( 0.0, 0.1, pulse_ph ) * audioOnset; // (04.12.2026: the phase
+                                                                                              // starts over at full
+                                                                                              // strength -- in one
+                                                                                              // frame at every turn; it
+                                                                                              // rises over some frames
+                                                                                              // now)
         float radius = base_r * ( 1.0 + 0.25 * pulse ) + sdw * 0.04;
         pos = vec2( cos( a ), sin( a ) ) * radius;
         col = hueRot( vec3( 0.9, 0.35, 1.0 ), audioChromaHue * 0.3 );
@@ -209,7 +217,7 @@ void main()
         float tt = t * 26.0;
         float row = floor( tt );
         float lf = fract( tt );
-        float lvl = audioSpectrum[int( mod( row, 32.0 ) )];
+        float lvl = audioSpectrumSlow[int( mod( row, 32.0 ) )];
         float len = 0.9 + 5.0 * lvl;
         pos = vec2( sx * ( 12.6 + mix( 0.0, len, lf ) ),
                     ( row - 12.5 ) * 1.28 + sdw * 0.04 );

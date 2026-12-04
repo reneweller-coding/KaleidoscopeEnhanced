@@ -36,14 +36,16 @@ uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted 
                             ///< backwards).
 uniform float sceneSeed;    ///< A random number fixed per activation.
 
-uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
-uniform vec3  audioStereoL;      ///< Energy of the left channel, 0..1.
-uniform vec3  audioStereoR;      ///< Energy of the right channel, 0..1.
-uniform float audioChromaHue;    ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
-uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioDrop;         ///< Drop envelope: high after a detected drop, decaying.
-uniform float audioBeatPhase;    ///< Position within the current beat, 0..1.
+uniform float audioSpectrum[32];     ///< Spectrum bands, 0..1.
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (rule
+                                     ///< V7d).
+uniform vec3  audioStereoL;          ///< Energy of the left channel, 0..1.
+uniform vec3  audioStereoR;          ///< Energy of the right channel, 0..1.
+uniform float audioChromaHue;        ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioKick;             ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioSwell;            ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioDrop;             ///< Drop envelope: high after a detected drop, decaying.
+uniform float audioBeatPhase;        ///< Position within the current beat, 0..1.
 
 out vec3  vNorm; ///< Norm (from the vertex stage).
 out vec3  vView; ///< View vector (from the vertex stage).
@@ -71,12 +73,12 @@ float modeSum( float u, float v )
     // living body instead of trembling with fine ripples.  (The spectrum
     // is meter-smoothed host-side; the fine-mode chorus of the first
     // version read as nervous jitter.)
-    s += audioSpectrum[1] * 0.25 * cos( TU * ( 1.0 * u ) + ph );
-    s += audioSpectrum[3] * 0.22 * cos( TU * ( 2.0 * u ) + ph * 1.7 );
-    s += audioSpectrum[6] * 0.19 * cos( TU * ( 1.0 * u + 1.0 * v ) + ph );
-    s += audioSpectrum[10] * 0.16 * cos( TU * ( 3.0 * u ) + ph * 2.3 );
-    s += audioSpectrum[16] * 0.14 * cos( TU * ( 2.0 * u + 1.0 * v ) );
-    s += audioSpectrum[24] * 0.12 * cos( TU * ( 1.0 * v ) + ph );
+    s += audioSpectrumSlow[1] * 0.25 * cos( TU * ( 1.0 * u ) + ph );
+    s += audioSpectrumSlow[3] * 0.22 * cos( TU * ( 2.0 * u ) + ph * 1.7 );
+    s += audioSpectrumSlow[6] * 0.19 * cos( TU * ( 1.0 * u + 1.0 * v ) + ph );
+    s += audioSpectrumSlow[10] * 0.16 * cos( TU * ( 3.0 * u ) + ph * 2.3 );
+    s += audioSpectrumSlow[16] * 0.14 * cos( TU * ( 2.0 * u + 1.0 * v ) );
+    s += audioSpectrumSlow[24] * 0.12 * cos( TU * ( 1.0 * v ) + ph );
 
     // Stereo side modes (sin partners around the major circle).
     vec3 side = audioStereoL - audioStereoR;

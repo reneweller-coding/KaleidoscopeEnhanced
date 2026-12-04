@@ -30,6 +30,7 @@ uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
@@ -73,6 +74,9 @@ vec3 imgPalette( float t )
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
+    // (03.12.2026, rule V7d: what reaches a position follows the slow signals -- the low, middle and high band over
+    // a second, the swell, the eased drop --, not the drums' or the bands' own envelopes: on those the shape stood
+    // elsewhere within a frame or two of every hit.  Found by following the variables to gl_Position.)
     vec3  corner = attrA.xyz;
     float c_index = attrA.w;
     vLocalPos = corner;
@@ -93,7 +97,7 @@ void main()
         r * cos( theta ) );
 
     // Cube scaling and orientation
-    float sz = ( cubeSizeP > 0.001 ? cubeSizeP : 0.08 ) * ( 1.0 + 0.4 * audioKick );
+    float sz = ( cubeSizeP > 0.001 ? cubeSizeP : 0.08 ) * ( 1.0 + 0.4 * audioBassSlow );
     vec3  cube_pos = root_center + corner * sz;
 
     vNormal = normalize( corner );

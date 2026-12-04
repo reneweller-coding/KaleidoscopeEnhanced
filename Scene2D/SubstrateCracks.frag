@@ -213,12 +213,15 @@ void finish( vec3 col )
 
 /**  A region's sand colour: the photo's colour at the region's own place, in the scene's tint.
  *
- * @param id  (in)
+ * @param id  The region. (in)
  *
- * One function for both pictures of the level that fades in (main()): the modulation moves each number of the source on
- * its own (ShaderModScan), and written out twice only one copy moved -- the two pictures differed by it, and the
- * picture jumped whenever a level came or went (ChairTilingZoom on the review bench: the whole frame 18 % brighter from
- * one frame to the next, 03.12.2026).
+ * @return
+ *   The colour.
+ *
+ * One function for both pictures of the level that fades in (main()): the modulation moves each number of the source
+ * on its own (ShaderModScan), and written out twice only one copy moved -- the two pictures differed by it, and the
+ * picture jumped whenever a level came or went (ChairTilingZoom on the review bench: the whole frame 18 % brighter
+ * from one frame to the next, 03.12.2026).
  **/
 vec3 regionTint( vec2 id )
 {

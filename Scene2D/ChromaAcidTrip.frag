@@ -39,6 +39,7 @@ uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
 uniform float audioSubBass;   ///< Sub-bass band level, 0..1.
 uniform float audioBass;      ///< Bass band level, 0..1.
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioFlux;      ///< Spectral flux (how fast the spectrum changes), 0..1.
@@ -142,7 +143,9 @@ void main()
     float wave2 = cos( melt_coord.y + sin( melt_coord.x * 1.5 - t ) * 2.0 * mlt );
     float wave3 = sin( ( melt_coord.x + melt_coord.y ) * 1.2 + a
                        + 0.2 * ( log( max( r, 0.01 ) ) * 12.0 * fdb - t * 3.0 )
-                       + audioBass * 3.0 ); // a*1: integer coeff = no atan seam
+                       + audioBassSlow * 3.0 ); // a*1: integer coeff = no atan seam
+    // (the slow bass: the term is the pattern's phase, three radians of it -- where the bass came back at a drop the
+    // whole pattern was another one in each of three frames, the bench with the event piece, 03.12.2026)
 
     float acid_pattern = ( wave1 + wave2 + wave3 ) / 3.0;
 
@@ -156,7 +159,8 @@ void main()
     acid_col = mix( acid_col, vec3( 1.0 ) - acid_col, isolines * 0.8 );
 
     // Optical warp distortion for photo sampling
-    vec2 photo_warp = st + vec2( wave1, wave2 ) * 0.04 * mlt * ( 1.0 + audioKick * 0.8 );
+    // (the swell, not the kick: the warp is the photo's place on the whole frame, rule V7d)
+    vec2 photo_warp = st + vec2( wave1, wave2 ) * 0.04 * mlt * ( 1.0 + audioSwell * 0.5 );
     vec3 photo = img( clamp( photo_warp, 0.0, 1.0 ) );
 
     // Combine psychedelic visualizer
@@ -167,7 +171,7 @@ void main()
     {
         float gate = smoothstep( 0.2, 0.9, audioKick ); // eases in instead of switching on at the threshold
                                                         // (02.12.2026: the step read as flicker)
-        col = mix( col, abs( col - vec3( audioKick * 0.8 ) ), gate );
+        col = mix( col, abs( col - vec3( audioKick * 0.8 ) ), 0.4 * gate ); // (40 %: it is the whole frame)
     }
 
     if ( hue > 0.001 )

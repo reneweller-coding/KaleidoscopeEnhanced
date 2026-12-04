@@ -114,15 +114,18 @@ void finish( vec3 col )
     fragColor = vec4( clamp( t, 0.0, 1.0 ), 1.0 );
 }
 
-/**  The number of corners: one more with every change of harmony, three to eight and round again, gliding.
+/**  The number of corners: one more with every change of harmony, three to eight and round again.
+ *
+ * @param glide  How far the next number has come in, 0..1. (out)
  *
  * @return
- *   The number of corners (fractional while it glides), 3..9.
+ *   The number of corners now, 3..8.
  **/
-float cornersNow()
+float cornersNow( out float glide )
 {
     float h = max( audioHarmAdvance, 0.0 );
-    return 3.0 + mod( floor( h ), 6.0 ) + smoothstep( 0.2, 0.8, fract( h ) );
+    glide = smoothstep( 0.2, 0.8, fract( h ) );
+    return 3.0 + mod( floor( h ), 6.0 );
 }
 
 /** Entry point of this shader stage (the file description says what it draws). */
@@ -135,8 +138,8 @@ void main()
     vec2  l = g - id;                                       // -0.5..0.5 in the cell
     float dir = mod( id.x + id.y, 2.0 ) < 0.5 ? 1.0 : -1.0; // neighbours turn the other way
     float r = length( l ), a = atan( l.y, l.x );
-    float n = cornersNow();
-    float n0 = floor( n ), fn = fract( n );
+    float fn;
+    float n0 = cornersNow( fn );
     float n_next = n0 > 7.5 ? 3.0 : n0 + 1.0; // after the octagon, the triangle again
     float spin = dir * ( 0.15 * sceneTime + 0.03 * audioAdvance );
     // the polygon's radius at this angle: a rounded n-gon, gliding between two corner counts
@@ -156,7 +159,8 @@ void main()
     vec3  col = mix( outer, photo * 1.1, inside );
     // the rim and its corners
     float rim = exp( -pow( ( r - rp ) * 70.0, 2.0 ) );
-    float corner = pow( max( cos( n0 * ( a - spin ) ), 0.0 ), 8.0 );
+    float corner = mix( pow( max( cos( n0 * ( a - spin ) ), 0.0 ), 8.0 ),
+                        pow( max( cos( n_next * ( a - spin ) ), 0.0 ), 8.0 ), fn );
     col += mix( tone, vec3( 1.0 ), 0.5 ) * rim * ( 0.25 + 0.6 * corner * ( 0.4 + clamp( audioKick, 0.0, 1.0 ) ) );
     finish( col );
 }

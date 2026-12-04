@@ -40,8 +40,11 @@ void main()
     vec3 p = vec3( ( u - 0.5 ) * 44.0, ( 0.5 - w ) * 28.0 + 2.0, 36.0 );
 
     // Wind: two travelling waves; amplitude grows toward the free bottom
+    // (03.12.2026, rule V7d: what reaches a position follows the slow signals -- the low, middle and high band over
+    // a second, the swell, the eased drop --, not the drums' or the bands' own envelopes: on those the shape stood
+    // elsewhere within a frame or two of every hit.  Found by following the variables to gl_Position.)
     // edge (top edge is fixed) and with the music's energy.
-    float wind = 0.35 + 0.9 * audioLevel + 0.7 * audioSwell;
+    float wind = 0.35 + 0.9 * audioSwell + 0.7 * audioSwell;
     float ph1 = u * 7.0 + time * 1.9;
     float ph2 = u * 11.0 - w * 5.0 + time * 2.7;
     float sway = sin( ph1 ) * 1.8 + sin( ph2 ) * 0.9;

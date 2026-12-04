@@ -377,7 +377,10 @@ vec3 renderSky( vec3 dir )
         float r = life * ( 0.06 + 0.08 * hash11( fi + 9.0 ) );
         vec3  sp = normalize( c + vec3( sin( ang ) * r, r * 1.4 - life * life * 0.12, 0.0 ) );
         float dd = distance( dir, sp );
-        col += vec3( 1.0, 0.7, 0.3 ) * ( 1.0 - smoothstep( 0.0025, 0.004, dd ) ) * ( 1.0 - life ) * ( 0.4 + 1.2 * kick )
+        col += vec3( 1.0, 0.7, 0.3 ) * ( 1.0 - smoothstep( 0.0025, 0.004, dd ) ) * ( 1.0 - life )
+               * smoothstep( 0.0, 0.08, life ) * ( 0.4 + 1.2 * kick ) // (04.12.2026: the phase starts over at full
+                                                                      // strength -- in one frame at every turn; it
+                                                                      // rises over some frames now)
                * pour;
     }
     return col;

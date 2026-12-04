@@ -32,6 +32,7 @@ uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioFlux;      ///< Spectral flux (how fast the spectrum changes), 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float diatomP; ///< Diatom knob, 0.5..2.
 uniform float poreP;   ///< Pore knob, 0.5..2.
@@ -45,6 +46,9 @@ out float vDiatomIndex; ///< Diatom index (from the vertex stage).
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
+    // (03.12.2026, rule V7d: what reaches a position follows the slow signals -- the low, middle and high band over
+    // a second, the swell, the eased drop --, not the drums' or the bands' own envelopes: on those the shape stood
+    // elsewhere within a frame or two of every hit.  Found by following the variables to gl_Position.)
     float dtm = ( diatomP > 0.0 ) ? diatomP : 1.0;
     float por = ( poreP > 0.0 ) ? poreP : 1.0;
     float spd = ( speedP > 0.0 ) ? speedP : 1.0;
@@ -75,7 +79,7 @@ void main()
         r * cos( theta ) + sin( t * 0.5 + u * 10.0 ) * 0.3 );
 
     // Diatom card scale
-    float card_scale = ( 0.08 + 0.04 * sin( u * 20.0 + t * 2.0 ) ) * por * ( 1.0 + audioKick * 0.7 );
+    float card_scale = ( 0.08 + 0.04 * sin( u * 20.0 + t * 2.0 ) ) * por * ( 1.0 + audioBassSlow * 0.7 );
     vec3  world_pos = center + vec3( corner.x, corner.y, 0.0 ) * card_scale;
     vWorldPos = world_pos;
 

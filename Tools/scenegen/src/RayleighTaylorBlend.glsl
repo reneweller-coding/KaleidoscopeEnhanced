@@ -12,7 +12,7 @@
  *
  * Knobs: fingersP (how many fingers), curlP (how much the caps roll up), wobbleP (how unevenly the fingers grow), hueP.
 //@params fingersP curlP wobbleP
-//@audio audioKick audioBuildUp audioPhrasePos
+//@audio audioKick audioBuildUp audioPhrasePos audioSwell
 //@body
 void main()
 {
@@ -20,7 +20,7 @@ void main()
     float prog = audioPhrasePos;
     // growth over the phrase, settling back in its last tenth
     float grow = smoothstep(0.0, 0.7, prog) * (1.0 - smoothstep(0.9, 1.0, prog));
-    float drive = 0.6 + 0.5 * clamp(audioLevel, 0.0, 1.0) + 0.5 * clamp(audioBuildUp, 0.0, 1.0);
+    float drive = 0.6 + 0.5 * clamp(audioSwell, 0.0, 1.0) + 0.5 * clamp(audioBuildUp, 0.0, 1.0);
     float n = 5.0 + 4.0 * floor(clamp(fingersP, 0.0, 0.999) * 3.0);
     // two interfaces at y = +-0.25, mirrored: work in the upper half's frame
     float side = p.y >= 0.0 ? 1.0 : -1.0;

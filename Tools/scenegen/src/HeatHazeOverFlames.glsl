@@ -16,12 +16,14 @@
  *
  * Knobs: bandP (band height), flameP (flame height), photoP (photo sharpness), hueP.
 //@params bandP flameP photoP
-//@audio audioSpread audioBass audioMode audioRoughness audioSwell
+//@audio audioSpread audioBass audioMode audioRoughness audioSwell audioBassSlow
 //@body
 void main()
 {
     vec2 p = screenP();
     float bass = clamp(audioBass, 0.0, 1.0);
+    // (a slow twin for what places things: rule V7d, 03.12.2026)
+    float bass_s = clamp(audioBassSlow, 0.0, 1.0);
     float swell = clamp(audioSwell, 0.0, 1.0);
     float mode = clamp(audioMode, 0.0, 1.0);
     float rough = clamp(audioRoughness, 0.0, 1.0);
@@ -40,7 +42,7 @@ void main()
     vec3 fireC = mix(vec3(0.2, 0.45, 1.0), vec3(1.0, 0.5, 0.12), mode);
     vec3 col = ph * (0.8 + (0.2 + 0.4 * swell) * exp(-fy * 3.0) * fireC);
     // Flames: flickering tongues along the band's bottom.
-    float fh = (0.12 + 0.2 * clamp(flameP, 0.0, 1.0)) * (0.8 + 0.5 * bass);
+    float fh = (0.12 + 0.2 * clamp(flameP, 0.0, 1.0)) * (0.8 + 0.5 * bass_s);
     float tongue = 0.2 + 1.3 * pow(fbm3(vec2(p.x * 9.0 + band * 3.0, fy * 3.0 - T * 1.5)), 2.0) * (0.6 + 0.8 * noise2(vec2(p.x * 30.0, T * 2.0)));
     float flame = smoothstep(fh * tongue, fh * tongue * 0.3, fy * bh);
     vec3 fc = mix(fireC, vec3(1.0, 0.9, 0.6), smoothstep(0.5, 1.0, flame));

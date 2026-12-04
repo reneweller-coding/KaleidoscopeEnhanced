@@ -88,8 +88,8 @@ inline int channelsOf( int f )
  **/
 inline const char *familyName( int f )
 {
-    static const char *N[FAMILY_COUNT] = { "lfo",      "drift",   "lorenz", "thomas", "knot",   "kuramoto",
-                                           "duffing",  "sphere",  "music",  "chroma", "section" };
+    static const char *N[FAMILY_COUNT] = { "lfo", "drift", "lorenz", "thomas", "knot", "kuramoto",
+                                           "duffing", "sphere", "music", "chroma", "section" };
     return f >= 0 && f < FAMILY_COUNT ? N[f] : "?";
 }
 
@@ -152,7 +152,8 @@ public:
             for ( int j = 0; j < 3; ++j )
             {
                 m_drPh[k][j] = m_rng.next();
-                m_drPer[k][j] = m_rng.in( 0.8f, 1.25f ) * ( j == 0 ? 41.f : j == 1 ? 67.f : 109.f );
+                m_drPer[k][j] = m_rng.in( 0.8f, 1.25f ) * ( j == 0 ? 41.f : j == 1 ? 67.f
+                                                                                   : 109.f );
                 m_drAmp[k][j] = m_rng.in( 0.6f, 1.f );
             }
         }
@@ -343,48 +344,52 @@ public:
         const float Tau = 6.2831853f;
         switch ( f )
         {
-        case LFO:
-            return std::sin( Tau * m_lfoPh[c % 3] );
-        case DRIFT:
-        {
-            const int k = c % 3;
-            float     s = 0.f, a = 0.f;
-            for ( int j = 0; j < 3; ++j )
+            case LFO:
+                return std::sin( Tau * m_lfoPh[c % 3] );
+            case DRIFT:
             {
-                s += m_drAmp[k][j] * std::sin( Tau * m_drPh[k][j] );
-                a += m_drAmp[k][j];
+                const int k = c % 3;
+                float     s = 0.f, a = 0.f;
+                for ( int j = 0; j < 3; ++j )
+                {
+                    s += m_drAmp[k][j] * std::sin( Tau * m_drPh[k][j] );
+                    a += m_drAmp[k][j];
+                }
+                return soft( 1.6f * s / a ) / soft( 1.6f );
             }
-            return soft( 1.6f * s / a ) / soft( 1.6f );
-        }
-        case LORENZ:
-            return c == 0 ? soft( m_lx / 15.f ) : c == 1 ? soft( m_ly / 20.f ) : soft( ( m_lz - 24.f ) / 11.f );
-        case THOMAS:
-            return soft( ( c == 0 ? m_tx : c == 1 ? m_ty : m_tz ) / 2.6f );
-        case KNOT:
-        {
-            const float r = 0.62f + 0.38f * std::cos( m_knotQ * m_knotTh );
-            return c == 0 ? r * std::cos( m_knotP * m_knotTh )
-                   : c == 1 ? r * std::sin( m_knotP * m_knotTh )
-                            : std::sin( m_knotQ * m_knotTh );
-        }
-        case KURAMOTO:
-            return std::sin( m_kuPh[c % 4] );
-        case DUFFING:
-            return c == 0 ? soft( m_dx / 1.3f ) : soft( m_dv / 0.9f );
-        case SPHERE:
-            return c == 0 ? m_sx : c == 1 ? m_sy : m_sz;
-        case MUSIC:
-            return m_mu[c % 3];
-        case SECTION:
-            return std::clamp( m_secX[c % 3], -1.f, 1.f );
-        case CHROMA:
-        {
-            const float l = std::sqrt( m_cc * m_cc + m_cs * m_cs );
-            const float g = std::min( 1.f, l * 3.f ); // a key that wanders: the circle shrinks to its centre
-            return ( c == 0 ? m_cc : m_cs ) / std::max( l, 1e-3f ) * g;
-        }
-        default:
-            return 0.f;
+            case LORENZ:
+                return c == 0 ? soft( m_lx / 15.f ) : c == 1 ? soft( m_ly / 20.f )
+                                                             : soft( ( m_lz - 24.f ) / 11.f );
+            case THOMAS:
+                return soft( ( c == 0 ? m_tx : c == 1 ? m_ty
+                                                      : m_tz )
+                             / 2.6f );
+            case KNOT:
+            {
+                const float r = 0.62f + 0.38f * std::cos( m_knotQ * m_knotTh );
+                return c == 0   ? r * std::cos( m_knotP * m_knotTh )
+                       : c == 1 ? r * std::sin( m_knotP * m_knotTh )
+                                : std::sin( m_knotQ * m_knotTh );
+            }
+            case KURAMOTO:
+                return std::sin( m_kuPh[c % 4] );
+            case DUFFING:
+                return c == 0 ? soft( m_dx / 1.3f ) : soft( m_dv / 0.9f );
+            case SPHERE:
+                return c == 0 ? m_sx : c == 1 ? m_sy
+                                              : m_sz;
+            case MUSIC:
+                return m_mu[c % 3];
+            case SECTION:
+                return std::clamp( m_secX[c % 3], -1.f, 1.f );
+            case CHROMA:
+            {
+                const float l = std::sqrt( m_cc * m_cc + m_cs * m_cs );
+                const float g = std::min( 1.f, l * 3.f ); // a key that wanders: the circle shrinks to its centre
+                return ( c == 0 ? m_cc : m_cs ) / std::max( l, 1e-3f ) * g;
+            }
+            default:
+                return 0.f;
         }
     }
 
@@ -476,39 +481,62 @@ private:
         z = z * c + cz * s + az * d * ( 1.f - c );
     }
 
-    Rng   m_rng;              ///< The bank's own random stream.
-    float m_rate = 1.f;       ///< The preset's speed.
-    bool  m_first = true;     ///< The first step takes the music as it is.
-    float m_ar = 0.5f, m_sw = 0.f, m_lv = 0.f, m_ce = 0.5f, m_cc = 1.f, m_cs = 0.f; ///< The smoothed music.
-    float m_lfoPh[3] = {}, m_lfoPer[3] = { 40.f, 50.f, 60.f };                      ///< LFO phases, periods.
-    float m_drPh[3][3] = {}, m_drPer[3][3] = {}, m_drAmp[3][3] = {};                ///< Drift partials.
-    float m_lx = 1.f, m_ly = 1.f, m_lz = 20.f;                                       ///< Lorenz state.
-    float m_tx = 0.1f, m_ty = 0.f, m_tz = 0.f;                                       ///< Thomas state.
-    float m_knotP = 2.f, m_knotQ = 3.f, m_knotTh = 0.f, m_knotPer = 120.f;           ///< The knot.
-    float m_kuPh[4] = {}, m_kuW[4] = {};                                             ///< Kuramoto phases, rates.
-    float m_dx = 1.f, m_dv = 0.f, m_dPh = 0.f;                                       ///< Duffing state.
-    float m_sx = 0.f, m_sy = 0.f, m_sz = 1.f, m_spPh[3] = {};                        ///< The sphere walker.
-    float m_mu[3] = {};                                                              ///< The music's channels.
-    float m_secX[3] = {}, m_secV[3] = {}, m_secT[3] = {}; ///< The section pose: position, velocity, target.
-    int   m_secLast = -1;                                 ///< The section counter at the last step.
+    Rng   m_rng;                              ///< The bank's own random stream.
+    float m_rate = 1.f;                       ///< The preset's speed.
+    bool  m_first = true;                     ///< The first step takes the music as it is.
+    float m_ar = 0.5f;                        ///< The smoothed music.
+    float m_sw = 0.f;                         ///< The smoothed music.
+    float m_lv = 0.f;                         ///< The smoothed music.
+    float m_ce = 0.5f;                        ///< The smoothed music.
+    float m_cc = 1.f;                         ///< The smoothed music.
+    float m_cs = 0.f;                         ///< The smoothed music.
+    float m_lfoPh[3] = {};                    ///< LFO phases, periods.
+    float m_lfoPer[3] = { 40.f, 50.f, 60.f }; ///< LFO phases, periods.
+    float m_drPh[3][3] = {};                  ///< Drift partials.
+    float m_drPer[3][3] = {};                 ///< Drift partials.
+    float m_drAmp[3][3] = {};                 ///< Drift partials.
+    float m_lx = 1.f;                         ///< Lorenz state.
+    float m_ly = 1.f;                         ///< Lorenz state.
+    float m_lz = 20.f;                        ///< Lorenz state.
+    float m_tx = 0.1f;                        ///< Thomas state.
+    float m_ty = 0.f;                         ///< Thomas state.
+    float m_tz = 0.f;                         ///< Thomas state.
+    float m_knotP = 2.f;                      ///< The knot.
+    float m_knotQ = 3.f;                      ///< The knot.
+    float m_knotTh = 0.f;                     ///< The knot.
+    float m_knotPer = 120.f;                  ///< The knot.
+    float m_kuPh[4] = {};                     ///< Kuramoto phases, rates.
+    float m_kuW[4] = {};                      ///< Kuramoto phases, rates.
+    float m_dx = 1.f;                         ///< Duffing state.
+    float m_dv = 0.f;                         ///< Duffing state.
+    float m_dPh = 0.f;                        ///< Duffing state.
+    float m_sx = 0.f;                         ///< The sphere walker.
+    float m_sy = 0.f;                         ///< The sphere walker.
+    float m_sz = 1.f;                         ///< The sphere walker.
+    float m_spPh[3] = {};                     ///< The sphere walker.
+    float m_mu[3] = {};                       ///< The music's channels.
+    float m_secX[3] = {};                     ///< The section pose: position, velocity, target.
+    float m_secV[3] = {};                     ///< The section pose: position, velocity, target.
+    float m_secT[3] = {};                     ///< The section pose: position, velocity, target.
+    int   m_secLast = -1;                     ///< The section counter at the last step.
 };
 
 /** One modulated target. */
 struct Route
 {
-    int   target = -1;   ///< The knob (index into the scene's knob list) or the constant slot.
+    int   target = -1;     ///< The knob (index into the scene's knob list) or the constant slot.
     bool  isConst = false; ///< A constant slot (kmodC_) instead of a knob.
-    int   family = LFO;  ///< The source family.
-    int   channel = 0;   ///< Its channel.
-    float depth = 0.f;   ///< Knob: fraction of half its range; constant: relative change (0.15 = +-15 %).
-    float sign = 1.f;    ///< +1 or -1.
+    int   family = LFO;    ///< The source family.
+    int   channel = 0;     ///< Its channel.
+    float depth = 0.f;     ///< Knob: fraction of half its range; constant: relative change (0.15 = +-15 %).
+    float sign = 1.f;      ///< +1 or -1.
 };
 
 /** The wiring of one activation. */
 struct Patch
 {
-    std::vector<Route> routes; ///< The routes.
-    float fadeIn = 10.f;       ///< Seconds until the routes reach their depth.
+    std::vector<Route> routes;        ///< The routes.
+    float              fadeIn = 10.f; ///< Seconds until the routes reach their depth.
 
     /**  Wires an activation: which knobs and constant slots follow which channels.
      *
@@ -527,7 +555,7 @@ struct Patch
         // one family drives most targets, channel by channel (a coherent motion: an attractor moves three knobs as
         // one point in space); a second may take the rest
         static const float W[FAMILY_COUNT] = { 1.f, 1.4f, 1.3f, 1.1f, 1.1f, 1.f, 0.8f, 1.2f, 0.7f, 0.4f, 1.1f };
-        auto pick = [&]()
+        auto               pick = [&]()
         {
             float sum = 0.f;
             for ( float w : W )

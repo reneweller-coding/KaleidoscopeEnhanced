@@ -19,11 +19,18 @@
 //@params scaleP trailP photoP
 //@audio audioSpread audioKick audioMode audioRoughness audioSwell
 //@body
-// A region's sand colour: the photo's colour at the region's own place, in the scene's tint.
-// One function for both pictures of the level that fades in (main()): the modulation moves each number of the source
-// on its own (ShaderModScan), and written out twice only one copy moved -- the two pictures differed by it, and the
-// picture jumped whenever a level came or went (ChairTilingZoom on the review bench: the whole frame 18 % brighter
-// from one frame to the next, 03.12.2026).
+/**  A region's sand colour: the photo's colour at the region's own place, in the scene's tint.
+ *
+ * @param id  The region. (in)
+ *
+ * @return
+ *   The colour.
+ *
+ * One function for both pictures of the level that fades in (main()): the modulation moves each number of the source
+ * on its own (ShaderModScan), and written out twice only one copy moved -- the two pictures differed by it, and the
+ * picture jumped whenever a level came or went (ChairTilingZoom on the review bench: the whole frame 18 % brighter
+ * from one frame to the next, 03.12.2026).
+ **/
 vec3 regionTint(vec2 id)
 {
     vec3 pc = imgLod(hash22(id) * 0.8 + 0.1, 3.0);

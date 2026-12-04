@@ -756,7 +756,10 @@ For shader authors there are three slow signals beside `audioSwell`:
 `audioBassSlow`, `audioMidSlow` and `audioHighSlow` (in formulas `bassSlow`,
 `midSlow`, `highSlow`) -- the bands over about a second, never faster than
 0.6 a second. Things *in* the picture may be shaped by them; the frame itself
-(a tunnel's radius, the whole pattern's scale) stays on the swell.
+(a tunnel's radius, the whole pattern's scale) stays on the swell. A scene
+that builds its shapes from the spectrum -- columns, a terrain, a surface's
+modes -- reads `audioSpectrumSlow[32]` for them (the bands over half a second)
+and keeps `audioSpectrum[32]` for the light.
 
 ---
 

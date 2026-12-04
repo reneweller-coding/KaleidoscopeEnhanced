@@ -40,6 +40,7 @@ uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioFlux;      ///< Spectral flux (how fast the spectrum changes), 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 // Per-activation variety
 uniform float speedP;  ///< Speed knob, 0..1.
@@ -179,7 +180,7 @@ void main()
     // Sub-bass drops the smoothstep edge, widening the band of arm_dist that
     // counts as "inside an arm" -- the arms breathe fatter. The divisor trades
     // peak intensity for that extra area so the widened arms don't clip.
-    float arm_edge = 0.85 - 0.22 * audioSubBass;
+    float arm_edge = 0.85 - 0.22 * audioBassSlow;
     float arm_glow = smoothstep( arm_edge, 1.0, arm_dist ) * glw * ( 1.0 + 2.5 * audioKick )
                      / ( 1.0 + 0.35 * audioSubBass );
     // The tint constant exceeds 1.0 on two channels, so the TINTED vector

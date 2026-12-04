@@ -189,7 +189,10 @@ void main()
     vec2  q = ( p - 0.5 ) * 26.0;
     float flutter = sin( audioBeatPhase * 6.2831853 * 2.0 ) * 0.75
                     + sin( time * 3.0 ) * 0.25;
-    float vib = ff * flutter * ( 0.25 + 1.1 * audioLevel ) * 0.55;
+    // (03.12.2026, rule V7d: what reaches a position follows the slow signals -- the low, middle and high band over
+    // a second, the swell, the eased drop --, not the drums' or the bands' own envelopes: on those the shape stood
+    // elsewhere within a frame or two of every hit.  Found by following the variables to gl_Position.)
+    float vib = ff * flutter * ( 0.25 + 1.1 * audioSwell ) * 0.55;
     vec3  world = vec3( q.x, vib + 0.15, q.y );
 
     // Slow orbit around the plate, camera looking down at a tilt.  The

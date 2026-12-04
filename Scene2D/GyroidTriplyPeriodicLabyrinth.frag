@@ -190,11 +190,23 @@ void main()
     float thickness = ( 0.15 + 0.05 * sin( t * 1.5 ) + 0.05 * audioSwell ) * wll;
     float scale = 0.85 * scl; // bigger cells = walkable corridors, not wall soup
 
-    // Smooth winding camera path through the gyroid labyrinth
-    vec3 ro = vec3(
-        sin( t * 0.5 ) * 1.15,
-        cos( t * 0.35 ) * 1.15,
-        t * 2.5 );
+    // The flight keeps to one of the gyroid's straight channels.  On the line x = 0, y = pi / 2 (in the gyroid's own
+    // units) the field is 1 for every z -- sin x cos z + sin y cos x + sin z cos y = 0 + 1 + 0 --: a channel that
+    // runs straight through the labyrinth while its walls wind round it.  At its narrowest its radius is
+    // sqrt( 3 - 2 thickness ) - 1; the eye sways within a quarter of that, and the clearance bubble of the march
+    // below takes six tenths of it at most, so no wall is ever cut.  (Until 03.12.2026 the path wound through the
+    // labyrinth regardless of its walls -- sin and cos of the clock, 1.15 wide -- and went through one every few
+    // seconds: the wall filled the frame, the bubble opened a hole in it, the view behind stood there.  Four jumps
+    // of up to eight times the neighbourhood on the bench with the event piece, the frame's light down to 60 % and
+    // back within five frames.)
+    float clear = ( sqrt( max( 3.0 - 0.5 * wll, 1.0 ) ) - 1.0 ) / scale; // (the thickest the walls get: 0.25 wll)
+    // The eye's place in the labyrinth's own units does not depend on the scale: the presets breathe scaleP with
+    // the swell, and with the flight in world units (z = 2.5 t) gyroidSDF() multiplied a place hundreds of units
+    // along by every change of it -- the whole view another one within a frame wherever the swell moved, the bench
+    // with the event piece 03.12.2026 (a third of its frames, minutes into the scene).  Now the scale only changes
+    // how large the corridor looks around the eye.
+    vec3 ro = vec3( 0.25 * clear * sin( t * 0.5 ), 1.5707963 / scale + 0.25 * clear * cos( t * 0.35 ),
+                    t * 2.125 / scale );
 
     // (The earlier Newton push jumped to the other side of the slab when it
     // passed through a wall -- the reported camera jump.  Replaced by the
@@ -222,7 +234,7 @@ void main()
     {
         p = ro + rd * d_o;
         float d_s = gyroidSDF( p, scale, thickness );
-        d_s = max( d_s, 0.45 - d_o ); // Kamera-Clearance-Blase
+        d_s = max( d_s, min( 0.45, 0.6 * clear ) - d_o ); // the clearance bubble round the eye
         if ( d_s < 0.003 )
         {
             hit_dist = d_o;

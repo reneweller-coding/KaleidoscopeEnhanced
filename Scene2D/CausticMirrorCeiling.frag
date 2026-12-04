@@ -14,7 +14,7 @@
  *  second derivatives directly.  One colour family from the photo, the photo tinting the light.
  *
  *  Audio Reactivity (structure, not only light):
- *    audioBass    -> the mirror's waviness (the caustic net tightens and sharpens)
+ *    audioBassSlow -> the mirror's waviness (the caustic net tightens and sharpens)
  *    audioAdvance -> the waves run (integrated) and the mandala turns
  *    audioSwell   -> the light's glow
  *
@@ -39,7 +39,7 @@ uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioBass;      ///< Bass band level, 0..1.
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 
 uniform float foldP; ///< Fold knob, 0..1.
@@ -225,22 +225,42 @@ void finish( vec3 col )
 
 
 // ---- the scene's colour family ----
+/**  The hue one photo gives the family: that of its broad colour, or the hue knob where that colour is grey.
+ *
+ * @param b  The photo's broad colour. (in)
+ *
+ * @return
+ *   The hue as an angle (radians).
+ **/
+float famAngle( vec3 b )
+{
+    float k = smoothstep( 0.06, 0.22, satOf( b ) );
+    vec2  v = mix( vec2( cos( hueP ), sin( hueP ) ),
+                   vec2( cos( 6.2831853 * hueOf( b ) ), sin( 6.2831853 * hueOf( b ) ) ), k );
+    return atan( v.y, v.x );
+}
+
 /**  The hue the scene is built on: the photo's broad colour at a slowly wandering place; where the photo is grey, the
  * hue knob.
  *
  * @return
  *   The hue in turns, 0..1.
  *
- * It glides with the photos' cross-fade and never jumps.
+ * While the photos cross-fade it goes from the one photo's hue to the other's the short way round the colour circle, at
+ * the fade's own pace.
+ *
+ * Until 03.12.2026 it was the hue of the two photos' mixed colour.  Where that mix passes the grey between two
+ * colours -- green and red, say -- its hue runs through a third of the circle within a tenth of the fade:
+ * ChihulyPersianCeiling went from green to red in five frames on the bench with the event piece (fades of a second).
  **/
 float famHue()
 {
-    vec3 b = imgLod(
-        vec2( 0.5 ) + 0.28 * vec2( cos( 0.009 * sceneTime + 0.013 * audioAdvance ), sin( 0.007 * sceneTime ) ), 7.0 );
-    float k = smoothstep( 0.06, 0.22, satOf( b ) );
-    vec2  v = mix( vec2( cos( hueP ), sin( hueP ) ),
-                   vec2( cos( 6.2831853 * hueOf( b ) ), sin( 6.2831853 * hueOf( b ) ) ), k );
-    return fract( atan( v.y, v.x ) / 6.2831853 + 1.0 );
+    vec2  at = mirrorUV( vec2( 0.5 )
+                         + 0.28 * vec2( cos( 0.009 * sceneTime + 0.013 * audioAdvance ), sin( 0.007 * sceneTime ) ) );
+    float a0 = famAngle( textureLod( tex0, at, 7.0 ).rgb ), a1 = famAngle( textureLod( tex1, at, 7.0 ).rgb );
+    float d = a1 - a0;
+    d -= 6.2831853 * floor( d / 6.2831853 + 0.5 );
+    return fract( ( a0 + ( 1.0 - interpolation ) * d ) / 6.2831853 + 1.0 );
 }
 
 /**  A colour of the family: t walks the neighbouring hues (a tenth of the circle around the base), at a fixed
@@ -304,7 +324,9 @@ void main()
     vec2  p = screenP();
     float fh = famHue();
     float sides = floor( 5.0 + 4.0 * clamp( foldP, 0.0, 1.0 ) );
-    float amp = ( 0.5 + 0.5 * clamp( waveP, 0.0, 1.0 ) ) * ( 0.7 + 0.6 * clamp( audioBass, 0.0, 1.0 ) );
+    // (the slow bass: the waviness places every line of the net, and on the bass level itself the net was redrawn
+    // where the bass came back at a drop -- the bench with the event piece, 03.12.2026)
+    float amp = ( 0.5 + 0.5 * clamp( waveP, 0.0, 1.0 ) ) * ( 0.7 + 0.6 * clamp( audioBassSlow, 0.0, 1.0 ) );
     float run = 0.15 * sceneTime + 0.6 * audioAdvance;
     float turn = 0.02 * sceneTime + 0.1 * audioAdvance;
     // the ceiling folded into a kaleidoscope: the point on the mirror below this ceiling point (near the identity)

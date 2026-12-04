@@ -76,7 +76,7 @@ void main()
 
     // Cheap 6-tap bloom on the density: the filaments get their halo.
     vec3  bloom = vec3( 0.0 );
-    float r = 0.006 + 0.010 * audioLevel;
+    float r = 0.006 + 0.010 * audioSwell;
     for ( int i = 0; i < 6; ++i )
     {
         float t = float( i ) * 1.0472;

@@ -41,6 +41,7 @@ uniform float audioMid;          ///< Mid band level, 0..1.
 uniform float audioHigh;         ///< High band level, 0..1.
 uniform float audioFlux;         ///< Spectral flux (how fast the spectrum changes), 0..1.
 uniform float audioChromaHue;    ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioBassSlow;     ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
 
 uniform float neuralP; ///< Neural knob, 0.5..2.
@@ -56,6 +57,9 @@ float PointScale = 1.0; ///< The render height over 1080 (set first thing in mai
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
+    // (03.12.2026, rule V7d: what reaches a position follows the slow signals -- the low, middle and high band over
+    // a second, the swell, the eased drop --, not the drums' or the bands' own envelopes: on those the shape stood
+    // elsewhere within a frame or two of every hit.  Found by following the variables to gl_Position.)
     // Sized for 1080p and scaled to the render size (17.10.2026): in pixels alone, the sprites covered 2.25 times
     // the picture at 720p -- where the adaptive resolution goes when the GPU is busy -- and ran into a flat sheet.
     PointScale = resolution.y > 0.0 ? resolution.y / 1080.0 : 1.0;
@@ -135,7 +139,7 @@ void main()
     float cluster_energy = audioSpectrum[spec_idx];
 
     // Global cognitive wave surge on kick
-    float cognitive_surge = exp( -length( local_pos ) * 2.0 ) * audioKick * 1.5 * pls;
+    float cognitive_surge = exp( -length( local_pos ) * 2.0 ) * audioBassSlow * 1.5 * pls;
 
     vec3 pos = cluster_center + local_pos * ( 1.0 + 0.3 * clamp( audioSwell, 0.0, 1.0 ) ); // the swell: nothing of the
                                                                                            // frame on fast audio

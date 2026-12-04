@@ -14,7 +14,7 @@
  *  Audio Reactivity (structure, not only light):
  *    sceneAdvance -> the streaming: the music carries it (integrated; without music it creeps)
  *    audioKick    -> the chloroplasts light up (light only)
- *    audioSwell   -> the speed's difference between the cells
+ *    audioSwell   -> the discs swing on along their orbits, each cell by its own share (bounded)
  *
  *  Knobs: sizeP (the size of the cells), hueP.
  *
@@ -124,8 +124,13 @@ void main()
     vec2  f = fract( g ) - 0.5;
     float h = hash21( gi );
     float dirv = h < 0.5 ? 1.0 : -1.0;
-    float spd = ( 0.3 + 0.7 * hash21( gi + 5.0 ) * ( 0.4 + 0.6 * clamp( audioSwell, 0.0, 1.0 ) ) );
-    float t = ( 0.02 * sceneTime + 0.5 * sceneAdvance ) * spd * dirv;
+    // Each cell its own pace; the swell swings the discs on by up to a twelfth of a turn.  (The swell was a factor
+    // of the pace: the music set the pace of a clock that only grows, so every change of it moved the picture by the
+    // clock times the change -- a whole new picture within a frame minutes into the scene (03.12.2026).)
+    float spd = 0.3 + 0.49 * hash21( gi + 5.0 );
+    float t = ( ( 0.02 * sceneTime + 0.5 * sceneAdvance ) * spd
+                + 0.08 * hash21( gi + 9.0 ) * clamp( audioSwell, 0.0, 1.0 ) )
+              * dirv;
     vec3  bg = imgLod( p * 0.85 + 0.5, 1.2 ) * 0.3;
     float wall = smoothstep( 0.0, 0.05, min( min( f.x + 0.5, 0.5 - f.x ), min( f.y + 0.5, 0.5 - f.y ) ) );
     vec3  col = bg * ( 0.5 + 0.5 * wall ) + vec3( 0.02, 0.05, 0.02 );

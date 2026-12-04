@@ -16,6 +16,7 @@
 //@body
 float gLv = 0.0;           // the level hit
 vec3 gLq = vec3(0.0);      // the hit in its link's frame
+float gLw = 1.0;           // how much of the hit link is left (it fades as the view passes into it)
 
 /**  The torus of a link in its own frame: core circle of radius 1 in the xy-plane.
  *
@@ -38,7 +39,7 @@ float linkT(vec3 q, float r) { return length(vec2(length(q.xy) - 1.0, q.z)) - r;
  * @param tube  The links' relative thickness. (in)
  *
  * @return
- *   The distance estimate (sets gLv, gLq).
+ *   The distance estimate (sets gLv, gLq, gLw).
  **/
 float necklaceD(vec3 x, float lv0, float N, float a, float f, float tube)
 {
@@ -56,7 +57,7 @@ float necklaceD(vec3 x, float lv0, float N, float a, float f, float tube)
             r -= vec3(1.0, 0.0, 0.0);
             if (mod(kk, 2.0) > 0.5) r = vec3(r.z, r.y, -r.x);   // the odd links stand upright
             float dl = (linkT(r / a, tube * w) * a - 0.002 * (1.0 - w)) * sc;
-            if (w > 0.01 && dl < d) { d = dl; gLv = lv; gLq = r / a; }
+            if (w > 0.01 && dl < d) { d = dl; gLv = lv; gLq = r / a; gLw = w; }
         }
         // into the nearest link: its chain lies on its core circle
         q.xy = rot2(-k * sec) * q.xy;
@@ -107,7 +108,10 @@ void main()
         float shade = 0.45 + 0.55 * (0.5 + 0.5 * sin(tub));
         vec3 c = mix(tl * 1.2, photo * 1.35, 0.45 + 0.45 * clamp(photoP, 0.0, 1.0)) * shade;
         c += pow(max(sin(tub + 0.6), 0.0), 16.0) * (0.2 + 0.6 * clamp(audioKick, 0.0, 1.0)) * 0.6;
-        col = mix(bg, c, exp(-0.4 * t / zs));
+        // A link the view passes into thins to a wire and is dropped at a hundredth of its thickness: its light
+        // is gone by then.  (Lit to the end, the wires -- rings across the whole frame -- went out in one frame:
+        // the bench with the event piece, 03.12.2026.)
+        col = mix(bg, c, exp(-0.4 * t / zs) * smoothstep(0.01, 0.3, gLw));
     }
     finish(col);
 }

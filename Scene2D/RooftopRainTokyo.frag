@@ -285,6 +285,8 @@ void main()
         vec2  rq = g * vec2( 12.0, 3.0 ), ri = floor( rq ), rf = fract( rq );
         float ph = fract( gT * 0.8 + hash21( ri ) );
         float ring = smoothstep( 0.03, 0.0, abs( length( rf - 0.5 ) - ph * 0.45 ) ) * ( 1.0 - ph )
+                     * smoothstep( 0.0, 0.1, ph ) // (04.12.2026: the phase starts over at full strength -- in one frame
+                                                  // at every turn; it rises over some frames now)
                      * step( hash21( ri + 3.0 ), rain );
         col += vec3( 0.5, 0.5, 0.6 ) * ring * puddle * 0.4;
         // A railing along the roof's edge.

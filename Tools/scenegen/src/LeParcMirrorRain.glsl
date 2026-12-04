@@ -23,7 +23,7 @@ void main()
     float S = 1.8 / n;
     float D = 0.15 + 0.25 * clamp(reachP, 0.0, 1.0);
     float spin = 0.15 * sceneTime + 0.5 * audioAdvance;
-    float gust = clamp(audioOnset, 0.0, 1.0);
+    float gust = clamp(audioSwell, 0.0, 1.0);
     float rowH = S * 1.3;
     float row = floor(p.y / rowH);
     float fy = p.y / rowH - row;

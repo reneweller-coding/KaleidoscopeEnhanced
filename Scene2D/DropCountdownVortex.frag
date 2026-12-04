@@ -44,6 +44,8 @@ uniform float audioLevel;      ///< Overall loudness, 0..1.
 uniform float audioSwell;      ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioChromaHue;  ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioValence;    ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioDropSlow;   ///< The drop's envelope with an eased rise (half a second), 0..1: geometry may follow it
+                               ///< (rule V7d).
 
 uniform float twistP;  ///< Twist knob, 0..1.
 uniform float throatP; ///< Throat knob: throat size, 0.8..1.3.
@@ -103,6 +105,8 @@ void main()
     float tension = max( smoothstep( 0.08, 1.0, ph ), 1.0 - smoothstep( 0.0, 0.08, ph ) )
                     * ( 0.35 + 0.65 * audioBuildUp );
     float drop = audioDrop;
+    // (a slow twin for what places things: rule V7d, 03.12.2026)
+    float drop_s = audioDropSlow;
 
     float r = length( p );
     float a = atan( p.y, p.x );
@@ -128,7 +132,7 @@ void main()
     // Spiral arms twisting into the throat, turning with the music.
     // (the drop turns the arms by 0.6 rad of their phase, not 4: the whole five-armed spiral swung by 46 degrees
     // within the drop's rise -- 03.12.2026, V7d)
-    float arms = 0.5 + 0.5 * cos( a * 5.0 + depth * tw * 1.6 - sceneAdvance * 0.8 - drop * 0.6 );
+    float arms = 0.5 + 0.5 * cos( a * 5.0 + depth * tw * 1.6 - sceneAdvance * 0.8 - drop_s * 0.6 );
     arms = pow( arms, 3.0 );
 
     // Colour: cool at the rim, heating toward the throat and with the tension.
@@ -146,7 +150,10 @@ void main()
     // (the bass at 0.25, from 1.4 and then 0.6: the throat flared with every bass note -- 27 flicker frames on the
     // catalogue bench; in a drop the glow is wide, and at 0.6 the bass still pumped most of the frame on every kick,
     // with the rings' beat pulse halved too -- 12 on the recheck, 03.12.2026)
-    float glow = exp( -r / ( 0.12 + 0.3 * drop ) ) * ( 0.5 + 0.25 * audioBass + 2.0 * drop );
+    // (and the drop itself: three times the throat's light on half again its width, from five times on 3.5 times
+    // the width -- the pulse stands at full within three frames, and the frame's light went from 123 to 300 in four:
+    // three jumps on the bench with the event piece, 03.12.2026)
+    float glow = exp( -r / ( 0.12 + 0.06 * drop ) ) * ( 0.5 + 0.25 * audioBass + 1.0 * drop );
     col += hot * glow;
 
     // Depth fog: far rings fade (fog rises with distance, correct sign).

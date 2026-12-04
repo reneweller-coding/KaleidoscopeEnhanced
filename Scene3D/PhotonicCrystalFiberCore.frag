@@ -138,7 +138,11 @@ void main()
     // LIGHT PULSES race down the fiber core on the kick — the point of a
     // photonic crystal fiber is guided light, so SHOW the light.
     float pz = fract( vWorldPos.z * 0.06 - time * 0.9 - audioAdvance * 0.4 );
-    float pulse = exp( -pz * 7.0 ) * ( 0.5 + 1.1 * audioKick );
+    float pulse = exp( -pz * 7.0 ) * smoothstep( 0.0, 0.1, pz ) * ( 0.5 + 1.1 * audioKick ); // (04.12.2026: the phase
+                                                                                             // starts over at full
+                                                                                             // strength -- in one frame
+                                                                                             // at every turn; it rises
+                                                                                             // over some frames now)
     // Falloffs re-scaled with the lattice: at the old rates the whole
     // cladding sat past exp(-3r) and the guided glow never reached it.
     float core_dist = length( vWorldPos.xy );

@@ -41,6 +41,7 @@ uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioSpread;    ///< narrow spectrum = collimated, wide = fanned out
 uniform float audioRoughness; ///< sensory dissonance -> track scatter
 uniform float audioHat;       ///< hi-hat / cymbal onset envelope
+uniform float audioHighSlow;  ///< The high band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float cascadeP;   ///< Cascade knob, 0.5..2.
 uniform float fieldP;     ///< Field knob, 0.5..2.
@@ -110,7 +111,9 @@ void main()
     // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Kick shockwave explosion
-    world_p += normalize( world_p + vec3( 0.001 ) ) * audioSwell * 2.0 * exp( -cycle * 3.0 );
+    world_p += normalize( world_p + vec3( 0.001 ) ) * audioSwell * 2.0 * exp( -cycle * 3.0 )
+               * smoothstep( 0.0, 0.08, cycle ); // (04.12.2026: the phase starts over at full strength -- in one frame
+                                                 // at every turn; it rises over some frames now)
 
     // Camera space
     vec3 cam_pos = vec3( 0.0, 0.0, -10.0 );
@@ -122,8 +125,12 @@ void main()
 
     // Point size attenuation — hi-hats/cymbals spark a scattered SUBSET of the
     // tracks into brief bright grains (bounded, so the frame cannot flood).
-    float hat_spark = min( audioHat, 1.0 ) * step( 0.62, seeds.z ) * ( 1.0 - cycle );
-    gl_PointSize = ( ( 7.0 + 5.0 * audioSwell * ( 1.0 - cycle ) + 4.5 * hat_spark )
+    float hat_spark = min( audioHat, 1.0 ) * step( 0.62, seeds.z ) * ( 1.0 - cycle ) * smoothstep( 0.0, 0.08, cycle );
+    // the sparks' size on the slow highs; their colour keeps the hats (03.12.2026, rule V7d: the shape on the slow
+    // signal, the light on the fast one)
+    float size_spark = min( audioHighSlow, 1.0 ) * step( 0.62, seeds.z ) * ( 1.0 - cycle )
+                       * smoothstep( 0.0, 0.08, cycle );
+    gl_PointSize = ( ( 7.0 + 5.0 * audioSwell * ( 1.0 - cycle ) * smoothstep( 0.0, 0.08, cycle ) + 4.5 * size_spark )
                      * ( 1.0 / max( gl_Position.w * 0.1, 0.5 ) ) )
                    * PointScale;
 
@@ -132,7 +139,7 @@ void main()
     // Pure Cherenkov cyan / ultraviolet electric color
     vec3 cherenkov_cyan = vec3( 0.05, 0.85, 1.0 );
     vec3 cherenkov_white = vec3( 0.9, 0.98, 1.0 );
-    vec3 col = mix( cherenkov_cyan, cherenkov_white, exp( -cycle * 4.0 ) );
+    vec3 col = mix( cherenkov_cyan, cherenkov_white, exp( -cycle * 4.0 ) * smoothstep( 0.0, 0.08, cycle ) );
     // Cymbal hits also flash those sparked tracks toward pure white.
     col = mix( col, cherenkov_white, hat_spark * 0.35 );
 

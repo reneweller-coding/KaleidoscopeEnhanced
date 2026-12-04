@@ -43,6 +43,7 @@ uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioFlux;      ///< Spectral flux (how fast the spectrum changes), 0..1.
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float densityP; ///< Density knob, 0..1.
 uniform float waveP;    ///< Wave knob.
@@ -202,7 +203,7 @@ void main()
 
     // Atmospheric gravity wave distortion
     vec2 wave_uv = uv;
-    wave_uv.x += sin( uv.y * 6.0 * wav + t ) * 0.05 * ( 1.0 + audioBass * 0.5 );
+    wave_uv.x += sin( uv.y * 6.0 * wav + t ) * 0.05 * ( 1.0 + audioBassSlow * 0.5 );
     wave_uv.y += cos( uv.x * 4.0 * wav - t * 0.8 ) * 0.04;
 
     // Multi-octave polar stratospheric cloud wisps
@@ -273,7 +274,9 @@ void main()
                        * smoothstep( 0.96, 0.975, sparkle ) * smoothstep( 0.25, 0.35, cloud_density );
             vec2  kp = ( vec2( fract( sparkle * 7.3 ), fract( sparkle * 13.7 ) ) - 0.5 ) * 0.7;
             float kd = dot( kf - kp, kf - kp );
-            col += glowSat( vec3( 1.2, 1.1, 1.0 ), audioHigh * 1.5, 0.85 ) * exp( -kd * 55.0 ) * wj;
+            // (they come in over the fifth above the threshold: at 0.4 they stood at 0.6 of their light at once)
+            col += glowSat( vec3( 1.2, 1.1, 1.0 ), audioHigh * 1.5, 0.85 ) * exp( -kd * 55.0 ) * wj
+                   * smoothstep( 0.4, 0.6, audioHigh );
         }
     }
 

@@ -42,6 +42,7 @@ uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float pitchP; ///< Pitch knob, 0..1.
 uniform float dustP;  ///< Dust knob, 0..1.
@@ -118,7 +119,7 @@ void main()
     float hue = ( hueP > 0.001 ) ? hueP : 0.0;
     float pitch = 0.22 + 0.1 * clamp( pitchP, 0.0, 1.0 ); // groove spacing
     float dust = 0.3 + 0.7 * clamp( dustP, 0.0, 1.0 );
-    float depth = 0.03 + 0.05 * clamp( audioBass, 0.0, 1.0 );
+    float depth = 0.03 + 0.05 * clamp( audioBassSlow, 0.0, 1.0 );
     float hi = clamp( audioHigh * 2.0, 0.0, 1.0 );
     float scroll = sceneAdvance * 1.5 + sceneTime * 0.3;
     // Grooves run diagonally across the field (a curved arc of the record

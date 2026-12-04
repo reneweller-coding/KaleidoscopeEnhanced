@@ -38,6 +38,7 @@ uniform float audioPhrasePos;  ///< Position within the current 8-bar phrase, 0.
 uniform float audioPhraseLeft; ///< Seconds left to the next 8-bar phrase boundary.
 uniform float audioBuildUp;    ///< Build-up toward a drop, 0..1.
 uniform float audioDrop;       ///< Drop envelope: high after a detected drop, decaying.
+uniform float audioDropSlow;   ///< The drop eased in (half a second), 0..1: shapes that follow the drop take this one.
 uniform float audioBeatPhase;  ///< Position within the current beat, 0..1.
 uniform float audioKick;       ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioLevel;      ///< Overall loudness, 0..1.
@@ -148,8 +149,12 @@ void main()
     col += hot * exp( -abs( r - outer ) * 40.0 ) * audioKick * 0.6;
 
     // Drop shockwave ring racing outward.
-    float wave = exp( -abs( r - ( 0.3 + 1.2 * ( 1.0 - bloom ) ) ) * 30.0 ) * bloom;
-    col += hot * wave * 1.5;
+    // The ring comes in with the eased drop: on the drop itself it stood at full on the rosette within three frames
+    // of the drop (nine jumps of 15 times the neighbourhood on the catalogue bench with the event piece, 04.12.2026).
+    float wave = exp( -abs( r - ( 0.3 + 1.2 * ( 1.0 - bloom ) ) ) * 30.0 ) * bloom
+                 * smoothstep( 0.05, 0.5, clamp( audioDropSlow, 0.0, 1.0 ) );
+    // (at 1.5 the ring still stood out of the dark within five frames: nine jumps on the look run, 04.12.2026)
+    col += hot * wave * 0.6;
 
     // Background: the photo, dim and desaturated, turning slowly.
     float ca = cos( sceneAdvance * 0.03 ), sa = sin( sceneAdvance * 0.03 );

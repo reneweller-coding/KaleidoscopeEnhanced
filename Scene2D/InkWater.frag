@@ -169,7 +169,10 @@ void main()
 
     // The whole water volume swirls slowly with the (slew-limited) bass and
     // breathes with the swell.
-    p = rot( audioPhase * 0.05 * swirl + time * 0.006 ) * p;
+    // (The turn's pace at a fixed swirl, 1.2: the presets breathe swirlP with the swell, and as a factor of the
+    // phase -- hundreds after some minutes -- every change of it turned the whole frame; 03.12.2026.  The swirl
+    // still winds the vortex below.)
+    p = rot( audioPhase * 0.06 + time * 0.006 + 0.3 * ( swirl - 1.2 ) ) * p;
     p /= ( 1.0 + 0.10 * audioSwell );
 
     // BASS VORTEX: the volume curls around a slowly drifting centre, wound

@@ -34,6 +34,7 @@ uniform sampler2D tex0;           ///< The current photo.
 uniform sampler2D tex1;           ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation;  ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 uniform float     audioValence;   ///< Mood valence: 0 dark .. 1 bright.
+uniform float     audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 out vec4 vCol;    ///< Colour (from the vertex stage).
 out vec3 vCorner; ///< Corner (from the vertex stage).
@@ -119,6 +120,9 @@ float hash11( float n )
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
+    // (03.12.2026, rule V7d: what reaches a position follows the slow signals -- the low, middle and high band over
+    // a second, the swell, the eased drop --, not the drums' or the bands' own envelopes: on those the shape stood
+    // elsewhere within a frame or two of every hit.  Found by following the variables to gl_Position.)
     float idx = attrA.w;
 
     // FPS budget (gliding 1 -> 0.5): every 2nd cube shrinks away with it and is not drawn once gone.
@@ -168,8 +172,9 @@ void main()
         int   gi = int( g );
         float R = gr[gi];
         float dir = ( mod( g, 2.0 ) < 0.5 ) ? 1.0 : -1.0;
-        float rot = spin * dir * ( 6.0 / R )
-                    * ( 1.0 + 0.5 * audioDrop );
+        // (no factor of the drop: spin is a clock that only grows, and half of it times the drop's pulse turned every
+        // gear by the clock's whole count at a drop and back -- check_phase_products.py's fault, 03.12.2026)
+        float rot = spin * dir * ( 6.0 / R );
 
         vec2  P;
         float s = 1.0;
@@ -245,7 +250,7 @@ void main()
         if ( k < 200.0 )
         {
             float d = k / 200.0;
-            float stroke = -3.5 * audioKick - 1.0
+            float stroke = -3.5 * audioBassSlow - 1.0
                            + 1.0 * sin( 6.2831853 * audioBarPhase * 4.0 );
             world = vec3( -34.0 + d * 4.0, 20.0 + stroke, 35.0 );
             col = vec3( 0.75, 0.30, 0.15 );

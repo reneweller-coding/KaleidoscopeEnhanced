@@ -30,16 +30,18 @@ uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
-uniform float sceneAdvance;      ///< The music's advance since this scene was activated (integrated, never jumps).
-uniform float sceneTime;         ///< Seconds since this scene was activated.
-uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                 ///< backwards).
-uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
-uniform float audioHigh;         ///< High band level, 0..1.
-uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioLevel;        ///< Overall loudness, 0..1.
-uniform float audioChromaHue;    ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
-uniform float audioValence;      ///< Mood valence: 0 dark .. 1 bright.
+uniform float sceneAdvance;          ///< The music's advance since this scene was activated (integrated, never jumps).
+uniform float sceneTime;             ///< Seconds since this scene was activated.
+uniform float audioAdvance;          ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                     ///< backwards).
+uniform float audioSpectrum[32];     ///< Spectrum bands, 0..1.
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (rule
+                                     ///< V7d).
+uniform float audioHigh;             ///< High band level, 0..1.
+uniform float audioSwell;            ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioLevel;            ///< Overall loudness, 0..1.
+uniform float audioChromaHue;        ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioValence;          ///< Mood valence: 0 dark .. 1 bright.
 
 uniform float densP;  ///< Density knob, 0..1.
 uniform float cloudP; ///< Cloud knob, 0..1.
@@ -137,7 +139,9 @@ void main()
         vec2  off = vec2( hash21( cell + 3.1 ), hash21( cell + 7.7 ) ) - 0.5;
         int   band = int( mod( floor( cell.x * 0.7 + cell.y * 1.3 + 8.0 ), 32.0 ) );
         float e = clamp( audioSpectrum[band] * 1.5, 0.0, 1.0 );
-        float expand = clamp( bias + 0.22 * e + 0.6 * cloud, 0.0, 1.3 );
+        // the sac's size on the slow band; its light keeps the fast one (the slow signal: it places the pattern, rule
+        // V7d, 03.12.2026)
+        float expand = clamp( bias + 0.22 * clamp( audioSpectrumSlow[band] * 1.5, 0.0, 1.0 ) + 0.6 * cloud, 0.0, 1.3 );
         float r = 0.12 + 0.3 * expand * ( 0.7 + 0.5 * hash21( cell + 9.9 ) );
         float d = length( f - off * 0.5 );
         float sac = smoothstep( r, r * 0.6, d );

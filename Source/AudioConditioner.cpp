@@ -155,6 +155,22 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
             m_specVis[i] += ( v - m_specVis[i] ) * std::min( 1.f, dt * 3.2f );
         audio_fx.spectrum[i] = m_specVis[i];
     }
+    // The slow spectrum (AudioFeatures::spectrumSlow, 03.12.2026): what a shape built from the bands may follow.
+    // Even at the attack above a column whose height is its band stood up within three frames of a hit and fell
+    // again -- CubeWave's blocks at fifteen times their height: 78 frames with a tile that blinked in place on the
+    // jump bench with the event piece.  The light keeps the fast spectrum.
+    {
+        const float k = 1.f - expf( -dt / 0.5f );
+        for ( int i = 0; i < AudioFeatures::SpectrumBands; ++i )
+        {
+            if ( !m_specSlowSet )
+                m_specSlow[i] = m_specSlowShown[i] = m_specVis[i];
+            m_specSlow[i] += ( m_specVis[i] - m_specSlow[i] ) * k;
+            m_specSlowShown[i] = slewToward( m_specSlowShown[i], m_specSlow[i], 1.2f, dt );
+            audio_fx.spectrumSlow[i] = m_specSlowShown[i];
+        }
+        m_specSlowSet = true;
+    }
 
     // The six band levels and the three relative ones get the spectrum's ballistics: its attack (7 a second in a calm
     // preset, 12 in the others since 03.12.2026, 22 before) and its release (3.2).  They came through as the analyser
@@ -641,6 +657,15 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     audio_fx.dropPulse = m_dropSmooth;
     m_drumVis[6] += ( m_dropSmooth - m_drumVis[6] ) * ( 1.f - expf( -dt / 0.05f ) );   // AudioFeatures::dropVis
     audio_fx.dropVis = std::min( m_drumVis[6] * std::max( ctx.dropFlash, 0.f ), 1.f ); // (Context::dropFlash)
+    // The drop for shapes (AudioFeatures::dropSlow, 03.12.2026): two more stages of 0.15 s, so it starts with no
+    // slope and takes half a second to come up.  44 vertex stages put a position on a fast value, a dozen of them on
+    // the drop -- OrbitalDrop's orbits closed from 61 units to 6 within five frames.
+    {
+        const float k = 1.f - expf( -dt / 0.15f );
+        m_dropSlowA += ( audio_fx.dropVis - m_dropSlowA ) * k;
+        m_dropSlowB += ( m_dropSlowA - m_dropSlowB ) * k;
+        audio_fx.dropSlow = m_dropSlowB;
+    }
 
     // ---- Virtual camera (global "Regie" layer, applied in the present
     // pass): micro drift keeps every effect subtly "filmed"; the downbeat

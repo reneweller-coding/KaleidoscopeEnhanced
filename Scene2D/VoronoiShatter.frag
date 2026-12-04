@@ -53,10 +53,12 @@ uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioSubBass;   ///< Sub-bass band level, 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 
-uniform float cellsP;       ///< preset: shard count
-uniform float flyP;         ///< preset: how far shards travel
-uniform float edgeP;        ///< Edge knob, 0.4..1.
-uniform float audioValence; ///< preset: crack brightness
+uniform float cellsP;        ///< preset: shard count
+uniform float flyP;          ///< preset: how far shards travel
+uniform float edgeP;         ///< Edge knob, 0.4..1.
+uniform float audioValence;  ///< preset: crack brightness
+uniform float audioDropSlow; ///< The drop's envelope with an eased rise (half a second), 0..1: geometry may follow it
+                             ///< (rule V7d).
 
 /**  The photo at a coordinate: the cross-fade of tex0 and tex1.
  *
@@ -166,15 +168,18 @@ void main()
     // single beat instead of holding together between the real dramatic
     // moments.
     float blast = flyP * ( 0.05 + 0.55 * audioDrop + 0.12 * audioSwell + 0.30 * audioBuildUp + 0.06 * audioSwell );
+    // (a slow twin for what places things: rule V7d, 03.12.2026)
+    float blast_s = flyP
+                    * ( 0.05 + 0.55 * audioDropSlow + 0.12 * audioSwell + 0.30 * audioBuildUp + 0.06 * audioSwell );
 
     // Each shard flies outward from the frame's centre, spins about its own
     // centre, and drifts back.  Flying along a shared direction would slide the
     // whole image; radial motion is what reads as breaking apart.
     vec2 dir = normalize( cell_centre - vec2( 0.5 ) + 1e-4 );
-    vec2 offset = dir * blast * ( 0.35 + 1.2 * rnd.x )
-                  + ( rnd.zw - 0.5 ) * blast * 0.6;
+    vec2 offset = dir * blast_s * ( 0.35 + 1.2 * rnd.x )
+                  + ( rnd.zw - 0.5 ) * blast_s * 0.6;
 
-    float spin = blast * ( rnd.y - 0.5 ) * 2.0;
+    float spin = blast_s * ( rnd.y - 0.5 ) * 2.0;
     float cs = cos( spin ), sn = sin( spin );
     mat2  rot = mat2( cs, -sn, sn, cs );
 
@@ -182,7 +187,7 @@ void main()
     // so the image travels WITH the piece.
     vec2 local = uv - cell_centre;
     local.x *= aspect;
-    local = rot * local * ( 1.0 - 0.10 * blast );
+    local = rot * local * ( 1.0 - 0.10 * blast_s );
     local.x /= aspect;
     vec2 suv = cell_centre + local - offset;
 
@@ -201,7 +206,7 @@ void main()
 
     // The crack.  d2 - d1 is the distance to the cell boundary.
     float edge = d2 - d1;
-    float crack = 1.0 - smoothstep( 0.0, 0.055 + 0.05 * blast, edge );
+    float crack = 1.0 - smoothstep( 0.0, 0.055 + 0.05 * blast_s, edge );
 
     // Cracks are dark where the shards still touch and GLOW once they part —
     // the gap between them is where the light behind gets through.

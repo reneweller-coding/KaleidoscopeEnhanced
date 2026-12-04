@@ -149,7 +149,7 @@ void main()
     float spark_density = 40.0 * ( sparkP > 0.01 ? sparkP : 1.5 );
     vec2  grid_id = floor( p * spark_density );
     float h = hash( grid_id );
-    float spark_flash = pow( max( 0.0, sin( h * 6.28 + t * 6.0 + audioFlux * 4.0 ) ), 12.0 );
+    float spark_flash = pow( max( 0.0, sin( h * 6.28 + t * 6.0 ) ), 12.0 );
     spark_flash *= smoothstep( 0.1, 0.6, shear_activation + crest ) * ( 0.8 + 2.0 * audioHigh );
 
     // Base ocean deep color tinted with photo palette

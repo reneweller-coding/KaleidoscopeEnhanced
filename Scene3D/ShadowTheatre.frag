@@ -107,7 +107,11 @@ float noise2( vec2 p )
 vec3 photo( vec2 uv )
 {
     uv = clamp( uv, 0.0, 1.0 );
-    return mix( texture( tex1, uv ).rgb, texture( tex0, uv ).rgb, 1.0 - interpolation );
+    // interpolation is 1 while tex0 stands alone and runs to 0 as tex1 comes.  (Until 03.12.2026 the weight was
+    // 1.0 - interpolation: the scene showed tex1 -- the slot the loader writes the next photo into -- and the photo
+    // changed in one frame at every load and every swap; 23 times its neighbourhood on the bench with the event
+    // piece.)
+    return mix( texture( tex1, uv ).rgb, texture( tex0, uv ).rgb, interpolation );
 }
 
 /** Entry point of this shader stage (the file description says what it draws). */

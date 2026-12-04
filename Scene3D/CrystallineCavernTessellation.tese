@@ -16,17 +16,19 @@ layout( quads, fractional_odd_spacing, ccw ) in;
 in vec3 tcPos[]; ///< Pos (from the tessellation control stage).
 in vec2 tcUV[];  ///< UV (from the tessellation control stage).
 
-uniform mat4  projM;        ///< Projection matrix.
-uniform float eyeOff;       ///< Stereo eye offset (0 in mono).
-uniform float time;         ///< Seconds since this activation, plus a rolled start (see sceneTime).
-uniform float audioPhase;   ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                            ///< backwards).
-uniform float audioKick;    ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioBass;    ///< Bass band level, 0..1.
-uniform float audioMid;     ///< Mid band level, 0..1.
-uniform float audioHigh;    ///< High band level, 0..1.
-uniform float audioSwell;   ///< Slow loudness envelope, 0..1 (seconds).
+uniform mat4  projM;         ///< Projection matrix.
+uniform float eyeOff;        ///< Stereo eye offset (0 in mono).
+uniform float time;          ///< Seconds since this activation, plus a rolled start (see sceneTime).
+uniform float audioPhase;    ///< Rotation phase driven by the music (integrated, never jumps).
+uniform float audioAdvance;  ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                             ///< backwards).
+uniform float audioKick;     ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioBass;     ///< Bass band level, 0..1.
+uniform float audioMid;      ///< Mid band level, 0..1.
+uniform float audioHigh;     ///< High band level, 0..1.
+uniform float audioSwell;    ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow; ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float audioHighSlow; ///< The high band over about a second, 0..1: geometry may follow it (rule V7d).
 
 out vec3  tePos;     ///< Pos (from the tessellation evaluation stage).
 out vec3  teNormal;  ///< Normal (from the tessellation evaluation stage).
@@ -85,6 +87,9 @@ float voronoi( vec2 x, float px )
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
+    // (03.12.2026, rule V7d: what reaches a position follows the slow signals -- the low, middle and high band over
+    // a second, the swell, the eased drop --, not the drums' or the bands' own envelopes: on those the shape stood
+    // elsewhere within a frame or two of every hit.  Found by following the variables to gl_Position.)
     float u = gl_TessCoord.x;
     float v = gl_TessCoord.y;
 
@@ -105,7 +110,7 @@ void main()
     // v_crystal goes NEGATIVE on part of the surface, and pow(x, 2.2) with x < 0
     // is UNDEFINED in GLSL -- in practice NaN, which propagates through r into
     // gl_Position and throws the whole patch off screen.
-    float crystal_height = max( 1.0 - v_crystal, 0.0 ) * ( 0.8 + 0.6 * audioHigh );
+    float crystal_height = max( 1.0 - v_crystal, 0.0 ) * ( 0.8 + 0.6 * audioHighSlow );
 
     // Sharp faceted crystal spikes
     crystal_height = pow( crystal_height, 2.2 ) * 1.5;
@@ -115,7 +120,7 @@ void main()
     // continuous across the closed seam -- cos(10) = -0.84 against cos(0) = 1
     // was a 0.55 step in the wall radius on its own.
     float wall_displace = ( sin( uv.y * 12.0 ) * cos( uv.x * 12.5663706 ) )
-                          * 0.3 * ( 1.0 + 0.5 * audioBass );
+                          * 0.3 * ( 1.0 + 0.5 * audioBassSlow );
 
     // Total displacement
     float r = cavern_radius - crystal_height - wall_displace;

@@ -39,6 +39,8 @@ uniform float audioDownbeat;     ///< Downbeat accent: a decaying pulse on the b
 uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioChromaHue;    ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioDrop;         ///< Drop envelope: high after a detected drop, decaying.
+uniform float audioDropSlow; ///< The drop's envelope with an eased rise (half a second), 0..1: geometry may follow it
+                             ///< (rule V7d).
 uniform float dayPhase;          ///< slow host day/night cycle, 0..1 -> ambient light angle
 
 out vec4  vCol;    ///< Colour (from the vertex stage).
@@ -74,6 +76,9 @@ float hash11( float n )
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
+    // (03.12.2026, rule V7d: what reaches a position follows the slow signals -- the low, middle and high band over
+    // a second, the swell, the eased drop --, not the drums' or the bands' own envelopes: on those the shape stood
+    // elsewhere within a frame or two of every hit.  Found by following the variables to gl_Position.)
     float idx = attrA.w;
 
     // The monoliths are never dropped by the detail budget.
@@ -116,7 +121,7 @@ void main()
         float H = 9.0 + r4 * 15.0;
 
         // Levitation on the drop (slewed dropPulse -> smooth rise/settle).
-        float lift = audioDrop * ( 2.5 + 3.0 * r2 );
+        float lift = audioDropSlow * ( 2.5 + 3.0 * r2 );
 
         world = vec3( side * lane, H * 0.5 - 8.0 + lift, z );
         scale = vec3( 2.6, H, 0.9 + r3 );

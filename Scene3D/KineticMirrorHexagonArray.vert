@@ -34,6 +34,7 @@ uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioFlux;      ///< Spectral flux (how fast the spectrum changes), 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float waveP;  ///< Wave knob.
 uniform float tiltP;  ///< Tilt knob, 0..1.
@@ -85,6 +86,9 @@ vec3 imgPalette( float t )
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
+    // (03.12.2026, rule V7d: what reaches a position follows the slow signals -- the low, middle and high band over
+    // a second, the swell, the eased drop --, not the drums' or the bands' own envelopes: on those the shape stood
+    // elsewhere within a frame or two of every hit.  Found by following the variables to gl_Position.)
     float wav = ( waveP > 0.0 ) ? waveP : 1.0;
     float tlt = ( tiltP > 0.0 ) ? tiltP : 1.0;
     float spd = ( speedP > 0.0 ) ? speedP : 1.0;
@@ -108,7 +112,7 @@ void main()
 
     // Dynamic wave elevation traveling through kinetic array
     float wave_dist = length( center_pos.xy );
-    float height_wave = sin( wave_dist * 4.0 - t * 3.0 + audioPhase ) * ( 0.4 + 0.4 * audioBass ) * wav;
+    float height_wave = sin( wave_dist * 4.0 - t * 3.0 + audioPhase ) * ( 0.4 + 0.4 * audioBassSlow ) * wav;
     center_pos.z += height_wave;
 
     // Kinetic mirror tilt angle (mechanical wave machine)

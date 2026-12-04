@@ -231,8 +231,12 @@ void main()
     vec2  p = screenP();
     float nx = floor( 8.0 + 10.0 * clamp( tilesP, 0.0, 1.0 ) ), ny = floor( nx * 0.5625 + 0.5 );
     float L = floor( 12.0 + 20.0 * clamp( lengthP, 0.0, 1.0 ) );
-    float beats = texelFetch( texState, ivec2( 0, 0 ), 0 ).r;
-    float frac = smoothstep( 0.0, 1.0, clamp( audioBeatPhase * 1.4, 0.0, 1.0 ) ); // the slide glides over the beat
+    // The count and the phase it was taken with, both from the state: while the host holds the picture at a stop
+    // of the music the state steps a twentieth as often, and with the live phase the picture stood a beat
+    // back from the phase's wrap to the next step (03.12.2026).
+    vec4  bs = texelFetch( texState, ivec2( 0, 0 ), 0 );
+    float beats = bs.r;
+    float frac = smoothstep( 0.0, 1.0, clamp( bs.g * 1.4, 0.0, 1.0 ) ); // the slide glides over the beat
     float rnd = floor( beats / ( 2.0 * L ) );
     float c = mod( beats, 2.0 * L );
     // how many of this round's steps stand done, and the step gliding now (forward, or being undone)

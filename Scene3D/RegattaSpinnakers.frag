@@ -34,6 +34,7 @@ uniform float     audioChromaHue; ///< Hue of the dominant pitch class (radians,
 uniform float     audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                                   ///< backwards).
 uniform float audioValence;       ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioBassSlow;      ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float hueP;               ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 
 /**  The photo at a coordinate: the cross-fade of tex0 and tex1.
@@ -98,7 +99,7 @@ void main()
         vec2  cf = fract( cu ) - 0.5;
         vec2  co = vec2( hash21( cc + 1.3 ), hash21( cc + 5.9 ) ) - 0.5;
         float cap = smoothstep( 0.3, 0.1, length( ( cf - co * 0.5 ) * vec2( 0.6, 1.0 ) ) )
-                    * step( 1.0 - 0.15 * clamp( audioBass, 0.0, 1.0 ) - 0.03, hash21( cc ) );
+                    * step( 1.0 - 0.15 * clamp( audioBassSlow, 0.0, 1.0 ) - 0.03, hash21( cc ) );
         col = mix( sea, vec3( 0.95, 0.98, 1.0 ) * sun, cap );
         col += vec3( 1.0 ) * pow( hash21( cc + 9.9 ), 20.0 ) * clamp( audioHigh * 2.0, 0.0, 1.0 ) * 0.3 * cap;
         // Haze toward the horizon.

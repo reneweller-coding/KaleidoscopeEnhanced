@@ -160,10 +160,13 @@ void main()
     float aspect = resolution.x / resolution.y;
     vec2  p = ( gl_FragCoord.xy / resolution - 0.5 ) * vec2( aspect, 1.0 );
 
-    float       hue = ( hueP > 0.001 ) ? hueP : 0.0;
-    float       cloud_base = 0.15 + 0.2 * clamp( heightP, 0.0, 1.0 );
-    float       sea_bright = 0.4 + 0.6 * clamp( seaP, 0.0, 1.0 );
-    float       strike = clamp( audioHarmChange * 1.6, 0.0, 1.0 );
+    float hue = ( hueP > 0.001 ) ? hueP : 0.0;
+    float cloud_base = 0.15 + 0.2 * clamp( heightP, 0.0, 1.0 );
+    float sea_bright = 0.4 + 0.6 * clamp( seaP, 0.0, 1.0 );
+    // The strike rises in an S over the change's envelope: as 1.6 times the envelope the bolt stood at full within
+    // four frames of a change of harmony, on a night that is otherwise black (two jumps of nine times the
+    // neighbourhood on the catalogue bench with the event piece, 04.12.2026).
+    float       strike = smoothstep( 0.0, 0.65, audioHarmChange );
     const float horizon = -0.12;
 
     // The bolt: from a cloud point down to the sea, then twelve limbs whose
@@ -201,7 +204,10 @@ void main()
         float lit = strike * exp( -length( p - top ) * 2.5 ) * 1.2 + audioKick * 0.35 * clouds;
         cloud_col += vec3( 0.8, 0.85, 1.0 ) * lit * clouds;
         col = mix( sky, cloud_col, deck );
-        col += bolt_col * ( core * 5.0 + glow * 1.0 ) * strike;
+        // The bolt stays faintly in the sky between strikes and flares to three times, not five: from nothing to
+        // five times on a black night it was the only thing in the frame -- four jumps and three flat frames on the
+        // look run after the catalogue bench (04.12.2026).
+        col += bolt_col * ( core * 3.0 + glow * 0.8 ) * ( 0.12 + 0.88 * strike );
     }
     else
     {
@@ -214,7 +220,7 @@ void main()
         float glow_r = exp( -d_ref * 12.0 );
         vec3  sea = imgPalette( hue * 0.159 + 0.6 ) * 0.06 * sea_bright;
         sea += img( fract( vec2( p.x * 0.5 + 0.5, ( p.y - horizon ) * 2.0 ) ) ) * 0.05 * sea_bright;
-        sea += bolt_col * ( core_r * 1.2 + glow_r * 0.4 ) * strike * sea_bright;
+        sea += bolt_col * ( core_r * 1.2 + glow_r * 0.4 ) * ( 0.12 + 0.88 * strike ) * sea_bright;
         sea += vec3( 0.8, 0.85, 1.0 ) * audioKick * 0.08 * sea_bright;
         // Darker toward the camera (the sea foreground).
         col = sea * ( 1.0 - 0.6 * smoothstep( horizon, -0.6, p.y ) );

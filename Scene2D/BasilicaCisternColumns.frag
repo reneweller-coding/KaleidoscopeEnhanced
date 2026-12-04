@@ -279,7 +279,9 @@ void main()
             vec2  rj = hash22( rc ) - 0.5;
             float ph = fract( sceneTime * 0.35 + hash21( rc + 5.0 ) );
             float ring = sin( ( length( rf - rj * 0.5 ) - ph * 0.5 ) * 60.0 )
-                         * exp( -abs( length( rf - rj * 0.5 ) - ph * 0.5 ) * 25.0 ) * ( 1.0 - ph );
+                         * exp( -abs( length( rf - rj * 0.5 ) - ph * 0.5 ) * 25.0 ) * ( 1.0 - ph )
+                         * smoothstep( 0.0, 0.1, ph ); // (04.12.2026: the phase starts over at full strength -- in one
+                                                       // frame at every turn; it rises over some frames now)
             vec3  rr = normalize( vec3( rd.x + ring * 0.01, -rd.y, rd.z + ring * 0.01 ) );
             float tr;
             vec3  refl = shade( wp + vec3( 0.0, 0.001, 0.0 ), rr, tr );

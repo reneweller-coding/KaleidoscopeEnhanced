@@ -82,6 +82,11 @@ float terrain( vec2 uv, out float energy, out float freq )
     // filling, so a fresh start rises out of a flat plain instead of showing a
     // wall of zeroes.
     energy *= smoothstep( 0.0, 0.12, spectroFill );
+    // The newest rows rise as they slide away from the eye: at full height at the eye, a loud spectrum stood the
+    // ground there above the camera within a frame -- the frame went grey, the eye inside the canyon floor, 15 times
+    // the neighbourhood on the catalogue bench with the event piece (04.12.2026).  Rows reach their full height some
+    // thirteen units ahead.
+    energy *= smoothstep( 0.0, 0.05, uv.y );
 
     // FALLBACK: with an empty spectrogram ring (probe render, fresh start)
     // synthesize a plausible sliding spectrum so the canyon is never a bare

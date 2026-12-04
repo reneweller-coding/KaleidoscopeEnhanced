@@ -14,7 +14,7 @@
  *  Audio Reactivity (structure, not only light):
  *    audioAdvance    -> the flow through the tubes (integrated, jump-free)
  *    audioPhase      -> the bundle turns (integrated)
- *    audioSpread     -> how far the tubes' paces differ
+ *    audioSpread     -> how far the tubes run ahead of each other (bounded)
  *    audioKick       -> the far glows flare (light)
  *    audioMode       -> glow colours: cool in minor, warm in major
  *    audioSwell      -> depth fog (slow)
@@ -240,8 +240,11 @@ void main()
     float      r = length( l );
     // Inside a tube: its own tunnel.
     float h = hash21( id );
-    float pace = 1.0 + ( h - 0.5 ) * 1.2 * clamp( audioSpread, 0.0, 1.0 );
-    float travel = ( 0.5 * sceneTime + 3.0 * audioAdvance ) * pace + h * 10.0;
+    // Each tube its own pace; the spread lets them run ahead of each other by a bounded amount.  (As a factor of the
+    // pace the spread moved every tube by the clock times its change, 03.12.2026.)
+    float pace = 1.0 + ( h - 0.5 ) * 0.6;
+    float travel = ( 0.5 * sceneTime + 3.0 * audioAdvance ) * pace
+                   + ( h - 0.5 ) * 2.0 * ( clamp( audioSpread, 0.0, 1.0 ) - 0.5 ) + h * 10.0;
     float z = tube_r / max( r, 1e-3 );
     float ang = atan( l.y, l.x ) + h * 6.28;
     float wz = 0.3 + 0.4 * clamp( wallZoomP, 0.0, 1.0 );

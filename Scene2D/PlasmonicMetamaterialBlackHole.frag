@@ -46,6 +46,7 @@ uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioFlux;      ///< Spectral flux (how fast the spectrum changes), 0..1.
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float trapRadiusP; ///< Trap radius knob: graded-index metamaterial outer trap radius (0.6..1.6).
 uniform float spiralCurlP; ///< Spiral curl knob: logarithmic ray-bending curvature, 2..6.
@@ -95,7 +96,7 @@ void main()
 
     // Graded refractive index profile: n(r) = (R_out / r)^2 inside trap radius
     float r_out = ( trapRadiusP > 0.01 ? trapRadiusP : 0.85 ) * ( 0.9 + 0.2 * audioSwell );
-    float r_core = 0.15 * ( 1.0 + 0.2 * audioSubBass );
+    float r_core = 0.15 * ( 1.0 + 0.2 * audioBassSlow );
 
     // Logarithmic spiral light bending rays: r = r0 * exp(-k * theta)
     float k_curl = ( spiralCurlP > 0.01 ? spiralCurlP : 3.5 );

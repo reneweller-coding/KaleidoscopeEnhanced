@@ -35,6 +35,7 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
@@ -114,7 +115,8 @@ void main()
     // Create energy bands by sampling sine waves with different frequencies
     float band1 = sin( twist * 5.0 + z * 2.0 );
     float band2 = sin( twist * 8.0 - z * 1.5 );
-    float band3 = sin( a * 12.0 + z * 3.0 + audioKick * 5.0 ); // high freq on kick
+    float band3 = sin( a * 12.0 + z * 3.0 + audioBassSlow * 5.0 ); // (the slow signal: it places the pattern, rule V7d,
+                                                                   // 03.12.2026)
 
     // Interference pattern
     float pattern = band1 * band2 + band3 * 0.5;

@@ -10,8 +10,8 @@
  *  the indirect-draw vertex buffer.
  *
  *  Each shell is tied to one band of audioSpectrum, so bass lights the
- *  tight inner shells and treble streams the far outer ones; audioKick
- *  fattens every tube's radius a little; audioSwell breathes the planet's
+ *  tight inner shells and treble streams the far outer ones; the slow spectrum
+ *  (audioSpectrumSlow) sets every tube's thickness; audioSwell breathes the planet's
  *  radius; audioAdvance (not raw time) drives the dipole's
  *  slow tumble and an equator-to-pole plasma pulse, so nothing jumps when
  *  the music's level changes. shellsP/tubeP/tiltP are user presets for
@@ -48,16 +48,17 @@ layout( std430, binding = 1 ) buffer Cmd
     uint cmd[];
 };
 
-uniform uint  maxVertices;       ///< Capacity of the vertex buffer (compute stage).
-uniform float time;              ///< Seconds since this activation, plus a rolled start (see sceneTime).
-uniform float sceneSeed;         ///< A random number fixed per activation.
-uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                 ///< backwards).
-uniform float audioLevel;        ///< Overall loudness, 0..1.
-uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioHigh;         ///< High band level, 0..1.
-uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
+uniform uint  maxVertices;           ///< Capacity of the vertex buffer (compute stage).
+uniform float time;                  ///< Seconds since this activation, plus a rolled start (see sceneTime).
+uniform float sceneSeed;             ///< A random number fixed per activation.
+uniform float audioAdvance;          ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                     ///< backwards).
+uniform float audioLevel;            ///< Overall loudness, 0..1.
+uniform float audioKick;             ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioSwell;            ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioHigh;             ///< High band level, 0..1.
+uniform float audioSpectrum[32];     ///< Spectrum bands, 0..1.
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (V7d).
 
 uniform float shellsP; ///< preset: how far the outer shells reach
 uniform float tubeP;   ///< preset: field-line thickness
@@ -253,7 +254,10 @@ void main()
     // fattens its own shell rather than only brightening it.
     // The band and the kick thicken the tube by up to 1.6 times (until 02.12.2026 3.2 times: every line of the
     // field swelled within a frame or two of a note, the jump screening of that day).
-    float rad = tubeP * 0.014 * ( 1.0 + 1.2 * energy + 0.4 * audioKick );
+    // The tubes' thickness on the slow spectrum: on the bands themselves (and the kick) every field line swelled and
+    // shrank from frame to frame -- three jumps of ten times the neighbourhood on the catalogue bench with the event
+    // piece, 04.12.2026; rule V7d.  The energy written for the light keeps the fast bands.
+    float rad = tubeP * 0.014 * ( 1.0 + 1.2 * audioSpectrumSlow[band] * ( 0.9 + 0.6 * audioSwell ) );
 
     vec3 up = abs( dir.y ) < 0.9 ? vec3( 0.0, 1.0, 0.0 ) : vec3( 1.0, 0.0, 0.0 );
     vec3 u = normalize( cross( dir, up ) );

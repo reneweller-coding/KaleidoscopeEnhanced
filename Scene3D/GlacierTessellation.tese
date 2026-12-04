@@ -20,13 +20,16 @@ uniform mat4  projM;  ///< Projection matrix.
 uniform float eyeOff; ///< Stereo eye offset (0 in mono).
 uniform float time;   ///< Seconds since this activation, plus a rolled start (see sceneTime).
 
-uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                 ///< backwards).
-uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioSubBass;      ///< Sub-bass band level, 0..1.
-uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioDrop;         ///< Drop envelope: high after a detected drop, decaying.
-uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
+uniform float audioAdvance;          ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                     ///< backwards).
+uniform float audioKick;             ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioSubBass;          ///< Sub-bass band level, 0..1.
+uniform float audioSwell;            ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioDrop;             ///< Drop envelope: high after a detected drop, decaying.
+uniform float audioSpectrum[32];     ///< Spectrum bands, 0..1.
+uniform float audioBassSlow;         ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (rule
+                                     ///< V7d).
 
 uniform float waveHP; ///< Wave height knob.
 uniform float camHP;  ///< Camera height knob, 0..1.
@@ -64,12 +67,14 @@ float glacierHeight( vec2 p, float t, out float crevasse )
     crevasse = smoothstep( 0.85, 0.98, abs( crack_pattern ) );
 
     int   band = int( clamp( abs( p.x ) / 120.0 * 31.0, 0.0, 31.0 ) );
-    float h = ( base_cliff + wave1 + wave2 ) * ( 1.0 + audioSpectrum[band] * 0.8 ) * wh;
+    float h = ( base_cliff + wave1 + wave2 ) * ( 1.0 + audioSpectrumSlow[band] * 0.8 ) * wh;
     h -= crevasse * 6.0; // Deep drop into crevasse
 
     // Glacial surge on sub-bass
-    h += audioSubBass * 4.0 * sin( p.y * 0.05 - t * 3.0 );
-    h += audioKick * 3.0 * crevasse;
+    // (the slow bass for both: the ice is the frame's ground, and on the sub-bass level and the kick it heaved four
+    // and three units within a frame or two of every hit -- rule V7d, 03.12.2026)
+    h += audioBassSlow * 4.0 * sin( p.y * 0.05 - t * 3.0 );
+    h += audioBassSlow * 1.5 * crevasse;
 
     return h;
 }

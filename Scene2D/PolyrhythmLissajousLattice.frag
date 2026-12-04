@@ -197,8 +197,12 @@ void main()
         fragColor = stateStep();
         return;
     }
-    vec2  p = screenP();
-    float beats = texelFetch( texState, ivec2( 0, 0 ), 0 ).r + clamp( audioBeatPhase, 0.0, 1.0 );
+    vec2 p = screenP();
+    // The count and the phase it was taken with, both from the state: while the host holds the picture at a stop
+    // of the music the state steps a twentieth as often, and with the live phase the picture stood a beat
+    // back from the phase's wrap to the next step (03.12.2026).
+    vec4  bs = texelFetch( texState, ivec2( 0, 0 ), 0 );
+    float beats = bs.r + clamp( bs.g, 0.0, 1.0 );
     float n = floor( 4.0 + 3.0 * clamp( cellsP, 0.0, 1.0 ) );
     float cs = 1.0 / n;
     vec2  g = p / cs;

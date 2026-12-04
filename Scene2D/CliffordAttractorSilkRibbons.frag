@@ -103,7 +103,11 @@ void main()
     // c/d scale the cosine terms, i.e. how far each Clifford step folds the
     // sheet back on itself; sub-bass swells that fold depth. Bounded well
     // under the |x|,|y| <= 1+c limit so the attractor stays finite.
-    float fold_amp = 1.0 + 0.35 * audioBassSlow;
+    // (0.05, not 0.35: the map is chaotic -- 28 steps multiply a change of a parameter many thousand times --, and
+    // at 0.35 the slow bass moved c and d seven times faster than the scene's own drift does: where the bass came
+    // back at a drop whole regions took another colour from one frame to the next, the bench with the event piece,
+    // 03.12.2026)
+    float fold_amp = 1.0 + 0.05 * audioBassSlow;
     float c = ( 1.0 + 0.3 * sin( t * 0.4 + audioPhase * 0.3 ) ) * fold_amp;
     float d = ( 0.7 + 0.3 * cos( t * 0.35 ) ) * fold_amp;
 

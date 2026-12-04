@@ -708,6 +708,11 @@ private:
     // ---- DJ-STOP detection (see AudioFeatures::breakHold/breakSlam) ----
     float m_lvlFast = 0.f;      ///< ~60 ms full-band level EMA.
     float m_lvlSlow = 0.f;      ///< ~2.5 s reference level EMA (frozen during a stop).
+    float m_magRef = 0.f;       ///< The frame's spectral energy, followed up within 0.2 s and down over 5 s: what
+                                ///< "there is sound" is measured against (m_descHold).
+    float m_magPrev = 0.f;      ///< The frame's spectral energy one block ago (m_descHold: a collapse holds too).
+    float m_descHold = 1.f;     ///< How far the spectral descriptors follow their raw values: 1 with sound, 0 where
+                                ///< the frame's energy lies 40 dB under m_magRef (silence: they hold).
     int   m_stopBlocks = 0;     ///< Blocks spent in the current stop/collapse/slam state.
     bool  m_stopActive = false; ///< True while a DJ stop (full-spectrum collapse) is in progress.
     float m_breakSlam = 0.f;    ///< Decaying slam-back pulse; see AudioFeatures::breakSlam.

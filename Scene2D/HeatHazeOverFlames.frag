@@ -45,6 +45,7 @@ uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioMode;      ///< Mode of the music: 0 minor .. 1 major.
 uniform float audioRoughness; ///< Roughness (dissonance) of the sound, 0..1.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float bandP;  ///< Band knob, 0..1.
 uniform float flameP; ///< Flame knob: flame height, 0..1.
@@ -226,6 +227,8 @@ void main()
 {
     vec2  p = screenP();
     float bass = clamp( audioBass, 0.0, 1.0 );
+    // (a slow twin for what places things: rule V7d, 03.12.2026)
+    float bass_s = clamp( audioBassSlow, 0.0, 1.0 );
     float swell = clamp( audioSwell, 0.0, 1.0 );
     float mode = clamp( audioMode, 0.0, 1.0 );
     float rough = clamp( audioRoughness, 0.0, 1.0 );
@@ -244,7 +247,7 @@ void main()
     vec3 fire_c = mix( vec3( 0.2, 0.45, 1.0 ), vec3( 1.0, 0.5, 0.12 ), mode );
     vec3 col = ph * ( 0.8 + ( 0.2 + 0.4 * swell ) * exp( -fy * 3.0 ) * fire_c );
     // Flames: flickering tongues along the band's bottom.
-    float fh = ( 0.12 + 0.2 * clamp( flameP, 0.0, 1.0 ) ) * ( 0.8 + 0.5 * bass );
+    float fh = ( 0.12 + 0.2 * clamp( flameP, 0.0, 1.0 ) ) * ( 0.8 + 0.5 * bass_s );
     float tongue = 0.2
                    + 1.3 * pow( fbm3( vec2( p.x * 9.0 + band * 3.0, fy * 3.0 - T * 1.5 ) ), 2.0 )
                          * ( 0.6 + 0.8 * noise2( vec2( p.x * 30.0, T * 2.0 ) ) );

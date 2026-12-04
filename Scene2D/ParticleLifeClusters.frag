@@ -139,14 +139,16 @@ void finish( vec3 col )
     fragColor = vec4( clamp( t, 0.0, 1.0 ), 1.0 );
 }
 
-/**  A hue from the photo where the photo has colour and from a given hue where it is grey, blended on the circle (in
- * turns, -0.5..0.5).
+/**  A hue from the photo where the photo has colour and from a given hue where it is grey, blended on the circle.
  *
- * @param h   (in)
- * @param ph  (in)
+ * @param h   The hue to take where the photo is grey, in turns. (in)
+ * @param ph  The photo's colour. (in)
  *
- * Chosen by `satOf(ph) > 0.2` the hue of the whole picture flipped in one frame when a photo's cross-fade carried the
- * sample over the threshold (LiquidLightShow on the calm bench, 03.12.2026).
+ * @return
+ *   The hue in turns, -0.5..0.5.
+ *
+ * Chosen by `satOf(ph) > 0.2` the hue of the whole picture flipped in one frame when a photo's cross-fade carried
+ * the sample over the threshold (LiquidLightShow on the calm bench, 03.12.2026).
  **/
 float hueBlend( float h, vec3 ph )
 {

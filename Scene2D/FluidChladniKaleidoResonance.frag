@@ -11,7 +11,9 @@
  *  Audio Reactivity:
  *    audioAdvance -> drives continuous fluid curl advection & modal transitions
  *    audioKick    -> excites higher-order vibration harmonics & nodal line shockwaves
- *    audioCentroid-> selects Chladni modal quantum numbers (m, n)
+ *    audioHighSlow-> the Chladni figure (n, m): one glides into the next as the highs grow
+ *    audioSwell   -> the second mode number's distance from the first (gliding)
+ *    audioCentroid-> the nodal lines' width
  *    audioSubBass -> drives viscous fluid ripple turbulence & amplitude
  *    audioChromaHue-> rotates the iridescent thin-film fluid palette
  *
@@ -38,6 +40,7 @@ uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioFlux;      ///< Spectral flux (how fast the spectrum changes), 0..1.
+uniform float audioHighSlow;  ///< The high band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 
 // Per-activation variety
@@ -142,13 +145,21 @@ void main()
                                                                                   // fast audio (shake_scan, 02.12.2026)
     }
 
-    // Modal frequencies selected by audio centroid and per-activation mode
-    float n_mod = 2.0 + floor( ( modeP * 3.0 + audioCentroid * 4.0 ) );
-    float m_mod = n_mod + 1.0 + floor( audioFlux * 2.0 );
+    // The plate's figure (n, m): the per-activation mode, one figure further with the highs (the slow band), the
+    // second number one further with the swell -- the neighbouring figures cross-faded both ways.  (Until 03.12.2026
+    // the numbers were floor() of the spectral centroid and of the flux: another figure from one frame to the next,
+    // seven jumps in twenty seconds on the bench with the event piece.)
+    float n_f = 2.0 + modeP * 3.0 + 2.0 * clamp( audioHighSlow, 0.0, 1.0 );
+    float n_mod = floor( n_f ), n_glide = smoothstep( 0.3, 0.7, n_f - n_mod );
+    float m_glide = smoothstep( 0.35, 0.75, clamp( audioSwell, 0.0, 1.0 ) );
     float modal_ratio = 0.95 + 0.3 * sin( t * 0.7 );
 
     // Compute acoustic vibration field
-    float chladni_val = chladni2D( p_fluid, n_mod, m_mod, modal_ratio );
+    float chladni_val = mix( mix( chladni2D( p_fluid, n_mod, n_mod + 1.0, modal_ratio ),
+                                  chladni2D( p_fluid, n_mod, n_mod + 2.0, modal_ratio ), m_glide ),
+                             mix( chladni2D( p_fluid, n_mod + 1.0, n_mod + 2.0, modal_ratio ),
+                                  chladni2D( p_fluid, n_mod + 1.0, n_mod + 3.0, modal_ratio ), m_glide ),
+                             n_glide );
     float nodal_dist = abs( chladni_val );
 
     // Glowing nodal lines (sand particles gathering at zero-amplitude vibration lines)

@@ -22,13 +22,15 @@ uniform mat4  projM;  ///< Projection matrix.
 uniform float eyeOff; ///< Stereo eye offset (0 in mono).
 uniform float time;   ///< Seconds since this activation, plus a rolled start (see sceneTime).
 
-uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
-uniform float audioWave[64];     ///< The waveform: 64 points of the time signal, -1..1.
-uniform float audioBass;         ///< Bass band level, 0..1.
-uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioChromaHue;    ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
-uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                 ///< backwards).
+uniform float audioSpectrum[32];     ///< Spectrum bands, 0..1.
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (rule
+                                     ///< V7d).
+uniform float audioWave[64];         ///< The waveform: 64 points of the time signal, -1..1.
+uniform float audioBass;             ///< Bass band level, 0..1.
+uniform float audioSwell;            ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioChromaHue;        ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioAdvance;          ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                     ///< backwards).
 
 out vec4  vCol;  ///< Colour (from the vertex stage).
 out float vSide; ///< Which side of a strip (from the vertex stage).
@@ -58,6 +60,7 @@ void main()
     float ang = t * 6.2831853;
     int   band = int( mod( ri * 1.6, 32.0 ) );
     float lvl = audioSpectrum[band];
+    float lvl_s = audioSpectrumSlow[band]; // the ring's undulation follows the slow band, its light the fast one
 
     // Base radius breathes with the bass; the ring's own band adds a
     // smooth m-lobed undulation, and the REAL waveform is bent around the
@@ -70,7 +73,7 @@ void main()
     float R = ( 3.5 + ri * 1.55 ) * ( 1.0 + 0.05 * audioSwell )
               + sin( ang * mode + time * 0.7 + ri * 0.9
                      + audioAdvance * 0.4 )
-                    * ( 0.25 + 2.6 * lvl )
+                    * ( 0.25 + 2.6 * lvl_s )
               + wv * 1.5 * exp( -ri * 0.30 );
 
     // Tilted disc, slowly turning as a whole; sd = radial line thickness.

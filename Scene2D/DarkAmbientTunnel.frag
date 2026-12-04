@@ -41,8 +41,9 @@ uniform float audioCentroid; ///< tonal brightness 0=dark drone 1=bright shimmer
 uniform float audioFlux;     ///< spectral change rate 0..1
 
 // 6-band extras (only used by this shader; other shaders get -1 silently)
-uniform float audioSubBass; ///< 20-60 Hz  physical rumble / sub-bass weight
-uniform float audioLowMid;  ///< 150-500 Hz harmonic warmth / pad body
+uniform float audioSubBass;  ///< 20-60 Hz  physical rumble / sub-bass weight
+uniform float audioBassSlow; ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float audioLowMid;   ///< 150-500 Hz harmonic warmth / pad body
 
 // Integrated, jump-free audio motion (computed once per frame on the host)
 uniform float audioPhase;   ///< audio rotation phase (radians)
@@ -107,12 +108,14 @@ void main()
     col.rgb *= mix( void_blue, deep_amber, audioCentroid );
 
     // ---- Sub-bass vignette ----
-    // Darkness closes in from the screen edges as sub-bass energy rises.
-    // At audioSubBass=0 there is minimal vignette (0.3×).
-    // At audioSubBass=1 the vignette is maximal – the image retreats to a small
+    // Darkness closes in from the screen edges as the bass rises -- the slow band: the lit window's size is the
+    // frame's shape, and on the sub-bass level itself it sprang shut in one frame where the bass came back (the
+    // bench with the event piece, 03.12.2026).
+    // At 0 there is minimal vignette (0.3×).
+    // At 1 the vignette is maximal – the image retreats to a small
     // central window surrounded by absolute darkness.
-    float dist = length( p ) * 0.25;              // 0 at centre, ~1 at corners
-    float vig_power = 0.25 + audioSubBass * 0.75; // 0.25 to 1.0
+    float dist = length( p ) * 0.25;               // 0 at centre, ~1 at corners
+    float vig_power = 0.25 + audioBassSlow * 0.75; // 0.25 to 1.0
     float vignette = 1.0 - smoothstep( 0.2, 1.1, dist * ( vig_power + 0.05 ) );
     col.rgb *= vignette;
 

@@ -47,8 +47,11 @@ void main()
 
     // A tilt wave climbs the wall with the beat; onsets shiver every card.
     float wave = sin( 6.2831853 * audioBeatPhase - ring * 0.35 );
+    // (03.12.2026, rule V7d: what reaches a position follows the slow signals -- the low, middle and high band over
+    // a second, the swell, the eased drop --, not the drums' or the bands' own envelopes: on those the shape stood
+    // elsewhere within a frame or two of every hit.  Found by following the variables to gl_Position.)
     float tilt = wave * 0.35 * ( 0.4 + 0.6 * audioSwell )
-                 + sin( time * 3.1 + idx ) * 0.10 * audioOnset;
+                 + sin( time * 3.1 + idx ) * 0.10 * audioSwell;
 
     // Card local frame (2.2 x 2.2), facing the centre, tilted around its
     // horizontal axis.

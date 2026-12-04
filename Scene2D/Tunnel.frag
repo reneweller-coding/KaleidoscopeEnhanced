@@ -125,7 +125,9 @@ void main()
     // The strong beat zoom/brightness flash was tiring on the eyes; the rhythmic
     // accent now lives in the gentle corner spotlights of the final present pass.
     float zoom = 1.0 + audioSwell * 0.04;
-    vec2  uv_zoomed = ( uv - 0.5 ) / zoom + 0.5;
+    // Only the radial term breathes: the scroll in uv.x -- the clock, hundreds after some minutes -- divided by the
+    // zoom on the swell put another part of the photo under the beat's copy with every change of it (03.12.2026).
+    vec2 uv_zoomed = vec2( uv.x - ( throat / r ) * ( 1.0 - 1.0 / zoom ), ( uv.y - 0.5 ) / zoom + 0.5 );
     vec4 col_zoomed = interpolation * texture( tex0, uv_zoomed ) + ( 1.0 - interpolation ) * texture( tex1, uv_zoomed );
     col_zoomed.a = 1.0; // the photo's alpha holds its depth since 26.11.2026 (Source/PhotoDepth.h): 1 as before
     col = mix( col, col_zoomed, audioBeat * 0.18 );

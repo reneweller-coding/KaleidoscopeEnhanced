@@ -23,12 +23,14 @@ uniform mat4  projM;  ///< Projection matrix.
 uniform float eyeOff; ///< Stereo eye offset (0 in mono).
 uniform float time;   ///< Seconds since this activation, plus a rolled start (see sceneTime).
 
-uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
-uniform float audioWave[64];     ///< The waveform: 64 points of the time signal, -1..1.
-uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioChromaHue;    ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
-uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                 ///< backwards).
+uniform float audioSpectrum[32];     ///< Spectrum bands, 0..1.
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (rule
+                                     ///< V7d).
+uniform float audioWave[64];         ///< The waveform: 64 points of the time signal, -1..1.
+uniform float audioSwell;            ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioChromaHue;        ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioAdvance;          ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                     ///< backwards).
 
 out vec4  vCol;  ///< Colour (from the vertex stage).
 out float vSide; ///< Which side of a strip (from the vertex stage).
@@ -68,8 +70,8 @@ void main()
     int   wi = int( fw );
     float wv = mix( audioWave[wi], audioWave[wi + 1], fract( fw ) );
 
-    float b1 = audioSpectrum[2], b2 = audioSpectrum[7];
-    float b3 = audioSpectrum[14], b4 = audioSpectrum[24];
+    float b1 = audioSpectrumSlow[2], b2 = audioSpectrumSlow[7];
+    float b3 = audioSpectrumSlow[14], b4 = audioSpectrumSlow[24];
     float ghost = sin( t * 6.2831853 * 1.0 + ph ) * ( 2.2 + 5.0 * b1 )
                   + sin( t * 6.2831853 * 2.0 - ph * 0.7 ) * ( 1.2 + 4.0 * b2 )
                   + sin( t * 6.2831853 * 3.0 + ph * 0.53 ) * ( 0.7 + 3.0 * b3 )

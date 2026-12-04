@@ -143,10 +143,10 @@ float fbm( vec2 p )
  * @return
  *   The colour (RGB).
  **/
-vec3 paint( float t, float fam )
+vec3 paintSet( float t, int fam )
 {
     vec3 c[5];
-    if ( fam < 0.33 )
+    if ( fam == 0 )
     { // ocean
         c[0] = vec3( 0.02, 0.25, 0.35 );
         c[1] = vec3( 0.05, 0.55, 0.6 );
@@ -154,7 +154,7 @@ vec3 paint( float t, float fam )
         c[3] = vec3( 0.85, 0.65, 0.25 );
         c[4] = vec3( 0.03, 0.03, 0.05 );
     }
-    else if ( fam < 0.66 )
+    else if ( fam == 1 )
     { // sunset
         c[0] = vec3( 0.55, 0.05, 0.25 );
         c[1] = vec3( 0.95, 0.4, 0.15 );
@@ -175,6 +175,28 @@ vec3 paint( float t, float fam )
     float f = smoothstep( 0.35, 0.65, fract( x ) ); // mostly flat bands, soft edges
     vec3  a = c[i], b = c[( i + 1 ) % 5];
     return mix( a, b, f );
+}
+
+/**  The paint set for a family position: the family the position stands in, blended into the next over the last sixth
+ * of its range.
+ *
+ * @param t    Position in the paint set, 0..1. (in)
+ * @param fam  The family position, 0..1 round the circle (ocean, sunset, galaxy). (in)
+ *
+ * @return
+ *   The colour (RGB).
+ *
+ * hueP follows the key's hue (chromaHue in the presets), and picked by a threshold the whole canvas went from one set
+ * to another in a frame where a change of key carried it across (19 times the neighbourhood on the catalogue bench with
+ * the event piece, 04.12.2026).
+ **/
+vec3 paint( float t, float fam )
+{
+    float x = fract( fam ) * 3.0;
+    int   k0 = int( floor( x ) );
+    k0 = k0 > 2 ? 2 : k0;
+    int k1 = k0 == 2 ? 0 : k0 + 1;
+    return mix( paintSet( t, k0 ), paintSet( t, k1 ), smoothstep( 0.83, 1.0, x - float( k0 ) ) );
 }
 
 /** Entry point of this shader stage (the file description says what it draws). */

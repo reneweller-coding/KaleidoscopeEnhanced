@@ -9,7 +9,7 @@
  *
  * Audio Reactivity (structure, not only light):
  *   audioAdvance    -> the flight (integrated, jump-free)
- *   audioSpread     -> the water flows faster and wilder
+ *   audioAdvance    -> the flight; the water's own fall runs on the scene's clock
  *   audioKick       -> the spray flashes (light)
  *   audioMode       -> the water: cold glacial in minor, warm sunlit in major
  *   audioHigh       -> droplets glint (light)
@@ -17,7 +17,7 @@
  *
  * Knobs: foamP (foam streaks), clarityP (how clearly the photo shows), twistP (the flow spirals), hueP.
 //@params foamP clarityP twistP
-//@audio audioSpread audioKick audioMode audioHigh audioSwell
+//@audio audioKick audioMode audioHigh audioSwell
 //@body
 void main()
 {
@@ -31,7 +31,9 @@ void main()
     vec2 cs = vec2(cos(a), sin(a));
     float z = 0.5 / r;
     float travel = 0.3 * sceneTime + 2.5 * audioAdvance;
-    float flow = (0.8 + 0.8 * clamp(audioSpread, 0.0, 1.0)) * sceneTime;   // the water's own fall
+    // The water's own fall, on the scene's clock alone.  (As (0.8 + 0.8 * spread) * sceneTime its place moved by
+    // the scene's whole time times every change of the spread: the streaks raced or ran backwards, 03.12.2026.)
+    float flow = 1.1 * sceneTime;
     float tw = (0.2 + 0.6 * clamp(twistP, 0.0, 1.0)) * sin(0.02 * sceneTime);
     float wz = z + travel + flow;
     // Angle as a point on the circle (no seam); spiral twist along depth.

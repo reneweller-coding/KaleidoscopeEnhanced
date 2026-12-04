@@ -261,11 +261,15 @@ void main()
         vec3  ink = spectral( hash11( si * 7.1 ) + hue * 0.159 );
         ink = mix( ink, imgPalette( hash11( si * 7.1 ) ) * 1.2, 0.2 );
         float e = clamp( audioChroma[int( mod( si * 5.0, 12.0 ) )] * 1.5, 0.0, 1.0 );
-        float age = ( L == 0 ) ? 1.0 : ( ( L == 1 ) ? 0.7 - 0.3 * prog : 0.4 * ( 1.0 - prog ) );
+        // The finished drawing hands its age on: 1 as the one being drawn, 1 .. 0.4 as the last, 0.4 .. 0 as the one
+        // before.  (0.7 - 0.3 prog for the last one until 04.12.2026: a drawing dimmed from 1 to 0.7 in one frame
+        // when it was finished.)
+        float age = ( L == 0 ) ? 1.0 : ( ( L == 1 ) ? 1.0 - 0.6 * prog : 0.4 * ( 1.0 - prog ) );
         float line = smoothstep( 0.0022, 0.0008, cd.x );
         float glow = exp( -cd.x * 160.0 ) * 0.35;
         // The freshest ink right behind the pen is brightest.
-        float fresh = ( L == 0 ) ? exp( -( tMax - cd.y ) * 0.4 ) : 0.0;
+        // (the pen's fresh glow fades before the drawing is handed on: it vanished in one frame, 04.12.2026)
+        float fresh = ( L == 0 ) ? exp( -( tMax - cd.y ) * 0.4 ) * ( 1.0 - smoothstep( 0.9, 1.0, prog ) ) : 0.0;
         col += ink * ( line + glow ) * age * ( 0.75 + 0.4 * e + 0.8 * fresh );
         if ( L == 0 )
         {

@@ -47,6 +47,7 @@ uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioFlux;      ///< Spectral flux (how fast the spectrum changes), 0..1.
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float latticeP; ///< Lattice knob: hexagonal skyrmion packing density, 2..6.
 uniform float coreP;    ///< Fold core class knob of the 3D chain, 0..1.
@@ -129,7 +130,7 @@ void main()
     }
 
     // Skyrmion spin texture: theta(r) rotates from Pi (core) to 0 (outer ferromagnetic domain)
-    float core_sharpness = ( coreP > 0.01 ? coreP : 1.0 ) * ( 0.8 + 0.5 * audioBass );
+    float core_sharpness = ( coreP > 0.01 ? coreP : 1.0 ) * ( 0.8 + 0.5 * audioBassSlow );
     float spin_theta = 3.14159265 * exp( -min_dist * min_dist * 2.2 * core_sharpness );
 
     // Chiral winding angle (Dzyaloshinskii-Moriya helicity)

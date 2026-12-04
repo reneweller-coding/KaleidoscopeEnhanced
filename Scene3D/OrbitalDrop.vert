@@ -35,6 +35,8 @@ uniform sampler2D tex0;           ///< The current photo.
 uniform sampler2D tex1;           ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation;  ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 uniform float     audioValence;   ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioDropSlow; ///< The drop's envelope with an eased rise (half a second), 0..1: geometry may follow it
+                             ///< (rule V7d).
 
 out vec4 vCol; ///< Colour (from the vertex stage).
 
@@ -105,6 +107,9 @@ float hsh( float a, float b, float s )
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
+    // (03.12.2026, rule V7d: what reaches a position follows the slow signals -- the low, middle and high band over
+    // a second, the swell, the eased drop --, not the drums' or the bands' own envelopes: on those the shape stood
+    // elsewhere within a frame or two of every hit.  Found by following the variables to gl_Position.)
     float r1 = attrB.x, r2 = attrB.y, r3 = attrB.z, r4 = attrB.w;
 
     // The scene projection: 55 deg vertical FOV (see Scene3DShader::draw).
@@ -169,13 +174,16 @@ void main()
         // frame and the whole streak field jumped.  The music's contribution to
         // the streak RATE now rides the host's pre-integrated accumulator
         // instead, which is the same acceleration with no discontinuity.
-        float z = mod( r4 * 120.0 + time * 60.0 + audioAdvance * 22.0, 120.0 );
+        // (At 60 units a second the streaks crossed more than their own size from one frame to the next: the frames
+        // were all but uncorrelated -- the change over two frames 1.19 times that over one on the bench, 04.12.2026.
+        // Half as fast, and they fade where the loop wraps.)
+        float z = mod( r4 * 120.0 + time * 30.0 + audioAdvance * 11.0, 120.0 );
         world = vec3( cos( ang ) * rad, -z + 30.0, sin( ang ) * rad );
         world.xz += vec2( sin( z * 0.2 ), cos( z * 0.17 ) ) * 0.8;
         col = imgPalette( 0.25 * r2 ) * 1.5;
         float burn = exp( -pow( ( alt - 0.55 ) * 3.0, 2.0 ) );
         glow = burn * ( 0.7 + 0.5 * audioKick + 0.8 * audioSwell )
-               * ( 0.4 + 0.6 * r4 ) * 2.6;
+               * ( 0.4 + 0.6 * r4 ) * 2.6 * smoothstep( 0.0, 8.0, z ) * smoothstep( 120.0, 112.0, z );
     }
     else if ( r1 < 0.70 )
     {
@@ -211,7 +219,7 @@ void main()
     {
         // ---- Sonic-boom ring on the music's drop. ----
         float ang = r2 * 6.2831853;
-        float R = 6.0 + ( 1.0 - audioDrop ) * 55.0;
+        float R = 6.0 + ( 1.0 - audioDropSlow ) * 55.0;
         world = vec3( cos( ang ) * R, -20.0 + ( r3 - 0.5 ) * 3.0, sin( ang ) * R );
         col = vec3( 0.7, 0.9, 1.0 );
         glow = audioDrop * 2.5;

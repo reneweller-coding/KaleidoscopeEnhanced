@@ -12,8 +12,8 @@
  *  slides along its band at its own slow speed, and the bands are thin dark lines.
  *
  *  Audio Reactivity (structure, not only light):
- *    audioSwell   -> the shear rate: the sliding speeds
- *    audioSpread  -> the width of the plates (smoothed)
+ *    audioSwell   -> the plates slip a little further, each its own way (bounded)
+ *    audioSpread  -> how dark the bands are
  *
  *  Knobs: sizeP (the number of bands), hueP.
  *
@@ -137,9 +137,14 @@ void finish( vec3 col )
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
-    vec2  p = screenP();
-    float N = 7.0 + 8.0 * clamp( sizeP, 0.0, 1.0 ) + 3.0 * clamp( audioSpread, 0.0, 1.0 );
-    float sp = 0.01 + 0.04 * clamp( audioSwell, 0.0, 1.0 );
+    vec2 p = screenP();
+    // The number of bands without the music: with the spread in it every band's edge moved, and a place that an
+    // edge passed changed its plate -- and the plates had slid apart by their pace times the clock.  The plates
+    // slide at a fixed pace; the swell lets them slip on by a bounded amount.  (The swell was the pace: the clock
+    // times its change moved every plate at once; 03.12.2026.)
+    float N = 8.5 + 8.0 * clamp( sizeP, 0.0, 1.0 );
+    float slip = 0.05 * ( clamp( audioSwell, 0.0, 1.0 ) - 0.5 );
+    float dark = 0.3 + 0.4 * clamp( audioSpread, 0.0, 1.0 );
     float t = sceneTime + 0.5 * 0.0;
     float mask = smoothstep( 0.35, 0.65, fbm( p * 1.5 + vec2( 0.0, 0.02 * t ) ) );
     vec2  q = p;
@@ -153,10 +158,10 @@ void main()
         float k = floor( b );
         float fb = fract( b );
         float h = hash21( vec2( k, float( f ) * 7.0 ) );
-        float vel = ( h - 0.5 ) * 2.0 * sp * ( 0.3 * sceneTime + 3.0 );
+        float vel = ( h - 0.5 ) * 2.0 * ( 0.025 * ( 0.3 * sceneTime + 3.0 ) + slip );
         float wgt = f == 0 ? mask : 1.0 - mask;
         q += ax * vel * wgt;
-        shade *= 1.0 - 0.5 * wgt * ( 1.0 - smoothstep( 0.0, 0.05, min( fb, 1.0 - fb ) ) );
+        shade *= 1.0 - dark * wgt * ( 1.0 - smoothstep( 0.0, 0.05, min( fb, 1.0 - fb ) ) );
     }
     vec3 c = imgLod( q * 0.85 + 0.5, 0.6 );
     finish( c * ( 0.4 + 0.6 * shade ) * 1.1 );

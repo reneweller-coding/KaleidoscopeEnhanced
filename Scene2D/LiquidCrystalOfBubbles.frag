@@ -29,16 +29,18 @@ uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
-uniform float sceneTime;         ///< Seconds since this scene was activated.
-uniform float sceneAdvance;      ///< The music's advance since this scene was activated (integrated, never jumps).
-uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                 ///< backwards).
-uniform float audioLevel;        ///< Overall loudness, 0..1.
-uniform float audioValence;      ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;    ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
-uniform float audioPhase;        ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
-uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float sceneTime;             ///< Seconds since this scene was activated.
+uniform float sceneAdvance;          ///< The music's advance since this scene was activated (integrated, never jumps).
+uniform float audioAdvance;          ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                     ///< backwards).
+uniform float audioLevel;            ///< Overall loudness, 0..1.
+uniform float audioValence;          ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioChromaHue;        ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioPhase;            ///< Rotation phase driven by the music (integrated, never jumps).
+uniform float audioSpectrum[32];     ///< Spectrum bands, 0..1.
+uniform float audioKick;             ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (rule
+                                     ///< V7d).
 
 uniform float sizeP;  ///< Size knob, 0..1.
 uniform float orderP; ///< Order of the chain's four stages (one of 24), 0..1.
@@ -174,7 +176,7 @@ void main()
             vec2 site = vec2( c.x + 0.5 * c.y, c.y * 0.8660254 ) * a;
             site += a * disorder * ( vec2( noise2( c * 0.7 + tw ), noise2( c * 0.7 + 5.0 + tw ) ) - 0.5 ) * 2.0;
             int   band = int( h.x * 31.99 );
-            float lvl = clamp( audioSpectrum[band] * 1.6, 0.0, 1.0 );
+            float lvl = clamp( audioSpectrumSlow[band] * 1.6, 0.0, 1.0 );
             // (a bubble from 0.26 to 0.68 of the cell, not from 0.18: a drum hit raises several bands at once, and
             // every bubble on them grew to nearly four times its size within two frames -- the catalogue bench,
             // 03.12.2026)

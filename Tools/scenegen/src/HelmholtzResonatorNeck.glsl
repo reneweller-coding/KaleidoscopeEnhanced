@@ -8,7 +8,7 @@
  *
  * Knobs: sizeP (the size of the openings), hueP.
 //@params sizeP
-//@audio audioBass audioMid audioHigh audioAdvance
+//@audio audioBass audioMid audioHigh audioAdvance audioBassSlow audioMidSlow audioHighSlow
 //@body
 void main()
 {
@@ -19,7 +19,7 @@ void main()
     vec2 d = (g - ci) * S;
     float R = S * 0.42;
     float h = hash21(ci);
-    float band = h < 0.33 ? audioBass : (h < 0.66 ? audioMid : audioHigh);
+    float band = h < 0.33 ? audioBassSlow : (h < 0.66 ? audioMidSlow : audioHighSlow);
     float act = 0.3 + 0.7 * clamp(band, 0.0, 1.0);
     float r = length(d);
     float swirl = (2.5 + 4.0 * act) * pow(max(1.0 - r / R, 0.0), 2.0) * (h > 0.5 ? 1.0 : -1.0);

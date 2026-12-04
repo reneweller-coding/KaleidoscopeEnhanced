@@ -54,9 +54,18 @@ the strip (tile_<scene>.png, the tile outlined).
 
     python Tools/jump_screen.py --report Full --tiles      # rank by flickering tiles
 
+Shimmer (the column after the tiles, since 04.12.2026): the median change over two frames against the median change
+from one frame to the next, where the picture moves at all (SHIM_FLOOR).  A picture that moves smoothly changes
+about twice as much over two frames as over one; a fine pattern that moves faster than its own grain -- grid lines
+below the pixel, particles that cross more than their size between two frames -- is a new picture every frame, and
+the ratio falls toward 1 (PlasmaVortexGrid's 220 x 120 unfiltered grid lines: 1.01; OrbitalDrop's streaks at 60
+units a second: 1.19).  None of the measures above sees it: no frame is unlike its neighbours more than the next.
+
+    python Tools/jump_screen.py --report Full --shimmer    # rank by shimmer, the lowest first (under SHIM_BAD)
+
 --events plays the piece of Tools/make_event_wav.py instead of real music: a loop of 18.75 s with a drop, a kick
 alone, a stop of the music with its slam-back, a change of key and section and a breakdown -- shorter than a scene's
-window, so every scene meets every event; and the presets get a photo cycle of nine seconds, so every window holds
+window, so every scene meets every event; and the presets get a short photo cycle (a fade of eight seconds or more), so every window holds
 a change of photo.  With real music a scene meets what its twenty seconds happen to hold (the host's two steps of
 light at every stop and drop had passed every bench for that reason, docs/engine-internals.md (89)).
 
@@ -97,17 +106,21 @@ SOLO = 25.0                       # SceneScheduler::ReviewSoloSecs
 W, H, FPS = 320, 180, 30
 FACTOR, FLOOR = 5.0, 0.12         # a jump: > FACTOR x the neighbourhood's median and > FLOOR (normalised units)
 STEP_FLOOR = 0.02                 # stepping is judged only where the mean frame change is above this
+SHIM_FLOOR = 0.05                 # shimmer (d2 / d1) is judged only where the median frame change is above this
+SHIM_BAD = 1.2                    # and reported under this (smooth motion: about 2; a new picture every frame: 1)
 FLICK = 15.0                      # flicker: a frame's mean colour this far (R + G + B, 8 bit) from both neighbours
 FLAT, FLAT_FLOOR = 0.35, 4.0      # a flat frame: its spatial deviation under FLAT x the median of the second around it
                                   # (and that median above FLAT_FLOOR, 8 bit) -- the eye inside a wall, a frame of fog
 TILE_W, TILE_H, TILE_FLICK = 8, 6, 12.0   # tiles across and down; a tile flickers: its mean this far (8 bit) from
                                   # both neighbours in time while the whole frame's is not half as far
-EVENTS = False                    # --events: the piece with every event in it, and a photo cycle of nine seconds
+EVENTS = False                    # --events: the piece with every event in it, and a short photo cycle
 GUARD_IN, GUARD_OUT = 3.0, 0.5    # seconds left out after a scene's fade (a 3D scene may still be loading on the
                                   # bench's 0.8-s fade) and before the next one
 BLOCK = re.compile(r"[ \t]*<(TextureShader|CombineShader|TransitionShader)\b[^>]*>.*?</\1>[ \t]*\n", re.S)
 NAME = re.compile(r'file="[^"]*[\\/](\w+)\.frag"')
 FADE = re.compile(r"^FADE (\S+) via \S+: ([0-9.]+) s .* at ([0-9.]+) s")
+STOP = re.compile(r"^BREAK: stop detected \(t=([0-9.]+)s\)")
+SLAM = re.compile(r"^BREAK: slam-back after ([0-9.]+)s \(t=([0-9.]+)s\)")
 LABWALK = re.compile(r"\blabWalk\s*\(\s*seedP[^;]*?ivec4\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)")
 STAGE = re.compile(r"pickStage\(\s*chain([A-D])P\s*,\s*(\d+)\s*\)")
 COPY = re.compile(r"[\\/]f[\\/]([^\\/]+)[\\/][^\\/]+$")   # a lab run's copy: .../f/<run>/<lab>.frag
@@ -260,21 +273,42 @@ def colour_means(path):
 
 
 CALM = False                      # --calm: the chunk presets carry a fade floor (the calm presets' audio)
+UNIFORMS = False                  # --uniforms: the app's audio uniforms per frame beside each chunk's log
+
+
+def chunk_secs(n):
+    """The length of a chunk's video for n scenes (the bench starts with a scene of its own choice: one window more).
+
+    With the event piece the scheduler's clock stands at every stop of the music (video_time()): 3 % more video for
+    the same scenes.
+    """
+    return SOLO * (n + 2) * (1.03 if EVENTS else 1.0) + 3
 
 
 def run_chunk(k, names, scenes, plain, cross, work, mod):
     """Exports one chunk on the review bench; returns (video, log text)."""
     pname = "TestJump%02d" % k
     preset = os.path.join(ROOT, "Presets", pname + ".xml")
-    body = "".join(scenes[n] for n in names) + plain + cross
+    body = "".join(scenes[n] for n in names)
+    if EVENTS:
+        # Every scene its whole 25 s: the review walk shows a scene for the solo its entry rolled (20..90 s by
+        # default) over the music's timing scale, capped at 25 s -- with the event piece 250 of the first 810 windows
+        # were shorter than the piece's loop of 18.75 s and so had not met every event.
+        body = re.sub(r' (?:min|max)TimeSolo="[^"]*"', "", body)
+        body = body.replace("<TextureShader ", '<TextureShader minTimeSolo="150" maxTimeSolo="151" ')
+    body += plain + cross
     io.open(preset, "w", encoding="utf-8").write(
         '<?xml version="1.0" encoding="utf-8" ?>\n<configuration ImageDirectory="..\\\\Images" ConfigurationName="%s"'
         ' hidden="true"%s%s >\n%s</configuration>\n'
         % (pname, ' timeSceneFadeMin="10"' if CALM else "",
-           # --events: a photo for five to six seconds, a cross-fade of three to four -- one in every window
-           ' timeTextureSoloMin="5" timeTextureSoloMax="6" timeTextureInterpolationMin="3"'
-           ' timeTextureInterpolationMax="4"' if EVENTS else "", body))
-    secs = SOLO * (len(names) + 2) + 3  # the bench starts with a scene of its own choice: one window more
+           # --events: a photo for five to six seconds and a cross-fade of twenty, both over the music's timing scale
+           # (up to 2.6): a fade of eight seconds or more in every window.  That is the fastest a show has (its
+           # presets ask for 20 to 80 s); with the three to four seconds asked for until 03.12.2026 the fade took one
+           # second, and a scene that draws its lines from the photo's brightness (FingerprintRidgesFromPhoto) raced
+           # as it never does in a show.
+           ' timeTextureSoloMin="5" timeTextureSoloMax="6" timeTextureInterpolationMin="20"'
+           ' timeTextureInterpolationMax="21"' if EVENTS else "", body))
+    secs = chunk_secs(len(names))
     wav = music(secs, work)
     video = os.path.join(work, "%s.mp4" % pname)
     ini = os.path.join(work, "%s.ini" % pname)
@@ -282,6 +316,9 @@ def run_chunk(k, names, scenes, plain, cross, work, mod):
     env = dict(os.environ, KALEIDO_SETTINGS=ini, KALEIDO_NO_ACTIVATE="1", KALEIDO_MAX_RUNTIME_SECS="3000",
                KALEIDO_SEED="5", KALEIDO_FADE_LOG="1", KALEIDO_MOD=str(mod), KALEIDO_NP_FAKE="none|none@999999",
                KALEIDO_WATCH="log")
+    if UNIFORMS:
+        # what the shaders got, frame by frame (EffectShader::flushUniformLog; Tools/uniform_steps.py reads it)
+        env["KALEIDO_UNIFORM_LOG"] = os.path.join(work, "%s.uniforms.csv" % pname)
     try:
         r = subprocess.run([os.path.join(REL, "Kaleidoscope.exe"), "-c", pname, "-e", wav, "-g", "640x360", "-p",
                             str(FPS), "-d", video, "-t", "0"], cwd=REL, env=env, capture_output=True, text=True,
@@ -293,17 +330,57 @@ def run_chunk(k, names, scenes, plain, cross, work, mod):
     return video, log
 
 
+def holds(log):
+    """The stops of the music in a chunk's log: (start, seconds held) on the video's clock, in order."""
+    out, begun = [], None
+    for line in log.splitlines():
+        m = STOP.match(line)
+        if m:
+            if begun is not None:
+                out.append((begun, 3.0))          # it ran past three seconds: the analyser lets go without a line
+            begun = float(m.group(1))
+            continue
+        m = SLAM.match(line)
+        if m:
+            out.append((float(m.group(2)) - float(m.group(1)), float(m.group(1))))
+            begun = None
+    if begun is not None:
+        out.append((begun, 3.0))
+    return sorted(out)
+
+
+def video_time(e, stops):
+    """The video's time of a moment on the scheduler's clock.
+
+    At a stop of the music the host holds the picture: the frame time the scheduler gets is cut by 95 %
+    (RenderPipeline::applyTransportModifiers), so its clock -- the FADE lines' -- falls behind the video's by 0.95 of
+    every stop.  With real music that is a second in a chunk at most; with the event piece (a stop in every turn of
+    18.75 s) it is 21 s by the end of a chunk, a whole scene.  Held against the app's own watch lines, which carry
+    the video's time: within 0.05 s at 31 fades of 32 (0.3 s at one that began inside a stop).
+    """
+    lost = 0.0
+    for t, x in stops:
+        e0 = t - lost                             # the scheduler's clock where this hold begins
+        if e <= e0:
+            break
+        if e < e0 + 0.05 * x:
+            return t + (e - e0) / 0.05            # inside the hold
+        lost += 0.95 * x
+    return e + lost
+
+
 def windows(log, total):
-    """(scene, start, end) per scene on screen, from the FADE lines (the bench's clock is the video's)."""
+    """(scene, start, end) per scene on screen, from the FADE lines, on the video's clock (video_time())."""
     fades = []
     for line in log.splitlines():
         m = FADE.match(line)
         if m:
             fades.append((m.group(1), float(m.group(3)), float(m.group(2))))
+    stops = holds(log)
     out = []
     for i, (name, at, dur) in enumerate(fades):
-        a = at + dur + GUARD_IN
-        b = (fades[i + 1][1] if i + 1 < len(fades) else total) - GUARD_OUT
+        a = video_time(at + dur, stops) + GUARD_IN
+        b = (video_time(fades[i + 1][1], stops) if i + 1 < len(fades) else total) - GUARD_OUT
         run = COPY.search(name)
         if b - a > 3.0:
             out.append((run.group(1) if run else re.sub(r".*[\\/]", "", name).replace(".frag", ""), a, b))
@@ -332,19 +409,58 @@ def strip_at(video, i, path):
                     "scale=240:135,tile=8x1", "-frames:v", "1", path])
 
 
-def measure(video, wins, work):
-    """Per window: the jump frames, the largest against its neighbourhood, and a strip around it."""
+def chunk_stats(video):
+    """A chunk's per-frame measures: the change from frame to frame, the mean colour, the spatial deviation, how far
+    a frame is from both its neighbours, and the tiles' means."""
     f = frames(video)
     d = np.abs(f[1:] - f[:-1]).mean(axis=(1, 2))
+    d2 = np.abs(f[2:] - f[:-2]).mean(axis=(1, 2))         # the change over two frames (shimmer, judge())
     m, sd = colour_stats(video)
     # how far a frame is from both neighbours beyond what those two differ by
     alt = np.zeros(len(m))
     alt[1:-1] = (np.abs(m[1:-1] - m[:-2]).sum(axis=1) + np.abs(m[1:-1] - m[2:]).sum(axis=1)
                  - np.abs(m[:-2] - m[2:]).sum(axis=1)) / 2
+    return {"d": d, "d2": d2, "m": m, "sd": sd, "alt": alt, "tiles": tile_means(video)}
+
+
+def measure(video, wins, work, stops=()):
+    """Reads a chunk's video, keeps its measures and judges them (judge())."""
+    st = chunk_stats(video)
     # The chunk's per-frame measures, kept before they are judged (the video goes unless --keep): a finding can be
-    # read again -- or the thresholds changed -- without rendering the scenes anew, and a run that is stopped keeps
-    # them.  Small: some 30 000 frames x 6 numbers.
-    tm = tile_means(video)
+    # read again -- or the thresholds changed -- without rendering the scenes anew (--rejudge), and a run that is
+    # stopped keeps them.  Small: some 30 000 frames x 6 numbers and the tiles.
+    np.savez_compressed(os.path.join(work, "stats_%s.npz" % (wins[0][0] if wins else "none")), d=st["d"], d2=st["d2"],
+                        m=st["m"],
+                        sd=st["sd"], alt=st["alt"], tiles=st["tiles"].astype(np.float16),
+                        names=np.array([w[0] for w in wins]), a=np.array([w[1] for w in wins]),
+                        b=np.array([w[2] for w in wins]), fps=FPS,
+                        stops=np.array(list(stops), dtype=np.float64).reshape(-1, 2))
+    return judge(st, wins, work, stops, video)
+
+
+def judge(st, wins, work, stops=(), video=None):
+    """Per window: the jump frames, the largest against its neighbourhood, and a strip around it (with the video).
+
+    stops: the music's stops in the chunk (holds()).  The host holds the picture there -- its motion eases out
+    within a tenth of a second and in again as fast (RenderPipeline::applyTransportModifiers).  That is no jump.
+    A held frame is judged among held frames only, a free one among free ones.  The frames of the ease (a third of
+    a second round each end of the hold: the log gives the stop to a tenth of a second) are judged against the free
+    frames on their moving side -- before the hold where it sets in, after it where it lets go: a picture that
+    slows down never changes more from frame to frame than it did while it moved, so the ease itself counts
+    nothing, and a real jump at a stop still does.  (Until 03.12.2026 a window that began or ended at a stop counted
+    the easing frames against a neighbourhood of standing ones: BismuthHyperLabyrinth, BottleWallTunnel and
+    BakerHorseshoeFold in three chunks at the same second, BeatLattice and BioluminescentBreakingWave at another.)
+    """
+    d, m, sd, alt = st["d"], st["m"], st["sd"], st["alt"]
+    tm = st["tiles"].astype(np.float32)
+    FREE, HELD, EASE_IN, EASE_OUT = 0, 1, 2, 3
+    regime = np.zeros(len(d), np.int8)
+    for t0, x in stops:
+        e0, e1 = int((t0 - 0.1) * FPS), int((t0 + 0.25) * FPS)
+        r0, r1 = int((t0 + x - 0.1) * FPS), int((t0 + x + 0.25) * FPS)
+        regime[max(e1, 0):max(r0, 0)] = HELD
+        regime[max(e0, 0):e1] = EASE_IN
+        regime[max(r0, 0):r1] = EASE_OUT
     talt = np.zeros_like(tm)
     talt[1:-1] = (np.abs(tm[1:-1] - tm[:-2]) + np.abs(tm[1:-1] - tm[2:]) - np.abs(tm[:-2] - tm[2:])) / 2
     whole = tm.mean(axis=(1, 2))
@@ -363,17 +479,22 @@ def measure(video, wins, work):
     passing = np.zeros_like(hot)
     passing[1:-1] = beside[:-2] | beside[2:]
     tblink = (talt > TILE_FLICK) & (walt[:, None, None] < 0.5 * TILE_FLICK) & ~passing
-    np.savez_compressed(os.path.join(work, "stats_%s.npz" % (wins[0][0] if wins else "none")), d=d, m=m, sd=sd, alt=alt,
-                        tiles=tm.astype(np.float16),
-                        names=np.array([w[0] for w in wins]), a=np.array([w[1] for w in wins]),
-                        b=np.array([w[2] for w in wins]), fps=FPS)
     rows = []
     for name, a, b in wins:
         i0, i1 = int(a * FPS), min(int(b * FPS), len(d))
         jumps, worst, at, times = 0, 0.0, -1, []
         for i in range(i0, i1):
-            lo, hi = max(i0, i - 15), min(i1, i + 16)
-            nb = np.concatenate([d[lo:i], d[i + 1:hi]])
+            if regime[i] == EASE_IN:             # against the picture as it moved before the hold
+                lo, hi = max(i0, i - 30), i
+                nb = d[lo:hi][regime[lo:hi] == FREE]
+            elif regime[i] == EASE_OUT:          # ... and as it moves after it
+                lo, hi = i + 1, min(i1, i + 31)
+                nb = d[lo:hi][regime[lo:hi] == FREE]
+            else:
+                lo, hi = max(i0, i - 15), min(i1, i + 16)
+                use = regime[lo:hi] == regime[i]
+                use[i - lo] = False
+                nb = d[lo:hi][use]
             if len(nb) < 5:
                 continue
             med = float(np.median(nb))
@@ -384,7 +505,7 @@ def measure(video, wins, work):
                     times.append("%.1f" % ((i + 1) / FPS - a))
                 if ratio > worst:
                     worst, at = ratio, i
-        if at >= 0:
+        if at >= 0 and video:
             strip = os.path.join(work, "jump_%s.png" % name)
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-vf",
                             "select='between(n,%d,%d)',scale=320:180,tile=4x1" % (at - 1, at + 2), "-frames:v", "1",
@@ -408,9 +529,9 @@ def measure(video, wins, work):
                 if first_flat < 0:
                     first_flat = i
         # strips of eight frames around the first flat frame and the worst flicker frame, as for the jumps
-        if first_flat >= 0:
+        if first_flat >= 0 and video:
             strip_at(video, first_flat, os.path.join(work, "flat_%s.png" % name))
-        if flick >= 3:
+        if flick >= 3 and video:
             w = i0 + 1 + int(np.argmax(alt[i0 + 1:min(i1, len(alt))]))
             strip_at(video, w, os.path.join(work, "flick_%s.png" % name))
         # tiles: a tile unlike both its neighbours in time, the whole frame not (a small thing that blinks or pops)
@@ -420,16 +541,68 @@ def measure(video, wins, work):
             seg = talt[j0:j1]
             hit = tblink[j0:j1]
             tflick = int(hit.any(axis=(1, 2)).sum())
-            if tflick >= 3:
+            if tflick >= 3 and video:
                 k = np.unravel_index(int(np.argmax(np.where(hit, seg, 0.0))), seg.shape)
                 x, y = int(k[2]) * 640 // TILE_W, int(k[1]) * 360 // TILE_H
                 subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "%.3f" % max(0.0, (j0 + int(k[0]) - 3) / FPS),
                                 "-i", video, "-vf", "drawbox=x=%d:y=%d:w=%d:h=%d:color=red@0.9:t=2,scale=320:180,"
                                 "tile=8x1" % (x, y, 640 // TILE_W, 360 // TILE_H), "-frames:v", "1",
                                 os.path.join(work, "tile_%s.png" % name)])
+        # Shimmer: a picture that moves smoothly changes about twice as much over two frames as over one; a fine
+        # pattern that moves faster than its own grain (lines below the pixel, a grid that aliases) is a new picture
+        # every frame, and the change over two frames is hardly larger (PlasmaVortexGrid: 1.06, 04.12.2026).
+        shim = ""
+        if "d2" in st and i1 - i0 > 10:
+            md1 = float(np.median(d[i0:i1]))
+            if md1 > SHIM_FLOOR:
+                shim = round(float(np.median(st["d2"][i0:max(i0 + 1, i1 - 1)])) / md1, 2)
         rows.append((name, jumps, round(worst, 1), round(b - a, 1), round(at / FPS, 2) if at >= 0 else -1,
-                     " ".join(times), round(steps, 2), flick, flat, tflick))
+                     " ".join(times), round(steps, 2), flick, flat, tflick, shim))
     return rows
+
+
+def merge_rows(rows):
+    """A scene the bench showed twice: one row (the jumps summed, the worst kept)."""
+    merged = {}
+    for r in rows:
+        m = merged.get(r[0])
+        shims = [x for x in ((m[10] if m is not None else ""), r[10]) if x != ""]
+        merged[r[0]] = r if m is None else (r[0], m[1] + r[1], max(m[2], r[2]), round(m[3] + r[3], 1),
+                                            m[4] if m[2] >= r[2] else r[4], (m[5] + " " + r[5]).strip(),
+                                            max(m[6], r[6]), m[7] + r[7], m[8] + r[8], m[9] + r[9],
+                                            min(shims) if shims else "")
+    return list(merged.values())
+
+
+def rejudge(work, tsv):
+    """--rejudge: every chunk's rows again from its kept measures (stats_*.npz) and its log -- after a change of the
+    thresholds or of the windows, without rendering.  The strips stay as they are (they need the video); the old
+    rows go to jumps_before_rejudge.tsv."""
+    import glob
+    out = []
+    for lf in sorted(glob.glob(os.path.join(work, "TestJump*.log"))):
+        log = io.open(lf, encoding="utf-8", errors="replace").read()
+        named = windows(log, 1e9)                # (the measures are filed under the first window's scene)
+        first = named[0][0] if named else None
+        path = os.path.join(work, "stats_%s.npz" % first)
+        if first is None or not os.path.exists(path):
+            print("%s: no measures kept (%s)" % (os.path.basename(lf), first), flush=True)
+            continue
+        z = np.load(path)
+        st = {k: z[k] for k in ("d", "d2", "m", "sd", "alt", "tiles") if k in z.files}   # (d2 since 04.12.2026)
+        wins = windows(log, (len(st["d"]) + 1) / FPS)
+        shown = set(str(n) for n in z["names"])
+        wins = [w for w in wins if w[0] in shown] if shown else wins
+        out += merge_rows(judge(st, wins, work, holds(log)))
+    if os.path.exists(tsv):
+        os.replace(tsv, os.path.join(work, "jumps_before_rejudge.tsv"))
+    seen = set()
+    with io.open(tsv, "w", encoding="utf-8") as o:
+        for r in out:
+            if r[0] not in seen:                 # (a scene a second chunk showed again at its end: the first counts)
+                seen.add(r[0])
+                o.write("\t".join(str(x) for x in r) + "\n")
+    print("%d rows judged again from %s" % (len(seen), work), flush=True)
 
 
 def main():
@@ -443,25 +616,34 @@ def main():
     ap.add_argument("--mod", default="1")
     ap.add_argument("--report", action="store_true")
     ap.add_argument("--keep", action="store_true", help="keep the chunk videos")
+    ap.add_argument("--rejudge", action="store_true",
+                    help="the rows again from the kept measures and logs (no rendering), then the report")
     ap.add_argument("--steps", action="store_true", help="report: rank by stepping")
     ap.add_argument("--flicker", action="store_true", help="report: rank by flicker frames")
     ap.add_argument("--flat", action="store_true", help="report: the scenes with flat frames (the eye in a wall)")
     ap.add_argument("--tiles", action="store_true", help="report: rank by flickering tiles (small things that blink)")
+    ap.add_argument("--shimmer", action="store_true",
+                    help="report: rank by shimmer (the change over two frames against one: a fine pattern that aliases)")
     ap.add_argument("--events", action="store_true",
-                    help="the piece with every event in it (Tools/make_event_wav.py) and a photo cycle of nine seconds")
+                    help="the piece with every event in it (Tools/make_event_wav.py) and a short photo cycle")
     ap.add_argument("--music-lead", type=float, default=0.0, help="seconds of silence before the music")
     ap.add_argument("--labs", action="store_true", help="the labs, every class held once (lab_runs) and walking")
     ap.add_argument("--no-pins", action="store_true", help="with --labs: only the labs walking, no pinned runs")
     ap.add_argument("--calm", action="store_true", help="the chunk presets carry a fade floor: a calm preset's audio")
+    ap.add_argument("--uniforms", action="store_true",
+                    help="keep the audio uniforms of every frame per chunk (TestJumpNN.uniforms.csv, some 15 MB each)")
     a = ap.parse_args()
-    global LEAD, CALM, EVENTS
+    global LEAD, CALM, EVENTS, UNIFORMS
+    UNIFORMS = a.uniforms
     LEAD = a.music_lead
     CALM = a.calm
     EVENTS = a.events
     work = os.path.join(ROOT, ".screen", "jumps", a.preset)
     os.makedirs(work, exist_ok=True)
     tsv = os.path.join(work, "jumps.tsv")
-    if not a.report:
+    if a.rejudge:
+        rejudge(work, tsv)
+    elif not a.report:
         scenes, plain, cross = blocks()
         spec = io.open(a.scenes[1:], encoding="utf-8").read() if a.scenes.startswith("@") else a.scenes
         names = [n.strip() for n in re.split(r"[,\s]+", spec) if n.strip()] if spec else ([] if a.labs else preset_scenes(a.preset))
@@ -485,21 +667,14 @@ def main():
             if not os.path.exists(video):
                 print("chunk %d: no video" % (k // a.chunk), flush=True)
                 continue
-            total = SOLO * (len(part) + 2) + 3
+            total = chunk_secs(len(part))
             wins = [w for w in windows(log, total) if w[0] in part]
             if len(part) == 1 and not any(FADE.match(line) for line in log.splitlines()):
                 # one scene alone never fades: the scheduler lets it run on and starts its solo over (docs/
                 # engine-internals.md (83)).  The whole clip is its window, the bench's 25-s marks included.
                 wins = [(part[0], GUARD_IN, total - GUARD_OUT)]
-            rows = measure(video, wins, work)
-            # a scene the bench showed twice: one row (the jumps summed, the worst kept)
-            merged = {}
-            for r in rows:
-                m = merged.get(r[0])
-                merged[r[0]] = r if m is None else (r[0], m[1] + r[1], max(m[2], r[2]), round(m[3] + r[3], 1),
-                                                    m[4] if m[2] >= r[2] else r[4], (m[5] + " " + r[5]).strip(),
-                                                    max(m[6], r[6]), m[7] + r[7], m[8] + r[8], m[9] + r[9])
-            rows = list(merged.values())
+            rows = merge_rows(measure(video, wins, work, holds(log)))
+            merged = {r[0] for r in rows}
             missing = [n for n in part if n not in merged]
             if missing:
                 print("chunk %d: not on screen long enough: %s" % (k // a.chunk, ",".join(missing)), flush=True)
@@ -517,7 +692,21 @@ def main():
                     k // a.chunk, sum(e[1] for e in ev), sum(e[2] for e in ev), len(ev),
                     "; without a drop or a stop: " + ",".join(bare) if bare else ""), flush=True)
     rows = [l.rstrip("\n").split("\t") for l in io.open(tsv, encoding="utf-8") if l.strip()]
-    rows = [r + [""] * (10 - len(r)) for r in rows]  # rows from before the stepping, flicker, flat and tile columns
+    rows = [r + [""] * (11 - len(r)) for r in rows]  # rows from before the stepping, flicker, flat, tile, shimmer columns
+
+    def shm(r):
+        return float(r[10]) if r[10] not in ("", None) else 9.0
+
+    if a.shimmer:
+        rows.sort(key=shm)
+        print("%-36s %7s %6s %6s %6s" % ("scene", "d2/d1", "jumps", "flick", "tiles"))
+        for r in rows[:60]:
+            if shm(r) >= SHIM_BAD:
+                break
+            print("%-36s %7s %6s %6s %6s" % (r[0], r[10], r[1], r[7], r[9]))
+        print("%d scenes measured, %d with a shimmer measure, %d under %.2f"
+              % (len(rows), sum(1 for r in rows if r[10] != ""), sum(1 for r in rows if shm(r) < SHIM_BAD), SHIM_BAD))
+        return
 
     def til(r):
         return int(r[9] or 0)

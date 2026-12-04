@@ -136,7 +136,7 @@ void main()
     float critical_flash = pow( droplet_clusters, 2.0 ) * ( 1.0 + 3.5 * audioKick );
 
     // Nucleation sparkling glints
-    float nucleate_spark = pow( max( 0.0, sin( uv.x * 45.0 + uv.y * 40.0 + t * 5.0 + audioFlux * 3.0 ) ), 16.0 )
+    float nucleate_spark = pow( max( 0.0, sin( uv.x * 45.0 + uv.y * 40.0 + t * 5.0 ) ), 16.0 )
                            * ( 0.7 + 1.2 * audioHigh );
 
     // Milky iridescent pearl palette tinted by photo

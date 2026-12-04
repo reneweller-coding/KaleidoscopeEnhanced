@@ -34,6 +34,7 @@ uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioFlux;      ///< Spectral flux (how fast the spectrum changes), 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float magmaP; ///< Magma knob, 0.5..2.2.
 uniform float crustP; ///< Crust knob, 0.5..2.
@@ -170,7 +171,7 @@ void main()
     vec2  vortex_center = vec2( sin( t * 0.5 ) * 0.3, cos( t * 0.4 ) * 0.25 );
     vec2  d_v = uv - vortex_center;
     float r_v = length( d_v );
-    float swirl = exp( -r_v * 2.5 ) * ( 2.5 + 1.5 * audioBass );
+    float swirl = exp( -r_v * 2.5 ) * ( 2.5 + 1.5 * audioBassSlow );
     vec2  warped_uv = uv + vec2( -d_v.y, d_v.x ) * ( swirl * 0.1 );
 
     // Voronoi obsidian crust plates

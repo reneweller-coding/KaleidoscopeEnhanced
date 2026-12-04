@@ -8,7 +8,7 @@
  *
  * Audio Reactivity (structure, not only light):
  *   audioAdvance    -> the bands run (integrated, jump-free)
- *   audioSpread     -> the speed differences between the bands
+ *   audioSpread     -> the bands shift against each other (bounded)
  *   audioKick       -> the bead mouldings flash (light)
  *   audioMode       -> the gilding: silver in minor, gold in major
  *   audioRoughness  -> relief shading on the friezes
@@ -30,8 +30,10 @@ void main()
     float bi = floor(y);
     float fy = fract(y);                                        // 0..1 in the band
     float h = hash11(bi * 0.731 + 5.0);
-    float spd = (0.1 + 0.3 * clamp(audioSpread, 0.0, 1.0)) * (h - 0.5) * 2.0;
-    float run = spd * (sceneTime * 0.5 + 3.0 * audioAdvance) + h * 10.0;
+    // Each band its own pace; the spread shifts the bands against each other by up to half a motif.  (As a factor
+    // of the pace the spread moved every band by the clock times its change, 03.12.2026.)
+    float spd = 0.25 * (h - 0.5) * 2.0;
+    float run = spd * (sceneTime * 0.5 + 3.0 * audioAdvance) + (h - 0.5) * (clamp(audioSpread, 0.0, 1.0) - 0.5) + h * 10.0;
     float W = (0.4 + 0.6 * clamp(repeatP, 0.0, 1.0));          // motif width (in band heights)
     float x = (p.x * nb * 0.5 + run) / W;
     float xi = floor(x);

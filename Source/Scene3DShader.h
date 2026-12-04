@@ -411,9 +411,10 @@ private:
               /**< `audioMid`: mid band level. */ audioChroma = -1,
               /**< `audioChroma`: float[12] pitch-class energies. */ audioChromaSlow = -1,
               /**< `audioChromaSlow`: float[12] pitch-class energies slowed to ~1.2 s. */ audioSpectrum =
-                  -1; ///< `audioSpectrum`:
-                      ///< float[AudioFeatures::SpectrumBands]
-                      ///< band spectrum.
+                  -1;                 ///< `audioSpectrum`:
+                                      ///< float[AudioFeatures::SpectrumBands]
+                                      ///< band spectrum.
+        GLint audioSpectrumSlow = -1; ///< `audioSpectrumSlow`: the band spectrum slowed (AudioFeatures::spectrumSlow).
         GLint texSpectro = -1,
               /**< `texSpectro`: spectrogram history sampler (always unit 28). */ spectroHead = -1,
               /**< `spectroHead`: the ring's write head as a 0..1 texture coordinate (newest row just below it). */
@@ -448,9 +449,11 @@ private:
         GLint audioPhase = -1,    /**< `audioPhase`: accumulated audio rotation angle in radians
                                      (AudioFeatures::audioRotPhase, hue-offset applied). */
             audioSwell = -1;      ///< `audioSwell`: slow swell envelope.
-        GLint audioBassSlow = -1, /**< `audioBassSlow`, `audioMidSlow`, `audioHighSlow`: the bands over about a second
-                                     (AudioFeatures::bassSlow ...). */
-            audioMidSlow = -1, audioHighSlow = -1;
+        GLint audioBassSlow = -1; ///< `audioBassSlow`: the low band over about a second (AudioFeatures::bassSlow).
+        GLint audioMidSlow = -1;  ///< `audioMidSlow`: the mid band over about a second (AudioFeatures::midSlow).
+        GLint audioHighSlow = -1; ///< `audioHighSlow`: the high band over about a second (AudioFeatures::highSlow).
+        GLint audioDropSlow = -1; ///< `audioDropSlow`: the drop's envelope with an eased rise
+                                  ///< (AudioFeatures::dropSlow).
         // The scene clocks were missing too: a generator declaring sceneAdvance /
         // sceneTime / sceneProgress read 0 forever (StarlingMurmuration's flow
         // field never moved, DysonSwarmConstruction never assembled).

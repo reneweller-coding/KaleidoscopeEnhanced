@@ -15,7 +15,7 @@
  *
  *  Audio Reactivity (structure, not only light):
  *    audioAdvance    -> the flight through the layers (integrated, jump-free)
- *    audioSpread     -> how deep the volume reaches (layer spacing)
+ *    audioSpread     -> how deep the volume reaches (where the far veils fade)
  *    audioRoughness  -> turbulence twisting the gas
  *    audioMode       -> the emission colour leans warm (H-alpha) in major, cool (OIII) in minor
  *    audioBass       -> the embedded stars glow (light)
@@ -221,7 +221,10 @@ void main()
     float bass = clamp( audioBass, 0.0, 1.0 );
     float turb = 0.2 + 0.5 * clamp( turbP, 0.0, 1.0 ) + 0.3 * clamp( audioRoughness, 0.0, 1.0 );
     float z0 = 0.18 * sceneTime + 1.5 * audioAdvance;
-    float spacing = 0.28 + 0.2 * ( 1.0 - clamp( audioSpread, 0.0, 1.0 ) );
+    // A fixed spacing: the flight divided by a spacing on the spread put another layer at every place whenever the
+    // spread moved, minutes into the flight (03.12.2026).  The spread sets where the far veils fade.
+    float spacing = 0.38;
+    float reach = 0.6 + 0.4 * ( 1.0 - clamp( audioSpread, 0.0, 1.0 ) );
 
     // Deep background: sharp stars.
     vec3 col = vec3( 0.004, 0.004, 0.012 );
@@ -256,7 +259,8 @@ void main()
         float gas = smoothstep( 0.45, 0.9, g0 ) * island * ( 0.35 + 0.65 * clamp( densityP, 0.0, 1.0 ) );
         lum = clamp( 0.5 + ( lum - avg ) * 1.5, 0.0, 1.0 );
         // Fade in from the depth, out as it passes the camera.
-        float fade = smoothstep( float( N ) * spacing, float( N ) * spacing * 0.6, z ) * smoothstep( 0.05, 0.4, z );
+        float fade = smoothstep( float( N ) * spacing * reach, float( N ) * spacing * 0.6 * reach, z )
+                     * smoothstep( 0.05, 0.4, z );
         vec3  c = mix( emit * ( 0.4 + 1.2 * lum ), glowColour( ph, q * 0.5, hueP * 0.159 ) * ( 0.3 + 1.2 * lum ),
                        clamp( colourP, 0.0, 1.0 ) * 0.7 + 0.2 );
         c = mix( vec3( luma( c ) ), c, 1.8 );

@@ -43,13 +43,14 @@ const vec2 Extent = vec2( 220.0, 320.0 );
 // audioAdvance is the engine's HOST-INTEGRATED travel phase, and uniforms are
 // program-wide, so the tessellation stages see it without any engine change.
 // Using it (rather than time x a level) is what keeps the swell flicker-free.
-uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                            ///< backwards).
-uniform float audioSubBass; ///< Sub-bass band level, 0..1.
-uniform float audioKick;    ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float camHP;        ///< preset: camera height
-uniform float swellP;       ///< preset: wave height
-uniform float choppyP;      ///< preset: Gerstner pinch
+uniform float audioAdvance;  ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                             ///< backwards).
+uniform float audioSubBass;  ///< Sub-bass band level, 0..1.
+uniform float audioKick;     ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioBassSlow; ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float camHP;         ///< preset: camera height
+uniform float swellP;        ///< preset: wave height
+uniform float choppyP;       ///< preset: Gerstner pinch
 
 /**  One Gerstner wave.
  *
@@ -90,6 +91,9 @@ vec3 gerstner( vec2 pos, vec2 dir, float amp, float len, float phase,
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
+    // (03.12.2026, rule V7d: what reaches a position follows the slow signals -- the low, middle and high band over
+    // a second, the swell, the eased drop --, not the drums' or the bands' own envelopes: on those the shape stood
+    // elsewhere within a frame or two of every hit.  Found by following the variables to gl_Position.)
     vec2 uv_a = mix( tcUV[0], tcUV[1], gl_TessCoord.x );
     vec2 uv_b = mix( tcUV[3], tcUV[2], gl_TessCoord.x );
     vec2 uv = mix( uv_a, uv_b, gl_TessCoord.y );
@@ -100,7 +104,7 @@ void main()
     vec3 tanX = vec3( 1.0, 0.0, 0.0 );
     vec3 tanZ = vec3( 0.0, 0.0, 1.0 );
 
-    float swell = swellP * ( 1.0 + 0.55 * audioSubBass + 0.30 * audioKick );
+    float swell = swellP * ( 1.0 + 0.55 * audioBassSlow + 0.30 * audioBassSlow );
     float choppy = choppyP;
     float wind_dir = 0.55 + 0.20 * sin( audioAdvance * 0.017 );
     float wave_phase = audioAdvance * 0.85;

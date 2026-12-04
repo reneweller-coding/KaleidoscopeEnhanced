@@ -53,13 +53,16 @@ void main()
     float sharp = 6.0 + 2.0 * clamp(audioSwell, 0.0, 1.0) + 2.0 * clamp(densityP, 0.0, 1.0);
     float warm = clamp(audioRolloff, 0.0, 1.0);
     // exposure: four fixed probe rays tell how bright this stretch of the fractal is; sparse stretches are lifted
+    // Eight rays at two depths, and the gain held to a narrower range on a gentler power: four rays of a chaotic field
+    // read another brightness every frame as the flight moved, and the whole frame's exposure flickered with them
+    // (nine frames on the catalogue bench with the event piece, 04.12.2026).
     float probe = 0.0;
-    for (int j = 0; j < 4; ++j) {
-        vec2 q = 0.45 * vec2(cos(1.5708 * float(j) + 0.4), sin(1.5708 * float(j) + 0.4));
-        float f = kaliField(from + normalize(vec3(q * 1.2, 1.0)) * 0.32, c, sharp);
+    for (int j = 0; j < 8; ++j) {
+        vec2 q = 0.45 * vec2(cos(0.785398 * float(j) + 0.4), sin(0.785398 * float(j) + 0.4));
+        float f = kaliField(from + normalize(vec3(q * 1.2, 1.0)) * (j < 4 ? 0.32 : 0.7), c, sharp);
         probe += f * f * f;
     }
-    float gain = clamp(pow(0.5 / max(0.25 * probe, 0.04), 0.6), 0.75, 2.5);
+    float gain = clamp(pow(0.5 / max(0.125 * probe, 0.04), 0.35), 0.85, 1.8);
     vec3 v = vec3(0.0);
     float wsum = 0.0;
     for (int k = 0; k < 8; ++k) {

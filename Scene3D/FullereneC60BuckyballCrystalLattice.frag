@@ -64,7 +64,7 @@ void main()
     vec3 col = vCol * ( 0.6 + 0.4 * photo ) * ( 0.4 + 0.6 * diff );
     // (03.12.2026: the kick at 0.8 on the specular and 0.08 on the colour, from 3.0 and 0.3 -- the whole body
     // went white in the frame of a hit; the catalogue bench counted it in a dozen of these scenes)
-    col += vec3( 0.95, 0.95, 1.0 ) * spec * ( 1.0 + 0.8 * audioKick );
+    col += vec3( 0.95, 0.95, 1.0 ) * spec * ( 1.0 + 0.4 * audioKick ); // (0.8 until 04.12.2026: flicker on the kick)
     col += vec3( 1.0, 0.9, 0.7 ) * vBuckyPulse * 1.05;
     col *= ( 0.85 + 0.35 * audioSwell );
     col += vCol * ( audioKick * 0.08 );

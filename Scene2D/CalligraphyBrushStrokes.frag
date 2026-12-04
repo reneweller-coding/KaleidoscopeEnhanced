@@ -38,6 +38,7 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioBass;      ///< Bass band level, 0..1.
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioLevel;     ///< Overall loudness, 0..1.
@@ -151,7 +152,10 @@ void main()
 
     float hue = ( hueP > 0.001 ) ? hueP : 0.0;
     int   n_strokes = 5 + int( clamp( strokesP, 0.0, 1.0 ) * 5.0 );
-    float width = ( 0.02 + 0.02 * clamp( widthP, 0.0, 1.0 ) ) * ( 0.7 + 0.7 * clamp( audioBass, 0.0, 1.0 ) );
+    // (the slow bass: every stroke is this wide, and on the bass level itself they all thinned to half within some
+    // frames of a stop of the music and sprang back with it -- six jumps on the bench with the event piece,
+    // 03.12.2026)
+    float width = ( 0.02 + 0.02 * clamp( widthP, 0.0, 1.0 ) ) * ( 0.7 + 0.7 * clamp( audioBassSlow, 0.0, 1.0 ) );
     float bleed = 0.005 + 0.03 * clamp( audioSwell, 0.0, 1.0 );
     float hi = clamp( audioHigh * 2.0, 0.0, 1.0 );
     float clock = sceneAdvance * 0.25 + sceneTime * 0.05;

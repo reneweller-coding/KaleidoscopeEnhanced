@@ -196,7 +196,10 @@ void main()
             float rad = mix( 62.0, 6.6, pow( s, 0.7 ) );
             float ang = r3 * 6.2831853 + s * 9.0;
             world = vec3( cos( ang ) * rad, ( r4 - 0.5 ) * 5.0 * ( 1.0 - s ), sin( ang ) * rad );
-            col = vec3( 0.55, 0.35, 0.75 ) * ( 0.32 + 0.85 * s );
+            // (the stream fades out at the horizon and in far out: it went from the bright inner edge to the outer
+            // one in a frame, 04.12.2026)
+            col = vec3( 0.55, 0.35, 0.75 ) * ( 0.32 + 0.85 * s ) * smoothstep( 0.0, 0.05, s )
+                  * ( 1.0 - smoothstep( 0.9, 1.0, s ) );
             size_base = 110.0;
             size_cap = 12.0;
             size_min = 2.2;

@@ -61,7 +61,7 @@ void main()
     // blur without needing per-particle history.
     float ang = audioAdvance * 0.13 + 2.4 * texture( texParticles, uv * 0.25 ).r;
     vec2  dir = vec2( cos( ang ), sin( ang ) );
-    float len = ( 0.0012 + 0.0028 * smearP ) * ( 1.0 + 0.8 * audioLevel );
+    float len = ( 0.0012 + 0.0028 * smearP ) * ( 1.0 + 0.8 * audioSwell );
     vec3  sm = vec3( 0.0 );
     for ( int i = 1; i <= 5; ++i )
         sm += texture( texParticles, uv + dir * len * float( i ) ).rgb

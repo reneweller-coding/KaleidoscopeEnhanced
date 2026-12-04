@@ -3,7 +3,7 @@
  * photo is moved by the sum and shaded by the surface's slope, so the picture has long swells with a fine sparkle of ripples on them.  The crossover wavelength follows the spectral spread, the sea runs on with the drive of the music.
  *
  * Audio Reactivity (structure, not only light):
- *   audioSpread     -> the crossover wave number (more spread, more of the picture rippled)
+ *   audioSpread     -> where the ripples begin among the waves (more spread, more of the picture rippled)
  *   audioSwell      -> the height of the waves
  *   audioAdvance    -> the water runs on (integrated)
  *
@@ -25,9 +25,12 @@ void main()
         float k = 1.5 * exp(h.x * 3.6);
         float th = 0.3 + (h.y - 0.5) * 2.2;
         vec2 dir = vec2(cos(th), sin(th));
-        float w = 0.9 * sqrt(k * (1.0 + (k / kc) * (k / kc)));
+        // The waves' speeds from a fixed crossover (15, the spread's middle); the spread sets which of them carry the
+        // ripples' height, softly.  (With the crossover on the spread in the speed, the music set the pace of a clock that only grows, so every change of it moved the picture by the clock times the change -- a whole new picture within a frame minutes into the scene (03.12.2026); and a wave whose number the
+        // crossover passed changed its height in one frame.)
+        float w = 0.9 * sqrt(k * (1.0 + (k / 15.0) * (k / 15.0)));
         float ph = k * dot(p, dir) - w * tt + 6.2831853 * h.z;
-        float a = A * (3.0 / k) * (k > kc ? rp : 1.0) / 3.0;
+        float a = A * (3.0 / k) * mix(1.0, rp, smoothstep(0.8 * kc, 1.25 * kc, k)) / 3.0;
         D += a * dir * cos(ph);
         G += a * k * dir * cos(ph);
     }

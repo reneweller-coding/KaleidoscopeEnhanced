@@ -106,19 +106,6 @@ vec2 mirrorUV( vec2 uv )
 {
     return 1.0 - abs( fract( uv * 0.5 ) * 2.0 - 1.0 );
 }
-/**  The photo at a mip level: lod 0 is full detail, ~4 a soft field, ~7 broad masses.
- *
- * @param uv   Coordinate in the photo (mirror-repeated outside 0..1). (in)
- * @param lod  Mip level of the photo (0 = full detail). (in)
- *
- * @return
- *   The cross-faded photo colour (RGB).
- **/
-vec3 imgLod( vec2 uv, float lod )
-{
-    uv = mirrorUV( uv );
-    return ( interpolation * textureLod( tex0, uv, lod ) + ( 1.0 - interpolation ) * textureLod( tex1, uv, lod ) ).rgb;
-}
 /**  Luminance of a colour (Rec. 601 weights).
  *
  * @param c  The colour. (in)
@@ -191,22 +178,42 @@ void finish( vec3 col )
 
 
 // ---- the scene's colour family ----
+/**  The hue one photo gives the family: that of its broad colour, or the hue knob where that colour is grey.
+ *
+ * @param b  The photo's broad colour. (in)
+ *
+ * @return
+ *   The hue as an angle (radians).
+ **/
+float famAngle( vec3 b )
+{
+    float k = smoothstep( 0.06, 0.22, satOf( b ) );
+    vec2  v = mix( vec2( cos( hueP ), sin( hueP ) ),
+                   vec2( cos( 6.2831853 * hueOf( b ) ), sin( 6.2831853 * hueOf( b ) ) ), k );
+    return atan( v.y, v.x );
+}
+
 /**  The hue the scene is built on: the photo's broad colour at a slowly wandering place; where the photo is grey, the
  * hue knob.
  *
  * @return
  *   The hue in turns, 0..1.
  *
- * It glides with the photos' cross-fade and never jumps.
+ * While the photos cross-fade it goes from the one photo's hue to the other's the short way round the colour circle, at
+ * the fade's own pace.
+ *
+ * Until 03.12.2026 it was the hue of the two photos' mixed colour.  Where that mix passes the grey between two
+ * colours -- green and red, say -- its hue runs through a third of the circle within a tenth of the fade:
+ * ChihulyPersianCeiling went from green to red in five frames on the bench with the event piece (fades of a second).
  **/
 float famHue()
 {
-    vec3 b = imgLod(
-        vec2( 0.5 ) + 0.28 * vec2( cos( 0.009 * sceneTime + 0.013 * audioAdvance ), sin( 0.007 * sceneTime ) ), 7.0 );
-    float k = smoothstep( 0.06, 0.22, satOf( b ) );
-    vec2  v = mix( vec2( cos( hueP ), sin( hueP ) ),
-                   vec2( cos( 6.2831853 * hueOf( b ) ), sin( 6.2831853 * hueOf( b ) ) ), k );
-    return fract( atan( v.y, v.x ) / 6.2831853 + 1.0 );
+    vec2  at = mirrorUV( vec2( 0.5 )
+                         + 0.28 * vec2( cos( 0.009 * sceneTime + 0.013 * audioAdvance ), sin( 0.007 * sceneTime ) ) );
+    float a0 = famAngle( textureLod( tex0, at, 7.0 ).rgb ), a1 = famAngle( textureLod( tex1, at, 7.0 ).rgb );
+    float d = a1 - a0;
+    d -= 6.2831853 * floor( d / 6.2831853 + 0.5 );
+    return fract( ( a0 + ( 1.0 - interpolation ) * d ) / 6.2831853 + 1.0 );
 }
 
 /**  A colour of the family: t walks the neighbouring hues (a tenth of the circle around the base), at a fixed

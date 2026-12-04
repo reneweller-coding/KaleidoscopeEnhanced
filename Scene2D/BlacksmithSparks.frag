@@ -179,9 +179,11 @@ void main()
         float speed = 0.6 + 0.6 * hash11( fk * 9.1 );
         vec2  sp = origin + vec2( cos( ang ), sin( ang ) ) * ph * speed * 0.7 - vec2( 0.0, 1.0 * ph * ph );
         float d = length( p - sp );
-        float spark = smoothstep( 0.007, 0.0025, d ) * ( 1.0 - ph ) * sparks;
+        float spark = smoothstep( 0.007, 0.0025, d ) * ( 1.0 - ph ) * smoothstep( 0.0, 0.12, ph )
+                      * sparks; // (04.12.2026: the phase starts over at full strength -- in one frame at every turn; it
+                                // rises over some frames now)
         col += heatCol( 1.0 - ph * 0.6 ) * spark * ( 0.6 + 1.8 * audioKick )
-               + heatCol( 0.8 ) * exp( -d * 70.0 ) * ( 1.0 - ph ) * 0.3 * sparks;
+               + heatCol( 0.8 ) * exp( -d * 70.0 ) * ( 1.0 - ph ) * smoothstep( 0.0, 0.12, ph ) * 0.3 * sparks;
     }
     col *= 0.75 + 0.5 * audioLevel;
 

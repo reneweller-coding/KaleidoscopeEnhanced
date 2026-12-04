@@ -152,7 +152,7 @@ void main()
     // audioAdvance alone stands still in quiet music ("looks like a still picture").
 
     // Dispersive wavelength offsets for R, G, B channels
-    float d_lambda = ( 0.12 + 0.08 * audioFlux ) * disp;
+    float d_lambda = ( 0.12 + 0.08 * audioSwell ) * disp;
     float scale = ( 2.2 + 0.3 * sin( audioSwell * 2.0 ) ) * w_sc;
 
     // Sample chromatic caustic intensities separately for R, G, B

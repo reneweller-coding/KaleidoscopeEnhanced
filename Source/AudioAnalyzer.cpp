@@ -1871,11 +1871,23 @@ void AudioAnalyzer::processBlock( const float *data, int numFrames,
     m_envHistory[m_envIdx] = r_sub + r_bass + r_low + r_mid + r_upp + r_high;
     m_envIdx = ( m_envIdx + 1 ) % EnvHistLen;
 
+    // ---- The descriptors hold in silence (03.12.2026) ----
+    // Centroid, sharpness, flatness, rolloff, spread and roughness describe the sound's spectrum.  Of silence they
+    // describe nothing, and each ran to the value its formula gives for an empty spectrum: the centroid to 0 within
+    // half a second, the flatness to 1, the others to 0 -- and back when the music returned.  Hundreds of scenes
+    // put a palette's place or a shape on them: at every stop of the music their colours swept and their forms
+    // moved for no musical reason (the jump bench with the event piece: EnneperMinimalSurfaceHyperfold's light fell
+    // to a third in four frames -- its palette's place is the centroid --, DuffingBasinPhotoMap redrew its basins --
+    // its damping is the rolloff).  Now a descriptor follows its raw value only as far as there is sound: by
+    // m_descHold, which the spectrum's own energy sets further down (this block's for rolloff, spread and
+    // roughness, the block before's for the three that come first).
+    const float sig_hold = m_descHold;
+
     // ---- Sharpness (Zwicker-style high-frequency weighting) ----
     // Ratio of high-frequency energy to total: dark drones → ~0, bright/harsh → ~1.
     float sharp_num = 0.40f * mid + 0.70f * upper_mid + 1.00f * high;
     float sharp_den = sub_bass + bass + low_mid + mid + upper_mid + high + 1e-6f;
-    m_sSharpness = 0.95f * m_sSharpness + 0.05f * std::min( sharp_num / sharp_den, 1.f );
+    m_sSharpness += 0.05f * sig_hold * ( std::min( sharp_num / sharp_den, 1.f ) - m_sSharpness );
 
     // ---- Stereo width: RMS(side) / (RMS(mid) + RMS(side)) ----
     float raw_width = 0.f;
@@ -2185,7 +2197,8 @@ void AudioAnalyzer::processBlock( const float *data, int numFrames,
 
     // Very slow smoothing: colour temperature should drift like sunrise/sunset,
     // not flash with every transient.
-    float smoothed_centroid = 0.98f * m_features.spectralCentroid + 0.02f * raw_centroid;
+    float smoothed_centroid = m_features.spectralCentroid
+                              + 0.02f * sig_hold * ( raw_centroid - m_features.spectralCentroid );
 
     // ---- Zero-Crossing Rate (ZCR) ----
     // Normalise: typical tonal music sits at 0-0.10 crossings/sample,
@@ -2212,7 +2225,7 @@ void AudioAnalyzer::processBlock( const float *data, int numFrames,
         float geo_mean = std::exp( log_sum / 6.f );
         float arith_mean = sum_b / 6.f;
         float raw_sfm = ( arith_mean > 1e-6f ) ? geo_mean / arith_mean : 0.f;
-        m_sSFM = 0.93f * m_sSFM + 0.07f * std::min( raw_sfm, 1.f );
+        m_sSFM += 0.07f * sig_hold * ( std::min( raw_sfm, 1.f ) - m_sSFM );
     }
 
     // ---- Log Attack Time (onset sharpness) ----
@@ -2455,6 +2468,19 @@ void AudioAnalyzer::processBlock( const float *data, int numFrames,
         mags[k] = mag;
         total_mag_sq += mag * mag;
     }
+    // The descriptors' hold (03.12.2026, see sig_hold above): this frame's energy against its own running level, a
+    // follower that rises within a fifth of a second and falls over five.  Free from 30 dB under it, held at 40.
+    // (The level of the dB-mapped, smoothed bands -- the first attempt -- takes a third of a second to fall after
+    // the sound has gone; rolloff, spread and roughness read this frame's magnitudes and had run to their
+    // empty-spectrum values by then: the self-test's rolloff went from 0.06 to 0.82 in a second of silence.)
+    m_magRef += ( total_mag_sq > m_magRef ? 0.05f : 0.002f ) * ( total_mag_sq - m_magRef );
+    m_descHold = std::clamp( std::log10( total_mag_sq / std::max( m_magRef, 1e-12f ) ) + 4.f, 0.f, 1.f );
+    // ... and held while the energy collapses from one frame to the next (to a quarter: held; three quarters and
+    // more: free).  A sound that is cut off slides out of the FFT window over four blocks, and what is left of it
+    // in those frames is a click -- broadband: the spread read twice its value on them.  A note that rings out
+    // loses less than that a block; a hat that is gone in 30 ms keeps the reading of its onset.
+    m_descHold *= std::clamp( ( total_mag_sq / std::max( m_magPrev, 1e-12f ) - 0.25f ) / 0.5f, 0.f, 1.f );
+    m_magPrev = total_mag_sq;
 
     // ---- HPSS-inspired harmonicity (see m_sSpecSim in the header) ----
     // Cosine similarity of this frame's magnitude spectrum vs. the previous one.
@@ -2860,7 +2886,7 @@ void AudioAnalyzer::processBlock( const float *data, int numFrames,
         }
         float roll_hz = static_cast<float>( r_bin ) * static_cast<float>( sampleRate ) / static_cast<float>( FFTSize );
         float roll_norm = std::min( roll_hz / ( static_cast<float>( sampleRate ) * 0.5f ), 1.f );
-        m_sRolloff = 0.95f * m_sRolloff + 0.05f * roll_norm;
+        m_sRolloff += 0.05f * m_descHold * ( roll_norm - m_sRolloff );
     }
 
     // ---- Spectral Spread (standard deviation around FFT centroid) ----
@@ -2883,7 +2909,7 @@ void AudioAnalyzer::processBlock( const float *data, int numFrames,
             var_sum += d * d * mags[k];
         }
         float spread_norm = std::min( std::sqrt( var_sum / m_sum ) / 5000.f, 1.f );
-        m_sSpread = 0.95f * m_sSpread + 0.05f * spread_norm;
+        m_sSpread += 0.05f * m_descHold * ( spread_norm - m_sSpread );
     }
 
     // ---- Roughness (sensory dissonance, Plomp-Levelt / Sethares) ----
@@ -2921,7 +2947,7 @@ void AudioAnalyzer::processBlock( const float *data, int numFrames,
         // Anchors are the p10/p90 of per-track medians over the 80-track corpus
         // (0.241 / 0.399): consonant pop sits near 0, distorted metal near 1.
         float raw_rough = std::max( 0.f, std::min( ( m_roughRaw - 0.24f ) / 0.16f, 1.f ) );
-        m_sRoughness = 0.93f * m_sRoughness + 0.07f * raw_rough;
+        m_sRoughness += 0.07f * m_descHold * ( raw_rough - m_sRoughness );
     }
 
     // ---- Chroma vector + Key/Mode (Krumhansl-Kessler 1982 profiles) ----

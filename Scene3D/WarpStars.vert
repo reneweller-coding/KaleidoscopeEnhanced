@@ -33,6 +33,8 @@ uniform sampler2D tex0;           ///< The current photo.
 uniform sampler2D tex1;           ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation;  ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 uniform float     audioValence;   ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioDropSlow; ///< The drop's envelope with an eased rise (half a second), 0..1: geometry may follow it
+                             ///< (rule V7d).
 
 out vec4 vCol; ///< Colour (from the vertex stage).
 
@@ -124,17 +126,21 @@ void main()
 
     float px = resolution.y / 1080.0;
     float dist = max( z, 1.0 );
-    float hyper = audioDrop + 0.35 * audioSwell;
+    // the stars' size on the eased drop; their light keeps the drop itself (03.12.2026, rule V7d: the shape on the slow
+    // signal, the light on the fast one)
     gl_PointSize = clamp( 175.0 * ( 0.4 + 0.8 * r4 ) * px / dist, 1.0, 28.0 * px )
-                   * ( 1.0 + 0.5 * hyper );
+                   * ( 1.0 + 0.5 * ( audioDropSlow + 0.35 * audioSwell ) );
 
     // White-blue stars with a scatter of warm/violet ones; the music's key
     // tints the whole field.
     vec3 col = palTint( mix( vec3( 1.0 ), vec3( 0.55, 0.7, 1.0 ), r4 * 0.7 ), 0.30 * r4, 0.20 );
     col = hueRot( col, ( r1 - 0.5 ) * 1.1 );
     float fade_far = clamp( 1.0 - z / L, 0.0, 1.0 );
-    float fade_near = smoothstep( 1.0, 6.0, z );
+    // Near the eye a star crosses more than its own size between two frames: the field was all but a new one every
+    // frame (the change over two frames 1.12 times that over one on the bench, 04.12.2026).  They fade in from 14 units
+    // ahead now.  And the drop's light at 40 % of the rest (2 x hyper tripled the field at every drop).
+    float fade_near = smoothstep( 2.0, 14.0, z );
     col *= ( 0.45 + 0.65 * r2 ) * fade_far * fade_near
-           * ( 0.8 + 0.5 * audioSwell + 0.4 * audioLevel + 2.0 * hyper );
+           * ( 0.8 + 0.5 * audioSwell + 0.4 * audioLevel + 0.4 * audioDrop + 0.7 * audioSwell );
     vCol = vec4( col * 2.4, 1.0 );
 }

@@ -34,6 +34,9 @@ uniform float audioSwell;      ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioKick;       ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioDrop;       ///< Drop envelope: high after a detected drop, decaying.
 uniform float audioBeatPhase;  ///< Position within the current beat, 0..1.
+uniform float audioBassSlow;   ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float audioDropSlow;   ///< The drop's envelope with an eased rise (half a second), 0..1: geometry may follow it
+                               ///< (rule V7d).
 
 out vec4 vCol; ///< Colour (from the vertex stage).
 
@@ -66,6 +69,9 @@ float hash11( float n )
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
+    // (03.12.2026, rule V7d: what reaches a position follows the slow signals -- the low, middle and high band over
+    // a second, the swell, the eased drop --, not the drums' or the bands' own envelopes: on those the shape stood
+    // elsewhere within a frame or two of every hit.  Found by following the variables to gl_Position.)
     float idx = attrA.w;
     float r1 = attrB.x, r2 = attrB.y, r3 = attrB.z, r4 = attrB.w;
 
@@ -87,7 +93,7 @@ void main()
     float pulse_w = sin( 3.1415927 * pulse_h );
 
     // DROP UNZIP: the strands tear apart horizontally, most near the top.
-    float unzip = audioDrop;
+    float unzip = audioDropSlow;
 
     if ( idx < 24000.0 )
     {
@@ -101,7 +107,7 @@ void main()
         // Unzip: push the strands apart sideways, stronger toward the top.
         c3.x += ( strand * 2.0 - 1.0 ) * unzip * 7.0 * h;
         // Kick: the strands breathe apart radially for an instant.
-        c3.xz *= 1.0 + 0.16 * audioKick;
+        c3.xz *= 1.0 + 0.16 * audioBassSlow;
         world = c3 + vec3( r2 - 0.5, r3 - 0.5, r4 - 0.5 ) * 0.30;
 
         // Strand colours: classic two-tone (cyan / warm) around the key.
@@ -128,7 +134,7 @@ void main()
         // The rung BREAKS in the middle while unzipped.
         float gap = step( 0.5 - 0.35 * unzip, tt ) * step( tt, 0.5 + 0.35 * unzip )
                     * step( 0.05, unzip );
-        c3.xz *= 1.0 + 0.16 * audioKick;
+        c3.xz *= 1.0 + 0.16 * audioBassSlow;
         world = c3 + vec3( r2 - 0.5, r3 - 0.5, r4 - 0.5 ) * 0.22;
 
         // Rung colour = its pitch class; it GLOWS when that note sounds.

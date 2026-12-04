@@ -143,7 +143,9 @@ void main()
     energy += sin( tu.x * 3.0 - t * 0.5 ) * cos( tu.y * 10.0 + t * 3.0 ) * 0.25;
 
     // Add pulsing kicks
-    float pulse = exp( -fract( tu.y * 0.5 - t * 2.0 ) * 5.0 ) * audioKick * 2.0;
+    // A round pulse: exp( -5 fract( .. ) ) had a sharp front, a ring lit from nothing in one frame twice a second
+    // (04.12.2026).
+    float pulse = pow( 0.5 + 0.5 * cos( 6.2831853 * fract( tu.y * 0.5 - t * 2.0 ) ), 6.0 ) * audioKick * 2.0;
 
     // Horizon glow
     float horizon = smoothstep( 0.0, 0.4, r ) * smoothstep( 1.0, 0.4, r );

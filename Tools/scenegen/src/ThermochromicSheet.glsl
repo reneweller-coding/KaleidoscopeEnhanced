@@ -17,7 +17,7 @@
  *
  * Knobs: spotP (warm spots), ringP (colour band width), photoP (the photo's heat), hueP.
 //@params spotP ringP photoP
-//@audio audioSpread audioBass audioMode audioRoughness audioSwell
+//@audio audioSpread audioBass audioMode audioRoughness audioSwell audioBassSlow
 //@body
 vec3 lcColour(float t)
 {
@@ -36,7 +36,7 @@ vec3 lcColour(float t)
 void main()
 {
     vec2 p = screenP();
-    float bass = clamp(audioBass, 0.0, 1.0);
+    float bass = clamp(audioBassSlow, 0.0, 1.0);
     float swell = clamp(audioSwell, 0.0, 1.0);
     float mode = clamp(audioMode, 0.0, 1.0);
     float rough = clamp(audioRoughness, 0.0, 1.0);

@@ -35,7 +35,9 @@ void main()
     float reach = 1.0 - smoothstep(lim * 0.2, lim * 0.2 + 0.1, web - (0.0)) ;
     float front = exp(-pow((web - (0.02 + 0.3 * (1.0 - cyc))) / 0.025, 2.0)) * (0.4 + 0.6 * fbm(p * 20.0 + 0.05 * sceneTime));
     float line = 1.0 - smoothstep(0.0, 0.02 + 0.015 * (1.0 - cyc), web);
-    float visible = smoothstep(0.0, 0.5, cyc * 1.6 - web * 0.8 + 0.3 * seed);
+    // The cracks fade out at the cycle's end and in at its start: the web grew again from nothing in one frame, the
+    // cracks half gone at once (04.12.2026).
+    float visible = smoothstep(0.0, 0.5, cyc * 1.6 - web * 0.8 + 0.3 * seed) * smoothstep(0.0, 0.06, cyc) * (1.0 - smoothstep(0.9, 1.0, cyc));
     vec3 c = imgLod(p * 0.85 + 0.5, 0.6);
     vec3 col = c * (0.5 + 0.5 * smoothstep(0.0, 0.2, web) * 0.8);
     col = mix(col, vec3(0.02, 0.02, 0.03), line * 0.9 * visible);

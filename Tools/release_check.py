@@ -8,7 +8,12 @@ Steps (each with its own threshold; --skip leaves steps out):
   rules      Tools/temporal_budget.py, check_uniform_types.py, check_enum_tables.py, check_strings.py,
              check_mood_tags.py, shake_scan.py against Tools/shake_baseline.tsv (red only for NEW
              SHAKE/FRAME/STEP hits), check_next_step.py, check_pass_uniforms.py, check_photo_fade.py,
-             check_phase_bumps.py and check_scenegen_drift.py (every generated shader says what its source says;
+             check_phase_bumps.py, check_phase_products.py (no growing clock times a level of the music),
+             check_hull_audio.py (no vertex position on a fast audio value, followed through the variables),
+             check_clock_music.py (no growing clock times the music through variables, helpers and the presets'
+             formulas, against Tools/clock_music_baseline.tsv), check_sawtooth_pulse.py (no pulse that a fract() of
+             the clock starts at full strength, against Tools/sawtooth_baseline.tsv) and
+             check_scenegen_drift.py (every generated shader says what its source says;
              about a minute and a half) -- the standing rules
   buildlists Tools/check_build_lists.py -- CMakeLists.txt and Kaleidoscope.pro list what the vcxproj builds;
              Tools/check_settings_path.py -- the settings file is named in SettingsFile.h only
@@ -79,6 +84,10 @@ def step_rules():
               ("pass uniforms", [PY, "Tools/check_pass_uniforms.py"]),
               ("photo slots", [PY, "Tools/check_photo_fade.py"]),
               ("phase wraps", [PY, "Tools/check_phase_bumps.py"]),
+              ("clock times level", [PY, "Tools/check_phase_products.py"]),
+              ("positions on fast audio", [PY, "Tools/check_hull_audio.py"]),
+              ("clock times music, traced", [PY, "Tools/check_clock_music.py"]),
+              ("sawtooth pulses", [PY, "Tools/check_sawtooth_pulse.py"]),
               ("generator sources", [PY, "Tools/check_scenegen_drift.py"])]
     red, parts, total = [], [], 0.0
     for name, cmd in checks:

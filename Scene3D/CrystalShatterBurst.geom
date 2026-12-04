@@ -37,14 +37,15 @@ uniform mat4  projM;  ///< Projection matrix.
 uniform float eyeOff; ///< Stereo eye offset (0 in mono).
 uniform float time;   ///< Seconds since this activation, plus a rolled start (see sceneTime).
 
-uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                            ///< backwards).
-uniform float audioKick;    ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioSubBass; ///< Sub-bass band level, 0..1.
-uniform float audioHigh;    ///< High band level, 0..1.
-uniform float audioSwell;   ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioSnare;   ///< snare / clap onset envelope
-uniform float audioBuildUp; ///< EDM tension rising toward the drop
+uniform float audioAdvance;  ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                             ///< backwards).
+uniform float audioKick;     ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioSubBass;  ///< Sub-bass band level, 0..1.
+uniform float audioHigh;     ///< High band level, 0..1.
+uniform float audioSwell;    ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioSnare;    ///< snare / clap onset envelope
+uniform float audioBuildUp;  ///< EDM tension rising toward the drop
+uniform float audioBassSlow; ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float burstP;   ///< Burst knob, 0.5..2.2.
 uniform float spinP;    ///< Spin knob, 0..1.
@@ -107,9 +108,11 @@ void main()
     // Explosive fracture outward displacement on audioKick.  Snares/claps
     // crack a DIFFERENT subset of shards loose (seeds.z decides which drum a
     // shard answers to), so the gem fractures in two interleaved rhythms.
-    vec3  explode_dir = normalize( cube_center + vec3( 0.0, 1.0, 0.0 ) );
-    float snare_crack = clamp( audioSnare, 0.0, 1.0 ) * step( 0.5, seeds.z );
-    float shard_flight = ( audioKick * 6.0 + audioSubBass * 2.5 + snare_crack * 3.5 )
+    vec3 explode_dir = normalize( cube_center + vec3( 0.0, 1.0, 0.0 ) );
+    // (03.12.2026, rule V7d: the shards' flight and tumble on the swell and the slow bass -- on the snare, the kick
+    // and the sub-bass every shard stood up to six units further out within a frame or two of every hit)
+    float snare_crack = clamp( audioSwell, 0.0, 1.0 ) * step( 0.5, seeds.z );
+    float shard_flight = ( audioBassSlow * 6.0 + audioBassSlow * 2.5 + snare_crack * 3.5 )
                          * brst * ( 0.5 + 0.5 * seeds.x );
 
     // An EDM build-up hauls the whole geode back in on itself — the gem

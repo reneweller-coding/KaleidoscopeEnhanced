@@ -29,6 +29,7 @@ uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
 uniform float audioSubBass;   ///< Sub-bass band level, 0..1.
 uniform float audioBass;      ///< Bass band level, 0..1.
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioFlux;      ///< Spectral flux (how fast the spectrum changes), 0..1.
@@ -75,7 +76,9 @@ void main()
     // Helical Kelvin wave excitations along the vortex core: r_k(z, t)
     float kelvin_wave = sin( z * 6.0 * klv - t * 5.0 + float( vortex_id ) * 0.5 );
     float kelvin_cos = cos( z * 6.0 * klv - t * 5.0 + float( vortex_id ) * 0.5 );
-    float wave_amp = ( 0.06 + 0.04 * audioBass ) * ( 1.0 + audioKick * 0.8 );
+    // (the slow bass and the swell: the wave moves every vortex of the lattice, and on the bass level and the kick
+    // the whole lattice sprang by 80 % of its swing with every hit -- rule V7d, 03.12.2026)
+    float wave_amp = ( 0.06 + 0.04 * audioBassSlow ) * ( 1.0 + audioSwell * 0.4 );
 
     vec3 world_pos = vec3( hex_x + kelvin_wave * wave_amp, hex_y + kelvin_cos * wave_amp, z );
     vWorldPos = world_pos;

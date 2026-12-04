@@ -133,7 +133,7 @@ void main()
     float bio_pulse = pow( traveling_wave, 3.0 ) * ( 1.0 + 3.0 * audioKick ) * ( bioGlowP > 0.01 ? bioGlowP : 1.2 );
 
     // Marine snow & sparkling nematocysts
-    float spark = pow( max( 0.0, sin( uv.x * 45.0 + uv.y * 35.0 + t * 4.0 + audioFlux * 3.0 ) ), 12.0 )
+    float spark = pow( max( 0.0, sin( uv.x * 45.0 + uv.y * 35.0 + t * 4.0 ) ), 12.0 )
                   * ( 0.8 + 1.5 * audioHigh );
 
     // Siphonophore deep-sea cyan / amber bioluminescent palette

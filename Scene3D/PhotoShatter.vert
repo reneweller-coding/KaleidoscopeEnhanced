@@ -22,10 +22,13 @@ uniform mat4  projM;  ///< Projection matrix.
 uniform float eyeOff; ///< Stereo eye offset (0 in mono).
 uniform float time;   ///< Seconds since this activation, plus a rolled start (see sceneTime).
 
-uniform float audioKick;    ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioDrop;    ///< Drop envelope: high after a detected drop, decaying.
-uniform float audioBuildUp; ///< Build-up toward a drop, 0..1.
-uniform float audioOnset;   ///< Onset envelope (any instrument), 0..1.
+uniform float audioKick;     ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioDrop;     ///< Drop envelope: high after a detected drop, decaying.
+uniform float audioBuildUp;  ///< Build-up toward a drop, 0..1.
+uniform float audioOnset;    ///< Onset envelope (any instrument), 0..1.
+uniform float audioBassSlow; ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float audioDropSlow; ///< The drop's envelope with an eased rise (half a second), 0..1: geometry may follow it
+                             ///< (rule V7d).
 
 out vec2  vUV;    ///< Texture coordinate 0..1 over the screen (from the vertex stage).
 out float vLight; ///< Light (from the vertex stage).
@@ -33,6 +36,9 @@ out float vLight; ///< Light (from the vertex stage).
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
+    // (03.12.2026, rule V7d: what reaches a position follows the slow signals -- the low, middle and high band over
+    // a second, the swell, the eased drop --, not the drums' or the bands' own envelopes: on those the shape stood
+    // elsewhere within a frame or two of every hit.  Found by following the variables to gl_Position.)
     float idx = attrA.w;
     float cx = mod( idx, 75.0 );    // shard column
     float cy = floor( idx / 75.0 ); // shard row
@@ -48,14 +54,16 @@ void main()
     float r1 = attrB.x, r2 = attrB.y, r3 = attrB.z, r4 = attrB.w;
     float e = 0.06 + 0.06 * sin( time * 0.45 + r1 * 6.28 )
               + 0.22 * audioBuildUp
-              + 0.10 * audioKick * r2
-              + 1.00 * audioDrop;
+              + 0.10 * audioBassSlow * r2
+              + 1.00 * audioDropSlow;
 
     // Seeded flight direction + tumble.
     vec3 dir = normalize( vec3( r1 - 0.5, r2 - 0.5, r3 - 0.35 ) );
     vec3 centre = home + dir * e * 26.0;
 
-    float a = e * ( 2.0 + 10.0 * r4 ) + time * 0.15 * e;
+    // The slow tumble from the breathing alone: with the build-up, the bass and the drop in its pace, the clock
+    // times every change of them spun the shards (03.12.2026).  The music still tips them through the first term.
+    float a = e * ( 2.0 + 10.0 * r4 ) + time * 0.15 * ( 0.06 + 0.06 * sin( time * 0.45 + r1 * 6.28 ) );
     vec2  corner = ( attrA.xy - 0.5 ) * vec2( 30.0 / 75.0, 16.0 / 40.0 );
     // Tumble the shard around a seeded axis (2D rotation in a tilted plane).
     vec3 right = vec3( cos( a ), sin( a ) * 0.8, sin( a ) * 0.4 );

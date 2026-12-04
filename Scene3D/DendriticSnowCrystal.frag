@@ -115,10 +115,15 @@ void main()
     // full-rate white-noise flicker. Quantising the seed to ~2 twinkles/second
     // and anchoring the hash to a fixed spatial cell makes them read as glints
     // on the ice instead of as video noise (well inside the 8 Hz detail budget).
-    vec2  cell = floor( vPos.xy * 8.0 );
-    float twinkle = floor( time * 2.0 + vSector * 0.7 );
-    float sh = fract( sin( dot( cell, vec2( 12.9898, 78.233 ) ) + twinkle * 1.7 ) * 43758.5453 );
-    float sparkle = pow( sh, 14.0 );
+    vec2 cell = floor( vPos.xy * 8.0 );
+    // Consecutive glints cross-fade over their half second: switched by floor() a glint came and went in one
+    // frame, twice a second in every cell (04.12.2026).  The next step's number as float( int( k ) + 1 ): the GPU
+    // folds k + 1.0 into a hash's argument differently (Tools/check_next_step.py).
+    float tw = time * 2.0 + vSector * 0.7;
+    float twinkle = floor( tw ), twinkle1 = float( int( twinkle ) + 1 );
+    float sh0 = fract( sin( dot( cell, vec2( 12.9898, 78.233 ) ) + twinkle * 1.7 ) * 43758.5453 );
+    float sh1 = fract( sin( dot( cell, vec2( 12.9898, 78.233 ) ) + twinkle1 * 1.7 ) * 43758.5453 );
+    float sparkle = mix( pow( sh0, 14.0 ), pow( sh1, 14.0 ), smoothstep( 0.0, 1.0, fract( tw ) ) );
     vec3  glint_col = vec3( 1.0 ) * sparkle * ( 1.2 + 2.5 * audioKick );
 
     // Radial shading along the arm so the crystal has bright core / cool tips

@@ -158,22 +158,42 @@ void finish( vec3 col )
 
 
 // ---- the scene's colour family ----
+/**  The hue one photo gives the family: that of its broad colour, or the hue knob where that colour is grey.
+ *
+ * @param b  The photo's broad colour. (in)
+ *
+ * @return
+ *   The hue as an angle (radians).
+ **/
+float famAngle( vec3 b )
+{
+    float k = smoothstep( 0.06, 0.22, satOf( b ) );
+    vec2  v = mix( vec2( cos( hueP ), sin( hueP ) ),
+                   vec2( cos( 6.2831853 * hueOf( b ) ), sin( 6.2831853 * hueOf( b ) ) ), k );
+    return atan( v.y, v.x );
+}
+
 /**  The hue the scene is built on: the photo's broad colour at a slowly wandering place; where the photo is grey, the
  * hue knob.
  *
  * @return
  *   The hue in turns, 0..1.
  *
- * It glides with the photos' cross-fade and never jumps.
+ * While the photos cross-fade it goes from the one photo's hue to the other's the short way round the colour circle, at
+ * the fade's own pace.
+ *
+ * Until 03.12.2026 it was the hue of the two photos' mixed colour.  Where that mix passes the grey between two
+ * colours -- green and red, say -- its hue runs through a third of the circle within a tenth of the fade:
+ * ChihulyPersianCeiling went from green to red in five frames on the bench with the event piece (fades of a second).
  **/
 float famHue()
 {
-    vec3 b = imgLod(
-        vec2( 0.5 ) + 0.28 * vec2( cos( 0.009 * sceneTime + 0.013 * audioAdvance ), sin( 0.007 * sceneTime ) ), 7.0 );
-    float k = smoothstep( 0.06, 0.22, satOf( b ) );
-    vec2  v = mix( vec2( cos( hueP ), sin( hueP ) ),
-                   vec2( cos( 6.2831853 * hueOf( b ) ), sin( 6.2831853 * hueOf( b ) ) ), k );
-    return fract( atan( v.y, v.x ) / 6.2831853 + 1.0 );
+    vec2  at = mirrorUV( vec2( 0.5 )
+                         + 0.28 * vec2( cos( 0.009 * sceneTime + 0.013 * audioAdvance ), sin( 0.007 * sceneTime ) ) );
+    float a0 = famAngle( textureLod( tex0, at, 7.0 ).rgb ), a1 = famAngle( textureLod( tex1, at, 7.0 ).rgb );
+    float d = a1 - a0;
+    d -= 6.2831853 * floor( d / 6.2831853 + 0.5 );
+    return fract( ( a0 + ( 1.0 - interpolation ) * d ) / 6.2831853 + 1.0 );
 }
 
 /**  A colour of the family: t walks the neighbouring hues (a tenth of the circle around the base), at a fixed
@@ -244,14 +264,17 @@ void main()
     float sharp = 6.0 + 2.0 * clamp( audioSwell, 0.0, 1.0 ) + 2.0 * clamp( densityP, 0.0, 1.0 );
     float warm = clamp( audioRolloff, 0.0, 1.0 );
     // exposure: four fixed probe rays tell how bright this stretch of the fractal is; sparse stretches are lifted
+    // Eight rays at two depths, and the gain held to a narrower range on a gentler power: four rays of a chaotic field
+    // read another brightness every frame as the flight moved, and the whole frame's exposure flickered with them
+    // (nine frames on the catalogue bench with the event piece, 04.12.2026).
     float probe = 0.0;
-    for ( int j = 0; j < 4; ++j )
+    for ( int j = 0; j < 8; ++j )
     {
-        vec2  q = 0.45 * vec2( cos( 1.5708 * float( j ) + 0.4 ), sin( 1.5708 * float( j ) + 0.4 ) );
-        float f = kaliField( from + normalize( vec3( q * 1.2, 1.0 ) ) * 0.32, c, sharp );
+        vec2  q = 0.45 * vec2( cos( 0.785398 * float( j ) + 0.4 ), sin( 0.785398 * float( j ) + 0.4 ) );
+        float f = kaliField( from + normalize( vec3( q * 1.2, 1.0 ) ) * ( j < 4 ? 0.32 : 0.7 ), c, sharp );
         probe += f * f * f;
     }
-    float gain = clamp( pow( 0.5 / max( 0.25 * probe, 0.04 ), 0.6 ), 0.75, 2.5 );
+    float gain = clamp( pow( 0.5 / max( 0.125 * probe, 0.04 ), 0.35 ), 0.85, 1.8 );
     vec3  v = vec3( 0.0 );
     float wsum = 0.0;
     for ( int k = 0; k < 8; ++k )

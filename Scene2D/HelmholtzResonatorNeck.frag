@@ -38,6 +38,9 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float audioMidSlow;   ///< The middle band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float audioHighSlow;  ///< The high band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float sizeP; ///< Size knob, 0..1.
 uniform float hueP;  ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
@@ -125,7 +128,7 @@ void main()
     vec2  d = ( g - ci ) * S;
     float R = S * 0.42;
     float h = hash21( ci );
-    float band = h < 0.33 ? audioBass : ( h < 0.66 ? audioMid : audioHigh );
+    float band = h < 0.33 ? audioBassSlow : ( h < 0.66 ? audioMidSlow : audioHighSlow );
     float act = 0.3 + 0.7 * clamp( band, 0.0, 1.0 );
     float r = length( d );
     float swirl = ( 2.5 + 4.0 * act ) * pow( max( 1.0 - r / R, 0.0 ), 2.0 ) * ( h > 0.5 ? 1.0 : -1.0 );

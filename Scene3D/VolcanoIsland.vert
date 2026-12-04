@@ -171,11 +171,16 @@ void main()
         // Eruption strength gates how many bombs are lit.
         float intensity = 0.40 + 0.5 * audioKick + 1.0 * audioDrop
                           + 0.20 * audioBass;
-        float lit = step( r4, intensity );
+        float lit = smoothstep( r4 - 0.08, r4 + 0.08, intensity ); // (a step on the kick until 04.12.2026)
         col = palTint( mix( vec3( 1.0, 0.95, 0.6 ), vec3( 1.0, 0.25, 0.03 ),
                             smoothstep( 0.0, 0.8, u ) ),
                        0.10, 0.15 );
-        glow = lit * ( 1.0 - smoothstep( 0.75, 1.0, u ) ) * 1.6;
+        glow = lit * ( 1.0 - smoothstep( 0.75, 1.0, u ) ) * smoothstep( 0.0, 0.05, u ) * 1.6; // (04.12.2026: the phase
+                                                                                              // starts over at full
+                                                                                              // strength -- in one
+                                                                                              // frame at every turn; it
+                                                                                              // rises over some frames
+                                                                                              // now)
         size_base = 360.0;
         size_cap = 20.0; // hot: kept smaller, it clips
     }
@@ -220,7 +225,7 @@ void main()
         float rad = 3.0 + u * 16.0;
         world = vec3( cos( ang ) * rad, 15.0 + u * 42.0, sin( ang ) * rad );
         col = vec3( 1.0, 0.45, 0.12 );
-        glow = ( 1.0 - u ) * ( 0.35 + 0.5 * audioSwell + 0.8 * audioDrop )
+        glow = ( 1.0 - u ) * smoothstep( 0.0, 0.08, u ) * ( 0.35 + 0.5 * audioSwell + 0.8 * audioDrop )
                * ( 0.4 + 0.6 * r3 );
         size_base = 380.0;
         size_cap = 18.0;

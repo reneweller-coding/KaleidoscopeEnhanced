@@ -46,6 +46,7 @@ uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioFlux;      ///< Spectral flux (how fast the spectrum changes), 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float coneP;   ///< Cone knob: Dirac cone dispersion slope scale, 0.5..2.2.
 uniform float valleyP; ///< Valley knob: K/K' valley polarization asymmetry, 0.5..2.
@@ -138,7 +139,7 @@ void main()
     float berry_curvature = exp( -hex_band * 12.0 ) * ( 1.0 + audioKick * 1.2 );
 
     // Photo texture mapping onto Dirac Fermi contours
-    vec2 photo_uv = st + vec2( h1, h2 ) * 0.03 * ( 1.0 + audioKick * 0.7 );
+    vec2 photo_uv = st + vec2( h1, h2 ) * 0.03 * ( 1.0 + audioBassSlow * 0.7 );
     vec3 photo = img( fract( photo_uv ) );
 
     // Valley polarization colors: K valley (Emerald/Cyan), K' valley (Magenta/Gold)

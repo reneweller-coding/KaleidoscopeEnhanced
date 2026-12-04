@@ -23,13 +23,15 @@ uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
-uniform float audioSpectrum[32]; ///< 32 log-spaced bands, 0..1 (self-normalised)
-uniform vec3  audioStereoL;      ///< (low, mid, high) energies, LEFT channel
-uniform vec3  audioStereoR;      ///< (low, mid, high) energies, RIGHT channel
-uniform float audioStereo;       ///< overall stereo width 0..1
-uniform float audioBeat;         ///< Beat envelope, 0..1.
-uniform float audioPhase;        ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioBarPhase;     ///< 0..1 per bar -> gentle rainbow sweep
+uniform float audioSpectrum[32];     ///< 32 log-spaced bands, 0..1 (self-normalised)
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (rule
+                                     ///< V7d).
+uniform vec3  audioStereoL;          ///< (low, mid, high) energies, LEFT channel
+uniform vec3  audioStereoR;          ///< (low, mid, high) energies, RIGHT channel
+uniform float audioStereo;           ///< overall stereo width 0..1
+uniform float audioBeat;             ///< Beat envelope, 0..1.
+uniform float audioPhase;            ///< Rotation phase driven by the music (integrated, never jumps).
+uniform float audioBarPhase;         ///< 0..1 per bar -> gentle rainbow sweep
 
 // Per-activation variety (re-rolled each activation; 0 = default):
 uniform float ledP;           ///< LED row count (0 -> continuous bars; 10..22)
@@ -101,11 +103,14 @@ void main()
     float binf = clamp( hx * 32.0, 0.0, 31.0 );
     int   bin = int( binf );
     float amp = audioSpectrum[bin];
+    // (a slow twin for what places things: rule V7d, 03.12.2026)
+    float amp_s = audioSpectrumSlow[bin];
 
     // Per-channel gain so left/right differ with the stereo image.
     vec3  ch = left_half ? audioStereoL : audioStereoR;
     float gain = 0.55 + 0.9 * ( ( ch.x + ch.y + ch.z ) / 3.0 );
-    float bar_h = clamp( amp * gain * ( 1.05 + 0.3 * audioBeat ), 0.0, 1.0 );
+    // (no factor of the beat: every bar was a third higher within a frame of every beat -- rule V7d, 03.12.2026)
+    float bar_h = clamp( amp_s * gain * 1.15, 0.0, 1.0 );
 
     // MIRRORED bars: they grow from the horizontal centre line up AND down
     // (classic symmetric EQ - much more balanced than the old bottom-up bars).

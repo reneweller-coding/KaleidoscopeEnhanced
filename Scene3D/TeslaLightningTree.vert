@@ -33,14 +33,16 @@ in vec4 attrA; ///< Vertex attribute A (meaning per geometry kind, see the stage
                ///< index).
 in vec4 attrB; ///< Vertex attribute B (meaning per geometry kind; e.g. normal or per-element seeds).
 
-uniform mat4  projM;        ///< Projection matrix.
-uniform float eyeOff;       ///< Stereo eye offset (0 in mono).
-uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                            ///< backwards).
-uniform float time;         ///< Seconds since this activation, plus a rolled start (see sceneTime).
-uniform float audioKick;    ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioSnare;   ///< Snare envelope, 0..1.
-uniform float audioTrebRel; ///< Treble now relative to its slow average (1 = as usual).
+uniform mat4  projM;         ///< Projection matrix.
+uniform float eyeOff;        ///< Stereo eye offset (0 in mono).
+uniform float audioAdvance;  ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                             ///< backwards).
+uniform float time;          ///< Seconds since this activation, plus a rolled start (see sceneTime).
+uniform float audioKick;     ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioSnare;    ///< Snare envelope, 0..1.
+uniform float audioTrebRel;  ///< Treble now relative to its slow average (1 = as usual).
+uniform float audioSwell;    ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioHighSlow; ///< The high band over about a second, 0..1: geometry may follow it (rule V7d).
 
 out vec3  vPos;    ///< Position (from the vertex stage).
 out float vHeat;   ///< Heat (from the vertex stage).
@@ -60,13 +62,15 @@ void main()
     // RETURN STROKE on the backbeat: a snare/clap flares the whole discharge
     // tree outward as its channel ionises.
     float sn = clamp( audioSnare, 0.0, 1.0 );
-    world_p.xz *= 1.0 + 0.30 * sn;
+    // (the tree's width on the swell; the flare of its light keeps the snare (03.12.2026, rule V7d: the shape on the
+    // slow signal, the light on the fast one))
+    world_p.xz *= 1.0 + 0.30 * clamp( audioSwell, 0.0, 1.0 );
 
     // STEPPED-LEADER WANDER driven by the treble register's instant/slow
     // ratio (~1.0 = as loud as usual, so this self-normalises to any mix).
     // A SMOOTH spatial field, not a per-vertex hash -- a hash here would tear
     // the two-triangle bolt ribbons apart.
-    float tp = clamp( audioTrebRel - 1.0, -1.0, 1.0 );
+    float tp = clamp( 2.0 * audioHighSlow - 1.0, -1.0, 1.0 ); // (the slow highs: it moves the branches)
     vec3  wob = vec3( sin( world_p.y * 5.3 + world_p.z * 3.1 ),
                       sin( world_p.z * 4.7 + world_p.x * 5.9 ),
                       sin( world_p.x * 4.1 + world_p.y * 6.3 ) );

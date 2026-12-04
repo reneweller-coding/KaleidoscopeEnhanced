@@ -901,8 +901,8 @@ vec3  c = mix( thread( i, 3.0 + floor( rs ) ), thread( i, 4.0 + floor( rs ) ), w
 
 - **Pruefstueck statt Zufall**: `python Tools/jump_screen.py <Lauf> --events --scenes ...` spielt eine Schleife von
   18,75 s mit Drop, Kick allein, Musikstopp samt Wiedereinsatz, Tonart- und Abschnittswechsel und Breakdown
-  (`Tools/make_event_wav.py`) und gibt den Presets einen Fotowechsel alle neun Sekunden: jede Szene sieht in ihrem
-  Fenster jedes Ereignis. Die Zeile `chunk N: D drops and S stops in W windows` sagt, ob die Analyse sie gefunden hat.
+  (`Tools/make_event_wav.py`) und gibt den Presets einen kurzen Fotozyklus (eine Blende von acht Sekunden oder
+  mehr, wie die schnellste einer Show): jede Szene sieht in ihrem Fenster jedes Ereignis. Die Zeile `chunk N: D drops and S stops in W windows` sagt, ob die Analyse sie gefunden hat.
 - **Kacheln**: Spalte `tiles` (`--report --tiles`, Streifen `tile_<Szene>.png` mit rotem Rahmen): eine von 8 x 6
   Kacheln blinkt an Ort und Stelle, das ganze Bild nicht -- Punkte, die von Bild zu Bild die Farbe wechseln
   (Vortex), ein Licht, das fuer ein Bild aufpoppt (NebulaShipyard). Was nur durchfliegt, zaehlt nicht.
@@ -917,6 +917,155 @@ vec3  c = mix( thread( i, 3.0 + floor( rs ) ), thread( i, 4.0 + floor( rs ) ), w
   Schreibweise der Namen.
 - **Trommellicht je Preset**: `drumLight`, `dropFlash`, `stopDim` am `<configuration>` (README); im Shader bleibt
   das Trommellicht bei hoechstens 40 % -- der Regler skaliert die Huellkurven davor.
+
+### V7p — Was das Pruefstueck zeigte (03.12.2026, spaet)
+
+Der Katalog lief zum ersten Mal mit dem Pruefstueck (`--events`): jede Szene sieht Drop, Kick allein, Musikstopp,
+Wiedereinsatz in anderer Tonart, Breakdown, Snare-Wirbel und einen Fotowechsel. Was dabei sprang, in Klassen --
+jede wurde danach im Quelltext aller Szenen gesucht:
+
+- **Zaehler, der umlaeuft.** `mod( floor( h ), N ) + smoothstep( .., fract( h ) )` gleitet von k nach k + 1 und
+  faellt am Umlauf in einem Bild von N auf 0 (BesselRingWeave: die Ordnung der Strahlen 4 -> 0;
+  RotatingPolygonVortex: ein Neuneck fuer ein Fuenftel jeder sechsten Harmonie, dann schlagartig das Dreieck).
+  Richtig: das Paar ausschreiben -- `n0 = mod( floor( h ), N )`, `n1 = mod( n0 + 1.0, N )`, mischen mit dem
+  Gleitanteil -- oder hin und her zaehlen (`N - abs( mod( h, 2 N ) - N )`).
+- **`floor()` auf einem Audio-Wert.** Eine Ganzzahl aus Bass, Schwerpunkt, Flux oder Swell ist ein Schalter: das
+  Bild ist von einem Frame zum naechsten ein anderes (Aperture: Keilzahl aus `floor( 2 bass )`;
+  FluidChladniKaleidoResonance, LaserCavityTransverseModes, NewtonBasinPsychedelicSea: Modenzahlen aus dem
+  Schwerpunkt; CosmatiStoneFloor: Steinzahl aus dem Swell). Richtig: zwei benachbarte Ganzzahlen rechnen und
+  ueberblenden, auf einem langsamen Wert; wo das zu teuer ist (Newton: 22 Iterationen), die Ganzzahl dem Regler
+  der Aktivierung lassen.
+- **Ein Feld in einem Schritt ersetzt.** CahnHilliardQuench ruehrte bei einem Harmoniewechsel sein ganzes Feld in
+  EINEM Simulationsschritt zu Rauschen um -- ein Bildschnitt. Richtig: in jedem Schritt ein wenig, solange
+  `audioHarmChange` hoch ist (das ist eine weiche Huelle von ein bis zwei Sekunden), zu einem Rauschen hin, das je
+  Harmonie fest ist (`hash21( zelle + 17 floor( audioHarmAdvance ) )`). Dasselbe fuer gesetzte Keime
+  (PhaseFieldCrystalGrains, PhotoGuidedTuringStripes) und fuer Rauschen ueber alles (SwiftHohenbergMorph).
+- **Uhr mal Pegel.** `0.05 * audioAdvance * spannung` oder `( 0.8 + 0.8 * audioSpread ) * sceneTime`: das Produkt
+  bewegt sich um Uhr mal Pegelaenderung -- nach Minuten Musik steht der Vorschub bei mehreren hundert, und ein
+  Pegel, der um ein Hundertstel steigt, dreht das Bild um einen Radiant (BuildUpFunnelRelease, WaterfallTunnel,
+  MoodWeatherValley). Der Pegel gehoert auf die Amplitude oder auf eine beschraenkte Funktion der Uhr
+  (`T * sin( 0.05 * audioAdvance )`); Tempo aus einem Pegel integriert nur der Host. **Geprueft von
+  `Tools/check_phase_products.py`** (release_check und CI).
+- **Nur die vorderste von mehreren verblassenden Ebenen.** BookPagesTunnel zeichnete von den nahen Seiten nur die
+  naechste; die dahinter stand schlagartig da, sobald die vorderste den Strahl verliess. Richtig: alle nahen von vorn
+  nach hinten uebereinanderlegen (`acc += w * farbe; durch -= w`).
+- **Zaehler im Zustand, Phase live.** Wer Schlaege im Zustandsfeld zaehlt (`c.r + ( phase < c.g - 0.5 ? 1 : 0 )`),
+  zeichnet mit der Phase aus dem Zustand (`c.g`), nicht mit dem Live-Uniform: haelt der Host das Bild an einem
+  Musikstopp an, laeuft das Zustandsfeld ein Zwanzigstel so oft, und der Zaehler hinkt dem Umbruch der Phase
+  hinterher -- das Bild steht einen Schlag zurueck (EuclideanRhythmMandala, PolyominoFlow,
+  PolyrhythmLissajousLattice, TempoFieldWarp).
+- **Chaotische Abbildung auf einem bewegten Wert.** 28 Schritte einer Clifford-Abbildung vervielfachen eine
+  Parameteraenderung viele tausend Mal. Ein Audio-Wert darf dort hoechstens so schnell ziehen wie die eigene Drift
+  der Szene (CliffordAttractorSilkRibbons: 0.05 statt 0.35 am langsamen Bass; HenonHeilesEscape: die Energie am
+  Swell statt am Pegel).
+- **Kamera durch Waende.** Ein Flugweg aus Sinus und Kosinus kuemmert sich nicht um die Geometrie
+  (GyroidTriplyPeriodicLabyrinth ging alle paar Sekunden durch eine Wand). Richtig: einen Weg waehlen, der frei
+  ist -- der Gyroid hat gerade Kanaele (x = 0, y = pi / 2 in seinen Einheiten: das Feld ist dort 1 fuer jedes z) --,
+  und die Freiheit nachrechnen, bevor man sie behauptet.
+- **Der Drop als Form.** `audioDrop` steht binnen drei Frames auf voll. Als Licht ist das ein Blitz (hoechstens
+  40 % ueber dem Uebrigen), als Form ein Sprung (EchoSpiral: jede Bahn 1,6-mal so weit; DropCountdownVortex: der
+  Schlund 3,5-mal so breit; SynthTerrain: der Boden sechs Einheiten hoeher). Formen nehmen den Swell.
+- **Objekte, die unverblasst an der Kamera verschwinden.** BillboardCity blendete seine Tafeln nur in der Ferne
+  aus; eine, die ein Viertel des Bildes fuellte, war im naechsten Frame weg. Richtig: `smoothstep( cull, cull + 8, z )`
+  im Fade.
+
+- **Eine Position ueber eine Zwischenvariable.** `float jolt = sin( .. ) * audioKick * 2.2;` und drei Zeilen
+  spaeter `pos.y += jolt;` -- der zeilenweise Scan (`shake_scan.py`, Kategorie HULL) sieht das nicht. Den Variablen
+  bis `gl_Position` nachgegangen: 64 Anweisungen in 44 Vertex-, Tessellations- und Geometriestufen setzten eine
+  Lage, Groesse oder Hoehe auf Kick, Snare, Hat, Drop oder ein Band selbst (CrystalMonoliths: jeder Monolith zwei
+  Einheiten nach aussen mit jedem Kick; OrbitalDrop: die Bahnen von 61 auf 6 Einheiten binnen fuenf Frames;
+  JellyBody, ModalVibration, Ocean, GlacierTessellation ...). Alle liegen jetzt auf dem langsamen Band ihres
+  Registers, dem Swell oder dem weichen Drop. Traegt EINE Variable den schnellen Wert in die Form UND ins Licht
+  (TeslaLightningTree: die Breite des Baums und sein Aufleuchten an der Snare), bekommt die Form einen langsamen
+  Zwilling und das Licht behaelt den schnellen Wert -- nie die Variable selbst umstellen.
+- **Ein wandernder Puls mit `fract()` im Ort** springt am Umbruch vom Ende seines Wegs an den Anfang
+  (`sin( r * 0.8 - fract( time * 2.0 ) * 20.0 )`: 20 Radiant Phasensprung zweimal je Sekunde -- unsichtbar, solange
+  ein Kick-Faktor ihn nur fuer Augenblicke einschaltete). Entweder die Phase laeuft durch (`- time * 6.0`), oder der
+  Puls ist an beiden Enden weg (`* sin( pi * fract( .. ) )`).
+- **Uhr mal Musik ueber Umwege** (04.12.2026). `check_phase_products.py` sieht nur die Uhr im selben Ausdruck.
+  GyroidTriplyPeriodicLabyrinth hatte sie vier Schritte entfernt: das Preset bindet `scaleP` an den Swell
+  (`<expr name="scaleP" formula="... + 0.425*(swell)">`), `main()` macht daraus `scale`, das Auge fliegt bei
+  `ro.z = 2.5 t`, und `gyroidSDF()` multipliziert den Strahlpunkt mit `scale` -- der Ort des Auges im Labyrinth
+  verschob sich um 2,5 t mal jede Swell-Aenderung: wo der Swell sich bewegte, war der Blick binnen eines Frames ein
+  anderer (ein Drittel der Frames, Minuten in der Szene). Dieselbe Suche fand 35 weitere: Tempo, Abstand, Steigung
+  oder Frequenz auf Spread oder Swell, mal oder durch eine wachsende Flugstrecke (`z0 / spacing`,
+  `( z1 + travel ) / pitch`, `drift / sc`, `sin( t * ( 14 + 8 swell ) )`, `clock * ( 0.4 + 1.2 swell )`). Richtig:
+  der Flug zaehlt in den Einheiten, die die Musik skaliert (`z / pitch + travel / pitch0`, das Auge in den
+  Eigeneinheiten des Gitters: `ro = q_auge / scale`); ein fester Abstand, die Musik auf dem Dunst; die Musik als
+  beschraenkter Schub (`clock + 0.5 swell`) statt als Tempo. Ein Preset-Knopf auf Musik, der eine Flugstrecke
+  multipliziert, braucht dieselbe Behandlung im Shader (der Shader weiss nicht, welche Presets ihn binden).
+  **Geprueft von `Tools/check_clock_music.py`** (Variablen, Hilfsfunktionen und Preset-Formeln verfolgt; die
+  gelesenen Fehlalarme stehen in `Tools/clock_music_baseline.tsv`).
+- **Ein Sägezahn-Puls mit scharfer Front** (04.12.2026). Ein Ring, Funke, Glutpunkt oder Lichtpaket, dessen Leben
+  `ph = fract( uhr * rate + seed )` ist und dessen Staerke `( 1.0 - ph )`, `exp( -k ph )` oder `pow( 1.0 - ph, n )`,
+  steht bei jedem Umlauf in EINEM Frame mit voller Staerke da (CosmicStringHyperspaceWeb: jedes Lichtpaket viermal
+  je Sekunde, 113 Frames mit blinkender Kachel; Regenringe, Funken, Glut, Verkehrslichter, ein Blitzschlag,
+  Glitzer per `floor()` umgeschaltet). Richtig: eine Anstiegsflanke ueber einige Frames,
+  `* smoothstep( 0.0, a, ph )` mit a aus dem Tempo der Phase (bei 0,7 Umlaeufen je Sekunde reicht 0,08), oder eine
+  Form, die an beiden Enden null ist (`pow( 0.5 + 0.5 cos( 2 pi ph ), n )`). **Geprueft von
+  `Tools/check_sawtooth_pulse.py`** (`Tools/sawtooth_baseline.tsv`: gelesene Lebenszyklen, die anderswo verblassen,
+  und die Lampen, die der Schlag selbst anschlaegt).
+- **Foto-Ueberblendung verkehrt herum.** `interpolation` ist 1, solange tex0 allein steht.
+  `mix( tex1, tex0, 1.0 - interpolation )` zeigt dann tex1 -- den Platz, in den der Lader das NAECHSTE Foto
+  schreibt: ein Schnitt bei jedem Laden und jedem Tausch (Aperture, ShadowTheatre). `check_photo_fade.py` liest die
+  Richtung jedes `mix()` der beiden Plaetze.
+- **Differentialrotation mit der ganzen Uhr** (innen schneller als aussen: `uhr * pow( r, -1.5 )`,
+  `uhr / ( r + 0.4 )`) wickelt das Bild ohne Ende feiner, und jede Aenderung des Radius an einem Pixel (Kamera,
+  Linse, Neigung) dreht es um Uhr mal Aenderung. Richtig (SupermassiveAccretionDisk, TextureAccretionStreams):
+  die Scheibe dreht als Ganzes im Tempo eines Bezugsrings, und was die inneren Ringe vorauslaufen, wird in zwei
+  Lagen gezeichnet, die einen halben Zeitraum versetzt neu beginnen und ueberblenden
+  (`w0 = fract( T / P )`, `w1 = fract( T / P + 0.5 )`, Gewicht `smoothstep( 0, 1, abs( 2 w0 - 1 ) )`). Dasselbe fuer
+  Scherstroemungen (MeanderChannelPhoto). Weil die Szenenuhr je Aktivierung hoechstens rund 600 s plus Solo
+  erreicht, ist das Wickeln begrenzt; FerrofluidHexMatrix und KirkwoodGapRings tun es noch.
+- **Feine Muster ungefiltert** (04.12.2026). 220 x 120 Gitterlinien (`fract( vUV * vec2( 220, 120 ) )`, PlasmaVortexGrid)
+  werden schmaler als ein Pixel und flimmern: jedes Bild ein neues. Richtig: die Linie ueber den Pixel filtern
+  (`fw = fwidth( g )`, Deckung `clamp( ( halbbreite + fw / 2 - abstand ) / fw, 0, 1 )`) und, wo die Zellen kleiner
+  als einige Pixel werden, ihren Mittelwert nehmen. Dasselbe gilt fuer Teilchen, die zwischen zwei Bildern weiter
+  fliegen als ihre eigene Groesse (OrbitalDrop: halbe Geschwindigkeit). Der Pruefstand misst es seit heute
+  (`--report --shimmer`: Aenderung ueber zwei Bilder gegen ueber eines, glatte Bewegung um 2, Flimmern gegen 1).
+- **Eine duenne Flaeche mit ueberschaetztem Abstand.** FlatTorusUnfold schaetzte den Abstand zur projizierten
+  Torusflaeche mit dem konformen Faktor `( 1 + r2 ) / 2` mal 0,8; blickte die Kamera entlang der Torusachse, liefen
+  alle Strahlen an der duennen Schale vorbei: 2,4 s leeres Bild, dann der Torus in einem Frame. Richtig: die exakte
+  Schranke (die groesste Kugel um x im Bild der Kugel auf der Drei-Sphaere, `( 1 + r2 ) u / ( 1 + r |u| )` mit
+  `u = tan( s / 2 )`); duenne Schalen nie mit einem Faktor > 1 der wahren Distanz marschieren.
+- **Das Auge in der Wand, wo zwei Raeume sich beruehren** (NonEuclideanOctahedralLabyrinth): die Pendelbewegung des
+  Auges passt in die Raummitte, nicht in die Oeffnung am Raumende. Den Ausschlag an die Tiefe binden, in der das
+  Auge gerade ist (`roomk = clamp( ( size - rand - dz ) / ausschlag, 0, 1 )`).
+
+**Neue Eingaenge und was sich an alten geaendert hat**
+
+- **`audioDropSlow`**: der Drop mit weichem Anstieg (zwei Stufen von 0,15 s: eine halbe Sekunde, in S-Form), danach
+  faellt er mit dem Puls. Formen, die eine Szene am Drop inszeniert -- eine Bahn, die sich schliesst, ein Schwarm, der
+  auseinanderfliegt, ein Foto, das zerspringt --, nehmen diesen; der Blitz behaelt `audioDrop`.
+
+- **`audioSpectrumSlow[32]`**: das Spektrum ueber eine halbe Sekunde, hoechstens 1,2 je Sekunde. Formen, die eine
+  Szene aus den Baendern baut -- Saeulen, Pfeiler, Gelaende, Schwingungsmoden einer Flaeche, der Ausschlag einer
+  Saite --, nehmen dieses; das Licht behaelt `audioSpectrum`. (Vierzehn Vertex- und Tessellationsstufen sind
+  umgestellt; die 105 Lesestellen in Fragmentstufen sind fast alle Licht und nicht einzeln gelesen.)
+- **Die Klang-Deskriptoren halten bei Stille.** `audioCentroid`, `audioFlatness`, `audioRolloff`, `audioSpread`,
+  `audioSharpness` und `audioRoughness` liefen bei Stille auf den Wert ihrer Formel fuer ein leeres Spektrum (0
+  bzw. 1) und danach zurueck -- an jedem Musikstopp schwenkten alle Paletten, die an ihnen haengen. Jetzt bleiben
+  sie stehen, solange nichts klingt. Schnell sind sie trotzdem nicht: `audioSpread` liegt auf 1,5 s.
+- **`famHue()`** (gen.py) nimmt den Farbton jedes Fotos fuer sich und geht waehrend der Ueberblendung den kurzen
+  Weg um den Farbkreis, im Tempo der Blende. Vorher: der Farbton der Mischfarbe -- und der laeuft, wo die Mischung
+  zweier Farben am Grau vorbeikommt, in einem Zehntel der Blende durch ein Drittel des Kreises.
+- **Wer Zellen nach der Helligkeit des Fotos schaltet** (`step( hash, luma( foto ) )`), schaltet waehrend jeder
+  Foto-Blende Zelle fuer Zelle hart um. Mit `smoothstep` ueber ein Band von etwa 0,12 (CellophanePolarized).
+
+**Was der Pruefstand selbst falsch machte** (und was man daraus fuer eigene Messungen mitnimmt)
+
+- Die `FADE`-Zeilen tragen die Uhr des Schedulers, und die steht an jedem Musikstopp fast still (der Host haelt
+  das Bild: 95 % weniger Frame-Zeit). Mit dem Pruefstueck lagen die Fenster am Ende eines Blocks 21 s neben dem
+  Video -- die Haelfte der ersten Funde stand bei der falschen Szene. `jump_screen.py` rechnet jetzt um
+  (`holds()`, `video_time()`); wer Logzeiten gegen ein Video haelt, prueft erst, welche Uhr sie tragen.
+- Das Abbremsen und Anfahren am Stopp ist kein Sprung und wird nicht gewertet; `--rejudge` wertet einen Lauf aus
+  den gespeicherten Messreihen neu aus, ohne zu rendern.
+- Der Export laeuft zwanzigmal schneller als die Uhr, der Foto-Lader nicht: mit dem kurzen Fotozyklus des
+  Pruefstuecks schnitt das neue Foto mitten in die Blende. Der Host wartet jetzt mit der Blende, bis das Foto da
+  ist -- das gilt auch fuer die Show, wenn ein Foto einmal laenger laedt als sein Solo dauert.
+- `KALEIDO_UNIFORM_LOG=<datei>` schreibt je Frame alle skalaren Audio-Uniforms (`--uniforms` am Pruefstand);
+  `python Tools/uniform_steps.py LOG --at <sekunde>` zeigt, welcher Eingang sich im Frame eines Sprungs am
+  staerksten bewegt hat. Springt keiner, liegt der Sprung in der Formel.
 
 ### V8 — Registrierung
 

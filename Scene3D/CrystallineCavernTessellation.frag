@@ -272,7 +272,9 @@ void main()
 
     // Faceted crystal emission & subsurface scattering
     float crystal_mask = smoothstep( 0.2, 0.8, teCrystal );
-    vec3  emission = crystal_base * crystal_mask * ( 1.2 + 2.0 * audioKick ) * cry * glw;
+    // (the kick at 40 % of the crystals' own light: at 2.0 they stood at 2.7 times their light one frame after a
+    // kick, and they fill the frame -- seven jumps in twenty seconds on the bench with the event piece, 03.12.2026)
+    vec3 emission = crystal_base * crystal_mask * ( 1.2 + 0.5 * audioKick ) * cry * glw;
 
     // Specular reflections on crystalline facets
     vec3 col = mix( rock_base, crystal_base * 0.5, crystal_mask ) * ( diff * 0.9 + 0.16 );

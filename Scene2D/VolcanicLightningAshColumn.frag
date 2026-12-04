@@ -135,7 +135,7 @@ void main()
     float magma_core = exp( -crater_dist * 6.0 ) * ( 1.0 + 0.6 * audioBass ) * ( magmaGlowP > 0.01 ? magmaGlowP : 1.5 );
 
     // Flying incandescent tephra sparks & lava bombs
-    float spark = pow( max( 0.0, sin( uv.x * 35.0 - uv.y * 25.0 + t * 6.0 + audioFlux * 3.0 ) ), 16.0 );
+    float spark = pow( max( 0.0, sin( uv.x * 35.0 - uv.y * 25.0 + t * 6.0 ) ), 16.0 );
 
     // Color palettes: Dark basalt ash tinted by photo, incandescent orange magma, electric cyan lightning
     vec3 ash_dark = vec3( 0.12, 0.11, 0.14 );

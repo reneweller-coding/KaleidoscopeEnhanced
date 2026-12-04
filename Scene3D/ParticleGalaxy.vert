@@ -40,6 +40,8 @@ uniform sampler2D tex0;           ///< The current photo.
 uniform sampler2D tex1;           ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation;  ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 uniform float     audioValence;   ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioDropSlow; ///< The drop's envelope with an eased rise (half a second), 0..1: geometry may follow it
+                             ///< (rule V7d).
 
 out vec4 vCol; ///< Colour (from the vertex stage).
 
@@ -113,6 +115,9 @@ vec3 hueRot( vec3 c, float a )
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
+    // (03.12.2026, rule V7d: what reaches a position follows the slow signals -- the low, middle and high band over
+    // a second, the swell, the eased drop --, not the drums' or the bands' own envelopes: on those the shape stood
+    // elsewhere within a frame or two of every hit.  Found by following the variables to gl_Position.)
     float r1 = attrB.x, r2 = attrB.y, r3 = attrB.z, r4 = attrB.w;
 
     // Log-spiral galaxy, three arms, gentle differential rotation.
@@ -160,7 +165,7 @@ void main()
     float dist = max( vp.z, 0.5 );
     gl_PointSize = clamp( ( 70.0 + 160.0 * bulge ) * ( 0.35 + 0.9 * r4 ) * px / dist,
                           1.5, 30.0 * px )
-                   * ( 1.0 + 0.8 * ring + 0.6 * audioDrop );
+                   * ( 1.0 + 0.8 * ring + 0.6 * audioDropSlow );
 
     // Warm core -> cool arms; the music's key drifts the hue.
     vec3 col = palTint( mix( vec3( 0.35, 0.55, 1.0 ), vec3( 1.0, 0.75, 0.4 ), bulge ), 0.30 * bulge, 0.22 );

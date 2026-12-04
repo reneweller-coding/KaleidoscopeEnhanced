@@ -22,13 +22,15 @@ uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
-uniform float audioSpectrum[32]; ///< 32 log-spaced bands, 0..1 (self-normalised)
-uniform float audioBeat;         ///< Beat envelope, 0..1.
-uniform float audioBeatPhase;    ///< Position within the current beat, 0..1.
-uniform float audioValence;      ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioLevel;        ///< Overall loudness, 0..1.
-uniform float audioPhase;        ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioBarPhase;     ///< 0..1 per bar -> gentle rainbow sweep
+uniform float audioSpectrum[32];     ///< 32 log-spaced bands, 0..1 (self-normalised)
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (rule
+                                     ///< V7d).
+uniform float audioBeat;             ///< Beat envelope, 0..1.
+uniform float audioBeatPhase;        ///< Position within the current beat, 0..1.
+uniform float audioValence;          ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioLevel;            ///< Overall loudness, 0..1.
+uniform float audioPhase;            ///< Rotation phase driven by the music (integrated, never jumps).
+uniform float audioBarPhase;         ///< 0..1 per bar -> gentle rainbow sweep
 
 // Per-activation variety (re-rolled each activation; 0 = default):
 uniform int   wedgesP;        ///< wedge count       (0 -> 64; 44..96)
@@ -111,8 +113,10 @@ void main()
     float binf = clamp( m * 31.0 / ( half_w - 1.0 ), 0.0, 31.0 );
     int   bin = int( binf );
     float amp = audioSpectrum[bin];
+    // (a slow twin for what places things: rule V7d, 03.12.2026)
+    float amp_s = audioSpectrumSlow[bin];
 
-    float bar_edge = 0.20 + petal_l * amp;
+    float bar_edge = 0.20 + petal_l * amp_s;
     float petal = smoothstep( bar_edge, bar_edge - 0.03, r ) * smoothstep( 0.16, 0.19, r );
     float disc = smoothstep( 0.19, 0.13, r );
 

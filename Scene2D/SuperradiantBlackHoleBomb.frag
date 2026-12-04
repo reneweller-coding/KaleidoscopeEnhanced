@@ -47,6 +47,7 @@ uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioFlux;      ///< Spectral flux (how fast the spectrum changes), 0..1.
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float mirrorRadiusP; ///< Mirror radius knob: spherical reflecting cavity boundary radius (0.6..1.6).
 uniform float growthRateP;   ///< Growth rate knob: superradiant instability exponential growth (0.5..2.2).
@@ -111,7 +112,7 @@ void main()
     float theta = atan( uv.y, uv.x );
 
     // Black hole event horizon & ergosphere radius
-    float r_horizon = 0.18 * ( 1.0 + 0.2 * audioSubBass );
+    float r_horizon = 0.18 * ( 1.0 + 0.2 * audioBassSlow );
     float r_ergo = 0.32 * ( 1.0 + 0.2 * audioBass );
 
     // Spherical reflecting mirror cavity boundary

@@ -13,7 +13,7 @@
  *  Audio Reactivity:
  *    audioAdvance -> drives continuous orbital angular momentum phase rotation
  *    audioKick    -> flashes laser cavity mode nodes & triggers mode index hopping
- *    audioCentroid-> modulates transverse mode indices (m, n) & radial petal count
+ *    audioHighSlow-> the mode's orbital number (the petal count): one mode glides into the next
  *    audioSubBass -> expands laser beam waist radius w0 breathing
  *    audioChromaHue-> rotates the monochromatic laser emission spectrum
  *
@@ -40,7 +40,9 @@ uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioFlux;      ///< Spectral flux (how fast the spectrum changes), 0..1.
+uniform float audioHighSlow;  ///< The high band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 // Per-activation variety
 uniform float speedP;     ///< Speed knob, 0..1.
@@ -96,13 +98,16 @@ void main()
     // music (the reported "looks like a still picture" class).
 
     // Laser beam waist radius w(z) with breathing
-    float beam_waist = w0 * ( 1.0 + 0.15 * sin( audioSwell * 2.5 ) + 0.1 * audioSubBass );
+    float beam_waist = w0 * ( 1.0 + 0.15 * sin( audioSwell * 2.5 ) + 0.1 * audioBassSlow );
 
     float r = length( uv ) / max( 0.01, beam_waist );
     float a = atan( uv.y, uv.x );
 
     // Laguerre-Gaussian mode LG_l^p with orbital angular momentum l and radial nodes p
-    float l_oam = floor( m_idx + 2.0 * audioCentroid );
+    // l climbs with the highs (the slow band), one mode cross-faded into the next: as floor( m_idx + 2 centroid )
+    // the beam was another figure from one frame to the next (03.12.2026).
+    float l_f = m_idx + 2.0 * clamp( audioHighSlow, 0.0, 1.0 );
+    float l_oam = floor( l_f ), l_glide = smoothstep( 0.3, 0.7, l_f - l_oam );
     float p_radial = 2.0;
 
     // Laguerre polynomial approximation: L_p^l(2*r^2)
@@ -111,8 +116,11 @@ void main()
 
     // Mode field amplitude: (r*sqrt(2))^l * L_p^l(2*r^2) * exp(-r^2) * cos(l*a - GouyPhase)
     float gouy_phase = t * 2.0 + audioPhase * 0.1;
-    float mode_amp = pow( max( 0.01, r * 1.4142 ), l_oam * 0.3 ) * laguerre * exp( -r * r )
-                     * cos( l_oam * a - gouy_phase );
+    float mode_amp = mix( pow( max( 0.01, r * 1.4142 ), l_oam * 0.3 ) * cos( l_oam * a - gouy_phase ),
+                          pow( max( 0.01, r * 1.4142 ), ( l_oam + 1.0 ) * 0.3 )
+                              * cos( ( l_oam + 1.0 ) * a - gouy_phase ),
+                          l_glide )
+                     * laguerre * exp( -r * r );
 
     // Laser intensity: I = |E|^2
     float intensity = mode_amp * mode_amp;

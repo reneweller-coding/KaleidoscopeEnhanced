@@ -45,6 +45,7 @@ uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioMode;      ///< Mode of the music: 0 minor .. 1 major.
 uniform float audioRoughness; ///< Roughness (dissonance) of the sound, 0..1.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float spotP;  ///< Spot knob: warm spots, 0..1.
 uniform float ringP;  ///< Ring knob, 0..1.
@@ -222,7 +223,7 @@ vec3 lcColour( float t )
 void main()
 {
     vec2  p = screenP();
-    float bass = clamp( audioBass, 0.0, 1.0 );
+    float bass = clamp( audioBassSlow, 0.0, 1.0 );
     float swell = clamp( audioSwell, 0.0, 1.0 );
     float mode = clamp( audioMode, 0.0, 1.0 );
     float rough = clamp( audioRoughness, 0.0, 1.0 );

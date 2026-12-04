@@ -30,17 +30,19 @@ uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
-uniform float sceneTime;       ///< Seconds since this scene was activated.
-uniform float sceneAdvance;    ///< The music's advance since this scene was activated (integrated, never jumps).
-uniform float audioAdvance;    ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                               ///< backwards).
-uniform float audioLevel;      ///< Overall loudness, 0..1.
-uniform float audioValence;    ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;  ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
-uniform float audioPhase;      ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioKick;       ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioHarmChange; ///< Harmonic change (chord change) envelope, 0..1.
-uniform float audioSectionId;  ///< Slot of the current song section in the analyzer's fingerprint store (-1: none yet).
+uniform float sceneTime;        ///< Seconds since this scene was activated.
+uniform float sceneAdvance;     ///< The music's advance since this scene was activated (integrated, never jumps).
+uniform float audioAdvance;     ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                ///< backwards).
+uniform float audioLevel;       ///< Overall loudness, 0..1.
+uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
+uniform float audioKick;        ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioHarmChange;  ///< Harmonic change (chord change) envelope, 0..1.
+uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
+                                ///< back).
+uniform float audioSectionId; ///< Slot of the current song section in the analyzer's fingerprint store (-1: none yet).
 
 uniform float ratioP; ///< Ratio knob: the base mixing ratio, 0..1.
 uniform float scaleP; ///< Scale knob.
@@ -54,6 +56,19 @@ uniform vec2      stateRes;   ///< Size of the scene's own field in texels.
 uniform float     stateFrac;  ///< Share of the next step of the scene's own field already due, 0..1 (motion between two
                               ///< steps).
 
+/**  Pseudo-random number 0..1 from a 2D point.
+ *
+ * @param p  The point. (in)
+ *
+ * @return
+ *   A pseudo-random number 0..1.
+ **/
+float hash21( vec2 p )
+{
+    vec3 p3 = fract( vec3( p.xyx ) * 0.1031 );
+    p3 += dot( p3, p3.yzx + 33.33 );
+    return fract( ( p3.x + p3.y ) * p3.z );
+}
 /**  Mirror-repeat in the shader (the engine's textures mirror, the editor's repeat -- doing it here makes both
  * identical).
  *
@@ -257,9 +272,13 @@ vec4 stateStep()
     float bih = 20.0 * c - 8.0 * s4 + 2.0 * sd + sf;
     float c2 = c + dt * ( lap_f - kappa * bih );
     c2 += 0.0004 * ( ratioNow() - c ); // a slow pull toward the section's ratio
-    // a change of harmony: a new quench (the field stirred back toward the mixture), once per 200 steps at most
-    if ( mod( stateFrame, 200.0 ) < 1.0 && clamp( audioHarmChange, 0.0, 1.0 ) > 0.5 )
-        c2 = mix( c2, ratioNow() + 0.3 * ( stRand( 1 ) - 0.5 ), 0.85 );
+    // A change of harmony: a new quench -- the field is stirred back toward the mixture (a noise of its own for
+    // every harmony) while the change is heard, some thirds of a second, and separates again.  Until 03.12.2026 in
+    // one step, once per 200: the whole picture another one from one frame to the next (the bench with the event
+    // piece: two jumps of fifteen times the neighbourhood in twenty seconds).
+    float stir = 0.006 * smoothstep( 0.4, 0.8, clamp( audioHarmChange, 0.0, 1.0 ) );
+    c2 = mix( c2, ratioNow() + 0.3 * ( hash21( vec2( ip ) + 17.0 * floor( max( audioHarmAdvance, 0.0 ) ) ) - 0.5 ),
+              stir );
     return vec4( clamp( c2, -1.5, 1.5 ), 0.0, 0.0, 1.0 );
 }
 

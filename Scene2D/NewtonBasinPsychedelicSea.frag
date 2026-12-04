@@ -11,7 +11,7 @@
  *  Audio Reactivity:
  *    audioAdvance -> rotates complex polynomial roots & drives wave relaxation
  *    audioKick    -> flashes root convergence singularities & shockwave pulse
- *    audioCentroid-> selects polynomial degree power & fine basin ridges
+ *    audioCentroid-> fine basin ridges
  *    audioSubBass -> expands ocean basin wave amplitude
  *    audioChromaHue-> rotates the iridescent sea sunset palette
  *
@@ -172,7 +172,9 @@ void main()
     // audioAdvance alone stands still in quiet music ("looks like a still picture").
 
     // Polynomial power (3 to 6)
-    int n_power = int( clamp( 3.0 + floor( powerP * 2.0 + audioCentroid * 2.0 ), 3.0, 6.0 ) );
+    // The activation's knob alone: with the spectral centroid in the floor() the polynomial took another degree
+    // -- every basin redrawn -- whenever the sound's brightness crossed a half (03.12.2026).
+    int n_power = int( clamp( 3.0 + floor( powerP * 2.0 ), 3.0, 6.0 ) );
     // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Dynamic constant offset c = c_r + i * c_i

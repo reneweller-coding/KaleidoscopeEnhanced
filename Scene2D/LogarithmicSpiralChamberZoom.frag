@@ -42,6 +42,7 @@ uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioFlux;      ///< Spectral flux (how fast the spectrum changes), 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 // Per-activation variety
 uniform float speedP;        ///< Speed knob, 0..1.
@@ -119,7 +120,7 @@ vec3 vortexAt( float a, vec2 uv, float r, float spd, float s_growth, float n_cha
     // a FIXED rate rather than riding inside theta_spiral: multiplied by an
     // audio-varying chamber factor it would remap the whole accumulated spiral
     // phase in one frame.
-    float chamber_w = n_chamb / ( 1.0 + 0.3 * audioSubBass );
+    float chamber_w = n_chamb / ( 1.0 + 0.3 * audioBassSlow );
     float chamber_index = theta_spiral * ( chamber_w / 6.2831853 ) + t * 2.0 * ( n_chamb / 6.2831853 );
     float chamber_frac = fract( chamber_index );
 

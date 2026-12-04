@@ -224,9 +224,11 @@ void main()
                     f2 = d;
             }
         // Film present where the photo is bright enough (its shapes cut the shards).
-        float cover = step( hash21( id + fk * 3.0 ),
-                            mix( 0.6, 0.3 + luma( imgLod( ( id + 0.5 - fk * 5.1 ) / S * 0.5 + 0.5, 4.0 ) ),
-                                 clamp( photoP, 0.0, 1.0 ) ) ); // per shard, no blotches
+        // (per shard, no blotches; over a band of the brightness -- as a step a whole shard took another colour
+        // in one frame while the photos cross-fade)
+        float lim = mix( 0.6, 0.3 + luma( imgLod( ( id + 0.5 - fk * 5.1 ) / S * 0.5 + 0.5, 4.0 ) ),
+                         clamp( photoP, 0.0, 1.0 ) );
+        float cover = smoothstep( -0.06, 0.06, lim - hash21( id + fk * 3.0 ) );
         float th = ( 0.4 + 0.6 * hash21( id + fk ) ) * ( 0.8 + 0.5 * swell ) * cover * on;
         float ax = hash21( id + fk * 11.0 ) * 3.14159;
         ret += th;

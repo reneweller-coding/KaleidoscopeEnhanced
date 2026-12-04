@@ -26,15 +26,17 @@ uniform float eyeOff;     ///< Stereo eye offset (0 in mono).
 uniform float time;       ///< Seconds since this activation, plus a rolled start (see sceneTime).
 uniform float cubeBudget; ///< FPS detail budget gliding 1..0.5: every 2nd cube shrinks with it, gone at 0.5
 
-uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                 ///< backwards).
-uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
-uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioCentroid;     ///< Spectral centroid (brightness of the sound), 0..1.
-uniform float audioChromaHue;    ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
-uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioDrop;         ///< Drop envelope: high after a detected drop, decaying.
-uniform float audioBeatPhase;    ///< Position within the current beat, 0..1.
+uniform float audioAdvance;          ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                     ///< backwards).
+uniform float audioSpectrum[32];     ///< Spectrum bands, 0..1.
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (rule
+                                     ///< V7d).
+uniform float audioKick;             ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioCentroid;         ///< Spectral centroid (brightness of the sound), 0..1.
+uniform float audioChromaHue;        ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioSwell;            ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioDrop;             ///< Drop envelope: high after a detected drop, decaying.
+uniform float audioBeatPhase;        ///< Position within the current beat, 0..1.
 
 uniform float     levitateP;     ///< Levitate knob, 0.5..2.
 uniform float     tiltP;         ///< Tilt knob, 0..1.
@@ -44,6 +46,7 @@ uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 uniform float     audioValence;  ///< Mood valence: 0 dark .. 1 bright.
+uniform float     audioBassSlow; ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 out vec4 vCol;      ///< Colour (from the vertex stage).
 out vec3 vNormal;   ///< Surface normal (from the vertex stage).
@@ -128,13 +131,16 @@ void main()
     // Spectrum band assignment based on radius
     int   band = int( clamp( r / 35.0 * 31.0, 0.0, 31.0 ) );
     float spec_amp = audioSpectrum[band];
+    float spec_slow = audioSpectrumSlow[band]; // the height follows the slow band, the colour the fast one
 
     // Levitation height calculation (concentric magnetic Bessel wave)
     float wave_phase = r * 0.45 - time * 2.5 - audioAdvance * 2.0;
-    float levitation_h = sin( wave_phase ) * ( 1.2 * lev ) + spec_amp * 3.5;
+    float levitation_h = sin( wave_phase ) * ( 1.2 * lev ) + spec_slow * 3.5;
 
     // Magnetic shockwave expansion on kick
-    float shock = sin( r * 0.8 - fract( time * 2.0 ) * 15.0 ) * exp( -r * 0.08 ) * audioKick * 4.0;
+    // (A wave that runs on, on the slow bass: with fract( time * 2.0 ) * 15.0 its phase sprang back by 15 radians
+    // twice a second, and on the kick every tile rose four units within a frame of every hit -- 03.12.2026.)
+    float shock = sin( r * 0.8 - time * 6.0 ) * exp( -r * 0.08 ) * audioBassSlow * 2.0;
     levitation_h += shock;
 
     // Tile dimensions: thin levitating superconductor plates

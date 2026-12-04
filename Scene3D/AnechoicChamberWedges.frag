@@ -104,7 +104,10 @@ void main()
     // The tip glow: the band's light, concentrated at the wedge tip.
     vec3  tip_col = imgPalette( hue * 0.159 + float( band ) / 32.0 ) * 1.8 + 0.2;
     float tip = pow( vHeight, 3.0 );
-    col += tip_col * tip * ( 0.3 + 1.4 * e + 0.6 * audioKick );
+    // (the kick at 40 % of the tips' own light and the band at 1.0: with 0.6 and 1.4 the tips of the low columns
+    // stood at four and a half times their light one frame after a kick -- a jump at every hit of a bar with the
+    // kick alone, the bench with the event piece, 03.12.2026)
+    col += tip_col * tip * ( 0.3 + 1.0 * e + 0.12 * audioKick );
     // A faint glow bleeding down the wedge faces from the tip.
     col += tip_col * vHeight * 0.12 * e;
     col *= 0.75 + 0.5 * audioLevel;

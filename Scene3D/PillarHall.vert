@@ -36,17 +36,19 @@ uniform float shadowPass; ///< 1 during the shadow map's depth-only pass.
 // Second, independent shadow-casting light (cool rim/fill) -- its own depth
 // pass needs its own matrix here for the same reason light 1 does: the host
 // cannot re-derive it, only the scene knows how it places its own camera.
-uniform mat4  lightM2;           ///< View-projection matrix of the second light's shadow map.
-uniform float shadowPass2;       ///< 1 during the second light's depth-only shadow pass.
-uniform float eyeOff;            ///< Stereo eye offset (0 in mono).
-uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                 ///< backwards).
-uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioLevel;        ///< Overall loudness, 0..1.
-uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioSubBass;      ///< Sub-bass band level, 0..1.
-uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
-uniform float sceneSeed;         ///< A random number fixed per activation.
+uniform mat4  lightM2;               ///< View-projection matrix of the second light's shadow map.
+uniform float shadowPass2;           ///< 1 during the second light's depth-only shadow pass.
+uniform float eyeOff;                ///< Stereo eye offset (0 in mono).
+uniform float audioAdvance;          ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                     ///< backwards).
+uniform float audioSwell;            ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioLevel;            ///< Overall loudness, 0..1.
+uniform float audioKick;             ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioSubBass;          ///< Sub-bass band level, 0..1.
+uniform float audioSpectrum[32];     ///< Spectrum bands, 0..1.
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (rule
+                                     ///< V7d).
+uniform float sceneSeed;             ///< A random number fixed per activation.
 
 uniform float camHP;    ///< Camera height knob, 0..1.
 uniform float heightP;  ///< Height knob, 0..1.
@@ -113,7 +115,7 @@ void main()
         // below an eye placed 6..13 up, so the camera looked out over the top
         // of the whole hall into an empty black sky.
         int   band = int( clamp( gx / float( Grid ) * 31.0, 0.0, 31.0 ) );
-        float e = audioSpectrum[band];
+        float e = audioSpectrumSlow[band];
         // Kept under ~47 units at the loudest: the shadow light's box is 120
         // tall about the origin, and a pillar whose top leaves it stops
         // casting.

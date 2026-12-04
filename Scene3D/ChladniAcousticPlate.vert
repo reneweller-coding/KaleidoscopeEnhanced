@@ -34,6 +34,7 @@ uniform float audioHigh;       ///< High band level, 0..1.
 uniform float audioSwell;      ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioZCR;        ///< signal noisiness -> grain scatter
 uniform float audioHarmChange; ///< spikes on chord / key changes
+uniform float audioBassSlow;   ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform vec2  resolution;      ///< Size of the render target in pixels (point sprites scale with it).
 
 out vec3  vPos;         ///< Position (from the vertex stage).
@@ -132,5 +133,8 @@ void main()
     gl_Position.x += eyeOff * 0.045 * gl_Position.w;
 
     // sprite sweep
-    gl_PointSize = ( clamp( ( 5.0 + 5.5 * vPlateEnergy ) * ( 9.5 / rotated_vp.z ), 2.0, 34.0 ) ) * PointScale;
+    // the grains' size on the slow bass; their light (vPlateEnergy) keeps the kick (03.12.2026, rule V7d: the shape on
+    // the slow signal, the light on the fast one)
+    float size_energy = ( 1.0 - abs( w ) ) * ( 1.0 + audioBassSlow * 0.8 );
+    gl_PointSize = ( clamp( ( 5.0 + 5.5 * size_energy ) * ( 9.5 / rotated_vp.z ), 2.0, 34.0 ) ) * PointScale;
 }

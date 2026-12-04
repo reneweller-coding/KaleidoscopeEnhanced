@@ -39,6 +39,7 @@ uniform float audioSwell;      ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioLevel;      ///< Overall loudness, 0..1.
 uniform float audioChromaHue;  ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioValence;    ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioBassSlow;   ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float colsP; ///< Cols knob, 0..1.
 uniform float rowsP; ///< Rows knob, 0..1.
@@ -168,10 +169,12 @@ void main()
         float steps = 3.0 + floor( hash21( vec2( row, upd ) ) * 9.0 );
         float kick_col = floor( fract( clock * 0.11 + 0.3 ) * cols ); // the column the kick riffles
         float kick_here = ( abs( col_idx - kick_col ) < 0.5 ) ? audioKick : 0.0;
+        // (a slow twin for what places things: rule V7d, 03.12.2026)
+        float kick_here_s = ( abs( col_idx - kick_col ) < 0.5 ) ? audioBassSlow : 0.0;
         float riffle = smoothstep( 0.45, 0.0, phase ) + 0.6 * kick_here;
         // The flap angle: a continuous saw over the steps, so the top half
         // is always mid-fall somewhere and never snaps.
-        float t = phase * steps * 3.0 + col_idx * 0.13 + kick_here * 6.0;
+        float t = phase * steps * 3.0 + col_idx * 0.13 + kick_here_s * 6.0;
         float sub = fract( t );
         float ch_now = floor( t ) + row * 5.0 + col_idx * 3.0;
         float fold = riffle * ( 1.0 - smoothstep( 0.0, 1.0, sub ) ); // 1 = flat, 0 = fallen

@@ -23,16 +23,18 @@ uniform float eyeOff;     ///< Stereo eye offset (0 in mono).
 uniform float time;       ///< Seconds since this activation, plus a rolled start (see sceneTime).
 uniform float cubeBudget; ///< FPS detail budget gliding 1..0.5: every 2nd cube shrinks with it, gone at 0.5
 
-uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
-uniform float audioBass;         ///< Bass band level, 0..1.
-uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                 ///< backwards).
-uniform float audioChromaHue;    ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
-uniform float audioDrop;         ///< Drop envelope: high after a detected drop, decaying.
-uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioDownbeat;     ///< Downbeat accent: a decaying pulse on the bar's 1, 0..1.
-uniform float audioBeatPhase;    ///< Position within the current beat, 0..1.
+uniform float audioSpectrum[32];     ///< Spectrum bands, 0..1.
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (rule
+                                     ///< V7d).
+uniform float audioBass;             ///< Bass band level, 0..1.
+uniform float audioSwell;            ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioAdvance;          ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                     ///< backwards).
+uniform float audioChromaHue;        ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioDrop;             ///< Drop envelope: high after a detected drop, decaying.
+uniform float audioKick;             ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioDownbeat;         ///< Downbeat accent: a decaying pulse on the bar's 1, 0..1.
+uniform float audioBeatPhase;        ///< Position within the current beat, 0..1.
 
 out vec4 vCol;    ///< Colour (from the vertex stage).
 out vec3 vCorner; ///< Corner (from the vertex stage).
@@ -79,7 +81,7 @@ void main()
     float frac_ = col_i / 98.0;
     float m = abs( frac_ * 2.0 - 1.0 ); // 0 front .. 1 back
     int   band = int( min( m * 31.0, 31.0 ) );
-    float lvl = audioSpectrum[band];
+    float lvl = audioSpectrumSlow[band];
 
     // The arena breathes with the swell.  On the bass its whole wall moved in and out around the camera with every
     // note (02.12.2026: nothing of the frame on fast audio).

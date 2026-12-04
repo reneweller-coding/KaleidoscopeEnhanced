@@ -46,6 +46,7 @@ uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioFlux;      ///< Spectral flux (how fast the spectrum changes), 0..1.
+uniform float audioMidSlow;   ///< The middle band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float twistP;    ///< Twist knob, 0..1.
 uniform float flatBandP; ///< Flat band knob: localized AA-stacking island sharpness (0.6..2.2).
@@ -136,6 +137,8 @@ void main()
     // Quantum tunneling current & interference contrast
     float contrast = ( interfP > 0.01 ? interfP : 1.5 );
     float quantum_interf = ( g1 * g2 ) * contrast * ( 0.8 + 0.5 * audioMid );
+    // (a slow twin for what places things: rule V7d, 03.12.2026)
+    float quantum_interf_s = ( g1 * g2 ) * contrast * ( 0.8 + 0.5 * audioMidSlow );
 
     // Microscopic honeycomb visibility
     float honey_vis = ( honeyP > 0.01 ? honeyP : 0.6 ) * ( 0.6 + 0.8 * audioHigh );
@@ -147,7 +150,7 @@ void main()
     float pal_moire = fract( moire_hex * 0.25 + t * 0.05 + audioCentroid );
     vec3  col_moire = imgPalette( pal_moire );
     vec3  col_flat = imgPalette( fract( pal_moire + 0.5 ) ) * 2.2;
-    vec3  col_interf = imgPalette( fract( quantum_interf * 0.5 + 0.25 ) );
+    vec3  col_interf = imgPalette( fract( quantum_interf_s * 0.5 + 0.25 ) );
 
     // Sample background photo
     vec2 bg_uv = gl_FragCoord.xy / resolution;

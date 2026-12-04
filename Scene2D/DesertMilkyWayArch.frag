@@ -236,7 +236,9 @@ void main()
         float fk = float( k );
         float ph = fract( T * 0.25 + fk * 0.137 );
         vec2  sp = fire_p2 + vec2( 0.03 * sin( fk * 3.7 + T * 1.3 ) * ph, ph * 0.22 );
-        col += vec3( 1.0, 0.6, 0.25 ) * exp( -dot( p - sp, p - sp ) * 60000.0 ) * ( 1.0 - ph ) * 1.5;
+        col += vec3( 1.0, 0.6, 0.25 ) * exp( -dot( p - sp, p - sp ) * 60000.0 ) * ( 1.0 - ph )
+               * smoothstep( 0.0, 0.08, ph ) * 1.5; // (04.12.2026: the phase starts over at full strength -- in one
+                                                    // frame at every turn; it rises over some frames now)
     }
 
     col *= 0.9 + 0.2 * audioLevel;

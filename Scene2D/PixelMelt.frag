@@ -30,13 +30,15 @@ uniform vec2      resolution;    ///< Size of the render target in pixels.
 uniform float     time;          ///< Seconds since this activation, plus a rolled start (see sceneTime).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
-uniform float audioLevel;   ///< Overall loudness, 0..1.
-uniform float audioBeat;    ///< Beat envelope, 0..1.
-uniform float audioDrop;    ///< Drop envelope: high after a detected drop, decaying.
-uniform float audioBuildUp; ///< Build-up toward a drop, 0..1.
-uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                            ///< backwards).
-uniform float audioHigh;    ///< High band level, 0..1.
+uniform float audioLevel;    ///< Overall loudness, 0..1.
+uniform float audioBeat;     ///< Beat envelope, 0..1.
+uniform float audioDrop;     ///< Drop envelope: high after a detected drop, decaying.
+uniform float audioBuildUp;  ///< Build-up toward a drop, 0..1.
+uniform float audioAdvance;  ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                             ///< backwards).
+uniform float audioHigh;     ///< High band level, 0..1.
+uniform float audioDropSlow; ///< The drop's envelope with an eased rise (half a second), 0..1: geometry may follow it
+                             ///< (rule V7d).
 
 uniform float meltP; ///< how much of the frame melts at rest
 uniform float bandP; ///< band structure of the mask
@@ -85,7 +87,7 @@ void main()
     // Build-ups push the melt outward, a drop melts everything at once.
     // (Until 02.12.2026 the kick pushed the amount too and a row turned over within 0.05 of its wave: rows flipped
     // between the photo and its sorted copy on every kick -- the jump screening of that day.)
-    float amount = clamp( meltP * 0.55 + 0.45 * audioBuildUp + 1.2 * audioDrop, 0.0, 1.0 );
+    float amount = clamp( meltP * 0.55 + 0.45 * audioBuildUp + 1.2 * audioDropSlow, 0.0, 1.0 );
     float m = smoothstep( 1.0 - amount, 1.25 - amount, wave );
 
     vec3 col = mix( orig, sorted, m );

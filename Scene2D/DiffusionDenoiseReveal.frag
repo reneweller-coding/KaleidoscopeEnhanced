@@ -42,6 +42,8 @@ uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short 
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioDropSlow;  ///< The drop's envelope with an eased rise (half a second), 0..1: geometry may follow it
+                              ///< (rule V7d).
 
 uniform float grainP; ///< Grain knob, 0..1.
 uniform float patchP; ///< Patch knob, 0..1.
@@ -116,7 +118,7 @@ void main()
     float grain = 180.0 + 220.0 * clamp( grainP, 0.0, 1.0 );
     float patches = 8.0 + 8.0 * clamp( patchP, 0.0, 1.0 );
     float pos = clamp( audioPhrasePos, 0.0, 1.0 );
-    float drop = clamp( audioDrop, 0.0, 1.0 );
+    float drop = clamp( audioDropSlow, 0.0, 1.0 );
     // Noise level: 1 at the phrase start, falling to 0; re-noised at the end
     // with a soft ramp so the wrap is a crossfade, not a cut; the drop
     // pushes it to 0.

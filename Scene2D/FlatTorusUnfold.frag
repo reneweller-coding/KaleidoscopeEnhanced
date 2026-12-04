@@ -6,16 +6,17 @@
  *
  *  @brief
  *  FLAT TORUS UNFOLD: the flat torus -- the Clifford torus in the three-sphere, a square with opposite sides glued
- *  and not bent at all -- turning in four dimensions and seen by stereographic projection: a ring torus that
- *  swells, turns itself inside out through its own hole, opens to infinity as it passes the projection's pole and
- *  closes again from the other side.
+ *  and not bent at all -- rocking in four dimensions and seen by stereographic projection: a ring torus that swells
+ *  until it fills the frame and shrinks again, once a phrase.
  *
- *  The photo lies on it flat and undistorted in its own coordinates, with a square grid that shows how it is glued.
- *  Near the eye the sheet is glass: a wall that sweeps through the camera thins out as it comes and fades in as it
- *  leaves, so the passage is no cut.
+ *  (Until 03.12.2026 it turned all the way round and passed the projection's pole four times a turn, opening to
+ *  infinity and closing from the other side: there the whole frame was another one within a few frames, however the
+ *  turn was eased.)  The photo lies on it flat and undistorted in its own coordinates, with a square grid that
+ *  shows how it is glued.  Near the eye the sheet is glass: a wall that sweeps through the camera thins out as it
+ *  comes and fades in as it leaves, so the passage is no cut.
  *
  *  Audio Reactivity (structure, not only light):
- *    audioPhrasePos  -> one full turn in four dimensions each phrase (continuous)
+ *    audioPhrasePos  -> the rocking in four dimensions, to and fro once a phrase (continuous)
  *    audioPhase      -> a second, slower turn (integrated)
  *    audioKick       -> the grid flashes (light)
  *
@@ -144,7 +145,14 @@ float torusD( vec3 x, vec2 rot, float th )
     q.yz = rot2( rot.y ) * q.yz;
     float a = atan( length( q.zw ), length( q.xy ) ); // 0 on the circle z2 = 0, pi/2 on z1 = 0
     gTh = vec2( atan( q.y, q.x ), atan( q.w, q.z ) );
-    return ( abs( a - 0.7853982 ) - th ) * 0.5 * ( 1.0 + r2 ) * 0.8;
+    // The exact bound: the largest ball round x inside the image of the three-sphere's ball of angle s round q
+    // (stereographic projection maps spheres to spheres; the conformal factor (1 + r2) / 2 alone over-reached where
+    // the ray runs along the projection's radius).  With the factor and 0.8, rays that looked along the torus' axis
+    // stepped past the thin sheet: whole frames came out empty -- 2.4 s of nothing and then the torus in one frame,
+    // on the bench with the event piece, 04.12.2026.
+    float s = abs( a - 0.7853982 ) - th;
+    float u = tan( 0.5 * s );
+    return ( 1.0 + r2 ) * u / ( 1.0 + sqrt( r2 ) * abs( u ) );
 }
 
 /**  The sheet's colour where a ray meets it.
@@ -180,9 +188,14 @@ vec3 sheetColour( vec3 x, vec3 rd, float t, vec2 rot, float th, vec3 tone )
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
-    vec2  p = screenP();
-    float prog = audioPhrasePos;
-    vec2  rot = vec2( 6.2831853 * prog, 0.02 * audioPhase + 0.03 * sceneTime );
+    vec2 p = screenP();
+    // The turn in four dimensions rocks to and fro, once a phrase, by 0.26 radians each way.  The torus passes the
+    // projection's pole where the turn is an eighth of a circle (0.785): there it opens to infinity and its wall
+    // sweeps through the eye.  A full turn went through that four times a phrase -- five jumps of up to fifteen
+    // times the neighbourhood on the bench with the event piece; eased to a sixth of its pace at the pole, still
+    // four of 6.6 times and two flat frames (03.12.2026).  Within 0.26 the torus' far rim moves between 1.8 and 3.6
+    // units from the centre: it fills the frame at its widest and stays 1.6 units from the eye.
+    vec2  rot = vec2( 0.26 * sin( 6.2831853 * audioPhrasePos ), 0.02 * audioPhase + 0.03 * sceneTime );
     float th = 0.01 + 0.015 * clamp( thickP, 0.0, 1.0 );
     float ya = 0.03 * sceneTime, pa = 0.4 * sin( 0.021 * sceneTime );
     vec3  ro = 5.2 * vec3( cos( pa ) * sin( ya ), sin( pa ), cos( pa ) * cos( ya ) );

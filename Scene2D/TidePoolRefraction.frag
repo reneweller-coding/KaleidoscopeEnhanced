@@ -41,6 +41,7 @@ uniform float audioKick;       ///< Kick-drum envelope, 0..1 (fast attack, short
 uniform float audioLevel;      ///< Overall loudness, 0..1.
 uniform float audioChromaHue;  ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioValence;    ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioBassSlow;   ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float lifeP;   ///< Life knob, 0..1.
 uniform float rippleP; ///< Ripple knob, 0..1.
@@ -196,7 +197,7 @@ void main()
         int   cls = int( mod( fi * 3.0 + 2.0, 12.0 ) );
         float e = clamp( audioChroma[cls] * 1.6, 0.0, 1.0 );
         vec3  ac = imgPalette( hue * 0.159 + float( cls ) / 12.0 ) * 1.5 + 0.15;
-        float contract = 1.0 - 0.25 * smoothstep( 0.05, 0.6, audioKick );
+        float contract = 1.0 - 0.25 * smoothstep( 0.05, 0.6, audioBassSlow );
         float base_r = ( 0.035 + 0.025 * hash11( fi * 7.7 ) ) * contract;
         vec2  q = fl - c;
         float d = length( q );

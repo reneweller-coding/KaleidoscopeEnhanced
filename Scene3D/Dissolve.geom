@@ -52,11 +52,13 @@ uniform float time;       ///< Seconds since this activation, plus a rolled star
 uniform vec3  meshExtent; ///< Half size of the scene's mesh bounding box.
 uniform vec3  meshCenter; ///< Centre of the scene's mesh bounding box.
 
-uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                            ///< backwards).
-uniform float audioKick;    ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioSwell;   ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioDrop;    ///< Drop envelope: high after a detected drop, decaying.
+uniform float audioAdvance;  ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                             ///< backwards).
+uniform float audioKick;     ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioSwell;    ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioDrop;     ///< Drop envelope: high after a detected drop, decaying.
+uniform float audioDropSlow; ///< The drop's envelope with an eased rise (half a second), 0..1: geometry may follow it
+                             ///< (rule V7d).
 
 uniform float sizeP;  ///< Size knob, 0..1.
 uniform float looseP; ///< how far the cloud travels
@@ -118,6 +120,9 @@ vec3 curl( vec3 p )
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
+    // (03.12.2026, rule V7d: what reaches a position follows the slow signals -- the low, middle and high band over
+    // a second, the swell, the eased drop --, not the drums' or the bands' own envelopes: on those the shape stood
+    // elsewhere within a frame or two of every hit.  Found by following the variables to gl_Position.)
     if ( gBg[0] > 0.5 )
     {
         // The shell passes through as an ordinary triangle.
@@ -152,7 +157,7 @@ void main()
     float breathe = 0.5 - 0.5 * cos( time * 0.55 + audioAdvance * 0.20 );
     // (03.12.2026: the frame follows the slow swell, V7d)
     float open = clamp( breathe * ( 0.35 + 0.75 * audioSwell )
-                            + audioSwell * 0.25 + audioDrop * 0.9,
+                            + audioSwell * 0.25 + audioDropSlow * 0.9,
                         0.0, 1.6 );
 
     // Each particle keeps its own scale of travel, so the cloud has depth

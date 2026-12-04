@@ -132,7 +132,7 @@ void main()
     float a = atan( uv.y, uv.x );
 
     // Relativistic headlight compression towards center: r -> r^(1/gamma)
-    float gamma = 1.6 + 0.5 * audioLevel;
+    float gamma = 1.6 + 0.5 * audioSwell;
     // (03.12.2026: the frame follows the slow swell, V7d)
     // Sub-bass widens the tunnel throat by dilating the radial coordinate the
     // cylindrical mapping is built from -- the -t*4.0 flight term stays

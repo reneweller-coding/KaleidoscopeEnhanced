@@ -10,6 +10,7 @@
  *  @author René Weller
  */
 
+#include <limits>
 #include <float.h>
 
 #include "shader_setup.h"
@@ -938,6 +939,10 @@ enum AudioLocE
     AL_BASSSLOW,
     AL_MIDSLOW,
     AL_HIGHSLOW,
+    // The spectrum slowed (AudioFeatures::spectrumSlow): what a shape built from the bands may follow.
+    AL_SPECTRUMSLOW,
+    // The drop's envelope with an eased rise (AudioFeatures::dropSlow): what a shape staged on the drop may follow.
+    AL_DROPSLOW,
     AL_COUNT
 };
 /** The audio uniforms' names, indexed by AudioLocE (the order must match). */
@@ -969,7 +974,86 @@ const char *kAudioLocNames[AL_COUNT] = {
     "photoDepthAmt", "photoFocus", "photoSubject",
     "photoDepthWin", "depthPhoto", "photoMask",
     "audioStereoBal",
-    "audioBassSlow", "audioMidSlow", "audioHighSlow" };
+    "audioBassSlow", "audioMidSlow", "audioHighSlow", "audioSpectrumSlow", "audioDropSlow" };
+}
+
+// ---------------------------------------------------------------------------
+// KALEIDO_UNIFORM_LOG=<file> (03.12.2026): the audio uniforms the shaders got, one CSV line a frame -- the time on
+// the frame clock, then every scalar of the table above by its name (a uniform that is an array or a vector stays
+// empty).  A picture that jumps has either an input that jumped or a formula that turns a smooth input into a
+// jump; the bench (Tools/jump_screen.py) sees the picture, this log the inputs.  Tools/uniform_steps.py reads it.
+// ---------------------------------------------------------------------------
+namespace
+{
+/** The log's file and the values kept since its last line. */
+struct UniformLogS
+{
+    FILE *file = nullptr; ///< The CSV, or null: no log wanted (or the file could not be opened).
+    bool  tried = false;  ///< The environment was asked.
+    bool  any = false;    ///< A value was kept since the last line.
+    float v[AL_COUNT];    ///< The values by slot; NaN: not set since the last line.
+};
+UniformLogS UniformLog; ///< The one log of the process.
+
+/**  Where applyAudioFeatures() keeps the uniforms' values for the log.
+ *
+ * @return
+ *   The store (AL_COUNT floats) while KALEIDO_UNIFORM_LOG names a file that could be opened, else null.
+ **/
+float *uniformLogStore()
+{
+    if ( !UniformLog.tried )
+    {
+        UniformLog.tried = true;
+        const char *e = getenv( "KALEIDO_UNIFORM_LOG" );
+        UniformLog.file = e ? fopen( e, "w" ) : nullptr;
+        if ( UniformLog.file )
+        {
+            fputs( "t", UniformLog.file );
+            for ( int i = 0; i < AL_COUNT; ++i )
+                fprintf( UniformLog.file, ",%s", kAudioLocNames[i] );
+            fputc( '\n', UniformLog.file );
+            for ( float &x : UniformLog.v )
+                x = std::numeric_limits<float>::quiet_NaN();
+        }
+    }
+    return UniformLog.file ? UniformLog.v : nullptr;
+}
+
+/**  Uploads one scalar audio uniform if the program has it, and keeps its value for the log if one is written.
+ *
+ * @param locs  The program's uniform locations by slot. (in)
+ * @param kept  The log's store, or null. (in/out)
+ * @param id    The uniform's slot (AL_...). (in)
+ * @param v     Its value. (in)
+ **/
+inline void putAudio( const GLint *locs, float *kept, int id, float v )
+{
+    if ( kept )
+        kept[id] = v;
+    if ( locs[id] >= 0 )
+        glUniform1f( locs[id], v );
+}
+} // namespace
+
+void EffectShader::flushUniformLog( double seconds )
+{
+    if ( !UniformLog.file || !UniformLog.any )
+        return;
+    fprintf( UniformLog.file, "%.4f", seconds );
+    for ( float &x : UniformLog.v )
+    {
+        if ( std::isnan( x ) )
+            fputc( ',', UniformLog.file );
+        else
+            fprintf( UniformLog.file, ",%.6g", x );
+        x = std::numeric_limits<float>::quiet_NaN();
+    }
+    fputc( '\n', UniformLog.file );
+    UniformLog.any = false;
+    static unsigned lines = 0;
+    if ( ( ++lines & 255u ) == 0 )
+        fflush( UniformLog.file );
 }
 
 void EffectShader::applyAudioFeatures( const AudioFeatures &features )
@@ -1049,6 +1133,9 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
             }
     }
     const GLint *locs = m_audioLocs.L;
+    float *const kept = uniformLogStore(); // KALEIDO_UNIFORM_LOG: the values, kept for flushUniformLog()
+    if ( kept )
+        UniformLog.any = true;
 
     // Live-modulate this scene's own "power" (superellipse/fold exponent)
     // with the beat/ambient-driven powerScale -- safe because it is a plain
@@ -1058,76 +1145,49 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
         m_powerUniform->setGLValueScaled( f.powerScale );
 
     // The drums as the shaders' light gets them: rounded by one more stage (AudioFeatures::kickVis, 03.12.2026).
-    if ( locs[AL_KICK] >= 0 )
-        glUniform1f( locs[AL_KICK], f.kickVis );
-    if ( locs[AL_SNARE] >= 0 )
-        glUniform1f( locs[AL_SNARE], f.snareVis );
-    if ( locs[AL_HAT] >= 0 )
-        glUniform1f( locs[AL_HAT], f.hatVis );
-    if ( locs[AL_AROUSAL] >= 0 )
-        glUniform1f( locs[AL_AROUSAL], f.arousal );
-    if ( locs[AL_VALENCE] >= 0 )
-        glUniform1f( locs[AL_VALENCE], f.valence );
-    if ( locs[AL_HCDF] >= 0 )
-        glUniform1f( locs[AL_HCDF], f.harmonicChange );
-    if ( locs[AL_ROUGH] >= 0 )
-        glUniform1f( locs[AL_ROUGH], f.roughness );
-    if ( locs[AL_SHARP] >= 0 )
-        glUniform1f( locs[AL_SHARP], f.sharpness );
-    if ( locs[AL_ONSET] >= 0 )
-        glUniform1f( locs[AL_ONSET], f.onsetVis );
-    if ( locs[AL_DOWNBEAT] >= 0 )
-        glUniform1f( locs[AL_DOWNBEAT], f.downbeatVis );
-    if ( locs[AL_BEATPH] >= 0 )
-        glUniform1f( locs[AL_BEATPH], f.beatPhase );
-    if ( locs[AL_STEREO] >= 0 )
-        glUniform1f( locs[AL_STEREO], f.stereoWidth );
-    if ( locs[AL_DPITCH] >= 0 )
-        glUniform1f( locs[AL_DPITCH], f.deltaPitch );
-    if ( locs[AL_MUSIC] >= 0 )
-        glUniform1f( locs[AL_MUSIC], f.musicPresence );
+    putAudio( locs, kept, AL_KICK, f.kickVis );
+    putAudio( locs, kept, AL_SNARE, f.snareVis );
+    putAudio( locs, kept, AL_HAT, f.hatVis );
+    putAudio( locs, kept, AL_AROUSAL, f.arousal );
+    putAudio( locs, kept, AL_VALENCE, f.valence );
+    putAudio( locs, kept, AL_HCDF, f.harmonicChange );
+    putAudio( locs, kept, AL_ROUGH, f.roughness );
+    putAudio( locs, kept, AL_SHARP, f.sharpness );
+    putAudio( locs, kept, AL_ONSET, f.onsetVis );
+    putAudio( locs, kept, AL_DOWNBEAT, f.downbeatVis );
+    putAudio( locs, kept, AL_BEATPH, f.beatPhase );
+    putAudio( locs, kept, AL_STEREO, f.stereoWidth );
+    putAudio( locs, kept, AL_DPITCH, f.deltaPitch );
+    putAudio( locs, kept, AL_MUSIC, f.musicPresence );
     if ( locs[AL_STBANDL] >= 0 )
         glUniform3f( locs[AL_STBANDL], f.stereoLowL, f.stereoMidL, f.stereoHighL );
     if ( locs[AL_STBANDR] >= 0 )
         glUniform3f( locs[AL_STBANDR], f.stereoLowR, f.stereoMidR, f.stereoHighR );
-    if ( locs[AL_CHROMA] >= 0 )
-        glUniform1f( locs[AL_CHROMA], f.chromaHue );
-    if ( locs[AL_SWELL] >= 0 )
-        glUniform1f( locs[AL_SWELL], f.swell );
-    if ( locs[AL_BARPH] >= 0 )
-        glUniform1f( locs[AL_BARPH], f.barPhase );
-    if ( locs[AL_AMBIENT] >= 0 )
-        glUniform1f( locs[AL_AMBIENT], f.ambientFactor );
+    putAudio( locs, kept, AL_CHROMA, f.chromaHue );
+    putAudio( locs, kept, AL_SWELL, f.swell );
+    putAudio( locs, kept, AL_BARPH, f.barPhase );
+    putAudio( locs, kept, AL_AMBIENT, f.ambientFactor );
     if ( locs[AL_SPECTRUM] >= 0 )
         glUniform1fv( locs[AL_SPECTRUM], AudioFeatures::SpectrumBands, f.spectrum );
+    if ( locs[AL_SPECTRUMSLOW] >= 0 )
+        glUniform1fv( locs[AL_SPECTRUMSLOW], AudioFeatures::SpectrumBands, f.spectrumSlow );
     if ( locs[AL_WAVE] >= 0 )
         glUniform1fv( locs[AL_WAVE], AudioFeatures::WavePoints, f.wave );
-    if ( locs[AL_BASSREL] >= 0 )
-        glUniform1f( locs[AL_BASSREL], f.bassRel );
-    if ( locs[AL_MIDREL] >= 0 )
-        glUniform1f( locs[AL_MIDREL], f.midRel );
-    if ( locs[AL_TREBREL] >= 0 )
-        glUniform1f( locs[AL_TREBREL], f.trebRel );
-    if ( locs[AL_DAYPHASE] >= 0 )
-        glUniform1f( locs[AL_DAYPHASE], f.dayPhase );
+    putAudio( locs, kept, AL_BASSREL, f.bassRel );
+    putAudio( locs, kept, AL_MIDREL, f.midRel );
+    putAudio( locs, kept, AL_TREBREL, f.trebRel );
+    putAudio( locs, kept, AL_DAYPHASE, f.dayPhase );
     if ( locs[AL_CHROMA12] >= 0 )
         glUniform1fv( locs[AL_CHROMA12], 12, f.chromaVis ); // (AudioFeatures::chromaVis, 03.12.2026)
-    if ( locs[AL_FADEOUT] >= 0 )
-        glUniform1f( locs[AL_FADEOUT], f.fadeOut );
+    putAudio( locs, kept, AL_FADEOUT, f.fadeOut );
     if ( locs[AL_MELODY] >= 0 )
         glUniform1fv( locs[AL_MELODY], AudioFeatures::MelodyLen, f.melody );
-    if ( locs[AL_MELODYHEAD] >= 0 )
-        glUniform1f( locs[AL_MELODYHEAD], f.melodyHead );
-    if ( locs[AL_MELODYPHASE] >= 0 )
-        glUniform1f( locs[AL_MELODYPHASE], f.melodyPhase );
-    if ( locs[AL_HARMADVANCE] >= 0 )
-        glUniform1f( locs[AL_HARMADVANCE], f.harmAdvance );
-    if ( locs[AL_MELODYCONF] >= 0 )
-        glUniform1f( locs[AL_MELODYCONF], f.melodyConf );
-    if ( locs[AL_FLATNESS] >= 0 )
-        glUniform1f( locs[AL_FLATNESS], f.spectralFlatness );
-    if ( locs[AL_ZCR] >= 0 )
-        glUniform1f( locs[AL_ZCR], f.zeroCrossingRate );
+    putAudio( locs, kept, AL_MELODYHEAD, f.melodyHead );
+    putAudio( locs, kept, AL_MELODYPHASE, f.melodyPhase );
+    putAudio( locs, kept, AL_HARMADVANCE, f.harmAdvance );
+    putAudio( locs, kept, AL_MELODYCONF, f.melodyConf );
+    putAudio( locs, kept, AL_FLATNESS, f.spectralFlatness );
+    putAudio( locs, kept, AL_ZCR, f.zeroCrossingRate );
 
     // ---- MODULATION: the free knobs and constants move (Modulation.h) ----
     applyModulation( f );
@@ -1222,8 +1282,7 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
         glUniform1i( locs[AL_TEXPHOTOB0], PhotoBUnit );
     if ( locs[AL_TEXPHOTOB1] >= 0 )
         glUniform1i( locs[AL_TEXPHOTOB1], PhotoBUnit + 1 );
-    if ( locs[AL_PHOTOBMIX] >= 0 )
-        glUniform1f( locs[AL_PHOTOBMIX], M_PhotoBMix );
+    putAudio( locs, kept, AL_PHOTOBMIX, M_PhotoBMix );
     // The photo's depth (alpha of tex0/tex1) and subject, per slot (RenderPipeline::updateImageState()).
     if ( locs[AL_PHOTODEPTHAMT] >= 0 )
         glUniform2f( locs[AL_PHOTODEPTHAMT], M_PhotoDepthAmt[0], M_PhotoDepthAmt[1] );
@@ -1252,68 +1311,48 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
     if ( locs[AL_NEARFAR] >= 0 )
         glUniform2f( locs[AL_NEARFAR],
                      SceneNear, SceneFar );
-    if ( locs[AL_TANHALFFOV] >= 0 )
-        glUniform1f( locs[AL_TANHALFFOV], SceneTanHalfFovY );
+    putAudio( locs, kept, AL_TANHALFFOV, SceneTanHalfFovY );
     if ( locs[AL_TEXSHADOW] >= 0 )
         glUniform1i( locs[AL_TEXSHADOW], 31 );
     if ( locs[AL_LIGHTM] >= 0 )
         glUniformMatrix4fv( locs[AL_LIGHTM], 1, GL_FALSE, M_LightM );
-    if ( locs[AL_SHADOWPASS] >= 0 )
-        glUniform1f( locs[AL_SHADOWPASS], M_ShadowPass );
+    putAudio( locs, kept, AL_SHADOWPASS, M_ShadowPass );
     if ( locs[AL_LIGHTDIR] >= 0 )
         glUniform3f( locs[AL_LIGHTDIR], M_LightDir[0],
                      M_LightDir[1], M_LightDir[2] );
-    if ( locs[AL_SHADOWTEXEL] >= 0 )
-        glUniform1f( locs[AL_SHADOWTEXEL], 1.f / 2048.f );
-    if ( locs[AL_OITPASS] >= 0 )
-        glUniform1f( locs[AL_OITPASS], M_OitPass );
-    if ( locs[AL_SHADOWEXTENT] >= 0 )
-        glUniform1f( locs[AL_SHADOWEXTENT], M_ShadowExtent );
+    putAudio( locs, kept, AL_SHADOWTEXEL, 1.f / 2048.f );
+    putAudio( locs, kept, AL_OITPASS, M_OitPass );
+    putAudio( locs, kept, AL_SHADOWEXTENT, M_ShadowExtent );
     // Second, independent shadow-casting light (see usesShadow2()). Shares
     // shadowExtent/shadowTexel with light 1 (same box, same map resolution).
     if ( locs[AL_TEXSHADOW2] >= 0 )
         glUniform1i( locs[AL_TEXSHADOW2], 32 );
     if ( locs[AL_LIGHTM2] >= 0 )
         glUniformMatrix4fv( locs[AL_LIGHTM2], 1, GL_FALSE, M_LightM2 );
-    if ( locs[AL_SHADOWPASS2] >= 0 )
-        glUniform1f( locs[AL_SHADOWPASS2], M_ShadowPass2 );
+    putAudio( locs, kept, AL_SHADOWPASS2, M_ShadowPass2 );
     if ( locs[AL_LIGHTDIR2] >= 0 )
         glUniform3f( locs[AL_LIGHTDIR2], M_LightDir2[0],
                      M_LightDir2[1], M_LightDir2[2] );
-    if ( locs[AL_SSMHEAD] >= 0 )
-        glUniform1f( locs[AL_SSMHEAD], f.ssmHead );
-    if ( locs[AL_SSMFILL] >= 0 )
-        glUniform1f( locs[AL_SSMFILL], f.ssmFill );
-    if ( locs[AL_SPECTROHEAD] >= 0 )
-        glUniform1f( locs[AL_SPECTROHEAD], f.spectroHead );
-    if ( locs[AL_SPECTROFILL] >= 0 )
-        glUniform1f( locs[AL_SPECTROFILL], f.spectroFill );
-    if ( locs[AL_BUILDUP] >= 0 )
-        glUniform1f( locs[AL_BUILDUP], f.buildUp );
-    if ( locs[AL_DROP] >= 0 )
-        glUniform1f( locs[AL_DROP], f.dropVis );
-    if ( locs[AL_PHASE] >= 0 )
-        glUniform1f( locs[AL_PHASE], f.audioRotPhase );
-    if ( locs[AL_ADVANCE] >= 0 )
-        glUniform1f( locs[AL_ADVANCE], f.audioAdvance );
+    putAudio( locs, kept, AL_SSMHEAD, f.ssmHead );
+    putAudio( locs, kept, AL_SSMFILL, f.ssmFill );
+    putAudio( locs, kept, AL_SPECTROHEAD, f.spectroHead );
+    putAudio( locs, kept, AL_SPECTROFILL, f.spectroFill );
+    putAudio( locs, kept, AL_BUILDUP, f.buildUp );
+    putAudio( locs, kept, AL_DROP, f.dropVis );
+    putAudio( locs, kept, AL_DROPSLOW, f.dropSlow );
+    putAudio( locs, kept, AL_PHASE, f.audioRotPhase );
+    putAudio( locs, kept, AL_ADVANCE, f.audioAdvance );
     // Remember the zero point at the first frame after the activation, so
     // that sceneAdvance starts at 0.  resetParameters() resets the mark.
     if ( m_advanceAtReset < -0.9e9f )
         m_advanceAtReset = f.audioAdvance;
-    if ( locs[AL_MELODYPITCH] >= 0 )
-        glUniform1f( locs[AL_MELODYPITCH], f.melodyPitch );
-    if ( locs[AL_STEREOBAL] >= 0 )
-        glUniform1f( locs[AL_STEREOBAL], f.stereoBalance );
-    if ( locs[AL_BASSSLOW] >= 0 )
-        glUniform1f( locs[AL_BASSSLOW], f.bassSlow );
-    if ( locs[AL_MIDSLOW] >= 0 )
-        glUniform1f( locs[AL_MIDSLOW], f.midSlow );
-    if ( locs[AL_HIGHSLOW] >= 0 )
-        glUniform1f( locs[AL_HIGHSLOW], f.highSlow );
-    if ( locs[AL_PHRASEPOS] >= 0 )
-        glUniform1f( locs[AL_PHRASEPOS], f.phrasePos );
-    if ( locs[AL_PHRASELEFT] >= 0 )
-        glUniform1f( locs[AL_PHRASELEFT], f.phraseSecsLeft );
+    putAudio( locs, kept, AL_MELODYPITCH, f.melodyPitch );
+    putAudio( locs, kept, AL_STEREOBAL, f.stereoBalance );
+    putAudio( locs, kept, AL_BASSSLOW, f.bassSlow );
+    putAudio( locs, kept, AL_MIDSLOW, f.midSlow );
+    putAudio( locs, kept, AL_HIGHSLOW, f.highSlow );
+    putAudio( locs, kept, AL_PHRASEPOS, f.phrasePos );
+    putAudio( locs, kept, AL_PHRASELEFT, f.phraseSecsLeft );
     // Song-structure memory for the shader: the current section's slot id, the
     // one before it, how long ago the change was, and whether the section was
     // RECOGNISED (a returning chorus) or stored as new.  The age lets a scene
@@ -1342,51 +1381,30 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
             m_secKnown = f.sectionKnown ? 1.f : 0.f;
             m_secT0 = first ? now - 1000.0 : now;
         }
-        if ( locs[AL_SECTIONID] >= 0 )
-            glUniform1f( locs[AL_SECTIONID], static_cast<float>( m_secCur ) );
-        if ( locs[AL_SECTIONPREV] >= 0 )
-            glUniform1f( locs[AL_SECTIONPREV], static_cast<float>( m_secPrev ) );
-        if ( locs[AL_SECTIONAGE] >= 0 )
-            glUniform1f( locs[AL_SECTIONAGE], static_cast<float>( now - m_secT0 ) );
-        if ( locs[AL_SECTIONKNOWN] >= 0 )
-            glUniform1f( locs[AL_SECTIONKNOWN], known_eased( now ) );
-        if ( locs[AL_SECTIONCOUNT] >= 0 )
-            glUniform1f( locs[AL_SECTIONCOUNT], static_cast<float>( m_secCount ) );
+        putAudio( locs, kept, AL_SECTIONID, static_cast<float>( m_secCur ) );
+        putAudio( locs, kept, AL_SECTIONPREV, static_cast<float>( m_secPrev ) );
+        putAudio( locs, kept, AL_SECTIONAGE, static_cast<float>( now - m_secT0 ) );
+        putAudio( locs, kept, AL_SECTIONKNOWN, known_eased( now ) );
+        putAudio( locs, kept, AL_SECTIONCOUNT, static_cast<float>( m_secCount ) );
     }
-    if ( locs[AL_SCENEADVANCE] >= 0 )
-        glUniform1f( locs[AL_SCENEADVANCE], f.audioAdvance - m_advanceAtReset );
-    if ( locs[AL_BEAT] >= 0 )
-        glUniform1f( locs[AL_BEAT], f.beatVis );
-    if ( locs[AL_LEVEL] >= 0 )
-        glUniform1f( locs[AL_LEVEL], f.overallLevel );
+    putAudio( locs, kept, AL_SCENEADVANCE, f.audioAdvance - m_advanceAtReset );
+    putAudio( locs, kept, AL_BEAT, f.beatVis );
+    putAudio( locs, kept, AL_LEVEL, f.overallLevel );
     if ( locs[AL_SIDES] >= 0 )
         glUniform1i( locs[AL_SIDES], static_cast<int>( f.smoothedSides + 0.5f ) );
-    if ( locs[AL_FLIP] >= 0 )
-        glUniform1f( locs[AL_FLIP], f.audioFlip );
-    if ( locs[AL_CENTROID] >= 0 )
-        glUniform1f( locs[AL_CENTROID], f.spectralCentroid );
-    if ( locs[AL_FLUX] >= 0 )
-        glUniform1f( locs[AL_FLUX], f.spectralFlux );
-    if ( locs[AL_SUBBASS] >= 0 )
-        glUniform1f( locs[AL_SUBBASS], f.subBassLevel );
-    if ( locs[AL_BASS] >= 0 )
-        glUniform1f( locs[AL_BASS], f.bassLevel );
-    if ( locs[AL_LOWMID] >= 0 )
-        glUniform1f( locs[AL_LOWMID], f.lowMidLevel );
-    if ( locs[AL_MID] >= 0 )
-        glUniform1f( locs[AL_MID], f.midLevel );
-    if ( locs[AL_UPPERMID] >= 0 )
-        glUniform1f( locs[AL_UPPERMID], f.upperMidLevel );
-    if ( locs[AL_HIGH] >= 0 )
-        glUniform1f( locs[AL_HIGH], f.highLevel );
-    if ( locs[AL_ROLLOFF] >= 0 )
-        glUniform1f( locs[AL_ROLLOFF], f.spectralRolloff );
-    if ( locs[AL_SPREAD] >= 0 )
-        glUniform1f( locs[AL_SPREAD], f.spectralSpread );
-    if ( locs[AL_MODE] >= 0 )
-        glUniform1f( locs[AL_MODE], f.musicalMode );
-    if ( locs[AL_PITCH] >= 0 )
-        glUniform1f( locs[AL_PITCH], f.dominantPitch );
+    putAudio( locs, kept, AL_FLIP, f.audioFlip );
+    putAudio( locs, kept, AL_CENTROID, f.spectralCentroid );
+    putAudio( locs, kept, AL_FLUX, f.spectralFlux );
+    putAudio( locs, kept, AL_SUBBASS, f.subBassLevel );
+    putAudio( locs, kept, AL_BASS, f.bassLevel );
+    putAudio( locs, kept, AL_LOWMID, f.lowMidLevel );
+    putAudio( locs, kept, AL_MID, f.midLevel );
+    putAudio( locs, kept, AL_UPPERMID, f.upperMidLevel );
+    putAudio( locs, kept, AL_HIGH, f.highLevel );
+    putAudio( locs, kept, AL_ROLLOFF, f.spectralRolloff );
+    putAudio( locs, kept, AL_SPREAD, f.spectralSpread );
+    putAudio( locs, kept, AL_MODE, f.musicalMode );
+    putAudio( locs, kept, AL_PITCH, f.dominantPitch );
 }
 
 

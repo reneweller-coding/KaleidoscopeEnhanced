@@ -171,17 +171,19 @@ void main()
     float interference = ( grid1 * grid2 ) * 0.5 + 0.5;
 
     // Optical chromatic dispersion mapping
-    float c_r = sin( phase + log_mag * 5.0 + 0.00 + audioKick * 1.2 );
+    // (the slow signal: it places the pattern, rule V7d, 03.12.2026) -- on the kick, the sub-bass and the flux the red
+    // and blue fields and the rings stood elsewhere within a frame of every hit
+    float c_r = sin( phase + log_mag * 5.0 + 0.00 + audioBassSlow * 1.2 );
     float c_g = sin( phase + log_mag * 5.0 + 2.09 );
-    float c_b = sin( phase + log_mag * 5.0 + 4.18 + audioSubBass * 1.0 );
+    float c_b = sin( phase + log_mag * 5.0 + 4.18 + audioBassSlow * 1.0 );
     vec3  wave_color = vec3( c_r, c_g, c_b ) * 0.5 + 0.5;
 
     // High-energy diffraction spectral rings
-    float rings = fract( mag * 0.35 * freq + field_amp * 0.08 + audioFlux * 0.3 );
+    float rings = fract( mag * 0.35 * freq + field_amp * 0.08 + audioSwell * 0.3 );
     vec3  fringe_col = spectral( rings + phase * 0.159 + time * 0.1 );
 
     // Sample active photo with holographic quantum distortion
-    vec2 photo_uv = st + vec2( c_r - c_b, c_g - c_r ) * 0.04 * ( 1.0 + audioKick * 0.8 );
+    vec2 photo_uv = st + vec2( c_r - c_b, c_g - c_r ) * 0.04 * ( 1.0 + audioBassSlow * 0.8 );
     vec3 photo = img( clamp( photo_uv, 0.0, 1.0 ) );
 
     // Combine quantum layers

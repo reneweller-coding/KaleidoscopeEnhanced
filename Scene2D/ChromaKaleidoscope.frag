@@ -137,8 +137,11 @@ void main()
 
     // Wedge tint from the palette, keyed by the pitch class so the same note
     // is always the same colour family.
-    vec3  tint = imgPalette( hue * 0.159 + pc / 12.0 );
-    float bright = ( 0.3 + 1.1 * e * e + 0.5 * halo ) * ( 1.0 + 0.2 * audioBeat );
+    vec3 tint = imgPalette( hue * 0.159 + pc / 12.0 );
+    // (0.55 + 0.6 e^2, from 0.3 + 1.1 e^2: where the music came back in another key every sector took its new
+    // light at once, and the frame's light nearly doubled in four frames -- the bench with the event piece,
+    // 03.12.2026)
+    float bright = ( 0.55 + 0.6 * e * e + 0.4 * halo ) * ( 1.0 + 0.2 * audioBeat );
     vec3  col = mix( tex, tex * tint * 1.8, 0.6 ) * bright * ( 0.9 + 0.4 * audioLevel );
 
     // Wedge seams; the kick pulses a ring inward.

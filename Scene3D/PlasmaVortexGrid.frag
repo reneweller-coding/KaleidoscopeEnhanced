@@ -28,8 +28,15 @@ uniform float     time;          ///< Seconds since this activation, plus a roll
 void main()
 {
     // Glowing laser grid lines across the heightfield
-    vec2  grid_uv = fract( vUV * vec2( 220.0, 120.0 ) );
-    vec2  grid_lines = smoothstep( 0.08, 0.02, abs( grid_uv - 0.5 ) );
+    // Filtered over the pixel: a line of half a tenth of a cell, box-filtered by the cell's size on screen, and where
+    // cells get smaller than some pixels their mean.  (Unfiltered, 220 x 120 lines below the pixel's size shimmered:
+    // one frame of the look run was all but uncorrelated with the next -- the change over two frames no larger than
+    // over one, 04.12.2026.)
+    vec2 grid_g = vUV * vec2( 220.0, 120.0 );
+    vec2 grid_fw = max( fwidth( grid_g ), vec2( 1e-4 ) );
+    vec2 grid_d = abs( fract( grid_g ) - 0.5 );
+    vec2 grid_lines = clamp( ( 0.05 + 0.5 * grid_fw - grid_d ) / grid_fw, 0.0, 1.0 );
+    grid_lines = mix( grid_lines, vec2( 0.1 ), smoothstep( 0.2, 0.5, grid_fw ) );
     float grid_glow = max( grid_lines.x, grid_lines.y );
 
     // Sample texture projected onto the whirlpool

@@ -27,6 +27,9 @@ uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float audioMidSlow;   ///< The middle band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float audioHighSlow;  ///< The high band over about a second, 0..1: geometry may follow it (rule V7d).
 
 out vec4 vCol;    ///< Colour (from the vertex stage).
 out vec3 vCorner; ///< Corner (from the vertex stage).
@@ -90,7 +93,11 @@ void main()
     float lvl = ( shell < 0.5 )   ? audioBass
                 : ( shell < 1.5 ) ? audioMid
                                   : audioHigh;
-    float R = ( 7.0 + shell * 5.5 ) * ( 1.0 + 0.10 * lvl );
+    // the shell's size on the slow band of its register; its light keeps the band itself (03.12.2026, rule V7d: the
+    // shape on the slow signal, the light on the fast one)
+    float lvl_s = ( shell < 0.5 ) ? audioBassSlow : ( shell < 1.5 ) ? audioMidSlow
+                                                                    : audioHighSlow;
+    float R = ( 7.0 + shell * 5.5 ) * ( 1.0 + 0.10 * lvl_s );
 
     // Shells counter-rotate at stately rates around tilted axes.
     float dir = ( mod( shell, 2.0 ) < 0.5 ) ? 1.0 : -1.0;
@@ -102,7 +109,7 @@ void main()
     vec3 centre = n * R;
 
     // Cube size per shell, gently pulsing with its register.
-    float s = ( 1.5 - shell * 0.35 ) * ( 1.0 + 0.35 * lvl );
+    float s = ( 1.5 - shell * 0.35 ) * ( 1.0 + 0.35 * lvl_s );
 
     // Cubes keep facing outward (aligned to the shell normal-ish frame).
     vec3 up = abs( n.y ) > 0.93 ? vec3( 1.0, 0.0, 0.0 ) : vec3( 0.0, 1.0, 0.0 );

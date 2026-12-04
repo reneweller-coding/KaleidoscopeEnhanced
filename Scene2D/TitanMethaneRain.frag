@@ -166,7 +166,9 @@ void main()
             float ph = fract( clock * ( 0.5 + 0.3 * hash21( vec2( fk, 1.0 ) ) ) + hash21( vec2( fk, 2.0 ) ) );
             vec2  c = vec2( ( hash21( vec2( fk, 3.0 ) ) - 0.5 ) * aspect, lake_y - hash21( vec2( fk, 4.0 ) ) * 0.3 );
             float rr = length( ( p - c ) * vec2( 1.0, 4.0 ) );
-            rings_l += exp( -abs( rr - ph * 0.25 ) * 60.0 ) * ( 1.0 - ph ) * rain;
+            rings_l += exp( -abs( rr - ph * 0.25 ) * 60.0 ) * ( 1.0 - ph ) * smoothstep( 0.0, 0.1, ph )
+                       * rain; // (04.12.2026: the phase starts over at full strength -- in one frame at every turn; it
+                               // rises over some frames now)
         }
         lake += haze_col * rings_l * 0.35;
         // Wind ripples.

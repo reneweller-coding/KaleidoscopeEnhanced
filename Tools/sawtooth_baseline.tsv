@@ -1,0 +1,26 @@
+# Accepted findings of Tools/check_sawtooth_pulse.py: stage, phase variable, statement (read one by one, 04.12.2026)
+Scene2D/CapillaryFlight.frag	ph	float zc = 1.0 + 12.0 * ( 1.0 - ph )
+Scene2D/FairyLightTunnel.frag	d	col += bc * b * ( exp( -pow( d / rb, 2.0 ) ) * 1.5 + 0.25 * exp( -d / ( 3.0 * rb ) ) ) * fade * glow
+Scene2D/HangingBulbGrid.frag	d	float fil = exp( -pow( d / ( 0.25 * rs ), 2.0 ) ) * 1.6
+Scene2D/HangingBulbGrid.frag	d	float glass = ( 1.0 - smoothstep( 0.85 * rs, rs, d ) ) * 0.25 + exp( -d / ( 1.6 * rs ) ) * 0.35
+Scene2D/LumaStrataFlight.frag	d	float s = exp( -2.2 * ( 1.0 - d ) * ( 0.5 + clamp( depthP, 0.0, 1.0 ) ) )
+Scene2D/LumaStrataFlight.frag	d	vec3 c = imgLod( uv, 0.5 + 2.0 * ( 1.0 - d ) )
+Scene2D/MeasureRingTunnel.frag	d	col += famLight( fh, phrase_ring ? 0.7 : 0.4, 0.3 + 0.5 * played ) * exp( -pow( d / w, 2.0 ) ) * gap * lit * fade * glow
+Scene2D/SierpinskiDustSpace.frag	u	float g7 = exp( -pow( max( d7, 0.0 ) / w, 2.0 ) ) * ( 1.0 - u )
+Scene2D/SotoPenetrable.frag	d	float g = exp( -pow( d / w, 2.0 ) ) + 0.15 * exp( -d / ( 3.0 * w ) )
+Scene2D/SpirographGearDraw.frag	prog	float age = ( L == 0 ) ? 1.0 : ( ( L == 1 ) ? 1.0 - 0.6 * prog : 0.4 * ( 1.0 - prog ) )
+Scene2D/TriboluminescentCrackTrails.frag	cyc	col += vec3( 0.4, 0.6, 1.0 ) * exp( -pow( web / 0.012, 2.0 ) ) * ( 0.2 + 0.8 * ( 1.0 - cyc ) ) * ( 0.5 + 1.0 * clamp( audioSwell, 0.0, 1.0 ) ) * visible * 0.6
+Scene2D/TriboluminescentCrackTrails.frag	cyc	float front = exp( -pow( ( web - ( 0.02 + 0.3 * ( 1.0 - cyc ) ) ) / 0.025, 2.0 ) ) * ( 0.4 + 0.6 * fbm( p * 20.0 + 0.05 * sceneTime ) )
+Scene2D/TriboluminescentCrackTrails.frag	cyc	float line = 1.0 - smoothstep( 0.0, 0.02 + 0.015 * ( 1.0 - cyc ), web )
+Scene2D/WeatherRadarSweep.frag	since	after = max( after, exp( -since / decay ) * range )
+Scene2D/WeatherRadarSweep.frag	since	lead = max( lead, ( exp( -since * 120.0 ) + exp( -( 1.0 - since ) * 400.0 ) * 0.5 ) * range )
+Scene2D/WeldingArcSeam.frag	ph	col += heat( 0.55 + 0.45 * ( 1.0 - ph ) ) * dot_ * life * ( 0.7 + 0.9 * hi ) * sparks * 1.6
+Scene2D/ZoomingGridOfSelves.frag	lz	vec3 b = stage( rot2( ( 1.0 - lz ) * stepAng ) * pp * ( zz / G ), 0.0, G, stepAng )
+Scene3D/BlackHole.vert	s	float rad = mix( 62.0, 6.6, pow( s, 0.7 ) )
+Scene3D/BlackHole.vert	s	world = vec3( cos( ang ) * rad, ( r4 - 0.5 ) * 5.0 * ( 1.0 - s ), sin( ang ) * rad )
+Scene3D/HotAirBalloonDawn.comp	life	float height = -1.5 + 14.0 * pow( life, 0.8 )
+Scene3D/LargeHadronCollision.vert	t_collision	float size_energy = ( 1.0 - t_collision ) * ( 1.0 + audioBassSlow * 0.8 )
+Scene3D/LargeHadronCollision.vert	t_collision	vEnergy = ( 1.0 - t_collision ) * ( 1.0 + audioKick * 0.8 )
+Scene3D/PrismExplode.comp	phase	float launch = ( 1.0 - exp( -phase * 30.0 ) ) * exp( -phase * 4.5 ) * ( 1.0 - phase ) * 1.25
+Scene3D/SalmonRunFalls.comp	ph	float y = PoolY + 3.2 * ph * ( 1.0 - ph ) * ( 1.0 + h.x )
+Scene3D/SmokeRingChorus.comp	life	float travel = 20.0 * ( 1.0 - pow( 1.0 - life, 1.6 ) )

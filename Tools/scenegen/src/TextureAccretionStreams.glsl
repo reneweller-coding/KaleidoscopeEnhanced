@@ -9,7 +9,7 @@
  *
  * Audio Reactivity (structure, not only light):
  *   audioAdvance    -> the orbiting (integrated, jump-free)
- *   audioSpread     -> shear: how strongly inner and outer rings differ
+ *   audioSpread     -> shear: how far the inner rings run ahead of the outer ones
  *   audioRoughness  -> turbulence in the streams
  *   audioMode       -> the colour ramp warms in major
  *   audioBass       -> the centre's glow (light)
@@ -30,19 +30,35 @@ void main()
     float r = length(q);
     float a = atan(q.y, q.x);
     float T = 0.12 * sceneTime + 1.0 * audioAdvance;
-    // Kepler shear: angular speed ~ r^-1.5 (clamped at the centre).
+    // Kepler shear: angular speed ~ r^-1.5 (clamped at the centre).  The disc turns as a whole at the pace of its
+    // middle ring; what the inner rings run ahead of it (and the outer ones fall behind) is drawn in two layers that
+    // start over in turn, half a period apart, and cross-fade -- the streams wind for four units of the clock at
+    // most.  (Wound by the whole clock the filaments grew finer without end, finer than a pixel after some
+    // minutes; and with the spread as a factor of the speed every change of it turned the rings by the clock
+    // times the change -- 03.12.2026.)
     float shear = 0.6 + 0.8 * clamp(audioSpread, 0.0, 1.0);
-    float omega = shear * pow(max(r, 0.08), -1.5) * 0.25;
-    float ao = a - T * omega;
-    vec2 dir = vec2(cos(ao), sin(ao));
+    float omega = pow(max(r, 0.08), -1.5) * 0.25;
     float lr = log(max(r, 0.02));
-    // Streams: the photo sampled along the orbit (seamless: on the unit circle).
-    vec2 uv = dir * 0.25 + vec2(lr * 0.35, 0.0) + 0.5;
-    uv += 0.03 * clamp(audioRoughness, 0.0, 1.0) * vec2(noise2(dir * 5.0 + lr * 8.0), noise2(dir * 5.0 - lr * 8.0));
-    vec3 ph = imgLod(uv, 2.0);
+    float wl[2];
+    wl[0] = fract(T / 4.0);
+    wl[1] = fract(T / 4.0 + 0.5);
+    float xf = smoothstep(0.0, 1.0, abs(2.0 * wl[0] - 1.0));      // 1 where layer 0 starts over: layer 1 alone
+    vec3 ph = vec3(0.0);
+    float lanes = 0.0;
+    vec2 dir = vec2(0.0);
+    for (int l = 0; l < 2; ++l) {
+        float ao = a - T * 0.707 - (omega - 0.707) * shear * 4.0 * wl[l] - 1.7 * float(l);
+        vec2 dl = vec2(cos(ao), sin(ao));
+        // Streams: the photo sampled along the orbit (seamless: on the unit circle).
+        vec2 uv = dl * 0.25 + vec2(lr * 0.35, 0.0) + 0.5;
+        uv += 0.03 * clamp(audioRoughness, 0.0, 1.0) * vec2(noise2(dl * 5.0 + lr * 8.0), noise2(dl * 5.0 - lr * 8.0));
+        float wk = l == 0 ? 1.0 - xf : xf;
+        ph += wk * imgLod(uv, 2.0);
+        // Dark lanes: rings of lower density.
+        lanes += wk * (0.5 + 0.5 * sin(lr * 18.0 + fbm3(dl * 2.0 + lr) * 3.0));
+        dir += wk * dl;
+    }
     float lum = luma(ph);
-    // Dark lanes: rings of lower density.
-    float lanes = 0.5 + 0.5 * sin(lr * 18.0 + fbm3(dir * 2.0 + lr) * 3.0);
     float dens = mix(1.0, smoothstep(0.2, 0.8, lanes), clamp(laneP, 0.0, 1.0)) * (0.5 + 0.8 * lum);
     // Temperature ramp by radius.
     float mode = clamp(audioMode, 0.0, 1.0);

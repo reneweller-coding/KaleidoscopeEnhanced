@@ -94,11 +94,19 @@ void main()
     // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Quadrupolar gravitational wave metric strain: delta L_x = -delta L_y
-    float gw_frequency = 14.0 + 8.0 * audioSwell;
+    // A fixed frequency; the swell pushes the wave's phase by up to a radian and a half.  (As the frequency on the
+    // swell, the clock times its change moved the strain by many periods within a frame, minutes into the scene;
+    // 03.12.2026.)
+    // The squeeze of the whole frame at a third of the pace and less than half the depth: at 18 and 0.25 * ( 1 + 2.5
+    // swell ) the frame stretched by up to 90 % once a second -- the fringes at its edges ran more than their width
+    // from one frame to the next (the change over two frames 1.08 times that over one, 20 frames with a blinking tile
+    // on the bench, 04.12.2026), and a whole frame that heaves is what rule V7d keeps from the eye.
+    float gw_frequency = 6.0;
+    float gw_push = 1.5 * audioSwell;
     // (03.12.2026: the frame follows the slow swell, V7d)
-    float strain_plus = sin( t * gw_frequency ) * 0.25 * str * ( 1.0 + 1.5 * audioSwell + audioSwell );
+    float strain_plus = sin( t * gw_frequency + gw_push ) * 0.1 * str * ( 1.0 + 1.2 * audioSwell );
     // (03.12.2026: the frame follows the slow swell, V7d)
-    float strain_cross = cos( t * gw_frequency ) * 0.25 * str * ( 1.0 + 1.5 * audioSwell + audioSwell );
+    float strain_cross = cos( t * gw_frequency + gw_push ) * 0.1 * str * ( 1.0 + 1.2 * audioSwell );
 
     // Strained coordinates (quadrupolar squeeze / stretch)
     vec2 strained_uv = vec2(
@@ -118,7 +126,10 @@ void main()
     float beam_splitter = exp( -abs( uv.x + uv.y ) * 35.0 );
 
     // Dark-port destructive interference readout flash on kick
-    float dark_port_flash = ( 1.0 - fringe_intensity ) * ( audioKick * 3.5 + audioHigh * 1.5 );
+    // (The drums' light at 40 % of the rest: at 3.5 the dark half of the fringes -- most of the frame -- lit to 5
+    // times its light within two frames of every kick, two jumps of six times the neighbourhood on the bench with
+    // the event piece, 04.12.2026.  The highs' share at 40 % too.)
+    float dark_port_flash = ( 1.0 - fringe_intensity ) * ( audioKick * 0.25 + audioHigh * 0.2 );
 
     // Photo texture mapping on dielectric mirror coatings
     vec2 photo_uv = st + vec2( strain_plus, -strain_plus ) * 0.05;

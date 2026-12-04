@@ -31,12 +31,23 @@ bool chairSub(ivec2 cell, out vec2 box, out int miss)
     if (cell == ivec2(2, 0) || cell == ivec2(3, 0) || cell == ivec2(3, 1)) { box = vec2(2.0, 0.0); miss = 2; return true; }
     return false;
 }
-// The picture of one state of the division: the photo in the sub-chair reached, turned as the chair is, at the
-// level its size on screen asks for, and the tile's own brightness.
-// One function for both pictures of the level that fades in (main()): the modulation moves each number of the source
-// on its own (ShaderModScan), and written out twice only one copy moved -- the two pictures differed by it, and the
-// picture jumped whenever a level came or went (ChairTilingZoom on the review bench: the whole frame 18 % brighter
-// from one frame to the next, 03.12.2026).
+/**  The picture of one state of the division: the photo in the sub-chair reached, turned as the chair is, at the
+ * level its size on screen asks for, and the tile's own brightness.
+ *
+ * @param q     The point in the sub-chair reached, 0..2. (in)
+ * @param rot   The sub-chair's turn in quarter turns. (in)
+ * @param path  The code of the way down the division (the tile's own brightness). (in)
+ * @param used  How many levels the division went down. (in)
+ * @param f     The zoom's fraction of a level. (in)
+ *
+ * @return
+ *   The colour.
+ *
+ * One function for both pictures of the level that fades in (main()): the modulation moves each number of the source
+ * on its own (ShaderModScan), and written out twice only one copy moved -- the two pictures differed by it, and the
+ * picture jumped whenever a level came or went (ChairTilingZoom on the review bench: the whole frame 18 % brighter
+ * from one frame to the next, 03.12.2026).
+ **/
 vec3 chairShown(vec2 q, int rot, float path, float used, float f)
 {
     float ang = 1.5707963 * float(rot) + 0.1 * (sceneTime * 0.3 + 3.0 * audioPhase);

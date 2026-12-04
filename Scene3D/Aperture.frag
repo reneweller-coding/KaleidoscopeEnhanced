@@ -25,6 +25,7 @@
  *    audioKick    -> rim flare
  *    audioSwell   -> interior brightness
  *    audioBass/audioHigh -> spectrum interior
+ *    audioBassSlow -> the kaleidoscope's fold count (6 to 10, gliding)
  *
  *  Per-instance: sizeP, spinP, patternP (0..3 interior), tintP (rim hue).
  *  Per-activation variety: hueP float palette offset (0..6.28).
@@ -46,7 +47,9 @@ uniform float audioAdvance;  ///< The music's advance: integrated tempo-weighted
 uniform float audioKick;     ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioSwell;    ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioBass;     ///< Bass band level, 0..1.
+uniform float audioBassSlow; ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioHigh;     ///< High band level, 0..1.
+uniform float audioHighSlow; ///< The high band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float hueP;     ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 uniform float tintP;    ///< Tint knob, 0..1.
@@ -82,7 +85,11 @@ vec3 hueRot( vec3 c, float a )
 vec3 photo( vec2 uv )
 {
     uv = clamp( uv, 0.0, 1.0 );
-    return mix( texture( tex1, uv ).rgb, texture( tex0, uv ).rgb, 1.0 - interpolation );
+    // interpolation is 1 while tex0 stands alone and runs to 0 as tex1 comes.  (Until 03.12.2026 the weight was
+    // 1.0 - interpolation: the scene showed tex1 -- the slot the loader writes the next photo into -- and the photo
+    // changed in one frame at every load and every swap; 23 times its neighbourhood on the bench with the event
+    // piece.)
+    return mix( texture( tex1, uv ).rgb, texture( tex0, uv ).rgb, interpolation );
 }
 
 /**  The house palette: a colour of the photo on an arc that turns with the music's hue.
@@ -97,6 +104,22 @@ vec3 imgPalette( float t )
     // Sample the photo along a diagonal: a cheap palette that is guaranteed to
     // be in key with whatever is on screen elsewhere.
     return photo( vec2( fract( t ), fract( t * 0.37 + 0.2 ) ) );
+}
+
+/**  The photo folded into a kaleidoscope of a given number of wedges.
+ *
+ * @param uv     The place on screen, centred. (in)
+ * @param sides  The number of wedges (even). (in)
+ * @param turn   The kaleidoscope's turn (radians). (in)
+ *
+ * @return
+ *   The colour.
+ **/
+vec3 kaleido( vec2 uv, float sides, float turn )
+{
+    float seg = 6.2831853 / sides;
+    float a = abs( mod( atan( uv.y, uv.x ) + turn, seg ) - seg * 0.5 );
+    return photo( vec2( cos( a ), sin( a ) ) * length( uv ) * 1.15 + 0.5 );
 }
 
 /** Entry point of this shader stage (the file description says what it draws). */
@@ -130,15 +153,15 @@ void main()
 
     if ( mode == 0 )
     {
-        // Kaleidoscope of the photograph: fold the plane into a wedge and let
-        // the fold count breathe with the bass.
-        float sides = 6.0 + floor( 2.0 * audioBass ) * 2.0;
-        float a = atan( uv.y, uv.x ) + time * 0.05 + audioAdvance * 0.03;
-        float r = length( uv );
-        float seg = 6.2831853 / sides;
-        a = abs( mod( a, seg ) - seg * 0.5 );
-        vec2 k = vec2( cos( a ), sin( a ) ) * r;
-        col = photo( k * 1.15 + 0.5 );
+        // Kaleidoscope of the photograph: fold the plane into a wedge and let the fold count breathe with the bass
+        // -- 6 to 10 wedges on the slow bass, one count cross-faded into the next.  (As 6 + 2 floor( 2 bass ) the
+        // whole interior was another picture from one frame to the next whenever the bass crossed a half: eight
+        // jumps in twenty seconds on the bench with the event piece, 03.12.2026.)
+        float want = 3.0 + 2.0 * clamp( audioBassSlow, 0.0, 1.0 ); // half the count, 3..5
+        float half_lo = min( floor( want ), 4.0 );
+        float glide = smoothstep( 0.25, 0.75, want - half_lo );
+        float turn = time * 0.05 + audioAdvance * 0.03;
+        col = mix( kaleido( uv, 2.0 * half_lo, turn ), kaleido( uv, 2.0 * half_lo + 2.0, turn ), glide );
         col *= 0.75 + 0.9 * audioSwell;
     }
     else if ( mode == 1 )
@@ -161,7 +184,7 @@ void main()
         float bars = 26.0;
         float x = floor( ( uv.x + 0.9 ) * bars ) / bars;
         float h = 0.10
-                  + 0.65 * ( 0.35 * audioBass + 0.4 * audioSwell + 0.45 * audioHigh )
+                  + 0.65 * ( 0.35 * audioBassSlow + 0.4 * audioSwell + 0.45 * audioHighSlow )
                         * ( 0.45 + 0.55 * fract( sin( x * 91.7 ) * 4371.3 ) );
         float on = step( uv.y + 0.45, h ) * step( -0.45, uv.y );
         col = imgPalette( fract( x * 1.7 + 0.15 ) ) * ( 0.35 + 1.5 * on );

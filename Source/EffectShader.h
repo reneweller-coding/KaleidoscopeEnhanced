@@ -331,6 +331,13 @@ public:
     static void fillExprVars( const AudioFeatures &f, float timeVal,
                               const float seeds[3], float *v );
 
+    /**  KALEIDO_UNIFORM_LOG: writes the frame's line -- the audio uniforms applyAudioFeatures() uploaded since
+     * the last one -- and starts the next.  Nothing without the log.
+     *
+     * @param seconds  The frame's time on the frame clock. (in)
+     **/
+    static void flushUniformLog( double seconds );
+
     /**  Registers a randomised float Uniform whose min/max bounds themselves interpolate between two ranges over time
      * (BASE_TYPE_INTERPOLATOR_FLOAT).
      *
@@ -714,7 +721,7 @@ public:
     /** The modulation (Modulation.h, docs/engine-internals.md (74)): on for the show (RenderPipeline::loadSettings(),
      * ini "modulation", env KALEIDO_MOD), off in the editor, the tools and a frozen comparison run. */
     static bool M_ModOn;
-    /** The user's amount of modulation (ini "modAmount", env KALEIDO_MOD=<amount>): 1 as the presets ask. */
+    /** The user's amount of modulation (ini "modAmount", env KALEIDO_MOD set to the amount): 1 as the presets ask. */
     static float M_ModUser;
     /** The drawing preset's amount and speed of modulation (preset attributes modAmount, modRate), set every frame by
      * the pipeline that draws. */

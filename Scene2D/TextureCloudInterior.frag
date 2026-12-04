@@ -14,7 +14,7 @@
  *
  *  Audio Reactivity (structure, not only light):
  *    audioAdvance    -> the flight speed (integrated, jump-free)
- *    audioSpread     -> how deep the view reaches into the haze
+ *    audioSpread     -> how far the view reaches before the haze takes the clouds
  *    audioRoughness  -> the cloud edges fray into wisps
  *    audioMode       -> the sun warms from silver toward gold in major (slow blend)
  *    audioBass       -> the light breaking through the gaps (light)
@@ -251,7 +251,10 @@ void main()
     float bass = clamp( audioBass, 0.0, 1.0 );
     float rough = clamp( audioRoughness, 0.0, 1.0 );
     float z0 = 0.12 * sceneTime + 1.0 * audioAdvance;
-    float spacing = 0.22 + 0.12 * clamp( audioSpread, 0.0, 1.0 );
+    // The layers' spacing without the music: the flight divided by a spacing on the spread put another layer at
+    // every place whenever the spread moved, minutes into the flight (03.12.2026).  The spread sets the haze.
+    float spacing = 0.28;
+    float reach = float( 9 ) * spacing * ( 0.6 + 0.5 * clamp( audioSpread, 0.0, 1.0 ) );
     vec2  sun_dir = normalize( vec2( 0.5, 0.7 ) );
     vec3  sun_c = mix( vec3( 0.95, 0.97, 1.05 ), vec3( 1.15, 0.9, 0.6 ), clamp( audioMode, 0.0, 1.0 ) );
 
@@ -293,7 +296,7 @@ void main()
         cc += sun_c * edge * ( 0.8 + 0.6 * clamp( sunP, 0.0, 1.0 ) ) * ( 0.8 + 0.5 * bass );
         // Aerial perspective: far layers melt into the haze.
         float fade = smoothstep( float( N ) * spacing, float( N ) * spacing * 0.5, z ) * smoothstep( 0.03, 0.25, z );
-        cc = mix( col, cc, 0.35 + 0.65 * smoothstep( float( N ) * spacing, 0.3, z ) );
+        cc = mix( col, cc, 0.35 + 0.65 * smoothstep( reach, 0.3, z ) );
         col = mix( col, cc, c * fade );
     }
     // Shafts of light through the gaps, radiating from the sun direction.

@@ -199,6 +199,8 @@ void main()
         float s_approx = s_cam + tot_dist * 0.15;
         vec3  p_knot = knotCurve( s_approx, pParam, qParam );
         float d_rail = length( p - p_knot ) - ( 0.08 + 0.03 * audioLevel );
+        // (a slow twin for what places things: rule V7d, 03.12.2026)
+        float d_rail_s = length( p - p_knot ) - ( 0.08 + 0.03 * audioSwell );
 
         // Periodic glowing neon rings along the rail
         float ring_dist = abs( sin( s_approx * 25.0 - t * 4.0 ) );
@@ -209,7 +211,7 @@ void main()
         ring_glow_acc += exp( -max( 0.0, d_rail ) * 10.0 / ( 1.0 + 0.4 * audioSubBass ) )
                          * smoothstep( 0.8, 1.0, ring_dist ) * ( 0.06 + 0.09 * audioKick );
 
-        float d = min( d_rail, abs( d_room ) );
+        float d = min( d_rail_s, abs( d_room ) );
         min_track_dist = min( min_track_dist, d_rail );
 
         // d_rail is measured against a curve point that slides FORWARD with the

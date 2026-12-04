@@ -80,6 +80,8 @@ VARS = {
     "audioChromaHue": "Hue of the dominant pitch class (radians, unwrapped: continuous).",
     "audioChroma": "Pitch-class energies (12 values).",
     "audioSpectrum": "Spectrum bands, 0..1.",
+    "audioSpectrumSlow": "The spectrum bands over half a second, 0..1: geometry may follow them (rule V7d).",
+    "audioDropSlow": "The drop's envelope with an eased rise (half a second), 0..1: geometry may follow it (rule V7d).",
     "hueP": "Hue knob (radians), usually the music's chroma hue plus a rolled offset.",
     "speedP": "Speed knob, 0..1.",
     "detailP": "Detail knob, 0..1.",

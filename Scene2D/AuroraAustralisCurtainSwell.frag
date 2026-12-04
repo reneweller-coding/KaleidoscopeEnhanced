@@ -46,6 +46,7 @@ uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioFlux;      ///< Spectral flux (how fast the spectrum changes), 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float curtainP; ///< Curtain knob: auroral curtain folding & sheet count (0.5..2.2).
 uniform float rayP;     ///< Ray knob: vertical ray filament sharpness, 0.5..2.
@@ -115,7 +116,7 @@ void main()
     float substorm = ( curtain1 + curtain2 ) * ( audioKick * 3.5 + audioHigh * 1.5 );
 
     // Photo texture mapping into polar ice reflection and sky
-    vec2 photo_uv = st + vec2( wave1, wave2 ) * 0.04 * ( 1.0 + audioKick * 0.6 );
+    vec2 photo_uv = st + vec2( wave1, wave2 ) * 0.04 * ( 1.0 + audioBassSlow * 0.6 );
     vec3 photo = img( fract( photo_uv ) );
 
     // Ion emission colors: Oxygen 557.7nm Emerald (lower altitude), Nitrogen 630.0nm Crimson (high altitude)

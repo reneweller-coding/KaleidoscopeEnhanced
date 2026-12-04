@@ -40,6 +40,7 @@ uniform sampler2D tex1;           ///< The next photo (cross-faded in by interpo
 uniform float     interpolation;  ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 uniform float     audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float     audioValence;   ///< Mood valence: 0 dark .. 1 bright.
+uniform float     audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 out vec4 vCol;      ///< Colour (from the vertex stage).
 out vec2 vUV;       ///< Texture coordinate 0..1 over the screen (from the vertex stage).
@@ -99,6 +100,9 @@ vec3 hueRot( vec3 c, float a )
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
+    // (03.12.2026, rule V7d: what reaches a position follows the slow signals -- the low, middle and high band over
+    // a second, the swell, the eased drop --, not the drums' or the bands' own envelopes: on those the shape stood
+    // elsewhere within a frame or two of every hit.  Found by following the variables to gl_Position.)
     float qi = attrA.w;
     vec2  corner = attrA.xy - 0.5; // -0.5..0.5
     vec4  seeds = attrB;
@@ -124,7 +128,7 @@ void main()
         sin( orbit_angle ) * ring_radius );
 
     // Dynamic kick expansion & tumble
-    monolith_center += normalize( monolith_center ) * audioKick * 2.0;
+    monolith_center += normalize( monolith_center ) * audioBassSlow * 2.0;
 
     // Monolith orientation: tall vertical slabs facing slightly inward & tumbling
     float yaw = orbit_angle + 1.5708 + seeds.z * 0.8;

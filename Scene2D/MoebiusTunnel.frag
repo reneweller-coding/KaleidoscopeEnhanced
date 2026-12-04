@@ -44,6 +44,7 @@ uniform float audioBarPhase;    ///< Position within the current bar, 0..1.
 uniform float audioMelodyPitch; ///< Pitch of the melody, 0..1 over the tracked range.
 uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioBassSlow;    ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float twistP; ///< Twist knob, 0..1.
 uniform float sidesP; ///< Sides knob: ribbons 2..4, fixed.
@@ -111,7 +112,7 @@ void main()
     float       par = mod( floor( rb ), 2.0 ); // which face this ribbon shows
 
     // Gaps between ribbons; the kick flashes them wider.
-    float gap_w = 0.06 + 0.04 * audioKick;
+    float gap_w = 0.06 + 0.04 * audioBassSlow;
     float body = smoothstep( 0.0, gap_w, s ) * smoothstep( 1.0, 1.0 - gap_w, s );
 
     // Photo along the ribbon, endless in z.

@@ -15,7 +15,7 @@
  *
  *  Audio Reactivity (structure, not only light):
  *    audioAdvance    -> the re-stitching (integrated, jump-free)
- *    audioSpread     -> how many lines change at once
+ *    audioSpread     -> how many lines stand turned (a bias on their slow waves)
  *    audioKick       -> the thread brightens (light)
  *    audioMode       -> white on indigo in minor, red on cream in major (blend)
  *    audioRoughness  -> the stitches get uneven
@@ -212,13 +212,17 @@ void main()
     vec2  gi = floor( g );
     vec2  f = fract( g );
     float T = 0.05 * sceneTime + 0.35 * audioAdvance;
-    float chg = 0.3 + 0.7 * clamp( audioSpread, 0.0, 1.0 );
+    // The spread biases the lines' waves: more of them stand turned.  (As a factor of the waves' pace, the music set
+    // the pace of a clock that only grows, so every change of it moved the picture by the clock times the change -- a
+    // whole new picture within a frame minutes into the scene (03.12.2026).)
+    float bias = 0.5 * ( clamp( audioSpread, 0.0, 1.0 ) - 0.5 );
     // Each row/column's offset bit, cross-faded when it changes (continuous):
     // bit(k) = step on a slow per-line wave.
     // Horizontal stitches lie along row y = gi.y, dashes on even or odd x segments.
     float h_row = floor( g.y + 0.5 ), v_col = floor( g.x + 0.5 ); // the nearest horizontal / vertical line
-    float h_phase = sin( T * ( 0.5 + 0.5 * hash11( h_row * 1.3 ) ) * chg + hash11( h_row * 2.7 ) * 6.28 );
-    float v_phase = sin( T * ( 0.5 + 0.5 * hash11( v_col * 1.9 + 7.0 ) ) * chg + hash11( v_col * 3.1 + 7.0 ) * 6.28 );
+    float h_phase = sin( T * ( 0.5 + 0.5 * hash11( h_row * 1.3 ) ) * 0.65 + hash11( h_row * 2.7 ) * 6.28 ) + bias;
+    float v_phase = sin( T * ( 0.5 + 0.5 * hash11( v_col * 1.9 + 7.0 ) ) * 0.65 + hash11( v_col * 3.1 + 7.0 ) * 6.28 )
+                    + bias;
     float h_bit = smoothstep( -0.15, 0.15, h_phase ); // 0..1
     float v_bit = smoothstep( -0.15, 0.15, v_phase );
     // Dash on the horizontal line at the bottom edge of this cell: on if (gi.x + bit) is even.

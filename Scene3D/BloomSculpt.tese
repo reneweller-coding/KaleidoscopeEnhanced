@@ -50,6 +50,7 @@ uniform float audioAdvance;    ///< The music's advance: integrated tempo-weight
 uniform float audioChroma[12]; ///< Pitch-class energies (12 values).
 uniform float audioSubBass;    ///< Sub-bass band level, 0..1.
 uniform float audioSwell;      ///< Slow swell of the music (seconds), 0..1.
+uniform float audioBassSlow;   ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float bloomP;   ///< preset: how far the lobes reach
 uniform float camDistP; ///< preset: distance to the sculpture
@@ -75,6 +76,9 @@ const float ModeW[12] = float[12]( 0.34, -0.26, 0.30, -0.22, 0.25, -0.28,
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
+    // (03.12.2026, rule V7d: what reaches a position follows the slow signals -- the low, middle and high band over
+    // a second, the swell, the eased drop --, not the drums' or the bands' own envelopes: on those the shape stood
+    // elsewhere within a frame or two of every hit.  Found by following the variables to gl_Position.)
     vec2 uv_a = mix( tcUV[0], tcUV[1], gl_TessCoord.x );
     vec2 uv_b = mix( tcUV[3], tcUV[2], gl_TessCoord.x );
     vec2 uv = mix( uv_a, uv_b, gl_TessCoord.y );
@@ -147,7 +151,7 @@ void main()
     float d_rd_phi = d_shape * d_sd_phi * asym;
 
     // A slow overall breath so the sculpture still lives through quiet passages.
-    float breath = 1.0 + 0.06 * sin( audioAdvance * 0.31 ) + 0.10 * audioSubBass;
+    float breath = 1.0 + 0.06 * sin( audioAdvance * 0.31 ) + 0.10 * audioBassSlow;
     r *= breath;
     d_rd_th *= breath;
     d_rd_phi *= breath;

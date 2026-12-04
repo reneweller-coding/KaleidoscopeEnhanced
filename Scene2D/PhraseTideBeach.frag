@@ -39,6 +39,8 @@ uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioDropSlow;  ///< The drop's envelope with an eased rise (half a second), 0..1: geometry may follow it
+                              ///< (rule V7d).
 
 uniform float slopeP; ///< Slope knob, 0..1.
 uniform float foamP;  ///< Foam knob, 0..1.
@@ -133,6 +135,8 @@ void main()
     // The tide: a sine of the phrase position -- continuous at the wrap.
     float tide = 0.5 - 0.5 * cos( clamp( audioPhrasePos, 0.0, 1.0 ) * 6.2831853 );
     float drop = clamp( audioDrop, 0.0, 1.0 );
+    // (a slow twin for what places things: rule V7d, 03.12.2026)
+    float drop_s = clamp( audioDropSlow, 0.0, 1.0 );
 
     // Beach seen from the dune: sky at the top, sea in the middle, sand
     // below; the water line runs across at y = water_y (tide) with wavelets.
@@ -140,8 +144,15 @@ void main()
     float water_y = -0.35 + 0.35 * tide;
     // The breaking wave: at the drop the foam wall runs up the beach and
     // draws back -- its reach is a smooth pulse of the drop envelope.
-    float break_reach = smoothstep( 0.0, 0.35, drop ) * ( 1.0 - smoothstep( 0.35, 1.0, drop ) ) * 0.35;
-    float break_reach2 = sin( clamp( drop, 0.0, 1.0 ) * 3.14159 ) * 0.3;
+    // (two thirds as far as until 04.12.2026: a third of the frame within the eased drop's half second was the
+    // whole lower frame swept by the foam)
+    // (A tenth of the frame at most: at a fifth, half the frame -- the sea's edge -- moved by three per cent a frame
+    // in the eased drop's half second, eleven jumps on the last look run, 04.12.2026.)
+    float break_reach = smoothstep( 0.0, 0.35, drop_s ) * ( 1.0 - smoothstep( 0.35, 1.0, drop_s ) ) * 0.09;
+    // (the sine squared: the sine itself left at its steepest, the water line ran up three per cent of the frame a
+    // frame as the eased drop set in -- nineteen jumps on the last look run, 04.12.2026)
+    float sr = sin( clamp( drop_s, 0.0, 1.0 ) * 3.14159 );
+    float break_reach2 = sr * sr * 0.08;
     float reach = max( break_reach, break_reach2 );
     float wavelet = 0.02 * sin( p.x * 12.0 + sceneAdvance * 2.0 ) + 0.01 * sin( p.x * 31.0 - sceneAdvance * 3.1 );
     float line_y = water_y + reach + wavelet + 0.01 * fbm( vec2( p.x * 6.0, sceneAdvance * 0.3 ) );
@@ -163,7 +174,9 @@ void main()
         float sparkle = pow( fbm( vec2( p.x * 20.0 + sceneAdvance, p.y * 60.0 - sceneAdvance * 0.5 ) ), 6.0 ) * 6.0;
         sea += vec3( 1.0, 0.95, 0.85 ) * sparkle * sunlight * 0.5;
         // Foam at the water line, more in the break.
-        float foam = smoothstep( 0.06 + reach * 0.3, 0.0, p.y - line_y ) * foam_amt * ( 0.4 + 2.0 * drop );
+        // (the drop's light at 40 % of the rest: 0.4 + 2.0 * drop lit the foam to six times within three frames of
+        // the drop -- twelve jumps on the catalogue bench with the event piece, 04.12.2026)
+        float foam = smoothstep( 0.06 + reach * 0.3, 0.0, p.y - line_y ) * foam_amt * ( 0.6 + 0.25 * drop );
         foam *= 0.6 + 0.4 * fbm( vec2( p.x * 25.0, p.y * 40.0 + sceneAdvance * 3.0 ) );
         col = mix( sea, vec3( 0.95, 0.97, 1.0 ), clamp( foam, 0.0, 1.0 ) );
     }
@@ -180,7 +193,10 @@ void main()
         sand = mix( sand, mix( sand * 0.7, mirror, 0.5 ),
                     ( 1.0 - wet ) * 0.6 * ( 1.0 - smoothstep( 0.0, 0.25, line_y - p.y ) ) );
         col = sand;
-        col += vec3( 0.95, 0.97, 1.0 ) * wet_line * foam_amt * 0.5 * ( 0.3 + drop );
+        // (the drop's light at 40 % here too: ( 0.3 + drop ) lit the wet line to three times within four frames of
+        // the drop -- five jumps on the look run after the catalogue bench, 04.12.2026; the spray follows the eased
+        // drop, as the wave does)
+        col += vec3( 0.95, 0.97, 1.0 ) * wet_line * foam_amt * 0.5 * ( 0.6 + 0.25 * drop );
         // Spray at the break: round droplets flung up the beach, on the
         // scene clock, only while the wave runs.
         vec2  su = ( p + vec2( sceneAdvance * 0.2, -sceneAdvance * 0.8 ) ) * 45.0;
@@ -188,7 +204,7 @@ void main()
         vec2  sf = fract( su ) - 0.5;
         vec2  so = vec2( hash21( sc + 1.3 ), hash21( sc + 5.9 ) ) - 0.5;
         float spray = smoothstep( 0.22, 0.06, length( sf - so * 0.6 ) ) * step( 0.92, hash21( sc ) )
-                      * smoothstep( 0.3, 0.0, p.y - line_y + 0.1 ) * drop;
+                      * smoothstep( 0.3, 0.0, p.y - line_y + 0.1 ) * drop_s;
         col += vec3( 0.95, 0.97, 1.0 ) * spray;
     }
     col *= 0.75 + 0.5 * audioLevel;

@@ -13,7 +13,7 @@
  *
  * Knobs: plateP (how many plates), lineP (how fine the engravings are), hueP.
 //@params plateP lineP
-//@audio audioSpectrum[32] audioSwell
+//@audio audioSpectrum[32] audioSpectrumSlow[32] audioSwell
 //@body
 /**  How close a value lies to the nearest whole number, as a thin line.
  *
@@ -82,7 +82,10 @@ void main()
         // the plate's band: the light reaches in from the left edge
         int b = 3 + 5 * k;
         float band = clamp((audioSpectrum[b] + audioSpectrum[b + 1] + audioSpectrum[b + 2]) / 3.0, 0.0, 1.0);
-        float reach = mix(sw, band, 0.6) * 1.3 + 0.1;
+        // how far the light reaches in: the slow band (it places the light's front; the light itself keeps the
+        // fast one -- rule V7d, 03.12.2026)
+        float band_s = clamp((audioSpectrumSlow[b] + audioSpectrumSlow[b + 1] + audioSpectrumSlow[b + 2]) / 3.0, 0.0, 1.0);
+        float reach = mix(sw, band_s, 0.6) * 1.3 + 0.1;
         float from = (uv.x + hs.x) / (2.0 * hs.x);
         float lit = smoothstep(reach + 0.2, reach - 0.2, from);
         float g = engrave(uv / hs.x, mod(fk, 5.0), L);

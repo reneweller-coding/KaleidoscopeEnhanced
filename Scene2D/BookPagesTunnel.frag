@@ -170,14 +170,14 @@ void main()
 
     // Pages ahead of the camera, each at its own angle: the scene clock
     // turns all of them steadily, each offset by its index so the tunnel is
-    // a spiral of leaves.  Two hits are kept: the nearest page of all, and
-    // the nearest page that is still well ahead (zc >= 0.7).  A page that
-    // has come close fades out over the one behind it, so it never fills
-    // the frame with one dim close-up and never pops away.
-    float near_t = 1e9;
-    vec3  near_h = vec3( -1.0 );
-    float near_ang = 0.0;
-    float near_z = 0.0;
+    // a spiral of leaves.  The nearest page that is still well ahead (zc >= 0.7) is kept; the pages that have come
+    // closer are laid over it from the nearest on, each as far as it has not faded yet -- so a page never fills the
+    // frame with one dim close-up and never pops away.
+    // (Until 03.12.2026 only the nearest of the close pages was drawn.  The one behind it was skipped, and stood
+    // there at once when the nearest left the ray: a whole page from one frame to the next, the bench with the event
+    // piece.)
+    vec3  acc = vec3( 0.0 ); // the close pages' light
+    float through = 1.0;     // what they let through of what lies behind
     float far_t = 1e9;
     vec3  far_h = vec3( -1.0 );
     float far_ang = 0.0;
@@ -193,14 +193,14 @@ void main()
         vec3  h = hitPage( ro, rd, zc, ang, pw, ph );
         if ( h.x <= 0.0 )
             continue;
-        if ( h.x < near_t )
+        if ( zc < 0.7 )
         {
-            near_t = h.x;
-            near_h = h;
-            near_ang = ang;
-            near_z = zc;
+            float w = smoothstep( 0.15, 0.6, zc ) * through;
+            if ( w > 0.002 )
+                acc += w * shadePage( h, ang, rd, hue );
+            through -= w;
         }
-        if ( zc >= 0.7 && h.x < far_t )
+        else if ( h.x < far_t )
         {
             far_t = h.x;
             far_h = h;
@@ -218,11 +218,7 @@ void main()
     vec3 col = bg;
     if ( far_h.x > 0.0 )
         col = shadePage( far_h, far_ang, rd, hue );
-    if ( near_h.x > 0.0 && near_z < 0.7 )
-    {
-        vec3 nc = shadePage( near_h, near_ang, rd, hue );
-        col = mix( col, nc, smoothstep( 0.15, 0.6, near_z ) );
-    }
+    col = acc + through * col;
 
     vec3 cat_tone = max( col, 0.0 );
     cat_tone /= 1.0 + 0.35 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );

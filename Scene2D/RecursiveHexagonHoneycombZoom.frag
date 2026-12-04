@@ -45,6 +45,7 @@ uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float speedP;     ///< Speed knob, 0..1.
 uniform float scaleP;     ///< Scale knob.
@@ -164,7 +165,7 @@ void main()
     float glw = ( glowP > 0.01 ) ? glowP : 1.0;
     float hue = ( hueP > 0.001 ) ? hueP : 0.0;
     float swell = clamp( audioSwell, 0.0, 1.0 );
-    float kick = clamp( audioKick, 0.0, 1.0 );
+    float kick = clamp( audioBassSlow, 0.0, 1.0 );
     float T = sceneTime + sceneAdvance * 0.5;
 
     // The view: a slow drift and a gentle, bounded breathing of the scale

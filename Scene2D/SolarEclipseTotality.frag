@@ -31,17 +31,19 @@ uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
-uniform float sceneAdvance;      ///< The music's advance since this scene was activated (integrated, never jumps).
-uniform float sceneTime;         ///< Seconds since this scene was activated.
-uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                 ///< backwards).
-uniform float dayPhase;          ///< Phase of the slow day cycle, 0..1.
-uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
-uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioLevel;        ///< Overall loudness, 0..1.
-uniform float audioChromaHue;    ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
-uniform float audioValence;      ///< Mood valence: 0 dark .. 1 bright.
+uniform float sceneAdvance;          ///< The music's advance since this scene was activated (integrated, never jumps).
+uniform float sceneTime;             ///< Seconds since this scene was activated.
+uniform float audioAdvance;          ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                     ///< backwards).
+uniform float dayPhase;              ///< Phase of the slow day cycle, 0..1.
+uniform float audioSpectrum[32];     ///< Spectrum bands, 0..1.
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (rule
+                                     ///< V7d).
+uniform float audioKick;             ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioSwell;            ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioLevel;            ///< Overall loudness, 0..1.
+uniform float audioChromaHue;        ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioValence;          ///< Mood valence: 0 dark .. 1 bright.
 
 uniform float coronaP; ///< Corona knob: streamer reach, 0..1.
 uniform float tiltP;   ///< Tilt knob, 0..1.
@@ -141,7 +143,9 @@ void main()
         float d_a = a - ang;
         d_a = atan( sin( d_a ), cos( d_a ) );
         float e = clamp( audioSpectrum[k] * 1.6, 0.0, 1.0 );
-        float len = RS + reach * ( 0.35 + 0.65 * e ) * ( 0.7 + 0.6 * hash11( fk * 5.3 ) );
+        // (a slow twin for what places things: rule V7d, 03.12.2026)
+        float e_s = clamp( audioSpectrumSlow[k] * 1.6, 0.0, 1.0 );
+        float len = RS + reach * ( 0.35 + 0.65 * e_s ) * ( 0.7 + 0.6 * hash11( fk * 5.3 ) );
         float width = 0.05 + 0.04 * hash11( fk * 7.7 );
         float along = smoothstep( len, RS + 0.01, r );
         corona += exp( -d_a * d_a / ( width * width ) ) * along * ( 0.3 + 0.7 * e )

@@ -131,7 +131,11 @@ void main()
     float wind = 0.2 + 1.3 * clamp( audioArousal, 0.0, 1.0 );
     float sun = clamp( audioValence, 0.0, 1.0 );
     float rain_amt = ( 1.0 - sun ) * ( 0.5 + 0.5 * clamp( rainP, 0.0, 1.0 ) );
-    float wind_pos = sceneAdvance * wind * 0.3 + sceneTime * 0.05;
+    // Where the wind has carried the clouds and the grass' waves: the scene's two clocks alone.  (With the wind's
+    // strength as a factor -- sceneAdvance * wind * 0.3 -- everything it carries moved by the whole advance times
+    // every change of the arousal: check_phase_products.py, 03.12.2026.  The strength stays where it is an
+    // amplitude: the trees' lean, the grass' shimmer, the rain's slant.)
+    float wind_pos = sceneAdvance * 0.25 + sceneTime * 0.05;
 
     // Sky: clear and warm when the valence is high, overcast when low.
     vec3  clear_sky = mix( vec3( 0.45, 0.7, 1.0 ), vec3( 1.0, 0.85, 0.6 ), ( 0.5 - p.y ) * 0.6 );

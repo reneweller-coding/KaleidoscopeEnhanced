@@ -31,16 +31,18 @@ uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
-uniform float sceneAdvance;      ///< The music's advance since this scene was activated (integrated, never jumps).
-uniform float sceneTime;         ///< Seconds since this scene was activated.
-uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                 ///< backwards).
-uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
-uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioBass;         ///< Bass band level, 0..1.
-uniform float audioLevel;        ///< Overall loudness, 0..1.
-uniform float audioChromaHue;    ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
-uniform float audioValence;      ///< Mood valence: 0 dark .. 1 bright.
+uniform float sceneAdvance;          ///< The music's advance since this scene was activated (integrated, never jumps).
+uniform float sceneTime;             ///< Seconds since this scene was activated.
+uniform float audioAdvance;          ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                     ///< backwards).
+uniform float audioSpectrum[32];     ///< Spectrum bands, 0..1.
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (rule
+                                     ///< V7d).
+uniform float audioKick;             ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioBass;             ///< Bass band level, 0..1.
+uniform float audioLevel;            ///< Overall loudness, 0..1.
+uniform float audioChromaHue;        ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioValence;          ///< Mood valence: 0 dark .. 1 bright.
 
 uniform float stringsP; ///< Strings knob, 0..1.
 uniform float ampP;     ///< Amp knob, 0..1.
@@ -108,9 +110,10 @@ void main()
         float y = 0.4 - ( fn - 0.5 ) / float( n_strings ) * 0.8;
         int   band = int( clamp( fn * 2.5, 0.0, 31.0 ) );
         float e = clamp( audioSpectrum[band] * 1.6, 0.0, 1.0 );
+        float e_s = clamp( audioSpectrumSlow[band] * 1.6, 0.0, 1.0 ); // the string's swing: the slow band (03.12.2026)
         // The standing-wave envelope: |sin(n pi u)| scaled by the amplitude
         // and the energy; drawn as a soft band above and below the string.
-        float env = abs( sin( fn * 3.14159 * u ) ) * amp * ( 0.4 + 0.8 * e );
+        float env = abs( sin( fn * 3.14159 * u ) ) * amp * ( 0.4 + 0.8 * e_s );
         float dy = abs( p.y - y );
         float envelope = smoothstep( env + 0.004, env - 0.004, dy ) * step( x0, p.x ) * step( p.x, x1 );
         float core = smoothstep( 0.004, 0.0015, dy ) * step( x0, p.x ) * step( p.x, x1 );

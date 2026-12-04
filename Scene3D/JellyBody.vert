@@ -41,6 +41,8 @@ uniform float audioHat;       ///< Hi-hat / cymbal onset envelope, 0..1.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioDrop;      ///< Drop envelope: high after a detected drop, decaying.
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float audioHighSlow;  ///< The high band over about a second, 0..1: geometry may follow it (rule V7d).
 
 out vec3  vNorm; ///< Norm (from the vertex stage).
 out vec3  vView; ///< View vector (from the vertex stage).
@@ -66,21 +68,21 @@ float modes( vec3 d, float th, float ph )
 
     // KICK: l=2 squash (Y20) + a tumbling l=2 partner, slow fat wobble.
     float ring_k = cos( time * 9.0 ) * 0.65 + cos( time * 6.2 + 1.3 ) * 0.35;
-    s += audioKick * 0.16 * ring_k * ( 3.0 * z * z - 1.0 ) * 0.5;
-    s += audioKick * 0.09 * cos( time * 7.4 + 0.7 ) * ( x * x - y * y );
+    s += audioBassSlow * 0.16 * ring_k * ( 3.0 * z * z - 1.0 ) * 0.5;
+    s += audioBassSlow * 0.09 * cos( time * 7.4 + 0.7 ) * ( x * x - y * y );
 
     // SNARE: l=3 flex, faster ring.
     float ring_s = cos( time * 16.0 + sceneSeed * 6.28 );
-    s += audioSnare * 0.11 * ring_s * cos( 3.0 * th ) * sp * sp * sp;
-    s += audioSnare * 0.07 * cos( time * 19.0 + 2.1 ) * ( 2.5 * z * z - 1.5 ) * z;
+    s += audioSwell * 0.11 * ring_s * cos( 3.0 * th ) * sp * sp * sp;
+    s += audioSwell * 0.07 * cos( time * 19.0 + 2.1 ) * ( 2.5 * z * z - 1.5 ) * z;
 
     // HAT: fine shimmer, high order, quick ring.
     // Hat shimmer. Was cos(time*31) = 4.9 Hz -- the one temporal-budget
     // warning in the catalogue, and precisely the fast trembling the house
     // rules forbid. 18 rad/s = 2.9 Hz keeps the nervous-hat character
     // inside the full-frame budget.
-    s += audioHat * 0.040 * cos( time * 18.0 ) * cos( 8.0 * th + 1.7 ) * pow( sp, 6.0 );
-    s += audioHat * 0.030 * cos( time * 17.0 + 0.9 ) * cos( ( 10.5 ) * ph - 0.785 );
+    s += audioHighSlow * 0.040 * cos( time * 18.0 ) * cos( 8.0 * th + 1.7 ) * pow( sp, 6.0 );
+    s += audioHighSlow * 0.030 * cos( time * 17.0 + 0.9 ) * cos( ( 10.5 ) * ph - 0.785 );
 
     // Resting breath so the body never looks dead.
     s += 0.020 * sin( time * 1.1 + sceneSeed * 6.28 ) * ( 0.6 + 0.4 * audioSwell );
@@ -142,6 +144,9 @@ vec3 tumble( vec3 q )
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
+    // (03.12.2026, rule V7d: what reaches a position follows the slow signals -- the low, middle and high band over
+    // a second, the swell, the eased drop --, not the drums' or the bands' own envelopes: on those the shape stood
+    // elsewhere within a frame or two of every hit.  Found by following the variables to gl_Position.)
     float u = attrA.x, v = attrA.y;
 
     vec3 p = jellyPoint( u, v );

@@ -205,7 +205,9 @@ void main()
     float pitch = ( 0.5 + 0.5 * clamp( audioSpread, 0.0, 1.0 ) ) * 6.2831853 / M;
     // Lattice coordinates: (angle, depth) in units where girders run diagonally.
     float u = ( a + twist ) * M / 6.2831853; // one unit per girder spacing around
-    float v = ( z1 + travel ) / ( pitch * 2.0 );
+    // The flight counts in girders of a fixed spacing: divided by the spacing on the spread, the travel moved every
+    // girder by the travel times each change of it (03.12.2026).
+    float v = z1 / ( pitch * 2.0 ) + travel / ( 0.75 * 6.2831853 / M * 2.0 );
     vec2  g1 = vec2( u + v, u - v );     // the two diagonal families
     vec2  f1 = abs( fract( g1 ) - 0.5 ); // 0.5 at the girders' centres
     float px_u = fw_a * M / 6.2831853 + fwidth( v ) + 1e-4;

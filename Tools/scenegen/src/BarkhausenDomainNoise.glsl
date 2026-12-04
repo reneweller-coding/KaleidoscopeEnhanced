@@ -3,7 +3,7 @@
  * field that rises in soft stairs; the two kinds of domain are tinted warm and cool.
  *
  * Audio Reactivity (structure, not only light):
- *   audioSwell   -> the field: how fast the staircase climbs
+ *   audioSwell   -> the field pushes the walls on by up to half a stair (bounded)
  *   audioAdvance -> the field's stairs run on (integrated)
  *
  * Knobs: sizeP (the number of walls), hueP.
@@ -16,7 +16,9 @@ void main()
     float N = 3.0 + 4.0 * clamp(sizeP, 0.0, 1.0);
     vec3 c = imgLod(p * 0.85 + 0.5, 1.2);
     float obs = luma(c) - 0.5;
-    float u = (0.05 * audioAdvance + 0.03 * sceneTime) * (0.4 + 1.2 * clamp(audioSwell, 0.0, 1.0));
+    // The swell pushes the field by up to half a stair.  (As the staircase's pace -- the clocks times 0.4 + 1.2
+    // swell -- the music set the pace of a clock that only grows, so every change of it moved the picture by the clock times the change -- a whole new picture within a frame minutes into the scene (03.12.2026).)
+    float u = 0.05 * audioAdvance + 0.03 * sceneTime + 0.5 * clamp(audioSwell, 0.0, 1.0);
     float stair = floor(u) + smoothstep(0.55, 0.95, fract(u));
     float s = p.x * N + 1.4 * obs + 0.6 * fbm(vec2(p.y * 3.0, 0.3)) - stair * 0.6 * N * 0.25;
     float fr = fract(s * 0.5);

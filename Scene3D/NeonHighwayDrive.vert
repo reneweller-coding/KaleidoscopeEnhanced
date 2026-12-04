@@ -37,6 +37,7 @@ uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioHighSlow;  ///< The high band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float     speedP;        ///< drive speed multiplier (0 -> 1.0; 0.6..1.7)
 uniform float     pylonP;        ///< pylon height multiplier (0 -> 1.0; 0.6..1.6)
@@ -102,6 +103,9 @@ vec3 hueRot( vec3 c, float a )
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
+    // (03.12.2026, rule V7d: what reaches a position follows the slow signals -- the low, middle and high band over
+    // a second, the swell, the eased drop --, not the drums' or the bands' own envelopes: on those the shape stood
+    // elsewhere within a frame or two of every hit.  Found by following the variables to gl_Position.)
     float speed_v = ( speedP <= 0.01 ) ? 1.0 : speedP;
     float pylon_v = ( pylonP <= 0.01 ) ? 1.0 : pylonP;
     float terrain_v = ( terrainP <= 0.01 ) ? 1.0 : terrainP;
@@ -129,7 +133,7 @@ void main()
     terrain *= terrain_v * ( 1.0 + 0.35 * audioBassSlow );
 
     // Road-surface shimmer (subtle, so it still reads as a road not dunes).
-    float shimmer = sin( world_x * 6.0 + scrolled_z * 2.5 ) * 0.02 * ( 1.0 + audioHigh * 1.5 );
+    float shimmer = sin( world_x * 6.0 + scrolled_z * 2.5 ) * 0.02 * ( 1.0 + audioHighSlow * 1.5 );
 
     // Roadside pylon lane: a periodic sharp spike along Z, only near the
     // lane band either side of the road -- rushes past as scrolled_z advances.

@@ -98,7 +98,7 @@ void main()
     // Hot core TINTED by the palette (white additive term drowned the
     // cyan/violet; metric scan: saturation 0.11).
     col += sprite_glow * mix( vortex_color, vec3( 1.0, 0.98, 0.9 ), 0.35 )
-           * ( 0.45 + audioKick * 1.8 );
+           * ( 0.75 + audioKick * 0.3 ); // (the kick at 40 % of the lattice's own light, from four times it)
 
     if ( audioChromaHue != 0.0 )
         col = hueRot( col, audioChromaHue );

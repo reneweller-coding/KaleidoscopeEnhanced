@@ -282,6 +282,8 @@ VAR_DOCS = {
     "audioBassSlow": "The low band over about a second, 0..1: geometry may follow it (rule V7d).",
     "audioMidSlow": "The middle band over about a second, 0..1: geometry may follow it (rule V7d).",
     "audioHighSlow": "The high band over about a second, 0..1: geometry may follow it (rule V7d).",
+    "audioSpectrumSlow": "The spectrum bands over half a second, 0..1: geometry may follow them (rule V7d).",
+    "audioDropSlow": "The drop's envelope with an eased rise (half a second), 0..1: geometry may follow it (rule V7d).",
     "audioBeatDecay": "Beat pulse with a slow decay, 0..1.",
     "spectroFill": "How full the spectrogram ring texSpectro is, 0..1 (after a scene start).",
     "spectroHead": "Write position of the spectrogram ring texSpectro, 0..1.",

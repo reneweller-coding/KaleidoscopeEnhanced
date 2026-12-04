@@ -31,6 +31,8 @@ uniform float audioOnset;     ///< Onset envelope (any instrument), 0..1.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioDrop;      ///< Drop envelope: high after a detected drop, decaying.
+uniform float audioDropSlow;  ///< The drop's envelope with an eased rise (half a second), 0..1: geometry may follow it
+                              ///< (rule V7d).
 
 out vec4 vCol; ///< Colour (from the vertex stage).
 
@@ -63,6 +65,9 @@ float hash11( float n )
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
+    // (03.12.2026, rule V7d: what reaches a position follows the slow signals -- the low, middle and high band over
+    // a second, the swell, the eased drop --, not the drums' or the bands' own envelopes: on those the shape stood
+    // elsewhere within a frame or two of every hit.  Found by following the variables to gl_Position.)
     float r1 = attrB.x, r2 = attrB.y, r3 = attrB.z, r4 = attrB.w;
 
     const float Cols = 40.0, Rows = 30.0;
@@ -95,8 +100,8 @@ void main()
     // The wave travels by DISTANCE from the stage (not by grid row), so it
     // rolls organically through the jittered crowd.
     float wave = 0.5 + 0.5 * sin( 6.2831853 * audioBeatPhase - base.z * 0.085 + ph * 0.3 );
-    float arm_raise = clamp( 0.15 + 0.55 * wave + 0.5 * audioOnset
-                                 + 0.3 * audioDrop,
+    float arm_raise = clamp( 0.15 + 0.55 * wave + 0.5 * audioSwell
+                                 + 0.3 * audioDropSlow,
                              0.0, 1.0 );
     float jump = 0.35 * audioKick * ( 0.5 + 0.5 * sin( ph + time * 3.0 ) );
 

@@ -41,6 +41,7 @@ uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short 
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float speedP; ///< Speed knob, 0..1.
 uniform float sparkP; ///< Spark knob, 0..1.
@@ -128,6 +129,8 @@ void main()
     float sparks = 0.4 + 0.9 * clamp( sparkP, 0.0, 1.0 );
     float hi = clamp( audioHigh * 2.0, 0.0, 1.0 );
     float bass = clamp( audioBass, 0.0, 1.0 );
+    // (a slow twin for what places things: rule V7d, 03.12.2026)
+    float bass_s = clamp( audioBassSlow, 0.0, 1.0 );
     float clock = sceneAdvance * speed + sceneTime * 0.12;
     // The torch position: a steady sweep left to right on the clock, with a
     // gentle weave, and it wraps.  The seam line sits a little below centre.
@@ -145,7 +148,7 @@ void main()
     float d_seam = abs( p.y - seam_y );
     float behind = tx - p.x; // >0 = already welded
     // The bead: ripples of frozen metal, wider than the seam, only behind.
-    float bead_w = 0.05 + 0.016 * bass;
+    float bead_w = 0.05 + 0.016 * bass_s;
     float on_seam = smoothstep( bead_w, bead_w * 0.55, d_seam );
     float welded = smoothstep( 0.0, 0.02, behind );
     float ripple = 0.5 + 0.5 * cos( ( p.x - tx ) * 160.0 );
@@ -162,7 +165,7 @@ void main()
     // The arc: a small core plus a wide glow.  Bright, but its size is on
     // the bass and its flicker on the treble -- never a whole-frame flash.
     float d_arc = length( ( p - torch ) * vec2( 1.0, 1.25 ) );
-    float core = smoothstep( 0.022 + 0.008 * bass, 0.0, d_arc );
+    float core = smoothstep( 0.022 + 0.008 * bass_s, 0.0, d_arc );
     float glow = exp( -d_arc * 5.5 );
     vec3  arc_col = mix( vec3( 0.75, 0.85, 1.0 ), vec3( 1.0, 0.95, 0.85 ), 0.4 );
     col += arc_col * core * 2.6;

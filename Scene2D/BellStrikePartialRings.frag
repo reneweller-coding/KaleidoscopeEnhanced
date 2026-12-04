@@ -41,6 +41,9 @@ uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioRolloff;   ///< Spectral rolloff: how far the energy reaches into the highs, 0..1.
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float audioMidSlow;   ///< The middle band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float audioHighSlow;  ///< The high band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float sizeP; ///< Size knob, 0..1.
 uniform float hueP;  ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
@@ -102,10 +105,10 @@ void main()
     float sp = 5.0 + 5.0 * ( 1.0 - clamp( sizeP, 0.0, 1.0 ) );
     float t = sceneTime;
     float rolloff = 0.4 + 0.6 * clamp( audioRolloff, 0.0, 1.0 );
-    float a0 = 0.4 + 0.6 * clamp( audioSubBass, 0.0, 1.0 );
-    float a1 = 0.4 + 0.6 * clamp( audioBass, 0.0, 1.0 );
-    float a2 = ( 0.3 + 0.7 * clamp( audioMid, 0.0, 1.0 ) ) * rolloff;
-    float a3 = ( 0.3 + 0.7 * clamp( audioHigh, 0.0, 1.0 ) ) * rolloff * rolloff;
+    float a0 = 0.4 + 0.6 * clamp( audioBassSlow, 0.0, 1.0 );
+    float a1 = 0.4 + 0.6 * clamp( audioBassSlow, 0.0, 1.0 );
+    float a2 = ( 0.3 + 0.7 * clamp( audioMidSlow, 0.0, 1.0 ) ) * rolloff;
+    float a3 = ( 0.3 + 0.7 * clamp( audioHighSlow, 0.0, 1.0 ) ) * rolloff * rolloff;
     float w0 = a0 * cos( sp * 1.0 * r * 6.2831853 - 0.7 * t ) * cos( 2.0 * th + 0.1 * t );
     float w1 = a1 * cos( sp * 1.2 * r * 6.2831853 - 0.9 * t ) * cos( 3.0 * th - 0.12 * t );
     float w2 = a2 * cos( sp * 1.5 * r * 6.2831853 - 1.2 * t ) * cos( 4.0 * th + 0.14 * t );

@@ -13,7 +13,7 @@
  *
  *  Audio Reactivity (structure, not only light):
  *    audioAdvance    -> the flight (integrated, jump-free)
- *    audioSpread     -> the water flows faster and wilder
+ *    audioAdvance    -> the flight; the water's own fall runs on the scene's clock
  *    audioKick       -> the spray flashes (light)
  *    audioMode       -> the water: cold glacial in minor, warm sunlit in major
  *    audioHigh       -> droplets glint (light)
@@ -39,7 +39,6 @@ uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSpread;    ///< Spectral spread, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioMode;      ///< Mode of the music: 0 minor .. 1 major.
 uniform float audioHigh;      ///< High band level, 0..1.
@@ -241,7 +240,9 @@ void main()
     vec2  cs = vec2( cos( a ), sin( a ) );
     float z = 0.5 / r;
     float travel = 0.3 * sceneTime + 2.5 * audioAdvance;
-    float flow = ( 0.8 + 0.8 * clamp( audioSpread, 0.0, 1.0 ) ) * sceneTime; // the water's own fall
+    // The water's own fall, on the scene's clock alone.  (As (0.8 + 0.8 * spread) * sceneTime its place moved by
+    // the scene's whole time times every change of the spread: the streaks raced or ran backwards, 03.12.2026.)
+    float flow = 1.1 * sceneTime;
     float tw = ( 0.2 + 0.6 * clamp( twistP, 0.0, 1.0 ) ) * sin( 0.02 * sceneTime );
     float wz = z + travel + flow;
     // Angle as a point on the circle (no seam); spiral twist along depth.

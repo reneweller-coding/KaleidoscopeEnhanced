@@ -7,21 +7,23 @@
  * family from the photo, the photo tinting the light.
  *
  * Audio Reactivity (structure, not only light):
- *   audioBass    -> the mirror's waviness (the caustic net tightens and sharpens)
+ *   audioBassSlow -> the mirror's waviness (the caustic net tightens and sharpens)
  *   audioAdvance -> the waves run (integrated) and the mandala turns
  *   audioSwell   -> the light's glow
  *
  * Knobs: foldP (the kaleidoscope's sides), waveP (the waves' base height), hueP.  Distinct from
  * TextureCausticCeiling, which has water and no fold.
 //@params foldP waveP
-//@audio audioBass audioSwell
+//@audio audioBassSlow audioSwell
 //@body
 void main()
 {
     vec2 p = screenP();
     float fh = famHue();
     float sides = floor(5.0 + 4.0 * clamp(foldP, 0.0, 1.0));
-    float amp = (0.5 + 0.5 * clamp(waveP, 0.0, 1.0)) * (0.7 + 0.6 * clamp(audioBass, 0.0, 1.0));
+    // (the slow bass: the waviness places every line of the net, and on the bass level itself the net was redrawn
+    // where the bass came back at a drop -- the bench with the event piece, 03.12.2026)
+    float amp = (0.5 + 0.5 * clamp(waveP, 0.0, 1.0)) * (0.7 + 0.6 * clamp(audioBassSlow, 0.0, 1.0));
     float run = 0.15 * sceneTime + 0.6 * audioAdvance;
     float turn = 0.02 * sceneTime + 0.1 * audioAdvance;
     // the ceiling folded into a kaleidoscope: the point on the mirror below this ceiling point (near the identity)

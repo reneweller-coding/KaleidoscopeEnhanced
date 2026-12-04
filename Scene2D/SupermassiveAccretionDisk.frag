@@ -161,17 +161,26 @@ void main()
     float disk_r = length( disk_coord );
     float disk_a = atan( disk_coord.y, disk_coord.x );
 
-    // Accretion disk keplerian spiral coordinates
-    float disk_spin = ( 8.0 / ( disk_r + 0.4 ) ) * t;
-    float spiral_a = disk_a - disk_spin;
+    // Accretion disk keplerian spiral coordinates.  The disc turns as a whole at the pace of its rim (5); what the
+    // inner rings run ahead of it is drawn in two layers that start over in turn, half a period apart, and
+    // cross-fade.  (Wound by the whole clock the spiral grew finer without end, and every change of the radius
+    // seen at a pixel -- the horizon on the bass, the tilt's slow swing -- turned it by the clock times the change:
+    // a new disc within a frame, minutes into the scene; 03.12.2026.)
+    float om_k = 8.0 / ( disk_r + 0.4 ) - 5.0;
+    float wl0 = fract( t / 3.0 ), wl1 = fract( t / 3.0 + 0.5 );
+    float xf = smoothstep( 0.0, 1.0, abs( 2.0 * wl0 - 1.0 ) ); // 1 where layer 0 starts over: layer 1 alone
+    float spiral_a = disk_a - 5.0 * t - om_k * 3.0 * wl0;
+    float spiral_b = disk_a - 5.0 * t - om_k * 3.0 * wl1 - 1.3;
 
     // Accretion disk temperature & gas density
     float inner_r = rs * 1.8;
     float outer_r = 1.4 * dsk;
     float disk_mask = smoothstep( inner_r, inner_r + 0.08, disk_r ) * smoothstep( outer_r, outer_r - 0.3, disk_r );
 
-    float disk_gas = noise( vec2( spiral_a * 4.0, disk_r * 12.0 - t * 2.0 ) );
-    float disk_gas2 = noise( vec2( spiral_a * 8.0 + t, disk_r * 24.0 ) );
+    float disk_gas = mix( noise( vec2( spiral_a * 4.0, disk_r * 12.0 - t * 2.0 ) ),
+                          noise( vec2( spiral_b * 4.0, disk_r * 12.0 - t * 2.0 ) ), xf );
+    float disk_gas2 = mix( noise( vec2( spiral_a * 8.0 + t, disk_r * 24.0 ) ),
+                           noise( vec2( spiral_b * 8.0 + t, disk_r * 24.0 ) ), xf );
     float gas_density = ( disk_gas * 0.6 + disk_gas2 * 0.4 ) * disk_mask;
 
     // Relativistic Doppler Beaming: Approaching side (left) is blue-shifted & much brighter
@@ -197,7 +206,7 @@ void main()
     vec3 jet_col = vec3( 0.1, 0.7, 1.0 ) * jet_glow * ( 1.0 + audioKick * 1.2 );
 
     // Gravitationally warped photo background
-    vec2 photo_uv = st + ( uv / max( r, 0.01 ) ) * deflection * 0.06 * ( 1.0 + audioBass );
+    vec2 photo_uv = st + ( uv / max( r, 0.01 ) ) * deflection * 0.06 * ( 1.0 + audioBassSlow );
     vec3 photo = img( clamp( photo_uv, 0.0, 1.0 ) );
 
     // Combine black hole visualizer

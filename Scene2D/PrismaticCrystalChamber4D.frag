@@ -149,7 +149,7 @@ void main()
     float glow_acc = 0.0;
 
     // Multi-spectral chromatic raymarch (R, G, B channels slightly refracted)
-    vec3 wavelengths = vec3( 0.97, 1.0, 1.03 ) * ( 1.0 + 0.15 * ( audioCentroid + audioFlux ) * disp );
+    vec3 wavelengths = vec3( 0.97, 1.0, 1.03 ) * ( 1.0 + 0.15 * ( audioCentroid + audioSwell ) * disp );
 
     for ( int c = 0; c < 3; ++c )
     {

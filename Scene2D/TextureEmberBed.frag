@@ -45,6 +45,7 @@ uniform float audioSpread;    ///< Spectral spread, 0..1.
 uniform float audioRoughness; ///< Roughness (dissonance) of the sound, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioMode;      ///< Mode of the music: 0 minor .. 1 major.
+uniform float audioHighSlow;  ///< The high band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float heatP;   ///< Heat knob: overall heat, 0..1.
 uniform float crackP;  ///< Crack knob: crack network, 0..1.
@@ -262,6 +263,8 @@ void main()
     vec2  p = screenP();
     float bass = clamp( audioBass, 0.0, 1.0 );
     float hi = clamp( audioHigh * 1.5, 0.0, 1.0 );
+    // (a slow twin for what places things: rule V7d, 03.12.2026)
+    float hi_s = clamp( audioHighSlow * 1.5, 0.0, 1.0 );
     float rough = clamp( audioRoughness, 0.0, 1.0 );
     vec2  sh = 0.004 * rough * vec2( sin( p.y * 50.0 + sceneTime * 3.0 ), cos( p.x * 45.0 - sceneTime * 2.6 ) );
     vec2  uv = p * 0.8 + 0.5 + vec2( 0.003, -0.002 ) * sceneTime + sh;
@@ -301,10 +304,12 @@ void main()
         vec2  g = p * ( 18.0 + 10.0 * fl ) + vec2( sin( sceneTime * 0.3 + fl ) * 0.5, -sceneTime * ( 1.5 + fl ) );
         vec2  gi = floor( g ), gf = fract( g );
         vec2  gc = 0.3 + 0.4 * hash22( gi + fl );
-        float has = step( 1.0 - 0.1 * clamp( sparksP, 0.0, 1.0 ) - 0.04 * hi, hash21( gi + fl * 7.0 ) );
+        float has = step( 1.0 - 0.1 * clamp( sparksP, 0.0, 1.0 ) - 0.04 * hi_s, hash21( gi + fl * 7.0 ) );
         float life = fract( hash21( gi + 3.0 ) + sceneTime * 0.2 );
         col += vec3( 1.0, 0.6, 0.2 ) * smoothstep( 0.12, 0.0, length( gf - gc ) ) * has * ( 1.0 - life )
-               * ( 0.8 + 1.2 * hi );
+               * smoothstep( 0.0, 0.08, life ) * ( 0.8 + 1.2 * hi ); // (04.12.2026: the phase starts over at full
+                                                                     // strength -- in one frame at every turn; it rises
+                                                                     // over some frames now)
     }
     finish( col );
 }

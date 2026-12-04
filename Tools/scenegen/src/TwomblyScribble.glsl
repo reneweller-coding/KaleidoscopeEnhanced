@@ -50,16 +50,19 @@ void main()
             float R0 = (0.06 + 0.05 * clamp(audioSpread, 0.0, 1.0)) * (0.7 + 0.6 * h);
             float tight = 0.5 + 1.2 * clamp(loopP, 0.0, 1.0);
             float a = R0 / tight;
-            float shift = T * (0.1 + 0.05 * h) + h * 10.0;
-            float t0 = (p.x + shift) / a;
+            // The hand moves on in loops of the line's middle size: its way divided by the loop size on the spread
+            // turned every loop by the way -- tens of loops after some minutes -- times each change of the spread
+            // (03.12.2026).
+            float shiftL = (T * (0.1 + 0.05 * h) + h * 10.0) / (0.085 * (0.7 + 0.6 * h) / tight);
+            float t0 = p.x / a + shiftL;
             float best = 1e3;
             for (int s = -9; s <= 9; ++s) {
                 float t = t0 + float(s) * 0.4;
                 float t2 = t + 0.4;
                 float R1 = R0 * (0.6 + 0.8 * noise2(vec2(t * 0.15, h * 7.0)));
                 float R2 = R0 * (0.6 + 0.8 * noise2(vec2(t2 * 0.15, h * 7.0)));
-                vec2 q = vec2(a * t - R1 * 1.3 * sin(t) - shift, yc + R1 * cos(t) + 0.02 * sin(t * 0.37 + h * 5.0));
-                vec2 q2 = vec2(a * t2 - R2 * 1.3 * sin(t2) - shift, yc + R2 * cos(t2) + 0.02 * sin(t2 * 0.37 + h * 5.0));
+                vec2 q = vec2(a * (t - shiftL) - R1 * 1.3 * sin(t), yc + R1 * cos(t) + 0.02 * sin(t * 0.37 + h * 5.0));
+                vec2 q2 = vec2(a * (t2 - shiftL) - R2 * 1.3 * sin(t2), yc + R2 * cos(t2) + 0.02 * sin(t2 * 0.37 + h * 5.0));
                 best = min(best, sdSeg(p, q, q2));
             }
             float age = 0.5 + 0.5 * sin(T * 0.3 + h * 6.28);

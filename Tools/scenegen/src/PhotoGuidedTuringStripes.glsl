@@ -62,7 +62,11 @@ vec4 stateStep()
     vec2 at = vec2(hash11(slot * 1.3 + 0.1), hash11(slot * 7.1 + 0.4)) * stateRes;
     vec2 d = vec2(ip) - at;
     d -= stateRes * floor(d / stateRes + 0.5);
-    if (mod(stateFrame, 300.0) < 1.0 && clamp(audioHarmChange, 0.0, 1.0) > 0.5 && length(d) < 10.0) { u2 = 0.5; v2 = 0.25; }
+    // (they grow in over the slot's fifth of a second, with a soft rim: set in one step, a disc stood in the
+    // stripes from one frame to the next, 03.12.2026)
+    float seed = 0.01 * smoothstep(0.4, 0.8, clamp(audioHarmChange, 0.0, 1.0)) * smoothstep(10.0, 6.0, length(d));
+    u2 = mix(u2, 0.5, seed);
+    v2 = mix(v2, 0.25, seed);
     return vec4(clamp(u2, 0.0, 1.0), clamp(v2, 0.0, 1.0), 0.0, 1.0);
 }
 

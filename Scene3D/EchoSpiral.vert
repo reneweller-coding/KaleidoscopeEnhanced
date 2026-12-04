@@ -78,7 +78,9 @@ vec3 orbit( float ri, float ph )
     float oa = hash11( ri * 9.1 ) * 6.2831853;
     float ob = hash11( ri * 11.7 ) * 6.2831853;
     vec3  amp = vec3( 11.0, 7.5, 6.0 ) * ( 0.8 + 0.4 * hash11( ri * 13.3 ) )
-                * ( 1.0 + 0.6 * audioDrop ); // drop scatters wide
+                * ( 1.0 + 0.3 * audioSwell ); // the swell widens the orbits
+    // (the swell, not the drop: the drop's pulse stands at full within three frames, and every orbit was 1.6 times
+    // as wide with it -- the whole figure sprang outward; three jumps on the bench with the event piece, 03.12.2026)
     return vec3( sin( ph * fa + oa ) * amp.x,
                  sin( ph * fb + ob ) * amp.y,
                  sin( ph * fc + oa * 0.5 ) * amp.z );
@@ -123,8 +125,8 @@ void main()
     // Colour: each snake its own hue around the key; the head burns white.
     vec3 col = hueRot( vec3( 1.0, 0.35, 0.7 ), audioChromaHue + hash11( ri * 23.7 ) * 2.2 );
     col = mix( vec3( 1.05, 1.0, 0.95 ), col, smoothstep( 0.0, 0.22, t ) );
-    col *= ( 1.0 - t * 0.85 ) // trail fades out
-           * ( 0.9 + 0.5 * audioSwell + 0.8 * audioKick + 1.3 * audioDrop );
+    col *= ( 1.0 - t * 0.85 )                                                 // trail fades out
+           * ( 0.9 + 0.5 * audioSwell + 0.35 * audioKick + 0.5 * audioDrop ); // (the drums at 40 % of the rest)
 
     vCol = vec4( col * 2.4, 1.0 );
     vSide = side;

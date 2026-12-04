@@ -46,6 +46,7 @@ uniform float audioMid;       ///< Mid band level, 0..1.
 uniform float audioHigh;      ///< High band level, 0..1.
 uniform float audioFlux;      ///< Spectral flux (how fast the spectrum changes), 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float braidP;    ///< Braid knob: Majorana braiding frequency & twist, 0.5..2.2.
 uniform float junctionP; ///< Junction knob: nanowire junction cross spacing, 0.5..2.
@@ -139,7 +140,7 @@ void main()
     vec3  phase_color = imgPalette( ( loop_phase + audioPhase ) * 0.159 );
 
     // Photo texture mapping into the topological nanowire junctions
-    vec2 photo_uv = st + vec2( wire_glow1 - wire_glow2, wire_glow3 ) * 0.04 * ( 1.0 + audioKick );
+    vec2 photo_uv = st + vec2( wire_glow1 - wire_glow2, wire_glow3 ) * 0.04 * ( 1.0 + audioBassSlow );
     vec3 photo = img( fract( photo_uv ) );
 
     // Combine visualizer

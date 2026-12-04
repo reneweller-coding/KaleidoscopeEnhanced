@@ -15335,3 +15335,272 @@ declared `phiC` and used `phi_c`: FordCirclesCascade did not compile when it was
   stages that read the spectrum, still unread.
 - The watch has counted nothing yet but two bench runs; what it finds needs evenings of the user's music.
 - The preset formulas' glow knobs follow kick and snare at full; `drumLight` scales them with the envelopes.
+
+## 03.12.2026 (91): the catalogue on the bench with the event piece -- a bench on the wrong clock, inputs that moved at a stop of the music, shapes on fast values followed through the variables, a clock times the music four steps away, and pulses that start at full strength
+
+The run (90) had left for last: every scene with the piece of `Tools/make_event_wav.py`.  It was started three
+times.  The first two taught more about the bench and the host than about the scenes; what they showed of the
+scenes was read strip by strip and from the source, each kind was then searched for in every scene, and two of the
+searches became checks.
+
+**The bench first.**  Four things in `Tools/jump_screen.py` were wrong for this piece, all four invisible with real
+music:
+
+- *The windows stood on the scheduler's clock.*  A scene's window is taken from the scheduler's `FADE` lines, and
+  their time stamp is the sum of the scheduler's frame times -- which the host cuts by 95 % while it holds the
+  picture at a stop of the music (`applyTransportModifiers`).  Real music stops once in a while: a second in a
+  chunk.  The piece stops in every turn of 18.75 s, and at the end of a chunk the windows lay 21 s -- a whole scene
+  -- behind the video.  Of the first 44 findings half belonged to the scene before (AlternatingWedgeKaleido's 28
+  jumps were Aperture's; the strip showed a marble bust).  `holds()` reads the stops from the log and
+  `video_time()` puts a scheduler time on the video's clock (the lag is 0.95 of every stop: within 0.05 s of the
+  app's own `WATCH` lines, which carry the video's time, at 31 fades of 32).
+- *A third of the windows were shorter than the piece's loop.*  The review walk shows a scene for the solo its
+  entry rolled (20 to 90 s) over the music's timing scale, capped at 25 s: 250 of 810 windows ended before the
+  loop had come round.  With `--events` every scene's entry now asks for 150 s, and the chunk's video is 3 %
+  longer.
+- *The hold's ease counted as a jump* where a window began or ended at a stop (three scenes in three chunks at the
+  same second).  `judge()` now knows the holds: a held frame is judged among held ones, and the frames of the ease
+  against the moving picture on their free side -- a picture that slows down never changes more than it did
+  while it moved, a real jump at a stop still does (three more scenes showed one: CalligraphyBrushStrokes,
+  ChromaKaleidoscope, BuildUpPressureChamber).
+- *The photos cross-faded in a second* (3 s asked for, over the timing scale): seven times faster than the fastest
+  fade of a show.  A scene that draws its lines from the photo's brightness raced as it never does.  20 s are asked
+  for now -- eight seconds and more on screen.
+
+Two things were added on the way: `--rejudge` reads a run's kept measures and logs again and writes the rows anew
+(a change of the rules costs seconds, not hours; the strips need the video and stay), and `--uniforms` keeps the
+app's audio uniforms of every frame beside each chunk's log.
+
+**The host.**
+
+- *The photo's cross-fade waits for the loader.*  `updateImageState()` began the fade when the solo was over,
+  whether the loader thread had delivered the next photo or not.  If not, the slot still held the photo that had
+  just faded out: the fade went back to it, and the new photo cut in wherever the fade stood.  A show's solos
+  outlast every load; an export runs at twenty times the wall clock, and with the bench's short photo cycle the
+  loader's 50 ms poll alone is a second of video.  The fade now starts when `m_waitForImageToLoad` is clear -- in
+  the show too, should a photo ever load longer than its solo lasts.
+- *The spectral descriptors hold in silence.*  Centroid, sharpness, flatness, rolloff, spread and roughness
+  describe the spectrum; of silence they describe nothing, and each ran to what its formula gives for an empty
+  spectrum (the centroid to 0 within half a second, the flatness to 1, the others to 0) and back when the music
+  returned.  Hundreds of scenes put a palette's place or a shape on them: at every stop their colours swept
+  (EnneperMinimalSurfaceHyperfold's light fell to a third in four frames -- its palette's place is the centroid;
+  DuffingBasinPhotoMap redrew its basins -- its damping is the rolloff).  `AudioAnalyzer` now lets a descriptor
+  follow its raw value only as far as there is sound: `m_descHold`, the frame's spectral energy against a follower
+  of itself (up within 0.2 s, down over 5 s), free from 30 dB under it and held at 40.  A first attempt on the
+  level of the dB-mapped, smoothed bands failed its own self-test: that level takes a third of a second to fall,
+  and rolloff, spread and roughness, which read the frame's magnitudes, had gone by then (rolloff 0.06 -> 0.82).
+- *Three more slow signals* for what a shape may follow (rule V7d), beside the swell and the three slow bands of
+  (90): `audioSpectrumSlow[32]` (the spectrum over half a second, at most 1.2 a second), for the shapes a scene
+  builds from the bands; `audioDropSlow` (the drop's envelope through two more stages of 0.15 s: an S of half a
+  second, then the pulse's fall), for what a scene stages on the drop.  In the uniform table, the 3D generators'
+  list, the editor, the doc tables; a self-test each.
+- *`KALEIDO_UNIFORM_LOG=<file>`*: every scalar audio uniform the shaders got, one CSV line a frame
+  (`EffectShader::flushUniformLog`; the 72 uploads of `applyAudioFeatures()` go through one helper that keeps the
+  value).  `Tools/uniform_steps.py` reads it: per uniform its range and largest steps, or -- `--at <second>` --
+  what every uniform did in the frames round a jump.  A picture that jumps has either an input that jumped or a
+  formula that turns a smooth input into a jump; the bench sees the picture, this the inputs.
+
+**The generator: the colour family's hue.**  `famHue()` took the hue of the two photos' *mixed* broad colour.
+Where that mix passes the grey between two colours -- green and red, say -- its hue runs through a third of the
+colour circle within a tenth of the fade: ChihulyPersianCeiling went from green to red in five frames.  It now
+takes each photo's hue by itself and goes from the one to the other the short way round the circle at the fade's
+own pace.  398 scenes built again.
+
+**Shapes on fast values, followed through the variables.**  The scan for geometry on fast audio
+(`shake_scan.py`) reads line by line.  It cannot see
+
+    float jolt = sin( z * 0.15 - time * 8.0 ) * audioKick * 2.2;
+    ...
+    pos.y += jolt;
+
+and that is how most of it is written.  Following each function's variables back from `gl_Position` (and a helper
+function's return value into its callers) found 64 statements in 44 vertex, tessellation and geometry stages that
+put a place, a size or a height on the kick, the snare, the hats, the drop or a band level itself -- CrystalMonoliths
+(every monolith two units outward with each kick), OrbitalDrop (the orbits from 61 units to 6 within five frames),
+JellyBody, ModalVibration, Ocean, GlacierTessellation, CubeWave (its blocks at fifteen times their height within
+three frames: 78 frames with a tile that blinked in place), SynthTerrain, PillarHall, SpectralOrb and SpectralTorus.
+All of them are on the slow band of their register, the swell, the eased drop or the slow spectrum now.  Where one
+variable carried the fast value into the shape *and* into the light (TeslaLightningTree: the tree's width and its
+flare on the snare), the shape got a slow twin and the light kept the fast value; a first mechanical pass had put
+such variables themselves on the slow signal and was taken back for nine files.  Fireworks stays: its sparks' size
+is their brightness.  **`Tools/check_hull_audio.py`** is that search as a check, in release_check and CI.
+
+In the fragment stages everything ends in the colour, so "what places a thing" was taken as "what feeds the
+argument of sin, cos, fract, floor, mod, step, a smoothstep's edges, a photo lookup, a noise or a hash".  88
+statements in 63 scenes (those with a state pass and the labs left out) moved the same way, 15 of them through a
+twin: a tunnel's warp on the level, a chamber's width on the sub-bass, a swirl on the bass, the bars of
+SpectrumRadial and StereoSpectrum on the slow spectrum, PixelMelt's and VoronoiShatter's amount on the eased drop.
+That search makes too many false alarms for a gate (a hue through `fract()`); its list of what it left is in
+`.screen/jumps/frag_apply.txt`.
+
+**A growing clock times a level** (`0.05 * audioAdvance * tension`, `( 0.8 + 0.8 * spread ) * sceneTime`) moves by
+the clock times the level's change -- after some minutes of music by radians per hundredth: BuildUpFunnelRelease
+(five jumps where a snare roll raised the tension), WaterfallTunnel, MoodWeatherValley, GearWorks.
+**`Tools/check_phase_products.py`**, in release_check and CI.
+
+**The scenes, by the other kinds.**
+
+- *A count that wraps* (`mod( floor( h ), N )` plus the glide falls from N to 0 in one frame): BesselRingWeave,
+  RotatingPolygonVortex.  Fifteen files use the form; the others cross-fade the pair.
+- *`floor()` of an audio value* (a switch: another picture from one frame to the next): Aperture (fold count),
+  FluidChladniKaleidoResonance, LaserCavityTransverseModes, NewtonBasinPsychedelicSea (mode numbers on the
+  centroid), CosmatiStoneFloor (stones on the swell); a threshold in PrismaticRainbowCloud and a strobe in
+  TimeDilation.
+- *A field replaced in one step of its simulation*: CahnHilliardQuench (the whole field, at a change of harmony),
+  and seeds or noise set at once in PhaseFieldCrystalGrains, PhotoGuidedTuringStripes, SwiftHohenbergMorph.
+- *Only the nearest of several fading layers drawn*: BookPagesTunnel (the page behind stood there at once).
+- *Beats counted on the state pass, drawn with the live phase*: EuclideanRhythmMandala, PolyominoFlow,
+  PolyrhythmLissajousLattice, TempoFieldWarp -- while the host holds the picture the state steps a twentieth as
+  often, and the picture stood a beat back.
+- *A chaotic map on a moving value*: CliffordAttractorSilkRibbons, HenonHeilesEscape.
+- *The eye through walls*: GyroidTriplyPeriodicLabyrinth now flies down one of the gyroid's straight channels
+  (x = 0, y = pi / 2 in its own units: the field is 1 there for every z; the clearance was computed for every knob
+  setting before it was claimed).  FlatTorusUnfold no longer turns all the way round in four dimensions: it
+  passed the projection's pole four times a turn, and eased or not, the frame was another one within a few frames
+  there.  It rocks by 0.26 radians to and fro once a phrase now -- a torus that swells and shrinks; its character
+  changed.
+- *A travelling pulse with `fract()` in its place*: PlasmaVortexGrid and SuperconductorLevitation (the phase sprang
+  back by 20 and 15 radians twice a second -- unseen while a factor of the kick lit the wave for moments only),
+  PhotoTunnel.
+- *The drums' light at several times the rest* on a large area: AnechoicChamberWedges, CrystallineCavernTessellation,
+  CyberRibbonHighway, AbrikosovFluxLatticeVortices, BuildUpPressureChamber, ChromaKaleidoscope, BillboardCity (whose
+  screens also left the frame unfaded at the eye).
+- Singly: AntoineNecklaceZoom (a link dropped at a hundredth of its thickness while still lit),
+  CellophanePolarized (shards switched by a step on the photo's brightness), FingerprintRidgesFromPhoto (the
+  ridges' wave number over 1 : 1.9 on the spread), DarkAmbientTunnel (its vignette on the sub-bass).
+
+One reading was taken back the same hour: `audioSpread` is no fast value -- the conditioner holds it on a second
+and a half.
+
+**Photos cross-faded the wrong way round.**  Aperture and ShadowTheatre mixed `mix( tex1, tex0, 1.0 - interpolation )`:
+while a photo stands alone `interpolation` is 1, and that showed tex1 -- the slot the loader writes the *next*
+photo into.  The picture changed in one frame at every load and at every swap (23 times its neighbourhood on the
+bench).  `Tools/check_photo_fade.py` reads the direction of every `mix()` of the two slots now.
+
+**Look runs.**  The 30 scenes repaired first were measured again on their own (`EvLook1`): 27 without a jump, all of
+them rendering sensibly on contact sheets.  The three left and three more were repaired again and measured
+(`EvLook2`): Aperture, ShadowTheatre and BookPagesTunnel without a jump; BuildUpFunnelRelease still wound its middle
+where a snare roll raised the tension (now only the middle, falling off twice as fast with the radius, a third
+less far); FlatTorusUnfold showed 2.4 s of an empty frame and then the torus in one frame -- not reproducible in
+the editor, read at last in the uniforms of a later run: the frames were empty where the camera looked along the
+torus' axis, and there the march's distance estimate (the conformal factor times 0.8) stepped past the thin sheet
+on every ray (a march on the CPU: 0 % of the frame met at that pose, 87 % with the exact bound -- the largest ball
+round the point inside the image of the three-sphere's ball, `( 1 + r2 ) u / ( 1 + r |u| )`, `u = tan( s / 2 )`,
+which the shader uses now); the Gyroid's straight channel showed a new flicker -- which led to the next kind.
+
+**A clock times the music, four steps away.**  `check_phase_products.py` sees a clock standing in the statement
+itself.  The Gyroid had it through the presets: they bind `scaleP` to the swell, `main()` makes `scale` of it, the
+eye flies at `ro.z = 2.5 t`, and `gyroidSDF()` multiplies the point on the ray by `scale` -- the eye's place moved by
+2.5 t times every change of the swell, and in a third of the frames the view was another one within a frame.  A
+scan that follows the values through variables, helper functions and the presets' formula layer
+(**`Tools/check_clock_music.py`**: grown values and music values per stage, a finding where they meet in a product)
+found 35 more, read one by one:
+
+- *a speed on the music*: BarkhausenDomainNoise, ChloroplastRingStreaming, TextureFriezeBands, TextureTubeBundle,
+  ShearBandLocalisationFronts (and its band count on the spread), IkedaDataStreams (and its lane count),
+  GravitationalWaveInterferometer (the frequency on the swell), HitomezashiStitch, TextureAuroraField,
+  TextureAuroraVolume, InkWater (`swirlP` from the presets), WhiteHoleFountain, BaitBallVortex (and a slow wobble
+  in the pace), PhotoShatter, Tornado, LagrangeTadpoleFlow, CapillaryGravityCrossover and FlexuralIceSheetWaves
+  (a dispersion relation on the spread or the swell);
+- *a growing flight divided by a spacing, a pitch or a size on the music*: TextureCloudInterior, TextureNebulaVolume,
+  TextureCoilSpring, TextureLatticeTunnel, TextureGlideReflection, TextureGlowingIce, ThinSectionPolarized,
+  DarningStitchField, TwomblyScribble, SchillerOverTexture, TenPrintMaze, Tunnel (the beat's zoomed copy divided the
+  scroll by a zoom on the swell);
+- *a flight times a knob on the swell*: GyroidTriplyPeriodicLabyrinth, NonEuclideanOctahedralLabyrinth (`scaleP`),
+  RaymarchTunnel, NoiseSpiral (`twistP`);
+- *a radius seen at a pixel times the clock* (differential rotation): SupermassiveAccretionDisk,
+  TextureAccretionStreams, MeanderChannelPhoto -- these wound their picture finer without end as well, and draw the
+  differential part in two layers that start over in turn now.
+
+The rest of the scan's list -- light, the march's own distance, a cell's hash -- is in
+`Tools/clock_music_baseline.tsv`; the check is red for a finding that is not there.
+
+**Pulses that start at full strength.**  CosmicStringHyperspaceWeb's light packet was `exp( -8 fract( .. ) )` at four a
+second: every vertex of every strand from dark to 2.5 in one frame (113 frames with a blinking tile on the catalogue
+bench); its strands also began at the eye.  The search for a sawtooth of the clock shaped one-sidedly
+(**`Tools/check_sawtooth_pulse.py`**) found 30 more: rain rings (BasilicaCisternColumns, NeonSignAlley,
+RooftopRainTokyo, TitanMethaneRain, WaterStriderDimples, GlowwormCaveThreads, SpectrumStalactiteCave, RainOnWater),
+sparks and embers (BlacksmithSparks, TextureEmberBed, MeshFoundryPour, DesertMilkyWayArch, VolcanoIsland --
+whose bombs were lit by a step on the kick), pulses (CyberGridCity, PhotonicCrystalFiberCore, SciFiHUD,
+WormholeTransit, HyperspaceKaleidoscopicMatrix, GlitchMatrixHypercube, SynthTerrain's bump, CherenkovCascadeShower),
+a lightning stroke (ThunderCloud: over two frames now), glints switched by `floor()` (DendriticSnowCrystal: they
+cross-fade), a flash cut at its cycle's end (SonoluminescenceBubble), a drawing that dimmed when it was finished
+(SpirographGearDraw), a crack web regrown at once (TriboluminescentCrackTrails), a stream that went from its bright
+inner end to the outer one (BlackHole), cells born bright far away (CapillaryFlight).  The accepted rest -- the lamps
+the beat itself strikes, lifecycles that fade elsewhere, a radar sweep -- is in `Tools/sawtooth_baseline.tsv`.
+
+**The bench: shimmer.**  A fine pattern that moves faster than its own grain is a new picture every frame, and no
+measure above sees it -- no frame is more unlike its neighbours than the next one.  The bench takes the change over
+two frames against the change over one now (a new column, `--report --shimmer`): smooth motion stands near 2, a
+picture that decorrelates from frame to frame near 1.  On the kept video of the first look run it put
+PlasmaVortexGrid at 1.01 (220 x 120 grid lines, unfiltered, below the pixel: filtered over the pixel now, their mean
+where the cells grow small), WarpStars at 1.12 and OrbitalDrop at 1.19 (streaks at 60 units a second: half as fast,
+and faded where their loop wraps).  The catalogue run had started before the column existed.
+
+**The rest of the look run of the late repairs** (`EvLate`, 71 scenes): GravitationalWaveInterferometer lit the dark
+half of its fringes -- most of the frame -- to five times its light at every kick (3.5 times the kick: at 40 % of
+the rest now); NonEuclideanOctahedralLabyrinth's sway put the eye into the wall where two rooms touch (the sway is in
+the rooms' units now and shrinks to the opening at the eye's depth).
+
+**The machine.**  At 23:02 the catalogue stopped: from its 19th chunk on the app did not start any more, and at last
+a Python helper failed to start with `STATUS_DLL_INIT_FAILED` (0xC000026B); for some minutes no shell of this
+session could start a process either.  Nothing of the run was lost (each chunk's rows are kept); it went on from
+where it stood at 23:14 under new chunk numbers (200 on).
+
+**What the finished catalogue showed, read and repaired the same night.**  Harmonograph's damping rode the sub-bass
+(the figure's outer windings scale by `exp( -11 damp )`) and its interval weights were sharpened to the 16th power,
+so a change of key moved the weight from one figure to the next within a tenth of a second: the damping and the
+wire's thickness are on the slow low band now, the weights on the fourth power (the figures blend over a quarter of
+the energy).  SpectroCanyon's newest spectrogram rows stood at full height at the eye: a loud row put the ground
+above the camera within a frame (the rows rise as they slide away now).  PaintPourCells, Fleet and ShipFlyby picked
+by a threshold on `hueP`, which the presets bind to the key's hue: a change of key swapped the whole paint set,
+or sent the fleet to the other side, in one frame (blended now; a smooth side).  NoirSearchlights,
+PhraseTideBeach, GravitationalWaveInterferometer, FullereneC60BuckyballCrystalLattice and BioluminescentNebula lit
+large areas with the drop or the kick at several times their light (40 % now), the tide's spray and the rosette's
+ring follow the eased drop, the searchlights swing less far with a change of harmony.  The interferometer's squeeze
+of the whole frame ran at a third of its pace and less than half its depth.  RoseCurveGarden morphed its petal
+number through the fractions between two roses -- the outer branches turned by seven radians in a third of a second
+(the two roses cross-fade now); DeJongNebula's map is chaotic in the parameters the key's hue moved (a third as far);
+KroneckerGoldenStripes put its golden ratio on the harmony, so every stripe's window moved by its growing number
+times the change (fixed now, a bounded sway per stripe); StarNestKaliFlight's exposure probed four rays of a chaotic
+field (eight now, on a gentler curve); LaserCausticLines and Magnetosphere followed the bass and the bands in their
+shapes (the slow ones now); PearlescentFlipFlopPaint's colours went round three times as the swell rose (once);
+HarmonicChangeLightning's bolt keeps a faint trace between strikes and flares to three times, not five.  Every one
+was measured again on the bench: all of them without a jump now but Magnetosphere (one); SpectroCanyon blinks in the
+tiles of 63 frames (its spectrogram walls, at the edge of the frame) and FullereneC60BuckyballCrystalLattice in 22
+(its atoms).
+
+**Tidied on the way.**  Doxygen had collected 50 warnings since the last full release check of 27.11. (member lines
+that declared several variables under one comment, helper functions of generated scenes without a return
+description, a doc block that had slipped between a declaration and its comment): 0 again.  The layout tool
+(`Tools/cgvr_format.py`) put 141 files back into the house layout, layout only (it proves each file's tokens and
+comment words unchanged).  One build after it, the self-test 235 passed, 0 failed.
+
+**Numbers.**  The catalogue `EventsFull2` measured all 2451 scenes with the event piece: 58 with a jump (2.4 %), 3
+stepping, 10 flickering, 5 with a flat frame, 93 with a blinking tile.  It ran from 22:37 to 00:35 (an hour lost to
+the machine's break), on the shaders as they stood when each chunk came -- the repairs of the night were measured
+again afterwards on their own: 71 scenes changed after the run had begun (`EvLate`: 2 with a jump, both repaired),
+then the last six (`EvFinal`: none) and twenty repaired from the finished catalogue (`EvFinal2`, `EvFinal3`).
+For the first catalogue with this piece (`EventsFull_a`, 900 scenes on the old windows and the old engine) the
+share was 5.2 %.  The shaders changed since the last commit were compiled with the driver: 649 files, 0 errors.
+
+**Not done, not covered.**  48 of the catalogue's 69 scenes with a jump, flicker or a flat frame were not repaired
+tonight -- most of them by one or two jumps of five to seven times their neighbourhood, a measure that a picture
+that otherwise stands still crosses easily (AnechoicChamberWedges, AuroraTubeFlight, BakerHorseshoeFold,
+BuildUpPressureChamber, CalligraphyBrushStrokes, CathedralGlass, FiberopticLightLoom, FleetJump,
+ForceDirectedMeshSettle, HaboobDustWall, Halftone, HarmonicRings, HolographicReconstruction, IntervalInterference,
+IsoluminantShimmer, LenLyeScratchDance, LightLeakChoreography, LiquidCrystalBluePhaseLattice, LiquidLightShow,
+MoireTwistedBilayerGraphene, MonsterBuildingCourtyard, NebulaShipyard, NonagonKaleidoRings, OstracodLightTrains,
+PaintCollisionSlowMo, PascalResidueCarpet, PhraseSkyscraper, PrismaticLaserVault, QuantumWalkCones,
+QuaternionFractalHopfLoom, QuaternionicJulia4DFlight, RiemannSphereInfinityFlight, RubatoStretchTunnel,
+SchroederPoleLace, ShelfCloudPrairie, SoapBubbleChainTunnel, SparseConvolutionFoamField, SpectrumFilter,
+SpiralHalftoneLine, SteppedLeaderRace, StippleVoronoiRelax, SuperfluidVortexTangle, TaikoSilhouettes,
+TextureInfiniteRosettes, TextureLanternField, TwistedDiskStack, VolcanicLightningPlume, XYVortexGas).  The 93 scenes
+with a blinking tile were read only at the top of the list: most are many small things that move faster than their
+size from frame to frame (particles, windows, sparks) -- the shimmer column measures that kind, and the catalogue ran
+before it existed.  Magnetosphere keeps one jump: its outer shells light with the treble when the hats come in.
+The colour family's hue (`famHue()`) can still turn by half the circle where the two photos of a fade have opposite
+hues and the fade reaches its middle -- a singularity of any blend on the circle; IsoluminantShimmer swaps its two
+colours there (a cross-fade of the two photos' colours in place of their hues would remove it; not done).
+Differential rotation by the whole clock still winds FerrofluidHexMatrix and KirkwoodGapRings finer over an
+activation.  The engine is built (00:52) but not staged into the live install yet.

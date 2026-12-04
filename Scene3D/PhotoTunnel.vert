@@ -23,11 +23,12 @@ uniform mat4  projM;  ///< Projection matrix.
 uniform float eyeOff; ///< Stereo eye offset (0 in mono).
 uniform float time;   ///< Seconds since this activation, plus a rolled start (see sceneTime).
 
-uniform float audioBass;    ///< Bass band level, 0..1.
-uniform float audioKick;    ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioSwell;   ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                            ///< backwards).
+uniform float audioBass;     ///< Bass band level, 0..1.
+uniform float audioKick;     ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioSwell;    ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioAdvance;  ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+uniform float audioBassSlow; ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
+                             ///< backwards).
 
 out vec2  vUV;   ///< Texture coordinate 0..1 over the screen (from the vertex stage).
 out float vDist; ///< Distance (from the vertex stage).
@@ -43,8 +44,12 @@ void main()
     float ang = u * 6.2831853;
 
     // Kick pressure wave runs away from the camera; bass breathes the tube.
-    float pulse = exp( -abs( z - ( 3.0 + 40.0 * fract( time * 0.4 ) ) ) * 0.10 )
-                  * audioKick;
+    // (On the slow bass, and gone at both ends of its way: on the kick the tube was a tenth narrower within a frame
+    // of every hit, and where fract() wraps the wave stood at the far end in one frame and at the eye in the next --
+    // rule V7d and V7e, 03.12.2026.)
+    float run = fract( time * 0.4 );
+    float pulse = exp( -abs( z - ( 3.0 + 40.0 * run ) ) * 0.10 ) * sin( 3.14159265 * run )
+                  * audioBassSlow;
     float r = 10.0 * ( 1.0 + 0.10 * audioSwell )
               * ( 1.0 - 0.10 * pulse );
 

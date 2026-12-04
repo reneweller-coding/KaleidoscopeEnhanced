@@ -41,6 +41,8 @@ uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioDropSlow;  ///< The drop's envelope with an eased rise (half a second), 0..1: geometry may follow it
+                              ///< (rule V7d).
 
 uniform float slopeP; ///< Slope knob, 0..1.
 uniform float grainP; ///< Grain knob, 0..1.
@@ -172,7 +174,7 @@ void main()
     float slope = 0.8 + 0.5 * clamp( slopeP, 0.0, 1.0 );
     float grain = 30.0 + 40.0 * clamp( grainP, 0.0, 1.0 );
     float build = clamp( audioBuildUp, 0.0, 1.0 );
-    float drop = clamp( audioDrop, 0.0, 1.0 ); // 1 at the drop, decaying
+    float drop = clamp( audioDropSlow, 0.0, 1.0 ); // 1 at the drop, decaying
     float T = sceneTime + sceneAdvance * 0.5;
     vec3  sun_dir = normalize( vec3( -0.6, 0.5, 0.6 ) );
 

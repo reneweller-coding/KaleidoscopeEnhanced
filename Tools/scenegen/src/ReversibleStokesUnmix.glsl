@@ -13,7 +13,7 @@
  *
  * Knobs: turnsP (how many turns at the middle), innerP (the inner cylinder's size), dyeP (how many dye blobs), hueP.
 //@params turnsP innerP dyeP
-//@audio audioSwell audioKick audioPhrasePos audioDrop
+//@audio audioSwell audioKick audioPhrasePos audioDrop audioDropSlow
 //@body
 void main()
 {
@@ -21,7 +21,7 @@ void main()
     float r = length(p), a = atan(p.y, p.x);
     float ri = 0.04 + 0.08 * clamp(innerP, 0.0, 1.0), ro = 1.15;
     float prog = audioPhrasePos;
-    float turns = (1.5 + 4.0 * clamp(turnsP, 0.0, 1.0)) * (1.0 + 0.6 * clamp(audioDrop, 0.0, 1.0));
+    float turns = (1.5 + 4.0 * clamp(turnsP, 0.0, 1.0)) * (1.0 + 0.6 * clamp(audioDropSlow, 0.0, 1.0));
     float phi = 6.2831853 * turns * sin(3.14159265 * prog);     // out and back: zero on the phrase's one
     // the Couette profile: the angular displacement falls off as 1/r^2 from the inner to the outer cylinder
     float w = clamp((1.0 / (r * r) - 1.0 / (ro * ro)) / (1.0 / (ri * ri) - 1.0 / (ro * ro)), 0.0, 1.0);

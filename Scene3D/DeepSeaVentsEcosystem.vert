@@ -33,6 +33,7 @@ uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short 
 uniform float audioPhase;     ///< pre-integrated motion accumulator
 uniform float audioLowMid;    ///< 150-500 Hz harmonic warmth = vent heat
 uniform float audioRoughness; ///< sensory dissonance = plume turbulence
+uniform float audioMidSlow;   ///< The middle band over about a second, 0..1: geometry may follow it (rule V7d).
 
 out vec3  vPos;     ///< Position (from the vertex stage).
 out float vSpecies; ///< Species (from the vertex stage).
@@ -41,12 +42,15 @@ out float vBioGlow; ///< Bio glow (from the vertex stage).
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
+    // (03.12.2026, rule V7d: what reaches a position follows the slow signals -- the low, middle and high band over
+    // a second, the swell, the eased drop --, not the drums' or the bands' own envelopes: on those the shape stood
+    // elsewhere within a frame or two of every hit.  Found by following the variables to gl_Position.)
     vec3 world_p = attrA.xyz;
 
     // The vent's HEAT: harmonic warmth in the low mids drives the convection,
     // billowing the smoker column outward; a thin, hollow mix lets it collapse
     // back toward a narrow thread rising off the chimney.
-    world_p.xz *= 1.0 + 0.35 * clamp( audioLowMid, 0.0, 1.0 );
+    world_p.xz *= 1.0 + 0.35 * clamp( audioMidSlow, 0.0, 1.0 );
 
     // Sensory dissonance shakes the plume into turbulent eddies -- consonant
     // harmony lets the streamers rise in smooth laminar ribbons.  The shimmer

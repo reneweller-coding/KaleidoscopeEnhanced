@@ -156,7 +156,10 @@ void main()
     // speed that falls with the radius (the inner fish turn faster).
     float R = ( 0.6 + 2.2 * pow( h.x, 0.7 ) ) * tight * ( 1.0 + 0.08 * sin( clock * 0.9 + h2.x * 6.28 ) );
     float y = ( h.y - 0.5 ) * 3.6 * tight * ( 1.0 - 0.3 * R / 2.8 );
-    float speed = spin * ( 1.4 / ( 0.5 + R ) );
+    // The pace from the ring's own radius, without the swell's tightening and the slow wobble: the angle is the
+    // clock times the pace, and a pace that moved with them turned every fish by the clock times the change --
+    // whirling to and fro ever faster the longer the scene ran (03.12.2026).
+    float speed = spin * ( 1.4 / ( 0.5 + ( 0.6 + 2.2 * pow( h.x, 0.7 ) ) * 0.85 ) );
     float a = clock * speed + h.z * 6.2831853;
     float tilt_a = 0.45 + 0.25 * sin( clock * 0.2 );
     vec3  ring = vec3( cos( a ) * R, y, sin( a ) * R );

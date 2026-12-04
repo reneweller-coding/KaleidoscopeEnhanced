@@ -22,7 +22,9 @@ void main()
     float e = length(vec2(luma(imgLod(uv + vec2(0.01, 0.0), 1.5)) - luma(imgLod(uv - vec2(0.01, 0.0), 1.5)),
                           luma(imgLod(uv + vec2(0.0, 0.01), 1.5)) - luma(imgLod(uv - vec2(0.0, 0.01), 1.5)))) * 8.0;
     float Ls = (0.09 + 0.12 * clamp(audioSpread, 0.0, 1.0)) * (1.0 - 0.5 * clamp(e, 0.0, 1.0));
-    float off = hash11(row * 3.7) * Ls + t * (0.2 + 0.3 * hash11(row * 7.1)) * 0.2;
+    // The rows drift in stitches, not in screen units: the stitch at a place is the same whatever their length.
+    // (Drifting by the clock in screen units and cut into stitches of a length on the spread, the music set the pace of a clock that only grows, so every change of it moved the picture by the clock times the change -- a whole new picture within a frame minutes into the scene (03.12.2026).)
+    float off = (hash11(row * 3.7) + t * (0.2 + 0.3 * hash11(row * 7.1)) * 0.2 / 0.15) * Ls;
     float x = p.x + off;
     float id = floor(x / Ls);
     float fx = fract(x / Ls) - 0.5;

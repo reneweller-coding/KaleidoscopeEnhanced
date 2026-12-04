@@ -47,7 +47,10 @@ void main()
     if (statePass == 1) { fragColor = stateStep(); return; }
     vec2 p = screenP();
     vec4 b = texelFetch(texState, ivec2(0, 0), 0);
-    float beats = b.r + clamp(audioBeatPhase, 0.0, 1.0);
+    // The count and the phase it was taken with, both from the state: while the host holds the picture at a stop
+    // of the music the state steps a twentieth as often, and with the live phase the picture stood a beat
+    // back from the phase's wrap to the next step (03.12.2026).
+    float beats = b.r + clamp(b.g, 0.0, 1.0);
     float dens = texelFetch(texState, ivec2(1, 0), 0).r;
     float S = 0.55 + 0.25 * clamp(sizeP, 0.0, 1.0);
     // a hexagonal field of mandalas

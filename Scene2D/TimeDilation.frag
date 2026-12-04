@@ -11,7 +11,8 @@
  *  stretches forever. Audio kicks violently distort the space-time fabric.
  *
  *    audioAdvance -> descent speed into the gravity well
- *    audioKick    -> violent space-time tearing/glitches
+ *    audioKick    -> the torn sectors' colours turn (light)
+ *    audioSwell   -> the torn sectors are pulled outwards
  *    audioSwell   -> blinding brightness of the infinitely accelerated outer universe
  *    audioChromaHue-> palette offset for the relativistic shifting
  *
@@ -184,22 +185,16 @@ void main()
     vec3 hole_color = vec3( 0.0 );                                 // Absolute nothingness
     vec3 universe_color = imgPalette( 0.8 + audioCentroid * 0.1 ); // Blueshifted outer universe
 
-    // 1. Space-time tearing / Glitches on Kick
-    // Violent radial tearing
-    float tear = 0.0;
-    if ( audioKick > 0.1 )
-    {
-        float tear_noise = mix( fbm( vec3( angle * 10.0, sceneTime * 20.0, 0.0 ) ),
-                                fbm( vec3( ( angle - 6.2831853 ) * 10.0, sceneTime * 20.0, 0.0 ) ),
-                                seamW( angle ) );
-        if ( tear_noise > 0.7 )
-        {
-            // Offset UV radially
-            uv *= 1.0 + audioSwell * 0.08 * wp;
-            dist = length( uv );
-            tear = 1.0;
-        }
-    }
+    // 1. Space-time tearing: sectors of the picture are pulled outwards with the swell, and the kick turns their
+    // colours.  (Until 03.12.2026 a switch: on while the kick stood above a tenth, in sectors a noise re-drew twenty
+    // times a second -- a strobe of doubled, channel-swapped light, and the sectors' picture jumping with it.  Now
+    // the sectors drift, their edge is soft, and the kick brings the colour in as an amount.)
+    float tear_noise = mix( fbm( vec3( angle * 10.0, sceneTime * 1.5, 0.0 ) ),
+                            fbm( vec3( ( angle - 6.2831853 ) * 10.0, sceneTime * 1.5, 0.0 ) ), seamW( angle ) );
+    float sector = smoothstep( 0.6, 0.8, tear_noise );
+    uv *= 1.0 + sector * audioSwell * 0.08 * wp; // offset UV radially
+    dist = length( uv );
+    float tear = sector * smoothstep( 0.1, 0.5, audioKick );
 
     // The Event Horizon (stretched by our descent)
     // As we fall, the dark circle of the BH covers more of our vision
@@ -266,11 +261,8 @@ void main()
     float edge_glare = exp( -abs( dist - horizon_rad ) * 40.0 ) * wp;
     col += universe_color * edge_glare * ( 0.5 + audioSwell );
 
-    // Add violent glitch color shifts
-    if ( tear > 0.0 )
-    {
-        col = col.gbr * 2.0;
-    }
+    // The torn sectors' colours turn with the kick
+    col = mix( col, col.gbr * 1.4, tear );
 
     if ( hue > 0.001 )
         col = hueRot( col, 0.2 * sin( hue ) );

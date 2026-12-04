@@ -17,7 +17,7 @@
  *    audioPhase      -> the corona turns slowly (integrated)
  *    audioAdvance    -> the folds travel along the curtains (integrated)
  *    audioSpread     -> how many curtains (wide spectrum = more, finer)
- *    audioRoughness  -> the curtains ripple faster and finer
+ *    audioRoughness  -> the rays shift along the curtains (bounded)
  *    audioMode       -> the colours: classic green in minor, pinks and violets in major (slow blend)
  *    audioSwell      -> brightness of the aurora (slow)
  *    audioHigh       -> the rays flicker at their lower edges (light)
@@ -255,7 +255,9 @@ void main()
         // Rays: fine streaks radiating from the zenith.
         float rf = 60.0 + 120.0 * clamp( rayP, 0.0, 1.0 );
         // Irregular rays: noise around the circle at a fine scale, shifting with the flow.
-        float rn = noise2( dir * rf * 0.1 + vec2( fk * 5.0, flow * ( 0.8 + 1.5 * rough ) ) ) * 0.65
+        // (The roughness was a factor of the rays' pace: the flow times its change moved every ray at once,
+        // 03.12.2026.  It shifts them by a bounded amount now.)
+        float rn = noise2( dir * rf * 0.1 + vec2( fk * 5.0, flow * 1.55 + 0.8 * rough ) ) * 0.65
                    + noise2( dir * rf * 0.3 + vec2( fk, flow * 2.0 ) ) * 0.35;
         float rays = smoothstep( 0.35, 0.85, rn );
         rays = mix( rays, 1.0, smoothstep( 0.02, 0.0, abs( d ) ) * 0.5 );

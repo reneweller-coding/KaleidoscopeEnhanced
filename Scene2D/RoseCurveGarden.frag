@@ -105,19 +105,6 @@ vec2 mirrorUV( vec2 uv )
 {
     return 1.0 - abs( fract( uv * 0.5 ) * 2.0 - 1.0 );
 }
-/**  The photo at a mip level: lod 0 is full detail, ~4 a soft field, ~7 broad masses.
- *
- * @param uv   Coordinate in the photo (mirror-repeated outside 0..1). (in)
- * @param lod  Mip level of the photo (0 = full detail). (in)
- *
- * @return
- *   The cross-faded photo colour (RGB).
- **/
-vec3 imgLod( vec2 uv, float lod )
-{
-    uv = mirrorUV( uv );
-    return ( interpolation * textureLod( tex0, uv, lod ) + ( 1.0 - interpolation ) * textureLod( tex1, uv, lod ) ).rgb;
-}
 /**  Luminance of a colour (Rec. 601 weights).
  *
  * @param c  The colour. (in)
@@ -190,22 +177,42 @@ void finish( vec3 col )
 
 
 // ---- the scene's colour family ----
+/**  The hue one photo gives the family: that of its broad colour, or the hue knob where that colour is grey.
+ *
+ * @param b  The photo's broad colour. (in)
+ *
+ * @return
+ *   The hue as an angle (radians).
+ **/
+float famAngle( vec3 b )
+{
+    float k = smoothstep( 0.06, 0.22, satOf( b ) );
+    vec2  v = mix( vec2( cos( hueP ), sin( hueP ) ),
+                   vec2( cos( 6.2831853 * hueOf( b ) ), sin( 6.2831853 * hueOf( b ) ) ), k );
+    return atan( v.y, v.x );
+}
+
 /**  The hue the scene is built on: the photo's broad colour at a slowly wandering place; where the photo is grey, the
  * hue knob.
  *
  * @return
  *   The hue in turns, 0..1.
  *
- * It glides with the photos' cross-fade and never jumps.
+ * While the photos cross-fade it goes from the one photo's hue to the other's the short way round the colour circle, at
+ * the fade's own pace.
+ *
+ * Until 03.12.2026 it was the hue of the two photos' mixed colour.  Where that mix passes the grey between two
+ * colours -- green and red, say -- its hue runs through a third of the circle within a tenth of the fade:
+ * ChihulyPersianCeiling went from green to red in five frames on the bench with the event piece (fades of a second).
  **/
 float famHue()
 {
-    vec3 b = imgLod(
-        vec2( 0.5 ) + 0.28 * vec2( cos( 0.009 * sceneTime + 0.013 * audioAdvance ), sin( 0.007 * sceneTime ) ), 7.0 );
-    float k = smoothstep( 0.06, 0.22, satOf( b ) );
-    vec2  v = mix( vec2( cos( hueP ), sin( hueP ) ),
-                   vec2( cos( 6.2831853 * hueOf( b ) ), sin( 6.2831853 * hueOf( b ) ) ), k );
-    return fract( atan( v.y, v.x ) / 6.2831853 + 1.0 );
+    vec2  at = mirrorUV( vec2( 0.5 )
+                         + 0.28 * vec2( cos( 0.009 * sceneTime + 0.013 * audioAdvance ), sin( 0.007 * sceneTime ) ) );
+    float a0 = famAngle( textureLod( tex0, at, 7.0 ).rgb ), a1 = famAngle( textureLod( tex1, at, 7.0 ).rgb );
+    float d = a1 - a0;
+    d -= 6.2831853 * floor( d / 6.2831853 + 0.5 );
+    return fract( ( a0 + ( 1.0 - interpolation ) * d ) / 6.2831853 + 1.0 );
 }
 
 /**  A colour of the family: t walks the neighbouring hues (a tenth of the circle around the base), at a fixed
@@ -289,7 +296,10 @@ void main()
     float lw = 0.0018 + 0.0018 * clamp( lineP, 0.0, 1.0 );
     float h = max( audioHarmAdvance, 0.0 );
     float hk = floor( h ), hm = smoothstep( 0.15, 0.85, h - hk );
-    float k = mix( roseK( hk ), roseK( hk + 1.0 ), hm );
+    // The two roses cross-fade; the petal number is not morphed.  Between two fractions the curve's fourteen
+    // branches turn by k pi j: a change of k by a sixth turned the outer ones by seven radians within the third of a
+    // second a change of harmony takes -- the garden flickered (eight frames on the catalogue bench, 04.12.2026).
+    float k0 = roseK( hk ), k1 = roseK( float( int( hk ) + 1 ) );
     float turn = 0.02 * sceneTime + 0.08 * audioAdvance;
     float glow = 0.6 + 0.6 * clamp( audioSwell, 0.0, 1.0 );
     // the mirrored cells: every other cell is flipped, so the roses meet without seams
@@ -300,18 +310,23 @@ void main()
     float R = 0.47 * S;
     float r = length( q ) / R;
     float th = atan( q.y, q.x ) + turn;
-    float best = 9.0;
-    for ( int j = 0; j < 14; ++j )
+    float line = 0.0;
+    for ( int m = 0; m < 2; ++m )
     {
-        float fj = float( j );
-        float rr = cos( k * ( th + 3.14159265 * fj ) ) * ( mod( fj, 2.0 ) < 0.5 ? 1.0 : -1.0 );
-        if ( rr < 0.0 )
-            continue; // that branch lies on the other side
-        best = min( best, abs( r - rr ) );
+        float k = m == 0 ? k0 : k1;
+        float best = 9.0;
+        for ( int j = 0; j < 14; ++j )
+        {
+            float fj = float( j );
+            float rr = cos( k * ( th + 3.14159265 * fj ) ) * ( mod( fj, 2.0 ) < 0.5 ? 1.0 : -1.0 );
+            if ( rr < 0.0 )
+                continue; // that branch lies on the other side
+            best = min( best, abs( r - rr ) );
+        }
+        float d = best * R;
+        line += ( m == 0 ? 1.0 - hm : hm ) * ( exp( -pow( d / lw, 2.0 ) ) + 0.2 * exp( -d / ( 6.0 * lw ) ) );
     }
-    float d = best * R;
-    float line = exp( -pow( d / lw, 2.0 ) ) + 0.2 * exp( -d / ( 6.0 * lw ) );
-    vec3  col = famCol( fh, 0.45 ) * 0.02
-                + famLight( fh, 0.3 + 0.4 * r, 0.5 ) * line * glow * smoothstep( 1.05, 0.95, r );
+    vec3 col = famCol( fh, 0.45 ) * 0.02
+               + famLight( fh, 0.3 + 0.4 * r, 0.5 ) * line * glow * smoothstep( 1.05, 0.95, r );
     finish( famExpose( col, 2.00, 0.90, 0.00, fh ) );
 }

@@ -178,7 +178,8 @@ void main()
                * ( 0.3 + 0.9 * e + 0.8 * onset );
         // Splash rings on the pool surface where the drop lands.
         float ring = exp( -abs( length( vec2( ( p.x - x ) * 1.0, ( p.y - pool_y ) * 4.0 ) ) - ph * 0.12 ) * 60.0 )
-                     * ( 1.0 - ph ) * step( 0.85, ph + 0.15 ) * in_pool;
+                     * ( 1.0 - ph ) * smoothstep( 0.7, 0.78, ph ) * in_pool; // (a step at 0.7 until 04.12.2026: the
+                                                                             // ring in one frame)
         col += vec3( 0.6, 0.75, 0.9 ) * ring * 0.25 * ( 0.3 + e );
     }
     // The pool: darker, bluer, the reflection dimmed.

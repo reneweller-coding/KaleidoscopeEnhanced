@@ -41,5 +41,5 @@ void main()
     col += edge * vCol.rgb * 1.5;
     col += core * vec3( 1.0, 1.0, 1.0 ) * 1.8;
 
-    fragColor = vec4( col, 1.0 );
+    fragColor = vec4( col * vCol.a, 1.0 ); // vCol.a: the fade near the eye (vertex stage)
 }

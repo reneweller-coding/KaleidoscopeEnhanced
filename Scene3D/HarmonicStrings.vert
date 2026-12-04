@@ -22,7 +22,9 @@ uniform mat4  projM;  ///< Projection matrix.
 uniform float eyeOff; ///< Stereo eye offset (0 in mono).
 uniform float time;   ///< Seconds since this activation, plus a rolled start (see sceneTime).
 
-uniform float     audioSpectrum[32]; ///< Spectrum bands, 0..1.
+uniform float audioSpectrum[32];     ///< Spectrum bands, 0..1.
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (rule
+                                     ///< V7d).
 uniform float     audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
 uniform float     audioChromaHue;    ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform sampler2D tex0;              ///< The current photo.
@@ -95,6 +97,7 @@ void main()
 
     int   band = int( mod( si * 1.6, 32.0 ) );
     float lvl = audioSpectrum[band];
+    float lvl_s = audioSpectrumSlow[band]; // the string's swing follows the slow band, its light the fast one
 
     // Strings fan gently through depth, low strings in front.
     float x = ( t - 0.5 ) * 60.0;
@@ -107,7 +110,7 @@ void main()
     float freq = 1.4 + mode * 0.5;
     float a = sin( t * 3.14159265 * mode )
               * cos( time * freq + r1 * 6.2831853 )
-              * ( 0.25 + 3.6 * lvl ) * ( 0.7 + 0.6 * audioSwell );
+              * ( 0.25 + 3.6 * lvl_s ) * ( 0.7 + 0.6 * audioSwell );
     y += a + sd * 0.32; // sd = string thickness
 
     vec3 vp = vec3( x, y, z );

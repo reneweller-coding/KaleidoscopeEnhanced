@@ -49,6 +49,7 @@ uniform float beamP;          ///< Beam knob: relativistic lighthouse beam inten
 uniform float fieldP;         ///< Field knob: dipole magnetic field line density, 0.5..1.8.
 uniform float hueP;           ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 /**  The photo at a coordinate: the cross-fade of tex0 and tex1.
  *
@@ -156,7 +157,7 @@ void main()
     vec3  core_col = vec3( 1.0, 1.0, 1.0 ) * core_glow;
 
     // Warped background photo
-    vec2 photo_uv = st + normalize( uv ) * ( 0.04 / ( r + 0.1 ) ) * ( 1.0 + audioSubBass );
+    vec2 photo_uv = st + normalize( uv ) * ( 0.04 / ( r + 0.1 ) ) * ( 1.0 + audioBassSlow );
     vec3 photo = img( clamp( photo_uv, 0.0, 1.0 ) );
 
     // Combine pulsar visualizer

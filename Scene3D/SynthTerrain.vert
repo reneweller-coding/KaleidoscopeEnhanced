@@ -22,13 +22,15 @@ uniform mat4  projM;  ///< Projection matrix.
 uniform float eyeOff; ///< Stereo eye offset (0 in mono).
 uniform float time;   ///< Seconds since this activation, plus a rolled start (see sceneTime).
 
-uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                 ///< backwards).
-uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
-uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioDrop;         ///< Drop envelope: high after a detected drop, decaying.
-uniform float audioBeatPhase;    ///< Position within the current beat, 0..1.
+uniform float audioAdvance;          ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                     ///< backwards).
+uniform float audioSpectrum[32];     ///< Spectrum bands, 0..1.
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (rule
+                                     ///< V7d).
+uniform float audioSwell;            ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioKick;             ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioDrop;             ///< Drop envelope: high after a detected drop, decaying.
+uniform float audioBeatPhase;        ///< Position within the current beat, 0..1.
 
 out vec3  vWorld; ///< x, z_abs, height (for the fragment grid lines)
 out float vDist;  ///< Distance (from the vertex stage).
@@ -51,7 +53,7 @@ void main()
     float base = pow( abs( x ) / 90.0, 1.6 ) * 40.0;
     float wave = 0.55 + 0.45 * sin( z_abs * 0.028 + x * 0.04 ) * sin( z_abs * 0.013 - x * 0.027 );
     int   band = int( clamp( abs( x ) / 90.0 * 31.0, 0.0, 31.0 ) );
-    float h = base * wave * ( 1.0 + 0.9 * audioSpectrum[band] )
+    float h = base * wave * ( 1.0 + 0.9 * audioSpectrumSlow[band] )
               * ( 1.0 + 0.15 * audioSwell );
     // Mid-frequency relief: smooth extra detail so the ridges stop
     // reading as bare low-poly facets (no aliasing micro-noise).
@@ -62,8 +64,11 @@ void main()
     // toward the camera; a DROP ruptures the whole terrain upward once.
     float qz = fract( z_abs * 0.012 - audioBeatPhase );
     // (03.12.2026: the frame follows the slow swell, V7d)
-    h += 3.5 * audioSwell * exp( -qz * 9.0 ) * ( 0.3 + 0.7 * abs( sin( x * 0.15 ) ) );
-    h += 6.0 * audioDrop * exp( -abs( x ) * 0.04 ) * sin( z_abs * 0.10 );
+    h += 3.5 * audioSwell * exp( -qz * 9.0 ) * smoothstep( 0.0, 0.1, qz )
+         * ( 0.3 + 0.7 * abs( sin( x * 0.15 ) ) ); // (04.12.2026: the phase starts over at full strength -- in one
+                                                   // frame at every turn; it rises over some frames now)
+    // (the swell, not the drop: its pulse stands at full within three frames, and the ground rose six units with it)
+    h += 2.0 * audioSwell * exp( -abs( x ) * 0.04 ) * sin( z_abs * 0.10 );
 
     // CAMERA: banking low-level flight — swings across the valley and rolls
     // into the turns instead of gliding straight down the middle.

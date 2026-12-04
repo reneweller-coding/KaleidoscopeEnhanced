@@ -128,7 +128,8 @@ float boltEnv( float b )
     // Between full strikes, a faint "leader" keeps flickering inside the
     // cloud so the storm never goes fully dark.
     float leader = 0.10 + 0.08 * sin( time * ( 5.0 + hash11( b * 9.1 ) * 4.0 ) + b * 2.7 );
-    return max( exp( -cyc * 14.0 ), leader );
+    return max( exp( -cyc * 14.0 ) * smoothstep( 0.0, 0.012, cyc ), leader ); // (the stroke rises over some frames: in
+                                                                              // one, 04.12.2026)
 }
 
 /**  Bolt b's jagged column: position at height h (0 top .. 1 ground).

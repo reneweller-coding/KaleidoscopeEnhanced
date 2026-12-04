@@ -96,8 +96,9 @@ void main()
         world = vent + normalize( vent + vec3( 0.0, 0.0, -0.4 ) ) * d * ( 4.0 + 3.0 * r4 )
                 + ( vec3( r4, fract( r2 * 7.0 ), r3 ) - 0.5 ) * d * 2.0;
         col = vec3( 0.7, 0.85, 1.0 );
-        glow = ( 0.10 + 1.4 * audioKick + 2.0 * audioDrop )
-               * ( 1.0 - d ) * 1.2;
+        glow = ( 0.10 + 1.4 * audioKick + 2.0 * audioDrop ) * ( 1.0 - d ) * smoothstep( 0.0, 0.08, d )
+               * 1.2; // (04.12.2026: the phase starts over at full strength -- in one frame at every turn; it rises
+                      // over some frames now)
     }
     else if ( r1 < 0.80 )
     {

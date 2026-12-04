@@ -90,12 +90,15 @@ void main()
         float       z_near = 1.28 * L / clamp( app, 0.5, 1.0 ) + 6.0;
         float       s_in = -K * z_near / ( cphi - K * sphi ), s_out = K * z_near / ( cphi + K * sphi );
         float       s = mix( s_in, s_out, sceneProgress );
-        float       side = ( hueP > 3.14159 ) ? -1.0 : 1.0; // which way, per activation
-        float       z = z_near - s * sphi;
-        float       x = s * cphi * side;
+        // (hueP follows the key's hue in the presets -- chromaHue + a seed --, so a threshold on it flipped the course
+        // to the other side in one frame wherever a change of key carried it across pi: a step on an audio value, found
+        // in the source on 04.12.2026.  The side is a smooth function of it now; a change of key swings it over.)
+        float side = clamp( 2.0 * cos( hueP ), -1.0, 1.0 ); // which way, per activation
+        float z = z_near - s * sphi;
+        float x = s * cphi * side;
 
         // Heading: the nose (+X) along the course (cos phi, 0, -sin phi), mirrored for the other side.
-        float yaw = ( side > 0.0 ) ? phi : 3.14159265 - phi;
+        float yaw = mix( 3.14159265 - phi, phi, 0.5 + 0.5 * side );
         float cy = cos( yaw ), sy = sin( yaw );
         mat3  yaw_m = mat3( cy, 0.0, -sy, 0.0, 1.0, 0.0, sy, 0.0, cy );
         // A held bank and a touch of nose-up pitch, for a three-quarter view of the hull: ships on a straight run

@@ -242,7 +242,7 @@ public:
      * @param lits  The literals (from pickLiterals()), in source order. (in)
      *
      * @return
-     *   The rewritten source: the uniform declared after the #version line, each literal c as (c*(1.0+kmodC_[i])).
+     *   The rewritten source: the uniform declared after the version line, each literal c as (c*(1.0+kmodC_[i])).
      *   The source unchanged when @p lits is empty.
      **/
     std::string rewrite( const std::vector<Literal> &lits ) const
@@ -1080,6 +1080,7 @@ private:
      * @param names    The names. (in)
      * @param bounded  A clock: its taint stops at bounded calls. (in)
      * @param local    Only what surely carries it (see spreadAll()). (in)
+     * @param stepped  A coordinate whose taint stops at a step (floor, int ...): a cell's number. (in)
      *
      * @return
      *   The spread taint.
@@ -1187,8 +1188,10 @@ private:
     /**  True if the token at @p i is an operand of a comparison, an argument of a step-like call, an array index, or
      * inside a for/while header.
      *
-     * @param i    The token. (in)
-     * @param src  The taint of the value being judged. (in)
+     * @param i       The token. (in)
+     * @param src     The taint of the value being judged. (in)
+     * @param region  The value is a whole region's (regionValue()): a comparison switches it even where the
+     *                operands vary from pixel to pixel. (in)
      *
      * @return
      *   True for a discrete use.
