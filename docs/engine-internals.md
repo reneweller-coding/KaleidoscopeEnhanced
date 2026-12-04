@@ -15877,3 +15877,16 @@ times the median (TunnelPlain).  The overlay bench keeps each overlay's measures
 **A rule from it.**  A uniform the host writes for every shader must not carry the name of a preset knob: the knob's
 roll is uploaded first and silently lost.  `sides` in nine presets' entries has been without effect since the audio
 value was introduced.
+
+**ChainSlice3D's planes off the lattice** (after the commit).  The lab's remaining jumps -- the frame at half its
+light in one frame, about every six seconds, with no step in any input -- were geometry: five of its seven gazes put
+the cutting plane exactly into a lattice plane of the world ((0,0,1), (1,0,0), (1,1,0), (0,1,1), (1,1,1)), so the
+plane left a layer of the lattice everywhere at once and every cut face of the frame was gone in the same frame.
+Each gaze is tilted by about a tenth of a radian now (`sliceAxis()` in Tools/scenegen/make_chainslice3d.py); a
+layer's end runs across the frame as a front.  All 59 runs of the lab on the bench with the event piece: no jump, no
+flicker, no flat frame, no tile (before: run 29 ten jumps, then four runs with one to three, up to 17.9 times).
+`Tools/shadercheck.py` compiles the 3D labs' geometry passes with their SPEC_* defines set (four variants each,
+written beside the pass for the length of the check): alone they cannot compile, and every run that touched a lab had
+reported two errors that were none.  Not found: ChainLab2D's runs 69 and 70 blink in a tile (47 and 48 frames) -- a
+strongly magnified region of the photo whose content races; the two A classes of those runs (tSqrtSheet,
+tGammaPoles) are smooth in time themselves.

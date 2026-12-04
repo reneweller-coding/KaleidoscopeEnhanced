@@ -1774,18 +1774,18 @@ vec3 sliceAxis( float k, float time )
 {
     float i = mod( k, 7.0 );
     if ( i > 5.5 )
-        return normalize( vec3( 1.0, 1.0, 1.0 ) );
+        return normalize( vec3( 1.0, 0.87, 1.14 ) );
     if ( i > 4.5 )
         return normalize( vec3( sin( 0.013 * time ), cos( 0.013 * time ), 0.35 ) );
     if ( i > 3.5 )
-        return normalize( vec3( 0.0, 1.0, 1.0 ) );
+        return normalize( vec3( 0.12, 1.0, 0.86 ) );
     if ( i > 2.5 )
-        return vec3( 1.0, 0.0, 0.0 );
+        return normalize( vec3( 1.0, 0.11, 0.16 ) );
     if ( i > 1.5 )
-        return normalize( vec3( 1.0, 1.0, 0.0 ) );
+        return normalize( vec3( 1.0, 0.87, 0.13 ) );
     if ( i > 0.5 )
         return normalize( vec3( 0.3, 0.2, 1.0 ) );
-    return vec3( 0.0, 0.0, 1.0 );
+    return normalize( vec3( 0.14, 0.09, 1.0 ) );
 }
 /**  The slice plane's frame per gaze: its normal and two in-plane axes.
  *

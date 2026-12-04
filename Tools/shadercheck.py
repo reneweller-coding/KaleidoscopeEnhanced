@@ -394,14 +394,35 @@ def cold_compile_check(paths):
                                "parallel compile freeze on the first fade-in; split the lab or drop weak classes"))
     return warns
 
+# passes that compile only with their SPEC_* defines set (compile_check())
+SPEC_PASS = re.compile(r"Engine/ChainPass/Geom_Chain\w+\.frag$")
+
 def compile_check(paths):
     """Compile every file with the real driver.  Returns (errors, warnings)."""
     if not os.path.exists(EDITOR):
         return [], [("PresetEditor", "not built -- real GLSL compile check skipped "
                                      "(build PresetEditor/PresetEditor.vcxproj, Release x64)")]
+    import io
     import tempfile
+    # The 3D chain labs' geometry passes take their world classes as #if constants the app sets (SPEC_SP0/1, SPEC_CO0/1,
+    # SPEC_BO0/1): alone they do not compile.  Four variants of each stand in for them, written beside the pass for the
+    # length of the check (04.12.2026; until then every run that touched a lab reported two errors that were none).
+    def rel(p):
+        return os.path.relpath(p, ROOT).replace("\\", "/")
+
+    spec = [p for p in paths if SPEC_PASS.search(rel(p))]
+    paths = [p for p in paths if not SPEC_PASS.search(rel(p))]
+    variants = {}
+    for p in spec:
+        src = io.open(p, encoding="utf-8").read()
+        at = src.index("\n", src.index("#version")) + 1
+        for v in range(4):
+            defs = "".join("#define SPEC_%s%d %d\n" % (k, j, v) for k in ("SP", "CO", "BO") for j in (0, 1))
+            vp = os.path.join(os.path.dirname(os.path.abspath(p)), "_spec%d_%s" % (v, os.path.basename(p)))
+            io.open(vp, "w", encoding="utf-8").write(src[:at] + defs + src[at:])
+            variants[rel(vp)] = rel(p)
     with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as lf:
-        lf.write("\n".join(os.path.relpath(p, ROOT).replace("\\", "/") for p in paths))
+        lf.write("\n".join([rel(p) for p in paths] + sorted(variants)))
         listfile = lf.name
     try:
         r = subprocess.run([EDITOR, "--compile", "@" + listfile], cwd=ROOT,
@@ -410,13 +431,15 @@ def compile_check(paths):
         return [], [("PresetEditor", "compile check timed out")]
     finally:
         os.remove(listfile)
+        for vp in variants:
+            os.remove(os.path.join(ROOT, vp))
     out = (r.stderr or "") + (r.stdout or "")
     if "COMPILE:" not in out:
         return [], [("PresetEditor", "compile check did not run: " + out.strip()[-300:])]
     errors = []
     for m in re.finditer(r"^COMPILE FAIL (\S+)\n((?:  .*\n?)*)", out, re.M):
         log = " | ".join(l.strip() for l in m.group(2).splitlines() if l.strip())
-        errors.append((m.group(1), "[C1] does not compile: " + (log or "no driver log")))
+        errors.append((variants.get(m.group(1), m.group(1)), "[C1] does not compile: " + (log or "no driver log")))
     return errors, []
 
 def main():

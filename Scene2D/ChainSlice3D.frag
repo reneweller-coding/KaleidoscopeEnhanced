@@ -8625,23 +8625,29 @@ float sliceZoom( int kc )
  *
  * @return
  *   The slice plane's normal (unit length).
+ *
+ * No gaze lies exactly in a lattice plane of the world: each is tilted by about a tenth of a radian off its axis or
+ * diagonal.  Lying in one, the plane left a layer of the lattice everywhere at once -- every cut face of the frame gone
+ * in one frame, the frame at half its light, every six seconds of the flight (ChainSlice3D on the lab bench with the
+ * event piece, 04.12.2026: up to 17.9 times the neighbourhood).  Tilted, a layer's end runs across the frame as a
+ * front.
  **/
 vec3 sliceAxis( float k, float time )
 {
     float i = mod( k, 7.0 );
     if ( i > 5.5 )
-        return normalize( vec3( 1.0, 1.0, 1.0 ) ); // diagonal: three-fold symmetry
+        return normalize( vec3( 1.0, 0.87, 1.14 ) ); // near the diagonal: three-fold symmetry
     if ( i > 4.5 )
         return normalize( vec3( sin( 0.013 * time ), cos( 0.013 * time ), 0.35 ) ); // slowly turning
     if ( i > 3.5 )
-        return normalize( vec3( 0.0, 1.0, 1.0 ) );
+        return normalize( vec3( 0.12, 1.0, 0.86 ) );
     if ( i > 2.5 )
-        return vec3( 1.0, 0.0, 0.0 ); // along the world's axis
+        return normalize( vec3( 1.0, 0.11, 0.16 ) ); // near the world's axis
     if ( i > 1.5 )
-        return normalize( vec3( 1.0, 1.0, 0.0 ) );
+        return normalize( vec3( 1.0, 0.87, 0.13 ) );
     if ( i > 0.5 )
         return normalize( vec3( 0.3, 0.2, 1.0 ) );
-    return vec3( 0.0, 0.0, 1.0 ); // across the axis
+    return normalize( vec3( 0.14, 0.09, 1.0 ) ); // nearly across the axis
 }
 /**  The slice plane's frame per gaze: its normal and two in-plane axes.
  *
