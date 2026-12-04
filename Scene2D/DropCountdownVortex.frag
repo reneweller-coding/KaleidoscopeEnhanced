@@ -126,6 +126,10 @@ void main()
     float rings_phase = audioPhrasePos * 8.0;
     float ring_coord = depth * 1.4 - rings_phase + sceneAdvance * 0.0;
     float ring = pow( 0.5 + 0.5 * cos( ring_coord * 6.2831853 ), 6.0 );
+    // Where a ring is wider than about half the frame (r^2 / (1.4 throat) frame heights) it is shown as its mean,
+    // 0.226: there the whole rim lit up and went dark together as a ring passed -- over a third of a second, a jump
+    // of 5.0 on the catalogue bench in two runs (04.12.2026).
+    ring = mix( ring, 0.226, smoothstep( 0.25, 0.6, r * r / ( 1.4 * throat ) ) );
     // Each ring pulses on its beat.
     ring *= 0.75 + 0.3 * ( 0.5 + 0.5 * cos( audioBeatPhase * 6.2831853 ) );
 

@@ -54,19 +54,6 @@ vec2 mirrorUV( vec2 uv )
 {
     return 1.0 - abs( fract( uv * 0.5 ) * 2.0 - 1.0 );
 }
-/**  The photo at a mip level: lod 0 is full detail, ~4 a soft field, ~7 broad masses.
- *
- * @param uv   Coordinate in the photo (mirror-repeated outside 0..1). (in)
- * @param lod  Mip level of the photo (0 = full detail). (in)
- *
- * @return
- *   The cross-faded photo colour (RGB).
- **/
-vec3 imgLod( vec2 uv, float lod )
-{
-    uv = mirrorUV( uv );
-    return ( interpolation * textureLod( tex0, uv, lod ) + ( 1.0 - interpolation ) * textureLod( tex1, uv, lod ) ).rgb;
-}
 /**  Luminance of a colour (Rec. 601 weights).
  *
  * @param c  The colour. (in)
@@ -99,31 +86,55 @@ void finish( vec3 col )
     fragColor = vec4( clamp( t, 0.0, 1.0 ), 1.0 );
 }
 
+/**  The echoes of one photo: the lines parallel to its contour at the threshold, the photo's colour on them.
+ *
+ * @param tx     The photo (a slot of the cross-fade, tex0 or tex1). (in)
+ * @param uv     Coordinate in the photo. (in)
+ * @param lod    Mip level of the contour's photo. (in)
+ * @param sp     Spacing of the echoes. (in)
+ * @param shift  How far the echoes have moved out. (in)
+ *
+ * @return
+ *   The colour, before the finish.
+ **/
+vec3 echoes( sampler2D tx, vec2 uv, float lod, float sp, float shift )
+{
+    float thr = 0.52;
+    float e = 0.006;
+    float l = luma( textureLod( tx, mirrorUV( uv ), lod ).rgb );
+    float gx = luma( textureLod( tx, mirrorUV( uv + vec2( e, 0.0 ) ), lod ).rgb )
+               - luma( textureLod( tx, mirrorUV( uv - vec2( e, 0.0 ) ), lod ).rgb );
+    float gy = luma( textureLod( tx, mirrorUV( uv + vec2( 0.0, e ) ), lod ).rgb )
+               - luma( textureLod( tx, mirrorUV( uv - vec2( 0.0, e ) ), lod ).rgb );
+    float g = length( vec2( gx, gy ) ) / ( 2.0 * e ) + 0.02;
+    float d = clamp( ( l - thr ) / g, -0.5, 0.5 );
+    float s = d / sp - shift;
+    float fr = abs( fract( s ) - 0.5 ) * 2.0;
+    // fade the lines where they crowd closer than about a pixel: in the photo's flat parts d / sp changes fast, and the
+    // moving lines aliased into a flicker from frame to frame (the jump screening of 02.12.2026)
+    float line = ( 1.0 - smoothstep( 0.1, 0.25, fr ) ) * ( 1.0 - smoothstep( 0.25, 0.5, fwidth( s ) ) );
+    vec3  c = textureLod( tx, mirrorUV( uv ), 0.8 ).rgb;
+    c = mix( vec3( luma( c ) ), c, 1.4 );
+    float inside = smoothstep( -0.01, 0.01, d );
+    vec3  bg = mix( vec3( 0.03, 0.03, 0.05 ), c * 0.2, 0.6 );
+    vec3  lc = mix( c * 1.6 + 0.1, vec3( 1.0, 0.95, 0.85 ), 0.2 * inside );
+    vec3  col = mix( bg, lc, line * ( 1.0 - 0.5 * smoothstep( 0.3, 0.5, abs( d ) ) ) );
+    return col + c * 0.12 * inside;
+}
+
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
     vec2  p = screenP();
     vec2  uv = p * 0.85 + 0.5;
     float lod = 2.0 + 1.8 * clamp( sizeP, 0.0, 1.0 );
-    float thr = 0.52;
-    float e = 0.006;
-    float l = luma( imgLod( uv, lod ) );
-    float gx = luma( imgLod( uv + vec2( e, 0.0 ), lod ) ) - luma( imgLod( uv - vec2( e, 0.0 ), lod ) );
-    float gy = luma( imgLod( uv + vec2( 0.0, e ), lod ) ) - luma( imgLod( uv - vec2( 0.0, e ), lod ) );
-    float g = length( vec2( gx, gy ) ) / ( 2.0 * e ) + 0.02;
-    float d = clamp( ( l - thr ) / g, -0.5, 0.5 );
     float sp = 0.012 + 0.03 * clamp( audioSwell, 0.0, 1.0 );
-    float s = d / sp - 0.04 * audioAdvance - 0.06 * sceneTime;
-    float fr = abs( fract( s ) - 0.5 ) * 2.0;
-    // fade the lines where they crowd closer than about a pixel: in the photo's flat parts d / sp changes fast, and the
-    // moving lines aliased into a flicker from frame to frame (the jump screening of 02.12.2026)
-    float line = ( 1.0 - smoothstep( 0.1, 0.25, fr ) ) * ( 1.0 - smoothstep( 0.25, 0.5, fwidth( s ) ) );
-    vec3  c = imgLod( uv, 0.8 );
-    c = mix( vec3( luma( c ) ), c, 1.4 );
-    float inside = smoothstep( -0.01, 0.01, d );
-    vec3  bg = mix( vec3( 0.03, 0.03, 0.05 ), c * 0.2, 0.6 );
-    vec3  lc = mix( c * 1.6 + 0.1, vec3( 1.0, 0.95, 0.85 ), 0.2 * inside );
-    vec3  col = mix( bg, lc, line * ( 1.0 - 0.5 * smoothstep( 0.3, 0.5, abs( d ) ) ) );
-    col += c * 0.12 * inside;
-    finish( col );
+    float shift = 0.04 * audioAdvance + 0.06 * sceneTime;
+    // Each photo of the cross-fade with its own contours, the two pictures cross-faded (since 04.12.2026: the contours
+    // of the cross-faded luma moved with every step of the fade, by the luma's change over the gradient -- in a photo's
+    // flat parts dozens of line spacings a frame, 13 jumps of up to 16.4 on the catalogue bench with a cracked-clay
+    // photo, and its flat fields changed their inside tint at once).  The fade eased at both ends: the app's runs at
+    // its full pace from the first frame, and on this calm picture its start stood as a jump of 9.9 on the bench.
+    finish( mix( echoes( tex1, uv, lod, sp, shift ), echoes( tex0, uv, lod, sp, shift ),
+                 smoothstep( 0.0, 1.0, interpolation ) ) );
 }
