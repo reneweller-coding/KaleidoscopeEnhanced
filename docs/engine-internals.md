@@ -16233,3 +16233,15 @@ Open, not built: the spread, roughness, arousal, valence, chroma and flatness re
 alone, whose pace starts in a single frame when the raw value steps -- the kink the swell and the slow bands lost this
 evening.  Some 450 shaders shape geometry with the spread or the roughness; no jump on the bench has been traced to
 it yet.
+
+**The two left over.**  BookPagesTunnel's flat frame (in both catalogue runs): a page whose spine was 0.7 or more ahead
+was drawn whole, the nearest of them alone, but the leaves turn about a spine 0.78 from the eye and are up to 1.08 tall
+(sizeP 1.2) -- a leaf swept through the eye and the frame was its back, one colour; the close pages were laid over in
+the order of their spines, not of their depth, and the farthest of the 28 came in at once.  The three nearest hits
+along the ray are now laid over each other from the farthest on, each faded by its distance from the eye: 0 flat
+frames in its chunk, the least spatial deviation of a frame 1.8 -> 4.3.  ChainLab2D's runs 69 and 70 (26 and 11 tile
+frames at 19:07) blink no more on the build of 19:15 -- 0 and 0 in their chunk, all 30 runs of it clean: the lab
+distorts on the swell (gSpread), and the swell's slew started and stopped at full pace in one frame until its corners
+were rounded (f494b433).  A trap on the way: an experiment written into Scene2D/ChainLab2D.frag shows nothing on the
+bench -- the app finds Engine/ChainPass/Final_ChainLab2D.frag for the lab and its pinned copies alike and runs the
+chain as passes cut out by make_chainpass.py; a stage changed for good is changed in gen.py and the passes made again.
