@@ -36,10 +36,13 @@ void main()
     col += flameC * 0.04 * (0.5 + 0.8 * swell);
 
     // Layers from far (small) to near (big); each a jittered grid of lanterns.
-    int nL = 4 + int(clamp(audioSpread, 0.0, 1.0) * 2.99);
+    // The far layers fade in and out with the spread.  (Counted by int() a whole layer of lanterns came or went in
+    // one frame wherever the spread crossed a third -- three jumps on the catalogue bench, 04.12.2026.)
+    float nLf = 4.0 + clamp(audioSpread, 0.0, 1.0) * 2.99;
     for (int L = 6; L >= 0; --L) {
-        if (L >= nL) continue;
         float fl = float(L);
+        float wL = clamp(nLf - fl, 0.0, 1.0);
+        if (wL <= 0.0) continue;
         float z = 1.0 + fl * 0.9;                       // depth
         float s = (0.35 + 0.35 * clamp(sizeP, 0.0, 1.0)) / z;
         vec2 q = p / s + vec2(fl * 7.1, drift * (1.8 / z) * 10.0 + fl * 3.3);
@@ -60,7 +63,7 @@ void main()
             float cov = smoothstep(aa, -aa, box);
             if (cov <= 0.0) {
                 // glow halo in the haze
-                col += flameC * exp(-max(box, 0.0) * 7.0) * 0.1 * (0.6 + 0.8 * bass) / z;
+                col += flameC * exp(-max(box, 0.0) * 7.0) * 0.1 * (0.6 + 0.8 * bass) / z * wL;
                 continue;
             }
             // The paper: the photo printed on it, lit from within.
@@ -78,7 +81,7 @@ void main()
             lc *= 1.0 - ribs;
             // Far lanterns fade into the haze.
             lc = mix(lc, flameC * 0.6, smoothstep(2.0, 6.0, z) * 0.6);
-            col = mix(col, lc, cov);
+            col = mix(col, lc, cov * wL);
         }
     }
     finish(col);

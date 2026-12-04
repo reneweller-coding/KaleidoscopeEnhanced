@@ -343,14 +343,17 @@ vec4 paint( vec2 p, float g, float turn, float splash, float ND, float fh )
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
-    vec2        p = screenP();
-    float       fh = famHue();
-    float       splash = clamp( splashP, 0.0, 1.0 );
-    float       ND = floor( 8.0 + 8.0 * clamp( dropP, 0.0, 1.0 ) );
-    float       pos = clamp( audioPhrasePos, 0.0, 1.0 );
-    float       g = pow( pos, 1.0 + 0.6 * clamp( audioSwell, 0.0, 1.0 ) ); // the slow motion
-    float       turn = 0.05 * sceneTime + 0.2 * audioAdvance;
-    float       life = smoothstep( 0.0, 0.05, pos ) * ( 1.0 - smoothstep( 0.88, 1.0, pos ) );
+    vec2  p = screenP();
+    float fh = famHue();
+    float splash = clamp( splashP, 0.0, 1.0 );
+    float ND = floor( 8.0 + 8.0 * clamp( dropP, 0.0, 1.0 ) );
+    float pos = clamp( audioPhrasePos, 0.0, 1.0 );
+    float g = pow( pos, 1.0 + 0.6 * clamp( audioSwell, 0.0, 1.0 ) ); // the slow motion
+    float turn = 0.05 * sceneTime + 0.2 * audioAdvance;
+    // The paint comes in over an eighth of the phrase and leaves over the last fifth: over a twentieth it stood out of
+    // the dark in two frames' worth of a fifteen-second phrase (six jumps of 14 times the neighbourhood and a flat
+    // frame on the catalogue bench with the event piece, 04.12.2026).
+    float       life = smoothstep( 0.0, 0.12, pos ) * ( 1.0 - smoothstep( 0.8, 1.0, pos ) );
     vec4        a = paint( p, g, turn, splash, ND, fh );
     const float e = 0.002;
     float       fx = paint( p + vec2( e, 0.0 ), g, turn, splash, ND, fh ).w,

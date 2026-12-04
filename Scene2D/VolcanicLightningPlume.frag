@@ -201,7 +201,9 @@ void main()
     // the fountain breathes on the swell (on the sub-bass and the kick it leapt with every hit until 02.12.2026)
     float fountain_height = ( 0.25 + 0.35 * audioSwell + 0.05 * audioSwell ) * erp;
     float lava_dist = length( vec2( plume_coord.x * 3.0, max( plume_coord.y - fountain_height * 0.5, 0.0 ) ) );
-    float lava_glow = ( 0.015 / ( lava_dist * lava_dist + 0.005 ) ) * ( 1.0 + audioKick * 3.0 );
+    // (the kick's share at 40 %: at 3.0 the fountain's glow -- a quarter of the frame -- went to four times with every
+    // kick, six jumps on the catalogue bench with the event piece, 04.12.2026)
+    float lava_glow = ( 0.015 / ( lava_dist * lava_dist + 0.005 ) ) * ( 1.0 + audioKick * 0.4 );
     vec3  lava_col = palTint( mix( vec3( 1.0, 0.2, 0.0 ), vec3( 1.0, 0.9, 0.3 ), clamp( lava_glow * 0.3, 0.0, 1.0 ) ),
                               0.06, 0.18 )
                      * lava_glow;
@@ -211,13 +213,18 @@ void main()
     // second; until 02.12.2026 they switched on at a threshold and a new bolt stood there in one frame three times a
     // second (the jump screening of that day).
     float lightning_flash = 0.0;
-    float strike = smoothstep( 0.2, 0.9, audioKick ); // the kick's envelope rises over >= 0.14 s; the highs do not
-    if ( strike > 0.001 )
+    // The discharges no longer wait for the kick: lit by it, every bolt stood in the plume within three frames of a
+    // hit, the only bright thing on a dark night -- ten jumps of 20 times the neighbourhood on the look run after the
+    // catalogue bench (04.12.2026).  They flicker on their own, each fading into the next over a third of a second,
+    // and the swell lets them grow brighter.
+    float strike = 0.3 + 0.35 * clamp( audioSwell, 0.0, 1.0 );
     {
-        float sel = time * 3.00;
+        float sel = time * 1.2; // (three a second until 04.12.2026: with the bolts always lit, a flicker)
         for ( int j = 0; j < 2; ++j )
         {
-            float bolt_seed = floor( sel ) + float( j );
+            // (the next bolt's number as a whole number: floor( sel ) + 1.0 is folded differently by the GPU than the
+            // same number a step later -- Tools/check_next_step.py)
+            float bolt_seed = float( int( floor( sel ) ) + j );
             float bolt_path = ( noise( vec2( plume_coord.y * 15.0, bolt_seed ) ) - 0.5 ) * 0.3;
             float bolt_dist = abs( plume_coord.x - bolt_path );
             float bolt = ( 0.0015 * blt ) / ( bolt_dist * bolt_dist + 0.0001 );
@@ -225,10 +232,11 @@ void main()
             float wj = j == 0 ? 1.0 - smoothstep( 0.0, 1.0, fract( sel ) ) : smoothstep( 0.0, 1.0, fract( sel ) );
             lightning_flash += bolt * wj;
         }
-        lightning_flash *= strike * audioKick * 0.5; // a quarter: at 2.0 a sliver of the rise saturated to white at
-                                                     // once
+        lightning_flash *= strike * 0.25; // (on the kick until 04.12.2026: strike * audioKick * 0.5)
+                                          // once
     }
-    vec3 lightning_col = vec3( 0.5, 0.8, 1.0 ) * lightning_flash * 2.0;
+    // (at 2.0 a bolt stood white over the plume within the kick's rise: the frame's light from it alone, 04.12.2026)
+    vec3 lightning_col = vec3( 0.5, 0.8, 1.0 ) * lightning_flash * 0.7;
 
     // Dark ash smoke with internal orange fire scattering
     vec3 ash_col = mix( vec3( 0.04, 0.03, 0.03 ), vec3( 0.8, 0.25, 0.05 ), ash_density * exp( -plume_coord.y * 1.5 ) );

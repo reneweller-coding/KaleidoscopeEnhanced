@@ -15584,23 +15584,27 @@ then the last six (`EvFinal`: none) and twenty repaired from the finished catalo
 For the first catalogue with this piece (`EventsFull_a`, 900 scenes on the old windows and the old engine) the
 share was 5.2 %.  The shaders changed since the last commit were compiled with the driver: 649 files, 0 errors.
 
-**Not done, not covered.**  48 of the catalogue's 69 scenes with a jump, flicker or a flat frame were not repaired
+**Not done, not covered.**  43 of the catalogue's 69 scenes with a jump, flicker or a flat frame were not repaired
 tonight -- most of them by one or two jumps of five to seven times their neighbourhood, a measure that a picture
 that otherwise stands still crosses easily (AnechoicChamberWedges, AuroraTubeFlight, BakerHorseshoeFold,
-BuildUpPressureChamber, CalligraphyBrushStrokes, CathedralGlass, FiberopticLightLoom, FleetJump,
-ForceDirectedMeshSettle, HaboobDustWall, Halftone, HarmonicRings, HolographicReconstruction, IntervalInterference,
-IsoluminantShimmer, LenLyeScratchDance, LightLeakChoreography, LiquidCrystalBluePhaseLattice, LiquidLightShow,
-MoireTwistedBilayerGraphene, MonsterBuildingCourtyard, NebulaShipyard, NonagonKaleidoRings, OstracodLightTrains,
-PaintCollisionSlowMo, PascalResidueCarpet, PhraseSkyscraper, PrismaticLaserVault, QuantumWalkCones,
-QuaternionFractalHopfLoom, QuaternionicJulia4DFlight, RiemannSphereInfinityFlight, RubatoStretchTunnel,
-SchroederPoleLace, ShelfCloudPrairie, SoapBubbleChainTunnel, SparseConvolutionFoamField, SpectrumFilter,
-SpiralHalftoneLine, SteppedLeaderRace, StippleVoronoiRelax, SuperfluidVortexTangle, TaikoSilhouettes,
-TextureInfiniteRosettes, TextureLanternField, TwistedDiskStack, VolcanicLightningPlume, XYVortexGas).  The 93 scenes
+BuildUpPressureChamber, CalligraphyBrushStrokes, CathedralGlass, FiberopticLightLoom, ForceDirectedMeshSettle,
+HaboobDustWall, Halftone, HarmonicRings, HolographicReconstruction, IntervalInterference, LenLyeScratchDance,
+LightLeakChoreography, LiquidCrystalBluePhaseLattice, LiquidLightShow, MoireTwistedBilayerGraphene,
+MonsterBuildingCourtyard, NebulaShipyard, NonagonKaleidoRings, OstracodLightTrains, PascalResidueCarpet,
+PhraseSkyscraper, PrismaticLaserVault, QuantumWalkCones, QuaternionFractalHopfLoom, QuaternionicJulia4DFlight,
+RiemannSphereInfinityFlight, RubatoStretchTunnel, SchroederPoleLace, ShelfCloudPrairie, SoapBubbleChainTunnel,
+SparseConvolutionFoamField, SpectrumFilter, SpiralHalftoneLine, SteppedLeaderRace, StippleVoronoiRelax,
+SuperfluidVortexTangle, TaikoSilhouettes, TextureInfiniteRosettes, TwistedDiskStack, XYVortexGas).  The 93 scenes
 with a blinking tile were read only at the top of the list: most are many small things that move faster than their
-size from frame to frame (particles, windows, sparks) -- the shimmer column measures that kind, and the catalogue ran
-before it existed.  Magnetosphere keeps one jump: its outer shells light with the treble when the hats come in.
+size from frame to frame (particles, windows, sparks) -- the shimmer column measures that kind, and the catalogue
+ran before it existed.  Magnetosphere keeps one jump: its outer shells light with the treble when the hats come in.
 The colour family's hue (`famHue()`) can still turn by half the circle where the two photos of a fade have opposite
-hues and the fade reaches its middle -- a singularity of any blend on the circle; IsoluminantShimmer swaps its two
-colours there (a cross-fade of the two photos' colours in place of their hues would remove it; not done).
-Differential rotation by the whole clock still winds FerrofluidHexMatrix and KirkwoodGapRings finer over an
-activation.  The engine is built (00:52) but not staged into the live install yet.
+hues and the fade reaches its middle -- a singularity of any blend on the circle; IsoluminantShimmer, which swapped
+its two colours there, cross-fades the two photos' own colour pairs now. Differential rotation by the whole clock
+still winds FerrofluidHexMatrix and KirkwoodGapRings finer over an activation.  The engine built at 00:52 is staged
+into the live install (its settings untouched, its self-test there 235 passed).  After the commit of the night five
+more were repaired and measured clean: VolcanicLightningPlume (its bolts lit by the kick and its fountain's glow at
+four times: free of the kick now, at 40 per cent; a stray brace of the repair itself blacked it out on the first
+measurement -- the driver compile comes before every measurement), TextureLanternField (whole layers counted by
+int() on the spread: they fade in now), IsoluminantShimmer, PaintCollisionSlowMo (the paint came out of the dark in
+a twentieth of the phrase), and FleetJump measured clean twice without a change.

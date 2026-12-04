@@ -139,63 +139,59 @@ void finish( vec3 col )
 }
 
 
-// ---- the scene's colour family ----
-/**  The hue one photo gives the family: that of its broad colour, or the hue knob where that colour is grey.
+/**  The hue one photo gives the two tones: that of its broad colour at a slowly wandering place, or the hue knob
+ * where that colour is grey.
  *
  * @param b  The photo's broad colour. (in)
  *
  * @return
- *   The hue as an angle (radians).
+ *   The hue in turns, 0..1.
  **/
-float famAngle( vec3 b )
+float isoHue( vec3 b )
 {
     float k = smoothstep( 0.06, 0.22, satOf( b ) );
     vec2  v = mix( vec2( cos( hueP ), sin( hueP ) ),
                    vec2( cos( 6.2831853 * hueOf( b ) ), sin( 6.2831853 * hueOf( b ) ) ), k );
-    return atan( v.y, v.x );
+    return fract( atan( v.y, v.x ) / 6.2831853 + 1.0 );
 }
 
-/**  The hue the scene is built on: the photo's broad colour at a slowly wandering place; where the photo is grey, the
- * hue knob.
+/**  The picture for one photo's hue.
+ *
+ * @param fh  The hue, in turns. (in)
+ * @param m   The pattern: 0 the first tone, 1 the second. (in)
  *
  * @return
- *   The hue in turns, 0..1.
- *
- * While the photos cross-fade it goes from the one photo's hue to the other's the short way round the colour circle, at
- * the fade's own pace.
- *
- * Until 03.12.2026 it was the hue of the two photos' mixed colour.  Where that mix passes the grey between two
- * colours -- green and red, say -- its hue runs through a third of the circle within a tenth of the fade:
- * ChihulyPersianCeiling went from green to red in five frames on the bench with the event piece (fades of a second).
+ *   The colour.
  **/
-float famHue()
+vec3 isoColour( float fh, float m )
 {
-    vec2  at = mirrorUV( vec2( 0.5 )
-                         + 0.28 * vec2( cos( 0.009 * sceneTime + 0.013 * audioAdvance ), sin( 0.007 * sceneTime ) ) );
-    float a0 = famAngle( textureLod( tex0, at, 7.0 ).rgb ), a1 = famAngle( textureLod( tex1, at, 7.0 ).rgb );
-    float d = a1 - a0;
-    d -= 6.2831853 * floor( d / 6.2831853 + 0.5 );
-    return fract( ( a0 + ( 1.0 - interpolation ) * d ) / 6.2831853 + 1.0 );
-}
-
-/** Entry point of this shader stage (the file description says what it draws). */
-void main()
-{
-    vec2        p = screenP();
-    float       fh = famHue();
-    float       k = 10.0 + 10.0 * clamp( scaleP, 0.0, 1.0 );
     float       h_b = fract( fh + 0.25 + 0.15 * clamp( contrastP, 0.0, 1.0 ) );
     float       sat = 0.45 + 0.35 * clamp( audioSwell, 0.0, 1.0 );
     vec3        c_a = hsv2rgb( vec3( fh, sat, 1.0 ) ), c_b = hsv2rgb( vec3( h_b, sat, 1.0 ) );
     const float L = 0.42;
     c_a *= L / max( luma( c_a ), 1e-3 ); // the same luminance for both
     c_b *= L / max( luma( c_b ), 1e-3 );
+    return mix( c_a, c_b, m );
+}
+
+/** Entry point of this shader stage (the file description says what it draws). */
+void main()
+{
+    vec2 p = screenP();
+    // Each photo's hue gives its own pair of tones, and the pictures cross-fade with the photos.  (One hue blended
+    // between the two photos -- famHue() -- turns by half the circle where their hues are opposite and the fade
+    // reaches its middle: the two tones swapped within a few frames, 13 times the neighbourhood on the
+    // catalogue bench with the event piece, 04.12.2026.)
+    vec2  at = mirrorUV( vec2( 0.5 )
+                         + 0.28 * vec2( cos( 0.009 * sceneTime + 0.013 * audioAdvance ), sin( 0.007 * sceneTime ) ) );
+    float h0 = isoHue( textureLod( tex0, at, 7.0 ).rgb ), h1 = isoHue( textureLod( tex1, at, 7.0 ).rgb );
+    float k = 10.0 + 10.0 * clamp( scaleP, 0.0, 1.0 );
     float run = 0.1 * sceneTime + 0.4 * audioAdvance;
     vec2  c1 = 0.3 * vec2( sin( 0.3 * run ), cos( 0.23 * run ) );
     vec2  q = rot2( 0.05 * run ) * p;
     float v = sin( k * length( p - c1 ) - run ) + sin( k * 1.1 * q.x + 0.7 * run ) * 0.8
               + sin( k * 0.9 * ( q.y + 0.4 * q.x ) - 0.5 * run ) * 0.6;
     float m = smoothstep( -0.08, 0.08, v );
-    vec3  col = mix( c_a, c_b, m );
+    vec3  col = mix( isoColour( h1, m ), isoColour( h0, m ), interpolation );
     finish( col );
 }
