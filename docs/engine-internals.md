@@ -16245,3 +16245,19 @@ distorts on the swell (gSpread), and the swell's slew started and stopped at ful
 were rounded (f494b433).  A trap on the way: an experiment written into Scene2D/ChainLab2D.frag shows nothing on the
 bench -- the app finds Engine/ChainPass/Final_ChainLab2D.frag for the lab and its pinned copies alike and runs the
 chain as passes cut out by make_chainpass.py; a stage changed for good is changed in gen.py and the passes made again.
+
+**The second catalogue run (EventsFull5) and the lab bench on the final state.**  The full lab bench (230 runs): no
+jump, flat or flicker frame; three ChainLab3D runs shimmered (1.06-1.09) where the same runs were calm in the morning
+-- the surface photo is read in the folded space, its mip followed the distance but not the fold's stretch (fdr),
+and a sharp detailP rolled with a stretching fold read it many texels a pixel apart; with log2(fdr) in the mip none
+of runs 40-57 under 1.1 in two measurements.  EventsFull5 against EventsFull4: jumps 5 -> 7, tiles of 12 frames or
+more 9 -> 6, shimmer under 1.1 11 -> 3, flat frames 2 -> 1, flicker 1 -> 2 -- none of the new findings in a scene
+changed this evening, most of them single values at the bench's threshold that come and go with the photos and the
+rolled knobs.  Fixed from it: ContourParallelEchoes (the echoes of the cross-faded luma raced through every photo
+fade, 13 jumps of up to 16.4 -- each photo's contours now drawn on their own and the pictures cross-faded) and
+DropCountdownVortex (a ring wider than the frame lit the whole rim at once, 5.0 in two runs -> 0).  Open:
+ContourParallelEchoes keeps one frame, half a second before the next scene's fade, in which part of the picture reads
+the photo brighter (not seen by the app's own watch, whose seconds end before it; no texture binding leaks -- the
+photos are bound again after the upload and the compute passes); FlowingWires' 18-20 tile frames (its glow on the
+drums was not it); single jumps of about 5 (IkedaSpiralCarpet, CrystallineCavernTessellation, OilProjector,
+EnneperMinimalSurfaceHyperfold) and the linear photo fade and the advance's stop at a break as engine-wide candidates.
