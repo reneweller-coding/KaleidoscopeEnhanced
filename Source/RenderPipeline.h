@@ -1572,8 +1572,9 @@ private:
      * @param src  The photo texture to copy: a photo slot, the same size as the second photo's slots. (in)
      **/
     void takePhotoB( GLuint src );
-    /**  The photo as the compute simulations read it: the two slots' cross-fade while one runs, else the slot on
-     * screen (a live input stands in for both).
+    /**  The photo as the compute simulations read it: the two slots' cross-fade, drawn every frame -- also while one
+     * photo is on screen, so the source is the same kind of picture before, during and after a fade (a live input
+     * stands in for both).
      *
      * @return
      *   The texture to hand to ComputeFX::step().

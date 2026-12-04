@@ -4692,8 +4692,12 @@ GLuint RenderPipeline::photoForSims()
     if ( m_liveTex )
         return m_liveTex;
     const float t = std::clamp( static_cast<float>( m_interpolationTexture ), 0.f, 1.f );
-    if ( t >= 0.9995f || m_nextTex == 0 || m_actTex == 0 )
-        return m_actTex; // one photo on screen: the slot itself, nothing drawn
+    // Drawn also while one photo is on screen (since 04.12.2026): until then the slot itself was handed out then, the
+    // screen-sized cross-fade during a fade -- two sources filtered differently, and where a fade began or ended the
+    // simulations saw another picture in one frame.  The FFT filter amplifies its bands up to 7.5 times:
+    // SpectrumFilter jumped by 12 times the motion around it at every end of a photo fade.
+    if ( m_nextTex == 0 || m_actTex == 0 )
+        return m_actTex; // a slot not loaded yet: the other one as it is
 
     static GLuint prog = 0;
     static GLint  u_a = -1, u_b = -1, u_mix = -1, u_res = -1;
