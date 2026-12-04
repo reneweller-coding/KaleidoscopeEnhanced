@@ -34,7 +34,10 @@ void main()
             // (the waves whose phase runs more than a quarter turn a frame fade out since 04.12.2026: the fastest
             // modes moved the photo's fine detail by a quarter of their period a frame, and where the music's
             // advance surged on a kick they aliased -- blinking tiles on the bench with the event piece, on the kick)
-            float a = wm * A / (1.0 + 0.15 * k) * (1.0 - smoothstep(35.0, 60.0, w));
+            // (the amplitude falls with the wavenumber as 1 / (1 + 0.5 k) since the evening of 04.12.2026, 0.15 k until
+            // then: a short wave moved the photo by more than its own length over its period -- the map folded over,
+            // and the folds slid on every frame, the fine detail in them aliasing: the shimmer measure 1.05)
+            float a = wm * A / (1.0 + 0.5 * k) * (1.0 - smoothstep(35.0, 60.0, w));
             D += a * dir * cos(ph);
             G += a * k * dir * cos(ph);
         }
