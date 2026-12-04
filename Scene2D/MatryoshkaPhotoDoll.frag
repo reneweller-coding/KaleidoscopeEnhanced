@@ -15,7 +15,7 @@
  *
  *  Audio Reactivity:
  *    sceneAdvance -> the zoom (music-paced, periodic)
- *    audioKick    -> the copy frames flash (light)
+ *    audioKick    -> the copy frames brighten (light)
  *    audioSwell   -> copy tint (slow)
  *    audioLevel   -> brightness
  *
@@ -112,42 +112,47 @@ void main()
     float L = -log( ratio );                              // zoom period in log-scale
     float zoom = sceneAdvance * 0.2 * ( zoomP > 0.05 ? zoomP : 1.0 ) + sceneTime * 0.04;
     float zf = mod( zoom, L );
+    float zp = zf / L; // the zoom's progress through its period, 0..1
     vec2  spot = brightSpot();
 
     // Scale the picture about the spot by exp(zf): as zf runs from 0 to L
-    // the picture grows by 1/ratio, and the copy that was inside the spot is
-    // now the whole picture -- identical to zf = 0.
+    // the picture grows by 1/ratio, and the copy in the window is then the
+    // whole picture -- identical to zf = 0.  The copy sits where the scaling
+    // about the spot puts the picture, spot + ( picture - spot ) * ratio: the
+    // spot is the scaling's fixed point.  (Until 04.12.2026 the copy was
+    // centred on the spot, and the end of every period shifted the photo by
+    // 0.5 - spot in one frame -- 18.6 on the bench with the event piece.)
     vec2 q = ( uv - spot ) * exp( -zf ) + spot; // picture-space point at the current zoom
     // Which nesting level holds this pixel: walk inward while the point lies
-    // inside the copy window at the spot.
+    // inside the copy's window.
     vec3  col = vec3( 0.0 );
     float frame = 0.0;
     float depth = 0.0;
-    vec2  win = vec2( ratio * 0.5 ); // half size of the copy window (uv units)
     for ( int k = 0; k < 6; ++k )
     {
-        vec2 d = ( q - spot ) / win;
-        if ( abs( d.x ) < 1.0 && abs( d.y ) < 1.0 )
-        {
-            // Inside the copy: map into the copy's own picture space.
-            q = spot + d * 0.5 * vec2( 1.0 ); // the copy shows the WHOLE picture in the window
-            q = ( d * 0.5 + 0.5 );
-            depth += 1.0;
-            vec2 e = 1.0 - abs( d );
-            frame += exp( -min( e.x, e.y ) * 40.0 );
-        }
-        else
+        vec2 c = spot + ( q - spot ) / ratio; // the point in the copy's own picture
+        if ( c.x < 0.0 || c.x > 1.0 || c.y < 0.0 || c.y > 1.0 )
             break;
+        q = c;
+        depth += 1.0;
+        // the copy's frame, as strong as the level is deep counted on with the zoom (depth - zp): the first copy's
+        // frame becomes the picture's edge at the end of a period, and is gone there
+        float e = 2.0 * min( min( c.x, 1.0 - c.x ), min( c.y, 1.0 - c.y ) );
+        frame += exp( -e * 40.0 ) * clamp( depth - zp, 0.0, 1.0 );
     }
+    // the depth counted on with the zoom: a level at the end of a period is the level above it at the start of the
+    // next (the tint followed the whole levels and changed in one frame at every period's end until 04.12.2026)
+    float depth_c = clamp( depth - zp, 0.0, 6.0 );
     // Also the outer copies: the picture we zoom into is itself inside a
     // larger picture (levels behind).  Those simply are the picture at q.
     col = img( clamp( q, 0.0, 1.0 ) );
     // Copies tint slightly per depth so the nesting reads.
-    vec3 tint = imgPalette( hue * 0.159 + 0.1 * depth );
-    col = mix( col, col * tint * 1.8, 0.2 * min( depth, 3.0 ) * ( 0.5 + 0.5 * clamp( audioSwell, 0.0, 1.0 ) ) );
-    // Frames of the copies flash on the kick.
-    col += imgPalette( hue * 0.159 + 0.9 ) * frame * ( 0.25 + 0.9 * audioKick );
-    col *= 0.8 + 0.5 * audioLevel;
+    vec3 tint = imgPalette( hue * 0.159 + 0.1 * depth_c );
+    col = mix( col, col * tint * 1.8, 0.2 * min( depth_c, 3.0 ) * ( 0.5 + 0.5 * clamp( audioSwell, 0.0, 1.0 ) ) );
+    // Frames of the copies brighten on the kick (by 40 % of their light since 04.12.2026: to 4.6 times it until then,
+    // rule V7d).
+    col += imgPalette( hue * 0.159 + 0.9 ) * frame * ( 0.25 + 0.1 * audioKick );
+    col *= 0.9 + 0.2 * audioLevel; // (0.8 + 0.5 until 04.12.2026: the fast level lifted the whole frame by 60 %)
     // Soft vignette.
     vec2 pv = ( uv - 0.5 ) * vec2( aspect, 1.0 );
     col *= 1.0 - 0.35 * smoothstep( 0.6, 1.1, length( pv ) );

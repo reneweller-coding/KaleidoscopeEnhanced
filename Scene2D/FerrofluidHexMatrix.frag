@@ -109,6 +109,8 @@ vec4 hexGrid( vec2 p )
     return ( dot( h.xy, h.xy ) < dot( h.zw, h.zw ) ) ? vec4( h.xy, h_c.xy ) : vec4( h.zw, h_c.zw + vec2( 0.5, 0.5 ) );
 }
 
+vec2 gCamXZ = vec2( 3.8, 0.0 ); ///< The camera's place over the pool (main() sets it before the march).
+
 /**  Ferrofluid heightfield & distance function
  *
  * @param p     The point. (in)
@@ -152,6 +154,11 @@ float mapFerrofluid( vec3 p, float spk, float visc )
     spike_height += exp( -abs( r - fract( time * 0.7 ) * 4.0 ) * 4.0 ) * smoothstep( 0.0, 0.15, fract( time * 0.7 ) )
                     * ( 1.0 - smoothstep( 0.85, 1.0, fract( time * 0.7 ) ) ) * audioSwell * 1.5;
 
+    // (the spikes shrink within 2.6 units of the camera's place since 04.12.2026: up to seven units tall with the
+    // spike knob at 2.2, they rose through the eye at 2.8 -- a frame of one colour -- and near it they filled the
+    // frame's bottom with big shapes that sprang up as the geyser ring passed: 104 frames of a blinking tile in 22 s
+    // on the bench with the event piece)
+    spike_height *= smoothstep( 0.8, 2.6, length( p.xz - gCamXZ ) );
     float cone = exp( -local_r * 5.0 * visc ) * spike_height;
     // (03.12.2026: the frame follows the slow swell, V7d)
 
@@ -193,11 +200,12 @@ void main()
     // Camera setup - looking down into magnetic pool
     float cam_angle = time * 0.25 * spd;
     vec3  ro = vec3( cos( cam_angle ) * 3.8, 2.8, sin( cam_angle ) * 3.8 );
-    vec3  ta = vec3( 0.0, 0.0, 0.0 );
-    vec3  ww = normalize( ta - ro );
-    vec3  uu = normalize( cross( ww, vec3( 0.0, 1.0, 0.0 ) ) );
-    vec3  vv = cross( uu, ww );
-    vec3  rd = normalize( uv.x * uu + uv.y * vv + 1.4 * ww );
+    gCamXZ = ro.xz;
+    vec3 ta = vec3( 0.0, 0.0, 0.0 );
+    vec3 ww = normalize( ta - ro );
+    vec3 uu = normalize( cross( ww, vec3( 0.0, 1.0, 0.0 ) ) );
+    vec3 vv = cross( uu, ww );
+    vec3 rd = normalize( uv.x * uu + uv.y * vv + 1.4 * ww );
 
     float t = 0.0;
     for ( int i = 0; i < 70; ++i )
@@ -244,7 +252,7 @@ void main()
 
         // Glow on spike crests
         float spike_tip = smoothstep( 0.5, 1.5, p.y );
-        col += vec3( 0.1, 0.5, 1.0 ) * spike_tip * ( 0.4 + 1.2 * audioKick );
+        col += vec3( 0.1, 0.5, 1.0 ) * spike_tip * ( 0.4 + 0.16 * audioKick ); // (1.2 until 04.12.2026, V7d)
 
         // Fog
         col = mix( col, vec3( 0.01, 0.01, 0.02 ), 1.0 - exp( -t * 0.1 ) );

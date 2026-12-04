@@ -120,7 +120,10 @@ void main()
         // the tube's radius and its fourth coordinate with the swell (on the bass and the mids the tunnel pumped)
         cos( angle ) * ( 1.2 + 0.4 * clamp( audioSwell, 0.0, 1.0 ) ),
         sin( angle ) * ( 1.2 + 0.4 * clamp( audioSwell, 0.0, 1.0 ) ),
-        mod( z, 4.0 ) - 2.0,
+        // (a triangle wave since 04.12.2026: mod( z, 4.0 ) - 2.0 cut a ring into the tunnel at every period, and the
+        // ring ran outward ever faster -- some ten pixels a frame at the frame's corners, 12 frames of a blinking
+        // tile in 22 s on the bench with the event piece)
+        abs( mod( z, 8.0 ) - 4.0 ) - 2.0,
         sin( z * 0.8 + time * 0.5 ) * ( 1.0 + 0.5 * clamp( audioSwell, 0.0, 1.0 ) ) );
 
     // Multi-plane 4D rotations (continuous + kick hyper-flips)
@@ -146,10 +149,12 @@ void main()
     // Multi-angle photo texturing projected onto 4D cell faces
     vec2 cell_uv1 = vec2( p4.x, p4.y ) * 0.4 + 0.5;
     vec2 cell_uv2 = vec2( p4.z, p4.w ) * 0.4 + 0.5;
-    vec2 cell_uv3 = vec2( angle / 6.28318 + 0.5, fract( z * 0.2 ) );
+    // (mirrored, not wrapped, since 04.12.2026: fract( z * 0.2 ) was a seam round the tunnel that ran outward like the
+    // ring above)
+    vec2 cell_uv3 = vec2( angle / 6.28318 + 0.5, 1.0 - abs( fract( z * 0.1 ) * 2.0 - 1.0 ) );
 
-    vec3 photo1 = img( fract( cell_uv1 ) );
-    vec3 photo2 = img( fract( cell_uv2 ) );
+    vec3 photo1 = img( 1.0 - abs( fract( cell_uv1 * 0.5 ) * 2.0 - 1.0 ) );
+    vec3 photo2 = img( 1.0 - abs( fract( cell_uv2 * 0.5 ) * 2.0 - 1.0 ) );
     vec3 photo3 = img( fract( cell_uv3 ) );
     vec3 photo_mix = ( photo1 + photo2 + photo3 * 1.5 ) * 0.45;
 
@@ -163,11 +168,13 @@ void main()
     hyper_color = mix( hyper_color, neon_gold, hyper_edge * 0.6 );
 
     // Viewport-filling volumetric warp tunnel shading
-    vec3 col = photo_mix * ( 0.8 + 0.6 * audioLevel );
-    col += hyper_color * ( hyper_edge * 2.5 + sub_edge * 1.5 ) * ( 1.0 + 1.8 * audioKick );
+    // (the level, the kick: 0.8 + 0.6 and 1.0 + 1.8 until 04.12.2026 -- the whole frame by three quarters on the fast
+    // level, the edges to 2.8 times their light on a kick; rule V7d)
+    vec3 col = photo_mix * ( 0.9 + 0.2 * audioLevel );
+    col += hyper_color * ( hyper_edge * 2.5 + sub_edge * 1.5 ) * ( 1.0 + 0.4 * audioKick );
 
     // Hyperspace central vanishing singularity
-    float core_glow = exp( -r * 3.5 ) * ( 0.6 + 2.0 * audioKick );
+    float core_glow = exp( -r * 3.5 ) * ( 0.6 + 0.24 * audioKick ); // (2.0 until 04.12.2026)
     col += vec3( 1.0, 0.95, 1.0 ) * core_glow;
 
     // Tunnel wall vignetting & depth falloff

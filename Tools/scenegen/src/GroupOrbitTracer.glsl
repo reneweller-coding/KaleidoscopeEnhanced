@@ -64,14 +64,20 @@ float trail(vec2 p, float n, float t0, float span, float size)
         float u = float(i) / 64.0;
         vec2 pt = foldD(wander(t0 - span * u, size), n);
         vec2 ab = pt - prev, ap = q - prev;
-        if (dot(ab, ab) < 0.01) {                                     // (a fold may make two samples jump apart)
-            float hh = clamp(dot(ap, ab) / max(dot(ab, ab), 1e-8), 0.0, 1.0);
-            float d = length(ap - ab * hh);
-            if (d < best) { best = d; age = u; }
-        }
+        // A long segment is a chord the folded path does not take; it fades out between 0.08 and 0.12 (since
+        // 04.12.2026: cut off at 0.1, the segments of a trail switched on and off as its pace went over and under the
+        // bound -- 14 frames of a blinking tile in 22 s at the centre on the bench with the event piece).
+        float hh = clamp(dot(ap, ab) / max(dot(ab, ab), 1e-8), 0.0, 1.0);
+        float d = length(ap - ab * hh) + 0.2 * smoothstep(0.0064, 0.0144, dot(ab, ab));
+        if (d < best) { best = d; age = u; }
         prev = pt;
     }
-    float head = exp(-dot(q - foldD(wander(t0, size), n), q - foldD(wander(t0, size), n)) / 0.00008);
+    // the head: the way it goes in a thirtieth of a second (some 0.007 of its time), not a point -- as a point of
+    // radius 0.009 it jumped twice its size a frame and blinked (04.12.2026)
+    vec2 h0 = foldD(wander(t0, size), n), h1 = foldD(wander(t0 - 0.007, size), n);
+    vec2 hb = h0 - h1, hp = q - h1;
+    vec2 hd = hp - hb * clamp(dot(hp, hb) / max(dot(hb, hb), 1e-8), 0.0, 1.0);
+    float head = exp(-dot(hd, hd) / 0.00008);
     return (exp(-pow(best / 0.003, 2.0)) + 0.25 * exp(-best / 0.02)) * (1.0 - 0.75 * age) + head * 1.5;
 }
 

@@ -200,7 +200,10 @@ void main()
             // (the inner orbits at the pace of a radius of 0.45 at most since 04.12.2026: at 0.2 a star went round
             // at 8.5 rad/s, through the lensed zone in a few frames -- 94 frames of a blinking tile in 22 s beside
             // the hole on the bench with the event piece)
-            float speed = ( 0.5 + hash11( seed + 1.0 ) * 1.2 ) / max( orbit_radius, 0.45 );
+            // (half that pace since the second pass of 04.12.2026, and the star drawn as the arc it covers in a
+            // thirtieth of a second: at up to 3.4 units a second a star of some 0.07 jumped twice its radius a frame
+            // and strobed through the tiles it passed -- 133 frames of a blinking tile in 22 s)
+            float speed = ( 0.25 + hash11( seed + 1.0 ) * 0.6 ) / max( orbit_radius, 0.45 );
 
             // Retrograde or prograde
             speed *= ( hash11( seed + 2.0 ) > 0.5 ) ? 1.0 : -1.0;
@@ -211,8 +214,11 @@ void main()
             float a_diff = mod( angle, 6.28318 ) - 3.14159;
             float r_diff = polar.x - orbit_radius;
 
-            // Map back to cartesian distance for drawing
-            float d2_star = length( vec2( r_diff, a_diff * polar.x ) );
+            // Map back to cartesian distance for drawing: to a short arc, the way the star goes in a thirtieth of
+            // a second (centred on it)
+            float half_arc = 0.5 * abs( speed * sp ) / 30.0;
+            float along = max( abs( a_diff ) - half_arc, 0.0 ) * polar.x;
+            float d2_star = length( vec2( r_diff, along ) );
 
             if ( d2_star < 0.1 )
             {

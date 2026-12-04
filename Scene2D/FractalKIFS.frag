@@ -12,7 +12,7 @@
  *  The *image* is the star (was a dark procedural base with the picture only inside bright bits).
  *
  *    audioMode     -> bends the c-vector's real part (minor = sharp/edgy, major = soft)
- *    audioPitch    -> zoom
+ *    audioSwell    -> zoom (the pitch until 04.12.2026: a whole frame's geometry on a fast value)
  *    audioArousal  -> bends the c-vector's imaginary part (busier when energetic)
  *    audioPhase    -> smooth, jump-free overall rotation
  *    audioValence/Centroid -> palette & brightness; audioBeat -> lace bloom
@@ -33,7 +33,7 @@ uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
 uniform float audioFlux;      ///< Spectral flux (how fast the spectrum changes), 0..1.
 uniform float audioMode;      ///< 0 = minor/dark .. 1 = major/bright
-uniform float audioPitch;     ///< 0..1
+uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioArousal;   ///< Arousal of the music (energy, rhythm, brightness), 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
@@ -102,7 +102,10 @@ void main()
 {
     vec2 p = ( gl_FragCoord.xy - 0.5 * resolution.xy ) / resolution.y;
 
-    float zoom = ( 2.4 - 0.7 * audioPitch ) * ( 1.0 + 0.22 * sin( time * 0.07 ) );
+    // (on the swell since 04.12.2026: on the pitch a change of note zoomed the whole frame by 1.5 % a frame for four
+    // frames, and the fine lace, chaotic in its scale, turned into another -- 8.7 on the bench with the event
+    // piece; the whole frame's geometry follows the swell, rule V7d)
+    float zoom = ( 2.4 - 0.25 * clamp( audioSwell, 0.0, 1.0 ) ) * ( 1.0 + 0.22 * sin( time * 0.07 ) );
     p *= zoom;
     // 0.25 rather than 0.4 on the rotation phase: at 0.4 the lace slid ~0.9 px
     // per frame, and a structure this fine turns that into visible boiling.
