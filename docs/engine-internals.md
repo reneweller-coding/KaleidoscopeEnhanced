@@ -16169,3 +16169,16 @@ LargeHadronCollision a shimmer of about 1.02 (slower tracks did not change it --
 1.0 and 1.2.  Single jumps of 5.0 to 6.0, near the threshold, in DropCountdownVortex (at a stop of the music),
 CrystallineCavernTessellation, ExBDriftCycloids and EnneperMinimalSurfaceHyperfold (in some windows), and Physarum's at
 the end of its window, inside the cross-fade to a far brighter scene.
+
+**After the section above (the same evening).**  WaveSpeedPhotoTank was not the modulation and not the step rate's
+unevenness: it took 240 steps a second and its sources swing at 0.03 .. 0.05 of a turn a step -- 7 to 12 Hz, the
+ripples themselves flickered -- and the photo's sharp lines set sharp jumps of the wave speed that scatter into the
+grid's finest modes.  120 steps a second, the speed at most 0.3 from a broader mip: shimmer 0.84 -> 1.48.  A field's
+step rate times its own oscillation per step is a frequency on the screen; above a few hertz it flickers.
+RotorRouterAggregate (960 steps a second) showed each rotor's direction as its own cut of the photo, and where chips
+still pass a rotor turns dozens of times a frame: busy cells show the calm mean now (below the bench's motion floor).
+PulsarJet turned its whole system at 10 rad a second and scrolled the jets' grain a unit a frame: 1.5 rad a second,
+6 units a second (below the motion floor; the pulsar turns visibly slower).  LambWaveGuidePhoto's short waves folded
+the photo over: their amplitude falls as 1 / (1 + 0.5 k) (shimmer 1.05 -> 1.11; its tile frames in that window, a fan
+of fine lines, not solved).  HyperlaneJunction's crests at a fifth of their pace and DysonSphereCore's near panels
+shrinking instead of popping out left their shimmer measure as it was (1.05, 1.08): its cause there is elsewhere.
