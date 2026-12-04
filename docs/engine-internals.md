@@ -16042,3 +16042,82 @@ parts; cause not found).  SpectrumCity: 53 tile frames in 77 s at the right edge
 their window grid runs several cells a frame through a tile -- temporal aliasing of a fast near pattern; a wider fade
 of the windows over the band energy did not change it (taken back).  It wants the windows fading to their mean by
 their speed on the screen, as they already do by their size.
+
+## 04.12.2026 (96): the tile list worked through -- a hash the modulation moved, a photo read far too fine, a zoom that did not close, fast points drawn as their way, and the catalogue chunks measured again
+
+**How it was measured.**  The catalogue run with the event piece (`EventsFull3`, 2040 of 2475 scenes before it was
+paused for the agents' bench runs; it resumes on the new build) found the scenes; each was measured again in its own
+chunk -- `--only-chunk k` with k = (row - 1) // 30 of the run's rows, the same music, the same photo cycle -- before and
+after its fix.  A small list of scenes gives another window and other counts; the first rounds of this day compared
+across windows and read noise as progress or as none (KaleidoCubeUnfold 69 and 215 in two windows, the same code).
+
+**The modulation moved a hash's input.**  KaleidoCubeUnfold showed another kaleidoscope in every square in every
+frame -- all but the square numbered 0.  Its squares' numbers, `dot( centre, vec2( 7.0, 13.0 ) )`, were among the
+constants the modulation moves (cache/modsrc/Scene2D_KaleidoCubeUnfold.frag.scan: `slot 7.0 in main`, `slot 13.0 in
+main`), and they reach `fract( sin( id * 12.9898 ) * 43758.5453 )` in a helper through its parameter: the smallest move
+gave another number every frame.  `hashName()` knew only functions named hash or rand.  `Scan::inlineHash()`: a sine or
+a cosine multiplied by a literal of 100 or more is a hash, and a value that reaches its argument is a switch, not free
+(discreteUse()); the scan's revision is 10, so every cached choice is made again.  `Kaleidoscope.exe --modslots <list>`
+prints the constants chosen per shader, to compare two revisions.  CueSelfTest: the sine hash's constants, a number
+reaching it through a call, and a wave's frequency beside it (free).
+
+**A photo read far too fine.**  The same scene read the photo at a fixed mip level of 0.7 while a square shows 0.6 of
+it on a sixth of the screen's height -- seven to twenty-five texels to a pixel; the level follows the scale now (and an
+arm's squeeze on top of it), computed, not from fwidth(), whose derivatives jump at the mirrors' seams.
+
+**A zoom that did not close.**  MatryoshkaPhotoDoll zooms about the photo's bright spot with `mod( zoom, L )`; the copy
+in the window was centred on the spot, but only a copy placed where the scaling puts the picture -- spot + ( picture -
+spot ) * ratio, the spot its fixed point -- is the whole picture at the period's end.  The jump was 0.5 - spot, every
+period (18.6).  The tint and the copies' frames follow a depth counted on with the zoom, depth - zf / L.
+
+**Fast points drawn as their way.**  GalacticCoreBlackHole's orbiting stars (up to 3.4 units a second, twice their
+radius a frame) and GroupOrbitTracer's comet head (a point of 0.009 that jumped twice its size a frame) are drawn as
+the arc or the segment they cover in a thirtieth of a second; the stars at half the pace.  GroupOrbitTracer's trail
+cut its segments longer than 0.1 off, and they switched as the pace crossed the bound: they fade between 0.08 and 0.12.
+
+**Whole frames on fast values, things at the eye, seams that run.**  FractalKIFS zoomed the whole frame with the pitch,
+0.04 a frame at a change of note (on the swell now).  FerrofluidHexMatrix's spikes, seven units tall at the knob's top,
+rose through the eye at 2.8 (they shrink within 2.6 units of the camera's place).  HyperDimensionalTesseractTunnel's
+`mod( z, 4.0 )` and `fract( z * 0.2 )` cut rings that ran outward ever faster (a triangle wave, mirrored coordinates).
+CyberGridCity's street grid strobed at the eye (it comes in over 1.5 .. 5 units), BismuthHyperLabyrinth's rings were a
+light only on the kick (a base glow, the kick 40 % over it).
+
+**Maps that alternate per step.**  CoupledMapLatticeChaosWaves' logistic maps alternate between two values from step
+to step; its shown average took the single step and kept a tenth of the alternation (shimmer 0.55): the mean of the
+last two steps cancels it.  RulkovNeuronMapBursts spikes at every step of a burst: shown as an average over about four
+steps.  ExcitablePhotoRefraction's stimulus came in over one or two frames and set a blob alight at once (four jumps
+of 6.3 at the quarter bars): over a fifth of its slot now, and the medium is shown through a short average.
+PaintCollisionSlowMo's frame was the mist alone between two collisions (flat frames in the bench and in the show's own
+watch): its ground is the photo, dim and broad.
+
+Measured, each in its catalogue chunk, before -> after: MatryoshkaPhotoDoll 1 jump (18.6) -> 0; FractalKIFS 3 jumps ->
+0; GalacticCoreBlackHole 133 tile frames -> 0; FerrofluidHexMatrix 104 tile frames, 1 flat, 1 flicker -> 8, 0, 0;
+GroupOrbitTracer 14 -> 0; HyperDimensionalTesseractTunnel 12 -> 6.
+ExcitablePhotoRefraction 4 jumps -> 0; PaintCollisionSlowMo 6 flat frames -> 0; CoupledMapLatticeChaosWaves shimmer
+0.55 -> 1.48; RulkovNeuronMapBursts 1.0 -> 1.29 (4 tile frames -> 0); and on the new build (the inline-hash rule)
+KaleidoCubeUnfold 231 tile frames -> 0.
+
+**The rest of the list, in five parallel passes** (the commits after 8c99ebeb say per scene what was found):
+PenroseParquet (a ribbon's hue switched to the stronger wave's, 4 jumps -> 0), PersistenceOfVisionFan (the spoke as its
+sweep, shimmer 0.94 -> 1.92), QuasiperiodicDualGrid (2 -> 0), ReactionDiffusionKaleidoscope (the swell's zoom at +-6 %,
+5 jumps -> 0), SpriteElvesUpperLightning (sprites from nothing on the kick, 10 -> 0), SpectrumCity (an interpolated lot
+number in a hash times 43758: windows of noise, 69 -> 8 in the same chunk), StepSequencerGrid (9 -> 0),
+SuperconductingLevitationMeissnerPinch (colour on the fast centroid, 3 -> 0), QuantumHallEdgeCurrents (a pulse at the
+eye, 72 -> 0), QuantumSlipstream (per-pixel static, flicker 2 -> 0), MirrorLabyrinthPanels (38 -> 0),
+PrismaticLaserVault (12 -> 1), PlasmaFilamentTornado (strands 1.5 px apart, shimmer 0.91 -> 1.73; now 16 bundles of
+four), FlockingPhaseTransition (the bare noisy heading, 10 -> 0; the disordered gas is calmer now),
+BoseEinsteinVortexTangle (9 -> 0), CyberGridCity (exact hits and four instants across a frame, 48 -> 12),
+BismuthHyperLabyrinth (occlusion from the field, not the step count, 28 -> 3), ChromeDreams (13 -> 7, flicker 3 -> 0).
+
+**Constants the scanner still takes for continuous.**  A vector that holds a tile's whole numbers and a distance is
+tainted as one: QuasiperiodicDualGrid's `mod( m.x, 4.0 )` and `fract( m.y * 7.3 )` were moved, and the tiles changed
+shade one by one; a factor of an atan() angle must stay whole (QuantumSlipstream's 12.0 cut a seam where the angle
+wraps).  Both scenes declare these `const` now (the scan skips const declarations); the scanner's taint is not yet
+per component, and other scenes may carry the same.
+
+**Left.**  SpectrumFilter keeps one jump (9.6 at 18.5 s in its chunk) with the FFT mask on the slow spectrum -- not
+the mask alone; CyborgHiveShip 13 tile frames (a near pillar's gleam), HolographicLaserDiffractionGrid 5 (shimmer 1.01),
+LambWaveGuidePhoto 13 (a mip by the map's stretch did not help); single jumps of 5 to 8 in NoirSearchlights and
+FractalMorphoDendrite that did not come back in their chunks, PianoStringHammerWaves likewise; DeJongNebula (one of
+7.8), RecursiveTesseractZoomAbyss (2 flat frames), OscilloRings (5.2), seen in the verification chunks.  The catalogue
+run resumes at row 2041 on this build.
