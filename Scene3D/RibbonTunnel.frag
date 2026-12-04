@@ -9,7 +9,7 @@
  *  across the ribbon width (vSide) multiplying the per-vertex colour vCol.
  *
  *  This fragment stage reads no audio uniforms directly; the reactivity
- *  (bar-phase twist from audioBarPhase, kick bulges from audioKick and
+ *  (a swing once a phrase from audioPhrasePos, kick light from audioKick and
  *  audioBass, swell breathing, hue drift from audioChromaHue, drop
  *  brightening from audioDrop) is entirely computed in RibbonTunnel.vert and
  *  arrives here already baked into vCol.

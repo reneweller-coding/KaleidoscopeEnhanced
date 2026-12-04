@@ -300,7 +300,11 @@ void main()
     float lw = 0.0012 + 0.0012 * clamp( lineP, 0.0, 1.0 );
     float h = max( audioHarmAdvance, 0.0 );
     float hk = floor( h ), hm = smoothstep( 0.15, 0.85, h - hk );
-    float n = mix( 2.0 + mod( hk * 3.0, 5.0 ), 2.0 + mod( ( hk + 1.0 ) * 3.0, 5.0 ), hm );
+    // The two roses of the harmony steps, cross-faded (since 04.12.2026).  The petal count glided from the one to the
+    // other through the non-integers, and there the web is a different figure in every frame: a vertex far along the
+    // rose moves by its index times the step angle -- some 250 radians -- per unit of the count, and the whole web
+    // scrambled for most of each harmony step (42 frames of a blinking tile in 22 s on the bench with the event piece).
+    float n0 = 2.0 + mod( hk * 3.0, 5.0 ), n1 = 2.0 + mod( ( hk + 1.0 ) * 3.0, 5.0 );
     float run = 0.01 * sceneTime + 0.04 * audioAdvance;
     float glow = 0.6 + 0.6 * clamp( audioSwell, 0.0, 1.0 );
     vec3  col = famCol( fh, 0.45 ) * 0.015;
@@ -310,16 +314,21 @@ void main()
         float step_a = radians( 71.0 + 17.0 * fr + 6.0 * sin( run + 1.3 * fr ) ); // the step angle, gliding
         vec2  c = vec2( 0.25 * ( fr - 0.5 ), 0.0 );
         float rot = 0.3 * fr + 0.2 * run;
-        float acc = 0.0;
-        vec2  prev = c;
+        float acc0 = 0.0, acc1 = 0.0;
+        vec2  prev0 = c, prev1 = c;
         for ( int k = 0; k <= 200; ++k )
         {
             float th = float( k ) * step_a;
-            vec2  pt = c + R * ( 0.9 - 0.25 * fr ) * sin( n * th ) * vec2( cos( th + rot ), sin( th + rot ) );
-            if ( k > 0 )
-                acc += exp( -pow( segD( p, prev, pt ) / lw, 2.0 ) );
-            prev = pt;
+            vec2  dir = R * ( 0.9 - 0.25 * fr ) * vec2( cos( th + rot ), sin( th + rot ) );
+            vec2  pt0 = c + sin( n0 * th ) * dir, pt1 = c + sin( n1 * th ) * dir;
+            if ( k > 0 && hm < 0.999 )
+                acc0 += exp( -pow( segD( p, prev0, pt0 ) / lw, 2.0 ) );
+            if ( k > 0 && hm > 0.001 )
+                acc1 += exp( -pow( segD( p, prev1, pt1 ) / lw, 2.0 ) );
+            prev0 = pt0;
+            prev1 = pt1;
         }
+        float acc = mix( acc0, acc1, hm );
         col += famLight( fh, 0.35 + 0.3 * fr, 0.4 ) * acc * glow * 0.35;
     }
     finish( famExpose( col, 1.55, 1.00, 0.00, fh ) );

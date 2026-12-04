@@ -127,7 +127,9 @@ void main()
     // a small change -- the dots at the frame's rim blinked, 44 tile frames on the catalogue bench with the event
     // piece)
     float cell_l = 0.2;
-    float adv = ( time + audioAdvance * 2.0 ) * trav_v; // forward scroll (jump-free)
+    // forward scroll (jump-free) -- at half the pace since 04.12.2026: a cell is 0.2 long, and at 5 to 12 cells a
+    // second the nearest beads moved by their own size from frame to frame, a strobe in the frame's corners
+    float adv = ( time * 0.5 + audioAdvance * 1.0 ) * trav_v;
     vec4  O = vec4( 0.0 );
     float t = 0.1, x = 0.0;
 
@@ -142,9 +144,12 @@ void main()
         o.xy = o.xy * rotv( floor( ( atan( o.y, o.x ) - x ) / seg + 0.5 ) * seg + x );
         o.x = fract( o.xy ).x - 0.8;
         t += x = length( o ) * 0.5 - 0.014;
+        // (the nearest beads faded since 04.12.2026: the cells scroll a quarter of their length a frame, and the
+        // nearest -- the largest on the screen -- leapt across the frame's corners: 19 to 90 frames of a blinking tile
+        // in 22 s there on the bench with the event piece)
         O += ( 1.0 + cos( t * 0.5 + r + vec4( 0.0, 1.0, 2.0, 0.0 ) ) )
              * ( 0.3 + sin( 3.0 * t + r * 5.0 ) / 4.0 )
-             / ( 8.0 + x * 4e2 );
+             / ( 8.0 + x * 4e2 ) * smoothstep( 0.15, 0.9, t );
     }
 
     vec3 col = max( O.rgb, 0.0 );
@@ -160,11 +165,15 @@ void main()
 
     // Image-forward: picture colours the vortex + faint nebula; the hue sweeps
     // gently once per bar (continuous across the bar wrap).
-    vec2  uv = gl_FragCoord.xy / resolution;
-    float himg = dot( imgPal( dot( col, vec3( 0.333 ) ) * 6.0
+    vec2 uv = gl_FragCoord.xy / resolution;
+    // (The photo's hue cue read at a third of the brightness and turning by a third of a radian a unit, since
+    // 04.12.2026: at six times the brightness and three radians a unit, a bead a little brighter or darker turned its
+    // colour by up to a radian and a half -- the frame's corners swung every three or four frames, 39 to 121 frames
+    // of a blinking tile in 22 s on the bench with the event piece.)
+    float himg = dot( imgPal( dot( col, vec3( 0.333 ) ) * 2.0
                               + length( gl_FragCoord.xy / resolution - 0.5 ) * 4.0 ),
                       vec3( 0.333 ) );
-    col = hueRot( col, ( himg - 0.5 ) * 3.0 + time * 0.05
+    col = hueRot( col, ( himg - 0.5 ) * 1.0 + time * 0.05
                            + 0.45 * sin( audioBarPhase * 6.28318 ) );
 
     // Per-activation: a spinning n-fold kaleidoscopic image rosette woven into
@@ -176,7 +185,7 @@ void main()
         kp = mat2( cos( ka ), sin( ka ), -sin( ka ), cos( ka ) ) * kp;
         vec3  ros = img( fract( kaleido( kp, float( kSides ) ) * 0.8 + 0.5 ) );
         float ros_w = ( rosetteP <= 0.001 ) ? 0.22 : rosetteP;
-        col += ros * ros * ros_w * ( 0.6 + 0.4 * audioLevel );
+        col += ros * ros * ros_w * ( 0.7 + 0.28 * audioLevel ); // (0.6 + 0.4 until 04.12.2026)
     }
 
     fragColor = vec4( col, 1.0 );

@@ -197,7 +197,10 @@ void main()
             float orbit_radius = 0.2 + hash11( seed ) * 1.5;
             // Slowed down a lot: up to 35 rad/s whipped the stars around the hole as
             // "very fast circles".
-            float speed = ( 0.5 + hash11( seed + 1.0 ) * 1.2 ) / orbit_radius;
+            // (the inner orbits at the pace of a radius of 0.45 at most since 04.12.2026: at 0.2 a star went round
+            // at 8.5 rad/s, through the lensed zone in a few frames -- 94 frames of a blinking tile in 22 s beside
+            // the hole on the bench with the event piece)
+            float speed = ( 0.5 + hash11( seed + 1.0 ) * 1.2 ) / max( orbit_radius, 0.45 );
 
             // Retrograde or prograde
             speed *= ( hash11( seed + 2.0 ) > 0.5 ) ? 1.0 : -1.0;
@@ -213,7 +216,9 @@ void main()
 
             if ( d2_star < 0.1 )
             {
-                float s_int = 0.001 / max( d2_star * d2_star, 0.0001 );
+                // (its core held to 1.5 and its rim faded to nothing at 0.1 since 04.12.2026: the core reached ten
+                // times white, and the rim stood at a tenth of it -- a hard-edged disc that the lens smeared)
+                float s_int = min( 0.001 / max( d2_star * d2_star, 0.0001 ), 1.5 ) * smoothstep( 0.1, 0.06, d2_star );
                 // Flares / tidal disruption near the black hole
                 // the selection fades into the next one over the interval instead of switching in a frame (the jump
                 // screening of 02.12.2026)
@@ -222,7 +227,8 @@ void main()
                                      step( 0.8, hash11( floor( sel ) + 1.0 + seed ) ),
                                      smoothstep( 0.0, 1.0, fract( sel ) ) )
                                 * ( 1.0 - smoothstep( 0.37, 0.43, orbit_radius ) );
-                s_int *= mix( 1.0, 2.0 + audioKick * 5.0, flaring ); // bright flash
+                s_int *= mix( 1.0, 2.0 + audioKick * 0.8, flaring ); // bright flash (the kick at 40 %, V7d: 5.0 until
+                                                                     // 04.12.2026)
 
                 vec3 s_color = imgPalette( hash11( seed + 3.0 ) );
                 col += s_color * s_int * sp;

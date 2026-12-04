@@ -170,7 +170,7 @@ void main()
         kp = mat2( cos( ka ), sin( ka ), -sin( ka ), cos( ka ) ) * kp;
         vec3  ros = img( fract( kaleido( kp, float( kSides ) ) * 0.8 + 0.5 ) );
         float ros_w = ( rosetteP <= 0.001 ) ? 0.22 : rosetteP;
-        col += ros * ros * ros_w * ( 0.6 + 0.4 * audioLevel );
+        col += ros * ros * ros_w * ( 0.7 + 0.28 * audioLevel ); // (0.6 + 0.4 until 04.12.2026)
     }
 
     fragColor = vec4( col, 1.0 );

@@ -475,10 +475,14 @@ void main()
         float bead = smoothstep( 0.10, 0.0, row_y ) * smoothstep( 0.16, 0.02, abs( bead_z - 0.5 ) );
         // A pulse runs bow-ward along the row on every kick.
         float chase = exp( -abs( fract( hp.z * 0.08 - audioBeatPhase ) - 0.5 ) * 9.0 );
-        col += vec3( 0.35, 0.85, 1.0 ) * bead * ( 0.35 + 1.5 * chase * audioKick ) * glw;
+        // (the kick at 40 % of the bead's light since 04.12.2026, rule V7d: the beads under the pulse went to five
+        // times their light on a kick)
+        col += vec3( 0.35, 0.85, 1.0 ) * bead * ( 0.45 + 0.18 * chase * audioKick ) * glw;
 
         // ---- navigation strobe on the spine ----
-        float strobe = pow( max( 0.0, 1.0 - abs( fract( audioBeatPhase - 0.06 + 0.5 ) - 0.5 ) * 9.0 ), 3.0 );
+        // (a soft beacon over a third of the beat since 04.12.2026, not a flash of two frames: it lit its tile for
+        // one frame on every beat -- 18 of 18 blinking frames on the bench with the event piece fell on a beat)
+        float strobe = 0.6 * pow( 0.5 + 0.5 * cos( 6.2831853 * ( audioBeatPhase - 0.06 ) ), 4.0 );
         float at_top = smoothstep( 1.35, 1.65, hp.y ) * smoothstep( 0.9, 0.4, abs( hp.x ) );
         col += vec3( 1.0, 0.35, 0.30 ) * at_top * strobe * 0.85 * glw;
 
@@ -490,7 +494,8 @@ void main()
             float r = length( bp.xy ) / 0.62;
             float core = pow( clamp( 1.0 - r, 0.0, 1.0 ), 1.6 );
             vec3  flame = mix( vec3( 0.30, 0.65, 1.0 ), vec3( 0.85, 0.95, 1.0 ), core );
-            col += flame * core * ( 1.1 + 1.5 * audioSwell + 1.8 * audioKick ) * glw;
+            col += flame * core * ( 1.1 + 1.5 * audioSwell + 0.44 * audioKick ) * glw; // (1.8 kick until 04.12.2026,
+                                                                                       // V7d)
         }
     }
 
@@ -505,7 +510,7 @@ void main()
             float pd = length( ( ruv - sp ) * vec2( 1.0, 2.1 ) );
             float plume = exp( -pd * ( 5.5 - 1.6 * audioSwell ) );
             vec3  pc = mix( vec3( 0.25, 0.60, 1.0 ), vec3( 0.75, 0.90, 1.0 ), 0.4 );
-            col += pc * plume * ( 0.30 + 0.55 * audioSwell + 0.40 * audioKick ) * glw;
+            col += pc * plume * ( 0.30 + 0.55 * audioSwell + 0.12 * audioKick ) * glw; // (0.40 kick until 04.12.2026)
         }
     }
 

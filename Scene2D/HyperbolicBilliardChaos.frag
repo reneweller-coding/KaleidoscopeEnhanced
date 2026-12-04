@@ -284,7 +284,7 @@ void main()
                              ? min( min( 1.0 - abs( x.x ), 1.0 - abs( x.y ) ), length( x ) - 0.55 )
                              : ( abs( x.x ) <= 1.0 ? 1.0 - abs( x.y ) : 1.0 - length( vec2( abs( x.x ) - 1.0, x.y ) ) );
             c += mix( tone, vec3( 1.0 ), 0.5 ) * exp( -wall * wall * 6000.0 )
-                 * ( 0.3 + 0.6 * clamp( audioKick, 0.0, 1.0 ) );
+                 * ( 0.45 + 0.18 * clamp( audioKick, 0.0, 1.0 ) ); // (0.3 + 0.6 until 04.12.2026, V7d)
         }
         col += w * c;
     }

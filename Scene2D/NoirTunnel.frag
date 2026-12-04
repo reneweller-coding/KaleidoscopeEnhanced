@@ -15,11 +15,11 @@
  *  Audio Reactivity (structure, not only light):
  *    audioAdvance    -> the flight (integrated, jump-free)
  *    audioPhase      -> the bore turns (integrated)
- *    audioSpread     -> throat depth
+ *    audioSwell      -> throat depth (the spread until 04.12.2026: a fast value, V7d)
  *    audioRoughness  -> the rings waver (stetig)
  *    audioMode       -> the light's temperature: cold in minor, warm in major (slow blend)
  *    audioHarmChange -> the slits open wider (slow envelope)
- *    audioBass       -> the lamp at the end and the slits glow (light)
+ *    audioBassSlow   -> the lamp at the end and the slits glow (light; a fifth of it the fast band)
  *
  *  Knobs: ringsP (slits along the bore), louvreP (louvres around it), photoP (how
  *  much the wall shows the photo), lampP (the lamp at the end), hueP (tint).
@@ -42,11 +42,12 @@ uniform float audioLevel;      ///< Overall loudness, 0..1.
 uniform float audioValence;    ///< Mood valence: 0 dark .. 1 bright.
 uniform float audioChromaHue;  ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioPhase;      ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSpread;     ///< Spectral spread, 0..1.
+uniform float audioSwell;      ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioRoughness;  ///< Roughness (dissonance) of the sound, 0..1.
 uniform float audioMode;       ///< Mode of the music: 0 minor .. 1 major.
 uniform float audioHarmChange; ///< Harmonic change (chord change) envelope, 0..1.
 uniform float audioBass;       ///< Bass band level, 0..1.
+uniform float audioBassSlow;   ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
 uniform float ringsP;  ///< Rings knob: slits along the bore, 0..1.
 uniform float louvreP; ///< Louvre knob: louvres around it, 0..1.
@@ -128,18 +129,22 @@ void finish( vec3 col )
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
-    vec2  p = screenP() * 2.4;
-    float bass = clamp( audioBass, 0.0, 1.0 );
+    vec2 p = screenP() * 2.4;
+    // (Since 04.12.2026: the light of the bass mostly from the slowed band, the throat on the swell, the slits opening
+    // by a third of what they did.  The throat on the spectral spread moved every ring with each change of the sound,
+    // the fast bass lit the whole bore by up to 60 % within frames, and on a chord change the slits widened at
+    // once -- 22 frames of a blinking tile in 22 s at the frame's sides on the bench with the event piece.)
+    float bass = clamp( 0.8 * audioBassSlow + 0.2 * audioBass, 0.0, 1.0 );
     float r = max( length( p ), 1e-3 );
     float a = atan( p.y, p.x ) + 0.012 * sceneTime + 0.2 * audioPhase;
-    float throat = 0.45 * ( 0.8 + 0.4 * clamp( audioSpread, 0.0, 1.0 ) );
+    float throat = 0.45 * ( 0.8 + 0.4 * clamp( audioSwell, 0.0, 1.0 ) );
     float z = throat / r;
     float u = z + 0.35 * sceneTime + 1.2 * audioAdvance;
     // Rings of light along the bore; they waver a little with the roughness.
     float nr = 1.2 + 2.2 * clamp( ringsP, 0.0, 1.0 );
     float wav = 0.06 * clamp( audioRoughness, 0.0, 1.0 ) * sin( a * 3.0 + 0.7 * sceneTime );
     float ru = u * nr + wav;
-    float open = 0.07 + 0.08 * clamp( audioHarmChange, 0.0, 1.0 );
+    float open = 0.07 + 0.027 * clamp( audioHarmChange, 0.0, 1.0 );
     float rt = abs( fract( ru ) - 0.5 ); // 0 on a ring's middle (continuous)
     float fw = fwidth( ru ) * 1.5;
     float ring = smoothstep( open + fw, open - fw, rt ) + 0.25 * exp( -rt * 18.0 );
@@ -158,7 +163,9 @@ void main()
     vec3  cold = vec3( 0.75, 0.84, 1.0 ), warm = vec3( 1.0, 0.84, 0.62 );
     vec3  light_c = mix( mix( cold, warm, clamp( audioMode, 0.0, 1.0 ) ), hsv2rgb( vec3( hueP, 0.35, 1.0 ) ), 0.1 );
     // Depth: the far rings thin out into darkness, the nearest burn brightest.
-    float near = exp( -z * 0.22 );
+    // (and the nearest rings fade out since 04.12.2026: at the frame's sides, a depth of about 0.2, a ring rushed past
+    // within three or four frames, once a second -- 22 frames of a blinking tile in 22 s on the bench)
+    float near = exp( -z * 0.22 ) * smoothstep( 0.12, 0.45, z );
     ring *= 1.0 - smoothstep( 0.3, 0.8, fw ); // rings finer than a pixel fade out
     vec3 col = light_c * ring * louvre * ( 0.25 + 1.1 * silver ) * ( 0.4 + 0.9 * near ) * ( 0.8 + 0.5 * bass );
     // The lamp at the end of the bore, and the faint light it throws down the walls.

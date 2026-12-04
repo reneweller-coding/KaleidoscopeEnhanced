@@ -31,7 +31,10 @@ void main()
             vec2 dir = vec2(cos(th), sin(th));
             float w = m == 0 ? 0.04 * k * k / sqrt(1.0 + 0.02 * k * k) : (m == 1 ? 1.6 * k / sqrt(1.0 + 0.1 * k) : sqrt(pow(4.0 + 3.0 * fm, 2.0) + 1.6 * k * k));
             float ph = k * dot(p, dir) - w * tt + 6.2831853 * h.z;
-            float a = wm * A / (1.0 + 0.15 * k);
+            // (the waves whose phase runs more than a quarter turn a frame fade out since 04.12.2026: the fastest
+            // modes moved the photo's fine detail by a quarter of their period a frame, and where the music's
+            // advance surged on a kick they aliased -- blinking tiles on the bench with the event piece, on the kick)
+            float a = wm * A / (1.0 + 0.15 * k) * (1.0 - smoothstep(35.0, 60.0, w));
             D += a * dir * cos(ph);
             G += a * k * dir * cos(ph);
         }

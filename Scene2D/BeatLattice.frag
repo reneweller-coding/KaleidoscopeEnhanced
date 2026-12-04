@@ -139,8 +139,13 @@ void main()
     // It grows out of the centre and is gone before the phase wraps: at full strength at both ends a disc stood in
     // the centre from one frame to the next, once a beat, while the ring left through the corners (02.12.2026).
     float ring_r = audioBeatPhase * 1.15;
-    float ring = exp( -pow( ( r - ring_r ) * 9.0, 2.0 ) )
-                 * smoothstep( 0.0, 0.25, audioBeatPhase ) * ( 1.0 - smoothstep( 0.8, 1.0, audioBeatPhase ) );
+    // (Wider as it grows and gone by the frame's edge since 04.12.2026: at a ninth of a unit wide and full strength
+    // it left through the top and the bottom edge, 0.5 from the centre, crossing their tiles within three frames on
+    // every beat -- 25 frames of a blinking tile in 22 s on the bench with the event piece.)
+    // (its light divided by the same width: widened at full strength it was a broad bright band that lifted the whole
+    // frame by a quarter within four frames)
+    float ring = exp( -pow( ( r - ring_r ) * 9.0 / ( 1.0 + 3.0 * r ), 2.0 ) ) / ( 1.0 + 3.0 * r )
+                 * smoothstep( 0.0, 0.25, audioBeatPhase ) * ( 1.0 - smoothstep( 0.3, 0.55, audioBeatPhase ) );
     // Downbeat: a wider, brighter surge on the bar's "1".
     float db_ring = exp( -pow( ( r - audioBarPhase * 1.3 ) * 5.0, 2.0 ) ) * audioDownbeat;
 
@@ -149,10 +154,14 @@ void main()
     float swp = 0.5 + 0.5 * cos( ( ang - audioBarPhase ) * 2.0 * Pi );
     swp = swp * swp * swp;
 
-    vec3 col = pic * ( 0.45 + 0.60 * audioBeat + 0.25 * audioOnset );
-    col += edges * imgPal( crease * 10.0 + r * 2.0 ) * ( 0.45 + 1.5 * audioBeat );
-    col += ring * imgPal( r * 3.0 ) * ( 0.30 + 0.90 * audioBeat );
-    col += db_ring * imgPal( r * 3.0 + 1.5 ) * 0.8;
+    // (Since 04.12.2026 the beat lifts the whole picture by a sixth at most and the creases by 40 %: the picture
+    // went to more than twice its light on every beat and the creases to four times -- 26 frames of a blinking tile
+    // in 22 s on the bench with the event piece, on the snare; at 40 % of the whole picture it still pulsed by a third
+    // in two frames.  The bases carry the mean the beat used to add.)
+    vec3 col = pic * ( 0.68 + 0.08 * audioBeat + 0.03 * audioOnset );
+    col += edges * imgPal( crease * 10.0 + r * 2.0 ) * ( 0.90 + 0.30 * audioBeat );
+    col += ring * imgPal( r * 3.0 ) * ( 0.55 + 0.22 * audioBeat );
+    col += db_ring * imgPal( r * 3.0 + 1.5 ) * 0.35; // (0.8 until 04.12.2026: a ring that exists only on the downbeat)
     col *= 0.80 + 0.35 * swp;
 
     // Mood grade + image-driven hue variance.

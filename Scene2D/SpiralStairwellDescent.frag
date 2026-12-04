@@ -134,7 +134,10 @@ void main()
             float h_step = ( step_idx / steps_per_turn ) * rise_total - descent;
             // The ray at depth d has passed the tread if d >= h_step (tread is
             // a horizontal surface at depth h_step, at this angle).
-            if ( d >= h_step && d < h_step + 0.02 + 0.06 )
+            // (a tread at least as thick as the march's step since 04.12.2026: farther in, the step outgrew the 0.08 of
+            // a tread, and as the stairs descended a tread was caught by a sample in one frame and slipped between two
+            // in the next -- 23 frames of a blinking tile in 22 s on the bench with the event piece)
+            if ( d >= h_step && d < h_step + max( 0.02 + 0.06, 0.045 + d * 0.03 ) )
             {
                 hit_d = h_step;
                 hit_r = r;

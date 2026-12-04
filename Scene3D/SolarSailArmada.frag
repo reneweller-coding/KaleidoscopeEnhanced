@@ -18,11 +18,9 @@
  *    audioChromaHue -> hue rotation of the finished frame (musical key)
  *    audioSwell     -> base amplitude of the sails' tacking (see .vert)
  *    audioAdvance   -> orbital phase of the fleet (see .vert)
- *    audioSpread    -> fleet dispersion: tight formation on a narrow spectrum,
- *                      scattered to the far orbits on rich harmonics (.vert)
+ *    audioSwell     -> fleet dispersion as well: tight formation when quiet,
+ *                      scattered to the far orbits as it swells (.vert)
  *    audioBuildUp   -> the sails tack harder as an EDM build climbs (.vert)
- *    audioSharpness -> glint lobe, broad soft sheen vs hard narrow star, with
- *                      the gain scaled inversely to the width (see .vert)
  *
  *  @author René Weller
  */
@@ -96,7 +94,9 @@ void main()
     vec3 photo_col = img( fract( photo_uv ) );
 
     // Specular solar flare glint
-    vec3 glint_color = vec3( 1.0, 1.0, 1.0 ) * vGlint * ( 2.0 + 3.0 * audioKick );
+    // (the drums at 40 % of the light they lift since 04.12.2026, rule V7d: a glint went to two and a half times its
+    // light on a kick -- blinking tiles on the bench with the event piece, on the kick)
+    vec3 glint_color = vec3( 1.0, 1.0, 1.0 ) * vGlint * ( 2.5 + 1.0 * audioKick );
 
     // Structural carbon struts
     vec3 frame_color = vec3( 0.12, 0.14, 0.18 );
@@ -104,7 +104,7 @@ void main()
 
     // Inter-sail laser communication mesh glow
     float laser_beam = exp( -abs( sin( vQuadID * 0.1 + time * 4.0 ) ) * 12.0 ) * frame;
-    vec3  laser_col = vec3( 0.1, 0.8, 1.0 ) * laser_beam * ( 1.0 + 2.0 * audioKick );
+    vec3  laser_col = vec3( 0.1, 0.8, 1.0 ) * laser_beam * ( 1.3 + 0.52 * audioKick );
 
     vec3 col = ( surface_color + glint_color + laser_col ) * glw * sl;
 

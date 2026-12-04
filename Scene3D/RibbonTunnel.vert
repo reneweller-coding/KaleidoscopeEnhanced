@@ -29,7 +29,7 @@ uniform float time;   ///< Seconds since this activation, plus a rolled start (s
 
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
-uniform float audioBarPhase;  ///< Position within the current bar, 0..1.
+uniform float audioPhrasePos; ///< Position within the current 8-bar phrase, 0..1 (a clock that never jumps).
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
@@ -77,7 +77,10 @@ void main()
     // smooth per-bar swing.
     float ang = ri / 20.0 * 6.2831853
                 + z * 0.035
-                + 0.5 * sin( 6.2831853 * audioBarPhase )
+                // (once a phrase, not once a bar, since 04.12.2026: the bundle's swing is the frame's geometry, and
+                // on the bar the near ribbons crossed the corners within a few frames -- rule V7d; 49 frames of a
+                // blinking tile in 22 s on the bench with the event piece, a third of them at a bar's wrap)
+                + 0.5 * sin( 6.2831853 * audioPhrasePos )
                 + time * 0.05 + attrB.x * 6.2831853;
 
     // NESTED radii: one shared radius drew all 20 ribbons onto a single tube
@@ -115,7 +118,7 @@ void main()
                         attrB.z * 0.9 + sin( audioChromaHue ) * 0.5 );
     float kick_glow = audioKick * exp( -abs( z - 14.0 ) * 0.10 );
     col *= ( 0.5 + 0.5 * attrB.w )
-           * ( 1.0 + 1.5 * kick_glow + 1.2 * audioDrop );
+           * ( 1.0 + 0.4 * kick_glow + 0.4 * audioDrop ); // (1.5 and 1.2 until 04.12.2026, V7d)
     // A touch less fog than the old 0.020: with the ribbons spread over nested
     // shells, the far half of the tunnel is what carries the frame's edges,
     // and at 0.020 it had faded to nothing before it got there.

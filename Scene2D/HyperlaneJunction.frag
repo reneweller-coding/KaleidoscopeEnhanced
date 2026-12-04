@@ -207,7 +207,9 @@ void main()
                 float intersection = mix( step( 0.9, hash31( id + sel0 ) ), step( 0.9, hash31( id + sel1 ) ),
                                           smoothstep( 0.0, 1.0, sel - sel0 ) );
                 // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
-                float flash = intersection * audioKick * 2.0;
+                // (since 04.12.2026 a lit crossing glows, and the kick lifts it by 40 %: as a flash that existed only
+                // on the kick it came and went within a few frames)
+                float flash = intersection * ( 0.6 + 0.24 * audioKick );
 
                 vec3 local_col = lane_color * alpha * ( 0.75 + audioSwell * 0.5 );
                 // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
@@ -216,7 +218,10 @@ void main()
 
                 // (nothing at the eye itself: where the eye stood in a lane, its glow counted for every ray and the
                 // whole frame was one purple for a frame -- the recheck of the catalogue bench, 03.12.2026)
-                col += local_col * exp( -d * 0.05 ) * smoothstep( 0.05, 0.8, d );
+                // (and the lanes come in over 0.5 .. 4 units before the eye since 04.12.2026: nearer, a lane crossed a
+                // tile of the frame within a frame or two at the flight's pace -- 48 frames of a blinking tile in 22 s
+                // on the bench with the event piece)
+                col += local_col * exp( -d * 0.05 ) * smoothstep( 0.5, 4.0, d );
             }
         }
 

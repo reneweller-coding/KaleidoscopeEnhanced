@@ -11,9 +11,10 @@
  *    audioAdvance   -> orbital phase of the fleet (pre-integrated)
  *    audioSwell     -> base amplitude of the sails' tacking motion
  *    audioKick      -> sail size pulse
- *    audioSpread    -> FLEET DISPERSION: a narrow spectrum draws the armada
- *                      into a tight formation near the star, rich wide
- *                      harmonics scatter it out to the far orbits.  Applied to
+ *    audioSwell     -> FLEET DISPERSION: a quiet passage draws the armada
+ *                      into a tight formation near the star, a swelling one
+ *                      scatters it out to the far orbits (the spectral spread
+ *                      until 04.12.2026 -- a fast value, V7d).  Applied to
  *                      a SEPARATE display radius, never to `r` itself -- `r`
  *                      feeds orbit_speed, which multiplies absolute `time`, and
  *                      changing it would remap the whole orbital phase at once
@@ -21,10 +22,9 @@
  *                      the sails pitch further over on each swing, so the fleet
  *                      flashes edge-on more and more violently.  Amplitude only
  *                      -- the swing's time coefficient stays constant
- *    audioSharpness -> GLINT LOBE: dull material gives a broad soft solar
- *                      sheen on the foil, harsh bright material a hard narrow
- *                      star.  The gain is scaled inversely to the lobe width,
- *                      so widening cannot brighten the (un-tonemapped) frame
+ *    (the glint's lobe followed audioSharpness until 04.12.2026; it is a
+ *    fixed middle one now -- on a fast descriptor of the sound the glints
+ *    popped from frame to frame)
  *
  *  @author René Weller
  */
@@ -32,20 +32,18 @@ in vec4 attrA; ///< Vertex attribute A (meaning per geometry kind, see the stage
                ///< index).
 in vec4 attrB; ///< Vertex attribute B (meaning per geometry kind; e.g. normal or per-element seeds).
 
-uniform mat4  projM;          ///< Projection matrix.
-uniform float eyeOff;         ///< Stereo eye offset (0 in mono).
-uniform float time;           ///< Seconds since this activation, plus a rolled start (see sceneTime).
-uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                              ///< backwards).
-uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioBass;      ///< Bass band level, 0..1.
-uniform float audioMid;       ///< Mid band level, 0..1.
-uniform float audioHigh;      ///< High band level, 0..1.
-uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioSpread;    ///< Spectral spread, 0..1.
-uniform float audioBuildUp;   ///< Build-up toward a drop, 0..1.
-uniform float audioSharpness; ///< Sharpness of the sound: 0 dull and dark .. 1 bright and harsh.
+uniform mat4  projM;        ///< Projection matrix.
+uniform float eyeOff;       ///< Stereo eye offset (0 in mono).
+uniform float time;         ///< Seconds since this activation, plus a rolled start (see sceneTime).
+uniform float audioPhase;   ///< Rotation phase driven by the music (integrated, never jumps).
+uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                            ///< backwards).
+uniform float audioKick;    ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioBass;    ///< Bass band level, 0..1.
+uniform float audioMid;     ///< Mid band level, 0..1.
+uniform float audioHigh;    ///< High band level, 0..1.
+uniform float audioSwell;   ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBuildUp; ///< Build-up toward a drop, 0..1.
 
 out vec3  vPos;    ///< Position (from the vertex stage).
 out vec3  vNormal; ///< Surface normal (from the vertex stage).
@@ -72,7 +70,7 @@ void main()
     // FLEET DISPERSION rides on a separate DISPLAY radius instead, which
     // touches no integrated phase: a narrow spectrum draws the armada into a
     // tight formation, rich harmonics scatter it out to the far orbits.
-    float r_disp = r * ( 0.84 + 0.36 * clamp( audioSpread, 0.0, 1.0 ) );
+    float r_disp = r * ( 0.84 + 0.36 * clamp( audioSwell, 0.0, 1.0 ) ); // (the spread until 04.12.2026: V7d)
 
     // Quad center in 3D orbit
     vec3 center = vec3(
@@ -109,7 +107,9 @@ void main()
     // over the foil, harsh bright material -> a hard narrow star.  This scene
     // has no tonemap in the .frag, so the gain is scaled DOWN as the lobe
     // widens; a broad glint must not integrate to a brighter frame.
-    float shp = clamp( audioSharpness, 0.0, 1.0 );
+    // (a fixed middle sharpness since 04.12.2026: on audioSharpness -- a fast descriptor of the sound -- the lobe
+    // narrowed and widened from frame to frame, and the glints popped -- 16 frames of a blinking tile in 22 s)
+    float shp = 0.4;
     float glint = pow( max( dot( sail_normal, half_vec ), 0.0 ), mix( 12.0, 64.0, shp ) )
                   * ( 0.35 + 0.75 * shp );
 

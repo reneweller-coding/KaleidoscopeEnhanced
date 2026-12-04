@@ -78,7 +78,10 @@ void main()
                   + sin( t * 6.2831853 * 5.0 - ph * 0.41 ) * ( 0.35 + 2.2 * b4 );
 
     float front = 1.0 - li / 19.0; // 1 front .. 0 deepest
-    float y = mix( ghost, wv * 9.0, 0.25 + 0.60 * front );
+    // (the raw waveform at a third of the front line, not 85 %, since 04.12.2026: it is a new stretch of the signal
+    // every frame, unrelated to the last, and on a snare or an onset the front line leapt -- 24 frames of a blinking
+    // tile in 22 s on the bench with the event piece; the smooth harmonic ghost carries the shape)
+    float y = mix( ghost, wv * 9.0, 0.10 + 0.25 * front );
     y *= 0.9 + 0.5 * audioSwell;
 
     // Older echoes sit deeper and drift gently upward; sd gives the line
