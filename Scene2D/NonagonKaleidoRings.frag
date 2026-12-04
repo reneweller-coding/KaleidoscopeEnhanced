@@ -13,7 +13,7 @@
  *  gears of an astrolabe.  The photo's own colours, calmed toward one colour family.
  *
  *  Audio Reactivity (structure, not only light):
- *    audioSpectrum[32] -> each ring listens to its own band: its light follows that band's level
+ *    audioSpectrum[32] -> each ring listens to its own band: its light follows that band's level (slowed)
  *    audioAdvance      -> the rings turn, the odd ones one way and the even ones the other (integrated)
  *
  *  Knobs: ringP (the rings' width), pieceP (how much of the photo a petal shows), hueP.  Distinct from
@@ -29,15 +29,17 @@ uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
-uniform float sceneTime;         ///< Seconds since this scene was activated.
-uniform float sceneAdvance;      ///< The music's advance since this scene was activated (integrated, never jumps).
-uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                 ///< backwards).
-uniform float audioLevel;        ///< Overall loudness, 0..1.
-uniform float audioValence;      ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;    ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
-uniform float audioPhase;        ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
+uniform float sceneTime;             ///< Seconds since this scene was activated.
+uniform float sceneAdvance;          ///< The music's advance since this scene was activated (integrated, never jumps).
+uniform float audioAdvance;          ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                     ///< backwards).
+uniform float audioLevel;            ///< Overall loudness, 0..1.
+uniform float audioValence;          ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioChromaHue;        ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioPhase;            ///< Rotation phase driven by the music (integrated, never jumps).
+uniform float audioSpectrum[32];     ///< Spectrum bands, 0..1.
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (rule
+                                     ///< V7d).
 
 uniform float ringP;  ///< Ring knob, 0..1.
 uniform float pieceP; ///< Piece knob: how much of the photo a petal shows, 0..1.
@@ -259,8 +261,12 @@ void main()
         float dir = mod( ring, 2.0 ) > 0.5 ? -1.0 : 1.0;
         vec2  q = kfold( rot2( dir * turn * ( 0.5 + 0.1 * ring ) + ring ) * p, sides );
         vec2  uv = q / ( W * 2.5 ) * sz * 0.5 + vec2( 0.3 + 0.08 * ring, 0.4 + 0.05 * sin( ring ) );
-        float band = audioSpectrum[int( mod( 3.0 + 4.0 * ring, 30.0 ) )];
-        col += w * tone( imgLod( uv, 0.7 ), fh ) * ( 0.6 + 0.8 * clamp( band, 0.0, 1.0 ) );
+        // The ring on its slowed band, the fast one a quarter of it, and from 0.75 of its light, not 0.6: a whole
+        // ring went to more than twice its light within a frame on the fast band -- a jump on the catalogue bench
+        // with the event piece (04.12.2026).
+        int   bi = int( mod( 3.0 + 4.0 * ring, 30.0 ) );
+        float band = 0.75 * audioSpectrumSlow[bi] + 0.25 * audioSpectrum[bi];
+        col += w * tone( imgLod( uv, 0.7 ), fh ) * ( 0.75 + 0.5 * clamp( band, 0.0, 1.0 ) );
     }
     col *= smoothstep( 1.4, 0.9, r * 0.9 );
     finish( col );

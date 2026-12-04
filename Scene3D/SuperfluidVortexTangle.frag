@@ -83,7 +83,8 @@ void main()
     vec2 photo_uv = vPos.xy * 0.15 + 0.5;
     vec3 photo_col = img( fract( photo_uv ) );
 
-    vec3 col = ( core_glow * 2.2 + photo_col * 0.4 ) * ( 0.8 + 1.2 * audioKick ) * vtx * glw;
+    vec3 col = ( core_glow * 2.2 + photo_col * 0.4 ) * ( 0.9 + 0.36 * audioKick ) * vtx * glw; // (0.8 + 1.2 until
+                                                                                               // 04.12.2026)
 
     col = hueRot( col, audioChromaHue + hue );
     // Catalogue review: soft-knee exposure — hot audio compresses

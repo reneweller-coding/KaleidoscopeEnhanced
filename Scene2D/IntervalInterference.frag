@@ -14,8 +14,9 @@
  *  the new one.
  *
  *  Audio Reactivity (structure, not only light):
- *    audioChroma     -> the interval (the two strongest pitch classes, smoothed on the state pass; the ratio
- *    glides)
+ *    audioChroma     -> the interval (the two strongest pitch classes, smoothed on the state pass; the fields of
+ *    the
+ *                       old and the new ratio cross-fade)
  *    audioPhase      -> the waves run (integrated)
  *    audioKick       -> the crests flash (light)
  *
@@ -155,10 +156,13 @@ float justRatio( int i )
     return 15.0 / 8.0;
 }
 
-/**  The state pass: texels 0..11 smooth the chroma; texel 12 glides toward the just ratio of the two strongest.
+/**  The state pass: texels 0..11 smooth the chroma; texel 12 holds the ratio shown (r), the ratio it fades to (g) and
+ * how far the fade has come (b).
  *
  * @return
- *   The smoothed chroma (r) or the ratio (r).
+ *   The smoothed chroma (r) or the ratios and the fade (r, g, b).
+ *
+ * A new interval waits until the last fade is done.
  **/
 vec4 stateStep()
 {
@@ -189,8 +193,35 @@ vec4 stateStep()
     }
     float target = justRatio( ( i2 - i1 + 12 ) % 12 );
     if ( stateFrame < 0.5 )
-        return vec4( target, 0.0, 0.0, 1.0 );
-    return vec4( mix( c.r, target, 0.03 ), 0.0, 0.0, 1.0 );
+        return vec4( target, target, 1.0, 1.0 );
+    // (glided until 04.12.2026: the wave number times a gliding ratio rescaled the rings across the whole frame,
+    // a radian and more per frame at the edge when the interval changed -- three jumps on the catalogue bench with
+    // the event piece)
+    if ( c.b >= 1.0 && abs( target - c.g ) > 1e-3 )
+        return vec4( c.g, target, 0.0, 1.0 );
+    return vec4( c.r, c.g, min( c.b + 1.0 / 90.0, 1.0 ), 1.0 );
+}
+
+/**  The interference of the two sources for one ratio.
+ *
+ * @param p      The point. (in)
+ * @param s1     The first source. (in)
+ * @param s2     The second source. (in)
+ * @param k      The first wave number. (in)
+ * @param ratio  The ratio of the second to the first. (in)
+ * @param t      The waves' phase. (in)
+ *
+ * @return
+ *   x the amplitude (-1..1), yz its gradient.
+ **/
+vec3 interference( vec2 p, vec2 s1, vec2 s2, float k, float ratio, float t )
+{
+    float d1 = length( p - s1 ), d2 = length( p - s2 );
+    float w1 = sin( k * d1 - t ), w2 = sin( k * ratio * d2 - t * ratio );
+    vec2  g = 0.5
+              * ( k * cos( k * d1 - t ) * ( p - s1 ) / max( d1, 1e-3 )
+                  + k * ratio * cos( k * ratio * d2 - t * ratio ) * ( p - s2 ) / max( d2, 1e-3 ) );
+    return vec3( 0.5 * ( w1 + w2 ), g );
 }
 
 /** Entry point of this shader stage (the file description says what it draws). */
@@ -202,22 +233,21 @@ void main()
         return;
     }
     vec2  p = screenP();
-    float ratio = texelFetch( texState, ivec2( 12, 0 ), 0 ).r;
+    vec4  rs = texelFetch( texState, ivec2( 12, 0 ), 0 );
     float k = 40.0 + 50.0 * clamp( waveP, 0.0, 1.0 );
     float t = 0.15 * audioPhase + 0.6 * sceneTime;
     vec2  s1 = vec2( -0.45 + 0.1 * sin( 0.05 * sceneTime ), 0.08 * cos( 0.04 * sceneTime ) );
     vec2  s2 = vec2( 0.45 + 0.1 * cos( 0.045 * sceneTime ), -0.08 * sin( 0.035 * sceneTime ) );
-    float d1 = length( p - s1 ), d2 = length( p - s2 );
-    float w1 = sin( k * d1 - t ), w2 = sin( k * ratio * d2 - t * ratio );
-    float A = 0.5 * ( w1 + w2 );
-    vec2  g = 0.5
-              * ( k * cos( k * d1 - t ) * ( p - s1 ) / max( d1, 1e-3 )
-                  + k * ratio * cos( k * ratio * d2 - t * ratio ) * ( p - s2 ) / max( d2, 1e-3 ) );
+    vec3  fa = interference( p, s1, s2, k, rs.r, t ), fb = interference( p, s1, s2, k, rs.g, t );
+    vec3  f = mix( fa, fb, smoothstep( 0.0, 1.0, clamp( rs.b, 0.0, 1.0 ) ) );
+    float A = f.x;
+    vec2  g = f.yz;
     float refr = ( 0.0006 + 0.0012 * clamp( refractP, 0.0, 1.0 ) );
     vec2  uv = p * 0.55 + 0.5 + g * refr;
     vec3  photo = imgLod( uv, 0.3 );
     vec3  tone = imgPalette( 0.3 + 0.2 * A + 0.03 * audioPhase );
     vec3  col = mix( photo * tone * 1.6, photo, 0.55 + 0.4 * clamp( photoP, 0.0, 1.0 ) ) * ( 0.8 + 0.3 * A );
-    col += mix( tone, vec3( 1.0 ), 0.5 ) * smoothstep( 0.75, 1.0, A ) * 0.25 * ( 0.4 + clamp( audioKick, 0.0, 1.0 ) );
+    col += mix( tone, vec3( 1.0 ), 0.5 ) * smoothstep( 0.75, 1.0, A ) * 0.25
+           * ( 0.7 + 0.28 * clamp( audioKick, 0.0, 1.0 ) );
     finish( col );
 }

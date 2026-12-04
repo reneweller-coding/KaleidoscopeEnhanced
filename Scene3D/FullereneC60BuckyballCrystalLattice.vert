@@ -112,12 +112,17 @@ void main()
     // crystal as a wave.
     // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
     // (04.12.2026: 1.2 still flickered -- 16 frames on the catalogue bench; the kick's share at 40 %)
-    float pulse = exp( -abs( fract( r * 0.8 - t * 2.0 ) - 0.5 ) * 16.0 ) * ( 1.0 + 0.4 * audioKick );
+    // (and since 04.12.2026 a Gaussian four times as wide, without the cusp of exp(-16 |x|): the wave passed a cube
+    // within two frames, which grew by half and lit up in them -- the big cubes near the eye blinked, 16 tile
+    // frames on the bench with the event piece)
+    float wave = fract( r * 0.8 - t * 2.0 ) - 0.5;
+    float bump = exp( -wave * wave * 40.0 );
+    float pulse = bump * ( 1.0 + 0.4 * audioKick );
     vBuckyPulse = pulse;
 
     // the cage's breathing on the slow bass; its light (vBuckyPulse) keeps the kick (03.12.2026, rule V7d: the shape on
     // the slow signal, the light on the fast one)
-    float pulse_s = exp( -abs( fract( r * 0.8 - t * 2.0 ) - 0.5 ) * 16.0 ) * ( 1.0 + 1.2 * audioBassSlow );
+    float pulse_s = bump * ( 1.0 + 1.2 * audioBassSlow );
     float b_size = 0.065 * ( 1.0 + 0.25 * pulse_s );
     vec3  world_pos = center_pos + atom_dir * cage_r * ( 1.0 + 0.05 * pulse_s )
                       + corner * b_size;

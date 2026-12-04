@@ -40,7 +40,7 @@ uniform float audioValence;  ///< Mood valence: 0 dark .. 1 bright.
 uniform float audioSubBass;  ///< Sub-bass band level, 0..1.
 uniform float audioBass;     ///< Bass band level, 0..1.
 uniform float audioMid;      ///< Mid band level, 0..1.
-uniform float audioHigh;     ///< High band level, 0..1.
+uniform float audioHighSlow; ///< The high band over about a second, 0..1.
 uniform float audioFlux;     ///< Spectral flux (how fast the spectrum changes), 0..1.
 
 uniform float beamP;  ///< Beam knob: laser beam density & width, 0.5..2.2.
@@ -128,6 +128,21 @@ float hash21( vec2 p )
     return fract( p.x * p.y );
 }
 
+/**  Smooth value noise: the hashes of the four lattice corners blended with a smoothstep.
+ *
+ * @param x  The point, in lattice cells. (in)
+ *
+ * @return
+ *   The noise, 0..1.
+ **/
+float vnoise( vec2 x )
+{
+    vec2 i = floor( x ), f = fract( x );
+    f = f * f * ( 3.0 - 2.0 * f );
+    return mix( mix( hash21( i ), hash21( i + vec2( 1.0, 0.0 ) ), f.x ),
+                mix( hash21( i + vec2( 0.0, 1.0 ) ), hash21( i + vec2( 1.0, 1.0 ) ), f.x ), f.y );
+}
+
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
@@ -183,6 +198,10 @@ void main()
 
         // Volumetric glow accumulation
         float beam_glow = ( 0.003 * bm ) / ( dist * dist + 0.0004 );
+        // A beam that sweeps past the eye fades out before it reaches it: its glow goes with 1 / dist^2, and a beam
+        // through the camera filled the frame with white for two frames (4 flickering frames on the bench with the
+        // event piece, 04.12.2026).
+        beam_glow *= smoothstep( 0.25, 0.8, length( cross( w0, b_dir ) ) );
         beam_glow *= ( 0.8 + 0.4 * sin( tc * 4.0 - time * 12.0 ) ); // High speed pulse packets
 
         // Distinct dichroic RGB color per beam
@@ -196,24 +215,20 @@ void main()
     col += photo * 0.25;
 
     // Atmospheric smoke volume scattering
-    // Weicher Dunst statt harter uv-Zellen: floor(uv*120) leuchtete ganze
-    // ~16-px-Quadrate auf, sobald audioHigh anzog.
-    vec2 smg = uv * 120.0;
-    vec2 smf = fract( smg ) - 0.5;
-    // the draw fades into the next one over the interval instead of switching in a frame (the jump screening of
-    // 02.12.2026)
-    float sel = time * 4.00;
-    float smoke = mix( hash21( floor( smg ) + vec2( floor( sel ), 0.0 ) ),
-                       hash21( floor( smg ) + vec2( floor( sel ) + 1.0, 0.0 ) ), smoothstep( 0.0, 1.0, fract( sel ) ) )
-                  * exp( -dot( smf, smf ) * 3.5 );
+    // Soft haze instead of hard cells (until 02.12.2026 floor(uv*120) lit whole squares as the treble rose).
+    // Smooth noise drifting through the beams: a net of cells a pixel and a half wide, drawn anew four times a
+    // second, blinked all over the frame with the treble (13 frames of a blinking tile on the bench with the event
+    // piece, 04.12.2026).
+    float smoke = vnoise( uv * 14.0 + vec2( 0.3, -0.2 ) * time ) * vnoise( uv * 31.0 - vec2( 0.2, 0.1 ) * time );
     // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
     // catalogue bench)
-    col += laser_rgb * ( 1.0 + audioKick * 1.2 ) * ( 0.8 + 0.4 * audioSwell * smk );
+    col += laser_rgb * ( 1.0 + audioKick * 0.4 ) * ( 0.8 + 0.4 * audioSwell * smk ); // (1.2 until 04.12.2026)
 
     {
-        float gate = smoothstep( 0.3, 0.55, audioHigh ); // eases in instead of switching on at the threshold
-                                                         // (02.12.2026: the step read as flicker)
-        col += vec3( 1.0, 0.9, 0.7 ) * smoke * audioHigh * 0.8 * gate;
+        // (on the slowed treble since 04.12.2026)
+        float gate = smoothstep( 0.3, 0.55, audioHighSlow ); // eases in instead of switching on at the threshold
+                                                             // (02.12.2026: the step read as flicker)
+        col += vec3( 1.0, 0.9, 0.7 ) * smoke * audioHighSlow * 0.8 * gate;
     }
 
     if ( hue > 0.001 )

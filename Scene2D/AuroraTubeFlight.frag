@@ -198,9 +198,9 @@ vec3 famLight( float h, float t, float w )
  * @param ph  The progress toward the next sample (0..1). (in)
  *
  * @return
- *   x the mean, y the spread (at least 0.03).
+ *   x the mean, y the spread (at least 0.03), z how far to trust them (0..1, by the weight of the notes heard).
  **/
-vec2 melodyFrame( int hi, float ph )
+vec3 melodyFrame( int hi, float ph )
 {
     float s = 0.0, s2 = 0.0, n = 0.0;
     for ( int k = 0; k < 96; ++k )
@@ -212,7 +212,11 @@ vec2 melodyFrame( int hi, float ph )
         n += w;
     }
     float mean = n > 0.01 ? s / n : 0.5;
-    return vec2( mean, max( sqrt( max( s2 / max( n, 0.01 ) - mean * mean, 0.0 ) ), 0.03 ) );
+    // The trust grows with the weight of the notes in the window: when the first note came after a pause, the mean
+    // went from 0.5 to that note and the spread from its floor to the note's distance in one frame, and every
+    // curtain swung to the other side of the tube -- two jumps on the catalogue bench with the event piece
+    // (04.12.2026).
+    return vec3( mean, max( sqrt( max( s2 / max( n, 0.01 ) - mean * mean, 0.0 ) ), 0.03 ), smoothstep( 0.5, 6.0, n ) );
 }
 
 /**  The melody's pitch so long ago, relative to its mean (0 where no note sounded).
@@ -220,12 +224,12 @@ vec2 melodyFrame( int hi, float ph )
  * @param age  The age in samples. (in)
  * @param hi   The ring's next write index. (in)
  * @param ph   The progress toward the next sample. (in)
- * @param mf   The mean and spread. (in)
+ * @param mf   The mean and spread (and their trust, unused here). (in)
  *
  * @return
  *   The pitch, relative (about -1..1).
  **/
-float melodyAt( float age, int hi, float ph, vec2 mf )
+float melodyAt( float age, int hi, float ph, vec3 mf )
 {
     float k = clamp( age - ph, 0.0, 93.99 );
     int   k0 = int( floor( k ) );
@@ -249,12 +253,12 @@ void main()
     float       sway = 0.2 + 0.3 * clamp( swayP, 0.0, 1.0 );
     int         hi = int( audioMelodyHead * 96.0 + 0.5 ) % 96;
     float       ph = clamp( audioMelodyPhase, 0.0, 1.0 );
-    vec2        mf = melodyFrame( hi, ph );
+    vec3        mf = melodyFrame( hi, ph );
     // nearer the newer notes, smoothed over a few samples so the notes' steps become waves
     float mel = 0.0;
     for ( int t = -4; t <= 4; ++t )
         mel += melodyAt( z * 7.0 + 1.5 * float( t ), hi, ph, mf ) * ( 5.0 - abs( float( t ) ) ) / 25.0;
-    mel *= 1.0 - smoothstep( 6.0, 11.0, z ); // far down the curtains hang still
+    mel *= ( 1.0 - smoothstep( 6.0, 11.0, z ) ) * mf.z; // far down the curtains hang still
     float glow = 0.6 + 0.6 * clamp( audioSwell, 0.0, 1.0 );
     vec3  core = famLight( fh, 0.3, 0.5 ), edge = famLight( fh, 0.75, 0.5 );
     vec3  col = famCol( fh, 0.4 ) * 0.02;

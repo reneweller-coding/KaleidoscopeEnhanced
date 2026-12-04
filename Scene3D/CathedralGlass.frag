@@ -159,7 +159,7 @@ void main()
     // (and from 0.65 to 1.65 since the second bench, the band with its neighbours in the compute stage)
     float lit = ( 0.65 + 1.0 * vLevel ) * front;
     vec3  col = tint * lit * ( 0.55 + 0.9 * glowP )
-                * ( 0.75 + 0.55 * audioLevel + 0.18 * audioKick );
+                * ( 0.85 + 0.3 * audioLevel + 0.1 * audioKick ); // (0.75 + 0.55 + 0.18 until 04.12.2026)
 
     // The oculus stays open, so the ring around it has to do its work: it burns
     // brightest at its inner edge and falls away outward, which reads as light

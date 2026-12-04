@@ -153,8 +153,11 @@ vec2 nodePos( vec2 cj, float S, float k, float cyc )
     // the swing dies.
     // (and eases in over the cycle's first twentieth: a sine starts at rest but at its full speed -- the mesh, the
     // whole frame, was under way within one frame; the last bench of 03.12.2026)
-    float swing = sin( cyc * 17.0 * ( 0.7 + 0.6 * h.y ) ) * decay * ( 1.0 - smoothstep( 0.8, 1.0, cyc ) ) * 1.6
-                  * smoothstep( 0.0, 0.05, cyc );
+    // (over the first seventh of the cycle since 04.12.2026, about a second, and a fourth smaller: eased in over a
+    // twentieth the still mesh was under way at full speed within a third of a second -- two jumps on the catalogue
+    // bench with the event piece)
+    float swing = sin( cyc * 17.0 * ( 0.7 + 0.6 * h.y ) ) * decay * ( 1.0 - smoothstep( 0.8, 1.0, cyc ) ) * 1.2
+                  * smoothstep( 0.0, 0.14, cyc );
     return ( cj + 0.5 + kick * swing ) * S;
 }
 /** Entry point of this shader stage (the file description says what it draws). */

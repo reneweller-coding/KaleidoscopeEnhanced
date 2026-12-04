@@ -177,9 +177,14 @@ void main()
                        * ( 0.6 + 0.8 * fbm( vec2( p.x * 1.5, p.y * 3.0 ) + vec2( T * 0.003, 0.0 ) ) );
         shelf = mix( shelf, body_c, body );
         // Lightning deep inside the cloud: a soft glow from within, on the kick.
-        vec2  lc = vec2( -0.3 + 0.6 * hash11( floor( T * 0.3 ) ), edge + 0.2 );
+        // (since 04.12.2026 at most 40 % of the cloud's own light, and its place glides to the next: added, the
+        // glow lit the dark cloud to ten times its light with a kick -- a jump on the catalogue bench with the event
+        // piece; and with a kick sounding as floor() turned, the glow leapt across the cloud)
+        float lk = floor( T * 0.3 );
+        float lx = mix( hash11( lk ), hash11( lk + 1.0 ), smoothstep( 0.8, 1.0, fract( T * 0.3 ) ) );
+        vec2  lc = vec2( -0.3 + 0.6 * lx, edge + 0.2 );
         float lg = exp( -length( ( p - lc ) * vec2( 0.8, 1.5 ) ) * 4.0 );
-        shelf += vec3( 0.75, 0.8, 1.0 ) * lg * kick * ( 0.6 + 0.6 * sm );
+        shelf *= 1.0 + vec3( 0.95, 1.0, 1.1 ) * 0.33 * lg * kick * ( 0.6 + 0.6 * sm );
         // The ragged scud along the base edge.
         float scud = smoothstep( 0.5, 0.7, fbm( vec2( p.x * 8.0 + T * 0.01, p.y * 30.0 ) ) )
                      * smoothstep( 0.03, -0.01, above ) * smoothstep( -0.05, 0.0, above );

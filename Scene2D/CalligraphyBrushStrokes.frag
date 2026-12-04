@@ -18,8 +18,8 @@
  *    audioSwell   -> ink bleed (slow)
  *    audioBass    -> pressure / stroke width (slow)
  *    audioKick    -> ink splash drops (light)
- *    audioHigh    -> dry-brush fibre (light)
- *    audioLevel   -> brightness
+ *    audioHighSlow -> dry-brush fibre (light)
+ *    audioSwell   -> brightness
  *
  *  Per-activation variety: strokesP, widthP, hueP.
  *
@@ -40,8 +40,7 @@ uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioHigh;      ///< High band level, 0..1.
-uniform float audioLevel;     ///< Overall loudness, 0..1.
+uniform float audioHighSlow;  ///< The high band over about a second, 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
 
@@ -157,7 +156,7 @@ void main()
     // 03.12.2026)
     float width = ( 0.02 + 0.02 * clamp( widthP, 0.0, 1.0 ) ) * ( 0.7 + 0.7 * clamp( audioBassSlow, 0.0, 1.0 ) );
     float bleed = 0.005 + 0.03 * clamp( audioSwell, 0.0, 1.0 );
-    float hi = clamp( audioHigh * 2.0, 0.0, 1.0 );
+    float hi = clamp( audioHighSlow * 2.0, 0.0, 1.0 ); // (the fast band until 04.12.2026: streaks on every hat)
     float clock = sceneAdvance * 0.25 + sceneTime * 0.05;
 
     // Paper: warm white, the photo as a faint watermark, fibre.
@@ -191,7 +190,8 @@ void main()
         float fibre = 1.0 - hi * 0.6 * step( 0.5, fract( d * 120.0 + along * 40.0 ) ) * smoothstep( w * 0.4, w, d );
         float density = body * fibre * ( 1.0 - page_fade ) * page_in;
         // The wet edge: the freshly drawn end is darker and glossy.
-        float fresh = smoothstep( drawn - 0.08, drawn, along ) * step( drawn, 0.999 );
+        // (faded out as the stroke ends: cut by step() it went in one frame -- 04.12.2026)
+        float fresh = smoothstep( drawn - 0.08, drawn, along ) * ( 1.0 - smoothstep( 0.96, 1.0, drawn ) );
         col = mix( col, ink, density * ( 0.85 + 0.15 * fresh ) );
         col += vec3( 0.3, 0.3, 0.35 ) * fresh * body * 0.3;
     }
@@ -205,7 +205,7 @@ void main()
     vec2  so = vec2( hash21( sc + 1.3 ), hash21( sc + 5.9 ) ) - 0.5;
     float drops = smoothstep( 0.25, 0.1, length( sf - so * 0.6 ) ) * step( 0.9, hash21( sc ) )
                   * exp( -length( p - splash_c ) * 6.0 );
-    col = mix( col, ink, drops * audioKick * ( 1.0 - page_fade ) );
+    col = mix( col, ink, drops * 0.6 * audioKick * ( 1.0 - page_fade ) );
     // The red seal stamp in the corner.
     vec2  seal = p - vec2( aspect * 0.4, -0.38 );
     float stamp = step( abs( seal.x ), 0.05 ) * step( abs( seal.y ), 0.05 )
@@ -215,7 +215,10 @@ void main()
                                           * sin( seal.y * 140.0 + 2.0 * sin( seal.x * 90.0 ) ) ); // carved strokes,
                                                                                                   // smooth
     col = mix( col, vec3( 0.75, 0.15, 0.1 ), stamp * 0.85 );
-    col *= 0.75 + 0.5 * audioLevel;
+    // The page's light on the swell: on the level (0.75 + 0.5) the white page -- most of the frame -- fell by two
+    // fifths within some frames when the music stopped and came back with it: two jumps on the catalogue bench with
+    // the event piece (04.12.2026).
+    col *= 0.85 + 0.3 * clamp( audioSwell, 0.0, 1.0 );
 
     vec3 cat_tone = max( col, 0.0 );
     cat_tone /= 1.0 + 0.35 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );

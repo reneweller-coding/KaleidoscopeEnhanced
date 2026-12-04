@@ -48,7 +48,7 @@ uniform float audioBeat;      ///< Beat envelope, 0..1.
 uniform float audioBeatPhase; ///< Position within the current beat, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioDrop;      ///< Drop envelope: high after a detected drop, decaying.
+uniform float audioDropSlow;  ///< The drop envelope through two more stages: rises over half a second, 0..1.
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioFlip;      ///< Rotation direction, +1 or -1 (flips on strong beats).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
@@ -119,9 +119,12 @@ float ringGlow( float r, float ri, float wBase, float energy )
 {
     // The rings stay drawn in quiet music (17.10.2026): at energy 0 a ring was 0.007 wide at a third of its
     // brightness, a fortieth of its loud glow -- without drums the frame fell to 0.01.  Now about a fifth.
-    float w = wBase + 0.018 + energy * 0.03;
+    // The width hardly follows the band and the light at half its former share: each ring doubled its width and
+    // nearly tripled its light from frame to frame with its band -- six jumps on the catalogue bench with the event
+    // piece (04.12.2026).
+    float w = wBase + 0.024 + energy * 0.008;
     float diff = r - ri;
-    return exp( -( diff * diff ) / ( w * w ) ) * ( 0.7 + energy * 1.3 );
+    return exp( -( diff * diff ) / ( w * w ) ) * ( 0.8 + energy * 0.6 );
 }
 
 /**  Sample the image texture along the ring arc, offset per ring to avoid identical wrapping on all rings.
@@ -273,16 +276,19 @@ void main()
                       * audioKick * ( 1.0 - audioBeatPhase * 0.6 )
                       * ( 1.0 - smoothstep( 0.55, 0.92, audioBeatPhase ) );
         vec3  sc = imgPalette( 0.30 * audioCentroid ) * 1.9;
-        acc_color += sc * shock * 1.6;
-        acc_alpha += shock;
+        // (at a third of its light since 04.12.2026: 1.6 times a palette colour of 1.9 was three times the rings'
+        // own light, there in a frame with the kick -- nine jumps where the kick played alone on the bench with
+        // the event piece)
+        acc_color += sc * shock * 0.5;
+        acc_alpha += shock * 0.4;
     }
 
     // ---- Global modulation ----
     acc_color *= ( 1.0
-                   + audioBeat * 0.25   // rings flare on beat (slew-limited host-side)
-                   + audioFlux * 0.10   // shimmer as spectrum evolves
-                   + audioLevel * 0.20  // gentle overall breathing
-                   + audioDrop * 0.9 ); // a drop lights the whole stack
+                   + audioBeat * 0.25       // rings flare on beat (slew-limited host-side)
+                   + audioFlux * 0.10       // shimmer as spectrum evolves
+                   + audioLevel * 0.20      // gentle overall breathing
+                   + audioDropSlow * 0.4 ); // a drop lights the whole stack (over half a second, 04.12.2026)
 
     fragColor = clamp( vec4( acc_color, acc_alpha ), 0.0, 1.0 );
 }

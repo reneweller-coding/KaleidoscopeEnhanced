@@ -321,15 +321,19 @@ void main()
         float sq = sqrt( disc );
         float t_far = b + sq, t_near = b - sq;
         float fade = exp( -0.06 * max( t_near, 0.0 ) );
+        // The farthest bubble comes in with its distance: when the chain moved on by a bubble the new one stood
+        // there in one frame, at half its light, and the glow behind it -- the frame's middle -- fell by a
+        // quarter behind its two skins (two jumps on the catalogue bench with the event piece, 04.12.2026).
+        float w_in = 1.0 - smoothstep( 9.0, 10.5, c.z );
         if ( t_near > 0.0 )
         { // the front skin ahead
-            col += trans * film( normalize( rd * t_near - c ), rd, k, th0, fh ) * fade;
-            trans *= 0.85;
+            col += trans * film( normalize( rd * t_near - c ), rd, k, th0, fh ) * fade * w_in;
+            trans *= 1.0 - 0.15 * w_in;
         }
         if ( t_far > 0.0 )
         { // the back skin
-            col += trans * film( normalize( rd * t_far - c ), rd, k + 0.5, th0, fh ) * exp( -0.06 * t_far );
-            trans *= 0.85;
+            col += trans * film( normalize( rd * t_far - c ), rd, k + 0.5, th0, fh ) * exp( -0.06 * t_far ) * w_in;
+            trans *= 1.0 - 0.15 * w_in;
         }
     }
     col += famCol( fh, 0.45 ) * ( 0.05 + 0.2 * exp( -length( p ) * 3.0 ) ) * trans;

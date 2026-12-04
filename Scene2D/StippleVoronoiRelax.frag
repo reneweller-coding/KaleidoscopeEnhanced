@@ -9,15 +9,14 @@
  *  picture is dark, as in a pen-and-ink stipple, and they relax on the scene clock (each dot drifts on a small
  *  smooth orbit as if Lloyd's iteration were still settling).
  *
- *  The swell tightens the pattern (finer dots), the kick lights the dots on the darkest tones, the treble the
- *  lightest.  Camera still.
+ *  The swell swells the dots, the kick lights the dots on the darkest tones, the treble the lightest.  Camera
+ *  still.
  *
  *  Audio Reactivity:
  *    sceneAdvance -> relaxation drift (continuous)
- *    audioSwell   -> dot density (slow)
+ *    audioSwell   -> dot size and brightness (slow)
  *    audioKick    -> dark-tone dots flash (light)
- *    audioHigh    -> light-tone dots flash (light)
- *    audioLevel   -> brightness
+ *    audioHighSlow -> light-tone dots glow (light)
  *
  *  Per-activation variety: densP, inkP (ink colour blend), hueP.
  *
@@ -36,8 +35,7 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioHigh;      ///< High band level, 0..1.
-uniform float audioLevel;     ///< Overall loudness, 0..1.
+uniform float audioHighSlow;  ///< The high band over about a second, 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
 
@@ -98,7 +96,11 @@ void main()
 
     float hue = ( hueP > 0.001 ) ? hueP : 0.0;
     float base = 40.0 + 30.0 * clamp( densP, 0.0, 1.0 );
-    float dens = base * ( 0.8 + 0.5 * clamp( audioSwell, 0.0, 1.0 ) );
+    // A fixed net of dots: scaled by the swell (0.8 + 0.5), the net of up to two hundred dots a unit moved the dots
+    // at the frame's edge by whole cells for a small change of the swell -- a jump on the catalogue bench with the
+    // event piece (04.12.2026).  The swell swells the dots instead.
+    float dens = base;
+    float swell = clamp( audioSwell, 0.0, 1.0 );
     float ink_mix = clamp( inkP, 0.0, 1.0 );
     float clock = sceneAdvance * 0.4 + sceneTime * 0.08;
 
@@ -114,7 +116,7 @@ void main()
     float dark = 1.0 - dot( img( uv ), vec3( 0.299, 0.587, 0.114 ) );
     dark = smoothstep( 0.05, 0.95, dark );
     float kick_lit = audioKick * smoothstep( 0.6, 0.9, dark );
-    float hi_lit = clamp( audioHigh * 2.0, 0.0, 1.0 ) * smoothstep( 0.4, 0.1, dark );
+    float hi_lit = clamp( audioHighSlow * 2.0, 0.0, 1.0 ) * smoothstep( 0.4, 0.1, dark );
     for ( int layer = 0; layer < 3; ++layer )
     {
         float fl = float( layer );
@@ -132,7 +134,7 @@ void main()
         cdark = smoothstep( 0.05, 0.95, cdark );
         float threshold = 0.15 + 0.3 * fl;
         float present = smoothstep( threshold - 0.05, threshold + 0.05, cdark );
-        float r = ( 0.16 + 0.26 * cdark ) * ( 1.0 - 0.15 * fl );
+        float r = ( 0.16 + 0.26 * cdark ) * ( 1.0 - 0.15 * fl ) * ( 0.9 + 0.2 * swell );
         float d = length( f + 0.0 - ( jit * 0.6 + orbit ) );
         float dot_ = smoothstep( r, r * 0.6, d ) * present;
         vec3  dot_col = ink;
@@ -143,7 +145,7 @@ void main()
     // Paper grain (static) and vignette.
     col *= 0.96 + 0.04 * hash21( floor( gl_FragCoord.xy * 0.5 ) );
     col *= 0.9 + 0.1 * ( 1.0 - length( p ) * 0.6 );
-    col *= 0.75 + 0.5 * audioLevel;
+    col *= 0.85 + 0.3 * swell; // (0.75 + 0.5 times the level until 04.12.2026)
 
     vec3 cat_tone = max( col, 0.0 );
     cat_tone /= 1.0 + 0.35 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );

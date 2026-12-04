@@ -301,13 +301,20 @@ vec4 stateStep()
     vec2  at = vec2( hash11( slot * 1.7 + 0.2 ), hash11( slot * 3.9 + 0.8 ) ) * stateRes;
     vec2  d = vec2( ip ) - at;
     d -= stateRes * floor( d / stateRes + 0.5 );
-    if ( mod( stateFrame, 40.0 ) < 1.0 && clamp( audioOnset, 0.0, 1.0 ) > 0.6 && length( d ) < 14.0 )
-        a = atan( d.y, d.x - 4.0 ) - atan( d.y, d.x + 4.0 );
+    // The pair is turned in over the slot's first eight steps, a quarter of the way each, and with a soft rim: set
+    // in one step, a disc of arrows turned in one frame -- 8.8 times the neighbourhood on the catalogue bench with
+    // the event piece (04.12.2026).
+    if ( mod( stateFrame, 40.0 ) < 8.0 && clamp( audioOnset, 0.0, 1.0 ) > 0.6 && length( d ) < 14.0 )
+    {
+        float to = atan( d.y, d.x - 4.0 ) - atan( d.y, d.x + 4.0 );
+        float da = atan( sin( to - a ), cos( to - a ) );
+        a += da * 0.25 * ( 1.0 - smoothstep( 8.0, 14.0, length( d ) ) );
+    }
     // the plaquette's winding: where a vortex sits, the four angles around the corner add up to +-2 pi
     vec2  s1 = stAt( ip + ivec2( 1, 0 ) ).rg, s2 = stAt( ip + ivec2( 1, 1 ) ).rg, s3 = stAt( ip + ivec2( 0, 1 ) ).rg;
     float w = atan( s.x * s1.y - s.y * s1.x, dot( s, s1 ) ) + atan( s1.x * s2.y - s1.y * s2.x, dot( s1, s2 ) )
               + atan( s2.x * s3.y - s2.y * s3.x, dot( s2, s3 ) ) + atan( s3.x * s.y - s3.y * s.x, dot( s3, s ) );
-    float vort = abs( w ) > 3.0 ? 1.0 : c.b * 0.9;
+    float vort = abs( w ) > 3.0 ? min( c.b + 0.25, 1.0 ) : c.b * 0.9; // (rising over four steps, 04.12.2026)
     return vec4( cos( a ), sin( a ), vort, 1.0 );
 }
 
@@ -344,6 +351,6 @@ void main()
     float sch = pow( sin( 2.0 * ( atan( s.g, s.r ) - pol ) ), 2.0 );
     vec3  tone = imgPalette( a / 6.2831853 + 0.03 * audioPhase );
     vec3  col = mix( photo, photo * tone * 1.6, 0.3 ) * ( 0.1 + 1.25 * sch ) * ( 0.4 + 0.6 * len );
-    col += mix( tone, vec3( 1.0 ), 0.5 ) * s.b * ( 0.5 + 0.8 * clamp( audioKick, 0.0, 1.0 ) );
+    col += mix( tone, vec3( 1.0 ), 0.5 ) * s.b * ( 0.7 + 0.28 * clamp( audioKick, 0.0, 1.0 ) );
     finish( col );
 }

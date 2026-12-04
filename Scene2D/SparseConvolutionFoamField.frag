@@ -145,7 +145,11 @@ void main()
             {
                 vec2 cj = gi + vec2( float( dx ), float( dy ) );
                 vec2 h = hash22( cj + fl * 3.0 );
-                if ( h.x > dens )
+                // (each kernel fades in and out over a margin of the density: cut at it, a kernel appeared or went
+                // in one frame as the swell passed its number -- the catalogue bench with the event piece,
+                // 04.12.2026)
+                float vis = smoothstep( h.x - 0.05, h.x + 0.05, dens );
+                if ( vis <= 0.0 )
                     continue;
                 vec2  pt = cj + 0.5 + 0.4 * ( h - 0.5 ) * 2.0;
                 float R = 0.3 + 0.3 * h.y;
@@ -157,7 +161,7 @@ void main()
                 c = mix( vec3( luma( c ) ), c, 1.35 );
                 float kind = floor( hash21( cj + 11.0 + fl ) * 3.0 );
                 float shape = kind < 0.5 ? 1.0 : ( kind < 1.5 ? smoothstep( 0.55, 0.8, r ) : 0.45 + 0.8 * r * r );
-                float a = ( 1.0 - smoothstep( 0.88, 1.0, r ) ) * ( 0.75 + 0.25 * fl * 0.0 );
+                float a = ( 1.0 - smoothstep( 0.88, 1.0, r ) ) * 0.75 * vis;
                 col = mix( col, c * shape * 1.2 + 0.05, a );
             }
     }

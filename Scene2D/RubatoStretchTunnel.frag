@@ -297,6 +297,11 @@ void main()
     // passed the eye the whole rim of the frame -- the section it had bounded -- went dark in one frame (25 flicker
     // frames in 21 s on the catalogue bench, 03.12.2026).
     float ring_l = 0.0;
+    // Each ring blurred over the depth it travels in a frame of thirty a second, its light spread with it: it moves
+    // two or three of its widths in depth a frame, and near the eye -- where depth is stretched over the frame's rim
+    // -- it leapt across a corner in one frame (83 frames of a blinking tile on the bench with the event piece,
+    // 04.12.2026).
+    float rwb = sqrt( rw * rw + pow( V / 30.0, 2.0 ) ), rwk = rw / rwb;
     for ( int j = 0; j < 32; ++j )
     {
         vec4  b = texelFetch( texState, ivec2( j, 0 ), 0 );
@@ -305,7 +310,7 @@ void main()
             continue;
         float d = abs( z - zr );
         float on = smoothstep( 0.0, 0.6, zr ) * ( 1.0 - smoothstep( ZF - 1.5, ZF, zr ) );
-        ring_l = max( ring_l, ( exp( -pow( d / rw, 2.0 ) ) + 0.2 * exp( -d / ( 4.0 * rw ) ) ) * on );
+        ring_l = max( ring_l, ( exp( -pow( d / rwb, 2.0 ) ) + 0.2 * exp( -d / ( 4.0 * rwb ) ) ) * rwk * on );
         if ( zr <= z && zr > z_n )
         {
             z_n = zr;

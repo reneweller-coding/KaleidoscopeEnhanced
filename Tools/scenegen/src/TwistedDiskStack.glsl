@@ -3,7 +3,7 @@
  * step a smooth ramp.  The twist per step grows with the swell, the whole stair turns with the drive of the music.
  *
  * Audio Reactivity (structure, not only light):
- *   audioSwell      -> the twist from ring to ring
+ *   audioSwell      -> the stack's light (slow)
  *   audioAdvance    -> the stair turns (integrated)
  *
  * Knobs: ringP (the number of rings), hueP.
@@ -21,9 +21,14 @@ void main()
     float stairs = k + smoothstep(0.55, 1.0, f);
     // (the swell turns the stack by 0.15 a disk, not 0.4: multiplied by the stair's height the top disks swung
     // round by whole turns as the swell rose -- the catalogue bench, 03.12.2026)
-    float delta = 0.2 + 0.15 * clamp(audioSwell, 0.0, 1.0);
+    // (and since 04.12.2026 not at all: the photo's fine grain on two dozen disks turned by the swell -- even by
+    // 0.04 a disk and the rest as one -- set the still stack moving within a frame where the swell began to fall at
+    // a stop of the music; two and then three jumps on the catalogue bench with the event piece.  The swell
+    // lights the stack.)
+    float sw = clamp(audioSwell, 0.0, 1.0);
+    float delta = 0.22;
     float ang = delta * stairs + 0.03 * audioAdvance + 0.01 * sceneTime;
     vec3 c = imgLod(rot2(ang) * p * 0.8 + 0.5, 0.7);
-    float lit = 0.8 + 0.2 * smoothstep(0.0, 1.0, f);
+    float lit = (0.8 + 0.2 * smoothstep(0.0, 1.0, f)) * (0.9 + 0.2 * sw);
     finish(c * lit * 1.08);
 }

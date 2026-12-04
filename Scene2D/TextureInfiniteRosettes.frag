@@ -15,10 +15,8 @@
  *  Audio Reactivity (structure, not only light):
  *    audioAdvance    -> the descent into the rosettes (integrated, jump-free)
  *    audioPhase      -> the rosettes turn (integrated)
- *    audioSpread     -> the photo window inside the petals wanders further
  *    audioKick       -> the border rings flash (light)
- *    audioMode       -> petal counts lean higher in major, lower in minor
- *    audioSwell      -> the rosettes' centres glow (slow)
+ *    audioSwell      -> the rosettes' centres glow, and the photo window inside the petals wanders further (slow)
  *
  *  Knobs: petalP (base petal count), ratioP (size ratio between rosettes), zoomP (photo scale), hueP.
  *
@@ -40,9 +38,7 @@ uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSpread;    ///< Spectral spread, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioMode;      ///< Mode of the music: 0 minor .. 1 major.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 
 uniform float petalP; ///< Petal knob: base petal count, 0..1.
@@ -214,7 +210,6 @@ void main()
     vec2  p = screenP();
     float kick = clamp( audioKick, 0.0, 1.0 );
     float swell = clamp( audioSwell, 0.0, 1.0 );
-    float mode = clamp( audioMode, 0.0, 1.0 );
     float r = max( length( p ), 1e-5 );
     float a = atan( p.y, p.x );
     float K = 2.5 + 2.0 * clamp( ratioP, 0.0, 1.0 ); // size ratio between rosettes
@@ -224,7 +219,9 @@ void main()
     float lev = floor( u );         // identity of this rosette (space; moves with the flow)
     float f = fract( u );           // 0 inner edge .. 1 outer edge
     float h = hash11( lev * 0.731 + 3.0 );
-    float n = 2.0 * floor( 3.0 + 3.0 * clamp( petalP + ( h - 0.5 ) * 0.6 + ( mode - 0.5 ) * 0.3, 0.0, 1.0 ) );
+    // (the petal count no longer leans with the mode: a floor() of it, every rosette whose count lay near a step
+    // changed its petals in one frame when the mode moved -- the catalogue bench with the event piece, 04.12.2026)
+    float n = 2.0 * floor( 3.0 + 3.0 * clamp( petalP + ( h - 0.5 ) * 0.6, 0.0, 1.0 ) );
     float rot = ( 0.05 * sceneTime + 0.4 * audioPhase ) * ( mod( lev, 2.0 ) < 0.5 ? 1.0 : -1.0 ) + h * 6.28;
     // Mirror fold into one petal.
     float sec = 6.2831853 / n;
@@ -232,10 +229,11 @@ void main()
     fa = abs( fa - sec * 0.5 );
     vec2  lp = f * vec2( cos( fa ), sin( fa ) ); // local petal coords, radius 0..1
     float z = 0.35 + 0.35 * clamp( zoomP, 0.0, 1.0 );
-    vec2  win = vec2( 0.5 )
-                + ( 0.2 + 0.15 * clamp( audioSpread, 0.0, 1.0 ) )
-                      * vec2( sin( 0.013 * sceneTime + h * 6.28 ), cos( 0.011 * sceneTime + h * 4.0 ) );
-    vec2  uv = win + lp * z;
+    // (the window's reach on the swell: on the spectrum's spread the photo in every petal shifted from frame to frame)
+    vec2 win = vec2( 0.5 )
+               + ( 0.2 + 0.15 * swell )
+                     * vec2( sin( 0.013 * sceneTime + h * 6.28 ), cos( 0.011 * sceneTime + h * 4.0 ) );
+    vec2 uv = win + lp * z;
     // Mip footprint without the atan spike.
     float fw_a = length( fwidth( vec2( cos( a ), sin( a ) ) ) );
     float fw = max( fwidth( u ), fw_a ) * z * 1024.0;
@@ -249,7 +247,7 @@ void main()
     // Border rings.
     float px = fwidth( u ) + 1e-4;
     float ring = exp( -min( f, 1.0 - f ) / ( px * 2.0 ) );
-    col += mix( gc, vec3( 1.0 ), 0.4 ) * ring * ( 0.3 + 1.0 * kick );
+    col += mix( gc, vec3( 1.0 ), 0.4 ) * ring * ( 0.6 + 0.24 * kick ); // (0.3 + 1.0 until 04.12.2026)
     // The infinitely small centre.
     col = mix( col, gc * 0.5, smoothstep( 0.35, 0.8, px ) );
     finish( col );

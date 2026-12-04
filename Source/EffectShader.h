@@ -747,6 +747,14 @@ public:
      * takes this frame, so the field evolves exactly the same in every run before the frame freezes; < 0: none.
      **/
     static float M_FixedDt;
+    /** How fast the scene time runs this frame against the wall clock (set by RenderPipeline): 1 normally, down
+     * to 0.05 while the music holds its breath (applyTransportModifiers()).  Below #StateHoldRate the scenes' own
+     * fields take no steps: at a twentieth of the pace a field of 120 steps a second took one whole step every
+     * fifth frame, and the held picture twitched (04.12.2026).
+     **/
+    static float M_TimeRate;
+    /** The time rate below which a scene's own field stands still (#M_TimeRate). */
+    static constexpr float StateHoldRate = 0.3f;
     /** The second photo's fade between its two slots this frame (set by RenderPipeline::updateImageState()): the
      * `photoBMix` every scene that declares it receives, 0 = slot 0 (unit PhotoBUnit), 1 = slot 1 (PhotoBUnit + 1).
      **/

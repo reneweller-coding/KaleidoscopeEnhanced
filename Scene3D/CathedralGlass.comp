@@ -54,16 +54,17 @@ layout( std430, binding = 1 ) buffer Cmd
     uint cmd[];
 };
 
-uniform uint  maxVertices;       ///< Capacity of the vertex buffer (compute stage).
-uniform float time;              ///< Seconds since this activation, plus a rolled start (see sceneTime).
-uniform float sceneSeed;         ///< A random number fixed per activation.
-uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                 ///< backwards).
-uniform float audioLevel;        ///< Overall loudness, 0..1.
-uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioSubBass;      ///< Sub-bass band level, 0..1.
-uniform float audioHigh;         ///< High band level, 0..1.
-uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
+uniform uint  maxVertices;           ///< Capacity of the vertex buffer (compute stage).
+uniform float time;                  ///< Seconds since this activation, plus a rolled start (see sceneTime).
+uniform float sceneSeed;             ///< A random number fixed per activation.
+uniform float audioAdvance;          ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                     ///< backwards).
+uniform float audioLevel;            ///< Overall loudness, 0..1.
+uniform float audioKick;             ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioSubBass;          ///< Sub-bass band level, 0..1.
+uniform float audioHigh;             ///< High band level, 0..1.
+uniform float audioSpectrum[32];     ///< Spectrum bands, 0..1.
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1.
 
 uniform float spinP;  ///< preset: how fast the back wheels turn
 uniform float paneP;  ///< preset: pane size, so how thick the leading is
@@ -197,9 +198,15 @@ void main()
         // A band with its neighbours: one note lit its pane alone, from dark to full within two frames, and the
         // panes are large -- 11 jumps in 22 s on the catalogue bench, 03.12.2026, after the range had been narrowed
         // once.  A sweep still reads as a sweep.
-        int   band = ( s * 32 / Sect + r * 2 ) % 32;
-        float lvl = clamp( ( audioSpectrum[max( band - 1, 0 )] + 2.0 * audioSpectrum[band]
-                             + audioSpectrum[min( band + 1, 31 )] )
+        int band = ( s * 32 / Sect + r * 2 ) % 32;
+        // (and on the slowed bands since 04.12.2026, the fast ones a quarter of it: a hit still lit a quarter of the
+        // wheel by half its light within two frames -- one jump left on the catalogue bench with the event piece)
+        float lvl = clamp( ( 0.75
+                                 * ( audioSpectrumSlow[max( band - 1, 0 )] + 2.0 * audioSpectrumSlow[band]
+                                     + audioSpectrumSlow[min( band + 1, 31 )] )
+                             + 0.25
+                                   * ( audioSpectrum[max( band - 1, 0 )] + 2.0 * audioSpectrum[band]
+                                       + audioSpectrum[min( band + 1, 31 )] ) )
                                * 0.4,
                            0.0, 1.0 );
 

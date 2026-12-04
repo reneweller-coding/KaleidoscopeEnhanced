@@ -12,7 +12,7 @@
  *  shell's audioSpectrum band, baked by the compute stage) drives the
  *  tube's core-and-halo brightness and a white-hot centre; the shell
  *  fraction (also vKind) picks the tube's hue from the photo palette so
- *  inner shells read hot and outer ones cold. audioKick/audioHigh drive
+ *  inner shells read hot and outer ones cold. audioKick/audioHighSlow drive
  *  the planet's polar aurora caps, audioLevel its limb atmosphere,
  *  audioBeat/audioSubBass add a final overall pulse, and glowP scales
  *  plasma brightness.
@@ -38,7 +38,7 @@ uniform float     time;          ///< Seconds since this activation, plus a roll
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioBeat;      ///< Beat envelope, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioHigh;      ///< High band level, 0..1.
+uniform float audioHighSlow;  ///< The high band over about a second, 0..1.
 uniform float audioSubBass;   ///< Sub-bass band level, 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioAmbient;   ///< How ambient (sustained, beatless) the music is, 0..1.
@@ -252,10 +252,12 @@ void main()
         // Atmosphere: a cold ring at the limb, and aurora caps where the field
         // lines come down.
         float limb = pow( 1.0 - clamp( dot( n, V ), 0.0, 1.0 ), 3.5 );
-        col += vec3( 0.25, 0.55, 1.0 ) * limb * ( 0.7 + 1.2 * audioLevel );
+        col += vec3( 0.25, 0.55, 1.0 ) * limb * ( 0.85 + 0.4 * audioLevel ); // (0.7 + 1.2 until 04.12.2026)
         float polar = pow( abs( vObj.y ), 6.0 );
         col += vec3( 0.30, 1.0, 0.55 ) * polar
-               * ( 0.35 + 1.4 * audioHigh + 0.8 * audioKick ) * ( 0.4 + glowP );
+               // (the slowed treble and the kick at 40 % since 04.12.2026: 0.35 + 1.4 + 0.8 lit the caps to six times
+               // their light with the hats)
+               * ( 0.6 + 0.6 * audioHighSlow + 0.24 * audioKick ) * ( 0.4 + glowP );
     }
     else
     {
@@ -273,7 +275,7 @@ void main()
         float core = pow( face, 1.6 );
 
         float e = vEnergy;
-        col = plasma * ( 0.06 + 2.6 * e ) * ( 0.35 + 0.9 * core ) * ( 0.45 + glowP );
+        col = plasma * ( 0.2 + 2.2 * e ) * ( 0.35 + 0.9 * core ) * ( 0.45 + glowP ); // (0.06 + 2.6 until 04.12.2026)
         // White-hot centre, kept in check: pushed harder it blows the inner
         // shells to white and the whole shell-to-hue mapping stops being
         // readable exactly where the energy is highest.

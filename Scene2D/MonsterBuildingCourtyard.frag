@@ -31,15 +31,16 @@ uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
-uniform float sceneTime;         ///< Seconds since this scene was activated.
-uniform float sceneAdvance;      ///< The music's advance since this scene was activated (integrated, never jumps).
-uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                 ///< backwards).
-uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
-uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioLevel;        ///< Overall loudness, 0..1.
-uniform float audioValence;      ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;    ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float sceneTime;             ///< Seconds since this scene was activated.
+uniform float sceneAdvance;          ///< The music's advance since this scene was activated (integrated, never jumps).
+uniform float audioAdvance;          ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                     ///< backwards).
+uniform float audioSpectrum[32];     ///< Spectrum bands, 0..1.
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1.
+uniform float audioSwell;            ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioLevel;            ///< Overall loudness, 0..1.
+uniform float audioValence;          ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioChromaHue;        ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 
 uniform float heightP; ///< Height knob, 0..1.
 uniform float hueP;    ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
@@ -176,7 +177,7 @@ vec3 facade( float u, float Y, float wallId, float H )
     float lit = step( 0.5, h );
     vec3  wc = mix( vec3( 1.0, 0.72, 0.4 ), vec3( 0.75, 0.9, 1.0 ), step( 0.75, hash21( gi + 7.0 ) ) );
     float band = gBand[int( mod( floor( h * 97.0 ), 8.0 ) )];
-    vec3  win_light = wc * lit * ( 0.2 + 0.9 * band );
+    vec3  win_light = wc * lit * ( 0.45 + 0.6 * band ); // (0.2 + 0.9 until 04.12.2026)
     vec3  win_dark = vec3( 0.05, 0.06, 0.08 ) + pastel * 0.05;
     vec3  win = mix( win_dark, win_light, lit );
 
@@ -229,7 +230,15 @@ void main()
     float T = sceneTime + sceneAdvance * 0.4;
     for ( int i = 0; i < 8; ++i )
         gBand[i] = clamp(
-            ( audioSpectrum[i * 4] + audioSpectrum[i * 4 + 1] + audioSpectrum[i * 4 + 2] + audioSpectrum[i * 4 + 3] )
+            // The slowed bands, the fast ones a fifth: a family of windows -- an eighth of every facade -- went from a
+            // fifth of its light to all of it within a frame on the fast bands; four jumps on the catalogue bench
+            // with the event piece (04.12.2026).
+            ( 0.8
+                  * ( audioSpectrumSlow[i * 4] + audioSpectrumSlow[i * 4 + 1] + audioSpectrumSlow[i * 4 + 2]
+                      + audioSpectrumSlow[i * 4 + 3] )
+              + 0.2
+                    * ( audioSpectrum[i * 4] + audioSpectrum[i * 4 + 1] + audioSpectrum[i * 4 + 2]
+                        + audioSpectrum[i * 4 + 3] ) )
                 * ( 0.35 + 0.1 * float( i ) ),
             0.0, 1.0 );
 

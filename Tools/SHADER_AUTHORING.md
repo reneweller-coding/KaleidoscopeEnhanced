@@ -1031,6 +1031,34 @@ jede wurde danach im Quelltext aller Szenen gesucht:
 - **Das Auge in der Wand, wo zwei Raeume sich beruehren** (NonEuclideanOctahedralLabyrinth): die Pendelbewegung des
   Auges passt in die Raummitte, nicht in die Oeffnung am Raumende. Den Ausschlag an die Tiefe binden, in der das
   Auge gerade ist (`roomk = clamp( ( size - rand - dz ) / ausschlag, 0, 1 )`).
+- **Trommellicht gegen das eigene Licht messen, nicht gegen den alten Faktor** (04.12.2026). Die Regel heisst: die
+  Trommeln heben ein Ding um hoechstens 40 % *seines* Lichts. TaikoSilhouettes stand nach einer Runde, die den
+  Faktor auf 40 % des alten gekuerzt hatte, bei `0.08 + 0.48 * kick` -- das Siebenfache des Fells. Richtig:
+  `basis * ( 1.0 + 0.4 * kick )` oder `0.35 + 0.14 * kick`. Ein Blitz, der zu einer dunklen Wolke *addiert*
+  wird, ist dasselbe (HaboobDustWall, ShelfCloudPrairie: das Zehnfache); multiplizieren.
+- **Baender auf grossen Flaechen**: Fensterfamilien, Rosettenscheiben, Feldlinienschalen auf `audioSpectrum`
+  gingen in einem Bild von dunkel auf voll. `0.8 * audioSpectrumSlow[b] + 0.2 * audioSpectrum[b]`.
+- **Eine Zahl von Dingen ueber eine Schwelle auf einem Wert** (`if ( hash > dichte ) continue;`, `floor()` einer
+  Blattzahl auf dem Modus): jedes Ding blendet ueber einen Rand ein und aus
+  (`vis = smoothstep( h - 0.05, h + 0.05, dichte )`), oder die Zahl folgt dem Wert nicht.
+- **Statistik ueber wenige Proben**: Mittel und Streuung der Melodie wurden mit der ersten Note nach einer Pause in
+  einem Bild neu gesetzt (AuroraTubeFlight). Die Wirkung mit dem Gewicht der Proben einblenden
+  (`smoothstep( 0.5, 6.0, n )`).
+- **Schneller als die eigene Breite**: ein Tunnelring wandert je Bild zwei, drei seiner Breiten in der Tiefe, am
+  Bildrand ueber eine Ecke in einem Bild (RubatoStretchTunnel). Ueber die Strecke eines Bildes verwischen und das
+  Licht mitverteilen (`rwb = sqrt( rw * rw + pow( V / 30.0, 2.0 ) )`, Licht mal `rw / rwb`). Eine Welle
+  `exp( -16 |x| )` laeuft in zwei Bildern ueber ein Ding (FullereneC60...): eine Gaussglocke, breit genug.
+- **`mod()` einer Bahn, die vor dem Auge beginnt**: SuperfluidVortexTangles Ringe sprangen vom fernen Ende auf eine
+  halbe Einheit vor die Kamera. Ein Ding waechst am Anfang seiner Bahn aus nichts und schwindet an ihrem Ende.
+- **Die Freiraum-Kugel der Kamera schneidet** (`ds = max( ds, 4.0 - d )`): die Schnittflaeche zeigt das Innere als
+  flache Scheibe (NebulaShipyard). Was naeher kommt, in den Hintergrund blenden
+  (`mix( hintergrund, farbe, smoothstep( 4.05, 6.5, d ) )`).
+- **Eigene Felder bei einem Stopp der Musik** (Engine, nichts zu tun): die Szenenzeit laeuft dort mit 5 %, und ein
+  Feld von 120 Schritten je Sekunde machte jeden fuenften Frame einen ganzen Schritt -- das gehaltene Bild zuckte.
+  Unter einem Zeitmass von 0,3 steht das Feld jetzt (`EffectShader::StateHoldRate`).
+- **Die Pruefbank bei fast schwarzen Bildern**: sie misst die Aenderung gegen die Abweichung des Bildes selbst; ein
+  Bild ohne Abweichung zaehlt das Rauschen des Encoders. Ein Sprung braucht jetzt ein Bild mit Abweichung ueber 3
+  (8 Bit, `SD_MIN` in `Tools/jump_screen.py`). Eine Abblende auf Schwarz ist kein Fehler.
 
 **Neue Eingaenge und was sich an alten geaendert hat**
 

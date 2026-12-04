@@ -6,13 +6,13 @@
  * colour family.
  *
  * Audio Reactivity (structure, not only light):
- *   audioSpectrum[32] -> each ring listens to its own band: its light follows that band's level
+ *   audioSpectrum[32] -> each ring listens to its own band: its light follows that band's level (slowed)
  *   audioAdvance      -> the rings turn, the odd ones one way and the even ones the other (integrated)
  *
  * Knobs: ringP (the rings' width), pieceP (how much of the photo a petal shows), hueP.  Distinct from
  * SymmetryBreathing, which breathes between 3 and 12.
 //@params ringP pieceP
-//@audio audioSpectrum[32]
+//@audio audioSpectrum[32] audioSpectrumSlow[32]
 //@body
 /**  The dihedral fold: a direction folded into one mirror sector of the given count.
  *
@@ -64,8 +64,12 @@ void main()
         float dir = mod(ring, 2.0) > 0.5 ? -1.0 : 1.0;
         vec2 q = kfold(rot2(dir * turn * (0.5 + 0.1 * ring) + ring) * p, sides);
         vec2 uv = q / (W * 2.5) * sz * 0.5 + vec2(0.3 + 0.08 * ring, 0.4 + 0.05 * sin(ring));
-        float band = audioSpectrum[int(mod(3.0 + 4.0 * ring, 30.0))];
-        col += w * tone(imgLod(uv, 0.7), fh) * (0.6 + 0.8 * clamp(band, 0.0, 1.0));
+        // The ring on its slowed band, the fast one a quarter of it, and from 0.75 of its light, not 0.6: a whole
+        // ring went to more than twice its light within a frame on the fast band -- a jump on the catalogue bench
+        // with the event piece (04.12.2026).
+        int bi = int(mod(3.0 + 4.0 * ring, 30.0));
+        float band = 0.75 * audioSpectrumSlow[bi] + 0.25 * audioSpectrum[bi];
+        col += w * tone(imgLod(uv, 0.7), fh) * (0.75 + 0.5 * clamp(band, 0.0, 1.0));
     }
     col *= smoothstep(1.4, 0.9, r * 0.9);
     finish(col);

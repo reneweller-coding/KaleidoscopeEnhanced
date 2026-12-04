@@ -184,7 +184,8 @@ void main()
     float d_o = 0.0;
     float hit_dist = -1.0;
     float trap_min = 1e5;
-    vec3  hit_p = vec3( 0.0 ); // guarded by hit_dist, but the compiler cannot see that
+    float trap_acc = 0.0, trap_w = 0.0; // the aura's trap: a soft minimum along the ray, weighted by the steps
+    vec3  hit_p = vec3( 0.0 );          // guarded by hit_dist, but the compiler cannot see that
 
     for ( int i = 0; i < 48; ++i )
     {
@@ -196,6 +197,9 @@ void main()
         // (fixed) camera -- keep a free bubble instead of clipping into it.
         d_s = max( d_s, 0.35 - length( p - ro ) );
         trap_min = min( trap_min, field.g );
+        float stp = max( d_s * 0.7, 0.01 );
+        trap_acc += exp( -4.0 * field.g ) * stp;
+        trap_w += stp;
 
         if ( d_s < 0.003 )
         {
@@ -213,8 +217,13 @@ void main()
     // measured luma 6 / coverage 0 -- the set is thin at many C morphs and
     // most rays miss).  Level breathes the aura, phase spins its colour.
     vec3 col = vec3( 0.02, 0.02, 0.05 );
-    vec3 aura = imgPalette( ( trap_min * 8.0 + audioPhase ) * 0.159 )
-                * exp( -trap_min * 1.4 ) * ( 0.9 + 0.4 * audioLevel );
+    // The aura on a soft minimum of the trap along the ray, and the palette at a third of its former slope: the
+    // hard minimum over the march's coarse steps changed with where the steps fell, and times eight in the
+    // palette the whole background changed its colour for a frame -- 3 to 6 flickering frames on the bench with
+    // the event piece (04.12.2026).
+    float trap_soft = -log( max( trap_acc / max( trap_w, 1e-4 ), 1e-6 ) ) / 4.0;
+    vec3  aura = imgPalette( ( trap_soft * 3.0 + audioPhase ) * 0.159 )
+                 * exp( -trap_soft * 1.4 ) * ( 0.9 + 0.4 * audioLevel );
     col += aura * 0.85;
 
     if ( hit_dist > 0.0 )
@@ -243,15 +252,17 @@ void main()
         col = mix( photo * 0.9, irid, 0.5 );
         // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
         // catalogue bench)
-        col = col * ( 0.3 + 0.7 * diff ) + spec * vec3( 1.0, 0.95, 0.9 ) * ( 1.2 + audioKick * 0.8 );
+        col = col * ( 0.3 + 0.7 * diff ) + spec * vec3( 1.0, 0.95, 0.9 ) * ( 1.2 + audioKick * 0.48 );
 
         // Depth fog
         col = mix( col, vec3( 0.02, 0.02, 0.06 ), 1.0 - exp( -hit_dist * 0.3 ) );
     }
 
-    if ( audioChromaHue != 0.0 )
-        if ( hue > 0.001 )
-            col = hueRot( col, hue );
+    // (the knob's hue turn no longer waits for the music's hue: switched on audioChromaHue != 0.0, the whole frame
+    // changed its colours in one frame wherever the analyser's hue stood at zero and left it -- at a stop of the
+    // music; four flickering frames and a jump on the catalogue bench with the event piece, 04.12.2026)
+    if ( hue > 0.001 )
+        col = hueRot( col, hue );
 
     fragColor = vec4( col, 1.0 );
 }

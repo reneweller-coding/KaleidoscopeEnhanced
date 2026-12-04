@@ -16,8 +16,8 @@
  *    sceneAdvance -> the wall's advance and the billowing (continuous)
  *    audioSwell   -> wall height (slow)
  *    audioKick    -> lightning inside the dust (light)
- *    audioBass    -> the dusk glow through the dust (light)
- *    audioLevel   -> brightness
+ *    audioBassSlow -> the dusk glow through the dust (light)
+ *    audioSwell   -> brightness
  *
  *  Per-activation variety: heightP, billowP, hueP.
  *
@@ -36,8 +36,7 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioBass;      ///< Bass band level, 0..1.
-uniform float audioLevel;     ///< Overall loudness, 0..1.
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
 
@@ -139,7 +138,7 @@ void main()
     // Dusk sky, orange through the dust already in the air, darker above.
     vec3 dust = mix( vec3( 0.85, 0.55, 0.25 ), imgPalette( hue * 0.159 + 0.05 ), 0.3 );
     vec3 sky = mix( dust * 0.9, vec3( 0.25, 0.15, 0.12 ), smoothstep( -0.1, 0.5, p.y ) );
-    sky += dust * 0.4 * clamp( audioBass, 0.0, 1.0 ) * ( 1.0 - smoothstep( -0.2, 0.3, p.y ) );
+    sky += dust * 0.4 * clamp( audioBassSlow, 0.0, 1.0 ) * ( 1.0 - smoothstep( -0.2, 0.3, p.y ) );
     // The town: the photo as the street ahead, with buildings; depth by height.
     float depth = clamp( ( p.y - ground ) / 0.35, 0.0, 1.0 ); // 0 near .. 1 far along the street
     vec3  town = img( vec2( p.x / aspect + 0.5, ( p.y + 0.5 ) * 0.7 ) )
@@ -164,7 +163,9 @@ void main()
     float bolt = pow( fbm( vec2( p.x * 8.0, p.y * 3.0 + clock ) ), 4.0 ) * 6.0;
     // lightning, softer (02.12.2026); the share that lights the whole wall at 0.1, from 0.3: with every kick the wall
     // -- a third of the frame -- rose by a third within four frames (the rechecks of the catalogue bench, 03.12.2026)
-    wall_col += vec3( 1.0, 0.95, 0.85 ) * ( 0.1 + bolt ) * audioKick * 0.45 * in_wall;
+    // (and since 04.12.2026 at most 40 % of the wall's own light, where the bolt is brightest: added, the bolts
+    // doubled the dark wall in streaks with every kick -- two jumps on the catalogue bench with the event piece)
+    wall_col *= 1.0 + 0.4 * audioKick * clamp( 0.15 + bolt, 0.0, 1.0 ) * in_wall;
     // The wall's edge: a softer boundary where the dust thins.
     float edge_soft = smoothstep( wall_top, wall_top - 0.08, p.y );
     col = mix( col, wall_col, in_wall * edge_soft );
@@ -177,7 +178,7 @@ void main()
     col = mix( col, dust * 1.1, motes * 0.5 );
     // Haze over everything near the wall.
     col = mix( col, dust, 0.15 * ( 1.0 - front ) );
-    col *= 0.75 + 0.5 * audioLevel;
+    col *= 0.85 + 0.3 * clamp( audioSwell, 0.0, 1.0 ); // (0.75 + 0.5 times the level until 04.12.2026)
 
     vec3 cat_tone = max( col, 0.0 );
     cat_tone /= 1.0 + 0.35 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );

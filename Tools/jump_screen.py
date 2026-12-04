@@ -105,6 +105,10 @@ KOMPLETT = os.path.join(ROOT, "Presets", "Komplett.xml")
 SOLO = 25.0                       # SceneScheduler::ReviewSoloSecs
 W, H, FPS = 320, 180, 30
 FACTOR, FLOOR = 5.0, 0.12         # a jump: > FACTOR x the neighbourhood's median and > FLOOR (normalised units)
+SD_MIN = 3.0                      # ... and one of its two frames with more spatial deviation than this (8 bit): the
+                                  # frames are measured against their own deviation, and in a frame faded to nearly black
+                                  # the codec's noise is all there is (OstracodLightTrains between its phrases, 0.13 at a
+                                  # keyframe; SteppedLeaderRace's leaders fading out, 0.23 at a deviation of 2; 04.12.2026)
 STEP_FLOOR = 0.02                 # stepping is judged only where the mean frame change is above this
 SHIM_FLOOR = 0.05                 # shimmer (d2 / d1) is judged only where the median frame change is above this
 SHIM_BAD = 1.2                    # and reported under this (smooth motion: about 2; a new picture every frame: 1)
@@ -452,6 +456,7 @@ def judge(st, wins, work, stops=(), video=None):
     BakerHorseshoeFold in three chunks at the same second, BeatLattice and BioluminescentBreakingWave at another.)
     """
     d, m, sd, alt = st["d"], st["m"], st["sd"], st["alt"]
+    sdv = np.asarray(sd, np.float32) if len(sd) else np.full(len(d) + 1, 255.0, np.float32)
     tm = st["tiles"].astype(np.float32)
     FREE, HELD, EASE_IN, EASE_OUT = 0, 1, 2, 3
     regime = np.zeros(len(d), np.int8)
@@ -499,7 +504,7 @@ def judge(st, wins, work, stops=(), video=None):
                 continue
             med = float(np.median(nb))
             ratio = d[i] / max(med, 0.01)
-            if d[i] > FLOOR and ratio > FACTOR:
+            if d[i] > FLOOR and ratio > FACTOR and max(sdv[i], sdv[min(i + 1, len(sdv) - 1)]) > SD_MIN:
                 jumps += 1
                 if len(times) < 6:
                     times.append("%.1f" % ((i + 1) / FPS - a))

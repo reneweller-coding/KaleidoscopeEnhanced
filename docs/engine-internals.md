@@ -15608,3 +15608,123 @@ four times: free of the kick now, at 40 per cent; a stray brace of the repair it
 measurement -- the driver compile comes before every measurement), TextureLanternField (whole layers counted by
 int() on the spread: they fade in now), IsoluminantShimmer, PaintCollisionSlowMo (the paint came out of the dark in
 a twentieth of the phrase), and FleetJump measured clean twice without a change.
+
+## 04.12.2026 (92): the rest of the catalogue's findings -- the drums' light measured against what a part shows without it, fields that took whole steps while the picture held, rings that leapt over a corner, a ring wrapped before the eye, and two kinds of noise the bench read as jumps
+
+The 43 scenes that (91) left open were read one by one, repaired and measured again on the bench with the event piece
+(`EvOpen1`, `EvOpen2`, `EvOpen3`; videos and uniforms kept).  Most of the faults were of the kinds the earlier rounds
+named; a few were new.
+
+**The drums' light against what a part shows without it.**  The rule says the drums light a thing by at most 40 % of
+its light.  Several scenes had been brought to "40 %" of their old factor instead -- TaikoSilhouettes' skins went from
+0.08 to 0.56 with a kick, seven times their own light, after a round that had cut the factor from 1.2 to 0.48.  The
+skins, the floor, the rim lights, the haze and the burst are measured against their own base now (0.35 + 0.14 kick and
+so on).  The same reading repaired HarmonicRings (the kick's shock ring at three times the rings' light: nine jumps
+where the kick plays alone), HaboobDustWall and ShelfCloudPrairie (lightning added to a dark cloud: ten times its
+light; multiplied now, at most 40 % of the cloud's own), QuaternionFractalHopfLoom (a kick flash over the whole
+frame), PhraseSkyscraper's beacon, SuperfluidVortexTangle, PrismaticLaserVault, NebulaShipyard (the flares around the
+sparks lit from nothing with the kick), the crests of IntervalInterference and HolographicReconstruction, the border
+rings of TextureInfiniteRosettes, BakerHorseshoeFold's crease and BuildUpPressureChamber's lamps.
+
+**Bands on large areas, slowed.**  Whole families of windows (MonsterBuildingCourtyard, PhraseSkyscraper), the panes
+of a rose window (CathedralGlass), the tips of a chamber's wedges (AnechoicChamberWedges), the rings of a kaleidoscope
+(NonagonKaleidoRings) and a planet's field-line shells (Magnetosphere: from dark to fifty times when the hats came in,
+13.9 times the neighbourhood) followed the fast spectrum: they take the slowed bands (`audioSpectrumSlow`) with a
+fifth or a quarter of the fast ones now.  The same for single values: the sharpening of SpectrumFilter, the treble's
+dry brush of CalligraphyBrushStrokes, the aurora caps, the smoke, the stipple's light tones on `audioHighSlow`; lamps
+and glows on `audioBassSlow`; floods at a drop on `audioDropSlow` (BuildUpPressureChamber, PhraseSkyscraper,
+HarmonicRings).  A page's or a frame's brightness on the swell where it was on the level (CalligraphyBrushStrokes,
+HaboobDustWall, PhraseSkyscraper, StippleVoronoiRelax): 106 scenes carry `col *= 0.75 + 0.5 * audioLevel`, and only
+four of them jumped, so the factor was changed only where the bench saw it.
+
+**Shapes and nets scaled by a value.**  A net scaled about a corner moves its far cells by whole cells for a small
+change of scale: Halftone's screen of dots (on the swell), StippleVoronoiRelax's dot net (on the swell),
+HolographicReconstruction's fringes (on the swell), SpiralHalftoneLine's pitch (on the spread; a hundred turns to
+the edge), LiquidLightShow's blossoms (on the spread), SchroederPoleLace's pole (on the spread: the basins of a
+Newton fractal moved over the whole frame), TextureInfiniteRosettes' photo window (on the spread).  The nets are
+fixed now, the swell lights or swells the things instead; where the cells come near the pixel they fade to their
+mean (Halftone's dots, the hologram's fringes).  IntervalInterference glided its interval's ratio, a wave number
+times a gliding value -- the rings rushed in or out over the frame for a second; the fields of the old and the new
+ratio cross-fade now (the state pass holds both and the fade).  The walls of BuildUpPressureChamber closed in on the
+build-up, which rises in half a second -- whole-frame geometry, rule V7d; on the swell now.  TwistedDiskStack turned
+two dozen disks of fine photo grain by the swell: even at 0.04 a disk, the still stack set off within a frame where
+the swell began to fall at a stop -- the swell lights it now.
+
+**Things that came or went in a frame.**  Counts by a threshold on a value: the scratches of LenLyeScratchDance (on the
+level: a third of them at a stop), the kernels of SparseConvolutionFoamField (on the swell), the petal count of
+TextureInfiniteRosettes (a `floor()` of the mode) -- each fades over a margin now, or the count no longer follows the
+value.  The melody's mean and spread in AuroraTubeFlight were set anew when the first note came after a pause: every
+curtain swung to the other side; the sway fades in with the weight of the notes heard.  BakerHorseshoeFold's crease
+rolled from 0 to 1, so a stripe at each edge of the fold stood half in the old fold at the end of a turn and in the
+new one at its start: the crease starts and ends beyond the edges now.  ForceDirectedMeshSettle's mesh, still at the
+end of its cycle, was under way at full speed within a third of a second (eased over a second now).  A vortex pair of
+XYVortexGas was set into a disc of arrows in one step (turned in over eight now).  PhraseSkyscraper's newest tower
+vanished at every new section once fourteen stood (the count stands there).  SoapBubbleChainTunnel's farthest bubble
+appeared at half its light when the chain moved on by one, and the glow behind it fell by a quarter: it comes in
+with its distance now.  LiquidLightShow, NebulaShipyard and QuaternionFractalHopfLoom drew their palettes from the
+centroid (from frame to frame); they drift with the music's advance now.
+
+**Fields that took whole steps while the picture held** (engine).  At a stop of the music the host runs the scene time
+at 5 % (`applyTransportModifiers()`), and a scene's own field (the state pass, 189 generated scenes) took one whole
+step of 120 a second every fifth frame: the held picture twitched six times a second -- XYVortexGas' thermal noise
+read as a jump among the held frames, QuantumWalkCones' as 25 times the neighbourhood.  Below a time rate of 0.3
+(`EffectShader::StateHoldRate`, `M_TimeRate` set by RenderPipeline) the field stands still now, as the rest of the
+picture does, and what it had gathered toward its next step is dropped.
+
+**Motion faster than a thing's size.**  RubatoStretchTunnel's rings move two or three of their widths in depth a frame;
+near the eye, where depth is stretched over the frame's rim, a ring leapt across a corner in one frame (83 frames of
+a blinking tile).  Each ring is blurred over the depth it travels in a frame, its light spread with it, so it grows
+wide and faint at the rim.  FullereneC60BuckyballCrystalLattice's breathing wave was `exp( -16 |x| )`: it passed a cube
+within two frames, and the cube grew by half and lit up in them -- a Gaussian four times as wide now, without the
+cusp.
+
+**A ring wrapped before the eye.**  SuperfluidVortexTangle's rings travel away from the eye and were wrapped by `mod()`
+at full size: from the far end to half a unit before the eye in one frame, a broad white band across the frame (59
+tile frames).  They grow from nothing over their first three units and shrink away over their last two.  Its pulse
+took the circulation as a phase (`sin( 10 circ - 8 t )`) and the circulation the bass: the pulse ran along every ring
+by a turn with each note.
+
+**A camera's clearance bubble that cut.**  NebulaShipyard's rays ignore what lies nearer than four units, so the path
+never enters the girders -- and the hull showed its inside there as a flat grey disc that grew over the frame (two
+flat frames), and a girder passing the bubble drew a streak across a corner.  Nearer than six units the structure fades
+into the nebula now.
+
+**Two kinds of noise the bench read as jumps.**  The bench measures a frame's change against the frame's own deviation.
+In a frame faded to nearly black there is no deviation, and the codec's noise is all that changes: OstracodLightTrains
+between its phrases (a change of 0.13 at a keyframe of the video, the frame at 0.00 of 255) and SteppedLeaderRace's
+leaders fading out (0.23 at a deviation of 2) were counted as jumps.  A jump now needs one of its two frames with a
+spatial deviation above 3 (8 bit, `SD_MIN`).  Judged again, the catalogue's scenes with a jump go from 58 to 54
+(CalligraphyBrushStrokes' washed page, FleetJump, OstracodLightTrains, SteppedLeaderRace), and PaintCollisionSlowMo
+keeps one of its six, IsoluminantShimmer four of its five.  A scene whose colours change at equal luminance would hide a jump from this rule; the
+flicker column, which is not normalised, still sees it.  One row of the catalogue was not a measurement:
+EinsteinRingGravitationalLens stood in the chunk the machine's break of 23:02 cut off, with a window of 228 s and no
+frames; it was measured in `EvOpen2` (clean).
+
+**A switch that is not one.**  QuaternionicJulia4DFlight turned the knob's hue only where `audioChromaHue != 0.0` --
+39 more scenes do the same.  The uniforms of a whole run show the hue at exactly zero in the first two frames after the
+start and never again (the analyser's hue is unwrapped and continuous), so the switch costs nothing; changed only in
+the Julia flight, where the flicker it was suspected of came from elsewhere.
+
+**Measured.**  `EvOpen1` (18 scenes): 16 without a jump; HarmonicRings' nine (the shock ring, repaired) and
+OstracodLightTrains' two (the codec's noise in black).  `EvOpen2` (24, with the scenes whose findings were flicker,
+flat frames or tiles, and EinsteinRingGravitationalLens): 20 clean; TwistedDiskStack, Magnetosphere, XYVortexGas
+(repaired) and SteppedLeaderRace (the noise of a fade).  After the build with the held fields, `EvOpen3` (16): no
+jump in any of them, XYVortexGas and QuantumWalkCones included; PrismaticLaserVault flickered in four frames -- a
+beam swept through the eye and its glow, which goes with 1 / dist^2, filled the frame with white (beams fade before
+they reach the eye now) -- and QuaternionicJulia4DFlight in three: its aura took the hard minimum of the orbit trap
+over the march's coarse steps, which changed with where the steps fell, and times eight in the palette the whole
+background changed colour for a frame (a soft minimum along the ray now, at a third of the slope).  `EvOpen5`: both
+clean (the Julia flight one frame, under the measure's three).  The build of 01:40 (app and editor, nothing staged)
+passed its self-test, 235 of 235; the driver compiled every changed shader (39 files of the last run, 0 errors);
+Doxygen 0 warnings; the rule checks green (one accepted line of the clock-times-music baseline changed with its
+statement: NebulaShipyard's flare).
+
+**Not done, not covered.**  Of the catalogue's findings of a jump, flicker or a flat frame none is open now but the
+flat frames of two scenes that fade to black on purpose (PaintCollisionSlowMo between its collisions,
+SteppedLeaderRace between its phrases).  The tiles are not done: RubatoStretchTunnel went from 83 to 51 frames of a
+blinking tile, SuperfluidVortexTangle from 59 to none, FullereneC60BuckyballCrystalLattice from 16 to none,
+NebulaShipyard from 14 to 2, PrismaticLaserVault from 37 to 3; FiberopticLightLoom (69) and SpectroCanyon (46) were
+not changed, and the rest of the 93 tile scenes of the catalogue was not read.  The catalogue was not run again as a
+whole: the repairs of (91) and (92) were measured scene by scene, and the shimmer column has not yet been measured
+across the catalogue.  The colour family's singularity and the differential winding of FerrofluidHexMatrix and
+KirkwoodGapRings are as (91) left them.

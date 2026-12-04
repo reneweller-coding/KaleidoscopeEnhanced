@@ -16,9 +16,9 @@
  *    audioPhrasePos   -> the tower's height (continuous)
  *    audioSectionCount -> how many towers stand (grows through the song)
  *    audioSpectrum[32] -> lit windows (light)
- *    audioDrop        -> all windows light (the drop)
+ *    audioDropSlow    -> all windows light (the drop, over half a second)
  *    audioKick        -> crane beacon (light)
- *    audioLevel       -> brightness
+ *    audioSwell       -> brightness
  *
  *  Per-activation variety: widthP, floorsP, hueP.
  *
@@ -31,19 +31,20 @@ uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
-uniform float sceneAdvance;      ///< The music's advance since this scene was activated (integrated, never jumps).
-uniform float sceneTime;         ///< Seconds since this scene was activated.
-uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                 ///< backwards).
-uniform float audioPhrasePos;    ///< Position within the current 8-bar phrase, 0..1.
-uniform float audioSectionAge;   ///< Seconds since the current section began (the newest tower fades in over it).
-uniform float audioSectionCount; ///< Number of section changes so far (counts up at every detected change).
-uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
-uniform float audioDrop;         ///< Drop envelope: high after a detected drop, decaying.
-uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioLevel;        ///< Overall loudness, 0..1.
-uniform float audioChromaHue;    ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
-uniform float audioValence;      ///< Mood valence: 0 dark .. 1 bright.
+uniform float sceneAdvance;          ///< The music's advance since this scene was activated (integrated, never jumps).
+uniform float sceneTime;             ///< Seconds since this scene was activated.
+uniform float audioAdvance;          ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                     ///< backwards).
+uniform float audioPhrasePos;        ///< Position within the current 8-bar phrase, 0..1.
+uniform float audioSectionAge;       ///< Seconds since the current section began (the newest tower fades in over it).
+uniform float audioSectionCount;     ///< Number of section changes so far (counts up at every detected change).
+uniform float audioSpectrum[32];     ///< Spectrum bands, 0..1.
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1.
+uniform float audioDropSlow;         ///< The drop envelope through two more stages: rises over half a second, 0..1.
+uniform float audioKick;             ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioSwell;            ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioChromaHue;        ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioValence;          ///< Mood valence: 0 dark .. 1 bright.
 
 uniform float widthP;  ///< Width knob, 0..1.
 uniform float floorsP; ///< Floors knob, 0..1.
@@ -132,9 +133,11 @@ vec3 tower( vec2 p, float cx, float hw, float top, float floorH, float glow, flo
     float wy = fract( ( p.y - ground ) / floorH );
     float window = smoothstep( 0.3, 0.2, abs( wx - 0.5 ) ) * smoothstep( 0.35, 0.25, abs( wy - 0.5 ) );
     int   band = int( mod( fl * 3.0 + seed * 7.0 + floor( wx * 0.0 ), 32.0 ) );
-    float e = clamp( audioSpectrum[band] * 1.6, 0.0, 1.0 );
+    // (the slowed band since 04.12.2026, the fast one a fifth, and from half the light: the windows of a band went
+    // from 0.3 to 1.0 within a frame on the fast band, all over the tower)
+    float e = clamp( ( 0.8 * audioSpectrumSlow[band] + 0.2 * audioSpectrum[band] ) * 1.6, 0.0, 1.0 );
     float on = max( step( 0.55, hash21( vec2( fl, floor( ( p.x - cx + hw ) / ( hw * 2.0 ) * 6.0 ) + seed ) ) )
-                        * ( 0.3 + 0.7 * e ),
+                        * ( 0.5 + 0.5 * e ),
                     lit );
     vec3  facade = img( vec2( fract( ( p.x - cx ) * 2.0 + seed ), fract( ( p.y - ground ) * 1.5 ) ) ) * 0.25
                    + vec3( 0.03, 0.03, 0.05 );
@@ -152,7 +155,8 @@ void main()
     float hw = 0.08 + 0.06 * clamp( widthP, 0.0, 1.0 );
     float floorH = 0.032 - 0.01 * clamp( floorsP, 0.0, 1.0 );
     float pos = clamp( audioPhrasePos, 0.0, 1.0 );
-    float drop = clamp( audioDrop, 0.0, 1.0 );
+    // (slowed since 04.12.2026: on the drop itself every window of every tower lit within five frames)
+    float drop = clamp( audioDropSlow, 0.0, 1.0 );
     float ground = -0.42;
     float max_top = 0.42;
     int   done = int( clamp( audioSectionCount, 0.0, 14.0 ) );
@@ -179,14 +183,18 @@ void main()
                           ground, cov );
         tc *= 0.75; // behind: a little dimmer
         // the newest finished tower rises out of the night as its section begins (it stood there in one frame)
-        if ( i == done - 1 )
+        // (only while towers are still added: at fourteen the count stands, and the last tower vanished at every
+        // new section and rose again -- 04.12.2026)
+        if ( i == done - 1 && audioSectionCount < 14.5 )
             cov *= smoothstep( 0.0, 3.0, audioSectionAge );
         col = mix( col, tc, cov );
     }
     // The current tower: rising with the phrase, centre-right, in front.
     // It rises over the phrase and sinks back in its last twelfth: until 02.12.2026 it fell from the top to the
     // ground in one frame when the next phrase began (the jump screening of that day).
-    float cur_top = ground + 0.05 + ( max_top - ground - 0.05 ) * pos * ( 1.0 - smoothstep( 0.92, 1.0, pos ) );
+    // (over the last seventh since 04.12.2026: sunk over a twelfth, the bright tower fell by most of the frame's
+    // height in a second -- two jumps on the catalogue bench with the event piece)
+    float cur_top = ground + 0.05 + ( max_top - ground - 0.05 ) * pos * ( 1.0 - smoothstep( 0.86, 1.0, pos ) );
     float cov;
     vec3  tc = tower( p, 0.15, hw, cur_top, floorH, 1.0, drop, 0.0, ground, cov );
     col = mix( col, tc, cov );
@@ -197,14 +205,14 @@ void main()
                 * step( p.x, mast_x + 0.06 );
     col = mix( col, vec3( 0.6, 0.45, 0.2 ), max( mast, jib ) );
     col += vec3( 1.0, 0.2, 0.15 ) * exp( -length( p - vec2( mast_x, cur_top + 0.145 ) ) * 60.0 )
-           * ( 0.4 + 2.0 * audioKick );
+           * ( 0.7 + 0.28 * audioKick ); // (0.4 + 2.0 until 04.12.2026)
     // The floor under construction: a bright edge at the top of the tower.
     col += imgPalette( hue * 0.159 + 0.9 ) * smoothstep( 0.008, 0.0, abs( p.y - cur_top ) )
            * step( abs( p.x - 0.15 ), hw ) * 0.8;
     // Street level: a glowing ground line.
     col = mix( col, vec3( 0.08, 0.07, 0.1 ), step( p.y, ground ) );
     col += imgPalette( hue * 0.159 + 0.1 ) * smoothstep( 0.01, 0.0, abs( p.y - ground ) ) * 0.5;
-    col *= 0.75 + 0.5 * audioLevel;
+    col *= 0.85 + 0.3 * clamp( audioSwell, 0.0, 1.0 ); // (0.75 + 0.5 times the level until 04.12.2026)
 
     vec3 cat_tone = max( col, 0.0 );
     cat_tone /= 1.0 + 0.35 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );

@@ -238,6 +238,7 @@ bool                          EffectShader::M_ChainSS = true;
 float                         EffectShader::M_FreezeTime = -1.f;
 bool                          EffectShader::M_Frozen = false;
 float                         EffectShader::M_FixedDt = -1.f;
+float                         EffectShader::M_TimeRate = 1.f;
 float                         EffectShader::M_PhotoBMix = 0.f;
 float                         EffectShader::M_PhotoDepthAmt[2] = { 0.f, 0.f };
 float                         EffectShader::M_PhotoFocus[4] = { 0.5f, 0.5f, 0.5f, 0.5f };
@@ -4385,6 +4386,14 @@ void EffectShader::stepState()
             dt = M_FixedDt; // a comparison run: fixed steps until the frame freezes, the same in every run
         else if ( dt < 0.f || M_Frozen )
             dt = 0.f;
+        else if ( M_TimeRate < StateHoldRate )
+        {
+            // The music holds its breath and the picture with it: the field stands still too, and what it has
+            // gathered toward its next step is dropped (taken at a twentieth of the pace, its steps came one in
+            // five frames and the held picture twitched -- 04.12.2026).
+            dt = 0.f;
+            m_stateAcc = 0.f;
+        }
         if ( dt > 0.25f )
             dt = 1.f / 60.f; // back from a pause: no catch-up
         m_stateAcc += dt * m_stateRate;

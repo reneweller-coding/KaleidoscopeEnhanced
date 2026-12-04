@@ -12,15 +12,14 @@
  * Audio Reactivity (structure, not only light):
  *   audioAdvance    -> the pressing and rocking (integrated, jump-free)
  *   audioHarmAdvance -> the blooms' life cycle steps on with every chord change (never a cut)
- *   audioSpread     -> bloom size (wide spectrum = many small blossoms)
  *   audioRoughness  -> the outlines wobble
- *   audioBass       -> the lamp's brightness (light)
- *   audioSwell      -> saturation of the dyes (slow)
+ *   audioBassSlow   -> the lamp's brightness (light)
+ *   audioSwell      -> saturation of the dyes and the blossoms' size (slow)
  *
  * Knobs: bloomsP (how many blossoms), oilP (share of oil cells), ringP
  * (ring structure inside the blooms), hueP.
 //@params bloomsP oilP ringP
-//@audio audioHarmAdvance audioSpread audioRoughness audioBass audioSwell
+//@audio audioHarmAdvance audioRoughness audioBassSlow audioSwell
 //@body
 float gT;
 
@@ -69,7 +68,7 @@ void main()
 {
     vec2 p = screenP();
     float swell = clamp(audioSwell, 0.0, 1.0);
-    float bass = clamp(audioBass, 0.0, 1.0);
+    float bass = clamp(audioBassSlow, 0.0, 1.0);
     float rough = clamp(audioRoughness, 0.0, 1.0);
     gT = 0.12 * sceneTime + 1.0 * audioAdvance;
 
@@ -82,7 +81,10 @@ void main()
     // Blossoms: dye drops expanding from seeds that wander; each blossom is a
     // set of rings; later (inner) rings overlay earlier ones.
     int nB = 6 + int(clamp(bloomsP, 0.0, 1.0) * 3.99);
-    float scale = 0.9 - 0.4 * clamp(audioSpread, 0.0, 1.0);
+    // The blossoms' size on the swell: on the spectrum's spread (until 04.12.2026) every blossom -- most of the
+    // frame -- grew and shrank by a third from frame to frame; three jumps on the catalogue bench with the event
+    // piece.
+    float scale = 0.8 - 0.15 * swell;
     float h0 = photoHue(hueP * 0.159, vec2(0.5) + 0.25 * vec2(sin(gT * 0.2), cos(gT * 0.17)), 6.0);
     // The background liquid: itself a mix of dyes, swirling slowly.
     float bgN = fbm(q * 0.9 + vec2(gT * 0.2, -gT * 0.15));
@@ -127,6 +129,6 @@ void main()
     col *= 1.0 - 0.8 * outline;
     // The projector's lamp: bright, a little warm, vignetted at the corners.
     col = mix(vec3(luma(col)), col, 0.8 + 0.6 * swell);
-    col *= (0.8 + 0.5 * bass) * (1.0 - 0.3 * dot(p, p));
+    col *= (0.85 + 0.3 * bass) * (1.0 - 0.3 * dot(p, p)); // (0.8 + 0.5 times the fast bass until 04.12.2026)
     finish(col * 1.2);
 }

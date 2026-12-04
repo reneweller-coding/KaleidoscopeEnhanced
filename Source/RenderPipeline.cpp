@@ -2734,6 +2734,7 @@ void RenderPipeline::applyTransportModifiers( const AudioFeatures &audio, float 
     // additionally hits the camera below (breakSlam -> dropPulse).
     m_breakSmooth = slewToward( m_breakSmooth, audio.breakHold, 9.f, dtWall );
     timeSinceLastFrameSec *= 1.f - 0.95f * m_breakSmooth;
+    EffectShader::M_TimeRate = 1.f - 0.95f * m_breakSmooth; // the scenes' own fields stand still below 0.3
     // The dim that goes with the stop (PresentPass: a quarter of the light) has an envelope of its own: on the
     // freeze's the frame lost a quarter of its light within three frames, and got it back as fast -- the catalogue
     // bench of 03.12.2026 counted a jump in both scenes that were on screen at a stop of the music

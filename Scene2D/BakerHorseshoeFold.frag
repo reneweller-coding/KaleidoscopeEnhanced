@@ -181,15 +181,21 @@ void main()
     float h = max( audioHarmAdvance, 0.0 );
     float lvl = mod( floor( h ), 9.0 );
     float f = smoothstep( 0.15, 0.85, fract( h ) ); // how far the new crease has rolled
-    // the crease rolls along the stretched direction; behind it the next fold is already made
+    // the crease rolls along the stretched direction; behind it the next fold is already made.  It starts and
+    // ends beyond the fold's edges (fe): rolled from 0 to 1, a stripe at each edge stood half in the old fold at
+    // the end of a turn and all in the new one at the start of the next -- two jumps on the catalogue bench with
+    // the event piece, 04.12.2026.
+    float fe = mix( -0.04, 1.04, f );
     float front = r.x * 0.5 + 0.5;
-    float past = smoothstep( f - 0.03, f + 0.03, 1.0 - fract( front ) );
+    float past = smoothstep( fe - 0.03, fe + 0.03, 1.0 - fract( front ) );
     float n_a = lvl, n_b = mod( lvl + 1.0, 9.0 );
     vec2  drift = vec2( 0.0, 0.004 * swell_clock );
     vec3  a = imgLod( unfold( q, n_a ) + drift, 0.4 ), b = imgLod( unfold( q, n_b ) + drift, 0.4 );
     vec3  col = mix( b, a, past );
-    float crease = exp( -pow( ( 1.0 - fract( front ) - f ) * 30.0, 2.0 ) ) * step( 0.02, f ) * step( f, 0.98 );
+    float crease = exp( -pow( ( 1.0 - fract( front ) - fe ) * 30.0, 2.0 ) ) * smoothstep( 0.0, 0.08, f )
+                   * ( 1.0 - smoothstep( 0.92, 1.0, f ) );
     vec3  tone = imgPalette( 0.3 + 0.03 * audioPhase );
-    col += mix( tone, vec3( 1.0 ), 0.5 ) * crease * ( 0.4 + 0.8 * clamp( audioKick, 0.0, 1.0 ) );
+    col += mix( tone, vec3( 1.0 ), 0.5 ) * crease * ( 0.7 + 0.28 * clamp( audioKick, 0.0, 1.0 ) ); // (0.4 + 0.8 until
+                                                                                                   // 04.12.2026)
     finish( col );
 }

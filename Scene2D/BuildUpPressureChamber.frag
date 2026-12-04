@@ -13,8 +13,9 @@
  *  and the drop is light.  The regie as a scene, without a cut.
  *
  *  Audio Reactivity:
- *    audioBuildUp  -> wall distance and light colour (slow)
- *    audioDrop     -> the flood of light at the far end (light)
+ *    audioBuildUp  -> light colour and the stress lines (light)
+ *    audioSwell    -> wall distance (the walls close in as the music swells)
+ *    audioDropSlow -> the flood of light at the far end (light)
  *    sceneAdvance  -> flight (continuous)
  *    audioBass     -> floor glow (light)
  *    audioKick     -> wall lamps flash (light)
@@ -35,7 +36,7 @@ uniform float sceneTime;      ///< Seconds since this scene was activated.
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioBuildUp;   ///< Build-up toward a drop, 0..1.
-uniform float audioDrop;      ///< Drop envelope: high after a detected drop, decaying.
+uniform float audioDropSlow;  ///< The drop envelope through two more stages: rises over half a second, 0..1.
 uniform float audioBass;      ///< Bass band level, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
@@ -87,10 +88,14 @@ void main()
 
     float hue = ( hueP > 0.001 ) ? hueP : 0.0;
     float build = clamp( audioBuildUp, 0.0, 1.0 );
-    float drop = clamp( audioDrop, 0.0, 1.0 );
-    // Walls close in with the build-up: from wide to tight.
-    float W = ( widthP > 0.3 ? widthP : 1.0 ) * mix( 1.2, 0.55, build );
-    float H = 0.8 * mix( 1.0, 0.6, build );
+    // (the drop slowed since 04.12.2026: the flood stood at full within five frames of the drop)
+    float drop = clamp( audioDropSlow, 0.0, 1.0 );
+    // Walls close in as the music swells: from wide to tight.  (With the build-up until 04.12.2026, which rises in
+    // half a second: the whole corridor narrowed by half within it -- whole-frame geometry only on the swell,
+    // rule V7d; two jumps on the catalogue bench with the event piece.)
+    float sw = clamp( audioSwell, 0.0, 1.0 );
+    float W = ( widthP > 0.3 ? widthP : 1.0 ) * mix( 1.15, 0.75, sw );
+    float H = 0.8 * mix( 1.0, 0.75, sw );
     float travel = sceneAdvance * 1.6 * ( speedP > 0.05 ? speedP : 1.0 ) + sceneTime * 0.3;
 
     vec3  dir = normalize( vec3( p.x, p.y, 1.3 ) );
@@ -112,7 +117,7 @@ void main()
     // (The level, the bass and the kick at about 40 % of what each of them lights, here and below: with 0.4 / 0.8 /
     // 1.2 on bases of 0.35 / 0.15 / 0.4 the frame stood at three times its light four frames after the music came
     // back from a stop -- the bench with the event piece, 03.12.2026.)
-    float lamp = rib * ( 0.6 + 0.5 * audioKick );
+    float lamp = rib * ( 0.7 + 0.28 * audioKick ); // (0.6 + 0.5 until 04.12.2026)
     vec3  col;
     if ( wall < 0.5 )
     {
@@ -138,7 +143,8 @@ void main()
     // the build (the pressure has somewhere to go).
     float far = exp( -hit.z * 0.12 );
     float ahead = exp( -dot( p, p ) * 6.0 );
-    col += mix( calm_col, vec3( 1.0, 0.95, 0.9 ), drop ) * ahead * ( 0.15 + 0.4 * build + 2.5 * drop );
+    col += mix( calm_col, vec3( 1.0, 0.95, 0.9 ), drop ) * ahead * ( 0.15 + 0.4 * build + 1.2 * drop ); // (2.5 until
+                                                                                                        // 04.12.2026)
     // Fog toward the far end, colour of the current light.
     float fog = 1.0 - exp( -hit.z * 0.16 );
     col = mix( col, light_col * ( 0.03 + 0.3 * drop ), clamp( fog, 0.0, 0.95 ) );

@@ -87,7 +87,10 @@ float screenDot( vec2 p, float ang, float value, float freq )
     // Antialias against the actual pixel footprint, so the screen stays clean
     // when the frequency is high rather than dissolving into noise.
     float aa = fwidth( d ) + 1e-4;
-    return smoothstep( r + aa, r - aa, d );
+    // Where a cell shrinks to a few pixels the dot cannot be drawn any more: it falls to its coverage, which is the
+    // value (unfiltered, the dots of a fine screen aliased into a crawling moire -- 04.12.2026).
+    float px = length( fwidth( rp ) );
+    return mix( smoothstep( r + aa, r - aa, d ), clamp( value, 0.0, 1.0 ), smoothstep( 0.2, 0.45, px ) );
 }
 
 /**  The photo at a coordinate: the cross-fade of tex0 and tex1.
@@ -109,12 +112,13 @@ void main()
     float aspect = resolution.x / max( resolution.y, 1.0 );
     vec2  p = vec2( uv.x * aspect, uv.y );
 
-    // Screen frequency in dots across the frame; the swell coarsens it, the way a
-    // press dropping to a coarser screen would.  (On the kick, until 02.12.2026,
-    // the whole screen of dots zoomed by a fifth with every beat, and the plates
-    // below slid with it: nothing of the frame on fast audio.)
+    // Screen frequency in dots across the frame.  (On the kick, until 02.12.2026, the whole screen of dots zoomed
+    // by a fifth with every beat, and the plates below slid with it: nothing of the frame on fast audio.  On the
+    // swell until 04.12.2026: a screen scaled about the corner moves its far dots by whole cells for a small
+    // change of scale -- two jumps on the catalogue bench with the event piece.  The swell drives the plates'
+    // misregistration below.)
     float sw = clamp( audioSwell, 0.0, 1.0 );
-    float freq = ( 36.0 + 150.0 * dotP ) * ( 1.0 - 0.22 * sw );
+    float freq = 36.0 + 150.0 * dotP;
 
     // Misregistration: the plates drift apart as the music swells, which is the
     // single most recognisable failure mode of colour printing.

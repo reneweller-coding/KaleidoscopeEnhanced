@@ -15,7 +15,7 @@
  *
  *  Audio Reactivity:
  *    audioKick   -> the drum skins flash and light the haze (light only)
- *    audioBass   -> the backdrop's glow (light)
+ *    audioBassSlow -> the backdrop's glow (light)
  *    audioSnare  -> rim lights on the drummers (light)
  *    audioSwell  -> the haze (slow)
  *    audioLevel  -> brightness
@@ -37,7 +37,7 @@ uniform float sceneAdvance;   ///< The music's advance since this scene was acti
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioBass;      ///< Bass band level, 0..1.
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1.
 uniform float audioSnare;     ///< Snare envelope, 0..1.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
@@ -194,7 +194,7 @@ void main()
     vec2  uv = gl_FragCoord.xy / resolution;
     vec2  p = ( uv - 0.5 ) * vec2( aspect, 1.0 );
     float kick = clamp( audioKick, 0.0, 1.0 );
-    float bass = clamp( audioBass, 0.0, 1.0 );
+    float bass = clamp( audioBassSlow, 0.0, 1.0 );
     float snare = clamp( audioSnare, 0.0, 1.0 );
     float swell = clamp( audioSwell, 0.0, 1.0 );
     float T = sceneTime + sceneAdvance * 0.4;
@@ -203,12 +203,13 @@ void main()
     // Backdrop: deep red cloth with a warm glow behind the drums.
     vec3 back = mix( vec3( 0.55, 0.05, 0.04 ), imgPalette( 0.02 + hueP * 0.159 ) * 0.8, 0.2 );
     vec3 col = back * ( 0.25 + 0.35 * exp( -dot( p - vec2( 0.0, -0.1 ), p - vec2( 0.0, -0.1 ) ) * 2.0 ) )
-               * ( 0.8 + 0.6 * bass );
+               * ( 0.85 + 0.3 * bass );
     col *= 0.85 + 0.15 * sin( p.x * 60.0 + fbm( p * 4.0 ) * 3.0 ); // folds of the cloth
     // Kick: a burst of warm light from behind the drums through the haze.
     float burst = exp( -dot( p - vec2( 0.0, -0.25 ), p - vec2( 0.0, -0.25 ) ) * 3.0 );
-    // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
-    col += vec3( 1.0, 0.6, 0.3 ) * burst * kick * 0.36;
+    // (04.12.2026: the drums at 40 % of what this part shows without them -- the values of 03.12.2026 were 40 % of
+    // the old ones, still six times the skins' own light; a jump on the catalogue bench with the event piece)
+    col += vec3( 1.0, 0.6, 0.3 ) * burst * kick * 0.1;
 
     float stage = -0.3;
     // Drummers standing behind the drums, spread across the stage.
@@ -226,7 +227,7 @@ void main()
     // Rim light on the silhouettes with the snare.
     float rim = smoothstep( 0.012, 0.0, abs( figs ) ) * step( figs, 0.0 );
     col = mix( col, vec3( 0.01, 0.005, 0.005 ), fig );
-    col += vec3( 1.0, 0.7, 0.45 ) * rim * ( 0.1 + 0.6 * snare );
+    col += vec3( 1.0, 0.7, 0.45 ) * rim * ( 0.3 + 0.12 * snare );
 
     // Drums in front: the big odaiko in the middle on its stand, smaller
     // drums to the sides.  Skins face us, lit on the kick.
@@ -249,8 +250,10 @@ void main()
         if ( body < 0.05 )
         {
             float skin = smoothstep( 0.02, -0.02, body + 0.12 );
-            // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
-            vec3  sc = vec3( 0.85, 0.75, 0.55 ) * ( 0.08 + 0.48 * kick * ( big ? 1.0 : 0.7 ) )
+            // (04.12.2026: the drums at 40 % of what this part shows without them -- the values of 03.12.2026 were 40 %
+            // of the old ones, still six times the skins' own light; a jump on the catalogue bench with the event
+            // piece)
+            vec3  sc = vec3( 0.85, 0.75, 0.55 ) * ( 0.35 + 0.14 * kick * ( big ? 1.0 : 0.7 ) )
                        * ( 0.7 + 0.3 * ( 1.0 - length( dq ) ) );
             vec3  rim_c = vec3( 0.25, 0.1, 0.05 ); // the wooden shell edge / tacks
             float tacks = step( 0.8, fract( atan( dq.y, dq.x ) / 6.2831853 * 32.0 ) )
@@ -263,11 +266,11 @@ void main()
     if ( p.y < stage - 0.06 )
     {
         float d = stage - 0.06 - p.y;
-        col = vec3( 0.03, 0.015, 0.01 ) + vec3( 1.0, 0.5, 0.25 ) * ( 0.05 + 0.3 * kick ) * exp( -d * 8.0 );
+        col = vec3( 0.03, 0.015, 0.01 ) + vec3( 1.0, 0.5, 0.25 ) * ( 0.12 + 0.05 * kick ) * exp( -d * 8.0 );
     }
     // Haze in the light, drifting.
     float haze = fbm( p * 2.5 + vec2( T * 0.02, T * 0.01 ) );
-    col += vec3( 1.0, 0.55, 0.3 ) * haze * ( 0.04 + 0.1 * swell + 0.25 * kick * burst );
+    col += vec3( 1.0, 0.55, 0.3 ) * haze * ( 0.04 + 0.1 * swell + 0.04 * kick * burst );
     // Two top-light beams slanting down through the haze.
     for ( int b = 0; b < 2; ++b )
     {

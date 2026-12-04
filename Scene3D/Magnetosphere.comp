@@ -230,8 +230,11 @@ void main()
 
     // Each shell listens to its own band: bass hugs the planet, treble streams
     // out to the far lines.
-    int   band = int( f * 30.0 );
-    float energy = audioSpectrum[band] * ( 0.9 + 0.6 * audioLevel );
+    int band = int( f * 30.0 );
+    // The slowed band, the fast one a quarter of it: on the fast band alone the far shells went from dark to fifty
+    // times their light within a frame when the hats came in -- 13.9 times the neighbourhood on the catalogue
+    // bench with the event piece (04.12.2026).
+    float energy = ( 0.75 * audioSpectrumSlow[band] + 0.25 * audioSpectrum[band] ) * ( 0.9 + 0.6 * audioLevel );
     energy = clamp( energy * 1.6, 0.0, 1.4 );
 
     // A line only exists above the surface: r = L sin^2(theta) >= R.

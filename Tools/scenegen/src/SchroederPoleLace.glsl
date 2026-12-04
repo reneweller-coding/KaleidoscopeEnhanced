@@ -5,12 +5,12 @@
  *
  * Audio Reactivity (structure, not only light):
  *   audioAdvance    -> the zoom into the fractal (integrated, a raised cosine: no jump)
- *   audioSpread -> the pole's strength a
+ *   audioSwell      -> the pole's strength a (slow)
  *   audioSwell      -> how deep the zoom goes and how brightly the trap reads
  *
  * Knobs: depthP (the zoom's depth), iterP (the quality of the iteration), hueP.
 //@params depthP iterP
-//@audio audioAdvance audioSwell audioSpread audioPhase audioHarmAdvance
+//@audio audioAdvance audioSwell audioPhase audioHarmAdvance
 //@body
 void main()
 {
@@ -23,7 +23,9 @@ void main()
     float h = audioHarmAdvance;
     float ph = 0.3 * sceneTime + 3.0 * audioPhase;
     vec2 z = p * 2.8 * zoom;
-    vec2 a = vec2(0.15 + 0.35 * clamp(audioSpread, 0.0, 1.0), 0.0);
+    // The pole's strength on the swell, over a narrower range: on the spectrum's spread the basins of the whole
+    // fractal moved from frame to frame -- a jump on the catalogue bench with the event piece (04.12.2026).
+    vec2 a = vec2(0.22 + 0.16 * sw, 0.0);
     vec2 z0 = z;
     vec3 acc = vec3(0.0);
     float accw = 0.0;

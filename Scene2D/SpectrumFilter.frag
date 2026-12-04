@@ -15,8 +15,8 @@
  *  "work" channel shows the filter changing the image most, the frame glows
  *  in imgPalette's tint (a photo-sampled colour arc driven by
  *  audioChromaHue/audioAdvance/audioValence), boosted by audioBeat. A soft
- *  bloom grows with audioSubBass, an unsharp-mask sharpen is driven by
- *  audioHigh, and audioKick gives the result an overall brightness pulse.
+ *  bloom grows with audioBassSlow, an unsharp-mask sharpen is driven by
+ *  audioHighSlow, and audioKick gives the result an overall brightness pulse.
  *
  *  @author René Weller
  */
@@ -38,8 +38,8 @@ uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioBeat;      ///< Beat envelope, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioHigh;      ///< High band level, 0..1.
-uniform float audioSubBass;   ///< Sub-bass band level, 0..1.
+uniform float audioHighSlow;  ///< The high band over about a second, 0..1.
+uniform float audioBassSlow;  ///< The low band over about a second, 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 
 uniform float     mixP;         ///< how much of the filtered luma to take
@@ -118,11 +118,13 @@ void main()
         float t = float( i ) * 1.0472;
         soft += texture( texFFT, uv + vec2( cos( t ), sin( t ) ) * r ).rrr;
     }
-    col += photo * ( soft / 6.0 ) * 0.30 * audioSubBass;
+    col += photo * ( soft / 6.0 ) * 0.30 * audioBassSlow;
 
     // Treble sharpens: unsharp mask against the filtered luma.
     float hi = lf - ( soft.r / 6.0 );
-    col += vec3( hi ) * audioHigh * 0.5;
+    // (on the slowed treble since 04.12.2026: the whole frame sharpened and softened with every hat -- a jump on
+    // the catalogue bench with the event piece, where the hats come in)
+    col += vec3( hi ) * audioHighSlow * 0.5;
 
     col *= 1.0 + 0.10 * audioKick;
     col = col / ( 1.0 + col * 0.25 );

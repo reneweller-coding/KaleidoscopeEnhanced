@@ -80,7 +80,7 @@ Scene2D/LightCoralIFS.frag	coral	p.xz = rot2( 0.6 + 0.4 * hc ) * p.xz
 Scene2D/LightCoralIFS.frag	coral	p.zy = rot2( ang ) * p.zy
 Scene2D/LightCoralIFS.frag	main	q.xz = rot2( 6.2831853 * fract( hc * 3.1 ) ) * q.xz
 Scene2D/MirrorBilliardLab.frag	billLook	k.y == 0 ) al += lv( kv.y, 1.0, 0.06, 0.18 ) * sk * sin( lv( kv.y, 2.0, 0.1, 0.3 ) * t )
-Scene2D/NebulaShipyard.frag	main	float flare = exp( -spark_dist * 0.5 ) * ( audioKick * 1.5 )
+Scene2D/NebulaShipyard.frag	main	float flare = exp( -spark_dist * 0.5 ) * ( 0.3 + 0.12 * audioKick )
 Scene2D/NeonTubes.frag	hueRot	c * cs + cross( k, c ) * sn + k * dot( k, c ) * ( 1.0 - cs )
 Scene2D/NeonTubes.frag	palTint	tp *= dot( c, vec3( 0.3333 ) ) / max( dot( tp, vec3( 0.3333 ) ), 1e-3 )
 Scene2D/NoiseSpiral.frag	main	n += n ) s -= abs( dot( cos( 0.3 * tt + p * n ), vec3( turb ) ) ) / n

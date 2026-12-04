@@ -37,7 +37,6 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 
@@ -304,13 +303,15 @@ void main()
     // Nebula background
     // Nebula with a floor and a base brightness -- before, pow(n,2)*palette on
     // a dark photo = a black background, only girders in the void.
-    vec3  neb_tint = max( imgPalette( 0.3 + 0.1 * audioCentroid ), vec3( 0.14, 0.10, 0.18 ) );
+    // (the tint drifts with the music's advance: on the centroid the whole nebula changed colour from frame to frame)
+    vec3  neb_tint = max( imgPalette( 0.3 + 0.1 * sin( 0.05 * audioAdvance ) ), vec3( 0.14, 0.10, 0.18 ) );
     float neb_noise = fbm( rd * 2.0 + vec3( 0.0, 0.0, drift * 0.01 ) );
     vec3  col = neb_tint * ( 0.22 + pow( neb_noise, 1.5 ) * np * ( 0.8 + audioSwell * 0.5 ) );
 
     vec3 sun_dir = normalize( vec3( 0.5, 0.8, -0.2 ) );
 
-    vec3 weld_color = imgPalette( 0.8 + 0.2 * audioKick );
+    vec3 bg = col; // the nebula behind, for what comes too near
+    vec3 weld_color = imgPalette( 0.8 );
 
     if ( m > 0.5 )
     {
@@ -341,10 +342,15 @@ void main()
         {
             // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
             // catalogue bench)
-            col += weld_color * exp( -weld_dist * 4.0 ) * weld_pulse * ( 2.0 + audioKick * 2.0 ) * sp;
+            col += weld_color * exp( -weld_dist * 4.0 ) * weld_pulse * ( 2.0 + audioKick * 0.8 ) * sp; // (2.0 until
+                                                                                                       // 04.12.2026)
         }
 
         col *= clamp( 1.0 - float( steps ) * 0.015, 0.2, 1.0 );
+        // What comes nearer than the clearance bubble fades into the nebula: cut at it, the hull showed its inside
+        // as a flat grey disc that grew over the frame, and a girder passing the bubble drew a streak of light across
+        // a corner (two flat frames and 14 frames of a blinking tile on the bench with the event piece, 04.12.2026).
+        col = mix( bg, col, smoothstep( 4.05, 6.5, d ) );
     }
 
     // Add volumetric flares / sparks in empty space
@@ -353,7 +359,9 @@ void main()
         float spark_dist = length( ro + rd * min( d, 20.0 ) - sparkPos );
         if ( spark_dist < 8.0 )
         {
-            float flare = exp( -spark_dist * 0.5 ) * ( audioKick * 1.5 );
+            // (a glow with the kick at 40 % since 04.12.2026: only on the kick, the space around the sparks lit from
+            // nothing to 1.5 within a frame)
+            float flare = exp( -spark_dist * 0.5 ) * ( 0.3 + 0.12 * audioKick );
             col += weld_color * flare * sp;
         }
     }

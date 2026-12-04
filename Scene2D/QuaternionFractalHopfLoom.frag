@@ -13,7 +13,7 @@
  *    audioPhase   -> twists Hopf fibration projection angles
  *    audioKick    -> flashes fractal boundary orbit-trap contact points
  *    audioSwell   -> deepens fractal iteration glow & luminous field density
- *    audioCentroid-> shifts orbit-trap distance palette spectra
+ *    audioAdvance -> the orbit-trap palette drifts (integrated)
  *
  *  Per-activation variety:
  *    iterP    float fractal iteration depth & detail        (6.0..14.0)
@@ -37,7 +37,6 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioSubBass;   ///< Sub-bass band level, 0..1.
@@ -174,11 +173,14 @@ void main()
     // near zero for almost EVERY orbit (any single component crossing
     // zero suffices), so its falloff must be sharp and its gain modest --
     // the original 12.0/2.2 pairing lit the entire frame to white.
-    float glow_sphere = exp( -trap_dist * 7.0 ) * ( 0.8 + 0.5 * audioMid );
-    float glow_cross = exp( -trap_cross * 60.0 ) * ( 1.0 + 2.5 * audioKick );
+    // (the mid and the kick at 40 % of the traps' own light, 04.12.2026: the cross trap stood at three and a half
+    // times its light with a kick -- a jump on the catalogue bench with the event piece)
+    float glow_sphere = exp( -trap_dist * 7.0 ) * ( 0.9 + 0.3 * audioMid );
+    float glow_cross = exp( -trap_cross * 60.0 ) * ( 1.0 + 0.4 * audioKick );
 
     // Palette assignment
-    vec3 col_sphere = imgPalette( fract( trap_dist * 0.35 + smooth_it * 0.1 + audioCentroid ) );
+    // (the palette drifts with the music's advance: on the centroid it turned from frame to frame)
+    vec3 col_sphere = imgPalette( fract( trap_dist * 0.35 + smooth_it * 0.1 + 0.02 * audioAdvance ) );
     vec3 col_cross = imgPalette( fract( trap_cross * 0.8 + t * 0.05 + 0.5 ) );
     vec3 col_field = imgPalette( fract( smooth_it * 0.15 + t * 0.04 ) );
 
@@ -190,7 +192,7 @@ void main()
     col += col_field * ( smoothstep( 0.0, max_it, smooth_it ) * 0.9 + 0.15 ) * ( 0.85 + 0.4 * audioSwell );
     col += col_sphere * glow_sphere * 1.2;
     col += col_cross * glow_cross * 1.2;
-    col += imgPalette( audioAdvance * 0.1 ) * ( audioKick * 0.35 );
+    col += imgPalette( audioAdvance * 0.1 ) * ( audioKick * 0.06 ); // (0.35 over the whole frame until 04.12.2026)
 
     // Soft knee compression
     col /= 1.0 + 0.35 * max( col.r, max( col.g, col.b ) );
