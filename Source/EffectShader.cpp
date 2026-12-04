@@ -823,6 +823,8 @@ enum AudioLocE
     AL_BEAT,
     AL_LEVEL,
     AL_SIDES,
+    AL_SIDESNEXT,
+    AL_SIDESMIX,
     AL_FLIP,
     AL_CENTROID,
     AL_FLUX,
@@ -949,6 +951,7 @@ enum AudioLocE
 /** The audio uniforms' names, indexed by AudioLocE (the order must match). */
 const char *kAudioLocNames[AL_COUNT] = {
     "audioPhase", "audioAdvance", "audioBeat", "audioLevel", "sides",
+    "sidesNext", "sidesMix",
     "audioFlip", "audioCentroid", "audioFlux", "audioSubBass", "audioBass",
     "audioLowMid", "audioMid", "audioUpperMid", "audioHigh", "audioRolloff",
     "audioSpread", "audioMode", "audioPitch", "audioArousal", "audioValence",
@@ -1391,8 +1394,12 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
     putAudio( locs, kept, AL_SCENEADVANCE, f.audioAdvance - m_advanceAtReset );
     putAudio( locs, kept, AL_BEAT, f.beatVis );
     putAudio( locs, kept, AL_LEVEL, f.overallLevel );
+    // the kaleidoscope symmetry: the count shown, the one fading in, their mix (AudioFeatures::sidesFrom)
     if ( locs[AL_SIDES] >= 0 )
-        glUniform1i( locs[AL_SIDES], static_cast<int>( f.smoothedSides + 0.5f ) );
+        glUniform1i( locs[AL_SIDES], f.sidesFrom );
+    if ( locs[AL_SIDESNEXT] >= 0 )
+        glUniform1i( locs[AL_SIDESNEXT], f.sidesTo );
+    putAudio( locs, kept, AL_SIDESMIX, f.sidesMix );
     putAudio( locs, kept, AL_FLIP, f.audioFlip );
     putAudio( locs, kept, AL_CENTROID, f.spectralCentroid );
     putAudio( locs, kept, AL_FLUX, f.spectralFlux );

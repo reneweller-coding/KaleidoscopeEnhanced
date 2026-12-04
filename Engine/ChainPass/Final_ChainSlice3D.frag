@@ -287,7 +287,8 @@ uniform vec3 walkA, walkB, walkC, walkD, walkS; ///< walkA: Stage A of the app's
                                                 ///< (shown class, target class, fade).
 /** @} */
 uniform float walkHost; ///< 1 when the app walks this lab's stages (walk uniforms valid).
-uniform float geomHide;
+uniform float geomHide; ///< 1 while the app has no geometry program for the world yet (all fog), falling to 0 over a
+                        ///< second once it has one (EffectShader::runChain3D); 0 in the editor.
 /**  Chain walk.
  *
  * @return

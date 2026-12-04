@@ -196,6 +196,10 @@ VARS = {
     "solidP": "Solid-texture knob, 0..1.",
     "reliefP": "Relief knob, 0..1.",
     "walkHost": "1 when the app walks this lab's stages (walk uniforms valid).",
+    "geomHide": "1 while the app has no geometry program for the world yet (all fog), falling to 0 over a second once it "
+                "has one (EffectShader::runChain3D); 0 in the editor.",
+    "sidesNext": "The mirror count fading in while the music changes it (0 mix: unused).",
+    "sidesMix": "How far the next count has faded in: 0 sides alone .. 1 sidesNext alone.",
     "camHost": "1 when the app drives the camera (camZ, camGaze).",
     "camZ": "Flight position along the camera path (integrated by the app).",
     "camGaze": "Gaze shown, gaze panned to, pan progress.",

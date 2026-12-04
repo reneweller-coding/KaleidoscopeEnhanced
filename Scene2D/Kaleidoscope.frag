@@ -41,6 +41,9 @@ uniform float     interpolation;         ///< Cross-fade between the photos: 1 =
 uniform float     interpolationRotation; ///< Rotation of the picture during the cross-fade (radians).
 uniform float     speed;                 ///< Speed of the motion.
 uniform int       sides;                 ///< Number of mirror sides.
+uniform int       sidesNext;             ///< The mirror count fading in while the music changes it (0 mix: unused).
+uniform float     sidesMix;              ///< How far the next count has faded in: 0 sides alone .. 1 sidesNext alone.
+int               gSides; ///< The mirror count the picture is being drawn with (look() sets it: sides or sidesNext).
 uniform float     power;                 ///< Exponent of the distortion (the host scales it with the music).
 uniform int       rotate;                ///< 1: the picture turns.
 // Audio reactivity
@@ -58,9 +61,16 @@ uniform float audioRoughness;  ///< 0=consonant .. 1=dissonant -> wavy mirror-gl
 
 const float Pi = 3.141592653589793; ///< Pi.
 
-/** Entry point of this shader stage (the file description says what it draws). */
-void main()
+/**  The picture for one mirror count (the file description says what it draws).
+ *
+ * @param mirror_n  The number of mirror sides. (in)
+ *
+ * @return
+ *   The pixel's colour.
+ **/
+vec4 look( int mirror_n )
 {
+    gSides = mirror_n;
 
     // normalize to the center
     vec2 p;
@@ -103,7 +113,7 @@ void main()
     float a = atan( p.y, p.x );
 
     // kaleidoscope
-    float sides_k = .5 * float( sides );
+    float sides_k = .5 * float( gSides );
     float tau = 1. * 1.047;
     a = mod( a, tau / sides_k );
     a = abs( a - tau / sides_k / 2. );
@@ -135,5 +145,19 @@ void main()
 
     // Mood colour / saturation / loudness-brightness are applied GLOBALLY in the
     // final present pass; no per-effect brightness flash here.
-    fragColor = clamp( col, 0.0, 1.0 );
+    return clamp( col, 0.0, 1.0 );
+}
+
+/**  Entry point of this shader stage: the picture for the mirror count shown, cross-faded into the next count's while
+ * the music changes it.
+ *
+ * (The host gives both counts and their mix, AudioFeatures::sidesFrom.  Until 04.12.2026 it gave one count that stepped
+ * through the integers within a third of a second, and each step changed the whole frame's symmetry in one frame.)
+ **/
+void main()
+{
+    vec4 c = look( sides );
+    if ( sidesMix > 0.001 )
+        c = mix( c, look( sidesNext ), clamp( sidesMix, 0.0, 1.0 ) );
+    fragColor = c;
 }

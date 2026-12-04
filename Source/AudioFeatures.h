@@ -162,9 +162,18 @@ struct AudioFeatures
     float spectralCentroid = 0.5f;
 
     // ---- Beat-triggered discrete changes ----
-    int   beatSidesHint = 6;   ///< Target kaleidoscope symmetry (changes on beats).
-    float smoothedSides = 6.f; ///< Host-smoothed symmetry → steps gradually, no snap.
-    float audioFlip = 1.f;     ///< Rotation direction ±1 (flips on strong beats).
+    int beatSidesHint = 6; ///< Target kaleidoscope symmetry (changes on beats).
+    /** The kaleidoscope symmetry as the shaders get it (AudioConditioner::update()): the count shown (`sides`), the
+     * count fading in while the beat-chosen target differs (`sidesNext`), and how far that fade has come, eased, 0..1
+     * (`sidesMix`; back at 0 with #sidesFrom = #sidesTo when it is done).  Until 04.12.2026 one count, eased and
+     * rounded on upload: it stepped through every integer between the old and the new target within a third of a
+     * second, and each step changed the whole frame's symmetry in one frame (FxKaleidoscope: 17 to 36 jumps in 77 s on
+     * the bench with the event piece; the eight scenes with a `sides` uniform the same, below the bench's factor).
+     **/
+    int   sidesFrom = 6;
+    int   sidesTo = 6;     ///< See #sidesFrom.
+    float sidesMix = 0.f;  ///< See #sidesFrom.
+    float audioFlip = 1.f; ///< Rotation direction ±1 (flips on strong beats).
 
     // ---- Derived motion helpers ----
     // NOTE: there used to be a speedScale here too (a multiplier meant for

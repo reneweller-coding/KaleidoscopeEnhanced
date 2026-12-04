@@ -736,8 +736,10 @@ def main():
             wins = [w for w in windows(log, total) if w[0] == a.fx_base]
             if not any(FADE.match(line) for line in log.splitlines()):
                 wins = [(a.fx_base, GUARD_IN, total - GUARD_OUT)]
+            # the window under the overlay's name, so every overlay keeps its own measures and strips (named by the
+            # base scene, each chunk overwrote the last one's)
+            wins = [("FX_" + n, w0, w1) for _, w0, w1 in wins]
             rows = merge_rows(measure(video, wins, work, holds(log)))
-            rows = [("FX_" + n,) + tuple(r[1:]) for r in rows]
             with io.open(tsv, "a", encoding="utf-8") as o:
                 for r in rows:
                     o.write("\t".join(str(x) for x in r) + "\n")

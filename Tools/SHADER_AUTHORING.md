@@ -1071,6 +1071,13 @@ jede wurde danach im Quelltext aller Szenen gesucht:
 - **Pruefbank fuer Overlays und Uebergaenge**: `--fx all|Namen` misst jedes Overlay (CombineShader) ueber einer festen
   Szene (`--fx-base`), `--trans all|Namen` jeden Uebergang zwischen zwei Szenen, die sich alle sieben bis acht
   Sekunden abwechseln (der ganze Clip ist das Fenster). Bis 04.12.2026 sah die Bank nur `FxPlain` und `Crossfade`.
+- **Die Spiegelzahl `sides` kommt vom Host, als Ueberblendung** (04.12.2026): jeder Shader mit `uniform int sides`
+  bekommt die gezeigte Zahl, mit `uniform int sidesNext` und `uniform float sidesMix` die naechste und den Stand der
+  Blende (2,5 s). Das Bild fuer eine Zahl in eine Funktion `look( int n )` legen und in `main()` mischen:
+  `c = look( sides ); if ( sidesMix > 0.001 ) c = mix( c, look( sidesNext ), sidesMix );`. Bis dahin lief eine
+  gerundete Zahl in einer Drittelsekunde durch alle ganzen Werte -- jedes Mal die Symmetrie des ganzen Bildes in einem
+  Frame (FxKaleidoscope: 17 bis 36 Spruenge in 77 s). Ein Preset-Knopf namens `sides` wirkt nicht: der Host
+  ueberschreibt ihn. **Nie ein Host-Uniform wie einen Knopf nennen.**
 
 **Neue Eingaenge und was sich an alten geaendert hat**
 

@@ -378,13 +378,27 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
         dir_step = 1.f;
     m_audioDir += ( dir_target - m_audioDir ) * dir_step;
 
-    // Ease the kaleidoscope symmetry toward its (beat-chosen) target so it steps
-    // gradually through integers instead of snapping (rounded on upload).
-    float sides_step = dt * 3.0f;
-    if ( sides_step > 1.f )
-        sides_step = 1.f;
-    m_smoothedSides += ( static_cast<float>( audio.beatSidesHint ) - m_smoothedSides ) * sides_step;
-    audio_fx.smoothedSides = m_smoothedSides;
+    // The kaleidoscope symmetry: the count shown and, when the beat-chosen target differs, the target fading in over
+    // SidesFadeSecs -- the shaders draw both counts and cross-fade them (sides, sidesNext, sidesMix).  A target that
+    // changes during a fade waits for its end.  (Until 04.12.2026 one eased count, rounded on upload: it stepped
+    // through the integers in a third of a second, the whole frame's symmetry another one each step.)
+    if ( m_sidesFade <= 0.f && audio.beatSidesHint != m_sidesFrom )
+    {
+        m_sidesTo = audio.beatSidesHint;
+        m_sidesFade = 1e-6f;
+    }
+    if ( m_sidesFade > 0.f )
+    {
+        m_sidesFade += dt / SidesFadeSecs;
+        if ( m_sidesFade >= 1.f ) // done: the new count is the one shown, nothing fades
+        {
+            m_sidesFrom = m_sidesTo;
+            m_sidesFade = 0.f;
+        }
+    }
+    audio_fx.sidesFrom = m_sidesFrom;
+    audio_fx.sidesTo = m_sidesTo;
+    audio_fx.sidesMix = m_sidesFade * m_sidesFade * ( 3.f - 2.f * m_sidesFade );
 
     // "motion" weights INSTANTANEOUS loudness over the slow arousal mood, so the
     // speed visibly rises and falls WITH the music rather than holding a constant

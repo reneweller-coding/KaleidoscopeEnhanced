@@ -391,8 +391,9 @@ uniform vec3 walkA, walkB, walkC, walkD, walkS; ///< walkA: Stage A of the app's
                                                 ///< class, target class, fade); walkS: The style of the app's walk:
                                                 ///< (shown class, target class, fade).
 /** @} */
-uniform float     walkHost; ///< 1 when the app walks this lab's stages (walk uniforms valid).
-uniform float     geomHide;
+uniform float walkHost;         ///< 1 when the app walks this lab's stages (walk uniforms valid).
+uniform float geomHide; ///< 1 while the app has no geometry program for the world yet (all fog), falling to 0 over a
+                        ///< second once it has one (EffectShader::runChain3D); 0 in the editor.
 uniform float     glowP;        ///< Glow / afterglow knob, 0..1.
 uniform sampler2D texPrevFrame; ///< The last frame, fully composited (feedback).
 /**  Afterglow: the brighter of the colour and the decayed previous frame (from glowP 0.15).

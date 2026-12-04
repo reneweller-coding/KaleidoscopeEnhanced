@@ -310,10 +310,11 @@ private:
     int   m_harmClass = -1;     ///< The pitch class the harmony fallback holds (-1 = none yet).
 
     // ---- rotation / advance / symmetry ----
-    float m_audioDir = 1.f;      ///< Eased rotation direction (-1..+1), smoothly follows audio.audioFlip's sign.
-    float m_smoothedSides = 6.f; ///< Eased kaleidoscope symmetry (no snap), gradually steps toward the beat-chosen
-                                 ///< target.
-    float m_rotEnergy = 0.f;     ///< Slowly-slewed rotation-speed envelope (no per-beat jerk).
+    float m_audioDir = 1.f;  ///< Eased rotation direction (-1..+1), smoothly follows audio.audioFlip's sign.
+    int   m_sidesFrom = 6;   ///< The kaleidoscope symmetry shown (AudioFeatures::sidesFrom).
+    int   m_sidesTo = 6;     ///< The symmetry fading in (AudioFeatures::sidesTo).
+    float m_sidesFade = 0.f; ///< Progress of the fade from #m_sidesFrom to #m_sidesTo, 0 (none running) .. 1.
+    float m_rotEnergy = 0.f; ///< Slowly-slewed rotation-speed envelope (no per-beat jerk).
     // double (17.10.2026): as floats they grew too coarse to take a frame's step in a long show -- the advance at
     // 16000 (some days) stood still in quiet music.
     double m_audioRotPhase = 0.0;    ///< Accumulated rotation phase (radians), integrated from a rate each frame.
@@ -322,6 +323,8 @@ private:
     /// Integral of the harmonic envelope over a typical chord change (the unit of harmAdvance): 0.83 for the old
     /// chroma, 1.38 since its peak chroma (a slow chord change of make_chord_wav.py advances it by about 1).
     static constexpr float HarmPerChord = 1.38f;
+    /** Seconds a change of the kaleidoscope symmetry takes: the two counts' pictures cross-fade over it. */
+    static constexpr float SidesFadeSecs = 2.5f;
     float  m_harmEnv = 0.f;     ///< Peak-hold envelope of the harmonic change above its noise floor (release ~1.2 s).
     float  m_harmSmooth = 0.f;  ///< m_harmEnv with a limited rise (~0.4 s to full); published as harmonicChange * gate.
     double m_harmAdvance = 0.0; ///< m_harmSmooth integrated (~1 per chord change); published as harmAdvance.

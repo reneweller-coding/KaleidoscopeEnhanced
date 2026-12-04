@@ -15848,3 +15848,32 @@ lose them in Allround, Club, Electronic, Psytrance and Psychedelic -- and Cinema
 two, that the night's dimming brought under the soft genres' flash limit of 30 (ChromatographySeparation,
 LichtenbergLightningWipe, SolitonWaveCollision, SuperfluidHe4Fountain; KaleidoscopicPolytope).  The scene plan: 20
 plans, 0 with violations.
+
+## 04.12.2026 (94): the mirror count that stepped -- an audio uniform named like a knob, found through the overlay bench
+
+FxKaleidoscope kept 17 to 36 jumps in 77 s over any base scene, at the same moments of the music, with the modulation
+off, without its rotation, with a fixed fold.  The plain scene under it was smooth in those frames; the overlay's
+picture slid tangentially by a few hundredths of a radian in single frames.  The cause was not in the shader: the
+host uploads an audio value to every shader that declares a uniform named `sides` (EffectShader: AL_SIDES), after
+the preset's knob of the same name, and so over it.  The analyser picks a new kaleidoscope symmetry out of 3, 4, 6, 8,
+10, 12 every sixteen beats; the conditioner eased toward it within a third of a second and the upload rounded it --
+the count stepped through every integer on the way, and each step changed the whole frame's symmetry in one frame.
+Eight scenes declare the same uniform (Kaleidoscope, Tunnel, TunnelPlain, TunnelReverse, TunnelAcceleration,
+DarkAmbientTunnel, the two parallax kaleidoscopes): they stepped as well, at two to six times their own median change
+-- under the bench's factor of five against a lively neighbourhood, so the catalogue counted nothing.
+
+**Repaired.**  The host gives the count shown (`sides`), the count fading in (`sidesNext`) and how far the fade has
+come (`sidesMix`, eased, 2.5 s: AudioConditioner::SidesFadeSecs); a target that changes during a fade waits for its end,
+and at the end the new count is the one shown and the mix is back at 0.  In the nine shaders main() became
+`look( count )`, and a new main() draws the count shown and, while the mix is above 0, the next one too, and
+cross-fades the two pictures -- twice the cost for those 2.5 s, none otherwise.  The symmetry still changes with the
+music, as a dissolve.  One build (10:08), the self-test 235 passed, 0 failed.
+
+**Measured.**  FxKaleidoscope over HaboobDustWall: none (17 before); over AuroraTubeFlight: one, at a moment the base
+scene shares with every overlay.  The eight scenes: none, and their largest single-frame change fell from 5.7 to 1.9
+times the median (TunnelPlain).  The overlay bench keeps each overlay's measures and strips under its own name now
+(named by the base scene, each chunk overwrote the last one's).
+
+**A rule from it.**  A uniform the host writes for every shader must not carry the name of a preset knob: the knob's
+roll is uploaded first and silently lost.  `sides` in nine presets' entries has been without effect since the audio
+value was introduced.
