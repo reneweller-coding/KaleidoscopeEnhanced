@@ -16124,3 +16124,48 @@ run's last 410 rows on this build (2451 scenes measured in all): TextureCrystalC
 kick (2 jumps of 9.1 -> 0, 40 % of their own light now); WaveSpeedPhotoTank keeps a shimmer of 0.85 (the mean of the
 leapfrog's last two steps did not change it -- taken back), WaterJetArchway 16 tile frames, single jumps of about 5 in
 TartanTwillBlend and TextureMoldBloom.
+
+## 04.12.2026 (97): the evening -- the modulation keeps periods, angle factors and simulations, a field shown between its steps, and the last findings in their own chunks
+
+**What the modulation may not move.**  Counted on the constants it chose (`Kaleidoscope.exe --modslots`): 37 were the
+period of a mod() -- of a whole number every value that crosses a multiple switches, twelve of them the 12 of the
+pitch classes -- 74 a factor of an angle from atan(), which is whole only for a whole factor (QuantumSlipstream's 12.0
+cut a seam where atan() wraps), and in 108 simulations constants of the field's own step (stateStep()):
+WaveSpeedPhotoTank's wave speed went past the grid's limit, c2 0.45 to 0.54 where 0.5 is the most, and its
+Laplacian's 4.0 off the neighbours' sum.  All three are switches for the scan now (revision 12, `Scan::m_angle`, a
+taint seeded at every atan() call that stops at the periodic call taking it); a period of a growing clock stays a
+clock's factor.  A vector that holds a tile's whole numbers beside a distance is still tainted as one -- such constants
+are written `const` in the scene (QuasiperiodicDualGrid, QuantumSlipstream).
+
+**A field between its steps.**  `stLin()` (gen.py) shows a field between the step before and the newest by the share
+of the next step already due, outside the state pass; all 189 state scenes were built again.  A field steps at its
+own rate and shown as the newest alone moved on unevenly.  (It did not explain WaveSpeedPhotoTank's measure, see below.)
+
+**The FFT's photo.**  CfxFFTLoad, CfxFFTStore and CfxPixelSort read their source at the mip level of their grid: a
+compute stage samples the base level, and the source is the photo itself in one frame and the screen-sized cross-fade
+of two photos in the next (photoForSims()).
+
+**The chains' edges and the inversion.**  The kick at 40 % of the glowing edges in make_chains.py's 36 chains, in
+ChainLab2D and in FxChain (make_fxchain.py no longer matches the lab's source; FxChain.glsl is changed beside it).
+ChainInvertFold's inversion radius barely on the swell: near its centre the inversion magnifies the radius's change
+without bound, and the swell's fall at a stop of the music turned the picture there over.
+
+**Measured, each in its catalogue chunk (before -> after):** ChainInvertFold 5.6 -> 0, ChirpGratingPhoto 5.3 -> 0,
+CryovolcanicIceGeysers 5.8 -> 0 (the plumes' shape on the slowed bands), DeJongNebula 7.8 / 8.0 -> 0 (kick, and new
+points of a bifurcation fade in over a second), BriansBrainStorm 5.1 -> 0 (an onset's burst), OscilloRings 5.4 -> 0
+(the waveform's swing), TextureMoldBloom 5.4 -> 0 (a colony vanished at the end of its cycle), ElasticPlateModesPhoto
+21 -> 10 tile frames (nodal lines as wide as the plate swings), RotatingLouverTunnel 15 -> 8 (near slats in the
+corners), MelodyConstellation shimmer 1.0 -> 1.28, PaintCollisionSlowMo, ExcitablePhotoRefraction and the rest of
+(96).  Ten single jumps of the catalogue run did not come back on the new build in their chunks (NoirSearchlights,
+FractalMorphoDendrite, PianoStringHammerWaves, DiagonalSymphonyLines, ExBDriftCycloids once, EnneperMinimalSurface
+once, NilTwistCarpet, OilDropsOnWater, RecursiveTesseractZoomAbyss, BookPagesTunnel's flat frame).
+
+**Left.**  SpectrumFilter keeps one jump (13.3 against its calm neighbourhood, a whole-frame brightening of some 12
+levels over four frames): it falls on the swap of the photo slots at the end of a photo fade; neither the beat and the
+kick, nor the scene's alpha (the fade), nor the FFT's sampling is the cause.  WaveSpeedPhotoTank alternates (shimmer
+0.84) along the photo's sharp lines, its refraction turning its sign every frame -- not the modulation, not the step
+rate.  CyborgHiveShip 13 and LambWaveGuidePhoto 14 tile frames, HolographicLaserDiffractionGrid and
+LargeHadronCollision a shimmer of about 1.02 (slower tracks did not change it -- taken back), about 40 scenes between
+1.0 and 1.2.  Single jumps of 5.0 to 6.0, near the threshold, in DropCountdownVortex (at a stop of the music),
+CrystallineCavernTessellation, ExBDriftCycloids and EnneperMinimalSurfaceHyperfold (in some windows), and Physarum's at
+the end of its window, inside the cross-fade to a far brighter scene.
