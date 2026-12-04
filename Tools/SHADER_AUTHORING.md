@@ -1178,6 +1178,12 @@ Nachtrag 04.12.2026 nachmittags (die Kachel-Liste, docs/engine-internals.md (96)
   ist ein Sprung: ueber mehrere Schritte einspeisen.
 - **`audioPitch` springt bei jedem Tonwechsel** (0.04 je Bild im 99. Perzentil): nie Zoom, Massstab oder Form des
   ganzen Bildes.
+- **Schrittrate mal Schwingung je Schritt ist eine Frequenz auf dem Schirm** (abends 04.12.2026). WaveSpeedPhotoTank:
+  240 Schritte/s, Quellen mit 0.03 .. 0.05 Umdrehungen je Schritt = 7 bis 12 Hz -- die Wellen selbst flimmerten
+  (Schimmer 0.84). Ueber ein paar Hertz ist es Flackern; Rate oder Schwingung senken. Ein Feld, dessen Zellen sich
+  viele Male je Bild umstellen (Rotoren bei 960 Schritten/s), zeigt dort einen ruhigen Mittelwert.
+- **Die Modulation laesst `stateStep()` in Ruhe** (Revision 12): Numerik-Konstanten einer Simulation (CFL-Grenzen,
+  Laplace-Gewichte) sind kein Stilmittel; ebenso mod()-Perioden und Faktoren eines atan()-Winkels.
 
 ### V8 — Registrierung
 
