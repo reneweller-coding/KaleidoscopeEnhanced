@@ -145,14 +145,16 @@ void main()
     // Add pulsing kicks
     // A round pulse: exp( -5 fract( .. ) ) had a sharp front, a ring lit from nothing in one frame twice a second
     // (04.12.2026).
-    float pulse = pow( 0.5 + 0.5 * cos( 6.2831853 * fract( tu.y * 0.5 - t * 2.0 ) ), 6.0 ) * audioKick * 2.0;
+    // (the kick at 0.26, 40 % of the tunnel's mean light, since 04.12.2026: at 2.0 every kick tripled the light of
+    // the whole frame -- 7 flicker frames on the catalogue bench with the event piece)
+    float pulse = pow( 0.5 + 0.5 * cos( 6.2831853 * fract( tu.y * 0.5 - t * 2.0 ) ), 6.0 ) * audioKick * 0.26;
 
     // Horizon glow
     float horizon = smoothstep( 0.0, 0.4, r ) * smoothstep( 1.0, 0.4, r );
 
     // Color mapping
     vec3 c1 = imgPalette( 0.1 + audioCentroid * 0.2 );
-    vec3 c2 = imgPalette( 0.7 + audioKick * 0.1 );
+    vec3 c2 = imgPalette( 0.7 ); // (0.7 + 0.1 kick until 04.12.2026: the colour stepped a tenth round on each kick)
 
     float intensity = smoothstep( -0.5, 1.5, energy );
     vec3  col = mix( c1, c2, intensity );
@@ -164,11 +166,16 @@ void main()
     col *= smoothstep( 0.02, 0.15, r );
 
     // Add some "stars" or debris flying past
-    float debris = sin( tu.x * 40.0 ) * cos( tu.y * 40.0 );
+    // At 40 a unit along the tunnel the debris moved more than a radian a frame of 1/30 s with the flight (~0.9 units
+    // a second), and toward the throat it was finer than a pixel: 14 along it, and faded to its mean (a twentieth)
+    // where it turns faster than a third of a turn a pixel (since 04.12.2026: 14 tile frames on the catalogue bench).
+    float debris = sin( tu.x * 40.0 ) * cos( tu.y * 14.0 );
     debris = smoothstep( 0.9, 1.0, debris );
+    float deb_fw = max( fwidth( tu.x ) * 40.0, fwidth( tu.y ) * 14.0 );
+    debris = mix( debris, 0.05, smoothstep( 1.0, 2.0, deb_fw ) );
     // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
-    // catalogue bench)
-    col += c2 * debris * ( 1.0 + audioKick * 0.8 ) * horizon * glw;
+    // catalogue bench; 0.4 since 04.12.2026, 0.8 until then)
+    col += c2 * debris * ( 1.0 + audioKick * 0.4 ) * horizon * glw;
 
     if ( hue > 0.001 )
         col = hueRot( col, 0.2 * sin( hue ) );
