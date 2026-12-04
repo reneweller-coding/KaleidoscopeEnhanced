@@ -19,7 +19,7 @@ void main()
     float nm = 1.5 + 2.5 * (0.5 + 0.5 * sin(0.45 * audioHarmAdvance));
     float thick = 0.6 + 0.8 * clamp(plateP, 0.0, 1.0);
     float A = 0.2 * (0.6 + 0.8 * clamp(audioSwell, 0.0, 1.0));
-    vec2 D = vec2(0.0), G = vec2(0.0);
+    vec2 D = vec2(0.0), G = vec2(0.0), V = vec2(0.0);
     for (int m = 0; m < 4; ++m) {
         float fm = float(m);
         float wm = clamp(nm - fm, 0.0, 1.0);
@@ -40,9 +40,17 @@ void main()
             float a = wm * A / (1.0 + 0.5 * k) * (1.0 - smoothstep(35.0, 60.0, w));
             D += a * dir * cos(ph);
             G += a * k * dir * cos(ph);
+            V += a * w * dir * sin(ph);
         }
     }
-    vec3 c = imgLod((p + D) * 0.8 + 0.5, 0.7);
+    // The photo at the mip of its scale on the screen and of the way the waves carry it in a frame of 1/30 s (the
+    // clock runs at ~0.9 with the music's advance), whichever is coarser -- since 04.12.2026, a fixed 0.7 until then:
+    // at 360 lines the photo is shrunk some 2.4 times, and the waves moved its detail by several pixels a frame (20
+    // tile frames on the catalogue bench with the event piece, the photo's fine detail blinking where they ran).
+    float tex_h = float(textureSize(tex0, 0).y);
+    float lod_px = log2(max(0.8 * tex_h / resolution.y, 1.0));
+    float mv = length(V) * (0.9 / 30.0) * 0.8 * tex_h;
+    vec3 c = imgLod((p + D) * 0.8 + 0.5, max(max(0.7, lod_px), log2(max(mv, 1.0))));
     vec3 n = normalize(vec3(-G * 0.3, 1.0));
     float lam = clamp(dot(n, normalize(vec3(-0.4, 0.5, 0.8))), 0.0, 1.0);
     finish(c * (0.6 + 0.5 * lam));
