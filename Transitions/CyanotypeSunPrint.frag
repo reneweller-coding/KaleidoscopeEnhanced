@@ -126,11 +126,13 @@ void main()
     // Exposure: every pixel carries its own threshold, the exposure value rises
     // past all of them.  The two ends are exact by construction -- at d = 0 the
     // value sits below every threshold, at d = 1 above every one.
-    float w = clamp( 0.06 + 0.22 / max( con, 0.2 ) + 0.10 * clamp( audioSwell, 0.0, 1.0 ), 0.03, 0.45 );
+    // (at least 0.15 since the evening of 04.12.2026, 0.03 until then: with a high contrast knob the whole sheet
+    // exposed within a tenth of the fade -- six frames, one flat sheet of blue: 2 flat frames on the transition bench)
+    float w = clamp( 0.06 + 0.22 / max( con, 0.2 ) + 0.10 * clamp( audioSwell, 0.0, 1.0 ), 0.15, 0.45 );
     // (the sheet exposes by the new scene's light and a slow mottle since 04.12.2026: by the light alone a scene of
     // one brightness -- a dark one -- exposed everywhere at once, one flat sheet of blue within a few frames on the
     // bench with the event piece)
-    float thr = mix( lum( src1 ), noise2( p * 3.0 + 7.3 ), 0.35 );
+    float thr = mix( lum( src1 ), noise2( p * 3.0 + 7.3 ), 0.5 ); // (0.35 until the evening of 04.12.2026)
     float e = d * ( 1.0 + 2.0 * w ) - w;
     float a = smoothstep( thr - w, thr + w, e );
 
@@ -164,8 +166,10 @@ void main()
     col = mix( col, src1, wet );
 
     // Wet paper is glossy right at the front, and only there.
+    // (the treble and the kick together at 40 % of the gloss since 04.12.2026: 0.20 and 0.14 over 0.06 lit the front
+    // to six times its light, V7d)
     col += vec3( 0.55, 0.72, 0.80 ) * band
-           * ( 0.06 + 0.20 * clamp( audioHigh * 2.0, 0.0, 1.0 ) + 0.14 * clamp( audioKick, 0.0, 1.0 ) );
+           * 0.06 * ( 1.0 + 0.2 * clamp( audioHigh * 2.0, 0.0, 1.0 ) + 0.2 * clamp( audioKick, 0.0, 1.0 ) );
 
     fragColor = vec4( clamp( col, 0.0, 1.0 ), 1.0 );
 }
