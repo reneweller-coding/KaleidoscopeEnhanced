@@ -85,7 +85,11 @@ void main()
     vPos = pos;
     // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
     // catalogue bench)
-    vEnergy = ( 1.0 - t_collision ) * ( 1.0 + audioKick * 0.4 ); // (0.8 until 04.12.2026: 80 %, V7d)
+    // (the track comes in over the first twentieth of its cycle since the evening of 04.12.2026: where fract() wrapped
+    // it stood at the vertex at full light from nothing, thousands of them at their own moments -- the centre sparkled
+    // anew every frame, the shimmer measure 1.02 on the catalogue bench)
+    float birth = smoothstep( 0.0, 0.05, t_collision );
+    vEnergy = ( 1.0 - t_collision ) * birth * ( 1.0 + audioKick * 0.4 ); // (0.8 until 04.12.2026: 80 %, V7d)
     vSpecies = seed;
 
     // Stereoscopic 3D camera projection
@@ -103,7 +107,7 @@ void main()
     // sprite sweep 2026-08-22: measured luma 0.031, area x4.6
     // the tracks' size on the slow bass; their light (vEnergy) keeps the kick (03.12.2026, rule V7d: the shape on the
     // slow signal, the light on the fast one)
-    float size_energy = ( 1.0 - t_collision ) * ( 1.0 + audioBassSlow * 0.8 );
+    float size_energy = ( 1.0 - t_collision ) * birth * ( 1.0 + audioBassSlow * 0.8 );
     gl_PointSize = ( clamp( ( 3.2 + 2.5 * size_energy + audioHighSlow * 1.5 ) * ( 5.5 / vp.z ), 1.0, 20.0 ) )
                    * PointScale;
 }
