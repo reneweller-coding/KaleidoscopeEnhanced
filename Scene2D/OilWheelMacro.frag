@@ -262,7 +262,10 @@ void main()
     float turn = 0.02 * sceneTime + 0.15 * audioAdvance;
     // Shear: the liquid layers turn at slightly different speeds with radius.
     float stretch = 1.0 + 2.0 * clamp( audioSpread, 0.0, 1.0 );
-    vec2  w = vec2( ( a - turn * ( 1.0 + 0.3 * sin( r * 2.0 ) ) ) * r * 2.0 / stretch, r * 2.0 );
+    // (The stretch pulls the angle, not the turn: the turn -- a clock that only grows -- divided by a stretch on
+    // the spread moved the oils by the turn so far times each change of the spread; 04.12.2026.  The wheel turns
+    // at the stretch's middle, 2.)
+    vec2 w = vec2( ( a / stretch - turn * ( 1.0 + 0.3 * sin( r * 2.0 ) ) * 0.5 ) * r * 2.0, r * 2.0 );
     // Dye pools: warped fbm in the rotating frame.
     vec2  q = w * 1.2;
     vec2  wa = vec2( fbm3( q ), fbm3( q + 4.0 ) );

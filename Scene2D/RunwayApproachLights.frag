@@ -194,7 +194,7 @@ void main()
         gCol += mix( vec3( 1.0, 0.7, 0.35 ), vec3( 0.9, 0.95, 1.0 ), step( 0.7, hash21( gi + 3.0 ) ) ) * tl * 0.45;
     }
 
-    float I = ( 0.7 + 0.5 * bass ) * loop_fade;
+    float I = ( 0.8 + 0.3 * bass ) * loop_fade;
     vec3  white = vec3( 1.0, 0.95, 0.85 );
     // Runway: 3000 m long, 45 m wide; edge lights every 60 m, centre line every 30 m.
     for ( int i = 0; i < 50; ++i )
@@ -221,8 +221,11 @@ void main()
             light( p, vec3( 11.0 + float( k ) * 1.5, 0.0, z ), white, I * 0.7 );
         }
     // Approach lighting: centre-line bars every 30 m out to 900 m, a wide
-    // crossbar at 300 m; the rabbit racing inward twice a second.
-    float rabbit = fract( T * 2.0 );
+    // crossbar at 300 m; the rabbit running inward.
+    // (once in a second and a half, each bar glowing for a sixth of that, the kick at 40 %: twice a second with a
+    // flash of a fortieth of the run every bar lit for one frame -- 29 frames of a blinking tile on the catalogue
+    // bench with the event piece, 04.12.2026)
+    float rabbit = fract( T * 0.667 );
     for ( int i = 1; i <= 30; ++i )
     {
         float z = -float( i ) * 30.0;
@@ -233,8 +236,9 @@ void main()
                 light( p, vec3( float( k ) * 2.0, 0.5, z ), white, I * 0.8 );
         // Sequenced flasher on each bar: fires as the rabbit passes.
         float ph = float( 30 - i ) / 30.0;
-        float fl = exp( -pow( ( rabbit - ph ) * 40.0, 2.0 ) );
-        light( p, vec3( 0.0, 1.0, z ), vec3( 0.9, 0.95, 1.0 ), fl * ( 1.5 + 2.5 * kick ) * loop_fade );
+        // (the distance taken round the run: where fract() wraps, the glow leaves the last bar as it enters the first)
+        float fl = exp( -pow( ( fract( rabbit - ph + 0.5 ) - 0.5 ) * 9.0, 2.0 ) );
+        light( p, vec3( 0.0, 1.0, z ), vec3( 0.9, 0.95, 1.0 ), fl * ( 1.5 + 0.6 * kick ) * loop_fade );
     }
     // The windscreen frame: a thin dark border at the corners.
     vec3 col = gCol;

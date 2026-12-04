@@ -3247,7 +3247,8 @@
     <rig preset="procedural"/>
     <float name="bloomP"   minValue="0.35" maxValue="0.75"></float>
     <float name="camDistP" minValue="3.0"  maxValue="3.9"></float>
-    <expr name="twistP" formula="clamp(1.05 + 0.22*(seed3*2.0-1.0) + 0.385*(swell), 0.5, 1.6)"/>
+    <!-- twistP is a rate (it multiplies the music's advance): rolled, never moved while the scene runs -->
+    <expr name="twistP" formula="clamp(1.05 + 0.55*(seed3*2.0-1.0), 0.5, 1.6)"/>
     <float name="twistP"   minValue="0.5"  maxValue="1.6"></float>
     <float name="detailP"  minValue="0.75" maxValue="1.25"></float>
     <float name="glossP"   minValue="0.35" maxValue="0.85"></float>
@@ -3517,7 +3518,8 @@
   <TextureShader minTimeSolo="32" maxTimeSolo="85" interest="6" file="..\\Scene3D\\FeatherStorm.frag" type="scene3d" geom="indirect" probability="0.45" mood="dreamy" complexity="9" gpuMs="0.43">
     <rig preset="procedural"/>
     <float name="countP"   minValue="0.40" maxValue="1.00"></float>
-    <expr name="swirlP" formula="clamp(1.2 + 0.32*(seed2*2.0-1.0) + 0.56*(swell), 0.4, 2)"/>
+    <!-- swirlP is a rate (it multiplies the music's advance): rolled, never moved while the scene runs -->
+    <expr name="swirlP" formula="clamp(1.2 + 0.8*(seed2*2.0-1.0), 0.4, 2)"/>
     <float name="swirlP"   minValue="0.40" maxValue="2.00"></float>
     <expr name="sizeP" formula="clamp(1.1 + 0.25*(seed1*2.0-1.0) + 0.25*(swell), 0.6, 1.6)"/>
     <float name="sizeP"    minValue="0.60" maxValue="1.60"></float>

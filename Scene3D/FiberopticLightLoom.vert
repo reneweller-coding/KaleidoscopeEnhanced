@@ -141,10 +141,12 @@ void main()
     vLength = t;
 
     // Optical pulse packet
-    float pulse = fract( z_abs * 0.06 - time * 4.5 - ri * 0.1 );
-    // (the front rises over a tenth of the pulse: where fract() wraps it stood at full from nothing -- found with
-    // QuantumHallEdgeCurrents on the bench with the event piece, 03.12.2026)
-    float pulse_glow = exp( -pulse * 6.0 ) * 2.5 * smoothstep( 0.0, 0.1, pulse );
+    // (a soft packet at a third of the pace and less than half the light since 04.12.2026: three packets a second with
+    // a front of a thirtieth of a second lit every place of a ribbon to three times its light for a few frames -- up to
+    // 126 frames of a blinking tile on the bench with the event piece)
+    float pulse = fract( z_abs * 0.06 - time * 1.5 - ri * 0.1 ) - 0.5;
+    // (a Gaussian round the packet's middle: at the wrap of fract() it is at nothing on both sides)
+    float pulse_glow = exp( -pulse * pulse * 24.0 ) * 0.9;
 
     // Fiberoptic cyan, violet, neon gold palette
     vec3 col = imgPalette( ( ri * 0.5 + time ) * 0.159 ) * 1.5;

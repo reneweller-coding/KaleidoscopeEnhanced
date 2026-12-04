@@ -33,7 +33,7 @@ uniform float audioChromaHue;  ///< Hue of the dominant pitch class (radians, un
 uniform float audioSwell;      ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioKick;       ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioDrop;       ///< Drop envelope: high after a detected drop, decaying.
-uniform float audioBeatPhase;  ///< Position within the current beat, 0..1.
+uniform float audioBarPhase;   ///< Position within the current bar, 0..1 (a clock that never jumps).
 uniform float audioBassSlow;   ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioDropSlow;   ///< The drop's envelope with an eased rise (half a second), 0..1: geometry may follow it
                                ///< (rule V7d).
@@ -87,7 +87,10 @@ void main()
 
     // The whole molecule slowly turns; a beat pulse climbs it.
     float spin = time * 0.35;
-    float pulse_h = fract( audioBeatPhase ); // 0 bottom .. 1 top
+    // (once a bar since 04.12.2026, and a Gaussian below: once a beat the pulse passed a bead within three frames,
+    // which went to three times its light and nearly twice its size in them -- 33 frames of a blinking tile on the
+    // catalogue bench with the event piece)
+    float pulse_h = fract( audioBarPhase ); // 0 bottom .. 1 top
     // The pulse fades in at the bottom and out at the top: at full strength at both ends it vanished from the top
     // and stood at the bottom from one frame to the next, once a beat (02.12.2026).
     float pulse_w = sin( 3.1415927 * pulse_h );
@@ -114,9 +117,9 @@ void main()
         col = hueRot( ( strand < 0.5 ) ? vec3( 0.25, 0.85, 1.0 )
                                        : vec3( 1.0, 0.55, 0.25 ),
                       audioChromaHue );
-        float pulse = exp( -abs( h - pulse_h ) * 8.0 ) * pulse_w;
-        bright = 0.45 + 0.9 * pulse + 0.4 * audioSwell;
-        size_mul = 0.8 + 0.6 * pulse;
+        float pulse = exp( -pow( ( h - pulse_h ) * 5.0, 2.0 ) ) * pulse_w;
+        bright = 0.6 + 0.45 * pulse + 0.4 * audioSwell;
+        size_mul = 0.9 + 0.3 * pulse;
     }
     else if ( idx < 48000.0 )
     {

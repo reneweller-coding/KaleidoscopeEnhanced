@@ -7,14 +7,15 @@
  *  @brief
  *  PULSAR LIGHTHOUSE: we stand on a dark plain under a pulsar.
  *
- *  Its beam cone sweeps around once per beat -- the beat phase IS the rotation angle, so the sweep is locked to the
- *  music without a single jump -- and every time the cone crosses the camera the whole landscape is lit for an
- *  instant: the plain, the nebula, the dust in the air.  Three cones turn together: a kick cone, a snare cone and a
- *  hat cone, each in its own colour and each only as bright as its instrument is playing.  The camera never moves;
- *  only the light does.
+ *  Its beam cones sweep around once in two bars -- the phrase position IS the rotation angle, four turns a phrase,
+ *  so the sweep is locked to the music without a single jump -- and as a cone crosses the camera the landscape is
+ *  lit and fades again: the plain, the nebula, the dust in the air.  Three cones turn together: a kick cone, a snare
+ *  cone and a hat cone, each in its own colour, each a little brighter while its instrument plays.  The camera never
+ *  moves; only the light does.  (Once a beat until 04.12.2026: three narrow cones a beat lit every place of the
+ *  plain for two frames at a time -- 35 frames of a blinking tile on the catalogue bench with the event piece.)
  *
  *  Audio Reactivity:
- *    audioBeatPhase        -> cone angle (continuous; cos/sin of the phase)
+ *    audioPhrasePos        -> cone angle (continuous; cos/sin of four turns a phrase)
  *    audioKick/Snare/Hat   -> brightness of the three cones (light)
  *    audioLevel            -> nebula glow
  *    audioSwell            -> haze density (slow)
@@ -35,7 +36,7 @@ uniform float sceneAdvance;   ///< The music's advance since this scene was acti
 uniform float sceneTime;      ///< Seconds since this scene was activated.
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
-uniform float audioBeatPhase; ///< Position within the current beat, 0..1.
+uniform float audioPhrasePos; ///< Position within the current 8-bar phrase, 0..1 (a clock that never jumps).
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioSnare;     ///< Snare envelope, 0..1.
 uniform float audioHat;       ///< Hi-hat / cymbal onset envelope, 0..1.
@@ -150,9 +151,9 @@ void main()
     float tilt = 0.25 + 0.35 * clamp( tiltP, 0.0, 1.0 );
 
     // The pulsar hangs above and ahead; its beams rotate about a tilted axis
-    // with the beat phase (angle = 2 pi phase, continuous across the wrap).
+    // with the phrase (four turns a phrase: continuous across the wrap).
     vec3  pulsar = vec3( 0.0, hgt, 5.0 );
-    float ph = audioBeatPhase * 6.2831853;
+    float ph = audioPhrasePos * 4.0 * 6.2831853;
     // Beam axes: three cones sharing the rotation, offset around the axis.
     vec3 spin_axis = normalize( vec3( sin( tilt ), cos( tilt ), 0.0 ) );
     vec3 u = normalize( cross( spin_axis, vec3( 0.0, 0.0, 1.0 ) ) );
@@ -161,11 +162,12 @@ void main()
     vec3 beam_k = normalize( u * cos( ph ) + w * sin( ph ) - spin_axis * 1.1 );
     vec3 beam_s = normalize( u * cos( ph + 2.094 ) + w * sin( ph + 2.094 ) - spin_axis * 1.1 );
     vec3 beam_h = normalize( u * cos( ph + 4.189 ) + w * sin( ph + 4.189 ) - spin_axis * 1.1 );
-    vec3 col_k = imgPalette( hue * 0.159 + 0.05 ) * ( 0.3 + 1.7 * audioKick );
-    vec3 col_s = imgPalette( hue * 0.159 + 0.4 ) * ( 0.2 + 1.5 * audioSnare );
+    // (each drum at 40 % of its cone's own light since 04.12.2026)
+    vec3 col_k = imgPalette( hue * 0.159 + 0.05 ) * ( 0.75 + 0.3 * audioKick );
+    vec3 col_s = imgPalette( hue * 0.159 + 0.4 ) * ( 0.7 + 0.28 * audioSnare );
     // Hat gain 0.4 (was 1.2 until 27.11.2026): the hat envelope follows the hats since then (DrumSeparator) and
     // blinked the light on every eighth -- the limiter's flash-on samples rose 1 -> 20 of 120; at 0.4 none.
-    vec3 col_h = imgPalette( hue * 0.159 + 0.75 ) * ( 0.15 + 0.4 * audioHat );
+    vec3 col_h = imgPalette( hue * 0.159 + 0.75 ) * ( 0.55 + 0.22 * audioHat );
 
     // Camera on the plain, looking slightly up at the pulsar.
     vec3 ro = vec3( 0.0, 0.6, 0.0 );
@@ -180,14 +182,15 @@ void main()
         vec3  to_hit = normalize( hit - pulsar );
         float lit = 0.0;
         vec3  light_col = vec3( 0.0 );
-        light_col += col_k * ( coneLight( to_hit, beam_k, 40.0 ) + 0.3 * coneLight( to_hit, beam_k, 6.0 ) );
-        light_col += col_s * ( coneLight( to_hit, beam_s, 40.0 ) + 0.3 * coneLight( to_hit, beam_s, 6.0 ) );
-        light_col += col_h * ( coneLight( to_hit, beam_h, 40.0 ) + 0.3 * coneLight( to_hit, beam_h, 6.0 ) );
+        // (cones of 12, not 40: with the slower turn a cone passes a place in a third of a second)
+        light_col += col_k * ( coneLight( to_hit, beam_k, 12.0 ) + 0.3 * coneLight( to_hit, beam_k, 4.0 ) );
+        light_col += col_s * ( coneLight( to_hit, beam_s, 12.0 ) + 0.3 * coneLight( to_hit, beam_s, 4.0 ) );
+        light_col += col_h * ( coneLight( to_hit, beam_h, 12.0 ) + 0.3 * coneLight( to_hit, beam_h, 4.0 ) );
         float dist2 = dot( hit - pulsar, hit - pulsar );
         vec2  guv = hit.xz * 0.12 + vec2( 0.5, sceneAdvance * 0.01 );
         vec3  ground = img( fract( guv ) ) * 0.9 + 0.1;
         float rough = 0.6 + 0.4 * fbm( hit.xz * 0.8 );
-        col = ground * rough * ( light_col * 220.0 / ( dist2 + 4.0 ) + 0.08 );
+        col = ground * rough * ( light_col * 140.0 / ( dist2 + 4.0 ) + 0.08 ); // (220 with the narrow cones)
         float fog = 1.0 - exp( -t * 0.05 );
         col = mix( col, imgPalette( hue * 0.159 + 0.6 ) * 0.03, fog );
     }
@@ -212,11 +215,11 @@ void main()
             vec3  pt = ro + rd * t;
             vec3  dv = normalize( pt - pulsar );
             float dd = dot( pt - pulsar, pt - pulsar );
-            acc += ( col_k * coneLight( dv, beam_k, 260.0 ) + col_s * coneLight( dv, beam_s, 260.0 )
-                     + col_h * coneLight( dv, beam_h, 260.0 ) )
+            acc += ( col_k * coneLight( dv, beam_k, 80.0 ) + col_s * coneLight( dv, beam_s, 80.0 )
+                     + col_h * coneLight( dv, beam_h, 80.0 ) )
                    / ( dd + 1.0 );
         }
-        col += acc * haze * 8.0;
+        col += acc * haze * 5.0; // (8 with the narrow cones)
         // The pulsar itself.
         vec3  to_p = normalize( pulsar - ro );
         float core = exp( -acos( clamp( dot( rd, to_p ), -1.0, 1.0 ) ) * 80.0 );

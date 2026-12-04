@@ -105,7 +105,7 @@ void main()
     // Hot core TINTED by the palette: the old near-white additive term
     // swamped the ruby/cyan entirely (metric scan: saturation 0.00).
     col += glow * mix( tangle_color, vec3( 1.0, 0.98, 0.92 ), 0.35 )
-           * ( 0.35 + audioKick * 0.55 );
+           * ( 0.5 + audioKick * 0.2 ); // (0.35 + 0.55 until 04.12.2026)
 
     col *= mix( 1.0, 0.30, haze );
 

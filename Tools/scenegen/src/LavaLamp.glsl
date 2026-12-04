@@ -14,7 +14,7 @@
  * Audio Reactivity (structure, not only light):
  *   audioAdvance    -> the heat that drives the wax up (integrated, jump-free)
  *   audioSwell      -> the amount of wax (slow)
- *   audioSpread     -> viscosity: wide spectrum makes smaller, quicker blobs
+ *   audioSpread     -> viscosity: wide spectrum makes smaller blobs that stretch more as they move
  *   audioMode       -> the wax warms from red toward orange-yellow in major (slow blend)
  *   audioBass       -> the glow of the heat below (light)
  *   audioRoughness  -> the wax surface shimmers
@@ -36,14 +36,17 @@ float waxField(vec2 q, out float neck)
         float fi = float(i);
         float lane = ((fi + 0.5) / 8.0 * 2.0 - 1.0) * 1.6 + 0.1 * sin(fi * 5.3);
         // Each blob: a slow cycle up and down, never in step with the others.
-        float per = (22.0 + 12.0 * hash11(fi * 1.7)) / gVisc;
+        // (The period does not follow the viscosity: the heat -- a clock that only grows -- divided by a period on
+        // the spread moved every blob by the heat so far times each change of the spread, up and down the lamp
+        // within seconds minutes into the scene; 04.12.2026.  The viscosity shapes the blobs instead.)
+        float per = (22.0 + 12.0 * hash11(fi * 1.7)) / 1.1;
         float ph = gHeat / per + hash11(fi * 3.1);
         float y = -1.3 + 2.6 * (0.5 - 0.5 * cos(ph * 6.2831853));
         float vel = sin(ph * 6.2831853);                     // up/down speed
-        float r = (0.16 + 0.12 * hash11(fi * 5.7)) * (0.7 + 0.6 * clamp(sizeP, 0.0, 1.0));
+        float r = (0.16 + 0.12 * hash11(fi * 5.7)) * (0.7 + 0.6 * clamp(sizeP, 0.0, 1.0)) * (1.19 - 0.17 * gVisc);
         vec2 c = vec2(lane * 0.9 + 0.05 * sin(ph * 3.0 + fi), y);
         vec2 d = q - c;
-        d.y /= 1.0 + 0.55 * abs(vel);                         // stretch while moving
+        d.y /= 1.0 + 0.5 * gVisc * abs(vel);                  // stretch while moving, more the thinner the wax
         float g = r * r / (dot(d, d) + 1e-4);
         f += g;
         neck += g * abs(vel);

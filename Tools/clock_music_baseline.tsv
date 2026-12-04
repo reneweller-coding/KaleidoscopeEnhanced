@@ -94,6 +94,7 @@ Scene2D/PrismaticMirrorHexTunnel.frag	main	vec2 pRot = mat2( cs, -sn, sn, cs ) *
 Scene2D/PrismaticMirrorHexTunnel.frag	main	vec2 pRot = mat2( cs, -sn, sn, cs ) * p_cur.xy
 Scene2D/PrismaticMirrorHexTunnel.frag	strutDist	length( vec2( rr * cos( da ) - rv, rr * sin( da ) ) )
 Scene2D/SolarFlareSurfing.frag	main	float dens = exp( -max( cp.y + 2.0, 0.0 ) * 0.3 ) * ( 0.5 + audioSwell * 0.5 )
+Scene2D/SphereGrid.frag	main	a.z += s_adv * ( 1.0 + 0.10 * audioSwell )
 Scene2D/SpinNetworkGlow.frag	main	float core = exp( -pow( d / ( 2.5 * width ), 2.0 ) )
 Scene2D/StarNestKaliFlight.frag	main	v += famLight( fh, layer, 0.05 + 0.45 * warm * f ) * f * f * f * w
 Scene2D/StarNestKaliFlight.frag	main	v = ( v * v * 2.2 + v * 0.35 ) * gain

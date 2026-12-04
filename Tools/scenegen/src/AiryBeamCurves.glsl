@@ -32,7 +32,9 @@ void main()
     vec2 p = screenP();
     vec2 q = vec2(abs(p.x), p.y);                               // mirrored left and right
     int n = 2 + int(4.0 * clamp(beamsP, 0.0, 1.0));
-    float bend = 1.2 + 1.6 * clamp(audioMelodyPitch, 0.0, 1.0);
+    // (two thirds of the former reach, 04.12.2026: the melody's pitch sets off at its full pace when a note comes,
+    // and the beams -- at rest until then -- bent off with it, nine times the motion around them)
+    float bend = 1.3 + 1.1 * clamp(audioMelodyPitch, 0.0, 1.0);
     float x0 = 0.03 + 0.03 * clamp(lobeP, 0.0, 1.0);
     // a dark disc drifting through the beams (they heal behind it)
     vec2 ob = vec2(0.45 + 0.3 * sin(0.05 * sceneTime), 0.25 * sin(0.07 * sceneTime));
@@ -47,7 +49,9 @@ void main()
         float s = (dir * (q.y - y0) - bend * z * z) / x0;       // the transverse coordinate in the beam's frame
         float a = airy(s) * exp(0.08 * min(s, 0.0));
         I += a * a;
-        lobePh += a * (s - 0.3 * audioAdvance);
+        // (the flow is added below, not weighted here: times the lobe's height -- which follows the melody through
+        // the bend -- the advance so far turned the colour by itself times each change of the height; 04.12.2026)
+        lobePh += a * s;
     }
     // the shadow heals: its depth fades with the distance travelled past it
     float heal = mix(shadow, 1.0, smoothstep(0.0, 0.35, q.x - ob.x));
@@ -55,7 +59,7 @@ void main()
     float lit = 1.0 - exp(-I * 9.0);
     vec2 uv = p * 0.7 + 0.5;
     vec3 photo = imgLod(uv, 0.5);
-    vec3 tone = imgPalette(0.3 + 0.1 * sin(lobePh) + 0.03 * audioPhase);
+    vec3 tone = imgPalette(0.3 + 0.1 * sin(lobePh - 0.3 * audioAdvance) + 0.03 * audioPhase);
     vec3 col = mix(tone * 1.3, photo * 1.5, 0.35 + 0.5 * clamp(photoP, 0.0, 1.0)) * lit + photo * 0.05;
     col += mix(tone, vec3(1.0), 0.6) * smoothstep(0.8, 1.0, lit) * 0.3 * (0.5 + clamp(audioKick, 0.0, 1.0));
     finish(col);

@@ -13,18 +13,23 @@
 void main()
 {
     vec2 q = gl_FragCoord.xy / resolution;
-    float W = 14.0 + 16.0 * clamp(sizeP, 0.0, 1.0);
-    W *= 1.0 + 0.18 * sin(6.2831853 * audioPhrasePos);
+    float W0 = 14.0 + 16.0 * clamp(sizeP, 0.0, 1.0);
+    float W = W0 * (1.0 + 0.18 * sin(6.2831853 * audioPhrasePos));
     float rows = 7.0;
     float ry = q.y * rows;
     float r = floor(ry);
     float fy = fract(ry);
-    float shear = 0.14 * r + 0.02 * audioAdvance + 0.03 * sceneTime;
-    float cx = q.x * W + shear * W * 0.5;
+    // (The rows slide in weeks of the unbreathed length: the slide -- a clock that only grows -- times a week's
+    // length on the phrase moved every row by the slide so far times each change of the length; 04.12.2026.)
+    float slide = (0.14 * r * W + (0.02 * audioAdvance + 0.03 * sceneTime) * W0) * 0.5;
+    float cx = q.x * W + slide;
     float c = floor(cx);
     float fx = fract(cx);
-    vec2 cen = vec2((c + 0.5 - shear * W * 0.5) / W, (r + 0.5) / rows);
-    vec3 ph = imgLod((cen - 0.5) * vec2(resolution.x / resolution.y, 1.0) * 0.85 + 0.5, 1.5);
+    vec2 cen = vec2((c + 0.5 - slide) / W, (r + 0.5) / rows);
+    // (the photo over about a quarter of a day's cell, level 5: at level 1.5 the place a day reads crossed the
+    // photo's fine detail as the weeks breathe, and its bars went on and off from frame to frame -- 37 frames of a
+    // blinking tile in 22 s on the bench with the event piece, 04.12.2026)
+    vec3 ph = imgLod((cen - 0.5) * vec2(resolution.x / resolution.y, 1.0) * 0.85 + 0.5, 5.0);
     float l = luma(ph);
     float bars = 3.0;
     float bi = floor(fx * bars);

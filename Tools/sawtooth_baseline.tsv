@@ -1,6 +1,7 @@
 # Accepted findings of Tools/check_sawtooth_pulse.py: stage, phase variable, statement (read one by one, 04.12.2026)
 Scene2D/CapillaryFlight.frag	ph	float zc = 1.0 + 12.0 * ( 1.0 - ph )
 Scene2D/FairyLightTunnel.frag	d	col += bc * b * ( exp( -pow( d / rb, 2.0 ) ) * 1.5 + 0.25 * exp( -d / ( 3.0 * rb ) ) ) * fade * glow
+Scene2D/FenceCorridorMoire.frag	d0	float d = pow( d0, gap )
 Scene2D/HangingBulbGrid.frag	d	float fil = exp( -pow( d / ( 0.25 * rs ), 2.0 ) ) * 1.6
 Scene2D/HangingBulbGrid.frag	d	float glass = ( 1.0 - smoothstep( 0.85 * rs, rs, d ) ) * 0.25 + exp( -d / ( 1.6 * rs ) ) * 0.35
 Scene2D/LumaStrataFlight.frag	d	float s = exp( -2.2 * ( 1.0 - d ) * ( 0.5 + clamp( depthP, 0.0, 1.0 ) ) )

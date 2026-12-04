@@ -518,11 +518,13 @@ void main()
             {
                 float r = length( hp.xy - vec2( 0.0, 0.10 ) ) / 1.7;
                 float core = pow( clamp( 1.0 - r, 0.0, 1.0 ), 1.5 );
-                scol += mix( vec3( 0.30, 0.70, 1.0 ), vec3( 0.9, 0.96, 1.0 ), core )
-                        * core * ( 1.0 + 1.4 * audioSwell + 1.7 * audioKick ) * glw;
+                scol += mix( vec3( 0.30, 0.70, 1.0 ), vec3( 0.9, 0.96, 1.0 ), core ) * core * ( 1.0 + 1.4 * audioSwell )
+                        * ( 1.0 + 0.4 * audioKick ) * glw; // (the kick added 1.7 until 04.12.2026)
             }
             // Navigation strobe.
-            float strobe = pow( max( 0.0, 1.0 - abs( fract( audioBeatPhase - 0.05 + 0.5 ) - 0.5 ) * 10.0 ), 3.0 );
+            // (a pulse over a third of the beat, not a flash over a tenth of it: the strobe stood for a frame or two --
+            // 31 frames of a blinking tile on the catalogue bench with the event piece, 04.12.2026)
+            float strobe = pow( max( 0.0, 1.0 - abs( fract( audioBeatPhase - 0.05 + 0.5 ) - 0.5 ) * 3.0 ), 2.0 );
             float at_top = smoothstep( 0.85, 1.15, hp.y );
             scol += vec3( 1.0, 0.32, 0.28 ) * at_top * strobe * 0.8 * glw;
 

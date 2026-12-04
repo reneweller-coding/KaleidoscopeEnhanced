@@ -152,6 +152,13 @@ void main()
     g_nv = 2 + int( clamp( swirlP, 0.0, 1.0 ) * 2.99 );
     g_wind = 0.32 + 0.12 * swell;
     float crawl = sceneAdvance * 0.06 + sceneTime * 0.02;
+    // The grooves creep in two takes half a cycle apart, each carried at most half a cycle from its place and faded
+    // out where it starts over.  (One take carried by the whole way so far until 04.12.2026: the way only grows, so
+    // every change of the flow -- its wind follows the swell -- moved the grooves by the way times that change, and
+    // where the flow turns they sheared without end.)
+    float cyc0 = fract( crawl ), cyc1 = fract( crawl + 0.5 );
+    float cw0 = 1.0 - abs( 2.0 * cyc0 - 1.0 ); // take 0's share: nothing where it starts over, all in mid-cycle
+    float cnorm = 1.0 / sqrt( cw0 * cw0 + ( 1.0 - cw0 ) * ( 1.0 - cw0 ) ); // two takes mixed keep one take's contrast
     for ( int i = 0; i < 4; ++i )
     {
         float fi = float( i );
@@ -184,8 +191,9 @@ void main()
             vec2  quv = q / vec2( g_aspect, 1.0 ) + 0.5;
             paint += img( clamp( quv, 0.0, 1.0 ) ) * w;
             // Grooves: fine noise, advected along the stroke direction.
-            vec2 nq = q * vec2( 95.0, 95.0 ) - f * crawl * 60.0;
-            groove += noise2( nq ) * w;
+            vec2 nq0 = q * vec2( 95.0, 95.0 ) - f * ( cyc0 - 0.5 ) * 60.0;
+            vec2 nq1 = q * vec2( 95.0, 95.0 ) + 37.0 - f * ( cyc1 - 0.5 ) * 60.0;
+            groove += ( 0.5 + ( ( noise2( nq0 ) - 0.5 ) * cw0 + ( noise2( nq1 ) - 0.5 ) * ( 1.0 - cw0 ) ) * cnorm ) * w;
             wsum += w;
             q += f * h * sgn;
         }

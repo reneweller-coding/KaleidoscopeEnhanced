@@ -35,16 +35,15 @@ layout( std430, binding = 1 ) buffer Cmd
     uint cmd[];
 };
 
-uniform uint  maxVertices;  ///< Capacity of the vertex buffer (compute stage).
-uniform float time;         ///< Seconds since this activation, plus a rolled start (see sceneTime).
-uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                            ///< backwards).
-uniform float audioKick;    ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioBass;    ///< Bass band level, 0..1.
-uniform float audioHigh;    ///< High band level, 0..1.
-uniform float becP;         ///< Bec knob, 0.5..2.
-uniform float vortexP;      ///< Vortex knob, 0.5..2.
-uniform float speedP;       ///< Speed knob, 0..1.
+uniform uint  maxVertices;   ///< Capacity of the vertex buffer (compute stage).
+uniform float time;          ///< Seconds since this activation, plus a rolled start (see sceneTime).
+uniform float audioAdvance;  ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                             ///< backwards).
+uniform float audioBassSlow; ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float audioHighSlow; ///< The high band over about a second, 0..1.
+uniform float becP;          ///< Bec knob, 0.5..2.
+uniform float vortexP;       ///< Vortex knob, 0.5..2.
+uniform float speedP;        ///< Speed knob, 0..1.
 
 // The scene projection: 55 deg vertical FOV (see Scene3DShader::draw), and the
 // camera distance the companion .vert applies.  A generator program gets no
@@ -185,7 +184,7 @@ void main()
         q = vec3( q.x, cp * q.y - sp * q.z, sp * q.y + cp * q.z ); // pitch^-1
         q = vec3( cy * q.x - sy * q.z, q.y, sy * q.x + cy * q.z ); // yaw^-1
 
-        float r = half_h * 0.011 * ( 0.55 + 0.9 * h3 ) * ( 1.0 + 0.3 * audioHigh );
+        float r = half_h * 0.011 * ( 0.55 + 0.9 * h3 ) * ( 1.0 + 0.3 * audioHighSlow );
         emitQuad( q, vec3( 0.0, 0.0, -1.0 ), h1, r );
         return;
     }
@@ -205,7 +204,10 @@ void main()
     // Quantized vortex tangle dynamics: helical rotation + reconnection kinks
     float helix = sin( z * 2.2 * ( vortexP > 0.0 ? vortexP : 1.0 ) - t * 4.0 + float( strand_id ) );
     float helix_cos = cos( z * 2.2 * ( vortexP > 0.0 ? vortexP : 1.0 ) - t * 4.0 + float( strand_id ) );
-    float kink = sin( z * 6.5 + t * 6.0 ) * ( 0.30 + 0.18 * audioKick );
+    // (the kinks and the tubes' radius on the slowed bands since 04.12.2026: on the kick every tube swelled to more
+    // than three times its radius within two frames -- shapes on fast values, rule V7d; 32 frames of a blinking tile
+    // on the catalogue bench with the event piece)
+    float kink = sin( z * 6.5 + t * 6.0 ) * ( 0.30 + 0.18 * audioBassSlow );
 
     float x = cos( angle + t * 0.5 ) * r_base + helix * 0.75 + kink;
     float y = sin( angle + t * 0.5 ) * r_base + helix_cos * 0.75 + kink;
@@ -215,6 +217,6 @@ void main()
 
     // Core radius swells with the low end and snaps on kicks.  0.020 projected
     // to under three pixels at this distance -- the cores read as dust.
-    float r = 0.055 * ( 1.0 + 0.9 * audioBass + 1.4 * audioKick + 0.5 * audioHigh );
+    float r = 0.055 * ( 1.3 + 0.7 * audioBassSlow + 0.4 * audioHighSlow );
     emitQuad( pos, normal, p_norm, r );
 }

@@ -119,7 +119,13 @@ void main()
         cos( z_abs * 0.015 ) * 8.0 + cos( z_abs * 0.006 + 1.0 ) * 6.0 );
 
     // Multi-lane orbital angle around highway core
-    float lane_angle = ( ri / 20.0 ) * 6.2831853 + z_abs * ( 0.025 * tws ) + sin( z_abs * 0.005 + time * 0.5 ) * 1.5;
+    // (The twist knob winds the stretch before the eye, not the whole distance flown: the presets breathe twistP with
+    // the swell, and times z_abs -- thousands of units into a flight -- every change of it turned the whole bundle.
+    // The picture moved eight times as much wherever the swell moved and stood nearly still wherever it rested, the
+    // change between the two within three frames: the bench with the event piece, 04.12.2026.  The distance flown
+    // turns the bundle at the knob's middle, 1.25.)
+    float lane_angle = ( ri / 20.0 ) * 6.2831853 + cam_z * ( 0.025 * 1.25 ) + z_rel * ( 0.025 * tws )
+                       + sin( z_abs * 0.005 + time * 0.5 ) * 1.5;
 
     // Ribbon radius from highway center
     float radius = 5.5 + 1.5 * sin( ri * 1.3 + z_abs * 0.02 ) + audioSwell * 2.0;
@@ -154,10 +160,12 @@ void main()
     vLength = t;
 
     // Highway neon pulse packets traveling down the lanes
-    float pulse = fract( z_abs * 0.05 - time * 3.0 * spd - ri * 0.1 );
-    // (the front rises over a tenth of the pulse: where fract() wraps it stood at full from nothing -- found with
-    // QuantumHallEdgeCurrents on the bench with the event piece, 03.12.2026)
-    float pulse_glow = exp( -pulse * 6.0 ) * 2.0 * smoothstep( 0.0, 0.1, pulse );
+    // (a soft packet at a third of the pace and less than half the light since 04.12.2026: three packets a second with
+    // a front of a thirtieth of a second lit every place of a ribbon to three times its light for a few frames -- 174
+    // frames of a blinking tile in 77 s on the bench with the event piece)
+    float pulse = fract( z_abs * 0.05 - time * 1.0 * spd - ri * 0.1 ) - 0.5;
+    // (a Gaussian round the packet's middle: at the wrap of fract() it is at nothing on both sides)
+    float pulse_glow = exp( -pulse * pulse * 24.0 ) * 0.8;
 
     // Color gradient across ribbons: Cyberpunk teal, neon magenta, electric yellow
     vec3 ribbon_col = imgPalette( ( ri * 0.6 + time ) * 0.159 ) * 1.5;
@@ -166,9 +174,9 @@ void main()
     if ( hue > 0.001 )
         ribbon_col = hueRot( ribbon_col, hue );
 
-    // The ribbons come in over their first eight units before the eye (alpha): there they swept across the frame's
+    // The ribbons come in over their first twenty-two units before the eye (alpha): there they swept across the frame's
     // corners within a frame or two (46 frames of a blinking tile on the catalogue bench with the event piece,
     // 04.12.2026).
-    vCol = vec4( ribbon_col * ( 1.0 + pulse_glow + audioHigh * 0.4 ), smoothstep( 1.5, 8.0, z_rel ) ); // (the highs at
-                                                                                                       // 40 %)
+    vCol = vec4( ribbon_col * ( 1.0 + pulse_glow + audioHigh * 0.4 ), smoothstep( 4.0, 22.0, z_rel ) ); // (the highs at
+                                                                                                        // 40 %)
 }

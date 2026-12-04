@@ -11,7 +11,7 @@
  *    audioBarPhase  -> the fan sweep of every beam (pre-integrated phase)
  *    audioBeatPhase -> the strobe on the beams' brightness
  *    audioKick      -> punch on every hit
- *    audioDrop      -> snaps the whole rig vertical and floods it
+ *    audioDropSlow  -> floods the rig (light, eased)
  *    audioChromaHue -> tint wobble of the laser family (musical key)
  *
  *  @author René Weller
@@ -44,7 +44,7 @@ uniform float audioBarPhase;  ///< Position within the current bar, 0..1.
 uniform float audioBeatPhase; ///< Position within the current beat, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
-uniform float audioDrop;      ///< Drop envelope: high after a detected drop, decaying.
+uniform float audioDropSlow;  ///< The drop envelope through two more stages: rises over half a second, 0..1.
 
 out vec4  vCol;  ///< Colour (from the vertex stage).
 out float vSide; ///< Which side of a strip (from the vertex stage).
@@ -129,10 +129,13 @@ void main()
     // with a zero channel reads as FULLY saturated -- which is a good part of
     // why the rig measured 85% of the frame above 0.8 saturation. Clamped at
     // the source, before the strobe scales it.
-    vec3  col = max( hueRot( vec3( 1.0, 0.15, 0.25 ),
-                             k * 0.7 + sin( audioChromaHue ) * 0.45 ),
-                     vec3( 0.0 ) );
-    float strobe = 0.55 + 0.45 * sin( 6.2831853 * audioBeatPhase );
+    vec3 col = max( hueRot( vec3( 1.0, 0.15, 0.25 ),
+                            k * 0.7 + sin( audioChromaHue ) * 0.45 ),
+                    vec3( 0.0 ) );
+    // (a breath of a quarter of the former swing, the kick and the drop at 40 % of the beams' own light, the drop
+    // eased: every beam went from a third of its light to more than twice within a beat and again with each kick --
+    // 34 frames of a blinking tile on the catalogue bench with the event piece, 04.12.2026)
+    float strobe = 0.5 + 0.5 * sin( 6.2831853 * audioBeatPhase );
 
     // The taper that makes the cut between two beams disappear: exactly zero
     // at t = 0 (a beam's first vertex) and at t = 74/75 (its last), which are
@@ -145,7 +148,7 @@ void main()
     // Four times the beam count, so each one carries proportionally less
     // light: the rig as a whole lands where the old 20 beams did instead of
     // clipping to white wherever a few of them overlap.
-    col *= ( 0.35 + 0.40 * strobe + 0.55 * audioKick + 0.70 * audioDrop )
+    col *= ( 0.62 + 0.10 * strobe + 0.25 * audioKick + 0.25 * audioDropSlow )
            * exp( -t * 0.9 ) * taper * 1.35;
 
     vCol = vec4( min( col, vec3( 2.2 ) ), 1.0 );

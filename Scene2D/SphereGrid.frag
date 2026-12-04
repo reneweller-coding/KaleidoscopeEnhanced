@@ -87,7 +87,11 @@ void main()
         if ( !( d < 150.0 && l > 0.001 ) )
             break;
         a = r + d * t;
-        a.z += s_adv;
+        // (The flight counts in cells: the way flown -- a clock that only grows -- taken modulo a spacing on the
+        // swell moved the whole lattice by the way so far times each change of the spacing, faster than the
+        // flight itself minutes into the scene; 04.12.2026.  With the way stretched like the spacing the eye
+        // keeps its cell, and the lattice breathes round it.)
+        a.z += s_adv * ( 1.0 + 0.10 * audioSwell );
         d += l = length( mod( a + sp * 0.5, sp ) - sp * 0.5 ) - step( 1.0, abs( a.y ) ) + 0.001;
     }
 

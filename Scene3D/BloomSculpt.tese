@@ -115,6 +115,9 @@ void main()
         float emph = 0.45 + 0.55 * m / 5.0;
         float amp = bloomP * emph * ( ModeW[i] * lfo + 0.75 * audioChroma[i] * 4.0 * sign( ModeW[i] ) );
 
+        // (twistP is a rate: it multiplies the whole advance so far, so it must stand still while the scene runs.
+        // Its preset formula followed the swell until 04.12.2026, and every change of the swell turned every
+        // mode by the advance so far times that change -- more the longer the show had run.)
         float ph = audioAdvance * twistP * ( 0.05 + 0.012 * float( i ) );
         float ca = cos( m * th + ph ), sa = sin( m * th + ph );
         float ck = cos( k * phi ), sk = sin( k * phi );
