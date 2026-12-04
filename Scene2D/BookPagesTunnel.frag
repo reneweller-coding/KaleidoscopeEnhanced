@@ -171,18 +171,21 @@ void main()
 
     // Pages ahead of the camera, each at its own angle: the scene clock
     // turns all of them steadily, each offset by its index so the tunnel is
-    // a spiral of leaves.  The nearest page that is still well ahead (zc >= 0.7) is kept; the pages that have come
-    // closer are laid over it from the nearest on, each as far as it has not faded yet -- so a page never fills the
-    // frame with one dim close-up and never pops away.
+    // a spiral of leaves.
+    // The three nearest pages along the ray are shaded and laid over each other from the farthest on, each as far as
+    // it is not faded: by its distance from the eye along the ray, by its spine's distance (as before), and in at the
+    // far end of the 28 pages.  Since the evening of 04.12.2026; until then a page whose spine was 0.7 or more ahead
+    // was drawn whole, the nearest of them alone -- but the leaves turn about a spine 0.78 away and are up to 1.08
+    // tall (sizeP 1.2): a leaf swept through the eye, and the frame was its back, one colour (a flat frame now and
+    // then on the catalogue bench with the event piece); and the close pages were laid over in the order of their
+    // spines, not of their depth along the ray.
     // (Until 03.12.2026 only the nearest of the close pages was drawn.  The one behind it was skipped, and stood
     // there at once when the nearest left the ray: a whole page from one frame to the next, the bench with the event
     // piece.)
-    vec3  acc = vec3( 0.0 ); // the close pages' light
-    float through = 1.0;     // what they let through of what lies behind
-    float far_t = 1e9;
-    vec3  far_h = vec3( -1.0 );
-    float far_ang = 0.0;
-    float far_z = 0.0;
+    float t1 = 1e9, t2 = 1e9, t3 = 1e9;
+    vec3  h1 = vec3( -1.0 ), h2 = vec3( -1.0 ), h3 = vec3( -1.0 );
+    float a1 = 0.0, a2 = 0.0, a3 = 0.0;
+    float o1 = 0.0, o2 = 0.0, o3 = 0.0;
     float k0 = floor( travel / spacing );
     for ( int k = 0; k < 28; ++k )
     {
@@ -194,19 +197,40 @@ void main()
         vec3  h = hitPage( ro, rd, zc, ang, pw, ph );
         if ( h.x <= 0.0 )
             continue;
-        if ( zc < 0.7 )
+        float o = smoothstep( 0.15, 0.6, zc ) * smoothstep( 0.15, 0.55, h.x )
+                  * ( 1.0 - smoothstep( 20.0 * spacing, 26.0 * spacing, zc ) );
+        if ( h.x < t1 )
         {
-            float w = smoothstep( 0.15, 0.6, zc ) * through;
-            if ( w > 0.002 )
-                acc += w * shadePage( h, ang, rd, hue );
-            through -= w;
+            t3 = t2;
+            h3 = h2;
+            a3 = a2;
+            o3 = o2;
+            t2 = t1;
+            h2 = h1;
+            a2 = a1;
+            o2 = o1;
+            t1 = h.x;
+            h1 = h;
+            a1 = ang;
+            o1 = o;
         }
-        else if ( h.x < far_t )
+        else if ( h.x < t2 )
         {
-            far_t = h.x;
-            far_h = h;
-            far_ang = ang;
-            far_z = zc;
+            t3 = t2;
+            h3 = h2;
+            a3 = a2;
+            o3 = o2;
+            t2 = h.x;
+            h2 = h;
+            a2 = ang;
+            o2 = o;
+        }
+        else if ( h.x < t3 )
+        {
+            t3 = h.x;
+            h3 = h;
+            a3 = ang;
+            o3 = o;
         }
     }
 
@@ -217,9 +241,12 @@ void main()
               + imgPalette( hue * 0.159 + 0.1 ) * exp( -length( p - vec2( 0.0, 0.1 ) ) * 3.0 ) * 0.5;
 
     vec3 col = bg;
-    if ( far_h.x > 0.0 )
-        col = shadePage( far_h, far_ang, rd, hue );
-    col = acc + through * col;
+    if ( h3.x > 0.0 && o3 > 0.002 )
+        col = mix( col, shadePage( h3, a3, rd, hue ), o3 );
+    if ( h2.x > 0.0 && o2 > 0.002 )
+        col = mix( col, shadePage( h2, a2, rd, hue ), o2 );
+    if ( h1.x > 0.0 && o1 > 0.002 )
+        col = mix( col, shadePage( h1, a1, rd, hue ), o1 );
 
     vec3 cat_tone = max( col, 0.0 );
     cat_tone /= 1.0 + 0.35 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );
