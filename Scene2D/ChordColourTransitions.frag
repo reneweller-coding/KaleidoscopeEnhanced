@@ -162,7 +162,10 @@ void main()
     vec2  p = screenP();
     float R = 0.36 + 0.12 * clamp( sizeP, 0.0, 1.0 );
     float rot = 0.015 * sceneTime + 1.0 * sceneAdvance;
-    float wander = 0.02 * sceneTime + 0.25 * audioHarmAdvance + 1.0 * sceneAdvance;
+    // (the samples wander at 0.4 of the music's advance and read the photo a mip coarser since 04.12.2026: at the full
+    // advance a sample crossed a colour edge of the photo within a few frames, and its curve's end swept round the ring
+    // -- 12 to 15 frames of a blinking tile in 22 s on the catalogue bench with the event piece)
+    float wander = 0.02 * sceneTime + 0.25 * audioHarmAdvance + 0.4 * sceneAdvance;
     float kick = clamp( audioKick, 0.0, 1.0 );
     vec3  col = imgLod( p * 0.85 + 0.5, 2.0 ) * ( 0.3 + 0.12 * kick );
     float r = length( p );
@@ -179,8 +182,8 @@ void main()
         vec2  h = hash22( vec2( fk, 1.3 ) );
         vec2  pa = 0.5 + 0.38 * sin( h * 6.2831853 + 2.0 * wander * ( 0.6 + h.yx ) );
         vec2  pb = pa + 0.06 * vec2( cos( 6.2831853 * h.x * 3.0 ), sin( 6.2831853 * h.y * 3.0 ) );
-        vec3  ca = imgLod( pa, 2.5 );
-        vec3  cb = imgLod( pb, 2.5 );
+        vec3  ca = imgLod( pa, 3.5 );
+        vec3  cb = imgLod( pb, 3.5 );
         float t1 = 6.2831853 * hueA( ca ) + rot - 3.1415927;
         float t2 = 6.2831853 * hueA( cb ) + rot - 3.1415927;
         vec2  P1 = R * vec2( cos( t1 ), sin( t1 ) );

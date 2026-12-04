@@ -6,13 +6,13 @@
  * the photo's colour family on black, as in the film's negative look.
  *
  * Audio Reactivity (structure, not only light):
- *   audioSpectrum[32] -> each lane listens to its own band: the band's level is how far its ornament stands built
+ *   audioSpectrumSlow[32] -> each lane listens to its own band: the band's level is how far its ornament stands built
  *   audioAdvance      -> the lanes' motifs drift along (integrated)
  *
  * Knobs: laneP (how many lanes), motifP (the motifs' size), hueP.
 //@params laneP motifP
 //@light
-//@audio audioSpectrum[32]
+//@audio audioSpectrumSlow[32]
 //@body
 void main()
 {
@@ -28,7 +28,9 @@ void main()
     float k = floor(across / W + 0.5);
     float v = across - k * W;                                    // -W/2 .. W/2 across the lane
     float hk = fract(sin(k * 12.9898) * 43758.5453);
-    float built = clamp(0.25 + audioSpectrum[int(mod(3.0 + 3.0 * (k + 10.0), 30.0))] * 1.5, 0.0, 1.0);
+    // (on the slowed spectrum since 04.12.2026: on the fast one a lane's motifs came and went with every flicker of its
+    // band -- a jump of 6.0 on the catalogue bench with the event piece; what is drawn follows the slow bands, V7d)
+    float built = clamp(0.25 + audioSpectrumSlow[int(mod(3.0 + 3.0 * (k + 10.0), 30.0))] * 1.5, 0.0, 1.0);
     float u = along / M + drift * (hk < 0.5 ? 1.0 : -1.0) * 4.0;
     float m = floor(u);
     float f = u - m;

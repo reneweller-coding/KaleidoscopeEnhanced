@@ -14,7 +14,8 @@
  *  family on black, as in the film's negative look.
  *
  *  Audio Reactivity (structure, not only light):
- *    audioSpectrum[32] -> each lane listens to its own band: the band's level is how far its ornament stands built
+ *    audioSpectrumSlow[32] -> each lane listens to its own band: the band's level is how far its ornament stands
+ *    built
  *    audioAdvance      -> the lanes' motifs drift along (integrated)
  *
  *  Knobs: laneP (how many lanes), motifP (the motifs' size), hueP.
@@ -29,15 +30,16 @@ uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
-uniform float sceneTime;         ///< Seconds since this scene was activated.
-uniform float sceneAdvance;      ///< The music's advance since this scene was activated (integrated, never jumps).
-uniform float audioAdvance;      ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                 ///< backwards).
-uniform float audioLevel;        ///< Overall loudness, 0..1.
-uniform float audioValence;      ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;    ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
-uniform float audioPhase;        ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSpectrum[32]; ///< Spectrum bands, 0..1.
+uniform float sceneTime;             ///< Seconds since this scene was activated.
+uniform float sceneAdvance;          ///< The music's advance since this scene was activated (integrated, never jumps).
+uniform float audioAdvance;          ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                     ///< backwards).
+uniform float audioLevel;            ///< Overall loudness, 0..1.
+uniform float audioValence;          ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioChromaHue;        ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioPhase;            ///< Rotation phase driven by the music (integrated, never jumps).
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (rule
+                                     ///< V7d).
 
 uniform float laneP;  ///< Lane knob: how many lanes, 0..1.
 uniform float motifP; ///< Motif knob: the motifs' size, 0..1.
@@ -289,7 +291,9 @@ void main()
     float k = floor( across / W + 0.5 );
     float v = across - k * W; // -W/2 .. W/2 across the lane
     float hk = fract( sin( k * 12.9898 ) * 43758.5453 );
-    float built = clamp( 0.25 + audioSpectrum[int( mod( 3.0 + 3.0 * ( k + 10.0 ), 30.0 ) )] * 1.5, 0.0, 1.0 );
+    // (on the slowed spectrum since 04.12.2026: on the fast one a lane's motifs came and went with every flicker of its
+    // band -- a jump of 6.0 on the catalogue bench with the event piece; what is drawn follows the slow bands, V7d)
+    float built = clamp( 0.25 + audioSpectrumSlow[int( mod( 3.0 + 3.0 * ( k + 10.0 ), 30.0 ) )] * 1.5, 0.0, 1.0 );
     float u = along / M + drift * ( hk < 0.5 ? 1.0 : -1.0 ) * 4.0;
     float m = floor( u );
     float f = u - m;
