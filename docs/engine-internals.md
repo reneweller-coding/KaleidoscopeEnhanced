@@ -16261,3 +16261,50 @@ the photo brighter (not seen by the app's own watch, whose seconds end before it
 photos are bound again after the upload and the compute passes); FlowingWires' 18-20 tile frames (its glow on the
 drums was not it); single jumps of about 5 (IkedaSpiralCarpet, CrystallineCavernTessellation, OilProjector,
 EnneperMinimalSurfaceHyperfold) and the linear photo fade and the advance's stop at a break as engine-wide candidates.
+
+## 04.12.2026 (98): the engine's last corners -- the photo fade, the DJ stop, the advance and the rotation
+
+The swell, the slow bands and the slowed spectrum lost the corners of their slews earlier this evening (97).  Three
+more clocks of the engine began and ended a change at its full pace in one frame, and the single jumps of about 5
+that the catalogue runs kept finding near their threshold -- now in one scene, now in another, with the photos and the
+rolled knobs -- sat on them:
+
+* **The photo fade** (RenderPipeline::updateImageState()) ran `interpolation` down a straight line: the fade began
+  and ended at its full rate in one frame, and a calm scene stood still and then changed at once.  What reads a
+  threshold, a contour or a chaotic map of the photo showed the start as a jump (IkedaSpiralCarpet at a photo load in
+  both full runs; ContourParallelEchoes).  Now `1 - smoothstep( ts / T )`: the same length, eased at both ends; every
+  consumer -- the scenes, the simulations' photo, the overlays -- gets the eased weight.
+* **The DJ stop** (RenderPipeline::applyTransportModifiers()): at a stop of the music the picture holds its breath -- the
+  frame time is cut by 95 % -- and lets go on the slam-back.  The freeze came on a slew of 9 a second alone, within
+  about 0.1 s and with its full pace from the first frame; the picture stopped and started as abruptly
+  (HexagonalLaserMatrixTunnel: four frames all but the same, then the full motion).  Now a slew of 0.25 s followed by
+  a stage of 0.12 s that rounds its corners, for the freeze and for the dim that goes with it: the motion slows and
+  gathers over about a third of a second, still well inside the half-second stops of the bench's piece.
+* **audioAdvance and audioRotPhase** (AudioConditioner): their speeds were a one-pole (the advance) and a slewed
+  envelope times the slewed gate (the rotation) -- continuous, but each change of them set in at its full size in
+  one step.  Both now pass a stage of CornerSecs (0.15 s) before they are integrated.  CueSelfTest 6b holds it: the
+  largest change of a clock's speed-change from one step to the next stays within 0.4 of the largest speed-change;
+  on the code before, 0.88 (the advance) and 1.28 (the rotation) -- the test was seen to fail there first.
+
+**Measured on the new build.**  The full lab bench (LabsEv7, 230 runs): no jump, flat or flicker frame, no run under
+shimmer 1.1 (three in LabsEv6).  The whole catalogue (EventsFull6) against the two runs before it: jumps 5 / 7 / 6,
+tiles of 12 frames or more 9 / 6 / 4, shimmer under 1.1 11 / 3 / 5, flat frames 2 / 1 / 1, flicker 1 / 2 / 1.  It
+found one thing the eased stop had brought out: **a state field stands still at the stop and dropped what it had
+gathered toward its next step** -- but the field is shown between its last two steps by that fraction (stateFrac,
+gen.py's stLin, (97)), so dropping it set the picture back a step in one frame (GreenbergHastingsWaves 14.1,
+RuleThirtyCurtain 10.9, both at a stop of the music).  EffectShader now keeps the fraction; both 0 in their chunks.
+
+The night's scenes, each measured again in its own chunk under a fresh run name: WilliamsDomainsElectroconvection
+had an unstable step -- D^2 u is taken one step behind, and for the grid's checkerboard the lag grows by
+sqrt( dt D^2 ) a step, 1.27 at dt 0.008 whenever a low aniP was rolled: dots that turned over every frame (shimmer
+0.98); at dt 0.004 and 1800 steps a second (the same pace) 0.90 at worst, the rolls show, calm.  ContourParallelEchoes'
+echoes spaced on the swell moved a whole spacing for a hundredth of swell where the distance is large, and its
+clamped flat fields lit or went dark at once (46 jumps with a cracked-clay photo): a fixed spacing, none where the
+distance is clamped -- 0.  TimeReflectionPond's light on the raw level (the slam-back: two jumps of 5.5) on the
+swell -- 0.  FlowingWires' near wires faded over the first two cells -- 17 tile frames -> 1.  GalacticCoreBlackHole's
+stars with the music's push in their arc and a softer core -- 12 -> 4.  TextureBoreTunnel's wall no finer than it
+moves in a frame -- shimmer 1.08 -> 1.41.  CrystalAsteroidField's near fade and facet glints -- 15 -> 12, a thin
+shard turning through edge-on at the frame's edge left.  Left as they are: ArnoldCatRecurrence at 1.09 (the cat
+map's shears slide row k by k tiles; shown as their mean the frame went flat in mid-shear, taken back),
+TricornGlowFilaments at 1.08-1.09 (two samples a pixel did not move it, taken back), MitchellStrokes at 1.08-1.11 (a
+scene with little motion, at the measure's noise).
