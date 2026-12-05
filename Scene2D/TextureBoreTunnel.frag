@@ -291,7 +291,11 @@ void main()
     // (the angle jumps at the branch cut, so its footprint comes from cos/sin)
     float da = length( fwidth( vec2( cos( a ), sin( a ) ) ) );
     float fp = max( da * k / 6.2831853, fwidth( tuv.y ) ) * 1024.0;
-    float lod = clamp( log2( max( fp, 1.0 ) ), 0.0, 9.0 );
+    // ... and no finer than the wall moves in a frame of the screen (since 05.12.2026): the flight carries the
+    // texture 1.4 x (0.35 + ~0.25) of its height a second past every pixel, some fifteen texels in 1/60 s -- where the
+    // near wall is large on screen the pixel read detail far finer than that, a new pattern every frame (shimmer
+    // 1.08 in two catalogue runs).
+    float lod = clamp( max( log2( max( fp, 1.0 ) ), log2( 1.4 * 0.6 / 60.0 * 1024.0 ) ), 0.0, 9.0 );
     vec3  wall = imgScroll( tuv, lod );
     // Relief: height and gradient from the photo; the lamp sits at the camera,
     // so light falls on the wall from the tunnel axis.
@@ -319,9 +323,10 @@ void main()
         glowColour( imgLod( tuv, 6.0 ), vec2( cos( a ), sin( a ) ) * 0.9 + vec2( u * 0.05, 0.0 ), hueP * 0.159 ) * 1.4,
         0.45 );
     vec3 col = wall * dif * lamp_c * reach * ( 1.0 - 0.45 * groove * rifle_aa ) * ( 0.55 + 0.6 * h );
-    col += vec3( 1.0, 0.95, 0.85 ) * spec * reach * ( 0.25 + 0.9 * hi ) * rifle_aa;
+    col += vec3( 1.0, 0.95, 0.85 ) * spec * reach * ( 0.25 + 0.1 * hi ) * rifle_aa; // (the treble at 40 % since
+                                                                                    // 05.12.2026)
     // The exit: a glow at the vanishing point, coloured by the photo.
     vec3 exit_c = mix( vec3( 1.0, 0.8, 0.55 ), imgPalette( 0.1 + hueP * 0.159 ) * 1.4, 0.5 );
-    col += exit_c * exp( -r * 2.2 ) * ( 0.5 + 1.0 * bass );
+    col += exit_c * exp( -r * 2.2 ) * ( 0.5 + 0.2 * bass ); // (the bass at 40 % since 05.12.2026, 1.0 until then)
     finish( col );
 }

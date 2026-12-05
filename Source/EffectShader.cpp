@@ -4403,11 +4403,13 @@ void EffectShader::stepState()
             dt = 0.f;
         else if ( M_TimeRate < StateHoldRate )
         {
-            // The music holds its breath and the picture with it: the field stands still too, and what it has
-            // gathered toward its next step is dropped (taken at a twentieth of the pace, its steps came one in
-            // five frames and the held picture twitched -- 04.12.2026).
+            // The music holds its breath and the picture with it: the field stands still too (taken at a twentieth
+            // of the pace, its steps came one in five frames and the held picture twitched -- 04.12.2026).  What it
+            // has gathered toward its next step is kept, not dropped: the shown field is interpolated between the
+            // last two steps by that fraction (stateFrac, gen.py's stLin), and dropping it set the picture back to
+            // the step before in one frame -- GreenbergHastingsWaves jumped by 14.1 at a stop of the music once the
+            // freeze was eased in (05.12.2026).
             dt = 0.f;
-            m_stateAcc = 0.f;
         }
         if ( dt > 0.25f )
             dt = 1.f / 60.f; // back from a pause: no catch-up

@@ -216,7 +216,9 @@ void main()
 
             // Map back to cartesian distance for drawing: to a short arc, the way the star goes in a thirtieth of
             // a second (centred on it)
-            float half_arc = 0.5 * abs( speed * sp ) / 30.0;
+            // (the music's push counted in since 05.12.2026, the clock's pace alone until then: with the advance the
+            // star went further than its arc, ~0.1 units a second more)
+            float half_arc = 0.5 * abs( speed ) * ( sp + 0.15 ) / 30.0;
             float along = max( abs( a_diff ) - half_arc, 0.0 ) * polar.x;
             float d2_star = length( vec2( r_diff, along ) );
 
@@ -224,7 +226,10 @@ void main()
             {
                 // (its core held to 1.5 and its rim faded to nothing at 0.1 since 04.12.2026: the core reached ten
                 // times white, and the rim stood at a tenth of it -- a hard-edged disc that the lens smeared)
-                float s_int = min( 0.001 / max( d2_star * d2_star, 0.0001 ), 1.5 ) * smoothstep( 0.1, 0.06, d2_star );
+                // (and a core of 0.02, not 0.01, at most 1.0 since 05.12.2026: a dot of a few pixels at one and a half
+                // times white lit a tile and left it within two or three frames -- 12 tile frames on the catalogue
+                // bench)
+                float s_int = min( 0.001 / max( d2_star * d2_star, 0.0004 ), 1.0 ) * smoothstep( 0.1, 0.06, d2_star );
                 // Flares / tidal disruption near the black hole
                 // the selection fades into the next one over the interval instead of switching in a frame (the jump
                 // screening of 02.12.2026)
