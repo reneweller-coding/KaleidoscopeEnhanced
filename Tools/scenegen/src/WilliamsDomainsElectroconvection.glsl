@@ -14,7 +14,7 @@
  * order: thin film or thick), hueP.
 //@params aniP tiltP filmP
 //@audio audioBassSlow audioKick audioHarmAdvance
-//@state 320 180 900
+//@state 320 180 1800
 //@body
 /**  The directional operator D = d_nn + eta d_tt of one channel of the field at a cell (cells 0.75 apart).
  *
@@ -49,7 +49,12 @@ vec4 stateStep()
 {
     ivec2 ip = stCell();
     if (stateFrame < 0.5) return vec4(0.2 * (stRand(0) - 0.5), 0.0, 0.0, 1.0);
-    float dt = 0.008;                                          // a margin for the lagged D^2 u
+    // The step 0.004 at 1800 steps a second (0.008 at 900 until 05.12.2026, the same pace): D^2 u is taken one step
+    // behind, and for the grid's checkerboard (D = -7.1 (1 + eta) at these cells) that lag makes the step's growth
+    // sqrt( dt D^2 ) -- 1.27 at dt 0.008 with eta 1 (aniP 0): the checkerboard grew, flipped every step and filled the
+    // field with dots that turned over every frame (shimmer 0.98 on the catalogue bench whenever a low aniP was
+    // rolled).  At 0.004 it is 0.90 at worst and dies away.
+    float dt = 0.004;
     float ang = (0.02 + 0.05 * clamp(tiltP, 0.0, 1.0)) * sceneTime + 0.35 * audioHarmAdvance;
     vec2 n = vec2(cos(ang), sin(ang));
     float eta = 1.0 - 0.8 * clamp(aniP, 0.0, 1.0);

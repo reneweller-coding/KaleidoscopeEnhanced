@@ -55,6 +55,7 @@ void main()
     vec2 e = min(sub, 1.0 - sub);
     float grout = 1.0 - smoothstep(0.0, 0.08 + 0.1 * clamp(audioSwell, 0.0, 1.0), min(e.x, e.y));
     vec3 tone = imgPalette(0.4 + 0.03 * audioPhase);
-    vec3 col = mix(photo, photo * 0.45 + tone * 0.2 * (0.5 + clamp(audioKick, 0.0, 1.0)), grout * scr * 0.8);
+    // (the kick on the grout at 40 % since 05.12.2026, 0.5 + 1.0 kick until then)
+    vec3 col = mix(photo, photo * 0.45 + tone * 0.2 * (0.5 + 0.2 * clamp(audioKick, 0.0, 1.0)), grout * scr * 0.8);
     finish(col);
 }

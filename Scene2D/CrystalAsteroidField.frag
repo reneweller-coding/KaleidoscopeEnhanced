@@ -288,7 +288,9 @@ void main()
         col += crys_color * internal_glow * 1.5 * gp * ( 1.0 + audioSwell );
 
         // Specular flashes matching audio kicks (facets catching light perfectly)
-        float spec = pow( max( dot( reflect( bg_light_dir, n ), -rd ), 0.0 ), 32.0 );
+        // (broader and dimmer since 05.12.2026, the power 32 until then: a flat facet turned through the mirror
+        // angle and lit whole within two or three frames -- 13-15 tile frames on the catalogue bench)
+        float spec = 0.6 * pow( max( dot( reflect( bg_light_dir, n ), -rd ), 0.0 ), 10.0 );
 
         // Flash logic based on time and the crystal's seed
         // the selection fades into the next one over the interval instead of switching in a frame (the jump screening
@@ -305,7 +307,10 @@ void main()
         // Soft MATERIALISATION: the old hard bubble (2.2) made every crystal pop
         // up all at once in a huge crowd as it crossed the border -- now
         // nearness fades it in gently.
-        col = mix( bg_col, col, smoothstep( 0.7, 3.2, d ) );
+        // (over 0.9 .. 4.5 since 05.12.2026, 0.7 .. 3.2 until then: at the flight's three to four units a second a
+        // shard two units ahead still crossed a tile of the frame within two or three frames -- 15 tile frames on the
+        // catalogue bench with the event piece)
+        col = mix( bg_col, col, smoothstep( 0.9, 4.5, d ) );
     }
     else
     {

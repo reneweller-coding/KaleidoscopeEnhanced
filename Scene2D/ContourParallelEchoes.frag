@@ -6,13 +6,13 @@
  *
  *  @brief
  *  CONTOUR PARALLEL ECHOES: parallel contours: from the edge of an area lines run out at equal distances, narrowing
- *  and closing at corners; the photo supplies the edges, and the distances breathe.
+ *  and closing at corners; the photo supplies the edges.
  *
  *  The distance to the edge of the photo's light areas (a first-order estimate) is cut into level lines inside and
- *  outside; the lines take the photo's colour, and their spacing follows the swell.
+ *  outside; the lines take the photo's colour, and their light follows the swell.
  *
  *  Audio Reactivity (structure, not only light):
- *    audioSwell   -> the spacing of the lines
+ *    audioSwell   -> the light of the picture (slow)
  *    audioAdvance -> the lines run (outwards and inwards) (integrated)
  *
  *  Knobs: sizeP (the smoothing of the shapes), hueP.
@@ -118,7 +118,10 @@ vec3 echoes( sampler2D tx, vec2 uv, float lod, float sp, float shift )
     float inside = smoothstep( -0.01, 0.01, d );
     vec3  bg = mix( vec3( 0.03, 0.03, 0.05 ), c * 0.2, 0.6 );
     vec3  lc = mix( c * 1.6 + 0.1, vec3( 1.0, 0.95, 0.85 ), 0.2 * inside );
-    vec3  col = mix( bg, lc, line * ( 1.0 - 0.5 * smoothstep( 0.3, 0.5, abs( d ) ) ) );
+    // (no echoes at all where the distance is clamped, since 05.12.2026, half of them until then: in a photo's flat
+    // fields d stands at +-0.5 over the whole field, so the field was one line value and lit or went dark at once as
+    // the lines moved)
+    vec3 col = mix( bg, lc, line * ( 1.0 - smoothstep( 0.3, 0.48, abs( d ) ) ) );
     return col + c * 0.12 * inside;
 }
 
@@ -128,7 +131,10 @@ void main()
     vec2  p = screenP();
     vec2  uv = p * 0.85 + 0.5;
     float lod = 2.0 + 1.8 * clamp( sizeP, 0.0, 1.0 );
-    float sp = 0.012 + 0.03 * clamp( audioSwell, 0.0, 1.0 );
+    // A fixed spacing (since 05.12.2026, on the swell until then: the echoes' phase is d / sp, some forty spacings
+    // where the distance is large, and a swell that moved by a hundredth moved them by a whole spacing -- with a
+    // cracked-clay photo 46 jumps of up to 20.7 and 18 tile frames on the catalogue bench).
+    float sp = 0.024;
     float shift = 0.04 * audioAdvance + 0.06 * sceneTime;
     // Each photo of the cross-fade with its own contours, the two pictures cross-faded (since 04.12.2026: the contours
     // of the cross-faded luma moved with every step of the fade, by the luma's change over the gradient -- in a photo's
@@ -136,5 +142,6 @@ void main()
     // photo, and its flat fields changed their inside tint at once).  The fade eased at both ends: the app's runs at
     // its full pace from the first frame, and on this calm picture its start stood as a jump of 9.9 on the bench.
     finish( mix( echoes( tex1, uv, lod, sp, shift ), echoes( tex0, uv, lod, sp, shift ),
-                 smoothstep( 0.0, 1.0, interpolation ) ) );
+                 smoothstep( 0.0, 1.0, interpolation ) )
+            * ( 0.85 + 0.3 * clamp( audioSwell, 0.0, 1.0 ) ) );
 }

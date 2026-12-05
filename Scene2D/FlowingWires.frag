@@ -143,8 +143,12 @@ float wire( vec3 p, float t, float T, float snapV, float glowV, inout vec4 O )
     float ang = floor( ( atan( q.y, q.x ) - T ) * snapV + 0.5 ) / snapV + T; // truchet snap
     q.yx = rot( ang ) * q.yx;
     q.x -= 0.5;
+    // (the glow fades in over the first two cells along the ray since 05.12.2026: a wire near the camera was a broad
+    // bright band that crossed the edge of the frame within two or three frames as the flight and the spin passed it
+    // -- 17-20 tile frames on the catalogue bench with the event piece, 12 with the first cell faded; near things
+    // fade, nothing reaches the eye)
     O += ( sin( t + T ) * 0.1 + 0.1 ) * ( 1.0 + cos( t + T * 0.5 + vec4( 0.0, 1.0, 2.0, 0.0 ) ) )
-         / ( 0.5 + pow( length( q ) * glowV, 1.3 ) );
+         / ( 0.5 + pow( length( q ) * glowV, 1.3 ) ) * smoothstep( 0.5, 2.0, t );
     return d;
 }
 

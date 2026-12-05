@@ -15,10 +15,10 @@
  *
  *  Audio Reactivity:
  *    sceneAdvance -> wave propagation (continuous)
- *    audioDrop    -> the pond's tint for its moment (light)
+ *    audioDropSlow-> the pond's tint for its moment (light)
  *    audioSwell   -> amplitude (slow)
- *    audioHigh    -> glints (light)
- *    audioLevel   -> brightness
+ *    audioHigh    -> glints (light, at most 40 %)
+ *    audioSwell   -> brightness
  *
  *  Per-activation variety: sourcesP, wavelenP, hueP.
  *
@@ -35,10 +35,9 @@ uniform float sceneAdvance;   ///< The music's advance since this scene was acti
 uniform float sceneTime;      ///< Seconds since this scene was activated.
 uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                               ///< backwards).
-uniform float audioDrop;      ///< Drop envelope: high after a detected drop, decaying.
+uniform float audioDropSlow;  ///< The drop envelope over a few frames, 0..1: what lights the whole frame.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioHigh;      ///< High band level, 0..1.
-uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
 
@@ -111,7 +110,7 @@ void main()
     int   n_src = 3 + int( clamp( sourcesP, 0.0, 1.0 ) * 4.0 );
     float k = 40.0 + 40.0 * ( 1.0 - clamp( wavelenP, 0.0, 1.0 ) );
     float amp = 0.004 + 0.012 * clamp( audioSwell, 0.0, 1.0 );
-    float drop = clamp( audioDrop, 0.0, 1.0 );
+    float drop = clamp( audioDropSlow, 0.0, 1.0 ); // (the raw drop until 05.12.2026)
     // Time reflection: the wave time runs forward normally; during the drop
     // envelope the direction crosses smoothly to backward and returns.
     // We integrate nothing: the wave phase uses an effective time built
@@ -153,7 +152,8 @@ void main()
     // Sky reflection along the slope, glints on the treble.
     float slope = length( grad );
     float glint = pow( clamp( slope * 8.0, 0.0, 1.0 ), 3.0 );
-    col += vec3( 0.9, 0.95, 1.0 ) * glint * ( 0.2 + 0.8 * clamp( audioHigh * 2.0, 0.0, 1.0 ) );
+    // (the treble at 40 % of the glints since 05.12.2026, 0.2 + 0.8 until then)
+    col += vec3( 0.9, 0.95, 1.0 ) * glint * ( 0.2 + 0.08 * clamp( audioHigh * 2.0, 0.0, 1.0 ) );
     // Caustics: the floor brightens where the surface focuses light.
     col += floor_col * clamp( -h * 40.0, 0.0, 1.0 ) * 0.5;
     // The reversal tints the whole pond for its moment.
@@ -167,7 +167,9 @@ void main()
         vec2  c = vec2( ( hash11( fi * 3.7 ) - 0.5 ) * aspect * 0.9, ( hash11( fi * 5.3 ) - 0.5 ) * 0.9 );
         col = mix( col, vec3( 0.2, 0.18, 0.15 ), smoothstep( 0.014, 0.008, length( p - c ) ) );
     }
-    col *= 0.75 + 0.5 * audioLevel;
+    // the pond's light on the swell (since 05.12.2026, the raw level until then: up to two thirds of the whole frame,
+    // which the slam-back after a stop of the music put on the catalogue bench as two jumps of 5.5)
+    col *= 0.75 + 0.5 * clamp( audioSwell, 0.0, 1.0 );
 
     vec3 cat_tone = max( col, 0.0 );
     cat_tone /= 1.0 + 0.35 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );
