@@ -799,6 +799,32 @@ void GLwidget::updateRemotePreview()
                 [self, img, scene, config, scene_name]
             {
                 const QByteArray jpg = jpegOf( img, 70 );
+                // The ambilight colour (remoteColor()): every 4th pixel each way, weighted by saturation x value.
+                double wr = 0., wg = 0., wb = 0., wsum = 0., bright = 0.;
+                int    samples = 0;
+                for ( int y = 0; y < img.height(); y += 4 )
+                {
+                    const uchar *row = img.constScanLine( y );
+                    for ( int x = 0; x < img.width(); x += 4, ++samples )
+                    {
+                        const int    r = row[4 * x], g = row[4 * x + 1], b = row[4 * x + 2];
+                        const int    hi = std::max( { r, g, b } ), lo = std::min( { r, g, b } );
+                        const double w = double( hi - lo ) * hi / ( 255. * 255. ) + 1e-4;
+                        wr += w * r;
+                        wg += w * g;
+                        wb += w * b;
+                        wsum += w;
+                        bright += hi;
+                    }
+                }
+                const QByteArray color =
+                    samples ? QString( "{\"r\":%1,\"g\":%2,\"b\":%3,\"bright\":%4}" )
+                                  .arg( qRound( wr / wsum ) )
+                                  .arg( qRound( wg / wsum ) )
+                                  .arg( qRound( wb / wsum ) )
+                                  .arg( qRound( bright / samples ) )
+                                  .toUtf8()
+                            : QByteArray( "{}" );
                 QByteArray       tjpg;
                 if ( scene >= 0 )
                 {
@@ -819,12 +845,13 @@ void GLwidget::updateRemotePreview()
                 // gone by then (the QPointer says so there, safely, on the thread that deletes it).
                 QMetaObject::invokeMethod(
                     qApp,
-                    [self, jpg, tjpg, scene, config]
+                    [self, jpg, tjpg, color, scene, config]
                 {
                     if ( !self )
                         return;
                     self->m_snapEncoding = false;
                     self->m_snapJpg = jpg;
+                    self->m_snapColor = color;
                     // Scene indices name the scenes of one preset: a thumbnail of another goes nowhere.
                     if ( scene >= 0 && self->m_actConfiguration
                          && self->m_actConfiguration->getConfigurationName() == config )
@@ -937,6 +964,12 @@ QByteArray GLwidget::remoteSnapshot()
 {
     m_snapWantedUntil = m_fpsTimer.elapsed() + 10000;
     return m_snapJpg;
+}
+
+QByteArray GLwidget::remoteColor()
+{
+    m_snapWantedUntil = m_fpsTimer.elapsed() + 10000;
+    return m_snapColor;
 }
 bool                     GLwidget::M_AutoRecord = false;
 std::atomic<MidiInput *> GLwidget::M_MidiOpened{ nullptr };

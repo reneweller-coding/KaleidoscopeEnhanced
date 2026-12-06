@@ -278,6 +278,12 @@ public:
      * All on the GUI thread (QTcpServer + paintGL), so no locking is needed.
      **/
     QByteArray remoteSnapshot();
+    /** The picture's leading colour for an ambilight, as JSON {"r","g","b","bright"} (0-255): the mean of the live
+     * preview weighted by saturation x brightness, so the coloured parts lead and a black background does not grey it.
+     * Computed with each preview (~1 Hz); polling it keeps the preview running like /api/snapshot does. "{}" before
+     * the first preview. Added 06.12.2026 for Home Assistant (the bedroom lamps follow the show under Kodi).
+     **/
+    QByteArray remoteColor();
     /** Favorites the currently active effect (same as key 'f'). */
     void remoteFavorite();
     /**  Cue memory: the identified track as "artist|title" (or KALEIDO_FAKE_TRACK for offline tests); empty when
@@ -964,6 +970,7 @@ protected:
     // Web-remote live preview: small JPEG of the output, refreshed ~1 Hz in
     // paintGL while the phone page polls /api/snapshot.
     QByteArray m_snapJpg; ///< Cached JPEG-encoded downscaled output frame for the web remote's live preview.
+    QByteArray m_snapColor = "{}"; ///< The preview's leading colour as JSON (remoteColor()), set with m_snapJpg.
     qint64     m_snapWantedUntil = 0; ///< m_fpsTimer deadline until which the snapshot keeps refreshing (extended by
                                       ///< remoteSnapshot()).
     qint64 m_snapLast = 0;            ///< m_fpsTimer timestamp of the last snapshot refresh (throttles to ~1 Hz).

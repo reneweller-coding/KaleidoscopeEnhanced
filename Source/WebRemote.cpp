@@ -847,7 +847,7 @@ void WebRemote::handleConnection()
                     const QString   path = url.path();
                     const QUrlQuery q( url );
                     const bool      reads = path == "/" || path == "/api/state" || path == "/api/snapshot"
-                                            || path == "/api/thumb" || path == "/api/scenes" || path == "/api/lastshot"
+                                            || path == "/api/color" || path == "/api/thumb" || path == "/api/scenes" || path == "/api/lastshot"
                                             || path == "/api/rate" || path == "/api/beat";
                     const bool      allowed = reads || headerValue( req, "X-Kaleido" ) == "1";
 
@@ -928,6 +928,9 @@ void WebRemote::handleConnection()
                             ctype = "application/json";
                         }
                     }
+                    else if ( path == "/api/color" )
+                        body = m_widget->remoteColor(); // the ambilight colour, for Home Assistant
+
                     else if ( path == "/api/next" )
                         m_widget->remoteNextEffect();
                     else if ( path == "/api/beat" )
