@@ -60,7 +60,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -139,8 +139,8 @@ void main()
     float fade = 0.5 - 0.5 * cos( 6.2831853 * audioPhrasePos );
     float dens = clamp( d * ( 1.0 - fade * ( 0.35 + 0.6 * ext ) ), 0.0, 1.0 );
     float w = ( 1.0 + 3.0 * clamp( sizeP, 0.0, 1.0 ) ) * resolution.y / 270.0;
-    float roll = noise2( vec2( fc.y / ( 6.0 * w ), 3.0 + 0.05 * sceneTime ) ) - 0.5;
-    float roll2 = noise2( vec2( fc.y / ( 1.7 * w ), 9.0 - 0.07 * sceneTime ) ) - 0.5;
+    float roll = valueNoise2( vec2( fc.y / ( 6.0 * w ), 3.0 + 0.05 * sceneTime ) ) - 0.5;
+    float roll2 = valueNoise2( vec2( fc.y / ( 1.7 * w ), 9.0 - 0.07 * sceneTime ) ) - 0.5;
     float amp = 0.1 + 0.12 * clamp( audioSwell, 0.0, 1.0 );
     dens *= 1.0 + amp * ( roll + 0.5 * roll2 );
     float yel = 0.5 + 0.5 * sin( 1.4 * p.x - 0.7 * p.y + 0.05 * sceneTime );

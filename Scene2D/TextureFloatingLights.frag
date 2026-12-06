@@ -84,7 +84,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -103,7 +103,7 @@ float fbm3( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 3; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -243,7 +243,7 @@ void main()
     {
         // The lake: ripples distort the reflection.
         float rip = ( 0.004 + 0.012 * rough ) * sin( d * 20.0 + 1.5 * sceneTime + p.x * 30.0 )
-                    * ( 1.0 + 0.5 * noise2( vec2( p.x * 20.0, d * 3.0 ) ) );
+                    * ( 1.0 + 0.5 * valueNoise2( vec2( p.x * 20.0, d * 3.0 ) ) );
         vec2  ruv = vec2( p.x * 0.5 + 0.5 + rip * 3.0, 0.3 - yy * 2.0 );
         vec3  refl = neonOf( imgLod( ruv, 2.5 ) + 1e-3, 1.5 ) * smoothstep( 0.1, 0.0, -yy ) * 0.15
                      * clamp( shoreP + 0.2, 0.0, 1.2 );

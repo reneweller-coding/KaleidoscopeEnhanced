@@ -96,7 +96,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -115,7 +115,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = p * 2.03 + 3.7;
         a *= 0.5;
     }
@@ -173,7 +173,7 @@ void main()
         sea += moon_c * 0.5 * exp( -abs( p.x - moon_p.x ) * 3.0 ) * pow( chop * slope, 2.0 ) * ( 1.0 - veil * 0.4 );
         sea += vec3( 0.75, 0.8, 0.85 ) * crest * 0.55 * exp( -z * 0.04 );
         // Streaks of foam blown along the surface.
-        float streaks = smoothstep( 0.62, 0.9, noise2( sq * vec2( 0.6, 3.0 ) + vec2( t * 0.2, 0.0 ) ) );
+        float streaks = smoothstep( 0.62, 0.9, valueNoise2( sq * vec2( 0.6, 3.0 ) + vec2( t * 0.2, 0.0 ) ) );
         sea += vec3( 0.6, 0.65, 0.7 ) * streaks * 0.18 * exp( -z * 0.08 );
         col = mix( col, sea, smoothstep( horizon + 0.004, horizon - 0.004, p.y ) );
     }

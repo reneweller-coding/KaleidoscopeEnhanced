@@ -97,7 +97,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -123,7 +123,7 @@ void main()
     vec3 skin = ( interpolation * textureLod( tex0, uv, 2.0 ) + ( 1.0 - interpolation ) * textureLod( tex1, uv, 2.0 ) )
                     .rgb;
     skin = mix( skin, skin * imgPalette( hue * 0.159 + 0.1 ) * 1.6, 0.25 ) * 0.9 + 0.05;
-    float cloud = 0.5 + 0.5 * sin( p.x * 4.0 + p.y * 1.5 - clock * 2.0 + 1.5 * noise2( p * 2.0 + clock * 0.1 ) );
+    float cloud = 0.5 + 0.5 * sin( p.x * 4.0 + p.y * 1.5 - clock * 2.0 + 1.5 * valueNoise2( p * 2.0 + clock * 0.1 ) );
     cloud = smoothstep( 0.35, 0.8, cloud ) * cloud_amt;
     vec3 col = skin;
 

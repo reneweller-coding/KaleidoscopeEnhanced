@@ -108,7 +108,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -127,7 +127,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 3.1;
         a *= 0.5;
     }
@@ -231,7 +231,7 @@ void main()
     if ( p.y < water )
     {
         float d = water - p.y;
-        float rip = noise2( vec2( p.x * 25.0, d * 160.0 - T * 0.6 ) ) - 0.5;
+        float rip = valueNoise2( vec2( p.x * 25.0, d * 160.0 - T * 0.6 ) ) - 0.5;
         vec2  rp = vec2( p.x + rip * 0.004 * ( 1.0 + d * 8.0 ), water + d );
         // Recompute the landscape at the mirrored point.
         vec3 rc = mix( vec3( 1.0, 0.86, 0.72 ), vec3( 0.62, 0.72, 0.85 ), smoothstep( 0.0, 0.45, rp.y ) );
@@ -260,7 +260,7 @@ void main()
         col = rc;
         // Banks: a dark line of reeds along the water's edge.
         col = mix( col, vec3( 0.08, 0.12, 0.08 ),
-                   smoothstep( 0.004, 0.0, d - 0.003 - 0.004 * noise2( vec2( p.x * 40.0, 1.0 ) ) ) );
+                   smoothstep( 0.004, 0.0, d - 0.003 - 0.004 * valueNoise2( vec2( p.x * 40.0, 1.0 ) ) ) );
     }
 
     // The bamboo raft with the fisherman and his lamp, drifting across.

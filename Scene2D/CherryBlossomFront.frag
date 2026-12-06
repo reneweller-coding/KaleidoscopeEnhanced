@@ -111,7 +111,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -130,7 +130,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 3.3;
         a *= 0.5;
     }
@@ -171,7 +171,7 @@ void main()
         if ( abs( x ) < half_w )
         {
             // Water: sky and canopies mirrored, ripples, petal rafts drifting.
-            float rip = noise2( vec2( x * 6.0, z * 2.0 - T * 0.4 ) ) - 0.5;
+            float rip = valueNoise2( vec2( x * 6.0, z * 2.0 - T * 0.4 ) ) - 0.5;
             vec3  refl = mix( vec3( 0.55, 0.68, 0.8 ), pink_c * 0.8,
                               smoothstep( 0.4, 1.0, abs( x ) / half_w ) * smoothstep( 0.1, 0.6, prog ) );
             vec3  w = mix( vec3( 0.12, 0.2, 0.22 ), refl, 0.55 + 0.1 * rip );
@@ -191,8 +191,8 @@ void main()
         else
         {
             // Grass under the trees, dusted with petals.
-            vec3  grass = mix( vec3( 0.36, 0.44, 0.28 ), vec3( 0.5, 0.55, 0.38 ), noise2( vec2( x, z ) * 3.0 ) );
-            float dust = smoothstep( 0.6, 0.8, noise2( vec2( x, z ) * 8.0 ) ) * smoothstep( 0.6, 1.0, prog );
+            vec3  grass = mix( vec3( 0.36, 0.44, 0.28 ), vec3( 0.5, 0.55, 0.38 ), valueNoise2( vec2( x, z ) * 3.0 ) );
+            float dust = smoothstep( 0.6, 0.8, valueNoise2( vec2( x, z ) * 8.0 ) ) * smoothstep( 0.6, 1.0, prog );
             col = mix( grass, pink_c, dust ) * light;
         }
         col = mix( col, vec3( 0.95, 0.9, 0.9 ) * light, fog );

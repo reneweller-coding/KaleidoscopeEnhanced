@@ -79,7 +79,7 @@ float hash13( vec3 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise3( vec3 x )
+float valueNoise3( vec3 x )
 {
     vec3 i = floor( x ), f = fract( x );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -102,7 +102,7 @@ float fbm( vec3 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise3( p );
+        v += a * valueNoise3( p );
         p = p * 2.03 + 7.1;
         a *= 0.5;
     }
@@ -155,7 +155,7 @@ vec3 renderSky( vec3 dir )
         vec3 c = gi + 0.5 + ( vec3( hash13( gi + 3.1 ), hash13( gi + 5.7 ), hash13( gi + 8.3 ) ) - 0.5 ) * 0.3;
         vec3 d = g - c;
         d -= dir * dot( d, dir ); // across the line of sight
-        float r = ( 0.14 + 0.18 * hash13( gi + 11.9 ) ) * ( 0.85 + 0.3 * noise3( d * 7.0 + gi ) );
+        float r = ( 0.14 + 0.18 * hash13( gi + 11.9 ) ) * ( 0.85 + 0.3 * valueNoise3( d * 7.0 + gi ) );
         float cov = smoothstep( r, r * 0.82, length( d ) );
         if ( cov <= 0.0 )
             continue;
@@ -163,7 +163,7 @@ vec3 renderSky( vec3 dir )
         vec3  sp = sun - dir * dot( sun, dir );
         float nz = sqrt( max( 1.0 - dot( d, d ) / ( r * r ), 0.0 ) );
         float lit = clamp( dot( d / r, sp ) * 0.9 + 0.45 * nz, 0.0, 1.0 );
-        vec3  rock = vec3( 0.30, 0.26, 0.22 ) * ( 0.10 + 1.4 * lit ) * ( 0.75 + 0.5 * noise3( d * 16.0 + gi ) )
+        vec3  rock = vec3( 0.30, 0.26, 0.22 ) * ( 0.10 + 1.4 * lit ) * ( 0.75 + 0.5 * valueNoise3( d * 16.0 + gi ) )
                      * ( L == 0 ? 1.0 : 0.7 );
         col = mix( col, rock, cov );
         rocks = max( rocks, cov );

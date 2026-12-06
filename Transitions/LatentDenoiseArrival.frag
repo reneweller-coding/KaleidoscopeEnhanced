@@ -75,7 +75,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -162,7 +162,7 @@ void main()
 
     // Early on the estimate is confidently wrong: the coarse picture is pushed
     // around by its own noise, and settles as the level falls.
-    vec2 wv = vec2( noise2( p * 2.1 + 5.0 ), noise2( p * 2.1 + 19.0 ) ) - 0.5;
+    vec2 wv = vec2( valueNoise2( p * 2.1 + 5.0 ), valueNoise2( p * 2.1 + 19.0 ) ) - 0.5;
     vec2 wuv = clamp( uv + wv * 0.16 * warp * sigma * sigma * sc, 0.0, 1.0 );
 
     // Frequencies arrive in order: coarse, then middle, then everything.

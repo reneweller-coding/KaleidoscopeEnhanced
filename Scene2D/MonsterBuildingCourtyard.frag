@@ -97,7 +97,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -116,7 +116,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -167,7 +167,7 @@ vec3 facade( float u, float Y, float wallId, float H )
                                                                           : vec3( 0.62, 0.78, 0.65 );
     pastel = mix( pastel, imgPalette( hs + hueP * 0.159 ), 0.15 );
     // Grime runs down from the sills.
-    pastel *= 0.8 + 0.2 * noise2( vec2( u * 3.0, Y * 0.3 ) );
+    pastel *= 0.8 + 0.2 * valueNoise2( vec2( u * 3.0, Y * 0.3 ) );
     // Dusk: the facades are lit by the sky above, brighter toward the top.
     float amb = 0.3 + 0.45 * smoothstep( 0.0, H, Y );
     vec3  wall_c = pastel * amb;

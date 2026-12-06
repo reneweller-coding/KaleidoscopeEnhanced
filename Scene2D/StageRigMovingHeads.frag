@@ -107,7 +107,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -189,7 +189,7 @@ void main()
         col += lc * pool * ( 1.0 - on_deck ) * ( 0.05 + 0.3 * e ) * 0.3; // spill just above the deck
     }
     // Haze grain, drifting slowly so the air lives.
-    col *= 0.9 + 0.2 * noise2( p * 3.0 + vec2( clock * 0.15, clock * 0.05 ) );
+    col *= 0.9 + 0.2 * valueNoise2( p * 3.0 + vec2( clock * 0.15, clock * 0.05 ) );
     // The backline strip: a low bar of light at the back of the deck that
     // the kick lifts.  Local, so it never reads as a frame strobe.
     float strip = smoothstep( 0.03, 0.0, abs( p.y - deck - 0.05 ) )

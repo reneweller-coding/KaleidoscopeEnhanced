@@ -108,7 +108,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -194,7 +194,7 @@ void main()
         float fuzz = smoothstep( 0.09, 0.0, d ) * ( 0.25 + 0.5 * hi ) * 0.25;
         col = mix( col, col * 0.55, shade * exists );
         col = mix( col, loop * lamp, stitch * exists );
-        col += yarn * fuzz * exists * ( 0.5 + 0.5 * noise2( p * 220.0 ) );
+        col += yarn * fuzz * exists * ( 0.5 + 0.5 * valueNoise2( p * 220.0 ) );
         // The needle glint on the live row, on the kick.
         col += vec3( 1.0, 0.98, 0.92 ) * stitch * live * exists * audioKick * 0.5;
     }

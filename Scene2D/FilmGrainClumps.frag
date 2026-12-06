@@ -62,7 +62,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -139,8 +139,8 @@ void main()
     vec2  fc = gl_FragCoord.xy;
     float s1 = ( 1.6 + 3.0 * clamp( sizeP, 0.0, 1.0 ) ) * resolution.y / 270.0;
     vec2  drift = vec2( 0.7, -0.4 ) * sceneTime;
-    float g1 = noise2( ( fc + drift ) / s1 );
-    float g2 = noise2( ( fc * 0.7 + drift.yx ) / ( s1 * 2.6 ) + 9.0 );
+    float g1 = valueNoise2( ( fc + drift ) / s1 );
+    float g2 = valueNoise2( ( fc * 0.7 + drift.yx ) / ( s1 * 2.6 ) + 9.0 );
     float clump = smoothstep( 0.35, 0.75, g2 ) * ( 0.4 + 0.8 * clamp( audioRoughness, 0.0, 1.0 ) );
     float g = ( g1 - 0.5 ) * ( 1.0 + 1.6 * clump ) + 0.6 * ( g2 - 0.5 ) * clump;
     float amp = ( 0.04 + 0.34 * mid ) * ( 0.8 + 0.5 * clamp( audioSwell, 0.0, 1.0 ) );

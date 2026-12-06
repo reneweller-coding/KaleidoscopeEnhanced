@@ -66,7 +66,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -85,7 +85,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -291,7 +291,7 @@ void main()
             float phi = side == 0 ? 3.14159265 - a : a; // where the sheet would project here
             float da = abs( mod( phi - phi0 + 3.14159265, 6.2831853 ) - 3.14159265 );
             float on = smoothstep( width, width * 0.6, da );
-            float streak = 0.55 + 0.45 * noise2( vec2( phi * R * 40.0, p.y * 3.0 + 2.0 * fi ) );
+            float streak = 0.55 + 0.45 * valueNoise2( vec2( phi * R * 40.0, p.y * 3.0 + 2.0 * fi ) );
             float ends = smoothstep( 0.5, 0.35, abs( p.y ) );
             vec3  dye = famCol( fract( fh + 0.08 * ( mod( fi, 3.0 ) - 1.0 ) ), 0.4 + 0.3 * hi );
             float a0 = on * streak * ends * dens * ( side == 0 ? 0.35 : 0.65 );

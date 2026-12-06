@@ -67,7 +67,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -86,7 +86,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -343,10 +343,10 @@ void main()
     float la = 3.0 * turn;
     float behind = ( 0.45 + 0.8 * pow( max( cos( a - la ), 0.0 ), 2.0 ) )
                    * ( 0.6 + 0.6 * clamp( audioSwell, 0.0, 1.0 ) );
-    vec3  stone = famCol( fh, 0.3 ) * 0.06 * ( 0.8 + 0.2 * noise2( q * 30.0 ) );
+    vec3  stone = famCol( fh, 0.3 ) * 0.06 * ( 0.8 + 0.2 * valueNoise2( q * 30.0 ) );
     vec3  col = mix( g.rgb * behind * 1.1, stone, g.a );
     // the shafts falling out of the window
-    float shaft = ( 0.55 + 0.45 * noise2( vec2( cos( a ), sin( a ) ) * 9.0 + vec2( 0.0, 0.05 * sceneTime ) ) )
+    float shaft = ( 0.55 + 0.45 * valueNoise2( vec2( cos( a ), sin( a ) ) * 9.0 + vec2( 0.0, 0.05 * sceneTime ) ) )
                   * smoothstep( 0.98, 1.05, r ) * exp( -2.0 * ( r - 1.0 ) );
     col += tone( imgLod( vec2( 0.5 ) + 0.3 * vec2( cos( a ), sin( a ) ), 4.0 ), fh ) * shaft * 0.5 * behind;
     finish( famExpose( col, 1.45, 1.00, 0.00, fh ) );

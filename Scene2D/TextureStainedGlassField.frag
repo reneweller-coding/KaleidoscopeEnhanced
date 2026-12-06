@@ -84,7 +84,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -103,7 +103,7 @@ float fbm3( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 3; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -255,7 +255,7 @@ void main()
     vec3  light_c = mix( vec3( 0.9, 0.95, 1.1 ), vec3( 1.15, 1.0, 0.8 ), clamp( audioMode, 0.0, 1.0 ) )
                     * ( 0.7 + 0.6 * bass );
     // Glass texture: ripples and seeds.
-    float ripple = 0.85 + 0.15 * noise2( q * ( 4.0 + 4.0 * rough ) + id );
+    float ripple = 0.85 + 0.15 * valueNoise2( q * ( 4.0 + 4.0 * rough ) + id );
     vec2  sq = q * 9.0, si = floor( sq );
     float seed = step( 0.93, hash21( si ) ) * smoothstep( 0.3, 0.0, length( fract( sq ) - 0.5 ) );
     vec3  col = glass * light_c * light * ripple * 1.5;

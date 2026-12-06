@@ -83,7 +83,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -103,9 +103,9 @@ float noise2( vec2 p )
  **/
 float banded( vec2 p, float k )
 {
-    float a = noise2( p * k );
-    float b = noise2( p * k * 2.0 + 17.3 );
-    float c = noise2( p * k * 0.5 + 41.7 );
+    float a = valueNoise2( p * k );
+    float b = valueNoise2( p * k * 2.0 + 17.3 );
+    float c = valueNoise2( p * k * 0.5 + 41.7 );
     // Difference of scales = a band pass; the centre scale survives.
     return ( a - 0.5 ) * 2.0 - ( b - 0.5 ) * 0.55 - ( c - 0.5 ) * 0.75;
 }

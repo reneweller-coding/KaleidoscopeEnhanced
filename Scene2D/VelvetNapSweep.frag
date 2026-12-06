@@ -62,7 +62,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -124,7 +124,7 @@ void main()
     vec2  uv = p * 0.8 + 0.5;
     float t = sceneTime * 0.2 + 1.5 * audioPhase;
     float a = 1.3 * sin( 2.0 * p.x + 0.3 * t ) + 1.1 * sin( 2.5 * p.y - 0.2 * t + 1.0 )
-              + 2.0 * ( noise2( p * 3.0 + 0.05 * t ) - 0.5 );
+              + 2.0 * ( valueNoise2( p * 3.0 + 0.05 * t ) - 0.5 );
     vec2  c = 0.7 * vec2( sin( 0.17 * t ), cos( 0.13 * t ) );
     vec2  dir = vec2( cos( 0.6 + 0.3 * sin( 0.1 * t ) ), sin( 0.6 + 0.3 * sin( 0.1 * t ) ) );
     float w = 0.12 + 0.3 * clamp( strokeP, 0.0, 1.0 ) + 0.1 * clamp( audioSwell, 0.0, 1.0 );

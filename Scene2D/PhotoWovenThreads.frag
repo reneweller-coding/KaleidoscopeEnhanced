@@ -71,7 +71,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -90,7 +90,7 @@ float fbm3( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 3; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -257,8 +257,8 @@ void main()
     vec3  weft_same = imgK( cw * 0.6 + 0.5 + vec2( 0.13 - 0.5 * T, 0.07 + T ), 1.5 );
     vec3  weft_c = mix( vec3( 1.0 ) - weft_same * 0.8, weft_same, mode );
     weft_c = mix( weft_c, glowColour( weft_same, cw, hueP * 0.159 ) * 0.8, 0.25 );
-    float fuzz = 1.0 - ( 0.08 + 0.2 * rough ) * noise2( g * vec2( 1.0, 8.0 ) + gi.y );
-    float fuzz2 = 1.0 - ( 0.08 + 0.2 * rough ) * noise2( g * vec2( 8.0, 1.0 ) + gi.x );
+    float fuzz = 1.0 - ( 0.08 + 0.2 * rough ) * valueNoise2( g * vec2( 1.0, 8.0 ) + gi.y );
+    float fuzz2 = 1.0 - ( 0.08 + 0.2 * rough ) * valueNoise2( g * vec2( 8.0, 1.0 ) + gi.x );
     vec3  warp = warp_c * ( 0.35 + 0.75 * warp_prof ) * fuzz * ( warp_over > 0.5 ? 1.0 : dip_warp );
     vec3  weft = weft_c * ( 0.35 + 0.75 * weft_prof ) * fuzz2 * ( warp_over > 0.5 ? dip_weft : 1.0 );
     // Sheen along each thread.

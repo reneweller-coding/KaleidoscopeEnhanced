@@ -60,7 +60,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -79,7 +79,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -162,7 +162,7 @@ void main()
     float st1 = 1.0 - smoothstep( w1 * 0.5, w1 * 0.5 + 0.12, abs( fract( s1 ) - 0.5 ) );
     float w2 = pow( max( dark - 0.35, 0.0 ) * 1.5, 1.3 ) * 0.9;
     float st2 = ( 1.0 - smoothstep( w2 * 0.5, w2 * 0.5 + 0.12, abs( fract( s2 ) - 0.5 ) ) ) * step( 0.001, w2 );
-    float tooth = noise2( fc / px * 0.7 ) * 0.6 + noise2( fc / px * 1.9 + 5.0 ) * 0.4;
+    float tooth = valueNoise2( fc / px * 0.7 ) * 0.6 + valueNoise2( fc / px * 1.9 + 5.0 ) * 0.4;
     float catchc = smoothstep( 0.25, 0.75, tooth + 0.2 * dark );
     float hatch = max( st1, st2 ) * catchc;
     float smear = dark * 0.55 * smoothstep( 0.1, 0.7, imgLod( uv, 3.5 ).r * 0.0 + 1.0 - luma( imgLod( uv, 3.5 ) ) );

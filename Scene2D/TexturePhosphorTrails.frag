@@ -71,7 +71,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -90,7 +90,7 @@ float fbm3( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 3; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -243,7 +243,7 @@ void main()
         float t = t0 - s * pers * 6.0;
         vec2  pt = vec2( sin( fx * t * 0.5 + T * 2.0 + ph1 ), sin( fy * t * 0.5 + T * 1.3 + 1.57 ) );
         pt.x += skew * pt.y;
-        pt += rough * 0.02 * vec2( noise2( vec2( t * 30.0, 0.0 ) ), noise2( vec2( 0.0, t * 30.0 ) ) );
+        pt += rough * 0.02 * vec2( valueNoise2( vec2( t * 30.0, 0.0 ) ), valueNoise2( vec2( 0.0, t * 30.0 ) ) );
         pt *= size;
         if ( i == 0 )
             head = exp( -length( l - pt ) / ( bw * 2.0 ) );

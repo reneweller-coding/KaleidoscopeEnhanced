@@ -106,7 +106,7 @@ float hash31( vec3 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise3( vec3 p )
+float valueNoise3( vec3 p )
 {
     vec3 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -317,7 +317,7 @@ void main()
             if ( hk.x <= 0.0 )
                 continue;
             vec3  x = ro + rd * hk.x;
-            float dens = 0.45 + 0.55 * noise3( x * 0.45 + vec3( 0.0, -sceneTime * 0.04, sceneTime * 0.02 ) );
+            float dens = 0.45 + 0.55 * valueNoise3( x * 0.45 + vec3( 0.0, -sceneTime * 0.04, sceneTime * 0.02 ) );
             acc += beam_col[j] * min( hk.y, 12.0 ) * dens * haze * lvl * 0.07 * exp( -hk.x * 0.03 );
         }
     }

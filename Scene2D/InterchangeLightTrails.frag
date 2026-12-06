@@ -95,7 +95,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -143,7 +143,7 @@ void road( float d, float s, float id )
         // Pulses flowing along the lane: bunches of cars.
         float dir = fwd ? 1.0 : -1.0;
         float flow = s * 6.0 - dir * gT * 0.25 + fl * 1.7 + id * 3.1;
-        float pulse = 0.5 + 0.5 * noise2( vec2( flow, fl + id * 7.0 ) );
+        float pulse = 0.5 + 0.5 * valueNoise2( vec2( flow, fl + id * 7.0 ) );
         float b = gBand[int( mod( fl + id * 3.0, 8.0 ) )];
         pulse = smoothstep( 0.3, 0.8, pulse );
         gCol += c * line * ( 0.12 + 1.1 * pulse * pulse ) * ( 0.6 + 0.9 * b );
@@ -166,7 +166,7 @@ void main()
             0.0, 1.0 );
 
     // The land at night: dark fields, a faint sodium haze.
-    gCol = vec3( 0.012, 0.014, 0.012 ) * ( 0.8 + 0.4 * noise2( p * 8.0 ) );
+    gCol = vec3( 0.012, 0.014, 0.012 ) * ( 0.8 + 0.4 * valueNoise2( p * 8.0 ) );
     gCol += vec3( 0.25, 0.13, 0.04 ) * exp( -length( p ) * 2.5 ) * ( 0.08 + 0.1 * swell );
 
     // The two motorways crossing: one straight, one gently curving.

@@ -216,7 +216,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 x )
+float valueNoise2( vec2 x )
 {
     vec2 i = floor( x ), f = fract( x );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -272,7 +272,7 @@ vec3 renderSky( vec3 dir )
         float t = Ground / dir.y;
         vec3  P = dir * t;
         float haze = exp( -t * 0.010 );
-        float grain = 0.7 + 0.4 * noise2( vec2( P.x * 0.4, P.z * 3.0 ) );
+        float grain = 0.7 + 0.4 * valueNoise2( vec2( P.x * 0.4, P.z * 3.0 ) );
         col = vec3( 0.32, 0.24, 0.14 ) * grain * lamp;
         col += vec3( 1.0, 0.85, 0.6 ) * exp( -length( P.xz - vec2( 6.0, 40.0 ) ) * 0.05 ) * 0.3 * lamp;
         if ( shadowMapP > 0.0 )
@@ -286,8 +286,8 @@ vec3 renderSky( vec3 dir )
         col = vec3( 0.18, 0.19, 0.17 )
               * ( 0.6
                   + 0.5
-                        * mix( noise2( vec2( az * 6.0, dir.y * 8.0 ) ),
-                               noise2( vec2( ( az - 6.2831853 ) * 6.0, dir.y * 8.0 ) ), seamW( az ) ) )
+                        * mix( valueNoise2( vec2( az * 6.0, dir.y * 8.0 ) ),
+                               valueNoise2( vec2( ( az - 6.2831853 ) * 6.0, dir.y * 8.0 ) ), seamW( az ) ) )
               * exp( -h * 3.0 ) * lamp;
         col += vec3( 1.0, 0.85, 0.6 ) * exp( -distance( dir, normalize( vec3( 0.35, 0.65, 1.0 ) ) ) * 4.0 ) * 0.18
                * lamp;
@@ -382,8 +382,8 @@ void main()
             float wk = 0.08 * sin( phi * 7.0 + float( k ) * 2.0 )
                        * ( 0.3
                            + 0.7
-                                 * mix( noise2( vec2( phi * 3.0, float( k ) ) ),
-                                        noise2( vec2( ( phi - 6.2831853 ) * 3.0, float( k ) ) ), seamW( phi ) ) );
+                                 * mix( valueNoise2( vec2( phi * 3.0, float( k ) ) ),
+                                        valueNoise2( vec2( ( phi - 6.2831853 ) * 3.0, float( k ) ) ), seamW( phi ) ) );
             older += ( 1.0 - smoothstep( 0.008, 0.018, abs( vLocal.x - ( xk + wk ) ) ) ) * 0.45;
         }
         older *= paper;

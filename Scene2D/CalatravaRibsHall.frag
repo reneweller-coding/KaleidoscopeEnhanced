@@ -98,7 +98,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -238,7 +238,7 @@ void main()
         float t_r;
         vec3  refl = hall( P + rr * 0.01, rr, t_r );
         refl = mix( refl, vec3( 0.85, 0.87, 0.9 ), 1.0 - exp( -t_r * 0.02 ) );
-        float vein = noise2( P.xz * vec2( 0.7, 2.0 ) ) * 0.5 + noise2( P.xz * 4.0 ) * 0.5;
+        float vein = valueNoise2( P.xz * vec2( 0.7, 2.0 ) ) * 0.5 + valueNoise2( P.xz * 4.0 ) * 0.5;
         vec3  marble = vec3( 0.78, 0.78, 0.76 ) * ( 0.9 + 0.1 * vein );
         float fres = 0.35 + 0.45 * pow( 1.0 - abs( rd.y ), 4.0 );
         col = mix( marble * 0.75, refl, fres );

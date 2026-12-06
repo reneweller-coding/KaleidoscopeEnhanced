@@ -99,7 +99,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -118,7 +118,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.2;
         a *= 0.5;
     }
@@ -188,17 +188,17 @@ void main()
 
     // Distant buttes on the horizon.
     float hor = -0.22;
-    float buttes = hor + 0.05 * smoothstep( 0.45, 0.55, noise2( vec2( p.x * 3.0, 1.0 ) ) )
-                   + 0.01 * noise2( vec2( p.x * 20.0, 2.0 ) );
+    float buttes = hor + 0.05 * smoothstep( 0.45, 0.55, valueNoise2( vec2( p.x * 3.0, 1.0 ) ) )
+                   + 0.01 * valueNoise2( vec2( p.x * 20.0, 2.0 ) );
     if ( p.y < buttes )
-        col = vec3( 0.02, 0.025, 0.04 ) + vec3( 0.02, 0.02, 0.03 ) * noise2( p * 40.0 );
+        col = vec3( 0.02, 0.025, 0.04 ) + vec3( 0.02, 0.02, 0.03 ) * valueNoise2( p * 40.0 );
     // Desert floor: faint starlit sand, the fire's warm pool.
     vec2  fire_p2 = vec2( 0.05, -0.36 );
     float flick = 0.8 + 0.2 * sin( T * 11.0 ) * sin( T * 7.3 + 1.0 ) + 0.5 * kick;
     vec3  fire_c = vec3( 1.0, 0.55, 0.2 ) * fire_amt * flick;
     if ( p.y < hor - 0.01 )
     {
-        vec3 sand = vec3( 0.06, 0.05, 0.05 ) * ( 0.8 + 0.4 * noise2( p * 60.0 ) );
+        vec3 sand = vec3( 0.06, 0.05, 0.05 ) * ( 0.8 + 0.4 * valueNoise2( p * 60.0 ) );
         sand += fire_c * exp( -length( ( p - fire_p2 ) * vec2( 1.0, 3.0 ) ) * 5.0 ) * 0.5;
         col = sand;
     }

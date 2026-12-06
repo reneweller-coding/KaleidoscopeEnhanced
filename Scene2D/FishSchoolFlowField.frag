@@ -73,7 +73,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -164,8 +164,8 @@ void main()
     }
     vec3  col = imgLod( q * 0.85 + 0.5, 0.6 );
     vec2  s = rot2( 0.5 * sin( 0.3 * t ) ) * q;
-    float fish = noise2( vec2( s.x * 6.0 - 3.0 * t, s.y * 90.0 ) )
-                 * noise2( vec2( s.x * 11.0 - 5.0 * t, s.y * 140.0 + 5.0 ) );
+    float fish = valueNoise2( vec2( s.x * 6.0 - 3.0 * t, s.y * 90.0 ) )
+                 * valueNoise2( vec2( s.x * 11.0 - 5.0 * t, s.y * 140.0 + 5.0 ) );
     col = col * ( 0.85 + 0.3 * smoothstep( 0.1, 0.4, fish ) );
     col += vec3( 0.7, 0.85, 1.0 ) * smoothstep( 0.35, 0.6, fish ) * 0.18;
     finish( col * 1.1 );

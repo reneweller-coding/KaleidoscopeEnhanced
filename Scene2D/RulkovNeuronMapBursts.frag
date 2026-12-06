@@ -70,7 +70,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -271,7 +271,7 @@ vec4 stateStep()
     ivec2 ip = stCell();
     if ( stateFrame < 0.5 )
         return vec4( -1.2 + 0.4 * stRand( 0 ),
-                     -3.3 + 1.4 * noise2( vec2( ip ) / 22.0 ) + 0.5 * noise2( vec2( ip ) / 7.0 + 9.0 ), 0.0, 1.0 );
+                     -3.3 + 1.4 * valueNoise2( vec2( ip ) / 22.0 ) + 0.5 * valueNoise2( vec2( ip ) / 7.0 + 9.0 ), 0.0, 1.0 );
     vec4  c = stAt( ip );
     float l = luma( phAt( vec2( ip ) + 0.5, 1.5 ) );
     float alpha = 4.1 + 0.35 * ( l - 0.5 ) + 0.2 * ( clamp( audioSpread, 0.0, 1.0 ) - 0.5 );

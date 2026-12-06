@@ -60,7 +60,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -135,9 +135,9 @@ void main()
     vec2  drift = vec2( 0.4, 0.15 ) * ( 0.05 * audioAdvance + 0.06 * sceneTime ) * px;
     vec2  q = ( fc + drift ) / px;
     float gsz = 0.9 + 1.4 * clamp( sizeP, 0.0, 1.0 );
-    float g1 = noise2( q / gsz * 1.3 );
-    float g2 = noise2( q / gsz * 3.1 + 7.0 );
-    float tooth = noise2( q * 0.55 ) * 0.55 + noise2( q * 1.4 + 3.0 ) * 0.45;
+    float g1 = valueNoise2( q / gsz * 1.3 );
+    float g2 = valueNoise2( q / gsz * 3.1 + 7.0 );
+    float tooth = valueNoise2( q * 0.55 ) * 0.55 + valueNoise2( q * 1.4 + 3.0 ) * 0.45;
     vec3  c = imgLod( p * 0.85 + 0.5, 0.8 );
     c = mix( vec3( luma( c ) ), c, 1.35 );
     float cover = clamp( ( 0.45 + 0.3 * clamp( audioSwell, 0.0, 1.0 ) ) * ( 0.5 + luma( c ) ), 0.0, 1.0 );

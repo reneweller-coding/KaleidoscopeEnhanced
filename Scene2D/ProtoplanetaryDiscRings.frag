@@ -95,7 +95,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -129,8 +129,8 @@ void main()
     // Keplerian rotation of the dust: inner faster.
     float omega = 0.9 / pow( max( r, 0.1 ), 1.5 );
     float phi = a - sceneAdvance * omega - sceneTime * 0.04 * omega;
-    float dust = 0.55 + 0.45 * noise2( vec2( phi * 3.0, r * 18.0 ) );
-    dust *= 0.7 + 0.3 * noise2( vec2( phi * 9.0 + 5.0, r * 40.0 ) );
+    float dust = 0.55 + 0.45 * valueNoise2( vec2( phi * 3.0, r * 18.0 ) );
+    dust *= 0.7 + 0.3 * valueNoise2( vec2( phi * 9.0 + 5.0, r * 40.0 ) );
 
     // Three planets on circular orbits carve gaps; each is a bright dot.
     vec3  col = vec3( 0.0 );

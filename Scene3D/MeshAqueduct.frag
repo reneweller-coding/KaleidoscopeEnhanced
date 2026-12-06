@@ -99,7 +99,7 @@ float hash11( float p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 x )
+float valueNoise2( vec2 x )
 {
     vec2 i = floor( x ), f = fract( x );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -107,7 +107,7 @@ float noise2( vec2 x )
     float c = hash21( i + vec2( 0.0, 1.0 ) ), d = hash21( i + vec2( 1.0, 1.0 ) );
     return mix( mix( a, b, f.x ), mix( c, d, f.x ), f.y );
 }
-/**  Fractal noise: octaves of noise2, each turned against the last.
+/**  Fractal noise: octaves of valueNoise2, each turned against the last.
  *
  * @param p  The point. (in)
  *
@@ -120,7 +120,7 @@ float fbm2( vec2 p )
     const mat2 R = mat2( 0.80, 0.60, -0.60, 0.80 );
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = R * p * 2.03 + 7.1;
         a *= 0.5;
     }
@@ -234,7 +234,7 @@ vec3 renderSky( vec3 dir )
         float g = fbm2( P.xz * 0.05 ), g2 = fbm2( P.xz * 0.4 );
         vec3  meadow = mix( vec3( 0.12, 0.20, 0.06 ), vec3( 0.30, 0.34, 0.10 ), g ) * ( 0.7 + 0.5 * g2 );
         float river = 1.0 - smoothstep( 5.0, 9.0, abs( P.z - ( Dist + 42.0 ) + 6.0 * sin( P.x * 0.03 ) ) );
-        float glit = pow( noise2( P.xz * 0.6 + vec2( time * 0.7, 0.0 ) ), 6.0 ) * ( 0.4 + 1.2 * high );
+        float glit = pow( valueNoise2( P.xz * 0.6 + vec2( time * 0.7, 0.0 ) ), 6.0 ) * ( 0.4 + 1.2 * high );
         vec3  water = vec3( 0.25, 0.40, 0.55 ) + vec3( 1.0, 0.95, 0.8 ) * glit;
         col = mix( meadow, water, river ) * day;
         col = mix( vec3( 0.55, 0.60, 0.70 ) * day, col, haze );
@@ -317,8 +317,8 @@ void main()
 
     // The water in the channel along the top.
     float top = smoothstep( 0.75, 0.95, n.y ) * smoothstep( 0.70, 0.90, vLocal.y );
-    float flow = noise2( vec2( vLocal.x * 40.0 - sceneTime * 1.5, vLocal.z * 12.0 ) );
-    float glit = pow( noise2( vec2( vLocal.x * 90.0 - sceneTime * 3.0, vLocal.z * 30.0 ) ), 5.0 );
+    float flow = valueNoise2( vec2( vLocal.x * 40.0 - sceneTime * 1.5, vLocal.z * 12.0 ) );
+    float glit = pow( valueNoise2( vec2( vLocal.x * 90.0 - sceneTime * 3.0, vLocal.z * 30.0 ) ), 5.0 );
     vec3  water = vec3( 0.20, 0.42, 0.55 ) * ( 0.6 + 0.5 * flow )
                   + vec3( 1.0, 0.97, 0.85 ) * glit * ( 0.5 + 1.5 * high );
     col = mix( col, water * day, top * 0.85 );

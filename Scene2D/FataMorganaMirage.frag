@@ -95,7 +95,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -132,7 +132,7 @@ void main()
         float tri = abs( fract( n * 0.5 * breathe ) * 2.0 - 1.0 ); // folds: 0..1..0
         float src = mix( y / band, tri, stack * heat );            // blend true view and folded view
         // Shimmer: small horizontal wobble by the treble on a fine noise.
-        float wob = ( noise2( vec2( p.x * 30.0 + clock * 4.0, y * 60.0 ) ) - 0.5 ) * 0.01
+        float wob = ( valueNoise2( vec2( p.x * 30.0 + clock * 4.0, y * 60.0 ) ) - 0.5 ) * 0.01
                     * ( 0.3 + clamp( audioSwell, 0.0, 1.0 ) );
         vec2  uv = vec2( p.x / aspect + 0.5 + wob, 0.45 + src * 0.25 );
         col = img( clamp( uv, 0.0, 1.0 ) );

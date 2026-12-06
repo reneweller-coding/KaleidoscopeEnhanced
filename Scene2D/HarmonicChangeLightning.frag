@@ -107,7 +107,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -126,7 +126,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = p * 2.03 + 9.0;
         a *= 0.5;
     }
@@ -149,7 +149,7 @@ float segDist( vec2 p, vec2 a, vec2 b, float seed )
     float t = clamp( dot( p - a, ab ) / max( dot( ab, ab ), 1e-6 ), 0.0, 1.0 );
     // Jag: a noise displacement perpendicular to the segment.
     vec2  nrm = normalize( vec2( -ab.y, ab.x ) + 1e-5 );
-    float jag = ( noise2( vec2( t * 9.0 + seed * 13.0, seed ) ) - 0.5 ) * 0.06 * length( ab );
+    float jag = ( valueNoise2( vec2( t * 9.0 + seed * 13.0, seed ) ) - 0.5 ) * 0.06 * length( ab );
     vec2  q = a + ab * t + nrm * jag;
     return length( p - q );
 }
@@ -213,7 +213,7 @@ void main()
     {
         // Sea: the sky mirrored, broken by waves; the bolt mirrored too.
         vec2  pm = vec2( p.x, horizon - ( p.y - horizon ) );
-        float wave = noise2( vec2( p.x * 30.0, p.y * 90.0 - sceneTime * 0.5 ) ) * 0.02;
+        float wave = valueNoise2( vec2( p.x * 30.0, p.y * 90.0 - sceneTime * 0.5 ) ) * 0.02;
         float d_ref = 1e9;
         d_ref = min( d_ref, segDist( pm + vec2( wave, 0.0 ), top, bottom, 1.0 ) );
         float core_r = exp( -d_ref * d_ref * 4000.0 );

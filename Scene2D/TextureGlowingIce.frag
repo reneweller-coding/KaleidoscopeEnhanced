@@ -83,7 +83,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -102,7 +102,7 @@ float fbm3( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 3; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -284,7 +284,7 @@ void main()
     fq += 0.3 * vec2( fbm3( fq ), fbm3( fq + 4.0 ) );
     float fr = cracks( fq );
     // only some borders are real fractures
-    float present = smoothstep( 0.45, 0.65, noise2( fq * 0.7 + 9.0 ) );
+    float present = smoothstep( 0.45, 0.65, valueNoise2( fq * 0.7 + 9.0 ) );
     float fl2 = smoothstep( 0.03, 0.0, fr ) * present;
     col += vec3( 0.9, 0.97, 1.0 ) * fl2 * ( 0.15 + 0.9 * hi ) * ( 0.4 + inner );
     col += ice_c * smoothstep( 0.12, 0.0, fr ) * 0.15 * present;

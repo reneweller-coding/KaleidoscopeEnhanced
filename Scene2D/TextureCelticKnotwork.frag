@@ -72,7 +72,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -91,7 +91,7 @@ float fbm3( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 3; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -211,7 +211,7 @@ void main()
     // Some crossings open into turns (breaks), slowly changing.
     float br = 0.15 + 0.35 * clamp( breakP, 0.0, 1.0 );
     float change = 0.02 * sceneTime + 0.15 * audioHarmAdvance;
-    float is_break = smoothstep( br + 0.05, br - 0.05, noise2( cc * 0.7 + change ) );
+    float is_break = smoothstep( br + 0.05, br - 0.05, valueNoise2( cc * 0.7 + change ) );
     // At a break, cut the ribbons near the crossing and round them into turns (approx.).
     vec2  cr = d - cc;
     float near_x = smoothstep( 0.35, 0.2, max( abs( cr.x ), abs( cr.y ) ) );

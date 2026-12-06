@@ -169,7 +169,7 @@ float hash11( float n )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -265,7 +265,7 @@ void main()
     float brush = clamp( brushP, 0.0, 1.0 );
     if ( brush > 0.001 )
     {
-        float g = noise2( vUV * vec2( 220.0, 6.0 ) ) - 0.5;
+        float g = valueNoise2( vUV * vec2( 220.0, 6.0 ) ) - 0.5;
         vec3  t = normalize( cross( n, vec3( 0.0, 1.0, 0.0 ) ) + 1e-5 );
         n = normalize( n + t * g * brush * ( 0.35 + 0.5 * audioHigh ) );
     }

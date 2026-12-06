@@ -163,7 +163,7 @@ mat2 rot( float a )
  * @return
  *   The noise value, 0..1.
  **/
-float noise3( vec3 q )
+float valueNoise3( vec3 q )
 {
     vec3 i = floor( q ), f = fract( q );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -186,7 +186,7 @@ float fbm3( vec3 q )
     float v = 0.0, a2 = 0.5;
     for ( int i = 0; i < 3; ++i )
     {
-        v += a2 * noise3( q );
+        v += a2 * valueNoise3( q );
         q *= 2.1;
         a2 *= 0.5;
     }

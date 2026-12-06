@@ -95,7 +95,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -133,7 +133,7 @@ void main()
         // The plaza around the well: flagstones, the rim wall's lip.
         vec2  fq = p * vec2( 20.0, 28.0 );
         float joint = min( 0.5 - abs( fract( fq.x + 0.5 * floor( fq.y ) ) - 0.5 ), 0.5 - abs( fract( fq.y ) - 0.5 ) );
-        float grain = 0.6 * noise2( p * 300.0 ) + 0.4 * noise2( p * 90.0 );
+        float grain = 0.6 * valueNoise2( p * 300.0 ) + 0.4 * valueNoise2( p * 90.0 );
         col = stone * ( 0.9 + 0.1 * grain ) * ( 0.88 + 0.12 * smoothstep( 0.0, 0.08, joint ) )
               * ( 0.97 + 0.06 * hash21( floor( vec2( fq.x + 0.5 * floor( fq.y ), fq.y ) ) ) ) * sun_c;
         col *= mix( 0.6, 1.0, smoothstep( S0, S0 + 0.012, m ) ) * mix( 1.0, 0.72, smoothstep( S0 + 0.05, 0.9, m ) );
@@ -143,7 +143,7 @@ void main()
     {
         // The pool: deep green water, the sky and the rim mirrored faintly.
         vec2  wq = p / s_water;
-        float rip = noise2( wq * 8.0 + vec2( T * 0.1, 0.0 ) ) + noise2( wq * 13.0 - vec2( 0.0, T * 0.08 ) );
+        float rip = valueNoise2( wq * 8.0 + vec2( T * 0.1, 0.0 ) ) + valueNoise2( wq * 13.0 - vec2( 0.0, T * 0.08 ) );
         col = mix( vec3( 0.05, 0.16, 0.1 ), vec3( 0.14, 0.3, 0.2 ), 0.5 + 0.3 * ( rip - 1.0 ) );
         // Round glints of the sun on the ripples.
         vec2  gq = wq * 14.0, gi = floor( gq ), gf = fract( gq );
@@ -199,7 +199,7 @@ void main()
         lum = mix( lum, 1.05, landing );
         // The level's inner edge: a dark line where it drops to the next.
         lum *= mix( 1.0, 0.55, smoothstep( 0.93 - aa, 0.97, b ) );
-        col = stone * ( 0.88 + 0.12 * noise2( p * 60.0 / max( pow( RK, lev ), 0.2 ) ) ) * lum * sun_c;
+        col = stone * ( 0.88 + 0.12 * valueNoise2( p * 60.0 / max( pow( RK, lev ), 0.2 ) ) ) * lum * sun_c;
         // Deeper levels are cooler and darker.
         col *= mix( 1.0, 0.7, lev / n_lev );
     }

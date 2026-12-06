@@ -113,7 +113,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -132,7 +132,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -670,7 +670,7 @@ vec2 glassDisp( int kind, int vi, vec2 q, out float shade, out float blur )
         float fq = lv( vi, 4.0, 2.0, 4.0 );
         return lv( vi, 1.0, 0.25, 0.75 )
                    * ( vec2( fbm( q * lv( vi, 2.0, 0.6, 1.2 ) ), fbm( q * lv( vi, 2.0, 0.6, 1.2 ) + 7.0 ) ) - 0.5 )
-               + lv( vi, 3.0, 0.06, 0.18 ) * ( vec2( noise2( q * fq ), noise2( q * fq + 5.0 ) ) - 0.5 );
+               + lv( vi, 3.0, 0.06, 0.18 ) * ( vec2( valueNoise2( q * fq ), valueNoise2( q * fq + 5.0 ) ) - 0.5 );
     }
     if ( kind == 6 )
     {

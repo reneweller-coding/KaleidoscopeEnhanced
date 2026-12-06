@@ -204,7 +204,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 x )
+float valueNoise2( vec2 x )
 {
     vec2 i = floor( x ), f = fract( x );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -263,7 +263,7 @@ vec3 renderSky( vec3 dir )
         float t = Ground / dir.y;
         vec3  P = dir * t;
         float haze = exp( -t * 0.007 );
-        float grain = 0.7 + 0.4 * noise2( vec2( P.x * 0.3, P.z * 2.5 ) );
+        float grain = 0.7 + 0.4 * valueNoise2( vec2( P.x * 0.3, P.z * 2.5 ) );
         col = vec3( 0.24, 0.15, 0.09 ) * grain * light;
         float pool = exp( -length( P.xz - vFront.xz ) * 0.06 );
         col += vec3( 1.0, 0.9, 0.7 ) * pool * 0.35;
@@ -274,7 +274,7 @@ vec3 renderSky( vec3 dir )
     else
     {
         float h = clamp( dir.y, 0.0, 1.0 );
-        col = vec3( 0.09, 0.08, 0.10 ) * ( 0.6 + 0.5 * noise2( vec2( atan( dir.x, dir.z ) * 6.0, dir.y * 8.0 ) ) )
+        col = vec3( 0.09, 0.08, 0.10 ) * ( 0.6 + 0.5 * valueNoise2( vec2( atan( dir.x, dir.z ) * 6.0, dir.y * 8.0 ) ) )
               * exp( -h * 3.0 ) * light;
         col += vec3( 1.0, 0.85, 0.6 ) * exp( -distance( dir, normalize( vec3( 0.2, 0.7, 1.0 ) ) ) * 3.5 ) * 0.12
                * light;

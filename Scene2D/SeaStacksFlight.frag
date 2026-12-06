@@ -99,7 +99,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -113,7 +113,7 @@ float noise2( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise3( vec3 p )
+float valueNoise3( vec3 p )
 {
     vec3 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -154,13 +154,13 @@ float map( vec3 p )
             vec3  q = p - vec3( ctr.x, 0.0, ctr.y );
             float taper = r0 * ( 1.0 - 0.25 * clamp( q.y / ht, 0.0, 1.0 ) );
             // Blocky, fractured rock: stepped ledges plus fracture noise.
-            float ledge = 0.6 * pow( max( sin( q.y * 0.9 + 2.0 * noise3( q * 0.15 ) ), 0.0 ), 4.0 ); // smooth ledges (a
+            float ledge = 0.6 * pow( max( sin( q.y * 0.9 + 2.0 * valueNoise3( q * 0.15 ) ), 0.0 ), 4.0 ); // smooth ledges (a
                                                                                                      // stepped one
                                                                                                      // broke the
                                                                                                      // distance field)
-            float rough = 1.2 * noise3( q * 0.25 ) + 0.35 * noise3( q * 1.1 ) + ledge;
+            float rough = 1.2 * valueNoise3( q * 0.25 ) + 0.35 * valueNoise3( q * 1.1 ) + ledge;
             float cyl = length( q.xz ) - taper - rough;
-            float body = max( cyl, max( q.y - ht - 1.5 * noise3( q * 0.3 ), -q.y - 5.0 ) );
+            float body = max( cyl, max( q.y - ht - 1.5 * valueNoise3( q * 0.3 ), -q.y - 5.0 ) );
             d = min( d, body );
         }
     return d;
@@ -224,7 +224,7 @@ void main()
         vec3  p = ro + rd * t;
         vec3  n = calcNormal( p );
         float dif = max( dot( n, sun_dir ), 0.0 );
-        float strata = 0.8 + 0.2 * sin( p.y * 2.5 + noise3( p * 0.4 ) * 3.0 );
+        float strata = 0.8 + 0.2 * sin( p.y * 2.5 + valueNoise3( p * 0.4 ) * 3.0 );
         vec3  rock = vec3( 0.45, 0.33, 0.26 ) * strata;
         vec3  c = rock * ( sun_c * dif * 1.5 + vec3( 0.25, 0.2, 0.4 ) * ( 0.35 + 0.25 * n.y ) );
         // Rim light where the sun grazes the edge.
@@ -234,7 +234,7 @@ void main()
         // Surf at the foot.
         float foot = exp( -max( p.y, 0.0 ) * 3.0 );
         c = mix( c, vec3( 0.95, 0.93, 0.9 ) * ( 0.7 + 0.5 * dif + 0.6 * clamp( audioKick, 0.0, 1.0 ) ),
-                 foot * smoothstep( 0.4, 0.7, noise3( p * 1.5 + vec3( 0.0, T, 0.0 ) ) ) );
+                 foot * smoothstep( 0.4, 0.7, valueNoise3( p * 1.5 + vec3( 0.0, T, 0.0 ) ) ) );
         float fog = 1.0 - exp( -t * 0.006 * haze );
         col = mix( c, fog_c, fog );
     }
@@ -243,10 +243,10 @@ void main()
         // The sea: swell normals, sky reflection, the sun's glitter road.
         vec3  p = ro + rd * t_sea;
         vec2  w = p.xz;
-        float h1 = noise2( w * 0.15 + vec2( 0.0, T * 0.15 ) ), h2 = noise2( w * 0.6 - vec2( T * 0.3, 0.0 ) );
+        float h1 = valueNoise2( w * 0.15 + vec2( 0.0, T * 0.15 ) ), h2 = valueNoise2( w * 0.6 - vec2( T * 0.3, 0.0 ) );
         vec3  n = normalize(
             vec3( ( h1 - 0.5 ) * 0.25 + ( h2 - 0.5 ) * 0.15, 1.0,
-                  ( noise2( w * 0.15 + 9.0 ) - 0.5 ) * 0.25 + ( noise2( w * 0.6 + 4.0 ) - 0.5 ) * 0.15 ) );
+                  ( valueNoise2( w * 0.15 + 9.0 ) - 0.5 ) * 0.25 + ( valueNoise2( w * 0.6 + 4.0 ) - 0.5 ) * 0.15 ) );
         vec3  R = reflect( rd, n );
         float ra = max( dot( R, sun_dir ), 0.0 );
         vec3  rsky = mix( vec3( 1.0, 0.62, 0.38 ), vec3( 0.3, 0.3, 0.55 ), smoothstep( 0.0, 0.35, R.y ) );
@@ -276,7 +276,7 @@ void main()
 
     // Spray haze drifting low over the water.
     float sp = smoothstep( 0.1, -0.1, rd.y )
-               * smoothstep( 0.35, 0.8, noise2( uv * vec2( 3.0, 10.0 ) + vec2( T * 0.05, 0.0 ) ) );
+               * smoothstep( 0.35, 0.8, valueNoise2( uv * vec2( 3.0, 10.0 ) + vec2( T * 0.05, 0.0 ) ) );
     col = mix( col, sun_c * 0.7, sp * 0.15 * haze );
     // Gulls: round specks wheeling slowly.
     for ( int k = 0; k < 6; ++k )

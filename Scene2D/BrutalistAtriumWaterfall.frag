@@ -100,7 +100,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -119,7 +119,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -219,13 +219,13 @@ void main()
             float strand = smoothstep( 0.22 + fwz, 0.22 - fwz, sw + 0.06 * sin( hang * 9.0 + sh * 20.0 ) );
             float len = ( 0.3 + 2.6 * plants * sh * sh )
                         * step( 0.45 - 0.35 * plants, hash21( vec2( si, fl_a * 7.0 + 3.0 ) ) );
-            float clump = 0.6 + 0.4 * noise2( vec2( sz * 2.0, hang * 6.0 ) );
+            float clump = 0.6 + 0.4 * valueNoise2( vec2( sz * 2.0, hang * 6.0 ) );
             float cov = strand * smoothstep( len, len - 0.25, hang ) * step( 0.0, hang ) * clump;
             if ( cov > 0.3 && tv < t_hit && fl_a < float( Nf ) + 0.5 && fl_a >= 1.0 )
             {
                 t_hit = tv;
                 mat = 5;
-                vine_shade = cov * ( 0.6 + 0.4 * noise2( V.zy * 6.0 ) );
+                vine_shade = cov * ( 0.6 + 0.4 * valueNoise2( V.zy * 6.0 ) );
             }
         }
     }
@@ -234,8 +234,8 @@ void main()
     // Light: the skylight above; up-facing surfaces bright, undersides dim.
     float h_light = 0.35 + 0.65 * smoothstep( 0.0, y_top, P.y );
     vec3  col;
-    float board = 0.9 + 0.1 * sin( P.y * 18.0 + noise2( P.xz * 2.0 ) * 2.0 ) * 0.5
-                  + 0.1 * noise2( P.zy * vec2( 3.0, 0.5 ) );
+    float board = 0.9 + 0.1 * sin( P.y * 18.0 + valueNoise2( P.xz * 2.0 ) * 2.0 ) * 0.5
+                  + 0.1 * valueNoise2( P.zy * vec2( 3.0, 0.5 ) );
     if ( mat == 1 )
         col = concrete * board * 0.55 * h_light;
     else if ( mat == 2 )
@@ -264,7 +264,7 @@ void main()
         col = concrete * 0.3;
         if ( pool > 0.5 )
         {
-            float rip = noise2( P.xz * vec2( 4.0, 2.0 ) + vec2( 0.0, -T * 0.6 ) );
+            float rip = valueNoise2( P.xz * vec2( 4.0, 2.0 ) + vec2( 0.0, -T * 0.6 ) );
             col = mix( vec3( 0.1, 0.14, 0.15 ), vec3( 0.8, 0.9, 1.0 ) * 0.7, 0.3 + 0.3 * rip );
         }
     }
@@ -281,8 +281,8 @@ void main()
         {
             // Streaks of water falling, the sheet torn into ropes and veils.
             float fall = P.y + T * 3.0;
-            float ropes = noise2( vec2( P.x * 14.0, fall * 0.4 ) ) * 0.6
-                          + noise2( vec2( P.x * 40.0, fall * 1.2 ) ) * 0.4;
+            float ropes = valueNoise2( vec2( P.x * 14.0, fall * 0.4 ) ) * 0.6
+                          + valueNoise2( vec2( P.x * 40.0, fall * 1.2 ) ) * 0.4;
             vec3  water = mix( vec3( 0.5, 0.62, 0.7 ), vec3( 1.0 ), smoothstep( 0.35, 0.85, ropes ) );
             water *= ( 0.8 + 0.5 * h_light ) * ( 0.9 + 0.5 * bass );
             col = mix( col, water, wf * ( 0.6 + 0.4 * ropes ) );

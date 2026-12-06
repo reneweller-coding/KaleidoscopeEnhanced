@@ -110,7 +110,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -173,7 +173,7 @@ void main()
     // The copper plate: warm metal with a hammered surface, the photo as
     // its patina.
     vec3 copper = mix( vec3( 0.62, 0.34, 0.2 ), imgPalette( hue * 0.159 + 0.06 ), 0.25 );
-    copper *= 0.75 + 0.4 * noise2( p * 22.0 );
+    copper *= 0.75 + 0.4 * valueNoise2( p * 22.0 );
     copper = mix( copper, copper * ( 0.6 + 0.9 * img( uv ) ), 0.35 );
     vec3 col = copper * lamp * 0.8;
 
@@ -203,7 +203,7 @@ void main()
     enamel *= 0.7 + 0.6 * e;
     // Unfired it is a matt powder; fired it is a glassy dome.
     float dome = 1.0 - smoothstep( 0.0, 0.55, toCentre );
-    vec3  powder = enamel * 0.75 * ( 0.85 + 0.25 * noise2( swirl * 90.0 ) );
+    vec3  powder = enamel * 0.75 * ( 0.85 + 0.25 * valueNoise2( swirl * 90.0 ) );
     vec3  glass = enamel * ( 0.6 + 0.7 * dome );
     // The glass catches a highlight up and to the left of each cell's centre.
     vec2 to_hi = ( p - centre / cells * 1.0 );

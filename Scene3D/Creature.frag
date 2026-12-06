@@ -78,7 +78,7 @@ float hash13( vec3 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise3( vec3 x )
+float valueNoise3( vec3 x )
 {
     vec3 i = floor( x ), f = fract( x );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -102,8 +102,8 @@ float noise3( vec3 x )
  **/
 float caustic( vec2 p, float t )
 {
-    float a = 1.0 - abs( noise3( vec3( p * 3.1, t * 0.25 ) ) * 2.0 - 1.0 );
-    float b = 1.0 - abs( noise3( vec3( p * 4.7 + 31.7, t * 0.19 ) ) * 2.0 - 1.0 );
+    float a = 1.0 - abs( valueNoise3( vec3( p * 3.1, t * 0.25 ) ) * 2.0 - 1.0 );
+    float b = 1.0 - abs( valueNoise3( vec3( p * 4.7 + 31.7, t * 0.19 ) ) * 2.0 - 1.0 );
     return pow( a * b, 3.5 );
 }
 
@@ -139,12 +139,12 @@ vec3 renderSky( vec3 dir )
 
         // God rays: bright where the sight line is near-vertical, broken up
         // by the same drifting field so they flicker like real shafts.
-        float shaft = pow( max( up, 0.0 ), 3.0 ) * ( 0.4 + 0.6 * noise3( vec3( s * 0.35, time * 0.08 ) ) );
+        float shaft = pow( max( up, 0.0 ), 3.0 ) * ( 0.4 + 0.6 * valueNoise3( vec3( s * 0.35, time * 0.08 ) ) );
         col += vec3( 0.30, 0.60, 0.60 ) * shaft * 0.55 * ( 0.7 + 0.6 * audioSwell );
     }
 
     // Marine snow, always sinking.
-    float snow = noise3( dir * 90.0 + vec3( 0.0, time * 0.09, 0.0 ) );
+    float snow = valueNoise3( dir * 90.0 + vec3( 0.0, time * 0.09, 0.0 ) );
     col += vec3( 0.5, 0.62, 0.6 ) * smoothstep( 0.80, 0.94, snow ) * 0.5;
     return col;
 }

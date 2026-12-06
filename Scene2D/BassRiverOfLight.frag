@@ -79,7 +79,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -98,7 +98,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -357,7 +357,7 @@ void main()
         float centre = swing * ( h.x - 0.3 ) * sin( 0.6 * z + run ) + 0.4 * sin( 0.25 * z + 0.7 * run );
         float d = abs( x - centre );
         float water = smoothstep( width, width * 0.6, d );
-        float streak = 0.6 + 0.4 * noise2( vec2( x * 8.0, z * 2.0 - 3.0 * run ) );
+        float streak = 0.6 + 0.4 * valueNoise2( vec2( x * 8.0, z * 2.0 - 3.0 * run ) );
         float fade = exp( -0.08 * z );
         col += famLight( fh, 0.4, 0.3 ) * water * streak * ( 0.3 + 0.9 * h.x ) * fade * glow;
         col += famLight( fh, 0.5, 0.6 ) * exp( -pow( ( d - width ) * resolution.y / z / 1.5, 2.0 ) ) * 0.4

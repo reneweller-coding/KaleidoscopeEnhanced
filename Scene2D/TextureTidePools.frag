@@ -71,7 +71,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -90,7 +90,7 @@ float fbm3( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 3; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -262,7 +262,7 @@ void main()
     rock += vec3( 1.0 ) * pow( max( dot( reflect( -L, n ), vec3( 0.0, 0.0, 1.0 ) ), 0.0 ), 20.0 )
             * ( 0.05 + 0.3 * swell ) * smoothstep( 0.08, 0.0, abs( depth ) ); // wet rim
     // Water: ripples refract the bottom.
-    vec2  rip = vec2( noise2( p * 12.0 + vec2( T, 0.0 ) ) - 0.5, noise2( p * 12.0 + vec2( 0.0, T ) + 5.0 ) - 0.5 )
+    vec2  rip = vec2( valueNoise2( p * 12.0 + vec2( T, 0.0 ) ) - 0.5, valueNoise2( p * 12.0 + vec2( 0.0, T ) + 5.0 ) - 0.5 )
                 * ( 0.004 + 0.012 * rough );
     vec3  bottom = imgK( uv + rip * ( 1.0 + depth * 8.0 ), 1.0 + depth * 4.0 );
     vec3  wc = mix( vec3( 0.3, 0.55, 0.45 ), vec3( 0.2, 0.75, 0.8 ), mode );

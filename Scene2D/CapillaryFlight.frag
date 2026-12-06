@@ -105,7 +105,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -153,8 +153,8 @@ void main()
     vec3  tissue = mix( vec3( 0.55, 0.12, 0.12 ), imgPalette( hue * 0.159 + 0.05 ), 0.4 );
     float fibres = 0.6
                    + 0.4
-                         * mix( noise2( vec2( a * 6.0, zw * 0.8 ) ),
-                                noise2( vec2( ( a - 6.2831853 ) * 6.0, zw * 0.8 ) ), seamW( a ) );
+                         * mix( valueNoise2( vec2( a * 6.0, zw * 0.8 ) ),
+                                valueNoise2( vec2( ( a - 6.2831853 ) * 6.0, zw * 0.8 ) ), seamW( a ) );
     vec2  uv = vec2( fract( a * 0.15915494 * 2.0 ), fract( zw * 0.06 ) );
     vec3  wall = tissue * fibres * ( 0.6 + 0.5 * img( uv ) );
     wall *= 1.0 + 0.6 * clamp( audioSubBass, 0.0, 1.0 );

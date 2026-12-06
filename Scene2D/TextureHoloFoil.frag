@@ -75,7 +75,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -170,7 +170,7 @@ float crumple( vec2 q )
     float h = 0.0, a = 0.5;
     for ( int k = 0; k < 3; ++k )
     {
-        h += a * ( 1.0 - abs( noise2( q + vec2( gT * 0.05 * float( k + 1 ), 0.0 ) ) * 2.0 - 1.0 ) );
+        h += a * ( 1.0 - abs( valueNoise2( q + vec2( gT * 0.05 * float( k + 1 ), 0.0 ) ) * 2.0 - 1.0 ) );
         q = mat2( 1.6, 1.2, -1.2, 1.6 ) * q + 3.1;
         a *= 0.5;
     }
@@ -190,7 +190,7 @@ void main()
     float e = 0.02;
     float h0 = crumple( q );
     vec2  grad = vec2( crumple( q + vec2( e, 0.0 ) ) - h0, crumple( q + vec2( 0.0, e ) ) - h0 ) / e;
-    grad += ( 0.1 + 0.3 * gRough ) * vec2( noise2( q * 5.0 ) - 0.5, noise2( q * 5.0 + 9.0 ) - 0.5 );
+    grad += ( 0.1 + 0.3 * gRough ) * vec2( valueNoise2( q * 5.0 ) - 0.5, valueNoise2( q * 5.0 + 9.0 ) - 0.5 );
     vec2 tilt = grad * ( 0.15 + 0.35 * clamp( crinkleP, 0.0, 1.0 ) );
     vec3 n = normalize( vec3( tilt, 1.0 ) );
     // The light wanders on a slow path.

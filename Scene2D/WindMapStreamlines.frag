@@ -71,7 +71,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -90,7 +90,7 @@ float fbm3( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 3; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -229,7 +229,7 @@ vec2 wind( vec2 uv )
     vec2 g = texGrad( uv, 7.0 ) + 0.5 * texGrad( uv, 5.5 );
     vec2 v = vec2( -g.y, g.x ) * 0.03;
     v += gRough * 0.4
-         * ( vec2( noise2( uv * 20.0 + sceneTime * 0.2 ), noise2( uv * 20.0 + 7.0 - sceneTime * 0.2 ) ) - 0.5 );
+         * ( vec2( valueNoise2( uv * 20.0 + sceneTime * 0.2 ), valueNoise2( uv * 20.0 + 7.0 - sceneTime * 0.2 ) ) - 0.5 );
     return v;
 }
 
@@ -255,7 +255,7 @@ void main()
         vec2  va = wind( a ), vb = wind( b );
         a += normalize( va + 1e-5 ) * len;
         b -= normalize( vb + 1e-5 ) * len; // (unit steps: lines follow the direction only)
-        float na = noise2( a * 700.0 ), nb = noise2( b * 700.0 );
+        float na = valueNoise2( a * 700.0 ), nb = valueNoise2( b * 700.0 );
         na = na * na * na;
         nb = nb * nb * nb;
         float wa = 0.5 + 0.5 * sin( flow - fi * 0.45 );

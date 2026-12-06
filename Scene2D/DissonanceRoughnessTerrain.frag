@@ -71,7 +71,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -172,7 +172,7 @@ float land( vec2 x )
     float h = 0.0, a = 0.5, f = 0.6;
     for ( int o = 0; o < 6; ++o )
     {
-        float n = noise2( x * f + float( o ) * 7.3 );
+        float n = valueNoise2( x * f + float( o ) * 7.3 );
         float ridged = 1.0 - abs( 2.0 * n - 1.0 );
         float w = o < 2 ? 1.0 : gRough * ( 1.2 - 0.1 * float( o ) );
         h += a * w * mix( n, ridged * ridged, gRough );

@@ -98,7 +98,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -241,7 +241,7 @@ vec3 sunThrough( vec3 P )
     if ( m <= 0.0 )
         return vec3( 0.0 );
     int  fam = 2 + int( mod( bay, 2.0 ) );
-    vec3 c = famCol( fam ) * ( 0.8 + 0.3 * noise2( q * 3.0 + bay ) );
+    vec3 c = famCol( fam ) * ( 0.8 + 0.3 * valueNoise2( q * 3.0 + bay ) );
     return c * m * ( 0.35 + 1.4 * gE[fam] );
 }
 
@@ -357,7 +357,7 @@ void main()
     {
         // The floor: polished stone, pools of coloured light where the
         // shafts land.
-        float tile = 0.9 + 0.1 * noise2( P.xz * 3.0 );
+        float tile = 0.9 + 0.1 * valueNoise2( P.xz * 3.0 );
         col = stone * amb * tile + stone * sunThrough( P ) * 1.5 * tile;
     }
     col *= exp( -t_hit * 0.02 );
@@ -423,7 +423,7 @@ void main()
     {
         float t = t_end * ( float( i ) + jit ) / float( NS );
         vec3  S = rd * t;
-        float dens = 0.6 + 0.4 * noise2( S.xz * 0.8 + vec2( T * 0.03, S.y * 0.5 ) );
+        float dens = 0.6 + 0.4 * valueNoise2( S.xz * 0.8 + vec2( T * 0.03, S.y * 0.5 ) );
         shaft += sunThrough( S ) * dens;
     }
     shaft *= t_end / float( NS ) * 0.07 * ( 0.6 + 0.8 * swell );

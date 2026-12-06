@@ -97,7 +97,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -116,7 +116,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -514,7 +514,7 @@ vec3 engLook( ivec4 k, ivec4 kv, vec2 p, float t, float N, float wt, float wob )
         cover = engLine( a, clamp( wd
                                        * ( lv( kv.x, 3.0, 0.5, 1.1 )
                                            + lv( kv.x, 4.0, 0.3, 0.7 ) * wob
-                                                 * noise2( vec2( b * lv( kv.x, 5.0, 0.4, 1.0 ), floor( a ) ) ) * 2.0 ),
+                                                 * valueNoise2( vec2( b * lv( kv.x, 5.0, 0.4, 1.0 ), floor( a ) ) ) * 2.0 ),
                                    0.0, 0.5 ) );
     else if ( k.x == 3 )
         cover = engLine(

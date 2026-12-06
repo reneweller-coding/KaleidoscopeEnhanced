@@ -175,7 +175,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p );
     vec2 f = fract( p );
@@ -197,7 +197,7 @@ float fbm2( vec2 p )
     float a = 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        s += a * noise2( p );
+        s += a * valueNoise2( p );
         p = p * 2.03 + vec2( 11.7, 5.3 );
         a *= 0.5;
     }
@@ -315,7 +315,7 @@ vec4 trans( vec2 p, float d )
     vec2  dir = vec2( cos( ang ), sin( ang ) );
     float s = dot( p - 0.5, dir ) * 0.7 + 0.5;
     float n1 = fbm2( p * vec2( resolution.x / resolution.y, 1.0 ) * 6.0 + 2.0 ) - 0.5;
-    float n2 = noise2( p * resolution * 0.35 ) - 0.5;
+    float n2 = valueNoise2( p * resolution * 0.35 ) - 0.5;
     float f = clamp( s + 0.16 * gKA * n1 + 0.02 * n2, 0.0, 1.0 );
     float t = d * 1.3 - 0.15;
     float u = f - t;
@@ -323,7 +323,7 @@ vec4 trans( vec2 p, float d )
     float band = ( 1.0 - smoothstep( 0.0, 0.035 * gKB, u ) ) * ( 1.0 - w ) * smoothstep( -0.002, 0.0, u + 0.01 );
     float shadow = ( 1.0 - smoothstep( 0.0, 0.07, -u ) ) * w * 0.35 * trMid( d ) * 2.0;
     vec4  c = mix( a, b, w );
-    vec3  paper = vec3( 0.93, 0.91, 0.86 ) * ( 0.9 + 0.2 * noise2( p * resolution * 0.6 ) );
+    vec3  paper = vec3( 0.93, 0.91, 0.86 ) * ( 0.9 + 0.2 * valueNoise2( p * resolution * 0.6 ) );
     c.rgb = mix( c.rgb, paper, clamp( band * 1.2, 0.0, 0.9 ) );
     c.rgb *= 1.0 - shadow;
     return c;

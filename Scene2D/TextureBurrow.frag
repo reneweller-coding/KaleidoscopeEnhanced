@@ -71,7 +71,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -90,7 +90,7 @@ float fbm3( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 3; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -244,8 +244,8 @@ void main()
     float wet = pow( rib, 12.0 )
                 * ( 0.3
                     + 0.7
-                          * mix( noise2( vec2( a * 6.0, wz * 3.0 ) ),
-                                 noise2( vec2( ( a - 6.2831853 ) * 6.0, wz * 3.0 ) ), seamW( a ) ) );
+                          * mix( valueNoise2( vec2( a * 6.0, wz * 3.0 ) ),
+                                 valueNoise2( vec2( ( a - 6.2831853 ) * 6.0, wz * 3.0 ) ), seamW( a ) ) );
     col += mix( flesh, vec3( 1.0 ), 0.6 ) * wet * lamp * ( 0.25 + 0.8 * bass );
     // Darkness in the depth, a faint glow where the passage continues.
     vec3 gc = glowColour( imgLod( vec2( 0.5 ), 6.0 ), vec2( travel * 0.03, 0.0 ), hueP * 0.159 );

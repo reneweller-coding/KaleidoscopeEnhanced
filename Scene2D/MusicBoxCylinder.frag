@@ -107,7 +107,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -132,7 +132,7 @@ void main()
     // The bedplate: brass with the photo as its engraving, and the lid's
     // mirror behind everything.
     vec3 plate = img( uv * 0.9 + 0.05 ) * mix( vec3( 0.55, 0.42, 0.2 ), imgPalette( hue * 0.159 + 0.1 ), 0.3 );
-    plate *= 0.65 + 0.45 * noise2( p * 26.0 );
+    plate *= 0.65 + 0.45 * valueNoise2( p * 26.0 );
     plate += vec3( 1.0, 0.9, 0.7 ) * smoothstep( 0.5, 0.0, abs( p.y - p.x * 0.4 - 0.3 ) ) * 0.1 * lamp;
     vec3 col = plate * lamp * 0.85;
     // The lid above with its mirror.

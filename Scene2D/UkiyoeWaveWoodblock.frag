@@ -96,7 +96,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -121,7 +121,7 @@ void main()
     vec3  ink = vec3( 0.1, 0.09, 0.1 );
 
     // The paper: cream with the photo as a faint grain and the sky field.
-    vec3 paper = cream * ( 0.92 + 0.08 * noise2( p * 200.0 ) );
+    vec3 paper = cream * ( 0.92 + 0.08 * valueNoise2( p * 200.0 ) );
     vec3 sky_field = mix( paper, img( gl_FragCoord.xy / resolution ) * cream * 1.1, 0.35 );
     vec3 col = mix( sky_field, paper, smoothstep( 0.1, 0.5, p.y ) );
     // The far mountain under the wave: a small cone with a snow cap.

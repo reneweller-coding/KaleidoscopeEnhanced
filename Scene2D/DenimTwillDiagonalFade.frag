@@ -60,7 +60,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -79,7 +79,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -162,10 +162,10 @@ void main()
     float fold2 = 1.0 - abs( fbm( p * 8.0 + vec2( 4.0, -t ) ) - 0.5 ) * 2.0;
     float fade = clamp( pow( fold, 5.0 ) * 0.9 + pow( fold2, 6.0 ) * 0.4 + 0.3 * ( luma( c ) - 0.4 ), 0.0, 1.0 )
                  * ( 0.4 + 0.8 * clamp( audioSwell, 0.0, 1.0 ) );
-    vec3  indigo = vec3( 0.1, 0.18, 0.4 ) * ( 0.8 + 0.4 * noise2( fc / px * 0.8 ) );
+    vec3  indigo = vec3( 0.1, 0.18, 0.4 ) * ( 0.8 + 0.4 * valueNoise2( fc / px * 0.8 ) );
     vec3  white = vec3( 0.88, 0.9, 0.92 );
     vec3  warp = mix( indigo, white, fade * 0.9 );
-    vec3  weft = mix( white * 0.9, white, 0.3 ) * ( 0.85 + 0.2 * noise2( fc / px * 1.3 + 3.0 ) );
+    vec3  weft = mix( white * 0.9, white, 0.3 ) * ( 0.85 + 0.2 * valueNoise2( fc / px * 1.3 + 3.0 ) );
     vec3  col = ( tw > 0.5 ? warp : weft ) * thr;
     col = mix( col, col * ( 0.7 + 0.5 * c ), 0.35 );
     finish( col * 1.2 );

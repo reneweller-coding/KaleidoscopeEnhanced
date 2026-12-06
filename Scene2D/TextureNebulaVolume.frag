@@ -87,7 +87,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -106,7 +106,7 @@ float fbm3( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 3; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -255,7 +255,7 @@ void main()
         float avg = luma( imgLod( q, 7.0 ) );
         float g0 = fbm3( q * 1.5 + li ) * 0.7 + ( lum - avg ) * 1.8 + 0.15;
         // Only islands of gas per layer, so dark space shows between the veils.
-        float island = smoothstep( 0.3, 0.62, noise2( q * 0.35 + li * 1.7 ) );
+        float island = smoothstep( 0.3, 0.62, valueNoise2( q * 0.35 + li * 1.7 ) );
         float gas = smoothstep( 0.45, 0.9, g0 ) * island * ( 0.35 + 0.65 * clamp( densityP, 0.0, 1.0 ) );
         lum = clamp( 0.5 + ( lum - avg ) * 1.5, 0.0, 1.0 );
         // Fade in from the depth, out as it passes the camera.

@@ -78,7 +78,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -385,7 +385,7 @@ vec4 stateStep()
     float food = luma( imgLod( cc / stateRes, 3.0 ) );
     if ( stateFrame < 0.5 )
     {
-        float n = noise2( cc * 0.15 );
+        float n = valueNoise2( cc * 0.15 );
         return vec4( hash21( floor( cc / 14.0 ) ) > 0.55 ? smoothstep( 0.35, 0.7, n ) : 0.0, 0.0, food, 1.0 );
     }
     float R = kernelR();

@@ -101,7 +101,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -120,7 +120,7 @@ float fbm3( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 3; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -212,12 +212,12 @@ void main()
         vec3  n = normalize( vec3( terrain( P.xz - vec2( e, 0.0 ) ) - terrain( P.xz + vec2( e, 0.0 ) ), 2.0 * e,
                                    terrain( P.xz - vec2( 0.0, e ) ) - terrain( P.xz + vec2( 0.0, e ) ) ) );
         // Sandstone strata: bands by height, red to cream.
-        float strata = P.y * 0.8 + 1.5 * noise2( P.xz * 0.05 );
+        float strata = P.y * 0.8 + 1.5 * valueNoise2( P.xz * 0.05 );
         vec3  rock = mix( vec3( 0.6, 0.24, 0.12 ), vec3( 0.88, 0.55, 0.32 ),
                           smoothstep( -0.6, 0.6, sin( strata * 1.3 ) ) );
         rock = mix( rock, vec3( 0.85, 0.72, 0.55 ), smoothstep( 0.7, 1.0, sin( strata * 0.37 ) ) * 0.5 );
         rock = mix( rock, rock * imgPalette( 0.05 + hueP * 0.159 ) * 1.6, 0.08 );
-        rock *= 0.85 + 0.15 * noise2( P.xz * 1.5 + P.y );
+        rock *= 0.85 + 0.15 * valueNoise2( P.xz * 1.5 + P.y );
         // Soft shadow toward the sun.
         float sh = 1.0, st = 1.5;
         for ( int k = 0; k < 24; ++k )

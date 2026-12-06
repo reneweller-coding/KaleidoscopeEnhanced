@@ -71,7 +71,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -90,7 +90,7 @@ float fbm3( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 3; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -171,13 +171,13 @@ void main()
     vec2  q = p * ws;
     float e = 0.01;
     float h0 = fbm3( q + vec2( T * 0.3, T * 0.2 ) ) + 0.5 * fbm3( q * 2.3 - vec2( T * 0.4, -T * 0.25 ) )
-               + rough * 0.2 * noise2( q * 9.0 + T );
+               + rough * 0.2 * valueNoise2( q * 9.0 + T );
     float hx = fbm3( q + vec2( e, 0.0 ) + vec2( T * 0.3, T * 0.2 ) )
                + 0.5 * fbm3( ( q + vec2( e, 0.0 ) ) * 2.3 - vec2( T * 0.4, -T * 0.25 ) )
-               + rough * 0.2 * noise2( ( q + vec2( e, 0.0 ) ) * 9.0 + T );
+               + rough * 0.2 * valueNoise2( ( q + vec2( e, 0.0 ) ) * 9.0 + T );
     float hy = fbm3( q + vec2( 0.0, e ) + vec2( T * 0.3, T * 0.2 ) )
                + 0.5 * fbm3( ( q + vec2( 0.0, e ) ) * 2.3 - vec2( T * 0.4, -T * 0.25 ) )
-               + rough * 0.2 * noise2( ( q + vec2( 0.0, e ) ) * 9.0 + T );
+               + rough * 0.2 * valueNoise2( ( q + vec2( 0.0, e ) ) * 9.0 + T );
     vec2  slope = vec2( hx - h0, hy - h0 ) / e * ( 0.03 + 0.05 * clamp( audioSpread, 0.0, 1.0 ) );
     // View angle from vertical: the screen radius maps to the angle.
     float W = ( 0.3 + 0.15 * clamp( windowP, 0.0, 1.0 ) ) * ( 1.0 + 0.1 * swell ); // window radius on screen

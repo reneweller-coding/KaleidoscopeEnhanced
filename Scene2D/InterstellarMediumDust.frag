@@ -96,7 +96,7 @@ float hash13( vec3 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise3( vec3 x )
+float valueNoise3( vec3 x )
 {
     vec3 i = floor( x ), f = fract( x );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -120,7 +120,7 @@ float fbm( vec3 p )
               * mat3( 1.0, 0.0, 0.0, 0.0, 0.8, 0.6, 0.0, -0.6, 0.8 );
     for ( int i = 0; i < 4; ++i )
     {
-        v += a * noise3( p );
+        v += a * valueNoise3( p );
         p = R * p * 2.05 + 3.7;
         a *= 0.5;
     }
@@ -138,8 +138,8 @@ float fbm( vec3 p )
  **/
 float density( vec3 q, float t, float base )
 {
-    vec3  warp = vec3( noise3( q * 0.35 + vec3( t * 0.11, 0.0, 0.0 ) ), noise3( q * 0.35 + vec3( 0.0, t * 0.09, 7.0 ) ),
-                       noise3( q * 0.35 + vec3( 3.0, 0.0, t * 0.07 ) ) )
+    vec3  warp = vec3( valueNoise3( q * 0.35 + vec3( t * 0.11, 0.0, 0.0 ) ), valueNoise3( q * 0.35 + vec3( 0.0, t * 0.09, 7.0 ) ),
+                       valueNoise3( q * 0.35 + vec3( 3.0, 0.0, t * 0.07 ) ) )
                  - 0.5;
     vec3  qq = q + warp * 2.2 + vec3( t * 0.15, 0.0, 0.0 );
     float d = fbm( qq * 0.55 );

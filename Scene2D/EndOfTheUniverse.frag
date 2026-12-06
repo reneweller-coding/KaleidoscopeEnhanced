@@ -125,7 +125,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -207,7 +207,7 @@ void main()
     // Einstein ring: a faint glow where the lensing piles light up.
     col += emberColor * 0.08 * exp( -pow( ( r - theta_e ) / 0.02, 2.0 ) ) * gp;
     // The dim cosmic haze, lensed with the rest.
-    col += vec3( 0.05, 0.02, 0.05 ) * smoothstep( 0.2, 0.9, noise2( src * 2.0 + drift * 5.0 ) );
+    col += vec3( 0.05, 0.02, 0.05 ) * smoothstep( 0.2, 0.9, valueNoise2( src * 2.0 + drift * 5.0 ) );
 
     // The disk: thin, seen nearly edge-on, turning slowly; streaks of embers
     // along the orbit, the approaching side (left) brighter and hotter.

@@ -95,7 +95,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -121,7 +121,7 @@ void main()
     vec3 col = img( uv ) * mix( vec3( 0.14 ), imgPalette( hue * 0.159 + 0.62 ) * 0.3, 0.5 );
     col *= 0.4 + 0.35 * haze;
     // Haze body: a soft drifting fog that the beams will light.
-    float fog = 0.55 + 0.45 * noise2( p * 2.6 + vec2( clock * 0.2, clock * 0.06 ) );
+    float fog = 0.55 + 0.45 * valueNoise2( p * 2.6 + vec2( clock * 0.2, clock * 0.06 ) );
     // The hand: crosses the row steadily, a round palm with three fingers.
     float hand_x = ( 0.5 + 0.42 * sin( clock * 0.33 ) ) * aspect - aspect * 0.5;
     float hand_y = -0.02 + 0.05 * sin( clock * 0.7 );

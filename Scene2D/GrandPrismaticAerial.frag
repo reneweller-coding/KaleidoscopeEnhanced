@@ -97,7 +97,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -116,7 +116,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -165,8 +165,8 @@ void main()
                          seamW( ang ) )
                         * 0.7
                     + 0.3
-                          * mix( noise2( vec2( ang * 60.0, r * 10.0 ) ),
-                                 noise2( vec2( ( ang - 6.2831853 ) * 60.0, r * 10.0 ) ), seamW( ang ) );
+                          * mix( valueNoise2( vec2( ang * 60.0, r * 10.0 ) ),
+                                 valueNoise2( vec2( ( ang - 6.2831853 ) * 60.0, r * 10.0 ) ), seamW( ang ) );
     float reach = rr - 0.06 * fingers * smoothstep( 0.2, 0.34, rr );
 
     // The bands, from the deep blue centre outward.
@@ -186,19 +186,19 @@ void main()
     col = mix( col, rust, smoothstep( 0.29, 0.33, s ) );
     // The microbe mats dissolve into the white crust in streaks.
     float mat = smoothstep( 0.42, 0.3, s + 0.08 * ( fingers - 0.5 ) );
-    col = mix( sinter * ( 0.93 + 0.07 * noise2( p * 200.0 ) ) * ( 0.95 + 0.08 * fbm( p * 6.0 ) ), col, mat );
+    col = mix( sinter * ( 0.93 + 0.07 * valueNoise2( p * 200.0 ) ) * ( 0.95 + 0.08 * fbm( p * 6.0 ) ), col, mat );
     // Orange runoff channels trailing away over the crust.
     float run = smoothstep( 0.62, 0.72,
                             mix( fbm( vec2( ang * 5.0 + 3.0, r * 1.5 ) ),
                                  fbm( vec2( ( ang - 6.2831853 ) * 5.0 + 3.0, r * 1.5 ) ), seamW( ang ) )
                                 + 0.1
-                                      * ( mix( noise2( vec2( ang * 80.0, r * 6.0 ) ),
-                                               noise2( vec2( ( ang - 6.2831853 ) * 80.0, r * 6.0 ) ), seamW( ang ) )
+                                      * ( mix( valueNoise2( vec2( ang * 80.0, r * 6.0 ) ),
+                                               valueNoise2( vec2( ( ang - 6.2831853 ) * 80.0, r * 6.0 ) ), seamW( ang ) )
                                           - 0.5 ) )
                 * smoothstep( 0.3, 0.5, s ) * smoothstep( 1.2, 0.5, s );
     col = mix( col, mix( orng, rust, 0.5 ), run * 0.6 );
     // Terraces: faint ridges on the crust.
-    col *= 1.0 - 0.05 * ( 1.0 - mat ) * smoothstep( 0.55, 0.75, noise2( p * 90.0 ) );
+    col *= 1.0 - 0.05 * ( 1.0 - mat ) * smoothstep( 0.55, 0.75, valueNoise2( p * 90.0 ) );
     col = mix( col, col * imgPalette( 0.1 + hueP * 0.159 ) * 1.5, 0.08 );
 
     // The pool's water: depth gradient and the sun's glitter on ripples.

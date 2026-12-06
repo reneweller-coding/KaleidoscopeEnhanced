@@ -186,7 +186,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p );
     vec2 f = fract( p );
@@ -208,7 +208,7 @@ float fbm2( vec2 p )
     float a = 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        s += a * noise2( p );
+        s += a * valueNoise2( p );
         p = p * 2.03 + vec2( 11.7, 5.3 );
         a *= 0.5;
     }

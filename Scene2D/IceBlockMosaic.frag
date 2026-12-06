@@ -71,7 +71,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -146,7 +146,7 @@ void main()
     vec2  g = floor( f * 4.0 + 0.5 );
     vec2  sub = hash22( cell * 7.0 + g );
     vec2  crack = ( sub - 0.5 ) * 0.09 * ( 1.0 - melt );
-    vec2  bub = vec2( noise2( f * 9.0 + cell * 3.0 ), noise2( f * 9.0 + cell * 3.0 + 5.0 ) ) - 0.5;
+    vec2  bub = vec2( valueNoise2( f * 9.0 + cell * 3.0 ), valueNoise2( f * 9.0 + cell * 3.0 + 5.0 ) ) - 0.5;
     vec3  col = imgLod( uv + crack + bub * 0.05, 0.5 + 1.5 * melt );
     float ca = smoothstep( 0.02, 0.0, abs( fract( f.x * 4.0 + sub.x ) - 0.5 ) - 0.48 ) * ( 1.0 - melt );
     col = col * ( 0.85 + 0.25 * ( 1.0 - melt ) ) + 0.12 * ca;

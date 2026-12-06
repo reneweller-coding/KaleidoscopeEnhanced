@@ -75,7 +75,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -166,7 +166,7 @@ void main()
         float fk = float( k );
         float a = 6.2831853 * fk / 5.0;
         vec2  dir = vec2( cos( a ), sin( a ) );
-        float amp = 0.10 * ( 0.4 + 0.9 * noise2( gi * 0.35 + fk * 3.1 ) );
+        float amp = 0.10 * ( 0.4 + 0.9 * valueNoise2( gi * 0.35 + fk * 3.1 ) );
         vec2  cand = clamp( uv + dir * amp * ( 1.0 - settled ), 0.0, 1.0 );
         float w = 1.0 / ( 1.0 + fk );
         sup += textureLod( tex1, cand, 0.0 ).rgb * w;

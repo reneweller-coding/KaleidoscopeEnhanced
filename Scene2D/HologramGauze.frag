@@ -99,7 +99,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -147,7 +147,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -247,7 +247,7 @@ void main()
     if ( p.y < Stagey )
     {
         vec2 mq = vec2( p.x, 2.0 * Stagey - p.y );
-        mq.x += 0.004 * ( noise2( p * vec2( 30.0, 120.0 ) ) - 0.5 );
+        mq.x += 0.004 * ( valueNoise2( p * vec2( 30.0, 120.0 ) ) - 0.5 );
         vec4  gr = ghost( mq );
         float f = exp( -( Stagey - p.y ) * 7.0 );
         col += gr.rgb * gr.a * 0.3 * f * bright;
@@ -270,7 +270,7 @@ void main()
     float halo = exp( -max( length( ( p - Hc ) / ( Hs * vec2( 1.1, 1.2 ) ) ) - 0.7, 0.0 ) * 5.0 );
     col += vec3( 0.35, 0.55, 0.9 ) * halo * 0.08 * bright;
     // The gauze itself shows only faintly where the light touches it.
-    col += vec3( 0.5, 0.6, 0.7 ) * 0.015 * ( 0.5 + 0.5 * sin( p.x * 90.0 + 2.0 * noise2( p * 5.0 ) ) ) * halo * bright;
+    col += vec3( 0.5, 0.6, 0.7 ) * 0.015 * ( 0.5 + 0.5 * sin( p.x * 90.0 + 2.0 * valueNoise2( p * 5.0 ) ) ) * halo * bright;
 
     // Heavy red curtains framing the stage opening, their folds catching the glow.
     {

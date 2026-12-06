@@ -65,7 +65,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -84,7 +84,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -279,8 +279,8 @@ void main()
                   * ( p - 0.3 * vec2( sin( run * ( 0.7 + 0.2 * fk ) + fk ), cos( run * 0.5 + 2.0 * fk ) ) );
         float sd = stencil( q, mod( fk, 4.0 ) );
         float over = 0.02 + 0.02 * fbm( 9.0 * p + fk ); // the feathered overspray
-        float mask = smoothstep( -over, over, sd + 0.01 * ( noise2( p * 40.0 + fk ) - 0.5 ) );
-        float speck = smoothstep( 0.35, 0.65, noise2( p * grain + 17.0 * fk ) );
+        float mask = smoothstep( -over, over, sd + 0.01 * ( valueNoise2( p * 40.0 + fk ) - 0.5 ) );
+        float speck = smoothstep( 0.35, 0.65, valueNoise2( p * grain + 17.0 * fk ) );
         float v = 0.5 - 0.5 * cos( 6.2831853 * ( audioPhrasePos + fk / N ) );
         vec3  paint = famCol( fh, 0.2 + 0.6 * fk / max( N - 1.0, 1.0 ) ) * ( 0.55 + 0.45 * speck );
         col = mix( col, paint, mask * v * 0.75 * dens * ( 0.7 + 0.3 * speck ) );

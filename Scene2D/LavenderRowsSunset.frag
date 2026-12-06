@@ -95,7 +95,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -114,7 +114,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -156,7 +156,7 @@ void main()
     if ( p.y > hz && p.y < hz + 0.08 )
     {
         vec2  tq = p - vec2( -0.42, hz );
-        float crown = length( ( tq - vec2( 0.0, 0.035 ) ) * vec2( 1.0, 1.3 ) ) - 0.028 - 0.004 * noise2( tq * 200.0 );
+        float crown = length( ( tq - vec2( 0.0, 0.035 ) ) * vec2( 1.0, 1.3 ) ) - 0.028 - 0.004 * valueNoise2( tq * 200.0 );
         float trunk = max( abs( tq.x ) - 0.002, tq.y - 0.02 );
         vec2  hq = p - vec2( 0.36, hz );
         float house = max( abs( hq.x ) - 0.035, hq.y - 0.018 - 0.01 * ( 1.0 - abs( hq.x ) / 0.035 ) );
@@ -182,19 +182,19 @@ void main()
         float bwid = 0.34 * ( 0.72 + 0.28 * sqrt( max( 1.0 - bf * bf, 0.0 ) ) );
         float fwz = fwidth( bz );
         bwid = mix( bwid, 0.3, smoothstep( 0.15, 0.5, fwz ) ); // far away the bushes merge
-        float bush = smoothstep( bwid + fw, bwid - fw, abs( rf ) + 0.04 * ( noise2( vec2( z * 3.0, ri ) ) - 0.5 ) );
-        vec3  purple = mix( vec3( 0.42, 0.26, 0.72 ), vec3( 0.62, 0.45, 0.92 ), noise2( vec2( xw * 6.0, z * 5.0 ) ) );
+        float bush = smoothstep( bwid + fw, bwid - fw, abs( rf ) + 0.04 * ( valueNoise2( vec2( z * 3.0, ri ) ) - 0.5 ) );
+        vec3  purple = mix( vec3( 0.42, 0.26, 0.72 ), vec3( 0.62, 0.45, 0.92 ), valueNoise2( vec2( xw * 6.0, z * 5.0 ) ) );
         purple = mix( purple, imgPalette( 0.75 + hueP * 0.159 ) * vec3( 0.8, 0.6, 1.0 ), 0.1 );
         vec3 earth = vec3( 0.65, 0.5, 0.36 );
         // Backlight: the sun ahead -- the furrows glow, the bushes are in
         // their own shade with gold rims along their tops.
         float toward = exp( -abs( p.x - sun.x ) * 1.6 );
         vec3  light_c = vec3( 1.0, 0.72, 0.4 ) * ( 0.5 + 0.5 * toward ) * ( 0.8 + 0.4 * swell );
-        vec3  furrow = earth * ( 0.45 + 0.6 * toward ) * ( 0.85 + 0.15 * noise2( vec2( xw * 12.0, z * 8.0 ) ) );
+        vec3  furrow = earth * ( 0.45 + 0.6 * toward ) * ( 0.85 + 0.15 * valueNoise2( vec2( xw * 12.0, z * 8.0 ) ) );
         float mound = sqrt( max( 1.0 - pow( abs( rf ) / bwid, 2.0 ), 0.0 ) );
         vec3  bush_c = purple * ( 0.35 + 0.35 * mound ) * ( 0.7 + 0.3 * toward );
         // Flower spikes: fine vertical texture close by, blending with distance.
-        float spikes = noise2( vec2( xw * 40.0, p.y * 300.0 ) );
+        float spikes = valueNoise2( vec2( xw * 40.0, p.y * 300.0 ) );
         float near = smoothstep( 12.0, 3.0, z );
         bush_c *= 1.0 - 0.3 * near * smoothstep( 0.4, 0.8, spikes );
         // The gold rim along the top edges of each row.

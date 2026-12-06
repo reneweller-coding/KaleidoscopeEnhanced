@@ -108,7 +108,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -132,7 +132,7 @@ void main()
     // Night: a deep blue sky, the far bank's dark trees.
     float hz = -0.05;
     vec3  col = mix( vec3( 0.03, 0.04, 0.09 ), vec3( 0.01, 0.015, 0.04 ), smoothstep( hz, 0.5, p.y ) );
-    float bank = hz + 0.03 + 0.02 * noise2( vec2( p.x * 8.0, 1.0 ) );
+    float bank = hz + 0.03 + 0.02 * valueNoise2( vec2( p.x * 8.0, 1.0 ) );
     if ( p.y < bank && p.y > hz )
         col = vec3( 0.01, 0.015, 0.02 );
 
@@ -193,7 +193,7 @@ void main()
         float streak = exp(
             -pow( ( p.x - lamp.x - 0.012 * sin( p.y * 90.0 + T * 2.0 + fk ) ) / ( 0.014 * s + 0.004 ), 2.0 ) );
         river += lamp_c * streak * exp( -( hz - p.y ) * 3.0 )
-                 * ( 0.25 + 0.3 * noise2( vec2( p.x * 40.0, p.y * 200.0 - T * 2.0 ) ) ) * I;
+                 * ( 0.25 + 0.3 * valueNoise2( vec2( p.x * 40.0, p.y * 200.0 - T * 2.0 ) ) ) * I;
     }
     // The river below the far bank, where the parapet does not hide it.
     if ( p.y < hz && !on_bridge )
@@ -203,7 +203,7 @@ void main()
     // The parapet: dark stone, its top edge catching the lamplight.
     if ( on_bridge )
     {
-        float stone = 0.8 + 0.2 * noise2( vec2( p.x * 30.0, p.y * 60.0 ) );
+        float stone = 0.8 + 0.2 * valueNoise2( vec2( p.x * 30.0, p.y * 60.0 ) );
         col = vec3( 0.03, 0.025, 0.022 ) * stone;
         col += lamp_c * 0.18 * smoothstep( 0.012, 0.0, par_top - p.y ) * ( 0.7 + 0.4 * bass );
     }

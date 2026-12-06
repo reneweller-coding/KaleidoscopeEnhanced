@@ -62,7 +62,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -81,7 +81,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -305,11 +305,11 @@ void main()
             {
                 float fj = float( j );
                 float ang = fan * ( fj / 6.0 - 0.5 ) * 2.2;
-                float nz = noise2( vec2( run * 0.7 + 13.0 * hi, fj * 3.1 ) );
+                float nz = valueNoise2( vec2( run * 0.7 + 13.0 * hi, fj * 3.1 ) );
                 vec2  dir = vec2( sin( ang ), cos( ang ) ), perp = vec2( cos( ang ), -sin( ang ) );
                 float len = L * ( 0.55 + 0.6 * nz );
                 float s = clamp( dot( rel, dir ) / len, 0.0, 1.0 );
-                float bend = 0.3 * ( noise2( vec2( run * 0.5 + 7.0 * hi, fj * 5.7 + 2.0 ) ) - 0.5 ) * len;
+                float bend = 0.3 * ( valueNoise2( vec2( run * 0.5 + 7.0 * hi, fj * 5.7 + 2.0 ) ) - 0.5 ) * len;
                 float d = abs( dot( rel, perp ) - bend * s * s );
                 float w = 0.002 * sc * ( 1.0 + 2.0 * s );
                 float g = exp( -pow( d / w, 2.0 ) ) * pow( 1.0 - s, 1.5 ) * step( 0.0, dot( rel, dir ) );

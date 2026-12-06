@@ -106,7 +106,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * f * ( f * ( f * 6.0 - 15.0 ) + 10.0 );
@@ -155,7 +155,7 @@ float terrain( vec2 w, int oct )
     {
         if ( i >= oct )
             break;
-        float n = 1.0 - abs( 2.0 * noise2( q ) - 1.0 );
+        float n = 1.0 - abs( 2.0 * valueNoise2( q ) - 1.0 );
         h += a * n * n;
         q = mat2( 1.6, 1.2, -1.2, 1.6 ) * q + 1.3;
         a *= 0.5;
@@ -261,7 +261,7 @@ void main()
         float fog = 1.0 - exp( -t * 0.018 );
         c = mix( c, vec3( 0.1, 0.14, 0.25 ), fog );
         float mist = smoothstep( 4.0, 2.3, p.y )
-                     * smoothstep( 0.4, 0.8, noise2( p.xz * 0.15 + vec2( T * 0.02, 0.0 ) ) );
+                     * smoothstep( 0.4, 0.8, valueNoise2( p.xz * 0.15 + vec2( T * 0.02, 0.0 ) ) );
         c = mix( c, moon_c * 0.35, mist * 0.6 );
         col = c;
     }

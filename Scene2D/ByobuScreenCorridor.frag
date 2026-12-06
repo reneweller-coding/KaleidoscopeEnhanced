@@ -66,7 +66,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -319,7 +319,7 @@ void main()
         float z_m = W * F / max( abs( p.x ), 1e-4 );
         float y_m = -( p.y * z_m / F - Floor );
         vec3 mirror = y_m > 0.0 && y_m < 1.6 ? screens( z_m + walk, y_m, sign( p.x ), P, open, 0.01, fh ) : vec3( 0.0 );
-        float grain = 0.8 + 0.2 * noise2( vec2( x * 20.0, ( z_floor + walk ) * 1.5 ) );
+        float grain = 0.8 + 0.2 * valueNoise2( vec2( x * 20.0, ( z_floor + walk ) * 1.5 ) );
         col = famCol( fh, 0.3 ) * 0.05 * grain + mirror * 0.25 * exp( -0.07 * z_m ) * exp( -1.5 * abs( y_m ) * 0.3 );
         col *= exp( -0.05 * z_floor );
     }

@@ -73,7 +73,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -139,7 +139,7 @@ void main()
     float r = length( d );
     float th = atan( d.y, d.x );
     float N = 7.0 + 8.0 * clamp( creasesP, 0.0, 1.0 ) + 4.0 * clamp( audioSwell, 0.0, 1.0 );
-    float warp = ( noise2( vec2( r * 4.0, floor( th * N / 6.2831853 ) * 3.1 ) ) - 0.5 ) * 0.5 * r;
+    float warp = ( valueNoise2( vec2( r * 4.0, floor( th * N / 6.2831853 ) * 3.1 ) ) - 0.5 ) * 0.5 * r;
     float s = sin( 0.5 * ( N * th + 6.2831853 * 0.0 ) );
     float arc = th * N / 6.2831853 + warp * 4.0;
     float fr = abs( fract( arc ) - 0.5 ) * 2.0;

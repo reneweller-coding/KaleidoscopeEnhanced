@@ -146,7 +146,7 @@ float hash31( vec3 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise3( vec3 p )
+float valueNoise3( vec3 p )
 {
     vec3 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -170,7 +170,7 @@ float fbm3( vec3 p )
     float s = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        s += a * noise3( p );
+        s += a * valueNoise3( p );
         p *= 2.03;
         a *= 0.5;
     }

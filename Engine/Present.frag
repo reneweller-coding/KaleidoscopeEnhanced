@@ -34,7 +34,10 @@ out vec4 fragColor; ///< The pixel's colour (output).
 /// buffer; reading it straight from the fragment shader avoids the GPU->CPU
 /// readback the old mean-luminance path needed.  autoExposure <= 0 means the
 /// compute path is unavailable, and the pass falls back to 1.0.
-layout( std430, binding = 3 ) readonly buffer AutoExp
+/// No `readonly` (06.12.2026): at version 330 the memory qualifiers come only with GL_ARB_shader_image_load_store, and
+/// AMD's compiler stops at it ("unexpected BUFFER") -- without this pass the frame was not scaled up to the screen and
+/// sat at render-scale size in the lower left corner.  The shader only reads the block anyway.
+layout( std430, binding = 3 ) buffer AutoExp
 {
     float autoExposure;
     float lumaP50;

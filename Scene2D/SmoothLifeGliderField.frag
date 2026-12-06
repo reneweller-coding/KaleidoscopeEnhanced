@@ -70,7 +70,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -272,8 +272,8 @@ vec4 stateStep()
     ivec2 ip = stCell();
     if ( stateFrame < 0.5 )
     {
-        float n = noise2( vec2( ip ) / 9.0 );
-        float n2 = noise2( vec2( ip ) / 5.0 + 31.0 );
+        float n = valueNoise2( vec2( ip ) / 9.0 );
+        float n2 = valueNoise2( vec2( ip ) / 5.0 + 31.0 );
         return vec4( smoothstep( 0.55, 0.65, n ) * smoothstep( 0.35, 0.5, n2 ), 0.0, 0.0, 1.0 );
     }
     float ri = 3.0;

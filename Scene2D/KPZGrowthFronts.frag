@@ -77,7 +77,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -227,7 +227,7 @@ vec4 stateStep()
     ivec2 ip = stCell();
     float hgt = stateRes.y;
     if ( stateFrame < 0.5 ) // earlier laps' strata, a little rough already
-        return vec4( -( hgt - float( ip.y ) + 6.0 * noise2( vec2( float( ip.x ) * 0.15, 0.3 ) ) ) * 1.6, 0.0, 0.0,
+        return vec4( -( hgt - float( ip.y ) + 6.0 * valueNoise2( vec2( float( ip.x ) * 0.15, 0.3 ) ) ) * 1.6, 0.0, 0.0,
                      1.0 );
     vec4  c = stAt( ip );
     float h = c.g, hl = stAt( ip - ivec2( 1, 0 ) ).g, hr = stAt( ip + ivec2( 1, 0 ) ).g;

@@ -124,7 +124,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -143,7 +143,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -267,7 +267,7 @@ void main()
         float z = 0.1 / dd;
         vec2  g = vec2( p.x * z, z );
         float puddle = smoothstep( 0.45, 0.55, fbm( g * 1.5 ) );
-        vec3  roof = vec3( 0.05, 0.05, 0.055 ) * ( 0.8 + 0.3 * noise2( g * 10.0 ) );
+        vec3  roof = vec3( 0.05, 0.05, 0.055 ) * ( 0.8 + 0.3 * valueNoise2( g * 10.0 ) );
         // Mirror: sample the skyline above the roof line, wobbling with ripples.
         vec2  mp = vec2( p.x + 0.004 * sin( g.y * 40.0 + gT * 3.0 ), roof_y + dd * 1.2 );
         vec3  refl = col * 0.0;

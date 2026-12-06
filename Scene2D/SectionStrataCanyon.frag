@@ -114,7 +114,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -133,7 +133,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 5.0;
         a *= 0.5;
     }
@@ -190,9 +190,9 @@ void main()
 
     // The far wall: its rim profile has mesas and side-canyon notches.
     float xr = p.x * 1.4 + clock;
-    float mesa = floor( noise2( vec2( xr * 1.5, 3.0 ) ) * 3.0 ) / 3.0; // stepped tops
+    float mesa = floor( valueNoise2( vec2( xr * 1.5, 3.0 ) ) * 3.0 ) / 3.0; // stepped tops
     // Side canyons cut down in steps (each hard bed makes a step).
-    float notch_n = smoothstep( 0.55, 0.85, noise2( vec2( xr * 2.2, 7.0 ) ) );
+    float notch_n = smoothstep( 0.55, 0.85, valueNoise2( vec2( xr * 2.2, 7.0 ) ) );
     float notch = floor( notch_n * 5.0 + 0.5 * fbm( vec2( xr * 20.0, 3.0 ) ) ) / 5.0 * 0.26 * erosion;
     float rim = stack_top - 0.05 + 0.08 * mesa * erosion - notch + 0.012 * ( fbm( vec2( xr * 12.0, 1.0 ) ) - 0.5 );
     rim = mix( rim, stack_top, 0.0 );
@@ -235,7 +235,7 @@ void main()
         // Low sun from the right: faces turned right are lit, notches shade.
         float light = 0.55 + 0.45 * smoothstep( -0.2, 0.3, sin( xr * 5.0 + fbm( vec2( xr * 3.0, 2.0 ) ) * 4.0 ) );
         light *= 1.0
-                 - 0.5 * smoothstep( 0.02, 0.12, rim - p.y ) * smoothstep( 0.4, 0.8, noise2( vec2( xr * 2.2, 7.0 ) ) );
+                 - 0.5 * smoothstep( 0.02, 0.12, rim - p.y ) * smoothstep( 0.4, 0.8, valueNoise2( vec2( xr * 2.2, 7.0 ) ) );
         rock *= face * light * sun;
         // Ledge tops catch the sun; the seams glow with the bass.
         rock += vec3( 1.0, 0.8, 0.5 ) * smoothstep( 0.004, 0.0, abs( within - 0.98 ) * 0.05 ) * 0.1 * sun;
@@ -254,7 +254,7 @@ void main()
         float bank = floor_y - 0.03 - 0.02 * sin( p.x * 3.0 + 1.0 );
         vec3  ground = vec3( 0.5, 0.3, 0.2 ) * ( 0.6 + 0.3 * fbm( p * 30.0 ) ) * sun;
         vec3  river = mix( vec3( 0.15, 0.4, 0.4 ), vec3( 0.8, 0.7, 0.55 ), 0.3 );
-        float gl = pow( noise2( vec2( p.x * 25.0 + sceneAdvance * 0.3, p.y * 140.0 ) ), 18.0 );
+        float gl = pow( valueNoise2( vec2( p.x * 25.0 + sceneAdvance * 0.3, p.y * 140.0 ) ), 18.0 );
         river += vec3( 1.0, 0.9, 0.7 ) * gl * 1.5 * sun;
         col = ( p.y < bank ) ? river : ground;
     }

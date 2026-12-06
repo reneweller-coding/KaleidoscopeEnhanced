@@ -84,7 +84,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -103,7 +103,7 @@ float fbm3( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 3; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -331,7 +331,7 @@ void main()
         trail_d = mix( trail_par, trail_d, w_last );
     }
     float tw = 0.02 + 0.06 * clamp( trailP, 0.0, 1.0 ) * ( 0.6 + 0.8 * swell );
-    float grain = noise2( p * 700.0 ); // sand grain (smooth noise, no pixel grid)
+    float grain = valueNoise2( p * 700.0 ); // sand grain (smooth noise, no pixel grid)
     float trail = exp( -trail_d / tw ) * step( grain, exp( -trail_d / tw ) * 0.9 );
     vec3  paper = vec3( 0.96, 0.95, 0.92 );
     vec3  light_v = mix( paper, pc * 0.9, trail * clamp( photoP + 0.3, 0.0, 1.3 ) * 0.7 );

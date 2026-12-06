@@ -96,7 +96,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -115,7 +115,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -187,12 +187,12 @@ void main()
     vec3 soil = vec3( 0.35, 0.28, 0.2 );
     vec3 leaves = vec3( 0.2, 0.4, 0.15 );
     vec3 col = mix( flower * ( 0.85 + 0.35 * band[kind] ), mix( leaves, soil, 0.5 ), furrow * 0.7 );
-    col = mix( col, mix( leaves, soil, step( 0.93, hash21( pi + 9.0 ) ) ) * ( 0.9 + 0.1 * noise2( q * 60.0 ) ), bare );
+    col = mix( col, mix( leaves, soil, step( 0.93, hash21( pi + 9.0 ) ) ) * ( 0.9 + 0.1 * valueNoise2( q * 60.0 ) ), bare );
     // Tractor tracks across the stripes.
     float track = smoothstep( 0.012, 0.004, abs( pf.x - 0.3 - 0.4 * h ) ) * ( 1.0 - bare );
     col = mix( col, soil * 1.1, track * 0.7 );
     // Canals shining with the sky; a grass verge along them.
-    vec3 canal = mix( vec3( 0.35, 0.5, 0.65 ), vec3( 0.75, 0.82, 0.9 ), noise2( q * 10.0 + T * 0.05 ) );
+    vec3 canal = mix( vec3( 0.35, 0.5, 0.65 ), vec3( 0.75, 0.82, 0.9 ), valueNoise2( q * 10.0 + T * 0.05 ) );
     col = mix( col, vec3( 0.3, 0.45, 0.2 ),
                max( smoothstep( 4.0, 2.5, edge.x ), smoothstep( 4.0, 2.5, edge.y ) ) * 0.8 );
     col = mix( col, canal, max( canal_x, canal_y ) );

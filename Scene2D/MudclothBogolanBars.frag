@@ -60,7 +60,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -146,9 +146,9 @@ void main()
     float hh = hash21( g + k * 13.0 );
     float mark = smoothstep( hh - 0.1, hh + 0.1, l * l * 1.15 );
     float band = 0.5 + 0.5 * sin( p.y * 40.0 + 3.0 * k );
-    vec3  mud = vec3( 0.1, 0.065, 0.04 ) + vec3( 0.02 ) * noise2( fc / px * 0.3 );
+    vec3  mud = vec3( 0.1, 0.065, 0.04 ) + vec3( 0.02 ) * valueNoise2( fc / px * 0.3 );
     vec3  cream = mix( vec3( 0.92, 0.86, 0.7 ), c, 0.2 );
     vec3  col = mix( mud, cream, mark * 0.9 );
-    vec3  cotton = vec3( 0.93, 0.9, 0.82 ) * ( 0.92 + 0.08 * noise2( fc / px * 0.6 ) );
+    vec3  cotton = vec3( 0.93, 0.9, 0.82 ) * ( 0.92 + 0.08 * valueNoise2( fc / px * 0.6 ) );
     finish( mix( cotton, col, bar ) * 1.05 );
 }

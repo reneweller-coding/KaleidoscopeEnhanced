@@ -73,7 +73,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -154,7 +154,7 @@ void main()
     // roughened by the crust's own texture.
     vec3 crust = mix( under, under * sp * 1.5, 0.55 );
     crust *= 0.86 + 0.26 * zone * ( 0.6 + 0.6 * clamp( audioMid * 2.0, 0.0, 1.0 ) );
-    crust *= 0.90 + 0.18 * noise2( p * 190.0 );
+    crust *= 0.90 + 0.18 * valueNoise2( p * 190.0 );
 
     vec3 col = mix( rock, crust, on );
 

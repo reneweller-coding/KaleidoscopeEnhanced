@@ -88,7 +88,7 @@ float hash11( float n )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -149,7 +149,7 @@ void main()
         // both stop the gradient reading as a computed ramp.
         float weave = 0.5 + 0.5 * sin( s.x * 420.0 ) * sin( s.y * 420.0 );
         col *= 0.94 + 0.06 * weave;
-        col *= 0.93 + 0.07 * noise2( s * 90.0 + time * 3.0 ) * ( 0.4 + 0.9 * audioHigh );
+        col *= 0.93 + 0.07 * valueNoise2( s * 90.0 + time * 3.0 ) * ( 0.4 + 0.9 * audioHigh );
 
         // The current photograph, very faint, as staining in the screen fabric:
         // it ties the family to whatever the rest of the show is looking at.

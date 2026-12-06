@@ -93,7 +93,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -112,7 +112,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = p * 2.03 + 3.7;
         a *= 0.5;
     }
@@ -143,7 +143,7 @@ void main()
     {
         float fi = float( i );
         float shear = 0.35 + 0.65 * abs( cos( q.y * 6.0 ) );
-        float n = noise2( q * ( 3.0 + fi * 1.3 ) + vec2( fi * 7.1, flow * 0.5 ) );
+        float n = valueNoise2( q * ( 3.0 + fi * 1.3 ) + vec2( fi * 7.1, flow * 0.5 ) );
         q += ( 0.05 - fi * 0.005 ) * shear * vec2( cos( n * 6.2831853 ), sin( n * 6.2831853 ) );
     }
     // The central storm: wound up by a rotation that falls off with radius.

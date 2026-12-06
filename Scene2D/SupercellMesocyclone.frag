@@ -115,7 +115,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -134,7 +134,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.7;
         a *= 0.5;
     }
@@ -229,7 +229,7 @@ void main()
     {
         float rx = p.x - 0.45 - 0.2 * ( p.y - base );
         float curtain = smoothstep( 0.25, 0.0, abs( rx ) ) * step( p.y, base ) * step( horizon, p.y );
-        float streak = 0.6 + 0.4 * noise2( vec2( rx * 120.0, p.y * 4.0 + T * 2.0 ) );
+        float streak = 0.6 + 0.4 * valueNoise2( vec2( rx * 120.0, p.y * 4.0 + T * 2.0 ) );
         col = mix( col, vec3( 0.3, 0.35, 0.42 ), curtain * 0.65 * streak );
     }
     // Lightning glowing inside the cloud on the kick (light only).
@@ -246,7 +246,7 @@ void main()
         float d = horizon - p.y;
         float z = 0.1 / d;
         vec3  field = mix( vec3( 0.25, 0.18, 0.08 ), vec3( 0.08, 0.07, 0.05 ), smoothstep( -0.8, 0.4, p.x ) );
-        field *= 0.7 + 0.3 * noise2( vec2( p.x * z * 20.0, z * 3.0 ) );
+        field *= 0.7 + 0.3 * valueNoise2( vec2( p.x * z * 20.0, z * 3.0 ) );
         field += sun_c * 0.25 * exp( -d * 6.0 ) * smoothstep( 0.2, -0.8, p.x );
         // The road: converging to a point on the horizon.
         float rx = p.x / d * 0.1 - 0.02;

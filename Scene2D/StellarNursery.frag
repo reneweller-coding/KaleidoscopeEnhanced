@@ -110,7 +110,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -129,7 +129,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 1.9;
         a *= 0.5;
     }
@@ -166,7 +166,7 @@ float pillar( vec2 p, int k, out float up )
     vec2  hd = vec2( p.x - cx_top, ( y - top + 0.02 ) * 1.15 );
     float ha = atan( hd.y, hd.x );
     vec2  hdir = vec2( cos( ha ), sin( ha ) );
-    float hr = w0 * ( 0.95 + 0.9 * ( 0.7 * noise2( hdir * 2.0 + fk * 4.0 ) + 0.3 * noise2( hdir * 5.0 + fk ) - 0.45 ) );
+    float hr = w0 * ( 0.95 + 0.9 * ( 0.7 * valueNoise2( hdir * 2.0 + fk * 4.0 ) + 0.3 * valueNoise2( hdir * 5.0 + fk ) - 0.45 ) );
     float head = length( hd ) - hr;
     float k2 = 0.05;
     float hh = clamp( 0.5 + 0.5 * ( head - body ) / k2, 0.0, 1.0 );

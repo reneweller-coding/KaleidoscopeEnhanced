@@ -60,7 +60,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -79,7 +79,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -174,12 +174,12 @@ void main()
         float edge = dot( p, dir ) - off * 0.0 - ( -0.25 + 0.14 * fk ) + 0.07 * sin( 0.9 * fk + t * 3.0 );
         float nz = ( fbm( vec2( dot( p, vec2( -dir.y, dir.x ) ) * 4.0 * ( 0.8 + 0.2 * rough ), fk * 3.0 + t ) ) - 0.5 )
                        * 0.14 * rough
-                   + ( noise2( vec2( dot( p, vec2( -dir.y, dir.x ) ) * 60.0, fk ) ) - 0.5 ) * 0.012 * rough;
+                   + ( valueNoise2( vec2( dot( p, vec2( -dir.y, dir.x ) ) * 60.0, fk ) ) - 0.5 ) * 0.012 * rough;
         float d = edge + nz;
         float on_ = smoothstep( 0.0, 0.004, d );
         float shadow = exp( -max( -d, 0.0 ) * 28.0 ) * ( 1.0 - on_ );
         float fibre = smoothstep( 0.0, 0.012, d ) * ( 1.0 - smoothstep( 0.012, 0.03, d ) )
-                      * ( 0.5 + 0.5 * noise2( p * 300.0 ) );
+                      * ( 0.5 + 0.5 * valueNoise2( p * 300.0 ) );
         vec3 c = imgLod( rot2( 0.3 * fk ) * p * ( 0.85 + 0.05 * fk ) + 0.5 + 0.04 * vec2( sin( fk ), cos( fk ) ), 0.8 );
         c = mix( vec3( luma( c ) ), c, 1.2 );
         vec3 layer = c * ( 0.85 + 0.15 * ( 0.5 + 0.5 * sin( fk ) ) ) * 1.1;

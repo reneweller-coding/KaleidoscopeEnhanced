@@ -109,7 +109,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -227,7 +227,7 @@ void main()
     {
         // River: reflection with vertical streaking and ripple breakup.
         float d = horizon - p.y;
-        float rip = noise2( vec2( p.x * 18.0, d * 90.0 - T * 0.6 ) ) - 0.5;
+        float rip = valueNoise2( vec2( p.x * 18.0, d * 90.0 - T * 0.6 ) ) - 0.5;
         // Reflections smear vertically: average a few samples down the
         // mirrored column, each displaced by the ripples.
         vec3 rc = vec3( 0.0 );
@@ -267,7 +267,7 @@ void main()
         // Their reflections: vertical smears.
         float ry = horizon - ( by - horizon ) - 0.01;
         col += vec3( 1.0, 0.75, 0.45 ) * exp( -lx * lx * 700.0 ) * exp( -max( ry - p.y, 0.0 ) * 12.0 ) * step( p.y, ry )
-               * 0.25 * ( 0.6 + 0.4 * noise2( vec2( p.x * 40.0, p.y * 200.0 - T ) ) );
+               * 0.25 * ( 0.6 + 0.4 * valueNoise2( vec2( p.x * 40.0, p.y * 200.0 - T ) ) );
     }
 
     col *= 0.9 + 0.2 * audioLevel;

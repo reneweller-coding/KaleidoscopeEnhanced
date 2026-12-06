@@ -74,7 +74,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -180,8 +180,8 @@ void main()
     vec3  c = imgLod( ( best * S ) * 0.85 + 0.5, 1.5 );
     vec3  stc = imgLod( ( best * S + sp * S ) * 0.85 + 0.5, 1.0 );
     stc = mix( vec3( luma( stc ) ), stc, 1.3 );
-    vec3 fine = mix( vec3( 0.35, 0.3, 0.25 ), c, 0.5 ) * ( 0.8 + 0.3 * noise2( p * 120.0 ) );
-    vec3 bg = mix( vec3( 0.3, 0.27, 0.22 ), c, 0.35 ) * ( 0.7 + 0.3 * noise2( p * 60.0 ) );
+    vec3 fine = mix( vec3( 0.35, 0.3, 0.25 ), c, 0.5 ) * ( 0.8 + 0.3 * valueNoise2( p * 120.0 ) );
+    vec3 bg = mix( vec3( 0.3, 0.27, 0.22 ), c, 0.35 ) * ( 0.7 + 0.3 * valueNoise2( p * 60.0 ) );
     vec3 col = bg;
     col = mix( col, fine, 1.0 - smoothstep( R * 0.9, R * 0.98, r ) );
     col = mix( col, stc * ( 0.8 + 0.4 * ( 1.0 - ds * 0.6 ) ) * 1.3, st );

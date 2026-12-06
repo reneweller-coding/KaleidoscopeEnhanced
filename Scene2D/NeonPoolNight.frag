@@ -98,7 +98,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -117,8 +117,8 @@ float noise2( vec2 p )
  **/
 float caustic( vec2 p, float t )
 {
-    float a = 1.0 - abs( 2.0 * noise2( p + vec2( t * 0.4, t * 0.25 ) ) - 1.0 );
-    float b = 1.0 - abs( 2.0 * noise2( p * 1.3 + vec2( -t * 0.3, t * 0.35 ) + 7.0 ) - 1.0 );
+    float a = 1.0 - abs( 2.0 * valueNoise2( p + vec2( t * 0.4, t * 0.25 ) ) - 1.0 );
+    float b = 1.0 - abs( 2.0 * valueNoise2( p * 1.3 + vec2( -t * 0.3, t * 0.35 ) + 7.0 ) - 1.0 );
     return pow( a, 8.0 ) + pow( b, 8.0 ) + 0.6 * pow( a * b, 3.0 );
 }
 
@@ -149,7 +149,7 @@ void main()
     if ( box < 0.0 )
     {
         // Refraction: the floor seen through rippling water.
-        vec2 rip = vec2( noise2( q * 8.0 + vec2( T * 0.3, 0.0 ) ), noise2( q * 8.0 + vec2( 0.0, T * 0.27 ) + 5.0 ) )
+        vec2 rip = vec2( valueNoise2( q * 8.0 + vec2( T * 0.3, 0.0 ) ), valueNoise2( q * 8.0 + vec2( 0.0, T * 0.27 ) + 5.0 ) )
                    - 0.5;
         // (the ripples' height on the swell, V7d: on the bass the water's surface jumped with every note)
         vec2 fq = q + rip * 0.01 * ( 1.0 + swell );
@@ -208,8 +208,8 @@ void main()
         vec2  sq = q * 12.0;
         vec2  sf = abs( fract( sq ) - 0.5 );
         float slab = smoothstep( 0.47, 0.5, max( sf.x, sf.y ) );
-        vec3  deck = vec3( 0.04, 0.04, 0.05 ) * ( 0.8 + 0.4 * noise2( q * 30.0 ) ) * ( 1.0 - 0.5 * slab );
-        float puddle = smoothstep( 0.55, 0.7, noise2( q * 6.0 + 3.0 ) );
+        vec3  deck = vec3( 0.04, 0.04, 0.05 ) * ( 0.8 + 0.4 * valueNoise2( q * 30.0 ) ) * ( 1.0 - 0.5 * slab );
+        float puddle = smoothstep( 0.55, 0.7, valueNoise2( q * 6.0 + 3.0 ) );
         vec3  glow = mix( cyan, mag, 0.5 + 0.5 * sin( q.x * 3.0 ) ) * exp( -box * 10.0 );
         deck += glow * ( 0.15 + 0.5 * puddle ) * ( 0.7 + 0.5 * swell );
         // Coping: a bright stone lip.

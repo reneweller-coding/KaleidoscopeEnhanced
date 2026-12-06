@@ -60,7 +60,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -150,7 +150,7 @@ void main()
     float k = sh / sp;
     float f = fract( k );
     float barb = 1.0 - smoothstep( 0.1, 0.3, abs( f - 0.5 ) * 2.0 );
-    float hairs = smoothstep( 0.55, 0.9, noise2( vec2( along * 80.0, floor( k ) * 3.0 ) ) );
+    float hairs = smoothstep( 0.55, 0.9, valueNoise2( vec2( along * 80.0, floor( k ) * 3.0 ) ) );
     vec3  c = imgLod( vec2( along * 0.85 / 1.78 * 1.2 + 0.5, ( floor( k ) * sp * 0.85 ) + 0.5 ) + 0.0 * p, 0.8 );
     vec3  pc = imgLod( p * 0.85 + 0.5, 0.8 );
     c = mix( vec3( luma( c ) ), c, 1.3 );

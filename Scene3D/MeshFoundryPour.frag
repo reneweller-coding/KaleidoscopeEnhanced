@@ -226,7 +226,7 @@ float hash11( float p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 x )
+float valueNoise2( vec2 x )
 {
     vec2 i = floor( x ), f = fract( x );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -332,7 +332,7 @@ vec3 renderSky( vec3 dir )
         float t = Ground / dir.y;
         vec3  P = dir * t;
         float haze = exp( -t * 0.008 );
-        col = vec3( 0.12, 0.10, 0.08 ) * ( 0.6 + 0.6 * noise2( P.xz * 0.15 ) );
+        col = vec3( 0.12, 0.10, 0.08 ) * ( 0.6 + 0.6 * valueNoise2( P.xz * 0.15 ) );
         col += vec3( 1.0, 0.45, 0.12 ) * exp( -length( P.xz - vCup.xz ) * 0.05 ) * ( 0.3 + 1.2 * pour );
         if ( shadowMapP > 0.0 )
             col *= 1.0 - 0.65 * shadowMapP * ( 1.0 - smShadow( P, vec3( 0.0, 1.0, 0.0 ) ) ); // patch_shadow3d.py
@@ -344,8 +344,8 @@ vec3 renderSky( vec3 dir )
         col = vec3( 0.10, 0.08, 0.07 )
               * ( 0.6
                   + 0.5
-                        * mix( noise2( vec2( az * 6.0, dir.y * 8.0 ) ),
-                               noise2( vec2( ( az - 6.2831853 ) * 6.0, dir.y * 8.0 ) ), seamW( az ) ) )
+                        * mix( valueNoise2( vec2( az * 6.0, dir.y * 8.0 ) ),
+                               valueNoise2( vec2( ( az - 6.2831853 ) * 6.0, dir.y * 8.0 ) ), seamW( az ) ) )
               * exp( -h * 2.5 );
         // The furnace mouth, low on the right: the bass is its roar as light.
         float mouth = step( abs( az - 0.95 ), 0.10 ) * step( 0.0, dir.y ) * step( dir.y, 0.14 );

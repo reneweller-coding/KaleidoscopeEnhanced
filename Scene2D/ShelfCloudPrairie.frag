@@ -106,7 +106,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -125,7 +125,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -157,7 +157,7 @@ void main()
         float above = p.y - edge;
         // Tiers: smooth horizontal bands with a lit lip and a shadowed underside.
         float warp = 0.025 * ( fbm( vec2( p.x * 2.2 + T * 0.003, above * 6.0 ) ) - 0.5 );
-        float tf = ( above + warp ) / ( 0.06 + 0.02 * noise2( vec2( p.x * 1.5, 4.0 ) ) );
+        float tf = ( above + warp ) / ( 0.06 + 0.02 * valueNoise2( vec2( p.x * 1.5, 4.0 ) ) );
         float ti = floor( tf );
         float tl = fract( tf );
         float tier_on = step( ti, float( n_t ) - 1.0 );
@@ -167,7 +167,7 @@ void main()
         vec3  base = mix( vec3( 0.28, 0.33, 0.38 ), vec3( 0.2, 0.3, 0.3 ), 0.4 ); // blue-grey with a green cast
         base = mix( base, base * imgPalette( 0.45 + hueP * 0.159 ) * 1.4, 0.08 );
         vec3  shelf = base * ( 0.6 + 0.5 * sm );
-        float lip_var = smoothstep( 0.3, 0.7, noise2( vec2( p.x * 4.0 + ti * 7.0, ti ) ) );
+        float lip_var = smoothstep( 0.3, 0.7, valueNoise2( vec2( p.x * 4.0 + ti * 7.0, ti ) ) );
         shelf += vec3( 0.55, 0.5, 0.4 ) * lip * tier_on * lip_var * ( 0.3 + 0.3 * swell )
                  * smoothstep( 0.1, 0.0, above - float( n_t ) * 0.07 + 0.07 );
         shelf *= 1.0 - 0.3 * und * tier_on;
@@ -194,7 +194,7 @@ void main()
     }
     // The rain curtain behind, visible under the shelf's far edge at the sides.
     float rain_c = smoothstep( 0.3, 0.6, abs( p.x ) ) * smoothstep( edge + 0.02, hz, p.y ) * step( hz, p.y );
-    col = mix( col, vec3( 0.2, 0.22, 0.26 ) * ( 0.8 + 0.2 * noise2( vec2( p.x * 60.0, p.y * 4.0 + T * 0.5 ) ) ),
+    col = mix( col, vec3( 0.2, 0.22, 0.26 ) * ( 0.8 + 0.2 * valueNoise2( vec2( p.x * 60.0, p.y * 4.0 + T * 0.5 ) ) ),
                rain_c * 0.8 );
 
     // The prairie: wheat waving in the gust, lit gold from the clear strip.
@@ -204,9 +204,9 @@ void main()
         float z = 0.25 / dd;
         vec2  wq = vec2( p.x * z, z );
         // Gust waves rolling across the wheat (continuous).
-        float gust = noise2( wq * vec2( 0.6, 0.35 ) + vec2( T * 0.15, T * 0.3 ) );
+        float gust = valueNoise2( wq * vec2( 0.6, 0.35 ) + vec2( T * 0.15, T * 0.3 ) );
         vec3  wheat = mix( vec3( 0.62, 0.48, 0.2 ), vec3( 0.95, 0.8, 0.45 ), gust );
-        wheat *= 0.75 + 0.25 * noise2( wq * vec2( 12.0, 6.0 ) + vec2( T * 0.5, 0.0 ) );
+        wheat *= 0.75 + 0.25 * valueNoise2( wq * vec2( 12.0, 6.0 ) + vec2( T * 0.5, 0.0 ) );
         wheat *= ( 0.7 + 0.4 * swell );
         col = mix( wheat, col, 1.0 - exp( -z * 0.03 ) );
     }

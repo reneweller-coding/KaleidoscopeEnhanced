@@ -68,7 +68,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -87,7 +87,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -305,7 +305,7 @@ void main()
     float rc = max( length( c ), 1e-3 );
     float arms = smoothstep( 0.5, 0.85, 0.5 + 0.5 * cos( 3.0 * atan( c.y, c.x ) + 9.0 * log( rc ) - 2.0 * run ) );
     float allow = mix( mix( 1.0, stripes, volt ), arms, spir );
-    float flick = 0.65 + 0.35 * noise2( vec2( hf * 50.0, 0.6 * sceneTime + 2.0 * run ) );
+    float flick = 0.65 + 0.35 * valueNoise2( vec2( hf * 50.0, 0.6 * sceneTime + 2.0 * run ) );
     float d = length( q ) * S;
     float fil = exp( -pow( d / ( 0.0028 + 0.0012 * hf ), 2.0 ) ) + 0.4 * exp( -d / ( 0.005 * spread ) );
     vec3  col = famCol( vh, 0.45 ) * 0.02 + famLight( vh, 0.3 + 0.4 * hf, 0.45 ) * fil * allow * flick * 1.8;

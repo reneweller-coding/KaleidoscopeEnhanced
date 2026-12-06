@@ -104,7 +104,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -230,7 +230,7 @@ vec3 shade( vec3 ro, vec3 rd, out float tHit )
         vec3 stone = img( fract( vec2( p.x * 0.07 + p.z * 0.05, p.y * 0.05 + 0.3 ) ) ) * 0.2 + vec3( 0.16, 0.13, 0.1 );
         stone *= 0.8
                  + 0.35
-                       * noise2(
+                       * valueNoise2(
                            vec2( atan( p.x - floor( p.x / Sp + 0.5 ) * Sp, p.z - floor( p.z / Sp + 0.5 ) * Sp ) * 3.0,
                                  p.y * 2.0 ) );
         if ( p.y > H - 0.1 )

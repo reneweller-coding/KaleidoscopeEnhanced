@@ -60,7 +60,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -79,7 +79,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -163,7 +163,7 @@ void main()
                          * ( luma( imgLod( uv + vec2( 0.004, 0.004 ), 1.0 ) )
                              - luma( imgLod( uv - vec2( 0.004, 0.004 ), 1.0 ) ) )
                          * 6.0;
-    float tooth = noise2( fc / px * 0.9 ) * 0.6 + noise2( fc / px * 2.3 + 3.0 ) * 0.4;
+    float tooth = valueNoise2( fc / px * 0.9 ) * 0.6 + valueNoise2( fc / px * 2.3 + 3.0 ) * 0.4;
     float mark = smoothstep( 0.35, 0.8, relief * 1.2 + ( tooth - 0.5 ) * 0.7 );
     float band = exp( -pow( dot( p, ax ) - 0.45 * sin( 0.04 * audioAdvance + 0.05 * sceneTime ), 2.0 ) / 0.18 );
     float ink = stroke * mark * ( 0.5 + 0.5 * band );

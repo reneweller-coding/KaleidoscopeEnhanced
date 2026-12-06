@@ -75,7 +75,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 x )
+float valueNoise2( vec2 x )
 {
     vec2 i = floor( x ), f = fract( x );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -159,7 +159,7 @@ vec3 renderSky( vec3 dir )
         float haze = exp( -t * 0.006 );
         float tile = smoothstep( 0.0, 0.03,
                                  min( abs( fract( P.x / 6.0 ) - 0.5 ), abs( fract( P.z / 6.0 ) - 0.5 ) ) - 0.46 );
-        col = vec3( 0.30, 0.32, 0.36 ) * ( 0.6 + 0.4 * tile ) * ( 0.8 + 0.3 * noise2( P.xz * 0.4 ) ) * light;
+        col = vec3( 0.30, 0.32, 0.36 ) * ( 0.6 + 0.4 * tile ) * ( 0.8 + 0.3 * valueNoise2( P.xz * 0.4 ) ) * light;
         col *= 0.6 + 0.6 * ( 1.0 - smoothstep( 0.0, 20.0, abs( P.x ) ) );
         col = mix( vec3( 0.05, 0.06, 0.08 ), col, haze );
     }
@@ -176,7 +176,7 @@ vec3 renderSky( vec3 dir )
     {
         // The far end of the hall, and the walls beyond the rows.
         float h = clamp( dir.y, 0.0, 1.0 );
-        col = vec3( 0.10, 0.11, 0.14 ) * ( 0.5 + 0.5 * noise2( vec2( atan( dir.x, dir.z ) * 8.0, dir.y * 10.0 ) ) )
+        col = vec3( 0.10, 0.11, 0.14 ) * ( 0.5 + 0.5 * valueNoise2( vec2( atan( dir.x, dir.z ) * 8.0, dir.y * 10.0 ) ) )
               * light;
         float door = step( abs( dir.x ), 0.05 ) * step( -0.05, dir.y ) * step( dir.y, 0.16 );
         col += vec3( 0.4, 0.8, 1.0 ) * door * 0.4 * light;

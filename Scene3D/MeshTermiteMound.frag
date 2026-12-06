@@ -87,7 +87,7 @@ float hash11( float p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 x )
+float valueNoise2( vec2 x )
 {
     vec2 i = floor( x ), f = fract( x );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -95,7 +95,7 @@ float noise2( vec2 x )
     float c = hash21( i + vec2( 0.0, 1.0 ) ), d = hash21( i + vec2( 1.0, 1.0 ) );
     return mix( mix( a, b, f.x ), mix( c, d, f.x ), f.y );
 }
-/**  Fractal noise: octaves of noise2, each turned against the last.
+/**  Fractal noise: octaves of valueNoise2, each turned against the last.
  *
  * @param p  The point. (in)
  *
@@ -108,7 +108,7 @@ float fbm2( vec2 p )
     const mat2 R = mat2( 0.80, 0.60, -0.60, 0.80 );
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = R * p * 2.03 + 7.1;
         a *= 0.5;
     }
@@ -270,8 +270,8 @@ vec3 renderSky( vec3 dir )
         float hz = mix( fbm2( vec2( az * 9.0, dir.y * 7.0 - sceneTime * 0.18 ) ),
                         fbm2( vec2( ( az - 6.2831853 ) * 9.0, dir.y * 7.0 - sceneTime * 0.18 ) ),
                         seamW( az ) );
-        float fine = mix( noise2( vec2( az * 60.0, dir.y * 40.0 - sceneTime * 1.2 ) ),
-                          noise2( vec2( ( az - 6.2831853 ) * 60.0, dir.y * 40.0 - sceneTime * 1.2 ) ),
+        float fine = mix( valueNoise2( vec2( az * 60.0, dir.y * 40.0 - sceneTime * 1.2 ) ),
+                          valueNoise2( vec2( ( az - 6.2831853 ) * 60.0, dir.y * 40.0 - sceneTime * 1.2 ) ),
                           seamW( az ) );
         float plume = column * smoothstep( 0.35, 0.7, hz + 0.15 * fine * high ) * ( 0.25 + 0.75 * bass );
         col += vec3( 1.0, 0.55, 0.25 ) * plume * 0.55;

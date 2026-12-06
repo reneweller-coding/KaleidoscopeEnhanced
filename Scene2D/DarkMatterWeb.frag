@@ -111,7 +111,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -191,7 +191,7 @@ void main()
         vec2  drift = vec2( T * ( 0.004 + 0.005 * fl ), T * 0.0015 * ( 1.0 - fl ) );
         vec2  q = ( p + drift ) * scale + fl * 13.7;
         // Filaments bend: warp the lattice with smooth noise.
-        q += 0.35 * ( vec2( noise2( q * 0.5 + 3.0 ), noise2( q * 0.5 + 9.0 ) ) - 0.5 );
+        q += 0.35 * ( vec2( valueNoise2( q * 0.5 + 3.0 ), valueNoise2( q * 0.5 + 9.0 ) ) - 0.5 );
         vec4  w = web( q, fl * 31.0 );
         float bright = 0.35 + 0.35 * fl;
         // Filament core and its dark-matter sheath.
@@ -199,9 +199,9 @@ void main()
         // Most threads are faint, a few carry the mass; all are clumpy.
         // Smooth in space: a per-edge hash jumps at the Voronoi vertices and
         // drew faceted wedges of light.
-        float sn = noise2( q * 0.45 + fl * 7.0 );
+        float sn = valueNoise2( q * 0.45 + fl * 7.0 );
         float strength = 0.12 + 2.2 * sn * sn * sn;
-        float clump = 0.35 + 0.9 * noise2( q * 6.0 + fl * 5.0 );
+        float clump = 0.35 + 0.9 * valueNoise2( q * 6.0 + fl * 5.0 );
         float core = exp( -w.x / thin ) * strength * clump;
         // (strength jumps between cell pairs, so only the thin core may use it)
         float sheath = exp( -w.x * 6.0 ) * 0.14;

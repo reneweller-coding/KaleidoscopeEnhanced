@@ -106,7 +106,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -153,7 +153,7 @@ void main()
         float thick = 0.012 + 0.02 * ( 1.0 - fk / 32.0 );
         float tip_y = ceiling - len;
         float dy = ceiling - q.y; // distance down from the ceiling
-        float half_w = thick * ( 1.0 - clamp( dy / len, 0.0, 1.0 ) ) * ( 1.0 + 0.2 * noise2( vec2( fk, dy * 20.0 ) ) );
+        float half_w = thick * ( 1.0 - clamp( dy / len, 0.0, 1.0 ) ) * ( 1.0 + 0.2 * valueNoise2( vec2( fk, dy * 20.0 ) ) );
         float dx = abs( q.x - x );
         float inside = step( dx, half_w ) * step( q.y, ceiling ) * step( tip_y, q.y );
         if ( inside > 0.5 )

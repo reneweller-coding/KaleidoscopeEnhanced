@@ -103,7 +103,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -193,7 +193,7 @@ void main()
             // Grooves: fine noise, advected along the stroke direction.
             vec2 nq0 = q * vec2( 95.0, 95.0 ) - f * ( cyc0 - 0.5 ) * 60.0;
             vec2 nq1 = q * vec2( 95.0, 95.0 ) + 37.0 - f * ( cyc1 - 0.5 ) * 60.0;
-            groove += ( 0.5 + ( ( noise2( nq0 ) - 0.5 ) * cw0 + ( noise2( nq1 ) - 0.5 ) * ( 1.0 - cw0 ) ) * cnorm ) * w;
+            groove += ( 0.5 + ( ( valueNoise2( nq0 ) - 0.5 ) * cw0 + ( valueNoise2( nq1 ) - 0.5 ) * ( 1.0 - cw0 ) ) * cnorm ) * w;
             wsum += w;
             q += f * h * sgn;
         }

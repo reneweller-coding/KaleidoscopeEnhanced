@@ -101,7 +101,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -235,7 +235,7 @@ void main()
             if ( dot( rd, sd ) < 0.0 )
                 t1 = min( t1, max( t_o, 0.0 ) + 1e9 * 0.0 );
             float L = max( t1 - t0, 0.0 );
-            float dens = 0.7 + 0.3 * noise2( p * 6.0 + vec2( 0.0, T * 0.05 ) );
+            float dens = 0.7 + 0.3 * valueNoise2( p * 6.0 + vec2( 0.0, T * 0.05 ) );
             col += vec3( 1.0, 0.93, 0.8 ) * L * dens * ( 0.25 + 0.35 * swell ) * sun_i;
             // Dust motes: round, drifting slowly, glittering.
             if ( L > 0.0 )

@@ -73,7 +73,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -166,6 +166,6 @@ void main()
     float side = dot( normalize( to_c + 1e-4 ), ldir );
     float bowl = 0.5 - 0.35 * in_hollow * ( 0.6 + 0.5 * side * smoothstep( 0.0, 0.6, d1 ) );
     vec3  col = rock * mix( 1.0, bowl * 1.2, in_hollow ) * ( 0.85 + 0.3 * smoothstep( 0.0, 0.25, web ) );
-    col *= 0.9 + 0.2 * noise2( p * 160.0 );
+    col *= 0.9 + 0.2 * valueNoise2( p * 160.0 );
     finish( col * 1.1 );
 }

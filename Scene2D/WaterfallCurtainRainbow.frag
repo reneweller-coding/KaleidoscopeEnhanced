@@ -95,7 +95,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -114,7 +114,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = p * 2.03 + 3.7;
         a *= 0.5;
     }
@@ -144,7 +144,7 @@ void main()
     vec3  col = mix( rock, moss_c * ( 0.6 + 0.5 * joint ), moss_m );
 
     // Forest on the rim and sky above it.
-    float rim_line = 0.36 + 0.05 * fbm( vec2( p.x * 3.0, 1.0 ) ) + 0.04 * noise2( vec2( p.x * 22.0, 3.0 ) );
+    float rim_line = 0.36 + 0.05 * fbm( vec2( p.x * 3.0, 1.0 ) ) + 0.04 * valueNoise2( vec2( p.x * 22.0, 3.0 ) );
     vec3  sky_c = mix( vec3( 0.75, 0.85, 0.95 ), imgPalette( hue * 0.159 + 0.6 ), 0.25 );
     vec3  trees = img( fract( uv * vec2( 2.0, 1.0 ) ) ) * vec3( 0.15, 0.25, 0.12 );
     col = mix( col, sky_c * ( 0.8 + 0.2 * uv.y ), smoothstep( rim_line + 0.06, rim_line + 0.09, p.y ) );
@@ -167,7 +167,7 @@ void main()
         float drop = max( lip - p.y, 0.0 );
         float fall_coord = sqrt( drop ) * 6.0 - t * 1.6;
         float x = p.x * 80.0;
-        float thr = noise2( vec2( x, fall_coord * 1.2 ) ) * 0.6 + noise2( vec2( x * 2.3, fall_coord * 2.7 ) ) * 0.4;
+        float thr = valueNoise2( vec2( x, fall_coord * 1.2 ) ) * 0.6 + valueNoise2( vec2( x * 2.3, fall_coord * 2.7 ) ) * 0.4;
         float streak = smoothstep( 0.35, 0.95, thr );
         float body = 0.55 + 0.45 * fbm( vec2( p.x * 9.0, fall_coord * 0.6 ) );
         // Band across the width.

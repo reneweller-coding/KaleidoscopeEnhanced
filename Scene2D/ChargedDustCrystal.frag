@@ -78,7 +78,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -173,11 +173,11 @@ void main()
             vec2 site = vec2( c.x + 0.5 * c.y, c.y * 0.8660254 ) * a;
             vec2 h = hash22( c );
             // the trembling: a smooth random walk whose reach grows with the temperature (up to beyond a neighbour)
-            vec2  wob = vec2( noise2( c * 1.7 + vec2( tw * ( 0.6 + h.x ), 3.1 ) ),
-                              noise2( c * 1.3 + vec2( 7.7, tw * ( 0.6 + h.y ) ) ) )
+            vec2  wob = vec2( valueNoise2( c * 1.7 + vec2( tw * ( 0.6 + h.x ), 3.1 ) ),
+                              valueNoise2( c * 1.3 + vec2( 7.7, tw * ( 0.6 + h.y ) ) ) )
                         - 0.5;
-            vec2  wander = vec2( noise2( c * 0.31 + vec2( tw * 0.11, 1.0 ) ),
-                                 noise2( c * 0.29 + vec2( 5.0, tw * 0.13 ) ) )
+            vec2  wander = vec2( valueNoise2( c * 0.31 + vec2( tw * 0.11, 1.0 ) ),
+                                 valueNoise2( c * 0.29 + vec2( 5.0, tw * 0.13 ) ) )
                            - 0.5;
             vec2  g = site + a * ( 0.6 * T * wob + 2.6 * T * T * wander );
             float d = length( p - g );

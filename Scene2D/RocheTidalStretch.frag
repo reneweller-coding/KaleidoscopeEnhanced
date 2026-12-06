@@ -61,7 +61,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -131,7 +131,7 @@ void main()
     float rs = r + A * rp * 3.0 * exp( -( r - rp ) / ( rp * 1.5 ) ) * smoothstep( rp * 0.9, rp * 1.2, r );
     vec2  uvp = pl + d / r * rs;
     float a = atan( d.y, d.x );
-    float strand = noise2( vec2( a * 45.0, r * 3.0 ) ) * 0.6 + noise2( vec2( a * 110.0, r * 6.0 ) ) * 0.4;
+    float strand = valueNoise2( vec2( a * 45.0, r * 3.0 ) ) * 0.6 + valueNoise2( vec2( a * 110.0, r * 6.0 ) ) * 0.4;
     vec3  c = imgLod( uvp * 0.85 + 0.5, 0.6 + 2.0 * nearness * exp( -( r - rp ) * 5.0 ) );
     float frayed = smoothstep( 0.35, 0.65, strand );
     float tear = nearness * exp( -( r - rp ) / ( rp * 2.0 ) );

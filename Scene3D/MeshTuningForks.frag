@@ -220,7 +220,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 x )
+float valueNoise2( vec2 x )
 {
     vec2 i = floor( x ), f = fract( x );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -228,7 +228,7 @@ float noise2( vec2 x )
     float c = hash21( i + vec2( 0.0, 1.0 ) ), d = hash21( i + vec2( 1.0, 1.0 ) );
     return mix( mix( a, b, f.x ), mix( c, d, f.x ), f.y );
 }
-/**  Fractal noise: octaves of noise2, each turned against the last.
+/**  Fractal noise: octaves of valueNoise2, each turned against the last.
  *
  * @param p  The point. (in)
  *
@@ -241,7 +241,7 @@ float fbm2( vec2 p )
     const mat2 R = mat2( 0.80, 0.60, -0.60, 0.80 );
     for ( int i = 0; i < 4; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = R * p * 2.03 + 7.1;
         a *= 0.5;
     }
@@ -341,7 +341,7 @@ vec3 renderSky( vec3 dir )
         vec3  P = dir * t;
         float haze = exp( -t * 0.010 );
         float plank = smoothstep( 0.0, 0.03, abs( fract( P.z / 9.0 ) - 0.5 ) - 0.47 );
-        float grain = 0.75 + 0.35 * noise2( vec2( P.x * 0.9, P.z * 6.0 ) );
+        float grain = 0.75 + 0.35 * valueNoise2( vec2( P.x * 0.9, P.z * 6.0 ) );
         col = vec3( 0.55, 0.40, 0.22 ) * grain * ( 0.6 + 0.4 * plank ) * ( 0.35 + 0.5 * swell );
         if ( shadowMapP > 0.0 )
             col *= 1.0 - 0.65 * shadowMapP * ( 1.0 - smShadow( P, vec3( 0.0, 1.0, 0.0 ) ) ); // patch_shadow3d.py

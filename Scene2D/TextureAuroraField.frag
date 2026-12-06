@@ -86,7 +86,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -105,7 +105,7 @@ float fbm3( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 3; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -246,8 +246,8 @@ void main()
         vec2  tq = dir * ( 0.35 + fk * 0.12 ) + 0.5 + vec2( flow * 0.05, 0.0 );
         float photo_bend = luma( imgLod( tq, 6.0 ) ) - 0.5;
         // Big slow meanders (the curtain snakes across the sky), fine folds on top.
-        float bend = fold * 1.6 * ( noise2( dir * ( 0.9 + 0.3 * fk ) + vec2( flow * 0.5, fk * 3.0 ) ) - 0.5 )
-                     + 0.25 * fold * ( noise2( dir * 6.0 + vec2( flow * 2.0, fk ) ) - 0.5 ) + 0.4 * photo_bend;
+        float bend = fold * 1.6 * ( valueNoise2( dir * ( 0.9 + 0.3 * fk ) + vec2( flow * 0.5, fk * 3.0 ) ) - 0.5 )
+                     + 0.25 * fold * ( valueNoise2( dir * 6.0 + vec2( flow * 2.0, fk ) ) - 0.5 ) + 0.4 * photo_bend;
         float d = r - rk - bend * 0.5;
         // Curtain: sharp lower edge (outer side toward the viewer), long glow upward.
         float lower = smoothstep( -0.03, 0.0, d );
@@ -257,11 +257,11 @@ void main()
         // Irregular rays: noise around the circle at a fine scale, shifting with the flow.
         // (The roughness was a factor of the rays' pace: the flow times its change moved every ray at once,
         // 03.12.2026.  It shifts them by a bounded amount now.)
-        float rn = noise2( dir * rf * 0.1 + vec2( fk * 5.0, flow * 1.55 + 0.8 * rough ) ) * 0.65
-                   + noise2( dir * rf * 0.3 + vec2( fk, flow * 2.0 ) ) * 0.35;
+        float rn = valueNoise2( dir * rf * 0.1 + vec2( fk * 5.0, flow * 1.55 + 0.8 * rough ) ) * 0.65
+                   + valueNoise2( dir * rf * 0.3 + vec2( fk, flow * 2.0 ) ) * 0.35;
         float rays = smoothstep( 0.35, 0.85, rn );
         rays = mix( rays, 1.0, smoothstep( 0.02, 0.0, abs( d ) ) * 0.5 );
-        float flick = 1.0 + 0.6 * hi * ( noise2( dir * 40.0 + sceneTime * 3.0 ) - 0.5 ) * smoothstep( 0.08, 0.0, d );
+        float flick = 1.0 + 0.6 * hi * ( valueNoise2( dir * 40.0 + sceneTime * 3.0 ) - 0.5 ) * smoothstep( 0.08, 0.0, d );
         float I = glow * ( 0.15 + 1.3 * rays ) * flick * smoothstep( fk - 0.5, fk + 0.5, n_c ) * 0.8;
         // Colour: green at the edge, rising into red/violet; tinted by the photo.
         float mode = clamp( audioMode, 0.0, 1.0 );

@@ -175,7 +175,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p );
     vec2 f = fract( p );
@@ -197,7 +197,7 @@ float fbm2( vec2 p )
     float a = 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        s += a * noise2( p );
+        s += a * valueNoise2( p );
         p = p * 2.03 + vec2( 11.7, 5.3 );
         a *= 0.5;
     }
@@ -313,7 +313,7 @@ float fibre( vec2 p, float angle, float len )
     float c = cos( angle );
     float s = sin( angle );
     vec2  q = vec2( c * p.x + s * p.y, -s * p.x + c * p.y );
-    return noise2( q * vec2( 1.0, len ) );
+    return valueNoise2( q * vec2( 1.0, len ) );
 }
 
 /**  The picture at a place and progress.
@@ -331,7 +331,7 @@ vec4 trans( vec2 p, float d )
     vec2  q = p * vec2( resolution.x / resolution.y, 1.0 ) * ( 6.0 + 4.0 * gKA );
     float len = 7.0;
     float f = 0.4 * fibre( q, 0.35, len ) + 0.3 * fibre( q + 3.1, 1.9, len )
-              + 0.3 * mix( noise2( q * 0.7 ), fibre( q - 5.0, 2.8, len ), clamp( 0.4 * gKB, 0.0, 1.0 ) );
+              + 0.3 * mix( valueNoise2( q * 0.7 ), fibre( q - 5.0, 2.8, len ), clamp( 0.4 * gKB, 0.0, 1.0 ) );
     f = smoothstep( 0.2, 0.8, f );
     float w = trThresh( f, d, 0.2 );
     return mix( a, b, w );

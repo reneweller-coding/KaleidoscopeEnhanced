@@ -83,7 +83,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -102,7 +102,7 @@ float fbm3( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 3; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -258,7 +258,7 @@ void main()
         vec2  d = p - c;
         float ang = atan( d.y, d.x );
         vec2  u = vec2( cos( ang ), sin( ang ) );
-        float edge_n = fbm3( u * 2.0 + h * 10.0 ) + ( 0.1 + 0.25 * rough ) * noise2( u * 9.0 + h * 3.0 );
+        float edge_n = fbm3( u * 2.0 + h * 10.0 ) + ( 0.1 + 0.25 * rough ) * valueNoise2( u * 9.0 + h * 3.0 );
         float rr = length( d * vec2( 1.0, 1.3 ) ) / ( R * ( 0.75 + 0.5 * edge_n ) );
         float inside = smoothstep( 1.0, 0.95, rr );
         // Pigment gathers at the drying edge.

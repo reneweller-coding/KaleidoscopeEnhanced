@@ -76,7 +76,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -216,7 +216,7 @@ vec4 stateStep()
         // the input beam: a broad, slightly noisy profile in the first two rows
         float x = ( float( ip.x ) + 0.5 ) / stateRes.x - 0.5;
         float amp = ( 0.8 + 0.6 * clamp( powerP, 0.0, 1.0 ) ) * ( 0.85 + 0.15 * cos( 6.2831853 * x * 3.0 ) )
-                    * ( 0.96 + 0.08 * noise2( vec2( float( ip.x ) * 0.15, 0.5 ) ) ); // smooth ripples seed the
+                    * ( 0.96 + 0.08 * valueNoise2( vec2( float( ip.x ) * 0.15, 0.5 ) ) ); // smooth ripples seed the
                                                                                      // filaments
         return vec4( amp, 0.0, amp * amp, 1.0 );
     }
@@ -246,7 +246,7 @@ vec4 stateStep()
     // a gentle pump holds the beam's mean power (the medium neither starves nor runs away), and onsets ripple it
     an *= 1.0 + 0.004 * ( 1.0 - dot( an, an ) );
     if ( clamp( audioOnset, 0.0, 1.0 ) > 0.6 )
-        an *= 1.0 + 0.06 * ( noise2( vec2( float( ip.x ) * 0.2, stateFrame * 0.1 ) ) - 0.5 );
+        an *= 1.0 + 0.06 * ( valueNoise2( vec2( float( ip.x ) * 0.2, stateFrame * 0.1 ) ) - 0.5 );
     float m = length( an );
     if ( m > 4.0 )
         an *= 4.0 / m; // a guard, never reached in a healthy run

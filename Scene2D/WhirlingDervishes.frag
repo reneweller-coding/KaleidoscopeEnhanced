@@ -103,7 +103,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -141,7 +141,7 @@ void main()
     vec3 lamp_c = mix( vec3( 1.0, 0.78, 0.5 ), imgPalette( hue * 0.159 + 0.08 ), 0.2 );
     vec2 wq = vec2( p.x * 2.0, p.y * 18.0 );
     vec3 wood = img( fract( vec2( p.x * 0.3, p.y * 0.3 ) + 0.2 ) ) * vec3( 0.35, 0.22, 0.12 );
-    wood *= 0.7 + 0.3 * noise2( wq ) + 0.1 * step( 0.95, fract( p.y * 9.0 ) );
+    wood *= 0.7 + 0.3 * valueNoise2( wq ) + 0.1 * step( 0.95, fract( p.y * 9.0 ) );
     float lamps = 0.6 + 0.9 * exp( -dot( p, p ) * 1.2 );
     vec3  col = wood * lamp_c * lamps * ( 0.5 + 0.5 * swell );
 
@@ -178,8 +178,8 @@ void main()
         skirt += cloth * hem
                  * ( 0.35
                      + 0.8 * hi
-                           * mix( noise2( vec2( ang * 10.0 + spin, fk ) ),
-                                  noise2( vec2( ( ang - 6.2831853 ) * 10.0 + spin, fk ) ), seamW( ang ) ) );
+                           * mix( valueNoise2( vec2( ang * 10.0 + spin, fk ) ),
+                                  valueNoise2( vec2( ( ang - 6.2831853 ) * 10.0 + spin, fk ) ), seamW( ang ) ) );
         // Head and shoulders: the tall felt hat seen from above, dark.
         float head = smoothstep( 0.2, 0.15, r );
         skirt = mix( skirt, vec3( 0.12, 0.08, 0.06 ), head );

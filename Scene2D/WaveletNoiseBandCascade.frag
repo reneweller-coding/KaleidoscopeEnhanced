@@ -62,7 +62,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -137,8 +137,8 @@ void main()
         float f = sc * exp2( fk * 0.9 );
         float ang = 1.1 * fk;
         vec2  dr = vec2( cos( ang ), sin( ang ) ) * t * ( 1.0 + 0.6 * fk );
-        float n1 = noise2( p * f + dr ) - 0.5;
-        float n2 = noise2( p * f * 1.3 + 7.0 - dr.yx ) - 0.5;
+        float n1 = valueNoise2( p * f + dr ) - 0.5;
+        float n2 = valueNoise2( p * f * 1.3 + 7.0 - dr.yx ) - 0.5;
         float aud = fk < 2.0 ? audioBass : ( fk < 5.0 ? audioMid : audioHigh );
         float g = 1.0 + 0.8 * ( clamp( aud, 0.0, 1.0 ) - 0.4 );
         vec3  nc = mix( vec3( 0.5 * ( n1 + n2 ) ), vec3( n1, n2, 0.5 * ( n1 + n2 ) ), 0.25 ) * 2.0;

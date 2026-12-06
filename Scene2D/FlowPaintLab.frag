@@ -96,7 +96,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -463,10 +463,10 @@ vec2 flowVel( int kind, int vi, vec2 p, float t )
         float f2 = lv( vi, 3.0, 1.6, 2.6 );
         float a2 = lv( vi, 4.0, 0.3, 0.7 );
         vec2  q = p * lv( vi, 1.0, 1.0, 2.2 ) + vec2( 0.0, lv( vi, 2.0, 0.05, 0.15 ) * t );
-        float n0 = noise2( q + vec2( e, 0.0 ) ) + a2 * noise2( f2 * q + vec2( e, 0.0 ) );
-        float n1 = noise2( q - vec2( e, 0.0 ) ) + a2 * noise2( f2 * q - vec2( e, 0.0 ) );
-        float n2 = noise2( q + vec2( 0.0, e ) ) + a2 * noise2( f2 * q + vec2( 0.0, e ) );
-        float n3 = noise2( q - vec2( 0.0, e ) ) + a2 * noise2( f2 * q - vec2( 0.0, e ) );
+        float n0 = valueNoise2( q + vec2( e, 0.0 ) ) + a2 * valueNoise2( f2 * q + vec2( e, 0.0 ) );
+        float n1 = valueNoise2( q - vec2( e, 0.0 ) ) + a2 * valueNoise2( f2 * q - vec2( e, 0.0 ) );
+        float n2 = valueNoise2( q + vec2( 0.0, e ) ) + a2 * valueNoise2( f2 * q + vec2( 0.0, e ) );
+        float n3 = valueNoise2( q - vec2( 0.0, e ) ) + a2 * valueNoise2( f2 * q - vec2( 0.0, e ) );
         return lv( vi, 5.0, 1.0, 2.2 ) * vec2( n2 - n3, -( n0 - n1 ) ) / ( 2.0 * e );
     }
     if ( kind == 8 )

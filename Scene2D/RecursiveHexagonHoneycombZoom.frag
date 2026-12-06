@@ -116,7 +116,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -207,7 +207,7 @@ void main()
         // Capped: a matte wax dome with a fine crinkle.
         float r = hd / inner;
         vec3  n = normalize(
-            vec3( g * 1.6 + 0.08 * ( vec2( noise2( w * 12.0 ), noise2( w * 12.0 + 7.0 ) ) - 0.5 ), 1.0 ) );
+            vec3( g * 1.6 + 0.08 * ( vec2( valueNoise2( w * 12.0 ), valueNoise2( w * 12.0 + 7.0 ) ) - 0.5 ), 1.0 ) );
         float dif = max( dot( n, L ), 0.0 );
         col = wax_c * vec3( 0.95, 0.85, 0.7 ) * ( 0.45 + 0.65 * dif ) * light;
     }

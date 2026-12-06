@@ -76,7 +76,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -297,8 +297,8 @@ void main()
     float s1 = 0.0, s2 = 0.0;
     for ( int k = -3; k <= 3; ++k )
     {
-        s1 += noise2( ( p + dir * ( float( k ) * 0.012 - 0.05 * f1 ) ) * fine );
-        s2 += noise2( ( p + dir * ( float( k ) * 0.012 - 0.05 * f2 ) ) * fine + 13.7 );
+        s1 += valueNoise2( ( p + dir * ( float( k ) * 0.012 - 0.05 * f1 ) ) * fine );
+        s2 += valueNoise2( ( p + dir * ( float( k ) * 0.012 - 0.05 * f2 ) ) * fine + 13.7 );
     }
     float wl = abs( 1.0 - 2.0 * f1 );
     float s = ( wl * s2 + ( 1.0 - wl ) * s1 ) / 7.0;

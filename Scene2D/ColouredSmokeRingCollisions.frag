@@ -67,7 +67,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -86,7 +86,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -296,7 +296,7 @@ vec2 ring( vec2 d, float R, float tilt, float lobes, float fray, float stir )
     float rim = 1.0 + 0.12 * fray * sin( lobes * an + stir );
     float tube = abs( r - rim ) * R;
     float w = 0.02 + 0.03 * fray;
-    float sm = exp( -pow( tube / w, 2.0 ) ) * ( 0.6 + 0.4 * noise2( vec2( an * 6.0, stir ) + 3.0 * r ) );
+    float sm = exp( -pow( tube / w, 2.0 ) ) * ( 0.6 + 0.4 * valueNoise2( vec2( an * 6.0, stir ) + 3.0 * r ) );
     sm += fray * 0.6 * exp( -pow( tube / ( 0.6 * w ), 2.0 ) ) * smoothstep( 0.7, 1.0, sin( lobes * an + stir ) );
     return vec2( sm, an / 6.2831853 + 0.5 );
 }

@@ -69,7 +69,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -88,7 +88,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -334,8 +334,8 @@ void main()
     vec2  d = p - c;
     float r = length( d ), th = atan( d.y, d.x );
     vec2  ring = vec2( cos( th ), sin( th ) );
-    float rays = noise2( ring * K + vec2( 0.0, 0.3 * log( r + 0.05 ) - 0.5 * run ) );
-    rays = pow( smoothstep( 0.3, 0.9, rays ), 1.5 ) * ( 0.6 + 0.4 * noise2( ring * 2.0 * K + 13.0 ) );
+    float rays = valueNoise2( ring * K + vec2( 0.0, 0.3 * log( r + 0.05 ) - 0.5 * run ) );
+    rays = pow( smoothstep( 0.3, 0.9, rays ), 1.5 ) * ( 0.6 + 0.4 * valueNoise2( ring * 2.0 * K + 13.0 ) );
     vec3 col = famCol( fh, 0.45 ) * 0.02;
     col += famLight( fh, 0.35, 0.3 ) * rays * exp( -r / 0.6 ) * 0.5 * glow;
     for ( int k = 0; k < 4; ++k )

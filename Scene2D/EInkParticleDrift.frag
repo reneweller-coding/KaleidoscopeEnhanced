@@ -62,7 +62,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -81,7 +81,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -173,7 +173,7 @@ void main()
     float q = quantL( l, lv );
     float qg = quantL( lg, lv );
     float S = ( 3.0 + 4.0 * clamp( sizeP, 0.0, 1.0 ) ) * resolution.y / 270.0;
-    float cap = noise2( fc / S + 0.2 * sceneTime * vec2( 1.0, -0.6 ) );
+    float cap = valueNoise2( fc / S + 0.2 * sceneTime * vec2( 1.0, -0.6 ) );
     float cloud = fbm( p * 3.0 + 0.04 * sceneTime );
     float ghost = ( 0.25 + 0.4 * clamp( audioSwell, 0.0, 1.0 ) ) * smoothstep( 0.35, 0.7, cloud );
     float g = mix( q, qg, ghost );

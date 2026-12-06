@@ -143,7 +143,7 @@ float hash31( vec3 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -161,7 +161,7 @@ float noise2( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise3( vec3 p )
+float valueNoise3( vec3 p )
 {
     vec3 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -188,7 +188,7 @@ float fbm3( vec3 p, int oct )
     {
         if ( i >= oct )
             break;
-        s += a * noise3( p );
+        s += a * valueNoise3( p );
         p *= 2.02;
         a *= 0.5;
     }
@@ -209,7 +209,7 @@ float terrainH( vec2 p, float relief )
     float h = 0.0, a = 1.0, f = 1.0;
     for ( int i = 0; i < 7; ++i )
     {
-        float n = noise2( p * f );
+        float n = valueNoise2( p * f );
         n = 1.0 - abs( n * 2.0 - 1.0 ); // ridge
         n *= n;
         h += n * a;

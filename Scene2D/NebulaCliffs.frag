@@ -99,7 +99,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -118,7 +118,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 1.9;
         a *= 0.5;
     }
@@ -136,7 +136,7 @@ float ridged( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        float n = 1.0 - abs( 2.0 * noise2( p ) - 1.0 );
+        float n = 1.0 - abs( 2.0 * valueNoise2( p ) - 1.0 );
         v += a * n * n;
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 4.7;
         a *= 0.5;
@@ -202,7 +202,7 @@ float edgeAt( float x, float fl, float dp )
 {
     float base = -0.08 - 0.17 * fl + 0.1 * ( dp - 1.0 );
     float r = ridged( vec2( x * 1.1, fl * 5.0 ) );
-    float spire = pow( smoothstep( 0.55, 0.95, noise2( vec2( x * 2.3, fl * 9.0 ) ) ), 2.0 );
+    float spire = pow( smoothstep( 0.55, 0.95, valueNoise2( vec2( x * 2.3, fl * 9.0 ) ) ), 2.0 );
     return base + 0.42 * dp * ( r - 0.3 ) + 0.3 * dp * spire * ( 1.0 - 0.3 * fl )
            + 0.05 * fbm( vec2( x * 6.0, fl * 3.0 ) );
 }

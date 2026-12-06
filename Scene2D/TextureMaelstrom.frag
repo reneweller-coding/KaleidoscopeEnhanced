@@ -75,7 +75,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -94,7 +94,7 @@ float fbm3( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 3; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -331,7 +331,7 @@ void main()
                          glowColour( imgLod( tuv, 6.0 ), vec2( cos( a ), sin( a ) ) + lr * 0.1, hueP * 0.159 ) * 1.5,
                          0.45 );
         c = mix( c, vec3( 0.9, 0.97, 1.0 ), foam * 0.55 * ( 0.7 + 0.5 * swell ) );
-        c += vec3( 1.0 ) * foam * pow( noise2( dir * 30.0 + lr * 8.0 ), 6.0 ) * ( 0.3 + 1.2 * hi );
+        c += vec3( 1.0 ) * foam * pow( valueNoise2( dir * 30.0 + lr * 8.0 ), 6.0 ) * ( 0.3 + 1.2 * hi );
         col += c * w;
     }
     // Depth: the walls darken toward the eye, a cold glow at the bottom.

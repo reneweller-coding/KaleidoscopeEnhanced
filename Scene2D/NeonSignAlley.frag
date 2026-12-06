@@ -105,7 +105,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -244,7 +244,7 @@ vec3 alley( vec3 ro, vec3 rd, out float tWall )
         // Sky strip between the eaves: city glow over rain clouds.
         float ts = ( H - ro.y ) / max( rd.y, 1e-4 );
         vec3  sp = ro + rd * ts;
-        float cl = noise2( sp.xz * vec2( 1.2, 0.25 ) + vec2( 0.0, sceneTime * 0.05 ) );
+        float cl = valueNoise2( sp.xz * vec2( 1.2, 0.25 ) + vec2( 0.0, sceneTime * 0.05 ) );
         col = mix( vec3( 0.02, 0.02, 0.05 ), imgPalette( g_hue * 0.159 + 0.6 ) * 0.12, cl );
         tWall = ts;
     }
@@ -325,7 +325,7 @@ void main()
         if ( tf < tWall )
         {
             vec3  fp = ro + rd * tf;
-            float puddle = smoothstep( 0.35, 0.6, noise2( fp.xz * vec2( 1.6, 0.7 ) ) );
+            float puddle = smoothstep( 0.35, 0.6, valueNoise2( fp.xz * vec2( 1.6, 0.7 ) ) );
             // Rain rings: round, expanding, in jittered cells.
             vec2  rc = floor( fp.xz * 3.0 ), rf = fract( fp.xz * 3.0 ) - 0.5;
             vec2  rj = vec2( hash21( rc + 3.1 ), hash21( rc + 8.7 ) ) - 0.5;
@@ -333,7 +333,7 @@ void main()
             float ring = exp( -abs( length( rf - rj * 0.5 ) - ph * 0.45 ) * 60.0 ) * ( 1.0 - ph )
                          * smoothstep( 0.0, 0.1, ph ); // (04.12.2026: the phase starts over at full strength -- in one
                                                        // frame at every turn; it rises over some frames now)
-            vec2  wob = vec2( noise2( fp.xz * 9.0 + sceneTime ), noise2( fp.xz * 9.0 - sceneTime ) ) - 0.5;
+            vec2  wob = vec2( valueNoise2( fp.xz * 9.0 + sceneTime ), valueNoise2( fp.xz * 9.0 - sceneTime ) ) - 0.5;
             vec3  rr = normalize( vec3( rd.x + wob.x * 0.02, -rd.y, rd.z + wob.y * 0.02 + ring * 0.03 ) );
             float dummy;
             vec3  refl = alley( fp + vec3( 0.0, 0.001, 0.0 ), rr, dummy );

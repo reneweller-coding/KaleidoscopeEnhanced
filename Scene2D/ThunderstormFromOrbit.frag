@@ -106,7 +106,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -125,7 +125,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = p * 2.03 + 3.7;
         a *= 0.5;
     }
@@ -176,7 +176,7 @@ void main()
         vec2  ci = floor( cq ), cf = fract( cq ) - 0.5;
         vec2  cj = hash22( ci ) - 0.5;
         float pt = smoothstep( 0.22, 0.05, length( cf - cj * 0.6 ) ) * step( 1.0 - 0.55 * settled, hash21( ci + 3.0 ) );
-        float roads = smoothstep( 0.03, 0.0, abs( noise2( g * 6.0 ) - 0.5 ) ) * settled;
+        float roads = smoothstep( 0.03, 0.0, abs( valueNoise2( g * 6.0 ) - 0.5 ) ) * settled;
         vec3  city_c = mix( vec3( 1.0, 0.68, 0.3 ), imgPalette( hue * 0.159 + 0.08 ), 0.2 );
         vec3  ground = city_c * ( pt * ( 0.6 + 0.4 * hash21( ci + 5.0 ) ) + roads * 0.12 + settled * 0.03 )
                        + vec3( 0.004, 0.006, 0.012 );

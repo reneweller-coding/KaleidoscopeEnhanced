@@ -104,7 +104,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -123,7 +123,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = p * 2.03 + 3.7;
         a *= 0.5;
     }
@@ -142,7 +142,7 @@ float ridgeN( float x, float seed )
     float v = 0.0, a = 0.5, f = 1.0;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * ( 1.0 - abs( noise2( vec2( x * f, seed ) ) * 2.0 - 1.0 ) );
+        v += a * ( 1.0 - abs( valueNoise2( vec2( x * f, seed ) ) * 2.0 - 1.0 ) );
         f *= 2.1;
         a *= 0.5;
     }
@@ -166,7 +166,7 @@ float cloudH( vec2 w )
     float v = 0.0, a = 0.5, f = 1.0;
     for ( int i = 0; i < 4; ++i )
     {
-        float n = noise2( q * f * 1.7 + float( i ) * 5.3 );
+        float n = valueNoise2( q * f * 1.7 + float( i ) * 5.3 );
         v += a * sqrt( max( 1.0 - pow( 2.0 * n - 1.0, 2.0 ), 0.0 ) ); // round caps
         f *= 2.2;
         a *= 0.5;
@@ -223,7 +223,7 @@ void main()
         float rim = exp( -( ridge - p.y ) * 60.0 ) * smoothstep( 0.0, 1.0, 1.0 - abs( p.x - sun.x ) * 0.5 );
         // Slopes facing the sun catch its light: the ridge's own slope.
         // (A broad, smooth wash: a fine slope term striped the rock.)
-        float face = smoothstep( 0.9, 0.0, abs( p.x - sun.x ) ) * 0.5 + 0.2 * noise2( p * vec2( 4.0, 9.0 ) + fi );
+        float face = smoothstep( 0.9, 0.0, abs( p.x - sun.x ) ) * 0.5 + 0.2 * valueNoise2( p * vec2( 4.0, 9.0 ) + fi );
         rock += sun_c * face * 0.3 * exp( -( ridge - p.y ) * 7.0 );
         vec3 layer = rock + sun_c * rim * ( 0.35 + 0.9 * e );
         if ( i == 3 )

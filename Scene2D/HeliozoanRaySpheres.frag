@@ -66,7 +66,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -85,7 +85,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -304,7 +304,7 @@ void main()
         // the body: a granular glowing sphere
         float rb = 0.12 * S;
         col += famLight( fh, 0.3 + 0.4 * hs, 0.4 )
-               * ( smoothstep( rb, rb * 0.7, r ) * ( 0.3 + 0.4 * noise2( d * 300.0 + 9.0 * hs ) )
+               * ( smoothstep( rb, rb * 0.7, r ) * ( 0.3 + 0.4 * valueNoise2( d * 300.0 + 9.0 * hs ) )
                    + exp( -pow( ( r - rb ) / 0.003, 2.0 ) ) * 0.5 );
         // the nearest ray: at an even angle; those pointing at a neighbour reach out to meet it halfway
         float j = floor( an / 6.2831853 * N + 0.5 );

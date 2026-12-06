@@ -109,7 +109,7 @@ float hash13( vec3 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise3( vec3 x )
+float valueNoise3( vec3 x )
 {
     vec3 i = floor( x ), f = fract( x );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -131,7 +131,7 @@ float fbm( vec3 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        v += a * noise3( p );
+        v += a * valueNoise3( p );
         p = p * 2.07 + 5.1;
         a *= 0.5;
     }
@@ -195,7 +195,7 @@ void main()
     {
         float z = float( i ) / 16.0;
         vec3  sp = vec3( p * ( 1.5 + z ), z * 2.0 ) + vec3( 0.0, -t * 0.5, 0.0 );
-        vec3  warp = vec3( noise3( sp * 1.2 + t * 0.2 ), noise3( sp * 1.2 + 9.0 - t * 0.15 ), 0.0 ) - 0.5;
+        vec3  warp = vec3( valueNoise3( sp * 1.2 + t * 0.2 ), valueNoise3( sp * 1.2 + 9.0 - t * 0.15 ), 0.0 ) - 0.5;
         float d = fbm( sp * 2.0 + warp * 0.8 );
         d = clamp( ( d - 0.4 ) * 3.0 * dens, 0.0, 1.0 );
         // The mask: strongest at the lattice plane (z ~ 0.5), open elsewhere

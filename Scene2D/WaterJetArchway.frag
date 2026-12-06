@@ -75,7 +75,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -94,7 +94,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -342,7 +342,7 @@ void main()
         float u = ( x / W + 1.0 ) * 0.5; // 0 at the nozzle, 1 where it lands
         float ph = fract( beats - 0.8 * u + 0.37 * k );
         float on = smoothstep( 0.0, 0.06, ph ) * ( 1.0 - smoothstep( 0.6, 0.7, ph ) );
-        float sparkle = 0.6 + 0.4 * noise2( vec2( u * 60.0 - 8.0 * beats, k ) );
+        float sparkle = 0.6 + 0.4 * valueNoise2( vec2( u * 60.0 - 8.0 * beats, k ) );
         float wpx = max( jw, 1.2 * px );
         col += water * exp( -pow( dist / wpx, 2.0 ) ) * on * sparkle * fade * 1.2;
         col += water * exp( -dist / ( 4.0 * wpx ) ) * on * fade * 0.12;
@@ -355,6 +355,6 @@ void main()
     // the floor: a dark pool mirroring the glow
     if ( p.y < Y0 / 3.0 )
         col += famCol( fh, 0.4 ) * 0.04
-               * ( 0.7 + 0.3 * noise2( vec2( p.x * 8.0, 2.0 / ( Y0 / 3.0 - p.y + 0.05 ) + fly ) ) );
+               * ( 0.7 + 0.3 * valueNoise2( vec2( p.x * 8.0, 2.0 / ( Y0 / 3.0 - p.y + 0.05 ) + fly ) ) );
     finish( famExpose( col, 2.10, 0.80, 0.03, fh ) );
 }

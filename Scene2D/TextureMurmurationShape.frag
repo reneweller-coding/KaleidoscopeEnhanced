@@ -85,7 +85,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -104,7 +104,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -122,7 +122,7 @@ float fbm3( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 3; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -254,7 +254,7 @@ void main()
     // The photo shapes the flock by local contrast (every photo gives some shape).
     shape_d = 0.5 + ( shape_d - ( 1.0 - luma( imgLod( uv, 7.0 ) ) ) ) * 2.0;
     float field = mix( blob, shape_d, 0.5 * clamp( shapeP, 0.0, 1.0 ) )
-                  + 0.1 * rough * ( noise2( p * 10.0 + T ) - 0.5 );
+                  + 0.1 * rough * ( valueNoise2( p * 10.0 + T ) - 0.5 );
     float dens = smoothstep( 0.42 + spread, 0.72, field )
                  * smoothstep( 0.9, 0.6, length( w * vec2( 0.6, 1.0 ) ) - 0.3 );
     // Ripples of density travelling through the flock.

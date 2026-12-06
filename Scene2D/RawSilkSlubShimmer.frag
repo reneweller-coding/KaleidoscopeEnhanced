@@ -60,7 +60,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -138,9 +138,9 @@ void main()
     float hw = hash21( vec2( ci.x, 3.0 ) );
     float hf = hash21( vec2( ci.y, 9.0 ) );
     float slub_w = smoothstep( 1.0 - ( 0.15 + 0.3 * clamp( audioRoughness, 0.0, 1.0 ) ), 1.0,
-                               noise2( vec2( ci.x * 0.7, p.y * 14.0 + 3.0 * hw ) ) );
+                               valueNoise2( vec2( ci.x * 0.7, p.y * 14.0 + 3.0 * hw ) ) );
     float slub_f = smoothstep( 1.0 - ( 0.15 + 0.3 * clamp( audioRoughness, 0.0, 1.0 ) ), 1.0,
-                               noise2( vec2( ci.y * 0.7, p.x * 14.0 + 5.0 * hf ) ) );
+                               valueNoise2( vec2( ci.y * 0.7, p.x * 14.0 + 5.0 * hf ) ) );
     float w_warp = 0.7 + 0.3 * slub_w;
     float w_weft = 0.7 + 0.3 * slub_f;
     float over = mod( ci.x + ci.y, 2.0 );

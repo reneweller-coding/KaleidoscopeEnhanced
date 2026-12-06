@@ -106,7 +106,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -125,7 +125,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -191,8 +191,8 @@ void main()
     float sd = length( p - sun );
     sky += vec3( 1.0, 0.75, 0.4 ) * exp( -sd * 3.5 ) * ( 0.6 + 0.5 * swell )
            + vec3( 1.0, 0.95, 0.8 ) * exp( -sd * sd * 400.0 ) * 1.5;
-    float roofs = hy + 0.03 * smoothstep( 0.2, 0.8, noise2( vec2( p.x * 4.0, 2.0 ) ) );
-    roofs += 0.03 * noise2( vec2( p.x * 6.0, 1.0 ) );
+    float roofs = hy + 0.03 * smoothstep( 0.2, 0.8, valueNoise2( vec2( p.x * 4.0, 2.0 ) ) );
+    roofs += 0.03 * valueNoise2( vec2( p.x * 6.0, 1.0 ) );
     vec3 outside = mix( sky,
                         mix( vec3( 0.75, 0.72, 0.8 ), vec3( 0.3, 0.3, 0.45 ), smoothstep( roofs, roofs - 0.3, p.y ) ),
                         smoothstep( roofs + 0.01, roofs - 0.01, p.y ) );

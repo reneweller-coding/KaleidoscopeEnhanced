@@ -107,7 +107,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -162,7 +162,7 @@ void main()
     temp += road * ( 0.12 + 0.22 * clamp( audioBass, 0.0, 1.0 ) ); // asphalt stores heat
     temp += 0.1 * swell;
     // A little structure so windows and edges read as separate surfaces.
-    temp += 0.06 * ( noise2( p * 26.0 ) - 0.5 );
+    temp += 0.06 * ( valueNoise2( p * 26.0 ) - 0.5 );
     // The street itself, drawn rather than hoped for: a facade block on each
     // side with warm windows, the road plane between them, a cold sky above.
     float fac_l = smoothstep( -0.1, -0.16, p.x + aspect * 0.5 - 0.34 ) * step( horizon - 0.02, p.y );
@@ -220,7 +220,7 @@ void main()
         // Breath: a cool-warm plume in front of the head, drifting on the clock.
         vec2  br = wq - vec2( dir * 0.06, 0.11 );
         float breath = exp( -length( br * vec2( 1.4, 2.2 ) ) * 9.0 )
-                       * ( 0.5 + 0.5 * noise2( wq * 12.0 + clock * 1.5 ) );
+                       * ( 0.5 + 0.5 * valueNoise2( wq * 12.0 + clock * 1.5 ) );
         temp += breath * 0.16;
     }
     vec3 col = ironbow( temp );

@@ -84,7 +84,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -103,7 +103,7 @@ float fbm3( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 3; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -253,7 +253,7 @@ void main()
         float band_ang = ( hash11( band * 3.1 ) - 0.5 ) * 1.4;
         vec2  dir = normalize( vec2( cos( band_ang ), sin( band_ang ) ) + dir_photo * 0.5 * gm );
         vec2  nrm = vec2( -dir.y, dir.x );
-        float ph = dot( p, nrm ) * freq + 3.0 * fbm3( p * 2.0 + band ) + 1.5 * rough * noise2( p * 30.0 );
+        float ph = dot( p, nrm ) * freq + 3.0 * fbm3( p * 2.0 + band ) + 1.5 * rough * valueNoise2( p * 30.0 );
         hsum += wgt * sin( ph );
         gsum += wgt * nrm * cos( ph );
         wsum += wgt;

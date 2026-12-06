@@ -111,7 +111,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -130,7 +130,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -262,7 +262,7 @@ void main()
         float size = 0.012 + 0.03 * hash11( fk * 5.7 );
         float a = T * ( 0.05 + 0.1 * hash11( fk * 2.2 ) ) + fk;
         vec2  dd = mat2( cos( a ), -sin( a ), sin( a ), cos( a ) ) * ( p - dc );
-        float shard = max( abs( dd.x ) - size, abs( dd.y ) - size * 0.45 ) + 0.004 * noise2( dd * 200.0 );
+        float shard = max( abs( dd.x ) - size, abs( dd.y ) - size * 0.45 ) + 0.004 * valueNoise2( dd * 200.0 );
         float m = smoothstep( 0.002, 0.0, shard );
         vec3  dcol = vec3( 0.06, 0.06, 0.08 ) + glow_c * 0.25 * smoothstep( -size * 0.45, size * 0.45, -dd.y );
         col = mix( col, dcol, m );

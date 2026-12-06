@@ -88,7 +88,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise3( vec3 p )
+float valueNoise3( vec3 p )
 {
     vec3 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -114,7 +114,7 @@ float fbm3( vec3 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise3( p );
+        v += a * valueNoise3( p );
         p = p * 2.03 + 1.7;
         a *= 0.5;
     }
@@ -127,7 +127,7 @@ float fbm3( vec3 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -221,7 +221,7 @@ void main()
                 rim_l += exp( -pow( ( dl - 1.0 ) * 6.0, 2.0 ) ) * smoothstep( 0.2, -0.6, dv.x ) * fade;
             }
         }
-        float tex = 0.75 + 0.25 * mix( noise2( g * 20.0 ), 0.5, smoothstep( 3.0, 10.0, z ) );
+        float tex = 0.75 + 0.25 * mix( valueNoise2( g * 20.0 ), 0.5, smoothstep( 3.0, 10.0, z ) );
         vec3  regolith = vec3( 0.55, 0.53, 0.5 ) * tex * ( 0.45 + 0.4 * smoothstep( 0.0, 0.2, dd ) );
         regolith *= 1.0 - clamp( shade, 0.0, 0.95 );
         regolith += vec3( 0.7 ) * clamp( rim_l, 0.0, 1.0 ) * 0.3;

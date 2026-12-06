@@ -113,7 +113,7 @@ float hash31( vec3 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise3( vec3 p )
+float valueNoise3( vec3 p )
 {
     vec3 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -281,7 +281,7 @@ void main()
         float st = hash31( si );
         vec3  sf = fract( sd ) - 0.5;
         col += vec3( 0.9, 0.92, 1.0 ) * smoothstep( 0.15, 0.0, length( sf ) ) * step( 0.992, st );
-        col += vec3( 0.12, 0.05, 0.14 ) * smoothstep( 0.5, 0.9, noise3( rd * 3.0 ) ) * 0.5;
+        col += vec3( 0.12, 0.05, 0.14 ) * smoothstep( 0.5, 0.9, valueNoise3( rd * 3.0 ) ) * 0.5;
         // A banded gas giant hangs in the sky (the fill light's source).
         vec3  gd = normalize( vec3( -0.6, -0.2, 0.7 ) );
         float ca = dot( rd, gd );
@@ -292,7 +292,7 @@ void main()
             vec2  q = vec2( dot( rd, gu ), dot( rd, gv ) ) / sin( g_r );
             float z = sqrt( max( 1.0 - dot( q, q ), 0.0 ) );
             vec3  gn = normalize( q.x * gu + q.y * gv - z * gd );
-            float band = 0.5 + 0.5 * sin( q.y * 14.0 + 3.0 * noise3( vec3( q * 3.0, 1.0 ) ) );
+            float band = 0.5 + 0.5 * sin( q.y * 14.0 + 3.0 * valueNoise3( vec3( q * 3.0, 1.0 ) ) );
             vec3  gcol = mix( vec3( 0.75, 0.55, 0.35 ), vec3( 0.95, 0.88, 0.72 ), band );
             float gl = max( dot( gn, sun_dir ), 0.0 );
             col = gcol * ( 0.03 + 1.1 * gl ) * ( 0.9 + 0.3 * swell ) * smoothstep( 1.0, 0.97, length( q ) );
@@ -359,7 +359,7 @@ void main()
         else
         {
             // Rock: cratered, grey-brown, lit hard by the sun.
-            float cr = noise3( p * 0.9 ) * 0.6 + noise3( p * 2.7 ) * 0.4;
+            float cr = valueNoise3( p * 0.9 ) * 0.6 + valueNoise3( p * 2.7 ) * 0.4;
             vec3  rock_c = mix( vec3( 0.3, 0.27, 0.24 ), vec3( 0.5, 0.45, 0.38 ), cr );
             if ( mat == 3.0 )
                 rock_c *= 0.85;

@@ -108,7 +108,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -145,7 +145,7 @@ void main()
         float warp = 0.5 + 0.5 * sin( uv.x * resolution.x * 0.9 );
         float weft = 0.5 + 0.5 * sin( uv.y * resolution.y * 0.9 );
         linen *= 0.82 + 0.22 * ( warp * weft + ( 1.0 - warp ) * ( 1.0 - weft ) );
-        linen *= 0.93 + 0.12 * noise2( p * 130.0 );
+        linen *= 0.93 + 0.12 * valueNoise2( p * 130.0 );
         vec3 cloth = linen * lamp;
 
         // How far the work has got: the design is stitched petal by petal,
@@ -268,7 +268,7 @@ void main()
     // The hoop: two rings of pale wood with the tension screw at the top.
     float ring = smoothstep( 0.03, 0.012, abs( rr - hoop_r - 0.012 ) );
     vec3  wood = mix( vec3( 0.78, 0.64, 0.42 ), imgPalette( hue * 0.159 + 0.1 ), 0.2 );
-    wood *= 0.7 + 0.45 * noise2( p * 60.0 );
+    wood *= 0.7 + 0.45 * valueNoise2( p * 60.0 );
     wood *= 0.6 + 0.6 * smoothstep( -0.2, 0.4, p.y );
     col = mix( col, wood * lamp, ring );
     col += vec3( 1.0, 0.97, 0.9 ) * smoothstep( 0.006, 0.0, abs( rr - hoop_r - 0.002 ) ) * 0.35 * lamp;

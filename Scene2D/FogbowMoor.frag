@@ -107,7 +107,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -126,7 +126,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -176,7 +176,7 @@ void main()
         vec3  ground = mix( vec3( 0.32, 0.22, 0.22 ), vec3( 0.6, 0.56, 0.4 ), smoothstep( 0.45, 0.62, heath ) );
         ground = mix( ground, ground * imgPalette( 0.08 + hueP * 0.159 ) * 1.4, 0.08 );
         // Tussock texture, blurring out with distance.
-        ground *= 0.82 + 0.28 * mix( noise2( gq * vec2( 18.0, 10.0 ) ), 0.5, smoothstep( 0.02, 0.2, fw ) );
+        ground *= 0.82 + 0.28 * mix( valueNoise2( gq * vec2( 18.0, 10.0 ) ), 0.5, smoothstep( 0.02, 0.2, fw ) );
         // Peat pools mirroring the white sky.
         float pool = smoothstep( 0.68, 0.72, fbm( gq * vec2( 0.6, 1.2 ) + 11.0 ) );
         ground = mix( ground, mix( vec3( 0.12, 0.12, 0.13 ), fog_c * 0.95, 0.75 ), pool );
@@ -209,11 +209,11 @@ void main()
             float yy = ( p.y - yb ) / th;
             float crown = smoothstep( 0.03, 0.02,
                                       length( vec2( ( p.x - cx ) * 1.6, ( yy - 0.68 ) * th ) )
-                                          - 0.02 * noise2( vec2( p.x * 150.0, p.y * 150.0 ) ) );
+                                          - 0.02 * valueNoise2( vec2( p.x * 150.0, p.y * 150.0 ) ) );
             float trunk = step( abs( p.x - cx ), 0.0015 ) * step( yy, 0.75 );
             tr = max( tr, clamp( crown + trunk, 0.0, 1.0 ) * step( 0.0, yy ) );
         }
-        float wall = step( p.y, yb + 0.006 + 0.002 * noise2( vec2( p.x * 90.0, 2.0 ) ) ) * step( yb - 0.002, p.y );
+        float wall = step( p.y, yb + 0.006 + 0.002 * valueNoise2( vec2( p.x * 90.0, 2.0 ) ) ) * step( yb - 0.002, p.y );
         float fz = 1.0 - exp( -zt * 0.12 * fog_d );
         vec3  tc = mix( vec3( 0.3, 0.3, 0.28 ), fog_c, fz );
         col = mix( col, tc, max( tr, wall ) );

@@ -107,7 +107,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -126,7 +126,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -144,7 +144,7 @@ float gJag; ///< How jagged the spires are this frame, 0..1.
  **/
 float towers( float x )
 {
-    float h = 0.08 + 0.07 * fbm( vec2( x * 3.0, 1.0 ) ) + 0.03 * noise2( vec2( x * 14.0, 2.0 ) );
+    float h = 0.08 + 0.07 * fbm( vec2( x * 3.0, 1.0 ) ) + 0.03 * valueNoise2( vec2( x * 14.0, 2.0 ) );
     h *= smoothstep( 1.1, 0.7, abs( x + 0.05 ) );
     for ( int k = 0; k < 16; ++k )
     {
@@ -157,10 +157,10 @@ float towers( float x )
         // Sheer walls, a craggy summit block.
         float dd = clamp( d, 0.0, 1.0 );
         float spike = ht * ( 1.0 - pow( dd, 5.0 - 2.5 * gJag ) ) * ( 1.0 - 0.12 * dd )
-                      + 0.02 * ( noise2( vec2( x * 30.0, fk ) ) - 0.5 ) * step( dd, 0.95 );
+                      + 0.02 * ( valueNoise2( vec2( x * 30.0, fk ) ) - 0.5 ) * step( dd, 0.95 );
         h = max( h, spike );
     }
-    h += 0.01 * ( 0.5 + gJag ) * ( noise2( vec2( x * 60.0, 3.0 ) ) - 0.5 );
+    h += 0.01 * ( 0.5 + gJag ) * ( valueNoise2( vec2( x * 60.0, 3.0 ) ) - 0.5 );
     return h;
 }
 
@@ -198,14 +198,14 @@ void main()
         float flute = fbm( vec2( p.x * 38.0, p.y * 3.0 ) );
         float gully = smoothstep( 0.35, 0.65, flute );
         // Ledges with snow, running roughly level.
-        float ledge = smoothstep( 0.86, 0.92, noise2( vec2( p.x * 25.0, p.y * 90.0 ) ) )
-                      * smoothstep( 0.4, 0.8, noise2( vec2( p.x * 8.0, p.y * 12.0 ) ) );
+        float ledge = smoothstep( 0.86, 0.92, valueNoise2( vec2( p.x * 25.0, p.y * 90.0 ) ) )
+                      * smoothstep( 0.4, 0.8, valueNoise2( vec2( p.x * 8.0, p.y * 12.0 ) ) );
         vec3  rock = vec3( 0.82, 0.78, 0.72 ) * ( 0.7 + 0.3 * gully );
         // Faces toward the west (left) catch the last light.
         float face = clamp( 0.55 - slope * 0.25 + 0.3 * ( gully - 0.5 ), 0.2, 1.0 );
         // The earth's shadow climbs up the walls, slowly and boundedly.
         float shadow_line = base + 0.02 + 0.2 * smoothstep( 0.0, 240.0, T )
-                            + 0.03 * ( noise2( vec2( p.x * 4.0, 7.0 ) ) - 0.5 );
+                            + 0.03 * ( valueNoise2( vec2( p.x * 4.0, 7.0 ) ) - 0.5 );
         float lit = smoothstep( shadow_line - 0.01, shadow_line + 0.02, p.y );
         vec3  glow_c = mix( vec3( 1.0, 0.45, 0.4 ), vec3( 1.0, 0.6, 0.3 ), smoothstep( 0.1, 0.35, p.y - base ) );
         glow_c = mix( glow_c, imgPalette( 0.95 + hueP * 0.159 ) * 1.3, 0.1 );
@@ -215,9 +215,9 @@ void main()
         col = mix( col, vec3( 0.95, 0.92, 1.0 ) * mix( dusk, glow_c * ( 0.9 + 0.6 * swell ), lit ) * 1.1, ledge * 0.5 );
         // Scree at the foot, then dark forested slopes down into the valley.
         col = mix( col, vec3( 0.5, 0.5, 0.55 ) * dusk, smoothstep( base + 0.05, base + 0.01, p.y ) );
-        float canopy = 0.6 + 0.5 * noise2( p * vec2( 160.0, 90.0 ) ) * noise2( p * vec2( 40.0, 25.0 ) + 3.0 );
+        float canopy = 0.6 + 0.5 * valueNoise2( p * vec2( 160.0, 90.0 ) ) * valueNoise2( p * vec2( 40.0, 25.0 ) + 3.0 );
         col = mix( col, vec3( 0.07, 0.11, 0.12 ) * canopy,
-                   smoothstep( base + 0.015, base - 0.01, p.y + 0.02 * noise2( vec2( p.x * 12.0, 5.0 ) ) ) );
+                   smoothstep( base + 0.015, base - 0.01, p.y + 0.02 * valueNoise2( vec2( p.x * 12.0, 5.0 ) ) ) );
     }
 
     // The meadow ridge in the foreground with larches and a hut.
@@ -242,7 +242,7 @@ void main()
         }
     }
     float meadow = smoothstep( 0.002, -0.002, p.y - mr );
-    vec3  grass = vec3( 0.1, 0.16, 0.12 ) * ( 0.8 + 0.2 * noise2( p * 40.0 ) );
+    vec3  grass = vec3( 0.1, 0.16, 0.12 ) * ( 0.8 + 0.2 * valueNoise2( p * 40.0 ) );
     col = mix( col, grass, meadow );
     col = mix( col, vec3( 0.03, 0.05, 0.05 ), trees );
     // The hut with a warm window.

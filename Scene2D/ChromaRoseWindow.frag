@@ -75,7 +75,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -94,7 +94,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -365,7 +365,7 @@ void main()
     col = mix( col, glass * ( 0.22 + 1.3 * c ) * glow, in_petal );
     // the window's light falling outward into the dark, a shaft for every pane
     vec2  dir = vec2( cos( a + rot ), sin( a + rot ) );
-    float shaft = ( 0.55 + 0.45 * noise2( dir * 7.0 + vec2( 0.0, 0.05 * sceneTime ) ) )
+    float shaft = ( 0.55 + 0.45 * valueNoise2( dir * 7.0 + vec2( 0.0, 0.05 * sceneTime ) ) )
                   * smoothstep( 0.97 * R, 1.03 * R, r ) * exp( -2.2 * ( r - R ) );
     col += glass * ( 0.3 + 1.5 * c ) * shaft * 0.6 * glow;
     // the tracery: the petals' outlines, the rings and the oculus

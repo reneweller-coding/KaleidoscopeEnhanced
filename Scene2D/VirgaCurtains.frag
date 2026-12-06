@@ -107,7 +107,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -126,7 +126,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -174,8 +174,8 @@ void main()
         float len = 0.18 + 0.3 * fbm( vec2( xs * 3.0, 7.0 ) );
         float fade = pow( smoothstep( len, 0.0, below ), 0.7 ) * smoothstep( -0.02, 0.01, below );
         // Streaks falling within the curtain.
-        float streak = noise2( vec2( xs * 70.0, p.y * 2.0 + T * 0.4 ) ) * 0.4
-                       + noise2( vec2( xs * 18.0, p.y * 1.2 + T * 0.25 ) ) * 0.6;
+        float streak = valueNoise2( vec2( xs * 70.0, p.y * 2.0 + T * 0.4 ) ) * 0.4
+                       + valueNoise2( vec2( xs * 18.0, p.y * 1.2 + T * 0.25 ) ) * 0.6;
         float v = where * fade * ( 0.45 + 0.75 * smoothstep( 0.25, 0.7, streak ) );
         // Backlit: bright gold and silver near the sun, grey further away.
         float back = exp( -abs( p.x - sun.x ) * 1.6 );
@@ -187,8 +187,8 @@ void main()
     if ( p.y < hz + 0.035 )
     {
         float mesa = hz
-                     + 0.03 * smoothstep( 0.45, 0.55, noise2( vec2( p.x * 3.0, 4.0 ) ) )
-                           * ( 0.6 + 0.4 * step( 0.5, noise2( vec2( p.x * 10.0, 5.0 ) ) ) );
+                     + 0.03 * smoothstep( 0.45, 0.55, valueNoise2( vec2( p.x * 3.0, 4.0 ) ) )
+                           * ( 0.6 + 0.4 * step( 0.5, valueNoise2( vec2( p.x * 10.0, 5.0 ) ) ) );
         if ( p.y < mesa )
             col = mix( vec3( 0.38, 0.3, 0.3 ), col, 0.35 );
         if ( p.y < hz )

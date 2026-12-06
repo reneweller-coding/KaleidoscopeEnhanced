@@ -97,7 +97,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -199,7 +199,7 @@ void main()
     // The frame: two plates and three posts.
     float plate = step( abs( abs( p.y ) - 0.455 ), 0.022 ) * step( abs( p.x ), 0.3 );
     vec3  frame_col = mix( vec3( 0.45, 0.3, 0.16 ), imgPalette( hue * 0.159 + 0.08 ), 0.25 );
-    frame_col *= 0.7 + 0.4 * noise2( p * 50.0 );
+    frame_col *= 0.7 + 0.4 * valueNoise2( p * 50.0 );
     col = mix( col, frame_col * lamp, plate );
     for ( int k = -1; k <= 1; k += 2 )
     {

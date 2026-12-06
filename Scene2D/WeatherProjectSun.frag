@@ -110,7 +110,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -129,7 +129,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -302,12 +302,12 @@ float shade( vec3 P, int mat, float t )
     {
         // Side walls: steel columns in a rhythm, catching a little light.
         float col = smoothstep( 0.35, 0.25, abs( fract( P.z / 6.0 ) - 0.5 ) * 6.0 - 2.4 );
-        return L * ( 0.3 + 0.35 * col ) * ( 0.8 + 0.2 * noise2( P.zy * 0.8 ) );
+        return L * ( 0.3 + 0.35 * col ) * ( 0.8 + 0.2 * valueNoise2( P.zy * 0.8 ) );
     }
     if ( mat == 0 )
     {
         // Concrete floor: lit from the far end, a soft sheen of the sun.
-        float tex = 0.8 + 0.2 * noise2( P.xz * 1.5 ) * smoothstep( 40.0, 10.0, t );
+        float tex = 0.8 + 0.2 * valueNoise2( P.xz * 1.5 ) * smoothstep( 40.0, 10.0, t );
         return L * 0.9 * tex;
     }
     return 0.0;

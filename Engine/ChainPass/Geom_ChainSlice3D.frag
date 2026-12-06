@@ -52,7 +52,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -522,7 +522,7 @@ vec3 fWarp( vec3 p, float s, float t )
     gDR *= 1.0 + 1.3 * s;
     return p
            + s
-                 * ( vec3( noise2( p.yz * 0.8 + t ), noise2( p.zx * 0.8 + 3.1 - t ), noise2( p.xy * 0.8 + 5.7 + t ) )
+                 * ( vec3( valueNoise2( p.yz * 0.8 + t ), valueNoise2( p.zx * 0.8 + 3.1 - t ), valueNoise2( p.xy * 0.8 + 5.7 + t ) )
                      - 0.5 )
                  * 1.6;
 }

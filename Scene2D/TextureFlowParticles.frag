@@ -74,7 +74,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -93,7 +93,7 @@ float fbm3( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 3; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -270,8 +270,8 @@ void main()
         float w = exp( -fi * fi / 90.0 );
         u_f += flowDir( u_f ) * len;
         u_b -= flowDir( u_b ) * len;
-        float n_f = noise2( u_f * 260.0 );
-        float n_b = noise2( u_b * 260.0 );
+        float n_f = valueNoise2( u_f * 260.0 );
+        float n_b = valueNoise2( u_b * 260.0 );
         n_f *= n_f * n_f;
         n_b *= n_b * n_b; // sparse bright seeds
         // travelling pulse: phase along the line

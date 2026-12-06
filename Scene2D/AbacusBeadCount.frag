@@ -109,7 +109,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -149,7 +149,7 @@ void main()
 
     // The felt behind the frame, and the frame itself.
     vec3 felt = img( uv * 1.1 ) * mix( vec3( 0.16, 0.1, 0.08 ), imgPalette( hue * 0.159 + 0.6 ) * 0.2, 0.45 );
-    felt *= 0.75 + 0.35 * noise2( p * 120.0 );
+    felt *= 0.75 + 0.35 * valueNoise2( p * 120.0 );
     vec3 col = felt * lamp * 0.8;
 
     float frame_half = aspect * 0.45, frame_top = 0.4, frame_bot = -0.4;
@@ -231,7 +231,7 @@ void main()
         // The reckoning bar across every rod.
         float bar = step( abs( p.y - bar_y ), 0.012 );
         vec3  bar_col = mix( vec3( 0.35, 0.22, 0.12 ), imgPalette( hue * 0.159 + 0.08 ), 0.25 );
-        bar_col *= 0.7 + 0.4 * noise2( p * 70.0 );
+        bar_col *= 0.7 + 0.4 * valueNoise2( p * 70.0 );
         col = mix( col, bar_col * lamp, bar );
         col += vec3( 1.0, 0.95, 0.85 ) * smoothstep( 0.004, 0.0, abs( p.y - bar_y - 0.008 ) ) * ( 0.2 + 0.5 * hi );
         // The unit dots on the bar every fifth rod.
@@ -244,7 +244,7 @@ void main()
                  * ( 1.0 - in_frame );
     vec3  rail_col = img( clamp( vec2( uv.x * 0.5, 0.3 ), 0.0, 1.0 ) )
                      * mix( vec3( 0.3, 0.18, 0.1 ), imgPalette( hue * 0.159 + 0.06 ), 0.25 );
-    rail_col *= 0.7 + 0.45 * noise2( p * 40.0 );
+    rail_col *= 0.7 + 0.45 * valueNoise2( p * 40.0 );
     col = mix( col, rail_col * lamp, rail );
     col += vec3( 1.0, 0.93, 0.8 ) * rail * smoothstep( 0.01, 0.0, abs( p.y - frame_top - 0.015 ) ) * ( 0.2 + 0.4 * hi );
     col *= 0.9 + 0.2 * audioLevel;

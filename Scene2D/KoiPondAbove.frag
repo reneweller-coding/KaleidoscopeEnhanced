@@ -115,7 +115,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -134,7 +134,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = p * 2.03 + 3.7;
         a *= 0.5;
     }
@@ -169,8 +169,8 @@ void main()
     float t = sceneTime;
 
     // Surface ripple normal (slow wind ripples).
-    vec2 rn = vec2( noise2( p * 7.0 + vec2( t * 0.25, 0.0 ) ) - 0.5,
-                    noise2( p * 7.0 + vec2( 0.0, t * 0.22 ) + 5.0 ) - 0.5 );
+    vec2 rn = vec2( valueNoise2( p * 7.0 + vec2( t * 0.25, 0.0 ) ) - 0.5,
+                    valueNoise2( p * 7.0 + vec2( 0.0, t * 0.22 ) + 5.0 ) - 0.5 );
 
     // The bottom: stones (Voronoi-ish) with the photo, deep green water.
     vec2 bp = p + rn * 0.02;
@@ -189,7 +189,7 @@ void main()
     vec3 bottom = mix( vec3( 0.08, 0.17, 0.12 ), img( fract( bp * 0.4 + 0.3 ) ) * 0.35 + vec3( 0.05, 0.07, 0.05 ),
                        stone * 0.8 );
     // Caustics dancing on the bottom.
-    float ca = pow( 1.0 - abs( noise2( bp * 12.0 + vec2( t * 0.4, t * 0.3 ) ) * 2.0 - 1.0 ), 6.0 );
+    float ca = pow( 1.0 - abs( valueNoise2( bp * 12.0 + vec2( t * 0.4, t * 0.3 ) ) * 2.0 - 1.0 ), 6.0 );
     bottom += vec3( 0.5, 0.6, 0.45 ) * ca * 0.12;
     vec3 col = bottom;
 
@@ -218,7 +218,7 @@ void main()
         vec2  fq = vec2( ( s - 0.35 ) * L, abs( across ) - w - 0.008 );
         float fin = smoothstep( 0.014, 0.008, length( fq * vec2( 1.0, 1.6 ) ) );
         // Colour: white base with orange and black patches (kohaku, showa).
-        float patch = noise2( vec2( s * 3.0, across * 30.0 ) + fk * 13.0 );
+        float patch = valueNoise2( vec2( s * 3.0, across * 30.0 ) + fk * 13.0 );
         vec3  orange = mix( vec3( 1.0, 0.4, 0.1 ), imgPalette( hue * 0.159 + 0.05 ) * 1.3, 0.15 );
         vec3  fish_c = vec3( 0.95, 0.93, 0.88 );
         if ( hash11( fk + 9.0 ) < 0.5 )
@@ -245,7 +245,7 @@ void main()
     vec3  refl = mix( sky_c, vec3( 0.08, 0.1, 0.06 ), branches );
     col = mix( col, refl, 0.28 );
     // Ripple glints.
-    float glint = pow( max( 0.0, 1.0 - length( rn ) * 6.0 ), 10.0 ) * step( 0.5, noise2( p * 40.0 + t ) );
+    float glint = pow( max( 0.0, 1.0 - length( rn ) * 6.0 ), 10.0 ) * step( 0.5, valueNoise2( p * 40.0 + t ) );
     col += vec3( 1.0 ) * glint * ( 0.1 + 0.5 * hi );
 
     // Floating maple leaves drifting slowly across the surface.

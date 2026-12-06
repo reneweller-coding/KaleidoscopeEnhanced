@@ -107,7 +107,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -126,7 +126,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = p * 2.03 + 3.7;
         a *= 0.5;
     }
@@ -181,7 +181,7 @@ void main()
         float d = abs( p.x - tx - lean * p.y );
         float trunk = smoothstep( w, w * 0.8, d );
         vec3  bark = img( clamp( vec2( 0.1 + fi * 0.09, uv.y * 0.8 ), 0.0, 1.0 ) ) * vec3( 0.4, 0.33, 0.26 );
-        bark *= 0.6 + 0.5 * noise2( vec2( p.x * 200.0, p.y * 12.0 ) );
+        bark *= 0.6 + 0.5 * valueNoise2( vec2( p.x * 200.0, p.y * 12.0 ) );
         // Nearer trunks are darker against the mist.
         col = mix( col, bark * ( 0.25 + 0.35 * ( 1.0 - w * 12.0 ) ), trunk );
         // The rim that faces the sun catches light.

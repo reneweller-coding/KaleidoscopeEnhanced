@@ -82,7 +82,7 @@ float hash31s( vec3 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise3( vec3 p )
+float valueNoise3( vec3 p )
 {
     vec3 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -138,7 +138,7 @@ void emitQuad( vec3 c, vec3 ax, vec3 ay, float id, float lit, float kind, vec2 u
 float bodyRadius( vec3 d )
 {
     float top = 1.0 - 0.28 * abs( d.y ) + 0.12 * exp( -d.y * d.y * 30.0 );
-    return ( top + 0.12 * noise3( d * 3.0 ) + 0.05 * noise3( d * 8.0 ) ) * 3.1;
+    return ( top + 0.12 * valueNoise3( d * 3.0 ) + 0.05 * valueNoise3( d * 8.0 ) ) * 3.1;
 }
 
 /** Entry point of this shader stage (the file description says what it draws). */

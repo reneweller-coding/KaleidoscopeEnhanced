@@ -63,7 +63,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -126,9 +126,9 @@ void main()
     float t = sceneTime * 0.15 + 1.2 * audioAdvance;
     float rows = 50.0 + 90.0 * clamp( rowsP, 0.0, 1.0 );
     float rough = clamp( audioRoughness, 0.0, 1.0 );
-    float coarse = noise2( vec2( p.y * 6.0, 0.7 * t ) ) - 0.5;
-    float fine = noise2( vec2( floor( p.y * rows ) * 0.37, 0.8 * t + 3.0 ) ) - 0.5;
-    float mid = noise2( vec2( p.y * 24.0, 0.5 * t + 9.0 ) ) - 0.5;
+    float coarse = valueNoise2( vec2( p.y * 6.0, 0.7 * t ) ) - 0.5;
+    float fine = valueNoise2( vec2( floor( p.y * rows ) * 0.37, 0.8 * t + 3.0 ) ) - 0.5;
+    float mid = valueNoise2( vec2( p.y * 24.0, 0.5 * t + 9.0 ) ) - 0.5;
     float A = ( 0.03 + 0.08 * clamp( reachP, 0.0, 1.0 ) ) * ( 0.5 + 1.0 * clamp( audioSwell, 0.0, 1.0 ) );
     float shift = A * ( coarse * ( 1.2 - rough ) + mid * 1.0 + fine * ( 0.4 + 1.2 * rough ) );
     vec3  col = imgLod( uv + vec2( shift, 0.0 ), 0.5 );

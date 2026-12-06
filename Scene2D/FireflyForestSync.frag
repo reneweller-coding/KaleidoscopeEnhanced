@@ -120,7 +120,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -139,7 +139,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -220,7 +220,7 @@ void main()
             {
                 // Lit from within the forest by the passing wave on one side.
                 float lit = exp( -pow( ( p.x - wave_pos ) * 1.5, 2.0 ) ) * bursts * 0.15;
-                vec3  bark = vec3( 0.02, 0.025, 0.03 ) * ( 0.7 + 0.5 * noise2( vec2( dx * 3.0, p.y * 30.0 ) ) );
+                vec3  bark = vec3( 0.02, 0.025, 0.03 ) * ( 0.7 + 0.5 * valueNoise2( vec2( dx * 3.0, p.y * 30.0 ) ) );
                 bark = mix( bark, mist * 0.8, depth * 0.6 );
                 bark += ff_c * lit * ( 0.5 + 0.5 * dx ) * ( 1.0 - depth * 0.5 );
                 col = mix( col, bark, cov );

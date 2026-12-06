@@ -89,7 +89,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -340,7 +340,7 @@ void main()
     vec3  tone = imgPalette( 0.3 + 0.03 * audioPhase );
     vec3  col = imgLod( p * 0.3 + 0.5, 5.0 ) * 0.1;
     float rain = stLin( cc ).b;
-    col += tone * rain * 0.12 * ( 0.6 + 0.4 * noise2( cc * 0.5 + vec2( 0.0, 3.0 * sceneTime ) ) ); // the dust
+    col += tone * rain * 0.12 * ( 0.6 + 0.4 * valueNoise2( cc * 0.5 + vec2( 0.0, 3.0 * sceneTime ) ) ); // the dust
     for ( int j = -1; j <= 1; ++j )
         for ( int i = -1; i <= 1; ++i )
         {

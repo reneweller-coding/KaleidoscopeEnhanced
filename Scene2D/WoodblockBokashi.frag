@@ -59,7 +59,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -144,7 +144,7 @@ void main()
         float L = luma( c ) * S;
         float band = floor( L );
         float grad = fract( L );
-        float grain = 0.88 + 0.2 * noise2( vec2( p.x * 4.0 + fk, p.y * 160.0 + t ) );
+        float grain = 0.88 + 0.2 * valueNoise2( vec2( p.x * 4.0 + fk, p.y * 160.0 + t ) );
         float cover = k == 0 ? smoothstep( 2.0, 0.0, L )
                              : ( k == 1 ? smoothstep( 0.0, 1.5, S - L ) * 0.7
                                         : ( k == 2 ? smoothstep( 0.5, 2.5, L ) * smoothstep( S, 1.0, L )

@@ -88,7 +88,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -225,7 +225,7 @@ void main()
     float scale = 0.46 / ( ( g + 0.6 ) * W ); // the trunk draws back so the newest ring stays in view
     float ang = atan( p.y, p.x );
     float wob = ( 0.15 + 0.5 * clamp( wobbleP, 0.0, 1.0 ) )
-                * ( noise2( vec2( ang * 2.0, 0.0 ) + vec2( 3.0, 1.0 ) ) - 0.5 );
+                * ( valueNoise2( vec2( ang * 2.0, 0.0 ) + vec2( 3.0, 1.0 ) ) - 0.5 );
     float u = length( p ) / ( W * scale ) * ( 1.0 + 0.12 * wob ) - 0.6; // the radius in rings
     vec3  tone = imgPalette( 0.35 + 0.03 * audioPhase );
     vec3  col = imgLod( vec2( ang / 6.2831853 * 3.0, length( p ) * 4.0 ), 2.0 ) * 0.25; // the bark beyond the newest

@@ -80,7 +80,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -168,11 +168,11 @@ void main()
 
     vec3 picture = mix( milk, dev, cleared );
     // Emulsion grain, strongest while the sheet is still milky.
-    picture *= 0.95 + 0.10 * noise2( p * 420.0 ) * ( 1.0 - cleared * 0.7 );
+    picture *= 0.95 + 0.10 * valueNoise2( p * 420.0 ) * ( 1.0 - cleared * 0.7 );
 
     // The card stock around the picture.
     vec3 card = min( 0.74, max( mA, mB ) * 1.15 + 0.06 ) * vec3( 1.0, 0.993, 0.973 );
-    card *= 0.97 + 0.05 * noise2( p * 120.0 );
+    card *= 0.97 + 0.05 * valueNoise2( p * 120.0 );
     card *= 1.0 + 0.10 * clamp( audioKick, 0.0, 1.0 );
 
     vec3 print = mix( card, picture, area );

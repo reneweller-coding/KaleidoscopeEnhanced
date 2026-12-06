@@ -84,7 +84,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -103,7 +103,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -121,7 +121,7 @@ float fbm3( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 3; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -312,7 +312,7 @@ void main()
                 vec2  u = vec2( cos( ang ), sin( ang ) );
                 // Feathery arms: noise on the unit circle (seamless).
                 float arms = 0.7 + 0.3 * ( fbm3( u * ( 3.0 + 4.0 * rough ) + id ) - 0.5 ) * 2.0
-                             + 0.15 * noise2( u * 14.0 + id * 3.0 );
+                             + 0.15 * valueNoise2( u * 14.0 + id * 3.0 );
                 float b = smoothstep( R * arms, R * arms * 0.3, r );
                 b *= smoothstep( 1.0, 0.8, life ) * smoothstep( 0.0, 0.05, life );
                 bleach = max( bleach, b * ( 0.7 - 0.2 * fl ) );

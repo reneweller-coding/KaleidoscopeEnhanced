@@ -94,7 +94,7 @@ float hash11( float n )
  * @return
  *   The noise value, 0..1.
  **/
-float noise3( vec3 p )
+float valueNoise3( vec3 p )
 {
     vec3 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -284,7 +284,7 @@ void main()
     vec3 machined = mix( base * 0.7 + 0.60, tint * 1.35, 0.5 );
     // Machining grain follows the plane's own axes, so it reads as a surface
     // that was CUT rather than one that was always there.
-    float grain = noise3( vLocalPos * 90.0 + axis * plane_d * 40.0 );
+    float grain = valueNoise3( vLocalPos * 90.0 + axis * plane_d * 40.0 );
     machined *= 0.80 + 0.35 * grain;
     col = mix( col, machined, inside * 0.92 );
 

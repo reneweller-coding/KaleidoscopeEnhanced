@@ -95,7 +95,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -160,7 +160,7 @@ void main()
     // A pinhole image falls off toward the edges of the cone.
     float cone = smoothstep( 0.85, 0.32, length( ( uv - vec2( 0.5, 0.52 ) ) * vec2( aspect * 0.8, 1.0 ) ) );
     // Plaster texture and its own dim colour.
-    float plaster = 0.75 + 0.25 * noise2( p * 60.0 );
+    float plaster = 0.75 + 0.25 * valueNoise2( p * 60.0 );
     vec3  room = mix( vec3( 0.1, 0.09, 0.085 ), imgPalette( hue * 0.159 + 0.55 ) * 0.25, 0.5 ) * plaster;
     vec3  col = room * 1.3 + image * cone * plaster * 1.9;
     // The light cone itself, hanging in the dusty air: a wedge from the

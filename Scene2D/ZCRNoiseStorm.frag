@@ -97,7 +97,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -151,8 +151,8 @@ void main()
     {
         float fi = float( i );
         float sc = 6.0 + fi * 5.0;
-        float n = mix( noise2( vec2( a * sc, z * ( 0.6 + fi * 0.3 ) * 3.0 + fi * 7.0 ) ),
-                       noise2( vec2( ( a - 6.2831853 ) * sc, z * ( 0.6 + fi * 0.3 ) * 3.0 + fi * 7.0 ) ),
+        float n = mix( valueNoise2( vec2( a * sc, z * ( 0.6 + fi * 0.3 ) * 3.0 + fi * 7.0 ) ),
+                       valueNoise2( vec2( ( a - 6.2831853 ) * sc, z * ( 0.6 + fi * 0.3 ) * 3.0 + fi * 7.0 ) ),
                        seamW( a ) );
         streak += pow( n, 2.0 + 3.0 * ( 1.0 - flatn ) ) * ( 1.0 - fi * 0.25 );
     }

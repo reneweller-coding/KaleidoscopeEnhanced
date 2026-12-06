@@ -109,7 +109,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -128,7 +128,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -197,7 +197,7 @@ void main()
     float off = dot( p, n ) + 0.18 + 0.04 * sin( dot( p, vec2( -n.y, n.x ) ) * 4.0 ); // distance offshore
     float swash = -0.04 * ( 0.5 + 0.5 * sin( T * 0.4 + dot( p, vec2( -n.y, n.x ) ) * 2.0 ) );
 
-    vec3 sand = vec3( 0.96, 0.92, 0.82 ) * 1.25 * ( 0.92 + 0.08 * noise2( p * 300.0 ) );
+    vec3 sand = vec3( 0.96, 0.92, 0.82 ) * 1.25 * ( 0.92 + 0.08 * valueNoise2( p * 300.0 ) );
     vec3 col = sand;
     if ( off > swash )
     {
@@ -221,8 +221,8 @@ void main()
         float f = fract( ph );
         float zone = smoothstep( 0.55, 0.05, off );
         float breaking = smoothstep( 0.35, 0.6,
-                                     noise2( vec2( dot( p, vec2( -n.y, n.x ) ) * 3.0 + wi * 5.1, wi * 1.7 ) ) );
-        float crest = smoothstep( 0.1 + 0.08 * noise2( vec2( p.x * 20.0, wi ) ), 0.0, f ) * breaking;
+                                     valueNoise2( vec2( dot( p, vec2( -n.y, n.x ) ) * 3.0 + wi * 5.1, wi * 1.7 ) ) );
+        float crest = smoothstep( 0.1 + 0.08 * valueNoise2( vec2( p.x * 20.0, wi ) ), 0.0, f ) * breaking;
         vec2  lq = vec2( dot( p, vec2( -n.y, n.x ) ) * 16.0, off * 30.0 ) + vec2( wi * 7.3, -T * 0.25 );
         vec2  wq = lq + 1.3 * vec2( fbm( lq * 0.25 ), fbm( lq * 0.25 + 5.0 ) );
         float lw = min( lace( wq ), lace( wq * 2.2 + 3.0 ) * 1.4 );

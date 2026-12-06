@@ -123,7 +123,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -162,7 +162,7 @@ vec3 floorGlow( vec2 w )
     // (a row lights over an eighth of the band's level, not a tenth of a row: a band's jump of a frame lit or
     // darkened whole rows at once -- the catalogue bench, 03.12.2026)
     float eq = smoothstep( row / 8.0 - 0.12, row / 8.0 + 0.12, e );
-    float chk = mod( ti.x + ti.y, 2.0 ) * ( 0.35 + 0.65 * noise2( vec2( ti.x * 0.3, ti.y * 0.3 + sceneTime * 0.2 ) ) );
+    float chk = mod( ti.x + ti.y, 2.0 ) * ( 0.35 + 0.65 * valueNoise2( vec2( ti.x * 0.3, ti.y * 0.3 + sceneTime * 0.2 ) ) );
     // (a lit tile at 1.5 times an unlit one, from 2.5: a band reaches a row's level within a frame or two, and the
     // near rows are a third of the frame -- the recheck of the catalogue bench, 03.12.2026)
     // (and 1.33 times since the catalogue bench of 03.12.2026)

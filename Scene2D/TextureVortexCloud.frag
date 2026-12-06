@@ -70,7 +70,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -89,7 +89,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -107,7 +107,7 @@ float fbm3( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 3; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -229,7 +229,7 @@ void main()
     // Cloud detail: noise in (spiral angle on the circle, log radius), several scales.
     float cl = fbm( u * 2.0 + vec2( lr * 3.0, 0.0 ) ) * 0.45
                + fbm( ua * 1.5 + vec2( lr * 5.0, 3.0 ) + rough * 0.5 * u ) * 0.35;
-    cl += 0.3 * fbm( vec2( u * 6.0 ) + vec2( lr * 14.0, 7.0 ) ) + 0.15 * noise2( u * 18.0 + vec2( lr * 40.0, 1.0 ) );
+    cl += 0.3 * fbm( vec2( u * 6.0 ) + vec2( lr * 14.0, 7.0 ) ) + 0.15 * valueNoise2( u * 18.0 + vec2( lr * 40.0, 1.0 ) );
     float dens = smoothstep( 0.35 - 0.2 * clamp( densityP, 0.0, 1.0 ), 0.8, cl * 0.7 + band * 0.45 );
     // The eye: clear and bright in the middle.
     float eye_r = 0.06 + 0.1 * clamp( eyeP, 0.0, 1.0 );

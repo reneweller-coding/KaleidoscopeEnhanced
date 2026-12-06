@@ -72,7 +72,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -91,7 +91,7 @@ float fbm3( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 3; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -241,7 +241,7 @@ void main()
     float str = ( 0.004 + 0.012 * clamp( audioSpread, 0.0, 1.0 ) ) * exp( -fy * 2.5 );
     vec2  q = vec2( p.x * 8.0, fy * 6.0 - T );
     vec2  off = vec2( fbm3( q + band * 7.0 ) - 0.5, fbm3( q * 1.3 + 4.0 + band ) - 0.5 ) * ( 1.0 + rough );
-    off += 0.5 * vec2( noise2( q * 3.0 ) - 0.5, 0.0 ) * rough;
+    off += 0.5 * vec2( valueNoise2( q * 3.0 ) - 0.5, 0.0 ) * rough;
     vec2 uv = p * 0.5 + 0.5 + off * str * 20.0;
     vec3 ph = imgK( uv, 0.5 + 1.5 * ( 1.0 - clamp( photoP, 0.0, 1.0 ) ) );
     vec3 fire_c = mix( vec3( 0.2, 0.45, 1.0 ), vec3( 1.0, 0.5, 0.12 ), mode );
@@ -250,7 +250,7 @@ void main()
     float fh = ( 0.12 + 0.2 * clamp( flameP, 0.0, 1.0 ) ) * ( 0.8 + 0.5 * bass_s );
     float tongue = 0.2
                    + 1.3 * pow( fbm3( vec2( p.x * 9.0 + band * 3.0, fy * 3.0 - T * 1.5 ) ), 2.0 )
-                         * ( 0.6 + 0.8 * noise2( vec2( p.x * 30.0, T * 2.0 ) ) );
+                         * ( 0.6 + 0.8 * valueNoise2( vec2( p.x * 30.0, T * 2.0 ) ) );
     float flame = smoothstep( fh * tongue, fh * tongue * 0.3, fy * bh );
     vec3  fc = mix( fire_c, vec3( 1.0, 0.9, 0.6 ), smoothstep( 0.5, 1.0, flame ) );
     col = mix( col, fc * ( 1.2 + 0.8 * bass ), flame * 0.9 );

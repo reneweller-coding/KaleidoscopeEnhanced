@@ -109,7 +109,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -214,7 +214,7 @@ void main()
     // Snowy ground in front.
     if ( p.y < -0.42 )
     {
-        col = vec3( 0.12, 0.14, 0.2 ) * ( 0.8 + 0.3 * noise2( p * 30.0 ) ) + pil * 0.08;
+        col = vec3( 0.12, 0.14, 0.2 ) * ( 0.8 + 0.3 * valueNoise2( p * 30.0 ) ) + pil * 0.08;
     }
 
     // Ice crystals glittering in the air.

@@ -76,7 +76,7 @@ float hash13( vec3 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise3( vec3 x )
+float valueNoise3( vec3 x )
 {
     vec3 i = floor( x ), f = fract( x );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -107,7 +107,7 @@ vec3 renderSky( vec3 dir )
     float pool = pow( max( 1.0 - abs( dir.y + 0.18 ) * 3.4, 0.0 ), 2.0 );
     col += vec3( 0.16, 0.11, 0.07 ) * pool * ( 0.6 + 0.5 * audioSwell );
     // Dust motes, drifting slowly upward through the light.
-    float dust = noise3( dir * 60.0 + vec3( 0.0, -time * 0.06, 0.0 ) );
+    float dust = valueNoise3( dir * 60.0 + vec3( 0.0, -time * 0.06, 0.0 ) );
     col += vec3( 0.35, 0.30, 0.24 ) * smoothstep( 0.72, 0.9, dust ) * pool * 0.7;
     return col;
 }

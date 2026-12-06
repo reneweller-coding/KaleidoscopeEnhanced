@@ -85,7 +85,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -104,7 +104,7 @@ float fbm3( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 3; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -285,7 +285,7 @@ void main()
     c = c / max( max( c.r, max( c.g, c.b ) ), 0.25 ) * ( 0.55 + 0.4 * hash21( vec2( band, seg ) + 5.0 ) );
     // Painted texture: bristle streaks along the stroke.
     float rough = clamp( audioRoughness, 0.0, 1.0 );
-    float bristle = noise2( vec2( fs * 3.0 * seg_l, across * 40.0 ) + vec2( seg, band ) * 3.7 );
+    float bristle = valueNoise2( vec2( fs * 3.0 * seg_l, across * 40.0 ) + vec2( seg, band ) * 3.7 );
     c *= 0.85 + ( 0.12 + 0.25 * rough ) * ( bristle - 0.5 ) * 2.0;
     c *= 0.85 + 0.3 * smoothstep( 1.0, 0.0, r ); // a little body shading
     vec2 uv = p / 3.0 * 0.8 + 0.5;

@@ -109,7 +109,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -137,7 +137,7 @@ void main()
 
     // The case: the photo behind glass, a dark board with a lit face.
     vec3 board = img( uv * 0.8 + 0.1 ) * mix( vec3( 0.2, 0.19, 0.2 ), imgPalette( hue * 0.159 + 0.6 ) * 0.3, 0.5 );
-    board *= 0.7 + 0.4 * noise2( p * 18.0 );
+    board *= 0.7 + 0.4 * valueNoise2( p * 18.0 );
     vec3 col = board * lamp * 0.8;
 
     // The pegs: a triangular lattice, one more peg on each row down.

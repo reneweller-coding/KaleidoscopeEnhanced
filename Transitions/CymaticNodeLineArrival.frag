@@ -176,7 +176,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p );
     vec2 f = fract( p );
@@ -198,7 +198,7 @@ float fbm2( vec2 p )
     float a = 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        s += a * noise2( p );
+        s += a * valueNoise2( p );
         p = p * 2.03 + vec2( 11.7, 5.3 );
         a *= 0.5;
     }
@@ -320,7 +320,7 @@ vec4 trans( vec2 p, float d )
     float u2 = cos( 2.0 * Pi * x.x * 0.5 ) * cos( 6.0 * Pi * x.y * 0.5 )
                - cos( 6.0 * Pi * x.x * 0.5 ) * cos( 2.0 * Pi * x.y * 0.5 );
     float u = mix( u1, u2, smoothstep( 0.3, 0.7, d ) );
-    float f = clamp( abs( u ) * 0.6 + 0.12 * gKB * ( noise2( p * resolution * 0.5 ) - 0.5 ) * 0.5, 0.0, 1.0 );
+    float f = clamp( abs( u ) * 0.6 + 0.12 * gKB * ( valueNoise2( p * resolution * 0.5 ) - 0.5 ) * 0.5, 0.0, 1.0 );
     float w = trThresh( f, d, 0.1 * ( 1.0 + 0.3 * audioSwell ) );
     return mix( a, b, w );
 }

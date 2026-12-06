@@ -106,7 +106,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -145,7 +145,7 @@ void main()
     vec3 outside = img( pane_uv ) * mix( vec3( 0.85, 0.95, 1.0 ), imgPalette( hue * 0.159 + 0.55 ), 0.3 );
     vec3 col = outside * ( 0.5 + 0.75 * day );
     // The glass is dirty and slightly green.
-    col *= 0.85 + 0.25 * noise2( vec2( v * 6.0, u * 2.0 ) );
+    col *= 0.85 + 0.25 * valueNoise2( vec2( v * 6.0, u * 2.0 ) );
     col = mix( col, col * vec3( 0.9, 1.0, 0.92 ), 0.4 );
     // The glazing grid: ribs across the vault, purlins along it.
     float rib_i = v * ribs;
@@ -169,7 +169,7 @@ void main()
     col += sun_col * exp( -d_sun * 22.0 ) * day * 1.1;
     // Warm haze under the roof, thicker with the bass, lit by the sun.
     float haze = ( 0.25 + 0.55 * clamp( audioBass, 0.0, 1.0 ) ) * smoothstep( 0.5, -0.4, p.y );
-    float haze_n = 0.6 + 0.5 * noise2( p * 2.4 + vec2( clock * 0.1, clock * 0.03 ) );
+    float haze_n = 0.6 + 0.5 * valueNoise2( p * 2.4 + vec2( clock * 0.1, clock * 0.03 ) );
     col += sun_col * haze * haze_n * exp( -d_sun * 1.8 ) * 0.5 * day;
     // Condensation: drops on the inside of the glass, sliding down slowly
     // on the clock, each dragging a thin wet trail.

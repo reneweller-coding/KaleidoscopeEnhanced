@@ -175,7 +175,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p );
     vec2 f = fract( p );
@@ -197,7 +197,7 @@ float fbm2( vec2 p )
     float a = 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        s += a * noise2( p );
+        s += a * valueNoise2( p );
         p = p * 2.03 + vec2( 11.7, 5.3 );
         a *= 0.5;
     }
@@ -319,7 +319,7 @@ vec4 trans( vec2 p, float d )
     float w = trThresh( f, d, 0.08 );
     float t = d * 1.16 - 0.08;
     float ring = exp( -pow( ( f - t ) / 0.03, 2.0 ) );
-    float grain = 0.8 + 0.4 * noise2( p * resolution * 0.5 );
+    float grain = 0.8 + 0.4 * valueNoise2( p * resolution * 0.5 );
     vec4  wash = mix( vec4( 1.0 ), b, 0.55 + 0.45 * smoothstep( 0.0, 0.3, t - f ) );
     vec4  c = mix( a, wash, w );
     c.rgb *= 1.0 - 0.3 * gKA * ring * grain * trMid( d ) * 2.0;

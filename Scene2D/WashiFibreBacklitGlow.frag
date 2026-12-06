@@ -60,7 +60,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -79,7 +79,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -164,10 +164,10 @@ void main()
     float fl = 8.0 + 18.0 * ( 1.0 - clamp( sizeP, 0.0, 1.0 ) );
     float a1 = 0.5 + 0.6 * fbm( p * 1.5 + vec2( t, 0.0 ) );
     vec2  r1 = rot2( a1 ) * p;
-    float f1 = noise2( vec2( r1.x * fl * 0.35, r1.y * 160.0 ) );
+    float f1 = valueNoise2( vec2( r1.x * fl * 0.35, r1.y * 160.0 ) );
     float a2 = 2.3 + 0.7 * fbm( p * 1.3 + vec2( 3.0, -t ) );
     vec2  r2 = rot2( a2 ) * p;
-    float f2 = noise2( vec2( r2.x * fl * 0.3, r2.y * 220.0 + 7.0 ) );
+    float f2 = valueNoise2( vec2( r2.x * fl * 0.3, r2.y * 220.0 + 7.0 ) );
     float cloud = fbm( p * 2.2 + vec2( 0.0, t * 1.5 ) );
     float dens = 0.35 * smoothstep( 0.55, 0.8, f1 ) + 0.3 * smoothstep( 0.6, 0.85, f2 ) + 0.55 * cloud;
     float trans = clamp( 1.1 - dens, 0.15, 1.0 );

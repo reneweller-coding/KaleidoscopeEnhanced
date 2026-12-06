@@ -84,7 +84,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -103,7 +103,7 @@ float fbm3( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 3; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -228,7 +228,7 @@ void main()
     float len = ( 0.35 + 0.5 * swell ) * ( 0.5 + 0.5 * h ) * ( 0.8 + 0.2 * sin( T + h * 6.28 ) );
     float spl = 0.08 + 0.2 * clamp( audioSpread, 0.0, 1.0 );
     float wob = spl * ( fbm3( vec2( ci * 3.1, fy * 3.0 ) ) - 0.5 ) * 2.0 * fy;
-    float run_w = 0.32 * ( 1.0 - 0.6 * fy / max( len, 0.05 ) ) * ( 0.8 + 0.4 * noise2( vec2( ci, fy * 8.0 ) ) );
+    float run_w = 0.32 * ( 1.0 - 0.6 * fy / max( len, 0.05 ) ) * ( 0.8 + 0.4 * valueNoise2( vec2( ci, fy * 8.0 ) ) );
     float px = fwidth( x ) * 1.5;
     float run = smoothstep( run_w + px, run_w - px, abs( fx - wob ) ) * step( fy, len );
     // Drip head: a round bead at the end of the run.

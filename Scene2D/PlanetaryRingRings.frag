@@ -123,7 +123,7 @@ float noise1( float x )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -207,7 +207,7 @@ void main()
         float lanes = ringlets( x * 2.0 + 30.0, rp );
         lanes *= 0.6 + 0.4 * noise1( x * 140.0 * rp + 3.0 );
         // The flow of fine particles along the flight (texture streaming).
-        float grain = noise2( vec2( x * 25.0, z * 8.0 + T * 3.0 ) );
+        float grain = valueNoise2( vec2( x * 25.0, z * 8.0 + T * 3.0 ) );
         vec3  ring_c = mix( vec3( 0.7, 0.58, 0.45 ), vec3( 1.0, 0.97, 0.9 ), lanes );
         ring_c = mix( ring_c, vec3( 0.6, 0.65, 0.72 ), smoothstep( 0.6, 0.9, noise1( x * 1.3 + 50.0 ) ) * 0.5 );
         vec3 rc = ring_c * ( 0.15 + 0.85 * lanes ) * ( 0.55 + 0.35 * grain ) * ( 0.85 + 0.4 * swell );
@@ -252,8 +252,8 @@ void main()
                     // Lumpy ice: bump the normal.
                     n = normalize( n
                                    + 0.45
-                                         * vec3( noise2( dd * 3.0 + hsh * 20.0 ) - 0.5,
-                                                 noise2( dd * 3.0 + 7.0 + hsh * 20.0 ) - 0.5, 0.0 ) );
+                                         * vec3( valueNoise2( dd * 3.0 + hsh * 20.0 ) - 0.5,
+                                                 valueNoise2( dd * 3.0 + 7.0 + hsh * 20.0 ) - 0.5, 0.0 ) );
                     float dif = max( dot( n, sun_dir ), 0.0 );
                     vec3  ice = mix( vec3( 0.62, 0.58, 0.52 ), vec3( 0.95, 0.94, 0.92 ), hsh );
                     vec3  cc3 = ice * ( 0.05 + 1.2 * dif ) * ( 0.85 + 0.3 * swell );

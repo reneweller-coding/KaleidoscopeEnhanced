@@ -176,7 +176,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p );
     vec2 f = fract( p );
@@ -198,7 +198,7 @@ float fbm2( vec2 p )
     float a = 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        s += a * noise2( p );
+        s += a * valueNoise2( p );
         p = p * 2.03 + vec2( 11.7, 5.3 );
         a *= 0.5;
     }
@@ -313,12 +313,12 @@ vec4 trans( vec2 p, float d )
     vec4  a = tA( p );
     vec4  b = tB( p );
     vec2  q = p * resolution / ( 6.0 * gKA );
-    float f0 = noise2( q * vec2( 1.0, 0.25 ) );
-    float f1 = noise2( vec2( q.y, q.x ) * vec2( 1.0, 0.25 ) + 4.0 );
+    float f0 = valueNoise2( q * vec2( 1.0, 0.25 ) );
+    float f1 = valueNoise2( vec2( q.y, q.x ) * vec2( 1.0, 0.25 ) + 4.0 );
     float c2 = 0.7071;
     vec2  r = vec2( c2 * q.x + c2 * q.y, -c2 * q.x + c2 * q.y );
-    float f2 = noise2( r * vec2( 1.0, 0.25 ) + 9.0 );
-    float f = clamp( ( f0 + f1 + f2 ) / 3.0 * 1.3 - 0.15 + 0.2 * ( noise2( q * 0.15 ) - 0.5 ), 0.0, 1.0 );
+    float f2 = valueNoise2( r * vec2( 1.0, 0.25 ) + 9.0 );
+    float f = clamp( ( f0 + f1 + f2 ) / 3.0 * 1.3 - 0.15 + 0.2 * ( valueNoise2( q * 0.15 ) - 0.5 ), 0.0, 1.0 );
     float w = trThresh( f, d, 0.2 );
     float m = trMid( d );
     vec4  c = mix( a, b, w );

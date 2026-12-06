@@ -107,7 +107,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -215,7 +215,7 @@ void main()
         col += fountain( p, wl );
 
     // Mist hanging over the basin, lit by the jets.
-    float mist = noise2( vec2( p.x * 3.0 + sceneTime * 0.1, p.y * 5.0 ) ) * smoothstep( wl + 0.4, wl, p.y )
+    float mist = valueNoise2( vec2( p.x * 3.0 + sceneTime * 0.1, p.y * 5.0 ) ) * smoothstep( wl + 0.4, wl, p.y )
                  * step( wl, p.y );
     vec3  mist_c = fountain( vec2( p.x, wl + 0.02 ), wl ) * 0.5 + jetColour( g_n * 0.5 ) * 0.05;
     col += mist_c * mist * ( 0.4 + 0.6 * swell );
@@ -224,7 +224,7 @@ void main()
     if ( p.y < wl )
     {
         float depth = wl - p.y;
-        float rip = noise2( vec2( p.x * 40.0, depth * 90.0 - sceneTime * 1.5 ) ) - 0.5;
+        float rip = valueNoise2( vec2( p.x * 40.0, depth * 90.0 - sceneTime * 1.5 ) ) - 0.5;
         vec2  mp = vec2( p.x + rip * 0.01 * ( 1.0 + depth * 6.0 ), wl + depth * 1.1 );
         vec3  refl = fountain( mp, wl );
         refl += mix( col, vec3( 0.0 ), 0.0 ) * 0.0;

@@ -94,7 +94,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -194,7 +194,7 @@ void main()
     col += paper * 0.08 * smoothstep( 0.5, -0.1, p.y ) * glow;
 
     // Far bank: temple roofs, trees and the crowd in silhouette.
-    float bank = horizon + 0.03 + 0.02 * noise2( vec2( p.x * 8.0, 1.0 ) );
+    float bank = horizon + 0.03 + 0.02 * valueNoise2( vec2( p.x * 8.0, 1.0 ) );
     // Temple: stacked pointed roofs at left of centre.
     vec2  tq = p - vec2( -0.45, horizon + 0.03 );
     float roof = 0.0;
@@ -208,8 +208,8 @@ void main()
     roof = max( roof, step( abs( tq.x ), 0.006 ) * step( 0.0, tq.y ) * step( tq.y, 0.2 ) ); // the spire
     float sil = max( step( p.y, bank ), roof );
     // The crowd on the near side of the bank: heads and raised arms.
-    float crowd_top = horizon + 0.012 + 0.012 * noise2( vec2( p.x * 60.0, 3.0 ) )
-                      + 0.01 * step( 0.8, noise2( vec2( p.x * 25.0, 7.0 ) ) );
+    float crowd_top = horizon + 0.012 + 0.012 * valueNoise2( vec2( p.x * 60.0, 3.0 ) )
+                      + 0.01 * step( 0.8, valueNoise2( vec2( p.x * 25.0, 7.0 ) ) );
     sil = max( sil, step( p.y, crowd_top ) * step( horizon - 0.02, p.y ) );
     col = mix( col, vec3( 0.02, 0.02, 0.04 ) + paper * 0.03, sil );
 
@@ -217,7 +217,7 @@ void main()
     if ( p.y < horizon - 0.02 )
     {
         float d = ( horizon - 0.02 ) - p.y;
-        float rip = noise2( vec2( p.x * 30.0, d * 140.0 - T * 0.8 ) ) - 0.5;
+        float rip = valueNoise2( vec2( p.x * 30.0, d * 140.0 - T * 0.8 ) ) - 0.5;
         vec2  rp = vec2( p.x + rip * 0.008 * ( 1.0 + d * 4.0 ), d * 1.1 );
         vec3  rsky = mix( vec3( 0.3, 0.16, 0.22 ), vec3( 0.03, 0.05, 0.14 ), smoothstep( 0.0, 0.5, rp.y ) );
         vec3  rl = lanterns( rp, 22.0, 0.55, T, 2.0, paper, glow * 0.7, kick, 0.72 )

@@ -84,7 +84,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -103,7 +103,7 @@ float fbm3( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 3; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -230,7 +230,7 @@ void main()
     float h_on = mix( h_on_a, 1.0 - h_on_a, h_bit );
     float v_on_a = mod( gi.y, 2.0 ) < 0.5 ? 1.0 : 0.0;
     float v_on = mix( v_on_a, 1.0 - v_on_a, v_bit );
-    float w = ( 0.05 + 0.06 * clamp( stitchP, 0.0, 1.0 ) ) * ( 1.0 + rough * 0.4 * ( noise2( g * 3.0 ) - 0.5 ) );
+    float w = ( 0.05 + 0.06 * clamp( stitchP, 0.0, 1.0 ) ) * ( 1.0 + rough * 0.4 * ( valueNoise2( g * 3.0 ) - 0.5 ) );
     float px = fwidth( g.x ) * 1.2;
     // Stitch = a dash with rounded ends along the edge, leaving a small gap at the grid points.
     float hd = abs( g.y - h_row );
@@ -244,7 +244,7 @@ void main()
     vec3  ph = imgLod( uv, 2.5 );
     vec3  cloth = mix( vec3( 0.07, 0.1, 0.25 ), vec3( 0.93, 0.89, 0.8 ), mode );
     vec3  tone = mix( cloth, cloth * ( 0.7 + 0.6 * ph ), ( 0.2 + 0.4 * swell ) * clamp( photoP + 0.2, 0.0, 1.2 ) );
-    tone *= 0.95 + 0.05 * noise2( g * 12.0 ); // cloth weave
+    tone *= 0.95 + 0.05 * valueNoise2( g * 12.0 ); // cloth weave
     vec3 thread_c = mix( vec3( 0.95, 0.95, 0.92 ), vec3( 0.75, 0.1, 0.1 ), mode );
     thread_c = mix( thread_c, glowColour( ph, p, hueP * 0.159 ), 0.1 );
     vec3 col = mix( tone, thread_c * ( 1.0 + 0.4 * kick ), thread );

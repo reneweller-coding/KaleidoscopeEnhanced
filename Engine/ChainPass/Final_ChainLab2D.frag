@@ -139,7 +139,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -733,7 +733,7 @@ void main()
         for ( int k = -6; k <= 6; ++k )
         {
             float fk = float( k );
-            float nz = noise2( ( gChainM + ( gChainDx * fd.x + gChainDy * fd.y ) * fk * 3.0 ) * 70.0 );
+            float nz = valueNoise2( ( gChainM + ( gChainDx * fd.x + gChainDy * fd.y ) * fk * 3.0 ) * 70.0 );
             float w = 1.0 + 0.8 * sin( fk * 0.7 - ph );
             acc += nz * w;
             wsum += w;

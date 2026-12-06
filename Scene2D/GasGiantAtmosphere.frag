@@ -169,7 +169,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -191,7 +191,7 @@ float fbm2( vec2 p, int oct )
     {
         if ( i >= oct )
             break;
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 3.1;
         a *= 0.5;
     }
@@ -213,7 +213,7 @@ float billow( vec2 p, int oct )
     {
         if ( i >= oct )
             break;
-        v += a * abs( 2.0 * noise2( p ) - 1.0 );
+        v += a * abs( 2.0 * valueNoise2( p ) - 1.0 );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 3.1;
         a *= 0.5;
     }
@@ -233,8 +233,8 @@ float billow( vec2 p, int oct )
 float deck( vec2 xz, int oct )
 {
     float b = billow( xz * 0.07, oct ) * 5.0 + fbm2( xz * 0.015, 2 ) * 3.0;
-    float tower = smoothstep( 0.62, 0.9, noise2( xz * 0.012 + 7.0 ) );
-    b += tower * ( 6.0 + 3.0 * fbm2( xz * 0.15, 2 ) ) * smoothstep( 0.3, 0.7, noise2( xz * 0.05 ) );
+    float tower = smoothstep( 0.62, 0.9, valueNoise2( xz * 0.012 + 7.0 ) );
+    b += tower * ( 6.0 + 3.0 * fbm2( xz * 0.15, 2 ) ) * smoothstep( 0.3, 0.7, valueNoise2( xz * 0.05 ) );
     return b;
 }
 

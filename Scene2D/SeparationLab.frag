@@ -98,7 +98,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -548,7 +548,7 @@ float sepScreen( float v, vec2 q, int mode, float ang, float cell, int vi )
                            v
                                - lv( vi, 6.0, 0.35, 0.65 )
                                      * ( hash21( floor( q * cell * lv( vi, 4.0, 0.4, 1.0 ) ) )
-                                         + noise2( q * cell * lv( vi, 5.0, 1.0, 2.8 ) ) ) ); // one threshold for every
+                                         + valueNoise2( q * cell * lv( vi, 5.0, 1.0, 2.8 ) ) ) ); // one threshold for every
                                                                                              // plate: the grain stays
                                                                                              // grey, not coloured
     return smoothstep( sf, -sf, max( abs( f.x ), abs( f.y ) ) - lv( vi, 7.0, 0.35, 0.65 ) * sqrt( v ) );

@@ -89,7 +89,7 @@ vec3 hash31( float n )
  * @return
  *   The noise value, 0..1.
  **/
-float noise3( vec3 p )
+float valueNoise3( vec3 p )
 {
     vec3 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -147,9 +147,9 @@ void main()
     // sphere would announce its own centre and the eye would read a ball long
     // before it read the object.
     vec3 wander = hash31( id ) * 2.0 - 1.0;
-    vec3 drift = vec3( noise3( mid * 2.0 + vec3( time * 0.06, 0.0, 0.0 ) ) - 0.5,
-                       noise3( mid * 2.0 + vec3( 0.0, time * 0.05, 11.0 ) ) - 0.5,
-                       noise3( mid * 2.0 + vec3( 7.0, 0.0, time * 0.07 ) ) - 0.5 );
+    vec3 drift = vec3( valueNoise3( mid * 2.0 + vec3( time * 0.06, 0.0, 0.0 ) ) - 0.5,
+                       valueNoise3( mid * 2.0 + vec3( 0.0, time * 0.05, 11.0 ) ) - 0.5,
+                       valueNoise3( mid * 2.0 + vec3( 7.0, 0.0, time * 0.07 ) ) - 0.5 );
     // The waiting volume, in MODEL units (the model spans about +-0.5), so
     // 0.9 + 1.6 put the gas five times the object's own size away and it
     // never read as belonging to anything.

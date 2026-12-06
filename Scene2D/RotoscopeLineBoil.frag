@@ -61,7 +61,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -148,11 +148,11 @@ void main()
     float n = 3.0 + 4.0 * ( 1.0 - clamp( sizeP, 0.0, 1.0 ) );
     float amp = 0.002 + 0.006 * clamp( audioRoughness, 0.0, 1.0 );
     vec2  w1 = amp
-               * vec2( noise2( p * 14.0 + 0.5 * sceneTime ) - 0.5, noise2( p * 14.0 + 7.0 - 0.45 * sceneTime ) - 0.5 )
+               * vec2( valueNoise2( p * 14.0 + 0.5 * sceneTime ) - 0.5, valueNoise2( p * 14.0 + 7.0 - 0.45 * sceneTime ) - 0.5 )
                * 2.0;
     vec2  w2 = amp
-               * vec2( noise2( p * 9.0 + 3.0 + 0.35 * sceneTime ) - 0.5,
-                       noise2( p * 9.0 + 11.0 + 0.3 * sceneTime ) - 0.5 )
+               * vec2( valueNoise2( p * 9.0 + 3.0 + 0.35 * sceneTime ) - 0.5,
+                       valueNoise2( p * 9.0 + 11.0 + 0.3 * sceneTime ) - 0.5 )
                * 2.0;
     vec3  c = flatten( imgLod( uv + w2 * 0.5, 2.3 ), n );
     float e = 0.006;

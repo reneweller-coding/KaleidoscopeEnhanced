@@ -65,7 +65,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -277,7 +277,7 @@ void main()
     vec2 em = abs( l.x ) > abs( l.y ) ? vec2( sign( l.x ) * 0.5, 0.0 ) : vec2( 0.0, sign( l.y ) * 0.5 );
     g += ring( l - em, 4.0, 0.07, rs * 0.7, px );
     float detail = 1.0 - smoothstep( 0.03, 0.09, px );
-    float flick = 0.92 + 0.08 * noise2( vec2( 1.7 * sceneTime, mod( cell.x, M ) * 3.1 + cell.y ) );
+    float flick = 0.92 + 0.08 * valueNoise2( vec2( 1.7 * sceneTime, mod( cell.x, M ) * 3.1 + cell.y ) );
     float glow = ( 0.55 + 0.6 * clamp( audioSwell, 0.0, 1.0 ) ) * flick;
     vec3  tint = mix( famLight( fh, 0.7, 0.4 ), imgLod( vec2( 0.5 + 0.3 * cos( a ), 0.5 + 0.3 * sin( a ) ), 5.0 ),
                       0.25 );

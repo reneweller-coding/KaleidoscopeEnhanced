@@ -110,7 +110,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -129,7 +129,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -251,7 +251,7 @@ void main()
                 vec2  d = g - ctr;
                 d = mat2( cos( ang ), -sin( ang ), sin( ang ), cos( ang ) ) * d;
                 float e = length( d * vec2( 0.55, 1.6 ) ); // a horizontal dab
-                e += 0.25 * noise2( d * 3.0 + c );         // bristly edge
+                e += 0.25 * valueNoise2( d * 3.0 + c );         // bristly edge
                 if ( e < best_d )
                 {
                     best_d = e;
@@ -265,11 +265,11 @@ void main()
             }
         float a = smoothstep( 0.95, 0.75, best_d ) * ( L == 0 ? 1.0 : 0.75 );
         // Bristle streaks inside each stroke.
-        float bristle = 0.9 + 0.1 * sin( g.y * 25.0 + noise2( g * 2.0 ) * 3.0 );
+        float bristle = 0.9 + 0.1 * sin( g.y * 25.0 + valueNoise2( g * 2.0 ) * 3.0 );
         col = mix( col, bc * bristle, a );
     }
     // A little shimmer of light on the water, drifting.
-    col += vec3( 1.0, 0.95, 0.9 ) * pow( noise2( p * vec2( 8.0, 30.0 ) + vec2( g_T * 0.05, 0.0 ) ), 8.0 ) * 0.25
+    col += vec3( 1.0, 0.95, 0.9 ) * pow( valueNoise2( p * vec2( 8.0, 30.0 ) + vec2( g_T * 0.05, 0.0 ) ), 8.0 ) * 0.25
            * ( 0.5 + g_swell );
 
     // Canvas weave under the thin places.

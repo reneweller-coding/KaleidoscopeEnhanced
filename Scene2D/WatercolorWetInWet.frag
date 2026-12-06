@@ -84,7 +84,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -103,7 +103,7 @@ float fbm3( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 3; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -226,7 +226,7 @@ void main()
     float mode = clamp( audioMode, 0.0, 1.0 );
     float rough = clamp( audioRoughness, 0.0, 1.0 );
     // Cold-press paper.
-    float tooth = fbm3( p * 60.0 ) * 0.6 + noise2( p * 180.0 ) * 0.4;
+    float tooth = fbm3( p * 60.0 ) * 0.6 + valueNoise2( p * 180.0 ) * 0.4;
     vec3  paper = vec3( 0.96, 0.95, 0.91 ) * ( 1.0 - 0.06 * clamp( paperP + 0.3, 0.0, 1.3 ) * tooth );
     vec3  col = paper;
     float T = 0.03 * sceneTime + 0.2 * audioAdvance;

@@ -95,7 +95,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -278,7 +278,7 @@ void main()
         // The ring's bend: the photo's brightness around a circle, per ring.
         vec2  buv = dir * 0.2 + vec2( ri * 0.137, ri * 0.071 ) + 0.5;
         float bend = ( luma( imgLod( buv, 5.5 ) ) - 0.5 ) * ( 0.8 + 2.0 * clamp( bendP, 0.0, 1.0 ) );
-        bend += 0.08 * clamp( audioRoughness, 0.0, 1.0 ) * ( noise2( dir * 3.0 + ri ) - 0.5 );
+        bend += 0.08 * clamp( audioRoughness, 0.0, 1.0 ) * ( valueNoise2( dir * 3.0 + ri ) - 0.5 );
         float du = ( u - ( ri + 0.5 ) * sp ) - bend * sp;
         // Distance on screen: du in depth units -> screen via r^2/throat.
         float ds = abs( du ) * r * r / throat;

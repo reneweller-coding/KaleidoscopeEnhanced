@@ -112,7 +112,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -131,7 +131,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 3.1;
         a *= 0.5;
     }
@@ -149,7 +149,7 @@ float fibres( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 3; ++i )
     {
-        float n = 1.0 - abs( 2.0 * noise2( p ) - 1.0 );
+        float n = 1.0 - abs( 2.0 * valueNoise2( p ) - 1.0 );
         v += a * n * n * n;
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 5.3;
         a *= 0.5;

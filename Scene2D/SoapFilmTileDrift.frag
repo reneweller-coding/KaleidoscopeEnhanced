@@ -58,7 +58,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -127,7 +127,7 @@ void main()
     vec2  b = mod( q - h, r ) - h;
     vec2  gv = dot( a, a ) < dot( b, b ) ? a : b;
     vec2  cid = floor( ( q - gv ) * 2.0 + 0.5 );
-    float th = ( 0.5 - 0.5 * gv.y ) * ( 0.6 + 0.5 * clamp( audioSwell, 0.0, 1.0 ) ) + 0.15 * noise2( cid + t );
+    float th = ( 0.5 - 0.5 * gv.y ) * ( 0.6 + 0.5 * clamp( audioSwell, 0.0, 1.0 ) ) + 0.15 * valueNoise2( cid + t );
     float tear = smoothstep( 0.12, 0.05, th + 0.2 * ( hash21( cid ) - 0.6 ) );
     float fringe = 0.5 + 0.5 * cos( 12.0 * th + 3.0 * length( gv ) );
     vec2  mirr = vec2( 1.0 - uv.x, uv.y ) + gv * 0.05;

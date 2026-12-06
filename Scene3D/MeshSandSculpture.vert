@@ -56,7 +56,7 @@ float hash31( vec3 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise3( vec3 p )
+float valueNoise3( vec3 p )
 {
     vec3 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -97,7 +97,7 @@ void main()
     float allow = smoothstep( 0.0, 0.3, prog ) * ( 1.0 - smoothstep( 0.7, 1.0, prog ) );
     float rough = clamp( audioRoughness * 1.5, 0.0, 1.0 );
     float wind_side = 0.5 + 0.5 * dot( n, normalize( vec3( -0.7, 0.2, -0.4 ) ) );
-    float field = noise3( p * 4.0 + sceneAdvance * 0.02 ) * 0.7 + noise3( p * 9.0 ) * 0.3;
+    float field = valueNoise3( p * 4.0 + sceneAdvance * 0.02 ) * 0.7 + valueNoise3( p * 9.0 ) * 0.3;
     float erode = ( 0.05 + 0.25 * clamp( erodeP, 0.0, 1.0 ) ) * rough * allow * ( 0.3 + 0.7 * wind_side ) * field;
     p -= n * erode;
     vErode = erode / 0.3;

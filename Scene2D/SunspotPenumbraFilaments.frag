@@ -73,7 +73,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -171,8 +171,8 @@ void main()
         vec2  d = p - cen;
         float r = length( d ) / R;
         float a = atan( d.y, d.x );
-        float fb = noise2( vec2( a * 14.0 + 3.0 * fk, r * 3.0 ) ) * 0.6
-                   + noise2( vec2( a * 40.0, r * 6.0 + 2.0 ) ) * 0.4;
+        float fb = valueNoise2( vec2( a * 14.0 + 3.0 * fk, r * 3.0 ) ) * 0.6
+                   + valueNoise2( vec2( a * 40.0, r * 6.0 + 2.0 ) ) * 0.4;
         umb = max( umb, 1.0 - smoothstep( 0.35, 0.45, r ) );
         float pn = smoothstep( 1.55, 1.2, r ) * smoothstep( 0.3, 0.5, r );
         pen = max( pen, pn );

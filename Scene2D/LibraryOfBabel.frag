@@ -98,7 +98,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -159,7 +159,7 @@ vec3 books( float u, float y, float lev )
     float shelf = floor( sy ), fy = fract( sy );
     // Books: jittered widths along the shelf, a height and a colour each.
     float bu = u * 26.0 + hash21( vec2( shelf, lev ) ) * 10.0;
-    float bi = floor( bu + 0.4 * noise2( vec2( bu * 0.5, shelf ) ) );
+    float bi = floor( bu + 0.4 * valueNoise2( vec2( bu * 0.5, shelf ) ) );
     float bf = fract( bu );
     float h = hash21( vec2( bi, shelf + lev * 13.0 ) );
     vec3  bc = 0.5 + 0.5 * cos( 6.2831853 * ( h * 0.4 + vec3( 0.0, 0.1, 0.25 ) + 0.05 ) );
@@ -250,7 +250,7 @@ void main()
         }
         else if ( t_hit == t_f )
         {
-            col = vec3( 0.3, 0.18, 0.1 ) * ( 0.8 + 0.2 * noise2( P.xz * vec2( 1.0, 8.0 ) ) ) * light * 0.8;
+            col = vec3( 0.3, 0.18, 0.1 ) * ( 0.8 + 0.2 * valueNoise2( P.xz * vec2( 1.0, 8.0 ) ) ) * light * 0.8;
         }
         else
         {

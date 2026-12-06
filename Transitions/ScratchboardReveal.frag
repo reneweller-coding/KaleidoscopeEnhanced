@@ -74,7 +74,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -126,8 +126,8 @@ float hatch( vec2 p, float a, float f, float tone, float width, float drift )
     float cell = floor( s );
     float u = fract( s ) - 0.5;
     // Chalky: the stroke wanders and thins along its own length.
-    float wob = ( noise2( vec2( q.x * 3.2, cell * 1.7 ) ) - 0.5 ) * 0.34;
-    float thin = 0.55 + 0.75 * noise2( vec2( q.x * 1.4 + cell * 3.1, cell * 0.7 ) );
+    float wob = ( valueNoise2( vec2( q.x * 3.2, cell * 1.7 ) ) - 0.5 ) * 0.34;
+    float thin = 0.55 + 0.75 * valueNoise2( vec2( q.x * 1.4 + cell * 3.1, cell * 0.7 ) );
     float half_w = clamp( width * tone * thin, 0.0, 0.48 );
     return smoothstep( half_w, half_w * 0.45, abs( u - wob * half_w ) );
 }
@@ -186,7 +186,7 @@ void main()
     // hueP runs the board from cold black to the warm brown boards.
     vec3 board = mix( vec3( 0.020, 0.019, 0.028 ), vec3( 0.036, 0.024, 0.016 ), fract( hue * 0.159 ) );
     board *= 1.0 + 0.3 * clamp( audioBass, 0.0, 1.0 ); // (0.8 until 04.12.2026)
-    board *= 0.85 + 0.30 * noise2( p * 260.0 );
+    board *= 0.85 + 0.30 * valueNoise2( p * 260.0 );
     vec3 ground = mix( src0, board, ink );
 
     // Three sets, opened in turn.  The first works the highlights only.

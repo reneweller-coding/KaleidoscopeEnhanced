@@ -86,7 +86,7 @@ vec3 hash31( float n )
  * @return
  *   The noise value, 0..1.
  **/
-float noise3( vec3 p )
+float valueNoise3( vec3 p )
 {
     vec3 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -108,12 +108,12 @@ float noise3( vec3 p )
 vec3 curl( vec3 p )
 {
     const float e = 0.12;
-    float       x1 = noise3( p + vec3( 0.0, e, 0.0 ) ) - noise3( p - vec3( 0.0, e, 0.0 ) );
-    float       x2 = noise3( p + vec3( 0.0, 0.0, e ) ) - noise3( p - vec3( 0.0, 0.0, e ) );
-    float       y1 = noise3( p + vec3( 0.0, 0.0, e ) ) - noise3( p - vec3( 0.0, 0.0, e ) );
-    float       y2 = noise3( p + vec3( e, 0.0, 0.0 ) ) - noise3( p - vec3( e, 0.0, 0.0 ) );
-    float       z1 = noise3( p + vec3( e, 0.0, 0.0 ) ) - noise3( p - vec3( e, 0.0, 0.0 ) );
-    float       z2 = noise3( p + vec3( 0.0, e, 0.0 ) ) - noise3( p - vec3( 0.0, e, 0.0 ) );
+    float       x1 = valueNoise3( p + vec3( 0.0, e, 0.0 ) ) - valueNoise3( p - vec3( 0.0, e, 0.0 ) );
+    float       x2 = valueNoise3( p + vec3( 0.0, 0.0, e ) ) - valueNoise3( p - vec3( 0.0, 0.0, e ) );
+    float       y1 = valueNoise3( p + vec3( 0.0, 0.0, e ) ) - valueNoise3( p - vec3( 0.0, 0.0, e ) );
+    float       y2 = valueNoise3( p + vec3( e, 0.0, 0.0 ) ) - valueNoise3( p - vec3( e, 0.0, 0.0 ) );
+    float       z1 = valueNoise3( p + vec3( e, 0.0, 0.0 ) ) - valueNoise3( p - vec3( e, 0.0, 0.0 ) );
+    float       z2 = valueNoise3( p + vec3( 0.0, e, 0.0 ) ) - valueNoise3( p - vec3( 0.0, e, 0.0 ) );
     return vec3( x1 - x2, y1 - y2, z1 - z2 ) / ( 2.0 * e );
 }
 

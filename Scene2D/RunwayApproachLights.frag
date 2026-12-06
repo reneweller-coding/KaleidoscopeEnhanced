@@ -109,7 +109,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -178,7 +178,7 @@ void main()
     // Night sky and the orange city glow on the horizon.
     float hz_y = 0.06 * Focal; // looking down, the horizon sits above centre
     gCol = mix( vec3( 0.03, 0.035, 0.06 ), vec3( 0.01, 0.012, 0.03 ), smoothstep( hz_y, 0.5, p.y ) );
-    gCol += vec3( 0.4, 0.22, 0.1 ) * exp( -abs( p.y - hz_y ) * 14.0 ) * ( 0.5 + 0.5 * noise2( vec2( p.x * 3.0, 1.0 ) ) )
+    gCol += vec3( 0.4, 0.22, 0.1 ) * exp( -abs( p.y - hz_y ) * 14.0 ) * ( 0.5 + 0.5 * valueNoise2( vec2( p.x * 3.0, 1.0 ) ) )
             * ( 0.6 + 0.4 * gMist );
     // The dark ground with scattered town lights far away.
     if ( p.y < hz_y )

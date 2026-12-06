@@ -70,7 +70,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -89,7 +89,7 @@ float fbm3( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 3; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -253,7 +253,7 @@ void main()
     float lit = face < 0.5 ? 0.75 + 0.35 * sin( ang ) : 0.75 - ( 0.45 + 0.3 * swell ) * sin( ang );
     vec3  col = ph * lit * lc;
     // Paper grain.
-    col *= 1.0 - 0.06 * clamp( paperP, 0.0, 1.0 ) * noise2( vec2( flat_u, v ) * 300.0 );
+    col *= 1.0 - 0.06 * clamp( paperP, 0.0, 1.0 ) * valueNoise2( vec2( flat_u, v ) * 300.0 );
     // Ridges (the fold lines) catch light; valleys shade.
     float px = fwidth( f ) * 1.5 + 1e-4;
     float ridge = exp( -min( f, 1.0 - f ) / px );

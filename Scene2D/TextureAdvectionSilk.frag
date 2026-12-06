@@ -71,7 +71,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -90,7 +90,7 @@ float fbm3( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 3; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -246,7 +246,7 @@ void main()
         xb -= vb * step_l;
         acc += ( imgLod( xf * 0.5 + 0.5 - vec2( adv, 0.0 ), 2.0 ) + imgLod( xb * 0.5 + 0.5 - vec2( adv, 0.0 ), 2.0 ) )
                * w;
-        nacc += ( noise2( xf * fine ) + noise2( xb * fine ) ) * w; // smooth noise: no cell grid
+        nacc += ( valueNoise2( xf * fine ) + valueNoise2( xb * fine ) ) * w; // smooth noise: no cell grid
         wsum += 2.0 * w;
     }
     vec3  photo = acc / wsum;

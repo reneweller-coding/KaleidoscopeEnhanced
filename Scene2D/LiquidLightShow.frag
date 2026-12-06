@@ -97,7 +97,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -116,7 +116,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -134,7 +134,7 @@ float fbm3( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 3; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -324,7 +324,7 @@ void main()
         vec2  d = q - c;
         float ang = atan( d.y, d.x );
         float r0 = length( d ) / R;
-        float wob = 0.06 * ( noise2( vec2( cos( ang ), sin( ang ) ) * 2.0 + fk + gT ) - 0.5 ) * ( 1.0 + 2.0 * rough )
+        float wob = 0.06 * ( valueNoise2( vec2( cos( ang ), sin( ang ) ) * 2.0 + fk + gT ) - 0.5 ) * ( 1.0 + 2.0 * rough )
                     * smoothstep( 0.2, 0.8, r0 );
         float r = r0 + wob;
         float inside = smoothstep( 1.02, 0.98, r );

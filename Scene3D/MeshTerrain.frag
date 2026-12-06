@@ -82,7 +82,7 @@ float hash11( float n )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -91,7 +91,7 @@ float noise2( vec2 p )
                 mix( hash11( n + 57.0 ), hash11( n + 58.0 ), f.x ), f.y );
 }
 
-/**  Fractal noise: octaves of noise2, each turned against the last.
+/**  Fractal noise: octaves of valueNoise2, each turned against the last.
  *
  * @param p  The point. (in)
  *
@@ -103,7 +103,7 @@ float fbm2( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p *= 2.03;
         a *= 0.5;
     }

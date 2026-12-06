@@ -98,7 +98,7 @@ float hash13( vec3 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise3( vec3 x )
+float valueNoise3( vec3 x )
 {
     vec3 i = floor( x ), f = fract( x );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -139,7 +139,7 @@ void main()
         e *= 0.25;
         float scale = 1.6 * pow( 1.9, float( k ) );
         float w = ( 0.35 + 1.2 * e ) * ( k >= 5 ? grain : 1.0 );
-        T += ( noise3( rd * scale + float( k ) * 7.0 ) - 0.5 ) * w / ( 1.0 + 0.25 * float( k ) );
+        T += ( valueNoise3( rd * scale + float( k ) * 7.0 ) - 0.5 ) * w / ( 1.0 + 0.25 * float( k ) );
         norm += w / ( 1.0 + 0.25 * float( k ) );
     }
     T = T / max( norm, 1e-3 ) * 6.0; // roughly -1 .. 1 (the noise sum is narrow)

@@ -55,7 +55,7 @@ float hash31( vec3 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise3( vec3 p )
+float valueNoise3( vec3 p )
 {
     vec3 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -95,9 +95,9 @@ void main()
     float prog = clamp( sceneProgress, 0.0, 1.0 );
     float ex = smoothstep( 0.08, 0.4, prog ) * ( 1.0 - smoothstep( 0.65, 0.95, prog ) );
     float spread = ( 0.22 + 0.33 * clamp( spreadP, 0.0, 1.0 ) ) * ex;
-    vec3  field = vec3( noise3( p * 2.5 + 1.0 ), noise3( p * 2.5 + 7.0 ), noise3( p * 2.5 + 13.0 ) ) - 0.5;
+    vec3  field = vec3( valueNoise3( p * 2.5 + 1.0 ), valueNoise3( p * 2.5 + 7.0 ), valueNoise3( p * 2.5 + 13.0 ) ) - 0.5;
     vec3  dir = normalize( p + field * 1.2 + vec3( 0.0, 0.15, 0.0 ) );
-    float amt = spread * ( 0.6 + 0.8 * noise3( p * 1.7 + 3.0 ) );
+    float amt = spread * ( 0.6 + 0.8 * valueNoise3( p * 1.7 + 3.0 ) );
     p += dir * amt;
     vSpread = amt;
     float ry = sceneAdvance * 0.1 + sceneTime * 0.025 + 0.6;

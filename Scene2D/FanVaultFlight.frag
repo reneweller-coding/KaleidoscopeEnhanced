@@ -111,7 +111,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -282,7 +282,7 @@ void main()
         // The floor: dark stone slabs.
         t_hit = -ro.y / rd.y;
         vec3 P = ro + rd * t_hit;
-        col = vec3( 0.08, 0.075, 0.07 ) * ( 0.8 + 0.2 * noise2( P.xz * 2.0 ) );
+        col = vec3( 0.08, 0.075, 0.07 ) * ( 0.8 + 0.2 * valueNoise2( P.xz * 2.0 ) );
     }
     col = mix( col, vec3( 0.1, 0.08, 0.07 ), 1.0 - exp( -t_hit * 0.025 ) );
 

@@ -96,7 +96,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -115,7 +115,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.1;
         a *= 0.5;
     }
@@ -170,7 +170,7 @@ vec3 sky( vec2 q, float h )
     float iw = 0.004 + 0.02 * clamp( along / len, 0.0, 1.5 );
     float ion = exp( -( across + 0.01 ) * ( across + 0.01 ) / ( iw * iw ) ) * step( 0.0, along )
                 * exp( -along / len * 1.1 );
-    ion *= 0.7 + 0.5 * noise2( vec2( along * 40.0 - g_T * 0.05, 0.0 ) );
+    ion *= 0.7 + 0.5 * valueNoise2( vec2( along * 40.0 - g_T * 0.05, 0.0 ) );
     float glow = 0.6 + 0.5 * g_swell;
     s += dust_c * dust * 0.9 * glow + vec3( 0.35, 0.6, 1.0 ) * ion * 0.6 * glow;
     // The head: a bright coma.
@@ -193,7 +193,7 @@ float ridge( float x, float k )
     float h = 0.0, a = 0.5, f = 1.2 + 0.8 * k;
     for ( int i = 0; i < 5; ++i )
     {
-        float n = 1.0 - abs( 2.0 * noise2( vec2( x * f + k * 7.0, k * 3.0 + float( i ) ) ) - 1.0 );
+        float n = 1.0 - abs( 2.0 * valueNoise2( vec2( x * f + k * 7.0, k * 3.0 + float( i ) ) ) - 1.0 );
         h += a * n * n;
         a *= 0.5;
         f *= 2.1;
@@ -236,7 +236,7 @@ void main()
         // The lake: the sky mirrored, rippled, a touch darker; a faint
         // shimmer where the comet's light falls.
         float d = shore - p.y;
-        float rip = noise2( vec2( p.x * 30.0, d * 180.0 - g_T * 0.5 ) ) - 0.5;
+        float rip = valueNoise2( vec2( p.x * 30.0, d * 180.0 - g_T * 0.5 ) ) - 0.5;
         vec2  mq = vec2( p.x + rip * 0.006 * ( 1.0 + d * 4.0 ), shore + d * 1.05 );
         col = sky( mq, shore ) * vec3( 0.7, 0.75, 0.85 );
         float r2 = shore + 0.01 + ridge( mq.x + 3.0, 1.0 ) * 0.6;

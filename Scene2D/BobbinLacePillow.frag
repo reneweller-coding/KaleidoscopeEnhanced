@@ -111,7 +111,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -157,7 +157,7 @@ void main()
     // The pricking card down the middle: buff parchment.
     float card_w = 0.36;
     float on_card = step( abs( p.x ), card_w );
-    vec3  card = vec3( 0.86, 0.76, 0.58 ) * ( 0.9 + 0.1 * noise2( p * 40.0 ) );
+    vec3  card = vec3( 0.86, 0.76, 0.58 ) * ( 0.9 + 0.1 * valueNoise2( p * 40.0 ) );
     col = mix( col, card * ( 1.1 - 0.4 * r ), on_card );
 
     // The working line moves down the card over the arc; above it the lace.
@@ -182,7 +182,7 @@ void main()
         float ex = card_w - abs( p.x );
         float fan = smoothstep( 0.015, 0.0, abs( ex - 0.05 - 0.03 * abs( sin( p.y * mesh * 0.6 ) ) ) );
         lace = max( lace, fan );
-        vec3 thread = vec3( 0.98, 0.97, 0.93 ) * ( 0.9 + 0.2 * hi * noise2( p * 300.0 ) );
+        vec3 thread = vec3( 0.98, 0.97, 0.93 ) * ( 0.9 + 0.2 * hi * valueNoise2( p * 300.0 ) );
         col = mix( col, thread, lace );
         col *= 1.0 - 0.25 * smoothstep( 0.3, 0.0, lace ) * 0.5; // tiny shadow of the thread
     }

@@ -107,7 +107,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -126,7 +126,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -181,22 +181,22 @@ void main()
     {
         vec2 mu = q / R;
         // Maria: a few large smooth dark seas, mostly on the upper left.
-        float mf = noise2( mu * 1.6 + vec2( 1.3, 0.4 ) ) * 0.65 + noise2( mu * 3.2 + 4.0 ) * 0.35;
+        float mf = valueNoise2( mu * 1.6 + vec2( 1.3, 0.4 ) ) * 0.65 + valueNoise2( mu * 3.2 + 4.0 ) * 0.35;
         float maria = smoothstep( 0.64, 0.84, mf + 0.15 * ( 0.2 - mu.x + 0.6 * mu.y ) );
         // A bright rayed crater low in the south, its rays thin and long.
         vec2  ty = mu - vec2( -0.15, -0.6 );
         float ta = atan( ty.y, ty.x );
         float rays = smoothstep( 0.55, 0.9,
-                                 mix( noise2( vec2( ta * 5.0, 1.0 ) ), noise2( vec2( ( ta - 6.2831853 ) * 5.0, 1.0 ) ),
+                                 mix( valueNoise2( vec2( ta * 5.0, 1.0 ) ), valueNoise2( vec2( ( ta - 6.2831853 ) * 5.0, 1.0 ) ),
                                       seamW( ta ) ) )
                          * smoothstep( 0.3, 0.7,
-                                       mix( noise2( vec2( ta * 5.0, length( ty ) * 6.0 ) ),
-                                            noise2( vec2( ( ta - 6.2831853 ) * 5.0, length( ty ) * 6.0 ) ),
+                                       mix( valueNoise2( vec2( ta * 5.0, length( ty ) * 6.0 ) ),
+                                            valueNoise2( vec2( ( ta - 6.2831853 ) * 5.0, length( ty ) * 6.0 ) ),
                                             seamW( ta ) ) )
                          * exp( -length( ty ) * 2.8 ) * 0.6
                      + exp( -length( ty ) * 20.0 );
-        float alb = 0.92 - 0.32 * maria + 0.3 * rays + 0.06 * ( noise2( mu * 30.0 ) - 0.5 )
-                    + 0.05 * ( noise2( mu * 9.0 ) - 0.5 );
+        float alb = 0.92 - 0.32 * maria + 0.3 * rays + 0.06 * ( valueNoise2( mu * 30.0 ) - 0.5 )
+                    + 0.05 * ( valueNoise2( mu * 9.0 ) - 0.5 );
         alb *= 0.75 + 0.25 * sqrt( max( 1.0 - r * r, 0.0 ) );
         // Orange low down, paler as it climbs.
         vec3 tint = mix( vec3( 1.0, 0.62, 0.32 ), vec3( 1.0, 0.92, 0.8 ),

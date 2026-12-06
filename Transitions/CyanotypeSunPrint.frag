@@ -75,7 +75,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -117,7 +117,7 @@ void main()
     float band = exp( -pow( ( p.x - fx ) / ( 0.075 * wash ), 2.0 ) );
     vec2  cockle = vec2( 0.0 );
     cockle.y = band * 0.010 * sin( p.y * 34.0 + audioAdvance * 0.05 );
-    cockle.x = band * 0.006 * noise2( vec2( p.y * 12.0, 5.1 ) );
+    cockle.x = band * 0.006 * valueNoise2( vec2( p.y * 12.0, 5.1 ) );
     vec2 suv = clamp( uv + cockle, 0.0, 1.0 );
 
     vec3 src1 = texture( tex1, suv ).rgb;
@@ -132,7 +132,7 @@ void main()
     // (the sheet exposes by the new scene's light and a slow mottle since 04.12.2026: by the light alone a scene of
     // one brightness -- a dark one -- exposed everywhere at once, one flat sheet of blue within a few frames on the
     // bench with the event piece)
-    float thr = mix( lum( src1 ), noise2( p * 3.0 + 7.3 ), 0.5 ); // (0.35 until the evening of 04.12.2026)
+    float thr = mix( lum( src1 ), valueNoise2( p * 3.0 + 7.3 ), 0.5 ); // (0.35 until the evening of 04.12.2026)
     float e = d * ( 1.0 + 2.0 * w ) - w;
     float a = smoothstep( thr - w, thr + w, e );
 
@@ -154,7 +154,7 @@ void main()
     blue *= 0.88 + 0.34 * thr;
 
     // Paper: laid fibre, visible mostly where the sheet is still pale.
-    float fibre = noise2( p * vec2( 70.0, 300.0 ) ) * 0.6 + noise2( p * 160.0 ) * 0.4;
+    float fibre = valueNoise2( p * vec2( 70.0, 300.0 ) ) * 0.6 + valueNoise2( p * 160.0 ) * 0.4;
     blue *= 0.93 + 0.14 * fibre * ( 1.0 - a * 0.6 );
 
     // The emulsion sits ON the outgoing scene and takes it over as it exposes.

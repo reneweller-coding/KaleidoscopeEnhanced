@@ -64,7 +64,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -83,7 +83,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -173,7 +173,7 @@ float flatH( vec2 x, float t, float octs )
     {
         if ( float( o ) >= octs )
             break;
-        float n = noise2( q * f + float( o ) * 3.7 + vec2( 0.01 * t, 0.0 ) );
+        float n = valueNoise2( q * f + float( o ) * 3.7 + vec2( 0.01 * t, 0.0 ) );
         h += a * smoothstep( 0.0, 0.3, abs( 2.0 * n - 1.0 ) ); // narrow valleys where the noise crosses its middle
         a *= 0.55;
         f *= 2.1;
@@ -204,7 +204,7 @@ void main()
     vec3  sky = imgLod( vec2( p.x, -p.y ) * 0.5 + 0.5 + rip, 1.0 );
     vec3  water = mix( sky * 1.2, sky * tone * 1.6, 0.3 * ( 1.0 - clamp( photoP, 0.0, 1.0 ) ) )
                   * ( 0.75 + 0.25 * exp( -depth * 6.0 ) );
-    water += smoothstep( 0.92, 1.0, noise2( p * 30.0 + vec2( sceneTime, 0.0 ) ) ) * 0.4 * clamp( audioKick, 0.0, 1.0 );
+    water += smoothstep( 0.92, 1.0, valueNoise2( p * 30.0 + vec2( sceneTime, 0.0 ) ) ) * 0.4 * clamp( audioKick, 0.0, 1.0 );
     vec3 col = mix( mud, water, wet );
     col = mix( col, col * 0.7 + vec3( 0.05 ), smoothstep( 0.02, 0.0, abs( depth ) ) * 0.6 ); // the wet edge darkens the
                                                                                              // mud

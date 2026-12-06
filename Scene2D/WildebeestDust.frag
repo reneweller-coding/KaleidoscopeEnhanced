@@ -106,7 +106,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -125,7 +125,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -213,8 +213,8 @@ void main()
         trunk = min( trunk, sdSeg( aq, vec2( 0.01, 0.1 ), vec2( -0.08, 0.17 ) ) - 0.004 );
         trunk = min( trunk, sdSeg( aq, vec2( 0.01, 0.1 ), vec2( 0.1, 0.165 ) ) - 0.004 );
         trunk = min( trunk, sdSeg( aq, vec2( 0.01, 0.1 ), vec2( 0.02, 0.17 ) ) - 0.004 );
-        float crown = max( abs( aq.y - 0.185 - 0.006 * noise2( vec2( aq.x * 25.0, 3.0 ) ) ) - 0.014
-                               - 0.01 * noise2( vec2( aq.x * 40.0, 1.0 ) ),
+        float crown = max( abs( aq.y - 0.185 - 0.006 * valueNoise2( vec2( aq.x * 25.0, 3.0 ) ) ) - 0.014
+                               - 0.01 * valueNoise2( vec2( aq.x * 40.0, 1.0 ) ),
                            abs( aq.x - 0.02 ) - 0.17 );
         crown = max( crown, length( ( aq - vec2( 0.02, 0.1 ) ) * vec2( 0.55, 1.0 ) ) - 0.12 );
         float a = min( trunk, crown );
@@ -223,7 +223,7 @@ void main()
     // The ground: pale grass in the glare.
     if ( p.y < hz )
     {
-        col = mix( col, vec3( 0.6, 0.42, 0.22 ) * ( 0.7 + 0.3 * noise2( p * vec2( 30.0, 90.0 ) ) ),
+        col = mix( col, vec3( 0.6, 0.42, 0.22 ) * ( 0.7 + 0.3 * valueNoise2( p * vec2( 30.0, 90.0 ) ) ),
                    smoothstep( hz, hz - 0.3, p.y ) * 0.6 );
     }
 

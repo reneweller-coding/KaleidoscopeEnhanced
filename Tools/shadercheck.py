@@ -105,6 +105,28 @@ def check(paths, reg):
             err(rel, f"uses '{u}' but never declares it (undeclared identifier = "
                      f"compile error, renders black with an empty log)")
 
+        # --- R16 an own noise1..noise4 with another return type than GLSL's built-in ---
+        # GLSL declares float noise1 / vec2 noise2 / vec3 noise3 / vec4 noise4 (genType).  NVIDIA lets a scene's own
+        # "float noise2( vec2 )" hide the built-in; AMD refuses it ("overloaded functions must have the same return
+        # type") and the scene never compiles -- on a Radeon 780M (06.12.2026) that was 947 of 3400 shaders, every
+        # Scene2D value-noise helper among them.  Such helpers are called valueNoise2 / valueNoise3 now.
+        builtin_noise = {"noise1": "float", "noise2": "vec2", "noise3": "vec3", "noise4": "vec4"}
+        for m in re.finditer(r'^\s*(\w+)\s+(noise[1-4])\s*\(', body, re.M):
+            if m.group(1) != builtin_noise[m.group(2)]:
+                err(rel, f"[R16] defines its own {m.group(2)}() returning {m.group(1)}; GLSL's built-in returns "
+                         f"{builtin_noise[m.group(2)]} -- AMD refuses the clash (NVIDIA hides it). "
+                         f"Name it valueNoise{m.group(2)[-1]}")
+
+        # --- R17 memory qualifiers on a buffer block below version 420 ---
+        # readonly / writeonly / coherent / volatile / restrict come with GL_ARB_shader_image_load_store (core in 4.2).
+        # Engine/Present.frag (330 + the SSBO extension) had "readonly buffer": NVIDIA took it, AMD stopped at
+        # "unexpected BUFFER" and the frame was no longer scaled up to the screen (06.12.2026).
+        ver_m = re.search(r'^\s*#version\s+(\d+)', src, re.M)
+        if ver_m and int(ver_m.group(1)) < 420 and "GL_ARB_shader_image_load_store" not in src \
+                and re.search(r'\b(readonly|writeonly|coherent|volatile|restrict)\s+buffer\b', body):
+            err(rel, f"[R17] memory qualifier on a buffer block at #version {ver_m.group(1)} -- needs 420+ or "
+                     f"GL_ARB_shader_image_load_store; AMD refuses it (NVIDIA does not mind)")
+
         # --- R11 anti-flicker: never scale absolute time by an audio value --
         # Only a DIRECT multiplicative chain counts: "time * 0.4 * audioLevel".
         # "time * 0.4 + audioAdvance * 0.2" is the correct idiom, so the span

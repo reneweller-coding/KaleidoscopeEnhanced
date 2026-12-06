@@ -78,7 +78,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -127,7 +127,7 @@ void main()
 
     // Rice paper: warm, fibrous, lit by a lamp.
     vec3  paper = vec3( 0.94, 0.9, 0.82 );
-    float fib = noise2( vec2( p.x * 14.0, p.y * 90.0 ) ) * 0.4 + noise2( p * 60.0 ) * 0.6;
+    float fib = valueNoise2( vec2( p.x * 14.0, p.y * 90.0 ) ) * 0.4 + valueNoise2( p * 60.0 ) * 0.6;
     paper *= 0.96 + 0.05 * fib;
     paper *= 0.85 + 0.25 * exp( -dot( p, p ) * 0.9 ) * ( 0.8 + 0.4 * swell );
     vec3 col = paper;
@@ -200,7 +200,7 @@ void main()
         carve += step( abs( sp.x - 0.022 ), 0.004 ) * step( abs( sp.y + 0.01 ), 0.025 );
         carve += step( abs( sp.y + 0.025 ), 0.004 ) * step( abs( sp.x + 0.005 ), 0.03 );
         float printed = box * ( border + ( 1.0 - border ) * ( 1.0 - clamp( carve, 0.0, 1.0 ) ) );
-        printed *= 0.75 + 0.25 * noise2( sp * 300.0 );
+        printed *= 0.75 + 0.25 * valueNoise2( sp * 300.0 );
         col = mix( col, vec3( 0.78, 0.16, 0.1 ), printed * 0.9 );
     }
 

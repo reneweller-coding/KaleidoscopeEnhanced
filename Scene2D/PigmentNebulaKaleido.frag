@@ -237,7 +237,7 @@ vec3 tone( vec3 photo, float fh )
  * @return
  *   The noise, 0..1.
  **/
-float noise3( vec3 x )
+float valueNoise3( vec3 x )
 {
     vec3 i = floor( x ), f = fract( x );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -262,7 +262,7 @@ vec4 cloud( vec3 x, float n )
     float sec = 6.2831853 / n;
     float a = abs( mod( atan( x.y, x.x ), sec ) - 0.5 * sec );
     vec3  q = vec3( length( x.xy ) * vec2( cos( a ), sin( a ) ), x.z );
-    float d = 0.5 * noise3( q * 2.0 ) + 0.25 * noise3( q * 4.1 + 3.0 ) + 0.125 * noise3( q * 8.3 + 7.0 );
+    float d = 0.5 * valueNoise3( q * 2.0 ) + 0.25 * valueNoise3( q * 4.1 + 3.0 ) + 0.125 * valueNoise3( q * 8.3 + 7.0 );
     return vec4( d, 0.0, q.xy );
 }
 

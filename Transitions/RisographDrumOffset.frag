@@ -101,7 +101,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -160,7 +160,7 @@ void main()
 
     // Paper, then ink on ink: multiplicative, the way a press actually works.
     vec3  paper = vec3( 0.95, 0.94, 0.90 );
-    float fibre = noise2( p * 380.0 ) * 0.5 + noise2( p * 90.0 ) * 0.5;
+    float fibre = valueNoise2( p * 380.0 ) * 0.5 + valueNoise2( p * 90.0 ) * 0.5;
     paper *= 0.90 + 0.16 * fibre * ( 0.9 + 0.36 * clamp( audioFlux * 2.0, 0.0, 1.0 ) );
 
     // Paper is the white point: a print can never be brighter than its stock.
@@ -172,7 +172,7 @@ void main()
     printed = hueRot( printed, ink * 6.2831853 + audioChromaHue * 0.8 );
 
     // Roller streaks: faint horizontal bands from an uneven drum.
-    float streak = noise2( vec2( p.y * 26.0, 3.7 ) ) - 0.5;
+    float streak = valueNoise2( vec2( p.y * 26.0, 3.7 ) ) - 0.5;
     printed *= 1.0 + streak * 0.12 * ( 0.7 + 0.28 * clamp( audioHigh * 2.0, 0.0, 1.0 ) );
 
     // The ink wells up at the edge of a solid, leaving a darker margin.

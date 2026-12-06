@@ -97,7 +97,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -141,8 +141,8 @@ void main()
     // paper's own fibres in it.
     vec3 garden = img( uv * 0.9 + 0.05 );
     vec3 paper = mix( vec3( 0.98, 0.95, 0.88 ), garden * 1.2, 0.3 ) * day * 1.15;
-    paper *= 0.9 + 0.16 * noise2( p * 300.0 ); // fibre
-    paper *= 0.88 + 0.2 * noise2( p * 26.0 );  // cloudiness
+    paper *= 0.9 + 0.16 * valueNoise2( p * 300.0 ); // fibre
+    paper *= 0.88 + 0.2 * valueNoise2( p * 26.0 );  // cloudiness
     // A shadow passing outside: the kick dims one side, locally.
     float shadow_x = ( fract( clock * 0.08 ) - 0.5 ) * aspect * 2.4;
     paper *= 1.0 - 0.3 * exp( -abs( p.x - shadow_x ) * 3.5 ) * audioKick;
@@ -196,7 +196,7 @@ void main()
     // The frame bars around every opening: always there, the lattice fills in.
     float frame = smoothstep( pitch * 0.035, pitch * 0.02, min( 0.5 - abs( cf.x ), 0.5 - abs( cf.y ) ) * pitch );
     vec3  wood = mix( vec3( 0.82, 0.72, 0.55 ), imgPalette( hue * 0.159 + 0.1 ), 0.2 );
-    wood *= 0.85 + 0.25 * noise2( cf * 40.0 + ci ); // grain
+    wood *= 0.85 + 0.25 * valueNoise2( cf * 40.0 + ci ); // grain
     // The wood is lit from the front, so it is brighter than the paper only
     // at its edges; against the glowing paper it mostly reads as silhouette.
     vec3 bar_col = wood * ( 0.35 + 0.3 * day ) * 0.38;

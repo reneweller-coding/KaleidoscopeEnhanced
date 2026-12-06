@@ -85,7 +85,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -104,7 +104,7 @@ float fbm3( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 3; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -215,7 +215,7 @@ void main()
     float swell = clamp( audioSwell, 0.0, 1.0 );
     float rough = clamp( audioRoughness, 0.0, 1.0 );
     float T = 0.035 * sceneTime + 0.3 * audioAdvance + 0.04 * audioHarmAdvance;
-    vec3  paper = vec3( 0.96, 0.95, 0.91 ) * ( 0.96 + 0.04 * noise2( p * 250.0 ) );
+    vec3  paper = vec3( 0.96, 0.95, 0.91 ) * ( 0.96 + 0.04 * valueNoise2( p * 250.0 ) );
     vec3  col = paper;
     float edge_acc = 0.0;
     float size = 0.5 + 0.4 * clamp( audioSpread, 0.0, 1.0 );
@@ -266,7 +266,7 @@ void main()
     // Dried edges.
     col *= 1.0 - ( 0.3 + 0.4 * clamp( edgeP, 0.0, 1.0 ) ) * edge_acc;
     // Granulation: pigment settling in the paper grain.
-    float gran = noise2( p * 180.0 ) * noise2( p * 60.0 + 3.0 );
+    float gran = valueNoise2( p * 180.0 ) * valueNoise2( p * 60.0 + 3.0 );
     col *= 1.0 - 0.25 * clamp( granP, 0.0, 1.0 ) * gran * ( 1.0 - luma( col ) );
     finish( col );
 }

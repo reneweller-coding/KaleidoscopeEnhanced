@@ -96,7 +96,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -115,7 +115,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -134,8 +134,8 @@ float fbm( vec2 p )
 float rayPattern( float ang, float T, float n )
 {
     float a = ang * n;
-    float v = 0.55 * noise2( vec2( a, T * 0.01 ) ) + 0.3 * noise2( vec2( a * 2.3 + 5.0, T * 0.013 ) )
-              + 0.15 * noise2( vec2( a * 5.0 + 9.0, T * 0.02 ) );
+    float v = 0.55 * valueNoise2( vec2( a, T * 0.01 ) ) + 0.3 * valueNoise2( vec2( a * 2.3 + 5.0, T * 0.013 ) )
+              + 0.15 * valueNoise2( vec2( a * 5.0 + 9.0, T * 0.02 ) );
     return smoothstep( 0.35, 0.65, v );
 }
 
@@ -178,8 +178,8 @@ void main()
         float dd = hz - p.y;
         float z = 0.2 / dd;
         vec2  wq = vec2( p.x * z, z );
-        float wv = noise2( wq * vec2( 2.0, 0.6 ) + vec2( 0.0, T * 0.15 ) ) * 0.6
-                   + noise2( wq * vec2( 6.0, 1.8 ) - vec2( 0.0, T * 0.2 ) ) * 0.4;
+        float wv = valueNoise2( wq * vec2( 2.0, 0.6 ) + vec2( 0.0, T * 0.15 ) ) * 0.6
+                   + valueNoise2( wq * vec2( 6.0, 1.8 ) - vec2( 0.0, T * 0.2 ) ) * 0.4;
         vec2  mp = vec2( p.x + 0.01 * ( wv - 0.5 ) * dd * 4.0, hz + dd * ( 0.8 + 0.4 * wv ) );
         vec2  md = mp - anti;
         float msy = mp.y - hz;

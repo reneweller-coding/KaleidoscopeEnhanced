@@ -108,7 +108,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -198,7 +198,7 @@ void main()
             fabric = mix( fabric, fabric * print * 1.8, 0.45 );
             fabric *= 0.7 + 0.55 * e;
             // Weave texture and the slight sheen of cotton.
-            fabric *= 0.85 + 0.25 * noise2( p * 260.0 );
+            fabric *= 0.85 + 0.25 * valueNoise2( p * 260.0 );
             // Sashing between the blocks.
             float in_sash = 1.0
                             - smoothstep( sash / pitch, sash / pitch + 0.02,

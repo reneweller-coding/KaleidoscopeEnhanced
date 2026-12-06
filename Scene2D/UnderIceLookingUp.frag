@@ -109,7 +109,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -128,7 +128,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -191,9 +191,9 @@ void main()
     float c2 = cracks( cq * 3.1 + 7.0 );
     float fw = fwidth( cq.x ) * 1.2 + 1e-4;
     float fine = smoothstep( 0.5, 0.7, fbm( q * 1.1 + 9.0 ) );
-    float present = 0.2 + 0.8 * smoothstep( 0.3, 0.6, noise2( cq * 1.7 + 2.0 ) ); // not every border has cracked
+    float present = 0.2 + 0.8 * smoothstep( 0.3, 0.6, valueNoise2( cq * 1.7 + 2.0 ) ); // not every border has cracked
                                                                                   // through
-    float cr = smoothstep( fw * 2.0 + 0.01 + 0.025 * noise2( cq * 4.0 ), 0.0, c1 ) * present
+    float cr = smoothstep( fw * 2.0 + 0.01 + 0.025 * valueNoise2( cq * 4.0 ), 0.0, c1 ) * present
                + 0.35 * smoothstep( fw * 5.0 + 0.015, 0.0, c2 ) * fine;
     cr += exp( -c1 * 14.0 ) * 0.18; // the crack planes glow softly inside the ice
     ice += vec3( 0.85, 0.92, 1.0 ) * cr * ( 0.3 + 0.6 * ( 1.0 - snow ) ) * ( 0.8 + 0.4 * swell );

@@ -101,7 +101,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -120,7 +120,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -188,7 +188,7 @@ void main()
 
     // Surface roughness: wind streaks plus the soliton trains.
     float streak = fbm( vec2( w.x * 1.2, w.y * 6.0 ) + 3.0 ) - 0.5;
-    float fine = noise2( w * vec2( 18.0, 60.0 ) + vec2( T * 0.05, 0.0 ) ) - 0.5;
+    float fine = valueNoise2( w * vec2( 18.0, 60.0 ) + vec2( T * 0.05, 0.0 ) ) - 0.5;
     float sol = solitons( w, vec2( -3.5, -1.6 ), 0.9, nSol, T * 0.25 )
                 + 0.6 * solitons( w, vec2( -2.8, 3.2 ), 0.9, nSol - 1.0, T * 0.25 + 11.0 );
     float R = 1.0 + streak * 0.35 * rough + sol * 0.9 * contrast * ( 0.8 + 0.4 * swell );
@@ -218,11 +218,11 @@ void main()
 
     // Popcorn cumulus with their shadows.
     vec2  cw = w * 1.3 + vec2( T * 0.01, 0.0 );
-    float cd = fbm( cw * 3.0 ) + 0.35 * noise2( cw * 12.0 );
-    float c_mask = smoothstep( 0.62, 0.78, noise2( cw * 0.35 + 9.0 ) );
+    float cd = fbm( cw * 3.0 ) + 0.35 * valueNoise2( cw * 12.0 );
+    float c_mask = smoothstep( 0.62, 0.78, valueNoise2( cw * 0.35 + 9.0 ) );
     float cloud = smoothstep( 0.8, 0.9, cd ) * c_mask;
     vec2  sw = cw + vec2( 0.025, -0.02 );
-    float c_shadow = smoothstep( 0.8, 0.9, fbm( sw * 3.0 ) + 0.35 * noise2( sw * 12.0 ) ) * c_mask;
+    float c_shadow = smoothstep( 0.8, 0.9, fbm( sw * 3.0 ) + 0.35 * valueNoise2( sw * 12.0 ) ) * c_mask;
     col *= 1.0 - 0.3 * c_shadow * ( 1.0 - cloud );
     col = mix( col, vec3( 1.0 ) * ( 1.3 + 0.3 * swell ), cloud );
 

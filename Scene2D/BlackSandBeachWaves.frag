@@ -108,7 +108,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -127,7 +127,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -180,7 +180,7 @@ void main()
     float off = p.y - shore; // distance offshore (up the frame)
 
     // Black sand: dry above the swash line... wet and glossy below the water.
-    vec3  sand_dry = vec3( 0.07, 0.07, 0.075 ) * ( 0.8 + 0.4 * noise2( p * 400.0 ) );
+    vec3  sand_dry = vec3( 0.07, 0.07, 0.075 ) * ( 0.8 + 0.4 * valueNoise2( p * 400.0 ) );
     vec3  sand_wet = vec3( 0.03, 0.035, 0.045 ) + vec3( 0.12, 0.14, 0.17 ) * fbm( p * 3.0 + 1.0 ) * 0.6;
     float wet_line = swash - 0.08;
     vec3  col = mix( sand_dry, sand_wet, smoothstep( wet_line - 0.02, wet_line + 0.02, p.y ) );
@@ -213,7 +213,7 @@ void main()
         // Waves break only within the surf zone.
         float zone = smoothstep( 0.5 * surf + 0.12, 0.05, off ) * smoothstep( -0.05, 0.03, off );
         // Each breaker breaks only along parts of its length.
-        float breaking = smoothstep( 0.35, 0.6, noise2( vec2( p.x * 2.5 + wi * 5.1, wi * 1.7 ) ) );
+        float breaking = smoothstep( 0.35, 0.6, valueNoise2( vec2( p.x * 2.5 + wi * 5.1, wi * 1.7 ) ) );
         float cw = 0.12 + 0.15 * fbm( vec2( p.x * 9.0, wi * 3.0 + T * 0.05 ) );
         float crest = smoothstep( cw, cw * 0.3, f ) * breaking
                       * ( 0.75 + 0.25 * fbm( vec2( p.x * 30.0, p.y * 40.0 ) ) );

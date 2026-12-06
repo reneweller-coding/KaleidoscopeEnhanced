@@ -84,7 +84,7 @@ float hash1( vec3 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise3( vec3 p )
+float valueNoise3( vec3 p )
 {
     vec3 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -110,9 +110,9 @@ vec3 potential( vec3 p )
 {
     float s = 1.0 / max( scaleP * 1.6, 0.2 );
     vec3  q = p * s + vec3( 0.0, 0.0, audioAdvance * 0.06 );
-    float a = noise3( q );
-    float b = noise3( q + vec3( 31.4, 17.2, 9.6 ) );
-    float c = noise3( q + vec3( 5.1, 43.7, 22.3 ) );
+    float a = valueNoise3( q );
+    float b = valueNoise3( q + vec3( 31.4, 17.2, 9.6 ) );
+    float c = valueNoise3( q + vec3( 5.1, 43.7, 22.3 ) );
 
     // A gentle rotation about the vertical, so the whole field turns while its
     // detail churns.  Bass widens the vortex.

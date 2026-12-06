@@ -95,7 +95,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -125,7 +125,7 @@ float sdBox( vec2 p, vec2 b )
  **/
 float grain( vec2 p )
 {
-    return 0.94 + 0.06 * noise2( p * vec2( 90.0, 30.0 ) ) + 0.03 * noise2( p * 400.0 );
+    return 0.94 + 0.06 * valueNoise2( p * vec2( 90.0, 30.0 ) ) + 0.03 * valueNoise2( p * 400.0 );
 }
 
 /** Entry point of this shader stage (the file description says what it draws). */
@@ -140,7 +140,7 @@ void main()
     float n_fig = 2.0 + floor( clamp( figuresP, 0.0, 1.0 ) * 2.99 );
 
     vec3 fluo = vec3( 0.95, 1.0, 0.82 ) * ( 0.9 + 0.25 * swell );
-    fluo *= 0.97 + 0.03 * step( 0.97, noise2( vec2( T * 3.0, 1.0 ) ) ); // one tube not quite steady
+    fluo *= 0.97 + 0.03 * step( 0.97, valueNoise2( vec2( T * 3.0, 1.0 ) ) ); // one tube not quite steady
     vec3 night = vec3( 0.04, 0.1, 0.12 );
     vec3 col = night;
 
@@ -201,7 +201,7 @@ void main()
             inside = mix( inside, vec3( 0.8, 0.8, 0.72 ) * fluo * sh, urn );
         }
         // Steam from the urns.
-        float st = smoothstep( 0.55, 0.8, noise2( vec2( sx * 60.0, t * 10.0 - T * 0.3 ) ) )
+        float st = smoothstep( 0.55, 0.8, valueNoise2( vec2( sx * 60.0, t * 10.0 - T * 0.3 ) ) )
                    * smoothstep( 0.66, 0.75, t ) * exp( -abs( sx - 0.865 ) * 40.0 );
         inside += vec3( 0.8 ) * st * 0.2;
         // The counter: cherry-wood top, pale front, running the length.

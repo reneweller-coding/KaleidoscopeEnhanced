@@ -61,7 +61,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -143,7 +143,7 @@ void main()
     float gl = 0.4 + 0.9 * clamp( audioRolloff, 0.0, 1.0 );
     float spec = pow( max( dot( reflect( -L, n ), vec3( 0.0, 0.0, 1.0 ) ), 0.0 ), 22.0 ) * gl;
     vec3  glassc = c * dif * ( 1.0 - 0.3 * hd * hd ) + spec;
-    float brush = noise2( fc / px * vec2( 0.9, 0.12 ) + id * 7.0 );
+    float brush = valueNoise2( fc / px * vec2( 0.9, 0.12 ) + id * 7.0 );
     vec3  gold = vec3( 1.0, 0.78, 0.32 ) * ( 0.55 + 0.6 * brush ) * ( 0.8 + 0.3 * smoothstep( 0.88, 1.0, hd ) );
     finish( mix( gold, glassc, glass ) * 1.1 );
 }

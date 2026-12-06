@@ -62,7 +62,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -81,7 +81,7 @@ float fbm( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 5; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -159,12 +159,12 @@ void main()
     float dark = clamp( 1.0 - luma( c ), 0.0, 1.0 );
     float w = ( 0.15 + 0.6 * dark ) * ( 0.6 + 0.8 * clamp( audioSwell, 0.0, 1.0 ) );
     float cut = 1.0 - smoothstep( w - 0.1, w, fr );
-    float burr = smoothstep( 0.55, 0.75, noise2( p * 140.0 ) );
-    float gap = smoothstep( 0.82, 0.92, noise2( vec2( floor( s ) * 7.0, p.x * 6.0 + p.y * 3.0 ) ) );
+    float burr = smoothstep( 0.55, 0.75, valueNoise2( p * 140.0 ) );
+    float gap = smoothstep( 0.82, 0.92, valueNoise2( vec2( floor( s ) * 7.0, p.x * 6.0 + p.y * 3.0 ) ) );
     float ink = cut * ( 0.8 + 0.2 * burr ) * ( 1.0 - gap * 0.8 );
     float neg = smoothstep( 0.2, 0.8, 0.5 - 0.5 * cos( 6.2831853 * audioPhrasePos ) );
     float v = mix( ink, 1.0 - ink, neg );
-    vec3  paper = vec3( 0.95, 0.93, 0.88 ) * ( 0.95 + 0.07 * noise2( p * 250.0 ) );
+    vec3  paper = vec3( 0.95, 0.93, 0.88 ) * ( 0.95 + 0.07 * valueNoise2( p * 250.0 ) );
     vec3  inkc = mix( vec3( 0.05, 0.05, 0.07 ), c * 0.35, 0.3 );
     vec3  col = mix( paper, inkc, v );
     col = mix( col, col * ( 0.6 + 0.6 * c ), 0.35 );

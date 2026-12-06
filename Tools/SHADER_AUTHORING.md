@@ -376,6 +376,23 @@ Fragment-Shader meldet den Fehler wenigstens (Compilation: FAILED), ein
 COMPUTE-Generator faellt stumm aus. Vor dem Commit:
 `grep -n "^\s*\(float\|vec[234]\|int\)\s\+\(half\|flat\|centroid\|sample\|patch\|filter\|fixed\)\b" Scene2D/*.frag Scene3D/*.{comp,vert,frag}`.
 
+### V6e — Keine eigenen `noise2`/`noise3`: GLSL hat sie eingebaut (AMD)
+
+```glsl
+float noise2( vec2 p ) { ... }       // FALSCH - eingebaut ist vec2 noise2(vec2); AMD verweigert die Szene
+float valueNoise2( vec2 p ) { ... }  // richtig (valueNoise3 fuer 3D)
+```
+
+GLSL deklariert `float noise1`, `vec2 noise2`, `vec3 noise3`, `vec4 noise4`
+fuer jeden genType. NVIDIA laesst eine eigene Funktion gleichen Namens die
+eingebaute verdecken, AMD meldet "overloaded functions must have the same
+return type", und die Szene uebersetzt nie. Auf einer Radeon 780M (Kodi-PC,
+06.12.2026) waren das 947 von 3400 Shadern; alle Helfer heissen seither
+`valueNoise2`/`valueNoise3`. Ebenso AMD-streng: `readonly`/`writeonly` an einem
+`buffer`-Block unter `#version 420` ohne `GL_ARB_shader_image_load_store`
+(Engine/Present.frag: das Bild blieb in Render-Groesse unten links).
+`Tools/shadercheck.py` prueft beides (R16, R17).
+
 ### V7 — Anti-Flimmer: `time` nie mit einem Audiowert multiplizieren
 
 ```glsl

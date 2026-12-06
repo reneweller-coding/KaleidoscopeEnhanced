@@ -72,7 +72,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -91,7 +91,7 @@ float fbm3( vec2 p )
     float v = 0.0, a = 0.5;
     for ( int i = 0; i < 3; ++i )
     {
-        v += a * noise2( p );
+        v += a * valueNoise2( p );
         p = mat2( 1.6, 1.2, -1.2, 1.6 ) * p + 2.3;
         a *= 0.5;
     }
@@ -291,7 +291,7 @@ void main()
     float tp = clamp( heat * ( 0.45 + 0.6 * relief * ( 0.5 + clamp( reliefP, 0.0, 1.0 ) ) ) * ( 0.7 + 0.4 * bass ), 0.0,
                       1.1 );
     // Forged steel with scale.
-    float scale = noise2( p * 60.0 ) * 0.5 + noise2( p * 180.0 ) * 0.5;
+    float scale = valueNoise2( p * 60.0 ) * 0.5 + valueNoise2( p * 180.0 ) * 0.5;
     vec3  steel = vec3( 0.12, 0.12, 0.13 ) * ( 0.7 + 0.6 * relief ) * ( 0.85 + ( 0.1 + 0.3 * rough ) * scale );
     vec3  tc = temper( clamp( past * 0.8, 0.0, 1.0 ) );
     vec3  col = mix( steel, steel * 0.4 + tc * 0.45,

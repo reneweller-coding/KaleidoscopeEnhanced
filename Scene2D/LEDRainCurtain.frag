@@ -107,7 +107,7 @@ float hash21( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
@@ -214,7 +214,7 @@ void main()
         energy += audioChroma[c];
     energy = clamp( energy / 6.0, 0.0, 1.0 );
     vec3  haze = mix( vec3( 0.05, 0.06, 0.1 ), imgPalette( 0.55 + hueP * 0.159 ) * 0.12, 0.3 );
-    float hz = ( 0.5 + 0.5 * noise2( p * 3.0 + vec2( 0.0, gT * 0.03 ) ) ) * ( 0.5 + 0.8 * swell )
+    float hz = ( 0.5 + 0.5 * valueNoise2( p * 3.0 + vec2( 0.0, gT * 0.03 ) ) ) * ( 0.5 + 0.8 * swell )
                * ( 0.6 + 0.8 * energy );
     vec3  col = haze * hz * 2.0 * smoothstep( 0.7, -0.2, abs( p.y - 0.05 ) ); // the room's haze, twice as lit
 
@@ -225,7 +225,7 @@ void main()
     else
     {
         // The glossy floor: the curtain mirrored, softened and dimmed.
-        vec2  q = vec2( p.x + 0.004 * ( noise2( p * vec2( 40.0, 200.0 ) ) - 0.5 ), 2.0 * Floory - p.y );
+        vec2  q = vec2( p.x + 0.004 * ( valueNoise2( p * vec2( 40.0, 200.0 ) ) - 0.5 ), 2.0 * Floory - p.y );
         float f = exp( -( Floory - p.y ) * 6.0 );
         col = col * 0.5 + curtain( q ) * 0.35 * f;
         col += haze * 0.15 * f;
