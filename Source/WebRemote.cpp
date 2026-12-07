@@ -930,6 +930,8 @@ void WebRemote::handleConnection()
                     }
                     else if ( path == "/api/color" )
                         body = m_widget->remoteColor(); // the ambilight colour, for Home Assistant
+                    else if ( path == "/api/key" ) // a remote key (?k=up, ok, menu, back, ...), e.g. from Kodi
+                        body = m_widget->remoteKey( q.queryItemValue( "k" ) ) ? "{\"ok\":true}" : "{\"ok\":false}";
 
                     else if ( path == "/api/next" )
                         m_widget->remoteNextEffect();

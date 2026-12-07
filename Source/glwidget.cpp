@@ -971,6 +971,27 @@ QByteArray GLwidget::remoteColor()
     m_snapWantedUntil = m_fpsTimer.elapsed() + 10000;
     return m_snapColor;
 }
+
+bool GLwidget::remoteKey( const QString &name )
+{
+    static const QHash<QString, int> Keys = { { QStringLiteral( "up" ), Qt::Key_Up },
+                                              { QStringLiteral( "down" ), Qt::Key_Down },
+                                              { QStringLiteral( "left" ), Qt::Key_Left },
+                                              { QStringLiteral( "right" ), Qt::Key_Right },
+                                              { QStringLiteral( "ok" ), Qt::Key_Return },
+                                              { QStringLiteral( "back" ), Qt::Key_Back },
+                                              { QStringLiteral( "menu" ), Qt::Key_Menu },
+                                              { QStringLiteral( "esc" ), Qt::Key_Escape },
+                                              { QStringLiteral( "pageup" ), Qt::Key_PageUp },
+                                              { QStringLiteral( "pagedown" ), Qt::Key_PageDown } };
+    const auto it = Keys.constFind( name );
+    if ( it == Keys.constEnd() )
+        return false;
+    QKeyEvent event( QEvent::KeyPress, it.value(), Qt::NoModifier );
+    keyPressEvent( &event );
+    update();
+    return true;
+}
 bool                     GLwidget::M_AutoRecord = false;
 std::atomic<MidiInput *> GLwidget::M_MidiOpened{ nullptr };
 

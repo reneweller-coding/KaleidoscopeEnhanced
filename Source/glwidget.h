@@ -284,6 +284,15 @@ public:
      * the first preview. Added 06.12.2026 for Home Assistant (the bedroom lamps follow the show under Kodi).
      **/
     QByteArray remoteColor();
+    /** Presses one remote-control key as if it came from the keyboard: the on-screen menu and everything else in
+     * keyPressEvent() see it the same way. For a remote whose keyboard belongs to another program -- under Kodi the
+     * add-on service.kaleidoscope hands the Sofabaton's arrows, OK, Menu and Back to the show while Kodi keeps the
+     * keyboard (07.12.2026); keys posted to the window do not arrive while it is not active.
+     *
+     * @param[in] name  up, down, left, right, ok, back, menu, esc, pageup or pagedown
+     * @return true if the name is one of these
+     **/
+    bool remoteKey( const QString &name );
     /** Favorites the currently active effect (same as key 'f'). */
     void remoteFavorite();
     /**  Cue memory: the identified track as "artist|title" (or KALEIDO_FAKE_TRACK for offline tests); empty when
