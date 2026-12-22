@@ -175,7 +175,7 @@ void main()
         world.z += 78.0;
 
         vUV = gUV[i];
-        vNormal = normalize( spin * gNormal[i] );
+        vNormal = spin * gNormal[i]; // not normalised: its length is the shade (MeshImport.cpp)
         vPos = world;
         vBg = 0.0;
         vSeat = seat;

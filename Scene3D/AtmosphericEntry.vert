@@ -84,11 +84,14 @@ void main()
         }
         // longest already on Z: already nose-forward.
 
-        // Pitch nose-down as it commits to the descent, then flare slightly
-        // at the end -- the classic entry attitude, belly to the airflow.
-        float pitch = -0.10 - 0.55 * entry + 0.18 * smoothstep( 0.75, 1.0, t );
-        float cp = cos( pitch ), sp2 = sin( pitch );
-        mat3  pitch_m = mat3( 1.0, 0.0, 0.0, 0.0, cp, sp2, 0.0, -sp2, cp );
+        // It comes toward us, nose first, on the course the offsets below give it (+x, -y, -z).  The nose is held
+        // well above that course -- from a little under the horizon to a little over it, the course runs 31 degrees
+        // down --: the classic entry attitude, belly and nose to the airflow.  (Until 22.12.2026 it flew this way
+        // tail first.)
+        float lift = -0.12 + 0.26 * entry + 0.08 * smoothstep( 0.75, 1.0, t );
+        vec3  fore = normalize( vec3( 0.38, lift, -0.92 ) );
+        vec3  side = normalize( cross( vec3( 0.0, 1.0, 0.0 ), fore ) );
+        mat3  pitch_m = mat3( side, cross( fore, side ), fore );
 
         // A slow roll, so we see the lit belly rather than a flat profile.
         float roll = 0.35 + 0.25 * sin( t * 3.0 );
@@ -113,7 +116,7 @@ void main()
         world.x += -18.0 + 26.0 * entry;
         world.y += 26.0 - 40.0 * entry;
         world.z += 140.0 - 62.0 * entry;
-        n = normalize( rot_m * nrm );
+        n = rot_m * nrm; // not normalised: its length is the shade (MeshImport.cpp)
         vUV = vec2( attrA.w, attrB.w );
         vLocalPos = p;
     }

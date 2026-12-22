@@ -48,7 +48,7 @@ ABNEY SHIFT HUE DRIFT: the Abney effect: white light changes the hue of a satura
 
 `Scene2D/AbyssalLuminescence.frag` · type=normal · mood=calm,dark,dreamy · complexity=8
 
-ABYSSAL LUMINESCENCE: Deep ocean bioluminescent ecosystem with undulating siphonophores, translucent glowing tentacles, underwater volumetric caustic sunbeams, deep thermal marine snow, and organic fluid currents. audioBass -> pulses organism bell contraction & tentacle wave velocity audioHigh -> sparks bioluminescent marine snow & plankton flashes audioSwell -> thickens volumetric oceanic mist & caustic ray depth au…
+ABYSSAL LUMINESCENCE: Deep ocean bioluminescent ecosystem with undulating siphonophores, translucent glowing tentacles, underwater volumetric caustic sunbeams, deep thermal marine snow, and organic fluid currents. audioHigh -> sparks bioluminescent marine snow & plankton flashes audioSwell -> thickens volumetric oceanic mist & caustic ray depth; the photo bell's wobble audioKick -> ignites bright chromatic biolumines…
 
 ![AbyssalLuminescence ruhig (t=8)](img/AbyssalLuminescence_A.jpg) ![AbyssalLuminescence ruhig (t=16)](img/AbyssalLuminescence_B.jpg) ![AbyssalLuminescence audio-heiß (t=21)](img/AbyssalLuminescence_C.jpg)
 
@@ -1128,7 +1128,7 @@ BISMUTH HYPER LABYRINTH: Raymarched infinite 3D/4D hopper crystal maze of elemen
 
 `Scene2D/BismuthLabyrinth.frag` · type=normal · mood=bright,psychedelic · complexity=6
 
-BISMUTH LABYRINTH: Raymarched infinite 3D hopper crystal labyrinth of metallic elemental bismuth. Stepped 90-degree geometric terraces, thin-film optical interference rainbow oxidation layers, specular metallic reflections, and audio-reactive architectural fractals filling the screen. audioSwell -> pulses fractal hopper terrace depth & step density audioKick -> flashes chromatic iridescent oxidation reflection audioC…
+BISMUTH LABYRINTH: Raymarched infinite 3D hopper crystal labyrinth of metallic elemental bismuth. Stepped 90-degree geometric terraces, thin-film optical interference rainbow oxidation layers, specular metallic reflections, and audio-reactive architectural fractals filling the screen. audioSwell -> pulses fractal hopper terrace depth & step density, and opens out the flight corridor carved through the crystal (the ch…
 
 ![BismuthLabyrinth ruhig (t=8)](img/BismuthLabyrinth_A.jpg) ![BismuthLabyrinth ruhig (t=16)](img/BismuthLabyrinth_B.jpg) ![BismuthLabyrinth audio-heiß (t=21)](img/BismuthLabyrinth_C.jpg)
 
@@ -2487,7 +2487,7 @@ CHEMICAL OSCILLATOR LATTICE: a field of chemical oscillators coupled to their ne
 
 `Scene2D/CherenkovRadiationWakefield.frag` · type=normal · mood=bright,aggressive,psychedelic · complexity=5
 
-CHERENKOV RADIATION WAKEFIELD: Relativistic charged particle wakefield traversing a dense dielectric medium. Emits superluminal Cherenkov shockwave cones, plasma bubble cavitation cavities, travelling optical Mach fringes, and photo-driven dielectric polarization glow. audioAdvance -> drives relativistic particle beam & shockwave propagation audioKick -> triggers high-gradient plasma cavitation detonations audioCentr…
+CHERENKOV RADIATION WAKEFIELD: Relativistic charged particle wakefield traversing a dense dielectric medium. Emits superluminal Cherenkov shockwave cones, plasma bubble cavitation cavities, travelling optical Mach fringes, and photo-driven dielectric polarization glow. audioAdvance -> drives relativistic particle beam & shockwave propagation audioKick -> triggers high-gradient plasma cavitation detonations audioSwell…
 
 ![CherenkovRadiationWakefield ruhig (t=8)](img/CherenkovRadiationWakefield_A.jpg) ![CherenkovRadiationWakefield ruhig (t=16)](img/CherenkovRadiationWakefield_B.jpg) ![CherenkovRadiationWakefield audio-heiß (t=21)](img/CherenkovRadiationWakefield_C.jpg)
 
@@ -2820,7 +2820,7 @@ CLEAVAGE STAGES BLOOM: a field of young embryos, each a ball of cells inside its
 
 `Scene2D/CliffordAttractorSilkRibbons.frag` · type=normal · mood=psychedelic,dark,dreamy · complexity=4
 
-CLIFFORD ATTRACTOR SILK RIBBONS: Hyper-dense trigonometric Clifford / De Jong attractor density maps with silky flowing ribbon sheets, dynamic parameter morphing, and high-luminance glowing caustics. Audio Reactivity: audioAdvance -> drives continuous Clifford parameter modulation & ribbon flow audioKick -> flashes attractor density caustic peaks & shockwave ripple audioCentroid-> modulates trigonometric frequency pa…
+CLIFFORD ATTRACTOR SILK RIBBONS: Hyper-dense trigonometric Clifford / De Jong attractor density maps with silky flowing ribbon sheets, dynamic parameter morphing, and high-luminance glowing caustics. Audio Reactivity: audioAdvance -> drives continuous Clifford parameter modulation & ribbon flow audioKick -> flashes attractor density caustic peaks & shockwave ripple audioCentroid-> sharpens the silk glow audioPhase ->…
 
 ![CliffordAttractorSilkRibbons ruhig (t=8)](img/CliffordAttractorSilkRibbons_A.jpg) ![CliffordAttractorSilkRibbons ruhig (t=16)](img/CliffordAttractorSilkRibbons_B.jpg) ![CliffordAttractorSilkRibbons audio-heiß (t=21)](img/CliffordAttractorSilkRibbons_C.jpg)
 
@@ -3189,7 +3189,7 @@ CONTOUR DYNAMICS PATCHES: patches of uniform vorticity with sharp edges -- ellip
 
 `Scene2D/ContourParallelEchoes.frag` · type=normal · mood=dark,electronic,gallery · complexity=3
 
-CONTOUR PARALLEL ECHOES: parallel contours: from the edge of an area lines run out at equal distances, narrowing and closing at corners; the photo supplies the edges, and the distances breathe. The distance to the edge of the photo's light areas (a first-order estimate) is cut into level lines inside and outside; the lines take the photo's colour, and their spacing follows the swell. Audio Reactivity (structure, not …
+CONTOUR PARALLEL ECHOES: parallel contours: from the edge of an area lines run out at equal distances, narrowing and closing at corners; the photo supplies the edges. The distance to the edge of the photo's light areas (a first-order estimate) is cut into level lines inside and outside; the lines take the photo's colour, and their light follows the swell. Audio Reactivity (structure, not only light): audioSwell -> th…
 
 ![ContourParallelEchoes ruhig (t=8)](img/ContourParallelEchoes_A.jpg) ![ContourParallelEchoes ruhig (t=16)](img/ContourParallelEchoes_B.jpg) ![ContourParallelEchoes audio-heiß (t=21)](img/ContourParallelEchoes_C.jpg)
 
@@ -3486,7 +3486,7 @@ CRYSTAL ASTEROID FIELD: An asteroid field made entirely of giant, floating cryst
 
 `Scene2D/CrystalGeodeCavernFlight.frag` · type=normal · mood=psychedelic,aggressive,dreamy · complexity=5
 
-CRYSTAL GEODE CAVERN FLIGHT: 3D Raymarching flight through a subterranean amethyst & emerald crystal geode cavern with sharp faceted prism pillars, volumetric specular light beams, and glowing gemstone refractions. Audio Reactivity: audioAdvance -> drives continuous forward flight through crystal tunnels audioKick -> flashes interior gemstone crystal nodes & specular bursts audioCentroid-> sharpens crystal facet norm…
+CRYSTAL GEODE CAVERN FLIGHT: 3D Raymarching flight through a subterranean amethyst & emerald crystal geode cavern with sharp faceted prism pillars, volumetric specular light beams, and glowing gemstone refractions. Audio Reactivity: audioAdvance -> drives continuous forward flight through crystal tunnels audioKick -> flashes interior gemstone crystal nodes & specular bursts audioCentroid-> sharpens the crystals' glow…
 
 ![CrystalGeodeCavernFlight ruhig (t=8)](img/CrystalGeodeCavernFlight_A.jpg) ![CrystalGeodeCavernFlight ruhig (t=16)](img/CrystalGeodeCavernFlight_B.jpg) ![CrystalGeodeCavernFlight audio-heiß (t=21)](img/CrystalGeodeCavernFlight_C.jpg)
 
@@ -4316,7 +4316,7 @@ DRIFT RAMP BANDS: rows of tone ramps -- the photo's colour fading from bright to
 
 `Scene2D/DroneDepths.frag` · type=normal · mood=calm,dark · complexity=4
 
-An AMBIENT-FIRST primary effect, built for drone / dark-ambient music (no beat dependence at all). Research-informed mappings: swell (slow loudness build) -> luminous breathing + LOOMING zoom (loudness -> expansion/approach); dominantPitch -> vertical drift of the whole nebula (pitch -> elevation); centroid -> brightness / colour temperature; harmonicChange -> slow morphs of the cloud structure. The image is the subs…
+An AMBIENT-FIRST primary effect, built for drone / dark-ambient music (no beat dependence at all). Research-informed mappings: swell (slow loudness build) -> luminous breathing + LOOMING zoom (loudness -> expansion/approach); audioHarmAdvance -> vertical drift of the whole nebula (the chords -> elevation, integrated); centroid -> brightness / colour temperature; harmonicChange -> slow morphs of the cloud structure. T…
 
 ![DroneDepths ruhig (t=8)](img/DroneDepths_A.jpg) ![DroneDepths ruhig (t=16)](img/DroneDepths_B.jpg) ![DroneDepths audio-heiß (t=21)](img/DroneDepths_C.jpg)
 
@@ -4334,7 +4334,7 @@ DROP COALESCENCE: coloured liquid drops seen from above in a dark dish -- glossy
 
 `Scene2D/DropCountdownVortex.frag` · type=normal · mood=psychedelic,aggressive,dark · complexity=6
 
-DROP COUNTDOWN VORTEX: a vortex that counts down to the drop. The host predicts the next 8-bar boundary (audioPhraseLeft, seconds); rings of the vortex are spaced one beat apart and slide toward the throat as the boundary nears, tightening and heating with the build-up -- and on the drop they snap shut and the vortex blows out into a bright tube. When no tempo is known the vortex just turns and breathes with the leve…
+DROP COUNTDOWN VORTEX: a vortex that counts down to the drop. The phrase's own clock counts toward the next 8-bar boundary (audioPhrasePos); rings of the vortex, one a bar, slide toward the throat as the boundary nears, tightening and heating with the build-up -- and on the drop they snap shut and the vortex blows out into a bright tube. When no tempo is known the vortex just turns and breathes with the level. Audio …
 
 ![DropCountdownVortex ruhig (t=8)](img/DropCountdownVortex_A.jpg) ![DropCountdownVortex ruhig (t=16)](img/DropCountdownVortex_B.jpg) ![DropCountdownVortex audio-heiß (t=21)](img/DropCountdownVortex_C.jpg)
 
@@ -4388,7 +4388,7 @@ DYED ICE MELT: ice-dyeing seen from above -- a heap of ice crystals sprinkled wi
 
 `Scene2D/DysonSphereCollapse.frag` · type=normal · mood=dark,aggressive,space · complexity=6
 
-DYSON SPHERE COLLAPSE: A massive metal shell completely encasing a star is suffering a catastrophic structural failure. The enraged star's plasma bursts violently through the shattering metal plates, tearing the megastructure apart in sync with the audio. audioAdvance -> slow rotation/drift of the crumbling sphere audioKick -> massive plasma eruptions blowing off armor plates audioSwell -> blinding internal brightnes…
+DYSON SPHERE COLLAPSE: A massive metal shell completely encasing a star is suffering a catastrophic structural failure. The enraged star's plasma bursts violently through the shattering metal plates, tearing the megastructure apart in sync with the audio. audioAdvance -> slow rotation/drift of the crumbling sphere audioKick -> the star's light through some of the open panels, the jets flaring (light) audioSwell -> bl…
 
 ![DysonSphereCollapse ruhig (t=8)](img/DysonSphereCollapse_A.jpg) ![DysonSphereCollapse ruhig (t=16)](img/DysonSphereCollapse_B.jpg) ![DysonSphereCollapse audio-heiß (t=21)](img/DysonSphereCollapse_C.jpg)
 
@@ -4703,7 +4703,7 @@ EXCITABLE PHOTO REFRACTION: excitation waves in a medium of varying excitability
 
 `Scene2D/ExemplarInpaintFrontSpread.frag` · type=normal · mood=calm,dark,gallery · complexity=1
 
-EXEMPLAR INPAINT FRONT SPREAD: Criminisi's method: a hole in the picture is filled from its edge with the patches that fit the surroundings best; the picture shows a front that runs across the photo and renews it, with visible patches at the front. Ahead of the front lies a pale, grey hole; behind it the photo is built from patches shifted by amounts that die out with the distance from the front. Audio Reactivity (st…
+EXEMPLAR INPAINT FRONT SPREAD: Criminisi's method: a hole in the picture is filled from its edge with the patches that fit the surroundings best; the picture shows a front that runs across the photo and renews it, with visible patches at the front. Ahead of the front lies a pale, grey hole; behind it the photo is built from patches shifted by amounts that die out with the distance from the front. Half a round behind …
 
 ![ExemplarInpaintFrontSpread ruhig (t=8)](img/ExemplarInpaintFrontSpread_A.jpg) ![ExemplarInpaintFrontSpread ruhig (t=16)](img/ExemplarInpaintFrontSpread_B.jpg) ![ExemplarInpaintFrontSpread audio-heiß (t=21)](img/ExemplarInpaintFrontSpread_C.jpg)
 
@@ -4856,7 +4856,7 @@ Analog VIDEO FEEDBACK, kaleidoscope edition: last frame's fully composited image
 
 `Scene2D/FeigenbaumCascadeLines.frag` · type=normal · mood=electronic,dark,gallery · complexity=6
 
-FEIGENBAUM CASCADE LINES: the Feigenbaum diagram: the logistic map shows doublings as the parameter grows, all the way to chaos; the surface is filled with vertical strips of photo and the attractor of each strip as a density of points, and the parameter range wanders through the cascade. The strips take the photo's colours; the dots are the attractor's values for that strip's parameter. Audio Reactivity (structure, …
+FEIGENBAUM CASCADE LINES: the Feigenbaum diagram: the logistic map shows doublings as the parameter grows, all the way to chaos; the surface is filled with vertical strips of photo and the attractor of each strip as a density of points, and the parameter range wanders through the cascade. The strips take the photo's colours; the dots are the attractor's values for that strip's parameter, and where the orbit is chaoti…
 
 ![FeigenbaumCascadeLines ruhig (t=8)](img/FeigenbaumCascadeLines_A.jpg) ![FeigenbaumCascadeLines ruhig (t=16)](img/FeigenbaumCascadeLines_B.jpg) ![FeigenbaumCascadeLines audio-heiß (t=21)](img/FeigenbaumCascadeLines_C.jpg)
 
@@ -5144,7 +5144,7 @@ FLAT TEXTURE SPLIT: the photo split by its local scatter into two sheets -- the 
 
 `Scene2D/FlatTorusUnfold.frag` · type=normal · mood=dreamy · complexity=6
 
-FLAT TORUS UNFOLD: the flat torus -- the Clifford torus in the three-sphere, a square with opposite sides glued and not bent at all -- turning in four dimensions and seen by stereographic projection: a ring torus that swells, turns itself inside out through its own hole, opens to infinity as it passes the projection's pole and closes again from the other side. The photo lies on it flat and undistorted in its own coor…
+FLAT TORUS UNFOLD: the flat torus -- the Clifford torus in the three-sphere, a square with opposite sides glued and not bent at all -- rocking in four dimensions and seen by stereographic projection: a ring torus that swells until it fills the frame and shrinks again, once a phrase. (Until 03.12.2026 it turned all the way round and passed the projection's pole four times a turn, opening to infinity and closing from t…
 
 ![FlatTorusUnfold ruhig (t=8)](img/FlatTorusUnfold_A.jpg) ![FlatTorusUnfold ruhig (t=16)](img/FlatTorusUnfold_B.jpg) ![FlatTorusUnfold audio-heiß (t=21)](img/FlatTorusUnfold_C.jpg)
 
@@ -5153,7 +5153,7 @@ FLAT TORUS UNFOLD: the flat torus -- the Clifford torus in the three-sphere, a s
 
 `Scene2D/FlexuralIceSheetWaves.frag` · type=normal · mood=calm,dreamy,cinematic · complexity=6
 
-FLEXURAL ICE SHEET WAVES: bending waves of an ice sheet (omega proportional to k squared): the short waves run fast and ahead, the long ones slowly behind, so a disturbance fans out into a train of ever finer ripples; the ice cracks where the bending is greatest, thin dark cracks that open and close; the photo lies under the ice, seen through and shifted by the waves. The stiffness of the sheet follows the swell of t…
+FLEXURAL ICE SHEET WAVES: bending waves of an ice sheet (omega proportional to k squared): the short waves run fast and ahead, the long ones slowly behind, so a disturbance fans out into a train of ever finer ripples; the ice cracks where the bending is greatest, thin dark cracks that open and close; the photo lies under the ice, seen through and shifted by the waves. The height of the waves follows the swell of the …
 
 ![FlexuralIceSheetWaves ruhig (t=8)](img/FlexuralIceSheetWaves_A.jpg) ![FlexuralIceSheetWaves ruhig (t=16)](img/FlexuralIceSheetWaves_B.jpg) ![FlexuralIceSheetWaves audio-heiß (t=21)](img/FlexuralIceSheetWaves_C.jpg)
 
@@ -5236,7 +5236,7 @@ Displays the GPU fluid field (FluidSim.frag, bound as texFluid on unit 8): the s
 
 `Scene2D/FluidChladniKaleidoResonance.frag` · type=normal · mood=psychedelic,dark · complexity=2
 
-FLUID CHLADNI KALEIDO RESONANCE: Acoustic standing wave modal nodal lines coupled with viscous iridescent fluid marbling and kaleidoscopic rotational symmetry. Audio Reactivity: audioAdvance -> drives continuous fluid curl advection & modal transitions audioKick -> excites higher-order vibration harmonics & nodal line shockwaves audioCentroid-> selects Chladni modal quantum numbers (m, n) audioSubBass -> drives visco…
+FLUID CHLADNI KALEIDO RESONANCE: Acoustic standing wave modal nodal lines coupled with viscous iridescent fluid marbling and kaleidoscopic rotational symmetry. Audio Reactivity: audioAdvance -> drives continuous fluid curl advection & modal transitions audioKick -> excites higher-order vibration harmonics & nodal line shockwaves audioHighSlow-> the Chladni figure (n, m): one glides into the next as the highs grow aud…
 
 ![FluidChladniKaleidoResonance ruhig (t=8)](img/FluidChladniKaleidoResonance_A.jpg) ![FluidChladniKaleidoResonance ruhig (t=16)](img/FluidChladniKaleidoResonance_B.jpg) ![FluidChladniKaleidoResonance audio-heiß (t=21)](img/FluidChladniKaleidoResonance_C.jpg)
 
@@ -5470,7 +5470,7 @@ Kaleidoscopic Iterated Function System (fold + rotate + scale): the source image
 
 `Scene2D/FractalMorphoDendrite.frag` · type=normal · mood=psychedelic,dark,dreamy · complexity=2
 
-FRACTAL MORPHO DENDRITE: A whole COLONY of growing bio-luminescent coral & electric dendrite KIFS fractals, one per lattice cell across the frame, with dynamic angular branch unfolding, synaptic discharge tips, and high-voltage organic pulsations. Audio Reactivity: audioAdvance -> surges the branch unfolding & growth on top of a steady base growth audioKick -> flashes electric branch tip discharges & shoots lightning…
+FRACTAL MORPHO DENDRITE: A whole COLONY of growing bio-luminescent coral & electric dendrite KIFS fractals, one per lattice cell across the frame, with dynamic angular branch unfolding, synaptic discharge tips, and high-voltage organic pulsations. Audio Reactivity: audioAdvance -> surges the branch unfolding & growth on top of a steady base growth audioKick -> lifts the electric filaments and branch tip discharges (b…
 
 ![FractalMorphoDendrite ruhig (t=8)](img/FractalMorphoDendrite_A.jpg) ![FractalMorphoDendrite ruhig (t=16)](img/FractalMorphoDendrite_B.jpg) ![FractalMorphoDendrite audio-heiß (t=21)](img/FractalMorphoDendrite_C.jpg)
 
@@ -10314,7 +10314,7 @@ NEON CYBER VOXEL FLIGHT: High-speed 3D low-altitude flight through an endless cy
 
 `Scene2D/NeonFluidDynamics.frag` · type=normal · mood=dreamy,bright · complexity=1
 
-NEON FLUID DYNAMICS: Multi-scale Navier-Stokes curl-noise vorticity fluid advection. High-luminance neon ink plumes, collision shockwaves, turbulent viscous marbling, and audio-driven dye injection pulses over photos. audioKick -> injects explosive new expanding neon dye vortex rings audioBass -> swirls macroscopic fluid bodies and advection currents audioHigh -> creates fine turbulent viscous tendrils and sparkling …
+NEON FLUID DYNAMICS: Multi-scale Navier-Stokes curl-noise vorticity fluid advection. High-luminance neon ink plumes, collision shockwaves, turbulent viscous marbling, and audio-driven dye injection pulses over photos. audioKick -> injects explosive new expanding neon dye vortex rings audioSwell -> swirls macroscopic fluid bodies and advection currents (the photo warp) audioHigh -> creates fine turbulent viscous tendr…
 
 ![NeonFluidDynamics ruhig (t=8)](img/NeonFluidDynamics_A.jpg) ![NeonFluidDynamics ruhig (t=16)](img/NeonFluidDynamics_B.jpg) ![NeonFluidDynamics audio-heiß (t=21)](img/NeonFluidDynamics_C.jpg)
 
@@ -10476,7 +10476,7 @@ NEWTON BASIN LIGHT: Newton's method for a cubic with three roots -- every point 
 
 `Scene2D/NewtonBasinPsychedelicSea.frag` · type=normal · mood=psychedelic,dark · complexity=6
 
-NEWTON BASIN PSYCHEDELIC SEA: Higher-order complex Newton-Raphson root attraction basins with 3D embossed normal relief, fluid relaxation currents, specular wave glints, and dynamic polynomial coefficient rotation. Audio Reactivity: audioAdvance -> rotates complex polynomial roots & drives wave relaxation audioKick -> flashes root convergence singularities & shockwave pulse audioCentroid-> selects polynomial degree p…
+NEWTON BASIN PSYCHEDELIC SEA: Higher-order complex Newton-Raphson root attraction basins with 3D embossed normal relief, fluid relaxation currents, specular wave glints, and dynamic polynomial coefficient rotation. Audio Reactivity: audioAdvance -> rotates complex polynomial roots & drives wave relaxation audioKick -> flashes root convergence singularities & shockwave pulse audioCentroid-> fine basin ridges audioSubB…
 
 ![NewtonBasinPsychedelicSea ruhig (t=8)](img/NewtonBasinPsychedelicSea_A.jpg) ![NewtonBasinPsychedelicSea ruhig (t=16)](img/NewtonBasinPsychedelicSea_B.jpg) ![NewtonBasinPsychedelicSea audio-heiß (t=21)](img/NewtonBasinPsychedelicSea_C.jpg)
 
@@ -10881,7 +10881,7 @@ The source image pushed through an organic, reaction-diffusion-like FLOW: a doma
 
 `Scene2D/OrganPipeFormantStack.frag` · type=normal · mood=dark,cinematic,gallery · complexity=6
 
-ORGAN PIPE FORMANT STACK: organ pipes: stopped and open, with standing waves in the tube and eddies at the lip; the picture is a field of pipes whose interior is filled with the photo as a cut through the antinodes of the wave, lined up in a pipe front. The pipes grow in length with the scale (the key), and the overtone mixture, set by the rolloff, decides how many bulges the wave in the pipe has. Audio Reactivity (s…
+ORGAN PIPE FORMANT STACK: organ pipes: stopped and open, with standing waves in the tube and eddies at the lip; the picture is a field of pipes whose interior is filled with the photo as a cut through the antinodes of the wave, lined up in a pipe front. The pipes grow in length with the scale (the key), and the overtone mixture, drifting with the harmony, decides how many bulges the wave in the pipe has. Audio Reacti…
 
 ![OrganPipeFormantStack ruhig (t=8)](img/OrganPipeFormantStack_A.jpg) ![OrganPipeFormantStack ruhig (t=16)](img/OrganPipeFormantStack_B.jpg) ![OrganPipeFormantStack audio-heiß (t=21)](img/OrganPipeFormantStack_C.jpg)
 
@@ -11394,7 +11394,7 @@ PERSISTENT HOMOLOGY BUBBLES: topological data analysis made visible. A point clo
 
 `Scene2D/PetrifiedRingSlice.frag` · type=normal · mood=calm,gallery,cinematic · complexity=7
 
-PETRIFIED RING SLICE: a slice through a petrified tree trunk: annual rings, each a little irregular, coloured by the photo -- the pale early wood and the dark late wood of every year -- with cracks running out from the heart and minerals that have grown into the gaps as small bright crystals. The density of the rings follows the spectral spread; the heart drifts slowly with the music, so that the rings are never quit…
+PETRIFIED RING SLICE: a slice through a petrified tree trunk: annual rings, each a little irregular, coloured by the photo -- the pale early wood and the dark late wood of every year -- with cracks running out from the heart and minerals that have grown into the gaps as small bright crystals. The density of the rings follows the swell; the heart drifts slowly with the music, so that the rings are never quite the same…
 
 ![PetrifiedRingSlice ruhig (t=8)](img/PetrifiedRingSlice_A.jpg) ![PetrifiedRingSlice ruhig (t=16)](img/PetrifiedRingSlice_B.jpg) ![PetrifiedRingSlice audio-heiß (t=21)](img/PetrifiedRingSlice_C.jpg)
 
@@ -11520,7 +11520,7 @@ PHOTO DEPTH PARALLAX: the second photo is a depth map for the first (bright is n
 
 `Scene2D/PhotoelasticStressFringes.frag` · type=normal · mood=dark,psychedelic,calm · complexity=8
 
-PHOTOELASTIC STRESS FRINGES: a transparent part between crossed polarisers. Where the material is stressed it turns the light, and the difference of the principal stresses paints closed rainbow contours -- one full colour cycle per fringe order. Two loads press on the part and are driven by the swell (slow), so the fringe pattern breathes and grows; the bass raises the fringe order (more rings), the treble is the iso…
+PHOTOELASTIC STRESS FRINGES: a transparent part between crossed polarisers. Where the material is stressed it turns the light, and the difference of the principal stresses paints closed rainbow contours -- one full colour cycle per fringe order. Two loads press on the part and are driven by the swell (slow), so the fringe pattern breathes and grows; the swell also raises the fringe order (more rings), the treble is t…
 
 ![PhotoelasticStressFringes ruhig (t=8)](img/PhotoelasticStressFringes_A.jpg) ![PhotoelasticStressFringes ruhig (t=16)](img/PhotoelasticStressFringes_B.jpg) ![PhotoelasticStressFringes audio-heiß (t=21)](img/PhotoelasticStressFringes_C.jpg)
 
@@ -12431,7 +12431,7 @@ PULSAR JET: A highly energetic, rapidly spinning neutron star emitting blinding 
 
 `Scene2D/PulsarLighthouse.frag` · type=normal · mood=space,dark,aggressive · complexity=8
 
-PULSAR LIGHTHOUSE: we stand on a dark plain under a pulsar. Its beam cone sweeps around once per beat -- the beat phase IS the rotation angle, so the sweep is locked to the music without a single jump -- and every time the cone crosses the camera the whole landscape is lit for an instant: the plain, the nebula, the dust in the air. Three cones turn together: a kick cone, a snare cone and a hat cone, each in its own c…
+PULSAR LIGHTHOUSE: we stand on a dark plain under a pulsar. Its beam cones sweep around once in two bars -- the phrase position IS the rotation angle, four turns a phrase, so the sweep is locked to the music without a single jump -- and as a cone crosses the camera the landscape is lit and fades again: the plain, the nebula, the dust in the air. Three cones turn together: a kick cone, a snare cone and a hat cone, eac…
 
 ![PulsarLighthouse ruhig (t=8)](img/PulsarLighthouse_A.jpg) ![PulsarLighthouse ruhig (t=16)](img/PulsarLighthouse_B.jpg) ![PulsarLighthouse audio-heiß (t=21)](img/PulsarLighthouse_C.jpg)
 
@@ -12602,7 +12602,7 @@ QUANTUM SCAR BILLIARD: eigenstates of a chaotic stadium billiard look like rando
 
 `Scene2D/QuantumSlipstream.frag` · type=normal · mood=dark,aggressive,space · complexity=10
 
-QUANTUM SLIPSTREAM: An intense, high-speed journey through a warp tunnel. Energetic, fluid-like bands of quantum energy twist and wrap around the camera, pulsating violently to the beat. audioAdvance -> flight speed through the slipstream audioKick -> high-frequency energy ripples and flashes audioSwell -> tunnel width and overall brightness audioChromaHue-> palette offset for the quantum energies Per-activation vari…
+QUANTUM SLIPSTREAM: An intense, high-speed journey through a warp tunnel. Energetic, fluid-like bands of quantum energy twist and wrap around the camera, pulsating violently to the beat. audioAdvance -> flight speed through the slipstream audioKick -> a flash of the tunnel's light and the particles (at most 40 %) audioSwell -> tunnel width and overall brightness audioChromaHue-> palette offset for the quantum energie…
 
 ![QuantumSlipstream ruhig (t=8)](img/QuantumSlipstream_A.jpg) ![QuantumSlipstream ruhig (t=16)](img/QuantumSlipstream_B.jpg) ![QuantumSlipstream audio-heiß (t=21)](img/QuantumSlipstream_C.jpg)
 
@@ -13810,7 +13810,7 @@ SCHWARZ CONTOUR SHELLS: the level surfaces of Schwarz' P function cos x + cos y 
 
 `Scene2D/SchwarzschildWormholeTunnel.frag` · type=normal · mood=dark,aggressive · complexity=6
 
-SCHWARZSCHILD WORMHOLE TUNNEL: Raymarched flight through a traversable Morris-Thorne wormhole connecting two distinct universes (tex0 and tex1). Relativistic spacetime throat curvature, gravitational lensing arcs, chromatic dispersion, and seamless topological universe transitions. audioAdvance -> navigates camera through the wormhole throat audioKick -> pulses gravitational metric contraction shockwaves audioSubBass…
+SCHWARZSCHILD WORMHOLE TUNNEL: Raymarched flight through a traversable Morris-Thorne wormhole connecting two distinct universes (the photo and the second photo). Relativistic spacetime throat curvature, gravitational lensing arcs, chromatic dispersion, and seamless topological universe transitions. audioAdvance -> navigates camera through the wormhole throat audioKick -> pulses gravitational metric contraction shockw…
 
 ![SchwarzschildWormholeTunnel ruhig (t=8)](img/SchwarzschildWormholeTunnel_A.jpg) ![SchwarzschildWormholeTunnel ruhig (t=16)](img/SchwarzschildWormholeTunnel_B.jpg) ![SchwarzschildWormholeTunnel audio-heiß (t=21)](img/SchwarzschildWormholeTunnel_C.jpg)
 
@@ -14226,7 +14226,7 @@ SIERPINSKI DUST SPACE: a Sierpinski tetrahedron of glowing dust -- every finest 
 
 `Scene2D/SierpinskiOctahedronAbyss.frag` · type=normal · mood=psychedelic,dark,aggressive · complexity=8
 
-SIERPINSKI OCTAHEDRON ABYSS: 3D Raymarching continuous dive into the heart of a Sierpinski Octahedron (IFS) fractal. Endless nested pyramid canyons, sharp triangular facet reflections, and high-voltage glowing vertex sparks. Audio Reactivity: audioAdvance -> drives continuous forward plunge into recursive pyramid voids audioKick -> flashes octahedron vertex nodes & triggers lattice expansion burst audioCentroid-> sha…
+SIERPINSKI OCTAHEDRON ABYSS: 3D Raymarching continuous dive into the heart of a Sierpinski Octahedron (IFS) fractal. Endless nested pyramid canyons, sharp triangular facet reflections, and high-voltage glowing vertex sparks. Audio Reactivity: audioAdvance -> drives continuous forward plunge into recursive pyramid voids audioCentroid-> sharpens triangular facet edge resolution audioSwell -> the octahedron breathes (sl…
 
 ![SierpinskiOctahedronAbyss ruhig (t=8)](img/SierpinskiOctahedronAbyss_A.jpg) ![SierpinskiOctahedronAbyss ruhig (t=16)](img/SierpinskiOctahedronAbyss_B.jpg) ![SierpinskiOctahedronAbyss audio-heiß (t=21)](img/SierpinskiOctahedronAbyss_C.jpg)
 
@@ -14262,7 +14262,7 @@ SILK MOTH SCALES: the scales of a moth's wing in macro, an endless shimmering fi
 
 `Scene2D/SilkSpinningLoom.frag` · type=normal · mood=calm,bright · complexity=2
 
-SILK SPINNING LOOM: hundreds of silk threads weaving themselves into an endless cloth -- the warp running up the frame, the weft shooting across it row after row, every crossing over or under by the weave's pattern (plain, twill, satin), the threads swelling and shading where they bend over each other. New rows of weft beat in with the music's beat and the cloth rolls on; the threads gently undulate, and the photo dy…
+SILK SPINNING LOOM: hundreds of silk threads weaving themselves into an endless cloth -- the warp running up the frame, the weft shooting across it row after row, every crossing over or under by the weave's pattern (plain, twill, satin), the threads swelling and shading where they bend over each other. New rows of weft come in as the music goes on and the cloth rolls on; the threads gently undulate, and the photo dye…
 
 ![SilkSpinningLoom ruhig (t=8)](img/SilkSpinningLoom_A.jpg) ![SilkSpinningLoom ruhig (t=16)](img/SilkSpinningLoom_B.jpg) ![SilkSpinningLoom audio-heiß (t=21)](img/SilkSpinningLoom_C.jpg)
 
@@ -14937,7 +14937,7 @@ SPIRAL ARM KALEIDO: a kaleidoscope whose mirrors are logarithmic spirals instead
 
 `Scene2D/SpiralHalftoneLine.frag` · type=normal · mood=calm,gallery,dark · complexity=4
 
-SPIRAL HALFTONE LINE: a single spiral whose line width follows the photo (spiral halftone); the spiral turns, and the number of turns glides. An Archimedean spiral wound out of the middle of the picture, drawn in dark ink with a width that grows where the photo is dark; the pitch glides, so the turns draw nearer and farther. Audio Reactivity (structure, not only light): audioSpread -> the number of turns (the pitch) …
+SPIRAL HALFTONE LINE: a single spiral whose line width follows the photo (spiral halftone); the spiral turns, and its pitch sways slowly. An Archimedean spiral wound out of the middle of the picture, drawn in dark ink with a width that grows where the photo is dark; the pitch sways slowly, so the turns draw nearer and farther. Audio Reactivity (structure, not only light): (the pitch no longer follows the spread: 04.1…
 
 ![SpiralHalftoneLine ruhig (t=8)](img/SpiralHalftoneLine_A.jpg) ![SpiralHalftoneLine ruhig (t=16)](img/SpiralHalftoneLine_B.jpg) ![SpiralHalftoneLine audio-heiß (t=21)](img/SpiralHalftoneLine_C.jpg)
 
@@ -15072,7 +15072,7 @@ SPRING LATTICE WARP: a triangular net of nodes, each moving on a small ellipse w
 
 `Scene2D/SpriteElvesUpperLightning.frag` · type=normal · mood=dark,space · complexity=2
 
-SPRITES AND ELVES: the lightning above the storm. A thundercloud on the horizon glows from within with the bass; above it, red sprites -- columns of tendrils reaching up to the ionosphere -- flare on the kick (light: their shapes are fixed per column, only their brightness comes and goes), and elves -- expanding rings of light at the base of the ionosphere -- are launched on the scene clock and spread outward. The ph…
+SPRITES AND ELVES: the lightning above the storm. A thundercloud on the horizon glows from within with the slowed bass; above it, red sprites -- columns of tendrils reaching up to the ionosphere -- flare each on its own clock, a little brighter on the kick (light: their shapes are fixed per column, only their brightness comes and goes), and elves -- expanding rings of light at the base of the ionosphere -- are launch…
 
 ![SpriteElvesUpperLightning ruhig (t=8)](img/SpriteElvesUpperLightning_A.jpg) ![SpriteElvesUpperLightning ruhig (t=16)](img/SpriteElvesUpperLightning_B.jpg) ![SpriteElvesUpperLightning audio-heiß (t=21)](img/SpriteElvesUpperLightning_C.jpg)
 
@@ -15198,7 +15198,7 @@ Flying INTO the source image: the picture rushes past in looping nebula layers w
 
 `Scene2D/StargateWormhole.frag` · type=normal · mood=aggressive,dark,psychedelic · complexity=9
 
-STARGATE WORMHOLE: Relativistic Einstein-Rosen bridge hyperspace tunnel. Gravitational light lensing around a central singularity, event horizon photon sphere, relativistic Doppler shifts, hyper-velocity star streaks, and explosive accretion corona bursts on audio transients. audioAdvance -> accelerates warp tunnel velocity & streak velocity audioSubBass -> expands gravitational lensing ring & singularity radius audi…
+STARGATE WORMHOLE: Relativistic Einstein-Rosen bridge hyperspace tunnel. Gravitational light lensing around a central singularity, event horizon photon sphere, relativistic Doppler shifts, hyper-velocity star streaks, and explosive accretion corona bursts on audio transients. audioAdvance -> accelerates warp tunnel velocity & streak velocity audioSwell -> expands gravitational lensing ring & singularity radius (slowl…
 
 ![StargateWormhole ruhig (t=8)](img/StargateWormhole_A.jpg) ![StargateWormhole ruhig (t=16)](img/StargateWormhole_B.jpg) ![StargateWormhole audio-heiß (t=21)](img/StargateWormhole_C.jpg)
 
@@ -15441,7 +15441,7 @@ STICK SLIP FRICTION FRONTS: stick-slip fronts: two surfaces that rub against eac
 
 `Scene2D/StippleVoronoiRelax.frag` · type=normal · mood=bright,calm,dreamy · complexity=3
 
-STIPPLE VORONOI RELAX: weighted Voronoi stippling of the photo -- the dots are denser and larger where the picture is dark, as in a pen-and-ink stipple, and they relax on the scene clock (each dot drifts on a small smooth orbit as if Lloyd's iteration were still settling). The swell tightens the pattern (finer dots), the kick lights the dots on the darkest tones, the treble the lightest. Camera still. Audio Reactivit…
+STIPPLE VORONOI RELAX: weighted Voronoi stippling of the photo -- the dots are denser and larger where the picture is dark, as in a pen-and-ink stipple, and they relax on the scene clock (each dot drifts on a small smooth orbit as if Lloyd's iteration were still settling). The swell swells the dots, the kick lights the dots on the darkest tones, the treble the lightest. Camera still. Audio Reactivity: sceneAdvance ->…
 
 ![StippleVoronoiRelax ruhig (t=8)](img/StippleVoronoiRelax_A.jpg) ![StippleVoronoiRelax ruhig (t=16)](img/StippleVoronoiRelax_B.jpg) ![StippleVoronoiRelax audio-heiß (t=21)](img/StippleVoronoiRelax_C.jpg)
 
@@ -16377,7 +16377,7 @@ TEXTURE CRACKLE GLAZE: a glazed ceramic surface with the photograph fired into i
 
 `Scene2D/TextureCrystalCluster.frag` · type=normal · mood=psychedelic,dreamy,cinematic · complexity=5
 
-TEXTURE CRYSTAL CLUSTER: a cluster of crystals seen close up, filling the picture: long six-sided prisms with pointed tips rising from below, the photo glowing inside them and shifted by every facet, their edges bright; a light wanders round with the music's phase, the crystals' inner glow grows as it swells, and kicks make single facets flash. Each crystal is a prism along its own direction, drawn from the back ones…
+TEXTURE CRYSTAL CLUSTER: a cluster of crystals seen close up, filling the picture: long six-sided prisms with pointed tips rising from below, the photo glowing inside them and shifted by every facet, their edges bright; a light wanders round with the music's phase, the crystals' inner glow grows as it swells, and kicks make single facets brighten. Each crystal is a prism along its own direction, drawn from the back o…
 
 ![TextureCrystalCluster ruhig (t=8)](img/TextureCrystalCluster_A.jpg) ![TextureCrystalCluster ruhig (t=16)](img/TextureCrystalCluster_B.jpg) ![TextureCrystalCluster audio-heiß (t=21)](img/TextureCrystalCluster_C.jpg)
 
@@ -17583,7 +17583,7 @@ THAUMATROPE FLIP BLEND: the thaumatrope: a disc printed differently on its two s
 
 `Scene2D/TheBigBounce.frag` · type=normal · mood=bright,aggressive,space · complexity=10
 
-THE BIG BOUNCE: The end and the beginning. The entire universe collapses rapidly into an infinitely dense, blinding singularity, only to violently explode outward again in a new Big Bang, driven by the audio kicks. audioAdvance -> chaotic movement of the primordial plasma audioKick -> triggers the catastrophic collapse and subsequent explosion audioSwell -> blinding brightness of the singularity audioChromaHue-> pale…
+THE BIG BOUNCE: The end and the beginning. The entire universe contracts toward an infinitely dense, blinding singularity and expands again in a new Big Bang, one slow breath of some 20 seconds on the music's advance. audioAdvance -> chaotic movement of the primordial plasma; the pace of the bounce audioKick -> the singularity flares audioSwell -> blinding brightness of the singularity audioChromaHue-> palette offset…
 
 ![TheBigBounce ruhig (t=8)](img/TheBigBounce_A.jpg) ![TheBigBounce ruhig (t=16)](img/TheBigBounce_B.jpg) ![TheBigBounce audio-heiß (t=21)](img/TheBigBounce_C.jpg)
 
@@ -17835,7 +17835,7 @@ TIME CRYSTAL LATTICE: a discrete time crystal -- a lattice of spins driven by a 
 
 `Scene2D/TimeDilation.frag` · type=normal · mood=bright,aggressive,space · complexity=9
 
-TIME DILATION: Falling into a supermassive black hole, experiencing extreme time dilation. The universe outside speeds up to infinity, turning into blurred streaks of light, while the event horizon below stretches forever. Audio kicks violently distort the space-time fabric. audioAdvance -> descent speed into the gravity well audioKick -> violent space-time tearing/glitches audioSwell -> blinding brightness of the in…
+TIME DILATION: Falling into a supermassive black hole, experiencing extreme time dilation. The universe outside speeds up to infinity, turning into blurred streaks of light, while the event horizon below stretches forever. Audio kicks violently distort the space-time fabric. audioAdvance -> descent speed into the gravity well audioKick -> the torn sectors' colours turn (light) audioSwell -> the torn sectors are pulle…
 
 ![TimeDilation ruhig (t=8)](img/TimeDilation_A.jpg) ![TimeDilation ruhig (t=16)](img/TimeDilation_B.jpg) ![TimeDilation audio-heiß (t=21)](img/TimeDilation_C.jpg)
 
@@ -17844,7 +17844,7 @@ TIME DILATION: Falling into a supermassive black hole, experiencing extreme time
 
 `Scene2D/TimeReflectionPond.frag` · type=normal · mood=calm,dreamy,bright · complexity=5
 
-TIME REFLECTION POND: ripples on a pond, seen from above through the water to the photo on the pond floor -- and a time reflection: when the medium changes abruptly in time (the drop), every wave reverses, its outgoing rings running back to their sources. The reversal is a smooth change of the phase velocity sign over the drop envelope (the waves slow, stop, run back), so it is continuous; the drop is the one cut the…
+TIME REFLECTION POND: ripples on a pond, seen from above through the water to the photo on the pond floor -- and a time reflection: when the medium changes abruptly in time (the drop), every wave reverses, its outgoing rings running back to their sources. The reversal is a smooth change of the phase velocity sign (the waves slow, stop, run back) on the scene's own clock, over twelve seconds once in 48; the drop tints…
 
 ![TimeReflectionPond ruhig (t=8)](img/TimeReflectionPond_A.jpg) ![TimeReflectionPond ruhig (t=16)](img/TimeReflectionPond_B.jpg) ![TimeReflectionPond audio-heiß (t=21)](img/TimeReflectionPond_C.jpg)
 
@@ -18269,7 +18269,7 @@ TWISTED BILAYER PHOTO: two layers of the photo as hexagonal lattices of dots in 
 
 `Scene2D/TwistedDiskStack.frag` · type=normal · mood=psychedelic,gallery,dreamy · complexity=5
 
-TWISTED DISK STACK: concentric rings, each turned against the next, with a soft twist between: the photo becomes a spiral staircase, every step a ring a little further round than the one inside it, the transition from step to step a smooth ramp. The twist per step grows with the swell, the whole stair turns with the drive of the music. Audio Reactivity (structure, not only light): audioSwell -> the twist from ring to…
+TWISTED DISK STACK: concentric rings, each turned against the next, with a soft twist between: the photo becomes a spiral staircase, every step a ring a little further round than the one inside it, the transition from step to step a smooth ramp. The twist per step grows with the swell, the whole stair turns with the drive of the music. Audio Reactivity (structure, not only light): audioSwell -> the stack's light (slo…
 
 ![TwistedDiskStack ruhig (t=8)](img/TwistedDiskStack_A.jpg) ![TwistedDiskStack ruhig (t=16)](img/TwistedDiskStack_B.jpg) ![TwistedDiskStack audio-heiß (t=21)](img/TwistedDiskStack_C.jpg)
 
@@ -18494,7 +18494,7 @@ VILLARCEAU CIRCLES HYPER FLOW: Bitangential oblique planar slices of a torus pro
 
 `Scene2D/VinylGrooveMicroscope.frag` · type=normal · mood=dark,calm,dreamy · complexity=4
 
-VINYL GROOVE MICROSCOPE: the record under a microscope -- the groove walls carved by the waveform (audioWave shapes the wall), the stylus riding in the groove, the groove scrolling past on the scene clock, dust as round motes, the vinyl's black sheen carrying the photo as a rainbow of diffraction. The kick is a crackle flash, the treble the wall glints, the bass widens the modulation (slow). Camera fixed over the sty…
+VINYL GROOVE MICROSCOPE: the record under a microscope -- the groove walls carved by the slowed spectrum (audioSpectrumSlow shapes the wall), the stylus riding in the groove, the groove scrolling past on the scene clock, dust as round motes, the vinyl's black sheen carrying the photo as a rainbow of diffraction. The kick is a crackle flash, the treble the wall glints, the bass widens the modulation (slow). Camera fix…
 
 ![VinylGrooveMicroscope ruhig (t=8)](img/VinylGrooveMicroscope_A.jpg) ![VinylGrooveMicroscope ruhig (t=16)](img/VinylGrooveMicroscope_B.jpg) ![VinylGrooveMicroscope audio-heiß (t=21)](img/VinylGrooveMicroscope_C.jpg)
 
@@ -18566,7 +18566,7 @@ VOLCANIC LIGHTNING ASH COLUMN: Plinian volcanic eruption column. Boiling turbule
 
 `Scene2D/VolcanicLightningPlume.frag` · type=normal · mood=aggressive,dark · complexity=2
 
-VOLCANIC LIGHTNING PLUME: Volumetric explosive volcanic ash column rising into the night sky with glowing basalt magma fountains, turbulent curl-noise smoke billowing, and branched electrostatic volcanic lightning discharges. audioKick -> triggers explosive volcanic eruption burst & branched lightning audioSubBass -> rumbles seismic ground tremors and lava fountain height audioHigh -> sparks electrostatic lightning b…
+VOLCANIC LIGHTNING PLUME: Volumetric explosive volcanic ash column rising into the night sky with glowing basalt magma fountains, turbulent curl-noise smoke billowing, and branched electrostatic volcanic lightning discharges. audioKick -> triggers explosive volcanic eruption burst & branched lightning audioBassSlow -> rumbles seismic ground tremors and lava fountain height audioHigh -> sparks electrostatic lightning …
 
 ![VolcanicLightningPlume ruhig (t=8)](img/VolcanicLightningPlume_A.jpg) ![VolcanicLightningPlume ruhig (t=16)](img/VolcanicLightningPlume_B.jpg) ![VolcanicLightningPlume audio-heiß (t=21)](img/VolcanicLightningPlume_C.jpg)
 
@@ -19810,7 +19810,7 @@ CORAL REEF FLUORESCENCE: a reef ridge under UV night light - the coral tips fluo
 
 `Scene3D/CosmicBoidsVortex.frag` · type=scene3d · geom=points · mood=dark,aggressive · complexity=10
 
-Fragment shader for the boid-swarm vortex's particles: renders each point sprite as a soft radial glow (Gaussian falloff, discarded outside a circular mask) for additive blending into thousands of overlapping points. All audio reactivity for this scene lives upstream in CosmicBoidsVortex.vert, which sets the incoming vCol per particle: audioKick drives a radial explosion impulse, audioAdvance the vortex spin and Z-dr…
+Fragment shader for the boid-swarm vortex's particles: renders each point sprite as a soft radial glow (Gaussian falloff, discarded outside a circular mask) for additive blending into thousands of overlapping points. All audio reactivity for this scene lives upstream in CosmicBoidsVortex.vert, which sets the incoming vCol per particle: audioKick lifts the sparks' light a little, audioAdvance the vortex spin and Z-dri…
 
 ![CosmicBoidsVortex ruhig (t=8)](img/CosmicBoidsVortex_A.jpg) ![CosmicBoidsVortex ruhig (t=16)](img/CosmicBoidsVortex_B.jpg) ![CosmicBoidsVortex audio-heiß (t=21)](img/CosmicBoidsVortex_C.jpg)
 
@@ -20073,7 +20073,7 @@ DNA ORIGAMI NANOTUBE LATTICE: Bionanotechnological self-assembled 4-helix bundle
 
 `Scene3D/DragonFlight.frag` · type=scene3d · geom=points · mood=aggressive,dark · complexity=10
 
-Point-sprite shader shared by every particle of the flying dragon (body scales, wing membranes, fire breath and sky embers): a soft additive glow dot with Gaussian falloff. All of this scene's audio reactivity -- the beat-locked wingbeat (audioBeatPhase), the fire breath's intensity on audioDrop/audioKick, body shimmer from audioBass/audioSwell, and hue drift from audioChromaHue -- is computed per-particle upstream i…
+Point-sprite shader shared by every particle of the flying dragon (body scales, wing membranes, fire breath and sky embers): a soft additive glow dot with Gaussian falloff. All of this scene's audio reactivity -- the bar-locked wingbeat (audioBarPhase), the fire breath's intensity on audioDropSlow/audioKick, body shimmer from audioBass/audioSwell, and hue drift from audioChromaHue -- is computed per-particle upstream…
 
 ![DragonFlight ruhig (t=8)](img/DragonFlight_A.jpg) ![DragonFlight ruhig (t=16)](img/DragonFlight_B.jpg) ![DragonFlight audio-heiß (t=21)](img/DragonFlight_C.jpg)
 
@@ -20676,7 +20676,7 @@ Shades one laser-beam ribbon of the club-style laser show built in LaserArena.ve
 
 `Scene3D/LaserSpireArray.frag` · type=scene3d · geom=scatter · mood=aggressive,bright,psychedelic · complexity=10
 
-Shades the crystalline laser-spire array extruded by LaserSpireArray.geom: lit hexagonal pillar facets, or (where gBeam marks a beam quad) a pure emissive skyward laser column. All colour, including the audioSpectrum-driven per-spire height/hue and the audioKick pulse baked into gCol by the geometry stage, arrives pre-computed; this fragment stage only adds a fixed-direction diffuse and specular term to the pillar fa…
+Shades the crystalline laser-spire array extruded by LaserSpireArray.geom: lit hexagonal pillar facets, or (where gBeam marks a beam quad) a pure emissive skyward laser column. All colour, including the audioSpectrumSlow-driven per-spire height/hue and the audioKick pulse baked into gCol by the geometry stage, arrives pre-computed; this fragment stage only adds a fixed-direction diffuse and specular term to the pilla…
 
 ![LaserSpireArray ruhig (t=8)](img/LaserSpireArray_A.jpg) ![LaserSpireArray ruhig (t=16)](img/LaserSpireArray_B.jpg) ![LaserSpireArray audio-heiß (t=21)](img/LaserSpireArray_C.jpg)
 
@@ -21119,7 +21119,7 @@ Fragment stage for NeuralConnectomeGlow: deep tissue dark with the photo faint, 
 
 `Scene3D/NeuroSynapseNetwork.frag` · type=scene3d · geom=points · mood=dark · complexity=10
 
-Renders one particle of the 60,000-node neural-connectome point cloud as a tight-cored, short-tailed glow sprite. Reads no audio uniforms directly: per-particle position, the electrical action-potential flashes and colour are all computed in the paired NeuroSynapseNetwork.vert (which itself reacts to audioKick, audioBass, audioSubBass, audioHigh, audioSwell and the spectrum bins) and arrive here as vCol and vLife. vL…
+Renders one particle of the 60,000-node neural-connectome point cloud as a tight-cored, short-tailed glow sprite. Reads no audio uniforms directly: per-particle position, the electrical action-potential flashes and colour are all computed in the paired NeuroSynapseNetwork.vert (which itself reacts to audioKick, audioBass, audioHigh, audioSwell and the spectrum bins) and arrive here as vCol and vLife. vLife brightens …
 
 ![NeuroSynapseNetwork ruhig (t=8)](img/NeuroSynapseNetwork_A.jpg) ![NeuroSynapseNetwork ruhig (t=16)](img/NeuroSynapseNetwork_B.jpg) ![NeuroSynapseNetwork audio-heiß (t=21)](img/NeuroSynapseNetwork_C.jpg)
 
@@ -21346,7 +21346,7 @@ Shades the vortex throat: the current slideshow image is wound into mirrored rin
 
 `Scene3D/Phyllotaxis.frag` · type=scene3d · geom=points · mood=dark,calm,dreamy · complexity=9
 
-Renders one floret of the 60,000-point golden-angle sunflower head as a soft additive glow sprite. Reads no audio uniforms directly -- every mapping lives in the paired Phyllotaxis.vert and arrives here baked into vCol / the point size. This shader only shapes the result into a gaussian point. Audio Reactivity (all applied in Phyllotaxis.vert): audioBarPhase -> ring of light rolling centre -> rim once per bar audioSw…
+Renders one floret of the 60,000-point golden-angle sunflower head as a soft additive glow sprite. Reads no audio uniforms directly -- every mapping lives in the paired Phyllotaxis.vert and arrives here baked into vCol / the point size. This shader only shapes the result into a gaussian point. Audio Reactivity (all applied in Phyllotaxis.vert): audioBarPhase -> ring of light rolling centre -> rim once per bar (faded …
 
 ![Phyllotaxis ruhig (t=8)](img/Phyllotaxis_A.jpg) ![Phyllotaxis ruhig (t=16)](img/Phyllotaxis_B.jpg) ![Phyllotaxis audio-heiß (t=21)](img/Phyllotaxis_C.jpg)
 
@@ -21564,7 +21564,7 @@ RELATIVISTIC ACCRETION TORUS MHD: Thick geometrically-inflated accretion torus (
 
 `Scene3D/RibbonTunnel.frag` · type=scene3d · geom=ribbon · mood=bright · complexity=10
 
-Shades the 20 twisting ribbons of the real-3D ribbon tunnel as a soft-edged additive glow: a Gaussian falloff across the ribbon width (vSide) multiplying the per-vertex colour vCol. This fragment stage reads no audio uniforms directly; the reactivity (bar-phase twist from audioBarPhase, kick bulges from audioKick and audioBass, swell breathing, hue drift from audioChromaHue, drop brightening from audioDrop) is entire…
+Shades the 20 twisting ribbons of the real-3D ribbon tunnel as a soft-edged additive glow: a Gaussian falloff across the ribbon width (vSide) multiplying the per-vertex colour vCol. This fragment stage reads no audio uniforms directly; the reactivity (a swing once a phrase from audioPhrasePos, kick light from audioKick and audioBass, swell breathing, hue drift from audioChromaHue, drop brightening from audioDrop) is …
 
 ![RibbonTunnel ruhig (t=8)](img/RibbonTunnel_A.jpg) ![RibbonTunnel ruhig (t=16)](img/RibbonTunnel_B.jpg) ![RibbonTunnel audio-heiß (t=21)](img/RibbonTunnel_C.jpg)
 
@@ -21869,7 +21869,7 @@ Shades the depth-tested equalizer-column cubes of a circular "arena" the camera 
 
 `Scene3D/SpectrumCity.frag` · type=scene3d · geom=indirect · mood=dark,dreamy · complexity=10
 
-Shades the towers generated by SpectrumCity.comp as a dark night city whose only real light source is its window grid, with concrete walls barely more than a backdrop to hang the windows on. audioLevel and glowP set how many windows are lit, weighted per-building by vEnergy (that tower's band energy); audioChromaHue tints the window hue; audioKick drives a bright band sweeping up each tower; audioBeat blinks the roof…
+Shades the towers generated by SpectrumCity.comp as a dark night city whose only real light source is its window grid, with concrete walls barely more than a backdrop to hang the windows on. audioLevel and glowP set how many windows are lit, weighted per-building by vEnergy (that tower's band energy); audioChromaHue tints the window hue; audioKick drives a bright band sweeping up each tower; audioBeat lifts the roof …
 
 ![SpectrumCity ruhig (t=8)](img/SpectrumCity_A.jpg) ![SpectrumCity ruhig (t=16)](img/SpectrumCity_B.jpg) ![SpectrumCity audio-heiß (t=21)](img/SpectrumCity_C.jpg)
 
@@ -22596,7 +22596,7 @@ FX WAVE: a soft radial ripple offsets the scene's UVs outward from the centre an
 
 `FX/FxWiggle.frag` · mood=psychedelic,bright · probability=0.005
 
-FX WIGGLE: hand-drawn "boil" -- the frame-to-frame line wobble of traditional cel animation shot on twos/threes. A noise field re-seeds only on quantised time holds, never every frame and never at a rate the music can shift, so the whole drawing steps as one instead of dissolving into per-pixel video noise; a secondary coarse field adds a registration drift and paper grain, also held. interpolation -> cross-fades the…
+FX WIGGLE: hand-drawn "boil" -- the frame-to-frame line wobble of traditional cel animation shot on twos/threes. A noise field re-seeds only on quantised time holds, never every frame and never at a rate the music can shift, and each hold eases into the next, so the whole drawing wobbles as one instead of dissolving into per-pixel video noise; a secondary coarse field adds a registration drift and paper grain, eased …
 
 ![FxWiggle über TunnelPlain (2D)](img/FxWiggle_2D.jpg) ![FxWiggle über AuroraBorealisOverFjord (3D)](img/FxWiggle_3D.jpg)
 

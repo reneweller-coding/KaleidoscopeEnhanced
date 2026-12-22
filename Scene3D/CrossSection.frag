@@ -176,7 +176,9 @@ mat3 cotangentFrame( vec3 N, vec3 p, vec2 uv )
     vec3  T = dp2perp * du1.x + dp1perp * du2.x;
     vec3  B = dp2perp * du1.y + dp1perp * du2.y;
     float inv = inversesqrt( max( max( dot( T, T ), dot( B, B ) ), 1e-12 ) );
-    return mat3( T * inv, B * inv, N );
+    // The world is left-handed (z runs away from the camera), which turns both axes round; the loader has turned the
+    // map's green already (MeshImport.cpp), so only T is left to turn back.
+    return mat3( -T * inv, B * inv, N );
 }
 
 /**  The normal tilted by the material's normal map.
@@ -224,11 +226,8 @@ void main()
                 : ( axisP < 1.5 ) ? vec3( 0.0, 1.0, 0.0 )
                                   : vec3( 0.0, 0.0, 1.0 );
 
-    // Travel on the music. A raised cosine rather than a sawtooth: the plane
-    // slows at both ends, so the moment the section is largest gets held
-    // instead of flashing past. (A hard wrap would also snap the whole cut
-    // face across the object in one frame, which the temporal budget treats
-    // as a full-frame brightness jump.)
+    // Travel on the music, there and back (a hard wrap would snap the whole cut
+    // face across the object in one frame).
     // Sweep across THIS model's real extent along THIS axis. A fixed range was
     // the first version's mistake: assets are normalised on their longest axis
     // only, so on a short axis the plane spent most of the cycle outside the
@@ -244,20 +243,21 @@ void main()
     float travel = audioAdvance * 0.035 + time * 0.02;
     float ph = fract( travel );
 
-    // Linger where the section is LARGEST, cross the ends quickly. A raised
-    // cosine does exactly the opposite -- its velocity is zero at the ENDS, so
-    // the first version spent most of every cycle showing either an untouched
-    // object or an empty frame, and flicked through the interesting middle.
-    // A triangle wave shaped by |u|^1.6 keeps the sign and slows around zero.
-    float u = 4.0 * abs( ph - 0.5 ) - 1.0; // triangle, -1 .. +1
-    float plane_d = half_len * sign( u ) * pow( abs( u ), 1.6 )
+    // From clear of the surface to just past the middle and back, on a raised
+    // cosine: it slows at both turns, so the section through the middle -- the
+    // largest -- is held.  Until 22.12.2026 it went through to the far side,
+    // and for a good part of every cycle the object was gone: a hull with wide
+    // vanes was cut away whole while the plane still crossed the empty half.
+    float u = mix( -0.08, 1.0, 0.5 + 0.5 * cos( 6.2831853 * ph ) );
+    float plane_d = half_len * u
                     + dot( axis, meshCenter );
 
     float d = dot( vLocalPos, axis ) - plane_d;
     if ( d > 0.0 )
         discard; // everything in front is gone
 
-    vec3 n = normalize( vNormal );
+    float shade = min( length( vNormal ), 1.0 ); // how much of the sky this spot sees, 1 for a model without it
+    vec3  n = normalize( vNormal );
     // Relief from the material's normal map, where the asset has one.
     n = perturbNormal( texMeshMaterial, texMeshMaterialLayers, vUV, n, vPos, 1.0 );
     vec3  view_dir = normalize( -vPos );
@@ -266,6 +266,10 @@ void main()
     vec3 base = vec3( 0.5 );
     if ( texMeshMaterialLayers > 0 )
         base = texture( texMeshMaterial, vec3( vUV, 0.0 ) ).rgb * materialExposure( texMeshMaterial );
+    vec3 lamps = vec3( 0.0 ); // the model's own lights (MeshImport.h)
+    if ( texMeshMaterialLayers >= 2 )
+        lamps = base * texture( texMeshMaterial, vec3( vUV, 1.0 ) ).r
+                / max( max( base.r, max( base.g, base.b ) ), 0.02 ); // hue only
 
     // Inward-facing fragments are the inside of the far wall, exposed by the
     // cut. Shade them as machined material -- flat, bright, faintly grained --
@@ -279,7 +283,7 @@ void main()
     // -- the reported black streaks. Two-sided lighting closes that gap; the
     // machined blend below still overrides where the fragment truly faces in.
     float lam = abs( dot( n, normalize( vec3( -0.4, 0.75, -0.5 ) ) ) );
-    vec3  col = base * ( 0.55 + 1.95 * lam );
+    vec3  col = base * ( 0.55 + 1.95 * lam ) * shade + lamps * ( 1.5 + 0.5 * audioSwell );
 
     vec3 machined = mix( base * 0.7 + 0.60, tint * 1.35, 0.5 );
     // Machining grain follows the plane's own axes, so it reads as a surface

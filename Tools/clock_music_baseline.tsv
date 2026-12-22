@@ -25,7 +25,6 @@ Scene2D/CalatravaRibsHall.frag	hall	white * 0.8 + lc * mid * ( 0.15 + 2.4 * b ) 
 Scene2D/ChainLab2D.frag	depthLookCol	ph * ( 1.0 - 0.5 * amp + amp * wv )
 Scene2D/ChainLab2D.frag	main	vec3 photo = max( ( ph - m ) * ( ChainPhotoOnly ? 1.0 : 1.35 ) + m, 0.0 ) * ( 0.45 + 1.1 * smoothstep( 0.05, 0.7, m ) )
 Scene2D/ChromeDreams.frag	main	p.xy = p.xy * crot( c )
-Scene2D/ContinuedFractionStripes.frag	main	finish( c * ( 0.7 + 0.45 * gi.y ) * ( 0.6 + 0.4 * joint ) * 1.1 )
 Scene2D/ContourDynamicsPatches.frag	patchFlow	float w = pa.w * ( 0.6 + 0.8 * clamp( audioSwell, 0.0, 1.0 ) )
 Scene2D/CyberGridCity.frag	main	vec3 t1 = ( bc + bhalf - ro ) / rs
 Scene2D/CyberpunkSynthGridHighwayFly.frag	main	float line_width = 0.06 * ( 1.0 - 0.35 * audioCentroid ) * ( 1.0 + 0.05 * t_ground )
@@ -44,10 +43,10 @@ Scene2D/FlowPaintLab.frag	flowVel	float a = e * sin( lv( vi, 2.0, 0.25, 0.75 ) *
 Scene2D/FlowPaintLab.frag	flowVel	float a = lv( vi, 1.0, 0.1, 0.6 ) * t
 Scene2D/FlowPaintLab.frag	flowVel	float df = 2.0 * a * x + b
 Scene2D/FlowPaintLab.frag	flowVel	float f = a * x * x + b * x
-Scene2D/FlowPaintLab.frag	flowVel	float n0 = noise2( q + vec2( e, 0.0 ) ) + a2 * noise2( f2 * q + vec2( e, 0.0 ) )
-Scene2D/FlowPaintLab.frag	flowVel	float n1 = noise2( q - vec2( e, 0.0 ) ) + a2 * noise2( f2 * q - vec2( e, 0.0 ) )
-Scene2D/FlowPaintLab.frag	flowVel	float n2 = noise2( q + vec2( 0.0, e ) ) + a2 * noise2( f2 * q + vec2( 0.0, e ) )
-Scene2D/FlowPaintLab.frag	flowVel	float n3 = noise2( q - vec2( 0.0, e ) ) + a2 * noise2( f2 * q - vec2( 0.0, e ) )
+Scene2D/FlowPaintLab.frag	flowVel	float n0 = valueNoise2( q + vec2( e, 0.0 ) ) + a2 * valueNoise2( f2 * q + vec2( e, 0.0 ) )
+Scene2D/FlowPaintLab.frag	flowVel	float n1 = valueNoise2( q - vec2( e, 0.0 ) ) + a2 * valueNoise2( f2 * q - vec2( e, 0.0 ) )
+Scene2D/FlowPaintLab.frag	flowVel	float n2 = valueNoise2( q + vec2( 0.0, e ) ) + a2 * valueNoise2( f2 * q + vec2( 0.0, e ) )
+Scene2D/FlowPaintLab.frag	flowVel	float n3 = valueNoise2( q - vec2( 0.0, e ) ) + a2 * valueNoise2( f2 * q - vec2( 0.0, e ) )
 Scene2D/FlowPaintLab.frag	flowVel	float th = lv( vi, 2.0, 0.05, 0.25 ) * t
 Scene2D/FlowPaintLab.frag	flowVel	float x0 = ( float( i ) + fract( lv( vi, 6.0, 0.05, 0.15 ) * t ) ) * d - 0.1
 Scene2D/FlowPaintLab.frag	flowVel	kind == 3 ) return vec2( tanh( lv( vi, 1.0, 2.0, 8.0 ) * p.y ), lv( vi, 2.0, 0.1, 0.9 ) * sin( lv( vi, 3.0, 2.0, 8.0 ) * p.x + lv( vi, 4.0, 0.3, 0.9 ) * t ) * exp( lv( vi, 5.0, -11.0, -1.0 ) * p.y * p

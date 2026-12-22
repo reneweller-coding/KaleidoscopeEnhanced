@@ -96,6 +96,19 @@ Layer-Index außerhalb des Bereichs, statt zu scheitern, d.h. ohne diese
 Prüfung würde ein Mesh ohne Metallic-Roughness-Map stillschweigend seine
 Basisfarbe nochmal als Rauheit/Metallgrad einlesen.
 
+Zwei Dinge kann ein Modell zusätzlich mitbringen (22.12.2026, `Tools/shipyard`
+schreibt beide):
+
+* **Eigene Lichter**: Layer 1 trägt in R, wie hell ein Texel von sich aus
+  leuchtet (aus der Emissive-Map; die Farbe ist die der Basisfarbe), und in A
+  eine 0, wenn das Modell so eine Map hat, sonst 1. Wer Fenster aus hellen
+  Farbflächen errät, multipliziert den Behelf mit A.
+* **Verschattung**: die LÄNGE der Normale (`attrB.xyz`) ist der Anteil des
+  Himmels, den der Vertex sieht (aus `COLOR_0`, 0.02..1; ohne `COLOR_0` ist
+  sie 1). Dafür darf die Vertex-Stufe die Normale nicht normalisieren; im
+  Fragment dann `float shade = min( length( vNormal ), 1.0 );` vor dem
+  `normalize`.
+
 #### `mesh`: die angehängte Himmels-Schale
 
 Hinter den Vertices des Modells hängt `buildGeometry()` im **selben** VBO eine

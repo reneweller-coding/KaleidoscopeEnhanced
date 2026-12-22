@@ -28,6 +28,7 @@
 #include <QtCore/QDir>
 #include <QtCore/QByteArray>
 
+#include <cmath>
 #include <cstring>
 #include <cctype>
 #include <cstdio>
@@ -103,6 +104,7 @@ QImage decodeGltfImage( const cgltf_image *img, const std::string &gltfPath )
  * @param base  Base colour with opacity; may be null. (in)
  * @param mr    Metallic-roughness map; may be null. (in)
  * @param nrm   Tangent-space normal map; may be null. (in)
+ * @param glow  Emissive map; may be null. (in)
  * @param out   The mesh asset; receives the layered RGBA8 buffer and its size. (out)
  *
  * Both layers are flipped vertically before packing -- the same convention
@@ -112,7 +114,7 @@ QImage decodeGltfImage( const cgltf_image *img, const std::string &gltfPath )
  * (`1 - v`) UNLESS their source format's V already runs bottom-up the way
  * OBJ's does -- see loadGlb()/loadObj()'s differing V handling for why.
  **/
-void packMaterialLayers( const QImage &base, const QImage &mr, const QImage &nrm, MeshAsset &out )
+void packMaterialLayers( const QImage &base, const QImage &mr, const QImage &nrm, const QImage &glow, MeshAsset &out )
 {
     int w = 0, h = 0;
     if ( !base.isNull() )
@@ -159,19 +161,30 @@ void packMaterialLayers( const QImage &base, const QImage &mr, const QImage &nrm
     // normal map without a metallic-roughness map still occupies layer 2, so
     // the layer INDEX is fixed and a shader can test the count instead of
     // hunting for what is present.
-    out.materialLayers = nrm.isNull() ? ( mr.isNull() ? 1 : 2 ) : 3;
+    out.materialLayers = nrm.isNull() ? ( mr.isNull() && glow.isNull() ? 1 : 2 ) : 3;
     out.materialRGBA.resize( static_cast<size_t>( out.materialLayers ) * static_cast<size_t>( w )
                              * static_cast<size_t>( h ) * 4 );
     memcpy( out.materialRGBA.data(), base_img.constBits(), static_cast<size_t>( w ) * static_cast<size_t>( h ) * 4 );
     if ( out.materialLayers >= 2 )
     {
-        // R unused (no AO map from either source format), G = roughness,
-        // B = metallic -- the same channel order glTF's own
+        // G = roughness, B = metallic -- the same channel order glTF's own
         // metallicRoughnessTexture uses, so one shader convention covers both
-        // loaders' output.
-        const QImage mr_img = prep( mr, QColor( 255, 255, 0, 255 ) );
-        memcpy( out.materialRGBA.data() + static_cast<size_t>( w ) * static_cast<size_t>( h ) * 4,
-                mr_img.constBits(), static_cast<size_t>( w ) * static_cast<size_t>( h ) * 4 );
+        // loaders' output.  The two channels glTF leaves free carry the
+        // model's own lights: R = how brightly a texel shines by itself (the
+        // emissive map's brightest channel; the colour is the base colour's),
+        // A = 0 where the model has such a map, 1 where it has none.  A
+        // shader that fakes windows out of bright paint scales the fake by A.
+        const QImage   mr_img = prep( mr, QColor( 255, 255, 0, 255 ) );
+        const size_t   plane = static_cast<size_t>( w ) * static_cast<size_t>( h ) * 4;
+        unsigned char *dst = out.materialRGBA.data() + plane;
+        memcpy( dst, mr_img.constBits(), plane );
+        const QImage         glow_img = glow.isNull() ? QImage() : prep( glow, QColor( 0, 0, 0, 255 ) );
+        const unsigned char *g = glow_img.isNull() ? nullptr : glow_img.constBits();
+        for ( size_t i = 0; i < plane; i += 4 )
+        {
+            dst[i] = g ? std::max( g[i], std::max( g[i + 1], g[i + 2] ) ) : static_cast<unsigned char>( 0 );
+            dst[i + 3] = g ? 0 : 255;
+        }
     }
     if ( out.materialLayers == 3 )
     {
@@ -228,7 +241,11 @@ QImage packObjRoughnessMetallic( const QImage &roughness, const QImage &metallic
 }
 
 /**  Loads a .glb/.gltf file: its triangles and, from the first material that has them, its base colour,
- * metallic-roughness and normal textures.
+ * metallic-roughness, normal and emissive textures.
+ *
+ * A COLOR_0 attribute is read as shade -- how much of the sky a vertex sees, in its red channel -- and carried as the
+ * LENGTH of the normal, which otherwise is 1: the vertex layout has no room for another value, and a stage that
+ * normalises the normal is none the wiser (Tools/shipyard writes it).
  *
  * @param path  The file. (in)
  * @param out   Receives the mesh (see loadMeshAsset()). (out)
@@ -249,7 +266,7 @@ bool loadGlb( const std::string &path, MeshAsset &out )
         return false;
     }
 
-    QImage base_color_img, metal_rough_img, normal_img;
+    QImage base_color_img, metal_rough_img, normal_img, emissive_img;
     bool   have_material = false;
 
     for ( cgltf_size mi = 0; mi < data->meshes_count; ++mi )
@@ -261,7 +278,7 @@ bool loadGlb( const std::string &path, MeshAsset &out )
             if ( prim.type != cgltf_primitive_type_triangles )
                 continue;
 
-            const cgltf_accessor *pos_acc = nullptr, *norm_acc = nullptr, *uv_acc = nullptr;
+            const cgltf_accessor *pos_acc = nullptr, *norm_acc = nullptr, *uv_acc = nullptr, *shade_acc = nullptr;
             for ( cgltf_size ai = 0; ai < prim.attributes_count; ++ai )
             {
                 const cgltf_attribute &a = prim.attributes[ai];
@@ -271,6 +288,8 @@ bool loadGlb( const std::string &path, MeshAsset &out )
                     norm_acc = a.data;
                 else if ( a.type == cgltf_attribute_type_texcoord && !uv_acc )
                     uv_acc = a.data;
+                else if ( a.type == cgltf_attribute_type_color && !shade_acc )
+                    shade_acc = a.data;
             }
             if ( !pos_acc )
                 continue;
@@ -288,6 +307,16 @@ bool loadGlb( const std::string &path, MeshAsset &out )
                     cgltf_accessor_read_float( norm_acc, vi, n, 3 );
                 if ( uv_acc && vi < uv_acc->count )
                     cgltf_accessor_read_float( uv_acc, vi, uv, 2 );
+                float shade = 1.f, len = std::sqrt( n[0] * n[0] + n[1] * n[1] + n[2] * n[2] );
+                if ( shade_acc && vi < shade_acc->count )
+                {
+                    float c[4] = { 1, 1, 1, 1 };
+                    cgltf_accessor_read_float( shade_acc, vi, c, 4 );
+                    shade = std::min( std::max( c[0], 0.02f ), 1.f ); // never 0: the direction has to survive
+                }
+                if ( len > 1e-6f )
+                    for ( float &x : n )
+                        x *= shade / len;
                 out.vertices.push_back( p[0] );
                 out.vertices.push_back( p[1] );
                 out.vertices.push_back( p[2] );
@@ -340,6 +369,11 @@ bool loadGlb( const std::string &path, MeshAsset &out )
                     const cgltf_texture *t = pbr.metallic_roughness_texture.texture;
                     metal_rough_img = decodeGltfImage( t->has_webp ? t->webp_image : t->image, path );
                 }
+                if ( prim.material->emissive_texture.texture )
+                {
+                    const cgltf_texture *et = prim.material->emissive_texture.texture;
+                    emissive_img = decodeGltfImage( et->has_webp ? et->webp_image : et->image, path );
+                }
                 have_material = true;
             }
         }
@@ -349,7 +383,7 @@ bool loadGlb( const std::string &path, MeshAsset &out )
     if ( out.vertices.empty() )
         return false;
     if ( !base_color_img.isNull() || !metal_rough_img.isNull() || !normal_img.isNull() )
-        packMaterialLayers( base_color_img, metal_rough_img, normal_img, out );
+        packMaterialLayers( base_color_img, metal_rough_img, normal_img, emissive_img, out );
 
     // KALEIDO_MESH_DUMP=1: dump the packed material layers to PNGs next to
     // the exe, so a wrong-looking mesh material can be diagnosed by eye
@@ -452,7 +486,7 @@ bool loadObj( const std::string &path, MeshAsset &out )
                 continue;
             // OBJ has no normal-map convention this loader commits to, so the
             // third layer stays empty for that format.
-            packMaterialLayers( base, packObjRoughnessMetallic( rough, metal ), QImage(), out );
+            packMaterialLayers( base, packObjRoughnessMetallic( rough, metal ), QImage(), QImage(), out );
             break;
         }
     }

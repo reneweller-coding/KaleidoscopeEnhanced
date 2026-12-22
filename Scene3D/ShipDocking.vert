@@ -124,7 +124,7 @@ void main()
         world = rot_m * local;
         world.x += 10.0;
         world.z += 150.0;
-        n = normalize( rot_m * attrB.xyz );
+        n = rot_m * attrB.xyz; // not normalised: its length is the shade (MeshImport.cpp)
         vUV = vec2( attrA.w, attrB.w );
         vLocalPos = attrA.xyz;
     }
@@ -171,7 +171,7 @@ void main()
         mat3  yaw_m = mat3( cy, 0.0, -sy, 0.0, 1.0, 0.0, sy, 0.0, cy );
         mat3  pit_m = mat3( cpi, spi, 0.0, -spi, cpi, 0.0, 0.0, 0.0, 1.0 );
         world += yaw_m * pit_m * local;
-        n = normalize( yaw_m * pit_m * nrm );
+        n = yaw_m * pit_m * nrm;
         vUV = vec2( attrA.w, attrB.w );
         vLocalPos = q; // the craft frame (nose +Z): the frag finds the engines at its -Z end
     }

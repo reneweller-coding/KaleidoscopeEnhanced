@@ -83,7 +83,7 @@ void main()
         // hulls that HAVE such an axis get a non-zero spinP -- see
         // axisSpin() above. Kick adds a barely-there positional jolt, as if
         // a distant impact just rattled the structure.
-        const float rot_y = 0.5, rot_x = 0.12;
+        const float rot_y = 0.5, rot_x = -0.30; // from above: a wheel seen edge-on is a bar
         float       cy = cos( rot_y ), sy = sin( rot_y );
         float       cx = cos( rot_x ), sx = sin( rot_x );
         mat3        rot_y_mat = mat3( cy, 0.0, -sy, 0.0, 1.0, 0.0, sy, 0.0, cy );
@@ -95,7 +95,7 @@ void main()
         world = rot_mat * local;
         world.z += 105.0;
         // (kick hull shake removed, V7d)   // rattle, not a bob
-        n = normalize( rot_mat * attrB.xyz );
+        n = rot_mat * attrB.xyz; // not normalised: its length is the shade (MeshImport.cpp)
         vUV = vec2( attrA.w, attrB.w );
     }
     else

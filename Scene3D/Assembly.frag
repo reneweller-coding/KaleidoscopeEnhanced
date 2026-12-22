@@ -178,7 +178,9 @@ mat3 cotangentFrame( vec3 N, vec3 p, vec2 uv )
     vec3  T = dp2perp * du1.x + dp1perp * du2.x;
     vec3  B = dp2perp * du1.y + dp1perp * du2.y;
     float inv = inversesqrt( max( max( dot( T, T ), dot( B, B ) ), 1e-12 ) );
-    return mat3( T * inv, B * inv, N );
+    // The world is left-handed (z runs away from the camera), which turns both axes round; the loader has turned the
+    // map's green already (MeshImport.cpp), so only T is left to turn back.
+    return mat3( -T * inv, B * inv, N );
 }
 
 /**  The normal tilted by the material's normal map.
@@ -226,7 +228,8 @@ void main()
     if ( solidity < bayer4( gl_FragCoord.xy ) )
         discard;
 
-    vec3 n = normalize( vNormal );
+    float shade = min( length( vNormal ), 1.0 ); // how much of the sky this spot sees, 1 for a model without it
+    vec3  n = normalize( vNormal );
     // Relief from the material's normal map, where the asset has one.
     n = perturbNormal( texMeshMaterial, texMeshMaterialLayers, vUV, n, vPos, 1.0 );
     vec3 view_dir = normalize( -vPos );
@@ -234,9 +237,15 @@ void main()
     vec3 base = vec3( 0.5 );
     if ( texMeshMaterialLayers > 0 )
         base = texture( texMeshMaterial, vec3( vUV, 0.0 ) ).rgb * materialExposure( texMeshMaterial );
+    vec3 lamps = vec3( 0.0 ); // the model's own lights (MeshImport.h): they come on as the parts seat
+    if ( texMeshMaterialLayers >= 2 )
+        lamps = base * texture( texMeshMaterial, vec3( vUV, 1.0 ) ).r * seat
+                / max( max( base.r, max( base.g, base.b ) ), 0.02 ); // hue only
+    base *= shade;
 
     float lam = max( dot( n, normalize( vec3( -0.4, 0.72, -0.55 ) ) ), 0.0 );
     vec3  col = base * ( 0.22 + 1.15 * lam ) * ( 0.45 + 0.55 * seat );
+    col += lamps * ( 1.5 + 0.5 * audioSwell );
 
     // Heat, strongest just before a piece lands: it fades as the piece seats,
     // so the arrival has a visible last moment instead of simply stopping.

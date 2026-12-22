@@ -141,7 +141,7 @@ void main()
 
     vec3 world = p + slot + vec3( 0.0, -4.0, 70.0 );
     vUV = vec2( attrA.w, attrB.w );
-    vNormal = normalize( n );
+    vNormal = n; // not normalised: its length is the shade (MeshImport.cpp)
     vPos = world;
     vBg = 0.0;
     vec3 vp = vec3( world.x - eyeOff, world.y, world.z );

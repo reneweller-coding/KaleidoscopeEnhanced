@@ -207,7 +207,9 @@ mat3 cotangentFrame( vec3 N, vec3 p, vec2 uv )
     vec3  T = dp2perp * du1.x + dp1perp * du2.x;
     vec3  B = dp2perp * du1.y + dp1perp * du2.y;
     float inv = inversesqrt( max( max( dot( T, T ), dot( B, B ) ), 1e-12 ) );
-    return mat3( T * inv, B * inv, N );
+    // The world is left-handed (z runs away from the camera), which turns both axes round; the loader has turned the
+    // map's green already (MeshImport.cpp), so only T is left to turn back.
+    return mat3( -T * inv, B * inv, N );
 }
 
 /**  The normal tilted by the material's normal map.
@@ -252,6 +254,7 @@ void main()
     // Each hull reads its OWN material array.
     vec4  base;
     float roughness, metallic;
+    float lamp = 0.0, faux = 1.0; // the texel's own light; 0 if the model has lights of its own (MeshImport.h)
     if ( ship )
     {
         base = texture( texMeshMaterial2, vec3( vUV, 0.0 ) );
@@ -262,6 +265,8 @@ void main()
             vec4 mr = texture( texMeshMaterial2, vec3( vUV, 1.0 ) );
             roughness = mr.g;
             metallic = mr.b;
+            lamp = mr.r;
+            faux = mr.a;
         }
     }
     else
@@ -274,14 +279,24 @@ void main()
             vec4 mr = texture( texMeshMaterial, vec3( vUV, 1.0 ) );
             roughness = mr.g;
             metallic = mr.b;
+            lamp = mr.r;
+            faux = mr.a;
         }
     }
     if ( base.a < 0.1 )
         discard;
 
+    float shade = min( length( vNormal ), 1.0 ); // how much of the sky this spot sees, 1 for a model without it
+    // Windows, floodlights, drives: the model's own lights.  lamp holds how bright they are, the base colour gives
+    // only their hue -- as a factor it dimmed them a second time, and far away, where a window is a part of a texel
+    // of hull, to nothing.
+    vec3  lamps = base.rgb * ( lamp / max( max( base.r, max( base.g, base.b ) ), 0.02 ) );
+    base.rgb *= shade;
     vec3 n = normalize( vNormal );
     // Relief from the material's normal map, where the asset has one.
-    n = perturbNormal( texMeshMaterial, texMeshMaterialLayers, vUV, n, vPos, 1.0 );
+    // (Each hull its own: the ship read the station's map until 22.12.2026.)
+    n = ship ? perturbNormal( texMeshMaterial2, texMeshMaterialLayers2, vUV, n, vPos, 1.0 )
+             : perturbNormal( texMeshMaterial, texMeshMaterialLayers, vUV, n, vPos, 1.0 );
     vec3 view_dir = normalize( -vPos );
 
     vec3  light_dir = normalize( vec3( 0.35, 0.5, -0.6 ) );
@@ -289,6 +304,7 @@ void main()
     float fill = 0.5 + 0.5 * dot( n, vec3( 0.0, 1.0, 0.0 ) );
     vec3  half_v = normalize( light_dir + view_dir );
     float spec = pow( max( dot( n, half_v ), 0.0 ), mix( 50.0, 8.0, roughness ) );
+    spec *= shade;
     vec3  spec_color = mix( vec3( 0.92, 0.95, 1.0 ), base.rgb, metallic );
 
     // Each hull exposes against its OWN material, so a bright shuttle
@@ -296,6 +312,8 @@ void main()
     float expose = ship ? materialExposure( texMeshMaterial2 ) : materialExposure( texMeshMaterial );
     vec3  col = base.rgb * expose * ( 0.45 + diff * ( 1.25 + 0.45 * audioSwell ) + fill * 0.3 );
     col += spec_color * spec * ( 0.5 + 0.6 * ( 1.0 - roughness ) );
+
+    col += lamps * ( 1.5 + 0.5 * audioSwell );
 
     float luma = dot( base.rgb, vec3( 0.299, 0.587, 0.114 ) );
 
@@ -306,12 +324,13 @@ void main()
         // flare that peaks at contact would read as an impact.
         float aft = smoothstep( -0.20, -0.46, vLocalPos.z );
         float burn = ( 1.0 - vApproach ) * 0.85 + 0.15;
-        col += vec3( 0.45, 0.75, 1.0 ) * aft * burn * ( 0.9 + 1.4 * audioKick );
+        col += vec3( 0.45, 0.75, 1.0 ) * aft * burn * mix( 1.5 * lamp, 1.0, faux ) * ( 0.9 + 1.4 * audioKick );
 
         // Its own navigation strobes.
         // (a soft beacon, not a step of fract( time ): on and off within a frame, a light that flickered -- found in
         // the source on 03.12.2026)
-        float strobe = pow( 0.5 + 0.5 * cos( 6.2831853 * time * 1.3 ), 24.0 ) * step( 0.9, fract( vLocalPos.z * 7.0 ) );
+        float strobe = pow( 0.5 + 0.5 * cos( 6.2831853 * time * 1.3 ), 24.0 ) * step( 0.9, fract( vLocalPos.z * 7.0 ) )
+                       * faux;
         col += vec3( 1.0, 0.9, 0.8 ) * strobe * 1.2;
     }
     else
@@ -319,13 +338,13 @@ void main()
         // Station windows, as everywhere else in this catalogue: the baked
         // albedo's brightest patches treated as self-lit. Threshold low
         // because this whole asset batch is uniformly dark.
-        float win = smoothstep( 0.25, 0.55, luma );
+        float win = smoothstep( 0.25, 0.55, luma ) * faux;
         col += vec3( 1.0, 0.86, 0.58 ) * win * ( 0.45 + 0.4 * audioSwell );
 
         // The dock's guidance beacons come alive as the ship closes, which
         // is what tells the eye the two objects belong to one event rather
         // than happening to share a frame.
-        float bay = smoothstep( 0.12, 0.0, abs( vLocalPos.x + 0.18 ) );
+        float bay = smoothstep( 0.12, 0.0, abs( vLocalPos.x + 0.18 ) ) * mix( 1.2 * lamp, 1.0, faux );
         float pulse = 0.5 + 0.5 * sin( time * 3.5 - vLocalPos.y * 8.0 );
         col += vec3( 0.2, 1.0, 0.45 ) * bay * pulse * vApproach * ( 0.6 + 0.5 * audioSwell );
     }

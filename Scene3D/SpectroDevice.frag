@@ -150,7 +150,9 @@ mat3 cotangentFrame( vec3 N, vec3 p, vec2 uv )
     vec3  T = dp2perp * du1.x + dp1perp * du2.x;
     vec3  B = dp2perp * du1.y + dp1perp * du2.y;
     float inv = inversesqrt( max( max( dot( T, T ), dot( B, B ) ), 1e-12 ) );
-    return mat3( T * inv, B * inv, N );
+    // The world is left-handed (z runs away from the camera), which turns both axes round; the loader has turned the
+    // map's green already (MeshImport.cpp), so only T is left to turn back.
+    return mat3( -T * inv, B * inv, N );
 }
 
 /**  The normal tilted by the material's normal map.

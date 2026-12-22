@@ -121,6 +121,12 @@ void main()
     vec4 base = texture( texMeshMaterial, vec3( vUV, 0.0 ) );
     if ( base.a < 0.1 )
         discard;
+    float shade = min( length( vNormal ), 1.0 ); // how much of the sky this spot sees, 1 for a model without it
+    vec3  lamps = vec3( 0.0 );                   // the model's own lights (MeshImport.h)
+    if ( texMeshMaterialLayers >= 2 )
+        lamps = base.rgb * texture( texMeshMaterial, vec3( vUV, 1.0 ) ).r
+                / max( max( base.r, max( base.g, base.b ) ), 0.02 ); // hue only
+    base.rgb *= shade;
     vec3  n = normalize( vNormal );
     vec3  view_dir = normalize( -vPos );
     vec3  light_dir = normalize( vec3( 0.4, 0.7, -0.5 ) );
@@ -129,6 +135,7 @@ void main()
     float expose = materialExposure( texMeshMaterial );
     vec3  col = base.rgb * expose * ( 0.45 + diff * ( 1.2 + 0.5 * audioSwell ) + fill * 0.3 )
                 * ( 0.8 + 0.3 * audioLevel );
+    col += lamps * ( 1.5 + 0.5 * audioSwell );
     // Drives at the tail spool up along the arc and pulse on the kick.
     float spool = smoothstep( 0.2, 0.75, clamp( sceneProgress, 0.0, 1.0 ) );
     float tail = 1.0 - smoothstep( 0.0, 0.25, vAlong );

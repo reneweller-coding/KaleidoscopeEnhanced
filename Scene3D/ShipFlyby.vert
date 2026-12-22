@@ -117,7 +117,7 @@ void main()
         // Below the eye line by a fixed angle (proportional to the depth: still a straight line).  A thousand-ton ship
         // in vacuum does not hop (the old +1.5*audioKick bounced it on every beat); the music stays on the ENGINES.
         world.y += -0.12 * z;
-        n = normalize( rot_m * nrm );
+        n = rot_m * nrm; // not normalised: its length is the shade (MeshImport.cpp)
         vUV = vec2( attrA.w, attrB.w );
         vLocalPos = q; // the craft frame, +-0.5: the frag finds the engines at its -Z end
     }

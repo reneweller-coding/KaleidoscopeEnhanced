@@ -186,7 +186,9 @@ mat3 cotangentFrame( vec3 N, vec3 p, vec2 uv )
     vec3  T = dp2perp * du1.x + dp1perp * du2.x;
     vec3  B = dp2perp * du1.y + dp1perp * du2.y;
     float inv = inversesqrt( max( max( dot( T, T ), dot( B, B ) ), 1e-12 ) );
-    return mat3( T * inv, B * inv, N );
+    // The world is left-handed (z runs away from the camera), which turns both axes round; the loader has turned the
+    // map's green already (MeshImport.cpp), so only T is left to turn back.
+    return mat3( -T * inv, B * inv, N );
 }
 
 /**  The normal tilted by the material's normal map.
@@ -233,13 +235,22 @@ void main()
     if ( base.a < 0.1 )
         discard;
     float roughness = 0.6, metallic = 0.1;
+    float lamp = 0.0, faux = 1.0; // the texel's own light; 0 if the model has lights of its own (MeshImport.h)
     if ( texMeshMaterialLayers >= 2 )
     {
         vec4 mr = texture( texMeshMaterial, vec3( vUV, 1.0 ) );
         roughness = mr.g;
         metallic = mr.b;
+        lamp = mr.r;
+        faux = mr.a;
     }
 
+    float shade = min( length( vNormal ), 1.0 ); // how much of the sky this spot sees, 1 for a model without it
+    // Windows, floodlights, drives: the model's own lights.  lamp holds how bright they are, the base colour gives
+    // only their hue -- as a factor it dimmed them a second time, and far away, where a window is a part of a texel
+    // of hull, to nothing.
+    vec3  lamps = base.rgb * ( lamp / max( max( base.r, max( base.g, base.b ) ), 0.02 ) );
+    base.rgb *= shade;
     vec3 n = normalize( vNormal );
     // Relief from the material's normal map, where the asset has one.
     n = perturbNormal( texMeshMaterial, texMeshMaterialLayers, vUV, n, vPos, 1.0 );
@@ -254,6 +265,7 @@ void main()
 
     vec3  half_v = normalize( light_dir + view_dir );
     float spec = pow( max( dot( n, half_v ), 0.0 ), mix( 64.0, 4.0, roughness ) );
+    spec *= shade;
     vec3  spec_color = mix( vec3( 1.0 ), base.rgb, metallic );
 
     // The hull's own albedo is a very dark "gunmetal" (near-black by
@@ -264,6 +276,8 @@ void main()
     float expose = materialExposure( texMeshMaterial );
     vec3  col = base.rgb * expose * ( 0.55 + diff * ( 1.4 + 0.6 * audioSwell ) + fill * 0.35 );
     col += spec_color * spec * ( 0.6 + 0.8 * ( 1.0 - roughness ) );
+
+    col += lamps * ( 1.5 + 0.5 * audioSwell );
 
     // Rim glow + shield-flicker: a fixed cool tint, kept deliberately modest
     // -- an edge accent, not a wash across the whole hull. The nebula

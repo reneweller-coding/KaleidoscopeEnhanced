@@ -82,7 +82,7 @@ void main()
 
         // A fixed VIEWING angle -- the hull never tumbles -- composed with a
         // spin about its own symmetry axis where it has one (see axisSpin()).
-        const float rot_y = 0.4, rot_x = 0.16;
+        const float rot_y = 0.4, rot_x = -0.34; // from above: a wheel seen edge-on is a bar
         float       cy = cos( rot_y ), sy = sin( rot_y );
         float       cx = cos( rot_x ), sx = sin( rot_x );
         mat3        rot_y_mat = mat3( cy, 0.0, -sy, 0.0, 1.0, 0.0, sy, 0.0, cy );
@@ -93,7 +93,7 @@ void main()
 
         world = rot_mat * local;
         world.z += 105.0;
-        n = normalize( rot_mat * attrB.xyz );
+        n = rot_mat * attrB.xyz; // not normalised: its length is the shade (MeshImport.cpp)
         vUV = vec2( attrA.w, attrB.w );
     }
     else

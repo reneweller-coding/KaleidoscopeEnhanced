@@ -152,6 +152,9 @@ Building the packs yourself, from folders you have filled:
 .\Tools\make_model_pack.ps1
 ```
 
+The ships and stations are not downloads by nature: `python Tools/shipyard/build.py Models` computes all of them
+(needs numpy, scipy and Pillow).
+
 ### Depth maps for the photos
 
 Since 26.11.2026 a photo can bring a **depth map**: a grey picture that says for every point how near it is

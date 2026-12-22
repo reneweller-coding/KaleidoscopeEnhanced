@@ -242,7 +242,9 @@ mat3 cotangentFrame( vec3 N, vec3 p, vec2 uv )
     vec3  T = dp2perp * du1.x + dp1perp * du2.x;
     vec3  B = dp2perp * du1.y + dp1perp * du2.y;
     float inv = inversesqrt( max( max( dot( T, T ), dot( B, B ) ), 1e-12 ) );
-    return mat3( T * inv, B * inv, N );
+    // The world is left-handed (z runs away from the camera), which turns both axes round; the loader has turned the
+    // map's green already (MeshImport.cpp), so only T is left to turn back.
+    return mat3( -T * inv, B * inv, N );
 }
 
 /**  The normal tilted by the material's normal map.
@@ -287,13 +289,22 @@ void main()
     if ( base.a < 0.1 )
         discard;
     float roughness = 0.55, metallic = 0.3;
+    float lamp = 0.0, faux = 1.0; // the texel's own light; 0 if the model has lights of its own (MeshImport.h)
     if ( texMeshMaterialLayers >= 2 )
     {
         vec4 mr = texture( texMeshMaterial, vec3( vUV, 1.0 ) );
         roughness = mr.g;
         metallic = mr.b;
+        lamp = mr.r;
+        faux = mr.a;
     }
 
+    float shade = min( length( vNormal ), 1.0 ); // how much of the sky this spot sees, 1 for a model without it
+    // Windows, floodlights, drives: the model's own lights.  lamp holds how bright they are, the base colour gives
+    // only their hue -- as a factor it dimmed them a second time, and far away, where a window is a part of a texel
+    // of hull, to nothing.
+    vec3  lamps = base.rgb * ( lamp / max( max( base.r, max( base.g, base.b ) ), 0.02 ) );
+    base.rgb *= shade;
     vec3 n = normalize( vNormal );
     // Relief from the material's normal map, where the asset has one.
     n = perturbNormal( texMeshMaterial, texMeshMaterialLayers, vUV, n, vPos, 1.0 );
@@ -304,19 +315,22 @@ void main()
     float fill = 0.5 + 0.5 * dot( n, vec3( 0.0, 1.0, 0.0 ) );
     vec3  half_v = normalize( light_dir + view_dir );
     float spec = pow( max( dot( n, half_v ), 0.0 ), mix( 50.0, 8.0, roughness ) );
+    spec *= shade;
 
     float expose = materialExposure( texMeshMaterial );
     vec3  col = base.rgb * expose * ( 0.35 + diff * ( 1.2 + 0.4 * audioSwell ) + fill * 0.25 );
     col += mix( vec3( 1.0 ), base.rgb, metallic ) * spec * ( 0.45 + 0.5 * ( 1.0 - roughness ) );
+    col += lamps * ( 1.5 + 0.5 * audioSwell );
     // Bounce light off the planet below, which grows as it fills the view.
     col += base.rgb * tint * max( -n.y, 0.0 ) * 0.55 * vEntry;
 
-    // HEATING. Hottest where the surface faces into the airflow -- the ship
-    // travels roughly -Y/+X here, so that direction is the stagnation side.
+    // HEATING. Hottest where the surface faces into the airflow: the direction
+    // the ship travels in (the offsets in the vertex stage), so nose, belly
+    // and leading edges.
     // Using the real normal rather than a fixed part of the model means the
     // glow follows the attitude as it pitches and rolls, instead of being
     // painted on one end of the hull.
-    vec3  flow = normalize( vec3( 0.42, -0.86, 0.28 ) );
+    vec3  flow = vec3( 0.332, -0.511, -0.793 );
     float facing = max( dot( n, flow ), 0.0 );
     float heat = pow( facing, 1.6 ) * vEntry;
     float flicker = 0.85 + 0.35 * fbm( vec3( vLocalPos.xy * 9.0, time * 3.5 ) );
@@ -331,9 +345,10 @@ void main()
     col += mix( vec3( 1.0, 0.45, 0.15 ), vec3( 0.6, 0.85, 1.0 ), 0.25 )
            * fres * vEntry * ( 1.1 + 0.9 * audioKick );
 
-    // Trailing wake off the aft end, only once it is actually burning.
+    // Trailing wake along the aft end's outline, only once it is actually burning.  (It lay over the whole aft
+    // surface and made the coolest part of the hull the brightest.)
     float aft = smoothstep( -0.18, -0.48, vLocalPos.z );
-    col += vec3( 1.0, 0.6, 0.25 ) * aft * vEntry * ( 0.7 + 1.0 * audioKick );
+    col += vec3( 1.0, 0.6, 0.25 ) * aft * fres * vEntry * ( 0.7 + 1.0 * audioKick );
 
     if ( hue > 0.001 )
         col = hueRot( col, 0.12 * sin( hue ) );

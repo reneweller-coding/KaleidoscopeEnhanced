@@ -1,0 +1,81 @@
+# The yard's list, one craft a line (build.py).  Names are this project's own.
+name	class	seed	livery	title	registry	port	lit	age
+MerchanterLanternOfVire	family_merchanter	11	bone	Lantern of Vire	AM-7714	Far Tessaly	0.55	1.0
+MerchanterAdeleMarrow	family_merchanter	23	slate	Adele Marrow	AM-2093	Corrin's Berth	0.5	1.3
+MerchanterSaintElian	family_merchanter	38	white	Saint Elian	AM-0418	Halloran	0.6	0.6
+MerchanterLongPatience	family_merchanter	47	umber	Long Patience	AM-1150	Oriel Gate	0.5	1.5
+MerchanterQuillanRoss	family_merchanter	59	steel	Quillan Ross	AM-6602	Far Tessaly	0.55	0.9
+MerchanterHarrowmere	family_merchanter	64	olive	Harrowmere	AM-3377	Dunmore	0.5	1.1
+HaulerOxbowNine	can_hauler	12	slate	Oxbow Nine	AC-9009	Dunmore	0.45	1.2
+HaulerTamsinGray	can_hauler	29	iron	Tamsin Gray	AC-4410	Halloran	0.45	1.4
+HaulerNorthwardLine	can_hauler	33	white	Northward Line	AC-2871	Oriel Gate	0.5	0.7
+HaulerBrindleStar	can_hauler	45	sand	Brindle Star	AC-5526	Corrin's Berth	0.5	1.2
+MarginerThreadbare	marginer	13	white	Threadbare	M-114	no home port	0.5	1.9
+MarginerSecondChance	marginer	21	umber	Second Chance	M-808	no home port	0.5	1.8
+MarginerLittleWren	marginer	35	olive	Little Wren	M-271	Dunmore	0.55	1.6
+MarginerOddPenny	marginer	42	iron	Odd Penny	M-393	no home port	0.45	1.9
+PusherAnselmo	pusher	14	iron	Anselmo	SL-03	Sol	0.4	1.9
+PusherWideMercy	pusher	27	bone	Wide Mercy	SL-07	Sol	0.4	1.7
+PusherGaiaSecond	pusher	39	steel	Gaia Second	SL-11	Sol	0.4	1.5
+TankerVolatileJoy	tanker	15	olive	Volatile Joy	AT-6120	Halloran	0.5	1.2
+TankerMerrinDeep	tanker	22	steel	Merrin Deep	AT-3318	Oriel Gate	0.5	0.9
+TankerColdHarbour	tanker	34	bone	Cold Harbour	AT-7045	Dunmore	0.5	1.3
+TankerBlueLedger	tanker	48	slate	Blue Ledger	AT-1902	Far Tessaly	0.5	1.0
+CarrierMeridian	frame_carrier	16	umber	Meridian	FC-02	Halloran	0.45	1.0
+CarrierVantage	frame_carrier	28	steel	Vantage	FC-05	Oriel Gate	0.45	0.7
+CarrierIronwood	frame_carrier	37	iron	Ironwood	FC-09	Corrin's Berth	0.45	1.2
+LinerEveningTide	liner	17	steel	Evening Tide	PL-210	Oriel Gate	0.75	0.5
+LinerQueenOfHalloran	liner	24	white	Queen of Halloran	PL-101	Halloran	0.8	0.4
+LinerCasselmoor	liner	36	sand	Casselmoor	PL-377	Far Tessaly	0.75	0.7
+OreCarrierGravelRun	ore_carrier	18	sand	Gravel Run	OR-515	Dunmore	0.45	1.7
+OreCarrierBlackSeam	ore_carrier	25	iron	Black Seam	OR-226	Dunmore	0.4	1.8
+OreCarrierHollowHill	ore_carrier	41	olive	Hollow Hill	OR-740	Corrin's Berth	0.45	1.5
+SurveyFartherShore	survey_ship	19	bone	Farther Shore	SV-01	Halloran	0.5	0.8
+SurveyQuietReach	survey_ship	26	white	Quiet Reach	SV-08	Oriel Gate	0.5	0.6
+SurveyAsterMayne	survey_ship	43	slate	Aster Mayne	SV-13	Far Tessaly	0.5	1.0
+TwinHullEastAndWest	twin_hull	20	slate	East and West	AM-8840	Halloran	0.5	1.1
+TwinHullCastorLane	twin_hull	31	sand	Castor Lane	AM-5531	Oriel Gate	0.5	1.2
+TwinHullMarchwarden	twin_hull	44	bone	Marchwarden	AM-9917	Dunmore	0.5	0.9
+SectionCarrierKeystone	section_carrier	11	white	Keystone	HC-04	Halloran	0.5	0.8
+SectionCarrierTallOrder	section_carrier	32	olive	Tall Order	HC-12	Corrin's Berth	0.5	1.2
+ColonyShipNewCandle	lab_ship	12	iron	New Candle	CV-01	Sol	0.65	1.0
+ColonyShipThousandDoors	lab_ship	30	white	Thousand Doors	CV-02	Sol	0.7	0.7
+ColonyShipFallowField	lab_ship	46	umber	Fallow Field	CV-05	Halloran	0.65	1.1
+StationHalloran	dock_wheel	11	bone	Halloran			0.6	1.0
+StationOrielGate	dock_wheel	23	steel	Oriel Gate			0.6	0.7
+StationFarTessaly	dock_wheel	37	sand	Far Tessaly			0.6	1.3
+StationTwinAnnesley	twin_wheel	12	slate	Annesley			0.6	1.0
+StationTwinCourtland	twin_wheel	26	white	Courtland			0.6	0.7
+StationFirstLanding	pusher_station	13	white	First Landing			0.5	1.8
+StationOldAnselmo	pusher_station	28	iron	Old Anselmo			0.5	1.9
+RefineryDunmore	refinery	14	iron	Dunmore			0.45	1.8
+RefineryCinderRow	refinery	29	umber	Cinder Row			0.45	1.7
+ShipyardCorrinsBerth	shipyard	15	olive	Hull 88			0.5	1.2
+ShipyardNumberFour	shipyard	31	bone	Hull 41			0.5	0.9
+StationUnfinishedWexley	broken_wheel	16	umber	Wexley			0.5	1.5
+StationHalfwayRim	broken_wheel	33	steel	Halfway			0.5	1.2
+CapitalSevenDrums	drum_cluster	17	steel	Seven Drums			0.7	0.6
+CapitalMarisol	drum_cluster	34	bone	Marisol			0.7	0.8
+SpindleHighLoom	spindle	18	sand	High Loom			0.6	0.8
+SpindleAxisHouse	spindle	35	slate	Axis House			0.6	0.9
+DepotStillwater	depot	19	bone	Stillwater			0.5	1.3
+DepotAmberCube	depot	36	olive	Amber Cube			0.5	1.4
+RelayListeningPost	relay	20	slate	Listening Post			0.45	1.0
+RelayFarEar	relay	38	white	Far Ear			0.45	0.8
+RockHoldfast	rock_station	21	white	Holdfast			0.55	1.2
+RockPebbleKeep	rock_station	39	umber	Pebble Keep			0.55	1.5
+FarmGreenhalgh	mirror_wheel	22	iron	Greenhalgh			0.6	0.8
+FarmSunTable	mirror_wheel	40	bone	Sun Table			0.6	0.7
+ConvoyTramp	convoy0	11	bone	Tramp			0.5	1.0
+ConvoyDrover	convoy0	24	umber	Drover			0.5	1.0
+ConvoyCarter	convoy1	12	slate	Carter			0.5	1.0
+ConvoyPedlar	convoy1	25	white	Pedlar			0.5	1.0
+ConvoyBrewer	convoy2	13	steel	Brewer			0.5	1.0
+ConvoyCooper	convoy2	26	olive	Cooper			0.5	1.0
+ConvoyPilgrim	convoy3	14	sand	Pilgrim			0.5	1.0
+ConvoySettler	convoy3	27	iron	Settler			0.5	1.0
+ShuttleRainwater	lander	11	white	Rainwater	SH-21	Halloran	0.5	1.3
+ShuttleMudlark	lander	23	umber	Mudlark	SH-08	Dunmore	0.5	1.3
+ShuttleKittiwake	lander	37	bone	Kittiwake	SH-34	Far Tessaly	0.5	1.3
+ShuttleGannet	lander	46	slate	Gannet	SH-17	Oriel Gate	0.5	1.3
+ShuttlePetrel	lander	58	olive	Petrel	SH-40	Halloran	0.5	1.3

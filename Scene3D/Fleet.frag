@@ -219,7 +219,9 @@ mat3 cotangentFrame( vec3 N, vec3 p, vec2 uv )
     vec3  T = dp2perp * du1.x + dp1perp * du2.x;
     vec3  B = dp2perp * du1.y + dp1perp * du2.y;
     float inv = inversesqrt( max( max( dot( T, T ), dot( B, B ) ), 1e-12 ) );
-    return mat3( T * inv, B * inv, N );
+    // The world is left-handed (z runs away from the camera), which turns both axes round; the loader has turned the
+    // map's green already (MeshImport.cpp), so only T is left to turn back.
+    return mat3( -T * inv, B * inv, N );
 }
 
 /**  The normal tilted by the material's normal map.
@@ -259,7 +261,8 @@ void main()
         return;
     }
 
-    vec3 n = normalize( vNormal );
+    float shade = min( length( vNormal ), 1.0 ); // how much of the sky this spot sees, 1 for a model without it
+    vec3  n = normalize( vNormal );
     // Relief from the material's normal map, where the asset has one.
     n = perturbNormal( texMeshMaterial, texMeshMaterialLayers, vUV, n, vPos, 1.0 );
     vec3 view_dir = normalize( -vPos );
@@ -267,6 +270,15 @@ void main()
     vec3 base = vec3( 0.45 );
     if ( texMeshMaterialLayers > 0 )
         base = texture( texMeshMaterial, vec3( vUV, 0.0 ) ).rgb * materialExposure( texMeshMaterial );
+    float lamp = 0.0, faux = 1.0; // the texel's own light; 0 if the model has lights of its own (MeshImport.h)
+    if ( texMeshMaterialLayers >= 2 )
+    {
+        vec4 mr = texture( texMeshMaterial, vec3( vUV, 1.0 ) );
+        lamp = mr.r;
+        faux = mr.a;
+    }
+    vec3 lamps = base * ( lamp / max( max( base.r, max( base.g, base.b ) ), 0.02 ) ); // the base colour gives the hue only
+    base *= shade;
 
     float lam = max( dot( n, normalize( vec3( -0.42, 0.66, -0.62 ) ) ), 0.0 );
     // The only family that reads dark in the catalogue's quiet passages, where
@@ -283,7 +295,8 @@ void main()
     // Engine glow on the faces toward the stern at the stern end of the hull -- the nozzles, not every aft-facing
     // panel: seen from behind, the whole craft glowed in the tint -- flaring with the kick.
     float aft = smoothstep( 0.6, 0.95, vAft ) * smoothstep( 0.55, 0.9, vStern );
-    col += tint * aft * ( 0.6 + 1.5 * audioKick );
+    col += tint * aft * mix( 1.5 * lamp, 1.0, faux ) * ( 0.6 + 1.5 * audioKick );
+    col += lamps * ( 1.5 + 0.5 * audioSwell );
 
     float rim = pow( 1.0 - max( dot( n, view_dir ), 0.0 ), 3.0 );
     col += tint * rim * 0.30;

@@ -93,7 +93,7 @@ void main()
 
         world = rot_mat * local;
         world.z += 100.0;
-        n = normalize( rot_mat * attrB.xyz );
+        n = rot_mat * attrB.xyz; // not normalised: its length is the shade (MeshImport.cpp)
         vUV = vec2( attrA.w, attrB.w );
         vLocalPos = attrA.xyz;
     }

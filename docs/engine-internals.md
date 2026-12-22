@@ -16308,3 +16308,63 @@ shard turning through edge-on at the frame's edge left.  Left as they are: Arnol
 map's shears slide row k by k tiles; shown as their mean the frame went flat in mid-shear, taken back),
 TricornGlowFilaments at 1.08-1.09 (two samples a pixel did not move it, taken back), MitchellStrokes at 1.08-1.11 (a
 scene with little motion, at the measure's noise).
+
+## 22.12.2026 (99): the shipyard -- the ships and stations built here
+
+The 114 ship and station models were a mixed lot: made by an image-to-3D model from one-line briefs, many missed them
+(a swan, dredgers and lorries with tyres, cutters with keels, wheels the size of a car's rim for stations of
+kilometres), others followed another writer's world, and hair-thin threads hung from a good number.  They are replaced
+by craft that `Tools/shipyard` computes, in the manner of the star freighters and stations C. J. Cherryh describes:
+ships that never land, with turning crew rings, spines hung with holds, cans and tanks, jump vanes fore and aft and a
+blunt bow with a docking probe; stations as great wheels with ships nose-in round the rim.  The designs and the names
+are this project's own, and none of the craft is armed.  All other models (animals, sculptures, machines) stay.
+
+* `atlas.py` paints one sheet a craft, 3072 x 3072: hull plating, window decks, machinery, cargo cans, docks, the
+  ship's name -- as base colour, roughness and metal, relief, and light.  Everything is laid on at one scale (texels
+  a metre), which is what gives the size away: a window row is a deck.
+* `core.py` is the geometry: boxes, lofts, lathes, trusses, pipes, plant strewn over a face; the shade of every
+  vertex (how much of the sky it sees, from depth maps of the craft's own surface points out of 112 directions); and
+  the .glb writer.
+* `parts.py` has what a class is put together from, `ships.py` and `stations.py` the classes -- thirteen of ships (one
+  of them a cargo shuttle, for AtmosphericEntry), twelve of stations, four light ones for the Fleet scenes --, and
+  `yard.tsv` the craft: name, class, seed, livery.  The numbers inside a class come from the seed, so the same row
+  always gives the same file.
+
+    python Tools/shipyard/build.py Models                     # all of them, four at a time
+    python Tools/shipyard/build.py OUT NAME [NAME ...]        # some; --draft: a coarser shade, quicker
+
+Two things the engine did not read before came with them (MeshImport.cpp).  A model's **emissive map** goes into the
+material's second layer: R = how brightly a texel shines, A = 0 where a model has such a map.  The station shaders had
+taken the brightest paint for windows, which on a pale hull would have lit the whole ship; that fake is scaled by A now
+and applies only to models without lights.  And **COLOR_0** is read as shade and carried as the length of the normal --
+the vertex layout has no room for more --, so the vertex stages of the ship and station shaders no longer normalise it.
+The material array is sampled with eightfold anisotropy: hulls run away from the camera, and their window rows blurred
+to grey.  Found on the way: the ship in ShipDocking read the STATION's relief map (its own now).
+
+The Fleet scenes gained most in weight: up to 84 craft of 270 000 triangles each before, of 16 000 to 35 000 now.
+
+**In the running scenes** (22.12.2026; every one of the 131 ship and station entries rendered by the app and looked
+at) five more things came out, four of them older than the new craft:
+
+* The engine shows every glTF model **mirrored**: its world is left-handed (z runs away from the camera).  Nobody saw
+  it until hulls carried their names.  The shipyard writes its files mirrored in x; the other models stay as they are.
+* For the same reason the **relief** of every normal map was turned about in u in the 34 shaders with a
+  cotangentFrame(): both axes come out turned in a left-handed world, the loader had turned the green one back, and
+  so the red one stayed -- a groove was lit from the wrong side.  T is negated now.
+* **AtmosphericEntry** flew tail first and glowed at the stern.  The craft comes nose first along the course its
+  offsets give it, held above it as an entry is flown, and the heat is where the surface faces that course.
+* **ExplodedViewDiagram** moved the vertices along a smooth field: a long hull bent like a banana and nothing came
+  apart.  Its geometry stage draws the sections apart along the longest axis and lifts the outer shells off in eight
+  directions; a panel goes with the part the middle of its longest edge lies in (its two triangles share that edge).
+* **CrossSection**'s plane went through to the far side, so that for part of every cycle nothing was left of the
+  model.  It turns just past the middle.
+
+The stations stand about twice as large in the frame as before (sizeP 1.55 to 2.1), and wheels are no longer seen
+edge-on (HubStation, FortressStation, ExoticStation).  A lamp's brightness comes from the light map alone and the base
+colour gives its hue: as a factor it had dimmed the windows twice, and far away to nothing.
+
+Measured on the bench with the event piece (Ship22k0 .. Ship22k6): 110 runs, 91 of them craft in up to seven models a
+scene and 19 other scenes with the corrected relief: no jump, no flat frame, no flicker frame run, no blinking tile,
+the lowest shimmer 1.32.  Not on the bench: the model entries beyond the seventh of ShipFlyby, Hologram, ShipDocking,
+Fleet, AtmosphericEntry and Condensation -- the same shaders with other craft.  Median 93 000 triangles a model (278 000 before), the
+textures at 3072 as before.

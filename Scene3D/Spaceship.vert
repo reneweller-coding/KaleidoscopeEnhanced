@@ -70,7 +70,7 @@ void main()
         // in time reads as a glitch, not as reactivity (reported) -- the beat
         // belongs to the engine glow and the background, not the ship's mass.
         world.y += 4.0 * sin( time * 0.2 );
-        n = normalize( rot_mat * ( meshOrient * attrB.xyz ) );
+        n = rot_mat * ( meshOrient * attrB.xyz ); // not normalised: its length is the shade (MeshImport.cpp)
         vUV = vec2( attrA.w, attrB.w );
         vPos = world;
     }

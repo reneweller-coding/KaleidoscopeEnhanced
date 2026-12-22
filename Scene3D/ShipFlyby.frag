@@ -220,7 +220,9 @@ mat3 cotangentFrame( vec3 N, vec3 p, vec2 uv )
     vec3  T = dp2perp * du1.x + dp1perp * du2.x;
     vec3  B = dp2perp * du1.y + dp1perp * du2.y;
     float inv = inversesqrt( max( max( dot( T, T ), dot( B, B ) ), 1e-12 ) );
-    return mat3( T * inv, B * inv, N );
+    // The world is left-handed (z runs away from the camera), which turns both axes round; the loader has turned the
+    // map's green already (MeshImport.cpp), so only T is left to turn back.
+    return mat3( -T * inv, B * inv, N );
 }
 
 /**  The normal tilted by the material's normal map.
@@ -274,13 +276,22 @@ void main()
     if ( base.a < 0.1 )
         discard;
     float roughness = 0.55, metallic = 0.35;
+    float lamp = 0.0, faux = 1.0; // the texel's own light; 0 if the model has lights of its own (MeshImport.h)
     if ( texMeshMaterialLayers >= 2 )
     {
         vec4 mr = texture( texMeshMaterial, vec3( vUV, 1.0 ) );
         roughness = mr.g;
         metallic = mr.b;
+        lamp = mr.r;
+        faux = mr.a;
     }
 
+    float shade = min( length( vNormal ), 1.0 ); // how much of the sky this spot sees, 1 for a model without it
+    // Windows, floodlights, drives: the model's own lights.  lamp holds how bright they are, the base colour gives
+    // only their hue -- as a factor it dimmed them a second time, and far away, where a window is a part of a texel
+    // of hull, to nothing.
+    vec3  lamps = base.rgb * ( lamp / max( max( base.r, max( base.g, base.b ) ), 0.02 ) );
+    base.rgb *= shade;
     vec3 n = normalize( vNormal );
     // Relief from the material's normal map, where the asset has one.
     n = perturbNormal( texMeshMaterial, texMeshMaterialLayers, vUV, n, vPos, 1.0 );
@@ -296,6 +307,7 @@ void main()
 
     vec3  half_v = normalize( light_dir + view_dir );
     float spec = pow( max( dot( n, half_v ), 0.0 ), mix( 52.0, 8.0, roughness ) );
+    spec *= shade;
     vec3  spec_color = mix( vec3( 0.95, 0.97, 1.0 ), base.rgb, metallic );
 
     float expose = materialExposure( texMeshMaterial );
@@ -320,10 +332,12 @@ void main()
     // engines are at the -Z end of object space), pushed by the beat.
     float aft = smoothstep( -0.22, -0.48, vLocalPos.z );
     vec3  engine = mix( vec3( 0.35, 0.75, 1.0 ), vec3( 1.0, 0.85, 0.55 ), 0.35 );
-    col += engine * aft * ( 0.45 + 0.9 * audioKick + 0.3 * audioSwell );
+    // A model with drives of its own shines there and nowhere else on its stern.
+    col += engine * aft * mix( 1.4 * lamp, 1.0, faux ) * ( 0.45 + 0.9 * audioKick + 0.3 * audioSwell );
+    col += lamps * ( 1.5 + 0.5 * audioSwell );
 
     // Running lights along the hull, blinking slowly out of step.
-    float strip = step( 0.955, fract( vLocalPos.z * 9.0 + vLocalPos.y * 3.0 ) );
+    float strip = step( 0.955, fract( vLocalPos.z * 9.0 + vLocalPos.y * 3.0 ) ) * faux;
     float blink = 0.5 + 0.5 * sin( time * 2.4 + vLocalPos.z * 12.0 );
     col += vec3( 1.0, 0.35, 0.30 ) * strip * blink * 0.8;
 

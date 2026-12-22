@@ -32,82 +32,82 @@
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="32" maxTimeSolo="83" interest="6" file="..\Scene3D\Spaceship.frag" type="scene3d" geom="mesh" model="..\Models\AllianceDreadnought.glb" mood="dark,space" probability="0.4" complexity="5" gpuMs="0.56">
+  <TextureShader minTimeSolo="32" maxTimeSolo="83" interest="6" file="..\Scene3D\Spaceship.frag" type="scene3d" geom="mesh" model="..\Models\MerchanterLanternOfVire.glb" mood="dark,space" probability="0.4" complexity="5" gpuMs="0.56">
     <rig preset="mesh-32-roll"/>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="32" maxTimeSolo="83" interest="6" file="..\Scene3D\Spaceship.frag" type="scene3d" geom="mesh" model="..\Models\AllianceCarrierEurope.glb" mood="dark,space" probability="0.4" complexity="5" gpuMs="0.56">
+  <TextureShader minTimeSolo="32" maxTimeSolo="83" interest="6" file="..\Scene3D\Spaceship.frag" type="scene3d" geom="mesh" model="..\Models\CarrierMeridian.glb" mood="dark,space" probability="0.4" complexity="5" gpuMs="0.56">
     <rig preset="mesh-32-roll"/>
     <expr name="hueP" formula="chromaHue + seed3*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="32" maxTimeSolo="83" interest="6" file="..\Scene3D\Spaceship.frag" type="scene3d" geom="mesh" model="..\Models\SuperlifterHeavyBurden.glb" mood="dark,space" probability="0.35" complexity="5" gpuMs="0.56">
+  <TextureShader minTimeSolo="32" maxTimeSolo="83" interest="6" file="..\Scene3D\Spaceship.frag" type="scene3d" geom="mesh" model="..\Models\OreCarrierGravelRun.glb" mood="dark,space" probability="0.35" complexity="5" gpuMs="0.56">
     <rig preset="mesh-32-roll"/>
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="32" maxTimeSolo="83" interest="6" file="..\Scene3D\Spaceship.frag" type="scene3d" geom="mesh" model="..\Models\MerchanterFinitysEnd.glb" mood="bright,calm,space" probability="0.35" complexity="5" gpuMs="0.56">
+  <TextureShader minTimeSolo="32" maxTimeSolo="83" interest="6" file="..\Scene3D\Spaceship.frag" type="scene3d" geom="mesh" model="..\Models\LinerEveningTide.glb" mood="bright,calm,space" probability="0.35" complexity="5" gpuMs="0.56">
     <rig preset="mesh-32-roll"/>
     <expr name="hueP" formula="chromaHue + seed3*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="32" maxTimeSolo="83" interest="6" file="..\\Scene3D\\Spaceship.frag" type="scene3d" geom="mesh" model="..\\Models\\CommandCitadelStation.glb" mood="space,dark" probability="0.3" complexity="5" gpuMs="0.56">
+  <TextureShader minTimeSolo="32" maxTimeSolo="83" interest="6" file="..\\Scene3D\\Spaceship.frag" type="scene3d" geom="mesh" model="..\\Models\\PusherAnselmo.glb" mood="space,dark" probability="0.3" complexity="5" gpuMs="0.56">
     <rig preset="mesh-32-roll"/>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="32" maxTimeSolo="83" interest="6" file="..\\Scene3D\\Spaceship.frag" type="scene3d" geom="mesh" model="..\\Models\\FuelTankerStarship.glb" mood="space,dark" probability="0.3" complexity="5" gpuMs="0.56">
+  <TextureShader minTimeSolo="32" maxTimeSolo="83" interest="6" file="..\\Scene3D\\Spaceship.frag" type="scene3d" geom="mesh" model="..\\Models\\TankerBlueLedger.glb" mood="space,dark" probability="0.3" complexity="5" gpuMs="0.56">
     <rig preset="mesh-32-roll"/>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="32" maxTimeSolo="83" interest="6" file="..\Scene3D\FortressStation.frag" type="scene3d" geom="mesh" model="..\Models\MilitaryBastion.glb" mood="dark,space" probability="0.4" complexity="1" gpuMs="0.62">
+  <TextureShader minTimeSolo="32" maxTimeSolo="83" interest="6" file="..\Scene3D\FortressStation.frag" type="scene3d" geom="mesh" model="..\Models\CapitalSevenDrums.glb" mood="dark,space" probability="0.4" complexity="1" gpuMs="0.62">
     <rig preset="mesh-32-roll"/>
-    <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
+    <float name="sizeP" minValue="1.55" maxValue="1.55"></float>
     <float name="alarmP" minValue="1.0" maxValue="1.0"></float>
-    <float name="spinP" minValue="0.85" maxValue="0.85"></float>
+    <float name="spinP" minValue="0.6" maxValue="0.6"></float>
     <float name="spinAxisP" minValue="1" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed3*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="32" maxTimeSolo="83" interest="6" file="..\Scene3D\FortressStation.frag" type="scene3d" geom="mesh" model="..\Models\UnionCommandCitadel.glb" mood="dark,space" probability="0.4" complexity="1" gpuMs="0.62">
+  <TextureShader minTimeSolo="32" maxTimeSolo="83" interest="6" file="..\Scene3D\FortressStation.frag" type="scene3d" geom="mesh" model="..\Models\StationTwinCourtland.glb" mood="dark,space" probability="0.4" complexity="1" gpuMs="0.62">
     <rig preset="mesh-32-roll"/>
-    <float name="sizeP" minValue="1.2" maxValue="1.2"></float>
+    <float name="sizeP" minValue="1.65" maxValue="1.65"></float>
     <float name="alarmP" minValue="0.7" maxValue="0.7"></float>
-    <float name="spinP" minValue="0" maxValue="0"></float>
-    <float name="spinAxisP" minValue="0" maxValue="0"></float>
+    <float name="spinP" minValue="0.9" maxValue="0.9"></float>
+    <float name="spinAxisP" minValue="1" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="32" maxTimeSolo="83" interest="6" file="..\Scene3D\FortressStation.frag" type="scene3d" geom="mesh" model="..\Models\BorderPatrolOutpost.glb" mood="dark,space" probability="0.4" complexity="1" gpuMs="0.62">
+  <TextureShader minTimeSolo="32" maxTimeSolo="83" interest="6" file="..\Scene3D\FortressStation.frag" type="scene3d" geom="mesh" model="..\Models\StationOldAnselmo.glb" mood="dark,space" probability="0.4" complexity="1" gpuMs="0.62">
     <rig preset="mesh-32-roll"/>
-    <float name="sizeP" minValue="0.8" maxValue="0.8"></float>
+    <float name="sizeP" minValue="2.1" maxValue="2.1"></float>
     <float name="alarmP" minValue="1.1" maxValue="1.1"></float>
-    <float name="spinP" minValue="0" maxValue="0"></float>
-    <float name="spinAxisP" minValue="0" maxValue="0"></float>
+    <float name="spinP" minValue="0.8" maxValue="0.8"></float>
+    <float name="spinAxisP" minValue="1" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="32" maxTimeSolo="83" interest="6" file="..\Scene3D\FortressStation.frag" type="scene3d" geom="mesh" model="..\Models\DefensePlatformFortress.glb" mood="dark,space" probability="0.4" complexity="1" gpuMs="0.62">
+  <TextureShader minTimeSolo="32" maxTimeSolo="83" interest="6" file="..\Scene3D\FortressStation.frag" type="scene3d" geom="mesh" model="..\Models\DepotAmberCube.glb" mood="dark,space" probability="0.4" complexity="1" gpuMs="0.62">
     <rig preset="mesh-32-roll"/>
-    <float name="sizeP" minValue="1.1" maxValue="1.1"></float>
+    <float name="sizeP" minValue="1.7" maxValue="1.7"></float>
     <float name="alarmP" minValue="1.3" maxValue="1.3"></float>
-    <float name="spinP" minValue="0" maxValue="0"></float>
-    <float name="spinAxisP" minValue="0" maxValue="0"></float>
+    <float name="spinP" minValue="0.4" maxValue="0.4"></float>
+    <float name="spinAxisP" minValue="1" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed3*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="32" maxTimeSolo="83" interest="6" file="..\Scene3D\FortressStation.frag" type="scene3d" geom="mesh" model="..\Models\FortifiedAsteroidOutpost.glb" mood="dark,space" probability="0.4" complexity="1" gpuMs="0.62">
+  <TextureShader minTimeSolo="32" maxTimeSolo="83" interest="6" file="..\Scene3D\FortressStation.frag" type="scene3d" geom="mesh" model="..\Models\RockHoldfast.glb" mood="dark,space" probability="0.4" complexity="1" gpuMs="0.62">
     <rig preset="mesh-32-roll"/>
-    <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
+    <float name="sizeP" minValue="1.8" maxValue="1.8"></float>
     <float name="alarmP" minValue="0.9" maxValue="0.9"></float>
-    <float name="spinP" minValue="0" maxValue="0"></float>
-    <float name="spinAxisP" minValue="0" maxValue="0"></float>
+    <float name="spinP" minValue="0.6" maxValue="0.6"></float>
+    <float name="spinAxisP" minValue="1" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="13" maxTimeSolo="35" interest="4" file="..\Scene3D\Hologram.frag" type="scene3d" geom="mesh" model="..\Models\GsvEmpiricalTruth.glb" mood="dark,space" probability="0.35" complexity="5" gpuMs="0.58">
+  <TextureShader minTimeSolo="13" maxTimeSolo="35" interest="4" file="..\Scene3D\Hologram.frag" type="scene3d" geom="mesh" model="..\Models\MerchanterQuillanRoss.glb" mood="dark,space" probability="0.35" complexity="5" gpuMs="0.58">
     <expr name="rigYaw" formula="0.30*sin(0.500*advance + seed1*6.28)"/>
     <expr name="rigPitch" formula="0.10*sin(0.400*advance + seed2*6.28)"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
@@ -117,7 +117,7 @@
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="13" maxTimeSolo="35" interest="4" file="..\Scene3D\Hologram.frag" type="scene3d" geom="mesh" model="..\Models\GcvJustReadTheInstructions.glb" mood="dark,calm,space" probability="0.35" complexity="5" gpuMs="0.58">
+  <TextureShader minTimeSolo="13" maxTimeSolo="35" interest="4" file="..\Scene3D\Hologram.frag" type="scene3d" geom="mesh" model="..\Models\HaulerBrindleStar.glb" mood="dark,calm,space" probability="0.35" complexity="5" gpuMs="0.58">
     <rig preset="mesh-18"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="0.8" maxValue="0.8"></float>
@@ -126,7 +126,7 @@
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="13" maxTimeSolo="35" interest="4" file="..\Scene3D\Hologram.frag" type="scene3d" geom="mesh" model="..\Models\MsvPassingFancy.glb" mood="dark,calm,space" probability="0.35" complexity="5" gpuMs="0.58">
+  <TextureShader minTimeSolo="13" maxTimeSolo="35" interest="4" file="..\Scene3D\Hologram.frag" type="scene3d" geom="mesh" model="..\Models\TwinHullMarchwarden.glb" mood="dark,calm,space" probability="0.35" complexity="5" gpuMs="0.58">
     <rig preset="mesh-18-yaw3"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="1.0" maxValue="1.0"></float>
@@ -135,7 +135,7 @@
     <expr name="hueP" formula="chromaHue + seed3*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="13" maxTimeSolo="35" interest="4" file="..\Scene3D\Hologram.frag" type="scene3d" geom="mesh" model="..\Models\RouFrankExchangeOfViews.glb" mood="dark,aggressive,space" probability="0.35" complexity="5" gpuMs="0.58">
+  <TextureShader minTimeSolo="13" maxTimeSolo="35" interest="4" file="..\Scene3D\Hologram.frag" type="scene3d" geom="mesh" model="..\Models\CarrierVantage.glb" mood="dark,aggressive,space" probability="0.35" complexity="5" gpuMs="0.58">
     <rig preset="mesh-18-yaw2"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="1.3" maxValue="1.3"></float>
@@ -144,7 +144,7 @@
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="13" maxTimeSolo="35" interest="4" file="..\\Scene3D\\Hologram.frag" type="scene3d" geom="mesh" model="..\\Models\\CommandCruiser.glb" mood="dark,psychedelic" probability="0.3" complexity="5" gpuMs="0.58">
+  <TextureShader minTimeSolo="13" maxTimeSolo="35" interest="4" file="..\\Scene3D\\Hologram.frag" type="scene3d" geom="mesh" model="..\\Models\\OreCarrierBlackSeam.glb" mood="dark,psychedelic" probability="0.3" complexity="5" gpuMs="0.58">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="1.0" maxValue="1.0"></float>
@@ -153,7 +153,7 @@
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="13" maxTimeSolo="35" interest="4" file="..\\Scene3D\\Hologram.frag" type="scene3d" geom="mesh" model="..\\Models\\WarpGateConstructor.glb" mood="dark,psychedelic" probability="0.3" complexity="5" gpuMs="0.58">
+  <TextureShader minTimeSolo="13" maxTimeSolo="35" interest="4" file="..\\Scene3D\\Hologram.frag" type="scene3d" geom="mesh" model="..\\Models\\LinerCasselmoor.glb" mood="dark,psychedelic" probability="0.3" complexity="5" gpuMs="0.58">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="1.8" maxValue="1.8"></float>
@@ -459,7 +459,7 @@
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="25" maxTimeSolo="67" interest="5" file="..\Scene3D\ShipShadowPlay.frag" type="scene3d" geom="mesh" model="..\Models\GcvQuietDignity.glb" instances="3" mood="dark,calm,dreamy" probability="0.45" complexity="5" gpuMs="0.51">
+  <TextureShader minTimeSolo="25" maxTimeSolo="67" interest="5" file="..\Scene3D\ShipShadowPlay.frag" type="scene3d" geom="mesh" model="..\Models\MerchanterQuillanRoss.glb" instances="3" mood="dark,calm,dreamy" probability="0.45" complexity="5" gpuMs="0.51">
     <rig preset="mesh-14"/>
     <float name="sizeP" minValue="0.9" maxValue="1.1"></float>
     <float name="swingP" minValue="0" maxValue="1"></float>
@@ -1304,9 +1304,9 @@
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="9" file="..\Scene3D\ShipFlyby.frag" type="scene3d" geom="mesh" model="..\Models\AllianceDreadnought.glb" mood="dark,aggressive,space" probability="0.4" complexity="5" gpuMs="0.54">
+  <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="9" file="..\Scene3D\ShipFlyby.frag" type="scene3d" geom="mesh" model="..\Models\MerchanterAdeleMarrow.glb" mood="dark,aggressive,space" probability="0.4" complexity="5" gpuMs="0.54">
     <rig preset="mesh-18"/>
-    <float name="sizeP" minValue="1.30" maxValue="1.30"></float>
+    <float name="sizeP" minValue="1.35" maxValue="1.35"></float>
     <float name="travelP" minValue="1.0" maxValue="1.0"></float>
     <float name="approachP" minValue="1.0" maxValue="1.0"></float>
     <float name="bankP" minValue="1.0" maxValue="1.0"></float>
@@ -1315,9 +1315,9 @@
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="9" file="..\Scene3D\ShipFlyby.frag" type="scene3d" geom="mesh" model="..\Models\UnionDestroyer.glb" mood="dark,aggressive,space" probability="0.4" complexity="5" gpuMs="0.54">
+  <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="9" file="..\Scene3D\ShipFlyby.frag" type="scene3d" geom="mesh" model="..\Models\CarrierVantage.glb" mood="dark,aggressive,space" probability="0.4" complexity="5" gpuMs="0.54">
     <rig preset="mesh-18-yaw3"/>
-    <float name="sizeP" minValue="1.15" maxValue="1.15"></float>
+    <float name="sizeP" minValue="1.40" maxValue="1.40"></float>
     <float name="travelP" minValue="1.0" maxValue="1.0"></float>
     <float name="approachP" minValue="1.0" maxValue="1.0"></float>
     <float name="bankP" minValue="1.3" maxValue="1.3"></float>
@@ -1326,9 +1326,9 @@
     <expr name="hueP" formula="chromaHue + seed3*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="9" file="..\Scene3D\ShipFlyby.frag" type="scene3d" geom="mesh" model="..\Models\RouZenith.glb" mood="dark,space" probability="0.35" complexity="5" gpuMs="0.54">
+  <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="9" file="..\Scene3D\ShipFlyby.frag" type="scene3d" geom="mesh" model="..\Models\MerchanterSaintElian.glb" mood="dark,space" probability="0.35" complexity="5" gpuMs="0.54">
     <rig preset="mesh-18-yaw2"/>
-    <float name="sizeP" minValue="1.20" maxValue="1.20"></float>
+    <float name="sizeP" minValue="1.35" maxValue="1.35"></float>
     <float name="travelP" minValue="1.0" maxValue="1.0"></float>
     <float name="approachP" minValue="1.0" maxValue="1.0"></float>
     <float name="bankP" minValue="0.9" maxValue="0.9"></float>
@@ -1337,9 +1337,9 @@
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="9" file="..\Scene3D\ShipFlyby.frag" type="scene3d" geom="mesh" model="..\Models\UnionCruiserNorway.glb" mood="dark,aggressive,space" probability="0.35" complexity="5" gpuMs="0.54">
+  <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="9" file="..\Scene3D\ShipFlyby.frag" type="scene3d" geom="mesh" model="..\Models\TankerMerrinDeep.glb" mood="dark,aggressive,space" probability="0.35" complexity="5" gpuMs="0.54">
     <rig preset="mesh-18"/>
-    <float name="sizeP" minValue="1.20" maxValue="1.20"></float>
+    <float name="sizeP" minValue="1.30" maxValue="1.30"></float>
     <float name="travelP" minValue="1.0" maxValue="1.0"></float>
     <float name="approachP" minValue="1.0" maxValue="1.0"></float>
     <float name="bankP" minValue="0.9" maxValue="0.9"></float>
@@ -1348,9 +1348,9 @@
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="9" file="..\\Scene3D\\ShipFlyby.frag" type="scene3d" geom="mesh" model="..\\Models\\AsteroidTugboat.glb" mood="space,dark" probability="0.3" complexity="5" gpuMs="0.54">
+  <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="9" file="..\\Scene3D\\ShipFlyby.frag" type="scene3d" geom="mesh" model="..\\Models\\MarginerThreadbare.glb" mood="space,dark" probability="0.3" complexity="5" gpuMs="0.54">
     <rig preset="mesh-15"/>
-    <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
+    <float name="sizeP" minValue="0.95" maxValue="0.95"></float>
     <float name="travelP" minValue="0.9" maxValue="0.9"></float>
     <float name="approachP" minValue="1.0" maxValue="1.0"></float>
     <float name="bankP" minValue="1.0" maxValue="1.0"></float>
@@ -1359,9 +1359,9 @@
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="9" file="..\\Scene3D\\ShipFlyby.frag" type="scene3d" geom="mesh" model="..\\Models\\StealthCorvette.glb" mood="space,dark" probability="0.3" complexity="5" gpuMs="0.54">
+  <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="9" file="..\\Scene3D\\ShipFlyby.frag" type="scene3d" geom="mesh" model="..\\Models\\MerchanterHarrowmere.glb" mood="space,dark" probability="0.3" complexity="5" gpuMs="0.54">
     <rig preset="mesh-15"/>
-    <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
+    <float name="sizeP" minValue="1.35" maxValue="1.35"></float>
     <float name="travelP" minValue="0.9" maxValue="0.9"></float>
     <float name="approachP" minValue="1.0" maxValue="1.0"></float>
     <float name="bankP" minValue="1.0" maxValue="1.0"></float>
@@ -1386,7 +1386,7 @@
     <float name="tintP" minValue="1.3" maxValue="1.3"></float>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="20" maxTimeSolo="54" interest="5" file="..\\Scene3D\\Aperture.frag" type="scene3d" geom="mesh" model="..\\Models\\WheelStationPell.glb" mood="dark,psychedelic" probability="0.35" complexity="1" gpuMs="0.56">
+  <TextureShader minTimeSolo="20" maxTimeSolo="54" interest="5" file="..\\Scene3D\\Aperture.frag" type="scene3d" geom="mesh" model="..\\Models\\StationOrielGate.glb" mood="dark,psychedelic" probability="0.35" complexity="1" gpuMs="0.56">
     <rig preset="mesh-16"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="1.6" maxValue="1.6"></float>
@@ -1570,7 +1570,7 @@
     <float name="tintP" minValue="0.0" maxValue="0.0"></float>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="20" maxTimeSolo="54" interest="5" file="..\\Scene3D\\Assembly.frag" type="scene3d" geom="mesh" model="..\\Models\\AllianceDreadnought.glb" mood="dark,aggressive" probability="0.32" complexity="7" gpuMs="0.57">
+  <TextureShader minTimeSolo="20" maxTimeSolo="54" interest="5" file="..\\Scene3D\\Assembly.frag" type="scene3d" geom="mesh" model="..\\Models\\HaulerOxbowNine.glb" mood="dark,aggressive" probability="0.32" complexity="7" gpuMs="0.57">
     <rig preset="mesh-14"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="chunkP" minValue="24" maxValue="24"></float>
@@ -1578,7 +1578,7 @@
     <float name="tintP" minValue="3.2" maxValue="3.2"></float>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="20" maxTimeSolo="54" interest="5" file="..\\Scene3D\\Assembly.frag" type="scene3d" geom="mesh" model="..\\Models\\WheelStationPell.glb" mood="dark,aggressive" probability="0.32" complexity="7" gpuMs="0.57">
+  <TextureShader minTimeSolo="20" maxTimeSolo="54" interest="5" file="..\\Scene3D\\Assembly.frag" type="scene3d" geom="mesh" model="..\\Models\\StationTwinAnnesley.glb" mood="dark,aggressive" probability="0.32" complexity="7" gpuMs="0.57">
     <rig preset="mesh-14"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="chunkP" minValue="20" maxValue="20"></float>
@@ -1610,7 +1610,7 @@
     <float name="tintP" minValue="1.26" maxValue="1.26"></float>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="32" maxTimeSolo="83" interest="6" file="..\\Scene3D\\Fleet.frag" type="scene3d" geom="mesh" model="..\\Models\\FastCourierVessel.glb" instances="55" mood="space,dark" probability="0.32" complexity="5" gpuMs="1.29">
+  <TextureShader minTimeSolo="32" maxTimeSolo="83" interest="6" file="..\\Scene3D\\Fleet.frag" type="scene3d" geom="mesh" model="..\\Models\\ConvoyTramp.glb" instances="55" mood="space,dark" probability="0.32" complexity="5" gpuMs="1.29">
     <rig preset="mesh-14"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="formP" minValue="0" maxValue="0"></float>
@@ -1618,7 +1618,7 @@
     <float name="tintP" minValue="0.0" maxValue="0.0"></float>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="32" maxTimeSolo="83" interest="6" file="..\\Scene3D\\Fleet.frag" type="scene3d" geom="mesh" model="..\\Models\\SystemShuttleCutter.glb" instances="70" mood="space,dark" probability="0.32" complexity="5" gpuMs="1.29">
+  <TextureShader minTimeSolo="32" maxTimeSolo="83" interest="6" file="..\\Scene3D\\Fleet.frag" type="scene3d" geom="mesh" model="..\\Models\\ConvoyBrewer.glb" instances="70" mood="space,dark" probability="0.32" complexity="5" gpuMs="1.29">
     <rig preset="mesh-14"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="formP" minValue="2" maxValue="2"></float>
@@ -1626,7 +1626,7 @@
     <float name="tintP" minValue="4.6" maxValue="4.6"></float>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="32" maxTimeSolo="83" interest="6" file="..\\Scene3D\\Fleet.frag" type="scene3d" geom="mesh" model="..\\Models\\JumpDriveTug.glb" instances="48" mood="space,dark" probability="0.32" complexity="5" gpuMs="1.29">
+  <TextureShader minTimeSolo="32" maxTimeSolo="83" interest="6" file="..\\Scene3D\\Fleet.frag" type="scene3d" geom="mesh" model="..\\Models\\ConvoyDrover.glb" instances="48" mood="space,dark" probability="0.32" complexity="5" gpuMs="1.29">
     <rig preset="mesh-14"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="formP" minValue="1" maxValue="1"></float>
@@ -1634,7 +1634,7 @@
     <float name="tintP" minValue="3.6" maxValue="3.6"></float>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="32" maxTimeSolo="83" interest="6" file="..\\Scene3D\\Fleet.frag" type="scene3d" geom="mesh" model="..\\Models\\EinsitzigerAbfangjaeger.glb" instances="48" mood="space,dark" probability="0.3" complexity="5" gpuMs="1.29">
+  <TextureShader minTimeSolo="32" maxTimeSolo="83" interest="6" file="..\\Scene3D\\Fleet.frag" type="scene3d" geom="mesh" model="..\\Models\\ConvoyCooper.glb" instances="48" mood="space,dark" probability="0.3" complexity="5" gpuMs="1.29">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="formP" minValue="0" maxValue="0"></float>
@@ -1642,7 +1642,7 @@
     <float name="tintP" minValue="0.00" maxValue="0.00"></float>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="32" maxTimeSolo="83" interest="6" file="..\\Scene3D\\Fleet.frag" type="scene3d" geom="mesh" model="..\\Models\\SchwererBegleitjaeger.glb" instances="60" mood="space,dark" probability="0.3" complexity="5" gpuMs="1.29">
+  <TextureShader minTimeSolo="32" maxTimeSolo="83" interest="6" file="..\\Scene3D\\Fleet.frag" type="scene3d" geom="mesh" model="..\\Models\\ConvoyTramp.glb" instances="60" mood="space,dark" probability="0.3" complexity="5" gpuMs="1.29">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="formP" minValue="2" maxValue="2"></float>
@@ -1650,7 +1650,7 @@
     <float name="tintP" minValue="2.50" maxValue="2.50"></float>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="32" maxTimeSolo="83" interest="6" file="..\\Scene3D\\Fleet.frag" type="scene3d" geom="mesh" model="..\\Models\\StaffelfuehrerFluggeraet.glb" instances="84" mood="space,dark" probability="0.3" complexity="5" gpuMs="1.29">
+  <TextureShader minTimeSolo="32" maxTimeSolo="83" interest="6" file="..\\Scene3D\\Fleet.frag" type="scene3d" geom="mesh" model="..\\Models\\ConvoyBrewer.glb" instances="84" mood="space,dark" probability="0.3" complexity="5" gpuMs="1.29">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="formP" minValue="1" maxValue="1"></float>

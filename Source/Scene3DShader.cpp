@@ -876,6 +876,10 @@ void Scene3DShader::buildGeometry()
                 glTexParameteri( GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, GL_LINEAR );
                 glTexParameteri( GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_S, GL_REPEAT );
                 glTexParameteri( GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_REPEAT );
+                // Hulls run a kilometre away from the camera: without this their window rows blur into a grey band.
+                // (EXT_texture_filter_anisotropic, on every desktop GPU of the last twenty years.)
+                constexpr GLenum kMaxAnisotropy = 0x84FE; // GL_TEXTURE_MAX_ANISOTROPY
+                glTexParameterf( GL_TEXTURE_2D_ARRAY, kMaxAnisotropy, 8.f );
                 glGenerateMipmap( GL_TEXTURE_2D_ARRAY );
                 glBindTexture( GL_TEXTURE_2D_ARRAY, 0 );
                 layers = asset.materialLayers;

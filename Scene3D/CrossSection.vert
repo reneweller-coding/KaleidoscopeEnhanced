@@ -78,7 +78,7 @@ void main()
         float fit = 32.0 / 78.0 / max( length( meshExtent ), 1e-5 );
         world = rot * ( ( p - meshCenter ) * ( 78.0 * sz * fit ) );
         world.z += 74.0;
-        n = normalize( rot * attrB.xyz );
+        n = rot * attrB.xyz; // not normalised: its length is the shade (MeshImport.cpp)
         vUV = vec2( attrA.w, attrB.w );
         vBg = 0.0;
     }

@@ -22,6 +22,7 @@
 // VAO/shader contract without a parallel rendering path:
 //   attrA.xyz = object-space position, attrA.w = U
 //   attrB.xyz = object-space normal,   attrB.w = V
+//               (its length is 1, or the vertex's shade 0.02..1 if a .glb has COLOR_0)
 // Non-indexed GL_TRIANGLES, matching every existing geom kind (no EBO exists
 // anywhere in Scene3DShader) -- any indexed source mesh is expanded to a flat
 // triangle list on load.
@@ -30,10 +31,11 @@
 // first primitive/shape with a material wins. Its textures are packed into
 // up to 2 RGBA8 layers of one GL_TEXTURE_2D_ARRAY --
 //   layer 0 = base color (RGB) + opacity (A)
-//   layer 1 = metallic-roughness, glTF channel convention (R unused, G =
-//             roughness, B = metallic) -- present only if the source had a
-//             metallic-roughness (glTF) or separate roughness/metallic (OBJ)
-//             map.
+//   layer 1 = metallic-roughness, glTF channel convention (G =
+//             roughness, B = metallic); R = the texel's own light, from the
+//             emissive map, A = 0 if there is one, 1 if not -- present only
+//             if the source had a metallic-roughness or emissive (glTF) or
+//             separate roughness/metallic (OBJ) map.
 // -- one texture unit per mesh scene instead of one per map, which is what
 // makes this affordable on hardware with only the GL-spec-minimum 16 texture
 // image units.

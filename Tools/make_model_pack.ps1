@@ -49,6 +49,14 @@ New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 # group by the shader family each model appears under.
 $cat = Get-Content (Join-Path $root "Presets\Komplett.xml") -Raw
 $themeOf = @{}
+# The craft of Tools/shipyard say themselves what they are: a scene of another family (Hologram, Condensation) may
+# show one first, and the first scene would decide.
+$stationNames = '^(Station|Capital|Spindle|Refinery|Shipyard|Depot|Relay|Rock|Farm)'
+$craft = Get-Content (Join-Path $root "Tools\shipyard\yard.tsv") -Encoding UTF8 |
+    Where-Object { $_ -and $_ -notmatch '^#' } | ForEach-Object { ($_ -split "`t")[0] }
+foreach ($c in $craft) {
+    if ($cat -match "Models\\+$c\.glb") { $themeOf[$c] = if ($c -cmatch $stationNames) { 'stations' } else { 'ships' } }
+}
 foreach ($m in [regex]::Matches($cat, '<TextureShader[^>]*?Scene3D\\+(?<fam>\w+)\.frag[^>]*?>')) {
     $fam = $m.Groups['fam'].Value
     $theme = switch -Regex ($fam) {
