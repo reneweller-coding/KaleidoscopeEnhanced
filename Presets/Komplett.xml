@@ -10034,6 +10034,670 @@
     <float name="tintP" minValue="3" maxValue="3.4"></float>
     <float name="wetP" minValue="0.9" maxValue="1"></float>
   </TextureShader>
+  <TextureShader file="..\Scene3D\GateWindow.frag" type="scene3d" geom="mesh" model="..\Models\GateTheNarrows.glb" model2="..\Models\MerchanterAdeleMarrow.glb" instances="3" mood="dreamy,psychedelic,space" probability="0.4" complexity="8" gpuMs="0.61">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="kindP" minValue="1" maxValue="1"></float>
+    <float name="sizeP" minValue="0.9" maxValue="1"></float>
+    <float name="tintP" minValue="3.45" maxValue="3.95"></float>
+    <float name="hueP" minValue="2.1" maxValue="4.1"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\GateWindow.frag" type="scene3d" geom="mesh" model="..\Models\GateOldPassage.glb" model2="..\Models\HaulerOxbowNine.glb" instances="3" mood="dreamy,energetic,space" probability="0.4" complexity="8" gpuMs="0.61">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="kindP" minValue="0" maxValue="0"></float>
+    <float name="sizeP" minValue="0.9" maxValue="1"></float>
+    <float name="tintP" minValue="0.05" maxValue="0.55"></float>
+    <float name="hueP" minValue="2.1" maxValue="4.1"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\GateWindow.frag" type="scene3d" geom="mesh" model="..\Models\GateTheNarrows.glb" model2="..\Models\LinerEveningTide.glb" instances="3" mood="calm,dreamy,space" probability="0.4" complexity="8" gpuMs="0.61">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="kindP" minValue="2" maxValue="2"></float>
+    <float name="sizeP" minValue="0.9" maxValue="1"></float>
+    <float name="tintP" minValue="4.65" maxValue="5.15"></float>
+    <float name="hueP" minValue="2.1" maxValue="4.1"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\GateWindow.frag" type="scene3d" geom="mesh" model="..\Models\GateOldPassage.glb" model2="..\Models\CarrierVantage.glb" instances="3" mood="dark,dreamy,space" probability="0.4" complexity="8" gpuMs="0.61">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="kindP" minValue="2" maxValue="2"></float>
+    <float name="sizeP" minValue="0.9" maxValue="1"></float>
+    <float name="tintP" minValue="5.15" maxValue="5.65"></float>
+    <float name="hueP" minValue="2.1" maxValue="4.1"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\GateWindow.frag" type="scene3d" geom="mesh" model="..\Models\GateOldPassage.glb" model2="..\Models\SurveyAsterMayne.glb" instances="3" mood="calm,psychedelic,space" probability="0.4" complexity="8" gpuMs="0.61">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="kindP" minValue="1" maxValue="1"></float>
+    <float name="sizeP" minValue="0.9" maxValue="1"></float>
+    <float name="tintP" minValue="2.45" maxValue="2.95"></float>
+    <float name="hueP" minValue="2.1" maxValue="4.1"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\MedusaShoal.frag" type="scene3d" geom="mesh" model="..\Models\MedusaPaleDrifter.glb" model2="..\Models\SurveyQuietReach.glb" instances="26" mood="calm,dreamy,psychedelic,space" probability="0.4" complexity="3" gpuMs="0.75">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="3.35" maxValue="3.85"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\MedusaShoal.frag" type="scene3d" geom="mesh" model="..\Models\MedusaEmberBell.glb" model2="..\Models\SurveyAsterMayne.glb" instances="26" mood="calm,dreamy,psychedelic,space" probability="0.4" complexity="3" gpuMs="0.75">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="4.15" maxValue="4.65"></float>
+    <expr name="hueP" formula="chromaHue + seed2*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\MedusaShoal.frag" type="scene3d" geom="mesh" model="..\Models\MedusaPaleDrifter.glb" model2="..\Models\SurveyFartherShore.glb" instances="26" mood="calm,dreamy,psychedelic,space" probability="0.4" complexity="3" gpuMs="0.75">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="2.55" maxValue="3.05"></float>
+    <expr name="hueP" formula="chromaHue + seed3*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\MedusaShoal.frag" type="scene3d" geom="mesh" model="..\Models\MedusaEmberBell.glb" model2="..\Models\MarginerOddPenny.glb" instances="26" mood="calm,dreamy,psychedelic,space" probability="0.4" complexity="3" gpuMs="0.75">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="0.15" maxValue="0.65"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\MedusaShoal.frag" type="scene3d" geom="mesh" model="..\Models\MedusaEmberBell.glb" model2="..\Models\SurveyQuietReach.glb" instances="26" mood="calm,dreamy,psychedelic,space" probability="0.4" complexity="3" gpuMs="0.75">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="5.15" maxValue="5.65"></float>
+    <expr name="hueP" formula="chromaHue + seed2*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\RelicSphere.frag" type="scene3d" geom="mesh" model="..\Models\RelicSilentHouse.glb" model2="..\Models\SurveyQuietReach.glb" mood="dark,dreamy,psychedelic,space" probability="0.4" complexity="5" gpuMs="0.47">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="3.55" maxValue="4.05"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\RelicSphere.frag" type="scene3d" geom="mesh" model="..\Models\RelicGreenAnswer.glb" model2="..\Models\SurveyAsterMayne.glb" mood="dark,dreamy,psychedelic,space" probability="0.4" complexity="5" gpuMs="0.47">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="0.15" maxValue="0.65"></float>
+    <expr name="hueP" formula="chromaHue + seed2*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\RelicSphere.frag" type="scene3d" geom="mesh" model="..\Models\RelicSilentHouse.glb" model2="..\Models\MarginerThreadbare.glb" mood="dark,dreamy,psychedelic,space" probability="0.4" complexity="5" gpuMs="0.47">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="tintP" minValue="4.35" maxValue="4.85"></float>
+    <expr name="hueP" formula="chromaHue + seed3*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\RelicSphere.frag" type="scene3d" geom="mesh" model="..\Models\RelicGreenAnswer.glb" model2="..\Models\SurveyFartherShore.glb" mood="dark,dreamy,psychedelic,space" probability="0.4" complexity="5" gpuMs="0.47">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="2.35" maxValue="2.85"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\RelicSphere.frag" type="scene3d" geom="mesh" model="..\Models\RelicGreenAnswer.glb" model2="..\Models\MarginerLittleWren.glb" mood="dark,dreamy,psychedelic,space" probability="0.4" complexity="5" gpuMs="0.47">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="tintP" minValue="5.25" maxValue="5.75"></float>
+    <expr name="hueP" formula="chromaHue + seed2*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\LanternFestival.frag" type="scene3d" geom="mesh" model="..\Models\FestivalLanterns.glb" model2="..\Models\StationHalloran.glb" instances="40" mood="bright,calm,dreamy,space" probability="0.4" complexity="10" gpuMs="1.00">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="kindP" minValue="0" maxValue="0"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\LanternFestival.frag" type="scene3d" geom="mesh" model="..\Models\FestivalLanterns.glb" model2="..\Models\StationTwinAnnesley.glb" instances="40" mood="bright,calm,dreamy,space" probability="0.4" complexity="10" gpuMs="1.00">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="kindP" minValue="2" maxValue="2"></float>
+    <expr name="hueP" formula="chromaHue + seed2*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\LanternFestival.frag" type="scene3d" geom="mesh" model="..\Models\FestivalLanterns.glb" model2="..\Models\StationOrielGate.glb" instances="40" mood="bright,calm,dreamy,space" probability="0.4" complexity="10" gpuMs="1.00">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="kindP" minValue="1" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed3*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\LanternFestival.frag" type="scene3d" geom="mesh" model="..\Models\FestivalLanterns.glb" model2="..\Models\StationFarTessaly.glb" instances="40" mood="bright,calm,dreamy,space" probability="0.4" complexity="10" gpuMs="1.00">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="kindP" minValue="1" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\GoldenMirror.frag" type="scene3d" geom="mesh" model="..\Models\TelescopeLongEye.glb" model2="..\Models\MarginerLittleWren.glb" mood="bright,calm,space" probability="0.4" complexity="4" gpuMs="0.70">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="3.45" maxValue="3.95"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\GoldenMirror.frag" type="scene3d" geom="mesh" model="..\Models\TelescopeLongEye.glb" model2="..\Models\MarginerThreadbare.glb" mood="bright,calm,space" probability="0.4" complexity="4" gpuMs="0.70">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="-0.05" maxValue="0.45"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\GoldenMirror.frag" type="scene3d" geom="mesh" model="..\Models\TelescopeLongEye.glb" model2="..\Models\MarginerOddPenny.glb" mood="bright,calm,space" probability="0.4" complexity="4" gpuMs="0.70">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="tintP" minValue="4.45" maxValue="4.95"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\GoldenMirror.frag" type="scene3d" geom="mesh" model="..\Models\TelescopeLongEye.glb" model2="..\Models\ShuttleKittiwake.glb" mood="bright,calm,space" probability="0.4" complexity="4" gpuMs="0.70">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="5.25" maxValue="5.75"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\GoldenMirror.frag" type="scene3d" geom="mesh" model="..\Models\TelescopeLongEye.glb" model2="..\Models\SurveyQuietReach.glb" mood="bright,calm,space" probability="0.4" complexity="4" gpuMs="0.70">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="tintP" minValue="2.65" maxValue="3.15"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\NavigationLight.frag" type="scene3d" geom="mesh" model="..\Models\BeaconThreeLanes.glb" model2="..\Models\MerchanterSaintElian.glb" instances="9" mood="calm,dark,space" probability="0.4" complexity="7" gpuMs="0.63">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="3.35" maxValue="3.85"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\NavigationLight.frag" type="scene3d" geom="mesh" model="..\Models\BeaconLastLight.glb" model2="..\Models\TankerColdHarbour.glb" instances="9" mood="dark,dreamy,space" probability="0.4" complexity="7" gpuMs="0.63">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="0.05" maxValue="0.55"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\NavigationLight.frag" type="scene3d" geom="mesh" model="..\Models\BeaconThreeLanes.glb" model2="..\Models\HaulerTamsinGray.glb" instances="9" mood="calm,dark,space" probability="0.4" complexity="7" gpuMs="0.63">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="tintP" minValue="4.55" maxValue="5.05"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\NavigationLight.frag" type="scene3d" geom="mesh" model="..\Models\BeaconLastLight.glb" model2="..\Models\PusherAnselmo.glb" instances="9" mood="dark,dreamy,space" probability="0.4" complexity="7" gpuMs="0.63">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="5.35" maxValue="5.85"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\NavigationLight.frag" type="scene3d" geom="mesh" model="..\Models\BeaconLastLight.glb" model2="..\Models\MerchanterQuillanRoss.glb" instances="9" mood="calm,dark,space" probability="0.4" complexity="7" gpuMs="0.63">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="tintP" minValue="2.55" maxValue="3.05"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\AuroraCrossing.frag" type="scene3d" geom="mesh" model="..\Models\MerchanterLongPatience.glb" mood="calm,dreamy,psychedelic,space" probability="0.4" complexity="7" gpuMs="0.57">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="-0.25" maxValue="0.25"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\AuroraCrossing.frag" type="scene3d" geom="mesh" model="..\Models\LinerCasselmoor.glb" mood="calm,dreamy,psychedelic,space" probability="0.4" complexity="7" gpuMs="0.57">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="0.95" maxValue="1.45"></float>
+    <expr name="hueP" formula="chromaHue + seed2*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\AuroraCrossing.frag" type="scene3d" geom="mesh" model="..\Models\SurveyFartherShore.glb" mood="calm,dreamy,psychedelic,space" probability="0.4" complexity="7" gpuMs="0.57">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="tintP" minValue="-1.25" maxValue="-0.75"></float>
+    <expr name="hueP" formula="chromaHue + seed3*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\AuroraCrossing.frag" type="scene3d" geom="mesh" model="..\Models\HaulerNorthwardLine.glb" mood="calm,dreamy,psychedelic,space" probability="0.4" complexity="7" gpuMs="0.57">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="1.95" maxValue="2.45"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\AuroraCrossing.frag" type="scene3d" geom="mesh" model="..\Models\CarrierMeridian.glb" mood="calm,dreamy,psychedelic,space" probability="0.4" complexity="7" gpuMs="0.57">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="-0.65" maxValue="-0.15"></float>
+    <expr name="hueP" formula="chromaHue + seed2*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\StarRailway.frag" type="scene3d" geom="mesh" model="..\Models\NightLineTrack.glb" model2="..\Models\NightLineTrain.glb" instances="34" mood="dreamy,energetic,space" probability="0.4" complexity="7" gpuMs="0.69">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="kindP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="4.15" maxValue="4.65"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\StarRailway.frag" type="scene3d" geom="mesh" model="..\Models\NightLineTrack.glb" model2="..\Models\NightLineTrain.glb" instances="34" mood="energetic,space" probability="0.4" complexity="7" gpuMs="0.69">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="kindP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="3.35" maxValue="3.85"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\StarRailway.frag" type="scene3d" geom="mesh" model="..\Models\NightLineTrack.glb" model2="..\Models\NightLineTrain.glb" instances="34" mood="calm,dreamy,space" probability="0.4" complexity="7" gpuMs="0.69">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="kindP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="0.05" maxValue="0.55"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\StarRailway.frag" type="scene3d" geom="mesh" model="..\Models\NightLineTrack.glb" model2="..\Models\NightLineTrain.glb" instances="34" mood="calm,dreamy,space" probability="0.4" complexity="7" gpuMs="0.69">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="kindP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="5.25" maxValue="5.75"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\StarRailway.frag" type="scene3d" geom="mesh" model="..\Models\NightLineTrack.glb" model2="..\Models\NightLineTrain.glb" instances="34" mood="dreamy,energetic,space" probability="0.4" complexity="7" gpuMs="0.69">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="kindP" minValue="2" maxValue="2"></float>
+    <float name="tintP" minValue="2.45" maxValue="2.95"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\CometTree.frag" type="scene3d" geom="mesh" model="..\Models\CometTreeOldRoot.glb" model2="..\Models\ShuttlePetrel.glb" mood="calm,dreamy,space" probability="0.4" complexity="6" gpuMs="0.56">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="3.45" maxValue="3.95"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\CometTree.frag" type="scene3d" geom="mesh" model="..\Models\CometTreeWinterCrown.glb" model2="..\Models\ShuttleMudlark.glb" mood="calm,dreamy,space" probability="0.4" complexity="6" gpuMs="0.56">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="4.55" maxValue="5.05"></float>
+    <expr name="hueP" formula="chromaHue + seed2*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\CometTree.frag" type="scene3d" geom="mesh" model="..\Models\CometTreeOldRoot.glb" model2="..\Models\ShuttleRainwater.glb" mood="calm,dreamy,space" probability="0.4" complexity="6" gpuMs="0.56">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="0.05" maxValue="0.55"></float>
+    <expr name="hueP" formula="chromaHue + seed3*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\CometTree.frag" type="scene3d" geom="mesh" model="..\Models\CometTreeWinterCrown.glb" model2="..\Models\ShuttleGannet.glb" mood="calm,dreamy,space" probability="0.4" complexity="6" gpuMs="0.56">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="5.15" maxValue="5.65"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\CometTree.frag" type="scene3d" geom="mesh" model="..\Models\CometTreeOldRoot.glb" model2="..\Models\ShuttleKittiwake.glb" mood="calm,dreamy,space" probability="0.4" complexity="6" gpuMs="0.56">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="2.45" maxValue="2.95"></float>
+    <expr name="hueP" formula="chromaHue + seed2*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\CometTree.frag" type="scene3d" geom="mesh" model="..\Models\CometTreeWinterCrown.glb" model2="..\Models\ShuttlePetrel.glb" mood="calm,dreamy,space" probability="0.4" complexity="6" gpuMs="0.56">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="3.65" maxValue="4.15"></float>
+    <expr name="hueP" formula="chromaHue + seed3*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\TerrariumDrift.frag" type="scene3d" geom="mesh" model="..\Models\GlassGardens.glb" instances="8" mood="calm,bright,dreamy,space" probability="0.4" complexity="5" gpuMs="1.05">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="firstP" minValue="2" maxValue="2"></float>
+    <float name="kindP" minValue="2" maxValue="2"></float>
+    <float name="tintP" minValue="3.75" maxValue="4.25"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\TerrariumDrift.frag" type="scene3d" geom="mesh" model="..\Models\GlassGardens.glb" instances="8" mood="calm,bright,dreamy,space" probability="0.4" complexity="5" gpuMs="1.05">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="firstP" minValue="4" maxValue="4"></float>
+    <float name="kindP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="3.15" maxValue="3.65"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\TerrariumDrift.frag" type="scene3d" geom="mesh" model="..\Models\GlassGardens.glb" instances="8" mood="calm,bright,dreamy,space" probability="0.4" complexity="5" gpuMs="1.05">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="firstP" minValue="3" maxValue="3"></float>
+    <float name="kindP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="-0.05" maxValue="0.45"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\TerrariumDrift.frag" type="scene3d" geom="mesh" model="..\Models\GlassGardens.glb" instances="8" mood="calm,bright,dreamy,space" probability="0.4" complexity="5" gpuMs="1.05">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="firstP" minValue="6" maxValue="6"></float>
+    <float name="kindP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="5.15" maxValue="5.65"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\TerrariumDrift.frag" type="scene3d" geom="mesh" model="..\Models\GlassGardens.glb" instances="8" mood="calm,bright,dreamy,space" probability="0.4" complexity="5" gpuMs="1.05">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="firstP" minValue="0" maxValue="0"></float>
+    <float name="kindP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="2.55" maxValue="3.05"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\TerrariumDrift.frag" type="scene3d" geom="mesh" model="..\Models\GlassGardens.glb" instances="8" mood="calm,bright,dreamy,space" probability="0.4" complexity="5" gpuMs="1.05">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="firstP" minValue="5" maxValue="5"></float>
+    <float name="kindP" minValue="2" maxValue="2"></float>
+    <float name="tintP" minValue="4.45" maxValue="4.95"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\NebulaTrawlers.frag" type="scene3d" geom="mesh" model="..\Models\TrawlerPatientHand.glb" instances="5" mood="calm,dreamy,space" probability="0.4" complexity="2" gpuMs="0.69">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="3.35" maxValue="3.85"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\NebulaTrawlers.frag" type="scene3d" geom="mesh" model="..\Models\TrawlerNettaVoss.glb" instances="5" mood="calm,dreamy,space" probability="0.4" complexity="2" gpuMs="0.69">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="4.55" maxValue="5.05"></float>
+    <expr name="hueP" formula="chromaHue + seed2*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\NebulaTrawlers.frag" type="scene3d" geom="mesh" model="..\Models\TrawlerPatientHand.glb" instances="5" mood="calm,dreamy,space" probability="0.4" complexity="2" gpuMs="0.69">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="tintP" minValue="-0.05" maxValue="0.45"></float>
+    <expr name="hueP" formula="chromaHue + seed3*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\NebulaTrawlers.frag" type="scene3d" geom="mesh" model="..\Models\TrawlerNettaVoss.glb" instances="5" mood="calm,dreamy,space" probability="0.4" complexity="2" gpuMs="0.69">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="5.25" maxValue="5.75"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\NebulaTrawlers.frag" type="scene3d" geom="mesh" model="..\Models\TrawlerNettaVoss.glb" instances="5" mood="calm,dreamy,space" probability="0.4" complexity="2" gpuMs="0.69">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="tintP" minValue="2.55" maxValue="3.05"></float>
+    <expr name="hueP" formula="chromaHue + seed2*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\SpaceWalk.frag" type="scene3d" geom="mesh" model="..\Models\WorksiteWestWing.glb" model2="..\Models\CrewOutside.glb" instances="2" mood="calm,dark,space" probability="0.4" complexity="7" gpuMs="0.60">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="kindP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="3.35" maxValue="3.85"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\SpaceWalk.frag" type="scene3d" geom="mesh" model="..\Models\WorksiteWestWing.glb" model2="..\Models\CrewOutside.glb" instances="2" mood="calm,dark,space" probability="0.4" complexity="7" gpuMs="0.60">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="kindP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="3.35" maxValue="3.85"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\SpaceWalk.frag" type="scene3d" geom="mesh" model="..\Models\WorksiteWestWing.glb" model2="..\Models\CrewOutside.glb" instances="2" mood="calm,dark,space" probability="0.4" complexity="7" gpuMs="0.60">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="kindP" minValue="2" maxValue="2"></float>
+    <float name="tintP" minValue="0.05" maxValue="0.55"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\SpaceWalk.frag" type="scene3d" geom="mesh" model="..\Models\WorksiteWestWing.glb" model2="..\Models\CrewOutside.glb" instances="2" mood="calm,dark,space" probability="0.4" complexity="7" gpuMs="0.60">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="kindP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="4.95" maxValue="5.45"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\SpaceWalk.frag" type="scene3d" geom="mesh" model="..\Models\WorksiteWestWing.glb" model2="..\Models\CrewOutside.glb" instances="2" mood="calm,dark,space" probability="0.4" complexity="7" gpuMs="0.60">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="kindP" minValue="2" maxValue="2"></float>
+    <float name="tintP" minValue="4.35" maxValue="4.85"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\SupplyFall.frag" type="scene3d" geom="mesh" model="..\Models\CanopyDrop.glb" model2="..\Models\HaulerOxbowNine.glb" instances="46" mood="bright,calm,energetic,space" probability="0.4" complexity="4" gpuMs="0.67">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="-0.25" maxValue="0.25"></float>
+    <float name="dyeP" minValue="0" maxValue="0"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\SupplyFall.frag" type="scene3d" geom="mesh" model="..\Models\CanopyDrop.glb" model2="..\Models\HaulerOxbowNine.glb" instances="46" mood="bright,calm,energetic,space" probability="0.4" complexity="4" gpuMs="0.67">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="1.35" maxValue="1.85"></float>
+    <float name="dyeP" minValue="1" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed2*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\SupplyFall.frag" type="scene3d" geom="mesh" model="..\Models\CanopyDrop.glb" model2="..\Models\MerchanterAdeleMarrow.glb" instances="46" mood="bright,calm,energetic,space" probability="0.4" complexity="4" gpuMs="0.67">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="2.75" maxValue="3.25"></float>
+    <float name="dyeP" minValue="2" maxValue="2"></float>
+    <expr name="hueP" formula="chromaHue + seed3*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\SupplyFall.frag" type="scene3d" geom="mesh" model="..\Models\CanopyDrop.glb" model2="..\Models\ColonyShipNewCandle.glb" instances="46" mood="bright,calm,energetic,space" probability="0.4" complexity="4" gpuMs="0.67">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="4.15" maxValue="4.65"></float>
+    <float name="dyeP" minValue="2" maxValue="2"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\SupplyFall.frag" type="scene3d" geom="mesh" model="..\Models\CanopyDrop.glb" model2="..\Models\HaulerBrindleStar.glb" instances="46" mood="bright,calm,energetic,space" probability="0.4" complexity="4" gpuMs="0.67">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="5.15" maxValue="5.65"></float>
+    <float name="dyeP" minValue="0" maxValue="0"></float>
+    <expr name="hueP" formula="chromaHue + seed2*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\EngineHeart.frag" type="scene3d" geom="mesh" model="..\Models\EngineHallLanternOfVire.glb" mood="dark,energetic,space" probability="0.4" complexity="10" gpuMs="0.56">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="dirP" minValue="1" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\EngineHeart.frag" type="scene3d" geom="mesh" model="..\Models\EngineHallLanternOfVire.glb" mood="energetic,space" probability="0.4" complexity="10" gpuMs="0.56">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="dirP" minValue="-1" maxValue="-1"></float>
+    <expr name="hueP" formula="chromaHue + seed2*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\EngineHeart.frag" type="scene3d" geom="mesh" model="..\Models\EngineHallLanternOfVire.glb" mood="dark,energetic,psychedelic,space" probability="0.4" complexity="10" gpuMs="0.56">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="dirP" minValue="1" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed3*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\EngineHeart.frag" type="scene3d" geom="mesh" model="..\Models\EngineHallLanternOfVire.glb" mood="dark,energetic,space" probability="0.4" complexity="10" gpuMs="0.56">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="dirP" minValue="-1" maxValue="-1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\EngineHeart.frag" type="scene3d" geom="mesh" model="..\Models\EngineHallLanternOfVire.glb" mood="energetic,psychedelic,space" probability="0.4" complexity="10" gpuMs="0.56">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="dirP" minValue="1" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed2*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\CylinderWorld.frag" type="scene3d" geom="mesh" model="..\Models\CylinderArdenVale.glb" mood="bright,calm,space" probability="0.4" complexity="5" gpuMs="0.90">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="dirP" minValue="1" maxValue="1"></float>
+    <float name="dayP" minValue="1" maxValue="1"></float>
+    <float name="kindP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="3.55" maxValue="4.05"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\CylinderWorld.frag" type="scene3d" geom="mesh" model="..\Models\CylinderArdenVale.glb" mood="bright,dreamy,space" probability="0.4" complexity="5" gpuMs="0.90">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="dirP" minValue="-1" maxValue="-1"></float>
+    <float name="dayP" minValue="1" maxValue="1"></float>
+    <float name="kindP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="0.05" maxValue="0.55"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\CylinderWorld.frag" type="scene3d" geom="mesh" model="..\Models\CylinderArdenVale.glb" mood="calm,dark,dreamy,space" probability="0.4" complexity="5" gpuMs="0.90">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="dirP" minValue="1" maxValue="1"></float>
+    <float name="dayP" minValue="0" maxValue="0"></float>
+    <float name="kindP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="4.35" maxValue="4.85"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\CylinderWorld.frag" type="scene3d" geom="mesh" model="..\Models\CylinderArdenVale.glb" mood="calm,dark,space" probability="0.4" complexity="5" gpuMs="0.90">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="dirP" minValue="-1" maxValue="-1"></float>
+    <float name="dayP" minValue="0" maxValue="0"></float>
+    <float name="kindP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="3.55" maxValue="4.05"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\CylinderWorld.frag" type="scene3d" geom="mesh" model="..\Models\CylinderArdenVale.glb" mood="bright,calm,space" probability="0.4" complexity="5" gpuMs="0.90">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="dirP" minValue="-1" maxValue="-1"></float>
+    <float name="dayP" minValue="1" maxValue="1"></float>
+    <float name="kindP" minValue="2" maxValue="2"></float>
+    <float name="tintP" minValue="5.15" maxValue="5.65"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\CylinderWorld.frag" type="scene3d" geom="mesh" model="..\Models\CylinderArdenVale.glb" mood="dark,dreamy,space" probability="0.4" complexity="5" gpuMs="0.90">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="dirP" minValue="1" maxValue="1"></float>
+    <float name="dayP" minValue="0" maxValue="0"></float>
+    <float name="kindP" minValue="2" maxValue="2"></float>
+    <float name="tintP" minValue="2.55" maxValue="3.05"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\CraterTown.frag" type="scene3d" geom="mesh" model="..\Models\CraterTownQuietus.glb" model2="..\Models\ShuttlePetrel.glb" mood="calm,dark,space" probability="0.4" complexity="3" gpuMs="0.95">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="kindP" minValue="1" maxValue="1"></float>
+    <float name="warmP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="3.55" maxValue="4.05"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\CraterTown.frag" type="scene3d" geom="mesh" model="..\Models\CraterTownQuietus.glb" model2="..\Models\ShuttleGannet.glb" mood="calm,dark,space" probability="0.4" complexity="3" gpuMs="0.95">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="kindP" minValue="0" maxValue="0"></float>
+    <float name="warmP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="4.55" maxValue="5.05"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\CraterTown.frag" type="scene3d" geom="mesh" model="..\Models\CraterTownQuietus.glb" model2="..\Models\ShuttleKittiwake.glb" mood="calm,dark,space" probability="0.4" complexity="3" gpuMs="0.95">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="kindP" minValue="1" maxValue="1"></float>
+    <float name="warmP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="0.05" maxValue="0.55"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\CraterTown.frag" type="scene3d" geom="mesh" model="..\Models\CraterTownQuietus.glb" model2="..\Models\ShuttleRainwater.glb" mood="calm,dark,space" probability="0.4" complexity="3" gpuMs="0.95">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="kindP" minValue="0" maxValue="0"></float>
+    <float name="warmP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="5.25" maxValue="5.75"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\CraterTown.frag" type="scene3d" geom="mesh" model="..\Models\CraterTownQuietus.glb" model2="..\Models\ShuttleMudlark.glb" mood="calm,dark,space" probability="0.4" complexity="3" gpuMs="0.95">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="kindP" minValue="2" maxValue="2"></float>
+    <float name="warmP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="2.55" maxValue="3.05"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\CrawlerCaravan.frag" type="scene3d" geom="mesh" model="..\Models\CrawlerSlowMargaret.glb" instances="5" mood="calm,dreamy,space" probability="0.4" complexity="2" gpuMs="1.49">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="-0.25" maxValue="0.25"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\CrawlerCaravan.frag" type="scene3d" geom="mesh" model="..\Models\CrawlerSlowMargaret.glb" instances="5" mood="calm,dreamy,space" probability="0.4" complexity="2" gpuMs="1.49">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="1.75" maxValue="2.25"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\CrawlerCaravan.frag" type="scene3d" geom="mesh" model="..\Models\CrawlerSlowMargaret.glb" instances="5" mood="calm,dreamy,space" probability="0.4" complexity="2" gpuMs="1.49">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="tintP" minValue="3.75" maxValue="4.25"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\CrawlerCaravan.frag" type="scene3d" geom="mesh" model="..\Models\CrawlerSlowMargaret.glb" instances="6" mood="calm,dreamy,space" probability="0.4" complexity="2" gpuMs="1.49">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="2.85" maxValue="3.35"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\CrawlerCaravan.frag" type="scene3d" geom="mesh" model="..\Models\CrawlerSlowMargaret.glb" instances="7" mood="calm,dreamy,space" probability="0.4" complexity="2" gpuMs="1.49">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="tintP" minValue="5.05" maxValue="5.55"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\ChartRoom.frag" type="scene3d" geom="mesh" model="..\Models\ChartRoomNorthMeridian.glb" mood="dark,dreamy,psychedelic,space" probability="0.4" complexity="5" gpuMs="1.98">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="3.55" maxValue="4.05"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\ChartRoom.frag" type="scene3d" geom="mesh" model="..\Models\ChartRoomNorthMeridian.glb" mood="dark,dreamy,psychedelic,space" probability="0.4" complexity="5" gpuMs="1.98">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="4.35" maxValue="4.85"></float>
+    <expr name="hueP" formula="chromaHue + seed2*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\ChartRoom.frag" type="scene3d" geom="mesh" model="..\Models\ChartRoomNorthMeridian.glb" mood="dark,dreamy,psychedelic,space" probability="0.4" complexity="5" gpuMs="1.98">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="tintP" minValue="0.05" maxValue="0.55"></float>
+    <expr name="hueP" formula="chromaHue + seed3*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\ChartRoom.frag" type="scene3d" geom="mesh" model="..\Models\ChartRoomNorthMeridian.glb" mood="dark,dreamy,psychedelic,space" probability="0.4" complexity="5" gpuMs="1.98">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="5.25" maxValue="5.75"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\ChartRoom.frag" type="scene3d" geom="mesh" model="..\Models\ChartRoomNorthMeridian.glb" mood="dark,dreamy,psychedelic,space" probability="0.4" complexity="5" gpuMs="1.98">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="2.55" maxValue="3.05"></float>
+    <expr name="hueP" formula="chromaHue + seed2*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\OvergrownHall.frag" type="scene3d" geom="mesh" model="..\Models\OvergrownDockTwelve.glb" mood="calm,dark,dreamy,space" probability="0.4" complexity="8" gpuMs="2.26">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="dirP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="0.45" maxValue="0.95"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\OvergrownHall.frag" type="scene3d" geom="mesh" model="..\Models\OvergrownDockTwelve.glb" mood="calm,dark,dreamy,space" probability="0.4" complexity="8" gpuMs="2.26">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="dirP" minValue="-1" maxValue="-1"></float>
+    <float name="tintP" minValue="3.15" maxValue="3.65"></float>
+    <expr name="hueP" formula="chromaHue + seed2*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\OvergrownHall.frag" type="scene3d" geom="mesh" model="..\Models\OvergrownDockTwelve.glb" mood="calm,dark,dreamy,space" probability="0.4" complexity="8" gpuMs="2.26">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="dirP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="1.15" maxValue="1.65"></float>
+    <expr name="hueP" formula="chromaHue + seed3*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\OvergrownHall.frag" type="scene3d" geom="mesh" model="..\Models\OvergrownDockTwelve.glb" mood="calm,dark,dreamy,space" probability="0.4" complexity="8" gpuMs="2.26">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="dirP" minValue="-1" maxValue="-1"></float>
+    <float name="tintP" minValue="5.35" maxValue="5.85"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\OvergrownHall.frag" type="scene3d" geom="mesh" model="..\Models\OvergrownDockTwelve.glb" mood="calm,dark,dreamy,space" probability="0.4" complexity="8" gpuMs="2.26">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="dirP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="0.15" maxValue="0.65"></float>
+    <expr name="hueP" formula="chromaHue + seed2*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\OrbitalFair.frag" type="scene3d" geom="mesh" model="..\Models\FairLanternBrothers.glb" mood="bright,energetic,space" probability="0.4" complexity="6" gpuMs="0.62">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="kindP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="3.55" maxValue="4.05"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\OrbitalFair.frag" type="scene3d" geom="mesh" model="..\Models\FairLanternBrothers.glb" mood="bright,energetic,space" probability="0.4" complexity="6" gpuMs="0.62">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="kindP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="4.55" maxValue="5.05"></float>
+    <expr name="hueP" formula="chromaHue + seed2*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\OrbitalFair.frag" type="scene3d" geom="mesh" model="..\Models\FairLanternBrothers.glb" mood="bright,energetic,space" probability="0.4" complexity="6" gpuMs="0.62">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="kindP" minValue="2" maxValue="2"></float>
+    <float name="tintP" minValue="0.05" maxValue="0.55"></float>
+    <expr name="hueP" formula="chromaHue + seed3*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\OrbitalFair.frag" type="scene3d" geom="mesh" model="..\Models\FairLanternBrothers.glb" mood="bright,energetic,space" probability="0.4" complexity="6" gpuMs="0.62">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="kindP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="5.25" maxValue="5.75"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\OrbitalFair.frag" type="scene3d" geom="mesh" model="..\Models\FairLanternBrothers.glb" mood="bright,energetic,space" probability="0.4" complexity="6" gpuMs="0.62">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="kindP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="2.55" maxValue="3.05"></float>
+    <expr name="hueP" formula="chromaHue + seed2*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\SunForge.frag" type="scene3d" geom="mesh" model="..\Models\ForgeDaybreak.glb" model2="..\Models\OreCarrierHollowHill.glb" mood="bright,energetic,space" probability="0.4" complexity="5" gpuMs="0.65">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="3.55" maxValue="4.05"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\SunForge.frag" type="scene3d" geom="mesh" model="..\Models\ForgeDaybreak.glb" model2="..\Models\OreCarrierGravelRun.glb" mood="bright,energetic,space" probability="0.4" complexity="5" gpuMs="0.65">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="4.35" maxValue="4.85"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\SunForge.frag" type="scene3d" geom="mesh" model="..\Models\ForgeDaybreak.glb" model2="..\Models\OreCarrierBlackSeam.glb" mood="bright,energetic,space" probability="0.4" complexity="5" gpuMs="0.65">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="tintP" minValue="0.15" maxValue="0.65"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\SunForge.frag" type="scene3d" geom="mesh" model="..\Models\ForgeDaybreak.glb" model2="..\Models\HaulerTamsinGray.glb" mood="bright,energetic,space" probability="0.4" complexity="5" gpuMs="0.65">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="5.25" maxValue="5.75"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\SunForge.frag" type="scene3d" geom="mesh" model="..\Models\ForgeDaybreak.glb" model2="..\Models\OreCarrierHollowHill.glb" mood="bright,energetic,space" probability="0.4" complexity="5" gpuMs="0.65">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="tintP" minValue="2.55" maxValue="3.05"></float>
+  </TextureShader>
   <TextureShader file="..\Scene3D\Hologram.frag" type="scene3d" geom="mesh" model="..\Models\ColonyShipFallowField.glb" mood="dark,psychedelic,space" probability="0.35" complexity="5" gpuMs="0.58">
     <rig preset="mesh-18-yaw3"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>

@@ -1,6 +1,6 @@
 # Kaleidoscope Enhanced — Szenen-Katalog
 
-_2491 Szenen, 30 FX-Overlays, 217 Übergänge. Generiert von `Tools/make_catalog.py`; Beschreibungen stammen aus den Shader-Header-Kommentaren. Szenen-Bilder aus dem Metrik-Scan-Harness (je: audio-still t=8, audio-still t=16, audio-heiß t=8; 480×300 → 320×200). FX-/Übergangs-Bilder zeigen den Effekt audio-heiß über zwei festen Referenzszenen (TunnelPlain für 2D, AuroraBorealisOverFjord für 3D)._
+_2512 Szenen, 30 FX-Overlays, 217 Übergänge. Generiert von `Tools/make_catalog.py`; Beschreibungen stammen aus den Shader-Header-Kommentaren. Szenen-Bilder aus dem Metrik-Scan-Harness (je: audio-still t=8, audio-still t=16, audio-heiß t=8; 480×300 → 320×200). FX-/Übergangs-Bilder zeigen den Effekt audio-heiß über zwei festen Referenzszenen (TunnelPlain für 2D, AuroraBorealisOverFjord für 3D)._
 
 
 ---
@@ -19377,6 +19377,15 @@ AURORA BOREALIS OVER FJORD: night flight down a fjord - mountains on both sides,
 ![AuroraBorealisOverFjord ruhig (t=8)](img/AuroraBorealisOverFjord_A.jpg) ![AuroraBorealisOverFjord ruhig (t=16)](img/AuroraBorealisOverFjord_B.jpg) ![AuroraBorealisOverFjord audio-heiß (t=21)](img/AuroraBorealisOverFjord_C.jpg)
 
 
+### AuroraCrossing
+
+`Scene3D/AuroraCrossing.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,psychedelic,space · complexity=7
+
+AURORA CROSSING: a ship crossing the night side at the height where the aurora stands. Curtains three hundred kilometres high, green at their feet and red where they thin out, fold and unfold on both sides; the ship's hull takes their colours. Below, clouds and the lights of towns; ahead, along the edge of the world, a line of morning. The curtains are marched: a sheet stands where a drifting pattern over the ground …
+
+![AuroraCrossing ruhig (t=8)](img/AuroraCrossing_A.jpg) ![AuroraCrossing ruhig (t=16)](img/AuroraCrossing_B.jpg) ![AuroraCrossing audio-heiß (t=21)](img/AuroraCrossing_C.jpg)
+
+
 ### AuroraVeil
 
 `Scene3D/AuroraVeil.frag` · type=scene3d · geom=ribbon · mood=calm,dark,space · complexity=4
@@ -19615,6 +19624,15 @@ Fragment stage for CavitationCloudPropeller: green-blue water with light shafts 
 ![CavitationCloudPropeller ruhig (t=8)](img/CavitationCloudPropeller_A.jpg) ![CavitationCloudPropeller ruhig (t=16)](img/CavitationCloudPropeller_B.jpg) ![CavitationCloudPropeller audio-heiß (t=21)](img/CavitationCloudPropeller_C.jpg)
 
 
+### ChartRoom
+
+`Scene3D/ChartRoom.frag` · type=scene3d · geom=mesh · mood=dark,dreamy,psychedelic,space · complexity=5
+
+CHART ROOM: where the lanes between the stars are charted, all of them in one ball of light. A round room of two storeys with tall windows on the night. In the middle hangs the chart: suns, the lanes between them, small lights that travel along the lanes. Round it three steps of desks, people at them, people on the gallery; the chart's light is on all of them. The chart is worked out for every ray, sun by sun and lan…
+
+![ChartRoom ruhig (t=8)](img/ChartRoom_A.jpg) ![ChartRoom ruhig (t=16)](img/ChartRoom_B.jpg) ![ChartRoom audio-heiß (t=21)](img/ChartRoom_C.jpg)
+
+
 ### CherenkovCascadeShower
 
 `Scene3D/CherenkovCascadeShower.frag` · type=scene3d · geom=points · mood=aggressive,dark · complexity=4
@@ -19703,6 +19721,15 @@ COMET HARVEST: rigs on a comet's back, a carrier taking on water, and the ice go
 Shades a single soft point sprite -- ice/dust particle in a comet's tail during a first-person ride alongside it -- as a bright Gaussian glow, additively blended into the frame. This fragment stage carries no audio uniforms of its own -- vCol (the per-particle colour, already audio-modulated per vertex, e.g. by ride speed or beat-driven brightness) is the only input, so the scene's reactivity to the music lives entir…
 
 ![CometRide ruhig (t=8)](img/CometRide_A.jpg) ![CometRide ruhig (t=16)](img/CometRide_B.jpg) ![CometRide audio-heiß (t=21)](img/CometRide_C.jpg)
+
+
+### CometTree
+
+`Scene3D/CometTree.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=6
+
+COMET TREE: a tree that has taken root on a comet. It drinks the ice and has nothing to weigh it down, so it has grown a kilometre and a half high. In its forks hang round houses with lit windows, lamps stand among the leaves, and the comet's two tails, the blue one and the golden one, stream away behind its crown. A small ship is on its way there. sceneTime -> the camera's round, the leaves' stirring, the tails' str…
+
+![CometTree ruhig (t=8)](img/CometTree_A.jpg) ![CometTree ruhig (t=16)](img/CometTree_B.jpg) ![CometTree audio-heiß (t=21)](img/CometTree_C.jpg)
 
 
 ### ConcertCrowd
@@ -19795,6 +19822,24 @@ Fragment shader for the cosmic-string web ribbons: blends the per-vertex colour 
 COSMIC WEB FILAMENT ANISOTROPY: 60,000-particle large-scale dark matter structure spanning the whole frustum. Intersecting cosmic web filaments connect massive galaxy cluster nodes with soft halo glow, over a far-field void glow that carries the empty corners, gravitational lens distortions, and photo-derived cosmological spectra. audioAdvance -> drives cosmic expansion & large-scale structure flow, and the drift of …
 
 ![CosmicWebFilamentAnisotropy ruhig (t=8)](img/CosmicWebFilamentAnisotropy_A.jpg) ![CosmicWebFilamentAnisotropy ruhig (t=16)](img/CosmicWebFilamentAnisotropy_B.jpg) ![CosmicWebFilamentAnisotropy audio-heiß (t=21)](img/CosmicWebFilamentAnisotropy_C.jpg)
+
+
+### CraterTown
+
+`Scene3D/CraterTown.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=3
+
+CRATER TOWN: a town on an airless moon, its gardens under glass. Eleven domes in a crater, joined by tubes with lit windows; under the glass one sees trees, houses and lamps. Three pads with floodlights, a tower, greenhouses in a row, fields of cells, rovers on their roads. Over the rim stands the world the moon goes round, with its rings. A shuttle comes down on one of the pads. What lies under the glass is drawn wh…
+
+![CraterTown ruhig (t=8)](img/CraterTown_A.jpg) ![CraterTown ruhig (t=16)](img/CraterTown_B.jpg) ![CraterTown audio-heiß (t=21)](img/CraterTown_C.jpg)
+
+
+### CrawlerCaravan
+
+`Scene3D/CrawlerCaravan.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=2
+
+CRAWLER CARAVAN: towns on tracks, crossing a desert at daybreak. Five crawlers in a line, each a hundred and seventy metres long on eight tracks, with lit decks, cranes, a garden under glass, floodlights before them and a trail of dust behind. Two moons and the last stars stand over the dunes. The desert is marched as a height field; the dust is thick in the wake of every crawler and thins out upwards. sceneTime -> t…
+
+![CrawlerCaravan ruhig (t=8)](img/CrawlerCaravan_A.jpg) ![CrawlerCaravan ruhig (t=16)](img/CrawlerCaravan_B.jpg) ![CrawlerCaravan audio-heiß (t=21)](img/CrawlerCaravan_C.jpg)
 
 
 ### Creature
@@ -19912,6 +19957,15 @@ Lighting for a voxel landscape projected with a slideshow photo: diffuse-lit cub
 CYBORG HIVE SHIP: inside the frame of a can hauler, down the shaft between its spine and the stacked cans. A long-haul carrier is a hive of cells: hundreds of cans racked round a bare spine, tended by machines and seldom seen by its crew. The camera drifts down the narrow shaft that the machines use; work lights stand at every frame and one after another swells and sinks as if something walked ahead. sceneProgress ->…
 
 ![CyborgHiveShip ruhig (t=8)](img/CyborgHiveShip_A.jpg) ![CyborgHiveShip ruhig (t=16)](img/CyborgHiveShip_B.jpg) ![CyborgHiveShip audio-heiß (t=21)](img/CyborgHiveShip_C.jpg)
+
+
+### CylinderWorld
+
+`Scene3D/CylinderWorld.frag` · type=scene3d · geom=mesh · mood=bright,calm,space · complexity=5
+
+CYLINDER WORLD: a country on the inside of a cylinder, three kilometres across. Three strips of land with a river each, fields, woods, villages, a town with towers, and between the strips three strips of window through which the stars go round. The country climbs on both sides and closes overhead; clouds hang round the thread of light in the middle, and airships cross. Fields, water, roads and woods are painted here …
+
+![CylinderWorld ruhig (t=8)](img/CylinderWorld_A.jpg) ![CylinderWorld ruhig (t=16)](img/CylinderWorld_B.jpg) ![CylinderWorld audio-heiß (t=21)](img/CylinderWorld_C.jpg)
 
 
 ### CymaticsPlate
@@ -20096,6 +20150,15 @@ Lighting for the whipping comet-ribbon trails: a wide soft glow band across the 
 ![EchoSpiral ruhig (t=8)](img/EchoSpiral_A.jpg) ![EchoSpiral ruhig (t=16)](img/EchoSpiral_B.jpg) ![EchoSpiral audio-heiß (t=21)](img/EchoSpiral_C.jpg)
 
 
+### EngineHeart
+
+`Scene3D/EngineHeart.frag` · type=scene3d · geom=mesh · mood=dark,energetic,space · complexity=10
+
+ENGINE HEART: the hall in a great ship where its star burns. A vessel of glass a hundred and forty metres long, coils round it as high as houses, and in it a thread of light that twists and never comes to rest. Walks in two storeys along the walls, pumps and pipes, boards that glow, and the few people who mind it. sceneProgress -> the way along the hall (steady; a residual drift goes on under the crossfade) sceneTime…
+
+![EngineHeart ruhig (t=8)](img/EngineHeart_A.jpg) ![EngineHeart ruhig (t=16)](img/EngineHeart_B.jpg) ![EngineHeart audio-heiß (t=21)](img/EngineHeart_C.jpg)
+
+
 ### EnneperMinimalSurfaceHyperfold
 
 `Scene3D/EnneperMinimalSurfaceHyperfold.frag` · type=scene3d · geom=grid · mood=calm,dreamy,bright · complexity=7
@@ -20267,6 +20330,15 @@ Shades a gallery wall of gold-framed photo crops (vKind < 0.5) under warm spotli
 ![GalleryHall ruhig (t=8)](img/GalleryHall_A.jpg) ![GalleryHall ruhig (t=16)](img/GalleryHall_B.jpg) ![GalleryHall audio-heiß (t=21)](img/GalleryHall_C.jpg)
 
 
+### GateWindow
+
+`Scene3D/GateWindow.frag` · type=scene3d · geom=mesh · mood=dreamy,psychedelic,space · complexity=8
+
+GATE WINDOW: a ring a kilometre across, and in it the sky of another star. Through the opening one looks out somewhere else: other clouds, another sun, a world that is not here. Ships come out of it nose first, or go in; what of them is on the far side stands in the far side's light. In one view the camera goes through itself. The opening is no surface: every ray is asked whether it passes the ring's plane inside the…
+
+![GateWindow ruhig (t=8)](img/GateWindow_A.jpg) ![GateWindow ruhig (t=16)](img/GateWindow_B.jpg) ![GateWindow audio-heiß (t=21)](img/GateWindow_C.jpg)
+
+
 ### GearWorks
 
 `Scene3D/GearWorks.frag` · type=scene3d · geom=cubes · mood=aggressive,dark · complexity=10
@@ -20328,6 +20400,15 @@ Fragment stage for GlassNaveFlight: stone (pillars, floor) and sky in the opaque
 GLASS VESSELS: two-pass shader. Opaque pass: the back wall (the photo as a lit studio wall) and the shelf. OIT pass: the glass -- each vessel tinted by its pitch class, the photo refracted through it (the wall image sampled along the refracted ray), a Fresnel reflection, a specular highlight; the class that sounds fills its vessel with light (the chroma as the liquid level glow), the kick sparks the highlights, the t…
 
 ![GlassVesselsOIT ruhig (t=8)](img/GlassVesselsOIT_A.jpg) ![GlassVesselsOIT ruhig (t=16)](img/GlassVesselsOIT_B.jpg) ![GlassVesselsOIT audio-heiß (t=21)](img/GlassVesselsOIT_C.jpg)
+
+
+### GoldenMirror
+
+`Scene3D/GoldenMirror.frag` · type=scene3d · geom=mesh · mood=bright,calm,space · complexity=4
+
+GOLDEN MIRROR: a telescope with sixty golden mirrors, and the whole sky in them. It stands on its shade of foil, five sheets of it, with the sun beneath and the cold above. The mirrors are mirrors: what one sees in them is the sky behind one's back, broken at every joint, for the segments are being trued -- each leans a hair to and fro, one after the other, and the picture runs through them like wind through leaves. …
+
+![GoldenMirror ruhig (t=8)](img/GoldenMirror_A.jpg) ![GoldenMirror ruhig (t=16)](img/GoldenMirror_B.jpg) ![GoldenMirror audio-heiß (t=21)](img/GoldenMirror_C.jpg)
 
 
 ### GrapheneGyroidTriplyPeriodicMinimalSurface
@@ -20663,6 +20744,15 @@ Fragment stage for KiteFestival: a bright windy sky with cloud streaks, a green 
 ![KiteFestival ruhig (t=8)](img/KiteFestival_A.jpg) ![KiteFestival ruhig (t=16)](img/KiteFestival_B.jpg) ![KiteFestival audio-heiß (t=21)](img/KiteFestival_C.jpg)
 
 
+### LanternFestival
+
+`Scene3D/LanternFestival.frag` · type=scene3d · geom=mesh · mood=bright,calm,dreamy,space · complexity=10
+
+LANTERN FESTIVAL: once a year a station lets its lanterns go, one for everybody who is out there. Paper on frames of wood: globes and drums, stars, fishes, lotus flowers, little boats, little ships, the station itself in paper. They rise past the camera out of the dark over the world's night side, turning and swinging, more and more of them until they are points. Behind them the station, every window lit. sceneTime -…
+
+![LanternFestival ruhig (t=8)](img/LanternFestival_A.jpg) ![LanternFestival ruhig (t=16)](img/LanternFestival_B.jpg) ![LanternFestival audio-heiß (t=21)](img/LanternFestival_C.jpg)
+
+
 ### LargeHadronCollision
 
 `Scene3D/LargeHadronCollision.frag` · type=scene3d · geom=points · mood=aggressive,dark · complexity=9
@@ -20787,6 +20877,15 @@ Renders an 8/10-fold (rolled per activation via sceneSeed) mirrored plasma roset
 MANGROVE ROOTS TIDE (fragment): standing in the shallows among prop roots. Light comes down through the surface as a moving net of caustics that lands on the bed and on every root; the water is green and thickens with distance; fish flicker silver as they turn. The tide level rides the swell, the bass is the depth colour, the treble the caustic sparkle, the kick a fish flashing its flank. Audio Reactivity: audioSwell…
 
 ![MangroveRootsTide ruhig (t=8)](img/MangroveRootsTide_A.jpg) ![MangroveRootsTide ruhig (t=16)](img/MangroveRootsTide_B.jpg) ![MangroveRootsTide audio-heiß (t=21)](img/MangroveRootsTide_C.jpg)
+
+
+### MedusaShoal
+
+`Scene3D/MedusaShoal.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,psychedelic,space · complexity=3
+
+MEDUSA SHOAL: a shoal of drifters rising through a cloud between the stars. Bells of thin skin two hundred metres high, frilled arms and long threads under them: they fill themselves with the cloud's thin gas and press it out again, slowly, each in a time of its own, and rise. Light goes round in them. Among them hangs a survey ship that has come to look and has switched its drives off. sceneTime -> the swimming (eve…
+
+![MedusaShoal ruhig (t=8)](img/MedusaShoal_A.jpg) ![MedusaShoal ruhig (t=16)](img/MedusaShoal_B.jpg) ![MedusaShoal audio-heiß (t=21)](img/MedusaShoal_C.jpg)
 
 
 ### MeshAqueduct
@@ -21097,6 +21196,15 @@ MYCELIUM NEURAL PULSE: an underground hyphae network - teal resting threads thro
 ![MyceliumNeuralPulse ruhig (t=8)](img/MyceliumNeuralPulse_A.jpg) ![MyceliumNeuralPulse ruhig (t=16)](img/MyceliumNeuralPulse_B.jpg) ![MyceliumNeuralPulse audio-heiß (t=21)](img/MyceliumNeuralPulse_C.jpg)
 
 
+### NavigationLight
+
+`Scene3D/NavigationLight.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=7
+
+NAVIGATION LIGHT: a lighthouse where three lanes cross in a bank of dust. Two beams go round, slowly, and where they pass the dust lights up, and the ships in it, one after the other, and are gone again. The keepers' windows, the lens with its ribs, a long mast with stores and aerials, and the reactor's fins far below. The beams are worked out for every ray: how near it passes the beam's middle line, and how thick th…
+
+![NavigationLight ruhig (t=8)](img/NavigationLight_A.jpg) ![NavigationLight ruhig (t=16)](img/NavigationLight_B.jpg) ![NavigationLight audio-heiß (t=21)](img/NavigationLight_C.jpg)
+
+
 ### NebulaCloud
 
 `Scene3D/NebulaCloud.frag` · type=scene3d · geom=points · mood=calm,dark,space · complexity=4
@@ -21113,6 +21221,15 @@ Renders one particle of the gas-nebula point cloud as a soft, wide additive glow
 NEBULA SHIPYARD: a drift through the cradle of an orbital yard, along the freighter being built in it. A kilometre of lattice, cranes on their rails, a hull plated aft and still bare ribs forward; behind the girders the bright gas the yard lives on. Along the open ribs welders are at work: small hard lights that swell and die away. sceneProgress -> the way through the yard (steady; a residual drift goes on under the …
 
 ![NebulaShipyard ruhig (t=8)](img/NebulaShipyard_A.jpg) ![NebulaShipyard ruhig (t=16)](img/NebulaShipyard_B.jpg) ![NebulaShipyard audio-heiß (t=21)](img/NebulaShipyard_C.jpg)
+
+
+### NebulaTrawlers
+
+`Scene3D/NebulaTrawlers.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=2
+
+NEBULA TRAWLERS: boats that fish for light in a cloud between the stars. Each draws a net eight hundred metres long, its mouth held open by a hoop of floats with lamps. The cloud is full of small lights; they stream into the mouth, and what has been caught glows in the end of the net and lights its threads. sceneTime -> the boats' way through the cloud (the lights pass, near ones fast), the nets' waving audioSpectrum…
+
+![NebulaTrawlers ruhig (t=8)](img/NebulaTrawlers_A.jpg) ![NebulaTrawlers ruhig (t=16)](img/NebulaTrawlers_B.jpg) ![NebulaTrawlers audio-heiß (t=21)](img/NebulaTrawlers_C.jpg)
 
 
 ### NeonHighwayDrive
@@ -21241,6 +21358,15 @@ Renders one particle of the endless atmospheric-re-entry loop (stars, plasma str
 ![OrbitalDrop ruhig (t=8)](img/OrbitalDrop_A.jpg) ![OrbitalDrop ruhig (t=16)](img/OrbitalDrop_B.jpg) ![OrbitalDrop audio-heiß (t=21)](img/OrbitalDrop_C.jpg)
 
 
+### OrbitalFair
+
+`Scene3D/OrbitalFair.frag` · type=scene3d · geom=mesh · mood=bright,energetic,space · complexity=6
+
+ORBITAL FAIR: the travelling fair that goes from station to station, and has just put its lamps on. On a round deck a hundred and forty metres across stand a great wheel, a merry-go-round, a chair swing, a slide tower, tents and stalls, garlands from pole to pole, a coaster round it all, and people everywhere. Below it the world, above it nothing at all. The model is a kit: the ground in one cell, what turns in other…
+
+![OrbitalFair ruhig (t=8)](img/OrbitalFair_A.jpg) ![OrbitalFair ruhig (t=16)](img/OrbitalFair_B.jpg) ![OrbitalFair audio-heiß (t=21)](img/OrbitalFair_C.jpg)
+
+
 ### OrbitalRingStation
 
 `Scene3D/OrbitalRingStation.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=4
@@ -21286,6 +21412,15 @@ Fragment stage for OrreryBrass: a dark study (the photo as the bookshelves), the
 Renders one segment of the 20 nested oscilloscope rings as a glowing line with a bright core and a soft halo. Reads no audio uniforms directly. The paired OscilloRings.vert bends each ring's radius by its own spectrum band (audioSpectrum), wraps the real waveform (audioWave) around the innermost rings, breathes the base radius with audioBass, and colours the whole set via audioChromaHue and audioSwell; this shader tu…
 
 ![OscilloRings ruhig (t=8)](img/OscilloRings_A.jpg) ![OscilloRings ruhig (t=16)](img/OscilloRings_B.jpg) ![OscilloRings audio-heiß (t=21)](img/OscilloRings_C.jpg)
+
+
+### OvergrownHall
+
+`Scene3D/OvergrownHall.frag` · type=scene3d · geom=mesh · mood=calm,dark,dreamy,space · complexity=8
+
+OVERGROWN HALL: a dock nobody has used for two hundred years, and what has moved in. Trees have lifted the plates of the floor, creepers hang from the ribs, ferns grow on the boxes that were left behind. The roof has holes; the light falls through them in shafts that lie aslant in the damp air, and stands again in the water on the floor. Small lights drift about. sceneProgress -> the way through the hall (steady; a r…
+
+![OvergrownHall ruhig (t=8)](img/OvergrownHall_A.jpg) ![OvergrownHall ruhig (t=16)](img/OvergrownHall_B.jpg) ![OvergrownHall audio-heiß (t=21)](img/OvergrownHall_C.jpg)
 
 
 ### ParticleGalaxy
@@ -21614,6 +21749,15 @@ RELATIVISTIC ACCRETION TORUS MHD: Thick geometrically-inflated accretion torus (
 ![RelativisticAccretionTorusMHD ruhig (t=8)](img/RelativisticAccretionTorusMHD_A.jpg) ![RelativisticAccretionTorusMHD ruhig (t=16)](img/RelativisticAccretionTorusMHD_B.jpg) ![RelativisticAccretionTorusMHD audio-heiß (t=21)](img/RelativisticAccretionTorusMHD_C.jpg)
 
 
+### RelicSphere
+
+`Scene3D/RelicSphere.frag` · type=scene3d · geom=mesh · mood=dark,dreamy,psychedelic,space · complexity=5
+
+RELIC SPHERE: three shells of carved stone, one in the other, and a light in the middle that nobody lit. It is two kilometres across and was here before anyone. Whole fields of its stones are gone; through the gaps one sees the next shell turning the other way, and through that the third, and the light. Signs cut into the stones shine, and waves run through them from pole to pole. A ship of ours stands before it. sce…
+
+![RelicSphere ruhig (t=8)](img/RelicSphere_A.jpg) ![RelicSphere ruhig (t=16)](img/RelicSphere_B.jpg) ![RelicSphere audio-heiß (t=21)](img/RelicSphere_C.jpg)
+
+
 ### RibbonTunnel
 
 `Scene3D/RibbonTunnel.frag` · type=scene3d · geom=ribbon · mood=bright · complexity=10
@@ -21908,6 +22052,15 @@ SPACE STATION PROMENADE: a stroll along the street where a star station lives. T
 ![SpaceStationPromenade ruhig (t=8)](img/SpaceStationPromenade_A.jpg) ![SpaceStationPromenade ruhig (t=16)](img/SpaceStationPromenade_B.jpg) ![SpaceStationPromenade audio-heiß (t=21)](img/SpaceStationPromenade_C.jpg)
 
 
+### SpaceWalk
+
+`Scene3D/SpaceWalk.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=7
+
+SPACE WALK: a shift outside, on a station's half-finished wing. Somebody holds the pane that the arm has brought, somebody climbs out of the hut, two are at the bolts, one has let go for a while and just looks. Under them the world turns, very large, day and night on it; in the gold of their visors one sees it again. sceneTime -> the camera's round, the people's drifting on their lines, the world's turning sceneProgr…
+
+![SpaceWalk ruhig (t=8)](img/SpaceWalk_A.jpg) ![SpaceWalk ruhig (t=16)](img/SpaceWalk_B.jpg) ![SpaceWalk audio-heiß (t=21)](img/SpaceWalk_C.jpg)
+
+
 ### SpectralOrb
 
 `Scene3D/SpectralOrb.frag` · type=scene3d · geom=grid · mood=calm,dreamy,bright · complexity=7
@@ -22018,6 +22171,15 @@ Fragment stage for StarlingMurmuration: bird silhouettes over a dusk sky. An ind
 ![StarlingMurmuration ruhig (t=8)](img/StarlingMurmuration_A.jpg) ![StarlingMurmuration ruhig (t=16)](img/StarlingMurmuration_B.jpg) ![StarlingMurmuration audio-heiß (t=21)](img/StarlingMurmuration_C.jpg)
 
 
+### StarRailway
+
+`Scene3D/StarRailway.frag` · type=scene3d · geom=mesh · mood=dreamy,energetic,space · complexity=7
+
+STAR RAILWAY: the night train on the line between two stars. A line on hoops of lamps runs through the clouds from rock to rock, over long hills and through long bends, and on it the night train: an engine with three eyes, nine lit carriages, a glass end. Somebody sits at most of the windows. The pieces of the line are all one model, eighty metres of it, laid end to end and bent along a curve; the train is laid on th…
+
+![StarRailway ruhig (t=8)](img/StarRailway_A.jpg) ![StarRailway ruhig (t=16)](img/StarRailway_B.jpg) ![StarRailway audio-heiß (t=21)](img/StarRailway_C.jpg)
+
+
 ### StarshipPlanetaryOrbit
 
 `Scene3D/StarshipPlanetaryOrbit.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=7
@@ -22070,6 +22232,15 @@ Additive glow-sprite shader for the chaotic-attractor particle trails (Lorenz, T
 SUBGLACIAL VOLCANIC PILLOW LAVA: 220x120 heightfield grid of basaltic pillow lava extruding under glacial ice sheets. Glassy quenching basalt crust, incandescent magma fissure glows, hydrothermal steam cavitation, and photo texturing. audioAdvance -> drives subglacial lava lobe extrusion & spreading audioKick -> fractures glassy basalt crust with molten magma flashes audioSwell -> widens incandescent fissure thicknes…
 
 ![SubglacialVolcanicPillowLava ruhig (t=8)](img/SubglacialVolcanicPillowLava_A.jpg) ![SubglacialVolcanicPillowLava ruhig (t=16)](img/SubglacialVolcanicPillowLava_B.jpg) ![SubglacialVolcanicPillowLava audio-heiß (t=21)](img/SubglacialVolcanicPillowLava_C.jpg)
+
+
+### SunForge
+
+`Scene3D/SunForge.frag` · type=scene3d · geom=mesh · mood=bright,energetic,space · complexity=5
+
+SUN FORGE: ten mirrors, a drop of molten iron, and six beams drawn out of it. The mirrors stand on a ring seven hundred metres across and throw the sun on the drop that hangs in the middle, held by coils. Rolls draw beams from it: white at the root, then yellow, red, and dark where the cold has them. sceneTime -> the camera's round, the boiling, the beams' slow way outwards sceneProgress -> how near it goes audioSpec…
+
+![SunForge ruhig (t=8)](img/SunForge_A.jpg) ![SunForge ruhig (t=16)](img/SunForge_B.jpg) ![SunForge audio-heiß (t=21)](img/SunForge_C.jpg)
 
 
 ### SuperconductingFluxoniumQubitCircuit
@@ -22171,6 +22342,15 @@ Shades the supernova-remnant filament strands built in SupernovaRemnantNebula.ve
 ![SupernovaRemnantNebula ruhig (t=8)](img/SupernovaRemnantNebula_A.jpg) ![SupernovaRemnantNebula ruhig (t=16)](img/SupernovaRemnantNebula_B.jpg) ![SupernovaRemnantNebula audio-heiß (t=21)](img/SupernovaRemnantNebula_C.jpg)
 
 
+### SupplyFall
+
+`Scene3D/SupplyFall.frag` · type=scene3d · geom=mesh · mood=bright,calm,energetic,space · complexity=4
+
+SUPPLY FALL: a freighter lets its cargo down to a settlement by parachute, in the last light. Pod after pod under great striped canopies, swinging a little on their lines, more of them above and below as far as one can see. High up the sky is black with stars and the freighter stands in the sun; along the horizon the evening burns; far down lie the clouds, and through their gaps the land with the settlement's lights.…
+
+![SupplyFall ruhig (t=8)](img/SupplyFall_A.jpg) ![SupplyFall ruhig (t=16)](img/SupplyFall_B.jpg) ![SupplyFall audio-heiß (t=21)](img/SupplyFall_C.jpg)
+
+
 ### SuspensionBridgeCables
 
 `Scene3D/SuspensionBridgeCables.frag` · type=scene3d · geom=indirect · mood=dark,calm,dreamy · complexity=3
@@ -22223,6 +22403,15 @@ TACHYON COMM RELAY: A gigantic communication relay with massive rotating rings a
 Fragment stage for TensegrityFloat: a soft studio of the photo behind, the struts as photo-wrapped bars with a per-face shade, the cables as thin lines that light with their pitch class, the kick a glint along every cable, the swell the studio light. Audio Reactivity: audioChroma[12] -> cable light; audioKick -> cable glint; audioSwell -> studio light; audioLevel.
 
 ![TensegrityFloat ruhig (t=8)](img/TensegrityFloat_A.jpg) ![TensegrityFloat ruhig (t=16)](img/TensegrityFloat_B.jpg) ![TensegrityFloat audio-heiß (t=21)](img/TensegrityFloat_C.jpg)
+
+
+### TerrariumDrift
+
+`Scene3D/TerrariumDrift.frag` · type=scene3d · geom=mesh · mood=calm,bright,dreamy,space · complexity=5
+
+TERRARIUM DRIFT: gardens under glass, adrift between the stars. Each is twenty metres of glass with a landscape in it: a wood with a hut, a lake with a boat, dunes with a tent, a village in the snow, terraces with a pagoda, a windmill on its hill, a reef with its fishes, an orchard. Somebody has sent them ahead to a world that has nothing yet. They turn slowly, and in each it is another time of the day. The glass is …
+
+![TerrariumDrift ruhig (t=8)](img/TerrariumDrift_A.jpg) ![TerrariumDrift ruhig (t=16)](img/TerrariumDrift_B.jpg) ![TerrariumDrift audio-heiß (t=21)](img/TerrariumDrift_C.jpg)
 
 
 ### TeslaLightningTree

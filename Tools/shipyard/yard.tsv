@@ -105,3 +105,31 @@ BridgeLongPatience	bridge_room	24	umber	Long Patience			0.55	1.0
 LoungeEveningTide	lounge	11	white	Evening Tide			0.55	1.0
 LoungeCasselmoor	lounge	26	sand	Casselmoor			0.55	1.0
 FarmRingGreenhalgh	farm_hall	11	white	Greenhalgh			0.55	1.0
+GateTheNarrows	gate	11	white	The Narrows			0.55	1.0
+GateOldPassage	gate	27	iron	Old Passage			0.4	1.6
+MedusaPaleDrifter	medusa	11	pearl	Pale Drifter			0.5	1.0
+MedusaEmberBell	medusa	24	flame	Ember Bell			0.5	1.0
+RelicSilentHouse	relic	11	basalt	Silent House			0.5	1.0
+RelicGreenAnswer	relic	32	verdigris	Green Answer			0.5	1.0
+FestivalLanterns	lanterns	11	umber	Safe Home			0.5	0.8
+TelescopeLongEye	telescope	11	white	Long Eye			0.5	0.6
+BeaconThreeLanes	beacon	11	white	Three Lanes			0.6	1.0
+BeaconLastLight	beacon	22	slate	Last Light			0.5	1.4
+NightLineTrack	track	11	iron	Night Line			0.55	1.0
+NightLineTrain	train	11	umber	Night Line			0.55	0.7
+TrawlerPatientHand	trawler	11	olive	Patient Hand	TR-118	Corrin's Berth	0.55	1.4
+TrawlerNettaVoss	trawler	24	slate	Netta Voss	TR-402	Far Tessaly	0.55	1.5
+CanopyDrop	canopy	11	bone	Drop			0.5	0.8
+CrewOutside	crew	11	white	Outside			0.5	0.8
+WorksiteWestWing	worksite	11	white	West Wing			0.55	0.8
+GlassGardens	terraria	11	umber	Glass Gardens			0.5	0.6
+CometTreeOldRoot	comet_tree	11	umber	Old Root			0.6	0.8
+CometTreeWinterCrown	comet_tree	29	ice	Winter Crown			0.6	0.8
+EngineHallLanternOfVire	engine_hall	11	slate	Lantern of Vire			0.55	1.0
+CylinderArdenVale	cylinder	11	olive	Arden Vale			0.6	0.6
+CraterTownQuietus	crater_town	11	bone	Quietus Town			0.6	0.9
+CrawlerSlowMargaret	crawler	11	umber	Slow Margaret	CR-07	Dustrun	0.6	1.2
+ChartRoomNorthMeridian	chart_room	11	slate	North Meridian			0.55	0.9
+OvergrownDockTwelve	overgrown	11	olive	Dock Twelve			0.4	1.8
+FairLanternBrothers	fair	11	white	Lantern Brothers			0.6	0.8
+ForgeDaybreak	forge	11	iron	Daybreak Works	FO-3	High Vire	0.55	1.1

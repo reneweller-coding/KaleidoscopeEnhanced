@@ -113,7 +113,7 @@ def wreck(c):
     def ring(c):
         R, w, d = 150.0, 34.0, 30.0
         with c.at(turn("z", -40), move(-R * 0.90, 0, 0)):
-            c.lathe([(-w / 2, R), (w / 2, R), (w / 2, R - d), (-w / 2, R - d)][::-1], 36, ["deck", "plate", "deck", "dark"], arc=(-32, 34), closed=True, ends="dark")
+            c.lathe([(-w / 2, R), (w / 2, R), (w / 2, R - d), (-w / 2, R - d)], 36, ["deck", "plate", "deck", "dark"], arc=(-32, 34), closed=True, ends="dark")
             c.truss((R - d, 0, 0), (R - d - 60, -8, 3), 11)
         c.struts([(30, -70, 0), (20, 74, 8)], [(36, -96, 5), (4, 100, -7)], 0.8)
 
@@ -127,7 +127,7 @@ def wreck(c):
         r = g.uniform(17, 24)
         c.ball((0, 0, 0), r, str(g.choice(["plate", "accent"])), 32)
         for q in (-0.3, 0.3):
-            c.lathe([(q * r - 1.2, r * 1.0), (q * r + 1.2, r * 1.0), (q * r + 1.2, r * 0.9), (q * r - 1.2, r * 0.9)][::-1], 32, "truss", closed=True)
+            c.lathe([(q * r - 1.2, r * 1.0), (q * r + 1.2, r * 1.0), (q * r + 1.2, r * 0.9), (q * r - 1.2, r * 0.9)], 32, "truss", closed=True)
         c.truss((0, -r, 0), (4, -2.1 * r, 6), 8)
 
     def drive(c):

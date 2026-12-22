@@ -16510,3 +16510,80 @@ CloudHarbour 2.2 (4.2 before its march left out the steps no cloud top can reach
 
 **Bench.**  All 83 entries over the event piece: no jump, no stepping, no flicker, no flat frame, no flickering tile;
 the same for the fifteen scenes of (100) whose `onSheet()` was put right and the 23 older ones with the mended noise.
+
+## 22.12.2026 (102): twenty-one more scenes of space, in three blocks -- wonders, ways and places
+
+Rounds (99) to (101) told of freighters and their harbours.  This one goes to what one might meet between them: things
+somebody else has left, ways of getting along, and places where people have settled.  All of it is civilian and unarmed.
+
+| scene | what it shows |
+|---|---|
+| GateWindow | a ring a kilometre across, and in it the sky of another star; one view flies through |
+| MedusaShoal | drifters two hundred metres high that swim up through a cloud |
+| RelicSphere | three shells of carved stone, one in the other, turning against each other round a light; also from inside |
+| LanternFestival | a station's paper lanterns -- globes, stars, fishes, lotus flowers, small ships -- let go over the night side |
+| GoldenMirror | a telescope of sixty mirrors on its shade of foil; the mirrors mirror the sky behind the camera |
+| NavigationLight | a lighthouse at a crossing of three lanes; its two beams light the dust and the ships in it |
+| AuroraCrossing | a ship on the night side, between curtains of aurora that light its hull |
+| StarRailway | a night train on a line of hoops, over long hills and through bends; also from its glass end |
+| CometTree | a tree a kilometre and a half high on a comet, with houses in its forks |
+| TerrariumDrift | eight gardens under glass, each at another time of the day |
+| NebulaTrawlers | boats that fish a cloud for its lights |
+| SpaceWalk | a shift outside; the visors mirror the world below |
+| SupplyFall | cargo under striped parachutes in the last light |
+| EngineHeart | the hall in which a ship's star burns in a vessel of glass |
+| CylinderWorld | a country on the inside of a cylinder, by day and by night |
+| CraterTown | a town of eleven domes on an airless moon |
+| CrawlerCaravan | towns on tracks crossing the dunes at daybreak |
+| ChartRoom | a round room with the chart of the lanes hanging in it as a ball of light |
+| OvergrownHall | a dock left alone for two hundred years, and what grows in it |
+| OrbitalFair | a fair on a round deck: great wheel, merry-go-round, coaster, stalls |
+| SunForge | ten mirrors, a drop of molten iron, and the beams drawn out of it |
+
+107 entries in Komplett.xml (four to six a scene), 28 models: `Tools/shipyard/wonders.py`, `ways.py`, `places.py`.  The
+shipyard has 133 models now.
+
+**What is new in the way they are made**
+
+* **A picture in an opening**: GateWindow's ring is open; its shader finds where a ray crosses the plane of the opening
+  and paints the other sky there.  Craft beyond the plane stand in the other sky's light.  Which sky surrounds the camera
+  is decided by the camera's own side of the plane, exactly at the plane: 0.8 units before it, the wrong sky stood round
+  the ring for some frames of the passage, and the bench reported both ends of that as jumps.
+* **What moves is moved in the vertex stage**: the medusa's bell and threads, the tree's leaves, the coaster's cars, the
+  train on its line.  The line is one function of the way along it, in the shader; track, train and camera all take their
+  place from it, so none of them can leave the others.  `track()` of OrbitalFair and `coaster()` of places.py are the
+  same curve and have to stay so; CylinderWorld shares its river the same way.
+* **Glass by ray**: TerrariumDrift draws only the far half of a pane and works the near half out as a mirror on top.
+  A pane is left out of the model's baked shade (`SHADES`); closed glass would otherwise have put its gardens in the dark.
+
+**Lathes turned inside out.**  `lathe()` faces outwards when its profile runs with rising z.  Nine profiles in kits.py,
+sites.py and works.py were written the other way round and then reversed once too often: one saw through the near wall
+at the far one.  Seven models of (101) are built again: WreckageHighDrift, WreckageColdWake, SailerDaybreak,
+SailerLongReach, FieldMistral, HarbourHighTessaly, HarbourAmberDeep.
+
+**What the measurements found.**
+* GateWindow: the two jumps above.
+* AuroraCrossing: a new curtain begins where its pattern is flat, and there it stood for some frames as a wide blob; it
+  grows from nothing now.  The light on the hull changed its side in one step half way between two curtains; its
+  direction is a sine of the way across now.  And the camera flies through curtains: a bright one swept across the
+  picture within a few frames, so they thin to a veil close to it.
+* TerrariumDrift: globes that drift into the light of the first one were put 26 units aside by an `if`.  They give way
+  along a smooth curve now.  SupplyFall had the same `if` with a swaying position in it; it asks for the resting place.
+* StarRailway's roof view rides through a lit hoop every two seconds, and each flashed across the corners of the
+  picture (41 frames with a blinking tile).  Within 34 metres of the camera the hoops dim, and the train goes slower in
+  that view; what is left (8 to 11 frames) is a dark mast passing before a bright cloud.
+* The music reached AuroraCrossing, CylinderWorld, CraterTown and EngineHeart mostly by their small lamps; the kick takes
+  part of the main light as well.  react_sync now lies between 0.29 (EngineHeart) and 0.75 (RelicSphere).
+
+**A false alarm.**  `screen.py` calls GateWindow a flash (its largest change is 22 times the median).  It gives each
+scene eight seconds, so the flight through the gate runs three times as fast as in the app, and behind the gate the
+picture is calm: a large maximum over a small median.  Frame by frame the passage is even.
+
+**Cost** at 1920 x 1080: 0.5 to 1.1 ms a frame for eighteen of them, CrawlerCaravan 1.5, ChartRoom 2.0, OvergrownHall
+2.3.  Five scenes of known cost were measured along with them, in two runs: they read too long by 1.24 (another program
+had some 40 % of the card) and by 1.19 (alone); each run is divided by its factor, and the two agree within
+12 % but for EngineHeart, SpaceWalk and SunForge (20 %).
+
+**Bench.**  All 107 entries over the event piece, each with its final shader: no jump, no stepping, no flicker, no flat
+frame; the one flickering tile left is StarRailway's mast.  The same, without any finding, for three entries each of
+OrbitalDebrisField, SolarSailArmada, RainPort and CloudHarbour, which show the models built again.

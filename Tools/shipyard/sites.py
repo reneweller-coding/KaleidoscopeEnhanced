@@ -33,7 +33,7 @@ def rain_port(c):
     for i, (x, z) in enumerate(PADS):
         with c.at(move(x, 0, z)):
             with c.at(UP):
-                c.lathe([(0, 46), (0.9, 45), (0.9, 38)][::-1], 64, ["dark", "hazard"])
+                c.lathe([(0, 46), (0.9, 45), (0.9, 38)], 64, ["dark", "hazard"])
             c.face((-38, 0.92, 38), (38, 0.92, 38), (38, 0.92, -38), (-38, 0.92, -38), "can", fit="all")
             for a in np.radians(np.arange(0, 360, 15)):
                 c.lamp((45.6 * np.cos(a), 1.2, 45.6 * np.sin(a)), 0.9, "blue" if i != 1 else "green")
@@ -80,7 +80,7 @@ def rain_port(c):
         with c.at(move(-230 + 34 * (i % 3), 0, 175 + 36 * (i // 3))):
             c.ball((0, 15, 0), 13, "plate", 28)
             with c.at(UP):
-                c.lathe([(0, 8.5), (8, 9.5)][::-1], 20, "truss")
+                c.lathe([(0, 8.5), (8, 9.5)], 20, "truss")
             c.tube((0, 1.5, 0), (40, 1.5, -40), 0.7, "pipe", 8)
     for _ in range(9):                                       # cans waiting for a lift
         x, z = g.uniform(190, 330), g.uniform(120, 200)
@@ -95,7 +95,7 @@ def rain_port(c):
             c.box((0, 3.1, 0.8), (2.8, 1.2, 2.6), {"": "deck", "+y": "plate"}, bevel=0.2)
             if i % 2:
                 with c.at(move(0, 2.4, -8)):
-                    c.lathe([(-5, 0.1), (-5, 1.7), (5, 1.7), (5, 0.1)][::-1], 16, ["dark", "plate", "dark"])
+                    c.lathe([(-5, 0.1), (-5, 1.7), (5, 1.7), (5, 0.1)], 16, ["dark", "plate", "dark"])
                 c.box((0, 0.8, -8), (3, 0.6, 10.6), "truss")
             for w in (-1, 1):
                 c.lamp((w * 1.1, 1.4, 2.9), 0.5, "white"), c.lamp((w * 1.2, 1.4, -2.9), 0.35, "red")
@@ -188,7 +188,7 @@ def cloud_harbour(c):
             with c.at(turn("z", a)):
                 c.truss((40, 0, -70), (190, 0, -120), 10)
                 with c.at(move(196, 0, -122), turn("y", 90)):
-                    c.lathe([(-26, 44), (-26, 48), (26, 40), (26, 36)][::-1], 40, ["truss", "dark", "truss", "plate"], closed=True)
+                    c.lathe([(-26, 44), (-26, 48), (26, 40), (26, 36)], 40, ["truss", "dark", "truss", "plate"], closed=True)
                     for q in range(5):
                         with c.at(turn("z", 72 * q), turn("x", 28)):
                             c.box((20, 0, 0), (36, 1.2, 9), "plate")
@@ -200,7 +200,7 @@ def cloud_harbour(c):
                 with c.at(move(z=z), turn("z", a)):
                     c.box((32, 0, 0), (30, 16, 24), {"+x": "dock", "": "dark"}, fit=1, bevel=1.5)
                     c.lamp((49, 0, 10), 3, "amber")
-        c.lathe([(-478, 0.1), (-470, 26), (-440, 40), (-418, 30), (-412, 0.1)][::-1], 36, ["dark", "plate", "plate", "dark"], smooth=False)
+        c.lathe([(-478, 0.1), (-470, 26), (-440, 40), (-418, 30), (-412, 0.1)], 36, ["dark", "plate", "plate", "dark"], smooth=False)
         c.lamp((0, 0, -484), 8, "red")
         c.struts([(0, 0, 608)], [(0, 0, 660)], 1.2)
         c.lamp((0, 0, 662), 7, "red")

@@ -51,7 +51,7 @@ $cat = Get-Content (Join-Path $root "Presets\Komplett.xml") -Raw
 $themeOf = @{}
 # The craft of Tools/shipyard say themselves what they are: a scene of another family (Hologram, Condensation) may
 # show one first, and the first scene would decide.
-$stationNames = '^(Station|Capital|Spindle|Refinery|Shipyard|Depot|Relay|Rock|Farm|Belt|Dock|Promenade|Ladder|Field|Harbour|Bridge|Lounge|Comet|Ring|Wreckage)'
+$stationNames = '^(Station|Capital|Spindle|Refinery|Shipyard|Depot|Relay|Rock|Farm|Belt|Dock|Promenade|Ladder|Field|Harbour|Bridge|Lounge|Comet|Ring|Wreckage|Gate|Medusa|Relic|Festival|Telescope|Beacon|NightLine|Canopy|Crew|Worksite|Glass|EngineHall|Cylinder|Crater|Crawler|Chart|Overgrown|Fair|Forge)'
 $craft = Get-Content (Join-Path $root "Tools\shipyard\yard.tsv") -Encoding UTF8 |
     Where-Object { $_ -and $_ -notmatch '^#' } | ForEach-Object { ($_ -split "`t")[0] }
 foreach ($c in $craft) {

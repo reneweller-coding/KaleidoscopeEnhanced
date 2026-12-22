@@ -32,6 +32,7 @@ Aurora	7	7	4	6	3	5	6	5	3	6	5
 AuroraAustralisCurtainSwell	8	7	3	5	3	6	6	2	2	7	6
 AuroraBorealisCurtainFlight	5	6	3	5	4	4	4	1	2	2	3
 AuroraBorealisOverFjord	9	8	3	5	3	8	8	2	3	8	6
+AuroraCrossing	8	9	4	3	7	7	9	5	5	8	6
 AuroraVeil	7	7	2	5	2	6	5	2	2	5	5
 BacteriophageIcosahedralCapsidInjection	3	2	4	4	3	3	3	3	2	3	2
 BaitBallVortex	5	2	2	4	2	4	4	1	0	5	3
@@ -107,6 +108,7 @@ CenoteLightShaft	8	4	1	7	1	7	6	1	0	8	4
 CentroidSunArc	5	2	1	4	1	4	3	1	0	5	3
 CephalopodChromatophores	4	1	3	3	5	4	4	2	4	2	3
 ChainmailRingRipple	3	1	5	5	4	4	5	6	6	1	3
+ChartRoom	6	9	6	6	5	6	9	7	5	8	4
 CherenkovCascadeShower	4	5	5	5	4	3	5	5	4	3	3
 CherenkovRadiationWakefield	3	4	7	3	6	3	6	5	5	2	3
 CherryBlossomFront	8	0	0	1	2	7	6	0	0	7	4
@@ -134,6 +136,7 @@ CloudSeaSummit	9	4	1	3	2	8	7	0	0	9	4
 CollatzFractalTreeAbyss	5	3	4	4	6	5	5	3	5	3	4
 CometHarvest	7	9	2	6	3	6	8	2	2	8	4
 CometRide	6	9	3	5	2	5	6	3	1	5	3
+CometTree	8	8	3	3	6	9	9	2	3	9	7
 ConcertCrowd	2	1	7	6	2	2	5	7	6	1	2
 Condensation	6	7	2	5	2	5	5	2	1	4	3
 ConformalLogPolarDive	3	2	7	3	9	3	7	6	8	1	3
@@ -149,6 +152,8 @@ CosmicRayTransitionRadiation	3	3	6	5	4	3	4	8	7	1	3
 CosmicStringCuspKinkGravitationalRadiation	3	4	7	5	6	2	5	6	5	1	3
 CosmicStringHyperspaceWeb	3	4	8	3	6	3	7	8	8	2	3
 CosmicWebFilamentAnisotropy	4	6	5	5	3	3	5	5	4	3	3
+CraterTown	6	9	3	5	2	6	8	3	1	8	4
+CrawlerCaravan	7	7	3	5	3	7	9	3	2	9	7
 Creature	7	5	2	6	2	7	7	1	0	6	4
 CrepuscularRaysForest	8	3	3	5	2	7	7	1	1	8	5
 CrossSection	4	5	3	5	2	4	3	4	1	3	2
@@ -173,6 +178,7 @@ CyberRibbonHighway	2	3	8	5	5	2	7	8	7	1	2
 CyberspaceDNAHelix	4	4	5	5	3	4	5	6	4	2	4
 CyberVoxelTerraform	2	3	7	5	5	2	6	7	5	1	2
 CyborgHiveShip	3	6	5	5	2	3	5	4	2	4	2
+CylinderWorld	7	9	3	3	3	8	9	3	2	9	6
 CymaticsPlate	6	5	3	6	3	5	5	5	3	3	4
 DandelionClock	5	0	1	3	1	5	3	0	0	5	4
 DarkAmbientTunnel	7	4	3	2	5	5	5	4	5	3	5
@@ -214,6 +220,7 @@ EinsteinHatTiling	4	1	2	3	4	5	4	3	3	3	4
 EinsteinRingGravitationalLens	4	6	6	4	7	4	7	5	6	3	5
 EmbroideryHoopStitches	7	0	1	2	1	4	3	0	0	3	7
 EndOfTheUniverse	6	9	1	7	2	4	8	2	1	7	4
+EngineHeart	3	8	8	6	5	5	8	9	6	6	2
 EnneperMinimalSurfaceHyperfold	6	5	3	4	4	7	6	3	3	4	5
 ErodedLand	7	2	1	3	1	6	8	0	0	8	3
 EscalatorHallCrossing	4	0	3	5	2	4	3	2	1	3	2
@@ -274,6 +281,7 @@ GaltonBoardBeads	3	1	2	4	1	3	3	4	1	2	3
 GammaRayBurst	2	2	2	2	2	2	4	2	2	2	2
 GasGiantAtmosphere	7	8	1	3	1	5	8	0	0	7	3
 GasGiantCloudCity	5	6	1	4	1	3	3	0	0	3	2
+GateWindow	6	10	4	4	7	6	9	4	5	8	4
 GearWorks	3	1	6	5	3	4	5	4	3	3	2
 GeomagneticDynamoCore	3	4	6	4	5	3	5	6	5	2	4
 GeothermalFumaroleMineralSpires	4	2	3	4	2	4	4	1	0	3	2
@@ -287,6 +295,7 @@ GlassStack	7	1	2	3	4	8	7	3	1	5	4
 GlassVesselsOIT	4	1	2	4	2	4	3	1	0	3	2
 GlitchMatrixHypercube	2	2	8	4	7	2	7	8	7	1	2
 GlowwormCaveThreads	7	5	3	6	3	6	6	5	3	5	6
+GoldenMirror	5	10	4	3	2	7	8	4	2	8	3
 GranularCloudSynth	4	2	3	4	4	4	4	4	4	2	5
 GrapheneDiracPlasmonics	2	1	7	1	6	3	5	7	6	1	3
 GrapheneGyroidTriplyPeriodicMinimalSurface	5	3	3	4	3	5	5	4	3	3	4
@@ -401,6 +410,7 @@ KluverFormConstants	4	2	5	4	8	4	6	4	7	2	4
 KnittingRowsGrow	7	0	1	2	1	3	3	1	0	2	7
 KoiPondAbove	8	0	1	2	2	8	6	0	1	7	6
 KumikoLatticeShoji	5	0	1	3	1	5	3	2	0	4	3
+LanternFestival	8	8	4	3	4	8	9	3	2	9	7
 LanternRise	8	1	1	3	2	7	8	1	0	8	6
 LargeHadronCollision	4	6	6	5	4	3	5	6	5	2	3
 LaserArena	1	2	10	5	6	1	8	10	7	1	3
@@ -452,6 +462,7 @@ MarangoniConvectionTearsOfWine	4	2	7	3	6	4	6	6	4	3	6
 MarbleRunTrack	7	0	2	3	2	3	3	2	1	2	7
 MatrioshkaBrain	4	8	4	5	4	5	8	6	5	3	4
 MatryoshkaPhotoDoll	4	2	3	4	4	4	3	2	2	3	3
+MedusaShoal	9	9	3	3	8	8	9	4	5	8	7
 MelodyConstellation	6	6	2	6	2	4	5	4	2	5	5
 MelodyKaleidoscope	5	4	4	6	5	4	4	6	6	2	4
 MelodyRidgeline	5	1	1	5	1	4	3	2	1	4	3
@@ -509,9 +520,11 @@ Murmuration	5	1	1	3	1	4	3	1	0	5	3
 MusicalFountainShow	5	2	8	4	5	6	8	8	5	4	5
 MusicBoxCylinder	4	0	2	3	1	4	3	3	0	3	3
 MyceliumNeuralPulse	5	5	2	6	3	3	3	4	3	2	3
+NavigationLight	7	9	3	6	2	6	8	3	1	8	5
 NebulaCliffs	7	9	1	5	3	6	7	1	1	6	3
 NebulaCloud	5	6	2	5	2	3	3	3	1	4	3
 NebulaShipyard	5	10	3	4	1	5	7	3	0	7	3
+NebulaTrawlers	7	9	3	4	4	7	8	2	2	8	6
 NeonCyberVoxelFlight	1	2	9	3	6	1	7	9	7	1	3
 NeonFluidDynamics	4	1	5	1	8	5	6	3	4	3	6
 NeonHighwayDrive	2	3	7	5	4	2	5	5	5	2	3
@@ -547,6 +560,7 @@ OpticalDispersionCausticVault	3	1	4	3	5	3	4	2	3	2	3
 OpticalLatticeAtoms	4	4	5	4	4	3	4	7	4	2	3
 OrbitalDebrisField	5	9	3	6	1	4	7	3	1	7	3
 OrbitalDrop	5	5	4	5	3	4	5	3	3	2	3
+OrbitalFair	3	7	8	5	5	6	9	7	5	7	5
 OrbitalRingStation	6	10	2	4	1	6	8	2	0	6	3
 OrbitalShells	6	7	4	5	5	5	6	4	3	4	4
 OrbitalSunrise	8	9	1	5	1	6	6	0	0	8	3
@@ -555,6 +569,7 @@ Origami	6	1	3	2	3	6	5	4	2	4	4
 OrigamiMirrorKaleidoscope	4	1	6	2	7	5	5	5	6	2	4
 OrreryBrass	5	4	2	5	2	5	5	2	1	5	3
 OscilloRings	4	3	8	3	7	4	7	9	6	2	5
+OvergrownHall	8	6	2	6	4	8	9	2	3	9	7
 PapercutShadowBox	6	1	1	5	2	6	5	0	0	6	4
 ParticleFlow	6	3	4	4	6	6	6	4	5	4	6
 ParticleGalaxy	7	9	3	5	3	6	7	3	2	6	4
@@ -663,6 +678,7 @@ RelativisticKelvinHelmholtzShear	3	1	8	2	8	3	6	8	7	1	4
 RelativisticKerrPlasmaDisk	5	8	5	5	5	5	7	4	4	4	4
 RelativisticPlasmaZpinchInstability	3	2	7	3	6	3	6	6	6	2	4
 RelativisticSynchrotronPulsarWind	5	6	5	4	5	4	6	4	4	3	4
+RelicSphere	6	9	4	6	7	7	9	5	6	8	4
 RhythmLoomWeave	3	0	3	4	2	3	3	5	2	2	3
 RibbonTunnel	3	4	8	4	7	3	7	9	8	1	4
 RibosomeAssemblyLine	3	1	2	4	2	3	3	3	1	2	2
@@ -740,6 +756,7 @@ SpaceElevator	6	9	3	4	1	6	8	3	1	8	3
 SpaceElevatorTransit	4	9	4	4	2	5	8	5	2	7	3
 Spaceship	5	9	3	6	1	5	6	1	0	5	2
 SpaceStationPromenade	4	8	4	6	3	5	7	4	2	5	6
+SpaceWalk	5	10	2	4	1	5	8	3	0	8	3
 SpectralOrb	5	3	5	3	5	5	6	3	2	3	5
 SpectralTorus	6	4	4	4	5	6	6	4	3	3	5
 SpectroCanyon	4	4	3	6	2	4	4	5	4	3	4
@@ -770,6 +787,7 @@ StainedGlassRosette	5	1	5	1	8	8	8	4	7	6	5
 Starfield	6	7	5	3	4	5	6	3	3	4	4
 StargateWormhole	3	6	9	4	7	3	8	8	8	1	3
 StarlingMurmuration	7	1	2	4	2	7	6	0	0	6	4
+StarRailway	6	9	6	5	4	6	9	6	4	9	6
 StarryNightFlow	5	3	5	3	8	8	7	2	6	7	6
 StarShattering	3	6	4	5	2	3	4	4	2	4	2
 StarshipPlanetaryOrbit	7	10	2	4	1	6	8	1	0	7	3
@@ -791,6 +809,7 @@ SubglacialVolcanicPillowLava	5	4	4	5	5	4	5	3	4	3	5
 SubwayMapPulse	3	0	3	3	2	3	3	4	1	3	3
 SundialShadowSweep	7	7	1	3	1	4	3	2	0	3	2
 SundogHaloSky	5	2	1	4	2	5	4	0	0	7	3
+SunForge	4	9	7	4	5	6	9	7	6	9	2
 SuperbloomOpening	4	1	2	4	3	4	3	1	1	4	3
 SupercellMesocyclone	5	1	1	6	1	5	6	0	0	7	3
 SuperconductingFluxoniumQubitCircuit	3	3	5	5	4	3	4	5	4	2	3
@@ -812,6 +831,7 @@ SupernovaRemnant	5	7	1	4	2	3	4	1	1	4	2
 SupernovaRemnantNebula	4	7	6	5	4	3	5	6	5	3	4
 SuperradiantBlackHoleBomb	2	3	8	2	7	3	6	6	7	1	3
 SuperradiantTokamakIgnition	3	3	7	3	8	4	6	7	8	1	4
+SupplyFall	6	7	5	2	4	8	8	5	3	7	6
 SuspensionBridgeCables	6	2	3	6	2	6	5	3	1	5	3
 Swarm	5	5	5	5	4	4	6	4	3	3	4
 SynchrotronRadiationRing	3	4	5	6	3	3	4	5	5	2	4
@@ -824,6 +844,7 @@ TempleLanternHall	8	3	4	5	4	9	9	4	4	8	7
 TemporalZoomSSM	2	1	4	4	5	4	4	5	5	2	4
 TensegrityFloat	4	1	2	4	2	4	4	1	0	3	2
 TerraformingColony	3	5	1	4	0	2	4	1	0	4	2
+TerrariumDrift	8	8	3	2	5	8	9	3	3	8	7
 TeslaLightningTree	2	2	7	5	5	2	6	6	6	1	3
 TessellatedLavaLake	4	3	5	5	3	4	5	3	3	3	3
 TessellatedOcean	6	4	1	7	1	4	3	1	0	5	3

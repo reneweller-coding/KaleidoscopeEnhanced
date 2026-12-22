@@ -1336,14 +1336,27 @@ Scene2D/ZoetropeSlitStrips.frag	audioSwell	main: vec2 sh = [sp] * m * vec2 ( 1.0
 Scene2D/ZonohedronBloom.frag	audioSwell	main: float d = min ( min ( seg3 ( q , vec3 ( 1.0 , 0.0 , 0.0 ) , vec3 ( 0.5 ) ) , seg3 ( q , vec3 ( 0.0 , 1.0 , 0.0 ) , vec3 ( 0.5 ) ) ) , seg3 ( q , vec3 ( 0.0 , 0.0 , 1.0 ) , vec3
 Scene2D/ZonohedronBloom.frag	audioSwell	main: vec3 q = abs ( x - c ) / [open]
 Scene2D/ZonohedronBloom.frag	hueP	main: col += [famLight] ( fh , 0.3 + 0.4 * hc , 0.5 ) * exp ( - pow ( d / ew , 2.0 ) ) * exp ( - 0.3 * t ) * 0.25
+Scene3D/AuroraCrossing.frag	audioKick	aurora: return [sum] / ( 1.0 + 0.42 * max ( sum . r , max ( sum . g , sum . b ) ) )
+Scene3D/AuroraCrossing.frag	audioKick	aurora: sum += tone * dens * ( shape * bright + hem * ( 0.30 + 0.35 * [audioKick] ) * ray ) * min ( go , 2.0 * thick / flat_ ) * exp ( - t / 300.0 )
+Scene3D/AuroraCrossing.frag	audioSwell	aurora: return [sum] / ( 1.0 + 0.42 * max ( sum . r , max ( sum . g , sum . b ) ) )
+Scene3D/AuroraCrossing.frag	audioSwell	backdrop: col += ( 0.25 + cloud ) * hsv2rgb ( vec3 ( 0.385 + 0.10 * sin ( tintP ) , 0.75 , 1.0 ) ) * over * 0.14 * ( 0.7 + 0.6 * [audioSwell] )
+Scene3D/AuroraCrossing.frag	hueP	aurora: return [sum] / ( 1.0 + 0.42 * max ( sum . r , max ( sum . g , sum . b ) ) )
+Scene3D/AuroraCrossing.frag	hueP	aurora: sum += [tone] * dens * ( shape * bright + hem * ( 0.30 + 0.35 * audioKick ) * ray ) * min ( go , 2.0 * thick / flat_ ) * exp ( - t / 300.0 )
 Scene3D/BlackHoleSurvey.frag	audioKick	backdrop: col += [left] * l . rgb
 Scene3D/BlackHoleSurvey.frag	audioKick	disc: float glow = ( 0.10 + 1.25 * body ) * hot * shift * shift * ( 0.56 + 0.62 * hear + 0.28 * audioSwell + 0.26 * [audioKick] )
 Scene3D/BlackHoleSurvey.frag	audioKick	disc: glow += 0.5 * exp ( - pow ( ( r - 3.15 ) / 0.22 , 2.0 ) ) * shift * shift * ( 0.8 + 0.4 * [audioKick] )
 Scene3D/BlackHoleSurvey.frag	audioSwell	backdrop: col += [left] * l . rgb
 Scene3D/BlackHoleSurvey.frag	audioSwell	disc: float glow = ( 0.10 + 1.25 * body ) * hot * shift * shift * ( 0.56 + 0.62 * hear + 0.28 * [audioSwell] + 0.26 * audioKick )
+Scene3D/CrawlerCaravan.frag	audioKick	backdrop: [else] last = m
+Scene3D/CrawlerCaravan.frag	audioKick	main: [else] col += k . lamps * ( ( 1.0 - run ) * ( 0.75 + 1.3 * e ) + run * ( 1.5 + 0.7 * audioKick ) )
 Scene3D/FadeOutDissolution.comp	audioFadeOut	main: float spin = [free] * ( t * 2.0 + h . z * 6.28 )
 Scene3D/GlacierTessellation.tese	audioBassSlow	glacierHeight: h += [audioBassSlow] * 1.5 * crevasse
 Scene3D/GlacierTessellation.tese	waveHP	glacierHeight: float h = ( base_cliff + wave1 + wave2 ) * ( 1.0 + audioSpectrumSlow [ band ] * 0.8 ) * [wh]
+Scene3D/LanternFestival.frag	audioKick	backdrop: return col * ( 0.86 + 0.22 * audioSwell + 0.12 * [audioKick] )
+Scene3D/LanternFestival.frag	audioSwell	backdrop: return col * ( 0.86 + 0.22 * [audioSwell] + 0.12 * audioKick )
+Scene3D/LanternFestival.frag	hueP	backdrop: col += [dye] ( floor ( h . x * 97.0 ) ) * step ( hash13 ( cell + 31.0 ) , share ) * in_ * ( exp ( - q ) + 0.12 * exp ( - q / 7.0 ) ) * ( 0.45 + 0.9 * e_ )
+Scene3D/NebulaTrawlers.frag	hueP	main: col += [tones] * spark . x * ( 0.55 + 1.1 * loud )
+Scene3D/OvergrownHall.frag	hueP	main: col += [hsv2rgb] ( vec3 ( hueP / 6.2831853 + 0.12 * ( spark . y - 0.5 ) , 0.55 , 1.0 ) ) * spark . x * ( 0.55 + 1.2 * loud )
 Scene3D/RainPort.frag	audioKick	field: col += c * streak * shine * 0.85 * ( 1.0 + 0.18 * [audioKick] )
 Scene3D/RollerCoaster.vert	audioKick	main: bright = ( 0.45 + 0.18 * pass * [audioKick] + 0.6 * audioDropSlow + 0.4 * audioBuildUp ) * clamp ( 1.0 - dist / 100.0 , 0.0 , 1.0 ) * 1.2
 Scene3D/StellarNurseryCollapse.vert	audioSwell	main: float omega = sqrt ( 2.0 / ( [r] * r * r + 0.2 ) ) * ( time * 0.4 + audioAdvance * 0.2 )

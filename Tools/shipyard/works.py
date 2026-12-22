@@ -209,12 +209,12 @@ def sail_ship(c):
     c.struts(A, np.tile((0, 0, 176.0), (8, 1)) + np.stack([np.cos(a), np.sin(a), 0 * a], 1) * 9, 0.42, "pipe")
     A = np.stack([np.cos(a[::2]), np.sin(a[::2]), 0 * a[::2]], 1) * B * 0.55
     c.struts(A, np.tile((0, 0, 118.0), (4, 1)), 0.36, "pipe")
-    c.lathe([(-12, 0.05), (-12, 15), (8, 15), (12, 9), (12, 0.05)][::-1], 24, ["dark", "accent", "plate", "dark"])
+    c.lathe([(-12, 0.05), (-12, 15), (8, 15), (12, 9), (12, 0.05)], 24, ["dark", "accent", "plate", "dark"])
     c.truss((0, 0, 10), (0, 0, 172), 9, r=0.5)               # the mast the hull rides on
     c.tube((0, 0, 10), (0, 0, 172), 1.6, "pipe", 8)
     with c.at(move(z=196)):                                   # the hull: a drum to live in, a bow with windows, tanks
         parts.drum(c, -20, 14, 19, bands=2)
-        c.lathe([(14, 17), (26, 15), (36, 7), (38, 0.05)][::-1], 32, ["dark", "deck", "plate"])
+        c.lathe([(14, 17), (26, 15), (36, 7), (38, 0.05)], 32, ["dark", "deck", "plate"])
         for q in parts.around(6, 15):
             with c.at(turn("z", q)):
                 c.ball((25, 0, -14), 6.4, "pipe", 16)
