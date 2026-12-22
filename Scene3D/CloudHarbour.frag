@@ -308,7 +308,8 @@ vec3 backdrop( vec3 d, float px )
 {
     vec3 low, high, deep, s = sun();
     air( low, high, deep );
-    float a = max( dot( d, s ), 0.0 ), swell = 0.78 + 0.30 * audioSwell + 0.12 * audioKick;
+    float a = max( dot( d, s ), 0.0 );
+    float swell = 0.78 + 0.30 * audioSwell + 0.12 * audioKick; // the light of all of it
     vec3  tone = mix( vec3( 1.0, 0.62, 0.32 ), vec3( 1.0, 0.93, 0.80 ), smoothstep( 0.0, 0.5, sunP ) );
     float e = max( d.y, 0.0 );
     vec3  sky = mix( low, high, 1.0 - exp( -3.4 * e ) );
