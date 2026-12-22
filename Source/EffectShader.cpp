@@ -367,6 +367,7 @@ void EffectShader::resetParameters()
         m_soloAtReset = soloCap();
     m_activationTime = -1.0e9f;
     m_progressT0 = -1.0e9f;
+    m_rampBent = false;
     m_advanceAtReset = -1.0e9f; // sceneAdvance starts again at 0
     // The clocks start again (m_clockT0): at a base of their own, hashed from the shader, the activation count and a
     // run salt -- not drawn with rand(), which would shift every parameter roll after it.
@@ -528,12 +529,15 @@ void EffectShader::setUniforms( double programTime, float interpolation, GLint t
         m_activationTime = time;
     if ( m_progressT0 < -0.9e9f )
         m_progressT0 = time;
-    m_sceneProgress = ( m_soloAtReset > 0.01f )
-                          ? ( time - m_progressT0 ) / m_soloAtReset
-                          : 0.f;
-    m_sceneProgress = ( m_sceneProgress < 0.f )   ? 0.f
-                      : ( m_sceneProgress > 1.f ) ? 1.f
-                                                  : m_sceneProgress;
+    // The ramp does not stop dead at 1 (22.12.2026): the scene stays on screen for the whole fade that follows its
+    // solo, and a camera that travels with the progress went from full speed to nothing in one frame -- SleeperHold's
+    // 46 metres of aisle showed it as a jump.  The last 4 % run out softly instead, towards 1 and never quite there.
+    m_sceneProgress = std::max( progressRamp( time ), 0.f );
+    if ( m_sceneProgress > RampEaseFrom )
+    {
+        const float rest = 1.f - RampEaseFrom;
+        m_sceneProgress = 1.f - rest * std::exp( -( m_sceneProgress - RampEaseFrom ) / rest );
+    }
     if ( m_progressUni >= 0 )
         glUniform1f( m_progressUni, m_sceneProgress );
 
@@ -1592,20 +1596,58 @@ bool EffectShader::sourceUsesProgress() const
     return false;
 }
 
-void EffectShader::setClimaxIn( float secs )
+float EffectShader::progressRamp( float t, float *rate ) const
 {
-    // Keep the CURRENT progress and bend the ramp so 0.95 lands in `secs`:
-    // p(now) = p0, p(now + secs) = 0.95  =>  span = secs / (0.95 - p0),
-    // origin = now - p0 * span.  A plain rescale would have thrown the arc
-    // backwards (pieces flying OUT again) the moment the prediction came in.
+    float v0 = 0.f, value = 0.f;
+    if ( m_soloAtReset > 0.01f )
+    {
+        const float s = t - m_progressT0;
+        if ( m_rampBent )
+        {
+            // The rate goes over from the old one to the new one within a few of the ramp's time constants.
+            const float left = std::exp( -std::max( s, 0.f ) / m_rampTau );
+            v0 = m_rampV1 + ( m_rampV0 - m_rampV1 ) * left;
+            value = m_rampP0 + m_rampV1 * s + ( m_rampV0 - m_rampV1 ) * m_rampTau * ( 1.f - left );
+        }
+        else
+        {
+            v0 = 1.f / m_soloAtReset;
+            value = s * v0;
+        }
+    }
+    if ( rate )
+        *rate = v0;
+    return value;
+}
+
+void EffectShader::bendProgress( float target, float secs, float limit )
+{
     if ( m_progressT0 < -0.9e9f || m_soloAtReset <= 0.01f || secs < 1.f )
         return;
-    const float p0 = m_sceneProgress;
-    if ( p0 >= 0.93f )
+    float       v0 = 0.f;
+    const float p0 = progressRamp( m_exprTime, &v0 );
+    if ( p0 >= limit )
         return; // already there; nothing to bend
-    const float span = secs / ( 0.95f - p0 );
-    m_progressT0 = m_exprTime - p0 * span;
-    m_soloAtReset = span;
+    // Keep the CURRENT progress and its rate, and let the target land in `secs`.  A plain rescale would have thrown the
+    // arc backwards (pieces flying OUT again) the moment the prediction came in; a straight line from here to there
+    // (until 22.12.2026) kept the place but changed the speed of everything staged in one frame.
+    // The rate decays from v0 to v1 with the time constant tau:  p(s) = p0 + v1 * s + (v0 - v1) * tau * (1 -
+    // e^(-s/tau)). tau is so short that the old rate uses up at most 40 % of the way, so v1 stays positive and the ramp
+    // never turns back; p(secs) = target gives v1.
+    const float way = target - p0;
+    m_rampTau = std::min( 0.25f * secs, 0.4f * way / std::max( v0, 1e-6f ) );
+    const float k = m_rampTau * ( 1.f - std::exp( -secs / m_rampTau ) );
+    m_rampP0 = p0;
+    m_rampV0 = v0;
+    m_rampV1 = ( way - v0 * k ) / ( secs - k );
+    m_progressT0 = m_exprTime;
+    m_soloAtReset = secs;
+    m_rampBent = true;
+}
+
+void EffectShader::setClimaxIn( float secs )
+{
+    bendProgress( 0.95f, secs, 0.93f );
 }
 
 void EffectShader::setStayIn( float secs )
@@ -1618,14 +1660,7 @@ void EffectShader::setStayIn( float secs )
     // not the scheduler's solo.
     if ( soloCap() > 0.01f )
         return;
-    if ( m_progressT0 < -0.9e9f || m_soloAtReset <= 0.01f || secs < 1.f )
-        return;
-    const float p0 = m_sceneProgress;
-    if ( p0 >= 0.98f )
-        return;
-    const float span = secs / ( 1.f - p0 );
-    m_progressT0 = m_exprTime - p0 * span;
-    m_soloAtReset = span;
+    bendProgress( 1.f, secs, 0.98f );
 }
 
 bool EffectShader::usesFluid()

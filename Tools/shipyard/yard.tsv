@@ -133,3 +133,22 @@ ChartRoomNorthMeridian	chart_room	11	slate	North Meridian			0.55	0.9
 OvergrownDockTwelve	overgrown	11	olive	Dock Twelve			0.4	1.8
 FairLanternBrothers	fair	11	white	Lantern Brothers			0.6	0.8
 ForgeDaybreak	forge	11	iron	Daybreak Works	FO-3	High Vire	0.55	1.1
+StationMarrowgate	torn_wheel	301	soot	Marrowgate	ST-31	Marrowgate	0.5	1.8
+StationThirdWatch	torn_wheel	318	iron	Third Watch	ST-07	Third Watch	0.5	1.7
+FlotillaLastOut	flotilla	303	soot	Last Out	M-000	no home port	0.5	1.9
+FlotillaNoHarbour	flotilla	321	umber	No Harbour	M-000	no home port	0.5	1.9
+BulkerUndertow	long_hull	305	iron	Undertow	BK-01	Far Tessaly	0.5	1.3
+BulkerSlowEclipse	long_hull	324	slate	Slow Eclipse	BK-04	Dunmore	0.55	1.2
+DriftHannahQuill	cold_ship	307	frost	Hannah Quill	AM-5501	Corrin's Berth	0.4	1.5
+BaseRainwood	mud_base	309	wet	Rainwood	DB-2	Rainwood	0.5	1.8
+RubbleBlackSeam	rubble	311	seam	Black Seam	OR-000	Dunmore	0.3	1.0
+TunnelBehindTheWalls	crawlway	331	soot	Behind the Walls			0.4	1.9
+BarLowTide	bar_room	333	iron	Low Tide			0.5	1.8
+BarThirdShift	bar_room	347	umber	Third Shift			0.5	1.6
+SleepersLongNight	sleeper_hall	335	steel	Long Night			0.5	0.8
+SealedDockNine	sealed_dock	337	soot	Dock Nine			0.35	1.7
+ColdHoldTamarack	cold_hold	339	frost	Tamarack			0.4	1.5
+CabinOddPenny	cabin	341	umber	Odd Penny			0.5	1.7
+DriftPaleMaren	cold_ship	343	umber	Pale Maren	AM-0719	Lantry	0.4	1.6
+SleepersWinterGrain	sleeper_hall	345	white	Winter Grain			0.5	0.7
+CabinThinLuck	cabin	349	iron	Thin Luck			0.5	1.8

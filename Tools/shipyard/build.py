@@ -34,8 +34,10 @@ import works        # noqa: E402
 import wonders      # noqa: E402
 import ways         # noqa: E402
 import places       # noqa: E402
+import dark         # noqa: E402
+import below        # noqa: E402
 
-YARDS = (ships, stations, interiors, grown, kits, works, sites, rooms, wonders, ways, places)
+YARDS = (ships, stations, interiors, grown, kits, works, sites, rooms, wonders, ways, places, dark, below)
 CLASSES, LENGTHS = {}, {}
 TEXELS = dict({k: 4600.0 for k in stations.CLASSES}, lander=1500.0)
 PICTURES, SHADES = {}, {}                                    # classes with pictures or a way of shading of their own
@@ -62,6 +64,11 @@ LIVERIES = {
     # what somebody else built (wonders.py): stone, metal, its light
     "basalt": dict(hull="4c4a52", accent="8a6a3a", dark="1c1b20", trim="3a3940", bloom="ffb45a"),
     "verdigris": dict(hull="4a5a56", accent="6f8f7a", dark="161f1f", trim="39463f", bloom="5af0d8"),
+    # the worn and the lost (dark.py, below.py)
+    "soot": dict(hull="6b6a66", accent="7a3a24", dark="1b1c1f", trim="4e4f50"),
+    "frost": dict(hull="8f999f", accent="3f5a6e", dark="1f252b", trim="6d767c", rock="d6e6f2"),
+    "wet": dict(hull="6a7068", accent="8f4a22", dark="1f231f", trim="555a52"),
+    "seam": dict(hull="b9b6ab", accent="b0702a", dark="2d2f34", trim="7d8084", rock="57504a"),
     "dusk": dict(hull="8f8cc4", accent="33307e", dark="191634", bloom="ff7ae0", lamps=("ffe0fa", "ffc8f0", "ff5a9a", "9a8cff", "ff9ae8", "7aa8ff")),
 }
 

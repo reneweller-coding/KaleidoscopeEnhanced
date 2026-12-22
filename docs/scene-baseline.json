@@ -1002,6 +1002,17 @@
    "std_min": 0.03014,
    "strobe": 2.29
   },
+  "BrokenWheel": {
+   "luma": 0.2183,
+   "motion": 0.01382,
+   "motion_min": 0.0127,
+   "n": 15,
+   "seeds": 3,
+   "std": 0.11744,
+   "std_max": 0.11764,
+   "std_min": 0.11676,
+   "strobe": 2.01
+  },
   "BrutalistAtriumWaterfall": {
    "luma": 0.2537,
    "motion": 0.00889,
@@ -2179,6 +2190,17 @@
    "std_min": 0.01946,
    "strobe": 1.54
   },
+  "ColdHold": {
+   "luma": 0.18,
+   "motion": 0.09168,
+   "motion_min": 0.08941,
+   "n": 15,
+   "seeds": 3,
+   "std": 0.1294,
+   "std_max": 0.13259,
+   "std_min": 0.12748,
+   "strobe": 1.81
+  },
   "CollatzFractalTreeAbyss": {
    "luma": 0.2675,
    "motion": 0.0132,
@@ -2784,6 +2806,17 @@
    "std_min": 0.05708,
    "strobe": 2.03
   },
+  "DarkMass": {
+   "luma": 0.1082,
+   "motion": 0.00559,
+   "motion_min": 0.00512,
+   "n": 18,
+   "seeds": 3,
+   "std": 0.08031,
+   "std_max": 0.08134,
+   "std_min": 0.07894,
+   "strobe": 4.31
+  },
   "DarkMatterWeb": {
    "luma": 0.1594,
    "motion": 0.02001,
@@ -2805,6 +2838,17 @@
    "std_max": 0.15934,
    "std_min": 0.14102,
    "strobe": 7.5
+  },
+  "DeadDrift": {
+   "luma": 0.1218,
+   "motion": 0.02295,
+   "motion_min": 0.02234,
+   "n": 15,
+   "seeds": 3,
+   "std": 0.1665,
+   "std_max": 0.16792,
+   "std_min": 0.16128,
+   "strobe": 2.08
   },
   "DeepSeaHydrothermalChimneyPillar": {
    "luma": 0.3119,
@@ -3048,6 +3092,17 @@
    "std_min": 0.10142,
    "strobe": 7.78
   },
+  "DocksideBar": {
+   "luma": 0.156,
+   "motion": 0.03915,
+   "motion_min": 0.03893,
+   "n": 18,
+   "seeds": 3,
+   "std": 0.10947,
+   "std_max": 0.11003,
+   "std_min": 0.1085,
+   "strobe": 1.83
+  },
   "DolomitesAlpenglow": {
    "luma": 0.2559,
    "motion": 0.00833,
@@ -3080,6 +3135,17 @@
    "std_max": 0.12561,
    "std_min": 0.09998,
    "strobe": 1.3
+  },
+  "DownsideBase": {
+   "luma": 0.2572,
+   "motion": 0.01611,
+   "motion_min": 0.016,
+   "n": 15,
+   "seeds": 3,
+   "std": 0.06177,
+   "std_max": 0.0625,
+   "std_min": 0.06045,
+   "strobe": 3.97
   },
   "DoyleSpiralTexture": {
    "luma": 0.3224,
@@ -6117,6 +6183,17 @@
    "std_min": 0.06766,
    "strobe": 1.54
   },
+  "LongShadow": {
+   "luma": 0.202,
+   "motion": 0.03777,
+   "motion_min": 0.03467,
+   "n": 15,
+   "seeds": 3,
+   "std": 0.13619,
+   "std_max": 0.13666,
+   "std_min": 0.11833,
+   "strobe": 1.86
+  },
   "LorenzAttractorHyperLoom": {
    "luma": 0.4033,
    "motion": 0.0133,
@@ -6853,6 +6930,17 @@
    "std_max": 0.09395,
    "std_min": 0.05798,
    "strobe": 2.53
+  },
+  "MinerCabin": {
+   "luma": 0.1286,
+   "motion": 0.0072,
+   "motion_min": 0.00669,
+   "n": 15,
+   "seeds": 3,
+   "std": 0.12734,
+   "std_max": 0.13373,
+   "std_min": 0.12389,
+   "strobe": 2.8
   },
   "MirrorBallRoom": {
    "luma": 0.1045,
@@ -9395,6 +9483,17 @@
    "std_min": 0.1137,
    "strobe": 2.19
   },
+  "RunningDark": {
+   "luma": 0.0746,
+   "motion": 0.01195,
+   "motion_min": 0.01162,
+   "n": 18,
+   "seeds": 3,
+   "std": 0.10297,
+   "std_max": 0.10365,
+   "std_min": 0.10293,
+   "strobe": 2.01
+  },
   "RunwayApproachLights": {
    "luma": 0.0996,
    "motion": 0.0043,
@@ -9592,6 +9691,17 @@
    "std_max": 0.11728,
    "std_min": 0.09154,
    "strobe": 2.5
+  },
+  "SealedSection": {
+   "luma": 0.165,
+   "motion": 0.02807,
+   "motion_min": 0.02396,
+   "n": 15,
+   "seeds": 3,
+   "std": 0.10736,
+   "std_max": 0.10913,
+   "std_min": 0.10338,
+   "strobe": 2.65
   },
   "SectionMemoryHalls": {
    "luma": 0.2107,
@@ -9889,6 +9999,17 @@
    "std_max": 0.08761,
    "std_min": 0.05248,
    "strobe": 2.17
+  },
+  "SleeperHold": {
+   "luma": 0.1588,
+   "motion": 0.09541,
+   "motion_min": 0.09505,
+   "n": 15,
+   "seeds": 3,
+   "std": 0.17444,
+   "std_max": 0.18393,
+   "std_min": 0.1712,
+   "strobe": 1.29
   },
   "SlotMachineReels": {
    "luma": 0.2537,
@@ -13222,6 +13343,17 @@
    "std_max": 0.07643,
    "std_min": 0.06605,
    "strobe": 1.77
+  },
+  "UnderDeck": {
+   "luma": 0.2278,
+   "motion": 0.05609,
+   "motion_min": 0.05567,
+   "n": 18,
+   "seeds": 3,
+   "std": 0.11915,
+   "std_max": 0.1193,
+   "std_min": 0.11608,
+   "strobe": 2.12
   },
   "UnderIceLookingUp": {
    "luma": 0.2492,

@@ -189,6 +189,7 @@ BreathingFractalZoom	hand-open	0	0.0000	0.0000	0.0000	1.0000	none
 BriansBrainStorm	gen	1	0.0000	0.0000	0.0015	1.0062	none
 BrightnessCartogram	gen	1	0.0000	0.0000	0.0000	1.0000	none
 BrokenMirrorKaleido	gen	1	0.0000	0.0000	0.0000	1.0000	none
+BrokenWheel	3D-solid	0	0.0011	0.0010	0.0031	1.3958	none
 BrownianTreeRain	gen	1	0.0000	0.0000	0.0005	1.0056	none
 BrushedMetalGlint	gen	1	0.0183	0.0119	0.0385	1.1227	some
 BrutalistAtriumWaterfall	hand	1	0.0000	0.0000	0.0000	1.0001	none
@@ -375,6 +376,7 @@ CochleaTonotopicSpiral	gen	1	0.0000	0.0000	0.0003	1.0070	none
 CoffeeRingStains	gen	1	0.0000	0.0000	0.0000	1.0000	none
 CoherenceDiffusionRepaint	gen	1	0.0000	0.0000	0.0000	1.0000	none
 CoherentSpeckleBloom	gen	1	0.0000	0.0000	0.0000	1.0000	none
+ColdHold	3D-solid	0	0.0134	0.0121	0.0309	2.5789	strong
 CollatzFractalTreeAbyss	hand-open	0	0.0000	0.0000	0.0000	1.0000	none
 ColoredShadowsRGB	gen	1	0.0000	0.0000	0.0000	1.0000	none
 ColorFilterWheelSequential	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -487,11 +489,13 @@ CymaticsPlate	3D-additive	0	0.0555	0.0547	0.0788	8.3712	strong
 DamasceneFoldedSteel	gen	1	0.0000	0.0000	0.0000	1.0000	none
 DandelionClock	3D-solid	1	0.0000	0.0000	0.1439	1.1916	some
 DarkAmbientTunnel	hand	1	0.0000	0.0000	0.0000	1.0001	none
+DarkMass	3D-solid	0	0.0002	0.0002	0.0229	1.3581	some
 DarkMatterWeb	hand	1	0.0000	0.0000	0.0031	1.0849	none
 DarkNebulaBokGlobules	hand	1	0.0059	0.0036	0.1904	1.2088	some
 DarningStitchField	gen	1	0.0000	0.0000	0.0000	1.0000	none
 DBDFilamentPatterns	gen	1	0.3991	0.3626	0.3708	1.7867	strong
 DctBlockBasisMosaic	gen	1	0.0000	0.0000	0.0000	1.0000	none
+DeadDrift	3D-solid	0	0.0004	0.0003	0.0006	1.0902	none
 DecalcomaniaBlotMirror	gen	1	0.0000	0.0000	0.0000	1.0000	none
 DeepSeaHydrothermalChimneyPillar	3D-solid	1	0.0108	0.0084	0.0313	1.0742	some
 DeepSeaVentsEcosystem	3D-solid	0	0.2243	0.2152	0.3404	3.5650	strong
@@ -548,6 +552,7 @@ DistanceFieldEcho	gen	1	0.0000	0.0000	0.0000	1.0000	none
 DivisorFunctionCarpet	gen	1	0.0000	0.0000	0.0000	1.0000	none
 DLAGlowCrystal3D	gen	1	0.0028	0.0014	0.0093	1.0476	none
 DNAOrigamiNanotubeLattice	3D-additive	1	0.0041	0.0034	0.0328	1.3926	some
+DocksideBar	3D-solid	0	0.0129	0.0120	0.0190	3.3948	strong
 DolomitesAlpenglow	hand	1	0.0000	0.0000	0.0000	1.0000	none
 DotMatrixPrinterPass	gen	1	0.0000	0.0000	0.0000	1.0000	none
 DotShapeMorphScreen	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -560,6 +565,7 @@ DoubleSlitElectronBuildup	hand	1	0.0028	0.0023	0.0054	1.2118	some
 DoublingMapBinaryShift	gen	1	0.0000	0.0000	0.0000	1.0000	none
 DownbeatRipplePool	gen	1	0.0000	0.0000	0.0000	1.0000	none
 DownbeatWaveOfOnes	gen	1	0.0000	0.0000	0.0000	1.0000	none
+DownsideBase	3D-solid	0	0.0016	0.0015	0.0020	1.7516	some
 DoyleSpiralTexture	gen	1	0.0000	0.0000	0.0000	1.0000	none
 DragonCurveFolding3D	gen	1	0.0001	0.0000	0.0001	1.0352	none
 DragonFlight	3D-additive	0	0.0524	0.0508	0.0697	4.3687	strong
@@ -1155,6 +1161,7 @@ LogSpiralCellCarpet	gen	1	0.0000	0.0000	0.0000	1.0000	none
 LogSpiralExposure	gen	1	0.0000	0.0000	0.0000	1.0000	none
 LoneStarQuilt	gen	1	0.0000	0.0000	0.0000	1.0000	none
 LongScan	hand	1	0.0005	0.0004	0.0006	1.1323	none
+LongShadow	3D-solid	0	0.0006	0.0005	0.0016	1.4556	none
 LoopLayerAccumulation	gen	1	0.0000	0.0000	0.0000	1.0000	none
 LorenzAttractorHyperLoom	hand	1	0.0199	0.0171	0.0439	1.6639	strong
 LorenzAttractorTurbulence	3D-additive	0	0.0869	0.0811	0.2380	2.9624	strong
@@ -1278,6 +1285,7 @@ MigmatiteSwirlBands	gen	1	0.0000	0.0000	0.0000	1.0000	none
 MilkCrownCoronas	gen	1	0.0001	0.0000	0.0003	1.0034	none
 MilkDyeBurst	gen	1	0.0000	0.0000	0.0000	1.0000	none
 MillefioriFlow	gen	1	0.0000	0.0000	0.0000	1.0000	none
+MinerCabin	3D-solid	0	0.0140	0.0125	0.0285	1.9155	strong
 MiniatureFocusBandSweep	gen	1	0.0000	0.0000	0.0000	1.0000	none
 MinimumSpanningTreeColourWeb	gen	1	0.0002	0.0000	0.0013	1.0179	none
 MinkowskiQuestionMarkWarp	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -1775,6 +1783,7 @@ RuleHundredTenGliders	gen	1	0.0000	0.0000	0.0000	1.0000	none
 RuleThirtyCurtain	gen	1	0.0000	0.0000	0.0000	1.0000	none
 RulkovNeuronMapBursts	gen	1	0.0000	0.0000	0.0003	1.0007	none
 RunLengthStreaks	gen	1	0.0000	0.0000	0.0000	1.0000	none
+RunningDark	3D-solid	0	0.0002	0.0001	0.0021	1.0931	none
 RunwayApproachLights	hand	1	0.0003	0.0003	0.0041	1.1154	none
 RustBloomRoughness	hand	1	0.0000	0.0000	0.0011	1.0015	none
 RydbergAtomQuantumSimulatorArray	3D-additive	1	0.1308	0.1189	0.1746	1.8627	strong
@@ -1816,6 +1825,7 @@ ScriabinColourOrgan	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SeaAnemoneMeadow	gen	1	0.0000	0.0000	0.0019	1.0057	none
 SeaFoamLaceAerial	hand	1	0.0000	0.0000	0.0000	1.0000	none
 SeaGlassTumbler	gen	1	0.0000	0.0000	0.0006	1.0006	none
+SealedSection	3D-solid	0	0.0019	0.0015	0.0076	1.4287	some
 SeamCarvingBreath	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SeaPenLightWaves	gen	1	0.0249	0.0193	0.0536	1.2024	some
 SeaSpectrumPhoto	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -1876,6 +1886,7 @@ SkeletonOffsetBands	gen	1	0.0000	0.0000	0.0000	1.0000	none
 Skyburst	3D-solid	0	0.0262	0.0232	0.0723	2.2277	strong
 SkyrmionChiralSpinLattice	hand	1	0.0000	0.0000	0.0094	1.0264	none
 SL2RFlowField	gen	1	0.0000	0.0000	0.0000	1.0000	none
+SleeperHold	3D-solid	0	0.0179	0.0149	0.0317	1.1710	some
 SlicedKaleidoReel	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SliceShuffleGlide	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SlitArrayFringes	gen	1	0.0000	0.0000	0.0002	1.0023	none
@@ -2381,6 +2392,7 @@ TwoMirrorAngleSweep	gen	1	0.0000	0.0000	0.0003	1.0046	none
 TyndallScatterBeams	gen	1	0.0000	0.0000	0.0145	1.0991	some
 UkiyoeWaveWoodblock	hand	1	0.0000	0.0000	0.0000	1.0000	none
 UlamPrimeSpiral	hand	1	0.0000	0.0000	0.0053	1.0260	none
+UnderDeck	3D-solid	0	0.0027	0.0022	0.0198	1.2818	some
 UnderIceLookingUp	hand	1	0.0000	0.0000	0.0015	1.0070	none
 UraniumGlassUVGlow	gen	1	0.0000	0.0000	0.0000	1.0000	none
 UVLeafVeinGlow	gen	1	0.0000	0.0000	0.0000	1.0000	none

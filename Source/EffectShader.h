@@ -1693,7 +1693,8 @@ protected:
                                       ///< difference to it.
     unsigned m_activations = 0;       ///< Appearances of this scene since program start; part of the scene seed under
                                       ///< KALEIDO_SEED.
-    float m_soloAtReset = 0.f;        ///< m_timeSolo as it stood at the last resetParameters(), in seconds.
+    float m_soloAtReset = 0.f;        ///< Seconds the ramp of sceneProgress takes from #m_progressT0 on: m_timeSolo as
+                                      ///< it stood at the last resetParameters(), or what bendProgress() was given.
     float m_activationTime = -1.0e9f; ///< `time` at the first setUniforms() after activation; sentinel means "not yet
                                       ///< seen".
     int m_secCur = -1, /**< Slot id of the current song section, uploaded as `audioSectionId`; -1 = nothing seen since
@@ -1703,13 +1704,37 @@ protected:
            sight after activation. */
         m_secCount = -1; ///< Section memory for the shader (audioSectionId/Prev/Count); -1 = nothing seen since
                          ///< activation.
-    float m_secKnown = 0.f;        ///< 1 if the current section was recognised as returning.
-    float m_secKnownPrev = 0.f;    ///< audioSectionKnown as shown at the last change: the upload eases from it to
-                                   ///< m_secKnown over the section's first 4 s.
-    double m_secT0 = 0.0;          ///< steady_clock seconds of the last section change (audioSectionAge).
+    float m_secKnown = 0.f;                      ///< 1 if the current section was recognised as returning.
+    float m_secKnownPrev = 0.f; ///< audioSectionKnown as shown at the last change: the upload eases from it to
+                                ///< m_secKnown over the section's first 4 s.
+    double m_secT0 = 0.0;                        ///< steady_clock seconds of the last section change (audioSectionAge).
     float  m_progressT0 = -1.0e9f; ///< Origin of the sceneProgress ramp; equals m_activationTime unless setClimaxIn()
                                    ///< re-timed the arc.
-    float m_sceneProgress = 0.f;   ///< Cached 0..1 progress, also readable by subclasses for CPU-side staging.
+    static constexpr float RampEaseFrom = 0.96f; ///< From here on the ramp of sceneProgress runs out softly towards 1.
+    bool m_rampBent = false; ///< False: the ramp is a straight line from 0 to 1.  True: bendProgress() has laid it
+                             ///< anew.
+    float m_rampP0 = 0.f;                        ///< The bent ramp's value where it begins.
+    float m_rampV0 = 0.f;                        ///< Its rate there, per second.
+    float m_rampV1 = 0.f;                        ///< The rate it goes over to, per second.
+    float m_rampTau = 1.f;                       ///< How fast it does: the time constant, in seconds.
+
+    /**  The ramp behind `sceneProgress` at a moment: 0 at the activation, 1 at the end of the solo, and on beyond that.
+     *
+     * @param t     The moment, on the clock of #m_exprTime. (in)
+     * @param rate  If given: how fast it grows there, per second. (out)
+     *
+     * @return
+     *   The ramp, not yet softened at its end (see #RampEaseFrom).
+     **/
+    float progressRamp( float t, float *rate = nullptr ) const;
+    /**  Lays the ramp anew from here on, without a step in its value or in its speed.
+     *
+     * @param target  Its value in @p secs. (in)
+     * @param secs    Seconds from now; below 1 s nothing changes. (in)
+     * @param limit   Nothing changes either if the ramp has come this far already. (in)
+     **/
+    void  bendProgress( float target, float secs, float limit );
+    float m_sceneProgress = 0.f; ///< Cached 0..1 progress, also readable by subclasses for CPU-side staging.
 
     // 2D CAMERA RIG state (formulas rig2Roll/rig2Zoom/rig2X/rig2Y + the
     // host-integrated rig2…V rates), evaluated in applyAudioFeatures and

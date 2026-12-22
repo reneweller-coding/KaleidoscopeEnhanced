@@ -1,6 +1,6 @@
 # Kaleidoscope Enhanced — Szenen-Katalog
 
-_2512 Szenen, 30 FX-Overlays, 217 Übergänge. Generiert von `Tools/make_catalog.py`; Beschreibungen stammen aus den Shader-Header-Kommentaren. Szenen-Bilder aus dem Metrik-Scan-Harness (je: audio-still t=8, audio-still t=16, audio-heiß t=8; 480×300 → 320×200). FX-/Übergangs-Bilder zeigen den Effekt audio-heiß über zwei festen Referenzszenen (TunnelPlain für 2D, AuroraBorealisOverFjord für 3D)._
+_2524 Szenen, 30 FX-Overlays, 217 Übergänge. Generiert von `Tools/make_catalog.py`; Beschreibungen stammen aus den Shader-Header-Kommentaren. Szenen-Bilder aus dem Metrik-Scan-Harness (je: audio-still t=8, audio-still t=16, audio-heiß t=8; 480×300 → 320×200). FX-/Übergangs-Bilder zeigen den Effekt audio-heiß über zwei festen Referenzszenen (TunnelPlain für 2D, AuroraBorealisOverFjord für 3D)._
 
 
 ---
@@ -19577,6 +19577,15 @@ BOY SURFACE CROSS-CAP IMMERSION: 3D non-orientable immersion of the real project
 ![BoySurfaceCrossCapImmersion ruhig (t=8)](img/BoySurfaceCrossCapImmersion_A.jpg) ![BoySurfaceCrossCapImmersion ruhig (t=16)](img/BoySurfaceCrossCapImmersion_B.jpg) ![BoySurfaceCrossCapImmersion audio-heiß (t=21)](img/BoySurfaceCrossCapImmersion_C.jpg)
 
 
+### BrokenWheel
+
+`Scene3D/BrokenWheel.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=5
+
+BROKEN WHEEL: a station with a piece torn out of it, and the ships that have nowhere else to go. A fifth of the wheel is gone. Where it ends the decks lie open like a cut cake, and what air is left comes out as frost. Half of the rest is dark but for red lamps; in the other half they have light, and there the ships crowd, thirty of them, old ones, nose to the wheel, waiting for a berth. sceneTime -> the camera's way,…
+
+![BrokenWheel ruhig (t=8)](img/BrokenWheel_A.jpg) ![BrokenWheel ruhig (t=16)](img/BrokenWheel_B.jpg) ![BrokenWheel audio-heiß (t=21)](img/BrokenWheel_C.jpg)
+
+
 ### CalabiYauSixDimensionalManifoldCrossSection
 
 `Scene3D/CalabiYauSixDimensionalManifoldCrossSection.frag` · type=scene3d · geom=grid · mood=bright,psychedelic · complexity=6
@@ -19703,6 +19712,15 @@ Shades the interlinked Villarceau circles of a Clifford torus (its characteristi
 CLOUD HARBOUR: a port that floats in the upper air of a giant, over a sea of cloud without a floor. Seven great lifting bodies carry three decks and a keel a kilometre deep. Below there is cloud, and under it more cloud; towers of it stand along the horizon and take the low sun. Shuttles come up out of the haze to their berths and drop away again. sceneTime -> the camera's slow round, the clouds' passing, the shuttle…
 
 ![CloudHarbour ruhig (t=8)](img/CloudHarbour_A.jpg) ![CloudHarbour ruhig (t=16)](img/CloudHarbour_B.jpg) ![CloudHarbour audio-heiß (t=21)](img/CloudHarbour_C.jpg)
+
+
+### ColdHold
+
+`Scene3D/ColdHold.frag` · type=scene3d · geom=mesh · mood=dark,energetic,space · complexity=10
+
+COLD HOLD: a freighter's hold, as cold as the night outside, and the cans that travel through it. Racks as high as a house on both sides, cans in all of them, frost on every edge. On four pairs of rails more cans come out of the dark, go by without a sound and into the dark again. On a hoist, very small, two people count. sceneTime -> the cans on their rails, each lane its own speed; the floating rime sceneProgress -…
+
+![ColdHold ruhig (t=8)](img/ColdHold_A.jpg) ![ColdHold ruhig (t=16)](img/ColdHold_B.jpg) ![ColdHold audio-heiß (t=21)](img/ColdHold_C.jpg)
 
 
 ### CometHarvest
@@ -19986,6 +20004,24 @@ Fragment stage for DandelionClock: a summer meadow behind (the photo as soft bok
 ![DandelionClock ruhig (t=8)](img/DandelionClock_A.jpg) ![DandelionClock ruhig (t=16)](img/DandelionClock_B.jpg) ![DandelionClock audio-heiß (t=21)](img/DandelionClock_C.jpg)
 
 
+### DarkMass
+
+`Scene3D/DarkMass.frag` · type=scene3d · geom=mesh · mood=dark,dreamy,space · complexity=2
+
+DARK MASS: a star that has burnt out, and ships that need its weight to stop at. Nothing lives here and nothing shines. Between two suns lies a dead one, just warm enough to be seen; its crust has torn and in the cracks there is still some red, slowly on its way. Freighters come out of nowhere beside it, throw their speed away in sheets of cold light, and creep round it to line up for the next one. sceneTime -> the s…
+
+![DarkMass ruhig (t=8)](img/DarkMass_A.jpg) ![DarkMass ruhig (t=16)](img/DarkMass_B.jpg) ![DarkMass audio-heiß (t=21)](img/DarkMass_C.jpg)
+
+
+### DeadDrift
+
+`Scene3D/DeadDrift.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=6
+
+DEAD DRIFT: a freighter without power, grown over with its own ice, and one window with a light in it. Its tanks burst and the water came out and froze as it went: trees of ice stand on the hull, sheets lie on its back, beards hang under the holds. Nothing answers. Three small craft go round it and feel along it with their lamps. Under the bridge there is a light on. sceneTime -> the searchers' round, their lamps' wa…
+
+![DeadDrift ruhig (t=8)](img/DeadDrift_A.jpg) ![DeadDrift ruhig (t=16)](img/DeadDrift_B.jpg) ![DeadDrift audio-heiß (t=21)](img/DeadDrift_C.jpg)
+
+
 ### DeepSeaHydrothermalChimneyPillar
 
 `Scene3D/DeepSeaHydrothermalChimneyPillar.frag` · type=scene3d · geom=grid · mood=dark,calm · complexity=8
@@ -20085,6 +20121,24 @@ The object as a cloud of its own surface: every triangle is a splat (the placeme
 DNA ORIGAMI NANOTUBE LATTICE: Bionanotechnological self-assembled 4-helix bundle DNA origami nanotubes -- ten of them on a slowly turning ring lattice, each at its own depth in the culture so the near bundles are lit and the far ones sink into the medium. Interweaving phosphoribosyl double helices, staple strand crossovers, Cy5/Cy3 fluorophore tagging pulses, and biomolecular photo texturing. audioAdvance -> drives D…
 
 ![DNAOrigamiNanotubeLattice ruhig (t=8)](img/DNAOrigamiNanotubeLattice_A.jpg) ![DNAOrigamiNanotubeLattice ruhig (t=16)](img/DNAOrigamiNanotubeLattice_B.jpg) ![DNAOrigamiNanotubeLattice audio-heiß (t=21)](img/DNAOrigamiNanotubeLattice_C.jpg)
+
+
+### DocksideBar
+
+`Scene3D/DocksideBar.frag` · type=scene3d · geom=mesh · mood=dark,dreamy,energetic,space · complexity=9
+
+DOCKSIDE BAR: one long counter between two docks, a shift that is over, a shift that has not begun. Bottles with light behind them, stools, five boxes with a lamp each, signs that hum. People who have been under way for months sit beside people who will be. Two fans turn in the smoke. At the far end the door stands open on the cold light of the dock, and beside it hangs the board that says who leaves. sceneTime -> th…
+
+![DocksideBar ruhig (t=8)](img/DocksideBar_A.jpg) ![DocksideBar ruhig (t=16)](img/DocksideBar_B.jpg) ![DocksideBar audio-heiß (t=21)](img/DocksideBar_C.jpg)
+
+
+### DownsideBase
+
+`Scene3D/DownsideBase.frag` · type=scene3d · geom=mesh · mood=calm,dark,dreamy,psychedelic,space · complexity=2
+
+DOWNSIDE BASE: houses of cloth in the mud, trees a hundred metres high, and rain, always rain. The ones who live up there on the station call it the bottom. Tubes lead from house to house, planks over the mud, lamps stand on poles, somebody in a rain coat goes to look at the pumps. Over it stand trees on roots that a truck could drive under, and on their trunks sits something that shines. sceneTime -> the rain, the c…
+
+![DownsideBase ruhig (t=8)](img/DownsideBase_A.jpg) ![DownsideBase ruhig (t=16)](img/DownsideBase_B.jpg) ![DownsideBase audio-heiß (t=21)](img/DownsideBase_C.jpg)
 
 
 ### DragonFlight
@@ -20798,6 +20852,15 @@ Additive point-sprite shader for six particle streams tracing closed 3D Lissajou
 ![LissajousOrbits ruhig (t=8)](img/LissajousOrbits_A.jpg) ![LissajousOrbits ruhig (t=16)](img/LissajousOrbits_B.jpg) ![LissajousOrbits audio-heiß (t=21)](img/LissajousOrbits_C.jpg)
 
 
+### LongShadow
+
+`Scene3D/LongShadow.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=7
+
+LONG SHADOW: a hull four kilometres long goes by overhead and takes the stars with it. First its nose covers a few stars, then all of them. Then come the keels, the numbers on the holds, open bays with ships in them that looked large yesterday, cranes, pipes, a canyon of light down the middle, and it does not end. A shuttle keeps under it and runs its lamp over the plates. sceneTime -> the hull's way (a steady one, w…
+
+![LongShadow ruhig (t=8)](img/LongShadow_A.jpg) ![LongShadow ruhig (t=16)](img/LongShadow_B.jpg) ![LongShadow audio-heiß (t=21)](img/LongShadow_C.jpg)
+
+
 ### LorenzAttractorTurbulence
 
 `Scene3D/LorenzAttractorTurbulence.frag` · type=scene3d · geom=ribbon · mood=bright,psychedelic · complexity=10
@@ -21113,6 +21176,15 @@ Lights the metaball body generated by MetaSculpt.comp as a wet, heavy, subsurfac
 Additive point-sprite shader for the meteor shower / static star dome, rendering each point (a meteor's head, one of its trail particles, or a background star) as a soft radial glow. Colour, including the per-meteor cycle timing and the audioOnset/audioSwell/audioChromaHue/audioDrop response that shapes flight and brightness, is computed upstream in MeteorStorm.vert and arrives baked in vCol; this stage's own audioLe…
 
 ![MeteorStorm ruhig (t=8)](img/MeteorStorm_A.jpg) ![MeteorStorm ruhig (t=16)](img/MeteorStorm_B.jpg) ![MeteorStorm audio-heiß (t=21)](img/MeteorStorm_C.jpg)
+
+
+### MinerCabin
+
+`Scene3D/MinerCabin.frag` · type=scene3d · geom=mesh · mood=calm,dark,dreamy,space · complexity=4
+
+MINER'S CABIN: three metres by four, for eight months, and outside the black stones. Somebody has a claim out here. Two seats and a bag in one of them, a bunk, nets full of things, a string of small lamps, a plant in a tin. Before the window the floodlights feel over stones as black as the sky; one of them carries a marker, and belongs to somebody else. sceneTime -> the stones' drifting by, the floodlights' way scene…
+
+![MinerCabin ruhig (t=8)](img/MinerCabin_A.jpg) ![MinerCabin ruhig (t=16)](img/MinerCabin_B.jpg) ![MinerCabin audio-heiß (t=21)](img/MinerCabin_C.jpg)
 
 
 ### MirrorShardKaleidoscope
@@ -21803,6 +21875,15 @@ Shades the particle streams that trace three nested spirograph rose curves (r = 
 ![RoseOrbit ruhig (t=8)](img/RoseOrbit_A.jpg) ![RoseOrbit ruhig (t=16)](img/RoseOrbit_B.jpg) ![RoseOrbit audio-heiß (t=21)](img/RoseOrbit_C.jpg)
 
 
+### RunningDark
+
+`Scene3D/RunningDark.frag` · type=scene3d · geom=mesh · mood=dark,dreamy,space · complexity=7
+
+RUNNING DARK: a convoy with its lights out, in the shadow of a giant. They left in what they had. Two dozen old ships go one behind the other through the night of a great planet, windows shut, beacons off; each shows one small lamp astern for the next to follow. Of the planet one sees only the thin bright line of its air, with the sun behind it, and storms that glow in the clouds of its night; of the ships, what stan…
+
+![RunningDark ruhig (t=8)](img/RunningDark_A.jpg) ![RunningDark ruhig (t=16)](img/RunningDark_B.jpg) ![RunningDark audio-heiß (t=21)](img/RunningDark_C.jpg)
+
+
 ### RydbergAtomQuantumSimulatorArray
 
 `Scene3D/RydbergAtomQuantumSimulatorArray.frag` · type=scene3d · geom=points · mood=calm,bright,dreamy · complexity=8
@@ -21839,6 +21920,15 @@ _(Vorschau eingeschränkt: Sim-Textur/Mehrpass — Bilder unterschätzen die ech
 Shades the 20 ribbons of the diegetic sci-fi cockpit HUD (bezel rings, radar sweep, live oscilloscope trace, spectrum arc, compass ticks, target reticle with corner brackets, onset lock-on rings) as crisp glowing lines: a bright core plus a soft halo, using vSide as the distance from the ribbon's centreline. vCol already carries the vertex shader's fade (crosshair gaps, sweep trail, lock-ring pulses) baked in. audioL…
 
 ![SciFiHUD ruhig (t=8)](img/SciFiHUD_A.jpg) ![SciFiHUD ruhig (t=16)](img/SciFiHUD_B.jpg) ![SciFiHUD audio-heiß (t=21)](img/SciFiHUD_C.jpg)
+
+
+### SealedSection
+
+`Scene3D/SealedSection.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=6
+
+SEALED SECTION: they have shut the doors, and everybody who was on the dock is still on it. Crews, families from the berths, people who only wanted to buy something. They sit round the heaters on what they had with them; blankets hang over ropes; there is a queue at the water, and one wall is covered with notes to those one has lost. Over the great door the sign has said the same for days. sceneTime -> the camera's w…
+
+![SealedSection ruhig (t=8)](img/SealedSection_A.jpg) ![SealedSection ruhig (t=16)](img/SealedSection_B.jpg) ![SealedSection audio-heiß (t=21)](img/SealedSection_C.jpg)
 
 
 ### SensorStation
@@ -21940,6 +22030,15 @@ Shades the procedural warp tunnel of SineTunnel.vert with smooth longitudinal co
 Shades the firework spark trails built by Skyburst.comp as pure emissive light (no lighting model): a blackbody-style cooling gradient from white-hot at the head (vAge near 0) through the shell's own hue to deep red at the tail (vAge near 1), against a faint night sky. audioChromaHue tints the shell's base colour via hue2rgb/imgPalette (with audioAdvance and audioValence shaping that photo-sampled palette); audioLeve…
 
 ![Skyburst ruhig (t=8)](img/Skyburst_A.jpg) ![Skyburst ruhig (t=16)](img/Skyburst_B.jpg) ![Skyburst audio-heiß (t=21)](img/Skyburst_C.jpg)
+
+
+### SleeperHold
+
+`Scene3D/SleeperHold.frag` · type=scene3d · geom=mesh · mood=calm,dark,dreamy,space · complexity=10
+
+SLEEPER HOLD: six hundred people asleep in the cold, for the whole of the way. Cans of glass in four storeys on both sides of an aisle, in every one somebody behind rime. A light at the foot of each says that all is well. Mist lies on the floor. One has the watch, with a trolley and a lamp, and will be old when they wake. sceneTime -> the camera's way (a residual drift), the mist sceneProgress -> the camera's way alo…
+
+![SleeperHold ruhig (t=8)](img/SleeperHold_A.jpg) ![SleeperHold ruhig (t=16)](img/SleeperHold_B.jpg) ![SleeperHold audio-heiß (t=21)](img/SleeperHold_C.jpg)
 
 
 ### SmokeHall
@@ -22529,6 +22628,15 @@ Fragment stage for TurtleHatchlingsMoon: a night sky with a moon (the swell) and
 TWIN SUNS: a station between two lights -- a swollen red star that is losing itself to a small white one. The great star is drawn out to a point, and from the point a stream of fire bends over to the small one and winds into a disc round it. Everything here has two shadows: the station's hull is warm on one side and cold on the other. sceneTime -> the pair's slow round, the stream, the station's turning audioSpectrum…
 
 ![TwinSuns ruhig (t=8)](img/TwinSuns_A.jpg) ![TwinSuns ruhig (t=16)](img/TwinSuns_B.jpg) ![TwinSuns audio-heiß (t=21)](img/TwinSuns_C.jpg)
+
+
+### UnderDeck
+
+`Scene3D/UnderDeck.frag` · type=scene3d · geom=mesh · mood=dark,energetic,space · complexity=9
+
+UNDER DECK: the way behind the station's walls, where the pipes run and nobody asks questions. A grating over black water, mains as thick as a man, valves, cables, steam where a flange gives. A lamp every eight metres, not all of them good. A well with a ladder goes up into cold light; and in a recess, behind a curtain, with a string of small lamps and all its tins in a row, somebody lives. The way is one model of ni…
+
+![UnderDeck ruhig (t=8)](img/UnderDeck_A.jpg) ![UnderDeck ruhig (t=16)](img/UnderDeck_B.jpg) ![UnderDeck audio-heiß (t=21)](img/UnderDeck_C.jpg)
 
 
 ### VideoRelief

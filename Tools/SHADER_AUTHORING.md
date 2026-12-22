@@ -149,7 +149,11 @@ uniform int   mesh2VertexCount; // erste Schalen-Vertex-ID, wenn model2 gesetzt 
 - **`sceneProgress`** ist der einzige Weg, einen Vorgang mit Anfang, Mitte und
   Ende zu bauen: `time` ist absolut, alles andere periodisch. Die Szene füllt
   damit automatisch genau die Zeit, die ihr der Scheduler gibt. Er steht
-  **jedem** Shader zur Verfügung, nicht nur `geom="mesh"`.
+  **jedem** Shader zur Verfügung, nicht nur `geom="mesh"`. Seit 22.12.2026
+  läuft er auf den letzten 4 % weich aus (0,985 am Ende der Solo-Zeit, 1 erst
+  in der Überblendung) statt bei 1 hart stehenzubleiben, und wenn die Regie ihn
+  auf einen Drop oder ein neues Ende umbiegt, ändert sich seine Geschwindigkeit
+  stetig. Etwas, das bei genau 1 fertig sein muss, auf `0.96` enden lassen.
 - **`model2="..."`** lädt ein ZWEITES Mesh in denselben VBO. Der Puffer hat
   dann drei Abschnitte, und `gl_VertexID` unterscheidet sie:
 

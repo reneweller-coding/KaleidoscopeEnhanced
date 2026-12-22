@@ -16587,3 +16587,75 @@ had some 40 % of the card) and by 1.19 (alone); each run is divided by its facto
 **Bench.**  All 107 entries over the event piece, each with its final shader: no jump, no stepping, no flicker, no flat
 frame; the one flickering tile left is StarRailway's mast.  The same, without any finding, for three entries each of
 OrbitalDebrisField, SolarSailArmada, RainPort and CloudHarbour, which show the models built again.
+
+## 22.12.2026 (103): twelve dark scenes -- the cold side of the freighters' world, six outside and six inside
+
+The rounds before showed what is grand or bright.  This one is about what is tight, worn and cold: people who live
+behind the walls, ships that would rather not be seen, a dock that has been shut.  All of it is civilian and unarmed,
+the sleepers stand clothed behind frosted glass, and nothing is shown of what has happened, only what is left.
+
+| scene | what it shows |
+|---|---|
+| DarkMass | a dead star that hardly glows; freighters fall out of jump beside it and shed their speed |
+| BrokenWheel | a station with a third of its wheel torn off, and the crowded ships that lie off it |
+| RunningDark | a convoy without lights on the night side of a world, seen only where it covers the thin bright limb |
+| LongShadow | a hull a kilometre long passes over a small craft and takes the stars away |
+| DeadDrift | an iced-up freighter with one lit window; three boats with searchlights |
+| DownsideBase | domes in the mud under huge trees that glow in the rain |
+| UnderDeck | the crawlway behind the walls: pipes, steam, and somebody's nest in it |
+| DocksideBar | a bar at the dock in the late shift |
+| SleeperHold | a hall of sleepers in the cold, storey over storey |
+| SealedSection | a shut dock and the people who wait in it, round ten heaters |
+| ColdHold | an unheated hold, containers on rails between the racks |
+| MinerCabin | two seats, a string of lamps, and the stones outside in the floodlight |
+
+64 entries in Komplett.xml (five or six a scene), 19 models: `Tools/shipyard/dark.py` (outside) and `below.py`
+(inside).  The shipyard has 152 models now.
+
+**Dark, and still something to see.**  A dark scene is easily just an underexposed one.  What carried these:
+* **One strong light and nothing else near it.**  The first pictures of SealedSection and DocksideBar had many weak
+  lamps and were mud.  Now the heaters, the shelf of bottles, the five lamps that still burn do the lighting, and the
+  rest is left to them.
+* **Outlines.**  RunningDark has no light on its ships at all but the limb behind them and a rim along their edges.
+* **A smaller hall.**  SealedSection was 54 metres wide with 60 people in it and looked empty; it is 36 wide now, with a
+  roof at fourteen and a half metres, and full.
+
+**What does not flicker.**  A failing lamp is the first thing one thinks of here.  Every one of them is a slow swell
+instead (`burns()`, `strip()`, `alarm`): they go down and come back over seconds, each at its own time.
+
+**Lamps by the row.**  UnderDeck and ColdHold light a point by the nearest few of a long row of lamps.  Which ones are
+nearest changes in a step, so each lamp's share has faded to nothing before its place in the list goes to the next one.
+
+**What the measurements found.**
+* SleeperHold: with the camera close along the cans, single tiles at the lower edge blinked (8 and 6 frames of a run):
+  the walk before the cans was laid with pale and dark plates, lit from half a metre away, and they ran through the
+  corner of the picture. The walk is of one dark metal now, the light of a can no longer grows without limit towards
+  the can, and close to the glass the camera goes a third slower.
+* The beat reached SleeperHold, SealedSection and ColdHold too little (react_sync 0.20 to 0.23), as only single lamps
+  took it.  A third of it goes into the general light now: 0.26, 0.31 and 0.26, about the median of the catalogue
+  (0.29).  More would be past the 40 % a kick may add.
+* DarkMass and RunningDark hardly moved (`screen.py`: 0.0010, its limit for a still picture is 0.0025).  The dead star
+  turns six times as fast now, the heat wanders through its crust, and seen from the side the ships pass much nearer.
+  Over the night side of RunningDark's planet clouds are lit from within by storms, whole regions of them, each by a few
+  bands, swelling and going down.  BrokenWheel, DeadDrift and MinerCabin go half as fast again.
+* Two lamps of a row (UnderDeck, ColdHold) left the list while still a few metres behind the camera; they fade before
+  that now.
+* `check_clock_music.py` reports LongShadow's beam as music times clock.  It is not: the beam's end and the loudness of
+  a band are both called `e`, in two functions.
+
+**The progress stopped dead -- in every scene.**  `sceneProgress` ran in a straight line and was cut off at 1.  A scene
+stays on screen for the whole fade that follows its solo, up to 50 seconds of it in a calm preset, and a camera that
+travels with the progress went from full speed to nothing in one frame.  The bench had never said so, as its windows
+end with the solo; SleeperHold, with 46 metres of aisle in it, happened to reach the end within a window and was
+reported with 6 to 8 jumps.  In `EffectShader` now:
+* the last 4 % run out softly (`RampEaseFrom`): 0.985 at the end of the solo, and the rest during the fade;
+* where the director bends the ramp -- to the end of the solo as planned (`setStayIn()`) or onto a predicted drop
+  (`setClimaxIn()`) -- the speed goes over from the old one to the new one exponentially (`bendProgress()`).  Until now
+  the value went on without a step but the speed changed within one frame, in the median by 40 %, and up to 28-fold.
+  Simulated over 1500 stays: no step back, the target hit to 0.002, the speed changes by 0.1 % a frame in the median.
+A ramp nobody bends is the same straight line as before, up to 0.96.
+
+**Final state, measured.**  All 64 entries on the events track (`jump_screen.py --events`, Ship25d): no jump, no
+stepping, no flicker, no flat frame, no flickering tile.  The 91 older scenes that read `sceneProgress`, one entry each,
+on the new program (Ship25s): the same.  Motion (`screen.py`, three seeds): none of the twelve flagged, DarkMass nearest
+to the limit.  GPU time 0.49 ms (MinerCabin) to 1.01 ms (SleeperHold) at 1920x1080, scaled by five scenes of known cost.
