@@ -35,7 +35,7 @@ void main()
     float grade = fy;
     vec3 fl = mix(pale * 0.9, dark * 1.2, grade);
     col = mix(col, fl, flood * summer);
-    col *= 0.85 + 0.3 * noise2(vec2(p.x * 80.0, s * 12.0));
+    col *= 0.85 + 0.3 * valueNoise2(vec2(p.x * 80.0, s * 12.0));
     col *= 0.9 + 0.1 * smoothstep(0.0, 0.08, fy);
     finish(col * 1.2);
 }

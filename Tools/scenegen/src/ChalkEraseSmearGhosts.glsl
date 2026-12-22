@@ -19,7 +19,7 @@ void main()
     vec2 uv = p * 0.85 + 0.5;
     vec3 c = imgLod(uv, 0.8);
     float l = luma(c);
-    float grain = noise2(fc / px * (0.8 + 0.8 * clamp(sizeP, 0.0, 1.0))) * 0.6 + noise2(fc / px * 2.3 + 4.0) * 0.4;
+    float grain = valueNoise2(fc / px * (0.8 + 0.8 * clamp(sizeP, 0.0, 1.0))) * 0.6 + valueNoise2(fc / px * 2.3 + 4.0) * 0.4;
     float chalk = smoothstep(0.35, 0.8, l) * smoothstep(0.3, 0.7, grain + 0.3 * l);
     float wipe = 0.0;
     vec2 smearDir = vec2(0.0);
@@ -35,8 +35,8 @@ void main()
     }
     vec3 ghostc = imgLod(uv + vec2(0.0, 0.0), 2.8);
     float gh = smoothstep(0.35, 0.8, luma(ghostc)) * 0.35;
-    float chalkv = mix(chalk, gh, wipe) + wipe * 0.12 * noise2(fc / px * vec2(0.3, 2.5));
-    vec3 board = vec3(0.07, 0.1, 0.09) * (0.8 + 0.4 * noise2(fc / px * 0.5));
+    float chalkv = mix(chalk, gh, wipe) + wipe * 0.12 * valueNoise2(fc / px * vec2(0.3, 2.5));
+    vec3 board = vec3(0.07, 0.1, 0.09) * (0.8 + 0.4 * valueNoise2(fc / px * 0.5));
     vec3 chalkc = mix(vec3(0.95), c * 1.3, 0.35);
     finish(board + chalkc * chalkv * 1.05);
 }

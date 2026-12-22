@@ -49,14 +49,14 @@ void main()
         float w = act * (0.15 + 0.55 * clamp((dark - fk * 0.22) / 0.4, 0.0, 1.0));
         float line = smoothstep(w + px, w - px, f) * step(0.001, w);
         // Break the lines slightly, like a hand-cut plate.
-        line *= 0.85 + 0.15 * noise2(vec2(x * 0.05, dot(p, vec2(-d.y, d.x)) * 40.0));
+        line *= 0.85 + 0.15 * valueNoise2(vec2(x * 0.05, dot(p, vec2(-d.y, d.x)) * 40.0));
         ink = max(ink, line);
     }
     // Where lines are finer than pixels, keep the tone instead of aliasing.
     float fine = smoothstep(0.4, 0.9, fwidth(dot(p, vec2(1.0, 0.0)) * N) * 2.0);
     ink = mix(ink, dark * 0.9, fine);
     vec3 lc = mix(vec3(1.0), glowColour(ph, p, hueP * 0.159), 0.2 + 0.6 * swell);
-    vec3 paper = vec3(0.95, 0.93, 0.87) * (0.97 + 0.03 * noise2(p * 350.0));
+    vec3 paper = vec3(0.95, 0.93, 0.87) * (0.97 + 0.03 * valueNoise2(p * 350.0));
     vec3 inkC = mix(vec3(0.06, 0.05, 0.08), lc * 0.3, 0.4 * swell);
     vec3 onPaper = mix(paper, inkC, ink);
     onPaper *= mix(vec3(0.9, 0.95, 1.05), vec3(1.04, 1.0, 0.94), mode);

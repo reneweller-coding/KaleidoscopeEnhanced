@@ -52,7 +52,7 @@ void main()
     vec2 uv = p * 0.7 + 0.5;
     vec3 paper = mix(vec3(0.78, 0.8, 0.83), vec3(0.92, 0.87, 0.76), mode);
     paper = mix(paper, paper * (0.55 + 0.6 * imgLod(uv, 1.5)), 0.3 * clamp(photoP, 0.0, 1.0));
-    paper *= 0.95 + 0.05 * noise2(p * 300.0);
+    paper *= 0.95 + 0.05 * valueNoise2(p * 300.0);
     // A lamp's pool of light on the paper (17.10.2026): the even paper filled the frame, the auto exposure pulled
     // it down to a flat mid grey, and the dark filings stood on it with little contrast.  Darker edges let the
     // middle stay paper-white.

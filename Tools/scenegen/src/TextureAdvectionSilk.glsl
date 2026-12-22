@@ -54,7 +54,7 @@ void main()
         xf += vf * stepL;
         xb -= vb * stepL;
         acc += (imgLod(xf * 0.5 + 0.5 - vec2(adv, 0.0), 2.0) + imgLod(xb * 0.5 + 0.5 - vec2(adv, 0.0), 2.0)) * w;
-        nacc += (noise2(xf * fine) + noise2(xb * fine)) * w;       // smooth noise: no cell grid
+        nacc += (valueNoise2(xf * fine) + valueNoise2(xb * fine)) * w;       // smooth noise: no cell grid
         wsum += 2.0 * w;
     }
     vec3 photo = acc / wsum;

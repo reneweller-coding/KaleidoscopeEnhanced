@@ -83,7 +83,7 @@ vec2 glassDisp(int kind, int vi, vec2 q, out float shade, out float blur)
     }
     if (kind == 5) {
         float fq = lv(vi, 4.0, 2.0, 4.0);
-        return lv(vi, 1.0, 0.25, 0.75) * (vec2(fbm(q * lv(vi, 2.0, 0.6, 1.2)), fbm(q * lv(vi, 2.0, 0.6, 1.2) + 7.0)) - 0.5) + lv(vi, 3.0, 0.06, 0.18) * (vec2(noise2(q * fq), noise2(q * fq + 5.0)) - 0.5);
+        return lv(vi, 1.0, 0.25, 0.75) * (vec2(fbm(q * lv(vi, 2.0, 0.6, 1.2)), fbm(q * lv(vi, 2.0, 0.6, 1.2) + 7.0)) - 0.5) + lv(vi, 3.0, 0.06, 0.18) * (vec2(valueNoise2(q * fq), valueNoise2(q * fq + 5.0)) - 0.5);
     }
     if (kind == 6) {
         float ps = lv(vi, 1.0, 0.5, 0.9);

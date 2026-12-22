@@ -62,7 +62,7 @@ void main()
             // Wet sheen while fresh.
             float wet = (1.0 - smoothstep(0.0, 0.2, life)) * step(rr, 1.0);
             col *= mix(vec3(1.0), stainC, clamp(dens * alpha, 0.0, 1.0));
-            col += vec3(1.0) * wet * alpha * (0.03 + 0.12 * kick) * smoothstep(0.4, 0.8, noise2(d * 10.0 + sceneTime));
+            col += vec3(1.0) * wet * alpha * (0.03 + 0.12 * kick) * smoothstep(0.4, 0.8, valueNoise2(d * 10.0 + sceneTime));
         }
     }
     finish(col);

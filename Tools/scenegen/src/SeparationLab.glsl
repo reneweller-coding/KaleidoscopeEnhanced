@@ -104,7 +104,7 @@ float sepScreen(float v, vec2 q, int mode, float ang, float cell, int vi)
     v = clamp(v, 0.0, 1.0);
     if (mode == 1) return smoothstep(sf, -sf, length(f) - lv(vi, 1.0, 0.55, 0.89) * sqrt(v));
     if (mode == 2) return smoothstep(sf * 0.85, -sf * 0.85, abs(f.y) - lv(vi, 3.0, 0.4, 0.6) * v);
-    if (mode == 3) return smoothstep(-0.1, 0.1, v - lv(vi, 6.0, 0.35, 0.65) * (hash21(floor(q * cell * lv(vi, 4.0, 0.4, 1.0))) + noise2(q * cell * lv(vi, 5.0, 1.0, 2.8))));   // one threshold for every plate: the grain stays grey, not coloured
+    if (mode == 3) return smoothstep(-0.1, 0.1, v - lv(vi, 6.0, 0.35, 0.65) * (hash21(floor(q * cell * lv(vi, 4.0, 0.4, 1.0))) + valueNoise2(q * cell * lv(vi, 5.0, 1.0, 2.8))));   // one threshold for every plate: the grain stays grey, not coloured
     return smoothstep(sf, -sf, max(abs(f.x), abs(f.y)) - lv(vi, 7.0, 0.35, 0.65) * sqrt(v));
 }
 

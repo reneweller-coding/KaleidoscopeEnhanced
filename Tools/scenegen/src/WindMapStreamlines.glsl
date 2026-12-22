@@ -27,7 +27,7 @@ vec2 wind(vec2 uv)
     // Geostrophic wind: along the isobars (perpendicular to the pressure gradient).
     vec2 g = texGrad(uv, 7.0) + 0.5 * texGrad(uv, 5.5);
     vec2 v = vec2(-g.y, g.x) * 0.03;
-    v += gRough * 0.4 * (vec2(noise2(uv * 20.0 + sceneTime * 0.2), noise2(uv * 20.0 + 7.0 - sceneTime * 0.2)) - 0.5);
+    v += gRough * 0.4 * (vec2(valueNoise2(uv * 20.0 + sceneTime * 0.2), valueNoise2(uv * 20.0 + 7.0 - sceneTime * 0.2)) - 0.5);
     return v;
 }
 
@@ -51,7 +51,7 @@ void main()
         vec2 va = wind(a), vb = wind(b);
         a += normalize(va + 1e-5) * len;
         b -= normalize(vb + 1e-5) * len;   // (unit steps: lines follow the direction only)
-        float na = noise2(a * 700.0), nb = noise2(b * 700.0);
+        float na = valueNoise2(a * 700.0), nb = valueNoise2(b * 700.0);
         na = na * na * na; nb = nb * nb * nb;
         float wa = 0.5 + 0.5 * sin(flow - fi * 0.45);
         float wb = 0.5 + 0.5 * sin(flow + fi * 0.45);

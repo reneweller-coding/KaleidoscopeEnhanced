@@ -28,7 +28,7 @@ void main()
     float inFan = exp(-pow(aa / fan, 2.0)) * smoothstep(0.03, 0.15, r) * exp(-r * 0.9);
     float N = 30.0 + 40.0 * clamp(audioSpread, 0.0, 1.0);
     float s = (aa / fan) * N * 0.5 + 1.6 * sceneAdvance + 0.03 * sceneTime;
-    float stria = pow(0.5 + 0.5 * sin(6.2831853 * s * 0.5), 3.0) * (0.5 + 0.5 * noise2(vec2(floor(s) * 3.0, r * 4.0)));
+    float stria = pow(0.5 + 0.5 * sin(6.2831853 * s * 0.5), 3.0) * (0.5 + 0.5 * valueNoise2(vec2(floor(s) * 3.0, r * 4.0)));
     vec3 c = imgLod(p * 0.85 + 0.5, 1.0);
     vec3 dust = mix(vec3(1.0, 0.9, 0.7), mix(vec3(luma(c)), c, 1.5), 0.55);
     vec3 col = c * 0.1 + vec3(0.01, 0.015, 0.03);

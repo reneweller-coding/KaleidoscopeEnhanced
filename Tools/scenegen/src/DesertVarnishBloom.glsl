@@ -22,7 +22,7 @@ void main()
     float ck = fbm(p * (30.0 + 40.0 * clamp(audioSpread, 0.0, 1.0)));
     float crack = 1.0 - smoothstep(0.0, 0.025, abs(ck - 0.5) - 0.0);
     vec3 rock = c * 1.15;
-    vec3 varnish = mix(vec3(0.08, 0.05, 0.04), c * 0.25, 0.4) * (0.8 + 0.4 * noise2(p * 200.0));
+    vec3 varnish = mix(vec3(0.08, 0.05, 0.04), c * 0.25, 0.4) * (0.8 + 0.4 * valueNoise2(p * 200.0));
     float sheen = pow(0.5 + 0.5 * sin(40.0 * field), 6.0) * 0.12;
     vec3 col = mix(rock, varnish + sheen, crust * (1.0 - crack * 0.85));
     finish(col * 1.1);

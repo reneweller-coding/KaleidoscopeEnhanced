@@ -45,7 +45,7 @@ void main()
         vec2 d = g - c;
         float ang = atan(d.y, d.x);
         vec2 u = vec2(cos(ang), sin(ang));
-        float spikes = (0.04 + 0.12 * rough) * (noise2(u * 20.0 + h * 9.0) - 0.5) + 0.05 * (fbm3(u * 3.0 + gen) - 0.5);
+        float spikes = (0.04 + 0.12 * rough) * (valueNoise2(u * 20.0 + h * 9.0) - 0.5) + 0.05 * (fbm3(u * 3.0 + gen) - 0.5);
         float rr = length(d) / max(R, 1e-3) + spikes;
         if (rr > 1.2) continue;
         float alpha = smoothstep(0.0, 0.08, life) * smoothstep(1.0, 0.8, life);

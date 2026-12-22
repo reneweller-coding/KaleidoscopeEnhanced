@@ -50,6 +50,6 @@ void main()
     float edge = exp(-(1.0 - fb) / (px * 1.5));
     col += vec3(1.0) * edge * (0.08 + 0.4 * kick);
     // Paper grain per layer.
-    col *= 0.96 + 0.04 * noise2(p * 300.0 + band);
+    col *= 0.96 + 0.04 * valueNoise2(p * 300.0 + band);
     finish(col);
 }

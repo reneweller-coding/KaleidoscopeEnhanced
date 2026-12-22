@@ -31,7 +31,7 @@ float seamF(vec2 p, float k)
     float a = hash11(k * 3.7) * 6.28 + gT * (0.05 + 0.03 * hash11(k)) * (mod(k, 2.0) < 0.5 ? 1.0 : -1.0);
     vec2 n = vec2(cos(a), sin(a));
     vec2 c = vec2(sin(gT * 0.07 + k * 2.1), cos(gT * 0.06 + k * 1.3)) * 0.6;
-    return dot(p - c, n) + gCurve * 0.35 * (noise2(p * (0.8 + gRough * 1.2) + k * 7.0 + gT * 0.05) - 0.5);
+    return dot(p - c, n) + gCurve * 0.35 * (valueNoise2(p * (0.8 + gRough * 1.2) + k * 7.0 + gT * 0.05) - 0.5);
 }
 
 void main()

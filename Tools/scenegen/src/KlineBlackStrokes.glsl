@@ -50,18 +50,18 @@ void main()
         float across = dot(d, nrm) - arch;
         float w = W * (0.7 + 0.6 * hash11(fk * 5.0));
         // Dry-brush edge: streaks along the stroke at its borders.
-        float streak = noise2(vec2(along * 20.0, across / w * 3.0) + fk * 11.0);
+        float streak = valueNoise2(vec2(along * 20.0, across / w * 3.0) + fk * 11.0);
         float edge = w * (1.0 - (0.15 + 0.35 * rough) * smoothstep(0.4, 0.8, streak));
         float len = 0.8 + 0.6 * h;
         float ends = smoothstep(len, len - 0.1, abs(along)) ;
         float s = smoothstep(edge + 0.003, edge - 0.003, abs(across)) * ends;
         // Where the brush ran dry at the stroke's end: broken.
-        s *= 1.0 - smoothstep(len - 0.3, len, abs(along)) * smoothstep(0.3, 0.7, noise2(vec2(along * 30.0, across * 80.0)));
+        s *= 1.0 - smoothstep(len - 0.3, len, abs(along)) * smoothstep(0.3, 0.7, valueNoise2(vec2(along * 30.0, across * 80.0)));
         cover = max(cover, s * on);
     }
     col = mix(col, ink, cover);
     // Wet gleam on the black.
-    col += vec3(1.0) * cover * pow(max(0.0, noise2(p * 8.0 + vec2(0.1 * sceneTime, 0.0))), 6.0) * (0.05 + 0.3 * kick);
+    col += vec3(1.0) * cover * pow(max(0.0, valueNoise2(p * 8.0 + vec2(0.1 * sceneTime, 0.0))), 6.0) * (0.05 + 0.3 * kick);
     // White cut back over the black in places.
     float cut = smoothstep(0.72, 0.78, fbm3(p * 2.0 + vec2(0.0, T))) * cover;
     col = mix(col, ground * 0.95, cut * 0.8);

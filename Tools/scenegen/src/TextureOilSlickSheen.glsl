@@ -34,7 +34,7 @@ void main()
     vec2 uv = p * 0.6 + 0.5;
     vec3 road = imgK(uv, 1.0);
     road = mix(vec3(luma(road)), road, 0.3) * (0.15 + 0.25 * clamp(roadP, 0.0, 1.0));
-    road *= 0.8 + 0.4 * noise2(p * 250.0);
+    road *= 0.8 + 0.4 * valueNoise2(p * 250.0);
     vec3 lampC = mix(vec3(0.6, 0.75, 1.0), vec3(1.0, 0.6, 0.25), mode);
     // Swirling film thickness.
     float T = 0.03 * sceneTime + 0.2 * audioAdvance;

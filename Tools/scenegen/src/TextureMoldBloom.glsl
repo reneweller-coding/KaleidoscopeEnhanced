@@ -51,7 +51,7 @@ void main()
         vec2 dv = g - c;
         float ang = atan(dv.y, dv.x);
         vec2 u = vec2(cos(ang), sin(ang));
-        float d = length(dv) * (1.0 + fuzz * 3.0 * (noise2(u * 8.0 + h * 20.0) - 0.5)) - R;
+        float d = length(dv) * (1.0 + fuzz * 3.0 * (valueNoise2(u * 8.0 + h * 20.0) - 0.5)) - R;
         if (d < best) { second = best; best = d; bid = id + gen * 0.013; bR = R; bd = length(dv); bAge = age; }
         else if (d < second) second = d;
     }
@@ -70,7 +70,7 @@ void main()
         vec3 cc = mix(a, b, mode);
         cc = mix(cc, glowColour(ph, bid, hueP * 0.159), 0.2);
         vec3 colony = mix(cc, cc * 0.6, zone * 0.6);
-        colony *= 0.85 + 0.15 * noise2(g * 40.0);             // velvety
+        colony *= 0.85 + 0.15 * valueNoise2(g * 40.0);             // velvety
         // Fuzzy bright margin.
         float margin = smoothstep(-fuzz * 2.0, 0.0, best);
         colony = mix(colony, mix(cc, vec3(1.0), 0.5), margin * 0.6);

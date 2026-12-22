@@ -35,7 +35,7 @@ void main()
     vec2 sq = vec2(cos(sw), sin(sw)) * (0.6 + r);
     float flow = 0.1 * sceneTime + 0.6 * audioAdvance;
     // Brush sweeps: noise stretched along the swirl (seamless via cos/sin).
-    float stroke = fbm(sq * 2.2 + vec2(flow, 0.0) + 0.4 * rough * vec2(noise2(sq * 9.0), 0.0));
+    float stroke = fbm(sq * 2.2 + vec2(flow, 0.0) + 0.4 * rough * vec2(valueNoise2(sq * 9.0), 0.0));
     float scumble = fbm(sq * 6.0 - vec2(flow * 1.3, 0.0));
     // Palette: gold-white heart -> ochre -> rust -> grey-blue -> smoke.
     float mode = clamp(audioMode, 0.0, 1.0);

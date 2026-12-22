@@ -52,17 +52,17 @@ void main()
     col *= 0.88 + 0.12 * smoothstep(0.0, 0.08, wash);
     // Calligraphic strokes: thin isolines of a second warped field, broken.
     float rough = clamp(audioRoughness, 0.0, 1.0);
-    float sf = fbm(p * 2.5 + 2.0 * w2 + vec2(0.0, 0.3 * T) + rough * 0.15 * vec2(noise2(p * 30.0 + T * 20.0)));
+    float sf = fbm(p * 2.5 + 2.0 * w2 + vec2(0.0, 0.3 * T) + rough * 0.15 * vec2(valueNoise2(p * 30.0 + T * 20.0)));
     float e = 0.004;
-    float sfx = fbm((p + vec2(e, 0.0)) * 2.5 + 2.0 * w2 + vec2(0.0, 0.3 * T) + rough * 0.15 * vec2(noise2((p + vec2(e, 0.0)) * 30.0 + T * 20.0)));
-    float sfy = fbm((p + vec2(0.0, e)) * 2.5 + 2.0 * w2 + vec2(0.0, 0.3 * T) + rough * 0.15 * vec2(noise2((p + vec2(0.0, e)) * 30.0 + T * 20.0)));
+    float sfx = fbm((p + vec2(e, 0.0)) * 2.5 + 2.0 * w2 + vec2(0.0, 0.3 * T) + rough * 0.15 * vec2(valueNoise2((p + vec2(e, 0.0)) * 30.0 + T * 20.0)));
+    float sfy = fbm((p + vec2(0.0, e)) * 2.5 + 2.0 * w2 + vec2(0.0, 0.3 * T) + rough * 0.15 * vec2(valueNoise2((p + vec2(0.0, e)) * 30.0 + T * 20.0)));
     float gl = length(vec2(sfx - sf, sfy - sf)) / e / resolution.y + 1e-5;
     float lines = 0.0;
     for (int k = 0; k < 3; ++k) {
         float lv = 0.35 + 0.12 * float(k);
         float dpx = abs(sf - lv) / gl;
-        float wdt = 1.2 + 3.5 * noise2(p * 4.0 + float(k) * 7.0);   // brush pressure
-        float on = smoothstep(0.45, 0.6, noise2(p * 3.0 + float(k) * 3.3 + T)) * (0.4 + 0.6 * clamp(strokeP, 0.0, 1.0));
+        float wdt = 1.2 + 3.5 * valueNoise2(p * 4.0 + float(k) * 7.0);   // brush pressure
+        float on = smoothstep(0.45, 0.6, valueNoise2(p * 3.0 + float(k) * 3.3 + T)) * (0.4 + 0.6 * clamp(strokeP, 0.0, 1.0));
         lines = max(lines, smoothstep(wdt + 1.0, wdt - 0.5, dpx) * on);
     }
     vec3 ink = mix(dark * 0.5, lightC, light);
@@ -75,6 +75,6 @@ void main()
     float sp = smoothstep(sr, sr * 0.6, length(sfr - sc)) * step(hash21(si + 9.0), 0.08 * (0.3 + clamp(strokeP, 0.0, 1.0)));
     col = mix(col, ink * 0.8, sp * 0.7);
     // Canvas weave, faint.
-    col *= 0.96 + 0.04 * noise2(gl_FragCoord.xy * 0.7);
+    col *= 0.96 + 0.04 * valueNoise2(gl_FragCoord.xy * 0.7);
     finish(col);
 }

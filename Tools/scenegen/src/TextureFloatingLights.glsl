@@ -47,7 +47,7 @@ void main()
     float pxw = fwidth(g.x) + 1e-4;
     if (yy < 0.0) {
         // The lake: ripples distort the reflection.
-        float rip = (0.004 + 0.012 * rough) * sin(d * 20.0 + 1.5 * sceneTime + p.x * 30.0) * (1.0 + 0.5 * noise2(vec2(p.x * 20.0, d * 3.0)));
+        float rip = (0.004 + 0.012 * rough) * sin(d * 20.0 + 1.5 * sceneTime + p.x * 30.0) * (1.0 + 0.5 * valueNoise2(vec2(p.x * 20.0, d * 3.0)));
         vec2 ruv = vec2(p.x * 0.5 + 0.5 + rip * 3.0, 0.3 - yy * 2.0);
         vec3 refl = neonOf(imgLod(ruv, 2.5) + 1e-3, 1.5) * smoothstep(0.1, 0.0, -yy) * 0.15 * clamp(shoreP + 0.2, 0.0, 1.2);
         col = vec3(0.005, 0.008, 0.02) + refl;

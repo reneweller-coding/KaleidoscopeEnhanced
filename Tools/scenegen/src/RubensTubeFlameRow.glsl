@@ -25,7 +25,7 @@ void main()
     float mode = 2.0 + 3.5 * (0.5 + 0.5 * sin(0.5 * audioHarmAdvance + 0.8 * sceneAdvance + 0.015 * sceneTime));
     float press = abs(cos(3.1415927 * mode * xc + 0.4 * sin(0.2 * sceneTime)));
     float H = (0.1 + 0.55 * press) * (0.55 + 0.6 * clamp(audioSwell, 0.0, 1.0));
-    float flick = 0.04 * sin(3.0 * sceneTime + 9.0 * i) + 0.03 * noise2(vec2(i, 2.0 * sceneTime));
+    float flick = 0.04 * sin(3.0 * sceneTime + 9.0 * i) + 0.03 * valueNoise2(vec2(i, 2.0 * sceneTime));
     H *= 1.0 + flick;
     float y = p.y - y0;
     float u = clamp(y / H, 0.0, 1.0);

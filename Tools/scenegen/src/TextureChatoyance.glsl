@@ -43,7 +43,7 @@ void main()
     float flash = pow(abs(dot(fdir, normalize(ld + 1e-4))), 4.0);
     // The eye rolls along the band.
     float eye = exp(-pow(dot(p, fdir) - sin(T * 0.8 + band) * 0.6, 2.0) * 3.0);
-    float fibre = noise2(vec2(dot(p, vec2(-fdir.y, fdir.x)) * (200.0 + 300.0 * clamp(fibreP, 0.0, 1.0)), dot(p, fdir) * 4.0));
+    float fibre = valueNoise2(vec2(dot(p, vec2(-fdir.y, fdir.x)) * (200.0 + 300.0 * clamp(fibreP, 0.0, 1.0)), dot(p, fdir) * 4.0));
     fibre = mix(0.8, 0.6 + 0.8 * fibre, 0.3 + 0.5 * rough);
     vec3 gold = vec3(0.75, 0.48, 0.12), brown = vec3(0.25, 0.12, 0.04);
     vec3 blue = vec3(0.25, 0.4, 0.6), dblue = vec3(0.05, 0.08, 0.14);

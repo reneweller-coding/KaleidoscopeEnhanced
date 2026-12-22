@@ -57,7 +57,7 @@ float fire(vec2 w, float yh, float R, float H, float k)
     float dy = w.y - yh;
     if (dy < -0.03) return 0.0;
     float t = 1.6 * sceneTime;
-    float n = fbm(vec2(w.x * 7.0 + k * 3.1, dy * 5.0 - t)) * 0.7 + 0.3 * noise2(vec2(w.x * 18.0, dy * 9.0 - 1.5 * t));
+    float n = fbm(vec2(w.x * 7.0 + k * 3.1, dy * 5.0 - t)) * 0.7 + 0.3 * valueNoise2(vec2(w.x * 18.0, dy * 9.0 - 1.5 * t));
     float height = H * (0.6 + 0.8 * n);
     float body = (1.0 - smoothstep(0.0, height, dy)) * smoothstep(-0.03, 0.01, dy);
     return body * smoothstep(0.25, 0.65, n + 0.35 * (1.0 - dy / max(height, 1e-3)));

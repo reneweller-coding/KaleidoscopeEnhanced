@@ -30,6 +30,6 @@ void main()
     vec3 iron = mix(vec3(0.25, 0.08, 0.05), c * vec3(1.1, 0.7, 0.55), 0.55);
     vec3 silica = mix(vec3(0.85, 0.8, 0.72), c, 0.35);
     vec3 col = mix(iron, silica, v);
-    col *= 0.9 + 0.2 * noise2(vec2(p.x * 60.0, p.y * 200.0));
+    col *= 0.9 + 0.2 * valueNoise2(vec2(p.x * 60.0, p.y * 200.0));
     finish(col * 1.15);
 }

@@ -45,7 +45,7 @@ void main()
     float len = (0.35 + 0.5 * swell) * (0.5 + 0.5 * h) * (0.8 + 0.2 * sin(T + h * 6.28));
     float spl = 0.08 + 0.2 * clamp(audioSpread, 0.0, 1.0);
     float wob = spl * (fbm3(vec2(ci * 3.1, fy * 3.0)) - 0.5) * 2.0 * fy;
-    float runW = 0.32 * (1.0 - 0.6 * fy / max(len, 0.05)) * (0.8 + 0.4 * noise2(vec2(ci, fy * 8.0)));
+    float runW = 0.32 * (1.0 - 0.6 * fy / max(len, 0.05)) * (0.8 + 0.4 * valueNoise2(vec2(ci, fy * 8.0)));
     float px = fwidth(x) * 1.5;
     float run = smoothstep(runW + px, runW - px, abs(fx - wob)) * step(fy, len);
     // Drip head: a round bead at the end of the run.

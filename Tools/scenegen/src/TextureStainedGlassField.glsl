@@ -55,7 +55,7 @@ void main()
     float light = 0.45 + 0.55 * fbm3(p * 1.2 + vec2(0.06 * sceneTime + 0.6 * audioAdvance, 0.0));
     vec3 lightC = mix(vec3(0.9, 0.95, 1.1), vec3(1.15, 1.0, 0.8), clamp(audioMode, 0.0, 1.0)) * (0.7 + 0.6 * bass);
     // Glass texture: ripples and seeds.
-    float ripple = 0.85 + 0.15 * noise2(q * (4.0 + 4.0 * rough) + id);
+    float ripple = 0.85 + 0.15 * valueNoise2(q * (4.0 + 4.0 * rough) + id);
     vec2 sq = q * 9.0, si = floor(sq);
     float seed = step(0.93, hash21(si)) * smoothstep(0.3, 0.0, length(fract(sq) - 0.5));
     vec3 col = glass * lightC * light * ripple * 1.5;

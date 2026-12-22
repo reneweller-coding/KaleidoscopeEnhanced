@@ -40,7 +40,7 @@ void main()
         float r = length(d), an = atan(d.y, d.x);
         // the body: a granular glowing sphere
         float rb = 0.12 * S;
-        col += famLight(fh, 0.3 + 0.4 * hs, 0.4) * (smoothstep(rb, rb * 0.7, r) * (0.3 + 0.4 * noise2(d * 300.0 + 9.0 * hs))
+        col += famLight(fh, 0.3 + 0.4 * hs, 0.4) * (smoothstep(rb, rb * 0.7, r) * (0.3 + 0.4 * valueNoise2(d * 300.0 + 9.0 * hs))
                                                    + exp(-pow((r - rb) / 0.003, 2.0)) * 0.5);
         // the nearest ray: at an even angle; those pointing at a neighbour reach out to meet it halfway
         float j = floor(an / 6.2831853 * N + 0.5);

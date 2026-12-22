@@ -53,7 +53,7 @@ void main()
             float pick = hash21(id + gen * 3.0 + 5.0);
             float split = 0.25 + 0.5 * clamp(splitP, 0.0, 1.0);
             float hue = fract(hh + (pick < split * 0.5 ? 0.5 : pick < split ? 0.08 : 0.0) + 0.04 * (clamp(audioMode, 0.0, 1.0) - 0.5));
-            if (sat < 0.12) hue = fract(hueP * 0.159 + 0.2 * noise2(cp * 3.0) + (pick < split * 0.5 ? 0.5 : 0.0));
+            if (sat < 0.12) hue = fract(hueP * 0.159 + 0.2 * valueNoise2(cp * 3.0) + (pick < split * 0.5 ? 0.5 : 0.0));
             vec3 dab = hsv2rgb(vec3(hue, 0.5 + 0.35 * swell, 0.3 + 0.9 * luma(ph)));
             if (pick > 0.93) dab = mix(dab, vec3(1.0, 0.98, 0.9), 0.5 + 0.4 * hi);    // flecks of light
             // Dab shape: round, slightly elongated along the forms.

@@ -57,7 +57,7 @@ void main()
             vec2 dir = vec2(cos(ang), sin(ang));
             // Irregular, lacy rim (noise on the circle, seamless).
             float R = (0.25 + 0.5 * smoothstep(0.0, 0.8, life)) * (0.7 + 0.35 * hash21(id + 9.0));
-            float lace = 0.12 * (fbm3(dir * 2.5 + id + gen) - 0.5) + (0.015 + 0.04 * rough) * (noise2(dir * 7.0 + id) - 0.5);
+            float lace = 0.12 * (fbm3(dir * 2.5 + id + gen) - 0.5) + (0.015 + 0.04 * rough) * (valueNoise2(dir * 7.0 + id) - 0.5);
             float r = length(d) / R + lace;
             float inside = smoothstep(1.0, 0.97, r);
             // Ink: pale in the middle (the alcohol pushed it out), dense at the rim.

@@ -42,7 +42,7 @@ void main()
     // Some crossings open into turns (breaks), slowly changing.
     float br = 0.15 + 0.35 * clamp(breakP, 0.0, 1.0);
     float change = 0.02 * sceneTime + 0.15 * audioHarmAdvance;
-    float isBreak = smoothstep(br + 0.05, br - 0.05, noise2(cc * 0.7 + change));
+    float isBreak = smoothstep(br + 0.05, br - 0.05, valueNoise2(cc * 0.7 + change));
     // At a break, cut the ribbons near the crossing and round them into turns (approx.).
     vec2 cr = d - cc;
     float nearX = smoothstep(0.35, 0.2, max(abs(cr.x), abs(cr.y)));

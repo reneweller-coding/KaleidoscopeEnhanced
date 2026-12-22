@@ -62,8 +62,8 @@ vec4 stateStep()
 {
     ivec2 ip = stCell();
     if (stateFrame < 0.5) {
-        float n = noise2(vec2(ip) / 9.0);
-        float n2 = noise2(vec2(ip) / 5.0 + 31.0);
+        float n = valueNoise2(vec2(ip) / 9.0);
+        float n2 = valueNoise2(vec2(ip) / 5.0 + 31.0);
         return vec4(smoothstep(0.55, 0.65, n) * smoothstep(0.35, 0.5, n2), 0.0, 0.0, 1.0);
     }
     float ri = 3.0;

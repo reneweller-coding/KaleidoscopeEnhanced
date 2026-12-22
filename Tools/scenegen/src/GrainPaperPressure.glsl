@@ -19,7 +19,7 @@ void main()
     float H0 = luma(imgLod(uv, 1.8));
     vec2 g = vec2(luma(imgLod(uv + vec2(e, 0.0), 1.8)) - luma(imgLod(uv - vec2(e, 0.0), 1.8)),
                   luma(imgLod(uv + vec2(0.0, e), 1.8)) - luma(imgLod(uv - vec2(0.0, e), 1.8))) / (2.0 * e);
-    float fib = fbm(p * 260.0) - 0.5 + 0.5 * (noise2(p * vec2(30.0, 700.0)) - 0.5);
+    float fib = fbm(p * 260.0) - 0.5 + 0.5 * (valueNoise2(p * vec2(30.0, 700.0)) - 0.5);
     vec2 fg = vec2(fbm(p * 260.0 + vec2(0.01, 0.0)) - fbm(p * 260.0 - vec2(0.01, 0.0)), fbm(p * 260.0 + vec2(0.0, 0.01)) - fbm(p * 260.0 - vec2(0.0, 0.01))) * 8.0;
     float press = (0.03 + 0.09 * clamp(pressP, 0.0, 1.0)) * (0.5 + 1.0 * clamp(audioSwell, 0.0, 1.0));
     vec3 n = normalize(vec3(-g * press * 8.0 - fg * (0.02 + 0.08 * clamp(fibreP, 0.0, 1.0)), 1.0));

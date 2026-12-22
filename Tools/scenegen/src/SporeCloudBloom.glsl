@@ -56,7 +56,7 @@ void main()
         vec2 d = p - s.xy;
         if (dot(d, d) > R * R * 2.6) continue;
         // the eddies: a curling warp that grows with the puff's age
-        vec2 wv = vec2(noise2(d * 6.0 / grow + float(k) * 3.1 + vec2(0.0, 0.2 * age)), noise2(d * 6.0 / grow + float(k) * 7.7 - vec2(0.2 * age, 0.0))) - 0.5;
+        vec2 wv = vec2(valueNoise2(d * 6.0 / grow + float(k) * 3.1 + vec2(0.0, 0.2 * age)), valueNoise2(d * 6.0 / grow + float(k) * 7.7 - vec2(0.2 * age, 0.0))) - 0.5;
         vec2 q = d / grow + wv * 0.04 * min(age, 6.0) / grow;    // back to where the mote began, in the puff's frame
         float s0 = sp * 0.22;                                   // the motes' spacing where the puff began (fixed)
         vec2 cell = floor(q / s0);

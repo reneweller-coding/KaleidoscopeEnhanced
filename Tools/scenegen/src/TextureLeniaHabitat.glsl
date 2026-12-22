@@ -51,7 +51,7 @@ vec4 stateStep()
     vec2 cc = vec2(c) + 0.5;
     float food = luma(imgLod(cc / stateRes, 3.0));
     if (stateFrame < 0.5) {
-        float n = noise2(cc * 0.15);
+        float n = valueNoise2(cc * 0.15);
         return vec4(hash21(floor(cc / 14.0)) > 0.55 ? smoothstep(0.35, 0.7, n) : 0.0, 0.0, food, 1.0);
     }
     float R = kernelR();

@@ -37,7 +37,7 @@ void main()
     vec3 lit = mix(behind, glowColour(behind, base * 1.3 + drift, hueP * 0.159) * (0.4 + 0.8 * luma(behind)), 0.55) * 1.3;
     vec3 col = mix(lit, vec3(luma(lit)) * 0.5 + 0.25, fog * 0.7) * fogTint * 0.7;
     // Condensation texture on the fog: tiny droplets.
-    col *= 0.9 + 0.1 * noise2(p * 400.0);
+    col *= 0.9 + 0.1 * valueNoise2(p * 400.0);
 
     // Drops on three size scales, a jittered grid each; nearest drop wins.
     float mag = 0.12 + 0.2 * clamp(audioSpread, 0.0, 1.0);

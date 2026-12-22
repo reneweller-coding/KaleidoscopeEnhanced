@@ -35,7 +35,7 @@ void main()
     float wet = smoothstep(0.0, 1.0, lvl * 2.0 * depth) * (1.0 - ridge);
     vec3 c = imgLod(p * 0.85 + 0.5, 0.8);
     vec3 pool = mix(vec3(0.15, 0.4, 0.45), c, 0.6) * (0.85 + 0.2 * sin(60.0 * p.x + 3.0 * sceneTime) * sin(50.0 * p.y));
-    vec3 salt = mix(vec3(0.93, 0.92, 0.88), c, 0.2) * (0.9 + 0.2 * noise2(p * 200.0));
+    vec3 salt = mix(vec3(0.93, 0.92, 0.88), c, 0.2) * (0.9 + 0.2 * valueNoise2(p * 200.0));
     vec3 pan = mix(salt * 0.9, pool, wet);
     vec3 col = mix(pan, salt * 1.05, ridge);
     finish(col * 1.1);

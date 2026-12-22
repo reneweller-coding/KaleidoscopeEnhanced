@@ -62,7 +62,7 @@ void main()
         float avg = luma(imgLod(q, 7.0));
         float g0 = fbm3(q * 1.5 + li) * 0.7 + (lum - avg) * 1.8 + 0.15;
         // Only islands of gas per layer, so dark space shows between the veils.
-        float island = smoothstep(0.3, 0.62, noise2(q * 0.35 + li * 1.7));
+        float island = smoothstep(0.3, 0.62, valueNoise2(q * 0.35 + li * 1.7));
         float gas = smoothstep(0.45, 0.9, g0) * island * (0.35 + 0.65 * clamp(densityP, 0.0, 1.0));
         lum = clamp(0.5 + (lum - avg) * 1.5, 0.0, 1.0);
         // Fade in from the depth, out as it passes the camera.

@@ -85,7 +85,7 @@ void main()
         float zM = W * F / max(abs(p.x), 1e-4);
         float yM = -(p.y * zM / F - FLOOR);
         vec3 mirror = yM > 0.0 && yM < 1.6 ? screens(zM + walk, yM, sign(p.x), P, open, 0.01, fh) : vec3(0.0);
-        float grain = 0.8 + 0.2 * noise2(vec2(x * 20.0, (zFloor + walk) * 1.5));
+        float grain = 0.8 + 0.2 * valueNoise2(vec2(x * 20.0, (zFloor + walk) * 1.5));
         col = famCol(fh, 0.3) * 0.05 * grain + mirror * 0.25 * exp(-0.07 * zM) * exp(-1.5 * abs(yM) * 0.3);
         col *= exp(-0.05 * zFloor);
     }

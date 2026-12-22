@@ -70,8 +70,8 @@ void main()
     float lamp = exp(-z * (0.12 + 0.15 * swell));
     col *= (0.35 + 0.8 * lamp) * (1.0 - ribD * 0.6);
     // Wet glisten on the rib crests.
-    float wet = pow(rib, 12.0) * (0.3 + 0.7 * mix( noise2(vec2(a * 6.0, wz * 3.0)),
-                                                   noise2(vec2(( a - 6.2831853 ) * 6.0, wz * 3.0)),
+    float wet = pow(rib, 12.0) * (0.3 + 0.7 * mix( valueNoise2(vec2(a * 6.0, wz * 3.0)),
+                                                   valueNoise2(vec2(( a - 6.2831853 ) * 6.0, wz * 3.0)),
                                                    seamW( a ) ));
     col += mix(flesh, vec3(1.0), 0.6) * wet * lamp * (0.25 + 0.8 * bass);
     // Darkness in the depth, a faint glow where the passage continues.

@@ -75,7 +75,7 @@ void main()
     fq += 0.3 * vec2(fbm3(fq), fbm3(fq + 4.0));
     float fr = cracks(fq);
     // only some borders are real fractures
-    float present = smoothstep(0.45, 0.65, noise2(fq * 0.7 + 9.0));
+    float present = smoothstep(0.45, 0.65, valueNoise2(fq * 0.7 + 9.0));
     float fl2 = smoothstep(0.03, 0.0, fr) * present;
     col += vec3(0.9, 0.97, 1.0) * fl2 * (0.15 + 0.9 * hi) * (0.4 + inner);
     col += iceC * smoothstep(0.12, 0.0, fr) * 0.15 * present;

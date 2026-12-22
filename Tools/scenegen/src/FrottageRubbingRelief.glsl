@@ -24,7 +24,7 @@ void main()
     vec2 uv = p * 0.85 + 0.5;
     vec3 c = imgLod(uv, 0.8);
     float relief = luma(c) * 0.7 + 0.3 * (luma(imgLod(uv + vec2(0.004, 0.004), 1.0)) - luma(imgLod(uv - vec2(0.004, 0.004), 1.0))) * 6.0;
-    float tooth = noise2(fc / px * 0.9) * 0.6 + noise2(fc / px * 2.3 + 3.0) * 0.4;
+    float tooth = valueNoise2(fc / px * 0.9) * 0.6 + valueNoise2(fc / px * 2.3 + 3.0) * 0.4;
     float mark = smoothstep(0.35, 0.8, relief * 1.2 + (tooth - 0.5) * 0.7);
     float band = exp(-pow(dot(p, ax) - 0.45 * sin(0.04 * audioAdvance + 0.05 * sceneTime), 2.0) / 0.18);
     float ink = stroke * mark * (0.5 + 0.5 * band);

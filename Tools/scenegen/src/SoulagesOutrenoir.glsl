@@ -45,7 +45,7 @@ void main()
         float bandAng = (hash11(band * 3.1) - 0.5) * 1.4;
         vec2 dir = normalize(vec2(cos(bandAng), sin(bandAng)) + dirPhoto * 0.5 * gm);
         vec2 nrm = vec2(-dir.y, dir.x);
-        float ph = dot(p, nrm) * freq + 3.0 * fbm3(p * 2.0 + band) + 1.5 * rough * noise2(p * 30.0);
+        float ph = dot(p, nrm) * freq + 3.0 * fbm3(p * 2.0 + band) + 1.5 * rough * valueNoise2(p * 30.0);
         hsum += wgt * sin(ph);
         gsum += wgt * nrm * cos(ph);
         wsum += wgt;

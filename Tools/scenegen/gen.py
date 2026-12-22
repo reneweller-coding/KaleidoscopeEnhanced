@@ -39,7 +39,7 @@ vec2 hash22(vec2 p)
     p3 += dot(p3, p3.yzx + 33.33);
     return fract((p3.xx + p3.yz) * p3.zy);
 }
-float noise2(vec2 p)
+float valueNoise2(vec2 p)
 {
     vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
     return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
@@ -48,13 +48,13 @@ float noise2(vec2 p)
 float fbm(vec2 p)
 {
     float v = 0.0, a = 0.5;
-    for (int i = 0; i < 5; ++i) { v += a * noise2(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 2.3; a *= 0.5; }
+    for (int i = 0; i < 5; ++i) { v += a * valueNoise2(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 2.3; a *= 0.5; }
     return v;
 }
 float fbm3(vec2 p)
 {
     float v = 0.0, a = 0.5;
-    for (int i = 0; i < 3; ++i) { v += a * noise2(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 2.3; a *= 0.5; }
+    for (int i = 0; i < 3; ++i) { v += a * valueNoise2(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 2.3; a *= 0.5; }
     return v;
 }
 
@@ -3570,7 +3570,7 @@ vec3 fWarp(vec3 p, float s, float t)
     // steep slope they forced on the ray march (gDR * 2.25), halved the frame
     // rate (46 fps).  The value noise's slope is at most 1.5 * 0.8 per axis.
     gDR *= 1.0 + 1.3 * s;
-    return p + s * (vec3(noise2(p.yz * 0.8 + t), noise2(p.zx * 0.8 + 3.1 - t), noise2(p.xy * 0.8 + 5.7 + t)) - 0.5) * 1.6;
+    return p + s * (vec3(valueNoise2(p.yz * 0.8 + t), valueNoise2(p.zx * 0.8 + 3.1 - t), valueNoise2(p.xy * 0.8 + 5.7 + t)) - 0.5) * 1.6;
 }
 // End bodies.
 float sdSphere3(vec3 p, float r) { return length(p) - r; }

@@ -36,7 +36,7 @@ void main()
         acc += c2 * smoothstep(0.55, 0.9, luma(c2)) * w;
         ws += w;
     }
-    float grain = 0.8 + 0.4 * noise2(p * 300.0 + ang * 5.0);
+    float grain = 0.8 + 0.4 * valueNoise2(p * 300.0 + ang * 5.0);
     vec3 col = base + acc / ws * (0.6 + 1.0 * clamp(audioSwell, 0.0, 1.0)) * dens * grain;
     finish(col);
 }

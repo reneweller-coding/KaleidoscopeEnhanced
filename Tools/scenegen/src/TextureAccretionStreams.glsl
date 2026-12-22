@@ -51,7 +51,7 @@ void main()
         vec2 dl = vec2(cos(ao), sin(ao));
         // Streams: the photo sampled along the orbit (seamless: on the unit circle).
         vec2 uv = dl * 0.25 + vec2(lr * 0.35, 0.0) + 0.5;
-        uv += 0.03 * clamp(audioRoughness, 0.0, 1.0) * vec2(noise2(dl * 5.0 + lr * 8.0), noise2(dl * 5.0 - lr * 8.0));
+        uv += 0.03 * clamp(audioRoughness, 0.0, 1.0) * vec2(valueNoise2(dl * 5.0 + lr * 8.0), valueNoise2(dl * 5.0 - lr * 8.0));
         float wk = l == 0 ? 1.0 - xf : xf;
         ph += wk * imgLod(uv, 2.0);
         // Dark lanes: rings of lower density.

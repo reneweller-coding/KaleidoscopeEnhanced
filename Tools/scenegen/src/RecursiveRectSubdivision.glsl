@@ -64,7 +64,7 @@ void main()
     vec3 col = h < 0.25 + 0.5 * clamp(photoP, 0.0, 1.0) ? win : flat_ * (1.0 + 0.3 * kick);
     // Black bars.
     float bw = 0.006 + 0.012 * clamp(barP, 0.0, 1.0);
-    bw *= 1.0 + 0.5 * clamp(audioRoughness, 0.0, 1.0) * (noise2(g * 30.0) - 0.5);
+    bw *= 1.0 + 0.5 * clamp(audioRoughness, 0.0, 1.0) * (valueNoise2(g * 30.0) - 0.5);
     float px = fwidth(g.x) * 1.2;
     float bar = smoothstep(bw + px, bw - px, minEdge);
     col = mix(col, vec3(0.03), bar);

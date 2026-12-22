@@ -24,7 +24,7 @@ void main()
     float zone = 0.12 + 0.3 * clamp(audioSwell, 0.0, 1.0);
     float fs = 5.0 + 22.0 * clamp(sizeP, 0.0, 1.0);
     float f = 1.0 - abs(fbm(vec2(v * fs, u * fs * 0.15 + 3.0)) - 0.5) * 2.0;
-    float f2 = noise2(vec2(v * fs * 3.0, u * 4.0));
+    float f2 = valueNoise2(vec2(v * fs * 3.0, u * 4.0));
     float peeled = smoothstep(0.0, 0.05, -u);
     float depth = clamp(-u / zone, 0.0, 1.5);
     float thr = mix(0.25, 0.85, clamp(depth, 0.0, 1.0));

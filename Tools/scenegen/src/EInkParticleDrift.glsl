@@ -36,7 +36,7 @@ void main()
     float q = quantL(l, lv);
     float qg = quantL(lg, lv);
     float S = (3.0 + 4.0 * clamp(sizeP, 0.0, 1.0)) * resolution.y / 270.0;
-    float cap = noise2(fc / S + 0.2 * sceneTime * vec2(1.0, -0.6));
+    float cap = valueNoise2(fc / S + 0.2 * sceneTime * vec2(1.0, -0.6));
     float cloud = fbm(p * 3.0 + 0.04 * sceneTime);
     float ghost = (0.25 + 0.4 * clamp(audioSwell, 0.0, 1.0)) * smoothstep(0.35, 0.7, cloud);
     float g = mix(q, qg, ghost);

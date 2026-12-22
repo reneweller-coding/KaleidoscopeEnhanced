@@ -62,6 +62,6 @@ void main()
     float wisp = fbm(vec2(dot(p, wind) * 3.0 - T * 20.0, dot(p, vec2(-wind.y, wind.x)) * 20.0));
     col += sunC * 0.12 * smoothstep(0.55, 0.8, wisp) * (0.3 + 0.9 * swell);
     // Grain.
-    col *= 0.95 + 0.05 * noise2(p * 900.0);
+    col *= 0.95 + 0.05 * valueNoise2(p * 900.0);
     finish(col);
 }

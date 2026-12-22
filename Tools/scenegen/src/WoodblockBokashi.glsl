@@ -27,7 +27,7 @@ void main()
         float L = luma(c) * S;
         float band = floor(L);
         float grad = fract(L);
-        float grain = 0.88 + 0.2 * noise2(vec2(p.x * 4.0 + fk, p.y * 160.0 + t));
+        float grain = 0.88 + 0.2 * valueNoise2(vec2(p.x * 4.0 + fk, p.y * 160.0 + t));
         float cover = k == 0 ? smoothstep(2.0, 0.0, L) : (k == 1 ? smoothstep(0.0, 1.5, S - L) * 0.7 : (k == 2 ? smoothstep(0.5, 2.5, L) * smoothstep(S, 1.0, L) : smoothstep(S - 2.0, S, L) * 0.6));
         vec3 ink = c * 0.9 + 0.1 * vec3(0.2 * fk);
         col *= mix(vec3(1.0), ink * grain, clamp(cover * (0.5 + 0.5 * grad), 0.0, 1.0));

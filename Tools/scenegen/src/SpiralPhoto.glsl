@@ -47,7 +47,7 @@ void main()
     line = mix(line, w, fine);
     vec3 lc = glowColour(ph, p, hueP * 0.159);
     lc = mix(vec3(1.0), lc, 0.3 + 0.6 * swell);
-    vec3 paper = vec3(0.94, 0.92, 0.87) * (0.97 + 0.03 * noise2(p * 400.0));
+    vec3 paper = vec3(0.94, 0.92, 0.87) * (0.97 + 0.03 * valueNoise2(p * 400.0));
     vec3 ink = mix(vec3(0.05, 0.05, 0.08), lc * 0.4, 0.5 * swell);
     vec3 onPaper = mix(paper, ink, line * (0.9 + 0.1 * kick));
     // Paper tint follows the mode (cool grey in minor, warm cream in major).

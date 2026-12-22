@@ -22,11 +22,11 @@
 float fern(vec2 w, vec2 dir, float scale, float rough)
 {
     vec2 t = vec2(dot(w, dir), dot(w, vec2(-dir.y, dir.x)));
-    float spine = 1.0 - abs(noise2(vec2(t.x * 0.8, t.y * 3.0) * scale) * 2.0 - 1.0);
+    float spine = 1.0 - abs(valueNoise2(vec2(t.x * 0.8, t.y * 3.0) * scale) * 2.0 - 1.0);
     // Barbs at 60 degrees off the spine.
     vec2 b1 = rot2(1.05) * t, b2 = rot2(-1.05) * t;
-    float barb = max(1.0 - abs(noise2(vec2(b1.x * 1.5, b1.y * 12.0) * scale) * 2.0 - 1.0),
-                     1.0 - abs(noise2(vec2(b2.x * 1.5, b2.y * 12.0) * scale + 5.0) * 2.0 - 1.0));
+    float barb = max(1.0 - abs(valueNoise2(vec2(b1.x * 1.5, b1.y * 12.0) * scale) * 2.0 - 1.0),
+                     1.0 - abs(valueNoise2(vec2(b2.x * 1.5, b2.y * 12.0) * scale + 5.0) * 2.0 - 1.0));
     return max(pow(spine, 8.0), pow(barb, 6.0 - 2.0 * rough) * 0.8);
 }
 

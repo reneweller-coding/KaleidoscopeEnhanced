@@ -67,7 +67,7 @@ void main()
     vec3 pc = mix(vec3(0.2, 0.9, 1.0), vec3(1.0, 0.7, 0.2), mode);
     pc = mix(pc, glowColour(imgLod(gi / gPitch * 0.9 + 0.5, 5.0), gi * 0.02, hueP * 0.159), 0.3);
     vec3 board = mix(vec3(0.01, 0.04, 0.025), vec3(0.03, 0.02, 0.05), clamp(boardP, 0.0, 1.0));
-    board *= 0.9 + 0.2 * noise2(q * 3.0);
+    board *= 0.9 + 0.2 * valueNoise2(q * 3.0);
     vec3 copper = vec3(0.45, 0.32, 0.15);
     vec3 col = board + pc * 0.03 * (0.4 + 0.8 * swell);
     col = mix(col, copper * 0.55, max(trace, max(pad, via)));

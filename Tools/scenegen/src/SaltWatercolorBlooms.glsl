@@ -56,7 +56,7 @@ void main()
             float ang = atan(d.y, d.x);
             vec2 u = vec2(cos(ang), sin(ang));
             // Feathery arms: noise on the unit circle (seamless).
-            float arms = 0.7 + 0.3 * (fbm3(u * (3.0 + 4.0 * rough) + id) - 0.5) * 2.0 + 0.15 * noise2(u * 14.0 + id * 3.0);
+            float arms = 0.7 + 0.3 * (fbm3(u * (3.0 + 4.0 * rough) + id) - 0.5) * 2.0 + 0.15 * valueNoise2(u * 14.0 + id * 3.0);
             float b = smoothstep(R * arms, R * arms * 0.3, r);
             b *= smoothstep(1.0, 0.8, life) * smoothstep(0.0, 0.05, life);
             bleach = max(bleach, b * (0.7 - 0.2 * fl));

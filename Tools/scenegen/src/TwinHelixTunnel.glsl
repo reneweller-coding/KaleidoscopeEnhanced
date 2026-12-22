@@ -66,8 +66,8 @@ void main()
     r2 = mix(tint2 * 0.6, r2, photo) * (0.5 + 0.5 * (1.0 - d2 / w));
     // Light glowing through the gaps.
     vec3 gapC = mix(vec3(0.3, 0.6, 1.0), vec3(1.0, 0.6, 0.3), clamp(audioMode, 0.0, 1.0)) * (0.35 + 0.9 * bass);
-    vec3 col = gapC * (0.5 + 0.5 * mix( noise2(vec2(a * 3.0, u)),
-                                        noise2(vec2(( a - 6.2831853 ) * 3.0, u)),
+    vec3 col = gapC * (0.5 + 0.5 * mix( valueNoise2(vec2(a * 3.0, u)),
+                                        valueNoise2(vec2(( a - 6.2831853 ) * 3.0, u)),
                                         seamW( a ) ));
     if (cr > 0.5) { col = mix(col, r2, in2); col = mix(col, r1 * (1.0 - 0.4 * in2), in1); }
     else          { col = mix(col, r1, in1); col = mix(col, r2 * (1.0 - 0.4 * in1), in2); }

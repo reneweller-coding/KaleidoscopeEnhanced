@@ -37,7 +37,7 @@ float cutout(vec2 l, float R, float lobes, float seed, float rough)
     float a = atan(l.y, l.x);
     vec2 u = vec2(cos(a), sin(a));
     float rr = R * (0.65 + 0.35 * cos(lobes * a + seed * 6.28));
-    rr *= 0.9 + 0.1 * noise2(u * 3.0 + seed * 11.0) + 0.06 * rough * noise2(u * 14.0 + seed * 5.0);
+    rr *= 0.9 + 0.1 * valueNoise2(u * 3.0 + seed * 11.0) + 0.06 * rough * valueNoise2(u * 14.0 + seed * 5.0);
     return length(l) - rr;
 }
 
@@ -83,6 +83,6 @@ void main()
         col = mix(col, sc, inside);
     }
     // Gouache grain.
-    col *= 0.93 + 0.07 * noise2(p * vec2(220.0, 90.0));
+    col *= 0.93 + 0.07 * valueNoise2(p * vec2(220.0, 90.0));
     finish(col * (1.0 + 0.25 * kick));
 }

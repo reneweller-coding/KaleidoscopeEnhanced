@@ -96,7 +96,7 @@ void main()
         float rim = exp(-pow(d / (2.0 * px + 0.003), 2.0));
         col += back * rim * 0.7 * fade;
         if (d < 0.0) {
-            vec3 screen = famCol(fh, 0.3) * (0.05 + 0.04 * noise2(w * 12.0));
+            vec3 screen = famCol(fh, 0.3) * (0.05 + 0.04 * valueNoise2(w * 12.0));
             col += screen * fade * smoothstep(0.0, 0.25, dz) + back * 0.15 * exp(-pow(d / 0.05, 2.0)) * fade;
             blocked = true;
             break;

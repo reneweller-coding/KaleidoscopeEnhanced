@@ -52,7 +52,7 @@ void main()
         float centre = swing * (h.x - 0.3) * sin(0.6 * z + run) + 0.4 * sin(0.25 * z + 0.7 * run);
         float d = abs(x - centre);
         float water = smoothstep(width, width * 0.6, d);
-        float streak = 0.6 + 0.4 * noise2(vec2(x * 8.0, z * 2.0 - 3.0 * run));
+        float streak = 0.6 + 0.4 * valueNoise2(vec2(x * 8.0, z * 2.0 - 3.0 * run));
         float fade = exp(-0.08 * z);
         col += famLight(fh, 0.4, 0.3) * water * streak * (0.3 + 0.9 * h.x) * fade * glow;
         col += famLight(fh, 0.5, 0.6) * exp(-pow((d - width) * resolution.y / z / 1.5, 2.0)) * 0.4 * fade;   // the banks

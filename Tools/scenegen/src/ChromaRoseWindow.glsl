@@ -69,7 +69,7 @@ void main()
     col = mix(col, glass * (0.22 + 1.3 * c) * glow, inPetal);
     // the window's light falling outward into the dark, a shaft for every pane
     vec2 dir = vec2(cos(a + rot), sin(a + rot));
-    float shaft = (0.55 + 0.45 * noise2(dir * 7.0 + vec2(0.0, 0.05 * sceneTime))) * smoothstep(0.97 * R, 1.03 * R, r)
+    float shaft = (0.55 + 0.45 * valueNoise2(dir * 7.0 + vec2(0.0, 0.05 * sceneTime))) * smoothstep(0.97 * R, 1.03 * R, r)
                 * exp(-2.2 * (r - R));
     col += glass * (0.3 + 1.5 * c) * shaft * 0.6 * glow;
     // the tracery: the petals' outlines, the rings and the oculus

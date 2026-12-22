@@ -40,7 +40,7 @@ void main()
     float mode = smoothstep(0.2, 0.8, clamp(audioMode, 0.0, 1.0));
     float rough = clamp(audioRoughness, 0.0, 1.0);
     vec3 linen = mix(vec3(0.86, 0.81, 0.7), vec3(0.62, 0.58, 0.52), clamp(canvasP, 0.0, 1.0));
-    linen *= 0.95 + 0.05 * noise2(p * vec2(300.0, 290.0));
+    linen *= 0.95 + 0.05 * valueNoise2(p * vec2(300.0, 290.0));
     vec3 col = linen;
     float nL = 3.0 + 4.0 * clamp(layerP, 0.0, 1.0) + 2.0 * swell;
     float loop = 0.6 + 1.0 * clamp(audioSpread, 0.0, 1.0);

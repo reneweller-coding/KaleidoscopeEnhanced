@@ -19,7 +19,7 @@ void main()
     float x0 = p.x + 0.12 * sin(0.015 * sceneTime);
     float xp = x0 + a / k * sin(k * x0 * 0.5 * 2.0 + 0.0);
     float ridge = pow(1.0 - abs(sin(0.5 * k * x0)), 3.0);
-    float dust = noise2(vec2(p.x * 400.0, p.y * 6.0 + 0.0 * sceneTime)) * 0.5 + noise2(vec2(p.x * 900.0, p.y * 40.0)) * 0.5;
+    float dust = valueNoise2(vec2(p.x * 400.0, p.y * 6.0 + 0.0 * sceneTime)) * 0.5 + valueNoise2(vec2(p.x * 900.0, p.y * 40.0)) * 0.5;
     vec2 uv = vec2(xp, p.y + 0.01 * sin(40.0 * p.x)) * 0.85 + 0.5;
     vec3 c = imgLod(uv, 0.6);
     float shade = 0.45 + 0.75 * ridge;

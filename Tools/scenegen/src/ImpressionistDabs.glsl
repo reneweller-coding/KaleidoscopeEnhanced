@@ -31,7 +31,7 @@ void main()
     vec2 g = p * S;
     vec2 gi = floor(g);
     vec3 canvas = vec3(0.88, 0.84, 0.75);
-    vec3 col = canvas * (0.9 + 0.1 * noise2(p * 400.0));
+    vec3 col = canvas * (0.9 + 0.1 * valueNoise2(p * 400.0));
     float best = 1e3;
     float len = 0.9 + 0.9 * clamp(audioSpread, 0.0, 1.0);
     float T = 0.05 * sceneTime + 0.3 * audioAdvance;
@@ -70,7 +70,7 @@ void main()
             if (inside > 0.01 && score < best + 2.0) {
                 // Impasto: ridge along the stroke's edge, lit from the upper left.
                 float edge = smoothstep(-0.12, 0.0, sd);
-                vec3 paint = pc * (0.85 + 0.25 * noise2(d * vec2(3.0, 12.0) + id));
+                vec3 paint = pc * (0.85 + 0.25 * valueNoise2(d * vec2(3.0, 12.0) + id));
                 paint += vec3(1.0) * edge * max(0.0, dot(normalize(vec2(d.y, 0.3)), vec2(-0.7, 0.7))) * (0.1 + 0.4 * kick);
                 col = mix(col, paint, inside * (1.0 - 0.4 * swell * (1.0 - smoothstep(-0.3, -0.1, sd))));
                 best = min(best, score);

@@ -26,7 +26,7 @@ void main()
         float speed = 0.04 + 0.04 * fl;
         vec2 flowOff = vec2(speed * (sceneTime + 2.0 * audioAdvance), 0.0);
         // swirl: rotate the frame round eddies (a smooth warp that turns with the phase)
-        vec2 w = vec2(noise2(p * 2.0 + vec2(0.0, 0.02 * audioPhase) + fl * 3.0), noise2(p * 2.0 + vec2(4.0, -0.02 * audioPhase) + fl * 3.0)) - 0.5;
+        vec2 w = vec2(valueNoise2(p * 2.0 + vec2(0.0, 0.02 * audioPhase) + fl * 3.0), valueNoise2(p * 2.0 + vec2(4.0, -0.02 * audioPhase) + fl * 3.0)) - 0.5;
         vec2 q = p + flowOff + w * 0.15 + fl * vec2(0.37, 0.19);
         vec2 cell = floor(q / S);
         for (int j = -1; j <= 1; ++j) for (int i = -1; i <= 1; ++i) {

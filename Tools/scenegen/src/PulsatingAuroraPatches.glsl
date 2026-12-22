@@ -30,7 +30,7 @@ void main()
         vec2 c = cell + 0.25 + 0.5 * hash22(cell);
         vec2 d = g - c;
         float an = atan(d.y, d.x);
-        float R = (0.3 + 0.18 * h1) * (1.0 + 0.18 * (noise2(vec2(cos(an), sin(an)) * 2.0 + 7.0 * h2 + 0.1 * run) - 0.5));
+        float R = (0.3 + 0.18 * h1) * (1.0 + 0.18 * (valueNoise2(vec2(cos(an), sin(an)) * 2.0 + 7.0 * h2 + 0.1 * run) - 0.5));
         float blob = smoothstep(R, R * 0.35, length(d));
         float pulse = 1.0 - depth + depth * smoothstep(0.15, 0.85, 0.5 + 0.5 * sin(run * (0.6 + 0.6 * h2) + 6.2831853 * h1));
         col += famLight(fh, 0.25 + 0.5 * h1, 0.25) * blob * pulse * 0.7;

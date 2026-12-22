@@ -40,7 +40,7 @@ void main()
     vec2 ang = rot2(tw * z) * cs;
     // Flow streaks: noise stretched along the depth.
     float streak = fbm(vec2(ang * 3.0) + vec2(wz * 0.15, 0.0)) ;
-    float streak2 = noise2(ang * 14.0 + vec2(wz * 0.4, 3.0));
+    float streak2 = valueNoise2(ang * 14.0 + vec2(wz * 0.4, 3.0));
     // The photo behind the water: smeared along the flow and rippling.
     vec2 rip = vec2(fbm3(vec2(wz * 0.8, 0.0) + ang * 4.0), fbm3(vec2(wz * 0.8, 5.0) + ang * 4.0)) - 0.5;
     float clar = clamp(clarityP, 0.0, 1.0);

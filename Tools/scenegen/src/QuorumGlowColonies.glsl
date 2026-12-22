@@ -36,7 +36,7 @@ void main()
     float dens = 0.25 + 0.75 * hc + 0.1 * sin(0.3 * run + 6.0 * hc);
     // the colony: a soft blob of grain inside its cell
     float blob = smoothstep(0.48, 0.3, d1) * smoothstep(0.0, 0.12, d2 - d1);
-    float grain = 0.6 + 0.4 * noise2(p * 140.0 + 7.0 * hc);
+    float grain = 0.6 + 0.4 * valueNoise2(p * 140.0 + 7.0 * hc);
     // the wave: rings spreading from a wandering source; the colony switches on when the ring reaches its centre
     vec2 src = vec2(0.6 * sin(0.37 * run), 0.3 * cos(0.29 * run));
     float dist = length(bs * S - src);

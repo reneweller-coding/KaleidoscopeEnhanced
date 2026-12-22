@@ -43,7 +43,7 @@ void main()
         float w = 1.0 - float(i) / 14.0;
         xf += fieldAt(xf) * stepL;
         xb -= fieldAt(xb) * stepL;
-        acc += (noise2(xf * fine) + noise2(xb * fine)) * w;
+        acc += (valueNoise2(xf * fine) + valueNoise2(xb * fine)) * w;
         wsum += 2.0 * w;
     }
     float strand = acc / wsum;

@@ -41,7 +41,7 @@ vec4 stateStep()
     ivec2 ip = stCell();
     float hgt = stateRes.y;
     if (stateFrame < 0.5)                                      // earlier laps' strata, a little rough already
-        return vec4(-(hgt - float(ip.y) + 6.0 * noise2(vec2(float(ip.x) * 0.15, 0.3))) * 1.6, 0.0, 0.0, 1.0);
+        return vec4(-(hgt - float(ip.y) + 6.0 * valueNoise2(vec2(float(ip.x) * 0.15, 0.3))) * 1.6, 0.0, 0.0, 1.0);
     vec4 c = stAt(ip);
     float h = c.g, hl = stAt(ip - ivec2(1, 0)).g, hr = stAt(ip + ivec2(1, 0)).g;
     float rate = 0.35 + 0.6 * clamp(audioSwell, 0.0, 1.0);

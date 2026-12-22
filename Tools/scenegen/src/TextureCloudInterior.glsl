@@ -64,14 +64,14 @@ void main()
         float ph = luma(imgLod(q * 0.6, 6.0));
         float avg = luma(imgLod(q * 0.6, 9.0));
         float n = fbm(q * 1.3 + li * 0.7);
-        n += 0.12 * rough * (noise2(q * 9.0 + li) - 0.5);
+        n += 0.12 * rough * (valueNoise2(q * 9.0 + li) - 0.5);
         // Billows: a cloud mass (broad noise) with cauliflower tops (finer).
-        float mass = noise2(q * 0.55 + li * 1.3);
+        float mass = valueNoise2(q * 0.55 + li * 1.3);
         float d = mass * 0.9 + (n - 0.5) * 0.35 + (ph - avg) * 0.35;
         float c = smoothstep(0.62 - dens0 * 0.25, 0.68 - dens0 * 0.25, d);
         // Lighting: sample the density toward the sun; less density there = lit edge.
         vec2 qs = q + sunDir * 0.15;
-        float dl = noise2(qs * 0.55 + li * 1.3) * 0.9 + (fbm(qs * 1.3 + li * 0.7) - 0.5) * 0.35 + (luma(imgLod(qs * 0.6, 6.0)) - avg) * 0.35;
+        float dl = valueNoise2(qs * 0.55 + li * 1.3) * 0.9 + (fbm(qs * 1.3 + li * 0.7) - 0.5) * 0.35 + (luma(imgLod(qs * 0.6, 6.0)) - avg) * 0.35;
         float lit = clamp(0.35 + (d - dl) * 5.0, 0.0, 1.0);
         float depthIn = smoothstep(0.62, 0.95, d);                      // deep inside the cloud: darker
         vec3 tint = mix(vec3(1.0), glowColour(imgLod(q * 0.6, 7.0), q * 0.2, hueP * 0.159), 0.35 * clamp(tintP, 0.0, 1.0));
@@ -89,8 +89,8 @@ void main()
     vec2 sp2 = sunDir * 0.9;
     vec2 v = p - sp2;
     float ang = atan(v.y, v.x);
-    float rays = pow(0.5 + 0.5 * mix( noise2(vec2(ang * 9.0, z0 * 0.3)),
-                                      noise2(vec2(( ang - 6.2831853 ) * 9.0, z0 * 0.3)),
+    float rays = pow(0.5 + 0.5 * mix( valueNoise2(vec2(ang * 9.0, z0 * 0.3)),
+                                      valueNoise2(vec2(( ang - 6.2831853 ) * 9.0, z0 * 0.3)),
                                       seamW( ang ) ), 3.0) * exp(-length(v) * 0.9);
     col += sunC * rays * (0.15 + 0.35 * clamp(sunP, 0.0, 1.0)) * (0.6 + 0.8 * bass);
     finish(col);

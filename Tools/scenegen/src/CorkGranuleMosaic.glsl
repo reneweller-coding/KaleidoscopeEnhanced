@@ -36,7 +36,7 @@ void main()
     vec2 ld = vec2(cos(la), sin(la));
     vec2 toc = normalize(g - best + 1e-4);
     float side = dot(toc, ld);
-    float pit = noise2(p * 150.0);
+    float pit = valueNoise2(p * 150.0);
     float shade = 0.75 + 0.3 * side * smoothstep(0.0, 0.5, d1) * 0.7 + 0.15 * (pit - 0.5);
     float vein = 1.0 - smoothstep(0.0, 0.07, d2 - d1);
     vec3 col = cork * shade * (1.0 - 0.6 * vein);

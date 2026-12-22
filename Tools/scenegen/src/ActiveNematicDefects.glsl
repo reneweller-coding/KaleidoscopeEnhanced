@@ -77,7 +77,7 @@ void main()
     for (int i = 0; i < 12; ++i) {
         float t1 = director(a); vec2 v1 = vec2(cos(t1), sin(t1)); if (dot(v1, da) < 0.0) v1 = -v1; da = v1; a += v1 * len;
         float t2 = director(b); vec2 v2 = vec2(cos(t2), sin(t2)); if (dot(v2, db) < 0.0) v2 = -v2; db = v2; b += v2 * len;
-        acc += noise2(a * 160.0) + noise2(b * 160.0);
+        acc += valueNoise2(a * 160.0) + valueNoise2(b * 160.0);
     }
     float rods = smoothstep(0.35, 0.7, acc / 24.0);
 

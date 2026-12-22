@@ -44,7 +44,7 @@ void main()
         float scat = mix(0.35, 1.0, fwd) * murk;
         col += c * beam * scat * exp(-along * 1.0 * murk) * 1.3;
     }
-    float motes = smoothstep(0.82, 0.95, noise2(p * 90.0 + vec2(0.0, run * 3.0)));
+    float motes = smoothstep(0.82, 0.95, valueNoise2(p * 90.0 + vec2(0.0, run * 3.0)));
     col += mix(blue, vec3(1.0), 0.5) * motes * 0.12;
     finish(famExpose(col, 2.44, 1.00, 0.00, fh));
 }

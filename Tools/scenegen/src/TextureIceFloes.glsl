@@ -39,7 +39,7 @@ void main()
     }
     float edge = d2 - d1;                                       // distance to the floe boundary
     float lead = 0.04 + 0.12 * clamp(audioSpread, 0.0, 1.0);
-    lead *= 0.7 + 0.6 * noise2(x * 3.0);                         // uneven leads, rounded corners
+    lead *= 0.7 + 0.6 * valueNoise2(x * 3.0);                         // uneven leads, rounded corners
     float px = fwidth(x.x) * 1.2;
     float ice = smoothstep(lead - px, lead + px, edge);
     // Floe surface: snow textured by the photo in the floe's own rotating frame.
@@ -59,7 +59,7 @@ void main()
     floe = mix(floe, vec3(0.3, 0.75, 0.85) * lightC, clamp(pond, 0.0, 1.0) * smoothstep(0.1, 0.25, edge));
     // Water: dark, with brash ice and sun glints.
     vec3 water = mix(vec3(0.02, 0.04, 0.07), vec3(0.05, 0.04, 0.07), mode);
-    float brash = smoothstep(0.7, 0.8, noise2(x * 25.0)) * smoothstep(lead * 1.5, 0.0, edge);
+    float brash = smoothstep(0.7, 0.8, valueNoise2(x * 25.0)) * smoothstep(lead * 1.5, 0.0, edge);
     water += vec3(0.6, 0.65, 0.7) * brash * 0.5;
     vec2 sg = x * 20.0;
     vec2 si = floor(sg), sf = fract(sg);

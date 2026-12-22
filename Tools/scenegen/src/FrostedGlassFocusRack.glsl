@@ -20,7 +20,7 @@ void main()
     float reach = 0.28 + 0.3 * clamp(audioSwell, 0.0, 1.0);
     float d = length(p - c) / reach;
     float lod = 0.3 + (2.0 + 4.0 * clamp(frostP, 0.0, 1.0)) * smoothstep(0.0, 1.4, d);
-    vec2 g = (vec2(noise2(p * 90.0), noise2(p * 90.0 + 7.0)) - 0.5) * 0.02 * smoothstep(0.1, 1.2, d) * (0.5 + clamp(frostP, 0.0, 1.0));
+    vec2 g = (vec2(valueNoise2(p * 90.0), valueNoise2(p * 90.0 + 7.0)) - 0.5) * 0.02 * smoothstep(0.1, 1.2, d) * (0.5 + clamp(frostP, 0.0, 1.0));
     vec3 col = imgLod(uv + g, lod);
     col = mix(col, vec3(luma(col)) * 1.05 + 0.04, 0.25 * smoothstep(0.5, 1.6, d));
     finish(col * 1.05);

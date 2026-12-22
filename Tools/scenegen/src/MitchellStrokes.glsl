@@ -25,7 +25,7 @@ void main()
     float swell = clamp(audioSwell, 0.0, 1.0);
     float mode = clamp(audioMode, 0.0, 1.0);
     float rough = clamp(audioRoughness, 0.0, 1.0);
-    vec3 ground = vec3(0.95, 0.94, 0.9) * (0.97 + 0.03 * noise2(p * 300.0));
+    vec3 ground = vec3(0.95, 0.94, 0.9) * (0.97 + 0.03 * valueNoise2(p * 300.0));
     vec3 col = ground;
     float T = 0.1 * sceneTime + 0.7 * audioAdvance;
     // Cluster density field.
@@ -59,7 +59,7 @@ void main()
             float dist = sdSeg(gg, a, b);
             float w = 0.14 * (0.8 + 0.4 * hash21(id + 7.0));
             // Dry brush texture along the stroke.
-            float bristle = noise2(vec2(dot(d, dir) * 4.0, dot(d, vec2(-dir.y, dir.x)) * 40.0) + id);
+            float bristle = valueNoise2(vec2(dot(d, dir) * 4.0, dot(d, vec2(-dir.y, dir.x)) * 40.0) + id);
             float on = smoothstep(w, w * 0.6, dist) * (0.75 + 0.25 * bristle) * smoothstep(1.0, 0.75, life);
             vec3 pc = imgPalette(fract(h * 1.3 + gen * 0.07 + hueP * 0.159));
             pc = pc / max(max(pc.r, max(pc.g, pc.b)), 0.2);

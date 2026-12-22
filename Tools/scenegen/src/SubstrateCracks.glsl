@@ -100,7 +100,7 @@ void main()
         trailD = mix(trailPar, trailD, wLast);
     }
     float tw = 0.02 + 0.06 * clamp(trailP, 0.0, 1.0) * (0.6 + 0.8 * swell);
-    float grain = noise2(p * 700.0);                            // sand grain (smooth noise, no pixel grid)
+    float grain = valueNoise2(p * 700.0);                            // sand grain (smooth noise, no pixel grid)
     float trail = exp(-trailD / tw) * step(grain, exp(-trailD / tw) * 0.9);
     vec3 paper = vec3(0.96, 0.95, 0.92);
     vec3 lightV = mix(paper, pc * 0.9, trail * clamp(photoP + 0.3, 0.0, 1.3) * 0.7);

@@ -63,10 +63,10 @@ void main()
         vec2 gg = vec2(psi(w + vec2(e, 0.0)) - psi(w - vec2(e, 0.0)), psi(w + vec2(0.0, e)) - psi(w - vec2(0.0, e)));
         vec2 v = normalize(vec2(gg.y, -gg.x) + 1e-5);
         w += v * 0.035;
-        band += noise2(w * vec2(22.0) + vec2(0.0, gT * 0.3));
+        band += valueNoise2(w * vec2(22.0) + vec2(0.0, gT * 0.3));
     }
     band /= 10.0;
-    band += 0.15 * clamp(audioRoughness, 0.0, 1.0) * (noise2(q * 60.0 + gT) - 0.5);
+    band += 0.15 * clamp(audioRoughness, 0.0, 1.0) * (valueNoise2(q * 60.0 + gT) - 0.5);
     // Flake reflectance: flakes aligned with the flow face the light differently
     // depending on the flow direction relative to the light.
     vec2 L = normalize(vec2(cos(0.3), sin(0.3)));

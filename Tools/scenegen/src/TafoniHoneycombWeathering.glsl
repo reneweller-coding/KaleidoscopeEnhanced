@@ -39,6 +39,6 @@ void main()
     float side = dot(normalize(toC + 1e-4), ldir);
     float bowl = 0.5 - 0.35 * inHollow * (0.6 + 0.5 * side * smoothstep(0.0, 0.6, d1));
     vec3 col = rock * mix(1.0, bowl * 1.2, inHollow) * (0.85 + 0.3 * smoothstep(0.0, 0.25, web));
-    col *= 0.9 + 0.2 * noise2(p * 160.0);
+    col *= 0.9 + 0.2 * valueNoise2(p * 160.0);
     finish(col * 1.1);
 }

@@ -52,8 +52,8 @@ void main()
     vec3 weftSame = imgK(cw * 0.6 + 0.5 + vec2(0.13 - 0.5 * T, 0.07 + T), 1.5);
     vec3 weftC = mix(vec3(1.0) - weftSame * 0.8, weftSame, mode);
     weftC = mix(weftC, glowColour(weftSame, cw, hueP * 0.159) * 0.8, 0.25);
-    float fuzz = 1.0 - (0.08 + 0.2 * rough) * noise2(g * vec2(1.0, 8.0) + gi.y);
-    float fuzz2 = 1.0 - (0.08 + 0.2 * rough) * noise2(g * vec2(8.0, 1.0) + gi.x);
+    float fuzz = 1.0 - (0.08 + 0.2 * rough) * valueNoise2(g * vec2(1.0, 8.0) + gi.y);
+    float fuzz2 = 1.0 - (0.08 + 0.2 * rough) * valueNoise2(g * vec2(8.0, 1.0) + gi.x);
     vec3 warp = warpC * (0.35 + 0.75 * warpProf) * fuzz * (warpOver > 0.5 ? 1.0 : dipWarp);
     vec3 weft = weftC * (0.35 + 0.75 * weftProf) * fuzz2 * (warpOver > 0.5 ? dipWeft : 1.0);
     // Sheen along each thread.

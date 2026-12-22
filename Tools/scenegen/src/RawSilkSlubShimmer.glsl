@@ -20,8 +20,8 @@ void main()
     float la = 0.02 * audioAdvance + 0.04 * sceneTime;
     float hw = hash21(vec2(ci.x, 3.0));
     float hf = hash21(vec2(ci.y, 9.0));
-    float slubW = smoothstep(1.0 - (0.15 + 0.3 * clamp(audioRoughness, 0.0, 1.0)), 1.0, noise2(vec2(ci.x * 0.7, p.y * 14.0 + 3.0 * hw)));
-    float slubF = smoothstep(1.0 - (0.15 + 0.3 * clamp(audioRoughness, 0.0, 1.0)), 1.0, noise2(vec2(ci.y * 0.7, p.x * 14.0 + 5.0 * hf)));
+    float slubW = smoothstep(1.0 - (0.15 + 0.3 * clamp(audioRoughness, 0.0, 1.0)), 1.0, valueNoise2(vec2(ci.x * 0.7, p.y * 14.0 + 3.0 * hw)));
+    float slubF = smoothstep(1.0 - (0.15 + 0.3 * clamp(audioRoughness, 0.0, 1.0)), 1.0, valueNoise2(vec2(ci.y * 0.7, p.x * 14.0 + 5.0 * hf)));
     float wWarp = 0.7 + 0.3 * slubW;
     float wWeft = 0.7 + 0.3 * slubF;
     float over = mod(ci.x + ci.y, 2.0);

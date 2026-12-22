@@ -44,6 +44,6 @@ void main()
     vec3 snow = mix(vec3(0.82, 0.9, 1.0), c * 1.2, 0.35);
     vec3 shadow = mix(vec3(0.35, 0.45, 0.7), c, 0.3);
     vec3 col = mix(shadow, snow, clamp(dif - 0.3, 0.0, 1.0));
-    col *= 0.9 + 0.2 * noise2(p * 250.0);
+    col *= 0.9 + 0.2 * valueNoise2(p * 250.0);
     finish(col * 1.1);
 }

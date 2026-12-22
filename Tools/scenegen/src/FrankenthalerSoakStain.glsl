@@ -45,7 +45,7 @@ void main()
         vec2 d = p - c;
         float ang = atan(d.y, d.x);
         vec2 u = vec2(cos(ang), sin(ang));
-        float edgeN = fbm3(u * 2.0 + h * 10.0) + (0.1 + 0.25 * rough) * noise2(u * 9.0 + h * 3.0);
+        float edgeN = fbm3(u * 2.0 + h * 10.0) + (0.1 + 0.25 * rough) * valueNoise2(u * 9.0 + h * 3.0);
         float rr = length(d * vec2(1.0, 1.3)) / (R * (0.75 + 0.5 * edgeN));
         float inside = smoothstep(1.0, 0.95, rr);
         // Pigment gathers at the drying edge.

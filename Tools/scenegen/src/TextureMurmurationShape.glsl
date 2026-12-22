@@ -41,7 +41,7 @@ void main()
     float spread = 0.2 * clamp(audioSpread, 0.0, 1.0);
     // The photo shapes the flock by local contrast (every photo gives some shape).
     shapeD = 0.5 + (shapeD - (1.0 - luma(imgLod(uv, 7.0)))) * 2.0;
-    float field = mix(blob, shapeD, 0.5 * clamp(shapeP, 0.0, 1.0)) + 0.1 * rough * (noise2(p * 10.0 + T) - 0.5);
+    float field = mix(blob, shapeD, 0.5 * clamp(shapeP, 0.0, 1.0)) + 0.1 * rough * (valueNoise2(p * 10.0 + T) - 0.5);
     float dens = smoothstep(0.42 + spread, 0.72, field) * smoothstep(0.9, 0.6, length(w * vec2(0.6, 1.0)) - 0.3);
     // Ripples of density travelling through the flock.
     float rip = sin(dot(w, vec2(6.0, 3.0)) - T * 8.0) * (0.15 + 0.35 * clamp(waveP, 0.0, 1.0));

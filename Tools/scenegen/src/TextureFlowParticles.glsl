@@ -67,8 +67,8 @@ void main()
         float w = exp(-fi * fi / 90.0);
         uF += flowDir(uF) * len;
         uB -= flowDir(uB) * len;
-        float nF = noise2(uF * 260.0);
-        float nB = noise2(uB * 260.0);
+        float nF = valueNoise2(uF * 260.0);
+        float nB = valueNoise2(uB * 260.0);
         nF *= nF * nF; nB *= nB * nB;                        // sparse bright seeds
         // travelling pulse: phase along the line
         float pF = 0.5 + 0.5 * sin((flow - fi * 0.35) * 2.0);

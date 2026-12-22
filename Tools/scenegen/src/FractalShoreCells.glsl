@@ -24,7 +24,7 @@ void main()
     float fq = 2.0;
     for (int o = 0; o < 4; ++o) {
         float wt = o < 2 ? 1.0 : (o == 2 ? 0.3 + 0.7 * sp : sp);
-        w += wt * amp * (vec2(noise2(p * fq + vec2(0.05 * t, 3.0 * float(o))), noise2(p * fq + vec2(7.0, 0.04 * t + 5.0 * float(o)))) - 0.5);
+        w += wt * amp * (vec2(valueNoise2(p * fq + vec2(0.05 * t, 3.0 * float(o))), valueNoise2(p * fq + vec2(7.0, 0.04 * t + 5.0 * float(o)))) - 0.5);
         amp *= 0.5;
         fq *= 2.1;
     }

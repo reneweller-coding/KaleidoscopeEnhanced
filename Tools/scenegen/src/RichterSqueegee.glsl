@@ -63,7 +63,7 @@ void main()
         vec4 L = paintLayer(q + vec2(fi * 3.7, fi * 1.3), d, fi, drag * (1.0 + 0.3 * fi), smear);
         vec2 n = vec2(-d.y, d.x);
         float skip = fbm(vec2(dot(q, d) * 1.2 - drag * (1.0 + 0.3 * fi), dot(q, n) * 9.0) + fi * 3.0);
-        skip += 0.25 * rough * (noise2(vec2(dot(q, d) * 3.6, dot(q, n) * 54.0) + fi) - 0.5);
+        skip += 0.25 * rough * (valueNoise2(vec2(dot(q, d) * 3.6, dot(q, n) * 54.0) + fi) - 0.5);
         float thr = 0.46 + tear - 0.02 * fi;
         float cov = smoothstep(thr - 0.02, thr + 0.02, skip);
         float ridge = exp(-pow((skip - thr - 0.02) / 0.025, 2.0));
@@ -74,7 +74,7 @@ void main()
     }
     // Wet oil: gloss on the ridges and the streak texture, lit from the upper left.
     float e = 1.5 / resolution.y;
-    float streaks = noise2(vec2(dot(q, d0) * 4.0, dot(q, vec2(-d0.y, d0.x)) * 180.0));
+    float streaks = valueNoise2(vec2(dot(q, d0) * 4.0, dot(q, vec2(-d0.y, d0.x)) * 180.0));
     col *= 0.88 + 0.24 * streaks;
     float hx = dFdx(height), hy = dFdy(height);
     vec3 nrm = normalize(vec3(-hx, -hy, e * 4.0));

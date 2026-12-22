@@ -33,7 +33,7 @@ void main()
     across = mod(across + 1.1, 2.2) - 1.1;
     float bw = 0.15 + 0.15 * clamp(audioSpread, 0.0, 1.0);
     float beam = smoothstep(bw, bw * 0.4, abs(across));
-    beam *= 0.8 + 0.2 * noise2(vec2(dot(p, bd) * 3.0, across * 20.0));   // soft window-frame striations
+    beam *= 0.8 + 0.2 * valueNoise2(vec2(dot(p, bd) * 3.0, across * 20.0));   // soft window-frame striations
     // The room behind.
     vec2 uv = p * 0.5 + 0.5;
     vec3 room = imgLod(uv, 1.5) * (0.06 + 0.15 * swell);

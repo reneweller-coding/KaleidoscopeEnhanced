@@ -41,6 +41,6 @@ void main()
     vec3 lit = sand * 1.3;
     vec3 shade = sand * 0.55;
     vec3 col = mix(shade, lit, smoothstep(-0.8, 0.8, dw)) * (0.8 + 0.3 * w);
-    col *= 0.9 + 0.2 * noise2(p * 300.0);
+    col *= 0.9 + 0.2 * valueNoise2(p * 300.0);
     finish(col * 1.1);
 }

@@ -103,7 +103,7 @@ void main()
         vec2 d = q - c;
         float ang = atan(d.y, d.x);
         float r0 = length(d) / R;
-        float wob = 0.06 * (noise2(vec2(cos(ang), sin(ang)) * 2.0 + fk + gT) - 0.5) * (1.0 + 2.0 * rough) * smoothstep(0.2, 0.8, r0);
+        float wob = 0.06 * (valueNoise2(vec2(cos(ang), sin(ang)) * 2.0 + fk + gT) - 0.5) * (1.0 + 2.0 * rough) * smoothstep(0.2, 0.8, r0);
         float r = r0 + wob;
         float inside = smoothstep(1.02, 0.98, r);
         // Rings: the dye thins toward the rim and bands into rings.

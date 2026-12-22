@@ -26,7 +26,7 @@ void main()
     float mode = clamp(audioMode, 0.0, 1.0);
     float rough = clamp(audioRoughness, 0.0, 1.0);
     // Cold-press paper.
-    float tooth = fbm3(p * 60.0) * 0.6 + noise2(p * 180.0) * 0.4;
+    float tooth = fbm3(p * 60.0) * 0.6 + valueNoise2(p * 180.0) * 0.4;
     vec3 paper = vec3(0.96, 0.95, 0.91) * (1.0 - 0.06 * clamp(paperP + 0.3, 0.0, 1.3) * tooth);
     vec3 col = paper;
     float T = 0.03 * sceneTime + 0.2 * audioAdvance;

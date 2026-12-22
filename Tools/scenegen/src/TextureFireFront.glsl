@@ -44,11 +44,11 @@ void main()
     // Ash: grey-black, the image faintly printed, cooling to grey.
     float cool = smoothstep(0.0, -0.25, d);
     vec3 ash = mix(vec3(0.08, 0.07, 0.07), vec3(0.2, 0.2, 0.21), cool) * (0.7 + 0.6 * luma(ph) * clamp(ashP + 0.3, 0.0, 1.3));
-    ash *= 0.85 + 0.15 * noise2(p * 200.0);
+    ash *= 0.85 + 0.15 * valueNoise2(p * 200.0);
     vec3 col = mix(paper, ash, burnt);
     // Embers along the front.
     vec3 fl = mix(vec3(0.9, 0.15, 0.02), vec3(1.0, 0.55, 0.1), mode);
-    float flick = 0.7 + 0.3 * noise2(p * 40.0 + vec2(0.0, sceneTime * 3.0));
+    float flick = 0.7 + 0.3 * valueNoise2(p * 40.0 + vec2(0.0, sceneTime * 3.0));
     col += fl * ember * flick * (1.2 + 1.2 * bass);
     col += vec3(1.0, 0.85, 0.5) * pow(ember, 4.0) * flick * (0.5 + 0.8 * bass);
     // Glowing specks just behind the front (round embers still alive in the ash).

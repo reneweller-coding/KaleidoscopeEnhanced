@@ -70,7 +70,7 @@ void main()
         float foam = smoothstep(0.62 - 0.2 * clamp(foamP, 0.0, 1.0), 0.8, foamN);
         vec3 c = wall * lit * mix(vec3(1.0), glowColour(imgLod(tuv, 6.0), vec2(cos(a), sin(a)) + lr * 0.1, hueP * 0.159) * 1.5, 0.45);
         c = mix(c, vec3(0.9, 0.97, 1.0), foam * 0.55 * (0.7 + 0.5 * swell));
-        c += vec3(1.0) * foam * pow(noise2(dir * 30.0 + lr * 8.0), 6.0) * (0.3 + 1.2 * hi);
+        c += vec3(1.0) * foam * pow(valueNoise2(dir * 30.0 + lr * 8.0), 6.0) * (0.3 + 1.2 * hi);
         col += c * w;
     }
     // Depth: the walls darken toward the eye, a cold glow at the bottom.

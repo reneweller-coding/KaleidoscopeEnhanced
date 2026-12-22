@@ -77,7 +77,7 @@ vec3 engLook(ivec4 k, ivec4 kv, vec2 p, float t, float N, float wt, float wob)
         float ang = lv(kv.x, 1.0, 0.3, 1.7944);
         cover = max(engLine(a, wd), engLine(a * cos(ang) + b * sin(ang), 0.5 * max(dd - lv(kv.x, 2.0, 0.3, 0.6), 0.0) * 2.0 * wt));
     }
-    else if (k.x == 2) cover = engLine(a, clamp(wd * (lv(kv.x, 3.0, 0.5, 1.1) + lv(kv.x, 4.0, 0.3, 0.7) * wob * noise2(vec2(b * lv(kv.x, 5.0, 0.4, 1.0), floor(a))) * 2.0), 0.0, 0.5));
+    else if (k.x == 2) cover = engLine(a, clamp(wd * (lv(kv.x, 3.0, 0.5, 1.1) + lv(kv.x, 4.0, 0.3, 0.7) * wob * valueNoise2(vec2(b * lv(kv.x, 5.0, 0.4, 1.0), floor(a))) * 2.0), 0.0, 0.5));
     else if (k.x == 3) cover = engLine(a + (lv(kv.x, 6.0, 0.15, 0.45) + 0.5 * wob) * sin(lv(kv.x, 7.0, 0.5, 1.3) * b + 0.5 * t), wd);
     else if (k.x == 4) {
         vec2 g = vec2(a, p.x * n);

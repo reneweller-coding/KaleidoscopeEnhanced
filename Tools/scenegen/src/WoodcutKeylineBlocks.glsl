@@ -38,5 +38,5 @@ void main()
     float gy = luma(imgLod(p * 0.85 + 0.5 + vec2(0.0, e), 1.5)) - luma(imgLod(p * 0.85 + 0.5 - vec2(0.0, e), 1.5));
     float key = smoothstep(0.03, 0.09, length(vec2(gx, gy)));
     col = mix(col, vec3(0.05, 0.04, 0.05), key * 0.85);
-    finish(col * (0.95 + 0.07 * noise2(p * 200.0)));
+    finish(col * (0.95 + 0.07 * valueNoise2(p * 200.0)));
 }

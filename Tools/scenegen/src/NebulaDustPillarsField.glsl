@@ -27,7 +27,7 @@ float dust(vec2 x, float t, float n, float wind)
 {
     vec2 q = x + vec2(0.0, -0.06 * t);
     q.x += wind * 0.15 * (fbm(q * vec2(1.5, 0.8) + vec2(0.0, 0.3 * t)) - 0.5) * (0.5 + q.y);
-    float col = 1.0 - abs(2.0 * noise2(vec2(q.x * n, 0.3 * q.y * n)) - 1.0);   // columns
+    float col = 1.0 - abs(2.0 * valueNoise2(vec2(q.x * n, 0.3 * q.y * n)) - 1.0);   // columns
     float body = smoothstep(0.55, 0.9, col) * smoothstep(0.65, -0.2, q.y + 0.25 * fbm(q * 2.0));
     return body * (0.5 + 0.8 * fbm(q * 9.0 + vec2(0.0, t * 0.2)));
 }

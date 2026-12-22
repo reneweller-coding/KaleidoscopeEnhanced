@@ -25,7 +25,7 @@ void main()
     float swell = clamp(audioSwell, 0.0, 1.0);
     float rough = clamp(audioRoughness, 0.0, 1.0);
     float T = 0.03 * sceneTime + 0.3 * audioAdvance + 0.05 * audioHarmAdvance;
-    vec3 canvas = vec3(0.9, 0.87, 0.8) * (0.95 + 0.05 * noise2(p * 300.0));
+    vec3 canvas = vec3(0.9, 0.87, 0.8) * (0.95 + 0.05 * valueNoise2(p * 300.0));
     vec3 col = canvas;
     int nV = 4 + int(clamp(layersP, 0.0, 1.0) * 3.99);
     float glaze = 0.5 + 0.4 * clamp(glazeP, 0.0, 1.0);
@@ -47,9 +47,9 @@ void main()
         float width = 0.5 + 0.4 * clamp(audioSpread, 0.0, 1.0);
         float inFan = smoothstep(width, width * 0.55, abs(across + 0.15 * fbm3(vec2(along * 2.0, id))));
         // Striations: thin streams of thicker pigment inside the veil.
-        float stri = 0.65 + 0.35 * fbm3(vec2(across * 9.0 + id, along * 0.6 + rough * 2.0 * noise2(vec2(along * 8.0, across * 8.0))));
+        float stri = 0.65 + 0.35 * fbm3(vec2(across * 9.0 + id, along * 0.6 + rough * 2.0 * valueNoise2(vec2(along * 8.0, across * 8.0))));
         float reach = life * 3.2 + 0.2;
-        float front = smoothstep(reach, reach - 0.25 - 0.1 * noise2(vec2(across * 6.0, id)), along) * smoothstep(-0.4, 0.1, along + 0.2 * fbm3(vec2(across * 3.0, id + 9.0)));
+        float front = smoothstep(reach, reach - 0.25 - 0.1 * valueNoise2(vec2(across * 6.0, id)), along) * smoothstep(-0.4, 0.1, along + 0.2 * fbm3(vec2(across * 3.0, id + 9.0)));
         float a = inFan * front * smoothstep(0.0, 0.05, life) * smoothstep(1.0, 0.6, life);
         float tide = smoothstep(width * 0.85, width, abs(across)) * inFan;
         vec3 ph = imgLod(vec2(id * 0.137, id * 0.091) + 0.5, 5.0);

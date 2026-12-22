@@ -59,7 +59,7 @@ void main()
         vec3 gc = mix(famCol(fh, h1), tone(imgLod(c * 0.5 + 0.5, 4.0), fh), 0.4);
         vec3 frost = mix(gc, vec3(1.0), 0.35);
         trans *= mix(vec3(1.0), gc / max(max(gc.r, gc.g), max(gc.b, 0.05)) * 0.85, inside * (0.5 + 0.5 * thick));
-        float grain = noise2(d * 90.0 / sz + 7.0 * h1);
+        float grain = valueNoise2(d * 90.0 / sz + 7.0 * h1);
         float lit = pow(0.5 + 0.5 * cos(6.2831853 * (h3 + 0.1 * audioAdvance)), 6.0) * onset;
         glow += frost * inside * (0.35 * smoothstep(0.75, 1.0, x) + 0.08 * grain + 0.6 * lit);
     }
