@@ -92,7 +92,7 @@ float valueNoise3( vec3 p )
 {
     vec3 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
-    vec2  uv = ( i.xy + vec2( 37.0, 17.0 ) * i.z ) + f.xy;
+    vec2  uv = i.xy + vec2( 37.0, 17.0 ) * i.z; // the corner alone: with the share added it rounded up at a cell's wall
     float a = hash21( floor( uv ) + vec2( 0.0, 0.0 ) ), b = hash21( floor( uv ) + vec2( 1.0, 0.0 ) );
     float c = hash21( floor( uv ) + vec2( 0.0, 1.0 ) ), d = hash21( floor( uv ) + vec2( 1.0, 1.0 ) );
     float z0 = mix( mix( a, b, f.x ), mix( c, d, f.x ), f.y );

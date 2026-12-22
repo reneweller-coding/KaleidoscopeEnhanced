@@ -24,15 +24,21 @@ import atlas        # noqa: E402
 import ships        # noqa: E402
 from core import Craft  # noqa: E402
 
-try:
-    import stations  # noqa: E402
-    import interiors  # noqa: E402
-    CLASSES = dict(ships.CLASSES, **stations.CLASSES, **interiors.CLASSES)
-    LENGTHS = dict(ships.LENGTHS, **stations.LENGTHS, **interiors.LENGTHS)
-    TEXELS = dict({k: 4600.0 for k in stations.CLASSES}, lander=1500.0, **interiors.TEXELS)
-    HALLS = interiors.HALLS
-except ImportError:
-    CLASSES, LENGTHS, TEXELS, HALLS = ships.CLASSES, ships.LENGTHS, {}, {}
+import stations     # noqa: E402
+import interiors    # noqa: E402
+import grown        # noqa: E402
+import kits         # noqa: E402
+import rooms        # noqa: E402
+import sites        # noqa: E402
+import works        # noqa: E402
+
+YARDS = (ships, stations, interiors, grown, kits, works, sites, rooms)
+CLASSES, LENGTHS = {}, {}
+TEXELS = dict({k: 4600.0 for k in stations.CLASSES}, lander=1500.0)
+PICTURES, SHADES = {}, {}                                    # classes with pictures or a way of shading of their own
+for m in YARDS:
+    for whole, name in ((CLASSES, "CLASSES"), (LENGTHS, "LENGTHS"), (TEXELS, "TEXELS"), (PICTURES, "PICTURES"), (SHADES, "SHADES")):
+        whole.update(getattr(m, name, {}))
 
 # (hull, accent, dark works, trim, lit) -- the families' liveries
 LIVERIES = {
@@ -44,6 +50,13 @@ LIVERIES = {
     "umber": dict(hull="8d7a68", accent="2f5b5b", dark="2a2522", trim="6e665e"),
     "steel": dict(hull="98a2aa", accent="3a4a8c", dark="262a31", trim="747c84"),
     "sand": dict(hull="b3a586", accent="5a2f3f", dark="2e2a26", trim="7b7468"),
+    "ice": dict(hull="cfd2d2", accent="27506f", dark="2b3038", trim="8a9097", rock="d3e1ec"),
+    "coal": dict(hull="b9b6ab", accent="b0702a", dark="2d2f34", trim="7d8084", rock="5a534c"),
+    # what grows its own hull (grown.py): shell, wings, flesh, and what it shines with
+    "pearl": dict(hull="cfc6dc", accent="8a2f5e", dark="2c1c34", bloom="58e8ff"),
+    "jade": dict(hull="a9c8b8", accent="1f6f6a", dark="12282c", bloom="a4ff7a", lamps=("eaffd8", "ffe9a0", "ff7a5a", "7dff9a", "d8ff6a", "8affc8")),
+    "flame": dict(hull="e6dac6", accent="a83a1c", dark="2e1a1c", bloom="ffc060", lamps=("fff2d8", "ffd9a0", "ff6a4a", "9dffb0", "ffb45a", "6ad8ff")),
+    "dusk": dict(hull="8f8cc4", accent="33307e", dark="191634", bloom="ff7ae0", lamps=("ffe0fa", "ffc8f0", "ff5a9a", "9a8cff", "ff9ae8", "7aa8ff")),
 }
 
 
@@ -60,11 +73,11 @@ def build(row, out):
     spec = dict(LIVERIES[row["livery"]], name=row["title"], registry=row.get("registry", ""), port=row.get("port", ""),
                 lit=float(row.get("lit", 0.5)), age=float(row.get("age", 1.0)))
     sheet = atlas.make(spec, np.random.default_rng(seed + 7))
-    if cls in HALLS:
-        interiors.pictures(sheet, spec, np.random.default_rng(seed + 9), HALLS[cls])
+    if cls in PICTURES:
+        PICTURES[cls](sheet, spec, np.random.default_rng(seed + 9))
     images = atlas.compose(sheet)
-    if cls in HALLS:
-        ao = interiors.shade(c, 20 if DRAFT else 40)
+    if cls in SHADES:
+        ao = SHADES[cls](c, DRAFT)
     else:
         ao = c.shade(48, 700, 900000) if DRAFT else c.shade()
     p = os.path.join(out, row["name"] + ".glb")

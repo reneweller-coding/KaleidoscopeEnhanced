@@ -74,12 +74,13 @@ float hash13( vec3 p )
  **/
 float valueNoise3( vec3 x )
 {
-    vec3 i = floor( x ), f = fract( x );
+    ivec3 i = ivec3( floor( x ) ); // whole numbers: a corner is the same number seen from every cell round it
+    vec3  f = fract( x );
     f = f * f * ( 3.0 - 2.0 * f );
-    float n000 = hash13( i + vec3( 0.0, 0.0, 0.0 ) ), n100 = hash13( i + vec3( 1.0, 0.0, 0.0 ) );
-    float n010 = hash13( i + vec3( 0.0, 1.0, 0.0 ) ), n110 = hash13( i + vec3( 1.0, 1.0, 0.0 ) );
-    float n001 = hash13( i + vec3( 0.0, 0.0, 1.0 ) ), n101 = hash13( i + vec3( 1.0, 0.0, 1.0 ) );
-    float n011 = hash13( i + vec3( 0.0, 1.0, 1.0 ) ), n111 = hash13( i + vec3( 1.0, 1.0, 1.0 ) );
+    float n000 = hash13( vec3( i + ivec3( 0, 0, 0 ) ) ), n100 = hash13( vec3( i + ivec3( 1, 0, 0 ) ) );
+    float n010 = hash13( vec3( i + ivec3( 0, 1, 0 ) ) ), n110 = hash13( vec3( i + ivec3( 1, 1, 0 ) ) );
+    float n001 = hash13( vec3( i + ivec3( 0, 0, 1 ) ) ), n101 = hash13( vec3( i + ivec3( 1, 0, 1 ) ) );
+    float n011 = hash13( vec3( i + ivec3( 0, 1, 1 ) ) ), n111 = hash13( vec3( i + ivec3( 1, 1, 1 ) ) );
     return mix( mix( mix( n000, n100, f.x ), mix( n010, n110, f.x ), f.y ),
                 mix( mix( n001, n101, f.x ), mix( n011, n111, f.x ), f.y ), f.z );
 }
@@ -245,7 +246,8 @@ vec3 lit( Skin k, vec3 v, vec3 l, vec3 c )
  **/
 float onSheet( vec4 r )
 {
-    vec2 q = ( vUV * 3072.0 - r.xy ) / r.zw;
+    vec2 q = ( vec2( vUV.x, 1.0 - vUV.y ) * 3072.0 - r.xy ) / r.zw; // the loader turns v round, the sheet counts from
+                                                                    // the top
     return step( 0.0, q.x ) * step( q.x, 1.0 ) * step( 0.0, q.y ) * step( q.y, 1.0 );
 }
 

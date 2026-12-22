@@ -860,7 +860,6 @@ FIXES = {
                                 for n in ( "dp", "fp", "pp", "tp" ) ],
     "CrystallineCavernTessellation.tese::voronoi": [ ( "return", None, None, "Distance to the nearest cell centre." ),
                                                      ( "param", "px", None, "Period in x (cells)." ) ],
-    "XenobiologicalBioship.frag::voronoi": [ ( "return", None, None, "Distance to the nearest cell centre." ) ],
     "StainedGlassRosette.frag::voronoi": [ ( "return", None, None,
                                              "The cell's hash (x), the nearest distance F1 (y) and the second nearest F2 (z)." ) ],
     "VoronoiPrismShatterKaleido.frag::voronoi": [ ( "return", None, None, "Distance to the nearest centre (x), the cell id "

@@ -140,14 +140,14 @@ float hash31( vec3 p )
  **/
 float noise3D( vec3 p )
 {
-    vec3 i = floor( p );
-    vec3 f = fract( p );
+    ivec3 i = ivec3( floor( p ) ); // whole numbers: a corner is the same number seen from every cell round it
+    vec3  f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
     return mix(
-        mix( mix( hash31( i + vec3( 0, 0, 0 ) ), hash31( i + vec3( 1, 0, 0 ) ), f.x ),
-             mix( hash31( i + vec3( 0, 1, 0 ) ), hash31( i + vec3( 1, 1, 0 ) ), f.x ), f.y ),
-        mix( mix( hash31( i + vec3( 0, 0, 1 ) ), hash31( i + vec3( 1, 0, 1 ) ), f.x ),
-             mix( hash31( i + vec3( 0, 1, 1 ) ), hash31( i + vec3( 1, 1, 1 ) ), f.x ), f.y ),
+        mix( mix( hash31( vec3( i + ivec3( 0, 0, 0 ) ) ), hash31( vec3( i + ivec3( 1, 0, 0 ) ) ), f.x ),
+             mix( hash31( vec3( i + ivec3( 0, 1, 0 ) ) ), hash31( vec3( i + ivec3( 1, 1, 0 ) ) ), f.x ), f.y ),
+        mix( mix( hash31( vec3( i + ivec3( 0, 0, 1 ) ) ), hash31( vec3( i + ivec3( 1, 0, 1 ) ) ), f.x ),
+             mix( hash31( vec3( i + ivec3( 0, 1, 1 ) ) ), hash31( vec3( i + ivec3( 1, 1, 1 ) ) ), f.x ), f.y ),
         f.z );
 }
 

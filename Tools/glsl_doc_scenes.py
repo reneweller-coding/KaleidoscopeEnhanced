@@ -36,8 +36,6 @@ SCENES = {
     "AfKlintSpirals.frag::klintPal": S( "A colour of Hilma af Klint's palette (six colours, blended).", ret="The colour (RGB).",
                                         k="Position in the palette (wraps)." ),
     "AizawaAttractorSphereVortex.frag::aizawaDeriv": S( "The Aizawa attractor's velocity at a point.", ret="dq/dt.", q="The point." ),
-    "AlienPlanetOrbit.frag::sdSphere": S( r="Radius." ),
-    "AlienPlanetOrbit.frag::background": S( ret="The background colour (RGB).", rd="View direction.", drift="Drift phase of the stars." ),
     "AlienWorldSurface.frag::fbm3": S( p="The point.", oct="Number of octaves (up to 6)." ),
     "AlienWorldSurface.frag::terrainH": S( ret="The terrain height.", p="Position on the ground.", relief="Height of the relief." ),
     "AnticrepuscularRays.frag::rayPattern": S( ret="The rays' brightness, 0..1.", ang="Angle around the antisolar point (radians).",

@@ -30,7 +30,7 @@ AlcoholInkBlooms	gen	1	0.0000	0.0000	0.0000	1.0000	none
 AlcubierreWarpDriveHighway	hand	1	0.1330	0.0975	0.4662	1.2532	some
 AlexanderHornedSphere	gen	1	0.0000	0.0000	0.0000	1.0000	none
 AlfvenWavePlasmaFilamentation	hand	1	0.0410	0.0268	0.1911	1.1762	some
-AlienPlanetOrbit	hand	1	0.0001	0.0000	0.0003	1.0540	none
+AlienPlanetOrbit	3D-solid	0	0.0039	0.0033	0.0209	2.2147	some
 AlienWorldSurface	hand	1	0.0000	0.0000	0.0000	1.0001	none
 AllenCahnCoarsening	gen	1	0.0000	0.0000	0.0000	1.0000	none
 AlternatingWedgeKaleido	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -160,6 +160,7 @@ BitPlaneGrayCascade	gen	1	0.0078	0.0053	0.0147	1.1075	some
 BitwiseXorCascade	gen	1	0.0000	0.0000	0.0000	1.0000	none
 BlackbodyTemperatureField	gen	1	0.0000	0.0000	0.0000	1.0000	none
 BlackHole	3D-additive	0	0.0536	0.0514	0.0648	4.8871	strong
+BlackHoleSurvey	3D-solid	0	0.0052	0.0050	0.0094	3.2992	some
 BlacklightStringSculpture	gen	1	0.0000	0.0000	0.0088	1.0528	none
 BlackSandBeachWaves	hand	1	0.0000	0.0000	0.0000	1.0000	none
 BlacksmithSparks	hand	1	0.0000	0.0000	0.0141	1.0666	some
@@ -363,6 +364,7 @@ CloisonneEnamelCells	hand	1	0.0000	0.0000	0.0009	1.0589	none
 CloisonneGoldCells	gen	1	0.0000	0.0000	0.0000	1.0000	none
 ClothDrape	hand-open	0	0.0000	0.0000	0.0000	1.0000	none
 CloudChamberField	gen	1	0.0000	0.0000	0.0002	1.0341	none
+CloudHarbour	3D-solid	0	0.0010	0.0008	0.0013	1.0312	none
 CloudSeaSummit	hand	1	0.0008	0.0005	0.0031	1.0686	none
 CloudStreetRolls	gen	1	0.0000	0.0000	0.0000	1.0000	none
 CnoidalWaveLattice	gen	1	0.0000	0.0000	0.0000	1.0028	none
@@ -381,6 +383,7 @@ ColourPhaseVortices	gen	1	0.0000	0.0000	0.0000	1.0000	none
 ColourSolidFlight	gen	1	0.0000	0.0000	0.0000	1.0000	none
 ComaFlareField	gen	1	0.0000	0.0000	0.0000	1.0000	none
 CombFilterNotchSweep	gen	1	0.0000	0.0000	0.0000	1.0000	none
+CometHarvest	3D-solid	0	0.0012	0.0008	0.0019	1.1803	none
 CometOverLake	hand	1	0.0000	0.0000	0.0001	1.1683	none
 CometRide	3D-additive	0	0.0462	0.0449	0.0700	5.6665	strong
 CometTailStriaeFan	gen	1	0.0000	0.0000	0.0010	1.0248	none
@@ -623,6 +626,7 @@ FairyLightTunnel	gen	1	0.0003	0.0001	0.0086	1.1647	none
 FanVaultFlight	hand	1	0.0002	0.0002	0.0008	1.2778	none
 FaradayQuasipattern	gen	1	0.0000	0.0000	0.0000	1.0000	none
 FareyIdealTriangles	gen	1	0.0000	0.0000	0.0000	1.0000	none
+FarmRing	3D-solid	0	0.0595	0.0549	0.0810	1.8217	strong
 FastRadioBurstDispersion	hand	1	0.0000	0.0000	0.0020	1.0158	none
 FataMorganaMirage	hand	1	0.0000	0.0000	0.0000	1.0000	none
 FatouParabolicFlowers	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -895,7 +899,7 @@ HyperbolicVoronoiPhoto	gen	1	0.0000	0.0000	0.0000	1.0000	none
 HyperCube	hand	1	0.0137	0.0093	0.2662	1.4585	some
 HypercubeLatticePillars	3D-solid	0	0.4523	0.4494	0.6341	2.3266	strong
 HyperDimensionalTesseractTunnel	hand-open	0	0.0000	0.0000	0.0366	1.0296	some
-HyperlaneJunction	hand	1	0.0000	0.0000	0.0158	1.2773	some
+HyperlaneJunction	3D-solid	0	0.0013	0.0011	0.0030	1.3388	some
 HyperspaceGridToroidTube	hand	1	0.0697	0.0600	0.1810	1.6027	strong
 HyperspaceKaleidoscopicMatrix	hand	1	0.0042	0.0032	0.0576	1.6576	some
 HypersphereDotRotation	gen	1	0.0017	0.0009	0.0119	1.1522	some
@@ -1384,6 +1388,7 @@ NovaFractalRelaxationPhoto	gen	1	0.0000	0.0000	0.0000	1.0000	none
 NudibranchFrillField	gen	1	0.0000	0.0000	0.0000	1.0002	none
 NyquistLoopRosette	gen	1	0.0001	0.0000	0.0004	1.0150	none
 ObjectCellKaleidoscope	gen	1	0.0001	0.0000	0.0003	1.0050	none
+ObservationLounge	3D-solid	0	0.0101	0.0098	0.0113	2.0821	some
 Ocean	3D-solid	0	0.0011	0.0009	0.0043	1.0519	none
 OceanAbyssalBrinePool	3D-solid	0	0.0000	0.0000	0.0000	1.0000	none
 OceanNight	3D-solid	0	0.0233	0.0189	0.0309	1.2635	some
@@ -1403,7 +1408,7 @@ OpticalDispersionCausticVault	hand-open	0	0.0000	0.0000	0.0000	1.0000	none
 OpticalFlowSlideMorph	gen	1	0.0000	0.0000	0.0000	1.0000	none
 OpticalLatticeAtoms	3D-solid	1	0.0014	0.0011	0.0119	1.1501	some
 OpusLichtspielForms	gen	1	0.0000	0.0000	0.0000	1.0000	none
-OrbitalDebrisField	3D-solid	1	0.0000	0.0000	0.0000	1.0000	none
+OrbitalDebrisField	3D-solid	0	0.0036	0.0026	0.0030	1.1571	none
 OrbitalDrop	3D-additive	0	0.0405	0.0380	0.0598	2.9352	strong
 OrbitalProbabilityDots	gen	1	0.0006	0.0004	0.0250	1.2026	some
 OrbitalResonanceRosette	gen	1	0.0134	0.0095	0.0401	1.1157	some
@@ -1662,6 +1667,7 @@ RadiolarianSilicaLattice	3D-solid	0	0.0486	0.0451	0.0573	2.0664	strong
 RadiolarianSwarm	gen	1	0.0000	0.0000	0.0000	1.0000	none
 RainOnWater	3D-solid	0	0.0049	0.0000	0.0000	1.0058	none
 RainOnWindowCity	hand	1	0.0000	0.0000	0.0007	1.0131	none
+RainPort	3D-solid	0	0.0027	0.0025	0.0069	2.3633	some
 RangoliPowderMandala	hand	1	0.0000	0.0000	0.0068	1.0212	none
 RapeseedStormLight	hand	1	0.0000	0.0000	0.0017	1.0100	none
 RauzyFractalTiles	gen	1	0.0000	0.0000	0.0004	1.0024	none
@@ -1713,6 +1719,7 @@ RichtmyerMeshkovSpikes	gen	1	0.0000	0.0000	0.0008	1.0041	none
 RiemannSphereInfinityFlight	hand	1	0.0655	0.0635	0.0923	2.9965	strong
 RiemannSurfaceSheets	gen	1	0.0000	0.0000	0.0000	1.0000	none
 RileyFallVerticals	gen	1	0.0000	0.0000	0.0000	1.0000	none
+RingPlaneCrossing	3D-solid	0	0.0096	0.0075	0.0114	1.1336	some
 RingSpokesAndWakes	hand	1	0.0000	0.0000	0.0004	1.0062	none
 RingStation	3D-solid	1	0.0024	0.0007	0.0011	1.0257	none
 RingworldHabitat	hand	1	0.0000	0.0000	0.0000	1.0000	none
@@ -1829,6 +1836,7 @@ ShearExposureSlants	gen	1	0.0000	0.0000	0.0000	1.0000	none
 ShearingMosaic	gen	1	0.0000	0.0000	0.0000	1.0000	none
 ShelfCloudPrairie	hand	1	0.0000	0.0000	0.0000	1.0000	none
 ShepardPitchHelix	hand	1	0.0007	0.0006	0.0011	1.3890	none
+ShipBridge	3D-solid	0	0.0199	0.0190	0.0248	1.6360	strong
 ShipDocking	3D-solid	1	0.0013	0.0010	0.0022	1.1949	none
 ShipFlyby	3D-solid	1	0.0004	0.0003	0.0007	1.1073	none
 ShipShadowPlay	3D-solid	1	0.0000	0.0000	0.0004	1.0010	none
@@ -1879,7 +1887,8 @@ SolarGranulationField	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SolarMagnetoPlasmaLoop	hand	1	0.2626	0.2459	0.2993	2.1455	strong
 SolarProminenceHelicalMagneticRope	3D-additive	1	0.0134	0.0125	0.0385	1.9459	strong
 SolarProminenceLoops	hand	1	0.0001	0.0000	0.0146	1.1661	some
-SolarSailArmada	3D-solid	0	0.1004	0.0870	0.1827	1.8912	strong
+SolarSailArmada	3D-solid	0	0.0153	0.0149	0.0170	2.7186	strong
+SolarTransit	3D-solid	0	0.0689	0.0512	0.1423	1.3108	some
 SolarWindMagnetosphere	3D-solid	0	0.1015	0.0894	0.3197	2.1518	strong
 SolenoidWindingRings	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SolGeometryTunnel	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -1895,8 +1904,8 @@ SotoPenetrable	gen	1	0.0209	0.0138	0.2240	1.1597	some
 SotoVibrationLayers	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SoulagesOutrenoir	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SourceSinkLattice	gen	1	0.0000	0.0000	0.0000	1.0000	none
-SpaceElevator	3D-solid	1	0.0298	0.0280	0.0980	1.6451	strong
-SpaceElevatorTransit	hand	1	0.0000	0.0000	0.0025	1.0150	none
+SpaceElevator	3D-solid	0	0.0010	0.0008	0.0010	1.5069	none
+SpaceElevatorTransit	3D-solid	0	0.0003	0.0003	0.0014	1.6777	none
 Spaceship	3D-solid	1	0.0001	0.0001	0.0001	1.0708	none
 SpaceStationPromenade	3D-solid	0	0.0296	0.0274	0.0515	1.9808	strong
 SparseConvolutionFoamField	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -2002,6 +2011,7 @@ StokesletTapRipples	gen	1	0.0000	0.0000	0.0000	1.0000	none
 StomataGuardCellMosaic	gen	1	0.0000	0.0000	0.0000	1.0000	none
 StommelGyreBasin	gen	1	0.0000	0.0000	0.0000	1.0000	none
 StormLighthouse	hand	1	0.0000	0.0000	0.0001	1.0108	none
+StormPassage	3D-solid	0	0.0022	0.0009	0.0880	1.2254	some
 StraightSkeletonRoofLines	gen	1	0.0000	0.0000	0.0001	1.0003	none
 StrainLitParticles	gen	1	0.0205	0.0174	0.0407	1.1917	some
 StrangeAttractor	3D-additive	0	0.0248	0.0229	0.0430	2.3141	strong
@@ -2340,6 +2350,7 @@ TwentyFourCellBreathing	gen	1	0.0000	0.0000	0.0000	1.0000	none
 TwinDragonRepTile	gen	1	0.0000	0.0000	0.0000	1.0000	none
 TwinHelixTunnel	gen	1	0.0000	0.0000	0.0096	1.0216	none
 TwinPhotoLab	lab	1	0.0000	0.0000	0.0000	1.0000	none
+TwinSuns	3D-solid	0	0.0262	0.0187	0.0554	1.3358	some
 TwistedBilayerPhoto	gen	1	0.0012	0.0005	0.0022	1.0335	none
 TwistedDiskStack	gen	1	0.0000	0.0000	0.0000	1.0000	none
 TwistedFiberRope	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -2454,7 +2465,7 @@ WormholeMirrorWeave	3D-additive	0	0.0135	0.0121	0.0217	1.7672	strong
 WormholeTransit	hand	1	0.0000	0.0000	0.0000	1.0000	none
 WovenCaneHexagonWebbing	gen	1	0.0000	0.0000	0.0000	1.0000	none
 XenakisSieveWeave	gen	1	0.0000	0.0000	0.0000	1.0000	none
-XenobiologicalBioship	hand	1	0.0000	0.0000	0.0000	1.0000	none
+XenobiologicalBioship	3D-solid	0	0.0036	0.0027	0.0086	2.1596	some
 XenophyophoreGiantProtistSarcodina	3D-additive	1	0.0031	0.0023	0.0318	1.4141	some
 XerographyTonerCascade	gen	1	0.0000	0.0000	0.0000	1.0000	none
 XrayLuggageBelt	hand	1	0.0000	0.0000	0.0000	1.0000	none

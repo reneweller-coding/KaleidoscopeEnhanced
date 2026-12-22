@@ -98,12 +98,13 @@ float hash13( vec3 p )
  **/
 float valueNoise3( vec3 x )
 {
-    vec3 i = floor( x ), f = fract( x );
+    ivec3 i = ivec3( floor( x ) ); // whole numbers: a corner is the same number seen from every cell round it
+    vec3  f = fract( x );
     f = f * f * ( 3.0 - 2.0 * f );
-    return mix( mix( mix( hash13( i ), hash13( i + vec3( 1, 0, 0 ) ), f.x ),
-                     mix( hash13( i + vec3( 0, 1, 0 ) ), hash13( i + vec3( 1, 1, 0 ) ), f.x ), f.y ),
-                mix( mix( hash13( i + vec3( 0, 0, 1 ) ), hash13( i + vec3( 1, 0, 1 ) ), f.x ),
-                     mix( hash13( i + vec3( 0, 1, 1 ) ), hash13( i + vec3( 1, 1, 1 ) ), f.x ), f.y ),
+    return mix( mix( mix( hash13( vec3( i ) ), hash13( vec3( i + ivec3( 1, 0, 0 ) ) ), f.x ),
+                     mix( hash13( vec3( i + ivec3( 0, 1, 0 ) ) ), hash13( vec3( i + ivec3( 1, 1, 0 ) ) ), f.x ), f.y ),
+                mix( mix( hash13( vec3( i + ivec3( 0, 0, 1 ) ) ), hash13( vec3( i + ivec3( 1, 0, 1 ) ) ), f.x ),
+                     mix( hash13( vec3( i + ivec3( 0, 1, 1 ) ) ), hash13( vec3( i + ivec3( 1, 1, 1 ) ) ), f.x ), f.y ),
                 f.z );
 }
 /**  Fractal noise: octaves of value noise.
@@ -138,7 +139,8 @@ float fbm( vec3 p )
  **/
 float density( vec3 q, float t, float base )
 {
-    vec3  warp = vec3( valueNoise3( q * 0.35 + vec3( t * 0.11, 0.0, 0.0 ) ), valueNoise3( q * 0.35 + vec3( 0.0, t * 0.09, 7.0 ) ),
+    vec3  warp = vec3( valueNoise3( q * 0.35 + vec3( t * 0.11, 0.0, 0.0 ) ),
+                       valueNoise3( q * 0.35 + vec3( 0.0, t * 0.09, 7.0 ) ),
                        valueNoise3( q * 0.35 + vec3( 3.0, 0.0, t * 0.07 ) ) )
                  - 0.5;
     vec3  qq = q + warp * 2.2 + vec3( t * 0.15, 0.0, 0.0 );

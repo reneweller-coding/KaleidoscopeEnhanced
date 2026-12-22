@@ -267,7 +267,8 @@ float starField( vec3 rd )
     vec2  gf = fract( sv ) - 0.5;
     float h = hash21( gi );
     float bright = smoothstep( 0.80, 1.0, h );
-    vec2  off = ( vec2( hash21( gi + 3.17 ), hash21( gi + 7.71 ) ) - 0.5 ) * 0.7;
+    vec2 off = ( vec2( hash21( gi + 3.17 ), hash21( gi + 7.71 ) ) - 0.5 ) * 0.44; // so far in that its glow ends before
+                                                                                  // the cell does
     float dd = dot( gf - off, gf - off );
     return bright * exp( -dd * 70.0 );
 }

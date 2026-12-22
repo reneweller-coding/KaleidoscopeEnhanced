@@ -1,6 +1,6 @@
 # Kaleidoscope Enhanced — Szenen-Katalog
 
-_2480 Szenen, 30 FX-Overlays, 217 Übergänge. Generiert von `Tools/make_catalog.py`; Beschreibungen stammen aus den Shader-Header-Kommentaren. Szenen-Bilder aus dem Metrik-Scan-Harness (je: audio-still t=8, audio-still t=16, audio-heiß t=8; 480×300 → 320×200). FX-/Übergangs-Bilder zeigen den Effekt audio-heiß über zwei festen Referenzszenen (TunnelPlain für 2D, AuroraBorealisOverFjord für 3D)._
+_2491 Szenen, 30 FX-Overlays, 217 Übergänge. Generiert von `Tools/make_catalog.py`; Beschreibungen stammen aus den Shader-Header-Kommentaren. Szenen-Bilder aus dem Metrik-Scan-Harness (je: audio-still t=8, audio-still t=16, audio-heiß t=8; 480×300 → 320×200). FX-/Übergangs-Bilder zeigen den Effekt audio-heiß über zwei festen Referenzszenen (TunnelPlain für 2D, AuroraBorealisOverFjord für 3D)._
 
 
 ---
@@ -213,15 +213,6 @@ ALEXANDER HORNED SPHERE: a tree of linked rings in the manner of Alexander's hor
 ALFVÉN WAVE PLASMA FILAMENTATION: Torsional shear Alfvén waves in solar coronal flux tubes. Magnetohydrodynamic wave propagation along magnetic field lines undergoes non-linear filamentation, creating phase-mixed current sheets, turbulent plasma heating channels, and coronal photo texturing. audioAdvance -> propagates Alfvén wave packets along magnetized coronal flux tubes audioKick -> flashes phase-mixed current she…
 
 ![AlfvenWavePlasmaFilamentation ruhig (t=8)](img/AlfvenWavePlasmaFilamentation_A.jpg) ![AlfvenWavePlasmaFilamentation ruhig (t=16)](img/AlfvenWavePlasmaFilamentation_B.jpg) ![AlfvenWavePlasmaFilamentation audio-heiß (t=21)](img/AlfvenWavePlasmaFilamentation_C.jpg)
-
-
-### AlienPlanetOrbit
-
-`Scene2D/AlienPlanetOrbit.frag` · type=normal · mood=calm,dreamy,dark,space · complexity=8
-
-ALIEN PLANET ORBIT: A slow orbital flight above a massive alien world, viewing its atmosphere, city lights on the night side, and orbital megastructures. The planet's terminator line separates day and night. Space stations and satellites float in the foreground. audioAdvance -> orbital progression and station rotation audioSwell -> atmospheric glow intensity and station thrusters audioKick -> city lights pulsing on t…
-
-![AlienPlanetOrbit ruhig (t=8)](img/AlienPlanetOrbit_A.jpg) ![AlienPlanetOrbit ruhig (t=16)](img/AlienPlanetOrbit_B.jpg) ![AlienPlanetOrbit audio-heiß (t=21)](img/AlienPlanetOrbit_C.jpg)
 
 
 ### AlienWorldSurface
@@ -6868,15 +6859,6 @@ Infinity-mirror cube (a la the Hyperspace Lighting Co. "HyperCube"): the source 
 HYPER DIMENSIONAL TESSERACT TUNNEL: 100% viewport-filling 4D hypercube lattice rotating simultaneously across all 6 orthogonal Euclidean planes (XY, XZ, XW, YZ, YW, ZW) and projected into a 3D perspective warp tunnel. Infinite recursive interior mirror reflections, glowing neon hyper-edges, multi-angle photo texturing on 4D hyper-faces, and hyperspace warp flow.
 
 ![HyperDimensionalTesseractTunnel ruhig (t=8)](img/HyperDimensionalTesseractTunnel_A.jpg) ![HyperDimensionalTesseractTunnel ruhig (t=16)](img/HyperDimensionalTesseractTunnel_B.jpg) ![HyperDimensionalTesseractTunnel audio-heiß (t=21)](img/HyperDimensionalTesseractTunnel_C.jpg)
-
-
-### HyperlaneJunction
-
-`Scene2D/HyperlaneJunction.frag` · type=normal · mood=dark,calm,space · complexity=8
-
-HYPERLANE JUNCTION: A massive cosmic traffic hub for FTL travel. Neon-lit super-highways of light intersect in the void. Glowing pulses (ships) zip past along these lanes at incredible speeds. audioAdvance -> camera flight speed through the junction audioKick -> flashes from ships entering/exiting FTL audioSwell -> brightness of the hyperlanes audioChromaHue-> palette offset for the neon lanes Per-activation variety:…
-
-![HyperlaneJunction ruhig (t=8)](img/HyperlaneJunction_A.jpg) ![HyperlaneJunction ruhig (t=16)](img/HyperlaneJunction_B.jpg) ![HyperlaneJunction audio-heiß (t=21)](img/HyperlaneJunction_C.jpg)
 
 
 ### HyperspaceGridToroidTube
@@ -14600,15 +14582,6 @@ SOURCE SINK LATTICE: sources and sinks in a chessboard: the photo streams out of
 ![SourceSinkLattice ruhig (t=8)](img/SourceSinkLattice_A.jpg) ![SourceSinkLattice ruhig (t=16)](img/SourceSinkLattice_B.jpg) ![SourceSinkLattice audio-heiß (t=21)](img/SourceSinkLattice_C.jpg)
 
 
-### SpaceElevatorTransit
-
-`Scene2D/SpaceElevatorTransit.frag` · type=normal · mood=dark,calm,space · complexity=8
-
-SPACE ELEVATOR TRANSIT: A high-speed ascent up a colossal space elevator tether. The camera looks out from a glass transit pod, watching the glowing planetary surface curve away below while massive orbital structures loom above. audioAdvance -> ascent speed of the elevator pod audioKick -> flashes from passing structural rings and transit lights audioSwell -> brightness of the planet's city lights below audioChromaHu…
-
-![SpaceElevatorTransit ruhig (t=8)](img/SpaceElevatorTransit_A.jpg) ![SpaceElevatorTransit ruhig (t=16)](img/SpaceElevatorTransit_B.jpg) ![SpaceElevatorTransit audio-heiß (t=21)](img/SpaceElevatorTransit_C.jpg)
-
-
 ### SparseConvolutionFoamField
 
 `Scene2D/SparseConvolutionFoamField.frag` · type=normal · mood=dreamy,playful,gallery · complexity=5
@@ -19084,15 +19057,6 @@ XENAKIS SIEVE WEAVE: Xenakis' sieves: patterns of rhythm and pitch arise from su
 ![XenakisSieveWeave ruhig (t=8)](img/XenakisSieveWeave_A.jpg) ![XenakisSieveWeave ruhig (t=16)](img/XenakisSieveWeave_B.jpg) ![XenakisSieveWeave audio-heiß (t=21)](img/XenakisSieveWeave_C.jpg)
 
 
-### XenobiologicalBioship
-
-`Scene2D/XenobiologicalBioship.frag` · type=normal · mood=dark,psychedelic,space · complexity=8
-
-XENOBIOLOGICAL BIOSHIP: The camera flies through the grotesque, pulsing interior of a massive living spaceship. Fleshy walls, glowing veins, and strange internal organs ripple and contract to the beat. audioAdvance -> flight speed through the biological tunnel audioKick -> intense contractions and bright bioluminescence flashes audioSwell -> ambient brightness of the organic tissue audioChromaHue-> palette offset for…
-
-![XenobiologicalBioship ruhig (t=8)](img/XenobiologicalBioship_A.jpg) ![XenobiologicalBioship ruhig (t=16)](img/XenobiologicalBioship_B.jpg) ![XenobiologicalBioship audio-heiß (t=21)](img/XenobiologicalBioship_C.jpg)
-
-
 ### XerographyTonerCascade
 
 `Scene2D/XerographyTonerCascade.frag` · type=normal · mood=dark,gallery · complexity=1
@@ -19312,6 +19276,15 @@ ACCRETION DISK TOROID VORTEX: a glowing accretion torus seen from ABOVE, the cam
 Lit voxel cubes levitated in an acoustic standing-wave grid, each face a blend of a per-vertex colour and the current slideshow photo with a fixed-direction diffuse/specular highlight. This fragment shader carries no audio uniforms of its own -- reactivity (how the cubes jump, cluster and resonate with the beat) lives entirely in the companion vertex shader; here only the incoming vCol (already audio-modulated per ve…
 
 ![AcousticLevitationMatrix ruhig (t=8)](img/AcousticLevitationMatrix_A.jpg) ![AcousticLevitationMatrix ruhig (t=16)](img/AcousticLevitationMatrix_B.jpg) ![AcousticLevitationMatrix audio-heiß (t=21)](img/AcousticLevitationMatrix_C.jpg)
+
+
+### AlienPlanetOrbit
+
+`Scene3D/AlienPlanetOrbit.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,dark,space · complexity=7
+
+ALIEN PLANET ORBIT: shuttles going down in file to a world of other colours. A liner waits in orbit; five of its shuttles have left it and sink in a long curve towards a world whose seas are the wrong colour. Its night side is awake -- threads of light that run together in knots and are no towns -- and round its pole stands a ring of aurora. Two moons, one of them near. sceneTime -> the shuttles' way (a constant pace…
+
+![AlienPlanetOrbit ruhig (t=8)](img/AlienPlanetOrbit_A.jpg) ![AlienPlanetOrbit ruhig (t=16)](img/AlienPlanetOrbit_B.jpg) ![AlienPlanetOrbit audio-heiß (t=21)](img/AlienPlanetOrbit_C.jpg)
 
 
 ### AnechoicChamberWedges
@@ -19539,6 +19512,15 @@ Shades a single soft point sprite (accretion-disk particle or infalling matter a
 ![BlackHole ruhig (t=8)](img/BlackHole_A.jpg) ![BlackHole ruhig (t=16)](img/BlackHole_B.jpg) ![BlackHole audio-heiß (t=21)](img/BlackHole_C.jpg)
 
 
+### BlackHoleSurvey
+
+`Scene3D/BlackHoleSurvey.frag` · type=scene3d · geom=mesh · mood=dark,dreamy,psychedelic,space · complexity=2
+
+BLACK HOLE SURVEY: a survey ship at her station, and the disc whose far side stands above the hole. The light of the disc is bent: what lies behind the hole is seen over it and under it, and a thin ring runs round the shadow itself. One half comes towards us and is brighter, the other goes away. Before it lies the survey ship with her booms out; a smaller craft goes down on a long fall and never quite arrives. sceneT…
+
+![BlackHoleSurvey ruhig (t=8)](img/BlackHoleSurvey_A.jpg) ![BlackHoleSurvey ruhig (t=16)](img/BlackHoleSurvey_B.jpg) ![BlackHoleSurvey audio-heiß (t=21)](img/BlackHoleSurvey_C.jpg)
+
+
 ### BloomSculpt
 
 `Scene3D/BloomSculpt.frag` · type=scene3d · geom=patches · mood=dreamy · complexity=9
@@ -19694,6 +19676,24 @@ The model as polished metal: it shows almost nothing of itself and almost everyt
 Shades the interlinked Villarceau circles of a Clifford torus (its characteristic linked-loop decomposition) as a SOLID stereographic surface reaching past the top and bottom edges, blending the slideshow photo with a topological-phase colour and simple diffuse/specular lighting, then fading to a dark fog with distance -- over a faint field of 4D dust motes that carries the corners the donut can never reach. audioPha…
 
 ![CliffordTorusVillarceauLinks ruhig (t=8)](img/CliffordTorusVillarceauLinks_A.jpg) ![CliffordTorusVillarceauLinks ruhig (t=16)](img/CliffordTorusVillarceauLinks_B.jpg) ![CliffordTorusVillarceauLinks audio-heiß (t=21)](img/CliffordTorusVillarceauLinks_C.jpg)
+
+
+### CloudHarbour
+
+`Scene3D/CloudHarbour.frag` · type=scene3d · geom=mesh · mood=calm,bright,dreamy,space · complexity=1
+
+CLOUD HARBOUR: a port that floats in the upper air of a giant, over a sea of cloud without a floor. Seven great lifting bodies carry three decks and a keel a kilometre deep. Below there is cloud, and under it more cloud; towers of it stand along the horizon and take the low sun. Shuttles come up out of the haze to their berths and drop away again. sceneTime -> the camera's slow round, the clouds' passing, the shuttle…
+
+![CloudHarbour ruhig (t=8)](img/CloudHarbour_A.jpg) ![CloudHarbour ruhig (t=16)](img/CloudHarbour_B.jpg) ![CloudHarbour audio-heiß (t=21)](img/CloudHarbour_C.jpg)
+
+
+### CometHarvest
+
+`Scene3D/CometHarvest.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,dark,space · complexity=5
+
+COMET HARVEST: rigs on a comet's back, a carrier taking on water, and the ice going up in fans of light. Three kilometres of dirty ice near its sun. Where the light falls it boils off in jets that lean the way the nucleus turns; the tail streams away behind. On the dark side the rigs work under their lamps, and a carrier lies over them. sceneTime -> the nucleus' turning, the jets' drift, the camera's slow way past au…
+
+![CometHarvest ruhig (t=8)](img/CometHarvest_A.jpg) ![CometHarvest ruhig (t=16)](img/CometHarvest_B.jpg) ![CometHarvest audio-heiß (t=21)](img/CometHarvest_C.jpg)
 
 
 ### CometRide
@@ -20150,6 +20150,15 @@ Fragment stage for FadeOutDissolution: each particle shows its patch of the phot
 ![FadeOutDissolution ruhig (t=8)](img/FadeOutDissolution_A.jpg) ![FadeOutDissolution ruhig (t=16)](img/FadeOutDissolution_B.jpg) ![FadeOutDissolution audio-heiß (t=21)](img/FadeOutDissolution_C.jpg)
 
 
+### FarmRing
+
+`Scene3D/FarmRing.frag` · type=scene3d · geom=mesh · mood=bright,calm,space · complexity=9
+
+FARM RING: where a station grows what it eats -- green in five storeys along a turning rim. Racks of lettuce, beans and vines run up both walls and along the walk, each shelf under its own rosy lamps, water in the channels between them, cranes on rails overhead, people with carts. The walk climbs ahead and behind, for it runs round the inside of a wheel. sceneProgress -> the way along the walk (steady; a residual dri…
+
+![FarmRing ruhig (t=8)](img/FarmRing_A.jpg) ![FarmRing ruhig (t=16)](img/FarmRing_B.jpg) ![FarmRing audio-heiß (t=21)](img/FarmRing_C.jpg)
+
+
 ### FeatherStorm
 
 `Scene3D/FeatherStorm.frag` · type=scene3d · geom=indirect · mood=dreamy · complexity=9
@@ -20499,6 +20508,15 @@ HYPERBOLIC PSEUDOSPHERE TRACTROID: a 5 x 4 LATTICE of pseudospheres of constant 
 Shades a lattice of tesseract/hypercube pillar monoliths: a dark photo-textured monolith face with sci-fi neon edge lines picked out near each cube corner (vTexCoord), lit with a simple diffuse+specular term. audioHigh brightens the neon edge color, audioKick intensifies the specular highlight, and audioChromaHue (plus the hueP preset) rotates the final color's hue. Most of the other declared audio* uniforms in this …
 
 ![HypercubeLatticePillars ruhig (t=8)](img/HypercubeLatticePillars_A.jpg) ![HypercubeLatticePillars ruhig (t=16)](img/HypercubeLatticePillars_B.jpg) ![HypercubeLatticePillars audio-heiß (t=21)](img/HypercubeLatticePillars_C.jpg)
+
+
+### HyperlaneJunction
+
+`Scene3D/HyperlaneJunction.frag` · type=scene3d · geom=mesh · mood=energetic,psychedelic,space · complexity=4
+
+HYPERLANE JUNCTION: where the star lanes cross -- a lit crossroads in the dark and the traffic of a dozen worlds. Four lanes bend past an old relay station, each marked by a line of buoys and a pale thread of light. Freighters come out of jump at one end, drawn long for a moment, follow their lane round the station and go into jump at the other. sceneTime -> the ships on their lanes, the pulses that run along the thr…
+
+![HyperlaneJunction ruhig (t=8)](img/HyperlaneJunction_A.jpg) ![HyperlaneJunction ruhig (t=16)](img/HyperlaneJunction_B.jpg) ![HyperlaneJunction audio-heiß (t=21)](img/HyperlaneJunction_C.jpg)
 
 
 ### IndustrialStation
@@ -21160,6 +21178,15 @@ NONLINEAR LASER PLASMA WAKEFIELD ACCELERATOR: Laser plasma wakefield acceleratio
 ![NonlinearLaserPlasmaWakefieldAccelerator ruhig (t=8)](img/NonlinearLaserPlasmaWakefieldAccelerator_A.jpg) ![NonlinearLaserPlasmaWakefieldAccelerator ruhig (t=16)](img/NonlinearLaserPlasmaWakefieldAccelerator_B.jpg) ![NonlinearLaserPlasmaWakefieldAccelerator audio-heiß (t=21)](img/NonlinearLaserPlasmaWakefieldAccelerator_C.jpg)
 
 
+### ObservationLounge
+
+`Scene3D/ObservationLounge.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=4
+
+OBSERVATION LOUNGE: a room with one wall of glass in a turning station, and the whole sky going round. Sofas, trees in tubs, lamps on long cords; people sit, stand at the rail, talk. The room rides in a wheel, so what lies outside turns: the stars, a world with its limb of air, the ship lying off the hub, once round in somewhat over a minute. sceneTime -> the sky's turning, the camera's stroll sceneProgress -> the st…
+
+![ObservationLounge ruhig (t=8)](img/ObservationLounge_A.jpg) ![ObservationLounge ruhig (t=16)](img/ObservationLounge_B.jpg) ![ObservationLounge audio-heiß (t=21)](img/ObservationLounge_C.jpg)
+
+
 ### Ocean
 
 `Scene3D/Ocean.frag` · type=scene3d · geom=patches · mood=calm · complexity=10
@@ -21198,9 +21225,9 @@ Fragment stage for OpticalLatticeAtoms: the vacuum chamber dark with the photo f
 
 ### OrbitalDebrisField
 
-`Scene3D/OrbitalDebrisField.frag` · type=scene3d · geom=indirect · mood=space,dark,calm · complexity=8
+`Scene3D/OrbitalDebrisField.frag` · type=scene3d · geom=mesh · mood=dark,calm,space · complexity=4
 
-Fragment stage for OrbitalDebrisField: metal plates with a glint, the station hull with running lights, a planet limb with an atmosphere gradient (kind 3) and a hashed star sky (kind -1). Audio Reactivity: audioRoughness sharpens the glint; audioKick flashes the station lights; audioSwell warms the atmosphere.
+ORBITAL DEBRIS FIELD: what a century of traffic has left in a low orbit, and one tug picking its way through it. Lengths of hull torn open to their decks, a piece of a station's wheel, drive bells, vanes, tanks, cans and girders: some two hundred pieces, every one tumbling at its own slow pace over a blue world. A salvage ship goes ahead with its lamps on; whatever its light touches throws it back. sceneTime -> the c…
 
 ![OrbitalDebrisField ruhig (t=8)](img/OrbitalDebrisField_A.jpg) ![OrbitalDebrisField ruhig (t=16)](img/OrbitalDebrisField_B.jpg) ![OrbitalDebrisField audio-heiß (t=21)](img/OrbitalDebrisField_C.jpg)
 
@@ -21560,6 +21587,15 @@ Shades a night pond and the sky curtain behind it: near-black water, a trembling
 ![RainOnWater ruhig (t=8)](img/RainOnWater_A.jpg) ![RainOnWater ruhig (t=16)](img/RainOnWater_B.jpg) ![RainOnWater audio-heiß (t=21)](img/RainOnWater_C.jpg)
 
 
+### RainPort
+
+`Scene3D/RainPort.frag` · type=scene3d · geom=mesh · mood=dark,calm,dreamy,space · complexity=2
+
+RAIN PORT: a landing field on a wet world at night, ships coming down through the rain. Floodlights on tall masts, each with its halo; the concrete a mirror that draws every lamp out into a long streak. One ship stands on her pad under the service arm, one comes down on her light, one goes up, a town glimmers along the horizon. sceneTime -> the ships' ways, the rain, the camera's slow walk audioSpectrum -> the termin…
+
+![RainPort ruhig (t=8)](img/RainPort_A.jpg) ![RainPort ruhig (t=16)](img/RainPort_B.jpg) ![RainPort audio-heiß (t=21)](img/RainPort_C.jpg)
+
+
 ### RegattaSpinnakers
 
 `Scene3D/RegattaSpinnakers.frag` · type=scene3d · geom=indirect · mood=bright,calm · complexity=1
@@ -21585,6 +21621,15 @@ RELATIVISTIC ACCRETION TORUS MHD: Thick geometrically-inflated accretion torus (
 Shades the 20 twisting ribbons of the real-3D ribbon tunnel as a soft-edged additive glow: a Gaussian falloff across the ribbon width (vSide) multiplying the per-vertex colour vCol. This fragment stage reads no audio uniforms directly; the reactivity (a swing once a phrase from audioPhrasePos, kick light from audioKick and audioBass, swell breathing, hue drift from audioChromaHue, drop brightening from audioDrop) is …
 
 ![RibbonTunnel ruhig (t=8)](img/RibbonTunnel_A.jpg) ![RibbonTunnel ruhig (t=16)](img/RibbonTunnel_B.jpg) ![RibbonTunnel audio-heiß (t=21)](img/RibbonTunnel_C.jpg)
+
+
+### RingPlaneCrossing
+
+`Scene3D/RingPlaneCrossing.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=10
+
+RING PLANE CROSSING: down through the rings of a giant -- a sheet of light that turns out to be ice, lump by lump. From above the rings lie there like a floor; then the floor comes apart into stones, thousands of them, each turning slowly in the sun; the ship goes through between them, and the rings close again overhead. sceneProgress -> from one side of the plane to the other sceneTime -> the way along the ring (a c…
+
+![RingPlaneCrossing ruhig (t=8)](img/RingPlaneCrossing_A.jpg) ![RingPlaneCrossing ruhig (t=16)](img/RingPlaneCrossing_B.jpg) ![RingPlaneCrossing audio-heiß (t=21)](img/RingPlaneCrossing_C.jpg)
 
 
 ### RingStation
@@ -21690,6 +21735,15 @@ GEOM="MESH" FAMILY: a museum piece (marble bust, gargoyle, bronze dancer, terrac
 ![ShatterSculpture ruhig (t=8)](img/ShatterSculpture_A.jpg) ![ShatterSculpture ruhig (t=16)](img/ShatterSculpture_B.jpg) ![ShatterSculpture audio-heiß (t=21)](img/ShatterSculpture_C.jpg)
 
 
+### ShipBridge
+
+`Scene3D/ShipBridge.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=5
+
+SHIP BRIDGE: the watch on a merchanter's bridge, and a station growing in the windows. Two rows of boards under a wall of glass, the captain's chair behind them, screens everywhere. Outside the ship swings slowly, a station comes round with her docks lit, a world behind it. Four kinds of screen are left dark in the model: the music is drawn in them, as on the bridge's own instruments. sceneProgress -> the way in to t…
+
+![ShipBridge ruhig (t=8)](img/ShipBridge_A.jpg) ![ShipBridge ruhig (t=16)](img/ShipBridge_B.jpg) ![ShipBridge audio-heiß (t=21)](img/ShipBridge_C.jpg)
+
+
 ### ShipDocking
 
 `Scene3D/ShipDocking.frag` · type=scene3d · geom=mesh · mood=calm,space · complexity=4
@@ -21793,11 +21847,20 @@ SOLAR PROMINENCE HELICAL MAGNETIC ROPE: Arching solar coronal magnetic flux rope
 
 ### SolarSailArmada
 
-`Scene3D/SolarSailArmada.frag` · type=scene3d · geom=quads · mood=bright,space · complexity=10
+`Scene3D/SolarSailArmada.frag` · type=scene3d · geom=mesh · mood=bright,calm,dreamy,space · complexity=5
 
-Shades a fleet of reflective solar-sail panels (gold and titanium foil, picked per quad by vQuadID) with the live slideshow photo projected onto each membrane, a framed carbon-strut border, specular solar-flare glints, and a laser-mesh glow linking the sails. vGlint (a per-vertex specular term from SolarSailArmada.vert) drives the glint highlight, and vQuadID both selects the foil material and offsets the projected p…
+SOLAR SAIL ARMADA: a regatta of light sailers, foil eight hundred metres across, running before a sun. Four gores of foil between four booms, a small hull hung ahead on its shrouds, and no engine at all: the sun pushes. A fleet of them goes by in a long line, every sail in its family's colours. Against the light they glow like lampshades; from the sunward side they flash. sceneTime -> the fleet's way, the slow breath…
 
 ![SolarSailArmada ruhig (t=8)](img/SolarSailArmada_A.jpg) ![SolarSailArmada ruhig (t=16)](img/SolarSailArmada_B.jpg) ![SolarSailArmada audio-heiß (t=21)](img/SolarSailArmada_C.jpg)
+
+
+### SolarTransit
+
+`Scene3D/SolarTransit.frag` · type=scene3d · geom=mesh · mood=bright,calm,space · complexity=3
+
+SOLAR TRANSIT: a station and a ship crossing the face of their sun, seen through a long glass. The disc fills half the sky and boils: cells of light, dark spots with their fringes, arches of fire over the limb. Before it, black against the light and rimmed with it, a station turns and a freighter goes by. sceneTime -> the crossing (a constant pace), the boiling, the arches' slow dance audioSpectrum -> the lit decks o…
+
+![SolarTransit ruhig (t=8)](img/SolarTransit_A.jpg) ![SolarTransit ruhig (t=16)](img/SolarTransit_B.jpg) ![SolarTransit audio-heiß (t=21)](img/SolarTransit_C.jpg)
 
 
 ### SolarWindMagnetosphere
@@ -21811,11 +21874,20 @@ Shades the magnetosphere bow-shock heightfield (built in SolarWindMagnetosphere.
 
 ### SpaceElevator
 
-`Scene3D/SpaceElevator.frag` · type=scene3d · geom=cubes · mood=bright,aggressive,space · complexity=10
+`Scene3D/SpaceElevator.frag` · type=scene3d · geom=mesh · mood=calm,bright,space · complexity=3
 
-SPACE ELEVATOR: A colossal tether extending into orbit. Glowing cars race up and down the structure, while massive support rings pulse with energy synchronized to the music. audioAdvance -> climbing speed up the tether audioKick -> flashes from the elevator cars and warning beacons audioSwell -> ambient daylight and atmospheric scattering audioChromaHue-> palette offset for the lights Per-activation variety: tetherP …
+SPACE ELEVATOR: the ladder from a world's ground into its sky, seen from beside it. Four ribbons, a trunk of lines, and nothing to hold them but their own turning with the world: the tower falls away under the camera until it is a hair, and the hair ends in the clouds. Cars climb and sink on its rails, a station sits round it like a collar, lamps run up its frames. sceneTime -> the cars, the camera's slow way round a…
 
 ![SpaceElevator ruhig (t=8)](img/SpaceElevator_A.jpg) ![SpaceElevator ruhig (t=16)](img/SpaceElevator_B.jpg) ![SpaceElevator audio-heiß (t=21)](img/SpaceElevator_C.jpg)
+
+
+### SpaceElevatorTransit
+
+`Scene3D/SpaceElevatorTransit.frag` · type=scene3d · geom=mesh · mood=energetic,bright,space · complexity=4
+
+SPACE ELEVATOR TRANSIT: the ride itself -- beside a car on its way between the stars and the ground. The car hangs in the middle of the picture, six decks of lit windows with people in them; behind it the tower's frames go by, other cars pass on the far rails, now and then a station's collar opens and closes round everything. Some entries stay in the black, some come down: the sky takes colour, the clouds rise to mee…
+
+![SpaceElevatorTransit ruhig (t=8)](img/SpaceElevatorTransit_A.jpg) ![SpaceElevatorTransit ruhig (t=16)](img/SpaceElevatorTransit_B.jpg) ![SpaceElevatorTransit audio-heiß (t=21)](img/SpaceElevatorTransit_C.jpg)
 
 
 ### Spaceship
@@ -21971,6 +22043,15 @@ STATION DOCK: a glide along the dock inside a star station's wheel, where the sh
 Draws the 60k-point protostellar system built in StellarNurseryCollapse.vert (accretion disk, spherical halo, and bipolar jets around a collapsing stellar nursery) as soft blackbody-coloured point sprites. Point colour comes from a black -> red -> yellow -> blue-white blackbody ramp driven by vTemp (cooler in the outer disk, hotter toward the core and in the jets), tinted by a photo-derived dust colour sampled from t…
 
 ![StellarNurseryCollapse ruhig (t=8)](img/StellarNurseryCollapse_A.jpg) ![StellarNurseryCollapse ruhig (t=16)](img/StellarNurseryCollapse_B.jpg) ![StellarNurseryCollapse audio-heiß (t=21)](img/StellarNurseryCollapse_C.jpg)
+
+
+### StormPassage
+
+`Scene3D/StormPassage.frag` · type=scene3d · geom=mesh · mood=dark,dreamy,energetic,space · complexity=2
+
+STORM PASSAGE: a freighter feeling her way through a cloud that glows from within. The dust is thick enough to see: walls and shafts of it, one behind another, drifting past. Deep inside, light wells up and sinks again, now here, now there, slowly, like summer lightning behind clouds; each time the ship's side takes its colour. Her lamps draw cones in the haze. sceneTime -> the ship's way, the drift of the cloud, the…
+
+![StormPassage ruhig (t=8)](img/StormPassage_A.jpg) ![StormPassage ruhig (t=16)](img/StormPassage_B.jpg) ![StormPassage audio-heiß (t=21)](img/StormPassage_C.jpg)
 
 
 ### StrangeAttractor
@@ -22252,6 +22333,15 @@ Fragment stage for TurtleHatchlingsMoon: a night sky with a moon (the swell) and
 ![TurtleHatchlingsMoon ruhig (t=8)](img/TurtleHatchlingsMoon_A.jpg) ![TurtleHatchlingsMoon ruhig (t=16)](img/TurtleHatchlingsMoon_B.jpg) ![TurtleHatchlingsMoon audio-heiß (t=21)](img/TurtleHatchlingsMoon_C.jpg)
 
 
+### TwinSuns
+
+`Scene3D/TwinSuns.frag` · type=scene3d · geom=mesh · mood=bright,dreamy,space · complexity=5
+
+TWIN SUNS: a station between two lights -- a swollen red star that is losing itself to a small white one. The great star is drawn out to a point, and from the point a stream of fire bends over to the small one and winds into a disc round it. Everything here has two shadows: the station's hull is warm on one side and cold on the other. sceneTime -> the pair's slow round, the stream, the station's turning audioSpectrum…
+
+![TwinSuns ruhig (t=8)](img/TwinSuns_A.jpg) ![TwinSuns ruhig (t=16)](img/TwinSuns_B.jpg) ![TwinSuns audio-heiß (t=21)](img/TwinSuns_C.jpg)
+
+
 ### VideoRelief
 
 `Scene3D/VideoRelief.frag` · type=scene3d · geom=grid · mood=bright · complexity=9
@@ -22360,6 +22450,15 @@ Flies through a repeating chain of gravitational-lensing wormhole throats: bends
 Shades one ribbon segment of the mirror-symmetric wormhole from WormholeMirrorWeave.vert: additive glow falling off across the ribbon's width (vSide), same order-independent unlit treatment as the existing RibbonTunnel, so the woven, pinching throat reads as pure light rather than lit geometry. Colour (photo-palette, kaleidoscope-wedge-tinted, kick flash) arrives pre-computed from the vertex stage.
 
 ![WormholeMirrorWeave ruhig (t=8)](img/WormholeMirrorWeave_A.jpg) ![WormholeMirrorWeave ruhig (t=16)](img/WormholeMirrorWeave_B.jpg) ![WormholeMirrorWeave audio-heiß (t=21)](img/WormholeMirrorWeave_C.jpg)
+
+
+### XenobiologicalBioship
+
+`Scene3D/XenobiologicalBioship.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=5
+
+XENOBIOLOGICAL BIOSHIP: a ship nobody built. It has grown: a long swimmer with plates down its back, veined wings and a crown of petals round its throat, or a coiled shell with its arms spread before it. It goes its way through a bright cloud, beating its wings slowly, and light runs down its body in waves. In some entries a small freighter of our own lies before it, very small. sceneTime -> the swimming, the light's…
+
+![XenobiologicalBioship ruhig (t=8)](img/XenobiologicalBioship_A.jpg) ![XenobiologicalBioship ruhig (t=16)](img/XenobiologicalBioship_B.jpg) ![XenobiologicalBioship audio-heiß (t=21)](img/XenobiologicalBioship_C.jpg)
 
 
 ### XenophyophoreGiantProtistSarcodina

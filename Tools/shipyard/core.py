@@ -448,7 +448,7 @@ class Craft:
         i = atlas.LAMPS.index(colour)
         x, y, w, h = self.window("light", i)
         c, s = np.asarray(c, float), s / 2.0
-        n = 17 if self.inside else 9                          # a hall's lamps are passed close by
+        n = 17 if self.inside or self.length < 60 else 9      # the lamps of halls and rooms are passed close by
         a, b = np.linspace(0, 2 * np.pi, n), np.linspace(-0.5 * np.pi, 0.5 * np.pi, n // 2 + 1)
         q = np.stack([np.cos(b)[:, None] * np.cos(a), np.cos(b)[:, None] * np.sin(a), np.repeat(np.sin(b)[:, None], n, 1)], -1)
         P = np.stack([q[:-1, :-1], q[:-1, 1:], q[1:, 1:], q[1:, :-1]], 2).reshape(-1, 4, 3) * 1.12 * s + c

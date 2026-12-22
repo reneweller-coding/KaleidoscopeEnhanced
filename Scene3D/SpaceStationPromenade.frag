@@ -188,7 +188,8 @@ float organ( vec3 q, float n )
  **/
 float onSheet( vec4 r )
 {
-    vec2 q = ( vUV * 3072.0 - r.xy ) / r.zw;
+    vec2 q = ( vec2( vUV.x, 1.0 - vUV.y ) * 3072.0 - r.xy ) / r.zw; // the loader turns v round, the sheet counts from
+                                                                    // the top
     return step( 0.0, q.x ) * step( q.x, 1.0 ) * step( 0.0, q.y ) * step( q.y, 1.0 );
 }
 

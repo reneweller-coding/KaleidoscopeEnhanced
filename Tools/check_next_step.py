@@ -19,7 +19,10 @@ into float arithmetic.
 
 This scan reports a call f( ..., k + 1.0, ... ) -- an argument that ends in "+ 1.0" and is no scaled coordinate --
 whose function f multiplies that parameter inside a sum (directly, or in a function of the same file it hands it
-to), and the literal form ( ... + 1.0 ) * a + b in a line with a hash.  Hits that are no handover (a continuous
+to), and the literal form ( ... + 1.0 ) * a + b in a line with a hash.  The same holds between neighbours in
+space: a lattice noise reads hash( i + vec3( 1.0, 0.0, 0.0 ) ) and the next cell reads that corner as hash( i ) -- with
+such a hash the noise has a step at 0.7 % of its walls (22.12.2026, 50 shaders; Tools/noise_wall_probe.py measures it on
+the GPU).  There the corner is vec3( i + ivec3( 1, 0, 0 ) ) with ivec3 i.  Hits that are no handover (a continuous
 function of the argument, an id whose arithmetic is exact) are listed in KNOWN with the reason; anything else fails.
 
     python Tools/check_next_step.py            # exit code 1 on a new hit
@@ -46,6 +49,7 @@ KNOWN = {
     ("NeonSignAlley.frag", "blade"): "the id's own arithmetic is exact (k * 2.0 + side, whole numbers)",
     ("TwinHelixTunnel.frag", "glowColour"): "a direction moved by one, no step",
 }
+CORNER = r"\+\s*[iu]?vec[23]\(\s*(?=[^)]*1)[01](?:\.0?)?(?:\s*,\s*[01](?:\.0?)?)*\s*\)"   # + vec3( 1.0, 0.0, 0.0 ): a lattice cell's corner
 FUNC = re.compile(r"^(?:float|int|vec[234]|ivec[234]|void|bool|mat[234])\s+(\w+)\s*\(([^)]*)\)\s*\{", re.M)
 
 
@@ -105,7 +109,8 @@ def scan(path):
 
     out = []
     for ln, line in enumerate(src.split("\n"), 1):
-        if "+ 1.0" not in line and "+1.0" not in line:
+        corner = re.search(CORNER, line)
+        if "+ 1.0" not in line and "+1.0" not in line and not corner:
             continue
         if re.search(r"\+\s*1\.0\s*\)\s*\*\s*[\w.]+\s*[+-]", line) and re.search(r"hash|rand|noise", line, re.I):
             out.append((ln, "literal", line.strip()))
@@ -114,7 +119,8 @@ def scan(path):
             if m.group(1) in funcs:
                 for q, a in enumerate(call_args(line, m.end())):
                     # the argument ends in "+ 1.0" and is no scaled coordinate (p * 3.0 + 1.0: an offset)
-                    if re.search(r"\+\s*1\.0\s*$", a) and not re.search(r"[*/]", a) and scaled(m.group(1), q):
+                    end = r"\+\s*1\.0\s*$" + ("|" + CORNER + r"\s*$" if re.search(r"hash|rnd|rand|dice", m.group(1), re.I) else "")
+                    if re.search(end, a) and not re.search(r"[*/]", a) and scaled(m.group(1), q):
                         out.append((ln, m.group(1), line.strip()))
     return out
 

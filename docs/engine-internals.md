@@ -16425,3 +16425,88 @@ passing the frame's edge, real motion.  GPU 0.46 to 0.85 ms at 1080p; the eleven
 Not measured: the entries under the modulation of every single knob, beyond what check_knob_clock reads.
 
 `doc_shaders.py --check` ended with 0 whatever it found, so the CI's step could not fail; it returns 1 now.
+
+## 22.12.2026 (101): eighteen more scenes of space -- seven rebuilt, eleven new -- a sheet read upside down, and noises that did not close
+
+Seven older scenes still drew their ships out of boxes, quads and noise.  They keep their names and are mesh scenes of
+the shipyard now (99, 100); eleven new ones go to places the catalogue had not been to.  None of the craft is armed.
+
+| scene | what it shows |
+|---|---|
+| XenobiologicalBioship | a living ship as long as a town: a swimmer with fins, or a coiled shell of lit chambers; a freighter beside it for the scale |
+| SpaceElevator, SpaceElevatorTransit | a tower from the ground to a station; the ride along it through the clouds and out of the air |
+| HyperlaneJunction | a crossing of freight lanes round a relay station, a convoy to each lane |
+| SolarSailArmada | sails of foil that take the sun's colour, before a banded giant |
+| OrbitalDebrisField | the wreckage of a yard over a planet, and a salvager in it |
+| AlienPlanetOrbit | shuttles going down to a world whose night side is a net of light |
+| ShipBridge (new) | the watch on a bridge; its live screens show the music: spectrum, history, scope rings, level columns |
+| ObservationLounge (new) | a lounge under a wall of glass, a liner and a planet passing |
+| FarmRing (new) | racks of green in a wheel; every growing lamp is a band of the spectrum |
+| RingPlaneCrossing (new) | down (or up) through the rings of a giant: a sheet, then ice, then a sheet from below |
+| SolarTransit (new) | a station and a ship before a star's disc |
+| BlackHoleSurvey (new) | two survey ships over the disc of a black hole; the rays are followed through the bent space |
+| TwinSuns (new) | a red star that loses its gas to a white dwarf, two lights on one station |
+| CometHarvest (new) | an ice carrier over the jets of a comet |
+| StormPassage (new) | a freighter in a cloud lit from within, by slow swells of light (four to seven seconds each) |
+| CloudHarbour (new) | a harbour under balloons over a sea of clouds |
+| RainPort (new) | a landing field at night in the rain |
+
+83 entries in Komplett.xml (four to seven a scene), twenty models: `Tools/shipyard/grown.py` (living ships), `works.py`
+(ladder, sail ship, comet), `sites.py` (port, harbour), `rooms.py` (bridge, lounge, farm; people of soft bodies),
+`kits.py` (sets of pieces).
+
+**What is new in the way they are made**
+
+* **Kits**: one model holds 27 (wreckage), 125 (ice) or a few long pieces (the ladder's section, collar, coach, lift)
+  in a grid of cells; the vertex stage finds a vertex' piece by its cell (`piece()`) and gives each its own place and
+  turn.  Seven instances of the wreckage are 189 tumbling things in one draw.
+* **Vapour instead of a surface**: CloudHarbour's sea was a height field first and looked like sandstone whatever its
+  colours.  The march still finds the height field; from just before it sixteen thin slices are summed, each lit by the
+  difference of its own density and the density a step toward the sun, and nothing finer than a slice is drawn.
+* **A lensed star field**: BlackHoleSurvey bends each ray in 72 steps (Schwarzschild) and lets it cross the disc more
+  than once; the rays that wind round the hole hit the disc in rings thinner than a pixel and are faded there.
+
+**The sheet was read upside down.**  The loader turns v round (`MeshImport.cpp`), `onSheet()` of (100) did not: it
+asked for a region of the paint sheet and got the one mirrored from it.  Running lights, drives, signs and radiators
+never got the light meant for them in fifteen scenes of (100); other places did.  It was found by sails that stayed
+white.  Corrected in all of them: `vec2( vUV.x, 1.0 - vUV.y )`.
+
+**Noises that did not close.**  A shard with straight edges in StormPassage's soft cloud led to `valueNoise3`: its hash
+is `fract( p * 0.3183099 + vec3( .. ) )`, the corner of the next cell came in as `i + vec3( 1.0, 0.0, 0.0 )`, and the
+compiler folds the one into the sum -- the trap of (82), in space instead of time.  The two sides of a cell's wall then
+read another number for the same corner.  `Tools/noise_wall_probe.py` collects every lattice noise of the tree (57
+texts in 907 files) and compares it on both sides of 230,400 walls each, on the GPU:
+
+| noise | files | walls that step |
+|---|---:|---:|
+| valueNoise3 / vnoise with that hash | 50 | 0.73 % |
+| EarthriseLunar's (corner plus share, rounded up at the wall) | 1 | 42 % |
+| ApollonianGasketNebulaFlight's star field (a star's glow cut by its cell) | 1 | 0.14 % |
+| FireWhirlTornado's | 1 | one wall in a run |
+| the other forms | 854 | 0 |
+
+The corners are whole numbers now (`vec3( i + ivec3( 1, 0, 0 ) )`), the probe finds none (one Voronoi pattern keeps
+0.002 %: its nearest point can lie two cells off).  Four functions lean on other parts of their shader and are not
+measured by it.  `check_next_step.py` (CI) knows the form now; it finds it in all 34 old files it was tried on.
+
+**What the measurements asked for.**  In the first version the music reached BlackHoleSurvey, FarmRing, ShipBridge,
+ObservationLounge, CometHarvest and StormPassage by their small lamps only; the kick now takes about a quarter of the
+main light as well.  All eighteen answer it now: react_sync 0.28 (ShipBridge) to 0.82 (CometHarvest).  No way and no
+camera hangs on the music.  CloudHarbour's sky lay at the limit in 31 % of the picture on a loud passage and has a
+shoulder now (0.2 %).  Four scenes stood nearly still and go farther: BlackHoleSurvey comes in from 25 radii to 16 and
+goes round the hole, so that the stars move behind the lens; SpaceElevator's camera moves along the tower and round it;
+SolarTransit's craft cross at twice the pace, OrbitalDebrisField too.
+
+**Two traps in the measuring.**  `reactivity.py` compares a run with music and one without; beside another job on the
+card the two start a scene some frames apart, and the numbers are worth nothing (FarmRing read react_sync 0.00 there,
+0.37 twice alone, to the last digit the same).  And the GPU times of the first `screen.py` run were three to five times
+too long: a program of its own had half the card.  Measure alone, look at `nvidia-smi pmon` first, and take a few
+scenes along whose times are known -- five of (100) read within 10 % of theirs, the middle one within 1 %.
+
+**Cost** at 1920 x 1080: 0.5 to 1.3 ms a frame for fourteen of them, StormPassage 1.7, HyperlaneJunction 2.0,
+CloudHarbour 2.2 (4.2 before its march left out the steps no cloud top can reach), CometHarvest 2.8.
+
+`shade()` of the shipyard takes a reach for the small rooms; a hall of (100) built again is the same file to the byte.
+
+**Bench.**  All 83 entries over the event piece: no jump, no stepping, no flicker, no flat frame, no flickering tile;
+the same for the fifteen scenes of (100) whose `onSheet()` was put right and the 23 older ones with the mended noise.

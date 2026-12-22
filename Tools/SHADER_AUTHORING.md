@@ -647,6 +647,25 @@ ChordRailwaySwitches (02.12.2026). `python Tools/check_next_step.py`
 (CI) meldet jeden neuen Fall; Aufrufe, die keine Uebergabe sind (eine
 stetige Funktion, eine Kennung), stehen dort in KNOWN mit Begruendung.
 
+### V7h2 — Eine Gitterecke ist eine Ganzzahl
+
+```glsl
+vec3 i = floor( x );
+hash13( i ), hash13( i + vec3( 1.0, 0.0, 0.0 ) )             // FALSCH bei hash13 = fract( p * 0.3183 + vec3( 0.71, .. ) ) ..:
+                                                             //   die Nachbarzelle liest dieselbe Ecke als hash13( i )
+ivec3 i = ivec3( floor( x ) );
+hash13( vec3( i ) ), hash13( vec3( i + ivec3( 1, 0, 0 ) ) )  // richtig - dieselbe Zahl aus jeder Zelle
+```
+
+Dieselbe Falle wie V7h, nur im Raum: der Compiler faltet das `+ 1.0` in die
+Summe des Hashs, das letzte Bit weicht ab, und das Rauschen hat an 0,7 % seiner
+Zellwaende eine Stufe -- eine Scherbe mit geraden Kanten in einer weichen Wolke,
+und ein Sprung, wenn das Muster zieht (22.12.2026, 50 Shader). Ein zweiter
+Weg in denselben Fehler: `floor( ecke + rest )`, der Rest rundet an der Wand auf
+(EarthriseLunar, 42 % der Waende). `python Tools/noise_wall_probe.py` misst jede
+Rauschfunktion des Baums auf der GPU, `Tools/check_next_step.py` (CI) findet die
+Form im Text.
+
 ### V7i — Was erst die Show zeigt: Fotoplaetze, Ebenenzahl, Taktring
 
 ```glsl
@@ -1229,7 +1248,7 @@ Nachtrag 04.12.2026 spaet abends (der Katalog EventsFull4 und seine Befunde):
 - **Iterierte Abbildungen mit Foto je Streifen** (ContinuedFractionStripes): die Ableitung mitfuehren, die Mip-Stufe
   aus ihr rechnen, mehrfach je Pixel abtasten, Streifen unter der Abtastweite durch ein ruhiges, mitlaufendes Bild
   ersetzen -- nicht durch einen flachen Mittelwert, sonst steht die halbe Flaeche still.
-- **Duenne Linien im Raymarch nicht abtasten, sondern ausrechnen.** HyperlaneJunction sah seine Bahnen nur an dem
+- **Duenne Linien im Raymarch nicht abtasten, sondern ausrechnen.** Die 2D-Fassung von HyperlaneJunction (bis 22.12.2026) sah seine Bahnen nur an dem
   einen Punkt, wo der Strahl die Zelle betrat: jede Bahn war gepunktet, und der Flug streute die Punkte je Bild neu.
   Je Zelle die naechste Annaeherung des Strahlstuecks an jede Linie rechnen; Linien unter 1.5 Pixeln so breit und
   entsprechend dunkler zeichnen. Danach zaehlt jede Linie in Reichweite: Nebel und Verstaerkung neu einstellen (die

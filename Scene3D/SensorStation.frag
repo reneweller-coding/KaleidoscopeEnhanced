@@ -81,12 +81,13 @@ float hash13( vec3 p )
  **/
 float valueNoise3( vec3 x )
 {
-    vec3 i = floor( x ), f = fract( x );
+    ivec3 i = ivec3( floor( x ) ); // whole numbers: a corner is the same number seen from every cell round it
+    vec3  f = fract( x );
     f = f * f * ( 3.0 - 2.0 * f );
-    float n000 = hash13( i + vec3( 0.0, 0.0, 0.0 ) ), n100 = hash13( i + vec3( 1.0, 0.0, 0.0 ) );
-    float n010 = hash13( i + vec3( 0.0, 1.0, 0.0 ) ), n110 = hash13( i + vec3( 1.0, 1.0, 0.0 ) );
-    float n001 = hash13( i + vec3( 0.0, 0.0, 1.0 ) ), n101 = hash13( i + vec3( 1.0, 0.0, 1.0 ) );
-    float n011 = hash13( i + vec3( 0.0, 1.0, 1.0 ) ), n111 = hash13( i + vec3( 1.0, 1.0, 1.0 ) );
+    float n000 = hash13( vec3( i + ivec3( 0, 0, 0 ) ) ), n100 = hash13( vec3( i + ivec3( 1, 0, 0 ) ) );
+    float n010 = hash13( vec3( i + ivec3( 0, 1, 0 ) ) ), n110 = hash13( vec3( i + ivec3( 1, 1, 0 ) ) );
+    float n001 = hash13( vec3( i + ivec3( 0, 0, 1 ) ) ), n101 = hash13( vec3( i + ivec3( 1, 0, 1 ) ) );
+    float n011 = hash13( vec3( i + ivec3( 0, 1, 1 ) ) ), n111 = hash13( vec3( i + ivec3( 1, 1, 1 ) ) );
     return mix( mix( mix( n000, n100, f.x ), mix( n010, n110, f.x ), f.y ),
                 mix( mix( n001, n101, f.x ), mix( n011, n111, f.x ), f.y ), f.z );
 }
@@ -231,7 +232,7 @@ void main()
     // Windows, floodlights, drives: the model's own lights.  lamp holds how bright they are, the base colour gives
     // only their hue -- as a factor it dimmed them a second time, and far away, where a window is a part of a texel
     // of hull, to nothing.
-    vec3  lamps = base.rgb * ( lamp / max( max( base.r, max( base.g, base.b ) ), 0.02 ) );
+    vec3 lamps = base.rgb * ( lamp / max( max( base.r, max( base.g, base.b ) ), 0.02 ) );
     base.rgb *= shade;
     vec3 n = normalize( vNormal );
     // Relief from the material's normal map, where the asset has one.
@@ -245,7 +246,7 @@ void main()
     vec3  half_v = normalize( light_dir + view_dir );
     float spec = pow( max( dot( n, half_v ), 0.0 ), mix( 50.0, 8.0, roughness ) );
     spec *= shade;
-    vec3  spec_color = mix( vec3( 0.85, 0.95, 1.0 ), base.rgb, metallic );
+    vec3 spec_color = mix( vec3( 0.85, 0.95, 1.0 ), base.rgb, metallic );
 
     // A cool, slightly blue-shifted key -- clean instrumentation rather
     // than a warm inhabited hull.

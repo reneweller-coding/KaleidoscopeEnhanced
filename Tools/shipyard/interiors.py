@@ -383,17 +383,20 @@ def promenade(c):
     crowd(c, 420, S0 + 4, S1 - 4, [(12, 20, 0), (-20, -5, 0), (12, 20, 0), (-20, -5, 0), (21.7, 24, 4.9), (-24, -21.7, 4.9), (21.7, 24, 9.3), (-24, -21.7, 9.3)])
 
 
-def shade(c, dirs=40):
+def shade(c, dirs=40, CELL=0.8, REACH=14.0):
     """The shade of a hall's insides.  No sky is seen in there, so what counts is what stands near: rays through a
-    raster of the unrolled hall, a hit counting the less the farther off it is (none beyond REACH metres)."""
+    raster of the unrolled hall, a hit counting the less the farther off it is (none beyond REACH metres).  A room that
+    is not bent (Craft.inside is None: rooms.py) is taken as it stands."""
     P, N, _ = c.arrays()
-    CELL, REACH = 0.8, 14.0
+    bent = c.inside is not None
 
     def roll(q):
+        if not bent:
+            return q
         a = np.arctan2(q[..., 1], q[..., 0])
         return np.stack([a * c.inside, -q[..., 2], c.inside - np.hypot(q[..., 0], q[..., 1])], -1)
     g = np.random.default_rng(1)
-    lane = roll(P.mean(1))[:, 1] > 0.5 * ASIDE               # traffic is judged in its lane, but leaves no shade there: it moves
+    lane = roll(P.mean(1))[:, 1] > 0.5 * ASIDE if bent else np.zeros(len(P), bool)    # traffic is judged in its lane, but leaves no shade there: it moves
     P = P.copy()
     P[lane, :, 2] += ASIDE
     X = P[~lane]
@@ -413,7 +416,7 @@ def shade(c, dirs=40):
     M = N.reshape(-1, 3)
     a = np.arctan2(Q[:, 1], Q[:, 0])
     ct, st = np.cos(a), np.sin(a)
-    n = np.stack([-st * M[:, 0] + ct * M[:, 1], -M[:, 2], -(ct * M[:, 0] + st * M[:, 1])], 1).astype(np.float32)
+    n = np.stack([-st * M[:, 0] + ct * M[:, 1], -M[:, 2], -(ct * M[:, 0] + st * M[:, 1])], 1).astype(np.float32) if bent else M
     q = (roll(Q) + n * CELL * 1.5 - lo).astype(np.float32)
     i = np.arange(dirs) + 0.5
     ph, z = i * np.pi * (3 - np.sqrt(5)), 1 - 2 * i / dirs
@@ -423,7 +426,7 @@ def shade(c, dirs=40):
         w = np.maximum(n @ d, 0.0)
         k = np.nonzero(w > 0.05)[0]
         free = np.ones(len(k), np.float32)
-        for s in (0.7, 1.6, 2.8, 4.4, 6.5, 9.5):
+        for s in [m * (REACH / 14.0) for m in (0.7, 1.6, 2.8, 4.4, 6.5, 9.5)]:
             p = np.clip(((q[k] + d * s) / CELL).astype(np.int32), 0, dim - 1)
             free = np.minimum(free, np.where(solid[p[:, 0], p[:, 1], p[:, 2]], s / REACH, 1.0))
         num[k] += w[k] * free
@@ -530,4 +533,5 @@ def pictures(out, spec, rng, hall):
 CLASSES = {"dock_hall": dock_hall, "promenade": promenade}
 LENGTHS = {"dock_hall": 800.0, "promenade": 800.0}
 TEXELS = {"dock_hall": 800.0 * 15.36, "promenade": 800.0 * 26.0}
-HALLS = {"dock_hall": "dock", "promenade": "promenade"}
+PICTURES = {"dock_hall": lambda o, s, g: pictures(o, s, g, "dock"), "promenade": lambda o, s, g: pictures(o, s, g, "promenade")}
+SHADES = {k: lambda c, draft: shade(c, 20 if draft else 40) for k in CLASSES}

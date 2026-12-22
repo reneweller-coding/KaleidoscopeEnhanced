@@ -156,15 +156,15 @@
    "strobe": 1.42
   },
   "AlienPlanetOrbit": {
-   "luma": 0.2041,
-   "motion": 0.01051,
-   "motion_min": 0.00879,
-   "n": 3,
+   "luma": 0.1238,
+   "motion": 0.00994,
+   "motion_min": 0.00988,
+   "n": 12,
    "seeds": 3,
-   "std": 0.25151,
-   "std_max": 0.25413,
-   "std_min": 0.24612,
-   "strobe": 1.79
+   "std": 0.14084,
+   "std_max": 0.14413,
+   "std_min": 0.13969,
+   "strobe": 2.12
   },
   "AlienWorldSurface": {
    "luma": 0.2345,
@@ -814,6 +814,17 @@
    "std_max": 0.05249,
    "std_min": 0.0516,
    "strobe": 1.56
+  },
+  "BlackHoleSurvey": {
+   "luma": 0.0542,
+   "motion": 0.00274,
+   "motion_min": 0.00214,
+   "n": 12,
+   "seeds": 3,
+   "std": 0.10483,
+   "std_max": 0.10941,
+   "std_min": 0.09839,
+   "strobe": 1.88
   },
   "BlackSandBeachWaves": {
    "luma": 0.1643,
@@ -2113,6 +2124,17 @@
    "std_min": 0.09608,
    "strobe": 1.96
   },
+  "CloudHarbour": {
+   "luma": 0.357,
+   "motion": 0.00641,
+   "motion_min": 0.00618,
+   "n": 15,
+   "seeds": 3,
+   "std": 0.097,
+   "std_max": 0.09769,
+   "std_min": 0.09598,
+   "strobe": 4.4
+  },
   "CloudSeaSummit": {
    "luma": 0.2357,
    "motion": 0.00604,
@@ -2145,6 +2167,17 @@
    "std_max": 0.06012,
    "std_min": 0.02799,
    "strobe": 5.2
+  },
+  "CometHarvest": {
+   "luma": 0.1769,
+   "motion": 0.01809,
+   "motion_min": 0.01803,
+   "n": 12,
+   "seeds": 3,
+   "std": 0.14716,
+   "std_max": 0.14733,
+   "std_min": 0.14707,
+   "strobe": 2.64
   },
   "CometOverLake": {
    "luma": 0.0824,
@@ -3344,6 +3377,17 @@
    "std_max": 0.07605,
    "std_min": 0.07368,
    "strobe": 1.86
+  },
+  "FarmRing": {
+   "luma": 0.2602,
+   "motion": 0.06024,
+   "motion_min": 0.05874,
+   "n": 15,
+   "seeds": 3,
+   "std": 0.16173,
+   "std_max": 0.16336,
+   "std_min": 0.15727,
+   "strobe": 1.44
   },
   "FastRadioBurstDispersion": {
    "luma": 0.259,
@@ -4820,15 +4864,15 @@
    "strobe": 2.19
   },
   "HyperlaneJunction": {
-   "luma": 0.2719,
-   "motion": 0.03386,
-   "motion_min": 0.02022,
-   "n": 3,
+   "luma": 0.1665,
+   "motion": 0.00803,
+   "motion_min": 0.00684,
+   "n": 12,
    "seeds": 3,
-   "std": 0.04753,
-   "std_max": 0.05777,
-   "std_min": 0.04402,
-   "strobe": 4.2
+   "std": 0.1051,
+   "std_max": 0.10802,
+   "std_min": 0.10455,
+   "strobe": 3.08
   },
   "HyperspaceGridToroidTube": {
    "luma": 0.3526,
@@ -7382,6 +7426,17 @@
    "std_min": 0.14855,
    "strobe": 2.28
   },
+  "ObservationLounge": {
+   "luma": 0.2461,
+   "motion": 0.01551,
+   "motion_min": 0.01547,
+   "n": 15,
+   "seeds": 3,
+   "std": 0.13422,
+   "std_max": 0.14403,
+   "std_min": 0.13414,
+   "strobe": 1.66
+  },
   "Ocean": {
    "luma": 0.2681,
    "motion": 0.02685,
@@ -7504,15 +7559,15 @@
    "strobe": 1.69
   },
   "OrbitalDebrisField": {
-   "luma": 0.2092,
-   "motion": 0.04461,
-   "motion_min": 0.04411,
-   "n": 3,
+   "luma": 0.1345,
+   "motion": 0.00543,
+   "motion_min": 0.005,
+   "n": 12,
    "seeds": 3,
-   "std": 0.12981,
-   "std_max": 0.13626,
-   "std_min": 0.11371,
-   "strobe": 1.24
+   "std": 0.12,
+   "std_max": 0.12045,
+   "std_min": 0.11922,
+   "strobe": 4.02
   },
   "OrbitalDrop": {
    "luma": 0.0703,
@@ -8757,6 +8812,17 @@
    "std_min": 0.09699,
    "strobe": 1.75
   },
+  "RainPort": {
+   "luma": 0.2285,
+   "motion": 0.00883,
+   "motion_min": 0.0088,
+   "n": 15,
+   "seeds": 3,
+   "std": 0.12825,
+   "std_max": 0.12831,
+   "std_min": 0.12663,
+   "strobe": 2.03
+  },
   "RangoliPowderMandala": {
    "luma": 0.2926,
    "motion": 0.01738,
@@ -9020,6 +9086,17 @@
    "std_max": 0.11418,
    "std_min": 0.09076,
    "strobe": 1.84
+  },
+  "RingPlaneCrossing": {
+   "luma": 0.1643,
+   "motion": 0.05473,
+   "motion_min": 0.05461,
+   "n": 12,
+   "seeds": 3,
+   "std": 0.19819,
+   "std_max": 0.19937,
+   "std_min": 0.19558,
+   "strobe": 2.7
   },
   "RingSpokesAndWakes": {
    "luma": 0.2398,
@@ -9505,6 +9582,17 @@
    "std_min": 0.0798,
    "strobe": 4.6
   },
+  "ShipBridge": {
+   "luma": 0.2132,
+   "motion": 0.01069,
+   "motion_min": 0.0093,
+   "n": 15,
+   "seeds": 3,
+   "std": 0.18374,
+   "std_max": 0.18593,
+   "std_min": 0.18133,
+   "strobe": 1.98
+  },
   "ShipDocking": {
    "luma": 0.2571,
    "motion": 0.01451,
@@ -9792,15 +9880,26 @@
    "strobe": 4.55
   },
   "SolarSailArmada": {
-   "luma": 0.2876,
-   "motion": 0.13701,
-   "motion_min": 0.12731,
-   "n": 3,
+   "luma": 0.159,
+   "motion": 0.00702,
+   "motion_min": 0.00693,
+   "n": 12,
    "seeds": 3,
-   "std": 0.22955,
-   "std_max": 0.24345,
-   "std_min": 0.18686,
-   "strobe": 1.4
+   "std": 0.20643,
+   "std_max": 0.22223,
+   "std_min": 0.20388,
+   "strobe": 1.73
+  },
+  "SolarTransit": {
+   "luma": 0.2645,
+   "motion": 0.00422,
+   "motion_min": 0.00421,
+   "n": 12,
+   "seeds": 3,
+   "std": 0.22633,
+   "std_max": 0.23717,
+   "std_min": 0.21797,
+   "strobe": 3.26
   },
   "SolarWindMagnetosphere": {
    "luma": 0.3442,
@@ -9869,26 +9968,26 @@
    "strobe": 2.12
   },
   "SpaceElevator": {
-   "luma": 0.2537,
-   "motion": 0.06246,
-   "motion_min": 0.0602,
-   "n": 3,
+   "luma": 0.131,
+   "motion": 0.00673,
+   "motion_min": 0.00672,
+   "n": 15,
    "seeds": 3,
-   "std": 0.17816,
-   "std_max": 0.18431,
-   "std_min": 0.17153,
-   "strobe": 1.93
+   "std": 0.15961,
+   "std_max": 0.16067,
+   "std_min": 0.15792,
+   "strobe": 2.75
   },
   "SpaceElevatorTransit": {
-   "luma": 0.1628,
-   "motion": 0.02769,
-   "motion_min": 0.0251,
-   "n": 3,
+   "luma": 0.3065,
+   "motion": 0.03419,
+   "motion_min": 0.02982,
+   "n": 15,
    "seeds": 3,
-   "std": 0.15761,
-   "std_max": 0.17696,
-   "std_min": 0.14663,
-   "strobe": 2.25
+   "std": 0.13525,
+   "std_max": 0.13578,
+   "std_min": 0.12687,
+   "strobe": 3.25
   },
   "SpaceStationPromenade": {
    "luma": 0.2739,
@@ -10461,6 +10560,17 @@
    "std_max": 0.09553,
    "std_min": 0.09476,
    "strobe": 2.49
+  },
+  "StormPassage": {
+   "luma": 0.4468,
+   "motion": 0.00804,
+   "motion_min": 0.00779,
+   "n": 15,
+   "seeds": 3,
+   "std": 0.09259,
+   "std_max": 0.10035,
+   "std_min": 0.0913,
+   "strobe": 7.43
   },
   "StrangeAttractor": {
    "luma": 0.1957,
@@ -12827,6 +12937,17 @@
    "std_min": 0.08534,
    "strobe": 1.62
   },
+  "TwinSuns": {
+   "luma": 0.113,
+   "motion": 0.00727,
+   "motion_min": 0.00717,
+   "n": 12,
+   "seeds": 3,
+   "std": 0.16826,
+   "std_max": 0.16949,
+   "std_min": 0.16629,
+   "strobe": 1.38
+  },
   "TwomblyScribble": {
    "luma": 0.3445,
    "motion": 0.02909,
@@ -13356,15 +13477,15 @@
    "strobe": 9.19
   },
   "XenobiologicalBioship": {
-   "luma": 0.2072,
-   "motion": 0.03723,
-   "motion_min": 0.03156,
-   "n": 3,
+   "luma": 0.2715,
+   "motion": 0.07222,
+   "motion_min": 0.0685,
+   "n": 21,
    "seeds": 3,
-   "std": 0.07603,
-   "std_max": 0.08277,
-   "std_min": 0.06789,
-   "strobe": 1.41
+   "std": 0.17322,
+   "std_max": 0.17385,
+   "std_min": 0.17261,
+   "strobe": 4.84
   },
   "XenophyophoreGiantProtistSarcodina": {
    "luma": 0.3199,
