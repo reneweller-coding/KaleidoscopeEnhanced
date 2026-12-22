@@ -22,7 +22,7 @@ A draft section starts with `=== Name`; header lines `key: value` follow, then a
 
 The body defines `vec4 trans( vec2 p, float d )` with the progress d = 0 (old scene) .. 1 (new scene) and may use the
 library of the template: tA/tB/tAm/tBm (the two scenes), trThresh (a soft threshold wipe), trMid, trClock, trBlurA/trBlurB,
-hueRot, hash21/hash22, noise2, fbm2, trVeil (a veil colour that never outshines the two scenes) and the knob values gKA, gKB and gSpd.  Exactly the old scene at d = 0 and exactly the new
+hueRot, hash21/hash22, valueNoise2, fbm2, trVeil (a veil colour that never outshines the two scenes) and the knob values gKA, gKB and gSpd.  Exactly the old scene at d = 0 and exactly the new
 scene at d = 1 is guaranteed by main().
 
 A body that calls trOrderA/trOrderB (27.11.2026, plan P5: transitions through the depth) gets the depth library: the
@@ -226,7 +226,7 @@ vec2 hash22( vec2 p )
  * @return
  *   The noise value, 0..1.
  **/
-float noise2( vec2 p )
+float valueNoise2( vec2 p )
 {
     vec2 i = floor( p );
     vec2 f = fract( p );
@@ -248,7 +248,7 @@ float fbm2( vec2 p )
     float a = 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        s += a * noise2( p );
+        s += a * valueNoise2( p );
         p = p * 2.03 + vec2( 11.7, 5.3 );
         a *= 0.5;
     }
