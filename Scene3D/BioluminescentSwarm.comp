@@ -114,6 +114,7 @@ void writeVertex( uint slot, vec3 p, vec3 n, float hue, float glow )
  * @param size     Size. (in)
  * @param hue      Per-vertex value written to the buffer (the vertex stage gives it its meaning). (in)
  * @param glow     Per-vertex value written to the buffer (the vertex stage gives it its meaning). (in)
+ * @param trail    Per-vertex value written to the buffer (the vertex stage gives it its meaning). (in)
  **/
 void emitBoid( vec3 center, vec3 forward, float size, float hue, float glow, float trail )
 {
