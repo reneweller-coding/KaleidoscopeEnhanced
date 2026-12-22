@@ -16368,3 +16368,60 @@ scene and 19 other scenes with the corrected relief: no jump, no flat frame, no 
 the lowest shimmer 1.32.  Not on the bench: the model entries beyond the seventh of ShipFlyby, Hologram, ShipDocking,
 Fleet, AtmosphericEntry and Condensation -- the same shaders with other craft.  Median 93 000 triangles a model (278 000 before), the
 textures at 3072 as before.
+
+## 22.12.2026 (100): sixteen scenes of the star freighters' world -- five new ones, and the eleven 2D ship scenes rebuilt with the shipyard's craft
+
+Eleven older 2D scenes drew ships and stations out of boxes and noise in the fragment stage.  They keep their names
+(presets, ratings and the memory of the picker hang on those) and are mesh scenes now: `Scene3D/<Name>.vert/.frag`, the
+craft from the shipyard of (99) as model 1 and 2, a sky shell behind them.  The 2D files are gone; git has them.
+
+| scene | what it shows |
+|---|---|
+| StationDock (new) | a glide along the dock in a station's wheel: tractors with cargo cans, docking gear, shop fronts; the floor climbs before and behind until the ceiling hides it |
+| JumpArrival (new) | a ship falls out of jump: the stars crowded ahead slide back into place, it throws its speed away in pulses, a wave of light down the hull each time |
+| HullFlight (new) | low along a ship's hull from end to end, over tanks, frames and the crew ring |
+| MothballedStation (new) | a search light finds a dark station; section by section its lamps come on and the wheel begins to turn |
+| LongScan (new, 2D) | the plot of a system where light is hours old: every reading ages into a cloud until the next pulse finds the ship again; no lettering |
+| CapitalShipCruise, DeepSpaceArmada | a great ship passing before a nebula; a convoy of freighters, up to 60 craft |
+| NebulaShipyard, InterstellarGenerationShip | a hull between gantries and welders; a ship of habitat drums with a town's worth of windows |
+| DerelictMothership, AbandonedStarGate | a wreck in two halves over a planet; a dead station's wheel before a red star |
+| AsteroidMiningBase, OrbitalRingStation, StarshipPlanetaryOrbit | a station round a rock in the belt; a wheel before a ringed planet; a ship over the limb at dawn |
+| CyborgHiveShip | the flight down the hold between the cargo cans |
+| SpaceStationPromenade | the residents' side of the wheel: shops, trees, lamps, people |
+
+76 entries in Komplett.xml (two to seven a scene: other craft, cameras, times of day); none of the craft is armed.
+
+**What is new in the way they are made**
+
+* **Halls** (`Tools/shipyard/interiors.py`).  A wheel's floor is the inside of its rim.  The hall is laid out unrolled
+  and bent round the axis; the model is scaled by the rim's radius, so the camera runs round it by an angle.  The
+  traffic is stored 300 m beside its lanes, one carrier to every 64 m; the vertex stage recognises it by that offset
+  and drives it along with a mod() that wraps out of sight behind the ceiling.
+* **A height profile for the flight along the hull**: HullFlight's camera keeps its distance to the hull's radius
+  along the ship (ringZP, axisP, endP of the entry; `endP` stops it before the hull runs out into emptiness).
+* **A rotating thing that starts** runs on the integral of its speed: MothballedStation's wheel is
+  `0.26 * u * u * ( 3 - 2u )` of the solo's progress plus a slow drift that fades in.  The first version switched a
+  term on with `step( 0.999, sceneProgress )`: sceneProgress stays at 1 through the crossfade, and the wheel jumped.
+* **Ribs and the wagon wheel**: the cans' ribs in CyborgHiveShip stand 1.53 m apart and moved half of that a frame --
+  the hold shimmered (change over two frames / over one 0.59 to 0.97; bad under 1.2).  The way is shorter, and
+  `swept()` averages the textures over the way a point goes in a frame, as a shutter does: 1.45 to 1.70.
+* **The windows as a light organ**: `organ()` gives every section of a hull (every seven metres of a hall) one band of
+  the spectrum, four fifths of it from `audioSpectrumSlow`; LongScan's `heard()` does the same for the lines of the
+  gravity well.  The sky and the lit decks take the kick (at most a third).  The first versions gave the music small
+  lamps only and stood at the bottom of `Tools/scene_reactivity.tsv`: react_sync rose from 0.17 to 0.74
+  (OrbitalRingStation), 0.33 to 0.60 (CapitalShipCruise), 0.20 to 0.53 (DeepSpaceArmada).  The scenes with much
+  motion of their own (dock, hull, hold, promenade) stay near 0.3 there: the measure is the change from frame to frame, and
+  the way of the camera covers the beat in it.  No way and no camera hangs on the music.
+
+**Found by the measurements**: StationDock's floor lay at the limit in a quarter of the picture (`clip_med` 0.25, now
+0.04; the ceiling's lamps were half again too strong) and lost its drawing; DerelictMothership stood nearly still (motion 0.003,
+now 0.024); AbandonedStarGate's camera went through the spokes (clearances are computed from the model now);
+JumpArrival's wave of light blinked in tiles (wider and slower).
+
+**Bench** (Ship22s0 .. s6, all 76 entries, event piece; the dock again after its light, Ship22t0 and t3): no jump, no
+stepping, no flat frame, no flicker.  One entry of SpaceStationPromenade has a blinking tile: bright shop windows
+passing the frame's edge, real motion.  GPU 0.46 to 0.85 ms at 1080p; the eleven
+2D scenes took 0.35 to 0.87 (ten of the eleven cost a little more now, AsteroidMiningBase less).
+Not measured: the entries under the modulation of every single knob, beyond what check_knob_clock reads.
+
+`doc_shaders.py --check` ended with 0 whatever it found, so the CI's step could not fail; it returns 1 now.

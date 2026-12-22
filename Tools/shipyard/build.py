@@ -26,11 +26,13 @@ from core import Craft  # noqa: E402
 
 try:
     import stations  # noqa: E402
-    CLASSES = dict(ships.CLASSES, **stations.CLASSES)
-    LENGTHS = dict(ships.LENGTHS, **stations.LENGTHS)
-    TEXELS = dict({k: 4600.0 for k in stations.CLASSES}, lander=1500.0)
+    import interiors  # noqa: E402
+    CLASSES = dict(ships.CLASSES, **stations.CLASSES, **interiors.CLASSES)
+    LENGTHS = dict(ships.LENGTHS, **stations.LENGTHS, **interiors.LENGTHS)
+    TEXELS = dict({k: 4600.0 for k in stations.CLASSES}, lander=1500.0, **interiors.TEXELS)
+    HALLS = interiors.HALLS
 except ImportError:
-    CLASSES, LENGTHS, TEXELS = ships.CLASSES, ships.LENGTHS, {}
+    CLASSES, LENGTHS, TEXELS, HALLS = ships.CLASSES, ships.LENGTHS, {}, {}
 
 # (hull, accent, dark works, trim, lit) -- the families' liveries
 LIVERIES = {
@@ -57,8 +59,14 @@ def build(row, out):
     CLASSES[cls](c)
     spec = dict(LIVERIES[row["livery"]], name=row["title"], registry=row.get("registry", ""), port=row.get("port", ""),
                 lit=float(row.get("lit", 0.5)), age=float(row.get("age", 1.0)))
-    images = atlas.compose(atlas.make(spec, np.random.default_rng(seed + 7)))
-    ao = c.shade(48, 700, 900000) if DRAFT else c.shade()
+    sheet = atlas.make(spec, np.random.default_rng(seed + 7))
+    if cls in HALLS:
+        interiors.pictures(sheet, spec, np.random.default_rng(seed + 9), HALLS[cls])
+    images = atlas.compose(sheet)
+    if cls in HALLS:
+        ao = interiors.shade(c, 20 if DRAFT else 40)
+    else:
+        ao = c.shade(48, 700, 900000) if DRAFT else c.shade()
     p = os.path.join(out, row["name"] + ".glb")
     n = c.write(p, images, ao, row["name"])
     return n, os.path.getsize(p), time.time() - t

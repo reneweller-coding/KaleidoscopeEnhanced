@@ -575,7 +575,7 @@ Eine Zufallsauswahl, die auf `floor(Uhr * Rate)` neu gewuerfelt wird (Funken,
 Ausbrueche, Glitch-Baender), blendet ueber das Intervall zur naechsten ueber:
 `mix(step(s, hash(n)), step(s, hash(n + 1.0)), smoothstep(0, 1, fract(Uhr * Rate)))`
 -- 30 Szenen schalteten bis 02.12.2026 in einem Bild um. Eine Kamera fliegt nie
-durch die Geometrie ihrer Szene (DeepSpaceArmada flog alle 60 Einheiten durch
+durch die Geometrie ihrer Szene (die 2D-Fassung von DeepSpaceArmada bis 22.12.2026 flog alle 60 Einheiten durch
 einen Rumpf: sekundenlang flackerndes Grau), und eine Kamera, die um ihr Motiv
 kreist, dreht Ort UND Blick (QuaternionicJulia4DFlight drehte nur den Blick und
 sah die halbe Zeit ins Leere). Ein gebackenes oder schrittweises Feld
@@ -935,7 +935,7 @@ vec3  c = mix( thread( i, 3.0 + floor( rs ) ), thread( i, 4.0 + floor( rs ) ), w
   mehr, wie die schnellste einer Show): jede Szene sieht in ihrem Fenster jedes Ereignis. Die Zeile `chunk N: D drops and S stops in W windows` sagt, ob die Analyse sie gefunden hat.
 - **Kacheln**: Spalte `tiles` (`--report --tiles`, Streifen `tile_<Szene>.png` mit rotem Rahmen): eine von 8 x 6
   Kacheln blinkt an Ort und Stelle, das ganze Bild nicht -- Punkte, die von Bild zu Bild die Farbe wechseln
-  (Vortex), ein Licht, das fuer ein Bild aufpoppt (NebulaShipyard). Was nur durchfliegt, zaehlt nicht.
+  (Vortex), ein Licht, das fuer ein Bild aufpoppt (die 2D-Fassung von NebulaShipyard). Was nur durchfliegt, zaehlt nicht.
 - **Live-Messung**: die App zaehlt dieselben drei Dinge (Sprung, flaches Bild, Flackern) im laufenden Betrieb je
   Szene in `kaleidoscope_watch.tsv`; `python Tools/watch_report.py` listet die Auffaelligsten je Minute.
   `KALEIDO_WATCH=log` schreibt die Zeile je Szene auch ins Log (der Pruefstand setzt das: `WATCH scene=...`).
@@ -1081,7 +1081,7 @@ jede wurde danach im Quelltext aller Szenen gesucht:
 - **`mod()` einer Bahn, die vor dem Auge beginnt**: SuperfluidVortexTangles Ringe sprangen vom fernen Ende auf eine
   halbe Einheit vor die Kamera. Ein Ding waechst am Anfang seiner Bahn aus nichts und schwindet an ihrem Ende.
 - **Die Freiraum-Kugel der Kamera schneidet** (`ds = max( ds, 4.0 - d )`): die Schnittflaeche zeigt das Innere als
-  flache Scheibe (NebulaShipyard). Was naeher kommt, in den Hintergrund blenden
+  flache Scheibe (die 2D-Fassung von NebulaShipyard). Was naeher kommt, in den Hintergrund blenden
   (`mix( hintergrund, farbe, smoothstep( 4.05, 6.5, d ) )`).
 - **Eigene Felder bei einem Stopp der Musik** (Engine, nichts zu tun): die Szenenzeit laeuft dort mit 5 %, und ein
   Feld von 120 Schritten je Sekunde machte jeden fuenften Frame einen ganzen Schritt -- das gehaltene Bild zuckte.

@@ -1,6 +1,6 @@
 # Kaleidoscope Enhanced — Szenen-Katalog
 
-_2475 Szenen, 30 FX-Overlays, 217 Übergänge. Generiert von `Tools/make_catalog.py`; Beschreibungen stammen aus den Shader-Header-Kommentaren. Szenen-Bilder aus dem Metrik-Scan-Harness (je: audio-still t=8, audio-still t=16, audio-heiß t=8; 480×300 → 320×200). FX-/Übergangs-Bilder zeigen den Effekt audio-heiß über zwei festen Referenzszenen (TunnelPlain für 2D, AuroraBorealisOverFjord für 3D)._
+_2480 Szenen, 30 FX-Overlays, 217 Übergänge. Generiert von `Tools/make_catalog.py`; Beschreibungen stammen aus den Shader-Header-Kommentaren. Szenen-Bilder aus dem Metrik-Scan-Harness (je: audio-still t=8, audio-still t=16, audio-heiß t=8; 480×300 → 320×200). FX-/Übergangs-Bilder zeigen den Effekt audio-heiß über zwei festen Referenzszenen (TunnelPlain für 2D, AuroraBorealisOverFjord für 3D)._
 
 
 ---
@@ -15,15 +15,6 @@ _2475 Szenen, 30 FX-Overlays, 217 Übergänge. Generiert von `Tools/make_catalog
 ABACUS BEAD COUNT: a soroban counting the music. One rod per spectrum band; on each rod the beads slide toward the reckoning bar to the value of that band, so the whole frame reads as a bar chart made of wooden beads. The beads glide -- their position is a smoothed function of the band, never a jump -- and a rod's beads brighten as they reach the bar. The photo is the frame's wood and the felt behind. Camera fixed on…
 
 ![AbacusBeadCount ruhig (t=8)](img/AbacusBeadCount_A.jpg) ![AbacusBeadCount ruhig (t=16)](img/AbacusBeadCount_B.jpg) ![AbacusBeadCount audio-heiß (t=21)](img/AbacusBeadCount_C.jpg)
-
-
-### AbandonedStarGate
-
-`Scene2D/AbandonedStarGate.frag` · type=normal · mood=dark,calm,space · complexity=7
-
-ABANDONED STAR GATE: A massive, ancient and corroded ring structure drifting in deep space. It occasionally sparks with unstable, violent wormhole energy that pulses to the music. audioAdvance -> slow drifting past the structure audioKick -> violent energy sparks and unstable wormhole flashes audioSwell -> ambient brightness of the dormant energy ring audioChromaHue-> palette offset for the wormhole energy Per-activa…
-
-![AbandonedStarGate ruhig (t=8)](img/AbandonedStarGate_A.jpg) ![AbandonedStarGate ruhig (t=16)](img/AbandonedStarGate_B.jpg) ![AbandonedStarGate audio-heiß (t=21)](img/AbandonedStarGate_C.jpg)
 
 
 ### ABCFlowEddySlices
@@ -510,15 +501,6 @@ ASANOHA HEMP STAR: asanoha, the hemp-leaf star: a star of triangles with six axe
 ASAWA LOOPED WIRE: after Ruth Asawa: hanging forms of looped wire -- lobes swelling and narrowing one below the other, smaller lobes nested inside the larger ones -- drawn as lines of light, a row of them hanging side by side and on through the depth, turning slowly. Each form is a surface of revolution whose profile is a chain of lobes; its wire mesh shows as its outline, the rings at each lobe's waist (flattened el…
 
 ![AsawaLoopedWire ruhig (t=8)](img/AsawaLoopedWire_A.jpg) ![AsawaLoopedWire ruhig (t=16)](img/AsawaLoopedWire_B.jpg) ![AsawaLoopedWire audio-heiß (t=21)](img/AsawaLoopedWire_C.jpg)
-
-
-### AsteroidMiningBase
-
-`Scene2D/AsteroidMiningBase.frag` · type=normal · mood=dark,calm,space · complexity=5
-
-ASTEROID MINING BASE: a slow orbit round a big asteroid that has been turned into a mine. Its cratered grey-brown surface carries lit domes with warm windows and blinking pad lights; a mining ship hangs above it, cutting into the rock with a laser whose impact throws a hot glow; smaller lumpy asteroids tumble in the field around it, sharp in the light of a distant sun. The camera circles steadily (never on audio); th…
-
-![AsteroidMiningBase ruhig (t=8)](img/AsteroidMiningBase_A.jpg) ![AsteroidMiningBase ruhig (t=16)](img/AsteroidMiningBase_B.jpg) ![AsteroidMiningBase audio-heiß (t=21)](img/AsteroidMiningBase_C.jpg)
 
 
 ### AtlasLab
@@ -1707,15 +1689,6 @@ CAPILLARY FLIGHT: a flight through a blood capillary. The vessel wall is a soft,
 CAPILLARY GRAVITY CROSSOVER: the passage from gravity waves to capillary waves, at the minimum of the phase velocity: large waves roll slowly on, small ripples run ahead of them and curl in front, the shortest fastest of all; the photo is moved by the sum and shaded by the surface's slope, so the picture has long swells with a fine sparkle of ripples on them. The crossover wavelength follows the spectral spread, the …
 
 ![CapillaryGravityCrossover ruhig (t=8)](img/CapillaryGravityCrossover_A.jpg) ![CapillaryGravityCrossover ruhig (t=16)](img/CapillaryGravityCrossover_B.jpg) ![CapillaryGravityCrossover audio-heiß (t=21)](img/CapillaryGravityCrossover_C.jpg)
-
-
-### CapitalShipCruise
-
-`Scene2D/CapitalShipCruise.frag` · type=normal · mood=calm,dreamy,dark,space · complexity=5
-
-CAPITAL SHIP CRUISE: a kilometre-long capital ship under way through deep space, seen from a camera flying alongside it. The silhouette is raymarched from a handful of large primitives -- tapered hull, dorsal spine, bridge tower, ventral keel and four engine bells -- while the surface detail (panel seams, hull plating, window rows, running lights) comes from the shading, which is how a ship this size reads on screen …
-
-![CapitalShipCruise ruhig (t=8)](img/CapitalShipCruise_A.jpg) ![CapitalShipCruise ruhig (t=16)](img/CapitalShipCruise_B.jpg) ![CapitalShipCruise audio-heiß (t=21)](img/CapitalShipCruise_C.jpg)
 
 
 ### CaramelBubbling
@@ -3655,15 +3628,6 @@ CYBERPUNK WIREFRAME TERRAIN FLYOVER: fast flight over an infinite 80s synthwave 
 ![CyberpunkWireframeTerrainFlyover ruhig (t=8)](img/CyberpunkWireframeTerrainFlyover_A.jpg) ![CyberpunkWireframeTerrainFlyover ruhig (t=16)](img/CyberpunkWireframeTerrainFlyover_B.jpg) ![CyberpunkWireframeTerrainFlyover audio-heiß (t=21)](img/CyberpunkWireframeTerrainFlyover_C.jpg)
 
 
-### CyborgHiveShip
-
-`Scene2D/CyborgHiveShip.frag` · type=normal · mood=dark,aggressive,space · complexity=10
-
-CYBORG HIVE SHIP: A terrifying, claustrophobic flight through the interior of a massive, geometrically perfect cyborg hive ship. Cold steel, dense greebles, and scanning lasers that react to the beat. audioAdvance -> camera flight speed through the hive audioKick -> flashes from machinery and lasers audioSwell -> ambient interior glow and active nodes audioChromaHue-> palette offset for the hive's energy Per-activati…
-
-![CyborgHiveShip ruhig (t=8)](img/CyborgHiveShip_A.jpg) ![CyborgHiveShip ruhig (t=16)](img/CyborgHiveShip_B.jpg) ![CyborgHiveShip audio-heiß (t=21)](img/CyborgHiveShip_C.jpg)
-
-
 ### CyclicAutomatonSpirals
 
 `Scene2D/CyclicAutomatonSpirals.frag` · type=normal · mood=psychedelic,energetic · complexity=10
@@ -3754,15 +3718,6 @@ DECALCOMANIA BLOT MIRROR: decalcomania: paint is pressed between two sheets and 
 ![DecalcomaniaBlotMirror ruhig (t=8)](img/DecalcomaniaBlotMirror_A.jpg) ![DecalcomaniaBlotMirror ruhig (t=16)](img/DecalcomaniaBlotMirror_B.jpg) ![DecalcomaniaBlotMirror audio-heiß (t=21)](img/DecalcomaniaBlotMirror_C.jpg)
 
 
-### DeepSpaceArmada
-
-`Scene2D/DeepSpaceArmada.frag` · type=normal · mood=calm,dark,space · complexity=6
-
-DEEP SPACE ARMADA: A massive fleet of warships advancing through a dense, colorful nebula. The ships are arrayed in formation, with their engines glowing brightly. The camera flies alongside or through the formation. audioAdvance -> forward flight speed of the armada and camera audioKick -> engine flares and weapon flashes audioSwell -> nebula brightness and engine trail intensity audioChromaHue-> nebula hue follows …
-
-![DeepSpaceArmada ruhig (t=8)](img/DeepSpaceArmada_A.jpg) ![DeepSpaceArmada ruhig (t=16)](img/DeepSpaceArmada_B.jpg) ![DeepSpaceArmada audio-heiß (t=21)](img/DeepSpaceArmada_C.jpg)
-
-
 ### DefectLab
 
 `Scene2D/DefectLab.frag` · type=normal · mood=psychedelic,dreamy,dark · complexity=1
@@ -3851,15 +3806,6 @@ DEPTH FROM FOCUS LAYERS: a depth read off the photo's sharpness -- where it is c
 DEPTH PORTAL RECURSION: a Droste zoom built from the engine's own previous frame. A rounded portal in the middle of the picture shows the LAST frame, shrunk and turned -- which already contains the portal, which contains the portal ... The recursion is real, not painted: every level is one frame older than the one around it, so a beat that flashes the rim travels inward level by level over the following frames. Audio…
 
 ![DepthPortalRecursion ruhig (t=8)](img/DepthPortalRecursion_A.jpg) ![DepthPortalRecursion ruhig (t=16)](img/DepthPortalRecursion_B.jpg) ![DepthPortalRecursion audio-heiß (t=21)](img/DepthPortalRecursion_C.jpg)
-
-
-### DerelictMothership
-
-`Scene2D/DerelictMothership.frag` · type=normal · mood=dark,calm,space · complexity=1
-
-DERELICT MOTHERSHIP: an enormous dead ship hangs across the sky above a blue-limbed planet. Its hull runs out of frame on both sides, plated and greebled, lit along its upper edge by the planet's glow; great breaches have torn the plating open, and inside the exposed ribs a few emergency lights still burn orange. Running lights along the keel pulse slowly, debris tumbles in the foreground. The ship drifts with glacia…
-
-![DerelictMothership ruhig (t=8)](img/DerelictMothership_A.jpg) ![DerelictMothership ruhig (t=16)](img/DerelictMothership_B.jpg) ![DerelictMothership audio-heiß (t=21)](img/DerelictMothership_C.jpg)
 
 
 ### DesertMilkyWayArch
@@ -7221,15 +7167,6 @@ INTERNAL WAVE ATTRACTOR: beams of internal waves bouncing in a trapezoid and gat
 ![InternalWaveAttractor ruhig (t=8)](img/InternalWaveAttractor_A.jpg) ![InternalWaveAttractor ruhig (t=16)](img/InternalWaveAttractor_B.jpg) ![InternalWaveAttractor audio-heiß (t=21)](img/InternalWaveAttractor_C.jpg)
 
 
-### InterstellarGenerationShip
-
-`Scene2D/InterstellarGenerationShip.frag` · type=normal · mood=dark,calm,space · complexity=10
-
-INTERSTELLAR GENERATION SHIP: A colossal rotating cylinder traveling through interstellar space. The camera glides along its miles-long hull, revealing lit habitation domes, solar arrays, and a glowing propulsion drive. audioAdvance -> flight speed of the ship and camera progression audioKick -> flashes from external comms and engine pulses audioSwell -> ambient illumination and starfield brightness audioPhase -> rot…
-
-![InterstellarGenerationShip ruhig (t=8)](img/InterstellarGenerationShip_A.jpg) ![InterstellarGenerationShip ruhig (t=16)](img/InterstellarGenerationShip_B.jpg) ![InterstellarGenerationShip audio-heiß (t=21)](img/InterstellarGenerationShip_C.jpg)
-
-
 ### InterstellarMediumDust
 
 `Scene2D/InterstellarMediumDust.frag` · type=normal · mood=space,dark,calm · complexity=3
@@ -8949,6 +8886,15 @@ LONE STAR QUILT: the eight-pointed star of a Lone Star quilt: each of its eight 
 ![LoneStarQuilt ruhig (t=8)](img/LoneStarQuilt_A.jpg) ![LoneStarQuilt ruhig (t=16)](img/LoneStarQuilt_B.jpg) ![LoneStarQuilt audio-heiß (t=21)](img/LoneStarQuilt_C.jpg)
 
 
+### LongScan
+
+`Scene2D/LongScan.frag` · type=normal · mood=dark,calm,space · complexity=6
+
+LONG SCAN: the great plot on a star freighter's bridge -- a whole planetary system as a sheet of light, and the ships in it as guesses. Light needs hours to cross the system, so nobody knows where a ship is, only where it was. The station's pulse runs out over the sheet as a ring; where it reaches a ship there is a fresh reading and its cloud snaps together to a point. From then on the plot can only reckon: the cloud…
+
+![LongScan ruhig (t=8)](img/LongScan_A.jpg) ![LongScan ruhig (t=16)](img/LongScan_B.jpg) ![LongScan audio-heiß (t=21)](img/LongScan_C.jpg)
+
+
 ### LoopLayerAccumulation
 
 `Scene2D/LoopLayerAccumulation.frag` · type=normal · mood=electronic,gallery,cinematic · complexity=5
@@ -10292,15 +10238,6 @@ NEBULA DUST PILLARS FIELD: dust pillars in a glowing nebula, an endless field of
 ![NebulaDustPillarsField ruhig (t=8)](img/NebulaDustPillarsField_A.jpg) ![NebulaDustPillarsField ruhig (t=16)](img/NebulaDustPillarsField_B.jpg) ![NebulaDustPillarsField audio-heiß (t=21)](img/NebulaDustPillarsField_C.jpg)
 
 
-### NebulaShipyard
-
-`Scene2D/NebulaShipyard.frag` · type=normal · mood=bright,aggressive,space · complexity=8
-
-NEBULA SHIPYARD: A massive orbital drydock surrounded by scaffolding and robotic arms, constructing new ships amidst a colorful nebula. Welding flares and engine tests flash to the beat. audioAdvance -> camera flythrough speed audioKick -> welding flares and construction sparks audioSwell -> nebula brightness and floodlights audioChromaHue-> nebula and light palette Per-activation variety: yardP float shipyard size/c…
-
-![NebulaShipyard ruhig (t=8)](img/NebulaShipyard_A.jpg) ![NebulaShipyard ruhig (t=16)](img/NebulaShipyard_B.jpg) ![NebulaShipyard audio-heiß (t=21)](img/NebulaShipyard_C.jpg)
-
-
 ### NeonCyberVoxelFlight
 
 `Scene2D/NeonCyberVoxelFlight.frag` · type=normal · mood=psychedelic,bright,aggressive · complexity=10
@@ -10830,15 +10767,6 @@ ORBITAL PROBABILITY DOTS: a crystal of atoms: every lattice site is a cloud of p
 ORBITAL RESONANCE ROSETTE: a tiled field of planet pairs in resonance -- the inner and outer planet's periods in a ratio like Venus and Earth's 8:13 -- and in each cell the lines drawn between the two planets at regular moments build up a rose (for Venus and Earth, the famous five-petalled one); every cell closes on its own ratio, and together they weave a carpet of lines. Sixty lines per cell, each from P1(t) = r1 e…
 
 ![OrbitalResonanceRosette ruhig (t=8)](img/OrbitalResonanceRosette_A.jpg) ![OrbitalResonanceRosette ruhig (t=16)](img/OrbitalResonanceRosette_B.jpg) ![OrbitalResonanceRosette audio-heiß (t=21)](img/OrbitalResonanceRosette_C.jpg)
-
-
-### OrbitalRingStation
-
-`Scene2D/OrbitalRingStation.frag` · type=normal · mood=calm,dreamy,dark,space · complexity=9
-
-ORBITAL RING STATION: a rotating habitat ring turning slowly above a gas-giant-sized world. The station is a raymarched torus with a hub, four spokes, docking modules along its rim and a lit window band; it turns on its own axis so the whole structure reads as a rotating machine. Below it the planet carries a banded, domain-warped cloud deck that is advected and sheared every frame -- weather that DEFORMS rather than…
-
-![OrbitalRingStation ruhig (t=8)](img/OrbitalRingStation_A.jpg) ![OrbitalRingStation ruhig (t=16)](img/OrbitalRingStation_B.jpg) ![OrbitalRingStation audio-heiß (t=21)](img/OrbitalRingStation_C.jpg)
 
 
 ### OrbitalSunrise
@@ -14681,15 +14609,6 @@ SPACE ELEVATOR TRANSIT: A high-speed ascent up a colossal space elevator tether.
 ![SpaceElevatorTransit ruhig (t=8)](img/SpaceElevatorTransit_A.jpg) ![SpaceElevatorTransit ruhig (t=16)](img/SpaceElevatorTransit_B.jpg) ![SpaceElevatorTransit audio-heiß (t=21)](img/SpaceElevatorTransit_C.jpg)
 
 
-### SpaceStationPromenade
-
-`Scene2D/SpaceStationPromenade.frag` · type=normal · mood=bright,calm,space · complexity=8
-
-SPACE STATION PROMENADE: The camera wanders through the grand, high-tech promenade of a massive rotating space station. Huge windows offer glimpses of the starfield outside. Neon lights and holograms pulse to the beat. audioAdvance -> walking/flight speed along the promenade audioKick -> flashes from advertising holograms and accent lights audioSwell -> ambient daylight/interior lighting audioChromaHue-> palette offs…
-
-![SpaceStationPromenade ruhig (t=8)](img/SpaceStationPromenade_A.jpg) ![SpaceStationPromenade ruhig (t=16)](img/SpaceStationPromenade_B.jpg) ![SpaceStationPromenade audio-heiß (t=21)](img/SpaceStationPromenade_C.jpg)
-
-
 ### SparseConvolutionFoamField
 
 `Scene2D/SparseConvolutionFoamField.frag` · type=normal · mood=dreamy,playful,gallery · complexity=5
@@ -15237,15 +15156,6 @@ STARRY NIGHT FLOW: the photo repainted in thick, flowing brush strokes, the way 
 STAR SHATTERING: A massive star is being violently ripped apart by a rogue black hole. Stellar material is violently siphoned off into an accretion disk, causing the star to shatter and explode with the audio. audioAdvance -> speed of the material being sucked into the black hole audioKick -> catastrophic explosions on the star's surface audioSwell -> blinding brightness of the dying star audioChromaHue-> palette off…
 
 ![StarShattering ruhig (t=8)](img/StarShattering_A.jpg) ![StarShattering ruhig (t=16)](img/StarShattering_B.jpg) ![StarShattering audio-heiß (t=21)](img/StarShattering_C.jpg)
-
-
-### StarshipPlanetaryOrbit
-
-`Scene2D/StarshipPlanetaryOrbit.frag` · type=normal · mood=calm,dreamy,dark,space · complexity=6
-
-STARSHIP PLANETARY ORBIT: a heavy cruiser holding station over a living world. The planet is an analytic sphere -- oceans, continents, an ice cap and a SEPARATE cloud shell above the surface that is domain-warped and advected every frame, so the weather genuinely deforms rather than scrolling. A soft terminator runs across it, city lights come up on the night side, and the atmosphere scatters into a rim that brighten…
-
-![StarshipPlanetaryOrbit ruhig (t=8)](img/StarshipPlanetaryOrbit_A.jpg) ![StarshipPlanetaryOrbit ruhig (t=16)](img/StarshipPlanetaryOrbit_B.jpg) ![StarshipPlanetaryOrbit audio-heiß (t=21)](img/StarshipPlanetaryOrbit_C.jpg)
 
 
 ### StarStreakTunnel
@@ -19368,6 +19278,15 @@ ZOOMING GRID OF SELVES: a grid of copies of the photo that themselves contain a 
 ## 3D-Szenen (Scene3D/)
 
 
+### AbandonedStarGate
+
+`Scene3D/AbandonedStarGate.frag` · type=scene3d · geom=mesh · mood=dark,calm,space · complexity=8
+
+ABANDONED STAR GATE: an unfinished wheel at a star nobody goes to any more, and a slow flight through it. Two thirds of a rim, the rest bare lattice, and no light in any window. The camera comes up on it from the dark side, passes between the spokes and leaves it behind; the dim red star behind the wheel draws every girder as a black line. sceneProgress -> the way through the wheel (steady; a residual drift goes on u…
+
+![AbandonedStarGate ruhig (t=8)](img/AbandonedStarGate_A.jpg) ![AbandonedStarGate ruhig (t=16)](img/AbandonedStarGate_B.jpg) ![AbandonedStarGate audio-heiß (t=21)](img/AbandonedStarGate_C.jpg)
+
+
 ### AbrikosovFluxLatticeVortices
 
 `Scene3D/AbrikosovFluxLatticeVortices.frag` · type=scene3d · geom=points · mood=dark,aggressive · complexity=9
@@ -19438,6 +19357,15 @@ Pieces flying in from nowhere and settling into an object that was not there a m
 Shades a single asteroid chunk with a matte rock face plus a faint cool rim light along its cube-corner edges, keeping silhouettes readable against black space. This fragment stage carries no audio uniforms of its own: vCol (the base rock colour, already audio/position-modulated per vertex) and vCorner (a local box coordinate used purely to detect edges via smoothstep) are the only inputs, so any audio reactivity for…
 
 ![AsteroidBelt ruhig (t=8)](img/AsteroidBelt_A.jpg) ![AsteroidBelt ruhig (t=16)](img/AsteroidBelt_B.jpg) ![AsteroidBelt audio-heiß (t=21)](img/AsteroidBelt_C.jpg)
+
+
+### AsteroidMiningBase
+
+`Scene3D/AsteroidMiningBase.frag` · type=scene3d · geom=mesh · mood=dark,calm,space · complexity=4
+
+ASTEROID MINING BASE: a station built round a captured rock, in the thick of the belt that feeds it. The rock is the station's anchor and its first mine; the wheel round it is where the miners live. Boulders drift by near and far, and the base's floodlights sweep over those that come close. sceneTime -> the camera's slow orbit, the wheel's turning, the belt's drift audioSpectrum -> the lit decks: every section of a h…
+
+![AsteroidMiningBase ruhig (t=8)](img/AsteroidMiningBase_A.jpg) ![AsteroidMiningBase ruhig (t=16)](img/AsteroidMiningBase_B.jpg) ![AsteroidMiningBase audio-heiß (t=21)](img/AsteroidMiningBase_C.jpg)
 
 
 ### AsteroidRubblePileTumble
@@ -19665,6 +19593,15 @@ BOY SURFACE CROSS-CAP IMMERSION: 3D non-orientable immersion of the real project
 CALABI-YAU SIX-DIMENSIONAL MANIFOLD CROSS SECTION: 220x120 heightfield grid of a 3D projection of a 6-dimensional Ricci-flat Calabi-Yau compactification manifold (quintic threefold). Toric folds, complex Kähler metric modulations, glass specular sheen, and string-theory photo texturing. audioAdvance -> navigates complex structure moduli space deformation & rotation audioKick -> flashes singular conifold transition & …
 
 ![CalabiYauSixDimensionalManifoldCrossSection ruhig (t=8)](img/CalabiYauSixDimensionalManifoldCrossSection_A.jpg) ![CalabiYauSixDimensionalManifoldCrossSection ruhig (t=16)](img/CalabiYauSixDimensionalManifoldCrossSection_B.jpg) ![CalabiYauSixDimensionalManifoldCrossSection audio-heiß (t=21)](img/CalabiYauSixDimensionalManifoldCrossSection_C.jpg)
+
+
+### CapitalShipCruise
+
+`Scene3D/CapitalShipCruise.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,dark,space · complexity=7
+
+CAPITAL SHIP CRUISE: one of the great ships passes close overhead, bow to drives, before a glowing nebula. The camera hangs still below its course and looks up and along it: first the bow slides in over the top of the frame, then minutes of belly, holds and lit decks, and last the drives, going away. sceneProgress -> the pass (constant speed; a residual drift goes on under the crossfade) audioSpectrum -> the lit deck…
+
+![CapitalShipCruise ruhig (t=8)](img/CapitalShipCruise_A.jpg) ![CapitalShipCruise ruhig (t=16)](img/CapitalShipCruise_B.jpg) ![CapitalShipCruise audio-heiß (t=21)](img/CapitalShipCruise_C.jpg)
 
 
 ### CarbonNanotubeChiralityArmchairZigzag
@@ -19968,6 +19905,15 @@ Lighting for a voxel landscape projected with a slideshow photo: diffuse-lit cub
 ![CyberVoxelTerraform ruhig (t=8)](img/CyberVoxelTerraform_A.jpg) ![CyberVoxelTerraform ruhig (t=16)](img/CyberVoxelTerraform_B.jpg) ![CyberVoxelTerraform audio-heiß (t=21)](img/CyberVoxelTerraform_C.jpg)
 
 
+### CyborgHiveShip
+
+`Scene3D/CyborgHiveShip.frag` · type=scene3d · geom=mesh · mood=dark,aggressive,space · complexity=9
+
+CYBORG HIVE SHIP: inside the frame of a can hauler, down the shaft between its spine and the stacked cans. A long-haul carrier is a hive of cells: hundreds of cans racked round a bare spine, tended by machines and seldom seen by its crew. The camera drifts down the narrow shaft that the machines use; work lights stand at every frame and one after another swells and sinks as if something walked ahead. sceneProgress ->…
+
+![CyborgHiveShip ruhig (t=8)](img/CyborgHiveShip_A.jpg) ![CyborgHiveShip ruhig (t=16)](img/CyborgHiveShip_B.jpg) ![CyborgHiveShip audio-heiß (t=21)](img/CyborgHiveShip_C.jpg)
+
+
 ### CymaticsPlate
 
 `Scene3D/CymaticsPlate.frag` · type=scene3d · geom=points · mood=calm · complexity=9
@@ -20004,6 +19950,15 @@ Lighting for a hydrothermal-vent ecosystem's particles: colours each one by spec
 ![DeepSeaVentsEcosystem ruhig (t=8)](img/DeepSeaVentsEcosystem_A.jpg) ![DeepSeaVentsEcosystem ruhig (t=16)](img/DeepSeaVentsEcosystem_B.jpg) ![DeepSeaVentsEcosystem audio-heiß (t=21)](img/DeepSeaVentsEcosystem_C.jpg)
 
 
+### DeepSpaceArmada
+
+`Scene3D/DeepSpaceArmada.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=4
+
+DEEP SPACE ARMADA: a merchant convoy under way, dozens of freighters strung out through a dim red nebula. Two kinds of hull in a loose stream, all on one heading, each at its own pace; the nearest pass close enough to read the cans on their frames, the farthest are a few lit windows. None of them is armed: they keep together because the route is long. sceneTime -> the stream (constant speeds) and the camera's slow tu…
+
+![DeepSpaceArmada ruhig (t=8)](img/DeepSpaceArmada_A.jpg) ![DeepSpaceArmada ruhig (t=16)](img/DeepSpaceArmada_B.jpg) ![DeepSpaceArmada audio-heiß (t=21)](img/DeepSpaceArmada_C.jpg)
+
+
 ### DendriticSnowCrystal
 
 `Scene3D/DendriticSnowCrystal.frag` · type=scene3d · geom=indirect · mood=dark,calm,dreamy · complexity=9
@@ -20020,6 +19975,15 @@ Lighting for growing dendritic snow-crystal facets: mixes an icy- white core wit
 DENDRITIC SNOWFLAKE ICE CRYSTAL HABIT: Hexagonal 6-fold dendritic snowflake growth (stellar dendrite / fernlike crystal habit). Non-linear diffusion-limited aggregation, faceted ice prism specular highlights, prismatic refraction, and cryogenic photo texturing. audioAdvance -> navigates supersaturated ice vapor diffusion & branch growth audioKick -> flashes ice crystal facet specular glints & diamond sparkles audioSw…
 
 ![DendriticSnowflakeIceCrystalHabit ruhig (t=8)](img/DendriticSnowflakeIceCrystalHabit_A.jpg) ![DendriticSnowflakeIceCrystalHabit ruhig (t=16)](img/DendriticSnowflakeIceCrystalHabit_B.jpg) ![DendriticSnowflakeIceCrystalHabit audio-heiß (t=21)](img/DendriticSnowflakeIceCrystalHabit_C.jpg)
+
+
+### DerelictMothership
+
+`Scene3D/DerelictMothership.frag` · type=scene3d · geom=mesh · mood=dark,calm,space · complexity=9
+
+DERELICT MOTHERSHIP: an old slower-than-light pusher, dead for centuries, broken in two above a blue world. The two halves have drifted apart and turn, each at its own slow pace; the breach is torn plates, and deep inside a few emergency lamps still burn. Below, a planet goes from day into night. sceneProgress -> the camera's way along the wreck sceneTime -> the halves' tumbling and drift, the planet's turning audioS…
+
+![DerelictMothership ruhig (t=8)](img/DerelictMothership_A.jpg) ![DerelictMothership ruhig (t=16)](img/DerelictMothership_B.jpg) ![DerelictMothership audio-heiß (t=21)](img/DerelictMothership_C.jpg)
 
 
 ### Detonation
@@ -20501,6 +20465,15 @@ GEOM="MESH" STATION FAMILY: civilian/trade hubs (cargo docks, merchanter outpost
 ![HubStation ruhig (t=8)](img/HubStation_A.jpg) ![HubStation ruhig (t=16)](img/HubStation_B.jpg) ![HubStation audio-heiß (t=21)](img/HubStation_C.jpg)
 
 
+### HullFlight
+
+`Scene3D/HullFlight.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=10
+
+HULL FLIGHT: low over the back of a star freighter, from the drives to the bow or the other way. Plates, hatches, lit windows and the works on a kilometre of hull pass a few metres below; the crew ring turns ahead and the camera climbs over it. The path follows the heights measured under it for each ship (h0P .. h4P: a smooth blend of five, never below the hull) and the ring's own. sceneProgress -> the way along the …
+
+![HullFlight ruhig (t=8)](img/HullFlight_A.jpg) ![HullFlight ruhig (t=16)](img/HullFlight_B.jpg) ![HullFlight audio-heiß (t=21)](img/HullFlight_C.jpg)
+
+
 ### HyperbolicHelicoidCatenaMinimalSheet
 
 `Scene3D/HyperbolicHelicoidCatenaMinimalSheet.frag` · type=scene3d · geom=grid · mood=calm,dreamy,bright · complexity=5
@@ -20537,6 +20510,15 @@ GEOM="MESH" STATION FAMILY: mining/refinery/salvage hulls (asteroid refineries, 
 ![IndustrialStation ruhig (t=8)](img/IndustrialStation_A.jpg) ![IndustrialStation ruhig (t=16)](img/IndustrialStation_B.jpg) ![IndustrialStation audio-heiß (t=21)](img/IndustrialStation_C.jpg)
 
 
+### InterstellarGenerationShip
+
+`Scene3D/InterstellarGenerationShip.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,dark,space · complexity=9
+
+INTERSTELLAR GENERATION SHIP: a colony ship turns slowly before the star it has reached at last. Bundles of drums, each a town with its lit decks, caged in a frame half a kilometre across; the whole ship turns. The new sun stands behind it, so the drums pass from silhouette into light and out again. sceneTime -> the turning and the camera's slow way along the ship audioSpectrum -> the lit decks: every section of a hu…
+
+![InterstellarGenerationShip ruhig (t=8)](img/InterstellarGenerationShip_A.jpg) ![InterstellarGenerationShip ruhig (t=16)](img/InterstellarGenerationShip_B.jpg) ![InterstellarGenerationShip audio-heiß (t=21)](img/InterstellarGenerationShip_C.jpg)
+
+
 ### InterstellarMHDShockFront
 
 `Scene3D/InterstellarMHDShockFront.frag` · type=scene3d · geom=grid · mood=calm,bright,space · complexity=3
@@ -20571,6 +20553,15 @@ Additive point-sprite shader for a bloom of bioluminescent jellyfish, rendering 
 Shades the abyssal medusae bells and tentacle curtains generated by JellyfishBioluminescenceAbyss.comp: translucent cyan-to-violet bell material blended toward a warm pulse colour wherever bioluminescence fires along a tentacle. Per-vertex vTentacle (0..1 across a strand) and vBioGlow (pulse strength), both baked by the compute generator, mix the bell and pulse colours and scale overall brightness. Colour is tinted t…
 
 ![JellyfishBioluminescenceAbyss ruhig (t=8)](img/JellyfishBioluminescenceAbyss_A.jpg) ![JellyfishBioluminescenceAbyss ruhig (t=16)](img/JellyfishBioluminescenceAbyss_B.jpg) ![JellyfishBioluminescenceAbyss audio-heiß (t=21)](img/JellyfishBioluminescenceAbyss_C.jpg)
+
+
+### JumpArrival
+
+`Scene3D/JumpArrival.frag` · type=scene3d · geom=mesh · mood=dark,energetic,space · complexity=5
+
+JUMP ARRIVAL: a freighter falls out of the jump and sheds its speed in three dumps. An empty sky; then the ship is there, drawn out along its course and snapping to its own length. It still runs close to light: the stars crowd together ahead of the bow, blue, and are thin and red astern. Three times the vanes load and throw speed away -- a wave of light runs down the hull and out into the dark -- and each time the st…
+
+![JumpArrival ruhig (t=8)](img/JumpArrival_A.jpg) ![JumpArrival ruhig (t=16)](img/JumpArrival_B.jpg) ![JumpArrival audio-heiß (t=21)](img/JumpArrival_C.jpg)
 
 
 ### KaleidocycleFold
@@ -21070,6 +21061,15 @@ Shades one tile of a mosaic wall built from photo tiles that flip between front 
 ![MosaicWave ruhig (t=8)](img/MosaicWave_A.jpg) ![MosaicWave ruhig (t=16)](img/MosaicWave_B.jpg) ![MosaicWave audio-heiß (t=21)](img/MosaicWave_C.jpg)
 
 
+### MothballedStation
+
+`Scene3D/MothballedStation.frag` · type=scene3d · geom=mesh · mood=dark,dreamy,space · complexity=3
+
+MOTHBALLED STATION: a small trader finds a station shut down for decades, and wakes it. Nothing is lit but one beacon. The ship comes in with its searchlight on the rim, puts in at the dock -- and there the first windows light; from that berth the light runs round the wheel both ways, section by section, until the whole station is awake and begins to turn again. sceneProgress -> the whole story: approach, docking, th…
+
+![MothballedStation ruhig (t=8)](img/MothballedStation_A.jpg) ![MothballedStation ruhig (t=16)](img/MothballedStation_B.jpg) ![MothballedStation audio-heiß (t=21)](img/MothballedStation_C.jpg)
+
+
 ### MyceliumNeuralPulse
 
 `Scene3D/MyceliumNeuralPulse.frag` · type=scene3d · geom=indirect · mood=dark · complexity=10
@@ -21086,6 +21086,15 @@ MYCELIUM NEURAL PULSE: an underground hyphae network - teal resting threads thro
 Renders one particle of the gas-nebula point cloud as a soft, wide additive glow sprite. This shader reads no audio uniforms itself; every audio mapping lives in the paired NebulaCloud.vert and arrives baked into vCol / the point size. Audio Reactivity (all applied in NebulaCloud.vert): audioChromaHue -> hue of both nebula colour families audioSwell -> overall glow of the gas audioLevel -> overall glow of the gas aud…
 
 ![NebulaCloud ruhig (t=8)](img/NebulaCloud_A.jpg) ![NebulaCloud ruhig (t=16)](img/NebulaCloud_B.jpg) ![NebulaCloud audio-heiß (t=21)](img/NebulaCloud_C.jpg)
+
+
+### NebulaShipyard
+
+`Scene3D/NebulaShipyard.frag` · type=scene3d · geom=mesh · mood=bright,energetic,space · complexity=9
+
+NEBULA SHIPYARD: a drift through the cradle of an orbital yard, along the freighter being built in it. A kilometre of lattice, cranes on their rails, a hull plated aft and still bare ribs forward; behind the girders the bright gas the yard lives on. Along the open ribs welders are at work: small hard lights that swell and die away. sceneProgress -> the way through the yard (steady; a residual drift goes on under the …
+
+![NebulaShipyard ruhig (t=8)](img/NebulaShipyard_A.jpg) ![NebulaShipyard ruhig (t=16)](img/NebulaShipyard_B.jpg) ![NebulaShipyard audio-heiß (t=21)](img/NebulaShipyard_C.jpg)
 
 
 ### NeonHighwayDrive
@@ -21203,6 +21212,15 @@ Fragment stage for OrbitalDebrisField: metal plates with a glint, the station hu
 Renders one particle of the endless atmospheric-re-entry loop (stars, plasma streaks, clouds, city lights, sonic-boom ring) as a soft additive glow sprite. Reads no audio uniforms directly. Which of the five layers a particle belongs to, its motion, and its colour are all decided in the paired OrbitalDrop.vert, which reacts to audioAdvance (falls the camera through the loop and drifts the frustum-spread star field), …
 
 ![OrbitalDrop ruhig (t=8)](img/OrbitalDrop_A.jpg) ![OrbitalDrop ruhig (t=16)](img/OrbitalDrop_B.jpg) ![OrbitalDrop audio-heiß (t=21)](img/OrbitalDrop_C.jpg)
+
+
+### OrbitalRingStation
+
+`Scene3D/OrbitalRingStation.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=4
+
+ORBITAL RING STATION: a great wheel turning above a ringed giant. The station's day is the giant's light: banded cloud below, the rings standing over the horizon, and the wheel with its ships at the rim going slowly round. sceneTime -> the wheel's turning, the camera's slow orbit audioSpectrum -> the lit decks: every section of a hull follows one band (light only) audioSwell -> windows and the giant's light (light on…
+
+![OrbitalRingStation ruhig (t=8)](img/OrbitalRingStation_A.jpg) ![OrbitalRingStation ruhig (t=16)](img/OrbitalRingStation_B.jpg) ![OrbitalRingStation audio-heiß (t=21)](img/OrbitalRingStation_C.jpg)
 
 
 ### OrbitalShells
@@ -21809,6 +21827,15 @@ GEOM="MESH" SHOWCASE: a real loaded 3D model (config attribute model=, see Sourc
 ![Spaceship ruhig (t=8)](img/Spaceship_A.jpg) ![Spaceship ruhig (t=16)](img/Spaceship_B.jpg) ![Spaceship audio-heiß (t=21)](img/Spaceship_C.jpg)
 
 
+### SpaceStationPromenade
+
+`Scene3D/SpaceStationPromenade.frag` · type=scene3d · geom=mesh · mood=bright,calm,space · complexity=9
+
+SPACE STATION PROMENADE: a stroll along the street where a star station lives. Three storeys of rooms and shops on both sides, galleries with green hanging from them, a strip of trees down the middle, bridges across -- and all of it curving up ahead and behind, for the street runs round the inside of a turning wheel. By mainday the panels in the ceiling are bright; by alterday they are down and the signs and windows …
+
+![SpaceStationPromenade ruhig (t=8)](img/SpaceStationPromenade_A.jpg) ![SpaceStationPromenade ruhig (t=16)](img/SpaceStationPromenade_B.jpg) ![SpaceStationPromenade audio-heiß (t=21)](img/SpaceStationPromenade_C.jpg)
+
+
 ### SpectralOrb
 
 `Scene3D/SpectralOrb.frag` · type=scene3d · geom=grid · mood=calm,dreamy,bright · complexity=7
@@ -21917,6 +21944,24 @@ Renders a 12-fold-mirrored cathedral rose window as a Voronoi mosaic of stained-
 Fragment stage for StarlingMurmuration: bird silhouettes over a dusk sky. An indirect scene has no background shell, so the generator emits one huge sky quad (vKind = 1) that is painted here as a dusk gradient sampled from the slideshow image; every other fragment is a bird, shaded as a silhouette that catches the sky at the flock's fringe. Audio Reactivity: audioKick brightens the wing edges for a beat; audioSwell w…
 
 ![StarlingMurmuration ruhig (t=8)](img/StarlingMurmuration_A.jpg) ![StarlingMurmuration ruhig (t=16)](img/StarlingMurmuration_B.jpg) ![StarlingMurmuration audio-heiß (t=21)](img/StarlingMurmuration_C.jpg)
+
+
+### StarshipPlanetaryOrbit
+
+`Scene3D/StarshipPlanetaryOrbit.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=7
+
+STARSHIP PLANETARY ORBIT: a ship in low orbit, flying round from the night side into the sunrise. The world fills the lower half of the sky. First it is dark, with the towns lit; then the limb takes fire, the sun comes up behind the bow, and daylight runs back along the hull. sceneProgress -> the way round to the day side audioSpectrum -> the lit decks: every section of a hull follows one band (light only) audioSwell…
+
+![StarshipPlanetaryOrbit ruhig (t=8)](img/StarshipPlanetaryOrbit_A.jpg) ![StarshipPlanetaryOrbit ruhig (t=16)](img/StarshipPlanetaryOrbit_B.jpg) ![StarshipPlanetaryOrbit audio-heiß (t=21)](img/StarshipPlanetaryOrbit_C.jpg)
+
+
+### StationDock
+
+`Scene3D/StationDock.frag` · type=scene3d · geom=mesh · mood=calm,bright,space · complexity=9
+
+STATION DOCK: a glide along the dock inside a star station's wheel, where the ships are worked. The wheel turns for weight, so the floor is the inside of its rim: before and behind it climbs until the ceiling hides it. Down one side stand the berths -- the great round seals, their numbers, the ribbed ramps, the towers with the lines that feed a ship, the boards with her name; down the other the bars, chandlers and lo…
+
+![StationDock ruhig (t=8)](img/StationDock_A.jpg) ![StationDock ruhig (t=16)](img/StationDock_B.jpg) ![StationDock audio-heiß (t=21)](img/StationDock_C.jpg)
 
 
 ### StellarNurseryCollapse

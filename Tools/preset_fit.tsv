@@ -1,6 +1,6 @@
 name	ambient	space	club	noir	psychedelic	galerie	interest	electronic	psytrance	cinematic	downtempo
 AbacusBeadCount	3	0	3	4	1	3	4	4	1	3	3
-AbandonedStarGate	5	8	2	7	1	3	4	1	0	4	1
+AbandonedStarGate	5	9	2	7	2	5	7	2	1	6	2
 AbrikosovFluxLatticeVortices	4	5	4	5	3	3	4	6	4	1	3
 AbyssalLuminescence	7	6	4	6	5	6	6	4	5	5	6
 AccretionDiskRelativistic	6	9	5	7	4	6	8	5	4	6	4
@@ -23,7 +23,7 @@ ApollonianSpherePackingDive	3	5	6	6	9	3	8	5	8	3	3
 ApollonianSpherePackingGasket	4	4	6	3	9	5	8	4	7	3	3
 Assembly	4	3	3	6	2	5	5	3	1	3	1
 AsteroidBelt	5	8	3	5	1	4	5	2	1	5	2
-AsteroidMiningBase	3	8	1	6	1	3	5	1	0	5	1
+AsteroidMiningBase	5	10	2	5	1	5	8	2	0	7	2
 AsteroidRubblePileTumble	5	8	2	6	1	4	5	1	0	4	1
 AtmosphericEntry	5	9	5	5	1	5	8	2	1	6	1
 AtmosphericGravityWaveUndularBore	6	5	3	3	3	5	4	5	3	3	5
@@ -93,7 +93,7 @@ CalabiYauSixDimensionalManifoldCrossSection	7	6	3	5	6	7	8	3	5	4	5
 CalligraphyBrushStrokes	5	0	1	3	1	6	4	0	0	5	3
 CameraObscuraRoom	5	1	2	5	3	6	4	1	1	4	3
 CapillaryFlight	4	3	4	4	4	3	4	2	3	2	3
-CapitalShipCruise	4	8	4	3	1	4	6	2	0	6	2
+CapitalShipCruise	5	10	3	4	1	5	8	2	0	8	3
 CarbonNanotubeChiralityArmchairZigzag	5	4	3	5	3	4	4	6	4	2	3
 CasimirCavityVacuumFluctuations	4	1	5	1	5	4	4	5	4	2	4
 CatatumboRelightningTower	2	2	8	5	5	2	6	7	5	3	2
@@ -169,7 +169,7 @@ CyberpunkWireframeTerrainFlyover	2	3	8	4	5	2	7	9	6	2	5
 CyberRibbonHighway	2	3	8	5	5	2	7	8	7	1	2
 CyberspaceDNAHelix	4	4	5	5	3	4	5	6	4	2	4
 CyberVoxelTerraform	2	3	7	5	5	2	6	7	5	1	2
-CyborgHiveShip	3	5	5	6	2	2	4	3	1	3	1
+CyborgHiveShip	3	6	5	5	2	3	5	4	2	4	2
 CymaticsPlate	6	5	3	6	3	5	5	5	3	3	4
 DandelionClock	5	0	1	3	1	5	3	0	0	5	4
 DarkAmbientTunnel	7	4	3	2	5	5	5	4	5	3	5
@@ -177,11 +177,11 @@ DarkMatterWeb	6	8	3	6	4	5	6	5	4	3	4
 DarkNebulaBokGlobules	5	5	2	5	3	4	4	1	1	4	4
 DeepSeaHydrothermalChimneyPillar	5	4	3	5	2	4	5	3	2	3	3
 DeepSeaVentsEcosystem	5	5	3	5	3	3	4	4	3	2	3
-DeepSpaceArmada	4	7	5	3	1	3	5	2	1	5	2
+DeepSpaceArmada	5	10	3	4	1	5	8	2	0	7	3
 DendriticSnowCrystal	6	5	2	6	3	5	5	3	3	4	5
 DendriticSnowflakeIceCrystalHabit	6	4	2	3	4	6	5	2	2	4	4
 DepthPortalRecursion	5	4	5	5	8	5	7	6	7	3	5
-DerelictMothership	4	8	1	7	1	4	6	1	0	5	2
+DerelictMothership	6	9	1	7	1	5	8	1	0	8	2
 Detonation	3	3	6	5	2	3	5	4	2	2	2
 DiamondFireMacro	4	2	6	4	7	6	6	5	6	3	5
 DiatomSilicaMicrofrustule	5	3	5	3	5	5	6	6	5	3	5
@@ -321,6 +321,7 @@ HopfTorusCliffordKlein	4	3	6	5	5	4	6	6	6	3	5
 HotAirBalloonDawn	5	0	1	3	1	5	3	0	0	6	3
 HourglassSandFall	3	0	1	4	1	4	3	0	0	4	2
 HubStation	4	8	2	6	1	4	4	2	0	4	2
+HullFlight	5	10	4	4	1	5	8	3	1	8	3
 HurricaneEyeWall	4	2	3	4	2	4	3	0	1	4	2
 HyperbolicEscherCircleLimit	5	3	4	3	7	6	5	4	6	3	5
 HyperbolicEscherFish	6	3	3	5	7	7	6	3	6	4	6
@@ -351,7 +352,7 @@ InfinityMirrorRoom	6	3	3	4	5	6	5	4	4	4	5
 InkTank	7	1	1	3	3	7	7	0	1	6	5
 InkWater	8	3	2	5	3	7	6	3	3	5	7
 InsideSystem	3	4	9	3	9	3	9	8	9	1	4
-InterstellarGenerationShip	4	7	3	6	1	3	4	4	1	4	2
+InterstellarGenerationShip	6	10	2	5	1	5	8	2	0	7	3
 InterstellarMediumDust	6	8	1	7	1	3	3	1	0	4	2
 InterstellarMHDShockFront	6	7	3	4	4	4	5	3	3	4	5
 InterstellarNebulaWarpCruise	5	5	4	4	5	4	4	1	2	3	3
@@ -364,6 +365,7 @@ JosephsonVortexFluxonLattice	2	1	6	1	5	2	4	6	4	1	2
 JosephsonVortexLattice	3	1	7	2	8	4	6	7	7	2	5
 JukeboxBubbleTubes	2	0	2	2	2	4	3	2	2	2	2
 JuliaAudioMorph	6	4	3	4	6	6	6	4	5	3	5
+JumpArrival	4	10	4	5	2	5	8	3	2	8	2
 JupiterJunoSwirls	7	8	4	3	7	8	8	1	3	7	5
 KaleidocycleFold	4	1	2	3	3	5	4	2	1	3	3
 KaleidoDome	6	4	4	3	7	5	6	6	6	3	5
@@ -420,6 +422,7 @@ LiquidMercuryFerrofluidChamber	6	2	4	4	4	6	6	3	3	4	5
 LiquidMetal	2	2	2	2	2	3	3	2	2	2	2
 LissajousOrbits	6	7	3	6	3	4	4	4	3	3	4
 LogarithmicSpiralChamberZoom	5	3	5	3	8	5	6	6	8	1	3
+LongScan	6	9	4	5	1	6	7	6	2	4	4
 LorenzAttractorHyperLoom	3	1	6	1	7	3	5	4	5	2	4
 LorenzAttractorTurbulence	3	3	8	4	7	3	7	7	6	2	4
 LuciferinBioluminescentWavefront	4	2	5	3	5	4	5	5	4	2	4
@@ -494,6 +497,7 @@ MonarchRoostTree	5	0	1	3	2	5	4	0	0	4	3
 MonolithField	4	5	6	7	3	4	6	8	4	3	5
 MoodWeatherValley	6	1	1	5	1	5	4	0	0	5	3
 MosaicWave	4	1	7	2	5	4	6	6	5	2	4
+MothballedStation	6	9	1	7	1	5	7	1	0	7	2
 MultiverseBubbles	6	6	2	4	3	5	5	1	1	4	4
 MuonTomographyPyramid	4	4	2	7	2	4	4	4	1	3	3
 MuqarnasDome	6	2	5	3	8	9	8	4	6	7	5
@@ -503,7 +507,7 @@ MusicBoxCylinder	4	0	2	3	1	4	3	3	0	3	3
 MyceliumNeuralPulse	5	5	2	6	3	3	3	4	3	2	3
 NebulaCliffs	7	9	1	5	3	6	7	1	1	6	3
 NebulaCloud	5	6	2	5	2	3	3	3	1	4	3
-NebulaShipyard	3	7	5	4	2	3	5	4	2	3	2
+NebulaShipyard	5	10	3	4	1	5	7	3	0	7	3
 NeonCyberVoxelFlight	1	2	9	3	6	1	7	9	7	1	3
 NeonFluidDynamics	4	1	5	1	8	5	6	3	4	3	6
 NeonHighwayDrive	2	3	7	5	4	2	5	5	5	2	3
@@ -538,7 +542,7 @@ OpticalDispersionCausticVault	3	1	4	3	5	3	4	2	3	2	3
 OpticalLatticeAtoms	4	4	5	4	4	3	4	7	4	2	3
 OrbitalDebrisField	4	7	3	6	2	3	5	3	1	3	2
 OrbitalDrop	5	5	4	5	3	4	5	3	3	2	3
-OrbitalRingStation	6	9	2	4	1	6	7	2	0	5	2
+OrbitalRingStation	6	10	2	4	1	6	8	2	0	6	3
 OrbitalShells	6	7	4	5	5	5	6	4	3	4	4
 OrbitalSunrise	8	9	1	5	1	6	6	0	0	8	3
 OrganicFlow	6	2	5	3	7	6	6	3	6	4	6
@@ -726,7 +730,7 @@ SonoluminescenceBubble	4	3	7	3	7	4	6	6	7	3	5
 SpaceElevator	3	5	6	4	4	3	5	6	4	2	3
 SpaceElevatorTransit	5	8	2	6	1	4	4	3	1	4	3
 Spaceship	5	9	3	6	1	5	6	1	0	5	2
-SpaceStationPromenade	4	6	5	3	4	4	5	4	4	3	4
+SpaceStationPromenade	4	8	4	6	3	5	7	4	2	5	6
 SpectralOrb	5	3	5	3	5	5	6	3	2	3	5
 SpectralTorus	6	4	4	4	5	6	6	4	3	3	5
 SpectroCanyon	4	4	3	6	2	4	4	5	4	3	4
@@ -759,7 +763,8 @@ StargateWormhole	3	6	9	4	7	3	8	8	8	1	3
 StarlingMurmuration	7	1	2	4	2	7	6	0	0	6	4
 StarryNightFlow	5	3	5	3	8	8	7	2	6	7	6
 StarShattering	3	6	4	5	2	3	4	4	2	4	2
-StarshipPlanetaryOrbit	6	10	2	4	1	6	8	1	0	6	3
+StarshipPlanetaryOrbit	7	10	2	4	1	6	8	1	0	7	3
+StationDock	4	9	4	5	1	5	8	4	0	7	4
 StellarEngine	4	7	5	4	3	3	5	3	2	4	3
 StellarNursery	7	9	1	4	3	7	7	0	0	7	3
 StellarNurseryCollapse	7	9	2	6	3	5	7	4	3	5	4

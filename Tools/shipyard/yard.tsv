@@ -79,3 +79,9 @@ ShuttleMudlark	lander	23	umber	Mudlark	SH-08	Dunmore	0.5	1.3
 ShuttleKittiwake	lander	37	bone	Kittiwake	SH-34	Far Tessaly	0.5	1.3
 ShuttleGannet	lander	46	slate	Gannet	SH-17	Oriel Gate	0.5	1.3
 ShuttlePetrel	lander	58	olive	Petrel	SH-40	Halloran	0.5	1.3
+BeltHoldfast	rock_field	51	umber	Holdfast Belt			0.5	1.4
+DockHalloran	dock_hall	12	slate	Halloran			0.55	1.0
+DockCinderRow	dock_hall	29	umber	Cinder Row			0.5	1.6
+PromenadeOrielGate	promenade	13	white	Oriel Gate			0.6	0.8
+PromenadeFarTessaly	promenade	31	sand	Far Tessaly			0.55	1.1
+BeltCinder	rock_field	64	slate	Cinder Belt			0.5	1.2

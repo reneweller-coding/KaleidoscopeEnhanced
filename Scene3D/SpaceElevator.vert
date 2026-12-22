@@ -169,7 +169,7 @@ void main()
     vec3 world = vec3( centre.xy, cz ) + rot_mat * local_pos;
 
     // Wrap around for an endless ascent. THE ROOT CAUSE of every black/clumped
-    // rendering of this scene (and AsteroidMiningBase's magenta-test black):
+    // rendering of this scene (and the old 2D AsteroidMiningBase's magenta-test black):
     // the projection below hands projM `-vp.z`, so only world.z > 0 is IN
     // FRONT of the camera -- but the wrap/cull formula inherited from
     // TachyonCommRelay kept world.z in [-180, 2], i.e. everything except a

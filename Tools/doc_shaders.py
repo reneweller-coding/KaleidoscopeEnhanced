@@ -28,7 +28,7 @@ Only comments are added or turned into doc comments; the GLSL is unchanged.
 Idempotent.  gen.py and make_chainpass.py run annotate() on what they build.
 
   python Tools/doc_shaders.py            # every shader under Scene2D, Scene3D, FX, Transitions, Engine
-  python Tools/doc_shaders.py --check    # only count what would change
+  python Tools/doc_shaders.py --check    # only count what would change; exit code 1 if anything would
 """
 import argparse, io, os, re, sys
 
@@ -569,7 +569,8 @@ def main():
             if not a.check:
                 open(p, "wb").write(new.encode("utf-8"))
     print("%s %d shader file(s)" % ("would change" if a.check else "changed", changed))
+    return 1 if a.check and changed else 0      # the CI's step reads the exit code (until 22.12.2026 it was always 0)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

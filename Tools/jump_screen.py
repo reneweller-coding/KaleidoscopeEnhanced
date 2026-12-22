@@ -46,7 +46,7 @@ to frame is invisible to both rules above -- normalised, an empty frame is all n
 Tiles (the last column): the frames in which one tile of the frame (8 x 6 of them) is unlike both its neighbours in
 time by more than TILE_FLICK levels while the whole frame is not -- a small thing that blinks, pops in for a frame or
 changes colour from frame to frame.  The measures above take the whole frame; a dot of a hundredth of it that
-flickers moves none of them (Vortex' dots changed colour frame by frame, NebulaShipyard's welding light came and
+flickers moves none of them (Vortex' dots changed colour frame by frame, the old NebulaShipyard's welding light came and
 went: found by this column on 03.12.2026).  A tile counts only if it blinks in place: where one of its eight
 neighbours blinks in the frame before or after, a bright thing is passing through, and that is motion.  Things that
 fly more than a tile a frame still count (HyperlaneJunction's debris is on screen for a frame or two each): read

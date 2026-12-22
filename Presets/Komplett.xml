@@ -372,13 +372,21 @@
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader file="..\Scene2D\DeepSpaceArmada.frag" type="normal" mood="calm,dark,space" probability="0.45" complexity="6" gpuMs="0.46">
-    <rig preset="flat"/>
-    <float name="fleetP" minValue="0.7" maxValue="1.5"></float>
-    <float name="glowP" minValue="0.6" maxValue="1.8"></float>
-    <float name="nebulaP" minValue="0.5" maxValue="1.5"></float>
-    <expr name="hueP" formula="chromaHue + seed3*6.28"/>
-    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  <TextureShader file="..\Scene3D\DeepSpaceArmada.frag" type="scene3d" geom="mesh" model="..\Models\ConvoyTramp.glb" model2="..\Models\ConvoyCarter.glb" instances="48" mood="calm,dark,space" probability="0.4" complexity="4" gpuMs="0.84">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="0.1" maxValue="0.6"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\DeepSpaceArmada.frag" type="scene3d" geom="mesh" model="..\Models\ConvoyBrewer.glb" model2="..\Models\ConvoyPilgrim.glb" instances="48" mood="calm,dark,space" probability="0.4" complexity="4" gpuMs="0.84">
+    <float name="sizeP" minValue="1.25" maxValue="1.25"></float>
+    <float name="tintP" minValue="3.65" maxValue="4.15"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\DeepSpaceArmada.frag" type="scene3d" geom="mesh" model="..\Models\ConvoyDrover.glb" model2="..\Models\ConvoyCooper.glb" instances="48" mood="calm,dark,space" probability="0.4" complexity="4" gpuMs="0.84">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="4.95" maxValue="5.45"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\DeepSpaceArmada.frag" type="scene3d" geom="mesh" model="..\Models\ConvoyPedlar.glb" model2="..\Models\ConvoySettler.glb" instances="48" mood="calm,dark,space" probability="0.4" complexity="4" gpuMs="0.84">
+    <float name="sizeP" minValue="0.85" maxValue="0.85"></float>
+    <float name="tintP" minValue="2.45" maxValue="2.95"></float>
   </TextureShader>
   <TextureShader file="..\Scene2D\WormholeTransit.frag" type="normal" mood="psychedelic,bright,space" probability="0.45" complexity="7" gpuMs="0.55">
     <rig preset="flat"/>
@@ -882,35 +890,77 @@
     <expr name="hueP" formula="chromaHue + seed3*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader file="..\Scene2D\DerelictMothership.frag" type="normal" mood="dark,calm,space" probability="0.45" complexity="1" gpuMs="0.39">
-    <rig preset="flat"/>
-    <float name="hullP" minValue="0.98" maxValue="1.5"></float>
-    <float name="glowP" minValue="0.6" maxValue="1.38"></float>
-    <float name="debrisP" minValue="0.5" maxValue="1.5"></float>
-    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
-    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  <TextureShader file="..\Scene3D\DerelictMothership.frag" type="scene3d" geom="mesh" model="..\Models\PusherAnselmo.glb" mood="dark,calm,space" probability="0.4" complexity="9" gpuMs="0.52">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="breakP" minValue="0.05" maxValue="0.05"></float>
   </TextureShader>
-  <TextureShader file="..\Scene2D\AsteroidMiningBase.frag" type="normal" mood="dark,calm,space" probability="0.45" complexity="5" gpuMs="0.87">
-    <rig preset="flat"/>
-    <float name="dustP" minValue="0.5" maxValue="1.5"></float>
-    <float name="laserP" minValue="0.6" maxValue="1.8"></float>
-    <expr name="hueP" formula="chromaHue + seed2*6.28"/>
-    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  <TextureShader file="..\Scene3D\DerelictMothership.frag" type="scene3d" geom="mesh" model="..\Models\PusherWideMercy.glb" mood="dark,calm,space" probability="0.4" complexity="9" gpuMs="0.52">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="breakP" minValue="-0.12" maxValue="-0.12"></float>
   </TextureShader>
-  <TextureShader file="..\Scene2D\InterstellarGenerationShip.frag" type="normal" mood="dark,calm,space" probability="0.45" complexity="10" gpuMs="0.35">
-    <rig preset="flat"/>
-    <float name="hullP" minValue="0.7" maxValue="1.5"></float>
-    <float name="glowP" minValue="0.6" maxValue="1.8"></float>
-    <expr name="hueP" formula="chromaHue + seed3*6.28"/>
-    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  <TextureShader file="..\Scene3D\DerelictMothership.frag" type="scene3d" geom="mesh" model="..\Models\OreCarrierGravelRun.glb" mood="dark,calm,space" probability="0.4" complexity="9" gpuMs="0.52">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="breakP" minValue="-0.05" maxValue="-0.05"></float>
   </TextureShader>
-  <TextureShader file="..\Scene2D\NebulaShipyard.frag" type="normal" mood="bright,aggressive,space" probability="0.45" complexity="8" gpuMs="0.38">
-    <rig preset="flat"/>
-    <float name="yardP" minValue="0.7" maxValue="1.5"></float>
-    <float name="sparkP" minValue="0.6" maxValue="1.8"></float>
-    <float name="nebP" minValue="0.5" maxValue="1.5"></float>
-    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
-    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  <TextureShader file="..\Scene3D\DerelictMothership.frag" type="scene3d" geom="mesh" model="..\Models\CarrierVantage.glb" mood="dark,calm,space" probability="0.4" complexity="9" gpuMs="0.52">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="breakP" minValue="0.1" maxValue="0.1"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\AsteroidMiningBase.frag" type="scene3d" geom="mesh" model="..\Models\RockHoldfast.glb" model2="..\Models\BeltHoldfast.glb" mood="dark,calm,space" probability="0.4" complexity="4" gpuMs="0.49">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="spinP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="0.3" maxValue="0.8"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\AsteroidMiningBase.frag" type="scene3d" geom="mesh" model="..\Models\RockPebbleKeep.glb" model2="..\Models\BeltCinder.glb" mood="dark,calm,space" probability="0.4" complexity="4" gpuMs="0.49">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="spinP" minValue="-1" maxValue="-1"></float>
+    <float name="tintP" minValue="3.25" maxValue="3.75"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\AsteroidMiningBase.frag" type="scene3d" geom="mesh" model="..\Models\RockHoldfast.glb" model2="..\Models\BeltCinder.glb" mood="dark,calm,space" probability="0.4" complexity="4" gpuMs="0.49">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="spinP" minValue="-0.8" maxValue="-0.8"></float>
+    <float name="tintP" minValue="-0.15" maxValue="0.35"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\AsteroidMiningBase.frag" type="scene3d" geom="mesh" model="..\Models\RockPebbleKeep.glb" model2="..\Models\BeltHoldfast.glb" mood="dark,calm,space" probability="0.4" complexity="4" gpuMs="0.49">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="spinP" minValue="0.9" maxValue="0.9"></float>
+    <float name="tintP" minValue="1.95" maxValue="2.45"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\InterstellarGenerationShip.frag" type="scene3d" geom="mesh" model="..\Models\ColonyShipFallowField.glb" mood="calm,dreamy,dark,space" probability="0.4" complexity="9" gpuMs="0.47">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="0.35" maxValue="0.65"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\InterstellarGenerationShip.frag" type="scene3d" geom="mesh" model="..\Models\ColonyShipNewCandle.glb" mood="calm,dreamy,dark,space" probability="0.4" complexity="9" gpuMs="0.47">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="3.45" maxValue="3.75"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\InterstellarGenerationShip.frag" type="scene3d" geom="mesh" model="..\Models\ColonyShipThousandDoors.glb" mood="calm,dreamy,dark,space" probability="0.4" complexity="9" gpuMs="0.47">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="0" maxValue="0.3"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\InterstellarGenerationShip.frag" type="scene3d" geom="mesh" model="..\Models\ColonyShipFallowField.glb" mood="calm,dreamy,dark,space" probability="0.4" complexity="9" gpuMs="0.47">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="4.05" maxValue="4.35"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\NebulaShipyard.frag" type="scene3d" geom="mesh" model="..\Models\ShipyardNumberFour.glb" mood="bright,energetic,space" probability="0.4" complexity="9" gpuMs="0.54">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="0.25" maxValue="0.75"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\NebulaShipyard.frag" type="scene3d" geom="mesh" model="..\Models\ShipyardCorrinsBerth.glb" mood="bright,energetic,space" probability="0.4" complexity="9" gpuMs="0.54">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="4.05" maxValue="4.55"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\NebulaShipyard.frag" type="scene3d" geom="mesh" model="..\Models\ShipyardNumberFour.glb" mood="bright,energetic,space" probability="0.4" complexity="9" gpuMs="0.54">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="3.15" maxValue="3.65"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\NebulaShipyard.frag" type="scene3d" geom="mesh" model="..\Models\ShipyardCorrinsBerth.glb" mood="bright,energetic,space" probability="0.4" complexity="9" gpuMs="0.54">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="5.15" maxValue="5.65"></float>
   </TextureShader>
   <TextureShader file="..\Scene3D\TachyonCommRelay.frag" type="scene3d" geom="cubes" mood="bright,psychedelic,space" probability="0.45" complexity="7" gpuMs="0.45">
     <rig preset="procedural"/>
@@ -1024,18 +1074,80 @@
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader file="..\Scene2D\SpaceStationPromenade.frag" type="normal" mood="bright,calm,space" probability="0.45" complexity="8" gpuMs="0.43">
-    <rig preset="flat"/>
-    <float name="archP" minValue="0.5" maxValue="1.5"></float>
-    <float name="glowP" minValue="0.5" maxValue="2.0"></float>
+  <TextureShader file="..\Scene3D\SpaceStationPromenade.frag" type="scene3d" geom="mesh" model="..\Models\PromenadeOrielGate.glb" mood="bright,calm,space" probability="0.4" complexity="9" gpuMs="0.53">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="dirP" minValue="1" maxValue="1"></float>
+    <float name="nightP" minValue="0" maxValue="0"></float>
+    <float name="hazeP" minValue="0.15" maxValue="0.5"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader file="..\Scene2D\CyborgHiveShip.frag" type="normal" mood="dark,aggressive,space" probability="0.45" complexity="10" gpuMs="0.42">
-    <rig preset="flat"/>
-    <float name="techP" minValue="0.5" maxValue="1.5"></float>
-    <float name="glowP" minValue="0.5" maxValue="2.0"></float>
+  <TextureShader file="..\Scene3D\SpaceStationPromenade.frag" type="scene3d" geom="mesh" model="..\Models\PromenadeOrielGate.glb" mood="dark,dreamy,space" probability="0.4" complexity="9" gpuMs="0.53">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="dirP" minValue="1" maxValue="1"></float>
+    <float name="nightP" minValue="1" maxValue="1"></float>
+    <float name="hazeP" minValue="0.15" maxValue="0.5"></float>
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\SpaceStationPromenade.frag" type="scene3d" geom="mesh" model="..\Models\PromenadeOrielGate.glb" mood="bright,calm,space" probability="0.4" complexity="9" gpuMs="0.53">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="dirP" minValue="1" maxValue="1"></float>
+    <float name="nightP" minValue="0" maxValue="0"></float>
+    <float name="hazeP" minValue="0.15" maxValue="0.5"></float>
+    <expr name="hueP" formula="chromaHue + seed3*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\SpaceStationPromenade.frag" type="scene3d" geom="mesh" model="..\Models\PromenadeFarTessaly.glb" mood="dark,dreamy,space" probability="0.4" complexity="9" gpuMs="0.53">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="dirP" minValue="-1" maxValue="-1"></float>
+    <float name="nightP" minValue="1" maxValue="1"></float>
+    <float name="hazeP" minValue="0.15" maxValue="0.5"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\SpaceStationPromenade.frag" type="scene3d" geom="mesh" model="..\Models\PromenadeFarTessaly.glb" mood="bright,calm,space" probability="0.4" complexity="9" gpuMs="0.53">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="dirP" minValue="-1" maxValue="-1"></float>
+    <float name="nightP" minValue="0" maxValue="0"></float>
+    <float name="hazeP" minValue="0.15" maxValue="0.5"></float>
+    <expr name="hueP" formula="chromaHue + seed2*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\SpaceStationPromenade.frag" type="scene3d" geom="mesh" model="..\Models\PromenadeFarTessaly.glb" mood="dark,dreamy,space" probability="0.4" complexity="9" gpuMs="0.53">
+    <float name="viewP" minValue="3" maxValue="3"></float>
+    <float name="dirP" minValue="1" maxValue="1"></float>
+    <float name="nightP" minValue="0.8" maxValue="0.8"></float>
+    <float name="hazeP" minValue="0.15" maxValue="0.5"></float>
+    <expr name="hueP" formula="chromaHue + seed3*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\CyborgHiveShip.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOxbowNine.glb" mood="dark,aggressive,space" probability="0.4" complexity="9" gpuMs="0.53">
+    <float name="dirP" minValue="1" maxValue="1"></float>
+    <float name="rollP" minValue="0" maxValue="0"></float>
+    <float name="baysP" minValue="9" maxValue="9"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\CyborgHiveShip.frag" type="scene3d" geom="mesh" model="..\Models\HaulerBrindleStar.glb" mood="dark,aggressive,space" probability="0.4" complexity="9" gpuMs="0.53">
+    <float name="dirP" minValue="-1" maxValue="-1"></float>
+    <float name="rollP" minValue="1" maxValue="1"></float>
+    <float name="baysP" minValue="7" maxValue="7"></float>
+    <expr name="hueP" formula="chromaHue + seed2*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\CyborgHiveShip.frag" type="scene3d" geom="mesh" model="..\Models\HaulerTamsinGray.glb" mood="dark,aggressive,space" probability="0.4" complexity="9" gpuMs="0.53">
+    <float name="dirP" minValue="1" maxValue="1"></float>
+    <float name="rollP" minValue="2" maxValue="2"></float>
+    <float name="baysP" minValue="7" maxValue="7"></float>
+    <expr name="hueP" formula="chromaHue + seed3*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\CyborgHiveShip.frag" type="scene3d" geom="mesh" model="..\Models\HaulerNorthwardLine.glb" mood="dark,aggressive,space" probability="0.4" complexity="9" gpuMs="0.53">
+    <float name="dirP" minValue="-1" maxValue="-1"></float>
+    <float name="rollP" minValue="3" maxValue="3"></float>
+    <float name="baysP" minValue="9" maxValue="9"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
   <TextureShader file="..\Scene2D\XenobiologicalBioship.frag" type="normal" mood="dark,psychedelic,space" probability="0.45" complexity="8" gpuMs="2.23">
@@ -1108,12 +1220,25 @@
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader file="..\Scene2D\AbandonedStarGate.frag" type="normal" mood="dark,calm,space" probability="0.45" complexity="7" gpuMs="0.43">
-    <rig preset="flat"/>
-    <float name="rustP" minValue="0.5" maxValue="1.5"></float>
-    <float name="sparkP" minValue="0.5" maxValue="2.0"></float>
-    <expr name="hueP" formula="chromaHue + seed3*6.28"/>
-    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  <TextureShader file="..\Scene3D\AbandonedStarGate.frag" type="scene3d" geom="mesh" model="..\Models\StationHalfwayRim.glb" mood="dark,calm,space" probability="0.4" complexity="8" gpuMs="0.51">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="0" maxValue="0.24"></float>
+    <float name="turnP" minValue="0.5" maxValue="0.5"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\AbandonedStarGate.frag" type="scene3d" geom="mesh" model="..\Models\StationUnfinishedWexley.glb" mood="dark,calm,space" probability="0.4" complexity="8" gpuMs="0.51">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="3.58" maxValue="3.82"></float>
+    <float name="turnP" minValue="4" maxValue="4"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\AbandonedStarGate.frag" type="scene3d" geom="mesh" model="..\Models\StationHalfwayRim.glb" mood="dark,calm,space" probability="0.4" complexity="8" gpuMs="0.51">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="0.53" maxValue="0.77"></float>
+    <float name="turnP" minValue="3.75" maxValue="3.75"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\AbandonedStarGate.frag" type="scene3d" geom="mesh" model="..\Models\StationUnfinishedWexley.glb" mood="dark,calm,space" probability="0.4" complexity="8" gpuMs="0.51">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="5.08" maxValue="5.32"></float>
+    <float name="turnP" minValue="5.35" maxValue="5.35"></float>
   </TextureShader>
   <TextureShader file="..\Scene2D\KardashevTypeIIICity.frag" type="normal" mood="dark,psychedelic,space" probability="0.45" complexity="5" gpuMs="0.50">
     <rig preset="flat"/>
@@ -8664,34 +8789,117 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\Scene2D\CapitalShipCruise.frag" type="normal" mood="calm,dreamy,dark,space" probability="0.42" complexity="5" gpuMs="0.46">
-    <expr name="rig2Roll" formula="0.030*sin(0.13*phase + seed1*6.28)"/>
-    <expr name="rig2Zoom" formula="0.04*swell"/>
-    <float name="hullP"   minValue="0.7" maxValue="1.6"></float>
-    <float name="glowP"   minValue="0.6" maxValue="1.8"></float>
-    <float name="nebulaP" minValue="0.3" maxValue="1.6"></float>
-    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
-    <float name="hueP"    minValue="0.0" maxValue="6.28"></float>
+  <TextureShader file="..\Scene3D\CapitalShipCruise.frag" type="scene3d" geom="mesh" model="..\Models\CarrierMeridian.glb" mood="calm,dreamy,dark,space" probability="0.4" complexity="7" gpuMs="0.58">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="sideP" minValue="0.05" maxValue="0.05"></float>
+    <float name="tintP" minValue="0.3" maxValue="0.8"></float>
+    <float name="ringZP" minValue="0.2128" maxValue="0.2128"></float>
+    <float name="ringWP" minValue="0.0566" maxValue="0.0566"></float>
+    <float name="axisP" minValue="0" maxValue="0"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\CapitalShipCruise.frag" type="scene3d" geom="mesh" model="..\Models\ColonyShipThousandDoors.glb" mood="calm,dreamy,dark,space" probability="0.4" complexity="7" gpuMs="0.58">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="sideP" minValue="-0.1" maxValue="-0.1"></float>
+    <float name="tintP" minValue="4.05" maxValue="4.55"></float>
+    <float name="ringZP" minValue="0" maxValue="0"></float>
+    <float name="ringWP" minValue="0" maxValue="0"></float>
+    <float name="axisP" minValue="0" maxValue="0"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\CapitalShipCruise.frag" type="scene3d" geom="mesh" model="..\Models\LinerQueenOfHalloran.glb" mood="calm,dreamy,dark,space" probability="0.4" complexity="7" gpuMs="0.58">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="sideP" minValue="-0.06" maxValue="-0.06"></float>
+    <float name="tintP" minValue="5.15" maxValue="5.65"></float>
+    <float name="ringZP" minValue="0.213" maxValue="0.213"></float>
+    <float name="ringWP" minValue="0.0896" maxValue="0.0896"></float>
+    <float name="axisP" minValue="0" maxValue="0"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\CapitalShipCruise.frag" type="scene3d" geom="mesh" model="..\Models\OreCarrierBlackSeam.glb" mood="calm,dreamy,dark,space" probability="0.4" complexity="7" gpuMs="0.58">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="sideP" minValue="0.09" maxValue="0.09"></float>
+    <float name="tintP" minValue="3.25" maxValue="3.75"></float>
+    <float name="ringZP" minValue="0" maxValue="0"></float>
+    <float name="ringWP" minValue="0" maxValue="0"></float>
+    <float name="axisP" minValue="0" maxValue="0"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\CapitalShipCruise.frag" type="scene3d" geom="mesh" model="..\Models\PusherGaiaSecond.glb" mood="calm,dreamy,dark,space" probability="0.4" complexity="7" gpuMs="0.58">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="sideP" minValue="0.07" maxValue="0.07"></float>
+    <float name="tintP" minValue="-0.1" maxValue="0.4"></float>
+    <float name="ringZP" minValue="0" maxValue="0"></float>
+    <float name="ringWP" minValue="0" maxValue="0"></float>
+    <float name="axisP" minValue="0" maxValue="0"></float>
   </TextureShader>
 
-  <TextureShader file="..\Scene2D\StarshipPlanetaryOrbit.frag" type="normal" mood="calm,dreamy,dark,space" probability="0.42" complexity="6" gpuMs="0.39">
-    <expr name="rig2Roll" formula="0.028*sin(0.11*phase + seed2*6.28)"/>
-    <expr name="rig2Zoom" formula="0.04*swell"/>
-    <float name="cloudP" minValue="0.3" maxValue="1.5"></float>
-    <float name="shipP"  minValue="0.6" maxValue="1.7"></float>
-    <float name="glowP"  minValue="0.6" maxValue="1.8"></float>
-    <expr name="hueP" formula="chromaHue + seed2*6.28"/>
-    <float name="hueP"   minValue="0.0" maxValue="6.28"></float>
+  <TextureShader file="..\Scene3D\StarshipPlanetaryOrbit.frag" type="scene3d" geom="mesh" model="..\Models\MerchanterLongPatience.glb" mood="calm,dreamy,space" probability="0.4" complexity="7" gpuMs="0.57">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="kindP" minValue="0" maxValue="0"></float>
+    <float name="ringZP" minValue="0.3042" maxValue="0.3042"></float>
+    <float name="ringWP" minValue="0.0356" maxValue="0.0356"></float>
+    <float name="axisP" minValue="0" maxValue="0"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\StarshipPlanetaryOrbit.frag" type="scene3d" geom="mesh" model="..\Models\LinerCasselmoor.glb" mood="calm,dreamy,space" probability="0.4" complexity="7" gpuMs="0.57">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="kindP" minValue="2" maxValue="2"></float>
+    <float name="ringZP" minValue="0.213" maxValue="0.213"></float>
+    <float name="ringWP" minValue="0.0896" maxValue="0.0896"></float>
+    <float name="axisP" minValue="0" maxValue="0"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\StarshipPlanetaryOrbit.frag" type="scene3d" geom="mesh" model="..\Models\SurveyAsterMayne.glb" mood="calm,dreamy,space" probability="0.4" complexity="7" gpuMs="0.57">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="kindP" minValue="2" maxValue="2"></float>
+    <float name="ringZP" minValue="-0.051" maxValue="-0.051"></float>
+    <float name="ringWP" minValue="0.0359" maxValue="0.0359"></float>
+    <float name="axisP" minValue="0" maxValue="0"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\StarshipPlanetaryOrbit.frag" type="scene3d" geom="mesh" model="..\Models\SectionCarrierTallOrder.glb" mood="calm,dreamy,space" probability="0.4" complexity="7" gpuMs="0.57">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="kindP" minValue="0" maxValue="0"></float>
+    <float name="ringZP" minValue="0" maxValue="0"></float>
+    <float name="ringWP" minValue="0" maxValue="0"></float>
+    <float name="axisP" minValue="0" maxValue="0"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\StarshipPlanetaryOrbit.frag" type="scene3d" geom="mesh" model="..\Models\TwinHullEastAndWest.glb" mood="calm,dreamy,space" probability="0.4" complexity="7" gpuMs="0.57">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="kindP" minValue="0" maxValue="0"></float>
+    <float name="ringZP" minValue="0.3323" maxValue="0.3323"></float>
+    <float name="ringWP" minValue="0.0446" maxValue="0.0446"></float>
+    <float name="axisP" minValue="0" maxValue="0"></float>
   </TextureShader>
 
-  <TextureShader file="..\Scene2D\OrbitalRingStation.frag" type="normal" mood="calm,dreamy,dark,space" probability="0.42" complexity="9" gpuMs="0.38">
-    <expr name="rig2Roll" formula="0.026*sin(0.12*phase + seed1*6.28)"/>
-    <expr name="rig2Zoom" formula="0.04*swell"/>
-    <float name="ringP"  minValue="0.6" maxValue="1.7"></float>
-    <float name="cloudP" minValue="0.4" maxValue="1.6"></float>
-    <float name="glowP"  minValue="0.6" maxValue="1.8"></float>
-    <expr name="hueP" formula="chromaHue + seed3*6.28"/>
-    <float name="hueP"   minValue="0.0" maxValue="6.28"></float>
+  <TextureShader file="..\Scene3D\OrbitalRingStation.frag" type="scene3d" geom="mesh" model="..\Models\StationHalloran.glb" mood="calm,dreamy,space" probability="0.4" complexity="4" gpuMs="0.55">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="spinP" minValue="1" maxValue="1"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\OrbitalRingStation.frag" type="scene3d" geom="mesh" model="..\Models\StationFarTessaly.glb" mood="calm,dreamy,space" probability="0.4" complexity="4" gpuMs="0.55">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="spinP" minValue="-1" maxValue="-1"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\OrbitalRingStation.frag" type="scene3d" geom="mesh" model="..\Models\StationOrielGate.glb" mood="calm,dreamy,space" probability="0.4" complexity="4" gpuMs="0.55">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="spinP" minValue="-0.9" maxValue="-0.9"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\OrbitalRingStation.frag" type="scene3d" geom="mesh" model="..\Models\StationTwinAnnesley.glb" mood="calm,dreamy,space" probability="0.4" complexity="4" gpuMs="0.55">
+    <float name="sizeP" minValue="0.85" maxValue="0.85"></float>
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="spinP" minValue="1" maxValue="1"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\OrbitalRingStation.frag" type="scene3d" geom="mesh" model="..\Models\FarmSunTable.glb" mood="calm,dreamy,space" probability="0.4" complexity="4" gpuMs="0.55">
+    <float name="sizeP" minValue="0.95" maxValue="0.95"></float>
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="spinP" minValue="0.8" maxValue="0.8"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\OrbitalRingStation.frag" type="scene3d" geom="mesh" model="..\Models\CapitalMarisol.glb" mood="calm,dreamy,space" probability="0.4" complexity="4" gpuMs="0.55">
+    <float name="sizeP" minValue="0.85" maxValue="0.85"></float>
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="spinP" minValue="-1" maxValue="-1"></float>
   </TextureShader>
 
   <TextureShader file="..\Scene2D\AlienWorldSurface.frag" type="normal" mood="calm,dreamy,dark,space" probability="0.42" complexity="1" gpuMs="0.84">
@@ -9150,6 +9358,265 @@
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
     <float name="spinAxisP" minValue="1" maxValue="1"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\StationDock.frag" type="scene3d" geom="mesh" model="..\Models\DockHalloran.glb" mood="calm,bright,space" probability="0.4" complexity="9" gpuMs="0.55">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="dirP" minValue="1" maxValue="1"></float>
+    <float name="nightP" minValue="0" maxValue="0"></float>
+    <float name="hazeP" minValue="0.25" maxValue="0.75"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\StationDock.frag" type="scene3d" geom="mesh" model="..\Models\DockHalloran.glb" mood="dark,calm,space" probability="0.4" complexity="9" gpuMs="0.55">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="dirP" minValue="-1" maxValue="-1"></float>
+    <float name="nightP" minValue="0.9" maxValue="0.9"></float>
+    <float name="hazeP" minValue="0.25" maxValue="0.75"></float>
+    <expr name="hueP" formula="chromaHue + seed2*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\StationDock.frag" type="scene3d" geom="mesh" model="..\Models\DockHalloran.glb" mood="dark,calm,space" probability="0.4" complexity="9" gpuMs="0.55">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="dirP" minValue="-1" maxValue="-1"></float>
+    <float name="nightP" minValue="0.6" maxValue="0.6"></float>
+    <float name="hazeP" minValue="0.25" maxValue="0.75"></float>
+    <expr name="hueP" formula="chromaHue + seed3*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\StationDock.frag" type="scene3d" geom="mesh" model="..\Models\DockCinderRow.glb" mood="dark,energetic,space" probability="0.4" complexity="9" gpuMs="0.55">
+    <float name="viewP" minValue="3" maxValue="3"></float>
+    <float name="dirP" minValue="1" maxValue="1"></float>
+    <float name="nightP" minValue="1" maxValue="1"></float>
+    <float name="hazeP" minValue="0.25" maxValue="0.75"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\StationDock.frag" type="scene3d" geom="mesh" model="..\Models\DockCinderRow.glb" mood="dark,energetic,space" probability="0.4" complexity="9" gpuMs="0.55">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="dirP" minValue="-1" maxValue="-1"></float>
+    <float name="nightP" minValue="1" maxValue="1"></float>
+    <float name="hazeP" minValue="0.25" maxValue="0.75"></float>
+    <expr name="hueP" formula="chromaHue + seed2*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\StationDock.frag" type="scene3d" geom="mesh" model="..\Models\DockCinderRow.glb" mood="calm,bright,space" probability="0.4" complexity="9" gpuMs="0.55">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="dirP" minValue="1" maxValue="1"></float>
+    <float name="nightP" minValue="0" maxValue="0"></float>
+    <float name="hazeP" minValue="0.25" maxValue="0.75"></float>
+    <expr name="hueP" formula="chromaHue + seed3*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\StationDock.frag" type="scene3d" geom="mesh" model="..\Models\DockCinderRow.glb" mood="calm,bright,space" probability="0.4" complexity="9" gpuMs="0.55">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="dirP" minValue="1" maxValue="1"></float>
+    <float name="nightP" minValue="0" maxValue="0"></float>
+    <float name="hazeP" minValue="0.25" maxValue="0.75"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\HullFlight.frag" type="scene3d" geom="mesh" model="..\Models\ColonyShipNewCandle.glb" mood="calm,dark,space" probability="0.4" complexity="10" gpuMs="0.60">
+    <float name="ringRP" minValue="0" maxValue="0"></float>
+    <float name="rollP" minValue="0.7854" maxValue="0.7854"></float>
+    <float name="h0P" minValue="0.083" maxValue="0.083"></float>
+    <float name="h1P" minValue="0.203" maxValue="0.203"></float>
+    <float name="h2P" minValue="0.188" maxValue="0.188"></float>
+    <float name="h3P" minValue="0.238" maxValue="0.238"></float>
+    <float name="h4P" minValue="0.055" maxValue="0.055"></float>
+    <float name="lookP" minValue="0" maxValue="0"></float>
+    <float name="skyP" minValue="0" maxValue="0"></float>
+    <float name="dirP" minValue="1" maxValue="1"></float>
+    <float name="endP" minValue="0.14" maxValue="0.14"></float>
+    <float name="tintP" minValue="0.35" maxValue="0.85"></float>
+    <float name="ringZP" minValue="0" maxValue="0"></float>
+    <float name="ringWP" minValue="0" maxValue="0"></float>
+    <float name="axisP" minValue="0" maxValue="0"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\HullFlight.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOxbowNine.glb" mood="calm,dreamy,space" probability="0.4" complexity="10" gpuMs="0.60">
+    <float name="ringRP" minValue="0.112" maxValue="0.112"></float>
+    <float name="rollP" minValue="0" maxValue="0"></float>
+    <float name="h0P" minValue="0.095" maxValue="0.095"></float>
+    <float name="h1P" minValue="0.095" maxValue="0.095"></float>
+    <float name="h2P" minValue="0.084" maxValue="0.084"></float>
+    <float name="h3P" minValue="0.084" maxValue="0.084"></float>
+    <float name="h4P" minValue="0.029" maxValue="0.029"></float>
+    <float name="lookP" minValue="0" maxValue="0"></float>
+    <float name="skyP" minValue="1" maxValue="1"></float>
+    <float name="dirP" minValue="1" maxValue="1"></float>
+    <float name="endP" minValue="0.35" maxValue="0.35"></float>
+    <float name="tintP" minValue="0.3" maxValue="0.8"></float>
+    <float name="ringZP" minValue="0.3545" maxValue="0.3545"></float>
+    <float name="ringWP" minValue="0.0308" maxValue="0.0308"></float>
+    <float name="axisP" minValue="0.0544" maxValue="0.0544"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\HullFlight.frag" type="scene3d" geom="mesh" model="..\Models\MerchanterAdeleMarrow.glb" mood="calm,space" probability="0.4" complexity="10" gpuMs="0.60">
+    <float name="ringRP" minValue="0.141" maxValue="0.141"></float>
+    <float name="rollP" minValue="1.5708" maxValue="1.5708"></float>
+    <float name="h0P" minValue="0.079" maxValue="0.079"></float>
+    <float name="h1P" minValue="0.079" maxValue="0.079"></float>
+    <float name="h2P" minValue="0.089" maxValue="0.089"></float>
+    <float name="h3P" minValue="0.083" maxValue="0.083"></float>
+    <float name="h4P" minValue="0.042" maxValue="0.042"></float>
+    <float name="lookP" minValue="1" maxValue="1"></float>
+    <float name="skyP" minValue="2" maxValue="2"></float>
+    <float name="dirP" minValue="1" maxValue="1"></float>
+    <float name="endP" minValue="0.24" maxValue="0.24"></float>
+    <float name="tintP" minValue="0.35" maxValue="0.85"></float>
+    <float name="ringZP" minValue="0.3042" maxValue="0.3042"></float>
+    <float name="ringWP" minValue="0.0309" maxValue="0.0309"></float>
+    <float name="axisP" minValue="0" maxValue="0"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\HullFlight.frag" type="scene3d" geom="mesh" model="..\Models\LinerEveningTide.glb" mood="dark,dreamy,space" probability="0.4" complexity="10" gpuMs="0.60">
+    <float name="ringRP" minValue="0.211" maxValue="0.211"></float>
+    <float name="rollP" minValue="0" maxValue="0"></float>
+    <float name="h0P" minValue="0.07" maxValue="0.07"></float>
+    <float name="h1P" minValue="0.067" maxValue="0.067"></float>
+    <float name="h2P" minValue="0.127" maxValue="0.127"></float>
+    <float name="h3P" minValue="0.073" maxValue="0.073"></float>
+    <float name="h4P" minValue="0.046" maxValue="0.046"></float>
+    <float name="lookP" minValue="0" maxValue="0"></float>
+    <float name="skyP" minValue="1" maxValue="1"></float>
+    <float name="dirP" minValue="-1" maxValue="-1"></float>
+    <float name="endP" minValue="-0.4" maxValue="-0.4"></float>
+    <float name="tintP" minValue="4.15" maxValue="4.65"></float>
+    <float name="ringZP" minValue="0.213" maxValue="0.213"></float>
+    <float name="ringWP" minValue="0.0896" maxValue="0.0896"></float>
+    <float name="axisP" minValue="0" maxValue="0"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\HullFlight.frag" type="scene3d" geom="mesh" model="..\Models\TankerColdHarbour.glb" mood="calm,bright,space" probability="0.4" complexity="10" gpuMs="0.60">
+    <float name="ringRP" minValue="0.135" maxValue="0.135"></float>
+    <float name="rollP" minValue="0" maxValue="0"></float>
+    <float name="h0P" minValue="0.065" maxValue="0.065"></float>
+    <float name="h1P" minValue="0.061" maxValue="0.061"></float>
+    <float name="h2P" minValue="0.042" maxValue="0.042"></float>
+    <float name="h3P" minValue="0.157" maxValue="0.157"></float>
+    <float name="h4P" minValue="0.027" maxValue="0.027"></float>
+    <float name="lookP" minValue="0" maxValue="0"></float>
+    <float name="skyP" minValue="2" maxValue="2"></float>
+    <float name="dirP" minValue="1" maxValue="1"></float>
+    <float name="endP" minValue="0.35" maxValue="0.35"></float>
+    <float name="tintP" minValue="0.35" maxValue="0.85"></float>
+    <float name="ringZP" minValue="0.3318" maxValue="0.3318"></float>
+    <float name="ringWP" minValue="0.0343" maxValue="0.0343"></float>
+    <float name="axisP" minValue="0" maxValue="0"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\HullFlight.frag" type="scene3d" geom="mesh" model="..\Models\CarrierIronwood.glb" mood="calm,space" probability="0.4" complexity="10" gpuMs="0.60">
+    <float name="ringRP" minValue="0.118" maxValue="0.118"></float>
+    <float name="rollP" minValue="0" maxValue="0"></float>
+    <float name="h0P" minValue="0.055" maxValue="0.055"></float>
+    <float name="h1P" minValue="0.066" maxValue="0.066"></float>
+    <float name="h2P" minValue="0.105" maxValue="0.105"></float>
+    <float name="h3P" minValue="0.036" maxValue="0.036"></float>
+    <float name="h4P" minValue="0.029" maxValue="0.029"></float>
+    <float name="lookP" minValue="0" maxValue="0"></float>
+    <float name="skyP" minValue="1" maxValue="1"></float>
+    <float name="dirP" minValue="1" maxValue="1"></float>
+    <float name="endP" minValue="0.35" maxValue="0.35"></float>
+    <float name="tintP" minValue="3.25" maxValue="3.75"></float>
+    <float name="ringZP" minValue="0.2128" maxValue="0.2128"></float>
+    <float name="ringWP" minValue="0.0566" maxValue="0.0566"></float>
+    <float name="axisP" minValue="0" maxValue="0"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\HullFlight.frag" type="scene3d" geom="mesh" model="..\Models\HaulerBrindleStar.glb" mood="calm,dreamy,space" probability="0.4" complexity="10" gpuMs="0.60">
+    <float name="ringRP" minValue="0.11" maxValue="0.11"></float>
+    <float name="rollP" minValue="1.5708" maxValue="1.5708"></float>
+    <float name="h0P" minValue="0.049" maxValue="0.049"></float>
+    <float name="h1P" minValue="0.097" maxValue="0.097"></float>
+    <float name="h2P" minValue="0.084" maxValue="0.084"></float>
+    <float name="h3P" minValue="0.084" maxValue="0.084"></float>
+    <float name="h4P" minValue="0.033" maxValue="0.033"></float>
+    <float name="lookP" minValue="1" maxValue="1"></float>
+    <float name="skyP" minValue="1" maxValue="1"></float>
+    <float name="dirP" minValue="-1" maxValue="-1"></float>
+    <float name="endP" minValue="-0.4" maxValue="-0.4"></float>
+    <float name="tintP" minValue="4.75" maxValue="5.25"></float>
+    <float name="ringZP" minValue="0.3545" maxValue="0.3545"></float>
+    <float name="ringWP" minValue="0.0308" maxValue="0.0308"></float>
+    <float name="axisP" minValue="0.0554" maxValue="0.0554"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\JumpArrival.frag" type="scene3d" geom="mesh" model="..\Models\MerchanterSaintElian.glb" mood="dark,energetic,space" probability="0.4" complexity="5" gpuMs="0.59">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="3.3" maxValue="3.9"></float>
+    <float name="ringZP" minValue="0.3042" maxValue="0.3042"></float>
+    <float name="ringWP" minValue="0.0358" maxValue="0.0358"></float>
+    <float name="axisP" minValue="0" maxValue="0"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\JumpArrival.frag" type="scene3d" geom="mesh" model="..\Models\HaulerTamsinGray.glb" mood="dark,energetic,space" probability="0.4" complexity="5" gpuMs="0.59">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="4.3" maxValue="4.9"></float>
+    <float name="ringZP" minValue="0.3545" maxValue="0.3545"></float>
+    <float name="ringWP" minValue="0.0308" maxValue="0.0308"></float>
+    <float name="axisP" minValue="0.0554" maxValue="0.0554"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\JumpArrival.frag" type="scene3d" geom="mesh" model="..\Models\SurveyQuietReach.glb" mood="dark,energetic,space" probability="0.4" complexity="5" gpuMs="0.59">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="tintP" minValue="2.6" maxValue="3.2"></float>
+    <float name="ringZP" minValue="-0.051" maxValue="-0.051"></float>
+    <float name="ringWP" minValue="0.0359" maxValue="0.0359"></float>
+    <float name="axisP" minValue="0" maxValue="0"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\JumpArrival.frag" type="scene3d" geom="mesh" model="..\Models\CarrierVantage.glb" mood="dark,psychedelic,space" probability="0.4" complexity="5" gpuMs="0.59">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="5" maxValue="5.6"></float>
+    <float name="ringZP" minValue="0.2128" maxValue="0.2128"></float>
+    <float name="ringWP" minValue="0.0566" maxValue="0.0566"></float>
+    <float name="axisP" minValue="0" maxValue="0"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\JumpArrival.frag" type="scene3d" geom="mesh" model="..\Models\LinerQueenOfHalloran.glb" mood="dark,energetic,space" probability="0.4" complexity="5" gpuMs="0.59">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="0.2" maxValue="0.8"></float>
+    <float name="ringZP" minValue="0.213" maxValue="0.213"></float>
+    <float name="ringWP" minValue="0.0896" maxValue="0.0896"></float>
+    <float name="axisP" minValue="0" maxValue="0"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\JumpArrival.frag" type="scene3d" geom="mesh" model="..\Models\TankerBlueLedger.glb" mood="dark,energetic,space" probability="0.4" complexity="5" gpuMs="0.59">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="tintP" minValue="3.6" maxValue="4.2"></float>
+    <float name="ringZP" minValue="0.3318" maxValue="0.3318"></float>
+    <float name="ringWP" minValue="0.0343" maxValue="0.0343"></float>
+    <float name="axisP" minValue="0" maxValue="0"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\MothballedStation.frag" type="scene3d" geom="mesh" model="..\Models\StationFirstLanding.glb" model2="..\Models\MarginerLittleWren.glb" mood="dark,dreamy,space" probability="0.4" complexity="3" gpuMs="0.48">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="0.05" maxValue="0.35"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\MothballedStation.frag" type="scene3d" geom="mesh" model="..\Models\StationOldAnselmo.glb" model2="..\Models\MarginerOddPenny.glb" mood="dark,dreamy,space" probability="0.4" complexity="3" gpuMs="0.48">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="0.35" maxValue="0.65"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\MothballedStation.frag" type="scene3d" geom="mesh" model="..\Models\StationOrielGate.glb" model2="..\Models\MarginerSecondChance.glb" mood="dark,dreamy,space" probability="0.4" complexity="3" gpuMs="0.48">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="3.55" maxValue="3.85"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\MothballedStation.frag" type="scene3d" geom="mesh" model="..\Models\StationHalloran.glb" model2="..\Models\MarginerThreadbare.glb" mood="dark,dreamy,space" probability="0.4" complexity="3" gpuMs="0.48">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="-0.1" maxValue="0.2"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene2D\LongScan.frag" type="normal" mood="dark,calm,space" probability="0.45" complexity="6" gpuMs="0.78">
+    <rig preset="flat"/>
+    <float name="tiltP" minValue="0" maxValue="1"></float>
+    <float name="crowdP" minValue="0.55" maxValue="1"></float>
+    <float name="doubtP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed2*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene2D\LongScan.frag" type="normal" mood="dark,dreamy,space" probability="0.45" complexity="6" gpuMs="0.78">
+    <rig preset="flat"/>
+    <float name="tiltP" minValue="0.5" maxValue="1"></float>
+    <float name="crowdP" minValue="0.75" maxValue="1"></float>
+    <float name="doubtP" minValue="0.5" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed3*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
   <TextureShader file="..\Scene3D\Hologram.frag" type="scene3d" geom="mesh" model="..\Models\ColonyShipFallowField.glb" mood="dark,psychedelic,space" probability="0.35" complexity="5" gpuMs="0.58">
     <rig preset="mesh-18-yaw3"/>

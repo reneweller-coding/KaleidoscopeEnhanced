@@ -478,6 +478,26 @@ def mirror_wheel(c):
         aerials(c, [(0, 130, -200), (120, 0, -150)], 100)
 
 
+def rock_field(c):
+    """A stretch of asteroid belt to go round a rock station: boulders of all sizes in a thick ring.  Radius 0.5 of the
+    file is 1500 m; nothing lies in the inner 0.30 but a few small ones near the ring's own plane, under the camera."""
+    g = c.rng
+    c.frame = ((0, 0, 0), 3000.0)
+    with c.at(UP):
+        k = c.cell
+        for n, lo, hi, m in ((22, 60, 150, 24), (56, 22, 60, 16), (110, 6, 22, 8)):
+            for _ in range(n):
+                s = lo * (hi / lo) ** g.random() ** 1.6
+                if m == 8 and g.random() < 0.35:             # small ones drift through the station's surroundings
+                    d, h = g.uniform(560, 860), g.uniform(-190, -70)
+                else:
+                    d, h = 900 + s + (1500 - 900 - 2 * s) * g.random() ** 0.8, g.normal(0, 150)
+                a = g.uniform(0, 2 * np.pi)
+                with c.at(move(d * np.cos(a), d * np.sin(a), h), turn("x", g.uniform(0, 360)), turn("y", g.uniform(0, 360))):
+                    rock(c, s * 0.8, squash=g.uniform(0.6, 1.15, 3), n=48, m=m, craters=7 if m == 24 else 0)
+        c.cell = k
+
+
 def convoy(kind):
     """A light ship for a scene that shows dozens: the hull that lies at the stations' berths, one of its four loads."""
     def f(c):
@@ -489,8 +509,8 @@ def convoy(kind):
 
 
 CLASSES = {f.__name__: f for f in (dock_wheel, twin_wheel, pusher_station, refinery, shipyard, broken_wheel, drum_cluster,
-                                   spindle, depot, relay, rock_station, mirror_wheel,
+                                   spindle, depot, relay, rock_station, rock_field, mirror_wheel,
                                    convoy(0), convoy(1), convoy(2), convoy(3))}
 LENGTHS = {"convoy0": 430.0, "convoy1": 430.0, "convoy2": 430.0, "convoy3": 430.0, "dock_wheel": 2500.0, "twin_wheel": 2100.0, "pusher_station": 1950.0, "refinery": 1900.0, "shipyard": 1500.0,
            "broken_wheel": 2400.0, "drum_cluster": 1900.0, "spindle": 2700.0, "depot": 1700.0, "relay": 1600.0,
-           "rock_station": 2300.0, "mirror_wheel": 1900.0}
+           "rock_station": 2300.0, "rock_field": 3000.0, "mirror_wheel": 1900.0}

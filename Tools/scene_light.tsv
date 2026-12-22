@@ -4,7 +4,7 @@
 # glow_gain: bloom input with the light kept / clamped; class: strong, some, none.
 name	family	unclamped	clip_med	over_med	over_max	glow_gain	class
 AbacusBeadCount	hand	1	0.0000	0.0000	0.0075	1.0316	none
-AbandonedStarGate	hand	1	0.0000	0.0000	0.0020	1.0611	none
+AbandonedStarGate	3D-solid	0	0.0184	0.0179	0.0196	1.5041	strong
 ABCFlowEddySlices	gen	1	0.0000	0.0000	0.0000	1.0000	none
 AbneyShiftHueDrift	gen	1	0.0000	0.0000	0.0000	1.0000	none
 AbrikosovFluxLatticeVortices	3D-additive	0	0.0432	0.0403	0.2306	3.5249	strong
@@ -67,7 +67,7 @@ AsanohaHempStar	gen	1	0.0000	0.0000	0.0000	1.0000	none
 AsawaLoopedWire	gen	1	0.0635	0.0539	0.0664	1.2866	some
 Assembly	3D-solid	1	0.0001	0.0000	0.0278	1.3839	some
 AsteroidBelt	3D-solid	0	0.0000	0.0000	0.0089	1.0539	none
-AsteroidMiningBase	hand	1	0.0000	0.0000	0.0000	1.0000	none
+AsteroidMiningBase	3D-solid	0	0.0011	0.0009	0.0022	1.4169	none
 AsteroidRubblePileTumble	3D-solid	1	0.0014	0.0014	0.0016	4.0702	some
 AtlasLab	lab	1	0.0000	0.0000	0.0000	1.0000	none
 AtmosphericEntry	3D-solid	1	0.0494	0.0449	0.2142	1.3056	some
@@ -223,7 +223,7 @@ CantorDustCurtains	gen	1	0.0000	0.0000	0.0000	1.0000	none
 CanyonRiverGoldenHour	hand	1	0.0000	0.0000	0.0000	1.0000	none
 CapillaryFlight	hand	1	0.0000	0.0000	0.0000	1.0000	none
 CapillaryGravityCrossover	gen	1	0.0000	0.0000	0.0000	1.0000	none
-CapitalShipCruise	hand	1	0.0000	0.0000	0.0000	1.0000	none
+CapitalShipCruise	3D-solid	0	0.0027	0.0021	0.0059	1.2875	some
 CaramelBubbling	gen	1	0.0000	0.0000	0.0034	1.0533	none
 CarbonNanotubeChiralityArmchairZigzag	3D-additive	1	0.0606	0.0536	0.1660	1.6543	strong
 CarbonTwillSheenSweep	gen	1	0.0000	0.0000	0.0110	1.0163	some
@@ -471,7 +471,7 @@ CyberpunkWireframeTerrainFlyover	hand	1	0.1175	0.1138	0.1783	3.7069	strong
 CyberRibbonHighway	3D-additive	0	0.1286	0.1219	0.2019	3.3590	strong
 CyberspaceDNAHelix	3D-additive	0	0.0335	0.0335	0.0596	9.1667	strong
 CyberVoxelTerraform	3D-solid	0	0.0471	0.0382	0.1430	1.4562	some
-CyborgHiveShip	hand	1	0.0000	0.0000	0.0114	1.0615	some
+CyborgHiveShip	3D-solid	0	0.0004	0.0002	0.0018	1.0123	none
 CyclicAutomatonSpirals	gen	1	0.0000	0.0000	0.0000	1.0000	none
 CyclicTrafficJamDiagonals	gen	1	0.0000	0.0000	0.0000	1.0006	none
 CymaticsPlate	3D-additive	0	0.0555	0.0547	0.0788	8.3712	strong
@@ -486,7 +486,7 @@ DctBlockBasisMosaic	gen	1	0.0000	0.0000	0.0000	1.0000	none
 DecalcomaniaBlotMirror	gen	1	0.0000	0.0000	0.0000	1.0000	none
 DeepSeaHydrothermalChimneyPillar	3D-solid	1	0.0108	0.0084	0.0313	1.0742	some
 DeepSeaVentsEcosystem	3D-solid	0	0.2243	0.2152	0.3404	3.5650	strong
-DeepSpaceArmada	hand	1	0.0000	0.0000	0.1953	1.0767	some
+DeepSpaceArmada	3D-solid	0	0.0005	0.0004	0.0054	1.2217	none
 DefectLab	lab	1	0.0000	0.0000	0.0000	1.0000	none
 DeJongNebula	gen	1	0.0000	0.0000	0.0000	1.0000	none
 DelaunayDiscs	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -499,7 +499,7 @@ DenimTwillDiagonalFade	gen	1	0.0000	0.0000	0.0000	1.0000	none
 DensityWaveArms	gen	1	0.0000	0.0000	0.0000	1.0000	none
 DepthFromFocusLayers	gen	1	0.0000	0.0000	0.0000	1.0000	none
 DepthPortalRecursion	hand	1	0.0000	0.0000	0.0144	1.0234	some
-DerelictMothership	hand	1	0.0000	0.0000	0.0002	1.0054	none
+DerelictMothership	3D-solid	0	0.0000	0.0000	0.0001	1.0126	none
 DesertMilkyWayArch	hand	1	0.0005	0.0004	0.0010	1.4479	none
 DesertVarnishBloom	gen	1	0.0000	0.0000	0.0000	1.0000	none
 DetailTideBreakdown	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -870,6 +870,7 @@ HourglassSandFall	hand	1	0.0000	0.0000	0.0000	1.0000	none
 HTreeBranchField	gen	1	0.0434	0.0236	0.0661	1.0845	some
 HubStation	3D-solid	1	0.0002	0.0002	0.0002	1.0744	none
 HuffmanTreemapTiles	gen	1	0.0000	0.0000	0.0000	1.0000	none
+HullFlight	3D-solid	0	0.0327	0.0249	0.0478	1.5607	strong
 HurricaneEyeWall	hand	1	0.0000	0.0000	0.0000	1.0000	none
 HuygensWavefrontBuild	gen	1	0.0000	0.0000	0.0000	1.0000	none
 HybridImageBreath	gen	1	0.0006	0.0000	0.0001	1.0007	none
@@ -928,7 +929,7 @@ InsideSystem	hand-open	0	0.0398	0.0353	0.1604	2.2370	strong
 IntarsiaStepTiles	gen	1	0.0000	0.0000	0.0002	1.0019	none
 InterchangeLightTrails	hand	1	0.0007	0.0000	0.0013	1.0066	none
 InternalWaveAttractor	gen	1	0.0000	0.0000	0.0000	1.0000	none
-InterstellarGenerationShip	hand	1	0.0000	0.0000	0.0269	1.0185	some
+InterstellarGenerationShip	3D-solid	0	0.0036	0.0027	0.0046	1.3932	some
 InterstellarMediumDust	hand	1	0.0000	0.0000	0.0002	1.0556	none
 InterstellarMHDShockFront	3D-solid	1	0.0000	0.0000	0.0000	1.0000	none
 InterstellarNebulaWarpCruise	hand	1	0.0000	0.0000	0.0000	1.0000	none
@@ -956,6 +957,7 @@ JpegGenerationLoss	gen	1	0.0000	0.0000	0.0000	1.0000	none
 JukeboxBubbleTubes	hand	1	0.0000	0.0000	0.0072	1.0150	none
 JuliaAudioMorph	hand-open	0	0.0000	0.0000	0.0000	1.0000	none
 JuliaSliceSweep4D	gen	1	0.0000	0.0000	0.0018	1.0541	none
+JumpArrival	3D-solid	0	0.0076	0.0057	0.0610	1.2623	some
 JupiterJunoSwirls	hand	1	0.0000	0.0000	0.0000	1.0000	none
 KagomeFlatBandLoopStates	gen	1	0.0019	0.0010	0.0042	1.0463	none
 KagomeWeaveTunnel	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -1138,6 +1140,7 @@ LogisticVeils	gen	1	0.0000	0.0000	0.0000	1.0000	none
 LogSpiralCellCarpet	gen	1	0.0000	0.0000	0.0000	1.0000	none
 LogSpiralExposure	gen	1	0.0000	0.0000	0.0000	1.0000	none
 LoneStarQuilt	gen	1	0.0000	0.0000	0.0000	1.0000	none
+LongScan	hand	1	0.0005	0.0004	0.0006	1.1323	none
 LoopLayerAccumulation	gen	1	0.0000	0.0000	0.0000	1.0000	none
 LorenzAttractorHyperLoom	hand	1	0.0199	0.0171	0.0439	1.6639	strong
 LorenzAttractorTurbulence	3D-additive	0	0.0869	0.0811	0.2380	2.9624	strong
@@ -1305,6 +1308,7 @@ MorphologicalBreath	gen	1	0.0000	0.0000	0.0000	1.0000	none
 MorseDashScreen	gen	1	0.0000	0.0000	0.0000	1.0000	none
 MortonZOrderShuffle	gen	1	0.0000	0.0000	0.0000	1.0000	none
 MosaicWave	3D-solid	0	0.0453	0.0332	0.0641	1.3504	some
+MothballedStation	3D-solid	0	0.0014	0.0012	0.0030	1.8768	some
 MotifMirrorHall	gen	1	0.0006	0.0004	0.0240	1.1146	some
 MovementInSquaresWave	gen	1	0.0000	0.0000	0.0000	1.0000	none
 MudclothBogolanBars	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -1330,7 +1334,7 @@ NdebeleColourBlockFrames	gen	1	0.0000	0.0000	0.0000	1.0000	none
 NebulaCliffs	hand	1	0.0585	0.0443	0.1706	1.2799	some
 NebulaCloud	3D-additive	0	0.0308	0.0278	0.0689	2.3741	strong
 NebulaDustPillarsField	gen	1	0.0000	0.0000	0.0000	1.0000	none
-NebulaShipyard	hand	1	0.0000	0.0000	0.0000	1.0000	none
+NebulaShipyard	3D-solid	0	0.0034	0.0029	0.0110	1.8476	some
 NeonCyberVoxelFlight	hand	1	0.0972	0.0909	0.1428	1.9429	strong
 NeonFluidDynamics	hand-open	0	0.0000	0.0000	0.0000	1.0000	none
 NeonHighwayDrive	3D-solid	0	0.0000	0.0000	0.0000	1.0000	none
@@ -1403,7 +1407,7 @@ OrbitalDebrisField	3D-solid	1	0.0000	0.0000	0.0000	1.0000	none
 OrbitalDrop	3D-additive	0	0.0405	0.0380	0.0598	2.9352	strong
 OrbitalProbabilityDots	gen	1	0.0006	0.0004	0.0250	1.2026	some
 OrbitalResonanceRosette	gen	1	0.0134	0.0095	0.0401	1.1157	some
-OrbitalRingStation	hand	1	0.0000	0.0000	0.0031	1.0198	none
+OrbitalRingStation	3D-solid	0	0.0041	0.0029	0.0048	1.1903	none
 OrbitalShells	3D-additive	0	0.0151	0.0141	0.0501	3.9747	strong
 OrbitalSunrise	hand	1	0.0034	0.0032	0.0039	2.2033	some
 OrbitTrapNebula3D	gen	1	0.0001	0.0000	0.4338	1.1648	some
@@ -1894,7 +1898,7 @@ SourceSinkLattice	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SpaceElevator	3D-solid	1	0.0298	0.0280	0.0980	1.6451	strong
 SpaceElevatorTransit	hand	1	0.0000	0.0000	0.0025	1.0150	none
 Spaceship	3D-solid	1	0.0001	0.0001	0.0001	1.0708	none
-SpaceStationPromenade	hand	1	0.0000	0.0000	0.0516	1.0056	some
+SpaceStationPromenade	3D-solid	0	0.0296	0.0274	0.0515	1.9808	strong
 SparseConvolutionFoamField	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SpectralLocusRibbon	gen	1	0.0000	0.0000	0.0000	1.0006	none
 SpectralOrb	3D-solid	0	0.0176	0.0165	0.1075	1.5201	strong
@@ -1968,9 +1972,10 @@ StarNestKaliFlight	gen	1	0.0716	0.0585	0.2432	1.3478	some
 StarPolygonCascade	gen	1	0.0000	0.0000	0.0000	1.0000	none
 StarryNightFlow	hand	1	0.0000	0.0000	0.0000	1.0017	none
 StarShattering	hand	1	0.0041	0.0034	0.0485	1.2814	some
-StarshipPlanetaryOrbit	hand	1	0.0011	0.0006	0.0077	1.0389	none
+StarshipPlanetaryOrbit	3D-solid	0	0.0010	0.0008	0.0025	3.5254	none
 StarStreakTunnel	gen	1	0.0006	0.0003	0.0155	1.2351	some
 StarTrailsPolaris	hand	1	0.0024	0.0012	0.0053	1.0613	none
+StationDock	3D-solid	0	0.0373	0.0305	0.1275	1.3222	some
 SteelWoolSpiralSparks	gen	1	0.0206	0.0190	0.0312	1.6983	strong
 SteinerChainRings	gen	1	0.0026	0.0015	0.0178	1.0717	some
 StellaProtractors	gen	1	0.0000	0.0000	0.0000	1.0000	none

@@ -77,6 +77,8 @@ class Craft:
         self.length = length
         self.m = np.eye(4)
         self.P, self.N, self.T = [], [], []
+        self.frame = None                   # (centre, length) to scale the file by, instead of the craft's own box
+        self.inside = None                  # the rim's radius, for a hall inside a wheel (interiors.py)
 
     @contextlib.contextmanager
     def at(self, *ms):
@@ -139,7 +141,8 @@ class Craft:
     def window(reg, cell=None):
         """A whole region, or one cell of the cans, docks and lamps, as (x, y, w, h)."""
         x, y, w, h = atlas.REGIONS[reg]
-        nx, ny = {"can": atlas.CANS, "dock": atlas.DOCKS, "light": (3, 2), "digit": (10, 1)}.get(reg, (1, 1))
+        nx, ny = {"can": atlas.CANS, "dock": atlas.DOCKS, "light": (3, 2), "digit": (10, 1),
+                  "solar": (3, 2), "vane": (3, 4), "rad": (2, 2)}.get(reg, (1, 1))
         if cell is None:
             return x + 2, y + 2, w - 4, h - 4
         w, h = w // nx, h // ny
@@ -445,8 +448,9 @@ class Craft:
         i = atlas.LAMPS.index(colour)
         x, y, w, h = self.window("light", i)
         c, s = np.asarray(c, float), s / 2.0
-        a, b = np.linspace(0, 2 * np.pi, 9), np.linspace(-0.5 * np.pi, 0.5 * np.pi, 5)
-        q = np.stack([np.cos(b)[:, None] * np.cos(a), np.cos(b)[:, None] * np.sin(a), np.repeat(np.sin(b)[:, None], 9, 1)], -1)
+        n = 17 if self.inside else 9                          # a hall's lamps are passed close by
+        a, b = np.linspace(0, 2 * np.pi, n), np.linspace(-0.5 * np.pi, 0.5 * np.pi, n // 2 + 1)
+        q = np.stack([np.cos(b)[:, None] * np.cos(a), np.cos(b)[:, None] * np.sin(a), np.repeat(np.sin(b)[:, None], n, 1)], -1)
         P = np.stack([q[:-1, :-1], q[:-1, 1:], q[1:, 1:], q[1:, :-1]], 2).reshape(-1, 4, 3) * 1.12 * s + c
         t = [(x + w * .4, y + h * .6), (x + w * .6, y + h * .6), (x + w * .6, y + h * .4), (x + w * .4, y + h * .4)]
         self.quads(P, np.broadcast_to(np.array(t, float), (len(P), 4, 2)).copy())
@@ -548,8 +552,10 @@ class Craft:
         In any other viewer the names read backwards."""
         P, N, T = self.arrays()
         lo, hi = P.reshape(-1, 3).min(0), P.reshape(-1, 3).max(0)
-        k = 1.0 / float((hi - lo).max())
-        P = ((P - (lo + hi) / 2) * k).reshape(-1, 3).astype(np.float32) * np.float32([-1, 1, 1])
+        mid, k = (lo + hi) / 2, 1.0 / float((hi - lo).max())
+        if self.frame:
+            mid, k = self.frame[0], 1.0 / self.frame[1]
+        P = ((P - mid) * k).reshape(-1, 3).astype(np.float32) * np.float32([-1, 1, 1])
         n8 = np.zeros((len(P), 4), np.int8)
         n8[:, :3] = np.round(np.clip(N.reshape(-1, 3) * [-1, 1, 1], -1, 1) * 127)
         t16 = np.round(np.clip(T.reshape(-1, 2) / atlas.SIZE, 0, 1) * 65535).astype(np.uint16)
