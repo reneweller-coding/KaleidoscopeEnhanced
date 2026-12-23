@@ -154,10 +154,12 @@ float map( vec3 p )
             vec3  q = p - vec3( ctr.x, 0.0, ctr.y );
             float taper = r0 * ( 1.0 - 0.25 * clamp( q.y / ht, 0.0, 1.0 ) );
             // Blocky, fractured rock: stepped ledges plus fracture noise.
-            float ledge = 0.6 * pow( max( sin( q.y * 0.9 + 2.0 * valueNoise3( q * 0.15 ) ), 0.0 ), 4.0 ); // smooth ledges (a
-                                                                                                     // stepped one
-                                                                                                     // broke the
-                                                                                                     // distance field)
+            float ledge = 0.6 * pow( max( sin( q.y * 0.9 + 2.0 * valueNoise3( q * 0.15 ) ), 0.0 ), 4.0 ); // smooth
+                                                                                                          // ledges (a
+                                                                                                          // stepped one
+                                                                                                          // broke the
+                                                                                                          // distance
+                                                                                                          // field)
             float rough = 1.2 * valueNoise3( q * 0.25 ) + 0.35 * valueNoise3( q * 1.1 ) + ledge;
             float cyl = length( q.xz ) - taper - rough;
             float body = max( cyl, max( q.y - ht - 1.5 * valueNoise3( q * 0.3 ), -q.y - 5.0 ) );

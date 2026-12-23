@@ -131,7 +131,8 @@ vec3 discAt( vec2 q, float spin, float hue, float turb, float ringR, vec3 toCam 
     float phi = a - spin * sceneAdvance * omega - sceneTime * 0.05 * omega;
     // Gas: spiral bands and turbulence.
     float bands = 0.5 + 0.5 * sin( phi * 3.0 + r * 4.0 );
-    float gas = valueNoise2( vec2( phi * 2.0, r * 6.0 ) ) * 0.6 + valueNoise2( vec2( phi * 5.0 + 3.0, r * 14.0 ) ) * 0.4;
+    float gas = valueNoise2( vec2( phi * 2.0, r * 6.0 ) ) * 0.6
+                + valueNoise2( vec2( phi * 5.0 + 3.0, r * 14.0 ) ) * 0.4;
     gas = mix( 0.6, gas, turb );
     // Radial profile: bright inside, a highlighted ring, fading out.
     float prof = pow( r_in / r, 1.6 ) + 0.8 * exp( -pow( ( r - ringR ) * 4.0, 2.0 ) );

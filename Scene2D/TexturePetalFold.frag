@@ -238,9 +238,10 @@ void main()
     vec2  uv = cid / S * 0.6 + 0.5 + q * 0.25;
     vec3  ph = imgLod( uv, 0.8 );
     vec3  lc = mix( vec3( 0.85, 0.92, 1.1 ), vec3( 1.1, 0.95, 0.8 ), mode );
-    vec3  paper = ph * lc * diff * ( 1.0 - 0.07 * clamp( paperP, 0.0, 1.0 ) * valueNoise2( q * 40.0 * S ) ); // grain at a
-                                                                                                        // fixed screen
-                                                                                                        // scale
+    vec3  paper = ph * lc * diff * ( 1.0 - 0.07 * clamp( paperP, 0.0, 1.0 ) * valueNoise2( q * 40.0 * S ) ); // grain at
+                                                                                                             // a fixed
+                                                                                                             // screen
+                                                                                                             // scale
     float ridge = exp( -abs( fa ) * r / ( px * R * 0.5 + 0.004 ) );
     paper += lc * ridge * ( 0.05 + 0.4 * kick ) * ( 1.0 - open );
     // Shadow under the petals onto the ground.

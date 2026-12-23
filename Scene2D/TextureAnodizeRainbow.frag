@@ -219,7 +219,8 @@ void main()
                + hueP * 0.159 * 0.3;
     vec3  film = anodize( th );
     // Brushed grain along one direction.
-    float br = valueNoise2( vec2( p.x * 3.0, p.y * ( 300.0 + 300.0 * clamp( brushP, 0.0, 1.0 ) ) * ( 1.0 - 0.5 * rough ) ) );
+    float br = valueNoise2(
+        vec2( p.x * 3.0, p.y * ( 300.0 + 300.0 * clamp( brushP, 0.0, 1.0 ) ) * ( 1.0 - 0.5 * rough ) ) );
     float br2 = valueNoise2( vec2( p.x * 8.0 + 3.0, p.y * 900.0 ) );
     float grain = 0.85 + 0.15 * br + 0.08 * br2;
     // Relief shading from the photo.

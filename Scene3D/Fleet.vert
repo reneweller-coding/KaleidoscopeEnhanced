@@ -200,9 +200,9 @@ void main()
     vec3 world = att * ( p * ( scale * fit ) ) + centre;
 
     vUV = vec2( attrA.w, attrB.w );
-    vNormal = att * nrm0;              // world space, as the light; its length is the shade (MeshImport.cpp)
-    vAft = -normalize( nrm0 ).z;       // > 0 on the faces toward the stern
-    vStern = -p.z / max( e.z, 1e-3 );  // 1 at the stern end of the hull, -1 at the nose
+    vNormal = att * nrm0;             // world space, as the light; its length is the shade (MeshImport.cpp)
+    vAft = -normalize( nrm0 ).z;      // > 0 on the faces toward the stern
+    vStern = -p.z / max( e.z, 1e-3 ); // 1 at the stern end of the hull, -1 at the nose
     vPos = world;
     vBg = 0.0;
     vRank = k / max( n_g - 1.0, 1.0 );

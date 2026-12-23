@@ -235,7 +235,8 @@ void main()
         // Low sun from the right: faces turned right are lit, notches shade.
         float light = 0.55 + 0.45 * smoothstep( -0.2, 0.3, sin( xr * 5.0 + fbm( vec2( xr * 3.0, 2.0 ) ) * 4.0 ) );
         light *= 1.0
-                 - 0.5 * smoothstep( 0.02, 0.12, rim - p.y ) * smoothstep( 0.4, 0.8, valueNoise2( vec2( xr * 2.2, 7.0 ) ) );
+                 - 0.5 * smoothstep( 0.02, 0.12, rim - p.y )
+                       * smoothstep( 0.4, 0.8, valueNoise2( vec2( xr * 2.2, 7.0 ) ) );
         rock *= face * light * sun;
         // Ledge tops catch the sun; the seams glow with the bass.
         rock += vec3( 1.0, 0.8, 0.5 ) * smoothstep( 0.004, 0.0, abs( within - 0.98 ) * 0.05 ) * 0.1 * sun;

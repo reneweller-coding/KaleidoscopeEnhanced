@@ -6368,10 +6368,11 @@ void main()
         for ( int k = -6; k <= 6; ++k )
         {
             float fk = float( k );
-            float nz = valueNoise2( ( gChainM + ( gChainDx * fd.x + gChainDy * fd.y ) * fk * 3.0 ) * 70.0 ); // the chain
-                                                                                                        // linearised
-                                                                                                        // along the
-                                                                                                        // flow
+            float nz = valueNoise2( ( gChainM + ( gChainDx * fd.x + gChainDy * fd.y ) * fk * 3.0 )
+                                    * 70.0 ); // the chain
+                                              // linearised
+                                              // along the
+                                              // flow
             float w = 1.0 + 0.8 * sin( fk * 0.7 - ph );
             acc += nz * w;
             wsum += w;

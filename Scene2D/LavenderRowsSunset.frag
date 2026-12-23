@@ -156,7 +156,8 @@ void main()
     if ( p.y > hz && p.y < hz + 0.08 )
     {
         vec2  tq = p - vec2( -0.42, hz );
-        float crown = length( ( tq - vec2( 0.0, 0.035 ) ) * vec2( 1.0, 1.3 ) ) - 0.028 - 0.004 * valueNoise2( tq * 200.0 );
+        float crown = length( ( tq - vec2( 0.0, 0.035 ) ) * vec2( 1.0, 1.3 ) ) - 0.028
+                      - 0.004 * valueNoise2( tq * 200.0 );
         float trunk = max( abs( tq.x ) - 0.002, tq.y - 0.02 );
         vec2  hq = p - vec2( 0.36, hz );
         float house = max( abs( hq.x ) - 0.035, hq.y - 0.018 - 0.01 * ( 1.0 - abs( hq.x ) / 0.035 ) );
@@ -182,8 +183,10 @@ void main()
         float bwid = 0.34 * ( 0.72 + 0.28 * sqrt( max( 1.0 - bf * bf, 0.0 ) ) );
         float fwz = fwidth( bz );
         bwid = mix( bwid, 0.3, smoothstep( 0.15, 0.5, fwz ) ); // far away the bushes merge
-        float bush = smoothstep( bwid + fw, bwid - fw, abs( rf ) + 0.04 * ( valueNoise2( vec2( z * 3.0, ri ) ) - 0.5 ) );
-        vec3  purple = mix( vec3( 0.42, 0.26, 0.72 ), vec3( 0.62, 0.45, 0.92 ), valueNoise2( vec2( xw * 6.0, z * 5.0 ) ) );
+        float bush = smoothstep( bwid + fw, bwid - fw,
+                                 abs( rf ) + 0.04 * ( valueNoise2( vec2( z * 3.0, ri ) ) - 0.5 ) );
+        vec3  purple = mix( vec3( 0.42, 0.26, 0.72 ), vec3( 0.62, 0.45, 0.92 ),
+                            valueNoise2( vec2( xw * 6.0, z * 5.0 ) ) );
         purple = mix( purple, imgPalette( 0.75 + hueP * 0.159 ) * vec3( 0.8, 0.6, 1.0 ), 0.1 );
         vec3 earth = vec3( 0.65, 0.5, 0.36 );
         // Backlight: the sun ahead -- the furrows glow, the bushes are in

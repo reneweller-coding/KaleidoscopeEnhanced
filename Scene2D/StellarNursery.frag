@@ -166,7 +166,11 @@ float pillar( vec2 p, int k, out float up )
     vec2  hd = vec2( p.x - cx_top, ( y - top + 0.02 ) * 1.15 );
     float ha = atan( hd.y, hd.x );
     vec2  hdir = vec2( cos( ha ), sin( ha ) );
-    float hr = w0 * ( 0.95 + 0.9 * ( 0.7 * valueNoise2( hdir * 2.0 + fk * 4.0 ) + 0.3 * valueNoise2( hdir * 5.0 + fk ) - 0.45 ) );
+    float hr = w0
+               * ( 0.95
+                   + 0.9
+                         * ( 0.7 * valueNoise2( hdir * 2.0 + fk * 4.0 ) + 0.3 * valueNoise2( hdir * 5.0 + fk )
+                             - 0.45 ) );
     float head = length( hd ) - hr;
     float k2 = 0.05;
     float hh = clamp( 0.5 + 0.5 * ( head - body ) / k2, 0.0, 1.0 );

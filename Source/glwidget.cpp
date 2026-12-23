@@ -825,7 +825,7 @@ void GLwidget::updateRemotePreview()
                                   .arg( qRound( bright / samples ) )
                                   .toUtf8()
                             : QByteArray( "{}" );
-                QByteArray       tjpg;
+                QByteArray tjpg;
                 if ( scene >= 0 )
                 {
                     tjpg = jpegOf( img.scaledToHeight( 120, Qt::SmoothTransformation ), 65 );
@@ -984,7 +984,7 @@ bool GLwidget::remoteKey( const QString &name )
                                               { QStringLiteral( "esc" ), Qt::Key_Escape },
                                               { QStringLiteral( "pageup" ), Qt::Key_PageUp },
                                               { QStringLiteral( "pagedown" ), Qt::Key_PageDown } };
-    const auto it = Keys.constFind( name );
+    const auto                       it = Keys.constFind( name );
     if ( it == Keys.constEnd() )
         return false;
     QKeyEvent event( QEvent::KeyPress, it.value(), Qt::NoModifier );

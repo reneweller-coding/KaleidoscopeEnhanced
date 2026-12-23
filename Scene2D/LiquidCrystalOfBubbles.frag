@@ -174,7 +174,8 @@ void main()
             vec2 c = base + vec2( float( i ), float( j ) );
             vec2 h = hash22( c );
             vec2 site = vec2( c.x + 0.5 * c.y, c.y * 0.8660254 ) * a;
-            site += a * disorder * ( vec2( valueNoise2( c * 0.7 + tw ), valueNoise2( c * 0.7 + 5.0 + tw ) ) - 0.5 ) * 2.0;
+            site += a * disorder * ( vec2( valueNoise2( c * 0.7 + tw ), valueNoise2( c * 0.7 + 5.0 + tw ) ) - 0.5 )
+                    * 2.0;
             int   band = int( h.x * 31.99 );
             float lvl = clamp( audioSpectrumSlow[band] * 1.6, 0.0, 1.0 );
             // (a bubble from 0.26 to 0.68 of the cell, not from 0.18: a drum hit raises several bands at once, and

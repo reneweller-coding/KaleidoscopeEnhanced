@@ -261,7 +261,8 @@ void main()
                    + valueNoise2( dir * rf * 0.3 + vec2( fk, flow * 2.0 ) ) * 0.35;
         float rays = smoothstep( 0.35, 0.85, rn );
         rays = mix( rays, 1.0, smoothstep( 0.02, 0.0, abs( d ) ) * 0.5 );
-        float flick = 1.0 + 0.6 * hi * ( valueNoise2( dir * 40.0 + sceneTime * 3.0 ) - 0.5 ) * smoothstep( 0.08, 0.0, d );
+        float flick = 1.0
+                      + 0.6 * hi * ( valueNoise2( dir * 40.0 + sceneTime * 3.0 ) - 0.5 ) * smoothstep( 0.08, 0.0, d );
         float I = glow * ( 0.15 + 1.3 * rays ) * flick * smoothstep( fk - 0.5, fk + 0.5, n_c ) * 0.8;
         // Colour: green at the edge, rising into red/violet; tinted by the photo.
         float mode = clamp( audioMode, 0.0, 1.0 );

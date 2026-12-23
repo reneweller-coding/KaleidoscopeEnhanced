@@ -93,19 +93,21 @@ void main()
     // middles they parted, and every cut had teeth).
     vec3  e0 = gPos[1] - gPos[0], e1 = gPos[2] - gPos[1], e2 = gPos[0] - gPos[2];
     float l0 = dot( e0, e0 ), l1 = dot( e1, e1 ), l2 = dot( e2, e2 );
-    vec3  mid = l0 >= l1 && l0 >= l2 ? gPos[0] + gPos[1] : l1 >= l2 ? gPos[1] + gPos[2] : gPos[2] + gPos[0];
+    vec3  mid = l0 >= l1 && l0 >= l2 ? gPos[0] + gPos[1] : l1 >= l2 ? gPos[1] + gPos[2]
+                                                                    : gPos[2] + gPos[0];
     mid = ( 0.5 * mid - meshCenter ) / len;
     float sec = clamp( floor( ( dot( mid, a ) * 0.5 + 0.5 ) * kSections ), 0.0, kSections - 1.0 );
     float along = ( sec + 0.5 ) / kSections * 2.0 - 1.0;
     vec2  q = vec2( dot( mid, b ), dot( mid, c ) );
     float r = length( q );
-    float shell = r < 0.045 ? 0.0 : r < 0.17 ? 0.4 : 1.0;
+    float shell = r < 0.045 ? 0.0 : r < 0.17 ? 0.4
+                                             : 1.0;
     float way = floor( atan( q.y, q.x + 1e-6 ) / 0.78539816 + 0.5 ) * 0.78539816; // the nearest of eight directions
 
     float prog = clamp( sceneProgress, 0.0, 1.0 );
     float reach = 0.6 + 0.6 * clamp( spreadP, 0.0, 1.0 );
     vec3  off = a * ( along * 0.55 * reach * drawnOut( prog, 1.0 ) )
-               + ( b * cos( way ) + c * sin( way ) ) * ( shell * 0.30 * reach * drawnOut( prog, 1.0 - shell ) );
+                + ( b * cos( way ) + c * sin( way ) ) * ( shell * 0.30 * reach * drawnOut( prog, 1.0 - shell ) );
 
     float ry = sceneAdvance * 0.1 + sceneTime * 0.025 + 0.6;
     float rx = 0.35;

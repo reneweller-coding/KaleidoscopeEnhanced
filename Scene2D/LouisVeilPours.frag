@@ -242,8 +242,9 @@ void main()
         // Striations: thin streams of thicker pigment inside the veil.
         float stri = 0.65
                      + 0.35
-                           * fbm3( vec2( across * 9.0 + id,
-                                         along * 0.6 + rough * 2.0 * valueNoise2( vec2( along * 8.0, across * 8.0 ) ) ) );
+                           * fbm3(
+                               vec2( across * 9.0 + id,
+                                     along * 0.6 + rough * 2.0 * valueNoise2( vec2( along * 8.0, across * 8.0 ) ) ) );
         float reach = life * 3.2 + 0.2;
         float front = smoothstep( reach, reach - 0.25 - 0.1 * valueNoise2( vec2( across * 6.0, id ) ), along )
                       * smoothstep( -0.4, 0.1, along + 0.2 * fbm3( vec2( across * 3.0, id + 9.0 ) ) );

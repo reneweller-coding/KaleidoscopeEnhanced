@@ -239,7 +239,8 @@ void main()
             vec2  pt = c0 + vec2( t * 0.9 - 0.45, 0.0 ) * ( 0.8 + 0.4 * h )
                        + 0.12 * vec2( sin( a * loop + h * 6.0 ), cos( a * loop * 0.7 + h * 9.0 ) * 1.3 );
             pt += rough * 0.008
-                  * vec2( valueNoise2( vec2( t * 40.0, h * 10.0 ) ) - 0.5, valueNoise2( vec2( h * 10.0, t * 40.0 ) ) - 0.5 );
+                  * vec2( valueNoise2( vec2( t * 40.0, h * 10.0 ) ) - 0.5,
+                          valueNoise2( vec2( h * 10.0, t * 40.0 ) ) - 0.5 );
             if ( i > 0 )
             {
                 vec2  pa = p - prev, ba = pt - prev;

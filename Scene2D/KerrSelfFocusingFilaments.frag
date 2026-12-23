@@ -217,7 +217,7 @@ vec4 stateStep()
         float x = ( float( ip.x ) + 0.5 ) / stateRes.x - 0.5;
         float amp = ( 0.8 + 0.6 * clamp( powerP, 0.0, 1.0 ) ) * ( 0.85 + 0.15 * cos( 6.2831853 * x * 3.0 ) )
                     * ( 0.96 + 0.08 * valueNoise2( vec2( float( ip.x ) * 0.15, 0.5 ) ) ); // smooth ripples seed the
-                                                                                     // filaments
+                                                                                          // filaments
         return vec4( amp, 0.0, amp * amp, 1.0 );
     }
     int row = int( mod( stateFrame, float( h ) ) );

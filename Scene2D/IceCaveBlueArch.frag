@@ -249,7 +249,8 @@ void main()
         vec3  L = normalize( vec3( 0.0, 0.2, 1.0 ) );
         ice += vec3( 0.7, 0.9, 1.0 ) * rim * max( dot( n, L ), 0.0 ) * ( 0.25 + 0.5 * hi ) * ( 0.4 + near_mouth );
         // Dark bands of rock dust frozen in the ice.
-        float band = smoothstep( 0.08, 0.0, abs( sin( p.y * 1.7 + p.z * 0.25 + valueNoise3( p * 0.3 ) * 2.0 ) ) - 0.02 );
+        float band = smoothstep( 0.08, 0.0,
+                                 abs( sin( p.y * 1.7 + p.z * 0.25 + valueNoise3( p * 0.3 ) * 2.0 ) ) - 0.02 );
         ice = mix( ice, vec3( 0.05, 0.05, 0.07 ), band * 0.7 * dust );
         // Floor: gravel and a meltwater trickle glinting.
         if ( p.y - caveAxis( p.z ).y < -1.8 )
@@ -257,7 +258,8 @@ void main()
             vec3  grav = vec3( 0.12, 0.13, 0.16 ) * ( 0.6 + 0.6 * valueNoise3( p * 6.0 ) );
             float stream = smoothstep( 0.35, 0.1, abs( p.x - caveAxis( p.z ).x - 0.5 * sin( p.z * 0.4 ) ) );
             grav = mix( grav, blue * 0.5 + day * 0.15 * near_mouth, stream );
-            grav += vec3( 1.0 ) * stream * pow( valueNoise3( p * 12.0 + vec3( 0.0, 0.0, -T ) ), 8.0 ) * ( 0.3 + 1.2 * hi );
+            grav += vec3( 1.0 ) * stream * pow( valueNoise3( p * 12.0 + vec3( 0.0, 0.0, -T ) ), 8.0 )
+                    * ( 0.3 + 1.2 * hi );
             ice = mix( ice, grav, 0.85 );
         }
         // Blue haze in the cave.

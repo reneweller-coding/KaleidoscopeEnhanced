@@ -204,7 +204,8 @@ void main()
     vec3  sky = imgLod( vec2( p.x, -p.y ) * 0.5 + 0.5 + rip, 1.0 );
     vec3  water = mix( sky * 1.2, sky * tone * 1.6, 0.3 * ( 1.0 - clamp( photoP, 0.0, 1.0 ) ) )
                   * ( 0.75 + 0.25 * exp( -depth * 6.0 ) );
-    water += smoothstep( 0.92, 1.0, valueNoise2( p * 30.0 + vec2( sceneTime, 0.0 ) ) ) * 0.4 * clamp( audioKick, 0.0, 1.0 );
+    water += smoothstep( 0.92, 1.0, valueNoise2( p * 30.0 + vec2( sceneTime, 0.0 ) ) ) * 0.4
+             * clamp( audioKick, 0.0, 1.0 );
     vec3 col = mix( mud, water, wet );
     col = mix( col, col * 0.7 + vec3( 0.05 ), smoothstep( 0.02, 0.0, abs( depth ) ) * 0.6 ); // the wet edge darkens the
                                                                                              // mud

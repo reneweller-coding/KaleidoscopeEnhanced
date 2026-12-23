@@ -167,7 +167,8 @@ void main()
         float drop = max( lip - p.y, 0.0 );
         float fall_coord = sqrt( drop ) * 6.0 - t * 1.6;
         float x = p.x * 80.0;
-        float thr = valueNoise2( vec2( x, fall_coord * 1.2 ) ) * 0.6 + valueNoise2( vec2( x * 2.3, fall_coord * 2.7 ) ) * 0.4;
+        float thr = valueNoise2( vec2( x, fall_coord * 1.2 ) ) * 0.6
+                    + valueNoise2( vec2( x * 2.3, fall_coord * 2.7 ) ) * 0.4;
         float streak = smoothstep( 0.35, 0.95, thr );
         float body = 0.55 + 0.45 * fbm( vec2( p.x * 9.0, fall_coord * 0.6 ) );
         // Band across the width.

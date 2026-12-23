@@ -229,7 +229,8 @@ vec2 wind( vec2 uv )
     vec2 g = texGrad( uv, 7.0 ) + 0.5 * texGrad( uv, 5.5 );
     vec2 v = vec2( -g.y, g.x ) * 0.03;
     v += gRough * 0.4
-         * ( vec2( valueNoise2( uv * 20.0 + sceneTime * 0.2 ), valueNoise2( uv * 20.0 + 7.0 - sceneTime * 0.2 ) ) - 0.5 );
+         * ( vec2( valueNoise2( uv * 20.0 + sceneTime * 0.2 ), valueNoise2( uv * 20.0 + 7.0 - sceneTime * 0.2 ) )
+             - 0.5 );
     return v;
 }
 

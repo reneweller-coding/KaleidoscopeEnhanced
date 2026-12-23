@@ -252,7 +252,8 @@ void main()
     col *= 0.88 + 0.12 * smoothstep( 0.0, 0.08, wash );
     // Calligraphic strokes: thin isolines of a second warped field, broken.
     float rough = clamp( audioRoughness, 0.0, 1.0 );
-    float sf = fbm( p * 2.5 + 2.0 * w2 + vec2( 0.0, 0.3 * T ) + rough * 0.15 * vec2( valueNoise2( p * 30.0 + T * 20.0 ) ) );
+    float sf = fbm( p * 2.5 + 2.0 * w2 + vec2( 0.0, 0.3 * T )
+                    + rough * 0.15 * vec2( valueNoise2( p * 30.0 + T * 20.0 ) ) );
     float e = 0.004;
     float sfx = fbm( ( p + vec2( e, 0.0 ) ) * 2.5 + 2.0 * w2 + vec2( 0.0, 0.3 * T )
                      + rough * 0.15 * vec2( valueNoise2( ( p + vec2( e, 0.0 ) ) * 30.0 + T * 20.0 ) ) );

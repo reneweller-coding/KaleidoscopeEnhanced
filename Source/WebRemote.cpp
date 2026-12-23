@@ -847,8 +847,8 @@ void WebRemote::handleConnection()
                     const QString   path = url.path();
                     const QUrlQuery q( url );
                     const bool      reads = path == "/" || path == "/api/state" || path == "/api/snapshot"
-                                            || path == "/api/color" || path == "/api/thumb" || path == "/api/scenes" || path == "/api/lastshot"
-                                            || path == "/api/rate" || path == "/api/beat";
+                                            || path == "/api/color" || path == "/api/thumb" || path == "/api/scenes"
+                                            || path == "/api/lastshot" || path == "/api/rate" || path == "/api/beat";
                     const bool      allowed = reads || headerValue( req, "X-Kaleido" ) == "1";
 
                     // A request that does something wakes a resting show; the page's own polling does not.
@@ -930,7 +930,7 @@ void WebRemote::handleConnection()
                     }
                     else if ( path == "/api/color" )
                         body = m_widget->remoteColor(); // the ambilight colour, for Home Assistant
-                    else if ( path == "/api/key" ) // a remote key (?k=up, ok, menu, back, ...), e.g. from Kodi
+                    else if ( path == "/api/key" )      // a remote key (?k=up, ok, menu, back, ...), e.g. from Kodi
                         body = m_widget->remoteKey( q.queryItemValue( "k" ) ) ? "{\"ok\":true}" : "{\"ok\":false}";
 
                     else if ( path == "/api/next" )

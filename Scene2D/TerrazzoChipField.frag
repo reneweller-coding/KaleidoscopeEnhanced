@@ -160,7 +160,8 @@ void main()
     vec3  c = imgLod( ( pt - vec2( sin( t ), cos( 0.8 * t ) ) ) / N * 0.8 + 0.5, 1.5 );
     float chip = smoothstep( 0.02 + 0.06 * clamp( mortarP, 0.0, 1.0 ), 0.07 + 0.08 * clamp( mortarP, 0.0, 1.0 ),
                              ( d2 - d1 ) * 0.5 );
-    vec3  mortar = vec3( 0.72, 0.7, 0.66 ) * ( 0.8 + 0.3 * valueNoise2( p * 120.0 ) ) * ( 0.5 + 0.7 * imgLod( uv, 4.5 ) );
+    vec3  mortar = vec3( 0.72, 0.7, 0.66 ) * ( 0.8 + 0.3 * valueNoise2( p * 120.0 ) )
+                   * ( 0.5 + 0.7 * imgLod( uv, 4.5 ) );
     float speck = 0.9 + 0.2 * valueNoise2( q * 14.0 + cg * 5.0 );
     float gloss = exp( -pow( ( p.x * 0.5 + p.y - 0.6 * sin( 0.2 * t * 10.0 ) ) / 0.25, 2.0 ) )
                   * ( 0.1 + 0.3 * clamp( audioSwell, 0.0, 1.0 ) );

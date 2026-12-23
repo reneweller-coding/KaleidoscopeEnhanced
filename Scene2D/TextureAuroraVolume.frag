@@ -244,7 +244,7 @@ void main()
         float rays = 0.6
                      + 0.4
                            * valueNoise2( vec2( p.x * ( 30.0 + 40.0 * clamp( rayP, 0.0, 1.0 ) ) + fk * 7.0,
-                                           T * 3.5 + 1.5 * rough ) );
+                                                T * 3.5 + 1.5 * rough ) );
         float I = lower * rays;
         vec3  c = mix( green, violet, smoothstep( 0.02, 0.25, d ) );
         col += c * I * ( 0.5 + 0.7 * bass ) * on;

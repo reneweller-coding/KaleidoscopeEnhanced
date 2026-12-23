@@ -231,7 +231,8 @@ void main()
         w = mix( w, w * vec3( 0.85, 0.95, 1.0 ), 0.3 );
         w *= 0.75 + 0.3 * clamp( audioBass, 0.0, 1.0 );
         // Sun-glitter column under the sun.
-        float gl = exp( -abs( p.x - sunP.x ) * 18.0 ) * pow( valueNoise2( vec2( p.x * 80.0, c * 3.0 + T * 0.5 ) ), 6.0 ) * s;
+        float gl = exp( -abs( p.x - sunP.x ) * 18.0 ) * pow( valueNoise2( vec2( p.x * 80.0, c * 3.0 + T * 0.5 ) ), 6.0 )
+                   * s;
         w += vec3( 1.0, 0.85, 0.55 ) * gl * 2.0;
         // A breeze crossing one pane: fine ripples, brighter on the treble.
         float breeze = step( 0.9, hash21( vec2( band, floor( T * 0.15 ) ) ) )

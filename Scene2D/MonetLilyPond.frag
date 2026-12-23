@@ -251,7 +251,7 @@ void main()
                 vec2  d = g - ctr;
                 d = mat2( cos( ang ), -sin( ang ), sin( ang ), cos( ang ) ) * d;
                 float e = length( d * vec2( 0.55, 1.6 ) ); // a horizontal dab
-                e += 0.25 * valueNoise2( d * 3.0 + c );         // bristly edge
+                e += 0.25 * valueNoise2( d * 3.0 + c );    // bristly edge
                 if ( e < best_d )
                 {
                     best_d = e;

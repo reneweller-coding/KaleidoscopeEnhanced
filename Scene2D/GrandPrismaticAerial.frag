@@ -188,13 +188,14 @@ void main()
     float mat = smoothstep( 0.42, 0.3, s + 0.08 * ( fingers - 0.5 ) );
     col = mix( sinter * ( 0.93 + 0.07 * valueNoise2( p * 200.0 ) ) * ( 0.95 + 0.08 * fbm( p * 6.0 ) ), col, mat );
     // Orange runoff channels trailing away over the crust.
-    float run = smoothstep( 0.62, 0.72,
-                            mix( fbm( vec2( ang * 5.0 + 3.0, r * 1.5 ) ),
-                                 fbm( vec2( ( ang - 6.2831853 ) * 5.0 + 3.0, r * 1.5 ) ), seamW( ang ) )
-                                + 0.1
-                                      * ( mix( valueNoise2( vec2( ang * 80.0, r * 6.0 ) ),
-                                               valueNoise2( vec2( ( ang - 6.2831853 ) * 80.0, r * 6.0 ) ), seamW( ang ) )
-                                          - 0.5 ) )
+    float run = smoothstep(
+                    0.62, 0.72,
+                    mix( fbm( vec2( ang * 5.0 + 3.0, r * 1.5 ) ),
+                         fbm( vec2( ( ang - 6.2831853 ) * 5.0 + 3.0, r * 1.5 ) ), seamW( ang ) )
+                        + 0.1
+                              * ( mix( valueNoise2( vec2( ang * 80.0, r * 6.0 ) ),
+                                       valueNoise2( vec2( ( ang - 6.2831853 ) * 80.0, r * 6.0 ) ), seamW( ang ) )
+                                  - 0.5 ) )
                 * smoothstep( 0.3, 0.5, s ) * smoothstep( 1.2, 0.5, s );
     col = mix( col, mix( orng, rust, 0.5 ), run * 0.6 );
     // Terraces: faint ridges on the crust.

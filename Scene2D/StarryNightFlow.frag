@@ -193,7 +193,10 @@ void main()
             // Grooves: fine noise, advected along the stroke direction.
             vec2 nq0 = q * vec2( 95.0, 95.0 ) - f * ( cyc0 - 0.5 ) * 60.0;
             vec2 nq1 = q * vec2( 95.0, 95.0 ) + 37.0 - f * ( cyc1 - 0.5 ) * 60.0;
-            groove += ( 0.5 + ( ( valueNoise2( nq0 ) - 0.5 ) * cw0 + ( valueNoise2( nq1 ) - 0.5 ) * ( 1.0 - cw0 ) ) * cnorm ) * w;
+            groove += ( 0.5
+                        + ( ( valueNoise2( nq0 ) - 0.5 ) * cw0 + ( valueNoise2( nq1 ) - 0.5 ) * ( 1.0 - cw0 ) )
+                              * cnorm )
+                      * w;
             wsum += w;
             q += f * h * sgn;
         }

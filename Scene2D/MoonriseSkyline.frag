@@ -187,8 +187,8 @@ void main()
         vec2  ty = mu - vec2( -0.15, -0.6 );
         float ta = atan( ty.y, ty.x );
         float rays = smoothstep( 0.55, 0.9,
-                                 mix( valueNoise2( vec2( ta * 5.0, 1.0 ) ), valueNoise2( vec2( ( ta - 6.2831853 ) * 5.0, 1.0 ) ),
-                                      seamW( ta ) ) )
+                                 mix( valueNoise2( vec2( ta * 5.0, 1.0 ) ),
+                                      valueNoise2( vec2( ( ta - 6.2831853 ) * 5.0, 1.0 ) ), seamW( ta ) ) )
                          * smoothstep( 0.3, 0.7,
                                        mix( valueNoise2( vec2( ta * 5.0, length( ty ) * 6.0 ) ),
                                             valueNoise2( vec2( ( ta - 6.2831853 ) * 5.0, length( ty ) * 6.0 ) ),

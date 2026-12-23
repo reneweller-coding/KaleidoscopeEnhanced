@@ -235,7 +235,8 @@ void main()
     float T = sceneTime + sceneAdvance * 0.5 + 42.0 * 1.55;
 
     // Dark paper with a faint fibre.
-    vec3 col = vec3( 0.025, 0.03, 0.05 ) * ( 0.85 + 0.3 * valueNoise2( p * 300.0 ) ) + vec3( 0.01 ) * valueNoise2( p * 8.0 );
+    vec3 col = vec3( 0.025, 0.03, 0.05 ) * ( 0.85 + 0.3 * valueNoise2( p * 300.0 ) )
+               + vec3( 0.01 ) * valueNoise2( p * 8.0 );
 
     float R = 0.42;
     float D = 42.0; // seconds per figure

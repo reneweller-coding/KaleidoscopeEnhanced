@@ -278,19 +278,27 @@ public:
      * All on the GUI thread (QTcpServer + paintGL), so no locking is needed.
      **/
     QByteArray remoteSnapshot();
-    /** The picture's leading colour for an ambilight, as JSON {"r","g","b","bright"} (0-255): the mean of the live
-     * preview weighted by saturation x brightness, so the coloured parts lead and a black background does not grey it.
-     * Computed with each preview (~1 Hz); polling it keeps the preview running like /api/snapshot does. "{}" before
-     * the first preview. Added 06.12.2026 for Home Assistant (the bedroom lamps follow the show under Kodi).
+    /**  The picture's leading colour for an ambilight (06.12.2026, for home automation).
+     *
+     * @return
+     *   JSON {"r","g","b","bright"}, each 0-255; "{}" before the first preview.
+     *
+     * The mean of the live preview weighted by saturation x brightness, so the coloured parts lead and a black
+     * background does not grey it. Computed with each preview (~1 Hz); polling it keeps the preview running like
+     * /api/snapshot does.
      **/
     QByteArray remoteColor();
-    /** Presses one remote-control key as if it came from the keyboard: the on-screen menu and everything else in
-     * keyPressEvent() see it the same way. For a remote whose keyboard belongs to another program -- under Kodi the
-     * add-on service.kaleidoscope hands the Sofabaton's arrows, OK, Menu and Back to the show while Kodi keeps the
-     * keyboard (07.12.2026); keys posted to the window do not arrive while it is not active.
+    /**  Presses one remote-control key as if it came from the keyboard: the on-screen menu and everything else in
+     * keyPressEvent() see it the same way.
      *
-     * @param[in] name  up, down, left, right, ok, back, menu, esc, pageup or pagedown
-     * @return true if the name is one of these
+     * @param name  up, down, left, right, ok, back, menu, esc, pageup or pagedown. (in)
+     *
+     * @return
+     *   True if the name is one of these.
+     *
+     * For a remote whose keyboard belongs to another program -- under Kodi the add-on service.kaleidoscope hands the
+     * remote's arrows, OK, Menu and Back to the show while Kodi keeps the keyboard (07.12.2026); keys posted to the
+     * window do not arrive while it is not active.
      **/
     bool remoteKey( const QString &name );
     /** Favorites the currently active effect (same as key 'f'). */
@@ -979,7 +987,7 @@ protected:
     // Web-remote live preview: small JPEG of the output, refreshed ~1 Hz in
     // paintGL while the phone page polls /api/snapshot.
     QByteArray m_snapJpg; ///< Cached JPEG-encoded downscaled output frame for the web remote's live preview.
-    QByteArray m_snapColor = "{}"; ///< The preview's leading colour as JSON (remoteColor()), set with m_snapJpg.
+    QByteArray m_snapColor = "{}";    ///< The preview's leading colour as JSON (remoteColor()), set with m_snapJpg.
     qint64     m_snapWantedUntil = 0; ///< m_fpsTimer deadline until which the snapshot keeps refreshing (extended by
                                       ///< remoteSnapshot()).
     qint64 m_snapLast = 0;            ///< m_fpsTimer timestamp of the last snapshot refresh (throttles to ~1 Hz).

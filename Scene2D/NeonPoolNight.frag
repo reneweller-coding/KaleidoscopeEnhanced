@@ -149,7 +149,8 @@ void main()
     if ( box < 0.0 )
     {
         // Refraction: the floor seen through rippling water.
-        vec2 rip = vec2( valueNoise2( q * 8.0 + vec2( T * 0.3, 0.0 ) ), valueNoise2( q * 8.0 + vec2( 0.0, T * 0.27 ) + 5.0 ) )
+        vec2 rip = vec2( valueNoise2( q * 8.0 + vec2( T * 0.3, 0.0 ) ),
+                         valueNoise2( q * 8.0 + vec2( 0.0, T * 0.27 ) + 5.0 ) )
                    - 0.5;
         // (the ripples' height on the swell, V7d: on the bass the water's surface jumped with every note)
         vec2 fq = q + rip * 0.01 * ( 1.0 + swell );

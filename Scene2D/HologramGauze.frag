@@ -270,7 +270,8 @@ void main()
     float halo = exp( -max( length( ( p - Hc ) / ( Hs * vec2( 1.1, 1.2 ) ) ) - 0.7, 0.0 ) * 5.0 );
     col += vec3( 0.35, 0.55, 0.9 ) * halo * 0.08 * bright;
     // The gauze itself shows only faintly where the light touches it.
-    col += vec3( 0.5, 0.6, 0.7 ) * 0.015 * ( 0.5 + 0.5 * sin( p.x * 90.0 + 2.0 * valueNoise2( p * 5.0 ) ) ) * halo * bright;
+    col += vec3( 0.5, 0.6, 0.7 ) * 0.015 * ( 0.5 + 0.5 * sin( p.x * 90.0 + 2.0 * valueNoise2( p * 5.0 ) ) ) * halo
+           * bright;
 
     // Heavy red curtains framing the stage opening, their folds catching the glow.
     {

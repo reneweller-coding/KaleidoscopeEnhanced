@@ -906,6 +906,12 @@ to the internet. Other web pages cannot drive it: an action needs the header
 too), reading the state and the preview does not, and a request has to name
 this PC — an IP address, `localhost` or its own name — as its host.
 
+**For scripts and home automation:** `/api/color` answers with the picture's
+leading colour (`r`, `g`, `b`, `bright`, about once a second), so lamps in the
+room can follow the show. `/api/key?k=up` presses a key — `up`, `down`, `left`,
+`right`, `ok`, `back`, `menu`, `esc`, `pageup`, `pagedown` — for a remote control
+whose keyboard belongs to another program, a media centre for instance.
+
 **Finding it:** the menu's Info page names the address(es) a phone reaches it
 at -- the PC's real network adapters, cable first, never a VPN tunnel or a
 virtual switch -- and OK on one shows a card with its QR code: point the
@@ -1211,8 +1217,10 @@ External services used by the optional online features: lyrics from
 Spout output/input via the vendored **Spout2 SDK** (BSD-2).
 
 Built and tested on Qt 6.11.1 / Visual Studio 2026 (toolset v145), x64,
-NVIDIA OpenGL 4.6. Rendering targets OpenGL 4.3 core; all shaders are GLSL
-330 core.
+NVIDIA OpenGL 4.6. Since 1.22.0 the shaders compile on AMD too: all 3,400 of
+early December 2026 did on a Radeon 780M, and `Tools/shadercheck.py` refuses the
+spellings AMD does not take. Rendering targets OpenGL 4.3 core; all shaders are
+GLSL 330 core.
 
 ---
 

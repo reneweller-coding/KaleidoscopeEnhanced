@@ -187,7 +187,8 @@ void main()
     vec3 soil = vec3( 0.35, 0.28, 0.2 );
     vec3 leaves = vec3( 0.2, 0.4, 0.15 );
     vec3 col = mix( flower * ( 0.85 + 0.35 * band[kind] ), mix( leaves, soil, 0.5 ), furrow * 0.7 );
-    col = mix( col, mix( leaves, soil, step( 0.93, hash21( pi + 9.0 ) ) ) * ( 0.9 + 0.1 * valueNoise2( q * 60.0 ) ), bare );
+    col = mix( col, mix( leaves, soil, step( 0.93, hash21( pi + 9.0 ) ) ) * ( 0.9 + 0.1 * valueNoise2( q * 60.0 ) ),
+               bare );
     // Tractor tracks across the stripes.
     float track = smoothstep( 0.012, 0.004, abs( pf.x - 0.3 - 0.4 * h ) ) * ( 1.0 - bare );
     col = mix( col, soil * 1.1, track * 0.7 );

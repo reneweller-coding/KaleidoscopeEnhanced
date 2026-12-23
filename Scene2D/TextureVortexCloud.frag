@@ -229,7 +229,8 @@ void main()
     // Cloud detail: noise in (spiral angle on the circle, log radius), several scales.
     float cl = fbm( u * 2.0 + vec2( lr * 3.0, 0.0 ) ) * 0.45
                + fbm( ua * 1.5 + vec2( lr * 5.0, 3.0 ) + rough * 0.5 * u ) * 0.35;
-    cl += 0.3 * fbm( vec2( u * 6.0 ) + vec2( lr * 14.0, 7.0 ) ) + 0.15 * valueNoise2( u * 18.0 + vec2( lr * 40.0, 1.0 ) );
+    cl += 0.3 * fbm( vec2( u * 6.0 ) + vec2( lr * 14.0, 7.0 ) )
+          + 0.15 * valueNoise2( u * 18.0 + vec2( lr * 40.0, 1.0 ) );
     float dens = smoothstep( 0.35 - 0.2 * clamp( densityP, 0.0, 1.0 ), 0.8, cl * 0.7 + band * 0.45 );
     // The eye: clear and bright in the middle.
     float eye_r = 0.06 + 0.1 * clamp( eyeP, 0.0, 1.0 );

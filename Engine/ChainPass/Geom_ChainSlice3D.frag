@@ -522,7 +522,8 @@ vec3 fWarp( vec3 p, float s, float t )
     gDR *= 1.0 + 1.3 * s;
     return p
            + s
-                 * ( vec3( valueNoise2( p.yz * 0.8 + t ), valueNoise2( p.zx * 0.8 + 3.1 - t ), valueNoise2( p.xy * 0.8 + 5.7 + t ) )
+                 * ( vec3( valueNoise2( p.yz * 0.8 + t ), valueNoise2( p.zx * 0.8 + 3.1 - t ),
+                           valueNoise2( p.xy * 0.8 + 5.7 + t ) )
                      - 0.5 )
                  * 1.6;
 }

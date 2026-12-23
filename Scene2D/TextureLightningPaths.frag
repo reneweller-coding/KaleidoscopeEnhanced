@@ -245,7 +245,8 @@ void main()
     float T = 0.05 * sceneTime + 0.5 * audioAdvance;
     vec2  warp = vec2( luma( imgLod( uv, 4.0 ) ), luma( imgLod( uv + 0.37, 4.0 ) ) ) - 0.5;
     vec2  wq = q + warp * 1.5
-               + 0.02 * rough * vec2( valueNoise2( q * 60.0 + sceneTime * 12.0 ), valueNoise2( q * 60.0 - sceneTime * 12.0 ) );
+               + 0.02 * rough
+                     * vec2( valueNoise2( q * 60.0 + sceneTime * 12.0 ), valueNoise2( q * 60.0 - sceneTime * 12.0 ) );
     float e = 0.002;
     float n1 = fbm( wq + vec2( T, 0.0 ) );
     vec2  g1 = vec2( fbm( wq + vec2( T + e, 0.0 ) ) - n1, fbm( wq + vec2( T, e ) ) - n1 ) / e;

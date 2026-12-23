@@ -192,7 +192,7 @@ void main()
     float fw = fwidth( cq.x ) * 1.2 + 1e-4;
     float fine = smoothstep( 0.5, 0.7, fbm( q * 1.1 + 9.0 ) );
     float present = 0.2 + 0.8 * smoothstep( 0.3, 0.6, valueNoise2( cq * 1.7 + 2.0 ) ); // not every border has cracked
-                                                                                  // through
+                                                                                       // through
     float cr = smoothstep( fw * 2.0 + 0.01 + 0.025 * valueNoise2( cq * 4.0 ), 0.0, c1 ) * present
                + 0.35 * smoothstep( fw * 5.0 + 0.015, 0.0, c2 ) * fine;
     cr += exp( -c1 * 14.0 ) * 0.18; // the crack planes glow softly inside the ice

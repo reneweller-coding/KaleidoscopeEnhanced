@@ -176,7 +176,8 @@ void main()
     // Rain curtains in the distance: dark grey streaks hanging to the horizon.
     float rain = smoothstep( 0.55, 0.8, valueNoise2( vec2( p.x * 5.0 + T * 0.004, 0.0 ) ) )
                  * smoothstep( 0.25, horizon, p.y ) * step( horizon, p.y );
-    col = mix( col, vec3( 0.18, 0.2, 0.24 ) * ( 0.8 + 0.2 * valueNoise2( vec2( p.x * 80.0, p.y * 3.0 ) ) ), rain * 0.6 );
+    col = mix( col, vec3( 0.18, 0.2, 0.24 ) * ( 0.8 + 0.2 * valueNoise2( vec2( p.x * 80.0, p.y * 3.0 ) ) ),
+               rain * 0.6 );
 
     // The land: rolling hills in layers; rapeseed fields in patches.
     // Light on the land: the sunlit patch under the gap, drifting.
@@ -192,8 +193,9 @@ void main()
             float depth = 1.0 - fl / 3.0; // 1 far .. 0 near
             // Field patchwork along the slope: rapeseed yellow, green wheat,
             // dark hedgerows between.
-            vec2  fq = vec2( p.x * ( 3.0 + fl * 2.0 ) + fl * 3.0, ( h - p.y ) * ( 8.0 + fl * 4.0 ) );
-            vec2  fw = fq + 0.6 * vec2( valueNoise2( fq * 0.3 + 3.0 ), valueNoise2( fq * 0.3 + 7.0 ) ); // irregular field shapes
+            vec2 fq = vec2( p.x * ( 3.0 + fl * 2.0 ) + fl * 3.0, ( h - p.y ) * ( 8.0 + fl * 4.0 ) );
+            vec2 fw = fq + 0.6 * vec2( valueNoise2( fq * 0.3 + 3.0 ), valueNoise2( fq * 0.3 + 7.0 ) ); // irregular
+                                                                                                       // field shapes
             float cell = hash21( floor( vec2( fw.x * 0.8, fw.y * 0.4 ) ) + fl * 11.0 );
             vec3  field = ( cell > 0.28 ) ? vec3( 1.0, 0.85, 0.05 ) : vec3( 0.35, 0.52, 0.12 );
             field = mix( field, field * imgPalette( 0.15 + hueP * 0.159 ) * 1.6, 0.08 );
@@ -223,8 +225,8 @@ void main()
         float ch = horizon - 0.06 + 0.05 * hills * ( fbm( vec2( cx * 1.9 + 9.0, 1.0 ) ) - 0.5 ) * 1.5;
         vec2  tq = p - vec2( cx, ch );
         float trunk = step( abs( tq.x ), 0.003 ) * step( 0.0, tq.y ) * step( tq.y, 0.03 );
-        float crown = step( length( ( tq - vec2( 0.0, 0.045 ) ) * vec2( 1.0, 1.2 ) ) + 0.006 * valueNoise2( tq * 300.0 ),
-                            0.028 );
+        float crown = step(
+            length( ( tq - vec2( 0.0, 0.045 ) ) * vec2( 1.0, 1.2 ) ) + 0.006 * valueNoise2( tq * 300.0 ), 0.028 );
         col = mix( col, vec3( 0.04, 0.06, 0.03 ), clamp( trunk + crown, 0.0, 1.0 ) );
         vec2  hq = p - vec2( cx - 0.12, ch );
         float house = step( abs( hq.x ), 0.025 ) * step( 0.0, hq.y )

@@ -277,7 +277,8 @@ void main()
         lamp = mr.r;
         faux = mr.a;
     }
-    vec3 lamps = base * ( lamp / max( max( base.r, max( base.g, base.b ) ), 0.02 ) ); // the base colour gives the hue only
+    vec3 lamps = base * ( lamp / max( max( base.r, max( base.g, base.b ) ), 0.02 ) ); // the base colour gives the hue
+                                                                                      // only
     base *= shade;
 
     float lam = max( dot( n, normalize( vec3( -0.42, 0.66, -0.62 ) ) ), 0.0 );

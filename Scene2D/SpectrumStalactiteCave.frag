@@ -153,7 +153,8 @@ void main()
         float thick = 0.012 + 0.02 * ( 1.0 - fk / 32.0 );
         float tip_y = ceiling - len;
         float dy = ceiling - q.y; // distance down from the ceiling
-        float half_w = thick * ( 1.0 - clamp( dy / len, 0.0, 1.0 ) ) * ( 1.0 + 0.2 * valueNoise2( vec2( fk, dy * 20.0 ) ) );
+        float half_w = thick * ( 1.0 - clamp( dy / len, 0.0, 1.0 ) )
+                       * ( 1.0 + 0.2 * valueNoise2( vec2( fk, dy * 20.0 ) ) );
         float dx = abs( q.x - x );
         float inside = step( dx, half_w ) * step( q.y, ceiling ) * step( tip_y, q.y );
         if ( inside > 0.5 )
