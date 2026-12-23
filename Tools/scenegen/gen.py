@@ -4087,19 +4087,28 @@ def assemble(name):
     return folder, _doc.annotate(text, os.path.join(folder, name + ".frag"))
 
 
-def build(name):
-    """Writes Scene2D|FX/<name>.frag with the CGVR guidelines' names and layout (Tools/cgvr_glsl_names.py)."""
+PASS_LABS = ("ChainLab2D", "FxChain", "ChainLab3D", "ChainSlice3D")
+
+
+def build(name, passes=True):
+    """Writes Scene2D|FX/<name>.frag with the CGVR guidelines' names and layout (Tools/cgvr_glsl_names.py).
+
+    passes: whether a chain lab's pass shaders follow at once.  They come from the labs' assembled sources, not from
+    the files, so several labs in one call need them once, at the end."""
     folder, text = assemble(name)
     path = os.path.join(ROOT, folder, name + ".frag")
     io.open(path, "w", encoding="utf-8", newline="\n").write(_cgvr.layout_and_names(text, path))
     print("gebaut:", name)
     # The app runs these two labs' chains as passes (Engine/ChainPass): their
     # pass shaders and final shaders follow every rebuild.
-    if name in ("ChainLab2D", "FxChain", "ChainLab3D", "ChainSlice3D"):
+    if passes and name in PASS_LABS:
         import make_chainpass
         make_chainpass.main()
 
 
 if __name__ == "__main__":
     for n in sys.argv[1:]:
-        build(n)
+        build(n, passes=False)
+    if set(sys.argv[1:]) & set(PASS_LABS):
+        import make_chainpass
+        make_chainpass.main()

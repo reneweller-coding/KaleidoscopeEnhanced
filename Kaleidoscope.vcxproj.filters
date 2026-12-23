@@ -215,6 +215,9 @@
     <ClInclude Include="Source\PhotoDepth.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Source\PhotoParts.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Source\CueReceiver.h">
       <Filter>Header Files</Filter>
     </ClInclude>

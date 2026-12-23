@@ -610,7 +610,8 @@ float chainLod( sampler2D t, ivec2 ip, vec2 c0, float lod, int plane )
     vec2  d = texelFetch( t, min( ip + ivec2( 0, 1 ), m ), 0 ).xy - c0,
           e = c0 - texelFetch( t, max( ip - ivec2( 0, 1 ), ivec2( 0 ) ), 0 ).xy;
     float s = max( min( dot( a, a ), dot( b, b ) ), min( dot( d, d ), dot( e, e ) ) );
-    lod = clamp( max( lod, 0.5 * log2( max( s, 1e-12 ) ) + 10.0 ), 0.0, 9.0 ); // a photo is some 1024 texels
+    lod = clamp( max( lod, 0.5 * log2( max( s, 1e-12 ) ) + 10.0 ), 0.0, max( lod, 9.0 ) ); // a photo is some 1024
+                                                                                           // texels
     return calmLod( plane, c0, sqrt( s ), lod );
 }
 /**  What one plane shows: the photo at the end of its chain, lit as its pieces are.
@@ -703,7 +704,7 @@ void main()
     float shade = gn.w;
     vec3  n_calm = n;
     float dust = hit ? calmDust( ip, rd, n_calm, shade ) : 0.0;
-    lod = mix( lod, 9.0, dust ); // dust has no picture, only the photo's mean colour
+    lod = mix( lod, 12.0, dust ); // dust has no picture, only the photo's mean colour
     vec3 tex0 = colour3T( n_geo, lod, chainPal() );
     // relief: the colour chain's brightness as height; its slope on the surface from the
     // screen-space derivatives (bump mapping without tangents, Mikkelsen 2010)

@@ -37,7 +37,7 @@
  * runs), orderP (the order of the four stages: one of 24), morphP (the chain walk: none, one stage, or every stage and the
  * look -- driven by the music, always as a cross-fade), styleP (photo / relief / glowing edges / contour lines / flow), speedP (flow
  * speed), detailP (texture sharpness), paletteP (photo colours / colour field), hueP.
- * pieceP (23.12.2026): the photo taken apart before the chain, 0 = whole -- 46 ways to cut it up, lay it out in space,
+ * pieceP (23.12.2026): the photo taken apart before the chain, 0 = whole -- 50 ways to cut it up, lay it out in space,
  * nest it in itself or bend it, every piece under a matrix of its own and none of them a mirror.  The app shows the lab in
  * acts (EffectShader::stepActs()): worlds of seven kinds (a mirror chain, a map, a flow, cut pieces, pieces in space,
  * nested pieces, a mosaic of chains) follow each other at the music's sections, no kind returning before the others were

@@ -42,6 +42,7 @@
 #include "PictureGuard.h"
 #include "ContinuityWatch.h"
 #include "PhotoDepth.h"
+#include "PhotoParts.h"
 #include "PresentPass.h"
 #include "SceneScheduler.h"
 #include "CueReceiver.h"
@@ -1366,6 +1367,7 @@ private:
                                ///< loadNewTexture().
     // The photo's depth (26.11.2026, PhotoDepth.h), loaded with m_nextImage.
     PhotoDepth::Info m_nextImageDepth; ///< m_nextImage's depth (its map is in the image's alpha), written with it.
+    PhotoParts::Map  m_nextImageParts; ///< m_nextImage's parts along its own outlines, written with it.
 
 
     QStringList m_imageList; ///< Flat list of all image file paths found under the configured image directory (see
@@ -2582,6 +2584,9 @@ private:
     // it as photoDepthAmt, photoFocus, photoSubject (EffectShader::M_PhotoDepthAmt ..., set in updateImageState()).
     PhotoDepth::Info m_actDepth;  ///< The depth of the photo in m_actTex (tex0).
     PhotoDepth::Info m_nextDepth; ///< The depth of the photo in m_nextTex (tex1).
+    // The photo's parts (23.12.2026, PhotoParts.h), swapped with the textures as well (EffectShader::M_PhotoPartsTex).
+    GLuint m_actParts = 0;  ///< The parts of the photo in m_actTex, a texture; 0 until one was loaded.
+    GLuint m_nextParts = 0; ///< The parts of the photo in m_nextTex.
     // KALEIDO_SHOW_DEPTH (plan T2): the depth view's program and framebuffer.
     GLuint m_depthViewProg = 0; ///< Engine/DepthView.frag, built on first use.
     GLuint m_depthViewFbo = 0;  ///< Framebuffer with only a scene's colour texture attached (the depth is sampled).

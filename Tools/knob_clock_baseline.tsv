@@ -229,25 +229,33 @@ Scene2D/Chain3DTwistTorus.frag	audioSwell	main: vec3 sc = mix ( surf + rim_c * f
 Scene2D/Chain3DTwistTorus.frag	audioSwell	main: vec3 surf = [tex] * lc * ( 0.3 + 0.75 * diff + 0.45 * lamp ) * ao * drift
 Scene2D/Chain3DTwistTorus.frag	hueP	main: vec3 sc = mix ( surf + rim_c * fres * ( ChainPhotoOnly ? 0.0 : 0.15 + 0.6 * kick ) , rim * 1.3 + [rim_c] * 0.12 * ao , smoothstep ( 0.5 , 1.0 , st ) )
 Scene2D/Chain3DTwistTorus.frag	hueP	main: vec3 surf = [tex] * lc * ( 0.3 + 0.75 * diff + 0.45 * lamp ) * ao * drift
+Scene2D/ChainLab2D.frag	audioBass	depthLookCol: return ph * ( 1.0 - 0.5 * amp + amp * [wv] )
+Scene2D/ChainLab2D.frag	audioBass	freqDepth: col = col * ( 1.0 + 2.0 * [bn] * head ) + 0.8 * bn * head * own
 Scene2D/ChainLab2D.frag	audioBass	main: col += [gc] * edge * kick * 0.55 * ( ( s0 <= 1 ? 1.0 - sf : 0.0 ) + ( s1 <= 1 ? sf : 0.0 ) )
 Scene2D/ChainLab2D.frag	audioBass	main: vec3 col = mix ( [looks] [ s0 ] , looks [ s1 ] , sf )
 Scene2D/ChainLab2D.frag	audioBass	main: vec3 photo = max ( ( ph - m ) * ( ChainPhotoOnly ? 1.0 : 1.35 ) + m , 0.0 ) * ( 0.45 + 1.1 * smoothstep ( 0.05 , 0.7 , [m] ) )
 Scene2D/ChainLab2D.frag	audioBuildUp	voiceRoles: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * bu ) , 0.0 ) * ( 1.0 - 0.3 * [bu] * smoothstep ( 0.2 , 0.75 , r ) )
+Scene2D/ChainLab2D.frag	audioHat	freqDepth: return col * ( 1.0 + [gl] ) + 0.8 * gl * own
 Scene2D/ChainLab2D.frag	audioHat	main: col += [gc] * edge * kick * 0.55 * ( ( s0 <= 1 ? 1.0 - sf : 0.0 ) + ( s1 <= 1 ? sf : 0.0 ) )
 Scene2D/ChainLab2D.frag	audioHat	main: vec3 col = mix ( [looks] [ s0 ] , looks [ s1 ] , sf )
 Scene2D/ChainLab2D.frag	audioHat	main: vec3 photo = max ( ( ph - m ) * ( ChainPhotoOnly ? 1.0 : 1.35 ) + m , 0.0 ) * ( 0.45 + 1.1 * smoothstep ( 0.05 , 0.7 , [m] ) )
+Scene2D/ChainLab2D.frag	audioHigh	freqDepth: return col * ( 1.0 + [gl] ) + 0.8 * gl * own
 Scene2D/ChainLab2D.frag	audioHigh	main: col += [gc] * edge * kick * 0.55 * ( ( s0 <= 1 ? 1.0 - sf : 0.0 ) + ( s1 <= 1 ? sf : 0.0 ) )
 Scene2D/ChainLab2D.frag	audioHigh	main: vec3 col = mix ( [looks] [ s0 ] , looks [ s1 ] , sf )
 Scene2D/ChainLab2D.frag	audioHigh	main: vec3 photo = max ( ( ph - m ) * ( ChainPhotoOnly ? 1.0 : 1.35 ) + m , 0.0 ) * ( 0.45 + 1.1 * smoothstep ( 0.05 , 0.7 , [m] ) )
+Scene2D/ChainLab2D.frag	audioKick	freqDepth: col = col * ( 1.0 + 2.0 * [bn] * head ) + 0.8 * bn * head * own
 Scene2D/ChainLab2D.frag	audioKick	main: col += [gc] * edge * kick * 0.55 * ( ( s0 <= 1 ? 1.0 - sf : 0.0 ) + ( s1 <= 1 ? sf : 0.0 ) )
 Scene2D/ChainLab2D.frag	audioKick	main: vec3 col = mix ( [looks] [ s0 ] , looks [ s1 ] , sf )
 Scene2D/ChainLab2D.frag	audioKick	main: vec3 photo = max ( ( ph - m ) * ( ChainPhotoOnly ? 1.0 : 1.35 ) + m , 0.0 ) * ( 0.45 + 1.1 * smoothstep ( 0.05 , 0.7 , [m] ) )
+Scene2D/ChainLab2D.frag	audioMid	freqDepth: col = col * ( 1.0 + 2.0 * bn * [head] ) + 0.8 * bn * head * own
+Scene2D/ChainLab2D.frag	audioMid	freqDepth: col = max ( l + ( col - l ) * ( 1.0 + fdVar ( vi , 17.0 , 0.5 , 1.1 ) * clamp ( [audioMid] , 0.0 , 1.0 ) * w_m ) , 0.0 )
 Scene2D/ChainLab2D.frag	audioMid	main: col += [gc] * edge * kick * 0.55 * ( ( s0 <= 1 ? 1.0 - sf : 0.0 ) + ( s1 <= 1 ? sf : 0.0 ) )
 Scene2D/ChainLab2D.frag	audioMid	main: vec3 col = mix ( [looks] [ s0 ] , looks [ s1 ] , sf )
 Scene2D/ChainLab2D.frag	audioMid	main: vec3 photo = max ( ( ph - m ) * ( ChainPhotoOnly ? 1.0 : 1.35 ) + m , 0.0 ) * ( 0.45 + 1.1 * smoothstep ( 0.05 , 0.7 , [m] ) )
 Scene2D/ChainLab2D.frag	audioMode	main: col += [gc] * edge * kick * 0.55 * ( ( s0 <= 1 ? 1.0 - sf : 0.0 ) + ( s1 <= 1 ? sf : 0.0 ) )
 Scene2D/ChainLab2D.frag	audioMode	main: vec3 col = mix ( [looks] [ s0 ] , looks [ s1 ] , sf )
 Scene2D/ChainLab2D.frag	audioSwell	cantorDist: [else] if ( x > 0.6666667 )
+Scene2D/ChainLab2D.frag	audioSwell	depthLookCol: return ph * ( 1.0 - 0.5 * amp + amp * [wv] )
 Scene2D/ChainLab2D.frag	audioSwell	main: col += [gc] * edge * kick * 0.55 * ( ( s0 <= 1 ? 1.0 - sf : 0.0 ) + ( s1 <= 1 ? sf : 0.0 ) )
 Scene2D/ChainLab2D.frag	audioSwell	main: float nz = valueNoise2 ( ( gChainM + ( [gChainDx] * fd . x + gChainDy * fd . y ) * fk * 3.0 ) * 70.0 )
 Scene2D/ChainLab2D.frag	audioSwell	main: vec3 col = mix ( [looks] [ s0 ] , looks [ s1 ] , sf )

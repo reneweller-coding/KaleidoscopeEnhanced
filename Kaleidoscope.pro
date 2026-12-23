@@ -110,6 +110,7 @@ HEADERS += \
     Source/ScheduleSim.h \
     Source/OsdMenu.h \
     Source/PhotoDepth.h \
+    Source/PhotoParts.h \
     Source/Platform.h \
     Source/PictureGuard.h \
     Source/ContinuityWatch.h \

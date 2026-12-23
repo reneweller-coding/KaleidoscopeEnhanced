@@ -15309,7 +15309,7 @@
 
 
 
-  <TextureShader file="..\\Scene2D\\ChainLab2D.frag" type="normal" mood="psychedelic,dreamy,energetic" probability="0.45" complexity="6" gpuMs="0.83">
+  <TextureShader file="..\\Scene2D\\ChainLab2D.frag" type="normal" mood="psychedelic,dreamy,energetic" probability="0.8" complexity="6" gpuMs="0.83">
     <rig preset="flat"/>
     <float name="chainAP" minValue="0" maxValue="1"></float>
     <float name="chainBP" minValue="0" maxValue="1"></float>
@@ -15355,7 +15355,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene2D\\ChainLabTunnel.frag" type="normal" mood="psychedelic,dreamy,energetic" probability="0.45" complexity="6" gpuMs="0.67">
+  <TextureShader file="..\\Scene2D\\ChainLabTunnel.frag" type="normal" mood="psychedelic,dreamy,energetic" probability="0.1" complexity="6" gpuMs="0.67">
     <rig preset="flat"/>
     <float name="chainAP" minValue="0" maxValue="1"></float>
     <float name="chainBP" minValue="0" maxValue="1"></float>

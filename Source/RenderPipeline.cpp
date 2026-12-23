@@ -2962,6 +2962,7 @@ void RenderPipeline::updateImageState( float timeSinceLastFrameSec )
             m_nextTex = temp;
             m_photoActPath = m_photoNextPath;
             std::swap( m_actDepth, m_nextDepth );
+            std::swap( m_actParts, m_nextParts );
             // the photo just faded out becomes the second photo -- copied before the loader overwrites its slot
             takePhotoB( m_nextTex );
             // loadNewTexture( temp );
@@ -2988,6 +2989,8 @@ void RenderPipeline::updateImageState( float timeSinceLastFrameSec )
     const PhotoDepth::Info &d0 = m_liveTex ? none : m_actDepth, &d1 = m_liveTex ? none : m_nextDepth;
     EffectShader::M_PhotoDepthAmt[0] = d0.map ? 1.f : 0.f;
     EffectShader::M_PhotoDepthAmt[1] = d1.map ? 1.f : 0.f;
+    EffectShader::M_PhotoPartsTex[0] = m_liveTex ? 0u : m_actParts;
+    EffectShader::M_PhotoPartsTex[1] = m_liveTex ? 0u : m_nextParts;
     EffectShader::M_PhotoMask[0] = d0.mask;
     EffectShader::M_PhotoMask[1] = d1.mask;
     const float focus[4] = { d0.focusU, d0.focusV, d1.focusU, d1.focusV };
@@ -5239,6 +5242,35 @@ void RenderPipeline::resolveMsaa( GLuint dstFbo, int w, int h ) const
 }
 
 
+/**  Uploads the parts of a photo.
+ *
+ * @param tex  The slot's texture; made on first use. (in,out)
+ * @param map  The parts; nothing happens if there are none. (in)
+ *
+ * @sideeffects
+ *   Rebinds the texture of the active unit.
+ **/
+static void uploadParts( GLuint &tex, const PhotoParts::Map &map )
+{
+    if ( map.w <= 0 || map.rgba.empty() )
+        return;
+    const bool fresh = tex == 0;
+    if ( fresh )
+        glGenTextures( 1, &tex );
+    glBindTexture( GL_TEXTURE_2D, tex );
+    glPixelStorei( GL_UNPACK_ALIGNMENT, 4 );
+    if ( fresh )
+    {
+        glTexImage2D( GL_TEXTURE_2D, 0, GL_RGBA8, map.w, map.h, 0, GL_RGBA, GL_UNSIGNED_BYTE, map.rgba.data() );
+        glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR );
+        glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR );
+        glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE );
+        glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE );
+    }
+    else
+        glTexSubImage2D( GL_TEXTURE_2D, 0, 0, 0, map.w, map.h, GL_RGBA, GL_UNSIGNED_BYTE, map.rgba.data() );
+}
+
 void RenderPipeline::loadNewTexture( GLuint &texID )
 {
     NanoTimer timer;
@@ -5258,6 +5290,7 @@ void RenderPipeline::loadNewTexture( GLuint &texID )
     // set up texture
     setupTexture( texID, m_nextImage );
     m_nextDepth = m_nextImageDepth; // the slot's depth travels with its texture (swapped in updateImageState())
+    uploadParts( m_nextParts, m_nextImageParts );
     savePhotoMemory();
     // KALEIDO_FRAME_LOG: photo swaps in the same log as the long frames and gaps (is a stall a swap?)
     static const bool FrameLog = qEnvironmentVariableIsSet( "KALEIDO_FRAME_LOG" );
@@ -5404,6 +5437,28 @@ static QImage preparePhoto( const QString &path, PhotoDepth::Info &depth )
     return img;
 }
 
+/**  Cuts a prepared photo along its own outlines (PhotoParts.h).
+ *
+ * @param img    The photo as preparePhoto() left it: rows from the bottom edge up, alpha = depth. (in)
+ * @param depth  Its depth. (in)
+ *
+ * @return
+ *   The map of its parts; empty if the photo is.
+ *
+ * @complexity
+ *   About 30 ms, whatever the photo.
+ **/
+static PhotoParts::Map partsOf( const QImage &img, const PhotoDepth::Info &depth )
+{
+    if ( img.isNull() )
+        return {};
+    const bool   rgb32 = img.format() == QImage::Format_ARGB32 || img.format() == QImage::Format_RGB32
+                         || img.format() == QImage::Format_ARGB32_Premultiplied;
+    const QImage bgra = rgb32 ? img : img.convertToFormat( QImage::Format_ARGB32 );
+    return PhotoParts::build( bgra.constBits(), bgra.width(), bgra.height(), static_cast<size_t>( bgra.bytesPerLine() ),
+                              depth.map );
+}
+
 void RenderPipeline::createTexture()
 {
     checkGLErrors( "createTextures() 0" );
@@ -5432,7 +5487,10 @@ void RenderPipeline::createTexture()
     {
         const QString path = pickFreePhoto();
         notePhoto( path );
-        setupTexture( tex, preparePhoto( path, tex == m_actTex ? m_actDepth : m_nextDepth ) );
+        PhotoDepth::Info &depth = tex == m_actTex ? m_actDepth : m_nextDepth;
+        const QImage      img = preparePhoto( path, depth );
+        setupTexture( tex, img );
+        uploadParts( tex == m_actTex ? m_actParts : m_nextParts, partsOf( img, depth ) );
         fprintf( stderr, "PHOTO %s\n", qPrintable( path ) );
         if ( first.isEmpty() )
             first = path;
@@ -5971,6 +6029,7 @@ void ImageLoader::run()
             NanoTimer load_timer;
             load_timer.start();
             m_shader->m_nextImage = preparePhoto( *m_shader->m_imageListIterator, m_shader->m_nextImageDepth );
+            m_shader->m_nextImageParts = partsOf( m_shader->m_nextImage, m_shader->m_nextImageDepth );
             fprintf( stderr, "PHOTO %s\n", qPrintable( ( *m_shader->m_imageListIterator ) ) );
             // KALEIDO_FRAME_LOG: the load in the loader thread, with or without a depth map (plan T1: load time)
             static const bool FrameLog = qEnvironmentVariableIsSet( "KALEIDO_FRAME_LOG" );

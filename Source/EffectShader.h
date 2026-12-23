@@ -765,6 +765,9 @@ public:
      * A shader mixes it with `interpolation` like the colour.
      **/
     static float M_PhotoDepthAmt[2];
+    /** The parts of the photos in tex0 and tex1 along their own outlines (PhotoParts.h), 0 where none are known: the
+     * chain labs' pieces of the group motif read them. **/
+    static GLuint M_PhotoPartsTex[2];
     /** `photoFocus`: the subject centre of the photo in tex0 (xy) and tex1 (zw), texture coordinates; the picture's
      * centre (0.5, 0.5) where it was not measured.
      **/
@@ -1299,6 +1302,10 @@ protected:
         float tube[4] = { 0, 0, 0, 0 }; ///< The tunnel lab's tube: sides (0 round), roundness of the corners, turn per
                                         ///< unit of the way, depth of the ribs.
         float farLight = 1.f;             ///< The tunnel lab's light at the far end.
+        float hall[2] = { 0.f, 0.f }; ///< A tunnel among the flat worlds: how far it widens into halls, where the first
+                                      ///< one lies.
+        float tubeSeed = 0.f;             ///< ... and the seed of its way.
+        float whole = 0.f;                ///< How far the world has joined into the whole photo, 0..1 (stepRest()).
     };
 
     /** Host side of the chain lab's walk (uniforms walkA..walkD, walkS, walkHost).
@@ -1375,11 +1382,19 @@ protected:
         int maskKind = 0; ///< Kind of the mask (acField() in Tools/scenegen/act_lib.glsl).
         float                              maskSeed = 0.f;             ///< Seed of the mask.
         float                              maskEdge = 0.2f;            ///< Width of its edge.
-        float  tube[4] = { 0, 0, 0, 0 };        ///< The current section's tube in the tunnel lab (ChainWorld::tube).
-        float  farLight = 1.f;                  ///< The light at its far end (ChainWorld::farLight).
-        float  ahead = 0.f;                     ///< Tunnel lab: how far ahead of the camera the coming section begins.
-        float  approach = 1.f;                  ///< Tunnel lab: units a second it comes nearer at least.
-        double way = 0.0;                       ///< Tunnel lab: how far the flight had got at the last step.
+        float tube[4] = { 0, 0, 0, 0 }; ///< The current section's tube in the tunnel lab (ChainWorld::tube).
+        float farLight = 1.f;           ///< The light at its far end (ChainWorld::farLight).
+        float hall[2] = { 0.f, 0.f };   ///< The current tunnel's halls (ChainWorld::hall).
+        float                              tubeSeed = 0.f;             ///< The seed of its way (ChainWorld::tubeSeed).
+        int   restPhase = 0; ///< The photo whole between two worlds: 0 no, 1 the world joins, 2 whole, 3 it breaks up.
+        float restU = 0.f;   ///< Progress of phase 1 and 3, 0..1; in phase 2 the seconds it has stood.
+        float                              restDur = 5.f;              ///< Length of phase 1 and 3, seconds.
+        float                              restHold = 4.f;             ///< How long the photo stays whole, seconds.
+        bool   restLast = false; ///< The last change of worlds went through the whole photo.
+        float  whole = 0.f;      ///< How far the current world is the whole photo, 0..1 (ChainWorld::whole).
+        float  ahead = 0.f;      ///< Tunnel lab: how far ahead of the camera the coming section begins.
+        float  approach = 1.f;   ///< Tunnel lab: units a second it comes nearer at least.
+        double way = 0.0;        ///< Tunnel lab: how far the flight had got at the last step.
         std::map<int, ChainWorld> sectionWorld; ///< World per section id: a returning section brings its world back.
         /** @} */
     } m_walk; ///< The walk of this activation (chain labs only).
@@ -1492,11 +1507,13 @@ protected:
     // ---- Chain runner: the lab's chain as one small pass per transform ----
     std::string m_compileFile; ///< Engine/ChainPass/Final_NAME.frag when this lab runs its chain as passes (else
                                ///< null: the fragment file itself).
-    GLuint m_piTex[3] = {};    ///< Per world (3D labs: per plane) the pieces' joint distance, light and photo share
-                               ///< (RGBA16F), made on use.
-    GLuint m_piFbo[3] = {};    ///< Their framebuffers (the coordinate texture of the pass is attached as target 0).
-    GLuint m_pvTex[2] = {};    ///< Per world the chain coordinate one frame ago, on a quarter of the picture's grid
-                               ///< (RG32F).
+    GLuint m_tbTex = 0;        ///< Where the chain starts on a tunnel's wall, per pixel (RGBA32F; Tube.frag).
+    GLuint m_tbFbo = 0;                                      ///< Its framebuffer.
+    GLuint m_piTex[3] = {}; ///< Per world (3D labs: per plane) the pieces' joint distance, light and photo share
+                            ///< (RGBA16F), made on use.
+    GLuint m_piFbo[3] = {}; ///< Their framebuffers (the coordinate texture of the pass is attached as target 0).
+    GLuint m_pvTex[2] = {}; ///< Per world the chain coordinate one frame ago, on a quarter of the picture's grid
+                            ///< (RG32F).
     GLuint m_pvFbo[2] = {};                                  ///< Their framebuffers.
     int    m_pvW = 0;                                        ///< Width of m_pvTex.
     int    m_pvH = 0;                                        ///< Height of m_pvTex.
@@ -1563,7 +1580,8 @@ protected:
                                                             ///< an opening, from "// @chainopening".
     std::vector<int> m_plainMaps;   ///< Positions of the maps (stage A) too plain to be an act's world alone, from
                                     ///< "// @chainplain chainAP".
-    std::vector<int> m_pieceGroups; ///< Sizes of the piece stage's class groups (cut, space, nested, whole), from
+    std::vector<int> m_pieceGroups; ///< Sizes of the piece stage's class groups (cut, space, nested, whole, motif),
+                                    ///< from
                                     ///< "// @chaingroups pieceP".
     std::map<std::string, std::vector<int>> m_chainSS; ///< Stage knob -> positions of its classes that sparkle most
                                                        ///< (supersampled), from "// @chainss".
@@ -1760,8 +1778,20 @@ protected:
      * @param dur   Length of the change in seconds. (in)
      * @param two   Whether the mask stops half way, so that two worlds stand in the picture for a while. (in)
      * @param now   The wall clock, seconds since the epoch. (in)
+     * @param kind  The new world's kind, or -1 for the next one of the bag. (in)
      **/
-    void beginAct( const ChainWorld *back, float Eb, float dur, bool two, double now );
+    void beginAct( const ChainWorld *back, float Eb, float dur, bool two, double now, int kind = -1 );
+    /**  Advances a rest between two worlds by one frame: the world joins into the whole photo, the photo stands for a
+     * few seconds, and a new world breaks it up again.  The worlds change while both are the same whole photo.
+     *
+     * @param step         The frame's time, paced by the music, seconds. (in)
+     * @param Eb           The music's energy 0..1, raised by a build-up. (in)
+     * @param section      Whether a new section of the music began. (in)
+     * @param drop         Whether a drop fell. (in)
+     * @param phrase_turn  Whether a phrase began. (in)
+     * @param now          The wall clock, seconds since the epoch. (in)
+     **/
+    void stepRest( float step, float Eb, bool section, bool drop, bool phrase_turn, double now );
     /**  Advances the acts by one frame: when the next world comes (a music section, a drop, a phrase boundary once the
      * world has stood its time), the mask between two worlds, and the glide of the pieces to their next view.
      *

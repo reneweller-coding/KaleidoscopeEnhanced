@@ -486,22 +486,29 @@ s. u.).
 ein Kaleidoskop, denn ein einziger Spiegel in der Kette macht das ganze Bild zum
 Spiegelbild. Drei Dinge sind dazugekommen:
 
-* **Stücke** (Stufe P, 46 Klassen, Knopf `pieceP`): Das Foto wird vor der Kette
+* **Stücke** (Stufe P, 50 Klassen, Knopf `pieceP`): Das Foto wird vor der Kette
   zerlegt, und jedes Stück bekommt eine *eigene* Matrix, also einen eigenen
-  Ausschnitt, eine eigene Drehung und Größe. Vier Gruppen: zerschnitten (18, etwa
+  Ausschnitt, eine eigene Drehung und Größe. Fünf Gruppen: zerschnitten (18, etwa
   Collage, Ziegel, Scherben, Puzzle), im Raum ausgelegt (12, etwa Faltwand,
   Korridor, Walzen, Murmeln), ineinander verschachtelt (9, etwa Rahmen in
-  Rahmen, goldene Quadrate) und ganz gelassen, aber in Bewegung (7, etwa Tuch,
-  Flug, Strudel).
-* **Welten und Akte:** Eine Welt hat eine von sieben Arten: Spiegelkette,
-  Abbildung, Fluss, Schnitt, Raum, Nest, Mosaik. Keine Art kommt wieder, bevor
-  die anderen sechs dran waren. Die Kette ist mal eine, mal vier Abbildungen
-  lang. Gewechselt wird an Musikabschnitten, auf Drops oder an Phrasengrenzen;
+  Rahmen, goldene Quadrate), ganz gelassen, aber in Bewegung (7, etwa Tuch,
+  Flug, Strudel) und **entlang des Motivs geschnitten** (4): Ein Blatt, ein Stein
+  oder ein Stück Himmel dreht sich um seine eigene Mitte. Die Umrisse sucht die App
+  einmal je Foto beim Laden (`Source/PhotoParts.h`, rund 30 ms).
+* **Welten und Akte:** Eine Welt hat eine von neun Arten: Spiegelkette,
+  Abbildung, Fluss, Schnitt, Raum, Nest, Mosaik, Tunnel, Motiv. Keine Art kommt
+  wieder, bevor die anderen acht dran waren. Ein Akt dauert 30 bis 55 Sekunden.
+  Die Kette ist mal eine, mal vier Abbildungen lang. Gewechselt wird an Musikabschnitten, auf Drops oder an Phrasengrenzen;
   kehrt ein Abschnitt wieder, kehrt seine Welt zurück.
 * **Zwei Welten in einem Bild:** Die neue Welt kommt durch eine von zehn Masken.
-  Bei knapp der Hälfte der Wechsel bleibt die Maske auf halbem Weg stehen, und
-  beide Welten teilen sich das Bild 20 bis 42 Sekunden lang.
-
+  Bei knapp der Hälfte dieser Wechsel bleibt die Maske auf halbem Weg stehen, und
+  beide Welten teilen sich das Bild 12 bis 26 Sekunden lang.
+* **Tunnel:** Der Flug durch eine gewundene Röhre ist eine der neun Arten. Er kommt
+  meist durch seine eigene Mündung: Am Fluchtpunkt geht eine kleine Öffnung auf, die
+  näher kommt, bis man hindurch ist. Bleibt sie auf halbem Weg stehen, steht der
+  Tunnel als Fenster im Bild.
+* **Ruhepunkte:** Bei etwa jedem dritten Wechsel fügt sich das Foto erst ganz
+  zusammen, steht ein paar Sekunden still und zerfällt dann in die nächste Welt.
 * **Die anderen drei Labore spielen mit:** Im **Tunnel** ist jeder Akt ein
   Abschnitt mit eigener Röhre (Zahl der Seiten, Ecken, Drehung, Rippen), der vorn
   aus dem Dunst auftaucht und näher kommt. In den beiden **3D-Laboren** bleibt die
@@ -537,6 +544,9 @@ Theta-Welle, Newton- und Julia-Abbildung. `Tools/chain2d_probe.py` misst das an
 Würfeln und Wandern um (`KALEIDO_NO_CHAIN_FILTER` schaltet das ab).
 
 ### ChainLabTunnel – das Tunnel-Labor
+Seit 23.12.2026 läuft es in den Genre-Presets nicht mehr als eigenes Labor: Der Tunnel
+ist eine der Bildarten im 2D-Labor (oben). In Komplett ist es noch dabei, selten.
+
 Die gewürfelte 2D-Kette als **Wand eines Tunnels**, ihre Helligkeit als echtes
 Relief, die Röhre windet sich. Weil die Kette hier in *jedem Schritt* des
 Raymarchings (Strahlverfolgung) ausgewertet wird, läuft das Tunnel-Labor mit
@@ -752,8 +762,8 @@ zweimal dieselbe Labor-Datei nacheinander. Dazwischen laufen die
 handgemachten Szenen.
 
 Statt der einen Kopie je Labor hat jedes Genre eigene **Varianten** mit
-eigenen Knopf-Bereichen (alle wandern, `morphP` 0,5–1, und bleiben je nach
-Genre 4–18 min). Weil die Klassen nach Energie geordnet sind (Abschnitt 4), ist
+eigenen Knopf-Bereichen (alle wandern, `morphP` 0,5–1, und bleiben seit 23.12.
+je nach Genre 1–4½ min, vorher 4–18 min). Weil die Klassen nach Energie geordnet sind (Abschnitt 4), ist
 ein Bereich ein Charakter: Ambient wandert nur durch die ruhigeren 60–65 %
 jeder Stufe, Club durch die wilde Hälfte, Cinematic bleibt bei Foto- und
 Relief-Look mit Fotofarben und ohne Tunnel-Labor, Noir trägt die

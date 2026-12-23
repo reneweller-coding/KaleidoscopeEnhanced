@@ -130,6 +130,10 @@ vec2 pcWhole( vec2 p )
 {
     return 0.5 + p * vec2( 1.0 / pcAsp(), 1.0 ) * 0.92;
 }
+float pcTw()
+{
+    return 1.8 * pcT();
+}
 /**  Shear and squeeze: a matrix that wanders, never changing the area.
  *
  * @param p  The pixel (screenP()). (in)
@@ -140,7 +144,7 @@ vec2 pcWhole( vec2 p )
  **/
 vec2 pcSqueeze( vec2 p, float v )
 {
-    float T = pcT(), s = mix( 0.7, 1.3, v ) * ( 0.7 + 0.3 * sin( 0.08 * T ) ),
+    float T = pcTw(), s = mix( 0.7, 1.3, v ) * ( 0.7 + 0.3 * sin( 0.08 * T ) ),
           a = 0.035 * T + 6.2832 * pcK( vec2( 1.0 ), 5.0 );
     vec2  c = 0.25 * vec2( sin( 0.043 * T ), 0.7 * cos( 0.051 * T ) ), q = rot2( a ) * ( p - c );
     float r = exp( -1.6 * dot( q, q ) );
@@ -180,5 +184,7 @@ void main()
                                                                         // further (tube_lib.glsl)
     vec2 uv = cls( at, subV );
     fragColor = vec4( uv, 0.0, 1.0 );
-    pieceOut = vec4( gPcD, gPcS, gPcB, 1.0 );
+    pieceOut = vec4( gPcD, gPcS, gPcB,
+                     useStart == 1 ? texelFetch( texStart, ivec2( gl_FragCoord.xy ), 0 ).w : 1.0 ); // w: the light of a
+                                                                                                    // tunnel's wall
 }

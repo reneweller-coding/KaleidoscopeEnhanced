@@ -883,6 +883,7 @@ _ID = "The part's number (its cell)."
 _SAMP = "The texture of the passes."
 FUNC_DOCS.update( {
     "pcT": { "return": "The clock, in the pieces' seconds." },
+    "pcTw": { "return": "The clock of the whole photo's motions, in the pieces' seconds." },
     "pcAsp": { "return": "The aspect ratio." },
     "pcK": { "params": { "c": _ID, "s": "The salt." }, "return": "The number, 0..1." },
     "pcK2": { "params": { "c": _ID, "s": "The salt." }, "return": "The two numbers, 0..1." },
@@ -904,7 +905,15 @@ FUNC_DOCS.update( {
     "pcBack": { "params": { "p": "The pixel (screenP()).", "sh": "The light on it." }, "return": "The photo coordinate." },
     "pieceJoint": { "params": { "d": "Distance to the joint, in picture heights.", "g": "Its slope." }, "return": "The light, a factor." },
     "pieceStart": { "params": { "p": "The pixel (screenP())." }, "return": "The coordinate the chain starts from." },
-    "stagePk": { "params": { "p": "The pixel (screenP()).", "k": "The class, 1 to 46.", "v": "The sub-variant, 0..1." },
+    "pcPart": { "brief": "Which part of a photo a place belongs to, from the map the app made of it (Source/PhotoParts.h).",
+                "params": { "k": "The photo: 0 the one in tex0, 1 the one in tex1.", "p": "The pixel (screenP())." },
+                "return": "The part's middle (xy), its number (z), the distance to its outline (w); gPtR and gPtZ hold its radius and depth." },
+    "pcMotifView": { "params": { "how": "The class: 0 turned, 1 turning half round now and then, 2 floating at its depth, 3 the motif stays.",
+                                 "t": "The part (pcPart()).", "p": "The pixel (screenP()).", "k": "How strongly." },
+                     "return": "The photo coordinate." },
+    "pcMotif": { "params": { "p": "The pixel (screenP()).", "v": "The sub-variant, 0..1.", "how": "The class (pcMotifView())." },
+                 "return": "The photo coordinate; gPcD, gPcS and gPcB hold the joint's distance, the light and the photo." },
+    "stagePk": { "params": { "p": "The pixel (screenP()).", "k": "The class, 1 to 50.", "v": "The sub-variant, 0..1." },
                  "return": "The photo coordinate." },
     "passInput": { "brief": "The coordinate a pass takes over from the one before, mirrored into the photo; where it leaps over "
                             "whole photos from pixel to pixel it alternates between two fixed points, the photo's mean colour.",
@@ -922,6 +931,10 @@ FUNC_DOCS.update( {
                              "dx": "The change per pixel to the right.", "dy": "The change per pixel upward." } },
     "acLight": { "brief": "The light on a piece: its own, a dark joint around it and a bevel lit from the upper left.",
                  "params": { "t": "The pieces.", "i": "This pixel's texel of them." }, "return": "The light, a factor." },
+    "acTubeLight": { "brief": "The light on a tunnel's wall: its lamps, and on pieces their own shade and dark joints.",
+                     "params": { "t": "The tunnel's pieces.",
+                                 "i": "This pixel's texel of them (joint distance, the piece's light, its photo, the lamps' light)." },
+                     "return": "The light, a factor." },
     "acWild": { "brief": "How wild a world's coordinate runs here: near a pole it leaps over whole photos from pixel to pixel.",
                 "params": { "t": "The coordinate." }, "return": "0 calm .. 1 wild." },
     "acPhoto": { "brief": "One photo along a world's chain (four sub-samples on the doubled grid); its mean colour where the "
@@ -952,6 +965,18 @@ FUNC_DOCS.setdefault( "worldCol", {} ).setdefault( "brief", "The picture at this
 PATTERN_DOCS.append( ( r"^pc[A-Z]\w*\(vec2,float\)",
                        { "params": { "p": "The pixel (screenP()).", "v": "The sub-variant, 0..1." },
                          "return": "The photo coordinate; gPcD, gPcS and gPcB hold the joint's distance, the light and the photo." } ) )
+
+# ---- a tunnel as one of the 2D lab's worlds (Tools/scenegen/flight_lib.glsl), 23.12.2026
+FUNC_DOCS.update( {
+    "axisAt": { "brief": "The middle of the tube: it winds slowly, so the far end wanders.",
+                "params": { "z": "The place along the way." }, "return": "Its sideways place and height." },
+    "radiusAt": { "brief": "The tube's radius: ribs, and now and then a hall.",
+                  "params": { "z": "The place along the way." }, "return": "The radius." },
+    "angleAt": { "brief": "The angle round the tube, the middle of the first side below.",
+                 "params": { "d": "The offset from the tube's middle.", "z": "The place along the way." }, "return": "The angle in radians." },
+    "wallAt": { "brief": "How far a point is from the tube's wall.",
+                "params": { "q": "The point." }, "return": "The distance, positive inside." },
+} )
 
 # ---- the tunnel lab's sections (Tools/scenegen/tube_lib.glsl) and the pieces on the 3D labs' bodies, 23.12.2026
 _Q = "The point in the tunnel."

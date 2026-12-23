@@ -41,7 +41,7 @@
  *  look -- driven by the music, always as a cross-fade), styleP (photo / relief / glowing edges / contour lines /
  *  flow), speedP (flow
  *  speed), detailP (texture sharpness), paletteP (photo colours / colour field), hueP.
- *  pieceP (23.12.2026): the photo taken apart before the chain, 0 = whole -- 46 ways to cut it up, lay it out in
+ *  pieceP (23.12.2026): the photo taken apart before the chain, 0 = whole -- 50 ways to cut it up, lay it out in
  *  space,
  *  nest it in itself or bend it, every piece under a matrix of its own and none of them a mirror.  The app shows
  *  the lab in
@@ -4671,13 +4671,13 @@ const bool ChainPhotoOnly = true; ///< only the photos' own textures: no line lo
 // @chainclasses chainDP none|turning|Langmuir cells|bend|Ekman spiral|convection cells|cylinder flow|curl flow|dipole field|twirl|Kelvin-Helmholtz rolls|Lamb-Oseen vortex row|vortex pair|Kida vortex|Taylor-Green vortices|domain warp|wave interference|Faraday standing waves|KdV soliton train|double gyre|ripple|capillary ring waves|Gerstner waves|Airy wave packet|vortex street|Karman street|gravitational wave|shear wave
 // @chainclasses styleP photo
 // @chainclasses orderP A → B → C → D|A → B → D → C|A → C → B → D|A → C → D → B|A → D → B → C|A → D → C → B|B → A → C → D|B → A → D → C|B → C → A → D|B → C → D → A|B → D → A → C|B → D → C → A|C → A → B → D|C → A → D → B|C → B → A → D|C → B → D → A|C → D → A → B|C → D → B → A|D → A → B → C|D → A → C → B|D → B → A → C|D → B → C → A|D → C → A → B|D → C → B → A
-// @chainclasses pieceP none|collage|sliding strips|patchwork|brick courses|turning wheels|triangles|turning rings|broken pane|woven bands|round windows|sliding puzzle|paper cut|stepped corners|sunflower cells|jigsaw|uneven panes|lamellae|shingles|floating sheets|folding screen|stacked blocks|corridor|ring of screens|floor and sky|turning drums|marbles|turning flaps|facets|fan of cards|tumbling boxes|copies in copies|turned lattice|spiral cells|frames in frames|rosette tiles|windmills|Pythagoras tiles|two-pole cells|golden squares|flight over the photo|brush strokes|waving cloth|folded map|squeezed glass|swaying|eddies
+// @chainclasses pieceP none|collage|sliding strips|patchwork|brick courses|turning wheels|triangles|turning rings|broken pane|woven bands|round windows|sliding puzzle|paper cut|stepped corners|sunflower cells|jigsaw|uneven panes|lamellae|shingles|floating sheets|folding screen|stacked blocks|corridor|ring of screens|floor and sky|turning drums|marbles|turning flaps|facets|fan of cards|tumbling boxes|copies in copies|turned lattice|spiral cells|frames in frames|rosette tiles|windmills|Pythagoras tiles|two-pole cells|golden squares|flight over the photo|brush strokes|waving cloth|folded map|squeezed glass|swaying|eddies|parts of the motif, turned|parts of the motif, turning half round one by one|parts of the motif, floating at their depth|the motif stays, its surroundings change
 // @chainord chainAP 11|26|71|37|51|61|57|45|30|32|70|55|62|49|59|58|50|60|8|14|0|7|69|21|36|27|68|54|33|38|42|53|67|5|65|18|56|25|64|48|15|28|22|46|6|23|3|41|40|35|52|63|17|44|34|16|13|29|66|31|20|47|19|43|4|39|12|1|24|2|10|9
 // @chainord chainBP 0|5|28|20|10|31|3|2|7|27|12|25|19|21|13|26|11|23|1|14|8|15|22|32|17|16|9|24|4|29|6|30|18
 // @chainord chainCP 0|5|24|18|17|19|20|9|21|12|22|23|13|14|15|25|8|3|7|6|16|11|10|4|1|2
 // @chainord chainDP 0|5|20|8|21|18|10|7|11|1|14|26|12|25|17|4|13|27|23|16|3|22|19|24|6|9|15|2
-// @chainord pieceP 0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46
-// @chaingroups pieceP 18|12|9|7
+// @chainord pieceP 0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50
+// @chaingroups pieceP 18|12|9|7|4
 // @chainopening chainAP 28|36|54|55|56|59|62|64|67|69|70
 // @chainopening chainBP
 // @chainopening chainCP 24|25
@@ -8238,7 +8238,17 @@ vec2 pcGolden( vec2 p, float v )
     return pcCrop( vec2( lv + tb, 14.0 ), ( q - 0.5 ) * min( 1.0 / sc, 0.9 ), min( 0.71 / sc, 0.6 ) );
 }
 
-/**  -- whole: the one photo in motion, bent but never folded -- Flight over the photo, tilted this way and that.
+/**  -- whole: the one photo in motion, bent but never folded -- Their clock: quicker than the pieces', or an act
+ * would end before a slow sway had come round once.
+ *
+ * @return
+ *   The clock of the whole photo's motions, in the pieces' seconds.
+ **/
+float pcTw()
+{
+    return 1.8 * pcT();
+}
+/**  Flight over the photo, tilted this way and that.
  *
  * @param p  The pixel (screenP()). (in)
  * @param v  The sub-variant, 0..1. (in)
@@ -8248,12 +8258,12 @@ vec2 pcGolden( vec2 p, float v )
  **/
 vec2 pcFlight( vec2 p, float v )
 {
-    float T = pcT(), ax = mix( 0.25, 0.62, v ) * sin( 0.045 * T + 6.2832 * pcK( vec2( 1.0 ), 1.0 ) ),
-          ay = mix( 0.25, 0.62, v ) * cos( 0.037 * T + 6.2832 * pcK( vec2( 2.0 ), 1.0 ) );
+    float T = pcTw(), ax = mix( 0.25, 0.62, v ) * sin( 0.075 * T + 6.2832 * pcK( vec2( 1.0 ), 1.0 ) ),
+          ay = mix( 0.25, 0.62, v ) * cos( 0.062 * T + 6.2832 * pcK( vec2( 2.0 ), 1.0 ) );
     float z = 1.0 / max( 1.0 + ax * p.y * 0.9 + ay * p.x * 0.7, 0.25 );
     gPcS = clamp( 1.25 - 0.25 * z, 0.5, 1.1 );
-    vec2 q = rot2( 0.35 * sin( 0.029 * T ) ) * p * z;
-    return 0.5 + 0.16 * vec2( sin( 0.041 * T ), cos( 0.033 * T ) ) + q * vec2( 1.0 / pcAsp(), 1.0 ) * 0.52;
+    vec2 q = rot2( 0.35 * sin( 0.049 * T ) ) * p * z;
+    return 0.5 + 0.18 * vec2( sin( 0.068 * T ), cos( 0.055 * T ) ) + q * vec2( 1.0 / pcAsp(), 1.0 ) * 0.52;
 }
 /**  Brush: at every place the photo turned another way, so it runs like wet paint.
  *
@@ -8265,7 +8275,7 @@ vec2 pcFlight( vec2 p, float v )
  **/
 vec2 pcBrush( vec2 p, float v )
 {
-    float T = pcT(), st = mix( 0.010, 0.026, v ), k = mix( 1.6, 3.0, pcK( vec2( 1.0 ), 2.0 ) );
+    float T = pcTw(), st = mix( 0.010, 0.026, v ), k = mix( 1.6, 3.0, pcK( vec2( 1.0 ), 2.0 ) );
     vec2  q = p, o = 20.0 * pcK2( vec2( 2.0 ), 2.0 );
     for ( int i = 0; i < 14; ++i )
     {
@@ -8286,7 +8296,7 @@ vec2 pcBrush( vec2 p, float v )
  **/
 vec2 pcCloth( vec2 p, float v )
 {
-    float T = pcT(), am = mix( 0.5, 1.2, v ), an = 6.2832 * pcK( vec2( 1.0 ), 3.0 );
+    float T = pcTw(), am = mix( 0.5, 1.2, v ), an = 6.2832 * pcK( vec2( 1.0 ), 3.0 );
     vec2  g = vec2( 0.0 );
     for ( int i = 0; i < 5; ++i )
     {
@@ -8311,7 +8321,7 @@ vec2 pcCloth( vec2 p, float v )
  **/
 vec2 pcMap( vec2 p, float v )
 {
-    float n = mix( 2.2, 6.0, v ), T = pcT(), am = 0.62 + 0.36 * sin( 0.07 * T );
+    float n = mix( 2.2, 6.0, v ), T = pcTw(), am = 0.62 + 0.36 * sin( 0.07 * T );
     vec2 q = rot2( 0.4 * ( pcK( vec2( 1.0 ), 4.0 ) - 0.5 ) ) * p, u = q * vec2( n, n * 0.8 ) + 0.02 * T, k = floor( u ),
          f = u - k;
     vec2  tr = abs( mod( u, 2.0 ) - 1.0 ), sg = 1.0 - 2.0 * mod( k, 2.0 );
@@ -8330,7 +8340,7 @@ vec2 pcMap( vec2 p, float v )
  **/
 vec2 pcSqueeze( vec2 p, float v )
 {
-    float T = pcT(), s = mix( 0.7, 1.3, v ) * ( 0.7 + 0.3 * sin( 0.08 * T ) ),
+    float T = pcTw(), s = mix( 0.7, 1.3, v ) * ( 0.7 + 0.3 * sin( 0.08 * T ) ),
           a = 0.035 * T + 6.2832 * pcK( vec2( 1.0 ), 5.0 );
     vec2  c = 0.25 * vec2( sin( 0.043 * T ), 0.7 * cos( 0.051 * T ) ), q = rot2( a ) * ( p - c );
     float r = exp( -1.6 * dot( q, q ) ); // strongest in the middle, the edge stays at rest
@@ -8347,7 +8357,7 @@ vec2 pcSqueeze( vec2 p, float v )
  **/
 vec2 pcSway( vec2 p, float v )
 {
-    float T = pcT(), am = mix( 0.05, 0.13, v ),
+    float T = pcTw(), am = mix( 0.05, 0.13, v ),
           an = 1.5707963 * floor( 2.0 * pcK( vec2( 1.0 ), 6.0 ) ) + 0.5 * ( pcK( vec2( 2.0 ), 6.0 ) - 0.5 );
     vec2  q = rot2( -an ) * p;
     q.x += am
@@ -8366,7 +8376,7 @@ vec2 pcSway( vec2 p, float v )
  **/
 vec2 pcEddies( vec2 p, float v )
 {
-    float T = pcT();
+    float T = pcTw();
     int   n = 4 + int( v * 5.99 );
     vec2  q = p;
     for ( int k = 0; k < n; ++k )
@@ -8381,6 +8391,172 @@ vec2 pcEddies( vec2 p, float v )
                   * ( 1.0 - w * 0.75 * ( pcK( id, 5.0 ) - 0.25 ) );
     }
     return pcWhole( q * 0.84 );
+}
+// ---- the photo cut along its own outlines (group motif) ----
+// Which part of the photo a place belongs to cannot be told here: the app works it out once per photo
+// (Source/PhotoParts.h) and hands it over as a texture: each part's middle, its number and the distance to the nearest
+// outline.
+uniform sampler2D texParts0; ///< the parts of the photo in tex0
+uniform sampler2D texParts1; ///< the parts of the photo in tex1
+uniform vec3 partsW; ///< 1 where the photo in tex0 (x) and tex1 (y) has such parts, and the first photo's share (z)
+/** @{ */
+float gPtR = 0.3, gPtZ = 0.5; ///< of the part pcPart() found last: its radius, its depth (1 near)
+/** @} */
+/**  The part of photo k (0: tex0, 1: tex1) at the place p: its middle (xy), its number (z), the distance to its
+ * outline (w).
+ *
+ * @param k  The photo: 0 the one in tex0, 1 the one in tex1. (in)
+ * @param p  The pixel (screenP()). (in)
+ *
+ * @return
+ *   The part's middle (xy), its number (z), the distance to its outline (w); gPtR and gPtZ hold its radius and
+ *   depth.
+ **/
+vec4 pcPart( int k, vec2 p )
+{
+    if ( ( k == 0 ? partsW.x : partsW.y ) < 0.5 )
+    { // none known (a live picture): the cells of a honeycomb
+        vec4 h = pcHex( p * 3.2 + pieceW.x );
+        vec2 q = abs( h.zw );
+        gPtR = 0.18;
+        gPtZ = pcK( h.xy, 60.0 );
+        return vec4( ( h.xy - pieceW.x ) / 3.2, floor( 40.0 * pcK( h.xy, 61.0 ) ),
+                     ( 0.5 - max( q.x, dot( q, vec2( 0.5, 0.8660254 ) ) ) ) / 3.2 );
+    }
+    ivec2 z = k == 0 ? textureSize( texParts0, 0 ) : textureSize( texParts1, 0 );
+    vec2  u = clamp( pcWhole( p ), 1.5 / vec2( z ), 1.0 - 1.5 / vec2( z ) );
+    ivec2 i = ivec2( u * vec2( z ) );
+    vec4  t = k == 0 ? texelFetch( texParts0, i, 0 ) : texelFetch( texParts1, i, 0 );
+    ivec2 id = ivec2( int( t.z * 255.0 + 0.5 ), 0 ); // the bottom row holds what is true of the whole part
+    vec4  m = k == 0 ? texelFetch( texParts0, id, 0 ) : texelFetch( texParts1, id, 0 );
+    gPtR = 1.25 * m.x;
+    gPtZ = m.y;
+    float d = k == 0 ? textureLod( texParts0, u, 0.0 ).w : textureLod( texParts1, u, 0.0 ).w;
+    return vec4( ( t.xy - 0.5 ) * vec2( pcAsp(), 1.0 ) / 0.92, float( id.x ), max( d * 0.25 / 0.92 - 0.001, 0.0 ) );
+}
+/**  What part t shows at p, by the class: 0 turned about its own middle, 1 turning half round now and then, 2 moved
+ * as far as it is near, 3 the near and some other parts stay as they are and the rest shows another place; k how
+ * strongly.
+ *
+ * @param how  The class: 0 turned, 1 turning half round now and then, 2 floating at its depth, 3 the motif stays.
+ *             (in)
+ * @param t    The part (pcPart()). (in)
+ * @param p    The pixel (screenP()). (in)
+ * @param k    How strongly. (in)
+ *
+ * @return
+ *   The photo coordinate.
+ **/
+vec2 pcMotifView( int how, vec4 t, vec2 p, float k )
+{
+    vec2  id = vec2( t.z, 3.0 ), s = p - t.xy;
+    float T = pcT(), br = k * pcBr();
+    gPcS = 0.86 + 0.26 * pcH( id, 45.0 );
+    if ( how == 0 )
+    {
+        float an = br * ( 2.4 * ( pcH( id, 33.0 ) - 0.5 ) + 0.14 * sin( 0.11 * T + 6.2832 * pcK( id, 31.0 ) ) );
+        return pcWhole( t.xy + 0.2 * br * ( pcH2( id, 32.0 ) - 0.5 )
+                        + rot2( an ) * s * mix( 1.0, mix( 0.62, 1.1, pcH( id, 34.0 ) ), min( br, 1.0 ) ) );
+    }
+    if ( how == 1 )
+    {
+        float x = 0.022 * T + pcK( id, 47.0 ), f = fract( x ); // half a turn, then a rest, each part at its own time
+        float an = 3.14159265 * ( floor( x ) + smoothstep( 0.3, 0.7, f ) ) * ( pcK( id, 46.0 ) < 0.5 ? -1.0 : 1.0 );
+        gPcS *= 1.0 + 0.18 * sin( an ); // the light on it turns along
+        return pcWhole( t.xy
+                        + rot2( an + 0.05 * sin( 0.09 * T + 6.2832 * pcK( id, 31.0 ) ) ) * s
+                              * ( 1.0 - 0.12 * smoothstep( 0.2, 0.5, f ) * smoothstep( 0.8, 0.5, f ) ) );
+    }
+    float z = gPtZ - 0.5;
+    if ( how == 2 )
+    {
+        vec2 way = vec2( sin( 0.10 * T + 6.2832 * pcK( vec2( 1.0 ), 48.0 ) ), 0.6 * cos( 0.083 * T ) );
+        gPcS = 0.72 + 0.4 * gPtZ;
+        return pcWhole( t.xy + ( s + 0.42 * k * z * way ) * ( 1.0 - 0.45 * k * z * ( 0.6 + 0.4 * sin( 0.07 * T ) ) ) );
+    }
+    float go = smoothstep( 0.42, 0.58, 0.45 * gPtZ + 0.55 * pcH( id, 49.0 ) );
+    gPcS = mix( 0.78, 1.0, go );
+    vec2 other = pcCrop( id + 11.0, s, gPtR );
+    gPcB *= 1.0 - go;
+    return mix( other, pcWhole( p ), go );
+}
+/**  A class of the group motif.
+ *
+ * @param p    The pixel (screenP()). (in)
+ * @param v    The sub-variant, 0..1. (in)
+ * @param how  The class (pcMotifView()). (in)
+ *
+ * @return
+ *   The photo coordinate; gPcD, gPcS and gPcB hold the joint's distance, the light and the photo.
+ *
+ * While one photo fades into the next, both photos' parts are seen, each as far as its photo.
+ **/
+vec2 pcMotif( vec2 p, float v, int how )
+{
+    vec2 o = vec2( 0.0 );
+    vec3 i = vec3( 0.0 );
+    for ( int k = 0; k < 2; ++k )
+    {
+        float w = k == 0 ? partsW.z : 1.0 - partsW.z;
+        if ( w <= 0.0 )
+            continue;
+        vec4 t = pcPart( k, p );
+        gPcB = 0.0;
+        o += w * pcMotifView( how, t, p, mix( 0.7, 1.25, v ) );
+        i += w * vec3( t.w, gPcS, gPcB );
+    }
+    gPcD = i.x;
+    gPcS = i.y;
+    gPcB = i.z;
+    return o;
+}
+/**  The motif's parts, each turned and moved about its own middle.
+ *
+ * @param p  The pixel (screenP()). (in)
+ * @param v  The sub-variant, 0..1. (in)
+ *
+ * @return
+ *   The photo coordinate; gPcD, gPcS and gPcB hold the joint's distance, the light and the photo.
+ **/
+vec2 pcMotifTurn( vec2 p, float v )
+{
+    return pcMotif( p, v, 0 );
+}
+/**  The motif's parts turning half round one after another.
+ *
+ * @param p  The pixel (screenP()). (in)
+ * @param v  The sub-variant, 0..1. (in)
+ *
+ * @return
+ *   The photo coordinate; gPcD, gPcS and gPcB hold the joint's distance, the light and the photo.
+ **/
+vec2 pcMotifHalf( vec2 p, float v )
+{
+    return pcMotif( p, v, 1 );
+}
+/**  The motif's parts floating in front of each other, the near ones farther out.
+ *
+ * @param p  The pixel (screenP()). (in)
+ * @param v  The sub-variant, 0..1. (in)
+ *
+ * @return
+ *   The photo coordinate; gPcD, gPcS and gPcB hold the joint's distance, the light and the photo.
+ **/
+vec2 pcMotifDepth( vec2 p, float v )
+{
+    return pcMotif( p, v, 2 );
+}
+/**  The near parts stay where they are; what surrounds them shows other places, or the second photo.
+ *
+ * @param p  The pixel (screenP()). (in)
+ * @param v  The sub-variant, 0..1. (in)
+ *
+ * @return
+ *   The photo coordinate; gPcD, gPcS and gPcB hold the joint's distance, the light and the photo.
+ **/
+vec2 pcMotifStay( vec2 p, float v )
+{
+    return pcMotif( p, v, 3 );
 }
 /**  The dark joint around a piece and the light on its bevel: d the distance to the joint and g its slope, in screen
  * heights; the light comes from the upper left.
@@ -8401,7 +8577,7 @@ float pieceJoint( float d, vec2 g )
 /**  Stage P: the photo taken apart by class k (chain_classes.PIECES), v the class's sub-variant.
  *
  * @param p  The pixel (screenP()). (in)
- * @param k  The class, 1 to 46. (in)
+ * @param k  The class, 1 to 50. (in)
  * @param v  The sub-variant, 0..1. (in)
  *
  * @return
@@ -8501,6 +8677,14 @@ vec2 stagePk( vec2 p, int k, float v )
         return pcSway( p, v );
     if ( k == 46 )
         return pcEddies( p, v );
+    if ( k == 47 )
+        return pcMotifTurn( p, v );
+    if ( k == 48 )
+        return pcMotifHalf( p, v );
+    if ( k == 49 )
+        return pcMotifDepth( p, v );
+    if ( k == 50 )
+        return pcMotifStay( p, v );
     return p * 0.5 + 0.5;
 }
 

@@ -130,6 +130,10 @@ vec2 pcWhole( vec2 p )
 {
     return 0.5 + p * vec2( 1.0 / pcAsp(), 1.0 ) * 0.92;
 }
+float pcTw()
+{
+    return 1.8 * pcT();
+}
 /**  Swaying: every height of the picture sways at its own pace, like grass or water.
  *
  * @param p  The pixel (screenP()). (in)
@@ -140,7 +144,7 @@ vec2 pcWhole( vec2 p )
  **/
 vec2 pcSway( vec2 p, float v )
 {
-    float T = pcT(), am = mix( 0.05, 0.13, v ),
+    float T = pcTw(), am = mix( 0.05, 0.13, v ),
           an = 1.5707963 * floor( 2.0 * pcK( vec2( 1.0 ), 6.0 ) ) + 0.5 * ( pcK( vec2( 2.0 ), 6.0 ) - 0.5 );
     vec2  q = rot2( -an ) * p;
     q.x += am
@@ -182,5 +186,7 @@ void main()
                                                                         // further (tube_lib.glsl)
     vec2 uv = cls( at, subV );
     fragColor = vec4( uv, 0.0, 1.0 );
-    pieceOut = vec4( gPcD, gPcS, gPcB, 1.0 );
+    pieceOut = vec4( gPcD, gPcS, gPcB,
+                     useStart == 1 ? texelFetch( texStart, ivec2( gl_FragCoord.xy ), 0 ).w : 1.0 ); // w: the light of a
+                                                                                                    // tunnel's wall
 }

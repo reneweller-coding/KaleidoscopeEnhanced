@@ -215,6 +215,12 @@ void EffectShader::freeChainTextures()
         m_cpTex[i] = 0;
         m_cpFbo[i] = 0;
     }
+    if ( m_tbTex )
+    {
+        glDeleteTextures( 1, &m_tbTex );
+        glDeleteFramebuffers( 1, &m_tbFbo );
+    }
+    m_tbTex = m_tbFbo = 0;
     m_gbTex[0] = m_gbTex[1] = 0;
     m_gbFbo = 0;
     m_stTex = 0;
@@ -263,6 +269,7 @@ float                         EffectShader::M_FixedDt = -1.f;
 float                         EffectShader::M_TimeRate = 1.f;
 float                         EffectShader::M_PhotoBMix = 0.f;
 float                         EffectShader::M_PhotoDepthAmt[2] = { 0.f, 0.f };
+GLuint                        EffectShader::M_PhotoPartsTex[2] = { 0, 0 };
 float                         EffectShader::M_PhotoFocus[4] = { 0.5f, 0.5f, 0.5f, 0.5f };
 float                         EffectShader::M_PhotoSubject[4] = { 1.f, 0.f, 1.f, 0.f };
 float                         EffectShader::M_PhotoDepthDist[2] = { 8.f, 80.f };
@@ -1755,12 +1762,14 @@ static const float ChainLine = 0.5f;   ///< A flat lab chain above this chainPoo
 static const float ChainClear = 0.35f; ///< Below this a flat lab chain is clearly good.
 /** Short stage names for the log. */
 static const char *kWalkName[WalkN] = { "A", "B", "C", "D", "look", "space", "core", "body", "order", "pieces" };
-static const int   WorldKinds = 7;     ///< Kinds of world the 2D lab's acts choose from (buildWorld()).
+static const int   WorldKinds = 9;     ///< Kinds of world the labs' acts choose from (buildWorld()).
+static const int   PieceGroups = 5;    ///< Groups of the piece stage: cut, space, nested, whole, motif.
+static const int   TunnelKind = 7;     ///< The tunnel among them: the flat lab's alone, the others are spaces already.
 static const float TubeAhead = 28.f;   ///< The tunnel lab's next section begins this far ahead, in the haze.
 static const float TubePassed = -1.4f; ///< Here it is behind the camera with all of its edge.
 /** The kinds of world, as the overlay shows them. */
-static const char      *kWorldName[WorldKinds] = { "Spiegelkette", "Abbildung", "Fluss", "Schnitt",
-                                                   "Raum",         "Nest",      "Mosaik" };
+static const char      *kWorldName[WorldKinds] = { "Spiegelkette", "Abbildung", "Fluss",  "Schnitt", "Raum",
+                                                   "Nest",         "Mosaik",    "Tunnel", "Motiv" };
 static std::vector<int> s_worldBag;       ///< Kinds of world still to come before one returns (nextWorldKind()).
 static int              s_worldLast = -1; ///< The kind drawn last, so a new bag never starts with it.
 static std::map<std::string, std::deque<std::string>> s_classLast; ///< Per stage knob the classes the labs showed last.
@@ -1952,7 +1961,7 @@ void EffectShader::resetChainWalk()
     }
     static const bool NoActs = getenv( "KALEIDO_NO_ACTS" ) != nullptr;
     const bool        plays = host && !NoActs && !m_compileFile.empty() && has_pieces && m_walkHi[PieceStage] > 0.f
-                              && m_pieceGroups.size() == 4 && !M_Headless;
+                              && m_pieceGroups.size() == PieceGroups && !M_Headless;
     m_walk.active = host && ( plays || morph >= ( !m_compileFile.empty() ? 0.15f : 0.5f ) );
     // The labs keep off their poor rolls (17.10.2026): the 3D lab off worlds that show mostly haze or a fine-grained
     // carpet from its camera (worldPoorness(), structure stages 5..7), the flat labs off chains that turn the photo
@@ -2047,6 +2056,9 @@ void EffectShader::resetChainWalk()
     m_walk.mask = 1.f;
     m_walk.age = 0.f;
     m_walk.photoB = 0.f;
+    m_walk.whole = 0.f;
+    m_walk.restPhase = 0;
+    m_walk.restLast = false;
     m_walk.sectionWorld.clear();
     // A lab whose pieces stand still (no acts): their cut comes from the rolled knobs.
     {
@@ -2207,7 +2219,7 @@ static int actSweep( float *secs = nullptr )
 
 // ---- The acts of the 2D lab (23.12.2026) ----------------------------------------
 // The lab showed one kind of picture for its whole stay: a chain of up to four maps, nearly always with a mirror in it,
-// so every roll read as a kaleidoscope a little more or less bent.  Now it plays in acts.  A world is of one of seven
+// so every roll read as a kaleidoscope a little more or less bent.  Now it plays in acts.  A world is of one of nine
 // kinds -- a mirror chain, a map, the photo flowing, cut into pieces, laid out in space, nested in itself, or a mosaic
 // with a chain in every piece -- and no kind returns before the others were shown.  A new world comes in behind a mask
 // at a music section (or a drop, or a phrase boundary once the world has stood its time); at times the mask stops half
@@ -2222,14 +2234,30 @@ bool EffectShader::stageOn( int s ) const
 
 int EffectShader::nextWorldKind()
 {
-    if ( s_worldBag.empty() )
+    // Test hook KALEIDO_ACT_KINDS=7,8,0: these kinds in turn.
+    static const char *Kinds = getenv( "KALEIDO_ACT_KINDS" );
+    if ( Kinds && *Kinds )
     {
+        static size_t     at = 0;
+        const std::string all( Kinds );
+        const size_t      end = std::min( all.find( ',', at ), all.size() );
+        const int         k = std::clamp( atoi( all.substr( at, end - at ).c_str() ), 0, WorldKinds - 1 );
+        at = end < all.size() ? end + 1 : 0;
+        return k;
+    }
+    const bool flat = m_chainBake <= 0 && !m_chain3D;
+    // The bag is shared by all labs: one that is a space of its own leaves the tunnel in it for the flat lab.
+    if ( s_worldBag.empty() || ( !flat && s_worldBag.size() == 1 && s_worldBag[0] == TunnelKind ) )
+    {
+        s_worldBag.clear();
         for ( int k = 0; k < WorldKinds; ++k )
             s_worldBag.push_back( k );
         std::shuffle( s_worldBag.begin(), s_worldBag.end(), m_walk.rng );
         if ( s_worldBag.back() == s_worldLast )
             std::swap( s_worldBag.back(), s_worldBag.front() );
     }
+    if ( !flat && s_worldBag.back() == TunnelKind )
+        std::swap( s_worldBag.back(), s_worldBag.front() );
     s_worldLast = s_worldBag.back();
     s_worldBag.pop_back();
     return s_worldLast;
@@ -2254,6 +2282,10 @@ EffectShader::ChainWorld EffectShader::shownWorld() const
     }
     c.photoB = m_walk.photoB;
     c.farLight = m_walk.farLight;
+    c.hall[0] = m_walk.hall[0];
+    c.hall[1] = m_walk.hall[1];
+    c.tubeSeed = m_walk.tubeSeed;
+    c.whole = m_walk.whole;
     return c;
 }
 
@@ -2352,6 +2384,18 @@ void EffectShader::buildWorld( int kind, float Eb, double now )
             if ( uni( w.rng ) < 0.2f )
                 chain( 3 );
             break;
+        case TunnelKind: // a tunnel: pieces on its wall, or a chain
+            if ( uni( w.rng ) < 0.6f )
+            {
+                const float r = uni( w.rng );
+                piece( r < 0.5f ? 0 : ( r < 0.75f ? 3 : 4 ), false );
+            }
+            else
+                chain( uni( w.rng ) < 0.6f ? 1 : 0 );
+            break;
+        case 8: // cut along the photo's own outlines
+            piece( 4, false );
+            break;
         default: // a mosaic: every large piece with a map or a mirror in it
             piece( uni( w.rng ) < 0.7f ? 0 : 2, true );
             chain( uni( w.rng ) < 0.5f ? 0 : 1 );
@@ -2374,8 +2418,22 @@ void EffectShader::buildWorld( int kind, float Eb, double now )
     w.pieceW[3] = 0.f;
     w.photoB = uni( w.rng ) < 0.4f ? 1.f : 0.f;
     w.glideWait = 9.f + 8.f * uni( w.rng );
-    if ( m_chainBake > 0 )
+    if ( m_chainBake > 0 || kind == TunnelKind )
         buildTube();
+    if ( kind == TunnelKind )
+    {
+        // Pieces meet at a corner of the tube, so theirs has some, and they show.
+        if ( classPos( w.x0[PieceStage], static_cast<int>( m_chainClasses[kWalkKnob[PieceStage]].size() ) ) > 0 )
+        {
+            if ( w.tube[0] < 3.f )
+                w.tube[0] = 6.f;
+            w.tube[1] = std::min( w.tube[1], 0.25f );
+        }
+        w.tube[2] *= 0.6f; // the camera flies closer to the wall here than in the tunnel lab
+        w.hall[0] = uni( w.rng ) < 0.45f ? 0.f : 0.5f + 0.9f * uni( w.rng );
+        w.hall[1] = 6.2831853f * uni( w.rng );
+        w.tubeSeed = 6.2831853f * uni( w.rng );
+    }
     // the log line of the world (the walk's own lines follow the stages)
     std::string line;
     for ( int s : { PieceStage, 0, 1, 2, 3 } )
@@ -2391,7 +2449,7 @@ void EffectShader::buildWorld( int kind, float Eb, double now )
     static const double t0 = now; // seconds since the first world, to find a spot of an export in the log
     fprintf( stderr, "ACT %s world %s: %s%s, t=%.1f\n", fragmentName(), kWorldName[kind], line.c_str(),
              w.photoB > 0.5f ? " (second photo)" : "", now - t0 );
-    if ( m_chainBake > 0 )
+    if ( m_chainBake > 0 || kind == TunnelKind )
         fprintf( stderr, "ACT %s tube: %.0f sides, corners %.2f, turn %.2f, ribs %.2f, far light %.1f\n",
                  fragmentName(), w.tube[0], w.tube[1], w.tube[2], w.tube[3], w.farLight );
 }
@@ -2456,7 +2514,7 @@ void EffectShader::stepSkin( const AudioFeatures &f, float dt, float Eb, bool ph
     glidePieces( step, phrase_turn );
     w.skinAge += step;
     // Without a new section for long, a new surface all the same.
-    if ( w.todo.empty() && w.skinAge > ( calm ? 150.f : 75.f ) )
+    if ( w.todo.empty() && w.skinAge > ( calm ? 75.f : 48.f ) )
         nextSkin( nullptr, Eb, now, false );
     for ( bool b : w.fading )
         if ( b )
@@ -2513,11 +2571,12 @@ void EffectShader::buildTube()
     w.farLight = uni( w.rng ) < 0.6f ? 1.f : 1.8f + 1.4f * uni( w.rng );
 }
 
-void EffectShader::beginAct( const ChainWorld *back, float Eb, float dur, bool two, double now )
+void EffectShader::beginAct( const ChainWorld *back, float Eb, float dur, bool two, double now, int kind )
 {
     ChainWalk                            &w = m_walk;
     std::uniform_real_distribution<float> uni( 0.f, 1.f );
     w.old = shownWorld();
+    w.whole = 0.f;
     ++w.actN;
     if ( back )
     {
@@ -2536,11 +2595,14 @@ void EffectShader::beginAct( const ChainWorld *back, float Eb, float dur, bool t
         }
         w.photoB = back->photoB;
         w.farLight = back->farLight;
+        w.hall[0] = back->hall[0];
+        w.hall[1] = back->hall[1];
+        w.tubeSeed = back->tubeSeed;
         fprintf( stderr, "ACT %s world %s: back with its section\n", fragmentName(), kWorldName[w.kind] );
     }
     else
     {
-        buildWorld( nextWorldKind(), Eb, now );
+        buildWorld( kind >= 0 ? kind : nextWorldKind(), Eb, now );
         if ( two && uni( w.rng ) < 0.7f )
             w.photoB = 1.f - w.old.photoB; // side by side: two photos
     }
@@ -2552,10 +2614,16 @@ void EffectShader::beginAct( const ChainWorld *back, float Eb, float dur, bool t
     w.maskTo = two ? 0.44f + 0.12f * uni( w.rng ) : 1.f;
     w.maskDur = std::max( dur, M_CalmFadeMin );
     w.maskKind = ( w.maskKind + 1 + static_cast<int>( w.rng() % 9u ) ) % 10; // never the same mask twice running
+    // Into a tunnel and out of it: mostly through its mouth, which comes nearer like a door one walks through.
+    if ( m_chainBake <= 0 && ( w.kind == TunnelKind || w.old.kind == TunnelKind ) && uni( w.rng ) < 0.8f )
+    {
+        w.maskKind = 10;
+        w.maskDur *= 1.25f;
+    }
     w.maskSeed = static_cast<float>( w.rng() % 97u );
     // The edge: soft like a haze or narrow like a cut.  Clouds and the photo's own light and depth are always soft.
     const bool haze = w.maskKind == 0 || w.maskKind == 4 || w.maskKind == 5;
-    const bool soft = haze || uni( w.rng ) < ( calm ? 0.8f : 0.45f );
+    const bool soft = w.maskKind != 10 && ( haze || uni( w.rng ) < ( calm ? 0.8f : 0.45f ) );
     w.maskEdge = soft ? 0.16f + 0.24f * uni( w.rng ) : 0.02f + 0.04f * uni( w.rng );
     if ( m_chainBake > 0 )
     {
@@ -2571,18 +2639,57 @@ void EffectShader::beginAct( const ChainWorld *back, float Eb, float dur, bool t
              two ? ", two worlds" : "" );
 }
 
+void EffectShader::stepRest( float step, float Eb, bool section, bool drop, bool phrase_turn, double now )
+{
+    ChainWalk                            &w = m_walk;
+    std::uniform_real_distribution<float> uni( 0.f, 1.f );
+    const bool                            calm = M_CalmFadeMin > 0.f;
+    w.restU += w.restPhase == 2 ? step : step / w.restDur;
+    if ( w.restPhase == 1 && w.restU >= 1.f )
+    {
+        w.restPhase = 2;
+        w.restU = 0.f;
+    }
+    else if ( w.restPhase == 2
+              && ( drop || w.restU > w.restHold || ( ( section || phrase_turn ) && w.restU > 0.4f * w.restHold ) ) )
+    {
+        const int kind = nextWorldKind();
+        if ( kind == TunnelKind ) // out of the whole photo through the tunnel's mouth
+        {
+            w.whole = 1.f;
+            w.restPhase = 0;
+            beginAct( nullptr, Eb, drop ? 2.f : 7.f, false, now, kind );
+            return;
+        }
+        // Both worlds are the same whole photo now, so the change itself cannot be seen.
+        const float photo = w.photoB;
+        buildWorld( kind, Eb, now );
+        w.photoB = photo;
+        w.age = 0.f;
+        w.restPhase = 3;
+        w.restU = 0.f;
+        w.restDur = drop ? 1.5f : std::max( 4.5f + 2.f * uni( w.rng ), calm ? 0.8f * M_CalmFadeMin : 0.f );
+    }
+    else if ( w.restPhase == 3 && w.restU >= 1.f )
+        w.restPhase = 0;
+    const float u = std::clamp( w.restU, 0.f, 1.f ), e = u * u * ( 3.f - 2.f * u );
+    w.whole = w.restPhase == 1 ? e : ( w.restPhase == 2 ? 1.f : ( w.restPhase == 3 ? 1.f - e : 0.f ) );
+}
+
 void EffectShader::stepActs( const AudioFeatures &f, float dt, float Eb, bool section, bool drop, bool phrase_turn,
                              double now )
 {
     ChainWalk                            &w = m_walk;
     std::uniform_real_distribution<float> uni( 0.f, 1.f );
     const bool                            calm = M_CalmFadeMin > 0.f;
-    const float E = w.energy, pace = std::clamp( w.rate, 0.6f, calm ? 1.f : 1.5f ), step = dt * pace;
+    const float E = w.energy, pace = std::clamp( w.rate, 0.75f, calm ? 1.f : 1.5f ), step = dt * pace;
     w.age += step;
+    if ( w.restPhase != 0 )
+        stepRest( step, Eb, section, drop, phrase_turn, now );
     float hold = 0.f;
     if ( actSweep( &hold ) >= 0 )
     {
-        if ( w.phase == 0 && w.age > ( hold - 1.f ) * pace )
+        if ( w.phase == 0 && w.restPhase == 0 && w.age > ( hold - 1.f ) * pace )
             beginAct( nullptr, Eb, 1.f, false, now );
         section = drop = phrase_turn = false;
     }
@@ -2660,17 +2767,19 @@ void EffectShader::stepActs( const AudioFeatures &f, float dt, float Eb, bool se
             {
                 w.phase = w.maskTo < 1.f ? 2 : 0;
                 w.maskU = 0.f;
-                w.stand = 20.f + 22.f * uni( w.rng );
+                w.stand = 12.f + 14.f * uni( w.rng );
             }
         }
     }
 
     // The next world: with the music's section once the current one has been on for a while, on a drop, at a phrase
     // boundary when its time is up -- or without any of them a little later.
-    const float len = ( calm ? 85.f : 70.f ) - 25.f * E;
+    // (The labs' stays were cut to a few minutes on 23.12.2026: an act of 30 to 55 seconds, so that a visit still shows
+    // two to five of them.)
+    const float len = ( calm ? 55.f : 46.f ) - 16.f * E;
     bool        turned = false;
-    if ( w.phase == 0
-         && ( ( section && w.age > 18.f ) || ( drop && w.age > 8.f ) || ( phrase_turn && w.age > len )
+    if ( w.phase == 0 && w.restPhase == 0
+         && ( ( section && w.age > 14.f ) || ( drop && w.age > 8.f ) || ( phrase_turn && w.age > len )
               || w.age > 1.25f * len ) )
     {
         const ChainWorld *back = nullptr;
@@ -2683,8 +2792,24 @@ void EffectShader::stepActs( const AudioFeatures &f, float dt, float Eb, bool se
         }
         const ChainWorld world = back ? *back : ChainWorld();
         const float      dur = drop ? 1.8f : 6.f + 4.f * uni( w.rng ) - 1.5f * E;
-        beginAct( back ? &world : nullptr, Eb, dur, !drop && uni( w.rng ) < 0.45f, now );
-        turned = true;
+        // Not always from one world straight into the next: at times the photo finds together, stands whole for a few
+        // seconds, and breaks up anew.  A tunnel is left through its mouth instead.
+        const bool through = m_chainBake <= 0 && !drop && !back && !w.restLast && w.kind != TunnelKind
+                             && actSweep() < 0 && uni( w.rng ) < 0.5f;
+        w.restLast = through;
+        if ( through )
+        {
+            w.restPhase = 1;
+            w.restU = 0.f;
+            w.restDur = std::max( 5.5f + 1.5f * uni( w.rng ) - 1.5f * E, calm ? 0.8f * M_CalmFadeMin : 0.f );
+            w.restHold = ( calm ? 4.5f : 2.5f ) + 2.5f * uni( w.rng );
+            fprintf( stderr, "ACT %s rest: whole in %.1f s, for %.1f s\n", fragmentName(), w.restDur, w.restHold );
+        }
+        else
+        {
+            beginAct( back ? &world : nullptr, Eb, dur, !drop && uni( w.rng ) < 0.45f, now );
+            turned = true;
+        }
     }
     if ( section && f.sectionId >= 0 && ( turned || !w.sectionWorld.count( f.sectionId ) ) )
         w.sectionWorld[f.sectionId] = shownWorld();
@@ -2725,6 +2850,15 @@ void EffectShader::stepChainWalk( const AudioFeatures &audio )
         if ( m_walk.acts ) // the first world; its values become the entry's rolled knobs (a like records them)
         {
             buildWorld( nextWorldKind(), 0.5f, EngineClock::epochSeconds() );
+            // Every other visit begins with the whole photo, which then breaks up.
+            if ( m_chainBake <= 0 && m_walk.kind != TunnelKind && actSweep() < 0 && m_walk.rng() % 2u == 0u )
+            {
+                m_walk.restPhase = 3;
+                m_walk.restU = -0.5f;
+                m_walk.restDur = 5.f;
+                m_walk.whole = 1.f;
+                m_walk.restLast = true;
+            }
             for ( Uniform *u : m_uniforms )
                 for ( int s : { 0, 1, 2, 3, OrderStage, PieceStage } )
                     if ( u->getName() == kWalkKnob[s] )
@@ -3272,7 +3406,8 @@ struct PassProg
     /** Location of one uniform in prog (passProg() names the uniform of each); -1 where the shader lacks it. */
     GLint texIn = -1, texB = -1, firstPass = -1, subV = -1, mixF = -1, chainOff = -1, bakeSize = -1, texStart = -1,
           useStart = -1, res = -1, sceneTime = -1, adv = -1, phase = -1, spread = -1, speed = -1, tilt = -1, swell = -1,
-          scale = -1, tiltA = -1, walkHost = -1, pieceW = -1, rawIn = -1;
+          scale = -1, tiltA = -1, walkHost = -1, pieceW = -1, rawIn = -1, flightW = -1, tubeW = -1, hallW = -1,
+          parts0 = -1, parts1 = -1, partsW = -1;
     /** @} */
 };
 /**  Whether a pass writes the chain's start as it is, unmirrored.  Every pass mirrors the coordinate it takes over into
@@ -3353,8 +3488,49 @@ const PassProg &passProg( const std::string &file )
     p.scale = glGetUniformLocation( p.prog, "passScale" ); // the pass grid relative to the frame
     p.tiltA = glGetUniformLocation( p.prog, "tiltA" );     // the tilt's direction while walking
     p.walkHost = glGetUniformLocation( p.prog, "walkHost" );
-    p.pieceW = glGetUniformLocation( p.prog, "pieceW" ); // the seeds of the pieces (stage P)
+    p.pieceW = glGetUniformLocation( p.prog, "pieceW" );   // the seeds of the pieces (stage P)
+    p.flightW = glGetUniformLocation( p.prog, "flightW" ); // a tunnel among the flat worlds (Tube.frag)
+    p.tubeW = glGetUniformLocation( p.prog, "tubeW" );
+    p.hallW = glGetUniformLocation( p.prog, "hallW" );
+    p.parts0 = glGetUniformLocation( p.prog, "texParts0" ); // the photo's parts (the pieces of the group motif)
+    p.parts1 = glGetUniformLocation( p.prog, "texParts1" );
+    p.partsW = glGetUniformLocation( p.prog, "partsW" );
     return s_passProgs[file] = p;
+}
+/**  Hands a pass the parts of the two photos (EffectShader::M_PhotoPartsTex), if it cuts along them.
+ *
+ * @param p      The pass; its program is bound. (in)
+ * @param share  The share of the photo in tex0, 0..1. (in)
+ *
+ * @sideeffects
+ *   Binds texture units 50 and 51.
+ **/
+void bindParts( const PassProg &p, float share )
+{
+    if ( p.partsW < 0 )
+        return;
+    const GLuint a = EffectShader::M_PhotoPartsTex[0], b = EffectShader::M_PhotoPartsTex[1];
+    glActiveTexture( GL_TEXTURE0 + 50 );
+    glBindTexture( GL_TEXTURE_2D, a ? a : glcoreDummyTex2D() );
+    glActiveTexture( GL_TEXTURE0 + 51 );
+    glBindTexture( GL_TEXTURE_2D, b ? b : glcoreDummyTex2D() );
+    if ( p.parts0 >= 0 )
+        glUniform1i( p.parts0, 50 );
+    if ( p.parts1 >= 0 )
+        glUniform1i( p.parts1, 51 );
+    glUniform3f( p.partsW, a ? 1.f : 0.f, b ? 1.f : 0.f, std::clamp( share, 0.f, 1.f ) );
+}
+/**  The middle of a tunnel among the flat worlds (axisAt() in Tools/scenegen/flight_lib.glsl).
+ *
+ * @param z     The place along the way. (in)
+ * @param s     The seed of the way. (in)
+ * @param x     Its sideways place. (out)
+ * @param y     Its height. (out)
+ **/
+void tubeAxis( float z, float s, float &x, float &y )
+{
+    x = 0.8f * sinf( z * 0.11f + 1.7f * s ) + 0.22f * sinf( z * 0.27f + 2.9f * s );
+    y = 0.62f * sinf( z * 0.087f + 0.6f + 2.3f * s ) + 0.18f * cosf( z * 0.21f + s );
 }
 /**  Pass shaders built in the background a few at a time, once per session (every chain runner lab, each frame).
  *
@@ -3384,6 +3560,8 @@ void warmPasses( std::map<std::string, std::vector<int>> &ord, bool with3D )
         for ( int b : ord[kWalkKnob[PieceStage]] )
             if ( b > 0 )
                 s_passWarm.push_back( passFile( 'P', b ) );
+        s_passWarm.push_back( "..\\Engine\\ChainPass\\Tube.frag" );
+        s_passWarm.push_back( "..\\Engine\\ChainPass\\Rest.frag" );
     }
     static bool with_3d_done = false;
     if ( with3D && !with_3d_done )
@@ -3510,6 +3688,12 @@ void EffectShader::runChainPasses( const AudioFeatures &f )
             glDeleteTextures( 5, m_cpTex );
             glDeleteFramebuffers( 5, m_cpFbo );
         }
+        if ( m_tbTex )
+        {
+            glDeleteTextures( 1, &m_tbTex );
+            glDeleteFramebuffers( 1, &m_tbFbo );
+            m_tbTex = m_tbFbo = 0;
+        }
         for ( int i = 0; i < 3; ++i )
             if ( m_piTex[i] )
             {
@@ -3551,9 +3735,23 @@ void EffectShader::runChainPasses( const AudioFeatures &f )
             tilt_p = u->snapshotValue();
     }
 
-    GLuint       target = 0;        // the framebuffer of the next pass (0: the coordinate texture's own)
-    const float *piece_w = nullptr; // the seeds of the world being drawn
-    bool         raw[8] = {};       // which coordinate textures hold an unmirrored start (startsRaw())
+    // Whether a world takes the photo apart (stage P), and whether it is a tunnel.
+    auto has_pieces = [&]( const ChainWorld &wd )
+    {
+        const auto o = m_chainOrd.find( kWalkKnob[PieceStage] );
+        return o != m_chainOrd.end() && !o->second.empty()
+               && classPos( wd.x0[PieceStage], static_cast<int>( o->second.size() ) ) > 0;
+    };
+    auto is_tunnel = [&]( const ChainWorld &wd )
+    { return m_walk.acts && m_chainBake <= 0 && wd.kind == TunnelKind; };
+    // The flight through a tunnel follows the scene's clock, a little faster with the music's flow.
+    const float       way = ( 0.22f + 0.4f * std::clamp( speed_p, 0.f, 1.f ) ) * m_lastSceneTime
+                            + 1.3f * ( f.audioAdvance - m_advanceAtReset );
+    const ChainWorld *tube = nullptr;    // the tunnel being drawn
+    GLuint            start_tex = 0;     // where the chain starts per pixel (0: on the screen)
+    GLuint            target = 0;        // the framebuffer of the next pass (0: the coordinate texture's own)
+    const float      *piece_w = nullptr; // the seeds of the world being drawn
+    bool              raw[8] = {};       // which coordinate textures hold an unmirrored start (startsRaw())
     // One pass: `file` reads texture `in` (-1: start from the screen) [and `inB`], writes `out`.
     auto pass = [&]( const std::string &file, int in, int inB, int out, float subV, float mixF )
     {
@@ -3564,6 +3762,13 @@ void EffectShader::runChainPasses( const AudioFeatures &f )
         glUseProgram( p.prog );
         if ( p.pieceW >= 0 && piece_w )
             glUniform4f( p.pieceW, piece_w[0], piece_w[1], piece_w[2], piece_w[3] );
+        bindParts( p, m_lastInterp );
+        if ( p.flightW >= 0 && tube ) // Tube.frag's own three
+            glUniform4f( p.flightW, way, tube->tubeSeed, tube->farLight, has_pieces( *tube ) ? 1.f : 0.f );
+        if ( p.tubeW >= 0 && tube )
+            glUniform4f( p.tubeW, tube->tube[0], tube->tube[1], tube->tube[2], tube->tube[3] );
+        if ( p.hallW >= 0 && tube )
+            glUniform2f( p.hallW, tube->hall[0], tube->hall[1] );
         glActiveTexture( GL_TEXTURE0 + 41 );
         glBindTexture( GL_TEXTURE_2D, in >= 0 ? m_cpTex[in] : glcoreDummyTex2D() );
         glActiveTexture( GL_TEXTURE0 + 42 );
@@ -3574,7 +3779,7 @@ void EffectShader::runChainPasses( const AudioFeatures &f )
         // an empty, flickering picture (ChainLabTunnel after ChainLab3D, the jump screening of the labs,
         // 02.12.2026).  Every pass sets every switch it reads.
         glActiveTexture( GL_TEXTURE0 + 47 );
-        glBindTexture( GL_TEXTURE_2D, glcoreDummyTex2D() );
+        glBindTexture( GL_TEXTURE_2D, start_tex ? start_tex : glcoreDummyTex2D() );
         if ( p.texIn >= 0 )
             glUniform1i( p.texIn, 41 );
         if ( p.texB >= 0 )
@@ -3582,7 +3787,7 @@ void EffectShader::runChainPasses( const AudioFeatures &f )
         if ( p.texStart >= 0 )
             glUniform1i( p.texStart, 47 );
         if ( p.useStart >= 0 )
-            glUniform1i( p.useStart, 0 );
+            glUniform1i( p.useStart, start_tex ? 1 : 0 );
         if ( p.firstPass >= 0 )
             glUniform1i( p.firstPass, in < 0 ? 1 : 0 );
         if ( p.rawIn >= 0 )
@@ -3625,13 +3830,6 @@ void EffectShader::runChainPasses( const AudioFeatures &f )
     auto     free_tex = [&]( unsigned also )
     { for( int i = 0; i < 5; ++i ) if( !( ( busy | also ) & ( 1u << i ) ) ) return i; return 0; };
 
-    // Whether a world takes the photo apart (stage P).
-    auto has_pieces = [&]( const ChainWorld &wd )
-    {
-        const auto o = m_chainOrd.find( kWalkKnob[PieceStage] );
-        return o != m_chainOrd.end() && !o->second.empty()
-               && classPos( wd.x0[PieceStage], static_cast<int>( o->second.size() ) ) > 0;
-    };
     // The chain of world wd in one order, from texture `start` (-1: the screen, else its pieces); returns the texture
     // holding its coordinate.
     auto run_order = [&]( const ChainWorld &wd, int start, int code ) -> int
@@ -3684,28 +3882,53 @@ void EffectShader::runChainPasses( const AudioFeatures &f )
     {
         const unsigned kept = busy;
         int            start = -1;
+        const GLenum   both[2] = { GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1 };
+        if ( ( has_pieces( wd ) || is_tunnel( wd ) ) && !m_piTex[slot] )
+        {
+            glGenTextures( 1, &m_piTex[slot] );
+            glGenFramebuffers( 1, &m_piFbo[slot] );
+            glActiveTexture( GL_TEXTURE0 + 41 );
+            glBindTexture( GL_TEXTURE_2D, m_piTex[slot] );
+            glTexImage2D( GL_TEXTURE_2D, 0, GL_RGBA16F, W, H, 0, GL_RGBA, GL_FLOAT, nullptr );
+            const GLint filt = m_chainBake > 0 ? GL_LINEAR : GL_NEAREST; // as the coordinates' textures
+            const GLint wrap = m_chainBake > 0 ? 0x8370 /* GL_MIRRORED_REPEAT */ : GL_CLAMP_TO_EDGE;
+            glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filt );
+            glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filt );
+            glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap );
+            glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap );
+        }
+        if ( is_tunnel( wd ) )
+        {
+            // The place on the tunnel's wall behind every pixel: there the pieces and the chain begin.
+            if ( !m_tbTex )
+            {
+                glGenTextures( 1, &m_tbTex );
+                glGenFramebuffers( 1, &m_tbFbo );
+                glActiveTexture( GL_TEXTURE0 + 41 );
+                glBindTexture( GL_TEXTURE_2D, m_tbTex );
+                glTexImage2D( GL_TEXTURE_2D, 0, GL_RGBA32F, W, H, 0, GL_RGBA, GL_FLOAT, nullptr );
+                glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST );
+                glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST );
+            }
+            glBindFramebuffer( GL_FRAMEBUFFER, m_tbFbo );
+            glFramebufferTexture2D( GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_tbTex, 0 );
+            glFramebufferTexture2D( GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D, m_piTex[slot], 0 );
+            glDrawBuffers( 2, both );
+            target = m_tbFbo;
+            tube = &wd;
+            pass( "..\\Engine\\ChainPass\\Tube.frag", -1, -1, 7, 0.f, 0.f );
+            tube = nullptr;
+            target = 0;
+            start_tex = m_tbTex;
+        }
         if ( has_pieces( wd ) )
         {
             const std::vector<int> &ord = m_chainOrd[kWalkKnob[PieceStage]];
             const int               n = static_cast<int>( ord.size() ), k = classPos( wd.x0[PieceStage], n );
             start = free_tex( 0u );
-            if ( !m_piTex[slot] )
-            {
-                glGenTextures( 1, &m_piTex[slot] );
-                glGenFramebuffers( 1, &m_piFbo[slot] );
-                glBindTexture( GL_TEXTURE_2D, m_piTex[slot] );
-                glTexImage2D( GL_TEXTURE_2D, 0, GL_RGBA16F, W, H, 0, GL_RGBA, GL_FLOAT, nullptr );
-                const GLint filt = m_chainBake > 0 ? GL_LINEAR : GL_NEAREST; // as the coordinates' textures
-                const GLint wrap = m_chainBake > 0 ? 0x8370 /* GL_MIRRORED_REPEAT */ : GL_CLAMP_TO_EDGE;
-                glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filt );
-                glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filt );
-                glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap );
-                glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap );
-            }
             glBindFramebuffer( GL_FRAMEBUFFER, m_piFbo[slot] );
             glFramebufferTexture2D( GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_cpTex[start], 0 );
             glFramebufferTexture2D( GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D, m_piTex[slot], 0 );
-            const GLenum both[2] = { GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1 };
             glDrawBuffers( 2, both );
             const float x = std::clamp( wd.x0[PieceStage], 0.f, 0.9999f ) * static_cast<float>( n );
             target = m_piFbo[slot];
@@ -3755,6 +3978,13 @@ void EffectShader::runChainPasses( const AudioFeatures &f )
             pass( "..\\Engine\\ChainPass\\Id.frag", res, -1, out, 0.f, 0.f );
             res = out;
         }
+        start_tex = 0;
+        if ( wd.whole > 0.f ) // on its way to the whole photo, or back
+        {
+            const int out = free_tex( 1u << res );
+            pass( "..\\Engine\\ChainPass\\Rest.frag", res, -1, out, 0.f, wd.whole );
+            res = out;
+        }
         return res;
     };
     // The world on screen; while an act changes, the old one first and the coming one behind the mask.
@@ -3797,9 +4027,11 @@ void EffectShader::runChainPasses( const AudioFeatures &f )
     if ( m_chainOrd.count( kWalkKnob[PieceStage] ) && glGetUniformLocation( m_shProgId, "actW" ) >= 0 )
     {
         const bool         pa = has_pieces( first ), pb = two && has_pieces( now_on );
+        const bool         ta = is_tunnel( first ), tb = two && is_tunnel( now_on );
         static const char *Sam[5] = { "texPiece", "texChainB", "texPieceB", "texPrevA", "texPrevB" };
-        const GLuint       tex[5] = { pa ? m_piTex[0] : 0u, res_b >= 0 ? m_cpTex[res_b] : 0u, pb ? m_piTex[1] : 0u,
-                                      prev_w[0] > 0.f ? m_pvTex[0] : 0u, prev_w[1] > 0.f ? m_pvTex[1] : 0u };
+        const GLuint       tex[5] = { pa || ta ? m_piTex[0] : 0u, res_b >= 0 ? m_cpTex[res_b] : 0u,
+                                      pb || tb ? m_piTex[1] : 0u, prev_w[0] > 0.f ? m_pvTex[0] : 0u,
+                                      prev_w[1] > 0.f ? m_pvTex[1] : 0u };
         glUniform2f( glGetUniformLocation( m_shProgId, "prevW" ), prev_w[0], prev_w[1] );
         for ( int i = 0; i < 5; ++i )
         {
@@ -3808,9 +4040,41 @@ void EffectShader::runChainPasses( const AudioFeatures &f )
             glBindTexture( GL_TEXTURE_2D, tex[i] ? tex[i] : glcoreDummyTex2D() );
             glUniform1i( glGetUniformLocation( m_shProgId, Sam[i] ), 43 + i );
         }
-        glUniform4f( glGetUniformLocation( m_shProgId, "worldA" ), pa ? 1.f : 0.f, first.photoB, 0.f, first.farLight );
-        glUniform4f( glGetUniformLocation( m_shProgId, "worldB" ), pb ? 1.f : 0.f, now_on.photoB, 0.f,
-                     now_on.farLight );
+        const bool bake = m_chainBake > 0; // the tunnel lab's last pass reads its far light there (tube_lib.glsl)
+        glUniform4f( glGetUniformLocation( m_shProgId, "worldA" ), pa ? 1.f : 0.f, first.photoB, ta ? 1.f : 0.f,
+                     bake ? first.farLight : first.whole );
+        glUniform4f( glGetUniformLocation( m_shProgId, "worldB" ), pb ? 1.f : 0.f, now_on.photoB, tb ? 1.f : 0.f,
+                     bake ? now_on.farLight : now_on.whole );
+        if ( const GLint lm = glGetUniformLocation( m_shProgId, "mouthW" ); lm >= 0 && ( ta || tb ) )
+        {
+            // Where the tunnel's end stands in the picture (the camera of flight_lib.glsl).  The opening grows as an
+            // end that comes nearer: its size now says how far away it is, and there the tube's middle is its own.
+            const ChainWorld &wd = tb ? now_on : first;
+            const float size = 0.012f
+                               * powf( 0.5f * sqrtf( 1.f + 3.16f ) / 0.012f, std::clamp( m_walk.mask, 0.f, 1.f ) );
+            const float       ahead = std::clamp( 0.95f / size, 0.3f, 12.f );
+            float             p0[3] = { 0, 0, way }, p1[3] = { 0, 0, way + 2.5f }, p2[3] = { 0, 0, way + ahead };
+            for ( float *p : { p0, p1, p2 } )
+                tubeAxis( p[2], wd.tubeSeed, p[0], p[1] );
+            float fw[3], v[3];
+            for ( int i = 0; i < 3; ++i )
+            {
+                fw[i] = p1[i] - p0[i];
+                v[i] = p2[i] - p0[i];
+            }
+            const float len = sqrtf( fw[0] * fw[0] + fw[1] * fw[1] + fw[2] * fw[2] ),
+                        flat = sqrtf( fw[0] * fw[0] + fw[2] * fw[2] );
+            const float rt[3] = { fw[2] / flat, 0.f, -fw[0] / flat };
+            for ( float &x : fw )
+                x /= len;
+            const float up[3] = { fw[1] * rt[2] - fw[2] * rt[1], fw[2] * rt[0] - fw[0] * rt[2],
+                                  fw[0] * rt[1] - fw[1] * rt[0] };
+            auto        dot = [&]( const float *a )
+            { return a[0] * v[0] + a[1] * v[1] + a[2] * v[2]; };
+            const float d = 0.95f / std::max( dot( fw ), 1e-3f );
+            glUniform4f( lm, d * dot( rt ), d * dot( up ), wd.tube[1] < 0.5f ? wd.tube[0] : 0.f,
+                         wd.tube[2] * ( way + ahead ) );
+        }
         if ( m_chainBake > 0 )
         {
             const float *a = first.tube, *b = now_on.tube;
@@ -4168,6 +4432,7 @@ void EffectShader::runChain3D( const AudioFeatures &f )
             glUniform1f( p.walkHost, m_walk.active ? 1.f : 0.f );
         if ( p.pieceW >= 0 )
             glUniform4f( p.pieceW, m_walk.pieceW[0], m_walk.pieceW[1], m_walk.pieceW[2], m_walk.pieceW[3] );
+        bindParts( p, m_lastInterp );
         const auto td = ClockT::now();
         glDrawArrays( GL_TRIANGLES, 0, 3 );
         if ( spec_log && drawn_once.insert( p.prog ).second && ms_since( td ) > 2.0 )

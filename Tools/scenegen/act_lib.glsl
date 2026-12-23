@@ -4,12 +4,13 @@
 uniform sampler2D texPiece;    // the shown world's pieces: joint distance, light, share of the other photo
 uniform sampler2D texChainB;   // the coming world's chain coordinate
 uniform sampler2D texPieceB;   // the coming world's pieces
-uniform vec4 worldA;           // the shown world: 1 with pieces, its photo (0 the first, 1 the second), unused, unused
+uniform vec4 worldA;           // the shown world: 1 with pieces, its photo (0 the first, 1 the second), 1 a tunnel, how far it is the whole photo again
 uniform vec4 worldB;           // the coming world, the same
 uniform sampler2D texPrevA;    // the shown world's coordinate one frame ago, on a quarter of the grid
 uniform sampler2D texPrevB;    // the coming world's coordinate one frame ago
 uniform vec2 prevW;            // one over the seconds between the two frames, per world (0: no frame before this one)
-uniform vec4 actW;             // the mask between them: its kind 0..9, its seed, how far the new world has come 0..1, the width of its edge
+uniform vec4 actW;             // the mask between them: its kind 0..10, its seed, how far the new world has come 0..1, the width of its edge
+uniform vec4 mouthW;           // the tunnel's mouth (mask 10): where its far end stands (xy), its sides (0 round), its turn there
 
 // The coordinate where a world's chain ends at this pixel: bilinear on a coarser grid (the nearest one across a seam),
 // the pixel's own on the frame's grid, its first sub-sample's on the doubled grid.
@@ -57,6 +58,17 @@ float acLight(sampler2D t, vec3 i)
     vec2 g = 0.5 * s * resolution.y * vec2(acTexel(t, ivec2(1, 0)).x - acTexel(t, ivec2(-1, 0)).x,
                                            acTexel(t, ivec2(0, 1)).x - acTexel(t, ivec2(0, -1)).x);
     return i.y * pieceJoint(i.x, g);
+}
+// The light on a tunnel's wall: its lamps (i.w), and on pieces their own shade and dark joints, which grow narrower with the
+// distance and softer where a pixel covers more of the wall.  How much it covers is read off the distance to the joint, which
+// runs on through a joint while the photo's coordinate leaps there.
+float acTubeLight(sampler2D t, vec4 i)
+{
+    float o = chainScale > 0.0 ? chainScale : 1.0;
+    float x = min(abs(acTexel(t, ivec2(1, 0)).x - i.x), abs(acTexel(t, ivec2(-1, 0)).x - i.x));
+    float y = min(abs(acTexel(t, ivec2(0, 1)).x - i.x), abs(acTexel(t, ivec2(0, -1)).x - i.x));
+    float s = max(0.022, 2.5 * o * max(x, y));
+    return i.w * i.y * mix(1.0, mix(0.12, 1.0, smoothstep(0.0, s, i.x)), clamp(0.05 / s, 0.0, 1.0));
 }
 // How wild a world's coordinate runs here, 0..1: near a pole it leaps over whole photos from pixel to pixel, and where the
 // leap happens to be a multiple of the mirrored photo it would look like a flat, blinking patch.  Seam-proof (acShort).
@@ -112,10 +124,10 @@ vec3 acWorld(sampler2D tc, sampler2D ti, sampler2D tp, float rate, vec4 wi, vec2
     float wild = acWild(tc);
     lod = acCalmLod(tp, rate, c0, max(length(dx), length(dy)), lod);
     lit = 1.0;
-    if (wi.x > 0.5) {
-        vec3 i = acTexel(ti, ivec2(0)).xyz;
-        lit = acLight(ti, i);
-        b = mix(b, 1.0 - b, i.z);
+    if (wi.x > 0.5 || wi.z > 0.5) {
+        vec4 i = acTexel(ti, ivec2(0));
+        lit = mix(wi.z > 0.5 ? acTubeLight(ti, i) : acLight(ti, i.xyz), 1.0, wi.w);
+        b = mix(b, 1.0 - b, i.z * (1.0 - wi.w));
     }
     vec3 col = vec3(0.0);
     pd = 0.0;
@@ -128,6 +140,7 @@ vec3 acWorld(sampler2D tc, sampler2D ti, sampler2D tp, float rate, vec4 wi, vec2
         col = mix(col, acPhoto(tc, c0, lod, true, wild), b);
         pd *= 1.0 - b;
     }
+    if (wi.z > 0.5) pd = 1.0;           // a tunnel's wall is near: by its photo's depth the light shafts would fill every joint
     return col;
 }
 // The mask's own number 0..1 (salt s): fixed while the mask is on.
@@ -167,6 +180,15 @@ float acField(int k, vec2 p)
             best = min(best, 0.6 * h.x + (k == 8 ? max(o.x, o.y) : length(o)));
         }
         return clamp((best - 0.05) / 0.95, 0.0, 1.0);
+    }
+    if (k == 10) {                                            // the mouth of a tunnel, coming nearer at an even pace
+        vec2 q = p - mouthW.xy;
+        float r = length(q);
+        if (mouthW.z > 2.5) {
+            float seg = 6.2831853 / mouthW.z, a = atan(q.y, q.x) + 1.5707963 + mouthW.w;
+            r *= cos(a - seg * floor(a / seg + 0.5));
+        }
+        return clamp(log(max(r, 1e-3) / 0.012) / log((0.5 * length(vec2(asp, 1.0)) + length(mouthW.xy)) / 0.012), 0.0, 1.0);
     }
     if (k == 9) return clamp(abs(dot(p, dir) + 0.3 * at.x) / (wide + 0.3 * abs(at.x)), 0.0, 1.0);          // a band, slowly turning
     return cloud;                                             // drifting clouds

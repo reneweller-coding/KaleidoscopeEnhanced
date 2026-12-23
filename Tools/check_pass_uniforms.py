@@ -10,7 +10,8 @@ screening of the labs, 02.12.2026, docs/engine-internals.md (82)).
 
 This check reads the source: every uniform a pass shader declares has a location in passProg(), and each of the two
 pass lambdas uploads every one of them.  (The start pass of the 3D labs, Start3D.frag, has its own three uniforms
-and its own code; they are left out.)
+and its own code; they are left out.  So have the three of the tunnel's wall, Tube.frag: the flat labs' runner alone
+draws it, and must set them.  A helper a runner calls with the pass, bindParts( p, ... ), counts as its own code.)
 
     python Tools/check_pass_uniforms.py       # exit code 1 if a runner leaves one out
 """
@@ -22,6 +23,8 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OWN = {"texGPos", "plane", "solidP"}     # Start3D.frag's own, set where it is drawn
+FLAT_ONLY = {"flightW", "tubeW", "hallW"}   # Tube.frag's own: no other runner draws that pass
+HELPERS = ("bindParts",)                 # functions that set uniforms of the pass they are given
 
 
 def main():
@@ -46,7 +49,11 @@ def main():
         a += re.search(r"auto\s+pass = \[&\]", cpp[a:]).start()     # the formatter lines the names up
         b = cpp.index("glDrawArrays", a)
         body = cpp[a:b]
-        for u in sorted(declared & set(member)):
+        for h in HELPERS:
+            if re.search(r"\b%s\(\s*p\b" % h, body):
+                k = cpp.index("void %s(" % h)
+                body += re.sub(r"if \( (p\.\w+) < 0 \)", r"\1 >= 0", cpp[k:cpp.index("\n}", k)])
+        for u in sorted((declared - (FLAT_ONLY if fn == "runChain3D" else set())) & set(member)):
             if not re.search(r"\bp\.%s\b\s*>=\s*0" % re.escape(member[u]), body):
                 print("PASS   %s() does not set %s (p.%s): a shared program keeps what the other runner left" % (
                     fn, u, member[u]))

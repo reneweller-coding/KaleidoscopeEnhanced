@@ -119,6 +119,10 @@ float pcK( vec2 c, float s )
 {
     return hash21( c * 1.37 + s * 7.31 + pieceW.x * 3.17 );
 }
+float pcTw()
+{
+    return 1.8 * pcT();
+}
 /**  -- whole: the one photo in motion, bent but never folded -- Flight over the photo, tilted this way and that.
  *
  * @param p  The pixel (screenP()). (in)
@@ -129,12 +133,12 @@ float pcK( vec2 c, float s )
  **/
 vec2 pcFlight( vec2 p, float v )
 {
-    float T = pcT(), ax = mix( 0.25, 0.62, v ) * sin( 0.045 * T + 6.2832 * pcK( vec2( 1.0 ), 1.0 ) ),
-          ay = mix( 0.25, 0.62, v ) * cos( 0.037 * T + 6.2832 * pcK( vec2( 2.0 ), 1.0 ) );
+    float T = pcTw(), ax = mix( 0.25, 0.62, v ) * sin( 0.075 * T + 6.2832 * pcK( vec2( 1.0 ), 1.0 ) ),
+          ay = mix( 0.25, 0.62, v ) * cos( 0.062 * T + 6.2832 * pcK( vec2( 2.0 ), 1.0 ) );
     float z = 1.0 / max( 1.0 + ax * p.y * 0.9 + ay * p.x * 0.7, 0.25 );
     gPcS = clamp( 1.25 - 0.25 * z, 0.5, 1.1 );
-    vec2 q = rot2( 0.35 * sin( 0.029 * T ) ) * p * z;
-    return 0.5 + 0.16 * vec2( sin( 0.041 * T ), cos( 0.033 * T ) ) + q * vec2( 1.0 / pcAsp(), 1.0 ) * 0.52;
+    vec2 q = rot2( 0.35 * sin( 0.049 * T ) ) * p * z;
+    return 0.5 + 0.18 * vec2( sin( 0.068 * T ), cos( 0.055 * T ) ) + q * vec2( 1.0 / pcAsp(), 1.0 ) * 0.52;
 }
 /**  One class of this stage: the transform the stage applies for knob value v.
  *
@@ -169,5 +173,7 @@ void main()
                                                                         // further (tube_lib.glsl)
     vec2 uv = cls( at, subV );
     fragColor = vec4( uv, 0.0, 1.0 );
-    pieceOut = vec4( gPcD, gPcS, gPcB, 1.0 );
+    pieceOut = vec4( gPcD, gPcS, gPcB,
+                     useStart == 1 ? texelFetch( texStart, ivec2( gl_FragCoord.xy ), 0 ).w : 1.0 ); // w: the light of a
+                                                                                                    // tunnel's wall
 }

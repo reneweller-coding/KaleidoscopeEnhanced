@@ -5218,7 +5218,7 @@ vec3 photo3( vec3 q, vec3 n, float lod )
 // @chainclasses chainDP none|turning|Langmuir cells|bend|Ekman spiral|convection cells|cylinder flow|curl flow|dipole field|twirl|Kelvin-Helmholtz rolls|vortex pair|Kida vortex|Taylor-Green vortices|domain warp|wave interference|Faraday standing waves|KdV soliton train|double gyre|ripple|Gerstner waves|Airy wave packet|vortex street|Karman street|gravitational wave|shear wave
 // @chainclasses styleP photo
 // @chainclasses orderP A → B → C → D|A → B → D → C|A → C → B → D|A → C → D → B|A → D → B → C|A → D → C → B|B → A → C → D|B → A → D → C|B → C → A → D|B → C → D → A|B → D → A → C|B → D → C → A|C → A → B → D|C → A → D → B|C → B → A → D|C → B → D → A|C → D → A → B|C → D → B → A|D → A → B → C|D → A → C → B|D → B → A → C|D → B → C → A|D → C → A → B|D → C → B → A
-// @chainclasses pieceP none|collage|sliding strips|patchwork|brick courses|turning wheels|triangles|turning rings|broken pane|woven bands|round windows|sliding puzzle|paper cut|stepped corners|sunflower cells|jigsaw|uneven panes|lamellae|shingles|floating sheets|folding screen|stacked blocks|corridor|ring of screens|floor and sky|turning drums|marbles|turning flaps|facets|fan of cards|tumbling boxes|copies in copies|turned lattice|spiral cells|frames in frames|rosette tiles|windmills|Pythagoras tiles|two-pole cells|golden squares|flight over the photo|brush strokes|waving cloth|folded map|squeezed glass|swaying|eddies
+// @chainclasses pieceP none|collage|sliding strips|patchwork|brick courses|turning wheels|triangles|turning rings|broken pane|woven bands|round windows|sliding puzzle|paper cut|stepped corners|sunflower cells|jigsaw|uneven panes|lamellae|shingles|floating sheets|folding screen|stacked blocks|corridor|ring of screens|floor and sky|turning drums|marbles|turning flaps|facets|fan of cards|tumbling boxes|copies in copies|turned lattice|spiral cells|frames in frames|rosette tiles|windmills|Pythagoras tiles|two-pole cells|golden squares|flight over the photo|brush strokes|waving cloth|folded map|squeezed glass|swaying|eddies|parts of the motif, turned|parts of the motif, turning half round one by one|parts of the motif, floating at their depth|the motif stays, its surroundings change
 // @chainord chainAP 11|26|37|51|57|45|30|32|55|49|50|8|14|0|7|21|36|27|54|33|38|42|53|5|18|56|25|48|15|28|22|46|6|23|3|41|40|35|52|17|44|34|16|13|29|31|20|47|19|43|4|39|12|1|24|2|10|9
 // @chainord chainBP 0|5|20|10|3|2|7|12|19|21|13|11|1|22|17|16|9|4|6|18
 // @chainord chainCP 0|5|17|9|12|13|14|15|8|3|7|6|16|11|10|4|1|2
@@ -5226,8 +5226,8 @@ vec3 photo3( vec3 q, vec3 n, float lod )
 // @chainord spaceP 0|9|17|15|14|1|18|7|16|11|3|4|10|12|19|6|2|13|5|8
 // @chainord coreP 0|2|14|21|8|16|1|7|4|13|18|3|15|11|5|12|17|10|20|9|19|6
 // @chainord bodyP 21|20|16|15|1|11|9|7|0|12|19|18|10|17|5|14|6|2|13|4|3|8
-// @chainord pieceP 0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46
-// @chaingroups pieceP 18|12|9|7
+// @chainord pieceP 0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50
+// @chaingroups pieceP 18|12|9|7|4
 // @chainplain chainAP 5|6|7|8|12|13|14|15|16|30|58
 /** @{ */
 float gT, gTC, gSpread, gRot, gMw; ///< gT: The chain's (or scene's) time this frame; gTC: The chain's time for this

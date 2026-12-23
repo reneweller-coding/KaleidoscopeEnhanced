@@ -24,7 +24,7 @@ CLASSES = {
 # Stage P of the 2D lab (23.12.2026): the photo taken apart -- every piece under a matrix of its own, no mirrors
 # (piece_lib.glsl, the function of each class beside its name).  The app picks a class by its group, because the group is
 # the kind of world the lab shows (EffectShader::buildWorld()): the photo cut up, laid out in space, nested in itself,
-# or left whole and bent.  Position 0 is 'none'.
+# or left whole and bent, or cut along its own outlines.  Position 0 is 'none'.
 PIECES = [
     ('cut', [('pcCollage', 'collage'), ('pcStrips', 'sliding strips'), ('pcPatch', 'patchwork'),
         ('pcBricks', 'brick courses'), ('pcWheels', 'turning wheels'), ('pcTriangles', 'triangles'),
@@ -45,6 +45,8 @@ PIECES = [
     ('whole', [('pcFlight', 'flight over the photo'), ('pcBrush', 'brush strokes'),
         ('pcCloth', 'waving cloth'), ('pcMap', 'folded map'), ('pcSqueeze', 'squeezed glass'),
         ('pcSway', 'swaying'), ('pcEddies', 'eddies')]),
+    ('motif', [('pcMotifTurn', 'parts of the motif, turned'), ('pcMotifHalf', 'parts of the motif, turning half round one by one'),
+        ('pcMotifDepth', 'parts of the motif, floating at their depth'), ('pcMotifStay', 'the motif stays, its surroundings change')]),
 ]
 PIECE_FN = [f for _, l in PIECES for f, _ in l]                       # class position - 1 -> function
 CLASSES['pieceP'] = [None] + [n for _, l in PIECES for _, n in l]

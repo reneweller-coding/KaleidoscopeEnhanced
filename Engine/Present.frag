@@ -1,4 +1,5 @@
 #version 330 core
+#extension GL_ARB_derivative_control : enable
 /*****************************************************************************\
  *                              Present.frag
 \*****************************************************************************/
@@ -370,6 +371,33 @@ const float RaysOver = 0.3;   ///< How much brighter than the pixel a sample mus
 const float RaysNear = 0.15;  ///< What of the light a near pixel takes: the subject stays a silhouette in the shafts.
 const float RaysDecay = 0.93; ///< Weight of a sample against the one before it (the light thins along the march).
 
+#ifdef GL_ARB_derivative_control
+#define QUAD_DX dFdxFine
+#define QUAD_DY dFdyFine
+#else
+#define QUAD_DX dFdx
+#define QUAD_DY dFdy
+#endif
+
+/**  Takes the checkerboard out of a value: neighbouring pixels computed it in two ways, in turn, and share the mean.
+ *
+ * @param v     The pixel's own value. (in)
+ * @param side  +1 on the pixels that computed it one way, -1 on the others. (in)
+ *
+ * @return
+ *   The value with the mean of both ways; its slope across the picture stays as it is, pixel by pixel.
+ *
+ * Of the 2 x 2 block the GPU shades together only the part that alternates goes.  (The plain mean of the four was tried
+ * first: a steep slope then rose in steps of two pixels.)  Only outside of branches on the pixel: a derivative there
+ * has no neighbour to read.
+ **/
+vec4 withoutChecker( vec4 v, float side )
+{
+    vec4 dx = QUAD_DX( v );
+    vec4 dxy = QUAD_DY( dx ); // the two diagonals' difference
+    return v - 0.25 * side * dxy;
+}
+
 /**  Light shafts through the photo's depth (crepuscular rays): the far, bright part of the picture shines toward the
  * viewer and everything nearer cuts the light.
  *
@@ -379,14 +407,16 @@ const float RaysDecay = 0.93; ///< Weight of a sample against the one before it 
  *   The light to add (screen blend), 0..1 per channel, tinted by what shines.
  *
  * From the pixel a march of RaysTaps samples toward the light point; a sample counts where the photo is far
- * (RaysFar) and the frame bright (RaysLum), a near sample counts nothing -- so a shaft ends at a silhouette.  A
- * sample lights the pixel only as far as it is brighter than the pixel (RaysOver): light shows against the dark, and
+ * (RaysFar) and the frame bright (RaysLum), a near sample counts nothing -- so a shaft ends at a silhouette.  What
+ * shines lights the pixel only as far as it is brighter than the pixel (RaysOver): light shows against the dark, and
  * a picture that is bright all over is not washed out (the first constants, gain 1.5 without that rule, were too
  * faint to see on dark pictures and a grey veil over bright ones at three times the gain -- sheets of 27.11.2026).  The
- * start of the march is jittered per pixel with an interleaved gradient noise that never changes (no time in it): no
- * bands, no flicker.  The light point rests in the upper middle and drifts on two slow sines (periods 2.6 and 3.6
- * minutes): it never jumps, also not on a photo change (the frame and its depth cross-fade under it).  The strength
- * follows the slow loudness swell only (audioSwell: seconds, never a beat).
+ * pixels start their march at a quarter and at three quarters of a step in turn, like a checkerboard, and share the
+ * mean (withoutChecker()): 32 samples for the price of 16, no bands, no noise.  (Until 23.12.2026 every pixel started
+ * at an interleaved gradient noise and kept its own sum: a fine diagonal weave of 4 to 8 levels over the dark parts of
+ * the photo.)  The light point rests in the upper middle and drifts on two slow sines (periods 2.6 and 3.6 minutes): it
+ * never jumps, also not on a photo change (the frame and its depth cross-fade under it).  The strength follows the slow
+ * loudness swell only (audioSwell: seconds, never a beat).
  **/
 vec3 raysLight( vec2 puv )
 {
@@ -394,29 +424,37 @@ vec3 raysLight( vec2 puv )
     vec2  d = lp - puv;
     float dist = length( vec2( d.x * frameRes.x / frameRes.y, d.y ) );
     vec2  stp = d * ( min( 1.0, RaysReach / max( dist, 1e-4 ) ) / float( RaysTaps ) );
-    float ign = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) );
+    float side = 1.0 - 2.0 * mod( floor( gl_FragCoord.x ) + floor( gl_FragCoord.y ), 2.0 );
+    float start = 0.5 - 0.25 * side;
+    float lod = max( 2.0, log2( 0.5 * length( stp * frameRes ) + 1e-3 ) ); // as wide as the samples of both lie apart
     vec3  acc = vec3( 0.0 );
+    vec2  shine = vec2( 0.0 ); // the brightness of what shines, weighted, and the weights
     float wgt = 1.0, sum = 0.0;
     float y0 = dot( clamp( textureLod( tex, puv, 0.0 ).rgb, 0.0, 1.0 ), vec3( 0.299, 0.587, 0.114 ) );
     for ( int i = 0; i < RaysTaps; ++i )
     {
-        vec2 q = clamp( puv + stp * ( float( i ) + ign ), 0.0, 1.0 );
-        // The colour from mip 2: shafts are soft anyway, and a quarter of the resolution keeps sixteen scattered
-        // reads in the cache (full resolution: +0.65 ms a frame in ChainLab2D, 27.11.2026).  The depth only where
-        // the sample can give light at all.
-        vec3  s = clamp( textureLod( tex, q, 2.0 ).rgb, 0.0, 1.0 );
+        vec2 q = clamp( puv + stp * ( float( i ) + start ), 0.0, 1.0 );
+        // The colour from mip 2 or above: shafts are soft anyway, and a quarter of the resolution keeps sixteen
+        // scattered reads in the cache (full resolution: +0.65 ms a frame in ChainLab2D, 27.11.2026).  The depth only
+        // where the sample can give light at all.
+        vec3  s = clamp( textureLod( tex, q, lod ).rgb, 0.0, 1.0 );
         float y = dot( s, vec3( 0.299, 0.587, 0.114 ) );
-        float lit = smoothstep( RaysLum, 0.8, y ) * smoothstep( 0.0, RaysOver, y - y0 );
+        float lit = smoothstep( RaysLum, 0.8, y );
         if ( lit > 0.0 )
         {
             float z = textureLod( sceneDepth, q, 0.0 ).r;
             float fr = 1.0 - clamp( ( z - photoDepthWin.y ) / ( photoDepthWin.x - photoDepthWin.y ), 0.0, 1.0 );
-            acc += s * ( smoothstep( RaysFar, 0.85, fr ) * lit * wgt );
+            lit *= smoothstep( RaysFar, 0.85, fr ) * wgt;
+            acc += s * lit;
+            shine += vec2( y * lit, lit );
         }
         sum += wgt;
         wgt *= RaysDecay;
     }
-    acc /= sum;
+    // The pixel's own brightness comes in after that: it is no part of what the two ways differ in.
+    vec4  light = max( withoutChecker( vec4( acc, shine.y ) / sum, side ), 0.0 );
+    float bright = withoutChecker( vec4( shine.x / sum ), side ).x / max( light.a, 1e-5 );
+    acc = light.rgb * smoothstep( 0.0, RaysOver, bright - y0 );
     // Light, not a copy of the picture: two thirds of its colour.  Fainter far from the light point.
     acc = mix( vec3( dot( acc, vec3( 0.299, 0.587, 0.114 ) ) ), acc, 0.67 );
     float fall = 1.0 - 0.8 * smoothstep( 0.25, 1.2, dist );

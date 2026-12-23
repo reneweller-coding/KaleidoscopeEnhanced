@@ -601,15 +601,17 @@ vec3 depthLookCol( int look, int vi, vec2 p, vec2 c, vec3 ph, float lod, inout f
 uniform sampler2D texPiece;  ///< The shown world's pieces: joint distance, light, share of the other photo.
 uniform sampler2D texChainB; ///< The coming world's chain coordinate.
 uniform sampler2D texPieceB; ///< The coming world's pieces.
-uniform vec4 worldA; ///< The shown world: 1 with pieces, its photo (0 the first, 1 the second); tunnel lab: w the light
-                     ///< at the far end.
+uniform vec4 worldA; ///< The shown world: 1 with pieces, its photo (0 the first, 1 the second), 1 a tunnel, how far it
+                     ///< is the whole photo; tunnel lab: w the light at the far end.
 uniform vec4      worldB;    ///< The coming world, like worldA.
 uniform sampler2D texPrevA;  ///< The shown world's coordinate one frame ago, on a quarter of the grid.
 uniform sampler2D texPrevB;  ///< The coming world's coordinate one frame ago.
 uniform vec2      prevW;     ///< One over the seconds between the two frames, per world (0: no frame before this one).
-uniform vec4 actW; ///< Where the two worlds meet. 2D lab: the mask's kind 0..9, its seed, how far it has opened 0..1,
+uniform vec4 actW; ///< Where the two worlds meet. 2D lab: the mask's kind 0..10, its seed, how far it has opened 0..1,
                    ///< the width of its edge; tunnel lab: the edge's kind 0..3, its seed, how far ahead the coming
                    ///< section begins, 1 while there are two.
+uniform vec4 mouthW; ///< The tunnel's mouth (mask 10): where its far end stands (xy), its sides (0 round), its turn
+                     ///< there.
 /**  The coordinate where a world's chain ends at this pixel.
  *
  * @param t  The texture of the passes. (in)
@@ -694,6 +696,22 @@ float acLight( sampler2D t, vec3 i )
               * vec2( acTexel( t, ivec2( 1, 0 ) ).x - acTexel( t, ivec2( -1, 0 ) ).x,
                       acTexel( t, ivec2( 0, 1 ) ).x - acTexel( t, ivec2( 0, -1 ) ).x );
     return i.y * pieceJoint( i.x, g );
+}
+/**  The light on a tunnel's wall: its lamps, and on pieces their own shade and dark joints.
+ *
+ * @param t  The tunnel's pieces. (in)
+ * @param i  This pixel's texel of them (joint distance, the piece's light, its photo, the lamps' light). (in)
+ *
+ * @return
+ *   The light, a factor.
+ **/
+float acTubeLight( sampler2D t, vec4 i )
+{
+    float o = chainScale > 0.0 ? chainScale : 1.0;
+    float x = min( abs( acTexel( t, ivec2( 1, 0 ) ).x - i.x ), abs( acTexel( t, ivec2( -1, 0 ) ).x - i.x ) );
+    float y = min( abs( acTexel( t, ivec2( 0, 1 ) ).x - i.x ), abs( acTexel( t, ivec2( 0, -1 ) ).x - i.x ) );
+    float s = max( 0.022, 2.5 * o * max( x, y ) );
+    return i.w * i.y * mix( 1.0, mix( 0.12, 1.0, smoothstep( 0.0, s, i.x ) ), clamp( 0.05 / s, 0.0, 1.0 ) );
 }
 /**  How wild a world's coordinate runs here: near a pole it leaps over whole photos from pixel to pixel.
  *
@@ -796,11 +814,11 @@ vec3 acWorld( sampler2D tc, sampler2D ti, sampler2D tp, float rate, vec4 wi, vec
     float wild = acWild( tc );
     lod = acCalmLod( tp, rate, c0, max( length( dx ), length( dy ) ), lod );
     lit = 1.0;
-    if ( wi.x > 0.5 )
+    if ( wi.x > 0.5 || wi.z > 0.5 )
     {
-        vec3 i = acTexel( ti, ivec2( 0 ) ).xyz;
-        lit = acLight( ti, i );
-        b = mix( b, 1.0 - b, i.z );
+        vec4 i = acTexel( ti, ivec2( 0 ) );
+        lit = mix( wi.z > 0.5 ? acTubeLight( ti, i ) : acLight( ti, i.xyz ), 1.0, wi.w );
+        b = mix( b, 1.0 - b, i.z * ( 1.0 - wi.w ) );
     }
     vec3 col = vec3( 0.0 );
     pd = 0.0;
@@ -816,6 +834,8 @@ vec3 acWorld( sampler2D tc, sampler2D ti, sampler2D tp, float rate, vec4 wi, vec
         col = mix( col, acPhoto( tc, c0, lod, true, wild ), b );
         pd *= 1.0 - b;
     }
+    if ( wi.z > 0.5 )
+        pd = 1.0;
     return col;
 }
 /**  A number of the mask that stays while it moves.
@@ -887,6 +907,19 @@ float acField( int k, vec2 p )
                 best = min( best, 0.6 * h.x + ( k == 8 ? max( o.x, o.y ) : length( o ) ) );
             }
         return clamp( ( best - 0.05 ) / 0.95, 0.0, 1.0 );
+    }
+    if ( k == 10 )
+    {
+        vec2  q = p - mouthW.xy;
+        float r = length( q );
+        if ( mouthW.z > 2.5 )
+        {
+            float seg = 6.2831853 / mouthW.z, a = atan( q.y, q.x ) + 1.5707963 + mouthW.w;
+            r *= cos( a - seg * floor( a / seg + 0.5 ) );
+        }
+        return clamp( log( max( r, 1e-3 ) / 0.012 )
+                          / log( ( 0.5 * length( vec2( asp, 1.0 ) ) + length( mouthW.xy ) ) / 0.012 ),
+                      0.0, 1.0 );
     }
     if ( k == 9 )
         return clamp( abs( dot( p, dir ) + 0.3 * at.x ) / ( wide + 0.3 * abs( at.x ) ), 0.0, 1.0 );

@@ -268,13 +268,13 @@ vec3 imgB( vec2 uv, float lod )
 uniform sampler2D texPiece;     ///< The shown world's pieces: joint distance, light, share of the other photo.
 uniform sampler2D texChainB;    ///< The coming world's chain coordinate.
 uniform sampler2D texPieceB;    ///< The coming world's pieces.
-uniform vec4 worldA; ///< The shown world: 1 with pieces, its photo (0 the first, 1 the second); tunnel lab: w the light
-                     ///< at the far end.
+uniform vec4 worldA; ///< The shown world: 1 with pieces, its photo (0 the first, 1 the second), 1 a tunnel, how far it
+                     ///< is the whole photo; tunnel lab: w the light at the far end.
 uniform vec4 worldB;            ///< The coming world, like worldA.
 uniform vec4 tubeA; ///< The shown section's tube: its sides (0 round), how round its corners are, its turn per unit,
                     ///< the depth of its ribs.
 uniform vec4 tubeB;             ///< The coming section's tube, like tubeA.
-uniform vec4 actW; ///< Where the two worlds meet. 2D lab: the mask's kind 0..9, its seed, how far it has opened 0..1,
+uniform vec4 actW; ///< Where the two worlds meet. 2D lab: the mask's kind 0..10, its seed, how far it has opened 0..1,
                    ///< the width of its edge; tunnel lab: the edge's kind 0..3, its seed, how far ahead the coming
                    ///< section begins, 1 while there are two.
 float       gSec = 0.0;         ///< The section wallUV() found last: 0 the shown one, 1 the coming one.

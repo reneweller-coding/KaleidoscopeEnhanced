@@ -4618,7 +4618,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
     <expr name="voiceP" formula="1"/>
   </TextureShader>
-  <TextureShader interest="9" minTimeSolo="300" maxTimeSolo="720" file="..\\Scene2D\\ChainLab2D.frag" type="normal" mood="calm,psychedelic,dreamy,energetic" probability="0.6" complexity="6" gpuMs="0.83">
+  <TextureShader interest="9" minTimeSolo="90" maxTimeSolo="210" file="..\\Scene2D\\ChainLab2D.frag" type="normal" mood="calm,psychedelic,dreamy,energetic" probability="0.6" complexity="6" gpuMs="0.83">
     <rig preset="flat"/>
     <float name="chainAP" minValue="0" maxValue="0.7"></float>
     <float name="chainBP" minValue="0" maxValue="1"></float>
@@ -4640,7 +4640,7 @@
     <float name="depthVar" minValue="0" maxValue="99.49"></float>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
-  <TextureShader interest="9" minTimeSolo="300" maxTimeSolo="720" file="..\\Scene2D\\ChainLab3D.frag" type="normal" mood="calm,psychedelic,energetic" probability="0.35" complexity="8" gpuMs="1.16">
+  <TextureShader interest="9" minTimeSolo="90" maxTimeSolo="210" file="..\\Scene2D\\ChainLab3D.frag" type="normal" mood="calm,psychedelic,energetic" probability="0.35" complexity="8" gpuMs="1.16">
     <rig preset="flat"/>
     <float name="spaceP" minValue="0" maxValue="1"></float>
     <float name="coreP" minValue="0" maxValue="1"></float>

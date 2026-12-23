@@ -352,9 +352,20 @@ VAR_DOCS = {
     "texPrevA": "The shown world's coordinate one frame ago, on a quarter of the grid.",
     "texPrevB": "The coming world's coordinate one frame ago.",
     "prevW": "One over the seconds between the two frames, per world (0: no frame before this one).",
-    "worldA": "The shown world: 1 with pieces, its photo (0 the first, 1 the second); tunnel lab: w the light at the far end.",
+    "worldA": "The shown world: 1 with pieces, its photo (0 the first, 1 the second), 1 a tunnel, how far it is the whole photo; "
+              "tunnel lab: w the light at the far end.",
+    "mouthW": "The tunnel's mouth (mask 10): where its far end stands (xy), its sides (0 round), its turn there.",
+    "texParts0": "The parts of the photo in tex0 along its own outlines: each part's middle, number and distance to the outline.",
+    "texParts1": "The parts of the photo in tex1.",
+    "partsW": "1 where the photo in tex0 (x) and tex1 (y) has such parts, and the first photo's share (z).",
+    "gPtR": "The radius of the part pcPart() found last, in picture heights.",
+    "gPtZ": "The depth of the part pcPart() found last, 1 near.",
+    "startOut": "Where the chain begins (xy), its time offset (z), the light on the wall (w).",
+    "flightW": "How far the flight has got, the seed of the way, the light at the far end, 1: pieces on the wall.",
+    "tubeW": "The tube: its sides (0 round), how round its corners are, its turn per unit of the way, the depth of its ribs.",
+    "hallW": "How far the tube widens into halls (0: nowhere), where the first one lies.",
     "worldB": "The coming world, like worldA.",
-    "actW": "Where the two worlds meet. 2D lab: the mask's kind 0..9, its seed, how far it has opened 0..1, the width of its edge; "
+    "actW": "Where the two worlds meet. 2D lab: the mask's kind 0..10, its seed, how far it has opened 0..1, the width of its edge; "
             "tunnel lab: the edge's kind 0..3, its seed, how far ahead the coming section begins, 1 while there are two.",
     "tubeA": "The shown section's tube: its sides (0 round), how round its corners are, its turn per unit, the depth of its ribs.",
     "tubeB": "The coming section's tube, like tubeA.",

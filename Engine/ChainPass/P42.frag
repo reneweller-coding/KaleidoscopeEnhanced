@@ -118,6 +118,10 @@ vec2 pcWhole( vec2 p )
 {
     return 0.5 + p * vec2( 1.0 / pcAsp(), 1.0 ) * 0.92;
 }
+float pcTw()
+{
+    return 1.8 * pcT();
+}
 /**  Cloth: the photo on a cloth in the wind, lit from the side.
  *
  * @param p  The pixel (screenP()). (in)
@@ -128,7 +132,7 @@ vec2 pcWhole( vec2 p )
  **/
 vec2 pcCloth( vec2 p, float v )
 {
-    float T = pcT(), am = mix( 0.5, 1.2, v ), an = 6.2832 * pcK( vec2( 1.0 ), 3.0 );
+    float T = pcTw(), am = mix( 0.5, 1.2, v ), an = 6.2832 * pcK( vec2( 1.0 ), 3.0 );
     vec2  g = vec2( 0.0 );
     for ( int i = 0; i < 5; ++i )
     {
@@ -176,5 +180,7 @@ void main()
                                                                         // further (tube_lib.glsl)
     vec2 uv = cls( at, subV );
     fragColor = vec4( uv, 0.0, 1.0 );
-    pieceOut = vec4( gPcD, gPcS, gPcB, 1.0 );
+    pieceOut = vec4( gPcD, gPcS, gPcB,
+                     useStart == 1 ? texelFetch( texStart, ivec2( gl_FragCoord.xy ), 0 ).w : 1.0 ); // w: the light of a
+                                                                                                    // tunnel's wall
 }

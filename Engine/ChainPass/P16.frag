@@ -341,5 +341,7 @@ void main()
     }
     vec2 uv = cls( at, subV );
     fragColor = vec4( uv, 0.0, 1.0 );
-    pieceOut = vec4( gPcD, gPcS, gPcB, 1.0 );
+    pieceOut = vec4( gPcD, gPcS, gPcB,
+                     useStart == 1 ? texelFetch( texStart, ivec2( gl_FragCoord.xy ), 0 ).w : 1.0 ); // w: the light of a
+                                                                                                    // tunnel's wall
 }

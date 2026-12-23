@@ -161,9 +161,12 @@ CHAIN_LABS = ("ChainLab2D", "ChainLab3D", "ChainLabTunnel", "ChainSlice3D")
 BUILD_UP_NEW = {"Club", "Electronic", "Psytrance", "Psychedelic"}
 LAB_SHARE = {"Psychedelic": 0.50, "SpaceAmbient": 0.40, "Club": 0.40, "Allround": 0.35, "Ambient": 0.35,
              "Noir": 0.25, "Electronic": 0.30, "Psytrance": 0.45, "Downtempo": 0.30, "Cinematic": 0.15}
-LAB_STAY = {"Ambient": (360, 900), "SpaceAmbient": (420, 1080), "Club": (240, 600), "Psychedelic": (300, 900),
-            "Noir": (300, 720), "Allround": (300, 900), "Electronic": (240, 600), "Psytrance": (240, 600),
-            "Downtempo": (300, 780), "Cinematic": (300, 720)}
+# 23.12.2026, the user: nine minutes of one lab are too long, three of an electronic one as well.  A visit now lasts a
+# few minutes, with acts of 30 to 55 seconds in it (EffectShader::stepActs), so it still shows two to five kinds of
+# picture; the labs' share of the evening stays the same, they come more often instead.
+LAB_STAY = {"Ambient": (120, 270), "SpaceAmbient": (120, 270), "Club": (60, 150), "Psychedelic": (90, 210),
+            "Noir": (90, 210), "Allround": (90, 210), "Electronic": (60, 150), "Psytrance": (60, 150),
+            "Downtempo": (90, 210), "Cinematic": (90, 210)}
 # The characters: knob ranges as fractions of the energy-sorted class lists
 # (chainAP..chainDP the 2D chain, spaceP/coreP/bodyP the 3D world, styleP the
 # look: photo | relief | contour lines | flow | glowing edges) and of the plain
@@ -188,34 +191,33 @@ NOIR = {"styleP": ("0", "0.6"), "paletteP": ("0", "0.35"), "speedP": ("0", "0.6"
 PHOTO = {"chainAP": ("0", "0.7"), "chainCP": ("0", "0.85"), "chainDP": ("0", "0.7"), "styleP": ("0", "0.4"),
          "paletteP": ("0", "0.35"), "detailP": ("0.5", "1"), "speedP": ("0", "0.5"), "glowP": ("-0.6", "0.4")}
 # (lab, probability, ranges, extra mood tag, colour grade)
+# The tunnel is a kind of picture of the 2D lab since 23.12.2026 (EffectShader's TunnelKind), so the tunnel lab is no
+# entry of its own here any more; its weight went to the 2D lab.  Komplett keeps it for the editor and the tools.
 LAB_FLAVOURS = {
-    "Ambient": [("ChainLab2D", 0.5, CALM, "calm", ""), ("ChainLabTunnel", 0.35, CALM, "calm", ""),
+    "Ambient": [("ChainLab2D", 0.85, CALM, "calm", ""),
                 ("ChainLab3D", 0.4, CALM, "calm", ""), ("ChainSlice3D", 0.25, CALM, "calm", "")],
     "SpaceAmbient": [("ChainLab3D", 0.6, SPACE, "calm", ""), ("ChainSlice3D", 0.45, SPACE, "calm", ""),
-                     ("ChainLabTunnel", 0.3, dict(CALM, speedP=("0", "0.35")), "calm", ""),
-                     ("ChainLab2D", 0.2, dict(CALM, speedP=("0", "0.35")), "calm", "")],
-    "Club": [("ChainLab2D", 0.5, WILD, "aggressive", ""), ("ChainLabTunnel", 0.45, WILD, "aggressive", ""),
+                     ("ChainLab2D", 0.5, dict(CALM, speedP=("0", "0.35")), "calm", "")],
+    "Club": [("ChainLab2D", 0.95, WILD, "aggressive", ""),
              ("ChainLab3D", 0.4, WILD, "aggressive", ""), ("ChainSlice3D", 0.25, WILD, "aggressive", "")],
     # Electronic: the wild half, its flow quick and its colours past the photo's own.
-    "Electronic": [("ChainLab2D", 0.5, dict(WILD, paletteP=("0.4", "1")), "energetic", ""),
-                   ("ChainLabTunnel", 0.45, WILD, "energetic", ""), ("ChainLab3D", 0.4, WILD, "energetic", ""),
+    "Electronic": [("ChainLab2D", 0.95, dict(WILD, paletteP=("0.4", "1")), "energetic", ""),
+                   ("ChainLab3D", 0.4, WILD, "energetic", ""),
                    ("ChainSlice3D", 0.3, WILD, "energetic", "")],
-    "Psychedelic": [("ChainLab2D", 0.5, COLOUR, "", ""), ("ChainLab2D", 0.3, WILD, "aggressive", ""),
-                    ("ChainLabTunnel", 0.4, COLOUR, "", ""), ("ChainLab3D", 0.4, COLOUR, "", ""),
+    "Psychedelic": [("ChainLab2D", 0.8, COLOUR, "", ""), ("ChainLab2D", 0.4, WILD, "aggressive", ""),
+                    ("ChainLab3D", 0.4, COLOUR, "", ""),
                     ("ChainSlice3D", 0.35, COLOUR, "", "")],
-    "Noir": [("ChainLab2D", 0.5, NOIR, "dark", "fade,grey,sepia"),
-             ("ChainLabTunnel", 0.35, NOIR, "dark", "fade,grey,sepia"),
+    "Noir": [("ChainLab2D", 0.85, NOIR, "dark", "fade,grey,sepia"),
              ("ChainLab3D", 0.4, NOIR, "dark", "fade,grey,sepia")],
     "Cinematic": [("ChainLab2D", 0.6, PHOTO, "calm", ""), ("ChainLab3D", 0.35, PHOTO, "calm", "")],
-    # Psytrance: the wild half in full colour; the tunnel lab most of all.
-    "Psytrance": [("ChainLabTunnel", 0.5, dict(WILD, paletteP=("0.35", "1")), "", ""),
-                  ("ChainLab2D", 0.5, dict(WILD, paletteP=("0.35", "1")), "", ""),
+    # Psytrance: the wild half in full colour.
+    "Psytrance": [("ChainLab2D", 1.0, dict(WILD, paletteP=("0.35", "1")), "", ""),
                   ("ChainLab3D", 0.4, WILD, "", ""), ("ChainSlice3D", 0.3, WILD, "", "")],
     # Downtempo: the calm classes, but colourful and flowing.
-    "Downtempo": [("ChainLab2D", 0.5, dict(CALM, paletteP=("0.2", "1")), "calm", ""),
-                  ("ChainLabTunnel", 0.3, CALM, "calm", ""), ("ChainLab3D", 0.4, CALM, "calm", ""),
+    "Downtempo": [("ChainLab2D", 0.8, dict(CALM, paletteP=("0.2", "1")), "calm", ""),
+                  ("ChainLab3D", 0.4, CALM, "calm", ""),
                   ("ChainSlice3D", 0.25, CALM, "calm", "")],
-    "Allround": [("ChainLab2D", 0.45, FULL, "", ""), ("ChainLabTunnel", 0.4, FULL, "", ""),
+    "Allround": [("ChainLab2D", 0.85, FULL, "", ""),
                  ("ChainLab3D", 0.4, FULL, "", ""), ("ChainSlice3D", 0.35, FULL, "", "")],
 }
 

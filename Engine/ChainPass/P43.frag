@@ -141,6 +141,10 @@ float pcMin( vec2 e )
 {
     return min( e.x, e.y );
 }
+float pcTw()
+{
+    return 1.8 * pcT();
+}
 /**  Folded map: the photo creased into zigzag facets that open and close.
  *
  * @param p  The pixel (screenP()). (in)
@@ -151,7 +155,7 @@ float pcMin( vec2 e )
  **/
 vec2 pcMap( vec2 p, float v )
 {
-    float n = mix( 2.2, 6.0, v ), T = pcT(), am = 0.62 + 0.36 * sin( 0.07 * T );
+    float n = mix( 2.2, 6.0, v ), T = pcTw(), am = 0.62 + 0.36 * sin( 0.07 * T );
     vec2 q = rot2( 0.4 * ( pcK( vec2( 1.0 ), 4.0 ) - 0.5 ) ) * p, u = q * vec2( n, n * 0.8 ) + 0.02 * T, k = floor( u ),
          f = u - k;
     vec2  tr = abs( mod( u, 2.0 ) - 1.0 ), sg = 1.0 - 2.0 * mod( k, 2.0 );
@@ -193,5 +197,7 @@ void main()
                                                                         // further (tube_lib.glsl)
     vec2 uv = cls( at, subV );
     fragColor = vec4( uv, 0.0, 1.0 );
-    pieceOut = vec4( gPcD, gPcS, gPcB, 1.0 );
+    pieceOut = vec4( gPcD, gPcS, gPcB,
+                     useStart == 1 ? texelFetch( texStart, ivec2( gl_FragCoord.xy ), 0 ).w : 1.0 ); // w: the light of a
+                                                                                                    // tunnel's wall
 }

@@ -13364,7 +13364,8 @@ effect works but is FAINT at these constants (see "Verified"); the constants wer
   weighs 0.93 of the one before it.  The sum is normalised, takes two thirds of its own colour (light, not a copy of
   the picture), fades to 20 % far from the light point (distance 0.25 .. 1.2 heights) and is added as a screen blend
   written for light above 1 too (`c += L * ( 1 - min( c, 1 ) )`, as the time echo does with 16-bit intermediates).
-- *No bands, no flicker.*  The start of the march is jittered per pixel with an interleaved gradient noise of
+- *No bands, no flicker.*  (Since 23.12.2026 a 2 x 2 mean instead of the noise, see (108).)  The start of the march is
+  jittered per pixel with an interleaved gradient noise of
   gl_FragCoord only -- no time in it, the pattern stands still.  Both textures are read with `textureLod( .., 0 )`: no
   implicit derivatives of a jittered coordinate.
 - *The light point* rests in the upper middle and drifts on two slow sines of `time` (0.5 +- 0.16 at 0.041 rad/s, 0.80
@@ -16854,3 +16855,58 @@ counts), and `worldPoorness()` keeps the lab off them as it does for the 3D lab.
 1.22.0 from `docs/release_check.md` in brackets): ChainLab2D 0.99 / 1.11 (0.92), ChainLabTunnel 1.78 / 1.81 (1.18),
 ChainLab3D 3.25 / 3.31 (4.47), ChainSlice3D 1.72 / 1.79 (2.59); all at 117 to 120 fps, no GL error.  The walks differ
 between the two versions, so the 3D labs' numbers say "not dearer", no more.
+
+## 23.12.2026 (108): shorter visits, a tunnel among the flat worlds, the photo whole between two acts, cuts along the motif
+
+Rene, after (106) and (107): the labs still stay too long -- nine minutes, and three for electronic music as well -- and
+does the tunnel have to be a lab of its own?
+
+**Shorter visits** (`LAB_STAY` in `Tools/make_genre_configs.py`).  60 to 150 s in Club, Electronic and Psytrance, 120 to
+270 s in Ambient and SpaceAmbient, 90 to 210 s in the others; it was 240 to 1080 s.  The labs' share of the evening
+(`labShare`) is unchanged, they come more often.  An act lasts 30 to 55 s now, in calm music too (it was 45 to 85 s),
+two worlds stand side by side for 12 to 26 s, and the 3D labs' surface changes after 48 s without a section (75 s in the
+calm presets).  A visit so shows two to five kinds of picture.
+
+**The tunnel is a world** (`TunnelKind`, `Tools/scenegen/flight_lib.glsl`, `Engine/ChainPass/Tube.frag`).  The passes of
+the flat lab can start from any coordinate, not only from the screen: the 3D labs start them on a body.  Here a pass of
+its own marches the view ray to the wall of a winding tube and writes where on the wall the pixel lies; pieces and chain
+then run there as they do on the screen, and masks, second photo and calm mip levels all come for free.  The tube is built
+like the tunnel lab's sections (`buildTube()`), and in half of the cases widens into halls.  Pieces go round once and
+meet at a corner, so a tube with pieces always has corners.
+* *Its mouth* (mask 10): a tunnel mostly comes and goes through its own far end, a small opening at the vanishing point
+  that comes nearer at an even pace (the radius grows exponentially) until one is through.  When the mask stops half way,
+  the tunnel stands in the picture as a window.
+* `ChainLabTunnel` is no entry of the genre presets any more; its weight went to the 2D lab.  Komplett keeps it with a
+  small weight for the editor and the tools.
+
+**The photo whole between two acts** (`stepRest()`, `Engine/ChainPass/Rest.frag`).  At every other change (never twice
+running, never on a drop, never at a tunnel) no mask opens: the world's coordinates run straight to where they lie in the
+whole photo, the pieces join, the photo stands for a few seconds, and breaks up into the next world.  The worlds are
+exchanged while both are the same photo, so there is nothing to see of it.  Every other visit begins that way.
+
+**Cuts along the motif** (group `motif` of stage P, `Source/PhotoParts.h`).  A leaf, a stone, a stretch of sky turns about
+its own middle.  Which part a pixel belongs to cannot be told in a pixel shader, so the loader's thread works it out once
+per photo (26 to 34 ms): a graph segmentation of the photo's colours and depth, small regions merged by Ward's rule until
+18 to 40 are left, smooth outlines, and the distance to the nearest one.  It travels with the photo as a texture
+(`texParts0`, `texParts1`), and while one photo fades into the next both cuts are seen, each as far as its photo is.
+Four classes: turned, turning half round one after another, floating at their depth, and the motif itself staying while
+its surroundings show other places or the second photo.  Without a map (a live picture) the parts are a honeycomb.
+(Turning a part over like a card was tried first: its outline cannot turn with it, so half way it was a smear of
+stripes.)
+
+**One photo in motion** (group `whole` of stage P) runs on a clock of its own, 1.8 times the pieces' (`pcTw()`): with the
+short acts a slow sway would end before it had come round once.
+
+**Dust, the rest of it.**  Level 9 of a photo still has four colours, so dust on a red and green photo kept red and green
+specks.  It reads the coarsest level now.
+
+**A weave in the dark parts of a photo: the light shafts.**  A diagonal pattern of 2 to 3 pixels, 4 to 8 levels strong,
+lay over dark photos.  It was none of the lab's: its frequency, (20, 28) of 64, is that of the interleaved gradient noise,
+with which `raysLight()` (*Engine/Present.frag*) moved the start of every pixel's march.  Sixteen samples and a hard gain
+leave that much of the noise.  Neighbouring pixels now start at a quarter and at three quarters of a step, like a checkerboard, and
+share the mean (`withoutChecker()`, from the screen derivatives): 32 samples for the price of 16.  It held for every
+scene with `depthRaysP`.  In a tunnel the shafts went by the depth of the photo on the wall and filled the joints with up
+to 115 levels of light; the wall now counts as near (`acWorld()`), and only what shines through the mouth throws light.
+
+**Test hook** `KALEIDO_ACT_KINDS=7,8,0`: the acts run through these kinds in turn (0 mirror chain, 1 map, 2 flow, 3 cut,
+4 space, 5 nest, 6 mosaic, 7 tunnel, 8 motif).

@@ -155,6 +155,10 @@ vec2 pcWhole( vec2 p )
 {
     return 0.5 + p * vec2( 1.0 / pcAsp(), 1.0 ) * 0.92;
 }
+float pcTw()
+{
+    return 1.8 * pcT();
+}
 /**  Eddies: loose lenses and whirls wandering over the photo, each a smooth matrix of its own.
  *
  * @param p  The pixel (screenP()). (in)
@@ -165,7 +169,7 @@ vec2 pcWhole( vec2 p )
  **/
 vec2 pcEddies( vec2 p, float v )
 {
-    float T = pcT();
+    float T = pcTw();
     int   n = 4 + int( v * 5.99 );
     vec2  q = p;
     for ( int k = 0; k < n; ++k )
@@ -214,5 +218,7 @@ void main()
                                                                         // further (tube_lib.glsl)
     vec2 uv = cls( at, subV );
     fragColor = vec4( uv, 0.0, 1.0 );
-    pieceOut = vec4( gPcD, gPcS, gPcB, 1.0 );
+    pieceOut = vec4( gPcD, gPcS, gPcB,
+                     useStart == 1 ? texelFetch( texStart, ivec2( gl_FragCoord.xy ), 0 ).w : 1.0 ); // w: the light of a
+                                                                                                    // tunnel's wall
 }
