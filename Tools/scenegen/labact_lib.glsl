@@ -1,0 +1,316 @@
+/** The kinds of room a look can stand in (labRoom()): the fourth slot of a lab that plays in acts. */
+const int LabRooms = 11;
+/** How far each of the looks has left the whole photo: 0 the photo as it is .. 1 the look (labActs()). */
+float gLabAm[4];
+/** Each look's own travel through its room, counted from its act: about -2.3 .. 1.8 (labActs()).
+ *  Bounded: a lab turns its plane about points near the middle, and a travel that only grows is a lever that only grows --
+ *  the shaft's walls went three times as fast after 25 seconds (TwistLab, BranchLab, 23.12.2026). */
+float gLabT[4];
+/** The travel of the look that is being drawn: main() sets it before it asks for a look (labRoom() reads it). */
+float gLabGo = 0.0;
+/** The shadow that a coming look's edge throws on the look below it (1: none). */
+float gLabShade = 1.0;
+
+/**  A number of a variant, evenly spread.
+ *
+ * @param vi  The variant, 0..99. (in)
+ * @param j   The stream: another number for every constant. (in)
+ *
+ * @return
+ *   0..1.
+ **/
+float labRnd(int vi, float j) { return hash21(vec2(float(vi) * 0.731 + 3.1, j * 1.37 + 0.7)); }
+
+/**  Where a place on the screen lies in the photo when the whole photo is shown.
+ *
+ * @param p  The centred place on the screen (screenP()). (in)
+ *
+ * @return
+ *   The place in the photo.
+ **/
+vec2 labWhole(vec2 p) { return 0.5 + 0.92 * p * vec2(resolution.y / resolution.x, 1.0); }
+
+/**  When a place comes under the coming look: 0 first .. 1 last, by one of eight masks, each continuous.
+ *
+ * @param q  The mask's number: it rolls the mask and its constants. (in)
+ * @param p  The place on the screen. (in)
+ *
+ * @return
+ *   0..1.
+ **/
+float labField(float q, vec2 p)
+{
+    vec4 h = vec4(hash21(vec2(q, 1.7)), hash21(vec2(q, 5.3)), hash21(vec2(q, 9.1)), hash21(vec2(q, 13.9)));
+    int  k = int(min(floor(hash21(vec2(q, 21.1)) * 8.0), 7.0));
+    float asp = resolution.x / resolution.y, an = 6.2831853 * h.x, T = 0.02 * sceneTime;
+    vec2 dir = vec2(cos(an), sin(an)), nor = vec2(-dir.y, dir.x), at = (h.yz - 0.5) * vec2(0.8 * asp, 0.7);
+    float wide = 0.5 * (abs(dir.x) * asp + abs(dir.y));       // from the middle to the picture's edge along dir
+    if (k == 0) return clamp(length(p - at) / length(abs(at) + 0.5 * vec2(asp, 1.0)), 0.0, 1.0);                       // a growing disc
+    if (k == 1) return clamp(0.5 + 0.5 * (dot(p, dir) + 0.06 * sin(9.0 * dot(p, nor) + 5.0 * T)) / (wide + 0.06), 0.0, 1.0);   // a waving front
+    if (k == 2)                                               // slats, each opening from its middle
+        return 0.72 * abs(fract(0.5 * floor(mix(4.0, 9.0, h.w)) * dot(p, dir) / wide + h.y) * 2.0 - 1.0)
+               + 0.28 * clamp(0.5 + 0.5 * dot(p, nor) / (0.5 * (abs(nor.x) * asp + abs(nor.y))), 0.0, 1.0);
+    if (k == 3) {                                             // the arms of a spiral
+        vec2 z = p - 0.6 * at;
+        float r = length(z), arms = floor(mix(1.0, 3.99, h.w));
+        float s = abs(fract(arms * atan(z.y, z.x) / 6.2831853 + (h.y < 0.5 ? 1.0 : -1.0) * (2.0 * log(r + 0.12) - T)) * 2.0 - 1.0);
+        return clamp(0.8 * s + 0.2 * r / asp, 0.0, 1.0);
+    }
+    if (k == 4) return clamp(abs(dot(p, dir) + 0.3 * at.x) / (wide + 0.3 * abs(at.x)), 0.0, 1.0);                      // a band
+    if (k == 5) {                                             // drops growing from many places, one after another
+        float n = mix(1.8, 3.6, h.w), best = 9.0;
+        vec2 z = p * n + 40.0 * h.yz, c0 = floor(z);
+        for (int j = -1; j <= 1; ++j) for (int i = -1; i <= 1; ++i) {
+            vec2 c = c0 + vec2(float(i), float(j)), r = hash22(c * 1.31 + 60.0 * h.x);
+            best = min(best, 0.6 * r.x + length(z - c - 0.5 - 0.5 * (r - 0.5)));
+        }
+        return clamp((best - 0.05) / 0.95, 0.0, 1.0);
+    }
+    float cloud = smoothstep(0.12, 0.88, 0.7 * valueNoise2(p * mix(1.6, 3.0, h.y) + 40.0 * h.z + T) + 0.3 * valueNoise2(p * 6.0 + 40.0 * h.w - T));
+    if (k == 6) return clamp(0.7 * (1.0 - smoothstep(0.08, 0.7, luma(imgLod(labWhole(p), 5.0)))) + 0.3 * cloud, 0.0, 1.0);   // the photo's light parts first
+    return cloud;                                             // drifting clouds
+}
+
+/**  How much of the coming look a place shows; its edge also throws the shadow gLabShade.
+ *
+ * @param q  The mask's number (labField()). (in)
+ * @param g  How far the look has come, 0..1. (in)
+ * @param p  The place on the screen. (in)
+ *
+ * @return
+ *   0..1.
+ **/
+float labEdge(float q, float g, vec2 p)
+{
+    if (g <= 0.0) return 0.0;
+    if (g >= 1.0) return 1.0;
+    bool soft = hash21(vec2(q, 31.7)) < 0.35;
+    float ed = soft ? 0.2 : 0.02, d = g * (1.0 + ed) - labField(q, p), w = smoothstep(0.0, ed, d);
+    if (!soft) gLabShade *= 1.0 - 0.5 * smoothstep(-0.07, 0.0, d) * (1.0 - w) * smoothstep(0.0, 0.12, g);
+    return w;
+}
+
+/**  The class a slot has in an act: the classes in a stride of the section's own, so none returns before all were shown.
+ *
+ * @param s   The slot, 0..3. (in)
+ * @param e   The act. (in)
+ * @param sd  The seed of the section. (in)
+ * @param n   The number of classes in the slot. (in)
+ *
+ * @return
+ *   The class, 0..n-1.
+ **/
+int labTurn(int s, int e, float sd, int n)
+{
+    if (n <= 1) return 0;
+    int h = int(floor(hash21(vec2(sd + 0.37, float(s) * 7.13 + 1.9)) * 997.0));
+    int st = 2 * int(floor(hash21(vec2(sd + 5.1, float(s) * 3.77 + 8.3)) * 0.5 * float(n))) + 1;    // no common divisor with n
+    if (st >= n || (n - 3 * (n / 3) == 0 && st - 3 * (st / 3) == 0) || (n - 5 * (n / 5) == 0 && st - 5 * (st / 5) == 0)) st = 1;
+    int i = h + e * st;
+    return i - n * (i / n);
+}
+
+/**  How an act gives way to the next one, a number that is the same whenever it is asked for.
+ *
+ * @param e   The act. (in)
+ * @param sd  The seed of the section. (in)
+ *
+ * @return
+ *   0..1: below LabThrough through the whole photo, below LabTwo with both looks side by side for a while, else at once.
+ **/
+float labHow(int e, float sd) { return hash21(vec2(float(e) * 3.17 + sd, 17.3)); }
+/** The share of the changes that go through the whole photo. */
+const float LabThrough = 0.34;
+/** The share up to which the two looks stand side by side for a while. */
+const float LabTwo = 0.66;
+
+/**  The lab in acts: which looks are in the picture at a place, into gLabK, gLabV (classes, variants), gLabW (their weight
+ * at this place) and gLabAm (how far each has left the whole photo).
+ *
+ * @param seed  The walk's seed, rolled once per activation. (in)
+ * @param n     The number of classes of each slot (1: the slot is not used). (in)
+ * @param p     The place on the screen (screenP()). (in)
+ *
+ * An act is a look of its own -- all four slots are new -- and lasts about 26 seconds with music, 48 in silence.  The
+ * next one never fades in all over the picture: it comes along an edge (labField()), in a third of the changes the edge
+ * stops half way and the two looks share the picture for ten seconds, and in another third the look runs together into
+ * the whole photo, and the next one breaks out of it.  A new section of the music brings another look along an edge of its
+ * own within 4.5 seconds.  The labPin knobs hold a slot on a class (1 + class), for tests.
+ **/
+void labActs(float seed, ivec4 n, vec2 p)
+{
+    float clk = 0.45 * sceneAdvance + sceneTime / 48.0 + 0.1 + 0.25 * hash11(seed + 0.7);
+    int   e = int(floor(clk));
+    float f = clk - float(e);
+    float m = audioSectionPrev == audioSectionId ? 1.0 : smoothstep(0.0, 4.5, audioSectionAge);
+    float ws = labEdge(100.0 + 1.7 * audioSectionId + seed, m, p);
+    for (int j = 0; j < 2; ++j) {
+        float sd = seed + 0.713 * (j == 0 ? audioSectionPrev : audioSectionId), wj = j == 0 ? 1.0 - ws : ws;
+        float hb = labHow(e - 1, sd), hn = labHow(e, sd), w;
+        float am = (hb < LabThrough ? smoothstep(0.0, 0.2, f) : 1.0) * (hn < LabThrough ? 1.0 - smoothstep(0.7, 0.88, f) : 1.0);
+        if (hn < LabThrough) w = smoothstep(0.9, 0.97, f);       // both are the same photo by now
+        else {
+            float shade = gLabShade;
+            w = labEdge(3.7 * float(e) + sd, hn < LabTwo ? 0.5 * (smoothstep(0.4, 0.52, f) + smoothstep(0.88, 1.0, f)) : smoothstep(0.8, 1.0, f), p);
+            gLabShade = mix(shade, gLabShade, wj);
+        }
+        for (int s = 0; s < 4; ++s) {
+            gLabK[2 * j][s] = labTurn(s, e, sd, n[s]);
+            gLabV[2 * j][s] = labVar(s, float(e), sd);
+            gLabK[2 * j + 1][s] = labTurn(s, e + 1, sd, n[s]);
+            gLabV[2 * j + 1][s] = labVar(s, float(e + 1), sd);
+        }
+        gLabW[2 * j] = wj * (1.0 - w);
+        gLabW[2 * j + 1] = wj * w;
+        gLabT[2 * j] = 2.6 * (f - 0.3);
+        gLabT[2 * j + 1] = 2.6 * (f - 1.3);
+        gLabAm[2 * j] = am;
+        gLabAm[2 * j + 1] = hn < LabThrough ? 0.0 : 1.0;
+    }
+    if (labPinA + labPinB + labPinC + labPinD > 0.5) {
+        for (int i = 0; i < 4; ++i) {
+            if (labPinA > 0.5) gLabK[i].x = min(int(labPinA + 0.5) - 1, n.x - 1);
+            if (labPinB > 0.5) gLabK[i].y = min(int(labPinB + 0.5) - 1, n.y - 1);
+            if (labPinC > 0.5) gLabK[i].z = min(int(labPinC + 0.5) - 1, n.z - 1);
+            if (labPinD > 0.5) gLabK[i].w = min(int(labPinD + 0.5) - 1, n.w - 1);
+            gLabW[i] = i == 0 ? 1.0 : 0.0;
+            gLabAm[i] = 1.0;
+            gLabT[i] = 1.3 * sin(2.0 * clk);          // a look held for tests outlives its act: to and fro, no jump
+        }
+        gLabShade = 1.0;
+    }
+    if (labPinV > 0.5) {
+        int pv = int(labPinV + 0.5);
+        int ps = pv / 1000 - 1;
+        int vp = clamp(pv - 1000 * (pv / 1000) - 1, 0, 99);
+        for (int i = 0; i < 4; ++i) {
+            if (ps < 0) gLabV[i] = ivec4(vp);
+            else { gLabV[i] = ivec4(0); gLabV[i][ps] = vp; }
+        }
+    }
+}
+
+/**  The room a look stands in: where on the look's plane a place on the screen lies.
+ *
+ * @param kind  The room, 0..10: the open plane, the plane near by, a ground running into the distance, a shaft, balls,
+ *              drums, cloth, panels sliding past each other, mirrored wedges, mirrored rectangles, sheets on a ground. (in)
+ * @param vi    The room's variant 0..99: sizes, angles, numbers. (in)
+ * @param p     The place on the screen. (in)
+ * @param lt    x the light there, y how much of the plane a pixel covers (1: as on the open plane), z how solid it is
+ *              (0: beside a ball). (out)
+ *
+ * @return
+ *   The place on the plane, in screen heights.
+ *
+ * Two of the eleven are mirrors, so a kaleidoscope is one picture among others and not what every look ends in.
+ **/
+vec2 labRoom(int kind, int vi, vec2 p, out vec3 lt)
+{
+    float T = gLabGo, asp = resolution.x / resolution.y, px = 1.0 / resolution.y;
+    vec4  h = vec4(labRnd(vi, 1.0), labRnd(vi, 2.0), labRnd(vi, 3.0), labRnd(vi, 4.0));
+    float sw = h.x < 0.5 ? -1.0 : 1.0, an = 6.2831853 * h.y;
+    vec2  u = vec2(cos(an), sin(an)), v = vec2(-u.y, u.x);
+    lt = vec3(1.0);
+    if (kind == 0) { lt.y = mix(0.85, 1.15, h.z); return rot2(0.4 * (h.w - 0.5)) * p * lt.y; }
+    if (kind == 1) { lt.y = mix(0.38, 0.6, h.z); return rot2(an + sw * 0.12 * T) * p * lt.y; }
+    if (kind == 2) {                                          // a ground, a ceiling, a wall on either side
+        float a = 1.5707963 * floor(4.0 * h.y) + 0.35 * (h.z - 0.5);
+        vec2  d = vec2(cos(a), sin(a));
+        float tl = mix(0.6, 0.76, h.w) / (0.5 * (abs(d.x) * asp + abs(d.y)));
+        float den = max(1.0 - tl * dot(p, d), 0.1);
+        lt.x = clamp(0.2 + 0.85 * den, 0.0, 1.0);
+        lt.y = pow(den, -1.6);
+        return 0.85 * vec2(dot(p, vec2(-d.y, d.x)), dot(p, d)) / den + vec2(0.0, sw * T);
+    }
+    if (kind == 3) {                                          // a shaft of three to six walls, dark in its corners and at its end
+        float seg = 6.2831853 / (3.0 + floor(3.99 * h.y)), n = floor(6.2831853 / seg + 0.5);
+        vec2  q = p - 0.13 * vec2(sin(0.7 * T + 6.0 * h.z), cos(0.9 * T + 6.0 * h.w));
+        float r = length(q), a = atan(q.y, q.x) + 6.2831853 * h.w + sw * 0.12 * T;
+        float i = floor(a / seg + 0.5);
+        float y = max(r * cos(a - i * seg), 0.02), x = r * sin(a - i * seg), far = 0.42 / y;
+        lt.x = mix(0.15, 1.0, smoothstep(0.0, 0.08, (y * tan(0.5 * seg) - abs(x)) * far)) * smoothstep(0.02, 0.3, r);
+        lt.y = pow(far, 1.6);
+        return vec2(x * far + 1.7 * mod(i, n), 0.9 * (far - 1.2) + 1.5 * T);
+    }
+    if (kind == 4) {                                          // one great ball, or many
+        float R, id = 0.0;
+        vec2  c;
+        if (h.z < 0.5) { R = mix(0.36, 0.47, h.w); c = vec2(0.35 * sin(0.5 * T + an), 0.05 * cos(0.6 * T)); }
+        else {
+            float s = mix(0.45, 0.75, h.w);
+            vec2  S = vec2(1.0, 1.7320508), q = p / s + vec2(0.3, 0.2) + 0.2 * T * u, c1 = floor(q / S + 0.5) * S, c2 = (floor(q / S) + 0.5) * S;
+            c = dot(q - c1, q - c1) < dot(q - c2, q - c2) ? c1 : c2;
+            id = c.x * 1.7 + c.y * 2.9;
+            c = p + (c - q) * s;
+            R = 0.47 * s;
+        }
+        vec2  q = (p - c) / R;
+        float r = min(length(q), 0.999), nz = sqrt(1.0 - r * r);
+        lt = vec3(0.25 + 0.75 * nz, min(1.0 / nz, 5.0), smoothstep(0.0, 2.5 * px, R - length(p - c)));
+        return q / max(length(q), 1e-4) * asin(r) * R * 1.15 + 2.0 * vec2(hash11(id + 0.3), hash11(id + 7.1)) + sw * T * v;
+    }
+    if (kind == 5) {                                          // drums side by side, turning against each other
+        float w = mix(0.22, 0.5, h.z), x = dot(p, u) / w + 0.5 * h.w, id = floor(x + 0.5), s = 2.0 * (x - id);
+        float c = sqrt(max(1.0 - s * s, 0.0));
+        lt = vec3(0.2 + 0.8 * c, min(1.0 / max(c, 1e-3), 5.0), 1.0);
+        return vec2(0.6 * w * asin(clamp(s, -1.0, 1.0)) + 2.0 * hash11(id + 0.5) + (mod(id, 2.0) * 2.0 - 1.0) * T, dot(p, v));
+    }
+    if (kind == 6) {                                          // cloth in long folds
+        vec2  k2 = rot2(1.1 + h.z) * u;
+        float a = 6.5 * dot(p, u) + 1.7 * T + 6.0 * h.w, b = 5.0 * dot(p, k2) - 1.3 * T + 0.8 * sin(a);
+        lt = vec3(0.72 + 0.28 * (0.6 * cos(a) + 0.4 * cos(b)), 1.35, 1.0);
+        return p + 0.06 * u * sin(a) + 0.05 * k2 * sin(b);
+    }
+    if (kind == 7) {                                          // panels of uneven width, sliding past each other
+        float w = mix(0.16, 0.42, h.z), x = dot(p, u) / w;
+        int   i = int(floor(x));
+        float lo = float(i) + 0.5 * (hash11(float(i) + 0.4) - 0.5), hi = float(i + 1) + 0.5 * (hash11(float(i + 1) + 0.4) - 0.5);
+        if (x < lo) { i -= 1; hi = lo; lo = float(i) + 0.5 * (hash11(float(i) + 0.4) - 0.5); }
+        else if (x >= hi) { i += 1; lo = hi; hi = float(i + 1) + 0.5 * (hash11(float(i + 1) + 0.4) - 0.5); }
+        float fi = float(i), s = mix(0.7, 1.25, hash11(fi + 3.3));
+        lt = vec3(mix(0.2, 1.0, smoothstep(0.0, 0.014, min(x - lo, hi - x) * w)) * mix(0.8, 1.0, hash11(fi + 9.2)), s, 1.0);
+        return vec2(dot(p, u), dot(p, v) + (mod(fi, 2.0) * 2.0 - 1.0) * (0.4 + 0.6 * hash11(fi + 5.7)) * T) * s + 2.0 * vec2(hash11(fi + 1.9), hash11(fi + 8.8));
+    }
+    if (kind == 8) {                                          // mirrored wedges: a kaleidoscope
+        float sec = 6.2831853 / (3.0 + floor(3.99 * h.z)), r = length(p), a = atan(p.y, p.x) + sw * 0.15 * T;
+        a = abs(mod(a + 0.5 * sec, sec) - 0.5 * sec);
+        return r * vec2(cos(a), sin(a)) - vec2(mix(0.1, 0.4, h.w), 0.05);
+    }
+    if (kind == 9) {                                          // mirrored rectangles
+        vec2 room = vec2(mix(0.65, 1.1, h.z), mix(0.5, 0.85, h.w));
+        return (mirrorUV(p / room + 0.5) - 0.5) * room;
+    }
+    // sheets lying on a ground, each with a place of its own
+    int  n = 3 + int(floor(2.99 * h.z));
+    vec2 z = 1.3 * p + 0.3 * sw * T * u;
+    lt = vec3(0.45, 1.3, 1.0);
+    for (int i = 0; i < 5; ++i) {
+        if (i >= n) break;
+        float fi = float(i), r1 = labRnd(vi, 10.0 + fi), r2 = labRnd(vi, 20.0 + fi), r3 = labRnd(vi, 30.0 + fi), r4 = labRnd(vi, 40.0 + fi);
+        float a6 = 2.3999632 * fi + an;
+        vec2  c = vec2(0.52, 0.26) * vec2(cos(a6), sin(a6)) * (0.6 + 0.6 * r1) + 0.06 * vec2(sin(0.8 * T + 6.0 * r2), cos(0.7 * T + 6.0 * r3));
+        vec2  s = vec2(mix(0.22, 0.38, r2), mix(0.16, 0.3, r3)), q = rot2(0.5 * (r4 - 0.5) + 0.08 * sin(0.6 * T + 6.0 * r1)) * (p - c);
+        vec2  o = abs(q) - s;
+        float d = max(o.x, o.y), k = mix(0.6, 1.1, r1);
+        if (d < 0.0) {
+            z = q * k + 2.0 * vec2(r2, r4) + 0.25 * T * vec2(r1 - 0.5, r3 - 0.5);
+            lt = vec3(mix(0.2, 1.0, smoothstep(0.0, 3.0 * px, -d)), k, 1.0);
+        } else lt.x *= mix(0.45, 1.0, smoothstep(0.0, 0.07, d));
+    }
+    return z;
+}
+
+/**  A look's colour in its room: lit as the room is, with the photo out of focus where the room is not solid.
+ *
+ * @param col  The look's colour. (in)
+ * @param lt   The room's light (labRoom()). (in)
+ * @param p    The place on the screen. (in)
+ * @param am   How far the look has left the whole photo (gLabAm). (in)
+ *
+ * @return
+ *   The colour.
+ **/
+vec3 labLit(vec3 col, vec3 lt, vec2 p, float am)
+{
+    return mix(0.35 * imgLod(labWhole(0.8 * p), 6.0), col * mix(1.0, lt.x, am), mix(1.0, lt.z, am));
+}

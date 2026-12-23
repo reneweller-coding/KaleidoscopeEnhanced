@@ -9,8 +9,10 @@
  * light, along the contours, the hue as an angle, the colour of the photo before, round the middle and back, inward
  * and outward by the light), the second how the steps follow each other (even, shrinking, growing, to and fro, turning by the
  * golden angle, with momentum), the third what is read (the last place, the mean of the path, the lightest place of
- * the path, the last place in the photo before), the fourth the room the journey starts in.  The compass turns slowly,
- * so the whole marbling flows.  The walk changes one stage at a time and cross-fades; a new section changes all four.
+ * the path, the last place in the photo before), the fourth the room the journey starts in (labRoom(): open, near by, a
+ * ground, a shaft, balls, drums, cloth, panels, sheets, two kinds of mirrors).  A look is an act: it breaks out of the
+ * whole photo or comes in along an edge, and gives way to the next one the same way (labActs()).
+ * The compass turns slowly, so the whole marbling flows.
  *
  * Audio Reactivity (structure, not only light):
  *   audioSwell      -> the length of the steps: the marbling winds further in as the music swells
@@ -113,39 +115,13 @@ vec2 sentBy(int kind, int vi, vec2 q, vec2 nm, vec3 avg, float lod)
     return v / (1.0 + 0.6 * length(v));
 }
 
-/**  The room a journey starts in.
- *
- * @param kind  The room, 0..4: the photo itself, six wedges, mirrored rectangles, four wedges, the photo slowly turning. (in)
- * @param vi    The room's variant 0..99. (in)
- * @param p     The place on the screen. (in)
- * @param rt    The slow turn, in radians. (in)
- *
- * @return
- *   The place in the photo.
- **/
-vec2 startRoom(int kind, int vi, vec2 p, float rt)
-{
-    if (kind == 1 || kind == 3) {
-        float sec = kind == 1 ? 1.0471976 : 1.5707963;
-        float r = length(p), a = atan(p.y, p.x) + rt;
-        a = abs(mod(a + 0.5 * sec, sec) - 0.5 * sec);
-        return r * vec2(cos(a), sin(a)) * lv(vi, 1.0, 0.6, 1.0) + lv(vi, 2.0, -0.2, 0.2);
-    }
-    if (kind == 2) {
-        vec2 room = vec2(lv(vi, 3.0, 0.6, 1.0), lv(vi, 4.0, 0.5, 0.8));
-        return (mirrorUV(p / room + 0.5) - 0.5) * room;
-    }
-    if (kind == 4) return rot2(rt) * p * lv(vi, 5.0, 0.6, 1.1);
-    return p * lv(vi, 6.0, 0.6, 1.0);
-}
-
 /**  One look of the lab.
  *
  * @param k    The classes: x how a colour sends, y how the steps follow, z what is read, w the room. (in)
  * @param kv   The variants of those classes. (in)
  * @param p    The place. (in)
  * @param al   The compass' turn, in radians. (in)
- * @param rt   The room's slow turn. (in)
+ * @param am   How far the look has left the whole photo. (in)
  * @param pan  The slow pan over the photo. (in)
  * @param st   The length of a step, in photo widths. (in)
  * @param avg  The photo's mean colour. (in)
@@ -155,16 +131,18 @@ vec2 startRoom(int kind, int vi, vec2 p, float rt)
  * @return
  *   The colour.
  **/
-vec3 selfLook(ivec4 k, ivec4 kv, vec2 p, float al, float rt, vec2 pan, float st, vec3 avg, vec2 nm, out float dep)
+vec3 selfLook(ivec4 k, ivec4 kv, vec2 p, float al, float am, vec2 pan, float st, vec3 avg, vec2 nm, out float dep)
 {
-    vec2 q = startRoom(k.w, kv.w, p, rt) + 0.5 + pan;
+    vec3 lt;
+    vec2 q = labRoom(k.w, kv.w, p, lt) * 0.8 + 0.5 + pan;
+    q = mix(labWhole(p), q, am);
     float lod = kv.x == 0 ? 5.0 : 5.0 + float(lk(kv.x, 9.0, 2));   // how broad the masses are that steer
     int  n = kv.y == 0 ? 6 : 3 + lk(kv.y, 1.0, 7);
     vec2 mo = vec2(0.0);
     vec3 sum = vec3(0.0), best = vec3(0.0);
     float ws = 0.0, bs = 0.0;
     mat2 R = rot2(al), G = rot2(k.y == 4 ? lv(kv.y, 2.0, 1.4, 3.4) : 0.0);
-    float len = st * 6.0 / float(n);
+    float len = am * st * 6.0 / float(n);
     for (int i = 0; i < 9; ++i) {
         if (i >= n) break;
         float u = (float(i) + 0.5) / float(n);
@@ -190,18 +168,17 @@ vec3 selfLook(ivec4 k, ivec4 kv, vec2 p, float al, float rt, vec2 pan, float st,
     vec2 ex = 0.25 * (dx + dy), ey = 0.25 * (dx - dy);
     float lh = max(lo - 0.7, 0.0);
     vec3 end = 0.25 * (imgLod(q + ex, lh) + imgLod(q - ex, lh) + imgLod(q + ey, lh) + imgLod(q - ey, lh));
-    if (k.z == 1 || k.z == 2) return mix(sum / max(ws, 1e-4), end, 0.35);
-    if (k.z == 3) return mix(imgB(q, lo), end, 0.25);
-    return end;
+    if (k.z == 1 || k.z == 2) end = mix(end, sum / max(ws, 1e-4), 0.65 * am);
+    if (k.z == 3) end = mix(end, imgB(q, lo), 0.75 * am);
+    return labLit(end, lt, p, am);
 }
 
 void main()
 {
     vec2 p = screenP();
-    labWalk(seedP * 83.0, ivec4(8, 6, 4, 5), 1.0);
+    labActs(seedP * 83.0, ivec4(8, 6, 4, LabRooms), p);
     float sw = clamp(audioSwell, 0.0, 1.0);
     float al = 0.08 * sceneTime + 1.5 * sceneAdvance + 0.4 * audioPhase + 6.2831853 * seedP + 3.0 * clamp(bendP, 0.0, 1.0);
-    float rt = 0.015 * sceneTime + 0.3 * audioPhase;
     float st = mix(0.045, 0.09, clamp(stepP, 0.0, 1.0)) * (0.75 + 0.5 * sw);
     vec2 pan = 0.3 * vec2(sin(0.027 * sceneTime + 5.0 * seedP), cos(0.021 * sceneTime + 0.7));
     // the photo's mean and spread from sixteen broad samples: a pale photo steers as firmly as a harsh one
@@ -219,11 +196,12 @@ void main()
     for (int i = 0; i < 4; ++i) {
         if (gLabW[i] > 0.002) {
             float d;
-            col += gLabW[i] * selfLook(gLabK[i], gLabV[i], p, al, rt, pan, st, avg, nm, d);
+            gLabGo = gLabT[i];
+            col += gLabW[i] * selfLook(gLabK[i], gLabV[i], p, al, gLabAm[i], pan, st, avg, nm, d);
             dsum += gLabW[i] * d;
             ws += gLabW[i];
         }
     }
     photoDepthOut(dsum / max(ws, 1e-3));
-    finish(voiceRoles(max(col / max(ws, 1e-3), 0.0) * 1.15, screenP()));
+    finish(voiceRoles(max(col / max(ws, 1e-3), 0.0) * 1.15 * gLabShade, screenP()));
 }

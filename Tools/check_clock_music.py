@@ -27,6 +27,7 @@ bounded push, never on the pace of a clock that only grows; a flight that counts
 (z / pitch0 instead of z / pitch); a fixed spacing with the music on the haze.
 
     python Tools/check_clock_music.py                          # against the baseline; exit code 1 on a new finding
+    python Tools/check_clock_music.py TwistLab SelfMapLab      # only these shaders (all of them take a minute and a half)
     python Tools/check_clock_music.py --list                   # every finding with what grows and what follows
     python Tools/check_clock_music.py --write-baseline         # accept the present findings (after reading them)
 """
@@ -62,6 +63,12 @@ LIGHTNAME = re.compile(r'^(?:col|color|colour|rgb|glow|light|lum|bright|emis|tin
                        r'^\w*(?:_col|_color|_colour|_rgb|_glow|_glint|_light|_tint|_flash|_spark|_hue|Col|Color|Glow|'
                        r'Light|Tone)$|^c$|^fragColor$|^gl_FragColor$')
 TYPES = r'(?:const\s+)?(?:highp\s+|mediump\s+|lowp\s+)?(?:float|int|uint|bool|vec[234]|ivec[234]|uvec[234]|mat[234])'
+
+
+def names_in(expr):
+    """The names an expression reads.  What stands behind a dot is a component or a member, not a variable: kv.w does
+    not read the variable w of the same function."""
+    return set(re.findall(r'(?<![\w.])[A-Za-z_]\w*', expr))
 
 
 def bounded(name):
@@ -165,7 +172,7 @@ class Stage:
         # floor(), a rounding or a hash does not count here
         expr = cut_cells(expr)
         out = set(m.group(0).split('[')[0].strip() for m in LEVEL.finditer(expr))
-        names = set(re.findall(r'\b[A-Za-z_]\w*', expr))
+        names = names_in(expr)
         out |= {'knob ' + n for n in names & self.knobs}
         for n in names:
             out |= self.KR[fn].get(n, set())
@@ -188,7 +195,7 @@ class Stage:
 
     def has_c(self, fn, expr):
         """True if a grown value stands anywhere in the expression (also inside a bounded function)."""
-        names = set(re.findall(r'\b[A-Za-z_]\w*', expr))
+        names = names_in(expr)
         return bool(CLOCK.search(expr) or names & self.C[fn] or any(c[0] in self.retC for c in calls_deep(expr)))
 
     def is_c(self, fn, expr):
@@ -365,6 +372,9 @@ def scan():
     files = []
     for pat in cp.PATTERNS + ("Scene3D/*.geom", "Scene3D/*.tesc"):
         files += glob.glob(os.path.join(ROOT, pat))
+    only = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if only:
+        files = [f for f in files if os.path.splitext(os.path.basename(f))[0] in only]
     out = []
     for path in sorted(set(files)):
         rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
@@ -383,6 +393,8 @@ def key(f):
 def main():
     found, n = scan()
     if "--write-baseline" in sys.argv:
+        if any(not a.startswith("--") for a in sys.argv[1:]):
+            raise SystemExit("check_clock_music: the baseline is written from all shaders, not from some")
         io.open(BASELINE, "w", encoding="utf-8", newline="\n").write(
             "# Accepted findings of Tools/check_clock_music.py: stage, function, statement (read one by one, 04.12.2026)\n"
             + "".join(sorted({key(f) + "\n" for f in found})))

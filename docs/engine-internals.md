@@ -16971,3 +16971,55 @@ eighteen in SpaceAmbient) every entry of the journeys is carried.
 of a structured track each in Allround, Ambient, SpaceAmbient, Cinematic and Noir: 211 journeys, no violation; 1.4 to 2.2
 an hour in silence, 2.5 to 4.8 with music.  Club, Electronic, Psytrance and Psychedelic hold too few scenes of any one ship
 (27 to 47 entries, for most ships one stage): there a journey is a rare thing or none, and that is left so.
+
+## 23.12.2026 (111): the five labs that are no chain of maps, in acts and in rooms
+
+Before rebuilding them the question was whether TwistLab, SelfMapLab, BranchLab, GrammarLab and PhaseLab (105) repeat over
+their stay at all.  One visit of 160 s each was recorded and forty stills compared: the best correlation of a still with
+itself mirrored or turned (1: a kaleidoscope), and how different two stills are in structure.
+
+| lab | mirrored stills before | median symmetry before | mirrored now | median now | apart before | apart now |
+|---|---|---|---|---|---|---|
+| TwistLab | 52 % | 0.87 | 5 % | 0.21 | 0.084 | 0.126 |
+| SelfMapLab | 52 % | 0.80 | 5 % | 0.29 | 0.106 | 0.135 |
+| BranchLab | 28 % | 0.35 | 18 % | 0.23 | 0.101 | 0.123 |
+| GrammarLab | 72 % | 0.94 | 18 % | 0.25 | 0.103 | 0.122 |
+| PhaseLab | 20 % | 0.31 | 5 % | 0.25 | 0.139 | 0.160 |
+| ChainLab2D (in acts, for comparison) | 0 % | 0.20 | | | 0.110 | |
+
+Two causes.  **The rooms**: each lab was a new operation, but it stood in a mirrored room in most of its classes, and the
+mirrors are what the eye reads.  **The walk**: `labWalk()` lets one slot after another cross-fade, a fifth of an epoch each;
+with four slots two looks lie half transparent over each other for about 80 % of the time.
+
+**Rooms** (`labRoom()`, `Tools/scenegen/labact_lib.glsl`): eleven, shared by all five, each with a hundred variants: the
+open plane, the plane near by, a ground running into the distance (or a ceiling, or a wall), a shaft of three to six walls,
+balls, drums turning against each other, cloth in folds, panels sliding past each other, sheets on a ground, mirrored
+wedges, mirrored rectangles.  Two of eleven are mirrors.  A room also says how light a place is, how much of the plane a
+pixel covers (the labs choose their mip level and drop octaves by it) and where it is solid.
+
+**Acts** (`labActs()`): a look is all four slots at once and lasts about 26 s with music, 48 s in silence.  A slot goes
+through its classes in a stride of the section's own, so none returns before all were shown.  The change is one of three:
+the look runs together into the whole photo and the next one breaks out of it; the next one comes along an edge, stops half
+way and shares the picture for ten seconds; or it comes at once.  The edge is one of eight masks (a disc, a waving front,
+slats, the arms of a spiral, a band, drops, clouds, the photo's light parts first), soft or with a shadow on the look below.
+A new section brings another look along an edge of its own within 4.5 s.
+
+**What each lab had to learn.**  *TwistLab* moves shards in the plane of its room, and a shard shows the photo, the photo in
+the light of its own tilt, or here and there the second photo.  *GrammarLab*'s first word is no longer mirrored into its
+neighbours: each copy is a sentence of its own, and a part's place in the photo is carried as a matrix, so turning and
+scaling a part keeps what lies on it.  *BranchLab*, *SelfMapLab* and *PhaseLab* take the place on the room's plane where
+they took the mirrored one.  BranchLab's families are laid out at one scale now: two of them (z + 1/z, the circle) showed a
+tenth to a quarter of the photo's height in a screen height, a blur and nothing else, and mirrors had hidden it.  Down a
+shaft it turns at a third of its pace.  Every look starts from `mix(whole photo, look, am)`, which is what lets it grow out
+of the photo.
+
+**A travel is counted from its act.**  The first version let the rooms run by `sceneTime`: the shaft's walls came nearer by
+a depth that only grew.  TwistLab and BranchLab turn their plane about points near its middle, so the travelled way was the
+lever of every turn, and the picture went from 0.15 to 0.42 screen heights a second within 25 s -- no jump, no flicker, only
+the count of tiles that blink in place showed it, in two of sixty runs.  Every look has a travel of its own now (`gLabT`),
+-2.3 to 1.8 over its act: 0.25 screen heights a second in that shaft, the same early and late.
+
+**Tools.**  `gen.py` appends the library to a source that calls `labActs(`; `jump_screen.py` pins their classes like those
+of `labWalk()`.  `check_clock_music.py` took a component for a variable of the same name (`kv.w` for `w`): with that
+corrected 24 of its known findings are gone.  It takes names of shaders now, for a look at a few of them.  GPU time of the
+five now: 1.3 to 1.7 ms (ChainLab2D 1.0), 120 frames a second.

@@ -22,7 +22,6 @@ Scene2D/BioluminescentDeepSeaTrenchDive.frag	mapTrench	float rock_noise = sin( p
 Scene2D/BoogieWoogieGrid.frag	main	float x = along * 12.0 + dir * T * ( 0.6 + 0.6 * hash11( lane ) )
 Scene2D/BullseyeMirrorRings.frag	main	float rk = ( k + 0.0 + 0.03 * audioAdvance + 0.01 * sceneTime ) / N
 Scene2D/CalatravaRibsHall.frag	hall	white * 0.8 + lc * mid * ( 0.15 + 2.4 * b ) * exp( -t_in * 0.04 )
-Scene2D/ChainLab2D.frag	depthLookCol	ph * ( 1.0 - 0.5 * amp + amp * wv )
 Scene2D/ChainLab2D.frag	main	vec3 photo = max( ( ph - m ) * ( ChainPhotoOnly ? 1.0 : 1.35 ) + m, 0.0 ) * ( 0.45 + 1.1 * smoothstep( 0.05, 0.7, m ) )
 Scene2D/ChromeDreams.frag	main	p.xy = p.xy * crot( c )
 Scene2D/ContourDynamicsPatches.frag	patchFlow	float w = pa.w * ( 0.6 + 0.8 * clamp( audioSwell, 0.0, 1.0 ) )
@@ -35,26 +34,9 @@ Scene2D/DarningStitchField.frag	main	vec2 cp = vec2( ( id + 0.5 ) * ls - off, ( 
 Scene2D/DoyleSpiralTexture.frag	doyle	rim = best / R
 Scene2D/DoyleSpiralTexture.frag	doyle	vec2 local = ( w - cw ) / R
 Scene2D/FeatherBarbuleComb.frag	main	gust += exp( -pow( ( along - c ) / w, 2.0 ) ) * ( 0.4 + 0.6 * sin( 1.3 * t * ( 1.0 + fk ) + fk ) )
-Scene2D/FlowPaintLab.frag	flowLook	float amp = k.w == 1 ? 0.7 + lv( kv.w, 3.0, 0.3, 0.7 ) * sin( lv( kv.w, 4.0, 0.2, 0.6 ) * t ) : 1.0
-Scene2D/FlowPaintLab.frag	flowLook	if ( k.w == 2 ) q = rot2( lv( kv.w, 5.0, 0.06, 0.18 ) * t ) * q
-Scene2D/FlowPaintLab.frag	flowLook	if ( k.w == 3 ) q += lv( kv.w, 6.0, 0.15, 0.45 ) * vec2( cos( lv( kv.w, 7.0, 0.05, 0.15 ) * t ), sin( lv( kv.w, 8.0, 0.07, 0.19 ) * t ) )
-Scene2D/FlowPaintLab.frag	flowLook	vec2 v = flowVel( k.x, kv.x, x, tt ) * amp
-Scene2D/FlowPaintLab.frag	flowVel	float a = e * sin( lv( vi, 2.0, 0.25, 0.75 ) * t ), b = 1.0 - 2.0 * e * sin( lv( vi, 2.0, 0.25, 0.75 ) * t )
-Scene2D/FlowPaintLab.frag	flowVel	float a = lv( vi, 1.0, 0.1, 0.6 ) * t
 Scene2D/FlowPaintLab.frag	flowVel	float df = 2.0 * a * x + b
 Scene2D/FlowPaintLab.frag	flowVel	float f = a * x * x + b * x
-Scene2D/FlowPaintLab.frag	flowVel	float n0 = valueNoise2( q + vec2( e, 0.0 ) ) + a2 * valueNoise2( f2 * q + vec2( e, 0.0 ) )
-Scene2D/FlowPaintLab.frag	flowVel	float n1 = valueNoise2( q - vec2( e, 0.0 ) ) + a2 * valueNoise2( f2 * q - vec2( e, 0.0 ) )
-Scene2D/FlowPaintLab.frag	flowVel	float n2 = valueNoise2( q + vec2( 0.0, e ) ) + a2 * valueNoise2( f2 * q + vec2( 0.0, e ) )
-Scene2D/FlowPaintLab.frag	flowVel	float n3 = valueNoise2( q - vec2( 0.0, e ) ) + a2 * valueNoise2( f2 * q - vec2( 0.0, e ) )
-Scene2D/FlowPaintLab.frag	flowVel	float th = lv( vi, 2.0, 0.05, 0.25 ) * t
-Scene2D/FlowPaintLab.frag	flowVel	float x0 = ( float( i ) + fract( lv( vi, 6.0, 0.05, 0.15 ) * t ) ) * d - 0.1
-Scene2D/FlowPaintLab.frag	flowVel	kind == 3 ) return vec2( tanh( lv( vi, 1.0, 2.0, 8.0 ) * p.y ), lv( vi, 2.0, 0.1, 0.9 ) * sin( lv( vi, 3.0, 2.0, 8.0 ) * p.x + lv( vi, 4.0, 0.3, 0.9 ) * t ) * exp( lv( vi, 5.0, -11.0, -1.0 ) * p.y * p
-Scene2D/FlowPaintLab.frag	flowVel	kind == 5 ) return lv( vi, 1.0, 0.3, 0.9 ) * p + vec2( -p.y, p.x ) / ( length( p ) + lv( vi, 2.0, 0.15, 0.35 ) ) * lv( vi, 3.0, 1.0, 2.2 ) * ( 0.6 + 0.4 * sin( lv( vi, 4.0, 0.1, 0.3 ) * t ) )
-Scene2D/FlowPaintLab.frag	flowVel	lv( vi, 1.0, 0.7, 1.7 ) * vec2( sin( k9 * p.y + lv( vi, 3.0, 0.2, 0.6 ) * t ), sin( k9 * p.x - lv( vi, 4.0, 0.15, 0.45 ) * t ) )
-Scene2D/FlowPaintLab.frag	flowVel	vec2 q = p * lv( vi, 1.0, 1.0, 2.2 ) + vec2( 0.0, lv( vi, 2.0, 0.05, 0.15 ) * t )
 Scene2D/FlowPaintLab.frag	flowVel	vec2( -3.14159 * sin( 3.14159 * f ) * cos( 3.14159 * y ), 3.14159 * cos( 3.14159 * f ) * sin( 3.14159 * y ) * df ) * lv( vi, 4.0, 0.4, 0.8 )
-Scene2D/FlowPaintLab.frag	flowVel	vec2( sin( k * p.x + lv( vi, 2.0, 0.15, 0.45 ) * t ) * cos( k * p.y ), -cos( k * p.x + lv( vi, 2.0, 0.15, 0.45 ) * t ) * sin( k * p.y ) )
 Scene2D/GlacierCrevasseDescent.frag	main	float sky = exp( -depth * 0.09 ) * ( 0.8 + 0.6 * clamp( audioSwell, 0.0, 1.0 ) )
 Scene2D/GlacierCrevasseDescent.frag	main	ice += vec3( 0.8, 0.95, 1.0 ) * glint * ( 0.2 + 1.2 * clamp( audioHigh * 2.0, 0.0, 1.0 ) ) * sky
 Scene2D/GyroidTriplyPeriodicLabyrinth.frag	gyroidSDF	vec3 q = p * scale
@@ -62,8 +44,6 @@ Scene2D/GyroidTriplyPeriodicLabyrinth.frag	main	vec3 ro = vec3( 0.25 * clear * s
 Scene2D/HistogramTerrainFlight.frag	main	vec3 ground = gc * ( 0.3 + 0.9 * lam ) * ( 0.6 + 0.6 * clamp( pos.y / ( amp + 0.3 ), 0.0, 1.0 ) )
 Scene2D/HolmboeCuspWaves.frag	licVel	float ph = 3.0 * q.x - up * 0.8 * t
 Scene2D/HyperbolicPoincareTunnel.frag	main	vec2 p = ( uv - tunnel_center / ( z * 0.5 + 1.0 ) )
-Scene2D/InertialCircleDots.frag	main	vec2 head = x0 + vec2( sin( v.x * clock * 3.0 + 6.0 * hc ), sin( v.y * clock * 3.0 + 3.0 * hc ) ) * S * 0.25 + rad * vec2( cos( f * clock + 6.2831853 * hc ), sin( f * clock + 6.2831853 * hc ) )
-Scene2D/InertialCircleDots.frag	main	vec2 w = vec2( sin( v.x * tt * 3.0 + 6.0 * hc ), sin( v.y * tt * 3.0 + 3.0 * hc ) ) * S * 0.25
 Scene2D/JupiterJunoSwirls.frag	main	d = vec2( ca * d.x - sa * d.y, sa * d.x + ca * d.y )
 Scene2D/JupiterJunoSwirls.frag	main	q = oc + vec2( ca * od.x - sa * od.y, sa * od.x + ca * od.y )
 Scene2D/KaleidoVortexSheet.frag	kfold	length( d ) * vec2( cos( a ), sin( a ) )
@@ -71,9 +51,6 @@ Scene2D/KerrNewmanSingularity.frag	main	float band = fract( atan( hit_p.z, hit_p
 Scene2D/KleinianLightNecklace.frag	main	float g = exp( -pow( d / ( px * sharp * ( 1.5 + 2.0 * swell ) ), 1.4 ) )
 Scene2D/LagrangeTadpoleFlow.frag	main	float om = ( k == 0 ? 1.0 : -1.0 ) * t * 6.0 / ( r / ( rw - 0.06 * clamp( audioSwell, 0.0, 1.0 ) ) + 0.4 )
 Scene2D/LagrangeTadpoleFlow.frag	main	vec2 dr = rot2( om * w ) * d
-Scene2D/LayerCutLab.frag	layerLook	if ( k.z == 1 ) o = pt * lv( kv.z, 3.0, 0.03, 0.09 ) * depth * vec2( sin( lv( kv.z, 5.0, 0.15, 0.45 ) * t ), lv( kv.z, 4.0, 0.0, 1.0 ) * sin( lv( kv.z, 5.0, 0.15, 0.45 ) * t ) )
-Scene2D/LayerCutLab.frag	layerLook	k.z == 0 ) o = pt * lv( kv.z, 1.0, 0.025, 0.075 ) * depth * vec2( cos( lv( kv.z, 2.0, 0.1, 0.3 ) * t ), sin( lv( kv.z, 2.0, 0.1, 0.3 ) * t ) )
-Scene2D/LayerCutLab.frag	layerLook	o = pt * lv( kv.z, 6.0, 0.02, 0.07 ) * vec2( cos( lv( kv.z, 7.0, 0.12, 0.38 ) * t + lv( kv.z, 8.0, 1.5, 4.5 ) * fi ), sin( lv( kv.z, 7.0, 0.12, 0.38 ) * t + lv( kv.z, 8.0, 1.5, 4.5 ) * fi ) ) * ( lv( 
 Scene2D/LightCoralIFS.frag	coral	p.xy = rot2( -ang ) * p.xy
 Scene2D/LightCoralIFS.frag	coral	p.xz = rot2( 0.6 + 0.4 * hc ) * p.xz
 Scene2D/LightCoralIFS.frag	coral	p.zy = rot2( ang ) * p.zy
@@ -123,10 +100,8 @@ Scene2D/ZonohedronBloom.frag	main	float d = min( min( seg3( q, vec3( 1.0, 0.0, 0
 Scene3D/AuroraCrossing.frag	aurora	float y = ( h - 10.0 ) / tall
 Scene3D/AuroraCrossing.frag	aurora	sum *= 0.66 * ( 0.66 + 0.46 * audioSwell + 0.34 * audioKick )
 Scene3D/AuroraCrossing.frag	aurora	sum += tone * dens * ( shape * bright + hem * ( 0.30 + 0.35 * audioKick ) * ray ) * min( go, 2.0 * thick / flat_ ) * exp( -t / 300.0 )
-Scene3D/AuroraVeil.vert	main	float ph = time * ( 0.35 + 0.14 * r3 ) + audioAdvance * 0.30
 Scene3D/DarkMass.frag	wakes	sum += mix( tone, late, smoothstep( 0.0, 0.7, m ) ) * light * seen * brake * ( 0.45 + 0.80 * e + 0.50 * audioKick )
 Scene3D/GlacierTessellation.tese	glacierHeight	float h = ( base_cliff + wave1 + wave2 ) * ( 1.0 + audioSpectrumSlow[band] * 0.8 ) * wh
 Scene3D/LongShadow.frag	nearest	m = clamp( ( ud * ad - au ) / max( uu - ud * ud, 1e-3 ), 0.0, 1.0 )
-Scene3D/PlanetRings.vert	main	float ang = r4 * 6.2831853 + ( time + audioPhase * 1.5 ) * om * 2.0
 Scene3D/StellarNurseryCollapse.vert	main	float omega = sqrt( 2.0 / ( r * r * r + 0.2 ) ) * ( time * 0.4 + audioAdvance * 0.2 )
 Scene3D/Tornado.vert	main	float ang = r3 * 6.2831853 + ( time * 0.55 + audioAdvance * 1.15 ) * om

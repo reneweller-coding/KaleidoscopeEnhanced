@@ -138,7 +138,8 @@ NAME = re.compile(r'file="[^"]*[\\/](\w+)\.frag"')
 FADE = re.compile(r"^FADE (\S+) via \S+: ([0-9.]+) s .* at ([0-9.]+) s")
 STOP = re.compile(r"^BREAK: stop detected \(t=([0-9.]+)s\)")
 SLAM = re.compile(r"^BREAK: slam-back after ([0-9.]+)s \(t=([0-9.]+)s\)")
-LABWALK = re.compile(r"\blabWalk\s*\(\s*seedP[^;]*?ivec4\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)")
+LABWALK = re.compile(r"\blab(?:Walk|Acts)\s*\(\s*seedP[^;]*?ivec4\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+|LabRooms)\s*\)")
+LABROOMS = 11                            # labact_lib.glsl: the rooms of a lab that plays in acts
 STAGE = re.compile(r"pickStage\(\s*chain([A-D])P\s*,\s*(\d+)\s*\)")
 COPY = re.compile(r"[\\/]f[\\/]([^\\/]+)[\\/][^\\/]+$")   # a lab run's copy: .../f/<run>/<lab>.frag
 
@@ -193,7 +194,7 @@ def lab_kind(name):
     src = io.open(path, encoding="utf-8", errors="replace").read()
     m = LABWALK.search(src)
     if m:
-        return "lab", [int(x) for x in m.groups()]
+        return "lab", [LABROOMS if x == "LabRooms" else int(x) for x in m.groups()]
     st = dict(STAGE.findall(src))
     if len(st) == 4:
         return "chain", {s: int(n) for s, n in st.items()}

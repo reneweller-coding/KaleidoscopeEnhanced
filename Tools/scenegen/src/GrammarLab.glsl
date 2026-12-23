@@ -9,8 +9,9 @@
  * five, a frame in a frame), the second the rule of the levels between and how deep a derivation goes (two to five
  * levels, everywhere alike or ending early by chance), the third what a part does with its photo (shows it whole and
  * small, zooms in with every level, mirrors it, turns it a quarter, shows a piece of its own, folds it at the diagonal
- * like a quilt), the fourth the room the first word fills (a mirrored room, six wedges, four wedges, rings round the
- * middle, a room standing on its corner).  The walk changes one stage at a time and cross-fades; a new section changes all four.
+ * like a quilt), the fourth the room the sentence stands in (labRoom(): open, near by, a
+ * ground, a shaft, balls, drums, cloth, panels, sheets, two kinds of mirrors).  A look is an act: it breaks out of the
+ * whole photo or comes in along an edge, and gives way to the next one the same way (labActs()).
  *
  * Audio Reactivity (structure, not only light):
  *   audioSwell      -> how far the walls glide from the middle of their range
@@ -132,35 +133,25 @@ void rewrite(int rule, int vi, vec2 gl, bool wide, inout vec2 c, inout vec2 h, v
  * @param t    The clock of the walls. (in)
  * @param gd   How far they glide. (in)
  * @param edge How deep the shadow in the joints lies. (in)
- * @param rt   The slow turn of a round room. (in)
+ * @param am   How far the look has left the whole photo. (in)
  * @param pan  The slow pan over the photo. (in)
  * @param dep  The photo's depth where the colour is taken. (out)
  *
  * @return
  *   The colour.
  **/
-vec3 grammarLook(ivec4 k, ivec4 kv, vec2 p, float t, float gd, float edge, float rt, vec2 pan, out float dep)
+vec3 grammarLook(ivec4 k, ivec4 kv, vec2 p, float t, float gd, float edge, float am, vec2 pan, out float dep)
 {
-    // the first word: a room whose copies fill the plane, so the sentence goes on for ever
-    vec2 room = vec2(lv(kv.w, 1.0, 0.75, 1.05), lv(kv.w, 2.0, 0.5, 0.75));
-    vec2 z = p;
-    float squeeze = 1.0;
-    if (k.w == 1 || k.w == 2) {
-        float sec = k.w == 1 ? 1.0471976 : 1.5707963;
-        float r = length(p), a = atan(p.y, p.x) + rt;
-        a = abs(mod(a + 0.5 * sec, sec) - 0.5 * sec);
-        z = r * vec2(cos(a), sin(a)) - vec2(0.5 * room.x, 0.0);
-    } else if (k.w == 3) {
-        // rings: the logarithm of the radius and the angle, a whole number of rooms round the middle
-        float r = max(length(p), 0.02);
-        float n = 2.0 * float(1 + lk(kv.w, 3.0, 2));
-        z = vec2((atan(p.y, p.x) + rt) / 6.2831853 * n * 2.0 * room.x, log(r) * n * 2.0 * room.x / 6.2831853 + 0.3 * room.y);
-        squeeze = n * 2.0 * room.x / (6.2831853 * r);
-    } else if (k.w == 4) z = rot2(0.7853982) * p;
-    vec2 q = (mirrorUV(z / (2.0 * room) + 0.5) - 0.5) * 2.0 * room;
+    // the first word: a room whose copies fill the plane, each copy a sentence of its own
+    vec2 room = vec2(lv(kv.y, 21.0, 0.75, 1.05), lv(kv.y, 22.0, 0.5, 0.75));
+    vec3 lt;
+    vec2 z = labRoom(k.w, kv.w, p, lt), nth = floor(z / (2.0 * room) + 0.5);
+    vec2 q = z - 2.0 * room * nth;
+    float squeeze = lt.y;
     vec2 c = vec2(0.0), h = room, h0 = room;
-    float id = 1.0, ed = 1.0, zoom = 0.7, scl = 1.0;
-    vec2 at = q * zoom;                                   // the place in the photo, rewritten along with the parts
+    float id = 1.0 + mod(7.0 * nth.x + 31.0 * nth.y, 211.0), ed = min(room.x - abs(q.x), room.y - abs(q.y)), zoom = 0.7, scl = 1.0;
+    vec2 at = q * zoom + 1.7 * vec2(hash11(id + 0.2), hash11(id + 5.2));   // the place in the photo, rewritten along with the parts
+    mat2 turn = mat2(1.0);                                // how it lies there: turned, mirrored, scaled
     int  deep = kv.y == 0 ? 3 : 2 + lk(kv.y, 11.0, 4);
     bool early = kv.y != 0 && lk(kv.y, 12.0, 2) == 1;
     for (int i = 0; i < 5; ++i) {
@@ -173,10 +164,13 @@ vec3 grammarLook(ivec4 k, ivec4 kv, vec2 p, float t, float gd, float edge, float
         rewrite(rule, odd ? kv.y : kv.x, gl, h0.x > h0.y, c, h, q, id, ed);
         if (rule < 3) { float f = rule == 1 ? 0.34 : 0.5; if (h0.x > h0.y) h0.x *= f; else h0.y *= f; } else h0 *= 0.5;
         float n = partRnd(id, 7.0);
-        vec2 m = c * zoom;                                // a part's own turns happen about its own middle
-        if (k.z == 1) { float f = lv(kv.z, 1.0, 0.6, 0.8); at = (at - m) * f + m; scl *= f; }
-        if (k.z == 2) { if (n < 0.4) at.x = 2.0 * m.x - at.x; else if (n < 0.8) at.y = 2.0 * m.y - at.y; }
-        if (k.z == 3) { vec2 d = at - m; if (n < 0.7) d = n < 0.35 ? vec2(-d.y, d.x) : vec2(d.y, -d.x); at = d + m; }
+        vec2 m = at - turn * (q - c) * zoom;              // a part's own turns happen about its own middle
+        mat2 B = mat2(1.0);
+        if (k.z == 1) { float f = lv(kv.z, 1.0, 0.6, 0.8); B = mat2(f); scl *= f; }
+        if (k.z == 2) { if (n < 0.4) B[0][0] = -1.0; else if (n < 0.8) B[1][1] = -1.0; }
+        if (k.z == 3 && n < 0.7) B = n < 0.35 ? mat2(0.0, 1.0, -1.0, 0.0) : mat2(0.0, -1.0, 1.0, 0.0);
+        at = m + B * (at - m);
+        turn = B * turn;
     }
     vec2 uv = at;
     float n = partRnd(id, 8.0), n2 = partRnd(id, 9.0);
@@ -194,22 +188,22 @@ vec3 grammarLook(ivec4 k, ivec4 kv, vec2 p, float t, float gd, float edge, float
         uv = d * scl * mix(vec2(max(h0.x, h0.y)), h, 0.5) * 1.6 + 1.3 * vec2(n2, fract(7.0 * n2));
         scl *= 2.0;
     }
-    uv += 0.5 + pan;
-    float lod = clamp(log2(max(0.7 * scl * squeeze * 1024.0 / resolution.y, 1.0)), 0.0, 5.0);
+    uv = mix(labWhole(p), uv + 0.5 + pan, am);
+    float lod = am * clamp(log2(max(0.7 * scl * squeeze * 1024.0 / resolution.y, 1.0)), 0.0, 5.0);
     dep = photoDepthLod(uv, max(lod, 1.0));
     // the walls: a soft shadow, and in the last two pixels one colour for both sides, so a gliding wall moves in
     // fractions of a pixel instead of jumping from column to column
     float px = squeeze / resolution.y;
     float shade = smoothstep(0.0, 1.0, clamp(ed / (0.012 + 2.0 * px), 0.0, 1.0));
     float in1 = smoothstep(0.0, 1.0, clamp(ed / (2.2 * px), 0.0, 1.0));
-    vec3 col = imgLod(uv, lod) * mix(1.0, 0.25 + 0.75 * shade, edge) * (0.9 + 0.2 * n2);
-    return mix(0.45 * imgLod(p * 0.35 + 0.5 + pan, 7.0), col, in1);
+    vec3 col = imgLod(uv, lod) * mix(1.0, mix(1.0, 0.25 + 0.75 * shade, edge) * (0.9 + 0.2 * n2), am);
+    return labLit(mix(col, 0.45 * imgLod(p * 0.35 + 0.5 + pan, 7.0), (1.0 - in1) * am), lt, p, am);
 }
 
 void main()
 {
     vec2 p = screenP();
-    labWalk(seedP * 83.0, ivec4(6, 6, 6, 5), 1.0);
+    labActs(seedP * 83.0, ivec4(6, 6, 6, LabRooms), p);
     float sw = clamp(audioSwell, 0.0, 1.0);
     float t = 0.16 * sceneTime + 3.0 * sceneAdvance;
     float gd = mix(0.5, 1.0, clamp(glideP, 0.0, 1.0)) * (0.7 + 0.3 * sw);
@@ -220,11 +214,12 @@ void main()
     for (int i = 0; i < 4; ++i) {
         if (gLabW[i] > 0.002) {
             float d;
-            col += gLabW[i] * grammarLook(gLabK[i], gLabV[i], p, t, gd, edge, 0.02 * sceneTime + 0.4 * audioPhase, pan, d);
+            gLabGo = gLabT[i];
+            col += gLabW[i] * grammarLook(gLabK[i], gLabV[i], p, t, gd, edge, gLabAm[i], pan, d);
             dsum += gLabW[i] * d;
             ws += gLabW[i];
         }
     }
     photoDepthOut(dsum / max(ws, 1e-3));
-    finish(voiceRoles(max(col / max(ws, 1e-3), 0.0) * 1.2, screenP()));
+    finish(voiceRoles(max(col / max(ws, 1e-3), 0.0) * 1.2 * gLabShade, screenP()));
 }

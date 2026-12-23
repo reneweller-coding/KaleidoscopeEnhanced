@@ -3956,7 +3956,7 @@ def assemble(name):
     out += [" */", "", "uniform vec2  resolution;", "uniform float time;", "uniform sampler2D tex0;",
             "uniform sampler2D tex1;", "uniform float interpolation;", "", "uniform float sceneTime;",
             "uniform float sceneAdvance;"]
-    if re.search(r"\blabWalk\s*\(", src):
+    if re.search(r"\blab(Walk|Acts)\s*\(", src):
         audio += [a for a in ("audioSectionId", "audioSectionPrev", "audioSectionAge") if a not in audio]
     if re.search(r"\brhySec\w*\s*\(", src):
         audio += [a for a in ("audioSectionId", "audioSectionPrev", "audioSectionAge") if a not in audio]
@@ -4016,6 +4016,9 @@ def assemble(name):
         out.append(FAMILY_LIB)
     if re.search(r"\blabWalk\s*\(", src):
         out.append(LAB_LIB)
+    if re.search(r"\blabActs\s*\(", src):                  # a lab in acts: the slots' constants, then its own walk
+        cut = LAB_LIB.index("/**  The lab's walk through its vocabulary")
+        out.append(LAB_LIB[:cut] + io.open(os.path.join(SP, "labact_lib.glsl"), encoding="utf-8").read())
     if re.search(r"\bvoiceRoles\s*\(", src):
         out.append(VOICE_LIB)
     if re.search(r"\bfracTrap\s*\(", src):

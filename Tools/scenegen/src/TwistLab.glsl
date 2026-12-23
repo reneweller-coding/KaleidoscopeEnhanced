@@ -8,11 +8,12 @@
  * plain sight; at the same time the oldest one still in force unwinds deep inside the mosaic, so the word is always
  * the same number of moves long, never starts over and never jumps.  The second stage writes the word (two moves in
  * turn, the commutator a b A B that leaves only small islands displaced, three moves, random moves, a word that goes
- * and comes back, moves of one to three steps) and its length (two to nine moves), the third the room it stands in
- * (the open plane, mirrored rooms, a six-fold or a four-fold kaleidoscope, a honeycomb of mirrors -- reflections are
- * rigid too), the fourth how a move is carried out (one at a time, in canon, as a wave from cell to cell, never quite
- * at rest).  The walk changes one stage at a time and
- * cross-fades; a new section changes all four.
+ * and comes back, moves of one to three steps) and its length (two to nine moves), the third how a move is carried
+ * out (one at a time, in canon, as a wave from cell to cell, never quite at rest) and what the shards show (the photo,
+ * the photo lit by each shard's own tilt, or here and there the second photo), the fourth the room the puzzle stands in
+ * (labRoom(): open, near by, a ground, a shaft, balls, drums, cloth, panels, sheets, two kinds of mirrors).  A look is an
+ * act: it breaks out of the whole photo or comes in along an edge, and gives way to the next one the same way
+ * (labActs()).
  *
  * Audio Reactivity (structure, not only light):
  *   audioAdvance    -> the word goes on: the music's own advance makes the next move (integrated)
@@ -164,46 +165,16 @@ vec2 moveBack(int kind, int vi, int letter, int i, float pw, float age, float n,
     return c + rot2(sg * f * ang) * (p - c);
 }
 
-/**  The room the puzzle stands in: the plane folded by mirrors, rigidly.
- *
- * @param kind  The room, 0..4: none, mirrored rectangles, six wedges, four wedges, a honeycomb of mirrors. (in)
- * @param vi    The room's variant 0..99: its size, its turn. (in)
- * @param cell  The size of the puzzle's parts. (in)
- * @param rt    The slow turn of the wedges, in radians. (in)
- * @param p     The place. (in)
- *
- * @return
- *   The place in the room.
- **/
-vec2 roomFold(int kind, int vi, float cell, float rt, vec2 p)
-{
-    if (kind == 0) return p;
-    if (kind == 1) {
-        vec2 room = vec2(lv(vi, 1.0, 0.7, 1.1), lv(vi, 2.0, 0.55, 0.85));
-        return (mirrorUV(p / room + 0.5) - 0.5) * room;
-    }
-    if (kind == 2 || kind == 3) {
-        float sec = kind == 2 ? 1.0471976 : 1.5707963;
-        float r = length(p), a = atan(p.y, p.x) + rt;
-        a = abs(mod(a + 0.5 * sec, sec) - 0.5 * sec);
-        return r * vec2(cos(a), sin(a)) - vec2(lv(vi, 3.0, 0.1, 0.4), 0.05);
-    }
-    float s = lv(vi, 4.0, 0.7, 1.1);
-    vec2 d = p - s * hexCentre(p / s);
-    float a = atan(d.y, d.x);
-    a = abs(mod(a + 0.5235988, 1.0471976) - 0.5235988);
-    return length(d) * vec2(cos(a), sin(a)) - vec2(0.2 * s, 0.05);
-}
-
 /**  One look of the lab: the photo after the last moves of the word.
  *
- * @param k    The classes: x the puzzle, y the word (its variant: the length), z the room, w how a move is carried out. (in)
+ * @param k    The classes: x the puzzle, y the word (its variant: the length), z how a move is carried out and what the
+ *             shards show, w the room. (in)
  * @param kv   The variants of those classes. (in)
  * @param p0   The place. (in)
  * @param t    The word's clock, in moves. (in)
  * @param cell The size of the parts. (in)
  * @param tn   How far a move turns, about 1. (in)
- * @param rt   The slow turn of the room's wedges. (in)
+ * @param am   How far the look has left the whole photo. (in)
  * @param pan  The slow pan of the photo below the puzzle. (in)
  * @param sw   The swell. (in)
  * @param dep  The photo's depth where the colour is taken. (out)
@@ -211,13 +182,16 @@ vec2 roomFold(int kind, int vi, float cell, float rt, vec2 p)
  * @return
  *   The colour.
  **/
-vec3 twistLook(ivec4 k, ivec4 kv, vec2 p0, float t, float cell, float tn, float rt, vec2 pan, float sw, out float dep)
+vec3 twistLook(ivec4 k, ivec4 kv, vec2 p0, float t, float cell, float tn, float am, vec2 pan, float sw, out float dep)
 {
     int   n = kv.y == 0 ? 4 : 2 + lk(kv.y, 1.0, 8);       // the word's length: 2..9 moves in force
     vec4  tm = vec4(0.8, 0.0, 0.0, 0.0);
-    if (k.w == 1) tm = vec4(lv(kv.w, 1.0, 2.0, 2.8), 0.0, 0.0, 0.0);
-    if (k.w == 2) tm = vec4(lv(kv.w, 2.0, 0.9, 1.3), lv(kv.w, 3.0, 1.0, 1.6), 0.0, 0.0);
-    if (k.w == 3) tm = vec4(lv(kv.w, 4.0, 1.4, 2.0), 0.0, lv(kv.w, 5.0, 0.1, 0.3), 1.1 * t);
+    int   way = k.z - 4 * (k.z / 4), show = k.z == 0 ? 0 : k.z - 3 * (k.z / 3);   // how a move is made; plain, facets, two photos
+    if (way == 1) tm = vec4(lv(kv.z, 1.0, 2.0, 2.8), 0.0, 0.0, 0.0);
+    if (way == 2) tm = vec4(lv(kv.z, 2.0, 0.9, 1.3), lv(kv.z, 3.0, 1.0, 1.6), 0.0, 0.0);
+    if (way == 3) tm = vec4(lv(kv.z, 4.0, 1.4, 2.0), 0.0, lv(kv.z, 5.0, 0.1, 0.3), 1.1 * t);
+    vec3  lt;
+    vec2  z = labRoom(k.w, kv.w, p0, lt);
     int   last = int(floor(t));
     float f = t - float(last);
     vec3  col = vec3(0.0);
@@ -225,9 +199,9 @@ vec3 twistLook(ivec4 k, ivec4 kv, vec2 p0, float t, float cell, float tn, float 
     // the shards are photo at its own scale with hard cuts: four places in the pixel, so the cuts are smooth
     for (int s = 0; s < 4; ++s) {
         vec2 o = vec2(s == 0 ? 0.125 : (s == 1 ? -0.125 : (s == 2 ? 0.375 : -0.375)), s == 0 ? 0.375 : (s == 1 ? -0.375 : (s == 2 ? -0.125 : 0.125)));
-        vec2 p = p0 + o / resolution.y;
+        vec2 p = z + o * lt.y / resolution.y;
         float seam = 0.0;
-        p = roomFold(k.z == 0 && k.x == 6 ? 1 : k.z, kv.z, cell, rt, p);   // the two wheels never stand alone in the open plane
+        vec2 at = p;
         for (int j = 0; j < 13; ++j) {
             if (j >= n + 4) break;
             int i = last - j;
@@ -242,17 +216,23 @@ vec3 twistLook(ivec4 k, ivec4 kv, vec2 p0, float t, float cell, float tn, float 
             else { letter = i - 2 * (i / 2); pw = 1.0 + floor(3.0 * moveRnd(i, 5.0)); }
             p = moveBack(k.x, kv.x, letter, i, pw * tn, float(j) + f, float(n), tm, cell, p, seam);
         }
-        vec2 uv = p * 0.5 + 0.5 + pan;
-        col += imgLod(uv, 0.0) * (1.0 - (0.3 + 0.35 * sw) * min(seam, 1.0));
+        vec2 uv = mix(labWhole(p0 + o / resolution.y), p * 0.5 + 0.5 + pan, am);
+        float lod = max(log2(max(lt.y, 1.0)) * am, 0.0);
+        vec3 c = imgLod(uv, lod);
+        // what a shard shows: the photo, the photo in the light of its own tilt, or the second photo where the moves took it far
+        vec2 gone = p - at;
+        if (show == 2) c = mix(c, imgB(uv, lod), am * smoothstep(0.34, 0.5, length(gone)));   // the way itself: it grows as the shard moves, no draw
+        if (show == 1) c *= 1.0 + am * 0.45 * sin(5.0 * gone.x + 1.3) * cos(4.0 * gone.y - 0.4);
+        col += c * (1.0 - (0.3 + 0.35 * sw) * am * min(seam, 1.0));
         if (s == 0) dep = photoDepthLod(uv, 1.0);
     }
-    return 0.25 * col;
+    return labLit(0.25 * col, lt, p0, am);
 }
 
 void main()
 {
     vec2 p = screenP();
-    labWalk(seedP * 83.0, ivec4(8, 6, 5, 4), 1.0);
+    labActs(seedP * 83.0, ivec4(8, 6, 7, LabRooms), p);
     gWord = floor(seedP * 97.0) + 3.0;
     float sw = clamp(audioSwell, 0.0, 1.0);
     float t = 64.0 + 0.1 * sceneTime + 2.2 * sceneAdvance;
@@ -264,11 +244,12 @@ void main()
     for (int i = 0; i < 4; ++i) {
         if (gLabW[i] > 0.002) {
             float d;
-            col += gLabW[i] * twistLook(gLabK[i], gLabV[i], p, t, cell, tn, 0.02 * sceneTime + 0.5 * audioPhase, pan, sw, d);
+            gLabGo = gLabT[i];
+            col += gLabW[i] * twistLook(gLabK[i], gLabV[i], p, t, cell, tn, gLabAm[i], pan, sw, d);
             dsum += gLabW[i] * d;
             ws += gLabW[i];
         }
     }
     photoDepthOut(dsum / max(ws, 1e-3));
-    finish(voiceRoles(max(col / max(ws, 1e-3), 0.0) * 1.12, screenP()));
+    finish(voiceRoles(max(col / max(ws, 1e-3), 0.0) * 1.12 * gLabShade, screenP()));
 }

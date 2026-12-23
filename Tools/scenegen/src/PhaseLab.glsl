@@ -8,8 +8,9 @@
  * (outwards from the middle, round it, along a spiral, to one side, round four eddies, along the photo's own colours,
  * inwards from mirrored cells), the second how the octaves run against each other (together, coarse to fine, the fine
  * ones against the coarse, each in its own golden time, standing waves), the third how loud the octaves are (as they
- * are, the fine ones raised, all equally strong, the middle ones, the coarse ones), the fourth the room.  The walk changes one stage at a time and
- * cross-fades; a new section changes all four.
+ * are, the fine ones raised, all equally strong, the middle ones, the coarse ones), the fourth the room (labRoom(): open, near by, a
+ * ground, a shaft, balls, drums, cloth, panels, sheets, two kinds of mirrors).  A look is an act: it breaks out of the
+ * whole photo or comes in along an edge, and gives way to the next one the same way (labActs()).
  *
  * Audio Reactivity (structure, not only light):
  *   audioSwell      -> how far the phase takes over from the still photo
@@ -102,32 +103,6 @@ vec2 phaseWay(int kind, int vi, vec2 p, vec3 mc, float an, float cu, out float f
     return rot2(a) * p / (0.06 + r);
 }
 
-/**  Where a place on the screen lies in the photo.
- *
- * @param kind  The room, 0..3: the photo itself, six wedges, four wedges, mirrored rectangles. (in)
- * @param vi    The room's variant 0..99. (in)
- * @param p     The place on the screen. (in)
- * @param rt    The slow turn of the wedges. (in)
- *
- * @return
- *   The place in the photo.
- **/
-vec2 placeOf(int kind, int vi, vec2 p, float rt)
-{
-    float sc = lv(vi, 4.0, 0.5, 0.8);
-    if (kind == 1 || kind == 2) {
-        float sec = kind == 1 ? 1.0471976 : 1.5707963;
-        float r = length(p), a = atan(p.y, p.x) + rt;
-        a = abs(mod(a + 0.5 * sec, sec) - 0.5 * sec);
-        p = r * vec2(cos(a), sin(a)) - vec2(lv(vi, 1.0, 0.1, 0.5), 0.1);
-    }
-    if (kind == 3) {
-        vec2 room = vec2(lv(vi, 2.0, 0.6, 1.0), lv(vi, 3.0, 0.5, 0.8));
-        p = (mirrorUV(p / room + 0.5) - 0.5) * room;
-    }
-    return p * sc + 0.5;
-}
-
 /**  One look of the lab.
  *
  * @param k    The classes: x the way of the phase, y the octaves against each other, z their loudness, w the room. (in)
@@ -137,20 +112,21 @@ vec2 placeOf(int kind, int vi, vec2 p, float rt)
  * @param an   The slow turn of the directions. (in)
  * @param cu   How far they bend. (in)
  * @param dp   How strong the flowing octaves are. (in)
- * @param rt   The room's slow turn. (in)
+ * @param am   How far the look has left the whole photo. (in)
  * @param pan  The slow pan over the photo. (in)
  * @param dep  The photo's depth there. (out)
  *
  * @return
  *   The colour.
  **/
-vec3 phaseLook(ivec4 k, ivec4 kv, vec2 p, float ph, float an, float cu, float dp, float rt, vec2 pan, out float dep)
+vec3 phaseLook(ivec4 k, ivec4 kv, vec2 p, float ph, float an, float cu, float dp, float am, vec2 pan, out float dep)
 {
-    vec2 uv = placeOf(k.w, kv.w, p, rt) + pan;
+    vec3 lt;
+    vec2 z = labRoom(k.w, kv.w, p, lt), uv = mix(labWhole(p), z * lv(kv.y, 9.0, 0.5, 0.8) + 0.5 + pan, am);
+    float fine = am * log2(max(0.65 * lt.y * 1024.0 / resolution.y, 1.0));      // the octave that is a pixel wide
     vec3 lo = scaleAt(uv, 6.0);
     float far;
-    vec2 u = phaseWay(k.x, kv.x, p, lo, an, cu, far);
-    float sc = lv(kv.w, 4.0, 0.5, 0.8);
+    vec2 u = phaseWay(k.x, kv.x, z, lo, an, cu, far);
     vec3 col = lo;
     for (int b = 0; b < 5; ++b) {
         float fb = float(b) + 1.0;
@@ -158,7 +134,7 @@ vec3 phaseLook(ivec4 k, ivec4 kv, vec2 p, float ph, float an, float cu, float dp
         vec3 a = scaleAt(uv, fb), c = scaleAt(uv, fb + 1.0);
         vec3 band = a - c;
         // the quarter wave: the octave's slope along the way, over the octave's own wave number
-        vec2 u1 = placeOf(k.w, kv.w, p + e / sc * u, rt) + pan, u0 = placeOf(k.w, kv.w, p - e / sc * u, rt) + pan;
+        vec2 u1 = uv + e * u, u0 = uv - e * u;
         vec3 gr = (scaleAt(u1, fb) - scaleAt(u0, fb)) - (scaleAt(u1, fb + 1.0) - scaleAt(u0, fb + 1.0));
         float w = ph - far;
         if (k.y == 1) w += 1.2 * fb;
@@ -172,33 +148,33 @@ vec3 phaseLook(ivec4 k, ivec4 kv, vec2 p, float ph, float an, float cu, float dp
         if (k.z == 4) g = 0.5 + 0.28 * fb;
         // the light flows, the colours stay the photo's own: turned as well they would show its complement half the time
         float l = luma(band), m = l * cos(w) - 0.9 * luma(gr) * sin(w);
-        col += band - l + dp * g * m;
+        col += (band - l + mix(l, dp * g * m, am)) * smoothstep(fine - 1.2, fine - 0.2, fb);
     }
     dep = photoDepthLod(uv, 1.0);
-    return col;
+    return labLit(col, lt, p, am);
 }
 
 void main()
 {
     vec2 p = screenP();
-    labWalk(seedP * 83.0, ivec4(7, 5, 5, 4), 1.0);
+    labActs(seedP * 83.0, ivec4(7, 5, 5, LabRooms), p);
     float sw = clamp(audioSwell, 0.0, 1.0);
     float ph = 1.1 * sceneTime + 6.0 * sceneAdvance;
     float an = 0.05 * sceneTime + 0.4 * audioPhase + 6.2831853 * seedP;
     float cu = 1.2 * clamp(curlP, 0.0, 1.0);
     float dp = mix(0.85, 1.35, clamp(depthP, 0.0, 1.0)) * (0.8 + 0.4 * sw);
-    float rt = 0.015 * sceneTime + 0.3 * audioPhase;
     vec2 pan = 0.3 * vec2(sin(0.017 * sceneTime + 5.0 * seedP), cos(0.013 * sceneTime + 0.7));
     vec3 col = vec3(0.0);
     float ws = 0.0, dsum = 0.0;
     for (int i = 0; i < 4; ++i) {
         if (gLabW[i] > 0.002) {
             float d;
-            col += gLabW[i] * phaseLook(gLabK[i], gLabV[i], p, ph, an, cu, dp, rt, pan, d);
+            gLabGo = gLabT[i];
+            col += gLabW[i] * phaseLook(gLabK[i], gLabV[i], p, ph, an, cu, dp, gLabAm[i], pan, d);
             dsum += gLabW[i] * d;
             ws += gLabW[i];
         }
     }
     photoDepthOut(dsum / max(ws, 1e-3));
-    finish(voiceRoles(max(col / max(ws, 1e-3), 0.0) * 1.1, screenP()));
+    finish(voiceRoles(max(col / max(ws, 1e-3), 0.0) * 1.1 * gLabShade, screenP()));
 }

@@ -847,8 +847,7 @@ Messung in `docs/engine-internals.md` (16.10.2026).
 
 Alles bisher Beschriebene beruht auf einem Satz: Eine Stufe ist eine Abbildung, die Stufen werden hintereinandergeschaltet,
 und jeder Bildpunkt schaut einmal nach. Diese fünf Labore geben je einen Teil davon auf. Sie zeigen wie alle Kettenlabore
-nur das Foto, haben vier Plätze mit je vier bis acht Klassen und je hundert Varianten, und sie wandern wie die Labore vom
-23.10.
+nur das Foto und haben vier Plätze mit je hundert Varianten.
 
 * **TwistLab** (Zugfolge): Scheiben, Streifen, Ringe oder Platten drehen und schieben sich nacheinander wie bei einem
   Drehpuzzle. Was ein Zug mitnimmt, zerschneidet der nächste. Verbogen wird nie etwas.
@@ -860,4 +859,12 @@ nur das Foto, haben vier Plätze mit je vier bis acht Klassen und je hundert Var
 * **PhaseLab** (gar keine Abbildung): Jeder Punkt bleibt, wo er ist; nur die Phase der Details läuft. Alles fließt, nichts
   bewegt sich.
 
-Wie sie gebaut sind und was verworfen wurde: [engine-internals.md](engine-internals.md), Abschnitt vom 23.12.2026 (105).
+**Räume und Akte.** Anfangs wanderten diese Labore wie die vom 23.10. (ein Platz nach dem anderen blendet um) und endeten
+meist in einem Spiegelraum. Nachgemessen hieß das: bis zu drei Viertel der Standbilder waren Kaleidoskope, und fast immer
+lagen zwei Bilder halb durchsichtig übereinander. Jetzt steht jedes Bild in einem von elf Räumen (offen, nah, Boden, Schacht,
+Kugeln, Trommeln, Tuch, Tafeln, Blätter und nur noch zwei Spiegelräume), und das Labor spielt in Akten: Ein Bild steht für
+sich, dann läuft es zum ganzen Foto zusammen und das nächste bricht daraus hervor, oder das nächste kommt entlang einer
+Kante und steht eine Weile daneben.
+
+Wie sie gebaut sind und was verworfen wurde: [engine-internals.md](engine-internals.md), Abschnitte vom 23.12.2026 (105)
+und (111).

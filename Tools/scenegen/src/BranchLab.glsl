@@ -8,8 +8,9 @@
  * along a cut, close here by themselves.  The first stage picks the family of branches, the second the tree's depth
  * and how its constants wander, the third who speaks for the tree (the leaf nearest to a wandering
  * place, the farthest from it, the nearest to a ring round it, the nearest to a turning line, the nearest one in the
- * light of all of them), the fourth the room below.  The walk changes one stage at a time and cross-fades; a new
- * section changes all four.
+ * light of all of them), the fourth the room below (labRoom(): open, near by, a
+ * ground, a shaft, balls, drums, cloth, panels, sheets, two kinds of mirrors).  A look is an act: it breaks out of the
+ * whole photo or comes in along an edge, and gives way to the next one the same way (labActs()).
  *
  * Audio Reactivity (structure, not only light):
  *   audioSwell      -> how clearly one leaf leads the others: soft passages blend, loud ones cut crisply
@@ -119,21 +120,25 @@ vec2 branchOf(int kind, int vi, int d, int s, vec3 w, float sp, vec2 z, inout fl
  * @param ph   The branches' turn, in radians. (in)
  * @param sp   How far the branches lie apart. (in)
  * @param lead How clearly one leaf leads. (in)
+ * @param am   How far the look has left the whole photo. (in)
  * @param pan  The slow pan over the photo. (in)
  * @param dep  The photo's depth where the leading colours are taken. (out)
  *
  * @return
  *   The colour.
  **/
-vec3 branchLook(ivec4 k, ivec4 kv, vec2 p, float t, float ph, float sp, float lead, vec2 pan, out float dep)
+vec3 branchLook(ivec4 k, ivec4 kv, vec2 p, float t, float ph, float sp, float lead, float am, vec2 pan, out float dep)
 {
     int b = k.x == 1 || k.x == 4 ? 3 : (k.x == 6 ? 4 : (k.x == 7 ? 5 : 2));     // branches of a stage
     int K = k.y == 0 ? 2 : (k.y == 1 ? 3 : (k.y == 2 ? 4 : 5));                // stages
     if (b == 3) K = min(K, 3);
     if (b > 3) K = 2;
-    if (k.x == 0 || k.x == 2) K = min(K, 4);
+    if (k.x == 0) K = min(K, 4);
+    if (k.x == 2) K = min(K, 3);                          // deeper, its scale runs from a blur to a grain within one picture
     // roots draw the plane together stage by stage and would show the photo as a blur: it is laid out finer below them
-    float fine = 0.32 * (k.x == 0 ? pow(1.85, float(K)) : (k.x == 1 ? pow(2.7, float(K)) : (k.x == 2 ? pow(2.1, float(K)) : 1.0)));
+    // (measured over the screen: every family shows about 0.5 to 1.2 photo heights in a screen height)
+    float fine = 0.32 * (k.x == 0 ? pow(1.85, float(K)) : (k.x == 1 ? pow(2.7, float(K)) : (k.x == 2 ? 2.2 * pow(2.15, float(K)) : (k.x == 5 ? 2.3 : 1.0))));
+    ph *= k.w == 3 ? 0.35 : (k.w == 2 ? 0.6 : 1.0);          // down a shaft and over a ground every turn has a long lever
     int M = 1;
     for (int s = 0; s < K; ++s) M *= b;
     vec3 w[5];
@@ -142,10 +147,9 @@ vec3 branchLook(ivec4 k, ivec4 kv, vec2 p, float t, float ph, float sp, float le
         float a = lv(kv.y, 1.0, 0.8, 1.2) * t + 1.7 * fs + lv(kv.y, 2.0, 0.0, 6.0);
         w[s] = vec3(0.55 * cos(a), 0.55 * sin(a * lv(kv.y, 3.0, 0.6, 0.95) + 0.8), ph * (s == 1 || s == 3 ? -1.0 : 1.0) + 0.9 * fs);
     }
-    vec2 z0 = p * lv(kv.w, 1.0, 1.7, 2.6);
-    if (k.w == 1) { float ro = length(z0), a = atan(z0.y, z0.x); a = abs(mod(a + 0.5235988, 1.0471976) - 0.5235988); z0 = ro * vec2(cos(a), sin(a)); }
-    if (k.w == 2) z0 = (mirrorUV(z0 / vec2(2.4, 1.8) + 0.5) - 0.5) * vec2(2.4, 1.8);
-    if (k.w == 3) z0 = rot2(0.5 * ph) * z0;
+    vec3 lt;
+    float wide = lv(kv.y, 9.0, 1.7, 2.6) * (k.w == 1 ? 1.7 : (k.w == 3 ? 0.6 : 1.0));   // a root near by would show a handful of texels, far down a shaft a grain
+    vec2 z0 = labRoom(k.w, kv.w, p, lt) * wide;
     vec3 sum = vec3(0.0), mean = vec3(0.0);
     vec3 avg = imgLod(vec2(0.5), 9.0);
     vec2 home = lv(kv.z, 1.0, 0.3, 0.7) * vec2(cos(0.7 * t + 2.0), sin(0.9 * t));   // the wandering place
@@ -161,8 +165,8 @@ vec3 branchLook(ivec4 k, ivec4 kv, vec2 p, float t, float ph, float sp, float le
             rest /= b;
             z = branchOf(k.x, kv.x, d, s, w[s], sp, z, g);
         }
-        vec2 uv = z * fine + 0.5 + pan;
-        float lod = clamp(log2(max(g * fine * lv(kv.w, 1.0, 1.7, 2.6) * 1024.0 / resolution.y, 1.0)), 0.0, 7.0);
+        vec2 uv = mix(labWhole(p), z * fine + 0.5 + pan, am);
+        float lod = am * clamp(log2(max(g * fine * wide * lt.y * 1024.0 / resolution.y, 1.0)), 0.0, 7.0);
         vec3 c = imgLod(uv, lod);
         float q, h = dot(z - home, z - home) + 0.02;
         if (k.z == 2) { h = length(z - home) - lv(kv.z, 4.0, 0.5, 0.9); h = h * h + 0.004; }
@@ -178,14 +182,14 @@ vec3 branchLook(ivec4 k, ivec4 kv, vec2 p, float t, float ph, float sp, float le
     sum /= max(ws, 1e-30);
     dep = ds / max(ws, 1e-30);
     vec3 choir = avg + (mean / float(M) - avg) * sqrt(float(M)) * lv(kv.z, 3.0, 0.7, 1.0);
-    if (k.z == 4) return sum * clamp(mix(1.0, luma(choir) / max(luma(avg), 0.05), 0.5), 0.55, 1.35);
-    return sum;
+    if (k.z == 4) sum *= mix(1.0, clamp(mix(1.0, luma(choir) / max(luma(avg), 0.05), 0.5), 0.55, 1.35), am);
+    return labLit(sum, lt, p, am);
 }
 
 void main()
 {
     vec2 p = screenP();
-    labWalk(seedP * 83.0, ivec4(8, 4, 5, 4), 1.0);
+    labActs(seedP * 83.0, ivec4(8, 4, 5, LabRooms), p);
     float sw = clamp(audioSwell, 0.0, 1.0);
     float t = 0.04 * sceneTime + 0.6 * sceneAdvance;
     float ph = 0.015 * sceneTime + 0.4 * sceneAdvance + 0.3 * audioPhase;
@@ -197,11 +201,12 @@ void main()
     for (int i = 0; i < 4; ++i) {
         if (gLabW[i] > 0.002) {
             float d;
-            col += gLabW[i] * branchLook(gLabK[i], gLabV[i], p, t, ph, sp, lead, pan, d);
+            gLabGo = gLabT[i];
+            col += gLabW[i] * branchLook(gLabK[i], gLabV[i], p, t, ph, sp, lead, gLabAm[i], pan, d);
             dsum += gLabW[i] * d;
             ws += gLabW[i];
         }
     }
     photoDepthOut(dsum / max(ws, 1e-3));
-    finish(voiceRoles(max(col / max(ws, 1e-3), 0.0) * 1.1, screenP()));
+    finish(voiceRoles(max(col / max(ws, 1e-3), 0.0) * 1.1 * gLabShade, screenP()));
 }
