@@ -82,6 +82,7 @@ public static class BroadSynth {
     [BroadSynth]::Make($wav)
 }
 
+$env:KALEIDO_NO_ACTIVATE = "1" # test runs stay out of sight and take no focus
 function Run-One([string]$name, [string]$args2, [int]$secs) {
     Remove-Item (Join-Path $rel "kaleidoscope.log") -Force -ErrorAction SilentlyContinue
     $p = Start-Process -FilePath (Join-Path $rel "Kaleidoscope.exe") `

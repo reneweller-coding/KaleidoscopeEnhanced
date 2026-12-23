@@ -228,35 +228,77 @@ Scene2D/Chain3DTwistTorus.frag	audioSwell	main: vec3 sc = mix ( surf + rim_c * f
 Scene2D/Chain3DTwistTorus.frag	audioSwell	main: vec3 surf = [tex] * lc * ( 0.3 + 0.75 * diff + 0.45 * lamp ) * ao * drift
 Scene2D/Chain3DTwistTorus.frag	hueP	main: vec3 sc = mix ( surf + rim_c * fres * ( ChainPhotoOnly ? 0.0 : 0.15 + 0.6 * kick ) , rim * 1.3 + [rim_c] * 0.12 * ao , smoothstep ( 0.5 , 1.0 , st ) )
 Scene2D/Chain3DTwistTorus.frag	hueP	main: vec3 surf = [tex] * lc * ( 0.3 + 0.75 * diff + 0.45 * lamp ) * ao * drift
-Scene2D/ChainLab2D.frag	audioBass	depthLookCol: return ph * ( 1.0 - 0.5 * amp + amp * [wv] )
-Scene2D/ChainLab2D.frag	audioBass	freqDepth: col = col * ( 1.0 + 2.0 * [bn] * head ) + 0.8 * bn * head * own
 Scene2D/ChainLab2D.frag	audioBass	main: col += [gc] * edge * kick * 0.55 * ( ( s0 <= 1 ? 1.0 - sf : 0.0 ) + ( s1 <= 1 ? sf : 0.0 ) )
 Scene2D/ChainLab2D.frag	audioBass	main: vec3 col = mix ( [looks] [ s0 ] , looks [ s1 ] , sf )
 Scene2D/ChainLab2D.frag	audioBass	main: vec3 photo = max ( ( ph - m ) * ( ChainPhotoOnly ? 1.0 : 1.35 ) + m , 0.0 ) * ( 0.45 + 1.1 * smoothstep ( 0.05 , 0.7 , [m] ) )
 Scene2D/ChainLab2D.frag	audioBuildUp	voiceRoles: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * bu ) , 0.0 ) * ( 1.0 - 0.3 * [bu] * smoothstep ( 0.2 , 0.75 , r ) )
-Scene2D/ChainLab2D.frag	audioHat	freqDepth: return col * ( 1.0 + [gl] ) + 0.8 * gl * own
 Scene2D/ChainLab2D.frag	audioHat	main: col += [gc] * edge * kick * 0.55 * ( ( s0 <= 1 ? 1.0 - sf : 0.0 ) + ( s1 <= 1 ? sf : 0.0 ) )
 Scene2D/ChainLab2D.frag	audioHat	main: vec3 col = mix ( [looks] [ s0 ] , looks [ s1 ] , sf )
 Scene2D/ChainLab2D.frag	audioHat	main: vec3 photo = max ( ( ph - m ) * ( ChainPhotoOnly ? 1.0 : 1.35 ) + m , 0.0 ) * ( 0.45 + 1.1 * smoothstep ( 0.05 , 0.7 , [m] ) )
-Scene2D/ChainLab2D.frag	audioHigh	freqDepth: return col * ( 1.0 + [gl] ) + 0.8 * gl * own
 Scene2D/ChainLab2D.frag	audioHigh	main: col += [gc] * edge * kick * 0.55 * ( ( s0 <= 1 ? 1.0 - sf : 0.0 ) + ( s1 <= 1 ? sf : 0.0 ) )
 Scene2D/ChainLab2D.frag	audioHigh	main: vec3 col = mix ( [looks] [ s0 ] , looks [ s1 ] , sf )
 Scene2D/ChainLab2D.frag	audioHigh	main: vec3 photo = max ( ( ph - m ) * ( ChainPhotoOnly ? 1.0 : 1.35 ) + m , 0.0 ) * ( 0.45 + 1.1 * smoothstep ( 0.05 , 0.7 , [m] ) )
-Scene2D/ChainLab2D.frag	audioKick	freqDepth: col = col * ( 1.0 + 2.0 * [bn] * head ) + 0.8 * bn * head * own
 Scene2D/ChainLab2D.frag	audioKick	main: col += [gc] * edge * kick * 0.55 * ( ( s0 <= 1 ? 1.0 - sf : 0.0 ) + ( s1 <= 1 ? sf : 0.0 ) )
 Scene2D/ChainLab2D.frag	audioKick	main: vec3 col = mix ( [looks] [ s0 ] , looks [ s1 ] , sf )
 Scene2D/ChainLab2D.frag	audioKick	main: vec3 photo = max ( ( ph - m ) * ( ChainPhotoOnly ? 1.0 : 1.35 ) + m , 0.0 ) * ( 0.45 + 1.1 * smoothstep ( 0.05 , 0.7 , [m] ) )
-Scene2D/ChainLab2D.frag	audioMid	freqDepth: col = col * ( 1.0 + 2.0 * bn * [head] ) + 0.8 * bn * head * own
-Scene2D/ChainLab2D.frag	audioMid	freqDepth: col = max ( l + ( col - l ) * ( 1.0 + fdVar ( vi , 17.0 , 0.5 , 1.1 ) * clamp ( [audioMid] , 0.0 , 1.0 ) * w_m ) , 0.0 )
 Scene2D/ChainLab2D.frag	audioMid	main: col += [gc] * edge * kick * 0.55 * ( ( s0 <= 1 ? 1.0 - sf : 0.0 ) + ( s1 <= 1 ? sf : 0.0 ) )
 Scene2D/ChainLab2D.frag	audioMid	main: vec3 col = mix ( [looks] [ s0 ] , looks [ s1 ] , sf )
 Scene2D/ChainLab2D.frag	audioMid	main: vec3 photo = max ( ( ph - m ) * ( ChainPhotoOnly ? 1.0 : 1.35 ) + m , 0.0 ) * ( 0.45 + 1.1 * smoothstep ( 0.05 , 0.7 , [m] ) )
 Scene2D/ChainLab2D.frag	audioMode	main: col += [gc] * edge * kick * 0.55 * ( ( s0 <= 1 ? 1.0 - sf : 0.0 ) + ( s1 <= 1 ? sf : 0.0 ) )
 Scene2D/ChainLab2D.frag	audioMode	main: vec3 col = mix ( [looks] [ s0 ] , looks [ s1 ] , sf )
-Scene2D/ChainLab2D.frag	audioSwell	depthLookCol: return ph * ( 1.0 - 0.5 * amp + amp * [wv] )
+Scene2D/ChainLab2D.frag	audioSwell	cantorDist: [else] if ( x > 0.6666667 )
 Scene2D/ChainLab2D.frag	audioSwell	main: col += [gc] * edge * kick * 0.55 * ( ( s0 <= 1 ? 1.0 - sf : 0.0 ) + ( s1 <= 1 ? sf : 0.0 ) )
+Scene2D/ChainLab2D.frag	audioSwell	main: float nz = valueNoise2 ( ( gChainM + ( [gChainDx] * fd . x + gChainDy * fd . y ) * fk * 3.0 ) * 70.0 )
 Scene2D/ChainLab2D.frag	audioSwell	main: vec3 col = mix ( [looks] [ s0 ] , looks [ s1 ] , sf )
 Scene2D/ChainLab2D.frag	audioSwell	main: vec3 photo = max ( ( ph - m ) * ( ChainPhotoOnly ? 1.0 : 1.35 ) + m , 0.0 ) * ( 0.45 + 1.1 * smoothstep ( 0.05 , 0.7 , [m] ) )
+Scene2D/ChainLab2D.frag	audioSwell	pcBlocks: float an = atan ( [g] . y , g . x )
+Scene2D/ChainLab2D.frag	audioSwell	pcBlocks: vec2 l = vec2 ( g . x * [e2] . y - g . y * e2 . x , g . y * e1 . x - g . x * e1 . y ) / ( e1 . x * e2 . y - e1 . y * e2 . x )
+Scene2D/ChainLab2D.frag	audioSwell	pcBubbles: vec2 o = c + 0.5 + ( 0.48 - R ) * sin ( 6.2832 * pcK2 ( id , 2.0 ) + 0.16 * T * ( 0.5 + [pcK2] ( id , 3.0 ) ) ) , s = q - o
+Scene2D/ChainLab2D.frag	audioSwell	pcCorridor: gPcD = min ( min ( f , 1.0 - f ) * L * 0.6 , hw - abs ( la ) ) * 0.62 / ( [t] + 0.2 )
+Scene2D/ChainLab2D.frag	audioSwell	pcCrop: return mix ( e , 1.0 - e , at ) + [rot2] ( 2.4 * ( pcH ( id , 37.0 ) - 0.5 ) + 0.10 * sin ( 0.11 * T + 6.2832 * pcK ( id , 31.0 ) ) ) * s * z * a
+Scene2D/ChainLab2D.frag	audioSwell	pcFacets: float in_ = 0.5 - r * cos ( [f] )
+Scene2D/ChainLab2D.frag	audioSwell	pcFacets: float m = six ? 6.0 : 4.0 , st = 6.2831853 / m , an = atan ( [g] . y , g . x ) , k = floor ( an / st + 0.5 ) , f = an - k * st , r = length ( g )
+Scene2D/ChainLab2D.frag	audioSwell	pcFacets: gPcD = min ( in_ , r * sin ( max ( 0.5 * st - abs ( [f] ) , 0.0 ) ) ) / n
+Scene2D/ChainLab2D.frag	audioSwell	pcFrames: float d = [pcMin] ( e ) * s / w
+Scene2D/ChainLab2D.frag	audioSwell	pcFrames: gPcD = abs ( [pcMin] ( A - abs ( q ) ) ) * sc
+Scene2D/ChainLab2D.frag	audioSwell	pcFrames: vec2 A = vec2 ( pcAsp ( ) , 1.0 ) * 0.5 , q = [rot2] ( - a * f ) * p / sc
+Scene2D/ChainLab2D.frag	audioSwell	pcGolden: gPcD = max ( [pcMin] ( min ( q , 1.0 - q ) ) , 0.0 ) / sc
+Scene2D/ChainLab2D.frag	audioSwell	pcGolden: return pcCrop ( vec2 ( lv + tb , 14.0 ) , ( [q] - 0.5 ) * min ( 1.0 / sc , 0.9 ) , min ( 0.71 / sc , 0.6 ) )
+Scene2D/ChainLab2D.frag	audioSwell	pcGolden: vec2 q = vec2 ( 1.1708204 , 0.2763932 ) + [rot2] ( 1.5707963 * f ) * p * sc
+Scene2D/ChainLab2D.frag	audioSwell	pcLattice: gPcD = min ( e . x / length ( vec2 ( [S] [ 0 ] [ 0 ] , S [ 1 ] [ 0 ] ) ) , e . y / length ( vec2 ( S [ 0 ] [ 1 ] , S [ 1 ] [ 1 ] ) ) ) / n
+Scene2D/ChainLab2D.frag	audioSwell	pcMarbles: float a = 6.2832 * pcH ( id , 1.0 ) + 0.14 * T * ( [pcK] ( id , 2.0 ) - 0.5 ) , b = 3.0 * ( pcH ( id , 3.0 ) - 0.5 ) + 0.3 * sin ( 0.08 * T + 6.2832 * pcK ( id , 4.0 ) )
+Scene2D/ChainLab2D.frag	audioSwell	pcMarbles: gPcS = 0.30 + 0.62 * max ( li , 0.0 ) + 0.5 * pow ( max ( li , 0.0 ) , 24.0 ) + 0.16 * [r] * r
+Scene2D/ChainLab2D.frag	audioSwell	pcMarbles: m . xz = [rot2] ( a ) * m . xz
+Scene2D/ChainLab2D.frag	audioSwell	pcMarbles: m . yz = [rot2] ( b ) * m . yz
+Scene2D/ChainLab2D.frag	audioSwell	pcMarbles: return 0.5 + 0.48 * [m] . xy / ( 1.0 + abs ( m . z ) )
+Scene2D/ChainLab2D.frag	audioSwell	pcMarbles: vec3 m = vec3 ( g , sqrt ( max ( 1.0 - [r] * r , 0.0 ) ) )
+Scene2D/ChainLab2D.frag	audioSwell	pcMills: float di = mod ( [c] . x + c . y , 2.0 ) < 1.0 ? 1.0 : - 1.0 , r = length ( g ) , an = atan ( g . y , g . x ) + di * ( 0.07 * T + 1.6 * r * ( 0.4 + pcBr ( )
+Scene2D/ChainLab2D.frag	audioSwell	pcMills: gPcD = min ( e , min ( [f] , 1.0 - f ) * st * r * 0.8 ) / n
+Scene2D/ChainLab2D.frag	audioSwell	pcMills: vec2 l = [rot2] ( k * st - di * 0.07 * T ) * g
+Scene2D/ChainLab2D.frag	audioSwell	pcMondrian: else [hi] . x = x
+Scene2D/ChainLab2D.frag	audioSwell	pcMondrian: else [hi] . y = x
+Scene2D/ChainLab2D.frag	audioSwell	pcMondrian: float tm = t + 0.13 * sin ( 0.08 * T * ( 0.6 + [h] ) + 6.2832 * pcK ( vec2 ( id , 3.0 ) , 9.0 ) )
+Scene2D/ChainLab2D.frag	audioSwell	pcPaper: else [h] . z = w
+Scene2D/ChainLab2D.frag	audioSwell	pcPinwheel: gPcD = min ( f , 1.0 - f ) * st * [r] / sqrt ( 1.0 + sw * sw * r * r )
+Scene2D/ChainLab2D.frag	audioSwell	pcPlanes: gPcD = min ( min ( f . x , 1.0 - f . x ) , min ( f . y , 1.0 - f . y ) * 0.8 ) / n * 0.55 / [t]
+Scene2D/ChainLab2D.frag	audioSwell	pcPlanes: vec2 w = vec2 ( q . x * t / 0.55 + 0.03 * T * ( [up] > 0.5 ? 1.0 : - 0.6 ) , t + 0.09 * T ) * n , c = floor ( w ) , f = w - c
+Scene2D/ChainLab2D.frag	audioSwell	pcPoles: gPcD = pcMin ( 0.5 - abs ( f ) ) * [px]
+Scene2D/ChainLab2D.frag	audioSwell	pcPythagoras: vec2 k = c + vec2 ( i , j ) , l = q - vec2 ( k . x - [b] * k . y , b * k . x + k . y )
+Scene2D/ChainLab2D.frag	audioSwell	pcPythagoras: vec2 q = p * n + 0.02 * pcT ( ) , w = vec2 ( q . x + [b] * q . y , q . y - b * q . x ) / ( 1.0 + b * b ) , c = floor ( w ) , id = c , s = vec2
+Scene2D/ChainLab2D.frag	audioSwell	pcScreen: float t = [f] * z0 / ( f * z0 + ( 1.0 - f ) * z1 ) , z = 1.0 / ( ( 1.0 - f ) / z0 + f / z1 )
+Scene2D/ChainLab2D.frag	audioSwell	pcSheet: return at + [rot2] ( 0.7 * ( pcH ( id , 43.0 ) - 0.5 ) + 0.05 * sin ( 0.07 * T + 6.2832 * pcK ( id , 44.0 ) ) ) * p * z * vec2 ( 1.0 / pcAsp ( ) , 1.0 )
+Scene2D/ChainLab2D.frag	audioSwell	pcSlide: else [q] . y -= g * sh
+Scene2D/ChainLab2D.frag	audioSwell	pcSpiral: [else] gPcD = pcMin ( 0.5 - abs ( f ) ) * px
+Scene2D/ChainLab2D.frag	audioSwell	pcStrips: float sh = 0.6 * br * ( pcH ( vec2 ( k , 1.0 ) , 2.0 ) - 0.5 ) + 0.12 * sin ( T * ( 0.06 + 0.06 * [pcK] ( vec2 ( k , 2.0 ) , 1.0 ) ) + 6.2832 * pcK ( vec2 ( k , 3.0 ) , 1.0 )
+Scene2D/ChainLab2D.frag	audioSwell	pcSunflower: [else] if ( d > d1 + 1e-5 )
+Scene2D/ChainLab2D.frag	audioSwell	pcSunflower: float de = [a0] * f1 - a1 * f0
+Scene2D/ChainLab2D.frag	audioSwell	pcSunflower: float m = floor ( ( [u] . x + float ( i ) ) * f0 + ( u . y + float ( j ) ) * f1 + 0.5 )
+Scene2D/ChainLab2D.frag	audioSwell	pcSunflower: vec2 o = r * vec2 ( cos ( [an] ) , sin ( an ) )
+Scene2D/ChainLab2D.frag	audioSwell	pcSunflower: vec2 u = floor ( vec2 ( [f1] * th - a1 * n , - f0 * th + a0 * n ) / de ) , cc = vec2 ( 0.0 )
+Scene2D/ChainLab2D.frag	audioSwell	pcView: vec2 q = p - s + br * 0.34 * ( pcH2 ( id , 32.0 ) - 0.5 ) + [rot2] ( an ) * s * mix ( 1.0 , mix ( 0.6 , 1.15 , pcH ( id , 34.0 ) ) , br )
+Scene2D/ChainLab2D.frag	audioSwell	pcWeave: float sl = 0.22 * sin ( 0.05 * T * ( 0.5 + [pcK] ( id , 1.0 ) ) + 6.2832 * pcK ( id , 2.0 ) ) + 0.5 * ( pcH ( id , 5.0 ) - 0.5 )
+Scene2D/ChainLab2D.frag	audioSwell	pcWheels: return pcWhole ( p - s + [rot2] ( 0.22 * T * ( pcK ( id , 6.0 ) - 0.5 ) + 5.0 * pcBr ( ) * ( pcH ( id , 7.0 ) - 0.5 ) ) * s )
+Scene2D/ChainLab2D.frag	audioSwell	worldCol: lit = [gPcS] * pieceJoint ( gPcD , g )
 Scene2D/ChainLab2D.frag	hueP	main: col += [gc] * edge * kick * 0.55 * ( ( s0 <= 1 ? 1.0 - sf : 0.0 ) + ( s1 <= 1 ? sf : 0.0 ) )
 Scene2D/ChainLab2D.frag	hueP	main: vec3 col = mix ( [looks] [ s0 ] , looks [ s1 ] , sf )
 Scene2D/ChainLab3D.frag	audioBuildUp	voiceRoles: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * bu ) , 0.0 ) * ( 1.0 - 0.3 * [bu] * smoothstep ( 0.2 , 0.75 , r ) )
@@ -292,7 +334,8 @@ Scene2D/ChainLab3D.frag	hueP	main: vec3 surf = [tex] * lc * ( 0.3 + 0.75 * diff 
 Scene2D/ChainLabTunnel.frag	audioBuildUp	voiceRoles: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * bu ) , 0.0 ) * ( 1.0 - 0.3 * [bu] * smoothstep ( 0.2 , 0.75 , r ) )
 Scene2D/ChainLabTunnel.frag	audioSwell	chainTiltZ: return [k] * dot ( vec2 ( cos ( a ) , sin ( a ) ) , q )
 Scene2D/ChainLabTunnel.frag	audioSwell	main: col = mix ( fog_c , sc , exp ( - t * ( 0.07 + 0.03 * [swell] ) ) )
-Scene2D/ChainLabTunnel.frag	audioSwell	main: float px_z = px_w / max ( abs ( dot ( normalize ( vec3 ( [q] . xy - axisXY ( q . z ) , 0.0 ) ) , rd ) ) , 0.03 )
+Scene2D/ChainLabTunnel.frag	audioSwell	main: float px_z = px_w / max ( abs ( dot ( [n_tube] , rd ) ) , 0.03 )
+Scene2D/ChainLabTunnel.frag	audioSwell	main: if ( d < 0.0015 * [t] * ( 1.0 + 0.2 * t ) )
 Scene2D/ChainLabTunnel.frag	audioSwell	main: vec3 n = normalize ( [e] . xyy * tunnelD ( q + e . xyy , cc ) + e . yyx * tunnelD ( q + e . yyx , cc ) + e . yxy * tunnelD ( q + e . yxy , cc ) + e . xxx * tunnelD ( q + e .
 Scene2D/ChainSlice3D.frag	audioBuildUp	voiceRoles: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * bu ) , 0.0 ) * ( 1.0 - 0.3 * [bu] * smoothstep ( 0.2 , 0.75 , r ) )
 Scene2D/ChainSlice3D.frag	audioKick	main: ao = clamp ( 1.0 - 0.4 * [ao] , 0.2 , 1.0 ) * sliceShade ( d_hit , s_px )

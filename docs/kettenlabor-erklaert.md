@@ -482,6 +482,39 @@ Alles aus den Abschnitten 2–9, voller Umfang: 58 × 23 × 18 × 20 Klassen,
 Untervarianten, 24 Reihenfolgen, 5 Looks (seit 17.10. nur noch der Foto-Look,
 s. u.).
 
+**Stücke, zwei Welten und Akte (seit 23.12.):** Bis dahin war fast jeder Wurf
+ein Kaleidoskop, denn ein einziger Spiegel in der Kette macht das ganze Bild zum
+Spiegelbild. Drei Dinge sind dazugekommen:
+
+* **Stücke** (Stufe P, 46 Klassen, Knopf `pieceP`): Das Foto wird vor der Kette
+  zerlegt, und jedes Stück bekommt eine *eigene* Matrix, also einen eigenen
+  Ausschnitt, eine eigene Drehung und Größe. Vier Gruppen: zerschnitten (18, etwa
+  Collage, Ziegel, Scherben, Puzzle), im Raum ausgelegt (12, etwa Faltwand,
+  Korridor, Walzen, Murmeln), ineinander verschachtelt (9, etwa Rahmen in
+  Rahmen, goldene Quadrate) und ganz gelassen, aber in Bewegung (7, etwa Tuch,
+  Flug, Strudel).
+* **Welten und Akte:** Eine Welt hat eine von sieben Arten: Spiegelkette,
+  Abbildung, Fluss, Schnitt, Raum, Nest, Mosaik. Keine Art kommt wieder, bevor
+  die anderen sechs dran waren. Die Kette ist mal eine, mal vier Abbildungen
+  lang. Gewechselt wird an Musikabschnitten, auf Drops oder an Phrasengrenzen;
+  kehrt ein Abschnitt wieder, kehrt seine Welt zurück.
+* **Zwei Welten in einem Bild:** Die neue Welt kommt durch eine von zehn Masken.
+  Bei knapp der Hälfte der Wechsel bleibt die Maske auf halbem Weg stehen, und
+  beide Welten teilen sich das Bild 20 bis 42 Sekunden lang.
+
+* **Die anderen drei Labore spielen mit:** Im **Tunnel** ist jeder Akt ein
+  Abschnitt mit eigener Röhre (Zahl der Seiten, Ecken, Drehung, Rippen), der vorn
+  aus dem Dunst auftaucht und näher kommt. In den beiden **3D-Laboren** bleibt die
+  Welt stehen und die *Oberfläche* wechselt an jedem Musikabschnitt: erst fügen
+  sich die alten Stücke zusammen, dann kommt die neue Kette, zuletzt zerfällt das
+  Foto auf den Körpern in neue Stücke.
+* **Kein Muster zweimal kurz hintereinander:** Alle Labore merken sich gemeinsam,
+  welche Klassen zuletzt zu sehen waren, und würfeln sie so lange kaum noch.
+
+Der Preset-Editor zeigt die Labore ohne Stücke und Akte: In einem einzigen Shader
+wäre alles zusammen zu groß für die Grafikkarte. `KALEIDO_NO_ACTS` schaltet die
+Akte in der App ab.
+
 **Nur das Foto (seit 17.10.):** Alle Kettenlabore zeigen nur noch die Fotos
 selbst, durch die Kette verwandelt, in ihren eigenen Farben. Abgeschaltet sind
 Relief, Konturlinien, Fluss und leuchtende Kanten im 2D-Labor und in der

@@ -37,8 +37,13 @@
  * runs), orderP (the order of the four stages: one of 24), morphP (the chain walk: none, one stage, or every stage and the
  * look -- driven by the music, always as a cross-fade), styleP (photo / relief / glowing edges / contour lines / flow), speedP (flow
  * speed), detailP (texture sharpness), paletteP (photo colours / colour field), hueP.
+ * pieceP (23.12.2026): the photo taken apart before the chain, 0 = whole -- 46 ways to cut it up, lay it out in space,
+ * nest it in itself or bend it, every piece under a matrix of its own and none of them a mirror.  The app shows the lab in
+ * acts (EffectShader::stepActs()): worlds of seven kinds (a mirror chain, a map, a flow, cut pieces, pieces in space,
+ * nested pieces, a mosaic of chains) follow each other at the music's sections, no kind returning before the others were
+ * shown, and at times two worlds stand in one picture, parted by a soft mask.
  * chainPhotoOnly (chain_classes.PHOTO_ONLY, set since 17.10.2026): only the photo -- styleP and paletteP have no effect.
-//@params chainAP chainBP chainCP chainDP orderP morphP styleP speedP detailP paletteP
+//@params chainAP chainBP chainCP chainDP pieceP orderP morphP styleP speedP detailP paletteP
 //@audio audioSpread audioKick audioMode audioSwell audioBass audioMid audioHigh audioHat
 //@depth
 //@body
@@ -409,6 +414,7 @@ vec2 stageD(vec2 uv)
 int permCode(int i) { if (i == 0) return 228; if (i == 1) return 180; if (i == 2) return 216; if (i == 3) return 120; if (i == 4) return 156; if (i == 5) return 108; if (i == 6) return 225; if (i == 7) return 177; if (i == 8) return 201; if (i == 9) return 57; if (i == 10) return 141; if (i == 11) return 45; if (i == 12) return 210; if (i == 13) return 114; if (i == 14) return 198; if (i == 15) return 54; if (i == 16) return 78; if (i == 17) return 30; if (i == 18) return 147; if (i == 19) return 99; if (i == 20) return 135; if (i == 21) return 39; if (i == 22) return 75; return 27; }   // base-4 digits: the stage at each position
 uniform vec3 walkO;
 vec2 applyStage(int k, vec2 uv) { return k == 0 ? stageA(uv) : k == 1 ? stageB(uv) : k == 2 ? stageC(uv) : stageD(uv); }
+float gPiece = 0.0;       // 1: the picture is made of pieces
 vec2 runOrder(vec2 uv, int code)
 {
     for (int pos = 0; pos < 4; ++pos) {
@@ -433,8 +439,9 @@ vec2 runChain(vec2 uv)
     }
     // Never an empty chain: as the stages together approach 'none' -- or only
     // weak classes that leave the photo nearly bare (gIdW) -- a calm six-fold
-    // mirror lattice fades in (a lattice, not a kaleidoscope: no centre) -- the bare photo is never shown.
-    if (gIdW > 0.0) a = morphMix(a, tHex(tRot(mirrorUV(a), gCw, 0.5 * gRot), 2.5), gIdW);   // a flat six-fold lattice: no centre
+    // mirror lattice fades in (a lattice, not a kaleidoscope: no centre) -- the bare photo is never shown.  Pieces are
+    // a picture of their own and need none.
+    if (gIdW > 0.0 && gPiece < 0.5) a = morphMix(a, tHex(tRot(mirrorUV(a), gCw, 0.5 * gRot), 2.5), gIdW);   // a flat six-fold lattice: no centre
     return a;
 }
 // The time tilt (tiltP): the chain's own time t0 + a x + b y across the
@@ -465,12 +472,32 @@ vec3 chainAfterglow(vec3 col)
     vec3 prev = texture(texPrevFrame, gl_FragCoord.xy / resolution).rgb;
     return max(col, prev * (0.78 * smoothstep(0.15, 1.0, glowP)));
 }
+// ---- stage P (23.12.2026): the photo taken apart before the chain ----
+//@pieces
+uniform vec3 walkPiece;   // the app's walk of stage P: the class shown (it changes with the world, never by a fade)
+// Where the chain starts at p: the screen itself, or the photo coordinate of the piece that lies there.  The app draws
+// the pieces in passes of their own (Engine/ChainPass/P1.frag ...).  In this one shader all stages together would be
+// 76000 instructions, and the driver takes 65536: the preset editor shows the lab without its pieces.
+vec2 pieceStart(vec2 p)
+{
+    gPiece = 0.0;
+#ifdef CHAIN_PIECES
+    float x = walkHost > 0.5 && walkAll() ? walkPiece.x : pieceP;
+    int k = pickStage(x, 47);
+    if (k > 0) {
+        gPiece = 1.0; gPcD = 9.0; gPcS = 1.0; gPcB = 0.0;
+        return mirrorUV(stagePk(p, k, subVar(x, 47)));
+    }
+#endif
+    return p * 0.5 + 0.5;
+}
 vec2 chain(vec2 p)
 {
+    vec2 q = pieceStart(p);
     float tz = chainTiltZ(p);
     float t0 = gT, r0 = gRot;
     gT += tz; gRot += 0.5 * tz;
-    vec2 c = runChain(p * 0.5 + 0.5);
+    vec2 c = runChain(q);
     gT = t0; gRot = r0;
     return c;
 }
@@ -556,6 +583,27 @@ vec3 depthLookCol(int look, int vi, vec2 p, vec2 c, vec3 ph, float lod, inout fl
     return mix(r.rgb, s.rgb, m);
 }
 
+// What the lab shows at p: the photo where the chain ends, pd its depth and lit the light on the pieces (1 without any).
+// The app's last pass has its own version, which sets two worlds against each other (Tools/scenegen/act_lib.glsl).
+vec3 worldCol(vec2 p, float bias, out vec2 grad, out float pd, out float lit)
+{
+    vec3 ph = imgChain(p, bias, grad);
+    // The photo's depth where the chain ends, at the colour's mip level (imgChain's footprint): the depth effects, the
+    // parallax and the stereo read it (26.11.2026); the colour does not change.
+    float dLod = clamp(log2(max(max(length(gChainDx), length(gChainDy)) * 1024.0, 1.0)) + bias, 0.0, 9.0);
+    pd = photoDepthLod(gChainM, dLod);
+    if (depthLook > 0.5)   // a depth look (plan T4, M2, M3); without one the colour stays bit for bit
+        ph = depthLookCol(int(depthLook + 0.5), int(depthVar + 0.5), p, gChainM, ph, dLod, pd);
+    lit = 1.0;
+    vec2 g = resolution.y * vec2(dFdx(gPcD), dFdy(gPcD));
+    if (gPiece > 0.5) {
+        lit = gPcS * pieceJoint(gPcD, g);
+        ph = mix(ph, imgB(gChainM, dLod), gPcB);
+        pd *= 1.0 - gPcB;
+    }
+    return ph;
+}
+
 void main()
 {
     vec2 p = screenP();
@@ -569,13 +617,8 @@ void main()
     gCw = vec2(0.5) + 0.15 * vec2(sin(0.017 * sceneTime), cos(0.013 * sceneTime));
     gCt = vec2(0.5) + vec2(0.22 * sin(0.023 * sceneTime + 0.3 * sin(0.011 * sceneTime)), 0.16 * cos(0.019 * sceneTime));
     vec2 grad;
-    vec3 ph = imgChain(p, 1.0 - 1.2 * clamp(detailP, 0.0, 1.0), grad);
-    // The photo's depth where the chain ends, at the colour's mip level (imgChain's footprint): the depth effects, the
-    // parallax and the stereo read it (26.11.2026); the colour does not change.
-    float dLod = clamp(log2(max(max(length(gChainDx), length(gChainDy)) * 1024.0, 1.0)) + 1.0 - 1.2 * clamp(detailP, 0.0, 1.0), 0.0, 9.0);
-    float pd = photoDepthLod(gChainM, dLod);
-    if (depthLook > 0.5)   // a depth look (plan T4, M2, M3); without one the colour stays bit for bit
-        ph = depthLookCol(int(depthLook + 0.5), int(depthVar + 0.5), p, gChainM, ph, dLod, pd);
+    float pd, lit;
+    vec3 ph = worldCol(p, 1.0 - 1.2 * clamp(detailP, 0.0, 1.0), grad, pd, lit);
     photoDepthOut(pd);
     float m = luma(ph);
     // Colour field: follows the chain's own (mirrored, hence seamless) coordinates
@@ -595,6 +638,7 @@ void main()
     // relief looks measured a luma contrast of 0.04 .. 0.08 against the catalogue's 0.12 (17.10.2026).
     // With chainPhotoOnly the photo keeps its own colours (17.10.2026); only its tones are spread.
     vec3 photo = max((ph - m) * (chainPhotoOnly ? 1.0 : 1.35) + m, 0.0) * (0.45 + 1.1 * smoothstep(0.05, 0.7, m));
+    photo *= lit;                                             // the joints and the light on the pieces
     if (!chainPhotoOnly) photo = mix(photo, field, 0.15 + 0.45 * clamp(paletteP, 0.0, 1.0));
     // Relief: the chain's photo lit from a slowly circling light.
     float la = 0.1 * sceneTime;

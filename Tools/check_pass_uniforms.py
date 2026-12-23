@@ -43,7 +43,7 @@ def main():
         bad += 1
     for fn in ("runChainPasses", "runChain3D"):
         a = cpp.index("void EffectShader::%s(" % fn)
-        a = cpp.index("auto pass = [&]", a)
+        a += re.search(r"auto\s+pass = \[&\]", cpp[a:]).start()     # the formatter lines the names up
         b = cpp.index("glDrawArrays", a)
         body = cpp[a:b]
         for u in sorted(declared & set(member)):

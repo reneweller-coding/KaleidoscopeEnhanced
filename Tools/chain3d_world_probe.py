@@ -24,6 +24,22 @@ command-line render shows no window on the screen and takes no focus).  Position
 (the shader's pickStage), as the app's classPos().
 
     python Tools/chain3d_world_probe.py          (after changing ChainLab3D's world, camera or march)
+
+The slice lab (ChainSlice3D) shows a cut through the same worlds, and what makes a cut poor is something else: a world
+whose space is stretched along one direction (the hyperbolic half-space, the double helix, the log-cylindrical Droste)
+draws the photo out into parallel stripes, whatever the chain does with it.  Its probe (23.12.2026) lays twelve planes
+(the gazes, along the flight, each through another variant of the classes) with 16 points each through every world, takes the photo point's slope along the
+picture's two directions (a pixel of a 540-line picture apart) and counts
+
+  stripe  share of points where the photo is stretched more than 3.5 times as far one way as the other
+          (over the worse half of the planes: some variants of a class twist more than others)
+  fine    share of points where more than about 25 photos lie across the picture -- grain
+  flat    share of points where less than a quarter of the photo does -- one tone
+
+slice poorness = max(1.6 * stripe, 0.8 * fine, flat), against the same line 0.4: the striped stretches looked at by eye
+had stripe 0.40 .. 0.93, the good ones 0.01 .. 0.15.  Four spaces of the twenty hold nearly all the poor worlds.
+
+    python Tools/chain3d_world_probe.py slice    (after changing ChainSlice3D's world or view -> Engine/chain3d_slices.tsv)
 """
 import io
 import os
@@ -35,6 +51,7 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "Engine", "chain3d_worlds.tsv")
+OUT_SLICE = os.path.join(ROOT, "Engine", "chain3d_slices.tsv")
 NS, NC, NB = 20, 22, 22
 POOR = 0.4
 
@@ -105,10 +122,68 @@ void main()
 """
 
 
-def main():
-    lab = io.open(os.path.join(ROOT, "Scene2D", "ChainLab3D.frag"), encoding="utf-8").read()
+SLICE_PROBE = r"""
+void main()
+{
+    ivec2 ip = ivec2(gl_FragCoord.xy);
+    int ci = ip.x, si = ip.y / 22, bi = ip.y - si * 22;
+    if (ci >= 22 || si >= 20) { fragColor = vec4(0.0, 0.0, 0.0, 1.0); return; }
+    float xc = (float(ci) + 0.5) / 22.0;
+    gRot = 0.3; gSpread = 0.4; gMw = 0.0; gWorldK = 2.0; gPathAmp = 0.5; gThin = 0.25;   // as the lab's main sets them
+    float sView = 2.0 * sliceZoom(ordco(pickStage(xc, 22))), sDz = 0.4 * sView, h = sView / 540.0;
+    int n = 0, fine = 0, flatN = 0, striped[12];
+    for (int c = 0; c < 12; ++c) {
+        float tm = 11.0 + 47.0 * float(c);
+        gT = 0.3 * tm;
+        striped[c] = 0;
+        // every plane another variant of the classes: how strongly a space twists is a variant's
+        float xs = (float(si) + fract(0.04 + 0.0833 * float(c))) / 20.0;
+        xc = (float(ci) + fract(0.21 + 0.4167 * float(c))) / 22.0;
+        float xb = (float(bi) + fract(0.37 + 0.5833 * float(c))) / 22.0;
+        vec3 sN, sX, sY;
+        vec3 N = normalize(sliceAxis(float(c), tm)); vec3 x0 = normalize(cross(vec3(0.31, 0.83, 0.47), N)), y0 = cross(N, x0);
+        float a = 0.015 * tm; sX = cos(a) * x0 + sin(a) * y0; sY = cos(a) * y0 - sin(a) * x0; sN = N;
+        vec3 sc0 = vec3(0.0, 0.0, 0.25 * camFlight(gT));
+        gCam = sc0 - vec3(0.0, 0.0, 6.0);
+        for (int k = 0; k < 16; ++k) {
+            vec2 r = hash22(vec2(float(k) * 1.37 + float(c) * 7.1, float(k) * 0.71 + 3.3));
+            vec2 p = vec2((r.x - 0.5) * 1.7, r.y - 0.5);
+            vec3 q = vec3(0.0); vec3 g0 = vec3(0.0);
+            for (int i = 0; i < 4; ++i) {
+                vec3 rd = normalize(sN + (sX * p.x + sY * p.y) * 0.25);
+                q = sc0 + (sX * p.x + sY * p.y) * sView - rd + rd * (1.0 + sDz * float(i));
+                gDR = 1.0;
+                float d = fieldK(q * gWorldK, xs, xc, xb, 0); g0 = gP;
+                if (d < 0.0) break;
+            }
+            fieldK((q + sX * h) * gWorldK, xs, xc, xb, 0); vec3 ju = (gP - g0) / h;
+            fieldK((q + sY * h) * gWorldK, xs, xc, xb, 0); vec3 jv = (gP - g0) / h;
+            float A = dot(ju, ju), B = dot(jv, jv), C = dot(ju, jv), m = 0.5 * (A + B), w = sqrt(0.25 * (A - B) * (A - B) + C * C);
+            float s1 = sqrt(m + w), s2 = sqrt(max(m - w, 0.0));
+            ++n;
+            if (s1 * sView < 0.6) ++flatN;                 // less than a quarter of the photo over the whole picture
+            else if (s1 > 3.5 * s2) ++striped[c];
+            if (s1 * sView > 60.0) ++fine;
+        }
+    }
+    // the worse half of the planes: a class whose strong variants stripe is striped half of the time it is rolled
+    int stripe = 0;
+    for (int k = 0; k < 6; ++k) {
+        int w = 0;
+        for (int c = 1; c < 12; ++c) if (striped[c] > striped[w]) w = c;
+        stripe += striped[w];
+        striped[w] = -1;
+    }
+    fragColor = vec4(float(stripe) / (0.5 * float(n)), float(fine) / float(n), float(flatN) / float(n), 1.0);
+}
+"""
+
+
+def render(lab, probe):
+    """One PresetEditor frame of the lab with the probe's main: an array [row from the bottom][column][3], 0..1."""
+    src = io.open(os.path.join(ROOT, "Scene2D", lab + ".frag"), encoding="utf-8").read()
     frag = os.path.join(ROOT, "_world_probe.frag")
-    io.open(frag, "w", encoding="utf-8", newline="\n").write(lab[:lab.rindex("void main()")] + PROBE)
+    io.open(frag, "w", encoding="utf-8", newline="\n").write(src[:src.rindex("void main()")] + probe)
     png = os.path.join(ROOT, "_world_probe.png")
     try:
         r = subprocess.run([os.path.join(ROOT, "PresetEditor", "build", "Release", "PresetEditor.exe"), "--render",
@@ -116,26 +191,44 @@ def main():
                            cwd=os.path.join(ROOT, "Release"), capture_output=True, text=True, timeout=600)
         if "OK" not in r.stdout + r.stderr:
             sys.exit("probe shader failed:\n" + r.stdout[-2000:] + r.stderr[-2000:])
-        im = np.asarray(Image.open(png).convert("RGB")).astype(float)[::-1] / 255.0   # gl_FragCoord.y from the bottom
+        return np.asarray(Image.open(png).convert("RGB")).astype(float)[::-1] / 255.0   # gl_FragCoord.y from the bottom
     finally:
         for f in (frag, png):
             if os.path.exists(f):
                 os.remove(f)
+
+
+def write(out, im, head, poorness):
+    """Every world's row (positions, poorness, the three measures) under the header."""
     rows, poor = [], 0
     for si in range(NS):
         for ci in range(NC):
             for bi in range(NB):
-                miss, bump, dark = im[si * NB + bi, ci]
-                p = max(miss, bump, dark - 0.25)
+                m = im[si * NB + bi, ci]
+                p = poorness(*m)
                 poor += p > POOR
-                rows.append("%d\t%d\t%d\t%.3f\t%.3f\t%.3f\t%.3f" % (si, ci, bi, p, miss, bump, dark))
-    head = ["# The 3D chain lab's worlds as its camera sees them (Tools/chain3d_world_probe.py; read by EffectShader).",
-            "# space core body (positions in the energy order), poorness = max(miss, bump, dark - 0.25) (poor above %.2f),"
-            % POOR,
-            "# miss (share of rays into the haze), bump (share of neighbour pixels whose surface turns more than 37",
-            "# degrees), dark (the largest miss share of one camera position)."]
-    io.open(OUT, "w", encoding="utf-8", newline="\n").write("\n".join(head + rows) + "\n")
-    print("%d worlds, %d poor (%.0f %%) -> %s" % (len(rows), poor, 100.0 * poor / len(rows), OUT))
+                rows.append("%d\t%d\t%d\t%.3f\t%.3f\t%.3f\t%.3f" % (si, ci, bi, p, m[0], m[1], m[2]))
+    io.open(out, "w", encoding="utf-8", newline="\n").write("\n".join(head + rows) + "\n")
+    print("%d worlds, %d poor (%.0f %%) -> %s" % (len(rows), poor, 100.0 * poor / len(rows), out))
+
+
+def main():
+    if sys.argv[1:] == ["slice"]:
+        write(OUT_SLICE, render("ChainSlice3D", SLICE_PROBE),
+              ["# The slice lab's worlds as its cut shows them (Tools/chain3d_world_probe.py slice; read by EffectShader).",
+               "# space core body (positions in the energy order), poorness = max(1.6 stripe, 0.8 fine, flat) (poor above"
+               " %.2f)," % POOR,
+               "# stripe (share of the cut where the photo is stretched 3.5 times as far one way as the other), fine",
+               "# (share with more than 25 photos across the picture), flat (share with less than a quarter of one)."],
+              lambda stripe, fine, flat: max(1.6 * stripe, 0.8 * fine, flat))
+        return
+    write(OUT, render("ChainLab3D", PROBE),
+          ["# The 3D chain lab's worlds as its camera sees them (Tools/chain3d_world_probe.py; read by EffectShader).",
+           "# space core body (positions in the energy order), poorness = max(miss, bump, dark - 0.25) (poor above %.2f),"
+           % POOR,
+           "# miss (share of rays into the haze), bump (share of neighbour pixels whose surface turns more than 37",
+           "# degrees), dark (the largest miss share of one camera position)."],
+          lambda miss, bump, dark: max(miss, bump, dark - 0.25))
 
 
 if __name__ == "__main__":

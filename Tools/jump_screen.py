@@ -235,7 +235,8 @@ def lab_runs(scenes, work):
                             break
                     vals["chain%sP" % s] = v
                 vals["morphP"] = 0.0
-                frozen = "".join("const float %s = %.5f;\n" % (k, v) for k, v in vals.items() if k != "morphP")
+                vals["pieceP"] = 0.0           # the pieces of the 2D lab have their own check (Tools/chain_sweep.py)
+                frozen = "".join("const float %s = %.5f;\n" % (k, v) for k, v in vals.items() if k not in ("morphP", "pieceP"))
                 runs.append((src.rstrip("\n") + "\n" + frozen, "", vals))
         for i, (text, pins, vals) in enumerate(runs):
             tag = "%s_%03d" % (nm, i)

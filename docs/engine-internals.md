@@ -3808,6 +3808,11 @@ window jumped in front of the user's work and took the focus once per scene.
 `KALEIDO_NO_ACTIVATE=1` shows it with `WA_ShowWithoutActivating` and lowers it
 to the bottom of the stack.  Verified: with the flag, the foreground window
 never changes during a render, and the catalogue PNGs are identical.
+Since 23.12.2026 it is cloaked as well (`cloakWindow()`, `DWMWA_CLOAK`) and has
+no taskbar button: it used to flash up for a moment before it went down.  Nobody
+sees the window any more, and Windows still composes it, so the snapshots that
+read the window's own frame keep working.  The editor's checks (`--cfxcheck`,
+`--transcheck`, `--transprofile`) lie off the screen like its `--render`.
 
 **3. Everything ran at full priority.**  Renders now run at `BelowNormal`, and
 ffmpeg gets `-threads 4` instead of all 24 cores.  Builds are started at
@@ -16678,3 +16683,114 @@ to the limit.  GPU time 0.49 ms (MinerCabin) to 1.01 ms (SleeperHold) at 1920x10
   folder it would have called v4 installed.
 * A craft of the shipyard keeps the pack its own name says; a mining boat shown in a station scene used to land with the
   stations.
+
+## 23.12.2026 (105): the 2D chain lab in acts -- pieces, two worlds in one picture, and no kind twice before all were shown
+
+Rene: the 2D lab shows almost only bent kaleidoscopes, and that does not carry a lab's long stay.  Counted, it was so:
+32 of the 33 classes of stage B are mirrors, a chain of four stages nearly always holds one, and a mirror anywhere in
+the chain makes the whole picture a mirror picture.  Every roll was another kaleidoscope.
+
+**Pieces instead of mirrors** (stage P, `Tools/scenegen/piece_lib.glsl`, `chain_classes.PIECES`).  A mirror gives every
+cell the same picture turned over.  A piece has a matrix of its own: its own place in the photo, its own turn and size.
+46 classes in four groups:
+* 18 cut the photo up: collage, strips, patchwork, bricks, wheels, shards, weave, bubbles, jigsaw, Mondrian, shingles ...
+* 12 lay it out in space: sheets, a folding screen, blocks, a corridor, planes, drums, marbles, flaps, a fan, boxes ...
+* 9 nest it: copies, lattice, spiral, frames in frames, pinwheel, mills, Pythagorean tiles, poles, golden squares
+* 7 leave it whole and move it: flight, brush, cloth, map, squeeze, sway, eddies
+
+Each hands the chain a photo coordinate and the last pass three more values: the distance to the nearest joint, the
+light on the piece, and how much of the second photo it shows (`gPcD`, `gPcS`, `gPcB`, a second render target).
+
+**Worlds and acts** (`EffectShader::buildWorld()`, `beginAct()`, `stepActs()`).  A world is one of seven kinds: a mirror
+chain, a map, a flow, a cut, a space, a nest, a mosaic.  The kinds come out of a shuffled bag, so none returns before the
+other six were shown, and the bag outlives the scene.  The chain is one to four maps long, not always four.  The next
+world comes in at a section of the music, on a drop, at a phrase boundary once the world has stood 45 to 85 seconds --
+through one of ten masks (`Tools/scenegen/act_lib.glsl`).  In 45 % of the changes the mask stops half way and two worlds
+share the picture for 20 to 42 seconds.  A section that returns brings its world back.
+
+**It runs only where it can.**  Acts need the chain run as passes and `pieceP` in the entry; `KALEIDO_NO_ACTS` turns them
+off.  The lab's own shader, which the preset editor uses, holds no pieces: with them it had 76344 instructions and the
+driver takes 65536 ("too many instructions", a black picture).  Without them it has about 57000.
+`Tools/chain_regress.py` found that, as nothing else ever starts that shader.
+
+**What jumped, and why.**
+* *A pole in a picture.*  Where a map runs to infinity, neighbouring pixels read unrelated places of the photo, and other
+  ones in the next frame.  `passInput()` replaces a coordinate that leaps more than 0.3 to 0.8 photo widths a pixel by
+  two points in turn, whose average is the photo's mean colour.  A constant point instead was a flat bright disc.
+* *Fast and strongly magnified.*  A spot that races over the photo blinks however well each frame is filtered.  The last
+  pass knows the coordinate of the frame before (a quarter of the grid) and reads the photo as coarse as it moves.
+* *One wrong frame at each change of the second photo, and at each first use of a size.*  `runChainPasses()` made its
+  textures on whatever texture unit was active, and that was a photo's: the photo was unbound for one frame.  It takes a
+  unit of its own first now.
+* *A loop that does not close.*  Golden squares turned the picture by 180 degrees every 39.5 seconds: the squares wind
+  the other way than its turn did.  Frames in frames forgot the joint of the frame that had just left the picture.
+  Neither shows in eight seconds; `chain_sweep.py` takes the seconds per class for that.
+* *A number that grows.*  The hyperbolic band travelled on for ever and ran out of float digits after some minutes.  It
+  goes to and fro now.
+* *A birth.*  The sunflower's newest seed was there at once at its full weight.
+
+**Tools.**  `Tools/chain_sweep.py OUTDIR [STAGES] [PRESET] [SECONDS]` runs every class of a stage alone through the app
+(`KALEIDO_ACT_SWEEP=P45`) and lists the picture's jumps by class, with a sheet of pictures.
+`jump_screen.py --labs` pins `pieceP` to 0 in its pinned runs: the pieces have this check of their own.
+
+## 23.12.2026 (106): the other three chain labs in acts -- tunnel sections, and bodies that wear the photo in pieces
+
+The tunnel and the two 3D labs took over what (105) built for the flat one, each in the way its picture allows.
+
+**The tunnel in sections** (`Tools/scenegen/tube_lib.glsl`, `tubeA`/`tubeB`).  An act is a stretch of tunnel: a world on the
+wall and a tube of its own (how many sides, how sharp the corners, how it turns, how deep its ribs).  The next one comes
+out of the haze ahead and travels toward the camera, so the change is a place and not a crossfade.
+* *The ring closes.*  Pieces laid round a tube met themselves along the floor in a black line.  They overlap there by
+  `RingLap` now, and the piece that reaches further lies on top (`ringUV()`); pictures without joints crossfade.
+* *Framed pictures.*  Stepped corners, Mondrian and golden squares end at a frame, and a wall is longer than one: beyond
+  it lay black.  `FRAMED` in `make_chainpass.py` mirrors them at their frame.
+
+**A surface for the 3D labs** (`EffectShader::nextSkin()`, `stepSkin()`).  Two worlds of bodies in one picture would be
+two marches, so here the world stays and its *surface* plays in acts.  A new one is a world of the flat lab
+(`buildWorld()`), and the walk goes there stage by stage: the old pieces join, the new maps come in, the old ones leave,
+and last the surface breaks into the new pieces -- it is never bare on the way.  It comes at every section of the music,
+and after 75 seconds without one; the structure stage that stood longest walks at a section too.  The pieces are baked for
+each projection plane (`m_piTex`, `texSkin0` .. `texSkin2`), `skinLight()` puts their joints and their light on the body.
+
+**No class twice before others were shown.**  `noteClass()` keeps when each class was last on screen, by name and for all
+labs together; `classRepeats()` gives the last nine (at most half of the stage) a fiftieth of their weight.
+
+**Labs with acts always play.**  `morphP` below 0.15, about one start in seven, used to mean a lab that stood still for
+its whole stay.
+
+**The slice lab's stripes.**  Long stretches of the cut were nothing but parallel stripes, whatever the chain did.  Two
+causes: the photo was projected along the *body's* normal, which lies in the cut as often as not -- it is projected along
+the cut's own normal in the folded space now (`cutNormal()`) -- and some spaces are stretched along one direction
+themselves: the hyperbolic half-space, the double helix, the log-cylindrical Droste.  `Tools/chain3d_world_probe.py slice`
+measures all 9680 worlds of the cut (`Engine/chain3d_slices.tsv`: stripes, grain, flat), 19 % are poor (its first version
+took the middle variant of each class and missed the strongly twisted helices: twelve variants now, the worse half
+counts), and `worldPoorness()` keeps the lab off them as it does for the 3D lab.  The view is also a third closer.
+
+**What jumped.**
+* *The wrong frame at a change of acts.*  Where an act ended and the next began in one frame, the last pass compared this
+  frame's coordinates with those of another world and read the photo at its coarsest.  `ChainWalk::actN` tells them apart.
+* *A walk that stayed within its class.*  Two variants of one space have the same class and different knob values.  The
+  geometry pass was specialised for "nothing fades" and showed the new world in one frame, at the end of a fade of nine
+  seconds.  `SPEC_VARIANT` compiles the fade in.
+* *The start seen through a mirror.*  Every pass mirrors the coordinate it takes over into the photo, but the first one
+  reads the start itself, which reaches beyond it.  As soon as pieces or another stage faded in before that first stage,
+  it read the start mirrored: another picture beyond the photo's edge, in the first or last frame of a fade.  A start
+  that fades is passed on unmirrored now (`rawIn`, `startsRaw()`).
+* *Grain.*  The 3D labs read the photo at the mip level of the distance alone.  A map that squeezes it (the cat map, the
+  Apollonian fold) let every pixel hit another spot of it, and the surface was grain that changed with every frame.
+  `chainLod()` in the last pass takes the level from the coordinate's own change per pixel, as the flat lab always did;
+  a full-HD picture is as sharp as before.
+* *Sweeps.*  A strongly magnified spot of the photo swept over a body in two or three frames, black to white to orange.
+  `calmLod()` is the flat lab's `acCalmLod()` for the three projection planes: the planes' coordinates of the last frame
+  lie side by side in `texPrev3`, and the photo is read as coarse as it moves.
+* *Dust.*  Folds far away are finer than a pixel: every pixel hit another facet in every frame, and whole bands of the
+  picture sparkled.  `calmDust()` finds such pixels (they stand out from their neighbours in all four directions, at
+  one and at three pixels' distance) and gives them a steady light and the photo's mean colour; edges and thin lines run on
+  in one direction and stay as they were.  The world table keeps off the worst of these worlds (57 % of them lie above
+  its line); a stricter line would have cost variety.
+* *A walk nobody saw.*  The 3D labs' `field3()` listened to the app's walk only at `morphP >= 0.5`.
+
+**GPU time** (`Tools/perf_labs.py`, 27 s a lab live at 2880 x 1620, seed 1; median / p90 in ms, the p90 of release
+1.22.0 from `docs/release_check.md` in brackets): ChainLab2D 0.99 / 1.11 (0.92), ChainLabTunnel 1.78 / 1.81 (1.18),
+ChainLab3D 2.97 / 3.10 (4.47), ChainSlice3D 1.31 / 1.33 (2.59); all at 117 to 120 fps, no GL error.  The walks differ
+between the two versions, so the 3D labs' numbers say "not dearer", no more.

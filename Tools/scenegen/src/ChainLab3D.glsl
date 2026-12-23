@@ -10,6 +10,9 @@
  * triplanarly, with a colour field that follows the chain and wanders with the
  * music.  The camera flies a winding path through a soft tube carved out of
  * every body, so it never collides.  Endless.
+ * In the app the surface plays in acts (EffectShader::nextSkin, 23.12.2026): at
+ * every section of the music it goes to another short chain and to pieces of the
+ * photo, each with its own matrix, while the world itself walks on.
  *
  * Audio Reactivity (structure, not only light):
  *   audioAdvance    -> the flight and the flow through the colour chain (integrated, jump-free)
@@ -25,13 +28,14 @@
  * chain projected on three planes, or as a solid texture with the depth as its
  * time axis), reliefP (the surfaces bulge with the colour chain's brightness),
  * chainAP..chainDP
- * (the 2D colour chain, rolled per start), morphP (which colour stage morphs on
+ * (the 2D colour chain, rolled per start), pieceP (the pieces the photo lies on the
+ * bodies in; in the app only, see Tools/scenegen/piece_lib.glsl), morphP (which colour stage morphs on
  * with the music), styleP (lit surface / glowing rims),
  * speedP (flight speed), detailP (texture sharpness), paletteP (photo colours /
  * colour field), camP (the first gaze: ahead, ahead-right or -left, slanted down or up,
  * floating, ahead-right and up -- the scene pans on every few minutes), hueP.
  * chainPhotoOnly (chain_classes.PHOTO_ONLY, set since 17.10.2026): only the photo -- styleP, paletteP and reliefP have no effect.
-//@params spaceP coreP bodyP solidP reliefP chainAP chainBP chainCP chainDP orderP morphP styleP speedP detailP paletteP camP
+//@params spaceP coreP bodyP solidP reliefP chainAP chainBP chainCP chainDP pieceP orderP morphP styleP speedP detailP paletteP camP
 //@audio audioSpread audioKick audioMode audioSwell
 //@body
 float gT, gTC, gSpread, gRot, gMw;
@@ -438,6 +442,7 @@ int ordco(int i) { if (i == 0) return 0; if (i == 1) return 2; if (i == 2) retur
 int ordbo(int i) { if (i == 0) return 21; if (i == 1) return 20; if (i == 2) return 16; if (i == 3) return 15; if (i == 4) return 1; if (i == 5) return 11; if (i == 6) return 9; if (i == 7) return 7; if (i == 8) return 0; if (i == 9) return 12; if (i == 10) return 19; if (i == 11) return 18; if (i == 12) return 10; if (i == 13) return 17; if (i == 14) return 5; if (i == 15) return 14; if (i == 16) return 6; if (i == 17) return 2; if (i == 18) return 13; if (i == 19) return 4; if (i == 20) return 3; return 8; }   // energy order, 22 classes
 // The app walks the structure too (EffectShader::stepChainWalk): (shown, target, fade).
 uniform vec3 walkSpace, walkCore, walkBody;
+uniform vec3 walkPiece;   // the app's walk of stage P, the photo in pieces on the bodies (pieceP; not in the preset editor)
 
 // One world: a space, a fold core and a body, each a knob value on its energy scale.
 float fieldK(vec3 p, float xs, float xc, float xb, int world)
@@ -634,7 +639,7 @@ float fieldK(vec3 p, float xs, float xc, float xb, int world)
 float field3(vec3 p)
 {
     float xs = spaceP, xc = coreP, xb = bodyP, ys = xs, yc = xc, yb = xb, f = 0.0;
-    if (walkHost > 0.5 && walkAll()) {
+    if (walkHost > 0.5) {
         xs = walkSpace.x; xc = walkCore.x; xb = walkBody.x;
         ys = walkSpace.y; yc = walkCore.y; yb = walkBody.y;
         f = smoothstep(0.0, 1.0, max(walkSpace.z, max(walkCore.z, walkBody.z)));   // one structure stage fades at a time

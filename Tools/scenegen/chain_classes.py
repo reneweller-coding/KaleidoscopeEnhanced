@@ -21,6 +21,40 @@ CLASSES = {
     'orderP': ['A → B → C → D', 'A → B → D → C', 'A → C → B → D', 'A → C → D → B', 'A → D → B → C', 'A → D → C → B', 'B → A → C → D', 'B → A → D → C', 'B → C → A → D', 'B → C → D → A', 'B → D → A → C', 'B → D → C → A', 'C → A → B → D', 'C → A → D → B', 'C → B → A → D', 'C → B → D → A', 'C → D → A → B', 'C → D → B → A', 'D → A → B → C', 'D → A → C → B', 'D → B → A → C', 'D → B → C → A', 'D → C → A → B', 'D → C → B → A'],
 }
 
+# Stage P of the 2D lab (23.12.2026): the photo taken apart -- every piece under a matrix of its own, no mirrors
+# (piece_lib.glsl, the function of each class beside its name).  The app picks a class by its group, because the group is
+# the kind of world the lab shows (EffectShader::buildWorld()): the photo cut up, laid out in space, nested in itself,
+# or left whole and bent.  Position 0 is 'none'.
+PIECES = [
+    ('cut', [('pcCollage', 'collage'), ('pcStrips', 'sliding strips'), ('pcPatch', 'patchwork'),
+        ('pcBricks', 'brick courses'), ('pcWheels', 'turning wheels'), ('pcTriangles', 'triangles'),
+        ('pcRings', 'turning rings'), ('pcShards', 'broken pane'), ('pcWeave', 'woven bands'),
+        ('pcBubbles', 'round windows'), ('pcSlide', 'sliding puzzle'), ('pcPaper', 'paper cut'),
+        ('pcCorners', 'stepped corners'), ('pcSunflower', 'sunflower cells'), ('pcJigsaw', 'jigsaw'),
+        ('pcMondrian', 'uneven panes'), ('pcLamellae', 'lamellae'), ('pcShingles', 'shingles')]),
+    ('space', [('pcSheets', 'floating sheets'), ('pcScreen', 'folding screen'),
+        ('pcBlocks', 'stacked blocks'), ('pcCorridor', 'corridor'), ('pcPanorama', 'ring of screens'),
+        ('pcPlanes', 'floor and sky'), ('pcDrums', 'turning drums'), ('pcMarbles', 'marbles'),
+        ('pcFlaps', 'turning flaps'), ('pcFacets', 'facets'), ('pcFan', 'fan of cards'),
+        ('pcBoxes', 'tumbling boxes')]),
+    ('nested', [('pcCopies', 'copies in copies'), ('pcLattice', 'turned lattice'),
+        ('pcSpiral', 'spiral cells'), ('pcFrames', 'frames in frames'),
+        ('pcPinwheel', 'rosette tiles'), ('pcMills', 'windmills'),
+        ('pcPythagoras', 'Pythagoras tiles'), ('pcPoles', 'two-pole cells'),
+        ('pcGolden', 'golden squares')]),
+    ('whole', [('pcFlight', 'flight over the photo'), ('pcBrush', 'brush strokes'),
+        ('pcCloth', 'waving cloth'), ('pcMap', 'folded map'), ('pcSqueeze', 'squeezed glass'),
+        ('pcSway', 'swaying'), ('pcEddies', 'eddies')]),
+]
+PIECE_FN = [f for _, l in PIECES for f, _ in l]                       # class position - 1 -> function
+CLASSES['pieceP'] = [None] + [n for _, l in PIECES for _, n in l]
+def piece_dispatch():
+    """The GLSL dispatch of stage P: class k (1 .. the number of classes) of the pieces, sub-variant v."""
+    return ("// Stage P: the photo taken apart by class k (chain_classes.PIECES), v the class's sub-variant.\n"
+            "vec2 stagePk(vec2 p, int k, float v)\n{\n"
+            + "".join("    if (k == %d) return %s(p, v);\n" % (i + 1, f) for i, f in enumerate(PIECE_FN))
+            + "    return p * 0.5 + 0.5;\n}\n")
+
 # Classes the tunnel lab leaves out: they iterate (loops per pixel), and the
 # tunnel runs its chain in every march step -- with them it fell to ~30 fps.
 TUNNEL_EXCLUDE = {
@@ -61,6 +95,11 @@ OPENING = {
     "chainCP": {"spiral", "tunnel"},
     "chainDP": set(),
 }
+# Maps that leave wide plain areas when nothing follows them (seen alone in Tools/chain_sweep.py): the 2D lab's acts take
+# them only under a mirror or with a warp behind (EffectShader::buildWorld()).
+PLAIN_ALONE = {"gingerbreadman map", "cubic Julia", "Weierstrass p", "Jacobi sn/dn wallpaper", "Bogdanov map", "Henon map",
+               "Lozi map", "Tinkerbell map", "Ikeda map", "theta wave", "Klein invariants"}
+
 def opening_positions(knob, names):
     return [i for i, n in enumerate(names) if n in OPENING.get(knob, set())]
 

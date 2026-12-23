@@ -27,7 +27,6 @@ uniform float audioSwell;   ///< Slow loudness envelope, 0..1 (seconds).
 uniform float spaceP;       ///< Space class knob of the 3D chain, 0..1.
 uniform float coreP;        ///< Fold core class knob of the 3D chain, 0..1.
 uniform float bodyP;        ///< Body class knob of the 3D chain, 0..1.
-uniform float morphP;       ///< Morph knob: how the scene changes over time, 0..1.
 uniform float speedP;       ///< Speed knob, 0..1.
 uniform float camP;         ///< Camera knob, 0..1.
 /**  Pseudo-random number 0..1 from a 2D point.
@@ -666,7 +665,7 @@ mat3 camFrame( float z, out vec3 ro )
 uniform float camHost; ///< 1 when the app drives the camera (camZ, camGaze).
 uniform float camZ;    ///< Flight position along the camera path (integrated by the app).
 uniform vec3  camGaze; ///< Gaze shown, gaze panned to, pan progress.
-/**  (yaw, pitch, ortho, carve the tube only near the camera)
+/**  (yaw, pitch, carve the tube only near the camera)
  *
  * @param k     Gaze variant (taken modulo 7). (in)
  * @param time  The scene's time. (in)
@@ -785,15 +784,6 @@ float subVar( float x, int n )
     return fract( clamp( x, 0.0, 0.9999 ) * float( n ) );
 }
 uniform float walkHost; ///< 1 when the app walks this lab's stages (walk uniforms valid).
-/**  Chain walk.
- *
- * @return
- *   True if every stage walks (morphP from 0.5).
- **/
-bool walkAll()
-{
-    return clamp( morphP, 0.0, 1.0 ) >= 0.5;
-}
 /**  Mirrored repetition along z (triangle wave: continuous), period 4c.
  *
  * @param q  The point. (in)
@@ -1844,7 +1834,7 @@ float fieldK1( vec3 p, float xs, float xc, float xb, int world )
 float field3( vec3 p )
 {
     float xs = spaceP, xc = coreP, xb = bodyP, ys = xs, yc = xc, yb = xb, f = 0.0;
-    if ( walkHost > 0.5 && walkAll() )
+    if ( walkHost > 0.5 )
     {
         xs = walkSpace.x;
         xc = walkCore.x;
@@ -1855,7 +1845,7 @@ float field3( vec3 p )
         f = smoothstep( 0.0, 1.0, max( walkSpace.z, max( walkCore.z, walkBody.z ) ) );
     }
     float d0 = fieldK0( p, xs, xc, xb, 0 );
-#if SPEC_SP0 == SPEC_SP1 && SPEC_CO0 == SPEC_CO1 && SPEC_BO0 == SPEC_BO1
+#if SPEC_SP0 == SPEC_SP1 && SPEC_CO0 == SPEC_CO1 && SPEC_BO0 == SPEC_BO1 && !defined( SPEC_VARIANT )
     return d0;
 #else
     if ( f <= 0.0 )

@@ -19,6 +19,12 @@ uniform sampler2D texGPos, texGNrm; ///< the geometry pass
 /** @{ */
 uniform sampler2D texChain0, texChain1, texChain2; ///< the colour chain per projection plane
 /** @} */
+/** @{ */
+uniform sampler2D texSkin0, texSkin1, texSkin2; ///< per projection plane the pieces: joint distance, light
+/** @} */
+uniform float     pieceK;        ///< how far the surface has broken into pieces, 0..1
+uniform sampler2D texPrev3; ///< the planes' chain coordinates one frame ago, side by side, on a quarter of the grid
+uniform float     prevRate;      ///< one over the frame's length in seconds, 0: no frame before
 uniform vec2      chainOff;      ///< Offset of this pixel grid in the chain texture (in pixels).
 uniform vec2      resolution;    ///< Size of the render target in pixels.
 uniform float     time;          ///< Seconds since this activation, plus a rolled start (see sceneTime).
@@ -278,7 +284,7 @@ mat3 camFrame( float z, out vec3 ro )
 uniform float camHost; ///< 1 when the app drives the camera (camZ, camGaze).
 uniform float camZ;    ///< Flight position along the camera path (integrated by the app).
 uniform vec3  camGaze; ///< Gaze shown, gaze panned to, pan progress.
-/**  (yaw, pitch, ortho, carve the tube only near the camera)
+/**  (yaw, pitch, carve the tube only near the camera)
  *
  * @param k     Gaze variant (taken modulo 7). (in)
  * @param time  The scene's time. (in)
@@ -416,6 +422,7 @@ uniform vec3 walkSpace, walkCore, walkBody; ///< walkSpace: The 3D lab's space a
                                             ///< fade); walkBody: The 3D lab's body as the app walks it: (shown, target,
                                             ///< fade).
 /** @} */
+uniform vec3 walkPiece; ///< The app's walk of stage P: the class shown (it changes with the world, never by a fade).
 /**  The palette's base hue: the knob, wandering with the music, shifted by the mode.
  *
  * @return
@@ -487,6 +494,142 @@ vec3 chainPlaneC( vec2 c, float lod, float pal )
     return mix( ph, fc, pal );
 }
 
+/**  How far the surface at this pixel is dust, finer than a pixel (far folds), 0..1: there every pixel hits another
+ * facet in every frame, and its light and its photo were noise.
+ *
+ * @param ip  The pixel. (in)
+ * @param rd  The view ray. (in)
+ * @param n   The normal there (unit length); shorter for dust. (in,out)
+ * @param ao  The shade there (ambient occlusion). (in,out)
+ *
+ * @return
+ *   The share of dust, 0..1.
+ *
+ * A pixel of dust stands out from its neighbours in all four directions, one and three pixels away (at one distance
+ * alone a pair fits by chance, and that pixel sparkled on); an edge or a thin line runs on in one direction and stays
+ * sharp.  n and ao take a steady light with a little of the neighbours' mean, not normalised: the light of the mean
+ * normal is the mean of the lights.
+ **/
+float calmDust( ivec2 ip, vec3 rd, inout vec3 n, inout float ao )
+{
+    ivec2 m = textureSize( texGNrm, 0 ) - 1;
+    vec4  s = vec4( n, ao );
+    vec4  r = vec4( 0.0 );
+    for ( int k = 0; k < 8; ++k )
+    {
+        if ( k == 4 && min( min( r.x, r.y ), min( r.z, r.w ) ) < 0.12 && length( s.xyz ) > 8.1 )
+            return 0.0; // smooth all round
+        ivec2 d = ( k & 3 ) == 0 ? ivec2( 1, 0 ) : ( k & 3 ) == 1 ? ivec2( 0, 1 )
+                                               : ( k & 3 ) == 2   ? ivec2( 1, 1 )
+                                                                  : ivec2( 1, -1 );
+        d *= k < 4 ? 1 : 3;
+        vec4 a = texelFetch( texGNrm, clamp( ip + d, ivec2( 0 ), m ), 0 ),
+             b = texelFetch( texGNrm, clamp( ip - d, ivec2( 0 ), m ), 0 );
+        a = dot( a.xyz, a.xyz ) < 0.25 ? vec4( n, ao ) : vec4( normalize( a.xyz ), a.w ); // (haze has no normal)
+        b = dot( b.xyz, b.xyz ) < 0.25 ? vec4( n, ao ) : vec4( normalize( b.xyz ), b.w );
+        r[k & 3] = max( r[k & 3], length( a.xyz + b.xyz - 2.0 * n ) + abs( a.w + b.w - 2.0 * ao ) );
+        s += a + b;
+    }
+    s /= 17.0;
+    float f = smoothstep( 0.3, 0.7, min( min( r.x, r.y ), min( r.z, r.w ) ) );
+    s = mix( vec4( n, ao ), mix( vec4( -0.6 * rd, 0.6 ), s, 0.35 ), f );
+    n = s.xyz;
+    ao = s.w;
+    return f;
+}
+/**  The light on a plane's pieces of the photo and their dark joints (stage P; pieceK: how far they have come).
+ *
+ * @param t    The plane's pieces: joint distance, light. (in)
+ * @param ip   The pixel. (in)
+ * @param lod  Mip level of the photo. (in)
+ *
+ * @return
+ *   A factor.
+ **/
+float skinLight( sampler2D t, ivec2 ip, float lod )
+{
+    if ( pieceK <= 0.0 )
+        return 1.0;
+    vec2  i = texelFetch( t, ip, 0 ).xy;
+    float s = max( 0.022, 0.002 * exp2( lod ) ); // softer where a pixel covers more of the surface
+    float l = mix( i.y, 0.8, smoothstep( 6.0, 9.0, lod ) );
+    return mix( 1.0, l * mix( 1.0, mix( 0.12, 1.0, smoothstep( 0.0, s, i.x ) ), clamp( 0.05 / s, 0.0, 1.0 ) ), pieceK );
+}
+/**  The mip level that keeps a magnified spot calm, as acCalmLod() in the flat lab: where a surface shows a few
+ * texels over a wide area, an edge of the photo passing there swept it within a frame or two, a flash.
+ *
+ * @param plane  The projection plane, 0..2. (in)
+ * @param c0     The coordinate at the pixel. (in)
+ * @param slope  Its change per pixel. (in)
+ * @param lod    The level without motion. (in)
+ *
+ * @return
+ *   The level.
+ *
+ * Where an edge would cross the picture in less than a third of a second, the photo is read as coarse as it moves in a
+ * quarter of a second.
+ **/
+float calmLod( int plane, vec2 c0, float slope, float lod )
+{
+    if ( prevRate <= 0.0 )
+        return lod;
+    ivec2 g = textureSize( texPrev3, 0 ) / ivec2( 3, 1 );
+    vec2  m0 = mirrorUV( c0 );
+    ivec2 i0 = ivec2( floor( ( gl_FragCoord.xy - chainOff ) / resolution * vec2( g ) - 0.5 ) );
+    float d = 9.0; // the smallest step of the four around: a seam that passes is no motion
+    for ( int k = 0; k < 4; ++k )
+        d = min( d, distance( m0, mirrorUV( texelFetch( texPrev3,
+                                                        clamp( i0 + ivec2( k & 1, k >> 1 ), ivec2( 0 ), g - 1 )
+                                                            + ivec2( plane * g.x, 0 ),
+                                                        0 )
+                                                .xy ) ) );
+    float v = max( d - 3.0 * slope, 0.0 ) * prevRate;    // photos per second (less what the coarse grid itself adds)
+    float sweep = v / max( slope * resolution.y, 1e-6 ); // picture heights per second
+    return max( lod, mix( lod, min( log2( max( v * 256.0, 1.0 ) ), 7.0 ), smoothstep( 1.2, 3.5, sweep ) ) );
+}
+/**  The mip level at which a plane's chain coordinate is calm: the photo is read as coarse as the coordinate runs
+ * from pixel to pixel (per axis the shorter of the two steps: a seam is no run).
+ *
+ * @param t      The plane's chain. (in)
+ * @param ip     The pixel. (in)
+ * @param c0     The coordinate there. (in)
+ * @param lod    The least level (the distance's). (in)
+ * @param plane  The projection plane, 0..2. (in)
+ *
+ * @return
+ *   The level, 0..9.
+ *
+ * With the level of the distance alone every pixel of a map that squeezes the photo hit another spot of it, and the
+ * surface was grain that changed with every frame.
+ **/
+float chainLod( sampler2D t, ivec2 ip, vec2 c0, float lod, int plane )
+{
+    ivec2 m = textureSize( t, 0 ) - 1;
+    vec2  a = texelFetch( t, min( ip + ivec2( 1, 0 ), m ), 0 ).xy - c0,
+          b = c0 - texelFetch( t, max( ip - ivec2( 1, 0 ), ivec2( 0 ) ), 0 ).xy;
+    vec2  d = texelFetch( t, min( ip + ivec2( 0, 1 ), m ), 0 ).xy - c0,
+          e = c0 - texelFetch( t, max( ip - ivec2( 0, 1 ), ivec2( 0 ) ), 0 ).xy;
+    float s = max( min( dot( a, a ), dot( b, b ) ), min( dot( d, d ), dot( e, e ) ) );
+    lod = clamp( max( lod, 0.5 * log2( max( s, 1e-12 ) ) + 10.0 ), 0.0, 9.0 ); // a photo is some 1024 texels
+    return calmLod( plane, c0, sqrt( s ), lod );
+}
+/**  What one plane shows: the photo at the end of its chain, lit as its pieces are.
+ *
+ * @param t      The plane's chain. (in)
+ * @param ti     Its pieces: joint distance, light. (in)
+ * @param ip     The pixel. (in)
+ * @param lod    Mip level of the photo. (in)
+ * @param pal    Share of the palette colour, 0..1. (in)
+ * @param plane  The projection plane, 0..2. (in)
+ *
+ * @return
+ *   The colour (RGB).
+ **/
+vec3 planeCol( sampler2D t, sampler2D ti, ivec2 ip, float lod, float pal, int plane )
+{
+    vec2 c = texelFetch( t, ip, 0 ).xy;
+    return chainPlaneC( c, chainLod( t, ip, c, lod, plane ), pal ) * skinLight( ti, ip, lod );
+}
 /**  Colour of a surface point from the three planes' chain coordinates, weighted by its normal.
  *
  * @param n    The normal. (in)
@@ -504,11 +647,11 @@ vec3 colour3T( vec3 n, float lod, float pal )
     ivec2 ip = ivec2( gl_FragCoord.xy - chainOff );
     vec3  c = vec3( 0.0 );
     if ( w.x > 0.0 )
-        c += chainPlaneC( texelFetch( texChain0, ip, 0 ).xy, lod, pal ) * w.x;
+        c += planeCol( texChain0, texSkin0, ip, lod, pal, 0 ) * w.x;
     if ( w.y > 0.0 )
-        c += chainPlaneC( texelFetch( texChain1, ip, 0 ).xy, lod, pal ) * w.y;
+        c += planeCol( texChain1, texSkin1, ip, lod, pal, 1 ) * w.y;
     if ( w.z > 0.0 )
-        c += chainPlaneC( texelFetch( texChain2, ip, 0 ).xy, lod, pal ) * w.z;
+        c += planeCol( texChain2, texSkin2, ip, lod, pal, 2 ) * w.z;
     return c;
 }
 /** Entry point of this shader stage (the file description says what it draws). */
@@ -557,7 +700,11 @@ void main()
     vec3  n = normalize( gn.xyz + vec3( 1e-6 ) );
     float lod = clamp( log2( max( t, 0.05 ) * gWorldK * 2.0 ) + 1.5 * ( 1.0 - clamp( detailP, 0.0, 1.0 ) ), 0.0, 7.0 );
     vec3  n_geo = n; // texture on the geometric normal, light on the bumped one
-    vec3  tex0 = colour3T( n_geo, lod, chainPal() );
+    float shade = gn.w;
+    vec3  n_calm = n;
+    float dust = hit ? calmDust( ip, rd, n_calm, shade ) : 0.0;
+    lod = mix( lod, 9.0, dust ); // dust has no picture, only the photo's mean colour
+    vec3 tex0 = colour3T( n_geo, lod, chainPal() );
     // relief: the colour chain's brightness as height; its slope on the surface from the
     // screen-space derivatives (bump mapping without tangents, Mikkelsen 2010)
     float hgt = luma( tex0 );
@@ -578,6 +725,8 @@ void main()
 
 
         vec3  n_geo = n;
+        float ao = shade;
+        n = n_calm;
         vec3  tex = tex0;
         float tm = luma( tex );
 
@@ -586,7 +735,6 @@ void main()
               * photoGain();
         vec3  L = normalize( vec3( 0.5, 0.7, -0.4 ) );
         float diff = max( dot( n, L ), 0.0 );
-        float ao = gn.w;
         float fres = pow( 1.0 - abs( dot( n, -rd ) ), 3.0 );
 
 
@@ -612,6 +760,7 @@ void main()
     finish( chainAfterglow( col ) );
     // keeps the walk uniforms: the app finds the lab's stages by their locations
     if ( walkHost < -1.0 )
-        col += vec3( walkA.x + walkB.x + walkC.x + walkD.x + walkS.x + walkSpace.x + walkCore.x + walkBody.x );
+        col += vec3( walkA.x + walkB.x + walkC.x + walkD.x + walkS.x + walkPiece.x + walkSpace.x + walkCore.x
+                     + walkBody.x );
     finish( col );
 }

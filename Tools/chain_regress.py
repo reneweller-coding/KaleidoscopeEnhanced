@@ -110,7 +110,7 @@ def main():
     try:
         for i in combos:
             pins = {k: "%.4f" % ((i % n + 0.5) / n) for k, n in N.items()}
-            pins.update({"morphP": "0", "orderP": "%.4f" % ((i * 7 % 24 + 0.5) / 24), "tiltP": "%.2f" % (0.3 + 0.7 * (i % 3) / 2),
+            pins.update({"morphP": "0", "pieceP": "0", "orderP": "%.4f" % ((i * 7 % 24 + 0.5) / 24), "tiltP": "%.2f" % (0.3 + 0.7 * (i % 3) / 2),
                          "styleP": "%.4f" % ((i % 5 + 0.5) / 5), "glowP": "0", "speedP": "0.5", "detailP": "0.6", "paletteP": "0.4"})
             pins.update(dict(x.split("=", 1) for x in a.pin))
             # the class the shader picks from the pinned knob: pickStage(x, n) = min(floor(x * n), n - 1)

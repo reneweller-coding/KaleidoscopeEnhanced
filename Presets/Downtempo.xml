@@ -3873,6 +3873,7 @@
     <float name="chainBP" minValue="0" maxValue="0.65"></float>
     <float name="chainCP" minValue="0" maxValue="0.6"></float>
     <float name="chainDP" minValue="0" maxValue="0.6"></float>
+    <float name="pieceP" minValue="0" maxValue="1"></float>
     <float name="orderP" minValue="0" maxValue="1"></float>
     <float name="morphP" minValue="0.5" maxValue="1"></float>
     <float name="styleP" minValue="0" maxValue="0.8"></float>
@@ -3894,6 +3895,7 @@
     <float name="chainBP" minValue="0" maxValue="0.65"></float>
     <float name="chainCP" minValue="0" maxValue="0.6"></float>
     <float name="chainDP" minValue="0" maxValue="0.6"></float>
+    <float name="pieceP" minValue="0" maxValue="1"></float>
     <float name="morphP" minValue="0.5" maxValue="1"></float>
     <float name="depthP" minValue="0" maxValue="1"></float>
     <float name="styleP" minValue="0" maxValue="0.8"></float>
@@ -3917,6 +3919,7 @@
     <float name="chainBP" minValue="0" maxValue="0.65"></float>
     <float name="chainCP" minValue="0" maxValue="0.6"></float>
     <float name="chainDP" minValue="0" maxValue="0.6"></float>
+    <float name="pieceP" minValue="0" maxValue="1"></float>
     <float name="orderP" minValue="0" maxValue="1"></float>
     <float name="morphP" minValue="0.5" maxValue="1"></float>
     <float name="styleP" minValue="0" maxValue="0.8"></float>
@@ -3943,6 +3946,7 @@
     <float name="chainBP" minValue="0" maxValue="0.65"></float>
     <float name="chainCP" minValue="0" maxValue="0.6"></float>
     <float name="chainDP" minValue="0" maxValue="0.6"></float>
+    <float name="pieceP" minValue="0" maxValue="1"></float>
     <float name="orderP" minValue="0" maxValue="1"></float>
     <float name="morphP" minValue="0.5" maxValue="1"></float>
     <float name="styleP" minValue="0" maxValue="0.8"></float>

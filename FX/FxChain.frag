@@ -920,8 +920,8 @@ vec2 tHyperBand( vec2 uv, vec2 c, float p, float q, float height, float travel )
     vec2 w = ( uv - c ) * vec2( 4.0, 2.0 / height );
     w.y = abs( fract( w.y * 0.5 + 0.5 ) * 2.0 - 1.0 ) * 2.0 - 1.0; // triangle wave: mirrored at the band's rims
     w.y *= 0.985;                                                  // the rims are the circle at infinity
-    w.x += travel;
-    w *= 0.7853982; // pi / 4
+    w.x += 3.0 * sin( travel / 3.0 ); // to and fro: far along the band the numbers ran out and it was noise
+    w *= 0.7853982;                                                // pi / 4
     // tanh of a complex number: (sinh 2x + i sin 2y) / (cosh 2x + cos 2y)
     float den = cosh( 2.0 * w.x ) + cos( 2.0 * w.y );
     vec2  z = vec2( sinh( 2.0 * w.x ), sin( 2.0 * w.y ) ) / max( den, 1e-4 );
@@ -4015,6 +4015,8 @@ vec2 tNewton( vec2 uv, vec2 c, float steps, float t )
         vec2 z2 = cmul( z, z );
         z -= cdiv( cmul( z2, z ) - w, 3.0 * z2 );
     }
+    // far out the plane folds back over a sphere: past a pole the point used to race over the photo
+    z /= 1.0 + dot( z, z ) / 16.0;
     return c + z * 0.4;
 }
 /**  Newton's method for z^n = w (n = 3..5): n basins, fractal borders.
@@ -4044,6 +4046,8 @@ vec2 tNewtonN( vec2 uv, vec2 c, float steps, float n, float t )
         }
         z -= cdiv( cmul( zn1, z ) - w, n * zn1 );
     }
+    // far out the plane folds back over a sphere: past a pole the point used to race over the photo
+    z /= 1.0 + dot( z, z ) / 16.0;
     return c + z * 0.4;
 }
 /**  Julia map: z -> z^2 + k a few times, k wandering near the Mandelbrot border.
@@ -6369,10 +6373,11 @@ void main()
         {
             float fk = float( k );
             float nz = valueNoise2( ( gChainM + ( gChainDx * fd.x + gChainDy * fd.y ) * fk * 3.0 )
-                                    * 70.0 ); // the chain
+                                    * 70.0 ); // the
+                                              // chain
                                               // linearised
-                                              // along the
-                                              // flow
+                                              // along
+                                              // the flow
             float w = 1.0 + 0.8 * sin( fk * 0.7 - ph );
             acc += nz * w;
             wsum += w;

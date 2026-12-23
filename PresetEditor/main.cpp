@@ -97,6 +97,22 @@
 #include "../Source/AudioConditioner.h"
 #include "../Source/EffectShader.h"
 
+/**  Shows the window of a command-line mode (render, checks, profiles) where nobody sees it.
+ *
+ * Such a run is a batch job on a machine someone is using: its window takes no focus, has no taskbar button and lies
+ * off the screen -- the GL widget renders into its framebuffer and is grabbed all the same.  (Twenty probe renders in a
+ * row kept popping up in front of the user, 17.10.2026; the checks still took the focus until 23.12.2026.)
+ *
+ * @param w  The widget, sized, not shown yet. (in,out)
+ **/
+static void showOffscreen( QWidget *w )
+{
+    w->setAttribute( Qt::WA_ShowWithoutActivating );
+    w->setWindowFlags( Qt::Tool | Qt::FramelessWindowHint | Qt::WindowDoesNotAcceptFocus );
+    w->move( -20000, -20000 );
+    w->show();
+}
+
 /**  Locate the visualizer project root directory.
  *
  * @return
@@ -698,13 +714,7 @@ int main( int argc, char *argv[] )
         if ( !time_arg.isEmpty() )
             w->setFixedTime( time_arg.toFloat() );
         w->resize( W ? W : 960, H ? H : 600 );
-        // A command-line render is a batch job on a machine someone is using: its window takes no focus, has no
-        // taskbar button and lies off the screen -- the GL widget renders into its framebuffer and is grabbed all the
-        // same.  (Twenty probe renders in a row kept popping up in front of the user, 17.10.2026.)
-        w->setAttribute( Qt::WA_ShowWithoutActivating );
-        w->setWindowFlags( Qt::Tool | Qt::FramelessWindowHint | Qt::WindowDoesNotAcceptFocus );
-        w->move( -20000, -20000 );
-        w->show();
+        showOffscreen( w );
         const QString out = args[3];
         // A 3D scene compiles a compute generator + shadow map + OIT targets
         // on its first frame; give it longer than the 2D path's 1 s before
@@ -741,7 +751,7 @@ int main( int argc, char *argv[] )
         state->shaders = { "FractalFlame.frag", "ParticleFlow.frag",
                            "SpectrumFilter.frag", "PixelMelt.frag" };
         state->w->resize( 320, 200 ); // small: only average brightness matters
-        state->w->show();
+        showOffscreen( state->w );
 
         auto step = std::make_shared<std::function<void()>>();
         *step = [state, step]()
@@ -797,7 +807,7 @@ int main( int argc, char *argv[] )
         w->setCombineShader( "Transitions/Crossfade.frag" );
         w->setFixedTime( 8.f );
         w->resize( 640, 400 );
-        w->show();
+        showOffscreen( w );
         // Every Transitions/*.frag is swept through the preview's combine
         // slot (the interfaces are identical: tex0/tex1/interpolation).
         // Optional --core restricts the run to the 28 split-out FxPlain
@@ -976,7 +986,7 @@ int main( int argc, char *argv[] )
         w->setCombineShader( "Transitions/Crossfade.frag" );
         w->setFixedTime( 8.f );
         w->resize( 480, 270 );
-        w->show();
+        showOffscreen( w );
 
         struct Entry
         {

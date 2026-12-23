@@ -12,7 +12,9 @@
  *  Up to eight planes behind each other (layerP): the first that cuts matter is shown, the deeper ones through its
  *  holes, a stack of cut plates.  Matter is coloured by a rolled 2D chain projected on three planes of the folded
  *  point, air stays dim, the cut edges glow.  The plane drifts through the world with the flight and turns between
- *  orientations (across, along, diagonal, slowly turning) every few minutes.
+ *  orientations (across, along, diagonal, slowly turning) every few minutes. In the app the surface plays in acts
+ *  (EffectShader::nextSkin, 23.12.2026): at every section of the music it goes to another short chain and to pieces
+ *  of the photo, and the app keeps off the worlds that draw the photo out into stripes (Engine/chain3d_slices.tsv).
  *
  *  (The space-time cut of the 2D chain itself lives in the 2D chain labs as tiltP.)
  *
@@ -30,7 +32,8 @@
  *  at rest, the world's own time running: a cut through 4D),
  *  solidP (the colour chain on three planes, or as a solid texture), reliefP
  *  (the surfaces bulge with the colour chain's brightness), chainAP..chainDP
- *  (the 2D colour chain), orderP, morphP, styleP (lit / glowing rims), speedP
+ *  (the 2D colour chain), pieceP (the pieces the photo lies on the cut in; in the
+ *  app only, see Tools/scenegen/piece_lib.glsl), orderP, morphP, styleP (lit / glowing rims), speedP
  *  (drift speed), detailP, paletteP, camP (the first plane orientation), hueP,
  *  isoP (contour lines of the distance field: the air around the bodies drawn
  *  like a map's height lines, running slowly outward; none below ~0.35).
@@ -81,6 +84,7 @@ uniform float chainAP;  ///< Stage A class knob of the chain (global map), 0..1.
 uniform float chainBP;  ///< Stage B class knob (symmetry), 0..1.
 uniform float chainCP;  ///< Stage C class knob (second map), 0..1.
 uniform float chainDP;  ///< Stage D class knob (warp), 0..1.
+uniform float pieceP;   ///< Stage P class knob (the photo taken apart), 0..1; 0: whole.
 uniform float orderP;   ///< Order of the chain's four stages (one of 24), 0..1.
 uniform float morphP;   ///< Morph knob: how the scene changes over time, 0..1.
 uniform float styleP;   ///< Look knob, 0..1.
@@ -1003,8 +1007,8 @@ vec2 tHyperBand( vec2 uv, vec2 c, float p, float q, float height, float travel )
     vec2 w = ( uv - c ) * vec2( 4.0, 2.0 / height );
     w.y = abs( fract( w.y * 0.5 + 0.5 ) * 2.0 - 1.0 ) * 2.0 - 1.0; // triangle wave: mirrored at the band's rims
     w.y *= 0.985;                                                  // the rims are the circle at infinity
-    w.x += travel;
-    w *= 0.7853982; // pi / 4
+    w.x += 3.0 * sin( travel / 3.0 ); // to and fro: far along the band the numbers ran out and it was noise
+    w *= 0.7853982;                                                // pi / 4
     // tanh of a complex number: (sinh 2x + i sin 2y) / (cosh 2x + cos 2y)
     float den = cosh( 2.0 * w.x ) + cos( 2.0 * w.y );
     vec2  z = vec2( sinh( 2.0 * w.x ), sin( 2.0 * w.y ) ) / max( den, 1e-4 );
@@ -4098,6 +4102,8 @@ vec2 tNewton( vec2 uv, vec2 c, float steps, float t )
         vec2 z2 = cmul( z, z );
         z -= cdiv( cmul( z2, z ) - w, 3.0 * z2 );
     }
+    // far out the plane folds back over a sphere: past a pole the point used to race over the photo
+    z /= 1.0 + dot( z, z ) / 16.0;
     return c + z * 0.4;
 }
 /**  Newton's method for z^n = w (n = 3..5): n basins, fractal borders.
@@ -4127,6 +4133,8 @@ vec2 tNewtonN( vec2 uv, vec2 c, float steps, float n, float t )
         }
         z -= cdiv( cmul( zn1, z ) - w, n * zn1 );
     }
+    // far out the plane folds back over a sphere: past a pole the point used to race over the photo
+    z /= 1.0 + dot( z, z ) / 16.0;
     return c + z * 0.4;
 }
 /**  Julia map: z -> z^2 + k a few times, k wandering near the Mandelbrot border.
@@ -5210,6 +5218,7 @@ vec3 photo3( vec3 q, vec3 n, float lod )
 // @chainclasses chainDP none|turning|Langmuir cells|bend|Ekman spiral|convection cells|cylinder flow|curl flow|dipole field|twirl|Kelvin-Helmholtz rolls|vortex pair|Kida vortex|Taylor-Green vortices|domain warp|wave interference|Faraday standing waves|KdV soliton train|double gyre|ripple|Gerstner waves|Airy wave packet|vortex street|Karman street|gravitational wave|shear wave
 // @chainclasses styleP photo
 // @chainclasses orderP A → B → C → D|A → B → D → C|A → C → B → D|A → C → D → B|A → D → B → C|A → D → C → B|B → A → C → D|B → A → D → C|B → C → A → D|B → C → D → A|B → D → A → C|B → D → C → A|C → A → B → D|C → A → D → B|C → B → A → D|C → B → D → A|C → D → A → B|C → D → B → A|D → A → B → C|D → A → C → B|D → B → A → C|D → B → C → A|D → C → A → B|D → C → B → A
+// @chainclasses pieceP none|collage|sliding strips|patchwork|brick courses|turning wheels|triangles|turning rings|broken pane|woven bands|round windows|sliding puzzle|paper cut|stepped corners|sunflower cells|jigsaw|uneven panes|lamellae|shingles|floating sheets|folding screen|stacked blocks|corridor|ring of screens|floor and sky|turning drums|marbles|turning flaps|facets|fan of cards|tumbling boxes|copies in copies|turned lattice|spiral cells|frames in frames|rosette tiles|windmills|Pythagoras tiles|two-pole cells|golden squares|flight over the photo|brush strokes|waving cloth|folded map|squeezed glass|swaying|eddies
 // @chainord chainAP 11|26|37|51|57|45|30|32|55|49|50|8|14|0|7|21|36|27|54|33|38|42|53|5|18|56|25|48|15|28|22|46|6|23|3|41|40|35|52|17|44|34|16|13|29|31|20|47|19|43|4|39|12|1|24|2|10|9
 // @chainord chainBP 0|5|20|10|3|2|7|12|19|21|13|11|1|22|17|16|9|4|6|18
 // @chainord chainCP 0|5|17|9|12|13|14|15|8|3|7|6|16|11|10|4|1|2
@@ -5217,6 +5226,9 @@ vec3 photo3( vec3 q, vec3 n, float lod )
 // @chainord spaceP 0|9|17|15|14|1|18|7|16|11|3|4|10|12|19|6|2|13|5|8
 // @chainord coreP 0|2|14|21|8|16|1|7|4|13|18|3|15|11|5|12|17|10|20|9|19|6
 // @chainord bodyP 21|20|16|15|1|11|9|7|0|12|19|18|10|17|5|14|6|2|13|4|3|8
+// @chainord pieceP 0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46
+// @chaingroups pieceP 18|12|9|7
+// @chainplain chainAP 5|6|7|8|12|13|14|15|16|30|58
 /** @{ */
 float gT, gTC, gSpread, gRot, gMw; ///< gT: The chain's (or scene's) time this frame; gTC: The chain's time for this
                                    ///< pixel (gT plus the tilt across the picture); gSpread: The spectral spread this
@@ -7239,6 +7251,8 @@ uniform vec3 walkSpace, walkCore, walkBody; ///< walkSpace: The 3D lab's space a
                                             ///< fade); walkBody: The 3D lab's body as the app walks it: (shown, target,
                                             ///< fade).
 /** @} */
+uniform vec3 walkPiece; ///< the app's walk of stage P, the photo in pieces on the bodies (pieceP; not in the preset
+                        ///< editor)
 
 // One world: a space, a fold core and a body, each a knob value on its energy scale.
 #ifndef SPEC_SP0
@@ -8525,7 +8539,7 @@ float fieldK1( vec3 p, float xs, float xc, float xb, int world )
 float field3( vec3 p )
 {
     float xs = spaceP, xc = coreP, xb = bodyP, ys = xs, yc = xc, yb = xb, f = 0.0;
-    if ( walkHost > 0.5 && walkAll() )
+    if ( walkHost > 0.5 )
     {
         xs = walkSpace.x;
         xc = walkCore.x;
@@ -8917,8 +8931,8 @@ void main()
     gT += hyp * 0.6 * sceneTime;
     gRot += hyp * 0.03 * sceneTime;
     // The view height follows the fold core (sliceZoom), gliding through a core fade.
-    vec3  wcore = ( walkHost > 0.5 && walkAll() ) ? walkCore : vec3( coreP, coreP, 0.0 );
-    float s_view = 3.0
+    vec3  wcore = ( walkHost > 0.5 ) ? walkCore : vec3( coreP, coreP, 0.0 );
+    float s_view = 2.0
                    * mix( sliceZoom( ordco( pickStage( wcore.x, 22 ) ) ),
                           sliceZoom( ordco( pickStage( wcore.y, 22 ) ) ), smoothstep( 0.0, 1.0, wcore.z ) );
     float s_dz = 0.4 * s_view;          // the planes' spacing goes with the view

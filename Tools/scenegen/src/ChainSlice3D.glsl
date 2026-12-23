@@ -8,6 +8,10 @@
  * three planes of the folded point, air stays dim, the cut edges glow.  The
  * plane drifts through the world with the flight and turns between
  * orientations (across, along, diagonal, slowly turning) every few minutes.
+ * In the app the surface plays in acts (EffectShader::nextSkin, 23.12.2026): at
+ * every section of the music it goes to another short chain and to pieces of the
+ * photo, and the app keeps off the worlds that draw the photo out into stripes
+ * (Engine/chain3d_slices.tsv).
  *
  * (The space-time cut of the 2D chain itself lives in the 2D chain labs as tiltP.)
  *
@@ -25,12 +29,13 @@
  * at rest, the world's own time running: a cut through 4D),
  * solidP (the colour chain on three planes, or as a solid texture), reliefP
  * (the surfaces bulge with the colour chain's brightness), chainAP..chainDP
- * (the 2D colour chain), orderP, morphP, styleP (lit / glowing rims), speedP
+ * (the 2D colour chain), pieceP (the pieces the photo lies on the cut in; in the
+ * app only, see Tools/scenegen/piece_lib.glsl), orderP, morphP, styleP (lit / glowing rims), speedP
  * (drift speed), detailP, paletteP, camP (the first plane orientation), hueP,
  * isoP (contour lines of the distance field: the air around the bodies drawn
  * like a map's height lines, running slowly outward; none below ~0.35).
  * chainPhotoOnly (chain_classes.PHOTO_ONLY, set since 17.10.2026): only the photo -- styleP, paletteP, reliefP and isoP have no effect.
-//@params spaceP coreP bodyP layerP hyperP isoP solidP reliefP chainAP chainBP chainCP chainDP orderP morphP styleP speedP detailP paletteP camP
+//@params spaceP coreP bodyP layerP hyperP isoP solidP reliefP chainAP chainBP chainCP chainDP pieceP orderP morphP styleP speedP detailP paletteP camP
 //@audio audioSpread audioKick audioMode audioSwell
 //@body
 float gT, gTC, gSpread, gRot, gMw;
@@ -437,6 +442,7 @@ int ordco(int i) { if (i == 0) return 0; if (i == 1) return 2; if (i == 2) retur
 int ordbo(int i) { if (i == 0) return 21; if (i == 1) return 20; if (i == 2) return 16; if (i == 3) return 15; if (i == 4) return 1; if (i == 5) return 11; if (i == 6) return 9; if (i == 7) return 7; if (i == 8) return 0; if (i == 9) return 12; if (i == 10) return 19; if (i == 11) return 18; if (i == 12) return 10; if (i == 13) return 17; if (i == 14) return 5; if (i == 15) return 14; if (i == 16) return 6; if (i == 17) return 2; if (i == 18) return 13; if (i == 19) return 4; if (i == 20) return 3; return 8; }   // energy order, 22 classes
 // The app walks the structure too (EffectShader::stepChainWalk): (shown, target, fade).
 uniform vec3 walkSpace, walkCore, walkBody;
+uniform vec3 walkPiece;   // the app's walk of stage P, the photo in pieces on the bodies (pieceP; not in the preset editor)
 
 // One world: a space, a fold core and a body, each a knob value on its energy scale.
 float fieldK(vec3 p, float xs, float xc, float xb, int world)
@@ -633,7 +639,7 @@ float fieldK(vec3 p, float xs, float xc, float xb, int world)
 float field3(vec3 p)
 {
     float xs = spaceP, xc = coreP, xb = bodyP, ys = xs, yc = xc, yb = xb, f = 0.0;
-    if (walkHost > 0.5 && walkAll()) {
+    if (walkHost > 0.5) {
         xs = walkSpace.x; xc = walkCore.x; xb = walkBody.x;
         ys = walkSpace.y; yc = walkCore.y; yb = walkBody.y;
         f = smoothstep(0.0, 1.0, max(walkSpace.z, max(walkCore.z, walkBody.z)));   // one structure stage fades at a time
@@ -847,8 +853,8 @@ void main()
     gT += hyp * 0.6 * sceneTime;
     gRot += hyp * 0.03 * sceneTime;
     // The view height follows the fold core (sliceZoom), gliding through a core fade.
-    vec3 wcore = (walkHost > 0.5 && walkAll()) ? walkCore : vec3(coreP, coreP, 0.0);
-    float sView = 3.0 * mix(sliceZoom(ordco(pickStage(wcore.x, 22))), sliceZoom(ordco(pickStage(wcore.y, 22))),
+    vec3 wcore = (walkHost > 0.5) ? walkCore : vec3(coreP, coreP, 0.0);
+    float sView = 2.0 * mix(sliceZoom(ordco(pickStage(wcore.x, 22))), sliceZoom(ordco(pickStage(wcore.y, 22))),
                             smoothstep(0.0, 1.0, wcore.z));
     float sDz = 0.4 * sView;                                // the planes' spacing goes with the view
     float sPx = sView / resolution.y;                       // one pixel in the world

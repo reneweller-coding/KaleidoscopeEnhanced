@@ -8,6 +8,10 @@
  * tube, lit by a light travelling with the camera, with a colour field that
  * follows the chain and wanders with the music.  The camera flies on the axis
  * and the relief never reaches it.  Endless.
+ * In the app the tunnel has sections (23.12.2026, Tools/scenegen/tube_lib.glsl):
+ * with the music's section the next one comes out of the depth, with a tube of
+ * its own -- round, with three to eight sides, twisted, ribbed -- and a wall of
+ * its own: a chain, or the photo taken apart into pieces with joints between them.
  *
  * Audio Reactivity (structure, not only light):
  *   audioAdvance    -> the flight and the flow through the chain (integrated, jump-free)
@@ -21,11 +25,12 @@
  *                      build-up and bar phase each light a part of the picture of their own; 0 = as before
  *
  * Knobs: chainAP / chainBP / chainCP / chainDP (the chain, rolled per start),
- * morphP (which stage, if any, morphs on with the music), depthP (relief
+ * pieceP (the photo in pieces on the wall, in the app only), morphP (which
+ * stage, if any, morphs on with the music), depthP (relief
  * height), styleP (lit photo / glowing crests), speedP (flight speed),
  * detailP (texture sharpness), paletteP (photo colours / colour field), hueP.
  * chainPhotoOnly (chain_classes.PHOTO_ONLY, set since 17.10.2026): only the photo -- styleP and paletteP have no effect.
-//@params chainAP chainBP chainCP chainDP morphP depthP styleP speedP detailP paletteP
+//@params chainAP chainBP chainCP chainDP pieceP morphP depthP styleP speedP detailP paletteP
 //@audio audioSpread audioKick audioMode audioSwell
 //@body
 float gT, gTC, gSpread, gRot, gMw, gH;
@@ -339,6 +344,16 @@ vec2 chain(vec2 uv)
 }
 // The tube's axis winds slowly: the vanishing point wanders.
 vec2 axisXY(float z) { return vec2(0.35 * sin(z * 0.11) + 0.15 * sin(z * 0.27 + 1.0), 0.3 * sin(z * 0.087 + 0.6) + 0.12 * cos(z * 0.21)); }
+uniform vec3 walkPiece;   // the app's walk of stage P: the class shown (it changes with the section, never by a fade)
+// The tube.  The functions from here to farLight() are the lab with one round tube and a chain on its wall, as the preset
+// editor shows it; the app's last pass has its own (Tools/scenegen/tube_lib.glsl): sections that follow each other, each
+// with a tube of its own and a chain or pieces of the photo (pieceP) on its wall.
+// How far q is from the wall without its relief.
+float tubeR(vec3 q) { return 1.0 - length(q.xy - axisXY(q.z)); }
+// The way out of the tube at q (towards its axis).
+vec3 tubeN(vec3 q) { return -normalize(vec3(q.xy - axisXY(q.z), 0.0)); }
+// Wall units per unit of the way.
+float wallScale() { return 0.32; }
 // Wall coordinates: angle around (jumps by a whole mirror period at the atan
 // cut, so mirrorUV makes it seamless) and depth along.
 vec2 wallUV(vec3 q)
@@ -346,6 +361,16 @@ vec2 wallUV(vec3 q)
     vec2 d = q.xy - axisXY(q.z);
     return mirrorUV(vec2(atan(d.y, d.x) / 3.14159265, q.z * 0.32));   // 2 units around = 6.3 world units: about square
 }
+// The photo on the wall at w, where the chain ends at c.
+vec3 wallPhoto(vec2 w, vec2 c, float lod) { return imgLod(c, lod); }
+// The height of the relief: the photo's brightness.
+float wallRelief(vec2 w, vec2 c, float lod) { return luma(imgLod(c, lod)); }
+// How far the relief rises at q (it lies flat where two sections meet).
+float wallRise(vec3 q) { return 1.0; }
+// The light on the wall itself (joints between pieces).
+float wallLight(vec3 q, vec2 w, float fp) { return 1.0; }
+// The light at the far end of the tunnel.
+float farLight() { return 1.0; }
 // Distance to the wall: radius 1 minus the relief (the chain's smooth brightness).
 // The relief height: the chain's brightness, blurred more where the chain
 // squeezes the photo (its local stretch J), so the relief never gets finer
@@ -353,7 +378,7 @@ vec2 wallUV(vec3 q)
 float wallHeight(vec2 w, vec2 c)
 {
     float J = length(mirrorUV(chain(w + vec2(0.01, 0.01))) - mirrorUV(c)) / 0.0141;
-    return luma(imgLod(c, 4.0 + clamp(log2(max(J, 1.0)), 0.0, 5.0)));
+    return wallRelief(w, c, 4.0 + clamp(log2(max(J, 1.0)), 0.0, 5.0));
 }
 float tunnelD(vec3 q, out vec2 c)
 {
@@ -361,7 +386,7 @@ float tunnelD(vec3 q, out vec2 c)
     c = chain(w);
     // In the march one chain per step: the relief blurred by a fixed amount
     // (the stretch-dependent blur of wallHeight needs a second chain).
-    return (1.0 - gH * luma(imgLod(c, 5.0))) - length(q.xy - axisXY(q.z));
+    return tubeR(q) - gH * wallRise(q) * wallRelief(w, c, 5.0);
 }
 
 void main()
@@ -390,20 +415,20 @@ void main()
     // was most of the frame: 8 ms at 2880x1620).
     for (int i = 0; i < 64; ++i) {
         vec3 q = ro + rd * t;
-        float db = (1.0 - gH) - length(q.xy - axisXY(q.z));
+        float db = tubeR(q) - gH;
         if (db < 0.01 || t > 28.0) break;
-        t += db * 0.8;
+        t += db * 0.9;
     }
     // Phase 2: through the relief layer with the chain.
     for (int i = 0; i < 90; ++i) {
         d = tunnelD(ro + rd * t, c);
-        if (d < 0.0015 * t) { hit = true; break; }
+        if (d < 0.0015 * t * (1.0 + 0.2 * t)) { hit = true; break; }   // far away, in the haze, less exactly
         t += d * 0.55;
         if (t > 28.0) break;
     }
     float hueF = hueP * 0.159 + 0.12 * audioPhase + 0.004 * sceneTime + 0.3 * mode;
     vec3 fogC = hsv2rgb(vec3(fract(hueF + 0.5), 0.5, 1.0)) * (0.04 + 0.08 * swell);
-    if (chainPhotoOnly) fogC = imgLod(vec2(0.5) + 0.2 * p, 6.0) * (0.12 + 0.24 * swell);   // the photo's own colour
+    if (chainPhotoOnly) fogC = imgLod(vec2(0.5) + 0.2 * p, 6.0) * (0.12 + 0.24 * swell) * farLight();   // the photo's own colour
     vec3 col = fogC;
     if (hit) {
         vec3 q = ro + rd * t;
@@ -415,20 +440,21 @@ void main()
         // difference, so a mirror seam on one side does not blur the other.
         // Across the tube a pixel covers t/res of wall; along it (grazing view)
         // that divided by the cosine of the viewing angle -- up to ~30x longer.
-        float pxW = t * 2.0 / resolution.y * 0.32;
-        float pxZ = pxW / max(abs(dot(normalize(vec3(q.xy - axisXY(q.z), 0.0)), rd)), 0.03);
         vec2 w0 = wallUV(q);
+        vec3 nTube = tubeN(q);
+        float pxW = t * 2.0 / resolution.y * wallScale();
+        float pxZ = pxW / max(abs(dot(nTube, rd)), 0.03);
+        c = chain(w0);
         vec2 m0c = mirrorUV(c);
         float fx = min(length(mirrorUV(chain(w0 + vec2(pxW, 0.0))) - m0c), length(m0c - mirrorUV(chain(w0 - vec2(pxW, 0.0)))));
         float fy = min(length(mirrorUV(chain(w0 + vec2(0.0, pxZ))) - m0c), length(m0c - mirrorUV(chain(w0 - vec2(0.0, pxZ)))));
         float lod = clamp(log2(max(max(fx, fy) * 1024.0, 1.0)) + 1.0 - 1.2 * clamp(detailP, 0.0, 1.0), 0.0, 9.0);
         // Where the chain squeezes the photo below a pixel, its relief is only
         // grain: fade the relief normal toward the smooth tube normal there.
-        vec3 nTube = -normalize(vec3(q.xy - axisXY(q.z), 0.0));
         n = normalize(mix(nTube, n, clamp(1.0 - (log2(max(max(fx, fy) * 1024.0, 1.0)) - 4.0) / 2.5, 0.0, 1.0)));
-        vec3 ph = imgLod(c, lod);
+        vec3 ph = wallPhoto(w0, c, lod);
         float m0 = luma(ph);
-        float hgt = wallHeight(wallUV(q), c);                          // relief height 0..1 (crest = 1)
+        float hgt = wallHeight(w0, c);                                // relief height 0..1 (crest = 1)
         vec2 cm = mirrorUV(c);
         // The hue follows the chain's coordinates -- but not where they change
         // faster than a pixel (that would be colour noise): fade by the footprint.
@@ -447,7 +473,7 @@ void main()
         float diff = 0.55 * max(dot(n, Lh), 0.0) + 0.35 * (0.5 + 0.5 * dot(n, Lk));   // wrapped key: no dark half
         float spec = pow(max(dot(reflect(-Lh, n), -rd), 0.0), 24.0);
         float ao = 0.45 + 0.55 * hgt;                              // the valleys of the relief lie in shade
-        vec3 surf = tex * lc * (0.5 + 1.25 * diff) * ao + lc * spec * (0.15 + 0.35 * swell);
+        vec3 surf = (tex * lc * (0.5 + 1.25 * diff) * ao + lc * spec * (0.15 + 0.35 * swell)) * wallLight(q, w0, pxW);
         // Glowing crests: the relief's ridges light up in the palette colour.
         float crest = smoothstep(0.45, 0.85, hgt);
         float fres = pow(1.0 - abs(dot(n, -rd)), 3.0);

@@ -1228,6 +1228,7 @@ protected:
     GLint            m_stateFracUni = -1;      ///< Location of "stateFrac".
     GLint            m_statePrevUni = -1;      ///< Location of "texStatePrev" (-1: the scene shows only the newest).
     static const int StateUnit = 37;           ///< Texture unit of texState.
+    static const int ChainPrevUnit = 49;       ///< Texture unit of texPrev3 (3D labs: the coordinates one frame ago).
     static const int StatePrevUnit = 48;       ///< Texture unit of texStatePrev: the field one step before, so a
                                                ///< scene can show mix( prev, newest, stateFrac ) -- a field stepped
                                                ///< 20 times a second otherwise changes in steps (DeJongNebula).
@@ -1281,6 +1282,25 @@ protected:
                                    ///< grade="...".
     int m_gradeMode = 0;                    ///< Grade rolled for the current activation (0 = none).
 
+    static const int WalkStages = 10; ///< Walk stages: A..D, the look, space, core, body, the stage order, the pieces.
+    /** One world of a chain lab that plays in acts (stepActs()): the classes its stages show, the seeds of its pieces
+     * and the photo it is made of.
+     **/
+    struct ChainWorld
+    {
+        int   kind = 0;                   ///< Kind of world (kWorldName in EffectShader.cpp).
+        float x0[WalkStages] = {};        ///< Knob value shown per walk stage.
+        float x1[WalkStages] = {};        ///< Fade target per walk stage.
+        float f[WalkStages] = {};         ///< Fade progress 0..1 per walk stage.
+        float fadeDur[WalkStages] = {};   ///< Fade length per walk stage, seconds.
+        bool  fading[WalkStages] = {};    ///< Stage is fading to x1.
+        float pieceW[4] = { 0, 0, 1, 0 }; ///< Uniform pieceW: the cut's seed, the view shown, the next one, how far.
+        float photoB = 0.f;               ///< 1: the world shows the second photo (texPhotoB0/1) instead of the first.
+        float tube[4] = { 0, 0, 0, 0 }; ///< The tunnel lab's tube: sides (0 round), roundness of the corners, turn per
+                                        ///< unit of the way, depth of the ribs.
+        float farLight = 1.f;             ///< The tunnel lab's light at the far end.
+    };
+
     /** Host side of the chain lab's walk (uniforms walkA..walkD, walkS, walkHost).
      *
      * The shader alone cannot let the music choose where a stage walks: it has no
@@ -1295,38 +1315,74 @@ protected:
      **/
     struct ChainWalk
     {
-        bool  active = false; ///< Walk mode rolled (morphP >= 0.5) and the shader takes host walks.
-        bool  pending = true; ///< Reset due (activation); done lazily once the program exists.
-        float x0[9] = {};     ///< Knob value shown per stage (A, B, C, D, look, space, core, body).
-        float x1[9] = {};                                       ///< Fade target per stage.
-        float f[9] = {};                                        ///< Fade progress 0..1 per stage.
-        float fadeDur[9] = {};                                  ///< Fade length per stage, seconds.
-        float hold[9] = {};                                     ///< Seconds since the stage last changed.
-        bool  fading[9] = {};                                   ///< Stage is fading to x1.
+        bool  active = false;      ///< Walk mode rolled (morphP >= 0.5) and the shader takes host walks.
+        bool  pending = true;      ///< Reset due (activation); done lazily once the program exists.
+        float x0[WalkStages] = {}; ///< Knob value shown per stage (A, B, C, D, look, space, core, body).
+        float x1[WalkStages] = {};                                             ///< Fade target per stage.
+        float f[WalkStages] = {};                                              ///< Fade progress 0..1 per stage.
+        float fadeDur[WalkStages] = {};                                        ///< Fade length per stage, seconds.
+        float hold[WalkStages] = {}; ///< Seconds since the stage last changed.
+        bool  fading[WalkStages] = {};                                         ///< Stage is fading to x1.
         int   lastSection = -1; ///< Last seen AudioFeatures::sectionCount (-1 = not yet).
-        int   lastDrop = -1;                                    ///< Last seen AudioFeatures::dropCount.
+        int   lastDrop = -1;                                                   ///< Last seen AudioFeatures::dropCount.
         bool  cueLive = false; ///< M_CueLive at the previous step (a switch re-adopts the counters).
-        float energy = 0.5f;                                    ///< Slowly smoothed arousal (8 s).
+        float energy = 0.5f;                                                   ///< Slowly smoothed arousal (8 s).
         float energyFast = 0.5f; ///< Arousal smoothed over ~1 s: drives the walk's speed.
         float fluxS = 0.f;       ///< Spectral flux smoothed over ~0.5 s: bursts hurry a fade.
         float rate = 1.f;        ///< Current music speed of the walk (fades and holds), 0.25 .. 2.5.
-        float harmCool = 0.f;                                   ///< Cooldown for harmonic-change walks, seconds.
+        float harmCool = 0.f;    ///< Cooldown for harmonic-change walks, seconds.
         float rest = 0.f; ///< Seconds the chain still stands after its last fade (24 (1 - energy)^2: long in calm
                           ///< music); hold, harmonic and phrase walks wait for it, sections and drops do not.
         float lastPhrase = -1.f; ///< AudioFeatures::phrasePos of the previous frame (-1 = not yet): its wrap is an
                                  ///< 8-bar boundary.
         int   phraseN = 0;       ///< Phrase boundaries seen: odd ones bring a new variant, even ones a new transform.
-        float next[9] = {}; ///< 3D lab: a structure stage's next target, picked ahead (its geometry forged meanwhile).
-        bool                                  hasNext[9] = {};  ///< next[s] is valid.
-        float endHold = 0.f; ///< 3D lab: seconds a finished structure fade has held for the next phrase boundary.
-        float tiltA = 0.f;   ///< Direction of the time tilt (radians, eased toward tiltTarget; uniform tiltA).
-        float                                 tiltTarget = 0.f; ///< The current section's tilt direction.
+        float next[WalkStages] = {}; ///< 3D lab: a structure stage's next target, picked ahead (its geometry forged
+                                     ///< meanwhile).
+        bool                                         hasNext[WalkStages] = {}; ///< next[s] is valid.
+        float endHold = 0.f;    ///< 3D lab: seconds a finished structure fade has held for the next phrase boundary.
+        float tiltA = 0.f;      ///< Direction of the time tilt (radians, eased toward tiltTarget; uniform tiltA).
+        float tiltTarget = 0.f; ///< The current section's tilt direction.
         std::map<int, float> sectionTilt; ///< Tilt direction per section id: a returning section returns to it.
-        std::map<int, std::array<float, 9>>   sectionLook; ///< Look per section id: a returning section returns to it.
-        std::chrono::steady_clock::time_point last;             ///< Wall clock of the previous step.
-        bool                                  hasLast = false;  ///< last is valid.
+        std::map<int, std::array<float, WalkStages>> sectionLook; ///< Look per section id: a returning section returns
+                                                                  ///< to it.
+        std::chrono::steady_clock::time_point last;                            ///< Wall clock of the previous step.
+        bool                                  hasLast = false;                 ///< last is valid.
         std::minstd_rand rng; ///< Own random stream (keeps the scene's rand() stream untouched per frame).
-    } m_walk;                                                   ///< The walk of this activation (chain labs only).
+        /** @name The acts (23.12.2026)
+         *  A lab with the piece stage plays in acts: worlds of different kinds follow each other, at times two of them
+         *  stand in one picture (stepActs()).
+         *  @{ */
+        bool                               acts = false;               ///< This activation plays in acts.
+        bool                               skins = false; ///< A 3D lab: its surface plays in acts (nextSkin()).
+        std::vector<std::pair<int, float>> todo;          ///< 3D labs: the stage walks still to come, one by one.
+        std::array<float, WalkStages>      skin = {};                  ///< 3D labs: where these walks lead.
+        float                              skinW[4] = { 0, 0, 1, 0 };  ///< 3D labs: pieceW of the pieces to come.
+        float                              skinAge = 0.f; ///< 3D labs: seconds of music time since nextSkin().
+        int                                actN = 0;      ///< Acts begun so far (runChainPasses() sees a new one).
+        ChainWorld                         old;                        ///< The world going out while phase is not 0.
+        int                                kind = 0;                   ///< Kind of the current world.
+        float pieceW[4] = { 0, 0, 1, 0 }; ///< The current world's pieceW (ChainWorld::pieceW).
+        float photoB = 0.f;               ///< The current world's photo (ChainWorld::photoB).
+        float glideWait = 12.f;           ///< Seconds until the pieces glide on to their next view.
+        float age = 0.f;                  ///< Seconds of music time the current world has been on.
+        int   phase = 0;                  ///< 0 one world, 1 the mask opens, 2 two worlds stand, 3 it opens fully.
+        float mask = 1.f;                 ///< How far the current world covers the old one, 0..1.
+        float maskFrom = 0.f;             ///< Mask at the start of its move (phase 1 and 3).
+        float maskTo = 1.f;               ///< Mask at the end of its move: 1, or about a half for two worlds.
+        float maskU = 0.f;                ///< Progress of the move 0..1; in phase 2 the seconds the two have stood.
+        float                              maskDur = 7.f;              ///< Length of the move, seconds.
+        float                              stand = 30.f;               ///< Seconds two worlds stand side by side.
+        int maskKind = 0; ///< Kind of the mask (acField() in Tools/scenegen/act_lib.glsl).
+        float                              maskSeed = 0.f;             ///< Seed of the mask.
+        float                              maskEdge = 0.2f;            ///< Width of its edge.
+        float  tube[4] = { 0, 0, 0, 0 };        ///< The current section's tube in the tunnel lab (ChainWorld::tube).
+        float  farLight = 1.f;                  ///< The light at its far end (ChainWorld::farLight).
+        float  ahead = 0.f;                     ///< Tunnel lab: how far ahead of the camera the coming section begins.
+        float  approach = 1.f;                  ///< Tunnel lab: units a second it comes nearer at least.
+        double way = 0.0;                       ///< Tunnel lab: how far the flight had got at the last step.
+        std::map<int, ChainWorld> sectionWorld; ///< World per section id: a returning section brings its world back.
+        /** @} */
+    } m_walk; ///< The walk of this activation (chain labs only).
 
     // ---- the modulation (Modulation.h, ShaderModScan.h) ----
     /**  Decides once which knobs and constants of this scene may move, and writes the program's source with its
@@ -1436,6 +1492,18 @@ protected:
     // ---- Chain runner: the lab's chain as one small pass per transform ----
     std::string m_compileFile; ///< Engine/ChainPass/Final_NAME.frag when this lab runs its chain as passes (else
                                ///< null: the fragment file itself).
+    GLuint m_piTex[3] = {};    ///< Per world (3D labs: per plane) the pieces' joint distance, light and photo share
+                               ///< (RGBA16F), made on use.
+    GLuint m_piFbo[3] = {};    ///< Their framebuffers (the coordinate texture of the pass is attached as target 0).
+    GLuint m_pvTex[2] = {};    ///< Per world the chain coordinate one frame ago, on a quarter of the picture's grid
+                               ///< (RG32F).
+    GLuint m_pvFbo[2] = {};                                  ///< Their framebuffers.
+    int    m_pvW = 0;                                        ///< Width of m_pvTex.
+    int    m_pvH = 0;                                        ///< Height of m_pvTex.
+    int    m_cpLast[2] = { -1, -1 };      ///< Per world the texture of m_cpTex its last coordinate is in, -1: none.
+    int    m_cpLast3[3] = { -1, -1, -1 }; ///< The same per projection plane (3D labs; m_pvTex[0], side by side).
+    int    m_cpAct = 0;                                      ///< ChainWalk::actN when m_cpLast was written.
+    double m_cpLastAt = 0.0;                                 ///< When that was, seconds of the engine's clock.
     GLuint m_cpFbo[8] = {};                                  ///< Framebuffers of the coordinate textures.
     GLuint m_cpTex[8] = {}; ///< Coordinate textures (ping-pong plus fade temporaries; 5 for the flat labs, 8 RGBA32F
                             ///< for the 3D lab).
@@ -1493,6 +1561,10 @@ protected:
     std::map<std::string, float>            m_chainConsts;  ///< Knobs frozen as constants (ChainLike*): name -> value.
     std::map<std::string, std::vector<int>> m_chainOpening; ///< Stage knob -> positions of its classes streaming into
                                                             ///< an opening, from "// @chainopening".
+    std::vector<int> m_plainMaps;   ///< Positions of the maps (stage A) too plain to be an act's world alone, from
+                                    ///< "// @chainplain chainAP".
+    std::vector<int> m_pieceGroups; ///< Sizes of the piece stage's class groups (cut, space, nested, whole), from
+                                    ///< "// @chaingroups pieceP".
     std::map<std::string, std::vector<int>> m_chainSS; ///< Stage knob -> positions of its classes that sparkle most
                                                        ///< (supersampled), from "// @chainss".
     /**  Whether a stage A..D shows, or fades to, a class of m_chainSS (the runner then supersamples).
@@ -1524,13 +1596,14 @@ protected:
     float closedClass( int s, float x ) const;
     /**  How poor the 3D lab's world at the structure knob values looks from the lab's camera: its share of rays
      * into the haze, its share of pixels on a fine-grained carpet, or a stretch of the flight in haze, whichever is
-     * worst (Engine/chain3d_worlds.tsv, measured by Tools/chain3d_world_probe.py); above 0.4 (WorldLine) the world
+     * worst (Engine/chain3d_worlds.tsv, measured by Tools/chain3d_world_probe.py); for the slice lab the share of its
+     * cut drawn out into stripes or ground to grain (Engine/chain3d_slices.tsv).  Above 0.4 (WorldLine) the world
      * counts as poor.
      *
      * @param x  Knob value per walk stage, as m_walk.x0; only the structure stages 5..7 are read. (in)
      *
      * @return
-     *   The poorness 0..1; 0 for any shader but ChainLab3D, without the table, if the lab's class lists no longer
+     *   The poorness 0..1; 0 for any shader but the two 3D labs, without the table, if the lab's class lists no longer
      *   match it, or with KALEIDO_NO_WORLD_FILTER set.
      **/
     float worldPoorness( const float *x ) const;
@@ -1565,19 +1638,22 @@ protected:
      *   or with M_ClassNovelty off.
      **/
     float classNoveltyAt( int s, float x, double now ) const;
-    float m_walkLo[9] = {}; ///< Lower end of the range the entry allows each walk stage (its float knob range).
-    float m_walkHi[9] = { 1.f, 1.f, 1.f, 1.f, 1.f, 1.f, 1.f, 1.f, 1.f }; ///< Upper end of that range.
+    float m_walkLo[WalkStages] = {}; ///< Lower end of the range the entry allows each walk stage (its float knob
+                                     ///< range).
+    float m_walkHi[WalkStages] = { 1.f, 1.f, 1.f, 1.f, 1.f, 1.f, 1.f, 1.f, 1.f, 1.f }; ///< Upper end of that range.
     int   m_walkingLab = -1; ///< isWalkingLab(): -1 = not decided yet, 0 = no, 1 = yes.
-    int   m_seenPos[9] = { -1, -1, -1, -1, -1, -1, -1, -1, -1 }; ///< Class position each stage showed when it was last
-                                                                 ///< stamped into M_ClassSeen (-1: not yet).
-    std::chrono::steady_clock::time_point m_seenAt;              ///< When the classes on screen were last all stamped.
-    bool                                  m_seenValid = false;           ///< m_seenAt is valid (reset per activation).
-    GLuint                                m_walkProg = 0;                ///< Program the walk locations belong to.
-    GLint m_walkLoc[9] = { -1, -1, -1, -1, -1,
-                           -1, -1, -1, -1 }; ///< Locations of walkA..walkD, walkS, walkSpace, walkCore, walkBody (-1 =
-                                             ///< stage absent).
-    GLint m_walkHostLoc = -1;                ///< Location of walkHost (-1: not a chain lab).
-    GLint m_tiltALoc = -1;                   ///< Location of tiltA (the time tilt's direction).
+    int   m_seenPos[WalkStages] = { -1, -1, -1, -1, -1,
+                                    -1, -1, -1, -1, -1 };      ///< Class position each stage showed when it was last
+                                                               ///< stamped into M_ClassSeen (-1: not yet).
+    std::chrono::steady_clock::time_point m_seenAt;            ///< When the classes on screen were last all stamped.
+    bool                                  m_seenValid = false; ///< m_seenAt is valid (reset per activation).
+    GLuint                                m_walkProg = 0;      ///< Program the walk locations belong to.
+    GLint m_walkLoc[WalkStages] = { -1, -1, -1, -1, -1,
+                                    -1, -1, -1, -1, -1 }; ///< Locations of walkA..walkD, walkS, walkSpace, walkCore,
+                                                          ///< walkBody (-1 = stage absent).
+    GLint m_walkHostLoc = -1;                             ///< Location of walkHost (-1: not a chain lab).
+    GLint m_tiltALoc = -1;                                ///< Location of tiltA (the time tilt's direction).
+    GLint m_pieceWLoc = -1; ///< Location of pieceW in the lab's own program (-1: the passes take it).
     /** Re-reads the rolled knobs into the walk state (called lazily after an activation). */
     void resetChainWalk();
     /**  Sets the stage knobs to the classes the chain lab fading out shows (by class name; see s_lastChain in
@@ -1587,7 +1663,7 @@ protected:
      *   Changes s_noCarrySet.
      **/
     void carryChainOver();
-    bool m_walkCarried[9] = {}; ///< Stage knob taken over from the lab fading out at this activation.
+    bool m_walkCarried[WalkStages] = {}; ///< Stage knob taken over from the lab fading out at this activation.
     /**  Advances the walk by one frame from the music and uploads the walk uniforms (program must be bound).
      *
      * @param audio  This frame's audio features; with live score cues their section and drop counts replace the
@@ -1605,6 +1681,99 @@ protected:
      * @param dur     Fade duration in seconds. (in)
      **/
     void startWalk( int s, float target, float dur );
+    /**  A target for walk stage s: on the calm..energetic scale of its classes near the music's energy, inside the
+     * range the preset entry allows, weighted by taste and novelty, and none that makes a poor chain or world.
+     *
+     * @param s    Walk stage index (as kWalkKnob). (in)
+     * @param Eb   The music's energy 0..1, raised by a build-up. (in)
+     * @param now  The wall clock, seconds since the epoch. (in)
+     *
+     * @return
+     *   The knob value 0..1; in a lab that plays in acts never 'none' for the stages A..D.
+     **/
+    float pickWalk( int s, float Eb, double now );
+    /**  Whether the current world shows a transform on stage s (class 0 is 'none'); only such stages walk in an act.
+     *
+     * @param s  Walk stage, 0..3 for A..D. (in)
+     *
+     * @return
+     *   True if the stage shows a class other than 'none'.
+     **/
+    bool stageOn( int s ) const;
+    /**  The kind of the next world: from a shuffled bag, so no kind returns before all the others were shown.
+     *
+     * @return
+     *   The kind, 0..6.
+     *
+     * @sideeffects
+     *   Changes s_worldBag.
+     **/
+    int nextWorldKind();
+
+    /**  A new surface for the bodies of a 3D lab: one of the kinds of world of the flat labs (one map, a flow, a mirror
+     * chain, the photo cut into pieces ...), with only the stages that kind is made of.  The walk gets there stage by
+     * stage (stepSkin()).
+     *
+     * @param back     The surface to bring back (a returning section), or null for a new one. (in)
+     * @param Eb       The music's energy 0..1, raised by a build-up. (in)
+     * @param now      The wall clock, seconds since the epoch. (in)
+     * @param at_once  Show it at once (the activation's first). (in)
+     **/
+    void nextSkin( const std::array<float, WalkStages> *back, float Eb, double now, bool at_once );
+
+    /**  One frame of a 3D lab's surface: starts the next walk to the new surface, moves the pieces on.
+     *
+     * @param f            The frame's audio features. (in)
+     * @param dt           Seconds since the last frame. (in)
+     * @param Eb           The music's energy 0..1, raised by a build-up. (in)
+     * @param phrase_turn  An 8-bar boundary passed. (in)
+     * @param now          The wall clock, seconds since the epoch. (in)
+     **/
+    void stepSkin( const AudioFeatures &f, float dt, float Eb, bool phrase_turn, double now );
+
+    /**  The pieces glide on to their next view: at a phrase boundary, or when they have stood long enough.
+     *
+     * @param step         Seconds of music time since the last frame. (in)
+     * @param phrase_turn  An 8-bar boundary passed. (in)
+     **/
+    void glidePieces( float step, bool phrase_turn );
+    /**  Makes a new world of a kind the current one (m_walk): its classes, its order, its seeds and its photo.
+     *
+     * @param kind  Kind of world (kWorldName in EffectShader.cpp). (in)
+     * @param Eb    The music's energy 0..1, raised by a build-up. (in)
+     * @param now   The wall clock, seconds since the epoch. (in)
+     **/
+    void buildWorld( int kind, float Eb, double now );
+    /**  Gives the current world of the tunnel lab its tube (m_walk.tube) and the light at its far end.
+     **/
+    void buildTube();
+    /**  The current world as a ChainWorld.
+     *
+     * @return
+     *   A copy of the walk's stage values, seeds and photo.
+     **/
+    ChainWorld shownWorld() const;
+    /**  Brings a new world in behind a mask: the current one becomes the old one, the new one starts at mask 0.
+     *
+     * @param back  A world to bring back (a returning section), or null for a new one. (in)
+     * @param Eb    The music's energy 0..1, raised by a build-up. (in)
+     * @param dur   Length of the change in seconds. (in)
+     * @param two   Whether the mask stops half way, so that two worlds stand in the picture for a while. (in)
+     * @param now   The wall clock, seconds since the epoch. (in)
+     **/
+    void beginAct( const ChainWorld *back, float Eb, float dur, bool two, double now );
+    /**  Advances the acts by one frame: when the next world comes (a music section, a drop, a phrase boundary once the
+     * world has stood its time), the mask between two worlds, and the glide of the pieces to their next view.
+     *
+     * @param f            This frame's audio features. (in)
+     * @param dt           Seconds since the last frame (0 while the picture is frozen). (in)
+     * @param Eb           The music's energy 0..1, raised by a build-up. (in)
+     * @param section      A new music section began. (in)
+     * @param drop         A drop hit. (in)
+     * @param phrase_turn  An 8-bar boundary passed. (in)
+     * @param now          The wall clock, seconds since the epoch. (in)
+     **/
+    void stepActs( const AudioFeatures &f, float dt, float Eb, bool section, bool drop, bool phrase_turn, double now );
     int  m_usesMandelbrot = -1; ///< Cached usesMandelbrot() result (-1 = not yet queried): the deep-zoom Mandelbrot
                                 ///< field texture, `texMandelbrot`.
     int m_usesPhysarum = -1;    ///< Cached usesPhysarum() result (-1 = not yet queried): the Physarum trail map,

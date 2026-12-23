@@ -17,6 +17,8 @@ compiles in milliseconds, once.
 Pass contract (uniforms set by the app):
   texIn      the previous coordinate (RG32F), read at this pixel
   firstPass  1: start from the screen (screenP() * 0.5 + 0.5) instead of texIn
+  rawIn      bit 0: texIn, bit 1: texB holds a coordinate to be taken as it is, not mirrored into the photo (a start
+             that fades: the first stage reads the start unmirrored, so it must while something fades in before it)
   subV       the class's sub-variant 0..1 (mirrors, arms, lattice ...)
   resolution, sceneTime, audioAdvance, audioPhase, audioSwell, speedP
              the same values the lab receives (they drive gT, gRot, gCw ...)
@@ -171,20 +173,40 @@ IMG_SS_NEW = """    vec3 col;
         col = imgLod(c0, lod);
     }"""
 
-def write_final(rel, name, bake=0):
+def write_final(rel, name, bake=0, acts=None):
     """The lab's own last pass: its main as it is, the chain read from texChain.
     Only what main reaches is kept (the stage machinery is not), and the walk
-    uniforms stay referenced: the app finds a lab's stages by their locations."""
+    uniforms stay referenced: the app finds a lab's stages by their locations.
+    acts: "worlds", the 2D lab's two worlds in one picture (act_lib.glsl replaces worldCol()), or "tube", the tunnel's
+    sections (tube_lib.glsl replaces the functions of the tube and its wall by its own of the same names)."""
     lab = lab_source(rel)
     body = strip_comments(lab)
     body = re.sub(r"#ifdef SPEC_.*?#endif\n", "", body, flags=re.S)
     items = [it for it in top_level_items(body) if not (it[0] == "pp" and it[2].startswith("#version"))]
+    if acts == "tube":
+        lib = top_level_items(strip_comments(io.open(os.path.join(SG, "tube_lib.glsl"), encoding="utf-8").read()))
+        # what the sections need from the shared library and the tunnel lab itself does not: the second photo, the noise
+        have = {n for k, nm, _ in items if k != "pp" for n in ([nm] if k == "func" else nm)}
+        more = []
+        for it in top_level_items(strip_comments(lab_source("Scene2D/ChainLab2D.frag"))):
+            names = [it[1]] if it[0] == "func" else (list(it[1]) if it[0] == "decl" else [])
+            if any(n in ("imgB", "texPhotoB0", "texPhotoB1", "photoBMix", "valueNoise2", "hash21", "hash22") and n not in have for n in names):
+                more.append(it)
+        own = {it[1] for it in lib if it[0] == "func"}
+        at = next(i for i, it in enumerate(items) if it[0] == "func" and it[1] == "tubeR")
+        gone = lambda it: it[0] == "func" and it[1] in own
+        items = [it for it in items[:at] if not gone(it)] + more + lib + [it for it in items[at:] if not gone(it)]
+    elif acts:
+        act = strip_comments(io.open(os.path.join(SG, "act_lib.glsl"), encoding="utf-8").read())
+        items = [it for it in items if not (it[0] == "func" and it[1] in ("worldCol", "imgChain", "chain"))] + top_level_items(act)
     fin_funcs = {}
     for kind, nm, text in items:
         if kind == "func":
             fin_funcs.setdefault(nm, []).append(text)
     mt = fin_funcs.pop("main")[0]
-    if bake:
+    if acts:
+        pass                                    # act_lib.glsl's acChain() and tube_lib.glsl's chain() read the coordinates
+    elif bake:
         # the chain baked over its input square [0,1]^2 (stored mirrored, sampled
         # with mirrored repeat): every use of it here mirrors anyway
         fin_funcs["chain"] = ["vec2 chain(vec2 p)\n{\n    return texture(texChain, p).xy;\n}"]
@@ -194,10 +216,10 @@ def write_final(rel, name, bake=0):
             fin_funcs["imgChain"] = [t.replace(IMG_SS_OLD, IMG_SS_NEW) for t in fin_funcs["imgChain"]]
     i = mt.rstrip().rfind("finish(")
     assert i > 0, rel
-    walks = [w for w in ("walkA", "walkB", "walkC", "walkD", "walkO") if re.search(r"\b%s\b" % w, body.split("void main()")[0])]
+    walks = [w for w in ("walkA", "walkB", "walkC", "walkD", "walkO", "walkPiece") if re.search(r"\b%s\b" % w, body.split("void main()")[0])]
     mt = mt[:i] + ("if (walkHost < -1.0) col += vec3(%s);   // keeps the walk uniforms\n    " % " + ".join(w + ".x" for w in walks)
                    + mt[i:])
-    need = idents(mt) | {"chain"}
+    need = idents(mt) | (set() if acts else {"chain"})
     keep_f, frontier = set(), set(n for n in need if n in fin_funcs)
     while frontier:
         f = frontier.pop()
@@ -225,13 +247,14 @@ def write_final(rel, name, bake=0):
         elif kind == "decl":
             if any(n in used for n in nm):
                 out.append(text.strip())
-        elif nm in keep_f and nm not in done_f and nm != "chain":
+        elif nm in keep_f and nm not in done_f and (nm != "chain" or acts == "tube"):
             done_f.add(nm)
             out.extend(t.strip() for t in fin_funcs[nm])
     out.append(mt.strip())
-    # chain() before the first function: imgChain calls it early in the file
-    first_fn = next(i for i, o in enumerate(out) if i > 4 and o.rstrip().endswith("}"))
-    out.insert(first_fn, fin_funcs["chain"][0])
+    if not acts:
+        # chain() before the first function: imgChain calls it early in the file
+        first_fn = next(i for i, o in enumerate(out) if i > 4 and o.rstrip().endswith("}"))
+        out.insert(first_fn, fin_funcs["chain"][0])
     _DocFile(os.path.join(OUT, "Final_%s.frag" % name)).write("\n".join(out) + "\n")
 
 def preprocess(text, defined, undefined):
@@ -411,7 +434,7 @@ def write_3d(base="ChainLab3D"):
     a = geo_src.index("    if (f <= 0.0) return d0;", i0)
     b = geo_src.index("    return mix(d0, d1, f);", a)
     b = geo_src.index("\n", b) + 1
-    geo_src = (geo_src[:a] + "#if SPEC_SP0 == SPEC_SP1 && SPEC_CO0 == SPEC_CO1 && SPEC_BO0 == SPEC_BO1\n    return d0;\n#else\n"
+    geo_src = (geo_src[:a] + "#if SPEC_SP0 == SPEC_SP1 && SPEC_CO0 == SPEC_CO1 && SPEC_BO0 == SPEC_BO1 && !defined(SPEC_VARIANT)\n    return d0;\n#else\n"
                + geo_src[a:b] + "#endif\n" + geo_src[b:])
     _DocFile(os.path.join(OUT, "Geom_" + base + ".frag")).write(assemble(
         geo_src, geo_main, ["layout(location = 0) out vec4 gbPos;   // folded hit point, distance (-1: no hit)",
@@ -446,8 +469,13 @@ def write_3d(base="ChainLab3D"):
         "    // colour and relief for every pixel: the derivatives must not sit in a pixel branch\n"
         "    vec3 q = ro + rd * max(t, 0.0);\n"
         "    vec3 n = normalize(gn.xyz + vec3(1e-6));\n"
-        "    float lod = clamp(log2(max(t, 0.05) * gWorldK * 2.0) + 1.5 * (1.0 - clamp(detailP, 0.0, 1.0)), 0.0, 7.0);\n"
-        "    vec3 nGeo = n;                                          // texture on the geometric normal, light on the bumped one\n"
+        "    float lod = clamp(log2(max(t, 0.05) * gWorldK * 2.0) + 1.5 * (1.0 - clamp(detailP, 0.0, 1.0)), 0.0, 7.0);\n" +
+        ("    vec3 nGeo = cutNormal(ip, n);                           // the photo lies in the cut, not on the body's side\n" if slice_ else
+         "    vec3 nGeo = n;                                          // texture on the geometric normal, light on the bumped one\n") +
+        "    float shade = gn.w;\n"
+        "    vec3 nCalm = n;\n"
+        "    float dust = hit ? calmDust(ip, rd, nCalm, shade) : 0.0;\n"
+        "    lod = mix(lod, 9.0, dust);                              // dust has no picture, only the photo's mean colour\n"
         "    vec3 tex0 = colour3T(nGeo, lod, chainPal());\n"
         "    // relief: the colour chain's brightness as height; its slope on the surface from the\n"
         "    // screen-space derivatives (bump mapping without tangents, Mikkelsen 2010)\n"
@@ -462,7 +490,7 @@ def write_3d(base="ChainLab3D"):
         "        n = normalize(n - sg * 0.05 * smoothstep(0.3, 1.0, reliefP));\n"
         "    }\n" + rest +
         "    // keeps the walk uniforms: the app finds the lab's stages by their locations\n"
-        "    if (walkHost < -1.0) col += vec3(walkA.x + walkB.x + walkC.x + walkD.x + walkS.x + walkSpace.x + walkCore.x + walkBody.x);\n"
+        "    if (walkHost < -1.0) col += vec3(walkA.x + walkB.x + walkC.x + walkD.x + walkS.x + walkPiece.x + walkSpace.x + walkCore.x + walkBody.x);\n"
         "    finish(col);\n}\n")
     # inside the hit branch: the G-buffer replaces the march results
     _nline = "        vec3 n = normalS(q);\n" if slice_ else "        vec3 n = normal3(q);\n"
@@ -473,29 +501,117 @@ def write_3d(base="ChainLab3D"):
     k0 = fin_main.index("        if (!chainPhotoOnly && reliefP > 0.3) {")
     k1 = fin_main.index("        vec3 tex = colour3(")
     fin_main = fin_main[:k0] + fin_main[k1:]
-    fin_main = re.sub(r"        vec3 tex = colour3\(fp, nGeo, lod, [^;]*\);", "        vec3 tex = tex0;", fin_main)
+    fin_main = re.sub(r"        vec3 tex = colour3\(fp, nGeo, lod, [^;]*\);", "        float ao = shade;\n        n = nCalm;\n        vec3 tex = tex0;", fin_main)
     fin_main = re.sub(r"        float ao = 0\.0;\n        for \(int k = 1; k <= 2; \+\+k\) \{[^\n]*\n        ao = clamp\([^\n]*\n",
-                      "        float ao = gn.w;\n", fin_main)
+                      "", fin_main)
+    assert "n = nCalm;" in fin_main, "3D final: the photo's line not found"
     assert fieldF not in fin_main and normalF not in fin_main and "colour3(" not in fin_main, "3D final: march code left"
-    colour3t = r"""vec3 colour3T(vec3 n, float lod, float pal)
+    colour3t = r"""// How far the surface at this pixel is dust, finer than a pixel (far folds), 0..1: there every pixel hits another facet in
+// every frame, and its light and its photo were noise.  A pixel of dust stands out from its neighbours in all four
+// directions, one and three pixels away (at one distance alone a pair fits by chance, and that pixel sparkled on); an edge
+// or a thin line runs on in one direction and stays sharp.  n and ao take a steady light with a little of the neighbours' mean, not normalised: the light
+// of the mean normal is the mean of the lights.
+float calmDust(ivec2 ip, vec3 rd, inout vec3 n, inout float ao)
+{
+    ivec2 m = textureSize(texGNrm, 0) - 1;
+    vec4 s = vec4(n, ao);
+    vec4 r = vec4(0.0);
+    for (int k = 0; k < 8; ++k) {
+        if (k == 4 && min(min(r.x, r.y), min(r.z, r.w)) < 0.12 && length(s.xyz) > 8.1) return 0.0;   // smooth all round
+        ivec2 d = (k & 3) == 0 ? ivec2(1, 0) : (k & 3) == 1 ? ivec2(0, 1) : (k & 3) == 2 ? ivec2(1, 1) : ivec2(1, -1);
+        d *= k < 4 ? 1 : 3;
+        vec4 a = texelFetch(texGNrm, clamp(ip + d, ivec2(0), m), 0), b = texelFetch(texGNrm, clamp(ip - d, ivec2(0), m), 0);
+        a = dot(a.xyz, a.xyz) < 0.25 ? vec4(n, ao) : vec4(normalize(a.xyz), a.w);      // (haze has no normal)
+        b = dot(b.xyz, b.xyz) < 0.25 ? vec4(n, ao) : vec4(normalize(b.xyz), b.w);
+        r[k & 3] = max(r[k & 3], length(a.xyz + b.xyz - 2.0 * n) + abs(a.w + b.w - 2.0 * ao));
+        s += a + b;
+    }
+    s /= 17.0;
+    float f = smoothstep(0.3, 0.7, min(min(r.x, r.y), min(r.z, r.w)));
+    s = mix(vec4(n, ao), mix(vec4(-0.6 * rd, 0.6), s, 0.35), f);
+    n = s.xyz;
+    ao = s.w;
+    return f;
+}
+// The light on a plane's pieces of the photo and their dark joints (stage P; pieceK: how far they have come).
+float skinLight(sampler2D t, ivec2 ip, float lod)
+{
+    if (pieceK <= 0.0) return 1.0;
+    vec2 i = texelFetch(t, ip, 0).xy;
+    float s = max(0.022, 0.002 * exp2(lod));                    // softer where a pixel covers more of the surface
+    float l = mix(i.y, 0.8, smoothstep(6.0, 9.0, lod));
+    return mix(1.0, l * mix(1.0, mix(0.12, 1.0, smoothstep(0.0, s, i.x)), clamp(0.05 / s, 0.0, 1.0)), pieceK);
+}
+// The mip level that keeps a magnified spot calm, as acCalmLod() in the flat lab: where a surface shows a few texels over a
+// wide area, an edge of the photo passing there swept it within a frame or two, a flash.  Where an edge would cross the
+// picture in less than a third of a second, the photo is read as coarse as it moves in a quarter of a second.
+float calmLod(int plane, vec2 c0, float slope, float lod)
+{
+    if (prevRate <= 0.0) return lod;
+    ivec2 g = textureSize(texPrev3, 0) / ivec2(3, 1);
+    vec2 m0 = mirrorUV(c0);
+    ivec2 i0 = ivec2(floor((gl_FragCoord.xy - chainOff) / resolution * vec2(g) - 0.5));
+    float d = 9.0;                        // the smallest step of the four around: a seam that passes is no motion
+    for (int k = 0; k < 4; ++k)
+        d = min(d, distance(m0, mirrorUV(texelFetch(texPrev3, clamp(i0 + ivec2(k & 1, k >> 1), ivec2(0), g - 1) + ivec2(plane * g.x, 0), 0).xy)));
+    float v = max(d - 3.0 * slope, 0.0) * prevRate;     // photos per second (less what the coarse grid itself adds)
+    float sweep = v / max(slope * resolution.y, 1e-6);  // picture heights per second
+    return max(lod, mix(lod, min(log2(max(v * 256.0, 1.0)), 7.0), smoothstep(1.2, 3.5, sweep)));
+}
+// The mip level at which a plane's chain coordinate is calm: the photo is read as coarse as the coordinate runs from pixel
+// to pixel (per axis the shorter of the two steps: a seam is no run).  With the level of the distance alone every pixel of
+// a map that squeezes the photo hit another spot of it, and the surface was grain that changed with every frame.
+float chainLod(sampler2D t, ivec2 ip, vec2 c0, float lod, int plane)
+{
+    ivec2 m = textureSize(t, 0) - 1;
+    vec2 a = texelFetch(t, min(ip + ivec2(1, 0), m), 0).xy - c0, b = c0 - texelFetch(t, max(ip - ivec2(1, 0), ivec2(0)), 0).xy;
+    vec2 d = texelFetch(t, min(ip + ivec2(0, 1), m), 0).xy - c0, e = c0 - texelFetch(t, max(ip - ivec2(0, 1), ivec2(0)), 0).xy;
+    float s = max(min(dot(a, a), dot(b, b)), min(dot(d, d), dot(e, e)));
+    lod = clamp(max(lod, 0.5 * log2(max(s, 1e-12)) + 10.0), 0.0, 9.0);    // a photo is some 1024 texels
+    return calmLod(plane, c0, sqrt(s), lod);
+}
+// What one plane shows: the photo at the end of its chain, lit as its pieces are.
+vec3 planeCol(sampler2D t, sampler2D ti, ivec2 ip, float lod, float pal, int plane)
+{
+    vec2 c = texelFetch(t, ip, 0).xy;
+    return chainPlaneC(c, chainLod(t, ip, c, lod, plane), pal) * skinLight(ti, ip, lod);
+}
+vec3 colour3T(vec3 n, float lod, float pal)
 {
     // the three projection planes' chain coordinates, weighted by the normal (tiny weights skipped)
     vec3 w = max(pow(abs(n), vec3(4.0)) - 0.03, 0.0); w /= (w.x + w.y + w.z);
     ivec2 ip = ivec2(gl_FragCoord.xy - chainOff);
     vec3 c = vec3(0.0);
-    if (w.x > 0.0) c += chainPlaneC(texelFetch(texChain0, ip, 0).xy, lod, pal) * w.x;
-    if (w.y > 0.0) c += chainPlaneC(texelFetch(texChain1, ip, 0).xy, lod, pal) * w.y;
-    if (w.z > 0.0) c += chainPlaneC(texelFetch(texChain2, ip, 0).xy, lod, pal) * w.z;
+    if (w.x > 0.0) c += planeCol(texChain0, texSkin0, ip, lod, pal, 0) * w.x;
+    if (w.y > 0.0) c += planeCol(texChain1, texSkin1, ip, lod, pal, 1) * w.y;
+    if (w.z > 0.0) c += planeCol(texChain2, texSkin2, ip, lod, pal, 2) * w.z;
     return c;
 }"""
     cp = body[body.index("vec3 chainPlane(vec2 uv, float lod, float pal)"):]
     cp = cp[:cp.index("\n}\n") + 3]
     cpc = cp.replace("vec3 chainPlane(vec2 uv, float lod, float pal)", "vec3 chainPlaneC(vec2 c, float lod, float pal)").replace("    vec2 c = chain(uv);\n", "")
     fin_src = preprocess(body, set(), {"SPEC_SP0", "SPEC_A0", "SPEC_B0", "SPEC_C0", "SPEC_D0"})
-    fin_main = cpc + "\n" + colour3t + "\n" + fin_main
+    cut = r"""// The cut's own normal in the folded space, from the neighbours' points (per axis the nearer one: a fold's seam is no
+// slope).  The body's normal lies in the cut as often as not, and a photo projected along it was drawn out into stripes.
+vec3 cutNormal(ivec2 ip, vec3 n)
+{
+    ivec2 m = textureSize(texGPos, 0) - 1;
+    vec3 c = texelFetch(texGPos, ip, 0).xyz;
+    vec3 a = texelFetch(texGPos, min(ip + ivec2(1, 0), m), 0).xyz - c, b = c - texelFetch(texGPos, max(ip - ivec2(1, 0), ivec2(0)), 0).xyz;
+    vec3 d = texelFetch(texGPos, min(ip + ivec2(0, 1), m), 0).xyz - c, e = c - texelFetch(texGPos, max(ip - ivec2(0, 1), ivec2(0)), 0).xyz;
+    vec3 r = cross(dot(a, a) < dot(b, b) ? a : b, dot(d, d) < dot(e, e) ? d : e);
+    float l = length(r);
+    return l > 1e-14 ? r / l : n;
+}
+""" if slice_ else ""
+    fin_main = cpc + "\n" + colour3t + "\n" + cut + fin_main
     _DocFile(os.path.join(OUT, "Final_" + base + ".frag")).write(assemble(
         fin_src, fin_main, ["// @chain3d", "out vec4 fragColor;", "uniform sampler2D texGPos, texGNrm;   // the geometry pass",
                             "uniform sampler2D texChain0, texChain1, texChain2;   // the colour chain per projection plane",
+                            "uniform sampler2D texSkin0, texSkin1, texSkin2;   // per projection plane the pieces: joint distance, light",
+                            "uniform float pieceK;   // how far the surface has broken into pieces, 0..1",
+                            "uniform sampler2D texPrev3;   // the planes' chain coordinates one frame ago, side by side, on a quarter of the grid",
+                            "uniform float prevRate;   // one over the frame's length in seconds, 0: no frame before",
                             "uniform vec2 chainOff;"],
         "the 3D lab's last pass: colour, relief, light and fog from the G-buffer"))
 
@@ -522,7 +638,40 @@ def main():
         gT += tz; gRot += 0.5 * tz;
     }
 """
-    def shader(cls_body, extra_uniforms, main_body, title, br=None):
+    # The pieces (stage P) keep one clock over the picture -- the time tilt would bend their edges -- and hand on, beside
+    # the coordinate, the distance to the nearest joint, the light on the piece and which photo it shows.
+    PRE_P = PRE[:PRE.index("    if (useStart == 0")]
+    P_MAIN = """    vec2 fc = gl_FragCoord.xy / (passScale > 0.0 ? passScale : 1.0) + chainOff;   // the lab's own pixel position (screenP)
+    vec2 at = (fc / resolution - 0.5) * vec2(resolution.x / resolution.y, 1.0);
+    if (useStart == 1) at = (texelFetch(texStart, ivec2(gl_FragCoord.xy), 0).xy - 0.5) * 2.4;   // a 3D lab's body
+    if (bakeSize > 0.0) at = (gl_FragCoord.xy / bakeSize - 0.5) * vec2(2.784, 2.4);   // the tunnel's wall, once round and RingLap further (tube_lib.glsl)
+FOLD_AT    vec2 uv = cls(at, subV);
+    fragColor = vec4(uv, 0.0, 1.0);
+    pieceOut = vec4(gPcD, gPcS, gPcB, 1.0);
+"""
+    # The coordinate a pass takes over.  Near a pole a map leaps over whole photos from pixel to pixel; mirrored, such a
+    # leap can look like a flat patch, and it blinked.  There the coordinate changes to and fro between two fixed points
+    # from pixel to pixel: whatever follows, the photo is read there in its coarsest level, its mean colour (acWorld()).
+    # The 3D labs' points on a surface and the baked grid keep the coordinate as it is.
+    # Three classes divide the frame itself: beyond it there is nothing, so on the wall the frame is mirrored.
+    FOLD_AT = """    if (bakeSize > 0.0 || useStart == 1) { vec2 h = vec2(0.5 * resolution.x / resolution.y, 0.5); at = h - abs(mod(at + h, 4.0 * h) - 2.0 * h); }
+"""
+    FRAMED = ("pcCorners", "pcMondrian", "pcGolden")
+    CALM = """vec2 passInput(sampler2D t, int raw)
+{
+    ivec2 i = ivec2(gl_FragCoord.xy), m = textureSize(t, 0) - 1;
+    int o = passScale > 1.5 ? 2 : 1;           // a pixel of the picture, whatever the grid of the passes
+    vec2 c = texelFetch(t, i, 0).xy;
+    vec2 w = raw != 0 ? c : mirrorUV(c);       // a start that is only just fading into something stays what it was
+    if (useStart == 1 || bakeSize > 0.0) return w;
+    vec2 a = texelFetch(t, min(i + ivec2(o, 0), m), 0).xy - c, b = c - texelFetch(t, max(i - ivec2(o, 0), ivec2(0)), 0).xy;
+    vec2 d = texelFetch(t, min(i + ivec2(0, o), m), 0).xy - c, e = c - texelFetch(t, max(i - ivec2(0, o), ivec2(0)), 0).xy;
+    float s = max(min(dot(a, a), dot(b, b)), min(dot(d, d), dot(e, e)));     // per axis the shorter step: a seam is no leap
+    vec2 still = vec2(((i.x / o + i.y / o) & 1) == 0 ? 0.25 : 0.75, 0.5);
+    return mix(w, still, smoothstep(0.3, 0.8, sqrt(s) * (passScale > 0.0 ? passScale : 1.0) / float(o)));
+}
+"""
+    def shader(cls_body, extra_uniforms, main_body, title, br=None, PRE=PRE):
         var = "    chainSetVar(v, %d);\n" % br if br is not None else ""      # the class's variant (round 7's classes read it)
         cls = "vec2 cls(vec2 uv, float v)\n{\n%s    %s\n    return uv;\n}\n" % (var, strip_comments(cls_body).strip())
         main = "void main()\n{\n" + PRE + main_body + "}\n"
@@ -541,7 +690,7 @@ def main():
             for t in funcs[f]:
                 used |= idents(t)
         out = ["#version 330 core", "// GENERATED by Tools/scenegen/make_chainpass.py from Scene2D/ChainLab2D.frag -- " + title,
-               "out vec4 fragColor;", "uniform sampler2D texIn;", "uniform int firstPass;", "uniform float subV;",
+               "out vec4 fragColor;", "uniform sampler2D texIn;", "uniform int firstPass;", "uniform int rawIn;", "uniform float subV;",
                "uniform vec2 chainOff;   // the target viewport's origin (gl_FragCoord of the lab = pass pixel + chainOff)",
                "uniform float bakeSize;  // > 0: the chain baked over [0,1]^2 (a lab that reads it at arbitrary points)",
                "uniform sampler2D texStart;  // useStart: the chain's input per pixel (xy) and its time offset (z)",
@@ -557,6 +706,8 @@ def main():
                     out.append(text.strip())
             elif name in keep_f:
                 out.append(text.strip())
+        if "passInput(" in main:
+            out.append(CALM)
         out.append(cls)
         out.append(main)
         return "\n".join(o for o in out if o) + "\n"
@@ -568,7 +719,7 @@ def main():
     vec2 fc = gl_FragCoord.xy / (passScale > 0.0 ? passScale : 1.0) + chainOff;   // the lab's own pixel position (screenP)
     vec2 sp = (fc / resolution - 0.5) * vec2(resolution.x / resolution.y, 1.0);
     vec2 uv0 = useStart == 1 ? st.xy : (bakeSize > 0.0 ? gl_FragCoord.xy / bakeSize : sp * 0.5 + 0.5);
-    vec2 uv = firstPass == 1 ? uv0 : mirrorUV(texelFetch(texIn, ivec2(gl_FragCoord.xy), 0).xy);
+    vec2 uv = firstPass == 1 ? uv0 : passInput(texIn, rawIn & 1);
     fragColor = vec4(cls(uv, subV), 0.0, 1.0);
 """
     written = 0
@@ -598,22 +749,27 @@ def main():
             _DocFile(os.path.join(OUT, "%s%d.frag" % (st, br))).write(
                 shader(code, "", main_body, title, br))
             written += 1
+    for k, fn in enumerate(cc.PIECE_FN, 1):                 # stage P: the photo taken apart
+        text = shader("return %s(uv, v);" % fn, "layout(location = 1) out vec4 pieceOut;   // joint distance, light, share of the other photo",
+                      P_MAIN.replace("FOLD_AT", FOLD_AT if fn in FRAMED else ""), "stage P, branch %d: %s" % (k, cc.CLASSES["pieceP"][k]), PRE=PRE_P)
+        assert text.count("\nout vec4 fragColor;") == 1
+        _DocFile(os.path.join(OUT, "P%d.frag" % k)).write(text.replace("\nout vec4 fragColor;", "\nlayout(location = 0) out vec4 fragColor;"))
+        written += 1
     # identity (a 'none' stage inside a fade), mix, fallback
     _DocFile(os.path.join(OUT, "Id.frag")).write(
         shader("return uv;", "", std_main, "identity"))
     _DocFile(os.path.join(OUT, "Mix.frag")).write(
         shader("return uv;", "uniform sampler2D texB;\nuniform float mixF;",
-               """    vec2 a = texelFetch(texIn, ivec2(gl_FragCoord.xy), 0).xy, b = texelFetch(texB, ivec2(gl_FragCoord.xy), 0).xy;
-    fragColor = vec4(mix(mirrorUV(a), mirrorUV(b), mixF), 0.0, 1.0);
+               """    fragColor = vec4(mix(passInput(texIn, rawIn & 1), passInput(texB, rawIn & 2), mixF), 0.0, 1.0);
 """, "mix of two coordinates (a stage or order fade)"))
     _DocFile(os.path.join(OUT, "Fallback.frag")).write(
         shader("return tHex(tRot(mirrorUV(uv), gCw, 0.5 * gRot), 2.5);", "uniform float mixF;",
-               """    vec2 a = texelFetch(texIn, ivec2(gl_FragCoord.xy), 0).xy;
-    fragColor = vec4(mix(mirrorUV(a), mirrorUV(cls(a, 0.0)), mixF), 0.0, 1.0);
+               """    vec2 a = passInput(texIn, rawIn & 1);
+    fragColor = vec4(mix(a, mirrorUV(cls(a, 0.0)), mixF), 0.0, 1.0);
 """, "the calm lattice faded in where the chain is too weak"))
     for rel, name, bake in (("Scene2D/ChainLab2D.frag", "ChainLab2D", 0), ("FX/FxChain.frag", "FxChain", 0),
                             ("Scene2D/ChainLabTunnel.frag", "ChainLabTunnel", 2048)):
-        write_final(rel, name, bake)
+        write_final(rel, name, bake, acts={"ChainLab2D": "worlds", "ChainLabTunnel": "tube"}.get(name))
     write_3d()
     if os.path.exists(os.path.join(ROOT, "Scene2D", "ChainSlice3D.frag")):
         write_3d("ChainSlice3D")

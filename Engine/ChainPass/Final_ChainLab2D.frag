@@ -40,18 +40,21 @@ uniform float audioMelodyConf;   ///< How sure the analysis is that a melody sou
                                  ///< silence).
 uniform float audioStereoBal;    ///< Where the weight of the sound sits: -1 left .. 0 centre (and mono) .. +1 right, a
                                  ///< second-long average.
-uniform float audioBuildUp;      ///< Build-up toward a drop, 0..1.
-uniform float audioBarPhase;     ///< Position within the current bar, 0..1.
-uniform float chainAP;           ///< Stage A class knob of the chain (global map), 0..1.
-uniform float chainBP;           ///< Stage B class knob (symmetry), 0..1.
-uniform float chainCP;           ///< Stage C class knob (second map), 0..1.
-uniform float chainDP;           ///< Stage D class knob (warp), 0..1.
-uniform float morphP;            ///< Morph knob: how the scene changes over time, 0..1.
-uniform float styleP;            ///< Look knob, 0..1.
-uniform float speedP;            ///< Speed knob, 0..1.
-uniform float detailP;           ///< Detail knob, 0..1.
-uniform float paletteP;          ///< Palette knob: photo colours .. colour field, 0..1.
-uniform float hueP;              ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
+uniform float     audioBuildUp;  ///< Build-up toward a drop, 0..1.
+uniform float     audioBarPhase; ///< Position within the current bar, 0..1.
+uniform float     chainAP;       ///< Stage A class knob of the chain (global map), 0..1.
+uniform float     chainBP;       ///< Stage B class knob (symmetry), 0..1.
+uniform float     chainCP;       ///< Stage C class knob (second map), 0..1.
+uniform float     chainDP;       ///< Stage D class knob (warp), 0..1.
+uniform float     morphP;        ///< Morph knob: how the scene changes over time, 0..1.
+uniform float     styleP;        ///< Look knob, 0..1.
+uniform float     speedP;        ///< Speed knob, 0..1.
+uniform float     detailP;       ///< Detail knob, 0..1.
+uniform float     paletteP;      ///< Palette knob: photo colours .. colour field, 0..1.
+uniform float     hueP;          ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
+uniform sampler2D texPhotoB0;    ///< The second photo, slot 0: the photo shown before the current one (unit 38).
+uniform sampler2D texPhotoB1;    ///< The second photo, slot 1: the next one it fades over to (unit 39).
+uniform float     photoBMix;     ///< How far the second photo has faded from slot 0 to slot 1, 0..1.
 uniform vec2 photoDepthAmt; ///< 1 where the photo in tex0 (x) / tex1 (y) carries a depth map in its alpha channel, else
                             ///< 0.
 uniform vec2 photoDepthWin; ///< Window depth of the photo's near end (x, depth 1) and far end (y, depth 0), from the
@@ -59,42 +62,6 @@ uniform vec2 photoDepthWin; ///< Window depth of the photo's near end (x, depth 
 uniform vec4 photoFocus;         ///< Subject centre of the photo in tex0 (xy) and tex1 (zw), texture coordinates.
 uniform vec4 photoSubject; ///< Depth threshold (subject = depth >= it) and confidence of the photo in tex0 (xy), tex1
                            ///< (zw).
-/**  The scene's chain of transforms: a coordinate in, the transformed coordinate out.
- *
- * @param p  The coordinate. (in)
- *
- * @return
- *   The coordinate after the chain.
- **/
-vec2 chain( vec2 p )
-{
-    vec2 fp = gl_FragCoord.xy - chainOff;
-    if ( chainScale <= 0.0 || ( chainScale >= 0.999 && chainScale < 1.5 ) )
-        return texelFetch( texChain, ivec2( fp ), 0 ).xy;
-    vec2  q = fp * chainScale - 0.5;
-    ivec2 i0 = ivec2( floor( q ) ), mx = textureSize( texChain, 0 ) - 1;
-    vec2  f = q - vec2( i0 );
-    vec2  a = texelFetch( texChain, clamp( i0, ivec2( 0 ), mx ), 0 ).xy;
-    vec2  b = texelFetch( texChain, clamp( i0 + ivec2( 1, 0 ), ivec2( 0 ), mx ), 0 ).xy;
-    vec2  c = texelFetch( texChain, clamp( i0 + ivec2( 0, 1 ), ivec2( 0 ), mx ), 0 ).xy;
-    vec2  d = texelFetch( texChain, clamp( i0 + ivec2( 1, 1 ), ivec2( 0 ), mx ), 0 ).xy;
-    float gap = max( max( length( a - b ), length( a - c ) ), max( length( b - d ), length( c - d ) ) );
-    if ( gap > 0.08 )
-        return f.y < 0.5 ? ( f.x < 0.5 ? a : b ) : ( f.x < 0.5 ? c : d );
-    return mix( mix( a, b, f.x ), mix( c, d, f.x ), f.y );
-}
-/**  Sub-sample i (0..3) of this pixel on the doubled grid (chainScale 2).
- *
- * @param i  Index of the sub-sample (0..3). (in)
- *
- * @return
- *   The chain coordinate there.
- **/
-vec2 chainSub( int i )
-{
-    ivec2 b = ivec2( gl_FragCoord.xy - chainOff ) * 2 + ivec2( i & 1, i >> 1 );
-    return texelFetch( texChain, clamp( b, ivec2( 0 ), textureSize( texChain, 0 ) - 1 ), 0 ).xy;
-}
 /**  Pseudo-random number 0..1 from a float.
  *
  * @param n  The input value. (in)
@@ -193,6 +160,18 @@ vec3 hsv2rgb( vec3 c )
     vec3 k = clamp( abs( mod( c.x * 6.0 + vec3( 0.0, 4.0, 2.0 ), 6.0 ) - 3.0 ) - 1.0, 0.0, 1.0 );
     return c.z * mix( vec3( 1.0 ), k, c.y );
 }
+/**  2D rotation matrix.
+ *
+ * @param a  The angle in radians. (in)
+ *
+ * @return
+ *   The rotation matrix.
+ **/
+mat2 rot2( float a )
+{
+    float c = cos( a ), s = sin( a );
+    return mat2( c, -s, s, c );
+}
 /**  The pixel's position, centred and aspect-corrected (y spans -0.5..0.5).
  *
  * @return
@@ -212,6 +191,18 @@ void finish( vec3 col )
     vec3 t = max( col, 0.0 );
     t /= 1.0 + 0.35 * max( t.r, max( t.g, t.b ) );
     fragColor = vec4( clamp( t, 0.0, 1.0 ), 1.0 );
+}
+/**  The second photo at a mip level: the photo shown before the current one, gliding over to the next when the photos
+ * change (the app's two slots, mixed by photoBMix).
+ *
+ * @param uv   (in)
+ * @param lod  Mip level of the photo (0 = full detail). (in)
+ **/
+vec3 imgB( vec2 uv, float lod )
+{
+    uv = mirrorUV( uv );
+    float m = smoothstep( 0.0, 1.0, clamp( photoBMix, 0.0, 1.0 ) );
+    return mix( textureLod( texPhotoB0, uv, lod ), textureLod( texPhotoB1, uv, lod ), m ).rgb;
 }
 /**  The photos' depth at a point and mip level: the alpha of tex0/tex1, weighted with the cross-fade and the maps.
  *
@@ -388,43 +379,6 @@ vec3 voiceRoles( vec3 col, vec2 p )
 vec2 gChainM, gChainDx, gChainDy; ///< gChainM: The mirrored chain coordinate of this pixel; gChainDx: Its screen
                                   ///< derivative in x; gChainDy: Its screen derivative in y.
 /** @} */
-/**  The photo through the chain, with its footprint-correct mip level and the luma gradient.
- *
- * @param p     The pixel's centred coordinate. (in)
- * @param bias  Bias added to the footprint's mip level. (in)
- * @param grad  Receives the luma gradient of the photo there. (out)
- *
- * @return
- *   The photo colour through the chain (RGB).
- **/
-vec3 imgChain( vec2 p, float bias, out vec2 grad )
-{
-    vec2 c0 = chain( p );
-    vec2 m0 = mirrorUV( c0 );
-
-
-
-    vec2 dx = dFdx( m0 ), dy = dFdy( m0 );
-    gChainM = m0;
-    gChainDx = dx;
-    gChainDy = dy;
-    float lod = clamp( log2( max( max( length( dx ), length( dy ) ) * 1024.0, 1.0 ) ) + bias, 0.0, 9.0 );
-    vec3  col;
-    if ( chainScale > 1.5 )
-    {
-        float ls = max( lod - 1.0, 0.0 );
-        col = 0.25
-              * ( imgLod( chainSub( 0 ), ls ) + imgLod( chainSub( 1 ), ls ) + imgLod( chainSub( 2 ), ls )
-                  + imgLod( chainSub( 3 ), ls ) );
-    }
-    else
-    {
-        col = imgLod( c0, lod );
-    }
-    float l = luma( col );
-    grad = vec2( dFdx( l ), dFdy( l ) ) * 1.5;
-    return col;
-}
 const bool ChainPhotoOnly = true; ///< Only the photos' own textures: the line looks and the colour field are not used.
 /** @{ */
 float gT, gSpread, gRot, gMw; ///< gT: The chain's (or scene's) time this frame; gSpread: The spectral spread this
@@ -523,6 +477,23 @@ vec3 chainAfterglow( vec3 col )
     vec3 prev = texture( texPrevFrame, gl_FragCoord.xy / resolution ).rgb;
     return max( col, prev * ( 0.78 * smoothstep( 0.15, 1.0, glowP ) ) );
 }
+/**  The dark joint around a piece and the light on its bevel: d the distance to the joint and g its slope, in screen
+ * heights; the light comes from the upper left.
+ *
+ * @param d  Distance to the joint, in picture heights. (in)
+ * @param g  Its slope. (in)
+ *
+ * @return
+ *   The light, a factor.
+ **/
+float pieceJoint( float d, vec2 g )
+{
+    g /= max( 1.0, length( g ) );
+    return mix( 0.18, 1.0, smoothstep( 0.0, max( 0.006, 1.6 / resolution.y ), d ) )
+           * mix( 0.8, 1.0, smoothstep( 0.0, 0.03, d ) )
+           * ( 1.0 + 0.5 * dot( g, vec2( 0.6, -0.8 ) ) * ( 1.0 - smoothstep( 0.004, 0.022, d ) ) );
+}
+uniform vec3  walkPiece; ///< The app's walk of stage P: the class shown (it changes with the world, never by a fade).
 uniform float depthLook; ///< The depth look: 0 off (the old look), 1 parallax before the fold, 2 depth cut, 3 depth
                          ///< wave, 4 subject anchor, 5 subject stays whole, 6 frequency by depth.
 uniform float depthVar;  ///< The depth look's variant 0..99: its constants (variant 0 = the middle of every range).
@@ -627,6 +598,349 @@ vec3 depthLookCol( int look, int vi, vec2 p, vec2 c, vec3 ph, float lod, inout f
     pd = mix( r.w, s.w, m );
     return mix( r.rgb, s.rgb, m );
 }
+uniform sampler2D texPiece;  ///< The shown world's pieces: joint distance, light, share of the other photo.
+uniform sampler2D texChainB; ///< The coming world's chain coordinate.
+uniform sampler2D texPieceB; ///< The coming world's pieces.
+uniform vec4 worldA; ///< The shown world: 1 with pieces, its photo (0 the first, 1 the second); tunnel lab: w the light
+                     ///< at the far end.
+uniform vec4      worldB;    ///< The coming world, like worldA.
+uniform sampler2D texPrevA;  ///< The shown world's coordinate one frame ago, on a quarter of the grid.
+uniform sampler2D texPrevB;  ///< The coming world's coordinate one frame ago.
+uniform vec2      prevW;     ///< One over the seconds between the two frames, per world (0: no frame before this one).
+uniform vec4 actW; ///< Where the two worlds meet. 2D lab: the mask's kind 0..9, its seed, how far it has opened 0..1,
+                   ///< the width of its edge; tunnel lab: the edge's kind 0..3, its seed, how far ahead the coming
+                   ///< section begins, 1 while there are two.
+/**  The coordinate where a world's chain ends at this pixel.
+ *
+ * @param t  The texture of the passes. (in)
+ *
+ * @return
+ *   The coordinate.
+ **/
+vec2 acChain( sampler2D t )
+{
+    vec2 fp = gl_FragCoord.xy - chainOff;
+    if ( chainScale <= 0.0 || ( chainScale >= 0.999 && chainScale < 1.5 ) )
+        return texelFetch( t, ivec2( fp ), 0 ).xy;
+    vec2  q = fp * chainScale - 0.5;
+    ivec2 i0 = ivec2( floor( q ) ), mx = textureSize( t, 0 ) - 1;
+    vec2  f = q - vec2( i0 );
+    vec2  a = texelFetch( t, clamp( i0, ivec2( 0 ), mx ), 0 ).xy;
+    vec2  b = texelFetch( t, clamp( i0 + ivec2( 1, 0 ), ivec2( 0 ), mx ), 0 ).xy;
+    vec2  c = texelFetch( t, clamp( i0 + ivec2( 0, 1 ), ivec2( 0 ), mx ), 0 ).xy;
+    vec2  d = texelFetch( t, clamp( i0 + ivec2( 1, 1 ), ivec2( 0 ), mx ), 0 ).xy;
+    float gap = max( max( length( a - b ), length( a - c ) ), max( length( b - d ), length( c - d ) ) );
+    if ( gap > 0.08 )
+        return f.y < 0.5 ? ( f.x < 0.5 ? a : b ) : ( f.x < 0.5 ? c : d );
+    return mix( mix( a, b, f.x ), mix( c, d, f.x ), f.y );
+}
+/**  The texel of a world's texture at this pixel, or some texels away.
+ *
+ * @param t  The texture of the passes. (in)
+ * @param o  The offset in texels. (in)
+ *
+ * @return
+ *   The texel.
+ **/
+vec4 acTexel( sampler2D t, ivec2 o )
+{
+    float s = chainScale > 0.0 ? chainScale : 1.0;
+    return texelFetch( t, clamp( ivec2( ( gl_FragCoord.xy - chainOff ) * s ) + o, ivec2( 0 ), textureSize( t, 0 ) - 1 ),
+                       0 );
+}
+/**  The shorter of two steps.
+ *
+ * @param a  One step. (in)
+ * @param b  The other one. (in)
+ *
+ * @return
+ *   The shorter one.
+ **/
+vec2 acShort( vec2 a, vec2 b )
+{
+    return dot( a, a ) < dot( b, b ) ? a : b;
+}
+/**  The mirrored coordinate's change per pixel in a world of pieces, which never reaches across a joint.
+ *
+ * @param t   The coordinate. (in)
+ * @param ti  The pieces (their joint distance). (in)
+ * @param dx  The change per pixel to the right. (out)
+ * @param dy  The change per pixel upward. (out)
+ **/
+void acSlope( sampler2D t, sampler2D ti, out vec2 dx, out vec2 dy )
+{
+    float s = chainScale > 0.0 ? chainScale : 1.0;
+    int   o = s > 1.5 ? 2 : 1;
+    vec2  c = mirrorUV( acTexel( t, ivec2( 0 ) ).xy );
+    vec2  a = mirrorUV( acTexel( t, ivec2( o, 0 ) ).xy ) - c, b = c - mirrorUV( acTexel( t, ivec2( -o, 0 ) ).xy );
+    vec2  d = mirrorUV( acTexel( t, ivec2( 0, o ) ).xy ) - c, e = c - mirrorUV( acTexel( t, ivec2( 0, -o ) ).xy );
+    vec2  sx = acShort( a, b ), sy = acShort( d, e );
+    float in_piece = smoothstep( 1.5, 3.0, acTexel( ti, ivec2( 0 ) ).x * resolution.y );
+    dx = mix( sx, a + b - sx, in_piece ) * s / float( o );
+    dy = mix( sy, d + e - sy, in_piece ) * s / float( o );
+}
+/**  The light on a piece: its own, a dark joint around it and a bevel lit from the upper left.
+ *
+ * @param t  The pieces. (in)
+ * @param i  This pixel's texel of them. (in)
+ *
+ * @return
+ *   The light, a factor.
+ **/
+float acLight( sampler2D t, vec3 i )
+{
+    float s = chainScale > 0.0 ? chainScale : 1.0;
+    vec2  g = 0.5 * s * resolution.y
+              * vec2( acTexel( t, ivec2( 1, 0 ) ).x - acTexel( t, ivec2( -1, 0 ) ).x,
+                      acTexel( t, ivec2( 0, 1 ) ).x - acTexel( t, ivec2( 0, -1 ) ).x );
+    return i.y * pieceJoint( i.x, g );
+}
+/**  How wild a world's coordinate runs here: near a pole it leaps over whole photos from pixel to pixel.
+ *
+ * @param t  The coordinate. (in)
+ *
+ * @return
+ *   0 calm .. 1 wild.
+ **/
+float acWild( sampler2D t )
+{
+    float s = chainScale > 0.0 ? chainScale : 1.0;
+    int   o = s > 1.5 ? 2 : 1;
+    vec2  c = acTexel( t, ivec2( 0 ) ).xy;
+    vec2  x = acShort( acTexel( t, ivec2( o, 0 ) ).xy - c, c - acTexel( t, ivec2( -o, 0 ) ).xy );
+    vec2  y = acShort( acTexel( t, ivec2( 0, o ) ).xy - c, c - acTexel( t, ivec2( 0, -o ) ).xy );
+    return smoothstep( 0.3, 0.8, sqrt( max( dot( x, x ), dot( y, y ) ) ) * s / float( o ) );
+}
+/**  One photo along a world's chain (four sub-samples on the doubled grid); its mean colour where the coordinate runs
+ * wild.
+ *
+ * @param t       The coordinate. (in)
+ * @param c0      The coordinate at this pixel. (in)
+ * @param lod     The mip level. (in)
+ * @param second  Whether it is the second photo. (in)
+ * @param wild    How wild the coordinate runs (acWild()). (in)
+ *
+ * @return
+ *   The colour (RGB).
+ **/
+vec3 acPhoto( sampler2D t, vec2 c0, float lod, bool second, float wild )
+{
+    ivec2 px = ivec2( gl_FragCoord.xy - chainOff );
+    vec2  still = vec2( ( ( px.x + px.y ) & 1 ) == 0 ? 0.25 : 0.75, 0.5 );
+    vec3  mean = vec3( 0.0 );
+    if ( wild > 0.0 )
+        mean = second ? imgB( still, chainScale > 1.5 ? 8.0 : 9.0 ) : imgLod( still, chainScale > 1.5 ? 8.0 : 9.0 );
+    if ( chainScale <= 1.5 )
+        return mix( second ? imgB( c0, lod ) : imgLod( c0, lod ), mean, wild );
+    float ls = max( lod - 1.0, 0.0 );
+    vec3  col = vec3( 0.0 );
+    ivec2 b = px * 2;
+    for ( int i = 0; i < 4; ++i )
+    {
+        vec2 c = texelFetch( t, clamp( b + ivec2( i & 1, i >> 1 ), ivec2( 0 ), textureSize( t, 0 ) - 1 ), 0 ).xy;
+        col += 0.25 * ( second ? imgB( c, ls ) : imgLod( c, ls ) );
+    }
+    return mix( col, mean, wild );
+}
+/**  The mip level that keeps a strongly magnified spot calm: where an edge of the photo would cross the picture in
+ * less than a third of a second, the photo is read as coarse as it moves.
+ *
+ * @param tp     The world's coordinate one frame ago. (in)
+ * @param rate   One over the frame's length; 0: no frame before. (in)
+ * @param c0     The coordinate at this pixel. (in)
+ * @param slope  Its change per pixel. (in)
+ * @param lod    The mip level it asks for. (in)
+ *
+ * @return
+ *   The mip level to read.
+ **/
+float acCalmLod( sampler2D tp, float rate, vec2 c0, float slope, float lod )
+{
+    if ( rate <= 0.0 )
+        return lod;
+    ivec2 mx = textureSize( tp, 0 ) - 1;
+    vec2  q = ( gl_FragCoord.xy - chainOff ) / resolution * vec2( mx + 1 ) - 0.5, m0 = mirrorUV( c0 );
+    ivec2 i0 = ivec2( floor( q ) );
+    float d = 9.0;
+    for ( int k = 0; k < 4; ++k )
+        d = min(
+            d,
+            distance( m0, mirrorUV( texelFetch( tp, clamp( i0 + ivec2( k & 1, k >> 1 ), ivec2( 0 ), mx ), 0 ).xy ) ) );
+    float v = max( d - 3.0 * slope, 0.0 ) * rate;
+    float sweep = v / max( slope * resolution.y, 1e-6 );
+    return max( lod, mix( lod, min( log2( max( v * 256.0, 1.0 ) ), 7.0 ), smoothstep( 1.2, 3.5, sweep ) ) );
+}
+/**  What one world shows at this pixel.
+ *
+ * @param tc    Its chain's coordinate. (in)
+ * @param ti    Its pieces. (in)
+ * @param tp    Its coordinate one frame ago. (in)
+ * @param rate  One over the frame's length; 0: no frame before. (in)
+ * @param wi    What it is (worldA). (in)
+ * @param p     The pixel (screenP()). (in)
+ * @param c0    The coordinate at this pixel. (in)
+ * @param dx    Its change to the right. (in)
+ * @param dy    Its change upward. (in)
+ * @param bias  Added to the mip level. (in)
+ * @param pd    The photo's depth there. (out)
+ * @param lit   The light on its pieces. (out)
+ *
+ * @return
+ *   The colour (RGB).
+ **/
+vec3 acWorld( sampler2D tc, sampler2D ti, sampler2D tp, float rate, vec4 wi, vec2 p, vec2 c0, vec2 dx, vec2 dy,
+              float bias, out float pd, out float lit )
+{
+    vec2  m0 = mirrorUV( c0 );
+    float b = wi.y, lod = clamp( log2( max( max( length( dx ), length( dy ) ) * 1024.0, 1.0 ) ) + bias, 0.0, 9.0 );
+    float wild = acWild( tc );
+    lod = acCalmLod( tp, rate, c0, max( length( dx ), length( dy ) ), lod );
+    lit = 1.0;
+    if ( wi.x > 0.5 )
+    {
+        vec3 i = acTexel( ti, ivec2( 0 ) ).xyz;
+        lit = acLight( ti, i );
+        b = mix( b, 1.0 - b, i.z );
+    }
+    vec3 col = vec3( 0.0 );
+    pd = 0.0;
+    if ( b < 1.0 )
+    {
+        col = acPhoto( tc, c0, lod, false, wild );
+        pd = photoDepthLod( m0, lod );
+        if ( depthLook > 0.5 )
+            col = depthLookCol( int( depthLook + 0.5 ), int( depthVar + 0.5 ), p, m0, col, lod, pd );
+    }
+    if ( b > 0.0 )
+    {
+        col = mix( col, acPhoto( tc, c0, lod, true, wild ), b );
+        pd *= 1.0 - b;
+    }
+    return col;
+}
+/**  A number of the mask that stays while it moves.
+ *
+ * @param s  The salt. (in)
+ *
+ * @return
+ *   The number, 0..1.
+ **/
+float acK( float s )
+{
+    return fract( sin( s * 12.9898 + actW.y * 78.233 ) * 43758.5453 );
+}
+/**  When the coming world reaches a point: 0 first .. 1 last, for each kind of mask.
+ *
+ * @param k  The kind of mask. (in)
+ * @param p  The pixel (screenP()). (in)
+ *
+ * @return
+ *   The moment, 0..1.
+ **/
+float acField( int k, vec2 p )
+{
+    float T = 0.1 * sceneTime, asp = resolution.x / resolution.y,
+          an = 6.2831853 * acK( 1.0 ) + ( k == 9 ? 0.25 * T : 0.0 );
+    vec2  dir = vec2( cos( an ), sin( an ) ), nor = vec2( -dir.y, dir.x ),
+          at = ( vec2( acK( 5.0 ), acK( 6.0 ) ) - 0.5 ) * vec2( 0.8 * asp, 0.7 );
+    float wide = 0.5 * ( abs( dir.x ) * asp + abs( dir.y ) );
+    float cloud = 0.68 * valueNoise2( p * mix( 1.8, 3.6, acK( 2.0 ) ) + 40.0 * acK( 3.0 ) + vec2( 0.2, 0.13 ) * T )
+                  + 0.32 * valueNoise2( p * 7.0 + 40.0 * acK( 4.0 ) - 0.15 * T );
+    cloud = smoothstep( 0.12, 0.88, cloud );
+    if ( k == 1 )
+        return clamp( length( p - at ) / length( abs( at ) + 0.5 * vec2( asp, 1.0 ) ), 0.0, 1.0 );
+    if ( k == 2 )
+        return clamp( 0.5 + 0.5 * ( dot( p, dir ) + 0.06 * sin( 9.0 * dot( p, nor ) + 2.0 * T ) ) / ( wide + 0.06 ),
+                      0.0, 1.0 );
+    if ( k == 3 )
+        return 0.72
+                   * abs( fract( 0.5 * floor( mix( 5.0, 12.0, acK( 7.0 ) ) ) * dot( p, dir ) / wide + acK( 8.0 ) ) * 2.0
+                          - 1.0 )
+               + 0.28 * clamp( 0.5 + 0.5 * dot( p, nor ) / ( 0.5 * ( abs( nor.x ) * asp + abs( nor.y ) ) ), 0.0, 1.0 );
+    vec2 u = 0.5 + 0.92 * p * vec2( 1.0 / asp, 1.0 );
+    if ( k == 4 )
+        return clamp( 0.7 * ( 1.0 - smoothstep( 0.08, 0.7, luma( imgLod( u, 5.0 ) ) ) ) + 0.3 * cloud, 0.0, 1.0 );
+    if ( k == 5 )
+    {
+        float have = interpolation * photoDepthAmt.x + ( 1.0 - interpolation ) * photoDepthAmt.y;
+        float d = photoDepthLod( u, 3.0 );
+        return mix( cloud, clamp( 0.8 * ( acK( 9.0 ) < 0.5 ? d : 1.0 - d ) + 0.2 * cloud, 0.0, 1.0 ),
+                    clamp( have, 0.0, 1.0 ) );
+    }
+    if ( k == 6 )
+    {
+        vec2  q = p - 0.6 * at;
+        float r = length( q ), arms = floor( mix( 1.0, 4.99, acK( 7.0 ) ) ), turn = acK( 8.0 ) < 0.5 ? 1.0 : -1.0;
+        float s = abs( fract( arms * atan( q.y, q.x ) / 6.2831853 + turn * ( 2.2 * log( r + 0.12 ) - 0.04 * T ) ) * 2.0
+                       - 1.0 );
+        return clamp( 0.8 * s + 0.2 * r / asp, 0.0, 1.0 );
+    }
+    if ( k == 7 || k == 8 )
+    {
+        float n = mix( 2.0, 4.5, acK( 7.0 ) ), best = 9.0;
+        vec2 q = rot2( k == 8 ? 0.7854 * floor( 2.0 * acK( 8.0 ) ) : 0.0 ) * p * n + 40.0 * acK( 9.0 ), c0 = floor( q );
+        for ( int j = -1; j <= 1; ++j )
+            for ( int i = -1; i <= 1; ++i )
+            {
+                vec2 c = c0 + vec2( i, j ), h = hash22( c * 1.31 + 60.0 * acK( 10.0 ) ),
+                     o = abs( q - c - 0.5 - 0.5 * ( h - 0.5 ) );
+                best = min( best, 0.6 * h.x + ( k == 8 ? max( o.x, o.y ) : length( o ) ) );
+            }
+        return clamp( ( best - 0.05 ) / 0.95, 0.0, 1.0 );
+    }
+    if ( k == 9 )
+        return clamp( abs( dot( p, dir ) + 0.3 * at.x ) / ( wide + 0.3 * abs( at.x ) ), 0.0, 1.0 );
+    return cloud;
+}
+/**  The picture at this pixel: the shown world, and while an act changes the coming one over it behind the mask.
+ *
+ * @param p     The pixel (screenP()). (in)
+ * @param bias  Added to the mip level. (in)
+ * @param grad  The slope of the picture's light. (out)
+ * @param pd    The photo's depth there. (out)
+ * @param lit   The light on the pieces. (out)
+ *
+ * @return
+ *   The colour (RGB).
+ **/
+vec3 worldCol( vec2 p, float bias, out vec2 grad, out float pd, out float lit )
+{
+    vec2 c_a = acChain( texChain ), dx_a = dFdx( mirrorUV( c_a ) ), dy_a = dFdy( mirrorUV( c_a ) );
+    if ( worldA.x > 0.5 )
+        acSlope( texChain, texPiece, dx_a, dy_a );
+    gChainM = mirrorUV( c_a );
+    gChainDx = dx_a;
+    gChainDy = dy_a;
+    float w = 0.0, shade = 1.0;
+    vec3  col = vec3( 0.0 );
+    pd = 0.0;
+    lit = 1.0;
+    if ( actW.z > 0.0 )
+    {
+        vec2 c_b = acChain( texChainB ), dx_b = dFdx( mirrorUV( c_b ) ), dy_b = dFdy( mirrorUV( c_b ) );
+        if ( worldB.x > 0.5 )
+            acSlope( texChainB, texPieceB, dx_b, dy_b );
+        float e = max( actW.w, 1e-3 ), d = actW.z * ( 1.0 + e ) - acField( int( actW.x + 0.5 ), p );
+        w = smoothstep( 0.0, e, d );
+
+        shade = 1.0
+                - 0.5 * smoothstep( -0.06, 0.0, d ) * ( 1.0 - w ) * smoothstep( 0.0, 0.12, actW.z )
+                      * ( 1.0 - smoothstep( 0.04, 0.12, e ) );
+        if ( w > 0.0 )
+            col = acWorld( texChainB, texPieceB, texPrevB, prevW.y, worldB, p, c_b, dx_b, dy_b, bias, pd, lit );
+    }
+    if ( w < 1.0 )
+    {
+        float pd_a, lit_a;
+        vec3  a = acWorld( texChain, texPiece, texPrevA, prevW.x, worldA, p, c_a, dx_a, dy_a, bias, pd_a, lit_a );
+        col = mix( a, col, w );
+        pd = mix( pd_a, pd, w );
+        lit = mix( lit_a * shade, lit, w );
+    }
+    float l = luma( col );
+    grad = vec2( dFdx( l ), dFdy( l ) ) * 1.5;
+    return col;
+}
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
@@ -641,16 +955,9 @@ void main()
     gCw = vec2( 0.5 ) + 0.15 * vec2( sin( 0.017 * sceneTime ), cos( 0.013 * sceneTime ) );
     gCt = vec2( 0.5 )
           + vec2( 0.22 * sin( 0.023 * sceneTime + 0.3 * sin( 0.011 * sceneTime ) ), 0.16 * cos( 0.019 * sceneTime ) );
-    vec2 grad;
-    vec3 ph = imgChain( p, 1.0 - 1.2 * clamp( detailP, 0.0, 1.0 ), grad );
-
-
-    float d_lod = clamp( log2( max( max( length( gChainDx ), length( gChainDy ) ) * 1024.0, 1.0 ) ) + 1.0
-                             - 1.2 * clamp( detailP, 0.0, 1.0 ),
-                         0.0, 9.0 );
-    float pd = photoDepthLod( gChainM, d_lod );
-    if ( depthLook > 0.5 )
-        ph = depthLookCol( int( depthLook + 0.5 ), int( depthVar + 0.5 ), p, gChainM, ph, d_lod, pd );
+    vec2  grad;
+    float pd, lit;
+    vec3  ph = worldCol( p, 1.0 - 1.2 * clamp( detailP, 0.0, 1.0 ), grad, pd, lit );
     photoDepthOut( pd );
     float m = luma( ph );
 
@@ -669,6 +976,7 @@ void main()
 
     vec3 photo = max( ( ph - m ) * ( ChainPhotoOnly ? 1.0 : 1.35 ) + m, 0.0 )
                  * ( 0.45 + 1.1 * smoothstep( 0.05, 0.7, m ) );
+    photo *= lit;
     if ( !ChainPhotoOnly )
         photo = mix( photo, field, 0.15 + 0.45 * clamp( paletteP, 0.0, 1.0 ) );
 
@@ -750,6 +1058,6 @@ void main()
     if ( !ChainPhotoOnly )
         col += gc * edge * kick * 0.55 * ( ( s0 <= 1 ? 1.0 - sf : 0.0 ) + ( s1 <= 1 ? sf : 0.0 ) );
     if ( walkHost < -1.0 )
-        col += vec3( walkA.x + walkB.x + walkC.x + walkD.x + walkO.x ); // keeps the walk uniforms
+        col += vec3( walkA.x + walkB.x + walkC.x + walkD.x + walkO.x + walkPiece.x ); // keeps the walk uniforms
     finish( voiceRoles( chainAfterglow( col ), screenP() ) );
 }

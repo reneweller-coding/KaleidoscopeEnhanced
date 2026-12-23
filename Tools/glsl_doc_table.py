@@ -877,3 +877,139 @@ FIXES = {
                                        ( "param", "a", None, "The axis (normalised here)." ) ],
     "TidalDisruptionEvent.comp::emitQuad": [ ( "param", "s", None, "Half size of the quad." ) ],
 }
+
+# ---- the 2D chain lab's pieces (Tools/scenegen/piece_lib.glsl) and acts (act_lib.glsl), 23.12.2026
+_ID = "The part's number (its cell)."
+_SAMP = "The texture of the passes."
+FUNC_DOCS.update( {
+    "pcT": { "return": "The clock, in the pieces' seconds." },
+    "pcAsp": { "return": "The aspect ratio." },
+    "pcK": { "params": { "c": _ID, "s": "The salt." }, "return": "The number, 0..1." },
+    "pcK2": { "params": { "c": _ID, "s": "The salt." }, "return": "The two numbers, 0..1." },
+    "pcGo": { "params": { "c": _ID }, "return": "The progress, 0..1." },
+    "pcH": { "params": { "c": _ID, "s": "The salt." }, "return": "The number, 0..1." },
+    "pcH2": { "params": { "c": _ID, "s": "The salt." }, "return": "The two numbers, 0..1." },
+    "pcBr": { "return": "The share, 0.3..1." },
+    "pcPhoto": { "params": { "id": _ID } },
+    "pcWhole": { "params": { "p": "The pixel (screenP())." }, "return": "The photo coordinate." },
+    "pcCrop": { "params": { "id": _ID, "s": "The place inside the part, from its middle.", "r": "The part's radius." },
+                "return": "The photo coordinate." },
+    "pcView": { "params": { "id": _ID, "p": "The pixel (screenP()).", "s": "The place inside the part, from its middle.",
+                            "r": "The part's radius." }, "return": "The photo coordinate." },
+    "pcSheet": { "params": { "id": "The picture's number.", "p": "The pixel (screenP())." }, "return": "The photo coordinate." },
+    "pcHex": { "params": { "q": "The point in cells." }, "return": "The point inside its hexagon and the hexagon's number." },
+    "pcCut": { "params": { "x": "The place along the line.", "salt": "The salt of the cut.", "m": "Shortest piece, 0..1." },
+               "return": "The piece's number, the place in it and its length." },
+    "pcMin": { "params": { "e": "The two." }, "return": "The smaller one." },
+    "pcBack": { "params": { "p": "The pixel (screenP()).", "sh": "The light on it." }, "return": "The photo coordinate." },
+    "pieceJoint": { "params": { "d": "Distance to the joint, in picture heights.", "g": "Its slope." }, "return": "The light, a factor." },
+    "pieceStart": { "params": { "p": "The pixel (screenP())." }, "return": "The coordinate the chain starts from." },
+    "stagePk": { "params": { "p": "The pixel (screenP()).", "k": "The class, 1 to 46.", "v": "The sub-variant, 0..1." },
+                 "return": "The photo coordinate." },
+    "passInput": { "brief": "The coordinate a pass takes over from the one before, mirrored into the photo; where it leaps over "
+                            "whole photos from pixel to pixel it alternates between two fixed points, the photo's mean colour.",
+                   "params": { "t": "The coordinate of the pass before.",
+                               "raw": "Not 0: taken as it is, unmirrored (a start that fades)." },
+                   "return": "The coordinate." },
+    "acChain": { "brief": "The coordinate where a world's chain ends at this pixel.",
+                 "params": { "t": _SAMP }, "return": "The coordinate." },
+    "acTexel": { "brief": "The texel of a world's texture at this pixel, or some texels away.",
+                 "params": { "t": _SAMP, "o": "The offset in texels." }, "return": "The texel." },
+    "acShort": { "brief": "The shorter of two steps.",
+                 "params": { "a": "One step.", "b": "The other one." }, "return": "The shorter one." },
+    "acSlope": { "brief": "The mirrored coordinate's change per pixel in a world of pieces, which never reaches across a joint.",
+                 "params": { "t": "The coordinate.", "ti": "The pieces (their joint distance).",
+                             "dx": "The change per pixel to the right.", "dy": "The change per pixel upward." } },
+    "acLight": { "brief": "The light on a piece: its own, a dark joint around it and a bevel lit from the upper left.",
+                 "params": { "t": "The pieces.", "i": "This pixel's texel of them." }, "return": "The light, a factor." },
+    "acWild": { "brief": "How wild a world's coordinate runs here: near a pole it leaps over whole photos from pixel to pixel.",
+                "params": { "t": "The coordinate." }, "return": "0 calm .. 1 wild." },
+    "acPhoto": { "brief": "One photo along a world's chain (four sub-samples on the doubled grid); its mean colour where the "
+                          "coordinate runs wild.",
+                 "params": { "t": "The coordinate.", "c0": "The coordinate at this pixel.", "lod": "The mip level.",
+                             "second": "Whether it is the second photo.", "wild": "How wild the coordinate runs (acWild())." },
+                 "return": "The colour (RGB)." },
+    "acCalmLod": { "brief": "The mip level that keeps a strongly magnified spot calm: where an edge of the photo would cross the "
+                            "picture in less than a third of a second, the photo is read as coarse as it moves.",
+                   "params": { "tp": "The world's coordinate one frame ago.", "rate": "One over the frame's length; 0: no frame before.",
+                               "c0": "The coordinate at this pixel.", "slope": "Its change per pixel.", "lod": "The mip level it asks for." },
+                   "return": "The mip level to read." },
+    "acWorld": { "brief": "What one world shows at this pixel.",
+                 "params": { "tc": "Its chain's coordinate.", "ti": "Its pieces.", "tp": "Its coordinate one frame ago.",
+                             "rate": "One over the frame's length; 0: no frame before.", "wi": "What it is (worldA).",
+                             "p": "The pixel (screenP()).", "c0": "The coordinate at this pixel.", "dx": "Its change to the right.",
+                             "dy": "Its change upward.", "bias": "Added to the mip level.", "pd": "The photo's depth there.",
+                             "lit": "The light on its pieces." }, "return": "The colour (RGB)." },
+    "acK": { "brief": "A number of the mask that stays while it moves.", "params": { "s": "The salt." }, "return": "The number, 0..1." },
+    "acField": { "brief": "When the coming world reaches a point: 0 first .. 1 last, for each kind of mask.",
+                 "params": { "k": "The kind of mask.", "p": "The pixel (screenP())." }, "return": "The moment, 0..1." },
+    "worldCol": { "params": { "p": "The pixel (screenP()).", "bias": "Added to the mip level.",
+                              "grad": "The slope of the picture's light.", "pd": "The photo's depth there.",
+                              "lit": "The light on the pieces." }, "return": "The colour (RGB)." },
+} )
+FUNC_DOCS.setdefault( "worldCol", {} ).setdefault( "brief", "The picture at this pixel: the shown world, and while an act changes the coming "
+                                                             "one over it behind the mask." )
+PATTERN_DOCS.append( ( r"^pc[A-Z]\w*\(vec2,float\)",
+                       { "params": { "p": "The pixel (screenP()).", "v": "The sub-variant, 0..1." },
+                         "return": "The photo coordinate; gPcD, gPcS and gPcB hold the joint's distance, the light and the photo." } ) )
+
+# ---- the tunnel lab's sections (Tools/scenegen/tube_lib.glsl) and the pieces on the 3D labs' bodies, 23.12.2026
+_Q = "The point in the tunnel."
+_W = "The place on the wall (wallUV())."
+_TUBE = "The tube: its sides, how round its corners are, its turn per unit of the way, the depth of its ribs."
+_OFF = "The offset from the tube's axis."
+_ALONG = "The way along the tunnel."
+_CH = "Where the chain ends."
+_LOD = "Mip level of the photo."
+FUNC_DOCS.update( {
+    "tubeEdge": { "brief": "How far a point lies inside the coming section (negative: in the shown one); the edge is straight, waved, toothed or torn.",
+                  "params": { "q": _Q }, "return": "The distance along the way." },
+    "tubeAngle": { "brief": "The angle round a tube, the first side below.",
+                   "params": { "s": _TUBE, "d": _OFF, "z": _ALONG }, "return": "The angle in radians." },
+    "tubeSection": { "brief": "How far a point is from the wall of one tube: a round one, or one with sides and corners.",
+                     "params": { "s": _TUBE, "d": _OFF, "z": _ALONG }, "return": "The distance, negative beyond the wall." },
+    "tubeR": { "brief": "How far a point is from the wall without its relief.", "params": { "q": _Q }, "return": "The distance." },
+    "tubeN": { "brief": "The way from the wall into the tube.", "params": { "q": _Q }, "return": "The unit normal." },
+    "wallWorld": { "brief": "What the section shows that wallUV() found last (worldA or worldB).", "return": "The section's vector." },
+    "wallScale": { "brief": "Wall units per unit of the way.", "return": "The scale." },
+    "pieceAt": { "brief": "The pieces of the section wallUV() found last, as they are baked.", "params": { "w": _W },
+                 "return": "Joint distance, light, share of the other photo." },
+    "ringUV": { "brief": "The place on the pieces, which run once round and overlap at the floor: there the piece lies on top that "
+                         "reaches further, so the ring closes in a joint like any other; pictures without joints fade.",
+                "params": { "x": "The place round the tube, 0..1.", "y": "The place along it, 0..1.", "z": _ALONG },
+                "return": "The place in the baked texture; gSeam, gAlt and gAltK describe the joint." },
+    "wallUV": { "brief": "The place on the wall, even along the sides of a tube with corners.", "params": { "q": _Q },
+                "return": "The place, 0..1; gSec says in which section." },
+    "wallPiece": { "brief": "The pieces on the wall with the joint that closes the ring.", "params": { "w": _W },
+                   "return": "Joint distance, light, share of the other photo." },
+    "wallOne": { "brief": "The section's photo, or its two photos, at one place of the wall.",
+                 "params": { "w": _W, "c": _CH, "lod": _LOD }, "return": "The colour (RGB)." },
+    "wallPhoto": { "brief": "The photo on the wall.", "params": { "w": _W, "c": _CH, "lod": _LOD }, "return": "The colour (RGB)." },
+    "wallRelief": { "brief": "The height of the wall's relief: the photo's brightness; pieces stand out and end in their joints.",
+                    "params": { "w": _W, "c": _CH, "lod": _LOD }, "return": "The height, 0..1." },
+    "wallRise": { "brief": "How far the relief rises: it lies flat where two sections meet.", "params": { "q": _Q }, "return": "A factor, 0..1." },
+    "wallLight": { "brief": "The light on the wall itself: the pieces' shade, their dark joints and the edge of the coming section.",
+                   "params": { "q": _Q, "w": _W, "fp": "How much of the wall a pixel covers." }, "return": "A factor." },
+    "farLight": { "brief": "The light at the far end of the tunnel.", "return": "A factor for the haze's light." },
+    "calmDust": { "brief": "How far the surface at a pixel is dust, finer than a pixel, and a steady light for it.",
+                  "params": { "ip": "The pixel.", "rd": "The view ray.", "n": "The normal there (unit length); shorter for dust.",
+                              "ao": "The shade there (ambient occlusion)." }, "return": "The share of dust, 0..1." },
+    "chainLod": { "brief": "The mip level at which a plane's chain coordinate is calm: the photo as coarse as the coordinate "
+                           "runs from pixel to pixel.",
+                  "params": { "t": "The plane's chain.", "ip": "The pixel.", "c0": "The coordinate there.",
+                              "lod": "The least level (the distance's).", "plane": "The projection plane, 0..2." },
+                  "return": "The level, 0..9." },
+    "calmLod": { "brief": "The mip level that keeps a magnified spot calm: as coarse as the photo moves there.",
+                 "params": { "plane": "The projection plane, 0..2.", "c0": "The coordinate at the pixel.",
+                             "slope": "Its change per pixel.", "lod": "The level without motion." }, "return": "The level." },
+    "planeCol": { "brief": "What one projection plane shows: the photo at the end of its chain, lit as its pieces are.",
+                  "params": { "t": "The plane's chain.", "ti": "Its pieces: joint distance, light.", "ip": "The pixel.",
+                              "lod": _LOD, "pal": "Share of the palette colour, 0..1.",
+                              "plane": "The projection plane, 0..2." }, "return": "The colour (RGB)." },
+    "cutNormal": { "brief": "The cut's own normal in the folded space, from the neighbours' points (per axis the nearer one: "
+                            "a fold's seam is no slope).",
+                   "params": { "ip": "The pixel.", "n": "The body's normal, where the cut has none." },
+                   "return": "The normal (unit length)." },
+    "skinLight": { "brief": "The light on one plane's pieces of the photo and their dark joints (stage P).",
+                   "params": { "t": "The plane's pieces: joint distance, light.", "ip": "The pixel.", "lod": _LOD }, "return": "A factor." },
+} )

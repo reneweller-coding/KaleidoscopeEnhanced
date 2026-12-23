@@ -44,17 +44,6 @@ uniform float speedP;            ///< Speed knob, 0..1.
 uniform float detailP;           ///< Detail knob, 0..1.
 uniform float paletteP;          ///< Palette knob: photo colours .. colour field, 0..1.
 uniform float hueP;              ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
-/**  The scene's chain of transforms: a coordinate in, the transformed coordinate out.
- *
- * @param p  The coordinate. (in)
- *
- * @return
- *   The coordinate after the chain.
- **/
-vec2 chain( vec2 p )
-{
-    return texture( texChain, p ).xy;
-}
 /**  Pseudo-random number 0..1 from a 2D point.
  *
  * @param p  The point. (in)
@@ -246,8 +235,200 @@ vec2 axisXY( float z )
     return vec2( 0.35 * sin( z * 0.11 ) + 0.15 * sin( z * 0.27 + 1.0 ),
                  0.3 * sin( z * 0.087 + 0.6 ) + 0.12 * cos( z * 0.21 ) );
 }
-/**  Wall coordinates: angle around (jumps by a whole mirror period at the atan cut, so mirrorUV makes it seamless)
- * and depth along.
+uniform vec3 walkPiece; ///< The app's walk of stage P: the class shown (it changes with the world, never by a fade).
+uniform sampler2D texPhotoB0; ///< The second photo, slot 0: the photo shown before the current one (unit 38).
+uniform sampler2D texPhotoB1; ///< The second photo, slot 1: the next one it fades over to (unit 39).
+uniform float     photoBMix;  ///< How far the second photo has faded from slot 0 to slot 1, 0..1.
+/**  Smooth 2D value noise, 0..1.
+ *
+ * @param p  The point. (in)
+ *
+ * @return
+ *   The noise value, 0..1.
+ **/
+float valueNoise2( vec2 p )
+{
+    vec2 i = floor( p ), f = fract( p );
+    f = f * f * ( 3.0 - 2.0 * f );
+    return mix( mix( hash21( i ), hash21( i + vec2( 1.0, 0.0 ) ), f.x ),
+                mix( hash21( i + vec2( 0.0, 1.0 ) ), hash21( i + vec2( 1.0, 1.0 ) ), f.x ), f.y );
+}
+/**  The second photo at a mip level: the photo shown before the current one, gliding over to the next when the photos
+ * change (the app's two slots, mixed by photoBMix).
+ *
+ * @param uv   (in)
+ * @param lod  Mip level of the photo (0 = full detail). (in)
+ **/
+vec3 imgB( vec2 uv, float lod )
+{
+    uv = mirrorUV( uv );
+    float m = smoothstep( 0.0, 1.0, clamp( photoBMix, 0.0, 1.0 ) );
+    return mix( textureLod( texPhotoB0, uv, lod ), textureLod( texPhotoB1, uv, lod ), m ).rgb;
+}
+uniform sampler2D texPiece;     ///< The shown world's pieces: joint distance, light, share of the other photo.
+uniform sampler2D texChainB;    ///< The coming world's chain coordinate.
+uniform sampler2D texPieceB;    ///< The coming world's pieces.
+uniform vec4 worldA; ///< The shown world: 1 with pieces, its photo (0 the first, 1 the second); tunnel lab: w the light
+                     ///< at the far end.
+uniform vec4 worldB;            ///< The coming world, like worldA.
+uniform vec4 tubeA; ///< The shown section's tube: its sides (0 round), how round its corners are, its turn per unit,
+                    ///< the depth of its ribs.
+uniform vec4 tubeB;             ///< The coming section's tube, like tubeA.
+uniform vec4 actW; ///< Where the two worlds meet. 2D lab: the mask's kind 0..9, its seed, how far it has opened 0..1,
+                   ///< the width of its edge; tunnel lab: the edge's kind 0..3, its seed, how far ahead the coming
+                   ///< section begins, 1 while there are two.
+float       gSec = 0.0;         ///< The section wallUV() found last: 0 the shown one, 1 the coming one.
+float       gSeam = 9.0; ///< How far the place wallUV() found last is from the joint that closes the ring of pieces.
+vec2        gAlt = vec2( 0.5 ); ///< The same place at the other end of the ring, for pieces without joints.
+float       gAltK = 0.0;        ///< The share of that other end, 0..0.5.
+const float RingLap = 0.08;     ///< How much further than once round the pieces are baked, at either end.
+/**  How far a point lies inside the coming section (negative: in the shown one); the edge is straight, waved, toothed
+ * or torn.
+ *
+ * @param q  The point in the tunnel. (in)
+ *
+ * @return
+ *   The distance along the way.
+ **/
+float tubeEdge( vec3 q )
+{
+    if ( actW.w < 0.5 )
+        return -99.0;
+    float e = q.z - gT - actW.z;
+    if ( abs( e ) > 1.0 || actW.x < 0.5 )
+        return e;
+    vec2  d = normalize( q.xy - axisXY( q.z ) + 1e-5 );
+    float a = atan( d.y, d.x ) + actW.y;
+    if ( actW.x < 1.5 )
+        return e + 0.22 * sin( 3.0 * a );
+    if ( actW.x < 2.5 )
+        return e + 0.5 * ( abs( fract( 7.0 * a / 6.2831853 ) - 0.5 ) - 0.25 );
+    return e + 0.55 * ( valueNoise2( d * 2.6 + actW.y ) - 0.5 );
+}
+/**  The angle round a tube, the first side below.
+ *
+ * @param s  The tube: its sides, how round its corners are, its turn per unit of the way, the depth of its ribs.
+ *           (in)
+ * @param d  The offset from the tube's axis. (in)
+ * @param z  The way along the tunnel. (in)
+ *
+ * @return
+ *   The angle in radians.
+ **/
+float tubeAngle( vec4 s, vec2 d, float z )
+{
+    return atan( d.y, d.x ) + 1.5707963 + s.z * z;
+}
+/**  How far a point is from the wall of one tube: a round one, or one with sides and corners.
+ *
+ * @param s  The tube: its sides, how round its corners are, its turn per unit of the way, the depth of its ribs.
+ *           (in)
+ * @param d  The offset from the tube's axis. (in)
+ * @param z  The way along the tunnel. (in)
+ *
+ * @return
+ *   The distance, negative beyond the wall.
+ **/
+float tubeSection( vec4 s, vec2 d, float z )
+{
+    float r = length( d ), R = 1.0 - s.w * ( 0.5 + 0.5 * cos( 2.1 * z ) );
+    if ( s.x < 2.5 )
+        return R - r;
+    float seg = 6.2831853 / s.x, a = tubeAngle( s, d, z );
+    a -= seg * floor( a / seg + 0.5 );
+    return R - mix( r * cos( a ), r, s.y );
+}
+/**  How far a point is from the wall without its relief.
+ *
+ * @param q  The point in the tunnel. (in)
+ *
+ * @return
+ *   The distance.
+ **/
+float tubeR( vec3 q )
+{
+    vec2  d = q.xy - axisXY( q.z );
+    float e = tubeEdge( q );
+    if ( e < -0.9 )
+        return tubeSection( tubeA, d, q.z );
+    if ( e > 0.9 )
+        return tubeSection( tubeB, d, q.z );
+    float x = e / 0.14;
+    return 0.75
+           * ( mix( tubeSection( tubeA, d, q.z ), tubeSection( tubeB, d, q.z ), smoothstep( -0.9, 0.9, e ) )
+               - 0.07 * exp( -x * x ) );
+}
+/**  The way from the wall into the tube.
+ *
+ * @param q  The point in the tunnel. (in)
+ *
+ * @return
+ *   The unit normal.
+ **/
+vec3 tubeN( vec3 q )
+{
+    vec2 e = vec2( 0.02, 0.0 );
+    return normalize( vec3( tubeR( q + e.xyy ) - tubeR( q - e.xyy ), tubeR( q + e.yxy ) - tubeR( q - e.yxy ), 1e-4 ) );
+}
+/**  What the section shows that wallUV() found last (worldA or worldB).
+ *
+ * @return
+ *   The section's vector.
+ **/
+vec4 wallWorld()
+{
+    return gSec > 0.5 ? worldB : worldA;
+}
+/**  Wall units per unit of the way.
+ *
+ * @return
+ *   The scale.
+ **/
+float wallScale()
+{
+    return wallWorld().x > 0.5 ? 0.16 : 0.32;
+}
+/**  The pieces of the section wallUV() found last, as they are baked.
+ *
+ * @param w  The place on the wall (wallUV()). (in)
+ *
+ * @return
+ *   Joint distance, light, share of the other photo.
+ **/
+vec3 pieceAt( vec2 w )
+{
+    return gSec > 0.5 ? textureLod( texPieceB, w, 0.0 ).xyz : textureLod( texPiece, w, 0.0 ).xyz;
+}
+/**  The place on the pieces, which run once round and overlap at the floor: there the piece lies on top that reaches
+ * further, so the ring closes in a joint like any other; pictures without joints fade.
+ *
+ * @param x  The place round the tube, 0..1. (in)
+ * @param y  The place along it, 0..1. (in)
+ * @param z  The way along the tunnel. (in)
+ *
+ * @return
+ *   The place in the baked texture; gSeam, gAlt and gAltK describe the joint.
+ **/
+vec2 ringUV( float x, float y, float z )
+{
+    const float S = 1.0 / ( 1.0 + 2.0 * RingLap );
+    float       lo = x < 0.5 ? x : x - 1.0;
+    if ( abs( lo ) >= RingLap )
+        return vec2( ( x + RingLap ) * S, y );
+    vec2  a = vec2( ( lo + RingLap ) * S, y ), b = vec2( ( lo + 1.0 + RingLap ) * S, y );
+    float da = pieceAt( a ).x, db = pieceAt( b ).x;
+    float s = min( da, 0.12 ) - min( db, 0.12 )
+              + 0.36 * ( 0.5 * lo / RingLap + 0.15 * sin( 1.9 * z + 4.0 * sin( 0.37 * z ) ) );
+    if ( min( da, db ) > 1.0 )
+    {
+        gAlt = s > 0.0 ? b : a;
+        gAltK = 0.5 - 0.5 * smoothstep( 0.0, 0.12, abs( s ) );
+    }
+    else
+        gSeam = 0.5 * abs( s );
+    return s > 0.0 ? a : b;
+}
+/**  The place on the wall, even along the sides of a tube with corners.
  *
  * @param q  The point. (in)
  *
@@ -256,8 +437,136 @@ vec2 axisXY( float z )
  **/
 vec2 wallUV( vec3 q )
 {
-    vec2 d = q.xy - axisXY( q.z );
-    return mirrorUV( vec2( atan( d.y, d.x ) / 3.14159265, q.z * 0.32 ) );
+    gSec = tubeEdge( q ) > 0.0 ? 1.0 : 0.0;
+    vec4  s = gSec > 0.5 ? tubeB : tubeA;
+    float a = tubeAngle( s, q.xy - axisXY( q.z ), q.z );
+    if ( s.x > 2.5 )
+    {
+        float seg = 6.2831853 / s.x, k = seg * floor( a / seg + 0.5 ), b = a - k;
+        a = k + mix( 0.5 * seg * tan( b ) / tan( 0.5 * seg ), b, s.y );
+    }
+    gSeam = 9.0;
+    gAltK = 0.0;
+    if ( wallWorld().x > 0.5 )
+        return ringUV( fract( a / 6.2831853 ), 1.0 - abs( mod( q.z * 0.16, 2.0 ) - 1.0 ), q.z );
+    return mirrorUV( vec2( a / 3.14159265, q.z * 0.32 ) );
+}
+/**  The scene's chain of transforms: a coordinate in, the transformed coordinate out.
+ *
+ * @param w  (in)
+ *
+ * @return
+ *   The coordinate after the chain.
+ **/
+vec2 chain( vec2 w )
+{
+    return gSec > 0.5 ? textureLod( texChainB, w, 0.0 ).xy : textureLod( texChain, w, 0.0 ).xy;
+}
+/**  The pieces on the wall with the joint that closes the ring.
+ *
+ * @param w  The place on the wall (wallUV()). (in)
+ *
+ * @return
+ *   Joint distance, light, share of the other photo.
+ **/
+vec3 wallPiece( vec2 w )
+{
+    vec3 i = pieceAt( w );
+    if ( gAltK > 0.0 )
+        i.y = mix( i.y, pieceAt( gAlt ).y, gAltK );
+    i.x = min( max( i.x, 0.0 ), gSeam );
+    return i;
+}
+/**  The section's photo, or its two photos, at one place of the wall.
+ *
+ * @param w    The place on the wall (wallUV()). (in)
+ * @param c    Where the chain ends. (in)
+ * @param lod  Mip level of the photo. (in)
+ *
+ * @return
+ *   The colour (RGB).
+ **/
+vec3 wallOne( vec2 w, vec2 c, float lod )
+{
+    vec4  wd = wallWorld();
+    float b = wd.y;
+    if ( wd.x > 0.5 )
+        b = mix( b, 1.0 - b, pieceAt( w ).z );
+    if ( b <= 0.0 )
+        return imgLod( c, lod );
+    if ( b >= 1.0 )
+        return imgB( c, lod );
+    return mix( imgLod( c, lod ), imgB( c, lod ), b );
+}
+/**  The photo on the wall.
+ *
+ * @param w    The place on the wall (wallUV()). (in)
+ * @param c    Where the chain ends. (in)
+ * @param lod  Mip level of the photo. (in)
+ *
+ * @return
+ *   The colour (RGB).
+ **/
+vec3 wallPhoto( vec2 w, vec2 c, float lod )
+{
+    vec3 o = wallOne( w, c, lod );
+    return gAltK > 0.0 ? mix( o, wallOne( gAlt, chain( gAlt ), lod ), gAltK ) : o;
+}
+/**  The height of the wall's relief: the photo's brightness; pieces stand out and end in their joints.
+ *
+ * @param w    The place on the wall (wallUV()). (in)
+ * @param c    Where the chain ends. (in)
+ * @param lod  Mip level of the photo. (in)
+ *
+ * @return
+ *   The height, 0..1.
+ **/
+float wallRelief( vec2 w, vec2 c, float lod )
+{
+    float h = luma( wallPhoto( w, c, lod ) );
+    if ( wallWorld().x < 0.5 )
+        return h;
+    return 0.55 * smoothstep( 0.0, 0.06, wallPiece( w ).x ) * ( 0.35 + 0.65 * h );
+}
+/**  How far the relief rises: it lies flat where two sections meet.
+ *
+ * @param q  The point in the tunnel. (in)
+ *
+ * @return
+ *   A factor, 0..1.
+ **/
+float wallRise( vec3 q )
+{
+    return smoothstep( 0.0, 0.25, abs( tubeEdge( q ) ) );
+}
+/**  The light on the wall itself: the pieces' shade, their dark joints and the edge of the coming section.
+ *
+ * @param q   The point in the tunnel. (in)
+ * @param w   The place on the wall (wallUV()). (in)
+ * @param fp  How much of the wall a pixel covers. (in)
+ *
+ * @return
+ *   A factor.
+ **/
+float wallLight( vec3 q, vec2 w, float fp )
+{
+    float l = 1.0;
+    if ( wallWorld().x > 0.5 )
+    {
+        vec3  i = wallPiece( w );
+        float s = max( 0.022, 3.0 * fp );
+        l = i.y * mix( 1.0, mix( 0.12, 1.0, smoothstep( 0.0, s, i.x ) ), clamp( 0.05 / s, 0.0, 1.0 ) );
+    }
+    return l * mix( 0.2, 1.0, smoothstep( 0.0, 0.05 + 0.01 * length( q.z - gT ), abs( tubeEdge( q ) ) ) );
+}
+/**  The light at the far end of the tunnel.
+ *
+ * @return
+ *   A factor for the haze's light.
+ **/
+float farLight()
+{
+    return actW.w < 0.5 ? worldA.w : mix( worldB.w, worldA.w, smoothstep( 12.0, 28.0, actW.z ) );
 }
 /**  Distance to the wall: radius 1 minus the relief (the chain's smooth brightness).
  *
@@ -270,7 +579,7 @@ vec2 wallUV( vec3 q )
 float wallHeight( vec2 w, vec2 c )
 {
     float J = length( mirrorUV( chain( w + vec2( 0.01, 0.01 ) ) ) - mirrorUV( c ) ) / 0.0141;
-    return luma( imgLod( c, 4.0 + clamp( log2( max( J, 1.0 ) ), 0.0, 5.0 ) ) );
+    return wallRelief( w, c, 4.0 + clamp( log2( max( J, 1.0 ) ), 0.0, 5.0 ) );
 }
 /**  Distance to the tube's wall: radius 1 minus the relief.
  *
@@ -286,7 +595,7 @@ float tunnelD( vec3 q, out vec2 c )
     c = chain( w );
 
 
-    return ( 1.0 - gH * luma( imgLod( c, 5.0 ) ) ) - length( q.xy - axisXY( q.z ) );
+    return tubeR( q ) - gH * wallRise( q ) * wallRelief( w, c, 5.0 );
 }
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
@@ -320,16 +629,16 @@ void main()
     for ( int i = 0; i < 64; ++i )
     {
         vec3  q = ro + rd * t;
-        float db = ( 1.0 - gH ) - length( q.xy - axisXY( q.z ) );
+        float db = tubeR( q ) - gH;
         if ( db < 0.01 || t > 28.0 )
             break;
-        t += db * 0.8;
+        t += db * 0.9;
     }
 
     for ( int i = 0; i < 90; ++i )
     {
         d = tunnelD( ro + rd * t, c );
-        if ( d < 0.0015 * t )
+        if ( d < 0.0015 * t * ( 1.0 + 0.2 * t ) )
         {
             hit = true;
             break;
@@ -341,7 +650,7 @@ void main()
     float hue_f = hueP * 0.159 + 0.12 * audioPhase + 0.004 * sceneTime + 0.3 * mode;
     vec3  fog_c = hsv2rgb( vec3( fract( hue_f + 0.5 ), 0.5, 1.0 ) ) * ( 0.04 + 0.08 * swell );
     if ( ChainPhotoOnly )
-        fog_c = imgLod( vec2( 0.5 ) + 0.2 * p, 6.0 ) * ( 0.12 + 0.24 * swell );
+        fog_c = imgLod( vec2( 0.5 ) + 0.2 * p, 6.0 ) * ( 0.12 + 0.24 * swell ) * farLight();
     vec3 col = fog_c;
     if ( hit )
     {
@@ -354,9 +663,11 @@ void main()
 
 
 
-        float px_w = t * 2.0 / resolution.y * 0.32;
-        float px_z = px_w / max( abs( dot( normalize( vec3( q.xy - axisXY( q.z ), 0.0 ) ), rd ) ), 0.03 );
         vec2  w0 = wallUV( q );
+        vec3  n_tube = tubeN( q );
+        float px_w = t * 2.0 / resolution.y * wallScale();
+        float px_z = px_w / max( abs( dot( n_tube, rd ) ), 0.03 );
+        c = chain( w0 );
         vec2  m0c = mirrorUV( c );
         float fx = min( length( mirrorUV( chain( w0 + vec2( px_w, 0.0 ) ) ) - m0c ),
                         length( m0c - mirrorUV( chain( w0 - vec2( px_w, 0.0 ) ) ) ) );
@@ -366,12 +677,11 @@ void main()
                            9.0 );
 
 
-        vec3 n_tube = -normalize( vec3( q.xy - axisXY( q.z ), 0.0 ) );
         n = normalize(
             mix( n_tube, n, clamp( 1.0 - ( log2( max( max( fx, fy ) * 1024.0, 1.0 ) ) - 4.0 ) / 2.5, 0.0, 1.0 ) ) );
-        vec3  ph = imgLod( c, lod );
+        vec3  ph = wallPhoto( w0, c, lod );
         float m0 = luma( ph );
-        float hgt = wallHeight( wallUV( q ), c );
+        float hgt = wallHeight( w0, c );
         vec2  cm = mirrorUV( c );
 
 
@@ -392,7 +702,8 @@ void main()
         float diff = 0.55 * max( dot( n, lh ), 0.0 ) + 0.35 * ( 0.5 + 0.5 * dot( n, lk ) );
         float spec = pow( max( dot( reflect( -lh, n ), -rd ), 0.0 ), 24.0 );
         float ao = 0.45 + 0.55 * hgt;
-        vec3  surf = tex * lc * ( 0.5 + 1.25 * diff ) * ao + lc * spec * ( 0.15 + 0.35 * swell );
+        vec3  surf = ( tex * lc * ( 0.5 + 1.25 * diff ) * ao + lc * spec * ( 0.15 + 0.35 * swell ) )
+                     * wallLight( q, w0, px_w );
 
         float crest = smoothstep( 0.45, 0.85, hgt );
         float fres = pow( 1.0 - abs( dot( n, -rd ) ), 3.0 );
@@ -411,6 +722,6 @@ void main()
         col = mix( fog_c, sc, exp( -t * ( 0.07 + 0.03 * swell ) ) );
     }
     if ( walkHost < -1.0 )
-        col += vec3( walkA.x + walkB.x + walkC.x + walkD.x ); // keeps the walk uniforms
+        col += vec3( walkA.x + walkB.x + walkC.x + walkD.x + walkPiece.x ); // keeps the walk uniforms
     finish( voiceRoles( chainAfterglow( col ), screenP() ) );
 }

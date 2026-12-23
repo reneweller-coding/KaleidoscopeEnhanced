@@ -14,6 +14,7 @@
 out vec4          fragColor;    ///< The pixel's colour (output).
 uniform sampler2D texIn;        ///< The previous pass's chain coordinate per pixel (RG32F).
 uniform int       firstPass;    ///< 1: start from the screen position instead of texIn.
+uniform int rawIn; ///< Bit 0: texIn, bit 1: texB is taken as it is, not mirrored into the photo (a start that fades).
 uniform float     subV;         ///< The class's sub-variant, 0..1 (mirrors, arms, lattice ...).
 uniform vec2      chainOff;     ///< the target viewport's origin (gl_FragCoord of the lab = pass pixel + chainOff)
 uniform float     bakeSize;     ///< > 0: the chain baked over [0,1]^2 (a lab that reads it at arbitrary points)
@@ -158,6 +159,33 @@ float chainTiltZ( vec2 q )
     float a = walkHost > 0.5 ? tiltA : 0.011 * sceneTime;
     return k * dot( vec2( cos( a ), sin( a ) ), q );
 }
+/**  The coordinate a pass takes over from the one before, mirrored into the photo; where it leaps over whole photos
+ * from pixel to pixel it alternates between two fixed points, the photo's mean colour.
+ *
+ * @param t    The coordinate of the pass before. (in)
+ * @param raw  Not 0: taken as it is, unmirrored (a start that fades). (in)
+ *
+ * @return
+ *   The coordinate.
+ **/
+vec2 passInput( sampler2D t, int raw )
+{
+    ivec2 i = ivec2( gl_FragCoord.xy ), m = textureSize( t, 0 ) - 1;
+    int   o = passScale > 1.5 ? 2 : 1; // a pixel of the picture, whatever the grid of the passes
+    vec2  c = texelFetch( t, i, 0 ).xy;
+    vec2  w = raw != 0 ? c : mirrorUV( c ); // a start that is only just fading into something stays what it was
+    if ( useStart == 1 || bakeSize > 0.0 )
+        return w;
+    vec2  a = texelFetch( t, min( i + ivec2( o, 0 ), m ), 0 ).xy - c,
+          b = c - texelFetch( t, max( i - ivec2( o, 0 ), ivec2( 0 ) ), 0 ).xy;
+    vec2  d = texelFetch( t, min( i + ivec2( 0, o ), m ), 0 ).xy - c,
+          e = c - texelFetch( t, max( i - ivec2( 0, o ), ivec2( 0 ) ), 0 ).xy;
+    float s = max( min( dot( a, a ), dot( b, b ) ), min( dot( d, d ), dot( e, e ) ) ); // per axis the shorter step: a
+                                                                                       // seam is no leap
+    vec2 still = vec2( ( ( i.x / o + i.y / o ) & 1 ) == 0 ? 0.25 : 0.75, 0.5 );
+    return mix( w, still, smoothstep( 0.3, 0.8, sqrt( s ) * ( passScale > 0.0 ? passScale : 1.0 ) / float( o ) ) );
+}
+
 /**  One class of this stage: the transform the stage applies for knob value v.
  *
  * @param uv  The coordinate. (in)
@@ -197,6 +225,6 @@ void main()
                                                                                   // (screenP)
     vec2 sp = ( fc / resolution - 0.5 ) * vec2( resolution.x / resolution.y, 1.0 );
     vec2 uv0 = useStart == 1 ? st.xy : ( bakeSize > 0.0 ? gl_FragCoord.xy / bakeSize : sp * 0.5 + 0.5 );
-    vec2 uv = firstPass == 1 ? uv0 : mirrorUV( texelFetch( texIn, ivec2( gl_FragCoord.xy ), 0 ).xy );
+    vec2 uv = firstPass == 1 ? uv0 : passInput( texIn, rawIn & 1 );
     fragColor = vec4( cls( uv, subV ), 0.0, 1.0 );
 }

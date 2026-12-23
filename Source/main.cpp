@@ -104,7 +104,9 @@
 #include <windows.h>
 #include <shellapi.h> // CommandLineToArgvW
 #include <dbghelp.h>  // MINIDUMP_* types only: the function itself is loaded on demand
+#include <dwmapi.h>   // DwmSetWindowAttribute, cloakWindow()
 #pragma comment( lib, "shell32.lib" )
+#pragma comment( lib, "dwmapi.lib" )
 #endif
 #include <atomic>
 #include <fstream>
@@ -631,6 +633,27 @@ static void pruneCrashDumps( int keep )
         QFile::remove( dumps.takeFirst() );
 }
 
+/**  Cloaks a tool run's window: it is composed and draws its frames as usual, but nobody sees it.
+ *
+ * A window off the screen would do as well, but the frozen snapshot and the web remote's screenshot read the window's
+ * own frame, which an off-screen window never draws.
+ *
+ * @param window  The window, all flags set, not shown yet; its native window is created here. (in,out)
+ **/
+static void cloakWindow( QWidget &window )
+{
+#ifdef _WIN32
+    const BOOL    on = TRUE;
+    const HRESULT hr =
+        DwmSetWindowAttribute( reinterpret_cast<HWND>( window.winId() ), DWMWA_CLOAK, &on, sizeof on );
+    if ( FAILED( hr ) )
+        fprintf( stderr, "WINDOW: not cloaked (0x%08lx), it only goes to the bottom\n",
+                 static_cast<unsigned long>( hr ) );
+#else
+    (void)window;
+#endif
+}
+
 /**  Application entry point.
  *
  * @param argc  Argument count. (in)
@@ -939,14 +962,18 @@ int main( int argc, char *argv[] )
         window.resize( 1920, 1080 );
         // A batch run must not steal the machine from the person using it.
         // KALEIDO_NO_ACTIVATE shows the window without taking the keyboard
-        // focus and puts it at the BOTTOM of the window stack, so a catalogue
-        // pass no longer pops a 1920x1080 window over somebody's work once per
-        // scene.  It still renders and still records: the frames come from the
-        // framebuffer, not from what is on screen.
+        // focus, without a taskbar button and cloaked (cloakWindow(): nobody sees
+        // it, Windows still composes it), at the BOTTOM of the window stack.
+        // Without the cloak it flashed up over somebody's work before it went
+        // down, once per scene of a catalogue pass (23.12.2026).  It still
+        // renders and still records: the frames come from the framebuffer, not
+        // from what is on screen.
         if ( qEnvironmentVariableIsSet( "KALEIDO_NO_ACTIVATE" ) )
         {
             window.setAttribute( Qt::WA_ShowWithoutActivating );
-            window.setWindowFlag( Qt::WindowDoesNotAcceptFocus, true );
+            window.setWindowFlags( window.windowFlags() | Qt::Tool | Qt::WindowDoesNotAcceptFocus );
+            window.setAttribute( Qt::WA_QuitOnClose ); // a tool window would not end the program when it closes
+            cloakWindow( window );
             window.show();
             window.lower();
         }

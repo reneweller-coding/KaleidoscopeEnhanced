@@ -1281,7 +1281,7 @@ vec2 tHyperBand(vec2 uv, vec2 c, float p, float q, float height, float travel)
     vec2 w = (uv - c) * vec2(4.0, 2.0 / height);
     w.y = abs(fract(w.y * 0.5 + 0.5) * 2.0 - 1.0) * 2.0 - 1.0;   // triangle wave: mirrored at the band's rims
     w.y *= 0.985;                                               // the rims are the circle at infinity
-    w.x += travel;
+    w.x += 3.0 * sin(travel / 3.0);         // to and fro: far along the band the numbers ran out and it was noise
     w *= 0.7853982;                                             // pi / 4
     // tanh of a complex number: (sinh 2x + i sin 2y) / (cosh 2x + cos 2y)
     float den = cosh(2.0 * w.x) + cos(2.0 * w.y);
@@ -3191,6 +3191,8 @@ vec2 tNewton(vec2 uv, vec2 c, float steps, float t)
         vec2 z2 = cmul(z, z);
         z -= cdiv(cmul(z2, z) - w, 3.0 * z2);
     }
+    // far out the plane folds back over a sphere: past a pole the point used to race over the photo
+    z /= 1.0 + dot(z, z) / 16.0;
     return c + z * 0.4;
 }
 // Newton's method for z^n = w (n = 3..5): n basins, fractal borders.
@@ -3203,6 +3205,8 @@ vec2 tNewtonN(vec2 uv, vec2 c, float steps, float n, float t)
         for (int k = 0; k < 4; ++k) { if (float(k) >= n - 1.0) break; zn1 = cmul(zn1, z); }
         z -= cdiv(cmul(zn1, z) - w, n * zn1);
     }
+    // far out the plane folds back over a sphere: past a pole the point used to race over the photo
+    z /= 1.0 + dot(z, z) / 16.0;
     return c + z * 0.4;
 }
 // Julia map: z -> z^2 + k a few times, k wandering near the Mandelbrot border.
@@ -3938,6 +3942,10 @@ def assemble(name):
     """Returns (folder, text) of Scene2D|FX/<name>.frag as generated, Doxygen comments included, before
     Tools/cgvr_format.py lays it out; make_chainpass.py reads the chain labs in this form."""
     src = io.open(os.path.join(SP, "src", name + ".glsl"), encoding="utf-8").read()
+    if re.search(r"^//@pieces\s*$", src, re.M):            # stage P of the 2D chain lab: piece_lib.glsl and its dispatch
+        import chain_classes as _ccl
+        lib_p = io.open(os.path.join(SP, "piece_lib.glsl"), encoding="utf-8").read()
+        src = re.sub(r"^//@pieces\s*$", lambda m: lib_p + _ccl.piece_dispatch(), src, count=1, flags=re.M)
     doc = src.split("//@doc", 1)[1].split("//@", 1)[0].rstrip()
     params = re.search(r"^//@params(.*)$", src, re.M).group(1).split()
     audio = re.search(r"^//@audio(.*)$", src, re.M).group(1).split()
@@ -4038,6 +4046,8 @@ def assemble(name):
             _CC[_k] = _ccm.subset_names(_k, _ex)
         if "tunnelD(" in body:
             _CC.pop("orderP", None)                             # the tunnel runs a fixed order
+        if "uniform vec3 walkPiece" not in body:
+            _CC.pop("pieceP", None)                             # only the 2D lab and the tunnel take the photo apart
         for k, names in _CC.items():
             out.append("// @chainclasses %s %s" % (k, "|".join(n if n else "none" for n in names)))
         # position -> branch of every stage (the frag's own ord functions, so
@@ -4049,9 +4059,14 @@ def assemble(name):
             if _m:
                 _b = [int(x) for x in re.findall(r"return (\d+);", _m.group(1))]
                 out.append("// @chainord %s %s" % (_k, "|".join(str(x) for x in _b)))
+        if "pieceP" in _CC:                                     # the pieces: a class is its own branch; the groups' sizes
+            out.append("// @chainord pieceP %s" % "|".join(str(i) for i in range(len(_CC["pieceP"]))))
+            out.append("// @chaingroups pieceP %s" % "|".join(str(len(l)) for _, l in _ccm.PIECES))
         if not _ex:                                             # the flat labs: at most one stage with an opening
             for _k in ("chainAP", "chainBP", "chainCP", "chainDP"):
                 out.append("// @chainopening %s %s" % (_k, "|".join(str(i) for i in _ccm.opening_positions(_k, _CC[_k]))))
+        if "pieceP" in _CC:                                     # the acts: classes too plain to be a world of their own
+            out.append("// @chainplain chainAP %s" % "|".join(str(i) for i, _n in enumerate(_CC["chainAP"]) if _n in _ccm.PLAIN_ALONE))
         if not _ex:                                             # the flat labs (2D lab, FxChain): the classes that sparkle (supersampled)
             _al = _ccm.sparkling()
             for _st, _k in (("A", "chainAP"), ("B", "chainBP"), ("C", "chainCP"), ("D", "chainDP")):
