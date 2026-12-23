@@ -33,6 +33,7 @@
 #include "mesh.h"
 
 #include "EffectShader.h"
+#include "FrameParts.h"
 #include "TextureEffectKaleidoscopeBase.h"
 #include "Utils.h"
 #include "AudioConditioner.h"
@@ -393,6 +394,11 @@ public:
      * @param share  0..1; 0 leaves the labs ordinary entries. (in)
      **/
     void setLabShare( float share ) { m_scheduler.setLabShare( share ); }
+    /**  How often a space journey begins (preset attribute voyages); see SceneScheduler::setVoyageRate().
+     *
+     * @param percent  Percent of the scene rolls; 0: none. (in)
+     **/
+    void setVoyageRate( float percent ) { m_scheduler.setVoyageRate( percent ); }
 
     /**  Eagerly compiles every texture-effect and combine-effect shader of this configuration (validation aid; GL
      * context must be current).
@@ -1639,6 +1645,12 @@ private:
                                   ///< through a long one); see runPresentPass().
     bool m_expoWasFading = false; ///< Previous frame's strict-fade state; the falling edge triggers the exposure's
                                   ///< measurement snap.
+    FrameParts              m_frameParts; ///< The fade's two scenes cut into parts, for the motif transitions.
+    int                     m_framePartsFrame = -1; ///< Frames since such a fade began; -1: none runs.
+    bool                    m_framePartsGo = false; ///< The maps are settled for this fade: it moves.
+    float                   m_framePartsLast = 0.f; ///< The fade's progress in the last frame.
+    float                   m_framePartsFrom = 0.f; ///< The fade's progress (0..1) at which it began to move.
+    EngineClock::time_point m_framePartsSince;      ///< When the fade began.
     GLuint m_fadeInTex = 0; ///< The incoming scene's composite while a fade runs (this frame), else 0; the exposure
                             ///< measures it instead of the mix.
 
@@ -2118,6 +2130,23 @@ private:
      *   The FINISHED scene the overlay pass must read.
      **/
     GLuint renderTransitionPass( const AudioFeatures &audioFx, GLuint fxTex1 );
+    /**  The progress of a fade that moves the scenes' parts (EffectShader::usesFrameParts()): held at the old scene
+     * until both scenes are cut (FrameParts), then the rest of the fade's time stretched over the whole way.
+     *
+     * @param oldTex  The outgoing scene. (in)
+     * @param newTex  The incoming scene. (in)
+     *
+     * @return
+     *   The transition's `interpolation`: 1 the old scene alone .. 0 the new one alone.
+     *
+     * The cut takes some seven frames: two in which the new scene settles, three for the copies to arrive, the thread.
+     * A fade cannot wait for ever: after 0.35 s and a third of its way it goes on with the neutral maps.  In a video
+     * export the cut is there after a fixed number of frames, so the same run gives the same picture.
+     *
+     * @sideeffects
+     *   Binds the maps to FrameParts::UnitA and the unit after it.
+     **/
+    float framePartsProgress( GLuint oldTex, GLuint newTex );
     /**  Draws the active combine/overlay shader over the finished scene (both units carry it and interpolation is
      * pinned to 1.0, so overlays never see a half-blended pair).
      *

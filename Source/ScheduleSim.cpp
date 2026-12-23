@@ -234,8 +234,9 @@ int runScheduleSim( int argc, char **argv )
              song ? qPrintable( QFileInfo( audio ).fileName() ) : "silence", hours, fps, seed, s.sceneFadeMin(),
              s.labShare(), cues.isEmpty() ? "-" : qPrintable( QFileInfo( cues ).fileName() ) );
     for ( unsigned i = 0; i < tex.size(); ++i )
-        fprintf( out, "# entry\t%u\t%s\t%u\t%u\t%d\t%d\n", i, fileOf( tex[i]->fragmentName() ).c_str(),
-                 tex[i]->minTimeSolo(), tex[i]->maxTimeSolo(), s.isLab( i ) ? 1 : 0, tex[i]->interest() );
+        fprintf( out, "# entry\t%u\t%s\t%u\t%u\t%d\t%d\t%s\n", i, fileOf( tex[i]->fragmentName() ).c_str(),
+                 tex[i]->minTimeSolo(), tex[i]->maxTimeSolo(), s.isLab( i ) ? 1 : 0, tex[i]->interest(),
+                 tex[i]->voyage().empty() ? "-" : tex[i]->voyage().c_str() );
     for ( unsigned i = 0; i < tr.size(); ++i )
         fprintf( out, "# transition\t%u\t%s\t%g\n", i, fileOf( tr[i]->fragmentName() ).c_str(), tr[i]->minFade() );
     fputs( "kind\tstart\tscene\tnext\twhy\tphrase\thow\tsolo_planned\tsolo\ttiming\twalk\tfade_planned\tfade\t"
@@ -252,6 +253,7 @@ int runScheduleSim( int argc, char **argv )
     float                      hit_prev = 0.f, tex_age = 0.f;
     bool                       fx_on = false;
     long long                  scenes = 0, combines = 0, scenes_on = 0, combines_on = 0;
+    int                        voyages = 0;
     std::map<std::string, int> whys;
     for ( long long k = 1; k <= frames; ++k )
     {
@@ -343,6 +345,12 @@ int runScheduleSim( int argc, char **argv )
             fprintf( out, "fxon\t%.3f\t%s\t%s\t%s\t%.3f\n", t, fileOf( fx[s.actFx()]->fragmentName() ).c_str(),
                      fileOf( fx[s.nextFx()]->fragmentName() ).c_str(), s.fxChangeWhy(), s.fxFadeDur() );
             ++combines_on;
+        }
+        // A space journey has begun: its first scene is on screen (SceneScheduler::voyage()).
+        if ( s.voyage().count() != voyages )
+        {
+            voyages = s.voyage().count();
+            fprintf( out, "voyage\t%.3f\t%s\n", t, s.voyage().text().c_str() );
         }
         tex_age = s.actElapsedSec();
         fx_on = s.fxRunsOn();

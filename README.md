@@ -39,8 +39,10 @@ used as a shadow puppet, and a hardware-tessellated fjord under the northern
 lights.*
 
 **Highlights**
-- 2,529 scenes + 30 overlay effects + 217 scene transitions, all audio-reactive
+- 2,529 scenes + 30 overlay effects + 227 scene transitions, all audio-reactive
   and image-driven — see the [scene catalogue](docs/Catalog/Katalog.md).
+- Now and then three to five space scenes make a journey of one ship: casting
+  off, the way, the jump, a strange place -- and a drop in the music is the jump.
 - Real signal analysis (beat/onset detection, key & mood, song-structure
   tracking) drives the visuals, not a generic FFT bar graph — see
   [how it listens to the music](docs/engine-internals.md).
@@ -545,7 +547,7 @@ shader yields many different looks over a session rather than repeating
 itself identically.
 
 **[Browse the full scene catalogue](docs/Catalog/Katalog.md)** — all 2,524
-scenes, 30 overlay effects and 217 transitions, each with a description and
+scenes, 30 overlay effects and 227 transitions, each with a description and
 three example frames. A printable `Katalog.pdf` ships with every release.
 The same catalogue as a page with search and filters by kind, genre preset
 and mood is online at

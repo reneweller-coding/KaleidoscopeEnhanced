@@ -49,6 +49,7 @@
 #include <vector>
 
 #include "LongRunVariety.h"
+#include "VoyagePlanner.h"
 #include "coreclock.h"
 
 class EffectShader;
@@ -524,10 +525,21 @@ public:
      *
      * @return
      *   "roll" (pickScene()), "spectacle" (a scene of high interest held for a predicted drop), "section" (the scene
-     *   of a recurring section), "forced" (forceScene()), "review" (the Test* walk), "step" (the roll fell on the
-     *   scene on screen, so the next index) or "start" (reset()).
+     *   of a recurring section), "forced" (forceScene()), "review" (the Test* walk), "voyage" (the next scene of a
+     *   space journey), "step" (the roll fell on the scene on screen, so the next index) or "start" (reset()).
      **/
     const char *nextHow() const { return m_nextHow; }
+    /**  The space journeys: which one is under way, and its route.
+     *
+     * @return
+     *   The planner, for the log and the scene plan run.
+     **/
+    const VoyagePlanner &voyage() const { return m_voyage; }
+    /**  How often a space journey begins (the preset's attribute voyages).
+     *
+     * @param percent  Percent of the scene rolls, see VoyagePlanner::setRate(); 0: none. (in)
+     **/
+    void setVoyageRate( float percent ) { m_voyage.setRate( percent ); }
     /**  The preset-wide floor on natural scene fades (setSceneFadeMin()).
      *
      * @return
@@ -794,12 +806,16 @@ private:
     /** A drop's own pick (built scenes only) may bring back a spectacle shown more than this many scenes ago: a built
      * scene is one shown before, and the no-repeat memory holds three quarters of the preset (about 11 hours). */
     static const int DropRepeatSpan = 30;
+    /** A space journey may bring back a scene shown more than this many scenes ago, for the same reason: its ship has
+     * only so many scenes. */
+    static const int VoyageRepeatSpan = 24;
 
     // The walking chain labs' share of the screen time (setLabShare()).
     LabShareClock     m_labClock;              ///< Lab time against all time, and the share the preset asks for.
     std::vector<char> m_isLab;                 ///< Per texture index: a walking chain lab (built by reset()).
     bool              m_labsScheduled = false; ///< A share was asked for and the preset has labs: the clock decides.
     size_t            m_labFiles = 0;          ///< Distinct lab files among the labs (the next lab is another one).
+    VoyagePlanner     m_voyage;                ///< The space journeys: three to five scenes of one ship in a row.
     std::string       m_lastLab;               ///< File name of the lab shown last.
     float             m_shownSecs = 0.f;       ///< Screen time of the scene on screen so far (its solo and its fade).
     static const int  SectionMemorySpan = 24;  ///< Max sectionCount distance for a replay (sections are >= ~12 s apart,

@@ -1,0 +1,479 @@
+=== MotifLeaves
+brief: TRANSITION MOTIF LEAVES: the old picture's own parts come loose one by one and sail down like leaves; the new scene stands behind them.
+about: The parts are those the old picture has: a leaf, a stone, a hull, a stretch of sky, cut along their outlines when the fade begins (Source/FrameParts.h).  Each one hangs on for its own time, then sways and turns as it falls, tilting so that it looks narrower and darker, and its shadow runs over the scene behind.
+about: The wind blows from the left: the parts there tend to leave first.
+music: audioSwell -> a slight breath of the brightness in the middle (light only)
+knob: swayP 0.6 1.6 how far the leaves sway
+knob: windP 0.0 2.0 how strongly the wind carries them to the right
+moods: motif,dreamy,calm
+minfade: 5
+prob: 0.14
+cx: 3
+huegain: 0.0
+warp: 0.0000 0.1375 0.2187 0.2834 0.3337 0.3767 0.4159 0.4532 0.4927 0.5319 0.5723 0.6143 0.6618 0.7164 0.7777 0.8625 1.0000
+---
+float mtTimeOf( bool b, int k, float d )
+{
+    return mtTime( d, mix( mtHash( k, 1.0 ), mtPart( b, k ).mid.x, 0.4 ), 0.55 );
+}
+
+vec4 trans( vec2 p, float d )
+{
+    vec4 col = mix( tB( p ), tA( p ), mtStill( false, p, d ).x );
+    int  n = mtCount( false );
+    for ( int k = 0; k < n; ++k )
+    {
+        float t = mtTimeOf( false, k, d );
+        if ( t <= 0.0 || t >= 1.0 )
+            continue;
+        MtPart q = mtPart( false, k );
+        MtPose m = mtRest();
+        float  h = 2.0 * Pi * mtHash( k, 2.0 ), g = mtHash( k, 3.0 );
+        float  loose = smoothstep( 0.0, 0.35, t );
+        float  ph = 2.0 * Pi * ( 0.9 + 0.5 * g ) * t;
+        float  tip = loose * ( 0.5 - 0.5 * cos( 1.3 * ph ) );
+        m.off = vec2( 0.11 * gKA * loose * ( sin( ph + h ) - sin( h ) ) + 0.22 * gKB * t * t,
+                      -( q.mid.y + q.r + 0.06 ) * t * t * ( 1.7 - 0.7 * t ) );
+        m.turn = loose * ( 0.45 * ( sin( 0.8 * ph + h ) - sin( h ) ) + 1.4 * ( g - 0.5 ) * t );
+        m.tilt = h;
+        m.size = vec2( 1.0, 1.0 - 0.55 * tip ) * mix( 1.0, 0.9, t );
+        m.lit = 1.0 - 0.3 * tip;
+        m.high = loose;
+        mtLay( col, false, k, q, m, p );
+    }
+    return col;
+}
+
+=== MotifInlay
+brief: TRANSITION MOTIF INLAY: the new picture is laid piece by piece, each piece one of its own parts, coming down from in front.
+about: The parts of the NEW picture, cut along its own outlines (Source/FrameParts.h), arrive from the viewer's side, large and still out of place, and settle where they belong; the shadow under each closes as it touches down.  They follow a line across the picture, loosely, as a hand would lay stones.
+music: audioSwell -> a slight breath of the brightness in the middle (light only)
+knob: courseP 0.0 6.28 the direction in which the laying runs across the picture
+knob: tossP 0.4 1.6 how far off and turned the pieces arrive
+moods: motif,cinematic
+minfade: 5
+prob: 0.14
+cx: 3
+huegain: 0.0
+warp: 0.0000 0.1375 0.2118 0.2621 0.3039 0.3420 0.3774 0.4121 0.4479 0.4843 0.5209 0.5590 0.6026 0.6642 0.7581 0.8625 1.0000
+---
+float mtTimeOf( bool b, int k, float d )
+{
+    vec2 c = mtPart( b, k ).mid - 0.5;
+    return mtTime( d, 0.5 + 0.7 * dot( c, vec2( cos( gKA ), sin( gKA ) ) ) + 0.3 * ( mtHash( k, 1.0 ) - 0.5 ), 0.42 );
+}
+
+vec4 trans( vec2 p, float d )
+{
+    vec4 col = mix( tA( p ), tB( p ), mtStill( true, p, d ).y );
+    int  n = mtCount( true );
+    for ( int k = 0; k < n; ++k )
+    {
+        float t = mtTimeOf( true, k, d );
+        if ( t <= 0.0 || t >= 1.0 )
+            continue;
+        MtPart q = mtPart( true, k );
+        MtPose m = mtRest();
+        float  far = 1.0 - mtEase( t ), h = mtHash( k, 2.0 );
+        m.off = far * gKB * ( ( q.mid - 0.5 ) * vec2( mtAsp(), 1.0 ) * 0.7 + 0.16 * vec2( cos( 6.2832 * h ), sin( 6.2832 * h ) ) );
+        m.turn = 1.1 * gKB * far * ( mtHash( k, 3.0 ) - 0.5 );
+        m.size = vec2( 1.0 + 1.1 * far );
+        m.solid = smoothstep( 0.0, 0.4, t );
+        m.high = far;
+        mtLay( col, true, k, q, m, p );
+    }
+    return col;
+}
+
+=== MotifExchange
+brief: TRANSITION MOTIF EXCHANGE: each part of the old picture flies off and becomes a part of the new one.
+about: Both pictures are cut along their own outlines (Source/FrameParts.h) and their parts paired by their light, the darkest with the darkest, the lightest with the lightest.  A part lifts off, crosses the picture in a bow and on the way turns into its partner -- its shape, its size and what it shows -- until that one lies in its place.
+about: Where both are away the ground shows, the two scenes dark and out of focus.
+music: audioSwell -> a slight breath of the brightness in the middle (light only)
+knob: bowP 0.4 1.6 how far the way bends
+knob: spinP 0.0 1.6 how far the parts turn on it
+moods: motif,psychedelic,dreamy
+minfade: 5
+prob: 0.14
+cx: 4
+huegain: 0.0
+warp: 0.0000 0.1375 0.2610 0.3380 0.4028 0.4564 0.5045 0.5490 0.5867 0.6225 0.6582 0.6943 0.7293 0.7665 0.8086 0.8625 1.0000
+---
+/**  How many pairs there are: every part of the scene with more parts gets its own.
+ *
+ * @return
+ *   Their number.
+ **/
+int pairs()
+{
+    return max( mtCount( false ), mtCount( true ) );
+}
+
+/**  Where the time of a pair stands.
+ *
+ * @param j  The pair. (in)
+ * @param n  How many there are. (in)
+ * @param d  The progress of the fade, 0..1. (in)
+ *
+ * @return
+ *   0 before it lifts off .. 1 when it has landed.
+ **/
+float pairTime( int j, int n, float d )
+{
+    return mtTime( d, 0.75 * float( j ) / float( n - 1 ) + 0.25 * mtHash( j, 1.0 ), 0.55 );
+}
+
+float mtTimeOf( bool b, int k, float d )
+{
+    int   n = pairs(), m = mtCount( b );
+    int   j0 = ( k * n + m - 1 ) / m, j1 = ( ( k + 1 ) * n + m - 1 ) / m - 1;
+    float lo = 1.0, hi = 0.0;
+    for ( int j = j0; j <= j1; ++j )
+    {
+        float t = pairTime( j, n, d );
+        lo = min( lo, t );
+        hi = max( hi, t );
+    }
+    return b ? hi : lo; // an old part stays until its last copy has left, a new one is there with the first
+}
+
+vec4 trans( vec2 p, float d )
+{
+    vec2 a = vec2( mtAsp(), 1.0 );
+    vec4 col = mtGround( p, d );
+    col = mix( col, tA( p ), mtStill( false, p, d ).x );
+    col = mix( col, tB( p ), mtStill( true, p, d ).y );
+    int n = pairs(), na = mtCount( false ), nb = mtCount( true );
+    for ( int j = 0; j < n; ++j )
+    {
+        float t = pairTime( j, n, d );
+        if ( t <= 0.0 || t >= 1.0 )
+            continue;
+        int    ka = j * na / n, kb = j * nb / n;
+        MtPart qa = mtPart( false, ka ), qb = mtPart( true, kb );
+        MtPose m = mtRest();
+        float  e = mtEase( t ), mid = sin( Pi * e ), h = mtHash( j, 2.0 ) - 0.5;
+        vec2   from = qa.mid * a, to = qb.mid * a, way = to - from;
+        vec2   at = mix( from, to, e ) + mid * gKA * h * ( 0.7 * vec2( -way.y, way.x ) + 0.25 * vec2( 1.0, h ) );
+        float  ratio = clamp( qb.r / qa.r, 0.35, 2.8 ), s = smoothstep( 0.2, 0.8, e );
+        m.turn = 2.2 * gKB * h * mid;
+        m.high = mid;
+        // the old part first, the new one over it: it fades in while the old one is still whole
+        m.off = at - from;
+        m.size = vec2( mix( 1.0, ratio, s ) );
+        m.solid = 1.0 - smoothstep( 0.55, 0.8, e );
+        mtLay( col, false, ka, qa, m, p );
+        m.off = at - to;
+        m.size = vec2( mix( 1.0 / ratio, 1.0, s ) );
+        m.solid = smoothstep( 0.2, 0.55, e );
+        mtLay( col, true, kb, qb, m, p );
+    }
+    return col;
+}
+
+=== MotifTurn
+brief: TRANSITION MOTIF TURN: the old picture's parts turn over in their places, and the new picture is on their backs.
+about: The parts are those the old picture has, cut along its outlines (Source/FrameParts.h).  Each turns once about an axis of its own; while it stands edge on the dark ground shows around it, and its face catches the light.  The turning runs through the picture from one point outwards.
+music: audioSwell -> a slight breath of the brightness in the middle (light only)
+knob: startP 0.0 6.28 the side the turning starts from
+knob: axisP 0.0 1.0 how differently the axes lie
+moods: motif,psychedelic,bright
+minfade: 5
+prob: 0.14
+cx: 3
+huegain: 0.0
+warp: 0.0000 0.1375 0.2196 0.2763 0.3103 0.3426 0.3904 0.4265 0.4631 0.4923 0.5340 0.5823 0.6405 0.7035 0.7859 0.8625 1.0000
+---
+float mtTimeOf( bool b, int k, float d )
+{
+    vec2  c = ( mtPart( b, k ).mid - 0.5 ) * vec2( mtAsp(), 1.0 ) - 0.55 * vec2( cos( gKA ), sin( gKA ) );
+    return mtTime( d, 0.62 * length( c ) + 0.15 * ( mtHash( k, 1.0 ) - 0.5 ), 0.42 );
+}
+
+vec4 trans( vec2 p, float d )
+{
+    vec2 st = mtStill( false, p, d );
+    vec4 col = mtGround( p, d );
+    col = mix( col, tA( p ), st.x );
+    col = mix( col, tB( p ), st.y );
+    int n = mtCount( false );
+    for ( int k = 0; k < n; ++k )
+    {
+        float t = mtTimeOf( false, k, d );
+        if ( t <= 0.0 || t >= 1.0 )
+            continue;
+        MtPart q = mtPart( false, k );
+        if ( length( ( p - q.mid ) * vec2( mtAsp(), 1.0 ) ) > 1.25 * q.r )
+            continue;
+        float  an = Pi * mtEase( t ), c = cos( an ), s = sin( an );
+        float  dir = gKA + 1.5708 + gKB * 3.0 * ( mtHash( k, 2.0 ) - 0.5 );
+        vec2   u = vec2( cos( dir ), sin( dir ) ), o = ( p - q.mid ) * vec2( mtAsp(), 1.0 );
+        float  y = dot( o, vec2( -u.y, u.x ) );
+        float  z = max( abs( c ) - 0.45 * y * s * sign( c ), 0.02 ); // seen in perspective: the near edge is longer
+        vec2   src = u * dot( o, u ) * ( 1.0 + 0.45 * y * s / z ) + vec2( -u.y, u.x ) * y / z;
+        vec2   at = q.mid + src / vec2( mtAsp(), 1.0 );
+        float  cov = mtCover( false, k, at, 1.0 - smoothstep( 0.0, 0.15, s ) ) * smoothstep( 0.02, 0.10, abs( c ) );
+        if ( cov > 0.0 )
+        {
+            vec3 face = c > 0.0 ? mtLook( false, at ).rgb : mtLook( true, at ).rgb;
+            col.rgb = mix( col.rgb, face * ( 1.0 + s * ( c > 0.0 ? -0.45 : 0.2 ) ), cov );
+        }
+    }
+    return col;
+}
+
+=== MotifGlow
+brief: TRANSITION MOTIF GLOW: part after part of the picture lights up a little and is the new scene when the light sinks.
+about: Nothing moves.  The parts of the old picture (cut along its own outlines, Source/FrameParts.h) change one after another where they lie, the dark ones first or the light ones, each slowly and with a soft swell of its own light, so the old picture's shapes stay readable until the last of them has gone over.
+music: audioSwell -> a slight breath of the brightness in the middle (light only)
+knob: orderP 0.0 1.0 which parts begin: 0 the dark ones .. 1 the light ones
+knob: gleamP 0.5 1.5 how much a part lights up
+moods: motif,calm,dreamy
+minfade: 5
+prob: 0.14
+cx: 2
+huegain: 0.0
+warp: 0.0000 0.1375 0.2132 0.2688 0.3153 0.3570 0.3960 0.4334 0.4704 0.5079 0.5469 0.5891 0.6364 0.6922 0.7629 0.8625 1.0000
+---
+float mtTimeOf( bool b, int k, float d )
+{
+    float rank = float( k ) / float( mtCount( b ) - 1 );
+    rank = mix( rank, 1.0 - rank, smoothstep( 0.35, 0.65, gKA ) );
+    return mtTime( d, 0.7 * rank + 0.3 * mtHash( k, 1.0 ), 0.5 );
+}
+
+vec4 trans( vec2 p, float d )
+{
+    ivec4 id;
+    vec4  w;
+    mtAround( false, p, id, w );
+    vec2 s = vec2( 0.0 ); // the new scene's share and the light on it
+    for ( int i = 0; i < 4; ++i )
+    {
+        float t = mtTimeOf( false, id[i], d );
+        s += w[i] * vec2( mtEase( t ), sin( Pi * t ) * sin( Pi * t ) );
+    }
+    vec4 c = mix( tA( p ), tB( p ), s.x );
+    c.rgb *= 1.0 + 0.32 * gKB * s.y * ( 0.45 + 0.55 * smoothstep( 0.0, 0.09, mtDist( false, p ) ) );
+    return c;
+}
+
+=== MotifSeams
+brief: TRANSITION MOTIF SEAMS: the picture's outlines open as fine bright seams, and the new scene grows out of them into the parts.
+about: The outlines are those of the old picture (Source/FrameParts.h).  From one place the seams run through it like the mended cracks of a bowl; each widens into its parts, a line of light at its edge, and closes over the middle of the part last.
+music: audioSwell -> a slight breath of the brightness in the middle (light only)
+knob: placeP 0.0 6.28 where the first seam opens
+knob: shineP 0.5 1.5 how bright the seams are
+moods: motif,calm,dreamy,cinematic
+minfade: 5
+prob: 0.14
+cx: 2
+huegain: 0.0
+warp: 0.0000 0.1375 0.1981 0.2481 0.2935 0.3364 0.3783 0.4241 0.4741 0.5265 0.5775 0.6277 0.6801 0.7364 0.7948 0.8625 1.0000
+---
+float mtTimeOf( bool b, int k, float d )
+{
+    vec2 c = ( mtPart( b, k ).mid - 0.5 ) * vec2( mtAsp(), 1.0 ) - 0.45 * vec2( cos( gKA ), sin( gKA ) );
+    return mtTime( d, 0.7 * length( c ), 0.55 );
+}
+
+vec4 trans( vec2 p, float d )
+{
+    ivec4 id;
+    vec4  w;
+    mtAround( false, p, id, w );
+    float x = mtDist( false, p );
+    vec2  s = vec2( 0.0 ); // the new scene's share and the seam's light
+    for ( int i = 0; i < 4; ++i )
+    {
+        float t = mtTimeOf( false, id[i], d );
+        float deep = min( 0.75 * mtPart( false, id[i] ).r, MtReach ) + 0.03; // how far it is to the middle of the part
+        float front = deep * t * t * ( 3.0 - 2.0 * t );
+        front = mix( front, MtReach + 0.03, smoothstep( 0.85, 1.0, t ) );
+        s += w[i] * vec2( 1.0 - smoothstep( front - 0.03, front, x ),
+                          exp( -pow( ( x - front + 0.012 ) / 0.010, 2.0 ) ) * smoothstep( 0.0, 0.12, t ) * smoothstep( 1.0, 0.7, t ) );
+    }
+    vec4 a = tA( p ), b = tB( p ), c = mix( a, b, s.x );
+    c.rgb += 0.55 * gKB * s.y * ( 0.12 + max( a.rgb, b.rgb ) );
+    return c;
+}
+
+=== MotifDrift
+brief: TRANSITION MOTIF DRIFT: the old picture comes apart without weight; its parts float off into the depth, turning slowly.
+about: The parts are those the old picture has, cut along its outlines (Source/FrameParts.h).  They come loose one after another, drift apart and grow small with the distance, a little paler all the while, until the last of them is gone in the new scene.
+music: audioSwell -> a slight breath of the brightness in the middle (light only)
+knob: spreadP 0.5 1.6 how far the parts drift apart
+knob: rollP 0.3 1.5 how much they turn
+moods: motif,calm,dreamy
+minfade: 6
+prob: 0.14
+cx: 3
+huegain: 0.0
+warp: 0.0000 0.1375 0.2102 0.2747 0.3270 0.3738 0.4150 0.4488 0.4810 0.5148 0.5489 0.5855 0.6275 0.6778 0.7449 0.8625 1.0000
+---
+float mtTimeOf( bool b, int k, float d )
+{
+    return mtTime( d, mtHash( k, 1.0 ), 0.66 );
+}
+
+vec4 trans( vec2 p, float d )
+{
+    vec4 col = mix( tB( p ), tA( p ), mtStill( false, p, d ).x );
+    int  n = mtCount( false );
+    for ( int k = 0; k < n; ++k )
+    {
+        float t = mtTimeOf( false, k, d );
+        if ( t <= 0.0 || t >= 1.0 )
+            continue;
+        MtPart q = mtPart( false, k );
+        MtPose m = mtRest();
+        float  e = t * t * ( 2.2 - 1.2 * t ), h = 6.2832 * mtHash( k, 2.0 ), z = 1.0 / ( 1.0 + 4.0 * e );
+        vec2   from = ( q.mid - 0.5 ) * vec2( mtAsp(), 1.0 );
+        vec2   to = from * ( 1.0 + 1.6 * gKA * e ) + 0.5 * gKA * e * vec2( cos( h ), sin( h ) );
+        m.off = to * mix( 1.0, z, 0.9 ) - from;
+        m.turn = 2.4 * gKB * e * ( mtHash( k, 3.0 ) - 0.5 );
+        m.tilt = h;
+        m.size = z * vec2( 1.0, 1.0 - 0.45 * smoothstep( 0.0, 0.5, t ) * ( 0.5 - 0.5 * cos( 5.0 * t + 0.0 ) ) );
+        m.lit = 1.0 - 0.25 * e;
+        m.solid = 1.0 - smoothstep( 0.72, 1.0, t );
+        m.high = 0.35 * smoothstep( 0.0, 0.3, t );
+        mtLay( col, false, k, q, m, p );
+    }
+    return col;
+}
+
+=== MotifFlythrough
+brief: TRANSITION MOTIF FLYTHROUGH: the camera moves forward through the old picture; its parts come past one by one, and the new scene lies behind them.
+about: The parts of the old picture (cut along its own outlines, Source/FrameParts.h) stand at different depths, the light ones in front.  They grow towards the viewer and slide out over the edges, the last ones clearing away right before the lens, while the new scene comes the last bit closer.
+music: audioSwell -> a slight breath of the brightness in the middle (light only)
+knob: depthP 0.6 1.4 how far apart the parts stand in depth
+knob: leanP 0.0 1.4 how much they turn as they pass
+moods: motif,cinematic,psychedelic
+minfade: 5
+prob: 0.14
+cx: 3
+huegain: 0.0
+warp: 0.0000 0.1375 0.1970 0.2428 0.2834 0.3225 0.3609 0.3994 0.4375 0.4755 0.5181 0.5685 0.6296 0.6964 0.7703 0.8625 1.0000
+---
+float mtTimeOf( bool b, int k, float d )
+{
+    float rank = 1.0 - float( k ) / float( mtCount( b ) - 1 );
+    return mtTime( d, 0.65 * rank + 0.35 * mtHash( k, 1.0 ), mix( 0.7, 0.5, clamp( gKA - 0.4, 0.0, 1.0 ) ) );
+}
+
+vec4 trans( vec2 p, float d )
+{
+    float near = 1.0 - mtEase( d );
+    vec4  col = mix( tB( 0.5 + ( p - 0.5 ) * ( 1.0 - 0.10 * ( 1.0 - near ) * near * 4.0 ) ), tA( p ), mtStill( false, p, d ).x );
+    int   n = mtCount( false );
+    for ( int k = 0; k < n; ++k )
+    {
+        float t = mtTimeOf( false, k, d );
+        if ( t <= 0.0 || t >= 1.0 )
+            continue;
+        MtPart q = mtPart( false, k );
+        MtPose m = mtRest();
+        float  e = t * t * ( 1.8 - 0.8 * t ), z = exp( 1.9 * e ), h = 6.2832 * mtHash( k, 2.0 );
+        vec2   from = ( q.mid - 0.5 ) * vec2( mtAsp(), 1.0 );
+        vec2   side = normalize( from + 0.12 * vec2( cos( h ), sin( h ) ) );
+        m.off = from * ( z - 1.0 ) + side * 0.55 * e * e;
+        m.turn = 0.8 * gKB * e * ( mtHash( k, 3.0 ) - 0.5 );
+        m.size = vec2( z );
+        m.lit = 1.0 - 0.3 * e;
+        m.solid = 1.0 - smoothstep( 0.55, 1.0, t );
+        m.high = smoothstep( 0.0, 0.4, t );
+        mtLay( col, false, k, q, m, p );
+    }
+    return col;
+}
+
+=== MotifWhirl
+brief: TRANSITION MOTIF WHIRL: a whirl takes the old picture apart, part by part, and gives the new one back out of its middle.
+about: Both pictures are cut along their own outlines (Source/FrameParts.h).  The old one's parts are drawn into a ring that turns about the middle, those near the middle first; there they give way to the new one's, which leave the ring along the same whirl, the outermost first, and settle in their places.  Around it the ground shows, the two scenes out of focus and at half their light.
+music: audioSwell -> a slight breath of the brightness in the middle (light only)
+knob: twistP 0.6 1.6 how far the whirl turns
+knob: pullP 0.0 1.0 how strongly the middle's order holds against chance
+moods: motif,psychedelic,aggressive
+minfade: 5
+prob: 0.14
+cx: 4
+huegain: 0.0
+warp: 0.0000 0.1375 0.2080 0.2691 0.3375 0.4201 0.5095 0.5736 0.6200 0.6580 0.6914 0.7224 0.7524 0.7824 0.8164 0.8625 1.0000
+---
+float mtTimeOf( bool b, int k, float d )
+{
+    float r = length( ( mtPart( b, k ).mid - 0.5 ) * vec2( mtAsp(), 1.0 ) );
+    float o = mix( mtHash( k, 1.0 ), b ? 1.0 - r : r, 0.4 + 0.5 * gKB );
+    return mtTime( clamp( b ? ( d - 0.24 ) / 0.76 : d / 0.76, 0.0, 1.0 ), o, 0.62 );
+}
+
+vec4 trans( vec2 p, float d )
+{
+    vec4 col = mtGround( p, d );
+    col = mix( col, tA( p ), mtStill( false, p, d ).x );
+    col = mix( col, tB( p ), mtStill( true, p, d ).y );
+    for ( int side = 0; side < 2; ++side )
+    {
+        bool b = side == 1;
+        int  n = mtCount( b );
+        for ( int k = 0; k < n; ++k )
+        {
+            float t = mtTimeOf( b, k, d );
+            if ( t <= 0.0 || t >= 1.0 )
+                continue;
+            MtPart q = mtPart( b, k );
+            MtPose m = mtRest();
+            float  e = b ? 1.0 - mtEase( t ) : mtEase( t ), an = ( b ? -2.4 : 2.4 ) * gKA * e * e;
+            vec2   from = ( q.mid - 0.5 ) * vec2( mtAsp(), 1.0 );
+            float  r = length( from ), ring = 0.13 + 0.20 * mtHash( k, 2.0 ); // where in the turning ring it goes
+            vec2   at = mat2( cos( an ), sin( an ), -sin( an ), cos( an ) ) * from * mix( 1.0, ring / max( r, 0.05 ), e );
+            m.off = at - from;
+            m.turn = an;
+            m.size = vec2( mix( 1.0, clamp( 0.11 / q.r, 0.3, 1.0 ), e ) );
+            m.solid = b ? smoothstep( 0.0, 0.30, t ) : 1.0 - smoothstep( 0.72, 1.0, t );
+            m.high = 0.6 * smoothstep( 0.0, 0.3, e );
+            mtLay( col, b, k, q, m, p );
+        }
+    }
+    return col;
+}
+
+=== MotifBloom
+brief: TRANSITION MOTIF BLOOM: the new picture opens over the old one like a bed of flowers, each blossom one of its own parts.
+about: The parts of the NEW picture, cut along its own outlines (Source/FrameParts.h), grow from their middles, turning a little as they open, one after another from a place outwards until they touch and the picture is whole.
+music: audioSwell -> a slight breath of the brightness in the middle (light only)
+knob: seedP 0.0 6.28 where the first blossom opens
+knob: whorlP 0.3 1.5 how far the blossoms turn as they open
+moods: motif,dreamy,bright
+minfade: 5
+prob: 0.14
+cx: 3
+huegain: 0.0
+warp: 0.0000 0.1375 0.2198 0.2785 0.3267 0.3687 0.4101 0.4534 0.5008 0.5460 0.5839 0.6204 0.6582 0.7029 0.7678 0.8625 1.0000
+---
+float mtTimeOf( bool b, int k, float d )
+{
+    vec2 c = ( mtPart( b, k ).mid - 0.5 ) * vec2( mtAsp(), 1.0 ) - 0.4 * vec2( cos( gKA ), sin( gKA ) );
+    return mtTime( d, 0.6 * length( c ) + 0.25 * ( mtHash( k, 1.0 ) - 0.5 ), 0.5 );
+}
+
+vec4 trans( vec2 p, float d )
+{
+    vec4 col = mix( tA( p ), tB( p ), mtStill( true, p, d ).y );
+    int  n = mtCount( true );
+    for ( int k = 0; k < n; ++k )
+    {
+        float t = mtTimeOf( true, k, d );
+        if ( t <= 0.0 || t >= 1.0 )
+            continue;
+        MtPart q = mtPart( true, k );
+        MtPose m = mtRest();
+        float  e = mtEase( t );
+        m.turn = 1.5 * gKB * ( 1.0 - e ) * ( mtHash( k, 2.0 ) < 0.5 ? -1.0 : 1.0 );
+        m.size = vec2( max( e, 0.01 ) );
+        m.solid = smoothstep( 0.0, 0.25, t );
+        m.high = 0.5 * ( 1.0 - e );
+        mtLay( col, true, k, q, m, p );
+    }
+    return col;
+}

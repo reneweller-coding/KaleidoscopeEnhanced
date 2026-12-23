@@ -125,6 +125,10 @@ void SceneScheduler::reset()
             into.push_back( name );
     }
     m_labsScheduled = !labs.empty();
+    m_voyage.clear();
+    for ( unsigned int i = 0; i < tex.size(); ++i )
+        if ( !tex[i]->voyage().empty() )
+            m_voyage.add( i, tex[i]->voyage(), fragBase( tex[i]->fragmentName() ) );
     m_labFiles = labs.size();
     // A lab's mean stay, for the lab clock's step (a walking lab's solo is not scaled by the music's timing).
     {
@@ -356,6 +360,7 @@ void SceneScheduler::noteTextureShown( unsigned int idx )
     if ( idx >= tex.size() )
         return;
     const char *name = fragBase( tex[idx]->fragmentName() );
+    m_voyage.noteShown();
     if ( m_labsScheduled && idx < m_isLab.size() && m_isLab[idx] )
         m_lastLab = name;
     else
@@ -650,7 +655,9 @@ void SceneScheduler::tick( const Tick &t )
     // drop itself, and overwriting it starved the labs to 0 % of their 40 %; and after two predictions without a drop
     // the reserve rests until a drop comes -- otherwise every fade end in such music rolled a spectacle, and the show
     // was nothing else.
-    if ( drop_ahead && m_texState == 0 && m_sceneFadeMin <= 0.f && m_pendingSectionRestore < 0
+    // A space journey keeps its route (23.12.2026): its drop has the leap to go to, below.
+    const bool voyage = m_voyage.underWay() || ( mid_fade && m_voyage.ahead( m_nextTexture ) );
+    if ( drop_ahead && !voyage && m_texState == 0 && m_sceneFadeMin <= 0.f && m_pendingSectionRestore < 0
          && m_pendingSectionNext < 0 && m_forcedNextTexture < 0 && !m_forceIsManual && m_actTexture < tex.size()
          && !tex[m_actTexture]->walksWithMusic() && !isLab( m_nextTexture ) && m_missedDrops < 2 )
     {
@@ -698,10 +705,13 @@ void SceneScheduler::tick( const Tick &t )
                      && tm != m_sectionTime.end() && secsSince( tm->second ) < 480.f;
         bool known = t.sectionKnown && ( id >= 0 ) && it != m_sectionEffect.end()
                      && it->second < tex.size() && fresh;
+        // On a space journey the section moves the journey on: no replay out of it, and its scenes are not kept as a
+        // section's look -- the leap would come back later without the way there.
         fprintf( stderr, "SCHED section id=%d %s%s -> %s\n", id,
                  t.sectionKnown ? "recognised" : "new",
                  ( t.sectionKnown && !known ) ? " (no fresh memory)" : "",
-                 known ? "replay" : "fresh roll" );
+                 voyage ? "the journey goes on" : ( known ? "replay" : "fresh roll" ) );
+        known = known && !voyage;
         if ( known && it->second == m_actTexture )
         {
             // The right shader is already on screen.  Formerly the stored
@@ -765,7 +775,7 @@ void SceneScheduler::tick( const Tick &t )
             }
             else
             {
-                m_pendingSectionStore = id; // remember the new look
+                m_pendingSectionStore = voyage ? -1 : id; // remember the new look
                 // A stale deferred replay (from a section that is over now)
                 // must not surface at the next fade-end.
                 m_pendingSectionNext = -1;
@@ -834,7 +844,17 @@ void SceneScheduler::tick( const Tick &t )
             // program is built (setReadyCallback()) -- a cut that waited for a compile would miss the beat.  Not over
             // a section replay, a remote jump or a lab (a walking lab takes the drop itself); not in a calm preset.
             const bool rolled = std::strcmp( m_nextHow, "roll" ) == 0 || std::strcmp( m_nextHow, "step" ) == 0
-                                || std::strcmp( m_nextHow, "start" ) == 0;
+                                || std::strcmp( m_nextHow, "start" ) == 0
+                                || ( std::strcmp( m_nextHow, "voyage" ) == 0 && !voyage ); // it has not begun
+            // ON A SPACE JOURNEY the drop is the jump: whatever was left of the way there is skipped.
+            const int leap = m_voyage.leap();
+            if ( leap >= 0 && m_forcedNextTexture < 0 && static_cast<size_t>( leap ) < tex.size() )
+            {
+                m_nextTexture = static_cast<unsigned int>( leap );
+                m_nextHow = "voyage";
+                m_pendingSectionRestore = -1;
+                fprintf( stderr, "SCHED voyage: the drop goes to the leap, %s\n", tex[leap]->fragmentName() );
+            }
             if ( rolled && m_sceneFadeMin <= 0.f && m_actTexture < tex.size() && m_nextTexture < tex.size()
                  && !tex[m_actTexture]->walksWithMusic() && tex[m_nextTexture]->interest() < SpectacleInterest
                  && !isLab( m_nextTexture ) && m_pendingSectionRestore < 0 && m_forcedNextTexture < 0 )
@@ -1154,6 +1174,8 @@ void SceneScheduler::tick( const Tick &t )
                     m_changeWhy = "drop";
                     fprintf( stderr, "DROP cut -> %s (interest %d)\n", tex[m_nextTexture]->fragmentName(),
                              tex[m_nextTexture]->interest() );
+                    if ( const float at = m_voyage.eventAt( m_nextTexture ); at > 0.f )
+                        tex[m_nextTexture]->enterAt( at ); // the ship falls out of the jump on the drop, not after it
                     int cross = findTransition( "Crossfade.frag" );
                     int shatter = findTransition( "Shatter.frag" );
                     if ( ( rand() % 2 || shatter < 0 ) && cross >= 0 )
@@ -1244,6 +1266,8 @@ void SceneScheduler::beginSolo( const Tick &t )
         m_pendingSectionStore = -1;
     }
 
+    const int leg = m_voyage.follow( m_actTexture ); // the next scene of a space journey, if one is under way
+
     // A section replay deferred during the very fade that brought its scene in: that scene is on screen now, and its
     // look stays as it is (as in tick() for a section whose scene is on screen).  It used to be stepped on to the
     // next entry (below), which then faded in with this scene's stored knob values.
@@ -1317,10 +1341,34 @@ void SceneScheduler::beginSolo( const Tick &t )
         m_pendingSectionNext = -1;
         m_pendingSectionNextId = -1;
     }
+    else if ( leg >= 0 && static_cast<size_t>( leg ) < tex.size() )
+    {
+        m_nextTexture = static_cast<unsigned int>( leg );
+        m_nextHow = "voyage";
+    }
     else
     {
         m_nextTexture = pickScene( static_cast<int>( m_actTexture ), false );
         m_nextHow = "roll";
+        // The roll fell on a ship: perhaps the start of a journey (VoyagePlanner).
+        const int first = m_voyage.begin(
+            m_nextTexture,
+            [this, &tex]( unsigned int i )
+        {
+            const char *name = fragBase( tex[i]->fragmentName() );
+            if ( i == m_actTexture || ( m_bannedFor && m_bannedFor( tex[i]->fragmentName() ) )
+                 || m_recent.containsLast( name, VoyageRepeatSpan ) )
+                return static_cast<int>( VoyagePlanner::No );
+            return static_cast<int>( m_recent.contains( name ) ? VoyagePlanner::Good : VoyagePlanner::Fresh );
+        },
+            []()
+        { return static_cast<float>( rand() ) / static_cast<float>( RAND_MAX ); } );
+        if ( first >= 0 )
+        {
+            m_nextTexture = static_cast<unsigned int>( first );
+            m_nextHow = "voyage";
+            fprintf( stderr, "SCHED voyage %s\n", m_voyage.text().c_str() );
+        }
         // The reserve holds until its drop: a section cut just before a drop (the rule in dance music)
         // took the reserved scene, and the drop then cut to whatever came next.  While the drop is still
         // ahead, the scene after the cut is a spectacle again.

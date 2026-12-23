@@ -18,6 +18,7 @@
 #include "ShaderForge.h"
 #include "EffectShader.h"
 #include "ComputeFX.h"
+#include "FrameParts.h"
 #include "LongRunVariety.h"
 #include "coreclock.h"
 #include "textfile.h"
@@ -396,6 +397,7 @@ void EffectShader::resetParameters()
         m_soloAtReset = soloCap();
     m_activationTime = -1.0e9f;
     m_progressT0 = -1.0e9f;
+    m_enterAt = 0.f;
     m_rampBent = false;
     m_advanceAtReset = -1.0e9f; // sceneAdvance starts again at 0
     // The clocks start again (m_clockT0): at a base of their own, hashed from the shader, the activation count and a
@@ -557,7 +559,7 @@ void EffectShader::setUniforms( double programTime, float interpolation, GLint t
     if ( m_activationTime < -0.9e9f )
         m_activationTime = time;
     if ( m_progressT0 < -0.9e9f )
-        m_progressT0 = time;
+        m_progressT0 = time - m_enterAt * m_soloAtReset;
     // The ramp does not stop dead at 1 (22.12.2026): the scene stays on screen for the whole fade that follows its
     // solo, and a camera that travels with the progress went from full speed to nothing in one frame -- SleeperHold's
     // 46 metres of aisle showed it as a jump.  The last 4 % run out softly instead, towards 1 and never quite there.
@@ -979,6 +981,9 @@ enum AudioLocE
     AL_SPECTRUMSLOW,
     // The drop's envelope with an eased rise (AudioFeatures::dropSlow): what a shape staged on the drop may follow.
     AL_DROPSLOW,
+    // The parts of a fade's two scenes (FrameParts.h), for the transitions of the group `motif`.
+    AL_TEXPARTSA,
+    AL_TEXPARTSB,
     AL_COUNT
 };
 /** The audio uniforms' names, indexed by AudioLocE (the order must match). */
@@ -1011,7 +1016,8 @@ const char *kAudioLocNames[AL_COUNT] = {
     "photoDepthAmt", "photoFocus", "photoSubject",
     "photoDepthWin", "depthPhoto", "photoMask",
     "audioStereoBal",
-    "audioBassSlow", "audioMidSlow", "audioHighSlow", "audioSpectrumSlow", "audioDropSlow" };
+    "audioBassSlow", "audioMidSlow", "audioHighSlow", "audioSpectrumSlow", "audioDropSlow",
+    "texPartsA", "texPartsB" };
 }
 
 // ---------------------------------------------------------------------------
@@ -1334,6 +1340,11 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
         glUniform2f( locs[AL_DEPTHPHOTO], M_DepthPhoto[0], M_DepthPhoto[1] );
     if ( locs[AL_PHOTOMASK] >= 0 )
         glUniform2f( locs[AL_PHOTOMASK], M_PhotoMask[0], M_PhotoMask[1] );
+    // The fade's two scenes cut into parts: RenderPipeline binds the maps (renderTransitionPass()).
+    if ( locs[AL_TEXPARTSA] >= 0 )
+        glUniform1i( locs[AL_TEXPARTSA], FrameParts::UnitA );
+    if ( locs[AL_TEXPARTSB] >= 0 )
+        glUniform1i( locs[AL_TEXPARTSB], FrameParts::UnitA + 1 );
     // The two scene depth buffers, as the combine stage sees them.  depthValid
     // says whether each one actually holds a 3D scene's geometry — a 2D effect
     // leaves the far plane there, and a depth-driven combine has to know the
@@ -5650,6 +5661,20 @@ bool EffectShader::usesSceneDepth()
         }
     }
     return m_usesSceneDepth == 1;
+}
+
+bool EffectShader::usesFrameParts()
+{
+    if ( m_usesFrameParts < 0 )
+    {
+        m_usesFrameParts = 0;
+        if ( !m_fragmentShaderFilename.empty() )
+        {
+            const std::string src = textFileRead( m_fragmentShaderFilename.c_str() );
+            m_usesFrameParts = src.find( "texPartsA" ) != std::string::npos ? 1 : 0;
+        }
+    }
+    return m_usesFrameParts == 1;
 }
 
 bool EffectShader::usesMandelbrot()

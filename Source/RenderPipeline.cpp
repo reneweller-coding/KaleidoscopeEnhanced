@@ -2560,6 +2560,9 @@ void RenderPipeline::trimMeshResidency()
         m_meshLastUse[m_effectTextures[act]] = m_meshUseClock;
     if ( static_cast<size_t>( nxt ) < m_effectTextures.size() )
         m_meshLastUse[m_effectTextures[nxt]] = m_meshUseClock;
+    const int leap = m_scheduler.voyage().leap(); // fetched ahead for the drop: it stays
+    if ( leap >= 0 && static_cast<size_t>( leap ) < m_effectTextures.size() )
+        m_meshLastUse[m_effectTextures[leap]] = m_meshUseClock;
 
     // The procedural 3D scenes' geometry the same way, with a budget of its own (KALEIDO_GEOM_BUDGET, default 24):
     // a points cloud is 1.9 MB, an indirect scene's generator output 19.2 MB, all of them built at the warm-up and
@@ -3842,17 +3845,73 @@ GLuint RenderPipeline::renderTransitionPass( const AudioFeatures &audioFx, GLuin
     GLuint scene_tex = fxTex1;
     if ( m_scheduler.texState() != 0 && !m_effectTransitions.empty() )
     {
-        glBindFramebuffer( GL_FRAMEBUFFER, m_fboTransition );
         EffectShader *tr = m_effectTransitions[m_scheduler.actTransition()];
+        const float weight = tr->usesFrameParts() ? framePartsProgress( fxTex1, m_fadeInTex ) : m_scheduler.texInterp();
+        glBindFramebuffer( GL_FRAMEBUFFER, m_fboTransition );
         tr->enableShader();
-        tr->setUniforms( m_globaltime, m_scheduler.texInterp(), 3, 4 );
+        tr->setUniforms( m_globaltime, weight, 3, 4 );
         tr->applyAudioFeatures( audioFx );
         tr->draw();
         scene_tex = m_texIDFBOTransition;
         glBindFramebuffer( GL_FRAMEBUFFER, m_fboEffectFx1 );
     }
+    if ( m_scheduler.texState() == 0 && m_framePartsFrame >= 0 )
+    {
+        m_framePartsFrame = -1;
+        m_frameParts.clear();
+    }
 
     return scene_tex;
+}
+
+float RenderPipeline::framePartsProgress( GLuint oldTex, GLuint newTex )
+{
+    const float d = 1.f - std::clamp( m_scheduler.texInterp(), 0.f, 1.f );
+    // A new fade, also when it follows the last one without a frame between: the progress stands lower than before.
+    if ( m_framePartsFrame < 0 || d + 0.02f < m_framePartsLast )
+    {
+        m_frameParts.clear();
+        m_framePartsFrame = 0;
+        m_framePartsGo = false;
+        m_framePartsFrom = 0.f;
+        m_framePartsSince = EngineClock::now();
+    }
+    m_framePartsLast = d;
+    if ( !m_framePartsGo )
+    {
+        const int Settle = 2, ExportReady = 6;
+        if ( m_framePartsFrame == Settle )
+        {
+            m_frameParts.request( 0, oldTex, m_width, m_height );
+            m_frameParts.request( 1, newTex, m_width, m_height );
+        }
+        else if ( m_framePartsFrame > Settle )
+        {
+            const bool exports = EngineClock::isVirtual();
+            bool       ready = ( !exports || m_framePartsFrame >= ExportReady ) && m_frameParts.poll( exports );
+            if ( !ready && !exports && d > 0.33f
+                 && std::chrono::duration<double>( EngineClock::now() - m_framePartsSince ).count() > 0.35 )
+            {
+                m_frameParts.drop();
+                ready = true;
+            }
+            if ( ready )
+            {
+                m_framePartsGo = true;
+                m_framePartsFrom = std::min( d, 0.9f );
+            }
+        }
+        ++m_framePartsFrame;
+    }
+    for ( int i = 0; i < 2; ++i )
+    {
+        const GLuint map = m_frameParts.texture( i );
+        glActiveTexture( static_cast<GLenum>( GL_TEXTURE0 + FrameParts::UnitA + i ) );
+        glBindTexture( GL_TEXTURE_2D, map );
+    }
+    glActiveTexture( GL_TEXTURE0 );
+    glViewport( 0, 0, m_width, m_height );
+    return m_framePartsGo ? 1.f - std::max( 0.f, d - m_framePartsFrom ) / ( 1.f - m_framePartsFrom ) : 1.f;
 }
 
 /**  The `interpolation` an overlay gets: the scene fade's weight for one that reads both scenes' depth, else 1.
@@ -4497,7 +4556,15 @@ void RenderPipeline::paint( const float *rotMatrix, float tx, float ty, float tz
             m_meshHoldSecs = 0.f;
     }
     else
+    {
         m_meshHoldSecs = 0.f;
+        // On a space journey the leap's models are fetched ahead of time: a drop goes there on the spot
+        // (VoyagePlanner).
+        const int leap = m_scheduler.voyage().leap();
+        if ( leap >= 0 && static_cast<size_t>( leap ) < m_effectTextures.size()
+             && m_effectTextures[leap]->meshWarmupPending() )
+            m_effectTextures[leap]->requestMeshWarmup();
+    }
 
     // The one clock every shader reads. It advances AFTER the transport
     // modifiers above, so a freeze ('e') or a DJ-stop really does stop it.

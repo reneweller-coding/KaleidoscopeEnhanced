@@ -28,6 +28,9 @@ which makes drops, sections and phrases; silence runs on the solo times alone.  
            sooner than timeSceneFadeMin
   soft     (in floor) a change into a calmer section (score cues: a break, an outro, less energy) fades over at least
            eight beats
+  voyage   a space journey (Source/VoyagePlanner.h) follows its route: three to five scenes in the order of the
+           stages, never a file twice, all but one (of five: two) showing its ship; only a drop skips scenes, and only
+           those before the leap; six other scenes at least between two journeys, and no ship again within the next four
   fxfloor  the same for the overlay (combine) fades of a calm preset: a natural one at least timeSceneFadeMin, a
            musical trigger only after 20 s and as a natural change, never a cut
 
@@ -72,7 +75,7 @@ def read_plan(path):
             head = dict(x.split("=", 1) for x in v[1:])
         elif v[0] == "# entry":
             entries.append({"file": v[2], "min": int(v[3]), "max": int(v[4]), "lab": v[5] == "1",
-                            "interest": int(v[6])})
+                            "interest": int(v[6]), "voyage": v[7] if len(v) > 7 else "-"})
         elif v[0] == "# transition":
             trans[v[2]] = float(v[3])
         elif v[0] == "kind":
@@ -96,6 +99,67 @@ def xml_entries(preset_file):
     for el in root.iter("TransitionShader"):
         fades[re.split(r"[\\/]", el.get("file", ""))[-1]] = float(el.get("minFade", "0") or 0)
     return (scenes, fades, float(root.get("timeSceneFadeMin", "0") or 0), float(root.get("labShare", "0") or 0))
+
+
+STAGES = ("depart", "way", "jump", "far")
+
+
+def check_voyages(entries, rows, bad):
+    """The rule "voyage" (see above) against a plan's rows; returns (journeys, those a drop took to the leap)."""
+    stage_of = collections.defaultdict(set)                  # (file, ship) -> stages
+    for e in entries:
+        for part in e["voyage"].split(","):
+            if ":" in part:
+                stage, ship = part.split(":", 1)
+                stage_of[e["file"], ship].add(STAGES.index(stage.split("@")[0]))
+    rows = [r for r in rows if r["kind"] in ("scene", "voyage")]
+    ships, n, by_drop, since = [], 0, 0, None
+    k = 0
+    while k < len(rows):
+        r = rows[k]
+        k += 1
+        if r["kind"] == "scene":
+            since = None if since is None else since + 1
+            continue
+        n += 1
+        ship, files = r["scene"].split(": ", 1)
+        files = files.split(" > ")
+        at = "%s at %.0f s" % (r["scene"], float(r["start"]))
+        own = [bool(stage_of.get((f, ship))) for f in files]
+        if not 3 <= len(files) <= 5 or len(set(files)) < len(files):
+            bad["voyage"].append("%s: %d scenes, %d files" % (at, len(files), len(set(files))))
+        if own.count(False) > (2 if len(files) == 5 else 1):
+            bad["voyage"].append("%s: %d scenes without the ship" % (at, own.count(False)))
+        low = 0                                              # the lowest stage each scene can stand for, in order
+        for f in files:
+            can = [s for s in stage_of.get((f, ship), set()) | stage_of.get((f, "*"), set()) if s >= low]
+            if not can:
+                bad["voyage"].append("%s: %s is out of order" % (at, f))
+                break
+            low = min(can)
+        if since is not None and since - 1 < 6:              # the row that brought this journey's first scene in
+            bad["voyage"].append("%s: only %d scenes after the last journey" % (at, since - 1))
+        if ship in ships[-4:]:
+            bad["voyage"].append("%s: the ship travelled within the last four journeys" % at)
+        ships.append(ship)
+        if k > 1 and rows[k - 2]["kind"] == "scene" and rows[k - 2]["next"] != files[0]:
+            bad["voyage"].append("%s: began on %s" % (at, rows[k - 2]["next"]))
+        pos = 0
+        while pos < len(files) - 1 and k < len(rows):
+            r = rows[k]
+            k += 1
+            if r["next"] == files[pos + 1]:
+                pos += 1
+            elif r["next"] in files[pos + 1:] and r["why"] in ("drop", "music", "music-calm", "timer"):
+                pos = files.index(r["next"])                 # a drop: to the leap
+                by_drop += 1
+                if not any(s >= 2 for s in stage_of.get((r["next"], ship), set())):
+                    bad["voyage"].append("%s: a drop skipped to %s" % (at, r["next"]))
+            else:
+                bad["voyage"].append("%s: left its route for %s (%s, %s)" % (at, r["next"], r["why"], r["how"]))
+                break
+        since = 0
+    return n, by_drop
 
 
 def check(path):
@@ -209,14 +273,16 @@ def check(path):
     share = lab_secs / all_secs if all_secs else 0.0
     if share_want > 0 and hours >= 6 and abs(share - share_want) > 0.03:
         bad["share"].append("labs %.1f %% of the screen time, asked %.0f %%" % (100 * share, 100 * share_want))
+    voyages, by_drop = check_voyages(entries, rows, bad)
     on_phrase = sum(1 for r in scene_rows if r["phrase"] == "1")
     drops = [r for r in scene_rows if r["why"] == "drop"]
     # a drop "on a spectacle": the scene it cut to has a show value >= 8 (reserved ahead or picked by the drop itself)
     best = {e["file"]: max(x["interest"] for x in by_file[e["file"]]) for e in entries}
     summary = "%-12s %-17s %5.1f h %5d changes (%s)  labs %4.1f %% of %2.0f %%  phrase %d  drop cuts %d (%d on a " \
-              "spectacle)" % (head["preset"], head["audio"], hours, len(scene_rows),
+              "spectacle)  journeys %d (%d to the leap by a drop)" % (head["preset"], head["audio"], hours, len(scene_rows),
                               " ".join("%s %d" % kv for kv in sorted(whys.items())), 100 * share, 100 * share_want,
-                              on_phrase, len(drops), sum(1 for r in drops if best.get(r["next"], 0) >= 8))
+                              on_phrase, len(drops), sum(1 for r in drops if best.get(r["next"], 0) >= 8),
+                              voyages, by_drop)
     return summary, bad
 
 

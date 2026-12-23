@@ -222,3 +222,13 @@ DepthFromBehind	78.78	0.600	0.044	0.02	0.9
 DepthLayers	64.37	0.650	0.041	0.02	0.0
 DepthSilhouette	95.93	0.725	0.043	0.02	0.0
 DepthWorldsMerge	80.99	0.525	0.055	0.02	16.2
+MotifBloom	318.49	0.500	0.053	0.02	2.1
+MotifDrift	224.94	0.475	0.067	0.02	0.6
+MotifExchange	799.69	0.625	0.039	0.02	2.7
+MotifFlythrough	557.57	0.625	0.037	0.02	1.1
+MotifGlow	77.87	0.500	0.049	0.02	9.8
+MotifInlay	591.74	0.525	0.047	0.02	7.6
+MotifLeaves	405.11	0.575	0.042	0.02	1.8
+MotifSeams	149.13	0.475	0.052	0.02	4.1
+MotifTurn	272.43	0.600	0.059	0.02	1.6
+MotifWhirl	728.28	0.550	0.047	0.01	1.1

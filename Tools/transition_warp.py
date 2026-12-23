@@ -207,6 +207,33 @@ def equaliser(steps, strength):
     return knots
 
 
+def limited(knots, steepest):
+    """The same curve with no stretch steeper than a limit; the time this takes comes from the other stretches.
+
+    A transition along the motif (Source/FrameParts.h) moves other parts at other times for every pair of pictures:
+    where the measured pair stood still, another one is already on its way, and a curve that skips the stretch at five
+    times the mean pace throws its parts into the picture within three frames (seen in a show, 23.12.2026).
+
+    @param knots     The curve. (in)
+    @param steepest  The steepest stretch, in units of the mean pace. (in)
+
+    @return
+      The 17 knots.
+    """
+    cap = steepest / N
+    inc = [knots[k + 1] - knots[k] for k in range(N)]
+    for _ in range(60):
+        over = sum(max(0.0, x - cap) for x in inc)
+        if over < 1e-6:
+            break
+        free = sum(x for x in inc if x < cap)
+        inc = [cap if x >= cap else x * (1.0 + over / free) for x in inc]
+    out = [0.0]
+    for x in inc:
+        out.append(out[-1] + x)
+    return [x / out[-1] for x in out]
+
+
 def main():
     """Fits and writes the curves, then shows the result.
 
@@ -237,6 +264,8 @@ def main():
         second = equaliser(measure(n), strength)          # what the first pass left, measured through it
         knots = [spline(first, k) for k in second]
         knots[0], knots[-1] = 0.0, 1.0
+        if "texParts" in io.open(path, encoding="utf-8").read():
+            knots = limited(knots, 2.2)
         put(knots, True)
         print(n, "knots", " ".join("%.3f" % k for k in knots))
     if names:

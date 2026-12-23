@@ -5,9 +5,10 @@
  *
  *  @brief
  *  `Kaleidoscope.exe -q`: the score-cue receiver checked without a window, a sound card or a generator -- and the
- *  building blocks of a show that runs for days (LongRunVariety.h: scene memory, lab clock, class novelty), the
- *  harmonic change end to end (a synthetic chord change through the analyzer and the app's conditioning) and the
- *  video export's frame clock and command line (coreclock.h, VideoExport.h).
+ *  building blocks of a show that runs for days (LongRunVariety.h: scene memory, lab clock, class novelty;
+ *  VoyagePlanner.h: the journeys through space), the harmonic change end to end (a synthetic chord change through the
+ *  analyzer and the app's conditioning) and the video export's frame clock and command line (coreclock.h,
+ *  VideoExport.h).
  *
  *  The datagrams below are written out byte by byte from the OSC 1.0 specification -- address string
  *  terminated and padded with nulls to a multiple of four, then the type tag string beginning with a
@@ -22,6 +23,7 @@
 
 #include "CueReceiver.h"
 #include "LongRunVariety.h"
+#include "VoyagePlanner.h"
 #include "MidiInput.h"
 #include "QrCode.h"
 #include "AudioAnalyzer.h"
@@ -384,6 +386,154 @@ void longRunChecks()
                && walkTarget( -1.f, 0.2f, 0.4f ) == 0.2f && walkTarget( 2.f, 0.f, 1.f ) == 0.999f
                && walkTarget( 0.5f, 0.4f, 0.4f ) == 0.4f,
            "a walk target lands in the entry's range, never past the last class" );
+}
+
+/**  The space journeys (VoyagePlanner.h): six ships with a scene of each stage and some scenes that show none, over
+ * 20000 scene changes, a drop now and then.
+ *
+ * What must hold for every route: three to five scenes in the stages' order, no shader file twice, all but one of them
+ * (of five: two) showing the ship, one before the leap and one at the other end; six scenes between two journeys; no
+ * ship again within the next four; a drop goes to the leap and nowhere else.
+ **/
+void voyageChecks()
+{
+    printf( "\nspace journeys (VoyagePlanner.h)\n" );
+    VoyagePlanner v;
+    check( v.begin( 0, []( unsigned )
+    { return 2; }, []()
+    { return 0.f; } )
+                   < 0
+               && v.follow( 0 ) < 0 && v.leap() < 0,
+           "without scenes there is no journey" );
+
+    // Entries 0..99 are ordinary scenes; then per ship depart, way, way, jump, far, far; then three for any ship.
+    static const char *Stages[] = { "depart", "way", "way", "jump@0.12", "far", "far" };
+    struct Berth
+    {
+        int         ship, stage;
+        std::string file;
+    };
+    std::vector<Berth> berths( 100, Berth{ -2, 0, "" } );
+    for ( int s = 0; s < 6; ++s )
+        for ( int k = 0; k < 6; ++k )
+        {
+            const std::string file = std::string( Stages[k] ) + std::to_string( k ) + ".frag";
+            v.add( static_cast<unsigned>( berths.size() ), std::string( Stages[k] ) + ":Ship" + std::to_string( s ),
+                   file );
+            berths.push_back( { s, k == 0 ? 0 : ( k < 3 ? 1 : ( k == 3 ? 2 : 3 ) ), file } );
+        }
+    for ( int k = 0; k < 3; ++k )
+    {
+        const std::string file = "any" + std::to_string( k ) + ".frag";
+        v.add( static_cast<unsigned>( berths.size() ), std::string( k ? "way" : "depart" ) + ":*,nowhere:Ship9", file );
+        berths.push_back( { -1, k ? 1 : 0, file } );
+    }
+    check( v.knows( 100 ) && v.knows( 138 ) && !v.knows( 5 ), "an entry with the attribute belongs to journeys" );
+
+    unsigned int lcg = 4711u;
+    auto         uni = [&lcg]()
+    {
+        lcg = lcg * 1664525u + 1013904223u;
+        return static_cast<float>( lcg >> 8 ) / 16777216.f;
+    };
+    v.setRate( 0.f );
+    for ( int i = 0; i < 20; ++i )
+        v.noteShown();
+    check( v.begin( 100, []( unsigned )
+    { return 2; }, []()
+    { return 0.f; } )
+               < 0,
+           "a preset may do without journeys" );
+    v.setRate( 5.f );
+
+    unsigned              act = 0;
+    bool                  order = true, own = true, gap = true, rest = true, once = true, ends = true, leapt = true;
+    bool                  skipped = false;
+    int                   since = 1000, drops = 0, lengths[6] = {};
+    std::vector<unsigned> legs; // the journey on screen so far
+    std::vector<int>      ships;
+    for ( int i = 0; i < 20000; ++i )
+    {
+        v.noteShown();
+        const bool was = v.underWay();
+        int        next = v.follow( act );
+        if ( !was && v.underWay() )
+        {
+            gap = gap && since >= VoyagePlanner::Gap;
+            legs.clear();
+            skipped = false;
+        }
+        if ( was || v.underWay() )
+            legs.push_back( act );
+        else
+            ++since;
+        if ( was && !v.underWay() ) // the last scene has come on
+        {
+            since = 0;
+            int ship = -1, strangers = 0;
+            for ( const unsigned e : legs )
+            {
+                ship = berths[e].ship >= 0 ? berths[e].ship : ship;
+                strangers += berths[e].ship < 0 ? 1 : 0;
+            }
+            for ( size_t k = 0; k < legs.size(); ++k )
+            {
+                own = own && ( berths[legs[k]].ship == ship || berths[legs[k]].ship == -1 );
+                order = order && ( k == 0 || berths[legs[k]].stage >= berths[legs[k - 1]].stage );
+                for ( size_t m = 0; m < k; ++m )
+                    once = once && berths[legs[k]].file != berths[legs[m]].file;
+            }
+            own = own && strangers <= ( legs.size() >= 5 || skipped ? 2 : 1 ); // a drop skips scenes of a longer route
+            ends = ends && legs.size() <= 5 && berths[legs.front()].stage <= 1 && berths[legs.back()].stage == 3;
+            ++lengths[std::min<size_t>( legs.size(), 5 )];
+            for ( size_t k = ships.size() > 4 ? ships.size() - 4 : 0; k < ships.size(); ++k )
+                rest = rest && ships[k] != ship;
+            ships.push_back( ship );
+        }
+        if ( v.underWay() && uni() < 0.1f ) // a drop
+        {
+            const int leap = v.leap();
+            leapt = leapt && ( leap >= 0 ) == ( berths[act].stage < 2 );
+            if ( leap >= 0 )
+            {
+                const float at = berths[leap].stage == 2 ? 0.12f : 0.f; // no jump: the strange place itself
+                leapt = leapt && berths[leap].stage >= 2 && v.eventAt( static_cast<unsigned>( leap ) ) == at;
+                skipped = skipped || leap != next;
+                next = leap;
+                ++drops;
+            }
+        }
+        if ( next < 0 )
+        {
+            next = static_cast<int>( uni() * static_cast<float>( berths.size() ) );
+            const int first = v.begin( static_cast<unsigned>( next ),
+                                       [act]( unsigned e )
+            { return e == act ? 0 : ( e % 3 ? 2 : 1 ); }, uni );
+            next = first >= 0 ? first : next;
+        }
+        act = static_cast<unsigned>( next );
+    }
+    check( v.count() > 500 && std::abs( v.count() - static_cast<int>( ships.size() ) ) <= 1 && drops > 100,
+           "journeys come, and every one of them ends", std::to_string( v.count() ) );
+    check( order && once && ends, "three to five scenes in the stages' order, no scene twice" );
+    check( lengths[3] > 0 && lengths[4] > lengths[3] / 2 && lengths[5] > 0, "in all three lengths" );
+    check( own, "the ship stays the same; at most one scene (of five: two) shows none" );
+    check( gap && rest, "six scenes between two journeys, and no ship again within the next four" );
+    check( leapt, "a drop goes to the leap, and only from before it" );
+
+    // A jump by hand ends the journey.
+    unsigned first = 0;
+    for ( int i = 0; i < VoyagePlanner::Gap; ++i )
+        v.noteShown();
+    v.follow( 0 );
+    for ( int i = 0; i < VoyagePlanner::Gap; ++i )
+        v.noteShown();
+    first = static_cast<unsigned>( v.begin( 100, []( unsigned )
+    { return 2; }, []()
+    { return 0.5f; } ) );
+    check( v.ahead( first ) && !v.underWay() && v.follow( first ) >= 0 && v.underWay() && v.follow( 7 ) < 0
+               && !v.underWay() && v.text().empty(),
+           "a jump by hand to another scene ends the journey" );
 }
 
 /**  The harmonic change, end to end: a held chord must stay quiet, a chord change must swell and advance the harmony.
@@ -3261,6 +3411,7 @@ int runCueSelfTest()
     }
 
     longRunChecks();
+    voyageChecks();
     harmonyChecks();
     inputChecks();
     drumChecks();

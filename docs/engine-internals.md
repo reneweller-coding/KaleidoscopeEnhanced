@@ -16910,3 +16910,64 @@ to 115 levels of light; the wall now counts as near (`acWorld()`), and only what
 
 **Test hook** `KALEIDO_ACT_KINDS=7,8,0`: the acts run through these kinds in turn (0 mirror chain, 1 map, 2 flow, 3 cut,
 4 space, 5 nest, 6 mosaic, 7 tunnel, 8 motif).
+
+## 23.12.2026 (109): transitions along the motif -- leaves, stones, hulls come loose and become the next picture
+
+Rene chose three of five proposals for a third round; this is the first (the journeys are (110), the five labs (111)).
+A transition so far cut both pictures along lines of its own: tiles, stripes, a noise, a front.  These ten cut them
+along the pictures' own outlines.
+
+**The cut** (`Source/FrameParts.h`, `PhotoParts::frameMap()`).  When a fade begins that uses it, both rendered scenes are
+reduced to 192 x 108 and read back through a pixel buffer, a thread divides each into 24 to 48 parts (the graph
+segmentation of (108), numbered from the darkest part to the lightest; 32 to 43 ms) and two maps of 1024 x 576 go up as
+textures (`texPartsA`, `texPartsB`): the part a pixel belongs to, the distance to its outline, and in the bottom row a
+table with every part's middle, radius, depth and lightness.  Until the maps are there the fade stands at the old scene
+(`framePartsProgress()` stretches the rest over the time left, so nothing jumps); after 0.35 s without a map the
+transition is a plain cross-fade.  An export waits for the thread and always takes six frames, so it stays the same from run
+to run.
+
+**The library** (`Tools/transgen/parts_lib.glsl`): a part's pose in time -- when it comes loose, where it is, how it is
+turned -- and the look-up the other way round: which of the parts lying over a pixel is on top.  Parts are cards with an
+edge, a shadow and their own light.  `tgen.py` puts it into every draft that asks for it.
+
+**The ten** (`Tools/transgen/drafts/M1.txt`): *Leaves* (the old parts sail down like leaves), *Inlay* (the new picture is
+laid piece by piece), *Exchange* (each old part flies off and becomes a part of the new picture), *Turn* (they turn over in
+their places, the new picture on their backs), *Glow* (part after part lights up a little and is the new scene when the
+light sinks), *Seams* (the outlines open as fine bright seams, the new scene grows out of them), *Drift* (the parts float
+off into the depth without weight), *Flythrough* (the camera moves forward between them), *Whirl* (a turning ring takes the
+old picture apart and gives the new one back) and *Bloom* (the new picture opens like a bed of flowers).  Their pace is
+fitted (`Tools/transition_warp.py`), so that the change is spread evenly over the fade.
+
+**In every preset** (tag `motif`, `EVERYWHERE` in `Tools/make_genre_configs.py`): what they look like comes from the
+pictures, so no mood rule applies; the calm genres still ask for the measured softness.
+
+## 23.12.2026 (110): journeys -- three to five scenes of space with the same ship
+
+Every scene of space was rolled by itself: a ship docked, and the next picture was another ship in another place.  Now
+some of them follow one ship: casting off, the way through the traffic, the jump, the arrival somewhere strange.
+
+**The entries say where they belong.**  `voyage="stage:Ship"` (several, with commas) with the stages `depart`, `way`,
+`jump` and `far`; the ship `*` fits every ship (a promenade, a bridge, a sleeper hold: no hull is seen).
+`jump@0.12:Ship` names the progress at which a cut on a drop enters the scene: the ship falls out of the jump on the
+drop, not twelve per cent later.  Only entries with ships of our own have it, 292 of 3093; 86 of them are new, so that
+eighteen ships have scenes of every stage.
+
+**The planner** (`Source/VoyagePlanner.h`, no OpenGL, its rules in the self test).  Six scenes after a journey the next
+may begin: with 60 % when the roll falls on one of its scenes, otherwise with the preset's `voyages` (percent of the
+rolls; 5 without the attribute, 12 in SpaceAmbient, 8 in Cinematic, 6 in Ambient, 0 none; `KALEIDO_VOYAGES` for tests).
+The second way in is needed: the no-repeat memory lets each of these scenes come once in many hours.  A journey has three
+(20 %), four (40 %) or five scenes (40 %), never one twice, at most one without the ship (of five: two), a ship rests for
+four journeys, and ships with a jump go first.
+
+**The music leads.**  Phrases and sections move it on as they do any scene; a section's memory is neither used nor
+written meanwhile, a jump out of a journey would lose the way there.  A drop goes to the leap, whatever was left before
+it.  The leap's model is loaded while the scene before it runs, so the cut does not wait for it.
+
+**Whole journeys in the genre presets** (`voyage_ships()` in `Tools/make_genre_configs.py`).  Six variants of a scene,
+spread over its models, would hold one ship here and another there.  For eight ships a preset (twelve in Cinematic,
+eighteen in SpaceAmbient) every entry of the journeys is carried.
+
+**Checked** with `Kaleidoscope --schedule` and `Tools/check_schedule.py` (new rule `voyage`): 12 h without music and 6 h
+of a structured track each in Allround, Ambient, SpaceAmbient, Cinematic and Noir: 211 journeys, no violation; 1.4 to 2.2
+an hour in silence, 2.5 to 4.8 with music.  Club, Electronic, Psytrance and Psychedelic hold too few scenes of any one ship
+(27 to 47 entries, for most ships one stage): there a journey is a rare thing or none, and that is left so.

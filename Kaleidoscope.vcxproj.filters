@@ -84,6 +84,9 @@
     <ClCompile Include="Source\GpuSims.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Source\FrameParts.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="Source\PresentPass.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -215,6 +218,9 @@
     <ClInclude Include="Source\PhotoDepth.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Source\FrameParts.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Source\PhotoParts.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -225,6 +231,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Source\LongRunVariety.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\VoyagePlanner.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Source\TempoTracker.h">

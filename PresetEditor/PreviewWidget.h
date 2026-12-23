@@ -32,6 +32,7 @@
 
 #include "../Source/AudioFeatures.h"
 #include "../Source/CfxTypes.h"
+#include "../Source/FrameParts.h"
 #include "../Source/PhotoDepth.h"
 #include "ComputeFXPreview.h"
 #include "Scene3DPreview.h"
@@ -329,6 +330,17 @@ private:
      * current (called from paintGL() while #m_imagesDirty); clears the flag.
      **/
     void loadImages(); // (re)create m_img0/m_img1 (GL thread)
+    /**  Cuts the fade's two sides into parts for a transition that moves them (FrameParts), as the app does at the
+     *   start of a fade, and binds the maps.
+     *
+     * @param oldTex  The frame of the first pass, the old scene. (in)
+     * @param w       Its width, pixels. (in)
+     * @param h       Its height, pixels. (in)
+     *
+     * The cut is made once per sweep: when the transition or the scene changes, and each time the progress comes back
+     * to its start.  It is waited for, so a headless render has it.
+     **/
+    void cutFrames( GLuint oldTex, int w, int h );
     /**  Load an image file into a GL texture, or synthesize a colourful gradient if it can't be loaded.
      *
      * @param path   Image file path; empty or unloadable falls back to the procedural gradient. (in)
@@ -396,12 +408,15 @@ private:
     // now these stateful sims step on -- independent of m_fixedTime, which
     // pins the shader's "time" uniform for reproducible --render grabs but
     // must not freeze the sims' own phase accumulators (see .cpp).
-    ComputeFXPreview m_cfx;                    ///< Compute-FX dispatch wrapper for the 2D texture-shader path.
+    ComputeFXPreview m_cfx;                           ///< Compute-FX dispatch wrapper for the 2D texture-shader path.
     bool m_cfxReady = false; ///< Whether m_cfx.init() has run yet (deferred until a shader first declares a compute-FX
                              ///< sampler).
     unsigned int m_cfxMask = 0; ///< Bitmask of CfxKindE values (1u << k) that m_texProg declares samplers for.
     float m_cfxPrevTime = -1.f; ///< Last real wall-clock time (seconds) compute-FX sims were stepped at; < 0 means "not
                                 ///< yet stepped".
+    FrameParts                m_frameParts;           ///< The two sides of the fade cut into parts (cutFrames()).
+    QString                   m_partsKey;             ///< What the present cut was made of.
+    bool                      m_partsAtStart = false; ///< The last frame stood at the start of the fade.
     QOpenGLFramebufferObject *m_fbo = nullptr; ///< Pass-1 (texture-shader) render target, resized to match the widget
                                                ///< each frame.
     /** tex0 sample image texture (GL object name, owned; 0 until loadImages() ran); bound on units 0 and 7 and

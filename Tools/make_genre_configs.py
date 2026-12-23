@@ -290,6 +290,13 @@ for _genre, _variants in LAB_FLAVOURS.items():
 # to the engine's built-in warning path).
 ALWAYS = {"FxPlain", "Crossfade"}
 
+# ---- Transitions along the motif (23.12.2026) ---------------------------------
+# The Motif*.frag transitions cut both pictures along their own outlines (Source/FrameParts.h): leaves, stones, hulls
+# come loose one by one and land as parts of the next picture.  Their preset-only tag `motif` lets them into every
+# genre, whatever its mood rule says, because what they look like comes from the pictures; the calm genres still ask
+# the measured profile (SOFT_GENRES).
+EVERYWHERE = {"motif"}
+
 # ---- Soft transitions in the calm genres (22.10.2026) -----------------------
 # "With Ambient the transitions should not come suddenly but slowly and
 # flowing" (user, 22.10.2026).  The fade floors (SCENE_FADE_MIN) make every
@@ -403,6 +410,42 @@ SECOND_FIT = {"SpaceAmbient": ("ambient", 0.4)}
 GRADE = {"Noir": (5, "fade,grey,sepia")}
 MAX_VARIANTS = 6
 
+# ---- Space journeys (23.12.2026) ----------------------------------------------
+# Three to five space scenes in a row with the same ship (Source/VoyagePlanner.h; the entries' attribute `voyage` names
+# the stage and the ship).  Six variants of each scene, spread over the family, would hold a scene of one ship and the
+# next of another: for the ships chosen here every entry of a genre's journey scenes is carried, the rest fills up to
+# MAX_VARIANTS as before.  A ship qualifies when the genre holds a way out, a leap and a far place for it; those with
+# the most scenes come first, turned by genre so that not every preset travels with the same eight.
+VOYAGE_SHIPS = 8
+VOYAGE_SHIPS_BY = {"SpaceAmbient": 18, "Cinematic": 12}
+# How often a journey begins, in percent of the scene rolls (attribute `voyages`; absent: 5).
+VOYAGES = {"SpaceAmbient": 12, "Cinematic": 8, "Ambient": 6}
+
+def voyage_of(b):
+    """The stages and ships of one scene entry: [(stage, ship)]."""
+    m = re.search(r'voyage="([^"]*)"', b[4])
+    return [(p.split(":")[0].split("@")[0], p.split(":")[1]) for p in m.group(1).split(",")] if m else []
+
+def voyage_ships(genre, chosen):
+    """The ships that travel in one genre, given its scenes."""
+    has = {}
+    for b in scenes:
+        if b[1] in chosen:
+            for stage, ship in voyage_of(b):
+                has.setdefault(ship, []).append((stage, b[1]))
+    any_ship = {s for s, _ in has.pop("*", [])}
+    good = []
+    for ship, legs in has.items():
+        stages = {s for s, _ in legs}
+        far = {f for s, f in legs if s == "far"}
+        if ("depart" in stages | any_ship or "way" in stages | any_ship) and "far" in stages \
+                and ("jump" in stages or len(far) > 1) and len({f for _, f in legs}) >= 3:
+            good.append(("jump" not in stages, -len({f for _, f in legs}), ship))
+    good = [g[2] for g in sorted(good)]
+    n = VOYAGE_SHIPS_BY.get(genre, VOYAGE_SHIPS)
+    turn = sum(map(ord, genre)) % max(len(good), 1) if len(good) > n else 0
+    return set((good[turn:] + good[:turn])[:n])
+
 # ---- Screen time by show value (16.10.2026) ---------------------------------
 # With the no-repeat memory the probability roll and the taste hardly change how
 # often a scene comes (simulated: p >= 0.7 against p <= 0.25 3.2:1 without the
@@ -515,13 +558,17 @@ def select_by_fit(genre, rule, drop=frozenset()):
     chosen |= {b[1] for b in scenes if (b[1] not in fit or col not in fit[b[1]]) and rule(b[2], b[4])
                and b[1] not in drop}
     sel = []
+    fleet = voyage_ships(genre, chosen)
     for s in shaders:
         if s not in chosen:
             continue
         entries = [b for b in scenes if b[1] == s]
         if len(entries) > MAX_VARIANTS:
-            n = len(entries)
-            entries = [entries[round(i * (n - 1) / (MAX_VARIANTS - 1))] for i in range(MAX_VARIANTS)]
+            sail = [b for b in entries if any(ship in fleet for _, ship in voyage_of(b))]
+            rest = [b for b in entries if b not in sail]
+            n, k = len(rest), max(MAX_VARIANTS - len(sail), 0)
+            keep = sail + ([rest[round(i * (n - 1) / max(k - 1, 1))] for i in range(min(k, n))] if n else [])
+            entries = [b for b in entries if b in keep]
         sel.extend(entries)
     return sel
 
@@ -582,7 +629,8 @@ for entry in GENRES:
     if labs:
         sel_s = [b for b in sel_s if b[1] not in CHAIN_LABS] + labs
     sel_f = [b for b in fx    if fxRule(b[2], b[4]) or b[1] in ALWAYS]
-    sel_t = [b for b in trans if (fxRule(b[2], b[4]) or b[1] in ALWAYS or geometric_ok(name, b)) and soft_enough(name, b)
+    sel_t = [b for b in trans if (fxRule(b[2], b[4]) or b[1] in ALWAYS or b[2] & EVERYWHERE or geometric_ok(name, b))
+             and soft_enough(name, b)
              and b[1] not in NOT_IN_SHOWS]
     hid = ' hidden="true"' if hidden else ""
     tim = ""
@@ -595,6 +643,8 @@ for entry in GENRES:
         tim += ' timeSceneFadeMin="%d"' % SCENE_FADE_MIN[name]
     if name in LAB_SHARE:
         tim += ' labShare="%.2f"' % LAB_SHARE[name]
+    if name in VOYAGES:
+        tim += ' voyages="%d"' % VOYAGES[name]
     if name in BUILD_UP_NEW:
         tim += ' buildUp="new"'
     if name in MODULATION:

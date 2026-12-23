@@ -173,6 +173,7 @@ public:
         m_usesMandelbrot = -1;
         m_usesSceneLod = -1;
         m_usesSceneDepth = -1;
+        m_usesFrameParts = -1;
     }
     /**  The fragment shader file (for background builds).
      *
@@ -426,6 +427,17 @@ public:
      *   The interest from the preset entry.
      **/
     int interest() const { return m_interest; }
+    /**  Sets where in a space journey the scene belongs, and with which ship (the preset's voyage="...").
+     *
+     * @param tag  "stage:Ship[,...]", see VoyagePlanner::add(); empty: no part of a journey. (in)
+     **/
+    void setVoyage( const std::string &tag ) { m_voyage = tag; }
+    /**  The scene's place in a space journey.
+     *
+     * @return
+     *   The preset's voyage attribute; empty when it has none.
+     **/
+    const std::string &voyage() const { return m_voyage; }
     /**  Sets the scene's measured GPU time (the preset's gpuMs, written by Tools/sync_scene_measures.py).
      *
      * @param ms  Milliseconds a frame at 1920 x 1080 (the whole pipeline, measured in the screening); 0 = unknown. (in)
@@ -479,6 +491,14 @@ public:
      * @param secs  Seconds from now at which the solo ends; below 1 s nothing changes. (in)
      **/
     void setStayIn( float secs );
+    /**  Lets the scene start in the middle of its story: its next activation begins at this progress.
+     *
+     * @param p  Progress 0..1 at which the scene comes in. (in)
+     *
+     * For a cut that lands on a scene's event (a drop that goes to the jump of a space journey).  Holds for one
+     * activation, and must be set before its first frame.  `sceneTime` starts at 0 as always.
+     **/
+    void enterAt( float p ) { m_enterAt = p < 0.f ? 0.f : ( p > 0.9f ? 0.9f : p ); }
 
     // Same for the fluid simulation ("texFluid" uniform, unit 8).
     /**  True if this effect's compiled fragment shader declares the "texFluid" sampler (fluid simulation, unit 8).
@@ -964,6 +984,15 @@ public:
      * Read from the source file once and cached; reset on recompile.
      **/
     bool usesSceneDepth();
+    /**  Whether this transition moves the parts of the two scenes (the group `motif`).
+     *
+     * @return
+     *   True if the source names texPartsA (read once, then cached; reset on recompile).
+     *
+     * RenderPipeline then cuts both scenes at the fade's start (FrameParts) and holds the fade until the maps are
+     * there.
+     **/
+    bool usesFrameParts();
     /**  Sets the colour grades this entry may wear: the preset attribute grade="fade,grey,sepia".
      *
      * @param list  Comma-separated grade names (fade, grey, sepia). (in)
@@ -1253,9 +1282,10 @@ protected:
 
     unsigned int m_complexity; ///< Visual-complexity weight used by preset selection.
 
-    float m_probability;  ///< Threshold used by useShader() to decide whether this effect activates.
-    int   m_interest = 0; ///< Show value from the preset entry (interest="..."), 0..10; 0 when not given.
-    float m_gpuMs = 0.f;  ///< Measured GPU time a frame at 1080p (gpuMs="..."); 0 when not given.
+    float       m_probability;  ///< Threshold used by useShader() to decide whether this effect activates.
+    int         m_interest = 0; ///< Show value from the preset entry (interest="..."), 0..10; 0 when not given.
+    std::string m_voyage;       ///< The scene's place in a space journey (voyage="..."); empty when not given.
+    float       m_gpuMs = 0.f;  ///< Measured GPU time a frame at 1080p (gpuMs="..."); 0 when not given.
 
     int m_usesSim = -1;      ///< Cached usesSim() result: -1 = not yet queried, 0/1 = the compiled program does (not)
                              ///< declare `texSim`.
@@ -1281,6 +1311,7 @@ protected:
                          ///< `texBake`.
     int              m_usesSceneLod = -1;   ///< Cached usesSceneLod() result (-1 = not yet read from the source file).
     int m_usesSceneDepth = -1;     ///< Cached usesSceneDepth() result (-1 = not yet read from the source file).
+    int m_usesFrameParts = -1;     ///< Cached usesFrameParts() result (-1 = not yet read from the source file).
     std::vector<int> m_gradeModes; ///< Grades this entry may wear (1 faded, 2 grey, 3 sepia), from the preset attribute
                                    ///< grade="...".
     int m_gradeMode = 0;                    ///< Grade rolled for the current activation (0 = none).
@@ -1907,6 +1938,7 @@ protected:
     float m_secKnownPrev = 0.f; ///< audioSectionKnown as shown at the last change: the upload eases from it to
                                 ///< m_secKnown over the section's first 4 s.
     double m_secT0 = 0.0;                        ///< steady_clock seconds of the last section change (audioSectionAge).
+    float  m_enterAt = 0.f;                      ///< Progress this activation starts at (enterAt()).
     float  m_progressT0 = -1.0e9f; ///< Origin of the sceneProgress ramp; equals m_activationTime unless setClimaxIn()
                                    ///< re-timed the arc.
     static constexpr float RampEaseFrom = 0.96f; ///< From here on the ramp of sceneProgress runs out softly towards 1.

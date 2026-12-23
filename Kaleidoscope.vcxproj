@@ -254,6 +254,7 @@ if errorlevel 1 exit /b 1
     <ClCompile Include="Source\glcore.cpp" />
     <ClCompile Include="Source\AudioConditioner.cpp" />
     <ClCompile Include="Source\GpuSims.cpp" />
+    <ClCompile Include="Source\FrameParts.cpp" />
     <ClCompile Include="Source\PresentPass.cpp" />
     <ClCompile Include="Source\SceneScheduler.cpp" />
     <ClCompile Include="Source\TrackMedia.cpp" />
@@ -320,6 +321,7 @@ if errorlevel 1 exit /b 1
     <ClInclude Include="Source\PresentPass.h" />
     <ClInclude Include="Source\SceneScheduler.h" />
     <ClInclude Include="Source\LongRunVariety.h" />
+    <ClInclude Include="Source\VoyagePlanner.h" />
     <ClInclude Include="Source\TempoTracker.h" />
     <ClInclude Include="Source\DrumSeparator.h" />
     <ClInclude Include="Source\coreclock.h" />
@@ -350,6 +352,7 @@ if errorlevel 1 exit /b 1
     <ClInclude Include="Source\SettingsFile.h" />
     <ClInclude Include="Source\PhotoDepth.h" />
     <ClInclude Include="Source\PhotoParts.h" />
+    <ClInclude Include="Source\FrameParts.h" />
     <ClInclude Include="Source\EffectShader.h" />
     <ClInclude Include="Source\ComputeFX.h" />
     <ClInclude Include="Source\CfxTypes.h" />

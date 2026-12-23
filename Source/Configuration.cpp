@@ -396,6 +396,11 @@ void Configuration::readConfiguration( const QString &filenameIn )
     m_renderPipeline->setLabShare( qEnvironmentVariableIsSet( "KALEIDO_LAB_SHARE" )
                                        ? qEnvironmentVariable( "KALEIDO_LAB_SHARE" ).toFloat()
                                        : doc_elem.attribute( "labShare" ).toFloat() );
+    // Optional: how often three to five space scenes make a journey of one ship, in percent of the scene rolls (the
+    // scenes say with their attribute voyage where they belong, VoyagePlanner).  KALEIDO_VOYAGES overrides it.
+    m_renderPipeline->setVoyageRate( qEnvironmentVariableIsSet( "KALEIDO_VOYAGES" )
+                                         ? qEnvironmentVariable( "KALEIDO_VOYAGES" ).toFloat()
+                                         : doc_elem.attribute( "voyages", "5" ).toFloat() );
 
     // Image-cycling times: optional (music steering paces the show anyway);
     // absent/0 falls back to the long-standing baseline.
@@ -573,6 +578,7 @@ void Configuration::readConfiguration( const QString &filenameIn )
             shader->setProbability( probability );
             shader->setInterest( el.attribute( "interest" ).toInt() );
             shader->setGpuMs( el.attribute( "gpuMs" ).toFloat() );
+            shader->setVoyage( el.attribute( "voyage" ).toStdString() ); // its place in a space journey
             shader->setMoodFlags( mood_flags );
             shader->setGradeModes( el.attribute( "grade" ).toStdString() ); // grade="fade,grey,sepia": rolled per
                                                                             // activation, applied by Present.frag

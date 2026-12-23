@@ -346,6 +346,14 @@ vec4 trBlurB( vec2 p, float r )
 }
 """
 
+PARTS_UNIFORMS = """
+uniform sampler2D texPartsA; ///< The old scene cut into parts (Source/FrameParts.h).
+uniform sampler2D texPartsB; ///< The new scene cut into parts.
+"""
+
+# The parts of the two scenes, for the group `motif`: which part a place belongs to, and a part carried elsewhere.
+PARTS_LIB = io.open(os.path.join(HERE, "parts_lib.glsl"), encoding="utf-8").read().replace("\r\n", "\n")
+
 TRANS_DOC = """/**  The picture at a place and progress.
  *
  * @param p  The place, 0..1. (in)
@@ -569,11 +577,16 @@ def build_one(meta):
     depth = "trOrderA(" in body or "trOrderB(" in body
     if depth:
         out.append(DEPTH_UNIFORMS.rstrip("\n"))
+    parts = "mtTimeOf(" in body
+    if parts:
+        out.append(PARTS_UNIFORMS.rstrip("\n"))
     out.append(TEMPLATE_LIB.rstrip("\n"))
     if "trVeil(" in body or "trMeanLumaB(" in body:
         out.append(VEIL_LIB.rstrip("\n"))
     if depth:
         out.append(DEPTH_LIB.rstrip("\n"))
+    if parts:
+        out.append(PARTS_LIB.rstrip("\n"))
     out.append("")
     # a doc comment for trans() when the body gives none
     m = re.search(r"(?m)^vec4 trans\(", body)

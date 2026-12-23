@@ -316,6 +316,33 @@ void PreviewWidget::setDepthUniforms( QOpenGLShaderProgram *p )
                                                     EffectShader::windowDepth( EffectShader::M_PhotoDepthDist[1] ) ) );
 }
 
+void PreviewWidget::cutFrames( GLuint oldTex, int w, int h )
+{
+    const float   d = 1.f - testInterpolation();
+    const QString key = m_combFile + "|" + m_texFile + QString( "|%1x%2" ).arg( w ).arg( h );
+    const bool    start = d < 0.01f;
+    if ( key != m_partsKey || ( start && !m_partsAtStart ) )
+    {
+        GLint iw = 0, ih = 0;
+        glActiveTexture( GL_TEXTURE0 );
+        glBindTexture( GL_TEXTURE_2D, m_img1 );
+        glGetTexLevelParameteriv( GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &iw );
+        glGetTexLevelParameteriv( GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &ih );
+        m_frameParts.request( 0, oldTex, w, h );
+        m_frameParts.request( 1, m_img1, iw, ih );
+        m_frameParts.poll( true );
+        m_partsKey = key;
+    }
+    m_partsAtStart = start;
+    for ( int i = 0; i < 2; ++i )
+    {
+        const GLuint map = m_frameParts.texture( i );
+        glActiveTexture( static_cast<GLenum>( GL_TEXTURE0 + FrameParts::UnitA + i ) );
+        glBindTexture( GL_TEXTURE_2D, map );
+    }
+    glActiveTexture( GL_TEXTURE0 );
+}
+
 void PreviewWidget::loadImages()
 {
     if ( m_img0 )
@@ -1093,8 +1120,22 @@ void PreviewWidget::paintGL()
         glActiveTexture( GL_TEXTURE0 + 2 );
         glBindTexture( GL_TEXTURE_2D, have_scene ? scene_depth_tex : 0 );
         glActiveTexture( GL_TEXTURE0 );
+        const bool cuts = m_combProg->uniformLocation( "texPartsA" ) >= 0;
+        if ( cuts )
+        {
+            cutFrames( have_scene ? scene_color_tex : pass1_tex, w, h );
+            glBindFramebuffer( GL_FRAMEBUFFER, defaultFramebufferObject() );
+            glViewport( 0, 0, w, h );
+            glActiveTexture( GL_TEXTURE0 );
+            glBindTexture( GL_TEXTURE_2D, have_scene ? scene_color_tex : pass1_tex );
+        }
         m_combProg->bind();
         applyCommonUniforms( m_combProg );
+        if ( cuts )
+        {
+            m_combProg->setUniformValue( "texPartsA", FrameParts::UnitA );
+            m_combProg->setUniformValue( "texPartsB", FrameParts::UnitA + 1 );
+        }
         m_combProg->setUniformValue( "texDepth0", 2 );
         m_combProg->setUniformValue( "depthValid", QVector2D( have_scene ? 1.f : 0.f, 0.f ) );
         m_combProg->setUniformValue( "nearFar",

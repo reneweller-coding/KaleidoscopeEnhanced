@@ -45,6 +45,7 @@ SOURCES += \
     Source/QrCode.cpp \
     Source/ScheduleSim.cpp \
     Source/OsdMenu.cpp \
+    Source/FrameParts.cpp \
     Source/PresentPass.cpp \
     Source/QMyWindow.cpp \
     Source/Recorder.cpp \
@@ -98,6 +99,7 @@ HEADERS += \
     Source/glwidget.h \
     Source/GpuSims.h \
     Source/LongRunVariety.h \
+    Source/VoyagePlanner.h \
     Source/TempoTracker.h \
     Source/DrumSeparator.h \
     Source/mainwindow.h \
@@ -111,6 +113,7 @@ HEADERS += \
     Source/OsdMenu.h \
     Source/PhotoDepth.h \
     Source/PhotoParts.h \
+    Source/FrameParts.h \
     Source/Platform.h \
     Source/PictureGuard.h \
     Source/ContinuityWatch.h \
