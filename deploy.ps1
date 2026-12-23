@@ -203,11 +203,11 @@ New-Item -ItemType Directory -Force -Path $modelsDir | Out-Null
 ======================
 
 Dieser Ordner ist absichtlich leer. Die 3D-Modelle sind optionaler
-Zusatzinhalt und werden getrennt heruntergeladen -- zusammen sind sie rund
-ein Gigabyte und damit ein Vielfaches des Programms selbst.
+Zusatzinhalt und werden getrennt heruntergeladen -- zusammen sind sie gut
+1,3 Gigabyte und damit ein Vielfaches des Programms selbst.
 
-  1. Modellpaket von der Releases-Seite laden:
-     https://github.com/reneweller-coding/KaleidoscopeEnhanced/releases
+  1. Modellpaket hier laden:
+     https://github.com/reneweller-coding/KaleidoscopeEnhanced/releases/tag/models-v4
   2. Den Inhalt (die .glb-Dateien) direkt in DIESEN Ordner entpacken.
   3. Programm neu starten.
 
@@ -218,11 +218,11 @@ nach Thema getrennt, man kann also auch nur einen Teil nehmen.
 --
 
 This folder is intentionally empty. The 3D models are optional extra content
-and are downloaded separately -- together they come to about two gigabytes,
+and are downloaded separately -- together they come to about 1.3 gigabytes,
 many times the size of the program itself.
 
   1. Get the model pack here:
-     https://github.com/reneweller-coding/KaleidoscopeEnhanced/releases/tag/models-v3
+     https://github.com/reneweller-coding/KaleidoscopeEnhanced/releases/tag/models-v4
   2. Unpack the .glb files straight into THIS folder.
   3. Restart the program.
 

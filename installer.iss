@@ -61,21 +61,21 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 ; deterministic (…/releases/download/<tag>/<file>), so no API call is needed --
 ; but it also means a pack re-published under a NEW tag has to be updated here.
 #define ImagesTag "images-v3"
-#define ModelsTag "models-v3"
+#define ModelsTag "models-v4"
 #define RelUrl "https://github.com/reneweller-coding/KaleidoscopeEnhanced/releases/download"
 
 [CustomMessages]
 german.PacksGroup=Zusatzinhalte (werden aus dem Internet geladen)
 german.PackImages=Bilder: 1.266 lizenzfreie Texturen mit Tiefenkarten (826 MB)
-german.PackShips=3D-Modelle: Raumschiffe, 77 Stück (733 MB)
-german.PackStations=3D-Modelle: Stationen, 30 Stück (272 MB)
-german.PackObjects=3D-Modelle: Objekte, 62 Stück (542 MB)
+german.PackShips=3D-Modelle: Raumschiffe, 68 Stück (341 MB)
+german.PackStations=3D-Modelle: Stationen und Orte, 84 Stück (530 MB)
+german.PackObjects=3D-Modelle: Objekte, 65 Stück (464 MB)
 german.PackFailed=Der Download der Zusatzinhalte ist fehlgeschlagen:%n%n%1%n%nDie Installation wird ohne sie fortgesetzt. Sie lassen sich jederzeit im Kaleidoscope-Setup nachladen.
 english.PacksGroup=Extra content (downloaded from the internet)
 english.PackImages=Photos: 1,266 licence-free textures with depth maps (826 MB)
-english.PackShips=3D models: ships, 77 of them (733 MB)
-english.PackStations=3D models: stations, 30 of them (272 MB)
-english.PackObjects=3D models: objects, 62 of them (542 MB)
+english.PackShips=3D models: ships, 68 of them (341 MB)
+english.PackStations=3D models: stations and places, 84 of them (530 MB)
+english.PackObjects=3D models: objects, 65 of them (464 MB)
 english.PackFailed=Downloading the extra content failed:%n%n%1%n%nInstallation continues without it. You can fetch it any time from Kaleidoscope Setup.
 german.OldInstall=Eine ältere Installation für alle Benutzer liegt in%n%n%1%n%nDort kann das Programm seine Einstellungen nicht speichern; die neue Version installiert sich deshalb in Ihr Benutzerprofil.%n%nDie alte Installation jetzt entfernen?%n%nJa: entfernen (fragt nach Administratorrechten). Nein: beide behalten. Abbrechen: Setup beenden.
 german.OldUninstFailed=Die alte Installation wurde nicht entfernt. Sie lässt sich später unter Einstellungen > Apps deinstallieren.
@@ -92,7 +92,7 @@ Name: "autostart";   Description: "{cm:Autostart}";        GroupDescription: "{c
 ; silently becomes a CHILD of whatever task precedes it, here the desktop icon,
 ; which is unchecked by default. The packs would then have been unreachable.
 ; Ticked by default: without pictures the whole photo-scene category falls back
-; to a procedural texture, and without models 238 scenes are skipped -- so the
+; to a procedural texture, and without models 592 scenes are skipped -- so the
 ; default install is the COMPLETE program. Anyone on a metered line unticks
 ; them, and the wizard shows what each one costs before they do.
 Name: "packimages";   Description: "{cm:PackImages}";   GroupDescription: "{cm:PacksGroup}"

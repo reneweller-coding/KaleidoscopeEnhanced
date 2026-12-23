@@ -106,7 +106,7 @@ either way. Press **`h`** any time for the full keyboard reference in-app.
 The scenes that fold photographs need photographs, and some scenes place a
 **real 3D model** in the shot — a station against a nebula, a capital ship
 making a slow pass, a chrome torus on a plinth. Both are **optional downloads**
-rather than part of the installer: together they run to about 2.5 GB, thirty
+rather than part of the installer: together they run to about 2.1 GB, many
 times the program, and most of it is of no use to someone who only wants the
 classic visualizer.
 
@@ -120,9 +120,13 @@ hand: unpack into the program's `Images` and `Models` folders and restart
 | Pack | | Contains |
 |---|---|---|
 | [Photos](https://github.com/reneweller-coding/KaleidoscopeEnhanced/releases/tag/images-v3) | 1,266 images with depth maps, 826 MB | agate, rust, pigment, soap film, sediment, aurora, craquelure, woven fibre |
-| [Models: ships](https://github.com/reneweller-coding/KaleidoscopeEnhanced/releases/tag/models-v3) | 77 models, 699 MB | capital ships, freighters, couriers, drones |
-| [Models: stations](https://github.com/reneweller-coding/KaleidoscopeEnhanced/releases/tag/models-v3) | 30 models, 259 MB | space stations — the six station families |
-| [Models: objects](https://github.com/reneweller-coding/KaleidoscopeEnhanced/releases/tag/models-v3) | 62 models, 517 MB | sculptures, hi-fi gear, sea creatures, eroded rock, gongs, pierced lattices, and the real-object scenes: rocket and pad, peacock, organ, aqueduct, bells, candles, gears, pendulums, metronomes, seismograph, foundry |
+| [Models: ships](https://github.com/reneweller-coding/KaleidoscopeEnhanced/releases/tag/models-v4) | 68 models, 341 MB | star freighters, tankers, ore carriers, liners, colony ships, convoys, shuttles, miners' boats, derelicts |
+| [Models: stations](https://github.com/reneweller-coding/KaleidoscopeEnhanced/releases/tag/models-v4) | 84 models, 530 MB | space stations, shipyards, refineries, docks, relays and gates, ports on worlds — and the places inside: bridge, engine hall, promenade, bar, cabin |
+| [Models: objects](https://github.com/reneweller-coding/KaleidoscopeEnhanced/releases/tag/models-v4) | 65 models, 464 MB | sculptures, hi-fi gear, sea creatures, eroded rock, gongs, pierced lattices, and the real-object scenes: rocket and pad, peacock, organ, aqueduct, bells, candles, gears, pendulums, metronomes, seismograph, foundry |
+
+**Version 1.21.0 or older needs [model pack v3](https://github.com/reneweller-coding/KaleidoscopeEnhanced/releases/tag/models-v3) instead:** its
+scenes ask for the ships and stations of that pack, which the current scenes no
+longer use. Its installer and Setup tool fetch the right one by themselves.
 
 **Nothing breaks without them.** A scene whose model is missing is skipped when
 the catalogue is read, the photo scenes fall back to a procedural texture, and

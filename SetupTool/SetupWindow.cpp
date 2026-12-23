@@ -74,19 +74,24 @@ struct PackDef
     const char *dir;   ///< target folder, relative to the install root
     const char *ext;   ///< what an installed pack leaves behind, for the "installed?" check
     qint64      bytes; ///< published size, for the up-front total and the space check
+    const char *probe; ///< a file only this edition of the pack brings; nullptr: any file with ext will do
 };
 
 /** The four packs offered by the "extra content" group, in the order of SetupWindow::m_packBox: the photo library,
  * then the three 3D-model packs (ships, stations, objects), which all unpack into the Models folder.
  **/
 const PackDef Packs[4] = {
-    { S_SETUP_PACK_IMAGES, "images-v3", "KaleidoscopeImages.zip", "Images", ".jpg", 866162527LL },
+    { S_SETUP_PACK_IMAGES, "images-v3", "KaleidoscopeImages.zip", "Images", ".jpg", 866162527LL, nullptr },
     // The real archive sizes (16.10.2026: the counts and sizes still named an older cut of the packs).  The tag was
     // models-v2 until 27.11.2026 -- the sizes were v3's, the download v2's (objects 402 MB instead of 542; the
-    // installer took v3 since 04.09.).
-    { S_SETUP_PACK_SHIPS, "models-v3", "KaleidoscopeModels-ships.zip", "Models", ".glb", 733073310LL },
-    { S_SETUP_PACK_STATIONS, "models-v3", "KaleidoscopeModels-stations.zip", "Models", ".glb", 271629879LL },
-    { S_SETUP_PACK_OBJECTS, "models-v3", "KaleidoscopeModels-objects.zip", "Models", ".glb", 542120951LL },
+    // installer took v3 since 04.09.).  v4 (23.12.2026) brings other ships and stations than v3: with v3 in the
+    // folder there are plenty of .glb files, and none of the ones the scenes ask for -- hence the probes.
+    { S_SETUP_PACK_SHIPS, "models-v4", "KaleidoscopeModels-ships.zip", "Models", ".glb", 357382129LL,
+      "HaulerTamsinGray.glb" },
+    { S_SETUP_PACK_STATIONS, "models-v4", "KaleidoscopeModels-stations.zip", "Models", ".glb", 555501836LL,
+      "StationHalloran.glb" },
+    { S_SETUP_PACK_OBJECTS, "models-v4", "KaleidoscopeModels-objects.zip", "Models", ".glb", 486818450LL,
+      "BrassGear_lod.glb" },
 };
 
 /**  Release-asset download URL of a pack.
@@ -123,16 +128,16 @@ QString humanSize( qint64 b )
  * @param p     Pack whose target folder and file extension are checked. (in)
  *
  * @return
- *   Number of files with the pack's extension in its target folder; 0 if the folder does not exist.
+ *   Number of files with the pack's extension in its target folder; 0 if the folder does not exist or the pack's
+ *   probe file is not in it.
  *
- * The packs share a folder (all three model packs land in the Models folder),
- * so this cannot distinguish WHICH pack is installed -- it answers "is there content
- * of this kind", which is what the checkbox default actually needs.
+ * The three model packs share a folder, and an older edition of a pack leaves files of the same kind there, so the
+ * probe says WHICH pack is installed; the count alone only says that there is content of this kind.
  **/
 int installedCount( const QString &root, const PackDef &p )
 {
     QDir d( root + "/" + p.dir );
-    if ( !d.exists() )
+    if ( !d.exists() || ( p.probe && !d.exists( p.probe ) ) )
         return 0;
     return d.entryList( QStringList() << ( "*" + QString( p.ext ) ), QDir::Files ).size();
 }

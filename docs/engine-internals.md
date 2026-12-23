@@ -16659,3 +16659,22 @@ A ramp nobody bends is the same straight line as before, up to 0.96.
 stepping, no flicker, no flat frame, no flickering tile.  The 91 older scenes that read `sceneProgress`, one entry each,
 on the new program (Ship25s): the same.  Motion (`screen.py`, three seeds): none of the twelve flagged, DarkMass nearest
 to the limit.  GPU time 0.49 ms (MinerCabin) to 1.01 ms (SleeperHold) at 1920x1080, scaled by five scenes of known cost.
+
+## 23.12.2026 (104): model pack v4 -- the shipyard's models for everyone, and eleven files no pack ever held
+
+`models-v4` holds the 217 models the catalogue asks for: 68 ships, 84 stations and places, 65 objects (1.3 GB packed,
+2.4 GB unpacked).  README, installer, `deploy.ps1` and the setup tool point at it.
+
+* **`_lod` never got into a pack.**  `make_model_pack.ps1` took the model names out of the presets with `[A-Za-z0-9]+`,
+  which `BrassGear_lod.glb` does not match.  The script listed the eleven files as "not referenced by any scene", and ten
+  scenes (aqueduct, bell tower, candle chapel, dominoes, gears, heliostats, metronomes, pendulums, server aisle, tuning
+  forks) were skipped on every machine that got its models from `models-v3`.  Here all models are on disk, so nobody saw
+  it.  The script stops now when a model of the catalogue would be in no pack.
+* **v3 stays.**  A released program asks for the pack it was built with: 1.21.0 needs 115 models that v4 does not have.
+  The README says so, and a pack always gets a new tag.
+* **A pack is never the latest release.**  The program's update check reads `releases/latest`; packs are created with
+  `--latest=false`.
+* **The setup tool asks for one file of the pack** (`PackDef::probe`).  It used to count `.glb` files, and with v3 in the
+  folder it would have called v4 installed.
+* A craft of the shipyard keeps the pack its own name says; a mining boat shown in a station scene used to land with the
+  stations.

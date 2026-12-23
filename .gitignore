@@ -91,7 +91,7 @@ Presets/MeshSweep.xml
 /3D-Objects/
 
 # 3D models are OPTIONAL EXTRA CONTENT, published as a GitHub release asset
-# rather than committed. Together they run to roughly a gigabyte -- an order
+# rather than committed. Together they run to over two gigabytes -- an order
 # of magnitude more than the rest of the repository -- and git keeps blobs
 # forever, so committing them could never be undone. Configuration.cpp skips
 # any geom="mesh" scene whose model is absent, so a plain clone builds and
