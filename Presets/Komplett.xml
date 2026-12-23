@@ -26002,4 +26002,54 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
+  <TextureShader file="..\\Scene2D\\TwistLab.frag" type="normal" mood="psychedelic,bright,electronic" probability="0.45" complexity="3">
+    <rig preset="flat"/>
+    <float name="seedP" minValue="0" maxValue="1"></float>
+    <float name="cellP" minValue="0" maxValue="1"></float>
+    <float name="turnP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+    <expr name="voiceP" formula="1"/>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\SelfMapLab.frag" type="normal" mood="dreamy,psychedelic,calm" probability="0.45" complexity="2">
+    <rig preset="flat"/>
+    <float name="seedP" minValue="0" maxValue="1"></float>
+    <float name="stepP" minValue="0" maxValue="1"></float>
+    <float name="bendP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+    <expr name="voiceP" formula="1"/>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\BranchLab.frag" type="normal" mood="dreamy,calm,gallery" probability="0.45" complexity="3">
+    <rig preset="flat"/>
+    <float name="seedP" minValue="0" maxValue="1"></float>
+    <float name="spreadP" minValue="0" maxValue="1"></float>
+    <float name="leadP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+    <expr name="voiceP" formula="1"/>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\GrammarLab.frag" type="normal" mood="calm,gallery,bright" probability="0.45" complexity="2">
+    <rig preset="flat"/>
+    <float name="seedP" minValue="0" maxValue="1"></float>
+    <float name="glideP" minValue="0" maxValue="1"></float>
+    <float name="edgeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+    <expr name="voiceP" formula="1"/>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\PhaseLab.frag" type="normal" mood="dreamy,calm,dark" probability="0.45" complexity="2">
+    <rig preset="flat"/>
+    <float name="seedP" minValue="0" maxValue="1"></float>
+    <float name="depthP" minValue="0" maxValue="1"></float>
+    <float name="curlP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+    <expr name="voiceP" formula="1"/>
+  </TextureShader>
+
 </configuration>
