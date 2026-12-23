@@ -287,8 +287,9 @@ QT_BIN = os.environ.get("QTDIR", r"C:\Qt\6.11.1\msvc2022_64") + r"\bin"
 # lead its line (struct: where things are), the bass both; the panned lead the balance of left against right (lr).
 VOICE_CONTROLS = ["ProfileStill", "CyberGridCity", "HyperWarpTunnel", "TaikoSilhouettes", "LightningStorm",
                   "DrumLaneMipLayers", "StereoSearchlights", "StereoSpectrum", "CounterpointBraids"]
-# The labs (the 20 of 23.10. with their own walk, the four chain labs).
-LAB_SET = ["AtlasLab", "BandLab", "DefectLab", "DiffractionLab", "EngravingLab", "ExposureLab", "FlowPaintLab",
+# The labs (the five of 23.12. that are no chain of maps, the 20 of 23.10. with their own walk, the four chain labs).
+LAB_SET = ["TwistLab", "SelfMapLab", "BranchLab", "GrammarLab", "PhaseLab",
+           "AtlasLab", "BandLab", "DefectLab", "DiffractionLab", "EngravingLab", "ExposureLab", "FlowPaintLab",
            "FoldLab", "GlassLab", "LayerCutLab", "MeterLab", "MicroscopeLab", "MirrorBilliardLab", "PartitionLab",
            "PerceptionLab", "SeparationLab", "SequenceLab", "StripLab", "TimeChainLab", "TwinPhotoLab",
            "ChainLab2D", "ChainLab3D", "ChainLabTunnel", "ChainSlice3D"]

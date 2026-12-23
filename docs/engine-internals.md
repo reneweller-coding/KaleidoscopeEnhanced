@@ -16684,7 +16684,67 @@ to the limit.  GPU time 0.49 ms (MinerCabin) to 1.01 ms (SleeperHold) at 1920x10
 * A craft of the shipyard keeps the pack its own name says; a mining boat shown in a station scene used to land with the
   stations.
 
-## 23.12.2026 (105): the 2D chain lab in acts -- pieces, two worlds in one picture, and no kind twice before all were shown
+## 23.12.2026 (105): five labs that are no chain of maps -- and a sixth that was dropped
+
+Every lab so far, the four chain labs and the twenty of 23.10., does one thing in many ways: a stage is a map of the plane,
+the stages are composed, and a pixel looks up the photo where the composition sends it.  The five new ones each give up one
+part of that sentence.  All show the photo and nothing else (the decision of 17.10.), walk with `labWalk()`, and take
+`voiceP` and the photo's depth like the others.
+
+| lab | what takes the map's place | slots (classes) | GPU ms at 2560x1440 |
+|---|---|---|---|
+| TwistLab | a *sequence*: the word of a puzzle's moves, each rigid | puzzle 8, word 6, room 5, manner 4 | 0.7 - 1.4 |
+| SelfMapLab | the *photo itself*: its colour says where to look next | law 8, steps 6, reading 4, room 5 | 0.4 - 0.9 |
+| BranchLab | a *tree*: every answer of a many-valued map at once | family 8, depth 4, speaker 5, room 4 | 0.4 - 1.6 |
+| GrammarLab | a *derivation*: rules that write a room out into smaller ones | odd rule 6, even rule 6, part 6, room 5 | 0.2 |
+| PhaseLab | *no map at all*: only the phase of the photo's octaves turns | way 7, octaves 5, loudness 5, room 4 | 0.5 - 0.9 |
+
+**TwistLab.**  Discs, strips, rings, tiles or fault lines turn or slide by one move after another; what a move carries, the
+next one cuts.  Nothing is ever bent.  A window of two to nine moves is in force: the newest eases in outermost, the oldest
+unwinds innermost, so the picture never jumps back and never runs away.  Four samples a pixel for the cuts.  The third slot
+was the word's length at first; the open plane looked shredded in most puzzles, and a room of mirrors (rigid as well) made
+ornaments of the same cuts.  The length is the word's variant now.
+
+**SelfMapLab.**  `uv += step * R(turn) * F(photo(uv))`, three to nine times.  The masses that steer are read from a coarse mip
+through a cubic B-spline: read linearly, a path shows the texels' corners as a grid.  `F` is divided by the spread of the
+photo's light and colours (sixteen broad samples a pixel), as a pale photo hardly moved anything before.  The mip of the last
+look-up comes from the path's derivatives, and four samples smooth the lines where the photo's places part.
+
+**BranchLab.**  Two to five branches a stage, two to five stages, four to thirty-two leaves.  A root as a single-valued map tears the
+picture along a cut; here both roots are always there, so no seam can show.  `cRoot()` takes the smaller part of the root by
+division: as a difference of near equals it was noise along the cut, and a faint line stood there.  Which leaf speaks is told
+by its *place* (nearest to a wandering point, farthest, nearest to a ring, to a line), softly, by a power of the distance.
+Told by the leaf's *colour* (lightest, most colourful, least like the mean), or with all leaves added up, it was grey mush or a net
+of black cracks; those four classes are gone.
+
+**GrammarLab.**  A split grammar, two to five levels, every cut gliding in its own time and carrying what is written inside.
+Whether a part is cut across or along is decided on its size *at rest*: told by its size of the moment, a gliding wall
+turned the cuts below it from one frame to the next.  In the last two pixels before a wall both sides take one colour, so
+an upright wall moves in fractions of a pixel (before: a whole column at a time, 0.5 and 0.7 in turn in the frame
+differences; now 0.4 throughout).
+
+**PhaseLab.**  Five octaves, each with its Riesz partner (the slope along a direction, over the octave's wave number);
+`band * cos(w) - slope * sin(w)` lets every edge travel while the picture stays (Freeman, Adelson and Heeger 1991).  Only the
+light turns: turned as well, the colours showed their complements half the time.  The phase also runs through the plane as
+a wave, so at any moment some places are light and others dark, and the whole picture never pumps (the mean light stays within one to three
+levels of 255 over twelve seconds).  Both neighbours of the slope go through the room's mirrors, or a seam stands at every one.
+
+**Dropped: RadonLab.**  The photo's sums along all lines (64 directions, a state field) laid back over each other by a law of
+the direction -- each point of the photo opens into a circle, an astroid, a deltoid.  The mathematics held (without a law the photo came
+back), but a photo is full of detail, and all those figures over each other are mush; with three to five directions there are
+crisp stripes, but no photo.  Not kept.
+
+**Measured.**  In the engine on the events track (`jump_screen.py --labs --events`, NewLabs1): every class of every slot
+held once and each lab walking, 42 runs of 21 to 43 seconds -- no jump, no stepping, no flicker, no flat frame, no
+flickering tile, shimmer 1.48 at the least (under 1.2 is reported).  Fourteen photos; a variant out of a hundred per class and
+run, so not every variant was seen.  The GPU times above come from an offscreen renderer (RTX 5090), four to seven looks
+a lab.  `gpuMs` is not in the presets yet: `sync_scene_measures.py` writes it with the next cost run, and the catalogue
+gets its pictures at the next release.
+
+`check_knob_clock.py` reports BranchLab's build-up light like fourteen chain scenes before it: the scanner does not see that
+`rot2()` puts a phase on the circle.  One line in the baseline.
+
+## 23.12.2026 (106): the 2D chain lab in acts -- pieces, two worlds in one picture, and no kind twice before all were shown
 
 Rene: the 2D lab shows almost only bent kaleidoscopes, and that does not carry a lab's long stay.  Counted, it was so:
 32 of the 33 classes of stage B are mirrors, a chain of four stages nearly always holds one, and a mirror anywhere in
@@ -16733,9 +16793,9 @@ driver takes 65536 ("too many instructions", a black picture).  Without them it 
 (`KALEIDO_ACT_SWEEP=P45`) and lists the picture's jumps by class, with a sheet of pictures.
 `jump_screen.py --labs` pins `pieceP` to 0 in its pinned runs: the pieces have this check of their own.
 
-## 23.12.2026 (106): the other three chain labs in acts -- tunnel sections, and bodies that wear the photo in pieces
+## 23.12.2026 (107): the other three chain labs in acts -- tunnel sections, and bodies that wear the photo in pieces
 
-The tunnel and the two 3D labs took over what (105) built for the flat one, each in the way its picture allows.
+The tunnel and the two 3D labs took over what (106) built for the flat one, each in the way its picture allows.
 
 **The tunnel in sections** (`Tools/scenegen/tube_lib.glsl`, `tubeA`/`tubeB`).  An act is a stretch of tunnel: a world on the
 wall and a tube of its own (how many sides, how sharp the corners, how it turns, how deep its ribs).  The next one comes
@@ -16792,5 +16852,5 @@ counts), and `worldPoorness()` keeps the lab off them as it does for the 3D lab.
 
 **GPU time** (`Tools/perf_labs.py`, 27 s a lab live at 2880 x 1620, seed 1; median / p90 in ms, the p90 of release
 1.22.0 from `docs/release_check.md` in brackets): ChainLab2D 0.99 / 1.11 (0.92), ChainLabTunnel 1.78 / 1.81 (1.18),
-ChainLab3D 2.97 / 3.10 (4.47), ChainSlice3D 1.31 / 1.33 (2.59); all at 117 to 120 fps, no GL error.  The walks differ
+ChainLab3D 3.25 / 3.31 (4.47), ChainSlice3D 1.72 / 1.79 (2.59); all at 117 to 120 fps, no GL error.  The walks differ
 between the two versions, so the 3D labs' numbers say "not dearer", no more.

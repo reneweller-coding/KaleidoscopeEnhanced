@@ -144,6 +144,7 @@ Scene2D/BottleWallTunnel.frag	hueP	main: col = mix ( col , [glass] * punt * glow
 Scene2D/BraidWordLights.frag	audioKick	main: col += famLight ( fh , 0.2 + 0.6 * ( xs / spacing + 0.5 * ( n - 1.0 ) ) / max ( n - 1.0 , 1.0 ) , 0.3 ) * g * gap * [glow]
 Scene2D/BraidWordLights.frag	audioSwell	main: col += famLight ( fh , 0.2 + 0.6 * ( xs / spacing + 0.5 * ( n - 1.0 ) ) / max ( n - 1.0 , 1.0 ) , 0.3 ) * g * gap * [glow]
 Scene2D/BraidWordLights.frag	hueP	main: col += [famLight] ( fh , 0.2 + 0.6 * ( xs / spacing + 0.5 * ( n - 1.0 ) ) / max ( n - 1.0 , 1.0 ) , 0.3 ) * g * gap * glow
+Scene2D/BranchLab.frag	audioBuildUp	voiceRoles: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * bu ) , 0.0 ) * ( 1.0 - 0.3 * [bu] * smoothstep ( 0.2 , 0.75 , r ) )
 Scene2D/BubbleFogSpotlights.frag	audioOnset	main: col += ( skin * 1.6 + vec3 ( glint ) * 0.8 ) * ( 0.05 + 1.4 * luma ( lit ) ) * [pop] * ( 1.0 - 0.2 * fl )
 Scene2D/BubbleFogSpotlights.frag	hueP	cones: col += [famLight] ( fh , fi / max ( n - 1.0 , 1.0 ) , 0.25 ) * beam
 Scene2D/BubbleFogSpotlights.frag	hueP	main: col += ( skin * 1.6 + vec3 ( glint ) * 0.8 ) * ( 0.05 + 1.4 * [luma] ( lit ) ) * pop * ( 1.0 - 0.2 * fl )

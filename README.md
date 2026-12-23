@@ -24,7 +24,7 @@ build. See [Quick start](#quick-start).
 
 ![Eight scenes in motion](docs/screenshots/demo.webp)
 
-*Eight of the 2,524 scenes, three seconds each, rendered by the built-in video
+*Eight of the 2,529 scenes, three seconds each, rendered by the built-in video
 export at a quarter of Full HD (`Tools/make_demo_clip.py`); the app itself
 runs at the screen's resolution and frame rate.*
 
@@ -39,7 +39,7 @@ used as a shadow puppet, and a hardware-tessellated fjord under the northern
 lights.*
 
 **Highlights**
-- 2,524 scenes + 30 overlay effects + 217 scene transitions, all audio-reactive
+- 2,529 scenes + 30 overlay effects + 217 scene transitions, all audio-reactive
   and image-driven — see the [scene catalogue](docs/Catalog/Katalog.md).
 - Real signal analysis (beat/onset detection, key & mood, song-structure
   tracking) drives the visuals, not a generic FFT bar graph — see

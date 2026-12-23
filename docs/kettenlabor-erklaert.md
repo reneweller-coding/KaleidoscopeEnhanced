@@ -830,3 +830,24 @@ Messung in `docs/engine-internals.md` (16.10.2026).
 | Bildzeit-Anteil, Szenengedächtnis, Klassen-Neuheit | `Source/LongRunVariety.h`; `SceneScheduler.cpp` (`pickScene`); `RenderPipeline.cpp` (`saveHistory`) |
 | Langlauf-Simulation (wann kommt eine Szene wieder?) | `Tools/long_run_sim.py` (`--real`: die App selbst daneben) |
 | Szenenplan im echten Code, Regeln dazu | `Kaleidoscope.exe --schedule` (`Source/ScheduleSim.cpp`), `Tools/check_schedule.py` |
+
+---
+
+## 16. Fünf Labore, die keine Kette von Abbildungen sind (23.12.2026)
+
+Alles bisher Beschriebene beruht auf einem Satz: Eine Stufe ist eine Abbildung, die Stufen werden hintereinandergeschaltet,
+und jeder Bildpunkt schaut einmal nach. Diese fünf Labore geben je einen Teil davon auf. Sie zeigen wie alle Kettenlabore
+nur das Foto, haben vier Plätze mit je vier bis acht Klassen und je hundert Varianten, und sie wandern wie die Labore vom
+23.10.
+
+* **TwistLab** (Zugfolge): Scheiben, Streifen, Ringe oder Platten drehen und schieben sich nacheinander wie bei einem
+  Drehpuzzle. Was ein Zug mitnimmt, zerschneidet der nächste. Verbogen wird nie etwas.
+* **SelfMapLab** (das Foto als Landkarte): Die Farbe an einer Stelle sagt, wohin der Bildpunkt als Nächstes geht, drei- bis
+  neunmal hintereinander. So entsteht marmoriertes Papier, dessen Muster allein aus dem Foto kommt.
+* **BranchLab** (Baum statt Weg): Eine Wurzel hat zwei Lösungen, ein Spiegel zwei Seiten. Statt eine zu wählen, folgt
+  das Labor allen; wer am Ende spricht, bestimmt die Lage. Darum gibt es keine Nahtlinien.
+* **GrammarLab** (Satzbau): Ein Raum wird nach Regeln in kleinere zerlegt, diese wieder. Alle Wände gleiten.
+* **PhaseLab** (gar keine Abbildung): Jeder Punkt bleibt, wo er ist; nur die Phase der Details läuft. Alles fließt, nichts
+  bewegt sich.
+
+Wie sie gebaut sind und was verworfen wurde: [engine-internals.md](engine-internals.md), Abschnitt vom 23.12.2026 (105).
