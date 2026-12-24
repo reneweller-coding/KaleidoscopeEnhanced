@@ -1,6 +1,6 @@
 # Kaleidoscope Enhanced — Szenen-Katalog
 
-_2524 Szenen, 30 FX-Overlays, 217 Übergänge. Generiert von `Tools/make_catalog.py`; Beschreibungen stammen aus den Shader-Header-Kommentaren. Szenen-Bilder aus dem Metrik-Scan-Harness (je: audio-still t=8, audio-still t=16, audio-heiß t=8; 480×300 → 320×200). FX-/Übergangs-Bilder zeigen den Effekt audio-heiß über zwei festen Referenzszenen (TunnelPlain für 2D, AuroraBorealisOverFjord für 3D)._
+_2529 Szenen, 30 FX-Overlays, 227 Übergänge. Generiert von `Tools/make_catalog.py`; Beschreibungen stammen aus den Shader-Header-Kommentaren. Szenen-Bilder aus dem Metrik-Scan-Harness (je: audio-still t=8, audio-still t=16, audio-heiß t=8; 480×300 → 320×200). FX-/Übergangs-Bilder zeigen den Effekt audio-heiß über zwei festen Referenzszenen (TunnelPlain für 2D, AuroraBorealisOverFjord für 3D)._
 
 
 ---
@@ -1293,6 +1293,15 @@ BRAIDED PHOTO BANDS: the photo in four plaits that are plaited anew without end:
 BRAID WORD LIGHTS: strands of light braided after a braid word: every step two neighbouring strands cross, one over the other, and the history of crossings runs off into the depth like a plait of light lying on a plane. A strand belongs to a slot; at each step the word picks a pair of neighbouring slots, whose strands swap places in a smooth S-curve, the overcrossing strand drawn over a gap in the under one; strands …
 
 ![BraidWordLights ruhig (t=8)](img/BraidWordLights_A.jpg) ![BraidWordLights ruhig (t=16)](img/BraidWordLights_B.jpg) ![BraidWordLights audio-heiß (t=21)](img/BraidWordLights_C.jpg)
+
+
+### BranchLab
+
+`Scene2D/BranchLab.frag` · type=normal · mood=dreamy,calm,gallery · complexity=3
+
+BRANCH LAB: a chain that never chooses. A map with several answers -- the two square roots of a place, its three cube roots, the two points a lens throws it from, the four mirror images of a room -- makes every other chain lab pick one (that is what a fold is). This one follows them all: every stage sends every place on along each of its branches, so two to five stages end in a tree of four to thirty-two places of th…
+
+![BranchLab ruhig (t=8)](img/BranchLab_A.jpg) ![BranchLab ruhig (t=16)](img/BranchLab_B.jpg) ![BranchLab audio-heiß (t=21)](img/BranchLab_C.jpg)
 
 
 ### BrazilNutConvectionRolls
@@ -5896,6 +5905,15 @@ GRADIENT ROSE GLYPHS: small rose diagrams spread over the whole picture, each sh
 GRAIN PAPER PRESSURE: embossing: the photo as a raised surface on paper whose height follows the brightness; a raking light runs over it and draws out the paper fibres, so the picture lies pressed into the sheet, its colours subdued under the shade. Audio Reactivity (structure, not only light): audioPhase -> the light's direction turns (integrated) audioSwell -> the pressure Knobs: pressP (the base pressure), fibreP …
 
 ![GrainPaperPressure ruhig (t=8)](img/GrainPaperPressure_A.jpg) ![GrainPaperPressure ruhig (t=16)](img/GrainPaperPressure_B.jpg) ![GrainPaperPressure audio-heiß (t=21)](img/GrainPaperPressure_C.jpg)
+
+
+### GrammarLab
+
+`Scene2D/GrammarLab.frag` · type=normal · mood=calm,gallery,bright · complexity=2
+
+GRAMMAR LAB: the picture as a sentence. A chain here runs down the scales, not from map to map: a whole room is the first word, a rule writes it out as two to five smaller ones, the next rule writes each of those out again, and so on for two to five levels (a derivation in a split grammar; the other chain labs repeat one map over the whole plane). Every part shows the photo in a window of its own, and the parts of a …
+
+![GrammarLab ruhig (t=8)](img/GrammarLab_A.jpg) ![GrammarLab ruhig (t=16)](img/GrammarLab_B.jpg) ![GrammarLab audio-heiß (t=21)](img/GrammarLab_C.jpg)
 
 
 ### GrandPrismaticAerial
@@ -11336,6 +11354,15 @@ PHASE-FIELD CRYSTAL GRAINS: a crystal of round atoms grown from seeds in a melt 
 ![PhaseFieldCrystalGrains ruhig (t=8)](img/PhaseFieldCrystalGrains_A.jpg) ![PhaseFieldCrystalGrains ruhig (t=16)](img/PhaseFieldCrystalGrains_B.jpg) ![PhaseFieldCrystalGrains audio-heiß (t=21)](img/PhaseFieldCrystalGrains_C.jpg)
 
 
+### PhaseLab
+
+`Scene2D/PhaseLab.frag` · type=normal · mood=dreamy,calm,dark · complexity=2
+
+PHASE LAB: everything flows and nothing moves. This lab has no map at all: every pixel looks at its own place of the photo and nowhere else. What it changes is the phase. The photo is taken apart into five octaves of detail, and each octave into what it is and what it would be a quarter wave further on (its Riesz transform, the picture's own sine to its cosine); turning the one into the other lets every edge and ever…
+
+![PhaseLab ruhig (t=8)](img/PhaseLab_A.jpg) ![PhaseLab ruhig (t=16)](img/PhaseLab_B.jpg) ![PhaseLab audio-heiß (t=21)](img/PhaseLab_C.jpg)
+
+
 ### PhaseMusicRows
 
 `Scene2D/PhaseMusicRows.frag` · type=normal · mood=electronic,gallery,bright · complexity=6
@@ -13921,6 +13948,15 @@ SEISMIC WAVEFRONTS: a seismograph's view of the underground -- wavefronts from s
 SELF LENSING PHOTO: the photo as mass: its brightness bends space and deflects the picture itself, like a gravitational lens field made of the photo's own brightness; Einstein rings and arcs form round the bright places, the photo's bright blobs seen again and again as rings of themselves. The deflection is summed over a net of mass points taken from the softened photo, the lens map shifted against the source by an o…
 
 ![SelfLensingPhoto ruhig (t=8)](img/SelfLensingPhoto_A.jpg) ![SelfLensingPhoto ruhig (t=16)](img/SelfLensingPhoto_B.jpg) ![SelfLensingPhoto audio-heiß (t=21)](img/SelfLensingPhoto_C.jpg)
+
+
+### SelfMapLab
+
+`Scene2D/SelfMapLab.frag` · type=normal · mood=dreamy,psychedelic,calm · complexity=2
+
+SELF MAP LAB: the photo is its own map. In every other chain lab a formula says where a pixel looks; here the picture does: the pixel reads the photo's colour where it stands, takes that colour as a direction, goes a step that way, reads again, and so on for three to nine steps -- a dynamical system whose law is the photo itself (its broad masses, so that neighbours stay neighbours). Where the photo sends its places …
+
+![SelfMapLab ruhig (t=8)](img/SelfMapLab_A.jpg) ![SelfMapLab ruhig (t=16)](img/SelfMapLab_B.jpg) ![SelfMapLab audio-heiß (t=21)](img/SelfMapLab_C.jpg)
 
 
 ### SelfSimilarity
@@ -18173,6 +18209,15 @@ TWISTED FIBER ROPE: inside a rope of thousands of thin glowing fibres that wind 
 TWIST FOLD ROSETTE: a tessellation of origami twist folds in backlit paper: in every cell a hexagon twisted in its middle, six pleats reaching out from its corners, the light shining through the layers -- bright where the paper is single, darker where the folds stack it two and three deep -- and over each phrase the folds twist tighter and open again. The layer count at a place is one for the sheet, two more inside t…
 
 ![TwistFoldRosette ruhig (t=8)](img/TwistFoldRosette_A.jpg) ![TwistFoldRosette ruhig (t=16)](img/TwistFoldRosette_B.jpg) ![TwistFoldRosette audio-heiß (t=21)](img/TwistFoldRosette_C.jpg)
+
+
+### TwistLab
+
+`Scene2D/TwistLab.frag` · type=normal · mood=psychedelic,bright,electronic · complexity=3
+
+TWIST LAB: the photo as a twisty puzzle. A chain here is no formula but a sequence of moves, one after the other in time: every move takes a part of the plane -- discs on a honeycomb or a square lattice, strips, rings, square tiles, hexagons, two overlapping wheels, one side of a fault line -- and turns or slides it by a fraction of a full turn, rigidly, and the next move cuts through what the last one left. Nothing …
+
+![TwistLab ruhig (t=8)](img/TwistLab_A.jpg) ![TwistLab ruhig (t=16)](img/TwistLab_B.jpg) ![TwistLab audio-heiß (t=21)](img/TwistLab_C.jpg)
 
 
 ### TwomblyScribble
@@ -24140,6 +24185,96 @@ TRANSITION MOIRE INTERFERENCE: Optical Moiré superlattice interference fringes 
 Mosaic dissolve: the frame flips to the new scene cell by cell in random order. Scene TRANSITION shader (Transitions/): blends the outgoing scene (tex0) into the incoming one (tex1) over one cross-fade. interpolation: 1 = old scene fully visible .. 0 = new scene. Extracted from the former FxPlain.frag 28-style library.
 
 ![MosaicDissolve über TunnelPlain (2D)](img/MosaicDissolve_2D.jpg) ![MosaicDissolve über AuroraBorealisOverFjord (3D)](img/MosaicDissolve_3D.jpg)
+
+
+### MotifBloom
+
+`Transitions/MotifBloom.frag` · mood=motif,dreamy,bright · probability=0.14
+
+TRANSITION MOTIF BLOOM: the new picture opens over the old one like a bed of flowers, each blossom one of its own parts. The parts of the NEW picture, cut along its own outlines (Source/FrameParts.h), grow from their middles, turning a little as they open, one after another from a place outwards until they touch and the picture is whole. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell …
+
+![MotifBloom über TunnelPlain (2D)](img/MotifBloom_2D.jpg) ![MotifBloom über AuroraBorealisOverFjord (3D)](img/MotifBloom_3D.jpg)
+
+
+### MotifDrift
+
+`Transitions/MotifDrift.frag` · mood=motif,calm,dreamy · probability=0.14
+
+TRANSITION MOTIF DRIFT: the old picture comes apart without weight; its parts float off into the depth, turning slowly. The parts are those the old picture has, cut along its outlines (Source/FrameParts.h). They come loose one after another, drift apart and grow small with the distance, a little paler all the while, until the last of them is gone in the new scene. interpolation -> the progress of the fade (1 old scen…
+
+![MotifDrift über TunnelPlain (2D)](img/MotifDrift_2D.jpg) ![MotifDrift über AuroraBorealisOverFjord (3D)](img/MotifDrift_3D.jpg)
+
+
+### MotifExchange
+
+`Transitions/MotifExchange.frag` · mood=motif,psychedelic,dreamy · probability=0.14
+
+TRANSITION MOTIF EXCHANGE: each part of the old picture flies off and becomes a part of the new one. Both pictures are cut along their own outlines (Source/FrameParts.h) and their parts paired by their light, the darkest with the darkest, the lightest with the lightest. A part lifts off, crosses the picture in a bow and on the way turns into its partner -- its shape, its size and what it shows -- until that one lies …
+
+![MotifExchange über TunnelPlain (2D)](img/MotifExchange_2D.jpg) ![MotifExchange über AuroraBorealisOverFjord (3D)](img/MotifExchange_3D.jpg)
+
+
+### MotifFlythrough
+
+`Transitions/MotifFlythrough.frag` · mood=motif,cinematic,psychedelic · probability=0.14
+
+TRANSITION MOTIF FLYTHROUGH: the camera moves forward through the old picture; its parts come past one by one, and the new scene lies behind them. The parts of the old picture (cut along its own outlines, Source/FrameParts.h) stand at different depths, the light ones in front. They grow towards the viewer and slide out over the edges, the last ones clearing away right before the lens, while the new scene comes the la…
+
+![MotifFlythrough über TunnelPlain (2D)](img/MotifFlythrough_2D.jpg) ![MotifFlythrough über AuroraBorealisOverFjord (3D)](img/MotifFlythrough_3D.jpg)
+
+
+### MotifGlow
+
+`Transitions/MotifGlow.frag` · mood=motif,calm,dreamy · probability=0.14
+
+TRANSITION MOTIF GLOW: part after part of the picture lights up a little and is the new scene when the light sinks. Nothing moves. The parts of the old picture (cut along its own outlines, Source/FrameParts.h) change one after another where they lie, the dark ones first or the light ones, each slowly and with a soft swell of its own light, so the old picture's shapes stay readable until the last of them has gone over…
+
+![MotifGlow über TunnelPlain (2D)](img/MotifGlow_2D.jpg) ![MotifGlow über AuroraBorealisOverFjord (3D)](img/MotifGlow_3D.jpg)
+
+
+### MotifInlay
+
+`Transitions/MotifInlay.frag` · mood=motif,cinematic · probability=0.14
+
+TRANSITION MOTIF INLAY: the new picture is laid piece by piece, each piece one of its own parts, coming down from in front. The parts of the NEW picture, cut along its own outlines (Source/FrameParts.h), arrive from the viewer's side, large and still out of place, and settle where they belong; the shadow under each closes as it touches down. They follow a line across the picture, loosely, as a hand would lay stones. …
+
+![MotifInlay über TunnelPlain (2D)](img/MotifInlay_2D.jpg) ![MotifInlay über AuroraBorealisOverFjord (3D)](img/MotifInlay_3D.jpg)
+
+
+### MotifLeaves
+
+`Transitions/MotifLeaves.frag` · mood=motif,dreamy,calm · probability=0.14
+
+TRANSITION MOTIF LEAVES: the old picture's own parts come loose one by one and sail down like leaves; the new scene stands behind them. The parts are those the old picture has: a leaf, a stone, a hull, a stretch of sky, cut along their outlines when the fade begins (Source/FrameParts.h). Each one hangs on for its own time, then sways and turns as it falls, tilting so that it looks narrower and darker, and its shadow …
+
+![MotifLeaves über TunnelPlain (2D)](img/MotifLeaves_2D.jpg) ![MotifLeaves über AuroraBorealisOverFjord (3D)](img/MotifLeaves_3D.jpg)
+
+
+### MotifSeams
+
+`Transitions/MotifSeams.frag` · mood=motif,calm,dreamy,cinematic · probability=0.14
+
+TRANSITION MOTIF SEAMS: the picture's outlines open as fine bright seams, and the new scene grows out of them into the parts. The outlines are those of the old picture (Source/FrameParts.h). From one place the seams run through it like the mended cracks of a bowl; each widens into its parts, a line of light at its edge, and closes over the middle of the part last. interpolation -> the progress of the fade (1 old scen…
+
+![MotifSeams über TunnelPlain (2D)](img/MotifSeams_2D.jpg) ![MotifSeams über AuroraBorealisOverFjord (3D)](img/MotifSeams_3D.jpg)
+
+
+### MotifTurn
+
+`Transitions/MotifTurn.frag` · mood=motif,psychedelic,bright · probability=0.14
+
+TRANSITION MOTIF TURN: the old picture's parts turn over in their places, and the new picture is on their backs. The parts are those the old picture has, cut along its outlines (Source/FrameParts.h). Each turns once about an axis of its own; while it stands edge on the dark ground shows around it, and its face catches the light. The turning runs through the picture from one point outwards. interpolation -> the progre…
+
+![MotifTurn über TunnelPlain (2D)](img/MotifTurn_2D.jpg) ![MotifTurn über AuroraBorealisOverFjord (3D)](img/MotifTurn_3D.jpg)
+
+
+### MotifWhirl
+
+`Transitions/MotifWhirl.frag` · mood=motif,psychedelic,aggressive · probability=0.14
+
+TRANSITION MOTIF WHIRL: a whirl takes the old picture apart, part by part, and gives the new one back out of its middle. Both pictures are cut along their own outlines (Source/FrameParts.h). The old one's parts are drawn into a ring that turns about the middle, those near the middle first; there they give way to the new one's, which leave the ring along the same whirl, the outermost first, and settle in their places.…
+
+![MotifWhirl über TunnelPlain (2D)](img/MotifWhirl_2D.jpg) ![MotifWhirl über AuroraBorealisOverFjord (3D)](img/MotifWhirl_3D.jpg)
 
 
 ### MovingSourceCrestFan
