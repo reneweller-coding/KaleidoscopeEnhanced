@@ -17023,3 +17023,196 @@ the count of tiles that blink in place showed it, in two of sixty runs.  Every l
 of `labWalk()`.  `check_clock_music.py` took a component for a variable of the same name (`kv.w` for `w`): with that
 corrected 24 of its known findings are gone.  It takes names of shaders now, for a look at a few of them.  GPU time of the
 five now: 1.3 to 1.7 ms (ChainLab2D 1.0), 120 frames a second.
+
+## 23.12.2026 (112): the twenty older labs in acts and in rooms, and the lever
+
+The labs of the autumn (AtlasLab to TwinPhotoLab) still walked: `labWalk()` changed one of four slots at a time by a
+cross-fade, and a slot is a constant of the same operation, so the change of a slot is often hard to see.  They play in acts
+now like the five of (111).  Their four slots are all their own, so the room is a fifth choice
+(`labActs(seed, n, rooms, p)`, `gLabRoom`): `labStand()` gives the place on the room's plane, `labShown()` lights the look
+as its room is lit.  A look held by the labPin knobs keeps one room, which its classes choose.  `labWalk()` is gone.
+
+**No mirrors.**  These labs were hardly ever kaleidoscopes before (seventeen of twenty in 0 to 8 % of the stills), and the
+user asked for fewer of them: they choose from the nine rooms without mirrors (`LabRoomsPlain`).  EngravingLab and
+SeparationLab draw lines and dots of their own size, so they stand only where nothing gets much smaller (`LabRoomsNear`).
+
+One visit of 160 s of each (Allround, the same music and seed), a still every 4 s, before and now:
+
+| lab | details, % of the height | how unlike two stills are |
+|---|---|---|
+| AtlasLab | 13-30 -> 11-30 | 0.163 -> 0.159 |
+| BandLab | 14-24 -> 14-32 | 0.126 -> 0.169 |
+| DefectLab | 7-25 -> 6-17 | 0.115 -> 0.118 |
+| DiffractionLab | 14-27 -> 10-33 | 0.189 -> 0.171 |
+| EngravingLab | 7-17 -> 4-18 | 0.137 -> 0.173 |
+| ExposureLab | 26-48 -> 16-43 | 0.170 -> 0.166 |
+| FlowPaintLab | 16-39 -> 18-49 | 0.134 -> 0.170 |
+| FoldLab | 12-20 -> 12-23 | 0.097 -> 0.155 |
+| GlassLab | 9-22 -> 13-28 | 0.120 -> 0.123 |
+| LayerCutLab | 12-18 -> 9-29 | 0.097 -> 0.153 |
+| MeterLab | 6-22 -> 9-31 | 0.142 -> 0.148 |
+| MicroscopeLab | 10-19 -> 9-28 | 0.097 -> 0.150 |
+| MirrorBilliardLab | 11-28 -> 12-29 | 0.142 -> 0.147 |
+| PartitionLab | 11-21 -> 11-23 | 0.106 -> 0.157 |
+| PerceptionLab | 11-27 -> 10-23 | 0.159 -> 0.199 |
+| SeparationLab | 8-15 -> 6-15 | 0.125 -> 0.186 |
+| SequenceLab | 13-21 -> 10-23 | 0.093 -> 0.096 |
+| StripLab | 12-25 -> 13-25 | 0.126 -> 0.133 |
+| TimeChainLab | 6-25 -> 9-25 | 0.119 -> 0.125 |
+| TwinPhotoLab | 10-20 -> 11-30 | 0.088 -> 0.116 |
+
+The stills of a visit differ more in 17 of the twenty (median 0.126 -> 0.154), and the largest details of a visit are 2.7 times
+the smallest (before 2.1).
+
+**The lever.**  The first version had no jump and no flicker, and yet in ten of 217 showings a part of the picture raced past
+at more than a screen height a second; the screening saw six tiles "blinking in place".  A room travels, and it gives every
+wall, drum, panel and ball a piece of the plane of its own, up to nine screen heights from the middle.  The labs' maps turn,
+bend and scale about the middle, by the clock and by the swell: nine heights away that is nine times the pace.  A look that
+left the whole photo had the same nine heights to fly within two seconds.  `labNear()` lays the pieces side by side near the
+middle and folds only the way of the travel, at the edge where the photo repeats anyway.  Folding across it as well was
+tried first: as calm, but every panel and drum became a small kaleidoscope.
+
+The last screening: 218 showings, no jump, no flickering frame, the median pace 0.06, one at 0.51 in its fastest seconds (a
+flight through a five-sided shaft around a new section).  The first version had seven over 0.5.  Five showings have a field
+that blinks, and all five are motion: a spiral opening between two acts, sliding strips, glass stones, flowing lines.
+
+**Rays beside a ball.**  Beside the ball the photo lies out of focus, but its *depth* went on with the place on the ball's rim,
+the same all along a ray, and the looks by depth drew a wheel of turning rays from it (corner pace 2.5).  `labDepth()` puts
+it far away where a room is not solid.
+
+`Tools/pace_screen.py` measures this from now on, on the films that `jump_screen.py --keep` leaves.
+
+**Two faults of the labs themselves.**  *BandLab* let a group of bands drift at an amplitude times the clock, and the
+amplitude follows the music: the longer the lab stood, the harder every swell pulled (it is an old one).  The drift has a
+pace of its own now.  *StripLab* multiplied the moment of a place by the swell, which pushed whole slices past far from the
+middle; the swell's part is bounded.  *SeparationLab*'s grain screen compared the photo with a sum of two noises that seldom
+comes near 0 or 1, so light parts closed to an empty grey sheet; the sum is evened out.
+
+## 23.12.2026 (113): how visibly the picture follows the music -- measured, apart for beats and for drones
+
+The question: does a viewer see different features of the music in the picture, and is that so for beat music as well as for
+ambient and drones?  Eight real tracks (four with beats, a sequencer piece, three drones) were exported with the genre
+preset that fits, sixteen films, and taken apart into 47 showings of a scene without a fade.
+
+**Method.**  22 properties of the picture (light, highlights, contrast, colour, detail, speed, zoom, turn, the light of nine
+fields ...) against the analyser's features, at the lag a reaction may have (0.3 s for a hit, 2.5 s for a slow feature).
+A hit is held against the same picture with the drums of another track.  For slow features that null is too weak: two slow
+curves correlate at 0.8 by chance within half a minute.  They are held against 200 surrogates each, curves with the feature's
+own spectrum and random phases; a feature counts as seen where it beats 95 % of them.
+
+| | windows | seen |
+|---|---|---|
+| beats: kick, snare, hat | 17 | 100 %, 94 %, 88 %; at least two of them told apart in 14 of 17, all three in 8 |
+| beats: the light's answer to the strongest ninth of the picture | 17 | 3 % or more in 47 % of the scenes |
+| beats: a new section brings another scene within 0.1 s | 10 sections | 6 |
+| drones: harmony, timbre (spread) | 18 | 53 %, 44 % |
+| drones: level, key | 18 | 28 % each |
+| drones: roughness, stereo balance | 18 | no more than by chance |
+| sequencer piece: its notes | 12 | 83 to 92 %, but under 1 % of light |
+
+The verdict: beats good, drones satisfactory.  A first verdict on the drones after 12 windows was a grade worse than after 30.
+
+**The largest fault lies in the scheduler, not in the scenes**: in calm music the fades have a floor and no ceiling
+(`cfg_t = min(...) / timingScale`, `timingScale` down to 0.1).  `--schedule` over three hours of a drone in SpaceAmbient:
+two scenes lie over each other for 68 % of the time, the median fade lasts 136 s, the longest 382 s (Ambient 39 %,
+Downtempo 30 %, Club 5 %).  What a scene does with the music is lost under the other one.  Changed in
+(114).
+
+## 24.12.2026 (114): the picture follows the music more visibly -- shorter fades in calm music, drones in their own range, and a light for the music
+
+What (113) measured, changed.  Four parts; each can be switched off for a comparison of the same show
+(`KALEIDO_OWN_RANGE=0`, `KALEIDO_MUSIC_LIGHT=0`).
+
+**1. Fades with a ceiling** (`SceneScheduler::fadeCeiling()`).  A natural scene or overlay fade over calm music lasts 10 to
+20 s, however slow the timing scale; what it gives up goes to the solo (up to 90 s more before a calm section may end it).
+Over a drone (`DroneTiming`, timing scale below 0.45) no preset cuts hard at a section any more, Allround and Club included.
+The photo's own fade is no longer stretched by calm music either.  Plans over 1.5 h of real music, before (3 h) and now:
+
+| preset, music | two scenes over each other | median fade | median solo | changes an hour |
+|---|---|---|---|---|
+| SpaceAmbient, a dark drone | 66 % -> 11 % | 137 s -> 13 s | 43 s -> 104 s | 17 -> 29 |
+| Ambient, a heavy drone | 38 % -> 12 % | 45 s -> 12 s | 78 s -> 92 s | 25 -> 33 |
+| Ambient, a chant | 57 % -> 10 % | 77 s -> 13 s | 60 s -> 105 s | 20 -> 28 |
+| Downtempo, a sequencer piece | 30 % -> 17 % | 8 s -> 6 s | 24 s -> 31 s | 61 -> 67 |
+| Cinematic, a heavy drone | 39 % -> 14 % | 45 s -> 14 s | 75 s -> 80 s | 28 -> 37 |
+
+**2. A drone in its own range** (`AudioConditioner::OwnRange`).  A drone moves its loudness, timbre and mood through a tenth
+to a third of what a dance track does, and the swell -- a difference of two averages, clipped below 0 -- stood at 0 for more
+than half of all three.  `AudioFeatures::calm` (the ambient factor between 0.35 and 0.75, eased over five seconds) blends in:
+
+- *swell*: the loudness (1 s) between mean - 1.7 and mean + 1.7 standard deviations of the last forty seconds; it answers
+  both ways, at most 0.35 a second.  Median 0.00 -> 0.35 to 0.39.
+- *level, spread, centroid, valence, roughness*: the deviation from the piece's own mean widened (2 to 3 times at most, a
+  side without room only as far as it goes).  The mean stays, so a scene looks as it was built.
+- Mean and spread, not the largest and the smallest value: the first version kept those, and a sine of twenty seconds stuck
+  to both ends, because the bounds had crept in between two crests.
+
+**3. What the drums light, in calm music** follows the harmony (`audioKick`), the notes that begin (`audioSnare`,
+`audioOnset`) and the changes of the timbre (`audioHat`): each against its own strongest of the last minute or so, up in half
+a second, down in one to two.  Some 1,500 scenes light something with `audioKick`; over a drone that was dark but for false
+kicks on a swelling bass.  Nine to twelve chord pulses a minute on the three drones, one per change on the made-up one of
+the self test.  `audioHarmAdvance` counts a drone's changes at a third (about 5 a minute, a dance track 0 to 3).
+
+**4. The music's light** (`Source/MusicLight.h`, `Engine/Present.frag`): light on the finished picture, no motion, no colour,
+so the labs that show the photo's own colours stay what they are.
+
+- *Drums at their own places*: the kick from below, the snare on the rim, the hi-hat on the fine bright grain -- and only
+  what the scene does not do itself.  A meter per drum regresses the picture's log brightness on the drum's envelope (the
+  picture guard's sample, twelve frames old, held against the envelopes of twelve frames ago), takes off its own standard
+  error, and fills up to 11, 9 and 8 % for a full hit.  A scene that answers in full gets nothing.  None of it under the
+  strict light protection.
+- *Calm music*: the light leans to the side the sound comes from (up to 14 % at the edge) and up or down with the timbre;
+  a chord change sends one wide soft ring of light across the picture in seven seconds, from the side of the panorama.
+- *The tune* lifts the light with its high notes and lowers it with its low ones.
+- *Each part of the piece* has its own light -- the rim, a floor or a ceiling, the contrast -- which comes over some five
+  seconds; a part that returns (`sectionKnown`) brings its own back.
+
+`musicLight` on a preset's `<configuration>` and in the ini (0 to 2, both 1 by default) scale it; the review bench and frozen
+comparison runs have none.  `KALEIDO_MUSIC_LOG=1` prints with every sample what the scene answers itself and what is added.
+
+**Three faults the comparison brought up.**
+
+- *A painted circle.*  The voices' roles (`voiceRoles()`, VOICE_LIB in gen.py, in 80 scenes and the labs' last passes) light
+  a ring with `audioSnare`: 0.035 of the height wide, up to 55 % brighter.  With a drum that is a blink.  In calm music the
+  same uniform now follows the notes that begin and stands for seconds, and the ring lay on the picture like a drawn line.
+  It is three times as wide and about half as strong now: light on a zone.
+- *An empty 3D lab.*  ChainLab3D showed nothing but haze for eighty seconds.  Six of its fold cores turned with the clock all
+  the way round, and for 40 to 70 % of a turn the folds throw every body out of its cell.  The table of poor worlds
+  (`Engine/chain3d_worlds.tsv`) had passed them: it was measured at one angle, a good one.  `coreTurn()` swings about the
+  middle of the arc in which the cells are full, at the pace the turn had, and `Tools/chain3d_world_probe.py` measures each
+  of the 3D lab's twelve camera positions at another turn.  Measured over a whole turn, worlds of these six cores were haze at
+  35 to 61 % of the angles (at the worst angle 47 to 77 % of them), now at 14 to 27 % (20 to 40 %), and hardly depending on the
+  angle: those the table knows and the lab avoids.
+- *A lab that shows one even tone.*  A mirror chain can shrink its photo to the mean colour (ChainLab2D stood plain green for
+  seven seconds).  `RenderPipeline::updateEmptyLab()` looks at the guard's sample, 15 x 8 texels every sixth frame:
+  `PictureGuard::structure()` is the mean step of the colour channels' logarithms from texel to texel, and below 0.045 for
+  four seconds the lab goes on (`EffectShader::leaveWorld()`): a lab in acts to its next act, the 3D labs drop the fold core
+  and then the special space.  It says so in the log (`EMPTY ...`), and `there=` in the MUSICLIGHT line is the value.  Not on the
+  review bench, not in frozen runs, not during a fade.
+
+**Without and with.**  Eight shows of three minutes (four with a beat, three drones, one sequencer piece), the same seed and
+exporter, once with both switches off and once as it is now; the fades are the new ones in both.  In six of the eight the
+scenes, acts and fades were the same line for line (one of the six had another overlay: which one comes depends on what is
+compiled by then).  Few scenes, so the shares are coarse.  A light counts as clear from 3 % in the strongest ninth of the
+picture.
+
+| what | without | with |
+|---|---|---|
+| kick clear, share of 9 scenes with a beat | 22 % | 67 % |
+| snare clear | 67 % | 100 % |
+| hi-hat clear | 38 % | 50 % |
+| a chord change, the whole light within 2 s: heavy drone, dark drone, chant, sequencer | 0.6, 3.3, -0.2, 1.9 % | 7.6, 6.3, 4.1, 3.8 % |
+| the same at as many random moments | 0.9 to 1.8 % | 1.0 to 2.1 % |
+| the panorama shows, scenes of the three drones | 0 of 3 | 3 of 3 |
+
+Still weak: the hi-hat, a single note over a drone (2.5 to 4.5 %, hardly above chance on the chant), a drone's timbre and
+roughness.  The first version's ring (12 %) and leans (10 %) were as weak, so they went up to 18 and 14 %; the ring takes a
+sixth of its seven seconds to come up instead of an eighth, which keeps its largest step a frame below 0.4 %.
+
+**A flash of the kaleidoscope overlay**, found in the same films and as old as the overlay: FxKaleidoscope repeats a wedge of
+a few degrees all the way round, so a small bright form crossing it lit the whole frame (0.31 -> 0.11 of the full light in
+four frames), and a dark corner in it left the screen black.  A wider wedge hardly helped (computed on the same seconds).
+It keeps the scene's light now (`sceneLight()`: 24 places of the picture, folded and not, in a coarse mip; a factor of 0.5 to 2):
+the worst step 0.093 -> 0.037, twenty back-and-forth frames -> five.
+On film (75 s of ChainLab2D under it, old and new, the same seeds) the look is the same and the light swings less (standard
+deviation 0.080 -> 0.060); no flash fell into those seconds in either, so the numbers above are computed, not filmed.

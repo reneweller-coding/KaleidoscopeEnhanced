@@ -761,6 +761,27 @@ each preset's value) and `KALEIDO_DRUM_LIGHT=<factor>` for one run. The raw
 envelopes -- what triggers a scene change or a simulation -- are not touched;
 only what the picture's light follows.
 
+### The music's light
+
+On top of what each scene does with the music, the finished picture gets a light of
+its own: the kick from below, the snare on the rim, the hi-hat on the fine bright
+grain -- measured while the scene runs, and only as much as the scene does not show
+itself. In calm music there are no drums to show: there the light leans to the side
+the sound comes from and up or down with the timbre, and a change of harmony sends a
+soft ring of light across the picture. A tune lifts the light with its high notes, and
+each part of a piece has its own light, which returns when the part does. It is light
+only: nothing moves and no colour changes.
+
+`musicLight=<0..2>` in `kaleidoscope_settings.ini` scales it for all presets (default 1,
+0 switches it off), an attribute `musicLight` on a preset's `<configuration>` for one
+preset, `KALEIDO_MUSIC_LIGHT=<factor>` for one run. The strict light protection takes
+the drums' part away.
+
+Drones are heard in their own range: a piece that only moves between "quiet" and "a
+little less quiet" uses the whole range of `audioSwell`, and `audioKick`, `audioSnare`
+and `audioHat` follow the harmony, the notes that begin and the changes of the timbre
+there. Details: docs/engine-internals.md, section (114).
+
 For shader authors there are three slow signals beside `audioSwell`:
 `audioBassSlow`, `audioMidSlow` and `audioHighSlow` (in formulas `bassSlow`,
 `midSlow`, `highSlow`) -- the bands over about a second, never faster than

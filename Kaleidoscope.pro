@@ -115,6 +115,7 @@ HEADERS += \
     Source/PhotoParts.h \
     Source/FrameParts.h \
     Source/Platform.h \
+    Source/MusicLight.h \
     Source/PictureGuard.h \
     Source/ContinuityWatch.h \
     Source/Modulation.h \

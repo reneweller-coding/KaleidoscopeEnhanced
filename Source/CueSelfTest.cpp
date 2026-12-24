@@ -1004,7 +1004,8 @@ void inputChecks()
             for ( int i = 0; i < 6; ++i )
             {
                 peak = std::max( peak, va[i] );
-                off = std::max( off, std::fabs( vb[i] - 0.5f * va[i] ) );
+                if ( a.calm == 0.f ) // (the calm pulses have their own factor)
+                    off = std::max( off, std::fabs( vb[i] - 0.5f * va[i] ) );
             }
             raw_off = std::max( raw_off, std::fabs( a.onsetKick - b.onsetKick ) + std::fabs( a.beatDecay - b.beatDecay )
                                              + std::fabs( a.onsetStrength - b.onsetStrength ) );
@@ -2679,6 +2680,189 @@ void modulationChecks()
     }
 }
 
+/**  Calm music in its own range (AudioConditioner) and the music's light (MusicLight.h), docs/engine-internals.md
+ * (114): a made-up drone and a made-up beat, and pictures that answer the drums, answer nothing, or move by themselves.
+ **/
+void musicLightChecks()
+{
+    printf( "\ncalm music and the music's light (AudioConditioner, MusicLight.h)\n" );
+    const float dt = 1.f / 60.f;
+    // A drone that swells between 0.40 and 0.48 every 20 s, a chord change every 12 s that a dance track would not
+    // call one, no drums; and the same signals called a beat.
+    struct Seen
+    {
+        float lo = 1.f, hi = 0.f, low_share = 0.f, step = 0.f, kick = 0.f, spread_lo = 1.f, spread_hi = 0.f;
+        int   chords = 0;
+    };
+    const auto hear = [&]( float ambient )
+    {
+        Seen                      s;
+        AudioConditioner          cond;
+        AudioConditioner::Context ctx;
+        AudioFeatures             in;
+        in.musicPresence = 1.f;
+        in.ambientFactor = ambient;
+        float prev = 0.f, prev_kick = 0.f;
+        int   n = 0;
+        bool  up = false;
+        for ( int i = 0; i < 60 * 150; ++i )
+        {
+            const float t = i * dt;
+            ctx.globalTime = t;
+            in.overallLevel = 0.44f + 0.04f * std::sin( 6.2831853f * t / 20.f );
+            in.spectralSpread = 0.12f + 0.03f * std::sin( 6.2831853f * t / 27.f );
+            const float c = std::fmod( t, 12.f );
+            in.harmonicChange = 0.04f + ( c < 0.6f ? 0.22f * std::sin( 3.14159265f * c / 0.6f ) : 0.f );
+            const AudioFeatures f = cond.update( in, dt, ctx );
+            if ( t > 60.f )
+            {
+                s.lo = std::min( s.lo, f.swell );
+                s.hi = std::max( s.hi, f.swell );
+                s.low_share += f.swell < 0.02f ? 1.f : 0.f;
+                s.spread_lo = std::min( s.spread_lo, f.spectralSpread );
+                s.spread_hi = std::max( s.spread_hi, f.spectralSpread );
+                s.step = std::max( { s.step, std::fabs( f.swell - prev ), std::fabs( f.kickVis - prev_kick ) } );
+                s.kick = std::max( s.kick, f.kickVis );
+                if ( f.kickVis > 0.4f && !up )
+                    ++s.chords;
+                up = f.kickVis > 0.4f || ( up && f.kickVis > 0.2f );
+                ++n;
+            }
+            prev = f.swell;
+            prev_kick = f.kickVis;
+        }
+        s.low_share /= static_cast<float>( n );
+        return s;
+    };
+    const Seen drone = hear( 1.f ), beat = hear( 0.f );
+    check( drone.lo < 0.1f && drone.hi > 0.9f && drone.low_share < 0.3f,
+           "a drone's swell uses its own range: a rise and fall of 0.08 in the loudness spans 0 to 1",
+           "from " + std::to_string( drone.lo ) + " to " + std::to_string( drone.hi ) );
+    check( drone.spread_hi - drone.spread_lo > 1.5f * ( beat.spread_hi - beat.spread_lo )
+               && beat.spread_hi - beat.spread_lo < 0.065f,
+           "its timbre is widened, a beat's is not",
+           std::to_string( drone.spread_hi - drone.spread_lo ) + " against "
+               + std::to_string( beat.spread_hi - beat.spread_lo ) );
+    check( drone.chords >= 7 && drone.chords <= 8 && beat.kick == 0.f,
+           "a drone's chord changes light what the kick lights, one pulse each; without a drone none",
+           std::to_string( drone.chords ) + " in 90 s" );
+    check( drone.step < 2.f * dt, "and all of it rises over half a second, never in a frame",
+           "largest step " + std::to_string( drone.step ) );
+
+    // The light: 120 BPM, kick and snare in turn; the picture's sample comes back 12 frames late, as in the app.
+    struct Lit
+    {
+        float kick = 0.f, snare = 0.f, step = 0.f, most = 0.f;
+    };
+    const auto light = [&]( const std::function<float( const AudioFeatures &, float )> &picture, bool strict )
+    {
+        Lit                l;
+        MusicLight         m;
+        AudioFeatures      f;
+        std::vector<float> lum;
+        MusicLight::Out    was;
+        for ( int i = 0; i < 60 * 60; ++i )
+        {
+            const float t = i * dt, b = std::fmod( t, 1.f );
+            f.kickVis = b < 0.5f ? 0.8f * std::exp( -b / 0.12f ) * std::min( b / 0.08f, 1.f ) : 0.f;
+            f.snareVis = b >= 0.5f ? 0.8f * std::exp( -( b - 0.5f ) / 0.12f ) * std::min( ( b - 0.5f ) / 0.08f, 1.f )
+                                   : 0.f;
+            m.step( f, dt, 1.f, strict );
+            lum.push_back( picture( f, t ) );
+            if ( i % 6 == 0 && i >= MusicLight::Lag )
+            {
+                const float v = lum[static_cast<size_t>( i - MusicLight::Lag )], rgb[3] = { v, v, v };
+                m.sample( rgb, 1, 6.f * dt, true );
+            }
+            l.step = std::max(
+                { l.step, std::fabs( m.out().kick - was.kick ), std::fabs( m.out().snare - was.snare ) } );
+            l.most = std::max( { l.most, m.out().kick, m.out().snare } );
+            was = m.out();
+        }
+        l.kick = m.share( 0 );
+        l.snare = m.share( 1 );
+        return l;
+    };
+    const Lit deaf = light( []( const AudioFeatures &, float )
+    { return 0.3f; }, false );
+    const Lit full = light( []( const AudioFeatures &f, float )
+    { return 0.3f * std::exp( 0.14f * f.kickVis ); }, false );
+    const Lit busy = light(
+        []( const AudioFeatures &, float t )
+    { return 0.3f * std::exp( 0.06f * std::sin( 3.1f * t ) * std::sin( 0.7f * t ) ); },
+        false );
+    const Lit strict = light( []( const AudioFeatures &, float )
+    { return 0.3f; }, true );
+    check( deaf.kick > 0.95f && deaf.snare > 0.95f, "a scene that shows no drum gets the whole light",
+           std::to_string( deaf.kick ) + " / " + std::to_string( deaf.snare ) );
+    check( full.kick < 0.05f && full.snare > 0.8f, "one that answers the kick gets none for it, but the snare's",
+           std::to_string( full.kick ) + " / " + std::to_string( full.snare ) );
+    check( busy.kick > 0.6f && busy.snare > 0.6f,
+           "one that changes its brightness by itself is not taken for an answer",
+           std::to_string( busy.kick ) + " / " + std::to_string( busy.snare ) );
+    check( strict.most == 0.f && deaf.most > 0.03f && deaf.most < 0.12f && deaf.step < 0.03f,
+           "the light stays small and rises over several frames; none on the drums under the strict light protection",
+           "at most " + std::to_string( deaf.most ) + ", largest step " + std::to_string( deaf.step ) );
+    // The parts of a piece: a new one has another light than the one before, the known one its own again, over seconds.
+    {
+        MusicLight    m;
+        AudioFeatures f;
+        const int     id[5] = { 0, 1, 2, 0, 1 };
+        float         seen[5][3] = {}, step = 0.f, was[3] = {};
+        for ( int p = 0; p < 5; ++p )
+        {
+            f.sectionCount = p + 1;
+            f.sectionId = id[p];
+            f.sectionKnown = p >= 3;
+            for ( int i = 0; i < 60 * 25; ++i )
+            {
+                m.step( f, dt, 1.f );
+                for ( int k = 0; k < 3; ++k )
+                {
+                    step = std::max( step, std::fabs( m.out().part[k] - was[k] ) );
+                    was[k] = m.out().part[k];
+                }
+            }
+            std::copy( was, was + 3, seen[p] );
+        }
+        const auto apart = [&]( int a, int b )
+        {
+            return std::fabs( seen[a][0] - seen[b][0] ) + std::fabs( seen[a][1] - seen[b][1] )
+                   + std::fabs( seen[a][2] - seen[b][2] );
+        };
+        check( apart( 0, 1 ) > 0.05f && apart( 1, 2 ) > 0.05f && apart( 2, 3 ) > 0.05f && apart( 0, 3 ) < 1e-3f
+                   && apart( 1, 4 ) < 1e-3f && step < 0.002f,
+               "each part of a piece has its own light, a returning part the light it had, and it comes over seconds",
+               "largest step " + std::to_string( step ) );
+    }
+    // Calm music: a chord sends one ring, which comes from nothing and goes to nothing; the light leans to the sound.
+    {
+        MusicLight    m;
+        AudioFeatures f;
+        f.calm = 1.f;
+        f.stereoBalance = 0.3f;
+        float most = 0.f, step = 0.f, prev = 0.f, lean = 0.f;
+        int   rings = 0;
+        for ( int i = 0; i < 60 * 40; ++i )
+        {
+            const float t = i * dt, c = std::fmod( t, 10.f );
+            f.chordPulse = std::min( c / 0.5f, 1.f ) * std::exp( -c / 2.f );
+            m.step( f, dt, 1.f );
+            const float now = std::max( m.out().wave[0][3], m.out().wave[1][3] );
+            if ( now > 0.f && prev == 0.f )
+                ++rings;
+            most = std::max( most, now );
+            step = std::max( step, std::fabs( now - prev ) );
+            prev = now;
+            lean = m.out().leanX;
+        }
+        check( rings == 4 && most > 0.09f && step < 0.004f && lean > 0.05f && m.out().kick == 0.f,
+               "a chord change sends one soft ring of light, and the light leans to where the sound comes from",
+               std::to_string( rings ) + " rings, at most " + std::to_string( most ) + ", step "
+                   + std::to_string( step ) + ", lean " + std::to_string( lean ) );
+    }
+}
+
 /**  The picture guard (PictureGuard.h, docs/PLAN_2026-11-26.md W1): a black and a frozen scene with made-up samples,
  * against the scenes that must never trigger it -- and the scheduler's early change on the phrase.
  **/
@@ -2699,6 +2883,32 @@ void guardChecks()
                && !RenderPipeline::hdrBuffersFor( "0", true ) && RenderPipeline::hdrBuffersFor( "1", false )
                && !RenderPipeline::hdrBuffersFor( "yes", false ),
            "16-bit intermediates on by default; KALEIDO_HDR_BUFFERS=0|1 decides first" );
+    // A lab that shows nothing goes on (RenderPipeline::updateEmptyLab(), 24.12.2026): haze with a soft gradient,
+    // bright or dark, is empty; dark forms on black and colours of one brightness side by side are not.
+    {
+        auto there = []( auto &&texel )
+        {
+            std::vector<float> v;
+            for ( int y = 0; y < 8; ++y )
+                for ( int x = 0; x < 15; ++x )
+                    for ( int c = 0; c < 3; ++c )
+                        v.push_back( texel( x, y, c ) );
+            return PictureGuard::structure( v.data(), 15, 8 );
+        };
+        const float haze = there( []( int x, int y, int c )
+        { return 0.5f + 0.004f * x + 0.006f * y + 0.02f * c; } );
+        const float dark = there( []( int x, int y, int )
+        { return 0.05f + 0.0005f * x + 0.0005f * y; } );
+        const float dim = there( []( int x, int y, int )
+        { return ( x / 3 + y / 2 ) % 2 ? 0.05f : 0.005f; } );
+        const float hues = there( []( int x, int, int c )
+        { return ( x / 4 ) % 3 == c ? 0.4f : 0.1f; } );
+        check( haze < RenderPipeline::EmptyStructure && dark < RenderPipeline::EmptyStructure
+                   && dim > 2.f * RenderPipeline::EmptyStructure && hues > 2.f * RenderPipeline::EmptyStructure,
+               "an empty lab: bright and dark haze count as nothing, dim forms and plain colours do not",
+               std::to_string( haze ) + ", " + std::to_string( dark ) + "; " + std::to_string( dim ) + ", "
+                   + std::to_string( hues ) );
+    }
     // The continuity watch (ContinuityWatch.h, 03.12.2026): the bench's rules on made-up pictures of 30 x 17 texels,
     // thirty a second.  A pattern that drifts evenly is nothing; a leap of it is one jump, three frames of one colour
     // are three flat frames, one frame half as bright again is one flicker frame; nothing is judged across a gap.
@@ -3427,6 +3637,7 @@ int runCueSelfTest()
     stayChecks();
     delayChecks();
     guardChecks();
+    musicLightChecks();
     modulationChecks();
     depthChecks();
 

@@ -124,6 +124,7 @@ bool RenderPipeline::M_PictureGuard = DefaultPictureGuard;
 // The continuity watch (ContinuityWatch.h) counts in every ordinary run; the drums' light is the presets'.
 bool  RenderPipeline::M_ContinuityWatch = true;
 float RenderPipeline::M_DrumLight = 1.f;
+float RenderPipeline::M_MusicLight = 1.f;
 
 bool RenderPipeline::hdrBuffers()
 {
@@ -293,6 +294,11 @@ void RenderPipeline::loadSettings()
     M_DrumLight = clampParam( s.value( "drumLight", 1.0 ).toFloat(), 0.f, 2.f );
     if ( qEnvironmentVariableIsSet( "KALEIDO_DRUM_LIGHT" ) )
         M_DrumLight = clampParam( qEnvironmentVariable( "KALEIDO_DRUM_LIGHT" ).toFloat(), 0.f, 2.f );
+    // The music's light on the finished picture (MusicLight.h, docs/engine-internals.md (114)): times each preset's.
+    // KALEIDO_MUSIC_LIGHT=<factor> for one run.
+    M_MusicLight = clampParam( s.value( "musicLight", 1.0 ).toFloat(), 0.f, 2.f );
+    if ( qEnvironmentVariableIsSet( "KALEIDO_MUSIC_LIGHT" ) )
+        M_MusicLight = clampParam( qEnvironmentVariable( "KALEIDO_MUSIC_LIGHT" ).toFloat(), 0.f, 2.f );
     // The modulation (Modulation.h, docs/engine-internals.md (74)): on unless the ini or KALEIDO_MOD=0 says off;
     // KALEIDO_MOD=<amount> scales it for a test run.  Never in a frozen comparison run (a picture against a picture).
     EffectShader::M_ModOn = s.value( "modulation", true ).toBool();
@@ -475,6 +481,7 @@ QList<QPair<QString, QVariant>> RenderPipeline::lookSettings()
         { "pictureGuard", M_PictureGuard },
         { "continuityWatch", M_ContinuityWatch },
         { "drumLight", M_DrumLight },
+        { "musicLight", M_MusicLight },
         { "hdrBuffers", M_HdrBuffers },
         { "modulation", EffectShader::M_ModOn },
         { "modAmount", EffectShader::M_ModUser },
@@ -2982,7 +2989,9 @@ void RenderPipeline::updateImageState( float timeSinceLastFrameSec )
                                                            % ( m_timeTextureInterpolationMax
                                                                - m_timeTextureInterpolationMin ) )
                                                  : m_timeTextureInterpolationMin )
-                                         / m_timingScale; // min==max would be % 0
+                                         / std::max( m_timingScale, 1.f ); // min==max would be % 0
+            // (the scale only shortens it, 24.12.2026: over a drone two photos lay over each other for up to eight
+            // minutes; calm music lengthens the photo's solo above instead, SceneScheduler::fadeCeiling())
         }
     }
 
@@ -3037,7 +3046,8 @@ void RenderPipeline::updateGuard( const AudioFeatures &audio, const AudioFeature
 {
     m_guardWall += dtWall;
     const int mode = guardMode();
-    m_present.setGuardWanted( mode != 0 );
+    // (the music's light and the look for empty labs measure on the same sample)
+    m_present.setGuardWanted( mode != 0 || musicLight() > 0.f || !m_scheduler.reviewMode() );
     if ( mode == 0 || m_effectTextures.empty() )
         return;
     const bool fading = m_scheduler.texState() != 0;
@@ -3084,6 +3094,66 @@ void RenderPipeline::updateGuard( const AudioFeatures &audio, const AudioFeature
     }
     if ( a != PictureGuard::ActionE::NONE )
         noteGuard( a, mode == 1 );
+}
+
+float RenderPipeline::musicLight() const
+{
+    if ( m_scheduler.reviewMode() || freezeTime() >= 0.f )
+        return 0.f;
+    return m_musicLightPreset * M_MusicLight;
+}
+
+void RenderPipeline::updateEmptyLab( float dtWall )
+{
+    m_emptyDt += dtWall;
+    int          w = 0, h = 0;
+    const float *rgb = m_present.guardSample( w, h );
+    if ( !rgb || m_present.guardSeq() == m_emptySeq || m_effectTextures.empty() )
+        return;
+    m_emptySeq = m_present.guardSeq();
+    const float dt = m_emptyDt;
+    m_emptyDt = 0.f;
+    m_structure = PictureGuard::structure( rgb, w, h );
+    const bool judged = m_scheduler.texState() == 0 && !m_scheduler.reviewMode() && !m_scheduler.rateWalk() && !M_Freeze
+                        && !M_Blackout && !M_RestDim && freezeTime() < 0.f && m_liveTex == 0;
+    m_emptyFor = judged && m_structure < EmptyStructure ? m_emptyFor + dt : 0.f;
+    EffectShader *lab = m_effectTextures[m_scheduler.actTexture()];
+    if ( m_emptyFor > EmptySecs && lab->leaveWorld() )
+    {
+        fprintf( stderr, "EMPTY %s: %.3f in the picture for %.1f s, the lab goes on at %.1f s\n", lab->fragmentName(),
+                 m_structure, m_emptyFor, m_guardWall );
+        m_emptyFor = 0.f;
+    }
+}
+
+void RenderPipeline::updateMusicLight( float dtWall )
+{
+    const bool fading = m_scheduler.texState() != 0;
+    if ( fading != m_musicFading )
+        m_musicLight.sceneChanged();
+    m_musicFading = fading;
+    m_musicDt += dtWall;
+    int          w = 0, h = 0;
+    const float *rgb = m_present.guardSample( w, h );
+    if ( !rgb || m_present.guardSeq() == m_musicSeq )
+        return;
+    m_musicSeq = m_present.guardSeq();
+    m_musicLight.sample( rgb, w * h, m_musicDt, !fading );
+    m_musicDt = 0.f;
+    // KALEIDO_MUSIC_LOG=1: with every sample what each scene does with the drums itself and what is added.
+    static const bool Log = qEnvironmentVariableIsSet( "KALEIDO_MUSIC_LOG" );
+    if ( Log && !m_effectTextures.empty() )
+    {
+        const MusicLight::Out &o = m_musicLight.out();
+        fprintf(
+            stderr,
+            "MUSICLIGHT at=%.2f own=%.3f/%.3f/%.3f share=%.2f/%.2f/%.2f hit=%.3f/%.3f/%.3f lean=%.3f/%.3f"
+            " wave=%.3f/%.3f part=%.3f/%.3f/%.3f there=%.3f %s\n",
+            m_guardWall, m_musicLight.ownAnswer( 0 ), m_musicLight.ownAnswer( 1 ), m_musicLight.ownAnswer( 2 ),
+            m_musicLight.share( 0 ), m_musicLight.share( 1 ), m_musicLight.share( 2 ), o.kick, o.snare, o.hat, o.leanX,
+            o.leanY, o.wave[0][3], o.wave[1][3], o.part[0], o.part[1], o.part[2], m_structure,
+            qPrintable( QString( m_effectTextures[m_scheduler.actTexture()]->fragmentName() ).section( '\\', -1 ) ) );
+    }
 }
 
 void RenderPipeline::updateWatch( const AudioFeatures &audio, float dtWall )
@@ -4296,6 +4366,8 @@ void RenderPipeline::runPresentPass( GLuint presentSource, const AudioFeatures &
         pin.displayW = m_displayW;
         pin.displayH = m_displayH;
         pin.fx = &audioFx;
+        m_musicLight.step( audioFx, dtWall, musicLight(), M_StrictLight );
+        pin.music = &m_musicLight.out();
         pin.dtFrame = timeSinceLastFrameSec;
         // Fast exposure during the fade AND for a short tail after it. The tail
         // exists for a dark scene arriving over a bright one: the MIX stays
@@ -4605,6 +4677,8 @@ void RenderPipeline::paint( const float *rotMatrix, float tx, float ty, float tz
     runPresentPass( present_source, audio, audio_fx, time_since_last_frame_sec, dt_wall );
     glcoreDebugMark( "guard+spout" );
     updateGuard( audio, audio_fx, dt_wall );
+    updateEmptyLab( dt_wall );
+    updateMusicLight( dt_wall );
     updateWatch( audio, dt_wall );
     EffectShader::flushUniformLog( m_guardWall ); // KALEIDO_UNIFORM_LOG: this frame's audio uniforms
 

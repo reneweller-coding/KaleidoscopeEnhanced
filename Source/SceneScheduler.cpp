@@ -20,6 +20,15 @@
 #include "SceneScheduler.h"
 #include "EffectShader.h"
 
+/** Below this timing scale the music is a drone or close to it (Tick::timingScale: 0.1 a pure drone, 0.7 and more a
+ * beat). */
+static constexpr float DroneTiming = 0.45f;
+
+float SceneScheduler::fadeCeiling( float configSecs )
+{
+    return std::clamp( 10.f + 0.3f * ( configSecs - 15.f ), 10.f, 20.f ); // the entries' own fades: 15..50 s
+}
+
 /**  Enable/disable review mode (alphabetical walk, fixed ReviewSoloSecs per scene).
  *
  * The parameter is documented in SceneScheduler.h. Besides flipping the
@@ -931,10 +940,13 @@ void SceneScheduler::tick( const Tick &t )
         // section detector firing every 12 s on ambient music (16.10.2026),
         // Ambient cut its scenes every quarter of a minute.  A person's cut
         // stays a cut.
-        bool       forced = m_forceEffectChange;
-        const bool calm_trigger = forced && !m_forceIsManual && m_sceneFadeMin > 0.f;
+        bool forced = m_forceEffectChange;
+        // The same holds in any preset while the music is a drone (24.12.2026): its timing scale is far below one,
+        // and Allround cut its scenes in 0.8 s over it.
+        const bool calm_music = m_sceneFadeMin > 0.f || t.timingScale < DroneTiming;
+        const bool calm_trigger = forced && !m_forceIsManual && calm_music;
         const bool soft_trigger = forced && !m_forceIsManual && !calm_trigger && m_forceIsSoft;
-        float      min_solo = m_forceIsManual ? 0.6f : ( m_sceneFadeMin > 0.f ? 20.f : 2.0f );
+        float      min_solo = m_forceIsManual ? 0.6f : ( calm_music ? m_calmStay : 2.0f );
         // The picture guard (requestGuardChange()): the solo time ends now, after the 2 s every musical cut grants
         // -- and by then the guard has watched the scene for half a minute.  Not on a bench.
         const bool guard_end = m_guardEnd && !bench && ts > 2.f;
@@ -1124,6 +1136,11 @@ void SceneScheduler::tick( const Tick &t )
                     // ARTICULATION: staccato material gets snappier cross-fades,
                     // legato keeps the full dissolve.
                     cfg_t *= 1.f - 0.35f * t.logAttackTime;
+                    // CEILING: calm music makes the solos longer, not the fades.  Half of the time it takes off goes
+                    // to the coming scene's stay, so that the scenes do not follow each other much faster.
+                    const float ceil_t = fadeCeiling( static_cast<float>( std::min( time_act, time_next ) ) );
+                    m_calmStay = forced_go || bench ? 20.f : 20.f + std::clamp( 0.5f * ( cfg_t - ceil_t ), 0.f, 90.f );
+                    cfg_t = std::min( cfg_t, ceil_t );
                     m_texFadeDur = ( forced_go || bench ) ? 0.8f : cfg_t;
 
                     // FLOORS (never for a manual cut or the review bench).
@@ -1467,7 +1484,8 @@ void SceneScheduler::tickFx( const Tick &t, bool trueStereoHold )
         // key press, and with a beat the natural fade was four beats: Ambient
         // swapped FxPlain for FxWater in 0.8-1.9 s (the scene plan run on the
         // 128-BPM structure track, 22.10.2026).
-        const bool  calm_trigger = forced_c && !m_forceFxIsManual && m_sceneFadeMin > 0.f;
+        const bool  calm_trigger = forced_c && !m_forceFxIsManual
+                                   && ( m_sceneFadeMin > 0.f || t.timingScale < DroneTiming );
         const bool  soft_trigger = forced_c && !m_forceFxIsManual && !calm_trigger && m_forceFxSoft;
         const float min_stay = calm_trigger ? 20.f : 0.6f;
         // The true-stereo hold freezes combine switching: an eye-packed 3D
@@ -1517,6 +1535,7 @@ void SceneScheduler::tickFx( const Tick &t, bool trueStereoHold )
                         cfg_t = fminf( fmaxf( four_beats, 1.2f ), cfg_t );
                     }
                     cfg_t *= 1.f - 0.35f * t.logAttackTime;
+                    cfg_t = std::min( cfg_t, fadeCeiling( static_cast<float>( std::min( time_act, time_next ) ) ) );
                     m_fxFadeDur = forced_go ? 0.8f : cfg_t;
                     // A calm preset's fade floor holds for the overlay too; into a calmer section two to four
                     // bars, as for the scene.

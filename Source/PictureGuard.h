@@ -188,6 +188,39 @@ public:
         return ActionE::NONE;
     }
 
+    /**  How much there is to see in a sample: the mean step of a colour channel's logarithm from a texel to the next.
+     *
+     * @param rgb  The texels, rgb interleaved, 0..1. (in)
+     * @param w    Texels a row. (in)
+     * @param h    Rows. (in)
+     *
+     * @return
+     *   0 for one even tone; a picture with forms has 0.2 to 0.8, an empty one (haze, one tone, grain finer than a
+     *   texel) less than RenderPipeline::EmptyStructure.
+     **/
+    static float structure( const float *rgb, int w, int h )
+    {
+        if ( !rgb || w < 2 || h < 2 )
+            return 0.f;
+        float sum = 0.f;
+        for ( int y = 0; y < h; ++y )
+            for ( int x = 0; x < w; ++x )
+            {
+                float across = 0.f, down = 0.f;
+                for ( int c = 0; c < 3; ++c )
+                {
+                    const float *p = rgb + 3 * ( y * w + x ) + c;
+                    const float  here = std::log( *p + 0.02f );
+                    if ( x + 1 < w )
+                        across = std::fmax( across, std::fabs( std::log( p[3] + 0.02f ) - here ) );
+                    if ( y + 1 < h )
+                        down = std::fmax( down, std::fabs( std::log( p[3 * w] + 0.02f ) - here ) );
+                }
+                sum += across + down;
+            }
+        return sum / static_cast<float>( ( w - 1 ) * h + w * ( h - 1 ) );
+    }
+
     /** A new scene is on screen (or a fade runs): everything starts over. */
     void sceneChanged()
     {

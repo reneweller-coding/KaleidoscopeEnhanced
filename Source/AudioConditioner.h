@@ -29,6 +29,8 @@
 
 #include "AudioFeatures.h"
 
+#include <cmath>
+
 /** @class AudioConditioner
  *
  * Owns every per-frame audio-conditioning state variable (envelopes, slews, integrated phases, the beat PLL, the
@@ -44,6 +46,51 @@
 class AudioConditioner
 {
 public:
+    /** One slow feature's own range in the playing piece.
+     *
+     * A drone moves its loudness, its timbre and its mood through a tenth to a third of what a dance track does, and a
+     * scene built for the full range hardly shows it.  The range is the mean and the spread of about the last
+     * forty seconds: smooth by itself, and a single loud moment does not flatten the minute after it, as the largest
+     * and the smallest value would.
+     **/
+    struct OwnRange
+    {
+        float mean = 0.f;     ///< The average.
+        float variance = 0.f; ///< The mean square of the distance from it.
+        float secs = 0.f;     ///< Seconds heard, 0 before the first value.
+        /**  How far the range reaches to either side of the mean.
+         *
+         * @return
+         *   1.7 standard deviations: a sine stays within it, music leaves it a few per cent of the time.
+         **/
+        float half() const { return 1.7f * std::sqrt( variance ); }
+        /**  One step.
+         *
+         * @param x   The feature now. (in)
+         * @param dt  Seconds since the last step. (in)
+         **/
+        void follow( float x, float dt );
+        /**  The feature with its deviation from the piece's own mean widened.
+         *
+         * @param x     The feature now. (in)
+         * @param span  The range it should use. (in)
+         * @param most  The largest widening. (in)
+         *
+         * @return
+         *   The widened value, within 0..1; a side with no room left is widened as far as it goes, never clipped.
+         **/
+        float widened( float x, float span, float most ) const;
+        /**  Where the feature stands between the bounds.
+         *
+         * @param x      The feature now. (in)
+         * @param least  The narrowest range taken for one: a feature that hardly moves stays near the middle. (in)
+         *
+         * @return
+         *   0 at the lower bound, 1 at the upper one.
+         **/
+        float place( float x, float least ) const;
+    };
+
     /** Per-frame inputs this class needs but does not own the source of.
      *
      * Everything here is read-only from AudioConditioner's point of view --
@@ -373,7 +420,7 @@ private:
     /** Peak-hold envelope of audio.onsetSnare (0..1, exponential release, tau 0.20 s). */
     float m_snareEnv = 0.f, m_snareSmooth = 0.f; ///< Slew-limited (7/s) snare onset; published as onsetSnare * gate.
     /** Peak-hold envelope of audio.onsetHat (0..1, exponential release, tau 0.14 s -- hats snap). */
-    float m_hatEnv = 0.f, m_hatSmooth = 0.f;    ///< Slew-limited (8/s) hat onset; published as onsetHat * gate.
+    float m_hatEnv = 0.f, m_hatSmooth = 0.f; ///< Slew-limited (8/s) hat onset; published as onsetHat * gate.
     float m_drumVis[7] = {}; ///< The drum envelopes and the drop through the shaders' stage (AudioFeatures::kickVis).
     float m_chromaVis[12] = {}; ///< The pitch classes through the shaders' stage (AudioFeatures::chromaVis).
     float m_drumGate = 1.f; ///< Share of the drum onsets (kick, snare, hat) published: 0.35 without a steady rhythm,
@@ -387,13 +434,28 @@ private:
                                   ///< seeded).
     float m_roughSmooth = -1.f;   ///< ~1.5 s average of audio.roughness, published as roughness (-1: not yet seeded).
     float m_valenceSmooth = -1.f; ///< ~1.5 s average of audio.valence, published as valence (-1: not yet seeded).
-    float m_flatSmooth = -1.f;    ///< ~0.4 s average of audio.spectralFlatness, published as spectralFlatness (-1: not
-                                  ///< yet seeded).
+    // ---- calm music: the piece's own range and its slow pulses (24.12.2026) ----
+    float    m_calm = 0.f; ///< 0 a beat .. 1 a drone, at most 0.2 a second; published as calm.
+    OwnRange m_rangeLevel, m_rangeSpread, m_rangeCentroid, m_rangeValence, m_rangeRough; ///< The features' own ranges.
+    OwnRange m_rangeMelody;                                                              ///< The notes of the tune.
+    float    m_melodyLean = 0.f;               ///< melodyLean before the gate, over 0.6 s.
+    float    m_levelSlow = -1.f;               ///< ~1 s average of audio.overallLevel (-1: not yet seeded).
+    float    m_centroidSlow = -1.f;            ///< ~1.8 s average of audio.spectralCentroid (-1: not yet seeded).
+    float    m_timbreFast[2] = { -1.f, -1.f }; ///< Spread and centroid over 0.8 s ...
+    float    m_timbreSlow[2] = { -1.f, -1.f }; ///< ... and over 6 s: their distance is the change of the timbre.
+    float    m_pulsePeak[3] = {};              ///< The strongest harmonic change, note and change of timbre of late.
+    float    m_pulseEnv[3] = {};               ///< Their peak-hold envelopes (release 2, 1 and 1.6 s).
+    float    m_pulseSlew[3] = {};              ///< The envelopes, rising at most 2 a second.
+    float    m_pulseShown[3] = {}; ///< m_pulseSlew with its corners rounded: chordPulse, strikePulse, timbrePulse.
+    float    m_chordNow = 0.f;     ///< The harmonic change now against its own peak, before the envelope.
+    float    m_calmSwell = 0.f;    ///< The calm swell -- the loudness in its own range -- at most 0.35 a second.
+    float    m_flatSmooth = -1.f;  ///< ~0.4 s average of audio.spectralFlatness, published as spectralFlatness (-1: not
+                                   ///< yet seeded).
     float m_bandSlow[3] = { -1.f, -1.f, -1.f }; ///< ~1 s averages of the low, middle and high band (-1: not yet
                                                 ///< seeded).
     float m_bandSlowShown[3] = {};              ///< The same, rising and falling at most 0.6 a second.
     float m_bandSlowRound[3] = {}; ///< m_bandSlowShown with its corners rounded: bassSlow, midSlow, highSlow.
-    float m_chromaSlow[12] = {};                ///< ~1.2 s average of audio.chroma, published as chromaSlow.
+    float m_chromaSlow[12] = {};   ///< ~1.2 s average of audio.chroma, published as chromaSlow.
 
     // ---- colour-chase ----
     float m_chasePhase = 0.f;     ///< 0..1, the lamps' chase phase, gliding after m_chaseTarget.

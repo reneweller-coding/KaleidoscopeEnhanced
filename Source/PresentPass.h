@@ -36,6 +36,7 @@
 
 #include "glcore.h"
 #include "AudioFeatures.h"
+#include "MusicLight.h"
 
 /** @class PresentPass
  *
@@ -419,6 +420,8 @@ public:
         float stereoPhoto = 0.f; ///< Share of the photo's real depth in the stereo's depth (slewed; 0 = the old guess).
         float photoWin[2] = { 0.f, 1.f }; ///< Window depth of the photo's near end (depth 1) and far end (depth 0).
         // rays (27.11.2026): light shafts through the photo's depth, read from sceneDepthTex like the parallax.
+        const MusicLight::Out *music = nullptr; ///< The music's light (MusicLight.h); null = none.
+
         float raysP = 0.f; ///< Strength of the light shafts through a photo's depth (slewed by the caller; 0 = off).
     };
 
@@ -483,40 +486,42 @@ private:
     static const GLenum Attach = GL_COLOR_ATTACHMENT0; ///< Color attachment point used by every FBO in this class.
 
     // ---- Finaler FBO + Present-Programm ----
-    GLuint m_fboFinal = 0;              ///< Final intermediate FBO (targetFbo()).
-    GLuint m_texFinal = 0;              ///< Mipmapped final-frame texture backing m_fboFinal.
-    GLuint m_presentProgId = 0;         ///< Present.frag shader program.
-    GLint  m_presentTexUni = -1;        ///< Uniform location: source frame texture ("tex").
-    GLint  m_presentResUni = -1;        ///< Uniform location: display resolution ("resolution").
-    GLint  m_presentScaleUni = -1;      ///< Uniform location: combined brightness scale ("scale").
-    GLint  m_presentCentroidUni = -1;   ///< Uniform location: audio spectral centroid ("audioCentroid").
-    GLint  m_presentValenceUni = -1;    ///< Uniform location: audio valence ("audioValence").
-    GLint  m_presentArousalUni = -1;    ///< Uniform location: audio arousal ("audioArousal"); canon: arousal drives
-                                        ///< saturation.
-    GLint m_presentLevelUni = -1;       ///< Uniform location: audio overall level ("audioLevel").
-    GLint m_presentFluxUni = -1;        ///< Uniform location: audio spectral flux ("audioFlux").
-    GLint m_presentHueUni = -1;         ///< Uniform location: audio chroma hue ("audioChromaHue").
-    GLint m_presentBeatUni = -1;        ///< Uniform location: beat decay envelope ("audioBeat").
-    GLint m_presentDownbeatUni = -1;    ///< Uniform location: downbeat pulse ("audioDownbeat").
-    GLint m_presentOnsetUni = -1;       ///< Uniform location: onset strength ("audioOnset").
-    GLint m_presentTimeUni = -1;        ///< Uniform location: global shader time ("time").
-    GLint m_presentChaseUni = -1;       ///< Uniform location: chase-light phase ("audioChase").
-    GLint m_presentLampsUni = -1;       ///< Uniform location: lightshow intensity ("lightShow").
-    GLint m_presentStrictUni = -1;      ///< Uniform location: strict light protection ("strictLight").
-    GLint m_presentOldHueUni = -1;      ///< Uniform location: the pre-26.11.2026 RGB hue drift ("oldHue").
-    GLint m_presentSwellUni = -1;       ///< Uniform location: audio swell ("audioSwell").
-    GLint m_presentBarPhaseUni = -1;    ///< Uniform location: bar phase ("audioBarPhase").
-    GLint m_presentBloomTexUni = -1;    ///< Uniform location: bloom texture ("bloomTex").
-    GLint m_presentUseBloomUni = -1;    ///< Uniform location: bloom-enabled flag ("useBloom").
-    GLint m_presentCamZoomUni = -1;     ///< Uniform location: virtual-camera zoom ("camZoom").
-    GLint m_presentCamRotUni = -1;      ///< Uniform location: virtual-camera rotation ("camRot").
-    GLint m_presentCamOffUni = -1;      ///< Uniform location: virtual-camera offset ("camOff").
-    GLint m_presentTitleTexUni = -1;    ///< Uniform location: title image texture ("titleTex").
+    GLuint m_fboFinal = 0;                                ///< Final intermediate FBO (targetFbo()).
+    GLuint m_texFinal = 0;                                ///< Mipmapped final-frame texture backing m_fboFinal.
+    GLuint m_presentProgId = 0;                           ///< Present.frag shader program.
+    GLint  m_presentTexUni = -1;                          ///< Uniform location: source frame texture ("tex").
+    GLint  m_presentResUni = -1;                          ///< Uniform location: display resolution ("resolution").
+    GLint  m_presentScaleUni = -1;                        ///< Uniform location: combined brightness scale ("scale").
+    GLint  m_presentMusicUni[5] = { -1, -1, -1, -1, -1 }; ///< Uniform locations: "musicHit", "musicLean", "musicWaveA",
+                                                          ///< "musicWaveB", "musicPart".
+    GLint m_presentCentroidUni = -1; ///< Uniform location: audio spectral centroid ("audioCentroid").
+    GLint m_presentValenceUni = -1;                       ///< Uniform location: audio valence ("audioValence").
+    GLint m_presentArousalUni = -1; ///< Uniform location: audio arousal ("audioArousal"); canon: arousal drives
+                                    ///< saturation.
+    GLint m_presentLevelUni = -1;                         ///< Uniform location: audio overall level ("audioLevel").
+    GLint m_presentFluxUni = -1;                          ///< Uniform location: audio spectral flux ("audioFlux").
+    GLint m_presentHueUni = -1;                           ///< Uniform location: audio chroma hue ("audioChromaHue").
+    GLint m_presentBeatUni = -1;                          ///< Uniform location: beat decay envelope ("audioBeat").
+    GLint m_presentDownbeatUni = -1;                      ///< Uniform location: downbeat pulse ("audioDownbeat").
+    GLint m_presentOnsetUni = -1;                         ///< Uniform location: onset strength ("audioOnset").
+    GLint m_presentTimeUni = -1;                          ///< Uniform location: global shader time ("time").
+    GLint m_presentChaseUni = -1;                         ///< Uniform location: chase-light phase ("audioChase").
+    GLint m_presentLampsUni = -1;                         ///< Uniform location: lightshow intensity ("lightShow").
+    GLint m_presentStrictUni = -1; ///< Uniform location: strict light protection ("strictLight").
+    GLint m_presentOldHueUni = -1; ///< Uniform location: the pre-26.11.2026 RGB hue drift ("oldHue").
+    GLint m_presentSwellUni = -1;                         ///< Uniform location: audio swell ("audioSwell").
+    GLint m_presentBarPhaseUni = -1;                      ///< Uniform location: bar phase ("audioBarPhase").
+    GLint m_presentBloomTexUni = -1;                      ///< Uniform location: bloom texture ("bloomTex").
+    GLint m_presentUseBloomUni = -1;                      ///< Uniform location: bloom-enabled flag ("useBloom").
+    GLint m_presentCamZoomUni = -1;                       ///< Uniform location: virtual-camera zoom ("camZoom").
+    GLint m_presentCamRotUni = -1;                        ///< Uniform location: virtual-camera rotation ("camRot").
+    GLint m_presentCamOffUni = -1;                        ///< Uniform location: virtual-camera offset ("camOff").
+    GLint m_presentTitleTexUni = -1;                      ///< Uniform location: title image texture ("titleTex").
     GLint m_presentTitlePhaseUni = -1;  ///< Uniform location: title reveal phase 0..1, 2 = off ("titlePhase").
     GLint m_presentTitleAspectUni = -1; ///< Uniform location: title image aspect ratio ("titleAspect").
     GLint m_presentTitleStyleUni = -1;  ///< Uniform location: title reveal style index ("titleStyle").
-    GLint m_presentTitleSeedUni = -1;   ///< Uniform location: title reveal random seed ("titleSeed").
-    GLint m_presentStereoModeUni = -1;  ///< Uniform location: stereo output mode ("stereoMode").
+    GLint m_presentTitleSeedUni = -1;                     ///< Uniform location: title reveal random seed ("titleSeed").
+    GLint m_presentStereoModeUni = -1;                    ///< Uniform location: stereo output mode ("stereoMode").
     GLint m_presentStereoDepthUni = -1; ///< Uniform location: stereo depth/separation ("stereoDepth").
     GLint m_presentStereoSrcUni = -1;   ///< Uniform location: source-already-packed-stereo flag ("stereoSource").
 

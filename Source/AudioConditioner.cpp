@@ -62,6 +62,33 @@ static float clampParam( float v, float lo, float hi )
     return v < lo ? lo : ( v > hi ? hi : v );
 }
 
+void AudioConditioner::OwnRange::follow( float x, float dt )
+{
+    if ( secs <= 0.f )
+        mean = x;
+    secs += dt;
+    // Quicker at the start of a piece, or its first bar would weigh for a minute.
+    const float k = 1.f - expf( -dt / fminf( 40.f, 4.f + secs ) );
+    const float d = x - mean;
+    mean += d * k;
+    variance += ( d * d - variance ) * k;
+}
+
+float AudioConditioner::OwnRange::widened( float x, float span, float most ) const
+{
+    if ( secs <= 0.f ) // no music yet
+        return x;
+    const float reach = fmaxf( half(), 1e-4f );
+    const float gain = clampParam( span / ( 2.f * reach ), 1.f, most );
+    const float room = ( x > mean ? 1.f - mean : mean ) / reach;
+    return clampParam( mean + ( x - mean ) * fminf( gain, fmaxf( room, 1.f ) ), 0.f, 1.f );
+}
+
+float AudioConditioner::OwnRange::place( float x, float least ) const
+{
+    return clampParam( 0.5f + 0.5f * ( x - mean ) / fmaxf( half(), 0.5f * least ), 0.f, 1.f );
+}
+
 const char *AudioConditioner::firstNonFinite( const AudioFeatures &f )
 {
     const struct
@@ -86,6 +113,12 @@ const char *AudioConditioner::firstNonFinite( const AudioFeatures &f )
         { "bassLevel", f.bassLevel },
         { "midLevel", f.midLevel },
         { "highLevel", f.highLevel },
+        { "calm", f.calm },
+        { "chordPulse", f.chordPulse },
+        { "strikePulse", f.strikePulse },
+        { "timbrePulse", f.timbrePulse },
+        { "centroidLean", f.centroidLean },
+        { "melodyLean", f.melodyLean },
     };
     for ( const auto &v : vals )
         if ( !std::isfinite( v.v ) )
@@ -312,6 +345,65 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     float swell = ( m_swellFast - m_swellSlow ) * 4.f;
     swell = ( swell < 0.f ) ? 0.f : ( swell > 1.f ? 1.f : swell );
 
+    // ---- Calm music in its own range, and its slow pulses (24.12.2026, docs/engine-internals.md (114)) ----
+    // Measured on three drones: the swell above stood at 0 more than half the time (a difference of two averages,
+    // clipped below), the timbre used 4 to 18 % of its range, and the only "drums" were false kicks on a swelling
+    // bass.  With a beat (m_calm = 0) nothing here reaches the picture.
+    {
+        const float a = clampParam( ( audio.ambientFactor - 0.35f ) / 0.40f, 0.f, 1.f );
+        // KALEIDO_OWN_RANGE=0: calm music as before, for a comparison of the same show.
+        static const bool OwnRangeOn = !getenv( "KALEIDO_OWN_RANGE" ) || atoi( getenv( "KALEIDO_OWN_RANGE" ) ) != 0;
+        m_calm = slewToward( m_calm, OwnRangeOn ? a * a * ( 3.f - 2.f * a ) : 0.f, 0.2f, dt );
+        const auto average = [dt]( float &s, float x, float secs )
+        {
+            s = s < 0.f ? x : s + ( x - s ) * ( 1.f - expf( -dt / secs ) );
+            return s;
+        };
+        average( m_levelSlow, audio.overallLevel, 1.f );
+        average( m_centroidSlow, audio.spectralCentroid, 1.8f );
+        const float timbre = fabsf( average( m_timbreFast[0], audio.spectralSpread, 0.8f )
+                                    - average( m_timbreSlow[0], audio.spectralSpread, 6.f ) )
+                             + fabsf( average( m_timbreFast[1], audio.spectralCentroid, 0.8f )
+                                      - average( m_timbreSlow[1], audio.spectralCentroid, 6.f ) );
+        // The tune's height, for the light: a high note against the tune's own range, not against the keyboard.
+        const bool tune = audio.melodyNote > 0.f && gate > 0.3f;
+        if ( tune )
+            m_rangeMelody.follow( audio.melodyNote, dt );
+        const float height = tune ? ( 2.f * m_rangeMelody.place( audio.melodyNote, 0.12f ) - 1.f ) * audio.melodyConf
+                                  : 0.f;
+        m_melodyLean += ( height - m_melodyLean ) * ( 1.f - expf( -dt / 0.6f ) );
+        if ( gate > 0.3f ) // a pause is not part of the piece's range
+        {
+            m_rangeLevel.follow( m_levelSlow, dt );
+            m_rangeCentroid.follow( m_centroidSlow, dt );
+        }
+        // Each pulse against its own peak of late: the strongest changes of THIS piece light up, not what a dance
+        // track would call one.  The floors keep a held chord's noise from counting.
+        static constexpr float Least[3] = { 0.20f, 0.03f, 0.02f };
+        static constexpr float Forget[3] = { 45.f, 45.f, 25.f };
+        static constexpr float Release[3] = { 2.f, 1.f, 1.6f };
+        const float            now[3] = { audio.harmonicChange, audio.spectralFlux, timbre };
+        for ( int i = 0; i < 3; ++i )
+        {
+            m_pulsePeak[i] = fmaxf( fmaxf( m_pulsePeak[i] * expf( -dt / Forget[i] ), now[i] ), Least[i] );
+            float v = clampParam( ( now[i] / m_pulsePeak[i] - 0.40f ) / 0.55f, 0.f, 1.f );
+            v = v * v * ( 3.f - 2.f * v );
+            if ( i == 0 )
+                m_chordNow = v;
+            m_pulseEnv[i] = fmaxf( m_pulseEnv[i] * expf( -dt / Release[i] ), v );
+            m_pulseSlew[i] = slewToward( m_pulseSlew[i], m_pulseEnv[i], 2.f, dt );
+            m_pulseShown[i] += ( m_pulseSlew[i] - m_pulseShown[i] ) * ( 1.f - expf( -dt / CornerSecs ) );
+        }
+        const float p = m_rangeLevel.place( m_levelSlow, 0.06f );
+        m_calmSwell = slewToward( m_calmSwell, p * p * ( 3.f - 2.f * p ), 0.35f, dt );
+    }
+    audio_fx.calm = m_calm;
+    audio_fx.chordPulse = m_pulseShown[0] * gate;
+    audio_fx.strikePulse = m_pulseShown[1] * gate;
+    audio_fx.timbrePulse = m_pulseShown[2] * gate;
+    audio_fx.melodyLean = m_melodyLean * gate;
+    audio_fx.centroidLean = ( 2.f * m_rangeCentroid.place( m_centroidSlow, 0.05f ) - 1.f ) * gate;
+
     // SONG-END dramaturgy: a fade-out is the 6 s loudness average sinking
     // well below the 20 s one while music is still (barely) present.  The
     // envelope rises slowly (never fires on a mere break) and releases
@@ -481,6 +573,9 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     {
         float h = ( audio.harmonicChange - 0.3f ) / 0.5f;
         h = h < 0.f ? 0.f : ( h > 1.f ? 1.f : h );
+        // A drone's chord changes stay under that floor (its strongest 0.30): there the change counts against its own
+        // peak (24.12.2026), at a third: a scene's phase goes about 5 on a minute, twice what a dance track's does.
+        h = fmaxf( h, m_calm * 0.3f * m_chordNow );
         m_harmEnv = fmaxf( m_harmEnv * expf( -dt / 1.2f ), h );
         m_harmSmooth = slewToward( m_harmSmooth, m_harmEnv, 2.5f, dt );
         m_harmAdvance += dt * m_harmSmooth * gate / HarmPerChord;
@@ -539,7 +634,10 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     if ( m_spreadSmooth < 0.f )
         m_spreadSmooth = audio.spectralSpread;
     m_spreadSmooth += ( audio.spectralSpread - m_spreadSmooth ) * ( 1.f - expf( -dt / 1.5f ) );
-    audio_fx.spectralSpread = m_spreadSmooth;
+    if ( gate > 0.3f )
+        m_rangeSpread.follow( m_spreadSmooth, dt );
+    audio_fx.spectralSpread = m_spreadSmooth
+                              + m_calm * ( m_rangeSpread.widened( m_spreadSmooth, 0.36f, 3.f ) - m_spreadSmooth );
     // The chroma slowed to ~1.2 s, for shapes that take their form from the harmony: the analyzer's own ~0.5 s
     // follows a chord change within a few frames, and Harmonograph's figure, weighing its intervals by it, turned
     // into the next one in a single frame (jump screening, 02.12.2026).
@@ -606,6 +704,15 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
             m_drumVis[i] += ( raw[i] - m_drumVis[i] ) * k;
             *vis[i] = std::min( m_drumVis[i] * light, 1.f );
         }
+        // Calm music has no drums: what the shaders' light calls kick, snare and hi-hat follows the harmony, the
+        // notes that begin and the changes of the timbre there (24.12.2026) -- some 1,500 scenes light something with
+        // audioKick, and over a drone it was dark but for false kicks.  They rise over half a second: the root of
+        // the drums' factor, so that a calm preset's 0.5 leaves seven tenths of them, and 0 none.
+        const float soft = sqrtf( std::min( light, 1.f ) );
+        audio_fx.kickVis += m_calm * ( soft * audio_fx.chordPulse - audio_fx.kickVis );
+        audio_fx.snareVis += m_calm * ( soft * audio_fx.strikePulse - audio_fx.snareVis );
+        audio_fx.hatVis += m_calm * ( soft * audio_fx.timbrePulse - audio_fx.hatVis );
+        audio_fx.onsetVis += m_calm * ( soft * audio_fx.strikePulse - audio_fx.onsetVis );
         // the pitch classes through a stage of 0.2 s (AudioFeatures::chromaVis)
         const float kc = 1.f - expf( -dt / 0.2f );
         for ( int i = 0; i < 12; ++i )
@@ -619,7 +726,9 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     // frame may follow (V7d) -- hundreds of scenes put a lens, a zoom, a layer's scale on it -- but as fast minus slow
     // average it rose at up to 2.7 a second where the music came in loud, and fine stripes scaled about the middle ran
     // past the frame's edges in a wagon-wheel flicker (VarveYearBands; 03.12.2026).
-    m_swellShown = slewToward( m_swellShown, swell * gate, 0.6f, dt );
+    // In calm music it is the loudness in the piece's own range, slower (m_calmSwell, 24.12.2026): it answers both
+    // ways, where the difference above stood at 0 for more than half of a drone.
+    m_swellShown = slewToward( m_swellShown, ( swell + m_calm * ( m_calmSwell - swell ) ) * gate, 0.6f, dt );
     m_swellRound += ( m_swellShown - m_swellRound ) * ( 1.f - expf( -dt / CornerSecs ) ); // (corners rounded,
                                                                                           // 04.12.2026)
     audio_fx.swell = m_swellRound;
@@ -641,7 +750,9 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
         audio_fx.phrasePos = m_phraseShow;
         audio_fx.phraseSecsLeft = m_phraseSecsLeft;
     }
-    audio_fx.overallLevel = m_audioLevelSmooth * gate;
+    audio_fx.overallLevel = ( m_audioLevelSmooth
+                              + m_calm * ( m_rangeLevel.widened( m_levelSlow, 0.70f, 2.2f ) - m_audioLevelSmooth ) )
+                            * gate;
     audio_fx.spectralFlux = m_audioFluxSmooth * gate;
     audio_fx.stereoWidth = audio.stereoWidth * gate;
     audio_fx.buildUp = audio.buildUp * gate;
@@ -909,7 +1020,11 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     if ( m_valenceSmooth < 0.f )
         m_valenceSmooth = audio.valence;
     m_valenceSmooth += ( audio.valence - m_valenceSmooth ) * ( 1.f - expf( -dt / 1.5f ) );
-    audio_fx.valence = 0.5f + ( m_valenceSmooth - 0.5f ) * gate;
+    if ( gate > 0.3f )
+        m_rangeValence.follow( m_valenceSmooth, dt );
+    const float valence = m_valenceSmooth
+                          + m_calm * ( m_rangeValence.widened( m_valenceSmooth, 0.50f, 2.f ) - m_valenceSmooth );
+    audio_fx.valence = 0.5f + ( valence - 0.5f ) * gate;
     // The arousal is a mood, but 30 % of it is the spectral flux of the last ~0.1 s: a scene that melts a crystal or
     // spreads a swarm with it trembled with every frame (ChargedDustCrystal, the jump screening of 02.12.2026).  The
     // shaders get it over ~1.5 s, like the spread.
@@ -925,7 +1040,10 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
         m_flatSmooth = audio.spectralFlatness;
     m_flatSmooth += ( audio.spectralFlatness - m_flatSmooth ) * ( 1.f - expf( -dt / 0.4f ) );
     audio_fx.spectralFlatness = m_flatSmooth;
-    audio_fx.spectralCentroid = 0.5f + ( audio.spectralCentroid - 0.5f ) * gate;
+    const float centroid = audio.spectralCentroid
+                           + m_calm
+                                 * ( m_rangeCentroid.widened( m_centroidSlow, 0.36f, 3.f ) - audio.spectralCentroid );
+    audio_fx.spectralCentroid = 0.5f + ( centroid - 0.5f ) * gate;
     // Key colour: slew the chroma hue AROUND the colour circle (shortest
     // way, max ~20 deg/s) so key changes glide instead of jumping the
     // global palette from one frame to the next.
@@ -962,7 +1080,11 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     if ( m_roughSmooth < 0.f )
         m_roughSmooth = audio.roughness;
     m_roughSmooth += ( audio.roughness - m_roughSmooth ) * ( 1.f - expf( -dt / 1.5f ) );
-    audio_fx.roughness = m_roughSmooth * gate;
+    if ( gate > 0.3f )
+        m_rangeRough.follow( m_roughSmooth, dt );
+    audio_fx.roughness = ( m_roughSmooth
+                           + m_calm * ( m_rangeRough.widened( m_roughSmooth, 0.60f, 2.f ) - m_roughSmooth ) )
+                         * gate;
     audio_fx.sharpness = audio.sharpness * gate;
     audio_fx.deltaPitch = audio.deltaPitch * gate;
 

@@ -84,6 +84,20 @@ uniform int       stereoMode;     ///< 0 off, 1 side-by-side, 2 top-bottom (both
 uniform float stereoDepth;        ///< disparity strength 0..2 (host, key c/m)
 uniform int   stereoSource;       ///< 1 = source is ALREADY eye-packed (true 3D stereo)
 
+/**  The light of one chord's ring.
+ *
+ * @param p  The pixel, screen heights from the picture's middle. (in)
+ * @param w  The ring: centre, radius, strength (musicWaveA). (in)
+ *
+ * @return
+ *   What it adds to the light's factor: a soft band two thirds of a screen height wide.
+ **/
+float musicWave( vec2 p, vec4 w )
+{
+    float d = ( length( p - w.xy ) - w.z ) / 0.30;
+    return w.w * exp( -d * d );
+}
+
 /** The size of the logical frame one eye sees: the display, but in the full stereo formats one half of it (set at
  *  the top of main()).  Everything that is laid out in the frame's own proportions -- the camera roll, the shock
  *  wave, the vignette, the lamps, the title, the lyrics, the artist inset -- takes its aspect from here; in the half
@@ -113,6 +127,13 @@ uniform float          breath;     ///< build-up "hold your breath": desaturate 
 uniform vec4           sceneGrade; ///< scene grade: x/z the look (0 off, 1 faded, 2 grey, 3 sepia) of the
                                    ///< outgoing / incoming scene, y/w its weight (the cross-fade included)
 uniform float audioDrop;           ///< drop / slam pulse (streak boost, rewind seasoning)
+
+// ---- The music's light (MusicLight.h, docs/engine-internals.md (114)): light only, no colour, no motion ----
+uniform vec3 musicHit;   ///< a beat: the light from below (kick), of the rim (snare), of the fine grain (hi-hat)
+uniform vec2 musicLean;  ///< the light's lean to the right (panorama) and upward (timbre), at the picture's edge
+uniform vec3 musicPart;  ///< the part of the piece: the rim's light, the lean upward, the contrast (all -/+)
+uniform vec4 musicWaveA; ///< a chord's ring: centre (screen heights from the middle), radius, strength
+uniform vec4 musicWaveB; ///< a second ring
 
 // ---- Wave 2 ----
 uniform float     letterbox;     ///< CinemaScope bars 0..1 (the drop tears them open)
@@ -738,6 +759,33 @@ void main()
     // builds visibly brighten and fade-outs breathe back down.
     c *= ( 1.0 + 0.12 * audioLevel + 0.06 * audioFlux + 0.10 * scene_pulse
            + 0.08 * audioSwell );
+
+    // The music's light: each instrument at its own place, as much as the scene does not show itself; in calm music
+    // the panorama, the timbre and the chords.  The weights of kick and snare average 1 over a 16:9 picture.
+    if ( musicHit.x + musicHit.y + musicHit.z + musicWaveA.w + musicWaveB.w + abs( musicLean.x ) + abs( musicLean.y )
+             + abs( musicPart.x ) + abs( musicPart.y ) + abs( musicPart.z )
+         > 0.0005 )
+    {
+        vec2  mp = vec2( ( uv.x - 0.5 ) * ( frameRes.x / frameRes.y ), uv.y - 0.5 );
+        float low = 2.53 * exp( -( 0.9 * mp.x * mp.x + 2.6 * ( mp.y + 0.55 ) * ( mp.y + 0.55 ) ) );
+        float edge = smoothstep( 0.35, 1.05, length( mp * vec2( 0.95, 1.25 ) ) );
+        float rim = 3.07 * edge;
+        float light = 1.0 + musicHit.x * low + musicHit.y * rim;
+        if ( musicHit.z > 0.0005 )
+        {
+            // what is brighter than its surroundings: grain, sparks, edges of light
+            float here = dot( clamp( texture( tex, puv ).rgb, 0.0, 1.0 ), vec3( 0.299, 0.587, 0.114 ) );
+            float around = dot( clamp( textureLod( tex, puv, 4.0 ).rgb, 0.0, 1.0 ), vec3( 0.299, 0.587, 0.114 ) );
+            light += musicHit.z * 4.0 * smoothstep( 0.02, 0.22, here - around );
+        }
+        light *= 1.0 + musicLean.x * clamp( 2.0 * uv.x - 1.0, -1.0, 1.0 )
+                 + ( musicLean.y + musicPart.y ) * clamp( 2.0 * uv.y - 1.0, -1.0, 1.0 )
+                 + musicPart.x * ( 1.6 * edge - 0.6 );
+        // the part's contrast, about a middle grey and on the light alone: no colour changes
+        light *= exp2( musicPart.z * log2( clamp( dot( c, vec3( 0.299, 0.587, 0.114 ) ), 0.02, 1.0 ) / 0.30 ) );
+        light += musicWave( mp, musicWaveA ) + musicWave( mp, musicWaveB );
+        c *= light;
+    }
 
     // Bloom / glow.  Preferred: the real two-pass Gaussian (bloomTex, quarter res,
     // bright-passed) — a proper soft halo.  Fallback: the old single mip tap.

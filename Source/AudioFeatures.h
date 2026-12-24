@@ -633,9 +633,23 @@ struct AudioFeatures
      * phase.
      **/
     float audioRotPhase = 0.f; ///< Accumulated rotation angle (radians).
-    float audioAdvance = 0.f;  ///< Accumulated tunnel forward offset (uv units).
-    float harmAdvance = 0.f;   ///< The harmony's advance: the harmonic-change envelope integrated, ~1 per chord change
-                               ///< (never jumps, never runs backwards) -- what a phase may add (audioHarmAdvance).
+    /** @name What calm music does (AudioConditioner::update(), 24.12.2026)
+     *
+     * A drone uses a tenth to a third of a feature's range and has no drums: its loudness, timbre and mood are shown
+     * in the piece's OWN range (docs/engine-internals.md (114)), and three slow pulses -- each against its own peak of
+     * the last minute -- take the place of the drums in the shaders' light.
+     * @{ */
+    float calm = 0.f;         ///< How calm the piece is: 0 a beat, 1 a drone (#ambientFactor, eased over seconds).
+    float chordPulse = 0.f;   ///< A change of the harmony: rises over half a second, falls over two (0..1).
+    float strikePulse = 0.f;  ///< A note that begins: the spectral flux against its own peak, falls over a second.
+    float timbrePulse = 0.f;  ///< A change of the timbre: spread and centroid against their last seconds.
+    float melodyLean = 0.f;   ///< Where the tune stands in its own range: -1 low .. +1 high, 0 while none sounds (also
+                              ///< with a beat).
+    float centroidLean = 0.f; ///< Where the timbre stands in the piece's own range: -1 its darkest .. +1 its brightest.
+    /** @} */
+    float audioAdvance = 0.f; ///< Accumulated tunnel forward offset (uv units).
+    float harmAdvance = 0.f;  ///< The harmony's advance: the harmonic-change envelope integrated, ~1 per chord change
+                              ///< (never jumps, never runs backwards) -- what a phase may add (audioHarmAdvance).
     /// The three accumulators above, exact.  As floats they grow coarse in a long show (audioAdvance at 16000 no
     /// longer moves in quiet music); every effect takes them relative to its own activation from these
     /// (EffectShader::applyAudioFeatures()), so what a shader sees stays small and exact however long the show runs.

@@ -40,6 +40,7 @@
 #include "AudioFeatures.h"
 #include "ComputeFX.h"
 #include "GpuSims.h"
+#include "MusicLight.h"
 #include "PictureGuard.h"
 #include "ContinuityWatch.h"
 #include "PhotoDepth.h"
@@ -388,6 +389,12 @@ public:
         m_dropFlash = drop < 0.f ? 0.f : ( drop > 2.f ? 2.f : drop );
         m_stopDim = stop < 0.f ? 0.f : ( stop > 2.f ? 2.f : stop );
     }
+    /**  The preset's share of the music's light on the finished picture (preset attribute musicLight, 1 where a preset
+     * does not say; MusicLight.h).
+     *
+     * @param amount  0 none, 1 normal, up to 2. (in)
+     **/
+    void setMusicLight( float amount ) { m_musicLightPreset = amount < 0.f ? 0.f : ( amount > 2.f ? 2.f : amount ); }
     /**  The walking chain labs' share of the screen time (preset attribute labShare); see
      * SceneScheduler::setLabShare().
      *
@@ -764,7 +771,8 @@ public:
      **/
     static void setStrictLight( bool on ) { M_StrictLight = on; }
     /// The picture guard's default (the user's decision of 27.11.2026: on; off in scripted runs, see guardMode()).
-    static constexpr bool DefaultPictureGuard = true;
+    static constexpr bool  DefaultPictureGuard = true;
+    static constexpr float EmptyStructure = 0.045f; ///< A sample with less in it (PictureGuard::structure()) is empty.
     /**  Whether the picture guard is on (PictureGuard.h, ini pictureGuard, default DefaultPictureGuard): while music
      * plays and the picture stays black or stands still, first a new photo, then an early scene change on the phrase.
      *
@@ -2011,6 +2019,27 @@ private:
      * @param dtWall    Wall-clock seconds of this frame (the frame step in an export). (in)
      **/
     void updateGuard( const AudioFeatures &audio, const AudioFeatures &audioFx, float dtWall );
+    /**  Feeds the music's light with the present pass's tiny picture (MusicLight::sample()), and starts its measuring
+     * over with every new scene.
+     *
+     * @param dtWall  Wall seconds since the last frame. (in)
+     **/
+    void updateMusicLight( float dtWall );
+    /**  How strong the music's light is now: the preset's share times the user's; 0 on the review bench, which judges
+     * a scene by itself, and in a frozen comparison run.
+     *
+     * @return
+     *   0 .. 4, normally 1.
+     **/
+    float musicLight() const;
+    /**  Labs roll their worlds, and now and then one shows nothing: haze, or one even tone.  Looks at the guard's
+     * sample and has the lab go on when that lasts EmptySecs (EffectShader::leaveWorld()).  Not on the review bench,
+     * not while the picture is frozen or a scene fades.  After runPresentPass().
+     *
+     * @param dtWall  Seconds since the last frame, wall clock. (in)
+     **/
+    void                   updateEmptyLab( float dtWall );
+    static constexpr float EmptySecs = 4.f; ///< Seconds of nothing before the lab goes on.
     /**  What the guard does in this run: 0 off, 1 on, 2 watching only (it logs what it would do).
      *
      * @return
@@ -2319,26 +2348,35 @@ private:
     float m_simDropPulse = 0.f;  ///< simulatedDropPulse().
 
     // The picture guard (PictureGuard.h, docs/PLAN_2026-11-26.md W1) and the latency calibration ring (Z1).
-    PictureGuard    m_guard;            ///< Detection and stages for this pipeline (updateGuard()).
-    ContinuityWatch m_watch;            ///< Jumps, flat frames and flicker of the scene on screen (updateWatch()).
-    unsigned        m_watchSeq = 0;     ///< The present pass's watch sample last fed to m_watch.
-    float           m_watchDt = 0.f;    ///< Wall seconds since the last sample was fed.
-    float           m_watchSolo = 0.f;  ///< Wall seconds the scene on screen has stood alone (0 during a fade).
-    QByteArray      m_watchScene;       ///< The scene the watch is counting for (its fragment file).
-    unsigned        m_guardSeq = 0;     ///< The present pass's guard sample last fed to m_guard.
-    float           m_guardDt = 0.f;    ///< Wall seconds since the last sample was fed.
-    float           m_guardSolo = 0.f;  ///< Wall seconds the scene on screen has stood alone (0 during a fade).
-    float           m_guardLogT = 0.f;  ///< KALEIDO_GUARD_LOG: seconds since the last sample line.
-    double          m_guardWall = 0.0;  ///< Wall seconds painted -- in an export the video's time -- for the log lines.
-    QString         m_photoActPath;     ///< The photo on screen (m_actTex), as far as known.
-    QString         m_photoNextPath;    ///< The photo uploaded into m_nextTex.
-    float           m_calibPhase = 0.f; ///< calibState(): the last conditioned beat phase.
-    float           m_modAmount = 1.f;  ///< The preset's amount of modulation (setModulation()).
-    float           m_modRate = 1.f;    ///< The preset's speed of modulation (setModulation()).
-    float           m_drumLight = 1.f;  ///< The preset's light on the drums (setEventLight()).
-    float           m_dropFlash = 1.f;  ///< The preset's light on the drop and its flashback (setEventLight()).
-    float           m_stopDim = 1.f;    ///< The preset's dim at a stop of the music (setEventLight()).
-    float           m_calibKick = 0.f;  ///< calibState(): the last conditioned kick.
+    PictureGuard    m_guard;                  ///< Detection and stages for this pipeline (updateGuard()).
+    MusicLight      m_musicLight;             ///< The music's light on the finished picture (updateMusicLight()).
+    unsigned        m_musicSeq = 0;           ///< The present pass's guard sample last fed to m_musicLight.
+    unsigned        m_emptySeq = 0;           ///< The present pass's guard sample last seen by updateEmptyLab().
+    float           m_emptyDt = 0.f;          ///< Seconds since that sample.
+    float           m_emptyFor = 0.f;         ///< Seconds the lab on screen has shown nothing.
+    float           m_structure = 0.f;        ///< PictureGuard::structure() of that sample (for the log).
+    float           m_musicDt = 0.f;          ///< Wall seconds since that sample.
+    bool            m_musicFading = false;    ///< A scene fade ran at the last frame.
+    float           m_musicLightPreset = 1.f; ///< The preset's share of the music's light (setMusicLight()).
+    ContinuityWatch m_watch; ///< Jumps, flat frames and flicker of the scene on screen (updateWatch()).
+    unsigned        m_watchSeq = 0;           ///< The present pass's watch sample last fed to m_watch.
+    float           m_watchDt = 0.f;          ///< Wall seconds since the last sample was fed.
+    float           m_watchSolo = 0.f;        ///< Wall seconds the scene on screen has stood alone (0 during a fade).
+    QByteArray      m_watchScene;             ///< The scene the watch is counting for (its fragment file).
+    unsigned        m_guardSeq = 0;           ///< The present pass's guard sample last fed to m_guard.
+    float           m_guardDt = 0.f;          ///< Wall seconds since the last sample was fed.
+    float           m_guardSolo = 0.f;        ///< Wall seconds the scene on screen has stood alone (0 during a fade).
+    float           m_guardLogT = 0.f;        ///< KALEIDO_GUARD_LOG: seconds since the last sample line.
+    double          m_guardWall = 0.0; ///< Wall seconds painted -- in an export the video's time -- for the log lines.
+    QString         m_photoActPath;           ///< The photo on screen (m_actTex), as far as known.
+    QString         m_photoNextPath;          ///< The photo uploaded into m_nextTex.
+    float           m_calibPhase = 0.f;       ///< calibState(): the last conditioned beat phase.
+    float           m_modAmount = 1.f;        ///< The preset's amount of modulation (setModulation()).
+    float           m_modRate = 1.f;          ///< The preset's speed of modulation (setModulation()).
+    float           m_drumLight = 1.f;        ///< The preset's light on the drums (setEventLight()).
+    float           m_dropFlash = 1.f;        ///< The preset's light on the drop and its flashback (setEventLight()).
+    float           m_stopDim = 1.f;          ///< The preset's dim at a stop of the music (setEventLight()).
+    float           m_calibKick = 0.f;        ///< calibState(): the last conditioned kick.
     // Audio-Konditionierung (Envelopes, Slews, integrierte Phasen, Beat-PLL,
     // virtuelle Kamera, Zeit-Regie): komplett in AudioConditioner gekapselt.
     AudioConditioner m_audioConditioner; ///< Turns each frame's raw AudioFeatures into the anti-flicker copy +
@@ -2359,6 +2397,8 @@ private:
     static bool  M_ContinuityWatch;   ///< The continuity watch (ini continuityWatch, default on; watchModeFor()).
     static float M_DrumLight;         ///< The user's light on the drums (ini drumLight, 0..2, default 1): times the
                                       ///< preset's (setEventLight()).
+    static float M_MusicLight; ///< The user's share of the music's light on the finished picture (ini musicLight,
+                               ///< 0..2, default 1): times the preset's (setMusicLight()).
     static float M_LatencyLead;       ///< latency in seconds (default 0.05): > 0 phase lead, < 0 delay of all features.
     static bool  M_Blackout; ///< VJ blackout target (smoothed per instance) — actual fade is smoothed in PresentPass.
     static bool  M_RestDim;           ///< The rest mode's blackout target (setRestDim()).

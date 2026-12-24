@@ -387,6 +387,8 @@ void Configuration::readConfiguration( const QString &filenameIn )
     m_renderPipeline->setEventLight( doc_elem.attribute( "drumLight", "1" ).toFloat(),
                                      doc_elem.attribute( "dropFlash", "1" ).toFloat(),
                                      doc_elem.attribute( "stopDim", "1" ).toFloat() );
+    // The music's light on the finished picture (MusicLight.h, docs/engine-internals.md (114)).
+    m_renderPipeline->setMusicLight( doc_elem.attribute( "musicLight", "1" ).toFloat() );
 
     // Optional share of the screen time for the walking chain labs (0..1; the
     // genre presets ask for 20..50 %).  With it the labs come when the

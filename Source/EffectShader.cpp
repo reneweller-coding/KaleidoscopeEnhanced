@@ -2687,6 +2687,29 @@ void EffectShader::stepRest( float step, float Eb, bool section, bool drop, bool
     w.whole = w.restPhase == 1 ? e : ( w.restPhase == 2 ? 1.f : ( w.restPhase == 3 ? 1.f - e : 0.f ) );
 }
 
+bool EffectShader::leaveWorld()
+{
+    ChainWalk &w = m_walk;
+    if ( !w.active || actSweep() >= 0 )
+        return false;
+    if ( w.acts )
+    {
+        if ( w.phase != 0 || w.restPhase != 0 || w.age < 5.f )
+            return false;
+        w.empty = true;
+        return true;
+    }
+    if ( !m_chain3D )
+        return false;
+    for ( int s : { 6, 5 } ) // the fold core first: it is what pushes the bodies out of the cells
+        if ( !w.fading[5] && !w.fading[6] && !w.fading[7] && w.x0[s] > 0.05f )
+        {
+            startWalk( s, 0.02f, 4.f );
+            return w.fading[s];
+        }
+    return false;
+}
+
 void EffectShader::stepActs( const AudioFeatures &f, float dt, float Eb, bool section, bool drop, bool phrase_turn,
                              double now )
 {
@@ -2788,9 +2811,11 @@ void EffectShader::stepActs( const AudioFeatures &f, float dt, float Eb, bool se
     // (The labs' stays were cut to a few minutes on 23.12.2026: an act of 30 to 55 seconds, so that a visit still shows
     // two to five of them.)
     const float len = ( calm ? 55.f : 46.f ) - 16.f * E;
+    const bool  empty = w.empty; // nothing to see (leaveWorld())
     bool        turned = false;
+    w.empty = false;
     if ( w.phase == 0 && w.restPhase == 0
-         && ( ( section && w.age > 14.f ) || ( drop && w.age > 8.f ) || ( phrase_turn && w.age > len )
+         && ( empty || ( section && w.age > 14.f ) || ( drop && w.age > 8.f ) || ( phrase_turn && w.age > len )
               || w.age > 1.25f * len ) )
     {
         const ChainWorld *back = nullptr;
@@ -2805,7 +2830,7 @@ void EffectShader::stepActs( const AudioFeatures &f, float dt, float Eb, bool se
         const float      dur = drop ? 1.8f : 6.f + 4.f * uni( w.rng ) - 1.5f * E;
         // Not always from one world straight into the next: at times the photo finds together, stands whole for a few
         // seconds, and breaks up anew.  A tunnel is left through its mouth instead.
-        const bool through = m_chainBake <= 0 && !drop && !back && !w.restLast && w.kind != TunnelKind
+        const bool through = m_chainBake <= 0 && !drop && !back && !empty && !w.restLast && w.kind != TunnelKind
                              && actSweep() < 0 && uni( w.rng ) < 0.5f;
         w.restLast = through;
         if ( through )
@@ -2818,7 +2843,7 @@ void EffectShader::stepActs( const AudioFeatures &f, float dt, float Eb, bool se
         }
         else
         {
-            beginAct( back ? &world : nullptr, Eb, dur, !drop && uni( w.rng ) < 0.45f, now );
+            beginAct( back ? &world : nullptr, Eb, dur, !drop && !empty && uni( w.rng ) < 0.45f, now );
             turned = true;
         }
     }

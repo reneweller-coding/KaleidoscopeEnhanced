@@ -108,6 +108,19 @@ public:
      **/
     static constexpr float ReviewSoloSecs = 25.f;
 
+    /**  The longest a natural fade may take, whatever the music's timing scale makes of the entry's own time.
+     *
+     * Calm music stretches every time by up to ten (Tick::timingScale), and until 24.12.2026 the fades with the solos:
+     * over a drone SpaceAmbient showed two scenes at once for two thirds of the time, half of the fades longer than
+     * two minutes, and what a scene did with the music was lost under the other one.
+     *
+     * @param configSecs  The entry's own fade time, unscaled, in seconds. (in)
+     *
+     * @return
+     *   10..20 s, a fade of its own length for each entry still.
+     **/
+    static float fadeCeiling( float configSecs );
+
     /**  Enable/disable review mode (alphabetical walk, fixed ReviewSoloSecs per scene).
      *
      * @param on  True to enter review mode, false to return to normal random selection. (in)
@@ -840,6 +853,8 @@ private:
     bool  m_reviewMode = false;       ///< True while walking scenes alphabetically instead of picking randomly.
     float m_sceneFadeMin = 0.f;       ///< Preset-wide floor on natural scene fades (seconds); 0 = none. See
                                       ///< setSceneFadeMin().
+    float m_calmStay = 20.f; ///< How long a scene stands before calm music may end it (seconds): 20, and half of
+                             ///< what fadeCeiling() took off the fade before it, at most 90 more.
     std::vector<int> m_reviewOrder;   ///< Texture indices sorted alphabetically by fragment basename (built lazily).
     int              m_reviewPos = 0; ///< Current position within m_reviewOrder.
     // Rating walk (setRateWalk())

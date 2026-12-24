@@ -556,6 +556,14 @@ public:
     unsigned int cfxMask();
 
     // The fragment-shader file this effect uses (for the debug overlay).
+    /**  Leaves the world on screen because it shows nothing (RenderPipeline::updateEmptyLab()): a lab that plays in
+     * acts goes on to its next act, the 3D lab turns its fold core to none, and its space to the plain lattice if that
+     * was not it.
+     *
+     * @return
+     *   Whether the lab could do something: false for a scene that is no chain lab, or while a change is on its way.
+     **/
+    bool leaveWorld();
     /**  The fragment shader filename this effect compiles from, or "?" if none is set.
      *
      * @return
@@ -1403,6 +1411,7 @@ protected:
         float photoB = 0.f;               ///< The current world's photo (ChainWorld::photoB).
         float glideWait = 12.f;           ///< Seconds until the pieces glide on to their next view.
         float age = 0.f;                  ///< Seconds of music time the current world has been on.
+        bool  empty = false;              ///< The current world shows nothing: the next one comes now (leaveWorld()).
         int   phase = 0;                  ///< 0 one world, 1 the mask opens, 2 two worlds stand, 3 it opens fully.
         float mask = 1.f;                 ///< How far the current world covers the old one, 0..1.
         float maskFrom = 0.f;             ///< Mask at the start of its move (phase 1 and 3).
