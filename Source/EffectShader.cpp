@@ -206,6 +206,13 @@ void EffectShader::swapTargets( ChainTargets &t )
     std::swap( m_cpLast, t.last );
     std::swap( m_cpAct, t.act );
     std::swap( m_cpLastAt, t.lastAt );
+    std::swap( m_gbTex, t.gbTex );
+    std::swap( m_gbFbo, t.gbFbo );
+    std::swap( m_stTex, t.stTex );
+    std::swap( m_stFbo, t.stFbo );
+    std::swap( m_cpLast3, t.last3 );
+    std::swap( m_geomHide, t.hide );
+    std::swap( m_geomHideT, t.hideT );
 }
 
 void EffectShader::freeTargets()
@@ -2107,7 +2114,9 @@ void EffectShader::resetChainWalk()
     m_walk.skins = plays && m_chain3D;
     if ( m_trial.have && std::find( s_worldBag.begin(), s_worldBag.end(), m_trial.next.kind ) == s_worldBag.end() )
         s_worldBag.insert( s_worldBag.begin(), m_trial.next.kind ); // rolled at the last visit, never shown
-    m_trial.have = m_trial.settled = m_trial.back = false;
+    m_trial.have = m_trial.settled = m_trial.back = m_trial.shows = false;
+    m_trial.form = -1;
+    m_trial.formSettled = m_trial.formShows = false;
     m_trial.job = WorldTrial::JobE::NONE;
     m_trial.low = 0;
     m_trial.sinceShown = 0.f;
@@ -2160,6 +2169,9 @@ void EffectShader::startWalk( int s, float target, float dur )
             m_walk.x1[s] = closedClass( s, m_walk.x1[s] );
     }
     m_walk.f[s] = 0.f;
+    // The world is another one now: what was picked ahead for it (this stage's target is taken) counts no more.
+    if ( isStructure( s ) )
+        std::fill( m_walk.hasNext + 5, m_walk.hasNext + 8, false );
     if ( auto c = m_chainClasses.find( kWalkKnob[s] ); c != m_chainClasses.end() && !c->second.empty() )
     {
         const int k = classPos( m_walk.x1[s], static_cast<int>( c->second.size() ) );
@@ -2568,7 +2580,10 @@ void EffectShader::nextSkin( const std::array<float, WalkStages> *back, float Eb
         to = *back;
     else
     {
-        buildWorld( nextWorldKind(), Eb, now );
+        setWorld( takeWorld( Eb, now ) );
+        for ( int s = 0; s < WalkN; ++s ) // a surface: the world under it is not its business
+            if ( isStructure( s ) || s == 4 )
+                w.x0[s] = was.x0[s];
         announceWorld( now );
         std::copy( w.x0, w.x0 + WalkN, to.begin() );
         std::copy( w.pieceW, w.pieceW + 4, w.skinW );
@@ -2787,6 +2802,30 @@ bool EffectShader::leaveWorld( bool soon )
     }
     if ( !m_chain3D )
         return false;
+    // What was tried out of sight and shows something: another surface on this world, or else another world under it.
+    if ( triesWorlds() )
+    {
+        WorldTrial  &t = m_trial;
+        const float  Eb = std::min( w.energy + 0.3f * m_audioSeen.buildUp, 1.f );
+        const double now = EngineClock::epochSeconds();
+        bool         busy = !w.todo.empty();
+        for ( bool b : w.fading )
+            busy = busy || b;
+        if ( soon && busy )
+            return false; // something is on its way already, and the look was at what comes of it: the next look
+        if ( !busy && t.have && t.settled && t.shows )
+        {
+            nextSkin( nullptr, Eb, now, false );
+            return true;
+        }
+        if ( const int s = nextForm(); s >= 0 && s == t.form && t.formSettled && t.formShows )
+        {
+            startWalk( s, takeWalk( s, Eb, now ), 5.f );
+            return w.fading[s];
+        }
+        if ( soon )
+            return false; // nothing better is known yet
+    }
     for ( int s : { 6, 5 } ) // the fold core first: it is what pushes the bodies out of the cells
         if ( !w.fading[5] && !w.fading[6] && !w.fading[7] && w.x0[s] > 0.05f )
         {
@@ -3068,8 +3107,9 @@ void EffectShader::stepChainWalk( const AudioFeatures &audio )
     std::uniform_real_distribution<float> uni( 0.f, 1.f );
     // A build-up pulls the targets toward the energetic end.
     const float Eb = E + 0.3f * f.buildUp < 1.f ? E + 0.3f * f.buildUp : 1.f;
-    auto        pick_for = [&]( int s )
-    { return pickWalk( s, Eb, wall_now ); };
+    // (A structure target picked ahead, below, is the one to take: its geometry is forged.)
+    auto pick_for = [&]( int s )
+    { return m_walk.hasNext[s] ? m_walk.next[s] : takeWalk( s, Eb, wall_now ); };
     // In an act only the stages its world is made of walk.
     auto may_walk = [&]( int s )
     {
@@ -3227,6 +3267,8 @@ void EffectShader::stepChainWalk( const AudioFeatures &audio )
     // phrase boundary.  Its target is picked now and its geometry forged
     // meanwhile, so the new program's first draw (25-35 ms when it is new to
     // this session) falls on the boundary, not into a running phrase.
+    // While the trial still looks for a world that shows something (formPending()), the change waits for it -- until
+    // it is twice due.
     int struct_due = -1;
     if ( m_chain3D && steady && !any_fading() )
     {
@@ -3237,6 +3279,8 @@ void EffectShader::stepChainWalk( const AudioFeatures &audio )
                 best = due_ratio( s );
                 struct_due = s;
             }
+        if ( struct_due >= 0 && !m_walk.hasNext[struct_due] && best < 2.f && formPending( struct_due ) )
+            struct_due = -1;
     }
     if ( struct_due >= 0 )
     {
@@ -3259,7 +3303,6 @@ void EffectShader::stepChainWalk( const AudioFeatures &audio )
     if ( phrase_turn && !any_fading() && !resting && struct_due >= 0 )
     {
         startWalk( struct_due, m_walk.next[struct_due], lerp( 14.f, 8.f, E ) );
-        m_walk.hasNext[struct_due] = false;
     }
     else if ( phrase_turn && !any_fading() && !resting )
     {
@@ -3314,6 +3357,8 @@ void EffectShader::stepChainWalk( const AudioFeatures &audio )
             const float r = due_ratio( s );
             if ( m_chain3D && isStructure( s ) && steady && r < 1.5f )
                 continue; // waits for a phrase boundary (above)
+            if ( m_chain3D && isStructure( s ) && r < 2.f && !m_walk.hasNext[s] && formPending( s ) )
+                continue; // waits for the trial
             if ( r >= best_r )
             {
                 best_r = r;
@@ -4224,7 +4269,8 @@ void EffectShader::runChainPasses( const AudioFeatures &f )
 bool EffectShader::triesWorlds() const
 {
     static const bool Off = getenv( "KALEIDO_NO_CHAIN_FILTER" ) || getenv( "KALEIDO_NO_TRIAL" );
-    return !Off && m_walk.active && m_walk.acts && !m_chain3D && actSweep() < 0 && m_glReady && !m_compileFile.empty();
+    return !Off && m_walk.active && ( m_walk.acts || ( m_walk.skins && isSliceLab() ) ) && actSweep() < 0 && m_glReady
+           && !m_compileFile.empty();
 }
 
 bool EffectShader::worldBuilt( const ChainWorld &c )
@@ -4309,7 +4355,27 @@ void EffectShader::drawLook( const ChainWorld &c, float ahead, float photo, int 
     swapTargets( t.targets );
     glBindFramebuffer( GL_FRAMEBUFFER, t.fbo );
     glViewport( 0, 0, WorldTrial::W, WorldTrial::H );
-    runChainPasses( f );
+    const ChainCam cam = m_cam;
+    // The values the last pass has for this frame already (the music's come after the trial).
+    auto put_frame = [&]()
+    {
+        if ( m_sceneTimeUni >= 0 )
+            glUniform1f( m_sceneTimeUni, m_lastSceneTime );
+        uploadChainCam();
+        for ( int s = 5; s <= 7; ++s )
+            if ( m_walkLoc[s] >= 0 )
+                glUniform3f( m_walkLoc[s], w.x0[s], w.fading[s] ? w.x1[s] : w.x0[s], w.fading[s] ? w.f[s] : 0.f );
+    };
+    if ( m_chain3D )
+    {
+        if ( m_cam.g1 != m_cam.g0 )
+            m_cam.f = std::min( m_cam.f + ahead / m_cam.panDur, 1.f );
+        flyChainCam( ahead, t.rateA * ahead );
+        put_frame();
+        runChain3D( f );
+    }
+    else
+        runChainPasses( f );
     if ( m_texSizeRcpUni >= 0 )
         glUniform2f( m_texSizeRcpUni, static_cast<float>( m_width ), static_cast<float>( m_height ) );
     if ( m_pieceWLoc >= 0 )
@@ -4334,6 +4400,9 @@ void EffectShader::drawLook( const ChainWorld &c, float ahead, float photo, int 
     m_height = height;
     m_chainBake = bake;
     m_lastSceneTime = scene_time;
+    m_cam = cam;
+    if ( m_chain3D )
+        put_frame();
     if ( m_texSizeRcpUni >= 0 )
         glUniform2f( m_texSizeRcpUni, static_cast<float>( m_width ), static_cast<float>( m_height ) );
     if ( m_pieceWLoc >= 0 )
@@ -4380,7 +4449,9 @@ bool EffectShader::drawNextLook()
     if ( t.drawn >= t.looks )
         return true;
     float ahead = WorldTrial::Ahead, photo = t.what.photoB;
-    if ( t.job == WorldTrial::JobE::NEXT )
+    if ( t.job == WorldTrial::JobE::FORM || ( t.job == WorldTrial::JobE::NEXT && m_chain3D ) )
+        ahead = 12.f * static_cast<float>( t.drawn );
+    else if ( t.job == WorldTrial::JobE::NEXT )
     {
         ahead = 12.f * static_cast<float>( t.drawn / 2 );
         photo = static_cast<float>( t.drawn % 2 );
@@ -4397,6 +4468,8 @@ void EffectShader::judgeNext( float Eb, double now )
     float       least[2] = { 1e9f, 1e9f };
     for ( int i = 0; i < t.looks; ++i )
         least[i % 2] = std::min( least[i % 2], readLook( i ) );
+    if ( m_chain3D )
+        least[0] = least[1] = std::min( least[0], least[1] ); // one photo, at every moment
     const WorldJudge::VerdictE v = t.judge.judge( least[0], least[1] );
     for ( int p = 0; p < 2; ++p )
         t.ok[p] = least[p] >= WorldJudge::Shows;
@@ -4420,6 +4493,7 @@ void EffectShader::judgeNext( float Eb, double now )
                                                  : ( v == WorldJudge::VerdictE::BEST ? "the best one" : "again" ) );
     t.sinceNext = 0.f;
     t.settled = v != WorldJudge::VerdictE::AGAIN;
+    t.shows = v == WorldJudge::VerdictE::TAKE;
     if ( !t.settled )
     {
         t.next = rollWorld( t.next.kind, Eb, now );
@@ -4455,6 +4529,13 @@ EffectShader::ChainWorld EffectShader::takeWorld( float Eb, double now )
         t.settled = false;
         t.judge.restart();
     }
+    // A 3D lab's surface takes the place of the last one stage by stage: no hurry, the best one there is so far.
+    if ( m_chain3D )
+    {
+        if ( !t.settled && t.judge.tries() > 0 )
+            takeBest();
+        t.settled = true;
+    }
     // Only as far as one frame carries it: a few rolls, and none that would have to build its passes first (the first
     // lab after the start); then the best so far, and the looks ahead at the world on screen see to the rest.
     for ( int roll = 0; !t.settled; ++roll )
@@ -4481,6 +4562,124 @@ EffectShader::ChainWorld EffectShader::takeWorld( float Eb, double now )
     return t.next;
 }
 
+EffectShader::ChainWorld EffectShader::comingWorld() const
+{
+    ChainWorld c = shownWorld();
+    for ( int s = 0; s < WalkN; ++s )
+    {
+        const bool skin = !isStructure( s ) && s != 4 && s != OrderStage;
+        c.x0[s] = c.x1[s] = skin ? m_walk.skin[s] : ( c.fading[s] ? c.x1[s] : c.x0[s] );
+        c.f[s] = 0.f;
+        c.fading[s] = false;
+    }
+    // A map that wanders on while the surface stands: the walk is ahead of what the surface was rolled as.
+    if ( m_walk.todo.empty() )
+        for ( int s = 0; s < 4; ++s )
+            c.x0[s] = c.x1[s] = m_walk.fading[s] ? m_walk.x1[s] : m_walk.x0[s];
+    else
+        std::copy( m_walk.skinW, m_walk.skinW + 4, c.pieceW );
+    return c;
+}
+
+bool EffectShader::formBuilt( const ChainWorld &c )
+{
+    const bool still[WalkN] = {};
+    return geomProgram( c.x0, c.x0, still ) != 0;
+}
+
+int EffectShader::nextForm() const
+{
+    int s = -1;
+    for ( int o = 5; o <= 7; ++o )
+    {
+        if ( m_walk.fading[o] )
+            return -1;
+        if ( m_walkLoc[o] >= 0 && ( s < 0 || m_walk.hold[o] > m_walk.hold[s] ) )
+            s = o;
+    }
+    return s;
+}
+
+bool EffectShader::formPending( int s ) const
+{
+    return triesWorlds() && shaderForgeAvailable() && !( m_trial.form == s && m_trial.formSettled );
+}
+
+bool EffectShader::beginForm( float Eb, double now )
+{
+    WorldTrial &t = m_trial;
+    const int   s = nextForm();
+    if ( s < 0 || m_walk.hasNext[s] || !shaderForgeAvailable() )
+        return false; // one is on its way, or chosen already (it waits for its phrase)
+    if ( t.form != s )
+    {
+        t.form = s;
+        t.formTo = pickWalk( s, Eb, now );
+        t.formSettled = t.formShows = false;
+        t.formJudge.restart();
+    }
+    // A new geometry program costs the picture some 50 ms at its first draw: not one after the other.
+    if ( t.sinceForm < ( t.formSettled ? 15.f : 2.f ) )
+        return false;
+    ChainWorld c = comingWorld();
+    c.x0[s] = c.x1[s] = t.formTo;
+    if ( !worldBuilt( c ) || !formBuilt( c ) )
+        return false;
+    t.job = WorldTrial::JobE::FORM;
+    t.what = c;
+    t.looks = WorldTrial::Moments;
+    return true;
+}
+
+void EffectShader::judgeForm( float least, float Eb, double now )
+{
+    WorldTrial                &t = m_trial;
+    const WorldJudge::VerdictE v = t.formJudge.judge( least, least );
+    if ( t.formJudge.isBest() )
+        t.formBest = t.formTo;
+    static const bool Log = getenv( "KALEIDO_TRIAL_LOG" ) != nullptr;
+    if ( Log )
+    {
+        fprintf( stderr, "TRIAL longest step %.2f ms\n", t.worst );
+        t.worst = 0.0;
+    }
+    if ( Log || v != WorldJudge::VerdictE::TAKE )
+    {
+        const auto cls = [&]( int s )
+        { return classPos( t.what.x0[s], static_cast<int>( m_chainClasses[kWalkKnob[s]].size() ) ); };
+        fprintf( stderr, "TRIAL %s %s %.3f, roll %d: %.3f -> %s (space %d, core %d, body %d: %.2f in the table)\n",
+                 fragmentName(), kWalkName[t.form], t.formTo, t.formJudge.tries(), least,
+                 v == WorldJudge::VerdictE::TAKE ? "good"
+                                                 : ( v == WorldJudge::VerdictE::BEST ? "the best one" : "again" ),
+                 cls( 5 ), cls( 6 ), cls( 7 ), worldPoorness( t.what.x0 ) );
+    }
+    t.sinceForm = 0.f;
+    t.formShows = v == WorldJudge::VerdictE::TAKE;
+    t.formSettled = v != WorldJudge::VerdictE::AGAIN;
+    if ( t.formSettled )
+    {
+        t.formTo = t.formBest;
+        t.formJudge.restart();
+    }
+    else
+        t.formTo = pickWalk( t.form, Eb, now );
+}
+
+float EffectShader::takeWalk( int s, float Eb, double now )
+{
+    WorldTrial &t = m_trial;
+    if ( !isStructure( s ) || t.form != s || !triesWorlds() )
+        return pickWalk( s, Eb, now );
+    const float to = !t.formSettled && t.formJudge.tries() > 0 ? t.formBest : t.formTo;
+    t.form = -1;
+    t.formSettled = t.formShows = false;
+    t.settled = t.shows = false; // the next surface comes onto another world than it was tried on
+    t.judge.restart();
+    if ( t.job != WorldTrial::JobE::SHOWN )
+        t.job = WorldTrial::JobE::NONE;
+    return to;
+}
+
 void EffectShader::stepTrial()
 {
     WorldTrial &t = m_trial;
@@ -4502,10 +4701,28 @@ void EffectShader::stepTrial()
     t.lastR = m_audioSeen.audioRotPhase;
     t.sinceNext += dt;
     t.sinceShown += dt;
+    t.sinceForm += dt;
     const float  Eb = std::min( w.energy + 0.3f * m_audioSeen.buildUp, 1.f );
     const double now = EngineClock::epochSeconds();
     if ( t.back && t.job != JobE::BACK )
         t.job = JobE::NONE; // that one first; the next world's looks begin again
+
+    // No surface of twelve shows anything on this world, so it is the world (a cut through one that has crumbled to
+    // dust is a grey-brown carpet with any photo): its next step, found good, comes now.
+    if ( t.job == JobE::NONE && m_chain3D && t.settled && !t.shows && t.formSettled && t.formShows && w.todo.empty()
+         && nextForm() == t.form )
+    {
+        bool busy = false;
+        for ( bool b : w.fading )
+            busy = busy || b;
+        if ( !busy )
+        {
+            const int s = t.form;
+            fprintf( stderr, "TRIAL %s: no surface shows anything on this world, another %s\n", fragmentName(),
+                     kWalkName[s] );
+            startWalk( s, takeWalk( s, Eb, now ), 6.f );
+        }
+    }
 
     if ( t.job == JobE::NONE )
     {
@@ -4517,12 +4734,13 @@ void EffectShader::stepTrial()
             t.what = shownWorld();
             t.looks = 3;
         }
-        else if ( t.sinceShown > 2.5f && w.phase == 0 && w.restPhase == 0 )
+        else if ( t.sinceShown > 2.5f && w.phase == 0 && w.restPhase == 0
+                  && ( !m_chain3D || formBuilt( comingWorld() ) ) )
         {
             // The world on screen as it will be: a stage on its way to another class has arrived there by then.
             t.job = JobE::SHOWN;
             t.sinceShown = 0.f;
-            t.what = shownWorld();
+            t.what = m_chain3D ? comingWorld() : shownWorld();
             t.looks = 1;
         }
         else
@@ -4537,11 +4755,25 @@ void EffectShader::stepTrial()
                 t.judge.restart();
             }
             // A world found good is looked at again every ten seconds: its moments and the photos move on.
-            if ( ( t.settled && t.sinceNext < 10.f ) || !worldBuilt( t.next ) )
+            const bool rests = ( t.settled && t.sinceNext < 10.f ) || !worldBuilt( t.next );
+            if ( rests && !( m_chain3D && beginForm( Eb, now ) ) )
                 return;
-            t.job = JobE::NEXT;
-            t.what = t.next;
-            t.looks = WorldTrial::Looks;
+            if ( !rests )
+            {
+                t.what = t.next;
+                t.looks = WorldTrial::Looks;
+                if ( m_chain3D ) // a surface on the world as it stands
+                {
+                    const ChainWorld c = comingWorld();
+                    for ( int s = 0; s < WalkN; ++s )
+                        if ( isStructure( s ) || s == 4 )
+                            t.what.x0[s] = t.what.x1[s] = c.x0[s];
+                    t.looks = WorldTrial::Moments;
+                    if ( !formBuilt( t.what ) )
+                        return;
+                }
+                t.job = JobE::NEXT;
+            }
         }
     }
     if ( !drawNextLook() )
@@ -4558,6 +4790,11 @@ void EffectShader::stepTrial()
     float least = 1e9f;
     for ( int i = 0; i < t.looks; ++i )
         least = std::min( least, readLook( i ) );
+    if ( job == JobE::FORM )
+    {
+        judgeForm( least, Eb, now );
+        return;
+    }
     static const bool Log = getenv( "KALEIDO_TRIAL_LOG" ) != nullptr;
     if ( Log )
         fprintf( stderr, "LOOK %s %s: %.3f, t=%.1f\n", fragmentName(), job == JobE::BACK ? "back" : "ahead", least,
@@ -4574,7 +4811,7 @@ void EffectShader::stepTrial()
         }
         return;
     }
-    t.low = least < WorldTrial::FadesOut ? t.low + 1 : 0;
+    t.low = least < ( m_chain3D ? WorldTrial::FadesOut3D : WorldTrial::FadesOut ) ? t.low + 1 : 0;
     if ( t.low >= 2 && leaveWorld( true ) )
     {
         fprintf( stderr, "TRIAL %s: nothing to see here in %.0f s (%.3f), the next world comes\n", fragmentName(),
@@ -5373,12 +5610,13 @@ bool EffectShader::opensAt( int s, float x ) const
 }
 
 /**  The 3D labs' worlds as their cameras see them, read once: Engine/chain3d_worlds.tsv for the flight through them,
- * Engine/chain3d_slices.tsv for the cut (a world stretched along one direction draws the photo out into stripes).
+ * Engine/chain3d_slices.tsv for the cut (a world stretched along one direction draws the photo out into stripes, thin
+ * walls that a fold core repeats down to dust leave a carpet of crumbs).
  *
  * @param slice  The slice lab's table instead of the 3D lab's. (in)
  *
  * @return
- *   The poorness -- the larger of the haze and the carpet share, for the cut of the stripes and the grain -- of the
+ *   The poorness -- the larger of the haze and the carpet share, for the cut of stripes, grain and crumbs -- of the
  * world at (space * 22 + core) * 22 + body (positions in the energy order); empty without the table.
  **/
 static const std::vector<float> &worldPoornessTable( bool slice )
@@ -5418,7 +5656,7 @@ static const std::vector<float> &worldPoornessTable( bool slice )
 float EffectShader::worldPoorness( const float *x ) const
 {
     static const bool Off = getenv( "KALEIDO_NO_WORLD_FILTER" ) != nullptr;
-    const bool        slice = m_fragmentShaderFilename.find( "ChainSlice3D" ) != std::string::npos;
+    const bool        slice = isSliceLab();
     if ( Off || ( !slice && m_fragmentShaderFilename.find( "ChainLab3D" ) == std::string::npos ) )
         return 0.f;
     const std::vector<float> &t = worldPoornessTable( slice );
@@ -5707,14 +5945,10 @@ void EffectShader::stepChainCam( const AudioFeatures &f )
     }
     if ( m_camHostLoc < 0 || m_camZLoc < 0 || m_camGazeLoc < 0 )
         return; // not a 3D chain
-    float speed_p = 0.5f, cam_p = 0.f;
+    float cam_p = 0.f;
     for ( const Uniform *u : m_uniforms )
-    {
-        if ( u->getName() == "speedP" )
-            speed_p = u->snapshotValue();
         if ( u->getName() == "camP" )
             cam_p = u->snapshotValue();
-    }
     const auto now = EngineClock::now();
     if ( m_cam.pending )
     {
@@ -5764,13 +5998,28 @@ void EffectShader::stepChainCam( const AudioFeatures &f )
             m_cam.holdDur = std::uniform_real_distribution<float>( 120.f, 300.f )( m_cam.rng );
         }
     }
+    flyChainCam( dt, d_adv );
+    uploadChainCam();
+}
+
+void EffectShader::flyChainCam( float dt, float d_adv )
+{
     // The flight: the shader's old closed form (0.15 + 0.25 speed_p) * time +
     // 1.5 * audioAdvance, differentiated, times the speed of the gaze.
+    float speed_p = 0.5f;
+    for ( const Uniform *u : m_uniforms )
+        if ( u->getName() == "speedP" )
+            speed_p = u->snapshotValue();
     const float s = m_cam.f * m_cam.f * ( 3.f - 2.f * m_cam.f ); // smoothstep, as the shader pans
     const float sp = GazeSpeed[m_cam.g0] + ( GazeSpeed[m_cam.g1] - GazeSpeed[m_cam.g0] ) * s;
     const float speed_k = 0.15f + 0.25f * ( speed_p < 0.f ? 0.f : ( speed_p > 1.f ? 1.f : speed_p ) );
     m_cam.z += sp * ( speed_k * dt + 1.5f * d_adv );
+}
 
+void EffectShader::uploadChainCam() const
+{
+    if ( m_camHostLoc < 0 || m_camZLoc < 0 || m_camGazeLoc < 0 )
+        return;
     glUniform1f( m_camHostLoc, 1.f );
     glUniform1f( m_camZLoc, m_cam.z );
     glUniform3f( m_camGazeLoc, static_cast<float>( m_cam.g0 ), static_cast<float>( m_cam.g1 ), m_cam.f );

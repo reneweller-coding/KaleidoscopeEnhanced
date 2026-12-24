@@ -636,8 +636,12 @@ Marschs mit bis zu 100 Schritten.
   die Stellschraube `tiltP` der 2D-Labore (s. „Die Zeitneigung“).
 * Leistung: 117–120 fps, GPU 2,9 ms (3D-Labor 4–5 ms). Jede neue
   Weltkombination kostet einmal ~20–30 ms (wie im 3D-Labor).
-* Bekannt: Sehr feine Faltkerne zerfallen im Schnitt zu Splittern und
-  bleiben dunkel.
+* **Kein Staub mehr (seit 24.12.):** Dünnwandige Körper unter einem feinen
+  Faltkern zerfielen im Schnitt zu einem graubraunen Teppich ohne Form und Foto.
+  Die Tabelle `Engine/chain3d_slices.tsv` zählt jetzt auch, wie oft der Schnitt in
+  die Körper hinein- und herausläuft, und hält solche Welten fern. Dazu probiert
+  das Labor die nächste Oberfläche und die nächste Raumform unsichtbar aus, wie
+  das 2D-Labor (oben, „Unsichtbare Vorprüfung“).
 * `isoP` (seit 03.10.): **Höhenlinien des Abstandsfelds** – um jeden Körper
   seine Linien wie auf einer Landkarte, jede vierte kräftiger, alle laufen
   langsam nach außen (Uhr, nie Audio; der Kick hellt sie nur auf). Unter

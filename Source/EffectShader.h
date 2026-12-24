@@ -559,7 +559,7 @@ public:
     // The fragment-shader file this effect uses (for the debug overlay).
     /**  Leaves the world on screen because it shows nothing (RenderPipeline::updateEmptyLab()): a lab that plays in
      * acts goes on to its next act, the 3D lab turns its fold core to none, and its space to the plain lattice if that
-     * was not it.
+     * was not it.  The slice lab first takes what it has tried out of sight and found good (stepTrial()).
      *
      * @param soon  The world will show nothing in a few seconds (stepTrial()), it still does: the change takes its
      * usual time.  Otherwise it is a short one, for there is nothing to see. (in)
@@ -1464,6 +1464,16 @@ protected:
         int    last[2] = { -1, -1 }; ///< m_cpLast
         int    act = 0;              ///< m_cpAct
         double lastAt = 0.0;         ///< m_cpLastAt
+        /** @name The 3D labs' own (runChain3D()). */
+        /** @{ */
+        GLuint gbTex[2] = {};             ///< m_gbTex
+        GLuint gbFbo = 0;                 ///< m_gbFbo
+        GLuint stTex = 0;                 ///< m_stTex
+        GLuint stFbo = 0;                 ///< m_stFbo
+        int    last3[3] = { -1, -1, -1 }; ///< m_cpLast3
+        float  hide = 0.f;                ///< m_geomHide
+        float  hideT = 0.f;               ///< m_geomHideT
+        /** @} */
     };
     /** The worlds a lab tries out of sight (24.12.2026, stepTrial()).
      *
@@ -1472,6 +1482,10 @@ protected:
      * while the current one plays, drawn tiny with the photos on screen for several moments to come, and rolled again
      * when nothing is to be seen.  The world on screen is drawn a few seconds ahead of itself the same way: when it is
      * about to go empty the next one comes in time.
+     *
+     * The slice lab has two searches: for the next surface on the world as it stands (next), and for the next step of
+     * the world itself -- another space, fold core or body (form), which takes a geometry program of its own.  Both are
+     * looked at with the photo on screen alone: these labs do not show the second one.
      **/
     struct WorldTrial
     {
@@ -1481,6 +1495,7 @@ protected:
             NONE, ///< Nothing.
             NEXT, ///< The next world, at all moments, with both photos.
             BACK, ///< A world that has just come back with its section.
+            FORM, ///< A 3D lab's next space, fold core or body.
             SHOWN ///< The world on screen, some seconds ahead.
         };
         static constexpr int   W = 240;                    ///< Width of the tiny picture.
@@ -1490,7 +1505,9 @@ protected:
         static constexpr int   Moments = 6;                ///< Moments a new world is looked at, 0 to 60 seconds ahead.
         static constexpr int   Looks = 2 * Moments;        ///< Looks at most: every moment with both photos.
         static constexpr int   AtOnce = 4;                 ///< Rolls tried in one frame, where there is no time ahead.
-        static constexpr float Ahead = 11.f; ///< Seconds the world on screen is looked at ahead of itself.
+        static constexpr float Ahead = 11.f;       ///< Seconds the world on screen is looked at ahead of itself.
+        static constexpr float FadesOut3D = 0.07f; ///< The same in a 3D lab: a cut in a carpet of crumbs still has
+                                                   ///< some.
         static constexpr float FadesOut = 0.055f;          ///< Structure under which it is about to show nothing.
         ChainWorld             next;                       ///< The next world.
         ChainWorld             best;                       ///< The best roll of the search.
@@ -1501,7 +1518,15 @@ protected:
         bool                   settled = false;            ///< next may be shown.
         bool                   ok[2] = { true, true };     ///< Which photo shows next.
         bool                   bestOk[2] = { true, true }; ///< The same of best.
-        bool                   back = false; ///< A world came back with its section and is to be looked at.
+        bool                   back = false;  ///< A world came back with its section and is to be looked at.
+        bool                   shows = false; ///< next was found to show something (not only the best of a bad lot).
+        int                    form = -1;     ///< Structure stage the 3D lab's world changes next, -1: none rolled.
+        float                  formTo = 0.f;               ///< Its new value.
+        float                  formBest = 0.f;             ///< The best roll of that search.
+        WorldJudge             formJudge;                  ///< Decides about those rolls.
+        bool                   formSettled = false;        ///< formTo may be shown.
+        bool                   formShows = false;          ///< formTo was found to show something.
+        float                  sinceForm = 0.f;            ///< Seconds since formTo was looked at.
         float                  Eb = 0.5f;                  ///< The music's energy next was rolled for.
         int                    drawn = 0;                  ///< Looks drawn in this job.
         int                    looks = 0;                  ///< Looks the job has.
@@ -1589,6 +1614,14 @@ protected:
      * @param f  This frame's audio features (the flight speed and gaze follow them). (in)
      **/
     void stepChainCam( const AudioFeatures &f );
+    /**  Moves the flight on by a stretch of time.
+     *
+     * @param dt     Seconds. (in)
+     * @param d_adv  How far the music's advance went in it. (in)
+     **/
+    void flyChainCam( float dt, float d_adv );
+    /** Uploads the camera (program must be bound). */
+    void uploadChainCam() const;
     // ---- Specialised variants of the chain labs ----
     // One lab shader holds every class; the GPU reserves registers for the
     // heaviest branch on every pixel.  A variant with the classes on screen
@@ -1744,8 +1777,8 @@ protected:
     /**  How poor the 3D lab's world at the structure knob values looks from the lab's camera: its share of rays
      * into the haze, its share of pixels on a fine-grained carpet, or a stretch of the flight in haze, whichever is
      * worst (Engine/chain3d_worlds.tsv, measured by Tools/chain3d_world_probe.py); for the slice lab the share of its
-     * cut drawn out into stripes or ground to grain (Engine/chain3d_slices.tsv).  Above 0.4 (WorldLine) the world
-     * counts as poor.
+     * cut drawn out into stripes, ground to grain or crumbled (Engine/chain3d_slices.tsv).  Above 0.4 (WorldLine) the
+     * world counts as poor.
      *
      * @param x  Knob value per walk stage, as m_walk.x0; only the structure stages 5..7 are read. (in)
      *
@@ -1929,7 +1962,12 @@ protected:
      *   The world; m_trial.ok says which photo shows it.
      **/
     ChainWorld takeWorld( float Eb, double now );
+    /** Whether this is the lab that shows a cut through the 3D worlds. */
+    bool isSliceLab() const { return m_fragmentShaderFilename.find( "ChainSlice3D" ) != std::string::npos; }
     /**  Whether this lab tries its worlds out of sight: it plays in acts, and no test hook asks for fixed worlds.
+     *
+     * Of the two 3D labs only the slice lab does: the flight through the worlds was never empty in 45 minutes measured,
+     * and there a trial only rolled good worlds again.
      *
      * @return
      *   False also with KALEIDO_NO_CHAIN_FILTER or KALEIDO_NO_TRIAL set.
@@ -1973,6 +2011,60 @@ protected:
     void judgeNext( float Eb, double now );
     /** Ends the search: the best world seen is the next one, with the photo that shows it. */
     void takeBest();
+    /**  A 3D lab's world once everything under way has arrived: its structure, and the surface it is walking to.
+     *
+     * @return
+     *   The world, no stage fading.
+     **/
+    ChainWorld comingWorld() const;
+    /**  Whether the geometry program of a 3D lab's world is there; asks the helper for it if not.
+     *
+     * @param c  The world, no stage fading. (in)
+     *
+     * @return
+     *   True when it can be drawn.
+     **/
+    bool formBuilt( const ChainWorld &c );
+    /**  The structure stage a 3D lab changes next: the one that has stood longest.
+     *
+     * @return
+     *   5 .. 7, or -1 while one of them changes (or the shader has none).
+     **/
+    int nextForm() const;
+    /**  Whether the trial still looks for a structure stage's next value: a change that is due waits for it.
+     *
+     * @param s  Structure stage 5 .. 7. (in)
+     *
+     * @return
+     *   False once a value is found, and where nothing is tried.
+     **/
+    bool formPending( int s ) const;
+    /**  Prepares the look at a 3D lab's next structure; rolls one if there is none.
+     *
+     * @param Eb   The music's energy 0..1, raised by a build-up. (in)
+     * @param now  The wall clock, seconds since the epoch. (in)
+     *
+     * @return
+     *   True if the job is set.
+     **/
+    bool beginForm( float Eb, double now );
+    /**  Judges a 3D lab's next structure by the looks at it, and rolls another one if need be.
+     *
+     * @param least  The least structure of the looks. (in)
+     * @param Eb     The music's energy 0..1, raised by a build-up. (in)
+     * @param now    The wall clock, seconds since the epoch. (in)
+     **/
+    void judgeForm( float least, float Eb, double now );
+    /**  Target of a walk: for a 3D lab's structure the one tried out of sight, else a fresh roll (pickWalk()).
+     *
+     * @param s    Walk stage. (in)
+     * @param Eb   The music's energy 0..1, raised by a build-up. (in)
+     * @param now  The wall clock, seconds since the epoch. (in)
+     *
+     * @return
+     *   The knob value to walk to.
+     **/
+    float takeWalk( int s, float Eb, double now );
     /** One frame of the trials (WorldTrial): at most one look drawn, and the finished looks judged. */
     void stepTrial();
     /**  Brings a new world in behind a mask: the current one becomes the old one, the new one starts at mask 0.

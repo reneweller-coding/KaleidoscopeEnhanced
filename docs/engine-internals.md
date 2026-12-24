@@ -17244,8 +17244,8 @@ with the photos on screen, by the same passes and the same last shader as the re
 
 The net stays: after two seconds instead of four, and its change takes 2.8 seconds, for there is nothing to fade gently.
 In an export the passes are built on use, so what is shown does not depend on when a build is done.  Without the trials:
-`KALEIDO_NO_TRIAL` (also `KALEIDO_NO_CHAIN_FILTER`, and the class sweep).  `KALEIDO_TRIAL_LOG=1` prints every look.  The 3D
-labs and the older labs have the net only.
+`KALEIDO_NO_TRIAL` (also `KALEIDO_NO_CHAIN_FILTER`, and the class sweep).  `KALEIDO_TRIAL_LOG=1` prints every look.  The slice
+lab has it too since (116); the flight through the 3D worlds has the net only, the older labs neither.
 
 **Does the tiny picture tell the truth?**  The looks at the world on screen against the picture eleven seconds later (two
 recordings of seven minutes): correlation 0.93 and 0.69, typical error 13 and 12 %.
@@ -17277,3 +17277,46 @@ The step from one map to two is the big one.  A third adds a little (3 to 6 % mo
 further away).  A fourth adds nothing (-2 % [-5, +1] and -3 % [-5, 0]) and half as many empty pictures again.  The worlds of
 the acts have three at most (`buildWorld()`), and that stays so.  Three alone would not have helped: the green world had
 three.  Nearly all empty pictures fell on two of the six photos, which is why the trial uses the photo itself.
+
+## 24.12.2026 (116): the slice lab without its carpets
+
+**The question** after (115): do the two 3D labs run empty as well?  Three photos, two recordings of seven minutes each per
+lab, 480 x 270: ChainLab3D (the flight) never, in 42 minutes.  ChainSlice3D (the cut) stood below 0.045 for 1.3 to 3.4 % of
+the time and below 0.08 for 11 to 21 %, in the same places on all three photos.  So here it is the world, not the photo --
+the opposite of the 2D lab.  At 1920 x 1080 the places are not empty: they are a grey-brown carpet of crumbs without a shape
+and without the photo.
+
+**The cause.**  The seven worst of 36 worlds were thin-walled bodies (gyroid, Schwarz P and D) under a fold core that repeats
+them down to dust.  The table of poor cuts (`Engine/chain3d_slices.tsv`) thought them the best there are: it measured how the
+photo lies on the cut (stripes, grain, one tone), not what the cut goes through.
+
+**The measure.**  `Tools/chain3d_world_probe.py slice` counts now how often the cut goes in and out of a body on short strips
+(`crumb`).  Against the films its rank correlation with the picture's structure is -0.86; with 3 * crumb in the poorness all
+seven carpets lie above the line 0.4 and none of the 26 good worlds.  In two recordings it was not tuned on it marks four worlds:
+the only thin one, and among the others two that the structure number had passed -- wide plain brown fields between dark
+islands, dust as well.  28 % of the 9680 worlds are poor now (19 % before).
+
+**The trial.**  The slice lab also tries out of sight, as the 2D lab does (115), with two searches: the next surface on the
+world as it stands, and the next step of the world itself (space, fold core or body: `beginForm()`, `judgeForm()`), which is a
+geometry program of its own.  A structure change that is due waits for its verdict until it is twice due (`formPending()`).
+If no surface of twelve shows anything on a world, the world changes at once.  The first draw of a new geometry costs the
+picture about 50 ms, at every change of the world as ever; a rejected one costs it too, so two tries are at least two seconds
+apart, and the table keeps most of them from being needed.  The flight does without the trial: there it only rolled good worlds
+again.
+
+**A target picked ahead was thrown away**, and that is older than the trial: a structure stage that is due picks its target and
+has its geometry built while it waits for the next phrase of the music.  If the phrase did not come before the stage was one and
+a half times due, the walk rolled a new target instead -- the building had been for nothing -- and the old one stayed marked as
+picked, for a later world it was never meant for; the trial then left that stage alone for good.  In two sets of recordings 12 of 58
+walks took what had been tried.  Every walk takes the target picked ahead now, and a world that changes forgets what was picked for
+the one before (`startWalk()`) -- 35 of 36 then.
+
+**Before and after**, 1920 x 1080, four recordings of three and a half minutes on the hardest photo:
+
+| below 0.08 | seed 11 | seed 12 | seed 13 | seed 14 |
+|---|---|---|---|---|
+| before | 3.8 % | 16.0 % | 0.5 % | 0.0 % |
+| after | 0.0 % | 0.0 % | 0.0 % | 0.0 % |
+
+A fifth recording (seed 15, after only) had none either.  The least structure in the looks ahead was 0.10 (before the table and the
+picked targets were right: 0.04).  Not covered: the older labs have neither net nor trial, and the flight has the net only.

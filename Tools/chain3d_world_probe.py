@@ -37,9 +37,14 @@ picture's two directions (a pixel of a 540-line picture apart) and counts
           (over the worse half of the planes: some variants of a class twist more than others)
   fine    share of points where more than about 25 photos lie across the picture -- grain
   flat    share of points where less than a quarter of the photo does -- one tone
+  crumb   how often the cut goes in or out of a body on strips of an eighth of the picture's height (24 points, sixteen
+          strips on six planes; 1 = twelve times a strip) -- thin walls that a fold core repeats down to dust
 
-slice poorness = max(1.6 * stripe, 0.8 * fine, flat), against the same line 0.4: the striped stretches looked at by eye
-had stripe 0.40 .. 0.93, the good ones 0.01 .. 0.15.  Four spaces of the twenty hold nearly all the poor worlds.
+slice poorness = max(1.6 * stripe, 0.8 * fine, flat, 3 * crumb), against the same line 0.4: the striped stretches looked
+at by eye had stripe 0.40 .. 0.93, the good ones 0.01 .. 0.15.  Four spaces of the twenty hold nearly all the striped
+worlds.  crumb (24.12.2026) came from 36 worlds measured in films of the lab: the photo's structure in the picture falls
+with it (rank correlation -0.86, stripe, fine and flat did not see it), the seven worlds that were a carpet had
+0.14 .. 0.25, the 26 good ones 0 .. 0.11.  28 % of the worlds lie above the line (without crumb 19 %).
 
     python Tools/chain3d_world_probe.py slice    (after changing ChainSlice3D's world or view -> Engine/chain3d_slices.tsv)
 """
@@ -182,6 +187,44 @@ void main()
 """
 
 
+CRUMB_PROBE = r"""
+float gXs, gXc, gXb;
+float cutD(vec3 p) { gDR = 1.0; return fieldK(p * gWorldK, gXs, gXc, gXb, 0) / gWorldK; }
+void main()
+{
+    ivec2 ip = ivec2(gl_FragCoord.xy);
+    int ci = ip.x, si = ip.y / 22, bi = ip.y - si * 22;
+    if (ci >= 22 || si >= 20) { fragColor = vec4(0.0, 0.0, 0.0, 1.0); return; }
+    gXs = (float(si) + 0.5) / 20.0; gXc = (float(ci) + 0.5) / 22.0; gXb = (float(bi) + 0.5) / 22.0;
+    gRot = 0.3; gSpread = 0.4; gMw = 0.0; gWorldK = 2.0; gPathAmp = 0.5; gThin = 0.25;
+    float sView = 2.0 * sliceZoom(ordco(pickStage(gXc, 22)));
+    int n = 0, edges = 0;
+    for (int c = 0; c < 6; ++c) {
+        float tm = 11.0 + 97.0 * float(c);
+        gT = 0.3 * tm; gRot = 0.3 + 1.7 * float(c);
+        vec3 N = normalize(sliceAxis(float(c), tm)); vec3 x0 = normalize(cross(vec3(0.31, 0.83, 0.47), N)), y0 = cross(N, x0);
+        float a = 0.015 * tm; vec3 sX = cos(a) * x0 + sin(a) * y0, sY = cos(a) * y0 - sin(a) * x0;
+        vec3 sc0 = vec3(0.0, 0.0, 0.25 * camFlight(gT));
+        gCam = sc0 - vec3(0.0, 0.0, 6.0);
+        // sixteen strips of 24 points, 1/200 of the picture's height apart: how often the cut goes in and out of a body
+        for (int k = 0; k < 16; ++k) {
+            vec2 r = hash22(vec2(float(k) * 1.37 + float(c) * 7.1, float(k) * 0.71 + 3.3));
+            vec2 p = vec2((r.x - 0.5) * 1.7, r.y - 0.5);
+            float was = 0.0;
+            for (int i = 0; i < 24; ++i) {
+                vec2 pi = p + vec2(0.005 * float(i), 0.0);
+                float s = step(cutD(sc0 + (sX * pi.x + sY * pi.y) * sView), 0.0);
+                if (i > 0 && s != was) ++edges;
+                was = s;
+            }
+            ++n;
+        }
+    }
+    fragColor = vec4(float(edges) / (12.0 * float(n)), 0.0, 0.0, 1.0);
+}
+"""
+
+
 def render(lab, probe):
     """One PresetEditor frame of the lab with the probe's main: an array [row from the bottom][column][3], 0..1."""
     src = io.open(os.path.join(ROOT, "Scene2D", lab + ".frag"), encoding="utf-8").read()
@@ -202,7 +245,7 @@ def render(lab, probe):
 
 
 def write(out, im, head, poorness):
-    """Every world's row (positions, poorness, the three measures) under the header."""
+    """Every world's row (positions, poorness, the measures: im's channels) under the header."""
     rows, poor = [], 0
     for si in range(NS):
         for ci in range(NC):
@@ -210,20 +253,22 @@ def write(out, im, head, poorness):
                 m = im[si * NB + bi, ci]
                 p = poorness(*m)
                 poor += p > POOR
-                rows.append("%d\t%d\t%d\t%.3f\t%.3f\t%.3f\t%.3f" % (si, ci, bi, p, m[0], m[1], m[2]))
+                rows.append("\t".join(["%d" % v for v in (si, ci, bi)] + ["%.3f" % v for v in (p, *m)]))
     io.open(out, "w", encoding="utf-8", newline="\n").write("\n".join(head + rows) + "\n")
     print("%d worlds, %d poor (%.0f %%) -> %s" % (len(rows), poor, 100.0 * poor / len(rows), out))
 
 
 def main():
     if sys.argv[1:] == ["slice"]:
-        write(OUT_SLICE, render("ChainSlice3D", SLICE_PROBE),
+        im = np.dstack([render("ChainSlice3D", SLICE_PROBE), render("ChainSlice3D", CRUMB_PROBE)[..., :1]])
+        write(OUT_SLICE, im,
               ["# The slice lab's worlds as its cut shows them (Tools/chain3d_world_probe.py slice; read by EffectShader).",
-               "# space core body (positions in the energy order), poorness = max(1.6 stripe, 0.8 fine, flat) (poor above"
-               " %.2f)," % POOR,
-               "# stripe (share of the cut where the photo is stretched 3.5 times as far one way as the other), fine",
-               "# (share with more than 25 photos across the picture), flat (share with less than a quarter of one)."],
-              lambda stripe, fine, flat: max(1.6 * stripe, 0.8 * fine, flat))
+               "# space core body (positions in the energy order), poorness = max(1.6 stripe, 0.8 fine, flat, 3 crumb)",
+               "# (poor above %.2f), stripe (share of the cut where the photo is stretched 3.5 times as far one way as the"
+               % POOR,
+               "# other), fine (share with more than 25 photos across the picture), flat (share with less than a quarter of",
+               "# one), crumb (how often the cut goes in and out of a body within an eighth of the picture's height)."],
+              lambda stripe, fine, flat, crumb: max(1.6 * stripe, 0.8 * fine, flat, 3.0 * crumb))
         return
     write(OUT, render("ChainLab3D", PROBE),
           ["# The 3D chain lab's worlds as its camera sees them (Tools/chain3d_world_probe.py; read by EffectShader).",
