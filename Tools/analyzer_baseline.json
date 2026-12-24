@@ -61,10 +61,25 @@
     "moves": true,
     "p90": 0.3911
    },
+   "calm": {
+    "mean": 0.0,
+    "moves": false,
+    "p90": 0.0
+   },
    "centroid": {
     "mean": 0.4195,
     "moves": true,
     "p90": 0.4246
+   },
+   "centroid_c": {
+    "mean": 0.4195,
+    "moves": true,
+    "p90": 0.4246
+   },
+   "chord_p": {
+    "mean": 0.0024,
+    "moves": true,
+    "p90": 0.0087
    },
    "chroma": {
     "mean": 0.3448,
@@ -106,6 +121,11 @@
     "moves": true,
     "p90": 0.455
    },
+   "hat_v": {
+    "mean": 0.2042,
+    "moves": true,
+    "p90": 0.3952
+   },
    "hcdf": {
     "mean": 0.0546,
     "moves": true,
@@ -120,6 +140,16 @@
     "mean": 0.3396,
     "moves": true,
     "p90": 0.5903
+   },
+   "kick_v": {
+    "mean": 0.3395,
+    "moves": true,
+    "p90": 0.5257
+   },
+   "lean_c": {
+    "mean": -0.4119,
+    "moves": true,
+    "p90": -0.2936
    },
    "level": {
     "mean": 0.6074,
@@ -162,7 +192,7 @@
     "p90": 0.5989
    },
    "phrase_pos": {
-    "mean": 0.5275,
+    "mean": 0.5273,
     "moves": true,
     "p90": 0.8631
    },
@@ -180,6 +210,11 @@
     "mean": 0.9688,
     "moves": true,
     "p90": 0.998
+   },
+   "rough_c": {
+    "mean": 0.3052,
+    "moves": true,
+    "p90": 0.3266
    },
    "roughness": {
     "mean": 0.3051,
@@ -201,6 +236,11 @@
     "moves": true,
     "p90": 0.241
    },
+   "snare_v": {
+    "mean": 0.0625,
+    "moves": true,
+    "p90": 0.2531
+   },
    "spread": {
     "mean": 1.0,
     "moves": false,
@@ -216,10 +256,15 @@
     "moves": false,
     "p90": 0.0
    },
-   "swell_c": {
-    "mean": 0.1559,
+   "strike_p": {
+    "mean": 0.7395,
     "moves": true,
-    "p90": 0.7282
+    "p90": 0.7916
+   },
+   "swell_c": {
+    "mean": 0.1625,
+    "moves": true,
+    "p90": 0.7462
    },
    "tempo_ac": {
     "mean": 120.0,
@@ -240,6 +285,16 @@
     "mean": 1.0,
     "moves": false,
     "p90": 1.0
+   },
+   "timbre_p": {
+    "mean": 0.015,
+    "moves": true,
+    "p90": 0.0521
+   },
+   "tune_c": {
+    "mean": 0.2525,
+    "moves": true,
+    "p90": 0.349
    },
    "valence": {
     "mean": 0.8705,
@@ -269,9 +324,9 @@
     "p90": 0.564
    },
    "bar_phase_c": {
-    "mean": 0.2649,
+    "mean": 0.2664,
     "moves": true,
-    "p90": 0.8084
+    "p90": 0.809
    },
    "beat_c": {
     "mean": 0.0679,
@@ -303,10 +358,25 @@
     "moves": true,
     "p90": 0.435
    },
+   "calm": {
+    "mean": 0.7881,
+    "moves": true,
+    "p90": 1.0
+   },
    "centroid": {
     "mean": 0.4289,
     "moves": true,
     "p90": 0.4504
+   },
+   "centroid_c": {
+    "mean": 0.4328,
+    "moves": true,
+    "p90": 0.4816
+   },
+   "chord_p": {
+    "mean": 0.4477,
+    "moves": true,
+    "p90": 0.8262
    },
    "chroma": {
     "mean": 0.4252,
@@ -339,7 +409,7 @@
     "p90": 1.0
    },
    "harm_c": {
-    "mean": 0.319,
+    "mean": 0.3221,
     "moves": true,
     "p90": 0.676
    },
@@ -347,6 +417,11 @@
     "mean": 0.0379,
     "moves": true,
     "p90": 0.1322
+   },
+   "hat_v": {
+    "mean": 0.3136,
+    "moves": true,
+    "p90": 0.9606
    },
    "hcdf": {
     "mean": 0.3254,
@@ -363,15 +438,25 @@
     "moves": true,
     "p90": 0.261
    },
+   "kick_v": {
+    "mean": 0.4031,
+    "moves": true,
+    "p90": 0.7956
+   },
+   "lean_c": {
+    "mean": 0.0974,
+    "moves": true,
+    "p90": 0.6181
+   },
    "level": {
     "mean": 0.4218,
     "moves": true,
     "p90": 0.4951
    },
    "level_c": {
-    "mean": 0.4217,
+    "mean": 0.4054,
     "moves": true,
-    "p90": 0.4951
+    "p90": 0.471
    },
    "melody": {
     "mean": 0.3992,
@@ -404,7 +489,7 @@
     "p90": 0.293
    },
    "phrase_pos": {
-    "mean": 0.5087,
+    "mean": 0.5092,
     "moves": true,
     "p90": 0.901
    },
@@ -423,8 +508,13 @@
     "moves": true,
     "p90": 0.987
    },
+   "rough_c": {
+    "mean": 0.0849,
+    "moves": true,
+    "p90": 0.2144
+   },
    "roughness": {
-    "mean": 0.0654,
+    "mean": 0.0653,
     "moves": true,
     "p90": 0.186
    },
@@ -434,7 +524,7 @@
     "p90": 2.5
    },
    "sharpness": {
-    "mean": 0.2524,
+    "mean": 0.2525,
     "moves": true,
     "p90": 0.278
    },
@@ -443,25 +533,35 @@
     "moves": true,
     "p90": 0.208
    },
-   "spread": {
-    "mean": 0.1206,
+   "snare_v": {
+    "mean": 0.0913,
     "moves": true,
-    "p90": 0.2064
+    "p90": 0.338
+   },
+   "spread": {
+    "mean": 0.1207,
+    "moves": true,
+    "p90": 0.2069
    },
    "spread_c": {
-    "mean": 0.1202,
+    "mean": 0.1408,
     "moves": true,
-    "p90": 0.2312
+    "p90": 0.2344
    },
    "stereo_bal": {
     "mean": -0.0042,
     "moves": true,
     "p90": 0.0088
    },
-   "swell_c": {
-    "mean": 0.0145,
+   "strike_p": {
+    "mean": 0.161,
     "moves": true,
-    "p90": 0.05
+    "p90": 0.7082
+   },
+   "swell_c": {
+    "mean": 0.1972,
+    "moves": true,
+    "p90": 0.4381
    },
    "tempo_ac": {
     "mean": 63.8398,
@@ -483,10 +583,20 @@
     "moves": true,
     "p90": 1.0
    },
-   "valence": {
-    "mean": 0.674,
+   "timbre_p": {
+    "mean": 0.3509,
     "moves": true,
-    "p90": 0.872
+    "p90": 0.9902
+   },
+   "tune_c": {
+    "mean": 0.111,
+    "moves": true,
+    "p90": 0.5035
+   },
+   "valence": {
+    "mean": 0.6699,
+    "moves": true,
+    "p90": 0.876
    },
    "valence_raw": {
     "mean": 0.6725,
@@ -501,19 +611,19 @@
     "p90": 0.086
    },
    "arousal": {
-    "mean": 0.6185,
+    "mean": 0.6234,
     "moves": true,
-    "p90": 0.821
+    "p90": 0.82
    },
    "arousal_c": {
-    "mean": 0.6197,
+    "mean": 0.6239,
     "moves": true,
     "p90": 0.728
    },
    "bar_phase_c": {
-    "mean": 0.5016,
+    "mean": 0.508,
     "moves": true,
-    "p90": 0.8929
+    "p90": 0.8979
    },
    "beat_c": {
     "mean": 0.3795,
@@ -536,19 +646,34 @@
     "p90": 329.0
    },
    "breath": {
-    "mean": 0.0096,
+    "mean": 0.0095,
     "moves": true,
     "p90": 0.0
    },
    "buildup": {
-    "mean": 0.3232,
+    "mean": 0.3246,
     "moves": true,
-    "p90": 0.4564
+    "p90": 0.456
+   },
+   "calm": {
+    "mean": 0.0,
+    "moves": false,
+    "p90": 0.0
    },
    "centroid": {
-    "mean": 0.4403,
+    "mean": 0.4532,
     "moves": true,
-    "p90": 0.4922
+    "p90": 0.4967
+   },
+   "centroid_c": {
+    "mean": 0.4532,
+    "moves": true,
+    "p90": 0.4967
+   },
+   "chord_p": {
+    "mean": 0.5584,
+    "moves": true,
+    "p90": 0.8472
    },
    "chroma": {
     "mean": 0.121,
@@ -590,6 +715,11 @@
     "moves": true,
     "p90": 0.563
    },
+   "hat_v": {
+    "mean": 0.2953,
+    "moves": true,
+    "p90": 0.4983
+   },
    "hcdf": {
     "mean": 0.192,
     "moves": true,
@@ -604,6 +734,16 @@
     "mean": 0.3312,
     "moves": true,
     "p90": 0.5918
+   },
+   "kick_v": {
+    "mean": 0.3313,
+    "moves": true,
+    "p90": 0.5342
+   },
+   "lean_c": {
+    "mean": -0.0364,
+    "moves": true,
+    "p90": 1.0
    },
    "level": {
     "mean": 0.4206,
@@ -646,7 +786,7 @@
     "p90": 0.61
    },
    "phrase_pos": {
-    "mean": 0.4935,
+    "mean": 0.4938,
     "moves": true,
     "p90": 0.898
    },
@@ -665,10 +805,15 @@
     "moves": true,
     "p90": 1.0
    },
-   "roughness": {
-    "mean": 0.1087,
+   "rough_c": {
+    "mean": 0.1096,
     "moves": true,
-    "p90": 0.199
+    "p90": 0.1655
+   },
+   "roughness": {
+    "mean": 0.1093,
+    "moves": true,
+    "p90": 0.196
    },
    "sec_thr": {
     "mean": 2.5,
@@ -676,22 +821,27 @@
     "p90": 2.5
    },
    "sharpness": {
-    "mean": 0.2839,
+    "mean": 0.2945,
     "moves": true,
-    "p90": 0.352
+    "p90": 0.355
    },
    "snare_c": {
     "mean": 0.2808,
     "moves": true,
     "p90": 0.547
    },
+   "snare_v": {
+    "mean": 0.2809,
+    "moves": true,
+    "p90": 0.4863
+   },
    "spread": {
-    "mean": 0.9313,
+    "mean": 0.9679,
     "moves": true,
     "p90": 1.0
    },
    "spread_c": {
-    "mean": 0.9398,
+    "mean": 0.9676,
     "moves": true,
     "p90": 0.9999
    },
@@ -700,8 +850,13 @@
     "moves": false,
     "p90": 0.0
    },
+   "strike_p": {
+    "mean": 0.6788,
+    "moves": true,
+    "p90": 0.8042
+   },
    "swell_c": {
-    "mean": 0.0169,
+    "mean": 0.0171,
     "moves": true,
     "p90": 0.073
    },
@@ -725,13 +880,23 @@
     "moves": true,
     "p90": 1.0
    },
-   "valence": {
-    "mean": 0.8456,
+   "timbre_p": {
+    "mean": 0.3341,
     "moves": true,
-    "p90": 0.894
+    "p90": 0.9868
+   },
+   "tune_c": {
+    "mean": 0.0317,
+    "moves": true,
+    "p90": 0.2187
+   },
+   "valence": {
+    "mean": 0.8459,
+    "moves": true,
+    "p90": 0.895
    },
    "valence_raw": {
-    "mean": 0.8431,
+    "mean": 0.8429,
     "moves": true,
     "p90": 0.906
    }
