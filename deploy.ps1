@@ -204,7 +204,7 @@ New-Item -ItemType Directory -Force -Path $modelsDir | Out-Null
 
 Dieser Ordner ist absichtlich leer. Die 3D-Modelle sind optionaler
 Zusatzinhalt und werden getrennt heruntergeladen -- zusammen sind sie gut
-1,3 Gigabyte und damit ein Vielfaches des Programms selbst.
+1,2 Gigabyte und damit ein Vielfaches des Programms selbst.
 
 Am einfachsten laedt sie das Setup-Programm (bin\KaleidoscopeSetup.exe,
 "Zusatzinhalte herunterladen"): nur, was noch fehlt. Von Hand:
@@ -224,7 +224,7 @@ nach Thema getrennt, man kann also auch nur einen Teil nehmen.
 --
 
 This folder is intentionally empty. The 3D models are optional extra content
-and are downloaded separately -- together they come to about 1.3 gigabytes,
+and are downloaded separately -- together they come to about 1.2 gigabytes,
 many times the size of the program itself.
 
 The easiest way is the setup program (bin\KaleidoscopeSetup.exe, "Download
