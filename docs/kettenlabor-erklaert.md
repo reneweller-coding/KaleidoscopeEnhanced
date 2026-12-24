@@ -888,5 +888,15 @@ Gegenteil: Viele zeigten die meiste Zeit fast unverändert das Foto. Sie haben n
 Engraving und Separation stehen nur in den nahen Räumen, weil ihre feinen Linien und Rasterpunkte in der Tiefe flimmern
 würden.
 
+**Unsichtbare Vorprüfung auch hier (seit 24.12.):** Alle 25 Labore, die in Akten spielen, schauen sich jede kommende Ansicht
+vorab an, winzig und unsichtbar, mit den beiden Fotos des Augenblicks und an drei Stellen ihres Akts. Denn manche Ansicht zeigt
+von manchem Foto nichts: Eine Langzeitbelichtung (Exposure) mittelt feines Granitkorn zu einem gleichmäßigen Grau, ein Gitter
+aus kleinen Zellen (Defect) zerreibt es zu Staub. Zeigt die Ansicht zu wenig, wird sie neu gewürfelt, bevor sie ins Bild kommt.
+Das gilt für den nächsten Akt, für die Ansicht, die ein neuer Musikabschnitt bringt, und für die erste nach dem Szenenwechsel.
+Droht die gerade gezeigte leer zu werden, weil inzwischen ein anderes Foto läuft, kommt entlang einer Kante eine andere.
+Außerdem steht das Foto jetzt in jedem Raum aufrecht, höchstens etwas geneigt. Früher lag es oft verdreht oder gespiegelt; beim
+Entfalten aus dem ganzen Foto wurde deshalb bis zur Hälfte des Bildes für einen Augenblick zu Streifen gezogen.
+`KALEIDO_NO_TRIAL` und `KALEIDO_TRIAL_LOG=1` wirken wie beim 2D-Labor. Im Preset-Editor gibt es die Vorprüfung nicht.
+
 Wie sie gebaut sind und was verworfen wurde: [engine-internals.md](engine-internals.md), Abschnitte vom 23.12.2026 (105),
-(111) und (112).
+(111) und (112), die Vorprüfung vom 24.12.2026 (117).

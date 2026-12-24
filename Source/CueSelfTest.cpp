@@ -2416,6 +2416,14 @@ void modulationChecks()
     check( cls( "void main(){ fragColor = vec4( mod( sceneTime, k ) ); }", "k" ) == ClassE::TIME,
            "a knob as the period of the clock: a jump" );
     check( cls( "void main(){ fragColor = vec4( 1.0 ); }", "k" ) == ClassE::UNUSED, "a knob never read: unused" );
+    // The labs' labActs(), 24.12.2026: the overload with more parameters hands the seed on to the other one.
+    check( cls( "float hash11( float n ) { return fract( sin( n * 127.1 ) * 43758.5453 ); }\n"
+                "float roll( float s ) { return hash11( s + 0.7 ); }\n"
+                "float roll( float s, float w ) { return w * roll( s ); }\n"
+                "void main(){ fragColor = vec4( roll( k * 83.0, 0.5 ) ); }",
+                "k" )
+               == ClassE::DISC,
+           "a seed that one overload of a function hands on to another, which hashes it: a step" );
     {
         // clockUses(): a factor of a growing clock, whatever else the value reaches (CyberRibbonHighway's twist,
         // 04.12.2026: compared once like every knob -- DISC -- and then multiplied with the distance flown)
@@ -2930,6 +2938,114 @@ void guardChecks()
         check( at_once && waits && v == V::BEST && rolls == WorldJudge::MaxTries && best == 2 && none.tries() == 0,
                "a lab's next world: taken when both photos show it, later when one does, else the best of twelve",
                std::to_string( rolls ) + " rolls, the best was number " + std::to_string( best + 1 ) );
+    }
+    // The labs that play in acts (LabActs.h, 24.12.2026), four minutes at 30 frames a second with a section every 50 s.
+    // `there` says how much a look shows.  Whatever can be in the picture was judged before, and keeps its roll.
+    {
+        struct Run
+        {
+            int   looks = 0;    // looks that were in the picture
+            int   nothing = 0;  // of them, looks that show nothing
+            int   changed = 0;  // frames in which a look in the picture changed its roll
+            float latest = 0.f; // the longest a new section waited, seconds
+            int   left = 0;     // looks that gave way
+            int   judged = 0;   // rolls judged
+            float weak = 0.f;   // seconds in which the look that fills the picture shows nothing
+        };
+        const auto play = []( const std::function<float( const LabActs::LookS &, float )> &there )
+        {
+            Run                                  r;
+            LabActs                              lab;
+            LabActs::JobS                        job;
+            std::map<std::pair<float, int>, int> shown;
+            const float                          dt = 1.f / 30.f, pace = 1.f / 26.f;
+            int                                  wait = 0;
+            float                                due = -1.f;
+            for ( int k = 0; k < 240 * 30; ++k )
+            {
+                const float t = static_cast<float>( k ) * dt;
+                const int   section = static_cast<int>( t / 50.f ) % 3;
+                lab.step( k ? dt : 0.f, 0.2 + static_cast<double>( t * pace ), section );
+                const auto judge = [&]()
+                {
+                    const float s = there( job.look, t );
+                    lab.judged( job, s, s );
+                };
+                if ( k == 0 )
+                {
+                    for ( int n = 0; n < 12 && lab.nextJob( pace, job ); ++n )
+                        judge();
+                    lab.seen();
+                }
+                else if ( wait > 0 && --wait == 0 )
+                    judge();
+                else if ( wait == 0 && lab.nextJob( pace, job ) )
+                    wait = job.shown ? 5 : 7; // two looks a frame, and four frames until they are read back
+                if ( k > 0 && static_cast<int>( ( t - dt ) / 50.f ) % 3 != section )
+                    due = t;
+                if ( due >= 0.f && lab.now() == static_cast<float>( section ) )
+                {
+                    r.latest = std::max( r.latest, t - due );
+                    due = -1.f;
+                }
+                if ( lab.come() >= 1.f )
+                    r.weak += there( { lab.now(), lab.act(), lab.roll( lab.now(), lab.act() ) }, t ) < WorldJudge::Shows
+                                  ? dt
+                                  : 0.f;
+                for ( int i = 0; i < 4; ++i )
+                {
+                    const float sec = i < 2 ? lab.before() : lab.now();
+                    const int   act = lab.act() + i % 2;
+                    if ( ( i < 2 && lab.come() >= 1.f ) || ( i % 2 && lab.into() < 0.4f ) )
+                        continue; // not in the picture
+                    const int roll = lab.roll( sec, act );
+                    if ( const auto it = shown.find( { sec, act } ); it != shown.end() )
+                        r.changed += it->second != roll ? 1 : 0;
+                    else
+                    {
+                        ++r.looks;
+                        r.nothing += there( { sec, act, roll }, t ) < WorldJudge::Shows ? 1 : 0;
+                    }
+                    shown[{ sec, act }] = roll;
+                }
+            }
+            r.left = lab.left();
+            r.judged = lab.rollsJudged();
+            return r;
+        };
+        const auto text = []( const Run &r )
+        {
+            return std::to_string( r.looks ) + " looks, " + std::to_string( r.nothing ) + " of nothing, "
+                   + std::to_string( r.changed ) + " changed, " + std::to_string( r.judged ) + " rolls judged, "
+                   + std::to_string( r.left ) + " gave way, a section waited " + std::to_string( r.latest ) + " s, "
+                   + std::to_string( r.weak ) + " s of nothing";
+        };
+        const Run good = play( []( const LabActs::LookS &, float )
+        { return 0.3f; } );
+        const Run some = play( []( const LabActs::LookS &l, float )
+        {
+            const float h = 0.61803f * static_cast<float>( 7 * l.act + 3 * l.roll ) + 0.37f * l.section;
+            return h - std::floor( h ) < 0.5f ? 0.02f : 0.25f;
+        } );
+        const Run none = play( []( const LabActs::LookS &, float )
+        { return 0.01f; } );
+        // At 60 s a photo comes that shows nothing in the music's own looks, only in those the lab brings itself.
+        const Run photo = play( []( const LabActs::LookS &l, float t )
+        { return t > 60.f && t < 75.f && l.section < 30.f ? 0.02f : 0.3f; } );
+        check( good.nothing == 0 && good.changed == 0 && good.left == 0 && good.latest < 1.f && good.looks >= 12
+                   && good.judged < 2 * good.looks,
+               "a lab in acts: every look is judged before it comes", text( good ) );
+        check( some.nothing == 0 && some.changed == 0 && some.judged > good.judged && some.latest < LabActs::WaitSecs,
+               "a lab in acts: looks that show nothing are rolled again, unseen", text( some ) );
+        check( none.changed == 0 && none.looks >= 12 && none.latest < LabActs::WaitSecs + 0.1f,
+               "a lab in acts: on a photo that shows nothing in any look the acts go on", text( none ) );
+        check( photo.left >= 1 && photo.left <= 3 && photo.changed == 0,
+               "a lab in acts: a look that a new photo has emptied gives way", text( photo ) );
+        // The music's own looks are all thin with this photo, not empty: the best of them is a stopgap.
+        const Run thin = play( []( const LabActs::LookS &l, float )
+        { return l.section < 30.f ? 0.07f : 0.3f; } );
+        check( thin.left >= 4 && thin.changed == 0 && thin.weak < 60.f && none.weak > 180.f,
+               "a lab in acts: the best of a bad lot gives way to a look that shows something", text( thin ) );
     }
     // The continuity watch (ContinuityWatch.h, 03.12.2026): the bench's rules on made-up pictures of 30 x 17 texels,
     // thirty a second.  A pattern that drifts evenly is nothing; a leap of it is one jump, three frames of one colour

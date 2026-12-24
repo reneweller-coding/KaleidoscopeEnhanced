@@ -28,6 +28,7 @@
 #include "ExprEval.h"
 #include "Modulation.h"
 #include "PictureGuard.h"
+#include "LabActs.h"
 
 /** @class EffectShader
  *
@@ -1546,6 +1547,21 @@ protected:
         ChainTargets           targets;                    ///< The chain's textures for it.
     } m_trial;                                             ///< The worlds tried out of sight.
 
+    // ---- the labs that play in acts (LabActs.h, stepLabActs()) ----
+    LabActs       m_lab;                        ///< Which looks the lab shows.
+    LabActs::JobS m_labJob;                     ///< What is being looked at.
+    bool          m_labBusy = false;            ///< m_labJob is on its way.
+    int           m_labDrawn = 0;               ///< Looks of it drawn.
+    int           m_labLooks = 0;               ///< Looks it has.
+    int           m_labWaited = 0;              ///< Frames since the last one: the graphics card is done by then.
+    bool          m_labFirst = true;            ///< No frame drawn since the activation.
+    float         m_labStart = 0.f;             ///< Where in its first act the lab starts, 0..1.
+    float         m_labMix = 1.f;               ///< The photos' cross-fade in the last frame.
+    float         m_labMixRate = 0.f;           ///< How fast it runs, a second.
+    GLuint        m_labProg = 0;                ///< The program m_labLoc belongs to.
+    GLint         m_labLoc[3] = { -1, -1, -1 }; ///< labClock, labSection, labRolls.
+    bool          m_labPinned = false;          ///< The preset holds the lab on some class (labPin): nothing is tried.
+
     // ---- the modulation (Modulation.h, ShaderModScan.h) ----
     /**  Decides once which knobs and constants of this scene may move, and writes the program's source with its
      * moving constants (cache/modsrc) -- called from fragmentFile(), so the background build compiles that file.
@@ -1989,6 +2005,51 @@ protected:
      * @param slot   Which look of the job it is. (in)
      **/
     void drawLook( const ChainWorld &c, float ahead, float photo, int slot );
+    /** The GL state a look out of sight changes. */
+    struct LookStateS
+    {
+        GLint     viewport[4] = {};   ///< The viewport.
+        GLint     drawFb = 0;         ///< The framebuffer drawn into.
+        GLint     readFb = 0;         ///< The one read from.
+        GLint     activeTex = 0;      ///< The active texture unit.
+        GLint     vao = 0;            ///< The vertex array.
+        GLint     pack = 0;           ///< The buffer pixels are read into.
+        GLboolean blend = GL_FALSE;   ///< Blending.
+        GLboolean depth = GL_FALSE;   ///< The depth test.
+        GLboolean scissor = GL_FALSE; ///< The scissor test.
+    };
+    /**  Keeps the GL state for endLook(), and makes the tiny picture if there is none yet.
+     *
+     * @param s  The state. (out)
+     **/
+    void beginLook( LookStateS &s );
+    /**  Draws the last pass (its program and uniforms are set) into the tiny picture and asks for it to be read back.
+     *
+     * @param slot  Which look of the job it is. (in)
+     **/
+    void shootLook( int slot );
+    /**  Puts back the state beginLook() kept.
+     *
+     * @param s  The state. (in)
+     **/
+    void endLook( const LookStateS &s );
+    /**  One frame of a lab that plays in acts (labActs(), LabActs.h): its clock and rolls go to the shader, and the
+     * looks to come are tried out of sight.  Nothing for any other shader.  At the end of applyAudioFeatures(): every
+     * uniform is set.
+     *
+     * @param f  The frame's music. (in)
+     **/
+    void stepLabActs( const AudioFeatures &f );
+    /**  Draws one look of the job in m_labJob, and puts the uniforms back.
+     *
+     * @param f   The frame's music. (in)
+     * @param i   Which one: a moment with the first photo, or with the other. (in)
+     **/
+    void drawActLook( const AudioFeatures &f, int i );
+    /** Reads the looks of the job in m_labJob back and hands them to m_lab. */
+    void judgeActLook();
+    /** Uploads the lab's clock, sections and rolls (labClock, labSection, labRolls). */
+    void putLabActs();
     /**  How much there is to see in a look (PictureGuard::structure()).
      *
      * @param slot  Which look. (in)

@@ -17245,7 +17245,7 @@ with the photos on screen, by the same passes and the same last shader as the re
 The net stays: after two seconds instead of four, and its change takes 2.8 seconds, for there is nothing to fade gently.
 In an export the passes are built on use, so what is shown does not depend on when a build is done.  Without the trials:
 `KALEIDO_NO_TRIAL` (also `KALEIDO_NO_CHAIN_FILTER`, and the class sweep).  `KALEIDO_TRIAL_LOG=1` prints every look.  The slice
-lab has it too since (116); the flight through the 3D worlds has the net only, the older labs neither.
+lab has it too since (116), the labs that play in acts since (117); the flight through the 3D worlds has the net only.
 
 **Does the tiny picture tell the truth?**  The looks at the world on screen against the picture eleven seconds later (two
 recordings of seven minutes): correlation 0.93 and 0.69, typical error 13 and 12 %.
@@ -17319,4 +17319,86 @@ the one before (`startWalk()`) -- 35 of 36 then.
 | after | 0.0 % | 0.0 % | 0.0 % | 0.0 % |
 
 A fifth recording (seed 15, after only) had none either.  The least structure in the looks ahead was 0.10 (before the table and the
-picked targets were right: 0.04).  Not covered: the older labs have neither net nor trial, and the flight has the net only.
+picked targets were right: 0.04).  Not covered: the flight has the net only (the older labs: (117)).
+
+## 24.12.2026 (117): the labs that play in acts look at every act before it comes
+
+**The question** left open by (115) and (116): do the 25 older labs (`labActs()`, Tools/scenegen/labact_lib.glsl) run empty?
+100 random looks of each lab on four photos at two moments, 800 a lab, drawn as tiles; `PictureGuard::structure()` as the app
+measures it:
+
+| below 0.08 | ExposureLab | FlowPaintLab | DefectLab | SelfMapLab | BranchLab | MirrorBilliardLab | the 19 others |
+|---|---|---|---|---|---|---|---|
+| share of the looks | 15.2 % | 10.6 % | 8.2 % | 6.2 % | 4.9 % | 3.5 % | 0.1 to 2.6 % |
+
+It is the photo, as in the 2D lab: a long exposure and a long brush stroke
+average a finely grained photo to one even grey, a lattice of small cells grinds it to dust.  Most weak looks of the other labs
+are the plain photo of a pale wall, no fault.
+
+**Rolling again is enough.**  On the worst photo the trial's line (0.1) turns down 39 % of ExposureLab's looks, so twelve bad
+rolls in a row have a chance of 1 in 80 000, and the variety stays (7.8 effective classes of the first slot before, 7.6 after;
+the same in every other lab).  A planned gain for the two averaging labs was dropped: what it would have raised is mostly the grain
+of the dithered sampling.
+
+**The trial.**  The looks are rolled in the shader, from the section and the act, so the app could not know them.  Now it counts
+the acts itself (`Source/LabActs.h`, `EffectShader::stepLabActs()`) and hands the shader its clock (`labClock`), the sections whose
+looks leave and come (`labSection`) and a roll for each of the four looks that can be in the picture (`labRolls`; 0 is the look
+as it always was).  `labClock.w` draws one look alone into the tiny picture of (115), at three moments of its act with each
+photo; `WorldJudge` decides.  Judged are
+
+- the next act, as soon as the one before has begun, and again every eight seconds until it can be in the picture (from 0.36 of the
+  act on: a look that is in the picture keeps its roll);
+- the looks of a new section, whose change waits for the verdict (half a second as a rule, 2.5 s at most; two tiny pictures a
+  frame);
+- the first looks of a visit, before its first frame (5 to 8 ms in the recordings below);
+- the look on screen, every 2.5 s, eight seconds ahead.  Twice below 0.055 (the photo has changed) and another one comes along an
+  edge, as at a new section, but only one that shows something.  A look that was only the best of a bad lot goes below 0.08: with
+  1.5 s for the search and one line for all, DefectLab once showed 0.067 for seven seconds.  The net of (114) asks for the same.
+
+Without an app the shader counts for itself as before (the preset editor, frozen comparison runs); a preset that holds a class
+(`labPin`) gets no trial.
+
+**Without and with**, three minutes each on the hardest photo, share of the time below 0.08:
+
+| | ExposureLab | SelfMapLab | DefectLab | FlowPaintLab | BranchLab |
+|---|---|---|---|---|---|
+| without | 35.3 % (13.3 % below 0.045, 25 s at a stretch) | 18.5 % | 16.2 % | 5.6 % | 0.4 % |
+| with | 0 % | 0 % | 0 % | 0 % | 0.4 % (0.4 s) |
+
+The looks at what is on screen against the picture eight seconds later: typical error 4 to 10 %.
+
+**A seed that would have been moved.**  The modulation (ShaderModScan) moves constants that nothing discrete depends on.  It
+resolved a call by the function's name alone, the last one of an overloaded name; `labActs()` with rooms calls the one without, which
+hashes the seed, and the scan took that for a call of itself.  Nobody had noticed, since the outer one happened to hash the seed too.
+When that line went, the 83.0 of `seedP * 83.0` was moved: every look of every lab rolled anew all the time.  `check_knob_clock.py`
+gave the hint, the list of moved constants (`--modslots`) the proof.  A call goes to the overload that takes as many arguments now
+(`overload()`, revision 13 of the scan; a self-test); of 2787 shaders only the 25 labs, as they stood that hour, choose otherwise.
+The clock is written as `fract( run )` where it was a difference of two clocks: the scan knows it for bounded then.
+
+**A look unfolds without streaks.**  A look grows out of the whole photo (`gLabAm`): the places run from their own in the photo to
+those in its room.  Many rooms turned the photo, some mirrored it (the ground always did, a side effect of its axes), and a straight
+way to a mirrored picture leads through a line: where SequenceLab gave way to StripLab the photo was stretched to five times its
+size and turned over within a second.  Two changes in `labact_lib.glsl`:
+
+- `labRoom()` tells the turn that sets the photo upright (`gLabUp`), each room, wall and panel its own, with a lean of up to 29
+  degrees that the variant rolls; the ground mirrors no more.  Only the two rooms that are mirrors still mirror.
+- `labNear()` folds the way of the travel *after* the mix with the whole photo.  Folded before it, half of the places were mirrored
+  ones, and setting the rooms upright alone left the streaks as they were in the rooms that travel.
+
+Computed for 30 variants of each room (places drawn out to less than a fifth of their width, share of the picture at the worst
+moment; pace of the fastest 2 % of the picture in screen heights a second):
+
+| | near by | ground | shaft | drums | panels | plane, cloth |
+|---|---|---|---|---|---|---|
+| streaks before | 40 % | 43 % | 46 % | 52 % | 51 % | 0 % |
+| streaks now | 0 % | 0.3 % | 0.3 % | 0.3 % | 0.2 % | 0 % |
+| pace before | 2.47 | 1.59 | 1.24 | 1.30 | 1.49 | 0.1 |
+| pace now | 0.19 | 0.84 | 1.10 | 0.69 | 0.53 | 0.1 |
+
+**Measured in the program** (24.12.2026).  All 25 labs with a piece full of drops, stops and new sections: no jump, no flicker,
+no flat frame; the one flickering tile that was left (five frames in SequenceLab, the streaks above) is gone.  Four labs for four
+minutes each through new sections, on the hardest photo and with photos that change: never below 0.045; below 0.08 for 0 to 2.7 %
+of the time, 4.8 s at the longest (DefectLab, a pale photo of which the pattern is still plain to see; before the longer search
+7.2 s, 1.2 % of the time below 0.045).
+
+Not covered: the preset editor has no trial, and a look between 0.055 and 0.08 stays where it was judged good at first.

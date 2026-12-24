@@ -191,7 +191,7 @@ vec3 twistLook(ivec4 k, ivec4 kv, vec2 p0, float t, float cell, float tn, float 
     if (way == 2) tm = vec4(lv(kv.z, 2.0, 0.9, 1.3), lv(kv.z, 3.0, 1.0, 1.6), 0.0, 0.0);
     if (way == 3) tm = vec4(lv(kv.z, 4.0, 1.4, 2.0), 0.0, lv(kv.z, 5.0, 0.1, 0.3), 1.1 * t);
     vec3  lt;
-    vec2  z = labRoom(k.w, kv.w, p0, lt);
+    vec2  z = labUpright(labRoom(k.w, kv.w, p0, lt));
     int   last = int(floor(t));
     float f = t - float(last);
     vec3  col = vec3(0.0);

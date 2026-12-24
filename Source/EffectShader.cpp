@@ -406,6 +406,7 @@ static float soloCap()
 void EffectShader::resetParameters()
 {
     m_secCount = -1; // section memory restarts: the first sight is no door
+    m_labFirst = true;
     // Randomness PER SCENE instead of global.  With KALEIDO_SEED every
     // activation gets its own stream from (seed, shader name, appearance
     // counter).  Before, every draw depended on who came BEFORE this scene:
@@ -1507,6 +1508,7 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
     putAudio( locs, kept, AL_SPREAD, f.spectralSpread );
     putAudio( locs, kept, AL_MODE, f.musicalMode );
     putAudio( locs, kept, AL_PITCH, f.dominantPitch );
+    stepLabActs( f );
 }
 
 
@@ -2790,6 +2792,8 @@ void EffectShader::stepRest( float step, float Eb, bool section, bool drop, bool
 bool EffectShader::leaveWorld( bool soon )
 {
     ChainWalk &w = m_walk;
+    if ( m_labProg == m_shProgId && m_labLoc[0] >= 0 )
+        return m_lab.leave();
     if ( !w.active || actSweep() >= 0 )
         return false;
     if ( w.acts )
@@ -4305,22 +4309,21 @@ bool EffectShader::worldBuilt( const ChainWorld &c )
     return built && s_passWarmInit;
 }
 
-void EffectShader::drawLook( const ChainWorld &c, float ahead, float photo, int slot )
+void EffectShader::beginLook( LookStateS &s )
 {
     WorldTrial &t = m_trial;
-    GLint       vp[4], draw_fb = 0, read_fb = 0, active_tex = 0, vao = 0, pack = 0, prev_frame = 0;
-    glGetIntegerv( GL_VIEWPORT, vp );
-    glGetIntegerv( 0x8CA6 /* GL_DRAW_FRAMEBUFFER_BINDING */, &draw_fb );
-    glGetIntegerv( 0x8CAA /* GL_READ_FRAMEBUFFER_BINDING */, &read_fb );
-    glGetIntegerv( 0x84E0 /* GL_ACTIVE_TEXTURE */, &active_tex );
-    glGetIntegerv( 0x85B5 /* GL_VERTEX_ARRAY_BINDING */, &vao );
-    glGetIntegerv( 0x88ED /* GL_PIXEL_PACK_BUFFER_BINDING */, &pack );
-    glActiveTexture( GL_TEXTURE0 + 34 ); // the last frame (the afterglow): it shows the world on screen, not this one
-    glGetIntegerv( GL_TEXTURE_BINDING_2D, &prev_frame );
-    glBindTexture( GL_TEXTURE_2D, glcoreDummyTex2D() );
-    glActiveTexture( GL_TEXTURE0 + 41 );
+    glGetIntegerv( GL_VIEWPORT, s.viewport );
+    glGetIntegerv( 0x8CA6 /* GL_DRAW_FRAMEBUFFER_BINDING */, &s.drawFb );
+    glGetIntegerv( 0x8CAA /* GL_READ_FRAMEBUFFER_BINDING */, &s.readFb );
+    glGetIntegerv( 0x84E0 /* GL_ACTIVE_TEXTURE */, &s.activeTex );
+    glGetIntegerv( 0x85B5 /* GL_VERTEX_ARRAY_BINDING */, &s.vao );
+    glGetIntegerv( 0x88ED /* GL_PIXEL_PACK_BUFFER_BINDING */, &s.pack );
+    s.blend = glIsEnabled( GL_BLEND );
+    s.depth = glIsEnabled( GL_DEPTH_TEST );
+    s.scissor = glIsEnabled( GL_SCISSOR_TEST );
     if ( !t.tex )
     {
+        glActiveTexture( GL_TEXTURE0 + 41 );
         glGenTextures( 1, &t.tex );
         glBindTexture( GL_TEXTURE_2D, t.tex );
         glTexImage2D( GL_TEXTURE_2D, 0, GL_RGBA16F, WorldTrial::W, WorldTrial::H, 0, GL_RGBA, GL_FLOAT, nullptr );
@@ -4334,6 +4337,50 @@ void EffectShader::drawLook( const ChainWorld &c, float ahead, float photo, int 
         glBufferData( GL_PIXEL_PACK_BUFFER, WorldTrial::Looks * WorldTrial::Texels * 4 * sizeof( float ), nullptr,
                       GL_STREAM_READ );
     }
+}
+
+void EffectShader::shootLook( int slot )
+{
+    WorldTrial &t = m_trial;
+    glDisable( GL_BLEND );
+    glDisable( GL_DEPTH_TEST );
+    glDisable( GL_SCISSOR_TEST );
+    glBindVertexArray( fullscreenVAO() );
+    glDrawArrays( GL_TRIANGLES, 0, 3 );
+    glActiveTexture( GL_TEXTURE0 + 41 );
+    glBindTexture( GL_TEXTURE_2D, t.tex );
+    glGenerateMipmap( GL_TEXTURE_2D );
+    glBindBuffer( GL_PIXEL_PACK_BUFFER, t.pbo );
+    glGetTexImage( GL_TEXTURE_2D, WorldTrial::Level, GL_RGBA, GL_FLOAT,
+                   reinterpret_cast<void *>( static_cast<size_t>( slot ) * WorldTrial::Texels * 4 * sizeof( float ) ) );
+}
+
+void EffectShader::endLook( const LookStateS &s )
+{
+    glBindBuffer( GL_PIXEL_PACK_BUFFER, static_cast<GLuint>( s.pack ) );
+    glBindFramebuffer( 0x8CA9 /* GL_DRAW_FRAMEBUFFER */, static_cast<GLuint>( s.drawFb ) );
+    glBindFramebuffer( 0x8CA8 /* GL_READ_FRAMEBUFFER */, static_cast<GLuint>( s.readFb ) );
+    glViewport( s.viewport[0], s.viewport[1], s.viewport[2], s.viewport[3] );
+    if ( s.blend )
+        glEnable( GL_BLEND );
+    if ( s.depth )
+        glEnable( GL_DEPTH_TEST );
+    if ( s.scissor )
+        glEnable( GL_SCISSOR_TEST );
+    glBindVertexArray( static_cast<GLuint>( s.vao ) );
+    glActiveTexture( static_cast<GLenum>( s.activeTex ) );
+}
+
+void EffectShader::drawLook( const ChainWorld &c, float ahead, float photo, int slot )
+{
+    WorldTrial &t = m_trial;
+    LookStateS  state;
+    GLint       prev_frame = 0;
+    beginLook( state );
+    glActiveTexture( GL_TEXTURE0 + 34 ); // the last frame (the afterglow): it shows the world on screen, not this one
+    glGetIntegerv( GL_TEXTURE_BINDING_2D, &prev_frame );
+    glBindTexture( GL_TEXTURE_2D, glcoreDummyTex2D() );
+    glActiveTexture( GL_TEXTURE0 + 41 );
 
     // This world alone, on its own textures, in a while; the lab's own state comes back below.
     const ChainWalk was = m_walk;
@@ -4380,19 +4427,7 @@ void EffectShader::drawLook( const ChainWorld &c, float ahead, float photo, int 
         glUniform2f( m_texSizeRcpUni, static_cast<float>( m_width ), static_cast<float>( m_height ) );
     if ( m_pieceWLoc >= 0 )
         glUniform4f( m_pieceWLoc, w.pieceW[0], w.pieceW[1], w.pieceW[2], w.pieceW[3] );
-    const GLboolean blend = glIsEnabled( GL_BLEND ), depth = glIsEnabled( GL_DEPTH_TEST ),
-                    scissor = glIsEnabled( GL_SCISSOR_TEST );
-    glDisable( GL_BLEND );
-    glDisable( GL_DEPTH_TEST );
-    glDisable( GL_SCISSOR_TEST );
-    glBindVertexArray( fullscreenVAO() );
-    glDrawArrays( GL_TRIANGLES, 0, 3 );
-    glActiveTexture( GL_TEXTURE0 + 41 );
-    glBindTexture( GL_TEXTURE_2D, t.tex );
-    glGenerateMipmap( GL_TEXTURE_2D );
-    glBindBuffer( GL_PIXEL_PACK_BUFFER, t.pbo );
-    glGetTexImage( GL_TEXTURE_2D, WorldTrial::Level, GL_RGBA, GL_FLOAT,
-                   reinterpret_cast<void *>( static_cast<size_t>( slot ) * WorldTrial::Texels * 4 * sizeof( float ) ) );
+    shootLook( slot );
 
     swapTargets( t.targets );
     m_walk = was;
@@ -4407,20 +4442,9 @@ void EffectShader::drawLook( const ChainWorld &c, float ahead, float photo, int 
         glUniform2f( m_texSizeRcpUni, static_cast<float>( m_width ), static_cast<float>( m_height ) );
     if ( m_pieceWLoc >= 0 )
         glUniform4f( m_pieceWLoc, w.pieceW[0], w.pieceW[1], w.pieceW[2], w.pieceW[3] );
-    glBindBuffer( GL_PIXEL_PACK_BUFFER, static_cast<GLuint>( pack ) );
-    glBindFramebuffer( 0x8CA9 /* GL_DRAW_FRAMEBUFFER */, static_cast<GLuint>( draw_fb ) );
-    glBindFramebuffer( 0x8CA8 /* GL_READ_FRAMEBUFFER */, static_cast<GLuint>( read_fb ) );
-    glViewport( vp[0], vp[1], vp[2], vp[3] );
-    if ( blend )
-        glEnable( GL_BLEND );
-    if ( depth )
-        glEnable( GL_DEPTH_TEST );
-    if ( scissor )
-        glEnable( GL_SCISSOR_TEST );
-    glBindVertexArray( static_cast<GLuint>( vao ) );
     glActiveTexture( GL_TEXTURE0 + 34 );
     glBindTexture( GL_TEXTURE_2D, static_cast<GLuint>( prev_frame ) );
-    glActiveTexture( static_cast<GLenum>( active_tex ) );
+    endLook( state );
 }
 
 float EffectShader::readLook( int slot )
@@ -4818,6 +4842,187 @@ void EffectShader::stepTrial()
                  WorldTrial::Ahead, least );
         t.low = 0;
     }
+}
+
+// ---- The labs that play in acts (24.12.2026) -----------------------------------
+// 100 random looks of each of the 25 labs on four photos: a long exposure and a long brush stroke average a finely
+// grained photo to one even grey (15 % and 11 % of the looks of ExposureLab and FlowPaintLab showed next to nothing), a
+// lattice of small cells grinds it to dust (DefectLab, 8 %).  The labs roll their looks in the shader; the app counts
+// the acts for them now, looks at every look before it comes (LabActs.h) and has it rolled again where there is nothing
+// to see.
+
+void EffectShader::putLabActs()
+{
+    const float before = m_lab.before(), here = m_lab.now();
+    const int   act = m_lab.act();
+    glUniform4f( m_labLoc[0], static_cast<float>( act ), m_lab.into(), 1.f, 0.f );
+    glUniform3f( m_labLoc[1], before, here, m_lab.come() );
+    glUniform4f( m_labLoc[2], static_cast<float>( m_lab.roll( before, act ) ),
+                 static_cast<float>( m_lab.roll( before, act + 1 ) ), static_cast<float>( m_lab.roll( here, act ) ),
+                 static_cast<float>( m_lab.roll( here, act + 1 ) ) );
+}
+
+void EffectShader::stepLabActs( const AudioFeatures &f )
+{
+    if ( m_labProg != m_shProgId )
+    {
+        static const char *const Names[3] = { "labClock", "labSection", "labRolls" };
+        for ( int i = 0; i < 3; ++i )
+            m_labLoc[i] = glGetUniformLocation( m_shProgId, Names[i] );
+        m_labProg = m_shProgId;
+        m_labPinned = false;
+        for ( const ExprEntry &e : m_exprs )
+            m_labPinned = m_labPinned || e.name.rfind( "labPin", 0 ) == 0;
+        for ( const Uniform *u : m_uniforms )
+            m_labPinned = m_labPinned || u->getName().rfind( "labPin", 0 ) == 0;
+    }
+    if ( m_labLoc[0] < 0 )
+        return;
+    if ( M_FreezeTime >= 0.f ) // a comparison run: the look the shader rolls by itself at this moment
+    {
+        glUniform4f( m_labLoc[0], 0.f, 0.f, 0.f, 0.f );
+        glUniform4f( m_labLoc[2], 0.f, 0.f, 0.f, 0.f );
+        return;
+    }
+    static const bool Off = getenv( "KALEIDO_NO_TRIAL" ) != nullptr;
+    WorldTrial       &t = m_trial;
+    const double      at = std::chrono::duration<double>( EngineClock::now().time_since_epoch() ).count();
+    if ( m_labFirst )
+    {
+        m_lab.start();
+        m_lab.setTries( !Off && !m_labPinned );
+        m_labBusy = false;
+        m_labStart = 0.1f
+                     + 0.25f * static_cast<float>( ( m_activations * 2654435761u + m_labProg * 40503u ) % 1024u )
+                           / 1024.f;
+        t.at = at;
+        t.lastA = f.audioAdvance;
+        t.lastR = f.audioRotPhase;
+        t.rateA = t.rateR = 0.f;
+        m_labMix = m_lastInterp;
+        m_labMixRate = 0.f;
+    }
+    const float dt = M_Frozen ? 0.f : static_cast<float>( std::clamp( at - t.at, 0.0, 0.25 ) );
+    t.at = at;
+    if ( dt > 0.f )
+    {
+        const float ease = std::min( dt / 3.f, 1.f );
+        t.rateA += ( ( f.audioAdvance - t.lastA ) / dt - t.rateA ) * ease;
+        t.rateR += ( ( f.audioRotPhase - t.lastR ) / dt - t.rateR ) * ease;
+        m_labMixRate += ( ( m_lastInterp - m_labMix ) / dt - m_labMixRate ) * std::min( dt / 1.f, 1.f );
+    }
+    t.lastA = f.audioAdvance;
+    t.lastR = f.audioRotPhase;
+    m_labMix = m_lastInterp;
+    // The clock labActs() has always had: about 26 seconds an act with music, 48 in silence.
+    m_lab.step( dt, 0.45 * ( f.audioAdvance - m_advanceAtReset ) + m_lastSceneTime / 48.0 + m_labStart, m_secCur );
+
+    const float pace = 0.45f * t.rateA + 1.f / 48.f;
+    if ( m_labFirst )
+    {
+        // Nothing of this visit has been seen yet: what it begins with is settled before its first frame.
+        const auto begun = std::chrono::steady_clock::now();
+        for ( int n = 0; n < 12 && m_lab.nextJob( pace, m_labJob ) && !m_labJob.shown; ++n )
+        {
+            for ( int i = 0; i < 2 * LabActs::Moments; ++i )
+                drawActLook( f, i );
+            m_labLooks = 2 * LabActs::Moments;
+            judgeActLook();
+        }
+        m_lab.seen();
+        m_labFirst = false;
+        static const bool Log = getenv( "KALEIDO_TRIAL_LOG" ) != nullptr;
+        if ( Log )
+            fprintf( stderr, "TRIAL %s: %d rolls judged before the first frame, %.1f ms\n", fragmentName(),
+                     m_lab.rollsJudged(),
+                     std::chrono::duration<double, std::milli>( std::chrono::steady_clock::now() - begun ).count() );
+    }
+    else if ( dt > 0.f && ( m_labBusy || m_lab.nextJob( pace, m_labJob ) ) )
+    {
+        if ( !m_labBusy )
+        {
+            m_labBusy = true;
+            m_labDrawn = m_labWaited = 0;
+            m_labLooks = m_labJob.shown ? 1 : 2 * LabActs::Moments;
+        }
+        if ( m_labDrawn < m_labLooks ) // two a frame
+        {
+            for ( int i = 0; i < 2 && m_labDrawn < m_labLooks; ++i )
+                drawActLook( f, m_labDrawn++ );
+        }
+        else if ( ++m_labWaited >= 4 ) // read back without a stall
+        {
+            m_labBusy = false;
+            judgeActLook();
+        }
+    }
+    putLabActs();
+}
+
+void EffectShader::drawActLook( const AudioFeatures &f, int i )
+{
+    WorldTrial  &t = m_trial;
+    const GLint *locs = m_audioLocs.L;
+    LookStateS   state;
+    retireIdleChains(); // the tiny picture goes some time after the lab has left the screen
+    beginLook( state );
+    glBindFramebuffer( GL_FRAMEBUFFER, t.fbo );
+    glViewport( 0, 0, WorldTrial::W, WorldTrial::H );
+    // The clocks as they will be at that moment of the act, at the pace they have now.
+    const float pace = 0.45f * t.rateA + 1.f / 48.f, when = m_labJob.at[m_labJob.shown ? 0 : i / 2];
+    const float acts = static_cast<float>( m_labJob.look.act - m_lab.act() ) + when - m_lab.into();
+    const float ahead = std::max( acts / pace, 0.f ), advance = f.audioAdvance + t.rateA * ahead;
+    // The photo that will be on screen, then the other one; on screen both as they will be mixed.
+    const float mix = std::clamp( m_labMix + m_labMixRate * std::min( ahead, LabActs::Ahead ), 0.f, 1.f );
+    const float first = mix >= 0.5f ? 1.f : 0.f;
+    const auto  put = []( GLint loc, float v )
+    {
+        if ( loc >= 0 )
+            glUniform1f( loc, v );
+    };
+    const float w = static_cast<float>( m_width ), h = static_cast<float>( m_height );
+    glUniform2f( m_texSizeRcpUni, static_cast<float>( WorldTrial::W ), static_cast<float>( WorldTrial::H ) );
+    put( m_timeUni, m_exprTime + ahead );
+    put( m_sceneTimeUni, m_lastSceneTime + ahead );
+    put( locs[AL_ADVANCE], advance );
+    put( locs[AL_SCENEADVANCE], advance - m_advanceAtReset );
+    put( locs[AL_PHASE], f.audioRotPhase + t.rateR * ahead );
+    put( m_interpolationUni, m_labJob.shown ? mix : ( i % 2 ? 1.f - first : first ) );
+    glUniform4f( m_labLoc[0], static_cast<float>( m_labJob.look.act ), when, 1.f, 1.f );
+    glUniform3f( m_labLoc[1], m_labJob.look.section, m_labJob.look.section, 1.f );
+    glUniform4f( m_labLoc[2], static_cast<float>( m_labJob.look.roll ), 0.f, 0.f, 0.f );
+    shootLook( i );
+    glUniform2f( m_texSizeRcpUni, w, h );
+    put( m_timeUni, m_exprTime );
+    put( m_sceneTimeUni, m_lastSceneTime );
+    put( locs[AL_ADVANCE], f.audioAdvance );
+    put( locs[AL_SCENEADVANCE], f.audioAdvance - m_advanceAtReset );
+    put( locs[AL_PHASE], f.audioRotPhase );
+    put( m_interpolationUni, m_lastInterp );
+    endLook( state );
+}
+
+void EffectShader::judgeActLook()
+{
+    float least[2] = { 1e9f, 1e9f };
+    for ( int i = 0; i < m_labLooks; ++i )
+        least[i % 2] = std::min( least[i % 2], readLook( i ) );
+    const bool leaving = m_lab.leaving();
+    m_lab.judged( m_labJob, least[0], least[1] );
+    static const bool     Log = getenv( "KALEIDO_TRIAL_LOG" ) != nullptr;
+    const LabActs::LookS &l = m_labJob.look;
+    if ( Log && m_labJob.shown )
+        fprintf( stderr, "LOOK %s ahead: %.3f, t=%.1f\n", fragmentName(), least[0], m_lastSceneTime );
+    else if ( Log )
+        fprintf( stderr,
+                 "TRIAL %s act %d of section %.0f, roll %d: %.3f with the photo to come, %.3f with the other -> %s\n",
+                 fragmentName(), l.act, l.section, l.roll, least[0], least[1],
+                 !m_lab.settled( l.section, l.act ) ? "again"
+                 : m_lab.shows( l.section, l.act )  ? "good"
+                                                    : "the best one" );
+    if ( m_lab.leaving() && !leaving )
+        fprintf( stderr, "TRIAL %s: nothing to see here in %.0f s (%.3f), another look is sought\n", fragmentName(),
+                 LabActs::Ahead, least[0] );
 }
 
 // ---- 3D lab ------------------------------------------------------------------
@@ -6083,8 +6288,9 @@ void EffectShader::prepareModulation() const
     // (revision 7, 03.12.2026: a step of a cell's number is a switch -- ShaderModScan's m_spaceS; 8: a hash's
     // argument is one too; 9: a constant that is a region's whole value, compared, switches the region; 10,
     // 04.12.2026: a hash written out, fract( sin( x ) * 43758.5453 ), is a hash too; 11: mod()'s period and a factor
-    // of an angle from atan() stay; 12: nothing in a field's step, stateStep())
-    for ( unsigned char c : src + "#modscan 12" )
+    // of an angle from atan() stay; 12: nothing in a field's step, stateStep(); 13, 24.12.2026: a call goes to the
+    // overload that takes as many arguments)
+    for ( unsigned char c : src + "#modscan 13" )
         h = ( h ^ c ) * 1099511628211ull;
     char hs[24];
     snprintf( hs, sizeof hs, "%016llx", static_cast<unsigned long long>( h ) );

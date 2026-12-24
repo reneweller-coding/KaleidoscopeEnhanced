@@ -282,11 +282,28 @@ float gLabAm[4];
  *  Bounded: a lab turns its plane about points near the middle, and a travel that only grows is a lever that only grows
  * -- the shaft's walls went three times as fast after 25 seconds (TwistLab, BranchLab, 23.12.2026). */
 float gLabT[4];
+/** The lab's clock as the app runs it (Source/LabActs.h): x the act, y how far into it 0..1, z 1 where there is an app
+ * that runs it (the editor's preview has none: labActs() counts by itself), w 1 for a tiny picture out of sight that
+ * shows the first look alone. */
+uniform vec4 labClock;
+/** Where the looks come from: x the section before, y the one now, z how far the looks of the one now have come over
+ * the others, 0..1.  A look that shows nothing with a photo gives way like a section: x and y need not be the music's.
+ */
+uniform vec3 labSection;
+/** The roll of each look: the act of the section before, its next act, the act of the one now, its next one.  0: the
+ * look as its act and section roll it; else another one, since that one showed nothing with the photos on screen. */
+uniform vec4 labRolls;
+/** Each look's act, and the seed its classes, variants and room are rolled from (labActs()). */
+int   gLabAct[4];
+float gLabSeed[4];
 /** The travel of the look that is being drawn: main() sets it before it asks for a look (labRoom() reads it). */
 float gLabGo = 0.0;
 /** The way a room travels over its plane, one long, and where the piece of the plane begins that the wall, drum, panel,
  * ball or sheet at this place shows (labRoom() sets both; 0: a room that stays near the middle by itself). */
 vec2 gLabWay = vec2( 0.0 ), gLabPiece = vec2( 0.0 );
+/** The turn that sets the photo upright again in the room, but for a lean (labRoom() sets it, labUpright() turns by
+ * it). */
+float gLabUp = 0.0;
 /** The shadow that a coming look's edge throws on the look below it (1: none). */
 float gLabShade = 1.0;
 /** The room of each look, for a lab whose four slots are all its own: x the kind, y the variant (labActs() with rooms).
@@ -463,17 +480,24 @@ const float LabTwo = 0.66;
  * stops half way and the two looks share the picture for ten seconds, and in another third the look runs together into
  * the whole photo, and the next one breaks out of it.  A new section of the music brings another look along an edge of
  * its own within 4.5 seconds.  The labPin knobs hold a slot on a class (1 + class), for tests.
+ *
+ * The app looks at every act before it comes, tiny and out of sight, and rolls it again (labRolls) where it shows
+ * nothing with the photos of the moment: a long exposure of a finely grained photo is one even grey (24.12.2026).
  **/
 void labActs( float seed, ivec4 n, vec2 p )
 {
-    float clk = 0.45 * sceneAdvance + sceneTime / 48.0 + 0.1 + 0.25 * hash11( seed + 0.7 );
-    int   e = int( floor( clk ) );
-    float f = clk - float( e );
-    float m = audioSectionPrev == audioSectionId ? 1.0 : smoothstep( 0.0, 4.5, audioSectionAge );
-    float ws = labEdge( 100.0 + 1.7 * audioSectionId + seed, m, p );
+    float run = 0.45 * sceneAdvance + sceneTime / 48.0 + 0.1 + 0.25 * hash11( seed + 0.7 );
+    bool  app = labClock.z > 0.5;
+    int   e = app ? int( floor( labClock.x + 0.5 ) ) : int( floor( run ) );
+    float f = app ? labClock.y : fract( run );
+    float clk = float( e ) + f;
+    vec3  sec = app ? labSection
+                    : vec3( audioSectionPrev, audioSectionId,
+                            audioSectionPrev == audioSectionId ? 1.0 : smoothstep( 0.0, 4.5, audioSectionAge ) );
+    float ws = labEdge( 100.0 + 1.7 * sec.y + seed, sec.z, p );
     for ( int j = 0; j < 2; ++j )
     {
-        float sd = seed + 0.713 * ( j == 0 ? audioSectionPrev : audioSectionId ), wj = j == 0 ? 1.0 - ws : ws;
+        float sd = seed + 0.713 * ( j == 0 ? sec.x : sec.y ), wj = j == 0 ? 1.0 - ws : ws;
         float hb = labHow( e - 1, sd ), hn = labHow( e, sd ), w;
         float am = ( hb < LabThrough ? smoothstep( 0.0, 0.2, f ) : 1.0 )
                    * ( hn < LabThrough ? 1.0 - smoothstep( 0.7, 0.88, f ) : 1.0 );
@@ -488,12 +512,15 @@ void labActs( float seed, ivec4 n, vec2 p )
                          p );
             gLabShade = mix( shade, gLabShade, wj );
         }
-        for ( int s = 0; s < 4; ++s )
+        for ( int i = 2 * j; i < 2 * j + 2; ++i )
         {
-            gLabK[2 * j][s] = labTurn( s, e, sd, n[s] );
-            gLabV[2 * j][s] = labVar( s, float( e ), sd );
-            gLabK[2 * j + 1][s] = labTurn( s, e + 1, sd, n[s] );
-            gLabV[2 * j + 1][s] = labVar( s, float( e + 1 ), sd );
+            gLabAct[i] = e + i - 2 * j;
+            gLabSeed[i] = sd + 17.31 * labRolls[i];
+            for ( int s = 0; s < 4; ++s )
+            {
+                gLabK[i][s] = labTurn( s, gLabAct[i], gLabSeed[i], n[s] );
+                gLabV[i][s] = labVar( s, float( gLabAct[i] ), gLabSeed[i] );
+            }
         }
         gLabW[2 * j] = wj * ( 1.0 - w );
         gLabW[2 * j + 1] = wj * w;
@@ -501,6 +528,12 @@ void labActs( float seed, ivec4 n, vec2 p )
         gLabT[2 * j + 1] = 2.6 * ( f - 1.3 );
         gLabAm[2 * j] = am;
         gLabAm[2 * j + 1] = hn < LabThrough ? 0.0 : 1.0;
+    }
+    if ( labClock.w > 0.5 )
+    { // the first look alone, for the app to look at
+        for ( int i = 0; i < 4; ++i )
+            gLabW[i] = i == 0 ? 1.0 : 0.0;
+        gLabAm[0] = gLabShade = 1.0;
     }
     if ( labPinA + labPinB + labPinC + labPinD > 0.5 )
     {
@@ -554,12 +587,10 @@ void labActs( float seed, ivec4 n, int rooms, vec2 p )
     int many = 0;
     for ( int k = 0; k < LabRooms; ++k )
         many += ( rooms >> k ) & 1;
-    int  e = int( floor( 0.45 * sceneAdvance + sceneTime / 48.0 + 0.1 + 0.25 * hash11( seed + 0.7 ) ) );
     bool held = labPinA + labPinB + labPinC + labPinD > 0.5;
     for ( int i = 0; i < 4; ++i )
     {
-        float sd = seed + 0.713 * ( i < 2 ? audioSectionPrev : audioSectionId );
-        int   act = e + ( i == 1 || i == 3 ? 1 : 0 ), at = labTurn( 4, act, sd, many );
+        int at = labTurn( 4, gLabAct[i], gLabSeed[i], many );
         if ( held )
         {
             at = int( labPinA + 3.0 * labPinB + 5.0 * labPinC + 7.0 * labPinD + 0.5 );
@@ -567,7 +598,7 @@ void labActs( float seed, ivec4 n, int rooms, vec2 p )
         }
         gLabRoom[i] = ivec2(
             0, held ? int( mod( 17.0 * labPinA + 29.0 * labPinB + 41.0 * labPinC + 53.0 * labPinD, 100.0 ) )
-                    : labVar( 4, float( act ), sd ) );
+                    : labVar( 4, float( gLabAct[i] ), gLabSeed[i] ) );
         for ( int k = 0; k < LabRooms; ++k )
         { // the at-th of the rooms that are allowed
             if ( ( ( rooms >> k ) & 1 ) == 0 )
@@ -602,6 +633,8 @@ vec2 labRoom( int kind, int vi, vec2 p, out vec3 lt )
     vec2  u = vec2( cos( an ), sin( an ) ), v = vec2( -u.y, u.x );
     lt = vec3( 1.0 );
     gLabWay = gLabPiece = vec2( 0.0 );
+    gLabUp = 0.0;
+    float tilt = labRnd( vi, 5.0 ) - 0.5; // the photo leans, up to 29 degrees
     if ( kind == 0 )
     {
         lt.y = mix( 0.85, 1.15, h.z );
@@ -610,6 +643,7 @@ vec2 labRoom( int kind, int vi, vec2 p, out vec3 lt )
     if ( kind == 1 )
     {
         lt.y = mix( 0.38, 0.6, h.z );
+        gLabUp = tilt - an;
         return rot2( an + sw * 0.12 * T ) * p * lt.y;
     }
     if ( kind == 2 )
@@ -621,7 +655,8 @@ vec2 labRoom( int kind, int vi, vec2 p, out vec3 lt )
         lt.x = clamp( 0.2 + 0.85 * den, 0.0, 1.0 );
         lt.y = pow( den, -1.6 );
         gLabWay = vec2( 0.0, 1.0 );
-        return 0.85 * vec2( dot( p, vec2( -d.y, d.x ) ), dot( p, d ) ) / den + vec2( 0.0, sw * T );
+        gLabUp = tilt + 1.5707963 - a;
+        return 0.85 * vec2( dot( p, vec2( d.y, -d.x ) ), dot( p, d ) ) / den + vec2( 0.0, sw * T );
     }
     if ( kind == 3 )
     { // a shaft of three to six walls, dark in its corners and at its end
@@ -635,6 +670,7 @@ vec2 labRoom( int kind, int vi, vec2 p, out vec3 lt )
         lt.y = pow( far, 1.6 );
         gLabWay = vec2( 0.0, 1.0 );
         gLabPiece = vec2( 1.7 * mod( i, n ), 0.0 );
+        gLabUp = tilt - 1.5707963 - i * seg + 6.2831853 * h.w; // each wall's own
         return vec2( x * far, 0.9 * ( far - 1.2 ) + 1.5 * T ) + gLabPiece;
     }
     if ( kind == 4 )
@@ -670,6 +706,7 @@ vec2 labRoom( int kind, int vi, vec2 p, out vec3 lt )
         lt = vec3( 0.2 + 0.8 * c, min( 1.0 / max( c, 1e-3 ), 5.0 ), 1.0 );
         gLabWay = vec2( 1.0, 0.0 );
         gLabPiece = vec2( 2.0 * hash11( id + 0.5 ), 0.0 );
+        gLabUp = tilt - an;
         return vec2( 0.6 * w * asin( clamp( s, -1.0, 1.0 ) ) + ( mod( id, 2.0 ) * 2.0 - 1.0 ) * T, dot( p, v ) )
                + gLabPiece;
     }
@@ -704,6 +741,7 @@ vec2 labRoom( int kind, int vi, vec2 p, out vec3 lt )
                    s, 1.0 );
         gLabWay = vec2( 0.0, 1.0 );
         gLabPiece = 2.0 * vec2( hash11( fi + 1.9 ), hash11( fi + 8.8 ) );
+        gLabUp = tilt - an;
         return vec2( dot( p, u ),
                      dot( p, v ) + ( mod( fi, 2.0 ) * 2.0 - 1.0 ) * ( 0.4 + 0.6 * hash11( fi + 5.7 ) ) * T )
                    * s
@@ -764,9 +802,33 @@ vec3 labLit( vec3 col, vec3 lt, vec2 p, float am )
     return mix( 0.35 * imgLod( labWhole( 0.8 * p ), 6.0 ), col * mix( 1.0, lt.x, am ), mix( 1.0, lt.z, am ) );
 }
 
-/**  A room's place brought within reach of the middle of the plane, for maps that were made for the screen.
+/**  A room's place with the photo upright in it, but for a lean.
  *
- * @param q  The place on the plane, straight from labRoom(). (in)
+ * @param q  The place on the plane, from labRoom(). (in)
+ *
+ * @return
+ *   The place, turned about the middle of the plane.
+ *
+ * A look unfolds out of the whole photo: the places run from their own in the photo to those in the room (gLabAm).  To
+ * a room with the photo on its head the way led through a moment where the photo was drawn out into a line, and to one
+ * that mirrored it always: the picture was stretched to five times its size and turned over within a second
+ * (seen 24.12.2026 where one lab gave way to the next).  No room mirrors it now but those that are mirrors, and none
+ * turns it further than a lean.
+ *
+ * @sideeffects
+ *   Reads gLabUp as labRoom() has left it.
+ **/
+vec2 labUpright( vec2 q )
+{
+    return gLabUp == 0.0 ? q : rot2( gLabUp ) * q;
+}
+
+/**  The way from the whole photo to a room's place, within reach of the middle of the plane, for maps made for the
+ * screen.
+ *
+ * @param q      The place on the plane, straight from labRoom(). (in)
+ * @param whole  The place there while the look is still the whole photo. (in)
+ * @param go     How far the look has left the whole photo (gLabAm). (in)
  *
  * @return
  *   The place, about 1.3 from the middle at most where the eye is near it.
@@ -778,21 +840,26 @@ vec3 labLit( vec3 col, vec3 lt, vec2 p, float am )
  * folded, at the edge where the photo repeats anyway: folded across it as well, every panel would be a small
  * kaleidoscope.
  *
+ * It is folded after the way from the whole photo, not before: half of the folded places show the photo mirrored, and a
+ * way straight to those drew it out into streaks, over a third to a half of the picture in the rooms that travel
+ * (24.12.2026).
+ *
  * @sideeffects
- *   Reads gLabWay and gLabPiece as labRoom() has left them.
+ *   Reads gLabWay, gLabPiece and gLabUp as labRoom() has left them.
  **/
-vec2 labNear( vec2 q )
+vec2 labNear( vec2 q, vec2 whole, float go )
 {
     if ( gLabWay == vec2( 0.0 ) && gLabPiece == vec2( 0.0 ) )
-        return q;
-    vec2 r = fract( vec2( 0.7548777, 0.5698403 ) * dot( gLabPiece, vec2( 1.0, 1.37 ) ) );
+        return mix( whole, labUpright( q ), go );
+    vec2 r = fract( vec2( 0.7548777, 0.5698403 ) * dot( gLabPiece, vec2( 1.0, 1.37 ) ) ) - 0.5;
     q -= gLabPiece;
     if ( gLabWay == vec2( 0.0 ) )
-        return q + 0.9 * ( r - 0.5 );
-    vec2  e = vec2( -gLabWay.y, gLabWay.x );
-    float along = dot( q, gLabWay ) + 2.5 * r.y;
-    return gLabWay * 1.25 * ( 0.5 - abs( fract( 0.4 * along + 0.25 ) * 2.0 - 1.0 ) )
-           + e * ( dot( q, e ) + 0.6 * ( r.x - 0.5 ) );
+        return mix( whole, labUpright( q + 0.9 * r ), go );
+    vec2 e = vec2( -gLabWay.y, gLabWay.x );
+    q = mix( rot2( -gLabUp ) * whole, q + 1.25 * r.y * gLabWay + 0.6 * r.x * e, go );
+    float edge = mix( 1.0, 0.625, go ); // the whole photo lies within the first fold, however it leans
+    float along = 2.0 * edge * ( 0.5 - abs( fract( 0.25 * dot( q, gLabWay ) / edge + 0.25 ) * 2.0 - 1.0 ) );
+    return labUpright( gLabWay * along + e * dot( q, e ) );
 }
 
 /**  Where a place on the screen lies on the plane of a look, for a lab whose four slots are all its own.
@@ -811,9 +878,9 @@ vec2 labStand( int i, vec2 p, out vec3 lt )
 {
     float go = gLabAm[i];
     gLabGo = gLabT[i];
-    vec2 q = labNear( labRoom( gLabRoom[i].x, gLabRoom[i].y, p, lt ) );
+    vec2 q = labNear( labRoom( gLabRoom[i].x, gLabRoom[i].y, p, lt ), ( labWhole( p ) - 0.5 ) / 0.8, go );
     gLabLod = go * log2( max( lt.y, 1.0 ) );
-    return mix( ( labWhole( p ) - 0.5 ) / 0.8, q, go );
+    return q;
 }
 
 /**  The photo at a mip level, as coarse as the room makes it there (gLabLod).

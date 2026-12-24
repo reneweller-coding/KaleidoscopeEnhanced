@@ -145,7 +145,7 @@ vec3 grammarLook(ivec4 k, ivec4 kv, vec2 p, float t, float gd, float edge, float
     // the first word: a room whose copies fill the plane, each copy a sentence of its own
     vec2 room = vec2(lv(kv.y, 21.0, 0.75, 1.05), lv(kv.y, 22.0, 0.5, 0.75));
     vec3 lt;
-    vec2 z = labRoom(k.w, kv.w, p, lt), nth = floor(z / (2.0 * room) + 0.5);
+    vec2 z = labUpright(labRoom(k.w, kv.w, p, lt)), nth = floor(z / (2.0 * room) + 0.5);
     vec2 q = z - 2.0 * room * nth;
     float squeeze = lt.y;
     vec2 c = vec2(0.0), h = room, h0 = room;

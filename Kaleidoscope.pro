@@ -117,6 +117,7 @@ HEADERS += \
     Source/Platform.h \
     Source/MusicLight.h \
     Source/PictureGuard.h \
+    Source/LabActs.h \
     Source/ContinuityWatch.h \
     Source/Modulation.h \
     Source/ShaderModScan.h \

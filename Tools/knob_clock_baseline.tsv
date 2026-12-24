@@ -85,22 +85,6 @@ Scene2D/ArchimedeanCageLights.frag	audioSwell	main: col += ( [famLight] ( fh , 0
 Scene2D/ArchimedeanCageLights.frag	audioSwell	main: float gv = ( ( 1.0 - kind ) * exp ( - pow ( d_a . y / ( 4.0 * bar ) , 2.0 ) ) + kind * exp ( - pow ( d_b . y / ( 4.0 * bar ) , 2.0 ) ) ) * ( 1.0 - [open] ) * ( 0.3 +
 Scene2D/ArchimedeanCageLights.frag	audioSwell	main: vec3 q = [axisRot] ( normalize ( fract ( hc * vec3 ( 3.1 , 5.7 , 7.3 ) ) - 0.5 + vec3 ( 0.0 , 0.0 , 0.01 ) ) , spin * ( 0.5 + hc ) + 6.2831853 * hc ) * q0
 Scene2D/ArchimedeanCageLights.frag	hueP	main: col += ( [famLight] ( fh , 0.2 + 0.6 * hc , 0.15 ) * g + famLight ( fh , 0.6 , 0.6 ) * gv ) * fade * 0.08
-Scene2D/AtlasLab.frag	audioBuildUp	voiceRoles: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * bu ) , 0.0 ) * ( 1.0 - 0.3 * [bu] * smoothstep ( 0.2 , 0.75 , r ) )
-Scene2D/AtlasLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/AtlasLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/AtlasLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/AtlasLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/AtlasLab.frag	audioSectionId	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/AtlasLab.frag	audioSectionId	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/AtlasLab.frag	audioSectionId	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
-Scene2D/AtlasLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/AtlasLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/AtlasLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/AtlasLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/AtlasLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/AtlasLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/AtlasLab.frag	audioSectionPrev	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
-Scene2D/AtlasLab.frag	audioSwell	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
 Scene2D/AuroraBorealisCurtainFlight.frag	audioBassSlow	main: float density = exp ( - [d_curtain] * 14.0 ) * height_envelope * ( 0.4 + 0.6 * ray_filament )
 Scene2D/AuroraBorealisCurtainFlight.frag	audioCentroid	main: float density = exp ( - d_curtain * 14.0 ) * height_envelope * ( 0.4 + 0.6 * [ray_filament] )
 Scene2D/AuroraBorealisCurtainFlight.frag	audioCentroid	main: float ray_filament = sin ( p . x * ( 15.0 + 8.0 * [audioCentroid] ) + p . z * 5.0 - t * 4.0 ) * 0.5 + 0.5
@@ -115,23 +99,14 @@ Scene2D/AuroraRibbonVolume.frag	audioMelodyPhase	curtains: float veil = smoothst
 Scene2D/AuroraRibbonVolume.frag	audioMelodyPhase	curtains: return exp ( - pow ( sheet / 0.3 , 2.0 ) ) * [veil] * ray * ( 0.5 + 2.0 * hem )
 Scene2D/AuroraRibbonVolume.frag	hueP	main: col += ( [famLight] ( fh , 0.2 + 0.3 * h1 , 0.5 * h1 ) * c1 + famLight ( fh , 0.45 + 0.3 * h2 , 0.5 * h2 ) * c2 + famLight ( fh , 0.7 + 0.3 * h3 , 0.5 * h3 ) * c3 ) * fade * 0.2
 Scene2D/BandLab.frag	audioBuildUp	voiceRoles: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * bu ) , 0.0 ) * ( 1.0 - 0.3 * [bu] * smoothstep ( 0.2 , 0.75 , r ) )
-Scene2D/BandLab.frag	audioRoughness	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * 1.05 * gLabShade , screenP ( ) ) )
-Scene2D/BandLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/BandLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/BandLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/BandLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/BandLab.frag	audioSectionId	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/BandLab.frag	audioSectionId	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/BandLab.frag	audioSectionId	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * 1.05 * gLabShade , screenP ( ) ) )
-Scene2D/BandLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/BandLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/BandLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/BandLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/BandLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/BandLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/BandLab.frag	audioSectionPrev	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * 1.05 * gLabShade , screenP ( ) ) )
-Scene2D/BandLab.frag	audioSpread	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * 1.05 * gLabShade , screenP ( ) ) )
-Scene2D/BandLab.frag	audioSwell	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * 1.05 * gLabShade , screenP ( ) ) )
+Scene2D/BandLab.frag	audioSectionId	bandLook: [else] sum += labImg ( q , l0 )
+Scene2D/BandLab.frag	audioSectionId	bandLook: sum += gain * ( [labImg] ( q , l0 ) - labImg ( q , l1 ) )
+Scene2D/BandLab.frag	audioSectionId	main: col += [gLabW] [ i ] * labShown ( i , bandLook ( gLabK [ i ] , gLabV [ i ] , q * 0.8 + 0.5 , t , amp ) , lt , p )
+Scene2D/BandLab.frag	audioSectionId	main: finish ( voiceRoles ( max ( col / max ( [ws] , 1e-3 ) , 0.0 ) * 1.05 * gLabShade , screenP ( ) ) )
+Scene2D/BandLab.frag	audioSectionPrev	bandLook: [else] sum += labImg ( q , l0 )
+Scene2D/BandLab.frag	audioSectionPrev	bandLook: sum += gain * ( [labImg] ( q , l0 ) - labImg ( q , l1 ) )
+Scene2D/BandLab.frag	audioSectionPrev	main: col += [gLabW] [ i ] * labShown ( i , bandLook ( gLabK [ i ] , gLabV [ i ] , q * 0.8 + 0.5 , t , amp ) , lt , p )
+Scene2D/BandLab.frag	audioSectionPrev	main: finish ( voiceRoles ( max ( col / max ( [ws] , 1e-3 ) , 0.0 ) * 1.05 * gLabShade , screenP ( ) ) )
 Scene2D/BaryonAcousticRipples.frag	audioValence	main: shell_col += [imgPalette] ( hue * 0.159 + fi * 0.11 ) * ring * ( 0.35 + 0.65 * e )
 Scene2D/BaryonAcousticRipples.frag	hueP	main: shell_col += [imgPalette] ( hue * 0.159 + fi * 0.11 ) * ring * ( 0.35 + 0.65 * e )
 Scene2D/BasilicaCisternColumns.frag	audioHigh	main: col += vec3 ( 1.0 , 0.8 , 0.6 ) * max ( ring , 0.0 ) * 0.05 * ( 0.3 + [hi] ) * exp ( - tw * 0.1 )
@@ -179,21 +154,14 @@ Scene2D/BraidWordLights.frag	audioKick	main: col += famLight ( fh , 0.2 + 0.6 * 
 Scene2D/BraidWordLights.frag	audioSwell	main: col += famLight ( fh , 0.2 + 0.6 * ( xs / spacing + 0.5 * ( n - 1.0 ) ) / max ( n - 1.0 , 1.0 ) , 0.3 ) * g * gap * [glow]
 Scene2D/BraidWordLights.frag	hueP	main: col += [famLight] ( fh , 0.2 + 0.6 * ( xs / spacing + 0.5 * ( n - 1.0 ) ) / max ( n - 1.0 , 1.0 ) , 0.3 ) * g * gap * glow
 Scene2D/BranchLab.frag	audioBuildUp	voiceRoles: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * bu ) , 0.0 ) * ( 1.0 - 0.3 * [bu] * smoothstep ( 0.2 , 0.75 , r ) )
-Scene2D/BranchLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/BranchLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/BranchLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/BranchLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/BranchLab.frag	audioSectionId	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/BranchLab.frag	audioSectionId	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/BranchLab.frag	audioSectionId	main: finish ( voiceRoles ( max ( col / max ( ws , 1e-3 ) , 0.0 ) * 1.1 * [gLabShade] , screenP ( ) ) )
-Scene2D/BranchLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/BranchLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/BranchLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/BranchLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/BranchLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/BranchLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/BranchLab.frag	audioSectionPrev	main: finish ( voiceRoles ( max ( col / max ( ws , 1e-3 ) , 0.0 ) * 1.1 * [gLabShade] , screenP ( ) ) )
-Scene2D/BranchLab.frag	audioSwell	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * 1.1 * gLabShade , screenP ( ) ) )
+Scene2D/BranchLab.frag	audioSectionId	main: col += [gLabW] [ i ] * branchLook ( gLabK [ i ] , gLabV [ i ] , p , t , ph , sp , lead , gLabAm [ i ] , pan , d )
+Scene2D/BranchLab.frag	audioSectionId	main: dsum += [gLabW] [ i ] * d
+Scene2D/BranchLab.frag	audioSectionId	main: finish ( voiceRoles ( max ( col / max ( [ws] , 1e-3 ) , 0.0 ) * 1.1 * gLabShade , screenP ( ) ) )
+Scene2D/BranchLab.frag	audioSectionId	main: photoDepthOut ( dsum / max ( [ws] , 1e-3 ) )
+Scene2D/BranchLab.frag	audioSectionPrev	main: col += [gLabW] [ i ] * branchLook ( gLabK [ i ] , gLabV [ i ] , p , t , ph , sp , lead , gLabAm [ i ] , pan , d )
+Scene2D/BranchLab.frag	audioSectionPrev	main: dsum += [gLabW] [ i ] * d
+Scene2D/BranchLab.frag	audioSectionPrev	main: finish ( voiceRoles ( max ( col / max ( [ws] , 1e-3 ) , 0.0 ) * 1.1 * gLabShade , screenP ( ) ) )
+Scene2D/BranchLab.frag	audioSectionPrev	main: photoDepthOut ( dsum / max ( [ws] , 1e-3 ) )
 Scene2D/BubbleFogSpotlights.frag	audioOnset	main: col += ( skin * 1.6 + vec3 ( glint ) * 0.8 ) * ( 0.05 + 1.4 * luma ( lit ) ) * [pop] * ( 1.0 - 0.2 * fl )
 Scene2D/BubbleFogSpotlights.frag	hueP	cones: col += [famLight] ( fh , fi / max ( n - 1.0 , 1.0 ) , 0.25 ) * beam
 Scene2D/BubbleFogSpotlights.frag	hueP	main: col += ( skin * 1.6 + vec3 ( glint ) * 0.8 ) * ( 0.05 + 1.4 * [luma] ( lit ) ) * pop * ( 1.0 - 0.2 * fl )
@@ -548,27 +516,6 @@ Scene2D/DarningStitchField.frag	audioSpread	main: float fx = fract ( x / [ls] ) 
 Scene2D/DarningStitchField.frag	audioSpread	main: float id = floor ( x / [ls] )
 Scene2D/DarningStitchField.frag	audioSpread	main: float off = ( hash11 ( row * 3.7 ) + t * ( 0.2 + 0.3 * hash11 ( row * 7.1 ) ) * 0.2 / 0.15 ) * [ls]
 Scene2D/DarningStitchField.frag	audioSpread	main: vec2 cp = vec2 ( ( id + 0.5 ) * [ls] - off , ( row + 0.5 ) / R )
-Scene2D/DefectLab.frag	audioBass	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/DefectLab.frag	audioBuildUp	voiceRoles: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * bu ) , 0.0 ) * ( 1.0 - 0.3 * [bu] * smoothstep ( 0.2 , 0.75 , r ) )
-Scene2D/DefectLab.frag	audioHat	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/DefectLab.frag	audioHigh	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/DefectLab.frag	audioKick	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/DefectLab.frag	audioMid	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/DefectLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/DefectLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/DefectLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/DefectLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/DefectLab.frag	audioSectionId	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/DefectLab.frag	audioSectionId	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/DefectLab.frag	audioSectionId	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/DefectLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/DefectLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/DefectLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/DefectLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/DefectLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/DefectLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/DefectLab.frag	audioSectionPrev	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/DefectLab.frag	audioSwell	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
 Scene2D/DelaunayDiscs.frag	audioMode	main: float ang = atan ( bl . y , bl . x ) + [dir] * T * ( 0.3 + 0.2 * hash21 ( bid + ring ) ) + hash21 ( bid + ring * 3.0 ) * 6.28
 Scene2D/DelaunayDiscs.frag	audioRoughness	main: float ang = atan ( bl . y , bl . x ) + [dir] * T * ( 0.3 + 0.2 * hash21 ( bid + ring ) ) + hash21 ( bid + ring * 3.0 ) * 6.28
 Scene2D/DelaunayDiscs.frag	audioSpread	main: float ang = atan ( bl . y , bl . x ) + [dir] * T * ( 0.3 + 0.2 * hash21 ( bid + ring ) ) + hash21 ( bid + ring * 3.0 ) * 6.28
@@ -584,22 +531,6 @@ Scene2D/DichroicCubeCluster.frag	audioKick	main: col += trans * ( rc * ( 0.6 + 0
 Scene2D/DichroicCubeCluster.frag	hueP	main: col += trans * ( rc * ( 0.6 + 0.6 * luma ( photo_back ) ) + [famLight] ( fh , 0.7 , 0.6 ) * edge * ( 0.2 + 1.2 * kick ) ) * exp ( - 0.05 * t )
 Scene2D/DichroicCubeCluster.frag	hueP	main: col = mix ( col , col * [famCol] ( fh , fract ( band + 0.5 ) ) * 1.6 , 0.25 * trans )
 Scene2D/DichroicCubeCluster.frag	hueP	main: vec3 rc = [famLight] ( fh , band , 0.2 ) * refl
-Scene2D/DiffractionLab.frag	audioBuildUp	voiceRoles: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * bu ) , 0.0 ) * ( 1.0 - 0.3 * [bu] * smoothstep ( 0.2 , 0.75 , r ) )
-Scene2D/DiffractionLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/DiffractionLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/DiffractionLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/DiffractionLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/DiffractionLab.frag	audioSectionId	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/DiffractionLab.frag	audioSectionId	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/DiffractionLab.frag	audioSectionId	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
-Scene2D/DiffractionLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/DiffractionLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/DiffractionLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/DiffractionLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/DiffractionLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/DiffractionLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/DiffractionLab.frag	audioSectionPrev	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
-Scene2D/DiffractionLab.frag	audioSwell	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
 Scene2D/DiscoFloorTiles.frag	audioKick	main: col = [floorGlow] ( vec2 ( w2 . x , w2 . z ) ) * 0.6 * exp ( - t2 * 0.05 )
 Scene2D/DiscoFloorTiles.frag	audioKick	main: col = [floorGlow] ( w . xz ) * exp ( - t * 0.06 )
 Scene2D/DiscoFloorTiles.frag	audioKick	main: haze_c += [below] * h * 0.1
@@ -620,23 +551,28 @@ Scene2D/DropCoalescence.frag	audioRoughness	main: vec2 n2 = - [G] / ( 1.0 + leng
 Scene2D/DropCoalescence.frag	audioRoughness	main: vec3 dcol = mix ( drop_c , drop_c * ( 0.35 + 1.3 * [luma] ( seen ) ) + seen * 0.25 , 0.7 )
 Scene2D/DropCoalescence.frag	audioRoughness	main: vec3 drop_c = [C] / max ( W , 1e-4 )
 Scene2D/DropCoalescence.frag	hueP	dropField: C += e * mix ( [pc] , fc , 0.25 + 0.5 * step ( 0.5 , h1 ) )
-Scene2D/EngravingLab.frag	audioBuildUp	voiceRoles: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * bu ) , 0.0 ) * ( 1.0 - 0.3 * [bu] * smoothstep ( 0.2 , 0.75 , r ) )
-Scene2D/EngravingLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/EngravingLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/EngravingLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/EngravingLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/EngravingLab.frag	audioSectionId	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/EngravingLab.frag	audioSectionId	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/EngravingLab.frag	audioSectionId	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
-Scene2D/EngravingLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/EngravingLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/EngravingLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/EngravingLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/EngravingLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/EngravingLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/EngravingLab.frag	audioSectionPrev	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
-Scene2D/EngravingLab.frag	audioSpread	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
-Scene2D/EngravingLab.frag	audioSwell	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
+Scene2D/EngravingLab.frag	audioSectionId	engLook: [else] if ( k . w == 2 )
+Scene2D/EngravingLab.frag	audioSectionId	engLook: [else] if ( k . x == 1 )
+Scene2D/EngravingLab.frag	audioSectionId	engLook: [else] if ( k . x == 2 )
+Scene2D/EngravingLab.frag	audioSectionId	engLook: [else] if ( k . x == 3 )
+Scene2D/EngravingLab.frag	audioSectionId	engLook: [else] if ( k . x == 4 )
+Scene2D/EngravingLab.frag	audioSectionId	engLook: [else] if ( k . x == 5 )
+Scene2D/EngravingLab.frag	audioSectionId	engLook: [else] if ( k . x == 6 )
+Scene2D/EngravingLab.frag	audioSectionId	engLook: [else] if ( k . y == 2 )
+Scene2D/EngravingLab.frag	audioSectionId	engLook: [else] if ( k . y == 3 )
+Scene2D/EngravingLab.frag	audioSectionId	engLook: [else] if ( k . z == 1 )
+Scene2D/EngravingLab.frag	audioSectionId	engLook: [else] if ( k . z == 2 )
+Scene2D/EngravingLab.frag	audioSectionPrev	engLook: [else] if ( k . w == 2 )
+Scene2D/EngravingLab.frag	audioSectionPrev	engLook: [else] if ( k . x == 1 )
+Scene2D/EngravingLab.frag	audioSectionPrev	engLook: [else] if ( k . x == 2 )
+Scene2D/EngravingLab.frag	audioSectionPrev	engLook: [else] if ( k . x == 3 )
+Scene2D/EngravingLab.frag	audioSectionPrev	engLook: [else] if ( k . x == 4 )
+Scene2D/EngravingLab.frag	audioSectionPrev	engLook: [else] if ( k . x == 5 )
+Scene2D/EngravingLab.frag	audioSectionPrev	engLook: [else] if ( k . x == 6 )
+Scene2D/EngravingLab.frag	audioSectionPrev	engLook: [else] if ( k . y == 2 )
+Scene2D/EngravingLab.frag	audioSectionPrev	engLook: [else] if ( k . y == 3 )
+Scene2D/EngravingLab.frag	audioSectionPrev	engLook: [else] if ( k . z == 1 )
+Scene2D/EngravingLab.frag	audioSectionPrev	engLook: [else] if ( k . z == 2 )
 Scene2D/ErodedLand.frag	audioAmbient	main: col = [col] / ( 1.0 + 0.3 * max ( col . r , max ( col . g , col . b ) ) )
 Scene2D/ErodedLand.frag	audioBeat	main: col = [col] / ( 1.0 + 0.3 * max ( col . r , max ( col . g , col . b ) ) )
 Scene2D/ErodedLand.frag	audioKick	main: col = [col] / ( 1.0 + 0.3 * max ( col . r , max ( col . g , col . b ) ) )
@@ -649,21 +585,14 @@ Scene2D/EuplectellaLatticeTunnel.frag	audioSwell	main: col += famLight ( fh , 0.
 Scene2D/EuplectellaLatticeTunnel.frag	hueP	main: col += [famLight] ( fh , 0.35 , 0.3 ) * outer . x * back
 Scene2D/EuplectellaLatticeTunnel.frag	hueP	main: col += [famLight] ( fh , 0.6 , 0.6 ) * inner . x * glow
 Scene2D/ExposureLab.frag	audioBuildUp	voiceRoles: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * bu ) , 0.0 ) * ( 1.0 - 0.3 * [bu] * smoothstep ( 0.2 , 0.75 , r ) )
-Scene2D/ExposureLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/ExposureLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/ExposureLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/ExposureLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/ExposureLab.frag	audioSectionId	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/ExposureLab.frag	audioSectionId	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/ExposureLab.frag	audioSectionId	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
-Scene2D/ExposureLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/ExposureLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/ExposureLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/ExposureLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/ExposureLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/ExposureLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/ExposureLab.frag	audioSectionPrev	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
-Scene2D/ExposureLab.frag	audioSwell	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
+Scene2D/ExposureLab.frag	audioSectionId	expLook: sum += w * [col]
+Scene2D/ExposureLab.frag	audioSectionId	expLook: vec3 mean = [sum] / ws
+Scene2D/ExposureLab.frag	audioSectionId	main: col += [gLabW] [ i ] * labShown ( i , expLook ( gLabK [ i ] , gLabV [ i ] , q , t , L , wd ) , lt , p )
+Scene2D/ExposureLab.frag	audioSectionId	main: finish ( voiceRoles ( max ( col / max ( [ws] , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
+Scene2D/ExposureLab.frag	audioSectionPrev	expLook: sum += w * [col]
+Scene2D/ExposureLab.frag	audioSectionPrev	expLook: vec3 mean = [sum] / ws
+Scene2D/ExposureLab.frag	audioSectionPrev	main: col += [gLabW] [ i ] * labShown ( i , expLook ( gLabK [ i ] , gLabV [ i ] , q , t , L , wd ) , lt , p )
+Scene2D/ExposureLab.frag	audioSectionPrev	main: finish ( voiceRoles ( max ( col / max ( [ws] , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
 Scene2D/FairyLightTunnel.frag	audioBeatPhase	main: col += bc * [b] * ( exp ( - pow ( d / rb , 2.0 ) ) * 1.5 + 0.25 * exp ( - d / ( 3.0 * rb ) ) ) * fade * glow
 Scene2D/FairyLightTunnel.frag	audioSwell	main: col += bc * b * ( exp ( - pow ( d / rb , 2.0 ) ) * 1.5 + 0.25 * exp ( - d / ( 3.0 * rb ) ) ) * fade * [glow]
 Scene2D/FairyLightTunnel.frag	hueP	main: col += [bc] * b * ( exp ( - pow ( d / rb , 2.0 ) ) * 1.5 + 0.25 * exp ( - d / ( 3.0 * rb ) ) ) * fade * glow
@@ -677,42 +606,14 @@ Scene2D/FidenzaStrokes.frag	audioSpread	main: float along = p . x + 0.3 * psi * 
 Scene2D/FlameHoopCorridor.frag	audioSwell	main: col += [fc] * f * ( 1.1 + 0.6 * sw + 0.8 * flare ) * fade + c_mid * hoop * 0.4 * fade + c_low * f * 0.4 * fade
 Scene2D/FlameHoopCorridor.frag	hueP	main: col += [fc] * f * ( 1.1 + 0.6 * sw + 0.8 * flare ) * fade + c_mid * hoop * 0.4 * fade + c_low * f * 0.4 * fade
 Scene2D/FlowPaintLab.frag	audioBuildUp	voiceRoles: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * bu ) , 0.0 ) * ( 1.0 - 0.3 * [bu] * smoothstep ( 0.2 , 0.75 , r ) )
-Scene2D/FlowPaintLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/FlowPaintLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/FlowPaintLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/FlowPaintLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/FlowPaintLab.frag	audioSectionId	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/FlowPaintLab.frag	audioSectionId	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/FlowPaintLab.frag	audioSectionId	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
-Scene2D/FlowPaintLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/FlowPaintLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/FlowPaintLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/FlowPaintLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/FlowPaintLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/FlowPaintLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/FlowPaintLab.frag	audioSectionPrev	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
-Scene2D/FlowPaintLab.frag	audioSwell	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
-Scene2D/FoldLab.frag	audioBass	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/FoldLab.frag	audioBuildUp	voiceRoles: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * bu ) , 0.0 ) * ( 1.0 - 0.3 * [bu] * smoothstep ( 0.2 , 0.75 , r ) )
-Scene2D/FoldLab.frag	audioHat	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/FoldLab.frag	audioHigh	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/FoldLab.frag	audioKick	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/FoldLab.frag	audioMid	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/FoldLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/FoldLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/FoldLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/FoldLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/FoldLab.frag	audioSectionId	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/FoldLab.frag	audioSectionId	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/FoldLab.frag	audioSectionId	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/FoldLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/FoldLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/FoldLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/FoldLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/FoldLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/FoldLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/FoldLab.frag	audioSectionPrev	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/FoldLab.frag	audioSwell	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
+Scene2D/FlowPaintLab.frag	audioSectionId	flowLook: sum += w * [c]
+Scene2D/FlowPaintLab.frag	audioSectionId	flowLook: vec3 avg = [sum] / wsum
+Scene2D/FlowPaintLab.frag	audioSectionId	main: col += [gLabW] [ i ] * labShown ( i , flowLook ( gLabK [ i ] , gLabV [ i ] , q , t , len , sc ) , lt , p )
+Scene2D/FlowPaintLab.frag	audioSectionId	main: finish ( voiceRoles ( max ( col / max ( [ws] , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
+Scene2D/FlowPaintLab.frag	audioSectionPrev	flowLook: sum += w * [c]
+Scene2D/FlowPaintLab.frag	audioSectionPrev	flowLook: vec3 avg = [sum] / wsum
+Scene2D/FlowPaintLab.frag	audioSectionPrev	main: col += [gLabW] [ i ] * labShown ( i , flowLook ( gLabK [ i ] , gLabV [ i ] , q , t , len , sc ) , lt , p )
+Scene2D/FlowPaintLab.frag	audioSectionPrev	main: finish ( voiceRoles ( max ( col / max ( [ws] , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
 Scene2D/ForaminiferaSpiralShells.frag	audioSwell	main: vec3 cham_col = wall * shade * [light]
 Scene2D/ForaminiferaSpiralShells.frag	audioValence	main: vec3 cham_col = [wall] * shade * light
 Scene2D/ForaminiferaSpiralShells.frag	hueP	main: vec3 cham_col = [wall] * shade * light
@@ -739,27 +640,19 @@ Scene2D/GlacierCrevasseDescent.frag	hueP	main: ice += [imgPalette] ( hue * 0.159
 Scene2D/GlassHarmonicaRims.frag	audioSwell	main: col += famLight ( fh , pc / 11.0 , 0.3 + 0.6 * note ) * [g] * fade * ( 0.12 + 1.6 * note )
 Scene2D/GlassHarmonicaRims.frag	audioSwell	main: float g = exp ( - pow ( d / w , 2.0 ) ) + 0.25 * [sheen] * exp ( - d / ( 6.0 * w ) )
 Scene2D/GlassHarmonicaRims.frag	hueP	main: col += [famLight] ( fh , pc / 11.0 , 0.3 + 0.6 * note ) * g * fade * ( 0.12 + 1.6 * note )
-Scene2D/GlassLab.frag	audioBass	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
+Scene2D/GlassLab.frag	audioBass	freqDepth: col = col * ( 1.0 + 2.0 * [bn] * head ) + 0.8 * bn * head * own
 Scene2D/GlassLab.frag	audioBuildUp	voiceRoles: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * bu ) , 0.0 ) * ( 1.0 - 0.3 * [bu] * smoothstep ( 0.2 , 0.75 , r ) )
-Scene2D/GlassLab.frag	audioHat	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/GlassLab.frag	audioHigh	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/GlassLab.frag	audioKick	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/GlassLab.frag	audioMid	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/GlassLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/GlassLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/GlassLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/GlassLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/GlassLab.frag	audioSectionId	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/GlassLab.frag	audioSectionId	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/GlassLab.frag	audioSectionId	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/GlassLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/GlassLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/GlassLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/GlassLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/GlassLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/GlassLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/GlassLab.frag	audioSectionPrev	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/GlassLab.frag	audioSwell	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
+Scene2D/GlassLab.frag	audioHat	freqDepth: return col * ( 1.0 + [gl] ) + 0.8 * gl * own
+Scene2D/GlassLab.frag	audioHigh	freqDepth: return col * ( 1.0 + [gl] ) + 0.8 * gl * own
+Scene2D/GlassLab.frag	audioKick	freqDepth: col = col * ( 1.0 + 2.0 * [bn] * head ) + 0.8 * bn * head * own
+Scene2D/GlassLab.frag	audioMid	freqDepth: col = col * ( 1.0 + 2.0 * bn * [head] ) + 0.8 * bn * head * own
+Scene2D/GlassLab.frag	audioMid	freqDepth: col = max ( l + ( col - l ) * ( 1.0 + fdVar ( vi , 17.0 , 0.5 , 1.1 ) * clamp ( [audioMid] , 0.0 , 1.0 ) * w_m ) , 0.0 )
+Scene2D/GlassLab.frag	audioSectionId	main: col += [gLabW] [ i ] * labShown ( i , glassLook ( gLabK [ i ] , gLabV [ i ] , q , t , sc , th ) , lt , p )
+Scene2D/GlassLab.frag	audioSectionId	main: col = max ( col / max ( [ws] , 1e-3 ) , 0.0 )
+Scene2D/GlassLab.frag	audioSectionId	main: finish ( voiceRoles ( col * [gLabShade] , screenP ( ) ) )
+Scene2D/GlassLab.frag	audioSectionPrev	main: col += [gLabW] [ i ] * labShown ( i , glassLook ( gLabK [ i ] , gLabV [ i ] , q , t , sc , th ) , lt , p )
+Scene2D/GlassLab.frag	audioSectionPrev	main: col = max ( col / max ( [ws] , 1e-3 ) , 0.0 )
+Scene2D/GlassLab.frag	audioSectionPrev	main: finish ( voiceRoles ( col * [gLabShade] , screenP ( ) ) )
 Scene2D/GlassMarbleCascade.frag	audioKick	main: g += pow ( max ( 1.0 - length ( hl ) * 2.4 , 0.0 ) , 3.0 ) * ( 0.6 + 0.6 * clamp ( [audioKick] , 0.0 , 1.0 ) )
 Scene2D/GlassMarbleCascade.frag	audioValence	main: g += pow ( 1.0 - z , 4.0 ) * 0.25 * mix ( [tone] , vec3 ( 1.0 ) , 0.5 )
 Scene2D/GlitchMatrixHypercube.frag	audioSwell	main: float glyph_rand = hash21 ( vec2 ( matrix_uv . x , floor ( glitched_st . y * 35.0 - time * [stream_spd] * 7.0 ) ) )
@@ -767,19 +660,10 @@ Scene2D/GlitchMatrixHypercube.frag	audioSwell	main: float stream_y = fract ( mat
 Scene2D/GoldenSpiralNebula.frag	hueP	main: col += [famLight] ( fh , 0.2 , 0.2 ) * spiralDust ( lp , arms , pitch , sink , grain , dust , 0.0 )
 Scene2D/GoldenSpiralNebula.frag	hueP	main: col += [famLight] ( fh , 0.5 , 0.3 ) * spiralDust ( vec2 ( lp . x , - lp . y ) , arms + 1.0 , pitch * 1.3 , 0.7 * sink , grain * 0.5 , dust , 0.37 )
 Scene2D/GoldenSpiralNebula.frag	hueP	main: col += [famLight] ( fh , 0.8 , 0.5 ) * spiralDust ( lp , 2.0 * arms , pitch * 0.62 , 1.3 * sink , grain * 0.5 , dust * 0.8 , 0.71 ) * 0.7
-Scene2D/GrammarLab.frag	audioBuildUp	voiceRoles: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * bu ) , 0.0 ) * ( 1.0 - 0.3 * [bu] * smoothstep ( 0.2 , 0.75 , r ) )
-Scene2D/GrammarLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/GrammarLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/GrammarLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/GrammarLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/GrammarLab.frag	audioSectionId	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/GrammarLab.frag	audioSectionId	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/GrammarLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/GrammarLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/GrammarLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/GrammarLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/GrammarLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/GrammarLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
+Scene2D/GrammarLab.frag	audioSectionId	main: dsum += [gLabW] [ i ] * d
+Scene2D/GrammarLab.frag	audioSectionId	main: photoDepthOut ( dsum / max ( [ws] , 1e-3 ) )
+Scene2D/GrammarLab.frag	audioSectionPrev	main: dsum += [gLabW] [ i ] * d
+Scene2D/GrammarLab.frag	audioSectionPrev	main: photoDepthOut ( dsum / max ( [ws] , 1e-3 ) )
 Scene2D/GravityLensingZoom.frag	audioBass	main: col += imgPalette ( hue * 0.159 + 0.9 ) * ring_glow * ( 1.2 + 2.0 * [audioBass] )
 Scene2D/GravityLensingZoom.frag	audioKick	main: col += imgPalette ( hue * 0.159 + 0.5 ) * arc_glow * ( 0.8 + 2.0 * [audioKick] )
 Scene2D/GravityLensingZoom.frag	audioSwell	main: arc_glow += exp ( - abs ( [rr] - theta_e * 1.6 ) / ( theta_e * 0.4 + 1e-4 ) ) * seen * 0.4 * lens_w
@@ -912,23 +796,6 @@ Scene2D/LampworkBeadSwirl.frag	audioSwell	main: vec3 bead = c * dif + c * [glow]
 Scene2D/LampworkBeadSwirl.frag	hueP	main: vec3 bead = c * dif + [c] * glow * z + famLight ( fh , 0.5 , 0.9 ) * spec * 0.8
 Scene2D/LaserEtchedCrystalForms.frag	audioSwell	main: col = col * [glow] + famCol ( fh , 0.5 ) * 0.015
 Scene2D/LaserEtchedCrystalForms.frag	hueP	main: col += [famLight] ( fh , 0.3 + 0.4 * hd , 0.75 ) * lit * exp ( - 0.3 * t ) * 0.9
-Scene2D/LayerCutLab.frag	audioBuildUp	voiceRoles: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * bu ) , 0.0 ) * ( 1.0 - 0.3 * [bu] * smoothstep ( 0.2 , 0.75 , r ) )
-Scene2D/LayerCutLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/LayerCutLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/LayerCutLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/LayerCutLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/LayerCutLab.frag	audioSectionId	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/LayerCutLab.frag	audioSectionId	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/LayerCutLab.frag	audioSectionId	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
-Scene2D/LayerCutLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/LayerCutLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/LayerCutLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/LayerCutLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/LayerCutLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/LayerCutLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/LayerCutLab.frag	audioSectionPrev	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
-Scene2D/LayerCutLab.frag	audioSpread	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
-Scene2D/LayerCutLab.frag	audioSwell	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
 Scene2D/LemniscateLightLoops.frag	audioOnset	main: col += [famLight] ( fh , 0.15 + 0.7 * hc , 0.1 + 0.35 * core + 0.4 * run * onset ) * g * ( 1.0 + 1.5 * run * onset ) * fade * 0.075
 Scene2D/LemniscateLightLoops.frag	audioSwell	main: col += [famLight] ( fh , 0.15 + 0.7 * hc , 0.1 + 0.35 * core + 0.4 * run * onset ) * g * ( 1.0 + 1.5 * run * onset ) * fade * 0.075
 Scene2D/LemniscateLightLoops.frag	audioSwell	main: float ang = atan ( [q] . y , q . x )
@@ -1004,45 +871,29 @@ Scene2D/MengerVoidLight.frag	audioSwell	main: col += [famLight] ( fh , 0.2 + 0.1
 Scene2D/MengerVoidLight.frag	audioSwell	main: col += famLight ( fh , 0.2 + 0.18 * lvl , 0.3 ) * ( 0.03 + 0.25 * kick ) * [fade] * ( 0.3 + 0.3 * lvl )
 Scene2D/MengerVoidLight.frag	hueP	main: col += [famLight] ( fh , 0.2 + 0.18 * lvl , 0.2 * g ) * g * fade * glow_k * 0.03 * ( 0.2 + 0.6 * lvl )
 Scene2D/MengerVoidLight.frag	hueP	main: col += [famLight] ( fh , 0.2 + 0.18 * lvl , 0.3 ) * ( 0.03 + 0.25 * kick ) * fade * ( 0.3 + 0.3 * lvl )
-Scene2D/MeterLab.frag	audioBarPhase	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/MeterLab.frag	audioBass	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
+Scene2D/MeterLab.frag	audioBarPhase	meterLook: float dc = mod ( [pb] - ( jj + 0.5 ) + nb , nb )
+Scene2D/MeterLab.frag	audioBarPhase	meterLook: float glow_b = exp ( - [dj] * dj / lv ( kv . z , 1.0 , 0.25 , 0.65 ) )
+Scene2D/MeterLab.frag	audioBarPhase	meterLook: float pb = [audioBarPhase] * nb
+Scene2D/MeterLab.frag	audioBarPhase	meterLook: float tr = smoothstep ( 0.0 , 1.0 , [dc] ) * max ( exp ( - c * dc ) - exp ( - c * nb ) , 0.0 ) / max ( 1.0 - exp ( - c * nb ) , 1e-3 )
+Scene2D/MeterLab.frag	audioBass	freqDepth: col = col * ( 1.0 + 2.0 * [bn] * head ) + 0.8 * bn * head * own
 Scene2D/MeterLab.frag	audioBuildUp	voiceRoles: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * bu ) , 0.0 ) * ( 1.0 - 0.3 * [bu] * smoothstep ( 0.2 , 0.75 , r ) )
-Scene2D/MeterLab.frag	audioHat	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/MeterLab.frag	audioHigh	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/MeterLab.frag	audioKick	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/MeterLab.frag	audioMid	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/MeterLab.frag	audioPhrasePos	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/MeterLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/MeterLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/MeterLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/MeterLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/MeterLab.frag	audioSectionId	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/MeterLab.frag	audioSectionId	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/MeterLab.frag	audioSectionId	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/MeterLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/MeterLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/MeterLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/MeterLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/MeterLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/MeterLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/MeterLab.frag	audioSectionPrev	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/MeterLab.frag	audioSwell	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/MicroscopeLab.frag	audioBuildUp	voiceRoles: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * bu ) , 0.0 ) * ( 1.0 - 0.3 * [bu] * smoothstep ( 0.2 , 0.75 , r ) )
-Scene2D/MicroscopeLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/MicroscopeLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/MicroscopeLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/MicroscopeLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/MicroscopeLab.frag	audioSectionId	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/MicroscopeLab.frag	audioSectionId	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/MicroscopeLab.frag	audioSectionId	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
-Scene2D/MicroscopeLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/MicroscopeLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/MicroscopeLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/MicroscopeLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/MicroscopeLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/MicroscopeLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/MicroscopeLab.frag	audioSectionPrev	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
-Scene2D/MicroscopeLab.frag	audioSwell	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
+Scene2D/MeterLab.frag	audioHat	freqDepth: return col * ( 1.0 + [gl] ) + 0.8 * gl * own
+Scene2D/MeterLab.frag	audioHigh	freqDepth: return col * ( 1.0 + [gl] ) + 0.8 * gl * own
+Scene2D/MeterLab.frag	audioKick	freqDepth: col = col * ( 1.0 + 2.0 * [bn] * head ) + 0.8 * bn * head * own
+Scene2D/MeterLab.frag	audioMid	freqDepth: col = col * ( 1.0 + 2.0 * bn * [head] ) + 0.8 * bn * head * own
+Scene2D/MeterLab.frag	audioMid	freqDepth: col = max ( l + ( col - l ) * ( 1.0 + fdVar ( vi , 17.0 , 0.5 , 1.1 ) * clamp ( [audioMid] , 0.0 , 1.0 ) * w_m ) , 0.0 )
+Scene2D/MeterLab.frag	audioPhrasePos	meterLook: m = lv ( kv . z , 3.0 , 0.25 , 0.65 ) + lv ( kv . z , 4.0 , 0.65 , 1.25 ) * st * glow_b * ( 0.6 + 0.4 * [glow_r] )
+Scene2D/MeterLab.frag	audioPhrasePos	meterLook: m = lv ( kv . z , 9.0 , 0.2 , 0.6 ) + lv ( kv . z , 4.0 , 0.65 , 1.25 ) * st * tr * ( 0.7 + 0.3 * [glow_r] )
+Scene2D/MeterLab.frag	audioSectionId	main: col += [gLabW] [ i ] * labShown ( i , meterLook ( gLabK [ i ] , gLabV [ i ] , q , t , nr , sp , sw ) , lt , p )
+Scene2D/MeterLab.frag	audioSectionId	main: col = max ( col / max ( [ws] , 1e-3 ) , 0.0 )
+Scene2D/MeterLab.frag	audioSectionId	main: finish ( voiceRoles ( col * [gLabShade] , screenP ( ) ) )
+Scene2D/MeterLab.frag	audioSectionId	meterLook: return [col] * m
+Scene2D/MeterLab.frag	audioSectionPrev	main: col += [gLabW] [ i ] * labShown ( i , meterLook ( gLabK [ i ] , gLabV [ i ] , q , t , nr , sp , sw ) , lt , p )
+Scene2D/MeterLab.frag	audioSectionPrev	main: col = max ( col / max ( [ws] , 1e-3 ) , 0.0 )
+Scene2D/MeterLab.frag	audioSectionPrev	main: finish ( voiceRoles ( col * [gLabShade] , screenP ( ) ) )
+Scene2D/MeterLab.frag	audioSectionPrev	meterLook: return [col] * m
+Scene2D/MicroscopeLab.frag	audioSectionId	microLook: float g_dir = ( [t_l] - t_r ) / ( 2.0 * e ) * e * 12.0 * amp
+Scene2D/MicroscopeLab.frag	audioSectionPrev	microLook: float g_dir = ( [t_l] - t_r ) / ( 2.0 * e ) * e * 12.0 * amp
 Scene2D/MilkDyeBurst.frag	audioRoughness	main: float ang = atan ( [d] . y , d . x )
 Scene2D/MilkDyeBurst.frag	audioRoughness	main: float push = reach * pulse * [fing] * r / ( r * r + 0.05 ) * 0.35
 Scene2D/MilkDyeBurst.frag	audioRoughness	main: streak_acc += pulse * [fing] * exp ( - r * 2.0 )
@@ -1051,26 +902,6 @@ Scene2D/MilkDyeBurst.frag	audioSpread	main: float ang = atan ( [d] . y , d . x )
 Scene2D/MilkDyeBurst.frag	audioSpread	main: float push = [reach] * pulse * fing * r / ( r * r + 0.05 ) * 0.35
 Scene2D/MilkDyeBurst.frag	audioSpread	main: streak_acc += pulse * [fing] * exp ( - r * 2.0 )
 Scene2D/MilkDyeBurst.frag	audioSpread	main: x -= [d] / r * push
-Scene2D/MirrorBilliardLab.frag	audioBass	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/MirrorBilliardLab.frag	audioBuildUp	voiceRoles: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * bu ) , 0.0 ) * ( 1.0 - 0.3 * [bu] * smoothstep ( 0.2 , 0.75 , r ) )
-Scene2D/MirrorBilliardLab.frag	audioHat	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/MirrorBilliardLab.frag	audioHigh	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/MirrorBilliardLab.frag	audioKick	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/MirrorBilliardLab.frag	audioMid	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/MirrorBilliardLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/MirrorBilliardLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/MirrorBilliardLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/MirrorBilliardLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/MirrorBilliardLab.frag	audioSectionId	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/MirrorBilliardLab.frag	audioSectionId	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/MirrorBilliardLab.frag	audioSectionId	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/MirrorBilliardLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/MirrorBilliardLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/MirrorBilliardLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/MirrorBilliardLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/MirrorBilliardLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/MirrorBilliardLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/MirrorBilliardLab.frag	audioSectionPrev	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
 Scene2D/NeonReedForest.frag	hueP	main: col += [famLight] ( fh , 0.15 + 0.7 * float ( pc ) / 11.0 , 0.45 ) * core * lit * exp ( - fog * tc ) / ( 0.5 + 0.2 * tc )
 Scene2D/NeonRingTunnel.frag	audioBuildUp	voiceRoles: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * bu ) , 0.0 ) * ( 1.0 - 0.3 * [bu] * smoothstep ( 0.2 , 0.75 , r ) )
 Scene2D/NeonRingTunnel.frag	audioKick	main: col += mix ( nc , vec3 ( 1.0 ) , 0.5 ) * exp ( - ds * ds / ( wc * wc ) ) * ( w / wc ) * 1.4 * [flare] * fade
@@ -1167,63 +998,26 @@ Scene2D/ParticleLifeClusters.frag	audioSwell	main: col += nc * exp ( - r * 14.0 
 Scene2D/ParticleLifeClusters.frag	audioSwell	main: float glow = smoothstep ( pr , pr * 0.3 , dd ) * 1.3 + exp ( - dd / ( pr * 2.5 ) ) * 0.25 * ( 0.6 + 0.8 * [swell] )
 Scene2D/ParticleLifeClusters.frag	hueP	main: col += [nc] * exp ( - r * 14.0 ) * 0.6 * ( 0.6 + 0.6 * swell )
 Scene2D/ParticleLifeClusters.frag	hueP	main: col += [sc] * glow * tw * ( 0.8 + 0.6 * hi )
-Scene2D/PartitionLab.frag	audioBass	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/PartitionLab.frag	audioBuildUp	voiceRoles: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * bu ) , 0.0 ) * ( 1.0 - 0.3 * [bu] * smoothstep ( 0.2 , 0.75 , r ) )
-Scene2D/PartitionLab.frag	audioHat	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/PartitionLab.frag	audioHigh	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/PartitionLab.frag	audioKick	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/PartitionLab.frag	audioMid	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/PartitionLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/PartitionLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/PartitionLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/PartitionLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/PartitionLab.frag	audioSectionId	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/PartitionLab.frag	audioSectionId	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/PartitionLab.frag	audioSectionId	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/PartitionLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/PartitionLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/PartitionLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/PartitionLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/PartitionLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/PartitionLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/PartitionLab.frag	audioSectionPrev	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/PartitionLab.frag	audioSpread	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/PartitionLab.frag	audioSwell	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
 Scene2D/PenroseStairLoopTiles.frag	audioSpread	main: float b = 0.55 + 0.45 * ( 0.5 + 0.5 * cos ( 4.0 * 0.0 + ( u / [nst] ) * 6.2831853 * 1.0 * 0.0 + a ) )
 Scene2D/PenroseStairLoopTiles.frag	audioSpread	main: float u = a / 6.2831853 * nst + run * [nst] * 0.0 - run * 4.0
 Scene2D/PerceptionLab.frag	audioBuildUp	voiceRoles: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * bu ) , 0.0 ) * ( 1.0 - 0.3 * [bu] * smoothstep ( 0.2 , 0.75 , r ) )
-Scene2D/PerceptionLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/PerceptionLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/PerceptionLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/PerceptionLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/PerceptionLab.frag	audioSectionId	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/PerceptionLab.frag	audioSectionId	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/PerceptionLab.frag	audioSectionId	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
-Scene2D/PerceptionLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/PerceptionLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/PerceptionLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/PerceptionLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/PerceptionLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/PerceptionLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/PerceptionLab.frag	audioSectionPrev	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
-Scene2D/PerceptionLab.frag	audioSwell	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
+Scene2D/PerceptionLab.frag	audioSectionId	main: col += [gLabW] [ i ] * labShown ( i , percLook ( gLabK [ i ] , gLabV [ i ] , q , t , sc , st ) , lt , p )
+Scene2D/PerceptionLab.frag	audioSectionId	main: finish ( voiceRoles ( max ( col / max ( [ws] , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
+Scene2D/PerceptionLab.frag	audioSectionId	percLook: return [labImg] ( uv , lv ( kv . z , 6.0 , 0.2 , 0.6 ) ) * ( lv ( kv . z , 7.0 , 0.1 , 0.3 ) + lv ( kv . z , 8.0 , 0.9 , 1.7 ) * tone )
+Scene2D/PerceptionLab.frag	audioSectionId	percLook: return [labImg] ( uv , lv ( kv . z , 9.0 , 2.0 , 4.0 ) ) * ( lv ( kv . z , 10.0 , 0.05 , 0.25 ) + lv ( kv . z , 11.0 , 1.0 , 1.7 ) * tone )
+Scene2D/PerceptionLab.frag	audioSectionId	percLook: return mix ( [labImg] ( uv + vec2 ( lv ( kv . z , 1.0 , 0.1 , 0.3 ) , lv ( kv . z , 2.0 , 0.05 , 0.15 ) ) , lv ( kv . z , 3.0 , 1.5 , 3.5 ) ) , labImg ( uv - vec2 ( lv ( kv .
+Scene2D/PerceptionLab.frag	audioSectionPrev	main: col += [gLabW] [ i ] * labShown ( i , percLook ( gLabK [ i ] , gLabV [ i ] , q , t , sc , st ) , lt , p )
+Scene2D/PerceptionLab.frag	audioSectionPrev	main: finish ( voiceRoles ( max ( col / max ( [ws] , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
+Scene2D/PerceptionLab.frag	audioSectionPrev	percLook: return [labImg] ( uv , lv ( kv . z , 6.0 , 0.2 , 0.6 ) ) * ( lv ( kv . z , 7.0 , 0.1 , 0.3 ) + lv ( kv . z , 8.0 , 0.9 , 1.7 ) * tone )
+Scene2D/PerceptionLab.frag	audioSectionPrev	percLook: return [labImg] ( uv , lv ( kv . z , 9.0 , 2.0 , 4.0 ) ) * ( lv ( kv . z , 10.0 , 0.05 , 0.25 ) + lv ( kv . z , 11.0 , 1.0 , 1.7 ) * tone )
+Scene2D/PerceptionLab.frag	audioSectionPrev	percLook: return mix ( [labImg] ( uv + vec2 ( lv ( kv . z , 1.0 , 0.1 , 0.3 ) , lv ( kv . z , 2.0 , 0.05 , 0.15 ) ) , lv ( kv . z , 3.0 , 1.5 , 3.5 ) ) , labImg ( uv - vec2 ( lv ( kv .
 Scene2D/PersistenceOfVisionFan.frag	audioLevel	main: vec3 fresh = paint * on_spoke * 0.9 * ( 0.9 + 0.2 * [audioLevel] )
 Scene2D/PersistenceOfVisionFan.frag	audioValence	main: vec3 fresh = [paint] * on_spoke * 0.9 * ( 0.9 + 0.2 * audioLevel )
 Scene2D/PersistenceOfVisionFan.frag	hueP	main: vec3 fresh = [paint] * on_spoke * 0.9 * ( 0.9 + 0.2 * audioLevel )
-Scene2D/PhaseLab.frag	audioBuildUp	voiceRoles: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * bu ) , 0.0 ) * ( 1.0 - 0.3 * [bu] * smoothstep ( 0.2 , 0.75 , r ) )
-Scene2D/PhaseLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/PhaseLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/PhaseLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/PhaseLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/PhaseLab.frag	audioSectionId	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/PhaseLab.frag	audioSectionId	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/PhaseLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/PhaseLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/PhaseLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/PhaseLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/PhaseLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/PhaseLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/PhaseLab.frag	audioSwell	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * 1.1 * gLabShade , screenP ( ) ) )
+Scene2D/PhaseLab.frag	audioSectionId	main: dsum += [gLabW] [ i ] * d
+Scene2D/PhaseLab.frag	audioSectionId	main: photoDepthOut ( dsum / max ( [ws] , 1e-3 ) )
+Scene2D/PhaseLab.frag	audioSectionPrev	main: dsum += [gLabW] [ i ] * d
+Scene2D/PhaseLab.frag	audioSectionPrev	main: photoDepthOut ( dsum / max ( [ws] , 1e-3 ) )
 Scene2D/PhenakistoscopeDiscFan.frag	audioSwell	main: vec2 sh = ( k + 6.0 ) * [step_] * dir
 Scene2D/PhyllotaxisZoom.frag	audioMelodyPitch	main: float d2 = dr * dr + [da] * da
 Scene2D/PigmentNebulaKaleido.frag	audioSwell	main: col += tr * c * rho * 0.6 * [glow]
@@ -1332,57 +1126,18 @@ Scene2D/SeifertSurfaceBraidKnot.frag	audioSwell	main: fcol += [rc] * h2 * 0.25 *
 Scene2D/SeifertSurfaceBraidKnot.frag	audioValence	main: fcol += [rc] * h2 * 0.25 * exp ( - t2 * 0.4 )
 Scene2D/SeigaihaWaveScales.frag	audioSwell	main: float u = d / [R]
 Scene2D/SelfMapLab.frag	audioBuildUp	voiceRoles: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * bu ) , 0.0 ) * ( 1.0 - 0.3 * [bu] * smoothstep ( 0.2 , 0.75 , r ) )
-Scene2D/SelfMapLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/SelfMapLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/SelfMapLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/SelfMapLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/SelfMapLab.frag	audioSectionId	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/SelfMapLab.frag	audioSectionId	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/SelfMapLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/SelfMapLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/SelfMapLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/SelfMapLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/SelfMapLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/SelfMapLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/SelfMapLab.frag	audioSwell	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * 1.15 * gLabShade , screenP ( ) ) )
-Scene2D/SeparationLab.frag	audioBuildUp	voiceRoles: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * bu ) , 0.0 ) * ( 1.0 - 0.3 * [bu] * smoothstep ( 0.2 , 0.75 , r ) )
-Scene2D/SeparationLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/SeparationLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/SeparationLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/SeparationLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/SeparationLab.frag	audioSectionId	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/SeparationLab.frag	audioSectionId	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/SeparationLab.frag	audioSectionId	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
-Scene2D/SeparationLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/SeparationLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/SeparationLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/SeparationLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/SeparationLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/SeparationLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/SeparationLab.frag	audioSectionPrev	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
-Scene2D/SeparationLab.frag	audioSpread	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
-Scene2D/SeparationLab.frag	audioSwell	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
-Scene2D/SequenceLab.frag	audioBass	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/SequenceLab.frag	audioBuildUp	voiceRoles: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * bu ) , 0.0 ) * ( 1.0 - 0.3 * [bu] * smoothstep ( 0.2 , 0.75 , r ) )
-Scene2D/SequenceLab.frag	audioHat	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/SequenceLab.frag	audioHigh	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/SequenceLab.frag	audioKick	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/SequenceLab.frag	audioMid	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/SequenceLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/SequenceLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/SequenceLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/SequenceLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/SequenceLab.frag	audioSectionId	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/SequenceLab.frag	audioSectionId	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/SequenceLab.frag	audioSectionId	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/SequenceLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/SequenceLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/SequenceLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/SequenceLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/SequenceLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/SequenceLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/SequenceLab.frag	audioSectionPrev	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/SequenceLab.frag	audioSwell	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
+Scene2D/SelfMapLab.frag	audioSectionId	main: col += [gLabW] [ i ] * selfLook ( gLabK [ i ] , gLabV [ i ] , p , al , gLabAm [ i ] , pan , st , avg , nm , d )
+Scene2D/SelfMapLab.frag	audioSectionId	main: dsum += [gLabW] [ i ] * d
+Scene2D/SelfMapLab.frag	audioSectionId	main: finish ( voiceRoles ( max ( col / max ( [ws] , 1e-3 ) , 0.0 ) * 1.15 * gLabShade , screenP ( ) ) )
+Scene2D/SelfMapLab.frag	audioSectionId	main: photoDepthOut ( dsum / max ( [ws] , 1e-3 ) )
+Scene2D/SelfMapLab.frag	audioSectionPrev	main: col += [gLabW] [ i ] * selfLook ( gLabK [ i ] , gLabV [ i ] , p , al , gLabAm [ i ] , pan , st , avg , nm , d )
+Scene2D/SelfMapLab.frag	audioSectionPrev	main: dsum += [gLabW] [ i ] * d
+Scene2D/SelfMapLab.frag	audioSectionPrev	main: finish ( voiceRoles ( max ( col / max ( [ws] , 1e-3 ) , 0.0 ) * 1.15 * gLabShade , screenP ( ) ) )
+Scene2D/SelfMapLab.frag	audioSectionPrev	main: photoDepthOut ( dsum / max ( [ws] , 1e-3 ) )
+Scene2D/SeparationLab.frag	audioSectionId	sepLook: [else] if ( k . w == 2 )
+Scene2D/SeparationLab.frag	audioSectionId	sepLook: [else] if ( k . w == 3 )
+Scene2D/SeparationLab.frag	audioSectionPrev	sepLook: [else] if ( k . w == 2 )
+Scene2D/SeparationLab.frag	audioSectionPrev	sepLook: [else] if ( k . w == 3 )
 Scene2D/ShelfCloudPrairie.frag	audioKick	main: shelf *= 1.0 + vec3 ( 0.95 , 1.0 , 1.1 ) * 0.33 * lg * [kick] * ( 0.6 + 0.6 * sm )
 Scene2D/SmokeRingGates.frag	audioSwell	main: col += famLight ( fh , 0.3 + 0.4 * fract ( k * 0.618 ) , 0.4 ) * dens * smoothstep ( 0.05 , 0.6 , dz ) * exp ( - 0.12 * dz ) * [glow] * 0.35
 Scene2D/SmokeRingGates.frag	audioSwell	main: col += famLight ( fh , 0.3 + 0.4 * rg . w , 0.4 ) * dens * fade * [glow] * 0.9
@@ -1467,27 +1222,6 @@ Scene2D/StrainLitParticles.frag	audioOnset	main: col += [famLight] ( fh , 0.3 + 
 Scene2D/StrainLitParticles.frag	audioRoughness	main: col += [famLight] ( fh , 0.3 + 0.4 * hc , 0.5 * lit ) * ( smoothstep ( size , size * 0.5 , d ) + 0.2 * exp ( - d / ( size * 2.0 ) ) ) * ( 0.06 + 2.2 * lit )
 Scene2D/StrainLitParticles.frag	audioSwell	main: col += [famLight] ( fh , 0.3 + 0.4 * hc , 0.5 * lit ) * ( smoothstep ( size , size * 0.5 , d ) + 0.2 * exp ( - d / ( size * 2.0 ) ) ) * ( 0.06 + 2.2 * lit )
 Scene2D/StrainLitParticles.frag	hueP	main: col += [famLight] ( fh , 0.3 + 0.4 * hc , 0.5 * lit ) * ( smoothstep ( size , size * 0.5 , d ) + 0.2 * exp ( - d / ( size * 2.0 ) ) ) * ( 0.06 + 2.2 * lit )
-Scene2D/StripLab.frag	audioBass	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/StripLab.frag	audioBuildUp	voiceRoles: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * bu ) , 0.0 ) * ( 1.0 - 0.3 * [bu] * smoothstep ( 0.2 , 0.75 , r ) )
-Scene2D/StripLab.frag	audioHat	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/StripLab.frag	audioHigh	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/StripLab.frag	audioKick	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/StripLab.frag	audioMid	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/StripLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/StripLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/StripLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/StripLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/StripLab.frag	audioSectionId	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/StripLab.frag	audioSectionId	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/StripLab.frag	audioSectionId	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/StripLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/StripLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/StripLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/StripLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/StripLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/StripLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/StripLab.frag	audioSectionPrev	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/StripLab.frag	audioSwell	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
 Scene2D/SubstrateCracks.frag	audioRoughness	main: float trail = exp ( - trail_d / tw ) * step ( grain , exp ( - [trail_d] / tw ) * 0.9 )
 Scene2D/SubstrateCracks.frag	audioSpread	main: float trail = exp ( - trail_d / tw ) * step ( grain , exp ( - [trail_d] / tw ) * 0.9 )
 Scene2D/SubstrateCracks.frag	audioSwell	main: float trail = exp ( - trail_d / [tw] ) * step ( grain , exp ( - trail_d / tw ) * 0.9 )
@@ -1711,27 +1445,6 @@ Scene2D/TheCore.frag	twistP	main: col = [col] / ( 1.0 + 0.3 * col )
 Scene2D/TheCore.frag	twistP	main: r . xy = fract ( r . xy * [rotm] ( ang ) ) - 0.5
 Scene2D/ThinSectionPolarized.frag	audioSpread	main: float ph = luma ( imgLod ( ( ( id + 0.5 - warp - drift ) / [sc] + drift / sc0 ) * 0.6 + 0.5 , 5.0 ) ) + 0.06 * ( luma ( imgLod ( uvp , 3.0 ) ) - 0.5 )
 Scene2D/ThinSectionPolarized.frag	audioSpread	main: vec2 uvp = ( ( q - drift ) / [sc] + drift / sc0 ) * 0.6 + 0.5
-Scene2D/TimeChainLab.frag	audioBass	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/TimeChainLab.frag	audioBuildUp	voiceRoles: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * bu ) , 0.0 ) * ( 1.0 - 0.3 * [bu] * smoothstep ( 0.2 , 0.75 , r ) )
-Scene2D/TimeChainLab.frag	audioHat	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/TimeChainLab.frag	audioHigh	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/TimeChainLab.frag	audioKick	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/TimeChainLab.frag	audioMid	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/TimeChainLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/TimeChainLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/TimeChainLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/TimeChainLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/TimeChainLab.frag	audioSectionId	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/TimeChainLab.frag	audioSectionId	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/TimeChainLab.frag	audioSectionId	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/TimeChainLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/TimeChainLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/TimeChainLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/TimeChainLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/TimeChainLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/TimeChainLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/TimeChainLab.frag	audioSectionPrev	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
-Scene2D/TimeChainLab.frag	audioSwell	main: finish ( voiceRoles ( [col] * gLabShade , screenP ( ) ) )
 Scene2D/Tonnetz.frag	audioAmbient	main: col = [col] / ( 1.0 + col * 0.30 )
 Scene2D/Tonnetz.frag	audioBeat	main: col = [col] / ( 1.0 + col * 0.30 )
 Scene2D/Tonnetz.frag	audioHarmChange	main: col = [col] / ( 1.0 + col * 0.30 )
@@ -1759,36 +1472,18 @@ Scene2D/TrefoilKnotCorridor.frag	hueP	main: col += [c] * ( ga + gb ) * ( 0.55 + 
 Scene2D/TruchetMaze.frag	audioSwell	main: float px_l = px / [w] * ( L == 0 ? 0.5 : 1.0 ) * 1.2
 Scene2D/Tunnel.frag	audioSwell	look: vec2 uv_zoomed = vec2 ( uv . x - ( throat / r ) * ( 1.0 - 1.0 / zoom ) , ( uv . y - 0.5 ) / [zoom] + 0.5 )
 Scene2D/TwinHelixTunnel.frag	audioSpread	main: float cr = mod ( floor ( [t1] + 0.5 ) + floor ( t2 + 0.5 ) , 2.0 )
-Scene2D/TwinPhotoLab.frag	audioBuildUp	voiceRoles: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * bu ) , 0.0 ) * ( 1.0 - 0.3 * [bu] * smoothstep ( 0.2 , 0.75 , r ) )
-Scene2D/TwinPhotoLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/TwinPhotoLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/TwinPhotoLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/TwinPhotoLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/TwinPhotoLab.frag	audioSectionId	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/TwinPhotoLab.frag	audioSectionId	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/TwinPhotoLab.frag	audioSectionId	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
-Scene2D/TwinPhotoLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/TwinPhotoLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/TwinPhotoLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/TwinPhotoLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/TwinPhotoLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/TwinPhotoLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/TwinPhotoLab.frag	audioSectionPrev	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
-Scene2D/TwinPhotoLab.frag	audioSwell	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * gLabShade , screenP ( ) ) )
-Scene2D/TwistLab.frag	audioBuildUp	voiceRoles: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * bu ) , 0.0 ) * ( 1.0 - 0.3 * [bu] * smoothstep ( 0.2 , 0.75 , r ) )
-Scene2D/TwistLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/TwistLab.frag	audioSectionId	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/TwistLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/TwistLab.frag	audioSectionId	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/TwistLab.frag	audioSectionId	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/TwistLab.frag	audioSectionId	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/TwistLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] + 1 ] [ s ] = labTurn ( s , e + 1 , sd , n [ s ] )
-Scene2D/TwistLab.frag	audioSectionPrev	labActs: gLabK [ 2 * [j] ] [ s ] = labTurn ( s , e , sd , n [ s ] )
-Scene2D/TwistLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] + 1 ] [ s ] = labVar ( s , float ( e + 1 ) , sd )
-Scene2D/TwistLab.frag	audioSectionPrev	labActs: gLabV [ 2 * [j] ] [ s ] = labVar ( s , float ( e ) , sd )
-Scene2D/TwistLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j + 1 ] = wj * [w]
-Scene2D/TwistLab.frag	audioSectionPrev	labActs: gLabW [ 2 * j ] = wj * ( 1.0 - [w] )
-Scene2D/TwistLab.frag	audioSwell	main: finish ( voiceRoles ( max ( [col] / max ( ws , 1e-3 ) , 0.0 ) * 1.12 * gLabShade , screenP ( ) ) )
+Scene2D/TwinPhotoLab.frag	audioSectionId	twinConnect: float w = exp ( - [r] * r * ( 3.0 + 4.0 * sc ) )
+Scene2D/TwinPhotoLab.frag	audioSectionId	twinConnect: vec2 uv2 = uv + ( [rot2] ( lv ( vi , 2.0 , 1.2 , 3.8 ) * w * st ) * d - d ) * lv ( vi , 3.0 , 0.5 , 1.1 )
+Scene2D/TwinPhotoLab.frag	audioSectionId	twinLook: col += w * [twinConnect] ( k . x , kv . x , uv , q , t , sc , st )
+Scene2D/TwinPhotoLab.frag	audioSectionId	twinLook: return clamp ( col + bias * ( [b] - a ) , 0.0 , 1.6 )
+Scene2D/TwinPhotoLab.frag	audioSectionPrev	twinConnect: float w = exp ( - [r] * r * ( 3.0 + 4.0 * sc ) )
+Scene2D/TwinPhotoLab.frag	audioSectionPrev	twinConnect: vec2 uv2 = uv + ( [rot2] ( lv ( vi , 2.0 , 1.2 , 3.8 ) * w * st ) * d - d ) * lv ( vi , 3.0 , 0.5 , 1.1 )
+Scene2D/TwinPhotoLab.frag	audioSectionPrev	twinLook: col += w * [twinConnect] ( k . x , kv . x , uv , q , t , sc , st )
+Scene2D/TwinPhotoLab.frag	audioSectionPrev	twinLook: return clamp ( col + bias * ( [b] - a ) , 0.0 , 1.6 )
+Scene2D/TwistLab.frag	audioSectionId	main: dsum += [gLabW] [ i ] * d
+Scene2D/TwistLab.frag	audioSectionId	main: photoDepthOut ( dsum / max ( [ws] , 1e-3 ) )
+Scene2D/TwistLab.frag	audioSectionPrev	main: dsum += [gLabW] [ i ] * d
+Scene2D/TwistLab.frag	audioSectionPrev	main: photoDepthOut ( dsum / max ( [ws] , 1e-3 ) )
 Scene2D/TwistedBilayerPhoto.frag	audioSwell	main: vec3 col = base * 0.28 + col_a * ca * 0.85 + [col_b] * cb * 0.85
 Scene2D/TwistedBilayerPhoto.frag	audioSwell	main: vec3 col_b = imgLod ( [rot2] ( - th * 3.0 ) * ( ( pb + 0.0 ) / N ) * 0.8 + 0.5 , 2.5 )
 Scene2D/TwistedFiberRope.frag	audioSwell	main: float th = mod ( atan ( [x] . y , x . x ) - ang , 6.2831853 )

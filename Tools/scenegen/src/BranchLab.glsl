@@ -149,7 +149,7 @@ vec3 branchLook(ivec4 k, ivec4 kv, vec2 p, float t, float ph, float sp, float le
     }
     vec3 lt;
     float wide = lv(kv.y, 9.0, 1.7, 2.6) * (k.w == 1 ? 1.7 : (k.w == 3 ? 0.6 : 1.0));   // a root near by would show a handful of texels, far down a shaft a grain
-    vec2 z0 = labRoom(k.w, kv.w, p, lt) * wide;
+    vec2 z0 = labUpright(labRoom(k.w, kv.w, p, lt)) * wide;
     vec3 sum = vec3(0.0), mean = vec3(0.0);
     vec3 avg = imgLod(vec2(0.5), 9.0);
     vec2 home = lv(kv.z, 1.0, 0.3, 0.7) * vec2(cos(0.7 * t + 2.0), sin(0.9 * t));   // the wandering place

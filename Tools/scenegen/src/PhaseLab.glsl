@@ -122,7 +122,7 @@ vec2 phaseWay(int kind, int vi, vec2 p, vec3 mc, float an, float cu, out float f
 vec3 phaseLook(ivec4 k, ivec4 kv, vec2 p, float ph, float an, float cu, float dp, float am, vec2 pan, out float dep)
 {
     vec3 lt;
-    vec2 z = labRoom(k.w, kv.w, p, lt), uv = mix(labWhole(p), z * lv(kv.y, 9.0, 0.5, 0.8) + 0.5 + pan, am);
+    vec2 z = labUpright(labRoom(k.w, kv.w, p, lt)), uv = mix(labWhole(p), z * lv(kv.y, 9.0, 0.5, 0.8) + 0.5 + pan, am);
     float fine = am * log2(max(0.65 * lt.y * 1024.0 / resolution.y, 1.0));      // the octave that is a pixel wide
     vec3 lo = scaleAt(uv, 6.0);
     float far;

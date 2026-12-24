@@ -134,7 +134,7 @@ vec2 sentBy(int kind, int vi, vec2 q, vec2 nm, vec3 avg, float lod)
 vec3 selfLook(ivec4 k, ivec4 kv, vec2 p, float al, float am, vec2 pan, float st, vec3 avg, vec2 nm, out float dep)
 {
     vec3 lt;
-    vec2 q = labRoom(k.w, kv.w, p, lt) * 0.8 + 0.5 + pan;
+    vec2 q = labUpright(labRoom(k.w, kv.w, p, lt)) * 0.8 + 0.5 + pan;
     q = mix(labWhole(p), q, am);
     float lod = kv.x == 0 ? 5.0 : 5.0 + float(lk(kv.x, 9.0, 2));   // how broad the masses are that steer
     int  n = kv.y == 0 ? 6 : 3 + lk(kv.y, 1.0, 7);

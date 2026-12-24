@@ -364,7 +364,7 @@ private:
     std::vector<char>                                   m_stmtConst;   ///< Per statement: a const declaration.
     std::vector<std::string>                            m_inputs;      ///< `in` variables at file scope.
     std::set<std::string>                               m_structs;     ///< Struct names.
-    std::map<std::string, int> m_funcIdx; ///< Function name -> index (the last of an overloaded name).
+    std::map<std::string, int> m_funcIdx; ///< Function name -> index (the last of an overloaded name: overload()).
     std::map<std::string, int>                          m_varId;       ///< "f::name" / "::name" -> variable id.
     std::map<int, std::set<std::string>>                m_locals; ///< Per function: its parameters and declared locals.
     std::vector<char> m_boundedOpen; ///< Per token: a '(' opening a call whose result is bounded.
@@ -560,6 +560,31 @@ private:
         return m_tok.size() - 1;
     }
 
+    /**  The function a call means where its name is overloaded: the last one that takes as many arguments.
+     *
+     * Until 24.12.2026 it was the last one of the name.  The labs' labActs() with rooms calls the one without, which
+     * hashes the seed: the call was taken for one of itself, the seed for harmless, and its factor would have been
+     * moved -- every look rolled anew in every frame.
+     *
+     * @param last  The last function of the name. (in)
+     * @param open  The call's opening bracket. (in)
+     *
+     * @return
+     *   Its index; @p last if none takes as many.
+     **/
+    int overload( int last, size_t open ) const
+    {
+        const size_t close = match( open );
+        size_t       args = close > open + 1 ? 1 : 0;
+        for ( size_t q = open + 1; q < close; ++q )
+            args += m_tok[q].s == "," && m_tok[q].depth == m_tok[open].depth + 1 ? 1 : 0;
+        for ( int f = last; f >= 0; --f )
+            if ( m_func[static_cast<size_t>( f )].name == m_func[static_cast<size_t>( last )].name
+                 && m_func[static_cast<size_t>( f )].params.size() == args )
+                return f;
+        return last;
+    }
+
     /**  Finds the functions, their parameters and bodies, the statements, the file-scope inputs; resolves names.
      **/
     void structure()
@@ -698,7 +723,7 @@ private:
             {
                 auto it = m_funcIdx.find( t.s );
                 if ( it != m_funcIdx.end() )
-                    t.call = it->second;
+                    t.call = overload( it->second, k + 1 );
                 continue;
             }
             if ( ( k > 0 && m_tok[k - 1].s == "." ) || isType( t.s ) )
