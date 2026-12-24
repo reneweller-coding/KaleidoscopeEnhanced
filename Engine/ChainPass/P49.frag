@@ -98,7 +98,8 @@ float gT, gSpread, gRot, gMw; ///< gT: The chain's (or scene's) time this frame;
 vec2 gCw, gCt; ///< gCw: Centre of the wandering transforms this frame (drifts slowly); gCt: Second centre of the
                ///< wandering transforms this frame.
 /** @} */
-uniform vec4 pieceW;
+uniform vec4 pieceW; ///< The pieces: the world's cut (seed), the view shown (seed), the next view (seed), the change to
+                     ///< it 0..1.
 /** @{ */
 float gPcD = 9.0, gPcS = 1.0, gPcB = 0.0; ///< gPcD: Distance to the nearest joint between the pieces, in picture
                                           ///< heights; gPcS: The light on the piece, a factor; gPcB: Share of the
@@ -278,6 +279,17 @@ vec4 pcPart( int k, vec2 p )
     float d = k == 0 ? textureLod( texParts0, u, 0.0 ).w : textureLod( texParts1, u, 0.0 ).w;
     return vec4( ( t.xy - 0.5 ) * vec2( pcAsp(), 1.0 ) / 0.92, float( id.x ), max( d * 0.25 / 0.92 - 0.001, 0.0 ) );
 }
+/**  Where a part of the photo takes its picture from: turned, floating or resting on its place.
+ *
+ * @param how  The class: 0 turned, 1 turning half round now and then, 2 floating at its depth, 3 the motif stays.
+ *             (in)
+ * @param t    The part (pcPart()). (in)
+ * @param p    The pixel (screenP()). (in)
+ * @param k    How strongly. (in)
+ *
+ * @return
+ *   The photo coordinate.
+ **/
 vec2 pcMotifView( int how, vec4 t, vec2 p, float k )
 {
     vec2  id = vec2( t.z, 3.0 ), s = p - t.xy;
@@ -311,6 +323,15 @@ vec2 pcMotifView( int how, vec4 t, vec2 p, float k )
     gPcB *= 1.0 - go;
     return mix( other, pcWhole( p ), go );
 }
+/**  The photo cut into its parts, the parts of both photos while one follows the other.
+ *
+ * @param p    The pixel (screenP()). (in)
+ * @param v    The sub-variant, 0..1. (in)
+ * @param how  The class (pcMotifView()). (in)
+ *
+ * @return
+ *   The photo coordinate; gPcD, gPcS and gPcB hold the joint's distance, the light and the photo.
+ **/
 vec2 pcMotif( vec2 p, float v, int how )
 {
     vec2 o = vec2( 0.0 );
@@ -330,6 +351,14 @@ vec2 pcMotif( vec2 p, float v, int how )
     gPcB = i.z;
     return o;
 }
+/**  The parts of the photo floating, each at its depth.
+ *
+ * @param p  The pixel (screenP()). (in)
+ * @param v  The sub-variant, 0..1. (in)
+ *
+ * @return
+ *   The photo coordinate.
+ **/
 vec2 pcMotifDepth( vec2 p, float v )
 {
     return pcMotif( p, v, 2 );

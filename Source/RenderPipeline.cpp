@@ -5586,8 +5586,7 @@ static QImage preparePhoto( const QString &path, PhotoDepth::Info &depth )
  * @return
  *   The map of its parts; empty if the photo is.
  *
- * @complexity
- *   About 30 ms, whatever the photo.
+ * It takes about 30 ms, whatever the photo.
  **/
 static PhotoParts::Map partsOf( const QImage &img, const PhotoDepth::Info &depth )
 {

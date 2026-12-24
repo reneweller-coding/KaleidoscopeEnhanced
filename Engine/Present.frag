@@ -393,10 +393,14 @@ const float RaysNear = 0.15;  ///< What of the light a near pixel takes: the sub
 const float RaysDecay = 0.93; ///< Weight of a sample against the one before it (the light thins along the march).
 
 #ifdef GL_ARB_derivative_control
+/// The slope across, within the pixel's own block of four.
 #define QUAD_DX dFdxFine
+/// The slope down, within the pixel's own block of four.
 #define QUAD_DY dFdyFine
 #else
+/// The slope across, within the pixel's own block of four.
 #define QUAD_DX dFdx
+/// The slope down, within the pixel's own block of four.
 #define QUAD_DY dFdy
 #endif
 

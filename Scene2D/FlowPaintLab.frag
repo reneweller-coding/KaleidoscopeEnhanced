@@ -257,14 +257,17 @@ uniform vec3 labSection;
 /** The roll of each look: the act of the section before, its next act, the act of the one now, its next one.  0: the
  * look as its act and section roll it; else another one, since that one showed nothing with the photos on screen. */
 uniform vec4 labRolls;
-/** Each look's act, and the seed its classes, variants and room are rolled from (labActs()). */
-int   gLabAct[4];
+/** Each look's act (labActs()). */
+int gLabAct[4];
+/** The seed each look's classes, variants and room are rolled from (labActs()). */
 float gLabSeed[4];
 /** The travel of the look that is being drawn: main() sets it before it asks for a look (labRoom() reads it). */
 float gLabGo = 0.0;
-/** The way a room travels over its plane, one long, and where the piece of the plane begins that the wall, drum, panel,
- * ball or sheet at this place shows (labRoom() sets both; 0: a room that stays near the middle by itself). */
-vec2 gLabWay = vec2( 0.0 ), gLabPiece = vec2( 0.0 );
+/** The way a room travels over its plane, one long (labRoom() sets it; 0: a room that stays near the middle by itself).
+ */
+vec2 gLabWay = vec2( 0.0 );
+/** Where the piece of the plane begins that the wall, drum, panel, ball or sheet at this place shows (labRoom()). */
+vec2 gLabPiece = vec2( 0.0 );
 /** The turn that sets the photo upright again in the room, but for a lean (labRoom() sets it, labUpright() turns by
  * it). */
 float gLabUp = 0.0;

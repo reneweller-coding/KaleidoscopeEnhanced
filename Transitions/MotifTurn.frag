@@ -561,15 +561,6 @@ void mtLay( inout vec4 col, bool b, int k, MtPart q, MtPose m, vec2 p )
         col = mix( col, vec4( mtLook( b, s ).rgb * m.lit, 1.0 ), c );
 }
 
-/**  Where the time of one part stands (each transition has its own).
- *
- * @param b  Whether the part is one of the new scene, else of the old one. (in)
- * @param k  The part's number. (in)
- * @param d  The progress of the fade, 0..1. (in)
- *
- * @return
- *   0 before the part starts .. 1 when it is done.
- **/
 /// @cond
 float mtTimeOf( bool b, int k, float d );
 /// @endcond
@@ -611,6 +602,15 @@ vec4 mtGround( vec2 p, float d )
     return vec4( 0.5 * mix( trBlurA( p, r ).rgb, trBlurB( p, r ).rgb, smoothstep( 0.25, 0.75, d ) ), 1.0 );
 }
 
+/**  Where the time of one part stands (each transition has its own).
+ *
+ * @param b  Whether the part is one of the new scene, else of the old one. (in)
+ * @param k  The part's number. (in)
+ * @param d  The progress of the fade, 0..1. (in)
+ *
+ * @return
+ *   0 before the part starts .. 1 when it is done.
+ **/
 float mtTimeOf( bool b, int k, float d )
 {
     vec2 c = ( mtPart( b, k ).mid - 0.5 ) * vec2( mtAsp(), 1.0 ) - 0.55 * vec2( cos( gKA ), sin( gKA ) );

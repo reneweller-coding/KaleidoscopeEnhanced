@@ -215,11 +215,14 @@ private:
      * without what moves slower than a second, forgetting over 15 s. */
     struct Meter
     {
-        float meanX = 0.f, meanY = 0.f;        ///< The slow parts.
-        float sxx = 0.f, sxy = 0.f, syy = 0.f; ///< The sums, forgetting.
-        float count = 0.f;                     ///< Samples in them.
-        float secs = 0.f;                      ///< Seconds heard.
-        bool  set = false;                     ///< The slow parts hold a value.
+        float meanX = 0.f; ///< The slow part of the first.
+        float meanY = 0.f; ///< The slow part of the second.
+        float sxx = 0.f;   ///< The sum of the squares of the first, forgetting.
+        float sxy = 0.f;   ///< The sum of the products, forgetting.
+        float syy = 0.f;   ///< The sum of the squares of the second, forgetting.
+        float count = 0.f; ///< Samples in them.
+        float secs = 0.f;  ///< Seconds heard.
+        bool  set = false; ///< The slow parts hold a value.
 
         /**  One sample.
          *
@@ -276,9 +279,10 @@ private:
     /** One ring of light. */
     struct Wave
     {
-        float x = 0.f, y = 0.f; ///< Its centre, screen heights from the picture's middle.
-        float age = 1e6f;       ///< Seconds since it started.
-        float strength = 0.f;   ///< 0..1.
+        float x = 0.f;        ///< Its centre: to the right, screen heights from the picture's middle.
+        float y = 0.f;        ///< Its centre: upward, the same.
+        float age = 1e6f;     ///< Seconds since it started.
+        float strength = 0.f; ///< 0..1.
     };
 
     static constexpr int Slots = 8;  ///< The analyser's store of parts (AudioFeatures::sectionId).
@@ -312,8 +316,10 @@ private:
     int   m_part = 0;                                              ///< AudioFeatures::sectionCount as last seen.
     int   m_partLight = 0;                                         ///< The part's light (index into PartLight).
     int   m_slotLight[Slots] = { -1, -1, -1, -1, -1, -1, -1, -1 }; ///< The light each stored part was given.
-    float m_partA[3] = {}, m_partB[3] = {}; ///< The part's light on its way: two stages, no corner.
-    float m_leanX = 0.f, m_leanY = 0.f;                            ///< The two leans, -1..1.
+    float m_partA[3] = {}; ///< The part's light on its way, first stage (two, so that it has no corner).
+    float m_partB[3] = {};                                         ///< The second stage.
+    float m_leanX = 0.f;                                           ///< The lean to the side, -1..1.
+    float m_leanY = 0.f;                                           ///< The lean up and down, -1..1.
     Wave  m_wave[2];                                               ///< The rings.
     float m_sinceWave = 1e6f;                                      ///< Seconds since the last ring started.
     bool  m_chordOn = false;                                       ///< The chord pulse stands above its threshold.

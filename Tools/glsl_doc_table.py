@@ -883,7 +883,7 @@ _ID = "The part's number (its cell)."
 _SAMP = "The texture of the passes."
 FUNC_DOCS.update( {
     "pcT": { "return": "The clock, in the pieces' seconds." },
-    "pcTw": { "return": "The clock of the whole photo's motions, in the pieces' seconds." },
+    "pcTw": { "brief": "The clock of the motions of a photo in one piece.", "return": "The clock of the whole photo's motions, in the pieces' seconds." },
     "pcAsp": { "return": "The aspect ratio." },
     "pcK": { "params": { "c": _ID, "s": "The salt." }, "return": "The number, 0..1." },
     "pcK2": { "params": { "c": _ID, "s": "The salt." }, "return": "The two numbers, 0..1." },
@@ -908,10 +908,31 @@ FUNC_DOCS.update( {
     "pcPart": { "brief": "Which part of a photo a place belongs to, from the map the app made of it (Source/PhotoParts.h).",
                 "params": { "k": "The photo: 0 the one in tex0, 1 the one in tex1.", "p": "The pixel (screenP())." },
                 "return": "The part's middle (xy), its number (z), the distance to its outline (w); gPtR and gPtZ hold its radius and depth." },
-    "pcMotifView": { "params": { "how": "The class: 0 turned, 1 turning half round now and then, 2 floating at its depth, 3 the motif stays.",
+    "pcMotifView": { "brief": "Where a part of the photo takes its picture from: turned, floating or resting on its place.",
+                     "params": { "how": "The class: 0 turned, 1 turning half round now and then, 2 floating at its depth, 3 the motif stays.",
                                  "t": "The part (pcPart()).", "p": "The pixel (screenP()).", "k": "How strongly." },
                      "return": "The photo coordinate." },
-    "pcMotif": { "params": { "p": "The pixel (screenP()).", "v": "The sub-variant, 0..1.", "how": "The class (pcMotifView())." },
+    "pcMotifTurn": { "brief": "The parts of the photo turned on their places.", "params": { "p": "The pixel (screenP()).",
+                     "v": "The sub-variant, 0..1." }, "return": "The photo coordinate." },
+    "pcMotifHalf": { "brief": "The parts of the photo, each turning half round now and then.", "params": {
+                     "p": "The pixel (screenP()).", "v": "The sub-variant, 0..1." }, "return": "The photo coordinate." },
+    "pcMotifDepth": { "brief": "The parts of the photo floating, each at its depth.", "params": {
+                      "p": "The pixel (screenP()).", "v": "The sub-variant, 0..1." }, "return": "The photo coordinate." },
+    "pcMotifStay": { "brief": "The near parts of the photo stay, the others show another crop.", "params": {
+                     "p": "The pixel (screenP()).", "v": "The sub-variant, 0..1." }, "return": "The photo coordinate." },
+    "imgB": { "params": { "uv": "The photo coordinate.", "lod": "Mip level of the photo (0 = full detail)." },
+              "return": "The second photo's colour." },
+    "coreTurn": { "brief": "The turn of a fold core: it swings about the middle of the arc in which the folds leave a body in "
+                           "the cell.",
+                  "params": { "mid": "The middle of the arc, in radians.", "amp": "How far it swings, in radians.",
+                              "rate": "Its pace, a factor of the clock.", "v": "The sub-variant, 0..1." },
+                  "return": "The angle, in radians." },
+    "mtTimeOf": { "brief": "Where the time of one part stands (each transition has its own).",
+                  "params": { "b": "Whether the part is one of the new scene, else of the old one.", "k": "The part's number.",
+                              "d": "The progress of the fade, 0..1." },
+                  "return": "0 before the part starts .. 1 when it is done." },
+    "pcMotif": { "brief": "The photo cut into its parts, the parts of both photos while one follows the other.",
+                 "params": { "p": "The pixel (screenP()).", "v": "The sub-variant, 0..1.", "how": "The class (pcMotifView())." },
                  "return": "The photo coordinate; gPcD, gPcS and gPcB hold the joint's distance, the light and the photo." },
     "stagePk": { "params": { "p": "The pixel (screenP()).", "k": "The class, 1 to 50.", "v": "The sub-variant, 0..1." },
                  "return": "The photo coordinate." },

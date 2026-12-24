@@ -435,27 +435,31 @@ private:
     float m_roughSmooth = -1.f;   ///< ~1.5 s average of audio.roughness, published as roughness (-1: not yet seeded).
     float m_valenceSmooth = -1.f; ///< ~1.5 s average of audio.valence, published as valence (-1: not yet seeded).
     // ---- calm music: the piece's own range and its slow pulses (24.12.2026) ----
-    float    m_calm = 0.f; ///< 0 a beat .. 1 a drone, at most 0.2 a second; published as calm.
-    OwnRange m_rangeLevel, m_rangeSpread, m_rangeCentroid, m_rangeValence, m_rangeRough; ///< The features' own ranges.
-    OwnRange m_rangeMelody;                                                              ///< The notes of the tune.
-    float    m_melodyLean = 0.f;               ///< melodyLean before the gate, over 0.6 s.
-    float    m_levelSlow = -1.f;               ///< ~1 s average of audio.overallLevel (-1: not yet seeded).
-    float    m_centroidSlow = -1.f;            ///< ~1.8 s average of audio.spectralCentroid (-1: not yet seeded).
-    float    m_timbreFast[2] = { -1.f, -1.f }; ///< Spread and centroid over 0.8 s ...
-    float    m_timbreSlow[2] = { -1.f, -1.f }; ///< ... and over 6 s: their distance is the change of the timbre.
-    float    m_pulsePeak[3] = {};              ///< The strongest harmonic change, note and change of timbre of late.
-    float    m_pulseEnv[3] = {};               ///< Their peak-hold envelopes (release 2, 1 and 1.6 s).
-    float    m_pulseSlew[3] = {};              ///< The envelopes, rising at most 2 a second.
+    float    m_calm = 0.f;                      ///< 0 a beat .. 1 a drone, at most 0.2 a second; published as calm.
+    OwnRange m_rangeLevel;                      ///< The level's own range.
+    OwnRange m_rangeSpread;                     ///< The spectrum's width.
+    OwnRange m_rangeCentroid;                   ///< The spectrum's centre.
+    OwnRange m_rangeValence;                    ///< The valence.
+    OwnRange m_rangeRough;                      ///< The roughness.
+    OwnRange m_rangeMelody;                     ///< The notes of the tune.
+    float    m_melodyLean = 0.f;                ///< melodyLean before the gate, over 0.6 s.
+    float    m_levelSlow = -1.f;                ///< ~1 s average of audio.overallLevel (-1: not yet seeded).
+    float    m_centroidSlow = -1.f;             ///< ~1.8 s average of audio.spectralCentroid (-1: not yet seeded).
+    float    m_timbreFast[2] = { -1.f, -1.f };  ///< Spread and centroid over 0.8 s ...
+    float    m_timbreSlow[2] = { -1.f, -1.f };  ///< ... and over 6 s: their distance is the change of the timbre.
+    float    m_pulsePeak[3] = {};               ///< The strongest harmonic change, note and change of timbre of late.
+    float    m_pulseEnv[3] = {};                ///< Their peak-hold envelopes (release 2, 1 and 1.6 s).
+    float    m_pulseSlew[3] = {};               ///< The envelopes, rising at most 2 a second.
     float    m_pulseShown[3] = {}; ///< m_pulseSlew with its corners rounded: chordPulse, strikePulse, timbrePulse.
-    float    m_chordNow = 0.f;     ///< The harmonic change now against its own peak, before the envelope.
-    float    m_calmSwell = 0.f;    ///< The calm swell -- the loudness in its own range -- at most 0.35 a second.
-    float    m_flatSmooth = -1.f;  ///< ~0.4 s average of audio.spectralFlatness, published as spectralFlatness (-1: not
-                                   ///< yet seeded).
+    float    m_chordNow = 0.f;                  ///< The harmonic change now against its own peak, before the envelope.
+    float    m_calmSwell = 0.f;   ///< The calm swell -- the loudness in its own range -- at most 0.35 a second.
+    float    m_flatSmooth = -1.f; ///< ~0.4 s average of audio.spectralFlatness, published as spectralFlatness (-1: not
+                                  ///< yet seeded).
     float m_bandSlow[3] = { -1.f, -1.f, -1.f }; ///< ~1 s averages of the low, middle and high band (-1: not yet
                                                 ///< seeded).
     float m_bandSlowShown[3] = {};              ///< The same, rising and falling at most 0.6 a second.
     float m_bandSlowRound[3] = {}; ///< m_bandSlowShown with its corners rounded: bassSlow, midSlow, highSlow.
-    float m_chromaSlow[12] = {};   ///< ~1.2 s average of audio.chroma, published as chromaSlow.
+    float m_chromaSlow[12] = {};                ///< ~1.2 s average of audio.chroma, published as chromaSlow.
 
     // ---- colour-chase ----
     float m_chasePhase = 0.f;     ///< 0..1, the lamps' chase phase, gliding after m_chaseTarget.

@@ -96,7 +96,8 @@ float gT, gSpread, gRot, gMw; ///< gT: The chain's (or scene's) time this frame;
 vec2 gCw, gCt; ///< gCw: Centre of the wandering transforms this frame (drifts slowly); gCt: Second centre of the
                ///< wandering transforms this frame.
 /** @} */
-uniform vec4 pieceW;
+uniform vec4 pieceW; ///< The pieces: the world's cut (seed), the view shown (seed), the next view (seed), the change to
+                     ///< it 0..1.
 /** @{ */
 float gPcD = 9.0, gPcS = 1.0, gPcB = 0.0; ///< gPcD: Distance to the nearest joint between the pieces, in picture
                                           ///< heights; gPcS: The light on the piece, a factor; gPcB: Share of the
@@ -155,6 +156,11 @@ vec2 pcWhole( vec2 p )
 {
     return 0.5 + p * vec2( 1.0 / pcAsp(), 1.0 ) * 0.92;
 }
+/**  The clock of the motions of a photo in one piece.
+ *
+ * @return
+ *   The clock of the whole photo's motions, in the pieces' seconds.
+ **/
 float pcTw()
 {
     return 1.8 * pcT();

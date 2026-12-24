@@ -7262,6 +7262,9 @@ uniform vec3 walkPiece; ///< the app's walk of stage P, the photo in pieces on t
  * @param rate  (in)
  * @param v     (in)
  *
+ * @return
+ *   The angle, in radians.
+ *
  * Until 24.12.2026 it did: five cores threw every body out of the cells for 40 to 70 per cent of a turn, and the lab
  * showed nothing but haze for a minute and more (Tools/chain3d_world_probe.py had measured one angle only).
  **/

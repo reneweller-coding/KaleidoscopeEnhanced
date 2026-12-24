@@ -197,6 +197,9 @@ void finish( vec3 col )
  *
  * @param uv   (in)
  * @param lod  Mip level of the photo (0 = full detail). (in)
+ *
+ * @return
+ *   The second photo's colour.
  **/
 vec3 imgB( vec2 uv, float lod )
 {

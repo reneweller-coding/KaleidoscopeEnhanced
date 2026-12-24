@@ -1978,7 +1978,11 @@ protected:
      *   The world; m_trial.ok says which photo shows it.
      **/
     ChainWorld takeWorld( float Eb, double now );
-    /** Whether this is the lab that shows a cut through the 3D worlds. */
+    /**  Whether this is the lab that shows a cut through the 3D worlds.
+     *
+     * @return
+     *   True for ChainSlice3D.
+     **/
     bool isSliceLab() const { return m_fragmentShaderFilename.find( "ChainSlice3D" ) != std::string::npos; }
     /**  Whether this lab tries its worlds out of sight: it plays in acts, and no test hook asks for fixed worlds.
      *

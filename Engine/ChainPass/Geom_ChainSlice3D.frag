@@ -826,6 +826,16 @@ uniform vec3 walkSpace, walkCore, walkBody; ///< walkSpace: The 3D lab's space a
                                             ///< fade); walkBody: The 3D lab's body as the app walks it: (shown, target,
                                             ///< fade).
 /** @} */
+/**  The turn of a fold core: it swings about the middle of the arc in which the folds leave a body in the cell.
+ *
+ * @param mid   The middle of the arc, in radians. (in)
+ * @param amp   How far it swings, in radians. (in)
+ * @param rate  Its pace, a factor of the clock. (in)
+ * @param v     The sub-variant, 0..1. (in)
+ *
+ * @return
+ *   The angle, in radians.
+ **/
 float coreTurn( float mid, float amp, float rate, float v )
 {
     return mid + amp * sin( gRot * rate / amp + 6.2831853 * v );
