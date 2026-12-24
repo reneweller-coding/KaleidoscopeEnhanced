@@ -1,11 +1,12 @@
 //@doc
- * @brief BAND LAB: the photo cut into seven frequency bands (differences of its mip levels, from coarse masses down to
- * the finest grain) and every group of bands given a law of motion of its own: drifting, turning, breathing, shearing,
- * zooming, rippling, swirling, rolling in columns, flowing against its neighbour, or standing still.  Where every band
- * rests, their sum is exactly the photo; where they move at different rates the picture comes apart into layers of
- * detail that slide against each other, and the grain floats over the masses.  The walk gives one group a new law at
- * a time and cross-fades the two looks; a new section of the music gives all four groups new laws.  Four groups of ten
- * laws, thousands of looks; the photo keeps its own colours throughout.
+ * @brief BAND LAB: the photo cut into seven frequency bands (differences of its mip levels, from coarse masses down
+ * to the finest grain) and every group of bands given a law of motion of its own: drifting, turning, breathing,
+ * shearing, zooming, rippling, swirling, rolling in columns, flowing against its neighbour, or standing still. Where
+ * every band rests, their sum is exactly the photo; where they move at different rates the picture comes apart into
+ * layers of detail that slide against each other, and the grain floats over the masses. It plays in acts (labActs()):
+ * every act shows another class in every stage and stands in a room of its own -- a plane, a ground, balls, cloth,
+ * panels --, and a new section of the music brings another look. Four groups of ten laws, thousands of looks; the
+ * photo keeps its own colours throughout.
  *
  * Audio Reactivity (structure, not only light):
  *   audioSwell      -> how far the laws move the bands (slow)
@@ -16,7 +17,7 @@
  *   voiceP          -> the voices' roles (voiceRoles(), plan 26.11.2026): kick, snare, hi-hat, melody, stereo,
  *                      build-up and bar phase each light a part of the picture of their own; 0 = as before
  *
- * Knobs: seedP (the walk's seed: where the lab starts), speedP (the laws' clock), reachP (how far the bands travel), hueP.
+ * Knobs: seedP (the acts' seed: where the lab starts), speedP (the laws' clock), reachP (how far the bands travel), hueP.
 //@params seedP speedP reachP
 //@audio audioSwell audioSpread audioRoughness
 //@body
@@ -36,7 +37,8 @@ vec2 bandLaw(vec2 uv, int law, float t, float amp, float phase, int vi)
 {
     vec2 d = uv - 0.5;
     float a = amp * (0.7 + 0.3 * sin(phase));
-    if (law == 1) return uv + lv(vi, 1.0, 0.09, 0.23) * a * vec2(cos(phase + lv(vi, 2.0, 0.2, 0.42) * t), sin(phase * lv(vi, 3.0, 1.2, 2.2) + lv(vi, 4.0, 0.15, 0.31) * t)) + lv(vi, 5.0, 0.0, 0.06) * a * t * vec2(cos(phase), sin(phase));
+    // the drift has a pace of its own: amp follows the music, and music times a growing clock pulls ever harder
+    if (law == 1) return uv + lv(vi, 1.0, 0.09, 0.23) * a * vec2(cos(phase + lv(vi, 2.0, 0.2, 0.42) * t), sin(phase * lv(vi, 3.0, 1.2, 2.2) + lv(vi, 4.0, 0.15, 0.31) * t)) + lv(vi, 5.0, 0.0, 0.03) * t * vec2(cos(phase), sin(phase));
     if (law == 2) return 0.5 + rot2(lv(vi, 1.0, 0.2, 1.2) * a * sin(lv(vi, 2.0, 0.15, 0.65) * t + phase)) * d;
     if (law == 3) return 0.5 + d * (1.0 + lv(vi, 1.0, 0.04, 0.40) * a * sin(lv(vi, 2.0, 0.3, 1.1) * t + phase));
     if (law == 4) return lk(vi, 3.0, 2) == 0 ? uv + vec2(lv(vi, 1.0, 0.1, 0.6) * a * d.y * sin(lv(vi, 2.0, 0.2, 0.8) * t + phase), 0.0) : uv + vec2(0.0, lv(vi, 1.0, 0.1, 0.6) * a * d.x * sin(lv(vi, 2.0, 0.2, 0.8) * t + phase));
@@ -72,8 +74,8 @@ vec3 bandLook(ivec4 k, ivec4 kv, vec2 uv, float t, vec4 amp)
         float l0 = i == 0 ? 0.0 : (i == 1 ? 1.0 : (i == 2 ? 2.0 : (i == 3 ? 3.0 : (i == 4 ? 4.0 : (i == 5 ? 5.5 : 7.0)))));
         float l1 = i == 0 ? 1.0 : (i == 1 ? 2.0 : (i == 2 ? 3.0 : (i == 3 ? 4.0 : (i == 4 ? 5.5 : 7.0))));
         float gain = law == 0 ? 1.0 : 1.0 + 0.3 * a;                // moving bands stand out a little more
-        if (i < 6) sum += gain * (imgLod(q, l0) - imgLod(q, l1));
-        else sum += imgLod(q, l0);
+        if (i < 6) sum += gain * (labImg(q, l0) - labImg(q, l1));
+        else sum += labImg(q, l0);
     }
     return sum;
 }
@@ -81,8 +83,7 @@ vec3 bandLook(ivec4 k, ivec4 kv, vec2 uv, float t, vec4 amp)
 void main()
 {
     vec2 p = screenP();
-    vec2 uv = p * 0.8 + 0.5;
-    labWalk(seedP * 83.0, ivec4(10, 10, 10, 10), 1.0);
+    labActs(seedP * 83.0, ivec4(10, 10, 10, 10), LabRoomsPlain, p);
     float sw = clamp(audioSwell, 0.0, 1.0);
     float reach = 0.45 + 0.55 * clamp(reachP, 0.0, 1.0);
     float t = (0.55 + 0.9 * clamp(speedP, 0.0, 1.0)) * (sceneTime * 0.6 + 6.0 * audioPhase);
@@ -94,9 +95,11 @@ void main()
     float ws = 0.0;
     for (int i = 0; i < 4; ++i) {
         if (gLabW[i] > 0.002) {
-            col += gLabW[i] * bandLook(gLabK[i], gLabV[i], uv, t, amp);
+            vec3 lt;
+            vec2 q = labStand(i, p, lt);
+            col += gLabW[i] * labShown(i, bandLook(gLabK[i], gLabV[i], q * 0.8 + 0.5, t, amp), lt, p);
             ws += gLabW[i];
         }
     }
-    finish(voiceRoles(max(col / max(ws, 1e-3), 0.0) * 1.05, screenP()));
+    finish(voiceRoles(max(col / max(ws, 1e-3), 0.0) * 1.05 * gLabShade, screenP()));
 }

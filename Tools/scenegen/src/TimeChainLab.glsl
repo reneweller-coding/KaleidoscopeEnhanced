@@ -1,10 +1,12 @@
 //@doc
- * @brief TIME CHAIN LAB: a chain of three coordinate maps -- a kaleidoscope, a log-spiral, ripples, a twirl, an inversion
- * in a circle, a mirror line, a domain warp, a polar tunnel -- in which every stage is evaluated at its own time: the
- * second stage at t minus delta, the third at t minus twice delta.  The deformation echoes in itself: the photo is not
- * delayed, the maps are, so folds, spirals and ripples trail one another like a chord of one motion played in canon.  The
- * fourth stage sets the delay (short, medium, long, very long).  Eight maps in three stages and four delays make two
- * thousand chains, and every one is a canon.  The walk changes one stage at a time and cross-fades; a new section changes all four.
+ * @brief TIME CHAIN LAB: a chain of three coordinate maps -- a kaleidoscope, a log-spiral, ripples, a twirl, an
+ * inversion in a circle, a mirror line, a domain warp, a polar tunnel -- in which every stage is evaluated at its own
+ * time: the second stage at t minus delta, the third at t minus twice delta. The deformation echoes in itself: the
+ * photo is not delayed, the maps are, so folds, spirals and ripples trail one another like a chord of one motion
+ * played in canon. The fourth stage sets the delay (short, medium, long, very long). Eight maps in three stages and
+ * four delays make two thousand chains, and every one is a canon. It plays in acts (labActs()): every act shows
+ * another class in every stage and stands in a room of its own -- a plane, a ground, balls, cloth, panels --, and a
+ * new section of the music brings another look.
  *
  * Audio Reactivity (structure, not only light):
  *   audioSwell      -> the maps' strength
@@ -16,7 +18,7 @@
  *   depthLook 6     -> frequency by depth (freqDepth(), plan P3, 27.11.2026): the bass brightens the photo's near
  *                      layer, the mids raise the colour of its middle layer, the highs set fine round glints into
  *                      its far layer; light and colour only
- * Knobs: seedP (the walk's seed), delayP (the base delay), strengthP (the maps' base strength), hueP.
+ * Knobs: seedP (the acts' seed), delayP (the base delay), strengthP (the maps' base strength), hueP.
 //@params seedP delayP strengthP
 //@audio audioSwell
 //@depth
@@ -84,7 +86,7 @@ vec3 chainLook(ivec4 k, ivec4 kv, vec2 p, float t, float dl, float st)
     q = (mirrorUV(q * 0.5 + 0.5) - 0.5) * 2.0;
     q = chainMap(k.z, kv.z, q, t - lv(kv.w, 3.0, 1.4, 2.6) * delta, st);
     vec2 puv = q * 0.5 + 0.5;
-    float plod = 0.5;
+    float plod = 0.5 + gLabLod;
     if (depthLook > 3.5) {   // the subject anchor (M2); without it the colour stays bit for bit
         vec4 r = imgDepthOff(puv, anchorOff(photoFocus.xy, photoSubject.y, photoDepthAmt.x),
                              anchorOff(photoFocus.zw, photoSubject.w, photoDepthAmt.y), plod);
@@ -92,13 +94,13 @@ vec3 chainLook(ivec4 k, ivec4 kv, vec2 p, float t, float dl, float st)
         return r.rgb;
     }
     gPhD = photoDepthLod(puv, plod);   // the depth where the colour is taken (26.11.2026)
-    return imgLod(puv, plod);
+    return labImg(puv, plod);
 }
 
 void main()
 {
     vec2 p = screenP();
-    labWalk(seedP * 83.0, ivec4(8, 8, 8, 4), 1.0);
+    labActs(seedP * 83.0, ivec4(8, 8, 8, 4), LabRoomsPlain, p);
     float sw = clamp(audioSwell, 0.0, 1.0);
     float dl = 0.5 + 1.0 * clamp(delayP, 0.0, 1.0);
     float st = (0.6 + 0.6 * clamp(strengthP, 0.0, 1.0)) * (0.7 + 0.5 * sw);
@@ -108,8 +110,10 @@ void main()
     float dsum = 0.0;   // the looks' photo depth, weighted like their colours
     for (int i = 0; i < 4; ++i) {
         if (gLabW[i] > 0.002) {
-            col += gLabW[i] * chainLook(gLabK[i], gLabV[i], p, t, dl, st);
-            dsum += gLabW[i] * gPhD;
+            vec3 lt;
+            vec2 q = labStand(i, p, lt);
+            col += gLabW[i] * labShown(i, chainLook(gLabK[i], gLabV[i], q, t, dl, st), lt, p);
+            dsum += gLabW[i] * labDepth(gPhD, lt, gLabAm[i]);
             ws += gLabW[i];
         }
     }
@@ -118,6 +122,6 @@ void main()
     col = max(col / max(ws, 1e-3), 0.0);
     if (depthLook > 5.5)   // look 6: the subject anchor and frequency by depth (plan P3, 27.11.2026; variant 0)
         col = freqDepth(col, d, p, imgLod(p * 0.5 + 0.5, 6.0), 0);
-    finish(voiceRoles(col, screenP()));
+    finish(voiceRoles(col * gLabShade, screenP()));
 
 }

@@ -1,12 +1,13 @@
 //@doc
  * @brief DIFFRACTION LAB: the photo seen through a catalogue of gratings -- a sine grating, a hexagonal lattice, a
- * five-fold quasicrystal, a Fresnel zone plate, a spiral phase plate, a golden-ratio chirp, a Cantor ladder of scales,
- * radial rings.  A grating throws ghost copies of the photo to either side of it (the diffraction orders), shifted by
- * the grating's local direction and strength; the copies add to the picture and the grating's own stripes lie over it,
- * so moiré arises by itself.  The second stage picks the orders (one, two, one-sided, uneven, or split a little by
- * colour), the third moves the grating (turning, breathing, travelling, shearing), the fourth combines the copies (sum,
- * lighten, multiplied stripes, the difference).  The walk changes one stage at a time and cross-fades; a new section
- * changes all four.  The photo keeps its colours; any colour fringe is a thin edge only.
+ * five-fold quasicrystal, a Fresnel zone plate, a spiral phase plate, a golden-ratio chirp, a Cantor ladder of
+ * scales, radial rings. A grating throws ghost copies of the photo to either side of it (the diffraction orders),
+ * shifted by the grating's local direction and strength; the copies add to the picture and the grating's own stripes
+ * lie over it, so moiré arises by itself. The second stage picks the orders (one, two, one-sided, uneven, or split a
+ * little by colour), the third moves the grating (turning, breathing, travelling, shearing), the fourth combines the
+ * copies (sum, lighten, multiplied stripes, the difference). It plays in acts (labActs()): every act shows another
+ * class in every stage and stands in a room of its own -- a plane, a ground, balls, cloth, panels --, and a new
+ * section of the music brings another look. The photo keeps its colours; any colour fringe is a thin edge only.
  *
  * Audio Reactivity (structure, not only light):
  *   audioSwell      -> how far the orders are thrown (the ghosts open as the music swells)
@@ -16,7 +17,7 @@
  *   voiceP          -> the voices' roles (voiceRoles(), plan 26.11.2026): kick, snare, hi-hat, melody, stereo,
  *                      build-up and bar phase each light a part of the picture of their own; 0 = as before
  *
- * Knobs: seedP (the walk's seed), pitchP (the grating's fineness), reachP (how far the ghosts reach), hueP.
+ * Knobs: seedP (the acts' seed), pitchP (the grating's fineness), reachP (how far the ghosts reach), hueP.
 //@params seedP pitchP reachP
 //@audio audioSwell audioHarmAdvance
 //@body
@@ -134,9 +135,9 @@ vec3 diffLook(ivec4 k, ivec4 kv, vec2 p, float t, float K, float R)
         vec2 off = float(m) * D;
         vec3 c;
         if (k.y == 4) {
-            c = vec3(imgLod(p * 0.8 + 0.5 + off * (1.0 - ca) * 0.8, 0.4).r, imgLod(p * 0.8 + 0.5 + off * 0.8, 0.4).g, imgLod(p * 0.8 + 0.5 + off * (1.0 + ca) * 0.8, 0.4).b);
+            c = vec3(labImg(p * 0.8 + 0.5 + off * (1.0 - ca) * 0.8, 0.4).r, labImg(p * 0.8 + 0.5 + off * 0.8, 0.4).g, labImg(p * 0.8 + 0.5 + off * (1.0 + ca) * 0.8, 0.4).b);
         } else {
-            c = imgLod(p * 0.8 + 0.5 + off * 0.8, 0.4);
+            c = labImg(p * 0.8 + 0.5 + off * 0.8, 0.4);
         }
         sum += w * vis * c;
         wsum += w;
@@ -153,7 +154,7 @@ vec3 diffLook(ivec4 k, ivec4 kv, vec2 p, float t, float K, float R)
 void main()
 {
     vec2 p = screenP();
-    labWalk(seedP * 83.0, ivec4(8, 5, 4, 4), 1.0);
+    labActs(seedP * 83.0, ivec4(8, 5, 4, 4), LabRoomsPlain, p);
     float sw = clamp(audioSwell, 0.0, 1.0);
     float K = (9.0 + 22.0 * clamp(pitchP, 0.0, 1.0)) * (1.0 + 0.12 * sin(0.7 * audioHarmAdvance));
     float R = (0.5 + 1.1 * clamp(reachP, 0.0, 1.0)) * (0.5 + 0.9 * sw);
@@ -162,9 +163,11 @@ void main()
     float ws = 0.0;
     for (int i = 0; i < 4; ++i) {
         if (gLabW[i] > 0.002) {
-            col += gLabW[i] * diffLook(gLabK[i], gLabV[i], p, t, K, R);
+            vec3 lt;
+            vec2 q = labStand(i, p, lt);
+            col += gLabW[i] * labShown(i, diffLook(gLabK[i], gLabV[i], q, t, K, R), lt, p);
             ws += gLabW[i];
         }
     }
-    finish(voiceRoles(max(col / max(ws, 1e-3), 0.0), screenP()));
+    finish(voiceRoles(max(col / max(ws, 1e-3), 0.0) * gLabShade, screenP()));
 }

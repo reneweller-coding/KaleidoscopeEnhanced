@@ -7455,8 +7455,8 @@ heavily: the photo as fabric, as plate, as relief, as signal. All of it is built
 **A. Twenty labs** (`Tools/scenegen/src/*Lab.glsl`: BandLab, SeparationLab, PartitionLab, TwinPhotoLab, FlowPaintLab,
 DiffractionLab, AtlasLab, EngravingLab, ExposureLab, PerceptionLab, MeterLab, FoldLab, MicroscopeLab, LayerCutLab,
 TimeChainLab, StripLab, GlassLab, MirrorBilliardLab, DefectLab, SequenceLab). A lab is not a picture but a vocabulary:
-`labWalk(seed, ivec4 n, period)` (gen.py `LAB_LIB`) walks through combinations of up to four slots, one slot changing
-at a time with a cross-fade (`LAB_FADE` 0.2); the clock is `0.9 sceneAdvance + sceneTime / 75`, and a new section
+`labWalk(seed, ivec4 n, period)` (gen.py `LAB_LIB`; since 23.12.2026 `labActs()`, see (112)) walks through combinations of
+up to four slots, one slot changing at a time with a cross-fade (`LAB_FADE` 0.2); the clock is `0.9 sceneAdvance + sceneTime / 75`, and a new section
 (`audioSectionId/Prev/Age`, 8 s) draws everything anew. `labPinA..D` pin a slot (1 + class) for tests. The twenty labs hold
 22,139 combinations of slot entries (108 for DefectLab up to 10,000 for BandLab), before knobs and photos.
 

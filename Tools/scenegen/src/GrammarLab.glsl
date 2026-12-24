@@ -197,6 +197,7 @@ vec3 grammarLook(ivec4 k, ivec4 kv, vec2 p, float t, float gd, float edge, float
     float shade = smoothstep(0.0, 1.0, clamp(ed / (0.012 + 2.0 * px), 0.0, 1.0));
     float in1 = smoothstep(0.0, 1.0, clamp(ed / (2.2 * px), 0.0, 1.0));
     vec3 col = imgLod(uv, lod) * mix(1.0, mix(1.0, 0.25 + 0.75 * shade, edge) * (0.9 + 0.2 * n2), am);
+    dep = labDepth(dep, lt, am);
     return labLit(mix(col, 0.45 * imgLod(p * 0.35 + 0.5 + pan, 7.0), (1.0 - in1) * am), lt, p, am);
 }
 

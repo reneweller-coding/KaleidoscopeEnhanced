@@ -826,6 +826,10 @@ uniform vec3 walkSpace, walkCore, walkBody; ///< walkSpace: The 3D lab's space a
                                             ///< fade); walkBody: The 3D lab's body as the app walks it: (shown, target,
                                             ///< fade).
 /** @} */
+float coreTurn( float mid, float amp, float rate, float v )
+{
+    return mid + amp * sin( gRot * rate / amp + 6.2831853 * v );
+}
 /**  fieldK() with the world fixed at compile time (the shown end of a specialised pass).
  *
  * @param p      The point. (in)
@@ -935,7 +939,7 @@ float fieldK0( vec3 p, float xs, float xc, float xb, int world )
         for ( int i = 0; i < 3; ++i )
         {
             q = fTetra( q );
-            q = fRot( q, vec3( 1.0, 1.0, 0.0 ), gRot * 0.5 + 0.3 * vc );
+            q = fRot( q, vec3( 1.0, 1.0, 0.0 ), coreTurn( -0.2, 0.35, 0.5, vc ) );
             q = fScale( q, 1.7, vec3( 0.45 ) );
         }
         bs = 1.4;
@@ -945,7 +949,7 @@ float fieldK0( vec3 p, float xs, float xc, float xb, int world )
         for ( int i = 0; i < 3; ++i )
         {
             q = fOcta( q );
-            q = fRot( q, vec3( 0.0, 1.0, 1.0 ), gRot * 0.5 + 0.4 * vc );
+            q = fRot( q, vec3( 0.0, 1.0, 1.0 ), coreTurn( -0.1, 0.5, 0.5, vc ) );
             q = fScale( q, 1.6, vec3( 0.6, 0.3, 0.2 ) );
         }
         bs = 1.4;
@@ -999,7 +1003,7 @@ float fieldK0( vec3 p, float xs, float xc, float xb, int world )
         for ( int i = 0; i < 3; ++i )
         {
             q = fPoly( q, 5.0 );
-            q = fRot( q, vec3( 1.0, 1.0, 1.0 ), gRot * 0.4 + 0.3 * vc );
+            q = fRot( q, vec3( 1.0, 1.0, 1.0 ), coreTurn( 0.45, 0.55, 0.4, vc ) );
             q = fScale( q, 1.9, vec3( 0.55, 0.3, 0.9 ) );
         }
         bs = 1.2;
@@ -1061,7 +1065,7 @@ float fieldK0( vec3 p, float xs, float xc, float xb, int world )
         for ( int i = 0; i < 3; ++i )
         {
             q = fPoly( q, 5.0 );
-            q = fRot( q, vec3( 0.0, 0.0, 1.0 ), gRot * 0.3 + 0.2 * vc );
+            q = fRot( q, vec3( 0.0, 0.0, 1.0 ), coreTurn( 1.0, 0.9, 0.3, vc ) );
             q = fScale( q, 2.0, vec3( 0.0, 0.53, 0.85 ) );
         }
         bs = 1.2;
@@ -1071,7 +1075,7 @@ float fieldK0( vec3 p, float xs, float xc, float xb, int world )
         for ( int i = 0; i < 3; ++i )
         {
             q = fOcta( q );
-            q = fRot( q, vec3( 1.0, 1.0, 1.0 ), gRot * 0.3 + 0.2 * vc );
+            q = fRot( q, vec3( 1.0, 1.0, 1.0 ), coreTurn( -0.2, 0.45, 0.3, vc ) );
             q = fScale( q, 2.0, vec3( 1.0, 0.0, 0.0 ) );
         }
         bs = 1.8;
@@ -1155,7 +1159,7 @@ float fieldK0( vec3 p, float xs, float xc, float xb, int world )
         for ( int i = 0; i < 3; ++i )
         {
             q = fOcta( q );
-            q = fRot( q, vec3( 0.2, 1.0, 0.5 ), gRot * 0.4 + 0.35 * float( i + 1 ) + vc );
+            q = fRot( q, vec3( 0.2, 1.0, 0.5 ), coreTurn( -0.55, 1.0, 0.4, vc ) + 0.35 * float( i + 1 ) );
             q = fScale( q, 1.6, vec3( 0.45, 0.22, 0.08 ) );
         }
         bs = 2.6;
@@ -1358,7 +1362,7 @@ float fieldK1( vec3 p, float xs, float xc, float xb, int world )
         for ( int i = 0; i < 3; ++i )
         {
             q = fTetra( q );
-            q = fRot( q, vec3( 1.0, 1.0, 0.0 ), gRot * 0.5 + 0.3 * vc );
+            q = fRot( q, vec3( 1.0, 1.0, 0.0 ), coreTurn( -0.2, 0.35, 0.5, vc ) );
             q = fScale( q, 1.7, vec3( 0.45 ) );
         }
         bs = 1.4;
@@ -1368,7 +1372,7 @@ float fieldK1( vec3 p, float xs, float xc, float xb, int world )
         for ( int i = 0; i < 3; ++i )
         {
             q = fOcta( q );
-            q = fRot( q, vec3( 0.0, 1.0, 1.0 ), gRot * 0.5 + 0.4 * vc );
+            q = fRot( q, vec3( 0.0, 1.0, 1.0 ), coreTurn( -0.1, 0.5, 0.5, vc ) );
             q = fScale( q, 1.6, vec3( 0.6, 0.3, 0.2 ) );
         }
         bs = 1.4;
@@ -1422,7 +1426,7 @@ float fieldK1( vec3 p, float xs, float xc, float xb, int world )
         for ( int i = 0; i < 3; ++i )
         {
             q = fPoly( q, 5.0 );
-            q = fRot( q, vec3( 1.0, 1.0, 1.0 ), gRot * 0.4 + 0.3 * vc );
+            q = fRot( q, vec3( 1.0, 1.0, 1.0 ), coreTurn( 0.45, 0.55, 0.4, vc ) );
             q = fScale( q, 1.9, vec3( 0.55, 0.3, 0.9 ) );
         }
         bs = 1.2;
@@ -1484,7 +1488,7 @@ float fieldK1( vec3 p, float xs, float xc, float xb, int world )
         for ( int i = 0; i < 3; ++i )
         {
             q = fPoly( q, 5.0 );
-            q = fRot( q, vec3( 0.0, 0.0, 1.0 ), gRot * 0.3 + 0.2 * vc );
+            q = fRot( q, vec3( 0.0, 0.0, 1.0 ), coreTurn( 1.0, 0.9, 0.3, vc ) );
             q = fScale( q, 2.0, vec3( 0.0, 0.53, 0.85 ) );
         }
         bs = 1.2;
@@ -1494,7 +1498,7 @@ float fieldK1( vec3 p, float xs, float xc, float xb, int world )
         for ( int i = 0; i < 3; ++i )
         {
             q = fOcta( q );
-            q = fRot( q, vec3( 1.0, 1.0, 1.0 ), gRot * 0.3 + 0.2 * vc );
+            q = fRot( q, vec3( 1.0, 1.0, 1.0 ), coreTurn( -0.2, 0.45, 0.3, vc ) );
             q = fScale( q, 2.0, vec3( 1.0, 0.0, 0.0 ) );
         }
         bs = 1.8;
@@ -1578,7 +1582,7 @@ float fieldK1( vec3 p, float xs, float xc, float xb, int world )
         for ( int i = 0; i < 3; ++i )
         {
             q = fOcta( q );
-            q = fRot( q, vec3( 0.2, 1.0, 0.5 ), gRot * 0.4 + 0.35 * float( i + 1 ) + vc );
+            q = fRot( q, vec3( 0.2, 1.0, 0.5 ), coreTurn( -0.55, 1.0, 0.4, vc ) + 0.35 * float( i + 1 ) );
             q = fScale( q, 1.6, vec3( 0.45, 0.22, 0.08 ) );
         }
         bs = 2.6;

@@ -1,11 +1,13 @@
 //@doc
  * @brief FOLD LAB: the photo as a sheet of paper folded by a pattern -- accordion pleats, diagonal pleats, the Miura
- * fold of parallelograms, the waterbomb's pyramids, Yoshimura's diamonds, a crumpled sheet of random facets.  The
- * sheet folds up and down: every face tilts by the fold angle, takes the light of a lamp that wanders round, and shows the
- * photo a little magnified by the foreshortening; the creases are soft shadows.  A second stage sets how the angle
- * moves (a steady swing, a breath, a staged fold, a travelling wave), a third the lamp (a soft turning light, a raking
- * low light, two lamps warm and cool), a fourth how fine the folds are.  The photo is continuous across every crease,
- * paper and picture are one.  The walk changes one stage at a time and cross-fades; a new section changes all four.
+ * fold of parallelograms, the waterbomb's pyramids, Yoshimura's diamonds, a crumpled sheet of random facets. The
+ * sheet folds up and down: every face tilts by the fold angle, takes the light of a lamp that wanders round, and
+ * shows the photo a little magnified by the foreshortening; the creases are soft shadows. A second stage sets how the
+ * angle moves (a steady swing, a breath, a staged fold, a travelling wave), a third the lamp (a soft turning light, a
+ * raking low light, two lamps warm and cool), a fourth how fine the folds are. The photo is continuous across every
+ * crease, paper and picture are one. It plays in acts (labActs()): every act shows another class in every stage and
+ * stands in a room of its own -- a plane, a ground, balls, cloth, panels --, and a new section of the music brings
+ * another look.
  *
  * Audio Reactivity (structure, not only light):
  *   audioSwell      -> the fold angle: the sheet folds as the music swells and opens in the piano
@@ -20,7 +22,7 @@
  *                      the photo's near layer, the mids raise the colour of its middle layer, the highs set
  *                      fine round glints into its far layer; light and colour only; depthVar = its variant
  *
- * Knobs: seedP (the walk's seed), depthP (how deep the folds go), softP (how soft the creases are), hueP.
+ * Knobs: seedP (the acts' seed), depthP (how deep the folds go), softP (how soft the creases are), hueP.
 //@params seedP depthP softP
 //@audio audioSwell
 //@depth
@@ -114,7 +116,7 @@ vec3 foldLook(ivec4 k, ivec4 kv, vec2 p, float t, float dp, float sf, float sw)
     float lam = clamp(dot(n, L), 0.0, 1.0);
     vec2 uv = p * 0.8 / max(cos(lv(kv.x, 12.0, 0.5, 1.1) * th), 0.4) + 0.5;
     vec2 puv = uv;
-    float plod = 0.4;
+    float plod = 0.4 + gLabLod;
     vec3 col;
     if (depthLook > 3.5) {   // the subject anchor (plan M2); without it the colour stays bit for bit
         vec4 aq = imgDepthOff(puv, anchorOff(photoFocus.xy, photoSubject.y, photoDepthAmt.x),
@@ -123,7 +125,7 @@ vec3 foldLook(ivec4 k, ivec4 kv, vec2 p, float t, float dp, float sf, float sw)
         col = aq.rgb;
     } else {
         gPhD = photoDepthLod(puv, plod);   // the depth where the colour is taken (26.11.2026)
-        col = imgLod(puv, plod);
+        col = labImg(puv, plod);
     }
     float shade = lv(kv.z, 5.0, 0.44, 0.8) + lv(kv.z, 6.0, 0.42, 0.82) * lam;
     if (k.z == 2) {
@@ -138,7 +140,7 @@ vec3 foldLook(ivec4 k, ivec4 kv, vec2 p, float t, float dp, float sf, float sw)
 void main()
 {
     vec2 p = screenP();
-    labWalk(seedP * 83.0, ivec4(6, 4, 3, 3), 1.0);
+    labActs(seedP * 83.0, ivec4(6, 4, 3, 3), LabRoomsPlain, p);
     float sw = clamp(audioSwell, 0.0, 1.0);
     float dp = 0.5 + 0.6 * clamp(depthP, 0.0, 1.0);
     float sf = clamp(softP, 0.0, 1.0);
@@ -148,8 +150,10 @@ void main()
     float dsum = 0.0;   // the looks' photo depth, weighted like their colours
     for (int i = 0; i < 4; ++i) {
         if (gLabW[i] > 0.002) {
-            col += gLabW[i] * foldLook(gLabK[i], gLabV[i], p, t, dp, sf, sw);
-            dsum += gLabW[i] * gPhD;
+            vec3 lt;
+            vec2 q = labStand(i, p, lt);
+            col += gLabW[i] * labShown(i, foldLook(gLabK[i], gLabV[i], q, t, dp, sf, sw), lt, p);
+            dsum += gLabW[i] * labDepth(gPhD, lt, gLabAm[i]);
             ws += gLabW[i];
         }
     }
@@ -158,5 +162,5 @@ void main()
     col = max(col / max(ws, 1e-3), 0.0) * 1.1;
     if (depthLook > 5.5)   // look 6: the subject anchor and frequency by depth (plan P3, 27.11.2026)
         col = freqDepth(col, phD, screenP(), imgLod(screenP() * 0.5 + 0.5, 6.0), int(clamp(depthVar, 0.0, 99.0) + 0.5));
-    finish(voiceRoles(col, screenP()));
+    finish(voiceRoles(col * gLabShade, screenP()));
 }

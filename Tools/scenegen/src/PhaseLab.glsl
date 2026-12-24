@@ -151,6 +151,7 @@ vec3 phaseLook(ivec4 k, ivec4 kv, vec2 p, float ph, float an, float cu, float dp
         col += (band - l + mix(l, dp * g * m, am)) * smoothstep(fine - 1.2, fine - 0.2, fb);
     }
     dep = photoDepthLod(uv, 1.0);
+    dep = labDepth(dep, lt, am);
     return labLit(col, lt, p, am);
 }
 

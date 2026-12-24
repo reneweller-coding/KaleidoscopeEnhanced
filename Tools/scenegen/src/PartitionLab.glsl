@@ -1,12 +1,13 @@
 //@doc
  * @brief PARTITION LAB: the whole picture divided into cells -- a quadtree of uneven squares, Voronoi cells, stripes,
- * rings, honeycomb, triangles, log-spiral sectors, or a brick wall -- and every cell showing the photo in a mapping of
- * its own: zoomed, turned, mirrored, taken from another place, drifting on its own clock, swirled, magnified at the middle,
- * or the whole photo shrunk into the cell.  The mapping is picked by the cell's hash, so neighbours differ and the
- * photo is cut into pieces that no longer fit, yet every piece is a window onto the same picture and the seams are only
- * seams (soft shadows, a bevel, a matte centre).  A fourth stage moves the division itself: drifting, breathing, shearing,
- * swirling.  The walk changes one stage at a time and cross-fades the looks; a new section of the music gives all four
- * stages new classes.  Eight divisions, eight mappings, four seams, five motions: a thousand and more looks.
+ * rings, honeycomb, triangles, log-spiral sectors, or a brick wall -- and every cell showing the photo in a mapping
+ * of its own: zoomed, turned, mirrored, taken from another place, drifting on its own clock, swirled, magnified at
+ * the middle, or the whole photo shrunk into the cell. The mapping is picked by the cell's hash, so neighbours differ
+ * and the photo is cut into pieces that no longer fit, yet every piece is a window onto the same picture and the
+ * seams are only seams (soft shadows, a bevel, a matte centre). A fourth stage moves the division itself: drifting,
+ * breathing, shearing, swirling. It plays in acts (labActs()): every act shows another class in every stage and
+ * stands in a room of its own -- a plane, a ground, balls, cloth, panels --, and a new section of the music brings
+ * another look. Eight divisions, eight mappings, four seams, five motions: a thousand and more looks.
  *
  * Audio Reactivity (structure, not only light):
  *   audioSwell      -> the cells' mappings differ more (the slow envelope) and the division breathes
@@ -22,7 +23,7 @@
  *   depthLook 6     -> the anchor and frequency by depth (freqDepth(), plan P3, 27.11.2026): the bass brightens
  *                      the photo's near layer, the mids raise the colour of its middle layer, the highs set
  *                      fine round glints into its far layer; light and colour only; depthVar = its variant
- * Knobs: seedP (the walk's seed), cellsP (how many cells), mixP (how different the cells' windows are), hueP.
+ * Knobs: seedP (the acts' seed), cellsP (how many cells), mixP (how different the cells' windows are), hueP.
 //@params seedP cellsP mixP
 //@audio audioSwell audioSpread
 //@depth
@@ -192,7 +193,7 @@ vec3 partLook(ivec4 k, ivec4 kv, vec2 p, float sc, float t, float mx, float sd)
     vec2 d = q - centre;
     vec2 uv = partMap(k.y, kv.y, centre, d, size, id, t, mx);
     vec2 puv = uv;
-    float plod = 0.3;
+    float plod = 0.3 + gLabLod;
     vec3 col;
     if (depthLook > 3.5) {   // the subject anchor (plan M2); without it the colour stays bit for bit
         vec4 aq = imgDepthOff(puv, anchorOff(photoFocus.xy, photoSubject.y, photoDepthAmt.x),
@@ -201,7 +202,7 @@ vec3 partLook(ivec4 k, ivec4 kv, vec2 p, float sc, float t, float mx, float sd)
         col = aq.rgb;
     } else {
         gPhD = photoDepthLod(puv, plod);   // the depth where the colour is taken (26.11.2026)
-        col = imgLod(puv, plod);
+        col = labImg(puv, plod);
     }
     float e = 1.0 - clamp(length(d) / max(size, 1e-4), 0.0, 1.0);
     if (k.z == 1) col *= 1.0 - sd * lv(kv.z, 1.0, 0.35, 0.75) * (1.0 - smoothstep(0.0, lv(kv.z, 2.0, 0.15, 0.45), e));
@@ -213,7 +214,7 @@ vec3 partLook(ivec4 k, ivec4 kv, vec2 p, float sc, float t, float mx, float sd)
 void main()
 {
     vec2 p = screenP();
-    labWalk(seedP * 83.0, ivec4(8, 8, 4, 5), 1.0);
+    labActs(seedP * 83.0, ivec4(8, 8, 4, 5), LabRoomsPlain, p);
     float sw = clamp(audioSwell, 0.0, 1.0);
     float sc = (2.4 + 3.6 * clamp(cellsP, 0.0, 1.0)) * (1.0 + 0.1 * sw);
     float t = sceneTime * 0.7 + 5.0 * audioPhase;
@@ -224,8 +225,10 @@ void main()
     float dsum = 0.0;   // the looks' photo depth, weighted like their colours
     for (int i = 0; i < 4; ++i) {
         if (gLabW[i] > 0.002) {
-            col += gLabW[i] * partLook(gLabK[i], gLabV[i], p, sc, t, mx, sd);
-            dsum += gLabW[i] * gPhD;
+            vec3 lt;
+            vec2 q = labStand(i, p, lt);
+            col += gLabW[i] * labShown(i, partLook(gLabK[i], gLabV[i], q, sc, t, mx, sd), lt, p);
+            dsum += gLabW[i] * labDepth(gPhD, lt, gLabAm[i]);
             ws += gLabW[i];
         }
     }
@@ -234,6 +237,6 @@ void main()
     col = max(col / max(ws, 1e-3), 0.0);
     if (depthLook > 5.5)   // look 6: the subject anchor and frequency by depth (plan P3, 27.11.2026)
         col = freqDepth(col, phD, screenP(), imgLod(screenP() * 0.5 + 0.5, 6.0), int(clamp(depthVar, 0.0, 99.0) + 0.5));
-    finish(voiceRoles(col, screenP()));
+    finish(voiceRoles(col * gLabShade, screenP()));
 
 }

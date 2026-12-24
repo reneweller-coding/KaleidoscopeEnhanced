@@ -1,11 +1,12 @@
 //@doc
- * @brief LAYER CUT LAB: the photo cut into stacked sheets of paper by a rule -- its brightness (bright on top or dark on
- * top), its hue, its saturation, or the strength of its edges -- six to eleven layers, each its own cut-out of the
+ * @brief LAYER CUT LAB: the photo cut into stacked sheets of paper by a rule -- its brightness (bright on top or dark
+ * on top), its hue, its saturation, or the strength of its edges -- six to eleven layers, each its own cut-out of the
  * photo lying a little higher than the one below, so that parallax slides the layers against each other and every
- * layer throws a soft shadow on the next.  The second stage sets the number of layers, the third how the layers move
+ * layer throws a soft shadow on the next. The second stage sets the number of layers, the third how the layers move
  * (drifting apart, breathing, circling at a phase that depends on their depth), the fourth the shadow (a soft drop
- * shadow, a long raking shadow, none but a lit bevel).  Every layer carries the photo's own colours.  The walk changes
- * one stage at a time and cross-fades; a new section changes all four.
+ * shadow, a long raking shadow, none but a lit bevel). Every layer carries the photo's own colours. It plays in acts
+ * (labActs()): every act shows another class in every stage and stands in a room of its own -- a plane, a ground,
+ * balls, cloth, panels --, and a new section of the music brings another look.
  *
  * Audio Reactivity (structure, not only light):
  *   audioSwell      -> the layers part: the parallax opens as the music swells
@@ -15,7 +16,7 @@
  *   voiceP          -> the voices' roles (voiceRoles(), plan 26.11.2026): kick, snare, hi-hat, melody, stereo,
  *                      build-up and bar phase each light a part of the picture of their own; 0 = as before
  *
- * Knobs: seedP (the walk's seed), partP (how far the layers part), edgeP (the base edge softness), hueP.
+ * Knobs: seedP (the acts' seed), partP (how far the layers part), edgeP (the base edge softness), hueP.
 //@params seedP partP edgeP
 //@audio audioSwell audioSpread
 //@body
@@ -30,13 +31,13 @@
  **/
 float layerRule(vec2 uv, int rule, int vi)
 {
-    vec3 c = imgLod(uv, lv(vi, 6.0, 2.4, 4.0));
+    vec3 c = labImg(uv, lv(vi, 6.0, 2.4, 4.0));
     if (rule == 1) return fract(hue_of(c) + lv(vi, 3.0, -0.5, 0.5));
     if (rule == 2) return clamp(satOf(c) * lv(vi, 2.0, 0.6, 1.8), 0.0, 1.0);
     if (rule == 3) {
         float e = lv(vi, 4.0, 0.005, 0.015);
-        vec2 g = vec2(luma(imgLod(uv + vec2(e, 0.0), 2.0)) - luma(imgLod(uv - vec2(e, 0.0), 2.0)),
-                      luma(imgLod(uv + vec2(0.0, e), 2.0)) - luma(imgLod(uv - vec2(0.0, e), 2.0)));
+        vec2 g = vec2(luma(labImg(uv + vec2(e, 0.0), 2.0)) - luma(labImg(uv - vec2(e, 0.0), 2.0)),
+                      luma(labImg(uv + vec2(0.0, e), 2.0)) - luma(labImg(uv - vec2(0.0, e), 2.0)));
         return clamp(length(g) * lv(vi, 5.0, 5.0, 13.0), 0.0, 1.0);
     }
     return clamp((luma(c) - lv(vi, 1.0, 0.0, 0.16)) * lv(vi, 2.0, 0.9, 1.5), 0.0, 1.0);
@@ -60,7 +61,7 @@ vec3 layerLook(ivec4 k, ivec4 kv, vec2 p, float t, float pt, float ed)
     bool desc = k.x >= 4;
     int N = (k.y == 0 ? 6 : (k.y == 1 ? 8 : 11)) + lk(kv.y, 1.0, 3);
     vec2 uv0 = p * 0.8 + 0.5;
-    vec3 col = imgLod(uv0, 0.4) * 0.8;
+    vec3 col = labImg(uv0, 0.4) * 0.8;
     float w = lv(kv.y, 2.0, 0.005, 0.075) + lv(kv.y, 3.0, 0.02, 0.22) * ed;
     float sa = lv(kv.w, 1.0, -0.8, 0.8);
     vec2 ldir = rot2(sa) * (k.w == 1 ? vec2(0.8, -0.35) : vec2(0.45, -0.55));
@@ -81,9 +82,9 @@ vec3 layerLook(ivec4 k, ivec4 kv, vec2 p, float t, float pt, float ed)
         float ms = smoothstep(th - w, th + w, (desc ? 1.0 - layerRule(uv - ldir * sh, rule, kv.x) : layerRule(uv - ldir * sh, rule, kv.x)));
         if (k.w == 2) {
             float bevel = clamp((m - ms) * lv(kv.w, 4.0, 1.8, 4.2), -1.0, 1.0);
-            col = mix(col, imgLod(uv, 0.4), m) * (1.0 + lv(kv.w, 5.0, 0.12, 0.38) * bevel);
+            col = mix(col, labImg(uv, 0.4), m) * (1.0 + lv(kv.w, 5.0, 0.12, 0.38) * bevel);
         } else {
-            col = mix(col * (1.0 - lv(kv.w, 6.0, 0.3, 0.7) * ms * (1.0 - m)), imgLod(uv, 0.4), m);
+            col = mix(col * (1.0 - lv(kv.w, 6.0, 0.3, 0.7) * ms * (1.0 - m)), labImg(uv, 0.4), m);
         }
     }
     return col * 1.2;
@@ -92,7 +93,7 @@ vec3 layerLook(ivec4 k, ivec4 kv, vec2 p, float t, float pt, float ed)
 void main()
 {
     vec2 p = screenP();
-    labWalk(seedP * 83.0, ivec4(8, 3, 3, 3), 1.0);
+    labActs(seedP * 83.0, ivec4(8, 3, 3, 3), LabRoomsPlain, p);
     float sw = clamp(audioSwell, 0.0, 1.0);
     float pt = (0.5 + 0.9 * clamp(partP, 0.0, 1.0)) * (0.5 + 1.0 * sw);
     float ed = clamp(0.3 * clamp(edgeP, 0.0, 1.0) + 0.5 * clamp(audioSpread, 0.0, 1.0), 0.0, 1.0);
@@ -101,9 +102,11 @@ void main()
     float ws = 0.0;
     for (int i = 0; i < 4; ++i) {
         if (gLabW[i] > 0.002) {
-            col += gLabW[i] * layerLook(gLabK[i], gLabV[i], p, t, pt, ed);
+            vec3 lt;
+            vec2 q = labStand(i, p, lt);
+            col += gLabW[i] * labShown(i, layerLook(gLabK[i], gLabV[i], q, t, pt, ed), lt, p);
             ws += gLabW[i];
         }
     }
-    finish(voiceRoles(max(col / max(ws, 1e-3), 0.0), screenP()));
+    finish(voiceRoles(max(col / max(ws, 1e-3), 0.0) * gLabShade, screenP()));
 }

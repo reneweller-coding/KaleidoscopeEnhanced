@@ -444,6 +444,15 @@ int ordbo(int i) { if (i == 0) return 21; if (i == 1) return 20; if (i == 2) ret
 uniform vec3 walkSpace, walkCore, walkBody;
 uniform vec3 walkPiece;   // the app's walk of stage P, the photo in pieces on the bodies (pieceP; not in the preset editor)
 
+// The turn of a fold core: it swings about the middle of the arc in which the folds leave a body in the cell, at the pace
+// it had when it went all the way round.  Until 24.12.2026 it did: five cores threw every body out of the cells for 40 to
+// 70 per cent of a turn, and the lab showed nothing but haze for a minute and more (Tools/chain3d_world_probe.py had
+// measured one angle only).
+float coreTurn(float mid, float amp, float rate, float v)
+{
+    return mid + amp * sin(gRot * rate / amp + 6.2831853 * v);
+}
+
 // One world: a space, a fold core and a body, each a knob value on its energy scale.
 float fieldK(vec3 p, float xs, float xc, float xb, int world)
 {
@@ -484,10 +493,10 @@ float fieldK(vec3 p, float xs, float xc, float xb, int world)
     else if (ks == 7) q = f4DLattice(p, 1.3 + 0.3 * vs, 0.35 * sin(gT * 0.04) + gRot * 0.3, 0.25 * sin(gT * 0.031 + 1.0), 0.6 * sin(gT * 0.023));   // 4D-rotated lattice        // hexagonal lattice: a honeycomb of pillars
     float bs = 1.0;                                         // body size in the core's space
     if (kc == 1) {
-        for (int i = 0; i < 3; ++i) { q = fTetra(q); q = fRot(q, vec3(1.0, 1.0, 0.0), gRot * 0.5 + 0.3 * vc); q = fScale(q, 1.7, vec3(0.45)); }
+        for (int i = 0; i < 3; ++i) { q = fTetra(q); q = fRot(q, vec3(1.0, 1.0, 0.0), coreTurn(-0.2, 0.35, 0.5, vc)); q = fScale(q, 1.7, vec3(0.45)); }
         bs = 1.4;
     } else if (kc == 2) {
-        for (int i = 0; i < 3; ++i) { q = fOcta(q); q = fRot(q, vec3(0.0, 1.0, 1.0), gRot * 0.5 + 0.4 * vc); q = fScale(q, 1.6, vec3(0.6, 0.3, 0.2)); }
+        for (int i = 0; i < 3; ++i) { q = fOcta(q); q = fRot(q, vec3(0.0, 1.0, 1.0), coreTurn(-0.1, 0.5, 0.5, vc)); q = fScale(q, 1.6, vec3(0.6, 0.3, 0.2)); }
         bs = 1.4;
     } else if (kc == 3) {
         q = fSphere(q, 0.45 + 0.1 * vc, 1.0); q = fBox(q, 0.6); q = fRot(q, vec3(1.0, 1.0, 1.0), gRot * 0.5);
@@ -518,7 +527,7 @@ float fieldK(vec3 p, float xs, float xc, float xb, int world)
     }
     else if (kc == 7) {
         // icosahedral KIFS (Knighty): the icosahedral fold, a turn, scale 2
-        for (int i = 0; i < 3; ++i) { q = fPoly(q, 5.0); q = fRot(q, vec3(1.0, 1.0, 1.0), gRot * 0.4 + 0.3 * vc); q = fScale(q, 1.9, vec3(0.55, 0.3, 0.9)); }
+        for (int i = 0; i < 3; ++i) { q = fPoly(q, 5.0); q = fRot(q, vec3(1.0, 1.0, 1.0), coreTurn(0.45, 0.55, 0.4, vc)); q = fScale(q, 1.9, vec3(0.55, 0.3, 0.9)); }
         bs = 1.2;
     } else if (kc == 8) {
         // polyhedral kaleidoscope: one polyhedral fold (tetra / octa / icosa by the
@@ -559,10 +568,10 @@ float fieldK(vec3 p, float xs, float xc, float xb, int world)
         }
         bs = 0.9;
     } else if (kc == 13) {                                  // dodecahedral KIFS
-        for (int i = 0; i < 3; ++i) { q = fPoly(q, 5.0); q = fRot(q, vec3(0.0, 0.0, 1.0), gRot * 0.3 + 0.2 * vc); q = fScale(q, 2.0, vec3(0.0, 0.53, 0.85)); }
+        for (int i = 0; i < 3; ++i) { q = fPoly(q, 5.0); q = fRot(q, vec3(0.0, 0.0, 1.0), coreTurn(1.0, 0.9, 0.3, vc)); q = fScale(q, 2.0, vec3(0.0, 0.53, 0.85)); }
         bs = 1.2;
     } else if (kc == 14) {                                  // Sierpinski octahedron
-        for (int i = 0; i < 3; ++i) { q = fOcta(q); q = fRot(q, vec3(1.0, 1.0, 1.0), gRot * 0.3 + 0.2 * vc); q = fScale(q, 2.0, vec3(1.0, 0.0, 0.0)); }
+        for (int i = 0; i < 3; ++i) { q = fOcta(q); q = fRot(q, vec3(1.0, 1.0, 1.0), coreTurn(-0.2, 0.45, 0.3, vc)); q = fScale(q, 2.0, vec3(1.0, 0.0, 0.0)); }
         bs = 1.8;
     } else if (kc == 15) {                                  // Apollonian sphere packing
         for (int i = 0; i < 3; ++i) {
@@ -596,7 +605,7 @@ float fieldK(vec3 p, float xs, float xc, float xb, int world)
         for (int i = 0; i < 3; ++i) { q = abs(q); q = fSphere(q, 0.4, 0.9); q = fRot(q, vec3(1.0, 1.0, 1.0), gRot * 0.3 + 0.3 * vc); q = fScale(q, 2.0, vec3(0.9)); }
         bs = 1.3;
     } else if (kc == 21) {                                  // twisted octahedral KIFS: the turn grows per round
-        for (int i = 0; i < 3; ++i) { q = fOcta(q); q = fRot(q, vec3(0.2, 1.0, 0.5), gRot * 0.4 + 0.35 * float(i + 1) + vc); q = fScale(q, 1.6, vec3(0.45, 0.22, 0.08)); }
+        for (int i = 0; i < 3; ++i) { q = fOcta(q); q = fRot(q, vec3(0.2, 1.0, 0.5), coreTurn(-0.55, 1.0, 0.4, vc) + 0.35 * float(i + 1)); q = fScale(q, 1.6, vec3(0.45, 0.22, 0.08)); }
         bs = 2.6;   /* spot check: the bodies had been pushed out of the cells */
     }
     gP = q;

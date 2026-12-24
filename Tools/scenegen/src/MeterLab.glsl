@@ -1,14 +1,14 @@
 //@doc
  * @brief METER LAB: the bar as geometry -- the picture divided by the counts of a metre into cells, one column to a
  * beat and one row to a bar of the eight-bar phrase, and each cell showing the photo in a mapping of its own: its
- * accented beats larger, its counts turned a step further, its windows moved.  The vocabulary of metres is 4/4, 3/4,
+ * accented beats larger, its counts turned a step further, its windows moved. The vocabulary of metres is 4/4, 3/4,
  * 6/8, 5/4 (three and two), 7/8 (two, two and three), a three-against-four polyrhythm, the tresillo 3-3-2 and the
- * Euclidean rhythm E(5,8).  A second stage chooses the cell mapping, a third how the counting shows (a glow on the
- * playing beat, accent contrast, a sweep that carries half a bar of filled cells, a fading trail), a fourth the layout
- * (a grid, rings, a slanted grid,
- * a spiral).  The counting itself comes from the music's beat, bar and phrase phases, which are continuous, so every
- * glow rises and falls without a jump; the cells keep their place.  The walk changes one stage at a time and
- * cross-fades; a new section changes all four.
+ * Euclidean rhythm E(5,8). A second stage chooses the cell mapping, a third how the counting shows (a glow on the
+ * playing beat, accent contrast, a sweep that carries half a bar of filled cells, a fading trail), a fourth the
+ * layout (a grid, rings, a slanted grid, a spiral). The counting itself comes from the music's beat, bar and phrase
+ * phases, which are continuous, so every glow rises and falls without a jump; the cells keep their place. It plays in
+ * acts (labActs()): every act shows another class in every stage and stands in a room of its own -- a plane, a
+ * ground, balls, cloth, panels --, and a new section of the music brings another look.
  *
  * Audio Reactivity (structure, not only light):
  *   audioBeatPhase, audioBarPhase, audioPhrasePos -> the counting: which beat, bar and phrase position glows
@@ -24,7 +24,7 @@
  *   depthLook 6     -> the anchor and frequency by depth (freqDepth(), plan P3, 27.11.2026): the bass brightens
  *                      the photo's near layer, the mids raise the colour of its middle layer, the highs set
  *                      fine round glints into its far layer; light and colour only; depthVar = its variant
- * Knobs: seedP (the walk's seed), rowsP (how many bars show), spreadP (how far the cells' windows differ), hueP.
+ * Knobs: seedP (the acts' seed), rowsP (how many bars show), spreadP (how far the cells' windows differ), hueP.
 //@params seedP rowsP spreadP
 //@audio audioSwell audioBeatPhase audioBarPhase audioPhrasePos
 //@depth
@@ -125,7 +125,7 @@ vec3 meterLook(ivec4 k, ivec4 kv, vec2 p, float t, float nr, float sp, float sw)
     else { uvc = vec2(0.5); sz = lv(kv.y, 11.0, 0.6, 1.2); }
     vec2 uv = uvc + off + rot2(ang) * (f * sz);
     vec2 puv = uv;
-    float plod = 0.4;
+    float plod = 0.4 + gLabLod;
     vec3 col;
     if (depthLook > 3.5) {   // the subject anchor (plan M2); without it the colour stays bit for bit
         vec4 aq = imgDepthOff(puv, anchorOff(photoFocus.xy, photoSubject.y, photoDepthAmt.x),
@@ -134,7 +134,7 @@ vec3 meterLook(ivec4 k, ivec4 kv, vec2 p, float t, float nr, float sp, float sw)
         col = aq.rgb;
     } else {
         gPhD = photoDepthLod(puv, plod);   // the depth where the colour is taken (26.11.2026)
-        col = imgLod(puv, plod);
+        col = labImg(puv, plod);
     }
     float m = 1.0;
     float st = 0.6 + 0.5 * sw;
@@ -159,7 +159,7 @@ vec3 meterLook(ivec4 k, ivec4 kv, vec2 p, float t, float nr, float sp, float sw)
 void main()
 {
     vec2 p = screenP();
-    labWalk(seedP * 83.0, ivec4(8, 6, 4, 4), 1.0);
+    labActs(seedP * 83.0, ivec4(8, 6, 4, 4), LabRoomsPlain, p);
     float sw = clamp(audioSwell, 0.0, 1.0);
     float nr = floor(4.0 + 4.99 * clamp(rowsP, 0.0, 1.0));
     float sp = clamp(0.25 + 0.55 * clamp(spreadP, 0.0, 1.0) + 0.3 * sw, 0.0, 1.0);
@@ -169,8 +169,10 @@ void main()
     float dsum = 0.0;   // the looks' photo depth, weighted like their colours
     for (int i = 0; i < 4; ++i) {
         if (gLabW[i] > 0.002) {
-            col += gLabW[i] * meterLook(gLabK[i], gLabV[i], p, t, nr, sp, sw);
-            dsum += gLabW[i] * gPhD;
+            vec3 lt;
+            vec2 q = labStand(i, p, lt);
+            col += gLabW[i] * labShown(i, meterLook(gLabK[i], gLabV[i], q, t, nr, sp, sw), lt, p);
+            dsum += gLabW[i] * labDepth(gPhD, lt, gLabAm[i]);
             ws += gLabW[i];
         }
     }
@@ -179,6 +181,6 @@ void main()
     col = max(col / max(ws, 1e-3), 0.0);
     if (depthLook > 5.5)   // look 6: the subject anchor and frequency by depth (plan P3, 27.11.2026)
         col = freqDepth(col, phD, screenP(), imgLod(screenP() * 0.5 + 0.5, 6.0), int(clamp(depthVar, 0.0, 99.0) + 0.5));
-    finish(voiceRoles(col, screenP()));
+    finish(voiceRoles(col * gLabShade, screenP()));
 
 }

@@ -623,7 +623,7 @@ steigt ueber mindestens einen Schlag (eine Spirale aus fuenf Armen: ein
 Fuenftel des Bildes). Eine Auswahl, die auf `floor(Uhr * Rate)` wechselt
 (ein Operator, ein Stil), blendet die letzten Sekunden ueber.
 Ein Wert, der in eine Funktion ohne Rueckgabe geht und dort in Globals
-schreibt (labWalk), wird seit `#modscan 6` von der Modulations-Pruefung
+schreibt (labActs), wird seit `#modscan 6` von der Modulations-Pruefung
 verfolgt; vorher galt er als frei, und die Modulation bewegte den Seed
 jedes Labors.
 
@@ -645,7 +645,7 @@ Auf der GPU stimmt das nur fuer die schlichten Formen (`hash( k + 1.0 )`,
 Summe skaliert wird (`k * 1.7 + seed`), wichen 29 % der Uebergaben ab,
 bei `n * 12.9898 + c` im Hash 1 % (`python Tools/next_hash_probe.py`
 misst es mit dem Editor). Folge: Das Bild springt in dem Bild, in dem die
-Ueberblendung endet -- jedes Labor tat das (labWalk: Variante in 23 %,
+Ueberblendung endet -- jedes Labor tat das (damals labWalk: Variante in 23 %,
 Klasse in 2 % der Wechsel), dazu der eigene Gang der Kettenlabore und
 ChordRailwaySwitches (02.12.2026). `python Tools/check_next_step.py`
 (CI) meldet jeden neuen Fall; Aufrufe, die keine Uebergabe sind (eine
@@ -959,6 +959,15 @@ vec3  c = mix( thread( i, 3.0 + floor( rs ) ), thread( i, 4.0 + floor( rs ) ), w
 - **Kacheln**: Spalte `tiles` (`--report --tiles`, Streifen `tile_<Szene>.png` mit rotem Rahmen): eine von 8 x 6
   Kacheln blinkt an Ort und Stelle, das ganze Bild nicht -- Punkte, die von Bild zu Bild die Farbe wechseln
   (Vortex), ein Licht, das fuer ein Bild aufpoppt (die 2D-Fassung von NebulaShipyard). Was nur durchfliegt, zaehlt nicht.
+- **Der Hebel: eine kleine Drehung weit weg von der Mitte rast.** Wer den Ort verschiebt (eine Fahrt, ein eigenes Stueck
+  je Wand oder Tafel) und danach um die Bildmitte dreht, verzerrt oder mit dem Swell skaliert, dreht am langen Arm: neun
+  Bildhoehen Abstand sind neunfaches Tempo, in einem Teil des Bildes. Kein Sprung, kein Flackern, die Pruefung sieht
+  hoechstens ein paar blinkende Kacheln (23.12.2026, zweimal). Also: Stuecke nahe der Mitte nebeneinander legen und nur
+  die Fahrtrichtung falten (`labNear()` in `labact_lib.glsl`), eine Fahrt je Akt zaehlen statt endlos wachsen lassen,
+  einen Swell-Anteil mit `m / (1.0 + abs(m))` begrenzen.
+- **Tempo messen**: `python Tools/jump_screen.py <Lauf> --keep ...`, dann `python Tools/pace_screen.py <Lauf>`: Bildhoehen
+  je Sekunde fuer das ganze Bild und fuer die schnellste von 24 Kacheln, mit `--seconds` Sekunde fuer Sekunde neben den
+  Ereignissen der Musik. Labore: Median 0,06; ab etwa 0,5 ist ein fein gezeichnetes Bild kaum noch zu verfolgen.
 - **Live-Messung**: die App zaehlt dieselben drei Dinge (Sprung, flaches Bild, Flackern) im laufenden Betrieb je
   Szene in `kaleidoscope_watch.tsv`; `python Tools/watch_report.py` listet die Auffaelligsten je Minute.
   `KALEIDO_WATCH=log` schreibt die Zeile je Szene auch ins Log (der Pruefstand setzt das: `WATCH scene=...`).
@@ -968,6 +977,11 @@ vec3  c = mix( thread( i, 3.0 + floor( rs ) ), thread( i, 4.0 + floor( rs ) ), w
   Ausgabe des Generators: 35,5 MB -> 14,2 MB). Eine Generator-Szene aendert man in `Tools/scenegen/src/X.glsl`
   und baut sie mit `python Tools/scenegen/gen.py X`; `check_scenegen_drift.py` vergleicht jetzt auch die
   Schreibweise der Namen.
+- **In ruhiger Musik sind die Trommeln langsam** (24.12.2026, engine-internals (114)): `audioKick` folgt dort der
+  Harmonie, `audioSnare` und `audioOnset` den Anschlaegen, `audioHat` der Klangfarbe -- eine halbe Sekunde herauf, ein bis
+  zwei herunter. Wer damit Licht macht, muss nichts tun. Wer mit einer SCHWELLE auf den Kick etwas ausloest, bekommt es
+  ueber einem Drone jetzt neun- bis zwoelfmal in der Minute und fuer Sekunden. Die Trommeln, die eine Szene nicht zeigt,
+  ergaenzt `MusicLight` am fertigen Bild: ein Shader braucht kein kuenstlich starkes Trommellicht.
 - **Trommellicht je Preset**: `drumLight`, `dropFlash`, `stopDim` am `<configuration>` (README); im Shader bleibt
   das Trommellicht bei hoechstens 40 % -- der Regler skaliert die Huellkurven davor.
 

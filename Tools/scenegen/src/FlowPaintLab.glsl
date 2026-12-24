@@ -1,11 +1,12 @@
 //@doc
- * @brief FLOW PAINT LAB: the photo smeared along the streamlines of a named flow -- cellular vortices, a vortex dipole,
- * the double gyre, a shear layer with its billows, a turning saddle, a spiral sink, a Karman street, curl noise, two
- * vortices orbiting each other, a cellular lattice -- by a line-integral convolution: every pixel gathers the photo
- * along its own streamline.  The second stage sets the smear's kernel (box, tapered, exponential, one-sided), the third
- * how the samples combine (average, lighten, darken, average with a sharper centre), the fourth how the field itself
- * moves (steady, pulsing, turning, travelling).  Silk, flags and marbling from the photo's own colours.  The walk changes
- * one stage at a time and cross-fades; a new section of the music changes all four.
+ * @brief FLOW PAINT LAB: the photo smeared along the streamlines of a named flow -- cellular vortices, a vortex
+ * dipole, the double gyre, a shear layer with its billows, a turning saddle, a spiral sink, a Karman street, curl
+ * noise, two vortices orbiting each other, a cellular lattice -- by a line-integral convolution: every pixel gathers
+ * the photo along its own streamline. The second stage sets the smear's kernel (box, tapered, exponential,
+ * one-sided), the third how the samples combine (average, lighten, darken, average with a sharper centre), the fourth
+ * how the field itself moves (steady, pulsing, turning, travelling). Silk, flags and marbling from the photo's own
+ * colours. It plays in acts (labActs()): every act shows another class in every stage and stands in a room of its own
+ * -- a plane, a ground, balls, cloth, panels --, and a new section of the music brings another look.
  *
  * Audio Reactivity (structure, not only light):
  *   audioSwell      -> the smear's length: the photo runs out into the flow as the music swells (and the flow's scale grows a little)
@@ -14,7 +15,7 @@
  *
  *   voiceP          -> the voices' roles (voiceRoles(), plan 26.11.2026): kick, snare, hi-hat, melody, stereo,
  *                      build-up and bar phase each light a part of the picture of their own; 0 = as before
- * Knobs: seedP (the walk's seed), lengthP (the base smear length), scaleP (the flow's scale), hueP.
+ * Knobs: seedP (the acts' seed), lengthP (the base smear length), scaleP (the flow's scale), hueP.
 //@params seedP lengthP scaleP
 //@audio audioSwell
 //@body
@@ -105,7 +106,7 @@ vec3 flowLook(ivec4 k, ivec4 kv, vec2 p, float t, float len, float sc)
     float amp = k.w == 1 ? 0.7 + lv(kv.w, 3.0, 0.3, 0.7) * sin(lv(kv.w, 4.0, 0.2, 0.6) * t) : 1.0;
     float h = len * lv(kv.y, 4.0, 0.6, 1.4) / 7.0;
     float lo = lv(kv.y, 3.0, 0.25, 0.65);
-    vec3 sum = imgLod(p * 0.8 + 0.5, 0.3);
+    vec3 sum = labImg(p * 0.8 + 0.5, 0.3);
     float wsum = 1.0;
     vec3 mx = sum, mn = sum;
     vec3 centre = sum;
@@ -117,7 +118,7 @@ vec3 flowLook(ivec4 k, ivec4 kv, vec2 p, float t, float len, float sc)
             x += (sgn == 0 ? 1.0 : -1.0) * normalize(v + 1e-4) * h * jit * sc * (lo + (1.0 - lo) * min(length(v), 1.5));
             float fi = float(i) / 7.0;
             float w = k.y == 0 ? 1.0 : (k.y == 1 ? 1.0 - lv(kv.y, 1.0, 0.6, 1.1) * fi : (k.y == 2 ? exp(lv(kv.y, 2.0, -3.4, -1.0) * fi) : (sgn == 0 ? 1.0 : 0.0)));
-            vec3 c = imgLod(x / sc * 0.8 + 0.5, lv(kv.y, 5.0, 0.2, 0.8) + lv(kv.y, 6.0, 0.6, 1.8) * fi);
+            vec3 c = labImg(x / sc * 0.8 + 0.5, lv(kv.y, 5.0, 0.2, 0.8) + lv(kv.y, 6.0, 0.6, 1.8) * fi);
             sum += w * c;
             wsum += w;
             mx = max(mx, c);
@@ -134,7 +135,7 @@ vec3 flowLook(ivec4 k, ivec4 kv, vec2 p, float t, float len, float sc)
 void main()
 {
     vec2 p = screenP();
-    labWalk(seedP * 83.0, ivec4(10, 4, 4, 4), 1.0);
+    labActs(seedP * 83.0, ivec4(10, 4, 4, 4), LabRoomsPlain, p);
     float sw = clamp(audioSwell, 0.0, 1.0);
     float len = (0.12 + 0.3 * clamp(lengthP, 0.0, 1.0)) * (0.55 + 0.9 * sw);
     float sc = 1.3 + 1.7 * clamp(scaleP, 0.0, 1.0) + 0.25 * sw;
@@ -143,9 +144,11 @@ void main()
     float ws = 0.0;
     for (int i = 0; i < 4; ++i) {
         if (gLabW[i] > 0.002) {
-            col += gLabW[i] * flowLook(gLabK[i], gLabV[i], p, t, len, sc);
+            vec3 lt;
+            vec2 q = labStand(i, p, lt);
+            col += gLabW[i] * labShown(i, flowLook(gLabK[i], gLabV[i], q, t, len, sc), lt, p);
             ws += gLabW[i];
         }
     }
-    finish(voiceRoles(max(col / max(ws, 1e-3), 0.0), screenP()));
+    finish(voiceRoles(max(col / max(ws, 1e-3), 0.0) * gLabShade, screenP()));
 }

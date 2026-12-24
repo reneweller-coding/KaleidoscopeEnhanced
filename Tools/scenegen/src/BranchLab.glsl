@@ -183,6 +183,7 @@ vec3 branchLook(ivec4 k, ivec4 kv, vec2 p, float t, float ph, float sp, float le
     dep = ds / max(ws, 1e-30);
     vec3 choir = avg + (mean / float(M) - avg) * sqrt(float(M)) * lv(kv.z, 3.0, 0.7, 1.0);
     if (k.z == 4) sum *= mix(1.0, clamp(mix(1.0, luma(choir) / max(luma(avg), 0.05), 0.5), 0.55, 1.35), am);
+    dep = labDepth(dep, lt, am);
     return labLit(sum, lt, p, am);
 }
 

@@ -1,10 +1,12 @@
 //@doc
  * @brief EXPOSURE LAB: the photo as a long exposure -- every pixel gathers the photo along a path in time: a zoom
  * burst, a spin about a pivot, star trails about a far pole, a straight or a curved wipe, a light-painting Lissajous
- * loop, a shear, an elliptical orbit.  Mean exposure smears the colours into silk, the lighten stack leaves the bright
- * places as sharp trails on their ground, and a comet weighting draws a bright head with a fading tail.  The second
+ * loop, a shear, an elliptical orbit. Mean exposure smears the colours into silk, the lighten stack leaves the bright
+ * places as sharp trails on their ground, and a comet weighting draws a bright head with a fading tail. The second
  * stage moves the pivot (fixed, wandering, far off the screen, two pivots), the third sets the exposure's length, the
- * fourth how the samples combine.  The walk changes one stage at a time and cross-fades; a new section changes all four.
+ * fourth how the samples combine. It plays in acts (labActs()): every act shows another class in every stage and
+ * stands in a room of its own -- a plane, a ground, balls, cloth, panels --, and a new section of the music brings
+ * another look.
  *
  * Audio Reactivity (structure, not only light):
  *   audioSwell      -> the exposure lengthens as the music swells
@@ -13,7 +15,7 @@
  *   voiceP          -> the voices' roles (voiceRoles(), plan 26.11.2026): kick, snare, hi-hat, melody, stereo,
  *                      build-up and bar phase each light a part of the picture of their own; 0 = as before
  *
- * Knobs: seedP (the walk's seed), lengthP (the exposure's base length), spreadP (how far the pivot wanders), hueP.
+ * Knobs: seedP (the acts' seed), lengthP (the exposure's base length), spreadP (how far the pivot wanders), hueP.
 //@params seedP lengthP spreadP
 //@audio audioSwell
 //@body
@@ -80,7 +82,7 @@ vec3 expLook(ivec4 k, ivec4 kv, vec2 p, float t, float L, float wd)
     float jit = hash21(gl_FragCoord.xy) - 0.5;
     for (int i = 0; i < 14; ++i) {
         float u = (float(i) + jit) / 13.0 - 0.5;
-        vec3 col = imgLod(expPath(k.x, kv.x, p, c, u, L, t) * 0.8 + 0.5, 0.5 + bl * abs(u) * L);
+        vec3 col = labImg(expPath(k.x, kv.x, p, c, u, L, t) * 0.8 + 0.5, 0.5 + bl * abs(u) * L);
         float w = k.w == 2 ? exp(-gw * (u + 0.5)) : 1.0;
         sum += w * col;
         ws += w;
@@ -88,14 +90,14 @@ vec3 expLook(ivec4 k, ivec4 kv, vec2 p, float t, float L, float wd)
     }
     vec3 mean = sum / ws;
     if (k.w == 1) return mix(mean, mx, lv(kv.w, 2.0, 0.4, 1.3)) * 1.05;
-    if (k.w == 2) return mean * 1.1 + lv(kv.w, 3.0, 0.08, 0.22) * imgLod(p * 0.8 + 0.5, 0.5);
+    if (k.w == 2) return mean * 1.1 + lv(kv.w, 3.0, 0.08, 0.22) * labImg(p * 0.8 + 0.5, 0.5);
     return mean;
 }
 
 void main()
 {
     vec2 p = screenP();
-    labWalk(seedP * 83.0, ivec4(8, 4, 3, 3), 1.0);
+    labActs(seedP * 83.0, ivec4(8, 4, 3, 3), LabRoomsPlain, p);
     float sw = clamp(audioSwell, 0.0, 1.0);
     float L = (0.45 + 0.9 * clamp(lengthP, 0.0, 1.0)) * (0.55 + 0.9 * sw);
     float wd = 0.15 + 0.4 * clamp(spreadP, 0.0, 1.0);
@@ -104,9 +106,11 @@ void main()
     float ws = 0.0;
     for (int i = 0; i < 4; ++i) {
         if (gLabW[i] > 0.002) {
-            col += gLabW[i] * expLook(gLabK[i], gLabV[i], p, t, L, wd);
+            vec3 lt;
+            vec2 q = labStand(i, p, lt);
+            col += gLabW[i] * labShown(i, expLook(gLabK[i], gLabV[i], q, t, L, wd), lt, p);
             ws += gLabW[i];
         }
     }
-    finish(voiceRoles(max(col / max(ws, 1e-3), 0.0), screenP()));
+    finish(voiceRoles(max(col / max(ws, 1e-3), 0.0) * gLabShade, screenP()));
 }

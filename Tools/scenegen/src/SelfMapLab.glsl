@@ -170,6 +170,7 @@ vec3 selfLook(ivec4 k, ivec4 kv, vec2 p, float al, float am, vec2 pan, float st,
     vec3 end = 0.25 * (imgLod(q + ex, lh) + imgLod(q - ex, lh) + imgLod(q + ey, lh) + imgLod(q - ey, lh));
     if (k.z == 1 || k.z == 2) end = mix(end, sum / max(ws, 1e-4), 0.65 * am);
     if (k.z == 3) end = mix(end, imgB(q, lo), 0.75 * am);
+    dep = labDepth(dep, lt, am);
     return labLit(end, lt, p, am);
 }
 

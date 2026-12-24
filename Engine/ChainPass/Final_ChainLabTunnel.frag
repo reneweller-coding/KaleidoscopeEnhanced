@@ -158,9 +158,11 @@ vec3 voiceRoles( vec3 col, vec2 p )
 
     col *= 1.0 + 0.12 * k * clamp( audioKick, 0.0, 1.0 ) * smoothstep( 0.15, 0.7, l );
 
+
+
     float rr = 0.27 + 0.05 * sin( 0.21 * sceneAdvance + 0.4 );
-    float ring = exp( -( r - rr ) * ( r - rr ) / ( 0.035 * 0.035 ) );
-    col *= 1.0 + 0.55 * k * clamp( audioSnare, 0.0, 1.0 ) * ring;
+    float ring = exp( -( r - rr ) * ( r - rr ) / ( 0.11 * 0.11 ) );
+    col *= 1.0 + 0.30 * k * clamp( audioSnare, 0.0, 1.0 ) * ring;
 
 
 

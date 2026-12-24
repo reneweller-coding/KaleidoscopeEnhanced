@@ -1,11 +1,13 @@
 //@doc
- * @brief GLASS LAB: the photo behind a catalogue of window glass -- reeded glass whose ribs are little cylinder lenses,
- * hammered glass with its dimpled facets, bull's-eye roundels, a grid of porthole lenses, frosted glass with soft clear
- * patches, flowing cathedral glass, seeded glass with scattered bubbles, pebbled glass, and diamond panes set in dark
- * lead.  Every sort bends the picture by its own refraction.  A second stage sets the thickness (thin and faint, medium,
- * thick and strongly bent), a third how the pane slides (sideways, up and down, across, turning), a fourth the glazing
- * (one pane, two panes of the same sort at another scale and angle, or a second pane that is frosted).  The photo keeps
- * its own colours, there is no rainbow; the walk changes one stage at a time and cross-fades; a new section changes all four.
+ * @brief GLASS LAB: the photo behind a catalogue of window glass -- reeded glass whose ribs are little cylinder
+ * lenses, hammered glass with its dimpled facets, bull's-eye roundels, a grid of porthole lenses, frosted glass with
+ * soft clear patches, flowing cathedral glass, seeded glass with scattered bubbles, pebbled glass, and diamond panes
+ * set in dark lead. Every sort bends the picture by its own refraction. A second stage sets the thickness (thin and
+ * faint, medium, thick and strongly bent), a third how the pane slides (sideways, up and down, across, turning), a
+ * fourth the glazing (one pane, two panes of the same sort at another scale and angle, or a second pane that is
+ * frosted). The photo keeps its own colours, there is no rainbow. It plays in acts (labActs()): every act shows
+ * another class in every stage and stands in a room of its own -- a plane, a ground, balls, cloth, panels --, and a
+ * new section of the music brings another look.
  *
  * Audio Reactivity (structure, not only light):
  *   audioSwell      -> the glass's thickness breathes with it
@@ -20,7 +22,7 @@
  *                      the photo's near layer, the mids raise the colour of its middle layer, the highs set
  *                      fine round glints into its far layer; light and colour only; depthVar = its variant
  *
- * Knobs: seedP (the walk's seed), gridP (how fine the glass's pattern is), thickP (the base thickness), hueP.
+ * Knobs: seedP (the acts' seed), gridP (how fine the glass's pattern is), thickP (the base thickness), hueP.
 //@params seedP gridP thickP
 //@audio audioSwell
 //@depth
@@ -138,7 +140,7 @@ vec3 glassLook(ivec4 k, ivec4 kv, vec2 p, float t, float sc, float th)
     }
     vec2 uv = (p + tk * d) * 0.8 + 0.5;
     vec2 puv = uv;
-    float plod = 0.3 + lv(kv.y, 2.0, 2.0, 4.4) * max(blur, blur2) * tk;
+    float plod = 0.3 + lv(kv.y, 2.0, 2.0, 4.4) * max(blur, blur2) * tk + gLabLod;
     vec3 col;
     if (depthLook > 3.5) {   // the subject anchor (plan M2); without it the colour stays bit for bit
         vec4 aq = imgDepthOff(puv, anchorOff(photoFocus.xy, photoSubject.y, photoDepthAmt.x),
@@ -147,7 +149,7 @@ vec3 glassLook(ivec4 k, ivec4 kv, vec2 p, float t, float sc, float th)
         col = aq.rgb;
     } else {
         gPhD = photoDepthLod(puv, plod);   // the depth where the colour is taken (26.11.2026)
-        col = imgLod(puv, plod);
+        col = labImg(puv, plod);
     }
     col *= 1.0 - lv(kv.y, 3.0, 0.35, 0.75) * max(shade, shade2) * (lv(kv.y, 4.0, 0.3, 0.7) + 0.5 * tk);
     return col * 1.1;
@@ -156,7 +158,7 @@ vec3 glassLook(ivec4 k, ivec4 kv, vec2 p, float t, float sc, float th)
 void main()
 {
     vec2 p = screenP();
-    labWalk(seedP * 83.0, ivec4(9, 3, 4, 3), 1.0);
+    labActs(seedP * 83.0, ivec4(9, 3, 4, 3), LabRoomsPlain, p);
     float sw = clamp(audioSwell, 0.0, 1.0);
     float sc = 3.5 + 6.5 * clamp(gridP, 0.0, 1.0);
     float th = (0.6 + 0.8 * clamp(thickP, 0.0, 1.0)) * (0.75 + 0.5 * sw);
@@ -166,8 +168,10 @@ void main()
     float dsum = 0.0;   // the looks' photo depth, weighted like their colours
     for (int i = 0; i < 4; ++i) {
         if (gLabW[i] > 0.002) {
-            col += gLabW[i] * glassLook(gLabK[i], gLabV[i], p, t, sc, th);
-            dsum += gLabW[i] * gPhD;
+            vec3 lt;
+            vec2 q = labStand(i, p, lt);
+            col += gLabW[i] * labShown(i, glassLook(gLabK[i], gLabV[i], q, t, sc, th), lt, p);
+            dsum += gLabW[i] * labDepth(gPhD, lt, gLabAm[i]);
             ws += gLabW[i];
         }
     }
@@ -176,5 +180,5 @@ void main()
     col = max(col / max(ws, 1e-3), 0.0);
     if (depthLook > 5.5)   // look 6: the subject anchor and frequency by depth (plan P3, 27.11.2026)
         col = freqDepth(col, phD, screenP(), imgLod(screenP() * 0.5 + 0.5, 6.0), int(clamp(depthVar, 0.0, 99.0) + 0.5));
-    finish(voiceRoles(col, screenP()));
+    finish(voiceRoles(col * gLabShade, screenP()));
 }

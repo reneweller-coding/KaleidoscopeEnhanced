@@ -8,8 +8,22 @@ float gLabAm[4];
 float gLabT[4];
 /** The travel of the look that is being drawn: main() sets it before it asks for a look (labRoom() reads it). */
 float gLabGo = 0.0;
+/** The way a room travels over its plane, one long, and where the piece of the plane begins that the wall, drum, panel, ball
+ *  or sheet at this place shows (labRoom() sets both; 0: a room that stays near the middle by itself). */
+vec2 gLabWay = vec2(0.0), gLabPiece = vec2(0.0);
 /** The shadow that a coming look's edge throws on the look below it (1: none). */
 float gLabShade = 1.0;
+/** The room of each look, for a lab whose four slots are all its own: x the kind, y the variant (labActs() with rooms). */
+ivec2 gLabRoom[4];
+/** The mip levels that the room of the look being drawn adds to every lookup of the photo (labStand(), labImg()). */
+float gLabLod = 0.0;
+/** Sets of rooms, a bit for each kind of labRoom(): the nine without mirrors.  The labs that choose from a set were
+ *  hardly ever kaleidoscopes before they had rooms (seventeen of twenty in 0 to 8 % of the stills, 23.12.2026), so no room
+ *  makes them one. */
+const int LabRoomsPlain = 2047 - 256 - 512;
+/** The rooms in which nothing gets much smaller, for a lab that draws fine lines or dots of its own: the planes, cloth,
+ *  panels, sheets. */
+const int LabRoomsNear = 1 + 2 + 64 + 128 + 1024;
 
 /**  A number of a variant, evenly spread.
  *
@@ -190,6 +204,39 @@ void labActs(float seed, ivec4 n, vec2 p)
     }
 }
 
+/**  The lab in acts for a lab whose four slots are all its own: the room is a fifth choice, into gLabRoom.
+ *
+ * @param seed   The walk's seed, rolled once per activation. (in)
+ * @param n      The number of classes of each slot (1: the slot is not used). (in)
+ * @param rooms  The rooms this lab's looks can stand in, a bit for each kind (LabRoomsPlain, LabRoomsNear). (in)
+ * @param p      The place on the screen (screenP()). (in)
+ *
+ * The room changes with the act like the slots do, in a stride of its own.  A look held by the labPin knobs keeps one
+ * room, which its classes choose.
+ **/
+void labActs(float seed, ivec4 n, int rooms, vec2 p)
+{
+    labActs(seed, n, p);
+    int many = 0;
+    for (int k = 0; k < LabRooms; ++k) many += (rooms >> k) & 1;
+    int  e = int(floor(0.45 * sceneAdvance + sceneTime / 48.0 + 0.1 + 0.25 * hash11(seed + 0.7)));
+    bool held = labPinA + labPinB + labPinC + labPinD > 0.5;
+    for (int i = 0; i < 4; ++i) {
+        float sd = seed + 0.713 * (i < 2 ? audioSectionPrev : audioSectionId);
+        int   act = e + (i == 1 || i == 3 ? 1 : 0), at = labTurn(4, act, sd, many);
+        if (held) {
+            at = int(labPinA + 3.0 * labPinB + 5.0 * labPinC + 7.0 * labPinD + 0.5);
+            at -= many * (at / many);
+        }
+        gLabRoom[i] = ivec2(0, held ? int(mod(17.0 * labPinA + 29.0 * labPinB + 41.0 * labPinC + 53.0 * labPinD, 100.0)) : labVar(4, float(act), sd));
+        for (int k = 0; k < LabRooms; ++k) {                  // the at-th of the rooms that are allowed
+            if (((rooms >> k) & 1) == 0) continue;
+            if (at == 0) gLabRoom[i].x = k;
+            --at;
+        }
+    }
+}
+
 /**  The room a look stands in: where on the look's plane a place on the screen lies.
  *
  * @param kind  The room, 0..10: the open plane, the plane near by, a ground running into the distance, a shaft, balls,
@@ -211,6 +258,7 @@ vec2 labRoom(int kind, int vi, vec2 p, out vec3 lt)
     float sw = h.x < 0.5 ? -1.0 : 1.0, an = 6.2831853 * h.y;
     vec2  u = vec2(cos(an), sin(an)), v = vec2(-u.y, u.x);
     lt = vec3(1.0);
+    gLabWay = gLabPiece = vec2(0.0);
     if (kind == 0) { lt.y = mix(0.85, 1.15, h.z); return rot2(0.4 * (h.w - 0.5)) * p * lt.y; }
     if (kind == 1) { lt.y = mix(0.38, 0.6, h.z); return rot2(an + sw * 0.12 * T) * p * lt.y; }
     if (kind == 2) {                                          // a ground, a ceiling, a wall on either side
@@ -220,6 +268,7 @@ vec2 labRoom(int kind, int vi, vec2 p, out vec3 lt)
         float den = max(1.0 - tl * dot(p, d), 0.1);
         lt.x = clamp(0.2 + 0.85 * den, 0.0, 1.0);
         lt.y = pow(den, -1.6);
+        gLabWay = vec2(0.0, 1.0);
         return 0.85 * vec2(dot(p, vec2(-d.y, d.x)), dot(p, d)) / den + vec2(0.0, sw * T);
     }
     if (kind == 3) {                                          // a shaft of three to six walls, dark in its corners and at its end
@@ -230,7 +279,9 @@ vec2 labRoom(int kind, int vi, vec2 p, out vec3 lt)
         float y = max(r * cos(a - i * seg), 0.02), x = r * sin(a - i * seg), far = 0.42 / y;
         lt.x = mix(0.15, 1.0, smoothstep(0.0, 0.08, (y * tan(0.5 * seg) - abs(x)) * far)) * smoothstep(0.02, 0.3, r);
         lt.y = pow(far, 1.6);
-        return vec2(x * far + 1.7 * mod(i, n), 0.9 * (far - 1.2) + 1.5 * T);
+        gLabWay = vec2(0.0, 1.0);
+        gLabPiece = vec2(1.7 * mod(i, n), 0.0);
+        return vec2(x * far, 0.9 * (far - 1.2) + 1.5 * T) + gLabPiece;
     }
     if (kind == 4) {                                          // one great ball, or many
         float R, id = 0.0;
@@ -247,13 +298,17 @@ vec2 labRoom(int kind, int vi, vec2 p, out vec3 lt)
         vec2  q = (p - c) / R;
         float r = min(length(q), 0.999), nz = sqrt(1.0 - r * r);
         lt = vec3(0.25 + 0.75 * nz, min(1.0 / nz, 5.0), smoothstep(0.0, 2.5 * px, R - length(p - c)));
-        return q / max(length(q), 1e-4) * asin(r) * R * 1.15 + 2.0 * vec2(hash11(id + 0.3), hash11(id + 7.1)) + sw * T * v;
+        gLabWay = v;
+        gLabPiece = 2.0 * vec2(hash11(id + 0.3), hash11(id + 7.1));
+        return q / max(length(q), 1e-4) * asin(r) * R * 1.15 + sw * T * v + gLabPiece;
     }
     if (kind == 5) {                                          // drums side by side, turning against each other
         float w = mix(0.22, 0.5, h.z), x = dot(p, u) / w + 0.5 * h.w, id = floor(x + 0.5), s = 2.0 * (x - id);
         float c = sqrt(max(1.0 - s * s, 0.0));
         lt = vec3(0.2 + 0.8 * c, min(1.0 / max(c, 1e-3), 5.0), 1.0);
-        return vec2(0.6 * w * asin(clamp(s, -1.0, 1.0)) + 2.0 * hash11(id + 0.5) + (mod(id, 2.0) * 2.0 - 1.0) * T, dot(p, v));
+        gLabWay = vec2(1.0, 0.0);
+        gLabPiece = vec2(2.0 * hash11(id + 0.5), 0.0);
+        return vec2(0.6 * w * asin(clamp(s, -1.0, 1.0)) + (mod(id, 2.0) * 2.0 - 1.0) * T, dot(p, v)) + gLabPiece;
     }
     if (kind == 6) {                                          // cloth in long folds
         vec2  k2 = rot2(1.1 + h.z) * u;
@@ -269,7 +324,9 @@ vec2 labRoom(int kind, int vi, vec2 p, out vec3 lt)
         else if (x >= hi) { i += 1; lo = hi; hi = float(i + 1) + 0.5 * (hash11(float(i + 1) + 0.4) - 0.5); }
         float fi = float(i), s = mix(0.7, 1.25, hash11(fi + 3.3));
         lt = vec3(mix(0.2, 1.0, smoothstep(0.0, 0.014, min(x - lo, hi - x) * w)) * mix(0.8, 1.0, hash11(fi + 9.2)), s, 1.0);
-        return vec2(dot(p, u), dot(p, v) + (mod(fi, 2.0) * 2.0 - 1.0) * (0.4 + 0.6 * hash11(fi + 5.7)) * T) * s + 2.0 * vec2(hash11(fi + 1.9), hash11(fi + 8.8));
+        gLabWay = vec2(0.0, 1.0);
+        gLabPiece = 2.0 * vec2(hash11(fi + 1.9), hash11(fi + 8.8));
+        return vec2(dot(p, u), dot(p, v) + (mod(fi, 2.0) * 2.0 - 1.0) * (0.4 + 0.6 * hash11(fi + 5.7)) * T) * s + gLabPiece;
     }
     if (kind == 8) {                                          // mirrored wedges: a kaleidoscope
         float sec = 6.2831853 / (3.0 + floor(3.99 * h.z)), r = length(p), a = atan(p.y, p.x) + sw * 0.15 * T;
@@ -293,7 +350,8 @@ vec2 labRoom(int kind, int vi, vec2 p, out vec3 lt)
         vec2  o = abs(q) - s;
         float d = max(o.x, o.y), k = mix(0.6, 1.1, r1);
         if (d < 0.0) {
-            z = q * k + 2.0 * vec2(r2, r4) + 0.25 * T * vec2(r1 - 0.5, r3 - 0.5);
+            gLabPiece = 2.0 * vec2(r2, r4);
+            z = q * k + 0.25 * T * vec2(r1 - 0.5, r3 - 0.5) + gLabPiece;
             lt = vec3(mix(0.2, 1.0, smoothstep(0.0, 3.0 * px, -d)), k, 1.0);
         } else lt.x *= mix(0.45, 1.0, smoothstep(0.0, 0.07, d));
     }
@@ -313,4 +371,95 @@ vec2 labRoom(int kind, int vi, vec2 p, out vec3 lt)
 vec3 labLit(vec3 col, vec3 lt, vec2 p, float am)
 {
     return mix(0.35 * imgLod(labWhole(0.8 * p), 6.0), col * mix(1.0, lt.x, am), mix(1.0, lt.z, am));
+}
+
+/**  A look's photo depth in its room: far away where the room is not solid.
+ *
+ * @param d   The photo's depth where the look took its colour. (in)
+ * @param lt  The room's light (labRoom()). (in)
+ * @param am  How far the look has left the whole photo (gLabAm). (in)
+ *
+ * @return
+ *   The depth, 0 far .. 1 near.
+ *
+ * Beside a ball labRoom() goes on with the place on the ball's rim, the same one all along a ray: the colour there is the
+ * photo out of focus, but the depth ran on in rays, and the looks by depth drew them (24.12.2026).
+ **/
+float labDepth(float d, vec3 lt, float am)
+{
+    return d * mix(1.0, lt.z, am);
+}
+
+/**  A room's place brought within reach of the middle of the plane, for maps that were made for the screen.
+ *
+ * @param q  The place on the plane, straight from labRoom(). (in)
+ *
+ * @return
+ *   The place, about 1.3 from the middle at most where the eye is near it.
+ *
+ * A room travels, and it gives each wall, drum, panel, ball and sheet a piece of the plane of its own: up to nine screen
+ * heights from the middle.  The labs' maps were made for the screen, one height across.  A turn of theirs about the middle
+ * swept such a wall past at nine times its pace, and a look that left the whole photo had those nine heights to fly in two
+ * seconds.  So the pieces lie side by side near the middle here, and only the way of the travel is folded, at the edge where
+ * the photo repeats anyway: folded across it as well, every panel would be a small kaleidoscope.
+ *
+ * @sideeffects
+ *   Reads gLabWay and gLabPiece as labRoom() has left them.
+ **/
+vec2 labNear(vec2 q)
+{
+    if (gLabWay == vec2(0.0) && gLabPiece == vec2(0.0)) return q;
+    vec2 r = fract(vec2(0.7548777, 0.5698403) * dot(gLabPiece, vec2(1.0, 1.37)));
+    q -= gLabPiece;
+    if (gLabWay == vec2(0.0)) return q + 0.9 * (r - 0.5);
+    vec2  e = vec2(-gLabWay.y, gLabWay.x);
+    float along = dot(q, gLabWay) + 2.5 * r.y;
+    return gLabWay * 1.25 * (0.5 - abs(fract(0.4 * along + 0.25) * 2.0 - 1.0)) + e * (dot(q, e) + 0.6 * (r.x - 0.5));
+}
+
+/**  Where a place on the screen lies on the plane of a look, for a lab whose four slots are all its own.
+ *
+ * @param i   The look, 0..3. (in)
+ * @param p   The place on the screen (screenP()). (in)
+ * @param lt  The room's light, cover and solidity (labRoom()), for labShown(). (out)
+ *
+ * @return
+ *   The place on the plane, in screen heights; the whole photo's own while the look has not left it (gLabAm).
+ *
+ * @sideeffects
+ *   Sets gLabGo, gLabLod and what labRoom() sets.
+ **/
+vec2 labStand(int i, vec2 p, out vec3 lt)
+{
+    float go = gLabAm[i];
+    gLabGo = gLabT[i];
+    vec2 q = labNear(labRoom(gLabRoom[i].x, gLabRoom[i].y, p, lt));
+    gLabLod = go * log2(max(lt.y, 1.0));
+    return mix((labWhole(p) - 0.5) / 0.8, q, go);
+}
+
+/**  The photo at a mip level, as coarse as the room makes it there (gLabLod).
+ *
+ * @param uv   The place in the photo. (in)
+ * @param lod  The mip level on the open plane. (in)
+ *
+ * @return
+ *   The colour.
+ **/
+vec3 labImg(vec2 uv, float lod) { return imgLod(uv, lod + gLabLod); }
+
+/**  A look as it is shown: growing out of the whole photo, and lit as its room is.
+ *
+ * @param i    The look, 0..3. (in)
+ * @param col  The look's colour at the place that labStand() gave. (in)
+ * @param lt   The room's light (labStand()). (in)
+ * @param p    The place on the screen. (in)
+ *
+ * @return
+ *   The colour.
+ **/
+vec3 labShown(int i, vec3 col, vec3 lt, vec2 p)
+{
+    float am = gLabAm[i];
+    return labLit(am < 1.0 ? mix(imgLod(labWhole(p), 0.5), col, smoothstep(0.0, 0.6, am)) : col, lt, p, am);
 }

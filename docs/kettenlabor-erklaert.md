@@ -866,5 +866,12 @@ Kugeln, Trommeln, Tuch, Tafeln, Blätter und nur noch zwei Spiegelräume), und d
 sich, dann läuft es zum ganzen Foto zusammen und das nächste bricht daraus hervor, oder das nächste kommt entlang einer
 Kante und steht eine Weile daneben.
 
-Wie sie gebaut sind und was verworfen wurde: [engine-internals.md](engine-internals.md), Abschnitte vom 23.12.2026 (105)
-und (111).
+**Die zwanzig älteren Labore** (die vom 23.10.: Band, Separation, Partition, TwinPhoto, FlowPaint, Diffraction, Atlas,
+Engraving, Exposure, Perception, Meter, Fold, Microscope, LayerCut, TimeChain, Strip, Glass, MirrorBilliard, Defect,
+Sequence) spielen seit dem 23.12. ebenso in Akten und Räumen. Bei ihnen war nicht das Kaleidoskop das Problem, sondern das
+Gegenteil: Viele zeigten die meiste Zeit fast unverändert das Foto. Sie haben neun Räume, die beiden Spiegelräume fehlen.
+Engraving und Separation stehen nur in den nahen Räumen, weil ihre feinen Linien und Rasterpunkte in der Tiefe flimmern
+würden.
+
+Wie sie gebaut sind und was verworfen wurde: [engine-internals.md](engine-internals.md), Abschnitte vom 23.12.2026 (105),
+(111) und (112).

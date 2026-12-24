@@ -1,11 +1,13 @@
 //@doc
  * @brief STRIP LAB: time slices -- the photo moves (it pans in a circle, turns, breathes, sways, runs a Lissajous
- * figure) and a scanner reads it: every pixel sees the photo at its own moment, the moment being set by where the pixel
- * lies -- a row scan (rolling shutter), a column scan (a slit camera), a diagonal scan, a radial scan from the centre,
- * a spiral scan, a wavy scan.  The picture is a stack of moments: straight things bend into the path's shape, and a
- * slow sway becomes a standing wave across the screen.  The second stage chooses the photo's motion, the third how
- * many moments the screen holds (a little, a lot, a great deal), the fourth how the scanner runs (steady, two scanners
- * crossed, reversing).  The walk changes one stage at a time and cross-fades; a new section changes all four.
+ * figure) and a scanner reads it: every pixel sees the photo at its own moment, the moment being set by where the
+ * pixel lies -- a row scan (rolling shutter), a column scan (a slit camera), a diagonal scan, a radial scan from the
+ * centre, a spiral scan, a wavy scan. The picture is a stack of moments: straight things bend into the path's shape,
+ * and a slow sway becomes a standing wave across the screen. The second stage chooses the photo's motion, the third
+ * how many moments the screen holds (a little, a lot, a great deal), the fourth how the scanner runs (steady, two
+ * scanners crossed, reversing). It plays in acts (labActs()): every act shows another class in every stage and stands
+ * in a room of its own -- a plane, a ground, balls, cloth, panels --, and a new section of the music brings another
+ * look.
  *
  * Audio Reactivity (structure, not only light):
  *   audioSwell      -> how many moments the screen holds: the slices thicken as the music swells
@@ -20,7 +22,7 @@
  *                      the photo's near layer, the mids raise the colour of its middle layer, the highs set
  *                      fine round glints into its far layer; light and colour only; depthVar = its variant
  *
- * Knobs: seedP (the walk's seed), spanP (the base span of time on the screen), speedP (the photo's speed), hueP.
+ * Knobs: seedP (the acts' seed), spanP (the base span of time on the screen), speedP (the photo's speed), hueP.
 //@params seedP spanP speedP
 //@audio audioSwell
 //@depth
@@ -82,14 +84,15 @@ vec2 stripPath(int path, int vi, vec2 p, float tm)
  **/
 vec3 stripLook(ivec4 k, ivec4 kv, vec2 p, float t, float sp, float sw)
 {
-    float span = sp * (k.z == 0 ? 2.0 : (k.z == 1 ? 4.5 : 8.0)) * lv(kv.z, 1.0, 0.7, 1.3) * (0.7 + 0.5 * sw);
+    float span = sp * (k.z == 0 ? 2.0 : (k.z == 1 ? 4.5 : 8.0)) * lv(kv.z, 1.0, 0.7, 1.3);
     float m1 = stripMoment(k.x, kv.x, p);
     float m = m1;
     if (k.w == 1) m = mix(m1, stripMoment((k.x + 1) - 6 * ((k.x + 1) / 6), kv.x, p), lv(kv.w, 1.0, 0.3, 0.7));
     else if (k.w == 2) m = m1 * sin(lv(kv.w, 2.0, 0.06, 0.18) * t) + lv(kv.w, 3.0, -0.4, 0.4);
-    vec2 q = stripPath(k.y, kv.y, p, t + span * m);
+    // the swell thickens the slices about the middle; far out it would push whole slices past (moment x swell, a lever)
+    vec2 q = stripPath(k.y, kv.y, p, t + span * (0.95 * m + 0.4 * (sw - 0.5) * m / (1.0 + abs(m))));
     vec2 puv = q * 0.8 + 0.5;
-    float plod = 0.5;
+    float plod = 0.5 + gLabLod;
     if (depthLook > 3.5) {   // the subject anchor (plan M2); without it the colour stays bit for bit
         vec4 aq = imgDepthOff(puv, anchorOff(photoFocus.xy, photoSubject.y, photoDepthAmt.x),
                               anchorOff(photoFocus.zw, photoSubject.w, photoDepthAmt.y), plod);
@@ -97,13 +100,13 @@ vec3 stripLook(ivec4 k, ivec4 kv, vec2 p, float t, float sp, float sw)
         return aq.rgb;
     }
     gPhD = photoDepthLod(puv, plod);   // the depth where the colour is taken (26.11.2026)
-    return imgLod(puv, plod);
+    return labImg(puv, plod);
 }
 
 void main()
 {
     vec2 p = screenP();
-    labWalk(seedP * 83.0, ivec4(6, 5, 3, 3), 1.0);
+    labActs(seedP * 83.0, ivec4(6, 5, 3, 3), LabRoomsPlain, p);
     float sw = clamp(audioSwell, 0.0, 1.0);
     float sp = 0.5 + 0.9 * clamp(spanP, 0.0, 1.0);
     float t = (0.6 + 0.9 * clamp(speedP, 0.0, 1.0)) * (sceneTime * 0.6 + 4.0 * audioPhase);
@@ -112,8 +115,10 @@ void main()
     float dsum = 0.0;   // the looks' photo depth, weighted like their colours
     for (int i = 0; i < 4; ++i) {
         if (gLabW[i] > 0.002) {
-            col += gLabW[i] * stripLook(gLabK[i], gLabV[i], p, t, sp, sw);
-            dsum += gLabW[i] * gPhD;
+            vec3 lt;
+            vec2 q = labStand(i, p, lt);
+            col += gLabW[i] * labShown(i, stripLook(gLabK[i], gLabV[i], q, t, sp, sw), lt, p);
+            dsum += gLabW[i] * labDepth(gPhD, lt, gLabAm[i]);
             ws += gLabW[i];
         }
     }
@@ -122,5 +127,5 @@ void main()
     col = max(col / max(ws, 1e-3), 0.0);
     if (depthLook > 5.5)   // look 6: the subject anchor and frequency by depth (plan P3, 27.11.2026)
         col = freqDepth(col, phD, screenP(), imgLod(screenP() * 0.5 + 0.5, 6.0), int(clamp(depthVar, 0.0, 99.0) + 0.5));
-    finish(voiceRoles(col, screenP()));
+    finish(voiceRoles(col * gLabShade, screenP()));
 }

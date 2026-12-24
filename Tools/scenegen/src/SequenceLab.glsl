@@ -1,12 +1,13 @@
 //@doc
  * @brief SEQUENCE LAB: number sequences write the order into the picture -- the Fibonacci word, the Thue-Morse
  * sequence, Rudin-Shapiro, the regular paper-folding sequence, the period-doubling sequence, the Cantor set -- each
- * telling every cell of a grid whether, and how, the photo is changed in it: flipped, turned a quarter, shifted half a
- * window, zoomed, or shown at another moment.  The sequence runs along the columns and along the rows, and the two are
- * combined (exclusive or, and, or independently for the two axes).  The pictures are ordered but never periodic: the
- * eye finds a rhythm that never repeats.  The second stage chooses the operation, the third the grid (squares, tall
- * strips, rings and sectors, a slanted grid), the fourth the way the two sequences combine.  The walk changes one
- * stage at a time and cross-fades; a new section changes all four.
+ * telling every cell of a grid whether, and how, the photo is changed in it: flipped, turned a quarter, shifted half
+ * a window, zoomed, or shown at another moment. The sequence runs along the columns and along the rows, and the two
+ * are combined (exclusive or, and, or independently for the two axes). The pictures are ordered but never periodic:
+ * the eye finds a rhythm that never repeats. The second stage chooses the operation, the third the grid (squares,
+ * tall strips, rings and sectors, a slanted grid), the fourth the way the two sequences combine. It plays in acts
+ * (labActs()): every act shows another class in every stage and stands in a room of its own -- a plane, a ground,
+ * balls, cloth, panels --, and a new section of the music brings another look.
  *
  * Audio Reactivity (structure, not only light):
  *   audioSwell      -> how far the operations reach (the shift, the zoom, the time offset)
@@ -21,7 +22,7 @@
  *   depthLook 6     -> the anchor and frequency by depth (freqDepth(), plan P3, 27.11.2026): the bass brightens
  *                      the photo's near layer, the mids raise the colour of its middle layer, the highs set
  *                      fine round glints into its far layer; light and colour only; depthVar = its variant
- * Knobs: seedP (the walk's seed), cellsP (how many cells), reachP (the base reach of the operations), hueP.
+ * Knobs: seedP (the acts' seed), cellsP (how many cells), reachP (the base reach of the operations), hueP.
 //@params seedP cellsP reachP
 //@audio audioSwell
 //@depth
@@ -115,7 +116,7 @@ vec3 seqLook(ivec4 k, ivec4 kv, vec2 p, float t, float nc, float rc)
     else if (k.y == 3) uv = (centre + loc * (a > 0.5 ? 1.0 + lv(kv.y, 2.0, 0.1, 1.3) * rc : 1.0 / (1.0 + lv(kv.y, 3.0, 0.1, 0.9) * rc))) * 0.8 + 0.5;
     else uv = p * 0.8 + 0.5 + lv(kv.y, 4.0, 0.06, 0.18) * rc * vec2(sin(lv(kv.y, 5.0, 0.2, 0.6) * t + lv(kv.y, 6.0, 1.5, 4.5) * a), cos(lv(kv.y, 7.0, 0.2, 0.5) * t + lv(kv.y, 6.0, 1.5, 4.5) * b));
     vec2 puv = uv;
-    float plod = lv(kv.w, 3.0, 0.2, 0.6);
+    float plod = lv(kv.w, 3.0, 0.2, 0.6) + gLabLod;
     if (depthLook > 3.5) {   // the subject anchor (plan M2); without it the colour stays bit for bit
         vec4 aq = imgDepthOff(puv, anchorOff(photoFocus.xy, photoSubject.y, photoDepthAmt.x),
                               anchorOff(photoFocus.zw, photoSubject.w, photoDepthAmt.y), plod);
@@ -123,13 +124,13 @@ vec3 seqLook(ivec4 k, ivec4 kv, vec2 p, float t, float nc, float rc)
         return aq.rgb;
     }
     gPhD = photoDepthLod(puv, plod);   // the depth where the colour is taken (26.11.2026)
-    return imgLod(puv, plod);
+    return labImg(puv, plod);
 }
 
 void main()
 {
     vec2 p = screenP();
-    labWalk(seedP * 83.0, ivec4(6, 5, 4, 3), 1.0);
+    labActs(seedP * 83.0, ivec4(6, 5, 4, 3), LabRoomsPlain, p);
     float sw = clamp(audioSwell, 0.0, 1.0);
     float nc = 4.0 + 7.0 * clamp(cellsP, 0.0, 1.0);
     float rc = (0.6 + 0.8 * clamp(reachP, 0.0, 1.0)) * (0.7 + 0.6 * sw);
@@ -139,8 +140,10 @@ void main()
     float dsum = 0.0;   // the looks' photo depth, weighted like their colours
     for (int i = 0; i < 4; ++i) {
         if (gLabW[i] > 0.002) {
-            col += gLabW[i] * seqLook(gLabK[i], gLabV[i], p, t, nc, rc);
-            dsum += gLabW[i] * gPhD;
+            vec3 lt;
+            vec2 q = labStand(i, p, lt);
+            col += gLabW[i] * labShown(i, seqLook(gLabK[i], gLabV[i], q, t, nc, rc), lt, p);
+            dsum += gLabW[i] * labDepth(gPhD, lt, gLabAm[i]);
             ws += gLabW[i];
         }
     }
@@ -149,6 +152,6 @@ void main()
     col = max(col / max(ws, 1e-3), 0.0);
     if (depthLook > 5.5)   // look 6: the subject anchor and frequency by depth (plan P3, 27.11.2026)
         col = freqDepth(col, phD, screenP(), imgLod(screenP() * 0.5 + 0.5, 6.0), int(clamp(depthVar, 0.0, 99.0) + 0.5));
-    finish(voiceRoles(col, screenP()));
+    finish(voiceRoles(col * gLabShade, screenP()));
 
 }

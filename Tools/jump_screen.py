@@ -81,7 +81,7 @@ itself still fades in 0.8 s) and so the calm presets' audio:
 
     python Tools/jump_screen.py CalmSpace --calm --scenes @spaceambient.txt
 
-The labs (a labWalk( lab or a chain lab) walk through hundreds of classes, so 25 s of one shows a handful.  The
+The labs (a labActs( lab or a chain lab) walk through hundreds of classes, so 25 s of one shows a handful.  The
 ordinary runs leave them out (by their source, not their name: until 02.12.2026 a name with "Lab" in it was left out,
 and with it ten scenes such as BismuthLabyrinth and LabradoriteSchiller); --labs measures them, every class of every
 slot held once (lab_runs) and each lab walking freely as well:
@@ -359,7 +359,7 @@ def run_chunk(k, names, scenes, plain, cross, work, mod):
         # what the shaders got, frame by frame (EffectShader::flushUniformLog; Tools/uniform_steps.py reads it)
         env["KALEIDO_UNIFORM_LOG"] = os.path.join(work, "%s.uniforms.csv" % pname)
     try:
-        r = subprocess.run([os.path.join(REL, "Kaleidoscope.exe"), "-c", pname, "-e", wav, "-g", "640x360", "-p",
+        r = subprocess.run([os.path.join(REL, os.environ.get("KALEIDO_EXE", "Kaleidoscope.exe")), "-c", pname, "-e", wav, "-g", "640x360", "-p",
                             str(FPS), "-d", video, "-t", "0"], cwd=REL, env=env, capture_output=True, text=True,
                            encoding="utf-8", errors="replace", timeout=3600)
         log = (r.stdout or "") + (r.stderr or "")

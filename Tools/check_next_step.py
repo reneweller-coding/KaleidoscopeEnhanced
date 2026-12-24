@@ -10,7 +10,7 @@ multiplies its step inside a sum -- hash( k * 1.7 + seed ): the compiler folds t
 hash's argument differs in its last bit, and a hash is chaotic.  Measured on the reference machine (02.12.2026, the
 jump screening of the labs, docs/engine-internals.md (82)): the form K * 1.7 + seed differed in 29 % of the
 handovers, n * 12.9898 + c inside the hash in 1 %, the plain forms hash( k + 1.0 ) and hash( vec2( k + 1.0, id ) )
-in none.  Every lab's walk had it (labWalk: the variant a slot faded to was another one than it had an epoch later
+in none.  Every lab's walk of that time had it (labWalk: the variant a slot faded to was another one than it had an epoch later
 in 23 % of the handovers, the class in 2 % -- the look jumped in the frame its cross-fade ended), the chain labs' own
 walk, and ChordRailwaySwitches' next track.
 

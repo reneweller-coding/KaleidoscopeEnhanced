@@ -226,6 +226,7 @@ vec3 twistLook(ivec4 k, ivec4 kv, vec2 p0, float t, float cell, float tn, float 
         col += c * (1.0 - (0.3 + 0.35 * sw) * am * min(seam, 1.0));
         if (s == 0) dep = photoDepthLod(uv, 1.0);
     }
+    dep = labDepth(dep, lt, am);
     return labLit(0.25 * col, lt, p0, am);
 }
 

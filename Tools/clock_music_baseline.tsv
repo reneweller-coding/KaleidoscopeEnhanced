@@ -31,6 +31,7 @@ Scene2D/DarningStitchField.frag	main	float fx = fract( x / ls ) - 0.5
 Scene2D/DarningStitchField.frag	main	float id = floor( x / ls )
 Scene2D/DarningStitchField.frag	main	float off = ( hash11( row * 3.7 ) + t * ( 0.2 + 0.3 * hash11( row * 7.1 ) ) * 0.2 / 0.15 ) * ls
 Scene2D/DarningStitchField.frag	main	vec2 cp = vec2( ( id + 0.5 ) * ls - off, ( row + 0.5 ) / R )
+Scene2D/DiffractionLab.frag	diffLook	k.z == 0 ) q = rot2( lv( kv.z, 1.0, 0.02, 0.08 ) * t ) * q
 Scene2D/DoyleSpiralTexture.frag	doyle	rim = best / R
 Scene2D/DoyleSpiralTexture.frag	doyle	vec2 local = ( w - cw ) / R
 Scene2D/FeatherBarbuleComb.frag	main	gust += exp( -pow( ( along - c ) / w, 2.0 ) ) * ( 0.4 + 0.6 * sin( 1.3 * t * ( 1.0 + fk ) + fk ) )

@@ -1,11 +1,13 @@
 //@doc
  * @brief ENGRAVING LAB: the photo drawn as an engraving in its own inks -- parallel hatching, crosshatching, woodcut
- * lines with a carved wobble, guilloche waves, stippled dots, relief lines that bend over the bright places, concentric
- * grooves, broken dashes.  The line's thickness follows the photo's darkness, so the tones come back as density, and the
- * ink is the photo's own colour darkened.  A second stage sets how the density is laid out (even, breathing, thickening
- * toward a wandering centre, waving), a third the direction field the lines follow (straight and turning, radial,
- * spiral, noise-bent), a fourth the paper (ink on light paper, light ink on dark, dark and light ink on a mid
- * tone).  The walk changes one stage at a time and cross-fades; a new section changes all four.
+ * lines with a carved wobble, guilloche waves, stippled dots, relief lines that bend over the bright places,
+ * concentric grooves, broken dashes. The line's thickness follows the photo's darkness, so the tones come back as
+ * density, and the ink is the photo's own colour darkened. A second stage sets how the density is laid out (even,
+ * breathing, thickening toward a wandering centre, waving), a third the direction field the lines follow (straight
+ * and turning, radial, spiral, noise-bent), a fourth the paper (ink on light paper, light ink on dark, dark and light
+ * ink on a mid tone). It plays in acts (labActs()): every act shows another class in every stage and stands in a room
+ * of its own -- a plane, cloth, panels, sheets; none that shrinks its fine lines --, and a new section of the music
+ * brings another look.
  *
  * Audio Reactivity (structure, not only light):
  *   audioSwell      -> the lines' weight: the engraving bites deeper as the music swells
@@ -15,7 +17,7 @@
  *
  *   voiceP          -> the voices' roles (voiceRoles(), plan 26.11.2026): kick, snare, hi-hat, melody, stereo,
  *                      build-up and bar phase each light a part of the picture of their own; 0 = as before
- * Knobs: seedP (the walk's seed), densityP (lines per unit), weightP (the base line weight), hueP.
+ * Knobs: seedP (the acts' seed), densityP (lines per unit), weightP (the base line weight), hueP.
 //@params seedP densityP weightP
 //@audio audioSwell audioSpread
 //@body
@@ -48,10 +50,10 @@ float engLine(float a, float w)
 vec3 engLook(ivec4 k, ivec4 kv, vec2 p, float t, float N, float wt, float wob)
 {
     vec2 uv = p * 0.8 + 0.5;
-    vec3 C = imgLod(uv, 2.5);
-    float T = luma(imgLod(uv, 1.8));
+    vec3 C = labImg(uv, 2.5);
+    float T = luma(labImg(uv, 1.8));
     float D = 1.0 - T;
-    vec3 C6 = imgLod(uv, 6.0);
+    vec3 C6 = labImg(uv, 6.0);
     // the density layout
     float n = N;
     if (k.y == 1) n *= 1.0 + lv(kv.y, 1.0, 0.05, 0.15) * sin(lv(kv.y, 8.0, 0.2, 0.4) * t);
@@ -104,7 +106,7 @@ vec3 engLook(ivec4 k, ivec4 kv, vec2 p, float t, float N, float wt, float wob)
 void main()
 {
     vec2 p = screenP();
-    labWalk(seedP * 83.0, ivec4(8, 4, 4, 3), 1.0);
+    labActs(seedP * 83.0, ivec4(8, 4, 4, 3), LabRoomsNear, p);
     float sw = clamp(audioSwell, 0.0, 1.0);
     float N = 46.0 + 60.0 * clamp(densityP, 0.0, 1.0);
     float wt = (0.65 + 0.7 * clamp(weightP, 0.0, 1.0)) * (0.8 + 0.4 * sw);
@@ -114,9 +116,11 @@ void main()
     float ws = 0.0;
     for (int i = 0; i < 4; ++i) {
         if (gLabW[i] > 0.002) {
-            col += gLabW[i] * engLook(gLabK[i], gLabV[i], p, t, N, wt, wob);
+            vec3 lt;
+            vec2 q = labStand(i, p, lt);
+            col += gLabW[i] * labShown(i, engLook(gLabK[i], gLabV[i], q, t, N, wt, wob), lt, p);
             ws += gLabW[i];
         }
     }
-    finish(voiceRoles(max(col / max(ws, 1e-3), 0.0), screenP()));
+    finish(voiceRoles(max(col / max(ws, 1e-3), 0.0) * gLabShade, screenP()));
 }

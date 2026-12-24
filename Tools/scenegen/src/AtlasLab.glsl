@@ -1,12 +1,13 @@
 //@doc
- * @brief ATLAS LAB: the photo laid on a globe and spread across the screen by eighteen map projections -- plate carree,
- * Mercator, Mollweide, sinusoidal, orthographic, stereographic, azimuthal equidistant, Lambert's equal-area azimuthal,
- * gnomonic, Hammer, Eckert IV, Craster's parabolic, Lambert's cylinder, Miller, Gall's stereographic, Bonne, Werner's
- * heart, the equidistant cone.  The globe turns about changing axes (spinning, tumbling, precessing, nodding, seen from
- * the pole, tilted, two axes at once, drifting); a third stage lights it (flat, a turning sun with a soft terminator, a
- * dimmed rim, the world doubled and mirrored); a fourth chooses the view (the whole map, tiled copies, a zoom,
- * a deeper zoom).  Beyond the outline the photo itself continues, dimmed.  The walk changes one stage at a time and
- * cross-fades the maps, so the continents of one projection slide into another's; a new section changes all four.
+ * @brief ATLAS LAB: the photo laid on a globe and spread across the screen by eighteen map projections -- plate
+ * carree, Mercator, Mollweide, sinusoidal, orthographic, stereographic, azimuthal equidistant, Lambert's equal-area
+ * azimuthal, gnomonic, Hammer, Eckert IV, Craster's parabolic, Lambert's cylinder, Miller, Gall's stereographic,
+ * Bonne, Werner's heart, the equidistant cone. The globe turns about changing axes (spinning, tumbling, precessing,
+ * nodding, seen from the pole, tilted, two axes at once, drifting); a third stage lights it (flat, a turning sun with
+ * a soft terminator, a dimmed rim, the world doubled and mirrored); a fourth chooses the view (the whole map, tiled
+ * copies, a zoom, a deeper zoom). Beyond the outline the photo itself continues, dimmed. It plays in acts
+ * (labActs()): every act shows another class in every stage and stands in a room of its own -- a plane, a ground,
+ * balls, cloth, panels --, and a new section of the music brings another look.
  *
  * Audio Reactivity (structure, not only light):
  *   audioPhase      -> the globe's spin (integrated)
@@ -16,7 +17,7 @@
  *   voiceP          -> the voices' roles (voiceRoles(), plan 26.11.2026): kick, snare, hi-hat, melody, stereo,
  *                      build-up and bar phase each light a part of the picture of their own; 0 = as before
  *
- * Knobs: seedP (the walk's seed), spinP (the globe's speed), zoomP (the view's size), hueP.
+ * Knobs: seedP (the acts' seed), spinP (the globe's speed), zoomP (the view's size), hueP.
 //@params seedP spinP zoomP
 //@audio audioSwell audioHarmAdvance
 //@body
@@ -174,14 +175,14 @@ vec3 atlasLook(ivec4 k, ivec4 kv, vec2 p, float t, float hd, float zm, float sw)
     q.x += lv(kv.x, 7.0, -0.2, 0.2) * q.y;
     float oky;
     vec2 ll = atlasInv(k.x, kv.x, q * fit, oky, ext);
-    vec3 bg = imgLod(p * 0.8 + 0.5, 4.5) * 0.4;
+    vec3 bg = labImg(p * 0.8 + 0.5, 4.5) * 0.4;
     if (oky < 0.5) return bg;
     vec3 s = vec3(cos(ll.y) * cos(ll.x), cos(ll.y) * sin(ll.x), sin(ll.y));
     vec3 s2 = atlasRot(k.y, kv.y, t, hd) * s;
     float lon = atan(s2.y, s2.x);
     float lat = asin(clamp(s2.z, -1.0, 1.0));
     vec2 uv = vec2(abs(lon) / 3.14159265 * (k.z == 3 ? lv(kv.z, 12.0, 1.4, 2.6) : 1.0), lat / 3.14159265 + 0.5);
-    vec3 col = imgLod(uv, lv(kv.z, 11.0, 0.3, 0.9));
+    vec3 col = labImg(uv, lv(kv.z, 11.0, 0.3, 0.9));
     if (k.z == 1) {
         float a = lv(kv.z, 1.0, 0.1, 0.3) * t;
         float lw = lv(kv.z, 3.0, 0.5, 1.1);
@@ -197,7 +198,7 @@ vec3 atlasLook(ivec4 k, ivec4 kv, vec2 p, float t, float hd, float zm, float sw)
 void main()
 {
     vec2 p = screenP();
-    labWalk(seedP * 83.0, ivec4(18, 8, 4, 4), 1.0);
+    labActs(seedP * 83.0, ivec4(18, 8, 4, 4), LabRoomsPlain, p);
     float sw = clamp(audioSwell, 0.0, 1.0);
     float t = (0.6 + 0.9 * clamp(spinP, 0.0, 1.0)) * (sceneTime * 0.5 + 4.0 * audioPhase);
     float zm = 0.8 + 0.7 * clamp(zoomP, 0.0, 1.0);
@@ -205,9 +206,11 @@ void main()
     float ws = 0.0;
     for (int i = 0; i < 4; ++i) {
         if (gLabW[i] > 0.002) {
-            col += gLabW[i] * atlasLook(gLabK[i], gLabV[i], p, t, audioHarmAdvance, zm, sw);
+            vec3 lt;
+            vec2 q = labStand(i, p, lt);
+            col += gLabW[i] * labShown(i, atlasLook(gLabK[i], gLabV[i], q, t, audioHarmAdvance, zm, sw), lt, p);
             ws += gLabW[i];
         }
     }
-    finish(voiceRoles(max(col / max(ws, 1e-3), 0.0), screenP()));
+    finish(voiceRoles(max(col / max(ws, 1e-3), 0.0) * gLabShade, screenP()));
 }

@@ -1,12 +1,13 @@
 //@doc
- * @brief MIRROR BILLIARD LAB: a mirror room with any number of walls -- two mirrors at an angle that need not divide a
- * half turn, a triangle, a right isosceles triangle, a 30-60-90 triangle, a square, a regular pentagon, a regular
- * heptagon -- and the photo unfolded through a limited number of reflections.  Where the walls' angles are divisors of
- * pi the picture closes into a kaleidoscope; where they are not it splinters: the reflections do not meet again and the photo
- * breaks into shards along the lines of the last reflection.  The second stage moves the room (angle breathing,
- * slowly turning, the room sliding off centre), the third the standpoint (still, circling inside the room, drifting),
- * the fourth the photo's scale in the unfolded room.  The walk changes one stage at a time and cross-fades; a new
- * section changes all four.
+ * @brief MIRROR BILLIARD LAB: a mirror room with any number of walls -- two mirrors at an angle that need not divide
+ * a half turn, a triangle, a right isosceles triangle, a 30-60-90 triangle, a square, a regular pentagon, a regular
+ * heptagon -- and the photo unfolded through a limited number of reflections. Where the walls' angles are divisors of
+ * pi the picture closes into a kaleidoscope; where they are not it splinters: the reflections do not meet again and
+ * the photo breaks into shards along the lines of the last reflection. The second stage moves the room (angle
+ * breathing, slowly turning, the room sliding off centre), the third the standpoint (still, circling inside the room,
+ * drifting), the fourth the photo's scale in the unfolded room. It plays in acts (labActs()): every act shows another
+ * class in every stage and stands in a room of its own -- a plane, a ground, balls, cloth, panels --, and a new
+ * section of the music brings another look.
  *
  * Audio Reactivity (structure, not only light):
  *   audioHarmAdvance -> the wedge's angle glides toward the next divisor of pi (and past it) with each harmonic change (integrated)
@@ -19,7 +20,7 @@
  *   depthLook 6     -> frequency by depth (freqDepth(), plan P3, 27.11.2026): the bass brightens the photo's near
  *                      layer, the mids raise the colour of its middle layer, the highs set fine round glints into
  *                      its far layer; light and colour only
- * Knobs: seedP (the walk's seed), sizeP (the room's size), skewP (how far from a perfect room), hueP.
+ * Knobs: seedP (the acts' seed), sizeP (the room's size), skewP (how far from a perfect room), hueP.
 //@params seedP sizeP skewP
 //@audio audioSwell audioHarmAdvance
 //@depth
@@ -108,7 +109,7 @@ vec3 billLook(ivec4 k, ivec4 kv, vec2 p, float t, float hd, float R0, float sk)
     if (k.x == 2 || k.x == 3) u -= vec2(lv(kv.x, 4.0, 0.4, 0.8) * R, lv(kv.x, 5.0, 0.1, 0.3) * R);
     float sc = (k.w == 0 ? 0.6 : (k.w == 1 ? 0.95 : 1.5)) * lv(kv.w, 1.0, 0.7, 1.3);
     vec2 puv = u * sc * 0.5 / R * 0.8 + 0.5;
-    float plod = lv(kv.w, 2.0, 0.3, 0.7);
+    float plod = lv(kv.w, 2.0, 0.3, 0.7) + gLabLod;
     if (depthLook > 3.5) {   // the subject anchor (M2); without it the colour stays bit for bit
         vec4 r = imgDepthOff(puv, anchorOff(photoFocus.xy, photoSubject.y, photoDepthAmt.x),
                              anchorOff(photoFocus.zw, photoSubject.w, photoDepthAmt.y), plod);
@@ -116,13 +117,13 @@ vec3 billLook(ivec4 k, ivec4 kv, vec2 p, float t, float hd, float R0, float sk)
         return r.rgb;
     }
     gPhD = photoDepthLod(puv, plod);   // the depth where the colour is taken (26.11.2026)
-    return imgLod(puv, plod);
+    return labImg(puv, plod);
 }
 
 void main()
 {
     vec2 p = screenP();
-    labWalk(seedP * 83.0, ivec4(7, 3, 3, 3), 1.0);
+    labActs(seedP * 83.0, ivec4(7, 3, 3, 3), LabRoomsPlain, p);
     float sw = clamp(audioSwell, 0.0, 1.0);
     float R = 0.35 + 0.35 * clamp(sizeP, 0.0, 1.0);
     float sk = clamp(0.2 + 0.7 * clamp(skewP, 0.0, 1.0) + 0.3 * sw, 0.0, 1.0);
@@ -132,8 +133,10 @@ void main()
     float dsum = 0.0;   // the looks' photo depth, weighted like their colours
     for (int i = 0; i < 4; ++i) {
         if (gLabW[i] > 0.002) {
-            col += gLabW[i] * billLook(gLabK[i], gLabV[i], p, t, audioHarmAdvance, R, sk);
-            dsum += gLabW[i] * gPhD;
+            vec3 lt;
+            vec2 q = labStand(i, p, lt);
+            col += gLabW[i] * labShown(i, billLook(gLabK[i], gLabV[i], q, t, audioHarmAdvance, R, sk), lt, p);
+            dsum += gLabW[i] * labDepth(gPhD, lt, gLabAm[i]);
             ws += gLabW[i];
         }
     }
@@ -142,6 +145,6 @@ void main()
     col = max(col / max(ws, 1e-3), 0.0);
     if (depthLook > 5.5)   // look 6: the subject anchor and frequency by depth (plan P3, 27.11.2026; variant 0)
         col = freqDepth(col, d, p, imgLod(p * 0.5 + 0.5, 6.0), 0);
-    finish(voiceRoles(col, screenP()));
+    finish(voiceRoles(col * gLabShade, screenP()));
 
 }

@@ -1,12 +1,13 @@
 //@doc
- * @brief PERCEPTION LAB: optical illusions as a vocabulary -- Kitaoka's rotating snakes, the Ouchi disc that floats, the
- * Cafe Wall whose straight joints slope, the Fraser spiral of plain circles, Leviant's Enigma with its shimmering rings,
- * the Hermann grid's grey ghosts, Zoellner's slanting parallels, and a stepped phase that makes a stripe pattern seem
- * to glide.  The photo supplies the brightness and colour stairs of the patterns, so each illusion is built from the
- * picture's own tones.  The second stage lays the pattern out (single, tiled with turned copies, folded into a
- * kaleidoscope, two scales laid together), the third chooses where the tones come from (the photo's blur, two of its
- * colours, its detail), the fourth moves the pattern (drifting, turning, breathing, counter-turning).  The walk changes one
- * stage at a time and cross-fades; a new section changes all four.
+ * @brief PERCEPTION LAB: optical illusions as a vocabulary -- Kitaoka's rotating snakes, the Ouchi disc that floats,
+ * the Cafe Wall whose straight joints slope, the Fraser spiral of plain circles, Leviant's Enigma with its shimmering
+ * rings, the Hermann grid's grey ghosts, Zoellner's slanting parallels, and a stepped phase that makes a stripe
+ * pattern seem to glide. The photo supplies the brightness and colour stairs of the patterns, so each illusion is
+ * built from the picture's own tones. The second stage lays the pattern out (single, tiled with turned copies, folded
+ * into a kaleidoscope, two scales laid together), the third chooses where the tones come from (the photo's blur, two
+ * of its colours, its detail), the fourth moves the pattern (drifting, turning, breathing, counter-turning). It plays
+ * in acts (labActs()): every act shows another class in every stage and stands in a room of its own -- a plane, a
+ * ground, balls, cloth, panels --, and a new section of the music brings another look.
  *
  * Audio Reactivity (structure, not only light):
  *   audioSwell      -> the illusion's strength (the contrast of the tone stairs)
@@ -16,7 +17,7 @@
  *
  *   voiceP          -> the voices' roles (voiceRoles(), plan 26.11.2026): kick, snare, hi-hat, melody, stereo,
  *                      build-up and bar phase each light a part of the picture of their own; 0 = as before
- * Knobs: seedP (the walk's seed), scaleP (the pattern's size), strengthP (the contrast of the tone stairs), hueP.
+ * Knobs: seedP (the acts' seed), scaleP (the pattern's size), strengthP (the contrast of the tone stairs), hueP.
 //@params seedP scaleP strengthP
 //@audio audioSwell audioHarmAdvance
 //@body
@@ -141,15 +142,15 @@ vec3 percLook(ivec4 k, ivec4 kv, vec2 p, float t, float sc, float st)
     else tone = percPat(k.x, kv.x, q, t);
     tone = 0.5 + (tone - 0.5) * st;
     vec2 uv = p * 0.8 + 0.5;
-    if (k.z == 1) return mix(imgLod(uv + vec2(lv(kv.z, 1.0, 0.1, 0.3), lv(kv.z, 2.0, 0.05, 0.15)), lv(kv.z, 3.0, 1.5, 3.5)), imgLod(uv - vec2(lv(kv.z, 1.0, 0.1, 0.3), lv(kv.z, 2.0, 0.05, 0.15)), lv(kv.z, 3.0, 1.5, 3.5)), tone) * (lv(kv.z, 4.0, 0.35, 0.75) + lv(kv.z, 5.0, 0.6, 1.2) * tone);
-    if (k.z == 2) return imgLod(uv, lv(kv.z, 6.0, 0.2, 0.6)) * (lv(kv.z, 7.0, 0.1, 0.3) + lv(kv.z, 8.0, 0.9, 1.7) * tone);
-    return imgLod(uv, lv(kv.z, 9.0, 2.0, 4.0)) * (lv(kv.z, 10.0, 0.05, 0.25) + lv(kv.z, 11.0, 1.0, 1.7) * tone);
+    if (k.z == 1) return mix(labImg(uv + vec2(lv(kv.z, 1.0, 0.1, 0.3), lv(kv.z, 2.0, 0.05, 0.15)), lv(kv.z, 3.0, 1.5, 3.5)), labImg(uv - vec2(lv(kv.z, 1.0, 0.1, 0.3), lv(kv.z, 2.0, 0.05, 0.15)), lv(kv.z, 3.0, 1.5, 3.5)), tone) * (lv(kv.z, 4.0, 0.35, 0.75) + lv(kv.z, 5.0, 0.6, 1.2) * tone);
+    if (k.z == 2) return labImg(uv, lv(kv.z, 6.0, 0.2, 0.6)) * (lv(kv.z, 7.0, 0.1, 0.3) + lv(kv.z, 8.0, 0.9, 1.7) * tone);
+    return labImg(uv, lv(kv.z, 9.0, 2.0, 4.0)) * (lv(kv.z, 10.0, 0.05, 0.25) + lv(kv.z, 11.0, 1.0, 1.7) * tone);
 }
 
 void main()
 {
     vec2 p = screenP();
-    labWalk(seedP * 83.0, ivec4(8, 4, 3, 4), 1.0);
+    labActs(seedP * 83.0, ivec4(8, 4, 3, 4), LabRoomsPlain, p);
     float sw = clamp(audioSwell, 0.0, 1.0);
     float sc = (3.0 + 5.0 * clamp(scaleP, 0.0, 1.0)) * (1.0 + 0.1 * sin(0.8 * audioHarmAdvance));
     float st = (0.7 + 0.5 * clamp(strengthP, 0.0, 1.0)) * (0.8 + 0.3 * sw);
@@ -158,9 +159,11 @@ void main()
     float ws = 0.0;
     for (int i = 0; i < 4; ++i) {
         if (gLabW[i] > 0.002) {
-            col += gLabW[i] * percLook(gLabK[i], gLabV[i], p, t, sc, st);
+            vec3 lt;
+            vec2 q = labStand(i, p, lt);
+            col += gLabW[i] * labShown(i, percLook(gLabK[i], gLabV[i], q, t, sc, st), lt, p);
             ws += gLabW[i];
         }
     }
-    finish(voiceRoles(max(col / max(ws, 1e-3), 0.0), screenP()));
+    finish(voiceRoles(max(col / max(ws, 1e-3), 0.0) * gLabShade, screenP()));
 }

@@ -12,7 +12,9 @@ tube, the thinning, the near carve) exactly as the lab marches.  Per world:
   miss   share of rays that hit nothing within 30 -- the haze
   bump   share of neighbour pairs on one surface whose normals differ by more than 37 degrees -- the carpet
   dark   the largest miss share of one camera position -- a stretch of the flight in nothing but haze (the worlds
-         rolled round the flight axis march to a standstill where the path comes near the axis)
+         rolled round the flight axis march to a standstill where the path comes near the axis), or a turn of the
+         folds that leaves the cells empty: every position has another turn (since 24.12.2026; with one turn for all,
+         worlds that were empty for half of the turn passed as full ones)
 
 poorness = max(miss, bump, dark - 0.25).  Against 48 rolls looked at by eye (17.10.2026: 19 poor, 16 good) the
 line 0.4 caught 16 of the poor ones and moved 4 good ones (0.5: 12 and 2) -- 57 % of the worlds lie above it.
@@ -92,7 +94,7 @@ void main()
     int ci = ip.x, si = ip.y / 22, bi = ip.y - si * 22;
     if (ci >= 22 || si >= 20) { fragColor = vec4(0.0, 0.0, 0.0, 1.0); return; }
     gXs = (float(si) + 0.5) / 20.0; gXc = (float(ci) + 0.5) / 22.0; gXb = (float(bi) + 0.5) / 22.0;
-    gT = 10.0; gRot = 0.3; gSpread = 0.4; gMw = 0.0;
+    gT = 10.0; gSpread = 0.4; gMw = 0.0;
     gWorldK = 2.0; gPathAmp = 1.0 / gWorldK; gThin = 0.25; gTube = 0.45;   // as the lab's main sets them
     int nRay = 0, nMiss = 0, nSmooth = 0, nBump = 0;
     float dark = 0.0;
@@ -100,6 +102,7 @@ void main()
         vec3 ro;
         mat3 cf = camFrame(37.0 + 41.3 * float(c), ro);
         gCam = ro;
+        gRot = 0.3 + 1.7 * float(c);   // every position another turn of the folds (one turn for all until 24.12.2026)
         gSide = (c % 2 == 1) ? 1.0 : 0.0;
         int cMiss = 0;
         for (int k = 0; k < 8; ++k) {

@@ -1,12 +1,13 @@
 //@doc
  * @brief SEPARATION LAB: the photo split into printing plates by a colour model -- red, green and blue; luma and two
  * chroma plates; luma and two opponent axes; or cyan, magenta, yellow and black -- and every plate sent through a
- * motion of its own (drifting apart, turning about different centres, zooming against each other, rippling, swirling in
- * opposite senses, shearing, breathing, orbiting), then screened (none, halftone dots at the old plate angles, line
- * screens, stochastic grain, square dots) and overprinted again on the photo (replacing it, multiplying, screening,
- * or only ghosting).  Where the plates agree, the picture is the photo; where they slip, fringes of its own colours
- * open along every edge, dots rosette and moiré.  The walk changes one stage at a time and cross-fades the looks; a new
- * section changes all four.
+ * motion of its own (drifting apart, turning about different centres, zooming against each other, rippling, swirling
+ * in opposite senses, shearing, breathing, orbiting), then screened (none, halftone dots at the old plate angles,
+ * line screens, stochastic grain, square dots) and overprinted again on the photo (replacing it, multiplying,
+ * screening, or only ghosting). Where the plates agree, the picture is the photo; where they slip, fringes of its own
+ * colours open along every edge, dots rosette and moiré. It plays in acts (labActs()): every act shows another class
+ * in every stage and stands in a room of its own -- a plane, cloth, panels, sheets; none that shrinks its fine lines
+ * --, and a new section of the music brings another look.
  *
  * Audio Reactivity (structure, not only light):
  *   audioSwell      -> the misregistration: the plates close up in the piano and slip in the forte
@@ -16,7 +17,7 @@
  *
  *   voiceP          -> the voices' roles (voiceRoles(), plan 26.11.2026): kick, snare, hi-hat, melody, stereo,
  *                      build-up and bar phase each light a part of the picture of their own; 0 = as before
- * Knobs: seedP (the walk's seed), slipP (how far the plates may slip), dotsP (the screen's coarseness), hueP.
+ * Knobs: seedP (the acts' seed), slipP (how far the plates may slip), dotsP (the screen's coarseness), hueP.
 //@params seedP slipP dotsP
 //@audio audioSwell audioSpread
 //@body
@@ -104,7 +105,13 @@ float sepScreen(float v, vec2 q, int mode, float ang, float cell, int vi)
     v = clamp(v, 0.0, 1.0);
     if (mode == 1) return smoothstep(sf, -sf, length(f) - lv(vi, 1.0, 0.55, 0.89) * sqrt(v));
     if (mode == 2) return smoothstep(sf * 0.85, -sf * 0.85, abs(f.y) - lv(vi, 3.0, 0.4, 0.6) * v);
-    if (mode == 3) return smoothstep(-0.1, 0.1, v - lv(vi, 6.0, 0.35, 0.65) * (hash21(floor(q * cell * lv(vi, 4.0, 0.4, 1.0))) + valueNoise2(q * cell * lv(vi, 5.0, 1.0, 2.8))));   // one threshold for every plate: the grain stays grey, not coloured
+    if (mode == 3) {                      // one threshold for every plate: the grain stays grey, not coloured
+        // The sum of two noises crowds about its middle; evened out over 0..1 a tone gets as much grain as it is
+        // bright.  Taken as it was, from 0 to 0.7 with some variants, it left a light part of the photo a bare sheet.
+        float h = 0.5 * (hash21(floor(q * cell * lv(vi, 4.0, 0.4, 1.0))) + valueNoise2(q * cell * lv(vi, 5.0, 1.0, 2.8)));
+        h = h < 0.5 ? 2.0 * h * h : 1.0 - 2.0 * (1.0 - h) * (1.0 - h);
+        return smoothstep(-0.1, 0.1, v - mix(0.04, 0.98, pow(h, lv(vi, 6.0, 0.8, 1.3))));
+    }
     return smoothstep(sf, -sf, max(abs(f.x), abs(f.y)) - lv(vi, 7.0, 0.35, 0.65) * sqrt(v));
 }
 
@@ -127,14 +134,14 @@ vec3 sepLook(ivec4 k, ivec4 kv, vec2 uv, float t, float amp, float cell)
     float ar = lv(kv.z, 9.0, 0.0, 0.04);
     for (int i = 0; i < 4; ++i) {
         vec2 q = sepMove(uv, k.y, i, t, amp, kv.y);
-        vec4 e = sepEnc(imgLod(q, 0.3), k.x, kv.x);
+        vec4 e = sepEnc(labImg(q, 0.3), k.x, kv.x);
         float v = i == 0 ? e.x : (i == 1 ? e.y : (i == 2 ? e.z : e.w));
         float ang = (i == 0 ? 0.26 : (i == 1 ? 1.31 : (i == 2 ? 0.0 : 0.785))) + ao + ar * t;
         v = sepScreen(v, q, k.z, ang, cell, kv.z);
         if (i == 0) pl.x = v; else if (i == 1) pl.y = v; else if (i == 2) pl.z = v; else pl.w = v;
     }
     vec3 col = sepDec(pl, k.x, kv.x);
-    vec3 base = imgLod(uv, 0.3);
+    vec3 base = labImg(uv, 0.3);
     if (k.w == 1) col = base * col * lv(kv.w, 1.0, 1.2, 2.2);
     else if (k.w == 2) col = 1.0 - (1.0 - base) * (1.0 - col * lv(kv.w, 2.0, 0.4, 1.6));
     else if (k.w == 3) col = mix(base, col, lv(kv.w, 3.0, 0.1, 1.0));
@@ -144,8 +151,7 @@ vec3 sepLook(ivec4 k, ivec4 kv, vec2 uv, float t, float amp, float cell)
 void main()
 {
     vec2 p = screenP();
-    vec2 uv = p * 0.8 + 0.5;
-    labWalk(seedP * 83.0, ivec4(4, 8, 5, 4), 1.0);
+    labActs(seedP * 83.0, ivec4(4, 8, 5, 4), LabRoomsNear, p);
     float sw = clamp(audioSwell, 0.0, 1.0);
     float amp = (0.35 + 0.9 * clamp(slipP, 0.0, 1.0)) * (0.15 + 0.85 * smoothstep(0.05, 0.85, sw));
     float t = sceneTime * 0.7 + 5.0 * audioPhase;
@@ -154,9 +160,11 @@ void main()
     float ws = 0.0;
     for (int i = 0; i < 4; ++i) {
         if (gLabW[i] > 0.002) {
-            col += gLabW[i] * sepLook(gLabK[i], gLabV[i], uv, t, amp, cell);
+            vec3 lt;
+            vec2 q = labStand(i, p, lt);
+            col += gLabW[i] * labShown(i, sepLook(gLabK[i], gLabV[i], q * 0.8 + 0.5, t, amp, cell), lt, p);
             ws += gLabW[i];
         }
     }
-    finish(voiceRoles(max(col / max(ws, 1e-3), 0.0), screenP()));
+    finish(voiceRoles(max(col / max(ws, 1e-3), 0.0) * gLabShade, screenP()));
 }

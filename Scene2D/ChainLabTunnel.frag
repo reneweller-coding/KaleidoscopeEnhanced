@@ -230,10 +230,12 @@ vec3 voiceRoles( vec3 col, vec2 p )
     float r = length( p );
     // kick: the bright form pulses (the highlights more than the shadows)
     col *= 1.0 + 0.12 * k * clamp( audioKick, 0.0, 1.0 ) * smoothstep( 0.15, 0.7, l );
-    // snare: a ring of the picture lights up in its own colours; the ring wanders slowly with the music's advance
+    // snare: a ring of the picture lights up in its own colours; the ring wanders slowly with the music's advance. Wide
+    // and soft since 24.12.2026 (0.035 of the height at 55 % until then): in calm music, where audioSnare follows the
+    // notes that begin and stands for seconds, the narrow one lay on the picture like a drawn circle.
     float rr = 0.27 + 0.05 * sin( 0.21 * sceneAdvance + 0.4 );
-    float ring = exp( -( r - rr ) * ( r - rr ) / ( 0.035 * 0.035 ) );
-    col *= 1.0 + 0.55 * k * clamp( audioSnare, 0.0, 1.0 ) * ring;
+    float ring = exp( -( r - rr ) * ( r - rr ) / ( 0.11 * 0.11 ) );
+    col *= 1.0 + 0.30 * k * clamp( audioSnare, 0.0, 1.0 ) * ring;
     // hi-hat: a fine glitter -- the picture glints at round, jittered points (cells of 1/90 of the height), so it
     // sparkles where it is light; every point with a weight of its own that changes slowly, the field drifting with
     // the music's advance

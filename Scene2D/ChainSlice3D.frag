@@ -579,10 +579,12 @@ vec3 voiceRoles( vec3 col, vec2 p )
     float r = length( p );
     // kick: the bright form pulses (the highlights more than the shadows)
     col *= 1.0 + 0.12 * k * clamp( audioKick, 0.0, 1.0 ) * smoothstep( 0.15, 0.7, l );
-    // snare: a ring of the picture lights up in its own colours; the ring wanders slowly with the music's advance
+    // snare: a ring of the picture lights up in its own colours; the ring wanders slowly with the music's advance. Wide
+    // and soft since 24.12.2026 (0.035 of the height at 55 % until then): in calm music, where audioSnare follows the
+    // notes that begin and stands for seconds, the narrow one lay on the picture like a drawn circle.
     float rr = 0.27 + 0.05 * sin( 0.21 * sceneAdvance + 0.4 );
-    float ring = exp( -( r - rr ) * ( r - rr ) / ( 0.035 * 0.035 ) );
-    col *= 1.0 + 0.55 * k * clamp( audioSnare, 0.0, 1.0 ) * ring;
+    float ring = exp( -( r - rr ) * ( r - rr ) / ( 0.11 * 0.11 ) );
+    col *= 1.0 + 0.30 * k * clamp( audioSnare, 0.0, 1.0 ) * ring;
     // hi-hat: a fine glitter -- the picture glints at round, jittered points (cells of 1/90 of the height), so it
     // sparkles where it is light; every point with a weight of its own that changes slowly, the field drifting with
     // the music's advance
@@ -7254,6 +7256,22 @@ uniform vec3 walkSpace, walkCore, walkBody; ///< walkSpace: The 3D lab's space a
 uniform vec3 walkPiece; ///< the app's walk of stage P, the photo in pieces on the bodies (pieceP; not in the preset
                         ///< editor)
 
+/**  The turn of a fold core: it swings about the middle of the arc in which the folds leave a body in the cell, at
+ * the pace it had when it went all the way round.
+ *
+ * @param mid   (in)
+ * @param amp   (in)
+ * @param rate  (in)
+ * @param v     (in)
+ *
+ * Until 24.12.2026 it did: five cores threw every body out of the cells for 40 to 70 per cent of a turn, and the lab
+ * showed nothing but haze for a minute and more (Tools/chain3d_world_probe.py had measured one angle only).
+ **/
+float coreTurn( float mid, float amp, float rate, float v )
+{
+    return mid + amp * sin( gRot * rate / amp + 6.2831853 * v );
+}
+
 // One world: a space, a fold core and a body, each a knob value on its energy scale.
 #ifndef SPEC_SP0
 /**  The 3D lab's world: structure, colour fold and body chosen by their knobs.
@@ -7364,7 +7382,7 @@ float fieldK( vec3 p, float xs, float xc, float xb, int world )
         for ( int i = 0; i < 3; ++i )
         {
             q = fTetra( q );
-            q = fRot( q, vec3( 1.0, 1.0, 0.0 ), gRot * 0.5 + 0.3 * vc );
+            q = fRot( q, vec3( 1.0, 1.0, 0.0 ), coreTurn( -0.2, 0.35, 0.5, vc ) );
             q = fScale( q, 1.7, vec3( 0.45 ) );
         }
         bs = 1.4;
@@ -7374,7 +7392,7 @@ float fieldK( vec3 p, float xs, float xc, float xb, int world )
         for ( int i = 0; i < 3; ++i )
         {
             q = fOcta( q );
-            q = fRot( q, vec3( 0.0, 1.0, 1.0 ), gRot * 0.5 + 0.4 * vc );
+            q = fRot( q, vec3( 0.0, 1.0, 1.0 ), coreTurn( -0.1, 0.5, 0.5, vc ) );
             q = fScale( q, 1.6, vec3( 0.6, 0.3, 0.2 ) );
         }
         bs = 1.4;
@@ -7428,7 +7446,7 @@ float fieldK( vec3 p, float xs, float xc, float xb, int world )
         for ( int i = 0; i < 3; ++i )
         {
             q = fPoly( q, 5.0 );
-            q = fRot( q, vec3( 1.0, 1.0, 1.0 ), gRot * 0.4 + 0.3 * vc );
+            q = fRot( q, vec3( 1.0, 1.0, 1.0 ), coreTurn( 0.45, 0.55, 0.4, vc ) );
             q = fScale( q, 1.9, vec3( 0.55, 0.3, 0.9 ) );
         }
         bs = 1.2;
@@ -7490,7 +7508,7 @@ float fieldK( vec3 p, float xs, float xc, float xb, int world )
         for ( int i = 0; i < 3; ++i )
         {
             q = fPoly( q, 5.0 );
-            q = fRot( q, vec3( 0.0, 0.0, 1.0 ), gRot * 0.3 + 0.2 * vc );
+            q = fRot( q, vec3( 0.0, 0.0, 1.0 ), coreTurn( 1.0, 0.9, 0.3, vc ) );
             q = fScale( q, 2.0, vec3( 0.0, 0.53, 0.85 ) );
         }
         bs = 1.2;
@@ -7500,7 +7518,7 @@ float fieldK( vec3 p, float xs, float xc, float xb, int world )
         for ( int i = 0; i < 3; ++i )
         {
             q = fOcta( q );
-            q = fRot( q, vec3( 1.0, 1.0, 1.0 ), gRot * 0.3 + 0.2 * vc );
+            q = fRot( q, vec3( 1.0, 1.0, 1.0 ), coreTurn( -0.2, 0.45, 0.3, vc ) );
             q = fScale( q, 2.0, vec3( 1.0, 0.0, 0.0 ) );
         }
         bs = 1.8;
@@ -7584,7 +7602,7 @@ float fieldK( vec3 p, float xs, float xc, float xb, int world )
         for ( int i = 0; i < 3; ++i )
         {
             q = fOcta( q );
-            q = fRot( q, vec3( 0.2, 1.0, 0.5 ), gRot * 0.4 + 0.35 * float( i + 1 ) + vc );
+            q = fRot( q, vec3( 0.2, 1.0, 0.5 ), coreTurn( -0.55, 1.0, 0.4, vc ) + 0.35 * float( i + 1 ) );
             q = fScale( q, 1.6, vec3( 0.45, 0.22, 0.08 ) );
         }
         bs = 2.6; /* spot check: the bodies had been pushed out of the cells */
@@ -7786,7 +7804,7 @@ float fieldK0( vec3 p, float xs, float xc, float xb, int world )
         for ( int i = 0; i < 3; ++i )
         {
             q = fTetra( q );
-            q = fRot( q, vec3( 1.0, 1.0, 0.0 ), gRot * 0.5 + 0.3 * vc );
+            q = fRot( q, vec3( 1.0, 1.0, 0.0 ), coreTurn( -0.2, 0.35, 0.5, vc ) );
             q = fScale( q, 1.7, vec3( 0.45 ) );
         }
         bs = 1.4;
@@ -7796,7 +7814,7 @@ float fieldK0( vec3 p, float xs, float xc, float xb, int world )
         for ( int i = 0; i < 3; ++i )
         {
             q = fOcta( q );
-            q = fRot( q, vec3( 0.0, 1.0, 1.0 ), gRot * 0.5 + 0.4 * vc );
+            q = fRot( q, vec3( 0.0, 1.0, 1.0 ), coreTurn( -0.1, 0.5, 0.5, vc ) );
             q = fScale( q, 1.6, vec3( 0.6, 0.3, 0.2 ) );
         }
         bs = 1.4;
@@ -7850,7 +7868,7 @@ float fieldK0( vec3 p, float xs, float xc, float xb, int world )
         for ( int i = 0; i < 3; ++i )
         {
             q = fPoly( q, 5.0 );
-            q = fRot( q, vec3( 1.0, 1.0, 1.0 ), gRot * 0.4 + 0.3 * vc );
+            q = fRot( q, vec3( 1.0, 1.0, 1.0 ), coreTurn( 0.45, 0.55, 0.4, vc ) );
             q = fScale( q, 1.9, vec3( 0.55, 0.3, 0.9 ) );
         }
         bs = 1.2;
@@ -7912,7 +7930,7 @@ float fieldK0( vec3 p, float xs, float xc, float xb, int world )
         for ( int i = 0; i < 3; ++i )
         {
             q = fPoly( q, 5.0 );
-            q = fRot( q, vec3( 0.0, 0.0, 1.0 ), gRot * 0.3 + 0.2 * vc );
+            q = fRot( q, vec3( 0.0, 0.0, 1.0 ), coreTurn( 1.0, 0.9, 0.3, vc ) );
             q = fScale( q, 2.0, vec3( 0.0, 0.53, 0.85 ) );
         }
         bs = 1.2;
@@ -7922,7 +7940,7 @@ float fieldK0( vec3 p, float xs, float xc, float xb, int world )
         for ( int i = 0; i < 3; ++i )
         {
             q = fOcta( q );
-            q = fRot( q, vec3( 1.0, 1.0, 1.0 ), gRot * 0.3 + 0.2 * vc );
+            q = fRot( q, vec3( 1.0, 1.0, 1.0 ), coreTurn( -0.2, 0.45, 0.3, vc ) );
             q = fScale( q, 2.0, vec3( 1.0, 0.0, 0.0 ) );
         }
         bs = 1.8;
@@ -8006,7 +8024,7 @@ float fieldK0( vec3 p, float xs, float xc, float xb, int world )
         for ( int i = 0; i < 3; ++i )
         {
             q = fOcta( q );
-            q = fRot( q, vec3( 0.2, 1.0, 0.5 ), gRot * 0.4 + 0.35 * float( i + 1 ) + vc );
+            q = fRot( q, vec3( 0.2, 1.0, 0.5 ), coreTurn( -0.55, 1.0, 0.4, vc ) + 0.35 * float( i + 1 ) );
             q = fScale( q, 1.6, vec3( 0.45, 0.22, 0.08 ) );
         }
         bs = 2.6; /* spot check: the bodies had been pushed out of the cells */
@@ -8212,7 +8230,7 @@ float fieldK1( vec3 p, float xs, float xc, float xb, int world )
         for ( int i = 0; i < 3; ++i )
         {
             q = fTetra( q );
-            q = fRot( q, vec3( 1.0, 1.0, 0.0 ), gRot * 0.5 + 0.3 * vc );
+            q = fRot( q, vec3( 1.0, 1.0, 0.0 ), coreTurn( -0.2, 0.35, 0.5, vc ) );
             q = fScale( q, 1.7, vec3( 0.45 ) );
         }
         bs = 1.4;
@@ -8222,7 +8240,7 @@ float fieldK1( vec3 p, float xs, float xc, float xb, int world )
         for ( int i = 0; i < 3; ++i )
         {
             q = fOcta( q );
-            q = fRot( q, vec3( 0.0, 1.0, 1.0 ), gRot * 0.5 + 0.4 * vc );
+            q = fRot( q, vec3( 0.0, 1.0, 1.0 ), coreTurn( -0.1, 0.5, 0.5, vc ) );
             q = fScale( q, 1.6, vec3( 0.6, 0.3, 0.2 ) );
         }
         bs = 1.4;
@@ -8276,7 +8294,7 @@ float fieldK1( vec3 p, float xs, float xc, float xb, int world )
         for ( int i = 0; i < 3; ++i )
         {
             q = fPoly( q, 5.0 );
-            q = fRot( q, vec3( 1.0, 1.0, 1.0 ), gRot * 0.4 + 0.3 * vc );
+            q = fRot( q, vec3( 1.0, 1.0, 1.0 ), coreTurn( 0.45, 0.55, 0.4, vc ) );
             q = fScale( q, 1.9, vec3( 0.55, 0.3, 0.9 ) );
         }
         bs = 1.2;
@@ -8338,7 +8356,7 @@ float fieldK1( vec3 p, float xs, float xc, float xb, int world )
         for ( int i = 0; i < 3; ++i )
         {
             q = fPoly( q, 5.0 );
-            q = fRot( q, vec3( 0.0, 0.0, 1.0 ), gRot * 0.3 + 0.2 * vc );
+            q = fRot( q, vec3( 0.0, 0.0, 1.0 ), coreTurn( 1.0, 0.9, 0.3, vc ) );
             q = fScale( q, 2.0, vec3( 0.0, 0.53, 0.85 ) );
         }
         bs = 1.2;
@@ -8348,7 +8366,7 @@ float fieldK1( vec3 p, float xs, float xc, float xb, int world )
         for ( int i = 0; i < 3; ++i )
         {
             q = fOcta( q );
-            q = fRot( q, vec3( 1.0, 1.0, 1.0 ), gRot * 0.3 + 0.2 * vc );
+            q = fRot( q, vec3( 1.0, 1.0, 1.0 ), coreTurn( -0.2, 0.45, 0.3, vc ) );
             q = fScale( q, 2.0, vec3( 1.0, 0.0, 0.0 ) );
         }
         bs = 1.8;
@@ -8432,7 +8450,7 @@ float fieldK1( vec3 p, float xs, float xc, float xb, int world )
         for ( int i = 0; i < 3; ++i )
         {
             q = fOcta( q );
-            q = fRot( q, vec3( 0.2, 1.0, 0.5 ), gRot * 0.4 + 0.35 * float( i + 1 ) + vc );
+            q = fRot( q, vec3( 0.2, 1.0, 0.5 ), coreTurn( -0.55, 1.0, 0.4, vc ) + 0.35 * float( i + 1 ) );
             q = fScale( q, 1.6, vec3( 0.45, 0.22, 0.08 ) );
         }
         bs = 2.6; /* spot check: the bodies had been pushed out of the cells */

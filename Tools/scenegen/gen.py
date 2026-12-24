@@ -493,10 +493,11 @@ vec3 famExpose(vec3 col, float gain, float gam, float haze, float h)
 """
 
 # The labs of 23.10.2026 (docs/proposals-2026-10-23-flaechig-400.md, family A): a lab has a vocabulary of up to four
-# slots, each with some classes; its walk steps one slot at a time to another class, cross-fading the two looks, and
-# re-rolls all slots after a new section of the music.  Appended for sources that call labWalk(.
+# slots, each with some classes.  It plays in acts (labact_lib.glsl): every act shows another class in every slot and
+# stands in another room.  Until 23.12.2026 labWalk() stepped one slot at a time through a cross-fade, and two looks
+# lay over each other for 80 % of the time.  Appended, with labact_lib.glsl behind it, to sources that call labActs(.
 LAB_LIB = r"""
-// ---- the lab's walk ----
+// ---- the lab's vocabulary ----
 /** Test pin of slot 0: 1 + the class to hold it on (0: the walk decides). */
 uniform float labPinA;
 /** Test pin of slot 1. */
@@ -508,13 +509,11 @@ uniform float labPinD;
 /** Test pin of the variants: 1 + the variant 0..99 for every slot, or 1000 * (1 + the slot) + 1 + the variant for that
  * slot alone (the others at variant 0); 0: the walk decides. */
 uniform float labPinV;
-/** The share of an epoch a class change takes to cross-fade. */
-const float LAB_FADE = 0.2;
-/** The classes of the four slots, for each of the (up to four) looks the walk blends. */
+/** The classes of the four slots, for each of the (up to four) looks in the picture. */
 ivec4 gLabK[4];
 /** The weights of those looks. */
 float gLabW[4];
-/** The variants (0..99) of the four slots' classes, for each of the looks the walk blends: a class is a family of
+/** The variants (0..99) of the four slots' classes, for each of those looks: a class is a family of
  * looks, the variant sets its constants (lv(), lk()); variant 0 is the lab's original look. */
 ivec4 gLabV[4];
 
@@ -560,89 +559,6 @@ int labVar(int s, float e, float seed)
 {
     return int(min(floor(hash21(vec2(e * 2.9 + seed * 1.3 + 11.0, float(s) * 7.7 + 3.1)) * 100.0), 99.0));
 }
-
-/**  A class of a slot in an epoch: a hash of the slot, the epoch and the walk's seed.
- *
- * @param s     The slot, 0..3. (in)
- * @param e     The epoch (a whole number). (in)
- * @param seed  The walk's seed. (in)
- * @param n     The number of classes in the slot. (in)
- *
- * @return
- *   The class, 0..n-1.
- **/
-int labCls(int s, float e, float seed, int n)
-{
-    return int(min(floor(hash21(vec2(e * 1.7 + seed, float(s) * 9.13 + 2.1)) * float(n)), float(n - 1)));
-}
-
-/**  The lab's walk through its vocabulary, into gLabK (class of every slot) and gLabW (weight of each look).  The
- * slots change one after another (each takes a fifth of an epoch to cross-fade, the others stand), so a look differs
- * from the one it fades into by one class; a new section of the music re-rolls every slot (the old look fades out
- * over eight seconds).  The clock is the music's own advance with a floor of an epoch a minute.  The labPin knobs
- * hold a slot on a class (1 + class), for tests.
- *
- * @param seed    The walk's seed, rolled once per activation. (in)
- * @param n       The number of classes of each slot (0: the slot is not used). (in)
- * @param period  The epoch's length in units of the clock (1: about twenty seconds). (in)
- **/
-void labWalk(float seed, ivec4 n, float period)
-{
-    int nS = max(int(n.x > 0) + int(n.y > 0) + int(n.z > 0) + int(n.w > 0), 1);
-    float clk = (0.9 * sceneAdvance + sceneTime / 75.0) / period + fract(seed * 0.37) * 0.8;
-    float m = smoothstep(0.0, 8.0, audioSectionAge);
-    if (audioSectionPrev == audioSectionId) m = 1.0;
-    for (int j = 0; j < 2; ++j) {
-        float sd = seed + 0.713 * (j == 0 ? audioSectionPrev : audioSectionId);
-        ivec4 base = ivec4(0), alt = ivec4(0), vbase = ivec4(0), valt = ivec4(0);
-        int fs = 0;
-        float ff = 0.0;
-        for (int s = 0; s < 4; ++s) {
-            if (n[s] <= 0) continue;
-            float w = clk + float(s) / float(nS);
-            float e = floor(w);
-            // The next epoch's number through an integer: handed over as `e + 1.0`, the compiler folds the sum into
-            // the hash's own arithmetic (e * 1.7 + seed), and the class and the variant a slot fades TO were not the
-            // ones it HAS an epoch later -- measured on the GPU, the variant differed in 23 % of the handovers and
-            // the class in 2 %: the look jumped in the frame its cross-fade ended (LayerCutLab, 02.12.2026).
-            float e1 = float(int(e) + 1);
-            base[s] = labCls(s, e, sd, n[s]);
-            alt[s] = labCls(s, e1, sd, n[s]);
-            vbase[s] = labVar(s, e, sd);
-            valt[s] = labVar(s, e1, sd);
-            float f = smoothstep(1.0 - LAB_FADE, 1.0, w - e);
-            if (f > 0.0) { fs = s; ff = f; }
-        }
-        float wj = j == 0 ? 1.0 - m : m;
-        ivec4 b2 = base, vb2 = vbase;
-        b2[fs] = alt[fs];
-        vb2[fs] = valt[fs];
-        gLabK[2 * j] = base;
-        gLabV[2 * j] = vbase;
-        gLabW[2 * j] = wj * (1.0 - ff);
-        gLabK[2 * j + 1] = b2;
-        gLabV[2 * j + 1] = vb2;
-        gLabW[2 * j + 1] = wj * ff;
-    }
-    if (labPinA + labPinB + labPinC + labPinD > 0.5) {
-        for (int i = 0; i < 4; ++i) {
-            if (labPinA > 0.5) gLabK[i].x = min(int(labPinA + 0.5) - 1, n.x - 1);
-            if (labPinB > 0.5) gLabK[i].y = min(int(labPinB + 0.5) - 1, n.y - 1);
-            if (labPinC > 0.5) gLabK[i].z = min(int(labPinC + 0.5) - 1, n.z - 1);
-            if (labPinD > 0.5) gLabK[i].w = min(int(labPinD + 0.5) - 1, n.w - 1);
-            gLabW[i] = i == 0 ? 1.0 : 0.0;
-        }
-    }
-    if (labPinV > 0.5) {
-        int pv = int(labPinV + 0.5);
-        int ps = pv / 1000 - 1;
-        int vp = clamp(pv - 1000 * (pv / 1000) - 1, 0, 99);
-        for (int i = 0; i < 4; ++i) {
-            if (ps < 0) gLabV[i] = ivec4(vp);
-            else { gLabV[i] = ivec4(0); gLabV[i][ps] = vp; }
-        }
-    }
-}
 """
 
 # The voices of the music, each with a fixed role (plan 26.11.2026, I2): the same in every scene that calls
@@ -677,10 +593,12 @@ vec3 voiceRoles(vec3 col, vec2 p)
     float r = length(p);
     // kick: the bright form pulses (the highlights more than the shadows)
     col *= 1.0 + 0.12 * k * clamp(audioKick, 0.0, 1.0) * smoothstep(0.15, 0.7, l);
-    // snare: a ring of the picture lights up in its own colours; the ring wanders slowly with the music's advance
+    // snare: a ring of the picture lights up in its own colours; the ring wanders slowly with the music's advance.  Wide
+    // and soft since 24.12.2026 (0.035 of the height at 55 % until then): in calm music, where audioSnare follows the
+    // notes that begin and stands for seconds, the narrow one lay on the picture like a drawn circle.
     float rr = 0.27 + 0.05 * sin(0.21 * sceneAdvance + 0.4);
-    float ring = exp(-(r - rr) * (r - rr) / (0.035 * 0.035));
-    col *= 1.0 + 0.55 * k * clamp(audioSnare, 0.0, 1.0) * ring;
+    float ring = exp(-(r - rr) * (r - rr) / (0.11 * 0.11));
+    col *= 1.0 + 0.30 * k * clamp(audioSnare, 0.0, 1.0) * ring;
     // hi-hat: a fine glitter -- the picture glints at round, jittered points (cells of 1/90 of the height), so it
     // sparkles where it is light; every point with a weight of its own that changes slowly, the field drifting with
     // the music's advance
@@ -4014,11 +3932,8 @@ def assemble(name):
         out.append(FREQ_LIB)
     if re.search(r"\bfamHue\s*\(", src):
         out.append(FAMILY_LIB)
-    if re.search(r"\blabWalk\s*\(", src):
-        out.append(LAB_LIB)
-    if re.search(r"\blabActs\s*\(", src):                  # a lab in acts: the slots' constants, then its own walk
-        cut = LAB_LIB.index("/**  The lab's walk through its vocabulary")
-        out.append(LAB_LIB[:cut] + io.open(os.path.join(SP, "labact_lib.glsl"), encoding="utf-8").read())
+    if re.search(r"\blabActs\s*\(", src):                  # a lab in acts: the slots' constants, then the acts and rooms
+        out.append(LAB_LIB + "\n" + io.open(os.path.join(SP, "labact_lib.glsl"), encoding="utf-8").read())
     if re.search(r"\bvoiceRoles\s*\(", src):
         out.append(VOICE_LIB)
     if re.search(r"\bfracTrap\s*\(", src):
