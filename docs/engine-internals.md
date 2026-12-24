@@ -17186,7 +17186,7 @@ comparison runs have none.  `KALEIDO_MUSIC_LOG=1` prints with every sample what 
 - *A lab that shows one even tone.*  A mirror chain can shrink its photo to the mean colour (ChainLab2D stood plain green for
   seven seconds).  `RenderPipeline::updateEmptyLab()` looks at the guard's sample, 15 x 8 texels every sixth frame:
   `PictureGuard::structure()` is the mean step of the colour channels' logarithms from texel to texel, and below 0.045 for
-  four seconds the lab goes on (`EffectShader::leaveWorld()`): a lab in acts to its next act, the 3D labs drop the fold core
+  four seconds (two since (115)) the lab goes on (`EffectShader::leaveWorld()`): a lab in acts to its next act, the 3D labs drop the fold core
   and then the special space.  It says so in the log (`EMPTY ...`), and `there=` in the MUSICLIGHT line is the value.  Not on the
   review bench, not in frozen runs, not during a fade.
 
@@ -17216,3 +17216,64 @@ It keeps the scene's light now (`sceneLight()`: 24 places of the picture, folded
 the worst step 0.093 -> 0.037, twenty back-and-forth frames -> five.
 On film (75 s of ChainLab2D under it, old and new, the same seeds) the look is the same and the light swings less (standard
 deviation 0.080 -> 0.060); no flash fell into those seconds in either, so the numbers above are computed, not filmed.
+
+## 24.12.2026 (115): the labs try their next world out of sight -- and how many maps a chain needs
+
+**The fault.**  The net of (114) only acts once the picture has been empty for seconds, and then the next world still had to
+come in behind a mask of seven: ChainLab2D stood plain green for about as long as before.  The chain was "epitrochoid
+unrolling, Ammann-Beenker mirror, Faraday standing waves"; the table of poor chains (`chain2d_classes.tsv`) had passed it.  A
+table can only know how strongly a class shrinks or magnifies; whether anything is left to see depends on the photo and on
+the moment.
+
+**The remedy.**  `EffectShader::stepTrial()` rolls the next world while the current one plays and draws it tiny (240 x 136)
+with the photos on screen, by the same passes and the same last shader as the real one, on a second set of textures
+(`swapTargets()`):
+
+- *The next world* at six moments, 0 to 60 seconds ahead, each with both photos; one look a frame, read back as a 15 x 8 mip
+  four frames after the last one, so nothing waits for the graphics card.  `WorldJudge` (PictureGuard.h) takes it when its
+  least structure is 0.1 or more with both photos, from the fourth roll on with one of them, and after twelve rolls takes the
+  best.  A world that was taken is looked at again every ten seconds until it is shown, and rolled anew when the music's
+  energy has moved by a quarter.  A re-roll keeps the kind of world.
+- *The world on screen* every 2.5 seconds, eleven seconds ahead, with every stage already at the class it is walking to.  Two
+  looks in a row under 0.055 and the next world comes, while there is still something to see.
+- *A world that returns with its section* is looked at while its mask is still shut, and exchanged there if the photo of today
+  does not show it.
+- *The first world of a visit* is tried on the lab's first frame, all looks at once, four rolls at most and only while the
+  passes are built already.  At the very first lab after the start they are not: that world is taken as rolled, and the
+  looks ahead see to it.
+
+The net stays: after two seconds instead of four, and its change takes 2.8 seconds, for there is nothing to fade gently.
+In an export the passes are built on use, so what is shown does not depend on when a build is done.  Without the trials:
+`KALEIDO_NO_TRIAL` (also `KALEIDO_NO_CHAIN_FILTER`, and the class sweep).  `KALEIDO_TRIAL_LOG=1` prints every look.  The 3D
+labs and the older labs have the net only.
+
+**Does the tiny picture tell the truth?**  The looks at the world on screen against the picture eleven seconds later (two
+recordings of seven minutes): correlation 0.93 and 0.69, typical error 13 and 12 %.
+
+**Without and with**, ChainLab2D alone, mirror chains only (the kind that fails most), on the hardest photo of a sample of
+six, two recordings of seven minutes each:
+
+| | without | with |
+|---|---|---|
+| empty (structure below 0.045) | 2.9 and 2.8 % of the time | 0.2 and 0.3 % |
+| longest empty stretch | 3.6 and 3.2 s | 0.4 and 1.0 s |
+| the net had to act | 3 and 3 times | never |
+
+With all nine kinds the same photo and another hard one had no empty picture in seven minutes either way: it is a rare fault.
+
+**How many maps does a chain need?**  600 random chains on six photos, each drawn with its first one, two, three and all four
+maps (random classes of A to D in random order), judged by two networks for likeness (CLIP ViT-B/32 and DINOv3 ViT-L/16; only
+chains that show something, the same ones for every length; the range of 200 resamplings in brackets):
+
+| | 1 map | 2 maps | 3 maps | 4 maps |
+|---|---|---|---|---|
+| empty | 1.2 % | 1.7 % | 3.3 % | 5.0 % |
+| really different pictures of 53 (Vendi score), CLIP | 15.1 | 20.4 | 21.7 | 21.3 |
+| the same, DINOv3 | 14.2 | 22.1 | 22.8 | 22.1 |
+| distance to the most similar other picture, CLIP | 0.28 | 0.38 | 0.42 | 0.42 |
+| the same, DINOv3 | 0.24 | 0.38 | 0.41 | 0.42 |
+
+The step from one map to two is the big one.  A third adds a little (3 to 6 % more different pictures, the nearest twin 9 %
+further away).  A fourth adds nothing (-2 % [-5, +1] and -3 % [-5, 0]) and half as many empty pictures again.  The worlds of
+the acts have three at most (`buildWorld()`), and that stays so.  Three alone would not have helped: the green world had
+three.  Nearly all empty pictures fell on two of the six photos, which is why the trial uses the photo itself.

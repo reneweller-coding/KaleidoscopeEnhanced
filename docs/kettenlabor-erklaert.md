@@ -498,7 +498,9 @@ Spiegelbild. Drei Dinge sind dazugekommen:
 * **Welten und Akte:** Eine Welt hat eine von neun Arten: Spiegelkette,
   Abbildung, Fluss, Schnitt, Raum, Nest, Mosaik, Tunnel, Motiv. Keine Art kommt
   wieder, bevor die anderen acht dran waren. Ein Akt dauert 30 bis 55 Sekunden.
-  Die Kette ist mal eine, mal vier Abbildungen lang. Gewechselt wird an Musikabschnitten, auf Drops oder an Phrasengrenzen;
+  Die Kette ist höchstens drei Abbildungen lang: Eine vierte bringt messbar keine
+  Abwechslung mehr, aber mehr leere Bilder (`docs/engine-internals.md`, Abschnitt 115).
+  Gewechselt wird an Musikabschnitten, auf Drops oder an Phrasengrenzen;
   kehrt ein Abschnitt wieder, kehrt seine Welt zurück.
 * **Zwei Welten in einem Bild:** Die neue Welt kommt durch eine von zehn Masken.
   Bei knapp der Hälfte dieser Wechsel bleibt die Maske auf halbem Weg stehen, und
@@ -542,6 +544,15 @@ Theta-Welle, Newton- und Julia-Abbildung. `Tools/chain2d_probe.py` misst das an
 16384 Zufallsketten und schreibt je Klasse einen Beitrag nach
 `Engine/chain2d_classes.tsv`; die App lenkt vorhergesagt schwache Ketten beim
 Würfeln und Wandern um (`KALEIDO_NO_CHAIN_FILTER` schaltet das ab).
+
+**Unsichtbare Vorprüfung (seit 24.12.):** Die Tabelle kennt weder das Foto noch den
+Augenblick, und manche Kette machte aus einem gleichmäßigen Foto doch eine einzige
+Farbfläche. Darum würfelt das 2D-Labor die nächste Welt schon, während die jetzige
+läuft, und zeichnet sie unsichtbar in 240 × 136 Bildpunkten mit den echten Fotos, für
+sechs Zeitpunkte der nächsten Minute. Ist darin zu wenig zu sehen, würfelt es neu
+(höchstens zwölfmal, dann nimmt es die beste). Auch die gerade gezeigte Welt schaut es
+sich so elf Sekunden im Voraus an: Droht sie leer zu werden, kommt die nächste
+rechtzeitig. `KALEIDO_NO_TRIAL` schaltet das ab, `KALEIDO_TRIAL_LOG=1` schreibt es mit.
 
 ### ChainLabTunnel – das Tunnel-Labor
 Seit 23.12.2026 läuft es in den Genre-Presets nicht mehr als eigenes Labor: Der Tunnel

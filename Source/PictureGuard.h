@@ -304,3 +304,75 @@ private:
     float              m_peak = 0.f;           ///< peak()
     float              m_step = 0.f;           ///< step()
 };
+
+/** @class WorldJudge
+ *
+ *  @brief
+ *  Decides about a lab's next world, which was drawn out of sight, tiny and with the photos on screen
+ *  (EffectShader::stepTrial()): taken, or rolled again.
+ *
+ *  A world gets two numbers, one per photo: the least structure (PictureGuard::structure()) over the moments it was
+ *  looked at.  Both photos should show it, so that it may stand beside a world with the other one; after a few rolls
+ *  one photo is enough, and after MaxTries the best roll is taken -- a photo that is one even tone shows little in any
+ *  world, and the lab has to go on.
+ **/
+class WorldJudge
+{
+public:
+    static constexpr float Shows = 0.1f;  ///< Structure from which a world shows something.
+    static constexpr int   BothTries = 3; ///< Rolls for which both photos have to show the world.
+    static constexpr int   MaxTries = 12; ///< Rolls after which the best one is taken.
+    /** What becomes of the world. */
+    enum class VerdictE
+    {
+        AGAIN, ///< Roll again.
+        TAKE,  ///< The world is good.
+        BEST   ///< No more rolls: the best world seen (isBest() said which) is taken.
+    };
+    /** A new search begins. */
+    void restart()
+    {
+        m_tries = 0;
+        m_best = -1.f;
+        m_isBest = false;
+    }
+    /**  Judges one roll.
+     *
+     * @param first   Least structure with the first photo. (in)
+     * @param second  Least structure with the second photo. (in)
+     *
+     * @return
+     *   What to do; after TAKE and BEST the search is over.
+     **/
+    VerdictE judge( float first, float second )
+    {
+        const bool  a = first >= Shows, b = second >= Shows;
+        const float score = std::fmax( first, second ) + 0.5f * std::fmin( first, second );
+        ++m_tries;
+        m_isBest = score > m_best;
+        m_best = std::fmax( m_best, score );
+        if ( ( a && b ) || ( m_tries > BothTries && ( a || b ) ) )
+        {
+            m_isBest = true; // whatever an earlier roll scored: that one was not good
+            return VerdictE::TAKE;
+        }
+        return m_tries >= MaxTries ? VerdictE::BEST : VerdictE::AGAIN;
+    }
+    /**  Whether the roll judged last is the best of the search so far, or good.
+     *
+     * @return
+     *   True: the caller keeps it.
+     **/
+    bool isBest() const { return m_isBest; }
+    /**  The rolls judged in this search.
+     *
+     * @return
+     *   0 .. MaxTries.
+     **/
+    int tries() const { return m_tries; }
+
+private:
+    int   m_tries = 0;      ///< tries()
+    float m_best = -1.f;    ///< Score of the best roll.
+    bool  m_isBest = false; ///< isBest()
+};

@@ -2909,6 +2909,28 @@ void guardChecks()
                std::to_string( haze ) + ", " + std::to_string( dark ) + "; " + std::to_string( dim ) + ", "
                    + std::to_string( hues ) );
     }
+    // The next world of a lab, tried out of sight (EffectShader::stepTrial(), 24.12.2026): both photos should show it,
+    // after three rolls one of them is enough, and on a photo that shows nothing in any world the best of twelve is
+    // taken.
+    {
+        using V = WorldJudge::VerdictE;
+        WorldJudge both, one, none;
+        const bool at_once = both.judge( 0.3f, 0.2f ) == V::TAKE && both.isBest() && both.tries() == 1;
+        const bool waits = one.judge( 0.3f, 0.01f ) == V::AGAIN && one.judge( 0.02f, 0.4f ) == V::AGAIN
+                           && one.judge( 0.01f, 0.01f ) == V::AGAIN && !one.isBest()
+                           && one.judge( 0.2f, 0.01f ) == V::TAKE && one.isBest();
+        int        best = 0, rolls = 0;
+        V          v = V::AGAIN;
+        for ( ; v == V::AGAIN && rolls < 20; ++rolls )
+        {
+            v = none.judge( rolls == 2 ? 0.05f : 0.01f, 0.01f );
+            best = none.isBest() ? rolls : best;
+        }
+        none.restart();
+        check( at_once && waits && v == V::BEST && rolls == WorldJudge::MaxTries && best == 2 && none.tries() == 0,
+               "a lab's next world: taken when both photos show it, later when one does, else the best of twelve",
+               std::to_string( rolls ) + " rolls, the best was number " + std::to_string( best + 1 ) );
+    }
     // The continuity watch (ContinuityWatch.h, 03.12.2026): the bench's rules on made-up pictures of 30 x 17 texels,
     // thirty a second.  A pattern that drifts evenly is nothing; a leap of it is one jump, three frames of one colour
     // are three flat frames, one frame half as bright again is one flicker frame; nothing is judged across a gap.

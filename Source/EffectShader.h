@@ -27,6 +27,7 @@
 #include "AudioFeatures.h"
 #include "ExprEval.h"
 #include "Modulation.h"
+#include "PictureGuard.h"
 
 /** @class EffectShader
  *
@@ -560,10 +561,13 @@ public:
      * acts goes on to its next act, the 3D lab turns its fold core to none, and its space to the plain lattice if that
      * was not it.
      *
+     * @param soon  The world will show nothing in a few seconds (stepTrial()), it still does: the change takes its
+     * usual time.  Otherwise it is a short one, for there is nothing to see. (in)
+     *
      * @return
      *   Whether the lab could do something: false for a scene that is no chain lab, or while a change is on its way.
      **/
-    bool leaveWorld();
+    bool leaveWorld( bool soon = false );
     /**  The fragment shader filename this effect compiles from, or "?" if none is set.
      *
      * @return
@@ -1412,6 +1416,7 @@ protected:
         float glideWait = 12.f;           ///< Seconds until the pieces glide on to their next view.
         float age = 0.f;                  ///< Seconds of music time the current world has been on.
         bool  empty = false;              ///< The current world shows nothing: the next one comes now (leaveWorld()).
+        bool  hurry = false;              ///< ... and comes quickly: the picture is empty already.
         int   phase = 0;                  ///< 0 one world, 1 the mask opens, 2 two worlds stand, 3 it opens fully.
         float mask = 1.f;                 ///< How far the current world covers the old one, 0..1.
         float maskFrom = 0.f;             ///< Mask at the start of its move (phase 1 and 3).
@@ -1438,6 +1443,83 @@ protected:
         std::map<int, ChainWorld> sectionWorld; ///< World per section id: a returning section brings its world back.
         /** @} */
     } m_walk; ///< The walk of this activation (chain labs only).
+
+    /** The textures one run of the chain works in (runChainPasses()): the lab's own are members of the shader, the
+     * worlds tried out of sight have a second set (swapTargets()).
+     **/
+    struct ChainTargets
+    {
+        GLuint cpTex[8] = {};        ///< m_cpTex
+        GLuint cpFbo[8] = {};        ///< m_cpFbo
+        GLuint piTex[3] = {};        ///< m_piTex
+        GLuint piFbo[3] = {};        ///< m_piFbo
+        GLuint pvTex[2] = {};        ///< m_pvTex
+        GLuint pvFbo[2] = {};        ///< m_pvFbo
+        GLuint tbTex = 0;            ///< m_tbTex
+        GLuint tbFbo = 0;            ///< m_tbFbo
+        int    cpW = 0;              ///< m_cpW
+        int    cpH = 0;              ///< m_cpH
+        int    pvW = 0;              ///< m_pvW
+        int    pvH = 0;              ///< m_pvH
+        int    last[2] = { -1, -1 }; ///< m_cpLast
+        int    act = 0;              ///< m_cpAct
+        double lastAt = 0.0;         ///< m_cpLastAt
+    };
+    /** The worlds a lab tries out of sight (24.12.2026, stepTrial()).
+     *
+     * A chain can turn the photo into nothing -- so many tiny copies that every spot has the photo's mean colour, or
+     * one even patch of it -- and which one does depends on the photo and on the moment.  So the next world is rolled
+     * while the current one plays, drawn tiny with the photos on screen for several moments to come, and rolled again
+     * when nothing is to be seen.  The world on screen is drawn a few seconds ahead of itself the same way: when it is
+     * about to go empty the next one comes in time.
+     **/
+    struct WorldTrial
+    {
+        /** What is being looked at. */
+        enum class JobE
+        {
+            NONE, ///< Nothing.
+            NEXT, ///< The next world, at all moments, with both photos.
+            BACK, ///< A world that has just come back with its section.
+            SHOWN ///< The world on screen, some seconds ahead.
+        };
+        static constexpr int   W = 240;                    ///< Width of the tiny picture.
+        static constexpr int   H = 136;                    ///< Its height.
+        static constexpr int   Level = 4;                  ///< The mip read back: 15 x 8.
+        static constexpr int   Texels = 15 * 8;            ///< Texels of that mip.
+        static constexpr int   Moments = 6;                ///< Moments a new world is looked at, 0 to 60 seconds ahead.
+        static constexpr int   Looks = 2 * Moments;        ///< Looks at most: every moment with both photos.
+        static constexpr int   AtOnce = 4;                 ///< Rolls tried in one frame, where there is no time ahead.
+        static constexpr float Ahead = 11.f; ///< Seconds the world on screen is looked at ahead of itself.
+        static constexpr float FadesOut = 0.055f;          ///< Structure under which it is about to show nothing.
+        ChainWorld             next;                       ///< The next world.
+        ChainWorld             best;                       ///< The best roll of the search.
+        ChainWorld             what;                       ///< The world of the job.
+        WorldJudge             judge;                      ///< Decides about the rolls.
+        JobE                   job = JobE::NONE;           ///< What is being looked at.
+        bool                   have = false;               ///< next is rolled.
+        bool                   settled = false;            ///< next may be shown.
+        bool                   ok[2] = { true, true };     ///< Which photo shows next.
+        bool                   bestOk[2] = { true, true }; ///< The same of best.
+        bool                   back = false; ///< A world came back with its section and is to be looked at.
+        float                  Eb = 0.5f;                  ///< The music's energy next was rolled for.
+        int                    drawn = 0;                  ///< Looks drawn in this job.
+        int                    looks = 0;                  ///< Looks the job has.
+        int                    waited = 0; ///< Frames since the last look: the graphics card is done by then.
+        int                    low = 0;    ///< Looks in a row that found the world on screen about to go empty.
+        float                  sinceNext = 0.f;            ///< Seconds since next was looked at.
+        float                  sinceShown = 0.f;           ///< Seconds since the world on screen was looked at.
+        float                  rateA = 0.f;                ///< audioAdvance a second, smoothed.
+        float                  rateR = 0.f;                ///< audioRotPhase a second, smoothed.
+        float                  lastA = 0.f;                ///< audioAdvance of the last frame.
+        float                  lastR = 0.f;                ///< audioRotPhase of the last frame.
+        double                 at = -1.0;                  ///< The engine's clock at the last step, -1: none yet.
+        double                 worst = 0.0; ///< The longest step since the last log line, ms (KALEIDO_TRIAL_LOG).
+        GLuint                 tex = 0;                    ///< The tiny picture (RGBA16F with mips).
+        GLuint                 fbo = 0;                    ///< Its framebuffer.
+        GLuint                 pbo = 0;                    ///< The looks' mips, read back some frames later.
+        ChainTargets           targets;                    ///< The chain's textures for it.
+    } m_trial;                                             ///< The worlds tried out of sight.
 
     // ---- the modulation (Modulation.h, ShaderModScan.h) ----
     /**  Decides once which knobs and constants of this scene may move, and writes the program's source with its
@@ -1576,6 +1658,13 @@ protected:
                                                              ///< textures).
     /** Frees the chain runner's textures and framebuffers (GL context current); the next run allocates them again. */
     void freeChainTextures();
+    /** Frees the textures the chain works in at the moment (freeChainTextures() does it for both sets). */
+    void freeTargets();
+    /**  Exchanges the textures the chain works in with another set.
+     *
+     * @param t  The other set; holds the current ones afterwards. (in,out)
+     **/
+    void swapTargets( ChainTargets &t );
     /** Marks this lab's chain textures as used now and frees those of labs idle for 25 s (GL context current). */
     void retireIdleChains();
 
@@ -1811,16 +1900,90 @@ protected:
      *   A copy of the walk's stage values, seeds and photo.
      **/
     ChainWorld shownWorld() const;
+    /**  Rolls a world without showing it: the walk stays as it is, only its random stream moves on.
+     *
+     * @param kind  Kind of world (kWorldName in EffectShader.cpp). (in)
+     * @param Eb    The music's energy 0..1, raised by a build-up. (in)
+     * @param now   The wall clock, seconds since the epoch. (in)
+     *
+     * @return
+     *   The world.
+     **/
+    ChainWorld rollWorld( int kind, float Eb, double now );
+    /**  Makes a world the current one, standing still (no stage fades).
+     *
+     * @param c  The world. (in)
+     **/
+    void setWorld( const ChainWorld &c );
+    /**  Logs the current world and remembers its classes: it is about to be seen.
+     *
+     * @param now  The wall clock, seconds since the epoch. (in)
+     **/
+    void announceWorld( double now );
+    /**  The world to show next: the one tried out of sight, or one rolled and tried now if there is none.
+     *
+     * @param Eb   The music's energy 0..1, raised by a build-up. (in)
+     * @param now  The wall clock, seconds since the epoch. (in)
+     *
+     * @return
+     *   The world; m_trial.ok says which photo shows it.
+     **/
+    ChainWorld takeWorld( float Eb, double now );
+    /**  Whether this lab tries its worlds out of sight: it plays in acts, and no test hook asks for fixed worlds.
+     *
+     * @return
+     *   False also with KALEIDO_NO_CHAIN_FILTER or KALEIDO_NO_TRIAL set.
+     **/
+    bool triesWorlds() const;
+    /**  Whether the passes a world needs are built; those that are not go to the front of the queue (warmPasses()).
+     *
+     * @param c  The world. (in)
+     *
+     * @return
+     *   True when drawing the world builds nothing.
+     **/
+    bool worldBuilt( const ChainWorld &c );
+    /**  Draws a world tiny and out of sight, as it will look in a while, and asks for it to be read back.
+     *
+     * @param c      The world. (in)
+     * @param ahead  Seconds from now. (in)
+     * @param photo  0 the first photo, 1 the second. (in)
+     * @param slot   Which look of the job it is. (in)
+     **/
+    void drawLook( const ChainWorld &c, float ahead, float photo, int slot );
+    /**  How much there is to see in a look (PictureGuard::structure()).
+     *
+     * @param slot  Which look. (in)
+     *
+     * @return
+     *   The structure; waits for the graphics card if it is not done yet.
+     **/
+    float readLook( int slot );
+    /**  Draws the job's next look; true when all are drawn.
+     *
+     * @return
+     *   Whether there was nothing left to draw.
+     **/
+    bool drawNextLook();
+    /**  Judges the next world by the looks at it, and rolls another one if need be.
+     *
+     * @param Eb   The music's energy 0..1, raised by a build-up. (in)
+     * @param now  The wall clock, seconds since the epoch. (in)
+     **/
+    void judgeNext( float Eb, double now );
+    /** Ends the search: the best world seen is the next one, with the photo that shows it. */
+    void takeBest();
+    /** One frame of the trials (WorldTrial): at most one look drawn, and the finished looks judged. */
+    void stepTrial();
     /**  Brings a new world in behind a mask: the current one becomes the old one, the new one starts at mask 0.
      *
-     * @param back  A world to bring back (a returning section), or null for a new one. (in)
-     * @param Eb    The music's energy 0..1, raised by a build-up. (in)
+     * @param to    The world that comes. (in)
+     * @param back  It returns with its section of the music. (in)
      * @param dur   Length of the change in seconds. (in)
      * @param two   Whether the mask stops half way, so that two worlds stand in the picture for a while. (in)
      * @param now   The wall clock, seconds since the epoch. (in)
-     * @param kind  The new world's kind, or -1 for the next one of the bag. (in)
      **/
-    void beginAct( const ChainWorld *back, float Eb, float dur, bool two, double now, int kind = -1 );
+    void beginAct( const ChainWorld &to, bool back, float dur, bool two, double now );
     /**  Advances a rest between two worlds by one frame: the world joins into the whole photo, the photo stands for a
      * few seconds, and a new world breaks it up again.  The worlds change while both are the same whole photo.
      *

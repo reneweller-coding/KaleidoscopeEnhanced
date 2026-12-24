@@ -2039,7 +2039,7 @@ private:
      * @param dtWall  Seconds since the last frame, wall clock. (in)
      **/
     void                   updateEmptyLab( float dtWall );
-    static constexpr float EmptySecs = 4.f; ///< Seconds of nothing before the lab goes on.
+    static constexpr float EmptySecs = 2.f; ///< Seconds of nothing before the lab goes on.
     /**  What the guard does in this run: 0 off, 1 on, 2 watching only (it logs what it would do).
      *
      * @return
