@@ -117,6 +117,15 @@ void main()
     float spread = ( spreadP > 0.01 ? spreadP : 1.0 );
     float fit = 0.5 / max( max( meshExtent.x, meshExtent.y ), meshExtent.z );
 
+    // The model shows its front (+Z), a little from the side, and sways slowly: until 24.12.2026 it stood still with
+    // its back to the viewer, a bust seen by its hair and a ship by its stern.  And it is as large as sizeP says, but
+    // no larger than fits: the frame shows 0.52 of the height at distance 1, the model takes 0.46, and a corner of it
+    // that turns towards the viewer looks larger by the depth of the model.
+    float yaw = 3.1416 + 0.6 + 0.4 * sin( time * 0.11 );
+    float cy = cos( yaw ), sy = sin( yaw );
+    mat3  turn = mat3( cy, 0.0, -sy, 0.0, 1.0, 0.0, sy, 0.0, cy );
+    float size = min( 78.0 * sz * fit, 0.46 * 78.0 / ( meshExtent.y + 0.42 * length( meshExtent.xz ) ) );
+
     // Spatial chunk identity: quantise the triangle's centre onto a grid, hash
     // the CELL, and pivot on the cell's own centre so the slab rotates about
     // itself instead of about the origin.
@@ -166,16 +175,16 @@ void main()
     // 64 model sizes out in every direction, also behind the eye, and one that came through the near plane stood in
     // the frame at once, a patch a sixth of the picture wide (7 times the neighbourhood on the rechecks of the
     // catalogue bench, 03.12.2026).
-    float near_k = smoothstep( 4.0, 14.0, ( ( cell_mid + offset - meshCenter ) * ( 78.0 * sz * fit ) ).z + 78.0 );
+    float near_k = smoothstep( 8.0, 42.0, ( turn * ( cell_mid + offset - meshCenter ) ).z * size + 78.0 );
 
     for ( int i = 0; i < 3; ++i )
     {
         vec3 p = cell_mid + spin * ( gPos[i] - cell_mid ) * near_k + offset + jolt;
-        vec3 world = ( p - meshCenter ) * ( 78.0 * sz * fit );
+        vec3 world = turn * ( p - meshCenter ) * size;
         world.z += 78.0;
 
         vUV = gUV[i];
-        vNormal = spin * gNormal[i]; // not normalised: its length is the shade (MeshImport.cpp)
+        vNormal = turn * spin * gNormal[i]; // not normalised: its length is the shade (MeshImport.cpp)
         vPos = world;
         vBg = 0.0;
         vSeat = seat;

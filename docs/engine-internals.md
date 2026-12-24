@@ -17473,6 +17473,18 @@ weight of their own.
 * **Dominoes.**  A fallen tile leaned at a fixed angle, right for the old model: the new one, taller and of true proportions, cut into the
   next.  `leanAngle` follows from the contact -- the top edge of a tile rests on the back of its neighbour --, from thickness, height and
   pitch; the tile tips over its front lower edge.
+* **CrossSection.**  The cutting plane stood square to the model's axes, and met the whole side of a plinth at once: a glowing face gone
+  in one frame, the one jump among 111 pairs of scene and model.  It stands some fifteen degrees askew now, and the cut wanders across
+  flat faces.  (Only `jump_screen.py --entry` shows such a thing: without it a scene is measured with its first model alone.)
+* **Assembly, Dissolve, Condensation** never turned their model, and showed it from behind: +Z is its front, and the eye looks along +Z.
+  They turn it to the viewer now, a little from the side, with a slow sway, and `size` keeps tall models inside the frame.
+  Pieces and specks that pass near the eye grow (Assembly) or shrink (Dissolve) over the whole way there: for a few frames they stood in
+  the picture as patches a third of it wide.
+* **Dissolve** had one noise for all three axes of its flow, which moves everything in a single plane and draws the noise's cells as
+  straight lines; and a share of the loudness that never let the cloud come home.  Three potentials, a way of its own for every speck,
+  and at the bottom of each breath the object stands there whole.
+* **A video that opens with a model** was black for its first seconds: the export draws some twenty times as fast as real time, and
+  went on without the model while the worker loaded it.  On the frame clock `Scene3DShader::draw` waits for it.
 * **Aperture**: an ornament that is flat and pierced read as a closed disc, because the walls of its holes were as bright as its face.  They
   are dark now, and one sees through.
 

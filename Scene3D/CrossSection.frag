@@ -20,12 +20,12 @@
  *  NOT by gl_FrontFacing: these models wind inconsistently (the same trap
  *  Detonation.frag documents).
  *
- *  The plane travels on the music rather than on a clock: it advances with
- *  audioAdvance and jumps forward on a kick, so a section arrives ON a beat
- *  instead of drifting past it.
+ *  The plane travels with audioAdvance, faster in livelier music, and smoothly:
+ *  a kick lights the cut and does not move it.  It stands a little askew to
+ *  the object's axes, so that no flat face of a model lies in it.
  *
  *    audioAdvance -> plane travel
- *    audioKick    -> forward jolt + cut-face flare
+ *    audioKick    -> cut-face flare
  *    audioSwell   -> contour brightness
  *    audioHigh    -> measurement ticks on the cut
  *
@@ -225,6 +225,10 @@ void main()
     vec3 axis = ( axisP < 0.5 )   ? vec3( 1.0, 0.0, 0.0 )
                 : ( axisP < 1.5 ) ? vec3( 0.0, 1.0, 0.0 )
                                   : vec3( 0.0, 0.0, 1.0 );
+    // A little askew, by some fifteen degrees: square to the axis the plane met
+    // the whole side of a plinth or a box in one frame, and a glowing face was
+    // gone at a blow (the iron arch, 24.12.2026).  Now the cut wanders across it.
+    axis = normalize( axis + 0.17 * axis.zxy + 0.21 * axis.yzx );
 
     // Travel on the music, there and back (a hard wrap would snap the whole cut
     // face across the object in one frame).

@@ -210,8 +210,9 @@ void main()
     // Relief from the material's normal map, where the asset has one.
     n = perturbNormal( texMeshMaterial, texMeshMaterialLayers, vUV, n, vPos, 1.0 );
     float lam = max( dot( n, normalize( vec3( -0.4, 0.7, -0.58 ) ) ), 0.0 );
-    // Raised as well: the body hardly stood out from the sky.
-    vec3 col = base * ( 0.55 + 1.20 * lam );
+    // Raised as well: the body hardly stood out from the sky.  And a breath of the scene's own light, for a dark skin
+    // stays dark however it is lit (the whale was a shadow whenever it was whole, 24.12.2026).
+    vec3 col = base * ( 0.95 + 1.90 * lam ) + tint * ( 0.07 + 0.11 * lam );
 
     // Loose particles glow and lose their shading: a speck of dust in the air
     // is lit from every side, so a hard light/dark split on it looks wrong.

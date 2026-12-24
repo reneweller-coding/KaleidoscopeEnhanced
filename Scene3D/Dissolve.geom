@@ -107,14 +107,20 @@ float valueNoise3( vec3 p )
  **/
 vec3 curl( vec3 p )
 {
+    // Three potentials, each on a lattice of its own.  One for all three axes, as it was until 24.12.2026, moves
+    // everything in a single plane, and its cells showed as straight lines through the cloud.
     const float e = 0.14;
-    float       x1 = valueNoise3( p + vec3( 0.0, e, 0.0 ) ) - valueNoise3( p - vec3( 0.0, e, 0.0 ) );
-    float       x2 = valueNoise3( p + vec3( 0.0, 0.0, e ) ) - valueNoise3( p - vec3( 0.0, 0.0, e ) );
-    float       y1 = valueNoise3( p + vec3( 0.0, 0.0, e ) ) - valueNoise3( p - vec3( 0.0, 0.0, e ) );
-    float       y2 = valueNoise3( p + vec3( e, 0.0, 0.0 ) ) - valueNoise3( p - vec3( e, 0.0, 0.0 ) );
-    float       z1 = valueNoise3( p + vec3( e, 0.0, 0.0 ) ) - valueNoise3( p - vec3( e, 0.0, 0.0 ) );
-    float       z2 = valueNoise3( p + vec3( 0.0, e, 0.0 ) ) - valueNoise3( p - vec3( 0.0, e, 0.0 ) );
-    return normalize( vec3( x1 - x2, y1 - y2, z1 - z2 ) + vec3( 1e-5 ) );
+    const vec3  dx = vec3( e, 0.0, 0.0 ), dy = vec3( 0.0, e, 0.0 ), dz = vec3( 0.0, 0.0, e );
+    vec3        a = p, b = p.yzx + vec3( 31.37, 17.61, 5.29 ), c = p.zxy + vec3( 11.71, 43.23, 23.83 );
+    float       ay = valueNoise3( a + dy ) - valueNoise3( a - dy );
+    float       az = valueNoise3( a + dz ) - valueNoise3( a - dz );
+    float       bx = valueNoise3( b + dx.yzx ) - valueNoise3( b - dx.yzx );
+    float       bz = valueNoise3( b + dz.yzx ) - valueNoise3( b - dz.yzx );
+    float       cx = valueNoise3( c + dx.zxy ) - valueNoise3( c - dx.zxy );
+    float       cy = valueNoise3( c + dy.zxy ) - valueNoise3( c - dy.zxy );
+    vec3        v = vec3( cy - bz, az - cx, bx - ay );
+    // Length 1 but where the flow is weak: normalised to the full length there, a speck turned about in one frame.
+    return v / sqrt( dot( v, v ) + 0.0036 );
 }
 
 /** Entry point of this shader stage (the file description says what it draws). */
@@ -148,26 +154,37 @@ void main()
     float grain = ( grainP > 0.001 ? grainP : 1.0 );
     float fit = 0.5 / max( max( meshExtent.x, meshExtent.y ), meshExtent.z );
 
+    // The model shows its front (+Z), a little from the side, and sways slowly: until 24.12.2026 it stood still with
+    // its back to the viewer, a bust seen by its hair and a ship by its stern.  And it is as large as sizeP says, but
+    // no larger than fits: the frame shows 0.52 of the height at distance 1, the model takes 0.46, and a corner of it
+    // that turns towards the viewer looks larger by the depth of the model.
+    float yaw = 3.1416 + 0.6 + 0.4 * sin( time * 0.11 );
+    float cy = cos( yaw ), sy = sin( yaw );
+    mat3  turn = mat3( cy, 0.0, -sy, 0.0, 1.0, 0.0, sy, 0.0, cy );
+    float size = min( 86.0 * sz * fit, 0.46 * 82.0 / ( meshExtent.y + 0.42 * length( meshExtent.xz ) ) );
+
     vec3  mid = ( gPos[0] + gPos[1] + gPos[2] ) / 3.0;
     vec3  nrm = normalize( gNormal[0] + gNormal[1] + gNormal[2] + vec3( 1e-6 ) );
     float id = dot( floor( mid * 512.0 ), vec3( 1.0, 37.0, 991.0 ) );
 
     // How far out the cloud is, driven by the music: it breathes with the
     // swell and blows out on a drop.
+    // At the bottom of every breath it is the object again, whole: with a share of the loudness that was always there
+    // (until 24.12.2026) a ship or an animal was never more than a bent lump in loud music.
     float breathe = 0.5 - 0.5 * cos( time * 0.55 + audioAdvance * 0.20 );
     // (03.12.2026: the frame follows the slow swell, V7d)
-    float open = clamp( breathe * ( 0.35 + 0.75 * audioSwell )
-                            + audioSwell * 0.25 + audioDropSlow * 0.9,
-                        0.0, 1.6 );
+    float open = clamp( breathe * breathe * ( 0.40 + 0.80 * audioSwell ) + audioDropSlow * 0.9, 0.0, 1.6 );
 
     // Each particle keeps its own scale of travel, so the cloud has depth
     // instead of moving as one shell.
     float own = 0.35 + 1.15 * hash11( id * 1.37 );
     vec3  flow = curl( mid * 3.1 + vec3( 0.0, time * 0.10, 0.0 ) );
-    vec3  p = mid + flow * open * own * 0.42 * loose
-              + nrm * open * own * 0.10;
+    // Every speck has a way of its own besides the flow: the flow alone bends the surface like a cloth.
+    vec3 stray = vec3( hash11( id * 2.91 ), hash11( id * 4.37 ), hash11( id * 5.83 ) ) * 2.0 - 1.0;
+    vec3 p = mid + ( flow * 0.26 + stray * 0.20 ) * open * own * loose
+             + nrm * open * own * 0.10;
 
-    vec3 world = ( p - meshCenter ) * ( 86.0 * sz * fit );
+    vec3 world = turn * ( p - meshCenter ) * size;
     world.z += 82.0;
 
     // A camera-facing quad. Building it in VIEW space keeps every splat square
@@ -176,8 +193,12 @@ void main()
     // See Condensation.geom for the arithmetic: one splat per triangle means
     // ~100k of them, and a radius chosen by eye rather than by count turns
     // the cloud into a mass of overlapping balls instead of dust.
-    float r = ( 0.11 + 0.20 * hash11( id * 3.71 ) ) * grain * ( 1.0 + 0.8 * open );
-    vec3  vp = vec3( world.x - eyeOff, world.y, world.z );
+    float r = ( 0.11 + 0.20 * hash11( id * 3.71 ) ) * grain * ( 1.0 + 0.8 * open )
+              * sqrt( size / ( 86.0 * sz * fit ) ); // finer on a model made smaller to fit
+    // A drop blows some specks past the eye: each one shrinks to nothing on its way there.  At their full size they
+    // stood in the frame as balls, a third of the picture wide, for a few frames each.
+    r *= smoothstep( 6.0, 42.0, world.z );
+    vec3 vp = vec3( world.x - eyeOff, world.y, world.z );
 
     vec2 corner[4] = vec2[4]( vec2( -1.0, -1.0 ), vec2( 1.0, -1.0 ), vec2( -1.0, 1.0 ), vec2( 1.0, 1.0 ) );
     for ( int i = 0; i < 4; ++i )
@@ -185,7 +206,7 @@ void main()
         vec3 q = vp + vec3( corner[i].x * r, corner[i].y * r, 0.0 );
         vUV = gUV[0];
         vQuad = corner[i];
-        vNormal = nrm;
+        vNormal = turn * nrm;
         vPos = vec3( q.x + eyeOff, q.y, q.z );
         vBg = 0.0;
         vLoose = clamp( open, 0.0, 1.0 );

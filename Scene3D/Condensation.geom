@@ -128,6 +128,15 @@ void main()
     float puff = ( puffP > 0.001 ? puffP : 1.0 );
     float fit = 0.5 / max( max( meshExtent.x, meshExtent.y ), meshExtent.z );
 
+    // The model shows its front (+Z), a little from the side, and sways slowly: until 24.12.2026 it stood still with
+    // its back to the viewer, a bust seen by its hair and a ship by its stern.  And it is as large as sizeP says, but
+    // no larger than fits: the frame shows 0.52 of the height at distance 1, the model takes 0.46, and a corner of it
+    // that turns towards the viewer looks larger by the depth of the model.
+    float yaw = 3.1416 + 0.6 + 0.4 * sin( time * 0.11 );
+    float cy = cos( yaw ), sy = sin( yaw );
+    mat3  turn = mat3( cy, 0.0, -sy, 0.0, 1.0, 0.0, sy, 0.0, cy );
+    float size = min( 88.0 * sz * fit, 0.46 * 84.0 / ( meshExtent.y + 0.42 * length( meshExtent.xz ) ) );
+
     vec3  mid = ( gPos[0] + gPos[1] + gPos[2] ) / 3.0;
     vec3  nrm = normalize( gNormal[0] + gNormal[1] + gNormal[2] + vec3( 1e-6 ) );
     float id = dot( floor( mid * 512.0 ), vec3( 1.0, 37.0, 991.0 ) );
@@ -167,7 +176,7 @@ void main()
     // object never sets into something inert.
     p += nrm * audioSwell * 0.02 * formed;
 
-    vec3 world = ( p - meshCenter ) * ( 88.0 * sz * fit );
+    vec3 world = turn * ( p - meshCenter ) * size;
     world.z += 84.0;
 
     // Puffs shrink as they resolve: gas is made of larger, softer blobs and a
@@ -185,7 +194,8 @@ void main()
     // the frame with a wall of fog, and the first correction to 0.3..0.9 left
     // only 1..10% and no cloud to speak of. These give a gas dense enough to
     // read as volume and a surface dense enough to read as solid.
-    float r = ( 0.13 + 0.26 * hash11( id * 2.13 ) ) * puff * mix( 5.0, 2.2, formed );
+    float r = ( 0.13 + 0.26 * hash11( id * 2.13 ) ) * puff * mix( 5.0, 2.2, formed )
+              * sqrt( size / ( 88.0 * sz * fit ) ); // finer on a model made smaller to fit
     vec3  vp = vec3( world.x - eyeOff, world.y, world.z );
 
     vec2 corner[4] = vec2[4]( vec2( -1.0, -1.0 ), vec2( 1.0, -1.0 ), vec2( -1.0, 1.0 ), vec2( 1.0, 1.0 ) );
@@ -194,7 +204,7 @@ void main()
         vec3 q = vp + vec3( corner[i].x * r, corner[i].y * r, 0.0 );
         vUV = gUV[0];
         vQuad = corner[i];
-        vNormal = nrm;
+        vNormal = turn * nrm;
         vPos = vec3( q.x + eyeOff, q.y, q.z );
         vBg = 0.0;
         vFormed = formed;

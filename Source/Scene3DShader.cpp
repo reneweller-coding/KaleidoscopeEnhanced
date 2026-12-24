@@ -24,6 +24,7 @@
 #include "Scene3DShader.h"
 #include "MeshImport.h"
 #include "Platform.h"
+#include "coreclock.h"
 
 #include <cstdlib>
 #include <cstring>
@@ -1534,6 +1535,16 @@ void Scene3DShader::draw()
         if ( ws == WARM_NONE || ws == WARM_CONSUMED )
         {
             requestMeshWarmup();
+            ws = m_warmState.load( std::memory_order_acquire );
+        }
+        // A video export does not run in real time and can wait: it drew on without the model, some twenty times as
+        // fast as real time, and a video that opens with such a scene was black for its first seconds.
+        if ( ws != WARM_READY && EngineClock::isVirtual() )
+        {
+            MeshWarmupQueue             &q = warmQ();
+            std::unique_lock<std::mutex> lk( q.mtx );
+            q.cv.wait_for( lk, std::chrono::seconds( 30 ), [&]
+            { return m_warmState.load( std::memory_order_acquire ) == WARM_READY; } );
             ws = m_warmState.load( std::memory_order_acquire );
         }
         if ( ws != WARM_READY )
