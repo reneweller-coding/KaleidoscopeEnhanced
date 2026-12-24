@@ -25,15 +25,29 @@ uniform vec3  meshCenter;      ///< Centre of the scene's mesh bounding box.
 
 uniform float sizeP; ///< Size knob, 0..1.
 
-out vec2  vUV;     ///< Texture coordinate 0..1 over the screen (from the vertex stage).
-out vec3  vNormal; ///< Surface normal (from the vertex stage).
-out vec3  vPos;    ///< Position (from the vertex stage).
-out float vBg;     ///< Background flag (from the vertex stage).
+out vec2      vUV;     ///< Texture coordinate 0..1 over the screen (from the vertex stage).
+out vec3      vNormal; ///< Surface normal (from the vertex stage).
+out vec3      vPos;    ///< Position (from the vertex stage).
+out float     vBg;     ///< Background flag (from the vertex stage).
+flat out vec3 vLamp;   ///< Where the fish's own lamp hangs (world units).
+
+/// The bulb of the lure in the model's own frame (Tools/workshop/wild.py, LURE).
+const vec3 Lure = vec3( 0.0, 0.19388, -0.45450 );
 
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
     bool is_bg = gl_VertexID >= meshVertexCount;
+
+    // A slow drift and turn, as a fish hanging in still water.  The lamp hangs on the fish and goes with it.
+    float rad = max( length( meshExtent ), 1e-4 );
+    float size = 20.0 * ( sizeP > 0.05 ? sizeP : 1.0 ) / rad;
+    float ry = time * 0.12, rx = 0.15 * sin( time * 0.09 );
+    mat3  RY = mat3( cos( ry ), 0.0, -sin( ry ), 0.0, 1.0, 0.0, sin( ry ), 0.0, cos( ry ) );
+    mat3  RX = mat3( 1.0, 0.0, 0.0, 0.0, cos( rx ), sin( rx ), 0.0, -sin( rx ), cos( rx ) );
+    vec3  drift = vec3( 0.0, 1.5 * sin( time * 0.11 ), 40.0 );
+    vLamp = RY * RX * ( ( Lure - meshCenter ) * size ) + drift;
+
     if ( is_bg )
     {
         vec3 w = attrA.xyz;
@@ -47,20 +61,10 @@ void main()
         return;
     }
 
-    vec3  p = attrA.xyz - meshCenter;
-    vec3  n = attrB.xyz;
-    float rad = max( length( meshExtent ), 1e-4 );
-    float size = 20.0 * ( sizeP > 0.05 ? sizeP : 1.0 ) / rad;
-    p *= size;
-
-    // A slow drift and turn, as a fish hanging in still water.
-    float ry = time * 0.12, rx = 0.15 * sin( time * 0.09 );
-    mat3  RY = mat3( cos( ry ), 0.0, -sin( ry ), 0.0, 1.0, 0.0, sin( ry ), 0.0, cos( ry ) );
-    mat3  RX = mat3( 1.0, 0.0, 0.0, 0.0, cos( rx ), sin( rx ), 0.0, -sin( rx ), cos( rx ) );
-    p = RY * RX * p;
+    vec3 p = attrA.xyz - meshCenter;
+    vec3 n = attrB.xyz;
+    p = RY * RX * ( p * size ) + drift;
     n = RY * RX * n;
-    p.y += 1.5 * sin( time * 0.11 );
-    p.z += 40.0;
 
     vUV = vec2( attrA.w, attrB.w );
     vNormal = normalize( n );

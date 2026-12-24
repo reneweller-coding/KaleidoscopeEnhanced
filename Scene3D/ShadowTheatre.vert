@@ -68,7 +68,8 @@ void main()
         // residual beat-periodic motion (autocorr 0.46 @ 1s) after every other
         // coupling was removed. The summed coefficient keeps the average pace.
         float ry = time * 0.27 * spinP;
-        float rx = 0.46 * sin( time * 0.11 * spinP ) + 0.20;
+        float rx = 0.46 * sin( time * 0.11 * spinP ) - 0.20; // from above (until 24.12.2026 the sign showed every
+                                                             // object from below)
         float cy = cos( ry ), sy = sin( ry ), cx = cos( rx ), sx = sin( rx );
         mat3  spin = mat3( cy, 0.0, -sy, 0.0, 1.0, 0.0, sy, 0.0, cy );
         mat3  tilt = mat3( 1.0, 0.0, 0.0, 0.0, cx, sx, 0.0, -sx, cx );

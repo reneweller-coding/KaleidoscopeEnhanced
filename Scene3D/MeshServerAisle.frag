@@ -206,11 +206,14 @@ void main()
     if ( base.a < 0.1 )
         discard;
     float roughness = 0.6, metallic = 0.3;
+    float own = 0.0, plain = 1.0; // the lamps of the model; 1 where it has none marked
     if ( texMeshMaterialLayers >= 2 )
     {
         vec4 mr = texture( texMeshMaterial, vec3( vUV, 1.0 ) );
         roughness = mr.g;
         metallic = mr.b;
+        own = mr.r;
+        plain = mr.a;
     }
     vec3 n = normalize( vNormal );
     n = perturbNormal( texMeshMaterial, texMeshMaterialLayers, vUV, n, vPos, 1.0 );
@@ -234,9 +237,12 @@ void main()
     float sat = ( mx - mn ) / max( mx, 1e-3 );
     float led = smoothstep( 0.45, 0.75, sat ) * smoothstep( 0.15, 0.4, max( base.g, base.b ) - base.r )
                 * smoothstep( 0.25, 0.5, mx );
+    led = mix( own, led, plain );
     float row = floor( vLocal.y * 30.0 );
-    float blink = step( 0.35,
-                        fract( time * ( 1.5 + 2.0 * hash21( vec2( row, vInst ) ) ) + hash21( vec2( vInst, row ) ) ) );
+    // (a soft swell instead of on and off since 24.12.2026)
+    float blink = smoothstep(
+        -0.5, 0.5,
+        sin( 6.2831853 * ( time * ( 0.5 + 0.7 * hash21( vec2( row, vInst ) ) ) + hash21( vec2( vInst, row ) ) ) ) );
     col += base.rgb / max( mx, 1e-3 ) * led * ( 0.8 + 2.4 * band * blink + 0.8 * kick );
 
     float fres = pow( 1.0 - max( dot( n, view_dir ), 0.0 ), 4.0 );

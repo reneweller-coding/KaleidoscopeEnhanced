@@ -154,16 +154,24 @@ FADE_FLOOR = 0.0  # --trans: the chunk's fade floor (timeSceneFadeMin): the tran
 # a calm preset.
 
 
+ENTRY = 0  # --entry: which of a shader's entries is shown
+
+
 def blocks():
-    """Komplett's scene blocks by name, and its neutral overlay and transition (and every overlay in OVERLAYS)."""
+    """Komplett's scene blocks by name, and its neutral overlay and transition (and every overlay in OVERLAYS).
+
+    A shader may have several entries, a scene of 3D models one for each model: ENTRY says which one stands for it, and
+    a shader with fewer entries is left out."""
     src = io.open(KOMPLETT, encoding="utf-8").read()
-    scenes, plain, cross = {}, None, None
+    scenes, plain, cross, count = {}, None, None, {}
     for m in BLOCK.finditer(src):
         tag, blk = m.group(1), m.group(0)
         nm = NAME.search(blk.split(">", 1)[0])
         nm = nm.group(1) if nm else "?"
         if tag == "TextureShader":
-            scenes.setdefault(nm, blk)
+            count[nm] = count.get(nm, -1) + 1
+            if count[nm] == ENTRY:
+                scenes[nm] = blk
         elif tag == "CombineShader":
             OVERLAYS.setdefault(nm, blk)
             if nm == "FxPlain":
@@ -649,6 +657,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("preset")
     ap.add_argument("--scenes", default="")
+    ap.add_argument("--entry", type=int, default=0, help="the shaders' n-th entry in Komplett instead of the first (a scene "
+                    "of 3D models has one a model); a run name of its own for each")
     ap.add_argument("--chunk", type=int, default=30)
     ap.add_argument("--first-chunk", type=int, default=0, help="number of the first chunk preset (parallel runs)")
     ap.add_argument("--only-chunk", type=int, default=-1,
@@ -678,7 +688,8 @@ def main():
     ap.add_argument("--uniforms", action="store_true",
                     help="keep the audio uniforms of every frame per chunk (TestJumpNN.uniforms.csv, some 15 MB each)")
     a = ap.parse_args()
-    global LEAD, CALM, EVENTS, UNIFORMS
+    global LEAD, CALM, EVENTS, UNIFORMS, ENTRY
+    ENTRY = a.entry
     UNIFORMS = a.uniforms
     LEAD = a.music_lead
     CALM = a.calm

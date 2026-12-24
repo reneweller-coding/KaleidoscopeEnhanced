@@ -15,6 +15,8 @@
  *  @author René Weller
  */
 
+#define MESH_EVEN 110000 ///< About so many triangles of one size: the loader cuts the large ones (Scene3DShader.cpp).
+
 in vec4 attrA; ///< mesh: xyz = object-space position, w = U.  shell: xyz = world-space position on the shell.
 in vec4 attrB; ///< mesh: xyz = object-space normal,   w = V.  shell: xyz = outward direction (reused as "sky
                ///< direction").

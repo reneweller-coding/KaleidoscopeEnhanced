@@ -60,8 +60,9 @@ void main()
         // so anything it turns visibly speeds up on every kick -- measured as
         // residual beat-periodic motion (autocorr 0.46 @ 1s) after every other
         // coupling was removed. The summed coefficient keeps the average pace.
-        float       rot_y = time * 0.32 * sp;
-        const float tilt_x = 0.16; // a hair from above, so it isn't seen edge-on
+        float rot_y = time * 0.32 * sp;
+        // A hair from above, so it isn't seen edge-on (until 24.12.2026 the sign showed it from below).
+        const float tilt_x = -0.16;
         float       cy = cos( rot_y ), sy = sin( rot_y );
         float       cx = cos( tilt_x ), sx = sin( tilt_x );
         mat3        rot_y_mat = mat3( cy, 0.0, -sy, 0.0, 1.0, 0.0, sy, 0.0, cy );

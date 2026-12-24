@@ -29,11 +29,13 @@
 #include <QtCore/QByteArray>
 
 #include <cmath>
+#include <cstdint>
 #include <cstring>
 #include <cctype>
 #include <cstdio>
 #include <algorithm>
 #include <map>
+#include <utility>
 
 namespace
 {
@@ -508,4 +510,133 @@ bool loadMeshAsset( const std::string &pathIn, MeshAsset &out )
         return loadObj( path, out );
     fprintf( stderr, "loadMeshAsset: unrecognised extension for '%s' (expected .glb/.gltf/.obj)\n", path.c_str() );
     return false;
+}
+
+size_t evenOutTriangles( std::vector<float> &vertices, size_t target )
+{
+    constexpr size_t FloatsPerVertex = 8;
+    constexpr size_t FloatsPerTriangle = 3 * FloatsPerVertex;
+    constexpr int    MaxPasses = 12;    // an edge is cut at most so often: a 4096th of it is finer than any target
+    constexpr size_t MaxGrowth = 3;     // times the target: slivers can take more than their area says
+    constexpr double AreaOfEdge = 0.24; // mean area of the pieces, over the square of the longest edge they may have
+
+    auto edge2 = []( const float *a, const float *b )
+    {
+        const float x = a[0] - b[0], y = a[1] - b[1], z = a[2] - b[2];
+        return x * x + y * y + z * z;
+    };
+
+    size_t count = vertices.size() / FloatsPerTriangle;
+    if ( count == 0 || target == 0 )
+        return count;
+    double area = 0.0;
+    for ( size_t t = 0; t < count; ++t )
+    {
+        const float *a = &vertices[t * FloatsPerTriangle], *b = a + FloatsPerVertex, *c = b + FloatsPerVertex;
+        const double ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+        const double vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+        area += 0.5 * std::hypot( uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx );
+    }
+    const float longest2 = static_cast<float>( area / ( AreaOfEdge * static_cast<double>( target ) ) );
+
+    // About the middle of an edge, a little off by a hash of its place: halved exactly, a flat wall became a lattice,
+    // and its puffs stood in rank and file.  From whichever side one comes, the same point: the hash is one of the sum
+    // of the ends, and the ends are taken in one order.  The normal stays as long as its ends' are there (its length is
+    // the shade, see MeshImport.h).
+    auto middle = []( const float *a, const float *b, float *m )
+    {
+        if ( std::lexicographical_compare( b, b + 3, a, a + 3 ) )
+            std::swap( a, b );
+        uint32_t h = 2166136261u;
+        for ( int i = 0; i < 3; ++i )
+        {
+            const float sum = a[i] + b[i];
+            uint32_t    bits = 0;
+            if ( sum != 0.f ) // -0 is 0
+                std::memcpy( &bits, &sum, sizeof( bits ) );
+            h = ( h ^ bits ) * 16777619u;
+            h ^= h >> 15;
+        }
+        const float w = 0.38f + 0.24f * static_cast<float>( h & 0xffffu ) / 65535.f;
+        for ( size_t i = 0; i < FloatsPerVertex; ++i )
+            m[i] = a[i] + w * ( b[i] - a[i] );
+        const float len = std::hypot( m[4], m[5], m[6] );
+        if ( len > 1e-6f )
+        {
+            const float la = std::hypot( a[4], a[5], a[6] );
+            const float want = la + w * ( std::hypot( b[4], b[5], b[6] ) - la );
+            for ( size_t i = 4; i < 7; ++i )
+                m[i] *= want / len;
+        }
+    };
+
+    std::vector<float> next;
+    for ( int pass = 0; pass < MaxPasses && count < MaxGrowth * target; ++pass )
+    {
+        next.clear();
+        next.reserve( vertices.size() * 2 );
+        auto put = [&next]( const float *a, const float *b, const float *c )
+        {
+            next.insert( next.end(), a, a + FloatsPerVertex );
+            next.insert( next.end(), b, b + FloatsPerVertex );
+            next.insert( next.end(), c, c + FloatsPerVertex );
+        };
+        for ( size_t t = 0; t < count; ++t )
+        {
+            const float *v[3] = { &vertices[t * FloatsPerTriangle], &vertices[t * FloatsPerTriangle + FloatsPerVertex],
+                                  &vertices[t * FloatsPerTriangle + 2 * FloatsPerVertex] };
+            bool         cut[3]; // the edge from corner i to the next one
+            int          cuts = 0;
+            for ( int i = 0; i < 3; ++i )
+            {
+                cut[i] = edge2( v[i], v[( i + 1 ) % 3] ) > longest2;
+                cuts += cut[i] ? 1 : 0;
+            }
+            if ( cuts == 0 )
+            {
+                put( v[0], v[1], v[2] );
+                continue;
+            }
+            float m[3][FloatsPerVertex];
+            for ( int i = 0; i < 3; ++i )
+                if ( cut[i] )
+                    middle( v[i], v[( i + 1 ) % 3], m[i] );
+            if ( cuts == 3 )
+            {
+                put( v[0], m[0], m[2] );
+                put( m[0], v[1], m[1] );
+                put( m[2], m[1], v[2] );
+                put( m[0], m[1], m[2] );
+                continue;
+            }
+            // One or two edges: turned so that the first one is cut, and with two of them the second one as well.
+            int s = 0;
+            while ( !( cut[s] && ( cuts == 1 || cut[( s + 1 ) % 3] ) ) )
+                ++s;
+            const float *a = v[s], *b = v[( s + 1 ) % 3], *c = v[( s + 2 ) % 3], *ab = m[s], *bc = m[( s + 1 ) % 3];
+            if ( cuts == 1 )
+            {
+                put( a, ab, c );
+                put( ab, b, c );
+                continue;
+            }
+            put( ab, b, bc );
+            if ( edge2( ab, c ) < edge2( a, bc ) ) // the four corners left over: across the shorter way
+            {
+                put( a, ab, c );
+                put( ab, bc, c );
+            }
+            else
+            {
+                put( a, ab, bc );
+                put( a, bc, c );
+            }
+        }
+        const size_t before = count;
+        vertices.swap( next );
+        count = vertices.size() / FloatsPerTriangle;
+        if ( count == before )
+            break;
+    }
+    return count;
 }

@@ -111,6 +111,30 @@ float caustic( vec2 p, float t )
 // ---- Sky shell: the water column. Bright green-blue toward the surface
 // overhead, falling off to near-black below; caustics only where you can
 // actually see the surface, plus marine snow drifting through. ----
+/**  Round specks adrift in front of the sky, 0..1.
+ *
+ * @param q     The view direction times the number of cells, plus the drift. (in)
+ * @param seed  Tells the layers apart. (in)
+ *
+ * @return
+ *   The light of the speck here; 0 between them.
+ *
+ * Little balls, one in every eighth cell of a grid in space, off its middle by chance: the shell of directions cuts
+ * them, so they are round, and one that drifts through it grows and shrinks.  (Until 24.12.2026 the tops of a value
+ * noise, which are angular patches.)
+ **/
+float motes( vec3 q, float seed )
+{
+    ivec3 cell = ivec3( floor( q ) );
+    vec3  id = vec3( cell ) + seed;
+    if ( hash13( id ) > 0.125 )
+        return 0.0;
+    float radius = 0.08 + 0.14 * hash13( id + 7.3 );
+    vec3  off = vec3( hash13( id + 11.1 ), hash13( id + 23.7 ), hash13( id + 37.9 ) ) - 0.5;
+    float d = length( q - vec3( cell ) - 0.5 - off * ( 1.0 - 2.0 * radius ) );
+    return ( 1.0 - smoothstep( 0.35 * radius, radius, d ) ) * ( 0.4 + 0.6 * hash13( id + 51.3 ) );
+}
+
 /**  The sky colour for a direction.
  *
  * @param dir  The view direction (unit length). (in)
@@ -144,9 +168,11 @@ vec3 renderSky( vec3 dir )
         col += vec3( 0.30, 0.60, 0.60 ) * shaft * 0.55 * ( 0.7 + 0.6 * audioSwell );
     }
 
-    // Marine snow, always sinking.
-    float snow = valueNoise3( dir * 90.0 + vec3( 0.0, time * 0.09, 0.0 ) );
-    col += vec3( 0.5, 0.62, 0.6 ) * smoothstep( 0.80, 0.94, snow ) * 0.5;
+    // Marine snow, always sinking, a little to and fro.
+    vec3  sway = vec3( 0.7 * sin( time * 0.13 ), 0.0, 0.5 * cos( time * 0.11 ) );
+    float snow = motes( dir * 52.0 + sway + vec3( 0.0, time * 0.34, 0.0 ), 0.0 )
+                 + 0.7 * motes( dir * 96.0 + sway + vec3( 0.0, time * 0.30, 0.0 ), 101.0 );
+    col += vec3( 0.5, 0.62, 0.6 ) * snow * 0.6;
     return col;
 }
 
@@ -223,11 +249,14 @@ void main()
     if ( base.a < 0.1 )
         discard;
     float roughness = 0.45, metallic = 0.0;
+    float own = 0.0, plain = 1.0; // light organs of the skin; 1 where the model has none
     if ( texMeshMaterialLayers >= 2 )
     {
         vec4 mr = texture( texMeshMaterial, vec3( vUV, 1.0 ) );
         roughness = mr.g;
         metallic = mr.b;
+        own = mr.r;
+        plain = mr.a;
     }
 
     vec3 n = normalize( vNormal );
@@ -264,7 +293,9 @@ void main()
     // Bioluminescence: a pulse travelling down the body on the beat.
     float travel = fract( vLocalPos.y * 1.4 - time * 0.35 - audioAdvance * 0.2 );
     float band = smoothstep( 0.0, 0.05, travel ) * ( 1.0 - smoothstep( 0.05, 0.16, travel ) );
-    col += vec3( 0.25, 0.95, 1.0 ) * band * gp * ( 0.35 + 1.5 * audioKick );
+    col += vec3( 0.25, 0.95, 1.0 ) * band * gp * ( 0.35 + 1.5 * audioKick ) * mix( own, 1.0, plain );
+    // Light organs the model has of its own (24.12.2026): they glow, and the band runs over them alone.
+    col += mix( base.rgb, vec3( 0.25, 0.95, 1.0 ), 0.35 ) * own * gp * ( 0.8 + 0.5 * audioSwell );
 
     if ( hue > 0.001 )
         col = hueRot( col, 0.2 * sin( hue ) );

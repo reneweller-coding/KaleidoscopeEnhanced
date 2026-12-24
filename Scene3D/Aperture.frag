@@ -59,6 +59,7 @@ in vec3  vNormal;   ///< Surface normal (from the vertex stage).
 in vec3  vPos;      ///< Position (from the vertex stage).
 in vec3  vLocalPos; ///< Object-space position (from the vertex stage).
 in float vBg;       ///< Background flag (from the vertex stage).
+in float vWall;     ///< 1 on the wall of a hole in a flat panel (from the vertex stage).
 
 /**  Rotates a colour's hue by an angle (about the grey axis).
  *
@@ -200,6 +201,10 @@ void main()
         col *= 0.8 + 0.8 * audioSwell;
     }
 
+    // The walls of a panel's holes lie in the dark: with the picture on them a thick tracery seen at a slant was one
+    // closed disc (24.12.2026).
+    col *= 1.0 - 0.82 * smoothstep( 0.2, 0.7, vWall );
+
     // The rim of the window. Grazing fragments are the outline -- but a broad
     // fresnel (pow 3) also catches every mid-angle facet of a FLAT model, so a
     // blade or panel turning through the grazing range lit up in whole striped
@@ -209,6 +214,7 @@ void main()
     vec3  n = normalize( vNormal );
     vec3  view_dir = normalize( -vPos );
     float rim = smoothstep( 0.62, 0.92, 1.0 - abs( dot( n, view_dir ) ) );
+    rim *= 1.0 - 0.6 * vWall;
     col = mix( col, rim_tint, clamp( rim * ( 0.55 + 0.45 * audioKick ), 0.0, 1.0 ) );
 
     if ( hue > 0.001 )

@@ -88,6 +88,29 @@ vec3 tilePos( int k )
     return vec3( x, Ground, z );
 }
 
+/**  How far a tile leans, from the contact with the next one: its top edge rests on the back of its neighbour.
+ *
+ * @param g       How many tiles ago the wave touched it; below 0 it still stands. (in)
+ * @param height  Height of a tile (world units). (in)
+ * @param thick   Its thickness (world units). (in)
+ *
+ * @return
+ *   The angle from upright, in radians.
+ *
+ * With the neighbour at the angle b, the distance of the edge from its back is Pitch cos b - thick - height sin(a - b);
+ * it is 0 where they touch.  The front tile gets from upright to the first contact in one step of the wave, every one
+ * behind it follows from the one before it; in the end all are parallel and lie on each other.
+ **/
+float leanAngle( float g, float height, float thick )
+{
+    float steps = min( max( g, 0.0 ), 16.0 ); // by then nothing moves any more
+    int   n = int( steps );
+    float a = asin( clamp( ( Pitch - thick ) / height, 0.0, 1.0 ) ) * ( steps - float( n ) );
+    for ( int i = 0; i < n; ++i )
+        a += asin( clamp( ( Pitch * cos( a ) - thick ) / height, 0.0, 1.0 ) );
+    return a;
+}
+
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
@@ -114,15 +137,17 @@ void main()
 
         // Broad face across the lane: +Z to +X (or -X).
         mat3 face = mat3( 0.0, 0.0, -dir_sign, 0.0, 1.0, 0.0, dir_sign, 0.0, 0.0 );
-        // The fall: a smooth curve from upright to leaning on the next tile.
-        float fall = smoothstep( 0.0, 6.0, f - float( inst ) );
-        vFall = fall;
-        float ang = -1.22 * fall * dir_sign;
+        // The fall: over its front lower edge, until it leans on the next tile.
+        float g = f - float( inst );
+        float half_thick = meshExtent.z / mx * sz;
+        vFall = smoothstep( 0.0, 6.0, g );
+        float ang = -leanAngle( g, 2.0 * meshExtent.y / mx * sz, 2.0 * half_thick ) * dir_sign;
+        local.z -= half_thick;
         float ca = cos( ang ), sa = sin( ang );
         mat3  rot_z = mat3( ca, sa, 0.0, -sa, ca, 0.0, 0.0, 0.0, 1.0 );
         mat3  M = rot_z * face;
 
-        world = M * local + tilePos( inst );
+        world = M * local + tilePos( inst ) + vec3( dir_sign * half_thick, 0.0, 0.0 );
         n = normalize( M * attrB.xyz );
         vUV = vec2( attrA.w, attrB.w );
         vLocal = c / meshExtent;

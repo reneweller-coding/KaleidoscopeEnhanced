@@ -196,11 +196,14 @@ void main()
     if ( base.a < 0.1 )
         discard;
     float roughness = 0.5, metallic = 0.3;
+    float own = 0.0, plain = 1.0; // the lamps of the device; 1 where the model has none marked
     if ( texMeshMaterialLayers >= 2 )
     {
         vec4 mr = texture( texMeshMaterial, vec3( vUV, 1.0 ) );
         roughness = mr.g;
         metallic = mr.b;
+        own = mr.r;
+        plain = mr.a;
     }
 
     vec3 n = normalize( vNormal );
@@ -245,12 +248,22 @@ void main()
         // Green through amber to red as the bar climbs, like a real VU meter.
         vec3 bar_col = mix( vec3( 0.15, 1.0, 0.35 ), vec3( 1.0, 0.75, 0.1 ), smoothstep( 0.35, 0.7, panel.y ) );
         bar_col = mix( bar_col, vec3( 1.0, 0.15, 0.1 ), smoothstep( 0.72, 0.9, panel.y ) );
-        col += bar_col * lit * bp * ( 1.5 + 1.6 * audioKick );
+        col += bar_col * lit * bp * ( 1.5 + 1.6 * audioKick ) * plain;
 
         // A dim trace of the history above the live bar, so quiet passages
         // still have something moving on the panel.
         float age_energy = texture( texSpectro, vec2( col24, fract( spectroHead - panel.y * 0.22 ) ) ).r;
-        col += vec3( 0.1, 0.5, 0.6 ) * age_energy * gap * front * 0.28 * bp;
+        col += vec3( 0.1, 0.5, 0.6 ) * age_energy * gap * front * 0.28 * bp * plain;
+    }
+    // A device with lamps of its own (24.12.2026) shows the spectrum with THEM: its columns from left to right are the
+    // bands from low to high, and each lamp up to the band's level shines brightly, the ones above it dimly.
+    if ( own > 0.001 )
+    {
+        float energy = texture( texSpectro, vec2( clamp( 1.0 - panel.x, 0.02, 0.98 ), fract( spectroHead ) ) ).r;
+        energy = clamp( energy * 1.35, 0.0, 1.0 ) * min( spectroFill * 4.0, 1.0 );
+        float level = smoothstep( -0.18, 0.12, energy - panel.y + 0.25 );
+        col += base.rgb / max( max( base.r, max( base.g, base.b ) ), 0.05 ) * own * bp
+               * ( 0.55 + 1.3 * level + 0.4 * audioKick );
     }
 
     // Neon rim picked up from the grid.

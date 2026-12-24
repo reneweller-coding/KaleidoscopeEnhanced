@@ -39,6 +39,7 @@ out vec3  vNormal;   ///< Surface normal (from the vertex stage).
 out vec3  vPos;      ///< Position (from the vertex stage).
 out vec3  vLocalPos; ///< Object-space position (from the vertex stage).
 out float vBg;       ///< Background flag (from the vertex stage).
+out float vWall;     ///< 1 on the wall of a hole in a flat panel, 0 on its faces and on a chunky model.
 
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
@@ -76,7 +77,7 @@ void main()
         float       rot_y = time * 0.16 * spinP;
         float       cy = cos( rot_y ), sy = sin( rot_y );
         mat3        spin = mat3( cy, 0.0, -sy, 0.0, 1.0, 0.0, sy, 0.0, cy );
-        const float tilt_x = 0.10;
+        const float tilt_x = -0.10; // from above (until 24.12.2026 the sign showed every object from below)
         float       cx = cos( tilt_x ), sx = sin( tilt_x );
         mat3        tilt = mat3( 1.0, 0.0, 0.0, 0.0, cx, sx, 0.0, -sx, cx );
         mat3        rot = tilt * spin;
@@ -89,6 +90,11 @@ void main()
         n = normalize( rot * attrB.xyz );
         vLocalPos = p;
         vBg = 0.0;
+        // Which way the panel is thin: a face looks that way, the wall of a hole does not.
+        vec3 thin = meshExtent.x < min( meshExtent.y, meshExtent.z ) ? vec3( 1.0, 0.0, 0.0 )
+                    : meshExtent.y < meshExtent.z                    ? vec3( 0.0, 1.0, 0.0 )
+                                                                     : vec3( 0.0, 0.0, 1.0 );
+        vWall = ( 1.0 - abs( dot( normalize( attrB.xyz ), thin ) ) ) * ( 1.0 - chunky );
     }
     else
     {
@@ -96,6 +102,7 @@ void main()
         n = normalize( attrB.xyz );
         vLocalPos = vec3( 0.0 );
         vBg = 1.0;
+        vWall = 0.0;
     }
 
     vNormal = n;

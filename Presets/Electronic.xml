@@ -219,7 +219,7 @@
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="31" maxTimeSolo="80" interest="6" file="..\Scene3D\SpectroDevice.frag" type="scene3d" geom="mesh" model="..\Models\ModularSynth.glb" mood="dark,psychedelic" probability="0.4" complexity="4" gpuMs="0.45">
+  <TextureShader minTimeSolo="31" maxTimeSolo="80" interest="6" file="..\Scene3D\SpectroDevice.frag" type="scene3d" geom="mesh" model="..\Models\PatchSynth.glb" mood="dark,psychedelic" probability="0.4" complexity="4" gpuMs="0.45">
     <rig preset="mesh-28-yaw3"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="0.9" maxValue="0.9"></float>
@@ -227,7 +227,7 @@
     <expr name="hueP" formula="chromaHue + seed3*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="31" maxTimeSolo="80" interest="6" file="..\Scene3D\SpectroDevice.frag" type="scene3d" geom="mesh" model="..\Models\Jukebox.glb" mood="dark,psychedelic" probability="0.4" complexity="4" gpuMs="0.45">
+  <TextureShader minTimeSolo="31" maxTimeSolo="80" interest="6" file="..\Scene3D\SpectroDevice.frag" type="scene3d" geom="mesh" model="..\Models\BubbleJukebox.glb" mood="dark,psychedelic" probability="0.4" complexity="4" gpuMs="0.45">
     <rig preset="mesh-28"/>
     <float name="sizeP" minValue="1.1" maxValue="1.1"></float>
     <float name="spinP" minValue="0.8" maxValue="0.8"></float>
@@ -243,7 +243,7 @@
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="31" maxTimeSolo="80" interest="6" file="..\Scene3D\SpectroDevice.frag" type="scene3d" geom="mesh" model="..\Models\CassetteDeck.glb" mood="dark,dreamy" probability="0.4" complexity="4" gpuMs="0.45">
+  <TextureShader minTimeSolo="31" maxTimeSolo="80" interest="6" file="..\Scene3D\SpectroDevice.frag" type="scene3d" geom="mesh" model="..\Models\TapeDeck.glb" mood="dark,dreamy" probability="0.4" complexity="4" gpuMs="0.45">
     <rig preset="mesh-28-yaw3"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="1.1" maxValue="1.1"></float>
@@ -2150,7 +2150,7 @@
     <float name="viewP" minValue="2" maxValue="2"></float>
     <float name="tintP" minValue="2.55" maxValue="3.05"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="13" maxTimeSolo="34" interest="5" file="..\\Scene3D\\MeshServerAisle.frag" type="scene3d" geom="mesh" model="..\\Models\\ServerRack_lod.glb" instances="16" mood="dark,aggressive" probability="0.45" complexity="3" gpuMs="0.41">
+  <TextureShader minTimeSolo="13" maxTimeSolo="34" interest="5" file="..\\Scene3D\\MeshServerAisle.frag" type="scene3d" geom="mesh" model="..\\Models\\RackCabinet.glb" instances="16" mood="dark,aggressive" probability="0.45" complexity="3" gpuMs="0.41">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>

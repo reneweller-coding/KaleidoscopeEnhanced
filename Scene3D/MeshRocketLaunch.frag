@@ -295,6 +295,7 @@ void main()
     // Each hull reads its OWN material array.
     vec4  base;
     float roughness = 0.6, metallic = 0.1;
+    float own = 0.0; // the lamps of the pad
     vec3  n = normalize( vNormal );
     float expose;
     if ( rocket )
@@ -317,6 +318,7 @@ void main()
             vec4 mr = texture( texMeshMaterial, vec3( vUV, 1.0 ) );
             roughness = mr.g;
             metallic = mr.b;
+            own = mr.r;
         }
         n = perturbNormal( texMeshMaterial, texMeshMaterialLayers, vUV, n, vPos, 1.0 );
         expose = materialExposure( texMeshMaterial );
@@ -354,14 +356,13 @@ void main()
     {
         // The engine bells at the bottom of the hull glow once lit; the
         // flicker is light only.
-        float bells = smoothstep( -0.72, -0.90, vLocal.y );
+        float bells = smoothstep( -0.87, -0.935, vLocal.y );
         float flick = 0.85 + 0.15 * sin( time * 41.0 ) * sin( time * 27.0 );
         col += vec3( 1.0, 0.55, 0.2 ) * bells * burn * ( 1.6 + 1.6 * bass ) * flick;
-        col += vec3( 1.0, 0.9, 0.75 ) * smoothstep( -0.90, -1.0, vLocal.y ) * burn * 1.5;
+        col += vec3( 1.0, 0.9, 0.75 ) * smoothstep( -0.945, -1.0, vLocal.y ) * burn * 1.5;
     }
-    // (No "brightest texels as lamps" on the pad: on a concrete platform the
-    // brightest texels are the concrete's own highlights, and lighting them
-    // red drew lava cracks all over the base in the first render.)
+    // The pad's lamps, where the model says they are: on at night, brighter with the build-up.
+    col += base.rgb * own * ( 1.2 + 1.2 * build );
 
     if ( hue > 0.001 )
         col = hueRot( col, 0.15 * sin( hue ) );

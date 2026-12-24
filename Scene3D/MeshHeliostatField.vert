@@ -54,6 +54,9 @@ out vec3  vAim;    ///< the heliostat's aiming normal (world): its glass is the 
 const float Ground = -6.0;                          ///< Height of the ground (world units).
 const vec3  TowerFoot = vec3( 0.0, Ground, 170.0 ); ///< Foot of the receiver tower.
 const float TowerH = 70.0;                          ///< Height of the towers (world units).
+const float HelioSpan = 1.10;                       ///< Longest side of the heliostat's drawing.
+const vec3  HelioMid = vec3( 0.0, 0.521, -0.1294 ); ///< The middle of its box.
+const vec3  HelioAxis = vec3( 0.0, 0.62, -0.066 );  ///< The axis the mirrors tilt about.
 
 /**  Direction to the sun, drifting slowly.
  *
@@ -114,9 +117,10 @@ void main()
         vec3  pos = TowerFoot + vec3( r * sin( a ), 0.0, -r * cos( a ) );
 
         float sz_m = 2.2 * sz * ( mirrorP > 0.01 ? mirrorP : 1.0 );
-        vec3  c = attrA.xyz - meshCenter2;
         float mx = max( meshExtent2.x, max( meshExtent2.y, meshExtent2.z ) );
-        vec3  local = c / mx * sz_m;
+        // Back in the units of the drawing (Tools/workshop/works.py, heliostat()); the mirrors look along +z.
+        vec3  q = ( attrA.xyz - meshCenter2 ) * ( 0.5 * HelioSpan / mx ) + HelioMid;
+        float s_m = 2.0 * sz_m / HelioSpan; // world units per unit of the drawing
 
         vec3 recv = TowerFoot + vec3( 0.0, TowerH * 0.82, 0.0 );
         vec3 to_recv = normalize( recv - pos );
@@ -124,12 +128,15 @@ void main()
         vAim = nrm;
         vec3 right = normalize( cross( vec3( 0.0, 1.0, 0.0 ), nrm ) );
         vec3 up2 = cross( nrm, right );
-        mat3 aim_m = mat3( right, up2, nrm );
+        // The mirrors and their frame turn about the axis; the drive's head behind them only turns with them, and the
+        // pylon carries both (24.12.2026: the whole model tipped over, pylon and all).
+        mat3 aim_m = q.z > -0.105 ? mat3( right, up2, nrm )
+                                  : mat3( right, vec3( 0.0, 1.0, 0.0 ), cross( right, vec3( 0.0, 1.0, 0.0 ) ) );
 
-        world = aim_m * local + pos + vec3( 0.0, meshExtent2.y / mx * sz_m, 0.0 );
+        world = aim_m * ( ( q - HelioAxis ) * s_m ) + pos + vec3( 0.0, HelioAxis.y * s_m, 0.0 );
         n = normalize( aim_m * attrB.xyz );
         vUV = vec2( attrA.w, attrB.w );
-        vLocal = c / meshExtent2;
+        vLocal = q;
     }
     else
     {

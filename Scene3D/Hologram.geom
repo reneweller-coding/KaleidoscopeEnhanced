@@ -101,7 +101,7 @@ void main()
     float       rot_y = time * 0.25 * sp; // time alone: advance speeds up on every kick
     float       cy = cos( rot_y ), sy = sin( rot_y );
     mat3        rot_y_mat = mat3( cy, 0.0, -sy, 0.0, 1.0, 0.0, sy, 0.0, cy );
-    const float tilt_x = 0.20;
+    const float tilt_x = -0.20; // from above (until 24.12.2026 the sign showed every object from below)
     float       cx = cos( tilt_x ), sx = sin( tilt_x );
     mat3        rot_x_mat = mat3( 1.0, 0.0, 0.0, 0.0, cx, sx, 0.0, -sx, cx );
     mat3        rot_mat = rot_x_mat * rot_y_mat;

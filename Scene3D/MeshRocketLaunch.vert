@@ -80,7 +80,7 @@ void main()
 
     // The rocket's frame is needed by every branch: the pad and the shell
     // are lit by its engines.
-    float rocket_h = pad_h * 0.87;
+    float rocket_h = pad_h * 0.856; // both are drawn in metres (Tools/workshop/works.py): 59.1 against 69
     float s_r = rocket_h / ( 2.0 * meshExtent2.y );
     float plat_y = Ground + pad_h * plat;
     vec3  rocket_base = vec3( offP * meshExtent.x * s_pad, plat_y, Dist + depthP * meshExtent.z * s_pad );

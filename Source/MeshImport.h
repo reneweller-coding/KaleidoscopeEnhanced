@@ -68,3 +68,18 @@ struct MeshAsset
  *   scene simply draws nothing, matching every other geom kind's convention).
  **/
 bool loadMeshAsset( const std::string &pathIn, MeshAsset &out );
+
+/**  Cuts the large triangles of a mesh until it has about so many, of about the same size.
+ *
+ * @param vertices  The triangles, 8 floats a vertex as in MeshAsset::vertices. (in,out)
+ * @param target    How many triangles a mesh of one size all over would have. (in)
+ *
+ * @return
+ *   How many triangles there are now.
+ *
+ * For the scenes that move a model triangle by triangle -- into puffs, grains, shards -- or bend it.  A model of the
+ * workshop or the shipyard has a plank or a plate in two triangles: as a cloud that is two puffs, as a shard a long
+ * splinter, and bent it stays flat while the finer parts on it move away (24.12.2026).  A triangle finer than asked
+ * for stays as it is.  Every edge is judged and cut by its two ends alone, so neighbours agree and no crack opens.
+ **/
+size_t evenOutTriangles( std::vector<float> &vertices, size_t target );

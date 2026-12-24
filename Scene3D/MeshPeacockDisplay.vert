@@ -64,7 +64,7 @@ void main()
         // The quiver: fixed rate, amplitude on the swell.
         float swell = clamp( audioSwell, 0.0, 1.0 );
         float q = train * 0.22 * ( 0.3 + 0.7 * swell ) * sin( time * 9.0 + nl.x * 7.0 + nl.y * 5.0 );
-        local += normalize( attrB.xyz ) * q;
+        local.z += q; // the whole feather, front and back together (24.12.2026: along the normal, which let it swell)
 
         // The slow turn, about the bird's own vertical, plus a fixed yaw.
         // The generator builds the model facing ITS camera, which is the

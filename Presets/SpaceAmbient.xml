@@ -383,9 +383,9 @@
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="10" maxTimeSolo="27" interest="7" file="..\Scene3D\Creature.frag" type="scene3d" geom="mesh" model="..\Models\Jellyfish.glb" mood="calm,dreamy" probability="0.4" complexity="5" gpuMs="0.48">
+  <TextureShader minTimeSolo="10" maxTimeSolo="27" interest="7" file="..\Scene3D\Creature.frag" type="scene3d" geom="mesh" model="..\Models\CompassJelly.glb" mood="calm,dreamy" probability="0.4" complexity="5" gpuMs="0.48">
     <rig preset="mesh-28"/>
-    <float name="sizeP" minValue="0.9" maxValue="0.9"></float>
+    <float name="sizeP" minValue="1.5" maxValue="1.5"></float>
     <float name="deformP" minValue="0" maxValue="0"></float>
     <float name="ampP" minValue="1.1" maxValue="1.1"></float>
     <float name="freqP" minValue="0.8" maxValue="0.8"></float>
@@ -393,9 +393,9 @@
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="10" maxTimeSolo="27" interest="7" file="..\Scene3D\Creature.frag" type="scene3d" geom="mesh" model="..\Models\MantaRay.glb" mood="dark,calm" probability="0.4" complexity="5" gpuMs="0.48">
+  <TextureShader minTimeSolo="10" maxTimeSolo="27" interest="7" file="..\Scene3D\Creature.frag" type="scene3d" geom="mesh" model="..\Models\MantaBirostris.glb" mood="dark,calm" probability="0.4" complexity="5" gpuMs="0.48">
     <rig preset="mesh-28-yaw2"/>
-    <float name="sizeP" minValue="1.1" maxValue="1.1"></float>
+    <float name="sizeP" minValue="1.9" maxValue="1.9"></float>
     <float name="deformP" minValue="1" maxValue="1"></float>
     <float name="ampP" minValue="1.0" maxValue="1.0"></float>
     <float name="freqP" minValue="0.7" maxValue="0.7"></float>
@@ -403,20 +403,20 @@
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="10" maxTimeSolo="27" interest="7" file="..\Scene3D\Creature.frag" type="scene3d" geom="mesh" model="..\Models\HumpbackWhale.glb" mood="calm,dreamy" probability="0.4" complexity="5" gpuMs="0.48">
+  <TextureShader minTimeSolo="10" maxTimeSolo="27" interest="7" file="..\Scene3D\Creature.frag" type="scene3d" geom="mesh" model="..\Models\HumpbackCow.glb" mood="calm,dreamy" probability="0.4" complexity="5" gpuMs="0.48">
     <rig preset="mesh-28-yaw3"/>
-    <float name="sizeP" minValue="1.2" maxValue="1.2"></float>
-    <float name="deformP" minValue="2" maxValue="2"></float>
+    <float name="sizeP" minValue="2.2" maxValue="2.2"></float>
+    <float name="deformP" minValue="4" maxValue="4"></float>
     <float name="ampP" minValue="0.8" maxValue="0.8"></float>
     <float name="freqP" minValue="0.5" maxValue="0.5"></float>
     <float name="glowP" minValue="0.5" maxValue="0.5"></float>
     <expr name="hueP" formula="chromaHue + seed3*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="10" maxTimeSolo="27" interest="7" file="..\Scene3D\Creature.frag" type="scene3d" geom="mesh" model="..\Models\Squid.glb" mood="dark,calm" probability="0.4" complexity="5" gpuMs="0.48">
+  <TextureShader minTimeSolo="10" maxTimeSolo="27" interest="7" file="..\Scene3D\Creature.frag" type="scene3d" geom="mesh" model="..\Models\DeepSquid.glb" mood="dark,calm" probability="0.4" complexity="5" gpuMs="0.48">
     <rig preset="mesh-28"/>
-    <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
-    <float name="deformP" minValue="2" maxValue="2"></float>
+    <float name="sizeP" minValue="1.6" maxValue="1.6"></float>
+    <float name="deformP" minValue="3" maxValue="3"></float>
     <float name="ampP" minValue="1.2" maxValue="1.2"></float>
     <float name="freqP" minValue="1.0" maxValue="1.0"></float>
     <float name="glowP" minValue="1.0" maxValue="1.0"></float>
@@ -433,9 +433,9 @@
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="10" maxTimeSolo="27" interest="7" file="..\Scene3D\Creature.frag" type="scene3d" geom="mesh" model="..\Models\Anglerfish.glb" mood="dark,dreamy" probability="0.4" complexity="5" gpuMs="0.48">
+  <TextureShader minTimeSolo="10" maxTimeSolo="27" interest="7" file="..\Scene3D\Creature.frag" type="scene3d" geom="mesh" model="..\Models\AbyssAngler.glb" mood="dark,dreamy" probability="0.4" complexity="5" gpuMs="0.48">
     <rig preset="mesh-28-yaw3"/>
-    <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
+    <float name="sizeP" minValue="1.5" maxValue="1.5"></float>
     <float name="deformP" minValue="2" maxValue="2"></float>
     <float name="ampP" minValue="1.0" maxValue="1.0"></float>
     <float name="freqP" minValue="0.8" maxValue="0.8"></float>
@@ -3941,7 +3941,7 @@
     <float name="tintP" minValue="4.2" maxValue="4.2"></float>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="8" maxTimeSolo="20" interest="5" file="..\\Scene3D\\Condensation.frag" type="scene3d" geom="mesh" model="..\\Models\\UnendlicheSchleife.glb" mood="calm,dreamy" probability="0.3" complexity="4" gpuMs="1.12">
+  <TextureShader minTimeSolo="8" maxTimeSolo="20" interest="5" file="..\\Scene3D\\Condensation.frag" type="scene3d" geom="mesh" model="..\\Models\\EndlessBand.glb" mood="calm,dreamy" probability="0.3" complexity="4" gpuMs="1.12">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="cloudP" minValue="0.9" maxValue="0.9"></float>

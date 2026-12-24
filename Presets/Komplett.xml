@@ -756,7 +756,7 @@
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader file="..\Scene3D\SpectroDevice.frag" type="scene3d" geom="mesh" model="..\Models\ModularSynth.glb" mood="dark,psychedelic" probability="0.4" complexity="4" gpuMs="0.45">
+  <TextureShader file="..\Scene3D\SpectroDevice.frag" type="scene3d" geom="mesh" model="..\Models\PatchSynth.glb" mood="dark,psychedelic" probability="0.4" complexity="4" gpuMs="0.45">
     <rig preset="mesh-28-yaw3"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="0.9" maxValue="0.9"></float>
@@ -764,7 +764,7 @@
     <expr name="hueP" formula="chromaHue + seed3*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader file="..\Scene3D\SpectroDevice.frag" type="scene3d" geom="mesh" model="..\Models\Jukebox.glb" mood="dark,psychedelic" probability="0.4" complexity="4" gpuMs="0.45">
+  <TextureShader file="..\Scene3D\SpectroDevice.frag" type="scene3d" geom="mesh" model="..\Models\BubbleJukebox.glb" mood="dark,psychedelic" probability="0.4" complexity="4" gpuMs="0.45">
     <rig preset="mesh-28"/>
     <float name="sizeP" minValue="1.1" maxValue="1.1"></float>
     <float name="spinP" minValue="0.8" maxValue="0.8"></float>
@@ -780,7 +780,7 @@
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader file="..\Scene3D\SpectroDevice.frag" type="scene3d" geom="mesh" model="..\Models\CassetteDeck.glb" mood="dark,dreamy" probability="0.4" complexity="4" gpuMs="0.45">
+  <TextureShader file="..\Scene3D\SpectroDevice.frag" type="scene3d" geom="mesh" model="..\Models\TapeDeck.glb" mood="dark,dreamy" probability="0.4" complexity="4" gpuMs="0.45">
     <rig preset="mesh-28-yaw3"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="1.1" maxValue="1.1"></float>
@@ -806,9 +806,9 @@
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader file="..\Scene3D\ShatterSculpture.frag" type="scene3d" geom="mesh" model="..\Models\BronzeDancer.glb" mood="dark,dreamy" probability="0.4" complexity="2" gpuMs="0.47">
+  <TextureShader file="..\Scene3D\ShatterSculpture.frag" type="scene3d" geom="mesh" model="..\Models\ScarfDancer.glb" mood="dark,dreamy" probability="0.4" complexity="2" gpuMs="0.47">
     <rig preset="mesh-28-yaw3"/>
-    <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
+    <float name="sizeP" minValue="1.35" maxValue="1.35"></float>
     <float name="burstP" minValue="0.8" maxValue="0.8"></float>
     <float name="spinP" minValue="0.9" maxValue="0.9"></float>
     <float name="chunkP" minValue="5.5" maxValue="5.5"></float>
@@ -824,7 +824,7 @@
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader file="..\Scene3D\ShatterSculpture.frag" type="scene3d" geom="mesh" model="..\Models\AbstractSculpture.glb" mood="dark,psychedelic" probability="0.4" complexity="2" gpuMs="0.47">
+  <TextureShader file="..\Scene3D\ShatterSculpture.frag" type="scene3d" geom="mesh" model="..\Models\SaddleRing.glb" mood="dark,psychedelic" probability="0.4" complexity="2" gpuMs="0.47">
     <rig preset="mesh-28-yaw2"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="burstP" minValue="1.0" maxValue="1.0"></float>
@@ -833,7 +833,7 @@
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader file="..\Scene3D\ShatterSculpture.frag" type="scene3d" geom="mesh" model="..\Models\LimestoneLion.glb" mood="dark,aggressive" probability="0.4" complexity="2" gpuMs="0.47">
+  <TextureShader file="..\Scene3D\ShatterSculpture.frag" type="scene3d" geom="mesh" model="..\Models\SeatedLion.glb" mood="dark,aggressive" probability="0.4" complexity="2" gpuMs="0.47">
     <rig preset="mesh-28-yaw3"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="burstP" minValue="1.0" maxValue="1.0"></float>
@@ -842,9 +842,9 @@
     <expr name="hueP" formula="chromaHue + seed3*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader file="..\Scene3D\Creature.frag" type="scene3d" geom="mesh" model="..\Models\Jellyfish.glb" mood="calm,dreamy" probability="0.4" complexity="5" gpuMs="0.48">
+  <TextureShader file="..\Scene3D\Creature.frag" type="scene3d" geom="mesh" model="..\Models\CompassJelly.glb" mood="calm,dreamy" probability="0.4" complexity="5" gpuMs="0.48">
     <rig preset="mesh-28"/>
-    <float name="sizeP" minValue="0.9" maxValue="0.9"></float>
+    <float name="sizeP" minValue="1.5" maxValue="1.5"></float>
     <float name="deformP" minValue="0" maxValue="0"></float>
     <float name="ampP" minValue="1.1" maxValue="1.1"></float>
     <float name="freqP" minValue="0.8" maxValue="0.8"></float>
@@ -852,9 +852,9 @@
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader file="..\Scene3D\Creature.frag" type="scene3d" geom="mesh" model="..\Models\MantaRay.glb" mood="dark,calm" probability="0.4" complexity="5" gpuMs="0.48">
+  <TextureShader file="..\Scene3D\Creature.frag" type="scene3d" geom="mesh" model="..\Models\MantaBirostris.glb" mood="dark,calm" probability="0.4" complexity="5" gpuMs="0.48">
     <rig preset="mesh-28-yaw2"/>
-    <float name="sizeP" minValue="1.1" maxValue="1.1"></float>
+    <float name="sizeP" minValue="1.9" maxValue="1.9"></float>
     <float name="deformP" minValue="1" maxValue="1"></float>
     <float name="ampP" minValue="1.0" maxValue="1.0"></float>
     <float name="freqP" minValue="0.7" maxValue="0.7"></float>
@@ -862,20 +862,20 @@
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader file="..\Scene3D\Creature.frag" type="scene3d" geom="mesh" model="..\Models\HumpbackWhale.glb" mood="calm,dreamy" probability="0.4" complexity="5" gpuMs="0.48">
+  <TextureShader file="..\Scene3D\Creature.frag" type="scene3d" geom="mesh" model="..\Models\HumpbackCow.glb" mood="calm,dreamy" probability="0.4" complexity="5" gpuMs="0.48">
     <rig preset="mesh-28-yaw3"/>
-    <float name="sizeP" minValue="1.2" maxValue="1.2"></float>
-    <float name="deformP" minValue="2" maxValue="2"></float>
+    <float name="sizeP" minValue="2.2" maxValue="2.2"></float>
+    <float name="deformP" minValue="4" maxValue="4"></float>
     <float name="ampP" minValue="0.8" maxValue="0.8"></float>
     <float name="freqP" minValue="0.5" maxValue="0.5"></float>
     <float name="glowP" minValue="0.5" maxValue="0.5"></float>
     <expr name="hueP" formula="chromaHue + seed3*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader file="..\Scene3D\Creature.frag" type="scene3d" geom="mesh" model="..\Models\Squid.glb" mood="dark,calm" probability="0.4" complexity="5" gpuMs="0.48">
+  <TextureShader file="..\Scene3D\Creature.frag" type="scene3d" geom="mesh" model="..\Models\DeepSquid.glb" mood="dark,calm" probability="0.4" complexity="5" gpuMs="0.48">
     <rig preset="mesh-28"/>
-    <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
-    <float name="deformP" minValue="2" maxValue="2"></float>
+    <float name="sizeP" minValue="1.6" maxValue="1.6"></float>
+    <float name="deformP" minValue="3" maxValue="3"></float>
     <float name="ampP" minValue="1.2" maxValue="1.2"></float>
     <float name="freqP" minValue="1.0" maxValue="1.0"></float>
     <float name="glowP" minValue="1.0" maxValue="1.0"></float>
@@ -892,9 +892,9 @@
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader file="..\Scene3D\Creature.frag" type="scene3d" geom="mesh" model="..\Models\Anglerfish.glb" mood="dark,dreamy" probability="0.4" complexity="5" gpuMs="0.48">
+  <TextureShader file="..\Scene3D\Creature.frag" type="scene3d" geom="mesh" model="..\Models\AbyssAngler.glb" mood="dark,dreamy" probability="0.4" complexity="5" gpuMs="0.48">
     <rig preset="mesh-28-yaw3"/>
-    <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
+    <float name="sizeP" minValue="1.5" maxValue="1.5"></float>
     <float name="deformP" minValue="2" maxValue="2"></float>
     <float name="ampP" minValue="1.0" maxValue="1.0"></float>
     <float name="freqP" minValue="0.8" maxValue="0.8"></float>
@@ -1820,7 +1820,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\Scene3D\MeshKaleidoscope.frag" type="scene3d" geom="mesh" model="..\Models\FracturedMonolith.glb" instances="12" mood="psychedelic,dark,dreamy" probability="0.45" complexity="8" gpuMs="0.73">
+  <TextureShader file="..\Scene3D\MeshKaleidoscope.frag" type="scene3d" geom="mesh" model="..\Models\SplitMenhir.glb" instances="12" mood="psychedelic,dark,dreamy" probability="0.45" complexity="8" gpuMs="0.73">
     <rig preset="mesh-14"/>
     <float name="ringP" minValue="0.8" maxValue="1.2"></float>
     <float name="sizeP" minValue="0.8" maxValue="1.2"></float>
@@ -1828,9 +1828,9 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\Scene3D\AnglerfishAbyss.frag" type="scene3d" geom="mesh" model="..\Models\Anglerfish.glb" mood="dark,calm,dreamy" probability="0.45" complexity="3" gpuMs="0.53">
+  <TextureShader file="..\Scene3D\AnglerfishAbyss.frag" type="scene3d" geom="mesh" model="..\Models\AbyssAngler.glb" mood="dark,calm,dreamy" probability="0.45" complexity="3" gpuMs="0.53">
     <rig preset="mesh-14"/>
-    <float name="sizeP" minValue="0.9" maxValue="1.1"></float>
+    <float name="sizeP" minValue="1.1" maxValue="1.35"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
@@ -11861,11 +11861,11 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\CrossSection.frag" type="scene3d" geom="mesh" model="..\\Models\\HumpbackWhale.glb" mood="dark,dreamy" probability="0.35" complexity="4" gpuMs="0.55">
+  <TextureShader file="..\\Scene3D\\CrossSection.frag" type="scene3d" geom="mesh" model="..\\Models\\HumpbackCow.glb" mood="dark,dreamy" probability="0.35" complexity="4" gpuMs="0.55">
     <rig preset="mesh-16"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="1.7" maxValue="1.7"></float>
-    <float name="axisP" minValue="0" maxValue="0"></float>
+    <float name="axisP" minValue="2" maxValue="2"></float>
     <float name="tintP" minValue="3.4" maxValue="3.4"></float>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
@@ -11897,7 +11897,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\Aperture.frag" type="scene3d" geom="mesh" model="..\\Models\\MantaRay.glb" mood="dark,psychedelic" probability="0.35" complexity="1" gpuMs="0.56">
+  <TextureShader file="..\\Scene3D\\Aperture.frag" type="scene3d" geom="mesh" model="..\\Models\\MantaBirostris.glb" mood="dark,psychedelic" probability="0.35" complexity="1" gpuMs="0.56">
     <rig preset="mesh-16"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="1.2" maxValue="1.2"></float>
@@ -11906,7 +11906,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\Aperture.frag" type="scene3d" geom="mesh" model="..\\Models\\LimestoneLion.glb" mood="dark,psychedelic" probability="0.35" complexity="1" gpuMs="0.56">
+  <TextureShader file="..\\Scene3D\\Aperture.frag" type="scene3d" geom="mesh" model="..\\Models\\SeatedLion.glb" mood="dark,psychedelic" probability="0.35" complexity="1" gpuMs="0.56">
     <rig preset="mesh-16"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="1.4" maxValue="1.4"></float>
@@ -11924,25 +11924,25 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\Aperture.frag" type="scene3d" geom="mesh" model="..\\Models\\Squid.glb" mood="dark,psychedelic" probability="0.35" complexity="1" gpuMs="0.56">
+  <TextureShader file="..\\Scene3D\\Aperture.frag" type="scene3d" geom="mesh" model="..\\Models\\DeepSquid.glb" mood="dark,psychedelic" probability="0.35" complexity="1" gpuMs="0.56">
     <rig preset="mesh-16"/>
-    <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
+    <float name="sizeP" minValue="0.75" maxValue="0.75"></float>
     <float name="spinP" minValue="1.7" maxValue="1.7"></float>
     <float name="patternP" minValue="3" maxValue="3"></float>
     <float name="tintP" minValue="0.7" maxValue="0.7"></float>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\Aperture.frag" type="scene3d" geom="mesh" model="..\\Models\\BronzeDancer.glb" mood="dark,psychedelic" probability="0.35" complexity="1" gpuMs="0.56">
+  <TextureShader file="..\\Scene3D\\Aperture.frag" type="scene3d" geom="mesh" model="..\\Models\\ScarfDancer.glb" mood="dark,psychedelic" probability="0.35" complexity="1" gpuMs="0.56">
     <rig preset="mesh-16"/>
-    <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
+    <float name="sizeP" minValue="1.3" maxValue="1.3"></float>
     <float name="spinP" minValue="1.9" maxValue="1.9"></float>
     <float name="patternP" minValue="2" maxValue="2"></float>
     <float name="tintP" minValue="2.9" maxValue="2.9"></float>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\ModalVibration.frag" type="scene3d" geom="mesh" model="..\\Models\\AbstractSculpture.glb" mood="dark,psychedelic" probability="0.35" complexity="2" gpuMs="0.57">
+  <TextureShader file="..\\Scene3D\\ModalVibration.frag" type="scene3d" geom="mesh" model="..\\Models\\SaddleRing.glb" mood="dark,psychedelic" probability="0.35" complexity="2" gpuMs="0.57">
     <rig preset="mesh-16"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="0.8" maxValue="0.8"></float>
@@ -11960,7 +11960,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\ModalVibration.frag" type="scene3d" geom="mesh" model="..\\Models\\Jukebox.glb" mood="aggressive,dark" probability="0.35" complexity="2" gpuMs="0.57">
+  <TextureShader file="..\\Scene3D\\ModalVibration.frag" type="scene3d" geom="mesh" model="..\\Models\\BubbleJukebox.glb" mood="aggressive,dark" probability="0.35" complexity="2" gpuMs="0.57">
     <rig preset="mesh-16"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="1.0" maxValue="1.0"></float>
@@ -11978,7 +11978,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\ModalVibration.frag" type="scene3d" geom="mesh" model="..\\Models\\LimestoneLion.glb" mood="dark,psychedelic" probability="0.35" complexity="2" gpuMs="0.57">
+  <TextureShader file="..\\Scene3D\\ModalVibration.frag" type="scene3d" geom="mesh" model="..\\Models\\SeatedLion.glb" mood="dark,psychedelic" probability="0.35" complexity="2" gpuMs="0.57">
     <rig preset="mesh-16"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="1.2" maxValue="1.2"></float>
@@ -11987,7 +11987,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\ChromeForm.frag" type="scene3d" geom="mesh" model="..\\Models\\AbstractSculpture.glb" mood="bright,dreamy" probability="0.35" complexity="3" gpuMs="0.57">
+  <TextureShader file="..\\Scene3D\\ChromeForm.frag" type="scene3d" geom="mesh" model="..\\Models\\SaddleRing.glb" mood="bright,dreamy" probability="0.35" complexity="3" gpuMs="0.57">
     <rig preset="mesh-16"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="0.9" maxValue="0.9"></float>
@@ -11997,7 +11997,7 @@
     <float name="envP" minValue="0.5" maxValue="1"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\ChromeForm.frag" type="scene3d" geom="mesh" model="..\\Models\\Jellyfish.glb" mood="bright,dreamy" probability="0.35" complexity="3" gpuMs="0.57">
+  <TextureShader file="..\\Scene3D\\ChromeForm.frag" type="scene3d" geom="mesh" model="..\\Models\\CompassJelly.glb" mood="bright,dreamy" probability="0.35" complexity="3" gpuMs="0.57">
     <rig preset="mesh-16"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="1.0" maxValue="1.0"></float>
@@ -12007,7 +12007,7 @@
     <float name="envP" minValue="0.5" maxValue="1"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\ChromeForm.frag" type="scene3d" geom="mesh" model="..\\Models\\MantaRay.glb" mood="bright,dreamy" probability="0.35" complexity="3" gpuMs="0.57">
+  <TextureShader file="..\\Scene3D\\ChromeForm.frag" type="scene3d" geom="mesh" model="..\\Models\\MantaBirostris.glb" mood="bright,dreamy" probability="0.35" complexity="3" gpuMs="0.57">
     <rig preset="mesh-16"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="1.1" maxValue="1.1"></float>
@@ -12027,9 +12027,9 @@
     <float name="envP" minValue="0.5" maxValue="1"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\ChromeForm.frag" type="scene3d" geom="mesh" model="..\\Models\\BronzeDancer.glb" mood="bright,dreamy" probability="0.35" complexity="3" gpuMs="0.57">
+  <TextureShader file="..\\Scene3D\\ChromeForm.frag" type="scene3d" geom="mesh" model="..\\Models\\ScarfDancer.glb" mood="bright,dreamy" probability="0.35" complexity="3" gpuMs="0.57">
     <rig preset="mesh-16"/>
-    <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
+    <float name="sizeP" minValue="1.2" maxValue="1.2"></float>
     <float name="spinP" minValue="1.4" maxValue="1.4"></float>
     <float name="brushP" minValue="0.6" maxValue="0.6"></float>
     <float name="tintP" minValue="3.1" maxValue="3.1"></float>
@@ -12037,7 +12037,7 @@
     <float name="envP" minValue="0.5" maxValue="1"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\ChromeForm.frag" type="scene3d" geom="mesh" model="..\\Models\\Squid.glb" mood="bright,dreamy" probability="0.35" complexity="3" gpuMs="0.57">
+  <TextureShader file="..\\Scene3D\\ChromeForm.frag" type="scene3d" geom="mesh" model="..\\Models\\DeepSquid.glb" mood="bright,dreamy" probability="0.35" complexity="3" gpuMs="0.57">
     <rig preset="mesh-16"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="1.5" maxValue="1.5"></float>
@@ -12056,7 +12056,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\MeshTerrain.frag" type="scene3d" geom="mesh" model="..\\Models\\LimestoneLion.glb" mood="calm,dark" probability="0.35" complexity="5" gpuMs="0.56">
+  <TextureShader file="..\\Scene3D\\MeshTerrain.frag" type="scene3d" geom="mesh" model="..\\Models\\SeatedLion.glb" mood="calm,dark" probability="0.35" complexity="5" gpuMs="0.56">
     <rig preset="mesh-16"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="speedP" minValue="0.9" maxValue="0.9"></float>
@@ -12074,7 +12074,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\MeshTerrain.frag" type="scene3d" geom="mesh" model="..\\Models\\HumpbackWhale.glb" mood="calm,dark" probability="0.35" complexity="5" gpuMs="0.56">
+  <TextureShader file="..\\Scene3D\\MeshTerrain.frag" type="scene3d" geom="mesh" model="..\\Models\\HumpbackCow.glb" mood="calm,dark" probability="0.35" complexity="5" gpuMs="0.56">
     <rig preset="mesh-16"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="speedP" minValue="1.1" maxValue="1.1"></float>
@@ -12110,9 +12110,9 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\ShadowTheatre.frag" type="scene3d" geom="mesh" model="..\\Models\\BronzeDancer.glb" mood="dark,calm" probability="0.35" complexity="3" gpuMs="0.57">
+  <TextureShader file="..\\Scene3D\\ShadowTheatre.frag" type="scene3d" geom="mesh" model="..\\Models\\ScarfDancer.glb" mood="dark,calm" probability="0.35" complexity="3" gpuMs="0.57">
     <rig preset="mesh-16"/>
-    <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
+    <float name="sizeP" minValue="0.85" maxValue="0.85"></float>
     <float name="spinP" minValue="1.0" maxValue="1.0"></float>
     <float name="nearP" minValue="1.4" maxValue="1.4"></float>
     <float name="tintP" minValue="3.2" maxValue="3.2"></float>
@@ -12121,7 +12121,7 @@
 
   <TextureShader file="..\\Scene3D\\ShadowTheatre.frag" type="scene3d" geom="mesh" model="..\\Models\\Seahorse.glb" mood="dark,calm" probability="0.35" complexity="3" gpuMs="0.57">
     <rig preset="mesh-16"/>
-    <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
+    <float name="sizeP" minValue="0.8" maxValue="0.8"></float>
     <float name="spinP" minValue="1.2" maxValue="1.2"></float>
     <float name="nearP" minValue="1.6" maxValue="1.6"></float>
     <float name="tintP" minValue="4.8" maxValue="4.8"></float>
@@ -12146,7 +12146,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\ShadowTheatre.frag" type="scene3d" geom="mesh" model="..\\Models\\Anglerfish.glb" mood="dark,calm" probability="0.35" complexity="3" gpuMs="0.57">
+  <TextureShader file="..\\Scene3D\\ShadowTheatre.frag" type="scene3d" geom="mesh" model="..\\Models\\AbyssAngler.glb" mood="dark,calm" probability="0.35" complexity="3" gpuMs="0.57">
     <rig preset="mesh-16"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="1.5" maxValue="1.5"></float>
@@ -12155,7 +12155,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\ShadowTheatre.frag" type="scene3d" geom="mesh" model="..\\Models\\LimestoneLion.glb" mood="dark,calm" probability="0.35" complexity="3" gpuMs="0.57">
+  <TextureShader file="..\\Scene3D\\ShadowTheatre.frag" type="scene3d" geom="mesh" model="..\\Models\\SeatedLion.glb" mood="dark,calm" probability="0.35" complexity="3" gpuMs="0.57">
     <rig preset="mesh-16"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="1.6" maxValue="1.6"></float>
@@ -12203,9 +12203,9 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\Assembly.frag" type="scene3d" geom="mesh" model="..\\Models\\BronzeDancer.glb" mood="dark,dreamy" probability="0.32" complexity="7" gpuMs="0.57">
+  <TextureShader file="..\\Scene3D\\Assembly.frag" type="scene3d" geom="mesh" model="..\\Models\\ScarfDancer.glb" mood="dark,dreamy" probability="0.32" complexity="7" gpuMs="0.57">
     <rig preset="mesh-14"/>
-    <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
+    <float name="sizeP" minValue="0.85" maxValue="0.85"></float>
     <float name="chunkP" minValue="18" maxValue="18"></float>
     <float name="spreadP" minValue="1.1" maxValue="1.1"></float>
     <float name="tintP" minValue="2.4" maxValue="2.4"></float>
@@ -12275,7 +12275,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\Dissolve.frag" type="scene3d" geom="mesh" model="..\\Models\\HumpbackWhale.glb" mood="dreamy,dark" probability="0.32" complexity="5" gpuMs="0.54">
+  <TextureShader file="..\\Scene3D\\Dissolve.frag" type="scene3d" geom="mesh" model="..\\Models\\HumpbackCow.glb" mood="dreamy,dark" probability="0.32" complexity="5" gpuMs="0.54">
     <rig preset="mesh-14"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="looseP" minValue="1.3" maxValue="1.3"></float>
@@ -12302,7 +12302,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\Dissolve.frag" type="scene3d" geom="mesh" model="..\\Models\\Jellyfish.glb" mood="dreamy,dark" probability="0.32" complexity="5" gpuMs="0.54">
+  <TextureShader file="..\\Scene3D\\Dissolve.frag" type="scene3d" geom="mesh" model="..\\Models\\CompassJelly.glb" mood="dreamy,dark" probability="0.32" complexity="5" gpuMs="0.54">
     <rig preset="mesh-14"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="looseP" minValue="1.5" maxValue="1.5"></float>
@@ -12338,7 +12338,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\Condensation.frag" type="scene3d" geom="mesh" model="..\\Models\\MantaRay.glb" mood="calm,dreamy" probability="0.32" complexity="4" gpuMs="1.12">
+  <TextureShader file="..\\Scene3D\\Condensation.frag" type="scene3d" geom="mesh" model="..\\Models\\MantaBirostris.glb" mood="calm,dreamy" probability="0.32" complexity="4" gpuMs="1.12">
     <rig preset="mesh-14"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="cloudP" minValue="1.1" maxValue="1.1"></float>
@@ -12347,7 +12347,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\Condensation.frag" type="scene3d" geom="mesh" model="..\\Models\\LimestoneLion.glb" mood="calm,dreamy" probability="0.32" complexity="4" gpuMs="1.12">
+  <TextureShader file="..\\Scene3D\\Condensation.frag" type="scene3d" geom="mesh" model="..\\Models\\SeatedLion.glb" mood="calm,dreamy" probability="0.32" complexity="4" gpuMs="1.12">
     <rig preset="mesh-14"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="cloudP" minValue="0.8" maxValue="0.8"></float>
@@ -12359,7 +12359,7 @@
   <!-- The six purpose-built asset sets, each in the family it was generated
        for, plus the leftover hulls spread through the space families. -->
 
-  <TextureShader file="..\\Scene3D\\ModalVibration.frag" type="scene3d" geom="mesh" model="..\\Models\\ChinesischerHaengegong.glb" mood="dark,psychedelic" probability="0.3" complexity="2" gpuMs="0.57">
+  <TextureShader file="..\\Scene3D\\ModalVibration.frag" type="scene3d" geom="mesh" model="..\\Models\\ChineseGong.glb" mood="dark,psychedelic" probability="0.3" complexity="2" gpuMs="0.57">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="0.7" maxValue="0.7"></float>
@@ -12368,7 +12368,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\ModalVibration.frag" type="scene3d" geom="mesh" model="..\\Models\\OrchesterBecken.glb" mood="aggressive,dark" probability="0.3" complexity="2" gpuMs="0.57">
+  <TextureShader file="..\\Scene3D\\ModalVibration.frag" type="scene3d" geom="mesh" model="..\\Models\\RideCymbal.glb" mood="aggressive,dark" probability="0.3" complexity="2" gpuMs="0.57">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="0.8" maxValue="0.8"></float>
@@ -12395,7 +12395,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\ModalVibration.frag" type="scene3d" geom="mesh" model="..\\Models\\SchlitztrommelAusMetall.glb" mood="dark,psychedelic" probability="0.3" complexity="2" gpuMs="0.57">
+  <TextureShader file="..\\Scene3D\\ModalVibration.frag" type="scene3d" geom="mesh" model="..\\Models\\TongueDrum.glb" mood="dark,psychedelic" probability="0.3" complexity="2" gpuMs="0.57">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="1.2" maxValue="1.2"></float>
@@ -12413,7 +12413,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\MeshTerrain.frag" type="scene3d" geom="mesh" model="..\\Models\\FlatToppedRockPlateau.glb" mood="calm,dark" probability="0.3" complexity="5" gpuMs="0.56">
+  <TextureShader file="..\\Scene3D\\MeshTerrain.frag" type="scene3d" geom="mesh" model="..\\Models\\TableMountain.glb" mood="calm,dark" probability="0.3" complexity="5" gpuMs="0.56">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="speedP" minValue="0.9" maxValue="0.9"></float>
@@ -12422,7 +12422,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\MeshTerrain.frag" type="scene3d" geom="mesh" model="..\\Models\\FracturedMonolith.glb" mood="calm,dark" probability="0.3" complexity="5" gpuMs="0.56">
+  <TextureShader file="..\\Scene3D\\MeshTerrain.frag" type="scene3d" geom="mesh" model="..\\Models\\SplitMenhir.glb" mood="calm,dark" probability="0.3" complexity="5" gpuMs="0.56">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="speedP" minValue="1.0" maxValue="1.0"></float>
@@ -12431,7 +12431,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\MeshTerrain.frag" type="scene3d" geom="mesh" model="..\\Models\\RidgedRidgeBlock.glb" mood="calm,dark" probability="0.3" complexity="5" gpuMs="0.56">
+  <TextureShader file="..\\Scene3D\\MeshTerrain.frag" type="scene3d" geom="mesh" model="..\\Models\\RidgeBlock.glb" mood="calm,dark" probability="0.3" complexity="5" gpuMs="0.56">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="speedP" minValue="1.1" maxValue="1.1"></float>
@@ -12440,7 +12440,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\MeshTerrain.frag" type="scene3d" geom="mesh" model="..\\Models\\WeatheredWedgeStone.glb" mood="calm,dark" probability="0.3" complexity="5" gpuMs="0.56">
+  <TextureShader file="..\\Scene3D\\MeshTerrain.frag" type="scene3d" geom="mesh" model="..\\Models\\SlateWedge.glb" mood="calm,dark" probability="0.3" complexity="5" gpuMs="0.56">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="speedP" minValue="1.2" maxValue="1.2"></float>
@@ -12494,7 +12494,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\ChromeForm.frag" type="scene3d" geom="mesh" model="..\\Models\\FluessigerTropfen.glb" mood="bright,dreamy" probability="0.3" complexity="3" gpuMs="0.57">
+  <TextureShader file="..\\Scene3D\\ChromeForm.frag" type="scene3d" geom="mesh" model="..\\Models\\DropCrown.glb" mood="bright,dreamy" probability="0.3" complexity="3" gpuMs="0.57">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="0.9" maxValue="0.9"></float>
@@ -12504,7 +12504,7 @@
     <float name="envP" minValue="0.5" maxValue="1"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\ChromeForm.frag" type="scene3d" geom="mesh" model="..\\Models\\UnendlicheSchleife.glb" mood="bright,dreamy" probability="0.3" complexity="3" gpuMs="0.57">
+  <TextureShader file="..\\Scene3D\\ChromeForm.frag" type="scene3d" geom="mesh" model="..\\Models\\EndlessBand.glb" mood="bright,dreamy" probability="0.3" complexity="3" gpuMs="0.57">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="1.0" maxValue="1.0"></float>
@@ -12514,7 +12514,7 @@
     <float name="envP" minValue="0.5" maxValue="1"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\ChromeForm.frag" type="scene3d" geom="mesh" model="..\\Models\\VerschlungenerKnoten.glb" mood="bright,dreamy" probability="0.3" complexity="3" gpuMs="0.57">
+  <TextureShader file="..\\Scene3D\\ChromeForm.frag" type="scene3d" geom="mesh" model="..\\Models\\RopeKnot.glb" mood="bright,dreamy" probability="0.3" complexity="3" gpuMs="0.57">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="1.1" maxValue="1.1"></float>
@@ -12524,7 +12524,7 @@
     <float name="envP" minValue="0.5" maxValue="1"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\ChromeForm.frag" type="scene3d" geom="mesh" model="..\\Models\\ErstarrteWelle.glb" mood="bright,dreamy" probability="0.3" complexity="3" gpuMs="0.57">
+  <TextureShader file="..\\Scene3D\\ChromeForm.frag" type="scene3d" geom="mesh" model="..\\Models\\BreakingWave.glb" mood="bright,dreamy" probability="0.3" complexity="3" gpuMs="0.57">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="1.2" maxValue="1.2"></float>
@@ -12534,7 +12534,7 @@
     <float name="envP" minValue="0.5" maxValue="1"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\ChromeForm.frag" type="scene3d" geom="mesh" model="..\\Models\\BiomorpheZelle.glb" mood="bright,dreamy" probability="0.3" complexity="3" gpuMs="0.57">
+  <TextureShader file="..\\Scene3D\\ChromeForm.frag" type="scene3d" geom="mesh" model="..\\Models\\Radiolarian.glb" mood="bright,dreamy" probability="0.3" complexity="3" gpuMs="0.57">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="1.3" maxValue="1.3"></float>
@@ -12544,7 +12544,7 @@
     <float name="envP" minValue="0.5" maxValue="1"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\ShadowTheatre.frag" type="scene3d" geom="mesh" model="..\\Models\\CrescentScythe.glb" mood="dark,calm" probability="0.3" complexity="3" gpuMs="0.57">
+  <TextureShader file="..\\Scene3D\\ShadowTheatre.frag" type="scene3d" geom="mesh" model="..\\Models\\ArmillarySphere.glb" mood="dark,calm" probability="0.3" complexity="3" gpuMs="0.57">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="0.8" maxValue="0.8"></float>
@@ -12553,7 +12553,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\ShadowTheatre.frag" type="scene3d" geom="mesh" model="..\\Models\\HornedAnvil.glb" mood="dark,calm" probability="0.3" complexity="3" gpuMs="0.57">
+  <TextureShader file="..\\Scene3D\\ShadowTheatre.frag" type="scene3d" geom="mesh" model="..\\Models\\SmithsAnvil.glb" mood="dark,calm" probability="0.3" complexity="3" gpuMs="0.57">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="0.9" maxValue="0.9"></float>
@@ -12562,7 +12562,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\ShadowTheatre.frag" type="scene3d" geom="mesh" model="..\\Models\\SpikedKingCrown.glb" mood="dark,calm" probability="0.3" complexity="3" gpuMs="0.57">
+  <TextureShader file="..\\Scene3D\\ShadowTheatre.frag" type="scene3d" geom="mesh" model="..\\Models\\RoyalCrown.glb" mood="dark,calm" probability="0.3" complexity="3" gpuMs="0.57">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="1.0" maxValue="1.0"></float>
@@ -12571,16 +12571,16 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\ShadowTheatre.frag" type="scene3d" geom="mesh" model="..\\Models\\OversizedKey.glb" mood="dark,calm" probability="0.3" complexity="3" gpuMs="0.57">
+  <TextureShader file="..\\Scene3D\\ShadowTheatre.frag" type="scene3d" geom="mesh" model="..\\Models\\BaroqueKey.glb" mood="dark,calm" probability="0.3" complexity="3" gpuMs="0.57">
     <rig preset="mesh-15"/>
-    <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
+    <float name="sizeP" minValue="0.85" maxValue="0.85"></float>
     <float name="spinP" minValue="1.1" maxValue="1.1"></float>
     <float name="nearP" minValue="1.2" maxValue="1.2"></float>
     <float name="tintP" minValue="2.10" maxValue="2.10"></float>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\ShadowTheatre.frag" type="scene3d" geom="mesh" model="..\\Models\\GotischesMasswerkMedaillon.glb" mood="dark,calm" probability="0.3" complexity="3" gpuMs="0.57">
+  <TextureShader file="..\\Scene3D\\ShadowTheatre.frag" type="scene3d" geom="mesh" model="..\\Models\\TraceryMedallion.glb" mood="dark,calm" probability="0.3" complexity="3" gpuMs="0.57">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="1.2" maxValue="1.2"></float>
@@ -12589,7 +12589,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\ShadowTheatre.frag" type="scene3d" geom="mesh" model="..\\Models\\SchmiedeeisernesZiergitter.glb" mood="dark,calm" probability="0.3" complexity="3" gpuMs="0.57">
+  <TextureShader file="..\\Scene3D\\ShadowTheatre.frag" type="scene3d" geom="mesh" model="..\\Models\\WroughtGrille.glb" mood="dark,calm" probability="0.3" complexity="3" gpuMs="0.57">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="1.3" maxValue="1.3"></float>
@@ -12598,7 +12598,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\ShadowTheatre.frag" type="scene3d" geom="mesh" model="..\\Models\\SkelettBogenTraeger.glb" mood="dark,calm" probability="0.3" complexity="3" gpuMs="0.57">
+  <TextureShader file="..\\Scene3D\\ShadowTheatre.frag" type="scene3d" geom="mesh" model="..\\Models\\IronArch.glb" mood="dark,calm" probability="0.3" complexity="3" gpuMs="0.57">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="1.4" maxValue="1.4"></float>
@@ -12607,25 +12607,25 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\ShadowTheatre.frag" type="scene3d" geom="mesh" model="..\\Models\\ArchitektonischesHolzgeflecht.glb" mood="dark,calm" probability="0.3" complexity="3" gpuMs="0.57">
+  <TextureShader file="..\\Scene3D\\ShadowTheatre.frag" type="scene3d" geom="mesh" model="..\\Models\\WovenTower.glb" mood="dark,calm" probability="0.3" complexity="3" gpuMs="0.57">
     <rig preset="mesh-15"/>
-    <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
+    <float name="sizeP" minValue="0.75" maxValue="0.75"></float>
     <float name="spinP" minValue="1.5" maxValue="1.5"></float>
     <float name="nearP" minValue="1.6" maxValue="1.6"></float>
     <float name="tintP" minValue="4.90" maxValue="4.90"></float>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\ShadowTheatre.frag" type="scene3d" geom="mesh" model="..\\Models\\MasswerkRosette.glb" mood="dark,calm" probability="0.3" complexity="3" gpuMs="0.57">
+  <TextureShader file="..\\Scene3D\\ShadowTheatre.frag" type="scene3d" geom="mesh" model="..\\Models\\RoseWindow.glb" mood="dark,calm" probability="0.3" complexity="3" gpuMs="0.57">
     <rig preset="mesh-15"/>
-    <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
+    <float name="sizeP" minValue="0.75" maxValue="0.75"></float>
     <float name="spinP" minValue="1.6" maxValue="1.6"></float>
     <float name="nearP" minValue="1.8" maxValue="1.8"></float>
     <float name="tintP" minValue="5.60" maxValue="5.60"></float>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\Aperture.frag" type="scene3d" geom="mesh" model="..\\Models\\CrescentScythe.glb" mood="dark,psychedelic" probability="0.3" complexity="1" gpuMs="0.56">
+  <TextureShader file="..\\Scene3D\\Aperture.frag" type="scene3d" geom="mesh" model="..\\Models\\ArmillarySphere.glb" mood="dark,psychedelic" probability="0.3" complexity="1" gpuMs="0.56">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="0.9" maxValue="0.9"></float>
@@ -12634,7 +12634,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\Aperture.frag" type="scene3d" geom="mesh" model="..\\Models\\HornedAnvil.glb" mood="dark,psychedelic" probability="0.3" complexity="1" gpuMs="0.56">
+  <TextureShader file="..\\Scene3D\\Aperture.frag" type="scene3d" geom="mesh" model="..\\Models\\SmithsAnvil.glb" mood="dark,psychedelic" probability="0.3" complexity="1" gpuMs="0.56">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="1.0" maxValue="1.0"></float>
@@ -12643,7 +12643,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\Aperture.frag" type="scene3d" geom="mesh" model="..\\Models\\SpikedKingCrown.glb" mood="dark,psychedelic" probability="0.3" complexity="1" gpuMs="0.56">
+  <TextureShader file="..\\Scene3D\\Aperture.frag" type="scene3d" geom="mesh" model="..\\Models\\RoyalCrown.glb" mood="dark,psychedelic" probability="0.3" complexity="1" gpuMs="0.56">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="1.1" maxValue="1.1"></float>
@@ -12652,43 +12652,43 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\Aperture.frag" type="scene3d" geom="mesh" model="..\\Models\\OversizedKey.glb" mood="dark,psychedelic" probability="0.3" complexity="1" gpuMs="0.56">
+  <TextureShader file="..\\Scene3D\\Aperture.frag" type="scene3d" geom="mesh" model="..\\Models\\BaroqueKey.glb" mood="dark,psychedelic" probability="0.3" complexity="1" gpuMs="0.56">
     <rig preset="mesh-15"/>
-    <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
+    <float name="sizeP" minValue="0.62" maxValue="0.62"></float>
     <float name="spinP" minValue="1.2" maxValue="1.2"></float>
     <float name="patternP" minValue="3" maxValue="3"></float>
     <float name="tintP" minValue="3.00" maxValue="3.00"></float>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\Aperture.frag" type="scene3d" geom="mesh" model="..\\Models\\GotischesMasswerkMedaillon.glb" mood="dark,psychedelic" probability="0.3" complexity="1" gpuMs="0.56">
+  <TextureShader file="..\\Scene3D\\Aperture.frag" type="scene3d" geom="mesh" model="..\\Models\\TraceryMedallion.glb" mood="dark,psychedelic" probability="0.3" complexity="1" gpuMs="0.56">
     <rig preset="mesh-15"/>
-    <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
+    <float name="sizeP" minValue="0.85" maxValue="0.85"></float>
     <float name="spinP" minValue="1.3" maxValue="1.3"></float>
     <float name="patternP" minValue="0" maxValue="0"></float>
     <float name="tintP" minValue="4.00" maxValue="4.00"></float>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\Aperture.frag" type="scene3d" geom="mesh" model="..\\Models\\SchmiedeeisernesZiergitter.glb" mood="dark,psychedelic" probability="0.3" complexity="1" gpuMs="0.56">
+  <TextureShader file="..\\Scene3D\\Aperture.frag" type="scene3d" geom="mesh" model="..\\Models\\WroughtGrille.glb" mood="dark,psychedelic" probability="0.3" complexity="1" gpuMs="0.56">
     <rig preset="mesh-15"/>
-    <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
+    <float name="sizeP" minValue="0.85" maxValue="0.85"></float>
     <float name="spinP" minValue="1.4" maxValue="1.4"></float>
     <float name="patternP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="5.00" maxValue="5.00"></float>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\Assembly.frag" type="scene3d" geom="mesh" model="..\\Models\\SpikedKingCrown.glb" mood="dark,dreamy" probability="0.3" complexity="7" gpuMs="0.57">
+  <TextureShader file="..\\Scene3D\\Assembly.frag" type="scene3d" geom="mesh" model="..\\Models\\RoyalCrown.glb" mood="dark,dreamy" probability="0.3" complexity="7" gpuMs="0.57">
     <rig preset="mesh-15"/>
-    <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
+    <float name="sizeP" minValue="0.85" maxValue="0.85"></float>
     <float name="chunkP" minValue="18" maxValue="18"></float>
     <float name="spreadP" minValue="1.1" maxValue="1.1"></float>
     <float name="tintP" minValue="0.00" maxValue="0.00"></float>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\Assembly.frag" type="scene3d" geom="mesh" model="..\\Models\\HornedAnvil.glb" mood="dark,dreamy" probability="0.3" complexity="7" gpuMs="0.57">
+  <TextureShader file="..\\Scene3D\\Assembly.frag" type="scene3d" geom="mesh" model="..\\Models\\SmithsAnvil.glb" mood="dark,dreamy" probability="0.3" complexity="7" gpuMs="0.57">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="chunkP" minValue="14" maxValue="14"></float>
@@ -12697,7 +12697,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\Assembly.frag" type="scene3d" geom="mesh" model="..\\Models\\MasswerkRosette.glb" mood="dark,dreamy" probability="0.3" complexity="7" gpuMs="0.57">
+  <TextureShader file="..\\Scene3D\\Assembly.frag" type="scene3d" geom="mesh" model="..\\Models\\RoseWindow.glb" mood="dark,dreamy" probability="0.3" complexity="7" gpuMs="0.57">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="chunkP" minValue="22" maxValue="22"></float>
@@ -12706,7 +12706,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\Dissolve.frag" type="scene3d" geom="mesh" model="..\\Models\\ErstarrteWelle.glb" mood="dreamy,dark" probability="0.3" complexity="5" gpuMs="0.54">
+  <TextureShader file="..\\Scene3D\\Dissolve.frag" type="scene3d" geom="mesh" model="..\\Models\\BreakingWave.glb" mood="dreamy,dark" probability="0.3" complexity="5" gpuMs="0.54">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="looseP" minValue="1.2" maxValue="1.2"></float>
@@ -12715,7 +12715,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\Dissolve.frag" type="scene3d" geom="mesh" model="..\\Models\\FracturedMonolith.glb" mood="dreamy,dark" probability="0.3" complexity="5" gpuMs="0.54">
+  <TextureShader file="..\\Scene3D\\Dissolve.frag" type="scene3d" geom="mesh" model="..\\Models\\SplitMenhir.glb" mood="dreamy,dark" probability="0.3" complexity="5" gpuMs="0.54">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="looseP" minValue="0.9" maxValue="0.9"></float>
@@ -12724,7 +12724,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\Condensation.frag" type="scene3d" geom="mesh" model="..\\Models\\UnendlicheSchleife.glb" mood="calm,dreamy" probability="0.3" complexity="4" gpuMs="1.12">
+  <TextureShader file="..\\Scene3D\\Condensation.frag" type="scene3d" geom="mesh" model="..\\Models\\EndlessBand.glb" mood="calm,dreamy" probability="0.3" complexity="4" gpuMs="1.12">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="cloudP" minValue="0.9" maxValue="0.9"></float>
@@ -12733,7 +12733,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\Condensation.frag" type="scene3d" geom="mesh" model="..\\Models\\CrescentScythe.glb" mood="calm,dreamy" probability="0.3" complexity="4" gpuMs="1.12">
+  <TextureShader file="..\\Scene3D\\Condensation.frag" type="scene3d" geom="mesh" model="..\\Models\\ArmillarySphere.glb" mood="calm,dreamy" probability="0.3" complexity="4" gpuMs="1.12">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="cloudP" minValue="1.0" maxValue="1.0"></float>
@@ -12742,7 +12742,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\CrossSection.frag" type="scene3d" geom="mesh" model="..\\Models\\VerschlungenerKnoten.glb" mood="dark,dreamy" probability="0.3" complexity="4" gpuMs="0.55">
+  <TextureShader file="..\\Scene3D\\CrossSection.frag" type="scene3d" geom="mesh" model="..\\Models\\RopeKnot.glb" mood="dark,dreamy" probability="0.3" complexity="4" gpuMs="0.55">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="1.0" maxValue="1.0"></float>
@@ -12751,11 +12751,11 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\CrossSection.frag" type="scene3d" geom="mesh" model="..\\Models\\SkelettBogenTraeger.glb" mood="dark,dreamy" probability="0.3" complexity="4" gpuMs="0.55">
+  <TextureShader file="..\\Scene3D\\CrossSection.frag" type="scene3d" geom="mesh" model="..\\Models\\IronArch.glb" mood="dark,dreamy" probability="0.3" complexity="4" gpuMs="0.55">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="spinP" minValue="0.8" maxValue="0.8"></float>
-    <float name="axisP" minValue="2" maxValue="2"></float>
+    <float name="axisP" minValue="0" maxValue="0"></float>
     <float name="tintP" minValue="5.04" maxValue="5.04"></float>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
@@ -12965,10 +12965,10 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\MeshRocketLaunch.frag" type="scene3d" geom="mesh" model="..\\Models\\RocketLaunchPad.glb" model2="..\\Models\\OrbitalLaunchRocket.glb" mood="dark,aggressive" probability="0.45" complexity="4" minTimeSolo="45" maxTimeSolo="70" gpuMs="0.61">
+  <TextureShader file="..\\Scene3D\\MeshRocketLaunch.frag" type="scene3d" geom="mesh" model="..\\Models\\LumenPad.glb" model2="..\\Models\\LumenLauncher.glb" mood="dark,aggressive" probability="0.45" complexity="4" minTimeSolo="45" maxTimeSolo="70" gpuMs="0.61">
     <rig preset="mesh-15"/>
-    <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
-    <float name="platP" minValue="0.44" maxValue="0.44"></float>
+    <float name="sizeP" minValue="1.2" maxValue="1.2"></float>
+    <float name="platP" minValue="0.1894" maxValue="0.1894"></float>
     <float name="offP" minValue="0.0" maxValue="0.0"></float>
     <float name="depthP" minValue="0.0" maxValue="0.0"></float>
     <float name="liftP" minValue="0" maxValue="1"></float>
@@ -12976,7 +12976,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\MeshPeacockDisplay.frag" type="scene3d" geom="mesh" model="..\\Models\\DisplayingPeacock.glb" mood="bright,dreamy,calm" probability="0.45" complexity="3" gpuMs="0.59">
+  <TextureShader file="..\\Scene3D\\MeshPeacockDisplay.frag" type="scene3d" geom="mesh" model="..\\Models\\TrainPeacock.glb" mood="bright,dreamy,calm" probability="0.45" complexity="3" gpuMs="0.59">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="yawP" minValue="0.0" maxValue="0.0"></float>
@@ -12984,7 +12984,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\MeshPipeOrgan.frag" type="scene3d" geom="mesh" model="..\\Models\\BaroqueChurchOrgan.glb" mood="dark,calm,dreamy" probability="0.45" complexity="3" gpuMs="0.59">
+  <TextureShader file="..\\Scene3D\\MeshPipeOrgan.frag" type="scene3d" geom="mesh" model="..\\Models\\ChurchOrgan.glb" mood="dark,calm,dreamy" probability="0.45" complexity="3" gpuMs="0.59">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="yawP" minValue="0.0" maxValue="0.0"></float>
@@ -13000,7 +13000,7 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\MeshTermiteMound.frag" type="scene3d" geom="mesh" model="..\\Models\\TermiteMound.glb" mood="calm,dreamy,dark" probability="0.45" complexity="1" gpuMs="0.53">
+  <TextureShader file="..\\Scene3D\\MeshTermiteMound.frag" type="scene3d" geom="mesh" model="..\\Models\\TermiteCathedral.glb" mood="calm,dreamy,dark" probability="0.45" complexity="1" gpuMs="0.53">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="yawP" minValue="0.0" maxValue="0.0"></float>
@@ -13015,15 +13015,15 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\MeshHeliostatField.frag" type="scene3d" geom="mesh" model="..\\Models\\SolarReceiverTower_lod.glb" model2="..\\Models\\HeliostatMirror_lod.glb" instances="160" mood="bright,calm" probability="0.45" complexity="1" gpuMs="0.53">
+  <TextureShader file="..\\Scene3D\\MeshHeliostatField.frag" type="scene3d" geom="mesh" model="..\\Models\\SolarReceiverTower_lod.glb" model2="..\\Models\\Heliostat.glb" instances="160" mood="bright,calm" probability="0.45" complexity="1" gpuMs="0.53">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
-    <float name="mirrorP" minValue="1.0" maxValue="1.0"></float>
+    <float name="mirrorP" minValue="1.35" maxValue="1.35"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\MeshTuningForks.frag" type="scene3d" geom="mesh" model="..\\Models\\TuningFork_lod.glb" instances="12" mood="calm,dark,dreamy" probability="0.45" complexity="5" gpuMs="0.44">
+  <TextureShader file="..\\Scene3D\\MeshTuningForks.frag" type="scene3d" geom="mesh" model="..\\Models\\ConcertFork.glb" instances="12" mood="calm,dark,dreamy" probability="0.45" complexity="5" gpuMs="0.44">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
@@ -13063,23 +13063,23 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\MeshCandleChapel.frag" type="scene3d" geom="mesh" model="..\\Models\\PillarCandle_lod.glb" instances="300" mood="calm,dark,dreamy" probability="0.45" complexity="3" gpuMs="0.43">
+  <TextureShader file="..\\Scene3D\\MeshCandleChapel.frag" type="scene3d" geom="mesh" model="..\\Models\\Candle.glb" instances="300" mood="calm,dark,dreamy" probability="0.45" complexity="3" gpuMs="0.43">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\MeshServerAisle.frag" type="scene3d" geom="mesh" model="..\\Models\\ServerRack_lod.glb" instances="16" mood="dark,aggressive" probability="0.45" complexity="3" gpuMs="0.41">
+  <TextureShader file="..\\Scene3D\\MeshServerAisle.frag" type="scene3d" geom="mesh" model="..\\Models\\RackCabinet.glb" instances="16" mood="dark,aggressive" probability="0.45" complexity="3" gpuMs="0.41">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\MeshDominoWave.frag" type="scene3d" geom="mesh" model="..\\Models\\DominoTile_lod.glb" instances="224" mood="dark,calm" probability="0.45" complexity="6" minTimeSolo="40" maxTimeSolo="60" gpuMs="0.47">
+  <TextureShader file="..\\Scene3D\\MeshDominoWave.frag" type="scene3d" geom="mesh" model="..\\Models\\Domino.glb" instances="224" mood="dark,calm" probability="0.45" complexity="6" minTimeSolo="40" maxTimeSolo="60" gpuMs="0.47">
     <rig preset="mesh-15"/>
-    <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
+    <float name="sizeP" minValue="1.4" maxValue="1.4"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
     <float name="shadowMapP" minValue="0.6" maxValue="1"></float>
@@ -13096,12 +13096,12 @@
     <float name="shaftP" minValue="-1.5" maxValue="0.35"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\MeshMetronomes.frag" type="scene3d" geom="mesh" model="..\\Models\\Metronome_lod.glb" model2="..\\Models\\Pendulum_lod.glb" instances="12" mood="dark,calm" probability="0.45" complexity="7" gpuMs="0.50">
+  <TextureShader file="..\\Scene3D\\MeshMetronomes.frag" type="scene3d" geom="mesh" model="..\\Models\\MetronomeCase.glb" model2="..\\Models\\MetronomeRod.glb" instances="12" mood="dark,calm" probability="0.45" complexity="7" gpuMs="0.50">
     <rig preset="mesh-15"/>
-    <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
-    <float name="armP" minValue="0.75" maxValue="0.75"></float>
-    <float name="pivotP" minValue="0.30" maxValue="0.30"></float>
-    <float name="frontP" minValue="1.05" maxValue="1.05"></float>
+    <float name="sizeP" minValue="1.3" maxValue="1.3"></float>
+    <float name="armP" minValue="0.80" maxValue="0.80"></float>
+    <float name="pivotP" minValue="0.152" maxValue="0.152"></float>
+    <float name="frontP" minValue="0.91" maxValue="0.91"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
     <float name="shadowMapP" minValue="0.6" maxValue="1"></float>
@@ -13120,7 +13120,7 @@
     <float name="shadowMapP" minValue="0.6" maxValue="1"></float>
   </TextureShader>
 
-  <TextureShader file="..\\Scene3D\\MeshFoundryPour.frag" type="scene3d" geom="mesh" model="..\\Models\\SandMould.glb" model2="..\\Models\\FoundryLadle.glb" mood="dark,aggressive,dreamy" probability="0.45" complexity="4" minTimeSolo="40" maxTimeSolo="60" gpuMs="0.47">
+  <TextureShader file="..\\Scene3D\\MeshFoundryPour.frag" type="scene3d" geom="mesh" model="..\\Models\\FoundryFlask.glb" model2="..\\Models\\CraneLadle.glb" mood="dark,aggressive,dreamy" probability="0.45" complexity="4" minTimeSolo="40" maxTimeSolo="60" gpuMs="0.47">
     <rig preset="mesh-15"/>
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="ladleP" minValue="0.8" maxValue="0.8"></float>

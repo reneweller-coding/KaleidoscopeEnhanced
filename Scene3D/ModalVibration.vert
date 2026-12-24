@@ -22,6 +22,8 @@
  *  @author René Weller
  */
 
+#define MESH_EVEN 45000 ///< About so many triangles of one size: the loader cuts the large ones (Scene3DShader.cpp).
+
 in vec4 attrA; ///< Vertex attribute A (meaning per geometry kind, see the stage's header; e.g. position or u/v and an
                ///< index).
 in vec4 attrB; ///< Vertex attribute B (meaning per geometry kind; e.g. normal or per-element seeds).
@@ -127,7 +129,7 @@ void main()
         float       rot_y = time * 0.14 * spinP;
         float       cy = cos( rot_y ), sy = sin( rot_y );
         mat3        spin = mat3( cy, 0.0, -sy, 0.0, 1.0, 0.0, sy, 0.0, cy );
-        const float tilt_x = 0.18;
+        const float tilt_x = -0.18; // from above (until 24.12.2026 the sign showed every object from below)
         float       cx = cos( tilt_x ), sx = sin( tilt_x );
         mat3        tilt = mat3( 1.0, 0.0, 0.0, 0.0, cx, sx, 0.0, -sx, cx );
         mat3        rot = tilt * spin;

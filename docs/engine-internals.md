@@ -17402,3 +17402,102 @@ of the time, 4.8 s at the longest (DefectLab, a pale photo of which the pattern 
 7.2 s, 1.2 % of the time below 0.045).
 
 Not covered: the preset editor has no trial, and a look between 0.055 and 0.08 stays where it was judged good at first.
+
+## 24.12.2026 (118): the workshop -- the other models, looked at from every side and rebuilt where they were wrong
+
+After the ships and stations (99) the user asked for the rest: sculptures, instruments, animals, rocks, the props of the real-object
+scenes.  All 65 were rendered from all sides.  Twenty are fine and stay.  The others missed what they were called or had fallen apart: a
+bronze dancer with three legs, an arch with two struts hanging in the air, a gong that was a bowl, a tuning fork stuck in its box with the
+tines down, a knot with open ends, hair-thin threads hanging from five of the free forms, a mountain ridge that was a pyramid of bricks,
+dominoes, candles and server racks crumpled by the thinning they had needed.  They are replaced by objects that `Tools/workshop` computes (`python
+Tools/workshop/build.py Models`, about six minutes, four at a time; `OUT NAME ... --draft` for some, quicker).  The designs are this
+project's own; nothing was taken from a photo or another model.
+
+* `bench.py` is the bench: a **Body** collects parts (box, lathe, tube, pipe, sweep, plate, grid, ball), each with a *material that is a
+  function of the place* -- p.p in the object, p.q in the part, the normal, the shade --, and `bake()` lays every surface out as a chart,
+  asks the materials for each texel and writes base colour, roughness and metal, relief, light.  So the grain of a plank runs through its
+  end and rust sits in the corners, without anything being unwrapped by hand.  The shade of the sky is part of the base colour; a model of
+  the workshop has no COLOR_0.
+* **Field** is for what has grown or was carved: a distance field of balls and limbs with smooth unions and cuts, made into a surface
+  (surface nets) and thinned: `thin()` collapses edges by their quadric error, thousands of independent ones at a time, from two million
+  triangles to 150 000 in some ten seconds.  Folds stay, plains get large triangles.
+* `stuff.py` has the materials (woods, brass, iron with its rust, stone with moss and runs, paint, cloth, letters), `sound.py` the
+  instruments and devices, `craft.py` the smith's, mason's and founder's work, `works.py` rack, heliostat, a civil launch vehicle and its
+  pad, `form.py` the free forms (a ring of saddles, a breaking wave, the crown of a drop, an endless band, a rope knot, a radiolarian),
+  `ground.py` rock -- a block of mountains worn down by running water in the computer --, `wild.py` the animals, `figures.py` the dancer
+  and the lion.
+
+| | triangles, median | all together | files |
+|---|---|---|---|
+| the 46 before | 275 000 | 11.0 million | 508 MB |
+| the 46 now | 36 000 | 3.3 million | 217 MB |
+
+The names are new, so a program and a set of presets from before go on finding their files; `Presets/*.xml` name the new ones.  An old
+scythe is the one thing that was not rebuilt as what it was: an armillary sphere stands in its place.
+
+The ball on its rod stays where it is a pendulum (MeshPendulumWave); the metronomes, which had borrowed it, have a rod with a sliding
+weight of their own.
+
+**The scenes that knew their old model by heart** were changed with it, and some of what they had assumed was wrong all along:
+
+* **MeshFoundryPour** tipped the whole ladle about its middle, and *away* from the mould, and the melt ran as a straight line from a rim
+  that stood higher than before.  Now the pan alone turns in its yoke, chain and hook hang still, the melt leaves the spout when that is
+  low enough and falls in a parabola -- also in front of what stands behind it --, and the pouring cup fills before the risers do.
+* **AnglerfishAbyss** lit the fish by a lamp that stood in the water: the lure moved, its light did not.  The lamp hangs on the lure now.
+  The light organs were cells of the *water*, through which the fish drifted, so they went on and off; the model says where they are.
+* **Creature**: a whale beats its flukes up and down (mode 4), not from side to side; the squid hangs upright and moves its arms (mode 3).
+  Light organs of a model glow, and the band of light runs over them alone.
+* **MeshHeliostatField** tipped mirror, pylon and foot together.  The mirrors tilt about their axis, the head turns, the pylon stands.
+* **MeshMetronomes**: the rod swings in the plane of the sloping front instead of upright a hand's breadth before it.
+* **MeshPeacockDisplay**: the quiver moved every vertex along its normal, front and back of a feather apart -- it swelled.  It moves the
+  feather.
+* **MeshRocketLaunch**: launcher and pad are drawn in one scale; it stands in the ring, its bells below, and the pad's lamps are lamps.
+* **MeshServerAisle**: the diodes went on and off within a frame; they swell.  They and the lamps of **SpectroDevice** come from the
+  model's light map: there the tubes, meters and diodes of the device show the spectrum, from low on the left to high on the right.
+* Relief for the five scenes that had read no normal map yet (candles, dominoes, metronomes, foundry, anglerfish).
+
+**What the running program showed**, once every scene had been looked at with its new model:
+
+* **Even triangles.**  Condensation (a puff per triangle), Dissolve (a grain), Assembly and ShatterSculpture (a shard) and ModalVibration
+  (a bending) take it that a model has some hundred thousand triangles of about one size.  The generated ones did; a computed one has flat
+  walls of two triangles -- a plinth of twelve dots, splinters as long as the jukebox.  A scene that needs even triangles says so in its
+  vertex shader, `#define MESH_EVEN 110000`; the loader reads it (`wantedTriangles`) and cuts every edge that is too long
+  (`evenOutTriangles`, MeshImport.cpp).  Whether and where an edge is cut depends on its two ends alone, so both triangles at it cut alike
+  and no crack opens; and it is cut a little off its middle, by a hash of its place, for a wall cut exactly in half again and again was a
+  lattice, its puffs in rank and file.  (The self test cuts a slab of twelve triangles and looks for open edges.)  The ships of section 99 have the same large walls and gain the same.
+* **From above.**  Seven scenes tilt their object "a hair from above", says the comment; the sign was wrong, and one looked at it from
+  below (ModalVibration, CrossSection, Aperture, Hologram, SpectroDevice, ChromeForm, ShadowTheatre).  With the old models, most of them
+  without a clear top, nobody had seen it.
+* **Specks.**  The marine snow of Creature and the dust of ShatterSculpture were value noise above a threshold: angular flakes.  They are
+  round points now, each at a place of its own in its cell, of its own size.
+* **Dominoes.**  A fallen tile leaned at a fixed angle, right for the old model: the new one, taller and of true proportions, cut into the
+  next.  `leanAngle` follows from the contact -- the top edge of a tile rests on the back of its neighbour --, from thickness, height and
+  pitch; the tile tips over its front lower edge.
+* **Aperture**: an ornament that is flat and pierced read as a closed disc, because the walls of its holes were as bright as its face.  They
+  are dark now, and one sees through.
+
+## 24.12.2026 (119): only what is missing -- the extra content in the installer and in the setup tool
+
+The installer fetched every ticked pack, and it remembers the ticks: every update downloaded two gigabytes again.  The setup tool looked only
+whether *something* was in the folder: whoever had the models of an earlier edition counted as served and lacked the new ones.  And nobody
+removed what an earlier edition had left: 160 models, two gigabytes, no scene names them any more.  (The user's idea; the synth Noctuary's
+installer has worked like this for some weeks.)
+
+* `Tools/make_content_list.py` writes `Engine/content-list.txt`: the archives with length, hash, group and release, every file in them with
+  its length, and the files of all earlier editions that are in none of them.  A published archive is read where it is -- its table of
+  contents by range requests, its hash from GitHub --, one that is not published yet from `dist`.  `--pack` makes the latter.
+* **A published archive never changes.**  New models go into a new archive under a new tag.  The objects have two now: the 20 that stayed
+  (`objects-1`) and the 46 of the workshop (`objects-2`).  Who has the edition before has the files of the first one, and fetches 172 MB
+  instead of 2.1 GB.
+* **Missing** is a file that is not there or has another length.  Maps and tables only have to be there (one may have computed them
+  oneself), and a notice does not count at all: the first try would have fetched 826 MB of photos for one text file.
+* **Removed** is a file of an earlier edition if its name *and* its length are those of the file we delivered, if everything of its group that
+  replaces it is there, and if no preset in the installation names it -- a preset of the user's own may.
+* `installer-content.iss` does it in the installer, `Source/ContentPacks.cpp` in the setup tool, by the same rules and from the same list.
+  The last page before the installation says how much there is to fetch and what will go.  Both check the hash; if a download fails, the
+  program is installed all the same and nothing old goes.  `KaleidoscopeSetup.exe --content` does it without a window.
+* `Tools/test_installer_content.py` lets both go through six cases with four tiny archives and a web server of its own: nothing there;
+  everything there; an update; a preset of the user's that names an old model; a damaged photo; an archive that is gone.
+  `make_content_list.py --check` (in CI) says whether every model of the presets is in an archive, `--check --online` whether the archives are
+  published: before a release that has to be true.
+* `make_model_pack.ps1` is gone; it cut the archives anew each time.

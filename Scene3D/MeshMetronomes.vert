@@ -152,8 +152,11 @@ void main()
         float depth = meshExtent.z / mx_b * sz;
         float pivot_y = ( pivotP > 0.01 ? pivotP : 0.22 ) * body_h;
         float front = ( frontP > 0.01 ? frontP : 1.2 );
-        world = rot_z * local + pos + vec3( 0.0, pivot_y, -depth * front );
-        n = normalize( rot_z * flip_m * attrB.xyz );
+        // The swing lies in the plane of the case's sloping front (24.12.2026: upright before it, a hand's breadth
+        // off).
+        const mat3 lean_m = mat3( 1.0, 0.0, 0.0, 0.0, 0.9770, 0.2130, 0.0, -0.2130, 0.9770 );
+        world = lean_m * ( rot_z * local ) + pos + vec3( 0.0, pivot_y, -depth * front );
+        n = normalize( lean_m * ( rot_z * flip_m * attrB.xyz ) );
         vUV = vec2( attrA.w, attrB.w );
         vLocal = c / meshExtent2;
     }

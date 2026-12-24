@@ -65,7 +65,8 @@ void main()
         // residual beat-periodic motion (autocorr 0.46 @ 1s) after every other
         // coupling was removed. The summed coefficient keeps the average pace.
         float rot_y = time * 0.18 * spinP;
-        float rot_x = 0.22 + 0.05 * sin( time * 0.07 );
+        float rot_x = -0.22 - 0.05 * sin( time * 0.07 ); // from above (until 24.12.2026 the sign showed every object
+                                                         // from below)
         float cy = cos( rot_y ), sy = sin( rot_y );
         float cx = cos( rot_x ), sx = sin( rot_x );
         mat3  spin = mat3( cy, 0.0, -sy, 0.0, 1.0, 0.0, sy, 0.0, cy );

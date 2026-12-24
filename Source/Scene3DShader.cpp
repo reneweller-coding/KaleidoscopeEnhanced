@@ -23,6 +23,7 @@
 #include "shader_setup.h"
 #include "Scene3DShader.h"
 #include "MeshImport.h"
+#include "Platform.h"
 
 #include <cstdlib>
 #include <cstring>
@@ -499,6 +500,24 @@ void Scene3DShader::requestMeshWarmup()
     q.cv.notify_all();
 }
 
+/**  How many triangles of one size a scene wants its model in: the MESH_EVEN its vertex stage defines.
+ *
+ * @param vertFile  The scene's vertex shader. (in)
+ *
+ * @return
+ *   The number; 0 if the scene takes a model as it is.
+ **/
+static size_t wantedTriangles( const std::string &vertFile )
+{
+    std::ifstream in( Platform::assetPath( vertFile ) );
+    std::string   line;
+    const char   *tag = "#define MESH_EVEN ";
+    while ( std::getline( in, line ) )
+        if ( line.compare( 0, std::strlen( tag ), tag ) == 0 )
+            return std::strtoul( line.c_str() + std::strlen( tag ), nullptr, 10 );
+    return 0;
+}
+
 void Scene3DShader::warmupLoadNow()
 {
     m_warmState.store( WARM_LOADING, std::memory_order_relaxed );
@@ -506,6 +525,15 @@ void Scene3DShader::warmupLoadNow()
     m_warmOk = loadMeshAsset( m_modelPath, m_warmAsset );
     if ( !m_modelPath2.empty() )
         m_warmOk2 = loadMeshAsset( m_modelPath2, m_warmAsset2 );
+    // A scene that moves the triangles one by one wants them of one size.  Not a model with generator threads:
+    // removeThreads() knows those by their shape, and such a model is fine enough anyway.
+    if ( const size_t even = wantedTriangles( m_vertexShaderFilename ); even > 0 && m_warmOk )
+        if ( const ModelOrient *o = findModelOrient( m_modelPath ); !o || o->threads < 1.f )
+        {
+            const size_t before = m_warmAsset.vertices.size() / 24;
+            const size_t after = evenOutTriangles( m_warmAsset.vertices, even );
+            fprintf( stderr, "MESHEVEN %s %zu -> %zu triangles\n", m_modelPath.c_str(), before, after );
+        }
     const float ms = std::chrono::duration<float, std::milli>(
                          std::chrono::steady_clock::now() - t0 )
                          .count();

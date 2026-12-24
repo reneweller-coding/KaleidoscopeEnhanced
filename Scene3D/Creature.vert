@@ -119,6 +119,15 @@ void main()
             p.x += wave * 0.18 * drive * pow( along, 1.8 );
             p.y += cos( phase - along * 4.2 ) * 0.04 * drive * pow( along, 2.0 );
         }
+        else if ( mode == 4 )
+        {
+            // WHALE'S STROKE. A whale beats its flukes up and down, not from side to side as a fish does: the wave
+            // of the long axis (z, head first) is vertical, and the long flippers row slowly.
+            float along = p.z + 0.5;
+            p.y += sin( phase - along * 3.0 ) * 0.15 * drive * pow( along, 2.2 );
+            float flipper = smoothstep( 0.09, 0.32, abs( p.x ) ) * ( 1.0 - smoothstep( 0.45, 0.70, along ) );
+            p.y += sin( phase * 0.5 + 0.8 ) * 0.07 * drive * flipper;
+        }
         else
         {
             // TENTACLE WRITHE. A gentle twist about the long axis for the

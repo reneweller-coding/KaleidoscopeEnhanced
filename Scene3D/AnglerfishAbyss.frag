@@ -41,10 +41,11 @@ uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, u
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
 uniform float hueP;             ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 
-in vec2  vUV;     ///< Texture coordinate 0..1 over the screen (from the vertex stage).
-in vec3  vNormal; ///< Surface normal (from the vertex stage).
-in vec3  vPos;    ///< Position (from the vertex stage).
-in float vBg;     ///< Background flag (from the vertex stage).
+in vec2      vUV;     ///< Texture coordinate 0..1 over the screen (from the vertex stage).
+in vec3      vNormal; ///< Surface normal (from the vertex stage).
+in vec3      vPos;    ///< Position (from the vertex stage).
+in float     vBg;     ///< Background flag (from the vertex stage).
+flat in vec3 vLamp;   ///< Where the fish's own lamp hangs (world units).
 
 /**  The photo at a coordinate: the cross-fade of tex0 and tex1.
  *
@@ -92,6 +93,52 @@ float hash13( vec3 p )
     return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) );
 }
 
+/**  Tangent frame from screen derivatives (normal mapping without tangents).
+ *
+ * @param N   The surface normal. (in)
+ * @param p   The position (world). (in)
+ * @param uv  The texture coordinate. (in)
+ *
+ * @return
+ *   The tangent frame (tangent, bitangent, normal) as the columns of a matrix.
+ **/
+mat3 cotangentFrame( vec3 N, vec3 p, vec2 uv )
+{
+    vec3  dp1 = dFdx( p ), dp2 = dFdy( p );
+    vec2  du1 = dFdx( uv ), du2 = dFdy( uv );
+    vec3  dp2perp = cross( dp2, N );
+    vec3  dp1perp = cross( N, dp1 );
+    vec3  T = dp2perp * du1.x + dp1perp * du2.x;
+    vec3  B = dp2perp * du1.y + dp1perp * du2.y;
+    float inv = inversesqrt( max( max( dot( T, T ), dot( B, B ) ), 1e-12 ) );
+    // The world is left-handed (z runs away from the camera), which turns both axes round; the loader has turned the
+    // map's green already (MeshImport.cpp), so only T is left to turn back.
+    return mat3( -T * inv, B * inv, N );
+}
+
+/**  The normal tilted by the material's normal map.
+ *
+ * @param tex       The material texture array. (in)
+ * @param layers    Its layer count (the normal map is layer 2). (in)
+ * @param uv        Material texture coordinate. (in)
+ * @param n         The surface normal. (in)
+ * @param wpos      World position (for the tangent frame). (in)
+ * @param strength  Strength of the normal map. (in)
+ *
+ * @return
+ *   The tilted normal (unit length); n itself without a normal map.
+ **/
+vec3 perturbNormal( sampler2DArray tex, int layers, vec2 uv, vec3 n, vec3 wpos, float strength )
+{
+    if ( layers < 3 )
+        return n;
+    vec3 m = texture( tex, vec3( uv, 2.0 ) ).rgb * 2.0 - 1.0;
+    if ( dot( m, m ) < 1e-4 )
+        return n;
+    m.xy *= strength;
+    return normalize( cotangentFrame( n, wpos, uv ) * normalize( m ) );
+}
+
 /**  Exposure that brings the material's average brightness to a common level.
  *
  * @param tex  The material texture array (layer 0 is the albedo). (in)
@@ -110,8 +157,8 @@ float materialExposure( sampler2DArray tex )
 void main()
 {
     float hue = ( hueP > 0.001 ) ? hueP : 0.0;
-    // The lamp: in front of and above the fish, between it and the camera.
-    vec3 lamp_pos = vec3( 3.0, 8.0, 27.0 );
+    // The lamp: the bulb of the fish's own lure (24.12.2026: a fixed point in the water before).
+    vec3 lamp_pos = vLamp;
     vec3 lamp_col = mix( imgPalette( hue * 0.159 + 0.5 ), imgPalette( hue * 0.159 + 0.05 ),
                          clamp( audioMelodyPitch, 0.0, 1.0 ) );
     lamp_col = mix( lamp_col, vec3( 0.7, 0.9, 1.0 ), 0.3 );
@@ -145,29 +192,33 @@ void main()
     vec4 base = texture( texMeshMaterial, vec3( vUV, 0.0 ) );
     if ( base.a < 0.1 )
         discard;
-    vec3  n = normalize( vNormal );
+    vec3  n = perturbNormal( texMeshMaterial, texMeshMaterialLayers, vUV, normalize( vNormal ), vPos, 1.0 );
+    float own = 0.0; // how brightly this spot of the skin shines by itself
+    if ( texMeshMaterialLayers >= 2 )
+        own = texture( texMeshMaterial, vec3( vUV, 1.0 ) ).r;
     vec3  to_lamp = lamp_pos - vPos;
     float dist2 = dot( to_lamp, to_lamp );
     vec3  L = to_lamp / sqrt( dist2 );
-    float diff = max( dot( n, L ), 0.0 ) * 900.0 / ( dist2 + 30.0 );
+    float diff = max( dot( n, L ), 0.0 ) * 300.0 / ( dist2 + 60.0 );
     vec3  view_dir = normalize( -vPos );
     vec3  half_v = normalize( L + view_dir );
     float spec = pow( max( dot( n, half_v ), 0.0 ), 40.0 );
 
     float expose = materialExposure( texMeshMaterial );
     vec3  col = base.rgb * expose * lamp_col * diff * lamp_pow;
-    col += lamp_col * spec * 0.4 * lamp_pow;
-    // Faint blue from above.
-    col += base.rgb * expose * vec3( 0.05, 0.1, 0.18 ) * max( n.y, 0.0 )
-           * ( 0.3 + 0.7 * clamp( audioSwell, 0.0, 1.0 ) );
-    // Bioluminescent flanks pulse on the kick: photophores where the surface
-    // faces sideways.
-    float flank = pow( abs( n.x ), 3.0 );
-    float dots = smoothstep( 0.9, 1.0, hash13( floor( vPos * 1.5 ) ) );
-    col += imgPalette( hue * 0.159 + 0.45 ) * flank * dots * ( 0.3 + 1.5 * audioKick );
-    // The lamp itself, if this fragment is near it (the lure).
+    col += lamp_col * spec * 0.4 * lamp_pow * min( 300.0 / ( dist2 + 60.0 ), 1.0 );
+    // Faint blue from above, and a rim of it all round: the lamp hangs before the mouth and leaves the body dark.
+    float rim = pow( 1.0 - max( dot( n, view_dir ), 0.0 ), 3.0 );
+    col += base.rgb * expose * vec3( 0.10, 0.20, 0.34 ) * ( 0.35 + 0.65 * max( n.y, 0.0 ) )
+           * ( 0.6 + 0.7 * clamp( audioSwell, 0.0, 1.0 ) );
+    col += vec3( 0.02, 0.07, 0.12 ) * rim * ( 0.6 + 0.8 * clamp( audioSwell, 0.0, 1.0 ) );
+    // The light organs along the flanks: the model says where they sit, the swell and the kick how brightly they
+    // shine.  (24.12.2026: cells of the water before, through which the fish moved: they went on and off.)
     float lure = exp( -length( vPos - lamp_pos ) * 0.8 );
-    col += lamp_col * lure * 2.0 * lamp_pow;
+    col += ( 0.4 * base.rgb + imgPalette( hue * 0.159 + 0.45 ) ) * own * ( 1.0 - lure )
+           * ( 0.7 + 0.6 * clamp( audioSwell, 0.0, 1.0 ) + 0.4 * clamp( audioKick, 0.0, 1.0 ) );
+    // The lamp itself.
+    col += lamp_col * ( lure + own * lure * 1.5 ) * 2.0 * lamp_pow;
 
     vec3 cat_tone = max( col, 0.0 );
     cat_tone /= 1.0 + 0.35 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );

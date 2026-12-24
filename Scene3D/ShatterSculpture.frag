@@ -93,6 +93,30 @@ float valueNoise3( vec3 x )
 // indoors, and the room should read as an enclosing space, so the backdrop
 // is a soft warm pool low down (the plinth lighting bouncing off the floor)
 // falling away to near-black overhead, with dust drifting in the beam. ----
+/**  Round specks adrift in front of the sky, 0..1.
+ *
+ * @param q     The view direction times the number of cells, plus the drift. (in)
+ * @param seed  Tells the layers apart. (in)
+ *
+ * @return
+ *   The light of the speck here; 0 between them.
+ *
+ * Little balls, one in every eighth cell of a grid in space, off its middle by chance: the shell of directions cuts
+ * them, so they are round, and one that drifts through it grows and shrinks.  (Until 24.12.2026 the tops of a value
+ * noise, which are angular patches.)
+ **/
+float motes( vec3 q, float seed )
+{
+    ivec3 cell = ivec3( floor( q ) );
+    vec3  id = vec3( cell ) + seed;
+    if ( hash13( id ) > 0.125 )
+        return 0.0;
+    float radius = 0.08 + 0.14 * hash13( id + 7.3 );
+    vec3  off = vec3( hash13( id + 11.1 ), hash13( id + 23.7 ), hash13( id + 37.9 ) ) - 0.5;
+    float d = length( q - vec3( cell ) - 0.5 - off * ( 1.0 - 2.0 * radius ) );
+    return ( 1.0 - smoothstep( 0.35 * radius, radius, d ) ) * ( 0.4 + 0.6 * hash13( id + 51.3 ) );
+}
+
 /**  The sky colour for a direction.
  *
  * @param dir  The view direction (unit length). (in)
@@ -108,8 +132,10 @@ vec3 renderSky( vec3 dir )
     float pool = pow( max( 1.0 - abs( dir.y + 0.18 ) * 3.4, 0.0 ), 2.0 );
     col += vec3( 0.16, 0.11, 0.07 ) * pool * ( 0.6 + 0.5 * audioSwell );
     // Dust motes, drifting slowly upward through the light.
-    float dust = valueNoise3( dir * 60.0 + vec3( 0.0, -time * 0.06, 0.0 ) );
-    col += vec3( 0.35, 0.30, 0.24 ) * smoothstep( 0.72, 0.9, dust ) * pool * 0.7;
+    vec3  sway = vec3( 0.8 * sin( time * 0.09 ), 0.0, 0.6 * cos( time * 0.07 ) );
+    float dust = motes( dir * 70.0 + sway - vec3( 0.0, time * 0.18, 0.0 ), 0.0 )
+                 + 0.7 * motes( dir * 125.0 + sway - vec3( 0.0, time * 0.15, 0.0 ), 101.0 );
+    col += vec3( 0.35, 0.30, 0.24 ) * dust * pool * 1.4;
     return col;
 }
 

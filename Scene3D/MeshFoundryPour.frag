@@ -234,6 +234,52 @@ float valueNoise2( vec2 x )
     float c = hash21( i + vec2( 0.0, 1.0 ) ), d = hash21( i + vec2( 1.0, 1.0 ) );
     return mix( mix( a, b, f.x ), mix( c, d, f.x ), f.y );
 }
+/**  Tangent frame from screen derivatives (normal mapping without tangents).
+ *
+ * @param N   The surface normal. (in)
+ * @param p   The position (world). (in)
+ * @param uv  The texture coordinate. (in)
+ *
+ * @return
+ *   The tangent frame (tangent, bitangent, normal) as the columns of a matrix.
+ **/
+mat3 cotangentFrame( vec3 N, vec3 p, vec2 uv )
+{
+    vec3  dp1 = dFdx( p ), dp2 = dFdy( p );
+    vec2  du1 = dFdx( uv ), du2 = dFdy( uv );
+    vec3  dp2perp = cross( dp2, N );
+    vec3  dp1perp = cross( N, dp1 );
+    vec3  T = dp2perp * du1.x + dp1perp * du2.x;
+    vec3  B = dp2perp * du1.y + dp1perp * du2.y;
+    float inv = inversesqrt( max( max( dot( T, T ), dot( B, B ) ), 1e-12 ) );
+    // The world is left-handed (z runs away from the camera), which turns both axes round; the loader has turned the
+    // map's green already (MeshImport.cpp), so only T is left to turn back.
+    return mat3( -T * inv, B * inv, N );
+}
+
+/**  The normal tilted by the material's normal map.
+ *
+ * @param tex       The material texture array. (in)
+ * @param layers    Its layer count (the normal map is layer 2). (in)
+ * @param uv        Material texture coordinate. (in)
+ * @param n         The surface normal. (in)
+ * @param wpos      World position (for the tangent frame). (in)
+ * @param strength  Strength of the normal map. (in)
+ *
+ * @return
+ *   The tilted normal (unit length); n itself without a normal map.
+ **/
+vec3 perturbNormal( sampler2DArray tex, int layers, vec2 uv, vec3 n, vec3 wpos, float strength )
+{
+    if ( layers < 3 )
+        return n;
+    vec3 m = texture( tex, vec3( uv, 2.0 ) ).rgb * 2.0 - 1.0;
+    if ( dot( m, m ) < 1e-4 )
+        return n;
+    m.xy *= strength;
+    return normalize( cotangentFrame( n, wpos, uv ) * normalize( m ) );
+}
+
 /**  Exposure that brings the material's average brightness to a common level.
  *
  * @param tex  The material texture array (layer 0 is the albedo). (in)
@@ -297,6 +343,44 @@ float segDist( vec3 d, vec3 a, vec3 b, out float u )
     return distance( d, normalize( a + ab * u ) );
 }
 
+/**  The falling melt: from the ladle's lip to the mould's cup, along the parabola of a free fall.
+ *
+ * @param dir    The view direction. (in)
+ * @param reach  Distance of the surface behind it; nearer than the stream, it hides the stream (world units). (in)
+ *
+ * @return
+ *   The light it adds (RGB).
+ **/
+vec3 stream( vec3 dir, float reach )
+{
+    float flow = smoothstep( 0.55, 0.95, vPour ); // nothing leaves the lip before the pan has tipped far enough
+    if ( flow < 0.001 )
+        return vec3( 0.0 );
+    const int Pieces = 8;
+    vec3      fall = vCup - vLip;
+    vec3      a = vLip;
+    float     best = 1e6, at = 0.0;
+    for ( int i = 1; i <= Pieces; ++i )
+    {
+        float u = float( i ) / float( Pieces );
+        vec3  b = vLip + fall * vec3( u, u * u, u );
+        float s;
+        float d = segDist( dir, normalize( a ), normalize( b ), s );
+        if ( d < best )
+        {
+            best = d;
+            at = ( float( i - 1 ) + s ) / float( Pieces );
+        }
+        a = b;
+    }
+    float dist = length( vLip + fall * vec3( at, at * at, at ) );
+    // Thinner as it gets faster; a slow swelling runs down it.
+    float w = flow * ( 0.62 - 0.22 * at ) * ( 1.0 + 0.12 * sin( at * 22.0 - sceneTime * 9.0 ) ) / dist;
+    float core = ( 1.0 - smoothstep( w * 0.55, w, best ) ) * smoothstep( -1.5, 0.5, reach - dist );
+    vec3  light = heatCol( 0.9 ) * core * ( 2.0 + 1.0 * clamp( audioSwell, 0.0, 1.0 ) );
+    return light + vec3( 1.0, 0.5, 0.15 ) * exp( -best * 90.0 ) * flow * 0.5;
+}
+
 /**  Weight that closes atan's cut: 0 over most of the circle, 1 at a = pi.
  *
  * @param a  The angle, -pi..pi. (in)
@@ -354,19 +438,7 @@ vec3 renderSky( vec3 dir )
                * exp( -distance( dir, normalize( vec3( sin( 0.95 ), 0.07, cos( 0.95 ) ) ) ) * 5.0 )
                * ( 0.15 + 0.35 * bass );
     }
-    // The stream: from the lip to the cup, wavering, bright.
-    if ( pour > 0.01 )
-    {
-        vec3  a = normalize( vLip ), b = normalize( vCup );
-        float u;
-        float d = segDist( dir, a, b, u );
-        float waver = 0.004 * sin( u * 40.0 - sceneTime * 12.0 ) * ( 1.0 - u );
-        float w = 0.010 + 0.006 * u;
-        float core = 1.0 - smoothstep( w * 0.5, w, abs( d - waver ) );
-        float glow = exp( -d * 90.0 );
-        col += heatCol( 0.9 ) * core * pour * ( 2.0 + 1.0 * swell );
-        col += vec3( 1.0, 0.5, 0.15 ) * glow * pour * 0.6;
-    }
+    col += stream( dir, 1e6 );
     // Sparks from the cup: round points on their own arcs, the kick a burst.
     vec3 c = normalize( vCup );
     for ( int i = 0; i < 24; ++i )
@@ -381,7 +453,7 @@ vec3 renderSky( vec3 dir )
                * smoothstep( 0.0, 0.08, life ) * ( 0.4 + 1.2 * kick ) // (04.12.2026: the phase starts over at full
                                                                       // strength -- in one frame at every turn; it
                                                                       // rises over some frames now)
-               * pour;
+               * smoothstep( 0.55, 0.95, pour );
     }
     return col;
 }
@@ -436,6 +508,10 @@ void main()
     if ( base.a < 0.1 )
         discard;
     vec3 n = normalize( vNormal );
+    if ( ladle )
+        n = perturbNormal( texMeshMaterial2, texMeshMaterialLayers2, vUV, n, vPos, 1.0 );
+    else
+        n = perturbNormal( texMeshMaterial, texMeshMaterialLayers, vUV, n, vPos, 1.0 );
     vec3 view_dir = normalize( -vPos );
     vec3 alb = base.rgb * expose;
 
@@ -456,27 +532,33 @@ void main()
     float spec = pow( max( dot( n, half_v ), 0.0 ), mix( 60.0, 8.0, roughness ) );
     col += mix( vec3( 1.0 ), base.rgb, metallic ) * spec * 0.2;
 
-    float luma = dot( base.rgb, vec3( 0.299, 0.587, 0.114 ) );
     if ( ladle )
     {
-        // The lining glows from inside: the upward-facing interior.
-        float inside = smoothstep( 0.1, 0.6, vLocal.y ) * smoothstep( 0.0, 0.5, n.y );
-        col += heatCol( 0.85 ) * inside * ( 0.6 + 0.8 * pour ) * ( 0.7 + 0.5 * bass );
+        // The melt and the lining over it glow from inside (vLocal: the units of the ladle's drawing).
+        float inside = ( 1.0 - smoothstep( 0.375, 0.405, length( vLocal.xz ) ) ) * smoothstep( 0.60, 0.65, vLocal.y )
+                       * ( 1.0 - smoothstep( 0.94, 1.0, vLocal.y ) );
+        float spout = smoothstep( 0.84, 0.94, vLocal.y ) * ( 1.0 - smoothstep( 0.97, 1.0, vLocal.y ) )
+                      * smoothstep( 0.30, 0.45, vLocal.x ) * ( 1.0 - smoothstep( 0.10, 0.16, abs( vLocal.z ) ) )
+                      * smoothstep( 0.0, 0.4, n.y + 0.5 * n.x );
+        col += heatCol( 0.85 ) * ( inside * ( 0.6 + 0.8 * pour ) + spout * pour ) * ( 0.7 + 0.5 * bass );
     }
     else
     {
-        // The melt in the mould: the cavity (the dark texels on the top)
-        // fills as the pour runs and cools from the edges afterwards.
-        float top = smoothstep( 0.55, 0.85, vLocal.y ) * smoothstep( 0.3, 0.8, n.y );
-        float cavity = top * ( 1.0 - smoothstep( 0.25, 0.45, luma ) );
-        float fill = smoothstep( 0.20, 0.55, sceneProgress );
-        float cool = smoothstep( 0.55, 1.0, sceneProgress );
+        // The melt in the mould: the pouring cup, then the two risers, fill as the pour runs and cool afterwards.
+        vec2  m = vec2( vLocal.x * 1.073, vLocal.z * 0.66 ); // the units of the flask's drawing
+        float cup = 1.0 - smoothstep( 0.125, 0.165, length( m - vec2( 0.0, 0.11 ) ) );
+        float risers = 1.0 - smoothstep( 0.060, 0.082, length( vec2( abs( m.x ) - 0.52, m.y + 0.12 ) ) );
+        float top = smoothstep( 0.05, 0.25, vLocal.y );
+        float cavity = top * max( cup, risers * smoothstep( 0.45, 0.65, sceneProgress ) );
+        float fill = smoothstep( 0.28, 0.50, sceneProgress );
+        float cool = smoothstep( 0.78, 1.0, sceneProgress );
         float heat = fill * ( 1.0 - 0.8 * cool );
         col = mix( col, heatCol( heat ) * ( 1.5 + 0.6 * bass ), cavity * fill );
     }
 
     float fres = pow( 1.0 - max( dot( n, view_dir ), 0.0 ), 4.0 );
     col += vec3( 1.0, 0.5, 0.2 ) * fres * ( 0.1 + 0.3 * pour );
+    col += stream( normalize( vPos ), length( vPos ) );
 
     if ( hue > 0.001 )
         col = hueRot( col, 0.06 * sin( hue ) );
