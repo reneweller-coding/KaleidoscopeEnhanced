@@ -60,6 +60,7 @@ SOURCES += \
     Source/SpoutIn.cpp \
     Source/SpoutOut.cpp \
     Source/Strings.cpp \
+    Source/ContentPacks.cpp \
     Source/textfile.cpp \
     Source/TextureEffectKaleidoscopeBase.cpp \
     Source/TrackMedia.cpp \
@@ -139,6 +140,7 @@ HEADERS += \
     Source/SpoutOut.h \
     Source/stdinc.h \
     Source/Strings.h \
+    Source/ContentPacks.h \
     Source/textfile.h \
     Source/TextureEffectKaleidoscopeBase.h \
     Source/TrackMedia.h \

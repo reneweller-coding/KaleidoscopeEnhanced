@@ -8,8 +8,9 @@
     times everything else in the tree, and git keeps blobs forever -- so
     committing them could not be undone. They are published as a GitHub
     release asset instead, which may be up to 2 GiB and does not count toward
-    the repository's size. The same reasoning, and the same shape, as
-    make_model_pack.ps1.
+    the repository's size. The models are packed by make_content_list.py
+    --pack; a new cut of this pack needs a new tag, its line in PACKS there,
+    and a new run of that script.
 
     The engine treats them as optional: RenderPipeline::traverse() finding
     nothing means the photo scenes fall back to a procedurally generated

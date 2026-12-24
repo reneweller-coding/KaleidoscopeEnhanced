@@ -96,7 +96,7 @@ Presets/MeshSweep.xml
 # forever, so committing them could never be undone. Configuration.cpp skips
 # any geom="mesh" scene whose model is absent, so a plain clone builds and
 # runs; it simply has fewer scenes until the pack is unpacked into Models/.
-# Tools/make_model_pack.ps1 builds the archive.
+# Tools/make_content_list.py --pack builds the archives.
 /Models/
 
 # The bundled photo library is OPTIONAL EXTRA CONTENT, published as a GitHub

@@ -192,7 +192,7 @@ foreach ($d in @("Scene2D", "Scene3D", "FX", "Engine", "Transitions")) {
 # The 3D models are OPTIONAL EXTRA CONTENT and deliberately NOT bundled: they
 # run to about two gigabytes, which would dwarf the installer and the portable
 # zip for content most users may not want. They are published as separate
-# release assets (Tools\make_model_pack.ps1 builds them). Ship the empty
+# release assets (Tools\make_content_list.py --pack builds them). Ship the empty
 # folder plus a note, so there is an obvious place to unpack them into --
 # Configuration.cpp skips any geom="mesh" scene whose model is missing, so
 # the program is fully functional without them, just with fewer scenes.
@@ -206,8 +206,14 @@ Dieser Ordner ist absichtlich leer. Die 3D-Modelle sind optionaler
 Zusatzinhalt und werden getrennt heruntergeladen -- zusammen sind sie gut
 1,3 Gigabyte und damit ein Vielfaches des Programms selbst.
 
-  1. Modellpaket hier laden:
+Am einfachsten laedt sie das Setup-Programm (bin\KaleidoscopeSetup.exe,
+"Zusatzinhalte herunterladen"): nur, was noch fehlt. Von Hand:
+
+  1. Modellpakete hier laden:
      https://github.com/reneweller-coding/KaleidoscopeEnhanced/releases/tag/models-v4
+       (KaleidoscopeModels-ships.zip, KaleidoscopeModels-stations.zip)
+     https://github.com/reneweller-coding/KaleidoscopeEnhanced/releases/tag/models-v5
+       (KaleidoscopeModels-objects-1.zip, KaleidoscopeModels-objects-2.zip)
   2. Den Inhalt (die .glb-Dateien) direkt in DIESEN Ordner entpacken.
   3. Programm neu starten.
 
@@ -221,8 +227,14 @@ This folder is intentionally empty. The 3D models are optional extra content
 and are downloaded separately -- together they come to about 1.3 gigabytes,
 many times the size of the program itself.
 
-  1. Get the model pack here:
+The easiest way is the setup program (bin\KaleidoscopeSetup.exe, "Download
+extra content"): it fetches only what is missing. By hand:
+
+  1. Get the model packs here:
      https://github.com/reneweller-coding/KaleidoscopeEnhanced/releases/tag/models-v4
+       (KaleidoscopeModels-ships.zip, KaleidoscopeModels-stations.zip)
+     https://github.com/reneweller-coding/KaleidoscopeEnhanced/releases/tag/models-v5
+       (KaleidoscopeModels-objects-1.zip, KaleidoscopeModels-objects-2.zip)
   2. Unpack the .glb files straight into THIS folder.
   3. Restart the program.
 
@@ -617,6 +629,11 @@ if (-not $isccPath) {
 $iss = Join-Path $root "installer.iss"
 if ($isccPath -and (Test-Path $iss)) {
     Info "Inno Setup found ($isccPath) - building setup.exe ..."
+    # An installer that asks for an archive nobody published yet is good for a try on this machine, not for a release.
+    if (Get-Command python -ErrorAction SilentlyContinue) {
+        $packs = python (Join-Path $root "Tools\make_content_list.py") --check --online
+        if ($LASTEXITCODE -ne 0) { $packs | ForEach-Object { Write-Warning "not ready to publish: $_" } }
+    }
     # Same stderr trap as windeployqt above: judge ISCC by its exit code, not
     # by whether it happened to print a warning line to stderr.
     #

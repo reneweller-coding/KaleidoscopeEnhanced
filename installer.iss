@@ -57,26 +57,33 @@ WizardStyle=modern
 Name: "german";  MessagesFile: "compiler:Languages\German.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
-; Release tags the extra content hangs off. A GitHub asset's download URL is
-; deterministic (…/releases/download/<tag>/<file>), so no API call is needed --
-; but it also means a pack re-published under a NEW tag has to be updated here.
-#define ImagesTag "images-v3"
-#define ModelsTag "models-v4"
+; Where the extra content is published. A GitHub asset's download URL is
+; deterministic (…/releases/download/<tag>/<file>), so no API call is needed.
+; Which archives there are, under which tags, stands in Engine\content-list.txt
+; (Tools\make_content_list.py).
 #define RelUrl "https://github.com/reneweller-coding/KaleidoscopeEnhanced/releases/download"
 
 [CustomMessages]
-german.PacksGroup=Zusatzinhalte (werden aus dem Internet geladen)
+german.PacksGroup=Zusatzinhalte (geladen wird nur, was noch fehlt)
 german.PackImages=Bilder: 1.266 lizenzfreie Texturen mit Tiefenkarten (826 MB)
 german.PackShips=3D-Modelle: Raumschiffe, 68 Stück (341 MB)
 german.PackStations=3D-Modelle: Stationen und Orte, 84 Stück (530 MB)
-german.PackObjects=3D-Modelle: Objekte, 65 Stück (464 MB)
+german.PackObjects=3D-Modelle: Objekte, 66 Stück (284 MB)
 german.PackFailed=Der Download der Zusatzinhalte ist fehlgeschlagen:%n%n%1%n%nDie Installation wird ohne sie fortgesetzt. Sie lassen sich jederzeit im Kaleidoscope-Setup nachladen.
-english.PacksGroup=Extra content (downloaded from the internet)
+english.PacksGroup=Extra content (only what is still missing is downloaded)
 english.PackImages=Photos: 1,266 licence-free textures with depth maps (826 MB)
 english.PackShips=3D models: ships, 68 of them (341 MB)
 english.PackStations=3D models: stations and places, 84 of them (530 MB)
-english.PackObjects=3D models: objects, 65 of them (464 MB)
+english.PackObjects=3D models: objects, 66 of them (284 MB)
 english.PackFailed=Downloading the extra content failed:%n%n%1%n%nInstallation continues without it. You can fetch it any time from Kaleidoscope Setup.
+german.ContentTitle=Zusatzinhalte:
+german.ContentAll=alles schon da, nichts zu laden
+german.ContentSome=%1 von %2 Archiven zu laden (%3 MB)
+german.ContentOld=%1 Dateien früherer Ausgaben, die keine Szene mehr braucht, werden entfernt (%2 MB)
+english.ContentTitle=Extra content:
+english.ContentAll=everything is here already, nothing to download
+english.ContentSome=%1 of %2 archives to download (%3 MB)
+english.ContentOld=%1 files of earlier editions that no scene needs any more will be removed (%2 MB)
 german.OldInstall=Eine ältere Installation für alle Benutzer liegt in%n%n%1%n%nDort kann das Programm seine Einstellungen nicht speichern; die neue Version installiert sich deshalb in Ihr Benutzerprofil.%n%nDie alte Installation jetzt entfernen?%n%nJa: entfernen (fragt nach Administratorrechten). Nein: beide behalten. Abbrechen: Setup beenden.
 german.OldUninstFailed=Die alte Installation wurde nicht entfernt. Sie lässt sich später unter Einstellungen > Apps deinstallieren.
 english.OldInstall=An older installation for all users is in%n%n%1%n%nThe program cannot save its settings there, so the new version installs into your user profile.%n%nRemove the old installation now?%n%nYes: remove it (asks for administrator rights). No: keep both. Cancel: quit setup.
@@ -121,14 +128,15 @@ Type: files; Name: "{app}\Tools\review128.wav"
 ; Those are the packager's data, not the product's, and "{#SrcDir}\*" would
 ; ship them to every user.  deploy.ps1 wipes the staging folder before each
 ; run, so this only matters when a test happens between staging and compiling.
-Source: "{#SrcDir}\*"; DestDir: "{app}"; Excludes: "cache\*,kaleidoscope_settings.ini,*.log"; Flags: recursesubdirs createallsubdirs ignoreversion
+; The photos and models of an installation in that folder stay out as well: compiled by hand, this script once made
+; a setup of 2.9 GB of them (24.12.2026; deploy.ps1 takes them aside while it builds).
+Source: "{#SrcDir}\*"; DestDir: "{app}"; Excludes: "cache\*,kaleidoscope_settings.ini,*.log,Models\*.glb,Images\*.jpg,Images\.depth\*"; Flags: recursesubdirs createallsubdirs ignoreversion
 ; The packs, fetched into {tmp} by the [Code] download page below and unpacked
 ; straight into the folders the program already looks in. "external" because
-; they are not compiled into this installer; "extractarchive" does the unzip.
-Source: "{tmp}\KaleidoscopeImages.zip";          DestDir: "{app}\Images"; Flags: external extractarchive ignoreversion; Tasks: packimages
-Source: "{tmp}\KaleidoscopeModels-ships.zip";    DestDir: "{app}\Models"; Flags: external extractarchive ignoreversion; Tasks: packships
-Source: "{tmp}\KaleidoscopeModels-stations.zip"; DestDir: "{app}\Models"; Flags: external extractarchive ignoreversion; Tasks: packstations
-Source: "{tmp}\KaleidoscopeModels-objects.zip";  DestDir: "{app}\Models"; Flags: external extractarchive ignoreversion; Tasks: packobjects
+; they are not compiled into this installer; "extractarchive" does the unzip;
+; a line whose archive was not fetched does nothing (PackArrived).
+#include "installer-packs.iss"
+Source: "Engine\content-list.txt"; Flags: dontcopy
 
 [Icons]
 ; Working directory = {app}\bin so the app's "..\" asset paths resolve.
@@ -161,10 +169,13 @@ Filename: "{app}\bin\{#MyAppExeName}"; WorkingDir: "{app}\bin"; Description: "{c
   Downloaded on the Ready page (before anything is written), so a failure
   costs nothing but the download: the wizard reports it and installs the
   program anyway, with the packs still reachable later from Kaleidoscope
-  Setup. The [Files] entries above then unzip whatever arrived.
+  Setup. The [Files] entries above then unzip whatever arrived. Only the
+  archives something is missing of are fetched, and the models of earlier
+  editions that no scene names any more are removed afterwards.
   --------------------------------------------------------------------------- }
+#include "installer-content.iss"
+
 var
-  DownloadPage: TDownloadWizardPage;
   OldAdminDir: String; { an old installation for all users (Program Files), or '' }
 
 { ---------------------------------------------------------------------------
@@ -212,7 +223,10 @@ procedure CurStepChanged(CurStep: TSetupStep);
 var
   OldIni, NewIni: String;
 begin
-  if ( CurStep <> ssPostInstall ) or ( OldAdminDir = '' ) then
+  if CurStep <> ssPostInstall then
+    Exit;
+  RemoveOldContent;
+  if OldAdminDir = '' then
     Exit;
   { An uninstaller leaves files it did not install, so the old settings are still there to take along. }
   OldIni := AddBackslash( OldAdminDir ) + 'kaleidoscope_settings.ini';
@@ -221,49 +235,29 @@ begin
     FileCopy( OldIni, NewIni, True );
 end;
 
-function OnDownloadProgress(const Url, FileName: String; const Progress, ProgressMax: Int64): Boolean;
-begin
-  Result := True;
-end;
-
 procedure InitializeWizard;
 begin
-  DownloadPage := CreateDownloadPage( SetupMessage( msgWizardPreparing ),
-                                      SetupMessage( msgPreparingDesc ),
-                                      @OnDownloadProgress );
+  InitializeContent;
+end;
+
+{ The last page before the installation: what Inno Setup writes there by itself, and what there is to download. }
+function UpdateReadyMemo(Space, NewLine, MemoUserInfoInfo, MemoDirInfo, MemoTypeInfo, MemoComponentsInfo,
+                         MemoGroupInfo, MemoTasksInfo: String): String;
+var
+  Parts: TArrayOfString;
+  I: Integer;
+begin
+  Parts := [MemoUserInfoInfo, MemoDirInfo, MemoTypeInfo, MemoComponentsInfo, MemoGroupInfo, MemoTasksInfo,
+            ContentMemo( Space, NewLine )];
+  Result := '';
+  for I := 0 to GetArrayLength( Parts ) - 1 do
+    if Parts[I] <> '' then
+      Result := Result + Parts[I] + NewLine + NewLine;
 end;
 
 function NextButtonClick(CurPageID: Integer): Boolean;
 begin
   Result := True;
-  if CurPageID <> wpReady then
-    Exit;
-
-  DownloadPage.Clear;
-  if WizardIsTaskSelected( 'packimages' ) then
-    DownloadPage.Add( '{#RelUrl}/{#ImagesTag}/KaleidoscopeImages.zip', 'KaleidoscopeImages.zip', '' );
-  if WizardIsTaskSelected( 'packships' ) then
-    DownloadPage.Add( '{#RelUrl}/{#ModelsTag}/KaleidoscopeModels-ships.zip', 'KaleidoscopeModels-ships.zip', '' );
-  if WizardIsTaskSelected( 'packstations' ) then
-    DownloadPage.Add( '{#RelUrl}/{#ModelsTag}/KaleidoscopeModels-stations.zip', 'KaleidoscopeModels-stations.zip', '' );
-  if WizardIsTaskSelected( 'packobjects' ) then
-    DownloadPage.Add( '{#RelUrl}/{#ModelsTag}/KaleidoscopeModels-objects.zip', 'KaleidoscopeModels-objects.zip', '' );
-
-  DownloadPage.Show;
-  try
-    try
-      DownloadPage.Download;
-    except
-      { Do NOT abort the install. The program is complete and useful without
-        the packs -- it skips the model scenes and falls back to a procedural
-        texture for the photo ones -- so a flaky connection must not cost the
-        user the whole installation. Untick the tasks so the [Files] entries
-        above do not then look for archives that were never downloaded. }
-      SuppressibleMsgBox( FmtMessage( CustomMessage( 'PackFailed' ), [GetExceptionMessage] ),
-                          mbError, MB_OK, IDOK );
-      WizardSelectTasks( '!packimages,!packships,!packstations,!packobjects' );
-    end;
-  finally
-    DownloadPage.Hide;
-  end;
+  if CurPageID = wpReady then
+    FetchContent;
 end;

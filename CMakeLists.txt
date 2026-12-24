@@ -75,6 +75,7 @@ set(KALEIDO_SOURCES
 	Source/SpoutIn.cpp
 	Source/SpoutOut.cpp
 	Source/Strings.cpp
+	Source/ContentPacks.cpp
 	Source/TextureEffectKaleidoscopeBase.cpp
 	Source/TrackMedia.cpp
 	Source/TempoTracker.cpp

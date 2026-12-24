@@ -117,6 +117,14 @@ jobs:
           python Tools\check_settings_path.py
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
+      # A model that a preset names and no published archive holds is missing on
+      # every machine but the author's.
+      - name: Self-test -- extra content (every model of the presets is in an archive)
+        shell: pwsh
+        run: |
+          python Tools\make_content_list.py --check
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
       - name: Self-test -- enum/name tables stay in step (AudioLoc, ExprVars; no GL)
         shell: pwsh
         run: |

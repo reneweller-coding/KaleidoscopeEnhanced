@@ -16,6 +16,7 @@
 
 #include <QtWidgets/QWidget>
 #include "Strings.h"
+#include "ContentPacks.h"
 
 class QCheckBox;
 class QComboBox;
@@ -48,6 +49,14 @@ public:
      * and loadFromIni().
      **/
     SetupWindow();
+
+    /**  Fetches the extra content something is missing of and removes what earlier editions left, without a window
+     * (`KaleidoscopeSetup.exe --content`).
+     *
+     * @return
+     *   Whether everything of the list is there afterwards.
+     **/
+    bool fetchContent();
 
 private:
     /**  Locates kaleidoscope_settings.ini and Presets\ by walking up from the exe's own directory until a folder
@@ -131,12 +140,16 @@ private:
      *  @{ */
     QCheckBox *m_packBox[4] = { nullptr, nullptr, nullptr, nullptr }; ///< One per pack (same order as SetupWindow.cpp's
                                                                       ///< Packs table): ticked = download it.
-                                                                      ///< Default-ticked only when nothing of that kind
-                                                                      ///< is on disk yet; disabled while a download
-                                                                      ///< runs.
-    QLabel *m_packState[4] = { nullptr, nullptr, nullptr, nullptr }; ///< Per-pack "(n JPG, installed)" note next to its
-                                                                     ///< checkbox, green when something is installed;
-                                                                     ///< empty otherwise.
+                                                                      ///< Default-ticked only when something of it is
+                                                                      ///< missing or old files are left; disabled while
+                                                                      ///< a download runs and where there is nothing to
+                                                                      ///< do.
+    QLabel *m_packState[4] = { nullptr, nullptr, nullptr, nullptr };  ///< Per-pack note next to its checkbox: installed
+                                                                      ///< (green), how many files are missing, how many
+                                                                      ///< old ones will go; empty if it is not there.
+    ContentList  m_packList;                      ///< What there is to fetch (Engine/content-list.txt).
+    qint64       m_packBytes[4] = { 0, 0, 0, 0 }; ///< Per pack: the size of the archives something is missing of.
+    qint64       m_packOldBytes[4] = { 0, 0, 0, 0 };                  ///< Per pack: what the files weigh that can go.
     QPushButton *m_packGet = nullptr; ///< Starts startPackDownloads(); its label carries the selected total size, and
                                       ///< while #m_packBusy it reads "Cancel" and sets #m_packCancel instead.
     QProgressBar *m_packProgress = nullptr; ///< Percent of the pack currently downloading; switched to busy (0,0) while
@@ -146,6 +159,15 @@ private:
     bool m_packBusy = false;        ///< A download is in flight; the button doubles as Cancel.
     bool m_packCancel = false;      ///< Cancel requested; checked between packs and inside the reply loop.
     /** @} */
+
+    /**  Removes the files of earlier editions of every ticked pack that is complete.
+     *
+     * @param root  The program's folder. (in)
+     *
+     * @return
+     *   How many files went.
+     **/
+    int removeOldFiles( const QString &root );
 
     /** Re-derive "installed" from disk and re-tick the boxes accordingly. */
     void refreshPackStates();

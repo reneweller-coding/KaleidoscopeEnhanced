@@ -19,6 +19,10 @@ Steps (each with its own threshold; --skip leaves steps out):
              about a minute and a half) -- the standing rules
   buildlists Tools/check_build_lists.py -- CMakeLists.txt and Kaleidoscope.pro list what the vcxproj builds;
              Tools/check_settings_path.py -- the settings file is named in SettingsFile.h only
+  content    Tools/make_content_list.py --check --online -- every model of the presets is in an archive of
+             Engine/content-list.txt, and those archives are published;
+             Tools/test_installer_content.py -- the installer and the setup tool fetch what is missing and remove
+             what earlier editions left
   analyzer   Tools/analyzer_regress.py -- chord changes, drops and tempo of synthetic tracks with a known truth,
              every feature against Tools/analyzer_baseline.json
   transitions Tools/transition_profile.py --dry -- every transition ends exactly on the two scenes and has no jump
@@ -121,6 +125,13 @@ def step_buildlists():
     return rc == 0 and rc2 == 0, ("; ".join(last) if last else (out + out2)[-300:]), dt + dt2
 
 
+def step_content():
+    rc, out, dt = run([PY, "Tools/make_content_list.py", "--check", "--online"], 120)
+    rc2, out2, dt2 = run([PY, "Tools/test_installer_content.py"], 300)
+    last = out.strip().splitlines()[-1:] + out2.strip().splitlines()[-1:]
+    return rc == 0 and rc2 == 0, "; ".join(last), dt + dt2
+
+
 def step_analyzer():
     rc, out, dt = run([PY, "Tools/analyzer_regress.py"], 300)
     last = [l for l in out.splitlines() if l.startswith(("chord changes", "drops seen", "tempo", "analyzer:"))]
@@ -217,7 +228,7 @@ def main():
     ap.add_argument("--label", default=datetime.date.today().isoformat(), help="name of this snapshot set")
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
-    steps = [("selftest", step_selftest), ("schedule", step_schedule), ("rules", step_rules), ("buildlists", step_buildlists), ("analyzer", step_analyzer), ("transitions", step_transitions), ("shaders", step_shaders), ("shaderdoc", step_shaderdoc), ("layout", step_layout), ("doxygen", step_doxygen),
+    steps = [("selftest", step_selftest), ("schedule", step_schedule), ("rules", step_rules), ("buildlists", step_buildlists), ("content", step_content), ("analyzer", step_analyzer), ("transitions", step_transitions), ("shaders", step_shaders), ("shaderdoc", step_shaderdoc), ("layout", step_layout), ("doxygen", step_doxygen),
              ("chain", step_chain), ("perf", step_perf), ("snapshots", lambda: step_snapshots(a.label))]
     rows, red = [], 0
     for name, fn in steps:

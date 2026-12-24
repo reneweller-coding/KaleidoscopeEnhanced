@@ -38,6 +38,7 @@
 #include <QtCore/QCoreApplication>
 #include <QtCore/QXmlStreamReader>
 #include <QtCore/QFile>
+#include <QtCore/QCryptographicHash>
 #include <QtCore/QTimer>
 
 /**  Translated UI string for the current language (Strings::language()) as a QString.
@@ -53,59 +54,41 @@ static QString uiString( StrIdE id )
 }
 
 // ---- extra-content packs ---------------------------------------------------
-// The download URL of a GitHub release asset is deterministic
-// (…/releases/download/<tag>/<file>), so this needs no API call, no JSON and no
-// rate limit -- just a tag and a filename kept in one place. When a pack is
-// re-published under a new tag, change it HERE and nowhere else.
+// What there is to fetch, and where, stands in Engine/content-list.txt (ContentPacks.h); the download URL of a GitHub
+// release asset is deterministic (.../releases/download/<tag>/<file>), so this needs no API call, no JSON and no rate
+// limit.
 namespace
 {
 
-/** One downloadable extra-content pack: where it lives on GitHub (release tag + asset file), where it unpacks to,
- * and how to tell it is installed.
- *
- * Instances live only in the Packs table; see the note above it on why a
- * tag and filename are all that is needed.
- **/
+/** One tick of the "extra content" group: what the user reads, and the group of the list it stands for. **/
 struct PackDef
 {
-    StrIdE      label; ///< user-facing name of the pack (checkbox text and progress messages)
-    const char *tag;   ///< release tag the asset hangs off
-    const char *file;  ///< asset filename
-    const char *dir;   ///< target folder, relative to the install root
-    const char *ext;   ///< what an installed pack leaves behind, for the "installed?" check
-    qint64      bytes; ///< published size, for the up-front total and the space check
-    const char *probe; ///< a file only this edition of the pack brings; nullptr: any file with ext will do
+    StrIdE      label; ///< user-facing name of the pack (checkbox text)
+    const char *group; ///< its group in the content list; a group may have several archives
 };
 
-/** The four packs offered by the "extra content" group, in the order of SetupWindow::m_packBox: the photo library,
- * then the three 3D-model packs (ships, stations, objects), which all unpack into the Models folder.
- **/
+/** The four packs in the order of SetupWindow::m_packBox: the photo library, then the three kinds of 3D models. **/
 const PackDef Packs[4] = {
-    { S_SETUP_PACK_IMAGES, "images-v3", "KaleidoscopeImages.zip", "Images", ".jpg", 866162527LL, nullptr },
-    // The real archive sizes (16.10.2026: the counts and sizes still named an older cut of the packs).  The tag was
-    // models-v2 until 27.11.2026 -- the sizes were v3's, the download v2's (objects 402 MB instead of 542; the
-    // installer took v3 since 04.09.).  v4 (23.12.2026) brings other ships and stations than v3: with v3 in the
-    // folder there are plenty of .glb files, and none of the ones the scenes ask for -- hence the probes.
-    { S_SETUP_PACK_SHIPS, "models-v4", "KaleidoscopeModels-ships.zip", "Models", ".glb", 357382129LL,
-      "HaulerTamsinGray.glb" },
-    { S_SETUP_PACK_STATIONS, "models-v4", "KaleidoscopeModels-stations.zip", "Models", ".glb", 555501836LL,
-      "StationHalloran.glb" },
-    { S_SETUP_PACK_OBJECTS, "models-v4", "KaleidoscopeModels-objects.zip", "Models", ".glb", 486818450LL,
-      "BrassGear_lod.glb" },
+    { S_SETUP_PACK_IMAGES, "images" },
+    { S_SETUP_PACK_SHIPS, "ships" },
+    { S_SETUP_PACK_STATIONS, "stations" },
+    { S_SETUP_PACK_OBJECTS, "objects" },
 };
 
-/**  Release-asset download URL of a pack.
+/**  Release-asset download URL of an archive.
  *
- * @param p  Pack whose tag and file name make up the URL. (in)
+ * @param a  The archive. (in)
  *
  * @return
  *   The asset's URL, https://github.com/.../releases/download/TAG/FILE.
  **/
-QString packUrl( const PackDef &p )
+QString packUrl( const ContentArchive &a )
 {
-    return QString( "https://github.com/reneweller-coding/KaleidoscopeEnhanced"
-                    "/releases/download/%1/%2" )
-        .arg( p.tag, p.file );
+    // Another server only for the test (Tools/test_installer_content.py); the hash in the list decides what is
+    // unpacked.
+    const QString base = qEnvironmentVariable(
+        "KALEIDO_CONTENT_URL", "https://github.com/reneweller-coding/KaleidoscopeEnhanced/releases/download" );
+    return base + "/" + a.tag + "/" + a.name;
 }
 
 /**  Byte count as a short label for buttons and progress text.
@@ -120,26 +103,6 @@ QString humanSize( qint64 b )
     if ( b >= 1024LL * 1024 * 1024 )
         return QString::number( b / ( 1024.0 * 1024 * 1024 ), 'f', 1 ) + " GB";
     return QString::number( ( b / ( 1024 * 1024 ) ) ) + " MB";
-}
-
-/**  How many of the pack's files are already sitting in the target folder.
- *
- * @param root  Install/repo root (findRootDir()). (in)
- * @param p     Pack whose target folder and file extension are checked. (in)
- *
- * @return
- *   Number of files with the pack's extension in its target folder; 0 if the folder does not exist or the pack's
- *   probe file is not in it.
- *
- * The three model packs share a folder, and an older edition of a pack leaves files of the same kind there, so the
- * probe says WHICH pack is installed; the count alone only says that there is content of this kind.
- **/
-int installedCount( const QString &root, const PackDef &p )
-{
-    QDir d( root + "/" + p.dir );
-    if ( !d.exists() || ( p.probe && !d.exists( p.probe ) ) )
-        return 0;
-    return d.entryList( QStringList() << ( "*" + QString( p.ext ) ), QDir::Files ).size();
 }
 
 /**  Unpack a downloaded zip archive into a folder, creating the folder if needed.
@@ -395,8 +358,7 @@ void SetupWindow::buildContent()
         auto *row = new QWidget();
         auto *rl = new QHBoxLayout( row );
         rl->setContentsMargins( 0, 0, 0, 0 );
-        m_packBox[i] = new QCheckBox( uiString( Packs[i].label ) + "  —  "
-                                      + humanSize( Packs[i].bytes ) );
+        m_packBox[i] = new QCheckBox( uiString( Packs[i].label ) );
         m_packState[i] = new QLabel();
         rl->addWidget( m_packBox[i] );
         rl->addWidget( m_packState[i], 1 );
@@ -712,23 +674,44 @@ void SetupWindow::saveToIni()
 void SetupWindow::refreshPackStates()
 {
     const QString root = findRootDir();
+    m_packList = readContentList( root + "/Engine/content-list.txt" );
     for ( int i = 0; i < 4; ++i )
     {
         if ( !m_packBox[i] )
             continue;
-        const int n = installedCount( root, Packs[i] );
+        qint64 missing_bytes = 0, all_bytes = 0;
+        int    missing = 0, all = 0;
+        for ( const ContentArchive &a : m_packList.archives )
+            if ( a.group == Packs[i].group )
+            {
+                const int gone = missingFiles( a, root );
+                missing += gone;
+                all += static_cast<int>( a.files.size() );
+                all_bytes += a.bytes;
+                if ( gone > 0 )
+                    missing_bytes += a.bytes;
+            }
+        const qsizetype old = oldFiles( m_packList, Packs[i].group, root, &m_packOldBytes[i] ).size();
+        m_packBytes[i] = missing_bytes;
+        m_packBox[i]->setText( uiString( Packs[i].label ) + "  —  "
+                               + humanSize( missing > 0 ? missing_bytes : all_bytes ) );
+        m_packBox[i]->setEnabled( all > 0 && ( missing > 0 || old > 0 ) );
         // Tick what is MISSING. Running the tool a second time should not
         // propose re-downloading two gigabytes the machine already has, which
         // is the whole reason the default is derived from disk rather than
         // stored: a stored answer would go stale the moment someone deleted
         // or unpacked a folder by hand.
-        m_packBox[i]->setChecked( n == 0 );
-        m_packState[i]->setText(
-            n > 0 ? QString( "(%1 %2, %3)" )
-                        .arg( n )
-                        .arg( QString( Packs[i].ext ).mid( 1 ).toUpper(), uiString( S_SETUP_PACK_INSTALLED ) )
-                  : QString() );
-        m_packState[i]->setStyleSheet( n > 0 ? "color: #4a4;" : QString() );
+        m_packBox[i]->setChecked( missing > 0 || old > 0 );
+        QString state;
+        if ( all > 0 && missing == 0 )
+            state = uiString( S_SETUP_PACK_INSTALLED );
+        else if ( missing > 0 && missing < all )
+            state = uiString( S_SETUP_PACK_MISSING ).arg( missing ).arg( all );
+        if ( old > 0 )
+            state += ( state.isEmpty() ? "" : "; " )
+                     + uiString( S_SETUP_PACK_OLD ).arg( old ).arg( humanSize( m_packOldBytes[i] ) );
+        m_packState[i]->setText( state.isEmpty() ? QString() : "(" + state + ")" );
+        m_packState[i]->setStyleSheet( all > 0 && missing == 0 ? "color: #4a4;" : QString() );
     }
     updatePackButton();
 }
@@ -737,41 +720,65 @@ void SetupWindow::updatePackButton()
 {
     if ( !m_packGet || m_packBusy )
         return;
-    qint64 total = 0;
+    qint64 total = 0, old = 0;
     for ( int i = 0; i < 4; ++i )
         if ( m_packBox[i] && m_packBox[i]->isChecked() )
-            total += Packs[i].bytes;
+        {
+            total += m_packBytes[i];
+            old += m_packOldBytes[i];
+        }
     // The size belongs ON the button. Two gigabytes is a real commitment on a
     // metered line, and a button that only says "Download and install" hides
     // exactly the fact the user needs before pressing it.
-    m_packGet->setText( total > 0
-                            ? uiString( S_SETUP_PACK_GET ) + "  (" + humanSize( total ) + ")"
-                            : uiString( S_SETUP_PACK_GET ) );
-    m_packGet->setEnabled( total > 0 );
+    if ( total > 0 )
+        m_packGet->setText( uiString( S_SETUP_PACK_GET ) + "  (" + humanSize( total ) + ")" );
+    else
+        m_packGet->setText( uiString( old > 0 ? S_SETUP_PACK_CLEAN : S_SETUP_PACK_GET ) );
+    m_packGet->setEnabled( total > 0 || old > 0 );
+}
+
+bool SetupWindow::fetchContent()
+{
+    refreshPackStates();
+    startPackDownloads();
+    for ( const ContentArchive &a : m_packList.archives )
+        if ( missingFiles( a, findRootDir() ) > 0 )
+            return false;
+    return !m_packList.archives.isEmpty();
+}
+
+int SetupWindow::removeOldFiles( const QString &root )
+{
+    int removed = 0;
+    for ( int i = 0; i < 4; ++i )
+        if ( m_packBox[i] && m_packBox[i]->isChecked() )
+            for ( const QString &path : oldFiles( m_packList, Packs[i].group, root ) )
+                removed += QFile::remove( root + "/" + path ) ? 1 : 0;
+    return removed;
 }
 
 void SetupWindow::startPackDownloads()
 {
     const QString root = findRootDir();
 
-    QList<int> todo;
-    qint64     need = 0;
-    for ( int i = 0; i < 4; ++i )
-        if ( m_packBox[i] && m_packBox[i]->isChecked() )
-        {
-            todo << i;
-            need += Packs[i].bytes;
-        }
-    if ( todo.isEmpty() )
-        return;
+    QList<int> todo; // of m_packList.archives
+    qint64     need = 0, largest = 0;
+    for ( int k = 0; k < m_packList.archives.size(); ++k )
+        for ( int i = 0; i < 4; ++i )
+            if ( m_packBox[i] && m_packBox[i]->isChecked() && m_packList.archives[k].group == Packs[i].group
+                 && missingFiles( m_packList.archives[k], root ) > 0 )
+            {
+                todo << k;
+                need += m_packList.archives[k].bytes;
+                largest = qMax( largest, m_packList.archives[k].bytes );
+            }
 
     // Space for the archive AND what comes out of it: the zip is deleted only
     // after its own extraction, so the peak is roughly twice one pack on top
     // of everything already unpacked. Checked up front, because running out
     // halfway through a 700 MB download wastes the whole download.
     const QStorageInfo si( root );
-    if ( si.isValid() && si.bytesAvailable() > 0
-         && si.bytesAvailable() < need + Packs[todo.first()].bytes )
+    if ( si.isValid() && si.bytesAvailable() > 0 && si.bytesAvailable() < need + largest )
     {
         m_packStatus->setStyleSheet( "color: #d55;" );
         m_packStatus->setText( uiString( S_SETUP_PACK_NOSPACE ) );
@@ -781,7 +788,7 @@ void SetupWindow::startPackDownloads()
     m_packBusy = true;
     m_packCancel = false;
     m_packGet->setText( uiString( S_SETUP_PACK_CANCEL ) );
-    m_packProgress->setVisible( true );
+    m_packProgress->setVisible( !todo.isEmpty() );
     m_packProgress->setValue( 0 );
     m_packStatus->setStyleSheet( QString() );
     for ( int i = 0; i < 4; ++i )
@@ -800,10 +807,10 @@ void SetupWindow::startPackDownloads()
     {
         if ( m_packCancel )
             break;
-        const PackDef &p = Packs[idx];
-        const QString  dest = root + "/" + p.dir;
-        const QString  tmp = QDir( QStandardPaths::writableLocation( QStandardPaths::TempLocation ) )
-                                 .filePath( QString( "kaleido_%1" ).arg( p.file ) );
+        const ContentArchive &p = m_packList.archives[idx];
+        const QString         dest = root + "/" + p.folder;
+        const QString         tmp = QDir( QStandardPaths::writableLocation( QStandardPaths::TempLocation ) )
+                                        .filePath( QString( "kaleido_%1" ).arg( p.name ) );
 
         QFile out( tmp );
         if ( !out.open( QIODevice::WriteOnly | QIODevice::Truncate ) )
@@ -821,17 +828,22 @@ void SetupWindow::startPackDownloads()
         // Stream to disk instead of letting the reply buffer it: these are
         // hundreds of megabytes and QNetworkReply would otherwise hold the
         // whole asset in memory before anyone reads a byte of it.
-        QEventLoop loop;
-        QObject::connect( reply, &QNetworkReply::readyRead, &loop,
-                          [&out, reply]()
-        { out.write( reply->readAll() ); } );
+        QEventLoop         loop;
+        QCryptographicHash hash( QCryptographicHash::Sha256 );
+        auto               take = [&out, &hash, reply]()
+        {
+            const QByteArray piece = reply->readAll();
+            hash.addData( piece );
+            out.write( piece );
+        };
+        QObject::connect( reply, &QNetworkReply::readyRead, &loop, take );
         QObject::connect( reply, &QNetworkReply::downloadProgress, &loop,
                           [this, &p, done, &todo]( qint64 got, qint64 total )
         {
             const int pct = total > 0 ? static_cast<int>( got * 100 / total ) : 0;
             m_packProgress->setValue( pct );
             m_packStatus->setText( QString( "%1 %2 (%3/%4) — %5 / %6" )
-                                       .arg( uiString( S_SETUP_PACK_DOWNLOADING ), uiString( p.label ) )
+                                       .arg( uiString( S_SETUP_PACK_DOWNLOADING ), p.name )
                                        .arg( done + 1 )
                                        .arg( todo.size() )
                                        .arg( humanSize( got ), humanSize( total > 0 ? total : p.bytes ) ) );
@@ -851,7 +863,7 @@ void SetupWindow::startPackDownloads()
 
         loop.exec();
         poll.stop();
-        out.write( reply->readAll() );
+        take();
         out.close();
 
         const bool    net_ok = ( reply->error() == QNetworkReply::NoError );
@@ -870,7 +882,14 @@ void SetupWindow::startPackDownloads()
             break;
         }
 
-        m_packStatus->setText( uiString( S_SETUP_PACK_EXTRACTING ) + " " + uiString( p.label ) + " ..." );
+        if ( QString::fromLatin1( hash.result().toHex() ) != p.sha256 )
+        {
+            failure = uiString( S_SETUP_PACK_DAMAGED );
+            QFile::remove( tmp );
+            break;
+        }
+
+        m_packStatus->setText( uiString( S_SETUP_PACK_EXTRACTING ) + " " + p.name + " ..." );
         m_packProgress->setRange( 0, 0 ); // busy: tar reports no progress
         QCoreApplication::processEvents();
 
@@ -885,6 +904,9 @@ void SetupWindow::startPackDownloads()
         }
         ++done;
     }
+
+    // What earlier editions left goes last, and only where everything that replaces it is there.
+    const int removed = failure.isEmpty() && !m_packCancel ? removeOldFiles( root ) : 0;
 
     m_packBusy = false;
     m_packProgress->setVisible( false );
@@ -905,7 +927,8 @@ void SetupWindow::startPackDownloads()
     else
     {
         m_packStatus->setStyleSheet( "color: #4a4;" );
-        m_packStatus->setText( uiString( S_SETUP_PACK_DONE ) );
+        m_packStatus->setText( uiString( S_SETUP_PACK_DONE )
+                               + ( removed > 0 ? " " + uiString( S_SETUP_PACK_REMOVED ).arg( removed ) : QString() ) );
     }
     // Re-derive from disk rather than assuming: a partial run must show what
     // actually landed, not what was asked for.

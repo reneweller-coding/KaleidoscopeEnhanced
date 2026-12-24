@@ -114,8 +114,10 @@ classic visualizer.
 
 **The installer offers all four packs as ticked options and puts them in place
 for you.** Afterwards — or for the portable build, which has no installer —
-*Download extra content* in the [Setup tool](#setup-tool) does the same. By
-hand: unpack into the program's `Images` and `Models` folders and restart
+*Download extra content* in the [Setup tool](#setup-tool) does the same. Both
+look first what is there: an update fetches only the archives something is
+missing of, and removes the models of earlier editions that no scene needs any
+more. By hand: unpack into the program's `Images` and `Models` folders and restart
 (with the Linux AppImage: `~/.local/share/KaleidoscopeVisualizer/Images` and
 `…/Models`, see [Linux and macOS](#linux-and-macos)).
 
@@ -155,11 +157,12 @@ Building the packs yourself, from folders you have filled:
 
 ```powershell
 .\Tools\make_image_pack.ps1
-.\Tools\make_model_pack.ps1
+python Tools\make_content_list.py --pack
 ```
 
-The ships and stations are not downloads by nature: `python Tools/shipyard/build.py Models` computes all of them
-(needs numpy, scipy and Pillow).
+The ships and stations are not downloads by nature: `python Tools/shipyard/build.py Models` computes all of them, and
+`python Tools/workshop/build.py Models` most of the other objects -- animals, instruments, stones, the things of the
+workshop and launch-pad scenes (both need numpy, scipy and Pillow).
 
 ### Depth maps for the photos
 
@@ -868,10 +871,13 @@ language dropdown, which retranslates the Setup tool's own form immediately
 so you can see the result before saving.
 
 **Download extra content** lives here: tick the photo pack and whichever model
-packs you want, and it fetches them from the release page and unpacks them
-into `Images\` and `Models\`. Packs already on disk show as installed and are
-unticked, so a second visit does not propose re-downloading two gigabytes.
-This is the portable build's route to them, since it has no installer.
+packs you want, and it fetches what is missing of them from the release page and
+unpacks it into `Images\` and `Models\`. Packs that are complete show as
+installed and are unticked. Models of earlier editions that no scene names any
+more are removed at the end -- not a file of your own, and not a model one of
+your own presets uses. This is the portable build's route to the content, since
+it has no installer; `bin\KaleidoscopeSetup.exe --content` does the same without a
+window.
 
 **Photo folder** lives here too, and this is the only sensible home for it:
 the presets carry a default (`..\Images`) but they are regenerated from the

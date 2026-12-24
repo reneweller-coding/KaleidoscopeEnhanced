@@ -25,10 +25,12 @@
 #include "LongRunVariety.h"
 #include "VoyagePlanner.h"
 #include "MidiInput.h"
+#include "MeshImport.h"
 #include "QrCode.h"
 #include "AudioAnalyzer.h"
 #include "AudioConditioner.h"
 #include "PhotoDepth.h"
+#include "ContentPacks.h"
 #include "Modulation.h"
 #include "ShaderModScan.h"
 #include "textfile.h"
@@ -49,12 +51,14 @@
 #include <QtNetwork/QUdpSocket>
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <limits>
+#include <map>
 #include <string>
 #include <thread>
 #include <vector>
@@ -3279,6 +3283,111 @@ void guardChecks()
     check( held.first < 0.f, "and a pin holds it" );
 }
 
+/**  Even triangles (MeshImport.h): a slab of twelve triangles becomes thousands, closed as before, of the same area,
+ * none of them long.
+ **/
+void evenTriangleChecks()
+{
+    const float        size[3] = { 2.f, 0.2f, 1.f };
+    std::vector<float> mesh;
+    for ( int face = 0; face < 6; ++face )
+    {
+        const int   axis = face / 2, u = ( axis + 1 ) % 3, v = ( axis + 2 ) % 3;
+        const float side = face % 2 ? 1.f : -1.f;
+        const float corner[6][2] = { { -1, -1 }, { 1, -1 }, { 1, 1 }, { -1, -1 }, { 1, 1 }, { -1, 1 } };
+        for ( const float *c : corner )
+        {
+            float p[8] = {};
+            p[axis] = side * size[axis];
+            p[u] = c[0] * size[u];
+            p[v] = c[1] * size[v];
+            p[4 + axis] = side;
+            mesh.insert( mesh.end(), p, p + 8 );
+        }
+    }
+    const size_t count = evenOutTriangles( mesh, 3000 );
+
+    using Point = std::array<float, 3>;
+    std::map<std::pair<Point, Point>, int> edges;
+    double                                 area = 0.0, longest = 0.0;
+    for ( size_t t = 0; t < count; ++t )
+    {
+        Point p[3];
+        for ( int i = 0; i < 3; ++i )
+            for ( int k = 0; k < 3; ++k )
+                p[i][k] = mesh[t * 24 + i * 8 + k] + 0.f;
+        const float a[3] = { p[1][0] - p[0][0], p[1][1] - p[0][1], p[1][2] - p[0][2] };
+        const float b[3] = { p[2][0] - p[0][0], p[2][1] - p[0][1], p[2][2] - p[0][2] };
+        area += 0.5 * std::hypot( a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0] );
+        for ( int i = 0; i < 3; ++i )
+        {
+            const Point &q = p[i], &r = p[( i + 1 ) % 3];
+            ++edges[std::minmax( q, r )];
+            longest = std::max( longest, static_cast<double>( std::hypot( q[0] - r[0], q[1] - r[1], q[2] - r[2] ) ) );
+        }
+    }
+    const bool closed = std::all_of( edges.begin(), edges.end(), []( const auto &e )
+    { return e.second == 2; } );
+    check( mesh.size() == count * 24 && count > 2000 && count < 9000,
+           "a slab of twelve triangles is cut into even ones", std::to_string( count ) );
+    check( closed, "without a crack: every edge has two triangles" );
+    check( std::fabs( area - 20.8 ) < 0.01, "of the same area", std::to_string( area ) );
+    check( longest <= std::sqrt( 20.8 / ( 0.24 * 3000 ) ) + 1e-4, "none of them long", std::to_string( longest ) );
+}
+
+/**  The list of extra content (ContentPacks.h): what is missing of an archive, and which files of earlier editions may
+ * go
+ * -- not before their replacement is there, not a file of another length, not one a preset names.
+ **/
+void contentChecks()
+{
+    QTemporaryDir dir;
+    const QString root = dir.path();
+    for ( const char *d : { "Models", "Presets", "Images/.depth" } )
+        QDir( root ).mkpath( d );
+    auto put = [&root]( const char *path, const QByteArray &what )
+    {
+        QFile f( root + "/" + path );
+        if ( f.open( QIODevice::WriteOnly ) )
+            f.write( what );
+    };
+    put( "list.txt", "# a list\n"
+                     "=1000|aa|objects|m-1|Models|kept.zip\n5|Bust.glb\n"
+                     "=2000|bb|objects|m-2|Models|new.zip\n7|DeepSquid.glb\n6|Lion.glb\n"
+                     "=3000|cc|images|i-1|Images|photos.zip\n4|a.jpg\n0|.depth/a.png\n"
+                     "-4|objects|Models/Squid.glb\n-4|objects|Models/Gong.glb\n-4|objects|Models/Fish.glb\n" );
+    const ContentList list = readContentList( root + "/list.txt" );
+    check( list.archives.size() == 3 && list.old.size() == 3 && list.archives[1].files.size() == 2
+               && list.archives[1].tag == "m-2" && list.archives[1].bytes == 2000,
+           "the list of extra content reads: archives, their files, the old ones" );
+    if ( list.archives.size() != 3 )
+        return;
+    put( "Models/Bust.glb", "12345" );
+    put( "Models/Lion.glb", "too long" );
+    put( "Models/Squid.glb", "1234" );
+    put( "Models/Gong.glb", "1234" );
+    put( "Models/Fish.glb", "somebody's own" );
+    put( "Images/a.jpg", "1234" );
+    check( missingFiles( list.archives[0], root ) == 0 && missingFiles( list.archives[1], root ) == 2,
+           "an archive that is here is not fetched, one with a file missing or of another length is" );
+    check( missingFiles( list.archives[2], root ) == 1, "a map only has to be there, but it has to" );
+    put( "Images/.depth/a.png", "any" );
+    check( missingFiles( list.archives[2], root ) == 0, "of whatever length" );
+    check( oldFiles( list, "objects", root ).isEmpty(), "nothing old goes before what replaces it is there" );
+    put( "Models/Lion.glb", "123456" );
+    put( "Models/DeepSquid.glb", "1234567" );
+    put( "Presets/Show.xml", "model=\"..\\Models\\DeepSquid.glb\"" );
+    qint64 bytes = 0;
+    check( oldFiles( list, "objects", root, &bytes ) == QStringList( { "Models/Squid.glb", "Models/Gong.glb" } )
+               && bytes == 8,
+           "then the old ones go, but not a file of another length" );
+    put( "Presets/Mine.xml", "model=\"..\\Models\\gong.glb\"" );
+    check( oldFiles( list, "objects", root ) == QStringList( { "Models/Squid.glb" } ),
+           "and not one that a preset of the user's names" );
+    check( oldFiles( list, "ships", root ).isEmpty() && readContentList( root + "/none.txt" ).archives.isEmpty(),
+           "without a list or a group there is nothing to do" );
+}
+
 /**  The photo's depth (PhotoDepth.h, plan T1): a photo with a map, one without, one the table marks flat; the map in
  * the alpha channel, mirrored and stretched like the colour, the colour untouched; the table's columns; the
  * switches KALEIDO_DEPTH_DIR and KALEIDO_NO_DEPTH.
@@ -3778,6 +3887,8 @@ int runCueSelfTest()
     musicLightChecks();
     modulationChecks();
     depthChecks();
+    contentChecks();
+    evenTriangleChecks();
 
     printf( "\n%d passed, %d failed\n", g_passed, g_failed );
     return g_failed == 0 ? 0 : 1;

@@ -125,10 +125,12 @@ if errorlevel 1 exit /b 1
     <ClCompile Include="main.cpp" />
     <ClCompile Include="SetupWindow.cpp" />
     <ClCompile Include="..\Source\Strings.cpp" />
+    <ClCompile Include="..\Source\ContentPacks.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="SetupWindow.h" />
     <ClInclude Include="..\Source\Strings.h" />
+    <ClInclude Include="..\Source\ContentPacks.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>
