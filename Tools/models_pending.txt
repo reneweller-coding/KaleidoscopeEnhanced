@@ -5,9 +5,11 @@ BridgeTower.glb
 CavernBay.glb
 DetectorSector.glb
 FlapPanel.glb
+FoldLink.glb
 GiantKelp.glb
 HexEyeTelescope.glb
 HotAirBalloon.glb
+HumpbackLight.glb
 KarstTower.glb
 MusicBoxBarrel.glb
 MusicBoxWorks.glb
@@ -17,6 +19,7 @@ OrreryWheels.glb
 RunColumn.glb
 RunTrack.glb
 SilverFishRow.glb
+SilverSchool.glb
 SynthCables.glb
 SynthRack.glb
 TurbineRotor.glb
