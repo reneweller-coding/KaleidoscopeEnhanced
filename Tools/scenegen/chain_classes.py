@@ -101,6 +101,8 @@ OPENING = {
 # them only under a mirror or with a warp behind (EffectShader::buildWorld()).
 PLAIN_ALONE = {"gingerbreadman map", "cubic Julia", "Weierstrass p", "Jacobi sn/dn wallpaper", "Bogdanov map", "Henon map",
                "Lozi map", "Tinkerbell map", "Ikeda map", "theta wave", "Klein invariants"}
+# Folds along fractal curves: 1 of 13 stills with them in front is good, of the other folds 26 of 35 (docs, 25.12.2026).
+TORN_FOLDS = {"Koch fold", "Pythagoras-tree fold", "Heighway dragon fold", "Gosper flake fold"}
 
 def opening_positions(knob, names):
     return [i for i, n in enumerate(names) if n in OPENING.get(knob, set())]

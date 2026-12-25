@@ -4032,8 +4032,11 @@ def assemble(name):
         if _flat:                                               # the flat labs: at most one stage with an opening
             for _k in ("chainAP", "chainBP", "chainCP", "chainDP"):
                 out.append("// @chainopening %s %s" % (_k, "|".join(str(i) for i in _ccm.opening_positions(_k, _CC[_k]))))
-        if "pieceP" in _CC:                                     # the acts: classes too plain to be a world of their own
-            out.append("// @chainplain chainAP %s" % "|".join(str(i) for i, _n in enumerate(_CC["chainAP"]) if _n in _ccm.PLAIN_ALONE))
+        if "pieceP" in _CC:                                     # the acts: classes that carry no world of their own
+            for _k, _set in (("chainAP", _ccm.PLAIN_ALONE), ("chainBP", _ccm.TORN_FOLDS)):
+                _pos = [i for i, _n in enumerate(_CC.get(_k, ())) if _n in _set]
+                if _pos:
+                    out.append("// @chainplain %s %s" % (_k, "|".join(str(i) for i in _pos)))
         if _flat:                                               # the flat labs (2D lab, FxChain): the classes that sparkle (supersampled)
             _al = _ccm.sparkling()
             for _st, _k in (("A", "chainAP"), ("B", "chainBP"), ("C", "chainCP"), ("D", "chainDP")):

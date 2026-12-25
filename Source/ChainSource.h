@@ -195,14 +195,16 @@ public:
      **/
     const float *frozen( int s ) const { return m_stage[s].isFrozen ? &m_stage[s].frozen : nullptr; }
 
-    /**  Whether a knob value of stage A picks a map too plain to be a world of its own ("// @chainplain").
+    /**  Whether a class carries no world of its own ("// @chainplain"): of the maps those too plain for it, of the
+     * mirrors the folds along fractal curves, whose shreds read as mush.
      *
+     * @param s  The stage. (in)
      * @param x  Knob value 0..1. (in)
      *
      * @return
-     *   True for such a map.
+     *   True for such a class.
      **/
-    bool isPlainMap( float x ) const;
+    bool isPlain( int s, float x ) const;
     /**  Whether a knob value picks a class that streams the picture into an opening ("// @chainopening";
      * chain_classes.OPENING).
      *
@@ -282,6 +284,7 @@ private:
         std::vector<int>         branches; ///< branches()
         std::vector<int>         opening;  ///< Positions of the classes with an opening.
         std::vector<int>         sparkle;  ///< Positions of the classes that sparkle most.
+        std::vector<int>         plain;    ///< Positions of the classes of isPlain().
         std::vector<int>         turn;     ///< Positions of the classes of TURNS.
         std::vector<int>         mirror;   ///< Positions of the classes of MIRRORED.
         std::vector<int>         nearby;   ///< Positions of the classes of NEAR_BY.
@@ -313,5 +316,4 @@ private:
     StageS            m_stage[WalkN];  ///< The stages.
     std::vector<int>  m_orders;        ///< orders()
     std::vector<int>  m_pieceGroups;   ///< pieceGroups()
-    std::vector<int>  m_plainMaps;     ///< Positions of the maps of isPlainMap().
 };

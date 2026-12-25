@@ -277,13 +277,13 @@ HOST_INPUT( PHOTOMASK, "photoMask", "vec2", "EffectShader::M_PhotoMask", FIXED, 
 HOST_INPUT( TEXENDLESS0, "texEndless0", "sampler2D", "EndlessPhotos, unit 52", FIXED, "texture",
             "The photo in tex0 with its surroundings: a tile of 2 x 2 photos that repeats without a seam." )
 HOST_INPUT( TEXENDLESS1, "texEndless1", "sampler2D", "EndlessPhotos, unit 53", FIXED, "texture",
-            "The photo in tex1 with its surroundings, the same." )
+            "The photo in tex1 with its surroundings." )
 HOST_INPUT( TEXENDLESSB0, "texEndlessB0", "sampler2D", "EndlessPhotos, unit 54", FIXED, "texture",
-            "The second photo's slot 0 with its surroundings, the same." )
+            "The second photo's slot 0 with its surroundings." )
 HOST_INPUT( TEXENDLESSB1, "texEndlessB1", "sampler2D", "EndlessPhotos, unit 55", FIXED, "texture",
-            "The second photo's slot 1 with its surroundings, the same." )
+            "The second photo's slot 1 with its surroundings." )
 HOST_INPUT( ENDLESSAMT, "endlessAmt", "vec4", "EffectShader::M_EndlessAmt", FIXED, "0..1",
-            "How much of its tile a photo shows beyond its edge (tex0, tex1, texPhotoB0, texPhotoB1); 0: mirrored." )
+            "How much of its tile each photo shows (tex0, tex1, texPhotoB0, texPhotoB1), 0 mirrored at the edge .. 1." )
 
 // ---- what a shape or the whole frame may follow, beside the swell ----
 AUDIO_INPUT( STEREOBAL, "audioStereoBal", "stereoBal", f.stereoBalance, SLOW, "-1..1",

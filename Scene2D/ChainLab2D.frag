@@ -4690,6 +4690,7 @@ const bool ChainPhotoOnly = true; ///< only the photos' own textures: no line lo
 // @chainopening chainCP 24|25
 // @chainopening chainDP
 // @chainplain chainAP 5|6|7|8|12|13|14|15|16|31|61
+// @chainplain chainBP 10|17|26|27
 // @chainss chainAP 4|40|47|49|57|61|68
 // @chainss chainBP 25|30
 /** @{ */

@@ -569,7 +569,7 @@ float ChainLab::pickWalk( const ChainWorld &in, int s, float Eb, double now )
     for ( int i = 0; i < 12; ++i )
     {
         x[s] = v;
-        const bool plain = ( w.acts || w.skins ) && s == 0 && in.kind == 1 && m_source.isPlainMap( v );
+        const bool plain = ( w.acts || w.skins ) && s + in.kind == 1 && s < 2 && m_source.isPlain( s, v );
         if ( !plain
              && ( isStructure( s ) ? m_source.worldPoorness( x ) <= WorldLine
                                    : m_source.chainPoorness( x ) <= ChainLine ) )

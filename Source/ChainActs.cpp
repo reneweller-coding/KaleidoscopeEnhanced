@@ -162,17 +162,27 @@ ChainWorld ChainLab::rollWorld( int kind, float Eb, double now )
     switch ( kind )
     {
         case 0: // a mirror chain: the kaleidoscopes and lattices, two or three maps long
-            chain( 1 );
+            for ( int i = 0; i < 10; ++i )
+            {
+                chain( 1 );
+                if ( !m_source.isPlain( 1, w.x0[1] ) )
+                    break;
+            }
             if ( uni( rng ) < 0.8f )
                 chain( 0 );
             if ( uni( rng ) < 0.45f )
                 chain( uni( rng ) < 0.5f ? 2 : 3 );
+            // The mirrors stand nearest to the eye: only the orders whose first pass on the screen is stage B.
+            if ( const std::vector<int> &codes = m_source.orders(); codes.size() == 24 )
+                for ( int i = 0; i < 40 && ( codes[static_cast<size_t>( classPos( w.x0[OrderStage], 24 ) )] & 3 ) != 1;
+                      ++i )
+                    w.x0[OrderStage] = m_lo[OrderStage] + ( m_hi[OrderStage] - m_lo[OrderStage] ) * uni( rng );
             break;
         case 1: // a map: the photo bent by one great map, no mirror over it
             for ( int i = 0; i < 10; ++i )
             {
                 chain( 0 );
-                if ( !m_source.isPlainMap( w.x0[0] ) )
+                if ( !m_source.isPlain( 0, w.x0[0] ) )
                     break;
             }
             if ( uni( rng ) < 0.35f )

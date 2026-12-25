@@ -984,10 +984,14 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
     if ( locs[AL_PHOTOMASK] >= 0 )
         glUniform2f( locs[AL_PHOTOMASK], M_PhotoMask[0], M_PhotoMask[1] );
     // The photos beyond their edges (EndlessPhotos.h).
-    static const int Tiles[4] = { AL_TEXENDLESS0, AL_TEXENDLESS1, AL_TEXENDLESSB0, AL_TEXENDLESSB1 };
-    for ( int i = 0; i < 4; ++i )
-        if ( locs[Tiles[i]] >= 0 )
-            glUniform1i( locs[Tiles[i]], EndlessPhotos::Unit + i );
+    if ( locs[AL_TEXENDLESS0] >= 0 )
+        glUniform1i( locs[AL_TEXENDLESS0], EndlessPhotos::Unit );
+    if ( locs[AL_TEXENDLESS1] >= 0 )
+        glUniform1i( locs[AL_TEXENDLESS1], EndlessPhotos::Unit + 1 );
+    if ( locs[AL_TEXENDLESSB0] >= 0 )
+        glUniform1i( locs[AL_TEXENDLESSB0], EndlessPhotos::Unit + 2 );
+    if ( locs[AL_TEXENDLESSB1] >= 0 )
+        glUniform1i( locs[AL_TEXENDLESSB1], EndlessPhotos::Unit + 3 );
     if ( locs[AL_ENDLESSAMT] >= 0 )
         glUniform4f( locs[AL_ENDLESSAMT], M_EndlessAmt[0], M_EndlessAmt[1], M_EndlessAmt[2], M_EndlessAmt[3] );
     // The fade's two scenes cut into parts: RenderPipeline binds the maps (renderTransitionPass()).

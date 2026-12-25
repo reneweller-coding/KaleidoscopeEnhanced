@@ -361,8 +361,8 @@ void ChainSource::parseLine( const std::string &line )
             m_stage[s].flatPos = numbers( list );
         else if ( what == "groups" && s == PieceStage ) // the sizes of the piece stage's class groups
             m_pieceGroups = numbers( list );
-        else if ( what == "plain" && s == 0 ) // the maps too plain to stand alone
-            m_plainMaps = numbers( list );
+        else if ( what == "plain" ) // the classes that carry no world of their own
+            m_stage[s].plain = numbers( list );
     }
 }
 
@@ -385,9 +385,10 @@ const std::string &ChainSource::className( int s, float x ) const
     return count( s ) > 0 ? m_stage[s].classes[static_cast<size_t>( at( s, x ) )] : None;
 }
 
-bool ChainSource::isPlainMap( float x ) const
+bool ChainSource::isPlain( int s, float x ) const
 {
-    return count( 0 ) > 0 && std::find( m_plainMaps.begin(), m_plainMaps.end(), at( 0, x ) ) != m_plainMaps.end();
+    const std::vector<int> &p = m_stage[s].plain;
+    return count( s ) > 0 && std::find( p.begin(), p.end(), at( s, x ) ) != p.end();
 }
 
 bool ChainSource::opensAt( int s, float x ) const

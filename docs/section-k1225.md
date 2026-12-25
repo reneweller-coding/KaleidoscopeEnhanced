@@ -99,7 +99,8 @@ of the symmetry rises from 0.52 to 0.73, the stills above 0.8 from 21 of 81 to 3
 sorted before their numbers were looked at, and the rule holds on them too (area 0.90; it keeps 31 of the 32 and catches 17 of 30).  What stays
 mushy with the mirrors in front are the folds along fractal curves (stage B: 9 Koch, 12 Pythagoras tree, 23 dragon, 24 Gosper): 1 of their 13
 stills is good, of the other folds' 35 it is 26.  Counted over the stills that lie clearly within one world; five worlds against fifteen, so a
-direction and not a law.
+direction and not a law.  The lab follows it: a world that is a mirror chain takes only the six orders with the mirrors in front, and
+those four folds are left out of it (`ChainSource::isPlain()`, the mark `// @chainplain chainBP`); behind other maps they still come.
 
 **A world of its own in the 2D lab** (`KaleidoKind`, the tenth of `kWorldName`).  `Engine/ChainPass/Kaleido.frag` (from `kaleido_lib.glsl` and
 the same mirrors) maps the screen through one of eight sets of mirrors to a place on the photo and hands on the light and the share of the
