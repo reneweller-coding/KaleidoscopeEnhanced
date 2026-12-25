@@ -444,8 +444,8 @@ void main()
                                           0.30 * d * vec2( sin( 0.019 * sceneTime ), cos( 0.0137 * sceneTime ) ) ),
                               tube, d );
     vec3  axis = mirrorAxis( tube, d ), mean = mirrorMean(), col = vec3( 0.0 );
-    float swell = clamp( audioSwell, 0.0, 1.0 ), heart = length( r.xy ),
-          drift = 0.020 * sceneTime + 0.35 * sceneAdvance;
+    float swell = clamp( audioSwell, 0.0, 1.0 ), heart = length( r.xy );
+    float drift = 0.020 * sceneTime + 0.35 * sceneAdvance;
     float near = exp( -heart / ( 0.38 * d ) ); // how close the bright star is
     // from the back to the front: gas that shines, dust that takes light, stars between them
     for ( int i = 0; i < 3; ++i )

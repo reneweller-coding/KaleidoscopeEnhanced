@@ -199,10 +199,10 @@ vec2 pcShards(vec2 p, float v)
     vec2 cm = rm * vec2(cos(am), sin(am)), id = vec2(a.x, b.x), s = q - cm;
     gPcD = min(a.z * 6.2831853 / ns * r, b.z * (r + 0.16) * 0.6931 / 1.5);
     vec2 o = br * (0.10 + 0.14 * pcH(id, 1.0)) * cm / max(rm, 0.05) * 0.8;
-    vec4 b = pcBeat(id);
-    gPcS = (0.86 + 0.28 * pcH(id, 2.0)) * pcLit(b);
-    o += 0.035 * b.x * cm / max(rm, 0.05);
-    return pcWhole((c0 + cm - o + rot2(pcTilt(id, b) + br * 1.3 * (pcH(id, 3.0) - 0.5) + 0.05 * sin(0.1 * pcT() + 9.0 * pcK(id, 4.0))) * s * mix(1.0, 0.75, br)) * 0.96);
+    vec4 hit = pcBeat(id);
+    gPcS = (0.86 + 0.28 * pcH(id, 2.0)) * pcLit(hit);
+    o += 0.035 * hit.x * cm / max(rm, 0.05);
+    return pcWhole((c0 + cm - o + rot2(pcTilt(id, hit) + br * 1.3 * (pcH(id, 3.0) - 0.5) + 0.05 * sin(0.1 * pcT() + 9.0 * pcK(id, 4.0))) * s * mix(1.0, 0.75, br)) * 0.96);
 }
 // Basketwork: bands of the photo passing over and under each other.
 vec2 pcWeave(vec2 p, float v)

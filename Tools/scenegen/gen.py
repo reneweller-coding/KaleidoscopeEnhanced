@@ -90,7 +90,7 @@ vec3 glowColour(vec3 photo, vec2 q, float hue0) {
 // Push a colour toward full saturation, keeping its hue (neon from a photo).
 vec3 neonOf(vec3 c, float k) {
     vec3 n = c / max(max(c.r, max(c.g, c.b)), 1e-3);
-    return pow(n, vec3(k));
+    return pow(max(n, 0.0), vec3(k));
 }
 // The photo along an endless scroll in y without mirror seams: the photo
 // repeats mirrored, so a scroll crosses a visible fold every unit; two reads

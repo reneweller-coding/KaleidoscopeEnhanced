@@ -32,7 +32,7 @@ uniform float          audioSwell;            ///< Slow loudness envelope, 0..1 
 uniform float          audioSpectrum[32];     ///< Spectrum bands, 0..1.
 uniform float          audioSpectrumSlow[32]; ///< The spectrum over half a second.
 uniform int            meshInstances;         ///< Number of images: twice the number of petals.
-uniform float          interpolation;         ///< Photo cross-fade: 0 = tex0, 1 = tex1.
+uniform float          interpolation;         ///< Photo cross-fade: 1 shows tex0.
 uniform sampler2D      tex0;                  ///< The current photo.
 uniform sampler2D      tex1;                  ///< The next photo (cross-faded in by interpolation).
 uniform sampler2DArray texMeshMaterial;       ///< The model's material (base colour, roughness and own light, normals).
@@ -149,7 +149,7 @@ vec3 photoHue( vec2 p )
     for ( int i = 0; i < 4; ++i )
     {
         vec2  q = p + 0.13 * vec2( cos( 1.5707963 * float( i ) ), sin( 1.5707963 * float( i ) ) );
-        vec3  c = mix( textureLod( tex0, q, 6.0 ).rgb, textureLod( tex1, q, 6.0 ).rgb, interpolation );
+        vec3  c = mix( textureLod( tex1, q, 6.0 ).rgb, textureLod( tex0, q, 6.0 ).rgb, interpolation );
         float top = max( c.r, max( c.g, c.b ) ), w = 0.02 + pow( top - min( c.r, min( c.g, c.b ) ), 2.0 );
         sum += vec4( c / ( top + 0.02 ), 1.0 ) * w;
     }

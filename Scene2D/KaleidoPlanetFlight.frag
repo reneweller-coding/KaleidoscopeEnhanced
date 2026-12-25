@@ -484,7 +484,7 @@ vec3 hash33( vec3 p )
  * @return
  *   0..1.
  **/
-float noise3( vec3 p )
+float valueNoise3( vec3 p )
 {
     vec3 i = floor( p ), f = p - i;
     f = f * f * f * ( f * ( 6.0 * f - 15.0 ) + 10.0 );
@@ -726,7 +726,9 @@ vec3 skin( World w, vec3 v, float z, float more, out vec3 tilt )
         float F = ice ? 2.3 : 5.0;
         vec3  mid, u = v;
         if ( ice )
-            u += 0.10 * ( vec3( noise3( 3.0 * v ), noise3( 3.0 * v + 7.0 ), noise3( 3.0 * v + 13.0 ) ) - 0.5 );
+            u += 0.10
+                 * ( vec3( valueNoise3( 3.0 * v ), valueNoise3( 3.0 * v + 7.0 ), valueNoise3( 3.0 * v + 13.0 ) )
+                     - 0.5 );
         vec4 k = cellOf( F * u + 9.0 * w.id, 7.0 + 31.0 * w.id, mid );
         vec3 at = mid - 9.0 * w.id;
         c = mirrorShine( onPlate( v, at, k.yzw, ice ? 0.36 : 0.62, z, w.slot, more ), mean );
@@ -735,8 +737,8 @@ vec3 skin( World w, vec3 v, float z, float more, out vec3 tilt )
         if ( ice )
         {
             vec3  hue = mean / max( max( mean.r, max( mean.g, mean.b ) ), 0.05 );
-            float pale = noise3( 5.0 * v + 3.0 ), line = abs( noise3( 4.2 * u + 21.0 ) - 0.5 ),
-                  line2 = abs( noise3( vec3( 7.0, 3.0, 5.0 ) * u + 5.0 ) - 0.5 );
+            float pale = valueNoise3( 5.0 * v + 3.0 ), line = abs( valueNoise3( 4.2 * u + 21.0 ) - 0.5 ),
+                  line2 = abs( valueNoise3( vec3( 7.0, 3.0, 5.0 ) * u + 5.0 ) - 0.5 );
             c = mix( c, mix( vec3( luma( c ) ), hue, 0.35 ) * ( 0.55 + 0.75 * luma( c ) ) + 0.12, 0.30 + 0.25 * pale );
             float dark = max( smoothstep( 0.016 + soft, 0.004, line ), 0.7 * smoothstep( 0.014 + soft, 0.003, line2 ) );
             c *= mix( vec3( 1.0 ), 0.45 * hue * hue + 0.12, 0.75 * dark );
@@ -775,7 +777,7 @@ vec3 skin( World w, vec3 v, float z, float more, out vec3 tilt )
         float wind = 0.35 * sin( 11.0 * q.z + 2.0 ) + 0.22 * sin( 23.0 * q.z + 5.0 * w.id );
         q.xy = rot2( wind * ( f - 0.5 ) ) * q.xy;
         vec3  s = vec3( 2.2, 2.2, 13.0 );
-        float a = noise3( s * q + 5.0 ), b = noise3( s * 2.3 * q + vec3( 1.7 * a, 0.0, 3.0 * a ) );
+        float a = valueNoise3( s * q + 5.0 ), b = valueNoise3( s * 2.3 * q + vec3( 1.7 * a, 0.0, 3.0 * a ) );
         float u = q.z + 0.050 * ( a - 0.5 ) + 0.036 * ( b - 0.5 ) * ( 1.0 + 2.0 * near );
         vec2 uv = vec2( 0.5 + 0.44 * sin( 2.6 * u + 6.28 * w.id ), 0.5 + 0.10 * q.x + 0.05 * q.y + 0.10 * ( b - 0.5 ) );
         c += wt * photoOf( uv, max( fine - 1.0, 1.6 ) + more, w.slot )
@@ -973,7 +975,8 @@ vec3 sky( vec3 rd )
                * exp( -d * d / ( r * r ) );
     }
     vec3  w = 1.7 * rd + 4.0 * seedP;
-    float a = noise3( w ), b = noise3( 2.1 * w + 1.6 * a ), c = noise3( 4.3 * w + 1.3 * b ), e = noise3( 9.0 * w + b );
+    float a = valueNoise3( w ), b = valueNoise3( 2.1 * w + 1.6 * a ), c = valueNoise3( 4.3 * w + 1.3 * b ),
+          e = valueNoise3( 9.0 * w + b );
     float gas = smoothstep( 0.36, 0.86,
                             0.42 * a + 0.30 * b + 0.18 * c + 0.10 * e
                                 + 0.20 * exp( -12.0 * ( rd.y + 0.35 * rd.x ) * ( rd.y + 0.35 * rd.x ) ) );

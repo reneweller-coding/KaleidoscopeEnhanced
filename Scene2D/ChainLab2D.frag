@@ -318,7 +318,7 @@ vec3 glowColour( vec3 photo, vec2 q, float hue0 )
 vec3 neonOf( vec3 c, float k )
 {
     vec3 n = c / max( max( c.r, max( c.g, c.b ) ), 1e-3 );
-    return pow( n, vec3( k ) );
+    return pow( max( n, 0.0 ), vec3( k ) );
 }
 /**  The photo along an endless scroll in y without mirror seams: the photo repeats mirrored, so a scroll crosses a
  * visible fold every unit; two reads half a period apart are cross-faded so each fold is hidden by the other.
@@ -7336,11 +7336,11 @@ vec2 pcShards( vec2 p, float v )
     vec2  cm = rm * vec2( cos( am ), sin( am ) ), id = vec2( a.x, b.x ), s = q - cm;
     gPcD = min( a.z * 6.2831853 / ns * r, b.z * ( r + 0.16 ) * 0.6931 / 1.5 );
     vec2 o = br * ( 0.10 + 0.14 * pcH( id, 1.0 ) ) * cm / max( rm, 0.05 ) * 0.8;
-    vec4 b = pcBeat( id );
-    gPcS = ( 0.86 + 0.28 * pcH( id, 2.0 ) ) * pcLit( b );
-    o += 0.035 * b.x * cm / max( rm, 0.05 );
+    vec4 hit = pcBeat( id );
+    gPcS = ( 0.86 + 0.28 * pcH( id, 2.0 ) ) * pcLit( hit );
+    o += 0.035 * hit.x * cm / max( rm, 0.05 );
     return pcWhole( ( c0 + cm - o
-                      + rot2( pcTilt( id, b ) + br * 1.3 * ( pcH( id, 3.0 ) - 0.5 )
+                      + rot2( pcTilt( id, hit ) + br * 1.3 * ( pcH( id, 3.0 ) - 0.5 )
                               + 0.05 * sin( 0.1 * pcT() + 9.0 * pcK( id, 4.0 ) ) )
                             * s * mix( 1.0, 0.75, br ) )
                     * 0.96 );
