@@ -29,13 +29,12 @@
 
 #pragma once
 
+#include "glcore.h"
+
 #include <functional>
 #include <map>
 #include <string>
 #include <vector>
-
-typedef unsigned int GLuint; ///< As in GL: the header stays free of glcore.h, whose macros the editor must not see.
-typedef int          GLint;  ///< The same.
 
 namespace placeprobe
 {
