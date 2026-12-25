@@ -425,9 +425,14 @@ class Body:
         self.rng = np.random.default_rng(seed)
         self.seed = seed
         self.m = np.eye(4)
-        self.parts = []                                          # (P, N, Q, U, chart, material) of triangle soups
+        self.parts = []                                          # (P, N, Q, U, chart, material, kind) of triangle soups
         self.mats = []
         self.nchart = 0
+        self.kind = (1.0, 0, True)                               # of what comes next: see part()
+        self.near = {}                                           # group -> [(group, matrix)]: what else stands round it
+        self.lamps = {}                                          # group -> lamps whose light is painted: see rays.lit
+        self.eyes = {}                                           # group -> points; how many of them a place sees is painted
+        self.bounce = 0                                          # places that hand the lamps' light on
 
     @contextlib.contextmanager
     def at(self, *ms):
@@ -437,6 +442,15 @@ class Body:
             self.m = self.m @ x
         yield self
         self.m = old
+
+    @contextlib.contextmanager
+    def part(self, fine=None, group=None, casts=None):
+        """What is added inside gets paint that much finer than the rest, belongs to a group (groups do not shade each
+        other, but see near) and throws shade or not."""
+        old = self.kind
+        self.kind = tuple(o if x is None else x for x, o in zip((fine, group, casts), old))
+        yield self
+        self.kind = old
 
     def add(self, P, N, U, mat, Q=None, chart=None, shift=True):
         """Triangles: corners (t,3,3), normals, chart coordinates (t,3,2) in the object's units, their chart numbers."""
@@ -459,7 +473,7 @@ class Body:
         ar = np.linalg.norm(np.cross(W[:, 1] - W[:, 0], W[:, 2] - W[:, 0]), axis=1)
         q = ar > 1e-14
         self.parts.append((W[q].astype(np.float32), N[q].astype(np.float32), (Q[q] * k + o).astype(np.float32),
-                           (U[q] * k).astype(np.float32), chart[q] + self.nchart, self.mats.index(mat)))
+                           (U[q] * k).astype(np.float32), chart[q] + self.nchart, self.mats.index(mat), self.kind))
         self.nchart += int(chart.max()) + 1
 
     # ---- shapes ----------------------------------------------------------------------------------------------------
@@ -788,13 +802,17 @@ def pack(w, h, size_, pad):
     return X, Y
 
 
-def shade(P, N, dirs=72, res=560, points=900000, base=False):
-    """The sky each corner sees, 0..1, from depth maps of the object from many sides (as the shipyard's does)."""
+def shade(P, N, dirs=72, res=560, points=900000, base=False, cast=None):
+    """The sky each corner sees, 0..1, from depth maps of the object from many sides (as the shipyard's does).  cast:
+    the triangles that stand in the way, if they are not the object itself."""
     V = np.concatenate([P.reshape(-1, 3), N.reshape(-1, 3)], 1)
     key = np.round(V * np.r_[np.full(3, 2e4 / np.abs(P).max()), np.full(3, 60)]).astype(np.int32)
     _, first, inv = np.unique(np.ascontiguousarray(key).view([("", np.int32)] * 6).ravel(), return_index=True, return_inverse=True)
     C = np.repeat(P.mean(1), 3, 0)[first]
     lo, hi = P.reshape(-1, 3).min(0), P.reshape(-1, 3).max(0)
+    if cast is not None:
+        lo, hi = np.minimum(lo, cast.reshape(-1, 3).min(0)), np.maximum(hi, cast.reshape(-1, 3).max(0))
+        P = cast
     c, R = (lo + hi) / 2, float(np.linalg.norm(hi - lo)) / 2
     px = 2 * R / res
     g = np.random.default_rng(1)
@@ -876,13 +894,16 @@ def bake(body, S=3072, ao_low=0.42, base=False, pad=4, dirs=72):
     np.minimum.at(lo, ch, U.min(1))
     np.maximum.at(hi, ch, U.max(1))
     use = np.isfinite(lo[:, 0])
+    fine = np.ones(nc)
+    for p in body.parts:
+        fine[p[4]] = p[6][0]
     wh = np.where(use[:, None], hi - lo, 0.0)
     rot = wh[:, 1] > wh[:, 0]                                    # all charts lie down
     a, b = np.where(rot, wh[:, 1], wh[:, 0]), np.where(rot, wh[:, 0], wh[:, 1])
-    d = 1.15 * S / np.sqrt(max((a * b).sum(), 1e-12))
+    d = 1.15 * S / np.sqrt(max((a * b * fine ** 2).sum(), 1e-12))
     most = S - 2 * pad - 4
     while True:
-        k = np.minimum(d, most / np.maximum(a, 1e-9))            # a chart too long for the sheet is painted coarser
+        k = np.minimum(d * fine, most / np.maximum(a, 1e-9))     # a chart too long for the sheet is painted coarser
         w, h = np.ceil(a * k).astype(int) + 2, np.ceil(b * k).astype(int) + 2
         at = pack(w[use], h[use], S, pad)
         if at is not None:
@@ -893,7 +914,14 @@ def bake(body, S=3072, ao_low=0.42, base=False, pad=4, dirs=72):
     q = (U - lo[ch][:, None]) * k[ch][:, None, None]
     q = np.where(rot[ch][:, None, None], q[..., ::-1], q)
     T = q + np.stack([X, Y], 1)[ch][:, None] + 1.0
-    ao = shade(P, N, dirs=dirs, base=base)
+    grp = np.concatenate([np.full(len(p[0]), p[6][1]) for p in body.parts])
+    wall = around(body, P, grp)
+    if wall is None:
+        ao = shade(P, N, dirs=dirs, base=base)
+    else:
+        ao = np.ones(P.shape[:2], np.float32)
+        for g, T3 in ((g, T3) for g, T3 in wall.items() if len(T3)):
+            ao[grp == g] = shade(P[grp == g], N[grp == g], dirs=dirs, base=base, cast=T3, res=1000 if dirs > 50 else 560, points=3000000 if dirs > 50 else 900000)
     owner, wa, wb = raster(T, None, S)
     j = np.nonzero(owner >= 0)[0]
     o, u, v = owner[j], wa[j][:, None], wb[j][:, None]
@@ -911,6 +939,12 @@ def bake(body, S=3072, ao_low=0.42, base=False, pad=4, dirs=72):
         for key, dv in (("col", None), ("rough", 0.6), ("metal", 0.0), ("z", 0.0), ("emis", 0.0)):
             out[key][s] = r.get(key, dv)
     dens = k[ch[o]]
+    light = painted(body, sm, wall, grp[o], out, dens) if body.lamps else None
+    sight = np.zeros(n, np.float32) if body.eyes else None
+    for g in body.eyes:
+        import rays
+        s = np.nonzero(grp[o] == g)[0]
+        sight[s] = rays.seen(sm.p[s], sm.n[s], wall[g], body.eyes[g])
     full = owner.reshape(S, S) >= 0
     near = ndimage.distance_transform_edt(~full, return_distances=False, return_indices=True)
     near = (near[0] * S + near[1]).ravel()
@@ -932,7 +966,49 @@ def bake(body, S=3072, ao_low=0.42, base=False, pad=4, dirs=72):
     mr[..., 1], mr[..., 2] = picture(out["rough"]), picture(out["metal"])
     to8 = lambda x: (np.clip(x, 0, 1) * 255 + 0.5).astype(np.uint8)
     info = "%4.0f texels a unit, %2.0f%% used, %d charts" % (d, 100.0 * n / S / S, int(use.sum()))
+    if light is not None:                                        # the lamps' light: its root in the colour's alpha
+        col = np.concatenate([col, picture(np.sqrt(light))[..., None]], -1)
+        info += ", light %.3f %.3f %.3f (half, 90%%, 99%%)" % tuple(np.percentile(light, (50, 90, 99)))
+    if sight is not None:                                        # which part of the eyes it sees: the normal's third number
+        nrm[..., 2] = picture(sight) * 2 - 1
     return (P, N, T / S), (to8(col), to8(mr), to8(nrm * 0.5 + 0.5), to8(em) if out["emis"].max() > 0 else None), info
+
+
+def around(body, P, grp):
+    """For each group the triangles that shade it, or None if the object simply shades itself."""
+    cast = np.concatenate([np.full(len(p[0]), p[6][2]) for p in body.parts])
+    if not body.near and cast.all() and (grp == grp[0]).all():
+        return None if not (body.lamps or body.eyes) else {int(grp[0]): P}
+    r = {}
+    for g in np.unique(grp):
+        T3 = [P[(grp == g) & cast]]
+        for h, m in body.near.get(int(g), ()):
+            T3.append((P[(grp == h) & cast] @ m[:3, :3].T + m[:3, 3]).astype(np.float32))
+        r[int(g)] = np.concatenate(T3)
+    return r
+
+
+def painted(body, sm, wall, grp, out, dens):
+    """The light of the body's lamps on every painted place, and what bright places hand on to their neighbours."""
+    import rays
+    light = np.zeros(len(grp), np.float32)
+    for g, lamps in body.lamps.items():
+        s = np.nonzero(grp == g)[0]
+        light[s] = rays.lit(sm.p[s], sm.n[s], wall[g], lamps)
+    if body.bounce:
+        g0 = np.random.default_rng(body.seed)
+        first = light.copy()
+        for g in body.lamps:
+            s = np.nonzero(grp == g)[0]
+            w = (first[s] * out["col"][s].mean(1) / dens[s] ** 2).astype(np.float64)
+            q = s[g0.choice(len(s), body.bounce, p=w / w.sum())]
+            power = w.sum() / np.pi / body.bounce
+            more = [(sm.p[i], sm.n[i], power, 0.6) for i in q]
+            for h, m in body.near.get(g, ()):                    # its like, further along
+                if h == g:
+                    more += [(m[:3, :3] @ sm.p[i] + m[:3, 3], m[:3, :3] @ sm.n[i], power, 0.6) for i in q]
+            light[s] += rays.lit(sm.p[s], sm.n[s], wall[g], more)
+    return light
 
 
 def write(path, mesh, images, name, quality=90):
@@ -953,9 +1029,13 @@ def write(path, mesh, images, name, quality=90):
     I = I[(I[:, 0] != I[:, 1]) & (I[:, 1] != I[:, 2]) & (I[:, 0] != I[:, 2])].astype(np.uint32)
     blobs = [I.tobytes(), V["p"].tobytes(), V["n"].tobytes(), V["t"].tobytes()]
     maps = [(im, q) for im, q in zip(images, (quality, 84, 88, 85)) if im is not None]
-    for im, ql in maps:
+    webp = images[0].shape[2] == 4                               # a colour with painted light in its alpha
+    for i, (im, ql) in enumerate(maps):
         b = io.BytesIO()
-        Image.fromarray(im).save(b, "JPEG", quality=ql, subsampling=0 if ql >= 88 else 2, optimize=True)
+        if webp and i == 0:
+            Image.fromarray(im).save(b, "WEBP", quality=min(ql + 3, 100), alpha_quality=92, method=5)
+        else:
+            Image.fromarray(im).save(b, "JPEG", quality=ql, subsampling=0 if ql >= 88 else 2, optimize=True)
         blobs.append(b.getvalue())
     views, off = [], 0
     for i, b in enumerate(blobs):
@@ -981,6 +1061,11 @@ def write(path, mesh, images, name, quality=90):
           "samplers": [{"magFilter": 9729, "minFilter": 9987, "wrapS": 33071, "wrapT": 33071}],
           "images": [{"bufferView": 4 + i, "mimeType": "image/jpeg"} for i in range(len(maps))],
           "bufferViews": views, "buffers": [{"byteLength": off}]}
+    if webp:
+        js["images"][0]["mimeType"] = "image/webp"
+        js["textures"][0] = {"sampler": 0, "extensions": {"EXT_texture_webp": {"source": 0}}}
+        js["extensionsUsed"].append("EXT_texture_webp")
+        js["extensionsRequired"].append("EXT_texture_webp")
     j = json.dumps(js, separators=(",", ":")).encode()
     j += b" " * (-len(j) % 4)
     with open(path, "wb") as f:
