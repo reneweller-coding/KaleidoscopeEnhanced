@@ -224,7 +224,7 @@ void main()
     // Contrast & saturation enhancement with a soft-knee compression so
     // the facet-edge glow compresses gracefully instead of clipping
     // straight to white.
-    final_col = pow( final_col, vec3( 0.88 ) );
+    final_col = pow( max( final_col, 0.0 ), vec3( 0.88 ) );
     vec3 cat_tone = clamp( final_col, 0.0, 1.0 );
     cat_tone /= 1.0 + 0.35 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );
     fragColor = vec4( cat_tone, 1.0 );

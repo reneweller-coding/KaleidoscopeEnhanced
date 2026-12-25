@@ -185,6 +185,6 @@ void main()
         final_col += vec3( 1.8, 1.2, 0.6 ) * sun_flare;
     }
 
-    final_col = pow( final_col, vec3( 0.88 ) );
+    final_col = pow( max( final_col, 0.0 ), vec3( 0.88 ) );
     fragColor = vec4( clamp( final_col, 0.0, 1.0 ), 1.0 );
 }

@@ -27,6 +27,8 @@
 #include "AudioFeatures.h"
 #include "ExprEval.h"
 #include "Modulation.h"
+#include "MusicPatch.h"
+#include "PlaceProbe.h"
 #include "PictureGuard.h"
 #include "LabActs.h"
 
@@ -170,6 +172,7 @@ public:
             return;
         initUniforms( m_width, m_height ); // virtual: derived locations too
         m_glReady = true;
+        m_plainBuild = !m_modPrepared;
         m_usesSim = m_usesFluid = m_usesSmoke3D = m_usesSSM = m_usesPhysarum = -1;
         m_usesSpectro = m_usesShadow = m_usesShadow2 = m_usesOit = m_usesBake = -1;
         m_usesMandelbrot = -1;
@@ -191,6 +194,29 @@ public:
                : m_fragmentShaderFilename.empty() ? nullptr
                                                   : m_fragmentShaderFilename.c_str();
     }
+    /**  The vertex shader file, with its moving constants if it has any (a scene with a geometry of its own).
+     *
+     * @return
+     *   The file.
+     **/
+    const char *vertexFile() const
+    {
+        fragmentFile();
+        return ( m_modShape.empty() ? m_vertexShaderFilename : m_modShape ).c_str();
+    }
+    /**  Whether fragmentFile() is decided already.  The first call reads the scene through (prepareModulation()), which
+     * takes milliseconds: who only asks around, over all the scenes of a preset, asks this first.
+     *
+     * @return
+     *   True if fragmentFile() costs nothing.
+     **/
+    bool prepared() const { return m_modPrepared || !M_ModOn || !m_compileFile.empty(); }
+    /**  Whether this effect comes from a file.
+     *
+     * @return
+     *   False for a program built from source in memory.
+     **/
+    bool hasFile() const { return !m_compileFile.empty() || !m_fragmentShaderFilename.empty(); }
     /**  True if this effect builds with plain setShaders() (fullscreen fragment only); background builds apply only
      * to those.
      *
@@ -198,12 +224,32 @@ public:
      *   True for EffectShader itself; subclasses with their own program setup return false.
      **/
     virtual bool plainFragment() const { return true; }
+    /** What an effect draws, and so what of it may move (prepareModulation()). */
+    enum BodyE
+    {
+        FLAT,  ///< A picture: one fragment shader.
+        RIGID, ///< Models: their surface may move, but not their shape, their size or their place.
+        SOFT   ///< A geometry that is computed: its shape may move too.
+    };
+    /**  What this effect draws.
+     *
+     * @return
+     *   FLAT; a scene with a geometry of its own something else.
+     **/
+    virtual BodyE body() const { return FLAT; }
     /**  True once ensureCompiled() has successfully built the GL program.
      *
      * @return
      *   True once ensureCompiled() has successfully built the GL program.
      **/
     bool isCompiled() const { return m_glReady; }
+    /**  Whether the program was built while the modulation was switched off, and it is on now: its numbers cannot move
+     * until it is built again (RenderPipeline::trimProgramResidency()).
+     *
+     * @return
+     *   True for such a program.
+     **/
+    bool outdated() const { return m_glReady && m_plainBuild && M_ModOn && m_compileFile.empty(); }
 
     // Hot-reload (dev aid): recompile this effect's fragment shader from disk.
     // Not-yet-compiled (lazy) programs are left alone — their eventual compile
@@ -216,12 +262,14 @@ public:
      **/
     void reloadShader()
     {
-        if ( !m_glReady )
-            return;
+        const bool ready = m_glReady;
         // cleanShaderPrograms() now resets the ids and m_glReady itself, which is
         // what makes the following ensureCompiled() rebuild instead of returning.
-        cleanShaderPrograms();
-        ensureCompiled();
+        if ( ready )
+            cleanShaderPrograms();
+        forgetModulation(); // its numbers stood in the old source (that of a program not built yet, or let go, as well)
+        if ( ready )
+            ensureCompiled();
     }
 
     // Update the reported render-target resolution without recompiling the shader
@@ -308,31 +356,10 @@ public:
      * time*speed phase per-frame and caused violent flicker; the base speeds are
      * now left untouched so they advance smoothly.
      *
-     * Shaders that don't declare a given audio uniform get location -1, so the
-     * corresponding upload is silently skipped.
+     * Which uniforms there are and where their values come from: the table AudioInputs.def.  Shaders that don't
+     * declare one get location -1, so the corresponding upload is silently skipped.
      **/
     virtual void applyAudioFeatures( const AudioFeatures &f );
-
-    // Fill the ExprVars variable array (ExprVars::V_COUNT floats) from an
-    // AudioFeatures snapshot.  Shared by the formula layer in
-    // applyAudioFeatures and by Scene3DShader::runGenerator's audio-override
-    // pass, so a formula sees IDENTICAL variable semantics in both — two
-    // copies of this mapping would drift, and a mapping that behaves
-    // differently in the compute stage than in the fragment stage is the
-    // kind of bug a screenshot can't explain.
-    /**  Fills the ExprVars variable array from an AudioFeatures snapshot.
-     *
-     * @param f        Audio analysis snapshot to read features from. (in)
-     * @param timeVal  Current animation time, written into ExprVars::V_TIME. (in)
-     * @param seeds    Three per-activation random seeds, written into V_SEED1..V_SEED3. (in)
-     * @param v        Destination array of at least ExprVars::V_COUNT floats. (in)
-     *
-     * Shared by the formula layer (applyAudioFeatures) and Scene3DShader's generator
-     * audio-override pass, so a formula sees IDENTICAL variable semantics in both -
-     * duplicating this mapping would risk the two paths silently drifting apart.
-     **/
-    static void fillExprVars( const AudioFeatures &f, float timeVal,
-                              const float seeds[3], float *v );
 
     /**  KALEIDO_UNIFORM_LOG: writes the frame's line -- the audio uniforms applyAudioFeatures() uploaded since
      * the last one -- and starts the next.  Nothing without the log.
@@ -760,12 +787,24 @@ public:
      * the pipeline that draws. */
     static float M_ModAmount;
     static float M_ModRate; ///< See M_ModAmount.
+    /** The music as voices (MusicPatch.h), set every frame by the pipeline that draws; null (the editor, the tools): no
+     * scene is played by the music. */
+    static const musicpatch::Voices *M_Voices;
+    /** The user's amount of the music patch (ini "musicPlay", env KALEIDO_MUSIC_PLAY): how far the music moves the
+     * scenes' knobs and constants, 0 nothing, 1 as the presets ask, up to 2. */
+    static float M_MusicPlay;
     /**  The modulation of this activation in words (the log, the remote).
      *
      * @return
      *   "knob sizeP <- lorenz.0 (40 %), const 2 (6.0 in main) <- lorenz.1 (+-12 %)", or "" without routes.
      **/
     std::string modInfo() const;
+    /**  What the music plays in this activation, in words (the log).
+     *
+     * @return
+     *   "kick -> knob glowP (0.12, calm 0.20), melody -> const 6.0 in main (-0.08, calm -0.08)", or "" without routes.
+     **/
+    std::string musicInfo() const;
     /** Supersampling of the sparkling chain classes (ini "chainSupersample", KALEIDO_CHAIN_SS=0 off): their chain
      * passes run on a doubled grid and the last pass averages four photo samples; only at chainScale 1.
      **/
@@ -1572,21 +1611,120 @@ protected:
      *
      * @param f  The frame's music. (in)
      **/
-    void                             applyModulation( const AudioFeatures &f );
-    mutable bool                     m_modPrepared = false; ///< prepareModulation() ran.
-    mutable std::string              m_modFile;             ///< The rewritten source ("" = the scene's own file).
-    mutable int                      m_modConsts = 0;       ///< Constant slots in the program (kmodC_).
-    mutable std::vector<std::string> m_modConstText;        ///< Per slot: the literal and where it stands (modInfo()).
-    mutable std::vector<int>         m_modConstSame;        ///< Per slot: the first slot with the same number, or -1.
-    mutable std::vector<int>         m_modKnobs;            ///< The knobs free to move (indices into m_uniforms).
-    modulation::Bank                 m_modBank;             ///< The modulators of this activation.
-    modulation::Patch                m_modPatch;            ///< Its wiring.
-    uint32_t                         m_modSeed = 1u; ///< The activation's seed (from the clocks' hash, not rand()).
-    bool                             m_modWired = false;    ///< The activation is wired.
-    float                            m_modLastT = 0.f;      ///< sceneTime at the last step.
-    GLuint                           m_modProg = 0;         ///< Program the locations below belong to.
-    GLint                            m_modConstLoc = -1;    ///< Location of kmodC_.
-    std::vector<GLint>               m_modKnobLoc;          ///< Locations of the routed knobs (per route).
+    void applyModulation( const AudioFeatures &f );
+    /** Switched off: what is bent goes back within a second. */
+    void restModulation();
+    /** Finds the places in the program that is bound, if it is another one. */
+    void locateModulation();
+    /** Uploads the knobs and constants as they stand (m_modKnobX, m_modConstNow). */
+    void uploadModulation() const;
+    /** The source is another one: everything about its numbers is decided anew. */
+    void forgetModulation();
+    /**  Where a free knob stands by itself.
+     *
+     * @param k  Its index in m_modKnobs. (in)
+     *
+     * @return
+     *   -1..1 of its range.
+     **/
+    float knobAt( size_t k ) const;
+    /**  Where a free knob rests when it needs room to both sides: as near as can be to where it stands by itself, but
+     * off the ends of its range and off the places where the picture jumps.
+     *
+     * @param k     Its index in m_modKnobs. (in)
+     * @param need  The room, halves of its range; cut to what there is. (in,out)
+     *
+     * @return
+     *   -1..1 of its range.
+     **/
+    float                knobRest( size_t k, float &need ) const;
+    mutable bool         m_modPrepared = false; ///< prepareModulation() ran.
+    mutable std::string  m_modFile;             ///< The rewritten source ("" = the scene's own file).
+    mutable std::string  m_modShape; ///< The same for the vertex stage of a scene with a geometry of its own.
+    static constexpr int ModSlots = 12;         ///< Numbers of a shader that can move at most.
+    /** What each constant may do, and what it does (PlaceProbe.h). */
+    mutable std::vector<placeprobe::KnownS::NumberS> m_modConstWay;
+    /** What each free knob may do (as m_modKnobs). */
+    mutable std::vector<placeprobe::KnownS::KnobS> m_modKnobWay;
+    static constexpr int             ModDriftSlots = 6; ///< The best of them, which the drift may choose from.
+    mutable int                      m_modConsts = 0;   ///< Constant slots in the program (kmodC_), at most ModSlots.
+    int                              m_modConstsOn = 0; ///< Those of this activation: none if the program lacks them.
+    bool                             m_plainBuild = false; ///< The program was built with the modulation off.
+    mutable std::vector<std::string> m_modConstText;       ///< Per slot: the literal and where it stands (modInfo()).
+    mutable std::vector<int>         m_modKnobs;           ///< The knobs free to move (indices into m_uniforms).
+    modulation::Bank                 m_modBank;            ///< The modulators of this activation.
+    modulation::Patch                              m_modPatch;                    ///< Its wiring.
+    uint32_t m_modSeed = 1u; ///< The activation's seed (from the clocks' hash, not rand()).
+    bool                                           m_modWired = false;            ///< The activation is wired.
+    float                                          m_modLastT = 0.f;              ///< sceneTime at the last step.
+    float                                          m_modStart = 0.f;              ///< sceneTime of the wiring.
+    GLuint                                         m_modProg = 0; ///< Program the locations below belong to.
+    GLint                                          m_modConstLoc = -1;            ///< Location of kmodC_.
+    std::vector<GLint>                             m_modKnobLoc; ///< Locations of the free knobs (as m_modKnobs).
+    std::vector<float> m_modKnobX;    ///< How far each free knob is moved now (halves of its range).
+    std::vector<float> m_modKnobRoom; ///< How far drift and music may move it at the most just now.
+    float                                          m_modConstNow[ModSlots] = {};  ///< kmodC_ as uploaded last.
+    float m_modConstLeft[ModSlots] = {}; ///< What was left of an earlier movement when it was wired: it dies away.
+    std::vector<float>                             m_modKnobLeft;                 ///< The same for the knobs.
+
+    // ---- the music patch (MusicPatch.h): the scene as an instrument ----
+    /** A pair of tiny pictures drawn and not read yet, or still to be drawn. */
+    struct LookPairS
+    {
+        int      place = 0;    ///< The place moved in it.
+        bool     deep = false; ///< Moved as far as the music may, not a little.
+        float    step = 0.f;   ///< How far it was moved to either side.
+        unsigned pair = 0;     ///< Its number (Audition).
+        int      frame = 0;    ///< The draw it was made in.
+    };
+    /** The audition of an activation. */
+    struct AuditionS
+    {
+        std::vector<musicpatch::PlaceS> places;         ///< The places, with what was found so far.
+        std::vector<LookPairS>          todo;           ///< Pairs still to be drawn, the next one last.
+        std::vector<LookPairS>          flying;         ///< Pairs drawn, the oldest first.
+        int                             frame = 0;      ///< Draws since the activation.
+        int                             turn = 0;       ///< Second looks so far.
+        int                             next = 0;       ///< The place looked at again last.
+        int                             nextPlayed = 0; ///< The same among those that play.
+        float                           again = 0.f;    ///< sceneTime of the next second look.
+        bool                            on = false;     ///< The music plays this activation.
+        bool                            begun = false;  ///< The first looks are all read.
+    };
+    /**  Prepares the audition of an activation: which places there are. */
+    void startAudition();
+    /**  One draw of the audition: draws a pair of tiny pictures out of sight, reads another (the scene's program bound,
+     * every uniform and texture set).  Its first looks take about a second; then a place is looked at again every few
+     * seconds, for the picture changes. */
+    void stepAudition();
+    /**  Uploads one place moved away from where it is now.
+     *
+     * @param p         The place. (in)
+     * @param x         How far, 0 or more. (in)
+     * @param side      1 up, -1 down, 0 not at all. (in)
+     * @param farthest  As far as the music may ever take it: from where it would rest then, not from where it is.
+     *                  (in)
+     *
+     * @return
+     *   How far it really went, with its sign: a knob ends at its range.
+     **/
+    float movePlace( const musicpatch::PlaceS &p, float x, int side, bool farthest ) const;
+    /**  Reads the oldest pair and draws its conclusion. */
+    void judgeLookPair();
+    /**  The measuring run (PlaceProbe.h): hands the scene to the bench. */
+    void probePlaces();
+    /**  Draws the scene once more, into a target out of sight that is bound: its uniforms and textures are set.
+     *
+     * @param values  It writes values, not colours: one thing over the other, nothing is added up. (in)
+     **/
+    virtual void paintBench( bool values );
+    /**  Builds the geometry as it is at another moment, for a scene whose geometry a program makes. */
+    virtual void                                buildBench( float, float ) {}
+    mutable uint32_t m_modOwn = 0u; ///< The voices the scene shows itself (musicpatch::ownVoices()).
+    musicpatch::Patch                           m_musicPatch;     ///< Which voice plays which place.
+    AuditionS                                   m_audition;       ///< What the places do.
+    int m_probeDraws = 0;                                ///< Draws of this activation until probePlaces() is due.
+    mutable std::shared_ptr<placeprobe::SceneS> m_probe; ///< The scene for the bench, until it has been measured.
 
 public:
     /** A new song: a walking lab forgets the looks and tilts it gave the last song's sections. */
@@ -2223,10 +2361,14 @@ protected:
     // 31-ms steps, after eight it stood still).  An effect now sees each of them as the time since its activation
     // plus a base rolled per activation: small and exact for as long as the show runs, a fresh moment at every
     // activation as before.
-    double        m_clockT0 = -1.0e300; ///< The program time at the activation's first frame (sentinel: not yet).
-    double        m_clockA0 = -1.0e300;          ///< audioAdvanceD at the activation's first frame (sentinel: not yet).
-    double        m_clockR0 = 0.0;               ///< audioRotPhaseD at the activation's first frame.
-    double        m_clockH0 = 0.0;               ///< harmAdvanceD at the activation's first frame.
+    double m_clockT0 = -1.0e300; ///< The program time at the activation's first frame (sentinel: not yet).
+    double m_clockA0 = -1.0e300; ///< audioAdvanceD at the activation's first frame (sentinel: not yet).
+    double m_clockR0 = 0.0;      ///< audioRotPhaseD at the activation's first frame.
+    double m_clockH0 = 0.0;      ///< harmAdvanceD at the activation's first frame.
+    /** Rolls where the clocks start and what the modulation does: from the shader, the activation count and a run salt.
+     */
+    void          rollClocks();
+    bool          m_clocksRolled = false;        ///< rollClocks() has run.
     float         m_clockBaseT = 0.f; ///< `time` at the activation's first frame (0..600 s, rolled per activation).
     float         m_clockBaseA = 0.f;            ///< `audioAdvance` at the activation's first frame (0..40).
     float         m_clockBaseR = 0.f;            ///< `audioPhase` at the activation's first frame (0..100 rad).

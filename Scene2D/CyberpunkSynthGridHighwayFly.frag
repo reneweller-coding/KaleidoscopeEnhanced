@@ -213,6 +213,6 @@ void main()
         col = ground_col;
     }
 
-    col = pow( col, vec3( 0.88 ) );
+    col = pow( max( col, 0.0 ), vec3( 0.88 ) );
     fragColor = vec4( clamp( col, 0.0, 1.0 ), 1.0 );
 }

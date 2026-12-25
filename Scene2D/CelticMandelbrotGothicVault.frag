@@ -237,7 +237,7 @@ void main()
     float rosette_bloom = exp( -trap * 12.0 ) * ( 0.8 + 1.8 * audioKick );
     vault_col += min( imgPalette( 0.85 ) * exp_gain * 2.5 * rosette_bloom, vec3( 1.1 ) );
 
-    vault_col = pow( vault_col, vec3( 0.88 ) );
+    vault_col = pow( max( vault_col, 0.0 ), vec3( 0.88 ) );
     vec3 cat_tone = clamp( vault_col, 0.0, 1.0 );
     cat_tone /= 1.0 + 0.30 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );
     cat_tone = clamp( ( cat_tone - 0.28 ) * 1.65 + 0.13, 0.0, 1.0 ); // washed-out fix: contrast S-curve, darker fog

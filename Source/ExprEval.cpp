@@ -19,16 +19,14 @@
 namespace
 {
 
-/** Variable identifier strings, in ExprVars::Index order; the only place that names must match ExprVars::Index for
- * compile()'s identifier lookup to work.
- **/
+/** The variables' names in the order of ExprVars::IndexE, from the same rows (AudioInputs.def). */
 const char *kVarNames[ExprVars::V_COUNT] = {
-    "time", "bass", "mid", "treb", "bassRel", "midRel", "trebRel",
-    "subBass", "high", "level", "kick", "snare", "hat", "onset", "beat",
-    "beatPhase", "barPhase", "downbeat", "swell", "buildUp", "drop",
-    "chromaHue", "centroid", "flux", "arousal", "valence", "ambient",
-    "rhythm", "music", "advance", "phase", "dayPhase", "flatness", "zcr",
-    "fadeOut", "progress", "seed1", "seed2", "seed3", "bassSlow", "midSlow", "highSlow" };
+/// @cond AUDIO_INPUT_ROWS
+#define AUDIO_INPUT( id, uniform, formula, value, speed, range, meaning ) formula,
+#define FORMULA_INPUT( id, formula, value, speed, range, meaning )        formula,
+#include "AudioInputs.def"
+    /// @endcond
+};
 
 } // namespace (closed early so ExprVars::names() below can sit in its own
 // namespace block; kVarNames keeps internal linkage, just accessed via a
@@ -446,6 +444,14 @@ bool ExprProgram::compile( const std::string &formula, const std::string &contex
  * their argument into a domain-safe range, so a pathological live feature
  * value can't poison the uniform with a NaN.
  **/
+bool ExprProgram::reads( int var ) const
+{
+    for ( const Op &o : m_prog )
+        if ( o.code == OpVar && static_cast<int>( o.value + 0.5f ) == var )
+            return true;
+    return false;
+}
+
 float ExprProgram::eval( const float *vars ) const
 {
     if ( !m_ok )

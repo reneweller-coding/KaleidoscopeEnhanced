@@ -45,7 +45,7 @@
 
 // Real-analyzer WAV preview: the actual analysis pipeline + looped playback.
 #include "../Source/AudioAnalyzer.h"
-#include "../Source/ExprEval.h"
+#include "../Source/AudioInputs.h"
 #include <windows.h>
 #include <mmsystem.h>
 
@@ -687,32 +687,32 @@ void EditorWindow::onTableSelectionChanged()
         pushPreviewTexture();
 }
 
-/**  Find the ExprVars formula variable that corresponds 1:1 to an audio* uniform.
+/**  Finds an input of the shaders by its uniform's name (Source/AudioInputs.def).
  *
- * @param uniform  Uniform name, e.g. "audioKick" or "audioZCR". (in)
+ * @param uniform  Uniform name, e.g. "audioKick". (in)
  *
  * @return
- *   The matching ExprVars variable name (e.g. "kick"), or empty if the formula layer has no equivalent.
- *
- * The ExprVars identity variable for an audio uniform ("audioKick" -> "kick"),
- * or empty if the formula layer has no equivalent.  Shown as the placeholder
- * of an unmapped audio row, so authoring an override starts from the variable
- * that carries (almost) the same value the raw upload would.
+ *   Its row, or null if the table has none of that name.
  **/
-static QString identityVarFor( const QString &uniform )
+static const audioinputs::InputS *inputOf( const QString &uniform )
 {
-    QString v = uniform.mid( 5 ); // strip the "audio" prefix
-    if ( v.isEmpty() )
-        return {};
-    if ( v == "ZCR" )
-        v = "zcr";
-    else
-        v[0] = v[0].toLower();
-    const char *const *names = ExprVars::names();
-    for ( int i = 0; i < ExprVars::V_COUNT; ++i )
-        if ( v == QLatin1String( names[i] ) )
-            return v;
-    return {};
+    for ( const audioinputs::InputS &i : audioinputs::Inputs )
+        if ( i.uniform[0] && uniform == QLatin1String( i.uniform ) )
+            return &i;
+    return nullptr;
+}
+
+/**  What an input is and between which values it moves, for a tooltip.
+ *
+ * @param input  The input's row. (in)
+ *
+ * @return
+ *   Its meaning, with its values behind it if the sentence does not name them.
+ **/
+static QString inputTip( const audioinputs::InputS &input )
+{
+    const QString meaning = QLatin1String( input.meaning ), range = QLatin1String( input.range );
+    return meaning.contains( range ) ? meaning : meaning + "  [" + range + "]";
 }
 
 /**  Resolve the shader source file(s) that make up a preset entry.
@@ -761,8 +761,8 @@ static QStringList shaderSourceFiles( const QString &root, const PresetEntry &e 
  *                 dormant). (in)
  *
  * @return
- *   Sorted list of declared `uniform float` names that are not in the host-supplied set (Host), not already
- *   covered, and not an audio* uniform.
+ *   Sorted list of declared `uniform float` names that are neither host-supplied (Engine, the table of inputs) nor
+ *   already covered.
  *
  * All scalar float uniforms the entry's shaders DECLARE that the host never
  * supplies and no param row covers: dormant knobs, sitting at GLSL's 0.0
@@ -772,34 +772,14 @@ static QStringList shaderSourceFiles( const QString &root, const PresetEntry &e 
 static QStringList dormantFloatUniforms( const QString &root, const PresetEntry &e,
                                          const QSet<QString> &covered )
 {
-    // Host-supplied names (kAudioLocNames in EffectShader.cpp + the fixed
-    // engine set).  Anything here is uploaded every frame by the engine and
-    // gets its mapping row from the AUDIO section (audio*) or nowhere.
-    static const QSet<QString> Host = {
-        "audioPhase", "audioAdvance", "audioBeat", "audioLevel", "sides",
-        "audioFlip", "audioCentroid", "audioFlux", "audioSubBass", "audioBass",
-        "audioLowMid", "audioMid", "audioUpperMid", "audioHigh", "audioRolloff",
-        "audioSpread", "audioMode", "audioPitch", "audioArousal", "audioValence",
-        "audioHarmChange", "audioRoughness", "audioSharpness", "audioOnset",
-        "audioDownbeat", "audioBeatPhase", "audioStereo", "audioDeltaPitch",
-        "audioMusic", "audioStereoL", "audioStereoR", "audioChromaHue",
-        "audioSwell", "audioBarPhase", "audioAmbient", "audioKick", "audioSnare",
-        "audioHat", "transStyle", "audioSpectrum", "texSim", "texFluid",
-        "audioBuildUp", "audioDrop", "audioWave", "audioBassRel", "audioMidRel",
-        "audioTrebRel", "dayPhase", "texSmoke3D", "audioChroma", "audioFlatness",
-        "audioZCR", "texSSM", "ssmHead", "ssmFill", "texPhysarum",
-        "audioFadeOut", "audioMelody", "audioMelodyHead", "audioMelodyPhase",
-        "audioBassSlow", "audioMidSlow", "audioHighSlow", "audioSpectrumSlow", "audioDropSlow",
-        "texSpectro", "spectroHead", "spectroFill", "texPhotoB0", "texPhotoB1", "photoBMix",
-        "texDepth0", "texDepth1", "depthValid", "nearFar", "tanHalfFov",
-        "texShadow", "lightM", "shadowPass", "lightDir", "shadowTexel",
-        "oitPass", "shadowExtent",
-        "time", "resolution", "interpolation", "interpolationRotation",
-        "tex0", "tex1", "projM", "maxVertices", "sceneSeed", "cubeBudget",
-        // set by C++ code outside the audio path: eyeOff per stereo eye
-        // (an override would BREAK stereo), power by the KaleidoscopeBase
-        // class, genPass by the Scene3D generator loop
-        "eyeOff", "power", "genPass" };
+    // What the engine sets beside the table of inputs: no knob.  eyeOff belongs to stereo (a formula on it would
+    // BREAK it), power to the KaleidoscopeBase class, genPass to the Scene3D generator's loop, stateFrac to a
+    // scene's state, camHost, walkHost ... to the laboratories.
+    static const QSet<QString> Engine = {
+        "time", "resolution", "interpolation", "interpolationRotation", "transStyle",
+        "tex0", "tex1", "projM", "maxVertices", "sceneSeed", "sceneTime", "sceneProgress", "cubeBudget",
+        "eyeOff", "power", "genPass", "stateFrac", "stateFrame",
+        "camZ", "camHost", "walkHost", "tiltA", "geomHide", "meshOriented" };
     static const QRegularExpression Decl( "\\buniform\\s+float\\s+(\\w+)\\s*;" );
     QSet<QString>                   found;
     for ( const QString &fp : shaderSourceFiles( root, e ) )
@@ -812,8 +792,8 @@ static QStringList dormantFloatUniforms( const QString &root, const PresetEntry 
         while ( it.hasNext() )
         {
             const QString u = it.next().captured( 1 );
-            if ( !Host.contains( u ) && !covered.contains( u )
-                 && !u.startsWith( "audio" ) )
+            if ( !Engine.contains( u ) && !inputOf( u ) && !covered.contains( u )
+                 && !u.startsWith( "labPin" ) )
                 found.insert( u );
         }
     }
@@ -822,20 +802,17 @@ static QStringList dormantFloatUniforms( const QString &root, const PresetEntry 
     return out;
 }
 
-/**  Every scalar audio* uniform the entry's shader source(s) actually reference.
+/**  Every audio* uniform the entry's shader source(s) read that a formula can take over.
  *
  * @param root  Project root directory. (in)
  * @param e     Entry whose shader source(s) to scan. (in)
  *
  * @return
- *   Sorted, de-duplicated list of `audio*` identifiers found by regex-scanning the shader source (see
- *   shaderSourceFiles()), excluding known non-scalar (array/vector) uniforms such as audioSpectrum.
+ *   Sorted, de-duplicated list of the `audio*` identifiers in the shader source (see shaderSourceFiles()) that are
+ *   one number of the table of inputs: no array, no vector, nothing the engine sets after the formulas.
  **/
 static QStringList usedAudioUniforms( const QString &root, const PresetEntry &e )
 {
-    static const QSet<QString> NonScalar = {
-        "audioSpectrum", "audioSpectrumSlow", "audioWave", "audioChroma", "audioMelody",
-        "audioStereoBandL", "audioStereoBandR" };
     QSet<QString>                   found;
     static const QRegularExpression Re( "\\baudio[A-Z]\\w*" );
     for ( const QString &fp : shaderSourceFiles( root, e ) )
@@ -847,8 +824,9 @@ static QStringList usedAudioUniforms( const QString &root, const PresetEntry &e 
         auto          it = Re.globalMatch( src );
         while ( it.hasNext() )
         {
-            const QString u = it.next().captured( 0 );
-            if ( !NonScalar.contains( u ) )
+            const QString              u = it.next().captured( 0 );
+            const audioinputs::InputS *i = inputOf( u );
+            if ( i && i->number )
                 found.insert( u );
         }
     }
@@ -1136,9 +1114,13 @@ void EditorWindow::rebuildRangeEditor()
         }
         QLabel *label = new QLabel( p.name + "  [" + p.kind + "]" );
         if ( is_audio_map )
-            label->setToolTip( tr( "Audio-Uniform, die dieser Shader liest. Formel ersetzt "
-                                   "den rohen Engine-Wert pro Szene (z.B. \"0.5*kick+0.5*snare\" "
-                                   "oder eine Konstante). Leeren = Standard." ) );
+        {
+            const audioinputs::InputS *in = inputOf( p.name );
+            label->setToolTip( ( in ? inputTip( *in ) + "\n" : QString() )
+                               + tr( "Audio-Uniform, die dieser Shader liest. Formel ersetzt "
+                                     "den rohen Engine-Wert pro Szene (z.B. \"0.5*kick+0.5*snare\" "
+                                     "oder eine Konstante). Leeren = Standard." ) );
+        }
         else if ( !r.present )
             label->setToolTip( "Fehlt in diesem Preset-Eintrag (Komplett.xml-Default gezeigt); "
                                "Aendern fuegt den Parameter hinzu." );
@@ -1203,7 +1185,8 @@ void EditorWindow::rebuildRangeEditor()
                 // for most uniforms the identically-named formula variable
                 // (audioKick -> "kick"), so typing the placeholder text is a
                 // valid starting point to tweak from.
-                const QString iv = identityVarFor( p.name );
+                const audioinputs::InputS *in = inputOf( p.name );
+                const QString              iv = in ? QLatin1String( in->formula ) : QLatin1String();
                 edit->setPlaceholderText( iv.isEmpty() ? tr( "Engine-Rohwert" )
                                                        : iv + tr( "   (Engine-Rohwert)" ) );
             }
@@ -1240,18 +1223,19 @@ void EditorWindow::rebuildRangeEditor()
                 else
                     remove_param( p.name, "expr" ); // absence = engine default
             } );
-            // Variable picker: ExprEval.h documents ~38 audio-derived names
-            // (bassRel, chromaHue, beatPhase, seed1, ...) but nothing in the
-            // editor ever listed them -- authoring a formula meant already
-            // knowing the exact spelling. Selecting one INSERTS it at the
-            // cursor (formulas are combinations like "chromaHue + seed1*1.5",
-            // not single tokens), then resets to the placeholder so it can be
-            // used again for the next variable in the same formula.
+            // Variable picker: every variable of the table of inputs, its meaning
+            // as the tooltip. Selecting one INSERTS it at the cursor (formulas
+            // are combinations like "chromaHue + seed1*1.5", not single
+            // tokens), then resets to the placeholder so it can be used again
+            // for the next variable in the same formula.
             QComboBox *var_pick = new QComboBox();
             var_pick->addItem( tr( "Variable einfügen…" ) );
-            const char *const *names = ExprVars::names();
-            for ( int i = 0; i < ExprVars::V_COUNT; ++i )
-                var_pick->addItem( names[i] );
+            for ( const audioinputs::InputS &i : audioinputs::Inputs )
+                if ( i.formula[0] )
+                {
+                    var_pick->addItem( i.formula );
+                    var_pick->setItemData( var_pick->count() - 1, inputTip( i ), Qt::ToolTipRole );
+                }
             connect( var_pick, QOverload<int>::of( &QComboBox::currentIndexChanged ), this,
                      [=]( int idx )
             {

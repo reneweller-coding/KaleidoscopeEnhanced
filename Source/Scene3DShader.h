@@ -74,6 +74,12 @@ public:
      *   Always false.
      **/
     bool plainFragment() const override { return false; }
+    /**  What this scene draws: loaded models, or a geometry that is computed.
+     *
+     * @return
+     *   RIGID or SOFT.
+     **/
+    BodyE body() const override { return m_geomKind == GEOM_MESH ? RIGID : SOFT; }
     /**  Constructs a 3D scene bound to one fragment shader and geometry kind, and rolls its first per-activation
      * variation.
      *
@@ -341,6 +347,29 @@ private:
         GEOM_INDIRECT = 7,
         GEOM_MESH = 8
     };
+    /** Where drawBody() draws to. */
+    enum TargetE
+    {
+        SHOWN, ///< The frame, or one of its passes: a generator builds the geometry anew first.
+        ASIDE, ///< A picture out of sight (paintBench()): the geometry of this frame once more.
+        VALUES ///< The same, but numbers instead of colours: nothing is added up, and what is empty has alpha 0.
+    };
+    /**  Clears the target that is bound and draws the geometry; every uniform and texture is set.
+     *
+     * @param target  Which it is. (in)
+     **/
+    void drawBody( TargetE target );
+    /**  Draws the scene once more for the bench of the music's places (EffectShader::paintBench()).
+     *
+     * @param values  It writes values, not colours. (in)
+     **/
+    void paintBench( bool values ) override;
+    /**  Runs the generator for another moment (EffectShader::buildBench()); without one the geometry stays as it is.
+     *
+     * @param t         The scene's time then. (in)
+     * @param progress  Its progress. (in)
+     **/
+    void buildBench( float t, float progress ) override;
     /**  Builds and uploads this scene's static geometry into m_vbo according to m_geomKind (or, for GEOM_INDIRECT,
      * allocates the empty capacity buffer a compute generator will fill every frame).
      **/
@@ -384,85 +413,32 @@ private:
     int  m_genSpectro = -1; ///< Cached answer to "does the generator declare `texSpectro`?": -1 = not yet checked, 0 =
                             ///< no, 1 = yes (see usesSpectro()).
 
-    /** Cached uniform locations for m_genProg, so runGenerator() doesn't repeat ~18 glGetUniformLocation string
-     * lookups (plus one per registered Uniform/expr) every frame -- the exact anti-pattern
-     * EffectShader::applyAudioFeatures's m_audioLocs cache already exists to avoid for the fragment-stage program.
+    /** Cached uniform locations for m_genProg, so runGenerator() doesn't look some hundred names up every frame.
      *
-     * A SEPARATE cache from that one is required (not a reuse of m_exprs' own
-     * ExprEntry::loc/progId fields): m_uniforms/m_exprs are inherited from EffectShader and are
-     * ALSO resolved every frame against m_shProgId by applyAudioFeatures() for the fragment
-     * stage of this very scene, so a single shared progId-tagged cache slot per entry would
-     * thrash between the two programs every frame (m_shProgId, then m_genProg, then back) and
-     * never actually hit.
+     * A SEPARATE cache from EffectShader::m_audioLocs is required, and one from m_exprs' own ExprEntry::loc/progId
+     * fields: those are resolved every frame against m_shProgId by applyAudioFeatures() for the fragment stage of this
+     * very scene, so a single shared slot per entry would thrash between the two programs every frame (m_shProgId, then
+     * m_genProg, then back) and never actually hit.
      **/
     struct GenLocCache
     {
-        GLuint progId = 0; ///< Program the cached locations belong to; a mismatch with m_genProg triggers a re-resolve.
-        GLint
-            time = -1,
-            /**< `time`: scene time in seconds (activation offset and speed factor already applied). */ sceneSeed = -1,
-            /**< `sceneSeed`: per-activation seed (m_sceneSeed). */ audioAdvance = -1,
-            /**< `audioAdvance`: accumulated audio-driven forward offset (uv units, AudioFeatures::audioAdvance). */
-            audioLevel = -1; ///< `audioLevel`: overall loudness 0..1.
-        GLint audioBeat = -1, /**< `audioBeat`: beat decay envelope. */ audioKick = -1,
-              /**< `audioKick`: kick-drum envelope. */ audioSubBass = -1,
-              /**< `audioSubBass`: sub-bass band level. */ audioHigh = -1; ///< `audioHigh`: high band level.
-        GLint audioBass = -1, /**< `audioBass`: bass band level. */ audioMid = -1,
-              /**< `audioMid`: mid band level. */ audioChroma = -1,
-              /**< `audioChroma`: float[12] pitch-class energies. */ audioChromaSlow = -1,
-              /**< `audioChromaSlow`: float[12] pitch-class energies slowed to ~1.2 s. */ audioSpectrum =
-                  -1;                 ///< `audioSpectrum`:
-                                      ///< float[AudioFeatures::SpectrumBands]
-                                      ///< band spectrum.
-        GLint audioSpectrumSlow = -1; ///< `audioSpectrumSlow`: the band spectrum slowed (AudioFeatures::spectrumSlow).
-        GLint texSpectro = -1,
-              /**< `texSpectro`: spectrogram history sampler (always unit 28). */ spectroHead = -1,
-              /**< `spectroHead`: the ring's write head as a 0..1 texture coordinate (newest row just below it). */
-            spectroFill = -1,
-              /**< `spectroFill`: how much of the spectrogram window is populated, 0..1. */ maxVertices =
-                  -1; ///< `maxVertices`
-                      ///< (uint):
-                      ///< m_meshCapacity,
-                      ///< the
-                      ///< vertex
-                      ///< budget
-                      ///< the
-                      ///< generator
-                      ///< must
-                      ///< not
-                      ///< exceed.
-        GLint frameIndex = -1,
-              /**< `frameIndex` (uint): m_frameIndex, running count of generator runs. */ genPass = -1; ///< `genPass`
-                                                                                                        ///< (uint):
-                                                                                                        ///< index of
-                                                                                                        ///< the current
-                                                                                                        ///< compute
-                                                                                                        ///< pass; its
-                                                                                                        ///< presence
-                                                                                                        ///< enables
-                                                                                                        ///< multi-pass
-                                                                                                        ///< dispatch.
-        // audioPhase/audioSwell were missing from this list while 10 compute
-        // generators already declared and used them -- glGetUniformLocation was
-        // never called for them, so they silently stayed 0 for the generator's
-        // whole lifetime and that reactivity simply never happened.
-        GLint audioPhase = -1,    /**< `audioPhase`: accumulated audio rotation angle in radians
-                                     (AudioFeatures::audioRotPhase, hue-offset applied). */
-            audioSwell = -1;      ///< `audioSwell`: slow swell envelope.
-        GLint audioBassSlow = -1; ///< `audioBassSlow`: the low band over about a second (AudioFeatures::bassSlow).
-        GLint audioMidSlow = -1;  ///< `audioMidSlow`: the mid band over about a second (AudioFeatures::midSlow).
-        GLint audioHighSlow = -1; ///< `audioHighSlow`: the high band over about a second (AudioFeatures::highSlow).
-        GLint audioDropSlow = -1; ///< `audioDropSlow`: the drop's envelope with an eased rise
-                                  ///< (AudioFeatures::dropSlow).
-        // The scene clocks were missing too: a generator declaring sceneAdvance /
-        // sceneTime / sceneProgress read 0 forever (StarlingMurmuration's flow
-        // field never moved, DysonSwarmConstruction never assembled).
-        GLint sceneAdvance = -1,
-              /**< `sceneAdvance`: audioAdvance accumulated since this activation started. */ sceneTime = -1,
-              /**< `sceneTime`: seconds since this activation started. */ sceneProgress = -1; ///< `sceneProgress`: 0..1
-                                                                                              ///< progress through the
-                                                                                              ///< scene's scheduled
-                                                                                              ///< slot.
+        /** The program the locations belong to (a mismatch with m_genProg triggers a re-resolve) and the inputs of the
+         * table Source/AudioInputs.def, slot by slot.
+         *
+         * Until 25.12.2026 this was a list of 29 names kept by hand, and what a generator declared beside them stayed 0
+         * for as long as it ran: the rotation phase and the swell of ten generators once, the scene clocks
+         * (StarlingMurmuration's flow field never moved, DysonSwarmConstruction never assembled), at last a song's
+         * fade-out in the scene that is made of it.
+         **/
+        AudioLocCache audio;
+
+        GLint time = -1;          ///< `time`: scene time in seconds (activation offset and speed factor applied).
+        GLint sceneSeed = -1;     ///< `sceneSeed`: per-activation seed (m_sceneSeed).
+        GLint sceneTime = -1;     ///< `sceneTime`: seconds since this activation started.
+        GLint sceneProgress = -1; ///< `sceneProgress`: 0..1 progress through the scene's scheduled slot.
+        GLint maxVertices = -1;   ///< `maxVertices` (uint): m_meshCapacity, the budget a generator must not exceed.
+        GLint frameIndex = -1;    ///< `frameIndex` (uint): m_frameIndex, running count of generator runs.
+        GLint genPass = -1;       ///< `genPass` (uint): the current compute pass; its presence enables several.
     };
     GenLocCache m_genLocs; ///< Uniform locations of m_genProg, resolved once per program (re-resolved when progId no
                            ///< longer matches).

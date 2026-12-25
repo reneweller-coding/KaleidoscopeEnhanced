@@ -202,7 +202,7 @@ void main()
     col += vec3( 1.0, 0.6, 0.1 ) * corona_glow;
 
     col = hueRot( col, hue ); // chromaHue handled inside imgPalette
-    col = pow( col, vec3( 0.85 ) );
+    col = pow( max( col, 0.0 ), vec3( 0.85 ) );
 
     fragColor = vec4( col, 1.0 );
 }

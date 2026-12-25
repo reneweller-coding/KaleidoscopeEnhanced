@@ -158,8 +158,9 @@ void main()
     vec3  pos = home + wander * free * free * 1.6 * drift;
     // The swell breathes the curtain apart a little (slow).
     pos.xy *= 1.0 + 0.03 * clamp( audioSwell, 0.0, 1.0 );
-    // A freed particle turns as it drifts (its own axis, not the camera).
-    float spin = free * ( t * 2.0 + h.z * 6.28 );
+    // A freed particle turns to and fro as it drifts (its own axis, not the camera).  The angle is bounded: as
+    // free * t it grew with the scene, and what came free after two minutes whirled up through twenty turns.
+    float spin = free * 2.6 * sin( t * 0.9 + h.z * 6.28 );
     vec3  axr = ax * cos( spin ) + vec3( 0.0, 0.0, 1.0 ) * ax.x * sin( spin );
     float shrink = 1.0 - 0.6 * free;
 

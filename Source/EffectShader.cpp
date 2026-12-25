@@ -17,6 +17,9 @@
 #include "shader_setup.h"
 #include "ShaderForge.h"
 #include "EffectShader.h"
+#include "AudioInputs.h"
+#include "Audition.h"
+#include "PlaceProbe.h"
 #include "ComputeFX.h"
 #include "FrameParts.h"
 #include "LongRunVariety.h"
@@ -306,6 +309,8 @@ bool                          EffectShader::M_ModOn = false; // the editor and t
 float                         EffectShader::M_ModUser = 1.f;
 float                         EffectShader::M_ModAmount = 1.f;
 float                         EffectShader::M_ModRate = 1.f;
+const musicpatch::Voices     *EffectShader::M_Voices = nullptr; // the pipeline that draws sets it
+float                         EffectShader::M_MusicPlay = 1.f;
 bool                          EffectShader::M_ChainSS = true;
 float                         EffectShader::M_FreezeTime = -1.f;
 bool                          EffectShader::M_Frozen = false;
@@ -448,32 +453,7 @@ void EffectShader::resetParameters()
     // run salt -- not drawn with rand(), which would shift every parameter roll after it.
     m_clockT0 = -1.0e300;
     m_clockA0 = -1.0e300;
-    {
-        static const unsigned Salt = pin_env ? static_cast<unsigned>( strtoul( pin_env, nullptr, 10 ) ) * 2654435761u
-                                             : static_cast<unsigned>( std::chrono::steady_clock::now()
-                                                                          .time_since_epoch()
-                                                                          .count() );
-        unsigned              h = Salt ^ 2166136261u;
-        for ( const char *c = m_fragmentShaderFilename.c_str(); *c; ++c )
-            h = ( h ^ static_cast<unsigned>( static_cast<unsigned char>( *c ) ) ) * 16777619u;
-        h = ( h ^ m_activations ) * 16777619u;
-        auto next = [&h]()
-        {
-            h ^= h >> 13;
-            h *= 0x5bd1e995u;
-            h ^= h >> 15;
-            return static_cast<float>( h & 0xffffu ) / 65535.f;
-        };
-        m_clockBaseT = 600.f * next();
-        m_clockBaseA = 40.f * next();
-        m_clockBaseR = 100.f * next();
-        // The 3D chains' camera (flight start, hold times) from the same hash: under KALEIDO_SEED a sample of
-        // rolls shows the same views in every run, so two shader versions can be compared picture by picture.
-        m_cam.seed = ( h ^ 0x9e3779b9u ) | 1u;
-        // the modulation's seed from the same hash (its patch is wired on the first frame, see applyModulation())
-        m_modSeed = ( h ^ 0x85ebca6bu ) | 1u;
-        m_modWired = false;
-    }
+    rollClocks();
     m_sceneProgress = 0.f;
 
     // The "life" budget handed to each Uniform is solo + 2*interpolation: one
@@ -508,6 +488,39 @@ void EffectShader::resetParameters()
                  "\n",
                  m_fragmentShaderFilename.c_str(), m_activations, m_exprSeeds[0], m_exprSeeds[1], m_exprSeeds[2],
                  m_timeSolo );
+}
+
+
+void EffectShader::rollClocks()
+{
+    static const char *const Pin = getenv( "KALEIDO_SEED" );
+    static const unsigned    Salt = Pin ? static_cast<unsigned>( strtoul( Pin, nullptr, 10 ) ) * 2654435761u
+                                        : static_cast<unsigned>( std::chrono::steady_clock::now()
+                                                                     .time_since_epoch()
+                                                                     .count() );
+    unsigned                 h = Salt ^ 2166136261u;
+    for ( const char *c = m_fragmentShaderFilename.c_str(); *c; ++c )
+        h = ( h ^ static_cast<unsigned>( static_cast<unsigned char>( *c ) ) ) * 16777619u;
+    h = ( h ^ m_activations ) * 16777619u;
+    const auto next = [&h]()
+    {
+        h ^= h >> 13;
+        h *= 0x5bd1e995u;
+        h ^= h >> 15;
+        return static_cast<float>( h & 0xffffu ) / 65535.f;
+    };
+    m_clockBaseT = 600.f * next();
+    m_clockBaseA = 40.f * next();
+    m_clockBaseR = 100.f * next();
+    // The 3D chains' camera (flight start, hold times) from the same hash: under KALEIDO_SEED a sample of
+    // rolls shows the same views in every run, so two shader versions can be compared picture by picture.
+    m_cam.seed = ( h ^ 0x9e3779b9u ) | 1u;
+    // the modulation's seed from the same hash (its patch is wired on the first frame, see applyModulation())
+    m_modSeed = ( h ^ 0x85ebca6bu ) | 1u;
+    m_modWired = false;
+    std::fill( std::begin( m_modConstNow ), std::end( m_modConstNow ), 0.f );
+    m_modKnobX.clear();
+    m_clocksRolled = true;
 }
 
 
@@ -577,7 +590,12 @@ void EffectShader::setUniforms( double programTime, float interpolation, GLint t
 {
     // `time` relative to the activation (m_clockT0); a comparison run keeps its frozen moment.
     if ( m_clockT0 < -1.0e299 )
+    {
+        // (a scene is reset when it goes: its first showing had the clocks at 0 and the same drift in every show)
+        if ( !m_clocksRolled && M_Voices )
+            rollClocks();
         m_clockT0 = programTime;
+    }
     const float time = ( M_FreezeTime >= 0.f ) ? static_cast<float>( programTime )
                                                : static_cast<float>( programTime - m_clockT0 ) + m_clockBaseT;
     m_exprTime = time;                      // formula layer reads this frame's time
@@ -662,6 +680,10 @@ void EffectShader::draw()
         if ( l_tex_mandelbrot >= 0 )
             glUniform1i( l_tex_mandelbrot, 35 );
     }
+    if ( placeprobe::file() )
+        probePlaces();
+    else
+        stepAudition();
     // A 2D scene that passes the photo's depth on (`// @depth`): gl_FragDepth lands only with the depth test on --
     // GL_ALWAYS, writes on for this draw, the state as it was afterwards.
     if ( writesDepth() )
@@ -889,184 +911,15 @@ unsigned int EffectShader::getInterpolatedTime( unsigned int minTime, unsigned i
 // This function only uploads dedicated audio uniforms.  glGetUniformLocation
 // returns -1 for any uniform a shader does not declare, so the corresponding
 // upload is silently skipped (e.g. plain combine shaders react to nothing).
+//
+// Which uniforms there are, their slots in the per-program location cache (AL_...) and where the numbers come from:
+// the table AudioInputs.def.
 // ---------------------------------------------------------------------------
-// Audio-uniform name table for the per-program location cache below
-// (indices = the AL_* enum; order must match).
-namespace
-{
-/** Slot of each audio uniform in the per-program location cache; AL_COUNT is the number of slots. */
-enum AudioLocE
-{
-    AL_PHASE,
-    AL_ADVANCE,
-    AL_BEAT,
-    AL_LEVEL,
-    AL_SIDES,
-    AL_SIDESNEXT,
-    AL_SIDESMIX,
-    AL_FLIP,
-    AL_CENTROID,
-    AL_FLUX,
-    AL_SUBBASS,
-    AL_BASS,
-    AL_LOWMID,
-    AL_MID,
-    AL_UPPERMID,
-    AL_HIGH,
-    AL_ROLLOFF,
-    AL_SPREAD,
-    AL_MODE,
-    AL_PITCH,
-    AL_AROUSAL,
-    AL_VALENCE,
-    AL_HCDF,
-    AL_ROUGH,
-    AL_SHARP,
-    AL_ONSET,
-    AL_DOWNBEAT,
-    AL_BEATPH,
-    AL_STEREO,
-    AL_DPITCH,
-    AL_MUSIC,
-    AL_STBANDL,
-    AL_STBANDR,
-    AL_CHROMA,
-    AL_SWELL,
-    AL_BARPH,
-    AL_AMBIENT,
-    AL_KICK,
-    AL_SNARE,
-    AL_HAT,
-    AL_SPECTRUM,
-    AL_TEXSIM,
-    AL_TEXFLUID,
-    AL_BUILDUP,
-    AL_DROP,
-    AL_WAVE,
-    AL_BASSREL,
-    AL_MIDREL,
-    AL_TREBREL,
-    AL_DAYPHASE,
-    AL_TEXSMOKE3D,
-    AL_CHROMA12,
-    AL_FLATNESS,
-    AL_ZCR,
-    AL_TEXSSM,
-    AL_SSMHEAD,
-    AL_SSMFILL,
-    AL_TEXPHYS,
-    AL_FADEOUT,
-    AL_MELODY,
-    AL_MELODYHEAD,
-    AL_TEXSPECTRO,
-    AL_SPECTROHEAD,
-    AL_SPECTROFILL,
-    AL_TEXDEPTH0,
-    AL_TEXDEPTH1,
-    AL_DEPTHVALID,
-    AL_NEARFAR,
-    AL_TANHALFFOV,
-    AL_TEXSHADOW,
-    AL_LIGHTM,
-    AL_SHADOWPASS,
-    AL_LIGHTDIR,
-    AL_SHADOWTEXEL,
-    AL_OITPASS,
-    AL_SHADOWEXTENT,
-    AL_TEXSHADOW2,
-    AL_LIGHTM2,
-    AL_SHADOWPASS2,
-    AL_LIGHTDIR2,
-    AL_TEXPREVFRAME,
-    // audioAdvance since THIS activation.  `audioAdvance` itself is an
-    // integrator without an upper bound (m_audioAdvance += dt * advRate) and
-    // is therefore -- like `time` -- good only as a phase, not as a position.
-    // The counterpart of `sceneTime`, so that a scene can keep its flight
-    // music-driven without flying away from it.
-    AL_SCENEADVANCE,
-    // The MELODY pitch (HPS from 150 Hz), so that a scene gets the melody
-    // instead of the root; audioPitch stays the dominant tone.
-    AL_MELODYPITCH,
-    // The 8-bar phrase: position 0..1 and seconds to the next boundary (= the
-    // predicted drop).  For scenes that count towards the drop.
-    AL_PHRASEPOS,
-    AL_PHRASELEFT,
-    AL_SECTIONID,
-    AL_SECTIONPREV,
-    AL_SECTIONAGE,
-    AL_SECTIONKNOWN,
-    AL_SECTIONCOUNT,
-    AL_MELODYPHASE,
-    // The harmony's advance (AudioFeatures::harmAdvance): what a scene adds to
-    // a phase where it used to add the harmonic-change pulse.
-    AL_HARMADVANCE,
-    // How sure the analysis is that a melody sounds (AudioFeatures::melodyConf).
-    AL_MELODYCONF,
-    // The second photo (17.10.2026): the photo shown before the current one, in two slots the host fades between
-    // (RenderPipeline::takePhotoB()), for scenes that set two pictures against each other.
-    AL_TEXPHOTOB0,
-    AL_TEXPHOTOB1,
-    AL_PHOTOBMIX,
-    // The photo's depth and subject (26.11.2026, PhotoDepth.h): the map rides in the photos' alpha channel.
-    AL_PHOTODEPTHAMT,
-    AL_PHOTOFOCUS,
-    AL_PHOTOSUBJECT,
-    // Plan T2/T3: where a 2D scene lays the photo's depth (window depths), and which scene slot's depth is a photo's.
-    AL_PHOTODEPTHWIN,
-    AL_DEPTHPHOTO,
-    AL_PHOTOMASK,
-    // Where the weight of the sound sits, -1 left .. +1 right, slow (AudioFeatures::stereoBalance; plan 26.11.2026).
-    AL_STEREOBAL,
-    // The three slow bands (AudioFeatures::bassSlow ...): what geometry may follow beside the swell.
-    AL_BASSSLOW,
-    AL_MIDSLOW,
-    AL_HIGHSLOW,
-    // The spectrum slowed (AudioFeatures::spectrumSlow): what a shape built from the bands may follow.
-    AL_SPECTRUMSLOW,
-    // The drop's envelope with an eased rise (AudioFeatures::dropSlow): what a shape staged on the drop may follow.
-    AL_DROPSLOW,
-    // The parts of a fade's two scenes (FrameParts.h), for the transitions of the group `motif`.
-    AL_TEXPARTSA,
-    AL_TEXPARTSB,
-    AL_COUNT
-};
-/** The audio uniforms' names, indexed by AudioLocE (the order must match). */
-const char *kAudioLocNames[AL_COUNT] = {
-    "audioPhase", "audioAdvance", "audioBeat", "audioLevel", "sides",
-    "sidesNext", "sidesMix",
-    "audioFlip", "audioCentroid", "audioFlux", "audioSubBass", "audioBass",
-    "audioLowMid", "audioMid", "audioUpperMid", "audioHigh", "audioRolloff",
-    "audioSpread", "audioMode", "audioPitch", "audioArousal", "audioValence",
-    "audioHarmChange", "audioRoughness", "audioSharpness", "audioOnset",
-    "audioDownbeat", "audioBeatPhase", "audioStereo", "audioDeltaPitch",
-    "audioMusic", "audioStereoL", "audioStereoR", "audioChromaHue",
-    "audioSwell", "audioBarPhase", "audioAmbient", "audioKick", "audioSnare",
-    "audioHat", "audioSpectrum", "texSim", "texFluid",
-    "audioBuildUp", "audioDrop", "audioWave", "audioBassRel", "audioMidRel",
-    "audioTrebRel", "dayPhase", "texSmoke3D", "audioChroma", "audioFlatness",
-    "audioZCR", "texSSM", "ssmHead", "ssmFill", "texPhysarum",
-    "audioFadeOut", "audioMelody", "audioMelodyHead",
-    "texSpectro", "spectroHead", "spectroFill",
-    "texDepth0", "texDepth1", "depthValid", "nearFar", "tanHalfFov",
-    "texShadow", "lightM", "shadowPass", "lightDir", "shadowTexel",
-    "oitPass", "shadowExtent",
-    "texShadow2", "lightM2", "shadowPass2", "lightDir2", "texPrevFrame",
-    "sceneAdvance", // the order MUST match the AL_ enum (Tools/check_enum_tables.py)
-    "audioMelodyPitch",
-    "audioPhrasePos", "audioPhraseLeft",
-    "audioSectionId", "audioSectionPrev", "audioSectionAge", "audioSectionKnown", "audioSectionCount",
-    "audioMelodyPhase", "audioHarmAdvance", "audioMelodyConf",
-    "texPhotoB0", "texPhotoB1", "photoBMix",
-    "photoDepthAmt", "photoFocus", "photoSubject",
-    "photoDepthWin", "depthPhoto", "photoMask",
-    "audioStereoBal",
-    "audioBassSlow", "audioMidSlow", "audioHighSlow", "audioSpectrumSlow", "audioDropSlow",
-    "texPartsA", "texPartsB" };
-}
+using namespace audioinputs;
 
 // ---------------------------------------------------------------------------
 // KALEIDO_UNIFORM_LOG=<file> (03.12.2026): the audio uniforms the shaders got, one CSV line a frame -- the time on
-// the frame clock, then every scalar of the table above by its name (a uniform that is an array or a vector stays
+// the frame clock, then every scalar of the table by its name (a uniform that is an array or a vector stays
 // empty).  A picture that jumps has either an input that jumped or a formula that turns a smooth input into a
 // jump; the bench (Tools/jump_screen.py) sees the picture, this log the inputs.  Tools/uniform_steps.py reads it.
 // ---------------------------------------------------------------------------
@@ -1098,7 +951,7 @@ float *uniformLogStore()
         {
             fputs( "t", UniformLog.file );
             for ( int i = 0; i < AL_COUNT; ++i )
-                fprintf( UniformLog.file, ",%s", kAudioLocNames[i] );
+                fprintf( UniformLog.file, ",%s", Inputs[i].uniform );
             fputc( '\n', UniformLog.file );
             for ( float &x : UniformLog.v )
                 x = std::numeric_limits<float>::quiet_NaN();
@@ -1215,7 +1068,7 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
     if ( m_audioLocs.progId != m_shProgId )
     {
         for ( int i = 0; i < AL_COUNT; ++i )
-            m_audioLocs.L[i] = glGetUniformLocation( m_shProgId, kAudioLocNames[i] );
+            m_audioLocs.L[i] = glGetUniformLocation( m_shProgId, Inputs[i].uniform );
         m_audioLocs.progId = m_shProgId;
 
         m_powerUniform = nullptr;
@@ -1238,62 +1091,30 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
     if ( m_powerUniform )
         m_powerUniform->setGLValueScaled( f.powerScale );
 
-    // The drums as the shaders' light gets them: rounded by one more stage (AudioFeatures::kickVis, 03.12.2026).
-    putAudio( locs, kept, AL_KICK, f.kickVis );
-    putAudio( locs, kept, AL_SNARE, f.snareVis );
-    putAudio( locs, kept, AL_HAT, f.hatVis );
-    putAudio( locs, kept, AL_AROUSAL, f.arousal );
-    putAudio( locs, kept, AL_VALENCE, f.valence );
-    putAudio( locs, kept, AL_HCDF, f.harmonicChange );
-    putAudio( locs, kept, AL_ROUGH, f.roughness );
-    putAudio( locs, kept, AL_SHARP, f.sharpness );
-    putAudio( locs, kept, AL_ONSET, f.onsetVis );
-    putAudio( locs, kept, AL_DOWNBEAT, f.downbeatVis );
-    putAudio( locs, kept, AL_BEATPH, f.beatPhase );
-    putAudio( locs, kept, AL_STEREO, f.stereoWidth );
-    putAudio( locs, kept, AL_DPITCH, f.deltaPitch );
-    putAudio( locs, kept, AL_MUSIC, f.musicPresence );
+    // ---- every number of the table and every row of numbers (AudioInputs.def) ----
+    eachNumber( f, [=]( int id, float v )
+    { putAudio( locs, kept, id, v ); } );
+    eachArray( f, [=]( int id, int count, const float *v )
+    {
+        if ( locs[id] >= 0 )
+            glUniform1fv( locs[id], count, v );
+    } );
+    // ---- by hand: its rows HOST_INPUT (here and below the formulas) ----
     if ( locs[AL_STBANDL] >= 0 )
         glUniform3f( locs[AL_STBANDL], f.stereoLowL, f.stereoMidL, f.stereoHighL );
     if ( locs[AL_STBANDR] >= 0 )
         glUniform3f( locs[AL_STBANDR], f.stereoLowR, f.stereoMidR, f.stereoHighR );
-    putAudio( locs, kept, AL_CHROMA, f.chromaHue );
-    putAudio( locs, kept, AL_SWELL, f.swell );
-    putAudio( locs, kept, AL_BARPH, f.barPhase );
-    putAudio( locs, kept, AL_AMBIENT, f.ambientFactor );
-    if ( locs[AL_SPECTRUM] >= 0 )
-        glUniform1fv( locs[AL_SPECTRUM], AudioFeatures::SpectrumBands, f.spectrum );
-    if ( locs[AL_SPECTRUMSLOW] >= 0 )
-        glUniform1fv( locs[AL_SPECTRUMSLOW], AudioFeatures::SpectrumBands, f.spectrumSlow );
-    if ( locs[AL_WAVE] >= 0 )
-        glUniform1fv( locs[AL_WAVE], AudioFeatures::WavePoints, f.wave );
-    putAudio( locs, kept, AL_BASSREL, f.bassRel );
-    putAudio( locs, kept, AL_MIDREL, f.midRel );
-    putAudio( locs, kept, AL_TREBREL, f.trebRel );
-    putAudio( locs, kept, AL_DAYPHASE, f.dayPhase );
-    if ( locs[AL_CHROMA12] >= 0 )
-        glUniform1fv( locs[AL_CHROMA12], 12, f.chromaVis ); // (AudioFeatures::chromaVis, 03.12.2026)
-    putAudio( locs, kept, AL_FADEOUT, f.fadeOut );
-    if ( locs[AL_MELODY] >= 0 )
-        glUniform1fv( locs[AL_MELODY], AudioFeatures::MelodyLen, f.melody );
-    putAudio( locs, kept, AL_MELODYHEAD, f.melodyHead );
-    putAudio( locs, kept, AL_MELODYPHASE, f.melodyPhase );
-    putAudio( locs, kept, AL_HARMADVANCE, f.harmAdvance );
-    putAudio( locs, kept, AL_MELODYCONF, f.melodyConf );
-    putAudio( locs, kept, AL_FLATNESS, f.spectralFlatness );
-    putAudio( locs, kept, AL_ZCR, f.zeroCrossingRate );
 
     // ---- MODULATION: the free knobs and constants move (Modulation.h) ----
     applyModulation( f );
 
     // ---- FORMULA LAYER: evaluate the preset's <expr> mappings ----
-    // Runs AFTER the random <float> params (setUniforms), so a formula on
-    // the same uniform name deliberately takes over.
+    // Runs AFTER the random <float> params (setUniforms) and the numbers of the
+    // music above, so a formula on the same uniform name deliberately takes over.
     if ( !m_exprs.empty() )
     {
         float v[ExprVars::V_COUNT];
-        fillExprVars( f, m_exprTime, m_exprSeeds, v );
-        v[ExprVars::V_PROGRESS] = m_sceneProgress;
+        formulaValues( f, m_exprTime, m_exprSeeds, m_sceneProgress, v );
 
         for ( ExprEntry &e : m_exprs )
         {
@@ -1432,26 +1253,10 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
     if ( locs[AL_LIGHTDIR2] >= 0 )
         glUniform3f( locs[AL_LIGHTDIR2], M_LightDir2[0],
                      M_LightDir2[1], M_LightDir2[2] );
-    putAudio( locs, kept, AL_SSMHEAD, f.ssmHead );
-    putAudio( locs, kept, AL_SSMFILL, f.ssmFill );
-    putAudio( locs, kept, AL_SPECTROHEAD, f.spectroHead );
-    putAudio( locs, kept, AL_SPECTROFILL, f.spectroFill );
-    putAudio( locs, kept, AL_BUILDUP, f.buildUp );
-    putAudio( locs, kept, AL_DROP, f.dropVis );
-    putAudio( locs, kept, AL_DROPSLOW, f.dropSlow );
-    putAudio( locs, kept, AL_PHASE, f.audioRotPhase );
-    putAudio( locs, kept, AL_ADVANCE, f.audioAdvance );
     // Remember the zero point at the first frame after the activation, so
     // that sceneAdvance starts at 0.  resetParameters() resets the mark.
     if ( m_advanceAtReset < -0.9e9f )
         m_advanceAtReset = f.audioAdvance;
-    putAudio( locs, kept, AL_MELODYPITCH, f.melodyPitch );
-    putAudio( locs, kept, AL_STEREOBAL, f.stereoBalance );
-    putAudio( locs, kept, AL_BASSSLOW, f.bassSlow );
-    putAudio( locs, kept, AL_MIDSLOW, f.midSlow );
-    putAudio( locs, kept, AL_HIGHSLOW, f.highSlow );
-    putAudio( locs, kept, AL_PHRASEPOS, f.phrasePos );
-    putAudio( locs, kept, AL_PHRASELEFT, f.phraseSecsLeft );
     // Song-structure memory for the shader: the current section's slot id, the
     // one before it, how long ago the change was, and whether the section was
     // RECOGNISED (a returning chorus) or stored as new.  The age lets a scene
@@ -1487,82 +1292,12 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
         putAudio( locs, kept, AL_SECTIONCOUNT, static_cast<float>( m_secCount ) );
     }
     putAudio( locs, kept, AL_SCENEADVANCE, f.audioAdvance - m_advanceAtReset );
-    putAudio( locs, kept, AL_BEAT, f.beatVis );
-    putAudio( locs, kept, AL_LEVEL, f.overallLevel );
-    // the kaleidoscope symmetry: the count shown, the one fading in, their mix (AudioFeatures::sidesFrom)
+    // the kaleidoscope symmetry: the count shown and the one fading in (AudioFeatures::sidesFrom; their mix: the table)
     if ( locs[AL_SIDES] >= 0 )
         glUniform1i( locs[AL_SIDES], f.sidesFrom );
     if ( locs[AL_SIDESNEXT] >= 0 )
         glUniform1i( locs[AL_SIDESNEXT], f.sidesTo );
-    putAudio( locs, kept, AL_SIDESMIX, f.sidesMix );
-    putAudio( locs, kept, AL_FLIP, f.audioFlip );
-    putAudio( locs, kept, AL_CENTROID, f.spectralCentroid );
-    putAudio( locs, kept, AL_FLUX, f.spectralFlux );
-    putAudio( locs, kept, AL_SUBBASS, f.subBassLevel );
-    putAudio( locs, kept, AL_BASS, f.bassLevel );
-    putAudio( locs, kept, AL_LOWMID, f.lowMidLevel );
-    putAudio( locs, kept, AL_MID, f.midLevel );
-    putAudio( locs, kept, AL_UPPERMID, f.upperMidLevel );
-    putAudio( locs, kept, AL_HIGH, f.highLevel );
-    putAudio( locs, kept, AL_ROLLOFF, f.spectralRolloff );
-    putAudio( locs, kept, AL_SPREAD, f.spectralSpread );
-    putAudio( locs, kept, AL_MODE, f.musicalMode );
-    putAudio( locs, kept, AL_PITCH, f.dominantPitch );
     stepLabActs( f );
-}
-
-
-void EffectShader::fillExprVars( const AudioFeatures &f, float timeVal,
-                                 const float seeds[3], float *v )
-{
-    v[ExprVars::V_TIME] = timeVal;
-    v[ExprVars::V_BASS] = f.bassLevel;
-    v[ExprVars::V_MID] = 0.5f * ( f.lowMidLevel + f.midLevel );
-    v[ExprVars::V_TREB] = 0.5f * ( f.upperMidLevel + f.highLevel );
-    v[ExprVars::V_BASSREL] = f.bassRel;
-    v[ExprVars::V_MIDREL] = f.midRel;
-    v[ExprVars::V_TREBREL] = f.trebRel;
-    v[ExprVars::V_SUBBASS] = f.subBassLevel;
-    v[ExprVars::V_HIGH] = f.highLevel;
-    v[ExprVars::V_LEVEL] = f.overallLevel;
-    // The drums and the drop as the shaders get them (AudioFeatures::kickVis ...): a formula sets a knob of the
-    // picture -- 78 of them a glow by 0.6 kick + 0.4 snare -- and took the raw envelopes until 03.12.2026, a tip of
-    // one frame on a knob that scales the whole scene's light.
-    v[ExprVars::V_KICK] = f.kickVis;
-    v[ExprVars::V_SNARE] = f.snareVis;
-    v[ExprVars::V_HAT] = f.hatVis;
-    v[ExprVars::V_ONSET] = f.onsetVis;
-    v[ExprVars::V_BEAT] = f.beatVis;
-    v[ExprVars::V_BEATPH] = f.beatPhase;
-    v[ExprVars::V_BARPH] = f.barPhase;
-    v[ExprVars::V_DOWNBEAT] = f.downbeatVis;
-    v[ExprVars::V_SWELL] = f.swell;
-    v[ExprVars::V_BUILDUP] = f.buildUp;
-    v[ExprVars::V_DROP] = f.dropVis;
-    v[ExprVars::V_CHROMA] = f.chromaHue;
-    v[ExprVars::V_CENTROID] = f.spectralCentroid;
-    v[ExprVars::V_FLUX] = f.spectralFlux;
-    v[ExprVars::V_AROUSAL] = f.arousal;
-    v[ExprVars::V_VALENCE] = f.valence;
-    v[ExprVars::V_AMBIENT] = f.ambientFactor;
-    v[ExprVars::V_RHYTHM] = f.rhythmStrength;
-    v[ExprVars::V_MUSIC] = f.musicPresence;
-    v[ExprVars::V_ADVANCE] = f.audioAdvance;
-    v[ExprVars::V_PHASE] = f.audioRotPhase;
-    v[ExprVars::V_DAYPHASE] = f.dayPhase;
-    v[ExprVars::V_FLATNESS] = f.spectralFlatness;
-    v[ExprVars::V_ZCR] = f.zeroCrossingRate;
-    v[ExprVars::V_FADEOUT] = f.fadeOut;
-    // `progress` is NOT an audio feature but the scene's own state.
-    // fillExprVars is static (the seeds come as parameters), so the caller
-    // fills it in afterwards -- here stands only the safe default.
-    v[ExprVars::V_PROGRESS] = 0.f;
-    v[ExprVars::V_SEED1] = seeds[0];
-    v[ExprVars::V_SEED2] = seeds[1];
-    v[ExprVars::V_SEED3] = seeds[2];
-    v[ExprVars::V_BASSSLOW] = f.bassSlow;
-    v[ExprVars::V_MIDSLOW] = f.midSlow;
-    v[ExprVars::V_HIGHSLOW] = f.highSlow;
 }
 
 
@@ -6232,21 +5967,33 @@ void EffectShader::uploadChainCam() const
 
 void EffectShader::prepareModulation() const
 {
-    if ( m_modPrepared )
+    // (switched off, nothing is decided: it may be switched on later)
+    if ( m_modPrepared || !M_ModOn )
         return;
     m_modPrepared = true;
-    if ( !M_ModOn || !m_compileFile.empty() || m_fragmentShaderFilename.empty() )
+    if ( !m_compileFile.empty() || m_fragmentShaderFilename.empty() )
         return;
     const std::string src = textFileRead( m_fragmentShaderFilename.c_str() );
-    // the walking labs walk on their own; a scene with a geometry of its own (Scene3D) keeps its knobs, whose
-    // vertex stages the scan does not read; and a transition keeps its constants (04.12.2026): it must end exactly in
+    // the walking labs walk on their own; and a transition keeps its constants (04.12.2026): it must end exactly in
     // the two scenes it joins, and its constants hold those ends -- a front that clears the frame at 1.07, an ease
     // that reaches 1 -- while it lasts seconds, not the minutes the modulators are made for.  213 transitions had up
     // to six constants moving; Push's ease stopped at two thirds of its way and the rest of it came in one frame at
     // the end of the fade (the bench with the event piece; PresetEditor --transcheck has no modulation and never saw
     // it).
+    // The voices the scene shows by itself, in its source or through a formula of its preset entry.
+    m_modOwn = musicpatch::ownVoices( src );
+    static const std::pair<int, int> Reads[] = {
+        { ExprVars::V_KICK, musicpatch::KICK },       { ExprVars::V_BEAT, musicpatch::KICK },
+        { ExprVars::V_DOWNBEAT, musicpatch::KICK },   { ExprVars::V_SNARE, musicpatch::SNARE },
+        { ExprVars::V_ONSET, musicpatch::SNARE },     { ExprVars::V_HAT, musicpatch::HAT },
+        { ExprVars::V_CENTROID, musicpatch::TIMBRE }, { ExprVars::V_BARPH, musicpatch::PHRASE },
+        { ExprVars::V_BUILDUP, musicpatch::BUILDUP }, { ExprVars::V_SWELL, musicpatch::SWELL },
+        { ExprVars::V_LEVEL, musicpatch::SWELL },     { ExprVars::V_AROUSAL, musicpatch::SWELL } };
+    for ( const ExprEntry &e : m_exprs )
+        for ( const std::pair<int, int> &r : Reads )
+            if ( e.prog.reads( r.first ) )
+                m_modOwn |= 1u << r.second;
     if ( src.empty() || src.find( "// @chainclasses" ) != std::string::npos
-         || m_fragmentShaderFilename.find( "Scene3D" ) != std::string::npos
          || m_fragmentShaderFilename.find( "Transitions" ) != std::string::npos
          || const_cast<EffectShader *>( this )->isWalkingLab() )
         return;
@@ -6266,9 +6013,40 @@ void EffectShader::prepareModulation() const
             names.push_back( n );
         }
     }
+    // What was measured of the scene (Engine/places.tsv); without it the scan has to do.  A measuring run moves every
+    // number; one that proves the table moves what the table says.
+    const size_t folder = m_fragmentShaderFilename.find_last_of( "\\/" ),
+                 dot = m_fragmentShaderFilename.rfind( ".frag" );
+    // A scene with a geometry of its own has more stages; all of them are read, in the order they run, the generator
+    // last (as Tools/place_table.py does for the hash).
+    const BodyE                                      form = body();
+    std::vector<std::pair<std::string, std::string>> stages;
+    std::string                                      all = src;
+    for ( const char *ext : { ".vert", ".tesc", ".tese", ".geom", ".comp" } )
+        if ( form != FLAT )
+        {
+            const std::string s = textFileRead( ( m_fragmentShaderFilename.substr( 0, dot ) + ext ).c_str() );
+            if ( !s.empty() )
+                stages.emplace_back( ext, s );
+            all += s;
+        }
+    const std::string name =
+        ( form == FLAT ? "" : "Scene3D/" )
+        + m_fragmentShaderFilename.substr( folder + 1, dot == std::string::npos ? dot : dot - folder - 1 );
+    const bool                probing = placeprobe::file() != nullptr, proving = placeprobe::proving();
+    const placeprobe::KnownS *known = probing && !proving ? nullptr : placeprobe::known( name, all );
+    // (what is in a space of its own only moves as it was measured: no scan tells what a corner does to the picture)
+    if ( ( proving || ( form != FLAT && !probing ) ) && !known )
+        return;
+    // A scene that draws over its own last picture adds up what a number does, frame after frame: 0.98 of the picture
+    // moved a little is white or black after a second.  Its numbers stay; its knobs drift, and the music leaves them.
+    const bool feedback = src.find( "texPrevFrame" ) != std::string::npos;
+    if ( feedback && probing )
+        return;
     // where the moving source and the scan's verdict live (written once per source; a changed source, or a
     // knob the verdict does not name, scans again)
-    // (one name however the preset spells the path: "..\\Scene2D\\X.frag" and "..\Scene2D\X.frag" are one file)
+    // (one name however the preset spells the path: "..\\Scene2D\\X.frag" and "..\Scene2D\X.frag" are one file; and
+    // another one for each kind of choice, for a second process may choose otherwise while a show runs)
     std::string base;
     for ( char c : m_fragmentShaderFilename )
     {
@@ -6280,23 +6058,32 @@ void EffectShader::prepareModulation() const
     }
     while ( !base.empty() && ( base[0] == '.' || base[0] == '_' ) )
         base.erase( 0, 1 );
+    base = ( proving ? "proof_" : probing ? "all_"
+                              : known     ? ""
+                                          : "scan_" )
+           + base;
     const QString path = SettingsFile::writablePath( QString( "..\\cache\\modsrc\\" ) + QString::fromStdString( base ),
                                                      SettingsFile::UserDir::Cache );
     const std::string file = path.toLocal8Bit().constData();
-    const std::string side = file + ".scan";
+    const std::string side = file + ".scan", shape_file = file.substr( 0, file.rfind( '.' ) ) + ".vert";
     uint64_t          h = 1469598103934665603ull; // FNV-1a of the source and the scan's revision
     // (revision 7, 03.12.2026: a step of a cell's number is a switch -- ShaderModScan's m_spaceS; 8: a hash's
     // argument is one too; 9: a constant that is a region's whole value, compared, switches the region; 10,
     // 04.12.2026: a hash written out, fract( sin( x ) * 43758.5453 ), is a hash too; 11: mod()'s period and a factor
     // of an angle from atan() stay; 12: nothing in a field's step, stateStep(); 13, 24.12.2026: a call goes to the
-    // overload that takes as many arguments)
-    for ( unsigned char c : src + "#modscan 13" )
+    // overload that takes as many arguments; 14, 25.12.2026: up to twelve numbers, each with every place it stands
+    // in; 15: what moves the camera or the photo as a whole is marked, the music must not have it; 16: a factor of a
+    // position that starts anew at its end stays, and so do the numbers of a scene that draws over its last picture;
+    // 17: a knob is still the knob behind a clamp() or a sine, and inside a function: it moves the view as well)
+    for ( unsigned char c : all + ( known ? "#places 2 " + known->line : std::string( "#modscan 17" ) ) )
         h = ( h ^ c ) * 1099511628211ull;
     char hs[24];
     snprintf( hs, sizeof hs, "%016llx", static_cast<unsigned long long>( h ) );
-    std::map<std::string, std::string> verdict;  // knob -> class
-    std::vector<std::string>           slotText; // per constant slot: "6.0 in main"
+    std::map<std::string, std::string> verdict;   // knob -> class, with a z for one the music must not have
+    std::vector<std::string>           slotText;  // per constant slot: "6.0 in main"
+    std::vector<char>                  slotStill; // the music must not have it
     bool                               cached = false;
+    if ( !probing )
     {
         std::istringstream in( textFileRead( side.c_str() ) );
         std::string        line;
@@ -6311,8 +6098,11 @@ void EffectShader::prepareModulation() const
                     if ( sp != std::string::npos )
                         verdict[line.substr( 5, sp - 5 )] = line.substr( sp + 1 );
                 }
-                else if ( line.rfind( "slot ", 0 ) == 0 )
-                    slotText.push_back( line.substr( 5 ) );
+                else if ( line.rfind( "slot ", 0 ) == 0 || line.rfind( "still ", 0 ) == 0 )
+                {
+                    slotText.push_back( line.substr( line.find( ' ' ) + 1 ) );
+                    slotStill.push_back( line[1] == 't' );
+                }
             }
             for ( const std::string &n : names )
                 if ( !verdict.count( n ) )
@@ -6325,56 +6115,231 @@ void EffectShader::prepareModulation() const
     {
         verdict.clear();
         slotText.clear();
-        const modscan::Scan scan( src );
-        for ( const std::string &n : names )
-            verdict[n] = modscan::className( scan.classifyName( n ) );
-        std::vector<modscan::Literal> lits;
-        if ( plainFragment() )
-            lits = scan.pickLiterals( 6 );
-        for ( const modscan::Literal &l : lits )
-            slotText.push_back( scan.tokens()[l.tok].s + " in " + l.where );
-        QDir().mkpath( QFileInfo( path ).absolutePath() );
-        if ( !lits.empty() )
+        const bool judging = probing || !known; // (what is in the table needs no judging)
+        // The stages in front of the fragments: which of their outputs carry a clock, and the vertex stage by itself if
+        // its shape may move.
+        std::vector<std::string>       clocks;
+        std::unique_ptr<modscan::Scan> shape;
+        std::set<std::string>          fixed; // knobs that stay
+        for ( const std::pair<std::string, std::string> &x : stages )
         {
-            const std::string text = scan.rewrite( lits );
-            if ( textFileRead( file.c_str() ) != text )
+            const bool generator = x.first == ".comp", corners = x.first == ".vert" && form == SOFT;
+            if ( !judging && !corners )
+                continue;
+            auto stage = std::make_unique<modscan::Scan>( x.second, judging, clocks );
+            for ( const std::string &n : names )
+                if ( judging && stage->uses( n )
+                     && ( generator || form == RIGID || !stage->clockUses( n ).empty() ) )
+                    fixed.insert( n ); // (the generator does not hear of it, a model keeps its shape)
+            if ( !generator )
+                clocks = stage->clockOuts();
+            if ( corners )
+                shape = std::move( stage );
+        }
+        const modscan::Scan scan( src, judging, clocks );
+        for ( const std::string &n : names )
+        {
+            verdict[n] = known ? "-" : modscan::className( scan.classifyName( n ) );
+            if ( probing && !known && ( fixed.count( n ) || !scan.clockUses( n ).empty() ) )
+                verdict[n] = "time"; // (compared once as well, it would count as a step only)
+            if ( !known
+                 && ( scan.movesView( size_t( -1 ), n )
+                      || ( shape && shape->uses( n ) && shape->movesView( size_t( -1 ), n ) ) ) )
+                verdict[n] += 'z';
+        }
+        std::vector<modscan::Literal> lits, corners;
+        if ( ( plainFragment() || form != FLAT ) && !feedback )
+        {
+            const auto chosen = [&]( bool of_shape )
             {
-                std::ofstream o( file, std::ios::binary );
-                o << text;
+                std::vector<double> v = known ? known->values( of_shape ) : std::vector<double>();
+                v.resize( std::min<size_t>( v.size(), ModSlots ) );
+                return v;
+            };
+            lits = known     ? scan.numbers( chosen( false ) )
+                   : probing ? scan.allNumbers( placeprobe::MaxNumbers )
+                             : scan.pickLiterals( ModSlots );
+            if ( shape )
+                corners = known ? shape->numbers( chosen( true ) ) : shape->allNumbers( placeprobe::MaxNumbers );
+            for ( modscan::Literal &l : corners )
+                l.slot += known ? 0 : modscan::Scan::slotsOf( lits );
+        }
+        const size_t slots_n =
+            static_cast<size_t>( std::max( modscan::Scan::slotsOf( lits ), modscan::Scan::slotsOf( corners ) ) );
+        slotText.assign( slots_n, std::string() );
+        slotStill.assign( slots_n, 0 );
+        for ( const std::vector<modscan::Literal> *of : { &lits, &corners } )
+        {
+            const modscan::Scan &by = of == &lits ? scan : *shape;
+            for ( const modscan::Literal &l : *of )
+            {
+                std::string &t = slotText[static_cast<size_t>( l.slot )];
+                t = !t.empty() ? t + "+" // a plus per further place, a v for the vertex stage
+                               : ( of == &lits ? "" : "v" ) + by.tokens()[l.tok].s + " in " + l.where;
+                if ( probing && !known ) // a letter per place: what the scan thinks of it
+                    t += by.angled( l.tok ) ? 'a' : modscan::className( l.cls )[0];
+                if ( !known && by.movesView( l.tok ) )
+                    slotStill[static_cast<size_t>( l.slot )] = 1;
             }
         }
-        std::ofstream o( side, std::ios::binary );
-        o << "modscan " << hs << "\n";
-        for ( const auto &kv : verdict )
-            o << "knob " << kv.first << " " << kv.second << "\n";
-        for ( const std::string &sl : slotText )
-            o << "slot " << sl << "\n";
+        QDir().mkpath( QFileInfo( path ).absolutePath() );
+        const auto write = []( const std::string &to, const std::string &text )
+        {
+            if ( textFileRead( to.c_str() ) == text )
+                return;
+            std::ofstream o( to, std::ios::binary );
+            o << text;
+        };
+        if ( slots_n > 0 || ( probing && ( plainFragment() || form != FLAT ) ) )
+        {
+            write( file, scan.rewrite( lits, probing, static_cast<int>( slots_n ) ) );
+            if ( shape )
+                write( shape_file, shape->rewrite( corners, false, static_cast<int>( slots_n ) ) );
+        }
+        if ( probing )
+        {
+            // for the bench: the clocks' rounds, and what the scan says of the numbers
+            m_probe = std::make_shared<placeprobe::SceneS>();
+            for ( const modscan::Scan::SiteS &x : scan.sites() )
+                m_probe->sites.push_back( x.text );
+            for ( size_t k = 0; k < slotText.size(); ++k )
+                if ( slotStill[k] )
+                    m_probe->notes.push_back( "view\t" + slotText[k] );
+            for ( const auto &kv : verdict )
+                if ( kv.second.back() == 'z' )
+                    m_probe->notes.push_back( "view\t" + kv.first );
+            if ( !known )
+                for ( const std::vector<modscan::Literal> *of : { &lits, &corners } )
+                    for ( const std::pair<int, int> &r : ( of == &lits ? scan : *shape ).rivals( *of ) )
+                        m_probe->notes.push_back( "rival\t" + slotText[static_cast<size_t>( r.first )] + "\t"
+                                                  + slotText[static_cast<size_t>( r.second )] );
+        }
+        else
+        {
+            std::ofstream o( side, std::ios::binary );
+            o << "modscan " << hs << "\n";
+            for ( const auto &kv : verdict )
+                o << "knob " << kv.first << " " << kv.second << "\n";
+            for ( size_t k = 0; k < slotText.size(); ++k )
+                o << ( slotStill[k] ? "still " : "slot " ) << slotText[k] << "\n";
+        }
     }
     for ( size_t k = 0; k < names.size(); ++k )
-        if ( verdict[names[k]] == "cont" )
+    {
+        placeprobe::KnownS::KnobS way;
+        way.way = 0.9f;
+        const std::string &v = verdict[names[k]];
+        bool               free = v.rfind( "cont", 0 ) == 0;
+        way.still = feedback || ( !known && v.back() == 'z' );
+        if ( known )
+        {
+            const auto measured = known->knobs.find( names[k] );
+            free = measured != known->knobs.end();
+            if ( free )
+                way = measured->second;
+        }
+        else if ( probing )
+            free = v.rfind( "time", 0 ) != 0;
+        if ( free )
+        {
             m_modKnobs.push_back( cand[k] );
-    if ( !slotText.empty() && !textFileRead( file.c_str() ).empty() )
+            m_modKnobWay.push_back( way );
+        }
+    }
+    if ( ( probing ? plainFragment() || form != FLAT : !slotText.empty() )
+         && !textFileRead( file.c_str() ).empty() )
     {
         m_modFile = file;
+        if ( form == SOFT && !textFileRead( shape_file.c_str() ).empty() )
+            m_modShape = shape_file;
         m_modConsts = static_cast<int>( slotText.size() );
+        m_modConstWay.assign( slotText.size(), placeprobe::KnownS::NumberS() );
+        for ( size_t k = 0; k < slotText.size(); ++k )
+        {
+            placeprobe::KnownS::NumberS &n = m_modConstWay[k];
+            n.way = 0.45f;
+            if ( known && k < known->numbers.size() )
+                n = known->numbers[k];
+            else
+                n.still = slotStill[k] != 0;
+        }
         m_modConstText = slotText;
-        // Slots that hold the same number move as one (applyModulation()): a formula written twice -- the picture
-        // before a boundary and after it, mixed by a weight -- had each copy moved by its own modulator, and the
-        // picture jumped where one copy handed over to the other (KaleidoHelixTower's tiles at a change of the fold
-        // count, BarberPoleAperture's sections, ChairTilingZoom; 03.12.2026).
-        m_modConstSame.assign( slotText.size(), -1 );
-        for ( size_t k = 1; k < slotText.size(); ++k )
-            for ( size_t j = 0; j < k && m_modConstSame[k] < 0; ++j )
-                if ( m_modConstSame[j] < 0
-                     && strtof( slotText[j].c_str(), nullptr ) == strtof( slotText[k].c_str(), nullptr ) )
-                    m_modConstSame[k] = static_cast<int>( j );
     }
+}
+
+void EffectShader::forgetModulation()
+{
+    m_modPrepared = m_modWired = false;
+    m_modFile.clear();
+    m_modShape.clear();
+    m_modConsts = m_modConstsOn = 0;
+    m_modConstWay.clear();
+    m_modConstText.clear();
+    m_modKnobs.clear();
+    m_modKnobWay.clear();
+    m_modKnobLoc.clear();
+    m_modKnobX.clear();
+    std::fill( std::begin( m_modConstNow ), std::end( m_modConstNow ), 0.f );
+    m_modProg = 0;
+    m_modConstLoc = -1;
+    m_audition = AuditionS();
+}
+
+void EffectShader::locateModulation()
+{
+    if ( m_modProg == m_shProgId )
+        return;
+    m_modProg = m_shProgId;
+    m_modConstLoc = m_modConsts ? glGetUniformLocation( m_shProgId, "kmodC_" ) : -1;
+    m_modKnobLoc.assign( m_modKnobs.size(), -1 );
+    for ( size_t k = 0; k < m_modKnobs.size(); ++k )
+        m_modKnobLoc[k] =
+            glGetUniformLocation( m_shProgId, m_uniforms[static_cast<size_t>( m_modKnobs[k] )]->getName().c_str() );
+}
+
+void EffectShader::uploadModulation() const
+{
+    for ( size_t k = 0; k < m_modKnobX.size() && k < m_modKnobLoc.size(); ++k )
+    {
+        if ( m_modKnobLoc[k] < 0 )
+            continue;
+        const Uniform *u = m_uniforms[static_cast<size_t>( m_modKnobs[k] )];
+        float          lo, hi;
+        u->floatRange( lo, hi );
+        const float v = u->snapshotValue() + m_modKnobX[k] * 0.5f * ( hi - lo );
+        glUniform1f( m_modKnobLoc[k], std::clamp( v, std::min( lo, hi ), std::max( lo, hi ) ) );
+    }
+    if ( m_modConstLoc >= 0 )
+        glUniform1fv( m_modConstLoc, m_modConsts, m_modConstNow );
+}
+
+void EffectShader::restModulation()
+{
+    if ( m_modConsts == 0 && m_modKnobs.empty() )
+        return;
+    locateModulation();
+    const float dt = std::clamp( m_lastSceneTime - m_modLastT, 0.f, 0.1f ), left = std::exp( -4.f * dt );
+    m_modLastT = m_lastSceneTime;
+    m_modWired = false; // switched on again it is wired anew, and what is left then goes on dying away
+    const auto rest = [left]( float x )
+    { return std::fabs( x ) < 2e-4f ? 0.f : x * left; };
+    for ( float &c : m_modConstNow )
+        c = rest( c );
+    for ( float &x : m_modKnobX )
+        x = rest( x );
+    // (every frame: a program keeps what it was given last, and two entries may share one)
+    uploadModulation();
 }
 
 void EffectShader::applyModulation( const AudioFeatures &f )
 {
-    if ( !M_ModOn || M_FreezeTime >= 0.f || m_shProgId == 0 )
+    if ( M_FreezeTime >= 0.f || m_shProgId == 0 || placeprobe::file() )
         return;
+    if ( !M_ModOn )
+    {
+        restModulation();
+        return;
+    }
     prepareModulation();
     const int knobs = static_cast<int>( m_modKnobs.size() );
     if ( knobs + m_modConsts == 0 )
@@ -6382,19 +6347,27 @@ void EffectShader::applyModulation( const AudioFeatures &f )
     const float now = m_lastSceneTime;
     if ( !m_modWired )
     {
+        // (built while the modulation was switched off, the program has no numbers to move: outdated())
+        m_modProg = 0;
+        locateModulation();
+        m_modConstsOn = m_modConstLoc >= 0 ? m_modConsts : 0;
+        std::copy( std::begin( m_modConstNow ), std::end( m_modConstNow ), std::begin( m_modConstLeft ) );
+        m_modKnobLeft = m_modKnobX;
+        m_modKnobLeft.resize( m_modKnobs.size(), 0.f );
         modulation::Rng rng;
         rng.s = m_modSeed;
         const float amount = std::clamp( M_ModAmount * M_ModUser, 0.f, 2.f );
-        m_modPatch.wire( rng, knobs, m_modConsts, amount );
+        // the drift keeps to the best numbers; the music tries them all (startAudition())
+        m_modPatch.wire( rng, knobs, std::min( m_modConstsOn, ModDriftSlots ), amount );
         m_modBank.reset( m_modSeed * 2654435761u + 1u, M_ModRate );
+        startAudition();
         m_modWired = true;
-        m_modLastT = now;
-        m_modProg = 0;
+        m_modLastT = m_modStart = now;
         static const bool Log = getenv( "KALEIDO_MOD_LOG" ) != nullptr || getenv( "KALEIDO_SEED" ) != nullptr;
         if ( Log && !m_modPatch.routes.empty() )
             fprintf( stderr, "MOD %s: %s\n", fragmentName(), modInfo().c_str() );
     }
-    if ( m_modPatch.routes.empty() )
+    if ( m_modPatch.routes.empty() && !m_audition.on )
         return;
     modulation::MusicIn m;
     m.arousal = f.arousal;
@@ -6404,46 +6377,329 @@ void EffectShader::applyModulation( const AudioFeatures &f )
     m.chromaHue = f.chromaHue;
     m.presence = f.musicPresence;
     m.section = f.sectionCount;
-    m_modBank.step( std::max( 0.f, now - m_modLastT ), m );
+    const float dt = std::max( 0.f, now - m_modLastT );
+    m_modBank.step( dt, m );
     m_modLastT = now;
-    if ( m_modProg != m_shProgId )
+    locateModulation();
+    if ( m_audition.on )
     {
-        m_modProg = m_shProgId;
-        m_modConstLoc = m_modConsts ? glGetUniformLocation( m_shProgId, "kmodC_" ) : -1;
-        m_modKnobLoc.assign( m_modPatch.routes.size(), -1 );
-        for ( size_t r = 0; r < m_modPatch.routes.size(); ++r )
-            if ( !m_modPatch.routes[r].isConst )
-                m_modKnobLoc[r] = glGetUniformLocation(
-                    m_shProgId,
-                    m_uniforms[static_cast<size_t>( m_modKnobs[static_cast<size_t>( m_modPatch.routes[r].target )] )]
-                        ->getName()
-                        .c_str() );
+        const int wired = m_musicPatch.wirings();
+        m_musicPatch.step( *M_Voices, f, dt );
+        static const bool LogMusic = getenv( "KALEIDO_MOD_LOG" ) != nullptr;
+        if ( LogMusic && m_musicPatch.wirings() != wired )
+            fprintf( stderr, "MUSIC %s at %.2f s: %s\n", fragmentName(), now, musicInfo().c_str() );
     }
-    const float ramp = m_modPatch.ramp( now );
-    float       consts[8] = {};
-    for ( size_t r = 0; r < m_modPatch.routes.size(); ++r )
+    // The drift, each place in proportion to its way.  Where the music plays a place, less of it is left: two hands on
+    // one knob blur what the music says.  KALEIDO_MOD_DRIFT=0: none, to measure what the music does alone.
+    static const float Drift = getenv( "KALEIDO_MOD_DRIFT" ) ? strtof( getenv( "KALEIDO_MOD_DRIFT" ), nullptr ) : 1.f;
+    const float        ramp = m_modPatch.ramp( now - m_modStart );
+    float              consts[ModSlots] = {};
+    m_modKnobX.assign( m_modKnobs.size(), 0.f );
+    m_modKnobRoom.assign( m_modKnobs.size(), 0.f );
+    for ( const modulation::Route &ro : m_modPatch.routes )
     {
-        const modulation::Route &ro = m_modPatch.routes[r];
-        const float              x = ro.sign * m_modBank.out( ro.family, ro.channel ) * ro.depth * ramp;
-        if ( ro.isConst )
+        const size_t t = static_cast<size_t>( std::max( ro.target, 0 ) );
+        // (the places in the order of startAudition(): the constants, then the knobs)
+        const int   p = !m_audition.on ? -1 : ro.isConst ? ro.target
+                                                         : m_modConstsOn + ro.target;
+        const float depth = Drift * ro.depth * ramp * ( 1.f - 0.6f * m_musicPatch.taken( p ) ),
+                    x = ro.sign * m_modBank.out( ro.family, ro.channel ) * depth;
+        if ( ro.isConst && t < m_modConstWay.size() && t < ModSlots )
+            consts[t] = x * m_modConstWay[t].way / 0.45f;
+        else if ( !ro.isConst && t < m_modKnobX.size() )
         {
-            if ( ro.target >= 0 && ro.target < 8 )
-                consts[ro.target] = x;
-            continue;
+            m_modKnobX[t] = x * m_modKnobWay[t].way / 0.9f;
+            m_modKnobRoom[t] = std::fabs( depth ) * m_modKnobWay[t].way / 0.9f;
         }
-        if ( m_modKnobLoc[r] < 0 )
-            continue;
-        const Uniform *u = m_uniforms[static_cast<size_t>( m_modKnobs[static_cast<size_t>( ro.target )] )];
-        float          lo, hi;
-        u->floatRange( lo, hi );
-        const float v = u->snapshotValue() + x * 0.5f * ( hi - lo );
-        glUniform1f( m_modKnobLoc[r], std::clamp( v, std::min( lo, hi ), std::max( lo, hi ) ) );
     }
-    for ( size_t k = 0; k < m_modConstSame.size() && k < 8; ++k )
-        if ( m_modConstSame[k] >= 0 )
-            consts[k] = consts[m_modConstSame[k]];
-    if ( m_modConstLoc >= 0 )
-        glUniform1fv( m_modConstLoc, m_modConsts, consts );
+    // The music (MusicPatch.h), and how far the two may go together, with what was left when it was wired.
+    const float left = std::exp( -4.f * std::min( dt, 0.1f ) );
+    for ( int k = 0; k < m_modConstsOn && k < ModSlots; ++k )
+    {
+        const float way = m_modConstWay[static_cast<size_t>( k )].way;
+        consts[k] += m_audition.on ? m_musicPatch.at( k, *M_Voices ) : 0.f;
+        m_modConstLeft[k] *= left;
+        m_modConstNow[k] = musicpatch::softly( consts[k] + m_modConstLeft[k], way );
+    }
+    for ( size_t k = 0; k < m_modKnobX.size(); ++k )
+    {
+        // A knob rolled at the end of its range, or beside a place where the picture jumps, makes room first: the
+        // whole swing fits in, and no movement is cut off.
+        const int p = m_modConstsOn + static_cast<int>( k );
+        if ( m_audition.on )
+        {
+            m_modKnobX[k] += m_musicPatch.at( p, *M_Voices );
+            m_modKnobRoom[k] += m_musicPatch.swing( p, *M_Voices );
+        }
+        const float rest = knobRest( k, m_modKnobRoom[k] );
+        m_modKnobLeft[k] *= left;
+        m_modKnobX[k] = rest - knobAt( k ) + musicpatch::softly( m_modKnobX[k], m_modKnobRoom[k] ) + m_modKnobLeft[k];
+    }
+    uploadModulation();
+}
+
+float EffectShader::knobAt( size_t k ) const
+{
+    const Uniform *u = m_uniforms[static_cast<size_t>( m_modKnobs[k] )];
+    float          lo, hi;
+    u->floatRange( lo, hi );
+    return std::clamp( 2.f * ( u->snapshotValue() - lo ) / std::max( hi - lo, 1e-6f ) - 1.f, -1.f, 1.f );
+}
+
+float EffectShader::knobRest( size_t k, float &need ) const
+{
+    return m_modKnobWay[k].rest( knobAt( k ), need );
+}
+
+void EffectShader::startAudition()
+{
+    m_audition = AuditionS();
+    const float amount = std::clamp( M_ModAmount * M_ModUser * M_MusicPlay, 0.f, 2.f );
+    m_musicPatch.start( m_modSeed * 1597334677u + 3u, amount );
+    // The scenes themselves; an overlay or a transition keeps to the drift.
+    if ( !M_Voices || amount <= 0.f
+         || ( body() == FLAT
+              && ( !plainFragment() || m_fragmentShaderFilename.find( "Scene2D" ) == std::string::npos ) ) )
+        return;
+    AuditionS &a = m_audition;
+    for ( int k = 0; k < m_modConstsOn; ++k )
+    {
+        const placeprobe::KnownS::NumberS &n = m_modConstWay[static_cast<size_t>( k )];
+        musicpatch::PlaceS                 p;
+        p.index = k;
+        p.isConst = true;
+        p.most = n.way;
+        p.still = n.still;
+        p.effect.vis = n.vis; // the most it did in the measuring run: what may come
+        p.effect.disp = n.disp;
+        p.effect.whole = n.carry;
+        p.effect.gain = n.gain;
+        p.shows = 0.f;
+        p.sure = 0.f; // (its way has to be tried first)
+        a.places.push_back( p );
+    }
+    for ( size_t k = 0; k < m_modKnobs.size(); ++k )
+    {
+        musicpatch::PlaceS p;
+        p.index = static_cast<int>( k );
+        p.most = std::min( m_modKnobWay[k].way, 0.8f );
+        knobRest( k, p.most );
+        p.still = m_modKnobWay[k].still;
+        p.shows = 0.f;
+        p.sure = 0.f;
+        a.places.push_back( p );
+    }
+    for ( size_t k = a.places.size(); k > 0; --k )
+        if ( !a.places[k - 1].still )
+        {
+            LookPairS l;
+            l.place = static_cast<int>( k ) - 1;
+            a.todo.push_back( l );
+        }
+    a.on = !a.todo.empty();
+}
+
+float EffectShader::movePlace( const musicpatch::PlaceS &p, float x, int side, bool farthest ) const
+{
+    const size_t i = static_cast<size_t>( p.index );
+    const float  by = static_cast<float>( side ) * x;
+    if ( p.isConst )
+    {
+        float c[ModSlots];
+        std::copy( std::begin( m_modConstNow ), std::end( m_modConstNow ), std::begin( c ) );
+        c[i] = farthest ? by : c[i] + by;
+        if ( m_modConstLoc >= 0 )
+            glUniform1fv( m_modConstLoc, m_modConsts, c );
+        return by;
+    }
+    float       need = x;
+    const float from = std::clamp( farthest ? knobRest( i, need ) : knobAt( i ) + m_modKnobX[i], -1.f, 1.f ),
+                to = std::clamp( from + by, -1.f, 1.f );
+    float       lo, hi;
+    m_uniforms[static_cast<size_t>( m_modKnobs[i] )]->floatRange( lo, hi );
+    if ( m_modKnobLoc[i] >= 0 )
+        glUniform1f( m_modKnobLoc[i], lo + 0.5f * ( hi - lo ) * ( 1.f + to ) );
+    return to - from;
+}
+
+void EffectShader::stepAudition()
+{
+    AuditionS &a = m_audition;
+    // (switched off in the menu while the scene runs: nothing moves the places any more, so nothing may put them back)
+    if ( !M_ModOn || !a.on || !m_modWired || m_modProg != m_shProgId || m_modKnobX.size() != m_modKnobs.size() )
+        return;
+    // A scene that builds up from black shows nothing at first.
+    if ( m_lastSceneTime - m_modStart < 1.f )
+        return;
+    ++a.frame;
+    if ( a.begun && a.todo.empty() && a.flying.empty() && m_lastSceneTime >= a.again )
+    {
+        // Again, one place after the other, every second time one that plays: the photo, the music and the scene's own
+        // course change what a place does.
+        const bool plays = ++a.turn & 1;
+        const int  n = static_cast<int>( a.places.size() );
+        int       &at = plays ? a.nextPlayed : a.next;
+        for ( int k = 0; k < n && a.todo.empty(); ++k )
+        {
+            at = ( at + 1 ) % n;
+            if ( a.places[static_cast<size_t>( at )].still || ( plays && m_musicPatch.taken( at ) <= 0.f ) )
+                continue;
+            LookPairS l;
+            l.place = at;
+            a.todo.push_back( l );
+        }
+        a.again = m_lastSceneTime + 2.f;
+    }
+    // (the oldest first: the ring of buffers goes round, and two scenes in their first looks would take each other's)
+    if ( !a.flying.empty() && a.frame - a.flying.front().frame >= Audition::Age )
+        judgeLookPair();
+    else if ( !a.todo.empty() )
+    {
+        LookPairS l = a.todo.back();
+        a.todo.pop_back();
+        const musicpatch::PlaceS &p = a.places[static_cast<size_t>( l.place )];
+        const float x = l.deep ? musicpatch::Patch::reach( musicpatch::SLOW, p, true ) : ( p.isConst ? 0.012f : 0.03f );
+        Audition::StateS          s;
+        l.pair = Audition::begin( s );
+        glUniform2f( m_texSizeRcpUni, static_cast<float>( Audition::W ), static_cast<float>( Audition::H ) );
+        const auto paint = [this]
+        { paintBench( false ); };
+        const float up = movePlace( p, x, 1, l.deep );
+        Audition::shoot( l.pair, 0, paint );
+        const float down = movePlace( p, x, -1, l.deep );
+        Audition::shoot( l.pair, 1, paint );
+        if ( l.deep ) // (with where it rests, at the same moment: what the ends are compared with)
+        {
+            movePlace( p, x, 0, true );
+            Audition::shoot( l.pair, 2, paint );
+        }
+        movePlace( p, 0.f, 0, false );
+        glUniform2f( m_texSizeRcpUni, static_cast<float>( m_width ), static_cast<float>( m_height ) );
+        Audition::end( s );
+        l.step = 0.5f * ( up - down );
+        l.frame = a.frame;
+        a.flying.push_back( l );
+    }
+}
+
+void EffectShader::judgeLookPair()
+{
+    AuditionS      &a = m_audition;
+    const LookPairS l = a.flying.front();
+    a.flying.erase( a.flying.begin() );
+    musicpatch::PlaceS       &p = a.places[static_cast<size_t>( l.place )];
+    static std::vector<float> s_rgba; // one for all scenes: a scene stays in memory long after it was shown
+    if ( !Audition::read( l.pair, l.deep ? 3 : 2, s_rgba ) )
+        a.todo.push_back( l ); // its buffer went to another scene: once more
+    else
+    {
+        constexpr size_t One = static_cast<size_t>( Audition::ReadW ) * Audition::ReadH * 4;
+        const float     *up = s_rgba.data(), *down = up + One;
+        bool             dark = false;
+        if ( !l.deep )
+            p.look( l.step > 1e-4f ? musicpatch::measure( up, down, Audition::ReadW, Audition::ReadH, l.step )
+                                   : musicpatch::EffectS() );
+        else
+            // As far as the music may take it: a place that empties the picture there may go half as far.
+            switch ( musicpatch::tried( up, down, down + One, Audition::ReadW, Audition::ReadH ) )
+            {
+                case musicpatch::HOLDS:
+                    p.sure = std::max( p.sure, l.step );
+                    if ( l.step < 0.8f * musicpatch::Patch::reach( musicpatch::SLOW, p, true ) )
+                        p.most = std::min( p.most, l.step ); // (there was no more room)
+                    break;
+                case musicpatch::EMPTIES:
+                    p.most = std::min( p.most, 0.5f * l.step );
+                    p.sure = std::min( p.sure, p.most );
+                    break;
+                default:
+                    dark = true; // (the next look at it asks for another try)
+            }
+        // (tried again whenever it may go farther than it was tried)
+        if ( !dark && musicpatch::Patch::reach( musicpatch::SLOW, p, true ) > 1.25f * p.sure + 1e-3f )
+        {
+            LookPairS d = l;
+            d.deep = true;
+            a.todo.insert( a.todo.begin(), d );
+        }
+        if ( a.begun )
+            m_musicPatch.setPlace( l.place, p );
+    }
+    if ( a.begun || !a.todo.empty() || !a.flying.empty() )
+        return;
+    a.begun = true;
+    a.again = m_lastSceneTime + 2.f;
+    m_musicPatch.setPlaces( a.places, m_modOwn );
+    static const bool Log = getenv( "KALEIDO_MOD_LOG" ) != nullptr;
+    if ( Log )
+        for ( const musicpatch::PlaceS &q : a.places )
+            fprintf(
+                stderr,
+                "PLACE %s %s: shows %.2f, moves %.3f, as a whole %.2f by %.3f, light %.2f by %.2f, most %.2f%s\n",
+                fragmentName(),
+                q.isConst
+                    ? m_modConstText[static_cast<size_t>( q.index )].c_str()
+                    : m_uniforms[static_cast<size_t>( m_modKnobs[static_cast<size_t>( q.index )] )]->getName().c_str(),
+                q.effect.vis, q.effect.disp, q.effect.glob, q.effect.whole, q.effect.light, q.effect.gain, q.most,
+                q.still ? ", still" : "" );
+}
+
+void EffectShader::paintBench( bool )
+{
+    glDrawArrays( GL_TRIANGLES, 0, 3 );
+}
+
+void EffectShader::probePlaces()
+{
+    if ( !m_probe || !m_glReady || m_shProgId == 0 || m_modFile.empty()
+         || ( body() == FLAT && m_fragmentShaderFilename.find( "Scene2D" ) == std::string::npos )
+         || ++m_probeDraws < 25 )
+        return;
+    placeprobe::SceneS &s = *m_probe;
+    s.name = fragmentName();
+    s.prog = m_shProgId;
+    s.size = m_texSizeRcpUni;
+    s.solid = body() != FLAT;
+    s.paint = [this]( bool values )
+    { paintBench( values ); };
+    s.build = [this]( float t, float progress )
+    { buildBench( t, progress ); };
+    s.numbers = m_modConstText;
+    for ( const placeprobe::KnownS::NumberS &n : m_modConstWay )
+        s.ways.push_back( n.way );
+    for ( size_t k = 0; k < m_modKnobs.size(); ++k )
+    {
+        const Uniform            *u = m_uniforms[static_cast<size_t>( m_modKnobs[k] )];
+        placeprobe::SceneS::KnobS o;
+        u->floatRange( o.lo, o.hi );
+        o.name = u->getName();
+        o.known = m_modKnobWay[k];
+        s.knobs.push_back( o );
+    }
+    // A scene with a switch (a knob that is no float) has several faces, and a number may show in one of them only.
+    s.looks = std::any_of( m_uniforms.begin(), m_uniforms.end(), []( const Uniform *u )
+    {
+        float lo, hi;
+        return !u->floatRange( lo, hi );
+    } )
+                  ? 5
+                  : 3;
+    s.roll = [this, &s]()
+    {
+        for ( Uniform *u : m_uniforms )
+        {
+            u->resetParameters();
+            u->setUniform();
+        }
+        for ( size_t k = 0; k < s.knobs.size(); ++k )
+            s.knobs[k].at = knobAt( k );
+    };
+    if ( placeprobe::proving() )
+        placeprobe::prove( s );
+    else
+        placeprobe::measure( s );
+    glUniform2f( m_texSizeRcpUni, static_cast<float>( m_width ), static_cast<float>( m_height ) );
+    m_probe.reset(); // once is enough
 }
 
 std::string EffectShader::modInfo() const
@@ -6470,6 +6726,25 @@ std::string EffectShader::modInfo() const
             s += "knob " + m_uniforms[static_cast<size_t>( k )]->getName() + " <- "
                  + modulation::familyName( ro.family ) + "." + std::to_string( ro.channel ) + d;
         }
+    }
+    return s;
+}
+
+std::string EffectShader::musicInfo() const
+{
+    std::string s;
+    for ( const musicpatch::RouteS &r : m_musicPatch.routes() )
+    {
+        if ( !r.on || r.place >= static_cast<int>( m_musicPatch.places().size() ) )
+            continue;
+        const musicpatch::PlaceS &p = m_musicPatch.places()[static_cast<size_t>( r.place )];
+        const size_t              i = static_cast<size_t>( p.index );
+        char                      d[64];
+        snprintf( d, sizeof d, " (%.3f, calm %.3f)", r.sign * r.aim[0], r.sign * r.aim[1] );
+        s += ( s.empty() ? "" : ", " ) + std::string( musicpatch::voice( r.voice ).name ) + " -> "
+             + ( p.isConst ? "const " + ( i < m_modConstText.size() ? m_modConstText[i] : std::string( "?" ) )
+                           : "knob " + m_uniforms[static_cast<size_t>( m_modKnobs[i] )]->getName() )
+             + d;
     }
     return s;
 }

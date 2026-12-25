@@ -31,6 +31,7 @@
 #include <memory>
 
 #include "../Source/AudioFeatures.h"
+#include "../Source/AudioConditioner.h"
 #include "../Source/CfxTypes.h"
 #include "../Source/FrameParts.h"
 #include "../Source/PhotoDepth.h"
@@ -194,24 +195,17 @@ public:
      **/
     void setSceneExprs( QVector<QPair<QString, QString>> exprs );
 
-    /**  Evaluate a compiled formula-layer program against the synthesized Beat/Drone audio profile at the CURRENT
-     * preview time.
+    /**  Evaluate a compiled formula-layer program against the preview's music (a loaded WAV's, or the synthesized
+     * Beat/Drone profile) at the CURRENT preview time.
      *
      * @param prog  Compiled formula program to evaluate. (in)
      *
      * @return
      *   The formula's result at the current preview time.
      *
-     * Uses the same variable mapping EffectShader.cpp uses at runtime, so
-     * the editor's live formula readout matches what the shipped app would
-     * compute. Deliberately always uses the SYNTHETIC profile, even when a
-     * WAV timeline is loaded: synthFeatures() is pure/side-effect-free,
-     * while timelineFeatures() advances playback envelope state and is only
-     * safe to call once per frame — not safe for evaluating several formula
-     * rows on every editor timer tick. seed1-3 aren't part of AudioFeatures
-     * (EffectShader rolls them once per scene ACTIVATION); fixed constants
-     * are used here, since the editor preview has no activation concept to
-     * roll them from.
+     * The variables are the app's (audioinputs::formulaValues()), against the music of the frame drawn last. seed1-3
+     * and progress belong to a scene's activation, which the preview does not have: three fixed numbers, and
+     * sceneProgress().
      **/
     float evalExpr( const ExprProgram &prog ) const;
 
@@ -351,13 +345,7 @@ private:
      *   The newly created texture's GL object name.
      **/
     GLuint makeTexture( const QString &path, PhotoDepth::Info &depth ); // from file, or gradient fallback
-    // A synthetic AudioFeatures snapshot at time t, matching the same Beat/
-    // Drone math applyCommonUniforms already uses for the 2D path -- kept as
-    // an independent small copy rather than a shared refactor of the proven
-    // 2D uniform code (see Scene3DPreview.h's design note).  Only the fields
-    // that matter for a typical 3D scene are filled; the rest keep the
-    // struct's own neutral defaults (valence/arousal/musicPresence, ...).
-    /**  Build a synthetic AudioFeatures snapshot at time @p t for the scene3d path.
+    /**  The preview's own music (Beat or Drone) at time @p t.
      *
      * @param t  Preview time in seconds. (in)
      *
@@ -365,14 +353,20 @@ private:
      *   A pure, side-effect-free feature snapshot suitable for a single frame at time @p t.
      **/
     AudioFeatures synthFeatures( float t ) const;
-    // WAV-timeline counterpart; advances the m_tl* envelope members (not const).
-    /**  WAV-timeline counterpart of synthFeatures(): advances the m_tl* envelope/phase members.
+    /**  The loaded WAV's music now: the analyser's features through the app's own conditioner.
      *
      * @return
-     *   The current smoothed, host-integrated feature snapshot (falls back to synthFeatures() when no timeline is
-     *   loaded).
+     *   What the app's shaders would get at this moment of the piece.
+     *
+     * Steps the conditioner: once per frame (paintGL()), with a timeline loaded.
      **/
     AudioFeatures timelineFeatures();
+    /**  How far the scene is through its time on the screen (the uniform sceneProgress, the formulas' progress).
+     *
+     * @return
+     *   0..1 over 40 seconds, again and again: the preview shows a scene without an end.
+     **/
+    float sceneProgress() const;
 
     QString m_root;    ///< Project root every shader/config path is resolved against.
     QString m_vertSrc; ///< Fixed fullscreen-quad vertex shader source (kVert).
@@ -493,32 +487,11 @@ private:
     // WAV feature timeline playback (real-analyzer preview).
     std::vector<AudioFeatures> m_timeline; ///< Precomputed per-10ms AudioFeatures snapshots from a WAV; empty means the
                                            ///< synthetic profile is active.
-    QElapsedTimer m_wavClock;              ///< Wall clock driving timeline playback; restarted by setAudioTimeline().
-    float         m_tlPrevT = 0.f;         ///< for dt
-    float         m_tlPhase = 0.f;         ///< host-style integrated rotation phase
-    float         m_tlAdvance = 0.f;       ///< host-style integrated travel
-    /** Peak-hold envelope of the timeline's beatDecay (exponential decay, 0.30 s time constant); [0,1]. */
-    float m_tlBeatEnv = 0.f, m_tlBeat = 0.f; ///< Slew-limited (6/s) follower of #m_tlBeatEnv; uploaded as the audioBeat
-                                             ///< uniform / beatDecay field.
-    /** Peak-hold envelope of onsetStrength (0.22 s time constant); [0,1]. */
-    float m_tlOnsetEnv = 0.f, m_tlOnset = 0.f; ///< Slew-limited (7/s) follower of #m_tlOnsetEnv; uploaded as audioOnset
-                                               ///< / onsetStrength.
-    /** Peak-hold envelope of the downbeat accent (0.45 s time constant); [0,1]. */
-    float m_tlDownEnv = 0.f, m_tlDown = 0.f; ///< Slew-limited (5/s) follower of #m_tlDownEnv; uploaded as the downbeat
-                                             ///< field.
-    /** Peak-hold envelope of the kick onset (0.24 s time constant); [0,1]. */
-    float m_tlKickEnv = 0.f, m_tlKick = 0.f; ///< Slew-limited (7/s) follower of #m_tlKickEnv; uploaded as the onsetKick
-                                             ///< field.
-    /** Peak-hold envelope of the snare onset (0.20 s time constant); [0,1]. */
-    float m_tlSnareEnv = 0.f, m_tlSnare = 0.f; ///< Slew-limited (7/s) follower of #m_tlSnareEnv; uploaded as the
-                                               ///< onsetSnare field.
-    /** Peak-hold envelope of the hat onset (0.14 s time constant); [0,1]. */
-    float m_tlHatEnv = 0.f, m_tlHat = 0.f; ///< Slew-limited (8/s) follower of #m_tlHatEnv; uploaded as the onsetHat
-                                           ///< field.
-    /** overallLevel smoothed with a 1.5 s time constant; the swell is (fast - slow) * 4, clamped to [0,1]. */
-    float m_tlLvlFast = 0.f, m_tlLvlSlow = 0.f; ///< overallLevel smoothed with an 8 s time constant (the swell's
-                                                ///< reference level, see #m_tlLvlFast).
-    float m_tlBeatPhase = 0.f;                  ///< integrated beat phase (0..1, wraps once per beat)
+    QElapsedTimer    m_wavClock;           ///< Wall clock driving timeline playback; restarted by setAudioTimeline().
+    float            m_tlPrevT = 0.f;      ///< #m_wavClock at the frame before, seconds.
+    AudioConditioner m_conditioner;        ///< Makes of the WAV's raw features what the shaders get.
+    AudioFeatures    m_features;           ///< The music of the frame being drawn (paintGL()).
+
 private:
     /** Not copyable (CGVR template: copy constructor and assignment are always declared). */
     PreviewWidget( const PreviewWidget & ) = delete;

@@ -439,7 +439,7 @@ void main()
     // Global color styling & hue rotation
     if ( hue > 0.001 )
         col = hueRot( col, hue );
-    col = pow( col, vec3( 0.9 ) ); // Punchy contrast
+    col = pow( max( col, 0.0 ), vec3( 0.9 ) ); // Punchy contrast
 
     // Vignette
     vec2  v_uv = screen_uv * ( 1.0 - screen_uv.yx );

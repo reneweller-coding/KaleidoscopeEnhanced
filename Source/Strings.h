@@ -23,8 +23,7 @@
 // see AndroidRemote/res/values{,-en}/strings.xml for its own, idiomatic
 // Android string-resource localisation).
 //
-// Same shape as this codebase's existing kAudioLocNames[]-style tables
-// (EffectShader.cpp): one enum listing every string, one array per
+// One enum listing every string, one array per
 // language in the SAME order, a lookup by id. German is the default/
 // fallback language (this app's primary audience); English is the first
 // additional one. Adding a third language later means: extend Lang, add

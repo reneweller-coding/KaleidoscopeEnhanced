@@ -267,7 +267,7 @@ void main()
                 + glowSat( vec3( 1.2, 1.3, 1.5 ), spec, 1.15 );
     basin_col += glowSat( vec3( 1.4, 0.9, 1.6 ), root_edge_glow * ( 1.0 + 2.5 * audioKick ), 1.25 );
 
-    basin_col = pow( basin_col, vec3( 0.87 ) );
+    basin_col = pow( max( basin_col, 0.0 ), vec3( 0.87 ) );
     vec3 cat_tone = clamp( basin_col, 0.0, 1.0 );
     cat_tone /= 1.0 + 0.28 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );
     cat_tone /= 1.0 + 0.35 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) ); // peak knee round 2

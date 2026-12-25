@@ -147,7 +147,7 @@ void main()
     mixed_col += imgPalette( 0.8 ) * center_flare;
 
     // Contrast and vignette
-    mixed_col = pow( mixed_col, vec3( 0.9 ) );
+    mixed_col = pow( max( mixed_col, 0.0 ), vec3( 0.9 ) );
     float vig = 1.0 - smoothstep( 0.9, 1.45, r );
     mixed_col *= vig;
 

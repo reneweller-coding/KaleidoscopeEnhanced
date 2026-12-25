@@ -187,7 +187,7 @@ void main()
     float shockwave = abs( sin( length( uv ) * 15.0 - t * 6.0 ) );
     final_col += imgPalette( 0.8 ) * smoothstep( 0.9, 1.0, shockwave ) * 0.4 * audioKick;
 
-    final_col = pow( final_col, vec3( 0.88 ) );
+    final_col = pow( max( final_col, 0.0 ), vec3( 0.88 ) );
     final_col *= 0.71; // measured luma 0.702: knee, not a linear trim
     final_col /= 1.0 + 0.45 * max( final_col.r, max( final_col.g, final_col.b ) );
     fragColor = vec4( clamp( final_col * 0.86, 0.0, 1.0 ), 1.0 ); // measured luma 0.748: over the white line

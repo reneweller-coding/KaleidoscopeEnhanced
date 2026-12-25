@@ -157,8 +157,8 @@ void main()
     vec3  col = photo_mix * ( 0.85 + 0.35 * octave_tint ) * ( 0.8 + 0.5 * audioLevel );
     col += ( vec3( 1.0, 0.85, 0.6 ) * col1 + vec3( 0.6, 0.9, 1.0 ) ) * center_vortex;
 
-    col = hueRot( col, hue );      // chromaHue handled inside imgPalette
-    col = pow( col, vec3( 0.9 ) ); // Saturation boost
+    col = hueRot( col, hue );                  // chromaHue handled inside imgPalette
+    col = pow( max( col, 0.0 ), vec3( 0.9 ) ); // Saturation boost
     col += vec3( 0.03, 0.02, 0.05 ) * audioSwell;
 
     // Catalogue review: soft-knee exposure — hot audio compresses

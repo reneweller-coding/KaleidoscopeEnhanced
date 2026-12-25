@@ -12,6 +12,8 @@ on the distance field's gradient: the bodies' cut edges glow as rims.
 Built from src/ChainLab3D.glsl (make_chainlab3d.py), so both labs share their
 classes; the app runs it like the 3D lab (Engine/ChainPass: Geom_/Final_ by
 make_chainpass.write_3d, the world classes as #if constants via ShaderForge).
+
+Behind its scene (25.12.2026): src/ChainSlice3D.glsl was edited since; a run takes those edits back.
 """
 import io, os
 SP = os.path.dirname(os.path.abspath(__file__))

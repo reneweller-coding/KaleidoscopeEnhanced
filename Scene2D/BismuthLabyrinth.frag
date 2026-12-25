@@ -92,7 +92,7 @@ vec3 thinFilmColor( float thickness )
     col.g = sin( thickness * 6.28318 + 2.094 ) * 0.5 + 0.5;
     col.b = sin( thickness * 6.28318 + 4.188 ) * 0.5 + 0.5;
     // Boost vibrancy
-    return pow( col, vec3( 1.3 ) ) * 1.5;
+    return pow( max( col, 0.0 ), vec3( 1.3 ) ) * 1.5;
 }
 
 // ---- Bismuth Hopper Crystal Distance Function: fold space into orthogonal stepped square concentric terraces ----

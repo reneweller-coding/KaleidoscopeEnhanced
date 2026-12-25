@@ -159,7 +159,7 @@ void main()
     base_col = base_col * ( 0.6 + 0.4 * diff ) + vec3( 1.3, 1.2, 1.6 ) * spec * ( 1.0 + 2.0 * audioKick );
     base_col += vec3( 1.4, 1.1, 1.8 ) * boundary_glow * ( 1.0 + 2.5 * audioKick );
 
-    base_col = pow( base_col, vec3( 0.88 ) );
+    base_col = pow( max( base_col, 0.0 ), vec3( 0.88 ) );
     // The light above white is kept (block L, 16-bit intermediates); an 8-bit target cuts it at 1.
     fragColor = vec4( clamp( base_col, 0.0, 3.0 ), 1.0 );
 }

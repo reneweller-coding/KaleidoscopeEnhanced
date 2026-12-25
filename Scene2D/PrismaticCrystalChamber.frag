@@ -199,8 +199,8 @@ void main()
         throughput *= 0.65;
     }
 
-    col = hueRot( col, hue );       // chromaHue handled inside imgPalette
-    col = pow( col, vec3( 0.88 ) ); // Contrast boost
+    col = hueRot( col, hue );                   // chromaHue handled inside imgPalette
+    col = pow( max( col, 0.0 ), vec3( 0.88 ) ); // Contrast boost
     col += vec3( 0.03, 0.02, 0.06 ) * audioSwell;
 
     fragColor = vec4( col, 1.0 );

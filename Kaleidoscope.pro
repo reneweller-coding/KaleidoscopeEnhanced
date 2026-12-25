@@ -47,6 +47,8 @@ SOURCES += \
     Source/QrCode.cpp \
     Source/ScheduleSim.cpp \
     Source/OsdMenu.cpp \
+    Source/Audition.cpp \
+    Source/PlaceProbe.cpp \
     Source/FrameParts.cpp \
     Source/PresentPass.cpp \
     Source/QMyWindow.cpp \
@@ -104,6 +106,7 @@ HEADERS += \
     Source/AudioAnalyzer.h \
     Source/AudioConditioner.h \
     Source/AudioFeatures.h \
+    Source/AudioInputs.h \
     Source/CfxTypes.h \
     Source/ComputeFX.h \
     Source/Configuration.h \
@@ -149,6 +152,9 @@ HEADERS += \
     Source/PhotoParts.h \
     Source/FrameParts.h \
     Source/Platform.h \
+    Source/Audition.h \
+    Source/PlaceProbe.h \
+    Source/MusicPatch.h \
     Source/MusicLight.h \
     Source/PictureGuard.h \
     Source/LabActs.h \

@@ -10,11 +10,9 @@
  *  A formula string like "0.5 + 0.3*bassRel*sin(6.28*barPhase)" is compiled ONCE (shunting-yard -> RPN program) and
  *  evaluated every frame against the live audio features; the result is uploaded as a float uniform.
  *
- *  Variables (resolved to indices at compile time — see kExprVarNames):
- *    time  bass mid treb  bassRel midRel trebRel  subBass high level
- *    kick snare hat onset beat  beatPhase barPhase downbeat
- *    swell buildUp drop  chromaHue centroid flux  arousal valence
- *    ambient rhythm music  advance phase  seed1 seed2 seed3
+ *  Variables (resolved to indices at compile time): the inputs of Source/AudioInputs.def by the name their row gives --
+ *    time progress seed1 seed2 seed3  kick snare hat beat onset  bass mid treb level swell  bassSlow midSlow highSlow
+ *    beatPhase barPhase phrasePos  advance phase harmAdvance  arousal valence ... (all of them: the handbook's table)
  *  Functions: sin cos tan abs sqrt exp log floor fract tanh sign
  *             min(a,b) max(a,b) pow(a,b) atan2(a,b)  clamp(x,a,b) mix(a,b,t)
  *  Operators: + - * / ^ (power), unary minus, parentheses.
@@ -32,66 +30,24 @@
 /** Identifiers usable inside a preset `<expr formula="...">` string, and the lookup table that names them. */
 namespace ExprVars
 {
-/** Index of each audio/time feature exposed to formulas; also the layout of the `vars` array passed to
- * ExprProgram::eval().
+/** Index of each variable a formula can read; also the layout of the `vars` array passed to ExprProgram::eval().
+ *
+ * V_<id> for every number of the table of inputs (AudioInputs.def, which describes them); one whose row names no
+ * variable (names() gives "") has a place here and cannot be written in a formula.
  **/
 enum IndexE
 {
-    V_TIME,
-    V_BASS,
-    V_MID,
-    V_TREB,
-    V_BASSREL,
-    V_MIDREL,
-    V_TREBREL,
-    V_SUBBASS,
-    V_HIGH,
-    V_LEVEL,
-    V_KICK,
-    V_SNARE,
-    V_HAT,
-    V_ONSET,
-    V_BEAT,
-    V_BEATPH,
-    V_BARPH,
-    V_DOWNBEAT,
-    V_SWELL,
-    V_BUILDUP,
-    V_DROP,
-    V_CHROMA,
-    V_CENTROID,
-    V_FLUX,
-    V_AROUSAL,
-    V_VALENCE,
-    V_AMBIENT,
-    V_RHYTHM,
-    V_MUSIC,
-    V_ADVANCE,
-    V_PHASE,
-    V_DAYPHASE,
-    V_FLATNESS,
-    V_ZCR,
-    V_FADEOUT,
-    // 0 at the start of the scene, 1 at the end of the solo span -- the same
-    // value a shader sees as `sceneProgress`.  Gives a scene an arc through
-    // its rig instead of only through its own source.
-    V_PROGRESS,
-    V_SEED1,
-    V_SEED2,
-    V_SEED3,
-    // The three slow bands (AudioFeatures::bassSlow ...): what a geometry knob may follow beside `swell`.
-    V_BASSSLOW,
-    V_MIDSLOW,
-    V_HIGHSLOW,
+/// @cond AUDIO_INPUT_ROWS
+#define AUDIO_INPUT( id, uniform, formula, value, speed, range, meaning ) V_##id,
+#define FORMULA_INPUT( id, formula, value, speed, range, meaning )        V_##id,
+#include "AudioInputs.def"
+    /// @endcond
     V_COUNT
 };
-// Names in Index order (size V_COUNT) -- for building an editor menu /
-// autocomplete list; the evaluator itself resolves identifiers structurally
-// at compile() time and never calls this.
-/**  Returns the variable-name table, indexed by ExprVars::Index (size V_COUNT).
+/**  The variables' names, indexed by IndexE (V_COUNT of them).
  *
  * @return
- *   Pointer to a static array of C-string variable names, in Index order.
+ *   Pointer to a static array of C strings; "" for a variable that formulas cannot name.
  **/
 const char *const *names();
 }
@@ -143,6 +99,14 @@ public:
      *   True if the last compile() call succeeded.
      **/
     bool valid() const { return m_ok; }
+    /**  Whether the program reads a variable.
+     *
+     * @param var  The variable (ExprVars::IndexE). (in)
+     *
+     * @return
+     *   True if it does.
+     **/
+    bool reads( int var ) const;
 
 private:
     /** One RPN instruction: code<0 means push const (OpConst, value=the constant) or push var (OpVar, value=the

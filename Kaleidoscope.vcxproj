@@ -254,6 +254,8 @@ if errorlevel 1 exit /b 1
     <ClCompile Include="Source\glcore.cpp" />
     <ClCompile Include="Source\AudioConditioner.cpp" />
     <ClCompile Include="Source\GpuSims.cpp" />
+    <ClCompile Include="Source\Audition.cpp" />
+    <ClCompile Include="Source\PlaceProbe.cpp" />
     <ClCompile Include="Source\FrameParts.cpp" />
     <ClCompile Include="Source\PresentPass.cpp" />
     <ClCompile Include="Source\SceneScheduler.cpp" />
@@ -384,6 +386,8 @@ if errorlevel 1 exit /b 1
       <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">moc\moc_AudioAnalyzer.cpp;%(Outputs)</Outputs>
     </CustomBuild>
     <ClInclude Include="Source\AudioFeatures.h" />
+    <ClInclude Include="Source\AudioInputs.h" />
+    <ClInclude Include="Source\AudioInputs.def" />
     <ClInclude Include="Source\SettingsFile.h" />
     <ClInclude Include="Source\PhotoDepth.h" />
     <ClInclude Include="Source\PhotoParts.h" />
@@ -818,8 +822,6 @@ if errorlevel 1 exit /b 1
     <None Include="Scene3D\RelativisticAccretionTorusMHD.vert" />
     <None Include="Scene3D\RydbergAtomQuantumSimulatorArray.frag" />
     <None Include="Scene3D\RydbergAtomQuantumSimulatorArray.vert" />
-    <None Include="Scene3D\SeifertSurfaceBraidKnot.frag" />
-    <None Include="Scene3D\SeifertSurfaceBraidKnot.vert" />
     <None Include="Scene3D\SolarProminenceHelicalMagneticRope.frag" />
     <None Include="Scene3D\SolarProminenceHelicalMagneticRope.vert" />
     <None Include="Scene3D\SpinGlassFrustrationLattice.frag" />
@@ -974,16 +976,12 @@ if errorlevel 1 exit /b 1
     <None Include="Scene3D\KaleidoDome.vert" />
     <None Include="Scene3D\KelpForest.frag" />
     <None Include="Scene3D\KelpForest.vert" />
-    <None Include="Scene3D\LanternRise.frag" />
-    <None Include="Scene3D\LanternRise.vert" />
     <None Include="Scene3D\LaserArena.frag" />
     <None Include="Scene3D\LaserArena.vert" />
     <None Include="Scene3D\LissajousOrbits.frag" />
     <None Include="Scene3D\LissajousOrbits.vert" />
     <None Include="Scene3D\MandalaGrid.frag" />
     <None Include="Scene3D\MandalaGrid.vert" />
-    <None Include="Scene3D\MelodyScript.frag" />
-    <None Include="Scene3D\MelodyScript.vert" />
     <None Include="Scene3D\MeteorStorm.frag" />
     <None Include="Scene3D\MeteorStorm.vert" />
     <None Include="Scene3D\MonolithField.frag" />
@@ -1052,8 +1050,6 @@ if errorlevel 1 exit /b 1
     <None Include="Scene3D\Magnetosphere.vert" />
     <None Include="Scene3D\PillarHall.frag" />
     <None Include="Scene3D\PillarHall.vert" />
-    <None Include="Scene3D\GlassStack.frag" />
-    <None Include="Scene3D\GlassStack.vert" />
     <None Include="Scene3D\FlowRibbons.comp" />
     <None Include="Scene3D\FlowRibbons.frag" />
     <None Include="Scene3D\FlowRibbons.vert" />
