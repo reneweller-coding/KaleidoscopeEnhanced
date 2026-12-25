@@ -56,7 +56,7 @@ void main()
         for (int i = 0; i < 24; ++i) {
             float fi = float(i);
             float h1 = fract(sin(fi * 12.9898 + fg * 7.7) * 43758.5453), h2 = fract(sin(fi * 78.233 + fg * 3.1) * 43758.5453);
-            float way = fract(h1 + h2 + 0.05 * t);
+            float way = 0.5 - 0.5 * cos(6.2831853 * (h1 + h2 + 0.025 * t)); // into the depth and back again
             vec3 swarm = vec3(1.3 * (h1 - 0.5) + 0.25 * sin(t * (0.5 + h2) + 6.0 * h1),
                               0.9 * (h2 - 0.5) + 0.2 * cos(t * (0.4 + h1) + 6.0 * h2), 0.7 + deep * way);
             vec3 place = mix(figurePlace(figA, fi, fg, t), figurePlace(figB, fi, fg, t), m);
@@ -73,7 +73,6 @@ void main()
             }
             float soft = 0.002 + 0.01 / at.z * (at.z < 1.0 ? 2.0 : 0.3);
             float cover = smoothstep(soft, -soft, d);
-            cover *= mix(smoothstep(0.0, 0.08, way) * smoothstep(1.0, 0.92, way), 1.0, order);   // out of the depth and back into it, unseen
             col = mix(col, tint * (0.5 + 0.9 * clamp(band, 0.0, 1.0)) * (1.2 / at.z), cover * 0.9);
         }
     }

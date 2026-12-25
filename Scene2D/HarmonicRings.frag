@@ -273,7 +273,7 @@ void main()
         // both its neighbours (16.7 / 22.1 / 16.6 of 255, the screening's flicker column, 02.12.2026).
         float shock_r = audioBeatPhase * 1.35;
         float shock = exp( -abs( r - shock_r ) * 22.0 )
-                      * audioKick * ( 1.0 - audioBeatPhase * 0.6 )
+                      * audioKick * smoothstep( 0.0, 0.08, audioBeatPhase ) * ( 1.0 - audioBeatPhase * 0.6 )
                       * ( 1.0 - smoothstep( 0.55, 0.92, audioBeatPhase ) );
         vec3  sc = imgPalette( 0.30 * audioCentroid ) * 1.9;
         // (at a third of its light since 04.12.2026: 1.6 times a palette colour of 1.9 was three times the rings'
