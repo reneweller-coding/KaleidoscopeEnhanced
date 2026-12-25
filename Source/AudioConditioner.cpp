@@ -16,7 +16,9 @@
 #include <cstdio>
 #include <cstdlib>
 #include <algorithm>
+#include <iterator>
 #include <new>
+#include <numeric>
 
 // Local copies of two tiny helpers also used elsewhere in RenderPipeline.cpp
 // (both file-scope `static` there too) -- duplicated rather than shared so
@@ -61,6 +63,33 @@ static float clampParam( float v, float lo, float hi )
     return v < lo ? lo : ( v > hi ? hi : v );
 }
 
+/**  The show's clock as a float that stays exact for what repeats with it.
+ *
+ * @param secs  Seconds since the start. (in)
+ *
+ * @return
+ *   The same within a thousand of the 280-s day cycles, i.e. 77.8 h.
+ **/
+static float cycledTime( double secs )
+{
+    return static_cast<float>( std::fmod( secs, 280.0 * 1000.0 ) );
+}
+/**  An oscillation that swings with the show's clock: where it is within its turn.
+ *
+ * @param secs  Seconds since the start. (in)
+ * @param rate  Its angular velocity in rad/s. (in)
+ *
+ * @return
+ *   The phase, 0 .. 2 pi.
+ *
+ * A show runs for days: the camera's shake, 39.7 rad/s times seconds in a float, moved in steps of a thousandth of a
+ * turn after half an hour and of a tenth after a day and a half.
+ **/
+static float turning( double secs, double rate )
+{
+    return static_cast<float>( std::fmod( secs * rate, 6.283185307179586 ) );
+}
+
 void AudioConditioner::OwnRange::follow( float x, float dt )
 {
     if ( secs <= 0.f )
@@ -101,6 +130,17 @@ const char *AudioConditioner::firstNonFinite( const AudioFeatures &f )
         { "beatPhase", f.beatPhase },
         { "barPhase", f.barPhase },
         { "phrasePos", f.phrasePos },
+        { "grooveBar", f.grooveBar },
+        { "grooveConf", f.grooveConf },
+        { "grooveRamp low", f.grooveRamp[0] },
+        { "grooveRamp middle", f.grooveRamp[1] },
+        { "grooveRamp high", f.grooveRamp[2] },
+        { "grooveDepart", f.grooveDepart },
+        { "soundLayerLevel", std::accumulate( f.soundLayerLevel, std::end( f.soundLayerLevel ), 0.f ) },
+        { "soundLayerBright", std::accumulate( f.soundLayerBright, std::end( f.soundLayerBright ), 0.f ) },
+        { "soundLayerTonal", std::accumulate( f.soundLayerTonal, std::end( f.soundLayerTonal ), 0.f ) },
+        { "bassPitch", f.bassPitch },
+        { "bassLean", f.bassLean },
         { "chromaHue", f.chromaHue },
         { "overallLevel", f.overallLevel },
         { "swell", f.swell },
@@ -163,6 +203,9 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     m_bands.step( s );
     m_musicGate.step( s );
     m_clock.step( s );
+    m_groove.step( s );
+    m_layers.step( s );
+    m_bass.step( s );
     m_calmMusic.step( s );
     m_swell.step( s );
     m_melody.step( s );
@@ -178,7 +221,7 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
 
     // Day/night cycle: a slow wall-clock sawtooth, independent of the
     // music gate (the sky keeps turning even through silence/speech).
-    audio_fx.dayPhase = fmodf( ctx.globalTime / 280.f, 1.f );
+    audio_fx.dayPhase = fmodf( cycledTime( ctx.globalTime ) / 280.f, 1.f );
     // Self-similarity ring bookkeeping for the SelfSimilarity effect.
     audio_fx.ssmHead = ctx.ssmHead;
     audio_fx.ssmFill = ctx.ssmFill;
@@ -361,6 +404,35 @@ void AudioConditioner::Clock::count( const Step &s )
     if ( m_downbeatTick || ctx.cueBar )
         m_barBeatHost = 0;
     m_prevRawDownbeat = audio.downbeat;
+    m_barBeats = static_cast<float>( m_barBeatHost ) + m_beatPhasePLL;
+
+    // ---- What the phrase finder has found (25.12.2026) ----
+    // The accents name the wrong beat of the bar as often as the right one (the bar's line was right in 31 % of 15
+    // scored demos and 24 % of 18 songs, 25 % is chance), the finder is right in 70 %.  So where it is sure, bar and
+    // phrase are its own; to stay it has to be less sure than to begin.  A score that is played along knows better.
+    m_sinceCue = ctx.cueBar ? 0.f : std::min( m_sinceCue + dt, 1e3f );
+    const bool alone = m_sinceCue > 12.f && audio.grooveBpm > 0.f;
+    m_barFound = alone && audio.barConf > ( m_barFound ? 0.5f : 0.65f );
+    m_found = alone && audio.phraseConf > ( m_found ? 0.35f : 0.5f );
+    // Its counts get the beat of this clock, so that beat, bar and phrase keep together -- unless it counts at half or
+    // double the tempo.
+    const bool same_tempo =
+        audio.estimatedBPM > 0.004f && alone
+        && fabsf( ( 40.f + 160.f * audio.estimatedBPM ) / audio.grooveBpm - 1.f ) < 0.08f;
+    const auto with_beat = [this, same_tempo]( float beats )
+    { return same_tempo ? roundf( beats - m_beatPhasePLL ) + m_beatPhasePLL : beats; };
+    if ( m_barFound )
+    {
+        const int before = static_cast<int>( m_foundBeats );
+        m_foundBeats = with_beat( 4.f * audio.grooveBar );
+        m_foundBeats = std::min( m_foundBeats - 4.f * floorf( 0.25f * m_foundBeats ), 3.99999f );
+        m_barBeats = m_foundBeats;
+        m_barBeatHost = static_cast<int>( m_foundBeats );
+        m_sinceOne = std::min( m_sinceOne + dt, 1e3f );
+        m_downbeatTick = before == 3 && m_barBeatHost == 0 && m_sinceOne > 120.f / audio.grooveBpm;
+        if ( m_downbeatTick )
+            m_sinceOne = 0.f;
+    }
 
     // ---- 8-bar PHRASE: where the next drop can land ----
     // Beats are INTEGRATED from the tempo since the last drop, not counted
@@ -377,17 +449,25 @@ void AudioConditioner::Clock::count( const Step &s )
         const bool  tempo_known = audio.estimatedBPM > 0.004f;
         if ( audio.dropCount != m_phraseDrop )
         {
-            m_phraseBeats = 0.f;
+            m_phraseBeats = 0.0;
             m_phraseDrop = audio.dropCount;
         }
         else if ( tempo_known )
-            m_phraseBeats += dt * bpm / 60.f * gate;
+            m_phraseBeats += static_cast<double>( dt * bpm / 60.f * gate );
+        // Where the finder is sure of its count, that is it; once it is not sure any more, the count goes on from
+        // there.
+        if ( m_found )
+            m_phraseBeats = with_beat( audio.phraseBeat );
         // A score cue's bar line is exact: the integrated beats snap to it, so the grid cannot drift a beat off.
         if ( ctx.cueBar )
-            m_phraseBeats = 4.f * roundf( m_phraseBeats / 4.f );
-        const float beats_in = fmodf( m_phraseBeats, 32.f );
+            m_phraseBeats = 4.0 * std::round( m_phraseBeats / 4.0 );
+        double beats = std::fmod( m_phraseBeats, 32.0 );
+        beats += beats < 0.0 ? 32.0 : 0.0;
+        const float beats_in = std::min( static_cast<float>( beats ), 31.99999f );
         m_phrasePos = beats_in / 32.f;
-        m_phraseSecsLeft = tempo_known ? ( 32.f - beats_in ) * 60.f / bpm : 0.f;
+        m_phraseSecsLeft = m_found       ? ( 32.f - beats_in ) * 60.f / audio.grooveBpm
+                           : tempo_known ? ( 32.f - beats_in ) * 60.f / bpm
+                                         : 0.f;
     }
 }
 
@@ -419,12 +499,17 @@ void AudioConditioner::Clock::step( Step &s )
     // Where the tempo is not known the bar stands (as the beat does) and the phrase runs on at 120 BPM, the
     // sixteen-second clock the shaders used to switch to; the scheduler keeps the counted grid (phraseSecsLeft).
     {
-        float       bar_pos = static_cast<float>( m_barBeatHost ) + m_beatPhasePLL + ctx.latencyLead * rate_lead;
+        const float bar_rate = m_barFound ? audio.grooveBpm / 60.f : rate_lead;
+        float       bar_pos = m_barBeats + ctx.latencyLead * bar_rate;
         const float bar_target = ( bar_pos - floorf( bar_pos * 0.25f ) * 4.f ) * 0.25f;
-        m_barShow = glideClock( m_barShow, bar_target, true, 0.25f * rate_lead * gate, 3.f, dt, m_barPace );
-        const bool tempo_known = audio.estimatedBPM > 0.004f;
-        m_phraseShow = glideClock( m_phraseShow, m_phrasePos, tempo_known,
-                                   ( tempo_known ? bpm_lead / 60.f : 2.f ) / 32.f * gate, 4.f, dt, m_phrasePace );
+        m_barShow = glideClock( m_barShow, bar_target, true, 0.25f * bar_rate * gate, 3.f, dt, m_barPace );
+        const bool  tempo_known = audio.estimatedBPM > 0.004f || m_found;
+        const float phrase_rate = m_found ? audio.grooveBpm / 60.f : tempo_known ? bpm_lead / 60.f
+                                                                                 : 2.f;
+        m_phraseShow = glideClock( m_phraseShow, m_phrasePos, tempo_known, phrase_rate / 32.f * gate, 4.f, dt,
+                                   m_phrasePace );
+        audio_fx.phraseConf = m_foundConf[0] += ( audio.phraseConf * gate - m_foundConf[0] ) * ( 1.f - expf( -dt ) );
+        audio_fx.barConf = m_foundConf[1] += ( audio.barConf * gate - m_foundConf[1] ) * ( 1.f - expf( -dt ) );
         audio_fx.barPhase = m_barShow;
         audio_fx.phrasePos = m_phraseShow;
         audio_fx.phraseSecsLeft = m_phraseSecsLeft;
@@ -433,6 +518,116 @@ void AudioConditioner::Clock::step( Step &s )
     s.beatPhase = m_beatPhasePLL;
     s.phaseLead = phase_lead;
     s.downbeatTick = m_downbeatTick;
+    s.accent = !m_barFound ? audio.downbeat : m_downbeatTick ? 1.f
+                                                             : 0.f;
+}
+
+float AudioConditioner::Groove::way( int d ) const
+{
+    // Up over at most Rise, but not before the last hit has rung out; down within Fall.  A hit that is over on the
+    // screen and not yet for the analyser -- the lead -- has a time below zero.
+    static constexpr float Rise = 0.75f, Fall = 0.14f;
+    const float            next = m_next[d], since = next < 0.f ? -next : m_since[d];
+    const auto             soft = []( float x )
+    {
+        x = clampParam( x, 0.f, 1.f );
+        return x * x * ( 3.f - 2.f * x );
+    };
+    const float down = 1.f - soft( since / Fall );
+    if ( next < 0.f || next > 0.9f * AudioFeatures::GrooveNever )
+        return down;
+    return fmaxf( down, soft( 1.f - next / clampParam( next + since - 0.6f * Fall, 0.05f, Rise ) ) );
+}
+
+void AudioConditioner::Groove::step( Step &s )
+{
+    const AudioFeatures &audio = s.audio;
+    AudioFeatures       &audio_fx = s.out;
+    const float          dt = s.dt;
+    const auto           ease = [dt]( float &x, float to, float secs )
+    {
+        x += ( to - x ) * ( 1.f - expf( -dt / secs ) );
+        return x;
+    };
+
+    // A drone's confidence lies at a tenth and reaches 0.45 for moments, a rhythm's lies at 0.6 to 0.98.
+    const float c = clampParam( ( audio.grooveConf - 0.35f ) / 0.25f, 0.f, 1.f );
+    ease( m_shown, c * c * ( 3.f - 2.f * c ) * s.gate, 0.6f );
+
+    for ( int d = 0; d < 3; ++d )
+    {
+        // The hits' times run on by themselves between two looks at the analyser, whose blocks come in bursts, and are
+        // set right softly.  What is further off is another hit.
+        const auto run = [dt]( float &own, float heard, float by )
+        {
+            own += by;
+            const float off = heard - own;
+            own = fabsf( off ) > 0.06f ? heard : own + off * ( 1.f - expf( -dt / 0.1f ) );
+        };
+        run( m_next[d], audio.grooveNext[d] - s.ctx.latencyLead, -dt );
+        run( m_since[d], audio.grooveSince[d] + s.ctx.latencyLead, dt );
+        ease( m_sure[d], audio.grooveSure[d], 0.1f );
+        m_ramp[d] = slewToward( m_ramp[d], way( d ) * m_sure[d] * m_shown, 11.5f, dt );
+        audio_fx.grooveNext[d] = m_next[d];
+        audio_fx.grooveSince[d] = m_since[d];
+        audio_fx.grooveSure[d] = m_sure[d] * m_shown;
+        audio_fx.grooveRamp[d] = m_ramp[d];
+        for ( int j = 0; j < AudioFeatures::GroovePlaces; ++j )
+            audio_fx.groove[j][d] = ease( m_pattern[j][d], audio.groove[j][d], 0.25f ) * m_shown;
+    }
+
+    // Where the music is in the pattern: like the bar (Clock), and at rest without a pattern.
+    const float rate = audio.grooveBpm / 240.f;
+    float       at = audio.grooveBar + s.ctx.latencyLead * rate;
+    at -= floorf( at );
+    m_bar = glideClock( m_bar, at, rate > 0.f, rate * fminf( 1.f, 2.f * m_shown ), 3.f, dt, m_barPace );
+    audio_fx.grooveBar = m_bar;
+
+    audio_fx.grooveConf = audio.grooveConf * s.gate;
+    audio_fx.grooveDepart = ease( m_kind[0], audio.grooveDepart * m_shown, 0.12f );
+    audio_fx.grooveDensity = ease( m_kind[1], audio.grooveDensity * m_shown, 1.f );
+    audio_fx.grooveSyncopation = ease( m_kind[2], audio.grooveSyncopation * m_shown, 1.f );
+    audio_fx.grooveSwing = ease( m_kind[3], audio.grooveSwing * m_shown, 1.f );
+}
+
+void AudioConditioner::Layers::step( Step &s )
+{
+    const auto ease = [&s]( float &x, float to, float secs )
+    {
+        x += ( to - x ) * ( 1.f - expf( -s.dt / secs ) );
+        return x;
+    };
+    for ( int i = 0; i < AudioFeatures::SoundLayerPlaces; ++i )
+    {
+        const float before = m_level[i];
+        const float eased = ease( m_level[i], s.audio.soundLayerLevel[i], 0.15f );
+        m_level[i] = slewToward( before, eased, 3.f, s.dt );
+        s.out.soundLayerLevel[i] = m_level[i] * s.gate;
+        s.out.soundLayerBright[i] = ease( m_bright[i], s.audio.soundLayerBright[i], 1.f );
+        s.out.soundLayerTonal[i] = ease( m_tonal[i], s.audio.soundLayerTonal[i], 1.f );
+    }
+}
+
+void AudioConditioner::Bass::step( Step &s )
+{
+    const AudioFeatures &audio = s.audio;
+    const auto           ease = [&s]( float &x, float to, float secs )
+    {
+        x += ( to - x ) * ( 1.f - expf( -s.dt / secs ) );
+        return x;
+    };
+    // A bass that rests keeps its place on the keyboard, and in its own range it goes back to the middle.
+    const bool sounds = audio.bassConf > 0.3f && s.gate > 0.3f;
+    if ( sounds )
+    {
+        m_range.follow( audio.bassPitch, s.dt );
+        ease( m_pitch, audio.bassPitch, 0.25f );
+    }
+    static constexpr float Least = 5.f / 36.f; // a fourth: a bass that stays on one note is in the middle of its range
+    const float            to = sounds ? ( 2.f * m_range.place( audio.bassPitch, Least ) - 1.f ) * audio.bassConf : 0.f;
+    s.out.bassPitch = m_pitch;
+    s.out.bassConf = ease( m_conf, audio.bassConf * s.gate, 0.5f );
+    s.out.bassLean = ease( m_lean, to, 0.6f ) * s.gate;
 }
 
 void AudioConditioner::CalmMusic::step( Step &s )
@@ -822,7 +1017,7 @@ void AudioConditioner::Pulses::follow( const Step &s )
     // target — beats now rise to their FULL strength and breathe out.
     m_beatEnv = fmaxf( m_beatEnv * expf( -dt / 0.30f ), audio.beatDecay );
     m_onsetEnv = fmaxf( m_onsetEnv * expf( -dt / 0.22f ), audio.onsetStrength );
-    m_downbeatEnv = fmaxf( m_downbeatEnv * expf( -dt / 0.45f ), audio.downbeat );
+    m_downbeatEnv = fmaxf( m_downbeatEnv * expf( -dt / 0.45f ), s.accent );
     // Instrument-separated onsets: same peak-hold treatment, with releases
     // matched to the instrument (kick booms, hats snap).
     m_kickEnv = fmaxf( m_kickEnv * expf( -dt / 0.24f ), audio.onsetKick );
@@ -1093,15 +1288,15 @@ void AudioConditioner::Camera::step( const Step &s )
     // Gate weave: the fine 24 fps jitter of a film print in the projector
     // - discrete, tiny offsets per "film frame" (no audio factor on
     // absolute time, only a wall-time hash).
-    float film = floorf( ctx.globalTime * 24.f );
+    float film = floorf( cycledTime( ctx.globalTime ) * 24.f );
     float wvx = ( sinf( film * 12.9898f ) * 43758.5453f );
     wvx = ( wvx - floorf( wvx ) - 0.5f ) * 0.0012f;
     float wvy = ( sinf( film * 78.2330f ) * 12543.8530f );
     wvy = ( wvy - floorf( wvy ) - 0.5f ) * 0.0012f;
-    float ox = 0.0030f * sinf( ctx.globalTime * 0.23f ) + wvx
-               + shake_amp * sinf( ctx.globalTime * 39.7f );
-    float oy = 0.0030f * cosf( ctx.globalTime * 0.17f ) + wvy
-               + shake_amp * cosf( ctx.globalTime * 31.3f );
+    float ox = 0.0030f * sinf( turning( ctx.globalTime, 0.23 ) ) + wvx
+               + shake_amp * sinf( turning( ctx.globalTime, 39.7 ) );
+    float oy = 0.0030f * cosf( turning( ctx.globalTime, 0.17 ) ) + wvy
+               + shake_amp * cosf( turning( ctx.globalTime, 31.3 ) );
     if ( ctx.calm )
     {
         ox = 0.f;
@@ -1133,7 +1328,7 @@ void AudioConditioner::Direction::step( const Step &s )
     if ( regie_test < 0 )
         regie_test = getenv( "KALEIDO_REGIE_TEST" ) ? 1 : 0;
     if ( regie_test )
-        testPattern( s.ctx.globalTime );
+        testPattern( cycledTime( s.ctx.globalTime ) );
 }
 
 void AudioConditioner::Direction::rewind( const Step &s )

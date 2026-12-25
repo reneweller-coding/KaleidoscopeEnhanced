@@ -20,8 +20,8 @@
 /**  FFT, bands, onset functions, rolloff, spread, roughness.
  *
  * In:  the block's mono samples.
- * Out: AudioFrame::mags, energy, hold, similarity, bands, bandMax, odf, groupOdf, superFlux, roughRaw; published:
- *      spectrum, spectralRolloff, spectralSpread, roughness.
+ * Out: AudioFrame::mags, energy, hold, similarity, bands, bandMax, odf, groupOdf, superFlux, rise, roughRaw;
+ *      published: spectrum, spectralRolloff, spectralSpread, roughness.
  **/
 class SpectrumAnalysis
 {
@@ -48,7 +48,7 @@ private:
      * @param frame  The block, after transform(). (in,out)
      **/
     void bands( AudioFrame &frame );
-    /**  What is new in the spectrum: the three onset functions.
+    /**  What is new in the spectrum: the onset functions.
      *
      * @param frame  The block, after bands(). (in,out)
      **/

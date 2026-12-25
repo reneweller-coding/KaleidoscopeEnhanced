@@ -88,13 +88,18 @@ struct AudioFrame
     float odf = 0.f;       ///< Onset function: how far the bands rise above their own recent peaks.
     float superFlux = 0.f; ///< Onset function of the tempo: SuperFlux, the rise of the log spectrum.
     float groupOdf[3] = {};                         ///< #odf of the kick's, the snare's and the hat's bands alone.
+    float rise[3] = {};                             ///< The rise of the log spectrum since the last block, a bin's
+                                                    ///< mean, 35-150, 300-2500 and 7k-14k Hz: kick, snare, hats.
     float roughRaw = 0.f; ///< Roughness before its measured range is mapped to 0..1 (diagnostics).
 
     // ---- DrumHits ----
     float hits[3] = {}; ///< Envelopes of the hits in the three band groups (kick, snare, hat), 0..1, decaying.
 
     // ---- HarmonyTracker ----
-    float chroma[12] = {}; ///< The twelve pitch classes (C .. B, sum 1) as measured last, unsmoothed.
+    float        chroma[12] = {};  ///< The twelve pitch classes (C .. B, sum 1) as measured last, unsmoothed.
+    const float *longRe = nullptr; ///< The long spectrum (8192 samples, Hann), real part: made every fourth block.
+    const float *longIm = nullptr; ///< Its imaginary part.
+    bool         longNew = false;  ///< It was made in this block.
 
     /** What the block publishes.  A field keeps its value until its stage writes it again, as everything here. */
     AudioFeatures out;

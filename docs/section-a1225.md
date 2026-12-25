@@ -66,8 +66,85 @@ Not in it, because they hang on the wall clock or on a device: the tapped tempo,
 some of it), recording, the live input.  Their code moved as it stood, and no stage reads a field that the clocks
 overwrite before it has written it itself.
 
-**Found on the way**, and left as it is, for this step may change nothing:
+**What it costs.**  A block of 10 ms takes about 150 us as before: old and new build in turns, 0.7 to 2.2 % more (+-2;
+the old build against itself differs by up to 1.3 %), the conditioner 0.9 instead of 0.8 us.  The first form lost more.
+A loop over the samples that keeps its filter in a member reads and writes the member at every sample, because the
+compiler has to assume that the output it writes through a pointer may be that member.  Six such loops (the bands, the
+channels' bands, the three rings, the replay) hold their state in locals and put it back at the end; the bits are the
+same.
 
-* `BeatGrid` counts sample frames in a `float`.  From 2^29 frames on (3.1 hours at 48 kHz) a block of 480 counts as
-  512, and the kick intervals come out 6.7 % too long; from 2^33 on (49.7 hours) the counter stands still, and no
-  interval is measured any more.  The show is meant to run for days.
+**Found on the way, and repaired in a step of its own: a counter that grows coarse.**  `BeatGrid` counted the sample
+frames in a `float`.  From 2^29 frames on (3.1 hours at 48 kHz) a block of 480 counted as 512, and the kick intervals
+came out 6.7 % too long; from 2^33 on (49.7 hours) the counter stood still, and no interval was measured any more
+(blocks of 441 frames: wrong from 0.8 hours on, at rest after 54).  The show is meant to run for days.  Now the frames
+are counted in 64 bits, seconds and intervals are doubles, and only the small difference is a float; below 2^29 frames
+not a bit moves.  The self test starts the counter at 4 and at 60 hours and wants the tempo, the kicks and the beat of
+the first minute, block by block; with the old counter it read 120.1 and 0 BPM where 128 were played.
+
+**Its brothers**, looked for in every stage, in the conditioner and in what the two feed:
+
+* The phrase (`AudioConditioner`) summed the beats since the last drop in a `float`.  At 120 BPM and 60 frames a second
+  it ran 5.5 % too fast from 4.6 hours without a drop on, at 144 frames 12.5 %, and stood still after 36.  A double; the
+  self test plays ten hours without a drop, and the phrase ends when it should (0.001 s off; 6.6 s with the float).
+* The camera's drift and shake (only with `calmMotion` off) were sines of seconds in a `float`: at 39.7 rad/s the shake
+  moved in steps of a thousandth of a turn after half an hour and of a tenth after a day and a half.  The turn is taken
+  off in double now.
+* The clocks of the log lines of `DropDetector` and `SectionDetector` stopped at a million blocks, after 2.8 hours.
+* A recording of more than 6.2 hours wrote a wrapped size into its WAV header.  It writes the largest one now, and what
+  goes by the file's length finds all of it.
+
+Looked at and left, for they are bounded, only compared with something small, or good for a hundred days and more: the
+silence and gap counters, the own ranges, the per-beat and per-section integers, the millisecond clocks of the tapped
+beat and the external clock (`qint64`), MIDI ticks; `FeatureDelay`, `TempoTracker`, `AudioFrame::time` and the
+conditioner's three accumulators were doubles already, and `DrumSeparator` has nothing that grows.
+
+### A listener: the pattern of the bar (`GrooveTracker`)
+
+Everything the analysis told so far answers a hit after it has been heard.  Dance music repeats its bar, so most hits
+can be known beforehand, and a movement can ARRIVE with the hit instead of starting with it.  The class lays sixteen
+places over the bar and learns for three registers (35-150, 300-2500, 7000-14000 Hz: kick, snare, hats) how strong and
+how frequent a hit is at each of them.  The conditioner turns the time to the next hit that is due into a ramp
+(`grooveRamp`): soft up over at most 0.75 s, at its highest with the hit, down within 0.14 s, as high as the hit is
+sure, at most 11.5 a second.
+
+*Does it foresee?*  Thirteen pieces (nine demos of the own generators, four of the user's):
+
+| | hits foreseen | foretold and not come |
+|---|---|---|
+| low | 87 % | 24 % |
+| middle | 88 % | 18 % |
+| high | 83 % | 22 % |
+
+Half of the hits come within 6 ms of the time foretold, nine tenths within 27.  What it says of a hit's odds is true:
+where it said 0.95, 0.94 came, 0.85: 0.85, 0.65: 0.68, 0.35: 0.38.  Chance is right for 35 to 56 % of the hits and
+wrong for 48 to 69 % of what it says.
+
+*Do the ramps arrive?*  Analyser and conditioner at 60 frames a second, the blocks in bursts, a minute of eight
+pieces: in the four with a beat 74 to 100 % of the ramps' peaks lie on a hit (within 50 ms), the median 2 ms early to
+10 ms late, nine tenths within 25; mean height 0.81 to 1.0.  In three of the four calm ones the ramps rest for 99 to
+100 % of the time; the fourth has a slow beat, and they come at half height for half of the time.
+
+*Its confidence* comes from two measures, and either is enough.  That the bar goes up and down where the pattern does
+(the correlation) is not: a piece whose sixteen places all have hits shows nothing there, and the goa demo, with 93 to
+97 % of its hits foreseen, stood at 0.47.  So it also counts how exactly the hits that were due came -- chance would
+spread them evenly between two places.  Together: the goa demo 0.83, all thirteen 0.58 to 0.98, drones 0.08 to 0.11
+(99 % of the time below 0.46); the ramps open between 0.35 and 0.6.  When the music stops, the pattern is counted on
+for a beat or two and dies.
+
+*Departure* is the last beat's distance from the pattern against the piece's own habit (its mean over 25 s): 0 for
+more than nine tenths of the time, 1 in a fill or a break.  Density, syncopation (Longuet-Higgins and Lee 1984, within
+the beat) and swing are read off the pattern.
+
+*Its grid* is its own: a pattern needs one that stands still under it and that its own hits steer.  It is no better
+than `BeatGrid`'s -- on 18 songs with tapped beats 78 against 75 % of the beats, both with the right tempo for 94 % of
+the time --, so nothing else was changed over to it.  Place 0 is a beat, not yet the bar's first.
+
+*Tried for the onsets* (how well the hits are foreseen, F): the widened rise of `superFlux` 76, `groupOdf` 70, the rise
+of the log spectrum between two blocks 82, over two blocks 82; the third is three sums beside a loop that runs anyway.
+Turned down by 20 and 34 dB the same pieces give 81 and 80.
+
+*Cost:* 4 to 9 us of the block's 150, most of it a look for the grid every half bar (about half a millisecond).
+
+*Seen on the way:* drums alone read as speech.  The self test's made-up bar of kick, snare and hats takes the music
+gate down to 0.05 while the pattern stands at a confidence of 1.  No speech repeats its bars; the gate could listen to
+it.  Not done here.
