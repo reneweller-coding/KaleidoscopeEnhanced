@@ -1345,8 +1345,8 @@ void soundLayerChecks()
     printf( "\nthe layers of the sound (ScoreNotes.h, AudioConditioner)\n" );
     const float               dt = 1.f / 60.f;
     ScoreNotes                notes;
-    AudioConditioner          cond;
-    AudioConditioner::Context ctx;
+    AudioConditioner          cond, plain; // the second one hears no instrument
+    AudioConditioner::Context ctx, ctx_plain;
     ctx.notes = &notes;
     StepWatch level[8], bright[8];
     bool      before = true, during = true, after = true;
@@ -1368,12 +1368,12 @@ void soundLayerChecks()
             notes.layer( 0, 2, 0.6f, 0.9f, "Haze" );
         }
         notes.advance( dt );
-        const AudioFeatures f = cond.update( in, dt, ctx );
+        const AudioFeatures f = cond.update( in, dt, ctx ), learnt = plain.update( in, dt, ctx_plain );
         const auto          same = [&]
         {
-            return memcmp( f.soundLayerLevel, in.soundLayerLevel, sizeof( f.soundLayerLevel ) ) == 0
-                   && memcmp( f.soundLayerBright, in.soundLayerBright, sizeof( f.soundLayerBright ) ) == 0
-                   && memcmp( f.soundLayerTonal, in.soundLayerTonal, sizeof( f.soundLayerTonal ) ) == 0;
+            return memcmp( f.soundLayerLevel, learnt.soundLayerLevel, sizeof( f.soundLayerLevel ) ) == 0
+                   && memcmp( f.soundLayerBright, learnt.soundLayerBright, sizeof( f.soundLayerBright ) ) == 0
+                   && memcmp( f.soundLayerTonal, learnt.soundLayerTonal, sizeof( f.soundLayerTonal ) ) == 0;
         };
         before = before && ( t > 10.f || same() );
         after = after && ( t < 85.f || same() );
