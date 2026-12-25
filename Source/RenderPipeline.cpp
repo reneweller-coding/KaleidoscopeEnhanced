@@ -990,6 +990,8 @@ RenderPipeline::~RenderPipeline()
     cleanTextures();
     cleanShaderPrograms();
     delete m_mesh;
+    if ( EffectShader::M_Voices == &m_voices )
+        EffectShader::M_Voices = nullptr;
 }
 
 void RenderPipeline::cleanTextures()

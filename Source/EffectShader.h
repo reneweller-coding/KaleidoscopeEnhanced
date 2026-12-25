@@ -1586,22 +1586,25 @@ protected:
      * @param f  The frame's music. (in)
      **/
     void                             applyModulation( const AudioFeatures &f );
-    mutable bool                     m_modPrepared = false; ///< prepareModulation() ran.
-    mutable std::string              m_modFile;             ///< The rewritten source ("" = the scene's own file).
-    mutable int                      m_modConsts = 0;       ///< Constant slots in the program (kmodC_).
-    mutable std::vector<std::string> m_modConstText;        ///< Per slot: the literal and where it stands (modInfo()).
-    mutable std::vector<int>         m_modConstSame;        ///< Per slot: the first slot with the same number, or -1.
-    mutable std::vector<int>         m_modKnobs;            ///< The knobs free to move (indices into m_uniforms).
-    modulation::Bank                 m_modBank;             ///< The modulators of this activation.
-    modulation::Patch                m_modPatch;            ///< Its wiring.
+    mutable bool                     m_modPrepared = false;        ///< prepareModulation() ran.
+    mutable std::string              m_modFile; ///< The rewritten source ("" = the scene's own file).
+    static constexpr int             ModSlots = 12;                ///< Numbers of a shader that can move at most.
+    mutable std::vector<float>       m_modConstFar;                ///< How far each may move, relative.
+    mutable std::vector<float>       m_modKnobFar;                 ///< How far each knob may, halves of its range.
+    static constexpr int             ModDriftSlots = 6; ///< The best of them, which the drift may choose from.
+    mutable int                      m_modConsts = 0;   ///< Constant slots in the program (kmodC_), at most ModSlots.
+    mutable std::vector<std::string> m_modConstText;    ///< Per slot: the literal and where it stands (modInfo()).
+    mutable std::vector<int>         m_modKnobs;        ///< The knobs free to move (indices into m_uniforms).
+    modulation::Bank                 m_modBank;                    ///< The modulators of this activation.
+    modulation::Patch                m_modPatch;                   ///< Its wiring.
     uint32_t                         m_modSeed = 1u; ///< The activation's seed (from the clocks' hash, not rand()).
-    bool                             m_modWired = false;    ///< The activation is wired.
-    float                            m_modLastT = 0.f;      ///< sceneTime at the last step.
-    GLuint                           m_modProg = 0;         ///< Program the locations below belong to.
-    GLint                            m_modConstLoc = -1;    ///< Location of kmodC_.
-    std::vector<GLint>               m_modKnobLoc;          ///< Locations of the free knobs (as m_modKnobs).
+    bool                             m_modWired = false;           ///< The activation is wired.
+    float                            m_modLastT = 0.f;             ///< sceneTime at the last step.
+    GLuint                           m_modProg = 0;                ///< Program the locations below belong to.
+    GLint                            m_modConstLoc = -1;           ///< Location of kmodC_.
+    std::vector<GLint>               m_modKnobLoc;                 ///< Locations of the free knobs (as m_modKnobs).
     std::vector<float>               m_modKnobX; ///< How far each free knob is moved now (halves of its range).
-    float                            m_modConstNow[8] = {}; ///< kmodC_ as uploaded last.
+    float                            m_modConstNow[ModSlots] = {}; ///< kmodC_ as uploaded last.
 
     // ---- the music patch (MusicPatch.h): the scene as an instrument ----
     /** A pair of tiny pictures drawn and not read yet, or still to be drawn. */
@@ -1642,10 +1645,15 @@ protected:
      **/
     float movePlace( const musicpatch::PlaceS &p, float x ) const;
     /**  Reads the oldest pair and draws its conclusion. */
-    void              judgeLookPair();
-    mutable uint32_t  m_modOwn = 0u; ///< The voices the scene shows itself (musicpatch::ownVoices()).
-    musicpatch::Patch m_musicPatch;  ///< Which voice plays which place.
-    AuditionS         m_audition;    ///< What the places do.
+    void judgeLookPair();
+    /**  The measuring run (PlaceProbe.h): draws the scene out of sight with one of its numbers or knobs moved a little
+     * further each time, at three moments and with other knobs, and writes what each did. */
+    void              probePlaces();
+    mutable uint32_t  m_modOwn = 0u;    ///< The voices the scene shows itself (musicpatch::ownVoices()).
+    musicpatch::Patch m_musicPatch;     ///< Which voice plays which place.
+    AuditionS         m_audition;       ///< What the places do.
+    int               m_probeDraws = 0; ///< Draws of this activation until probePlaces() is due.
+    bool              m_probed = false; ///< probePlaces() has measured the scene.
 
 public:
     /** A new song: a walking lab forgets the looks and tilts it gave the last song's sections. */

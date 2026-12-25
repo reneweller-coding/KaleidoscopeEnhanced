@@ -46,6 +46,7 @@ SOURCES += \
     Source/ScheduleSim.cpp \
     Source/OsdMenu.cpp \
     Source/Audition.cpp \
+    Source/PlaceProbe.cpp \
     Source/FrameParts.cpp \
     Source/PresentPass.cpp \
     Source/QMyWindow.cpp \
@@ -118,6 +119,7 @@ HEADERS += \
     Source/FrameParts.h \
     Source/Platform.h \
     Source/Audition.h \
+    Source/PlaceProbe.h \
     Source/MusicPatch.h \
     Source/MusicLight.h \
     Source/PictureGuard.h \

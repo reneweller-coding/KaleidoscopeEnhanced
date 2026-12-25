@@ -517,9 +517,10 @@ public:
     static constexpr int   Parts = 8;          ///< The analyser's store of parts (AudioFeatures::sectionId).
     static constexpr float Least = 0.12f;      ///< A voice less alive than this gets no place.
     static constexpr float DeadSecs = 22.f;    ///< A voice still for so long gives its place away.
-    static constexpr float WantFast = 0.24f;   ///< The change a full hit should make, over the picture's contrast.
-    static constexpr float WantMedium = 0.34f; ///< The same for a note or a chord.
-    static constexpr float WantSlow = 0.46f;   ///< The same for a slow voice.
+    static constexpr float ThinkSecs = 7.f;    ///< Seconds into a new part the wiring is thought over once.
+    static constexpr float WantFast = 0.35f;   ///< The change a full hit should make, over the picture's contrast.
+    static constexpr float WantMedium = 0.45f; ///< The same for a note or a chord.
+    static constexpr float WantSlow = 0.55f;   ///< The same for a slow voice.
 
     /**  A new activation.
      *
@@ -578,7 +579,7 @@ public:
      **/
     static float reach( SpeedE s, const PlaceS &p )
     {
-        static const float Far[3] = { 0.012f, 0.035f, 0.13f };    // things move so far at most, screen heights
+        static const float Far[3] = { 0.015f, 0.035f, 0.13f };    // things move so far at most, screen heights
         static const float Carry[3] = { 0.0025f, 0.006f, 0.03f }; // the picture as a whole
         static const float Gain[3] = { 0.10f, 0.12f, 0.25f };     // its light
         const EffectS     &e = p.effect;
@@ -632,7 +633,10 @@ public:
         {
             // A part that was here before brings its own wiring back.
             const bool back = m_wired && f.sectionKnown && !m_kept[part].empty();
+            if ( !back )
+                roll();
             rewire( back ? m_kept[part] : choose( voices ) );
+            m_think = !back;
             m_part = f.sectionCount;
             m_wired = true;
             m_since = 0.f;
@@ -650,10 +654,14 @@ public:
                     dead = dead || ( r.on && r.voice == static_cast<int>( v ) );
         }
         const bool few = living() < std::min<size_t>( 2, m_places.size() );
-        if ( ( dead && m_since > 8.f ) || ( few && m_since > 20.f ) )
+        // What came in with the part (the drums after a break) was not heard yet when the part began: once more with
+        // the same dice, so that whatever has not changed keeps its place.
+        const bool think = m_think && m_since > ThinkSecs;
+        if ( think || ( dead && m_since > 8.f ) || ( few && m_since > 20.f ) )
         {
             rewire( choose( voices ) );
             m_since = 0.f;
+            m_think = false;
             keep( part );
         }
     }
@@ -755,6 +763,14 @@ private:
         { return r.on; } ) );
     }
 
+    /** Throws the dice of a part: how well each voice likes each place, and which way it moves it. */
+    void roll()
+    {
+        m_luck.resize( m_places.size() * VOICE_COUNT );
+        for ( float &l : m_luck )
+            l = ( m_rng.next() < 0.5f ? -1.f : 1.f ) * ( 0.6f + 0.8f * m_rng.next() );
+    }
+
     /**  Chooses routes for the voices that live now.
      *
      * @param voices  The voices. (in)
@@ -762,14 +778,11 @@ private:
      * @return
      *   The routes, none weighted yet.
      **/
-    std::vector<RouteS> choose( const Voices &voices )
+    std::vector<RouteS> choose( const Voices &voices ) const
     {
-        std::vector<RouteS> out;
-        const size_t        n = m_places.size();
-        std::vector<char>   used( n, 0 );
-        std::vector<float>  luck( n * VOICE_COUNT );
-        for ( float &l : luck )
-            l = 0.6f + 0.8f * m_rng.next();
+        std::vector<RouteS>          out;
+        const size_t                 n = m_places.size();
+        std::vector<char>            used( n, 0 );
         std::array<int, VOICE_COUNT> played = {};
         int                          axes = 0; // of the harmony
         const size_t most = std::min( n, static_cast<size_t>( std::lround( 2.f + 4.f * std::min( m_amount, 1.5f ) ) ) );
@@ -796,7 +809,10 @@ private:
                     const bool  chord = v >= FIFTHS_X && v <= THIRDS_Y;
                     const float fresh = ( ( m_own >> i ) & 1u ? 0.45f : 1.f ) * ( played[i] ? 0.25f : 1.f )
                                         * ( chord ? std::pow( 0.6f, static_cast<float>( axes ) ) : 1.f );
-                    const float score = std::sqrt( a ) * shows * fresh * luck[p * VOICE_COUNT + i];
+                    // What moves and bends things tells more than what only lights them.
+                    const float form = 1.f - 0.5f * m_places[p].effect.light;
+                    const float score =
+                        std::sqrt( a ) * shows * fresh * form * std::fabs( m_luck[p * VOICE_COUNT + i] );
                     if ( score > best )
                     {
                         best = score;
@@ -807,7 +823,7 @@ private:
             }
             if ( best <= 0.f )
                 break;
-            r.sign = m_rng.next() < 0.5f ? -1.f : 1.f;
+            r.sign = m_luck[static_cast<size_t>( r.place * VOICE_COUNT + r.voice )] < 0.f ? -1.f : 1.f;
             setAims( r );
             r.depth[0] = r.aim[0];
             r.depth[1] = r.aim[1];
@@ -860,6 +876,7 @@ private:
     std::vector<PlaceS>                    m_places;        ///< places()
     std::vector<RouteS>                    m_routes;        ///< routes()
     std::array<std::vector<RouteS>, Parts> m_kept;          ///< The wiring of each part.
+    std::vector<float>                     m_luck;          ///< roll(): per place and voice; the sign is the way.
     std::array<float, VOICE_COUNT>         m_still = {};    ///< Seconds each voice has been still.
     uint32_t                               m_own = 0u;      ///< The voices the scene shows itself.
     float                                  m_since = 0.f;   ///< Seconds since the last wiring.
@@ -867,6 +884,7 @@ private:
     int                                    m_wirings = 0;   ///< wirings()
     bool                                   m_ready = false; ///< ready()
     bool                                   m_wired = false; ///< A first wiring was made.
+    bool                                   m_think = false; ///< The part's wiring is thought over once more.
 };
 
 } // namespace musicpatch

@@ -33,6 +33,7 @@
 #include "ContentPacks.h"
 #include "Modulation.h"
 #include "MusicPatch.h"
+#include "PlaceProbe.h"
 #include "ShaderModScan.h"
 #include "textfile.h"
 #include "RenderPipeline.h"
@@ -2477,7 +2478,8 @@ void modulationChecks()
         const std::vector<modscan::Literal> pick = sc.pickLiterals( 6 );
         const std::string                   re = sc.rewrite( pick );
         check( !pick.empty()
-                   && re.find( "uniform float kmodC_[" + std::to_string( pick.size() ) + "];" ) != std::string::npos
+                   && re.find( "uniform float kmodC_[" + std::to_string( modscan::Scan::slotsOf( pick ) ) + "];" )
+                          != std::string::npos
                    && re.find( "(6.3*(1.0+kmodC_[" ) != std::string::npos
                    && re.find( "#version 330 core\nuniform float kmodC_" ) != std::string::npos,
                "the rewrite declares the slots after #version and wraps the chosen constants" );
@@ -2728,6 +2730,55 @@ void musicPatchChecks()
         { warp( u, v, -k ); }, 1.f - gain * k );
         return mp::measure( a.data(), b.data(), W, H, k );
     };
+    // The measuring run's judgement of a sweep (PlaceProbe.h): what moves on is smooth, however sharp its edges are; a
+    // tile that turns its colour at one step is a jump there; a picture that is another one at every step is found by
+    // the steps of a sixteenth.
+    {
+        constexpr int PW = 160, PH = 96, Steps = 24;
+        const auto    sweep = []( const std::function<float( float, float, float )> &light )
+        {
+            std::vector<unsigned char> px;
+            px.reserve( static_cast<size_t>( PW * PH * 4 ) * ( Steps + 1 + placeprobe::Fine ) );
+            for ( int i = 0; i < Steps + 1 + placeprobe::Fine; ++i )
+            {
+                const float at = i <= Steps
+                                     ? static_cast<float>( i )
+                                     : static_cast<float>( placeprobe::fineAt( i - Steps - 1, Steps ) ) + 0.0625f;
+                for ( int y = 0; y < PH; ++y )
+                    for ( int x = 0; x < PW; ++x )
+                    {
+                        const float l = light( static_cast<float>( x ), static_cast<float>( y ), at );
+                        const auto  b = static_cast<unsigned char>( 255.f * std::clamp( l, 0.f, 1.f ) );
+                        px.insert( px.end(), { b, b, b, 255 } );
+                    }
+            }
+            return placeprobe::judge( px.data(), Steps, PW, PH );
+        };
+        const auto tile = []( float x, float y )
+        { return static_cast<int>( std::floor( x / 13.f ) ) * 7 + static_cast<int>( std::floor( y / 13.f ) ); };
+        const placeprobe::SweepS soft = sweep( []( float x, float y, float at )
+        { return 0.5f + 0.4f * std::sin( 0.3f * ( x + 0.8f * at ) ) * std::sin( 0.23f * y + 0.05f * at ); } );
+        const placeprobe::SweepS sharp = sweep( [&]( float x, float y, float at )
+        { return ( tile( x + 0.7f * at, y + 0.3f * at ) & 1 ) ? 0.9f : 0.1f; } );
+        const placeprobe::SweepS pops = sweep( [&]( float x, float y, float at )
+        { return tile( x, y ) == 23 && at > 10.5f ? 0.8f : 0.3f + 0.01f * at; } );
+        const placeprobe::SweepS chaos = sweep( [&]( float x, float y, float at )
+        {
+            const float n = std::sin( static_cast<float>( tile( x, y ) ) * 12.9898f * ( 1.f + 0.05f * at ) )
+                            * 43758.547f;
+            return n - std::floor( n );
+        } );
+        char                     j[240];
+        snprintf( j, sizeof j,
+                  "waves %d and %d, sharp tiles %d and %d, one tile that turns %d at step %d, chaos %d (stays %.2f)",
+                  soft.worst(), soft.fine, sharp.worst(), sharp.fine, pops.worst(),
+                  static_cast<int>( std::max_element( pops.jumps.begin(), pops.jumps.end() ) - pops.jumps.begin() ),
+                  chaos.fine, chaos.stay );
+        check( soft.worst() == 0 && soft.fine == 0 && soft.stay < 0.12f && sharp.worst() == 0 && sharp.fine == 0
+                   && pops.worst() > 80 && pops.jumps[10] == pops.worst() && pops.fine == 0 && chaos.fine > 1000
+                   && chaos.stay > 0.5f,
+               "a sweep tells what moves on from what jumps", j );
+    }
     const mp::EffectS shift = effect( []( float &u, float &, float k )
     { u += 0.5f * k; }, 0.f );
     const mp::EffectS zoom = effect( []( float &u, float &v, float k )
@@ -2836,7 +2887,8 @@ void musicPatchChecks()
         for ( int k = 0; k < 7; ++k )
         {
             const float x = p.at( k, v );
-            jump = std::max( jump, std::fabs( x - at[k] ) );
+            // (what a place's step does to the picture: a hit may change its contrast by a twelfth in a frame)
+            jump = std::max( jump, std::fabs( x - at[k] ) * places[static_cast<size_t>( k )].effect.vis );
             bounded = bounded && std::fabs( x ) <= places[static_cast<size_t>( k )].most + 1e-5f;
             silent = silent && off.at( k, v ) == 0.f;
             at[k] = x;
@@ -2872,8 +2924,10 @@ void musicPatchChecks()
               beat_kick, drone_kick, drone_routes );
     check( beat_kick > 0.8f && drone_kick < 0.05f && drone_routes == 0.f,
            "a voice that falls silent gives its place to one that lives", d );
-    snprintf( d, sizeof d, "largest step of a place a frame %.4f, after the music has ended %.4f", jump, still );
-    check( jump < 0.03f && bounded && still < 0.01f,
+    snprintf( d, sizeof d,
+              "largest change by one place in a frame %.3f of the contrast, after the music has ended %.4f", jump,
+              still );
+    check( jump < 0.09f && bounded && still < 0.01f,
            "the places move without a jump, within their bounds, and rest in silence", d );
     check( !camera, "nothing plays the place that shifts the whole picture, nor the one that does nothing" );
     check( same && !first[0].empty() && first[0] != first[1],

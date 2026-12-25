@@ -108,6 +108,7 @@ struct Literal
     double      value = 0.0;          ///< Its value.
     ClassE      cls = ClassE::UNUSED; ///< What it may do.
     float       score = 0.f;          ///< 3 scales space, 2 sits beside a coordinate, 1 anything else (+0.25 in main).
+    int         slot = 0;             ///< Its slot (pickLiterals()): the same number has the same one, 0 the best.
     std::string where;                ///< The function it is in.
 };
 
@@ -234,19 +235,24 @@ public:
         return out;
     }
 
-    /**  The float literals worth moving, best first, at most @p n (and at most two per statement), in source order.
+    /**  The numbers worth moving, at most @p n (and at most two per statement), with every place where they stand.
+     *
+     * A formula written twice -- the picture before a boundary and after it -- holds the same numbers twice, and has to
+     * move as one: so a number has one slot, and all its candidates move with it.  A number that also stands where
+     * nothing may move (a comparison, a speed) stays: the two uses may belong together.
      *
      * Judging a literal follows it through the whole source; in a shader with a big library that is costly, so the
      * candidates are first ranked cheaply (a statement that differs from pixel to pixel first, main() first) and only
-     * the first @p evalMax of them are judged.
+     * the first @p evalMax of them are judged, and those with a number that was chosen.
      *
-     * @param n        How many. (in)
-     * @param evalMax  How many candidates are judged at most. (in)
+     * @param n        How many numbers. (in)
+     * @param evalMax  How many candidates are judged at most in the choice. (in)
      *
      * @return
-     *   The chosen literals (class CONT, score above 1 -- something that moves space), in source order.
+     *   The literals of the chosen numbers (class CONT; the best of each number moves space), in source order; their
+     *   slots count from the best number.
      **/
-    std::vector<Literal> pickLiterals( size_t n, size_t evalMax = 24 ) const
+    std::vector<Literal> pickLiterals( size_t n, size_t evalMax = 60 ) const
     {
         std::vector<size_t> cand = candidates();
         std::vector<float>  pre( m_tok.size(), 0.f );
@@ -258,10 +264,12 @@ public:
         }
         std::stable_sort( cand.begin(), cand.end(), [&]( size_t x, size_t y )
         { return pre[x] > pre[y]; } );
-        std::vector<Literal> ok;
+        std::vector<Literal>      ok;
+        std::map<size_t, Literal> judged;
         for ( size_t k = 0; k < cand.size() && k < evalMax; ++k )
         {
             const Literal l = judge( cand[k] );
+            judged[cand[k]] = l;
             if ( l.cls == ClassE::CONT && l.score > 1.f )
                 ok.push_back( l );
         }
@@ -269,19 +277,117 @@ public:
         { return x.score > y.score; } );
         std::vector<Literal> out;
         std::map<int, int>   perStmt;
+        std::set<double>     seen;
+        int                  n_slots = 0; // (`slots` is a macro of Qt's)
         for ( const Literal &l : ok )
         {
-            if ( out.size() >= n )
+            if ( n_slots >= static_cast<int>( n ) )
                 break;
             int &c = perStmt[m_tok[l.tok].stmt];
-            if ( c >= 2 )
+            if ( c >= 2 || !seen.insert( l.value ).second )
+                continue;
+            // every other place where the number stands
+            std::vector<Literal> same;
+            bool                 free = true;
+            for ( size_t i : cand )
+            {
+                if ( !free || atof( m_tok[i].s.c_str() ) != l.value )
+                    continue;
+                const auto at = judged.find( i );
+                same.push_back( at != judged.end() ? at->second : judge( i ) );
+                same.back().slot = n_slots;
+                free = same.back().cls == ClassE::CONT || same.back().cls == ClassE::UNUSED;
+            }
+            if ( !free )
                 continue;
             ++c;
-            out.push_back( l );
+            ++n_slots;
+            out.insert( out.end(), same.begin(), same.end() );
         }
         std::sort( out.begin(), out.end(), []( const Literal &x, const Literal &y )
         { return x.tok < y.tok; } );
         return out;
+    }
+
+    /**  Every number that can be measured (PlaceProbe.h): the candidates of whatever class, one slot a number, but for
+     * the numbers a clock is multiplied with somewhere.
+     *
+     * @param n  How many numbers at most. (in)
+     *
+     * @return
+     *   Their literals in source order; the numbers the scan thinks most of have the lowest slots.
+     **/
+    std::vector<Literal> allNumbers( size_t n ) const
+    {
+        std::map<double, std::vector<Literal>> by;
+        std::set<double>                       out_of_it;
+        for ( size_t i : candidates() )
+        {
+            const Literal l = judge( i );
+            by[l.value].push_back( l );
+            if ( l.cls == ClassE::TIME || ( l.cls == ClassE::DISC && clocked( i ) ) )
+                out_of_it.insert( l.value );
+        }
+        std::vector<std::pair<float, double>> order;
+        for ( const auto &kv : by )
+        {
+            float best = 0.f;
+            for ( const Literal &l : kv.second )
+                best = std::max( best, l.score );
+            if ( !out_of_it.count( kv.first ) )
+                order.push_back( { -best, kv.first } );
+        }
+        std::sort( order.begin(), order.end() );
+        std::vector<Literal> out;
+        for ( size_t k = 0; k < order.size() && k < n; ++k )
+            for ( Literal l : by[order[k].second] )
+            {
+                l.slot = static_cast<int>( k );
+                out.push_back( l );
+            }
+        std::sort( out.begin(), out.end(), []( const Literal &x, const Literal &y )
+        { return x.tok < y.tok; } );
+        return out;
+    }
+
+    /**  The places of given numbers: every candidate that holds one of them.
+     *
+     * @param values  The numbers; the first has slot 0. (in)
+     *
+     * @return
+     *   The literals in source order, without class or score.
+     **/
+    std::vector<Literal> numbers( const std::vector<double> &values ) const
+    {
+        std::vector<Literal> out;
+        for ( size_t i : candidates() )
+        {
+            const auto at = std::find( values.begin(), values.end(), atof( m_tok[i].s.c_str() ) );
+            if ( at == values.end() )
+                continue;
+            Literal l;
+            l.tok = i;
+            l.value = *at;
+            l.where = m_func[static_cast<size_t>( m_tok[i].func )].name;
+            l.slot = static_cast<int>( at - values.begin() );
+            out.push_back( l );
+        }
+        return out;
+    }
+
+    /**  How many slots the literals have.
+     *
+     * @param lits  From pickLiterals(). (in)
+     *
+     * @return
+     *   The number of different numbers among them.
+     **/
+    static int slotsOf( const std::vector<Literal> &lits )
+    {
+        int n = 0;
+        for ( const Literal &l : lits )
+            n = std::max( n, l.slot + 1 );
+        return n;
     }
 
     /**  The source with the given literals turned into slots of `uniform float kmodC_[n]`.
@@ -289,8 +395,8 @@ public:
      * @param lits  The literals (from pickLiterals()), in source order. (in)
      *
      * @return
-     *   The rewritten source: the uniform declared after the version line, each literal c as (c*(1.0+kmodC_[i])).
-     *   The source unchanged when @p lits is empty.
+     *   The rewritten source: the uniform declared after the version line, each literal c of slot i as
+     *   (c*(1.0+kmodC_[i])).  The source unchanged when @p lits is empty.
      **/
     std::string rewrite( const std::vector<Literal> &lits ) const
     {
@@ -302,14 +408,14 @@ public:
         {
             const Tok &t = m_tok[lits[k].tok];
             out.append( m_src, at, t.pos - at );
-            out += "(" + t.s + "*(1.0+kmodC_[" + std::to_string( k ) + "]))";
+            out += "(" + t.s + "*(1.0+kmodC_[" + std::to_string( lits[k].slot ) + "]))";
             at = t.pos + t.s.size();
         }
         out.append( m_src, at, std::string::npos );
-        const std::string decl =
-            "uniform float kmodC_[" + std::to_string( lits.size() ) + "]; // the moving constants (ShaderModScan.h)\n";
-        const size_t v = out.find( "#version" );
-        const size_t eol = v == std::string::npos ? std::string::npos : out.find( '\n', v );
+        const std::string decl = "uniform float kmodC_[" + std::to_string( slotsOf( lits ) )
+                                 + "]; // the moving constants (ShaderModScan.h)\n";
+        const size_t      v = out.find( "#version" );
+        const size_t      eol = v == std::string::npos ? std::string::npos : out.find( '\n', v );
         if ( eol == std::string::npos )
             return decl + out;
         return out.insert( eol + 1, decl );
@@ -1553,6 +1659,27 @@ private:
         return false;
     }
 
+    /**  True if a clock is multiplied with something the literal reaches, whatever else it reaches (classify() stops at
+     * the first step or comparison).
+     *
+     * @param lit  The literal. (in)
+     *
+     * @return
+     *   True for a speed.
+     **/
+    bool clocked( size_t lit ) const
+    {
+        const Taint t = taintFromLiteral( lit );
+        for ( size_t i = 0; i < m_tok.size(); ++i )
+        {
+            if ( m_tok[i].stmt < 0 )
+                continue;
+            const bool is_call = m_tok[i].call >= 0 && i + 1 < m_tok.size() && m_tok[i + 1].s == "(";
+            if ( ( is_call ? callTainted( t, i ) : tokenTainted( t, i ) ) && inProductWith( i, m_time, t ) )
+                return true;
+        }
+        return false;
+    }
     /**  The class of a taint: the worst use of anything it reaches.
      *
      * @param t    The taint. (in)
