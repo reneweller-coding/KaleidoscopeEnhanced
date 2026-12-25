@@ -162,8 +162,9 @@ python Tools\make_content_list.py --pack
 ```
 
 The ships and stations are not downloads by nature: `python Tools/shipyard/build.py Models` computes all of them, and
-`python Tools/workshop/build.py Models` most of the other objects -- animals, instruments, stones, the things of the
-workshop and launch-pad scenes (both need numpy, scipy and Pillow).
+`python Tools/workshop/build.py Models` most of the other objects -- animals, instruments, stones, wind turbines, a
+particle detector, the things of the workshop and launch-pad scenes (both need numpy, scipy and Pillow; the detector
+and its cavern also Embree 4, which Blender 4 and 5 bring along).
 
 ### Depth maps for the photos
 

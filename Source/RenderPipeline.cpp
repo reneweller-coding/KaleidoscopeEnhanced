@@ -5345,6 +5345,10 @@ void RenderPipeline::initFBO( GLuint &fboEffect, GLuint &texIDEffectTexture, GLu
 
 void RenderPipeline::ensureMsaaTargets( int w, int h )
 {
+    // Every QPainter on this context (the window's overlays, the preset fade, an export's status line) leaves
+    // GL_MULTISAMPLE off, and nothing turned it on again: the 3D scenes then drew into the four samples as if they were
+    // one, and their edges came out in steps.
+    glEnable( GL_MULTISAMPLE );
     if ( m_msaaReady && m_msaaW == w && m_msaaH == h )
         return;
 

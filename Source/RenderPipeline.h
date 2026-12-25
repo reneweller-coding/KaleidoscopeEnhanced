@@ -1462,7 +1462,7 @@ private:
      * nothing, leaves m_msaaReady false) if glTexImage2DMultisample wasn't
      * loaded or GL_MAX_SAMPLES is 0; every 3D draw call site checks
      * m_msaaReady and falls back to drawing straight into the regular
-     * (unaliased) FBO exactly as before this existed.
+     * (unaliased) FBO exactly as before this existed.  Switches GL_MULTISAMPLE on each time: a QPainter leaves it off.
      **/
     void ensureMsaaTargets( int w, int h );
     /**  Resolves the shared multisample scratch FBO (colour + depth) into a destination FBO of the same size via
