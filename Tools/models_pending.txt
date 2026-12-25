@@ -7,6 +7,8 @@ DetectorSector.glb
 FlapPanel.glb
 FoldLink.glb
 GiantKelp.glb
+GroveCulms.glb
+GroveFloor.glb
 HexEyeTelescope.glb
 HotAirBalloon.glb
 HumpbackLight.glb

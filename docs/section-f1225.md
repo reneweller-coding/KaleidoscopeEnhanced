@@ -12,6 +12,7 @@ are this project's own designs, built like the rest of the workshop (`Tools/work
 | **MarbleSpiral** | MarbleRunTrack | RunTrack, RunColumn (`marbles.py`) | 3,696 + 4,512 | 192 pieces of track, 12 segments of the column | 0.5 + 1.4 MB |
 | **FoldingRings** | KaleidocycleFold | FoldLink (`folds.py`) | 5,616 | 240 links: up to 14 rings, or 4 times 3 nested ones | 0.9 MB |
 | **SilverShoal** | BaitBallVortex | SilverSchool, HumpbackLight (`shoal.py`) | 11,392 + 14,620 | 72 schools of 64 fish and 48 specks; the whale once | 0.4 + 2.5 MB |
+| **FireflyGrove** | BambooGroveWind | GroveCulms, GroveFloor (`grove.py`) | 23,950 + 5,028 | 72 pieces of the grove, 36 of them again as the reflection | 5.0 + 7.2 MB |
 
 **LanternWheels.**  Three wheels of 210 m stand in the sea before a coast at night; the camera passes over the water, along a rim, through the
 hubs, between the spokes or looks up from the pier.
@@ -80,3 +81,18 @@ of rings, rings in rings, or columns.
   normals of the fine one.  Any other model of the workshop can be thinned out the same way.
 * The fish have no texture; back, flank, belly, eye and the small lights along the side are functions of the place on the body.
 * In the tunnel the fish wrap 52 m ahead; the shader hides them from 49 m on, so none is seen to appear.
+
+**FireflyGrove.**  A still stream through a grove of giant bamboo at night: a light in the mist at its end, the grove mirrored in the water, 2,880
+fireflies.
+
+* The water is no surface.  Four of the eight columns of the floor are drawn once more upside down; the fragment shader throws away what of the
+  floor lies under the water and what of the image would stand above it.  Everything below the horizon that is seen in a gap of the floor is
+  therefore the reflection, which then gets its ripples and the haze over the water.
+* The floor is flat in the file; `land()` bends it into banks, and everything with a foot (culms, ferns, stones, fireflies) stands on the same
+  function.  All of it is laid out beside the stream's middle, so the camera needs no way of its own round the culms.
+* The fireflies start each for itself; `accord()` draws their phases together within about twenty seconds and lets them fall apart again.  In step
+  their light is a wave that runs up the stream with every other beat, never a flash of the whole picture, and the same `pulse()` lights the mist
+  and what stands near the ground.
+* The photo is thrown on the culms along the stream, so the pieces on culms at different distances join to one picture.  `showP` says how strong.
+* The leaves of one colour share one speck of the texture (`sheets()` in `grove.py`): the file's 1,963 leaves cost no room in it, and a leaf's code in the
+  own light's place stays exact at every distance.

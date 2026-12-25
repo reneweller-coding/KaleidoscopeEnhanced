@@ -14919,6 +14919,46 @@
     <float name="tintP" minValue="0.3" maxValue="0.8"></float>
   </TextureShader>
 
+  <TextureShader file="..\Scene3D\FireflyGrove.frag" type="scene3d" geom="mesh" model="..\Models\GroveCulms.glb" model2="..\Models\GroveFloor.glb" instances="108" mood="calm,dreamy,dark" probability="0.4" complexity="7">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0" maxValue="6.28"></float>
+    <float name="tintP" minValue="-0.25" maxValue="0.25"></float>
+    <float name="showP" minValue="0.35" maxValue="0.6"></float>
+  </TextureShader>
+
+  <TextureShader file="..\Scene3D\FireflyGrove.frag" type="scene3d" geom="mesh" model="..\Models\GroveCulms.glb" model2="..\Models\GroveFloor.glb" instances="108" mood="dreamy,dark,psychedelic" probability="0.4" complexity="7">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0" maxValue="6.28"></float>
+    <float name="tintP" minValue="-0.9" maxValue="-0.4"></float>
+    <float name="showP" minValue="0.7" maxValue="1"></float>
+  </TextureShader>
+
+  <TextureShader file="..\Scene3D\FireflyGrove.frag" type="scene3d" geom="mesh" model="..\Models\GroveCulms.glb" model2="..\Models\GroveFloor.glb" instances="108" mood="calm,dreamy" probability="0.4" complexity="7">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0" maxValue="6.28"></float>
+    <float name="tintP" minValue="-0.3" maxValue="0.3"></float>
+    <float name="showP" minValue="0.4" maxValue="0.8"></float>
+  </TextureShader>
+
+  <TextureShader file="..\Scene3D\FireflyGrove.frag" type="scene3d" geom="mesh" model="..\Models\GroveCulms.glb" model2="..\Models\GroveFloor.glb" instances="108" mood="dark,dreamy,psychedelic" probability="0.4" complexity="7">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0" maxValue="6.28"></float>
+    <float name="tintP" minValue="0.4" maxValue="1"></float>
+    <float name="showP" minValue="0.7" maxValue="1"></float>
+  </TextureShader>
+
+  <TextureShader file="..\Scene3D\FireflyGrove.frag" type="scene3d" geom="mesh" model="..\Models\GroveCulms.glb" model2="..\Models\GroveFloor.glb" instances="108" mood="calm,dreamy,ambient" probability="0.4" complexity="7">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0" maxValue="6.28"></float>
+    <float name="tintP" minValue="-0.3" maxValue="0.3"></float>
+    <float name="showP" minValue="0.4" maxValue="0.8"></float>
+  </TextureShader>
+
   <TextureShader file="..\\Scene2D\\NeonSignAlley.frag" type="normal" mood="dark,aggressive,psychedelic" probability="0.45" complexity="8" gpuMs="0.56">
     <rig preset="flat"/>
     <float name="densityP" minValue="0" maxValue="1"></float>
