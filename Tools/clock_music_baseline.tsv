@@ -47,6 +47,13 @@ Scene2D/HolmboeCuspWaves.frag	licVel	float ph = 3.0 * q.x - up * 0.8 * t
 Scene2D/HyperbolicPoincareTunnel.frag	main	vec2 p = ( uv - tunnel_center / ( z * 0.5 + 1.0 ) )
 Scene2D/JupiterJunoSwirls.frag	main	d = vec2( ca * d.x - sa * d.y, sa * d.x + ca * d.y )
 Scene2D/JupiterJunoSwirls.frag	main	q = oc + vec2( ca * od.x - sa * od.y, sa * od.x + ca * od.y )
+Scene2D/KaleidoMoebiusBand.frag	main	r = mirrorTriangle( vec4( x.z / along, side / size, t / ( size * sqrt( to ) ), 0.0 ), 1, 1.0 )
+Scene2D/KaleidoMoebiusBand.frag	mirrorChamber	vec4( 0.5 + ( 0.495 - k ) * sin( w ) + s * ( rot2( a ) * ( r.xy - c.xy ) ), r.z * s, r.w )
+Scene2D/KaleidoPlanetFlight.frag	drawWorld	float sun = dot( n, gSun ), low = sun + dot( tilt, side ) - ( w.kind == KGas ? 0.25 : 0.9 ) * clamp( rise, -0.3, 0.3 ) * smoothstep( -0.1, 0.2, sun )
+Scene2D/KaleidoPlanetFlight.frag	drawWorld	float swell = 0.65 + 0.8 * clamp( audioSwell, 0.0, 1.0 ), air = w.air * mix( 0.5, 1.4, airP ) * swell
+Scene2D/KaleidoPlanetFlight.frag	drawWorld	vec3 day = c * ( 1.25 * lit * vec3( 1.0, 0.965, 0.91 ) + 0.035 ) * ( 1.0 + 0.55 * clamp( audioKick, 0.0, 1.0 ) * there )
+Scene2D/KaleidoPlanetFlight.frag	mirrorShine	max( mix( vec3( l ), c, 1.18 ), 0.0 ) * g / ( 1.0 + 0.5 * max( g * l - 0.8, 0.0 ) )
+Scene2D/KaleidoPlanetFlight.frag	skin	mirrorShade( mirrorShine( c, mean ), mean, mirrorLoss( n, 0.25 ) ) * mirrorOrder( n, 0.45 * bandP )
 Scene2D/KaleidoVortexSheet.frag	kfold	length( d ) * vec2( cos( a ), sin( a ) )
 Scene2D/KerrNewmanSingularity.frag	main	float band = fract( atan( hit_p.z, hit_p.x ) / 6.2831853 + audioAdvance * 0.03 * v_orb + dr * 0.08 )
 Scene2D/KleinianLightNecklace.frag	main	float g = exp( -pow( d / ( px * sharp * ( 1.5 + 2.0 * swell ) ), 1.4 ) )
@@ -102,7 +109,16 @@ Scene3D/AuroraCrossing.frag	aurora	float y = ( h - 10.0 ) / tall
 Scene3D/AuroraCrossing.frag	aurora	sum *= 0.66 * ( 0.66 + 0.46 * audioSwell + 0.34 * audioKick )
 Scene3D/AuroraCrossing.frag	aurora	sum += tone * dens * ( shape * bright + hem * ( 0.30 + 0.35 * audioKick ) * ray ) * min( go, 2.0 * thick / flat_ ) * exp( -t / 300.0 )
 Scene3D/DarkMass.frag	wakes	sum += mix( tone, late, smoothstep( 0.0, 0.7, m ) ) * light * seen * brake * ( 0.45 + 0.80 * e + 0.50 * audioKick )
+Scene3D/FogHarp.frag	lamps	sum += RED * glow * step( 1.0, s.y ) * smoothstep( -3.0, 0.5, far - s.y ) * exp( -0.7 * s.y / a.reach ) * ( exp( -s.x * s.x / ( r * r ) ) * min( 1.0, 0.8 / r + 0.10 ) * 5.0 + 0.26 * exp( -s.x / 11.0 )
 Scene3D/GlacierTessellation.tese	glacierHeight	float h = ( base_cliff + wave1 + wave2 ) * ( 1.0 + audioSpectrumSlow[band] * 0.8 ) * wh
+Scene3D/LanternWheels.frag	glim	WARM * 0.030 + sum * ( 1.00 + 0.55 * audioSwell )
+Scene3D/LanternWheels.frag	glim	sum += w * v.x * mix( c * c * 1.3, vec3( 1.0, 0.72, 0.42 ), 0.16 )
+Scene3D/LanternWheels.vert	glim	WARM * 0.030 + sum * ( 1.00 + 0.55 * audioSwell )
+Scene3D/LanternWheels.vert	glim	sum += w * v.x * mix( c * c * 1.3, vec3( 1.0, 0.72, 0.42 ), 0.16 )
 Scene3D/LongShadow.frag	nearest	m = clamp( ( ud * ad - au ) / max( uu - ud * ud, 1e-3 ), 0.0, 1.0 )
 Scene3D/StellarNurseryCollapse.vert	main	float omega = sqrt( 2.0 / ( r * r * r + 0.2 ) ) * ( time * 0.4 + audioAdvance * 0.2 )
 Scene3D/Tornado.vert	main	float ang = r3 * 6.2831853 + ( time * 0.55 + audioAdvance * 1.15 ) * om
+Scene3D/WindHarvest.frag	lamps	sum += ( RED * ( core * 5.0 * smoothstep( -5.0, 0.0, far - t ) + halo * 6.0 * smoothstep( -12.0, 8.0, far - t ) ) + vec3( 0.9, 0.5, 0.35 ) * core * core * 1.5 * smoothstep( -5.0, 0.0, far - t ) ) * gl
+Scene3D/WindHarvest.frag	lamps	sum += RED * ( exp( -v2 / ( rw * rw ) ) * min( 1.0, 0.6 / rw + 0.06 ) * 2.6 + 0.10 * exp( -sqrt( v2 ) / 5.0 ) ) * smoothstep( -2.0, 1.0, far - tw ) * step( 1.0, tw ) * exp( -0.7 * tw / a.reach ) * ( 0
+Scene3D/WindHarvest.frag	lamps	sum += RED * exp( -y * y / ( r * r ) ) * min( 1.0, 0.5 / r + 0.05 ) * 1.3 * smoothstep( -4.5, 0.0, far - tc ) * step( 1.0, tc ) * exp( -0.7 * tc / a.reach ) * ( 0.14 + 0.40 * glow + 1.1 * loud )
+Scene3D/WindHarvest.frag	lamps	sum += vec3( 1.0, 0.62, 0.26 ) * ( exp( -g * g / ( r * r ) ) * min( 1.0, 0.8 / r + 0.08 ) * 2.4 * step( 1.0, tc ) + 0.030 * exp( -g / 7.0 ) * smoothstep( 1.0, 40.0, tc ) ) * smoothstep( -9.0, 0.0, far
