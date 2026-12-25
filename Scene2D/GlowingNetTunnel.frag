@@ -37,9 +37,10 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioBass;        ///< Bass band level, 0..1.
+uniform float audioBass;        ///< Bass band level (60-150 Hz), 0..1.
 uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
                                 ///< back).
 uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
@@ -347,8 +348,9 @@ vec3 net( float X, float Y, float M, float sway, float dX, float dY, float ks, f
     float       L = 6.2831853 * R0 / M;
     float       run = 0.4 * sceneTime;
     float       c1 = ( X + Y ) / L, c2 = ( X - Y ) / L;
-    c1 += sway * sin( 6.2831853 * c2 / 3.0 + run ); // the waves along the strands
-    c2 += sway * sin( 6.2831853 * c1 / 3.0 - run );
+    float       waves = floor( M / 3.0 + 0.5 ) / M;   // whole waves on the way round, about three knots each
+    c1 += sway * sin( 6.2831853 * c2 * waves + run ); // the waves along the strands
+    c2 += sway * sin( 6.2831853 * c1 * waves - run );
     float g = length( vec2( dX, dY ) ) / L;
     float e1 = 0.5 - abs( fract( c1 ) - 0.5 ), e2 = 0.5 - abs( fract( c2 ) - 0.5 );
     float strand = exp( -pow( e1 / ( 1.2 * g + 0.02 ), 2.0 ) ) + exp( -pow( e2 / ( 1.2 * g + 0.02 ), 2.0 ) );

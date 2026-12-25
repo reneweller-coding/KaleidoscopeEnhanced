@@ -31,7 +31,8 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
                                 ///< back).
@@ -118,7 +119,8 @@ vec3 prism( vec2 p, float n, float rot, float sz )
     float ac = ( k + 0.5 ) * wedge;
     vec2  q = rot2( -( ac + rot ) ) * p;
     vec2  uv = vec2( q.y / ( 0.5 * r * wedge + 1e-3 ) * 0.25, 0.5 - ( q.x - 0.28 ) / sz * 0.5 ) * 0.9;
-    vec2  sh = 0.03 * vec2( cos( k * 1.9 ), sin( k * 1.9 ) );
+    float mirror = mod( k, n ); // the mirror the angle's jump runs through is one
+    vec2  sh = 0.03 * vec2( cos( mirror * 1.9 ), sin( mirror * 1.9 ) );
     vec3  c = imgLod( uv * 0.9 + 0.5 + sh, 0.6 );
     float fk = fract( a / wedge );
     float edge = smoothstep( 0.0, 0.04, fk ) * ( 1.0 - smoothstep( 0.96, 1.0, fk ) );

@@ -22,7 +22,9 @@ void main()
     float band = floor(u);
     float fb = fract(u);
     float nr = 18.0 + 30.0 * clamp(sizeP, 0.0, 1.0);
-    float rib = 0.5 + 0.5 * cos(nr * th + 0.3 * sin(band));
+    // a whole number of ribs round the shell: between two numbers the one melts into the other
+    float n0 = floor(nr), bow = 0.3 * sin(band);
+    float rib = 0.5 + 0.5 * mix(cos(n0 * th + bow), cos((n0 + 1.0) * th + bow), smoothstep(0.0, 1.0, nr - n0));
     float line = smoothstep(0.0, 0.1, fb) * (1.0 - smoothstep(0.0, 0.35, 1.0 - fb) * 0.0);
     float edge = 1.0 - smoothstep(0.0, 0.12, fb);
     float cone = 1.0 - 0.55 * smoothstep(0.0, 0.65, r);

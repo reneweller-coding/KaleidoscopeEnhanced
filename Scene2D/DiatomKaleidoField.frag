@@ -36,7 +36,8 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioKick;        ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
@@ -208,7 +209,7 @@ void main()
                 float w = s == 0 ? 1.0 - gl : gl;
                 if ( w < 0.001 )
                     continue;
-                float k = floor( h ) + float( s );
+                float k = float( int( floor( h ) ) + s ); // (through an integer: the hashes multiply it)
                 float rays = 5.0 + floor( 8.0 * hash11( k * 3.7 + 0.2 ) );
                 float pen = step( 0.65 - 0.3 * hash11( k * 1.9 ), hh.y ) * 1.0;
                 g += w * diatom( q, rays, pen, fine );

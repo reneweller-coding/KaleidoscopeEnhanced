@@ -14,6 +14,10 @@ in none.  Every lab's walk of that time had it (labWalk: the variant a slot fade
 in 23 % of the handovers, the class in 2 % -- the look jumped in the frame its cross-fade ended), the chain labs' own
 walk, and the next track of a scene with railway switches.
 
+A loop over the steps in view is the same sum: "k = floor( clock ) + float( i );" and then hash( k * 3.7 + 0.2 ) -- the
+compiler unrolls the loop and folds i * 3.7 into the constant, and the ring that was number 2 has another hash as number 1
+(26.12.2026: confetti, crystals and diatoms that changed at once when the next one came).  float( int( floor( clock ) ) + i ).
+
 The cure is to hand the next step over through an integer -- float( int( k ) + 1 ) -- which the compiler cannot fold
 into float arithmetic.
 
@@ -50,6 +54,7 @@ KNOWN = {
     ("TwinHelixTunnel.frag", "glowColour"): "a direction moved by one, no step",
 }
 CORNER = r"\+\s*[iu]?vec[23]\(\s*(?=[^)]*1)[01](?:\.0?)?(?:\s*,\s*[01](?:\.0?)?)*\s*\)"   # + vec3( 1.0, 0.0, 0.0 ): a lattice cell's corner
+LOOP_STEP = re.compile(r"\b(\w+)\s*=\s*floor\([^;]*\)\s*[+-]\s*(?:f[a-z]|float\(\s*\w\s*\))\s*;")
 FUNC = re.compile(r"^(?:float|int|vec[234]|ivec[234]|void|bool|mat[234])\s+(\w+)\s*\(([^)]*)\)\s*\{", re.M)
 
 
@@ -108,6 +113,12 @@ def scan(path):
         return False
 
     out = []
+    # the steps of a loop: k = floor( ... ) + float( i ), and a hash that multiplies k
+    steps = "|".join({re.escape(m.group(1)) for m in LOOP_STEP.finditer(src)})
+    for ln, line in enumerate(src.split("\n") if steps else [], 1):
+        for m in re.finditer(r"\b\w*(?:hash|rnd|rand|dice)\w*\s*\(", line, re.I):
+            if re.search(r"\b(?:%s)\b\s*\*|\*\s*(?:%s)\b" % (steps, steps), ",".join(call_args(line, m.end()))):
+                out.append((ln, "loop", line.strip()))
     for ln, line in enumerate(src.split("\n"), 1):
         corner = re.search(CORNER, line)
         if "+ 1.0" not in line and "+1.0" not in line and not corner:

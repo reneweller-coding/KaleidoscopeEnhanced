@@ -38,7 +38,7 @@ vec2 kolam(vec2 g, float lid, float lw)
     if (hsel < 0.55) d = abs(length(f) - 0.5);                        // round the dot
     else d = abs(length(f - 0.5 * qd) - 0.5);                         // round the cell's corner
     float line = exp(-pow(d / lw, 2.0));
-    float order = length(cid + 0.5) + 0.25 * (atan(f.y, f.x) / 3.14159265 + 1.0);
+    float order = length(cid + 0.5) + 0.5 * atan(abs(f.y), f.x) / 3.14159265;
     return vec2(line, order);
 }
 

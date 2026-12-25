@@ -39,12 +39,13 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSpread;    ///< Spectral spread, 0..1.
+uniform float audioSpread;    ///< Spectral spread, 0..1 (0 a single tone .. 1 the whole range).
 uniform float audioMode;      ///< Mode of the music: 0 minor .. 1 major.
-uniform float audioHigh;      ///< High band level, 0..1.
-uniform float audioBass;      ///< Bass band level, 0..1.
+uniform float audioHigh;      ///< High band level (above 6 kHz), 0..1.
+uniform float audioBass;      ///< Bass band level (60-150 Hz), 0..1.
 
 uniform float countP; ///< Count knob: crystals per ring, 0..1.
 uniform float bandP;  ///< Band knob, 0..1.
@@ -219,7 +220,7 @@ void main()
     float cover = 0.0;
     for ( int k = 2; k >= 0; --k )
     {
-        float ry = floor( u / ring_sp ) - float( k );
+        float ry = float( int( floor( u / ring_sp ) ) - k ); // (through an integer: the hash multiplies it)
         float off = hash11( ry * 1.3 );
         float gx = a / 6.2831853 * n_a - off;
         vec2  gi = vec2( floor( gx ), ry );

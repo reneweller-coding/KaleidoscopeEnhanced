@@ -57,8 +57,9 @@ void main()
     // Over/under: alternate at each crossing (checkerboard of crossings).
     float cr = mod(floor(t1 + 0.5) + floor(t2 + 0.5), 2.0);   // (t jumps by 6 at the cut: parity unchanged)
     float lod = clamp(log2(max(fwidth(u) * 1024.0 * 0.4, 1.0)), 0.0, 8.0);
-    vec3 r1 = imgLod(vec2(t1 * 0.3, u * 0.2), lod);
-    vec3 r2 = imgLod(vec2(t2 * 0.3 + 0.5, u * 0.2 + 0.3), lod);
+    // six ribbons a turn make two photos, one there and one back: with 0.3 a ribbon was cut at the angle's jump
+    vec3 r1 = imgLod(vec2(t1 / 3.0, u * 0.2), lod);
+    vec3 r2 = imgLod(vec2(t2 / 3.0 + 0.5, u * 0.2 + 0.3), lod);
     float photo = 0.6 + 0.4 * clamp(photoP, 0.0, 1.0);
     vec3 tint1 = glowColour(r1, vec2(cos(a), sin(a)), hueP * 0.159);
     vec3 tint2 = glowColour(r2, vec2(sin(a), cos(a)) + 1.0, hueP * 0.159 + 0.3);

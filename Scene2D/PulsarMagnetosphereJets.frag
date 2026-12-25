@@ -148,7 +148,11 @@ void main()
 
     // Dipole magnetic field lines (r = R0 * sin^2(theta))
     float mag_theta = a - rot_angle;
-    float dipole_field = abs( r - 0.5 * pow( sin( mag_theta * fld ), 2.0 ) );
+    // a whole number of lobes round the star: between two numbers the one melts into the other (a half lobe was cut off
+    // where the angle jumps, and a knob times this ever growing angle spun them)
+    float lobes = 2.0 * fld, l0 = floor( lobes );
+    float lobe = mix( cos( l0 * mag_theta ), cos( ( l0 + 1.0 ) * mag_theta ), smoothstep( 0.0, 1.0, lobes - l0 ) );
+    float dipole_field = abs( r - 0.25 * ( 1.0 - lobe ) );
     float field_glow = ( 0.002 / ( dipole_field * dipole_field + 0.0003 ) ) * ( 0.8 + 0.4 * audioSwell );
     vec3  field_col = vec3( 0.8, 0.2, 1.0 ) * field_glow;
 

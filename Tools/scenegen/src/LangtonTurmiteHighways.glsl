@@ -68,7 +68,8 @@ vec4 stateStep()
     vec4 c = stAt(ip);
     float col = mod(c.r, m);
     // the ant on this cell advances its colour and leaves
-    float col2 = c.g > 0.5 ? mod(col + 1.0, m) : col;
+    // (a cell nobody visits keeps its colour when a new part brings another rule: all of them changed at once)
+    float col2 = c.g > 0.5 ? mod(col + 1.0, m) : c.r;
     float ant2 = 0.0;
     for (int j = 0; j < 4; ++j) {
         ivec2 q = ip + stepOf(j);
@@ -96,14 +97,13 @@ void main()
     vec2 cc = stView(p + 0.03 * vec2(sin(0.031 * sceneTime), cos(0.023 * sceneTime)), zoom);
     vec4 c = texelFetch(texState, stWrap(ivec2(floor(cc))), 0);
     vec4 s = stLin(cc);                                         // the soft trails and reveal
-    float m = float(ruleOf(ruleNow()).y);
-    float k = mod(c.r, m);
+    float k = c.r, share = k / (k + 1.0);                            // its place among the colours, the same under every rule
     vec2 uv = cc / stateRes.y * 0.7;
     vec3 photo = imgLod(uv + vec2(0.37, 0.61) * k, 0.5);       // every colour its own cut of the photo
-    vec3 tone = imgPalette(k / m + 0.03 * audioPhase);
+    vec3 tone = imgPalette(share + 0.03 * audioPhase);
     vec2 f = abs(fract(cc) - 0.5);
     float tile = 1.0 - 0.35 * smoothstep(0.38, 0.5, max(f.x, f.y));   // a faint grout between the cells
-    vec3 col = k > 0.5 ? mix(photo, tone, 0.35) * (0.45 + 0.5 * k / m) * tile : imgLod(uv, 2.0) * 0.18;
+    vec3 col = k > 0.5 ? mix(photo, tone, 0.35) * (0.45 + 0.5 * share) * tile : imgLod(uv, 2.0) * 0.18;
     col *= 0.6 + 0.4 * s.a;
     vec3 glow = mix(imgPalette(0.5 + 0.03 * audioPhase), vec3(1.0), 0.5);
     col += glow * s.b * s.b * (0.8 + 0.8 * clamp(audioKick, 0.0, 1.0));

@@ -36,7 +36,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioOnset;     ///< Onset envelope (any instrument), 0..1.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
@@ -235,7 +236,7 @@ void main()
     float dir = hc < 0.5 ? 1.0 : -1.0;
     float th = atan( q.y, q.x ) - dir * ( spin * ( 0.7 + 0.6 * hc ) + twist * log( r / 0.6 ) );
     float u = th / 6.2831853 * streaks;
-    float k = floor( u );
+    float k = mod( floor( u ), streaks ); // the streak the angle's jump runs through is one
     float fs = fract( u );
     float hk = fract( sin( k * 7.13 + hc * 91.7 ) * 43758.5453 );
     float width = 0.25 + 0.5 * hk;

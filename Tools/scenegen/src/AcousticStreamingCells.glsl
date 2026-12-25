@@ -73,7 +73,7 @@ void main()
     vec2 g = p / S;
     vec2 a = mod(g, r2) - 0.5 * r2, b = mod(g - 0.5 * r2, r2) - 0.5 * r2;
     vec2 q = dot(a, a) < dot(b, b) ? a : b;
-    vec2 cid = g - q;
+    vec2 cid = floor((g - q) * 2.0 + 0.5);                           // whole numbers: a hash of g - q saw its rounding
     float hc = fract(sin(dot(cid, vec2(12.9898, 78.233))) * 43758.5453);
     float R = 0.46;
     // the drop's trembling rim

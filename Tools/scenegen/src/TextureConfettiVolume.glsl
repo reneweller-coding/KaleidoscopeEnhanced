@@ -35,7 +35,7 @@ void main()
     for (int i = NS - 1; i >= 0; --i) {                         // far to near
         float fi = float(i);
         float z = (fi + 1.0 - z0) * dz;                         // depth of this slice
-        float sliceId = floor(travel / dz) + fi;
+        float sliceId = float(int(floor(travel / dz)) + i);         // (through an integer: the hashes below multiply it)
         float fade = smoothstep(float(NS) * dz, float(NS) * dz - 2.0, z) * smoothstep(0.2, 0.6, z);
         vec2 q = p * z * (3.0 - 1.5 * clamp(sizeP, 0.0, 1.0));   // perspective: the slice's plane
         float swirl = (0.2 + 0.5 * clamp(audioSpread, 0.0, 1.0));

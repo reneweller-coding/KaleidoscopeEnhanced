@@ -33,7 +33,7 @@ void main()
     float dir = hc < 0.5 ? 1.0 : -1.0;
     float th = atan(q.y, q.x) - dir * (spin * (0.7 + 0.6 * hc) + twist * log(r / 0.6));
     float u = th / 6.2831853 * streaks;
-    float k = floor(u);
+    float k = mod(floor(u), streaks);                                // the streak the angle's jump runs through is one
     float fs = fract(u);
     float hk = fract(sin(k * 7.13 + hc * 91.7) * 43758.5453);
     float width = 0.25 + 0.5 * hk;

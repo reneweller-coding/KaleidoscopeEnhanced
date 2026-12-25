@@ -39,11 +39,12 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSpread;    ///< Spectral spread, 0..1.
+uniform float audioSpread;    ///< Spectral spread, 0..1 (0 a single tone .. 1 the whole range).
 uniform float audioRoughness; ///< Roughness (dissonance) of the sound, 0..1.
-uniform float audioBass;      ///< Bass band level, 0..1.
+uniform float audioBass;      ///< Bass band level (60-150 Hz), 0..1.
 uniform float audioMode;      ///< Mode of the music: 0 minor .. 1 major.
 
 uniform float windP;  ///< Wind knob: base winding, 0..1.
@@ -238,8 +239,9 @@ void main()
     float sun = exp( -r * ( 7.0 - 3.0 * clamp( sunP, 0.0, 1.0 ) ) ) * ( 0.7 + 0.8 * bass );
     col += vec3( 1.0, 0.95, 0.8 ) * sun * 1.2;
     // Spray: dark flecks whirled round the edge.
-    vec2  fq = vec2( sw * 6.0, r * 20.0 - flow * 3.0 );
-    float fleck = step( 0.93 - 0.05 * clamp( smokeP, 0.0, 1.0 ), hash21( floor( fq ) ) )
+    vec2  fq = vec2( sw * 38.0 / 6.2831853, r * 20.0 - flow * 3.0 ); // 38 cells round, the last beside the first
+    float fleck = step( 0.93 - 0.05 * clamp( smokeP, 0.0, 1.0 ),
+                        hash21( vec2( mod( floor( fq.x ), 38.0 ), floor( fq.y ) ) ) )
                   * smoothstep( 0.4, 0.1, length( fract( fq ) - 0.5 ) );
     col = mix( col, vec3( 0.12, 0.1, 0.09 ), fleck * smoothstep( 0.3, 0.8, r ) * 0.6 );
     // Smoke veils darkening the outer band.

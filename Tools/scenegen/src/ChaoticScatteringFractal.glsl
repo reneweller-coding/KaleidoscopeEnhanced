@@ -22,7 +22,9 @@
  **/
 vec3 sky(vec3 d)
 {
-    vec2 uv = vec2(atan(d.z, d.x) / 3.14159265, asin(clamp(d.y, -1.0, 1.0)) / 1.5707963) * 0.9 + 0.5;
+    // two photos round the horizon, one there and one back: nine tenths of that left a cut behind the camera, and the
+    // spheres mirrored it into the picture
+    vec2 uv = vec2(atan(d.z, d.x) / 3.14159265, 0.9 * asin(clamp(d.y, -1.0, 1.0)) / 1.5707963) + 0.5;
     return imgLod(uv, 0.8);
 }
 

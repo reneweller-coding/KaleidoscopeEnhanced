@@ -53,8 +53,8 @@ void main()
     float sun = exp(-r * (7.0 - 3.0 * clamp(sunP, 0.0, 1.0))) * (0.7 + 0.8 * bass);
     col += vec3(1.0, 0.95, 0.8) * sun * 1.2;
     // Spray: dark flecks whirled round the edge.
-    vec2 fq = vec2(sw * 6.0, r * 20.0 - flow * 3.0);
-    float fleck = step(0.93 - 0.05 * clamp(smokeP, 0.0, 1.0), hash21(floor(fq))) * smoothstep(0.4, 0.1, length(fract(fq) - 0.5));
+    vec2 fq = vec2(sw * 38.0 / 6.2831853, r * 20.0 - flow * 3.0);    // 38 cells round, the last beside the first
+    float fleck = step(0.93 - 0.05 * clamp(smokeP, 0.0, 1.0), hash21(vec2(mod(floor(fq.x), 38.0), floor(fq.y)))) * smoothstep(0.4, 0.1, length(fract(fq) - 0.5));
     col = mix(col, vec3(0.12, 0.1, 0.09), fleck * smoothstep(0.3, 0.8, r) * 0.6);
     // Smoke veils darkening the outer band.
     col *= mix(1.0, 0.6 + 0.4 * scumble, clamp(smokeP, 0.0, 1.0) * smoothstep(0.4, 1.0, r));

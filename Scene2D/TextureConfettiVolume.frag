@@ -38,12 +38,13 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSpread;    ///< Spectral spread, 0..1.
+uniform float audioSpread;    ///< Spectral spread, 0..1 (0 a single tone .. 1 the whole range).
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioMode;      ///< Mode of the music: 0 minor .. 1 major.
-uniform float audioHigh;      ///< High band level, 0..1.
+uniform float audioHigh;      ///< High band level (above 6 kHz), 0..1.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 
 uniform float densityP; ///< Density knob, 0..1.
@@ -230,8 +231,8 @@ void main()
     for ( int i = NS - 1; i >= 0; --i )
     { // far to near
         float fi = float( i );
-        float z = ( fi + 1.0 - z0 ) * dz; // depth of this slice
-        float slice_id = floor( travel / dz ) + fi;
+        float z = ( fi + 1.0 - z0 ) * dz;                          // depth of this slice
+        float slice_id = float( int( floor( travel / dz ) ) + i ); // (through an integer: the hashes below multiply it)
         float fade = smoothstep( float( NS ) * dz, float( NS ) * dz - 2.0, z ) * smoothstep( 0.2, 0.6, z );
         vec2  q = p * z * ( 3.0 - 1.5 * clamp( sizeP, 0.0, 1.0 ) ); // perspective: the slice's plane
         float swirl = ( 0.2 + 0.5 * clamp( audioSpread, 0.0, 1.0 ) );

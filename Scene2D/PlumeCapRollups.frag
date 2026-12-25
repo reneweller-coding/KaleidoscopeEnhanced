@@ -34,7 +34,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 
@@ -124,10 +125,10 @@ vec2 licVel( vec2 p, float t, int ch )
         float yc = -1.1 + 2.2 * ph;
         float w = exp( -pow( ( q.x - x0 ) / 0.25, 2.0 ) ) * smoothstep( yc + 0.1, yc - 0.6, q.y )
                   * smoothstep( -1.2, -0.7, q.y );
-        v += vec2( 0.0, 1.0 ) * w;
+        float life = sin( 3.14159265 * ph ); // the stem comes and goes with its cap
+        v += vec2( 0.0, 1.0 ) * w * life * ( 2.0 - life );
         vec2 a = q - vec2( x0 + 0.22, yc ), b = q - vec2( x0 - 0.22, yc );
-        v += 0.35 * ( vec2( -a.y, a.x ) / ( dot( a, a ) + 0.04 ) - vec2( -b.y, b.x ) / ( dot( b, b ) + 0.04 ) )
-             * sin( 3.14159265 * ph );
+        v += 0.35 * ( vec2( -a.y, a.x ) / ( dot( a, a ) + 0.04 ) - vec2( -b.y, b.x ) / ( dot( b, b ) + 0.04 ) ) * life;
     }
     return v;
 }

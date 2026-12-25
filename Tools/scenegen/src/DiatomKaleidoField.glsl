@@ -66,7 +66,7 @@ void main()
         for (int s = 0; s < 2; ++s) {
             float w = s == 0 ? 1.0 - gl : gl;
             if (w < 0.001) continue;
-            float k = floor(h) + float(s);
+            float k = float(int(floor(h)) + s);                      // (through an integer: the hashes multiply it)
             float rays = 5.0 + floor(8.0 * hash11(k * 3.7 + 0.2));
             float pen = step(0.65 - 0.3 * hash11(k * 1.9), hh.y) * 1.0;
             g += w * diatom(q, rays, pen, fine);

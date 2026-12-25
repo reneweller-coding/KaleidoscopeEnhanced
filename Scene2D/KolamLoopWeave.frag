@@ -38,7 +38,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioPhrasePos; ///< Position within the current 8-bar phrase, 0..1.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
@@ -302,7 +303,7 @@ vec2 kolam( vec2 g, float lid, float lw )
     else
         d = abs( length( f - 0.5 * qd ) - 0.5 ); // round the cell's corner
     float line = exp( -pow( d / lw, 2.0 ) );
-    float order = length( cid + 0.5 ) + 0.25 * ( atan( f.y, f.x ) / 3.14159265 + 1.0 );
+    float order = length( cid + 0.5 ) + 0.5 * atan( abs( f.y ), f.x ) / 3.14159265;
     return vec2( line, order );
 }
 

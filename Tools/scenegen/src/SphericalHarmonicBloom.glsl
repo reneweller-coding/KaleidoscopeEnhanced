@@ -85,7 +85,7 @@ void main()
             mix(bloomSdf(qr + e.xyy, lA, mA, amp), bloomSdf(qr + e.xyy, lB, mB, amp), g) - mix(bloomSdf(qr - e.xyy, lA, mA, amp), bloomSdf(qr - e.xyy, lB, mB, amp), g),
             mix(bloomSdf(qr + e.yxy, lA, mA, amp), bloomSdf(qr + e.yxy, lB, mB, amp), g) - mix(bloomSdf(qr - e.yxy, lA, mA, amp), bloomSdf(qr - e.yxy, lB, mB, amp), g),
             mix(bloomSdf(qr + e.yyx, lA, mA, amp), bloomSdf(qr + e.yyx, lB, mB, amp), g) - mix(bloomSdf(qr - e.yyx, lA, mA, amp), bloomSdf(qr - e.yyx, lB, mB, amp), g)));
-        vec2 uv = vec2(atan(d.z, d.x) / 3.14159265, d.y) * 0.5 + 0.5;
+        vec2 uv = vec2(atan(d.z, d.x) / 3.14159265, 0.5 * d.y) + 0.5;      // the photo there and back: it closes behind
         vec3 photo = imgLod(uv, 0.5);
         vec3 tone = imgPalette(0.5 + 0.4 * hv + 0.03 * audioPhase);
         float light = 0.35 + 0.65 * max(dot(nrm, normalize(vec3(0.4, 0.6, 0.8))), 0.0);

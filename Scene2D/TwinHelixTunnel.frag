@@ -38,12 +38,13 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSpread;    ///< Spectral spread, 0..1.
+uniform float audioSpread;    ///< Spectral spread, 0..1 (0 a single tone .. 1 the whole range).
 uniform float audioMode;      ///< Mode of the music: 0 minor .. 1 major.
-uniform float audioBass;      ///< Bass band level, 0..1.
-uniform float audioHigh;      ///< High band level, 0..1.
+uniform float audioBass;      ///< Bass band level (60-150 Hz), 0..1.
+uniform float audioHigh;      ///< High band level (above 6 kHz), 0..1.
 
 uniform float pitchP; ///< Pitch knob, 0..1.
 uniform float widthP; ///< Width knob, 0..1.
@@ -226,8 +227,9 @@ void main()
     // Over/under: alternate at each crossing (checkerboard of crossings).
     float cr = mod( floor( t1 + 0.5 ) + floor( t2 + 0.5 ), 2.0 ); // (t jumps by 6 at the cut: parity unchanged)
     float lod = clamp( log2( max( fwidth( u ) * 1024.0 * 0.4, 1.0 ) ), 0.0, 8.0 );
-    vec3  r1 = imgLod( vec2( t1 * 0.3, u * 0.2 ), lod );
-    vec3  r2 = imgLod( vec2( t2 * 0.3 + 0.5, u * 0.2 + 0.3 ), lod );
+    // six ribbons a turn make two photos, one there and one back: with 0.3 a ribbon was cut at the angle's jump
+    vec3  r1 = imgLod( vec2( t1 / 3.0, u * 0.2 ), lod );
+    vec3  r2 = imgLod( vec2( t2 / 3.0 + 0.5, u * 0.2 + 0.3 ), lod );
     float photo = 0.6 + 0.4 * clamp( photoP, 0.0, 1.0 );
     vec3  tint1 = glowColour( r1, vec2( cos( a ), sin( a ) ), hueP * 0.159 );
     vec3  tint2 = glowColour( r2, vec2( sin( a ), cos( a ) ) + 1.0, hueP * 0.159 + 0.3 );

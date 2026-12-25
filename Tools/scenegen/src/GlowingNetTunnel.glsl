@@ -63,8 +63,9 @@ vec3 net(float X, float Y, float M, float sway, float dX, float dY, float ks, fl
     float L = 6.2831853 * R0 / M;
     float run = 0.4 * sceneTime;
     float c1 = (X + Y) / L, c2 = (X - Y) / L;
-    c1 += sway * sin(6.2831853 * c2 / 3.0 + run);                    // the waves along the strands
-    c2 += sway * sin(6.2831853 * c1 / 3.0 - run);
+    float waves = floor(M / 3.0 + 0.5) / M;                          // whole waves on the way round, about three knots each
+    c1 += sway * sin(6.2831853 * c2 * waves + run);                  // the waves along the strands
+    c2 += sway * sin(6.2831853 * c1 * waves - run);
     float g = length(vec2(dX, dY)) / L;
     float e1 = 0.5 - abs(fract(c1) - 0.5), e2 = 0.5 - abs(fract(c2) - 0.5);
     float strand = exp(-pow(e1 / (1.2 * g + 0.02), 2.0)) + exp(-pow(e2 / (1.2 * g + 0.02), 2.0));

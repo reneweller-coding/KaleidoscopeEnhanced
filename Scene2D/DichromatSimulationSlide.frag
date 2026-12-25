@@ -33,7 +33,8 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
                                 ///< back).
@@ -106,11 +107,12 @@ void main()
     float k = floor( s );
     float f = smoothstep( 0.7, 1.0, fract( s ) );
     float o = 0.05 * audioHarmAdvance;
-    float i0 = mod( k + floor( o ), 4.0 );
-    float i1 = mod( k + 1.0 + floor( o ), 4.0 );
-    vec3  a = i0 < 0.5 ? n : ( i0 < 1.5 ? pr : ( i0 < 2.5 ? de : tr ) );
-    vec3  b = i1 < 0.5 ? n : ( i1 < 1.5 ? pr : ( i1 < 2.5 ? de : tr ) );
+    // the slides move on by one with the harmony, each melting into the next (all of them changed at once)
+    vec3  kinds[4] = vec3[4]( n, pr, de, tr );
+    int   i0 = int( mod( k + floor( o ), 4.0 ) + 0.5 );
+    vec3  a = kinds[i0 & 3], b = kinds[( i0 + 1 ) & 3], c2 = kinds[( i0 + 2 ) & 3];
+    float on = smoothstep( 0.7, 1.0, fract( o ) );
     float gap = smoothstep( 0.0, 0.03, fract( s ) ) * ( 1.0 - smoothstep( 0.97, 1.0, fract( s ) ) );
-    vec3  col = mix( a, b, f );
+    vec3  col = mix( mix( a, b, f ), mix( b, c2, f ), on );
     finish( col * ( 0.8 + 0.2 * gap ) * 1.1 );
 }

@@ -27,7 +27,7 @@ void main()
     float ang = atan(gv.y, gv.x) + 3.14159265;
     float face = floor(ang / 2.0943951 + 0.5 * 0.0);
     face = clamp(face, 0.0, 2.0);
-    float fi = face + 3.0 * hash21(floor(centre * 2.0));
+    float fi = face + 3.0 * hash21(floor(centre * 2.0 + 0.5));
     float tilt = (0.15 + 0.5 * clamp(tiltP, 0.0, 1.0)) * sin(t + 2.0 * fi);
     vec2 d = rot2(2.0943951 * face + tilt) * gv * 0.6;
     vec2 uv = (centre / N) * 0.5 * 0.8 + 0.5 + d / N * 3.0;

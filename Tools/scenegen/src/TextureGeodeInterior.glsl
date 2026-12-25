@@ -39,7 +39,7 @@ void main()
     vec3 crystal = vec3(0.0);
     float cover = 0.0;
     for (int k = 2; k >= 0; --k) {
-        float ry = floor(u / ringSp) - float(k);
+        float ry = float(int(floor(u / ringSp)) - k);                // (through an integer: the hash multiplies it)
         float off = hash11(ry * 1.3);
         float gx = a / 6.2831853 * nA - off;
         vec2 gi = vec2(floor(gx), ry);

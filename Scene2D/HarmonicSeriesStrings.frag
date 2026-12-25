@@ -119,8 +119,8 @@ void main()
         float core = smoothstep( 0.004, 0.0015, dy ) * step( x0, p.x ) * step( p.x, x1 );
         vec3  sc = imgPalette( hue * 0.159 + fract( fn * 0.083 ) ) * 1.5 + 0.2;
         // Pluck: a pulse travelling from the bridge down the string on the
-        // clock, brightened by the kick.
-        float pulse = exp( -pow( ( u - fract( sceneAdvance * 0.5 + fn * 0.1 ) ) * 8.0, 2.0 ) )
+        // clock, from before the one bridge to beyond the other, brightened by the kick.
+        float pulse = exp( -pow( ( u + 0.35 - 1.7 * fract( sceneAdvance * 0.3 + fn * 0.1 ) ) * 8.0, 2.0 ) )
                       * ( 0.2 + 1.2 * audioKick );
         col += sc * envelope * ( 0.15 + 0.35 * e ) * ( 1.0 + pulse );
         col = mix( col, vec3( 0.9, 0.85, 0.7 ) * ( 0.6 + 0.6 * e ) + sc * pulse, core );

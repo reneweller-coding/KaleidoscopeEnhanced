@@ -42,9 +42,11 @@ void main()
             vec2 c = dir * along + nrm * lane;
             float r = C * age;
             float d = abs(length(p - c) - r);
-            float fade = (1.0 - fj / keep) * smoothstep(0.0, 1.0, fj + fract(clock / DT));
+            // by its age, not by its number: with every new front all the others stepped down in light
+            float old = age / DT;
+            float fade = max(1.0 - old / keep, 0.0) * smoothstep(0.0, 1.0, old);
             col += famLight(fh, 0.2 + 0.3 * fs, 0.3) * (exp(-pow(d / 0.006, 2.0)) + 0.12 * exp(-d / 0.02)) * fade
-                   * (1.0 + 1.5 * flare * step(fj, 2.0)) * glow * 1.3;
+                   * (1.0 + 1.5 * flare * (1.0 - smoothstep(2.0, 3.0, old))) * glow * 1.3;
         }
         // the source itself
         float along0 = mod(v * clock, track) - 0.5 * track;

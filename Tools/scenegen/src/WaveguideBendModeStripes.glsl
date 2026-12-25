@@ -28,7 +28,7 @@ void main()
         float fm = float(m);
         float amp = m == 1 ? 1.0 : (m == 2 ? mix_ : 0.6 * (1.0 - mix_) + 0.2);
         float prof = sin(3.1415927 * fm * ne);
-        float beta = 6.0 + 2.0 * fm * fm * 0.6;
+        float beta = floor(6.5 + 1.2 * fm * fm);                     // whole waves round the ring: 7, 11, 17
         float ph = beta * a - 6.2831853 * t * 0.3 * fm;
         re += amp * prof * cos(ph);
         im += amp * prof * sin(ph);
