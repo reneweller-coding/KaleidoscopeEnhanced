@@ -4,6 +4,8 @@ CavernBay.glb
 DetectorSector.glb
 FlapPanel.glb
 FoldLink.glb
+GroveCulms.glb
+GroveFloor.glb
 HumpbackLight.glb
 RunColumn.glb
 RunTrack.glb
