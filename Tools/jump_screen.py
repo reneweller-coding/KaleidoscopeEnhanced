@@ -214,10 +214,10 @@ def lab_runs(scenes, work):
     count of runs shows every class of every slot once.  Each run is the lab's own source copied into a folder of its
     own (work/f/<run>/<lab>.frag: a chain lab finds its pass shaders by the file's name), so the bench's FADE lines tell
     the runs apart.  A lab's variants are pinned as well (labPinV, another one each run).  A chain lab's classes are
-    frozen the way a liked roll is (lines 'const float chainAP = ...' in the copy, read by EffectShader::
-    parseChainSource; they also keep the lab before from carrying its chain over), the knobs held on the same values,
+    frozen the way a liked roll is (lines 'const float chainAP = ...' in the copy, read by ChainSource::
+    parseLine(); they also keep the lab before from carrying its chain over), the knobs held on the same values,
     and its walk is off (morphP 0).  The sub-variant inside a class is chosen where the engine's rule "one opening,
-    half as often" (EffectShader::resetChainWalk) keeps the class; a second opening in the same run still moves."""
+    half as often" (ChainLab::resetWalk()) keeps the class; a second opening in the same run still moves."""
     out = {}
     for nm in sorted(scenes):
         kind = lab_kind(nm)

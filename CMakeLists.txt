@@ -64,6 +64,10 @@ set(KALEIDO_SOURCES
 	Source/Platform.cpp
 	Source/FrameParts.cpp
 	Source/OutOfSight.cpp
+	Source/ChainMemory.cpp
+	Source/ChainVariants.cpp
+	Source/ChainActs.cpp
+	Source/ActLab.cpp
 	Source/ChainLab.cpp
 	Source/ChainTrial.cpp
 	Source/ChainPasses.cpp

@@ -386,7 +386,7 @@ springt nichts. Es sieht aus, als ob das eine Muster ins andere schmilzt.
 |---|---|---|
 | 0 – 0,15 | **fest**: Die gewürfelte Kette bleibt, nur Fluss, Drehung und Farben laufen. | – |
 | 0,15 – 0,5 | **eine Stufe wandert** (welche, folgt aus dem Wert: A, B, C oder D). | Der **Shader** selbst: Takt aus Zeit + `sceneAdvance` (steigt mit Spektralfluss und Harmoniewechseln), neue Klasse per Hash. Ohne Musik etwa alle 80 s ein Wechsel. |
-| 0,5 – 1 | **alles wandert**: A–D und der Look, im 2D-Labor auch die Reihenfolge, im 3D-Labor auch Raum, Kern und Körper. | Die **App** (`EffectShader::stepChainWalk`), nach der Musik. |
+| 0,5 – 1 | **alles wandert**: A–D und der Look, im 2D-Labor auch die Reihenfolge, im 3D-Labor auch Raum, Kern und Körper. | Die **App** (`ChainLab::stepWalk`), nach der Musik. |
 
 In **beiden Presets** ist `morphP` auf 0,5–1 eingeengt: Es wandert immer
 alles, und die App entscheidet nach der Musik. In den Genre-Presets (Club,
@@ -847,8 +847,9 @@ Messung in `docs/engine-internals.md` (16.10.2026).
 | Bibliothek aller Transformationen | `Tools/scenegen/gen.py` (`CHAIN_LIB`, `CHAIN3D_LIB`) |
 | Laborquellen | `Tools/scenegen/src/ChainLab2D.glsl`, `make_chainlab3d.py`, `make_chainlabtunnel.py`, `make_fxchain.py` |
 | benannte Ketten | `Tools/scenegen/make_chains.py`, `make_chains3d.py` |
-| Wandern, Öffnungs-Regel, Kamera | `Source/EffectShader.cpp` (`stepChainWalk`, `resetChainWalk`, `stepChainCam`) |
-| Durchgänge (ein Shader je Transformation), 3D-G-Buffer | `Tools/scenegen/make_chainpass.py` → `Engine/ChainPass/`; `EffectShader.cpp` (`runChainPasses`, `runChain3D`, `geomProgram`) |
+| Wandern, Öffnungs-Regel, Kamera | `Source/ChainLab.cpp` (`stepWalk`, `resetWalk`, `stepCam`) |
+| Welten und Akte, ungesehene Proben | `Source/ChainActs.cpp` (`rollWorld`, `stepActs`), `Source/ChainTrial.cpp` (`stepTrial`) |
+| Durchgänge (ein Shader je Transformation), 3D-G-Buffer | `Tools/scenegen/make_chainpass.py` → `Engine/ChainPass/`; `Source/ChainPasses.cpp` (`drawFlat`, `draw3D`, `geometry`) |
 | Programme im Helferprozess, Binär-Cache | `Source/ShaderForge.{h,cpp}`, `Source/ShaderForgeMain.{h,cpp}` |
 | Messlauf über alle Labore | `Tools/perf_labs.py` (`--wav` für Musik) |
 | Presets | `Tools/make_genre_configs.py` → die Labor-Varianten der Genre-Presets (`LAB_FLAVOURS`) |

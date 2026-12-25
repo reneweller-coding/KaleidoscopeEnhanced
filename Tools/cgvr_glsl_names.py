@@ -13,7 +13,7 @@ comments and strings blanked out), the declarations in them, the file's global c
 Left alone, as the contracts between the shaders and the rest of the system: every uniform, in/out variable,
 buffer and struct member; parameters (the guidelines give no rule); one- and two-letter upper-case locals such as
 N, L, P, R2 (the vectors of shading maths, which would clash with their lower-case scalar or 2D namesakes); global
-constants that mirror a knob uniform (`const float chainAP = 0.47;`, read by EffectShader::parseChainSource());
+constants that mirror a knob uniform (`const float chainAP = 0.47;`, read by ChainSource::parseLine());
 functions the app looks up by name (permCode).  A rename whose new name already occurs in the file is refused.
 
 The proof: every new name is new to its file, so mapping the new names back must give exactly the old token

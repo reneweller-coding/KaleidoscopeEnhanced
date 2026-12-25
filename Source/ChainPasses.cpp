@@ -6,11 +6,14 @@
 /*! @file
  *
  *  @brief
- *  The chain laboratories of EffectShader: the chain drawn as one small pass per transform, for the flat
- *  labs and for the three planes of the 3D labs.
+ *  Implementation of ChainPasses (see the header): the pass programs, the passes, the flat labs and the 3D labs.
  *
  *  @author René Weller
  */
+
+#include "glcore.h"
+
+#include "ChainPasses.h"
 
 #include <algorithm>
 #include <chrono>
@@ -19,141 +22,37 @@
 #include <cstdlib>
 #include <map>
 #include <set>
-#include <string>
 #include <vector>
 
-#include "ChainWalk.h"
-#include "EffectShader.h"
 #include "ShaderForge.h"
 #include "coreclock.h"
 #include "shader_setup.h"
 
-namespace
-{
-std::set<EffectShader *> s_chainHolders; ///< Labs holding chain textures (retireIdleChains)
-}
+float ChainPasses::M_ChainScale = 1.f;
+bool  ChainPasses::M_ChainSS = true;
 
-void EffectShader::freeChainTextures()
-{
-    s_chainHolders.erase( this );
-    freeTargets();
-    WorldTrial &t = m_trial;
-    swapTargets( t.targets );
-    freeTargets();
-    swapTargets( t.targets );
-    t.tiny.release();
-    t.job = WorldTrial::JobE::NONE; // its looks went with the buffer
-}
-
-void EffectShader::swapTargets( ChainTargets &t )
-{
-    std::swap( m_cpTex, t.cpTex );
-    std::swap( m_cpFbo, t.cpFbo );
-    std::swap( m_piTex, t.piTex );
-    std::swap( m_piFbo, t.piFbo );
-    std::swap( m_pvTex, t.pvTex );
-    std::swap( m_pvFbo, t.pvFbo );
-    std::swap( m_tbTex, t.tbTex );
-    std::swap( m_tbFbo, t.tbFbo );
-    std::swap( m_cpW, t.cpW );
-    std::swap( m_cpH, t.cpH );
-    std::swap( m_pvW, t.pvW );
-    std::swap( m_pvH, t.pvH );
-    std::swap( m_cpLast, t.last );
-    std::swap( m_cpAct, t.act );
-    std::swap( m_cpLastAt, t.lastAt );
-    std::swap( m_gbTex, t.gbTex );
-    std::swap( m_gbFbo, t.gbFbo );
-    std::swap( m_stTex, t.stTex );
-    std::swap( m_stFbo, t.stFbo );
-    std::swap( m_cpLast3, t.last3 );
-    std::swap( m_geomHide, t.hide );
-    std::swap( m_geomHideT, t.hideT );
-}
-
-void EffectShader::freeTargets()
-{
-    const int n = m_chain3D ? 8 : 5;
-    if ( m_cpTex[0] )
-    {
-        glDeleteTextures( n, m_cpTex );
-        glDeleteFramebuffers( n, m_cpFbo );
-    }
-    if ( m_gbTex[0] )
-    {
-        glDeleteTextures( 2, m_gbTex );
-        glDeleteFramebuffers( 1, &m_gbFbo );
-    }
-    if ( m_stTex )
-    {
-        glDeleteTextures( 1, &m_stTex );
-        glDeleteFramebuffers( 1, &m_stFbo );
-    }
-    for ( int i = 0; i < 3; ++i )
-    {
-        if ( m_piTex[i] )
-        {
-            glDeleteTextures( 1, &m_piTex[i] );
-            glDeleteFramebuffers( 1, &m_piFbo[i] );
-        }
-        m_piTex[i] = m_piFbo[i] = 0;
-        m_cpLast3[i] = -1;
-    }
-    for ( int i = 0; i < 2; ++i )
-    {
-        if ( m_pvTex[i] )
-        {
-            glDeleteTextures( 1, &m_pvTex[i] );
-            glDeleteFramebuffers( 1, &m_pvFbo[i] );
-        }
-        m_pvTex[i] = m_pvFbo[i] = 0;
-        m_cpLast[i] = -1;
-    }
-    m_pvW = m_pvH = 0;
-    for ( int i = 0; i < 8; ++i )
-    {
-        m_cpTex[i] = 0;
-        m_cpFbo[i] = 0;
-    }
-    if ( m_tbTex )
-    {
-        glDeleteTextures( 1, &m_tbTex );
-        glDeleteFramebuffers( 1, &m_tbFbo );
-    }
-    m_tbTex = m_tbFbo = 0;
-    m_gbTex[0] = m_gbTex[1] = 0;
-    m_gbFbo = 0;
-    m_stTex = 0;
-    m_stFbo = 0;
-    m_cpW = m_cpH = 0;
-}
-
-void EffectShader::retireIdleChains()
-{
-    // A lab keeps its coordinate textures between frames (75-525 MB at
-    // 2880x1620); a preset with four labs held them all for its whole life.
-    // The textures of a lab not run for 25 s go (as ComputeFX::retireIdle).
-    m_chainUsed = EngineClock::now();
-    s_chainHolders.insert( this );
-    retireIdleChainTextures();
-}
-
-void EffectShader::retireIdleChainTextures()
-{
-    const auto now = EngineClock::now();
-    for ( auto it = s_chainHolders.begin(); it != s_chainHolders.end(); )
-    {
-        EffectShader *e = *it++;
-        if ( now - e->m_chainUsed > std::chrono::seconds( 25 ) )
-            e->freeChainTextures(); // erases e: the iterator has moved on
-    }
-}
-
-// ---- Chain runner ----------------------------------------------------------
+/**  The empty vertex array the triangle that covers the picture is drawn with (RenderPipeline.cpp, the editor's
+ * PreviewWidget.cpp).
+ *
+ * @return
+ *   The vertex array.
+ **/
 extern GLuint fullscreenVAO();
+
+// ---- The pass programs ------------------------------------------------------------
 namespace
 {
-/** One pass shader of the chain runner: its program and the locations of its uniforms. */
+const char        Stage[4] = { 'A', 'B', 'C', 'D' };                     ///< Letters of the stages (passFile()).
+const std::string IdPass = "..\\Engine\\ChainPass\\Id.frag";             ///< The coordinate as it is, mirrored.
+const std::string MixPass = "..\\Engine\\ChainPass\\Mix.frag";           ///< Two coordinates, one fading over.
+const std::string FallbackPass = "..\\Engine\\ChainPass\\Fallback.frag"; ///< The calm lattice, as strong as asked.
+const std::string TubePass = "..\\Engine\\ChainPass\\Tube.frag";                   ///< The wall of a tunnel.
+const std::string RestPass = "..\\Engine\\ChainPass\\Rest.frag";                   ///< On the way to the whole photo.
+const std::string Start3DPass = "..\\Engine\\ChainPass\\Start3D.frag";             ///< Where a plane's chain starts.
+const GLenum      InUnit = GL_TEXTURE0 + 41;                                       ///< Unit of a pass's input.
+const GLenum      BothTargets[2] = { GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1 }; ///< For passes that write two.
+
+/** One pass shader: its program and the locations of its uniforms. */
 struct PassProg
 {
     GLuint prog = 0; ///< The linked program.
@@ -166,6 +65,10 @@ struct PassProg
           parts0 = -1, parts1 = -1, partsW = -1;
     /** @} */
 };
+std::map<std::string, PassProg> s_passProgs;            ///< pass shader file -> program and locations
+std::vector<std::string>        s_passWarm;             ///< pass files still to build in the background
+bool                            s_passWarmInit = false; ///< Whether s_passWarm was filled (once per session)
+
 /**  Whether a pass writes the chain's start as it is, unmirrored.  Every pass mirrors the coordinate it takes over into
  * the photo, except the first: that one reads the start itself, which reaches beyond the photo.  Without this, the
  * first stage read a mirrored start as soon as something faded in before it, and the picture jumped in the fade's first
@@ -181,13 +84,8 @@ struct PassProg
  **/
 bool startsRaw( const std::string &file, int in, int inB, const bool *raw )
 {
-    static const std::string Id = "\\Id.frag";
-    const bool id = file.size() > Id.size() && file.compare( file.size() - Id.size(), Id.size(), Id ) == 0;
-    return inB >= 0 || ( id && ( in < 0 || raw[in] ) );
+    return inB >= 0 || ( file == IdPass && ( in < 0 || raw[in] ) );
 }
-std::map<std::string, PassProg> s_passProgs;            ///< pass shader file -> program and locations
-std::vector<std::string>        s_passWarm;             ///< pass files still to build in the background
-bool                            s_passWarmInit = false; ///< Whether s_passWarm was filled (once per session)
 
 /**  The file of one pass shader.
  *
@@ -253,19 +151,20 @@ const PassProg &passProg( const std::string &file )
     p.partsW = glGetUniformLocation( p.prog, "partsW" );
     return s_passProgs[file] = p;
 }
-/**  Hands a pass the parts of the two photos (EffectShader::M_PhotoPartsTex), if it cuts along them.
+
+/**  Hands a pass the parts of the two photos along their outlines, if it cuts along them.
  *
  * @param p      The pass; its program is bound. (in)
- * @param share  The share of the photo in tex0, 0..1. (in)
+ * @param scene  The scene: the parts, and how the photos are mixed. (in)
  *
  * @sideeffects
  *   Binds texture units 50 and 51.
  **/
-void bindParts( const PassProg &p, float share )
+void bindParts( const PassProg &p, const LabScene &scene )
 {
     if ( p.partsW < 0 )
         return;
-    const GLuint a = EffectShader::M_PhotoPartsTex[0], b = EffectShader::M_PhotoPartsTex[1];
+    const GLuint a = scene.parts[0], b = scene.parts[1];
     glActiveTexture( GL_TEXTURE0 + 50 );
     glBindTexture( GL_TEXTURE_2D, a ? a : glcoreDummyTex2D() );
     glActiveTexture( GL_TEXTURE0 + 51 );
@@ -274,56 +173,43 @@ void bindParts( const PassProg &p, float share )
         glUniform1i( p.parts0, 50 );
     if ( p.parts1 >= 0 )
         glUniform1i( p.parts1, 51 );
-    glUniform3f( p.partsW, a ? 1.f : 0.f, b ? 1.f : 0.f, std::clamp( share, 0.f, 1.f ) );
+    glUniform3f( p.partsW, a ? 1.f : 0.f, b ? 1.f : 0.f, std::clamp( scene.mix, 0.f, 1.f ) );
 }
-/**  The middle of a tunnel among the flat worlds (axisAt() in Tools/scenegen/flight_lib.glsl).
+
+/**  Pass shaders built in the background a few at a time, once per session (every lab, each frame).
  *
- * @param z     The place along the way. (in)
- * @param s     The seed of the way. (in)
- * @param x     Its sideways place. (out)
- * @param y     Its height. (out)
- **/
-void tubeAxis( float z, float s, float &x, float &y )
-{
-    x = 0.8f * sinf( z * 0.11f + 1.7f * s ) + 0.22f * sinf( z * 0.27f + 2.9f * s );
-    y = 0.62f * sinf( z * 0.087f + 0.6f + 2.3f * s ) + 0.18f * cosf( z * 0.21f + s );
-}
-/**  Pass shaders built in the background a few at a time, once per session (every chain runner lab, each frame).
- *
- * @param ord     The lab's stage orders ("// @chainord"); their branches are the passes to build. (in,out)
- * @param with3D  Whether the 3D passes are wanted as well. (in)
+ * @param source  The lab's tables; their branches are the passes to build. (in)
  *
  * @sideeffects
- *   Changes s_passWarmInit.
+ *   Changes s_passWarm and s_passWarmInit.
  **/
-void warmPasses( std::map<std::string, std::vector<int>> &ord, bool with3D )
+void warmPasses( const ChainSource &source )
 {
-    static const char Stage[4] = { 'A', 'B', 'C', 'D' };
     if ( !s_passWarmInit )
     {
         s_passWarmInit = true;
         for ( int s = 0; s < 4; ++s )
-            for ( int b : ord[kWalkKnob[s]] )
+            for ( int b : source.branches( s ) )
                 s_passWarm.push_back( passFile( Stage[s], b ) );
-        s_passWarm.push_back( "..\\Engine\\ChainPass\\Id.frag" );
-        s_passWarm.push_back( "..\\Engine\\ChainPass\\Mix.frag" );
-        s_passWarm.push_back( "..\\Engine\\ChainPass\\Fallback.frag" );
+        s_passWarm.push_back( IdPass );
+        s_passWarm.push_back( MixPass );
+        s_passWarm.push_back( FallbackPass );
     }
     static bool pieces_done = false;
-    if ( !pieces_done && ord.count( kWalkKnob[PieceStage] ) )
+    if ( !pieces_done && !source.branches( PieceStage ).empty() )
     {
         pieces_done = true;
-        for ( int b : ord[kWalkKnob[PieceStage]] )
+        for ( int b : source.branches( PieceStage ) )
             if ( b > 0 )
                 s_passWarm.push_back( passFile( 'P', b ) );
-        s_passWarm.push_back( "..\\Engine\\ChainPass\\Tube.frag" );
-        s_passWarm.push_back( "..\\Engine\\ChainPass\\Rest.frag" );
+        s_passWarm.push_back( TubePass );
+        s_passWarm.push_back( RestPass );
     }
     static bool with_3d_done = false;
-    if ( with3D && !with_3d_done )
+    if ( source.is3D() && !with_3d_done )
     {
         with_3d_done = true;
-        s_passWarm.push_back( "..\\Engine\\ChainPass\\Start3D.frag" ); // popped from the back: first
+        s_passWarm.push_back( Start3DPass ); // popped from the back: first
     }
     // A trickle, not a flood: collecting a finished build still blocks 5-15 ms
     // on NVIDIA (shaderPrebuildPoll), and 120 at once held the lab's first
@@ -340,6 +226,7 @@ void warmPasses( std::map<std::string, std::vector<int>> &ord, bool with3D )
             s_passWarm.clear(); // no background compile: build on use
     }
 }
+
 /**  Hermite smoothstep from 0 to 1.
  *
  * @param x  The input; clamped to [0, 1] first. (in)
@@ -352,518 +239,78 @@ float smooth01( float x )
     x = x < 0.f ? 0.f : ( x > 1.f ? 1.f : x );
     return x * x * ( 3.f - 2.f * x );
 }
-} // namespace
 
-void EffectShader::runChainPasses( const AudioFeatures &f )
+/**  Where a knob value stands within its class.
+ *
+ * @param x  Knob value 0..1. (in)
+ * @param n  Number of classes of the stage. (in)
+ *
+ * @return
+ *   0..1, the pass's uniform subV: its sub-variant.
+ **/
+float within( float x, int n )
 {
-    static const char Stage[4] = { 'A', 'B', 'C', 'D' };
-    static const int  Weak[4] = { 0, 2, 1, 2 }; // positions up to which a class barely changes the photo (gIdW in the
-                                                // shader)
-    parseChainSource();
-    for ( int s = 0; s < 4; ++s )
-        if ( m_chainOrd.find( kWalkKnob[s] ) == m_chainOrd.end() )
-            return;
-    const bool fixed_order = m_permCodes.size() != 24; // a lab without an order knob: A -> B -> C -> D
-
-    warmPasses( m_chainOrd, false );
-    retireIdleChains();
-
-    // GL state this function changes, restored at the end.
-    GLint vp[4], draw_fb = 0, read_fb = 0, active_tex = 0, vao = 0;
-    glGetIntegerv( GL_VIEWPORT, vp );
-    glGetIntegerv( 0x8CA6 /* GL_DRAW_FRAMEBUFFER_BINDING */, &draw_fb );
-    glGetIntegerv( 0x8CAA /* GL_READ_FRAMEBUFFER_BINDING */, &read_fb );
-    glGetIntegerv( 0x84E0 /* GL_ACTIVE_TEXTURE */, &active_tex );
-    glActiveTexture( GL_TEXTURE0 + 41 ); // textures made here are bound on a pass's own unit, not over the photo's
-    glGetIntegerv( 0x85B5 /* GL_VERTEX_ARRAY_BINDING */, &vao );
-    const GLboolean blend = glIsEnabled( GL_BLEND ), depth = glIsEnabled( GL_DEPTH_TEST ),
-                    scissor = glIsEnabled( GL_SCISSOR_TEST );
-
-    // A coarser chain (chainScale < 1): the passes on a smaller grid, the last pass reads it bilinearly.
-    // A finer one (2) while a class that sparkles is on screen: the last pass averages four photo samples
-    // per pixel.  It switches with the walk's fades (on as one heads for such a class, off once none is shown).
-    static const bool SsEnv = !( getenv( "KALEIDO_CHAIN_SS" ) && atoi( getenv( "KALEIDO_CHAIN_SS" ) ) == 0 );
-    const bool        ss = m_chainBake <= 0 && M_ChainSS && SsEnv && M_ChainScale >= 0.999f && chainWantsSS();
-    const float       cs = m_chainBake > 0 ? 1.f
-                           : ss ? 2.f
-                                : ( M_ChainScale < 0.5f ? 0.5f : ( M_ChainScale > 1.f ? 1.f : M_ChainScale ) );
-    const int         W = m_chainBake > 0 ? m_chainBake : ( vp[2] > 0 ? static_cast<int>( ceilf( vp[2] * cs ) ) : 1 );
-    const int         H = m_chainBake > 0 ? m_chainBake : ( vp[3] > 0 ? static_cast<int>( ceilf( vp[3] * cs ) ) : 1 );
-    // The acts' last pass wants to know how fast a world's coordinate moves (acCalmLod()): last frame's is kept on a
-    // quarter of the picture's grid before the passes overwrite it.  When the coming world has taken over it is the
-    // shown one.
-    const bool two = m_walk.acts && m_walk.phase != 0;
-    if ( m_walk.acts && m_chainBake <= 0 )
-    {
-        const int w4 = std::max( vp[2] / 4, 1 ), h4 = std::max( vp[3] / 4, 1 );
-        if ( w4 != m_pvW || h4 != m_pvH )
-        {
-            for ( int i = 0; i < 2; ++i )
-            {
-                if ( !m_pvTex[i] )
-                {
-                    glGenTextures( 1, &m_pvTex[i] );
-                    glGenFramebuffers( 1, &m_pvFbo[i] );
-                }
-                glBindTexture( GL_TEXTURE_2D, m_pvTex[i] );
-                glTexImage2D( GL_TEXTURE_2D, 0, GL_RG32F, w4, h4, 0, GL_RG, GL_FLOAT, nullptr );
-                glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST );
-                glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST );
-                glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE );
-                glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE );
-                glBindFramebuffer( GL_FRAMEBUFFER, m_pvFbo[i] );
-                glFramebufferTexture2D( GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_pvTex[i], 0 );
-            }
-            m_pvW = w4;
-            m_pvH = h4;
-        }
-        // (An act may end and the next begin in the same frame: then there is no frame with one world between them.)
-        if ( ( !two || m_walk.actN != m_cpAct ) && m_cpLast[1] >= 0 )
-        {
-            m_cpLast[0] = m_cpLast[1];
-            m_cpLast[1] = -1;
-        }
-        m_cpAct = m_walk.actN;
-        for ( int i = 0; i < 2 && m_cpTex[0]; ++i )
-            if ( m_cpLast[i] >= 0 )
-            {
-                glBindFramebuffer( GL_READ_FRAMEBUFFER, m_cpFbo[m_cpLast[i]] );
-                glBindFramebuffer( GL_DRAW_FRAMEBUFFER, m_pvFbo[i] );
-                glBlitFramebuffer( 0, 0, m_cpW, m_cpH, 0, 0, w4, h4, GL_COLOR_BUFFER_BIT, GL_NEAREST );
-            }
-    }
-    const double clock_s = std::chrono::duration<double>( EngineClock::now().time_since_epoch() ).count();
-    const float  since = static_cast<float>( clock_s - m_cpLastAt );
-    const float  rate = m_walk.acts && since > 1e-4f && since < 0.25f ? 1.f / since : 0.f;
-    const float  prev_w[2] = { m_cpLast[0] >= 0 ? rate : 0.f, two && m_cpLast[1] >= 0 ? rate : 0.f };
-    m_cpLastAt = clock_s;
-    if ( W != m_cpW || H != m_cpH || !m_cpTex[0] )
-    {
-        if ( m_cpTex[0] )
-        {
-            glDeleteTextures( 5, m_cpTex );
-            glDeleteFramebuffers( 5, m_cpFbo );
-        }
-        if ( m_tbTex )
-        {
-            glDeleteTextures( 1, &m_tbTex );
-            glDeleteFramebuffers( 1, &m_tbFbo );
-            m_tbTex = m_tbFbo = 0;
-        }
-        for ( int i = 0; i < 3; ++i )
-            if ( m_piTex[i] )
-            {
-                glDeleteTextures( 1, &m_piTex[i] );
-                glDeleteFramebuffers( 1, &m_piFbo[i] );
-                m_piTex[i] = m_piFbo[i] = 0;
-            }
-        glGenTextures( 5, m_cpTex );
-        glGenFramebuffers( 5, m_cpFbo );
-        for ( int i = 0; i < 5; ++i )
-        {
-            glBindTexture( GL_TEXTURE_2D, m_cpTex[i] );
-            glTexImage2D( GL_TEXTURE_2D, 0, GL_RG32F, W, H, 0, GL_RG, GL_FLOAT, nullptr );
-            // baked: read bilinearly at any point of the mirrored square (passes use texelFetch)
-            const GLint filt = m_chainBake > 0 ? GL_LINEAR : GL_NEAREST;
-            const GLint wrap = m_chainBake > 0 ? 0x8370 /* GL_MIRRORED_REPEAT */ : GL_CLAMP_TO_EDGE;
-            glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filt );
-            glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filt );
-            glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap );
-            glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap );
-            glBindFramebuffer( GL_FRAMEBUFFER, m_cpFbo[i] );
-            glFramebufferTexture2D( GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_cpTex[i], 0 );
-        }
-        m_cpW = W;
-        m_cpH = H;
-    }
-    glDisable( GL_BLEND );
-    glDisable( GL_DEPTH_TEST );
-    glDisable( GL_SCISSOR_TEST );
-    glViewport( 0, 0, W, H );
-    glBindVertexArray( fullscreenVAO() );
-
-    float speed_p = 0.5f, tilt_p = 0.f;
-    for ( const Uniform *u : m_uniforms )
-    {
-        if ( u->getName() == "speedP" )
-            speed_p = u->snapshotValue();
-        if ( u->getName() == "tiltP" )
-            tilt_p = u->snapshotValue();
-    }
-
-    // Whether a world takes the photo apart (stage P), and whether it is a tunnel.
-    auto has_pieces = [&]( const ChainWorld &wd )
-    {
-        const auto o = m_chainOrd.find( kWalkKnob[PieceStage] );
-        return o != m_chainOrd.end() && !o->second.empty()
-               && classPos( wd.x0[PieceStage], static_cast<int>( o->second.size() ) ) > 0;
-    };
-    auto is_tunnel = [&]( const ChainWorld &wd )
-    { return m_walk.acts && m_chainBake <= 0 && wd.kind == TunnelKind; };
-    // The flight through a tunnel follows the scene's clock, a little faster with the music's flow.
-    const float       way = ( 0.22f + 0.4f * std::clamp( speed_p, 0.f, 1.f ) ) * m_lastSceneTime
-                            + 1.3f * ( f.audioAdvance - m_advanceAtReset );
-    const ChainWorld *tube = nullptr;    // the tunnel being drawn
-    GLuint            start_tex = 0;     // where the chain starts per pixel (0: on the screen)
-    GLuint            target = 0;        // the framebuffer of the next pass (0: the coordinate texture's own)
-    const float      *piece_w = nullptr; // the seeds of the world being drawn
-    bool              raw[8] = {};       // which coordinate textures hold an unmirrored start (startsRaw())
-    // One pass: `file` reads texture `in` (-1: start from the screen) [and `inB`], writes `out`.
-    auto pass = [&]( const std::string &file, int in, int inB, int out, float subV, float mixF )
-    {
-        const PassProg &p = passProg( file );
-        if ( !p.prog )
-            return;
-        glBindFramebuffer( GL_FRAMEBUFFER, target ? target : m_cpFbo[out] );
-        glUseProgram( p.prog );
-        if ( p.pieceW >= 0 && piece_w )
-            glUniform4f( p.pieceW, piece_w[0], piece_w[1], piece_w[2], piece_w[3] );
-        bindParts( p, m_lastInterp );
-        if ( p.flightW >= 0 && tube ) // Tube.frag's own three
-            glUniform4f( p.flightW, way, tube->tubeSeed, tube->farLight, has_pieces( *tube ) ? 1.f : 0.f );
-        if ( p.tubeW >= 0 && tube )
-            glUniform4f( p.tubeW, tube->tube[0], tube->tube[1], tube->tube[2], tube->tube[3] );
-        if ( p.hallW >= 0 && tube )
-            glUniform2f( p.hallW, tube->hall[0], tube->hall[1] );
-        glActiveTexture( GL_TEXTURE0 + 41 );
-        glBindTexture( GL_TEXTURE_2D, in >= 0 ? m_cpTex[in] : glcoreDummyTex2D() );
-        glActiveTexture( GL_TEXTURE0 + 42 );
-        glBindTexture( GL_TEXTURE_2D, inB >= 0 ? m_cpTex[inB] : glcoreDummyTex2D() );
-        // The pass programs are shared with the 3D labs (s_passProgs), and a program keeps its uniforms: the 3D lab
-        // starts its first pass from its own start texture (useStart 1, unit 47) and left that switch on.  A flat lab
-        // whose first stage then used the same pass read the 3D lab's stale start texture instead of the screen --
-        // an empty, flickering picture (ChainLabTunnel after ChainLab3D, the jump screening of the labs,
-        // 02.12.2026).  Every pass sets every switch it reads.
-        glActiveTexture( GL_TEXTURE0 + 47 );
-        glBindTexture( GL_TEXTURE_2D, start_tex ? start_tex : glcoreDummyTex2D() );
-        if ( p.texIn >= 0 )
-            glUniform1i( p.texIn, 41 );
-        if ( p.texB >= 0 )
-            glUniform1i( p.texB, 42 );
-        if ( p.texStart >= 0 )
-            glUniform1i( p.texStart, 47 );
-        if ( p.useStart >= 0 )
-            glUniform1i( p.useStart, start_tex ? 1 : 0 );
-        if ( p.firstPass >= 0 )
-            glUniform1i( p.firstPass, in < 0 ? 1 : 0 );
-        if ( p.rawIn >= 0 )
-            glUniform1i( p.rawIn, ( in >= 0 && raw[in] ? 1 : 0 ) | ( inB >= 0 && raw[inB] ? 2 : 0 ) );
-        raw[out] = startsRaw( file, in, inB, raw );
-        if ( p.subV >= 0 )
-            glUniform1f( p.subV, subV );
-        if ( p.mixF >= 0 )
-            glUniform1f( p.mixF, mixF );
-        if ( p.chainOff >= 0 )
-            glUniform2f( p.chainOff, m_chainBake > 0 ? 0.f : static_cast<float>( vp[0] ),
-                         m_chainBake > 0 ? 0.f : static_cast<float>( vp[1] ) );
-        if ( p.bakeSize >= 0 )
-            glUniform1f( p.bakeSize, static_cast<float>( m_chainBake ) );
-        if ( p.res >= 0 )
-            glUniform2f( p.res, static_cast<float>( m_width ), static_cast<float>( m_height ) );
-        if ( p.sceneTime >= 0 )
-            glUniform1f( p.sceneTime, m_lastSceneTime );
-        if ( p.adv >= 0 )
-            glUniform1f( p.adv, f.audioAdvance );
-        if ( p.phase >= 0 )
-            glUniform1f( p.phase, f.audioRotPhase );
-        if ( p.spread >= 0 )
-            glUniform1f( p.spread, f.spectralSpread );
-        if ( p.speed >= 0 )
-            glUniform1f( p.speed, speed_p );
-        if ( p.tilt >= 0 )
-            glUniform1f( p.tilt, tilt_p );
-        if ( p.swell >= 0 )
-            glUniform1f( p.swell, f.swell );
-        if ( p.scale >= 0 )
-            glUniform1f( p.scale, cs );
-        if ( p.tiltA >= 0 )
-            glUniform1f( p.tiltA, m_walk.tiltA );
-        if ( p.walkHost >= 0 )
-            glUniform1f( p.walkHost, m_walk.active ? 1.f : 0.f );
-        glDrawArrays( GL_TRIANGLES, 0, 3 );
-    };
-    unsigned busy = 0; // textures holding a result still needed
-    auto     free_tex = [&]( unsigned also )
-    { for( int i = 0; i < 5; ++i ) if( !( ( busy | also ) & ( 1u << i ) ) ) return i; return 0; };
-
-    // The chain of world wd in one order, from texture `start` (-1: the screen, else its pieces); returns the texture
-    // holding its coordinate.
-    auto run_order = [&]( const ChainWorld &wd, int start, int code ) -> int
-    {
-        int cur = start;
-        for ( int pos = 0; pos < 4; ++pos )
-        {
-            const int               s = ( code >> ( 2 * pos ) ) & 3;
-            const std::vector<int> &ord = m_chainOrd[kWalkKnob[s]];
-            const int               n = static_cast<int>( ord.size() );
-            const float             x0 = wd.x0[s], x1 = wd.x1[s];
-            const int               p0 = classPos( x0, n );
-            const float v0 = ( x0 < 0.f ? 0.f : ( x0 > 0.9999f ? 0.9999f : x0 ) ) * n - static_cast<float>( p0 );
-            const bool              fade = m_walk.active && wd.fading[s] && wd.f[s] > 0.f;
-            const unsigned          keep = cur >= 0 ? ( 1u << cur ) : 0u;
-            if ( !fade )
-            {
-                if ( p0 == 0 )
-                    continue; // 'none': the next pass mirrors its input itself
-                const int out = free_tex( keep );
-                pass( passFile( Stage[s], ord[p0] ), cur, -1, out, v0, 0.f );
-                cur = out;
-                continue;
-            }
-            const int   p1 = classPos( x1, n );
-            const float v1 = ( x1 < 0.f ? 0.f : ( x1 > 0.9999f ? 0.9999f : x1 ) ) * n - static_cast<float>( p1 );
-            const int   ta = free_tex( keep );
-            pass( p0 == 0 ? std::string( "..\\Engine\\ChainPass\\Id.frag" ) : passFile( Stage[s], ord[p0] ), cur, -1,
-                  ta, v0, 0.f );
-            const int tb = free_tex( keep | ( 1u << ta ) );
-            pass( p1 == 0 ? std::string( "..\\Engine\\ChainPass\\Id.frag" ) : passFile( Stage[s], ord[p1] ), cur, -1,
-                  tb, v1, 0.f );
-            const int out = free_tex( ( 1u << ta ) | ( 1u << tb ) );
-            pass( "..\\Engine\\ChainPass\\Mix.frag", ta, tb, out, 0.f, smooth01( wd.f[s] ) );
-            cur = out;
-        }
-        if ( cur < 0 ) // every stage 'none'
-        {
-            cur = free_tex( 0 );
-            pass( "..\\Engine\\ChainPass\\Id.frag", -1, -1, cur, 0.f, 0.f );
-        }
-        return cur;
-    };
-
-    auto order_code = [&]( float x )
-    { return fixed_order ? 228 : m_permCodes[classPos( x, 24 )]; }; // 228: A, B, C, D
-    // One world: its pieces (into slot 0 or 1 of the piece textures), its chain, its order fade, and the lattice where
-    // the chain is too weak to carry a picture.  Returns the texture holding its coordinate.
-    auto run_world = [&]( const ChainWorld &wd, int slot ) -> int
-    {
-        const unsigned kept = busy;
-        int            start = -1;
-        const GLenum   both[2] = { GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1 };
-        if ( ( has_pieces( wd ) || is_tunnel( wd ) ) && !m_piTex[slot] )
-        {
-            glGenTextures( 1, &m_piTex[slot] );
-            glGenFramebuffers( 1, &m_piFbo[slot] );
-            glActiveTexture( GL_TEXTURE0 + 41 );
-            glBindTexture( GL_TEXTURE_2D, m_piTex[slot] );
-            glTexImage2D( GL_TEXTURE_2D, 0, GL_RGBA16F, W, H, 0, GL_RGBA, GL_FLOAT, nullptr );
-            const GLint filt = m_chainBake > 0 ? GL_LINEAR : GL_NEAREST; // as the coordinates' textures
-            const GLint wrap = m_chainBake > 0 ? 0x8370 /* GL_MIRRORED_REPEAT */ : GL_CLAMP_TO_EDGE;
-            glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filt );
-            glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filt );
-            glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap );
-            glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap );
-        }
-        if ( is_tunnel( wd ) )
-        {
-            // The place on the tunnel's wall behind every pixel: there the pieces and the chain begin.
-            if ( !m_tbTex )
-            {
-                glGenTextures( 1, &m_tbTex );
-                glGenFramebuffers( 1, &m_tbFbo );
-                glActiveTexture( GL_TEXTURE0 + 41 );
-                glBindTexture( GL_TEXTURE_2D, m_tbTex );
-                glTexImage2D( GL_TEXTURE_2D, 0, GL_RGBA32F, W, H, 0, GL_RGBA, GL_FLOAT, nullptr );
-                glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST );
-                glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST );
-            }
-            glBindFramebuffer( GL_FRAMEBUFFER, m_tbFbo );
-            glFramebufferTexture2D( GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_tbTex, 0 );
-            glFramebufferTexture2D( GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D, m_piTex[slot], 0 );
-            glDrawBuffers( 2, both );
-            target = m_tbFbo;
-            tube = &wd;
-            pass( "..\\Engine\\ChainPass\\Tube.frag", -1, -1, 7, 0.f, 0.f );
-            tube = nullptr;
-            target = 0;
-            start_tex = m_tbTex;
-        }
-        if ( has_pieces( wd ) )
-        {
-            const std::vector<int> &ord = m_chainOrd[kWalkKnob[PieceStage]];
-            const int               n = static_cast<int>( ord.size() ), k = classPos( wd.x0[PieceStage], n );
-            start = free_tex( 0u );
-            glBindFramebuffer( GL_FRAMEBUFFER, m_piFbo[slot] );
-            glFramebufferTexture2D( GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_cpTex[start], 0 );
-            glFramebufferTexture2D( GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D, m_piTex[slot], 0 );
-            glDrawBuffers( 2, both );
-            const float x = std::clamp( wd.x0[PieceStage], 0.f, 0.9999f ) * static_cast<float>( n );
-            target = m_piFbo[slot];
-            piece_w = wd.pieceW;
-            pass( passFile( 'P', ord[static_cast<size_t>( k )] ), -1, -1, start, x - static_cast<float>( k ), 0.f );
-            target = 0;
-        }
-        int        res = run_order( wd, start, order_code( wd.x0[OrderStage] ) );
-        const bool order_fade = !fixed_order && m_walk.active && !m_walk.acts && wd.fading[OrderStage]
-                                && wd.f[OrderStage] > 0.f
-                                && classPos( wd.x1[OrderStage], 24 ) != classPos( wd.x0[OrderStage], 24 );
-        if ( order_fade )
-        {
-            busy = kept | ( 1u << res );
-            const int res2 = run_order( wd, start, order_code( wd.x1[OrderStage] ) );
-            busy = kept;
-            const int out = free_tex( ( 1u << res ) | ( 1u << res2 ) );
-            pass( "..\\Engine\\ChainPass\\Mix.frag", res, res2, out, 0.f, smooth01( wd.f[OrderStage] ) );
-            res = out;
-        }
-        // Never an empty chain: where the stages are 'none' or too weak, the calm lattice fades in.  Pieces are a
-        // picture of their own and need none.
-        float w = start >= 0 ? 0.f : 1.f;
-        for ( int s = 0; s < 4; ++s )
-        {
-            const int n = static_cast<int>( m_chainOrd[kWalkKnob[s]].size() );
-            const int p0 = classPos( wd.x0[s], n );
-            if ( m_walk.active && wd.fading[s] && wd.f[s] > 0.f )
-            {
-                const float fs = smooth01( wd.f[s] );
-                const int   p1 = classPos( wd.x1[s], n );
-                w *= ( p0 <= Weak[s] ? 1.f - fs : 0.f ) + ( p1 <= Weak[s] ? fs : 0.f );
-            }
-            else
-                w *= p0 <= Weak[s] ? 1.f : 0.f;
-        }
-        if ( w > 0.f )
-        {
-            const int out = free_tex( 1u << res );
-            pass( "..\\Engine\\ChainPass\\Fallback.frag", res, -1, out, 0.f, w );
-            res = out;
-        }
-        else if ( m_chainBake > 0 )
-        {
-            // baked coordinates are interpolated: store them mirrored (continuous)
-            const int out = free_tex( 1u << res );
-            pass( "..\\Engine\\ChainPass\\Id.frag", res, -1, out, 0.f, 0.f );
-            res = out;
-        }
-        start_tex = 0;
-        if ( wd.whole > 0.f ) // on its way to the whole photo, or back
-        {
-            const int out = free_tex( 1u << res );
-            pass( "..\\Engine\\ChainPass\\Rest.frag", res, -1, out, 0.f, wd.whole );
-            res = out;
-        }
-        return res;
-    };
-    // The world on screen; while an act changes, the old one first and the coming one behind the mask.
-    const ChainWorld now_on = shownWorld(), &first = two ? m_walk.old : now_on;
-    const int        res = run_world( first, 0 );
-    int              res_b = -1;
-    if ( two )
-    {
-        busy = 1u << res;
-        res_b = run_world( now_on, 1 );
-        busy = 0;
-    }
-    m_cpLast[0] = res;
-    m_cpLast[1] = res_b;
-
-    // Restore, and hand the result to the lab.
-    glBindFramebuffer( 0x8CA9 /* GL_DRAW_FRAMEBUFFER */, draw_fb );
-    glBindFramebuffer( 0x8CA8 /* GL_READ_FRAMEBUFFER */, read_fb );
-    glViewport( vp[0], vp[1], vp[2], vp[3] );
-    if ( blend )
-        glEnable( GL_BLEND );
-    if ( depth )
-        glEnable( GL_DEPTH_TEST );
-    if ( scissor )
-        glEnable( GL_SCISSOR_TEST );
-    glBindVertexArray( static_cast<GLuint>( vao ) );
-    glUseProgram( m_shProgId );
-    glActiveTexture( GL_TEXTURE0 + 40 );
-    glBindTexture( GL_TEXTURE_2D, m_cpTex[res] );
-    const GLint lt = glGetUniformLocation( m_shProgId, "texChain" );
-    const GLint lo = glGetUniformLocation( m_shProgId, "chainOff" );
-    const GLint ls = glGetUniformLocation( m_shProgId, "chainScale" );
-    if ( lt >= 0 )
-        glUniform1i( lt, 40 );
-    if ( lo >= 0 )
-        glUniform2f( lo, static_cast<float>( vp[0] ), static_cast<float>( vp[1] ) );
-    if ( ls >= 0 )
-        glUniform1f( ls, cs );
-    // The 2D lab's last pass: the pieces of the shown world, and the coming one with its mask.
-    if ( m_chainOrd.count( kWalkKnob[PieceStage] ) && glGetUniformLocation( m_shProgId, "actW" ) >= 0 )
-    {
-        const bool         pa = has_pieces( first ), pb = two && has_pieces( now_on );
-        const bool         ta = is_tunnel( first ), tb = two && is_tunnel( now_on );
-        static const char *Sam[5] = { "texPiece", "texChainB", "texPieceB", "texPrevA", "texPrevB" };
-        const GLuint       tex[5] = { pa || ta ? m_piTex[0] : 0u, res_b >= 0 ? m_cpTex[res_b] : 0u,
-                                      pb || tb ? m_piTex[1] : 0u, prev_w[0] > 0.f ? m_pvTex[0] : 0u,
-                                      prev_w[1] > 0.f ? m_pvTex[1] : 0u };
-        glUniform2f( glGetUniformLocation( m_shProgId, "prevW" ), prev_w[0], prev_w[1] );
-        for ( int i = 0; i < 5; ++i )
-        {
-            glActiveTexture( GL_TEXTURE0 + 43 + i ); // the 3D labs' units (and 47): each lab binds them right before
-                                                     // its draw
-            glBindTexture( GL_TEXTURE_2D, tex[i] ? tex[i] : glcoreDummyTex2D() );
-            glUniform1i( glGetUniformLocation( m_shProgId, Sam[i] ), 43 + i );
-        }
-        const bool bake = m_chainBake > 0; // the tunnel lab's last pass reads its far light there (tube_lib.glsl)
-        glUniform4f( glGetUniformLocation( m_shProgId, "worldA" ), pa ? 1.f : 0.f, first.photoB, ta ? 1.f : 0.f,
-                     bake ? first.farLight : first.whole );
-        glUniform4f( glGetUniformLocation( m_shProgId, "worldB" ), pb ? 1.f : 0.f, now_on.photoB, tb ? 1.f : 0.f,
-                     bake ? now_on.farLight : now_on.whole );
-        if ( const GLint lm = glGetUniformLocation( m_shProgId, "mouthW" ); lm >= 0 && ( ta || tb ) )
-        {
-            // Where the tunnel's end stands in the picture (the camera of flight_lib.glsl).  The opening grows as an
-            // end that comes nearer: its size now says how far away it is, and there the tube's middle is its own.
-            const ChainWorld &wd = tb ? now_on : first;
-            const float size = 0.012f
-                               * powf( 0.5f * sqrtf( 1.f + 3.16f ) / 0.012f, std::clamp( m_walk.mask, 0.f, 1.f ) );
-            const float       ahead = std::clamp( 0.95f / size, 0.3f, 12.f );
-            float             p0[3] = { 0, 0, way }, p1[3] = { 0, 0, way + 2.5f }, p2[3] = { 0, 0, way + ahead };
-            for ( float *p : { p0, p1, p2 } )
-                tubeAxis( p[2], wd.tubeSeed, p[0], p[1] );
-            float fw[3], v[3];
-            for ( int i = 0; i < 3; ++i )
-            {
-                fw[i] = p1[i] - p0[i];
-                v[i] = p2[i] - p0[i];
-            }
-            const float len = sqrtf( fw[0] * fw[0] + fw[1] * fw[1] + fw[2] * fw[2] ),
-                        flat = sqrtf( fw[0] * fw[0] + fw[2] * fw[2] );
-            const float rt[3] = { fw[2] / flat, 0.f, -fw[0] / flat };
-            for ( float &x : fw )
-                x /= len;
-            const float up[3] = { fw[1] * rt[2] - fw[2] * rt[1], fw[2] * rt[0] - fw[0] * rt[2],
-                                  fw[0] * rt[1] - fw[1] * rt[0] };
-            auto        dot = [&]( const float *a )
-            { return a[0] * v[0] + a[1] * v[1] + a[2] * v[2]; };
-            const float d = 0.95f / std::max( dot( fw ), 1e-3f );
-            glUniform4f( lm, d * dot( rt ), d * dot( up ), wd.tube[1] < 0.5f ? wd.tube[0] : 0.f,
-                         wd.tube[2] * ( way + ahead ) );
-        }
-        if ( m_chainBake > 0 )
-        {
-            const float *a = first.tube, *b = now_on.tube;
-            glUniform4f( glGetUniformLocation( m_shProgId, "tubeA" ), a[0], a[1], a[2], a[3] );
-            glUniform4f( glGetUniformLocation( m_shProgId, "tubeB" ), b[0], b[1], b[2], b[3] );
-            glUniform4f( glGetUniformLocation( m_shProgId, "actW" ), static_cast<float>( m_walk.maskKind ),
-                         m_walk.maskSeed, m_walk.ahead, two ? 1.f : 0.f );
-        }
-        else
-            glUniform4f( glGetUniformLocation( m_shProgId, "actW" ), static_cast<float>( m_walk.maskKind ),
-                         m_walk.maskSeed, two ? std::max( m_walk.mask, 1e-6f ) : 0.f, m_walk.maskEdge );
-    }
-    glActiveTexture( static_cast<GLenum>( active_tex ) );
+    return ( x < 0.f ? 0.f : ( x > 0.9999f ? 0.9999f : x ) ) * n - static_cast<float>( classPos( x, n ) );
 }
 
-bool EffectShader::worldBuilt( const ChainWorld &c )
+/** The GL state a run changes. */
+struct StateS
+{
+    GLint     view[4] = {};       ///< The viewport.
+    GLint     drawFb = 0;         ///< The framebuffer drawn into.
+    GLint     readFb = 0;         ///< The one read from.
+    GLint     activeTex = 0;      ///< The active texture unit.
+    GLint     vao = 0;            ///< The vertex array.
+    GLboolean blend = GL_FALSE;   ///< Blending.
+    GLboolean depth = GL_FALSE;   ///< The depth test.
+    GLboolean scissor = GL_FALSE; ///< The scissor test.
+
+    /** Keeps it. */
+    StateS()
+        : blend( glIsEnabled( GL_BLEND ) ),
+          depth( glIsEnabled( GL_DEPTH_TEST ) ),
+          scissor( glIsEnabled( GL_SCISSOR_TEST ) )
+    {
+        glGetIntegerv( GL_VIEWPORT, view );
+        glGetIntegerv( 0x8CA6 /* GL_DRAW_FRAMEBUFFER_BINDING */, &drawFb );
+        glGetIntegerv( 0x8CAA /* GL_READ_FRAMEBUFFER_BINDING */, &readFb );
+        glGetIntegerv( 0x84E0 /* GL_ACTIVE_TEXTURE */, &activeTex );
+        glGetIntegerv( 0x85B5 /* GL_VERTEX_ARRAY_BINDING */, &vao );
+    }
+    /** Puts it back, all but the active unit. */
+    void restore() const
+    {
+        glBindFramebuffer( GL_DRAW_FRAMEBUFFER, static_cast<GLuint>( drawFb ) );
+        glBindFramebuffer( GL_READ_FRAMEBUFFER, static_cast<GLuint>( readFb ) );
+        glViewport( view[0], view[1], view[2], view[3] );
+        if ( blend )
+            glEnable( GL_BLEND );
+        if ( depth )
+            glEnable( GL_DEPTH_TEST );
+        if ( scissor )
+            glEnable( GL_SCISSOR_TEST );
+        glBindVertexArray( static_cast<GLuint>( vao ) );
+    }
+};
+} // namespace
+
+bool ChainPasses::built( const ChainSource &source, const ChainWorld &c )
 {
     if ( EngineClock::isVirtual() )
         return true; // an export builds on use: when a build is done must not decide what it shows
-    static const char        Stage[4] = { 'A', 'B', 'C', 'D' };
-    std::vector<std::string> need = { "..\\Engine\\ChainPass\\Id.frag", "..\\Engine\\ChainPass\\Fallback.frag" };
+    std::vector<std::string> need = { IdPass, FallbackPass };
     for ( int s : { 0, 1, 2, 3, PieceStage } )
     {
-        const auto o = m_chainOrd.find( kWalkKnob[s] );
-        if ( o == m_chainOrd.end() || o->second.empty() )
+        const std::vector<int> &branch = source.branches( s );
+        if ( branch.empty() )
             continue;
-        const int k = classPos( c.fading[s] ? c.x1[s] : c.x0[s], static_cast<int>( o->second.size() ) );
+        const int k = classPos( c.goal( s ), static_cast<int>( branch.size() ) );
         if ( k > 0 )
-            need.push_back( passFile( s == PieceStage ? 'P' : Stage[s], o->second[static_cast<size_t>( k )] ) );
+            need.push_back( passFile( s == PieceStage ? 'P' : Stage[s], branch[static_cast<size_t>( k )] ) );
     }
-    if ( c.kind == TunnelKind && m_chainBake <= 0 )
-        need.push_back( "..\\Engine\\ChainPass\\Tube.frag" );
-    bool built = shaderPrebuildPoll() == 0;
+    if ( c.kind == TunnelKind && source.bake() <= 0 )
+        need.push_back( TubePass );
+    bool ready = shaderPrebuildPoll() == 0;
     for ( const std::string &file : need )
     {
         if ( s_passProgs.count( file ) )
@@ -873,37 +320,36 @@ bool EffectShader::worldBuilt( const ChainWorld &c )
             continue; // started: done once nothing is on its way
         s_passWarm.erase( it );
         s_passWarm.push_back( file ); // taken from the back
-        built = false;
+        ready = false;
     }
-    return built && s_passWarmInit;
+    return ready && s_passWarmInit;
 }
 
-// ---- 3D lab ------------------------------------------------------------------
-GLuint EffectShader::geomProgram( const float *x0, const float *x1, const bool *fading )
+GLuint ChainPasses::geometry( const ChainSource &source, const ChainWorld &w )
 {
-    static const int   St[3] = { 5, 6, 7 };
     static const char *Name[3] = { "SP", "CO", "BO" };
     std::string        d;
     char               buf[96];
     bool               variant = false;
     for ( int i = 0; i < 3; ++i )
     {
-        auto o = m_chainOrd.find( kWalkKnob[St[i]] );
-        if ( o == m_chainOrd.end() || o->second.empty() )
+        const int               s = 5 + i;
+        const std::vector<int> &branch = source.branches( s );
+        if ( branch.empty() )
             return 0;
-        const int n = static_cast<int>( o->second.size() );
-        const int p0 = classPos( x0[St[i]], n );
-        const int p1 = fading[St[i]] ? classPos( x1[St[i]], n ) : p0;
-        snprintf( buf, sizeof buf, "#define SPEC_%s0 %d\n#define SPEC_%s1 %d\n", Name[i], o->second[p0], Name[i],
-                  o->second[p1] );
+        const int n = static_cast<int>( branch.size() );
+        const int p0 = classPos( w.x0[s], n );
+        const int p1 = w.fading[s] ? classPos( w.x1[s], n ) : p0;
+        snprintf( buf, sizeof buf, "#define SPEC_%s0 %d\n#define SPEC_%s1 %d\n", Name[i],
+                  branch[static_cast<size_t>( p0 )], Name[i], branch[static_cast<size_t>( p1 )] );
         d += buf;
         // A fade to another variant of the same class: two worlds as well, though their classes are one.
-        if ( p1 == p0 && fading[St[i]] && fabsf( x1[St[i]] - x0[St[i]] ) > 1e-6f )
+        if ( p1 == p0 && w.fading[s] && fabsf( w.x1[s] - w.x0[s] ) > 1e-6f )
             variant = true;
     }
     if ( variant )
         d += "#define SPEC_VARIANT 1\n";
-    std::string  src = m_geomSrc;
+    std::string  src = source.geometry();
     const size_t nl = src.find( '\n' );
     src.insert( nl == std::string::npos ? src.size() : nl + 1, d );
     if ( shaderForgeAvailable() )
@@ -916,229 +362,695 @@ GLuint EffectShader::geomProgram( const float *x0, const float *x1, const bool *
     return shaderBuildFromText( src ); // no helper (or it failed): build here, blocking
 }
 
-void EffectShader::runChain3D( const AudioFeatures &f )
+// ---- The textures -----------------------------------------------------------------
+ChainPasses::ChainPasses( const ChainSource &source, bool tiny )
+    : m_source( source ),
+      m_bake( tiny ? std::min( source.bake(), 256 ) : source.bake() )
 {
-    static const char Stage[4] = { 'A', 'B', 'C', 'D' };
-    static const int  Weak[4] = { 0, 2, 1, 2 };
-    parseChainSource();
-    for ( int s = 0; s < 4; ++s )
-        if ( m_chainOrd.find( kWalkKnob[s] ) == m_chainOrd.end() )
-            return;
-    const bool fixed_order = m_permCodes.size() != 24;
-    using ClockT = std::chrono::steady_clock;
-    const bool spec_log = getenv( "KALEIDO_SPEC_LOG" ) != nullptr;
-    const auto tc0 = ClockT::now();
-    auto       ms_since = []( ClockT::time_point t )
-    { return std::chrono::duration<double, std::milli>( ClockT::now() - t ).count(); };
-    std::string             slow_draws; // first draws of programs that took long (KALEIDO_SPEC_LOG)
-    static std::set<GLuint> drawn_once;
-    warmPasses( m_chainOrd, true ); // the 3D lab built its passes on first use: 25-80 ms frames at every new class
-    retireIdleChains();
-    GLuint geom = geomProgram( m_walk.x0, m_walk.x1, m_walk.fading );
-    if ( !geom )
-    {
-        // A structure fade waits at 0 % until its program (both worlds) is built (stepChainWalk), but this frame
-        // asked for that program and drew no geometry while it was being forged: one frame of fog, black, at every
-        // walk that started a structure fade (ChainSlice3D at a section change, the jump screening of the labs,
-        // 02.12.2026).  The world without the waiting fade -- the same picture at 0 %, built before -- stands in.
-        bool fd[WalkN];
-        for ( int o = 0; o < WalkN; ++o )
-            fd[o] = m_walk.fading[o] && !( isStructure( o ) && m_walk.f[o] <= 0.f );
-        geom = geomProgram( m_walk.x0, m_walk.x1, fd );
-    }
-    // Without a program the world is fog; the program forged meanwhile (18 s under load in the screening) brought the
-    // whole world in one frame.  The last pass mixes it in over ~1 s instead (geomHide).
-    {
-        const float dt_h = std::clamp( m_lastSceneTime - m_geomHideT, 0.f, 0.1f );
-        m_geomHideT = m_lastSceneTime;
-        m_geomHide = !geom ? 1.f : ( M_FreezeTime >= 0.f ? 0.f : std::max( 0.f, m_geomHide - dt_h ) );
-    }
-    const double t_sel = ms_since( tc0 );
+}
 
-    GLint vp[4], draw_fb = 0, read_fb = 0, active_tex = 0, vao = 0;
-    glGetIntegerv( GL_VIEWPORT, vp );
-    glGetIntegerv( 0x8CA6, &draw_fb );
-    glGetIntegerv( 0x8CAA, &read_fb );
-    glGetIntegerv( 0x84E0, &active_tex );
-    glActiveTexture( GL_TEXTURE0 + 41 ); // textures made here are bound on a pass's own unit, not over the photo's
-    glGetIntegerv( 0x85B5, &vao );
-    const GLboolean blend = glIsEnabled( GL_BLEND ), depth = glIsEnabled( GL_DEPTH_TEST ),
-                    scissor = glIsEnabled( GL_SCISSOR_TEST );
-    const int       W = vp[2] > 0 ? vp[2] : 1, H = vp[3] > 0 ? vp[3] : 1;
-
-    // The chain coordinates need two channels (RG32F: 8 of them at 2880x1620
-    // were 600 MB as RGBA32F, now 300); the start (uv + time offset) and the
-    // G-buffer keep four.
-    auto make_tex = [&]( GLuint tex, GLint fmt = GL_RGBA32F, GLenum layout = GL_RGBA, int w = 0, int h = 0 )
+void ChainPasses::shape( TargetS &t, int format, int w, int h, bool smooth )
+{
+    if ( !t.tex )
     {
-        glBindTexture( GL_TEXTURE_2D, tex );
-        glTexImage2D( GL_TEXTURE_2D, 0, fmt, w > 0 ? w : W, h > 0 ? h : H, 0, layout, GL_FLOAT, nullptr );
-        glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST );
-        glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST );
-        glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE );
-        glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE );
-    };
-    if ( W != m_cpW || H != m_cpH || !m_cpTex[0] )
-    {
-        if ( m_cpTex[0] )
-        {
-            glDeleteTextures( 8, m_cpTex );
-            glDeleteFramebuffers( 8, m_cpFbo );
-        }
-        std::fill( m_cpLast3, m_cpLast3 + 3, -1 );
-        glGenTextures( 8, m_cpTex );
-        glGenFramebuffers( 8, m_cpFbo );
-        for ( int i = 0; i < 8; ++i )
-        {
-            make_tex( m_cpTex[i], GL_RG32F, GL_RG );
-            glBindFramebuffer( GL_FRAMEBUFFER, m_cpFbo[i] );
-            glFramebufferTexture2D( GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_cpTex[i], 0 );
-        }
-        if ( m_stTex )
-        {
-            glDeleteTextures( 1, &m_stTex );
-            glDeleteFramebuffers( 1, &m_stFbo );
-        }
-        glGenTextures( 1, &m_stTex );
-        glGenFramebuffers( 1, &m_stFbo );
-        make_tex( m_stTex );
-        glBindFramebuffer( GL_FRAMEBUFFER, m_stFbo );
-        glFramebufferTexture2D( GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_stTex, 0 );
-        if ( m_gbTex[0] )
-        {
-            glDeleteTextures( 2, m_gbTex );
-            glDeleteFramebuffers( 1, &m_gbFbo );
-        }
-        for ( int i = 0; i < 3; ++i )
-            if ( m_piTex[i] )
-            {
-                glDeleteTextures( 1, &m_piTex[i] );
-                glDeleteFramebuffers( 1, &m_piFbo[i] );
-                m_piTex[i] = m_piFbo[i] = 0;
-            }
-        glGenTextures( 2, m_gbTex );
-        glGenFramebuffers( 1, &m_gbFbo );
-        glBindFramebuffer( GL_FRAMEBUFFER, m_gbFbo );
-        for ( int i = 0; i < 2; ++i )
-        {
-            make_tex( m_gbTex[i] );
-            glFramebufferTexture2D( GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0 + i, GL_TEXTURE_2D, m_gbTex[i], 0 );
-        }
-        m_cpW = W;
-        m_cpH = H;
+        glGenTextures( 1, &t.tex );
+        glGenFramebuffers( 1, &t.fbo );
     }
+    const GLint filter = smooth ? GL_LINEAR : GL_NEAREST;
+    const GLint wrap = smooth ? 0x8370 /* GL_MIRRORED_REPEAT */ : GL_CLAMP_TO_EDGE;
+    glActiveTexture( InUnit ); // a pass's own unit, not over the photo's
+    glBindTexture( GL_TEXTURE_2D, t.tex );
+    glTexImage2D( GL_TEXTURE_2D, 0, format, w, h, 0, format == GL_RG32F ? GL_RG : GL_RGBA, GL_FLOAT, nullptr );
+    glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter );
+    glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter );
+    glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap );
+    glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap );
+    glBindFramebuffer( GL_FRAMEBUFFER, t.fbo );
+    glFramebufferTexture2D( GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, t.tex, 0 );
+}
+
+void ChainPasses::drop( TargetS &t )
+{
+    if ( t.tex )
+    {
+        glDeleteTextures( 1, &t.tex );
+        glDeleteFramebuffers( 1, &t.fbo );
+    }
+    t = TargetS();
+}
+
+void ChainPasses::makeTargets( int w, int h )
+{
+    if ( w == m_w && h == m_h && m_coord[0].tex )
+        return;
+    dropTargets();
+    // The coordinates need two channels (RG32F: eight of them at 2880x1620 were 600 MB as RGBA32F, now 300); the start
+    // (a place and a time offset) and the G-buffer keep four.  Baked ones are read at any point of the mirrored square
+    // by the last pass (the passes use texelFetch).
+    for ( int i = 0; i < ( m_source.is3D() ? Coords : 5 ); ++i )
+        shape( m_coord[i], GL_RG32F, w, h, m_bake > 0 );
+    if ( m_source.is3D() )
+    {
+        std::fill( m_last, m_last + 3, -1 );
+        shape( m_start, GL_RGBA32F, w, h );
+        shape( m_body[1], GL_RGBA32F, w, h );
+        shape( m_body[0], GL_RGBA32F, w, h );
+        glFramebufferTexture2D( GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D, m_body[1].tex, 0 );
+    }
+    m_w = w;
+    m_h = h;
+}
+
+void ChainPasses::dropTargets()
+{
+    for ( TargetS &t : m_coord )
+        drop( t );
+    for ( TargetS &t : m_piece )
+        drop( t );
+    for ( TargetS &t : m_body )
+        drop( t );
+    drop( m_start );
+    m_w = m_h = 0;
+}
+
+void ChainPasses::release()
+{
+    dropTargets();
+    for ( TargetS &t : m_prev )
+        drop( t );
+    m_prevW = m_prevH = 0;
+    std::fill( m_last, m_last + 3, -1 );
+}
+
+void ChainPasses::makePrev( int n, int w, int h )
+{
+    if ( w == m_prevW && h == m_prevH )
+        return;
+    for ( int i = 0; i < n; ++i )
+        shape( m_prev[i], GL_RG32F, w, h );
+    m_prevW = w;
+    m_prevH = h;
+}
+
+void ChainPasses::keepLast( int coord, const TargetS &to, int x, int w, int h ) const
+{
+    glBindFramebuffer( GL_READ_FRAMEBUFFER, m_coord[coord].fbo );
+    glBindFramebuffer( GL_DRAW_FRAMEBUFFER, to.fbo );
+    glBlitFramebuffer( 0, 0, m_w, m_h, x, 0, x + w, h, GL_COLOR_BUFFER_BIT, GL_NEAREST );
+}
+
+int ChainPasses::spare( unsigned also ) const
+{
+    for ( int i = 0; i < Coords; ++i )
+        if ( m_coord[i].tex && !( ( m_run.busy | also ) & ( 1u << i ) ) )
+            return i;
+    return 0;
+}
+
+float ChainPasses::frameRate()
+{
+    const double now = std::chrono::duration<double>( EngineClock::now().time_since_epoch() ).count();
+    const float  since = static_cast<float>( now - m_lastAt );
+    m_lastAt = now;
+    return since > 1e-4f && since < 0.25f ? 1.f / since : 0.f;
+}
+
+// ---- The passes -------------------------------------------------------------------
+void ChainPasses::run( const LabScene &scene, const ChainWalk &walk, const ChainCam &cam )
+{
+    if ( !m_source.hasChain() )
+        return;
+    warmPasses( m_source ); // built on first use a new class costs a frame of 25-80 ms
+
+    const StateS was;
     glDisable( GL_BLEND );
     glDisable( GL_DEPTH_TEST );
     glDisable( GL_SCISSOR_TEST );
-    glViewport( 0, 0, W, H );
     glBindVertexArray( fullscreenVAO() );
+    m_run = RunS();
+    m_run.scene = &scene;
+    m_run.walk = &walk;
+    m_run.speed = scene.knobs.value( "speedP", 0.5f );
+    std::copy( was.view, was.view + 4, m_run.view );
+    if ( m_source.is3D() )
+        draw3D( cam );
+    else
+        drawFlat();
 
+    was.restore();
+    glUseProgram( scene.prog );
+    if ( m_source.is3D() )
+        hand3D();
+    else
+        handFlat();
+    glActiveTexture( static_cast<GLenum>( was.activeTex ) );
+}
+
+void ChainPasses::pass( const std::string &file, int in, int inB, int out, float subV, float mixF )
+{
+    RunS           &r = m_run;
+    const PassProg &p = passProg( file );
+    if ( !p.prog )
+        return;
+    glBindFramebuffer( GL_FRAMEBUFFER, r.target ? r.target : m_coord[out].fbo );
+    glUseProgram( p.prog );
+    glActiveTexture( InUnit );
+    glBindTexture( GL_TEXTURE_2D, in >= 0 ? m_coord[in].tex : glcoreDummyTex2D() );
+    glActiveTexture( GL_TEXTURE0 + 42 );
+    glBindTexture( GL_TEXTURE_2D, inB >= 0 ? m_coord[inB].tex : glcoreDummyTex2D() );
+    // The pass programs are shared by all labs (s_passProgs), and a program keeps its uniforms: a 3D lab starts its
+    // first pass from its own start texture (useStart 1, unit 47) and left that switch on.  A flat lab whose first
+    // stage then used the same pass read the 3D lab's stale start texture instead of the screen -- an empty, flickering
+    // picture (ChainLabTunnel after ChainLab3D, the jump screening of the labs, 02.12.2026).  Every pass sets every
+    // switch it reads (Tools/check_pass_uniforms.py).
+    glActiveTexture( GL_TEXTURE0 + 47 );
+    glBindTexture( GL_TEXTURE_2D, r.start ? r.start : glcoreDummyTex2D() );
+    if ( p.texIn >= 0 )
+        glUniform1i( p.texIn, 41 );
+    if ( p.texB >= 0 )
+        glUniform1i( p.texB, 42 );
+    if ( p.texStart >= 0 )
+        glUniform1i( p.texStart, 47 );
+    if ( p.useStart >= 0 )
+        glUniform1i( p.useStart, r.start ? 1 : 0 );
+    if ( p.firstPass >= 0 )
+        glUniform1i( p.firstPass, in < 0 ? 1 : 0 );
+    if ( p.rawIn >= 0 )
+        glUniform1i( p.rawIn, ( in >= 0 && r.raw[in] ? 1 : 0 ) | ( inB >= 0 && r.raw[inB] ? 2 : 0 ) );
+    r.raw[out] = startsRaw( file, in, inB, r.raw );
+    if ( p.subV >= 0 )
+        glUniform1f( p.subV, subV );
+    if ( p.mixF >= 0 )
+        glUniform1f( p.mixF, mixF );
+    if ( p.chainOff >= 0 )
+        glUniform2f( p.chainOff, r.offset[0], r.offset[1] );
+    if ( p.bakeSize >= 0 )
+        glUniform1f( p.bakeSize, static_cast<float>( m_bake ) );
+    if ( p.scale >= 0 )
+        glUniform1f( p.scale, r.scale );
+    const LabScene      &scene = *r.scene;
+    const AudioFeatures &f = *scene.audio;
+    if ( p.res >= 0 )
+        glUniform2f( p.res, static_cast<float>( scene.width ), static_cast<float>( scene.height ) );
+    if ( p.sceneTime >= 0 )
+        glUniform1f( p.sceneTime, scene.sceneTime );
+    if ( p.adv >= 0 )
+        glUniform1f( p.adv, f.audioAdvance );
+    if ( p.phase >= 0 )
+        glUniform1f( p.phase, f.audioRotPhase );
+    if ( p.spread >= 0 )
+        glUniform1f( p.spread, f.spectralSpread );
+    if ( p.swell >= 0 )
+        glUniform1f( p.swell, f.swell );
+    if ( p.speed >= 0 )
+        glUniform1f( p.speed, r.speed );
+    if ( p.tilt >= 0 )
+        glUniform1f( p.tilt, r.tilt );
+    if ( p.tiltA >= 0 )
+        glUniform1f( p.tiltA, r.walk->tiltA );
+    if ( p.walkHost >= 0 )
+        glUniform1f( p.walkHost, r.walk->active ? 1.f : 0.f );
+    if ( p.pieceW >= 0 && r.seeds )
+        glUniform4f( p.pieceW, r.seeds[0], r.seeds[1], r.seeds[2], r.seeds[3] );
+    bindParts( p, scene );
+    if ( p.flightW >= 0 && r.tube ) // Tube.frag's own three
+        glUniform4f( p.flightW, r.way, r.tube->tubeSeed, r.tube->farLight, hasPieces( *r.tube ) ? 1.f : 0.f );
+    if ( p.tubeW >= 0 && r.tube )
+        glUniform4f( p.tubeW, r.tube->tube[0], r.tube->tube[1], r.tube->tube[2], r.tube->tube[3] );
+    if ( p.hallW >= 0 && r.tube )
+        glUniform2f( p.hallW, r.tube->hall[0], r.tube->hall[1] );
+
+    using ClockT = std::chrono::steady_clock;
+    static const bool       SpecLog = getenv( "KALEIDO_SPEC_LOG" ) != nullptr;
+    static std::set<GLuint> drawn_once;
+    const auto              began = ClockT::now();
+    glDrawArrays( GL_TRIANGLES, 0, 3 );
+    if ( SpecLog && drawn_once.insert( p.prog ).second )
+    {
+        const double ms = std::chrono::duration<double, std::milli>( ClockT::now() - began ).count();
+        char         b[160];
+        snprintf( b, sizeof b, " %s %.1f", file.substr( file.find_last_of( '\\' ) + 1 ).c_str(), ms );
+        if ( ms > 2.0 )
+            r.slow += b;
+    }
+}
+
+int ChainPasses::orderCode( float x ) const
+{
+    const std::vector<int> &codes = m_source.orders();
+    return codes.size() != 24 ? 228 : codes[static_cast<size_t>( classPos( x, 24 ) )]; // 228: A, B, C, D
+}
+
+int ChainPasses::runOrder( const ChainWorld &w, int start, int code )
+{
+    int cur = start;
+    for ( int pos = 0; pos < 4; ++pos )
+    {
+        const int               s = ( code >> ( 2 * pos ) ) & 3;
+        const std::vector<int> &branch = m_source.branches( s );
+        const int               n = static_cast<int>( branch.size() );
+        const bool              fade = m_run.walk->active && w.fading[s] && w.f[s] > 0.f;
+        if ( !fade && classPos( w.x0[s], n ) == 0 )
+            continue; // 'none': the next pass mirrors its input itself
+        // The stage at one knob value, from the coordinate so far, into a texture that is neither that one's nor
+        // `also`.
+        const auto draw = [&]( float x, unsigned also )
+        {
+            const int k = classPos( x, n ), out = spare( also | ( cur >= 0 ? 1u << cur : 0u ) );
+            pass( k == 0 ? IdPass : passFile( Stage[s], branch[static_cast<size_t>( k )] ), cur, -1, out,
+                  within( x, n ), 0.f );
+            return out;
+        };
+        const int a = draw( w.x0[s], 0u );
+        if ( !fade )
+        {
+            cur = a;
+            continue;
+        }
+        const int b = draw( w.x1[s], 1u << a );
+        cur = spare( ( 1u << a ) | ( 1u << b ) );
+        pass( MixPass, a, b, cur, 0.f, smooth01( w.f[s] ) );
+    }
+    if ( cur < 0 ) // every stage 'none'
+    {
+        cur = spare( 0u );
+        pass( IdPass, -1, -1, cur, 0.f, 0.f );
+    }
+    return cur;
+}
+
+float ChainPasses::weakness( const ChainWorld &w ) const
+{
+    static const int Weak[4] = { 0, 2, 1, 2 }; // positions up to which a class barely changes the photo (gIdW in the
+                                               // shader)
+    float share = 1.f;
+    for ( int s = 0; s < 4; ++s )
+    {
+        const auto weak = [&]( float x )
+        { return classPos( x, static_cast<int>( m_source.branches( s ).size() ) ) <= Weak[s]; };
+        if ( m_run.walk->active && w.fading[s] && w.f[s] > 0.f )
+        {
+            const float f = smooth01( w.f[s] );
+            share *= ( weak( w.x0[s] ) ? 1.f - f : 0.f ) + ( weak( w.x1[s] ) ? f : 0.f );
+        }
+        else
+            share *= weak( w.x0[s] ) ? 1.f : 0.f;
+    }
+    return share;
+}
+
+int ChainPasses::cut( const ChainWorld &w, int slot, int branch, float subV )
+{
+    if ( !m_piece[slot].tex )
+        shape( m_piece[slot], GL_RGBA16F, m_w, m_h, m_bake > 0 );
+    const int out = spare( 0u );
+    glBindFramebuffer( GL_FRAMEBUFFER, m_piece[slot].fbo );
+    glFramebufferTexture2D( GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_coord[out].tex, 0 );
+    glFramebufferTexture2D( GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D, m_piece[slot].tex, 0 );
+    glDrawBuffers( 2, BothTargets );
+    m_run.target = m_piece[slot].fbo;
+    m_run.seeds = w.pieceW;
+    pass( passFile( 'P', branch ), -1, -1, out, subV, 0.f );
+    m_run.target = 0;
+    return out;
+}
+
+// ---- The flat labs ----------------------------------------------------------------
+void ChainPasses::drawFlat()
+{
+    RunS            &r = m_run;
+    const ChainWalk &walk = *r.walk;
+    const LabScene  &scene = *r.scene;
+    const bool       bakes = m_bake > 0;
+    // A coarser chain (chainScale < 1): the passes on a smaller grid, the last pass reads it bilinearly.
+    // A finer one (2) while a class that sparkles is on screen: the last pass averages four photo samples
+    // per pixel.  It switches with the walk's fades (on as one heads for such a class, off once none is shown).
+    static const bool SsEnv = !( getenv( "KALEIDO_CHAIN_SS" ) && atoi( getenv( "KALEIDO_CHAIN_SS" ) ) == 0 );
+    const bool        ss = !bakes && M_ChainSS && SsEnv && M_ChainScale >= 0.999f && m_source.sparkles( walk );
+    r.scale = bakes ? 1.f : ( ss ? 2.f : std::clamp( M_ChainScale, 0.5f, 1.f ) );
+    r.tilt = scene.knobs.value( "tiltP", 0.f );
+    for ( int i = 0; i < 2; ++i )
+        r.offset[i] = bakes ? 0.f : static_cast<float>( r.view[i] );
+    // The flight through a tunnel follows the scene's clock, a little faster with the music's flow.
+    r.way = ( 0.22f + 0.4f * std::clamp( r.speed, 0.f, 1.f ) ) * scene.sceneTime
+            + 1.3f * ( scene.audio->audioAdvance - scene.startAdvance );
+    r.two = walk.acts && walk.phase != 0;
+
+    // The acts' last pass wants to know how fast a world's coordinate moves (acCalmLod()): last frame's is kept on a
+    // quarter of the picture's grid before the passes overwrite it.  When the coming world has taken over it is the
+    // shown one.
+    if ( walk.acts && !bakes )
+    {
+        const int w4 = std::max( r.view[2] / 4, 1 ), h4 = std::max( r.view[3] / 4, 1 );
+        makePrev( 2, w4, h4 );
+        // (An act may end and the next begin in the same frame: then there is no frame with one world between them.)
+        if ( ( !r.two || walk.actN != m_act ) && m_last[1] >= 0 )
+        {
+            m_last[0] = m_last[1];
+            m_last[1] = -1;
+        }
+        m_act = walk.actN;
+        for ( int i = 0; i < 2 && m_coord[0].tex; ++i )
+            if ( m_last[i] >= 0 )
+                keepLast( m_last[i], m_prev[i], 0, w4, h4 );
+    }
+    const float rate = frameRate();
+    r.rate[0] = walk.acts && m_last[0] >= 0 ? rate : 0.f;
+    r.rate[1] = r.two && m_last[1] >= 0 ? rate : 0.f;
+
+    const auto grid = [&]( int pixels )
+    { return bakes ? m_bake : ( pixels > 0 ? static_cast<int>( ceilf( pixels * r.scale ) ) : 1 ); };
+    makeTargets( grid( r.view[2] ), grid( r.view[3] ) );
+    glViewport( 0, 0, m_w, m_h );
+
+    // The world on screen; while an act changes, the old one first and the coming one behind the mask.
+    const int res = runWorld( r.two ? walk.old : walk.shown(), 0 );
+    int       res_b = -1;
+    if ( r.two )
+    {
+        r.busy = 1u << res;
+        res_b = runWorld( walk.shown(), 1 );
+        r.busy = 0;
+    }
+    m_last[0] = res;
+    m_last[1] = res_b;
+}
+
+bool ChainPasses::hasPieces( const ChainWorld &w ) const
+{
+    const int n = static_cast<int>( m_source.branches( PieceStage ).size() );
+    return n > 0 && classPos( w.x0[PieceStage], n ) > 0;
+}
+
+int ChainPasses::runWorld( const ChainWorld &w, int slot )
+{
+    RunS          &r = m_run;
+    const unsigned kept = r.busy;
+    if ( isTunnel( w ) )
+        drawTube( w, slot );
+    int start = -1;
+    if ( hasPieces( w ) )
+    {
+        const std::vector<int> &branch = m_source.branches( PieceStage );
+        const float             x = w.x0[PieceStage];
+        const int               n = static_cast<int>( branch.size() );
+        start = cut( w, slot, branch[static_cast<size_t>( classPos( x, n ) )], within( x, n ) );
+    }
+    int res = runOrder( w, start, orderCode( w.x0[OrderStage] ) );
+    // A lab without an order knob has one order for every value: no fade.
+    const bool order_fade = m_source.orders().size() == 24 && r.walk->active && !r.walk->acts && w.fading[OrderStage]
+                            && w.f[OrderStage] > 0.f
+                            && classPos( w.x1[OrderStage], 24 ) != classPos( w.x0[OrderStage], 24 );
+    if ( order_fade )
+    {
+        r.busy = kept | ( 1u << res );
+        const int res2 = runOrder( w, start, orderCode( w.x1[OrderStage] ) );
+        r.busy = kept;
+        const int out = spare( ( 1u << res ) | ( 1u << res2 ) );
+        pass( MixPass, res, res2, out, 0.f, smooth01( w.f[OrderStage] ) );
+        res = out;
+    }
+    // One more pass over the result.
+    const auto over = [&]( const std::string &file, float amount )
+    {
+        const int out = spare( 1u << res );
+        pass( file, res, -1, out, 0.f, amount );
+        res = out;
+    };
+    // Never an empty chain: where the stages are 'none' or too weak, the calm lattice fades in.  Pieces are a
+    // picture of their own and need none.
+    if ( const float weak = start >= 0 ? 0.f : weakness( w ); weak > 0.f )
+        over( FallbackPass, weak );
+    else if ( m_bake > 0 )
+        over( IdPass, 0.f ); // baked coordinates are interpolated: store them mirrored (continuous)
+    r.start = 0;
+    if ( w.whole > 0.f ) // on its way to the whole photo, or back
+        over( RestPass, w.whole );
+    return res;
+}
+
+void ChainPasses::drawTube( const ChainWorld &w, int slot )
+{
+    RunS &r = m_run;
+    if ( !m_start.tex )
+        shape( m_start, GL_RGBA32F, m_w, m_h );
+    if ( !m_piece[slot].tex )
+        shape( m_piece[slot], GL_RGBA16F, m_w, m_h );
+    glBindFramebuffer( GL_FRAMEBUFFER, m_start.fbo );
+    glFramebufferTexture2D( GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D, m_piece[slot].tex, 0 );
+    glDrawBuffers( 2, BothTargets );
+    r.target = m_start.fbo;
+    r.tube = &w;
+    pass( TubePass, -1, -1, 7, 0.f, 0.f );
+    r.tube = nullptr;
+    r.target = 0;
+    r.start = m_start.tex;
+}
+
+void ChainPasses::handFlat() const
+{
+    const RunS      &r = m_run;
+    const ChainWalk &walk = *r.walk;
+    const GLuint     prog = r.scene->prog;
+    const auto       loc = [prog]( const char *name )
+    { return glGetUniformLocation( prog, name ); };
+    const ChainWorld &first = r.two ? walk.old : walk.shown(), &now_on = walk.shown();
+    glActiveTexture( GL_TEXTURE0 + 40 );
+    glBindTexture( GL_TEXTURE_2D, m_coord[m_last[0]].tex );
+    glUniform1i( loc( "texChain" ), 40 );
+    glUniform2f( loc( "chainOff" ), static_cast<float>( r.view[0] ), static_cast<float>( r.view[1] ) );
+    glUniform1f( loc( "chainScale" ), r.scale );
+    const GLint act = loc( "actW" );
+    if ( m_source.branches( PieceStage ).empty() || act < 0 )
+        return;
+
+    // A lab that plays in acts: the pieces of the shown world, and the coming one with its mask.
+    const bool         pa = hasPieces( first ), pb = r.two && hasPieces( now_on );
+    const bool         ta = isTunnel( first ), tb = r.two && isTunnel( now_on );
+    static const char *Sam[5] = { "texPiece", "texChainB", "texPieceB", "texPrevA", "texPrevB" };
+    const GLuint       tex[5] = { pa || ta ? m_piece[0].tex : 0u, m_last[1] >= 0 ? m_coord[m_last[1]].tex : 0u,
+                                  pb || tb ? m_piece[1].tex : 0u, r.rate[0] > 0.f ? m_prev[0].tex : 0u,
+                                  r.rate[1] > 0.f ? m_prev[1].tex : 0u };
+    glUniform2f( loc( "prevW" ), r.rate[0], r.rate[1] );
+    for ( int i = 0; i < 5; ++i )
+    {
+        glActiveTexture( GL_TEXTURE0 + 43 + i ); // the 3D labs' units (and 47): each lab binds them right before its
+                                                 // draw
+        glBindTexture( GL_TEXTURE_2D, tex[i] ? tex[i] : glcoreDummyTex2D() );
+        glUniform1i( loc( Sam[i] ), 43 + i );
+    }
+    const bool bakes = m_bake > 0; // the tunnel lab's last pass reads its far light there (tube_lib.glsl)
+    glUniform4f( loc( "worldA" ), pa ? 1.f : 0.f, first.photoB, ta ? 1.f : 0.f, bakes ? first.farLight : first.whole );
+    glUniform4f( loc( "worldB" ), pb ? 1.f : 0.f, now_on.photoB, tb ? 1.f : 0.f,
+                 bakes ? now_on.farLight : now_on.whole );
+    if ( const GLint mouth = loc( "mouthW" ); mouth >= 0 && ( ta || tb ) )
+        putMouth( mouth, tb ? now_on : first );
+    if ( bakes )
+    {
+        const float *a = first.tube, *b = now_on.tube;
+        glUniform4f( loc( "tubeA" ), a[0], a[1], a[2], a[3] );
+        glUniform4f( loc( "tubeB" ), b[0], b[1], b[2], b[3] );
+        glUniform4f( act, static_cast<float>( walk.maskKind ), walk.maskSeed, walk.ahead, r.two ? 1.f : 0.f );
+    }
+    else
+        glUniform4f( act, static_cast<float>( walk.maskKind ), walk.maskSeed,
+                     r.two ? std::max( walk.mask, 1e-6f ) : 0.f, walk.maskEdge );
+}
+
+/**  The middle of a tunnel among the flat worlds (axisAt() in Tools/scenegen/flight_lib.glsl).
+ *
+ * @param z     The place along the way. (in)
+ * @param s     The seed of the way. (in)
+ * @param x     Its sideways place. (out)
+ * @param y     Its height. (out)
+ **/
+static void tubeAxis( float z, float s, float &x, float &y )
+{
+    x = 0.8f * sinf( z * 0.11f + 1.7f * s ) + 0.22f * sinf( z * 0.27f + 2.9f * s );
+    y = 0.62f * sinf( z * 0.087f + 0.6f + 2.3f * s ) + 0.18f * cosf( z * 0.21f + s );
+}
+
+void ChainPasses::putMouth( int loc, const ChainWorld &w ) const
+{
+    // The camera of flight_lib.glsl.  The opening grows as an end that comes nearer: its size now says how far away it
+    // is, and there the tube's middle is its own.
+    const float way = m_run.way;
+    const float size = 0.012f * powf( 0.5f * sqrtf( 1.f + 3.16f ) / 0.012f, std::clamp( m_run.walk->mask, 0.f, 1.f ) );
+    const float ahead = std::clamp( 0.95f / size, 0.3f, 12.f );
+    float       p0[3] = { 0, 0, way }, p1[3] = { 0, 0, way + 2.5f }, p2[3] = { 0, 0, way + ahead };
+    for ( float *p : { p0, p1, p2 } )
+        tubeAxis( p[2], w.tubeSeed, p[0], p[1] );
+    float fw[3], v[3];
+    for ( int i = 0; i < 3; ++i )
+    {
+        fw[i] = p1[i] - p0[i];
+        v[i] = p2[i] - p0[i];
+    }
+    const float len = sqrtf( fw[0] * fw[0] + fw[1] * fw[1] + fw[2] * fw[2] ),
+                flat = sqrtf( fw[0] * fw[0] + fw[2] * fw[2] );
+    const float rt[3] = { fw[2] / flat, 0.f, -fw[0] / flat };
+    for ( float &x : fw )
+        x /= len;
+    const float up[3] = { fw[1] * rt[2] - fw[2] * rt[1], fw[2] * rt[0] - fw[0] * rt[2], fw[0] * rt[1] - fw[1] * rt[0] };
+    const auto  dot = [&]( const float *a )
+    { return a[0] * v[0] + a[1] * v[1] + a[2] * v[2]; };
+    const float d = 0.95f / std::max( dot( fw ), 1e-3f );
+    glUniform4f( loc, d * dot( rt ), d * dot( up ), w.tube[1] < 0.5f ? w.tube[0] : 0.f, w.tube[2] * ( way + ahead ) );
+}
+
+// ---- The 3D labs ------------------------------------------------------------------
+void ChainPasses::draw3D( const ChainCam &cam )
+{
+    using ClockT = std::chrono::steady_clock;
+    const auto began = ClockT::now();
+    const auto ms = [&]()
+    { return std::chrono::duration<double, std::milli>( ClockT::now() - began ).count(); };
+    RunS            &r = m_run;
+    const ChainWalk &walk = *r.walk;
+    const LabScene  &scene = *r.scene;
+
+    GLuint geom = geometry( m_source, walk );
+    if ( !geom )
+    {
+        // A structure fade waits at 0 % until its program (both worlds) is built (ChainLab::moveFade()), but this frame
+        // asked for that program and drew no geometry while it was being forged: one frame of fog, black, at every
+        // walk that started a structure fade (ChainSlice3D at a section change, the jump screening of the labs,
+        // 02.12.2026).  The world without the waiting fade -- the same picture at 0 %, built before -- stands in.
+        ChainWorld stands = walk.shown();
+        for ( int s = 5; s <= 7; ++s )
+            stands.fading[s] = walk.fading[s] && walk.f[s] > 0.f;
+        geom = geometry( m_source, stands );
+    }
+    // Without a program the world is fog; the program forged meanwhile (18 s under load in the screening) brought the
+    // whole world in one frame.  The last pass mixes it in over ~1 s instead (geomHide).
+    const float dt = std::clamp( scene.sceneTime - m_hideT, 0.f, 0.1f );
+    m_hideT = scene.sceneTime;
+    m_hide = !geom ? 1.f : ( scene.freezeTime >= 0.f ? 0.f : std::max( 0.f, m_hide - dt ) );
+    const double t_sel = ms();
+
+    makeTargets( std::max( r.view[2], 1 ), std::max( r.view[3], 1 ) );
+    glViewport( 0, 0, m_w, m_h );
     // The planes' coordinates of the last frame, side by side on a quarter of the grid: where a magnified spot of the
     // photo sweeps over a surface within a frame or two, the last pass reads it coarser (calmLod() there, as
     // acCalmLod() in the flat lab).
-    const int w4 = std::max( W / 4, 1 ), h4 = std::max( H / 4, 1 );
-    if ( !m_pvTex[0] || m_pvW != 3 * w4 || m_pvH != h4 )
-    {
-        if ( !m_pvTex[0] )
-        {
-            glGenTextures( 1, &m_pvTex[0] );
-            glGenFramebuffers( 1, &m_pvFbo[0] );
-        }
-        make_tex( m_pvTex[0], GL_RG32F, GL_RG, 3 * w4, h4 );
-        glBindFramebuffer( GL_FRAMEBUFFER, m_pvFbo[0] );
-        glFramebufferTexture2D( GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_pvTex[0], 0 );
-        m_pvW = 3 * w4;
-        m_pvH = h4;
-    }
-    const double clock_s = std::chrono::duration<double>( EngineClock::now().time_since_epoch() ).count();
-    const float  since = static_cast<float>( clock_s - m_cpLastAt );
-    const float  prev_rate = m_cpLast3[0] >= 0 && since > 1e-4f && since < 0.25f ? 1.f / since : 0.f;
-    m_cpLastAt = clock_s;
-    for ( int i = 0; i < 3 && prev_rate > 0.f; ++i )
-    {
-        glBindFramebuffer( GL_READ_FRAMEBUFFER, m_cpFbo[m_cpLast3[i]] );
-        glBindFramebuffer( GL_DRAW_FRAMEBUFFER, m_pvFbo[0] );
-        glBlitFramebuffer( 0, 0, W, H, i * w4, 0, ( i + 1 ) * w4, h4, GL_COLOR_BUFFER_BIT, GL_NEAREST );
-    }
+    const int w4 = std::max( m_w / 4, 1 ), h4 = std::max( m_h / 4, 1 );
+    makePrev( 1, 3 * w4, h4 );
+    const float rate = frameRate();
+    r.rate[0] = m_last[0] >= 0 ? rate : 0.f;
+    for ( int pl = 0; pl < 3 && r.rate[0] > 0.f; ++pl )
+        keepLast( m_last[pl], m_prev[0], pl * w4, w4, h4 );
 
-    // 1. Geometry into the G-buffer (no program yet: every pixel misses -- fog).
-    glBindFramebuffer( GL_FRAMEBUFFER, m_gbFbo );
-    const GLenum bufs[2] = { GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1 };
-    glDrawBuffers( 2, bufs );
+    drawBodies( geom, cam );
+
+    // The pieces of the photo on the surface (stage P), and how far they have come: the surface breaks into them and
+    // joins again (ChainLab::nextSkin() never fades from one class of pieces straight to another).
+    int   piece_k = 0;
+    float piece_v = 0.f;
+    if ( const std::vector<int> &branch = m_source.branches( PieceStage );
+         !branch.empty() && glGetUniformLocation( scene.prog, "pieceK" ) >= 0 )
+    {
+        const int   n = static_cast<int>( branch.size() );
+        const float f = walk.fading[PieceStage] ? smooth01( walk.f[PieceStage] ) : 0.f;
+        const bool  from = classPos( walk.x0[PieceStage], n ) > 0;
+        const float x = std::clamp( from ? walk.x0[PieceStage] : walk.x1[PieceStage], 0.f, 0.9999f );
+        const int   k = classPos( x, n );
+        r.pieces = k <= 0 ? 0.f : ( from ? 1.f - f : f );
+        piece_k = r.pieces > 0.f ? branch[static_cast<size_t>( k )] : 0;
+        piece_v = within( x, n );
+    }
+    const auto run_pieces = [&]( int plane )
+    {
+        if ( piece_k <= 0 )
+            return -1;
+        const int out = cut( walk, plane, piece_k, piece_v );
+        if ( r.pieces >= 1.f )
+            return out;
+        const int whole = spare( 1u << out );
+        pass( IdPass, -1, -1, whole, 0.f, 0.f );
+        const int mixed = spare( ( 1u << out ) | ( 1u << whole ) );
+        pass( MixPass, whole, out, mixed, 0.f, r.pieces );
+        return mixed;
+    };
+
+    // The chain once per plane of projection, from the G-buffer.
+    const float     weak = weakness( walk ) * ( 1.f - r.pieces ); // pieces are a picture of their own
+    const double    t_geom = ms();
+    const PassProg &st = passProg( Start3DPass );
+    const GLint     st_g = glGetUniformLocation( st.prog, "texGPos" ), st_pl = glGetUniformLocation( st.prog, "plane" ),
+                    st_sd = glGetUniformLocation( st.prog, "solidP" );
+    const float     solid = scene.knobs.value( "solidP", 0.f );
+    const int       code = orderCode( walk.x0[OrderStage] );
+    for ( int pl = 0; pl < 3; ++pl )
+    {
+        glBindFramebuffer( GL_FRAMEBUFFER, m_start.fbo ); // this plane's start: its own RGBA32F target
+        glUseProgram( st.prog );
+        glActiveTexture( GL_TEXTURE0 + 45 );
+        glBindTexture( GL_TEXTURE_2D, m_body[0].tex );
+        glUniform1i( st_g, 45 );
+        glUniform1i( st_pl, pl );
+        glUniform1f( st_sd, solid );
+        glDrawArrays( GL_TRIANGLES, 0, 3 );
+        r.start = m_start.tex;
+        int res = runOrder( walk, run_pieces( pl ), code );
+        if ( weak > 0.f )
+        {
+            const int out = spare( 1u << res );
+            pass( FallbackPass, res, -1, out, 0.f, weak );
+            res = out;
+        }
+        r.busy |= 1u << res;
+        m_last[pl] = res;
+    }
+    static const bool SpecLog = getenv( "KALEIDO_SPEC_LOG" ) != nullptr;
+    if ( const double t_all = ms(); SpecLog && t_all > 15.0 )
+        fprintf( stderr, "CHAIN3D slow frame: %.1f ms (select %.1f, geom %.1f, passes %.1f)%s%s\n", t_all, t_sel,
+                 t_geom - t_sel, t_all - t_geom, r.slow.empty() ? "" : " first draws:", r.slow.c_str() );
+}
+
+void ChainPasses::drawBodies( GLuint geom, const ChainCam &cam ) const
+{
+    const LabScene      &scene = *m_run.scene;
+    const ChainWalk     &walk = *m_run.walk;
+    const AudioFeatures &f = *scene.audio;
+    glBindFramebuffer( GL_FRAMEBUFFER, m_body[0].fbo );
+    glDrawBuffers( 2, BothTargets );
     if ( geom )
     {
         glUseProgram( geom );
-        auto loc = [&]( const char *n )
-        { return glGetUniformLocation( geom, n ); };
-        for ( const Uniform *u : m_uniforms )
+        const auto put = [geom]( const char *name, float v )
         {
-            const std::string &nm = u->getName();
-            if ( !nm.empty() && nm.back() == 'P' )
-            {
-                const GLint l = loc( nm.c_str() );
-                if ( l >= 0 )
-                    glUniform1f( l, u->snapshotValue() );
-            }
-        }
-        GLint l = loc( "resolution" );
-        if ( l >= 0 )
-            glUniform2f( l, static_cast<float>( m_width ), static_cast<float>( m_height ) );
-        l = loc( "sceneTime" );
-        if ( l >= 0 )
-            glUniform1f( l, m_lastSceneTime );
-        l = loc( "sceneAdvance" );
-        if ( l >= 0 )
-            glUniform1f( l, f.audioAdvance - m_advanceAtReset );
-        l = loc( "audioAdvance" );
-        if ( l >= 0 )
-            glUniform1f( l, f.audioAdvance );
-        l = loc( "audioPhase" );
-        if ( l >= 0 )
-            glUniform1f( l, f.audioRotPhase );
-        l = loc( "audioSpread" );
-        if ( l >= 0 )
-            glUniform1f( l, f.spectralSpread );
-        l = loc( "audioSwell" );
-        if ( l >= 0 )
-            glUniform1f( l, f.swell );
-        l = loc( "audioKick" );
-        if ( l >= 0 )
-            glUniform1f( l, f.kickVis );
-        l = loc( "audioMode" );
-        if ( l >= 0 )
-            glUniform1f( l, f.musicalMode );
-        l = loc( "audioLevel" );
-        if ( l >= 0 )
-            glUniform1f( l, f.overallLevel );
-        l = loc( "walkHost" );
-        if ( l >= 0 )
-            glUniform1f( l, m_walk.active ? 1.f : 0.f );
-        static const char *WalkNames[3] = { "walkSpace", "walkCore", "walkBody" };
+            if ( const GLint l = glGetUniformLocation( geom, name ); l >= 0 )
+                glUniform1f( l, v );
+        };
+        for ( const Uniform *u : scene.knobs.all() )
+            if ( const std::string &name = u->getName(); !name.empty() && name.back() == 'P' )
+                put( name.c_str(), u->snapshotValue() );
+        put( "sceneTime", scene.sceneTime );
+        put( "sceneAdvance", f.audioAdvance - scene.startAdvance );
+        put( "audioAdvance", f.audioAdvance );
+        put( "audioPhase", f.audioRotPhase );
+        put( "audioSpread", f.spectralSpread );
+        put( "audioSwell", f.swell );
+        put( "audioKick", f.kickVis );
+        put( "audioMode", f.musicalMode );
+        put( "audioLevel", f.overallLevel );
+        put( "walkHost", walk.active ? 1.f : 0.f );
+        put( "camHost", glGetUniformLocation( scene.prog, "camHost" ) >= 0 ? 1.f : 0.f );
+        put( "camZ", cam.z );
+        glUniform2f( glGetUniformLocation( geom, "resolution" ), static_cast<float>( scene.width ),
+                     static_cast<float>( scene.height ) );
+        glUniform3f( glGetUniformLocation( geom, "camGaze" ), static_cast<float>( cam.g0 ),
+                     static_cast<float>( cam.g1 ), cam.f );
+        static const char *Walk[3] = { "walkSpace", "walkCore", "walkBody" };
         for ( int i = 0; i < 3; ++i )
-        {
-            l = loc( WalkNames[i] );
-            if ( l >= 0 )
-            {
-                const int s = 5 + i;
-                glUniform3f( l, m_walk.x0[s], m_walk.fading[s] ? m_walk.x1[s] : m_walk.x0[s],
-                             m_walk.fading[s] ? m_walk.f[s] : 0.f );
-            }
-        }
-        l = loc( "camHost" );
-        if ( l >= 0 )
-            glUniform1f( l, m_camHostLoc >= 0 ? 1.f : 0.f );
-        l = loc( "camZ" );
-        if ( l >= 0 )
-            glUniform1f( l, m_cam.z );
-        l = loc( "camGaze" );
-        if ( l >= 0 )
-            glUniform3f( l, static_cast<float>( m_cam.g0 ), static_cast<float>( m_cam.g1 ), m_cam.f );
+            glUniform3f( glGetUniformLocation( geom, Walk[i] ), walk.x0[5 + i], walk.goal( 5 + i ),
+                         walk.fading[5 + i] ? walk.f[5 + i] : 0.f );
         static GLuint last_geom = 0;
-        const auto    td0 = std::chrono::steady_clock::now();
+        const auto    began = std::chrono::steady_clock::now();
         glDrawArrays( GL_TRIANGLES, 0, 3 );
         if ( geom != last_geom && getenv( "KALEIDO_SPEC_LOG" ) )
             fprintf( stderr, "GEOM first draw %u: %.1f ms\n", geom,
-                     std::chrono::duration<double, std::milli>( std::chrono::steady_clock::now() - td0 ).count() );
+                     std::chrono::duration<double, std::milli>( std::chrono::steady_clock::now() - began ).count() );
         last_geom = geom;
     }
     else
@@ -1147,277 +1059,38 @@ void EffectShader::runChain3D( const AudioFeatures &f )
         glClearBufferfv( GL_COLOR, 0, miss );
         glClearBufferfv( GL_COLOR, 1, up );
     }
-    glDrawBuffers( 1, bufs );
+}
 
-    // 2. The colour chain once per projection plane, from the G-buffer.
-    float speed_p = 0.5f, solid_p = 0.f, tilt_p = 0.f;
-    for ( const Uniform *u : m_uniforms )
+void ChainPasses::hand3D() const
+{
+    const RunS  &r = m_run;
+    const GLuint prog = r.scene->prog;
+    const auto   bind = [prog]( int unit, GLuint tex, const char *name )
     {
-        if ( u->getName() == "speedP" )
-            speed_p = u->snapshotValue();
-        if ( u->getName() == "solidP" )
-            solid_p = u->snapshotValue();
-    }
-    int    start = -1;
-    GLuint target = 0;  // a pass with a framebuffer of its own (the pieces: two targets)
-    bool   raw[8] = {}; // which coordinate textures hold an unmirrored start (startsRaw())
-    auto   pass = [&]( const std::string &file, int in, int inB, int out, float subV, float mixF )
-    {
-        const PassProg &p = passProg( file );
-        if ( !p.prog )
-            return;
-        glBindFramebuffer( GL_FRAMEBUFFER, target ? target : m_cpFbo[out] );
-        glUseProgram( p.prog );
-        glActiveTexture( GL_TEXTURE0 + 41 );
-        glBindTexture( GL_TEXTURE_2D, in >= 0 ? m_cpTex[in] : glcoreDummyTex2D() );
-        glActiveTexture( GL_TEXTURE0 + 42 );
-        glBindTexture( GL_TEXTURE_2D, inB >= 0 ? m_cpTex[inB] : glcoreDummyTex2D() );
-        glActiveTexture( GL_TEXTURE0 + 47 );
-        glBindTexture( GL_TEXTURE_2D, start >= 0 ? m_stTex : glcoreDummyTex2D() );
-        if ( p.texIn >= 0 )
-            glUniform1i( p.texIn, 41 );
-        if ( p.texB >= 0 )
-            glUniform1i( p.texB, 42 );
-        if ( p.texStart >= 0 )
-            glUniform1i( p.texStart, 47 );
-        if ( p.useStart >= 0 )
-            glUniform1i( p.useStart, start >= 0 ? 1 : 0 );
-        if ( p.firstPass >= 0 )
-            glUniform1i( p.firstPass, in < 0 ? 1 : 0 );
-        if ( p.rawIn >= 0 )
-            glUniform1i( p.rawIn, ( in >= 0 && raw[in] ? 1 : 0 ) | ( inB >= 0 && raw[inB] ? 2 : 0 ) );
-        raw[out] = startsRaw( file, in, inB, raw );
-        if ( p.subV >= 0 )
-            glUniform1f( p.subV, subV );
-        if ( p.mixF >= 0 )
-            glUniform1f( p.mixF, mixF );
-        if ( p.chainOff >= 0 )
-            glUniform2f( p.chainOff, 0.f, 0.f );
-        if ( p.bakeSize >= 0 )
-            glUniform1f( p.bakeSize, 0.f );
-        if ( p.res >= 0 )
-            glUniform2f( p.res, static_cast<float>( m_width ), static_cast<float>( m_height ) );
-        if ( p.sceneTime >= 0 )
-            glUniform1f( p.sceneTime, m_lastSceneTime );
-        if ( p.adv >= 0 )
-            glUniform1f( p.adv, f.audioAdvance );
-        if ( p.phase >= 0 )
-            glUniform1f( p.phase, f.audioRotPhase );
-        if ( p.spread >= 0 )
-            glUniform1f( p.spread, f.spectralSpread );
-        if ( p.speed >= 0 )
-            glUniform1f( p.speed, speed_p );
-        if ( p.tilt >= 0 )
-            glUniform1f( p.tilt, tilt_p );
-        if ( p.swell >= 0 )
-            glUniform1f( p.swell, f.swell );
-        if ( p.scale >= 0 )
-            glUniform1f( p.scale, 1.f );
-        // (shared programs, see runChainPasses(): what the flat labs set there is set here as well)
-        if ( p.tiltA >= 0 )
-            glUniform1f( p.tiltA, m_walk.tiltA );
-        if ( p.walkHost >= 0 )
-            glUniform1f( p.walkHost, m_walk.active ? 1.f : 0.f );
-        if ( p.pieceW >= 0 )
-            glUniform4f( p.pieceW, m_walk.pieceW[0], m_walk.pieceW[1], m_walk.pieceW[2], m_walk.pieceW[3] );
-        bindParts( p, m_lastInterp );
-        const auto td = ClockT::now();
-        glDrawArrays( GL_TRIANGLES, 0, 3 );
-        if ( spec_log && drawn_once.insert( p.prog ).second && ms_since( td ) > 2.0 )
-        {
-            char b[160];
-            snprintf( b, sizeof b, " %s %.1f", file.substr( file.find_last_of( '\\' ) + 1 ).c_str(), ms_since( td ) );
-            slow_draws += b;
-        }
+        glActiveTexture( GL_TEXTURE0 + unit );
+        glBindTexture( GL_TEXTURE_2D, tex ? tex : glcoreDummyTex2D() );
+        glUniform1i( glGetUniformLocation( prog, name ), unit );
     };
-    unsigned busy = 0;
-    auto     free_tex = [&]( unsigned also )
-    { for( int i = 0; i < 8; ++i ) if( !( ( busy | also ) & ( 1u << i ) ) ) return i; return 0; };
-    // The pieces of the photo on the surface (stage P), and how far they have come: the surface breaks into them and
-    // joins again (nextSkin() never fades from one class of pieces straight to another).
-    int   piece_k = 0;
-    float piece_v = 0.f, piece_f = 0.f;
-    if ( const auto o = m_chainOrd.find( kWalkKnob[PieceStage] );
-         o != m_chainOrd.end() && !o->second.empty() && glGetUniformLocation( m_shProgId, "pieceK" ) >= 0 )
-    {
-        const int   n = static_cast<int>( o->second.size() );
-        const bool  fade = m_walk.fading[PieceStage];
-        const float fs = fade ? smooth01( m_walk.f[PieceStage] ) : 0.f;
-        const bool  from = classPos( m_walk.x0[PieceStage], n ) > 0;
-        const float x = std::clamp( from ? m_walk.x0[PieceStage] : m_walk.x1[PieceStage], 0.f, 0.9999f );
-        const int   k = classPos( x, n );
-        piece_f = k <= 0 ? 0.f : ( from ? 1.f - fs : fs );
-        piece_k = piece_f > 0.f ? o->second[static_cast<size_t>( k )] : 0;
-        piece_v = x * static_cast<float>( n ) - static_cast<float>( k );
-    }
-    auto run_pieces = [&]( int plane ) -> int
-    {
-        if ( piece_k <= 0 )
-            return -1;
-        if ( !m_piTex[plane] )
-        {
-            glGenTextures( 1, &m_piTex[plane] );
-            glGenFramebuffers( 1, &m_piFbo[plane] );
-            glActiveTexture( GL_TEXTURE0 + 41 );
-            make_tex( m_piTex[plane], GL_RGBA16F );
-        }
-        const int out = free_tex( 0u );
-        glBindFramebuffer( GL_FRAMEBUFFER, m_piFbo[plane] );
-        glFramebufferTexture2D( GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_cpTex[out], 0 );
-        glFramebufferTexture2D( GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D, m_piTex[plane], 0 );
-        glDrawBuffers( 2, bufs );
-        target = m_piFbo[plane];
-        pass( passFile( 'P', piece_k ), -1, -1, out, piece_v, 0.f );
-        target = 0;
-        if ( piece_f >= 1.f )
-            return out;
-        const int whole = free_tex( 1u << out );
-        pass( "..\\Engine\\ChainPass\\Id.frag", -1, -1, whole, 0.f, 0.f );
-        const int mixed = free_tex( ( 1u << out ) | ( 1u << whole ) );
-        pass( "..\\Engine\\ChainPass\\Mix.frag", whole, out, mixed, 0.f, piece_f );
-        return mixed;
-    };
-    auto run_order = [&]( int code, int first ) -> int
-    {
-        int cur = first;
-        for ( int pos = 0; pos < 4; ++pos )
-        {
-            const int               s = ( code >> ( 2 * pos ) ) & 3;
-            const std::vector<int> &ord = m_chainOrd[kWalkKnob[s]];
-            const int               n = static_cast<int>( ord.size() );
-            const float             x0 = m_walk.x0[s], x1 = m_walk.x1[s];
-            const int               p0 = classPos( x0, n );
-            const float v0 = ( x0 < 0.f ? 0.f : ( x0 > 0.9999f ? 0.9999f : x0 ) ) * n - static_cast<float>( p0 );
-            const bool              fade = m_walk.active && m_walk.fading[s] && m_walk.f[s] > 0.f;
-            const unsigned          keep = cur >= 0 ? ( 1u << cur ) : 0u;
-            if ( !fade )
-            {
-                if ( p0 == 0 )
-                    continue;
-                const int out = free_tex( keep );
-                pass( passFile( Stage[s], ord[p0] ), cur, -1, out, v0, 0.f );
-                cur = out;
-                continue;
-            }
-            const int   p1 = classPos( x1, n );
-            const float v1 = ( x1 < 0.f ? 0.f : ( x1 > 0.9999f ? 0.9999f : x1 ) ) * n - static_cast<float>( p1 );
-            const int   ta = free_tex( keep );
-            pass( p0 == 0 ? std::string( "..\\Engine\\ChainPass\\Id.frag" ) : passFile( Stage[s], ord[p0] ), cur, -1,
-                  ta, v0, 0.f );
-            const int tb = free_tex( keep | ( 1u << ta ) );
-            pass( p1 == 0 ? std::string( "..\\Engine\\ChainPass\\Id.frag" ) : passFile( Stage[s], ord[p1] ), cur, -1,
-                  tb, v1, 0.f );
-            const int out = free_tex( ( 1u << ta ) | ( 1u << tb ) );
-            pass( "..\\Engine\\ChainPass\\Mix.frag", ta, tb, out, 0.f, smooth01( m_walk.f[s] ) );
-            cur = out;
-        }
-        if ( cur < 0 )
-        {
-            cur = free_tex( 0 );
-            pass( "..\\Engine\\ChainPass\\Id.frag", -1, -1, cur, 0.f, 0.f );
-        }
-        return cur;
-    };
-    float w = 1.f;
-    for ( int s = 0; s < 4; ++s )
-    {
-        const int n = static_cast<int>( m_chainOrd[kWalkKnob[s]].size() );
-        const int p0 = classPos( m_walk.x0[s], n );
-        if ( m_walk.active && m_walk.fading[s] && m_walk.f[s] > 0.f )
-        {
-            const float fs = smooth01( m_walk.f[s] );
-            const int   p1 = classPos( m_walk.x1[s], n );
-            w *= ( p0 <= Weak[s] ? 1.f - fs : 0.f ) + ( p1 <= Weak[s] ? fs : 0.f );
-        }
-        else
-            w *= p0 <= Weak[s] ? 1.f : 0.f;
-    }
-    w *= 1.f - piece_f; // pieces are a picture of their own
-    const double    t_geom = ms_since( tc0 );
-    const PassProg &st = passProg( "..\\Engine\\ChainPass\\Start3D.frag" );
-    const GLint     st_g = glGetUniformLocation( st.prog, "texGPos" ), st_pl = glGetUniformLocation( st.prog, "plane" ),
-                    st_sd = glGetUniformLocation( st.prog, "solidP" );
-    const int       code = fixed_order ? 228 : m_permCodes[classPos( m_walk.x0[8], 24 )];
-    int             res[3];
-    for ( int pl = 0; pl < 3; ++pl )
-    {
-        start = -1;
-        glBindFramebuffer( GL_FRAMEBUFFER, m_stFbo ); // this plane's start: its own RGBA32F target
-        glUseProgram( st.prog );
-        glActiveTexture( GL_TEXTURE0 + 45 );
-        glBindTexture( GL_TEXTURE_2D, m_gbTex[0] );
-        if ( st_g >= 0 )
-            glUniform1i( st_g, 45 );
-        if ( st_pl >= 0 )
-            glUniform1i( st_pl, pl );
-        if ( st_sd >= 0 )
-            glUniform1f( st_sd, solid_p );
-        glDrawArrays( GL_TRIANGLES, 0, 3 );
-        start = 0;
-        int r = run_order( code, run_pieces( pl ) );
-        if ( w > 0.f )
-        {
-            const int out = free_tex( 1u << r );
-            pass( "..\\Engine\\ChainPass\\Fallback.frag", r, -1, out, 0.f, w );
-            r = out;
-        }
-        busy |= 1u << r;
-        res[pl] = m_cpLast3[pl] = r;
-    }
-    start = -1;
-
-    // 3. Restore, and hand the G-buffer and the three chains to the lab's last pass.
-    glBindFramebuffer( 0x8CA9, draw_fb );
-    glBindFramebuffer( 0x8CA8, read_fb );
-    glViewport( vp[0], vp[1], vp[2], vp[3] );
-    if ( blend )
-        glEnable( GL_BLEND );
-    if ( depth )
-        glEnable( GL_DEPTH_TEST );
-    if ( scissor )
-        glEnable( GL_SCISSOR_TEST );
-    glBindVertexArray( static_cast<GLuint>( vao ) );
-    glUseProgram( m_shProgId );
-    static const int   Unit[5] = { 45, 46, 40, 43, 44 };
-    static const char *Sam[5] = { "texGPos", "texGNrm", "texChain0", "texChain1", "texChain2" };
-    const GLuint       texs[5] = { m_gbTex[0], m_gbTex[1], m_cpTex[res[0]], m_cpTex[res[1]], m_cpTex[res[2]] };
-    for ( int i = 0; i < 5; ++i )
-    {
-        glActiveTexture( GL_TEXTURE0 + Unit[i] );
-        glBindTexture( GL_TEXTURE_2D, texs[i] );
-        const GLint l = glGetUniformLocation( m_shProgId, Sam[i] );
-        if ( l >= 0 )
-            glUniform1i( l, Unit[i] );
-    }
-    const GLint lo = glGetUniformLocation( m_shProgId, "chainOff" );
-    if ( lo >= 0 )
-        glUniform2f( lo, static_cast<float>( vp[0] ), static_cast<float>( vp[1] ) );
+    bind( 45, m_body[0].tex, "texGPos" );
+    bind( 46, m_body[1].tex, "texGNrm" );
+    bind( 40, m_coord[m_last[0]].tex, "texChain0" );
+    bind( 43, m_coord[m_last[1]].tex, "texChain1" );
+    bind( 44, m_coord[m_last[2]].tex, "texChain2" );
+    glUniform2f( glGetUniformLocation( prog, "chainOff" ), static_cast<float>( r.view[0] ),
+                 static_cast<float>( r.view[1] ) );
+    glUniform1f( glGetUniformLocation( prog, "geomHide" ), m_hide );
     // The pieces' joints and light, one texture per plane.
-    if ( const GLint lk = glGetUniformLocation( m_shProgId, "pieceK" ); lk >= 0 )
+    if ( const GLint lk = glGetUniformLocation( prog, "pieceK" ); lk >= 0 )
     {
+        glUniform1f( lk, r.pieces );
         static const char *Skin[3] = { "texSkin0", "texSkin1", "texSkin2" };
-        static const int   SkinUnit[3] = { 41, 42, 47 }; // the passes' units, free again
-        glUniform1f( lk, piece_f );
+        static const int   Unit[3] = { 41, 42, 47 }; // the passes' units, free again
         for ( int i = 0; i < 3; ++i )
-        {
-            glActiveTexture( GL_TEXTURE0 + SkinUnit[i] );
-            glBindTexture( GL_TEXTURE_2D, piece_f > 0.f && m_piTex[i] ? m_piTex[i] : glcoreDummyTex2D() );
-            glUniform1i( glGetUniformLocation( m_shProgId, Skin[i] ), SkinUnit[i] );
-        }
+            bind( Unit[i], r.pieces > 0.f ? m_piece[i].tex : 0u, Skin[i] );
     }
-    if ( const GLint lr = glGetUniformLocation( m_shProgId, "prevRate" ); lr >= 0 )
+    if ( const GLint lr = glGetUniformLocation( prog, "prevRate" ); lr >= 0 )
     {
-        glUniform1f( lr, prev_rate );
-        glActiveTexture( GL_TEXTURE0 + ChainPrevUnit );
-        glBindTexture( GL_TEXTURE_2D, m_pvTex[0] );
-        glUniform1i( glGetUniformLocation( m_shProgId, "texPrev3" ), ChainPrevUnit );
+        glUniform1f( lr, r.rate[0] );
+        bind( 49, m_prev[0].tex, "texPrev3" );
     }
-    const GLint lh = glGetUniformLocation( m_shProgId, "geomHide" );
-    if ( lh >= 0 )
-        glUniform1f( lh, m_geomHide );
-    glActiveTexture( static_cast<GLenum>( active_tex ) );
-    const double t_all = ms_since( tc0 );
-    if ( spec_log && t_all > 15.0 )
-        fprintf( stderr, "CHAIN3D slow frame: %.1f ms (select %.1f, geom %.1f, passes %.1f)%s%s\n", t_all, t_sel,
-                 t_geom - t_sel, t_all - t_geom, slow_draws.empty() ? "" : " first draws:", slow_draws.c_str() );
 }

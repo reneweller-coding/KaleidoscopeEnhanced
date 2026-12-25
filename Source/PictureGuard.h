@@ -309,7 +309,7 @@ private:
  *
  *  @brief
  *  Decides about a lab's next world, which was drawn out of sight, tiny and with the photos on screen
- *  (EffectShader::stepTrial()): taken, or rolled again.
+ *  (ChainLab::stepTrial()): taken, or rolled again.
  *
  *  A world gets two numbers, one per photo: the least structure (PictureGuard::structure()) over the moments it was
  *  looked at.  Both photos should show it, so that it may stand beside a world with the other one; after a few rolls

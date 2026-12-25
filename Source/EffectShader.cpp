@@ -16,6 +16,8 @@
 #include "shader_setup.h"
 #include "ShaderForge.h"
 #include "EffectShader.h"
+#include "ActLab.h"
+#include "ChainLab.h"
 #include "ComputeFX.h"
 #include "FrameParts.h"
 #include "coreclock.h"
@@ -31,36 +33,13 @@
 #include <set>
 #include <algorithm>
 #include <fstream>
+#include <map>
 #include <sstream>
+#include <typeinfo>
 #include <QtCore/qdir.h>
-#include <QtCore/QSet>
-#include "PlatformQt.h"
 #include <QtCore/qfileinfo.h>
 
 #include <GL/GLU.h>
-
-/**  Whether Engine/ChainPass holds a file of this name.
- *
- * @param file  The bare file name, e.g. "Final_ChainLab2D.frag". (in)
- *
- * @return
- *   True if it is there.
- *
- * One listing of the folder, read once, instead of an fopen() per preset entry: 8,400 at every start, nearly all
- * of them for files that do not exist.  Compared without case, as Windows does.
- **/
-static bool chainPassHas( const std::string &file )
-{
-    static const QSet<QString> Names = []
-    {
-        QSet<QString> n;
-        for ( const QString &f :
-              QDir( Platform::assetPath( QString( "..\\Engine\\ChainPass" ) ) ).entryList( QDir::Files ) )
-            n.insert( f.toLower() );
-        return n;
-    }();
-    return Names.contains( QString::fromStdString( file ).toLower() );
-}
 
 // Constructor
 EffectShader::EffectShader( const std::string &filenameFragmentShader, unsigned int minTimeSolo,
@@ -80,36 +59,9 @@ EffectShader::EffectShader( const std::string &filenameFragmentShader, unsigned 
 
     m_fragmentShaderFilename = filenameFragmentShader;
 
-    // A chain lab with a generated pass shader set runs its chain as passes
-    // (runChainPasses) and compiles the small final shader instead of its
-    // all-classes uber-shader (which the editor and the catalogue keep).
-    {
-        std::string s = filenameFragmentShader;
-        size_t      a = s.find_last_of( "\\/" );
-        std::string base = s.substr( a == std::string::npos ? 0 : a + 1 );
-        size_t      d = base.rfind( ".frag" );
-        if ( d != std::string::npos )
-            base = base.substr( 0, d );
-        const std::string fin = "..\\Engine\\ChainPass\\Final_" + base + ".frag";
-        if ( M_ChainRunner && !getenv( "KALEIDO_NO_CHAINPASS" ) && chainPassHas( "Final_" + base + ".frag" ) )
-        {
-            m_compileFile = fin;
-            const std::string t = textFileRead( m_compileFile.c_str() );
-            if ( !t.empty() )
-            {
-                if ( const char *b = strstr( t.c_str(), "// @chainbake " ) )
-                    m_chainBake = atoi( b + 14 );
-                m_chain3D = strstr( t.c_str(), "// @chain3d" ) != nullptr;
-            }
-            if ( m_chain3D )
-            {
-                const std::string g = "..\\Engine\\ChainPass\\Geom_" + base + ".frag";
-                m_geomSrc = textFileRead( g.c_str() );
-                if ( m_geomSrc.empty() )
-                    m_chain3D = false;
-            }
-        }
-    }
+    // A chain lab with a generated pass shader set runs its chain as passes (ChainPasses) and compiles the small final
+    // shader instead of its all-classes uber-shader (which the editor and the catalogue keep).
+    m_compileFile = ChainSource::passesFile( filenameFragmentShader );
 
     // Optional per-scene bake compute shader: "X.frag" -> "X.comp", sibling of
     // the fragment file (same convention as Scene3DShader's .vert/.tesc/.comp
@@ -157,51 +109,39 @@ EffectShader::EffectShader( unsigned int minTimeSolo, unsigned int maxTimeSolo, 
 // Destructor
 EffectShader::~EffectShader()
 {
-    freeChainTextures();
     cleanShaderPrograms();
 }
 
-float                         EffectShader::M_DepthValid[2] = { 0.f, 0.f };
-float                         EffectShader::M_ShadowPass = 0.f;
-float                         EffectShader::M_ReviewSolo = 0.f;
-bool                          EffectShader::M_ChainRunner = false;
-bool                          EffectShader::M_Headless = false;
-bool                          EffectShader::M_ExprLog = qEnvironmentVariableIsSet( "KALEIDO_EXPR_LOG" );
-int                           EffectShader::M_ExprCompiled = 0;
-float                         EffectShader::M_ChainScale = 1.f;
-float                         EffectShader::M_CalmFadeMin = 0.f;
-bool                          EffectShader::M_ModOn = false; // the editor and the tools: off; the show turns it on
-float                         EffectShader::M_ModUser = 1.f;
-float                         EffectShader::M_ModAmount = 1.f;
-float                         EffectShader::M_ModRate = 1.f;
-bool                          EffectShader::M_ChainSS = true;
-float                         EffectShader::M_FreezeTime = -1.f;
-bool                          EffectShader::M_Frozen = false;
-float                         EffectShader::M_FixedDt = -1.f;
-float                         EffectShader::M_TimeRate = 1.f;
-float                         EffectShader::M_PhotoBMix = 0.f;
-float                         EffectShader::M_PhotoDepthAmt[2] = { 0.f, 0.f };
-GLuint                        EffectShader::M_PhotoPartsTex[2] = { 0, 0 };
-float                         EffectShader::M_PhotoFocus[4] = { 0.5f, 0.5f, 0.5f, 0.5f };
-float                         EffectShader::M_PhotoSubject[4] = { 1.f, 0.f, 1.f, 0.f };
-float                         EffectShader::M_PhotoDepthDist[2] = { 8.f, 80.f };
-float                         EffectShader::M_DepthPhoto[2] = { 0.f, 0.f };
-float                         EffectShader::M_PhotoMask[2] = { 0.f, 0.f };
-std::map<std::string, float>  EffectShader::M_ClassTaste;
-std::map<std::string, double> EffectShader::M_ClassSeen;
-std::set<std::string>         EffectShader::M_ClassSeenDirty;
-bool                          EffectShader::M_ClassNovelty = true;
-bool                          EffectShader::M_CueLive = false;
-int                           EffectShader::M_CueSections = 0;
-int                           EffectShader::M_CueDrops = 0;
-float                         EffectShader::M_ShadowExtent = EffectShader::ShadowExtent;
-float                         EffectShader::M_LightDir[3] = { 0.45f, 0.80f, -0.40f };
-float                         EffectShader::M_LightM[16] = { 1.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f,
-                                                             0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 1.f };
-float                         EffectShader::M_ShadowPass2 = 0.f;
-float                         EffectShader::M_LightDir2[3] = { -0.35f, 0.55f, 0.60f };
-float                         EffectShader::M_LightM2[16] = { 1.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f,
-                                                              0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 1.f };
+float  EffectShader::M_DepthValid[2] = { 0.f, 0.f };
+float  EffectShader::M_ShadowPass = 0.f;
+float  EffectShader::M_ReviewSolo = 0.f;
+bool   EffectShader::M_Headless = false;
+bool   EffectShader::M_ExprLog = qEnvironmentVariableIsSet( "KALEIDO_EXPR_LOG" );
+int    EffectShader::M_ExprCompiled = 0;
+bool   EffectShader::M_ModOn = false; // the editor and the tools: off; the show turns it on
+float  EffectShader::M_ModUser = 1.f;
+float  EffectShader::M_ModAmount = 1.f;
+float  EffectShader::M_ModRate = 1.f;
+float  EffectShader::M_FreezeTime = -1.f;
+bool   EffectShader::M_Frozen = false;
+float  EffectShader::M_FixedDt = -1.f;
+float  EffectShader::M_TimeRate = 1.f;
+float  EffectShader::M_PhotoBMix = 0.f;
+float  EffectShader::M_PhotoDepthAmt[2] = { 0.f, 0.f };
+GLuint EffectShader::M_PhotoPartsTex[2] = { 0, 0 };
+float  EffectShader::M_PhotoFocus[4] = { 0.5f, 0.5f, 0.5f, 0.5f };
+float  EffectShader::M_PhotoSubject[4] = { 1.f, 0.f, 1.f, 0.f };
+float  EffectShader::M_PhotoDepthDist[2] = { 8.f, 80.f };
+float  EffectShader::M_DepthPhoto[2] = { 0.f, 0.f };
+float  EffectShader::M_PhotoMask[2] = { 0.f, 0.f };
+float  EffectShader::M_ShadowExtent = EffectShader::ShadowExtent;
+float  EffectShader::M_LightDir[3] = { 0.45f, 0.80f, -0.40f };
+float  EffectShader::M_LightM[16] = { 1.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f,
+                                      0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 1.f };
+float  EffectShader::M_ShadowPass2 = 0.f;
+float  EffectShader::M_LightDir2[3] = { -0.35f, 0.55f, 0.60f };
+float  EffectShader::M_LightM2[16] = { 1.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f,
+                                       0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 1.f };
 
 /** KALEIDO_DEPTH_RANGE="near,far": the distances a photo's depth is laid on, for a calibration run (plan T2/T3). */
 static const bool s_depthRangeEnv = []
@@ -219,7 +159,8 @@ static const bool s_depthRangeEnv = []
 
 void EffectShader::cleanShaderPrograms()
 {
-    dropVariants( true ); // back to the generic program, variants released
+    if ( m_chainLab ) // back to the lab's own program, its variants released
+        m_shProgId = m_chainLab->variants().release( m_shProgId );
     // NOT glDeleteProgram: this program may be shared. 212 of the 831 scene
     // entries reuse a program another entry compiled -- almost all of them
     // the 3D-model families, where 24 shaders carry 238 scenes. Deleting it
@@ -274,7 +215,6 @@ static float soloCap()
 void EffectShader::resetParameters()
 {
     m_secCount = -1; // section memory restarts: the first sight is no door
-    m_labFirst = true;
     // Randomness PER SCENE instead of global.  With KALEIDO_SEED every
     // activation gets its own stream from (seed, shader name, appearance
     // counter).  Before, every draw depended on who came BEFORE this scene:
@@ -337,7 +277,7 @@ void EffectShader::resetParameters()
         m_clockBaseR = 100.f * next();
         // The 3D chains' camera (flight start, hold times) from the same hash: under KALEIDO_SEED a sample of
         // rolls shows the same views in every run, so two shader versions can be compared picture by picture.
-        m_cam.seed = ( h ^ 0x9e3779b9u ) | 1u;
+        m_labSeed = ( h ^ 0x9e3779b9u ) | 1u;
         // the modulation's seed from the same hash (its patch is wired on the first frame, see applyModulation())
         m_modSeed = ( h ^ 0x85ebca6bu ) | 1u;
         m_modWired = false;
@@ -361,9 +301,11 @@ void EffectShader::resetParameters()
     // their random stream stays exactly as before.
     m_gradeMode = m_gradeModes.empty() ? 0 : m_gradeModes[rand() % m_gradeModes.size()];
 
-    // A chain lab starts its walk afresh from the knobs just rolled.
-    m_walk.pending = true;
-    m_cam.pending = true;
+    // A laboratory starts afresh from the knobs just rolled.
+    if ( m_chainLab )
+        m_chainLab->activate();
+    if ( m_actLab )
+        m_actLab->activate();
     m_stateReset = true; // a scene with a state of its own seeds it anew
 
     // Under KALEIDO_SEED, log what was drawn: the proof that the same scene
@@ -384,23 +326,9 @@ void EffectShader::enableShader()
     ensureCompiled(); // lazy: compile on first use (see prepare())
     // A specialised variant chosen last frame takes over at the START of this
     // one, before setUniforms(), so every uniform of the frame goes to it.
-    if ( m_specRevert )
-    {
-        m_specRevert = false;
-        dropVariants( false );
-    }
-    if ( m_specNext )
-    {
-        if ( !m_genericProg )
-            m_genericProg = m_shProgId;
-        bindProgram( m_specNext );
-        m_specBound = m_specNextKey;
-        static const bool SpecLog = getenv( "KALEIDO_SPEC_LOG" ) != 0;
-        if ( SpecLog )
-            fprintf( stderr, "SPEC bind %u for %s\n", m_shProgId, fragmentName() );
-        m_specNext = 0;
-        m_specNextKey.clear();
-    }
+    if ( m_chainLab )
+        if ( const GLuint prog = m_chainLab->variants().next( m_shProgId ); prog != m_shProgId )
+            bindProgram( prog );
     glUseProgram( m_shProgId );
 }
 
@@ -417,29 +345,8 @@ void EffectShader::bindProgram( GLuint prog )
     m_sceneTimeUni = glGetUniformLocation( prog, "sceneTime" );
     for ( unsigned int i = 0; i < m_uniforms.size(); ++i )
         m_uniforms[i]->initUniform( prog );
-    // every other location cache is keyed by the program id and refreshes
-    // itself -- the walk's must not take the switch for a new activation
-    m_walkProgSwap = true;
+    // every other location cache is keyed by the program id and refreshes itself
 }
-
-void EffectShader::dropVariants( bool release )
-{
-    if ( m_genericProg && m_shProgId != m_genericProg )
-        bindProgram( m_genericProg );
-    m_genericProg = 0;
-    m_specBound.clear();
-    m_specNext = 0;
-    m_specNextKey.clear();
-    m_specWait = 0.f;
-    if ( release )
-    {
-        for ( auto &kv : m_specProgs )
-            shaderProgramRelease( kv.second );
-        m_specProgs.clear();
-        m_specLru.clear();
-    }
-}
-
 
 void EffectShader::setUniforms( double programTime, float interpolation, GLint texLoc1, GLint texLoc2 )
 {
@@ -610,7 +517,7 @@ void EffectShader::initUniforms( int width, int height )
     // A 3D lab forges its geometry variants: start the helper while this lab is
     // being prepared (the warm-up), not in its first frames -- its own GL
     // context costs the app a short stutter (ShaderForge.h).
-    if ( m_chain3D )
+    if ( !m_compileFile.empty() && ChainSource::of( m_fragmentShaderFilename, m_compileFile ).is3D() )
         shaderForgeStartHelper();
 
     // Entry drain: whatever this reports happened BEFORE initUniforms, not in
@@ -1058,23 +965,10 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
     // function, takes no AudioFeatures parameter.
     m_lastAudioForBake = f;
 
-    // Chain labs: the music steers the walk (no-op for every other shader).
-    stepChainWalk( f );
-    stepChainCam( f );
-    if ( !m_compileFile.empty() && m_glReady )
-    {
-        const auto began = std::chrono::steady_clock::now();
-        stepTrial();
-        const std::chrono::duration<double, std::milli> took = std::chrono::steady_clock::now() - began;
-        m_trial.worst = std::max( m_trial.worst, took.count() );
-    }
-    if ( !m_compileFile.empty() && m_glReady )
-    {
-        if ( m_chain3D )
-            runChain3D( f );
-        else
-            runChainPasses( f );
-    }
+    // A chain lab: the music steers it, and its chain is drawn (nothing for any other scene).
+    findLabs();
+    if ( m_chainLab )
+        m_chainLab->step( labScene() );
 
     // Per-program LOCATION CACHE: this used to perform ~45 string-keyed
     // glGetUniformLocation lookups per shader per FRAME - the single biggest
@@ -1376,7 +1270,9 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
     putAudio( locs, kept, AL_SPREAD, f.spectralSpread );
     putAudio( locs, kept, AL_MODE, f.musicalMode );
     putAudio( locs, kept, AL_PITCH, f.dominantPitch );
-    stepLabActs( f );
+    // A lab with acts: every uniform is set now, and its looks to come are drawn out of sight.
+    if ( m_actLab )
+        m_actLab->step( labScene() );
 }
 
 
@@ -1670,182 +1566,99 @@ bool EffectShader::usesBake()
     return m_usesBake == 1;
 }
 
-// ---- The labs that play in acts (24.12.2026) -----------------------------------
-// 100 random looks of each of the 25 labs on four photos: a long exposure and a long brush stroke average a finely
-// grained photo to one even grey (15 % and 11 % of the looks of ExposureLab and FlowPaintLab showed next to nothing), a
-// lattice of small cells grinds it to dust (DefectLab, 8 %).  The labs roll their looks in the shader; the app counts
-// the acts for them now, looks at every look before it comes (LabActs.h) and has it rolled again where there is nothing
-// to see.
+// ---- The laboratories (ChainLab.h, ActLab.h) --------------------------------------
 
-void EffectShader::putLabActs()
+void EffectShader::findLabs()
 {
-    const float before = m_lab.before(), here = m_lab.now();
-    const int   act = m_lab.act();
-    glUniform4f( m_labLoc[0], static_cast<float>( act ), m_lab.into(), 1.f, 0.f );
-    glUniform3f( m_labLoc[1], before, here, m_lab.come() );
-    glUniform4f( m_labLoc[2], static_cast<float>( m_lab.roll( before, act ) ),
-                 static_cast<float>( m_lab.roll( before, act + 1 ) ), static_cast<float>( m_lab.roll( here, act ) ),
-                 static_cast<float>( m_lab.roll( here, act + 1 ) ) );
-}
-
-void EffectShader::stepLabActs( const AudioFeatures &f )
-{
-    if ( m_labProg != m_shProgId )
-    {
-        static const char *const Names[3] = { "labClock", "labSection", "labRolls" };
-        for ( int i = 0; i < 3; ++i )
-            m_labLoc[i] = glGetUniformLocation( m_shProgId, Names[i] );
-        m_labProg = m_shProgId;
-        m_labPinned = false;
-        for ( const ExprEntry &e : m_exprs )
-            m_labPinned = m_labPinned || e.name.rfind( "labPin", 0 ) == 0;
-        for ( const Uniform *u : m_uniforms )
-            m_labPinned = m_labPinned || u->getName().rfind( "labPin", 0 ) == 0;
-    }
-    if ( m_labLoc[0] < 0 )
+    if ( m_labProg == m_shProgId )
         return;
-    if ( M_FreezeTime >= 0.f ) // a comparison run: the look the shader rolls by itself at this moment
-    {
-        glUniform4f( m_labLoc[0], 0.f, 0.f, 0.f, 0.f );
-        glUniform4f( m_labLoc[2], 0.f, 0.f, 0.f, 0.f );
+    m_labProg = m_shProgId;
+    const auto takes = [this]( const char *uniform )
+    { return glGetUniformLocation( m_shProgId, uniform ) >= 0; };
+    if ( !m_compileFile.empty() || takes( "walkHost" ) || takes( "camHost" ) )
+        chainLab();
+    if ( m_actLab || !takes( "labClock" ) )
         return;
-    }
-    static const bool Off = getenv( "KALEIDO_NO_TRIAL" ) != nullptr;
-    WorldTrial       &t = m_trial;
-    const double      at = std::chrono::duration<double>( EngineClock::now().time_since_epoch() ).count();
-    if ( m_labFirst )
-    {
-        m_lab.start();
-        m_lab.setTries( !Off && !m_labPinned );
-        m_labBusy = false;
-        m_labStart = 0.1f
-                     + 0.25f * static_cast<float>( ( m_activations * 2654435761u + m_labProg * 40503u ) % 1024u )
-                           / 1024.f;
-        t.at = at;
-        t.lastA = f.audioAdvance;
-        t.lastR = f.audioRotPhase;
-        t.rateA = t.rateR = 0.f;
-        m_labMix = m_lastInterp;
-        m_labMixRate = 0.f;
-    }
-    const float dt = M_Frozen ? 0.f : static_cast<float>( std::clamp( at - t.at, 0.0, 0.25 ) );
-    t.at = at;
-    if ( dt > 0.f )
-    {
-        const float ease = std::min( dt / 3.f, 1.f );
-        t.rateA += ( ( f.audioAdvance - t.lastA ) / dt - t.rateA ) * ease;
-        t.rateR += ( ( f.audioRotPhase - t.lastR ) / dt - t.rateR ) * ease;
-        m_labMixRate += ( ( m_lastInterp - m_labMix ) / dt - m_labMixRate ) * std::min( dt / 1.f, 1.f );
-    }
-    t.lastA = f.audioAdvance;
-    t.lastR = f.audioRotPhase;
-    m_labMix = m_lastInterp;
-    // The clock labActs() has always had: about 26 seconds an act with music, 48 in silence.
-    m_lab.step( dt, 0.45 * ( f.audioAdvance - m_advanceAtReset ) + m_lastSceneTime / 48.0 + m_labStart, m_secCur );
-
-    const float pace = 0.45f * t.rateA + 1.f / 48.f;
-    if ( m_labFirst )
-    {
-        // Nothing of this visit has been seen yet: what it begins with is settled before its first frame.
-        const auto begun = std::chrono::steady_clock::now();
-        for ( int n = 0; n < 12 && m_lab.nextJob( pace, m_labJob ) && !m_labJob.shown; ++n )
-        {
-            for ( int i = 0; i < 2 * LabActs::Moments; ++i )
-                drawActLook( f, i );
-            m_labLooks = 2 * LabActs::Moments;
-            judgeActLook();
-        }
-        m_lab.seen();
-        m_labFirst = false;
-        static const bool Log = getenv( "KALEIDO_TRIAL_LOG" ) != nullptr;
-        if ( Log )
-            fprintf( stderr, "TRIAL %s: %d rolls judged before the first frame, %.1f ms\n", fragmentName(),
-                     m_lab.rollsJudged(),
-                     std::chrono::duration<double, std::milli>( std::chrono::steady_clock::now() - begun ).count() );
-    }
-    else if ( dt > 0.f && ( m_labBusy || m_lab.nextJob( pace, m_labJob ) ) )
-    {
-        if ( !m_labBusy )
-        {
-            m_labBusy = true;
-            m_labDrawn = m_labWaited = 0;
-            m_labLooks = m_labJob.shown ? 1 : 2 * LabActs::Moments;
-        }
-        if ( m_labDrawn < m_labLooks ) // two a frame
-        {
-            for ( int i = 0; i < 2 && m_labDrawn < m_labLooks; ++i )
-                drawActLook( f, m_labDrawn++ );
-        }
-        else if ( ++m_labWaited >= 4 ) // read back without a stall
-        {
-            m_labBusy = false;
-            judgeActLook();
-        }
-    }
-    putLabActs();
+    const auto pins = []( const std::string &name )
+    { return name.rfind( "labPin", 0 ) == 0; };
+    bool pinned = false; // the preset holds the lab on some class
+    for ( const ExprEntry &e : m_exprs )
+        pinned = pinned || pins( e.name );
+    for ( const Uniform *u : m_uniforms )
+        pinned = pinned || pins( u->getName() );
+    m_actLab = std::make_unique<ActLab>( fragmentName(), pinned );
 }
 
-void EffectShader::drawActLook( const AudioFeatures &f, int i )
+LabScene EffectShader::labScene() const
 {
-    WorldTrial  &t = m_trial;
-    const GLint *locs = m_audioLocs.L;
-    retireIdleChains(); // the tiny picture goes some time after the lab has left the screen
-    t.tiny.begin();
-    // The clocks as they will be at that moment of the act, at the pace they have now.
-    const float pace = 0.45f * t.rateA + 1.f / 48.f, when = m_labJob.at[m_labJob.shown ? 0 : i / 2];
-    const float acts = static_cast<float>( m_labJob.look.act - m_lab.act() ) + when - m_lab.into();
-    const float ahead = std::max( acts / pace, 0.f ), advance = f.audioAdvance + t.rateA * ahead;
-    // The photo that will be on screen, then the other one; on screen both as they will be mixed.
-    const float mix = std::clamp( m_labMix + m_labMixRate * std::min( ahead, LabActs::Ahead ), 0.f, 1.f );
-    const float first = mix >= 0.5f ? 1.f : 0.f;
-    const auto  put = []( GLint loc, float v )
-    {
-        if ( loc >= 0 )
-            glUniform1f( loc, v );
-    };
-    const float w = static_cast<float>( m_width ), h = static_cast<float>( m_height );
-    glUniform2f( m_texSizeRcpUni, static_cast<float>( OutOfSight::W ), static_cast<float>( OutOfSight::H ) );
-    put( m_timeUni, m_exprTime + ahead );
-    put( m_sceneTimeUni, m_lastSceneTime + ahead );
-    put( locs[AL_ADVANCE], advance );
-    put( locs[AL_SCENEADVANCE], advance - m_advanceAtReset );
-    put( locs[AL_PHASE], f.audioRotPhase + t.rateR * ahead );
-    put( m_interpolationUni, m_labJob.shown ? mix : ( i % 2 ? 1.f - first : first ) );
-    glUniform4f( m_labLoc[0], static_cast<float>( m_labJob.look.act ), when, 1.f, 1.f );
-    glUniform3f( m_labLoc[1], m_labJob.look.section, m_labJob.look.section, 1.f );
-    glUniform4f( m_labLoc[2], static_cast<float>( m_labJob.look.roll ), 0.f, 0.f, 0.f );
-    t.tiny.shoot( i );
-    glUniform2f( m_texSizeRcpUni, w, h );
-    put( m_timeUni, m_exprTime );
-    put( m_sceneTimeUni, m_lastSceneTime );
-    put( locs[AL_ADVANCE], f.audioAdvance );
-    put( locs[AL_SCENEADVANCE], f.audioAdvance - m_advanceAtReset );
-    put( locs[AL_PHASE], f.audioRotPhase );
-    put( m_interpolationUni, m_lastInterp );
-    t.tiny.end();
+    LabScene s;
+    s.prog = m_shProgId;
+    s.width = static_cast<int>( m_width );
+    s.height = static_cast<int>( m_height );
+    s.time = m_exprTime;
+    s.sceneTime = m_lastSceneTime;
+    s.mix = m_lastInterp;
+    s.startAdvance = m_advanceAtReset;
+    s.audio = &m_audioSeen;
+    s.section = m_secCur;
+    s.activation = m_activations;
+    s.seed = m_labSeed;
+    std::copy( M_PhotoPartsTex, M_PhotoPartsTex + 2, s.parts );
+    s.frozen = M_Frozen;
+    s.freezeTime = M_FreezeTime;
+    s.knobs = LabKnobs( m_uniforms );
+    return s;
 }
 
-void EffectShader::judgeActLook()
+ChainLab &EffectShader::chainLab()
 {
-    float least[2] = { 1e9f, 1e9f };
-    for ( int i = 0; i < m_labLooks; ++i )
-        least[i % 2] = std::min( least[i % 2], m_trial.tiny.structure( i ) );
-    const bool leaving = m_lab.leaving();
-    m_lab.judged( m_labJob, least[0], least[1] );
-    static const bool     Log = getenv( "KALEIDO_TRIAL_LOG" ) != nullptr;
-    const LabActs::LookS &l = m_labJob.look;
-    if ( Log && m_labJob.shown )
-        fprintf( stderr, "LOOK %s ahead: %.3f, t=%.1f\n", fragmentName(), least[0], m_lastSceneTime );
-    else if ( Log )
-        fprintf( stderr,
-                 "TRIAL %s act %d of section %.0f, roll %d: %.3f with the photo to come, %.3f with the other -> %s\n",
-                 fragmentName(), l.act, l.section, l.roll, least[0], least[1],
-                 !m_lab.settled( l.section, l.act ) ? "again"
-                 : m_lab.shows( l.section, l.act )  ? "good"
-                                                    : "the best one" );
-    if ( m_lab.leaving() && !leaving )
-        fprintf( stderr, "TRIAL %s: nothing to see here in %.0f s (%.3f), another look is sought\n", fragmentName(),
-                 LabActs::Ahead, least[0] );
+    // A subclass builds its program in a way of its own: no variants of it.
+    if ( !m_chainLab )
+        m_chainLab = std::make_unique<ChainLab>( ChainSource::of( m_fragmentShaderFilename, m_compileFile ),
+                                                 typeid( *this ) == typeid( EffectShader ) );
+    return *m_chainLab;
+}
+
+bool EffectShader::walksWithMusic() const
+{
+    return m_chainLab && m_chainLab->walks();
+}
+
+void EffectShader::simulateWalk()
+{
+    chainLab().simulate( labScene() );
+}
+
+void EffectShader::forgetSections()
+{
+    if ( m_chainLab )
+        m_chainLab->forgetSections();
+}
+
+bool EffectShader::isWalkingLab()
+{
+    if ( m_walkingLab < 0 )
+        m_walkingLab = ChainLab::alwaysWalks( m_fragmentShaderFilename, m_compileFile, LabKnobs( m_uniforms ) ) ? 1 : 0;
+    return m_walkingLab == 1;
+}
+
+std::string EffectShader::chainInfo()
+{
+    if ( !ChainSource::of( m_fragmentShaderFilename, m_compileFile ).isLab() )
+        return std::string();
+    return chainLab().info( LabKnobs( m_uniforms ) );
+}
+
+std::vector<std::pair<std::string, float>> EffectShader::bumpClassTaste( float mul )
+{
+    return m_chainLab ? m_chainLab->bumpTaste( mul ) : std::vector<std::pair<std::string, float>>();
+}
+
+bool EffectShader::leaveWorld( bool soon )
+{
+    if ( m_actLab && m_labProg == m_shProgId )
+        return m_actLab->leave();
+    return m_chainLab && m_chainLab->leave( labScene(), soon );
 }
 
 /**  Whether a shader source calls a function whose first argument starts with the given text.

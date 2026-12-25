@@ -46,6 +46,7 @@
 
 #include "glcore.h" // core-profile GL entry points (glcoreInit)
 #include "glwidget.h"
+#include "ChainPasses.h"
 #include "ShaderWorker.h"
 #include "ShaderForge.h"
 #include "PlatformQt.h"
@@ -2505,8 +2506,8 @@ void GLwidget::applyQualityProfile()
              qPrintable( renderer ) );
     if ( !low )
         return;
-    if ( EffectShader::M_ChainScale > 0.5f )
-        EffectShader::M_ChainScale = 0.5f; // RenderPipeline saves the ini's own value, not this
+    if ( ChainPasses::M_ChainScale > 0.5f )
+        ChainPasses::M_ChainScale = 0.5f; // RenderPipeline saves the ini's own value, not this
     if ( !m_autoScale )
     {
         m_autoScale = true;

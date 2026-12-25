@@ -19,44 +19,7 @@ SUPPLEMENT = {
         "return": "True if the source calls textureLod on tex0 (read once, then cached)." },
     "EffectShader::walksWithMusic() const": { "return": "True while the walk is active." },
     "EffectShader::setMinFade(float s)": { "params": { "s": "Shortest fade in seconds; negative values count as 0." } },
-    "EffectShader::classTasteKey(const char *knob, const std::string &cls)": {
-        "return": "The key, e.g. \"chainAP/kaleidoscope\"." },
-    "EffectShader::stepChainCam(const AudioFeatures &f)": {
-        "params": { "f": "This frame's audio features (the flight speed and gaze follow them)." } },
-    "EffectShader::specDefines(const float *x0, const float *x1, const bool *fading) const": {
-        "params": { "x0": "Knob value shown per walk stage (indexed like kWalkKnob).",
-                    "x1": "Knob value each fading stage fades to.",
-                    "fading": "Whether each stage is fading." },
-        "return": "\"#define SPEC_<stage>0 <branch>\" lines for both ends of every stage, or \"\" if the lab has no "
-                  "@chainord table." },
     "EffectShader::bindProgram(GLuint prog)": { "params": { "prog": "The GL program to use from now on." } },
-    "EffectShader::dropVariants(bool release)": {
-        "params": { "release": "Also delete the variant programs (true), or only stop using them (false)." } },
-    "EffectShader::geomProgram(const float *x0, const float *x1, const bool *fading)": {
-        "params": { "x0": "Knob value shown per walk stage (indexed like kWalkKnob).",
-                    "x1": "Knob value each fading stage fades to.",
-                    "fading": "Whether each stage is fading." },
-        "return": "The program, or 0 while it is being built or if the lab has no world stages." },
-    "EffectShader::runChain3D(const AudioFeatures &f)": {
-        "params": { "f": "This frame's audio features (the walk and the camera follow them)." } },
-    "EffectShader::runChainPasses(const AudioFeatures &f)": {
-        "params": { "f": "This frame's audio features (the walk follows them)." } },
-    "EffectShader::chainWantsSS() const": { "return": "True if such a class is on screen or fading in." },
-    "EffectShader::opensAt(int s, float x) const": {
-        "params": { "s": "Walk stage, 0..3 for A..D.", "x": "Knob value 0..1." },
-        "return": "True if the class at x has an opening, false otherwise or without an opening table." },
-    "EffectShader::closedClass(int s, float x) const": {
-        "params": { "s": "Walk stage, 0..3 for A..D.", "x": "Knob value 0..1." },
-        "return": "A knob value for the nearest closed class, keeping x's sub-variant; x itself if there is none." },
-    "EffectShader::classTaste(int s, float x) const": {
-        "params": { "s": "Walk stage, 0..3 for A..D.", "x": "Knob value 0..1." },
-        "return": "The weight, 1 if the class has none or the lab has no class table." },
-    "EffectShader::stepChainWalk(const AudioFeatures &audio)": {
-        "params": { "audio": "This frame's audio features; with live score cues their section and drop counts "
-                             "replace the analyser's." } },
-    "EffectShader::startWalk(int s, float target, float dur)": {
-        "params": { "s": "Walk stage index (as kWalkKnob).", "target": "Knob value to fade to, clamped to 0..0.999.",
-                    "dur": "Fade duration in seconds." } },
 
     # ---- GLwidget
     "GLwidget::fpsValue() const": { "return": "Frames per second, rounded." },
@@ -493,9 +456,6 @@ SUPPLEMENT = {
                     "text": "The string argument, used for every 's'.", "i": "The integer argument, used for every 'i'.",
                     "f": "The float argument, used for every 'f'." },
         "return": "The encoded datagram." },
-    "anonymous_namespace{EffectShader.cpp}::warmPasses": {
-        "params": { "ord": "The lab's stage orders (\"// @chainord\"); their branches are the passes to build.",
-                    "with3D": "Whether the 3D passes are wanted as well." } },
     "anonymous_namespace{MeshImport.cpp}::packMaterialLayers": {
         "params": { "base": "Base colour with opacity; may be null.", "mr": "Metallic-roughness map; may be null.",
                     "nrm": "Tangent-space normal map; may be null.",

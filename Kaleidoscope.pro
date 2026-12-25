@@ -47,6 +47,10 @@ SOURCES += \
     Source/OsdMenu.cpp \
     Source/FrameParts.cpp \
     Source/OutOfSight.cpp \
+    Source/ChainMemory.cpp \
+    Source/ChainVariants.cpp \
+    Source/ChainActs.cpp \
+    Source/ActLab.cpp \
     Source/ChainLab.cpp \
     Source/ChainTrial.cpp \
     Source/ChainPasses.cpp \
@@ -121,6 +125,14 @@ HEADERS += \
     Source/PhotoParts.h \
     Source/FrameParts.h \
     Source/OutOfSight.h \
+    Source/LabScene.h \
+    Source/IdleTextures.h \
+    Source/ChainSource.h \
+    Source/ChainMemory.h \
+    Source/ChainVariants.h \
+    Source/ChainPasses.h \
+    Source/ChainLab.h \
+    Source/ActLab.h \
     Source/ChainWalk.h \
     Source/Platform.h \
     Source/MusicLight.h \

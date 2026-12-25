@@ -6,50 +6,103 @@
 /*! @file
  *
  *  @brief
- *  The chain laboratories of EffectShader: what a lab's shader file says about its classes, the tables of
- *  the poor worlds and chains, the viewer's taste and memory of the classes.
+ *  What a chain laboratory's files say about it, and the tables of the poor worlds and chains; see ChainSource.h.
  *
  *  @author René Weller
  */
 
+#include "ChainSource.h"
+
 #include <algorithm>
 #include <cctype>
-#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <sstream>
-#include <string>
-#include <vector>
 
-#include "ChainWalk.h"
-#include "EffectShader.h"
-#include "LongRunVariety.h"
+#include <QtCore/QDir>
+#include <QtCore/QSet>
+
+#include "PlatformQt.h"
 #include "textfile.h"
 
-std::string EffectShader::specDefines( const float *x0, const float *x1, const bool *fading ) const
+bool ChainSource::M_ChainRunner = false;
+
+namespace
 {
-    // stage index (kWalkKnob) -> macro stem
-    static const int   SpecStage[7] = { 0, 1, 2, 3, 5, 6, 7 };
-    static const char *SpecName[7] = { "A", "B", "C", "D", "SP", "CO", "BO" };
-    std::string        out;
-    char               buf[64];
-    for ( int i = 0; i < 7; ++i )
+/**  Whether Engine/ChainPass holds a file of this name.
+ *
+ * @param file  The bare file name, e.g. "Final_ChainLab2D.frag". (in)
+ *
+ * @return
+ *   True if it is there.
+ *
+ * One listing of the folder, read once, instead of an fopen() per preset entry: 8,400 at every start, nearly all
+ * of them for files that do not exist.  Compared without case, as Windows does.
+ **/
+bool chainPassHas( const std::string &file )
+{
+    static const QSet<QString> Names = []
     {
-        const int s = SpecStage[i];
-        auto      o = m_chainOrd.find( kWalkKnob[s] );
-        if ( o == m_chainOrd.end() || o->second.empty() )
-            continue;
-        const int n = static_cast<int>( o->second.size() );
-        const int p0 = classPos( x0[s], n );
-        const int p1 = fading[s] ? classPos( x1[s], n ) : p0;
-        snprintf( buf, sizeof buf, "#define SPEC_%s0 %d\n#define SPEC_%s1 %d\n", SpecName[i], o->second[p0],
-                  SpecName[i], o->second[p1] );
-        out += buf;
+        QSet<QString> n;
+        for ( const QString &f :
+              QDir( Platform::assetPath( QString( "..\\Engine\\ChainPass" ) ) ).entryList( QDir::Files ) )
+            n.insert( f.toLower() );
+        return n;
+    }();
+    return Names.contains( QString::fromStdString( file ).toLower() );
+}
+
+/**  The name of a scene: its file without folder and ending.
+ *
+ * @param file  The entry's fragment file. (in)
+ *
+ * @return
+ *   E.g. "ChainLab2D".
+ **/
+std::string sceneName( const std::string &file )
+{
+    const size_t      a = file.find_last_of( "\\/" );
+    const std::string base = file.substr( a == std::string::npos ? 0 : a + 1 );
+    return base.substr( 0, base.rfind( ".frag" ) );
+}
+
+/**  The parts of a list "a|b|c".
+ *
+ * @param list  It. (in)
+ *
+ * @return
+ *   At least one part, which may be empty.
+ **/
+std::vector<std::string> split( const std::string &list )
+{
+    std::vector<std::string> parts;
+    for ( size_t a = 0; a <= list.size(); )
+    {
+        const size_t b = std::min( list.find( '|', a ), list.size() );
+        parts.push_back( list.substr( a, b - a ) );
+        a = b + 1;
     }
-    return out;
+    return parts;
+}
+
+/**  The numbers of a list "4|17|3".
+ *
+ * @param list  It. (in)
+ *
+ * @return
+ *   They; empty parts left out.
+ **/
+std::vector<int> numbers( const std::string &list )
+{
+    std::vector<int> n;
+    for ( const std::string &p : split( list ) )
+        if ( !p.empty() )
+            n.push_back( atoi( p.c_str() ) );
+    return n;
 }
 
 /**  The values of every `return N` in the body of a shader function, in source order.
@@ -62,7 +115,7 @@ std::string EffectShader::specDefines( const float *x0, const float *x1, const b
  *
  * Reads "int permCode( int i ) { if ( i == 0 ) return 228; ... }" however the definition is wrapped.
  **/
-static std::vector<int> returnedValues( const std::string &text, const char *fn )
+std::vector<int> returnedValues( const std::string &text, const char *fn )
 {
     std::vector<int> values;
     const size_t     fn_len = strlen( fn );
@@ -100,130 +153,32 @@ static std::vector<int> returnedValues( const std::string &text, const char *fn 
     return values;
 }
 
-void EffectShader::parseChainSource()
+/**  Whether a shader text declares the walk host: "uniform float walkHost", with any spaces between the words (the
+ * layout may align a run of declarations).
+ *
+ * @param t  The shader text. (in)
+ *
+ * @return
+ *   True if the declaration is there.
+ **/
+bool declaresWalkHost( const std::string &t )
 {
-    if ( m_chainParsed < 0 )
+    for ( size_t at = t.find( "walkHost" ); at != std::string::npos; at = t.find( "walkHost", at + 1 ) )
     {
-        m_chainParsed = 0;
-        const std::string text = textFileRead( m_fragmentShaderFilename.c_str() );
-        if ( !text.empty() )
+        size_t e = at;
+        auto   word_before = [&]( const char *w )
         {
-            size_t a = 0;
-            while ( a < text.size() )
-            {
-                size_t b = text.find( '\n', a );
-                if ( b == std::string::npos )
-                    b = text.size();
-                std::string line = text.substr( a, b - a );
-                a = b + 1;
-                if ( !line.empty() && line.back() == '\r' )
-                    line.pop_back();
-                static const std::string Tag = "// @chainclasses ";
-                if ( line.compare( 0, Tag.size(), Tag ) == 0 )
-                {
-                    const std::string rest = line.substr( Tag.size() );
-                    const size_t      sp = rest.find( ' ' );
-                    if ( sp == std::string::npos )
-                        continue;
-                    std::vector<std::string> names;
-                    size_t                   c = sp + 1;
-                    while ( c <= rest.size() )
-                    {
-                        size_t d = rest.find( '|', c );
-                        if ( d == std::string::npos )
-                            d = rest.size();
-                        names.push_back( rest.substr( c, d - c ) );
-                        c = d + 1;
-                    }
-                    m_chainClasses[rest.substr( 0, sp )] = names;
-                    m_chainParsed = 1;
-                }
-                // "// @chainord chainAP 11|5|20|...": position -> branch (for the specialised variants)
-                static const std::string Otag = "// @chainord ";
-                if ( line.compare( 0, Otag.size(), Otag ) == 0 )
-                {
-                    const std::string rest = line.substr( Otag.size() );
-                    const size_t      sp = rest.find( ' ' );
-                    std::vector<int>  br;
-                    if ( sp != std::string::npos )
-                        for ( size_t c = sp + 1; c < rest.size(); )
-                        {
-                            size_t d = rest.find( '|', c );
-                            if ( d == std::string::npos )
-                                d = rest.size();
-                            if ( d > c )
-                                br.push_back( atoi( rest.c_str() + c ) );
-                            c = d + 1;
-                        }
-                    m_chainOrd[rest.substr( 0, sp )] = br;
-                }
-                // "// @chaingroups pieceP 18|12|9|7": the sizes of the piece stage's class groups
-                // and "// @chainplain chainAP 5|6|...": the maps too plain to stand alone
-                auto numbers = [&]( const std::string &tag, std::vector<int> &to )
-                {
-                    if ( line.compare( 0, tag.size(), tag ) != 0 )
-                        return;
-                    to.clear();
-                    for ( size_t c = tag.size(); c < line.size(); )
-                    {
-                        to.push_back( atoi( line.c_str() + c ) );
-                        const size_t d = line.find( '|', c );
-                        c = d == std::string::npos ? line.size() : d + 1;
-                    }
-                };
-                numbers( "// @chaingroups pieceP ", m_pieceGroups );
-                numbers( "// @chainplain chainAP ", m_plainMaps );
-                // "// @chainopening chainAP 9|10|13": the classes streaming into an opening (flat labs only)
-                // "// @chainss chainAP 4|17": the classes that sparkle most (supersampled in the runner)
-                static const std::string Ztag = "// @chainopening ", Stag = "// @chainss ";
-                const bool               is_ss = line.compare( 0, Stag.size(), Stag ) == 0;
-                if ( is_ss || line.compare( 0, Ztag.size(), Ztag ) == 0 )
-                {
-                    const std::string rest = line.substr( is_ss ? Stag.size() : Ztag.size() );
-                    const size_t      sp = rest.find( ' ' );
-                    std::vector<int>  pos;
-                    if ( sp != std::string::npos )
-                        for ( size_t c = sp + 1; c < rest.size(); )
-                        {
-                            size_t d = rest.find( '|', c );
-                            if ( d == std::string::npos )
-                                d = rest.size();
-                            if ( d > c )
-                                pos.push_back( atoi( rest.c_str() + c ) );
-                            c = d + 1;
-                        }
-                    ( is_ss ? m_chainSS : m_chainOpening )[rest.substr( 0, sp )] = pos;
-                }
-                // frozen likes: "const float chainAP = 0.4752;"
-                static const std::string Ctag = "const float ";
-                if ( line.compare( 0, Ctag.size(), Ctag ) == 0 )
-                {
-                    const size_t eq = line.find( '=' );
-                    if ( eq != std::string::npos )
-                    {
-                        std::string name = line.substr( Ctag.size(), eq - Ctag.size() );
-                        while ( !name.empty() && name.back() == ' ' )
-                            name.pop_back();
-                        m_chainConsts[name] = static_cast<float>( atof( line.c_str() + eq + 1 ) );
-                    }
-                }
-            }
-            // "int permCode( int i ) { if ( i == 0 ) return 228; ... }": the 24 stage orders
-            m_permCodes = returnedValues( text, "permCode" );
-        }
-    }
-}
-
-bool EffectShader::opensAt( int s, float x ) const
-{
-    auto c = m_chainOpening.find( kWalkKnob[s] );
-    auto n = m_chainClasses.find( kWalkKnob[s] );
-    if ( c == m_chainOpening.end() || n == m_chainClasses.end() || n->second.empty() )
-        return false;
-    const int k = classPos( x, static_cast<int>( n->second.size() ) );
-    for ( int p : c->second )
-        if ( p == k )
+            while ( e > 0 && ( t[e - 1] == ' ' || t[e - 1] == '\t' ) )
+                --e;
+            const size_t n = strlen( w );
+            if ( e == at || e < n || t.compare( e - n, n, w ) != 0 )
+                return false;
+            e -= n;
             return true;
+        };
+        if ( word_before( "float" ) && word_before( "uniform" ) )
+            return true;
+    }
     return false;
 }
 
@@ -237,7 +192,7 @@ bool EffectShader::opensAt( int s, float x ) const
  *   The poorness -- the larger of the haze and the carpet share, for the cut of stripes, grain and crumbs -- of the
  * world at (space * 22 + core) * 22 + body (positions in the energy order); empty without the table.
  **/
-static const std::vector<float> &worldPoornessTable( bool slice )
+const std::vector<float> &worldPoornessTable( bool slice )
 {
     static std::vector<float> table[2];
     static std::once_flag     once;
@@ -271,34 +226,13 @@ static const std::vector<float> &worldPoornessTable( bool slice )
     return table[slice ? 1 : 0];
 }
 
-float EffectShader::worldPoorness( const float *x ) const
-{
-    static const bool Off = getenv( "KALEIDO_NO_WORLD_FILTER" ) != nullptr;
-    const bool        slice = isSliceLab();
-    if ( Off || ( !slice && m_fragmentShaderFilename.find( "ChainLab3D" ) == std::string::npos ) )
-        return 0.f;
-    const std::vector<float> &t = worldPoornessTable( slice );
-    if ( t.empty() )
-        return 0.f;
-    static const int N[3] = { 20, 22, 22 };
-    int              pos[3];
-    for ( int i = 0; i < 3; ++i )
-    {
-        const auto it = m_chainClasses.find( kWalkKnob[5 + i] );
-        if ( it == m_chainClasses.end() || static_cast<int>( it->second.size() ) != N[i] )
-            return 0.f; // the lab's class lists changed: the table no longer matches them
-        pos[i] = classPos( x[5 + i], N[i] );
-    }
-    return t[( pos[0] * 22 + pos[1] ) * 22 + pos[2]];
-}
-
 /**  The flat labs' chain terms (Engine/chain2d_classes.tsv), read once.
  *
  * @return
  *   Per stage A..D (index 0..3) the terms of each class position, mush and blur interleaved, and at index 4 the two
  *   intercepts; empty without the table.
  **/
-static const std::vector<std::vector<float>> &chainTermTable()
+const std::vector<std::vector<float>> &chainTermTable()
 {
     static std::vector<std::vector<float>> table;
     static std::once_flag                  once;
@@ -332,38 +266,134 @@ static const std::vector<std::vector<float>> &chainTermTable()
     } );
     return table;
 }
+} // namespace
 
-float EffectShader::chainPoorness( const float *x ) const
+std::string ChainSource::passesFile( const std::string &file )
 {
-    static const bool Off = getenv( "KALEIDO_NO_CHAIN_FILTER" ) != nullptr;
-    if ( Off
-         || ( m_fragmentShaderFilename.find( "ChainLab2D" ) == std::string::npos
-              && m_fragmentShaderFilename.find( "FxChain" ) == std::string::npos ) )
-        return 0.f;
-    const std::vector<std::vector<float>> &t = chainTermTable();
-    if ( t.empty() )
-        return 0.f;
-    float mush = t[4][0], blur = t[4][1];
-    for ( int s = 0; s < 4; ++s )
-    {
-        const auto it = m_chainClasses.find( kWalkKnob[s] );
-        const int  n = static_cast<int>( t[s].size() ) / 2;
-        if ( it == m_chainClasses.end() || static_cast<int>( it->second.size() ) != n )
-            return 0.f; // the lab's class lists changed: the table no longer matches them
-        const int p = classPos( x[s], n );
-        mush += t[s][2 * p];
-        blur += t[s][2 * p + 1];
-    }
-    return mush > blur ? mush : blur;
+    const std::string name = "Final_" + sceneName( file ) + ".frag";
+    if ( !M_ChainRunner || getenv( "KALEIDO_NO_CHAINPASS" ) || !chainPassHas( name ) )
+        return std::string();
+    return "..\\Engine\\ChainPass\\" + name;
 }
 
-float EffectShader::closedClass( int s, float x ) const
+const ChainSource &ChainSource::of( const std::string &file, const std::string &passes )
 {
-    auto n = m_chainClasses.find( kWalkKnob[s] );
-    if ( n == m_chainClasses.end() || n->second.empty() )
+    static std::map<std::string, std::unique_ptr<const ChainSource>> read;
+    std::unique_ptr<const ChainSource>                              &s = read[file + "|" + passes];
+    if ( !s )
+        s.reset( new ChainSource( file, passes ) );
+    return *s;
+}
+
+ChainSource::ChainSource( const std::string &file, const std::string &passes )
+    : m_file( file ),
+      m_passes( !passes.empty() ),
+      m_slice( file.find( "ChainSlice3D" ) != std::string::npos )
+{
+    const std::string  text = textFileRead( file.c_str() );
+    std::istringstream lines( text );
+    for ( std::string line; std::getline( lines, line ); )
+    {
+        if ( !line.empty() && line.back() == '\r' )
+            line.pop_back();
+        parseLine( line );
+    }
+    // "int permCode( int i ) { if ( i == 0 ) return 228; ... }": the 24 stage orders
+    m_orders = returnedValues( text, "permCode" );
+    m_walks = declaresWalkHost( text ) && text.find( "// @chainclasses " ) != std::string::npos;
+    if ( !m_passes )
+        return;
+    const std::string final = textFileRead( passes.c_str() );
+    if ( const size_t b = final.find( "// @chainbake " ); b != std::string::npos )
+        m_bake = atoi( final.c_str() + b + 14 );
+    if ( final.find( "// @chain3d" ) != std::string::npos )
+        m_geometry = textFileRead( ( "..\\Engine\\ChainPass\\Geom_" + sceneName( file ) + ".frag" ).c_str() );
+    m_is3D = !m_geometry.empty();
+}
+
+void ChainSource::parseLine( const std::string &line )
+{
+    // frozen likes: "const float chainAP = 0.4752;"
+    static const std::string Const = "const float ", Mark = "// @chain";
+    if ( line.compare( 0, Const.size(), Const ) == 0 )
+    {
+        const size_t eq = line.find( '=' );
+        std::string  name = line.substr( Const.size(), eq == std::string::npos ? eq : eq - Const.size() );
+        while ( !name.empty() && name.back() == ' ' )
+            name.pop_back();
+        for ( int s = 0; s < WalkN && eq != std::string::npos; ++s )
+            if ( name == kWalkKnob[s] )
+            {
+                m_stage[s].frozen = static_cast<float>( atof( line.c_str() + eq + 1 ) );
+                m_stage[s].isFrozen = true;
+            }
+        return;
+    }
+    if ( line.compare( 0, Mark.size(), Mark ) != 0 )
+        return;
+    // "// @chainWHAT KNOB LIST": the list may be empty
+    const size_t      a = line.find( ' ', Mark.size() );
+    const std::string what = line.substr( Mark.size(), a == std::string::npos ? a : a - Mark.size() );
+    const std::string rest = a == std::string::npos ? std::string() : line.substr( a + 1 );
+    const size_t      sp = rest.find( ' ' );
+    const std::string knob = rest.substr( 0, sp );
+    const std::string list = sp == std::string::npos ? std::string() : rest.substr( sp + 1 );
+    m_lab = m_lab || ( what == "classes" && sp != std::string::npos );
+    for ( int s = 0; s < WalkN; ++s )
+    {
+        if ( knob != kWalkKnob[s] )
+            continue;
+        if ( what == "classes" && sp != std::string::npos )
+            m_stage[s].classes = split( list );
+        else if ( what == "ord" ) // position -> branch
+            m_stage[s].branches = numbers( list );
+        else if ( what == "opening" ) // the classes streaming into an opening (flat labs only)
+            m_stage[s].opening = numbers( list );
+        else if ( what == "ss" ) // the classes that sparkle most
+            m_stage[s].sparkle = numbers( list );
+        else if ( what == "groups" && s == PieceStage ) // the sizes of the piece stage's class groups
+            m_pieceGroups = numbers( list );
+        else if ( what == "plain" && s == 0 ) // the maps too plain to stand alone
+            m_plainMaps = numbers( list );
+    }
+}
+
+bool ChainSource::hasBranches() const
+{
+    return std::any_of( std::begin( m_stage ), std::end( m_stage ),
+                        []( const StageS &s )
+    { return !s.branches.empty(); } );
+}
+
+bool ChainSource::hasChain() const
+{
+    return std::none_of( m_stage, m_stage + 4, []( const StageS &s )
+    { return s.branches.empty(); } );
+}
+
+const std::string &ChainSource::className( int s, float x ) const
+{
+    static const std::string None;
+    return count( s ) > 0 ? m_stage[s].classes[static_cast<size_t>( at( s, x ) )] : None;
+}
+
+bool ChainSource::isPlainMap( float x ) const
+{
+    return count( 0 ) > 0 && std::find( m_plainMaps.begin(), m_plainMaps.end(), at( 0, x ) ) != m_plainMaps.end();
+}
+
+bool ChainSource::opensAt( int s, float x ) const
+{
+    const std::vector<int> &o = m_stage[s].opening;
+    return count( s ) > 0 && std::find( o.begin(), o.end(), at( s, x ) ) != o.end();
+}
+
+float ChainSource::closedClass( int s, float x ) const
+{
+    const int cnt = count( s );
+    if ( cnt == 0 )
         return x;
-    const int   cnt = static_cast<int>( n->second.size() );
-    const int   k = classPos( x, cnt );
+    const int   k = at( s, x );
     const float sub = x * cnt - static_cast<float>( k ); // the sub-variant (arms, mirrors ...) stays
     for ( int d = 1; d < cnt; ++d )
         for ( int sign = -1; sign <= 1; sign += 2 )
@@ -379,106 +409,53 @@ float EffectShader::closedClass( int s, float x ) const
     return x;
 }
 
-bool EffectShader::chainWantsSS() const
+bool ChainSource::sparkles( const ChainWalk &w ) const
 {
-    if ( m_chainSS.empty() )
-        return false;
     for ( int s = 0; s < 4; ++s )
     {
-        auto ss = m_chainSS.find( kWalkKnob[s] );
-        auto n = m_chainClasses.find( kWalkKnob[s] );
-        if ( ss == m_chainSS.end() || ss->second.empty() || n == m_chainClasses.end() || n->second.empty() )
+        const std::vector<int> &most = m_stage[s].sparkle;
+        if ( most.empty() || count( s ) == 0 )
             continue;
-        const int  cnt = static_cast<int>( n->second.size() );
         const auto has = [&]( float x )
-        { return std::find( ss->second.begin(), ss->second.end(), classPos( x, cnt ) ) != ss->second.end(); };
-        if ( has( m_walk.x0[s] ) || ( m_walk.fading[s] && has( m_walk.x1[s] ) ) )
-            return true;
-        if ( m_walk.phase != 0
-             && ( has( m_walk.old.x0[s] ) || ( m_walk.old.fading[s] && has( m_walk.old.x1[s] ) ) ) )
-            return true;
-    }
-    return false;
-}
-
-// ---- Taste per chain class ---------------------------------------------------
-// A like or a skip of a whole scene says little about a chain lab, whose walk
-// shows dozens of chains in one activation; what was on screen says more.  The
-// classes shown at the moment weigh a little more (like) or less (skip), within
-// [0.6, 1.6]: a liked class comes about twice as often as a skipped one, never
-// always and never never, and the music still picks the region.
-
-std::string EffectShader::classTasteKey( const char *knob, const std::string &cls )
-{
-    std::string k = std::string( knob ) + "/" + cls;
-    for ( size_t i = std::strlen( knob ) + 1; i < k.size(); ++i )
-        if ( k[i] == '/' || k[i] == '\\' )
-            k[i] = '_';
-    return k;
-}
-
-float EffectShader::classTaste( int s, float x ) const
-{
-    if ( M_ClassTaste.empty() )
-        return 1.f;
-    auto n = m_chainClasses.find( kWalkKnob[s] );
-    if ( n == m_chainClasses.end() || n->second.empty() )
-        return 1.f;
-    auto t = M_ClassTaste.find(
-        classTasteKey( kWalkKnob[s], n->second[classPos( x, static_cast<int>( n->second.size() ) )] ) );
-    return t == M_ClassTaste.end() ? 1.f : t->second;
-}
-
-float EffectShader::classNoveltyAt( int s, float x, double now ) const
-{
-    if ( !M_ClassNovelty || M_ClassSeen.empty() )
-        return 1.f;
-    auto n = m_chainClasses.find( kWalkKnob[s] );
-    if ( n == m_chainClasses.end() || n->second.empty() )
-        return 1.f;
-    auto t = M_ClassSeen.find(
-        classTasteKey( kWalkKnob[s], n->second[classPos( x, static_cast<int>( n->second.size() ) )] ) );
-    // a stamp from the future (the clock was set back) counts as just seen
-    return classNovelty( t == M_ClassSeen.end() ? -1.0 : ( now > t->second ? now - t->second : 0.0 ) );
-}
-
-/**  Whether a shader text declares the walk host: "uniform float walkHost", with any spaces between the words (the
- * layout may align a run of declarations).
- *
- * @param t  The shader text. (in)
- *
- * @return
- *   True if the declaration is there.
- **/
-static bool declaresWalkHost( const std::string &t )
-{
-    for ( size_t at = t.find( "walkHost" ); at != std::string::npos; at = t.find( "walkHost", at + 1 ) )
-    {
-        size_t e = at;
-        auto   word_before = [&]( const char *w )
-        {
-            while ( e > 0 && ( t[e - 1] == ' ' || t[e - 1] == '\t' ) )
-                --e;
-            const size_t n = strlen( w );
-            if ( e == at || e < n || t.compare( e - n, n, w ) != 0 )
-                return false;
-            e -= n;
-            return true;
-        };
-        if ( word_before( "float" ) && word_before( "uniform" ) )
+        { return std::find( most.begin(), most.end(), at( s, x ) ) != most.end(); };
+        const auto on = [&]( const ChainWorld &c )
+        { return has( c.x0[s] ) || ( c.fading[s] && has( c.x1[s] ) ); };
+        if ( on( w ) || ( w.phase != 0 && on( w.old ) ) )
             return true;
     }
     return false;
 }
 
-bool sourceHasWalk( const std::string &path )
+float ChainSource::worldPoorness( const float *x ) const
 {
-    static std::map<std::string, bool> cache;
-    auto                               it = cache.find( path );
-    if ( it == cache.end() )
+    static const bool Off = getenv( "KALEIDO_NO_WORLD_FILTER" ) != nullptr;
+    if ( Off || ( !m_slice && m_file.find( "ChainLab3D" ) == std::string::npos ) )
+        return 0.f;
+    const std::vector<float> &t = worldPoornessTable( m_slice );
+    if ( t.empty() )
+        return 0.f;
+    if ( count( 5 ) != 20 || count( 6 ) != 22 || count( 7 ) != 22 )
+        return 0.f; // the lab's class lists changed: the table no longer matches them
+    return t[static_cast<size_t>( ( at( 5, x[5] ) * 22 + at( 6, x[6] ) ) * 22 + at( 7, x[7] ) )];
+}
+
+float ChainSource::chainPoorness( const float *x ) const
+{
+    static const bool Off = getenv( "KALEIDO_NO_CHAIN_FILTER" ) != nullptr;
+    if ( Off
+         || ( m_file.find( "ChainLab2D" ) == std::string::npos && m_file.find( "FxChain" ) == std::string::npos ) )
+        return 0.f;
+    const std::vector<std::vector<float>> &t = chainTermTable();
+    if ( t.empty() )
+        return 0.f;
+    float mush = t[4][0], blur = t[4][1];
+    for ( int s = 0; s < 4; ++s )
     {
-        const std::string t = textFileRead( path.c_str() );
-        it = cache.emplace( path, declaresWalkHost( t ) && t.find( "// @chainclasses " ) != std::string::npos ).first;
+        if ( count( s ) != static_cast<int>( t[s].size() ) / 2 )
+            return 0.f; // the lab's class lists changed: the table no longer matches them
+        const int p = at( s, x[s] );
+        mush += t[s][2 * p];
+        blur += t[s][2 * p + 1];
     }
-    return it->second;
+    return mush > blur ? mush : blur;
 }

@@ -149,7 +149,7 @@ CHAIN_LABS = ("ChainLab2D", "ChainLab3D", "ChainLabTunnel", "ChainSlice3D")
 # the labs are behind, never two in a row -- values chosen by the user) and
 # replaces its lab entries by genre variants (LAB_FLAVOURS): the lab files with
 # the genre's knob ranges.  The walk keeps to an entry's ranges
-# (EffectShader::resetChainWalk), and the classes are sorted calm .. wild, so a
+# (ChainLab::resetWalk()), and the classes are sorted calm .. wild, so a
 # range is a character: Ambient walks the calm three fifths, Club the wild
 # half, Cinematic stays with the photo and the relief look.  Every variant walks
 # (morphP 0.5..1) and stays LAB_STAY seconds; their probabilities only weigh
@@ -162,7 +162,7 @@ BUILD_UP_NEW = {"Club", "Electronic", "Psytrance", "Psychedelic"}
 LAB_SHARE = {"Psychedelic": 0.50, "SpaceAmbient": 0.40, "Club": 0.40, "Allround": 0.35, "Ambient": 0.35,
              "Noir": 0.25, "Electronic": 0.30, "Psytrance": 0.45, "Downtempo": 0.30, "Cinematic": 0.15}
 # 23.12.2026, the user: nine minutes of one lab are too long, three of an electronic one as well.  A visit now lasts a
-# few minutes, with acts of 30 to 55 seconds in it (EffectShader::stepActs), so it still shows two to five kinds of
+# few minutes, with acts of 30 to 55 seconds in it (ChainLab::stepActs()), so it still shows two to five kinds of
 # picture; the labs' share of the evening stays the same, they come more often instead.
 LAB_STAY = {"Ambient": (120, 270), "SpaceAmbient": (120, 270), "Club": (60, 150), "Psychedelic": (90, 210),
             "Noir": (90, 210), "Allround": (90, 210), "Electronic": (60, 150), "Psytrance": (60, 150),

@@ -81,6 +81,7 @@
 #include "ScheduleSim.h"
 #include "SettingsFile.h"
 #include "EffectShader.h"
+#include "ChainSource.h"
 #include "CueReceiver.h"
 #include "ShaderForgeMain.h"
 #include "ShaderModScan.h"
@@ -675,7 +676,7 @@ static void cloakWindow( QWidget &window )
  * selecting between alternate modes (see the file-level
  *
  * @sideeffects
- *   Changes EffectShader::M_ChainRunner.
+ *   Changes ChainSource::M_ChainRunner.
  **/
 int main( int argc, char *argv[] )
 {
@@ -836,7 +837,7 @@ int main( int argc, char *argv[] )
     else if ( GLwidget::M_FrameDivisor > 1 )
         fmt.setSwapInterval( GLwidget::M_FrameDivisor );
     QSurfaceFormat::setDefaultFormat( fmt );
-    EffectShader::M_ChainRunner = true; // chain labs as passes (Engine/ChainPass); the editor keeps the uber-shaders
+    ChainSource::M_ChainRunner = true; // chain labs as passes (Engine/ChainPass); the editor keeps the uber-shaders
 
     // The normal windowed-app path: build the Qt application and its single top-level
     // window, then either show it windowed or on the chosen fullscreen monitor.

@@ -1194,8 +1194,8 @@ public:
      * Must be called before the command line is parsed so explicit CLI flags can still override.
      *
      * @sideeffects
-     *   Changes EffectShader::M_ChainSS, EffectShader::M_ChainScale, EffectShader::M_ClassNovelty,
-     *   EffectShader::M_ClassSeen, EffectShader::M_ClassTaste, M_CalmMotion, M_ChainScaleIni, M_ImageDirUser,
+     *   Changes ChainPasses::M_ChainSS, ChainPasses::M_ChainScale, ChainMemory::M_ClassNovelty,
+     *   ChainMemory::M_ClassSeen, ChainMemory::M_ClassTaste, M_CalmMotion, M_ChainScaleIni, M_ImageDirUser,
      *   M_LatencyLead, M_MoodStrength, M_Reactivity, M_StereoDepth, M_StereoMode, M_Taste, M_TrailAmount.
      **/
     static void loadSettings();
@@ -2084,7 +2084,7 @@ private:
      *   The tick, reused for tickFx() later in the frame.
      *
      * @sideeffects
-     *   Changes EffectShader::M_CueDrops, EffectShader::M_CueLive, EffectShader::M_CueSections.
+     *   Changes ChainLab::M_CueDrops, ChainLab::M_CueLive, ChainLab::M_CueSections.
      **/
     SceneScheduler::Tick buildSchedulerTick( const AudioFeatures &audio, float timeSinceLastFrameSec );
     /**  A preset without scenes, combines or transitions gets one plain entry for each (start(), simulateBegin()):
@@ -2529,7 +2529,7 @@ private:
      * -- loses at most the scene on screen.
      *
      * @sideeffects
-     *   Clears EffectShader::M_ClassSeenDirty.
+     *   Clears ChainMemory::M_ClassSeenDirty.
      **/
     void saveHistory( const std::vector<std::string> &names ) const;
     /**  Clamps @p v to the inclusive range [@p lo, @p hi].
