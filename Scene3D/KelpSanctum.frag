@@ -288,7 +288,7 @@ void main()
                       : texture( texMeshMaterial2, vec3( vUV, 2.0 ) ).rgb;
         base = pow( base, vec3( 2.2 ) );
         vec3 n0 = normalize( vNormal );
-        if ( !fish ) // a blade has one side in the file and two in the water
+        if ( !fish && mr.r < 0.3 ) // a blade has one side in the file and two in the water
             n0 *= sign( 1e-4 - dot( n0, d ) );
         n0 = normalize( n0 - 0.999 * d * max( dot( n0, d ), 0.0 ) ); // at its outline a surface is seen edge-on
         vec3  n = normalize( cotangentFrame( n0, vPos, vUV ) * normalize( m * 2.0 - 1.0 + vec3( 0.0, 0.0, 1e-3 ) ) );
