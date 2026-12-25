@@ -163,7 +163,8 @@ void main()
         float a = atan( z.y, z.x );
         a = mod( a, sector );
         a = sector * 0.5 - abs( a - sector * 0.5 );
-        seam = min( seam, a * length( z ) ); // the mirror through the edge midpoints, as before
+        // The mirrors of the chamber it ends in, not of all on the way there: the way is another one after the wrap.
+        seam = a * length( z ); // the mirror through the edge midpoints, as before
         z = length( z ) * vec2( cos( a ), sin( a ) );
         vec2  d = z - vec2( cx, 0.0 );
         float dd = dot( d, d );
