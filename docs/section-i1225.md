@@ -139,13 +139,17 @@ scenes not measured yet, by few means that are worth knowing:
 - *`abs(atan(y, x))` is `atan(abs(y), x)`*: the same angle both ways round, and no jump for anybody to find.
 - *What is summed over the nearest whirls, signs or lamps has to be gone where the count ends*, or the end is an edge that
   moves through the picture (`KarmanVortexStreet`), and what the eye passes has to stay until it is passed (`NeonSignAlley`).
+- *A colour goes by the depth, not by the number of the octave* (`InfinitePhotoZoomAbyss`): the number is a step, and beyond
+  the cut of a spiral it is another one.  A zoom of nested layers has its finest at strength nought when it comes in.
+- *What has no head repeats after half a turn.*  Whatever follows a director or an axis is a function of twice its angle
+  (`LiquidCrystalOptics`).
 
 **The photo's edge, looked for everywhere.**  The next 415 flat scenes brought 41 reports, 28 of them real, and beside them
 something no bench had asked for: about 300 scenes laid the photo edge to edge.  The photos' textures are
 `GL_MIRRORED_REPEAT` and run back by themselves beyond an edge; only a `fract()` or a `mod()` in the shader cuts them there.
 All of them go there and back now, the ones round an angle over a whole turn.  Within the photo nothing has changed.
 `Tools/check_photo_edges.py` keeps it so (release check and CI): it follows a lookup's place back to a `fract()`, takes the
-folds and the random numbers out, and compares what is left with `Tools/photo_edges_baseline.tsv`, 57 places where the number
+folds and the random numbers out, and compares what is left with `Tools/photo_edges_baseline.tsv`, 56 places where the number
 is one for a whole tile, a ring or a bead.  Nine kaleidoscopes and crowns had a broken number of mirrors, so that one sector
 was cut off; a search for a full turn divided by an unrounded knob found them.
 
