@@ -28,11 +28,14 @@ HarmonyTracker::HarmonyTracker()
 
 void HarmonyTracker::process( AudioFrame &frame )
 {
+    int          write = m_chromaWrite;
+    float *const ring = m_chromaRing.data();
     for ( const float mono : frame.mono )
     {
-        m_chromaRing[m_chromaWrite] = mono;
-        m_chromaWrite = ( m_chromaWrite + 1 ) & ( ChromaFFT - 1 );
+        ring[write] = mono;
+        write = ( write + 1 ) & ( ChromaFFT - 1 );
     }
+    m_chromaWrite = write;
 
     // ---- Chroma vector ----
     // The chroma comes from its own 8192-point FFT every 4th block (computeChroma()); between, the last one

@@ -66,6 +66,13 @@ Not in it, because they hang on the wall clock or on a device: the tapped tempo,
 some of it), recording, the live input.  Their code moved as it stood, and no stage reads a field that the clocks
 overwrite before it has written it itself.
 
+**What it costs.**  A block of 10 ms takes about 150 us as before: old and new build in turns, 0.7 to 2.2 % more (+-2;
+the old build against itself differs by up to 1.3 %), the conditioner 0.9 instead of 0.8 us.  The first form lost more.
+A loop over the samples that keeps its filter in a member reads and writes the member at every sample, because the
+compiler has to assume that the output it writes through a pointer may be that member.  Six such loops (the bands, the
+channels' bands, the three rings, the replay) hold their state in locals and put it back at the end; the bits are the
+same.
+
 **Found on the way**, and left as it is, for this step may change nothing:
 
 * `BeatGrid` counts sample frames in a `float`.  From 2^29 frames on (3.1 hours at 48 kHz) a block of 480 counts as

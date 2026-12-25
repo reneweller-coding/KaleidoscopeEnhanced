@@ -24,12 +24,16 @@ void StereoImage::process( AudioFrame &frame )
     float      acc_stereo_side = 0.f, acc_stereo_mid = 0.f; // for stereo width
     float      acc_st_lo[2] = { 0.f, 0.f }, acc_st_mid[2] = { 0.f, 0.f }, acc_st_hi[2] = { 0.f, 0.f };
     const bool stereo = frame.channels >= 2;
+    // The block and the filters' states in locals: a member would have to go through memory at every sample.
+    const float *const data = frame.data;
+    const int          frames = frame.frames, channels = frame.channels;
+    float              lp_l[2] = { m_lpStL[0], m_lpStL[1] }, lp_r[2] = { m_lpStR[0], m_lpStR[1] };
 
-    for ( int i = 0; i < frame.frames; ++i )
+    for ( int i = 0; i < frames; ++i )
     {
         // Per-channel samples (R falls back to L for mono → mirrored spectrum).
-        const float L = frame.data[i * frame.channels + 0];
-        const float R = stereo ? frame.data[i * frame.channels + 1] : L;
+        const float L = data[i * channels + 0];
+        const float R = stereo ? data[i * channels + 1] : L;
 
         // Stereo width: energy of the side (L-R) vs. mid (L+R) signal.
         if ( stereo )
@@ -41,12 +45,12 @@ void StereoImage::process( AudioFrame &frame )
         }
 
         // Stereo-separated spectrum: cheap 3-band split per channel (2 LPs each).
-        m_lpStL[0] = a_st_lo * m_lpStL[0] + ( 1.f - a_st_lo ) * L;
-        m_lpStL[1] = a_st_hi * m_lpStL[1] + ( 1.f - a_st_hi ) * L;
-        m_lpStR[0] = a_st_lo * m_lpStR[0] + ( 1.f - a_st_lo ) * R;
-        m_lpStR[1] = a_st_hi * m_lpStR[1] + ( 1.f - a_st_hi ) * R;
-        const float lo_l = m_lpStL[0], mi_l = m_lpStL[1] - m_lpStL[0], hi_l = L - m_lpStL[1];
-        const float lo_r = m_lpStR[0], mi_r = m_lpStR[1] - m_lpStR[0], hi_r = R - m_lpStR[1];
+        lp_l[0] = a_st_lo * lp_l[0] + ( 1.f - a_st_lo ) * L;
+        lp_l[1] = a_st_hi * lp_l[1] + ( 1.f - a_st_hi ) * L;
+        lp_r[0] = a_st_lo * lp_r[0] + ( 1.f - a_st_lo ) * R;
+        lp_r[1] = a_st_hi * lp_r[1] + ( 1.f - a_st_hi ) * R;
+        const float lo_l = lp_l[0], mi_l = lp_l[1] - lp_l[0], hi_l = L - lp_l[1];
+        const float lo_r = lp_r[0], mi_r = lp_r[1] - lp_r[0], hi_r = R - lp_r[1];
         acc_st_lo[0] += lo_l * lo_l;
         acc_st_mid[0] += mi_l * mi_l;
         acc_st_hi[0] += hi_l * hi_l;
@@ -54,7 +58,9 @@ void StereoImage::process( AudioFrame &frame )
         acc_st_mid[1] += mi_r * mi_r;
         acc_st_hi[1] += hi_r * hi_r;
     }
-    const float inv = ( frame.frames > 0 ) ? 1.f / static_cast<float>( frame.frames ) : 0.f;
+    std::copy( lp_l, lp_l + 2, m_lpStL );
+    std::copy( lp_r, lp_r + 2, m_lpStR );
+    const float inv = ( frames > 0 ) ? 1.f / static_cast<float>( frames ) : 0.f;
 
     // ---- Stereo width: RMS(side) / (RMS(mid) + RMS(side)) ----
     float raw_width = 0.f;

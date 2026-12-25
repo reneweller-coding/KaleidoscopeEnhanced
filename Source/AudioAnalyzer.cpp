@@ -1409,15 +1409,21 @@ void AudioAnalyzer::keepReplay( const AudioFrame &frame )
         m_replayRing.assign( static_cast<size_t>( frame.sampleRate ) * 2 * ReplaySeconds, 0 );
         m_replayPos = m_replayCount = 0;
     }
-    const size_t cap = m_replayRing.size();
-    for ( int i = 0; i < frame.frames; ++i )
+    const size_t       cap = m_replayRing.size();
+    size_t             pos = m_replayPos;
+    const float *const data = frame.data;
+    const int          frames = frame.frames, channels = frame.channels;
+    for ( int i = 0; i < frames; ++i )
     {
-        float l = frame.data[i * frame.channels];
-        float r = ( frame.channels > 1 ) ? frame.data[i * frame.channels + 1] : l;
-        m_replayRing[m_replayPos] = static_cast<short>( std::max( -1.f, std::min( 1.f, l ) ) * 32000.f );
-        m_replayRing[m_replayPos + 1] = static_cast<short>( std::max( -1.f, std::min( 1.f, r ) ) * 32000.f );
-        m_replayPos = ( m_replayPos + 2 ) % cap;
+        float l = data[i * channels];
+        float r = ( channels > 1 ) ? data[i * channels + 1] : l;
+        m_replayRing[pos] = static_cast<short>( std::max( -1.f, std::min( 1.f, l ) ) * 32000.f );
+        m_replayRing[pos + 1] = static_cast<short>( std::max( -1.f, std::min( 1.f, r ) ) * 32000.f );
+        pos += 2;
+        if ( pos >= cap ) // always even, as cap is: the same as % cap, without a division per sample
+            pos = 0;
     }
+    m_replayPos = pos;
     m_replayCount = std::min( m_replayCount + static_cast<size_t>( frame.frames ),
                               static_cast<size_t>( frame.sampleRate ) * ReplaySeconds );
 }

@@ -64,6 +64,8 @@ void BandLevels::split( AudioFrame &frame )
     float acc_mid = 0.f, acc_upp = 0.f, acc_high = 0.f;
     int   crossings = 0;
     float prev_mono = 0.f;
+    // The filters' states in locals: a member would have to go through memory at every sample.
+    float lp60 = m_lp60, lp150 = m_lp150, lp500 = m_lp500, lp2k = m_lp2k, lp6k = m_lp6k;
 
     for ( const float mono : frame.mono )
     {
@@ -73,19 +75,19 @@ void BandLevels::split( AudioFrame &frame )
         prev_mono = mono;
 
         // Feed 5 LP filters in parallel (same input, different cutoffs)
-        m_lp60 = a60 * m_lp60 + ( 1.f - a60 ) * mono;
-        m_lp150 = a150 * m_lp150 + ( 1.f - a150 ) * mono;
-        m_lp500 = a500 * m_lp500 + ( 1.f - a500 ) * mono;
-        m_lp2k = a2k * m_lp2k + ( 1.f - a2k ) * mono;
-        m_lp6k = a6k * m_lp6k + ( 1.f - a6k ) * mono;
+        lp60 = a60 * lp60 + ( 1.f - a60 ) * mono;
+        lp150 = a150 * lp150 + ( 1.f - a150 ) * mono;
+        lp500 = a500 * lp500 + ( 1.f - a500 ) * mono;
+        lp2k = a2k * lp2k + ( 1.f - a2k ) * mono;
+        lp6k = a6k * lp6k + ( 1.f - a6k ) * mono;
 
         // Extract 6 bands by subtraction of adjacent LP outputs
-        float v_sub = m_lp60;            // 20–60 Hz   sub-bass rumble
-        float v_bass = m_lp150 - m_lp60; // 60–150 Hz  drone body / kick
-        float v_low = m_lp500 - m_lp150; // 150–500 Hz harmonic warmth
-        float v_mid = m_lp2k - m_lp500;  // 500–2k Hz  melody / texture
-        float v_upp = m_lp6k - m_lp2k;   // 2k–6k Hz   metallic / scrape
-        float v_high = mono - m_lp6k;    // 6k+ Hz     air / shimmer
+        float v_sub = lp60;          // 20–60 Hz   sub-bass rumble
+        float v_bass = lp150 - lp60; // 60–150 Hz  drone body / kick
+        float v_low = lp500 - lp150; // 150–500 Hz harmonic warmth
+        float v_mid = lp2k - lp500;  // 500–2k Hz  melody / texture
+        float v_upp = lp6k - lp2k;   // 2k–6k Hz   metallic / scrape
+        float v_high = mono - lp6k;  // 6k+ Hz     air / shimmer
 
         // Accumulate squared amplitudes for RMS calculation
         acc_sub += v_sub * v_sub;
@@ -95,6 +97,11 @@ void BandLevels::split( AudioFrame &frame )
         acc_upp += v_upp * v_upp;
         acc_high += v_high * v_high;
     }
+    m_lp60 = lp60;
+    m_lp150 = lp150;
+    m_lp500 = lp500;
+    m_lp2k = lp2k;
+    m_lp6k = lp6k;
 
     // ---- RMS per band ----
     const float inv = ( frame.frames > 0 ) ? 1.f / static_cast<float>( frame.frames ) : 0.f;
