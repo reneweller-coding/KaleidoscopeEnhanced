@@ -73,14 +73,14 @@ uniform vec4  audioNotes[24]; ///< The notes that sound: x pitch (0 C1 .. 1 C8),
                               ///< its fading.
 uniform int audioNoteCount;        ///< So many places of audioNotes have to be looked at; the rest is dark.
 
-uniform float tubeP;          ///< Tube knob: the mirrors: stars of six or stars of twelve.
-uniform float placesP;        ///< Places knob: how many stars.
-uniform float startP;         ///< Start knob: which part of the field comes by first.
+uniform float tubeP;          ///< Tube knob: the mirrors: stars of six or stars of twelve, 0..1.
+uniform float placesP;        ///< Places knob: how many stars, 0..1.
+uniform float startP;         ///< Start knob: which part of the field comes by first, 0..1.
 uniform float pieceP;         ///< Stage P class knob (the photo taken apart), 0..1; 0: whole.
 uniform float glowP;          ///< Glow / afterglow knob, 0..1.
-uniform float threadP;        ///< Thread knob: the threads.
+uniform float threadP;        ///< Thread knob: the threads, 0..1.
 uniform float secondP; ///< Second knob: above 0.45 a star that sounds opens the view on the second photo, along the
-                       ///< drawing of the first.
+                       ///< drawing of the first, 0..1.
 uniform float     hueP;       ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 uniform sampler2D texPhotoB0; ///< The second photo, slot 0: the photo shown before the current one (unit 38).
 uniform sampler2D texPhotoB1; ///< The second photo, slot 1: the next one it fades over to (unit 39).
