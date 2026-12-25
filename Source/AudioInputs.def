@@ -303,11 +303,11 @@ AUDIO_VECTORS( NOTES, "audioNotes", AudioFeatures::Notes, f.notes, MEDIUM, "pitc
                "The notes that sound: x pitch (0 C1 .. 1 C8), y level, z age in seconds, w voice plus its fading." )
 HOST_INPUT( NOTECOUNT, "audioNoteCount", "int", "AudioFeatures::noteCount", STEP, "0..24",
             "So many places of audioNotes have to be looked at; the rest is dark." )
-AUDIO_ARRAY( LAYERLEVEL, "audioLayerLevel", AudioFeatures::SoundLayers, f.soundLayerLevel, MEDIUM, "0..1",
-             "The layers of the sound: the level of each, 0..1 (0: the place is free)." )
-AUDIO_ARRAY( LAYERBRIGHT, "audioLayerBright", AudioFeatures::SoundLayers, f.soundLayerBright, MEDIUM, "0..1",
-             "Where each layer of the sound lies, 0 dark (55 Hz) .. 1 bright (7 kHz)." )
-AUDIO_ARRAY( LAYERTONAL, "audioLayerTonal", AudioFeatures::SoundLayers, f.soundLayerTonal, SLOW, "0..1",
+AUDIO_ARRAY( SOUNDLAYERLEVEL, "audioSoundLayerLevel", AudioFeatures::SoundLayerPlaces, f.soundLayerLevel, MEDIUM,
+             "0..1", "The layers of the sound: the level of each, 0..1 (0: the place is free)." )
+AUDIO_ARRAY( SOUNDLAYERBRIGHT, "audioSoundLayerBright", AudioFeatures::SoundLayerPlaces, f.soundLayerBright, MEDIUM,
+             "0..1", "Where each layer of the sound lies, 0 dark (55 Hz) .. 1 bright (7 kHz)." )
+AUDIO_ARRAY( SOUNDLAYERTONAL, "audioSoundLayerTonal", AudioFeatures::SoundLayerPlaces, f.soundLayerTonal, SLOW, "0..1",
              "How tonal each layer of the sound is, 0 noise .. 1 tone." )
 
 // ---- for formulas alone (these rows stand last) ----

@@ -125,7 +125,7 @@ whatever is there, by a crossfade of their own (`layerPresence()`: a sender may 
 name: a word for percussion, noise or effects is noise, a word for any other voice is tone, any other name lies in between.
 
 **What the shaders get**: `audioNotes[24]` (vec4: pitch over seven octaves, level, age, voice plus how far it has faded), `audioNoteCount`,
-`audioLayerLevel[8]`, `audioLayerBright[8]`, `audioLayerTonal[8]`.  They are rows of `Source/AudioInputs.def` like the others; the vec4 array is a kind of
+`audioSoundLayerLevel[8]`, `audioSoundLayerBright[8]`, `audioSoundLayerTonal[8]`.  They are rows of `Source/AudioInputs.def` like the others; the vec4 array is a kind of
 its own there (`AUDIO_VECTORS`).  `Tools/scenegen/note_lib.glsl` reads a note (`notePitch()`, `noteVoice()`, `noteLight()`, `noteEmber()`), and the
 generator adds it to a scene that calls one of them.  The modulation of a scene's numbers leaves these four alone (`ShaderModScan::helperFunc()`: names that
 begin with "note"), for a pitch scale is no knob.  The editor's preview has made-up notes and layers, and for a WAV those the analysis guesses.

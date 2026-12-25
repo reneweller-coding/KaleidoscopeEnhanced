@@ -19,7 +19,8 @@
  *    audioNotes[24], audioNoteCount -> the stars: which one, how bright, how far open, and their embers.  The
  *                          notes come from the instrument itself (docs/score-notes.md); where none says
  *                          them, the analysis guesses a few quiet ones
- *    audioLayerLevel[8], audioLayerBright[8], audioLayerTonal[8] -> the dusk between the stars: every
+ *    audioSoundLayerLevel[8], audioSoundLayerBright[8], audioSoundLayerTonal[8] -> the dusk between the stars:
+ *    every
  *                          layer of the sound is a soft band of light at the height of its brightness
  *    audioHarmAdvance, audioPhase -> the photo wanders and turns behind the mirrors (integrated)
  *    audioSwell         -> how deep the dusk is
@@ -43,35 +44,35 @@ uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
-uniform float sceneTime;           ///< Seconds since this scene was activated.
-uniform float sceneAdvance;        ///< The music's advance since this scene was activated (integrated, never jumps).
-uniform float audioAdvance;        ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                   ///< backwards).
-uniform float audioLevel;          ///< Overall loudness, 0..1.
-uniform float audioValence;        ///< Mood valence: 0 dark .. 1 bright.
+uniform float sceneTime;                ///< Seconds since this scene was activated.
+uniform float sceneAdvance; ///< The music's advance since this scene was activated (integrated, never jumps).
+uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                            ///< backwards).
+uniform float audioLevel;               ///< Overall loudness, 0..1.
+uniform float audioValence;             ///< Mood valence: 0 dark .. 1 bright.
 uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
                               ///< 0..1 level.
-uniform float audioPhase;          ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSwell;          ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioHarmAdvance;    ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
-                                   ///< back).
-uniform float audioLayerLevel[8];  ///< The layers of the sound: the level of each, 0..1 (0: the place is free).
-uniform float audioLayerBright[8]; ///< Where each layer of the sound lies, 0 dark (55 Hz) .. 1 bright (7 kHz).
-uniform float audioLayerTonal[8];  ///< How tonal each layer of the sound is, 0 noise .. 1 tone.
-uniform float audioKick;           ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioSnare;          ///< Snare envelope, 0..1.
-uniform float audioHat;            ///< Hi-hat / cymbal onset envelope, 0..1.
-uniform float audioMelodyPitch;    ///< Pitch of the melody, 0..1 (60 .. 1200 Hz, searched above 150); held while none
-                                   ///< sounds.
-uniform float audioMelodyConf;     ///< How sure the analysis is that a melody sounds, 0..1 (0 for drums, noise and
-                                   ///< silence).
+uniform float audioPhase;               ///< Rotation phase driven by the music (integrated, never jumps).
+uniform float audioSwell;               ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
+                                ///< back).
+uniform float audioSoundLayerLevel[8];  ///< The layers of the sound: the level of each, 0..1 (0: the place is free).
+uniform float audioSoundLayerBright[8]; ///< Where each layer of the sound lies, 0 dark (55 Hz) .. 1 bright (7 kHz).
+uniform float audioSoundLayerTonal[8];  ///< How tonal each layer of the sound is, 0 noise .. 1 tone.
+uniform float audioKick;                ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioSnare;               ///< Snare envelope, 0..1.
+uniform float audioHat;                 ///< Hi-hat / cymbal onset envelope, 0..1.
+uniform float audioMelodyPitch; ///< Pitch of the melody, 0..1 (60 .. 1200 Hz, searched above 150); held while none
+                                ///< sounds.
+uniform float audioMelodyConf;          ///< How sure the analysis is that a melody sounds, 0..1 (0 for drums, noise and
+                                        ///< silence).
 uniform float audioStereoBal; ///< Where the weight of the sound sits: -1 left .. 0 centre (and mono) .. +1 right, a
                               ///< second-long average.
-uniform float audioBuildUp;        ///< Build-up toward a drop, 0..1.
-uniform float audioBarPhase;       ///< Position within the current bar, 0..1.
+uniform float audioBuildUp;             ///< Build-up toward a drop, 0..1.
+uniform float audioBarPhase;            ///< Position within the current bar, 0..1.
 uniform vec4  audioNotes[24]; ///< The notes that sound: x pitch (0 C1 .. 1 C8), y level, z age in seconds, w voice plus
                               ///< its fading.
-uniform int audioNoteCount;        ///< So many places of audioNotes have to be looked at; the rest is dark.
+uniform int audioNoteCount;             ///< So many places of audioNotes have to be looked at; the rest is dark.
 
 uniform float tubeP;          ///< Tube knob: the mirrors: stars of six or stars of twelve, 0..1.
 uniform float placesP;        ///< Places knob: how many stars, 0..1.
@@ -881,8 +882,8 @@ void main()
                                                                                            // note
     for ( int i = 0; i < 8; ++i )
     {
-        float h = p.y - mix( -0.45, 0.45, audioLayerBright[i] );
-        dusk += 0.16 * audioLayerLevel[i] * mix( 0.5, 1.0, audioLayerTonal[i] ) * exp( -h * h / 0.02 );
+        float h = p.y - mix( -0.45, 0.45, audioSoundLayerBright[i] );
+        dusk += 0.16 * audioSoundLayerLevel[i] * mix( 0.5, 1.0, audioSoundLayerTonal[i] ) * exp( -h * h / 0.02 );
     }
     float g = light + 0.5 * face;
     dusk += ( 1.0 - dusk ) * ( 1.0 - exp( -1.9 * g * sqrt( g ) ) );

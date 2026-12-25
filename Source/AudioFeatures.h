@@ -617,11 +617,11 @@ struct AudioFeatures
 
     // ---- The layers of the sound (as an instrument says them, ScoreNotes.h, or as the analysis learns them) ----
     /** Number of places for layers. */
-    static const int SoundLayers = 8;
-    float            soundLayerLevel[SoundLayers] = {};  ///< The level of each layer, 0..1; 0 for a free place.
-    float            soundLayerBright[SoundLayers] = {}; ///< Where it lies, 0 dark (55 Hz) .. 1 bright (7 kHz):
-                                                         ///< log2( hz / 55 ) / 7.
-    float soundLayerTonal[SoundLayers] = {};             ///< How tonal it is, 0 noise .. 1 tone.
+    static const int SoundLayerPlaces = 8;
+    float            soundLayerLevel[SoundLayerPlaces] = {};  ///< The level of each layer, 0..1; 0 for a free place.
+    float            soundLayerBright[SoundLayerPlaces] = {}; ///< Where it lies, 0 dark (55 Hz) .. 1 bright (7 kHz):
+                                                              ///< log2( hz / 55 ) / 7.
+    float soundLayerTonal[SoundLayerPlaces] = {};             ///< How tonal it is, 0 noise .. 1 tone.
 
     /** Self-similarity matrix bookkeeping (host-filled).
      *

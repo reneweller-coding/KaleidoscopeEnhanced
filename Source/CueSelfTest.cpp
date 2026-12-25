@@ -1333,7 +1333,7 @@ void noteHarmonyChecks()
     }
 }
 
-/** The layers an instrument says over the ones that are there (AudioConditioner::Layers), crossfaded both ways. */
+/** The layers an instrument says over the ones that are there (AudioConditioner::ToldLayers), crossfaded both ways. */
 void soundLayerChecks()
 {
     printf( "\nthe layers of the sound (ScoreNotes.h, AudioConditioner)\n" );

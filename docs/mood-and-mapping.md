@@ -243,7 +243,7 @@ die Aufbereitung daraus macht) auf diesen Tönen statt auf der Schätzung,
 die Analyse. Spricht kein Instrument, meldet die Analyse selbst einige leise,
 träge Töne (`Source/NoteGuess.h`), damit Szenen, die jedem Ton einen Platz
 geben (`audioNotes`), nicht leer bleiben. Die Schichten liegen in
-`audioLayerLevel`, `audioLayerBright` und `audioLayerTonal`.
+`audioSoundLayerLevel`, `audioSoundLayerBright` und `audioSoundLayerTonal`.
 
 Die Cues füttern **genau die zwei steigenden Flanken**, die die Audioanalyse
 seit jeher füttert (`Tick::sectionCount`, `Tick::dropCount`) plus die

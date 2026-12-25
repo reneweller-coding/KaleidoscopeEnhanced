@@ -13,7 +13,7 @@
  *   audioNotes[24], audioNoteCount -> the stars: which one, how bright, how far open, and their embers.  The
  *                         notes come from the instrument itself (docs/score-notes.md); where none says
  *                         them, the analysis guesses a few quiet ones
- *   audioLayerLevel[8], audioLayerBright[8], audioLayerTonal[8] -> the dusk between the stars: every
+ *   audioSoundLayerLevel[8], audioSoundLayerBright[8], audioSoundLayerTonal[8] -> the dusk between the stars: every
  *                         layer of the sound is a soft band of light at the height of its brightness
  *   audioHarmAdvance, audioPhase -> the photo wanders and turns behind the mirrors (integrated)
  *   audioSwell         -> how deep the dusk is
@@ -27,7 +27,7 @@
  * Distinct from Tonnetz, which draws the net as dots and lines over a photo and knows twelve pitch
  * classes, and from ChromaKaleidoscope, whose twelve wedges are the classes.
 //@params tubeP placesP startP pieceP glowP threadP secondP
-//@audio audioSwell audioHarmAdvance audioLayerLevel[8] audioLayerBright[8] audioLayerTonal[8]
+//@audio audioSwell audioHarmAdvance audioSoundLayerLevel[8] audioSoundLayerBright[8] audioSoundLayerTonal[8]
 //@body
 /** The tone in the middle of the picture (D4): two fifths above and below it, with their neighbours, fit into it. */
 const float Middle = 62.0;
@@ -202,8 +202,8 @@ void main()
     // ---- the light ----
     float dusk = 0.20 + 0.10 * clamp(audioSwell, 0.0, 1.0) + 0.20 * exp(-0.7 * heard); // brighter with hardly a note
     for (int i = 0; i < 8; ++i) {
-        float h = p.y - mix(-0.45, 0.45, audioLayerBright[i]);
-        dusk += 0.16 * audioLayerLevel[i] * mix(0.5, 1.0, audioLayerTonal[i]) * exp(-h * h / 0.02);
+        float h = p.y - mix(-0.45, 0.45, audioSoundLayerBright[i]);
+        dusk += 0.16 * audioSoundLayerLevel[i] * mix(0.5, 1.0, audioSoundLayerTonal[i]) * exp(-h * h / 0.02);
     }
     float g = light + 0.5 * face;
     dusk += (1.0 - dusk) * (1.0 - exp(-1.9 * g * sqrt(g)));

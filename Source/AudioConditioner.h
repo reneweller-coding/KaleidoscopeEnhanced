@@ -756,7 +756,7 @@ private:
     };
 
     /** The layers of the sound: what the instruments say, over what is there. */
-    struct Layers
+    struct ToldLayers
     {
         /**  One frame: soundLayerLevel, soundLayerBright, soundLayerTonal, crossfaded by ScoreNotes::layerPresence().
          *

@@ -472,7 +472,7 @@ uebersetzt anstandslos und bleibt 0. Die Klasse sagt, was man mit dem Wert tun d
 | `audioSpectrumSlow[32]` | -- | 0..1 | The spectrum bands over half a second: geometry may follow them (rule V7d). |
 | `audioDropSlow` | `dropSlow` | 0..1 | The drop's envelope with an eased rise (half a second): geometry may follow it (rule V7d). |
 | `audioChromaSlow[12]` | -- | 0..1 | Pitch-class energies (C .. B) over about a second: geometry may follow them (rule V7d). |
-| `audioLayerTonal[8]` | -- | 0..1 | How tonal each layer of the sound is, 0 noise .. 1 tone. |
+| `audioSoundLayerTonal[8]` | -- | 0..1 | How tonal each layer of the sound is, 0 noise .. 1 tone. |
 | `audioSectionKnown` | -- | 0..1 | 1 if the current section was recognised (it came back), 0 if it is new. |
 | -- | `progress` | 0..1 | Progress through this scene's solo time (the shaders' sceneProgress). |
 
@@ -492,8 +492,8 @@ uebersetzt anstandslos und bleibt 0. Die Klasse sagt, was man mit dem Wert tun d
 | `audioMelodyPitch` | `melodyPitch` | 0..1 | Pitch of the melody (60 .. 1200 Hz, searched above 150); held while none sounds. |
 | `audioMelodyConf` | `melodyConf` | 0..1 | How sure the analysis is that a melody sounds (0 for drums, noise and silence). |
 | `audioNotes[24]` (vec4) | -- | pitch, level, age, voice | The notes that sound: x pitch (0 C1 .. 1 C8), y level, z age in seconds, w voice plus its fading. |
-| `audioLayerLevel[8]` | -- | 0..1 | The layers of the sound: the level of each (0: the place is free). |
-| `audioLayerBright[8]` | -- | 0..1 | Where each layer of the sound lies, 0 dark (55 Hz) .. 1 bright (7 kHz). |
+| `audioSoundLayerLevel[8]` | -- | 0..1 | The layers of the sound: the level of each (0: the place is free). |
+| `audioSoundLayerBright[8]` | -- | 0..1 | Where each layer of the sound lies, 0 dark (55 Hz) .. 1 bright (7 kHz). |
 | -- | `rhythm` | 0..1 | How steady the beat is: 0 none (speech, a drone), 1 a driving beat. |
 
 **Schnell** -- folgen einem Schlag in einer zehntel Sekunde: nur Licht und Farbe (V7c, V7d):
@@ -1808,7 +1808,7 @@ Messen: `python Tools/reactivity.py --voices` (je Stimme stumm gegen voll).
 
 ---
 
-### V14b — Noten und Schichten: `audioNotes`, `audioLayer...` (25.12.2026)
+### V14b — Noten und Schichten: `audioNotes`, `audioSoundLayer...` (25.12.2026)
 
 Ein Instrument, das seine Noten ansagt (docs/score-notes.md), gibt jedem klingenden Ton einen Platz in
 `audioNotes[24]`; wo keines spricht, rät die Analyse ein paar leise. Damit kann jeder Ton seinen eigenen Ort
@@ -1821,7 +1821,7 @@ im Bild haben (`ChordConstellation`), statt dass alle zusammen einen Pegel beweg
 - **Der Ort hängt an der Tonhöhe, nicht an der Nummer des Platzes.** Die Nummer sagt nichts.
 - **Das Alter ist eine Uhr**: nur in etwas, das von selbst ausklingt (`exp(-n.z / 1.8)`) oder ankommt
   (`1.0 - exp(-n.z / 1.5)`).
-- **Die Schichten** (`audioLayerLevel/Bright/Tonal[8]`) sind Pegel wie jeder andere: Licht und Farbe, an der Höhe
+- **Die Schichten** (`audioSoundLayerLevel/Bright/Tonal[8]`) sind Pegel wie jeder andere: Licht und Farbe, an der Höhe
   ihrer Helligkeit; kein Ort, der an der Nummer hängt.
 - `noteVoice(n)`: 0 andere, 1 Drone, 2 Pad, 3 Bass, 4 Lead, 5 Glocke. Schlagzeug kommt nicht vor.
 

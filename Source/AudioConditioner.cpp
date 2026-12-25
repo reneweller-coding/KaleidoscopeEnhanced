@@ -191,7 +191,7 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     m_camera.step( s );
     m_direction.step( s );
     Notes::step( s );
-    Layers::step( s );
+    ToldLayers::step( s );
 
     // Day/night cycle: a slow wall-clock sawtooth, independent of the
     // music gate (the sky keeps turning even through silence/speech).
@@ -1297,15 +1297,15 @@ void AudioConditioner::Notes::step( Step &s )
         s.out.noteCount = s.ctx.notes->shaderNotes( s.out.notes );
 }
 
-void AudioConditioner::Layers::step( Step &s )
+void AudioConditioner::ToldLayers::step( Step &s )
 {
     const ScoreNotes *notes = s.ctx.notes;
     const float       share = notes ? notes->layerPresence() : 0.f;
     if ( share <= 0.f )
         return;
-    static_assert( AudioFeatures::SoundLayers == ScoreNotes::MaxLayers, "a place for each layer" );
+    static_assert( AudioFeatures::SoundLayerPlaces == ScoreNotes::MaxLayers, "a place for each layer" );
     AudioFeatures &out = s.out;
-    for ( int i = 0; i < AudioFeatures::SoundLayers; ++i )
+    for ( int i = 0; i < AudioFeatures::SoundLayerPlaces; ++i )
     {
         const ScoreNotes::Layer &l = notes->layerAt( i );
         out.soundLayerLevel[i] += share * ( l.level - out.soundLayerLevel[i] );
