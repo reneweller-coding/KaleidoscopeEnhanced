@@ -24,7 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import bench  # noqa: E402
 
-SHOPS = [m for m in ("sound", "craft", "works", "form", "ground", "wild", "figures", "machines", "detector", "fair", "flaps", "synth", "marbles") if os.path.exists(os.path.join(HERE, m + ".py"))]
+SHOPS = [m for m in ("sound", "craft", "works", "form", "ground", "wild", "figures", "machines", "detector", "fair", "flaps", "synth", "marbles", "folds", "shoal") if os.path.exists(os.path.join(HERE, m + ".py"))]
 DRAFT = "--draft" in sys.argv
 
 

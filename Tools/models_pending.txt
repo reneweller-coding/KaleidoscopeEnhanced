@@ -3,8 +3,11 @@
 CavernBay.glb
 DetectorSector.glb
 FlapPanel.glb
+FoldLink.glb
+HumpbackLight.glb
 RunColumn.glb
 RunTrack.glb
+SilverSchool.glb
 SynthCables.glb
 SynthRack.glb
 TurbineRotor.glb

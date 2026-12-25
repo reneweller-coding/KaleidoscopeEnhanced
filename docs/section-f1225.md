@@ -10,6 +10,8 @@ are this project's own designs, built like the rest of the workshop (`Tools/work
 | **FlapCanyon** | SplitFlapDepartureBoard | FlapPanel (`flaps.py`) | 6,456 | 270 panels, 3,240 modules | 1.4 MB |
 | **PatchHall** | ModularSynthPatchbay | SynthRack, SynthCables (`synth.py`) | 22,624 + 7,168 | 60 racks, up to 480 cables | 3.3 + 0.4 MB |
 | **MarbleSpiral** | MarbleRunTrack | RunTrack, RunColumn (`marbles.py`) | 3,696 + 4,512 | 192 pieces of track, 12 segments of the column | 0.5 + 1.4 MB |
+| **FoldingRings** | KaleidocycleFold | FoldLink (`folds.py`) | 5,616 | 240 links: up to 14 rings, or 4 times 3 nested ones | 0.9 MB |
+| **SilverShoal** | BaitBallVortex | SilverSchool, HumpbackLight (`shoal.py`) | 11,392 + 14,620 | 72 schools of 64 fish and 48 specks; the whale once | 0.4 + 2.5 MB |
 
 **LanternWheels.**  Three wheels of 210 m stand in the sea before a coast at night; the camera passes over the water, along a rim, through the
 hubs, between the spokes or looks up from the pier.
@@ -58,3 +60,23 @@ braid of seven tracks with corkscrews round the way through open space.
   which is three whole turns a bar, and the colour belongs to the track, not to the ball.
 * The second camera rides between two spirals of the same pitch, on a third one: so it never crosses a track.
 * Metal only looks like metal if what it mirrors has a dark and a bright side: `world()` is the photo all round, dark below, bright above.
+
+**FoldingRings.**  Kaleidocycles as large as houses: rings of tetrahedra, hinged at two opposite edges, that turn inside out without end.  A tunnel
+of rings, rings in rings, or columns.
+
+* The motion is exact, not posed.  All hinges lie in planes through the ring's axis, and these planes are mirrors; a link stays rigid when
+  tan(t0) * tan(t1) = -cos(2 pi / N), which gives both radii in closed form (`place()`).  Checked by calculation: the edges keep their lengths to
+  1e-16, and with hinges 0.9 times as long as the distance between them no two links meet for N = 8 and more.
+* Rings of 8, 20 and 32 links lie one inside the other and never touch, whatever their phases.
+* A full turn takes one phrase, so the phrase's wrap changes nothing; the slow turning of its own carries on where no beat is known.
+* Odd links are the mirror images of the even ones, and the photo in the glass depends on the distance along the hinge alone: the picture is
+  mirrored at every hinge, the ring is a kaleidoscope whose mirrors move.  The bands of the spectrum keep the same symmetry.
+
+**SilverShoal.**  4,608 fish round a humpback, as a ball that turns, from its hollow middle, or as a tunnel that swims along.
+
+* `swim()` gives a fish's place from its random numbers and the time alone; its direction is the difference of two moments.  The fish keep clear
+  of the nearest point of the whale's back by a smooth law (`sqrt(r * r + 13)`), so none passes through her and none jumps.
+* The whale is the workshop's humpback with a ninth of its triangles: `Light` in `shoal.py` takes every grid with fewer points and keeps the
+  normals of the fine one.  Any other model of the workshop can be thinned out the same way.
+* The fish have no texture; back, flank, belly, eye and the small lights along the side are functions of the place on the body.
+* In the tunnel the fish wrap 52 m ahead; the shader hides them from 49 m on, so none is seen to appear.
