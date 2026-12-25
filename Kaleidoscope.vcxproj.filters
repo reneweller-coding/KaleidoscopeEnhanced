@@ -215,6 +215,12 @@
     <ClInclude Include="Source\AudioFeatures.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Source\AudioInputs.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\AudioInputs.def">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Source\SettingsFile.h">
       <Filter>Header Files</Filter>
     </ClInclude>

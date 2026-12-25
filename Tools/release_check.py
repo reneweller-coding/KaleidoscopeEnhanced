@@ -5,10 +5,11 @@ Steps (each with its own threshold; --skip leaves steps out):
   selftest   Release/Kaleidoscope.exe -q -- the self-test (score cues, analysis, scheduler, export, QR ...)
   schedule   Tools/check_schedule.py --quick -- the real scheduler over 6 h of silence and 6 h of the structure track
              per genre preset (Kaleidoscope.exe --schedule): solo ranges, holds, labs, lab share, fade floors
-  rules      Tools/temporal_budget.py, check_uniform_types.py, check_enum_tables.py, check_strings.py,
-             check_mood_tags.py, shake_scan.py against Tools/shake_baseline.tsv (red only for NEW
-             SHAKE/FRAME/STEP hits), check_next_step.py, check_pass_uniforms.py, check_photo_fade.py,
-             check_phase_bumps.py, check_phase_products.py (no growing clock times a level of the music),
+  rules      Tools/temporal_budget.py, check_uniform_types.py, audio_inputs.py --check (program, handbook and shaders
+             against the one table of inputs, Source/AudioInputs.def), check_strings.py, check_mood_tags.py,
+             shake_scan.py against Tools/shake_baseline.tsv (red only for NEW SHAKE/FRAME/STEP hits),
+             check_next_step.py, check_pass_uniforms.py, check_photo_fade.py, check_phase_bumps.py,
+             check_phase_products.py (no growing clock times a level of the music),
              check_hull_audio.py (no vertex position on a fast audio value, followed through the variables),
              check_clock_music.py (no growing clock times the music through variables, helpers and the presets'
              formulas, against Tools/clock_music_baseline.tsv), check_knob_clock.py (the same with the modulation's
@@ -83,7 +84,7 @@ def step_selftest():
 def step_rules():
     checks = [("temporal_budget", [PY, "Tools/temporal_budget.py"]),
               ("uniform types", [PY, "Tools/check_uniform_types.py"]),
-              ("enum tables", [PY, "Tools/check_enum_tables.py"]),
+              ("audio inputs", [PY, "Tools/audio_inputs.py", "--check"]),
               ("strings", [PY, "Tools/check_strings.py"]),
               ("mood tags", [PY, "Tools/check_mood_tags.py"]),
               ("shake", [PY, "Tools/shake_scan.py", "--summary", "--baseline", "Tools/shake_baseline.tsv"]),

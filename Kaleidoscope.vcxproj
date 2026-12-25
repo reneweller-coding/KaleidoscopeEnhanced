@@ -350,6 +350,8 @@ if errorlevel 1 exit /b 1
       <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">moc\moc_AudioAnalyzer.cpp;%(Outputs)</Outputs>
     </CustomBuild>
     <ClInclude Include="Source\AudioFeatures.h" />
+    <ClInclude Include="Source\AudioInputs.h" />
+    <ClInclude Include="Source\AudioInputs.def" />
     <ClInclude Include="Source\SettingsFile.h" />
     <ClInclude Include="Source\PhotoDepth.h" />
     <ClInclude Include="Source\PhotoParts.h" />

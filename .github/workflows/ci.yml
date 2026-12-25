@@ -128,10 +128,12 @@ jobs:
           python Tools\make_content_list.py --check
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
-      - name: Self-test -- enum/name tables stay in step (AudioLoc, ExprVars; no GL)
+      # What a shader or a formula can read about the music stands in one table, Source/AudioInputs.def: nobody
+      # asks for an input that nobody sets, and the handbook shows the table as it is.
+      - name: Self-test -- audio inputs (program, shaders and handbook against the one table)
         shell: pwsh
         run: |
-          python Tools\check_enum_tables.py
+          python Tools\audio_inputs.py --check
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
       # The rest of release_check's "rules" step (Tools/release_check.py), which until 20.11.2026 ran only on the

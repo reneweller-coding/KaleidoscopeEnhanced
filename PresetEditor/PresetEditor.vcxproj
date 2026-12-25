@@ -144,6 +144,8 @@
     <ClInclude Include="..\Source\MeshImport.h" />
     <ClInclude Include="..\Source\Uniform.h" />
     <ClInclude Include="..\Source\ExprEval.h" />
+    <ClInclude Include="..\Source\AudioInputs.h" />
+    <ClInclude Include="..\Source\AudioInputs.def" />
     <ClInclude Include="..\Source\shader_setup.h" />
     <ClInclude Include="..\Source\ShaderWorker.h" />
     <ClInclude Include="..\Source\textfile.h" />

@@ -13,9 +13,9 @@ any code:
      comment above it -- also a plain // one -- in the template's order, with
      what it lacks from Tools/glsl_doc_table.py and FUNCS.
   2. A trailing // comment after a top-level declaration becomes ///<.
-  3. A top-level declaration without a comment gets ///< from VARS or
-     Tools/glsl_doc_vars.py (knobs from the file header and the presets,
-     varyings from their names); a plain // comment above a declaration that
+  3. A top-level declaration without a comment gets ///< from VARS (the inputs
+     about the music from Source/AudioInputs.def) or Tools/glsl_doc_vars.py
+     (knobs from the file header and the presets, varyings from their names); a plain // comment above a declaration that
      stands alone becomes ///.  A line with several names gets a member group.
   4. A top-level layout(...) in/out; line, a buffer block, a struct (and its
      members), a #define and a declaration whose initialiser runs over several
@@ -33,6 +33,7 @@ Idempotent.  gen.py and make_chainpass.py run annotate() on what they build.
 import argparse, io, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import audio_inputs                                         # noqa: E402
 import glsl_docs                                            # noqa: E402
 import glsl_doc_vars as V                                   # noqa: E402
 import glsl_fileheader                                      # noqa: E402
@@ -41,11 +42,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIRS = ["Scene2D", "Scene3D", "FX", "Transitions", "Engine"]
 EXT = (".frag", ".vert", ".comp", ".tesc", ".tese", ".geom")
 
-# ---- the shared uniforms, varyings and globals --------------------------------
-VARS = {
+# ---- the shared uniforms, varyings and globals; what is about the music stands in Source/AudioInputs.def --------
+OWN_VARS = {
     "time": "Seconds since this activation, plus a rolled start (see sceneTime).",
     "sceneTime": "Seconds since this scene was activated.",
-    "sceneAdvance": "The music's advance since this scene was activated (integrated, never jumps).",
     "sceneProgress": "Progress through this scene's solo time, 0..1.",
     "sceneSeed": "A random number fixed per activation.",
     "resolution": "Size of the render target in pixels.",
@@ -53,35 +53,6 @@ VARS = {
     "tex0": "The current photo.",
     "tex1": "The next photo (cross-faded in by interpolation).",
     "interpolation": "Cross-fade between the photos: 1 = tex0, 0 = tex1.",
-    "audioAdvance": "The music's advance: integrated tempo-weighted energy (never jumps, never runs backwards).",
-    "audioPhase": "Rotation phase driven by the music (integrated, never jumps).",
-    "audioLevel": "Overall loudness, 0..1.",
-    "audioSwell": "Slow loudness envelope, 0..1 (seconds).",
-    "audioBassSlow": "The low band over about a second, 0..1: geometry may follow it (rule V7d).",
-    "audioMidSlow": "The middle band over about a second, 0..1: geometry may follow it (rule V7d).",
-    "audioHighSlow": "The high band over about a second, 0..1: geometry may follow it (rule V7d).",
-    "audioKick": "Kick-drum envelope, 0..1 (fast attack, short decay).",
-    "audioBeat": "Beat envelope, 0..1.",
-    "audioBeatPhase": "Position within the current beat, 0..1.",
-    "audioBarPhase": "Position within the current bar, 0..1.",
-    "audioOnset": "Onset envelope (any instrument), 0..1.",
-    "audioDrop": "Drop envelope: high after a detected drop, decaying.",
-    "audioBass": "Bass band level, 0..1.",
-    "audioSubBass": "Sub-bass band level, 0..1.",
-    "audioMid": "Mid band level, 0..1.",
-    "audioHigh": "High band level, 0..1.",
-    "audioCentroid": "Spectral centroid (brightness of the sound), 0..1.",
-    "audioFlux": "Spectral flux (how fast the spectrum changes), 0..1.",
-    "audioSpread": "Spectral spread, 0..1.",
-    "audioRoughness": "Roughness (dissonance) of the sound, 0..1.",
-    "audioMode": "Mode of the music: 0 minor .. 1 major.",
-    "audioValence": "Mood valence: 0 dark .. 1 bright.",
-    "audioAmbient": "How ambient (sustained, beatless) the music is, 0..1.",
-    "audioChromaHue": "Hue of the dominant pitch class (radians, unwrapped: continuous).",
-    "audioChroma": "Pitch-class energies (12 values).",
-    "audioSpectrum": "Spectrum bands, 0..1.",
-    "audioSpectrumSlow": "The spectrum bands over half a second, 0..1: geometry may follow them (rule V7d).",
-    "audioDropSlow": "The drop's envelope with an eased rise (half a second), 0..1: geometry may follow it (rule V7d).",
     "hueP": "Hue knob (radians), usually the music's chroma hue plus a rolled offset.",
     "speedP": "Speed knob, 0..1.",
     "detailP": "Detail knob, 0..1.",
@@ -112,15 +83,6 @@ VARS = {
     "meshCenter": "Centre of the scene's mesh bounding box.",
     "texMeshMaterial": "The mesh's material textures (albedo, roughness, normal ...).",
     "texMeshMaterialLayers": "Number of layers in texMeshMaterial.",
-    "texPrevFrame": "The last frame, fully composited (feedback).",
-    "texPhotoB0": "The second photo, slot 0: the photo shown before the current one (unit 38).",
-    "texPhotoB1": "The second photo, slot 1: the next one it fades over to (unit 39).",
-    "photoBMix": "How far the second photo has faded from slot 0 to slot 1, 0..1.",
-    "photoDepthAmt": "1 where the photo in tex0 (x) / tex1 (y) carries a depth map in its alpha channel, else 0.",
-    "photoDepthWin": "Window depth of the photo's near end (x, depth 1) and far end (y, depth 0), from the host.",
-    "photoFocus": "Subject centre of the photo in tex0 (xy) and tex1 (zw), texture coordinates.",
-    "photoSubject": "Depth threshold (subject = depth >= it) and confidence of the photo in tex0 (xy), tex1 (zw).",
-    "photoMask": "How well depth >= threshold outlines the subject of the photo in tex0 (x) / tex1 (y), 0..1.",
     "depthLook": "The depth look: 0 off (the old look), 1 parallax before the fold, 2 depth cut, 3 depth wave, 4 subject anchor, 5 subject stays whole, 6 frequency by depth.",
     "depthVar": "The depth look's variant 0..99: its constants (variant 0 = the middle of every range).",
     "texState": "The scene's own field from the last step (EffectShader::stepState).",
@@ -153,16 +115,6 @@ VARS = {
     "gChainM": "The mirrored chain coordinate of this pixel.",
     "gChainDx": "Its screen derivative in x.",
     "gChainDy": "Its screen derivative in y.",
-    "audioHarmChange": "Harmonic change (chord change) envelope, 0..1.",
-    "audioHarmAdvance": "The harmony's advance: ~1 more with every chord change (integrated, never jumps back).",
-    "audioMelodyPitch": "Pitch of the melody, 0..1 over the tracked range.",
-    "audioMelodyConf": "How sure the analysis is that a melody sounds, 0..1 (0 for drums, noise and silence).",
-    "audioBuildUp": "Build-up toward a drop, 0..1.",
-    "audioSnare": "Snare envelope, 0..1.",
-    "nearFar": "Near and far clip distances.",
-    "lightM": "Light view-projection matrix (shadow map).",
-    "shadowPass": "1 during the shadow map's depth-only pass.",
-    "oitPass": "Order-independent transparency pass flag.",
     "meshInstances": "Number of mesh instances.",
     "size": "Size of the simulation grid in cells.",
     "waveP": "Wave knob.",
@@ -198,12 +150,11 @@ VARS = {
     "walkHost": "1 when the app walks this lab's stages (walk uniforms valid).",
     "geomHide": "1 while the app has no geometry program for the world yet (all fog), falling to 0 over a second once it "
                 "has one (EffectShader::runChain3D); 0 in the editor.",
-    "sidesNext": "The mirror count fading in while the music changes it (0 mix: unused).",
-    "sidesMix": "How far the next count has faded in: 0 sides alone .. 1 sidesNext alone.",
     "camHost": "1 when the app drives the camera (camZ, camGaze).",
     "camZ": "Flight position along the camera path (integrated by the app).",
     "camGaze": "Gaze shown, gaze panned to, pan progress.",
 }
+VARS = dict(audio_inputs.meanings(), **OWN_VARS)
 
 # ---- the library helpers ----------------------------------------------------------
 FUNCS = {

@@ -22,6 +22,7 @@
 #include "glcore.h" // MUST come before any gl.h include (Qt's qopengl.h)
 #include "shader_setup.h"
 #include "Scene3DShader.h"
+#include "AudioInputs.h"
 #include "MeshImport.h"
 #include "Platform.h"
 #include "coreclock.h"
@@ -1298,8 +1299,7 @@ void Scene3DShader::runGenerator( float time )
     if ( !m_exprs.empty() )
     {
         float ev[ExprVars::V_COUNT];
-        fillExprVars( a, m_exprTime, m_exprSeeds, ev );
-        ev[ExprVars::V_PROGRESS] = m_sceneProgress;
+        audioinputs::formulaValues( a, m_exprTime, m_exprSeeds, m_sceneProgress, ev );
         for ( size_t i = 0; i < m_exprs.size(); ++i )
         {
             if ( !m_exprs[i].prog.valid() || m_genExprLocs[i] < 0 )
@@ -1596,8 +1596,7 @@ void Scene3DShader::draw()
         if ( has_rig )
         {
             float ev[ExprVars::V_COUNT];
-            fillExprVars( m_lastAudio, m_exprTime, m_exprSeeds, ev );
-            ev[ExprVars::V_PROGRESS] = m_sceneProgress;
+            audioinputs::formulaValues( m_lastAudio, m_exprTime, m_exprSeeds, m_sceneProgress, ev );
             float              absv[4] = { 0, 0, 0, 0 }; // pitch yaw roll dolly
             float              vel[4] = { 0, 0, 0, 0 };
             static const char *Abs[4] = { "rigPitch", "rigYaw", "rigRoll", "rigDolly" };

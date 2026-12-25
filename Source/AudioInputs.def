@@ -1,0 +1,313 @@
+/*****************************************************************************\
+ *                              AudioInputs
+\*****************************************************************************/
+/*! @file
+ *
+ *  @brief
+ *  The one table of what a shader or a formula can read about the music (and about the frame): a row per input.
+ *
+ *  Everything else is made from it: the uniforms' names, slots and uploads (AudioInputs.h, EffectShader.cpp), the
+ *  variables of the formulas (ExprEval.h), the lists and the preview of the preset editor, the table in the authors'
+ *  handbook and the comments of the shaders' uniforms (Tools/audio_inputs.py).
+ *
+ *  To add an input, give AudioFeatures a field for it (the analyser or the conditioner fills it) and add one row
+ *  AUDIO_INPUT or AUDIO_ARRAY here, anywhere above the rows FORMULA_INPUT.  Then run `python Tools/audio_inputs.py`: it
+ *  writes the handbook's table, and with `--check` (in the release check and on every push) finds what was forgotten.
+ *
+ *  AUDIO_INPUT( id, uniform, formula, value, speed, range, meaning )
+ *      one number, for shaders (`uniform float <uniform>`) and for formulas (the variable <formula>; "": none);
+ *      value: an expression of the AudioFeatures f
+ *  AUDIO_ARRAY( id, uniform, count, value, speed, range, meaning )
+ *      numbers in a row (`uniform float <uniform>[count]`); value: the first of them
+ *  HOST_INPUT( id, uniform, type, source, speed, range, meaning )
+ *      what EffectShader::applyAudioFeatures() sets by hand: vectors, textures, the engine's own state; source: words
+ *  FORMULA_INPUT( id, formula, value, speed, range, meaning )
+ *      for formulas alone; value: also of timeVal, progress and seeds
+ *
+ *  id: AL_<id> is the uniform's slot, ExprVars::V_<id> the formula's variable.
+ *  speed: how the value moves, and so what a shader may do with it (audioinputs::SpeedE; the handbook, V7 to V7h).
+ *  range: its values, for the reader.  meaning: a sentence, the comment a uniform gets in the shaders.
+ *
+ *  The order of the rows is the order of the slots and of the columns of KALEIDO_UNIFORM_LOG.
+ *
+ *  @author René Weller
+ */
+
+#ifndef AUDIO_INPUT
+#define AUDIO_INPUT( id, uniform, formula, value, speed, range, meaning )
+#endif
+#ifndef AUDIO_ARRAY
+#define AUDIO_ARRAY( id, uniform, count, value, speed, range, meaning )
+#endif
+#ifndef HOST_INPUT
+#define HOST_INPUT( id, uniform, type, source, speed, range, meaning )
+#endif
+#ifndef FORMULA_INPUT
+#define FORMULA_INPUT( id, formula, value, speed, range, meaning )
+#endif
+
+// ---- the clocks, the beat, the loudness ----
+AUDIO_INPUT( PHASE, "audioPhase", "phase", f.audioRotPhase, CLOCK, "radians",
+             "Rotation phase driven by the music (integrated, never jumps)." )
+AUDIO_INPUT( ADVANCE, "audioAdvance", "advance", f.audioAdvance, CLOCK, "grows",
+             "The music's advance: integrated tempo-weighted energy (never jumps, never runs backwards)." )
+AUDIO_INPUT( BEAT, "audioBeat", "beat", f.beatVis, FAST, "0..1",
+             "Beat envelope, 0..1." )
+AUDIO_INPUT( LEVEL, "audioLevel", "level", f.overallLevel, FAST, "0..1",
+             "Overall loudness, 0..1." )
+
+// ---- the kaleidoscope's symmetry, chosen on beats ----
+HOST_INPUT( SIDES, "sides", "int", "AudioFeatures::sidesFrom", STEP, "count",
+            "Number of mirror sides." )
+HOST_INPUT( SIDESNEXT, "sidesNext", "int", "AudioFeatures::sidesTo", STEP, "count",
+            "The mirror count fading in while the music changes it (0 mix: unused)." )
+AUDIO_INPUT( SIDESMIX, "sidesMix", "", f.sidesMix, SLOW, "0..1",
+             "How far the next count has faded in: 0 sides alone .. 1 sidesNext alone." )
+AUDIO_INPUT( FLIP, "audioFlip", "flip", f.audioFlip, STEP, "-1 or 1",
+             "Rotation direction, +1 or -1 (flips on strong beats)." )
+
+// ---- the timbre and the bands ----
+AUDIO_INPUT( CENTROID, "audioCentroid", "centroid", f.spectralCentroid, MEDIUM, "0..1",
+             "Spectral centroid (brightness of the sound), 0..1." )
+AUDIO_INPUT( FLUX, "audioFlux", "flux", f.spectralFlux, FAST, "0..1",
+             "Spectral flux (how fast the spectrum changes), 0..1." )
+AUDIO_INPUT( SUBBASS, "audioSubBass", "subBass", f.subBassLevel, FAST, "0..1",
+             "Sub-bass band level (20-60 Hz), 0..1." )
+AUDIO_INPUT( BASS, "audioBass", "bass", f.bassLevel, FAST, "0..1",
+             "Bass band level (60-150 Hz), 0..1." )
+AUDIO_INPUT( LOWMID, "audioLowMid", "lowMid", f.lowMidLevel, FAST, "0..1",
+             "Low-mid band level (150-500 Hz), 0..1." )
+AUDIO_INPUT( MIDBAND, "audioMid", "midBand", f.midLevel, FAST, "0..1",
+             "Mid band level (500-2000 Hz), 0..1." )
+AUDIO_INPUT( UPPERMID, "audioUpperMid", "upperMid", f.upperMidLevel, FAST, "0..1",
+             "Upper-mid band level (2-6 kHz), 0..1." )
+AUDIO_INPUT( HIGH, "audioHigh", "high", f.highLevel, FAST, "0..1",
+             "High band level (above 6 kHz), 0..1." )
+AUDIO_INPUT( ROLLOFF, "audioRolloff", "rolloff", f.spectralRolloff, MEDIUM, "0..1",
+             "Spectral rolloff: how far the energy reaches into the highs, 0..1." )
+AUDIO_INPUT( SPREAD, "audioSpread", "spread", f.spectralSpread, SLOW, "0..1",
+             "Spectral spread, 0..1 (0 a single tone .. 1 the whole range)." )
+AUDIO_INPUT( MODE, "audioMode", "mode", f.musicalMode, SLOW, "0..1",
+             "Mode of the music: 0 minor .. 1 major." )
+AUDIO_INPUT( PITCH, "audioPitch", "pitch", f.dominantPitch, MEDIUM, "0..1",
+             "The strongest pitch of the mix, mostly its bass line, 0..1 (60 .. 1200 Hz); held while none is clear." )
+AUDIO_INPUT( AROUSAL, "audioArousal", "arousal", f.arousal, SLOW, "0..1",
+             "Arousal of the music (energy, rhythm, brightness), 0..1." )
+AUDIO_INPUT( VALENCE, "audioValence", "valence", f.valence, SLOW, "0..1",
+             "Mood valence: 0 dark .. 1 bright." )
+AUDIO_INPUT( HCDF, "audioHarmChange", "harmChange", f.harmonicChange, MEDIUM, "0..1",
+             "Harmonic change (chord change) envelope, 0..1." )
+AUDIO_INPUT( ROUGH, "audioRoughness", "roughness", f.roughness, SLOW, "0..1",
+             "Roughness (dissonance) of the sound, 0..1." )
+AUDIO_INPUT( SHARP, "audioSharpness", "sharpness", f.sharpness, MEDIUM, "0..1",
+             "Sharpness of the sound: 0 dull and dark .. 1 bright and harsh." )
+
+// ---- the rhythm, the stereo image, the mood ----
+AUDIO_INPUT( ONSET, "audioOnset", "onset", f.onsetVis, FAST, "0..1",
+             "Onset envelope (any instrument), 0..1." )
+AUDIO_INPUT( DOWNBEAT, "audioDownbeat", "downbeat", f.downbeatVis, FAST, "0..1",
+             "Downbeat accent: a decaying pulse on the bar's 1, 0..1." )
+AUDIO_INPUT( BEATPH, "audioBeatPhase", "beatPhase", f.beatPhase, CYCLE, "0..1",
+             "Position within the current beat, 0..1." )
+AUDIO_INPUT( STEREO, "audioStereo", "stereo", f.stereoWidth, MEDIUM, "0..1",
+             "Stereo width of the music, 0..1." )
+AUDIO_INPUT( DPITCH, "audioDeltaPitch", "deltaPitch", f.deltaPitch, FAST, "0..1",
+             "Melodic activity, 0..1: how fast the strongest pitch changes (~0 for a held note)." )
+AUDIO_INPUT( MUSIC, "audioMusic", "music", f.musicPresence, SLOW, "0..1",
+             "Music presence, 0..1 (low when there is no music, e.g. speech in the background)." )
+HOST_INPUT( STBANDL, "audioStereoL", "vec3", "AudioFeatures::stereoLowL, stereoMidL, stereoHighL", FAST, "0..1",
+            "Energy of the left channel per band (low, mid, high), 0..1." )
+HOST_INPUT( STBANDR, "audioStereoR", "vec3", "AudioFeatures::stereoLowR, stereoMidR, stereoHighR", FAST, "0..1",
+            "Energy of the right channel per band (low, mid, high), 0..1." )
+AUDIO_INPUT( CHROMA, "audioChromaHue", "chromaHue", f.chromaHue, CLOCK, "an angle",
+             "Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a 0..1 level." )
+AUDIO_INPUT( SWELL, "audioSwell", "swell", f.swell, SLOW, "0..1",
+             "Slow loudness envelope, 0..1 (seconds)." )
+AUDIO_INPUT( BARPH, "audioBarPhase", "barPhase", f.barPhase, CYCLE, "0..1",
+             "Position within the current bar, 0..1." )
+AUDIO_INPUT( AMBIENT, "audioAmbient", "ambient", f.ambientFactor, SLOW, "0..1",
+             "How ambient (sustained, beatless) the music is, 0..1." )
+// The hits (kick, snare, hat; beat, onset, downbeat and drop too) are the envelopes rounded by one more stage
+// (AudioFeatures::kickVis ...): as light, and through a formula as a knob of the whole picture's glow, the raw ones
+// tipped within one frame (03.12.2026).
+AUDIO_INPUT( KICK, "audioKick", "kick", f.kickVis, FAST, "0..1",
+             "Kick-drum envelope, 0..1 (fast attack, short decay)." )
+AUDIO_INPUT( SNARE, "audioSnare", "snare", f.snareVis, FAST, "0..1",
+             "Snare envelope, 0..1." )
+AUDIO_INPUT( HAT, "audioHat", "hat", f.hatVis, FAST, "0..1",
+             "Hi-hat / cymbal onset envelope, 0..1." )
+AUDIO_ARRAY( SPECTRUM, "audioSpectrum", AudioFeatures::SpectrumBands, f.spectrum, FAST, "0..1",
+             "Spectrum bands (32, 40 Hz .. 16 kHz on a log scale), 0..1." )
+HOST_INPUT( TEXSIM, "texSim", "sampler2D", "GpuSims, unit 7", FIXED, "texture",
+            "Reaction-diffusion field (R = A, G = B)." )
+HOST_INPUT( TEXFLUID, "texFluid", "sampler2D", "GpuSims, unit 8", FIXED, "texture",
+            "Dye of the fluid simulation (RGB)." )
+AUDIO_INPUT( BUILDUP, "audioBuildUp", "buildUp", f.buildUp, SLOW, "0..1",
+             "Build-up toward a drop, 0..1." )
+AUDIO_INPUT( DROP, "audioDrop", "drop", f.dropVis, FAST, "0..1",
+             "Drop envelope: high after a detected drop, decaying." )
+AUDIO_ARRAY( WAVE, "audioWave", AudioFeatures::WavePoints, f.wave, FAST, "-1..1",
+             "The waveform: 64 points of the time signal, -1..1." )
+AUDIO_INPUT( BASSREL, "audioBassRel", "bassRel", f.bassRel, FAST, "0..2.5",
+             "Bass now relative to its slow average (1 = as usual)." )
+AUDIO_INPUT( MIDREL, "audioMidRel", "midRel", f.midRel, FAST, "0..2.5",
+             "Mids now relative to their slow average (1 = as usual)." )
+AUDIO_INPUT( TREBREL, "audioTrebRel", "trebRel", f.trebRel, FAST, "0..2.5",
+             "Treble now relative to its slow average (1 = as usual)." )
+AUDIO_INPUT( DAYPHASE, "dayPhase", "dayPhase", f.dayPhase, CYCLE, "0..1",
+             "Phase of the slow day cycle, 0..1 (280 seconds, by the clock, not by the music)." )
+HOST_INPUT( TEXSMOKE3D, "texSmoke3D", "sampler2D", "GpuSims, unit 9", FIXED, "texture",
+            "The 3D smoke simulation: depth slices tiled in a 2D atlas." )
+AUDIO_ARRAY( CHROMA12, "audioChroma", 12, f.chromaVis, MEDIUM, "0..1",
+             "Pitch-class energies (12 values, C .. B), 0..1." )
+AUDIO_INPUT( FLATNESS, "audioFlatness", "flatness", f.spectralFlatness, MEDIUM, "0..1",
+             "Spectral flatness: 0 tonal .. 1 noise-like." )
+AUDIO_INPUT( ZCR, "audioZCR", "zcr", f.zeroCrossingRate, MEDIUM, "0..1",
+             "Zero-crossing rate: 0 pure tone .. 1 broadband noise." )
+
+// ---- the memories of the last seconds: rings in textures and arrays, with their heads ----
+HOST_INPUT( TEXSSM, "texSSM", "sampler2D", "RenderPipeline, unit 10", FIXED, "texture",
+            "Self-similarity matrix of the recent music (how alike two moments are)." )
+AUDIO_INPUT( SSMHEAD, "ssmHead", "", f.ssmHead, CYCLE, "0..1",
+             "Write position of the self-similarity ring texSSM, 0..1." )
+AUDIO_INPUT( SSMFILL, "ssmFill", "", f.ssmFill, SLOW, "0..1",
+             "How full the self-similarity ring texSSM is, 0..1." )
+HOST_INPUT( TEXPHYS, "texPhysarum", "sampler2D", "GpuSims, unit 11", FIXED, "texture",
+            "Trail map of the slime mould simulation (R, G = its two species)." )
+AUDIO_INPUT( FADEOUT, "audioFadeOut", "fadeOut", f.fadeOut, SLOW, "0..1",
+             "Fade-out of the song, 0..1 (rises while the track fades out)." )
+AUDIO_ARRAY( MELODY, "audioMelody", AudioFeatures::MelodyLen, f.melody, STEP, "0..1",
+             "The melody: the tune's note every ~80 ms, a ring of 96 (~7.7 s); 0 = none sounds." )
+AUDIO_INPUT( MELODYHEAD, "audioMelodyHead", "", f.melodyHead, STEP, "0..1",
+             "Head of the audioMelody ring as a position 0..1 (the newest sample just behind it)." )
+HOST_INPUT( TEXSPECTRO, "texSpectro", "sampler2D", "GpuSims, unit 28", FIXED, "texture",
+            "Spectrogram ring: band energies (x) over time (y)." )
+AUDIO_INPUT( SPECTROHEAD, "spectroHead", "", f.spectroHead, CYCLE, "0..1",
+             "Write position of the spectrogram ring texSpectro, 0..1." )
+AUDIO_INPUT( SPECTROFILL, "spectroFill", "", f.spectroFill, SLOW, "0..1",
+             "How full the spectrogram ring texSpectro is, 0..1 (after a scene start)." )
+
+// ---- the engine's own: depth, light, transparency, the last frame ----
+HOST_INPUT( TEXDEPTH0, "texDepth0", "sampler2D", "unit 29", FIXED, "texture",
+            "Depth buffer of the current 3D scene (the source of tex0)." )
+HOST_INPUT( TEXDEPTH1, "texDepth1", "sampler2D", "unit 30", FIXED, "texture",
+            "Depth buffer of the next 3D scene (the source of tex1)." )
+HOST_INPUT( DEPTHVALID, "depthValid", "vec2", "EffectShader::M_DepthValid", FIXED, "0 or 1",
+            "1 where texDepth0 (x) and texDepth1 (y) hold a 3D scene's depth, else 0." )
+HOST_INPUT( NEARFAR, "nearFar", "vec2", "EffectShader::SceneNear, SceneFar", FIXED, "world units",
+            "Near and far clip distances." )
+HOST_INPUT( TANHALFFOV, "tanHalfFov", "float", "EffectShader::SceneTanHalfFovY", FIXED, "constant",
+            "Tangent of half the vertical field of view of the 3D scene." )
+HOST_INPUT( TEXSHADOW, "texShadow", "sampler2DShadow", "unit 31", FIXED, "texture",
+            "Shadow map of the key light (depth comparison)." )
+HOST_INPUT( LIGHTM, "lightM", "mat4", "EffectShader::M_LightM", FIXED, "matrix",
+            "Light view-projection matrix (shadow map)." )
+HOST_INPUT( SHADOWPASS, "shadowPass", "float", "EffectShader::M_ShadowPass", FIXED, "0 or 1",
+            "1 during the shadow map's depth-only pass." )
+HOST_INPUT( LIGHTDIR, "lightDir", "vec3", "EffectShader::M_LightDir", FIXED, "unit vector",
+            "Direction to the key light (unit length)." )
+HOST_INPUT( SHADOWTEXEL, "shadowTexel", "float", "1 / 2048", FIXED, "constant",
+            "Size of a shadow-map texel (texture coordinates)." )
+HOST_INPUT( OITPASS, "oitPass", "float", "EffectShader::M_OitPass", FIXED, "0 or 1",
+            "Order-independent transparency pass flag." )
+HOST_INPUT( SHADOWEXTENT, "shadowExtent", "float", "EffectShader::M_ShadowExtent", FIXED, "world units",
+            "Half size of the area the shadow map covers (world units)." )
+HOST_INPUT( TEXSHADOW2, "texShadow2", "sampler2DShadow", "unit 32", FIXED, "texture",
+            "Shadow map of the second light." )
+HOST_INPUT( LIGHTM2, "lightM2", "mat4", "EffectShader::M_LightM2", FIXED, "matrix",
+            "View-projection matrix of the second light's shadow map." )
+HOST_INPUT( SHADOWPASS2, "shadowPass2", "float", "EffectShader::M_ShadowPass2", FIXED, "0 or 1",
+            "1 during the second light's depth-only shadow pass." )
+HOST_INPUT( LIGHTDIR2, "lightDir2", "vec3", "EffectShader::M_LightDir2", FIXED, "unit vector",
+            "Direction to the second light (unit length)." )
+HOST_INPUT( TEXPREVFRAME, "texPrevFrame", "sampler2D", "RenderPipeline, unit 34", FIXED, "texture",
+            "The last frame, fully composited (feedback)." )
+
+// ---- the piece: its advance in this scene, the tune, the phrase, the sections, the harmony ----
+HOST_INPUT( SCENEADVANCE, "sceneAdvance", "float", "AudioFeatures::audioAdvance since the activation", CLOCK, "grows",
+            "The music's advance since this scene was activated (integrated, never jumps)." )
+AUDIO_INPUT( MELODYPITCH, "audioMelodyPitch", "melodyPitch", f.melodyPitch, MEDIUM, "0..1",
+             "Pitch of the melody, 0..1 (60 .. 1200 Hz, searched above 150); held while none sounds." )
+AUDIO_INPUT( PHRASEPOS, "audioPhrasePos", "phrasePos", f.phrasePos, CYCLE, "0..1",
+             "Position within the current 8-bar phrase, 0..1." )
+AUDIO_INPUT( PHRASELEFT, "audioPhraseLeft", "phraseLeft", f.phraseSecsLeft, CYCLE, "seconds",
+             "Seconds left to the next 8-bar phrase boundary (0: the tempo is unknown)." )
+HOST_INPUT( SECTIONID, "audioSectionId", "float", "AudioFeatures::sectionId", STEP, "-1..7",
+            "Slot of the current song section in the analyzer's fingerprint store (-1: none yet)." )
+HOST_INPUT( SECTIONPREV, "audioSectionPrev", "float", "the section before", STEP, "-1..7",
+            "Slot of the previous song section." )
+HOST_INPUT( SECTIONAGE, "audioSectionAge", "float", "the frame clock", CLOCK, "seconds",
+            "Seconds since the current song section began (starts over at every change)." )
+HOST_INPUT( SECTIONKNOWN, "audioSectionKnown", "float", "AudioFeatures::sectionKnown, eased over 4 s", SLOW, "0..1",
+            "1 if the current section was recognised (it came back), 0 if it is new." )
+HOST_INPUT( SECTIONCOUNT, "audioSectionCount", "float", "AudioFeatures::sectionCount", STEP, "count",
+            "Number of section changes so far (counts up at every detected change)." )
+AUDIO_INPUT( MELODYPHASE, "audioMelodyPhase", "", f.melodyPhase, CYCLE, "0..1",
+             "Progress toward the next audioMelody sample, 0..1 (lets a scrolling trace move smoothly)." )
+AUDIO_INPUT( HARMADVANCE, "audioHarmAdvance", "harmAdvance", f.harmAdvance, CLOCK, "grows",
+             "The harmony's advance: ~1 more with every chord change (integrated, never jumps back)." )
+AUDIO_INPUT( MELODYCONF, "audioMelodyConf", "melodyConf", f.melodyConf, MEDIUM, "0..1",
+             "How sure the analysis is that a melody sounds, 0..1 (0 for drums, noise and silence)." )
+
+// ---- the photos: the second one, their depth and subject ----
+HOST_INPUT( TEXPHOTOB0, "texPhotoB0", "sampler2D", "RenderPipeline, unit 38", FIXED, "texture",
+            "The second photo, slot 0: the photo shown before the current one (unit 38)." )
+HOST_INPUT( TEXPHOTOB1, "texPhotoB1", "sampler2D", "RenderPipeline, unit 39", FIXED, "texture",
+            "The second photo, slot 1: the next one it fades over to (unit 39)." )
+HOST_INPUT( PHOTOBMIX, "photoBMix", "float", "EffectShader::M_PhotoBMix", FIXED, "0..1",
+            "How far the second photo has faded from slot 0 to slot 1, 0..1." )
+HOST_INPUT( PHOTODEPTHAMT, "photoDepthAmt", "vec2", "EffectShader::M_PhotoDepthAmt", FIXED, "0 or 1",
+            "1 where the photo in tex0 (x) / tex1 (y) carries a depth map in its alpha channel, else 0." )
+HOST_INPUT( PHOTOFOCUS, "photoFocus", "vec4", "EffectShader::M_PhotoFocus", FIXED, "texture coordinates",
+            "Subject centre of the photo in tex0 (xy) and tex1 (zw), texture coordinates." )
+HOST_INPUT( PHOTOSUBJECT, "photoSubject", "vec4", "EffectShader::M_PhotoSubject", FIXED, "depth, share",
+            "Depth threshold (subject = depth >= it) and confidence of the photo in tex0 (xy), tex1 (zw)." )
+HOST_INPUT( PHOTODEPTHWIN, "photoDepthWin", "vec2", "EffectShader::M_PhotoDepthDist", FIXED, "window depth",
+            "Window depth of the photo's near end (x, depth 1) and far end (y, depth 0), from the host." )
+HOST_INPUT( DEPTHPHOTO, "depthPhoto", "vec2", "EffectShader::M_DepthPhoto", FIXED, "0 or 1",
+            "1 where texDepth0 (x) / texDepth1 (y) hold a photo's depth (a 2D scene), else 0." )
+HOST_INPUT( PHOTOMASK, "photoMask", "vec2", "EffectShader::M_PhotoMask", FIXED, "0..1",
+            "How well depth >= threshold outlines the subject of the photo in tex0 (x) / tex1 (y), 0..1." )
+
+// ---- what a shape or the whole frame may follow, beside the swell ----
+AUDIO_INPUT( STEREOBAL, "audioStereoBal", "stereoBal", f.stereoBalance, SLOW, "-1..1",
+             "Where the weight of the sound sits: -1 left .. 0 centre (and mono) .. +1 right, a second-long average." )
+AUDIO_INPUT( BASSSLOW, "audioBassSlow", "bassSlow", f.bassSlow, SLOW, "0..1",
+             "The low band over about a second, 0..1: geometry may follow it (rule V7d)." )
+AUDIO_INPUT( MIDSLOW, "audioMidSlow", "midSlow", f.midSlow, SLOW, "0..1",
+             "The middle band over about a second, 0..1: geometry may follow it (rule V7d)." )
+AUDIO_INPUT( HIGHSLOW, "audioHighSlow", "highSlow", f.highSlow, SLOW, "0..1",
+             "The high band over about a second, 0..1: geometry may follow it (rule V7d)." )
+AUDIO_ARRAY( SPECTRUMSLOW, "audioSpectrumSlow", AudioFeatures::SpectrumBands, f.spectrumSlow, SLOW, "0..1",
+             "The spectrum bands over half a second, 0..1: geometry may follow them (rule V7d)." )
+AUDIO_INPUT( DROPSLOW, "audioDropSlow", "dropSlow", f.dropSlow, SLOW, "0..1",
+             "The drop's envelope with an eased rise (half a second), 0..1: geometry may follow it (rule V7d)." )
+
+// ---- a fade's two scenes cut into parts ----
+HOST_INPUT( TEXPARTSA, "texPartsA", "sampler2D", "FrameParts::UnitA", FIXED, "texture",
+            "The old scene cut into parts (Source/FrameParts.h)." )
+HOST_INPUT( TEXPARTSB, "texPartsB", "sampler2D", "FrameParts::UnitA + 1", FIXED, "texture",
+            "The new scene cut into parts (Source/FrameParts.h)." )
+
+// ---- for formulas alone (these rows stand last) ----
+FORMULA_INPUT( TIME, "time", timeVal, CLOCK, "seconds",
+               "Seconds since this activation, plus a rolled start (the shaders' time)." )
+FORMULA_INPUT( MID, "mid", 0.5f * ( f.lowMidLevel + f.midLevel ), FAST, "0..1",
+               "The middle of the spectrum: the mean of lowMid and midBand." )
+FORMULA_INPUT( TREB, "treb", 0.5f * ( f.upperMidLevel + f.highLevel ), FAST, "0..1",
+               "The top of the spectrum: the mean of upperMid and high." )
+FORMULA_INPUT( RHYTHM, "rhythm", f.rhythmStrength, MEDIUM, "0..1",
+               "How steady the beat is: 0 none (speech, a drone), 1 a driving beat." )
+FORMULA_INPUT( PROGRESS, "progress", progress, SLOW, "0..1",
+               "Progress through this scene's solo time, 0..1 (the shaders' sceneProgress)." )
+FORMULA_INPUT( SEED1, "seed1", seeds[0], FIXED, "0..1",
+               "A random number of this activation." )
+FORMULA_INPUT( SEED2, "seed2", seeds[1], FIXED, "0..1",
+               "A second random number of this activation." )
+FORMULA_INPUT( SEED3, "seed3", seeds[2], FIXED, "0..1",
+               "A third random number of this activation." )
+
+#undef AUDIO_INPUT
+#undef AUDIO_ARRAY
+#undef HOST_INPUT
+#undef FORMULA_INPUT

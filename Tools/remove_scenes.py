@@ -793,7 +793,7 @@ def unused(tree, gone, master):
                 found = uniform.findall(io.open(p, encoding="utf-8", errors="replace").read())
                 (out if p in tree.gone else stay).update(found)
     engine = "".join(io.open("Source/" + n, encoding="utf-8", errors="replace").read()
-                     for n in os.listdir("Source") if n.endswith((".cpp", ".h"))) if out - stay else ""
+                     for n in os.listdir("Source") if n.endswith((".cpp", ".h", ".def"))) if out - stay else ""
     return sorted(re.split(r"[\\/]+", m)[-1] for m in models), sorted(u for u in out - stay if '"%s"' % u in engine)
 
 
@@ -802,8 +802,8 @@ def report(tree, gone, limited, to, found, args):
     stop, prose, word, tell, listed, (before, after, names), count = found
     if gone.scenes:
         by = collections.Counter(f for f, s in gone.scenes if os.path.exists("%s/%s.frag" % (f, s)))
-        print("OUT: %d scene(s)%s" % (sum(by.values()), " (%s)" % ", ".join("%d in %s" % (by[f], f) for f in FOLDERS if by[f])
-                                      if by else ", the names given are gone already"))
+        where = " (%s)" % ", ".join("%d in %s" % (by[f], f) for f in FOLDERS if by[f])
+        print("OUT: %d scene(s)%s" % (sum(by.values()), where if by else ", the names given are gone already"))
     if limited:
         print("LIMIT: %d scene(s) to %s" % (len(limited), ", ".join(to) if to else "every preset again"))
     changed = tree.changed()
