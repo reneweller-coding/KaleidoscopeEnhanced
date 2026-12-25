@@ -1311,8 +1311,8 @@ vec2 hitPlace( float n, float kind )
     return best;
 }
 
-/**  Whether the photo heals before an act: where the act's hash is higher than both its neighbours', so before every
- * third act on the average and never twice in a row.
+/**  Whether the photo heals before an act: before one of every three, the first or the second of them, so never twice
+ * in a row and never more than four acts apart.
  *
  * @param n  The act's number. (in)
  *
@@ -1321,9 +1321,7 @@ vec2 hitPlace( float n, float kind )
  **/
 bool healsBefore( float n )
 {
-    float a = hash21( vec2( n - 1.0, 57.0 * seedP ) ), b = hash21( vec2( n, 57.0 * seedP ) ),
-          c = hash21( vec2( n + 1.0, 57.0 * seedP ) );
-    return b > a && b > c;
+    return abs( mod( n, 3.0 ) - floor( 2.0 * hash21( vec2( floor( n / 3.0 ), 57.0 * seedP ) ) ) ) < 0.5;
 }
 
 /**  What is at work: 0 its class, act, seed and age, 1 how much, the healing before it, its variant, the pace.
