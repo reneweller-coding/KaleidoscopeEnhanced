@@ -81,7 +81,7 @@ public:
      * @param k         Which simulation to advance (a CfxKindE index). (in)
      * @param a         Current audio-reactive features driving the sim's parameters. (in)
      * @param dt        Frame delta time in seconds. (in)
-     * @param t         Elapsed time in seconds (used to integrate host-side phases). (in)
+     * @param now       Elapsed time in seconds, in double: a show runs for days (LoopClock.h). (in)
      * @param srcImage  The current slideshow photo texture; consumed by sims that use it as input. (in)
      * @param outW      Current output/display width, used to size some sims' canvases to the display aspect. (in)
      * @param outH      Current output/display height, used to size some sims' canvases to the display aspect. (in)
@@ -97,7 +97,7 @@ public:
      * unavailable, disabled, or its step fails, it is marked dead and 0 is
      * returned; the caller then simply binds nothing on that unit.
      **/
-    GLuint step( int k, const AudioFeatures &a, float dt, float t,
+    GLuint step( int k, const AudioFeatures &a, float dt, double now,
                  GLuint srcImage, int outW, int outH );
 
     /**  Advances the deep-zoom Mandelbrot fractal by one frame.
@@ -125,7 +125,7 @@ public:
      * precision ceiling, it resets to a shallow zoom and advances to the
      * next of a small set of hand-picked interesting boundary coordinates.
      **/
-    GLuint stepMandelbrot( const AudioFeatures &a, float dt, float t, int outW, int outH );
+    GLuint stepMandelbrot( const AudioFeatures &a, float dt, double t, int outW, int outH );
 
     // Free a sim's GPU memory when it has not been on screen for a while.
     /**  Frees GPU memory for any kind that has been idle too long.
@@ -137,7 +137,7 @@ public:
      * has its textures/buffers deleted, so resident GPU memory only reflects
      * kinds actually in recent use.
      **/
-    void retireIdle( float now );
+    void retireIdle( double now );
 
     /**  Sets the photo relief the particles (CFX_PARTICLES) move in (plan 27.11. P7); call before step().
      *
@@ -181,7 +181,7 @@ private:
         GLuint tex = 0;  ///< RGBA16F result texture published to effect shaders
         /** Canvas width in texels (0 until ensureCanvas() allocates it; a size change reallocates). */
         int          w = 0, h = 0;   ///< canvas height in texels (0 until allocated)
-        float        lastUse = 0.f;  ///< last step() time this canvas was touched; drives retireIdle()
+        double       lastUse = 0.0;  ///< last step() time this canvas was touched; drives retireIdle()
         bool         seeded = false; ///< whether this canvas's sim state has been initialised at least once
         unsigned int frame = 0;      ///< steps since seeding: a sim that ping-pongs its state reads half ( frame & 1 )
     };
@@ -244,8 +244,8 @@ private:
         /** Field width in texels (0 until ensureField() allocates it; a size change reallocates both textures). */
         int w = 0, h = 0, idx = 0; ///< which of tex[] is "current" (read side), 0 or 1; flipped after each ping-pong
                                    ///< step
-        float lastUse = 0.f;       ///< last step() time this field was touched; drives retireIdle()
-        bool  seeded = false;      ///< whether this field's sim state has been initialised at least once
+        double lastUse = 0.0;      ///< last step() time this field was touched; drives retireIdle()
+        bool   seeded = false;     ///< whether this field's sim state has been initialised at least once
     };
     /** @var ComputeFX::Field::h
      *  @brief Field height in texels (0 until allocated). */
@@ -572,12 +572,12 @@ private:
     Field m_mandelbrotField; ///< dedicated field for stepMandelbrot(), bound directly by RenderPipeline.cpp rather than
                              ///< through the generic CfxInfoTable unit table
 
-    bool  m_ok = false;         ///< true once init() has detected usable GL compute support
-    int   m_maxTexUnits = 16;   ///< cached GL_MAX_TEXTURE_IMAGE_UNITS, used to decide which kinds fit
-    float m_now = 0.f;          ///< last time value seen by step(); recorded for bookkeeping
-    float m_fftSpec[32] = {};   ///< The spectrum the FFT filter's mask takes: the slowed bands, followed in a second.
-    float m_fftTilt = 0.f;      ///< The spectral centroid the mask's tilt takes, followed in a second.
-    bool  m_fftSpecSet = false; ///< m_fftSpec holds a spectrum (the first step takes the analyser's as it is).
+    bool   m_ok = false;         ///< true once init() has detected usable GL compute support
+    int    m_maxTexUnits = 16;   ///< cached GL_MAX_TEXTURE_IMAGE_UNITS, used to decide which kinds fit
+    double m_now = 0.0;          ///< The time of this step(), for what waits (the kinds get it as a loopClock())
+    float  m_fftSpec[32] = {};   ///< The spectrum the FFT filter's mask takes: the slowed bands, followed in a second.
+    float  m_fftTilt = 0.f;      ///< The spectral centroid the mask's tilt takes, followed in a second.
+    bool   m_fftSpecSet = false; ///< m_fftSpec holds a spectrum (the first step takes the analyser's as it is).
 
     float  m_partDepth = 0.f;           ///< The particles' relief amount (setParticleRelief()); 0 = the old step.
     float  m_partMix = 1.f;             ///< The photos' cross-fade for the particles' relief, 1 = tex0.

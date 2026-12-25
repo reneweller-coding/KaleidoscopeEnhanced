@@ -18,7 +18,8 @@
 
 /**  Learns the rhythm of the last bars and says when its next hits are due.
  *
- * A listener: nothing in the analysis reads what it finds.
+ * A listener: of the analysis only SpeechGate reads what it finds, a block later (#AudioFeatures::grooveConf: is there
+ * a pattern in the strokes?).
  *
  * Everything else in the analysis answers a hit when it has been heard.  Dance music repeats its bar, so most hits can
  * be known beforehand: this class lays a grid of sixteen places over the bar, learns for three registers how strong a

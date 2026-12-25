@@ -388,8 +388,9 @@ private:
      * THE PLACE FOR A NEW LISTENER.  It gets the whole frame -- samples, spectrum, bands, onsets and hits, tempo and
      * beat phase (a tapped tempo or an external clock already applied), chroma, form, the block's length -- and
      * writes its own fields of AudioFrame::out.  Nothing in the analysis reads what a listener writes, and no
-     * listener what another one does, so a new one cannot change anything that was there before.  (One pair works
-     * together: the phrase is found from the groove's bars and tells the groove where a bar begins.)  It takes: a
+     * listener what another one does, so a new one cannot change anything that was there before.  (The groove is the
+     * exception.  The phrase is found from its bars and tells it where a bar begins, and SpeechGate asks it, a block
+     * later, whether the strokes it hears make a pattern.)  It takes: a
      * class with process( AudioFrame & ) and, if it forgets at the start of a song, newSong(); a member above; a line
      * in listen() and in beginSong(); its fields in AudioFeatures.
      **/

@@ -1759,23 +1759,23 @@ private:
     float m_meshHoldSecs = 0.f; ///< How long the current fade has been held waiting for an async mesh warm-up; releases
                                 ///< at 5 s so a stuck load can never wedge the show.
     // Spatial warp field (MilkDrop-style liquid feedback).
-    GLint m_trailRipAmpUni = -1,   /**< Uniform location of "rippleAmp" (warp-field ripple amplitude, uv units) in
-                                      m_trailProgId; -1 = absent. */
-        m_trailRipPhUni = -1;      ///< Uniform locations of "rippleAmp"/"ripplePhase"
-                                   ///< (MilkDrop-style warp-field ripple) in m_trailProgId.
-    GLint m_trailSwirlUni = -1,    /**< Uniform location of "swirlAmp" (warp-field swirl, rad/s) in m_trailProgId; -1 =
-                                      absent. */
-        m_trailFlowAmpUni = -1;    ///< Uniform locations of "swirlAmp"/"flowAmp" (warp-field swirl
-                                   ///< and flow amplitude) in m_trailProgId.
-    GLint m_trailFlowPhUni = -1;   ///< Uniform location of "flowPhase" (warp-field flow phase) in m_trailProgId.
-    float m_warpRipplePhase = 0.f, /**< Accumulated ripple phase (radians), advanced per frame at 2..7 rad/s depending
-                                      on the smoothed beat; uploaded as "ripplePhase". */
-        m_warpFlowPhase = 0.f;     ///< Accumulated phases (radians-equivalent) driving the
-                                   ///< ripple and flow components of the warp field; integrated
-                                   ///< per frame to avoid flicker.
-    bool m_feedbackReady = false;  ///< True once the feedback/trail pipeline (PresentPass + trail FBOs + shader) is
-                                   ///< fully set up; gates the trails pass in paint().
-    bool   m_spoutStarted = false; ///< True once the Spout output sender has been successfully initialised.
+    GLint m_trailRipAmpUni = -1,    /**< Uniform location of "rippleAmp" (warp-field ripple amplitude, uv units) in
+                                       m_trailProgId; -1 = absent. */
+        m_trailRipPhUni = -1;       ///< Uniform locations of "rippleAmp"/"ripplePhase"
+                                    ///< (MilkDrop-style warp-field ripple) in m_trailProgId.
+    GLint m_trailSwirlUni = -1,     /**< Uniform location of "swirlAmp" (warp-field swirl, rad/s) in m_trailProgId; -1 =
+                                       absent. */
+        m_trailFlowAmpUni = -1;     ///< Uniform locations of "swirlAmp"/"flowAmp" (warp-field swirl
+                                    ///< and flow amplitude) in m_trailProgId.
+    GLint  m_trailFlowPhUni = -1;   ///< Uniform location of "flowPhase" (warp-field flow phase) in m_trailProgId.
+    double m_warpRipplePhase = 0.0, /**< Accumulated ripple phase (radians), advanced per frame at 2..7 rad/s depending
+                                      on the smoothed beat; uploaded as "ripplePhase" (a loopClock()). */
+        m_warpFlowPhase = 0.0;      ///< Accumulated phases (radians-equivalent) driving the
+                                    ///< ripple and flow components of the warp field; integrated
+                                    ///< per frame to avoid flicker.
+    bool m_feedbackReady = false;   ///< True once the feedback/trail pipeline (PresentPass + trail FBOs + shader) is
+                                    ///< fully set up; gates the trails pass in paint().
+    bool   m_spoutStarted = false;  ///< True once the Spout output sender has been successfully initialised.
     GLuint m_liveTex = 0; ///< Spout-in texture (0 = photos) — live input texture (Spout receive or video-in frame) that
                           ///< replaces the photo source this frame.
 
@@ -1840,7 +1840,8 @@ private:
     /**  Recomputes an orthographic light's view-projection matrix and direction for the current time (shared
      * implementation for both lights).
      *
-     * @param t            Current global time in seconds, driving the slow light-direction orbit. (in)
+     * @param t            Current global time in seconds, driving the slow light-direction orbit; in double, a show
+     *                     runs for days. (in)
      * @param angleOffset  Radians added to the orbit phase, so a second light doesn't move in lockstep with the
      *                     first. (in)
      * @param tiltY        Base upward tilt of the light direction (>0 = from above); lets the second light read as
@@ -1848,7 +1849,7 @@ private:
      * @param outM         Column-major 4x4 view-projection matrix to write (16 floats). (in)
      * @param outDir       Light direction to write (3 floats). (in)
      **/
-    void updateLightMatrixGeneric( float t, float angleOffset, float tiltY, float *outM, float *outDir );
+    void updateLightMatrixGeneric( double t, float angleOffset, float tiltY, float *outM, float *outDir );
     /**
      * @brief Renders one 3D scene's geometry into a shadow map, depth only (shared implementation for both lights).
      * @param fx Scene to render into the shadow map.
@@ -1876,7 +1877,7 @@ private:
      *
      * @param t  Current global time in seconds. (in)
      **/
-    void updateLightMatrix( float t )
+    void updateLightMatrix( double t )
     {
         updateLightMatrixGeneric( t, 0.f, 0.f, EffectShader::M_LightM, EffectShader::M_LightDir );
     }
@@ -1899,7 +1900,7 @@ private:
      *
      * @param t  Current global time in seconds. (in)
      **/
-    void updateLightMatrix2( float t )
+    void updateLightMatrix2( double t )
     {
         updateLightMatrixGeneric( t, 2.4f, 0.35f, EffectShader::M_LightM2, EffectShader::M_LightDir2 );
     }

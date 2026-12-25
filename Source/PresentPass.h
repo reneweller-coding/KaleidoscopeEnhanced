@@ -343,7 +343,7 @@ public:
          **/
         unsigned int fadeMeasureTex = 0;
         float        dtWall = 0.f;     ///< Wall-clock frame delta time (drives blackout slew and history-ring cadence).
-        float        globalTime = 0.f; ///< Global shader time uniform.
+        double       globalTime = 0.0; ///< The show's seconds.
         float        chasePhase = 0.f; ///< Chase-light phase uniform.
         // Virtual camera (direction layer, computed by the caller)
         float camZoom = 1.f,
@@ -505,6 +505,7 @@ private:
     GLint m_presentDownbeatUni = -1;                      ///< Uniform location: downbeat pulse ("audioDownbeat").
     GLint m_presentOnsetUni = -1;                         ///< Uniform location: onset strength ("audioOnset").
     GLint m_presentTimeUni = -1;                          ///< Uniform location: global shader time ("time").
+    GLint m_presentEdgeUni = -1;                          ///< Uniform location: "edgeDrift".
     GLint m_presentChaseUni = -1;                         ///< Uniform location: chase-light phase ("audioChase").
     GLint m_presentLampsUni = -1;                         ///< Uniform location: lightshow intensity ("lightShow").
     GLint m_presentStrictUni = -1; ///< Uniform location: strict light protection ("strictLight").

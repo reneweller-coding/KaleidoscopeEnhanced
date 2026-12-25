@@ -82,20 +82,21 @@ public:
      **/
     struct Frame
     {
-        float globalTime = 0.f;   ///< Integrated wall-clock phase (see phase convention note above).
-        float audioAdvance = 0.f; ///< Integrated audio-reactive advance phase (bass/onset driven); used for jump-free
-                                  ///< wandering flow fields / emitter motion.
+        double globalTime = 0.0;   ///< Integrated wall-clock phase (see phase convention note above); in double: a
+                                   ///< show runs for days, and the shaders get a loopClock() of it (LoopClock.h).
+        double audioAdvance = 0.0; ///< Integrated audio-reactive advance phase (bass/onset driven); used for jump-free
+                                   ///< wandering flow fields / emitter motion.
         GLuint dyeTexA = 0; ///< Current source image (or live texture) sampled as fluid-sim dye (bound as tex0). Not
                             ///< owned; 0 if none.
         GLuint dyeTexB = 0; ///< Next/incoming source image being cross-faded in as dye (bound as tex1). Not owned; 0 if
                             ///< none.
-        float dyeInterp = 1.f;    ///< Cross-fade factor between dyeTexA and dyeTexB (0 = pure A, 1 = pure B).
-        float fluidDepth = 0.f;   ///< The fluid's depth landscape, 0..1 (plan 27.11. P7; the scene's knob fluidDepthP):
-                                  ///< 0 = the old step.  run() slews it, so a scene change never switches the flow.
-        float depthAmtA = 0.f;    ///< 1 if dyeTexA carries a depth map in its alpha (PhotoDepth::Info::map), else 0.
-        float depthAmtB = 0.f;    ///< The same for dyeTexB.
-        bool  hold = false;       ///< Freeze (VJ or comparison run): no step, the newest states stay bound.
-        float liveFrames = 1.f;   ///< Frames at 120 Hz this frame stands for (RenderPipeline::liveFrames()).
+        float dyeInterp = 1.f;     ///< Cross-fade factor between dyeTexA and dyeTexB (0 = pure A, 1 = pure B).
+        float fluidDepth = 0.f; ///< The fluid's depth landscape, 0..1 (plan 27.11. P7; the scene's knob fluidDepthP):
+                                ///< 0 = the old step.  run() slews it, so a scene change never switches the flow.
+        float depthAmtA = 0.f;     ///< 1 if dyeTexA carries a depth map in its alpha (PhotoDepth::Info::map), else 0.
+        float depthAmtB = 0.f;     ///< The same for dyeTexB.
+        bool  hold = false;        ///< Freeze (VJ or comparison run): no step, the newest states stay bound.
+        float liveFrames = 1.f;    ///< Frames at 120 Hz this frame stands for (RenderPipeline::liveFrames()).
         float stepScale = 1.f; ///< Set by run(): how many 120-Hz frames one scaled step (fluid, Physarum) stands for.
     };
 

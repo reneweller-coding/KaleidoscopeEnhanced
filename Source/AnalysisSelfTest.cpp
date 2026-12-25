@@ -12,6 +12,7 @@
 #include "AnalysisSelfTest.h"
 #include "AudioAnalyzer.h"
 #include "AudioConditioner.h"
+#include "LoopClock.h"
 
 #include <algorithm>
 #include <cmath>
@@ -168,6 +169,125 @@ std::vector<float> drums( const std::vector<HitS> &hits, double seconds )
     return pcm;
 }
 
+/**  Words spoken to a beat: a buzz at a voice's pitch through two resonances that swells and sinks, with pauses.  As
+ * from a mouth no two are equally loud, long and exact (up to 20 ms); the gate has always taken words that repeat like
+ * a machine for music.
+ *
+ * @param step     Seconds from word to word. (in)
+ * @param seconds  Length in seconds. (in)
+ *
+ * @return
+ *   Mono samples at #Rate.
+ **/
+std::vector<float> wordsToABeat( double step, double seconds )
+{
+    // The four words' pitch, length and first two formants; the last one is short.
+    static constexpr double Word[4][4] = { { 118.0, 0.26, 640.0, 1200.0 },
+                                           { 131.0, 0.20, 400.0, 1900.0 },
+                                           { 112.0, 0.30, 520.0, 900.0 },
+                                           { 104.0, 0.14, 310.0, 2200.0 } };
+    std::vector<float>      pcm( static_cast<size_t>( Rate * seconds ) );
+    double                  turn = 0.0, state[2][2] = {};
+    for ( size_t i = 0; i < pcm.size(); ++i )
+    {
+        const double t = static_cast<double>( i ) / Rate;
+        const size_t n = static_cast<size_t>( t / step );
+        const auto  &w = Word[n % 4];
+        const double since = std::fmod( t, step ) - 0.02 * ( 1.0 + noise( 3 * n ) ),
+                     length = w[1] * ( 1.0 + 0.3 * noise( 3 * n + 1 ) );
+        const double open = since > 0.0 && since < length ? std::sin( 0.5 * TwoPi * since / length ) : 0.0;
+        turn += w[0] * ( 1.0 - 0.25 * since ) / Rate;
+        double v = 0.0;
+        for ( int f = 0; f < 2; ++f ) // a resonance of each formant, 90 Hz wide, on the pulses of the voice
+        {
+            const double r = std::exp( -0.5 * TwoPi * 90.0 / Rate );
+            const double pulse = 1.0 - 2.0 * ( turn - std::floor( turn ) );
+            const double y = pulse + 2.0 * r * std::cos( TwoPi * w[2 + f] / Rate ) * state[f][0] - r * r * state[f][1];
+            state[f][1] = state[f][0];
+            state[f][0] = y;
+            v += y * ( 1.0 - r ) * ( f ? 0.5 : 1.0 );
+        }
+        pcm[i] = static_cast<float>( 0.25 * ( 0.65 + 0.35 * noise( 3 * n + 2 ) ) * open * open * v
+                                     + 0.0005 * noise( i ) );
+    }
+    return pcm;
+}
+
+/**  Music or speech (SpeechGate): drums alone are music, words spoken to a beat are not.
+ *
+ * @param check  Counts and prints the outcomes. (in)
+ **/
+void speechChecks( CheckFn check )
+{
+    printf( "\nmusic or speech (SpeechGate)\n" );
+    struct Heard
+    {
+        float least = 1.f, most = 0.f; ///< The gate's lowest and highest value once ten seconds have been heard.
+        float sure = 0.f;              ///< The pattern's confidence at the end.
+    };
+    const auto hear = []( const std::vector<float> &pcm )
+    {
+        const auto heard = AudioAnalyzer::analyzeSamples( pcm.data(), static_cast<int>( pcm.size() ), 1, Rate );
+        Heard      h;
+        for ( size_t i = 1000; i < heard.size(); ++i )
+        {
+            h.least = std::min( h.least, heard[i].musicPresence );
+            h.most = std::max( h.most, heard[i].musicPresence );
+        }
+        h.sure = heard.back().grooveConf;
+        return h;
+    };
+    const auto strokes = []( const char *const( &pattern )[3], double bpm )
+    {
+        std::vector<HitS> hits;
+        for ( int j = 0; j * 15.0 / bpm < 23.5; ++j )
+            for ( int d = 0; d < 3; ++d )
+                if ( pattern[d][j % 16] == 'x' )
+                    hits.push_back( { j * 15.0 / bpm, d } );
+        std::vector<float> pcm = drums( hits, 24.0 );
+        for ( size_t i = 0; i < pcm.size(); ++i ) // (without the chord that drums() lays under them)
+        {
+            const double t = static_cast<double>( i ) / Rate;
+            pcm[i] -= static_cast<float>( 0.02 * ( std::sin( TwoPi * 220.0 * t ) + std::sin( TwoPi * 277.2 * t ) ) );
+        }
+        return pcm;
+    };
+    char  detail[96];
+    Heard h = hear( strokes( { "x......x..x.....", "....x.......x...", "x.x.x.x.x.x.x.x." }, 124.0 ) );
+    snprintf( detail, sizeof( detail ), "at least %.2f after ten seconds", h.least );
+    check( h.least > 0.6f, "kick, snare and hats alone are music", detail );
+    h = hear( strokes( { "................", "x..x..x...x.x...", "................" }, 100.0 ) );
+    snprintf( detail, sizeof( detail ), "at least %.2f", h.least );
+    check( h.least > 0.45f, "and so are strokes without a kick, in the voice's own range", detail );
+    h = hear( wordsToABeat( 0.45, 24.0 ) );
+    snprintf( detail, sizeof( detail ), "at most %.2f, the pattern's confidence %.2f", h.most, h.sure );
+    // (Their own repeating may lift them for a moment; taken for strokes they would stand at 0.5 and more.)
+    check( h.most < 0.45f && h.sure > 0.7f, "words spoken to a beat are speech, however sure their pattern", detail );
+}
+
+/**  The clocks that shaders get (LoopClock.h): starting over may not show, and before that nothing may change.
+ *
+ * @param check  Counts and prints the outcomes. (in)
+ **/
+void loopChecks( CheckFn check )
+{
+    printf( "\nclocks that start over (LoopClock)\n" );
+    bool   same = true;
+    double off = 0.0;
+    for ( double t = 0.0; t < 6000.0; t += 7.3 )
+        same = same && loopClock( t ) == static_cast<float>( t )
+               && loopDrift( 0.05 * t, 1000.0 ) == static_cast<float>( 0.05 * t );
+    // The slowest and the fastest rates in use, three days long, against the sine in double.
+    for ( double t = 1.0; t < 3.0 * 86400.0; t += 977.7 )
+        for ( const double rate : { 0.029, 0.37, 0.715, 1.0, 5.1 } )
+            off = std::max(
+                off, std::fabs( std::sin( rate * static_cast<double>( loopClock( t ) ) ) - std::sin( rate * t ) ) );
+    char detail[64];
+    snprintf( detail, sizeof( detail ), "%.4f off at most", off );
+    check( same, "for the first hour and a half they are the plain clock", "bit for bit" );
+    check( off < 0.002, "after three days what turns with them stands where it should", detail );
+}
+
 /**  The pattern of the bar (GrooveTracker, AudioConditioner's Groove): what it learns, that the ramps arrive with the
  * hits, that a fill is told and a drone has none.
  *
@@ -195,9 +315,7 @@ void grooveChecks( CheckFn check )
     const std::vector<float> pcm = drums( hits, ( Bars + 4 ) * Bar );
     std::vector<float>       all = pcm;
     all.resize( all.size() + 4 * Rate, 0.f );
-    auto heard = AudioAnalyzer::analyzeSamples( all.data(), static_cast<int>( all.size() ), 1, Rate );
-    for ( AudioFeatures &a : heard ) // (drums on their own read as speech: this is not about the gate)
-        a.musicPresence = 1.f;
+    const auto heard = AudioAnalyzer::analyzeSamples( all.data(), static_cast<int>( all.size() ), 1, Rate );
 
     AudioConditioner           cond;
     AudioConditioner::Context  ctx;
@@ -551,6 +669,8 @@ void bassChecks( CheckFn check )
 void analysisChecks( CheckFn check )
 {
     hoursChecks( check );
+    loopChecks( check );
+    speechChecks( check );
     grooveChecks( check );
     phraseChecks( check );
     layerChecks( check );

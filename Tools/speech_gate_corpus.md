@@ -106,6 +106,16 @@ Features that were tried and did not earn their place: 4 Hz syllable modulation
 expensive candidate), spectral flux variance, key clarity, and the existing
 `m_sRhythm` (0.679 speech vs 0.729 music — no separation at all).
 
+### Drums alone (25.12.2026)
+
+The corpus has whole pieces only.  Drums by themselves pause like a voice and failed all four terms, so strokes are
+looked for separately (`SpeechGate::strokes()`): the share of the level at 30-60 Hz (a voice 0.01-0.04, a kick
+0.3-0.9) and the share of sounds that set in within one block (syllables up to 0.25 in 6 s, hand drums and hats 0.6-1).
+Either keeps the gate at 0.5 or more, with a sure pattern (`grooveConf`) at 1.  When you change this, take drum
+tracks, and speech **to a beat** as well: words on a beat are as sure a pattern as any drum.  It was measured with
+synthetic voices; run a real recording through it when there is one (`bottom`, `sharp` and `stroke` in the
+KALEIDO_SPEECH_DEBUG lines), one with plosives close to the microphone above all.
+
 ## Acceptance criteria
 
 Judge against the thresholds the CONSUMER uses, not against 0.5.

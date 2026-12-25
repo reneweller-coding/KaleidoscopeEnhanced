@@ -146,9 +146,8 @@ Turned down by 20 and 34 dB the same pieces give 81 and 80.
 
 *Cost:* 4 to 9 us of the block's 150, most of it a look for the grid every half bar (about half a millisecond).
 
-*Seen on the way:* drums alone read as speech.  The self test's made-up bar of kick, snare and hats takes the music
-gate down to 0.05 while the pattern stands at a confidence of 1.  No speech repeats its bars; the gate could listen to
-it.  Not done here.
+*Seen on the way:* drums alone read as speech.  The self test's made-up bar of kick, snare and hats took the music
+gate down to 0.05 while the pattern stood at a confidence of 1.  Mended: "Drums alone are music" below.
 
 ### The phrase finds its place (`PhraseFinder`)
 
@@ -227,3 +226,62 @@ of them for formulas too: `audioKickNext`, `audioSnareNext`, `audioHatNext`, `au
 `audioPhraseConf`, `audioSoundLayerLevel[8]`, `audioSoundLayerBright[8]`, `audioSoundLayerTonal[8]`, `audioBassPitch`,
 `audioBassLean`, `audioBassConf`.  In a scene that reads none of them, the
 bar, the phrase and the downbeats are what changes.
+
+### Drums alone are music (`SpeechGate`)
+
+The gate adds up four traits: pauses and the middle register speak for a voice, a repeating level and lows for music.
+Drums alone pause like a voice.  The pattern's confidence is no way out by itself: words spoken to a beat reach 1.0, as
+sure as any drum.  Two things a voice cannot do tell them apart:
+
+| | voices (4 texts, 7 rows of words to a beat) | drum tracks of ten pieces | made-up kits (5) |
+|---|---|---|---|
+| share of the level at 30-60 Hz | 0.01-0.04 | 0.31-0.90 with a kick, 0.02 without | 0.39-0.43 with a kick |
+| sounds that set in within one block of 10 ms, in any 6 s | 0-0.25, mostly 0 | up to 1.0; the one without a kick 0.70 | 0.6-1.0 |
+
+Either of them keeps the gate at 0.5 at least, and with a sure pattern (`grooveConf` from 0.4 to 0.7) at 1: from 0.5 on
+the picture answers.  It reads the pattern of the block before, since the groove listens after the gate.  Silence is
+still no music.
+
+In `analyzer_regress.py`'s made-up `structure128` the gate dips less in the breaks (mean 0.991, now 0.998, the
+lowest value 0.88): too little for that check to call it moving, and the baseline says so.
+
+*The gate's value after 10, 20 and 30 seconds:*
+
+| | before | now |
+|---|---|---|
+| hand drums without a kick (the one drum track of ten that failed) | 0.11 0.38 0.40 | 0.53 1.00 1.00 |
+| made-up: kick, snare and hats | 0.19 0.12 0.06 | 0.93 1.00 1.00 |
+| made-up: one kick and one snare a bar | 0.11 0.03 0.00 | 0.56 0.70 1.00 |
+| made-up: strokes on a rim | 0.11 0.01 0.00 | 0.56 0.95 1.00 |
+| made-up: hats only | 0.27 0.42 0.34 | 0.53 0.99 1.00 |
+| the other nine drum tracks, lowest of the three | 0.83 | 0.94 |
+| the eleven rows of speech | | the same to the last digit |
+
+Not mended, and as before: words that a machine repeats exactly on the beat read as music by their repeating alone.  The
+voices are synthetic ones; the recordings that `Tools/speech_gate_corpus.md` was made with are not kept, so a real
+recording has not been through the new rule.
+
+### Clocks that only grow (`LoopClock.h`)
+
+A float that only grows gets coarser.  After 18 hours the show's seconds move in steps of 1/128 s, after three days in
+steps of 1/32: what turns with them moves in jerks.  The clocks are kept in double now, and a shader gets either the
+finished value or one that starts over where nobody can see it:
+
+* `loopClock()` starts over after 2000 pi (1 h 44 min as seconds).  Every rate in the shaders concerned is a whole
+  multiple of 0.001, so each of them is then at a whole number of turns.  Until then it is the old value, bit for bit.
+* `loopDrift()` starts over after a whole number of cells, for a noise that drifts.  Such a noise is not periodic, so the
+  shader's lattice repeats with it (`loopCell()`).  The first 900 cells are the old noise, bit for bit; at the seam the step
+  is below 0.00003, where the old noise would have jumped by up to 0.96.
+
+| use | was | is |
+|---|---|---|
+| Present.frag: lamps, mirror ball, stars, warp | seconds in a float | `loopClock()` |
+| Present.frag: the artist picture's frayed edge | noise at 0.05 x seconds | `loopDrift()`, a uniform of its own (`edgeDrift`) |
+| the two lights' direction | sine of a float | computed in double |
+| Smoke3DSim, PhysarumAgents | seconds and `audioAdvance` in floats | `loopClock()` of the double ones |
+| FluidSim's flow | the same, through noise | `loopDrift()` |
+| the trails' ripple and flow | sums in floats | sums in double, `loopClock()` |
+| compute effects: flame, particles, boids, fluid jet, cloth | sums in floats | sums in double, `loopClock()`; the particles' curl `loopDrift()` |
+| boids: two rates that are no multiples of 0.001 | derived in the shader | a phase each (`tiltPhase`, `kickTurn`) |
+| compute effects that wait ("every 45 s"), idle ones to be freed | differences of floats | differences of doubles |
+| AudioConditioner's day phase and test pattern | started over after 77.8 h | after 2 h 20 min, a multiple of both |

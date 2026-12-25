@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "PresentPass.h"
+#include "LoopClock.h"
 #include "shader_setup.h"
 
 #ifndef GL_STREAM_READ
@@ -136,6 +137,7 @@ void PresentPass::setup( int renderW, int renderH,
         m_presentDownbeatUni = glGetUniformLocation( m_presentProgId, "audioDownbeat" );
         m_presentOnsetUni = glGetUniformLocation( m_presentProgId, "audioOnset" );
         m_presentTimeUni = glGetUniformLocation( m_presentProgId, "time" );
+        m_presentEdgeUni = glGetUniformLocation( m_presentProgId, "edgeDrift" );
         m_presentChaseUni = glGetUniformLocation( m_presentProgId, "audioChase" );
         m_presentLampsUni = glGetUniformLocation( m_presentProgId, "lightShow" );
         m_presentStrictUni = glGetUniformLocation( m_presentProgId, "strictLight" );
@@ -1267,7 +1269,9 @@ void PresentPass::run( const Inputs &in )
                          1.f / static_cast<float>( in.renderH ) );
     }
     if ( m_presentTimeUni >= 0 )
-        glUniform1f( m_presentTimeUni, in.globalTime );
+        glUniform1f( m_presentTimeUni, loopClock( in.globalTime ) ); // (every rate there is so many thousandths)
+    if ( m_presentEdgeUni >= 0 )
+        glUniform1f( m_presentEdgeUni, loopDrift( in.globalTime * 0.05, 1000.0 ) );
     if ( m_presentChaseUni >= 0 )
         glUniform1f( m_presentChaseUni, in.chasePhase );
     if ( m_presentLampsUni >= 0 )

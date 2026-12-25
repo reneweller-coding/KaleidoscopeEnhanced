@@ -25,6 +25,7 @@
 #include "RenderPipeline.h"
 #include "ChainLab.h"
 #include "ChainMemory.h"
+#include "LoopClock.h"
 #include "PlatformQt.h"
 #include "PhotoDepth.h"
 #include "SettingsFile.h"
@@ -3562,8 +3563,8 @@ void RenderPipeline::stepSimulations( const AudioFeatures &audio, float timeSinc
         need.spectro = akt_e->usesSpectro() || ( fading && nxt_e->usesSpectro() );
 
         GpuSims::Frame sim_frame;
-        sim_frame.globalTime = static_cast<float>( m_globaltime );
-        sim_frame.audioAdvance = audioFx.audioAdvance;
+        sim_frame.globalTime = m_globaltime;
+        sim_frame.audioAdvance = audioFx.audioAdvanceD;
         sim_frame.dyeTexA = m_liveTex ? m_liveTex : m_actTex;
         sim_frame.dyeTexB = m_liveTex ? m_liveTex : m_nextTex;
         sim_frame.dyeInterp = m_interpolationTexture;
@@ -3660,7 +3661,7 @@ void RenderPipeline::stepSimulations( const AudioFeatures &audio, float timeSinc
                 // dt 0 for 1/60 s and run on -- the last published state is bound again.
                 GLuint tex = ( M_Freeze && m_cfxLast[k] )
                                  ? m_cfxLast[k]
-                                 : m_cfx.step( k, audio, timeSinceLastFrameSec, static_cast<float>( m_globaltime ),
+                                 : m_cfx.step( k, audio, timeSinceLastFrameSec, m_globaltime,
                                                ( k == CFX_PARTICLES && relief_on ) ? src_act : src, m_width,
                                                m_height );
                 m_cfxLast[k] = tex;
@@ -3674,7 +3675,7 @@ void RenderPipeline::stepSimulations( const AudioFeatures &audio, float timeSinc
             }
             glActiveTexture( GL_TEXTURE0 );
         }
-        m_cfx.retireIdle( static_cast<float>( m_globaltime ) );
+        m_cfx.retireIdle( m_globaltime );
         IdleTextures::retire(); // chain labs not shown for 25 s give their coordinate textures back
     }
 
@@ -3701,7 +3702,7 @@ void RenderPipeline::stepSimulations( const AudioFeatures &audio, float timeSinc
         if ( want_mandelbrot )
         {
             GLuint mb_tex = m_cfx.stepMandelbrot( audio, timeSinceLastFrameSec,
-                                                  static_cast<float>( m_globaltime ), m_width, m_height );
+                                                  m_globaltime, m_width, m_height );
             if ( mb_tex )
             {
                 glActiveTexture( GL_TEXTURE0 + 35 );
@@ -3831,7 +3832,7 @@ void RenderPipeline::renderActiveScenePass( const AudioFeatures &audioFx )
     // the map's 2048 texels are spent across whatever this says.
     EffectShader::M_ShadowExtent =
         m_effectTextures[m_scheduler.actTexture()]->shadowExtent();
-    updateLightMatrix( static_cast<float>( m_globaltime ) );
+    updateLightMatrix( m_globaltime );
     if ( m_effectTextures[m_scheduler.actTexture()]->usesShadow() )
     {
         renderShadowPass( m_effectTextures[m_scheduler.actTexture()] );
@@ -3840,7 +3841,7 @@ void RenderPipeline::renderActiveScenePass( const AudioFeatures &audioFx )
     // Second, independent shadow-casting light (studio-style two-light setup);
     // same scope as light 1 -- the active scene only, never the cross-fading
     // "next" one.
-    updateLightMatrix2( static_cast<float>( m_globaltime ) );
+    updateLightMatrix2( m_globaltime );
     if ( m_effectTextures[m_scheduler.actTexture()]->usesShadow2() )
     {
         renderShadowPass2( m_effectTextures[m_scheduler.actTexture()] );
@@ -4279,7 +4280,7 @@ void RenderPipeline::renderFinalBlend()
     glUniform1i( m_texPointFxUni2, 6 ); // texture unit 0, not to be confused with texId
     glUniform2f( m_texSizeRcpFxUni, static_cast<float>( m_width ), static_cast<float>( m_height ) );
     glUniform1f( m_interpolationFxUni, m_scheduler.fxInterp() );
-    glUniform1f( m_timeFxUni, static_cast<float>( m_globaltime ) );
+    glUniform1f( m_timeFxUni, loopClock( m_globaltime ) );
 
 
 
@@ -4438,13 +4439,13 @@ GLuint RenderPipeline::renderTrailsPass( const AudioFeatures &audio, const Audio
                 if ( m_trailRipAmpUni >= 0 )
                     glUniform1f( m_trailRipAmpUni, rip * g );
                 if ( m_trailRipPhUni >= 0 )
-                    glUniform1f( m_trailRipPhUni, m_warpRipplePhase );
+                    glUniform1f( m_trailRipPhUni, loopClock( m_warpRipplePhase ) );
                 if ( m_trailSwirlUni >= 0 )
                     glUniform1f( m_trailSwirlUni, swl * g );
                 if ( m_trailFlowAmpUni >= 0 )
                     glUniform1f( m_trailFlowAmpUni, flw * g );
                 if ( m_trailFlowPhUni >= 0 )
-                    glUniform1f( m_trailFlowPhUni, m_warpFlowPhase );
+                    glUniform1f( m_trailFlowPhUni, loopClock( m_warpFlowPhase ) );
             }
         }
         drawWindow();
@@ -4508,7 +4509,7 @@ void RenderPipeline::runPresentPass( GLuint presentSource, const AudioFeatures &
         pin.fadeMeasureTex = m_fadeInTex;
         m_expoWasFading = pin.sceneFadeStrict;
         pin.dtWall = dtWall;
-        pin.globalTime = static_cast<float>( m_globaltime ); // (titles turn with it: a wrap would jump)
+        pin.globalTime = m_globaltime;
         pin.chasePhase = m_audioConditioner.chasePhase();
         pin.camZoom = m_audioConditioner.camZoom();
         pin.camRot = m_audioConditioner.camRot();
@@ -5110,7 +5111,7 @@ bool RenderPipeline::ensureShadowMapGeneric( GLuint &fbo, GLuint &tex )
 // the overhead "sun", >0 for a cooler, more side-on second light) -- see the
 // updateLightMatrix()/updateLightMatrix2() wrappers in the header for the
 // actual per-light parameters.
-void RenderPipeline::updateLightMatrixGeneric( float t, float angleOffset, float tiltY, float *outM, float *outDir )
+void RenderPipeline::updateLightMatrixGeneric( double t, float angleOffset, float tiltY, float *outM, float *outDir )
 {
     // The ACTIVE scene's box, not the default: the map's resolution is spent
     // across it, so a small scene must get a small box or its shadows come out
@@ -5123,11 +5124,11 @@ void RenderPipeline::updateLightMatrixGeneric( float t, float angleOffset, float
     // geometry the ground ends up entirely dark.  (tiltY pulls this down for a
     // second light on purpose -- a lower, cooler fill reads as a second
     // distinct source rather than a copy of the sun.)
-    float a = t * 0.06f + angleOffset;
-    float lx = 0.42f * sinf( a );
-    float ly = ( 1.15f - tiltY ) + 0.16f * sinf( a * 0.43f );
-    float lz = -0.42f * cosf( a ) - 0.18f;
-    float ln = sqrtf( lx * lx + ly * ly + lz * lz );
+    const double a = t * 0.06 + static_cast<double>( angleOffset );
+    float        lx = 0.42f * static_cast<float>( std::sin( a ) );
+    float        ly = ( 1.15f - tiltY ) + 0.16f * static_cast<float>( std::sin( a * 0.43 ) );
+    float        lz = -0.42f * static_cast<float>( std::cos( a ) ) - 0.18f;
+    float        ln = sqrtf( lx * lx + ly * ly + lz * lz );
     lx /= ln;
     ly /= ln;
     lz /= ln;
