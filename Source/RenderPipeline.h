@@ -1789,13 +1789,13 @@ private:
                                   ///< by the combine stage as texDepth0/texDepth1, units 29/30).
 
     // ---- MSAA scratch target for 3D scene draws (see ensureMsaaTargets()) ----
-    static const int MsaaSamples = 4; ///< Fixed sample count for the 3D-scene anti-aliasing pass; clamped down to
-                                      ///< GL_MAX_SAMPLES if the driver reports fewer.
+    static constexpr int MsaaSamples = 4; ///< Fixed sample count for the 3D-scene anti-aliasing pass; clamped down to
+                                          ///< GL_MAX_SAMPLES if the driver reports fewer.
     GLuint m_msaaFbo = 0; ///< Shared multisample FBO, reused by whichever 3D scene (texture1's pass, then texture2's)
                           ///< is currently drawing.
-    GLuint m_msaaColorTex = 0;        ///< GL_TEXTURE_2D_MULTISAMPLE colour attachment (GL_RGBA8, matching
-                                      ///< m_texInternalFormat).
-    GLuint m_msaaDepthTex = 0;        ///< GL_TEXTURE_2D_MULTISAMPLE depth attachment.
+    GLuint m_msaaColorTex = 0;            ///< GL_TEXTURE_2D_MULTISAMPLE colour attachment (GL_RGBA8, matching
+                                          ///< m_texInternalFormat).
+    GLuint m_msaaDepthTex = 0;            ///< GL_TEXTURE_2D_MULTISAMPLE depth attachment.
     int    m_msaaW = 0,
            /**< Current width (pixels) of the MSAA scratch target; 0 = not yet created. */ m_msaaH =
                0;                ///< Current size

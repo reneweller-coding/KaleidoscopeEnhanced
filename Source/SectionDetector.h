@@ -54,28 +54,28 @@ private:
     /** A section has begun: has it been heard before?  Its number, and its fingerprint into the memory. */
     void recognise();
 
-    static const int SecA = 30;                                   ///< The recent window: 3 s of 0.1-s frames.
-    static const int SecB = 120;                                  ///< The window before it: 12 s.
-    static const int SecRingLen = SecA + SecB;                    ///< Frames kept.
-    static const int SecDims = AudioFeatures::SpectrumBands + 1;  ///< The 32 bands' log shape, and the loudness.
-    static const int SecMedLen = 600;                             ///< The novelty's last minute, for its median.
+    static const int     SecA = 30;                                   ///< The recent window: 3 s of 0.1-s frames.
+    static const int     SecB = 120;                                  ///< The window before it: 12 s.
+    static const int     SecRingLen = SecA + SecB;                    ///< Frames kept.
+    static const int     SecDims = AudioFeatures::SpectrumBands + 1;  ///< The 32 bands' log shape, and the loudness.
+    static constexpr int SecMedLen = 600;                             ///< The novelty's last minute, for its median.
     float m_secAcc[AudioFeatures::SpectrumBands] = {}; ///< Band power summed over the current frame's blocks.
-    int              m_secAccN = 0;                               ///< Blocks in it.
-    float            m_secAccSecs = 0.f;                          ///< Seconds in it.
-    float            m_secOnsAcc[3] = {};                         ///< The band groups' onset envelopes summed over
-                                                                  ///< the frame's blocks (for the trace only).
-    float m_secRing[SecRingLen][SecDims] = {};                    ///< The last 15 s of frames (dB).
-    int   m_secRingPos = 0;                                       ///< Where the next frame goes (the oldest one).
-    int   m_secFrames = 0;                                        ///< Frames since the start (or the song's).
-    float m_secNovHist[SecMedLen] = {};                           ///< The novelty of the last minute.
-    int   m_secNovPos = 0;                                        ///< Where the next one goes.
-    int   m_secNovN = 0;                                          ///< How many there are.
-    int   m_secMedTick = 0;                                       ///< Frames until the median is taken again.
-    float m_secNovMed = 0.f;                                      ///< Their median.
-    float m_secNovelty = 0.f; ///< The novelty over its median of the last minute; see AudioFeatures::sectionNovelty.
-    int   m_secCooldown = 0;                                      ///< Frames until the next section trigger is allowed.
+    int                  m_secAccN = 0;                               ///< Blocks in it.
+    float                m_secAccSecs = 0.f;                          ///< Seconds in it.
+    float                m_secOnsAcc[3] = {};                         ///< The band groups' onset envelopes summed over
+                                                                      ///< the frame's blocks (for the trace only).
+    float m_secRing[SecRingLen][SecDims] = {};                        ///< The last 15 s of frames (dB).
+    int   m_secRingPos = 0;                                           ///< Where the next frame goes (the oldest one).
+    int   m_secFrames = 0;                                            ///< Frames since the start (or the song's).
+    float m_secNovHist[SecMedLen] = {};                               ///< The novelty of the last minute.
+    int   m_secNovPos = 0;                                            ///< Where the next one goes.
+    int   m_secNovN = 0;                                              ///< How many there are.
+    int   m_secMedTick = 0;                                           ///< Frames until the median is taken again.
+    float m_secNovMed = 0.f;                                          ///< Their median.
+    float m_secNovelty = 0.f;   ///< The novelty over its median of the last minute; see AudioFeatures::sectionNovelty.
+    int   m_secCooldown = 0;    ///< Frames until the next section trigger is allowed.
     bool  m_secPending = false; ///< A change found in the last frame, published in this one unless a drop came.
-    int   m_secPendingDrops = 0;                                  ///< AudioFeatures::dropCount when it was found.
+    int   m_secPendingDrops = 0;                                      ///< AudioFeatures::dropCount when it was found.
     float m_secThr = 2.5f;    ///< The relative novelty a change must exceed (see AudioFeatures::sectionThreshold).
     int   m_sectionCount = 0; ///< Cumulative section-change count; see AudioFeatures::sectionCount.
 
