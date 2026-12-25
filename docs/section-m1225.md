@@ -154,3 +154,20 @@ that holds it alone.
 **Other canvases thought of**: rings of a tree (one centre, so every section lies around the one before: the form of the piece is there, the photos are bent beyond recognition); a landscape that
 is built from left to right (the place says when, but nothing ever comes back to a place); a plant (branches as sections; most of the canvas stays empty).  The patchwork won, because every
 patch shows its photo, a returning section has a neighbourhood, and the whole is a picture at any time.
+
+## Worlds of the laboratory (KaleidoPlanetFlight)
+
+A plain Scene2D scene, no state: analytic balls, no marching.  The eye flies straight along z and looks about 43 degrees aside, so a world comes up as a small crescent far ahead, passes
+close by and leaves while the next one is large already.  `worldAt(k)` makes world k from its number alone: eight kinds in turn (icosahedron, rosette, ice, octahedron, mosaic, marble,
+gas, tetrahedron), the photo of the slot and the next one by turns.  Six are looked at, near to far, each laid behind what is there (`behind()`); the loop ends where nothing shines through.
+
+* **No pole and no seam**: a place on a ball is a direction.  Mirrors fold it (`mirrorSolid()`, `mirrorWedge()`), plates and floes are cells of points in space, the gas giant's winds turn
+  it round its axis in two turns that take over from each other, so nothing winds up.
+* **Nothing pops**: the farthest world grows from a point (`born`), a world is given up 1.15 gaps behind the eye, out of sight with rings and moon.  The first version had both wrong by
+  reading: the growth was always 1, and a near world was dropped while its limb still showed.
+* **Room**: worlds with rings are never neighbours and their rings end at 1.85 radii; a world with a moon stands so far aside that the moon passes beside the eye, never through it.  A moon
+  may still cut the rings of the next world; the order of drawing is fixed there, so it does not jump.
+* **Light**: one sun for all (`sunP`); the relief is a second look at the surface a little further towards the sun; moon and rings throw soft shadows from formulas.
+
+In the harness at 2880 x 1620: 0.66 and 0.79 ms a frame at two places.  Jump run at 30 a second and the fastest pace: silence 120 s, worst step 1.0 times its surroundings; beat music 200 s, 1.9 times at one
+hit (1.5 without the whole brightness).  A tile's brightness up and down again: 1.8 grey levels at p99.9 in silence, 9.9 with the beat, which is the kick and the voices' light.
