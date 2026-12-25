@@ -462,7 +462,8 @@ void main()
         vec2  bend = vec2( cloud( 1.3 * q + 4.1, 3 ), cloud( 1.3 * q + 27.9, 3 ) ) - 0.5;
         float g = cloud( 1.9 * q + 2.6 * bend, 5 ),
               ridge = 1.0 - abs( 2.0 * cloud( 2.6 * q - 2.2 * bend.yx + 11.0, 3 ) - 1.0 );
-        float gas = smoothstep( mix( 0.60, 0.42, gasP ), 0.95, g + 0.20 * near ) * ( 0.16 + 1.05 * pow( ridge, 5.0 ) );
+        float gas = 0.75 * smoothstep( mix( 0.62, 0.46, gasP ), 0.90, g + 0.12 * near )
+                    * ( 0.16 + 1.05 * pow( ridge, 5.0 ) );
         vec3  tint = mirrorShine( imgLod( 0.5 + 0.40 * sin( 0.9 * q.yx + 1.6 * bend + 2.1 * f ), 4.2 ), mean );
         float l = luma( tint );
         tint *= mix( 1.0, 0.45 / max( l, 0.08 ), 0.65 );
@@ -471,6 +472,21 @@ void main()
         light /= 1.0 + 0.55 * luma( light );
         float dust = smoothstep( 0.52, 0.80, cloud( 2.2 * q + 3.4 * bend + 51.0, 3 ) ) * dustP * ( 1.0 - 0.6 * near );
         col = col * exp( -vec3( 1.5, 2.0, 2.6 ) * dust * 0.8 - 0.45 * gas ) + light;
+    }
+    // what the bright star threw off: two shells of gas round it, and the mirrors make a rose of them
+    for ( int i = 0; i < 2; ++i )
+    {
+        float f = float( i ), age = ( i == 0 ? 0.34 : 0.62 ) * d * ( 1.0 + 0.05 * sin( 0.041 * sceneTime + 2.0 * f ) );
+        vec2  q = rot2( 0.012 * ( 1.0 - 2.0 * f ) * sceneTime ) * ( r.xy - axis.xy ) / d;
+        float lump = cloud( 3.1 * q + 7.0 * f + 0.4 * drift, 4 ),
+              wisp = 1.0 - abs( 2.0 * cloud( 6.5 * q + 3.0 * lump + 19.0 * f, 3 ) - 1.0 );
+        float away = ( heart - age * ( 0.62 + 0.76 * lump ) ) / d;
+        float shell = exp( -away * away / ( away > 0.0 ? 0.0011 : 0.0060 ) ) * ( 0.30 + 1.3 * pow( wisp, 4.0 ) );
+        vec3  tint = mirrorShine(
+            mirrorTap( 0.5 + 0.38 * vec2( sin( 1.9 + 2.6 * f + 0.02 * sceneTime ), cos( 0.7 + 3.1 * f ) ), 5.0 ),
+            mean );
+        tint = mix( vec3( luma( tint ) ), tint, 1.5 ) / max( luma( tint ), 0.10 );
+        col += max( tint, 0.0 ) * shell * ( i == 0 ? 0.42 : 0.22 ) * ( 0.7 + 0.7 * audioSpectrumSlow[4 + 10 * i] );
     }
     // the star where the mirrors meet, and smaller ones at the other two corners
     vec3 own = mirrorShine( mean, mean );
