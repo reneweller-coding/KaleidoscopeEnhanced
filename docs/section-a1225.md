@@ -80,3 +80,20 @@ came out 6.7 % too long; from 2^33 on (49.7 hours) the counter stood still, and 
 are counted in 64 bits, seconds and intervals are doubles, and only the small difference is a float; below 2^29 frames
 not a bit moves.  The self test starts the counter at 4 and at 60 hours and wants the tempo, the kicks and the beat of
 the first minute, block by block; with the old counter it read 120.1 and 0 BPM where 128 were played.
+
+**Its brothers**, looked for in every stage, in the conditioner and in what the two feed:
+
+* The phrase (`AudioConditioner`) summed the beats since the last drop in a `float`.  At 120 BPM and 60 frames a second
+  it ran 5.5 % too fast from 4.6 hours without a drop on, at 144 frames 12.5 %, and stood still after 36.  A double; the
+  self test plays ten hours without a drop, and the phrase ends when it should (0.001 s off; 6.6 s with the float).
+* The camera's drift and shake (only with `calmMotion` off) were sines of seconds in a `float`: at 39.7 rad/s the shake
+  moved in steps of a thousandth of a turn after half an hour and of a tenth after a day and a half.  The turn is taken
+  off in double now.
+* The clocks of the log lines of `DropDetector` and `SectionDetector` stopped at a million blocks, after 2.8 hours.
+* A recording of more than 6.2 hours wrote a wrapped size into its WAV header.  It writes the largest one now, and what
+  goes by the file's length finds all of it.
+
+Looked at and left, for they are bounded, only compared with something small, or good for a hundred days and more: the
+silence and gap counters, the own ranges, the per-beat and per-section integers, the millisecond clocks of the tapped
+beat and the external clock (`qint64`), MIDI ticks; `FeatureDelay`, `TempoTracker`, `AudioFrame::time` and the
+conditioner's three accumulators were doubles already, and `DrumSeparator` has nothing that grows.

@@ -61,6 +61,33 @@ static float clampParam( float v, float lo, float hi )
     return v < lo ? lo : ( v > hi ? hi : v );
 }
 
+/**  The show's clock as a float that stays exact for what repeats with it.
+ *
+ * @param secs  Seconds since the start. (in)
+ *
+ * @return
+ *   The same within a thousand of the 280-s day cycles, i.e. 77.8 h.
+ **/
+static float cycledTime( double secs )
+{
+    return static_cast<float>( std::fmod( secs, 280.0 * 1000.0 ) );
+}
+/**  An oscillation that swings with the show's clock: where it is within its turn.
+ *
+ * @param secs  Seconds since the start. (in)
+ * @param rate  Its angular velocity in rad/s. (in)
+ *
+ * @return
+ *   The phase, 0 .. 2 pi.
+ *
+ * A show runs for days: the camera's shake, 39.7 rad/s times seconds in a float, moved in steps of a thousandth of a
+ * turn after half an hour and of a tenth after a day and a half.
+ **/
+static float turning( double secs, double rate )
+{
+    return static_cast<float>( std::fmod( secs * rate, 6.283185307179586 ) );
+}
+
 void AudioConditioner::OwnRange::follow( float x, float dt )
 {
     if ( secs <= 0.f )
@@ -178,7 +205,7 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
 
     // Day/night cycle: a slow wall-clock sawtooth, independent of the
     // music gate (the sky keeps turning even through silence/speech).
-    audio_fx.dayPhase = fmodf( ctx.globalTime / 280.f, 1.f );
+    audio_fx.dayPhase = fmodf( cycledTime( ctx.globalTime ) / 280.f, 1.f );
     // Self-similarity ring bookkeeping for the SelfSimilarity effect.
     audio_fx.ssmHead = ctx.ssmHead;
     audio_fx.ssmFill = ctx.ssmFill;
@@ -377,15 +404,15 @@ void AudioConditioner::Clock::count( const Step &s )
         const bool  tempo_known = audio.estimatedBPM > 0.004f;
         if ( audio.dropCount != m_phraseDrop )
         {
-            m_phraseBeats = 0.f;
+            m_phraseBeats = 0.0;
             m_phraseDrop = audio.dropCount;
         }
         else if ( tempo_known )
-            m_phraseBeats += dt * bpm / 60.f * gate;
+            m_phraseBeats += static_cast<double>( dt * bpm / 60.f * gate );
         // A score cue's bar line is exact: the integrated beats snap to it, so the grid cannot drift a beat off.
         if ( ctx.cueBar )
-            m_phraseBeats = 4.f * roundf( m_phraseBeats / 4.f );
-        const float beats_in = fmodf( m_phraseBeats, 32.f );
+            m_phraseBeats = 4.0 * std::round( m_phraseBeats / 4.0 );
+        const float beats_in = std::min( static_cast<float>( std::fmod( m_phraseBeats, 32.0 ) ), 31.99999f );
         m_phrasePos = beats_in / 32.f;
         m_phraseSecsLeft = tempo_known ? ( 32.f - beats_in ) * 60.f / bpm : 0.f;
     }
@@ -1093,15 +1120,15 @@ void AudioConditioner::Camera::step( const Step &s )
     // Gate weave: the fine 24 fps jitter of a film print in the projector
     // - discrete, tiny offsets per "film frame" (no audio factor on
     // absolute time, only a wall-time hash).
-    float film = floorf( ctx.globalTime * 24.f );
+    float film = floorf( cycledTime( ctx.globalTime ) * 24.f );
     float wvx = ( sinf( film * 12.9898f ) * 43758.5453f );
     wvx = ( wvx - floorf( wvx ) - 0.5f ) * 0.0012f;
     float wvy = ( sinf( film * 78.2330f ) * 12543.8530f );
     wvy = ( wvy - floorf( wvy ) - 0.5f ) * 0.0012f;
-    float ox = 0.0030f * sinf( ctx.globalTime * 0.23f ) + wvx
-               + shake_amp * sinf( ctx.globalTime * 39.7f );
-    float oy = 0.0030f * cosf( ctx.globalTime * 0.17f ) + wvy
-               + shake_amp * cosf( ctx.globalTime * 31.3f );
+    float ox = 0.0030f * sinf( turning( ctx.globalTime, 0.23 ) ) + wvx
+               + shake_amp * sinf( turning( ctx.globalTime, 39.7 ) );
+    float oy = 0.0030f * cosf( turning( ctx.globalTime, 0.17 ) ) + wvy
+               + shake_amp * cosf( turning( ctx.globalTime, 31.3 ) );
     if ( ctx.calm )
     {
         ox = 0.f;
@@ -1133,7 +1160,7 @@ void AudioConditioner::Direction::step( const Step &s )
     if ( regie_test < 0 )
         regie_test = getenv( "KALEIDO_REGIE_TEST" ) ? 1 : 0;
     if ( regie_test )
-        testPattern( s.ctx.globalTime );
+        testPattern( cycledTime( s.ctx.globalTime ) );
 }
 
 void AudioConditioner::Direction::rewind( const Step &s )

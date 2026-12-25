@@ -106,8 +106,8 @@ public:
      **/
     struct Context
     {
-        float globalTime = 0.f;   ///< Wall-clock seconds since start (day/night cycle, camera drift/gate-weave,
-                                  ///< KALEIDO_REGIE_TEST timing).
+        double globalTime = 0.0;  ///< Wall-clock seconds since start (day/night cycle, camera drift/gate-weave,
+                                  ///< KALEIDO_REGIE_TEST timing); a double: a show runs for days.
         float meshUp = 0.f;       ///< Slewed "a loaded-model scene is up" (see RenderPipeline::m_meshUp): damps the
                                   ///< beat-driven camera punch/shake/sway, whose full-frame pump reads as the MODEL
                                   ///< twitching.
@@ -433,7 +433,8 @@ private:
         float m_prevRawDownbeat = 0.f; ///< Previous frame's raw audio.downbeat, for downbeat rising-edge detection.
         bool  m_downbeatTick = false;  ///< True for THIS frame when a downbeat lands.
         // ---- 8-bar phrase (where the next drop can land) ----
-        float m_phraseBeats = 0.f;    ///< Beats integrated from the tempo since the last drop (the phrase anchor).
+        double m_phraseBeats = 0.0;   ///< Beats integrated from the tempo since the last drop (the phrase anchor).  A
+                                      ///< double: a float ran 5 to 12 % wrong after 4.6 h without a drop.
         int   m_phraseDrop = 0;       ///< audio.dropCount at the last phrase reset.
         float m_phrasePos = 0.f;      ///< 0..1 inside the current 8-bar phrase.
         float m_barShow = 0.f;        ///< The bar phase the shaders see: glides toward the counted bar (glideClock()).

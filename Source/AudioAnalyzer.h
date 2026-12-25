@@ -479,7 +479,8 @@ private:
     std::atomic<bool> m_wavOpen{ false };  ///< Whether the recording file is currently open (run thread only).
     QString           m_recWavPath;        ///< Requested recording path (set under #m_mutex).
     void             *m_wavFile = nullptr; ///< Recording file handle (FILE*, run thread only).
-    unsigned int      m_wavDataBytes = 0;  ///< Bytes written to the WAV data chunk so far.
+
+    unsigned long long m_wavDataBytes = 0; ///< Bytes written to the WAV data chunk so far (4 GB after 6.2 h).
     /**  Opens #m_wavFile at #m_recWavPath and writes a placeholder 44-byte WAV header.
      *
      * @param sampleRate  Sample rate to record at (written into the header, fixed up on close). (in)

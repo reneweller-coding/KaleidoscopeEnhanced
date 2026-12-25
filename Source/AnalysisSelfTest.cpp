@@ -11,6 +11,7 @@
 
 #include "AnalysisSelfTest.h"
 #include "AudioAnalyzer.h"
+#include "AudioConditioner.h"
 
 #include <cmath>
 #include <cstdio>
@@ -82,6 +83,28 @@ void hoursChecks( CheckFn check )
         snprintf( detail, sizeof( detail ), "%zu of %zu blocks differ, the kicks read %.1f BPM, at the start %.1f",
                   differ, first.size(), late.back().tempoKick, first.back().tempoKick );
         check( differ == 0 && first.back().tempoKick > 126.f && first.back().tempoKick < 130.f, what, detail );
+    }
+
+    // The phrase counts its beats from the last drop (AudioConditioner): ten hours without one must not bend it.  In
+    // a float the beats of a step are rounded ever coarser; these ten hours came out 6.6 s wrong.
+    {
+        AudioConditioner          cond;
+        AudioConditioner::Context ctx;
+        AudioFeatures             in, out; // steady music at 120 BPM: a phrase is 16 s
+        in.estimatedBPM = 0.5f;
+        in.musicPresence = 1.f;
+        const float dt = 0.1f;
+        for ( int i = 0; i < 100; ++i ) // the music gate opens
+            out = cond.update( in, dt, ctx );
+        const double start = out.phraseSecsLeft;
+        const int    steps = 10 * 3600 * 10 + 37;
+        for ( int i = 0; i < steps; ++i )
+            out = cond.update( in, dt, ctx );
+        double off = start - steps * 0.1 - out.phraseSecsLeft;
+        off -= 16.0 * std::round( off / 16.0 );
+        char detail[64];
+        snprintf( detail, sizeof( detail ), "%.3f s off", off );
+        check( std::fabs( off ) < 0.05, "after ten hours without a drop the phrase still ends when it should", detail );
     }
 }
 

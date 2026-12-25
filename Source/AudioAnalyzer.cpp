@@ -249,7 +249,7 @@ void AudioAnalyzer::recWrite( const float *src, int numFrames, int numChannels )
         wr16( f, static_cast<unsigned short>( sl ) );
         wr16( f, static_cast<unsigned short>( sr ) );
     }
-    m_wavDataBytes += static_cast<unsigned>( numFrames * 4 );
+    m_wavDataBytes += static_cast<unsigned long long>( numFrames ) * 4;
 }
 
 /** Finalises the WAV header's chunk sizes and closes the recording file. */
@@ -258,10 +258,13 @@ void AudioAnalyzer::recClose()
     FILE *f = static_cast<FILE *>( m_wavFile );
     if ( !f )
         return;
+    // A WAV's sizes are 32 bits wide, full after 6.2 h of stereo at 48 kHz: a longer recording says the most it can,
+    // where its header used to name what was left after the wrap.
+    const unsigned int size = static_cast<unsigned int>( std::min( m_wavDataBytes, 0xFFFFFFFFull - 39 ) );
     fseek( f, 4, SEEK_SET );
-    wr32( f, 36 + m_wavDataBytes ); // RIFF chunk size
+    wr32( f, 36 + size ); // RIFF chunk size
     fseek( f, 40, SEEK_SET );
-    wr32( f, m_wavDataBytes ); // data chunk size
+    wr32( f, size ); // data chunk size
     fclose( f );
     m_wavFile = nullptr;
     m_wavOpen = false;

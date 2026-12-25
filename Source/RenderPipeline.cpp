@@ -2853,8 +2853,7 @@ AudioFeatures RenderPipeline::conditionAudio( const AudioFeatures &audio, float 
 
     AudioConditioner::Context ac_ctx;
     ac_ctx.cueBar = m_cueFrame.live && m_cueFrame.downbeat;
-    // The conditioner's day cycle is 280 s; a whole number of them keeps its phase while the float stays exact.
-    ac_ctx.globalTime = static_cast<float>( std::fmod( m_globaltime, 280.0 * 1000.0 ) );
+    ac_ctx.globalTime = m_globaltime;
     ac_ctx.trailDepth3D = m_trailDepth3D;
     ac_ctx.meshUp = m_meshUp;
     ac_ctx.calm = M_CalmMotion;
