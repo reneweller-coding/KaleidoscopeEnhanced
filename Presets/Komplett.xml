@@ -26903,4 +26903,18 @@
     <expr name="voiceP" formula="0.5"/>
   </TextureShader>
 
+  <TextureShader file="..\\Scene2D\\ChordConstellation.frag" type="normal" mood="dreamy,psychedelic,gallery" probability="0.45" complexity="3">
+    <rig preset="flat"/>
+    <float name="tubeP" minValue="0" maxValue="1"></float>
+    <float name="placesP" minValue="0" maxValue="1"></float>
+    <float name="startP" minValue="0" maxValue="1"></float>
+    <float name="pieceP" minValue="0" maxValue="1"></float>
+    <float name="glowP" minValue="0" maxValue="1"></float>
+    <float name="threadP" minValue="0" maxValue="1"></float>
+    <float name="secondP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+    <expr name="voiceP" formula="1"/>
+  </TextureShader>
+
 </configuration>
