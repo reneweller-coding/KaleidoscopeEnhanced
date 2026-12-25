@@ -98,6 +98,19 @@ inline const VoiceS &voice( int v )
     return T[std::clamp( v, 0, VOICE_COUNT - 1 )];
 }
 
+/**  A soft step.
+ *
+ * @param x  The way, 0..1; beyond it stands. (in)
+ *
+ * @return
+ *   0..1.
+ **/
+inline float smooth( float x )
+{
+    x = std::clamp( x, 0.f, 1.f );
+    return x * x * ( 3.f - 2.f * x );
+}
+
 /**  The voices a scene shows by itself: those whose uniform its source uses.
  *
  * @param src  The source; the first mention of a uniform is its declaration. (in)
@@ -183,10 +196,11 @@ class Voices
 public:
     /**  One frame.
      *
-     * @param f   The conditioned features. (in)
-     * @param dt  Seconds since the last frame. (in)
+     * @param f           The conditioned features. (in)
+     * @param dt          Seconds since the last frame. (in)
+     * @param reactivity  How much the picture is to answer the music at all, 0..1 and more (the user's setting). (in)
      **/
-    void step( const AudioFeatures &f, float dt )
+    void step( const AudioFeatures &f, float dt, float reactivity = 1.f )
     {
         dt = std::clamp( dt, 0.f, 0.1f );
         std::array<float, VOICE_COUNT> to = {};
@@ -219,7 +233,9 @@ public:
         to[RUNUP] = std::max( smooth( ( at - 0.8f ) / 0.19f ), 1.f - smooth( at / 0.05f ) ) * beat;
         to[BUILDUP] = f.buildUp;
         to[SWELL] = m_swell.lean( f.swell, dt, 30.f, 0.03f );
-        const float here = std::clamp( f.musicPresence, 0.f, 1.f );
+        // (clear speech has a presence of about 0.3: the conditioner's own gate)
+        const float here = smooth( ( f.musicPresence - 0.32f ) / 0.28f );
+        m_react += ( std::clamp( reactivity, 0.f, 1.f ) - m_react ) * ( 1.f - std::exp( -dt / 0.5f ) );
         for ( size_t v = 0; v < VOICE_COUNT; ++v )
         {
             // a glide, then a speed limit: no voice ever steps, whatever the analyser does
@@ -234,6 +250,10 @@ public:
             const float k = 1.f - std::exp( -dt / ( s == SLOW ? 30.f : 15.f ) );
             m_mean[v] += ( m_x[v] - m_mean[v] ) * k;
             m_var[v] += ( ( m_x[v] - m_mean[v] ) * ( m_x[v] - m_mean[v] ) - m_var[v] ) * k;
+            // and since when it does not move at all (its spread takes a minute to forget a drum that has stopped)
+            static const float Follow[3] = { 2.f, 4.f, 15.f };
+            m_rest[v] += ( m_x[v] - m_rest[v] ) * ( 1.f - std::exp( -dt / Follow[s] ) );
+            m_quiet[v] = std::fabs( m_x[v] - m_rest[v] ) > 0.06f ? 0.f : m_quiet[v] + dt;
         }
         m_first = false;
         m_secs += dt;
@@ -248,19 +268,29 @@ public:
      * @return
      *   0..1 for hits and the build-up, -1..1 for the others; continuous.
      **/
-    float value( int v ) const { return m_x[static_cast<size_t>( v )]; }
+    float value( int v ) const { return m_react * m_x[static_cast<size_t>( v )]; }
     /**  How alive a voice is.
      *
      * @param v  The voice. (in)
      *
      * @return
-     *   0 (it stands still) .. 1 (it moves over its whole range).
+     *   0 (it has stood still for twenty seconds) .. 1 (it moves over its whole range).
      **/
     float alive( int v ) const
     {
-        const float a = std::sqrt( std::max( m_var[static_cast<size_t>( v )], 0.f ) ) / voice( v ).full;
+        const size_t i = static_cast<size_t>( v );
+        const float  a = std::sqrt( std::max( m_var[i], 0.f ) ) / voice( v ).full
+                         * ( 1.f - smooth( ( m_quiet[i] - 12.f ) / 8.f ) );
         return std::clamp( v == MELODY ? a * std::clamp( 1.4f * m_conf, 0.f, 1.f ) : a, 0.f, 1.f );
     }
+    /**  Whether a drum or a tune pauses: alive() believes in it for a while yet, but it is no time to give it a place.
+     *
+     * @param v  The voice. (in)
+     *
+     * @return
+     *   True if it has stood still for six seconds; never for a slow voice.
+     **/
+    bool pauses( int v ) const { return voice( v ).speed != SLOW && m_quiet[static_cast<size_t>( v )] > 6.f; }
     /**  Seconds heard so far.
      *
      * @return
@@ -275,22 +305,11 @@ public:
     float calm() const { return m_calm; }
 
 private:
-    /**  A soft step.
-     *
-     * @param x  The way, 0..1; beyond it stands. (in)
-     *
-     * @return
-     *   0..1.
-     **/
-    static float smooth( float x )
-    {
-        x = std::clamp( x, 0.f, 1.f );
-        return x * x * ( 3.f - 2.f * x );
-    }
-
     std::array<float, VOICE_COUNT> m_x = {};       ///< value()
     std::array<float, VOICE_COUNT> m_mean = {};    ///< Its mean of the last seconds.
     std::array<float, VOICE_COUNT> m_var = {};     ///< Its variance of the last seconds.
+    std::array<float, VOICE_COUNT> m_rest = {};    ///< Where it stands: it follows within seconds.
+    std::array<float, VOICE_COUNT> m_quiet = {};   ///< Seconds it has stood there.
     OwnRange                       m_harm[4];      ///< The harmony's four axes.
     OwnRange                       m_rough;        ///< The roughness.
     OwnRange                       m_width;        ///< The stereo width.
@@ -298,6 +317,7 @@ private:
     float                          m_conf = 0.f;   ///< How sure the tune was over the last seconds.
     float                          m_secs = 0.f;   ///< heard()
     float                          m_calm = 0.f;   ///< calm()
+    float                          m_react = 1.f;  ///< How much of it the picture shall show (the reactivity setting).
     bool                           m_first = true; ///< Nothing was heard yet.
 };
 
@@ -307,12 +327,213 @@ struct EffectS
     float vis = 0.f;      ///< How much of the picture changes: the change's size over the picture's own contrast.
     float disp = 0.f;     ///< How far things move, screen heights.
     float glob = 0.f;     ///< The share of the movement that shifts, turns or zooms the picture as a whole, 0..1.
-    float whole = 0.f;    ///< How far that carries the picture, screen heights.
+    float whole = 0.f;    ///< How far that carries the picture, screen heights: the way times the share.
     float light = 0.f;    ///< The share that only makes the picture brighter or darker, 0..1.
     float gain = 0.f;     ///< How much brighter: the change of the light over the light.
     float mean = 0.f;     ///< The picture's light (not per unit).
     float contrast = 0.f; ///< Its contrast, the spread of the light (not per unit).
+    /** What it does where, in short: the change of every texel, added up with random signs into a few numbers of length
+     * one together (a count sketch: Charikar, Chen and Farach-Colton 2002).  See alike(). */
+    std::vector<float> mark;
 };
+
+/**  Whether two places do the same to the picture.
+ *
+ * @param a  What the one does. (in)
+ * @param b  What the other does. (in)
+ *
+ * @return
+ *   0 different things or different spots .. 1 the same, or its opposite; 0 as well if one of them was not measured.
+ **/
+inline float alike( const EffectS &a, const EffectS &b )
+{
+    if ( a.mark.size() != b.mark.size() )
+        return 0.f;
+    float x = 0.f;
+    for ( size_t i = 0; i < a.mark.size(); ++i )
+        x += a.mark[i] * b.mark[i];
+    return std::min( std::fabs( x ), 1.f );
+}
+
+/**  A channel as the screen shows it.
+ *
+ * @param x  Its value; a shader may write one that is no number (the root of a negative colour). (in)
+ *
+ * @return
+ *   0..1; 0 for what is no number.
+ **/
+inline float shown( float x )
+{
+    return std::max( 0.f, std::min( x, 1.f ) ); // (in this order: both comparisons fail for a NaN)
+}
+
+/** A movement of the picture as a whole. */
+struct FlowS
+{
+    float share = 0.f; ///< The share of the change it explains, times how much of the picture goes along, 0..1.
+    float way = 0.f;   ///< How far it carries the picture, screen heights.
+};
+/**  The one shift, turn and zoom that explains most of a change.
+ *
+ * The fit is a robust one (reweighted least squares, Holland and Welsch 1977): what stands still in front of a picture
+ * that moves -- rings, wires, a frame -- would hold an ordinary one down to nothing.  Their hard edges must not have
+ * more to say than the soft ones behind them either, so the weights fall with the gradient as well (a bounded influence
+ * of both sides of the equations, after Mallows).  Where such things are so close together that every texel has one
+ * beside it, a second fit leaves out what has an edge and does not change, with the texels round it, and takes the
+ * outliers out little by little.  The better of the two counts.
+ *
+ * @param p  The picture's light. (in)
+ * @param d  Its change per unit. (in)
+ * @param w  Width. (in)
+ * @param h  Height. (in)
+ *
+ * @return
+ *   The movement.
+ **/
+inline FlowS carried( const std::vector<float> &p, const std::vector<float> &d, int w, int h )
+{
+    FlowS        best;
+    const size_t line = static_cast<size_t>( w );
+    /** A texel: its place from the middle, the picture's gradient there, its change. */
+    struct CellS
+    {
+        float x, y, gx, gy, d;
+        bool  front;
+    };
+    std::vector<CellS> cells;
+    cells.reserve( p.size() );
+    double all = 0., steep = 0.;
+    for ( int y = 1; y + 1 < h; ++y )
+        for ( int x = 1; x + 1 < w; ++x )
+        {
+            const size_t i = static_cast<size_t>( y ) * line + static_cast<size_t>( x );
+            const CellS  c = { static_cast<float>( x ) - 0.5f * static_cast<float>( w ),
+                               static_cast<float>( y ) - 0.5f * static_cast<float>( h ),
+                               0.5f * ( p[i + 1] - p[i - 1] ),
+                               0.5f * ( p[i + line] - p[i - line] ),
+                               d[i],
+                               false };
+            all += static_cast<double>( c.d ) * c.d;
+            steep += static_cast<double>( c.gx ) * c.gx + static_cast<double>( c.gy ) * c.gy;
+            cells.push_back( c );
+        }
+    const float n = static_cast<float>( cells.size() ),
+                usual = static_cast<float>( std::sqrt( all / n ) ), edge = static_cast<float>( 0.25 * steep / n );
+    if ( usual < 1e-7f )
+        return best;
+    const int across = w - 2, down = h - 2;
+    bool      fronts = false;
+    for ( int y = 1; y + 1 < down; ++y )
+        for ( int x = 1; x + 1 < across; ++x )
+        {
+            const size_t i = static_cast<size_t>( y * across + x );
+            const CellS &c = cells[i];
+            if ( std::fabs( c.d ) < 0.05f * usual && c.gx * c.gx + c.gy * c.gy > edge )
+                for ( int b = -across; b <= across; b += across )
+                    for ( int a = -1; a <= 1; ++a )
+                        cells[static_cast<size_t>( y * across + x + b + a )].front = fronts = true;
+        }
+    const float        scale = 2.f / usual;
+    const size_t       every = cells.size() / 2500 + 1; // (two thousand texels are plenty for four unknowns)
+    std::vector<float> steeps;
+    for ( size_t i = 0; i < cells.size(); i += every )
+        if ( const float g = cells[i].gx * cells[i].gx + cells[i].gy * cells[i].gy; g > 1e-8f )
+            steeps.push_back( g );
+    std::nth_element( steeps.begin(), steeps.begin() + static_cast<std::ptrdiff_t>( steeps.size() / 2 ), steeps.end() );
+    const float soft = steeps.empty() ? 1.f : 2.f * steeps[steeps.size() / 2];
+    for ( int kind = 0; kind < ( fronts ? 2 : 1 ); ++kind )
+    {
+        // what the movement q makes of the change, and what is left of it
+        float      q[4] = {};
+        const auto left = [&]( const CellS &c )
+        {
+            return c.d + c.gx * ( q[0] + q[2] * c.x - q[3] * c.y ) + c.gy * ( q[1] + q[2] * c.y + q[3] * c.x );
+        };
+        for ( int round = 0; round < ( kind ? 7 : 5 ); ++round )
+        {
+            const float strict = kind ? scale * std::min( 0.25f * std::pow( 2.f, 0.5f * ( round - 1 ) ), 1.f ) : scale;
+            float       M[4][5] = {};
+            for ( size_t i = round % every; i < cells.size(); i += every )
+            {
+                const CellS &c = cells[i];
+                if ( kind == 1 && c.front )
+                    continue;
+                float k = 0.f;
+                if ( round == 0 ) // only what changes at all has a say in the beginning
+                    k = std::fabs( c.d ) > 0.5f * usual ? 1.f : 0.f;
+                else
+                {
+                    const float off = left( c ) * strict;
+                    k = 1.f / ( ( 1.f + off * off ) * ( 1.f + off * off ) );
+                }
+                if ( kind == 0 )
+                    k /= 1.f + ( c.gx * c.gx + c.gy * c.gy ) / soft;
+                const float r[5] = { -c.gx, -c.gy, -( c.gx * c.x + c.gy * c.y ), c.gx * c.y - c.gy * c.x, c.d };
+                for ( int a = 0; a < 4; ++a )
+                    for ( int b = 0; b < 5; ++b )
+                        M[a][b] += k * r[a] * r[b];
+            }
+            double S[4][5];
+            for ( int a = 0; a < 4; ++a )
+                for ( int b = 0; b < 5; ++b )
+                    S[a][b] = M[a][b] + ( a == b ? 1e-9 + 1e-4 * M[a][a] : 0. );
+            for ( int a = 0; a < 4; ++a )
+            {
+                int top = a;
+                for ( int b = a + 1; b < 4; ++b )
+                    if ( std::fabs( S[b][a] ) > std::fabs( S[top][a] ) )
+                        top = b;
+                std::swap( S[a], S[top] );
+                if ( std::fabs( S[a][a] ) < 1e-14 )
+                    continue;
+                for ( int b = 0; b < 4; ++b )
+                    if ( b != a )
+                    {
+                        const double k = S[b][a] / S[a][a];
+                        for ( int j = a; j < 5; ++j )
+                            S[b][j] -= k * S[a][j];
+                    }
+            }
+            for ( int a = 0; a < 4; ++a )
+                q[a] = std::fabs( S[a][a] ) < 1e-14 ? 0.f : static_cast<float>( S[a][4] / S[a][a] );
+        }
+        // How much of the change it explains, and in how many parts of the picture that has something to show.
+        constexpr int Across = 12, Down = 7;
+        float         change[Across * Down] = {}, kept[Across * Down] = {}, texture[Across * Down] = {};
+        double        has = 0., rest = 0., way = 0., usual_texture = 0.;
+        for ( size_t i = 0; i < cells.size(); ++i )
+        {
+            const CellS &c = cells[i];
+            const size_t t = i / static_cast<size_t>( across ) * Down / static_cast<size_t>( down ) * Across
+                             + i % static_cast<size_t>( across ) * Across / static_cast<size_t>( across );
+            const float  vx = q[0] + q[2] * c.x - q[3] * c.y, vy = q[1] + q[2] * c.y + q[3] * c.x;
+            way += static_cast<double>( vx * vx + vy * vy );
+            texture[t] += c.gx * c.gx + c.gy * c.gy;
+            if ( kind == 1 && c.front )
+                continue;
+            const float off = c.d + c.gx * vx + c.gy * vy, d2 = c.d * c.d, l = std::min( off * off, d2 );
+            change[t] += d2;
+            kept[t] += l;
+            has += static_cast<double>( d2 );
+            rest += static_cast<double>( l );
+        }
+        for ( float x : texture )
+            usual_texture += static_cast<double>( x ) / ( Across * Down );
+        int goes = 0, shows = 0;
+        for ( size_t t = 0; t < Across * Down; ++t )
+        {
+            shows += texture[t] > 0.05 * usual_texture ? 1 : 0;
+            goes += change[t] > 0.1 * has / ( Across * Down ) && kept[t] < 0.5f * change[t] ? 1 : 0;
+        }
+        const double part = goes / std::max( static_cast<double>( shows ), 0.35 * Across * Down );
+        const FlowS  f = { static_cast<float>(
+                               std::clamp( ( 1. - rest / ( has + 1e-12 ) ) * std::min( 1.5 * part, 1. ), 0., 1. ) ),
+                           static_cast<float>( std::sqrt( way / static_cast<double>( n ) ) / h ) };
+        if ( f.share > best.share )
+            best = f;
+    }
+    return best;
+}
 
 /**  What the two pictures of the audition say.
  *
@@ -338,8 +559,8 @@ inline EffectS measure( const float *plus, const float *minus, int w, int h, flo
         float a[3], b[3];
         for ( size_t c = 0; c < 3; ++c )
         {
-            a[c] = std::clamp( plus[4 * i + c], 0.f, 1.f );
-            b[c] = std::clamp( minus[4 * i + c], 0.f, 1.f );
+            a[c] = shown( plus[4 * i + c] );
+            b[c] = shown( minus[4 * i + c] );
             change += static_cast<double>( ( a[c] - b[c] ) * ( a[c] - b[c] ) ) / 3.;
         }
         const float la = 0.299f * a[0] + 0.587f * a[1] + 0.114f * a[2],
@@ -355,6 +576,27 @@ inline EffectS measure( const float *plus, const float *minus, int w, int h, flo
     e.contrast = static_cast<float>( std::sqrt( var ) );
     const float contrast = e.contrast + 0.03f;
     e.vis = static_cast<float>( std::sqrt( change / static_cast<double>( n ) ) ) / ( 2.f * step ) / contrast;
+
+    // its mark
+    constexpr size_t Marks = 256;
+    e.mark.assign( Marks, 0.f );
+    for ( size_t i = 0; i < n; ++i )
+    {
+        uint32_t r = static_cast<uint32_t>( i ) * 2654435761u; // the same signs and places for every picture
+        r ^= r >> 15;
+        r *= 0x85ebca6bu;
+        r ^= r >> 13;
+        e.mark[r % Marks] += ( r >> 16 & 1u ) ? d[i] : -d[i];
+    }
+    float length = 0.f;
+    for ( float x : e.mark )
+        length += x * x;
+    length = std::sqrt( length );
+    if ( length > 1e-6f )
+        for ( float &x : e.mark )
+            x /= length;
+    else
+        e.mark.clear();
 
     // what a change of the light explains: d = g p + c
     double dm = 0., dp = 0., dd = 0.;
@@ -378,11 +620,34 @@ inline EffectS measure( const float *plus, const float *minus, int w, int h, flo
     e.light = static_cast<float>( std::clamp( 1. - rest / dd, 0., 1. ) );
     e.gain = static_cast<float>( std::fabs( dm ) / ( mean + 0.02 ) );
 
-    // The rest as movement: along the picture's gradient, d = -grad p . v.  First the one shift, turn and zoom of the
-    // whole picture that explains most of it (four unknowns, least squares) ...
-    double             A[4][5] = {};
-    std::vector<float> speed;
-    speed.reserve( n );
+    // The rest as movement: along the picture's gradient, d = -grad p . v.  First the one shift, turn and zoom that
+    // carries the picture as a whole, seen from near and from afar (a fine pattern in front of a photo that is zoomed
+    // stands still near by, and is gone from afar) ...
+    FlowS flow = carried( p, d, w, h );
+    {
+        const int          w2 = w / 2, h2 = h / 2;
+        std::vector<float> p2( static_cast<size_t>( w2 ) * static_cast<size_t>( h2 ) ), d2( p2.size() );
+        const auto         mean4 = [w]( const std::vector<float> &v, int x, int y )
+        {
+            const size_t i = static_cast<size_t>( 2 * y ) * static_cast<size_t>( w ) + static_cast<size_t>( 2 * x );
+            return 0.25f * ( v[i] + v[i + 1] + v[i + static_cast<size_t>( w )] + v[i + static_cast<size_t>( w ) + 1] );
+        };
+        for ( int y = 0; y < h2; ++y )
+            for ( int x = 0; x < w2; ++x )
+            {
+                const size_t i = static_cast<size_t>( y ) * static_cast<size_t>( w2 ) + static_cast<size_t>( x );
+                p2[i] = mean4( p, x, y );
+                d2[i] = mean4( d, x, y );
+            }
+        const FlowS afar = carried( p2, d2, w2, h2 );
+        if ( afar.share > flow.share )
+            flow = afar;
+    }
+    e.glob = flow.share;
+    // (what explains two fifths of the change has the picture in its hand as much as what explains all of it; a sixth
+    // is chance)
+    e.whole = flow.way * smooth( ( flow.share - 0.15f ) / 0.25f );
+    // ... then how fast the edges go that go at all: half of the change on edges is slower than this
     double steep = 0.;
     for ( int y = 1; y + 1 < h; ++y )
         for ( int x = 1; x + 1 < w; ++x )
@@ -390,66 +655,56 @@ inline EffectS measure( const float *plus, const float *minus, int w, int h, flo
             const size_t i = static_cast<size_t>( y ) * static_cast<size_t>( w ) + static_cast<size_t>( x );
             const double gx = 0.5 * ( p[i + 1] - p[i - 1] ),
                          gy = 0.5 * ( p[i + static_cast<size_t>( w )] - p[i - static_cast<size_t>( w )] );
-            const double u = x - 0.5 * w, v = y - 0.5 * h;
-            const double r[5] = { -gx, -gy, -( gx * u + gy * v ), -( gy * u - gx * v ), d[i] };
-            for ( int a = 0; a < 4; ++a )
-                for ( int b = 0; b < 5; ++b )
-                    A[a][b] += r[a] * r[b];
             steep += gx * gx + gy * gy;
         }
-    const double cells = static_cast<double>( ( w - 2 ) * ( h - 2 ) );
-    steep = std::sqrt( steep / cells );
-    double q[4] = {};
-    {
-        double M[4][5];
-        for ( int a = 0; a < 4; ++a )
-            for ( int b = 0; b < 5; ++b )
-                M[a][b] = A[a][b] + ( a == b ? 1e-9 + 1e-4 * A[a][a] : 0. );
-        for ( int a = 0; a < 4; ++a )
-        {
-            int top = a;
-            for ( int b = a + 1; b < 4; ++b )
-                if ( std::fabs( M[b][a] ) > std::fabs( M[top][a] ) )
-                    top = b;
-            std::swap( M[a], M[top] );
-            if ( std::fabs( M[a][a] ) < 1e-14 )
-                continue;
-            for ( int b = 0; b < 4; ++b )
-                if ( b != a )
-                {
-                    const double k = M[b][a] / M[a][a];
-                    for ( int c = a; c < 5; ++c )
-                        M[b][c] -= k * M[a][c];
-                }
-        }
-        for ( int a = 0; a < 4; ++a )
-            q[a] = std::fabs( M[a][a] ) < 1e-14 ? 0. : M[a][4] / M[a][a];
-    }
-    double all = 0., left = 0., carry = 0.;
+    steep = std::sqrt( steep / static_cast<double>( ( w - 2 ) * ( h - 2 ) ) );
+    constexpr int Bins = 256; // of an eighth of an octave
+    float         by_speed[Bins] = {};
+    double        total = 0.;
     for ( int y = 1; y + 1 < h; ++y )
         for ( int x = 1; x + 1 < w; ++x )
         {
             const size_t i = static_cast<size_t>( y ) * static_cast<size_t>( w ) + static_cast<size_t>( x );
-            const double gx = 0.5 * ( p[i + 1] - p[i - 1] ),
-                         gy = 0.5 * ( p[i + static_cast<size_t>( w )] - p[i - static_cast<size_t>( w )] );
-            const double u = x - 0.5 * w, v = y - 0.5 * h;
-            const double vx = q[0] + q[2] * u - q[3] * v, vy = q[1] + q[2] * v + q[3] * u, r = d[i] + gx * vx + gy * vy;
-            all += static_cast<double>( d[i] ) * d[i];
-            left += r * r;
-            carry += vx * vx + vy * vy;
-            // ... then each spot's own speed, where the gradient says anything about it
-            const double s = std::sqrt( gx * gx + gy * gy );
-            if ( s > 0.6 * steep && s > 1e-5 )
-                speed.push_back( static_cast<float>( std::fabs( d[i] ) / s ) );
+            const float  gx = 0.5f * ( p[i + 1] - p[i - 1] ),
+                         gy = 0.5f * ( p[i + static_cast<size_t>( w )] - p[i - static_cast<size_t>( w )] ),
+                         g1 = std::sqrt( gx * gx + gy * gy ), d1 = std::fabs( d[i] );
+            if ( g1 <= 0.6f * static_cast<float>( steep ) || g1 <= 1e-5f || d1 < 1e-7f )
+                continue;
+            const int bin = static_cast<int>( 8.f * std::log2( d1 / g1 ) + 128.f );
+            by_speed[std::clamp( bin, 0, Bins - 1 )] += d1 * d1;
+            total += static_cast<double>( d1 ) * d1;
         }
-    e.glob = static_cast<float>( std::clamp( 1. - left / ( all + 1e-12 ), 0., 1. ) );
-    e.whole = static_cast<float>( std::sqrt( carry / cells ) / h );
-    if ( !speed.empty() )
+    double seen = 0.;
+    for ( int k = 0; k < Bins && total > 0.; ++k )
     {
-        const size_t k = speed.size() * 7 / 10;
-        std::nth_element( speed.begin(), speed.begin() + static_cast<std::ptrdiff_t>( k ), speed.end() );
-        e.disp = speed[k] / static_cast<float>( h );
+        seen += by_speed[k];
+        if ( seen >= 0.5 * total )
+        {
+            e.disp = std::exp2( ( static_cast<float>( k ) + 0.5f - 128.f ) / 8.f ) / static_cast<float>( h );
+            break;
+        }
     }
+    return e;
+}
+
+/**  A place's effect after another look: what grows counts at once, what shrinks only little by little -- the picture
+ * may have been empty for a moment.
+ *
+ * @param was  What it did so far. (in)
+ * @param now  What it does. (in)
+ *
+ * @return
+ *   What to reckon with.
+ **/
+inline EffectS followed( const EffectS &was, const EffectS &now )
+{
+    EffectS e = now;
+    e.vis = std::max( now.vis, 0.8f * was.vis );
+    e.disp = std::max( now.disp, 0.8f * was.disp );
+    e.whole = std::max( now.whole, 0.8f * was.whole );
+    e.gain = std::max( now.gain, 0.8f * was.gain );
+    if ( now.mark.empty() )
+        e.mark = was.mark;
     return e;
 }
 
@@ -472,8 +727,7 @@ inline bool holds( const float *plus, const float *minus, int w, int h, const Ef
         double sum = 0., sq = 0.;
         for ( size_t i = 0; i < n; ++i )
         {
-            const double l = 0.299 * std::clamp( q[4 * i], 0.f, 1.f ) + 0.587 * std::clamp( q[4 * i + 1], 0.f, 1.f )
-                             + 0.114 * std::clamp( q[4 * i + 2], 0.f, 1.f );
+            const double l = 0.299 * shown( q[4 * i] ) + 0.587 * shown( q[4 * i + 1] ) + 0.114 * shown( q[4 * i + 2] );
             sum += l;
             sq += l * l;
         }
@@ -485,12 +739,31 @@ inline bool holds( const float *plus, const float *minus, int w, int h, const Ef
     return true;
 }
 
+/**  Keeps a movement within its bounds without a corner: from seven tenths of the way on it goes slower and slower.
+ *
+ * @param x     The movement. (in)
+ * @param most  The bound, to either side. (in)
+ *
+ * @return
+ *   -most..most.
+ **/
+inline float softly( float x, float most )
+{
+    const float a = std::fabs( x ), knee = 0.7f * most;
+    if ( a <= knee || most <= 0.f )
+        return most <= 0.f ? 0.f : x;
+    const float y = knee + 0.3f * most * std::tanh( ( a - knee ) / ( 0.3f * most ) );
+    return x < 0.f ? -y : y;
+}
+
 /** A place the music may play: a knob or a constant of the scene. */
 struct PlaceS
 {
     int     index = 0;       ///< The knob or the constant's slot.
     bool    isConst = false; ///< A constant.
     float   most = 0.3f;     ///< The farthest it may move (relative; a knob: halves of its range).
+    float   sure = 1e9f;     ///< As far as it was tried: the picture holds there (holds()).
+    bool    still = false;   ///< It moves the camera or the photo as a whole: nothing for the music.
     EffectS effect;          ///< What it does (measure()).
 };
 
@@ -516,7 +789,6 @@ public:
     static constexpr float FadeSecs = 5.f;     ///< Seconds a route takes to come and to go.
     static constexpr int   Parts = 8;          ///< The analyser's store of parts (AudioFeatures::sectionId).
     static constexpr float Least = 0.12f;      ///< A voice less alive than this gets no place.
-    static constexpr float DeadSecs = 22.f;    ///< A voice still for so long gives its place away.
     static constexpr float ThinkSecs = 7.f;    ///< Seconds into a new part the wiring is thought over once.
     static constexpr float WantFast = 0.35f;   ///< The change a full hit should make, over the picture's contrast.
     static constexpr float WantMedium = 0.45f; ///< The same for a note or a chord.
@@ -547,13 +819,13 @@ public:
     /**  What a place does now: the audition looks again now and then, and the depths follow.
      *
      * @param place  The place (index into the places). (in)
-     * @param e      What it does. (in)
+     * @param now    The same place with what is known of it now. (in)
      **/
-    void setEffect( int place, const EffectS &e )
+    void setPlace( int place, const PlaceS &now )
     {
         if ( place < 0 || place >= static_cast<int>( m_places.size() ) )
             return;
-        m_places[static_cast<size_t>( place )].effect = e;
+        m_places[static_cast<size_t>( place )] = now;
         for ( RouteS &r : m_routes )
             if ( r.place == place )
                 setAims( r );
@@ -569,40 +841,52 @@ public:
      **/
     bool ready() const { return m_ready; }
 
+    /**  Whether a voice may move the picture as a whole a little: the breath of the music and the way toward a drop,
+     * and nothing else.
+     *
+     * @param v  The voice. (in)
+     *
+     * @return
+     *   True for those two.
+     **/
+    static bool carries( int v ) { return v == SWELL || v == BUILDUP; }
     /**  How far a voice of a speed may move a place.
      *
-     * @param s  The speed. (in)
-     * @param p  The place. (in)
+     * @param s      The speed. (in)
+     * @param p      The place. (in)
+     * @param frame  The voice is one that carries(). (in)
      *
      * @return
      *   The depth: 0 when it may not at all.
      **/
-    static float reach( SpeedE s, const PlaceS &p )
+    static float reach( SpeedE s, const PlaceS &p, bool frame = false )
     {
-        static const float Far[3] = { 0.015f, 0.035f, 0.13f };    // things move so far at most, screen heights
-        static const float Carry[3] = { 0.0025f, 0.006f, 0.03f }; // the picture as a whole
-        static const float Gain[3] = { 0.10f, 0.12f, 0.25f };     // its light
+        static const float Far[3] = { 0.015f, 0.035f, 0.13f };     // things move so far at most, screen heights
+        static const float Carry[3] = { 0.0025f, 0.006f, 0.012f }; // the picture as a whole
+        static const float Gain[3] = { 0.10f, 0.12f, 0.25f };      // its light
         const EffectS     &e = p.effect;
         // what mostly shifts, turns or zooms the picture stays with the slow drift: no camera follows the music
-        if ( e.vis < 0.02f || e.glob > ( s == SLOW ? 0.7f : 0.45f ) )
+        if ( p.still || e.vis < 0.02f || e.glob > ( frame ? 0.7f : 0.45f ) )
             return 0.f;
         float d = p.most;
         d = std::min( d, Far[s] / std::max( e.disp, 1e-4f ) );
-        d = std::min( d, Carry[s] / std::max( e.whole * e.glob, 1e-4f ) );
+        d = std::min( d, ( frame ? 0.03f : Carry[s] ) / std::max( e.whole, 1e-4f ) );
         d = std::min( d, Gain[s] / std::max( e.gain, 1e-4f ) );
         return d;
     }
-    /**  How far a voice of a speed moves a place: as far as it takes to be seen, no farther than it may.
+    /**  How far a voice of a speed moves a place: as far as it takes to be seen, no farther than it may, and not beyond
+     * what was tried.
      *
-     * @param s  The speed. (in)
-     * @param p  The place. (in)
+     * @param s      The speed. (in)
+     * @param p      The place. (in)
+     * @param frame  The voice is one that carries(). (in)
      *
      * @return
      *   The depth.
      **/
-    float depthOf( SpeedE s, const PlaceS &p ) const
+    float depthOf( SpeedE s, const PlaceS &p, bool frame ) const
     {
-        return std::min( reach( s, p ), want( s ) / std::max( p.effect.vis, 1e-3f ) );
+        return std::min( { reach( s, p, frame ), want( s ) / std::max( p.effect.vis, 1e-3f ), p.sure } );
     }
 
     /**  One frame.
@@ -633,10 +917,12 @@ public:
         {
             // A part that was here before brings its own wiring back.
             const bool back = m_wired && f.sectionKnown && !m_kept[part].empty();
-            if ( !back )
+            if ( back )
+                m_luck = m_keptLuck[part];
+            else
                 roll();
             rewire( back ? m_kept[part] : choose( voices ) );
-            m_think = !back;
+            m_think = true;
             m_part = f.sectionCount;
             m_wired = true;
             m_since = 0.f;
@@ -644,22 +930,26 @@ public:
                 keep( part );
             return;
         }
-        // A voice that fell silent gives its place to one that lives.
-        bool dead = false;
-        for ( size_t v = 0; v < VOICE_COUNT; ++v )
+        // A voice that fell silent gives its place to one that lives; so does one whose place shows nothing any more,
+        // or may not be moved any more.  And when drums come in, or a tune, in the middle of a part, they get one.
+        bool dead = false, has[3] = {}, lives[3] = {};
+        for ( const RouteS &r : m_routes )
         {
-            m_still[v] = voices.alive( static_cast<int>( v ) ) < 0.5f * Least ? m_still[v] + dt : 0.f;
-            if ( m_still[v] > DeadSecs )
-                for ( const RouteS &r : m_routes )
-                    dead = dead || ( r.on && r.voice == static_cast<int>( v ) );
+            dead = dead
+                   || ( r.on && ( voices.alive( r.voice ) < 0.25f * Least || depthNow( r.aim, voices ) < 1e-4f ) );
+            has[voice( r.voice ).speed] = has[voice( r.voice ).speed] || r.on;
         }
-        const bool few = living() < std::min<size_t>( 2, m_places.size() );
-        // What came in with the part (the drums after a break) was not heard yet when the part began: once more with
-        // the same dice, so that whatever has not changed keeps its place.
+        for ( int v = 0; v < VOICE_COUNT; ++v )
+            lives[voice( v ).speed] = lives[voice( v ).speed] || ( voices.alive( v ) > 0.5f && !voices.pauses( v ) );
+        const bool few = living() < std::min<size_t>( 2, m_places.size() )
+                         || ( lives[FAST] && !has[FAST] ) || ( lives[MEDIUM] && !has[MEDIUM] );
+        // What came in with the part (the drums after a break) was not heard yet when the part began, and a part that
+        // comes back may sound otherwise: once more with the same dice, so that whatever has not changed keeps its
+        // place.
         const bool think = m_think && m_since > ThinkSecs;
-        if ( think || ( dead && m_since > 8.f ) || ( few && m_since > 20.f ) )
+        if ( think || ( ( dead || few ) && m_since > 8.f ) )
         {
-            rewire( choose( voices ) );
+            rewire( choose( voices, m_wirings > 1 ? 1.35f : 1.f ) );
             m_since = 0.f;
             m_think = false;
             keep( part );
@@ -681,10 +971,27 @@ public:
         float x = 0.f;
         for ( const RouteS &r : m_routes )
             if ( r.place == place )
-                x += r.sign * ( r.depth[0] + ( r.depth[1] - r.depth[0] ) * voices.calm() ) * ease( r.weight )
-                     * voices.value( r.voice );
+                x += r.sign * depthNow( r.depth, voices ) * ease( r.weight ) * voices.value( r.voice );
         const float most = m_places[static_cast<size_t>( place )].most;
         return std::clamp( x, -most, most );
+    }
+    /**  How far the music may take a place at the most as things stand: at() stays within.
+     *
+     * @param place   The place (index into the places). (in)
+     * @param voices  The voices. (in)
+     *
+     * @return
+     *   The way to either side.
+     **/
+    float swing( int place, const Voices &voices ) const
+    {
+        if ( place < 0 || place >= static_cast<int>( m_places.size() ) )
+            return 0.f;
+        float x = 0.f;
+        for ( const RouteS &r : m_routes )
+            if ( r.place == place )
+                x += depthNow( r.depth, voices ) * ease( r.weight );
+        return std::min( x, m_places[static_cast<size_t>( place )].most );
     }
     /**  How much of a place the music has taken (the drift gives way to it).
      *
@@ -729,6 +1036,15 @@ private:
      *   0..1.
      **/
     static float ease( float w ) { return w * w * ( 3.f - 2.f * w ); }
+    /**  A route's depth in the music as it is now.
+     *
+     * @param d       RouteS::depth or RouteS::aim. (in)
+     * @param voices  The voices. (in)
+     *
+     * @return
+     *   Between the one with a beat and the one in calm music.
+     **/
+    static float depthNow( const float d[2], const Voices &voices ) { return d[0] + ( d[1] - d[0] ) * voices.calm(); }
     /**  The change a full voice of a speed should make.
      *
      * @param s  The speed. (in)
@@ -749,8 +1065,8 @@ private:
     {
         const PlaceS &p = m_places[static_cast<size_t>( r.place )];
         const SpeedE  s = voice( r.voice ).speed;
-        r.aim[0] = depthOf( s, p );
-        r.aim[1] = s == FAST ? depthOf( MEDIUM, p ) : r.aim[0];
+        r.aim[0] = depthOf( s, p, carries( r.voice ) );
+        r.aim[1] = s == FAST ? depthOf( MEDIUM, p, false ) : r.aim[0];
     }
     /**  The routes that stay.
      *
@@ -774,34 +1090,50 @@ private:
     /**  Chooses routes for the voices that live now.
      *
      * @param voices  The voices. (in)
+     * @param stay    A route that is on has to be beaten by this much, 1 or more: a wiring that is thought over
+     *                changes only where something else has become clearly better. (in)
      *
      * @return
      *   The routes, none weighted yet.
      **/
-    std::vector<RouteS> choose( const Voices &voices ) const
+    std::vector<RouteS> choose( const Voices &voices, float stay = 1.f ) const
     {
         std::vector<RouteS>          out;
         const size_t                 n = m_places.size();
-        std::vector<char>            used( n, 0 );
+        std::vector<char>            used( n, 0 ), on( n * VOICE_COUNT, 0 );
         std::array<int, VOICE_COUNT> played = {};
         int                          axes = 0; // of the harmony
         const size_t most = std::min( n, static_cast<size_t>( std::lround( 2.f + 4.f * std::min( m_amount, 1.5f ) ) ) );
+        for ( const RouteS &o : m_routes )
+            on[static_cast<size_t>( o.place * VOICE_COUNT + o.voice )] = o.on ? 1 : 0;
+        // First one of each kind, so that a beat, a tune and something slow are seen side by side whatever the dice
+        // say: a hit, a note or a chord, a slow voice.  Then whatever suits best.
+        int turn = FAST;
         while ( out.size() < most )
         {
-            float  best = 0.f;
-            RouteS r;
+            const int kind = turn <= SLOW ? turn : -1;
+            float     best = 0.f;
+            RouteS    r;
             for ( size_t p = 0; p < n; ++p )
             {
                 if ( used[p] )
                     continue;
+                // Two voices on places that do the same could not be told apart.
+                float own = 1.f;
+                for ( const RouteS &o : out )
+                    own = std::min(
+                        own,
+                        1.f - 0.8f * alike( m_places[p].effect, m_places[static_cast<size_t>( o.place )].effect ) );
                 for ( int v = 0; v < VOICE_COUNT; ++v )
                 {
                     const size_t i = static_cast<size_t>( v );
                     const float  a = voices.alive( v );
-                    if ( a < Least || played[i] > 1 )
+                    if ( a < Least || played[i] > 1 || ( kind >= 0 && voice( v ).speed != kind )
+                         || ( voices.pauses( v ) && !on[p * VOICE_COUNT + i] ) )
                         continue;
                     const SpeedE s = voice( v ).speed == FAST && voices.calm() > 0.5f ? MEDIUM : voice( v ).speed;
-                    const float shows = std::min( depthOf( s, m_places[p] ) * m_places[p].effect.vis / want( s ), 1.f );
+                    const float  shows =
+                        std::min( depthOf( s, m_places[p], carries( v ) ) * m_places[p].effect.vis / want( s ), 1.f );
                     if ( shows < 0.2f )
                         continue;
                     // A voice the scene shows itself already, or that has a place, comes after the others; so does the
@@ -811,8 +1143,9 @@ private:
                                         * ( chord ? std::pow( 0.6f, static_cast<float>( axes ) ) : 1.f );
                     // What moves and bends things tells more than what only lights them.
                     const float form = 1.f - 0.5f * m_places[p].effect.light;
-                    const float score =
-                        std::sqrt( a ) * shows * fresh * form * std::fabs( m_luck[p * VOICE_COUNT + i] );
+                    const float score = std::sqrt( a ) * shows * fresh * form * own
+                                        * std::fabs( m_luck[p * VOICE_COUNT + i] )
+                                        * ( on[p * VOICE_COUNT + i] ? stay : 1.f );
                     if ( score > best )
                     {
                         best = score;
@@ -821,8 +1154,13 @@ private:
                     }
                 }
             }
+            ++turn;
             if ( best <= 0.f )
-                break;
+            {
+                if ( kind < 0 )
+                    break;
+                continue;
+            }
             r.sign = m_luck[static_cast<size_t>( r.place * VOICE_COUNT + r.voice )] < 0.f ? -1.f : 1.f;
             setAims( r );
             r.depth[0] = r.aim[0];
@@ -856,6 +1194,8 @@ private:
             m_routes.push_back( t );
             m_routes.back().weight = 0.f;
             m_routes.back().on = true;
+            // (one that comes back begins with what the picture bears now, not with what it bore then)
+            std::copy( std::begin( t.aim ), std::end( t.aim ), std::begin( m_routes.back().depth ) );
         }
     }
 
@@ -865,6 +1205,7 @@ private:
      **/
     void keep( size_t part )
     {
+        m_keptLuck[part] = m_luck;
         m_kept[part].clear();
         for ( const RouteS &r : m_routes )
             if ( r.on )
@@ -876,8 +1217,8 @@ private:
     std::vector<PlaceS>                    m_places;        ///< places()
     std::vector<RouteS>                    m_routes;        ///< routes()
     std::array<std::vector<RouteS>, Parts> m_kept;          ///< The wiring of each part.
+    std::array<std::vector<float>, Parts>  m_keptLuck;      ///< Its dice.
     std::vector<float>                     m_luck;          ///< roll(): per place and voice; the sign is the way.
-    std::array<float, VOICE_COUNT>         m_still = {};    ///< Seconds each voice has been still.
     uint32_t                               m_own = 0u;      ///< The voices the scene shows itself.
     float                                  m_since = 0.f;   ///< Seconds since the last wiring.
     int                                    m_part = 0;      ///< AudioFeatures::sectionCount as last seen.

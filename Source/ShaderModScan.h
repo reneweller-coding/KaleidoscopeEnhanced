@@ -112,19 +112,106 @@ struct Literal
     std::string where;                ///< The function it is in.
 };
 
+/** What the measuring run's handles stand on (Scan::rewrite()).  kmodSite( e, period, site ) hands e on; a round is a
+ * period long, with -1 the jumps are in the middle between two whole numbers. */
+inline const char *const Handles = R"(uniform float kmodCut;
+uniform int kmodShow;
+uniform int kmodNth;
+int kmodCalls = 0;
+vec4 kmodSeen = vec4( 0.0 );
+float kmodAtan( float y, float x ) { float a = atan( y, x ); return a < 3.1415927 * ( kmodCut - 1.0 ) ? a + 6.2831853 : a; }
+float kmodAtan( float v ) { return atan( v ); }
+vec2 kmodAtan( vec2 v ) { return atan( v ); }
+vec3 kmodAtan( vec3 v ) { return atan( v ); }
+vec2 kmodAtan( vec2 y, vec2 x ) { return vec2( kmodAtan( y.x, x.x ), kmodAtan( y.y, x.y ) ); }
+vec3 kmodAtan( vec3 y, vec3 x ) { return vec3( kmodAtan( y.xy, x.xy ), kmodAtan( y.z, x.z ) ); }
+void kmodNote( vec3 e, int i ) { if ( i == kmodShow ) { if ( kmodCalls == kmodNth ) kmodSeen = vec4( e, 1.0 ); ++kmodCalls; } }
+float kmodRound( float e, float p ) { return p < 0.0 ? e + 0.5 : e / p; }
+float kmodSite( float e, float p, int i ) { kmodNote( vec3( kmodRound( e, p ) ), i ); return e; }
+vec2 kmodSite( vec2 e, float p, int i ) { vec2 r = vec2( kmodRound( e.x, p ), kmodRound( e.y, p ) ); kmodNote( r.xyy, i ); return e; }
+vec3 kmodSite( vec3 e, float p, int i ) { kmodNote( vec3( kmodRound( e.x, p ), kmodRound( e.y, p ), kmodRound( e.z, p ) ), i ); return e; }
+vec4 kmodSite( vec4 e, float p, int i ) { kmodSite( e.xyz, p, i ); return e; }
+vec2 kmodSite( vec2 e, vec2 p, int i ) { kmodNote( ( e / p ).xyy, i ); return e; }
+vec3 kmodSite( vec3 e, vec3 p, int i ) { kmodNote( e / p, i ); return e; }
+int kmodSite( int e, float p, int i ) { return e; }
+uint kmodSite( uint e, float p, int i ) { return e; }
+bool kmodSite( bool e, float p, int i ) { return e; }
+)";
+
+/**  Reads a number as GLSL writes it, whatever the system's language: atof() stops at the point where a comma is usual.
+ *
+ * @param s    The text. (in)
+ * @param end  Receives where the number ends; s if there is none. (out)
+ *
+ * @return
+ *   Its value.
+ **/
+inline double number( const char *s, const char **end = nullptr )
+{
+    const char *p = s;
+    const bool  minus = *p == '-';
+    p += *p == '-' || *p == '+' ? 1 : 0;
+    double m = 0.;
+    int    digits = 0, e10 = 0;
+    for ( bool behind = false;; ++p )
+    {
+        if ( *p >= '0' && *p <= '9' )
+        {
+            m = m * 10. + ( *p - '0' );
+            e10 -= behind;
+            ++digits;
+        }
+        else if ( *p == '.' && !behind )
+            behind = true;
+        else
+            break;
+    }
+    if ( digits == 0 )
+    {
+        if ( end )
+            *end = s;
+        return 0.;
+    }
+    if ( *p == 'e' || *p == 'E' )
+    {
+        const char *q = p + 1;
+        const bool  down = *q == '-';
+        q += *q == '-' || *q == '+' ? 1 : 0;
+        int x = 0;
+        if ( *q >= '0' && *q <= '9' )
+        {
+            for ( ; *q >= '0' && *q <= '9'; ++q )
+                x = std::min( 10 * x + ( *q - '0' ), 400 );
+            e10 += down ? -x : x;
+            p = q;
+        }
+    }
+    if ( end )
+        *end = p;
+    double ten = 1.;
+    for ( int k = 0; k < std::abs( e10 ); ++k )
+        ten *= 10.; // (exact up to 10^22, so 0.42 and 0.420 are the same number)
+    m = e10 < 0 ? m / ten : m * ten;
+    return minus ? -m : m;
+}
+
 /** The analysed source. */
 class Scan
 {
 public:
     /**  Lexes and structures a fragment shader, and spreads the clocks and the fragment coordinate.
      *
-     * @param src  The GLSL source. (in)
+     * @param src      The GLSL source. (in)
+     * @param judging  False: only numbers() and rewrite() are wanted, nothing has to be followed through the source.
+     *                 (in)
      **/
-    explicit Scan( const std::string &src )
+    explicit Scan( const std::string &src, bool judging = true )
         : m_src( src )
     {
         lex();
         structure();
+        if ( !judging )
+            return;
         computeReach();
         m_time = taintFromNames( { "sceneTime", "time", "iTime", "audioAdvance", "sceneAdvance", "audioHarmAdvance",
                                    "audioPhase", "audioRotPhase", "audioChromaHue", "audioSectionAge" },
@@ -134,10 +221,15 @@ public:
             spatial.push_back( v );
         m_space = taintFromNames( spatial, false, true );
         m_spaceS = taintFromNames( spatial, false, true, true );
+        m_coord = taintFromNames( spatial, true, true );
         m_angle = blank();
         m_angle.bounded = true; // a sine of the angle is no angle any more
         m_angle.angle = true;
         spreadAll( m_angle, false );
+        m_round = seeded( { "audioBeatPhase", "audioBarPhase", "audioPhrasePos", "audioMelodyPhase", "dayPhase" } );
+        m_round.bounded = true;
+        m_round.round = true;
+        spreadAll( m_round, false );
     }
 
     /**  What a knob (a uniform of the shader) may do.
@@ -291,7 +383,7 @@ public:
             bool                 free = true;
             for ( size_t i : cand )
             {
-                if ( !free || atof( m_tok[i].s.c_str() ) != l.value )
+                if ( !free || number( m_tok[i].s.c_str() ) != l.value )
                     continue;
                 const auto at = judged.find( i );
                 same.push_back( at != judged.end() ? at->second : judge( i ) );
@@ -307,6 +399,173 @@ public:
         std::sort( out.begin(), out.end(), []( const Literal &x, const Literal &y )
         { return x.tok < y.tok; } );
         return out;
+    }
+
+    /**  True if an angle from atan() is multiplied with something the literal reaches: moved, it may open a seam where
+     * the angle wraps, without a jump (the measuring run looks for such an edge, PlaceProbe.h).
+     *
+     * @param lit  The literal's token. (in)
+     *
+     * @return
+     *   True for a factor of an angle.
+     **/
+    bool angled( size_t lit ) const { return multiplied( lit, m_angle ); }
+
+    /**  True if a value moves the camera or the photo as a whole: it is multiplied with the bare coordinate that goes
+     * into a photo lookup, stands beside the bare coordinate in a ray's direction, or ends in a variable named as the
+     * camera.  No camera, no zoom and no turn follows the music (MusicPatch.h); the slow drift may have it.
+     *
+     * The measured share of a movement of the whole picture (musicpatch::EffectS::glob) finds the same, unless
+     * something stands still in front of it or the photo is too fine for the tiny picture.
+     *
+     * @param lit   The literal's token, or -1. (in)
+     * @param name  Without a literal the name of a uniform: a knob. (in)
+     *
+     * @return
+     *   True for a value the music must not have.
+     **/
+    bool movesView( size_t lit, const std::string &name = std::string() ) const
+    {
+        Taint t = blank();
+        t.bounded = true; // a sine of it is a pattern, no place
+        t.lit = lit;
+        const auto at = m_varId.find( "::" + name );
+        if ( lit == size_t( -1 ) && at != m_varId.end() )
+            t.var[static_cast<size_t>( at->second )] = 1;
+        spreadAll( t, false );
+        static const std::set<std::string> Camera = { "ro", "eye", "ta", "target", "lookAt", "camera", "focal", "fov",
+                                                      "zoom", "photoZoom" };
+        for ( const auto &v : m_varId )
+        {
+            const std::string bare = v.first.substr( v.first.rfind( ':' ) + 1 );
+            if ( v.first != "::" + name && t.var[static_cast<size_t>( v.second )]
+                 && ( Camera.count( bare ) || bare.rfind( "cam", 0 ) == 0 ) )
+                return true;
+        }
+        bool scales = false, places = false;
+        for ( size_t i = 0; i < m_tok.size(); ++i )
+        {
+            if ( m_tok[i].stmt < 0 )
+                continue;
+            const bool is_call = m_tok[i].call >= 0 && i + 1 < m_tok.size() && m_tok[i + 1].s == "(";
+            if ( is_call ? callTainted( t, i ) : tokenTainted( t, i ) )
+            {
+                scales = scales || inProductWith( i, m_coord, t );
+                // normalize( vec3( p, 1.4 ) ), normalize( p.x * u + p.y * v + 1.4 * w )
+                for ( int dep = m_tok[i].depth; dep > 0; --dep )
+                {
+                    const size_t o = openerOf( i, dep );
+                    if ( o == std::string::npos || o == 0 )
+                        break;
+                    if ( m_tok[o - 1].s == "normalize" && rangeTainted( m_coord, o + 1, match( o ) ) )
+                        return true;
+                }
+            }
+            if ( places || i + 1 >= m_tok.size() || m_tok[i].kind != Tok::IDENT || m_tok[i + 1].s != "(" )
+                continue;
+            // a photo lookup: is its place reached?
+            const std::string &fn = m_tok[i].s;
+            const bool         built_in = fn == "texture" || fn == "textureLod";
+            if ( built_in ? m_tok[i + 2].s.rfind( "tex0", 0 ) != 0 && m_tok[i + 2].s.rfind( "tex1", 0 ) != 0
+                                && m_tok[i + 2].s.rfind( "texPhoto", 0 ) != 0
+                          : ( fn.rfind( "img", 0 ) != 0 && fn != "photograph" && fn != "photoP" )
+                                || fn.rfind( "imgPal", 0 ) == 0 )
+                continue;
+            const size_t close = m_matchOf[i + 1];
+            size_t       a = i + 2, b = a;
+            for ( int k = built_in ? 0 : 1; k < 2; ++k )
+            {
+                a = b == i + 2 ? b : b + 1;
+                for ( b = a; b < close && !( m_tok[b].s == "," && m_tok[b].depth == m_tok[i + 1].depth + 1 ); )
+                    ++b;
+            }
+            places = rangeTainted( t, a, b );
+        }
+        return scales && places;
+    }
+
+    /** Where a clock crosses whole numbers: a call that jumps there. */
+    struct SiteS
+    {
+        size_t      a = 0;        ///< First token of what is wrapped.
+        size_t      b = 0;        ///< One past its last.
+        size_t      p0 = 0;       ///< mod()'s period: its first token; 0 without one.
+        size_t      p1 = 0;       ///< One past its last.
+        bool        half = false; ///< round(): it jumps in the middle between two whole numbers.
+        std::string text;         ///< "main: fract( 0.2 * sceneTime + h )", shortened.
+    };
+    /**  The calls in which a growing clock starts a new round or counts one: fract(), mod(), floor() ...
+     *
+     * Whatever such a call feeds has to come out at the end of the round as it went in at its beginning.  The measuring
+     * run drives every one of them to its end and compares (PlaceProbe.h).
+     *
+     * @return
+     *   The calls, in source order.
+     **/
+    std::vector<SiteS> sites() const
+    {
+        static const std::set<std::string> Jumps = { "fract", "mod", "floor", "ceil", "round", "trunc", "int" };
+        std::vector<SiteS>                 out;
+        for ( size_t k = 0; k + 2 < m_tok.size(); ++k )
+        {
+            const Tok &t = m_tok[k];
+            if ( t.kind != Tok::IDENT || t.func < 0 || t.call >= 0 || !Jumps.count( t.s ) || m_tok[k + 1].s != "("
+                 || helperFunc( m_func[static_cast<size_t>( t.func )].name ) ) // (a noise is whole by itself)
+                continue;
+            SiteS s;
+            s.a = k + 2;
+            s.b = m_matchOf[k + 1];
+            for ( size_t q = s.a; q < s.b; ++q )
+                if ( m_tok[q].s == "," && m_tok[q].depth == m_tok[k + 1].depth + 1 )
+                {
+                    s.p0 = q + 1;
+                    s.p1 = s.b;
+                    s.b = q;
+                }
+            if ( s.a >= s.b || ( t.s == "mod" ) != ( s.p0 > 0 ) || !rangeTainted( m_time, s.a, s.b ) )
+                continue;
+            s.half = t.s == "round";
+            s.text = m_func[static_cast<size_t>( t.func )].name + ": " + t.s + "(";
+            for ( size_t q = s.a; q < m_matchOf[k + 1] && q < s.a + 16; ++q )
+                s.text += " " + m_tok[q].s;
+            s.text += m_matchOf[k + 1] > s.a + 16 ? " ..." : " )";
+            out.push_back( s );
+        }
+        return out;
+    }
+
+    /**  Numbers at the two ends of one ramp: smoothstep()'s edges, clamp()'s bounds.  Each of them may move by itself,
+     * but moved towards each other they cross, and the ramp turns round (ChihulyPersianCeiling's glass vanished at
+     * once, 02.12.2026).
+     *
+     * @param lits  The numbers in question. (in)
+     *
+     * @return
+     *   The slots of each such pair.
+     **/
+    std::vector<std::pair<int, int>> rivals( const std::vector<Literal> &lits ) const
+    {
+        std::set<std::pair<int, int>> out;
+        for ( size_t k = 0; k + 1 < m_tok.size(); ++k )
+        {
+            const std::string &fn = m_tok[k].s;
+            if ( ( fn != "smoothstep" && fn != "clamp" ) || m_tok[k + 1].s != "(" )
+                continue;
+            std::vector<size_t> ends; // of the three arguments
+            const size_t        close = m_matchOf[k + 1];
+            for ( size_t q = k + 2; q < close; ++q )
+                if ( m_tok[q].s == "," && m_tok[q].depth == m_tok[k + 1].depth + 1 )
+                    ends.push_back( q );
+            if ( ends.size() != 2 )
+                continue;
+            const size_t a0 = fn == "clamp" ? ends[0] + 1 : k + 2, a1 = fn == "clamp" ? ends[1] : ends[0], b0 = a1 + 1,
+                         b1 = fn == "clamp" ? close : ends[1];
+            for ( const Literal &x : lits )
+                for ( const Literal &y : lits )
+                    if ( x.tok >= a0 && x.tok < a1 && y.tok >= b0 && y.tok < b1 && x.slot != y.slot )
+                        out.insert( { std::min( x.slot, y.slot ), std::max( x.slot, y.slot ) } );
+        }
+        return { out.begin(), out.end() };
     }
 
     /**  Every number that can be measured (PlaceProbe.h): the candidates of whatever class, one slot a number, but for
@@ -362,7 +621,7 @@ public:
         std::vector<Literal> out;
         for ( size_t i : candidates() )
         {
-            const auto at = std::find( values.begin(), values.end(), atof( m_tok[i].s.c_str() ) );
+            const auto at = std::find( values.begin(), values.end(), number( m_tok[i].s.c_str() ) );
             if ( at == values.end() )
                 continue;
             Literal l;
@@ -392,33 +651,90 @@ public:
 
     /**  The source with the given literals turned into slots of `uniform float kmodC_[n]`.
      *
-     * @param lits  The literals (from pickLiterals()), in source order. (in)
+     * With @p watched the measuring run (PlaceProbe.h) gets its handles as well:
+     *  - `kmodCut`: atan( y, x ) jumps by a whole turn left of the centre; at 1 it does so on the right.  A picture
+     * that says something only about whole turns looks the same then; where one differs it has a seam.
+     *  - `kmodShow`, `kmodNth`: the shader writes what goes into its n-th call of that site (sites(), counted from 1)
+     *    instead of a colour, so that the clock can be driven to where the call jumps.
+     *
+     * @param lits     The literals (from pickLiterals()), in source order. (in)
+     * @param watched  For the measuring run. (in)
      *
      * @return
      *   The rewritten source: the uniform declared after the version line, each literal c of slot i as
-     *   (c*(1.0+kmodC_[i])).  The source unchanged when @p lits is empty.
+     *   (c*(1.0+kmodC_[i])).  The source unchanged when there is nothing to rewrite.
      **/
-    std::string rewrite( const std::vector<Literal> &lits ) const
+    std::string rewrite( const std::vector<Literal> &lits, bool watched = false ) const
     {
-        if ( lits.empty() )
+        std::map<size_t, std::string> instead, before; // by token: what stands there then, and what comes before it
+        for ( const Literal &l : lits )
+            instead[l.tok] = "(" + m_tok[l.tok].s + "*(1.0+kmodC_[" + std::to_string( l.slot ) + "]))";
+        std::string head, tail;
+        if ( !lits.empty() )
+            head = "uniform float kmodC_[" + std::to_string( slotsOf( lits ) )
+                   + "]; // the moving constants (ShaderModScan.h)\n";
+        std::string colour; // the output's name
+        for ( size_t k = 0; watched && k + 2 < m_tok.size(); ++k )
+            if ( m_tok[k].func < 0 && m_tok[k].s == "out" && m_tok[k + 1].s == "vec4" && colour.empty() )
+                colour = m_tok[k + 2].s;
+        if ( !colour.empty() )
+        {
+            // the text of some tokens with the moving numbers in it
+            const auto text = [&]( size_t a, size_t b )
+            {
+                std::string o;
+                for ( size_t i = a; i < b; ++i )
+                {
+                    if ( i > a )
+                        o.append( m_src, m_tok[i - 1].pos + m_tok[i - 1].s.size(),
+                                  m_tok[i].pos - m_tok[i - 1].pos - m_tok[i - 1].s.size() );
+                    const auto w = instead.find( i );
+                    o += w == instead.end() ? m_tok[i].s : w->second;
+                }
+                return o;
+            };
+            for ( size_t i = 0; i + 1 < m_tok.size(); ++i )
+                if ( m_tok[i].kind == Tok::IDENT && m_tok[i + 1].s == "(" )
+                {
+                    if ( m_tok[i].s == "atan" )
+                        instead[i] = "kmodAtan";
+                    else if ( m_tok[i].s == "main" && m_tok[i].func < 0 )
+                        instead[i] = "kmodMain";
+                }
+            const std::vector<SiteS> wraps = sites();
+            for ( size_t k = 0; k < wraps.size(); ++k )
+            {
+                const SiteS &w = wraps[k];
+                before[w.a] = "kmodSite( " + before[w.a];
+                before[w.b] += ", " + ( w.p0 ? text( w.p0, w.p1 ) : std::string( w.half ? "-1.0" : "1.0" ) ) + ", "
+                               + std::to_string( k + 1 ) + " )";
+            }
+            head += Handles;
+            tail = "\nvoid main() { kmodMain(); if ( kmodShow > 0 ) " + colour + " = kmodSeen; }\n";
+        }
+        if ( head.empty() )
             return m_src;
         std::string out;
         size_t      at = 0;
-        for ( size_t k = 0; k < lits.size(); ++k )
+        for ( size_t i = 0; i < m_tok.size(); ++i )
         {
-            const Tok &t = m_tok[lits[k].tok];
+            const auto b = before.find( i ), w = instead.find( i );
+            if ( b == before.end() && w == instead.end() )
+                continue;
+            const Tok &t = m_tok[i];
             out.append( m_src, at, t.pos - at );
-            out += "(" + t.s + "*(1.0+kmodC_[" + std::to_string( lits[k].slot ) + "]))";
+            if ( b != before.end() )
+                out += b->second;
+            out += w == instead.end() ? t.s : w->second;
             at = t.pos + t.s.size();
         }
         out.append( m_src, at, std::string::npos );
-        const std::string decl = "uniform float kmodC_[" + std::to_string( slotsOf( lits ) )
-                                 + "]; // the moving constants (ShaderModScan.h)\n";
-        const size_t      v = out.find( "#version" );
-        const size_t      eol = v == std::string::npos ? std::string::npos : out.find( '\n', v );
+        out += tail;
+        const size_t v = out.find( "#version" );
+        const size_t eol = v == std::string::npos ? std::string::npos : out.find( '\n', v );
         if ( eol == std::string::npos )
-            return decl + out;
-        return out.insert( eol + 1, decl );
+            return head + out;
+        return out.insert( eol + 1, head );
     }
 
     /**  The tokens (tests).
@@ -438,6 +754,7 @@ private:
         bool bounded = false; ///< A clock's taint: it does not pass through a bounded call (sin, fract, clamp ...).
         bool stepped = false; ///< The coordinate's taint that stops at a step (floor, int ...): a cell's number.
         bool angle = false;   ///< Seeded by every atan() call: an angle, up to the periodic call that takes it.
+        bool round = false;   ///< Seeded by every fract() and mod() of a clock: how far a round has come.
     };
     /** An assignment (or initialisation) inside a statement. */
     struct Assign
@@ -474,6 +791,7 @@ private:
     std::map<std::string, int>                          m_varId;       ///< "f::name" / "::name" -> variable id.
     std::map<int, std::set<std::string>>                m_locals; ///< Per function: its parameters and declared locals.
     std::vector<char> m_boundedOpen; ///< Per token: a '(' opening a call whose result is bounded.
+    std::vector<char> m_closingOpen; ///< Per token: a '(' opening a call that closes a round (sin, fract ...).
     std::vector<char> m_stepOpen;    ///< Per token: a '(' opening a step (floor, int, ivec2 ...).
     std::vector<size_t>                                 m_matchOf;     ///< Per '(' or '[': the index of its partner.
     std::vector<std::vector<std::pair<size_t, size_t>>> m_callArgs;    ///< Per call name token: its argument ranges.
@@ -488,7 +806,12 @@ private:
     Taint m_spaceS;
     /** What an angle from atan() reaches before a periodic or bounded call takes it: a factor of it must stay a whole
      * number, or the angle's jump of 2 pi where atan() wraps becomes a seam (04.12.2026). */
+    Taint m_coord; ///< What the coordinate reaches without a bounded call: the place itself, not a pattern of it.
     Taint m_angle;
+    /** What a position reaches that starts anew at its end (audioPhrasePos, fract() of a clock) before a call that
+     * closes it takes it: what a factor of it turns or shifts must come out whole there, or the picture springs at
+     * every end (HemiolaRotors' 3.0 turns a phrase, 25.12.2026). */
+    Taint m_round;
 
     /**  True for a type keyword or a struct of this source.
      *
@@ -808,10 +1131,18 @@ private:
                 }
             }
         }
+        // the calls that close a round, if anything does: they come out at its end as they were at its beginning, or
+        // the scene jumps there by itself, whatever is multiplied with them.  (A smoothstep() of it does not: 1 and 0.)
+        static const std::set<std::string> Closing = { "sin", "cos", "tan", "fract", "mod",
+                                                       "exp", "exp2", "texture", "textureLod", "texelFetch" };
         m_boundedOpen.assign( m_tok.size(), 0 );
+        m_closingOpen.assign( m_tok.size(), 0 );
         for ( size_t k = 1; k < m_tok.size(); ++k )
-            if ( m_tok[k].s == "(" && m_tok[k - 1].kind == Tok::IDENT && Bounded.count( m_tok[k - 1].s ) )
-                m_boundedOpen[k] = 1;
+            if ( m_tok[k].s == "(" && m_tok[k - 1].kind == Tok::IDENT )
+            {
+                m_boundedOpen[k] = Bounded.count( m_tok[k - 1].s ) ? 1 : 0;
+                m_closingOpen[k] = Closing.count( m_tok[k - 1].s ) ? 1 : 0;
+            }
         static const std::set<std::string> Steps = { "floor", "ceil", "round", "roundEven", "trunc", "int",
                                                      "uint", "ivec2", "ivec3", "ivec4", "uvec2", "uvec3",
                                                      "uvec4" };
@@ -1003,6 +1334,10 @@ private:
             return true;
         if ( t.angle && k.kind == Tok::IDENT && k.s == "atan" && i + 1 < m_tok.size() && m_tok[i + 1].s == "(" )
             return true;
+        if ( t.round && k.kind == Tok::IDENT && ( k.s == "fract" || k.s == "mod" ) && i + 1 < m_tok.size()
+             && m_tok[i + 1].s == "(" && k.func >= 0 && !helperFunc( m_func[static_cast<size_t>( k.func )].name )
+             && rangeTainted( m_time, i + 2, m_matchOf[i + 1] ) )
+            return true;
         return k.var >= 0 && static_cast<size_t>( k.var ) < t.var.size() && t.var[static_cast<size_t>( k.var )];
     }
     /**  True if a call of this source's function carries the taint at this site: its result is reached without
@@ -1058,7 +1393,10 @@ private:
             }
             if ( k.s == "(" )
             {
-                const char bnd = t.bounded ? m_boundedOpen[i] : ( t.stepped ? m_stepOpen[i] : 0 );
+                const char bnd = t.round     ? m_closingOpen[i]
+                                 : t.bounded ? m_boundedOpen[i]
+                                 : t.stepped ? m_stepOpen[i]
+                                             : 0;
                 open.push_back( bnd );
                 inside += bnd;
             }
@@ -1272,16 +1610,28 @@ private:
     Taint taintFromNames( const std::vector<std::string> &names, bool bounded = false, bool local = false,
                           bool stepped = false ) const
     {
-        Taint t = blank();
+        Taint t = seeded( names );
         t.bounded = bounded;
         t.stepped = stepped;
+        spreadAll( t, local );
+        return t;
+    }
+    /**  The same before it spreads.
+     *
+     * @param names  The names. (in)
+     *
+     * @return
+     *   The taint of these names alone.
+     **/
+    Taint seeded( const std::vector<std::string> &names ) const
+    {
+        Taint t = blank();
         for ( const std::string &n : names )
         {
             auto it = m_varId.find( "::" + n );
             if ( it != m_varId.end() )
                 t.var[static_cast<size_t>( it->second )] = 1;
         }
-        spreadAll( t, local );
         return t;
     }
     /**  A taint seeded from one literal token.
@@ -1537,7 +1887,7 @@ private:
             if ( m_stmtConst[static_cast<size_t>( t.stmt )]
                  || helperFunc( m_func[static_cast<size_t>( t.func )].name ) )
                 continue;
-            if ( interestingValue( atof( t.s.c_str() ), t.s ) )
+            if ( interestingValue( number( t.s.c_str() ), t.s ) )
                 out.push_back( i );
         }
         return out;
@@ -1553,7 +1903,7 @@ private:
     {
         Literal l;
         l.tok = i;
-        l.value = atof( m_tok[i].s.c_str() );
+        l.value = number( m_tok[i].s.c_str() );
         l.where = m_func[static_cast<size_t>( m_tok[i].func )].name;
         const Taint lt = taintFromLiteral( i );
         l.cls = classify( lt, i );
@@ -1667,7 +2017,16 @@ private:
      * @return
      *   True for a speed.
      **/
-    bool clocked( size_t lit ) const
+    bool clocked( size_t lit ) const { return multiplied( lit, m_time ); }
+    /**  True if a value of one taint is multiplied with something the literal reaches.
+     *
+     * @param lit    The literal. (in)
+     * @param other  The taint. (in)
+     *
+     * @return
+     *   True for a factor of it.
+     **/
+    bool multiplied( size_t lit, const Taint &other ) const
     {
         const Taint t = taintFromLiteral( lit );
         for ( size_t i = 0; i < m_tok.size(); ++i )
@@ -1675,7 +2034,7 @@ private:
             if ( m_tok[i].stmt < 0 )
                 continue;
             const bool is_call = m_tok[i].call >= 0 && i + 1 < m_tok.size() && m_tok[i + 1].s == "(";
-            if ( ( is_call ? callTainted( t, i ) : tokenTainted( t, i ) ) && inProductWith( i, m_time, t ) )
+            if ( ( is_call ? callTainted( t, i ) : tokenTainted( t, i ) ) && inProductWith( i, other, t ) )
                 return true;
         }
         return false;
@@ -1726,6 +2085,13 @@ private:
             {
                 if ( why )
                     *why = "disc (a factor of an angle): " + text( i );
+                return ClassE::DISC;
+            }
+            // a factor of a position that starts anew at its end
+            if ( inProductWith( i, m_round, t ) )
+            {
+                if ( why )
+                    *why = "disc (a factor of a round): " + text( i );
                 return ClassE::DISC;
             }
             if ( !time && inProductWith( i, m_time, t ) )
@@ -1792,7 +2158,8 @@ private:
             return false;
         auto huge = [&]( size_t q )
         {
-            return q < m_tok.size() && m_tok[q].kind == Tok::NUMBER && std::fabs( atof( m_tok[q].s.c_str() ) ) >= 100.0;
+            return q < m_tok.size() && m_tok[q].kind == Tok::NUMBER
+                   && std::fabs( number( m_tok[q].s.c_str() ) ) >= 100.0;
         };
         const size_t close = match( fn + 1 );
         if ( close != std::string::npos && close + 2 < m_tok.size() && m_tok[close + 1].s == "*" && huge( close + 2 ) )

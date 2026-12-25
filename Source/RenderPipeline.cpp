@@ -744,9 +744,8 @@ void RenderPipeline::start( int width, int height )
     {
         return i < m_effectTextures.size()
                && ( m_effectTextures[i]->isCompiled()
-                    || shaderPrebuildReady( m_effectTextures[i]->fragmentFile()
-                                                ? m_effectTextures[i]->fragmentFile()
-                                                : m_effectTextures[i]->fragmentName() ) );
+                    || ( m_effectTextures[i]->prepared() && m_effectTextures[i]->hasFile()
+                         && shaderPrebuildReady( m_effectTextures[i]->fragmentFile() ) ) );
     } );
     if ( !scriptedRun() )
     {
@@ -2386,16 +2385,16 @@ void RenderPipeline::beginFrame( const AudioFeatures &audio )
         { return roomAhead || i == nextTex || !programBudgeted( m_effectTextures[i] ); };
         auto background = [&]( EffectShader *s ) -> bool
         {
-            return s->plainFragment() && s->fragmentFile() && !strstr( s->fragmentFile(), "Scene3D" )
+            return s->plainFragment() && s->hasFile() && !strstr( s->fragmentName(), "Scene3D" )
                    && shaderPrebuildAvailable();
         };
         if ( !warmed && shaderPrebuildPoll() < 4 )
         {
             auto want = [&]( EffectShader *s ) -> bool
             {
-                if ( !s || s->isCompiled() || !s->plainFragment() || !s->fragmentFile() )
+                if ( !s || s->isCompiled() || !s->plainFragment() || !s->hasFile() )
                     return false;
-                if ( strstr( s->fragmentFile(), "Scene3D" ) )
+                if ( strstr( s->fragmentName(), "Scene3D" ) )
                     return false;
                 return shaderPrebuildStart( s->fragmentFile() );
             };
@@ -2427,7 +2426,10 @@ void RenderPipeline::beginFrame( const AudioFeatures &audio )
             for ( size_t i = 0; i < m_effectTextures.size(); ++i )
             {
                 EffectShader *s = m_effectTextures[i];
-                if ( !s->isCompiled() && background( s ) && ahead( i ) && shaderPrebuildReady( s->fragmentFile() ) )
+                // (prepared() first: asking a scene for its file reads it through, and this asks all of them -- the
+                // first frame after an update stood for half a minute, 25.12.2026)
+                if ( !s->isCompiled() && background( s ) && ahead( i ) && s->prepared()
+                     && shaderPrebuildReady( s->fragmentFile() ) )
                 {
                     s->ensureCompiled(); // cache hit: instant
                     M_WarmLabel = QStringLiteral( "glsl " ) + QString::fromLocal8Bit( s->fragmentName() );
@@ -2452,7 +2454,7 @@ void RenderPipeline::beginFrame( const AudioFeatures &audio )
                 if ( !s->isCompiled() )
                 {
                     // a background build in flight: wait for it instead of blocking
-                    if ( s->plainFragment() && s->fragmentFile() && shaderPrebuildStart( s->fragmentFile() )
+                    if ( s->plainFragment() && s->hasFile() && shaderPrebuildStart( s->fragmentFile() )
                          && !shaderPrebuildReady( s->fragmentFile() ) )
                         continue;
                     s->ensureCompiled();
@@ -2496,7 +2498,7 @@ int RenderPipeline::programBudget()
 
 bool RenderPipeline::programBudgeted( EffectShader *s )
 {
-    return s->plainFragment() && s->fragmentFile() && !strstr( s->fragmentFile(), "Scene3D" ) && !s->isWalkingLab();
+    return s->plainFragment() && s->hasFile() && !strstr( s->fragmentName(), "Scene3D" ) && !s->isWalkingLab();
 }
 
 void RenderPipeline::trimProgramResidency()
@@ -2885,7 +2887,8 @@ AudioFeatures RenderPipeline::conditionAudio( const AudioFeatures &audio, float 
         m_audioConditioner.reset();
         out = m_audioConditioner.update( in, timeSinceLastFrameSec, ac_ctx );
     }
-    m_voices.step( out, timeSinceLastFrameSec ); // the music as voices, for the scenes it plays (MusicPatch.h)
+    // the music as voices, for the scenes it plays (MusicPatch.h)
+    m_voices.step( out, timeSinceLastFrameSec, M_Reactivity );
     // KALEIDO_VOICE_LOG=<file>: the voices frame by frame, for measurements
     static FILE *const VoiceLog =
         qEnvironmentVariableIsSet( "KALEIDO_VOICE_LOG" ) ? fopen( getenv( "KALEIDO_VOICE_LOG" ), "w" ) : nullptr;

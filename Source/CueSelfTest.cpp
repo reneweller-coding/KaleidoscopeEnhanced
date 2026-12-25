@@ -2730,29 +2730,30 @@ void musicPatchChecks()
         { warp( u, v, -k ); }, 1.f - gain * k );
         return mp::measure( a.data(), b.data(), W, H, k );
     };
-    // The measuring run's judgement of a sweep (PlaceProbe.h): what moves on is smooth, however sharp its edges are; a
-    // tile that turns its colour at one step is a jump there; a picture that is another one at every step is found by
-    // the steps of a sixteenth.
+    // The measuring run's judgement of a sweep (PlaceProbe.h): what moves on is smooth, however sharp its edges and
+    // however fast it is; a tile that turns its colour at one step jumps there, at whatever part of the step, and ends
+    // the way; a picture that is another one at every step is found by the steps of a sixteenth.  And a wave round the
+    // centre looks the same wherever its angle jumps by a whole turn, until its number is no longer whole.
     {
         constexpr int PW = 160, PH = 96, Steps = 24;
-        const auto    sweep = []( const std::function<float( float, float, float )> &light )
+        const auto    sweep = []( const std::function<float( float, float, float )> &light, bool all = false )
         {
-            std::vector<unsigned char> px;
-            px.reserve( static_cast<size_t>( PW * PH * 4 ) * ( Steps + 1 + placeprobe::Fine ) );
-            for ( int i = 0; i < Steps + 1 + placeprobe::Fine; ++i )
+            return placeprobe::sweep(
+                [&]( const std::vector<float> &at, const std::function<void( const unsigned char * )> &look )
             {
-                const float at = i <= Steps
-                                     ? static_cast<float>( i )
-                                     : static_cast<float>( placeprobe::fineAt( i - Steps - 1, Steps ) ) + 0.0625f;
-                for ( int y = 0; y < PH; ++y )
-                    for ( int x = 0; x < PW; ++x )
-                    {
-                        const float l = light( static_cast<float>( x ), static_cast<float>( y ), at );
-                        const auto  b = static_cast<unsigned char>( 255.f * std::clamp( l, 0.f, 1.f ) );
-                        px.insert( px.end(), { b, b, b, 255 } );
-                    }
-            }
-            return placeprobe::judge( px.data(), Steps, PW, PH );
+                std::vector<unsigned char> px;
+                px.reserve( static_cast<size_t>( PW * PH * 4 ) * at.size() );
+                for ( float k : at )
+                    for ( int y = 0; y < PH; ++y )
+                        for ( int x = 0; x < PW; ++x )
+                        {
+                            const float l = light( static_cast<float>( x ), static_cast<float>( y ), k );
+                            const auto  b = static_cast<unsigned char>( 255.f * std::clamp( l, 0.f, 1.f ) );
+                            px.insert( px.end(), { b, b, b, 255 } );
+                        }
+                look( px.data() );
+            },
+                0.5f * Steps, Steps, PW, PH, all ); // a step is 1
         };
         const auto tile = []( float x, float y )
         { return static_cast<int>( std::floor( x / 13.f ) ) * 7 + static_cast<int>( std::floor( y / 13.f ) ); };
@@ -2760,24 +2761,184 @@ void musicPatchChecks()
         { return 0.5f + 0.4f * std::sin( 0.3f * ( x + 0.8f * at ) ) * std::sin( 0.23f * y + 0.05f * at ); } );
         const placeprobe::SweepS sharp = sweep( [&]( float x, float y, float at )
         { return ( tile( x + 0.7f * at, y + 0.3f * at ) & 1 ) ? 0.9f : 0.1f; } );
+        const placeprobe::SweepS fast = sweep( []( float x, float, float at )
+        {
+            const float u = ( x + 17.f * at ) / 90.f; // farther in a step than a step's neighbourhood reaches
+            return u - std::floor( u ) < 0.5f ? 0.9f : 0.1f;
+        } );
         const placeprobe::SweepS pops = sweep( [&]( float x, float y, float at )
-        { return tile( x, y ) == 23 && at > 10.5f ? 0.8f : 0.3f + 0.01f * at; } );
+        { return tile( x, y ) == 23 && at > 3.6f ? 0.8f : 0.3f + 0.005f * at; } );
         const placeprobe::SweepS chaos = sweep( [&]( float x, float y, float at )
         {
             const float n = std::sin( static_cast<float>( tile( x, y ) ) * 12.9898f * ( 1.f + 0.05f * at ) )
                             * 43758.547f;
             return n - std::floor( n );
         } );
-        char                     j[240];
-        snprintf( j, sizeof j,
-                  "waves %d and %d, sharp tiles %d and %d, one tile that turns %d at step %d, chaos %d (stays %.2f)",
-                  soft.worst(), soft.fine, sharp.worst(), sharp.fine, pops.worst(),
-                  static_cast<int>( std::max_element( pops.jumps.begin(), pops.jumps.end() ) - pops.jumps.begin() ),
-                  chaos.fine, chaos.stay );
-        check( soft.worst() == 0 && soft.fine == 0 && soft.stay < 0.12f && sharp.worst() == 0 && sharp.fine == 0
-                   && pops.worst() > 80 && pops.jumps[10] == pops.worst() && pops.fine == 0 && chaos.fine > 1000
-                   && chaos.stay > 0.5f,
+        const auto               round = []( float whole, float cut )
+        {
+            std::vector<unsigned char> px;
+            px.reserve( static_cast<size_t>( PW * PH * 4 ) );
+            for ( int y = 0; y < PH; ++y )
+                for ( int x = 0; x < PW; ++x )
+                {
+                    const float angle = std::atan2( static_cast<float>( y ) - 0.5f * PH + 0.5f,
+                                                    static_cast<float>( x ) - 0.5f * PW + 0.5f );
+                    const float turned = angle < 3.1415927f * ( cut - 1.f ) ? angle + 6.2831853f : angle;
+                    const auto  b = static_cast<unsigned char>( 127.5f + 120.f * std::sin( whole * turned ) );
+                    px.insert( px.end(), { b, b, b, 255 } );
+                }
+            return px;
+        };
+        const auto differs = [&]( float whole )
+        {
+            const std::vector<unsigned char> left = round( whole, 0.f ), right = round( whole, 1.f );
+            return placeprobe::differs( left.data(), right.data(), PW, PH );
+        };
+        const int whole = differs( 12.f ), seam = differs( 12.4f );
+        char      j[300];
+        snprintf(
+            j, sizeof j,
+            "free %.0f waves, %.0f sharp tiles, %.0f fast bars (%d looked at), %.2f one tile that turns (%d texels), "
+            "chaos %d (stays %.2f), seam %d against %d",
+            soft.free, sharp.free, fast.free, fast.looked, pops.free, pops.hard, chaos.fine, chaos.stay, seam, whole );
+        check( soft.free == 12.f && soft.fine == 0 && soft.stay < 0.12f && sharp.free == 12.f && sharp.fine == 0
+                   && fast.free == 12.f && fast.looked > 0 && std::fabs( pops.free - 3.55f ) < 0.1f && pops.hard > 80
+                   && pops.fine == 0 && chaos.fine > 1000 && chaos.stay > 0.5f && seam > 500 && whole == 0,
                "a sweep tells what moves on from what jumps", j );
+        // Stars of three texels: one after the other goes on, or all of them wander.
+        const auto star = [&]( float x, float y, float at, bool wander )
+        {
+            float l = 0.2f;
+            for ( int k = 0; k < 24; ++k )
+            {
+                const float sx = 14.f + 19.f * static_cast<float>( k % 8 ) + ( wander ? 0.9f * at : 0.f ),
+                            sy = 18.f + 27.f * static_cast<float>( k / 8 ),
+                            r = std::max( std::fabs( x - sx ), std::fabs( y - sy ) );
+                if ( r < 1.5f && ( wander || at > static_cast<float>( k ) - 11.5f ) )
+                    l = 0.9f;
+            }
+            return l;
+        };
+        const placeprobe::SweepS blink = sweep( [&]( float x, float y, float at )
+        { return star( x, y, at, false ); } );
+        const placeprobe::SweepS wander = sweep( [&]( float x, float y, float at )
+        { return star( x, y, at, true ); } );
+        // A net of thin lines that wanders, one that springs once by six texels, and tiles that wander and spring.
+        const auto net = []( float x, float y )
+        { return std::fmod( x + 400.f, 23.f ) < 1.f || std::fmod( y + 400.f, 19.f ) < 1.f ? 0.8f : 0.1f; };
+        const placeprobe::SweepS wanders = sweep( [&]( float x, float y, float at )
+        { return net( x + 0.6f * at, y + 0.4f * at ); } );
+        const placeprobe::SweepS springs = sweep( [&]( float x, float y, float at )
+        { return net( x + ( at > 5.3f ? 6.f : 0.f ), y ); } );
+        const placeprobe::SweepS both = sweep( [&]( float x, float y, float at )
+        { return ( tile( x + 0.7f * at + ( at > 5.3f ? 6.f : 0.f ), y + 0.3f * at ) & 1 ) ? 0.9f : 0.1f; } );
+        snprintf( j, sizeof j, "free %.0f a net that wanders, %.2f one that springs, %.2f tiles that do both",
+                  wanders.free, springs.free, both.free );
+        check( wanders.free == 12.f && std::fabs( springs.free - 5.25f ) < 0.1f && std::fabs( both.free - 5.25f ) < 0.1f
+                   && std::fabs( springs.ends - 5.3f ) < 0.1f,
+               "thin lines that spring are found, and a jump in the middle of a motion", j );
+        // A knob that switches twice.
+        const placeprobe::SweepS twice = sweep( [&]( float x, float y, float at )
+        { return at > 3.6f && x < 60.f ? 0.8f : at < -7.4f && y < 40.f ? 0.7f
+                                                                       : 0.3f + 0.005f * at; }, true );
+        snprintf( j, sizeof j, "%d dots go on (24), %d of those that wander; %d jumps of a knob, at %.2f and %.2f",
+                  blink.pops, wander.pops, static_cast<int>( twice.cuts.size() ),
+                  twice.cuts.empty() ? 0.f : *std::min_element( twice.cuts.begin(), twice.cuts.end() ),
+                  twice.cuts.empty() ? 0.f : *std::max_element( twice.cuts.begin(), twice.cuts.end() ) );
+        check( blink.pops > 18 && blink.pops < 30 && wander.pops < 3 && twice.cuts.size() == 2
+                   && std::fabs( std::max( twice.cuts[0], twice.cuts[1] ) - 3.6f ) < 0.08f
+                   && std::fabs( std::min( twice.cuts[0], twice.cuts[1] ) + 7.4f ) < 0.08f,
+               "dots that blink are told from dots that move, and every jump of a knob is found", j );
+    }
+    // What the scan says for the measuring run: the clock's round, the two ends of a ramp, what scales the photo.
+    {
+        const std::string                   src = "#version 330 core\n"
+                                                  "out vec4 FragColor;\n"
+                                                  "uniform vec2 resolution;\n"
+                                                  "uniform float sceneTime;\n"
+                                                  "uniform sampler2D tex0;\n"
+                                                  "vec3 img( vec2 uv ) { return texture( tex0, uv ).rgb; }\n"
+                                                  "void main()\n"
+                                                  "{\n"
+                                                  "    vec2 p = ( gl_FragCoord.xy - 0.5 * resolution ) / resolution.y;\n"
+                                                  "    vec3 c = img( p * 0.83 + 0.5 );\n"
+                                                  "    float a = atan( p.y, p.x );\n"
+                                                  "    float s = fract( 0.21 * sceneTime + length( p ) * 1.37 );\n"
+                                                  "    c *= smoothstep( 0.31, 0.62, s ) * ( 0.7 + 0.23 * sin( 3.0 * a ) );\n"
+                                                  "    FragColor = vec4( c, 1.0 );\n"
+                                                  "}\n";
+        const modscan::Scan                 scan( src );
+        const std::vector<modscan::Literal> lits = scan.allNumbers( 72 );
+        const auto                          slot = [&]( double v )
+        {
+            for ( const modscan::Literal &l : lits )
+                if ( std::fabs( l.value - v ) < 1e-6 )
+                    return l.slot;
+            return -1;
+        };
+        const auto view = [&]( double v )
+        {
+            for ( const modscan::Literal &l : lits )
+                if ( std::fabs( l.value - v ) < 1e-6 && scan.movesView( l.tok ) )
+                    return true;
+            return false;
+        };
+        const auto        rivals = scan.rivals( lits );
+        const auto        sites = scan.sites();
+        const std::string text = scan.rewrite( lits, true );
+        const auto        has = [&]( const char *what )
+        { return text.find( what ) != std::string::npos; };
+        check( view( 0.83 ) && !view( 1.37 ) && !view( 0.23 ), "a number that scales the photo is known as one" );
+        check( rivals.size() == 1 && slot( 0.31 ) >= 0
+                   && rivals[0] == std::minmax( slot( 0.31 ), slot( 0.62 ) ),
+               "the two ends of a ramp are known as rivals" );
+        check( sites.size() == 1 && has( "kmodAtan( p.y, p.x )" ) && has( "fract( kmodSite( " ) && has( ", 1.0, 1 ))" )
+                   && has( "void kmodMain()" ) && has( "FragColor = kmodSeen" )
+                   && scan.rewrite( {} ) == src,
+               "the measuring run's handles stand in the source", sites.empty() ? "" : sites[0].text );
+    }
+    // What is a factor of a position that starts anew at its end has to come out whole there.
+    {
+        const modscan::Scan scan( "#version 330 core\n"
+                                  "out vec4 FragColor;\n"
+                                  "uniform vec2 resolution;\n"
+                                  "uniform float sceneTime;\n"
+                                  "uniform float audioPhrasePos;\n"
+                                  "void main()\n"
+                                  "{\n"
+                                  "    vec2 p = ( gl_FragCoord.xy - 0.5 * resolution ) / resolution.y;\n"
+                                  "    float turn = 6.2831853 * 3.1 * audioPhrasePos;\n"
+                                  "    float front = fract( 0.21 * sceneTime ) * 1.43 - 0.7;\n"
+                                  "    float soft = 0.4 + 0.3 * sin( 6.2831853 * audioPhrasePos );\n"
+                                  "    float s = sin( p.x * 7.3 + turn ) + exp( -( p.y - front ) * ( p.y - front ) );\n"
+                                  "    FragColor = vec4( vec3( s * soft ), 1.0 );\n"
+                                  "}\n" );
+        const auto          offered = [&]( double v )
+        {
+            for ( const modscan::Literal &l : scan.pickLiterals( 12 ) )
+                if ( std::fabs( l.value - v ) < 1e-6 )
+                    return true;
+            return false;
+        };
+        check( offered( 7.3 ) && offered( 0.3 ) && !offered( 3.1 ) && !offered( 1.43 ),
+               "a factor of what starts anew at its end stays as it is" );
+        const char *end = nullptr;
+        bool        same_number = true;
+        for ( const char *s : { "0.42", "43758.5453", "-2.5E2", ".5", "3.", "1e-3", "6.2831853", "0.0001", "12" } )
+            same_number = same_number && modscan::number( s, &end ) == atof( s ) && *end == 0;
+        check( same_number && modscan::number( "0.38z", &end ) == 0.38 && *end == 'z',
+               "numbers are read alike in every language" );
+        placeprobe::KnownS::KnobS knob;
+        knob.cuts = { -0.5f, 0.6f };
+        float lo = 0.f, hi = 0.f, low = 0.f, high = 0.f;
+        knob.span( 0.1f, lo, hi );
+        knob.span( 0.59f, low, high );
+        float       wide = 0.9f, little = 0.1f;
+        const float middle = knob.rest( 0.5f, wide ), aside = knob.rest( 0.5f, little );
+        check( lo > -0.5f && lo < -0.4f && hi < 0.6f && hi > 0.5f && low == lo && high == 0.59f
+                   && std::fabs( middle - 0.05f ) < 1e-3f && std::fabs( middle + wide - hi ) < 1e-3f && little == 0.1f
+                   && std::fabs( aside + little - hi ) < 1e-3f,
+               "a knob knows the jumps to either side of it, and makes room between them" );
     }
     const mp::EffectS shift = effect( []( float &u, float &, float k )
     { u += 0.5f * k; }, 0.f );
@@ -2791,21 +2952,85 @@ void musicPatchChecks()
         v += dv;
     }, 0.f );
     const mp::EffectS none = effect( []( float &, float &, float ) {}, 0.f );
+    // A picture that is zoomed behind rings that stand still, and a small thing that moves in a picture that does.
+    const auto behind = [&]( float k, bool rings )
+    {
+        std::vector<float> a = paint( [&]( float &u, float &v )
+        {
+            const float zoom = rings || ( std::fabs( u - 0.4f ) < 0.12f && std::fabs( v ) < 0.12f ) ? 1.f + k : 1.f;
+            u *= zoom;
+            v *= zoom;
+        }, 1.f );
+        for ( int y = 0; y < H && rings; ++y )
+            for ( int x = 0; x < W; ++x )
+            {
+                const float u = ( static_cast<float>( x ) + 0.5f - 0.5f * W ) / H,
+                            v = ( static_cast<float>( y ) + 0.5f - 0.5f * H ) / H;
+                if ( std::fmod( std::sqrt( u * u + v * v ), 0.12f ) < 0.035f )
+                    for ( size_t c = 0; c < 3; ++c )
+                        a[static_cast<size_t>( 4 * ( y * W + x ) ) + c] = 0.95f;
+            }
+        return a;
+    };
+    const auto judged = [&]( bool rings )
+    {
+        const auto a = behind( 0.01f, rings ), b = behind( -0.01f, rings );
+        return mp::measure( a.data(), b.data(), W, H, 0.01f );
+    };
+    const mp::EffectS ringed = judged( true ), small_part = judged( false );
     char              d[200];
     snprintf( d, sizeof d, "shift %.2f (0.5) as a whole %.2f, zoom as a whole %.2f, waves %.2f as a whole %.2f",
               shift.whole, shift.glob, zoom.glob, waves.disp, waves.glob );
     check( std::fabs( shift.whole - 0.5f ) < 0.1f && shift.glob > 0.85f && zoom.glob > 0.85f && waves.glob < 0.35f
                && waves.disp > 0.1f && waves.disp < 0.9f,
            "a place that shifts or zooms the whole picture is told from one that moves things in it", d );
+    snprintf( d, sizeof d, "behind rings %.2f as a whole by %.2f, a small part %.2f, its way %.2f", ringed.glob,
+              ringed.whole, small_part.glob, small_part.disp );
+    check( ringed.glob > 0.6f && small_part.glob < 0.35f && small_part.disp > 0.15f && small_part.disp < 0.8f,
+           "a zoom of the picture is known behind things that stand still, a small thing's way by itself", d );
+    {
+        mp::EffectS was;
+        was.vis = 2.f;
+        was.whole = 0.1f;
+        const mp::EffectS dark = mp::followed( was, none ), more = mp::followed( was, shift );
+        check( std::fabs( dark.vis - 1.6f ) < 1e-4f && more.vis >= shift.vis && more.whole >= shift.whole,
+               "an empty picture does not open the way for a place" );
+    }
     snprintf( d, sizeof d, "light %.2f by %.2f, nothing %.3f", bright.light, bright.gain, none.vis );
     check( bright.light > 0.9f && std::fabs( bright.gain - 1.f ) < 0.15f && bright.disp < 0.1f && none.vis < 1e-4f
                && shift.light < 0.3f,
            "a place that only changes the light is known as one", d );
     {
+        const mp::EffectS back = effect( []( float &u, float &, float k )
+        { u -= 0.2f * k; }, 0.f );
+        const mp::EffectS up = effect( []( float &, float &v, float k )
+        { v += 0.5f * k; }, 0.f );
+        const float       same = mp::alike( shift, back ),
+                          other = std::max( mp::alike( shift, bright ), mp::alike( waves, up ) );
+        snprintf( d, sizeof d,
+                  "a shift and a slower one back %.2f, a shift and light, waves and another shift at most %.2f", same,
+                  other );
+        check( same > 0.9f && other < 0.35f && mp::alike( shift, none ) == 0.f,
+               "two places that do the same are told from two that do different things", d );
+    }
+    {
         const auto good = paint( []( float &, float & ) {}, 1.f ), dark = paint( []( float &, float & ) {}, 0.2f );
         check( mp::holds( good.data(), good.data(), W, H, shift )
                    && !mp::holds( good.data(), dark.data(), W, H, shift ),
                "a picture that goes dark at the end of a place's way does not hold" );
+    }
+    {
+        auto              up = paint( []( float &u, float & )
+        { u += 0.005f; }, 1.f ),
+                          down = paint( []( float &u, float & )
+        { u -= 0.005f; }, 1.f );
+        const mp::EffectS clean = mp::measure( up.data(), down.data(), W, H, 0.01f );
+        up[4000] = std::nanf( "" );
+        down[8001] = -std::nanf( "" );
+        const mp::EffectS e = mp::measure( up.data(), down.data(), W, H, 0.01f );
+        snprintf( d, sizeof d, "shows %.3f, without it %.3f", e.vis, clean.vis );
+        check( std::isfinite( e.vis ) && std::isfinite( e.glob ) && std::fabs( e.vis - clean.vis ) < 0.5f * clean.vis,
+               "a texel that is no number does not spoil what a place says", d );
     }
     check( mp::ownVoices( "uniform float audioKick;\nuniform float audioSnare;\nfloat x = audioKick + audioKickX;" )
                == 1u << mp::KICK,
@@ -2843,8 +3068,9 @@ void musicPatchChecks()
         f.sectionId = f.sectionCount % 2;
         f.sectionKnown = f.sectionCount > 1;
     };
-    // Places: one shifts the picture, four move things in it, one changes the light, one does nothing.
-    std::vector<mp::PlaceS> places( 7 );
+    // Places: one shifts the picture, four move things in it, one changes the light, one does nothing, one is kept
+    // from the music.
+    std::vector<mp::PlaceS> places( 8 );
     for ( size_t i = 0; i < places.size(); ++i )
     {
         places[i].index = static_cast<int>( i );
@@ -2853,14 +3079,16 @@ void musicPatchChecks()
         places[i].effect.glob = i == 0 ? 0.9f : 0.15f;
         places[i].effect.whole = i == 0 ? 0.3f : 0.02f;
         places[i].effect.gain = i == 5 ? 0.6f : 0.05f;
+        places[i].still = i == 7;
     }
     mp::Patch p, off;
     p.start( 4711u, 1.f );
     off.start( 4711u, 0.f );
     p.setPlaces( places, 0u );
     off.setPlaces( places, 0u );
-    float            at[7] = {}, jump = 0.f, beat_kick = 0.f, drone_kick = 0.f, still = 0.f, drone_routes = 0.f;
-    bool             camera = false, same = true, bounded = true, silent = true;
+    float            at[8] = {}, jump = 0.f, beat_kick = 0.f, drone_kick = 0.f, still = 0.f, drone_routes = 0.f;
+    bool             camera = false, same = true, bounded = true, silent = true, mixed = false;
+    int              left = -1; // drums that still have a place forty seconds after the last one
     std::vector<int> first[2];
     const auto       wiring = [&]()
     {
@@ -2884,7 +3112,7 @@ void musicPatchChecks()
             most = std::max( most, std::fabs( x ) );
             prev[k] = x;
         }
-        for ( int k = 0; k < 7; ++k )
+        for ( int k = 0; k < 8; ++k )
         {
             const float x = p.at( k, v );
             // (what a place's step does to the picture: a hit may change its contrast by a twelfth in a frame)
@@ -2894,7 +3122,7 @@ void musicPatchChecks()
             at[k] = x;
         }
         for ( const mp::RouteS &r : p.routes() )
-            camera = camera || r.place == 0 || r.place == 6;
+            camera = camera || r.place == 0 || r.place >= 6;
         const int sec = i / 60;
         if ( i % 60 == 0 && sec % 60 == 50 && sec < 1200 ) // ten seconds before each part ends
         {
@@ -2904,8 +3132,19 @@ void musicPatchChecks()
                 kept = w;
             same = same && kept == w;
         }
-        if ( i == 60 * 1190 )
-            beat_kick = v.alive( mp::KICK );
+        if ( i == 60 * 1190 || i == 60 * 1240 )
+        {
+            int kinds[3] = {};
+            for ( const mp::RouteS &r : p.routes() )
+                kinds[mp::voice( r.voice ).speed] += r.on ? 1 : 0;
+            if ( i == 60 * 1190 )
+            {
+                beat_kick = v.alive( mp::KICK );
+                mixed = kinds[mp::FAST] > 0 && kinds[mp::MEDIUM] > 0 && kinds[mp::SLOW] > 0;
+            }
+            else
+                left = kinds[mp::FAST];
+        }
         if ( i == 60 * 2090 )
         {
             drone_kick = v.alive( mp::KICK );
@@ -2920,16 +3159,21 @@ void musicPatchChecks()
               step[1], step[2], most );
     check( step[0] < 0.24f && step[1] < 0.06f && step[2] < 0.011f && most <= 1.001f,
            "no voice jumps, though notes, chords and parts do", d );
-    snprintf( d, sizeof d, "kick %.2f with a beat, %.2f in the drone; routes of drums and tune left there: %.0f",
-              beat_kick, drone_kick, drone_routes );
-    check( beat_kick > 0.8f && drone_kick < 0.05f && drone_routes == 0.f,
+    snprintf(
+        d, sizeof d,
+        "kick %.2f with a beat, %.2f in the drone; routes of drums left after forty seconds %d, of drums and tune in "
+        "the end %.0f",
+        beat_kick, drone_kick, left, drone_routes );
+    check( beat_kick > 0.8f && drone_kick < 0.05f && left == 0 && drone_routes == 0.f,
            "a voice that falls silent gives its place to one that lives", d );
+    check( mixed, "a beat, a tune and something slow each have a place" );
     snprintf( d, sizeof d,
               "largest change by one place in a frame %.3f of the contrast, after the music has ended %.4f", jump,
               still );
     check( jump < 0.09f && bounded && still < 0.01f,
            "the places move without a jump, within their bounds, and rest in silence", d );
-    check( !camera, "nothing plays the place that shifts the whole picture, nor the one that does nothing" );
+    check( !camera,
+           "nothing plays the place that shifts the whole picture, the one that does nothing, the one held back" );
     check( same && !first[0].empty() && first[0] != first[1],
            "every part has its own wiring, and brings it back when it returns",
            std::to_string( first[0].size() ) + " and " + std::to_string( first[1].size() ) + " routes, "
