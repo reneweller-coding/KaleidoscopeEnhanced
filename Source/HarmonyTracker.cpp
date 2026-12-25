@@ -40,10 +40,13 @@ void HarmonyTracker::process( AudioFrame &frame )
     // ---- Chroma vector ----
     // The chroma comes from its own 8192-point FFT every 4th block (computeChroma()); between, the last one
     // is held, so the smoothing below keeps its time constants per block.
-    if ( ++m_chromaBlock >= 4 )
+    frame.longNew = ++m_chromaBlock >= 4;
+    if ( frame.longNew )
     {
         m_chromaBlock = 0;
         computeChroma( frame );
+        frame.longRe = m_chromaRe.data();
+        frame.longIm = m_chromaIm.data();
     }
     for ( int i = 0; i < 12; ++i )
     {

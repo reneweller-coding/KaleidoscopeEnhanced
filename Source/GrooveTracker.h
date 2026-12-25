@@ -45,6 +45,7 @@ public:
     struct ClosedS
     {
         bool  now = false;           ///< It was closed with this block.
+        int   grid = 0;              ///< How many grids have been taken so far: another number, another beat.
         int   place = 0;             ///< Its number in the bar, 0 .. Places - 1.
         float ago = 0.f;             ///< Seconds since it was due.
         float level[Registers] = {}; ///< The strongest onset around it: 1 as loud as the register's loud hits.
@@ -67,6 +68,12 @@ public:
      *   The place; ClosedS::now says whether it was closed with the last block.
      **/
     const ClosedS &closed() const { return m_closed; }
+    /**  The bar begins elsewhere (PhraseFinder has found out): its places are numbered anew.
+     *
+     * @param frame  The block, after process(): published again. (in,out)
+     * @param beats  The number that the bar's first beat has had so far, 1..3. (in)
+     **/
+    void turn( AudioFrame &frame, int beats );
 
 private:
     static constexpr int   Rate = 100;   ///< Onset samples a second: the grid is computed in these.
@@ -108,6 +115,11 @@ private:
      **/
     static float alike( const float *u, const float *v, float least );
 
+    /**  Writes the groove's fields.
+     *
+     * @param frame  The block. (in,out)
+     **/
+    void publish( AudioFrame &frame ) const;
     /**  One hundredth of a second.
      *
      * @param rise  The onset functions of the three registers. (in)

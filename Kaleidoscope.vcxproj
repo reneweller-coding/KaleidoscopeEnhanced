@@ -321,6 +321,9 @@ if errorlevel 1 exit /b 1
     <ClCompile Include="Source\CueReceiver.cpp" />
     <ClCompile Include="Source\ScoreCues.cpp" />
     <ClCompile Include="Source\CueSelfTest.cpp" />
+    <ClCompile Include="Source\BassLine.cpp" />
+    <ClCompile Include="Source\SoundLayers.cpp" />
+    <ClCompile Include="Source\PhraseFinder.cpp" />
     <ClCompile Include="Source\GrooveTracker.cpp" />
     <ClCompile Include="Source\AnalysisSelfTest.cpp" />
     <ClCompile Include="Source\UpdateCheck.cpp" />
@@ -334,6 +337,9 @@ if errorlevel 1 exit /b 1
     <ClInclude Include="Source\QrCode.h" />
     <ClInclude Include="Source\ScheduleSim.h" />
     <ClInclude Include="Source\CueReceiver.h" />
+    <ClInclude Include="Source\BassLine.h" />
+    <ClInclude Include="Source\SoundLayers.h" />
+    <ClInclude Include="Source\PhraseFinder.h" />
     <ClInclude Include="Source\GrooveTracker.h" />
     <ClInclude Include="Source\AnalysisSelfTest.h" />
     <ClInclude Include="Source\ScoreCues.h" />

@@ -96,7 +96,10 @@ struct AudioFrame
     float hits[3] = {}; ///< Envelopes of the hits in the three band groups (kick, snare, hat), 0..1, decaying.
 
     // ---- HarmonyTracker ----
-    float chroma[12] = {}; ///< The twelve pitch classes (C .. B, sum 1) as measured last, unsmoothed.
+    float        chroma[12] = {};  ///< The twelve pitch classes (C .. B, sum 1) as measured last, unsmoothed.
+    const float *longRe = nullptr; ///< The long spectrum (8192 samples, Hann), real part: made every fourth block.
+    const float *longIm = nullptr; ///< Its imaginary part.
+    bool         longNew = false;  ///< It was made in this block.
 
     /** What the block publishes.  A field keeps its value until its stage writes it again, as everything here. */
     AudioFeatures out;

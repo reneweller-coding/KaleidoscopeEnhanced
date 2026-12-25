@@ -342,6 +342,7 @@ private:
         float                beatPhase = 0.f;      ///< The continuous beat phase, 0..1, no lead (Clock).
         float                phaseLead = 0.f;      ///< The same with the lead: beatPhase as published (Clock).
         bool                 downbeatTick = false; ///< A downbeat landed this frame (Clock).
+        float                accent = 0.f;         ///< The bar's first beat, as a pulse (Clock).
         float                calm = 0.f;           ///< 0 a beat .. 1 a drone (CalmMusic).
         float                calmSwell = 0.f;      ///< The loudness in the piece's own range, 0..1 (CalmMusic).
         float                chordNow = 0.f;       ///< The harmonic change against its own peak (CalmMusic).
@@ -433,9 +434,17 @@ private:
         float m_prevRawDownbeat = 0.f; ///< Previous frame's raw audio.downbeat, for downbeat rising-edge detection.
         bool  m_downbeatTick = false;  ///< True for THIS frame when a downbeat lands.
         // ---- 8-bar phrase (where the next drop can land) ----
-        double m_phraseBeats = 0.0;   ///< Beats integrated from the tempo since the last drop (the phrase anchor).  A
-                                      ///< double: a float ran 5 to 12 % wrong after 4.6 h without a drop.
-        int   m_phraseDrop = 0;       ///< audio.dropCount at the last phrase reset.
+        double m_phraseBeats = 0.0; ///< Beats integrated from the tempo since the last drop (the phrase anchor).  A
+                                    ///< double: a float ran 5 to 12 % wrong after 4.6 h without a drop.
+        int   m_phraseDrop = 0;     ///< audio.dropCount at the last phrase reset.
+        float m_barBeats = 0.f;     ///< Where the bar is, in beats: counted, or found.
+        // ---- what the phrase finder has found ----
+        bool  m_found = false;        ///< It is sure of the phrase's count.
+        bool  m_barFound = false;     ///< It is sure of the bar's first beat.
+        float m_foundBeats = 0.f;     ///< Where the bar is by it, 0..4 beats.
+        float m_sinceOne = 1e3f;      ///< Seconds since that bar began: a bar begins once.
+        float m_sinceCue = 1e3f;      ///< Seconds since a score named a bar line.
+        float m_foundConf[2] = {};    ///< phraseConf and barConf as the shaders get them, over a second.
         float m_phrasePos = 0.f;      ///< 0..1 inside the current 8-bar phrase.
         float m_barShow = 0.f;        ///< The bar phase the shaders see: glides toward the counted bar (glideClock()).
         float m_barPace = 1.f;        ///< The shown bar's pace against the tempo's (glideClock()).
@@ -470,6 +479,35 @@ private:
         float m_pulseShown[3] = {}; ///< m_pulseSlew with its corners rounded: chordPulse, strikePulse, timbrePulse.
         float m_chordNow = 0.f;     ///< The harmonic change now against its own peak, before the envelope.
         float m_calmSwell = 0.f;    ///< The calm swell -- the loudness in its own range -- at most 0.35 a second.
+    };
+
+    /** The layers of the sound, smoothed for the picture. */
+    struct Layers
+    {
+        /**  One frame: soundLayerLevel, soundLayerBright, soundLayerTonal.
+         *
+         * @param s  The frame's step. (in/out)
+         **/
+        void step( Step &s );
+
+        float m_level[AudioFeatures::SoundLayerPlaces] = {};  ///< The levels: at most three a second, over 0.15 s.
+        float m_bright[AudioFeatures::SoundLayerPlaces] = {}; ///< Where the layers lie, over a second.
+        float m_tonal[AudioFeatures::SoundLayerPlaces] = {};  ///< What they are made of, over a second.
+    };
+
+    /** The bass's note, on the keyboard and in the piece's own range. */
+    struct Bass
+    {
+        /**  One frame: bassPitch, bassConf, bassLean.
+         *
+         * @param s  The frame's step. (in/out)
+         **/
+        void step( Step &s );
+
+        OwnRange m_range;       ///< Where the bass usually is.
+        float    m_pitch = 0.f; ///< bassPitch over a quarter of a second.
+        float    m_conf = 0.f;  ///< bassConf over half a second.
+        float    m_lean = 0.f;  ///< bassLean over 0.6 s.
     };
 
     /** The groove: the ways to the hits that are due, the bar's clock, the pattern as a shape. */
@@ -774,6 +812,8 @@ private:
     MusicGate   m_musicGate;   ///< Is this music?
     Clock       m_clock;       ///< Beat, bar and phrase.
     Groove      m_groove;      ///< The pattern of the bar and its next hits.
+    Layers      m_layers;      ///< The layers of the sound.
+    Bass        m_bass;        ///< The bass's note.
     CalmMusic   m_calmMusic;   ///< The piece's own range and its slow pulses.
     Swell       m_swell;       ///< The slow loudness, the fade-out.
     MelodyRing  m_melody;      ///< The tune of the last seconds.

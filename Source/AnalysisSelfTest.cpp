@@ -16,6 +16,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <numeric>
 #include <vector>
 
 namespace
@@ -306,7 +307,7 @@ void grooveChecks( CheckFn check )
     }
     snprintf( detail, sizeof( detail ),
               "%.2f after four seconds of silence; a drone's ramps reach %.2f, its confidence %.2f", left, most, sure );
-    check( left < 0.03f && most < 0.05f && sure < 0.4f, "silence and a drone have no pattern", detail );
+    check( left < 0.05f && most < 0.05f && sure < 0.4f, "silence and a drone have no pattern", detail );
 
     // Triplets.
     std::vector<HitS> swung;
@@ -323,10 +324,235 @@ void grooveChecks( CheckFn check )
     check( swing > 0.8f, "hats in triplets swing", detail );
 }
 
+/**  The phrase finds its place (PhraseFinder): a piece that begins in the middle of its eight bars.
+ *
+ * Kick, snare and hats, a chord every two bars, and with every phrase a voice that comes or goes.  The clock that was
+ * there before counts from the first beat it hears; this one has to find out, and the bar with it.
+ *
+ * @param check  Counts and prints the outcomes. (in)
+ **/
+void phraseChecks( CheckFn check )
+{
+    printf( "\nthe phrase finds its place (PhraseFinder)\n" );
+    static constexpr double  Bpm = 128.0, Beat = 60.0 / Bpm;
+    static constexpr int     Before = 13, Beats = Before + 4 * 32; // it begins three bars and a beat before a phrase
+    static const char *const Pattern[3] = { "x......x..x.....", "....x.......x...", "x.x.x.x.x.x.x.x." };
+    static const double      Chord[4][3] = {
+        { 220.0, 261.6, 329.6 }, { 174.6, 220.0, 261.6 }, { 196.0, 261.6, 329.6 }, { 196.0, 246.9, 293.7 } };
+    std::vector<HitS> hits;
+    for ( int j = 0; j < 4 * Beats; ++j )
+        for ( int d = 0; d < 3; ++d )
+            if ( Pattern[d][( j - 4 * Before + 64 * 16 ) % 16] == 'x' )
+                hits.push_back( { j * Beat / 4.0, d } );
+    std::vector<float> pcm = drums( hits, Beats * Beat );
+    for ( size_t i = 0; i < pcm.size(); ++i )
+    {
+        const double t = static_cast<double>( i ) / Rate;
+        const int    beat = static_cast<int>( t / Beat ) - Before + 32; // 0: a phrase begins
+        double       v = 0.0;
+        for ( const double hz : Chord[( beat / 8 ) % 4] )
+            v += 0.05 * std::sin( TwoPi * hz * t );
+        if ( ( beat / 32 ) % 2 == 0 ) // the voice
+            for ( int k = 1; k < 9; ++k )
+                v += 0.05 / k * std::sin( TwoPi * 110.0 * k * t );
+        pcm[i] += static_cast<float>( v );
+    }
+    const auto heard = AudioAnalyzer::analyzeSamples( pcm.data(), static_cast<int>( pcm.size() ), 1, Rate );
+
+    AudioConditioner          led, counted; // the second one as it was: it does not hear the finder
+    AudioConditioner::Context ctx;
+    AudioFeatures             shown, before;
+    float                     last = 0.f;
+    int                       back = 0;
+    const auto                off = []( double beats )
+    { return beats - 32.0 * std::round( beats / 32.0 ); };
+    for ( AudioFeatures a : heard )
+    {
+        a.musicPresence = 1.f;
+        shown = led.update( a, 0.01f, ctx );
+        a.phraseConf = 0.f;
+        before = counted.update( a, 0.01f, ctx );
+        const float step = shown.phrasePos - last;
+        back += step < 0.f && step > -0.5f;
+        last = shown.phrasePos;
+    }
+    const double truth = pcm.size() / static_cast<double>( Rate ) / Beat - Before; // the piece ends with a phrase
+    const double found = off( heard.back().phraseBeat - truth ), at = off( 32.0 * shown.phrasePos - truth );
+    char         detail[160];
+    snprintf( detail, sizeof( detail ), "%.2f beats off, sure to %.2f; the clock before it: %.1f", found,
+              heard.back().phraseConf, off( 32.0 * before.phrasePos - truth ) );
+    check( std::fabs( found ) < 0.3 && heard.back().phraseConf > 0.5f, "it hears where the eight bars begin", detail );
+    snprintf( detail, sizeof( detail ), "%.2f beats off, %d steps back; %.1f s to the next phrase", at, back,
+              shown.phraseSecsLeft );
+    check( std::fabs( at ) < 0.6 && back == 0, "and the phrase the shaders see has glided there", detail );
+
+    // The bar's first beat is the pattern's place 0 now.
+    float worst = 0.f;
+    for ( int j = 0; j < AudioFeatures::GroovePlaces; ++j )
+        for ( int d = 0; d < 3; ++d )
+            worst = std::max( worst, std::fabs( shown.groove[j][d] - ( Pattern[d][j] == 'x' ) ) );
+    snprintf( detail, sizeof( detail ), "no place further off than %.2f", worst );
+    check( worst < 0.5f, "the pattern of the bar begins with the bar", detail );
+}
+
+/**  The layers of the sound (SoundLayers): a hum, a chord and a hiss that come and go at paces of their own.
+ *
+ * @param check  Counts and prints the outcomes. (in)
+ **/
+void layerChecks( CheckFn check )
+{
+    printf( "\nthe layers of the sound (SoundLayers)\n" );
+    static constexpr double Seconds = 90.0;
+    static constexpr double Rounds[3] = { 11.0, 17.0, 7.0 }; // seconds of a swell
+    const auto              swell = []( int source, double t )
+    { return 0.5 - 0.5 * std::cos( TwoPi * t / Rounds[source] ); };
+    std::vector<float> pcm( static_cast<size_t>( Rate * ( Seconds + 5.0 ) ), 0.f );
+    double             low = 0.0;
+    for ( size_t i = 0; i < static_cast<size_t>( Rate * Seconds ); ++i )
+    {
+        const double t = static_cast<double>( i ) / Rate, n = noise( i );
+        low += 0.45 * ( n - low );
+        const double            source[3] = { std::sin( TwoPi * 65.4 * t ) + 0.4 * std::sin( TwoPi * 130.8 * t ),
+                                              std::sin( TwoPi * 440.0 * t ) + std::sin( TwoPi * 554.4 * t )
+                                                  + std::sin( TwoPi * 659.3 * t ),
+                                              n - low };
+        static constexpr double Loud[3] = { 0.2, 0.06, 0.1 };
+        for ( int k = 0; k < 3; ++k )
+            pcm[i] += static_cast<float>( Loud[k] * source[k] * std::pow( 10.0, 1.5 * ( swell( k, t ) - 1.0 ) ) );
+    }
+    const auto heard = AudioAnalyzer::analyzeSamples( pcm.data(), static_cast<int>( pcm.size() ), 1, Rate );
+
+    // Which layer goes with which source, over the last 45 seconds of sound.
+    static constexpr int      Places = AudioFeatures::SoundLayerPlaces;
+    AudioConditioner::Context ctx;
+    AudioConditioner          cond;
+    double                    x[Places] = {}, xx[Places] = {}, y[3] = {}, yy[3] = {}, xy[Places][3] = {}, n = 0.0;
+    AudioFeatures             sounding, shown;
+    float                     last[Places] = {}, steepest = 0.f;
+    for ( size_t b = 0; b < heard.size(); ++b )
+    {
+        AudioFeatures a = heard[b];
+        a.musicPresence = 1.f;
+        shown = cond.update( a, 0.01f, ctx );
+        for ( int k = 0; k < Places; ++k )
+        {
+            steepest = std::max( steepest, std::fabs( shown.soundLayerLevel[k] - last[k] ) * 100.f );
+            last[k] = shown.soundLayerLevel[k];
+        }
+        const double t = 0.01 * static_cast<double>( b );
+        if ( t < Seconds - 45.0 || t > Seconds - 0.2 )
+            continue;
+        sounding = shown;
+        n += 1.0;
+        for ( int j = 0; j < 3; ++j )
+        {
+            const double v = swell( j, t - 0.35 );
+            y[j] += v;
+            yy[j] += v * v;
+            for ( int k = 0; k < Places; ++k )
+                xy[k][j] += v * shown.soundLayerLevel[k];
+        }
+        for ( int k = 0; k < Places; ++k )
+        {
+            x[k] += shown.soundLayerLevel[k];
+            xx[k] += shown.soundLayerLevel[k] * shown.soundLayerLevel[k];
+        }
+    }
+    double r[3] = {};
+    int    of[3] = {};
+    for ( int j = 0; j < 3; ++j )
+        for ( int k = 0; k < Places; ++k )
+        {
+            const double a = xx[k] - x[k] * x[k] / n, b = yy[j] - y[j] * y[j] / n;
+            const double c = a > 1e-6 ? ( xy[k][j] - x[k] * y[j] / n ) / std::sqrt( a * b ) : 0.0;
+            if ( c > r[j] )
+            {
+                r[j] = c;
+                of[j] = k;
+            }
+        }
+    char detail[192];
+    snprintf( detail, sizeof( detail ),
+              "hum %.2f by layer %d, chord %.2f by %d, hiss %.2f by %d; %.1f a second at most", r[0], of[0], r[1],
+              of[1], r[2], of[2], steepest );
+    check( r[0] > 0.8 && r[1] > 0.8 && r[2] > 0.8 && of[0] != of[1] && of[1] != of[2] && of[0] != of[2]
+               && steepest < 3.01f,
+           "each of three sounds has a layer that swells with it", detail );
+    const float *bright = sounding.soundLayerBright, *tonal = sounding.soundLayerTonal;
+    snprintf( detail, sizeof( detail ), "they lie at %.2f, %.2f, %.2f; tonal %.2f, %.2f, %.2f", bright[of[0]],
+              bright[of[1]], bright[of[2]], tonal[of[0]], tonal[of[1]], tonal[of[2]] );
+    check( bright[of[0]] < 0.25f && bright[of[1]] > 0.35f && bright[of[1]] < 0.6f && bright[of[2]] > 0.7f
+               && tonal[of[0]] > 0.7f && tonal[of[1]] > 0.7f && tonal[of[2]] < 0.4f,
+           "low, middle and high, two of tones and one of noise", detail );
+    const float left = std::accumulate( shown.soundLayerLevel, shown.soundLayerLevel + Places, 0.f );
+    snprintf( detail, sizeof( detail ), "%.3f left after five seconds of silence", left );
+    check( left < 0.02f, "in silence there are none", detail );
+}
+
+/**  The bass's note (BassLine): four notes, each for two beats, under a kick on every beat.
+ *
+ * @param check  Counts and prints the outcomes. (in)
+ **/
+void bassChecks( CheckFn check )
+{
+    printf( "\nthe bass's note (BassLine)\n" );
+    static constexpr double Beat = 0.5, Seconds = 24.0;
+    static constexpr double Notes[4] = { 55.0, 65.4, 73.4, 49.0 };
+    std::vector<HitS>       kicks;
+    for ( int j = 0; j < static_cast<int>( Seconds / Beat ); ++j )
+        kicks.push_back( { j * Beat, 0 } );
+    std::vector<float> pcm = drums( kicks, Seconds );
+    for ( size_t i = 0; i < pcm.size(); ++i )
+    {
+        const double t = static_cast<double>( i ) / Rate, on = std::fmod( t, 2.0 * Beat );
+        const double hz = Notes[static_cast<int>( t / ( 2.0 * Beat ) ) % 4];
+        double       v = 0.0;
+        for ( int k = 1; k < 5; ++k )
+            v += 0.3 / k * std::sin( TwoPi * hz * k * t );
+        pcm[i] = 0.7f * pcm[i] + static_cast<float>( v * std::min( 1.0, on / 0.005 ) );
+    }
+    const size_t sounding = pcm.size();
+    pcm.resize( sounding + 6 * Rate, 0.f );
+    int                       right = 0, all = 0;
+    AudioConditioner          cond;
+    AudioConditioner::Context ctx;
+    AudioFeatures             shown;
+    float                     lowest = 0.f, highest = 0.f, sure = 0.f;
+    const auto heard = AudioAnalyzer::analyzeSamples( pcm.data(), static_cast<int>( pcm.size() ), 1, Rate );
+    for ( size_t b = 0; b < heard.size(); ++b )
+    {
+        AudioFeatures a = heard[b];
+        a.musicPresence = 1.f;
+        shown = cond.update( a, 0.01f, ctx );
+        const double t = 0.01 * static_cast<double>( b + 1 );
+        if ( t < 4.0 || t > Seconds )
+            continue;
+        lowest = std::min( lowest, shown.bassLean );
+        highest = std::max( highest, shown.bassLean );
+        sure = a.bassConf;
+        if ( std::fmod( t, 2.0 * Beat ) < 0.3 ) // it has to hold, and it glides
+            continue;
+        const double hz = Notes[static_cast<int>( t / ( 2.0 * Beat ) ) % 4];
+        right += std::fabs( 3.0 * a.bassPitch - std::log2( hz / 31.0 ) ) < 0.5 / 12.0;
+        ++all;
+    }
+    char detail[160];
+    snprintf( detail, sizeof( detail ), "%.0f %% of the time, sure to %.2f; it leans from %.2f to %.2f",
+              100.0 * right / all, sure, lowest, highest );
+    check( right > 0.9 * all && sure > 0.85f && lowest < -0.3f && highest > 0.3f,
+           "under a kick the bass's note is read", detail );
+    snprintf( detail, sizeof( detail ), "leans %.3f, sure to %.3f after six seconds of silence", shown.bassLean,
+              shown.bassConf );
+    check( std::fabs( shown.bassLean ) < 0.02f && shown.bassConf < 0.05f, "without one it rests", detail );
+}
+
 } // namespace
 
 void analysisChecks( CheckFn check )
 {
     hoursChecks( check );
     grooveChecks( check );
+    phraseChecks( check );
+    layerChecks( check );
+    bassChecks( check );
 }

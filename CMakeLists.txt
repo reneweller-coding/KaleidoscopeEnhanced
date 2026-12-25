@@ -107,6 +107,9 @@ set(KALEIDO_SOURCES
 	Source/CueReceiver.cpp
 	Source/ScoreCues.cpp
 	Source/CueSelfTest.cpp
+	Source/BassLine.cpp
+	Source/SoundLayers.cpp
+	Source/PhraseFinder.cpp
 	Source/GrooveTracker.cpp
 	Source/AnalysisSelfTest.cpp
 	Source/glcore.cpp

@@ -582,9 +582,17 @@ struct AudioFeatures
     float phrasePos = 0.f;
     /** Seconds until the next 8-bar boundary at the current tempo (host-filled); 0 when the tempo is unknown. */
     float phraseSecsLeft = 0.f;
+    /** Which of the phrase's 32 beats the music is at, 0..32 with its fraction, as PhraseFinder hears it from what
+     * changes in the music.  Jumps where another count becomes the likelier one; the conditioner leads #phrasePos
+     * there without a jump once #phraseConf says that it is sure.
+     **/
+    float phraseBeat = 0.f;
+    float phraseConf = 0.f; ///< How likely #phraseBeat is, 0..1; 0.03 by chance.
+    float barConf = 0.f;    ///< How likely #groove's place 0 is the bar's first beat, 0..1; 0.25 by chance.
 
     // ---- The groove: the pattern of the bar, and what is due next (GrooveTracker) ----
     static const int       GroovePlaces = 16; ///< Places of the bar in #groove: sixteenths.
+    static const int       GrooveValues = 48; ///< Numbers in #groove: three registers for each place.
     static constexpr float GrooveNever = 9.f; ///< #grooveNext and #grooveSince where no hit is due or was.
     /** The pattern learnt from the last bars: how strong a hit is at each sixteenth of the bar, for the low, the middle
      * and the high register (kick, snare, hats).
@@ -619,6 +627,23 @@ struct AudioFeatures
     float grooveSyncopation = 0.f; ///< Which share of the kicks and snares lies off the beat with the next beat left
                                    ///< empty, 0..1.
     float grooveSwing = 0.f;       ///< How far the hits between the beats come late: 0 straight, 1 triplets.
+
+    // ---- The layers of the sound, learnt from its last forty seconds (SoundLayers) ----
+    static const int SoundLayerPlaces = 8; ///< Places for layers.  SoundLayers fills the first five; the others are for
+                                           ///< a sender that names its own.
+    /** How loud each layer is: 0 as quiet as it gets, or there is none at this place, 1 as loud as it gets.
+     *
+     * A layer keeps its place as long as it lives; one that ends fades out before another begins there.
+     **/
+    float soundLayerLevel[SoundLayerPlaces] = {};
+    float soundLayerBright[SoundLayerPlaces] = {}; ///< Where it lies: 0 at 55 Hz .. 1 seven octaves above (7 kHz).
+    float soundLayerTonal[SoundLayerPlaces] = {};  ///< What it is made of: 0 noise, breath, cymbals .. 1 held tones.
+
+    // ---- The bass (BassLine) ----
+    float bassPitch = 0.f; ///< The bass's note, gliding: 0 at 31 Hz .. 1 three octaves above; held while none sounds.
+    float bassConf = 0.f;  ///< How much of the last second and a half had a clear bass note, 0..1.
+    float bassLean = 0.f;  ///< Where the bass stands in its own range: -1 low .. +1 high, 0 while none sounds
+                           ///< (host-filled).
 
     /** 0..1 envelope that rises while the track is FADING OUT (host-filled, song-end dramaturgy).
      *

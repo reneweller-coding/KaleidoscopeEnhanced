@@ -292,6 +292,48 @@ HOST_INPUT( TEXPARTSB, "texPartsB", "sampler2D", "FrameParts::UnitA + 1", FIXED,
 AUDIO_ARRAY( CHROMASLOW, "audioChromaSlow", 12, f.chromaSlow, SLOW, "0..1",
              "Pitch-class energies (C .. B) over about a second, 0..1: geometry may follow them (rule V7d)." )
 
+// ---- the pattern of the bar, and what is due next (GrooveTracker); at rest without a pattern ----
+AUDIO_INPUT( KICKNEXT, "audioKickNext", "kickNext", f.grooveRamp[0], FAST, "0..1",
+             "The way to the next kick: rises softly, highest exactly when it comes; its height is how sure it is." )
+AUDIO_INPUT( SNARENEXT, "audioSnareNext", "snareNext", f.grooveRamp[1], FAST, "0..1",
+             "The way to the next snare: rises softly, highest exactly when it comes; its height is how sure it is." )
+AUDIO_INPUT( HATNEXT, "audioHatNext", "hatNext", f.grooveRamp[2], FAST, "0..1",
+             "The way to the next hat: rises softly, highest exactly when it comes; its height is how sure it is." )
+AUDIO_ARRAY( GROOVE, "audioGroove", AudioFeatures::GrooveValues, f.groove[0], SLOW, "0..1",
+             "The pattern of the bar: how strong the hit is at sixteenth i, [3 * i + r] for r = kick, snare, hat." )
+AUDIO_INPUT( GROOVEBAR, "audioGrooveBar", "grooveBar", f.grooveBar, CYCLE, "0..1",
+             "Where the music is in the pattern of the bar, 0..1 (sixteenth = 16 times this); stands without one." )
+AUDIO_ARRAY( GROOVESURE, "audioGrooveSure", 3, f.grooveSure, MEDIUM, "0..1",
+             "How often there has been a hit at the place of the next kick, snare and hat." )
+AUDIO_INPUT( GROOVECONF, "audioGrooveConf", "grooveConf", f.grooveConf, MEDIUM, "0..1",
+             "How well the pattern of the bar foretells what comes, 0..1 (drones stay below 0.45)." )
+AUDIO_INPUT( FILL, "audioFill", "grooveFill", f.grooveDepart, MEDIUM, "0..1",
+             "How far the last beat was from the pattern: 0 as always .. 1 a fill, a break." )
+AUDIO_INPUT( DENSITY, "audioDensity", "grooveDensity", f.grooveDensity, SLOW, "0..1",
+             "How many of the bar's sixteen places have a hit, 0..1." )
+AUDIO_INPUT( SYNCOPATION, "audioSyncopation", "grooveSyncopation", f.grooveSyncopation, SLOW, "0..1",
+             "Which share of the kicks and snares lies off the beat with the next beat left empty, 0..1." )
+AUDIO_INPUT( SWING, "audioSwing", "grooveSwing", f.grooveSwing, SLOW, "0..1",
+             "How far the hits between the beats come late: 0 straight .. 1 triplets." )
+AUDIO_INPUT( BARCONF, "audioBarConf", "barConf", f.barConf, SLOW, "0..1",
+             "How likely the bar's first beat is the one heard, 0..1 (0.25 is a guess)." )
+AUDIO_INPUT( PHRASECONF, "audioPhraseConf", "phraseConf", f.phraseConf, SLOW, "0..1",
+             "How likely the phrase's place is the one heard, 0..1 (0.03 is a guess, above 0.5 the clock goes by it)." )
+
+// ---- the layers of the sound (SoundLayers) and the bass (BassLine) ----
+AUDIO_ARRAY( SOUNDLAYERLEVEL, "audioSoundLayerLevel", AudioFeatures::SoundLayerPlaces, f.soundLayerLevel, MEDIUM,
+             "0..1", "How loud each layer of the sound is in its own range (0: as quiet as it gets, or no layer here)." )
+AUDIO_ARRAY( SOUNDLAYERBRIGHT, "audioSoundLayerBright", AudioFeatures::SoundLayerPlaces, f.soundLayerBright, SLOW,
+             "0..1", "Where each layer lies: 0 at 55 Hz .. 1 seven octaves above." )
+AUDIO_ARRAY( SOUNDLAYERTONAL, "audioSoundLayerTonal", AudioFeatures::SoundLayerPlaces, f.soundLayerTonal, SLOW, "0..1",
+             "What each layer is made of: 0 noise .. 1 held tones." )
+AUDIO_INPUT( BASSPITCH, "audioBassPitch", "bassPitch", f.bassPitch, MEDIUM, "0..1",
+             "The bass's note, gliding: 0 at 31 Hz .. 1 three octaves above; held while none sounds." )
+AUDIO_INPUT( BASSLEAN, "audioBassLean", "bassLean", f.bassLean, SLOW, "-1..1",
+             "Where the bass stands in its own range: -1 low .. +1 high, 0 while none sounds." )
+AUDIO_INPUT( BASSCONF, "audioBassConf", "bassConf", f.bassConf, SLOW, "0..1",
+             "How much of the last seconds had a clear bass note, 0..1." )
+
 // ---- for formulas alone (these rows stand last) ----
 FORMULA_INPUT( TIME, "time", timeVal, CLOCK, "seconds",
                "Seconds since this activation, plus a rolled start (the shaders' time)." )

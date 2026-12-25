@@ -31,6 +31,9 @@ SOURCES += \
     Source/Configuration.cpp \
     Source/CueReceiver.cpp \
     Source/CueSelfTest.cpp \
+    Source/BassLine.cpp \
+    Source/SoundLayers.cpp \
+    Source/PhraseFinder.cpp \
     Source/GrooveTracker.cpp \
     Source/AnalysisSelfTest.cpp \
     Source/EffectShader.cpp \
@@ -112,6 +115,9 @@ HEADERS += \
     Source/Configuration.h \
     Source/coreclock.h \
     Source/CueReceiver.h \
+    Source/BassLine.h \
+    Source/SoundLayers.h \
+    Source/PhraseFinder.h \
     Source/GrooveTracker.h \
     Source/AnalysisSelfTest.h \
     Source/EffectShader.h \

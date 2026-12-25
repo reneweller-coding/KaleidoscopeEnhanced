@@ -103,6 +103,9 @@
     <ClCompile Include="..\Source\DrumHits.cpp" />
     <ClCompile Include="..\Source\HarmonyTracker.cpp" />
     <ClCompile Include="..\Source\GrooveTracker.cpp" />
+    <ClCompile Include="..\Source\PhraseFinder.cpp" />
+    <ClCompile Include="..\Source\SoundLayers.cpp" />
+    <ClCompile Include="..\Source\BassLine.cpp" />
     <ClCompile Include="..\Source\MelodyTracker.cpp" />
     <ClCompile Include="..\Source\MoodModel.cpp" />
     <ClCompile Include="..\Source\SectionDetector.cpp" />

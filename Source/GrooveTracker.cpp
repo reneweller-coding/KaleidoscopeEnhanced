@@ -89,6 +89,11 @@ void GrooveTracker::process( AudioFrame &frame )
     if ( taken )
         std::fill( m_rise, m_rise + Registers, 0.f );
 
+    publish( frame );
+}
+
+void GrooveTracker::publish( AudioFrame &frame ) const
+{
     // Seconds, as heard: the onset function peaks PeakDelay after the attack, and the last sample is a little old.
     AudioFeatures &out = frame.out;
     const float    old = static_cast<float>( m_due ) / static_cast<float>( frame.sampleRate ) + PeakDelay * Rate;
@@ -405,6 +410,7 @@ void GrooveTracker::take( const GridS &grid )
     m_beat = grid.beat;
     m_since = grid.phase;
     m_better = 0.f;
+    ++m_closed.grid;
     std::fill( m_next, m_next + Registers, Never );
     std::memset( m_strength, 0, sizeof( m_strength ) );
     std::memset( m_odds, 0, sizeof( m_odds ) );
@@ -446,6 +452,23 @@ void GrooveTracker::take( const GridS &grid )
         m_place += Places;
         m_since += 4.f * m_beat;
     }
+}
+
+void GrooveTracker::turn( AudioFrame &frame, int beats )
+{
+    const auto shift = [beats]( float ( &v )[Places][Registers] )
+    { std::rotate( v[0], v[4 * beats], v[0] + Places * Registers ); };
+    shift( m_strength );
+    shift( m_odds );
+    shift( m_shift );
+    m_place -= 4 * beats;
+    m_since -= static_cast<float>( beats ) * m_beat;
+    if ( m_place < 0 )
+    {
+        m_place += Places;
+        m_since += 4.f * m_beat;
+    }
+    publish( frame );
 }
 
 // ------------------------------------------------------------------------------------------------- the pattern

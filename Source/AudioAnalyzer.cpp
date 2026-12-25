@@ -1407,6 +1407,8 @@ void AudioAnalyzer::beginSong()
     m_levels.newSong();
     m_sections.newSong();
     m_groove.newSong();
+    m_phrase.newSong();
+    m_layers.newSong();
 }
 
 void AudioAnalyzer::keepReplay( const AudioFrame &frame )
@@ -1476,6 +1478,9 @@ void AudioAnalyzer::processBlock( const float *data, int numFrames,
 void AudioAnalyzer::listen( AudioFrame &frame )
 {
     m_groove.process( frame );
+    m_phrase.process( frame, m_groove );
+    m_layers.process( frame );
+    m_bass.process( frame );
     m_melody.process( frame );
     m_stereo.process( frame );
     m_wave.process( frame );

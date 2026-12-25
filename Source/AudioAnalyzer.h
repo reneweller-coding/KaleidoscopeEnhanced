@@ -25,6 +25,7 @@
 
 #include "AudioFeatures.h"
 #include "AudioFrame.h"
+#include "BassLine.h"
 #include "BandLevels.h"
 #include "BeatDetector.h"
 #include "BeatGrid.h"
@@ -35,7 +36,9 @@
 #include "HarmonyTracker.h"
 #include "MelodyTracker.h"
 #include "MoodModel.h"
+#include "PhraseFinder.h"
 #include "SectionDetector.h"
+#include "SoundLayers.h"
 #include "SpectrumAnalysis.h"
 #include "SpeechGate.h"
 #include "StereoImage.h"
@@ -358,6 +361,9 @@ private:
 
     // ---- The listeners (listen()) ----
     GrooveTracker m_groove; ///< The pattern of the bar and its next hits.
+    PhraseFinder  m_phrase; ///< Which beat of its eight bars the music is at.
+    SoundLayers   m_layers; ///< The layers the sound is made of.
+    BassLine      m_bass;   ///< The bass's note.
     MelodyTracker m_melody; ///< Dominant pitch and melody.
     StereoImage   m_stereo; ///< Width, channel bands, balance.
     Waveform      m_wave;   ///< The oscilloscope's 64 points.
@@ -382,9 +388,10 @@ private:
      * THE PLACE FOR A NEW LISTENER.  It gets the whole frame -- samples, spectrum, bands, onsets and hits, tempo and
      * beat phase (a tapped tempo or an external clock already applied), chroma, form, the block's length -- and
      * writes its own fields of AudioFrame::out.  Nothing in the analysis reads what a listener writes, and no
-     * listener what another one does, so a new one cannot change anything that was there before.  It takes: a class
-     * with process( AudioFrame & ) and, if it forgets at the start of a song, newSong(); a member above; a line in
-     * listen() and in beginSong(); its fields in AudioFeatures.
+     * listener what another one does, so a new one cannot change anything that was there before.  (One pair works
+     * together: the phrase is found from the groove's bars and tells the groove where a bar begins.)  It takes: a
+     * class with process( AudioFrame & ) and, if it forgets at the start of a song, newSong(); a member above; a line
+     * in listen() and in beginSong(); its fields in AudioFeatures.
      **/
     void listen( AudioFrame &frame );
     /**  The analysis side of a new song: the kick intervals start afresh, the gain adapts quickly for 5 s, and the
