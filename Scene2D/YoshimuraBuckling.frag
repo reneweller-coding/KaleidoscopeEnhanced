@@ -130,9 +130,9 @@ void main()
     vec3  nrm = normalize( vec3( side * depth, -0.5 * depth * sign( f.y ), 1.0 ) );
     vec3  l = normalize( vec3( 0.3, 0.6, 1.0 ) );
     float shade = 0.35 + 0.65 * max( dot( nrm, l ), 0.0 );
-    vec2  uv = vec2( a / 6.2831853 + 0.5, fract( z * 0.1 ) ) * vec2( 1.0, 0.9 );
-    uv = vec2( abs( uv.x * 2.0 - 1.0 ), uv.y ); // mirrored round the tunnel: no seam
-    vec3 photo = imgLod( uv + f * 0.03, 0.5 );
+    // there and back round the tunnel and along it, the facets' own shift included: no seam
+    vec2 uv = vec2( a / 6.2831853 + 0.5 + 0.015 * f.x, 0.05 * z + 0.015 * f.y );
+    vec3 photo = imgLod( abs( fract( uv ) * 2.0 - 1.0 ) * vec2( 1.0, 0.9 ), 0.5 );
     // once round both counts grow by n: the two steps add up to a whole number of colours over n diamonds
     float step_y = floor( 0.2 * n + 0.5 ) / n - 0.13;
     vec3  tone = imgPalette( fract( floor( d.x ) * 0.13 + floor( d.y ) * step_y ) + 0.03 * audioPhase );

@@ -230,7 +230,7 @@ void main()
                                                                                                     // rings close
     float u = length( p ) / ( W * scale ) * ( 1.0 + 0.12 * wob ) - 0.6; // the radius in rings
     vec3  tone = imgPalette( 0.35 + 0.03 * audioPhase );
-    vec3  col = imgLod( vec2( ang / 6.2831853 * 3.0, length( p ) * 4.0 ), 2.0 ) * 0.25; // the bark beyond the newest
+    vec3  col = imgLod( vec2( ang / 6.2831853 * 4.0, length( p ) * 4.0 ), 2.0 ) * 0.25; // the bark beyond the newest
                                                                                         // ring
     if ( u < 0.0 )
     {

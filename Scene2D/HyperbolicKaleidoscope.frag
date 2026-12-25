@@ -114,10 +114,11 @@ void main()
 
     // {p,q}: p in {4,6,8} so that a one-polygon translation along an edge
     // spoke is a mirror symmetry of the tiling (the wrap is invisible);
-    // q chosen inside the hyperbolic range (p-2)(q-2) > 4.
+    // q chosen inside the hyperbolic range (p-2)(q-2) > 4, and even: round a corner
+    // where an odd number of polygons meets, light and dark cannot take turns.
     float pp = 4.0 + 2.0 * floor( clamp( sidesP, 0.0, 2.99 ) );
-    float qmin = ( pp < 5.0 ) ? 5.0 : ( ( pp < 7.0 ) ? 4.0 : 3.0 );
-    float qq = qmin + floor( clamp( qP, 0.0, 0.99 ) * 2.0 );
+    float qmin = ( pp < 5.0 ) ? 6.0 : 4.0;
+    float qq = qmin + 2.0 * floor( clamp( qP, 0.0, 0.99 ) * 2.0 );
     float hue = ( hueP > 0.001 ) ? hueP : 0.0;
 
     // Polygon: distance from centre to edge midpoint r_e, its Euclidean
@@ -142,7 +143,8 @@ void main()
     // from the polygon the folding ends in, which is another one after the wrap)
     float L = 4.0 * re;
     float layers = 2.0 * atanh( min( length( z ), 0.9995 ) ) / ( 2.0 * re );
-    float t = mod( sceneAdvance * 0.28 * ( speedP > 0.05 ? speedP : 1.0 ) + sceneTime * 0.05, L );
+    // (from half a round back to half a round on: the folding has the least to do)
+    float t = mod( sceneAdvance * 0.28 * ( speedP > 0.05 ? speedP : 1.0 ) + sceneTime * 0.05, L ) - 0.5 * L;
     float ch = cosh( t * 0.5 ), sh = sinh( t * 0.5 );
     z = cdiv( z * ch + vec2( sh, 0.0 ), cmul( z, vec2( sh, 0.0 ) ) + vec2( ch, 0.0 ) );
 
