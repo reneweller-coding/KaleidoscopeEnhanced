@@ -11,6 +11,8 @@
  *  The map f = (z^n - a^n) / (z^n + a^n) has its zeros and its poles in turn on one circle; in log f the stream
  *  between them is a straight shift, and there stand the mirrors of a 45-45-90 triangle.  The map keeps angles, so
  *  every star of the pattern stays an exact star, from a speck at a spring to the great flower in the middle.
+ *  There, where the map stands nearly still and would blow one speck of the photo up to a patch that changes at a
+ *  stroke, a boss is set in: a small star of its own between twice as many mirrors.
  *
  *  Audio Reactivity (structure, not only light):
  *    audioAdvance -> the stream from the springs to the sinks (integrated)
@@ -185,6 +187,18 @@ vec3 mirrorTap( vec2 p, float l )
 // close to no pattern. What the library asks the photo as a whole goes through mirrorTap(), which stands in front of
 // it: gen.py gives the scenes theirs, kaleido_lib.glsl the pass of the 2D chain lab.
 
+/**  The ray of a place on the screen.
+ *
+ * @param p  The place (screenP()). (in)
+ *
+ * @return
+ *   The ray: at the place, not grown, no reflection yet.
+ **/
+vec4 mirrorRay( vec2 p )
+{
+    return vec4( p, 1.0, 0.0 );
+}
+
 /**  Reflects a place in a line through the origin if it lies behind it.
  *
  * @param p  The place. (in)
@@ -196,6 +210,23 @@ vec3 mirrorTap( vec2 p, float l )
 vec2 mirrorAcross( vec2 p, vec2 n )
 {
     return p - 2.0 * min( dot( p, n ), 0.0 ) * n;
+}
+
+/**  Two mirrors that meet in the origin at a whole fraction of a half turn: a rosette of n petals.
+ *
+ * @param r  The ray. (in)
+ * @param n  The petals, a whole number: the mirrors stand at pi / n. (in)
+ *
+ * @return
+ *   The ray between the mirrors: at an angle of 0 (the one mirror, along +x) .. pi / n (the other one).
+ *
+ * The angle is folded, never cut: atan() jumps by a whole turn left of the origin, a multiple of the pair of sectors,
+ * and the fold gives the same place on both sides of the jump.
+ **/
+vec4 mirrorWedge( vec4 r, float n )
+{
+    float a = 3.14159265 / n, u = abs( mod( atan( r.y, r.x ) + a, 2.0 * a ) - a );
+    return vec4( length( r.xy ) * vec2( cos( u ), sin( u ) ), r.z, r.w );
 }
 
 /**  Three mirrors: the tube whose field has no end.
@@ -477,7 +508,17 @@ void main()
     float k = mirrorPiece( 0.22, mix( 0.35, 1.0, pieceP ) );
     vec4  u = mirrorChamber( r, axis, k, 0.018 * sceneTime + 0.15 * audioPhase,
                              vec2( 0.0171, 0.0143 ) * sceneTime + 6.28 * vec2( ringP, pieceP ) );
-    vec3  col = mirrorShine( mirrorPhoto( u, mean ), mean );
+    vec3  col = mirrorPhoto( u, mean );
+    float rim = smoothstep( 0.10, 0.75, grow ); // 0 on the boss .. 1 where the wreath's own pattern carries
+    if ( rim < 1.0 )
+    {
+        vec3 heart = vec3( 0.13, 0.04, 0.15 );
+        vec4 g = mirrorChamber( mirrorWedge( mirrorRay( p ), 2.0 * n ), heart,
+                                mirrorPiece( 0.15, mix( 0.35, 1.0, pieceP ) ), -0.021 * sceneTime - 0.15 * audioPhase,
+                                vec2( 0.0143, 0.0171 ) * sceneTime + 6.28 * vec2( pieceP, ringP ) + 2.0 );
+        col = mix( mirrorPhoto( g, mean ), col, rim ) * ( 1.0 - 0.45 * exp( -pow( ( rim - 0.5 ) / 0.22, 2.0 ) ) );
+    }
+    col = mirrorShine( col, mean );
     col *= pow( 0.90, deep ) * ( 0.92 + 0.35 * audioSwell * exp( -l * l / 0.05 ) );
     finish( mirrorVoices( col, vec4( r.xyz, deep ), axis, 0.22 ) );
 }

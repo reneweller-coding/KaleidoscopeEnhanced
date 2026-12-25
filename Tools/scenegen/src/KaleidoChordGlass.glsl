@@ -7,7 +7,8 @@
  * ground border, in which the photo stands a little shifted and a lamp that goes round is caught.
  *
  * Audio Reactivity (structure, not only light):
- *   audioChroma    -> the size and the light of each pane and the glow round it
+ *   audioChromaSlow -> the size and the light of each pane and the glow round it (the harmony over about a second: the raw
+ *                     one turns within a few frames, and the whole window jumped with it)
  *   audioPhase     -> the panes wander round behind the mirrors (integrated)
  *   sceneAdvance   -> the photo turns in every pane (integrated)
  *   audioKick      -> a gleam runs over the lead
@@ -18,7 +19,7 @@
  * pane), leadP (thin or thick lead), cutP (how broad the ground border is), hueP.  Distinct from
  * ChromaRoseWindow and ChromaKaleidoscope, whose twelve fields stand round a wheel and hold a colour instead of the photo.
 //@params tubeP cellP pieceP leadP cutP
-//@audio audioChroma[12] audioKick
+//@audio audioChromaSlow[12] audioKick
 //@body
 /** How many panes there are: one for each pitch class. */
 const int Notes = 12;
@@ -47,9 +48,9 @@ void main()
     vec3 axis = tube < 3 ? mirrorAxis(tube, d) : corner * vec3(0.5, 0.2, 0.56), mean = mirrorMean();
     vec4 r = mirrorsAt(mirrorRay(p), tube, d);
     float top = 0.05, way = 0.021 * sceneTime + 0.10 * audioPhase;
-    for (int i = 0; i < Notes; ++i) top = max(top, audioChroma[i]);
+    for (int i = 0; i < Notes; ++i) top = max(top, audioChromaSlow[i]);
     for (int i = 0; i < Notes; ++i) {
-        float a = 0.5235988 * float(i) + way, on = smoothstep(0.12, 0.85, audioChroma[(7 * i) % 12] / (top + 0.03));
+        float a = 0.5235988 * float(i) + way, on = smoothstep(0.12, 0.85, audioChromaSlow[(7 * i) % 12] / (top + 0.03));
         vec2 c = axis.xy + axis.z * (0.60 + 0.30 * cos(3.0 * a - 1.7 * way + 0.6)) * vec2(cos(a), sin(a));
         gPane[i] = vec4(mirrorsAt(mirrorRay(c), tube, d).xy, 0.075 * axis.z * axis.z * on, on);
     }

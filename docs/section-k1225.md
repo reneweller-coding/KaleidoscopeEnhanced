@@ -141,5 +141,11 @@ OctagrammicMirrorVault, CliffordTorusStereographicKaleido.  They have sources in
 time, all of its worlds kaleidoscopes; stays of 40 s and more on the mean, fades of 14 to 28 s, the soft transitions and those along the motif, no
 overlay.  The ratings are by eye from stills.
 
+**The jump run** over the 29 (every event, loud and calm): 27 without a finding, two leaped.  In `KaleidoChordGlass` the panes grew with the raw
+`audioChroma`, which turns within a few frames; they follow `audioChromaSlow` now.  In `ConformalKaleidoBloom` every kick shoved the pattern: the music
+had been given a number of it that only says where on the photo the chamber begins (6.28, a turn in short; the scan knew 6.2831853 alone, and 6.28,
+3.14, 1.57 stand 440 times in the shaders).  `modscan::Scan::interestingValue()` leaves a turn and its parts out in every spelling now.  The middle of that
+scene, one speck of the photo blown up to a blurred patch, made the shove large; a small star of its own stands there.
+
 **Dropped.**  The narrowing tube with the cube's 48 facets (too large to make a pattern), the measured share of sampling and seams as a judge, and a
 stronger widening that followed the photo's fine drawing (the leaps above).

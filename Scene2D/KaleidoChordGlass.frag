@@ -14,7 +14,9 @@
  *  glass with a ground border, in which the photo stands a little shifted and a lamp that goes round is caught.
  *
  *  Audio Reactivity (structure, not only light):
- *    audioChroma    -> the size and the light of each pane and the glow round it
+ *    audioChromaSlow -> the size and the light of each pane and the glow round it (the harmony over about a second:
+ *    the raw
+ *                      one turns within a few frames, and the whole window jumped with it)
  *    audioPhase     -> the panes wander round behind the mirrors (integrated)
  *    sceneAdvance   -> the photo turns in every pane (integrated)
  *    audioKick      -> a gleam runs over the lead
@@ -36,31 +38,34 @@ uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
-uniform float sceneTime;        ///< Seconds since this scene was activated.
-uniform float sceneAdvance;     ///< The music's advance since this scene was activated (integrated, never jumps).
-uniform float audioAdvance;     ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                ///< backwards).
-uniform float audioLevel;       ///< Overall loudness, 0..1.
-uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
-uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioChroma[12];  ///< Pitch-class energies (12 values).
-uniform float audioKick;        ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioSnare;       ///< Snare envelope, 0..1.
-uniform float audioHat;         ///< Hi-hat / cymbal onset envelope, 0..1.
-uniform float audioMelodyPitch; ///< Pitch of the melody, 0..1 over the tracked range.
-uniform float audioMelodyConf;  ///< How sure the analysis is that a melody sounds, 0..1 (0 for drums, noise and
-                                ///< silence).
-uniform float audioStereoBal;   ///< Where the weight of the sound sits: -1 left .. 0 centre (and mono) .. +1 right, a
-                                ///< second-long average.
-uniform float audioBuildUp;     ///< Build-up toward a drop, 0..1.
-uniform float audioBarPhase;    ///< Position within the current bar, 0..1.
+uniform float sceneTime;           ///< Seconds since this scene was activated.
+uniform float sceneAdvance;        ///< The music's advance since this scene was activated (integrated, never jumps).
+uniform float audioAdvance;        ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                   ///< backwards).
+uniform float audioLevel;          ///< Overall loudness, 0..1.
+uniform float audioValence;        ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
+uniform float audioPhase;          ///< Rotation phase driven by the music (integrated, never jumps).
+uniform float audioChromaSlow[12]; ///< Pitch-class energies (C .. B) over about a second, 0..1: geometry may follow
+                                   ///< them (rule V7d).
+uniform float audioKick;           ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioSnare;          ///< Snare envelope, 0..1.
+uniform float audioHat;            ///< Hi-hat / cymbal onset envelope, 0..1.
+uniform float audioMelodyPitch;    ///< Pitch of the melody, 0..1 (60 .. 1200 Hz, searched above 150); held while none
+                                   ///< sounds.
+uniform float audioMelodyConf;     ///< How sure the analysis is that a melody sounds, 0..1 (0 for drums, noise and
+                                   ///< silence).
+uniform float audioStereoBal; ///< Where the weight of the sound sits: -1 left .. 0 centre (and mono) .. +1 right, a
+                              ///< second-long average.
+uniform float audioBuildUp;        ///< Build-up toward a drop, 0..1.
+uniform float audioBarPhase;       ///< Position within the current bar, 0..1.
 
-uniform float tubeP;  ///< Tube knob: which mirrors.
+uniform float tubeP;  ///< Tube knob: which mirrors, 0..1.
 uniform float cellP;  ///< Cell size knob, 0..1.
 uniform float pieceP; ///< Stage P class knob (the photo taken apart), 0..1; 0: whole.
-uniform float leadP;  ///< Lead knob: thin or thick lead.
-uniform float cutP;   ///< Cut knob: how broad the ground border is.
+uniform float leadP;  ///< Lead knob: thin or thick lead, 0..1.
+uniform float cutP;   ///< Cut knob: how broad the ground border is, 0..1.
 uniform float hueP;   ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 
 /**  Pseudo-random number 0..1 from a 2D point.
@@ -526,11 +531,11 @@ void main()
     vec4  r = mirrorsAt( mirrorRay( p ), tube, d );
     float top = 0.05, way = 0.021 * sceneTime + 0.10 * audioPhase;
     for ( int i = 0; i < Notes; ++i )
-        top = max( top, audioChroma[i] );
+        top = max( top, audioChromaSlow[i] );
     for ( int i = 0; i < Notes; ++i )
     {
         float a = 0.5235988 * float( i ) + way,
-              on = smoothstep( 0.12, 0.85, audioChroma[( 7 * i ) % 12] / ( top + 0.03 ) );
+              on = smoothstep( 0.12, 0.85, audioChromaSlow[( 7 * i ) % 12] / ( top + 0.03 ) );
         vec2  c = axis.xy + axis.z * ( 0.60 + 0.30 * cos( 3.0 * a - 1.7 * way + 0.6 ) ) * vec2( cos( a ), sin( a ) );
         gPane[i] = vec4( mirrorsAt( mirrorRay( c ), tube, d ).xy, 0.075 * axis.z * axis.z * on, on );
     }

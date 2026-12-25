@@ -2306,6 +2306,11 @@ private:
         for ( double f : Fixed )
             if ( std::fabs( a - f ) < 2e-4 * std::max( 1.0, f ) )
                 return false;
+        // A turn and its parts in short, as 6.28 or 1.57: where a seed or an angle begins, not how much of something.
+        static const double Turns[] = { 0.785398, 1.570796, 3.141593, 6.283185, 9.424778, 12.566371 };
+        for ( double f : Turns )
+            if ( std::fabs( a - f ) < 6e-4 * f )
+                return false;
         const size_t dot = text.find( '.' );
         if ( dot != std::string::npos )
         {

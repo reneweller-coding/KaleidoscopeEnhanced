@@ -4139,7 +4139,7 @@ void modulationChecks()
             "#version 330 core\nout vec4 fragColor;\nuniform float sceneTime;\n"
             "float hash11( float n ) { return fract( sin( n * 127.1 ) * 43758.5453 ); }\n"
             "void main(){ const float C = 0.37; vec2 p = gl_FragCoord.xy / 100.0;\n"
-            "  float a = sin( p.x * 6.3 ) + 0.42 * cos( 0.7 * sceneTime );\n"
+            "  float a = sin( p.x * 6.3 ) + 0.42 * cos( 0.7 * sceneTime ) + 0.36 * sin( 6.28 * p.y + 1.57 );\n"
             "  fragColor = vec4( a * 0.8 + hash11( p.y ) * C, 0.0, 0.0, 1.0 ); }\n";
         const modscan::Scan                 sc( src );
         const std::vector<modscan::Literal> lit = sc.literals();
@@ -4158,6 +4158,8 @@ void modulationChecks()
         check( !find( "127.1" ) && !find( "0.37" ) && !find( "100.0" ),
                "no candidates in a hash, a const declaration, or a huge value",
                std::to_string( lit.size() ) + " candidates" );
+        check( !find( "6.28" ) && !find( "1.57" ),
+               "a turn and its quarter in short are where a wave begins: no candidates" );
         const std::vector<modscan::Literal> pick = sc.pickLiterals( 6 );
         const std::string                   re = sc.rewrite( pick );
         check( !pick.empty()
