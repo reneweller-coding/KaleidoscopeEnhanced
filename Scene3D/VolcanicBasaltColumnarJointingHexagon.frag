@@ -62,7 +62,7 @@ void main()
     float spec = pow( max( 0.0, dot( reflect( -light_dir, vNormal ), vec3( 0.0, 0.0, 1.0 ) ) ), 24.0 )
                  * ( specularP > 0.01 ? specularP : 1.2 );
 
-    vec2 photo_uv = fract( vNormal.xy * 0.5 + 0.5 );
+    vec2 photo_uv = 1.0 - abs( fract( 0.5 * ( vNormal.xy * 0.5 + 0.5 ) ) * 2.0 - 1.0 );
     vec3 photo = img( photo_uv );
 
     vec3 col = vCol * ( 0.6 + 0.4 * photo ) * ( 0.42 + 0.68 * diff );

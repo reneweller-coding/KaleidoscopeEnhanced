@@ -265,7 +265,7 @@ void main()
                               imgPalette( band * 0.4 + 0.1 ) * 1.15, 0.45 );
 
     // Rock substrate photo texturing
-    vec3 rock_photo = img( fract( teUV * 3.0 ) );
+    vec3 rock_photo = img( 1.0 - abs( fract( 0.5 * ( teUV * 3.0 ) ) * 2.0 - 1.0 ) );
     // The substrate was 0.08 x photo, i.e. essentially black, so everything that
     // was not a crystal facet contributed nothing at all to the picture.
     vec3 rock_base = vec3( 0.20, 0.16, 0.24 ) * ( 0.35 + 0.95 * rock_photo );

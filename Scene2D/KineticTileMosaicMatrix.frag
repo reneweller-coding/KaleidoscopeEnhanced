@@ -103,7 +103,7 @@ void main()
 
     // Sample photo at the tile center
     vec2  photo_uv = ( tile_id / ( 28.0 * den ) ) * 0.5 + vec2( 0.5 );
-    vec3  tile_photo = img( fract( photo_uv ) );
+    vec3  tile_photo = img( 1.0 - abs( fract( 0.5 * ( photo_uv ) ) * 2.0 - 1.0 ) );
     float tile_lum = dot( tile_photo, vec3( 0.299, 0.587, 0.114 ) );
 
     // Spectrum band elevation per tile column

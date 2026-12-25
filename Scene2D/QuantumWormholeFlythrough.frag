@@ -152,7 +152,8 @@ vec3 flightView( vec2 uv, float cz, bool universe2, float t, float r_throat, flo
 
     // Swirl texture mapping at exit
     celestial_uv += vec2( t * 0.05, 0.0 );
-    vec3 star_sample = img( fract( celestial_uv ) );
+    // (there and back, round the turn and along: neither the photo's edges nor the angle's jump shows)
+    vec3 star_sample = img( vec2( abs( fract( celestial_uv.x ) * 2.0 - 1.0 ), celestial_uv.y ) );
 
     // Colors of Universe 1 (cool blues/cyans) vs Universe 2 (warm fiery magentas/golds)
     vec3 pal_u1 = imgPalette( rd.z * 0.5 + 0.2 );

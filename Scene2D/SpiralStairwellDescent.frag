@@ -84,93 +84,53 @@ void main()
     vec2  p = ( gl_FragCoord.xy / resolution - 0.5 ) * vec2( aspect, 1.0 );
 
     float       hue = ( hueP > 0.001 ) ? hueP : 0.0;
-    float       steps_per_turn = 12.0 + 8.0 * clamp( turnsP, 0.0, 1.0 );
-    float       r_in = 0.12 + 0.1 * clamp( wellP, 0.0, 1.0 );    // the well
-    const float r_out = 1.0;                                     // outer wall
-    float       rise_total = 1.0;                                // height of one turn
-    float       descent = sceneAdvance * 0.5 + sceneTime * 0.12; // in turns
+    float steps_per_turn = floor( 12.5 + 8.0 * clamp( turnsP, 0.0, 1.0 ) ); // whole: the stairs close round the well
+    float       r_in = 0.12 + 0.1 * clamp( wellP, 0.0, 1.0 );                     // the well
+    const float r_out = 1.0;                                                      // outer wall
+    const float Spread = 1.04;                                                    // a ray's way outward per depth
+    float       descent = sceneAdvance * 0.5 + sceneTime * 0.12;                  // in turns
 
-    // Looking down the axis: each pixel is a ray from the eye at height 0
-    // down into the well.  A point at depth d (below the eye) at radius r
-    // projects to screen radius r / (d * 0.52).  Invert: for this pixel with
-    // screen radius R and angle a, the ray hits the staircase at the depth
-    // where the helix's step surface is at radius R * d * 0.52.
-    float R = length( p );
+    // Looking down the axis: each pixel is a ray from the eye at height 0 down into the well.  A point at depth d
+    // (below the eye) at radius r projects to screen radius r / ( d * Spread ), so this pixel's ray is over the stairs
+    // from depth r_in / ( R * Spread ) to the outer wall at r_out / ( R * Spread ).
+    float R = max( length( p ), 1e-4 );
     float a = atan( p.y, p.x );
+    float along = a / 6.2831853 * steps_per_turn; // in steps, -half a turn .. half a turn
+    float within = fract( along );                // the place across the step
     vec3  col = vec3( 0.0 );
-    // March depth: the step surfaces are the treads (horizontal) at heights
-    // that depend on the angle: tread height h(theta) = -(theta / 2pi +
-    // stepIndex) * rise_total, quantised into steps.  We march d and test
-    // whether the radius at that depth is between r_in and r_out and whether
-    // the tread at that angle is above the ray.
-    float trans = 1.0;
-    float hit_d = -1.0;
-    float hit_r = 0.0;
-    float hit_ang = 0.0;
-    float hit_step = 0.0;
-    float wall_hit = 0.0;
-    float d = 0.15;
-    for ( int i = 0; i < 90; ++i )
-    {
-        float r = R * d * 0.52 * 2.0; // radius at this depth
-        if ( r > r_out )
-        {
-            wall_hit = 1.0;
-            hit_d = d;
-            hit_r = r;
-            hit_ang = a;
-            break;
-        }
-        if ( r > r_in )
-        {
-            // Tread height at this angle (helix descending clockwise): the
-            // continuous helix height plus the quantisation into steps.
-            float turns_here = ( a / 6.2831853 );                                      // -0.5..0.5
-            float k = floor( ( d + descent - turns_here * rise_total ) / rise_total ); // which turn
-            float h_helix = ( turns_here + k ) * rise_total - descent; // height (depth) of the helix at this angle in
-                                                                       // turn
-                                                                       // k
-            float step_idx = floor( turns_here * steps_per_turn + k * steps_per_turn );
-            float h_step = ( step_idx / steps_per_turn ) * rise_total - descent;
-            // The ray at depth d has passed the tread if d >= h_step (tread is
-            // a horizontal surface at depth h_step, at this angle).
-            // (a tread at least as thick as the march's step since 04.12.2026: farther in, the step outgrew the 0.08 of
-            // a tread, and as the stairs descended a tread was caught by a sample in one frame and slipped between two
-            // in the next -- 23 frames of a blinking tile in 22 s on the bench with the event piece)
-            if ( d >= h_step && d < h_step + max( 0.02 + 0.06, 0.045 + d * 0.03 ) )
-            {
-                hit_d = h_step;
-                hit_r = r;
-                hit_ang = a;
-                hit_step = step_idx;
-                break;
-            }
-        }
-        d += 0.045 + d * 0.03;
-        if ( d > 9.0 )
-            break;
-    }
-    if ( hit_d > 0.0 )
+    // The treads lie at this angle at the depths tread_0 + turn, one below the other: the first one the ray meets over
+    // the stairs is the one seen.  (Marched in 90 steps until 25.12.2026, and wherever a tread fell between two of them
+    // the view went on into the depth: the stairs were splinters.)
+    float tread_0 = floor( along ) / steps_per_turn - descent;
+    float turn_no = ceil( max( 0.1, r_in / ( R * Spread ) ) - tread_0 );
+    float d_tread = tread_0 + turn_no;
+    float d_wall = r_out / ( R * Spread );
+    float wall_hit = ( d_tread > d_wall ) ? 1.0 : 0.0;
+    float hit_d = min( d_tread, d_wall );
+    if ( hit_d < 9.0 )
     {
         if ( wall_hit > 0.5 )
         {
-            // Outer wall: stone with lamps at every turn.
-            float turn = fract( ( hit_d + descent ) / rise_total );
+            // Outer wall: stone with lamps at every turn, one band of the spectrum to a lamp.
+            float turn = hit_d + descent;
             float lamp = pow( 0.5 + 0.5 * cos( turn * 6.2831853 ), 20.0 );
-            int   band = int( mod( floor( ( hit_d + descent ) / rise_total ) + 8.0, 32.0 ) );
+            int   band = int( mod( floor( turn + 0.5 ), 32.0 ) );
             float e = clamp( audioSpectrum[band] * 1.6, 0.0, 1.0 );
-            vec3  stone = imgPalette( hue * 0.159 + 0.6 ) * 0.25 * ( 0.5 + 0.5 * cos( hit_ang * 24.0 ) * 0.2 );
+            vec3  stone = imgPalette( hue * 0.159 + 0.6 ) * 0.25 * ( 0.5 + 0.5 * cos( a * 24.0 ) * 0.2 );
             col = stone * ( 0.4 + 0.6 * audioLevel ) + imgPalette( hue * 0.159 + 0.05 ) * lamp * ( 0.4 + 1.6 * e );
         }
         else
         {
-            // A tread: the photo inlaid, radial grain, nosing highlight.
-            float u = ( hit_r - r_in ) / ( r_out - r_in );
-            vec2  uv = vec2( fract( hit_step / steps_per_turn * 3.0 ), u );
+            // A tread: the photo inlaid, running on from step to step there and back, the step above throwing its
+            // shadow.
+            float u = ( hit_d * R * Spread - r_in ) / ( r_out - r_in );
+            float run = ( a / 6.2831853 + turn_no ) * 1.5;
+            vec2  uv = vec2( abs( fract( run ) * 2.0 - 1.0 ), clamp( u, 0.0, 1.0 ) );
             vec3  tread = img( uv ) * imgPalette( hue * 0.159 + 0.15 ) * 1.6;
-            float nose = exp( -abs( fract( hit_ang / 6.2831853 * steps_per_turn ) - 0.5 ) * 12.0 );
+            tread *= 0.45 + 0.55 * smoothstep( 0.0, 0.35, within );
+            float nose = exp( -abs( within - 0.5 ) * 12.0 );
             col = tread * ( 0.5 + 0.5 * audioLevel )
-                  + imgPalette( hue * 0.159 + 0.9 ) * nose * ( 0.15 + 0.6 * audioKick ) * step( 0.85, u );
+                  + imgPalette( hue * 0.159 + 0.9 ) * nose * ( 0.15 + 0.6 * audioKick ) * smoothstep( 0.8, 0.88, u );
             // Banister at the inner edge.
             float ban = exp( -abs( u - 0.06 ) * 30.0 );
             col += imgPalette( hue * 0.159 + 0.85 ) * ban * ( 0.3 + 1.0 * audioKick );

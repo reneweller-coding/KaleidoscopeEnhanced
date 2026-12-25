@@ -86,7 +86,7 @@ void main()
     vec2 uv = ( gl_FragCoord.xy - 0.5 * resolution.xy ) / min( resolution.x, resolution.y );
 
     float spd = ( speedP > 0.01 ) ? speedP : 1.0;
-    float n_ctene = ( cteneRowsP > 1.0 ) ? cteneRowsP : 8.0;
+    float n_ctene = ( cteneRowsP > 1.0 ) ? floor( cteneRowsP + 0.5 ) : 8.0; // whole, or one row is cut off
     float irid = ( iridescenceP > 0.01 ) ? iridescenceP : 1.2;
     float glw = ( glowP > 0.01 ) ? glowP : 1.0;
 
@@ -109,7 +109,7 @@ void main()
     float a_row = mod( a + seg * 0.5, seg ) - seg * 0.5;
 
     // Running rainbow diffraction grating waves traveling along ctene rows
-    float ctene_phase = a * 3.0 * irid - t * 4.0;
+    float ctene_phase = a * floor( 3.0 * irid + 0.5 ) - t * 4.0; // (whole waves round the body)
     vec3  rainbow_diffraction = vec3(
                                     sin( ctene_phase ),
                                     sin( ctene_phase + 2.094 ),
@@ -133,7 +133,9 @@ void main()
     float internal_lantern = exp( -r * 8.0 ) * ( 0.16 + 0.35 * audioKick );
 
     // Sample distorted background photo through transparent gelatinous body
-    vec2 sample_uv = fract( uv * 0.5 + vec2( sin( a * 4.0 ), cos( a * 4.0 ) ) * 0.03 + 0.5 );
+    vec2 sample_uv = 1.0
+                     - abs( fract( 0.5 * ( uv * 0.5 + vec2( sin( a * 4.0 ), cos( a * 4.0 ) ) * 0.03 + 0.5 ) ) * 2.0
+                            - 1.0 );
     vec3 tex_col = img( sample_uv );
 
     // Translucent jelly color

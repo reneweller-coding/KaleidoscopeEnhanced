@@ -157,7 +157,8 @@ void main()
         if ( abs( d ) < 0.003 || tot_dist > 12.0 )
         {
             pulse_hit = cur_pulse;
-            vec2 sample_uv = fract( vec2( atan( p.y, p.x ) / 6.2831853 + 0.5, p.z * 0.2 ) );
+            // (there and back, round the turn and along: neither the photo's edges nor the angle's jump shows)
+            vec2 sample_uv = abs( fract( vec2( atan( p.y, p.x ) / 6.2831853 + 0.5, p.z * 0.1 ) ) * 2.0 - 1.0 );
             vec3 tex_col = img( sample_uv );
             vec3 pal_col = imgPalette( p.z * 0.15 + t * 0.05 );
             hit_col = mix( tex_col, pal_col, 0.5 ) * ( 0.6 + 0.4 * ( 1.0 - d ) );

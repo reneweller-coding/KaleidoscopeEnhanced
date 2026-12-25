@@ -149,7 +149,7 @@ void main()
         float edge_glow = exp( -abs( d_edge ) * ( 22.0 + 10.0 * audioCentroid ) ) * glw;
 
         // Sample distorted background photo
-        vec2 sample_uv = fract( p_pen * 0.15 + 0.5 );
+        vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( p_pen * 0.15 + 0.5 ) ) * 2.0 - 1.0 );
         vec3 tex_col = img( sample_uv );
         vec3 pal_col = imgPalette( ln * 0.25 + pot * 0.3 );
 

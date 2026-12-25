@@ -144,7 +144,7 @@ void main()
     vec2  obj = q / s; // 0..1-ish in the cell
     float c2 = cos( rot ), s2 = sin( rot );
     vec2  ouv = mat2( c2, -s2, s2, c2 ) * ( obj - 0.5 ) * 0.8 + 0.5 + vec2( sceneAdvance * 0.01, 0.0 );
-    vec3  col = img( fract( ouv ) ) * 1.6 + 0.06;
+    vec3  col = img( 1.0 - abs( fract( 0.5 * ( ouv ) ) * 2.0 - 1.0 ) ) * 1.6 + 0.06;
     // Tint per reflection depth is what a real teleidoscope does with its
     // slightly absorbing mirrors: darken with distance from the centre.
     col *= 0.7 + 0.3 * exp( -r * 1.2 );

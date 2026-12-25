@@ -141,7 +141,8 @@ void main()
     vec2  defl_uv = uv * ( 1.0 - deflection * 0.6 );
     defl_uv = rot2D( deflection * 1.5 + t * 0.2 ) * defl_uv;
 
-    vec2 photo_uv = fract( ( defl_uv * resolution.y + 0.5 * resolution ) / resolution );
+    vec2 photo_uv = 1.0
+                    - abs( fract( 0.5 * ( ( defl_uv * resolution.y + 0.5 * resolution ) / resolution ) ) * 2.0 - 1.0 );
     vec3 photo = img( photo_uv );
 
     // Quantum Hawking radiation particles streaming outwards: r > r_s

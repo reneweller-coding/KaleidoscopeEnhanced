@@ -178,12 +178,12 @@ void main()
         // Sample coordinates along magnetic sheath for photo mapping
         if ( sheath_dist < 0.15 && photo_weight < 1.0 )
         {
-            sampled_coord = vec2( angle * 0.15915, z * 0.2 + t * 0.1 );
+            sampled_coord = vec2( angle * 0.15915494, z * 0.1 + t * 0.05 );
             photo_weight += 0.2;
         }
     }
 
-    vec3 photo = img( fract( sampled_coord + 0.5 ) );
+    vec3 photo = img( abs( fract( sampled_coord + 0.5 ) * 2.0 - 1.0 ) ); // there and back: no edge
 
     // Core relativistic beam color (Cherenkov electric blue / violet / white)
     vec3 beam_color = imgPalette( 0.25 * shock_diamonds ) * 1.3;

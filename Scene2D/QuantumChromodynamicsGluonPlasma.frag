@@ -128,7 +128,7 @@ void main()
 
     // Photo texture embedded into the deconfined color fields
     vec2 photo_uv = uv * 0.5 + vec2( 0.5 ) + ( su3.xy - 0.5 ) * 0.1;
-    vec3 photo_plasma = img( fract( photo_uv ) );
+    vec3 photo_plasma = img( 1.0 - abs( fract( 0.5 * ( photo_uv ) ) * 2.0 - 1.0 ) );
 
     // High-temperature QCD colors: 4 Trillion Kelvin Fireball White/Magenta/Cyan
     vec3 qcd_white = vec3( 1.0, 0.98, 0.95 ) * 3.0;

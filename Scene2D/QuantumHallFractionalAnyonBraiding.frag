@@ -90,14 +90,14 @@ void main()
     vec2  uv = ( gl_FragCoord.xy - 0.5 * resolution ) / min( resolution.x, resolution.y );
     float t = time * 0.4 + audioAdvance * 0.35;
 
-    float n_antidots = ( antidotCountP > 1.0 ? antidotCountP : 3.0 );
+    float n_antidots = ( antidotCountP > 1.0 ? floor( antidotCountP + 0.5 ) : 3.0 );
     float r_orbit = ( anyonOrbitP > 0.01 ? anyonOrbitP : 1.0 ) * ( 0.35 + 0.1 * audioSwell );
 
     float total_anyon_glow = 0.0;
     float berry_phase = audioPhase * 0.5;
 
     // Simulate non-Abelian anyon orbits around multiple antidots
-    for ( float i = 0.0; i < 4.0; i += 1.0 )
+    for ( float i = 0.0; i < 6.0; i += 1.0 )
     {
         if ( i >= n_antidots )
             break;

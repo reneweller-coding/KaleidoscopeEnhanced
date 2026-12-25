@@ -195,7 +195,7 @@ void main()
     float ribs = 1.0 / ( 1.0 + de * zoom_level * 600.0 );
 
     // Sample distorted background photo
-    vec2 sample_uv = fract( z * 0.25 + 0.5 );
+    vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( z * 0.25 + 0.5 ) ) * 2.0 - 1.0 );
     vec3 tex_col = img( sample_uv );
 
     // Glowing Gothic lancet arch tracery lines. trap is an orbit trap on

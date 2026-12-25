@@ -136,7 +136,7 @@ vec3 vortexAt( float a, vec2 uv, float r, float spd, float twst, float glw, floa
         float ang1 = a + f1 * alpha * 6.2831853 + t * 0.2;
         vec2  uv1 = vec2( 0.5 ) + vec2( cos( ang1 ), sin( ang1 ) ) * rad1 * vortex_scale;
 
-        vec3 sample1 = img( fract( uv1 ) );
+        vec3 sample1 = img( 1.0 - abs( fract( 0.5 * ( uv1 ) ) * 2.0 - 1.0 ) );
         vec3 pal1 = imgPalette( f1 * 0.3 + a / 6.2831853 );
         col_acc += mix( sample1, pal1, 0.4 ) * w1;
         weight_acc += w1;
@@ -148,7 +148,7 @@ vec3 vortexAt( float a, vec2 uv, float r, float spd, float twst, float glw, floa
         float ang2 = -a - f2 * alpha * 6.2831853 - t * 0.15;
         vec2  uv2 = vec2( 0.5 ) + vec2( cos( ang2 ), sin( ang2 ) ) * rad2 * vortex_scale;
 
-        vec3 sample2 = img( fract( uv2 ) );
+        vec3 sample2 = img( 1.0 - abs( fract( 0.5 * ( uv2 ) ) * 2.0 - 1.0 ) );
         vec3 pal2 = imgPalette( f2 * 0.3 + 0.5 - a / 6.2831853 );
         col_acc += mix( sample2, pal2, 0.4 ) * w2;
         weight_acc += w2;

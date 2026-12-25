@@ -190,15 +190,16 @@ void main()
         // the GPU (precision); the bubble field had degenerated.
         float cell_hash = fract( sin( dot( i_cell, vec3( 12.9898, 78.233, 37.719 ) ) ) * 43758.5453 );
 
-        // Randomize bubble position within cell
+        // Random radius
+        float radius = 0.18 + 0.2 * hash11( cell_hash + 3.0 );
+
+        // Randomize bubble position within cell: as far as the bubble and its membrane stay inside, or the cell's wall
+        // cuts it off flat
         vec3 offset = vec3(
                           hash11( cell_hash ) - 0.5,
                           hash11( cell_hash + 1.0 ) - 0.5,
                           hash11( cell_hash + 2.0 ) - 0.5 )
-                      * 0.5;
-
-        // Random radius
-        float radius = 0.2 + 0.3 * hash11( cell_hash + 3.0 );
+                      * 2.0 * ( 0.41 - radius );
 
         // Calculate distance to this sphere
         vec3  local_p = f_cell - offset;

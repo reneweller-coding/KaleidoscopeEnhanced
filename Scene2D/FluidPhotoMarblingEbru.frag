@@ -175,12 +175,12 @@ void main()
 
     // Sample marbled photo texture
     vec2 marbled_uv = p * 0.8 + vec2( 0.5 );
-    vec3 photo_marbled = img( fract( marbled_uv ) );
+    vec3 photo_marbled = img( 1.0 - abs( fract( 0.5 * ( marbled_uv ) ) * 2.0 - 1.0 ) );
 
     // Specular liquid water surface sheen
     vec2  eps = vec2( 0.005, 0.0 );
-    vec3  p_x = img( fract( ( p + eps.xy ) * 0.8 + vec2( 0.5 ) ) );
-    vec3  p_y = img( fract( ( p + eps.yx ) * 0.8 + vec2( 0.5 ) ) );
+    vec3  p_x = img( 1.0 - abs( fract( 0.5 * ( ( p + eps.xy ) * 0.8 + vec2( 0.5 ) ) ) * 2.0 - 1.0 ) );
+    vec3  p_y = img( 1.0 - abs( fract( 0.5 * ( ( p + eps.yx ) * 0.8 + vec2( 0.5 ) ) ) * 2.0 - 1.0 ) );
     float lum_x = dot( p_x, vec3( 0.333 ) );
     float lum_y = dot( p_y, vec3( 0.333 ) );
     float lum0 = dot( photo_marbled, vec3( 0.333 ) );

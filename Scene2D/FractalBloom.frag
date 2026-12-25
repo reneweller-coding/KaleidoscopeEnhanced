@@ -125,7 +125,8 @@ void main()
 
         // The picture tiles into each fractal cell (a drifting crop, so the
         // fractal is coloured by the ever-changing image).
-        vec3 pic = img( fract( uv + 0.5 + 0.12 * vec2( cos( T * 0.1 ), sin( T * 0.08 ) ) ) );
+        vec3 pic = img(
+            1.0 - abs( fract( 0.5 * ( uv + 0.5 + 0.12 * vec2( cos( T * 0.1 ), sin( T * 0.08 ) ) ) ) * 2.0 - 1.0 ) );
         c *= mix( vec3( 1.0 ), pic * 1.7, 0.6 );
 
         // Each level a quarter of the rings' period after the one before, and the phase running out from the centre:

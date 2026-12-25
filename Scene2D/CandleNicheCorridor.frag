@@ -37,7 +37,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioOnset;     ///< Onset envelope (any instrument), 0..1.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
@@ -415,7 +416,8 @@ vec3 wall( float zw, float y, float side, float S, float walk, float fs, float p
     float       k = floor( zo / S + 0.5 );
     float       dz = zo - k * S, ny = y - YN;
     vec3        warm = famLight( fh, 0.75, 0.35 );
-    vec3        stone = tone( imgLod( fract( vec2( zw * 0.13, y * 0.4 + 0.3 ) ), 2.0 ), fh ) * 0.35;
+    vec3 stone = tone( imgLod( 1.0 - abs( fract( 0.5 * ( vec2( zw * 0.13, y * 0.4 + 0.3 ) ) ) * 2.0 - 1.0 ), 2.0 ), fh )
+                 * 0.35;
     float       light_sum = 0.0;
     for ( int j = -1; j <= 1; ++j )
     {
@@ -476,7 +478,9 @@ void main()
             float dz = zw - off - k * S;
             pool += flameSize( k * S + off - walk, fs ) * exp( -( dz * dz * 4.0 + pow( x - side * W, 2.0 ) * 6.0 ) );
         }
-        vec3 stone = tone( imgLod( fract( vec2( x * 0.3 + 0.5, zw * 0.11 ) ), 2.5 ), fh ) * 0.2;
+        vec3 stone = tone( imgLod( 1.0 - abs( fract( 0.5 * ( vec2( x * 0.3 + 0.5, zw * 0.11 ) ) ) * 2.0 - 1.0 ), 2.5 ),
+                           fh )
+                     * 0.2;
         col = ( stone * 0.3 + stone * warm * pool * 2.5 + warm * pool * 0.05 ) * exp( -0.06 * z_floor );
     }
     else

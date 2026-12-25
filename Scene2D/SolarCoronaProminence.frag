@@ -201,7 +201,7 @@ void main()
 
     // Photo texture mapping warped by magnetic convection
     vec2 photo_uv = st + vec2( sin( uv.y * 8.0 + t ), cos( uv.x * 8.0 - t ) ) * 0.04 * ( 1.0 + audioKick * 0.8 );
-    vec3 photo = img( fract( photo_uv ) );
+    vec3 photo = img( 1.0 - abs( fract( 0.5 * ( photo_uv ) ) * 2.0 - 1.0 ) );
 
     // EUV & H-alpha solar palette (deep crimson, solar gold, ionized violet-white)
     vec3 gran_color = palTint( mix( vec3( 0.9, 0.3, 0.05 ), vec3( 1.0, 0.85, 0.3 ), granule_luminance ),

@@ -258,7 +258,8 @@ void main()
                 float fr = length( fp.xz );
                 float ang = atan( fp.z, fp.x );
                 // Spiralling sheets between the strands.
-                float sheet = smoothstep( 1.45, 1.3, fr ) * ( 0.5 + 0.5 * sin( ang * g_Q * 0.5 + fr * 6.0 ) );
+                float sheet = smoothstep( 1.45, 1.3, fr )
+                              * ( 0.5 + 0.5 * sin( ang * floor( g_Q * 0.5 + 0.5 ) + fr * 6.0 ) );
                 vec3  fc = thinFilm( 2.0 + fr * 1.5 + 0.3 * sin( ang * 3.0 + T * 0.2 ) ) * ( 0.35 + 0.3 * swell );
                 col = mix( col, col + fc * 0.5, sheet * 0.6 );
             }

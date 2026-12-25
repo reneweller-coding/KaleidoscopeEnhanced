@@ -161,7 +161,7 @@ void main()
     float grid_line = smoothstep( 0.08, 0.0, min( grid_fract.x, grid_fract.y ) );
 
     // Sample slideshow texture on toroid coordinates
-    vec2 sample_uv = fract( hit_uv / 6.2831853 + 0.5 );
+    vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( hit_uv / 6.2831853 + 0.5 ) ) * 2.0 - 1.0 );
     vec3 tex_col = img( sample_uv );
     vec3 pal_col = imgPalette( hit_uv.x / 6.2831853 + t * 0.05 );
 

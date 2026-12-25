@@ -185,7 +185,7 @@ void main()
                 n4.w = map4D( pos4 + vec4( 0, 0, 0, eps ), fct ) - map4D( pos4 - vec4( 0, 0, 0, eps ), fct );
                 n4 = normalize( n4 );
 
-                vec2 uv_map = fract( pos4.xy * 0.4 + pos4.zw * 0.4 + 0.5 );
+                vec2 uv_map = 1.0 - abs( fract( 0.5 * ( pos4.xy * 0.4 + pos4.zw * 0.4 + 0.5 ) ) * 2.0 - 1.0 );
                 vec3 surf_col = img( uv_map ) * imgPalette( dot( pos4, vec4( 0.2, 0.3, 0.4, 0.1 ) ) );
                 col_channel = surf_col * ( 0.6 + 0.4 * abs( n4.z ) );
                 break;

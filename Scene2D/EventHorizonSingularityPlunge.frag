@@ -121,7 +121,7 @@ void main()
     float plasma_spiral = mix( sin( a * arm_lo + sp_phase ), sin( a * ( arm_lo + 1.0 ) + sp_phase ), fract( arms ) );
 
     // Sample slideshow texture on outer universe disk vs inner plasma
-    vec2 sky_uv = fract( sky_pos * 1.5 + 0.5 );
+    vec2 sky_uv = 1.0 - abs( fract( 0.5 * ( sky_pos * 1.5 + 0.5 ) ) * 2.0 - 1.0 );
     vec3 sky_col = img( sky_uv ) * ( 1.2 + 0.8 * audioLevel );
 
     // Mirrored, not wrapped: fract() cut the photo along the horizontal axis, where p_tidal.y crosses 0 (17.10.2026).

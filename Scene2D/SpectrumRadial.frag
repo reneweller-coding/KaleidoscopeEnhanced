@@ -99,7 +99,7 @@ void main()
     float r = length( p );
 
     // Per-activation character (constant during the scene):
-    float W = float( ( wedgesP >= 8 ) ? wedgesP : 64 );
+    float W = 2.0 * floor( 0.5 * float( ( wedgesP >= 8 ) ? wedgesP : 64 ) ); // even: the wedges come in mirrored pairs
     float half_w = W * 0.5;
     float petal_l = ( petalLenP <= 0.01 ) ? 0.72 : petalLenP;
     float rot_v = ( rotP <= 0.01 ) ? 1.0 : rotP;

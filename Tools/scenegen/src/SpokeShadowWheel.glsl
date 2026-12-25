@@ -31,7 +31,7 @@ void main()
     vec2 cen = vec2(0.15 * sin(0.015 * sceneTime), 0.02);
     vec2 d = p - cen;
     float r = length(d), a = atan(d.y, d.x);
-    float N = 12.0 + 18.0 * clamp(spokeP, 0.0, 1.0);
+    float N = floor(12.5 + 18.0 * clamp(spokeP, 0.0, 1.0));   // whole, or one gap is cut off
     float w = 0.08 * audioAdvance + 0.15 * sceneTime;
     float R = 0.46;
     float s = (a - w) / 6.2831853 * N;

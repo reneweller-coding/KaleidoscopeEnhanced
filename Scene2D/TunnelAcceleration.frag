@@ -102,7 +102,7 @@ vec4 look( int mirror_n )
 
     // kaleidoscope
     float sides_k = .5 * float( gSides );
-    float tau = 1. * 1.047;
+    float tau = 1.04719755; // a sixth of the turn, exactly: at 1.047 a sliver of a sector was left over
     a = mod( a, tau / sides_k );
     a = abs( a - tau / sides_k / 2. );
     a += time * speed + audioPhase; // base rotation + jump-free audio rotation

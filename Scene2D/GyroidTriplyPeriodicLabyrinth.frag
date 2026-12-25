@@ -264,7 +264,12 @@ void main()
         float spec = pow( max( dot( reflect( -light_dir, n ), -rd ), 0.0 ), 24.0 ) * atten;
 
         // UV projection for photo texture onto gyroid surface
-        vec2 photo_uv = fract( vec2( atan( n.z, n.x ) * 0.3183, p.z * 0.15 + dot( p.xy, n.yx ) * 0.1 ) );
+        vec2 photo_uv = 1.0
+                        - abs(
+                            fract( 0.5
+                                   * ( vec2( atan( n.z, n.x ) * 0.31830989, p.z * 0.15 + dot( p.xy, n.yx ) * 0.1 ) ) )
+                                * 2.0
+                            - 1.0 );
         vec3 photo = img( photo_uv );
 
         // Iridescent structural color

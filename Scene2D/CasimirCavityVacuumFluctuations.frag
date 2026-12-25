@@ -172,7 +172,7 @@ void main()
 
     // Dielectric mirror reflection photo mapping
     vec2 photo_uv = st + vec2( sin( uv.y * 10.0 + standing_modes ), cos( uv.x * 10.0 - standing_modes ) ) * 0.03 * flc;
-    vec3 photo = img( fract( photo_uv ) );
+    vec3 photo = img( 1.0 - abs( fract( 0.5 * ( photo_uv ) ) * 2.0 - 1.0 ) );
 
     // Quantum vacuum palette (deep indigo, electric cyan, violet-gold)
     vec3 vac_color = imgPalette( 0.30 * vac_fluct ) * ( 0.5 + 1.0 * vac_fluct );

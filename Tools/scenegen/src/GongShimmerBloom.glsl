@@ -40,7 +40,7 @@ void main()
     float t = 0.8 * sceneTime + 4.0 * audioPhase;
     float v = mix(nodal(p, m0, 30.0, t), nodal(p, m1, 30.0, t), f);
     float line = exp(-v * v * 60.0);
-    float rag = R * (1.0 + 0.04 * (valueNoise2(vec2(atan(p.y, p.x) * 3.0, 0.1 * sceneTime)) - 0.5));
+    float rag = R * (1.0 + 0.04 * (valueNoise2(3.0 * p / max(r, 1e-4) + vec2(0.0, 0.1 * sceneTime)) - 0.5));
     float disc = 1.0 - smoothstep(rag * 0.97, rag, r);
     float open = smoothstep(0.0, 0.3 + 0.5 * R, R - r);
     vec3 c = imgLod(p * 0.85 + 0.5, 0.6);

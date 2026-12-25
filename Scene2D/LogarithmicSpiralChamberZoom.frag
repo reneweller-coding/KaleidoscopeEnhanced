@@ -138,7 +138,8 @@ vec3 vortexAt( float a, vec2 uv, float r, float spd, float s_growth, float n_cha
                           + 0.5;
 
     // Sample distorted background photo
-    vec2 sample_uv = fract( vec2( chamber_frac, a / 6.2831853 + 0.5 ) );
+    // (there and back round the shell: the photo's edges met in a line)
+    vec2 sample_uv = vec2( chamber_frac, abs( fract( a / 6.2831853 + 0.5 ) * 2.0 - 1.0 ) );
     vec3 tex_col = img( sample_uv );
 
     // Golden spiral palette

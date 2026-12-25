@@ -133,7 +133,7 @@ void main()
 
     // Photo texture mapping on dielectric mirror coatings
     vec2 photo_uv = st + vec2( strain_plus, -strain_plus ) * 0.05;
-    vec3 photo = img( fract( photo_uv ) );
+    vec3 photo = img( 1.0 - abs( fract( 0.5 * ( photo_uv ) ) * 2.0 - 1.0 ) );
 
     // Nd:YAG 1064nm infrared laser & green frequency doubled palette
     vec3 laser_green = vec3( 0.1, 1.0, 0.4 );

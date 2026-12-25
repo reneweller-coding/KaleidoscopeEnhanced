@@ -213,7 +213,8 @@ void main()
         float spec = pow( max( dot( reflect( rd, n ), light ), 0.0 ), 32.0 );
 
         // Photo texture mapped to manifold coordinates
-        vec2 photo_uv = fract( vec2( atan( p.y, p.x ), p.z ) * 0.5 + 0.5 );
+        // (there and back, round the turn and along: neither the photo's edges nor the angle's jump shows)
+        vec2 photo_uv = abs( fract( vec2( atan( p.y, p.x ) * 0.31830989, p.z * 0.25 + 0.25 ) ) * 2.0 - 1.0 );
         vec3 photo = img( photo_uv );
 
         vec3 manifold_color = imgPalette( ( g_field * 8.0 + audioCentroid * 3.0 ) * 0.159 );

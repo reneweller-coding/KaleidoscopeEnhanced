@@ -35,7 +35,8 @@ void main()
     vec2 c = cell;
     for (int i = 0; i < 24; ++i) {
         if (dot(c, c) < 0.25) break;
-        float ang = atan(-c.y, -c.x) - 0.5235988;
+        // (a hair to one side: a way that leads exactly along a cell's corner was led left at one pixel and right at the next)
+        float ang = atan(-c.y, -c.x) - 0.5135988;
         float k = floor(ang / 1.0471976 + 0.5);
         vec2 nrm = vec2(cos(k * 1.0471976 + 0.5235988), sin(k * 1.0471976 + 0.5235988));
         // reflect across the shared wall (half a step toward the centre) and step into the next cell

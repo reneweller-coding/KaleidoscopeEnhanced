@@ -103,7 +103,9 @@ float hash21( vec2 p )
 vec3 sky( vec2 q, float alt, float hue )
 {
     // alt = 0 outside, 1 inside: scale and tint of the nebula change.
-    vec2  nuv = fract( q * mix( 0.3, 0.55, alt ) + 0.5 + vec2( sceneAdvance * 0.003, 0.0 ) );
+    vec2  nuv = 1.0
+                - abs( fract( 0.5 * ( q * mix( 0.3, 0.55, alt ) + 0.5 + vec2( sceneAdvance * 0.003, 0.0 ) ) ) * 2.0
+                       - 1.0 );
     vec3  neb = img( nuv );
     vec3  neb_out = neb * imgPalette( hue * 0.159 + 0.6 ) * 1.4;
     vec3  neb_in = ( 1.0 - neb ) * imgPalette( hue * 0.159 + 0.1 ) * 1.6;

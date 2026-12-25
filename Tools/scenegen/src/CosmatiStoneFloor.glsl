@@ -34,7 +34,8 @@ vec3 ringStones(vec2 ci, float S, float a, float ring, float ringw, float fr, fl
     vec2 cp = (ci * S) + (0.5 * S) * ((ring + 0.5) * ringw) * vec2(cos(ac), sin(ac));
     vec3 c = imgLod(cp * 0.85 + 0.5, 1.3);
     c = mix(vec3(luma(c)), c, 1.3);
-    float gold = step(0.9, hash21(vec2(k, ring + ci.x * 3.0 + ci.y * 5.0)));
+    // (the stones are numbered modulo their count, so one keeps its colour while it turns past the left)
+    float gold = step(0.9, hash21(vec2(mod(k, N), ring + ci.x * 3.0 + ci.y * 5.0)));
     c = mix(c, vec3(0.95, 0.75, 0.3), gold * 0.8);
     float edge = smoothstep(0.0, 0.1, fk) * (1.0 - smoothstep(0.9, 1.0, fk)) * smoothstep(0.0, 0.1, fr) * (1.0 - smoothstep(0.9, 1.0, fr));
     return c * (0.45 + 0.65 * edge) + vec3(0.8, 0.77, 0.7) * (1.0 - edge) * 0.35;

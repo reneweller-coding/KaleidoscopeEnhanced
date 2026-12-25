@@ -100,7 +100,7 @@ void main()
     float hue = ( hueP > 0.0 ) ? hueP : 0.0;
 
     // Photo texture mapping along liquid crystal ribbons
-    vec3 photo = img( fract( vTexCoord ) );
+    vec3 photo = img( 1.0 - abs( fract( 0.5 * ( vTexCoord ) ) * 2.0 - 1.0 ) );
 
     // Cholesteric Bragg circular reflection color palette (iridescent emerald, sapphire, ruby)
     vec3 bragg_color = imgPalette( ( vWorldPos.z * 3.0 + vHelixPhase * 6.28 + audioPhase ) * 0.159 );

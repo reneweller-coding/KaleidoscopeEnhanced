@@ -78,7 +78,7 @@ void main()
     float hoop = exp(-pow((0.5 - abs(fract(th) - 0.5)) / (1.5 * dt / 8.0 + 0.004), 2.0));
     // the paper: the photo in broad patches round and along
     vec2 puv = vec2(0.5 + 0.3 * cos(a), 0.5 + 0.3 * sin(a)) + vec2(0.0, 0.07 * floor(th));
-    vec3 paper = tone(imgLod(fract(puv), 4.0), fh);
+    vec3 paper = tone(imgLod(1.0 - abs(fract(0.5 * (puv)) * 2.0 - 1.0), 4.0), fh);
     vec3 warm = famLight(fh, 0.75, 0.3 + 0.3 * clamp(warmP, 0.0, 1.0));
     paper = mix(paper, warm * (0.4 + 0.8 * luma(paper)), 0.35);
     float pulse = onsetAgo(max(ZF - z, 0.0) / C);

@@ -144,7 +144,7 @@ void main()
     paper *= 0.94 + 0.06 * hash21( cell + 5.0 );
 
     // Panel colour: posterised image sample at the cell centre.
-    vec3 inkc = poster( img( fract( cell / g + 0.5 / g + 0.31 ) ) );
+    vec3 inkc = poster( img( 1.0 - abs( fract( 0.5 * ( cell / g + 0.5 / g + 0.31 ) ) * 2.0 - 1.0 ) ) );
     inkc = hueRot( inkc, paletteP );
 
     // Choose the primitive per panel.

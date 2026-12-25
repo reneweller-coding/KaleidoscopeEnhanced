@@ -135,7 +135,7 @@ void main()
     {
         // INTERIOR: the hull itself -- near-black iron with a faint ember
         // texture, the iconic silhouette against the fire outside.
-        vec3 ember = img( fract( z * 0.15 + 0.5 ) );
+        vec3 ember = img( 1.0 - abs( fract( 0.5 * ( z * 0.15 + 0.5 ) ) * 2.0 - 1.0 ) );
         fire_col = vec3( 0.02, 0.015, 0.02 ) + ember * 0.06;
     }
     else
@@ -143,7 +143,7 @@ void main()
         // EXTERIOR: fire gradient hugging the boundary. High iteration
         // counts (close to the set) burn bright, open water stays dark.
         float g = pow( clamp( iter_count / 42.0, 0.0, 1.0 ), 1.1 );
-        vec2  sample_uv = fract( z * 0.2 + 0.5 );
+        vec2  sample_uv = 1.0 - abs( fract( 0.5 * ( z * 0.2 + 0.5 ) ) * 2.0 - 1.0 );
         vec3  tex_col = img( sample_uv );
         vec3  pal_a = imgPalette( g * 0.55 + trap * 0.10 );
         vec3  pal_b = imgPalette( g * 0.55 + 0.5 );

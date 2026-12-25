@@ -169,7 +169,7 @@ void main()
     // A diamond photographed shows a sharp black-and-white mosaic: each
     // facet sees either the bright surroundings or the dark camera, split by
     // the pavilion's arrows reflected inside it.
-    vec3  body = img( fract( refl ) );
+    vec3  body = img( 1.0 - abs( fract( 0.5 * ( refl ) ) * 2.0 - 1.0 ) );
     float g = dot( body, vec3( 0.333 ) );
     float arrows = step( 0.5, fract( ( a / sector ) * 2.0 + 0.25 + ( ring == 0.0 ? 0.0 : hash21( fid ) ) ) );
     float bright = step( 0.45, hash21( fid + 7.0 ) ) * 0.8 + arrows * 0.35;

@@ -22,7 +22,7 @@ void main()
     float zoom = fracZoom(run, depth);
     float h = audioHarmAdvance;
     float ph = 0.3 * sceneTime + 3.0 * audioPhase;
-    float pw = 2.0 + 2.0 * (0.5 - 0.5 * cos(0.35 * h)) + 0.5 * sw;
+    float pw = 2.0 + 2.0 * (0.5 - 0.5 * cos(0.35 * h)) + 0.5 * sw, pn = floor(pw);
     vec2 c = p * 2.6 * zoom + vec2(0.1, 0.0) * zoom;
     vec2 z = vec2(0.0);
     vec2 z0 = c;
@@ -31,7 +31,9 @@ void main()
     float esc = 1.0;
     for (int i = 0; i < 40; ++i) {
         if (i >= 30) break;
-        z = fcPow(z, pw) + c;
+        // two whole powers, the one fading into the other: a broken power is not the same after one turn, and tore the
+        // picture along a line at every step of the orbit
+        z = mix(fcPow(z, pn), fcPow(z, pn + 1.0), pw - pn) + c;
         if (dot(z, z) > 16.0) { esc = float(i) / float(30); break; }
         vec4 tr = fracTrap(z, 1.7);
         float w = tr.a * exp(-3.0 * 0.06 * float(i));

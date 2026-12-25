@@ -30,7 +30,7 @@ void main()
             q *= 2.0;
             lvl += 1.0;
         } else {
-            vec2 loc = fract(q * 2.0);
+            vec2 loc = 1.0 - abs(fract(0.5 * (q * 2.0)) * 2.0 - 1.0);
             float e = 0.012 * exp2(0.5 * lvl);
             vec3 d;
             if (q.x >= 0.5 && q.y < 0.5) d = imgLod(loc + vec2(e, 0.0), lvl) - imgLod(loc - vec2(e, 0.0), lvl);

@@ -174,7 +174,7 @@ void main()
     vec2 photo_uv = ( warped_rel * resolution.y + 0.5 * resolution ) / resolution;
     // Langsame Hintergrund-Drift: das gelinste Feld zieht vorbei.
     photo_uv += vec2( t * 0.03, t * 0.012 );
-    photo_uv = fract( photo_uv );
+    photo_uv = 1.0 - abs( fract( 0.5 * ( photo_uv ) ) * 2.0 - 1.0 );
 
     vec3 photo = img( photo_uv );
 

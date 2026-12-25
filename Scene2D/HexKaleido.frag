@@ -71,7 +71,7 @@ vec3 imgPal( float x )
 {
     vec2 cc = vec2( 0.5 )
               + 0.32 * vec2( cos( time * 0.045 + audioPhase * 0.12 ), sin( time * 0.033 + audioPhase * 0.09 ) );
-    return img( fract( cc + 0.24 * vec2( cos( x ), sin( x * 1.31 ) ) ) );
+    return img( 1.0 - abs( fract( 0.5 * ( cc + 0.24 * vec2( cos( x ), sin( x * 1.31 ) ) ) ) * 2.0 - 1.0 ) );
 }
 
 

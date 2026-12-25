@@ -170,7 +170,7 @@ void main()
     // so the photo lives ON the lace and the field between the curves stays
     // dark. Written flat (the old pic*0.26) it was a full-frame pedestal that
     // became the modal luma bucket and swallowed everything else.
-    vec3 pic = img( fract( fp * 0.22 + 0.5 ) );
+    vec3 pic = img( 1.0 - abs( fract( 0.5 * ( fp * 0.22 + 0.5 ) ) * 2.0 - 1.0 ) );
     vec3 lit = imgPalette( 0.30 * audioValence + clamp( tn * 0.02, 0.0, 2.0 ) ) * 1.5;
 
     vec3 col = pic * ( 0.03 + 0.16 * halo )

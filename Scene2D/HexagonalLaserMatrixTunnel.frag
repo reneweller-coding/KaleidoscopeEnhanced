@@ -168,7 +168,7 @@ void main()
     laser_beams_acc = min( laser_beams_acc, 1.0 );
 
     // Hexagonal wall mirror texture
-    vec2 sample_uv = fract( hit_pos.xy * 0.3 + hit_pos.z * 0.2 + 0.5 );
+    vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( hit_pos.xy * 0.3 + hit_pos.z * 0.2 + 0.5 ) ) * 2.0 - 1.0 );
     vec3 tex_col = img( sample_uv );
     vec3 pal_col = imgPalette( hit_pos.z * 0.15 + 0.2 );
 

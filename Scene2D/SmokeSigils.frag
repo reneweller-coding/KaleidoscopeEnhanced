@@ -219,7 +219,7 @@ void main()
     // The lattice itself, faint, flashing on the kick.
     col += imgPalette( hue * 0.159 + 0.9 ) * gl * ( 0.05 + 0.35 * audioKick );
     // The photo far behind, dim.
-    col += img( fract( p * 0.5 + 0.5 ) ) * 0.05 * trans;
+    col += img( 1.0 - abs( fract( 0.5 * ( p * 0.5 + 0.5 ) ) * 2.0 - 1.0 ) ) * 0.05 * trans;
 
     vec3 cat_tone = max( col, 0.0 );
     cat_tone /= 1.0 + 0.35 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );

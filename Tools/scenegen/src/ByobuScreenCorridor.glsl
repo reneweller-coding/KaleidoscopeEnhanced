@@ -55,7 +55,7 @@ vec3 screens(float zw, float y, float side, float P, float open, float px, float
     vec2 puv = vec2((x / (S - gap)) * 0.8 + 0.1, 0.15 + 0.7 * y / 1.4);
     puv.x = side > 0.0 ? puv.x : 1.0 - puv.x;
     puv += vec2(0.31, 0.17) * mod(sid, 3.0);
-    vec3 paint = tone(imgLod(fract(puv), 1.5), fh);
+    vec3 paint = tone(imgLod(1.0 - abs(fract(0.5 * (puv)) * 2.0 - 1.0), 1.5), fh);
     float ang = 0.15 + 0.6 * open;                                    // the fold's angle
     float shade = 0.65 + 0.35 * sin(ang) * (mod(pi, 2.0) < 0.5 ? 1.0 : -1.0);
     float hinge = exp(-pow(min(px0, panelW - px0) / (1.5 * px + 0.002), 2.0));

@@ -185,7 +185,7 @@ void main()
     }
 
     // Sample distorted background photo
-    vec2 sample_uv = fract( uv * 0.4 + 0.5 );
+    vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( uv * 0.4 + 0.5 ) ) * 2.0 - 1.0 );
     vec3 tex_col = img( sample_uv );
 
     // Glowing 4D struts and vertex sparks. Near the vanishing point many of

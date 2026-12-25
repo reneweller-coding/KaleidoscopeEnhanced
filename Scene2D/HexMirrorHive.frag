@@ -37,7 +37,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 
@@ -237,7 +238,9 @@ void main()
     {
         if ( dot( c, c ) < 0.25 )
             break;
-        float ang = atan( -c.y, -c.x ) - 0.5235988;
+        // (a hair to one side: a way that leads exactly along a cell's corner was led left at one pixel and right at
+        // the next)
+        float ang = atan( -c.y, -c.x ) - 0.5135988;
         float k = floor( ang / 1.0471976 + 0.5 );
         vec2  nrm = vec2( cos( k * 1.0471976 + 0.5235988 ), sin( k * 1.0471976 + 0.5235988 ) );
         // reflect across the shared wall (half a step toward the centre) and step into the next cell

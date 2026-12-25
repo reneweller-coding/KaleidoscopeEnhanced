@@ -140,7 +140,7 @@ void main()
     float spd = ( speedP > 0.01 ) ? speedP : 1.0;
     float crv = ( curveP > 0.01 ) ? curveP : 1.0;
     float glw = ( glowP > 0.01 ) ? glowP : 1.0;
-    float sides = ( pSidesP > 1.0 ) ? pSidesP : 7.0;
+    float sides = ( pSidesP > 1.0 ) ? floor( pSidesP + 0.5 ) : 7.0; // whole, or one sector is cut off
 
     // Hyperbolic space drift & translation
     float t = time * 0.180 * spd + audioAdvance * 0.180 * spd;
@@ -187,7 +187,7 @@ void main()
     }
 
     // Dynamic texture lookup mapped on the folded hyperbolic domain
-    vec2 sample_uv = fract( z * 0.5 + 0.5 );
+    vec2 sample_uv = 1.0 - abs( fract( z * 0.25 + 0.25 ) * 2.0 - 1.0 ); // there and back: no edge
     vec3 tex_sample = img( sample_uv );
 
     // Color generation based on iteration depth and edge glow

@@ -94,7 +94,7 @@ void main()
     float spec = pow( max( dot( N, H ), 0.0 ), 24.0 );
 
     // Photo texture mapping onto magnetosphere heightfield
-    vec3 photo = img( fract( vTexCoord * 2.0 ) );
+    vec3 photo = img( 1.0 - abs( fract( 0.5 * ( vTexCoord * 2.0 ) ) * 2.0 - 1.0 ) );
 
     // Magnetic flux wireframe grid lines
     vec2  grid_lines = abs( fract( vTexCoord * 40.0 ) - 0.5 );

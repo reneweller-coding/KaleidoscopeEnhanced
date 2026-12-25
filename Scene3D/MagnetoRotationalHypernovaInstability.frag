@@ -103,7 +103,7 @@ void main()
     float r_core = length( vPos.xy );
     float central_core = exp( -dot( vPos, vPos ) * 1.5 ) * ( 1.0 + 3.0 * audioKick );
 
-    vec2 photo_uv = fract( vPos.xy * 0.3 + 0.5 );
+    vec2 photo_uv = 1.0 - abs( fract( 0.5 * ( vPos.xy * 0.3 + 0.5 ) ) * 2.0 - 1.0 );
     vec3 photo_sample = img( photo_uv );
 
     // Synchrotron brightness falls off along the flux tube; without a real

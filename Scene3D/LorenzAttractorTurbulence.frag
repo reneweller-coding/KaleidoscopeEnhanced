@@ -86,7 +86,7 @@ void main()
 
     // Photo texture modulation
     vec2 photo_uv = vec2( vT * 2.0, vRibbonID / 20.0 );
-    vec3 photo_col = img( fract( photo_uv ) );
+    vec3 photo_col = img( 1.0 - abs( fract( 0.5 * ( photo_uv ) ) * 2.0 - 1.0 ) );
 
     vec3 col = ( neon_col * core_glow * 1.8 + vec3( 1.0 ) * pulse * 2.5 + photo_col * 0.4 ) * glw;
     col += vec3( 0.2, 0.6, 1.0 ) * pow( edge, 8.0 ) * 1.5; // Bright center line

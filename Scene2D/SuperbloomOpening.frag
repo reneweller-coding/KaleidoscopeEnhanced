@@ -128,7 +128,7 @@ void main()
         float persp = 1.0 / max( d * 3.0, 0.15 );
         vec2  f = vec2( p.x * persp * 2.0, persp * 1.5 + 0.0 );
         // Ground: dry desert soil from the photo, greening with the bloom.
-        vec3 soil = ( img( fract( f * 0.15 ) ) * 0.35 + 0.45 )
+        vec3 soil = ( img( 1.0 - abs( fract( 0.5 * ( f * 0.15 ) ) * 2.0 - 1.0 ) ) * 0.35 + 0.45 )
                     * mix( vec3( 0.9, 0.75, 0.5 ), imgPalette( hue * 0.159 + 0.1 ), 0.25 ) * sun; // little photo share:
                                                                                                   // the tiling must not
                                                                                                   // show
@@ -160,7 +160,7 @@ void main()
         }
         float centre = smoothstep( scale * 0.3, scale * 0.2, length( fq ) );
         float has = step( 0.15, hash21( cell + 1.1 ) );
-        vec3  centre_col = img( fract( cell * 0.07 ) ) * 1.2 * vec3( 1.0, 0.9, 0.5 );
+        vec3  centre_col = img( 1.0 - abs( fract( 0.5 * ( cell * 0.07 ) ) * 2.0 - 1.0 ) ) * 1.2 * vec3( 1.0, 0.9, 0.5 );
         col = mix( col, petal_col * ( 0.7 + 0.3 * ( 1.0 - length( fq ) / scale ) ) * sun, petals * has );
         col = mix( col, centre_col * sun, centre * has );
         // Pollen glitter on the treble.

@@ -35,7 +35,8 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
@@ -170,7 +171,7 @@ void main()
     float zoom = fracZoom( run, depth );
     float h = audioHarmAdvance;
     float ph = 0.3 * sceneTime + 3.0 * audioPhase;
-    float pw = 2.0 + 2.0 * ( 0.5 - 0.5 * cos( 0.35 * h ) ) + 0.5 * sw;
+    float pw = 2.0 + 2.0 * ( 0.5 - 0.5 * cos( 0.35 * h ) ) + 0.5 * sw, pn = floor( pw );
     vec2  c = p * 2.6 * zoom + vec2( 0.1, 0.0 ) * zoom;
     vec2  z = vec2( 0.0 );
     vec2  z0 = c;
@@ -181,7 +182,9 @@ void main()
     {
         if ( i >= 30 )
             break;
-        z = fcPow( z, pw ) + c;
+        // two whole powers, the one fading into the other: a broken power is not the same after one turn, and tore the
+        // picture along a line at every step of the orbit
+        z = mix( fcPow( z, pn ), fcPow( z, pn + 1.0 ), pw - pn ) + c;
         if ( dot( z, z ) > 16.0 )
         {
             esc = float( i ) / float( 30 );

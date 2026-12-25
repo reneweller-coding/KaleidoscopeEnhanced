@@ -138,7 +138,11 @@ void main()
     col += imgPalette( t * 0.1 ) * core * 1.5;
 
     // Background photo projection with subtle anisotropic warp
-    vec2 bg_uv = fract( gl_FragCoord.xy / resolution + vec2( sin( p.y * 3.0 ), cos( p.x * 3.0 ) ) * 0.02 );
+    vec2 bg_uv = 1.0
+                 - abs(
+                     fract( 0.5 * ( gl_FragCoord.xy / resolution + vec2( sin( p.y * 3.0 ), cos( p.x * 3.0 ) ) * 0.02 ) )
+                         * 2.0
+                     - 1.0 );
     col = mix( img( bg_uv ) * 0.35, col, 0.75 + 0.25 * audioSwell );
 
     // Kick accent

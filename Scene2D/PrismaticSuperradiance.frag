@@ -121,9 +121,9 @@ void main()
 
         // Dispersion of photo texture through dichroic prisms
         vec2 prism_uv = p.xy * 0.2 + vec2( 0.5 );
-        vec3 photo_r = img( fract( prism_uv + vec2( 0.015 * disp, 0.0 ) ) );
-        vec3 photo_g = img( fract( prism_uv ) );
-        vec3 photo_b = img( fract( prism_uv - vec2( 0.015 * disp, 0.0 ) ) );
+        vec3 photo_r = img( 1.0 - abs( fract( 0.5 * ( prism_uv + vec2( 0.015 * disp, 0.0 ) ) ) * 2.0 - 1.0 ) );
+        vec3 photo_g = img( 1.0 - abs( fract( 0.5 * ( prism_uv ) ) * 2.0 - 1.0 ) );
+        vec3 photo_b = img( 1.0 - abs( fract( 0.5 * ( prism_uv - vec2( 0.015 * disp, 0.0 ) ) ) * 2.0 - 1.0 ) );
         vec3 dispersed_photo = vec3( photo_r.r, photo_g.g, photo_b.b );
 
         // Beam colors & Raman stimulated emission

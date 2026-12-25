@@ -193,7 +193,8 @@ void main()
     col += vec3( star ) * 0.6 * sky * step( RS * 1.3, r );
     col += mix( vec3( 0.25, 0.35, 0.6 ), vec3( 0.01, 0.015, 0.04 ), sky ) * 0.15 * ( 1.0 - photo );
     // The moon: black, a faint earthshine texture from the photo.
-    col = mix( col, img( fract( p * 0.8 + 0.5 ) ) * 0.03, moon_disc * ( 1.0 - photo ) );
+    col = mix( col, img( 1.0 - abs( fract( 0.5 * ( p * 0.8 + 0.5 ) ) * 2.0 - 1.0 ) ) * 0.03,
+               moon_disc * ( 1.0 - photo ) );
 
     vec3 cat_tone = max( col, 0.0 );
     cat_tone /= 1.0 + 0.35 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );

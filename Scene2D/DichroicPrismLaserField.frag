@@ -144,7 +144,7 @@ void main()
             exp( -abs( plate_dist ) * ( 20.0 + 10.0 * audioCentroid ) ) * glw * ( 1.0 + 2.0 * audioKick ), 0.5 );
 
         // Sample texture mapped through the dichroic plate
-        vec2 sample_uv = fract( p_plate * 0.4 + 0.5 );
+        vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( p_plate * 0.4 + 0.5 ) ) * 2.0 - 1.0 );
         vec3 tex_col = img( sample_uv );
         vec3 pal_col = imgPalette( kf * 0.2 + t * 0.05 );
 

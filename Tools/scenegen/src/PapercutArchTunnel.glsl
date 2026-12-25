@@ -85,10 +85,11 @@ void main()
         float dz = k * D - fly;
         vec2 w = p * dz / F;
         float px = dz / F / resolution.y;
-        float fade = exp(-0.1 * dz) * smoothstep(0.0, 0.3, dz);
+        float far = 1.0 - smoothstep(9.0, 9.9, dz / D);                 // the farthest sheet comes out of the light
+        float fade = exp(-0.1 * dz) * smoothstep(0.0, 0.3, dz) * far;
         vec4 sh = (1.0 - m) * sheet(w, sA, k, lacy, px, back, fh) + m * sheet(w, sB, k, lacy, px, back, fh);
         col += (1.0 - cover) * sh.rgb * fade;
-        cover += (1.0 - cover) * sh.a * smoothstep(0.0, 0.3, dz);
+        cover += (1.0 - cover) * sh.a * smoothstep(0.0, 0.3, dz) * far;
         if (cover > 0.995) break;
     }
     col += (1.0 - cover) * back * 0.7;                                 // the light at the far end

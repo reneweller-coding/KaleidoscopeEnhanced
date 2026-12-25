@@ -222,7 +222,7 @@ void main()
         float edge_glow = exp( -wire_screen * ( 78.0 / wire_w ) ) * layer_fade * glw;
 
         // Sample texture inside the tesseract cell face
-        vec2 sample_uv = fract( p_layer * 0.25 + 0.5 );
+        vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( p_layer * 0.25 + 0.5 ) ) * 2.0 - 1.0 );
         vec3 tex_col = img( sample_uv );
         vec3 pal_col = imgPalette( kf * 0.2 + t * 0.1 );
 

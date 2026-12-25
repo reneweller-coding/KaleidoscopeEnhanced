@@ -90,14 +90,14 @@ void main()
     vec2  uv = ( gl_FragCoord.xy - 0.5 * resolution ) / min( resolution.x, resolution.y );
     float t = time * 0.45 + audioAdvance * 0.35;
 
-    float num_solitons = ( solitonCountP > 1.0 ? solitonCountP : 4.0 );
+    float num_solitons = ( solitonCountP > 1.0 ? floor( solitonCountP + 0.5 ) : 4.0 );
     float kerr = ( kerrNonlinP > 0.01 ? kerrNonlinP : 1.3 ) * ( 0.8 + 0.4 * audioSwell );
 
     vec3  acc_col = vec3( 0.0 );
     float total_intensity = 0.0;
 
     // Simulate multiple colliding sech(x) spatial solitons
-    for ( float i = 0.0; i < 4.0; i += 1.0 )
+    for ( float i = 0.0; i < 6.0; i += 1.0 )
     {
         if ( i >= num_solitons )
             break;

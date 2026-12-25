@@ -159,7 +159,7 @@ void main()
     col *= 0.55 + 0.6 * audioLevel;
     // Galactic plane: a faint band of foreground dust, the photo.
     float plane = exp( -abs( rd.y - 0.15 * sin( rd.x * 2.0 ) ) * 6.0 );
-    col = mix( col, img( fract( vec2( atan( rd.z, rd.x ) * 0.159 + 0.5, rd.y * 0.5 + 0.5 ) ) ) * 0.35, plane * 0.2 );
+    col = mix( col, img( vec2( abs( atan( rd.z, rd.x ) ) * 0.31830989, rd.y * 0.5 + 0.5 ) ) * 0.35, plane * 0.2 );
     col *= 1.0 - 0.3 * smoothstep( 0.7, 1.15, length( p ) );
 
     vec3 cat_tone = max( col, 0.0 );

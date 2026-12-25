@@ -38,7 +38,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioBeatPhase; ///< Position within the current beat, 0..1.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
@@ -338,7 +339,8 @@ void main()
     {
         float u = ( z - z_n ) / max( z_fr - z_n, 1e-3 ); // across the section, stretched with it
         vec2  puv = vec2( 0.5 + 0.32 * cos( a ), 0.5 + 0.32 * sin( a ) ) * vec2( 1.0, 0.6 ) + vec2( 0.0, 0.4 * u );
-        puv = fract( puv + vec2( 0.37, 0.21 ) * mod( n_n, 7.0 ) );
+        puv = 1.0 - abs( fract( 0.5 * ( puv + vec2( 0.37, 0.21 ) * mod( n_n, 7.0 ) ) ) * 2.0 - 1.0 ); // there and back:
+                                                                                                      // no edge
         // (from a depth of one, not 0.6, since 04.12.2026: the photo's edge of the nearest section swept past the
         // frame's rim within a frame or two -- 51 frames of a blinking tile after the rings were blurred)
         float sec_on = smoothstep( 0.1, 1.0, z_n ) * ( 1.0 - smoothstep( ZF - 1.5, ZF, z_fr ) );

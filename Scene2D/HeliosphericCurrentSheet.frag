@@ -123,7 +123,7 @@ void main()
 
     // Photo texture mapping along spiral current sheet
     vec2 photo_uv = st + vec2( sin( spiral_arm ), cos( spiral_arm ) ) * 0.04 * ( 1.0 + audioKick * 0.7 );
-    vec3 photo = img( fract( photo_uv ) );
+    vec3 photo = img( 1.0 - abs( fract( 0.5 * ( photo_uv ) ) * 2.0 - 1.0 ) );
 
     // Magnetic polarity palette: North Sector (Cyan/Blue), South Sector (Amber/Red), Current Sheet (Gold/White)
     vec3 north_sector = vec3( 0.05, 0.4, 0.9 );

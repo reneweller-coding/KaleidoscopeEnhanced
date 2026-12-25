@@ -149,7 +149,7 @@ void main()
 
     // Photo texture mapping onto turbulent plasma envelope
     vec2 photo_uv = st + vec2( sin( angle * 4.0 + t ), cos( angle * 4.0 - t ) ) * 0.04 * ( 1.0 + audioKick * 0.8 );
-    vec3 photo = img( fract( photo_uv ) );
+    vec3 photo = img( 1.0 - abs( fract( 0.5 * ( photo_uv ) ) * 2.0 - 1.0 ) );
 
     // Ball lightning electric palette (electric cyan, neon violet-blue, blinding white-yellow)
     vec3 plasma_cyan = vec3( 0.1, 0.9, 1.0 );

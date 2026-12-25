@@ -216,7 +216,8 @@ vec3 hall( vec3 ro, vec3 rd, out float tOut )
     // The side walls: red lacquered pillars and gilded screens between.
     vec3  wp = ro + rd * tw;
     float pil = smoothstep( 0.12, 0.08, abs( fract( wp.z / ( Ls * 3.0 ) ) - 0.5 ) * Ls * 3.0 - 0.12 );
-    vec3  screen = img( fract( vec2( wp.z * 0.08, wp.y * 0.18 ) ) ) * vec3( 0.5, 0.38, 0.2 ) * 0.6;
+    vec3  screen = img( 1.0 - abs( fract( 0.5 * ( vec2( wp.z * 0.08, wp.y * 0.18 ) ) ) * 2.0 - 1.0 ) )
+                   * vec3( 0.5, 0.38, 0.2 ) * 0.6;
     vec3  wall = mix( screen, vec3( 0.45, 0.06, 0.04 ), pil );
     wall *= glow * ( 0.35 + 0.65 * smoothstep( 0.0, Ch, wp.y ) );
     return wall * exp( -tw * 0.04 );
@@ -247,7 +248,7 @@ void main()
         vec3  rr = vec3( rd.x, -rd.y, rd.z );
         float tr;
         vec3  refl = hall( fp, rr, tr );
-        vec3  wood = img( fract( fp.xz * vec2( 0.1, 0.03 ) ) ) * 0.05;
+        vec3  wood = img( 1.0 - abs( fract( 0.5 * ( fp.xz * vec2( 0.1, 0.03 ) ) ) * 2.0 - 1.0 ) ) * 0.05;
         // (Grazing reflections near the horizon smear into a line: fade them.)
         col = wood + refl * 0.55 * smoothstep( 0.0, 0.06, -rd.y );
         col *= exp( -tf * 0.03 );

@@ -146,7 +146,7 @@ void main()
     vec3 quark_colors = vec3( q_glow1, q_glow2, q_glow3 );
 
     // Sample distorted background photo
-    vec2 sample_uv = fract( uv * 0.4 + vec2( t * 0.05, 0.0 ) + 0.5 );
+    vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( uv * 0.4 + vec2( t * 0.05, 0.0 ) + 0.5 ) ) * 2.0 - 1.0 );
     vec3 tex_col = img( sample_uv );
 
     // Gluon flux tube palette

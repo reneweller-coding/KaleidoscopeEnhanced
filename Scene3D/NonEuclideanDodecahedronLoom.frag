@@ -101,7 +101,7 @@ void main()
     float hue = ( hueP > 0.0 ) ? hueP : 0.0;
 
     // Photo texture mapping along ribbon length
-    vec3 photo = img( fract( vTexCoord ) );
+    vec3 photo = img( 1.0 - abs( fract( 0.5 * ( vTexCoord ) ) * 2.0 - 1.0 ) );
 
     // Sacred dodecahedral color palette
     vec3 ribbon_color = imgPalette( vRibbonIndex + audioPhase * 0.159 );

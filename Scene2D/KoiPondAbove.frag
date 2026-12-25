@@ -186,7 +186,9 @@ void main()
             stone = max( stone, smoothstep( rr, rr - 0.12,
                                             length( ( bf - cp ) * vec2( 1.0, 1.0 + 0.4 * hash21( bi + o + 9.0 ) ) ) ) );
         }
-    vec3 bottom = mix( vec3( 0.08, 0.17, 0.12 ), img( fract( bp * 0.4 + 0.3 ) ) * 0.35 + vec3( 0.05, 0.07, 0.05 ),
+    vec3 bottom = mix( vec3( 0.08, 0.17, 0.12 ),
+                       img( 1.0 - abs( fract( 0.5 * ( bp * 0.4 + 0.3 ) ) * 2.0 - 1.0 ) ) * 0.35
+                           + vec3( 0.05, 0.07, 0.05 ),
                        stone * 0.8 );
     // Caustics dancing on the bottom.
     float ca = pow( 1.0 - abs( valueNoise2( bp * 12.0 + vec2( t * 0.4, t * 0.3 ) ) * 2.0 - 1.0 ), 6.0 );

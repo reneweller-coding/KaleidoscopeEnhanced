@@ -227,11 +227,15 @@ vec3 shade( vec3 ro, vec3 rd, out float tHit )
         vec3 p = ro + rd * tHit;
         vec3 n = normalAt( p );
         // Stone and brick from the photo, dark and warm.
-        vec3 stone = img( fract( vec2( p.x * 0.07 + p.z * 0.05, p.y * 0.05 + 0.3 ) ) ) * 0.2 + vec3( 0.16, 0.13, 0.1 );
+        vec3 stone = img( 1.0
+                          - abs( fract( 0.5 * ( vec2( p.x * 0.07 + p.z * 0.05, p.y * 0.05 + 0.3 ) ) ) * 2.0 - 1.0 ) )
+                         * 0.2
+                     + vec3( 0.16, 0.13, 0.1 );
         stone *= 0.8
                  + 0.35
                        * valueNoise2(
-                           vec2( atan( p.x - floor( p.x / Sp + 0.5 ) * Sp, p.z - floor( p.z / Sp + 0.5 ) * Sp ) * 3.0,
+                           vec2( abs( atan( p.x - floor( p.x / Sp + 0.5 ) * Sp, p.z - floor( p.z / Sp + 0.5 ) * Sp ) )
+                                     * 3.0, // (both ways round alike: the angle's jump ran down the columns' fronts)
                                  p.y * 2.0 ) );
         if ( p.y > H - 0.1 )
         {

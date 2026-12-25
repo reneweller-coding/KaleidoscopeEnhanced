@@ -109,9 +109,9 @@ void main()
     // The V coordinate must wrap with phi too: theta carries q*phi, so it is
     // split into the radial part and a q*phi/(2pi) term that fract() closes.
     float theta_r = ( 1.0 / ( r + 0.1 ) ) * ( 1.2 + 0.4 * audioSwell );
-    vec2  plasma_uv = vec2( phi / 6.28318 + 0.5, fract( theta_r * 0.15 + q_safety * phi / 6.28318 ) );
-    plasma_uv += vec2( filament1, filament2 ) * 0.04 * ( 1.0 + 1.5 * audioBassSlow );
-    vec3 photo_plasma = img( fract( plasma_uv ) );
+    vec2  plasma_uv = vec2( phi / 6.2831853 + 0.5, theta_r * 0.075 + q_safety * phi / 6.2831853 );
+    plasma_uv += vec2( filament1, filament2 ) * 0.02 * ( 1.0 + 1.5 * audioBassSlow );
+    vec3 photo_plasma = img( abs( fract( plasma_uv ) * 2.0 - 1.0 ) ); // there and back: no edge
 
     // Thermonuclear fusion temperatures: Ultra-hot deuterium-tritium plasma core (100M Kelvin)
     vec3 plasma_hot = vec3( 0.9, 0.95, 1.0 ) * 3.0;    // Blinding white-hot core

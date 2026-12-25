@@ -165,7 +165,7 @@ void main()
     float ring_glow = smoothstep( 0.85, 1.0, abs( drop_rings ) ) * glw;
 
     // Sample distorted background photo
-    vec2 sample_uv = fract( p_marb * 0.4 + 0.5 );
+    vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( p_marb * 0.4 + 0.5 ) ) * 2.0 - 1.0 );
     vec3 tex_col = img( sample_uv );
 
     // Acid wash chromatic phase inversion (inverts on audio kick)

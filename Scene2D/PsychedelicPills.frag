@@ -99,7 +99,7 @@ vec3 imgPal( float x )
 {
     vec2 cc = vec2( 0.5 )
               + 0.32 * vec2( cos( time * 0.045 + audioPhase * 0.12 ), sin( time * 0.033 + audioPhase * 0.09 ) );
-    return img( fract( cc + 0.24 * vec2( cos( x ), sin( x * 1.31 ) ) ) );
+    return img( 1.0 - abs( fract( 0.5 * ( cc + 0.24 * vec2( cos( x ), sin( x * 1.31 ) ) ) ) * 2.0 - 1.0 ) );
 }
 
 
@@ -197,7 +197,7 @@ void main()
         float ka = time * 0.02 + audioPhase * 0.04;
         vec2  kp = ( gl_FragCoord.xy - 0.5 * resolution ) / resolution.y;
         kp = mat2( cos( ka ), sin( ka ), -sin( ka ), cos( ka ) ) * kp;
-        vec3  ros = img( fract( kaleido( kp, float( kSides ) ) * 0.8 + 0.5 ) );
+        vec3  ros = img( 1.0 - abs( fract( 0.5 * ( kaleido( kp, float( kSides ) ) * 0.8 + 0.5 ) ) * 2.0 - 1.0 ) );
         float ros_w = ( rosetteP <= 0.001 ) ? 0.22 : rosetteP;
         col += ros * ros * ros_w * ( 0.6 + 0.4 * audioLevel );
     }

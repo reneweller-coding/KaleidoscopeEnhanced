@@ -112,7 +112,7 @@ void main()
     float pore_mask = smoothstep( -0.2, 0.5, pores );
 
     // Photo texture mapping onto diatom valve
-    vec3 photo = img( fract( vTexCoord ) );
+    vec3 photo = img( 1.0 - abs( fract( 0.5 * ( vTexCoord ) ) * 2.0 - 1.0 ) );
 
     // Transparent silica glass & structural iridescence palette
     vec3 glass_irid = imgPalette( vDiatomIndex + ( r * 4.0 + audioPhase ) * 0.159 );

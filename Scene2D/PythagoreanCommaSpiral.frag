@@ -9,8 +9,8 @@
  *  comma, so the spiral does not close; the picture shows a spiral of photo strips that does not quite meet itself,
  *  and the gap wanders.
  *
- *  The seam where the end misses the beginning is a step of a fraction of a strip, and its size follows the tension
- *  of the harmony.
+ *  Where the end misses the beginning, by a fraction of a strip that follows the tension of the harmony, the strips
+ *  of one round dissolve into the next one's.
  *
  *  Audio Reactivity (structure, not only light):
  *    audioHarmAdvance -> the size of the gap (the comma) swells and fades with the harmony (integrated)
@@ -34,7 +34,8 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
                                 ///< back).
@@ -102,6 +103,26 @@ void finish( vec3 col )
     fragColor = vec4( clamp( t, 0.0, 1.0 ), 1.0 );
 }
 
+/**  The spiral of strips.
+ *
+ * @param p    The point. (in)
+ * @param r    Its distance from the middle. (in)
+ * @param th   Its angle (any round of it). (in)
+ * @param gap  How much a round is longer than a turn. (in)
+ * @param N    The number of strips a round. (in)
+ *
+ * @return
+ *   The colour.
+ **/
+vec3 strips( vec2 p, float r, float th, float gap, float N )
+{
+    float psi = ( th / 6.2831853 ) * ( 1.0 + gap ) - 0.55 * log( r / 0.05 ) + 0.012 * audioAdvance + 0.01 * sceneTime;
+    float m = floor( psi * N );
+    float fr = fract( psi * N );
+    float line = smoothstep( 0.0, 0.07, fr ) * ( 1.0 - smoothstep( 0.93, 1.0, fr ) );
+    vec2  sh = 0.012 * m * vec2( cos( 0.7 * m ), sin( 0.7 * m ) );
+    return imgLod( rot2( 0.04 * m ) * p * 0.85 + 0.5 + sh, 0.6 ) * ( 0.3 + 0.7 * line );
+}
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
@@ -110,13 +131,11 @@ void main()
     float th = atan( p.y, p.x );
     float comma = 0.12 + 0.12 * sin( 0.15 * audioHarmAdvance + 0.04 * sceneTime );
     float N = 12.0 - 4.0 * clamp( sizeP, 0.0, 1.0 );
-    float psi = ( th / 6.2831853 ) * ( 1.0 + comma ) - 0.55 * log( r / 0.05 ) + 0.012 * audioAdvance + 0.01 * sceneTime;
-    float m = floor( psi * N );
-    float fr = fract( psi * N );
-    float line = smoothstep( 0.0, 0.07, fr ) * ( 1.0 - smoothstep( 0.93, 1.0, fr ) );
-    vec2  sh = 0.012 * m * vec2( cos( 0.7 * m ), sin( 0.7 * m ) );
-    vec3  c = imgLod( rot2( 0.04 * m ) * p * 0.85 + 0.5 + sh, 0.6 );
-    float seam = smoothstep( 0.0, 0.03, abs( abs( th ) - 3.1415927 ) );
+    // on the way to the left the next round's strips come in, so nothing tears where the angle starts over
+    vec3  c = strips( p, r, th, comma, N );
+    float over = smoothstep( 1.9, 3.1, th );
+    if ( over > 0.0 )
+        c = mix( c, strips( p, r, th - 6.2831853, comma, N ), over );
     float fade = smoothstep( 0.02, 0.07, r );
-    finish( c * ( 0.3 + 0.7 * line ) * ( 0.75 + 0.25 * seam ) * fade * 1.2 );
+    finish( c * fade * 1.2 );
 }

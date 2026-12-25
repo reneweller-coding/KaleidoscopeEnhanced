@@ -100,7 +100,7 @@ void main()
     vec3 roton_cyan = vec3( 0.15, 0.9, 0.95 );
     vec3 roton_col = palTint( roton_cyan, vDepth * 0.4 + audioCentroid, 0.25 );
 
-    vec2 photo_uv = fract( vPos.xy * 0.3 + 0.5 );
+    vec2 photo_uv = 1.0 - abs( fract( 0.5 * ( vPos.xy * 0.3 + 0.5 ) ) * 2.0 - 1.0 );
     vec3 photo_sample = img( photo_uv );
 
     vec3 col = roton_col * ( 0.6 + 0.4 * photo_sample ) * vGlow;

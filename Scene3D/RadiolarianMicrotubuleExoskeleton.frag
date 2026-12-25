@@ -101,7 +101,7 @@ void main()
 
     // 0.25 was tuned for one skeleton on the origin; the bloom now spans the
     // whole frustum and that rate tiled the slide eight times over.
-    vec2 photo_uv = fract( vPos.xy * 0.045 + 0.5 );
+    vec2 photo_uv = 1.0 - abs( fract( 0.5 * ( vPos.xy * 0.045 + 0.5 ) ) * 2.0 - 1.0 );
     vec3 photo_sample = img( photo_uv );
 
     vec3 col = silica_col * ( 0.6 + 0.4 * photo_sample ) * vGlow;

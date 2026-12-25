@@ -172,7 +172,7 @@ void main()
         float is_lit = step( 0.45, win_rand );
 
         // Sample texture on facade
-        vec2 sample_uv = fract( hit_pos.xz * 0.2 + hit_pos.y * 0.1 );
+        vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( hit_pos.xz * 0.2 + hit_pos.y * 0.1 ) ) * 2.0 - 1.0 );
         vec3 tex_col = img( sample_uv );
         vec3 pal_col = imgPalette( hit_pos.y * 0.2 + 0.1 );
 

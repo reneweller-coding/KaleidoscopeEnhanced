@@ -38,12 +38,13 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioSectionId; ///< Slot of the current song section in the analyzer's fingerprint store (-1: none yet).
 uniform float audioSectionPrev; ///< Slot of the previous song section.
-uniform float audioSectionAge;  ///< Seconds since the current song section began.
+uniform float audioSectionAge;  ///< Seconds since the current song section began (starts over at every change).
 
 uniform float radiusP; ///< Radius knob, 0..1.
 uniform float glowP;   ///< Glow / afterglow knob, 0..1.
@@ -448,7 +449,7 @@ void main()
     float ax = stLin( cc + vec2( 1.0, 0.0 ) ).r - stLin( cc - vec2( 1.0, 0.0 ) ).r;
     float ay = stLin( cc + vec2( 0.0, 1.0 ) ).r - stLin( cc - vec2( 0.0, 1.0 ) ).r;
     vec2  uv = cc / stateRes;
-    vec3  photo = tone( imgLod( fract( uv ), 1.5 ), fh );
+    vec3  photo = tone( imgLod( 1.0 - abs( fract( 0.5 * ( uv ) ) * 2.0 - 1.0 ), 1.5 ), fh );
     float g = 0.6 + 0.8 * clamp( glowP, 0.0, 1.0 );
     vec3  life = mix( photo * 1.2, famLight( fh, 0.6, 0.5 ), 0.35 );
     vec3  col = photo * 0.14 + life * smoothstep( 0.05, 0.8, A ) * g

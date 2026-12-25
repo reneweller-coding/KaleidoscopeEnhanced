@@ -106,7 +106,7 @@ void main()
     float Ax = stLin(cc + vec2(1.0, 0.0)).r - stLin(cc - vec2(1.0, 0.0)).r;
     float Ay = stLin(cc + vec2(0.0, 1.0)).r - stLin(cc - vec2(0.0, 1.0)).r;
     vec2 uv = cc / stateRes;
-    vec3 photo = tone(imgLod(fract(uv), 1.5), fh);
+    vec3 photo = tone(imgLod(1.0 - abs(fract(0.5 * (uv)) * 2.0 - 1.0), 1.5), fh);
     float g = 0.6 + 0.8 * clamp(glowP, 0.0, 1.0);
     vec3 life = mix(photo * 1.2, famLight(fh, 0.6, 0.5), 0.35);
     vec3 col = photo * 0.14 + life * smoothstep(0.05, 0.8, A) * g + famLight(fh, 0.6, 0.7) * min(length(vec2(Ax, Ay)) * 1.5, 1.0) * 0.5 * g;

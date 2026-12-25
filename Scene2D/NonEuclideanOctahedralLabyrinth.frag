@@ -191,7 +191,9 @@ void main()
         vec3 a = abs( q );
 
         // Photo on the mirror faces, projected per face orientation.
-        vec2 photo_uv = fract( vec2( dot( p.xy, n.yx ) * 0.22 + 0.5, p.z * 0.22 + 0.5 ) );
+        vec2 photo_uv = 1.0
+                        - abs( fract( 0.5 * ( vec2( dot( p.xy, n.yx ) * 0.22 + 0.5, p.z * 0.22 + 0.5 ) ) ) * 2.0
+                               - 1.0 );
         vec3 photo = img( photo_uv );
 
         // Edge seams: octahedron faces meet where one coordinate crosses 0.

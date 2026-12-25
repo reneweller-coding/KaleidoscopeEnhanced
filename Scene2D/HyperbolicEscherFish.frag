@@ -202,7 +202,7 @@ void main()
     col += imgPalette( hue * 0.159 + 0.9 ) * outline * 0.35;
     col += vec3( 1.0 ) * eye * ( 0.6 + 1.5 * audioKick );
     // Photo grain on the fish.
-    col *= 0.8 + 0.4 * dot( img( fract( local * 0.5 + 0.5 ) ), vec3( 0.333 ) );
+    col *= 0.8 + 0.4 * dot( img( 1.0 - abs( fract( 0.5 * ( local * 0.5 + 0.5 ) ) * 2.0 - 1.0 ) ), vec3( 0.333 ) );
     col *= 0.7 + 0.5 * audioLevel;
     col += imgPalette( hue * 0.159 + 0.5 ) * exp( -rim_d * 30.0 ) * 0.5;
 

@@ -180,7 +180,7 @@ void main()
     // lens (a small, steady bulge — no violent beat spike).
     vec2 base_uv = fp * 0.6 + 0.5;
     vec2 iuv = base_uv + rel * 0.12;
-    vec3 pic = img( fract( iuv ) );
+    vec3 pic = img( 1.0 - abs( fract( 0.5 * ( iuv ) ) * 2.0 - 1.0 ) );
 
     vec3 col = pic * ( 0.55 + 0.8 * audioLevel ) * ( 1.0 + 0.15 * audioBeat );
 

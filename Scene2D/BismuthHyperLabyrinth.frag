@@ -252,7 +252,7 @@ void main()
 
         // Terrace photo projection
         vec2 terrace_uv = hit_uvw.xy * 0.5 + 0.5;
-        vec3 photo_col = img( fract( terrace_uv ) );
+        vec3 photo_col = img( 1.0 - abs( fract( 0.5 * ( terrace_uv ) ) * 2.0 - 1.0 ) );
 
         // Stepped laser resonance pulses on kick
         float terrace_ring = sin( length( hit_uvw ) * 20.0 - time * 6.0 );

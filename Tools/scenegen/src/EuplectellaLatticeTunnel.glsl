@@ -51,7 +51,7 @@ void main()
     float fly = 0.25 * sceneTime + 1.0 * audioAdvance;
     float h = max(audioHarmAdvance, 0.0);
     float twist = 0.35 * sin(0.6 * h);
-    float n = floor(12.0 + 8.0 * clamp(gridP, 0.0, 1.0));
+    float n = 2.0 * floor(6.0 + 4.0 * clamp(gridP, 0.0, 1.0));   // even: the braces' chequer closes round the tube
     float glow = 0.7 + 0.6 * clamp(audioSwell, 0.0, 1.0);
     vec2 inner = lattice(p, 0.4, fly, n, twist);
     vec2 outer = lattice(p, 0.55, fly, n, -0.6 * twist);

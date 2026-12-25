@@ -189,7 +189,7 @@ void main()
         float d = length( f - off * 0.6 );
         float sz = 0.08 + 0.14 * hash21( cell + 9.9 );
         float dot_ = smoothstep( sz, sz * 0.3, d ) * present;
-        vec3  gc = img( fract( cell * 0.037 ) ) * 1.5;
+        vec3  gc = img( 1.0 - abs( fract( 0.5 * ( cell * 0.037 ) ) * 2.0 - 1.0 ) ) * 1.5;
         gc = mix( gc, imgPalette( hue * 0.159 + hash21( cell + 4.4 ) * 0.3 ), 0.4 );
         col += gc * dot_ * ( 1.2 + 0.8 * hash21( cell + 2.2 ) );
     }

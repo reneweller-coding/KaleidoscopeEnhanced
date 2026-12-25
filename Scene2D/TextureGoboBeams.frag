@@ -37,11 +37,12 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSectionId; ///< Slot of the current song section in the analyzer's fingerprint store (-1: none yet).
 uniform float audioSectionPrev; ///< Slot of the previous song section.
-uniform float audioSectionAge;  ///< Seconds since the current song section began.
+uniform float audioSectionAge;  ///< Seconds since the current song section began (starts over at every change).
 uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
 
 uniform float coneP; ///< Cone knob: the cones' width, 0..1.
@@ -339,7 +340,9 @@ void main()
         float along = dot( dw, ax );
         vec2  q = vec2( dot( dw, u ), dot( dw, v ) ) / ( along * ta );
         float mask = ( 1.0 - m ) * gobo( q, k_a ) + m * gobo( q, k_b );
-        vec3  img = tone( imgLod( fract( vec2( 0.5 ) + q * 0.35 + vec2( 0.23, 0.31 ) * fk ), 1.5 ), fh );
+        vec3  img = tone(
+            imgLod( 1.0 - abs( fract( 0.5 * ( vec2( 0.5 ) + q * 0.35 + vec2( 0.23, 0.31 ) * fk ) ) * 2.0 - 1.0 ), 1.5 ),
+            fh );
         col += img * mask * 0.8 * glow * step( 0.0, along );
         // the haze where the ray crosses the cone
         for ( int s = 0; s < 12; ++s )
@@ -351,7 +354,10 @@ void main()
                 continue;
             vec2  qs = vec2( dot( x, u ), dot( x, v ) ) / ( al * ta );
             float ms = ( 1.0 - m ) * gobo( qs, k_a ) + m * gobo( qs, k_b );
-            vec3  c = tone( imgLod( fract( vec2( 0.5 ) + qs * 0.35 + vec2( 0.23, 0.31 ) * fk ), 3.5 ), fh );
+            vec3  c = tone(
+                imgLod( 1.0 - abs( fract( 0.5 * ( vec2( 0.5 ) + qs * 0.35 + vec2( 0.23, 0.31 ) * fk ) ) * 2.0 - 1.0 ),
+                        3.5 ),
+                fh );
             col += c * ms * haze * glow / ( 0.6 + 0.15 * al );
         }
     }

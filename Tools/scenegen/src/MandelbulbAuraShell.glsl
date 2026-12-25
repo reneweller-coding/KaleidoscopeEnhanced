@@ -17,25 +17,30 @@
 /**  The Mandelbulb's distance.
  *
  * @param p     The point. (in)
- * @param n     The power. (in)
+ * @param n     The power; between two whole ones the bulb is a blend of both. (in)
  * @param trap  Returns the smallest radius along the orbit. (out)
  *
  * @return
  *   The distance estimate.
+ *
+ * Only a whole power is the same after one turn about the axis; a broken one tore the bulb open along a half plane.
  **/
 float bulb(vec3 p, float n, out float trap)
 {
     vec3 z = p;
     float dr = 1.0, r = length(z);
     trap = 1e9;
+    float n0 = floor(n), n1 = n0 + 1.0, f = n - n0;
     for (int i = 0; i < 8; ++i) {
         r = length(z);
         if (r > 2.0) break;
         trap = min(trap, r);
-        float th = acos(clamp(z.z / max(r, 1e-6), -1.0, 1.0)) * n;
-        float ph = atan(z.y, z.x) * n;
-        dr = pow(r, n - 1.0) * n * dr + 1.0;
-        z = pow(r, n) * vec3(sin(th) * cos(ph), sin(th) * sin(ph), cos(th)) + p;
+        float th = acos(clamp(z.z / max(r, 1e-6), -1.0, 1.0));
+        float ph = atan(z.y, z.x);
+        float ra = pow(r, n0), rb = ra * r;
+        dr = mix(ra / max(r, 1e-6) * n0, ra * n1, f) * dr + 1.0;
+        z = mix(ra * vec3(sin(n0 * th) * vec2(cos(n0 * ph), sin(n0 * ph)), cos(n0 * th)),
+                rb * vec3(sin(n1 * th) * vec2(cos(n1 * ph), sin(n1 * ph)), cos(n1 * th)), f) + p;
     }
     return 0.5 * log(max(r, 1e-6)) * r / dr;
 }

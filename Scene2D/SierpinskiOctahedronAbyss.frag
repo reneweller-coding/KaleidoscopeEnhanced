@@ -169,7 +169,7 @@ void main()
         if ( abs( d ) < 0.003 || tot_dist > 8.0 )
         {
             hit_trap = cur_trap;
-            vec2 sample_uv = fract( p.xy * 0.3 + p.z * 0.3 + 0.5 );
+            vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( p.xy * 0.3 + p.z * 0.3 + 0.5 ) ) * 2.0 - 1.0 );
             vec3 tex_col = img( sample_uv );
             vec3 pal_col = imgPalette( hit_trap * 0.2 + t * 0.05 );
             hit_col = mix( tex_col, pal_col, 0.5 ) * ( 0.7 + 0.4 * ( 1.0 - d ) );

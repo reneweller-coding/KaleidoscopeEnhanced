@@ -111,7 +111,7 @@ void main()
         if (p.y < 0.0) {
             float zf = -FLOOR * F / max(-p.y, 1e-4);
             vec2 fw = vec2(p.x * zf / F, zf + walk);
-            col = tone(imgLod(fract(fw * 0.15), 2.0), fh) * 0.15 * exp(-0.07 * zf);
+            col = tone(imgLod(1.0 - abs(fract(0.5 * (fw * 0.15)) * 2.0 - 1.0), 2.0), fh) * 0.15 * exp(-0.07 * zf);
         } else {
             col = famCol(fh, 0.5) * 0.25 * glow;
         }

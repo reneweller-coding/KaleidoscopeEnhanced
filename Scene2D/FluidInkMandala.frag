@@ -128,7 +128,7 @@ void main()
     dye += ( dye - blur ) * 1.2;
 
     // Fallback when the sim is dark: the photo through the same mandala.
-    vec3 base = img( fract( suv ) ) * 0.3;
+    vec3 base = img( 1.0 - abs( fract( 0.5 * ( suv ) ) * 2.0 - 1.0 ) ) * 0.3;
     vec3 col = max( dye * 2.2, base );
     col *= mix( vec3( 1.0 ), imgPalette( hue * 0.159 + 0.1 * i + 0.05 * ( e_r - e_l ) ), 0.5 );
 

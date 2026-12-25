@@ -112,7 +112,7 @@ vec2 mobius( vec2 z, vec2 a )
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
-    float sym = ( symmP > 0.0 ) ? symmP : 7.0; // 7-fold hyperbolic symmetry
+    float sym = ( symmP > 0.0 ) ? floor( symmP + 0.5 ) : 7.0; // whole: 7-fold hyperbolic symmetry
     float zm = ( zoomP > 0.0 ) ? zoomP : 1.0;
     float spd = ( speedP > 0.0 ) ? speedP : 1.0;
     float hue = ( hueP > 0.0 ) ? hueP : 0.0;
@@ -137,7 +137,8 @@ void main()
     {
         // N-fold rotational symmetry fold
         float ang = atan( z.y, z.x );
-        ang = mod( ang + 0.5 * sector_angle, sector_angle ) - 0.5 * sector_angle;
+        // (mirrored within the sector: turned alone, the photo broke off at every sector's edge)
+        ang = abs( mod( ang + 0.5 * sector_angle, sector_angle ) - 0.5 * sector_angle );
         float r = length( z );
         z = vec2( cos( ang ), sin( ang ) ) * r;
 
@@ -158,7 +159,8 @@ void main()
 
     // Kaleidoscope mandala photo texture coordinate
     vec2 mandala_uv = z * 0.5 + vec2( 0.5 );
-    mandala_uv = fract( mandala_uv + vec2( time * 0.05, audioPhase * 0.1 ) );
+    // (there and back: the photo's edges would run through every tile)
+    mandala_uv = 1.0 - abs( fract( 0.5 * ( mandala_uv + vec2( time * 0.05, audioPhase * 0.1 ) ) ) * 2.0 - 1.0 );
 
     vec3 photo_col = img( mandala_uv );
 

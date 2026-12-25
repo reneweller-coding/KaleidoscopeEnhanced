@@ -109,15 +109,36 @@ float gT, gPx; ///< gT: The chain's (or scene's) time this frame; gPx: Size of a
 float gBand[8]; ///< Eight band levels of the music this frame, 0..1.
 vec3  gCol;     ///< The colour gathered so far for this pixel.
 
+/**  The bunches of cars along a lane: a smooth noise that may close in a ring.
+ *
+ * @param x    The place along the lane. (in)
+ * @param y    The lane's number. (in)
+ * @param per  The ring's length (whole), 0 on an open road. (in)
+ *
+ * @return
+ *   The noise value, 0..1.
+ **/
+float bunches( float x, float y, float per )
+{
+    float i = floor( x ), f = x - i, j = i + 1.0;
+    if ( per > 0.0 )
+    {
+        i = mod( i, per );
+        j = mod( j, per );
+    }
+    return mix( hash21( vec2( i, y ) ), hash21( vec2( j, y ) ), f * f * ( 3.0 - 2.0 * f ) );
+}
+
 /**  One carriageway with two directions, given as a signed distance d across it and an arc length s along it.
  *
- * @param d   Signed distance across the carriageway. (in)
- * @param s   Arc length along it. (in)
- * @param id  Index of the road (seeds its traffic). (in)
+ * @param d    Signed distance across the carriageway. (in)
+ * @param s    Arc length along it. (in)
+ * @param id   Index of the road (seeds its traffic). (in)
+ * @param per  How many bunches of cars a closed loop holds (s then runs over per / 6), 0 on an open road. (in)
  *
  * Lanes: 3 each way.
  **/
-void road( float d, float s, float id )
+void road( float d, float s, float id, float per )
 {
     float hw = 0.022; // half width of the carriageway
     if ( abs( d ) > hw + 0.03 )
@@ -143,7 +164,7 @@ void road( float d, float s, float id )
         // Pulses flowing along the lane: bunches of cars.
         float dir = fwd ? 1.0 : -1.0;
         float flow = s * 6.0 - dir * gT * 0.25 + fl * 1.7 + id * 3.1;
-        float pulse = 0.5 + 0.5 * valueNoise2( vec2( flow, fl + id * 7.0 ) );
+        float pulse = 0.5 + 0.5 * bunches( flow, fl + id * 7.0, per );
         float b = gBand[int( mod( fl + id * 3.0, 8.0 ) )];
         pulse = smoothstep( 0.3, 0.8, pulse );
         gCol += c * line * ( 0.12 + 1.1 * pulse * pulse ) * ( 0.6 + 0.9 * b );
@@ -170,8 +191,8 @@ void main()
     gCol += vec3( 0.25, 0.13, 0.04 ) * exp( -length( p ) * 2.5 ) * ( 0.08 + 0.1 * swell );
 
     // The two motorways crossing: one straight, one gently curving.
-    road( p.y - 0.02 * sin( p.x * 1.5 ), p.x, 0.0 );
-    road( p.x * 0.97 + p.y * 0.24, p.y, 1.0 );
+    road( p.y - 0.02 * sin( p.x * 1.5 ), p.x, 0.0, 0.0 );
+    road( p.x * 0.97 + p.y * 0.24, p.y, 1.0, 0.0 );
     // Cloverleaf loops in the four quadrants between them.
     int n_l = 2 + int( clamp( loopsP, 0.0, 1.0 ) * 2.99 );
     for ( int q = 0; q < 4; ++q )
@@ -184,11 +205,12 @@ void main()
         float R = 0.1;
         vec2  dq = p - c;
         float a = atan( dq.y, dq.x );
-        road( length( dq ) - R, a * R, 2.0 + fq );
+        // eight lamps and four bunches of cars round a loop, so it closes
+        road( length( dq ) - R, a * 0.10610330, 2.0 + fq, 4.0 );
     }
     // Slip roads: long gentle curves joining the carriageways.
-    road( length( p - vec2( 0.7, -0.55 ) ) - 0.62, atan( p.y + 0.55, p.x - 0.7 ) * 0.62, 6.0 );
-    road( length( p - vec2( -0.72, 0.6 ) ) - 0.64, atan( p.y - 0.6, p.x + 0.72 ) * 0.64, 7.0 );
+    road( length( p - vec2( 0.7, -0.55 ) ) - 0.62, atan( p.y + 0.55, p.x - 0.7 ) * 0.62, 6.0, 0.0 );
+    road( length( p - vec2( -0.72, 0.6 ) ) - 0.64, atan( p.y - 0.6, p.x + 0.72 ) * 0.64, 7.0, 0.0 );
 
     vec3 col = gCol;
     col = mix( col, col * imgPalette( 0.08 + hueP * 0.159 ) * 1.3, 0.06 );

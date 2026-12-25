@@ -80,7 +80,7 @@ void main()
     float gain = ( 0.75 + 0.35 * clamp( ( pointGainP > 0.01 ? pointGainP : 1.1 ), 0.5, 1.8 ) ) * flux_n;
     float lit = vLum * gain;
 
-    vec2 photo_uv = fract( gl_PointCoord + vSpinon * 0.3 );
+    vec2 photo_uv = 1.0 - abs( fract( 0.5 * ( gl_PointCoord + vSpinon * 0.3 ) ) * 2.0 - 1.0 );
     vec3 photo = img( photo_uv );
 
     vec3 col = vCol * ( 0.6 + 0.4 * photo ) * core * lit;

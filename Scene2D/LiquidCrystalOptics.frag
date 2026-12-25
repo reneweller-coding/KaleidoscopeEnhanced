@@ -125,8 +125,8 @@ void main()
     vec2 ord_uv = uv + vec2( cos( theta ), sin( theta ) ) * ( 0.02 + 0.03 * audioSwell );
     // (03.12.2026: the frame follows the slow swell, V7d)
     vec2 ext_uv = uv - vec2( sin( theta ), cos( theta ) ) * ( 0.02 + 0.03 * audioSwell );
-    vec3 photo_ord = img( fract( ord_uv + 0.5 ) );
-    vec3 photo_ext = img( fract( ext_uv + 0.5 ) );
+    vec3 photo_ord = img( 1.0 - abs( fract( 0.5 * ( ord_uv + 0.5 ) ) * 2.0 - 1.0 ) );
+    vec3 photo_ext = img( 1.0 - abs( fract( 0.5 * ( ext_uv + 0.5 ) ) * 2.0 - 1.0 ) );
     vec3 photo_biref = mix( photo_ord, photo_ext, extinction );
 
     // Topological Schlieren dark brushes where director aligns with polarizers

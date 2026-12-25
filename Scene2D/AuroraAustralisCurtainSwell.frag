@@ -117,7 +117,7 @@ void main()
 
     // Photo texture mapping into polar ice reflection and sky
     vec2 photo_uv = st + vec2( wave1, wave2 ) * 0.04 * ( 1.0 + audioBassSlow * 0.6 );
-    vec3 photo = img( fract( photo_uv ) );
+    vec3 photo = img( 1.0 - abs( fract( 0.5 * ( photo_uv ) ) * 2.0 - 1.0 ) );
 
     // Ion emission colors: Oxygen 557.7nm Emerald (lower altitude), Nitrogen 630.0nm Crimson (high altitude)
     vec3 oxygen_green = vec3( 0.05, 0.98, 0.45 );

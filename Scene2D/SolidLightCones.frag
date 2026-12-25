@@ -335,7 +335,7 @@ void main()
     if ( tWall < t_floor )
     {
         vec3 wp = ro + rd * tWall;
-        vec3 wall_c = img( fract( wp.yz * 0.07 ) ) * 0.015;
+        vec3 wall_c = img( 1.0 - abs( fract( 0.5 * ( wp.yz * 0.07 ) ) * 2.0 - 1.0 ) ) * 0.015;
         for ( int j = 0; j < 3; ++j )
         {
             if ( j >= n_on )
@@ -348,7 +348,7 @@ void main()
     else if ( t_floor < 1e8 )
     {
         vec3 fp = ro + rd * t_floor;
-        col += img( fract( fp.xz * 0.08 ) ) * 0.02 * exp( -t_floor * 0.1 );
+        col += img( 1.0 - abs( fract( 0.5 * ( fp.xz * 0.08 ) ) * 2.0 - 1.0 ) ) * 0.02 * exp( -t_floor * 0.1 );
     }
     col += acc;
 

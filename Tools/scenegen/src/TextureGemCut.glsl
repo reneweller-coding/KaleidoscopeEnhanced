@@ -60,9 +60,9 @@ vec3 brilliant(vec2 p, float n, float turn, float fire, float px, float fh)
     vec2 nrm = vec2(cos(si * sec + turn + (u < 0.0 ? -0.2 : 0.2)), sin(si * sec + turn + (u < 0.0 ? -0.2 : 0.2))) * tilt;
     vec2 shard = vec2(0.5) + 0.3 * vec2(hash11(fid), hash11(fid + 7.0)) - 0.15 + p * 0.25 + nrm * 0.4;
     vec3 c;
-    c.r = tone(imgLod(fract(shard + nrm * fire), 1.0), fh).r;
-    c.g = tone(imgLod(fract(shard), 1.0), fh).g;
-    c.b = tone(imgLod(fract(shard - nrm * fire), 1.0), fh).b;
+    c.r = tone(imgLod(1.0 - abs(fract(0.5 * (shard + nrm * fire)) * 2.0 - 1.0), 1.0), fh).r;
+    c.g = tone(imgLod(1.0 - abs(fract(0.5 * (shard)) * 2.0 - 1.0), 1.0), fh).g;
+    c.b = tone(imgLod(1.0 - abs(fract(0.5 * (shard - nrm * fire)) * 2.0 - 1.0), 1.0), fh).b;
     float bright = 0.55 + 0.5 * hash11(fid * 3.1 + 1.0);
     c *= bright;
     c += famLight(fh, 0.6, 0.8) * exp(-pow(edgeD / (1.5 * px + 0.003), 2.0)) * 0.45;

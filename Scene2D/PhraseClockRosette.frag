@@ -116,10 +116,11 @@ void main()
     // A petal fills over half a beat, and the rosette empties over the phrase's last twentieth: filled at a step
     // and emptied with the phrase's wrap, all 32 petals went dark in one frame (30 times the neighbourhood on the
     // catalogue bench, 03.12.2026).
-    float filled = smoothstep( beat_idx - 0.5, beat_idx, audioPhrasePos * 32.0 )
+    float filled = smoothstep( beat_idx, beat_idx + 0.5, audioPhrasePos * 32.0 )
                    * ( 1.0 - smoothstep( 0.95, 1.0, clamp( audioPhrasePos, 0.0, 1.0 ) ) );
     float hand = exp( -abs( petal_ang - audioPhrasePos ) * 60.0 )
-                 + exp( -abs( petal_ang - audioPhrasePos + 1.0 ) * 60.0 );
+                 + exp( -abs( petal_ang - audioPhrasePos + 1.0 ) * 60.0 )
+                 + exp( -abs( petal_ang - audioPhrasePos - 1.0 ) * 60.0 ); // (seen from both sides of the round's end)
 
     // Petal shape in polar space: a lobe per beat.
     float lobe = 0.5 + 0.5 * cos( fract( beat_idx ) * 6.2831853 );

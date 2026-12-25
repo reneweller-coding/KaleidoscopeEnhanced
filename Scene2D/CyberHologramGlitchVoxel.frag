@@ -117,9 +117,9 @@ void main()
     // (03.12.2026: the frame follows the slow swell, V7d)
     float disp_amt = ( 0.01 + 0.02 * audioSwell ) * glt;
 
-    vec3 photo_r = img( fract( photo_center + vec2( disp_amt, 0.0 ) ) );
-    vec3 photo_g = img( fract( photo_center ) );
-    vec3 photo_b = img( fract( photo_center - vec2( disp_amt, 0.0 ) ) );
+    vec3 photo_r = img( 1.0 - abs( fract( 0.5 * ( photo_center + vec2( disp_amt, 0.0 ) ) ) * 2.0 - 1.0 ) );
+    vec3 photo_g = img( 1.0 - abs( fract( 0.5 * ( photo_center ) ) * 2.0 - 1.0 ) );
+    vec3 photo_b = img( 1.0 - abs( fract( 0.5 * ( photo_center - vec2( disp_amt, 0.0 ) ) ) * 2.0 - 1.0 ) );
     vec3 photo_base = vec3( photo_r.r, photo_g.g, photo_b.b );
 
     // Depth extrusion from luminance

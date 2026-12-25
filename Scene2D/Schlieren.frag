@@ -159,7 +159,7 @@ void main()
     rain *= clamp( gmag * gain * 1.6, 0.0, 1.0 );
 
     // The photo seen THROUGH the flow (heat-haze refraction).
-    vec3 pic = img( fract( uv + grad * ( 2.2 + 1.5 * audioSwell ) ) );
+    vec3 pic = img( 1.0 - abs( fract( 0.5 * ( uv + grad * ( 2.2 + 1.5 * audioSwell ) ) ) * 2.0 - 1.0 ) );
 
     // Compose: dim refracted picture below, schlieren streaks on top.
     float mono = clamp( schlier, 0.0, 1.0 );

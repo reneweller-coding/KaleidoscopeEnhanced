@@ -142,7 +142,7 @@ void main()
     vec2 wr = vec2( fbm( fp * 3.0 + sceneAdvance * 0.05 ), fbm( fp * 3.0 + 9.0 - sceneAdvance * 0.04 ) ) - 0.5;
     fp += wr * 0.08;
     // The photo on the folded fabric.
-    vec3 fabric = img( fract( fp * 0.7 + 0.5 ) );
+    vec3 fabric = img( 1.0 - abs( fract( 0.5 * ( fp * 0.7 + 0.5 ) ) * 2.0 - 1.0 ) );
     // Dye: rings from the tie points, spiralling, soaked in along the
     // wrinkles; the front width grows with the swell (diffusion).
     float diff = 0.05 + 0.25 * clamp( audioSwell, 0.0, 1.0 );

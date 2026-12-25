@@ -152,7 +152,7 @@ void main()
     // The magnetosphere now spans tens of world units, so the photo texture is
     // sampled in a SCREEN-relative frame -- a fixed world scale wrapped the
     // picture dozens of times across the outer field lines.
-    vec2 photo_uv = fract( vPos.xy * 0.11 + 0.5 );
+    vec2 photo_uv = 1.0 - abs( fract( 0.5 * ( vPos.xy * 0.11 + 0.5 ) ) * 2.0 - 1.0 );
     // The photo modulates BRIGHTNESS only. Multiplying the flare colour by the
     // photo's three channels separately stretched its channel ratios and drove
     // the field lines past 0.8 saturation; the photo's HUE already reaches this

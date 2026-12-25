@@ -121,7 +121,8 @@ void main()
                         * cos( phi_rot * 4.0 - r * 8.0 * turb_freq );
 
     // Sample distorted background photo
-    vec2 sample_uv = fract( vec2( phi_rot / 6.2831853 + 0.5, r * 0.5 ) );
+    vec2 sample_uv = vec2( abs( fract( phi_rot / 6.2831853 + 0.5 ) * 2.0 - 1.0 ),
+                           1.0 - abs( 1.0 - min( r * 0.5, 2.0 ) ) ); // no edge
     vec3 tex_col = img( sample_uv );
 
     // Palette with Doppler shift: left side blueshifted (hot white/cyan), right side redshifted (crimson)

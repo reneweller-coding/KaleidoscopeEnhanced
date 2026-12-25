@@ -33,7 +33,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 
@@ -110,7 +111,7 @@ void main()
     vec2  cen = vec2( 0.15 * sin( 0.015 * sceneTime ), 0.02 );
     vec2  d = p - cen;
     float r = length( d ), a = atan( d.y, d.x );
-    float N = 12.0 + 18.0 * clamp( spokeP, 0.0, 1.0 );
+    float N = floor( 12.5 + 18.0 * clamp( spokeP, 0.0, 1.0 ) ); // whole, or one gap is cut off
     float w = 0.08 * audioAdvance + 0.15 * sceneTime;
     float R = 0.46;
     float s = ( a - w ) / 6.2831853 * N;

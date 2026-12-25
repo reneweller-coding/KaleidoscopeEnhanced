@@ -100,7 +100,7 @@ void main()
     // Oceanic thermal boundary refraction waves
     float thermal_wave = sin( uv.x * 10.0 + sin( uv.y * 8.0 + t ) * 2.0 );
     vec2  refracted_uv = uv * 0.6 + vec2( 0.5 ) + vec2( cos( thermal_wave ), sin( thermal_wave ) ) * 0.03;
-    vec3  photo_ocean = img( fract( refracted_uv ) );
+    vec3  photo_ocean = img( 1.0 - abs( fract( 0.5 * ( refracted_uv ) ) * 2.0 - 1.0 ) );
 
     // Hydrothermal crystal vent spires
     float spire_coord = abs( fract( oceanic_uv.x * 0.5 ) - 0.5 ) * 2.0;

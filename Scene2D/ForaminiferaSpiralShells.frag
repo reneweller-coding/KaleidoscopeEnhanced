@@ -153,7 +153,8 @@ void main()
             // Calcite wall: the photo, pale, tinted by the chroma class i mod 12.
             int   k = int( mod( fi, 12.0 ) );
             float e = clamp( audioChroma[k] * 1.5, 0.0, 1.0 );
-            vec3  wall = mix( img( fract( cc * 0.5 + 0.5 ) ) * 1.3, vec3( 0.9, 0.88, 0.8 ), 0.5 );
+            vec3  wall = mix( img( 1.0 - abs( fract( 0.5 * ( cc * 0.5 + 0.5 ) ) * 2.0 - 1.0 ) ) * 1.3,
+                              vec3( 0.9, 0.88, 0.8 ), 0.5 );
             wall = mix( wall, wall * imgPalette( hue * 0.159 + float( k ) / 12.0 ) * 1.7, 0.3 + 0.4 * e );
             float shade = 0.55 + 0.6 * sqrt( max( 1.0 - d * d / max( sz * sz, 1e-6 ), 0.0 ) );
             vec3  cham_col = wall * shade * light;

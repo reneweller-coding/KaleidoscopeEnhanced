@@ -135,7 +135,7 @@ void main()
     vec3 col_core = imgPalette( fract( r * 2.0 + audioPhase ) );
 
     // Sample background photo with transformation lensing
-    vec2 bg_uv = fract( transformed_uv * 0.5 + 0.5 );
+    vec2 bg_uv = 1.0 - abs( fract( 0.5 * ( transformed_uv * 0.5 + 0.5 ) ) * 2.0 - 1.0 );
     vec3 bg = img( bg_uv );
 
     vec3 col = bg * 0.55;

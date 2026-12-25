@@ -43,8 +43,8 @@ vec3 tilePic(vec2 l, float sec, float fh)
 {
     vec2 f = abs(l - 0.5) * 2.0;                                      // folded into a quarter
     if (mod(sec, 2.0) > 0.5) f = vec2(max(f.x, f.y), min(f.x, f.y)); // and along the diagonal too
-    vec2 off = fract(vec2(0.13, 0.29) + vec2(0.37, 0.61) * sec);
-    vec3 c = tone(imgLod(fract(off + rot2(0.7 * sec) * f * 0.28), 1.5), fh);
+    vec2 off = 1.0 - abs(fract(0.5 * (vec2(0.13, 0.29) + vec2(0.37, 0.61) * sec)) * 2.0 - 1.0);
+    vec3 c = tone(imgLod(1.0 - abs(fract(0.5 * (off + rot2(0.7 * sec) * f * 0.28)) * 2.0 - 1.0), 1.5), fh);
     return mix(c, famLight(fh, 0.5, 0.2) * luma(c) * 1.4, 0.35);      // a glaze's calm
 }
 

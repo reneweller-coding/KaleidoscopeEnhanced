@@ -195,7 +195,7 @@ void main()
                 mapTrench( p + e_n.yyx, t, c_w, b_tmp ) - mapTrench( p - e_n.yyx, t, c_w, b_tmp ) ) );
             float lam = 0.30 + 0.70 * max( 0.0, dot( nrm, normalize( vec3( 0.35, 0.55, -0.75 ) ) ) );
 
-            vec2 sample_uv = fract( p.yz * 0.2 + 0.5 );
+            vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( p.yz * 0.2 + 0.5 ) ) * 2.0 - 1.0 );
             vec3 tex_col = img( sample_uv );
             vec3 pal_col = imgPalette( p.z * 0.1 + hit_bio * 0.4 );
 
@@ -221,7 +221,7 @@ void main()
             // this branch covered a wide band of the picture with one flat
             // fog colour (measured screen coverage was 0.03). Give the abyss
             // real photo structure and a faint far-off glow of its own.
-            vec2 abyss_uv = fract( uv * 0.45 + vec2( 0.0, t * 0.06 ) + 0.5 );
+            vec2 abyss_uv = 1.0 - abs( fract( 0.5 * ( uv * 0.45 + vec2( 0.0, t * 0.06 ) + 0.5 ) ) * 2.0 - 1.0 );
             hit_col = mix( img( abyss_uv ) * 0.55, imgPalette( 0.55 ) * 0.6, 0.5 ) * exp_gain;
             hit_col += vec3( 0.15, 0.7, 0.9 ) * pow( max( 0.0, 1.0 - length( uv ) * 1.4 ), 3.0 ) * 0.30;
             break;

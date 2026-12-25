@@ -107,7 +107,7 @@ void main()
     // spread across the whole frustum the same rate tiled the slide a dozen
     // times over and read as noise.
     vec2 photo_uv = vPos.xy * 0.035 + 0.5;
-    vec3 photo_col = img( fract( photo_uv ) );
+    vec3 photo_col = img( 1.0 - abs( fract( 0.5 * ( photo_uv ) ) * 2.0 - 1.0 ) );
     vec3 prism = mix( vec3( 1.0 ), photo_col * 1.7, 0.55 );
 
     // Sparkling specular glints. The hash used to be reseeded by `time * 4.0`

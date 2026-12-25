@@ -235,7 +235,7 @@ void main()
         float spec = pow( max( dot( reflect( -light_dir, n ), -rd ), 0.0 ), 32.0 );
 
         // Photo mapping from normal and world coords
-        vec2 photo_uv = fract( vec2( dot( hit_p.xy, n.yx ) * 0.1, hit_p.z * 0.1 ) );
+        vec2 photo_uv = 1.0 - abs( fract( 0.5 * ( vec2( dot( hit_p.xy, n.yx ) * 0.1, hit_p.z * 0.1 ) ) ) * 2.0 - 1.0 );
         vec3 photo = img( photo_uv );
 
         // Cyberpunk neon architecture palette

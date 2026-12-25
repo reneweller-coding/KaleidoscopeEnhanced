@@ -37,7 +37,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioBarPhase;  ///< Position within the current bar, 0..1.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
@@ -285,7 +286,7 @@ vec3 screens( float zw, float y, float side, float P, float open, float px, floa
     vec2 puv = vec2( ( x / ( S - gap ) ) * 0.8 + 0.1, 0.15 + 0.7 * y / 1.4 );
     puv.x = side > 0.0 ? puv.x : 1.0 - puv.x;
     puv += vec2( 0.31, 0.17 ) * mod( sid, 3.0 );
-    vec3  paint = tone( imgLod( fract( puv ), 1.5 ), fh );
+    vec3  paint = tone( imgLod( 1.0 - abs( fract( 0.5 * ( puv ) ) * 2.0 - 1.0 ), 1.5 ), fh );
     float ang = 0.15 + 0.6 * open; // the fold's angle
     float shade = 0.65 + 0.35 * sin( ang ) * ( mod( pi, 2.0 ) < 0.5 ? 1.0 : -1.0 );
     float hinge = exp( -pow( min( px0, panel_w - px0 ) / ( 1.5 * px + 0.002 ), 2.0 ) );

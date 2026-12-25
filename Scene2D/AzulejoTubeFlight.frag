@@ -38,11 +38,12 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSectionId; ///< Slot of the current song section in the analyzer's fingerprint store (-1: none yet).
 uniform float audioSectionPrev; ///< Slot of the previous song section.
-uniform float audioSectionAge;  ///< Seconds since the current song section began.
+uniform float audioSectionAge;  ///< Seconds since the current song section began (starts over at every change).
 uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
 
 uniform float tileP;   ///< Tile knob: the tiles' size, 0..1.
@@ -260,8 +261,8 @@ vec3 tilePic( vec2 l, float sec, float fh )
     vec2 f = abs( l - 0.5 ) * 2.0; // folded into a quarter
     if ( mod( sec, 2.0 ) > 0.5 )
         f = vec2( max( f.x, f.y ), min( f.x, f.y ) ); // and along the diagonal too
-    vec2 off = fract( vec2( 0.13, 0.29 ) + vec2( 0.37, 0.61 ) * sec );
-    vec3 c = tone( imgLod( fract( off + rot2( 0.7 * sec ) * f * 0.28 ), 1.5 ), fh );
+    vec2 off = 1.0 - abs( fract( 0.5 * ( vec2( 0.13, 0.29 ) + vec2( 0.37, 0.61 ) * sec ) ) * 2.0 - 1.0 );
+    vec3 c = tone( imgLod( 1.0 - abs( fract( 0.5 * ( off + rot2( 0.7 * sec ) * f * 0.28 ) ) * 2.0 - 1.0 ), 1.5 ), fh );
     return mix( c, famLight( fh, 0.5, 0.2 ) * luma( c ) * 1.4, 0.35 ); // a glaze's calm
 }
 

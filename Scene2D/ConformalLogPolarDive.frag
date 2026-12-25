@@ -161,7 +161,7 @@ void main()
         float w = exp( -4.0 * ( f - 0.5 ) * ( f - 0.5 ) );
 
         vec2 sample_coord = vec2( f * 2.0, log_polar.y * n_arms );
-        vec3 sample_col = img( fract( sample_coord ) );
+        vec3 sample_col = img( abs( fract( sample_coord * vec2( 0.5, 1.0 ) ) * 2.0 - 1.0 ) ); // there and back: no edge
         vec3 pal_col = imgPalette( f * 0.3 + a / 6.2831853 );
 
         col_acc += mix( sample_col, pal_col, 0.45 ) * w;

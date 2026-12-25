@@ -172,7 +172,7 @@ void main()
     float conc = 0.5 + 0.5 * sin( chemical_val * 0.9 - t * 0.25 );
 
     // Sample distorted texture along chemical gradient
-    vec2 sample_uv = fract( p_melt * 0.5 + vec2( chemical_val * 0.08, 0.0 ) + 0.5 );
+    vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( p_melt * 0.5 + vec2( chemical_val * 0.08, 0.0 ) + 0.5 ) ) * 2.0 - 1.0 );
     vec3 tex_col = img( sample_uv );
 
     // Dynamic color phase (inverts on audio kick)

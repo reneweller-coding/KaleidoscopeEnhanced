@@ -102,7 +102,7 @@ void main()
     float diff = max( dot( n, light_dir ), 0.0 );
 
     // Silicon & gold substrate color
-    vec3 base_photo = img( fract( vUV * 2.0 ) );
+    vec3 base_photo = img( 1.0 - abs( fract( 0.5 * ( vUV * 2.0 ) ) * 2.0 - 1.0 ) );
     vec3 gold = vec3( 1.0, 0.78, 0.28 );
     vec3 silicon = vec3( 0.08, 0.10, 0.14 );
 

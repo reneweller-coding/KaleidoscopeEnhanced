@@ -133,7 +133,7 @@ void main()
     float d_moire = abs( moire );
 
     // Sample texture mapped across warped gyroid coordinates
-    vec2 sample_uv = fract( p1 * 0.1 + vec2( g1 * 0.1, g2 * 0.1 ) + 0.5 );
+    vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( p1 * 0.1 + vec2( g1 * 0.1, g2 * 0.1 ) + 0.5 ) ) * 2.0 - 1.0 );
     vec3 tex_col = img( sample_uv );
 
     // Glowing interference nodal bands

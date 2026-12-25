@@ -243,7 +243,7 @@ void main()
         float spec = pow( max( dot( reflect( -light_dir, n ), -rd ), 0.0 ), 32.0 );
 
         // Photo mapping from surface reflection and normal
-        vec2 photo_uv = fract( n.xy * 0.5 + 0.5 + hit_p.z * 0.1 );
+        vec2 photo_uv = 1.0 - abs( fract( 0.5 * ( n.xy * 0.5 + 0.5 + hit_p.z * 0.1 ) ) * 2.0 - 1.0 );
         vec3 photo = img( photo_uv );
 
         // Iridescent metallic gradient

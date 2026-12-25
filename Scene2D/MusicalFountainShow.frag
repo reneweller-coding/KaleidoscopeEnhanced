@@ -206,7 +206,7 @@ void main()
     float building = step( p.y, wl + 0.06 + bh );
     vec2  wq = vec2( p.x * 90.0, p.y * 60.0 );
     float win = step( 0.62, hash21( floor( wq ) ) ) * step( 0.2, fract( wq.x ) ) * step( 0.3, fract( wq.y ) );
-    vec3  city = img( fract( uv * vec2( 1.5, 1.0 ) ) ) * 0.05 + vec3( 0.01 );
+    vec3  city = img( 1.0 - abs( fract( 0.5 * ( uv * vec2( 1.5, 1.0 ) ) ) * 2.0 - 1.0 ) ) * 0.05 + vec3( 0.01 );
     city += mix( vec3( 1.0, 0.75, 0.4 ), imgPalette( g_hue * 0.159 + 0.1 ), 0.3 ) * win * 0.35;
     col = mix( col, city, building * step( wl, p.y ) );
 

@@ -171,7 +171,7 @@ void main()
     float peak_star = pow( max( 0.0, potential ), 6.0 ) * ( 1.0 + 3.0 * audioKick );
 
     // Sample distorted background photo
-    vec2 sample_uv = fract( uv * 0.4 + vec2( potential * 0.08 ) + 0.5 );
+    vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( uv * 0.4 + vec2( potential * 0.08 ) + 0.5 ) ) * 2.0 - 1.0 );
     vec3 tex_col = img( sample_uv );
 
     // Quasicrystal palette

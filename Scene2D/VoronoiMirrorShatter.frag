@@ -154,7 +154,7 @@ void main()
     vec2 k = length( q ) * vec2( cos( a ), sin( a ) );
     // Tilt: an open shard shows the photo shifted (it has turned away).
     vec2 tilt = ( hash22( best_cell + 5.5 ) - 0.5 ) * 0.4 * open;
-    vec2 uv = fract( k * 0.25 + hash22( best_cell ) * 0.5 + tilt );
+    vec2 uv = 1.0 - abs( fract( 0.5 * ( k * 0.25 + hash22( best_cell ) * 0.5 + tilt ) ) * 2.0 - 1.0 );
     vec3 tex = img( uv );
     vec3 tint = imgPalette( hue * 0.159 + hash21( best_cell + 2.2 ) * 0.3 );
     vec3 shard = mix( tex, tex * tint * 1.8, 0.35 ) * ( 0.7 + 0.5 * audioLevel );
@@ -165,7 +165,7 @@ void main()
     vec3  col = mix( gap_col, shard, in_shard );
     col += imgPalette( hue * 0.159 + 0.9 ) * rim * in_shard * ( 0.2 + 1.0 * audioKick );
     // A little photo showing through the gaps, darker (the wall behind).
-    col += img( fract( p * 0.3 + 0.5 ) ) * 0.08 * ( 1.0 - in_shard );
+    col += img( 1.0 - abs( fract( 0.5 * ( p * 0.3 + 0.5 ) ) * 2.0 - 1.0 ) ) * 0.08 * ( 1.0 - in_shard );
 
     vec3 cat_tone = max( col, 0.0 );
     cat_tone /= 1.0 + 0.35 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );

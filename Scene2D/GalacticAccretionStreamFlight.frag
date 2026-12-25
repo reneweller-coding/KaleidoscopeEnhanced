@@ -147,7 +147,7 @@ void main()
     float horizon_mask = smoothstep( 0.18, 0.25, center_dist );
 
     // Dynamic texture sample mapped across accretion disk coordinates
-    vec2 sample_uv = fract( uv * 0.4 + vec2( t * 0.1, 0.0 ) );
+    vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( uv * 0.4 + vec2( t * 0.1, 0.0 ) ) ) * 2.0 - 1.0 );
     vec3 tex_col = img( sample_uv );
 
     // Multi-temperature accretion plasma palette (golden-white inner disk to deep red outer rim)

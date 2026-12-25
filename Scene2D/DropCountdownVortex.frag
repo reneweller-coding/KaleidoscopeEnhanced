@@ -147,8 +147,8 @@ void main()
 
     vec3 col = base * ( 0.10 + 0.9 * ring + 0.45 * arms ) * ( 0.75 + 0.6 * audioLevel );
     // Photo texture rolled onto the tube, faint.
-    vec2 tuv = vec2( a * 0.15915494 + sceneAdvance * 0.02, fract( depth * 0.15 ) );
-    col += img( fract( tuv ) ) * 0.18 * ( 1.0 - tension * 0.5 );
+    vec2 tuv = vec2( a * 0.15915494 + sceneAdvance * 0.02, depth * 0.075 );
+    col += img( abs( fract( tuv ) * 2.0 - 1.0 ) ) * 0.18 * ( 1.0 - tension * 0.5 );
 
     // Throat glow with the bass; on the drop the throat floods the picture.
     // (the bass at 0.25, from 1.4 and then 0.6: the throat flared with every bass note -- 27 flicker frames on the

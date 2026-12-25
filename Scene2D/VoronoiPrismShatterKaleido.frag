@@ -174,9 +174,9 @@ void main()
 
     // Chromatic dispersion refraction on cell facet
     float d_lambda = 0.015 * ( 1.0 + audioCentroid );
-    vec2  uv_r = fract( p_fold * 0.4 + facet_normal.xy * ( 0.08 - d_lambda ) + 0.5 );
-    vec2  uv_g = fract( p_fold * 0.4 + facet_normal.xy * 0.08 + 0.5 );
-    vec2  uv_b = fract( p_fold * 0.4 + facet_normal.xy * ( 0.08 + d_lambda ) + 0.5 );
+    vec2  uv_r = 1.0 - abs( fract( 0.5 * ( p_fold * 0.4 + facet_normal.xy * ( 0.08 - d_lambda ) + 0.5 ) ) * 2.0 - 1.0 );
+    vec2  uv_g = 1.0 - abs( fract( 0.5 * ( p_fold * 0.4 + facet_normal.xy * 0.08 + 0.5 ) ) * 2.0 - 1.0 );
+    vec2  uv_b = 1.0 - abs( fract( 0.5 * ( p_fold * 0.4 + facet_normal.xy * ( 0.08 + d_lambda ) + 0.5 ) ) * 2.0 - 1.0 );
 
     vec3 tex_r = img( uv_r );
     vec3 tex_g = img( uv_g );

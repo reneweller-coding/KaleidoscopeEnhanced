@@ -218,8 +218,9 @@ void main()
         if ( d > 0.01 )
         {
             // Map sample point to 2D UV for source image sampling
-            vec2 sample_uv = vec2( atan( p.z, p.x ) / 6.283185 + 0.5, p.y * 0.3 + 0.5 );
-            vec3 img_col = img( fract( sample_uv ) );
+            // (both ways round alike and mirrored beyond the photo: neither its edges nor the angle's jump shows)
+            vec2 sample_uv = vec2( abs( atan( p.z, p.x ) ) / 3.14159265, abs( p.y * 0.3 + 0.5 ) );
+            vec3 img_col = img( 1.0 - abs( 1.0 - sample_uv ) );
 
             // TEMPERATURE ramp, not photo mud: white-hot core, gold shell,
             // ember red, violet outskirts.  The photo only textures it.
@@ -246,7 +247,7 @@ void main()
     }
 
     // Add background texture glow
-    vec3 bg_col = img( fract( uv * 0.5 + 0.5 ) ) * 0.15 * transmittance;
+    vec3 bg_col = img( 1.0 - abs( fract( 0.5 * ( uv * 0.5 + 0.5 ) ) * 2.0 - 1.0 ) ) * 0.15 * transmittance;
     vec3 final_col = acc_color + bg_col;
 
     // Add chromatic lens flare at center

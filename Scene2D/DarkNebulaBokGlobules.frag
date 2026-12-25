@@ -200,7 +200,8 @@ void main()
 
     // The nebula behind everything: the photo, glowing, with a slow drift and
     // a rim pulse on the kick; stars as round jittered points.
-    vec2 nuv = fract( vec2( p.x * 0.35 + 0.5 + sceneAdvance * 0.004, p.y * 0.5 + 0.5 ) );
+    vec2 nuv = 1.0
+               - abs( fract( 0.5 * ( vec2( p.x * 0.35 + 0.5 + sceneAdvance * 0.004, p.y * 0.5 + 0.5 ) ) ) * 2.0 - 1.0 );
     // The nebula: the photo as glowing gas, mottled by fbm so it reads as
     // gas and not as a flat picture.
     float gas_mot = 0.5 + 0.9 * fbm( vec3( p * 2.5, sceneAdvance * 0.02 ) );

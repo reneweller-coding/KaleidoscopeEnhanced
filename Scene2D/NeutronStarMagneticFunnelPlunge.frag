@@ -125,8 +125,13 @@ void main()
 
     // Helical magnetic field line twisting; tonal brightness thickens the
     // angular line count (spatial term only, never the z advance).
-    float field_lines = abs( sin( a * ( 16.0 * mag ) * ( 1.0 + 0.45 * audioCentroid ) + z_funnel * 2.0 ) );
-    float line_glow = smoothstep( 0.85, 1.0, field_lines ) * glw;
+    // (two whole numbers of lines, the brighter music fading the finer set in: a number in between left a cut to the
+    // left of the middle, and every line slid with the sound)
+    float lines_a = floor( 16.0 * mag + 0.5 ), lines_b = floor( 16.0 * 1.45 * mag + 0.5 );
+    float line_glow = mix( smoothstep( 0.85, 1.0, abs( sin( a * lines_a + z_funnel * 2.0 ) ) ),
+                           smoothstep( 0.85, 1.0, abs( sin( a * lines_b + z_funnel * 2.0 ) ) ),
+                           clamp( audioCentroid, 0.0, 1.0 ) )
+                      * glw;
 
     // Synchrotron relativistic radiation rings
     float synchrotron_rings = abs( sin( z_funnel * 3.0 + t * 4.0 ) );
@@ -136,7 +141,8 @@ void main()
     float pulsar_beam = pow( max( 0.0, cos( a - t * 6.0 ) ), 12.0 ) * ( 1.0 + 2.5 * audioKick );
 
     // Sample distorted background photo
-    vec2 sample_uv = fract( vec2( a / 6.2831853 + 0.5, z_funnel * 0.15 ) );
+    // (there and back, round the funnel and along it: its edges would cross the wall)
+    vec2 sample_uv = abs( fract( vec2( a / 6.2831853 + 0.5, z_funnel * 0.075 ) ) * 2.0 - 1.0 );
     vec3 tex_col = img( sample_uv );
 
     // High-energy X-ray spectrum palette

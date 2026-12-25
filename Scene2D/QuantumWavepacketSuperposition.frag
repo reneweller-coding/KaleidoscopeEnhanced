@@ -142,7 +142,7 @@ void main()
     float quantum_phase = atan( psi_total.y, psi_total.x );
 
     // Sample distorted background photo
-    vec2 sample_uv = fract( uv * 0.4 + psi_total * 0.08 + 0.5 );
+    vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( uv * 0.4 + psi_total * 0.08 + 0.5 ) ) * 2.0 - 1.0 );
     vec3 tex_col = img( sample_uv );
 
     // Complex phase coloring

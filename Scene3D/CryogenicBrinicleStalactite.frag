@@ -105,7 +105,7 @@ void main()
     // The curtain now spans tens of world units laterally, so the photo is
     // sampled in SCREEN-relative coordinates -- a fixed world scale wrapped the
     // picture dozens of times across the far layers.
-    vec2 photo_uv = fract( vPos.xy / max( vPos.z, 0.5 ) * 0.85 + 0.5 );
+    vec2 photo_uv = 1.0 - abs( fract( 0.5 * ( vPos.xy / max( vPos.z, 0.5 ) * 0.85 + 0.5 ) ) * 2.0 - 1.0 );
     vec3 photo_sample = img( photo_uv );
 
     vec3 col = ice_col * ( 0.6 + 0.4 * photo_sample ) * vGlow;

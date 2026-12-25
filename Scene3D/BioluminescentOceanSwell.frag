@@ -141,7 +141,7 @@ void main()
     float fresnel = pow( 1.0 - max( dot( view_dir, n ), 0.0 ), 4.0 );
     vec3  ref = reflect( -view_dir, n );
     vec2  sky_uv = ref.xz * 0.2 + 0.5;
-    vec3  photo_sky = img( fract( sky_uv ) );
+    vec3  photo_sky = img( 1.0 - abs( fract( 0.5 * ( sky_uv ) ) * 2.0 - 1.0 ) );
 
     // Specular highlight from moonlight
     vec3  half_vec = normalize( light_dir + view_dir );

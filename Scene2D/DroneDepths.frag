@@ -76,7 +76,7 @@ vec3 imgPal( float x )
 {
     vec2 cc = vec2( 0.5 )
               + 0.32 * vec2( cos( time * 0.045 + audioPhase * 0.12 ), sin( time * 0.033 + audioPhase * 0.09 ) );
-    return img( fract( cc + 0.24 * vec2( cos( x ), sin( x * 1.31 ) ) ) );
+    return img( 1.0 - abs( fract( 0.5 * ( cc + 0.24 * vec2( cos( x ), sin( x * 1.31 ) ) ) ) * 2.0 - 1.0 ) );
 }
 
 /**  Rotates a colour's hue by an angle (about the grey axis).
@@ -164,7 +164,7 @@ void main()
 
     // The image IS the nebula: sampled through the layered round warp.
     vec2 iuv = p * 0.5 + 0.5 + ( q2 - 0.5 ) * 0.30 + vec2( 0.0, lift * 0.4 );
-    vec3 pic = img( fract( iuv ) );
+    vec3 pic = img( 1.0 - abs( fract( 0.5 * ( iuv ) ) * 2.0 - 1.0 ) );
 
     // Depth glow: bright cores where the warp field folds onto itself.
     float density = fbm( p * 2.0 + q2 * 2.0 );

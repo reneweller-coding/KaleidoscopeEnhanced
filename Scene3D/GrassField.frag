@@ -91,7 +91,8 @@ void main()
     {
         // --- sky: the slideshow photo, heavily softened, over a gradient ---
         vec2 uv = vWorld.xy * 0.5 + 0.5;
-        vec3 photo = imgLod( fract( uv * vec2( 1.0, 0.55 ) + vec2( time * 0.004, 0.25 ) ), 0.0 );
+        vec3 photo = imgLod(
+            1.0 - abs( fract( 0.5 * ( uv * vec2( 1.0, 0.55 ) + vec2( time * 0.004, 0.25 ) ) ) * 2.0 - 1.0 ), 0.0 );
         photo = mix( vec3( dot( photo, vec3( 0.333 ) ) ), photo, 0.65 );
         float g = clamp( uv.y, 0.0, 1.0 );
         col = mix( sky_lo, sky_hi, g );

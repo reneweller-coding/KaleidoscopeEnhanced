@@ -106,7 +106,8 @@ vec3 sourceAt( vec2 s, float hue )
     float star = smoothstep( 0.24, 0.03, length( f - off * 0.6 ) ) * step( 0.93, hs );
     vec3  star_col = mix( vec3( 1.0 ), imgPalette( hue * 0.159 + hash21( cell + 1.1 ) * 0.5 ), 0.35 )
                      * ( 0.5 + 0.9 * hash21( cell + 9.9 ) );
-    vec3  neb = img( fract( s * 0.25 + 0.5 ) ) * imgPalette( hue * 0.159 + 0.6 ) * 0.5;
+    vec3  neb = img( 1.0 - abs( fract( 0.5 * ( s * 0.25 + 0.5 ) ) * 2.0 - 1.0 ) ) * imgPalette( hue * 0.159 + 0.6 )
+                * 0.5;
     return star_col * star * 1.5 + neb;
 }
 

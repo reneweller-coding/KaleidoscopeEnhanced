@@ -151,7 +151,7 @@ void main()
         float gap = smoothstep( 0.03, 0.0, abs( u - 0.62 ) - 0.03 );
         float omega = 0.8 / pow( r, 1.5 ); // Kepler
         float tex_a = a - clock * omega;
-        float grain = hash21( floor( vec2( tex_a * 60.0, u * 120.0 ) ) );
+        float grain = hash21( vec2( mod( floor( tex_a * 60.0014136 ), 377.0 ), floor( u * 120.0 ) ) );
         // Moon wakes: wavy displacement of the density trailing each moon.
         float wake = 0.0;
         for ( int m = 0; m < 5; ++m )
@@ -175,7 +175,8 @@ void main()
         float spoke_a = a - clock * 0.55;
         float spoke = pow( 0.5 + 0.5 * sin( spoke_a * 9.0 + sin( spoke_a * 3.0 ) * 1.5 ), 12.0 )
                       * smoothstep( 0.35, 0.55, u ) * ( 1.0 - smoothstep( 0.75, 0.95, u ) );
-        vec3  particle_col = mix( vec3( 0.95, 0.9, 0.8 ), img( fract( vec2( tex_a * 0.3, u * 2.0 ) ) ) * 1.3, 0.35 )
+        vec3  particle_col = mix( vec3( 0.95, 0.9, 0.8 ),
+                                  img( abs( fract( vec2( tex_a * 0.15915494, u ) ) * 2.0 - 1.0 ) ) * 1.3, 0.35 )
                              * sun * 1.5;
         particle_col = mix( particle_col, particle_col * imgPalette( hue * 0.159 + 0.5 ) * 1.6, 0.2 );
         ring_col = particle_col * dens * ( 1.0 - spoke * 0.6 )

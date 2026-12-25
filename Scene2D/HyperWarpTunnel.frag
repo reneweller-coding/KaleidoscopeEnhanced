@@ -212,6 +212,18 @@ float fbm( vec2 p )
     return v;
 }
 
+/**  A place on the photo laid out there and back, so none of its edges crosses the wall.
+ *
+ * @param uv  The place, unbounded. (in)
+ *
+ * @return
+ *   The place on the photo, 0..1; the same again after 2.
+ **/
+vec2 thereAndBack( vec2 uv )
+{
+    return 1.0 - abs( fract( uv * 0.5 ) * 2.0 - 1.0 );
+}
+
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
@@ -246,7 +258,10 @@ void main()
     // Dynamic FBM domain warping on tunnel wall
     vec2 tunnel_uv = vec2( a / 3.14159265, z * 0.2 + audioAdvance * spd * 0.4 );
     // (03.12.2026: the frame follows the slow swell, V7d)
-    float warp_pattern = fbm( tunnel_uv * 3.0 + vec2( audioSwell * 0.5, time * 0.2 ) ) * wrp;
+    // (the noise beyond the angle's jump fades in on the way there, so the wall closes left of the middle)
+    vec2  warp_at = tunnel_uv * 3.0 + vec2( audioSwell * 0.5, time * 0.2 );
+    float warp_pattern = mix( fbm( warp_at ), fbm( warp_at - vec2( 6.0, 0.0 ) ), smoothstep( 1.6, 3.1415927, a0 ) )
+                         * wrp;
 
     // Distort UVs with warp pattern and sub-bass pulse
     tunnel_uv += vec2( sin( z * 2.0 + time ), cos( a * 4.0 ) ) * 0.05 * warp_pattern;
@@ -262,7 +277,7 @@ void main()
     // wall's own light and dark apart instead of averaging them.
     float dc_l = max( dot( imgDC(), Lw ), 0.05 );
     float gain = clamp( 0.52 / dc_l, 0.7, 3.2 );
-    vec3  wall_c = img( fract( tunnel_uv ) ) * gain;
+    vec3  wall_c = img( thereAndBack( tunnel_uv ) ) * gain;
     float wexp = 0.45 + 1.10 * smoothstep( 0.10, 0.85, dot( wall_c, Lw ) );
     wall_c = min( wall_c * wexp, vec3( 2.2 ) );
 
@@ -281,8 +296,8 @@ void main()
 
     // Chromatic aberration towards screen edges
     vec2 ca_offset = uv * 0.02 * ( audioSwell + audioSwell );
-    col.r = min( img( fract( tunnel_uv + ca_offset ) ).r * gain * wexp, 2.2 ) * wall_lit;
-    col.b = min( img( fract( tunnel_uv - ca_offset ) ).b * gain * wexp, 2.2 ) * wall_lit;
+    col.r = min( img( thereAndBack( tunnel_uv + ca_offset ) ).r * gain * wexp, 2.2 ) * wall_lit;
+    col.b = min( img( thereAndBack( tunnel_uv - ca_offset ) ).b * gain * wexp, 2.2 ) * wall_lit;
 
     // ---- The tunnel's own lights (photo palette, photo-level independent) ----
     vec3 glow_col = palNorm( 0.30 * audioCentroid );

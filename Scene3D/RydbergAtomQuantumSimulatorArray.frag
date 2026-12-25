@@ -75,7 +75,7 @@ void main()
     // passed (photo_uv += vBlockade*0.3), so every wavefront crossing re-drew
     // every atom's colours -- measured hueFlickHi 0.30. The window is stable
     // now; excitation still shows through the white blockade-flash term.
-    vec2 photo_uv = fract( gl_PointCoord * 0.9 + 0.05 );
+    vec2 photo_uv = 1.0 - abs( fract( 0.5 * ( gl_PointCoord * 0.9 + 0.05 ) ) * 2.0 - 1.0 );
     vec3 photo = img( photo_uv );
 
     vec3 col = vCol * ( 0.6 + 0.4 * photo ) * core * base_lum;

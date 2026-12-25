@@ -120,7 +120,7 @@ void main()
     float center_shadow = smoothstep( 0.04, r_core, r );
 
     // Palette assignment
-    float pal_angle = fract( spiral_phase * 0.159 + r * 0.3 + audioCentroid );
+    float pal_angle = fract( spiral_phase * 0.15915494 + r * 0.3 + audioCentroid );
     vec3  col_ray = imgPalette( pal_angle );
     vec3  col_core = imgPalette( fract( pal_angle + 0.5 ) ) * 2.2;
 

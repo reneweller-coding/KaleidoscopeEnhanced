@@ -194,7 +194,7 @@ void main()
         {
             hit_mask = 1.0;
             hit_facet = cur_facet;
-            vec2 sample_uv = fract( p.xy * 0.3 + p.z * 0.2 + 0.5 );
+            vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( p.xy * 0.3 + p.z * 0.2 + 0.5 ) ) * 2.0 - 1.0 );
             vec3 tex_col = img( sample_uv );
             vec3 pal_col = imgPalette( p.z * 0.1 + hit_facet * 0.3 );
 

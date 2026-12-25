@@ -187,7 +187,8 @@ void main()
     }
 
     // Map asymptotic ray angles to celestial sphere coordinates
-    celestial_uv = fract( vec2( atan( rd.y, rd.x ) * 0.15915 + t * 0.05, rd.z * 0.5 + 0.5 ) );
+    // (there and back round the sky: neither the photo's edges nor the angle's jump shows)
+    celestial_uv = vec2( abs( fract( atan( rd.y, rd.x ) * 0.15915494 + t * 0.05 ) * 2.0 - 1.0 ), rd.z * 0.5 + 0.5 );
 
     // The two universes are the photo and the second photo.  They were the two slots of the photo's own cross-fade
     // ( tex0 and tex1, without `interpolation` ): when the slots changed places at the end of a photo's fade, each

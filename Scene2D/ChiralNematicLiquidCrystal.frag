@@ -128,7 +128,11 @@ void main()
     float line_glow = smoothstep( 0.85, 1.0, defect_line ) * glw;
 
     // Sample distorted background photo
-    vec2 sample_uv = fract( uv * 0.4 + vec2( sin( helical_phase ), cos( helical_phase ) ) * 0.04 + 0.5 );
+    vec2 sample_uv = 1.0
+                     - abs(
+                         fract( 0.5 * ( uv * 0.4 + vec2( sin( helical_phase ), cos( helical_phase ) ) * 0.04 + 0.5 ) )
+                             * 2.0
+                         - 1.0 );
     vec3 tex_col = img( sample_uv );
 
     // Liquid crystal palette

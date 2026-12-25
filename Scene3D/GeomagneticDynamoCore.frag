@@ -103,7 +103,7 @@ void main()
         // Dissolved field: the same palette, far dimmer, no hot core -- a
         // background layer that carries the empty corners without lifting the
         // picture toward grey.
-        photo_uv = fract( vWorldPos.xy / max( vWorldPos.z, 1.0 ) * 0.7 + 0.5 );
+        photo_uv = 1.0 - abs( fract( 0.5 * ( vWorldPos.xy / max( vWorldPos.z, 1.0 ) * 0.7 + 0.5 ) ) * 2.0 - 1.0 );
         photo = img( photo_uv );
         col = mix( core_color, photo, 0.35 ) * glow
               * ( 0.075 + 0.055 * audioSwell + 0.045 * audioKick );

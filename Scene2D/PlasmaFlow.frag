@@ -160,7 +160,7 @@ void main()
     float flow_amt = ( ( flowAmtP <= 0.001 ) ? 0.10 : flowAmtP )
                      * ( 0.7 + 0.5 * audioSwell );
     vec2  iuv = fp * 0.6 + 0.5 + flow * v * flow_amt;
-    vec3  pic = img( fract( iuv ) );
+    vec3  pic = img( 1.0 - abs( fract( 0.5 * ( iuv ) ) * 2.0 - 1.0 ) );
 
     // Iridescent plasma sheen tints the picture.  The hue moves only via slow
     // terms (the old audioPitch key jumped with every note) and sweeps gently

@@ -127,7 +127,7 @@ void main()
     vec2 uv = ( gl_FragCoord.xy - 0.5 * resolution.xy ) / min( resolution.x, resolution.y );
 
     float spd = ( speedP > 0.01 ) ? speedP : 1.0;
-    float n_sym = ( symmetryP > 1.0 ) ? symmetryP : 7.0;
+    float n_sym = ( symmetryP > 1.0 ) ? floor( symmetryP + 0.5 ) : 7.0; // whole, or one sector is cut off
     float sc = ( tileScaleP > 0.01 ) ? tileScaleP : 1.0;
     float glw = ( glowP > 0.01 ) ? glowP : 1.0;
 
@@ -168,7 +168,7 @@ void main()
     float border_glow = exp( -d_arc * ( 25.0 + 12.0 * audioCentroid ) ) * glw;
 
     // Sample distorted background photo
-    vec2 sample_uv = fract( p_fold * 0.5 + 0.5 );
+    vec2 sample_uv = 1.0 - abs( fract( p_fold * 0.25 + 0.25 ) * 2.0 - 1.0 ); // there and back: no edge
     vec3 tex_col = img( sample_uv );
 
     // Non-Euclidean spectrum palette

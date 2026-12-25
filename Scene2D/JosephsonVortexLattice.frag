@@ -137,7 +137,7 @@ void main()
 
     // Photo texture mapping modulated by phase gradient
     vec2 phase_grad = vec2( phi1, phi2 ) * 0.04 * ( 1.0 + audioSwell * 0.8 );
-    vec3 photo = img( fract( st + phase_grad ) );
+    vec3 photo = img( 1.0 - abs( fract( 0.5 * ( st + phase_grad ) ) * 2.0 - 1.0 ) );
 
     // Quantum phase palette
     vec3 phase_color = imgPalette( ( phase_field + audioPhase ) * 0.159 );

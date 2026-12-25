@@ -245,7 +245,7 @@ void main()
 
         // Reflection of photo texture
         vec2 ref_uv = ref.xz * 0.3 + 0.5;
-        vec3 photo_ref = img( fract( ref_uv ) );
+        vec3 photo_ref = img( 1.0 - abs( fract( 0.5 * ( ref_uv ) ) * 2.0 - 1.0 ) );
 
         // Jet-black ferrofluid base color with specular glints
         vec3 fluid_base = vec3( 0.04, 0.04, 0.05 ) + photo_ref * 0.15;

@@ -120,7 +120,7 @@ void main()
     float streak_glow = smoothstep( 0.88, 1.0, streaks ) * ( 0.8 + 1.2 * audioHigh );
 
     // Sample distorted background photo
-    vec2 sample_uv = fract( uv_warp * 0.4 + vec2( t * 0.1, 0.0 ) + 0.5 );
+    vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( uv_warp * 0.4 + vec2( t * 0.1, 0.0 ) + 0.5 ) ) * 2.0 - 1.0 );
     vec3 tex_col = img( sample_uv );
 
     // Doppler shift: center blueshift (hot cyan/white), edge redshift (magenta/amber)

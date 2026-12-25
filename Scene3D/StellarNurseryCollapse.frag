@@ -105,7 +105,7 @@ void main()
 
     // Photo texture modulation for dust tint
     vec2 dust_uv = vPos.xz * 0.2 + 0.5;
-    vec3 dust_col = img( fract( dust_uv ) );
+    vec3 dust_col = img( 1.0 - abs( fract( 0.5 * ( dust_uv ) ) * 2.0 - 1.0 ) );
 
     vec3 col = ( star_col * 2.2 + dust_col * 0.5 ) * alpha * glw;
 

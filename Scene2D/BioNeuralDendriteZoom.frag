@@ -256,7 +256,7 @@ void main()
     float action_pulse = abs( sin( hit_p.z * 12.0 - t * 8.0 * p_spd ) );
     float pulse_glow = smoothstep( 0.82, 1.0, action_pulse );
 
-    vec2 sample_uv = fract( hit_p.xy * 0.4 + hit_p.z * 0.2 + 0.5 );
+    vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( hit_p.xy * 0.4 + hit_p.z * 0.2 + 0.5 ) ) * 2.0 - 1.0 );
     vec3 tex_col = img( sample_uv );
     vec3 pal_col = imgPalette( hit_p.z * 0.15 + hit_synapse * 0.3 );
 

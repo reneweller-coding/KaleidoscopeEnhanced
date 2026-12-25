@@ -244,8 +244,9 @@ void main()
         vec3 R = reflect( rd, N );
 
         // Map reflection ray to source image UV
-        vec2 refl_uv = vec2( atan( R.z, R.x ) / 6.283185 + 0.5, R.y * 0.5 + 0.5 );
-        vec3 refl_col = img( fract( refl_uv ) );
+        // (both ways round alike: neither the photo's edges nor the angle's jump shows)
+        vec2 refl_uv = vec2( abs( atan( R.z, R.x ) ) / 3.14159265, R.y * 0.5 + 0.5 );
+        vec3 refl_col = img( refl_uv );
 
         // Refraction dispersion (RGB split on crystal edges)
         vec3 refr_r = refract( rd, N, 0.75 * refr );
@@ -253,9 +254,9 @@ void main()
         vec3 refr_b = refract( rd, N, 0.69 * refr );
 
         vec3 refr_col;
-        refr_col.r = img( fract( refl_uv + refr_r.xy * 0.1 ) ).r;
-        refr_col.g = img( fract( refl_uv + refr_g.xy * 0.1 ) ).g;
-        refr_col.b = img( fract( refl_uv + refr_b.xy * 0.1 ) ).b;
+        refr_col.r = img( 1.0 - abs( 1.0 - abs( refl_uv + refr_r.xy * 0.1 ) ) ).r;
+        refr_col.g = img( 1.0 - abs( 1.0 - abs( refl_uv + refr_g.xy * 0.1 ) ) ).g;
+        refr_col.b = img( 1.0 - abs( 1.0 - abs( refl_uv + refr_b.xy * 0.1 ) ) ).b;
 
         // Fresnel term for glass/crystal specular highlight
         float fresnel = pow( 1.0 - max( dot( -rd, N ), 0.0 ), 3.0 );
@@ -277,7 +278,7 @@ void main()
         // Background fallback projection
         // Dark room + a breath of palette: the cluster should glow, not the
         // background.
-        final_col = imgPalette( 0.6 ) * 0.10 + img( fract( uv * 0.5 + 0.5 ) ) * 0.06;
+        final_col = imgPalette( 0.6 ) * 0.10 + img( 1.0 - abs( fract( 0.5 * ( uv * 0.5 + 0.5 ) ) * 2.0 - 1.0 ) ) * 0.06;
     }
 
     if ( hueP > 0.0 )

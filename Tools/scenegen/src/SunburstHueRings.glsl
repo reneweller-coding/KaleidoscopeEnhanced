@@ -10,6 +10,20 @@
 //@params sizeP
 //@audio audioSwell audioAdvance
 //@body
+/**  Where a joint between two stones of a ring lies: near its whole number, swaying slowly.
+ *
+ * @param j     The joint's number. (in)
+ * @param N     The number of stones in the ring. (in)
+ * @param ring  The ring's number. (in)
+ * @param sway  How far it sways. (in)
+ *
+ * @return
+ *   The joint's place, in stones.
+ **/
+float joint(float j, float N, float ring, float sway)
+{
+    return j + sway * sin(0.4 * mod(j, N) + 0.1 * sceneTime + ring);
+}
 void main()
 {
     vec2 p = screenP();
@@ -24,14 +38,14 @@ void main()
     float rot = 0.015 * audioAdvance * spd + 0.012 * sceneTime * spd;
     float sw = 0.25 + 0.3 * clamp(audioSwell, 0.0, 1.0);
     float u = (a - rot) / 6.2831853 * N;
-    float k = floor(u);
-    float fk = fract(u);
-    float warp = fk + sw * sin(6.2831853 * fk) / 6.2831853 * 0.0;
-    float bnd = k + sw * sin(0.4 * k + 0.1 * sceneTime + ring);
-    float uu = u - sw * sin(0.4 * floor(u) + 0.1 * sceneTime + ring) * 0.5;
-    float kk = floor(uu);
-    float fkk = fract(uu);
-    float ang_c = (kk + 0.5) / N * 6.2831853 + rot;
+    // the stone between its two swaying joints (numbered modulo the ring's count, so one keeps its size while it turns
+    // past the left; the joints lie less than a third of a stone from their whole numbers)
+    float k = floor(u), sway = 0.5 * sw;
+    float b0 = joint(k, N, ring, sway), b1 = joint(k + 1.0, N, ring, sway);
+    if (u < b0) { b1 = b0; b0 = joint(k - 1.0, N, ring, sway); }
+    else if (u >= b1) { b0 = b1; b1 = joint(k + 2.0, N, ring, sway); }
+    float fkk = (u - b0) / (b1 - b0);
+    float ang_c = 0.5 * (b0 + b1) / N * 6.2831853 + rot;
     float rc = r0 + (ring + 0.5) * rw;
     vec2 cp = rc * vec2(cos(ang_c), sin(ang_c));
     vec3 c = imgLod(cp * 0.85 + 0.5 + 0.0, 1.0 + 0.4 * ring);

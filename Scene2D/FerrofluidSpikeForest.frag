@@ -198,7 +198,7 @@ void main()
         float spec = pow( max( dot( ref, light_dir ), 0.0 ), 64.0 );
 
         // Reflected photo mapping
-        vec2 ref_uv = fract( ref.xy * 0.5 + 0.5 );
+        vec2 ref_uv = 1.0 - abs( fract( 0.5 * ( ref.xy * 0.5 + 0.5 ) ) * 2.0 - 1.0 );
         vec3 photo = img( ref_uv );
 
         // Oil-slick thin-film iridescence.  The colour phase now also drifts

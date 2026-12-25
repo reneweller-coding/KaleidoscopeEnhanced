@@ -191,7 +191,7 @@ void main()
     fluid_uv += vec2( sin( flow_time + audioSwell ), cos( flow_time * 0.8 ) ) * 0.02;
 
     // Sample source ink texture
-    vec3 ink_col = img( fract( fluid_uv ) );
+    vec3 ink_col = img( 1.0 - abs( fract( 0.5 * ( fluid_uv ) ) * 2.0 - 1.0 ) );
 
     // Marble sheen lighting (pseudo 3D heightfield gradient from fluid velocity)
     float height = length( v );

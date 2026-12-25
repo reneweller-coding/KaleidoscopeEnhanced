@@ -90,7 +90,7 @@ vec3 imgPal( float x )
 {
     vec2 cc = vec2( 0.5 )
               + 0.32 * vec2( cos( time * 0.045 + audioPhase * 0.12 ), sin( time * 0.033 + audioPhase * 0.09 ) );
-    return img( fract( cc + 0.24 * vec2( cos( x ), sin( x * 1.31 ) ) ) );
+    return img( 1.0 - abs( fract( 0.5 * ( cc + 0.24 * vec2( cos( x ), sin( x * 1.31 ) ) ) ) * 2.0 - 1.0 ) );
 }
 
 /**  Rotates a colour's hue by an angle (about the grey axis).
@@ -196,7 +196,7 @@ void main()
         float edges = smoothstep( 0.10, 0.02, crease ); // sharp lattice lines
 
         vec2 iuv = fp * 0.6 + 0.5 + ( q - 0.25 ) * 0.15;
-        vec3 pic = img( fract( iuv ) );
+        vec3 pic = img( 1.0 - abs( fract( 0.5 * ( iuv ) ) * 2.0 - 1.0 ) );
 
         // Bar-phase highlight sweeping the wedges; beat pops the whole lattice.
         float ang = atan( p.y, p.x ) / ( 2.0 * Pi ) + 0.5;
@@ -241,7 +241,7 @@ void main()
         vec2  warp = vec2( fbm( dp * 1.6 + vec2( 0.0, t ) ),
                            fbm( dp * 1.6 + vec2( 5.2, t * 1.1 ) ) );
         vec2  iuv = dp * 0.55 + 0.5 + ( warp - 0.5 ) * warp_amt_v; // round, curved flow
-        vec3  pic = img( fract( iuv ) );
+        vec3  pic = img( 1.0 - abs( fract( 0.5 * ( iuv ) ) * 2.0 - 1.0 ) );
 
         float glow = fbm( dp * 2.2 + warp * 2.0 - t );
         drone_col = pic * ( 0.55 + 0.45 * glow + 0.35 * audioSwell );

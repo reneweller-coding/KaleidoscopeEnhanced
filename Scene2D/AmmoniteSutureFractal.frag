@@ -33,7 +33,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 
@@ -133,7 +134,9 @@ void main()
     float line_d = abs( cham - 0.5 );
     float suture = 1.0 - smoothstep( 0.43, 0.49, line_d );
     float spiral_turn = 0.0;
-    vec3  c = imgLod( rot2( 0.6 * idx ) * p * 0.85 + 0.5, 1.0 );
+    // (the photo's turn runs on along the spiral: by the chamber's number alone it jumped left of the middle, where one
+    // round has passed)
+    vec3 c = imgLod( rot2( 0.6 * ( idx + th / 6.2831853 ) ) * p * 0.85 + 0.5, 1.0 );
     c = mix( vec3( luma( c ) ), c, 1.3 ) * ( 0.6 + 0.5 * cham );
     float rim = smoothstep( 0.52, 0.48, r );
     vec3  col = mix( c * 1.2, vec3( 0.04, 0.03, 0.03 ), suture * 0.85 );

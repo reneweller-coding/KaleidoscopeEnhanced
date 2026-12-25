@@ -150,7 +150,7 @@ void main()
 
     // Photo projection on electronic density of states
     vec2 photo_uv = cell_center * 0.08 + vec2( 0.5 );
-    vec3 photo_col = img( fract( photo_uv ) );
+    vec3 photo_col = img( 1.0 - abs( fract( 0.5 * ( photo_uv ) ) * 2.0 - 1.0 ) );
 
     // Quantum colors: Graphene carbon grey + neon cyan/amber Dirac plasmons
     vec3 carbon_base = vec3( 0.06, 0.08, 0.12 ) * photo_col;

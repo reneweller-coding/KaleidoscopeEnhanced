@@ -37,7 +37,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioPhrasePos; ///< Position within the current 8-bar phrase, 0..1.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
@@ -294,7 +295,7 @@ void main()
         vec2 c = vec2( 1.4 * ( fract( i * 0.7548777 + 0.15 ) - 0.5 ), 0.8 * ( fract( i * 0.5698403 + 0.4 ) - 0.5 ) );
         c += 0.05 * vec2( sin( 0.05 * sceneTime + i ), cos( 0.04 * sceneTime + 2.0 * i ) );
         float rmax = 0.16 + 0.12 * hash11( i * 3.7 );
-        float open = pow( sin( 3.14159265 * clamp( pp * 1.25 - 0.06 * i, 0.0, 1.0 ) ), 2.0 )
+        float open = pow( sin( 3.14159265 * clamp( pp * ( 1.0 + 0.06 * ( n - 1.0 ) ) - 0.06 * i, 0.0, 1.0 ) ), 2.0 )
                      * ( 0.6 + 0.4 * clamp( openP, 0.0, 1.0 ) );
         float R = rmax * ( 0.12 + 0.88 * open );
         vec2  d = p - c;

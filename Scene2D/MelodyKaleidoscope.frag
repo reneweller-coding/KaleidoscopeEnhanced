@@ -138,11 +138,11 @@ void main()
     vec3 line_col = imgPalette( hue * 0.159 + 0.1 + 0.4 * ( age / 95.0 ) );
     vec3 new_col = imgPalette( hue * 0.159 + 0.6 + 0.3 * clamp( audioMelodyPitch, 0.0, 1.0 ) );
     line_col = mix( new_col, line_col, smoothstep( 0.0, 8.0, age ) );
-    vec2 uv = fract( vec2( mir * 0.6 + sceneAdvance * 0.01, r * 0.5 ) );
-    vec3 glass = img( uv ) * line_col * 1.6;
+    vec2 uv = 0.5 * vec2( mir * 0.6 + sceneAdvance * 0.01, r * 0.5 ); // the photo there and back: no edge
+    vec3 glass = img( 1.0 - abs( fract( uv ) * 2.0 - 1.0 ) ) * line_col * 1.6;
     vec3 col = glass * contour * ( 0.8 + 0.6 * audioLevel ) + line_col * halo;
     // The dark field between: a dim photo so the ornament has a ground.
-    col += img( fract( uv + 0.5 ) ) * imgPalette( hue * 0.159 + 0.6 ) * 0.12;
+    col += img( 1.0 - abs( fract( uv + 0.25 ) * 2.0 - 1.0 ) ) * imgPalette( hue * 0.159 + 0.6 ) * 0.12;
     // Seams and centre.
     float seam = exp( -min( loc, sector - loc ) * 50.0 ) * 0.2;
     col += imgPalette( hue * 0.159 + 0.9 ) * seam;

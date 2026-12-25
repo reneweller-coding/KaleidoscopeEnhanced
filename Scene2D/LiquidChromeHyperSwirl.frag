@@ -157,7 +157,7 @@ void main()
     float fresnel = 0.7 + 0.3 * pow( 1.0 - cos_theta, 5.0 );
 
     // Sample distorted photo texture via reflection vector
-    vec2 refl_uv = fract( refl_dir.xy * 0.4 + 0.5 + vec2( t * 0.05, 0.0 ) );
+    vec2 refl_uv = 1.0 - abs( fract( 0.5 * ( refl_dir.xy * 0.4 + 0.5 + vec2( t * 0.05, 0.0 ) ) ) * 2.0 - 1.0 );
     vec3 tex_refl = img( refl_uv );
 
     // Chromatic dispersion in chrome reflection

@@ -126,7 +126,7 @@ void main()
     float intensity = mode_amp * mode_amp;
 
     // Sample distorted background photo
-    vec2 sample_uv = fract( uv * 0.4 + vec2( mode_amp * 0.08 ) + 0.5 );
+    vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( uv * 0.4 + vec2( mode_amp * 0.08 ) + 0.5 ) ) * 2.0 - 1.0 );
     vec3 tex_col = img( sample_uv );
 
     // Monochromatic / multi-spectral laser cavity palette

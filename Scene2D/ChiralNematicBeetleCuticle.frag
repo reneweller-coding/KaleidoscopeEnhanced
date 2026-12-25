@@ -144,7 +144,7 @@ void main()
     float hex_edge = smoothstep( 0.42, 0.48, cell_r * 2.0 );
 
     // Background photo reflection
-    vec2 bg_uv = fract( reflect( -view_dir, normal ).xy * 0.4 + 0.5 );
+    vec2 bg_uv = 1.0 - abs( fract( 0.5 * ( reflect( -view_dir, normal ).xy * 0.4 + 0.5 ) ) * 2.0 - 1.0 );
     vec3 bg_refl = img( bg_uv ) * 0.35;
 
     vec3 col = bg_refl;

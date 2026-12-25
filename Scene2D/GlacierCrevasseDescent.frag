@@ -167,7 +167,7 @@ void main()
     vec3  ice = mix( deep, shallow, sky );
     ice *= 0.45 + 0.7 * layers;
     ice += vec3( 0.6, 0.8, 1.0 ) * vein * 0.5 * sky;
-    ice = mix( ice, img( fract( wuv * 0.3 ) ) * shallow, 0.12 * sky );
+    ice = mix( ice, img( 1.0 - abs( fract( 0.5 * ( wuv * 0.3 ) ) * 2.0 - 1.0 ) ) * shallow, 0.12 * sky );
     // Crystal glints: round sparkles in the wall, brighter on the treble.
     vec2  gu = wuv * 18.0;
     vec2  cell = floor( gu );

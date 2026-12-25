@@ -108,7 +108,7 @@ void main()
     // The field now spans tens of world units laterally, so the photo texture
     // is sampled in SCREEN-relative coordinates -- a fixed world scale would
     // have wrapped the picture dozens of times across the far cascades.
-    vec2 photo_uv = fract( vPos.xy / max( vPos.z, 0.5 ) * 0.85 + 0.5 );
+    vec2 photo_uv = 1.0 - abs( fract( 0.5 * ( vPos.xy / max( vPos.z, 0.5 ) * 0.85 + 0.5 ) ) * 2.0 - 1.0 );
     vec3 photo_sample = img( photo_uv );
 
     vec3 col = cherenkov_col * ( 0.6 + 0.4 * photo_sample ) * vGlow;

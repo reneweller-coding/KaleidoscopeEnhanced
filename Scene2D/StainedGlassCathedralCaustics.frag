@@ -120,7 +120,7 @@ void main()
 
     // Photo texture embedded in stained glass panels
     vec2 photo_uv = sym_uv * 0.8 + vec2( 0.5 ) + glass_displace;
-    vec3 stained_photo = img( fract( photo_uv ) );
+    vec3 stained_photo = img( 1.0 - abs( fract( 0.5 * ( photo_uv ) ) * 2.0 - 1.0 ) );
 
     // Jewel-tone color enhancement (ruby reds, sapphire blues, emeralds, amber)
     stained_photo = pow( max( stained_photo, 0.0 ), vec3( 0.8 ) ) * 1.5;

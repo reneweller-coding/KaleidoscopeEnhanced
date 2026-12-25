@@ -37,11 +37,12 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSectionId; ///< Slot of the current song section in the analyzer's fingerprint store (-1: none yet).
 uniform float audioSectionPrev; ///< Slot of the previous song section.
-uniform float audioSectionAge;  ///< Seconds since the current song section began.
+uniform float audioSectionAge;  ///< Seconds since the current song section began (starts over at every change).
 uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
 
 uniform float gapP;  ///< Gap knob: the layers' spacing, 0..1.
@@ -296,10 +297,11 @@ void main()
         float dz = k * D - fly;
         vec2  w = p * dz / F;
         float px = dz / F / resolution.y;
-        float fade = exp( -0.1 * dz ) * smoothstep( 0.0, 0.3, dz );
+        float far = 1.0 - smoothstep( 9.0, 9.9, dz / D ); // the farthest sheet comes out of the light
+        float fade = exp( -0.1 * dz ) * smoothstep( 0.0, 0.3, dz ) * far;
         vec4  sh = ( 1.0 - m ) * sheet( w, s_a, k, lacy, px, back, fh ) + m * sheet( w, s_b, k, lacy, px, back, fh );
         col += ( 1.0 - cover ) * sh.rgb * fade;
-        cover += ( 1.0 - cover ) * sh.a * smoothstep( 0.0, 0.3, dz );
+        cover += ( 1.0 - cover ) * sh.a * smoothstep( 0.0, 0.3, dz ) * far;
         if ( cover > 0.995 )
             break;
     }

@@ -141,7 +141,7 @@ void main()
 
     // Photo texture mapping into the topological nanowire junctions
     vec2 photo_uv = st + vec2( wire_glow1 - wire_glow2, wire_glow3 ) * 0.04 * ( 1.0 + audioBassSlow );
-    vec3 photo = img( fract( photo_uv ) );
+    vec3 photo = img( 1.0 - abs( fract( 0.5 * ( photo_uv ) ) * 2.0 - 1.0 ) );
 
     // Combine visualizer
     vec3 col = mix( photo * 0.8, phase_color, 0.4 + 0.25 * audioSwell );

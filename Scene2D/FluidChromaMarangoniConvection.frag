@@ -134,7 +134,7 @@ void main()
     float cell_border = smoothstep( 0.0, 0.05, abs( temp_field ) );
 
     // Sample distorted background photo
-    vec2 sample_uv = fract( p_marangoni * 0.4 + vec2( temp_field * 0.05 ) + 0.5 );
+    vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( p_marangoni * 0.4 + vec2( temp_field * 0.05 ) + 0.5 ) ) * 2.0 - 1.0 );
     vec3 tex_col = img( sample_uv );
 
     // Thermal gradient palette

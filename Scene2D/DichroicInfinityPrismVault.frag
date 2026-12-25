@@ -175,9 +175,9 @@ void main()
 
     // Chromatic RGB dispersion sampling
     float disp_spread = 0.02 * dsp * ( 1.0 + audioSwell * 0.8 );
-    vec3  photo_r = img( fract( st + vec2( disp_spread, 0.0 ) ) );
-    vec3  photo_g = img( fract( st ) );
-    vec3  photo_b = img( fract( st - vec2( disp_spread, 0.0 ) ) );
+    vec3  photo_r = img( 1.0 - abs( fract( 0.5 * ( st + vec2( disp_spread, 0.0 ) ) ) * 2.0 - 1.0 ) );
+    vec3  photo_g = img( 1.0 - abs( fract( 0.5 * ( st ) ) * 2.0 - 1.0 ) );
+    vec3  photo_b = img( 1.0 - abs( fract( 0.5 * ( st - vec2( disp_spread, 0.0 ) ) ) * 2.0 - 1.0 ) );
     vec3  photo = vec3( photo_r.r, photo_g.g, photo_b.b );
 
     // Dichroic thin-film interference colors (cyan, magenta, gold)

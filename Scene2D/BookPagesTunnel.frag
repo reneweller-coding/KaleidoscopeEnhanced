@@ -236,7 +236,8 @@ void main()
 
     // Between the pages: the book's far end -- the photo as an open spread,
     // dim, so no frame is ever black.
-    vec2 fuv = fract( vec2( p.x * 0.4 + 0.5 + sceneAdvance * 0.005, p.y * 0.6 + 0.5 ) );
+    vec2 fuv = 1.0
+               - abs( fract( 0.5 * ( vec2( p.x * 0.4 + 0.5 + sceneAdvance * 0.005, p.y * 0.6 + 0.5 ) ) ) * 2.0 - 1.0 );
     vec3 bg = img( fuv ) * ( imgPalette( hue * 0.159 + 0.6 ) * 0.8 + 0.25 )
               + imgPalette( hue * 0.159 + 0.1 ) * exp( -length( p - vec2( 0.0, 0.1 ) ) * 3.0 ) * 0.5;
 

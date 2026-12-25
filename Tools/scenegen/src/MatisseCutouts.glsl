@@ -41,6 +41,29 @@ float cutout(vec2 l, float R, float lobes, float seed, float rough)
     return length(l) - rr;
 }
 
+/**  A shape's paper: one of the six colours, but never the one of the panel its centre lies on.
+ *
+ * @param u     The centre's place on the panels' grid. (in)
+ * @param ks    The shape's choice among the five colours left, 0..4. (in)
+ * @param mode  Minor 0 .. major 1. (in)
+ *
+ * @return
+ *   The colour.
+ *
+ * Near a panel's border the choices on both sides fade into each other: the shape changed its colour at one stroke when
+ * its centre crossed.
+ **/
+vec3 paperOn(vec2 u, float ks, float mode)
+{
+    vec2 at = floor(u - 0.5), f = smoothstep(0.38, 0.62, fract(u - 0.5));
+    vec3 sum = vec3(0.0);
+    for (int j = 0; j <= 1; ++j) for (int i = 0; i <= 1; ++i) {
+        float kp = floor(hash21(at + vec2(i, j)) * 6.0);
+        float w = (i == 0 ? 1.0 - f.x : f.x) * (j == 0 ? 1.0 - f.y : f.y);
+        sum += w * matPal(ks >= kp ? ks + 1.0 : ks, mode);
+    }
+    return sum;
+}
 void main()
 {
     vec2 p = screenP();
@@ -76,9 +99,8 @@ void main()
         col *= 1.0 - (0.15 + 0.25 * swell) * smoothstep(0.05, -0.02, ds);
         float px = pxg;
         float inside = smoothstep(px, -px, d);
-        float kp = floor(hash21(floor((c / S) * 1.2 + vec2(0.01 * sceneTime, 0.0))) * 6.0);   // the panel under the shape's centre
         float ks = floor(hash21(id + 7.0) * 5.0);
-        vec3 sc = matPal(ks >= kp ? ks + 1.0 : ks, mode);           // never the panel's own colour
+        vec3 sc = paperOn((c / S) * 1.2 + vec2(0.01 * sceneTime, 0.0), ks, mode);
         sc = mix(sc, glowColour(imgLod(hash22(id + 2.0), 4.0), id, hueP * 0.159), 0.3 * clamp(photoP, 0.0, 1.0));
         col = mix(col, sc, inside);
     }

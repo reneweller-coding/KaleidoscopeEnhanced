@@ -137,7 +137,7 @@ void main()
     vec3 col_swirl = imgPalette( fract( r * 0.5 + 0.25 ) ) * ( 0.8 + 0.6 * audioSwell );
 
     // Sample warped background photo
-    vec2 bg_coord = fract( warped_uv * 0.5 + 0.5 );
+    vec2 bg_coord = 1.0 - abs( fract( 0.5 * ( warped_uv * 0.5 + 0.5 ) ) * 2.0 - 1.0 );
     vec3 bg_col = img( bg_coord ) * 0.35;
 
     vec3 col = bg_col * horizon_mask;

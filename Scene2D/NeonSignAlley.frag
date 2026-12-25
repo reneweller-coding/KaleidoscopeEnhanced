@@ -252,7 +252,7 @@ vec3 alley( vec3 ro, vec3 rd, out float tWall )
     {
         // Facade: dark wall, photo as grime, lit windows, pipes.
         vec2 fw = vec2( wp.z * 0.45, wp.y * 0.5 );
-        vec3 grime = img( fract( fw * vec2( 0.23, 0.4 ) ) ) * 0.08;
+        vec3 grime = img( 1.0 - abs( fract( 0.5 * ( fw * vec2( 0.23, 0.4 ) ) ) * 2.0 - 1.0 ) ) * 0.08;
         col = grime + vec3( 0.012, 0.012, 0.018 );
         vec2  wc = floor( vec2( wp.z / 1.3, wp.y / 0.9 ) ), wf = fract( vec2( wp.z / 1.3, wp.y / 0.9 ) );
         float win = step( 0.62, hash21( wc + sign( rd.x ) * 17.0 ) ) * step( 1.0, wp.y )
@@ -338,7 +338,8 @@ void main()
             float dummy;
             vec3  refl = alley( fp + vec3( 0.0, 0.001, 0.0 ), rr, dummy );
             float fres = mix( 0.35, 0.8, puddle );
-            vec3  asphalt = img( fract( fp.xz * vec2( 0.2, 0.05 ) ) ) * 0.03 + vec3( 0.01 );
+            vec3  asphalt = img( 1.0 - abs( fract( 0.5 * ( fp.xz * vec2( 0.2, 0.05 ) ) ) * 2.0 - 1.0 ) ) * 0.03
+                            + vec3( 0.01 );
             col = asphalt + refl * fres * ( 0.55 + 0.45 * puddle );
             col *= exp( -tf * 0.03 );
         }

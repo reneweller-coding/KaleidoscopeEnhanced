@@ -44,7 +44,7 @@ void main()
         vec2 c = vec2(1.4 * (fract(i * 0.7548777 + 0.15) - 0.5), 0.8 * (fract(i * 0.5698403 + 0.4) - 0.5));
         c += 0.05 * vec2(sin(0.05 * sceneTime + i), cos(0.04 * sceneTime + 2.0 * i));
         float Rmax = 0.16 + 0.12 * hash11(i * 3.7);
-        float open = pow(sin(3.14159265 * clamp(pp * 1.25 - 0.06 * i, 0.0, 1.0)), 2.0) * (0.6 + 0.4 * clamp(openP, 0.0, 1.0));
+        float open = pow(sin(3.14159265 * clamp(pp * (1.0 + 0.06 * (n - 1.0)) - 0.06 * i, 0.0, 1.0)), 2.0) * (0.6 + 0.4 * clamp(openP, 0.0, 1.0));
         float R = Rmax * (0.12 + 0.88 * open);
         vec2 d = p - c;
         float rr = length(d);

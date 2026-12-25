@@ -230,7 +230,7 @@ void main()
         vec3 base_col = imgPalette( ( min_trap * 8.0 + audioCentroid * 3.0 ) * 0.159 );
 
         // Photo mapping from triplanar surface
-        vec2 photo_coord = fract( p.xy * 0.8 + 0.5 );
+        vec2 photo_coord = 1.0 - abs( fract( 0.5 * ( p.xy * 0.8 + 0.5 ) ) * 2.0 - 1.0 );
         vec3 photo = img( photo_coord );
 
         col = mix( base_col, photo, 0.4 ) * ( diff * 0.8 + 0.2 );

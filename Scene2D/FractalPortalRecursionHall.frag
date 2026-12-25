@@ -116,7 +116,7 @@ void main()
         float frame_glow = exp( -d_frame * ( 22.0 + 12.0 * audioCentroid ) ) * layer_fade * glw;
 
         // Sample texture inside this portal frame
-        vec2 sample_uv = fract( p * 0.35 + 0.5 );
+        vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( p * 0.35 + 0.5 ) ) * 2.0 - 1.0 );
         vec3 tex_col = img( sample_uv );
         vec3 pal_col = imgPalette( kf * 0.15 + t * 0.05 );
 

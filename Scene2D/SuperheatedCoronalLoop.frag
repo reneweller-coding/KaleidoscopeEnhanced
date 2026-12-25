@@ -185,7 +185,7 @@ void main()
 
     // Photo texture embedded into boiling solar granulation
     vec2 photo_uv = uv * 0.4 + vec2( 0.5 ) + vec2( cos( t * 0.1 ), sin( t * 0.15 ) ) * 0.05;
-    vec3 photo_solar = img( fract( photo_uv ) );
+    vec3 photo_solar = img( 1.0 - abs( fract( 0.5 * ( photo_uv ) ) * 2.0 - 1.0 ) );
 
     // Solar colors: 6000K Photosphere Gold, 2M Kelvin Coronal Cyan/Violet, Blinding Flare White
     vec3 photo_base = mix( vec3( 1.0, 0.45, 0.05 ), vec3( 1.0, 0.85, 0.25 ), granule_center ) * photo_solar;

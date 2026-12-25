@@ -146,7 +146,7 @@ void main()
     float kelvin_wave = sin( quantum_phase * 4.0 * klv + min_core * 25.0 - t * 5.0 );
 
     // Sample slideshow texture warped by quantum circulation
-    vec2 sample_uv = fract( uv * 0.5 + phase_vec * 0.08 + 0.5 );
+    vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( uv * 0.5 + phase_vec * 0.08 + 0.5 ) ) * 2.0 - 1.0 );
     vec3 tex_col = img( sample_uv );
 
     // Glowing quantized vortex cores (zero density singularities)

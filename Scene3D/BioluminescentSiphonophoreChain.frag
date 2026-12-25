@@ -95,7 +95,7 @@ void main()
     float glow = exp( -r2 * 3.5 );
 
     // Photo texture mapping from world coords
-    vec2 photo_uv = fract( vWorldPos.xy * 0.25 + 0.5 );
+    vec2 photo_uv = 1.0 - abs( fract( 0.5 * ( vWorldPos.xy * 0.25 + 0.5 ) ) * 2.0 - 1.0 );
     vec3 photo = img( photo_uv );
 
     // Bioluminescent siphonophore cyan & seafoam green palette

@@ -38,7 +38,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
@@ -293,7 +294,10 @@ void main()
                                + ( on_tip ? vec3( ax * 0.7, 0.0 ) : vec3( 0.0 ) ) );
         float diff = max( dot( nrm, L ), 0.0 );
         float spec = pow( max( dot( reflect( -L, nrm ), vec3( 0.0, 0.0, 1.0 ) ), 0.0 ), 24.0 );
-        vec3  inner = tone( imgLod( fract( vec2( 0.5 ) + p * 0.45 + nrm.xy * refr * 3.0 + h * 0.3 ), 1.0 ), fh );
+        vec3  inner = tone(
+            imgLod( 1.0 - abs( fract( 0.5 * ( vec2( 0.5 ) + p * 0.45 + nrm.xy * refr * 3.0 + h * 0.3 ) ) * 2.0 - 1.0 ),
+                    1.0 ),
+            fh );
         float glow_in = 0.45 + 0.7 * sw * ( 1.0 - abs( v ) / max( wv, 1e-3 ) );
         float fid = i * 6.0 + face + ( on_tip ? 3.0 : 0.0 );
         float flash = kick * step( 0.8, hash11( fid * 1.31 ) ); // the same few facets brighten on every kick

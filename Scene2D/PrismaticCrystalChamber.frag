@@ -172,9 +172,9 @@ void main()
         // (03.12.2026: the frame follows the slow swell, V7d)
         float disp_amt = 0.02 * disp * ( 1.0 + 0.5 * audioSwell );
 
-        vec3 photo_r = img( fract( sample_uv + vec2( disp_amt, 0.0 ) ) );
-        vec3 photo_g = img( fract( sample_uv ) );
-        vec3 photo_b = img( fract( sample_uv - vec2( disp_amt, 0.0 ) ) );
+        vec3 photo_r = img( 1.0 - abs( fract( 0.5 * ( sample_uv + vec2( disp_amt, 0.0 ) ) ) * 2.0 - 1.0 ) );
+        vec3 photo_g = img( 1.0 - abs( fract( 0.5 * ( sample_uv ) ) * 2.0 - 1.0 ) );
+        vec3 photo_b = img( 1.0 - abs( fract( 0.5 * ( sample_uv - vec2( disp_amt, 0.0 ) ) ) * 2.0 - 1.0 ) );
         vec3 photo_sample = vec3( photo_r.r, photo_g.g, photo_b.b );
 
         // Dichroic glass transmission & reflection color

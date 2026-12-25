@@ -199,7 +199,7 @@ void main()
         float quake = audioKick * ( 0.5 + 0.5 * sin( pos.z * 3.0 - sceneTime * 12.0 ) );
         vec3  plate = iron_col * ( 0.6 + 0.4 * v.x ) * ( 0.5 + 0.5 * audioLevel );
         plate += hot_col * 0.08 * clamp( audioSubBass, 0.0, 1.0 ); // deep glow through the iron
-        plate += img( fract( pos.xz * 0.3 ) ) * 0.06;
+        plate += img( 1.0 - abs( fract( 0.5 * ( pos.xz * 0.3 ) ) * 2.0 - 1.0 ) ) * 0.06;
         col = plate + hot_col * crack * ( heat + 1.5 * quake );
         float fog = 1.0 - exp( -hit_t * 0.09 );
         col = mix( col, sky_col * 0.05, clamp( fog, 0.0, 0.95 ) );

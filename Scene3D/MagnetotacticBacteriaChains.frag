@@ -84,7 +84,7 @@ void main()
     float mid_c = a_pos.x + a_pos.y + a_pos.z - mxc - mnc;
     float facet = smoothstep( 0.26, 0.50, mid_c );
 
-    vec2 photo_uv = fract( vLocalPos.xy * 2.0 + 0.5 );
+    vec2 photo_uv = 1.0 - abs( fract( 0.5 * ( vLocalPos.xy * 2.0 + 0.5 ) ) * 2.0 - 1.0 );
     vec3 photo = img( photo_uv );
 
     // Magnetite is its own colour -- a blue-black metallic mineral -- as well as

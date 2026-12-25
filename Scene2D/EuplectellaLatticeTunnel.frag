@@ -37,7 +37,8 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
                                 ///< back).
@@ -314,7 +315,7 @@ void main()
     float fly = 0.25 * sceneTime + 1.0 * audioAdvance;
     float h = max( audioHarmAdvance, 0.0 );
     float twist = 0.35 * sin( 0.6 * h );
-    float n = floor( 12.0 + 8.0 * clamp( gridP, 0.0, 1.0 ) );
+    float n = 2.0 * floor( 6.0 + 4.0 * clamp( gridP, 0.0, 1.0 ) ); // even: the braces' chequer closes round the tube
     float glow = 0.7 + 0.6 * clamp( audioSwell, 0.0, 1.0 );
     vec2  inner = lattice( p, 0.4, fly, n, twist );
     vec2  outer = lattice( p, 0.55, fly, n, -0.6 * twist );

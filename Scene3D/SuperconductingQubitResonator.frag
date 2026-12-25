@@ -77,7 +77,7 @@ void main()
     float hue = ( hueP > 0.0 ) ? hueP : 0.0;
 
     // Photo texture mapping along coplanar waveguide
-    vec3 photo = img( fract( vTexCoord ) );
+    vec3 photo = img( 1.0 - abs( fract( 0.5 * ( vTexCoord ) ) * 2.0 - 1.0 ) );
 
     // Microwave photon packet propagation
     float photon_packet = pow( abs( sin( vTexCoord.x * 2.0 - time * 6.0 ) ), 12.0 );

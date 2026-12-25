@@ -206,7 +206,7 @@ void main()
         float memb_glow = exp( -abs( d_memb - 0.45 * ( 1.0 + 0.3 * audioSubBass ) ) * 12.0 * memb ) * glw;
 
         // Sample texture on cellular coordinate
-        vec2 sample_uv = fract( p_scale * 0.2 + cell_info.yz * 0.1 + 0.5 );
+        vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( p_scale * 0.2 + cell_info.yz * 0.1 + 0.5 ) ) * 2.0 - 1.0 );
         vec3 tex_col = img( sample_uv );
         vec3 pal_col = imgPalette( sf * 0.33 + d_memb * 0.3 );
 

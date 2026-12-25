@@ -218,7 +218,7 @@ void main()
         int   band = int( mod( fi * 7.0 + 3.0, 32.0 ) );
         float e = clamp( audioSpectrum[band] * 1.6, 0.0, 1.0 );
         vec3  rock = mix( sky_low * 0.35, vec3( 0.05, 0.06, 0.09 ), fi / 3.0 )
-                     * ( 0.6 + 0.4 * img( fract( p * vec2( 0.3, 0.8 ) + fi ) ).r );
+                     * ( 0.6 + 0.4 * img( 1.0 - abs( fract( 0.5 * ( p * vec2( 0.3, 0.8 ) + fi ) ) * 2.0 - 1.0 ) ).r );
         // Sun-side rim light along the ridge line.
         float rim = exp( -( ridge - p.y ) * 60.0 ) * smoothstep( 0.0, 1.0, 1.0 - abs( p.x - sun.x ) * 0.5 );
         // Slopes facing the sun catch its light: the ridge's own slope.

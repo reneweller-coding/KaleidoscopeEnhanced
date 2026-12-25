@@ -246,7 +246,8 @@ void main()
         vec3  n_3d = vec3( mat2( cs, sn, -sn, cs ) * n_2d, 0.0 );
 
         // Sample texture on wall face
-        vec2 sample_uv = fract( vec2( atan( pRot.y, pRot.x ) / 6.2831853 + 0.5, p.z * 0.15 ) );
+        // (there and back, round the turn and along: neither the photo's edges nor the angle's jump shows)
+        vec2 sample_uv = abs( fract( vec2( atan( pRot.y, pRot.x ) / 6.2831853 + 0.5, p.z * 0.075 ) ) * 2.0 - 1.0 );
         vec3 tex_col = img( sample_uv );
         vec3 pal_col = imgPalette( float( bounce ) * 0.25 + p.z * 0.05 );
 

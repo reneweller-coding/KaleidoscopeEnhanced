@@ -116,7 +116,7 @@ void main()
         float grid_line = smoothstep( grid_edge, 0.0, min( abs( grid.x ), abs( grid.y ) ) );
 
         // Sample distorted background photo on ground
-        vec2 sample_uv = fract( ground_pos * 0.1 + 0.5 );
+        vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( ground_pos * 0.1 + 0.5 ) ) * 2.0 - 1.0 );
         vec3 tex_col = img( sample_uv );
 
         // Wireframe synthwave palette

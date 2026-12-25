@@ -186,8 +186,8 @@ void main()
     bloom = smoothstep( 0.55 - 0.2 * bloom_amt, 0.75, bloom ) * bloom_amt;
     // Ocean colour: the photo as the sea surface (deep blue with the bass),
     // the bloom as milky green-turquoise.
-    vec3 sea = img( fract( q * 0.4 + 0.5 ) ) * mix( vec3( 0.05, 0.2, 0.4 ), imgPalette( hue * 0.159 + 0.6 ), 0.4 )
-               * 1.5;
+    vec3 sea = img( 1.0 - abs( fract( 0.5 * ( q * 0.4 + 0.5 ) ) * 2.0 - 1.0 ) )
+               * mix( vec3( 0.05, 0.2, 0.4 ), imgPalette( hue * 0.159 + 0.6 ), 0.4 ) * 1.5;
     sea = mix( sea, vec3( 0.02, 0.08, 0.25 ), clamp( audioBass, 0.0, 1.0 ) * 0.4 );
     vec3 bloom_col = mix( vec3( 0.3, 0.8, 0.6 ), imgPalette( hue * 0.159 + 0.3 ), 0.35 ) * 1.2;
     vec3 col = mix( sea, bloom_col, bloom );

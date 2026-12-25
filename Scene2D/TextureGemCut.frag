@@ -39,12 +39,13 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioRolloff;     ///< Spectral rolloff: how far the energy reaches into the highs, 0..1.
 uniform float audioSectionId; ///< Slot of the current song section in the analyzer's fingerprint store (-1: none yet).
 uniform float audioSectionPrev; ///< Slot of the previous song section.
-uniform float audioSectionAge;  ///< Seconds since the current song section began.
+uniform float audioSectionAge;  ///< Seconds since the current song section began (starts over at every change).
 uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
 
 uniform float sizeP; ///< Size knob, 0..1.
@@ -291,9 +292,9 @@ vec3 brilliant( vec2 p, float n, float turn, float fire, float px, float fh )
                 * tilt;
     vec2  shard = vec2( 0.5 ) + 0.3 * vec2( hash11( fid ), hash11( fid + 7.0 ) ) - 0.15 + p * 0.25 + nrm * 0.4;
     vec3  c;
-    c.r = tone( imgLod( fract( shard + nrm * fire ), 1.0 ), fh ).r;
-    c.g = tone( imgLod( fract( shard ), 1.0 ), fh ).g;
-    c.b = tone( imgLod( fract( shard - nrm * fire ), 1.0 ), fh ).b;
+    c.r = tone( imgLod( 1.0 - abs( fract( 0.5 * ( shard + nrm * fire ) ) * 2.0 - 1.0 ), 1.0 ), fh ).r;
+    c.g = tone( imgLod( 1.0 - abs( fract( 0.5 * ( shard ) ) * 2.0 - 1.0 ), 1.0 ), fh ).g;
+    c.b = tone( imgLod( 1.0 - abs( fract( 0.5 * ( shard - nrm * fire ) ) * 2.0 - 1.0 ), 1.0 ), fh ).b;
     float bright = 0.55 + 0.5 * hash11( fid * 3.1 + 1.0 );
     c *= bright;
     c += famLight( fh, 0.6, 0.8 ) * exp( -pow( edge_d / ( 1.5 * px + 0.003 ), 2.0 ) ) * 0.45;

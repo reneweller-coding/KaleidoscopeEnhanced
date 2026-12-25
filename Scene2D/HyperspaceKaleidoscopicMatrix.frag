@@ -106,7 +106,7 @@ void main()
 
     float spd = ( speedP > 0.01 ) ? speedP : 1.0;
     float dens = ( densityP > 0.01 ) ? densityP : 1.0;
-    float n_folds = ( foldsP > 1.0 ) ? foldsP : 8.0;
+    float n_folds = ( foldsP > 1.0 ) ? floor( foldsP + 0.5 ) : 8.0; // whole, or one sector is cut off
     float glw = ( glowP > 0.01 ) ? glowP : 1.0;
 
     float t = time * 0.228 * spd + audioAdvance * 0.228 * spd;
@@ -161,7 +161,7 @@ void main()
     float glyph_brightness = char_glyph * ( trail_intensity * 2.0 + 0.2 );
 
     // Sample distorted background photo
-    vec2 sample_uv = fract( p_fold * 0.35 + 0.5 );
+    vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( p_fold * 0.35 + 0.5 ) ) * 2.0 - 1.0 );
     vec3 tex_col = img( sample_uv );
 
     // Palette mixing for cyber code (cyber cyan/emerald green by default, flashing gold on kicks)

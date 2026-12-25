@@ -200,7 +200,7 @@ void main()
                 mapMandelbulb( ps + eps.yyx, power, dz_trap ) - mapMandelbulb( ps - eps.yyx, power, dz_trap ) ) );
             rim_glow = pow( 1.0 - abs( dot( nrm, -rd ) ), 3.0 ) * glw;
 
-            vec2 sample_uv = fract( p.xy * 0.3 + p.z * 0.2 + 0.5 );
+            vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( p.xy * 0.3 + p.z * 0.2 + 0.5 ) ) * 2.0 - 1.0 );
             vec3 tex_col = img( sample_uv );
             vec3 pal = imgPalette( trap * 1.5 + t * 0.1 );
             hit_col = mix( tex_col, pal, 0.55 ) * ( 0.7 + 0.4 * ( 1.0 - d ) );

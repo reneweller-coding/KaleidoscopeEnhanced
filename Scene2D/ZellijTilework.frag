@@ -157,7 +157,7 @@ void main()
     else
         glaze = vec3( 0.2, 0.2, 0.25 );
     glaze = mix( glaze, imgPalette( hue * 0.159 + float( cls ) / 12.0 ), 0.3 );
-    vec3 piece = img( fract( ( cell + 0.5 ) * 0.09 + f * 0.12 ) );
+    vec3 piece = img( 1.0 - abs( fract( 0.5 * ( ( cell + 0.5 ) * 0.09 + f * 0.12 ) ) * 2.0 - 1.0 ) );
     vec3 tile = mix( glaze, glaze * ( 0.6 + 0.8 * dot( piece, vec3( 0.333 ) ) ), 0.5 ) * ( 0.6 + 0.7 * e ) * light;
     // Grout: the edges between tiles -- the star boundary, the corner
     // square boundary and the kite diagonals; darker with the bass.

@@ -163,7 +163,7 @@ void main()
     // flowing in, swell breathes the zoom.
     vec2 puv = kp * ( 0.55 / zm ) * ( 1.0 - 0.10 * sin( t * 0.5 ) - 0.12 * audioSwell )
                + vec2( 0.5 ) + 0.07 * vec2( sin( t * 0.37 ), cos( t * 0.29 ) );
-    vec3 mand = img( fract( puv ) );
+    vec3 mand = img( 1.0 - abs( fract( 0.5 * ( puv ) ) * 2.0 - 1.0 ) );
 
     // Mandala rings + petal modulation.
     float petals = cos( ang * sectors * 0.5 ) * 0.5 + 0.5;

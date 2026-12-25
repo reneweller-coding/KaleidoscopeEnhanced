@@ -193,7 +193,7 @@ void main()
 
     // Photo projection on neutron crust plates
     vec2 crust_uv = cellCenter * 0.15 + warped_uv * 0.3;
-    vec3 photo_crust = img( fract( crust_uv ) );
+    vec3 photo_crust = img( 1.0 - abs( fract( 0.5 * ( crust_uv ) ) * 2.0 - 1.0 ) );
 
     // Neutron star crust colors: Ultra-dense metallic chrome + glowing mantle faults
     vec3 crust_base = palTint( mix( vec3( 0.05, 0.06, 0.09 ), vec3( 0.12, 0.15, 0.22 ), photo_crust.r ),

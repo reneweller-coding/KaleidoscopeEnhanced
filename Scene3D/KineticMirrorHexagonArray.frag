@@ -85,7 +85,7 @@ void main()
 
     // Reflected photo texture
     vec2 ref_uv = R.xy * 0.5 + vec2( 0.5 );
-    vec3 photo_ref = img( fract( ref_uv ) );
+    vec3 photo_ref = img( 1.0 - abs( fract( 0.5 * ( ref_uv ) ) * 2.0 - 1.0 ) );
 
     // Specular sunlight flash
     vec3  L = normalize( vec3( 0.5, 0.8, 1.0 ) );

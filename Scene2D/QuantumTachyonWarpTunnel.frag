@@ -151,11 +151,18 @@ void main()
     // Tonal brightness raises the angular streak count and narrows the
     // smoothstep band, so bright material resolves into many thin filaments
     // while dark material leaves a few soft ones.
-    float streaks = abs( sin( a * ( 24.0 * strk ) * ( 1.0 + 0.4 * audioCentroid ) + sin( z_tunnel * 0.5 ) * 3.0 ) );
-    float streak_glow = smoothstep( 0.85 + 0.1 * audioCentroid, 1.0, streaks ) * ( 1.0 + 2.0 * audioHigh );
+    // (two whole numbers of streaks, the brighter music fading the finer set in: a number in between left a cut to the
+    // left of the middle, and every streak slid with the sound)
+    float streaks_a = floor( 24.0 * strk + 0.5 ), streaks_b = floor( 24.0 * 1.4 * strk + 0.5 );
+    float sway = sin( z_tunnel * 0.5 ) * 3.0;
+    float streak_glow = mix( smoothstep( 0.85, 1.0, abs( sin( a * streaks_a + sway ) ) ),
+                             smoothstep( 0.95, 1.0, abs( sin( a * streaks_b + sway ) ) ),
+                             clamp( audioCentroid, 0.0, 1.0 ) )
+                        * ( 1.0 + 2.0 * audioHigh );
 
     // Sample distorted background photo
-    vec2 sample_uv = fract( vec2( a / 6.2831853 + 0.5, z_tunnel * 0.15 ) );
+    // (there and back, round the tunnel and along it: its edges would cross the wall)
+    vec2 sample_uv = abs( fract( vec2( a / 6.2831853 + 0.5, z_tunnel * 0.075 ) ) * 2.0 - 1.0 );
     vec3 tex_col = img( sample_uv );
 
     // Cherenkov electric-blue / violet / magenta palette

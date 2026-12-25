@@ -33,7 +33,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 
@@ -136,7 +137,8 @@ vec3 ringStones( vec2 ci, float S, float a, float ring, float ringw, float fr, f
     vec2  cp = ( ci * S ) + ( 0.5 * S ) * ( ( ring + 0.5 ) * ringw ) * vec2( cos( ac ), sin( ac ) );
     vec3  c = imgLod( cp * 0.85 + 0.5, 1.3 );
     c = mix( vec3( luma( c ) ), c, 1.3 );
-    float gold = step( 0.9, hash21( vec2( k, ring + ci.x * 3.0 + ci.y * 5.0 ) ) );
+    // (the stones are numbered modulo their count, so one keeps its colour while it turns past the left)
+    float gold = step( 0.9, hash21( vec2( mod( k, N ), ring + ci.x * 3.0 + ci.y * 5.0 ) ) );
     c = mix( c, vec3( 0.95, 0.75, 0.3 ), gold * 0.8 );
     float edge = smoothstep( 0.0, 0.1, fk ) * ( 1.0 - smoothstep( 0.9, 1.0, fk ) ) * smoothstep( 0.0, 0.1, fr )
                  * ( 1.0 - smoothstep( 0.9, 1.0, fr ) );

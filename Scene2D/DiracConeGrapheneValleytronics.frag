@@ -140,7 +140,7 @@ void main()
 
     // Photo texture mapping onto Dirac Fermi contours
     vec2 photo_uv = st + vec2( h1, h2 ) * 0.03 * ( 1.0 + audioBassSlow * 0.7 );
-    vec3 photo = img( fract( photo_uv ) );
+    vec3 photo = img( 1.0 - abs( fract( 0.5 * ( photo_uv ) ) * 2.0 - 1.0 ) );
 
     // Valley polarization colors: K valley (Emerald/Cyan), K' valley (Magenta/Gold)
     vec3 valley_k = imgPalette( 0.15 ) * 1.5;

@@ -86,7 +86,7 @@ void main()
     float edge_rim = exp( -abs( abs( vSide ) - 0.9 ) * 15.0 );
 
     // Sample background photo mapped along waveguide ribbon length
-    vec2 photo_uv = fract( vec2( vUV.x * 2.0, vUV.y ) );
+    vec2 photo_uv = 1.0 - abs( fract( 0.5 * ( vec2( vUV.x * 2.0, vUV.y ) ) ) * 2.0 - 1.0 );
     vec3 photo_sample = img( photo_uv );
 
     // Combine vertex color, photo, and laser pulse

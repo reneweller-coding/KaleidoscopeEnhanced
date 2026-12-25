@@ -164,7 +164,7 @@ void main()
 
     // Background photo texturing (refracted through water surface)
     vec2 refr_uv = gl_FragCoord.xy / resolution + vec2( dFdx( wave_height ), dFdy( wave_height ) ) * 0.05;
-    vec3 bg_photo = img( fract( refr_uv ) ) * 0.25;
+    vec3 bg_photo = img( 1.0 - abs( fract( 0.5 * ( refr_uv ) ) * 2.0 - 1.0 ) ) * 0.25;
 
     vec3 col = ocean_base + bg_photo * ( 0.6 + 0.4 * audioSwell );
     col += bio_color * shear_activation * 1.5;

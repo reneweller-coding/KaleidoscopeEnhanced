@@ -84,7 +84,7 @@ vec3 imgPal( float x )
 {
     vec2 cc = vec2( 0.5 )
               + 0.30 * vec2( cos( time * 0.040 + audioPhase * 0.10 ), sin( time * 0.031 + audioPhase * 0.07 ) );
-    return img( fract( cc + 0.22 * vec2( cos( x ), sin( x * 1.37 ) ) ) );
+    return img( 1.0 - abs( fract( 0.5 * ( cc + 0.22 * vec2( cos( x ), sin( x * 1.37 ) ) ) ) * 2.0 - 1.0 ) );
 }
 /**  Rotates a colour's hue by an angle (about the grey axis).
  *
@@ -238,7 +238,7 @@ void main()
                    * smoothstep( -0.35, 0.55, p.y );
     water += vec3( 0.08, 0.13, 0.19 ) * shafts * ( 0.30 + 0.65 * audioSwell );
 
-    vec3 ink_col = img( fract( wp * 0.45 + 0.5 + ( w2 - 0.5 ) * 0.2 ) );
+    vec3 ink_col = img( 1.0 - abs( fract( 0.5 * ( wp * 0.45 + 0.5 + ( w2 - 0.5 ) * 0.2 ) ) * 2.0 - 1.0 ) );
     ink_col = mix( ink_col, ink_col * plume_tint * 2.2, 0.60 );
     ink_col *= 0.45 + 0.95 * marble;
 

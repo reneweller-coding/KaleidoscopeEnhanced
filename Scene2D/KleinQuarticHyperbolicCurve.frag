@@ -171,7 +171,7 @@ void main()
     }
 
     // Photo texture mapping into folded Klein heptagonal domains
-    vec2 photo_uv = fract( z * 0.5 + 0.5 );
+    vec2 photo_uv = 1.0 - abs( fract( 0.5 * ( z * 0.5 + 0.5 ) ) * 2.0 - 1.0 );
     vec3 photo = img( photo_uv );
 
     // PSL(2,7) symmetry group color palette

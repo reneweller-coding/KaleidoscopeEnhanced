@@ -130,7 +130,7 @@ void main()
 
     // Photo texture projection decomposed through photonic crystal
     vec2 photo_uv = uv * 0.5 + vec2( 0.5 ) + vec2( cos( t * 0.2 ), sin( t * 0.3 ) ) * 0.1;
-    vec3 photo_base = img( fract( photo_uv ) );
+    vec3 photo_base = img( 1.0 - abs( fract( 0.5 * ( photo_uv ) ) * 2.0 - 1.0 ) );
 
     // Metallic chitin specular sheen
     float spec_sheen = pow( max( cos_theta, 0.0 ), 16.0 ) * ( 0.8 + 1.2 * audioHigh );

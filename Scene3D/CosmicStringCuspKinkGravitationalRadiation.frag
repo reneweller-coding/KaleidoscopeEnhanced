@@ -106,7 +106,7 @@ void main()
     // The network now spans the whole view volume, so the photo lookup runs
     // at a much gentler scale -- at the old 0.3 it wrapped many times per
     // loop and read as noise instead of as photograph.
-    vec2 photo_uv = fract( vPos.xy * 0.03 + 0.5 );
+    vec2 photo_uv = 1.0 - abs( fract( 0.5 * ( vPos.xy * 0.03 + 0.5 ) ) * 2.0 - 1.0 );
     vec3 photo_sample = img( photo_uv );
 
     // Transverse profile across the cord: cylindrical shading, bright along

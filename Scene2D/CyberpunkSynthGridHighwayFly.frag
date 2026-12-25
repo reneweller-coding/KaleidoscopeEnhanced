@@ -194,7 +194,7 @@ void main()
                               * smoothstep( 0.3, 0.0, abs( fract( p_ground.z * 0.5 - t * 2.0 ) - 0.5 ) );
 
         // Sample texture on terrain
-        vec2 sample_uv = fract( p_ground.xz * 0.1 );
+        vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( p_ground.xz * 0.1 ) ) * 2.0 - 1.0 );
         vec3 tex_col = img( sample_uv );
 
         // Cyber grid colors (cyan wireframe, magenta terrain, gold stripes)

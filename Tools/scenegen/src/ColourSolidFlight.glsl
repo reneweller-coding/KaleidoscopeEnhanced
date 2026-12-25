@@ -72,8 +72,8 @@ void main()
             else if (dd < d2) { d2 = dd; c2 = cell; }
         }
         vec2 u1 = hash3(c1 + 7.0).xy, u2 = hash3(c2 + 7.0).xy;
-        vec3 k1 = (1.0 - m) * tone(imgLod(fract(u1 * 0.5 + offA), 2.0), fh) + m * tone(imgLod(fract(u1 * 0.5 + offB), 2.0), fh);
-        vec3 k2 = (1.0 - m) * tone(imgLod(fract(u2 * 0.5 + offA), 2.0), fh) + m * tone(imgLod(fract(u2 * 0.5 + offB), 2.0), fh);
+        vec3 k1 = (1.0 - m) * tone(imgLod(1.0 - abs(fract(0.5 * (u1 * 0.5 + offA)) * 2.0 - 1.0), 2.0), fh) + m * tone(imgLod(1.0 - abs(fract(0.5 * (u1 * 0.5 + offB)) * 2.0 - 1.0), 2.0), fh);
+        vec3 k2 = (1.0 - m) * tone(imgLod(1.0 - abs(fract(0.5 * (u2 * 0.5 + offA)) * 2.0 - 1.0), 2.0), fh) + m * tone(imgLod(1.0 - abs(fract(0.5 * (u2 * 0.5 + offB)) * 2.0 - 1.0), 2.0), fh);
         float gap = sqrt(d2) - sqrt(d1);
         float veil = exp(-pow(gap / vw, 2.0));
         float star = exp(-d1 / 0.0015);

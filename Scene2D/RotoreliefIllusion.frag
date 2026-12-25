@@ -154,7 +154,7 @@ void main()
     else
     {
         // The table between the discs: the photo dim and soft.
-        col = img( fract( vec2( p.x * 0.4 + 0.5, p.y * 0.6 + 0.5 ) ) )
+        col = img( 1.0 - abs( fract( 0.5 * ( vec2( p.x * 0.4 + 0.5, p.y * 0.6 + 0.5 ) ) ) * 2.0 - 1.0 ) )
               * ( imgPalette( hue * 0.159 + 0.55 ) * 0.6 + 0.15 );
     }
     col *= 0.75 + 0.5 * audioLevel;

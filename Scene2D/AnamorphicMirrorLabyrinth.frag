@@ -135,7 +135,7 @@ void main()
         anam_uv += vec2( cos( a * 4.0 ), sin( a * 4.0 ) ) * ripple;
 
         // Sample unwrapped texture
-        vec3 col_sample = img( fract( anam_uv ) );
+        vec3 col_sample = img( 1.0 - abs( fract( 0.5 * ( anam_uv ) ) * 2.0 - 1.0 ) );
 
         // Specular chrome edge and focal caustic
         float edge = smoothstep( 0.08, 0.0, reflection_dist );

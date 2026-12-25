@@ -73,7 +73,7 @@ void main()
         float along = dot(dw, ax);
         vec2 q = vec2(dot(dw, u), dot(dw, v)) / (along * ta);
         float mask = (1.0 - m) * gobo(q, kA) + m * gobo(q, kB);
-        vec3 img = tone(imgLod(fract(vec2(0.5) + q * 0.35 + vec2(0.23, 0.31) * fk), 1.5), fh);
+        vec3 img = tone(imgLod(1.0 - abs(fract(0.5 * (vec2(0.5) + q * 0.35 + vec2(0.23, 0.31) * fk)) * 2.0 - 1.0), 1.5), fh);
         col += img * mask * 0.8 * glow * step(0.0, along);
         // the haze where the ray crosses the cone
         for (int s = 0; s < 12; ++s) {
@@ -83,7 +83,7 @@ void main()
             if (al <= 0.0) continue;
             vec2 qs = vec2(dot(x, u), dot(x, v)) / (al * ta);
             float ms = (1.0 - m) * gobo(qs, kA) + m * gobo(qs, kB);
-            vec3 c = tone(imgLod(fract(vec2(0.5) + qs * 0.35 + vec2(0.23, 0.31) * fk), 3.5), fh);
+            vec3 c = tone(imgLod(1.0 - abs(fract(0.5 * (vec2(0.5) + qs * 0.35 + vec2(0.23, 0.31) * fk)) * 2.0 - 1.0), 3.5), fh);
             col += c * ms * haze * glow / (0.6 + 0.15 * al);
         }
     }

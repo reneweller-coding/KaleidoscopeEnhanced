@@ -104,7 +104,7 @@ void main()
 
     float spd = ( speedP > 0.01 ) ? speedP : 1.0;
     float psi_mod = ( moduliP > 0.01 ) ? moduliP : 1.0;
-    float n_petals = ( petalsP > 1.0 ) ? petalsP : 5.0;
+    float n_petals = ( petalsP > 1.0 ) ? floor( petalsP + 0.5 ) : 5.0; // whole, or one petal is cut off
     float glw = ( glowP > 0.01 ) ? glowP : 1.0;
 
     float t = time * 0.30 * spd + audioAdvance * 0.24 * spd; // Zeit-Basis:
@@ -139,7 +139,7 @@ void main()
     float node_flash = smoothstep( 0.85, 1.0, abs( string_vib ) ) * ( 1.0 + 2.5 * audioKick );
 
     // Sample distorted background texture
-    vec2 sample_uv = fract( z * 0.3 + f_val * 0.1 + 0.5 );
+    vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( z * 0.3 + f_val * 0.1 + 0.5 ) ) * 2.0 - 1.0 ); // there and back: no edge
     vec3 tex_col = img( sample_uv );
 
     // Superstring spectrum palette

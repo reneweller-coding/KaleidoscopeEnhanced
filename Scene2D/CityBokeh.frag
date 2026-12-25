@@ -122,7 +122,7 @@ vec3 bokehLayer( vec2 p, float scale, float drift, float size, float layerSeed )
             float disc = smoothstep( r, r * 0.82, d );
             float rim = smoothstep( r, r * 0.90, d ) - smoothstep( r * 0.90, r * 0.70, d );
             // Colour from the IMAGE at the light's (stable) position.
-            vec3 lc = img( fract( pos * 0.13 + 0.31 ) );
+            vec3 lc = img( 1.0 - abs( fract( 0.5 * ( pos * 0.13 + 0.31 ) ) * 2.0 - 1.0 ) );
             lc = lc * ( 0.35 + 0.65 * hash21( cell + 7.7 ) ) + vec3( 0.25, 0.18, 0.08 );
             acc += lc * ( disc * 0.85 + rim * 0.5 )
                    * ( 0.55 + 0.12 * audioKick * kick_sel );

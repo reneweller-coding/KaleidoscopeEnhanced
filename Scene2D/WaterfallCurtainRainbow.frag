@@ -137,7 +137,8 @@ void main()
     // Cliff and moss: the photo, green-tinted and rough, darker at the top.
     // Basalt with vertical jointing, wet and dark, with cushions of moss.
     float joint = fbm( vec2( p.x * 26.0, p.y * 1.5 ) );
-    vec3  rock = mix( vec3( 0.07, 0.07, 0.08 ), img( fract( uv * vec2( 1.3, 1.0 ) + 0.1 ) ) * 0.25, 0.4 );
+    vec3  rock = mix( vec3( 0.07, 0.07, 0.08 ),
+                      img( 1.0 - abs( fract( 0.5 * ( uv * vec2( 1.3, 1.0 ) + 0.1 ) ) * 2.0 - 1.0 ) ) * 0.25, 0.4 );
     rock *= 0.45 + 0.9 * joint;
     vec3  moss_c = mix( vec3( 0.16, 0.34, 0.1 ), imgPalette( hue * 0.159 + 0.35 ) * 0.5, 0.25 );
     float moss_m = smoothstep( 0.5, 0.68, fbm( p * vec2( 5.0, 8.0 ) + 2.0 ) );
@@ -146,7 +147,7 @@ void main()
     // Forest on the rim and sky above it.
     float rim_line = 0.36 + 0.05 * fbm( vec2( p.x * 3.0, 1.0 ) ) + 0.04 * valueNoise2( vec2( p.x * 22.0, 3.0 ) );
     vec3  sky_c = mix( vec3( 0.75, 0.85, 0.95 ), imgPalette( hue * 0.159 + 0.6 ), 0.25 );
-    vec3  trees = img( fract( uv * vec2( 2.0, 1.0 ) ) ) * vec3( 0.15, 0.25, 0.12 );
+    vec3  trees = img( 1.0 - abs( fract( 0.5 * ( uv * vec2( 2.0, 1.0 ) ) ) * 2.0 - 1.0 ) ) * vec3( 0.15, 0.25, 0.12 );
     col = mix( col, sky_c * ( 0.8 + 0.2 * uv.y ), smoothstep( rim_line + 0.06, rim_line + 0.09, p.y ) );
     col = mix( col, trees,
                smoothstep( rim_line - 0.01, rim_line + 0.01, p.y )

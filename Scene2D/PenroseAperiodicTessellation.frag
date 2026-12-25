@@ -162,7 +162,7 @@ void main()
     vec3  stress_color = imgPalette( ( stress * 3.0 + tile_type * 0.3 ) * 0.159 );
 
     // Photo texturing mapped into aperiodic cell frames
-    vec2 cell_uv = fract( p * 0.25 + sum_offset );
+    vec2 cell_uv = 1.0 - abs( fract( 0.5 * ( p * 0.25 + sum_offset ) ) * 2.0 - 1.0 );
     vec3 photo = img( cell_uv );
 
     // Combine visualizer

@@ -89,7 +89,7 @@ void main()
     float spec = pow( max( dot( N, H ), 0.0 ), 32.0 );
 
     // Monolith face texture
-    vec3 photo = img( fract( vTexCoord ) );
+    vec3 photo = img( 1.0 - abs( fract( 0.5 * ( vTexCoord ) ) * 2.0 - 1.0 ) );
 
     // Sci-fi neon edge line on cube corners
     vec2  edge_dist = abs( vTexCoord - vec2( 0.5 ) ) * 2.0;

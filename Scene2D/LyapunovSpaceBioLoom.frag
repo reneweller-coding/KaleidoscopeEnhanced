@@ -144,7 +144,7 @@ void main()
     float spec = pow( max( 0.0, dot( normal, normalize( light_dir + vec3( 0, 0, 1 ) ) ) ), 20.0 );
 
     // Sample texture mapped across Lyapunov coordinates
-    vec2 sample_uv = fract( ab * 0.5 + 0.5 );
+    vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( ab * 0.5 + 0.5 ) ) * 2.0 - 1.0 );
     vec3 tex_col = img( sample_uv );
 
     // Color: Stable (lambda < 0) vs Chaotic (lambda > 0)

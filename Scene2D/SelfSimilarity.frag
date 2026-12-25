@@ -85,7 +85,7 @@ vec3 imgPal( float x )
 {
     vec2 cc = vec2( 0.5 )
               + 0.30 * vec2( cos( time * 0.041 + audioPhase * 0.10 ), sin( time * 0.029 + audioPhase * 0.08 ) );
-    return img( fract( cc + 0.22 * vec2( cos( x ), sin( x * 1.37 ) ) ) );
+    return img( 1.0 - abs( fract( 0.5 * ( cc + 0.22 * vec2( cos( x ), sin( x * 1.37 ) ) ) ) * 2.0 - 1.0 ) );
 }
 /**  Rotates a colour's hue by an angle (about the grey axis).
  *

@@ -138,11 +138,14 @@ void main()
     image = mix( image, image * imgPalette( hue * 0.159 + 0.5 ) * 1.5, 0.15 );
     // Noise: per-pixel Gaussian, the seed drifting slowly so it shimmers
     // but does not strobe.
-    vec2  cell = floor( uv * vec2( grain * aspect, grain ) );
-    float seed = floor( sceneAdvance * 2.0 ) * 0.37;
+    vec2 cell = floor( uv * vec2( grain * aspect, grain ) );
+    // (both seeds from whole numbers: as seed + 0.37 the second was a rounding away from the next step's first, and the
+    // whole noise was another one twice a second)
+    int   step_n = int( floor( sceneAdvance * 2.0 ) );
+    float seed = float( step_n % 4096 ) * 0.37, seed_n = float( ( step_n + 1 ) % 4096 ) * 0.37;
     float seed_f = fract( sceneAdvance * 2.0 );
     vec3  n0 = vec3( gauss( cell, seed ), gauss( cell + 31.0, seed ), gauss( cell + 57.0, seed ) );
-    vec3  n1 = vec3( gauss( cell, seed + 0.37 ), gauss( cell + 31.0, seed + 0.37 ), gauss( cell + 57.0, seed + 0.37 ) );
+    vec3  n1 = vec3( gauss( cell, seed_n ), gauss( cell + 31.0, seed_n ), gauss( cell + 57.0, seed_n ) );
     vec3  noise = mix( n0, n1, smoothstep( 0.0, 1.0, seed_f ) ) * 0.5 + 0.5;
     noise = mix( vec3( dot( noise, vec3( 0.333 ) ) ), noise, 0.6 );
     // The diffusion blend: sqrt(1 - s^2) image + s noise (variance-preserving).

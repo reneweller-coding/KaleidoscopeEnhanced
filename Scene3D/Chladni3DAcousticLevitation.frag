@@ -62,7 +62,7 @@ void main()
     vec3  a_pos = abs( vLocalPos );
     float edge_glow = smoothstep( 0.42, 0.5, max( max( a_pos.x, a_pos.y ), a_pos.z ) );
 
-    vec2 photo_uv = fract( vLocalPos.xy * 2.0 + 0.5 );
+    vec2 photo_uv = 1.0 - abs( fract( 0.5 * ( vLocalPos.xy * 2.0 + 0.5 ) ) * 2.0 - 1.0 );
     vec3 photo = img( photo_uv );
 
     vec3 col = vCol * ( 0.6 + 0.4 * photo ) * ( 0.4 + 0.6 * diff );

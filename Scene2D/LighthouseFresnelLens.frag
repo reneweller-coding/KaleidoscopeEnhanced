@@ -88,7 +88,9 @@ vec3 imgPalette( float t )
  **/
 vec3 world( vec2 dir, float hue )
 {
-    vec2 uv = fract( vec2( dir.x * 0.25 + 0.5 + sceneAdvance * 0.003, dir.y * 0.4 + 0.5 ) );
+    vec2 uv = 1.0
+              - abs( fract( 0.5 * ( vec2( dir.x * 0.25 + 0.5 + sceneAdvance * 0.003, dir.y * 0.4 + 0.5 ) ) ) * 2.0
+                     - 1.0 );
     vec3 c = img( uv ) * imgPalette( hue * 0.159 + 0.6 ) * 1.6;
     // The horizon line and a moon.
     c += imgPalette( hue * 0.159 + 0.05 ) * exp( -abs( dir.y + 0.1 ) * 12.0 ) * 0.4;

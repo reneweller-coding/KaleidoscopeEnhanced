@@ -157,7 +157,7 @@ void main()
     float flipped = step( 1.0 - flip_frac, hash21( hat_id + 0.5 ) );
     // The hat carries a photo piece; the piece's uv from the hat id and the
     // position within the hat (so each hat shows a different part).
-    vec2 puv = fract( hat_id * 0.137 + ( q - hexCentre ) * 0.15 + 0.5 );
+    vec2 puv = 1.0 - abs( fract( 0.5 * ( hat_id * 0.137 + ( q - hexCentre ) * 0.15 + 0.5 ) ) * 2.0 - 1.0 );
     vec3 tile = img( puv ) * 1.2;
     vec3 tint = imgPalette( hue * 0.159 + h * 0.5 );
     tile = mix( tile, tile * tint * 1.6, 0.3 );

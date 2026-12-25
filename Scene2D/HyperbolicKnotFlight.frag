@@ -224,7 +224,7 @@ void main()
         if ( d < 0.005 || tot_dist > 11.0 || i >= 55 )
         {
             hit = true;
-            vec2 sample_uv = fract( p.xy * 0.2 + p.z * 0.2 + 0.5 );
+            vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( p.xy * 0.2 + p.z * 0.2 + 0.5 ) ) * 2.0 - 1.0 );
             vec3 tex_col = img( sample_uv );
             vec3 pal = imgPalette( s_approx * 0.1 + t * 0.05 );
             // d is ~0 at every hit, so the old (0.7 + 0.4 * (1.0 - d)) term

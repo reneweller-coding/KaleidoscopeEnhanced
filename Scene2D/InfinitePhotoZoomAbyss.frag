@@ -142,8 +142,8 @@ void main()
     uv1 += shock;
     uv2 += shock;
 
-    vec3 col1 = img( fract( uv1 ) );
-    vec3 col2 = img( fract( uv2 ) );
+    vec3 col1 = img( 1.0 - abs( fract( 0.5 * ( uv1 ) ) * 2.0 - 1.0 ) );
+    vec3 col2 = img( 1.0 - abs( fract( 0.5 * ( uv2 ) ) * 2.0 - 1.0 ) );
 
     // Smooth sinusoidal octave cross-fade
     float blend_weight = smoothstep( 0.0, 1.0, oct );

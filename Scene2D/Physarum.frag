@@ -134,7 +134,7 @@ void main()
 
     // The picture shines through the strongest lanes.
     float lane = smoothstep( 0.25, 1.1, h_c );
-    vec3  pic = img( fract( suv + vec2( 0.0, 0.02 * sin( audioPhase * 0.1 ) ) ) );
+    vec3  pic = img( 1.0 - abs( fract( 0.5 * ( suv + vec2( 0.0, 0.02 * sin( audioPhase * 0.1 ) ) ) ) * 2.0 - 1.0 ) );
     vec3  col = pic * ( 0.10 + 0.65 * lane );
     col += veins * ( 0.9 + 0.5 * audioSwell + 0.35 * audioBeat );
     col += vec3( 1.0, 0.95, 0.85 ) * pow( h_c * 0.6, 3.0 ) * 0.35; // hot cores

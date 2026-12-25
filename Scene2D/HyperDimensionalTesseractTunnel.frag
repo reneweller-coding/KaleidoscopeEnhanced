@@ -151,11 +151,11 @@ void main()
     vec2 cell_uv2 = vec2( p4.z, p4.w ) * 0.4 + 0.5;
     // (mirrored, not wrapped, since 04.12.2026: fract( z * 0.2 ) was a seam round the tunnel that ran outward like the
     // ring above)
-    vec2 cell_uv3 = vec2( angle / 6.28318 + 0.5, 1.0 - abs( fract( z * 0.1 ) * 2.0 - 1.0 ) );
+    vec2 cell_uv3 = vec2( abs( fract( angle / 6.2831853 ) * 2.0 - 1.0 ), 1.0 - abs( fract( z * 0.1 ) * 2.0 - 1.0 ) );
 
     vec3 photo1 = img( 1.0 - abs( fract( cell_uv1 * 0.5 ) * 2.0 - 1.0 ) );
     vec3 photo2 = img( 1.0 - abs( fract( cell_uv2 * 0.5 ) * 2.0 - 1.0 ) );
-    vec3 photo3 = img( fract( cell_uv3 ) );
+    vec3 photo3 = img( cell_uv3 );
     vec3 photo_mix = ( photo1 + photo2 + photo3 * 1.5 ) * 0.45;
 
     // 4D depth chromatic coloring

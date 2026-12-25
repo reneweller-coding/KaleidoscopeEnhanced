@@ -110,7 +110,7 @@ void main()
             col *= 0.7 + 0.5 * audioLevel;
             // Floor detail: the photo as inlay, faint.
             if ( vFace > 1.5 && vFace < 2.5 )
-                col += img( fract( vTexCoord * vec2( 2.0, 12.0 ) ) ) * 0.08;
+                col += img( 1.0 - abs( fract( 0.5 * ( vTexCoord * vec2( 2.0, 12.0 ) ) ) * 2.0 - 1.0 ) ) * 0.08;
             col += vec3( 0.6, 0.55, 0.5 ) * audioKick * 0.15;
             // Fog with distance, the colour of the sun.
             float fog = 1.0 - exp( -vPos.z * 0.02 );

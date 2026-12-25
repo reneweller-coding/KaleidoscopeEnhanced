@@ -123,7 +123,7 @@ void main()
 
     // Photo texture mapping onto topological crystal facet
     vec2 photo_uv = st + vec2( cos( angle ), sin( angle ) ) * 0.03 * ( 1.0 + audioKick * 0.8 );
-    vec3 photo = img( fract( photo_uv ) );
+    vec3 photo = img( 1.0 - abs( fract( 0.5 * ( photo_uv ) ) * 2.0 - 1.0 ) );
 
     // Helical spin palette (quantum bismuth selenide teal, gold, crimson)
     vec3 spin_up = vec3( 0.0, 0.85, 0.95 );

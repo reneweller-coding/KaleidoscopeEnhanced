@@ -87,7 +87,7 @@ void main()
 
     float spd = ( speedP > 0.01 ) ? speedP : 1.0;
     float num_rings = ( ringsP > 1.0 ) ? ringsP : 8.0;
-    float folds = ( foldP > 1.0 ) ? foldP : 12.0;
+    float folds = ( foldP > 1.0 ) ? floor( foldP + 0.5 ) : 12.0; // whole, or one sector is cut off
     float glw = ( glowP > 0.01 ) ? glowP : 1.0;
 
     float r = length( uv );
@@ -123,7 +123,8 @@ void main()
     p_fold += vec2( sin( p_fold.y * 15.0 ), cos( p_fold.x * 15.0 ) ) * wave;
 
     // Sampling image at chrono-delayed coordinates
-    vec2 sample_uv = fract( p_fold * ( 0.8 + 0.2 * sin( ring_idx * 1.5 ) ) + 0.5 );
+    // (there and back: the photo's edge would cross every mirror)
+    vec2 sample_uv = 1.0 - abs( fract( 0.5 * p_fold * ( 0.8 + 0.2 * sin( ring_idx * 1.5 ) ) + 0.25 ) * 2.0 - 1.0 );
     vec3 tex_col = img( sample_uv );
 
     // Inter-ring glowing boundary line

@@ -86,7 +86,7 @@ void main()
     float sprite_glow = exp( -r2 * 4.0 );
 
     // Photo texture mapping from world coords
-    vec2 photo_uv = fract( vWorldPos.xy * 0.3 + 0.5 );
+    vec2 photo_uv = 1.0 - abs( fract( 0.5 * ( vWorldPos.xy * 0.3 + 0.5 ) ) * 2.0 - 1.0 );
     vec3 photo = img( photo_uv );
 
     // Quantized flux vortex cyan & violet palette

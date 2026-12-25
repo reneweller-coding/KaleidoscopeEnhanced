@@ -408,7 +408,7 @@ void main()
         vec3  hlf = normalize( lig - rd );
         float spe = pow( clamp( dot( nor, hlf ), 0.0, 1.0 ), 20.0 );
 
-        vec2 sample_uv = fract( p.xz * 0.25 + 0.5 );
+        vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( p.xz * 0.25 + 0.5 ) ) * 2.0 - 1.0 );
         vec3 tex_col = img( sample_uv );
         vec3 pal = imgPalette( trap * 2.0 + t * 0.1 );
         // 1.55, not 0.66. The verification render came back at luma 0.095 with

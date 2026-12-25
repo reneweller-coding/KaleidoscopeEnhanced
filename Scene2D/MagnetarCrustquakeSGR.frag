@@ -217,7 +217,7 @@ void main()
                     + vec2( sin( dipole_angle ), cos( dipole_angle ) ) * 0.04
                           * ( 1.0 + audioSwell * 0.4 ); // (the slow signal: it places the pattern, rule V7d,
                                                         // 03.12.2026)
-    vec3 photo = img( fract( photo_uv ) );
+    vec3 photo = img( 1.0 - abs( fract( 0.5 * ( photo_uv ) ) * 2.0 - 1.0 ) );
 
     // Magnetar color palette (neutron iron crust, gamma violet-cyan, plasma white)
     vec3 crust_color = palTint( mix( vec3( 0.08, 0.06, 0.1 ), vec3( 0.2, 0.15, 0.3 ), is_star ), 0.50, 0.20 );

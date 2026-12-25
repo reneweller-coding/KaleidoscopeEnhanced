@@ -182,7 +182,7 @@ void main()
     // Heat shimmer turbulence
     float heat_turb = sin( warped_uv.x * 20.0 + time * 6.0 ) * cos( warped_uv.y * 20.0 + time * 5.0 );
     vec2  photo_uv = plate_center * 0.15 + warped_uv * 0.4 + vec2( heat_turb * 0.015 );
-    vec3  photo_obsidian = img( fract( photo_uv ) );
+    vec3  photo_obsidian = img( 1.0 - abs( fract( 0.5 * ( photo_uv ) ) * 2.0 - 1.0 ) );
 
     // Lava temperatures: 1500°C White-Hot Molten Core, 1000°C Yellow/Orange, 700°C Cherry Red, Black Obsidian
     //

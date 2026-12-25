@@ -137,7 +137,7 @@ void main()
     float spec = pow( max( 0.0, dot( normal, normalize( light_dir + vec3( 0, 0, 1 ) ) ) ), 32.0 );
 
     // Sample distorted background photo in chrome reflection
-    vec2 reflect_uv = fract( uv * 0.4 + normal.xy * 0.15 + 0.5 );
+    vec2 reflect_uv = 1.0 - abs( fract( 0.5 * ( uv * 0.4 + normal.xy * 0.15 + 0.5 ) ) * 2.0 - 1.0 );
     vec3 tex_col = img( reflect_uv );
 
     // Obsidian liquid ferrofluid base

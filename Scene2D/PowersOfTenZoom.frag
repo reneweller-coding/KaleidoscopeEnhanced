@@ -148,7 +148,8 @@ void main()
             float d = length( p - c );
             float body = smoothstep( bs, bs * 0.6, d );
             float glow = exp( -d / ( bs * 3.0 ) ) * 1.2;
-            vec3  bc = mix( level_col, img( fract( vec2( aj * 0.2, abs_level * 0.1 ) ) ), 0.35 );
+            vec3 bc = mix( level_col,
+                           img( 1.0 - abs( fract( 0.5 * ( vec2( aj * 0.2, abs_level * 0.1 ) ) ) * 2.0 - 1.0 ) ), 0.35 );
             col += bc * ( body * ( 1.3 + 0.6 * e ) + glow * ( 0.6 + 0.7 * e ) ) * lw;
         }
         // Haze of this level's disc (a galaxy's arms, a system's dust).
@@ -161,7 +162,7 @@ void main()
     // 0.02 ) it shrank from 0.050 to 0.023 over a turn and stood at 0.050 again in the frame of the wrap.
     float cr = 0.032; // the innermost visible body
     float core = smoothstep( cr, cr * 0.7, r );
-    col = mix( col, img( fract( p / max( cr, 0.02 ) * 0.5 + 0.5 ) ) * 1.3, core );
+    col = mix( col, img( 1.0 - abs( fract( 0.5 * ( p / max( cr, 0.02 ) * 0.5 + 0.5 ) ) * 2.0 - 1.0 ) ) * 1.3, core );
     col += imgPalette( hue * 0.159 + 0.95 ) * exp( -r / max( cr, 0.02 ) ) * ( 0.3 + 1.2 * audioKick );
     // Deep space with round stars.
     vec2 su = p * 60.0;
