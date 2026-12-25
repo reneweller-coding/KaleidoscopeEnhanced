@@ -45,9 +45,10 @@ const vec2  TileF  = vec2(640.0, 360.0);  ///< the same as numbers
 const int   CtlRow = 720;                 ///< the row of the numbers: what is at work, camera, lamp, hits
 const float Dt     = 1.0 / 240.0;         ///< a step in seconds
 const int   Events = 8;                   ///< hits that are remembered
+const float Healing = 5.0;                ///< the seconds in which the photo heals
 
 const int TMatter = 0;   ///< xy how far the colours of a cell come from (cells), z the relief (-1..1), w water
-const int TCover = 1;    ///< x the second photo's cover, y its age (s), z what is burnt away
+const int TCover = 1;    ///< x the second photo's cover, y its age, then the rest of its place (s), z what is burnt away
 const int TPigment = 2;  ///< rgb colour that was carried here (times its amount), a its amount
 const int TWorkA = 3;    ///< the field of the process at work
 const int TWorkB = 4;    ///< its second field
@@ -373,6 +374,7 @@ int wantedLook()
 }
 
 /**  Whether a hit begins in this step: x its kind (0 none, 1 the kick, 2 the snare, 3 the clock), y its strength.
+ *  The clock strikes when nothing has for a while, and early in a process that has not had a great hit yet.
  *
  * @return
  *   The kind and the strength.
@@ -382,8 +384,32 @@ vec2 hit()
     vec4 q = ctl(8);
     if (audioKick > 0.3 && q.x <= 0.3 && q.z > 0.22) return vec2(1.0, clamp(audioKick * 1.3, 0.4, 1.0));
     if (audioSnare > 0.3 && q.y <= 0.3 && q.z > 0.18) return vec2(2.0, clamp(audioSnare * 1.2, 0.3, 1.0));
-    if (q.z > 1.6 + 1.6 * hash11(q.w + 0.5)) return vec2(3.0, 0.6);
+    if (q.z > 1.6 + 1.6 * hash11(q.w + 0.5) || (gEnv > 0.6 && ctl(9).x > max(gAge, 1.1))) return vec2(3.0, 0.6);
     return vec2(0.0);
+}
+
+/**  Whether the hit of this step (gHit) is a great one: a kick or the clock's, at least 1.1 s after the last; where
+ *  the snare plays alone, one of its hits every 2.4 s, or such a passage would leave the processes without germs.
+ *
+ * @return
+ *   True if it is.
+ **/
+bool greatHit() { return gHit.x > 0.5 && ctl(9).x > (gHit.x == 2.0 ? 2.4 : 1.1); }
+
+/**  Whether the process at work could begin at a place: 0 where it stands already, or where a rest is due.
+ *
+ * @param c  The place, in cells. (in)
+ *
+ * @return
+ *   0 to 1.
+ **/
+float room(vec2 c)
+{
+    vec4 w = cellAt(TWorkA, ivec2(c));
+    if (gProc == PFrost) return (1.0 - smoothstep(0.05, 0.3, w.x)) * (1.0 - smoothstep(0.3, 0.7, w.y));
+    if (gProc == PFire) return 1.0 - step(1e-3, w.w);
+    if (gProc == PMoss) return step(cellAt(TCover, ivec2(c)).y, 0.0) * step(cellAt(TCover, ivec2(c)).x, 0.1);
+    return 1.0;
 }
 
 /**  Where the n-th hit lands, in cells: always inside the frame, in the order the act has chosen.
@@ -408,11 +434,26 @@ vec2 hitPlace(float n, float kind)
         if (order == 3) seen = abs(h.x) * 1.78 > abs(h.y) * 2.0 ? vec2(sign(h.x) * 0.8, h.y * 0.8) : vec2(h.x * 1.5, sign(h.y) * 0.43);
         if (order == 4) seen = (mod(n, 2.0) < 1.0 ? 1.0 : -1.0) * vec2(0.46, 0.16 * (s - 0.5)) + 0.28 * h;
         if (order == 5) seen = vec2(-0.74 + 1.48 * fract(n / 11.0 + s), mix(-0.36, 0.36, clamp(audioMelodyPitch, 0.0, 1.0)) + 0.1 * h.y);
+        if (i > 2) seen = -seen;                              // where nothing is free on this side, there is the other
         vec2  c = clamp(lookAt(seen).xy, vec2(6.0), TileF - 6.0);
-        float e = texEdge(c / TileF, 3.5) + 0.3 * hash21(h * 91.0);
+        float e = texEdge(c / TileF, 3.5) + 0.3 * hash21(h * 91.0) + room(c) - (i > 2 ? 0.4 : 0.0);
         if (e > top) { top = e; best = c; }
     }
     return best;
+}
+
+/**  Whether the photo heals before an act: where the act's hash is higher than both its neighbours', so before every
+ *  third act on the average and never twice in a row.
+ *
+ * @param n  The act's number. (in)
+ *
+ * @return
+ *   True if it does.
+ **/
+bool healsBefore(float n)
+{
+    float a = hash21(vec2(n - 1.0, 57.0 * seedP)), b = hash21(vec2(n, 57.0 * seedP)), c = hash21(vec2(n + 1.0, 57.0 * seedP));
+    return b > a && b > c;
 }
 
 /**  What is at work: 0 its class, act, seed and age, 1 how much, the healing before it, its variant, the pace.
@@ -430,12 +471,12 @@ vec4 ctlWork(int x, bool fresh)
     bool other = abs(w.y - a.y) > 0.1 || abs(w.z - a.z) > 1e-3 || abs(w.x - a.x) > 0.1;
     if (fresh || (other && b.x <= 0.0 && a.w > 0.5)) {        // the next process begins on what the last one left
         if (x == 0) return vec4(w.xyz, 0.0);
-        return vec4(0.0, hash21(vec2(w.y, w.z)) < 0.34 && !fresh ? 0.0 : 1.0, w.w, fresh ? 1.0 : b.w);
+        return vec4(0.0, healsBefore(w.y) && !fresh ? 0.0 : 1.0, w.w, fresh ? 1.0 : b.w);
     }
     if (x == 0) return vec4(a.xyz, a.w + (b.y >= 1.0 ? Dt : 0.0));
     float env = other && a.w > 8.0 ? b.x - Dt / 2.5 : (b.y >= 1.0 ? b.x + Dt / 1.5 : b.x);
     float pace = mix(0.7, 1.35, clamp(audioSwell, 0.0, 1.0)) * mix(0.75, 1.3, paceP);
-    return vec4(clamp(env, 0.0, 1.0), min(b.y + Dt / 6.0, 1.0), b.z, mix(b.w, pace, 0.005));
+    return vec4(clamp(env, 0.0, 1.0), min(b.y + Dt / Healing, 1.0), b.z, mix(b.w, pace, 0.005));
 }
 
 /**  The camera on springs: x 3 and 4 its place, zoom and turn and their paces, 5 and 6 tilt and mirrors and theirs.
@@ -509,9 +550,9 @@ vec4 ctlLamp(int x, bool fresh)
 vec4 ctlHits(int x, bool fresh)
 {
     if (fresh) return vec4(0.0, 0.0, 99.0, 0.0);
-    vec4  e = ctl(x), q = ctl(9);
-    bool  great = x >= CGreat, on = gHit.x > 0.5 && (!great || (gHit.x != 2.0 && q.x > 1.1));
-    float n = great ? q.y : ctl(8).w;
+    vec4  e = ctl(x);
+    bool  great = x >= CGreat, on = great ? greatHit() : gHit.x > 0.5;
+    float n = great ? ctl(9).y : ctl(8).w;
     if (!on || int(mod(n, float(Events)) + 0.5) != x - (great ? CGreat : CRings)) return vec4(e.xy, e.z + Dt, e.w);
     return vec4(hitPlace(great ? n + 500.0 : n, great ? 1.0 : gHit.x), 0.0, great ? n : gHit.y + 2.0 * gHit.x);
 }
@@ -554,14 +595,19 @@ vec4 controlStep(int x)
     if (x == 9) {                                             // the great hits: at least 1.1 s apart; the time since, their number
         vec4 q = ctl(9);
         if (fresh) return vec4(0.0);
-        bool on = gHit.x > 0.5 && gHit.x != 2.0 && q.x > 1.1;
-        return vec4(on ? 0.0 : q.x + Dt, on ? q.y + 1.0 : q.y, 0.0, 0.0);
+        return greatHit() ? vec4(0.0, q.y + 1.0, 0.0, 0.0) : vec4(q.x + Dt, q.y, 0.0, 0.0);
     }
     if (x == 10) {                                            // what may change only while nobody sees it
         vec4 q = ctl(10);
         if (fresh || gScope.y * sin(1.5707963 / max(gFold.x, 2.0)) > 1.04) q.x = float(petals(gLabV[i].y));
         if (fresh || gScope.z > 1.04) q.y = float(lk(gLabV[i].y, 26.0, 3));
-        if (fresh || (gProc == PMoss && gAge < Dt * 1.5)) q.z = lk(gVar, 19.0, 2) == 0 ? lv(gVar, 5.0, 11.0, 24.0) : lv(gVar, 5.0, 115.0, 132.0);
+        bool other = fresh;                                   // the cushions' size and kind: while none of them stands
+        if (!fresh && gProc == PMoss && gAge < Dt * 1.5) {
+            float most = 0.0;
+            for (int k = 0; k < 144; ++k) most = max(most, cellAt(TCover, ivec2(20 + 40 * (k % 16), 20 + 40 * (k / 16))).x);
+            other = most < 0.1;
+        }
+        if (other) q.z = lk(gVar, 19.0, 2) == 0 ? lv(gVar, 5.0, 11.0, 24.0) : lv(gVar, 5.0, 115.0, 132.0);
         q.w = float(gLabK[i].w);
         return q;
     }
@@ -781,7 +827,8 @@ vec4 rivers(int tile, ivec2 c, vec4 v)
 
 /**  Ice that grows in ferns and stars out of the germs of the great hits (a phase field and its warmth, after
  *  Kobayashi): WorkA the ice, the warmth, the direction of its axes, its age; WorkB the coefficients of the
- *  direction-dependent edge.
+ *  direction-dependent edge.  Old ice melts, the first that grew at first, and once the water has cooled new ice finds
+ *  room there.
  *
  * @param tile  The tile. (in)
  * @param c     The cell. (in)
@@ -794,7 +841,8 @@ vec4 frost(int tile, ivec2 c, vec4 v)
 {
     vec4 w = cellAt(TWorkA, c);
     vec2 P = vec2(c) + 0.5;
-    if (tile == TMatter) { v.w += (1.0 - gEnv) * step(3.0, gAge) * 0.05 * w.x * Dt; return v; }
+    float old = lv(gVar, 30.0, 9.0, 14.0);
+    if (tile == TMatter) { v.w += ((1.0 - gEnv) * step(3.0, gAge) * 0.05 + step(old, w.w) * 0.12) * w.x * Dt; return v; }
     if (tile < TWorkA) return v;
     vec4 e = cellAt(TWorkA, c + ivec2(1, 0)), o = cellAt(TWorkA, c - ivec2(1, 0)), n = cellAt(TWorkA, c + ivec2(0, 1)), s = cellAt(TWorkA, c - ivec2(0, 1));
     vec2 g = 0.5 * vec2(e.x - o.x, n.x - s.x);
@@ -810,6 +858,8 @@ vec4 frost(int tile, ivec2 c, vec4 v)
     float f = w.x, fn = f + 0.667 * (0.111 * div + f * (1.0 - f) * (f - 0.5 + m + 0.05 * (stRand(1) - 0.5)));
     fn = clamp(fn + gEnv * 3.0 * germs(P, 3.5, 0.4), 0.0, 1.0);
     float T = w.y + 0.2 * l.y + lv(gVar, 3.0, 1.35, 1.75) * (fn - f), an = w.z;
+    if (w.w > old && f > 0.0) { fn = max(f - Dt / 0.7, 0.0); T = max(w.y, 0.9); }
+    if (fn < 0.02) T *= 1.0 - Dt / 4.0;
     if (f < 0.02) {                                           // still water takes the direction of the ice beside it
         float top = 0.03;
         for (int k = 0; k < 8; ++k) {
@@ -821,7 +871,14 @@ vec4 frost(int tile, ivec2 c, vec4 v)
             if (ev.z < 0.1 && length(P - ev.xy) < 8.0) an = 6.2831853 * hash11(ev.w + 3.3);
         }
     }
-    return vec4(fn, T, an, fn > 0.5 ? w.w + Dt : max(w.w - 4.0 * Dt, 0.0));
+    float years = fn > 0.5 || (w.w > old && fn > 0.0) ? w.w + Dt : fn > 0.0 ? max(w.w - 4.0 * Dt, 0.0) : 0.0;
+    if (fn > 0.5 && f <= 0.5) {                               // what fills a gap late is as old as the ice around it, and melts with it
+        for (int k = 0; k < 8; ++k) {
+            vec4 q = cellAt(TWorkA, c + Ring8[k]);
+            years = max(years, q.x > 0.5 ? q.w - 0.08 : 0.0);
+        }
+    }
+    return vec4(fn, T, an, years);
 }
 
 // ---- the second photo grows over the first ----
@@ -843,10 +900,13 @@ vec4 moss(int tile, ivec2 c, vec4 v)
     vec2  P = vec2(c) + 0.5;
     float dark = 1.0 - luma(imgLod(P / TileF, 3.0)), nz = valueNoise2(P * 0.09 + 9.0 * seedP) * 0.6 + 0.4 * valueNoise2(P * 0.24 + 3.0);
     float a = 0.42 - 0.38 * gEnv * gPace * (0.65 + 0.7 * dark) + 0.5 * (nz - 0.5) - 0.12 * clamp(cellAt(TMatter, c).w * 10.0, 0.0, 1.0);
-    if (b.y > lv(gVar, 6.0, 7.0, 12.0) * (0.7 + 0.6 * nz) || (gEnv < 0.9 && gAge > 3.0)) a = 0.88;
+    float life = lv(gVar, 6.0, 6.0, 10.0) * (0.7 + 0.6 * nz);
+    bool  lives = b.x > 0.5;
+    if ((lives ? b.y > life : b.y > 0.0) || (gEnv < 0.9 && gAge > 3.0)) a = 0.88;
     b.x += 0.2 * lap9(TCover, c).x + 0.2 * b.x * (1.0 - b.x) * (b.x - a);
+    if (lives && b.y > life + 1.0) b.x -= Dt / 0.8;           // the oldest dies wherever it is, and its place rests for four seconds
     b.x = clamp(b.x + gEnv * 4.0 * germs(P, 5.0, 0.5), 0.0, 1.0);
-    b.y = b.x > 0.5 ? b.y + Dt : max(b.y - 0.25 * Dt, 0.0);
+    b.y = b.x > 0.5 ? (lives ? b.y + Dt : 0.0) : (lives ? 4.0 : max(b.y - Dt, 0.0));
     return vec4(b.xy, v.zw);
 }
 
@@ -961,8 +1021,9 @@ vec4 sand(int tile, ivec2 c, vec4 v)
 
 // ---- fire ----
 
-/**  Paper that glimmers away from the places a hit has lit and lets the second photo through: WorkA the heat, the
- *  ember.
+/**  Paper that glimmers away from the places a hit has lit and lets the second photo through.  A place that has burnt
+ *  rests for some seconds; the next front that comes over it burns its way back to the first photo, so rings of the
+ *  two run after each other: WorkA the heat, the ember, the way it burns (1 to the second photo, -1 back), the rest.
  *
  * @param tile  The tile. (in)
  * @param c     The cell. (in)
@@ -973,16 +1034,22 @@ vec4 sand(int tile, ivec2 c, vec4 v)
  **/
 vec4 fire(int tile, ivec2 c, vec4 v)
 {
-    vec2 P = vec2(c) + 0.5;
-    vec4 w = cellAt(TWorkA, c), b = cellAt(TCover, c);
-    if (tile == TCover) return vec4(v.xy, gEnv > 0.95 && gAge < 17.0 ? min(b.z + w.y * Dt / 0.3, 1.0) : v.z, 0.0);
+    vec2  P = vec2(c) + 0.5;
+    vec4  w = cellAt(TWorkA, c), b = cellAt(TCover, c);
+    bool  alive = gEnv > 0.98 || gAge < 3.0;
+    if (tile == TCover) {                                     // the edge stays smooth, and crumbs between two fronts vanish
+        float z = b.z + 0.05 * lap9(TCover, c).z + 0.08 * b.z * (1.0 - b.z) * (b.z - 0.5);
+        return vec4(v.xy, alive ? clamp(z + w.z * w.y * Dt / 0.3, 0.0, 1.0) : v.z, 0.0);
+    }
     if (tile != TWorkA) return v;
     vec4  a = cellAt(TMatter, c);
-    float nz = 0.6 * valueNoise2(P * 0.06 + 5.0 * seedP) + 0.4 * valueNoise2(P * 0.19);
-    float ign = 0.20 + 0.20 * luma(imgLod(photoOf(P, a), 3.0)) + 0.34 * (nz - 0.5) + clamp(6.0 * a.w, 0.0, 1.0);
-    float on = smoothstep(ign, ign + 0.05, w.x) * (1.0 - smoothstep(0.9, 1.0, b.z)) * gEnv;
-    float heat = w.x + 0.1 * lap9(TWorkA, c).x - w.x * Dt / 0.22 + on * Dt * 10.0 * gPace + gEnv * 3.0 * germs(P, 6.0, 0.5) * step(gAge, 14.0);
-    return vec4(heat, mix(w.y, on, Dt / 0.12), 0.0, 0.0);
+    vec2  uv = photoOf(P, a);
+    float nz = 0.6 * valueNoise2(P * 0.06 + 5.0 * seedP) + 0.4 * valueNoise2(P * 0.19), rest = lv(gVar, 12.0, 3.0, 5.5);
+    float ign = 0.27 + 0.35 * clamp(luma(imgLod(uv, 3.0)) - luma(imgLod(uv, 7.0)), -0.3, 0.3) + 0.34 * (nz - 0.5) + clamp(6.0 * a.w, 0.0, 1.0);
+    if (alive && w.w <= 0.0 && w.x > ign) w.zw = vec2(b.z > 0.5 ? -1.0 : 1.0, rest + 0.45);
+    float on = alive ? smoothstep(rest, rest + 0.1, w.w) : 0.0;
+    float heat = w.x + 0.1 * lap9(TWorkA, c).x - w.x * Dt / 0.22 + on * Dt * 14.0 * gPace + gEnv * 3.0 * germs(P, 8.0, 0.5);
+    return vec4(heat, mix(w.y, on, Dt / 0.12), w.z, max(w.w - Dt, 0.0));
 }
 
 // ---- tide ----
