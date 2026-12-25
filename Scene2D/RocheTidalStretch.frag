@@ -34,7 +34,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioPhrasePos; ///< Position within the current 8-bar phrase, 0..1.
 
@@ -130,8 +131,8 @@ void main()
     float A = 0.15 + 0.7 * nearness;
     float rs = r + A * rp * 3.0 * exp( -( r - rp ) / ( rp * 1.5 ) ) * smoothstep( rp * 0.9, rp * 1.2, r );
     vec2  uvp = pl + d / r * rs;
-    float a = atan( d.y, d.x );
-    float strand = valueNoise2( vec2( a * 45.0, r * 3.0 ) ) * 0.6 + valueNoise2( vec2( a * 110.0, r * 6.0 ) ) * 0.4;
+    // (read on circles, so the strands close round the planet)
+    float strand = valueNoise2( d / r * ( 45.0 + 3.0 * r ) ) * 0.6 + valueNoise2( d / r * ( 110.0 + 6.0 * r ) ) * 0.4;
     vec3  c = imgLod( uvp * 0.85 + 0.5, 0.6 + 2.0 * nearness * exp( -( r - rp ) * 5.0 ) );
     float frayed = smoothstep( 0.35, 0.65, strand );
     float tear = nearness * exp( -( r - rp ) / ( rp * 2.0 ) );

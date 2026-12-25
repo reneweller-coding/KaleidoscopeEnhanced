@@ -158,9 +158,9 @@ void main()
     col += imgPalette( hue * 0.159 + float( band ) / 32.0 ) * radius * e * 1.2;
     // Dew: round drops on the spiral threads at hashed positions, sparkling.
     float thread_idx = floor( r / pitch - turns );
-    vec2  dew_cell = vec2( thread_idx, floor( ( a + 3.14159 ) * 9.0 ) );
+    vec2  dew_cell = vec2( thread_idx, floor( ( a + 3.14159 ) * 9.0718474 ) ); // 57 places a turn
     float has_dew = step( 1.0 - dew_amt * 0.6, hash21( dew_cell ) );
-    float along = fract( ( a + 3.14159 ) * 9.0 ) - 0.5;
+    float along = fract( ( a + 3.14159 ) * 9.0718474 ) - 0.5;
     float dew_d = length( vec2( along * r * 0.7, ( r_turn - 0.5 ) * pitch ) );
     float dew = smoothstep( 0.009, 0.004, dew_d ) * has_dew * step( r, 0.72 * spiral_done ) * step( 0.06, r );
     vec3  dew_col = mix( vec3( 0.95, 0.98, 1.0 ), imgPalette( hue * 0.159 + 0.6 ), 0.2 );

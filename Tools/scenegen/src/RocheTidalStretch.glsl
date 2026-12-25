@@ -23,8 +23,8 @@ void main()
     float A = 0.15 + 0.7 * nearness;
     float rs = r + A * Rp * 3.0 * exp(-(r - Rp) / (Rp * 1.5)) * smoothstep(Rp * 0.9, Rp * 1.2, r);
     vec2 uvp = pl + d / r * rs;
-    float a = atan(d.y, d.x);
-    float strand = valueNoise2(vec2(a * 45.0, r * 3.0)) * 0.6 + valueNoise2(vec2(a * 110.0, r * 6.0)) * 0.4;
+    // (read on circles, so the strands close round the planet)
+    float strand = valueNoise2(d / r * (45.0 + 3.0 * r)) * 0.6 + valueNoise2(d / r * (110.0 + 6.0 * r)) * 0.4;
     vec3 c = imgLod(uvp * 0.85 + 0.5, 0.6 + 2.0 * nearness * exp(-(r - Rp) * 5.0));
     float frayed = smoothstep(0.35, 0.65, strand);
     float tear = nearness * exp(-(r - Rp) / (Rp * 2.0));

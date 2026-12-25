@@ -34,7 +34,10 @@ void main()
         float dw = F - Fk;
         float wall = exp(-pow(dw / 0.004, 2.0));
         float band = exp(-pow(dw / 0.03, 2.0));
-        float m = max(exp(-pow((fract(an / 6.2831853 * mesh * Fk) - 0.5) / 0.08, 2.0)), exp(-pow((fract(dw * 120.0) - 0.5) / 0.1, 2.0)));
+        // (whole meshes round the wall, or one is cut where the angle starts over; between two counts one fades into the other)
+        float mk = mesh * Fk, m0 = floor(mk);
+        float weave = mix(exp(-pow((fract(an / 6.2831853 * m0) - 0.5) / 0.08, 2.0)), exp(-pow((fract(an / 6.2831853 * (m0 + 1.0)) - 0.5) / 0.08, 2.0)), smoothstep(0.3, 0.7, mk - m0));
+        float m = max(weave, exp(-pow((fract(dw * 120.0) - 0.5) / 0.1, 2.0)));
         col += famLight(fh, 0.4 + 0.1 * fk, 0.5) * (wall * 0.6 + band * m * 0.12);
         col += famCol(fh, 0.45) * 0.02 * smoothstep(0.0, -0.05, dw);  // the clear fill inside each wall
     }

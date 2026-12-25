@@ -54,7 +54,7 @@ void main()
     float W = 0.06 + 0.05 * clamp(widthP, 0.0, 1.0);
     float scale = 0.46 / ((g + 0.6) * W);                       // the trunk draws back so the newest ring stays in view
     float ang = atan(p.y, p.x);
-    float wob = (0.15 + 0.5 * clamp(wobbleP, 0.0, 1.0)) * (valueNoise2(vec2(ang * 2.0, 0.0) + vec2(3.0, 1.0)) - 0.5);
+    float wob = (0.15 + 0.5 * clamp(wobbleP, 0.0, 1.0)) * (valueNoise2(2.0 * vec2(cos(ang), sin(ang)) + vec2(3.3, 1.6)) - 0.5);   // on a circle: the rings close
     float u = length(p) / (W * scale) * (1.0 + 0.12 * wob) - 0.6;   // the radius in rings
     vec3 tone = imgPalette(0.35 + 0.03 * audioPhase);
     vec3 col = imgLod(vec2(ang / 6.2831853 * 3.0, length(p) * 4.0), 2.0) * 0.25;   // the bark beyond the newest ring

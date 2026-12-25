@@ -125,7 +125,8 @@ in the menu, everything goes back within a second.
 with the jump of `atan()` turned to the other side of the picture, and with every clock at either end of its round.  Where that
 changes the picture, the scene has a seam or a jump of its own.  77 scenes were reported, 1 to 43,000 texels each; reading
 them sorted out those where only cells are numbered anew, or where the seam lies behind the camera or is blended over already.
-43 were real and are repaired, by few means that are worth knowing:
+43 were real and are repaired, and seven more that a search for the same spellings turned up among the
+scenes not measured yet, by few means that are worth knowing:
 
 - *An angle has to come back.*  Petals, ribs, lines, fringes and flutes go round in whole numbers; a count that changes with
   the music or the time is two whole counts, one fading into the other.  Noise is not read at the angle but on a circle

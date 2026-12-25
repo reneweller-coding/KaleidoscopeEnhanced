@@ -33,7 +33,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 
@@ -170,9 +171,9 @@ void main()
         float R = ( 0.07 + 0.08 * h.x ) * ( 0.8 + 0.5 * clamp( audioSwell, 0.0, 1.0 ) );
         vec2  d = p - cen;
         float r = length( d ) / R;
-        float a = atan( d.y, d.x );
-        float fb = valueNoise2( vec2( a * 14.0 + 3.0 * fk, r * 3.0 ) ) * 0.6
-                   + valueNoise2( vec2( a * 40.0, r * 6.0 + 2.0 ) ) * 0.4;
+        vec2  way = d / max( length( d ), 1e-4 ); // (read on circles, so the fibres close round the spot)
+        float fb = valueNoise2( way * ( 14.0 + 3.0 * r ) + 3.0 * fk ) * 0.6
+                   + valueNoise2( way * ( 40.0 + 6.0 * r ) + 2.0 ) * 0.4;
         umb = max( umb, 1.0 - smoothstep( 0.35, 0.45, r ) );
         float pn = smoothstep( 1.55, 1.2, r ) * smoothstep( 0.3, 0.5, r );
         pen = max( pen, pn );
