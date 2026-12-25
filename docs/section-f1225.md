@@ -50,6 +50,8 @@ valley.  No make, no word, no sign.
   nearby, a plug at each end stays straight.  The racks lie between corners they share with their neighbours, so no gap opens where the hall winds.
 * The camera's way is a function of the place along the hall alone.  So a cable knows where the camera will pass: it finds its closest point and
   is pushed aside there in one bow.  Pushing every point for itself made kinks.
+* From 3.5 m inwards a cable's radius shrinks with its distance, so none becomes a wall before the eye; its light is a thin thread from near by
+  and fills the whole cable from afar.
 * Every module is a band of the spectrum (jacks, meters, lamps, the curve on the screen).  A light leaves through the cables on every beat.
 
 **MarbleSpiral.**  Brass rails in the dark, balls of glass with a light in them: three spirals round a column clad in enamel (the photo), or a

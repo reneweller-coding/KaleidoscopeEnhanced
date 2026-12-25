@@ -38,6 +38,7 @@ uniform float          interpolation;         ///< Cross-fade between the photos
 uniform sampler2DArray texMeshMaterial;       ///< The culms' material (colour, roughness and code, normals).
 uniform sampler2DArray texMeshMaterial2;      ///< The floor's.
 
+uniform float viewP; ///< The camera: 0 low over the water, 1 in the crowns, 2 looking up.
 uniform float hueP;  ///< The fireflies' colour, radians.
 uniform float tintP; ///< A turn of the night's hue, radians.
 uniform float showP; ///< How strong the photo is on the culms, 0..1.
@@ -219,7 +220,8 @@ vec3 haze( vec3 d )
     drift *= 1.0 + 0.26 * shaft * smoothstep( 0.08, 0.50, off );
     vec3 col = tone * drift * ( 0.09 * pow( c, 5.0 ) + 0.30 * pow( c, 22.0 ) + 0.80 * pow( c, 420.0 ) )
                * ( 0.75 + 0.55 * audioSwell );
-    vec3 glow = spark( vec2( 0.5 + 0.8 * d.x, 0.3 ) ) * ( 0.012 + 0.170 * accord() * pulse( vEye.z + 14.0, 0.0 ) );
+    vec3 glow = spark( vec2( 0.5 + 0.8 * d.x, 0.3 ) )
+                * ( 0.012 + ( viewP < 0.5 ? 0.150 : 0.090 ) * accord() * pulse( vEye.z + 14.0, 0.0 ) );
     return low * ( 1.2 - 0.8 * d.y ) + col * smoothstep( -0.45, 0.05, d.y ) + glow * exp( -34.0 * d.y * d.y );
 }
 

@@ -349,7 +349,9 @@ void main()
             mid = p3 - e.ez * ( p.x - LONG );
         vec3  ref = normalize( cross( p3 - p0, f.ez + e.ez + vec3( 0.0, -0.6, 0.13 ) ) );
         vec3  s0 = normalize( ref - way * dot( ref, way ) ), s1 = cross( way, s0 );
-        float wide = max( 1.0, 0.0011 * length( mid - eye ) / THICK ); // never thinner than about a pixel
+        float far = length( mid - eye );
+        float wide = max( min( far / 3.5, 1.0 ), 0.0011 * far / THICK ); // never thinner than a pixel, never a wall
+                                                                         // before the eye
         w = mid + ( s0 * ( p.y - float( k ) ) + s1 * p.z ) * wide;
         n = way * n.x + s0 * n.y + s1 * n.z;
         vKind = 3;

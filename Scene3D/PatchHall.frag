@@ -314,8 +314,11 @@ void main()
             if ( vLocal.x > 0.05 && vLocal.x < 9.95 && metal < 0.4 && dot( base, vec3( 1.0 ) ) > 0.3 )
             {
                 float run = mix( crest( way - 4.0 * audioBarPhase, 9.0 ), crest( way - 0.20 * sceneTime, 7.0 ), calm );
-                float core = pow( clamp( -dot( n0, d ), 0.0, 1.0 ), 1.5 );
-                own = c * ( 0.020 + run * ( 0.8 + 2.2 * loud( int( 50.0 * vDice.x ) ) ) ) * ( 0.25 + 1.5 * core );
+                // from near by it is a thin thread in dark rubber, from afar the whole cable shines
+                float away = smoothstep( 3.0, 22.0, dist ),
+                      core = pow( clamp( -dot( n0, d ), 0.0, 1.0 ), mix( 40.0, 1.5, away ) );
+                own = c * ( 0.020 + run * ( 0.8 + 2.2 * loud( int( 50.0 * vDice.x ) ) ) )
+                      * ( mix( 0.02, 0.25, away ) + 1.5 * core );
                 base = mix( vec3( 0.03 ), c, 0.10 );
                 rough = 0.34;
             }
