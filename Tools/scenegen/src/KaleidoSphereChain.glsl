@@ -1,84 +1,69 @@
 //@doc
- * @brief KALEIDO SPHERE CHAIN: a chain of mirror spheres winding off into the depth, each sphere reflecting the world
- * round it -- and the world is a photo kaleidoscope, so every sphere holds a curved rosette, smaller and smaller down
- * the chain.  A sphere's normal at the point seen reflects the view ray; the reflected direction is folded into the
- * kaleidoscope's sector (its own symmetry per sphere) and read from the photo.  Between the spheres the same
- * kaleidoscope stands as a dim backdrop.  The photo's own colours, calmed toward one colour family.
+ * @brief KALEIDO SPHERE CHAIN: a string of glass balls winds round the eye's way and off into the dark, and every ball is a kaleidoscope of its own:
+ * three mirrors that meet in its middle, the group of the tetrahedron, of the cube or of the icosahedron in turn, cover it with stars of
+ * the photo.  The balls turn as they pass, each about its own axis, and a lamp by the eye shines on them.
  *
  * Audio Reactivity (structure, not only light):
- *   audioAdvance     -> the chain winds (integrated) and the eye glides along it
- *   audioHarmAdvance -> each sphere's symmetry glides with the chord changes (the light of two counts cross-faded)
- *   audioSwell       -> the spheres' highlights
+ *   audioAdvance      -> the eye glides along the string (integrated)
+ *   audioPhase        -> the balls turn (integrated)
+ *   audioSpectrumSlow -> the balls' light: each listens to a band of its own
+ *   audioSwell        -> the gleam
  *
- * Knobs: sizeP (the spheres' size), windP (how far the chain winds), hueP.
-//@params sizeP windP
-//@audio audioHarmAdvance audioSwell
+ * Knobs: sizeP (the balls' size), windP (how far the string winds), pieceP (how much of the photo is on a ball), hueP.
+//@params sizeP windP pieceP
+//@audio audioSwell audioSpectrumSlow[32]
 //@body
-/**  The photo's colour calmed toward the colour family.
- *
- * @param photo  The photo's colour. (in)
- * @param fh     The family's hue. (in)
- *
- * @return
- *   The colour.
- **/
-vec3 tone(vec3 photo, float fh)
-{
-    float l = luma(photo);
-    return mix(photo * 1.1, famCol(fh, 0.15 + 0.7 * l) * (0.25 + 1.2 * l), 0.45);
-}
+/** The way from ball to ball. */
+const float Step = 0.85;
 
-/**  The kaleidoscopic world in a direction: the direction's angle round the view axis folded into a sector.
+/**  Where the string runs.
  *
- * @param d      The direction. (in)
- * @param sides  The symmetry. (in)
- * @param fh     The colour family. (in)
+ * @param z  The way along it. (in)
  *
  * @return
- *   The light.
+ *   Its place beside the straight line.
  **/
-vec3 world(vec3 d, float sides, float fh)
+vec2 stringAt(float z)
 {
-    float sec = 6.2831853 / sides;
-    float a = abs(mod(atan(d.y, d.x), sec) - 0.5 * sec);
-    float el = acos(clamp(d.z, -1.0, 1.0)) / 3.14159265;
-    vec2 uv = vec2(0.2 + 0.6 * el, 0.2 + 0.6 * a / (0.5 * sec));
-    return tone(imgLod(uv, 0.8), fh);
+    float a = mix(0.95, 1.30, windP) * z;
+    return (1.22 + 0.16 * sin(0.7 * z)) * vec2(cos(a), sin(a));
 }
 
 void main()
 {
     vec2 p = screenP();
-    float fh = famHue();
-    float h = max(audioHarmAdvance, 0.0);
-    float R = 0.35 + 0.2 * clamp(sizeP, 0.0, 1.0);
-    float wind = 0.6 + 0.8 * clamp(windP, 0.0, 1.0);
-    float glide = 0.25 * sceneTime + 1.0 * audioAdvance;
-    float hk = floor(h), hm = smoothstep(0.15, 0.85, h - hk);
-    vec3 ro = vec3(0.0, 0.0, glide);
-    vec3 rd = normalize(vec3(p, 1.1));
-    rd.xy = rot2(0.02 * sceneTime) * rd.xy;
-    // the chain: a sphere every 1.6 units along z, its centre on a winding path
-    vec3 col = world(rd, 6.0, fh) * 0.25;
-    float t = 0.2;
-    for (int i = 0; i < 70; ++i) {
-        vec3 x = ro + rd * t;
-        float k = floor(x.z / 1.6 + 0.5);
-        vec3 c = vec3(wind * vec2(sin(0.5 * k + 0.3), cos(0.37 * k)) * 0.9, k * 1.6);
-        float d = length(x - c) - R;
-        if (d < 0.002) {
-            vec3 n = normalize(x - c);
-            vec3 r = reflect(rd, n);
-            float sA = 5.0 + mod(hk + k, 4.0), sB = 5.0 + mod(hk + 1.0 + k, 4.0);
-            vec3 c3 = mix(world(r, sA, fh), world(r, sB, fh), hm);
-            float fres = 0.6 + 0.4 * pow(1.0 - abs(dot(n, rd)), 3.0);
-            float hl = pow(max(dot(r, normalize(vec3(0.3, 0.6, -0.7))), 0.0), 40.0);
-            col = c3 * fres + famLight(fh, 0.6, 0.8) * hl * (0.3 + 0.6 * clamp(audioSwell, 0.0, 1.0));
-            col *= exp(-0.06 * t);
-            break;
-        }
-        t += d * 0.9;
-        if (t > 40.0) break;
+    float size = mix(0.46, 0.62, sizeP), go = 0.13 * sceneTime + 0.8 * audioAdvance;
+    vec3 o = vec3(0.12 * sin(0.17 * sceneTime), 0.12 * cos(0.13 * sceneTime), go), d = normalize(vec3(p, 0.92));
+    vec3 mean = mirrorMean(), warm = mirrorShine(mirrorTap(vec2(0.5), 7.0), mean), col;
+    // behind the string: the photo behind six mirrors, deep in the shade
+    vec4 back = mirrorChamber(mirrorTriangle(vec4(rot2(0.011 * sceneTime) * p, 1.0, 0.0), 2, 0.62), mirrorAxis(2, 0.62), 0.36, 0.02 * sceneTime, 0.013 * sceneTime + vec2(1.0, 4.0));
+    col = mirrorShade(mirrorShine(mirrorPhoto(back, mean), mean), mean, 0.17);
+    float shade = 0.0, first = floor(go / Step) - 1.0, k = mirrorPiece(0.30, mix(0.35, 1.0, pieceP));
+    for (int i = 0; i < 20; ++i) {
+        float j = first + float(i), h = hash21(vec2(j, 3.7));
+        vec3 c = vec3(stringAt(j * Step), j * Step), m = o - c;
+        float b = dot(m, d), q = b * b - dot(m, m) + size * size, near = -b;
+        if (near <= 0.0) continue;
+        float miss = sqrt(max(dot(m, m) - b * b, 0.0)) - size, px = near / resolution.y, on = smoothstep(px, -px, miss);
+        if (on <= 0.0) { shade = max(shade, exp(-max(miss, 0.0) / 0.10) * exp(-0.10 * near)); continue; }
+        float t = -b - sqrt(max(q, 0.0)), fresh = smoothstep(0.15, 0.80, near);         // a ball by the eye has gone before it fills the frame
+        if (t < 0.02) continue;
+        vec3 n = normalize(o + t * d - c), e = n;
+        float turn = (0.10 + 0.05 * h) * sceneTime + 0.35 * audioPhase + 6.28 * h, group = 3.0 + mod(j, 3.0), refl;
+        e.xz = rot2(turn) * e.xz;
+        e.xy = rot2(0.6 + 0.37 * turn) * e.xy;
+        vec3 s = mirrorSolid(e, group, refl), c2 = mirrorCorner(group, 0), c3 = mirrorCorner(group, 1), cp = mirrorCorner(group, 2);
+        vec3 mid = normalize(c2 + c3 + cp), u = normalize(cross(mid, vec3(0.1, 0.2, 1.0))), v = cross(mid, u);
+        vec2 at = vec2(dot(s, u), dot(s, v)) / dot(s, mid);
+        vec3 far = cp / dot(cp, mid) - mid, far3 = c3 / dot(c3, mid) - mid;
+        float to = max(-dot(n, d), 0.0), band = audioSpectrumSlow[int(floor(24.0 * fract(h * 5.3)))];
+        vec4 r = vec4(at, t / (size * max(to, 0.25)), 0.0);
+        vec4 w = mirrorChamber(r, vec3(0.0, 0.0, sqrt(max(dot(far, far), dot(far3, far3)))), k, 6.28 * h, vec2(0.0163, 0.0131) * sceneTime + 40.0 * vec2(h, fract(7.0 * h)));
+        vec3 g = mirrorShine(mirrorPhoto(w, mean), mean) * (0.22 + 0.95 * pow(to, 0.8)) * (0.85 + 0.5 * band);
+        float gleam = pow(max(dot(reflect(d, n), normalize(vec3(-0.35, 0.55, -0.75))), 0.0), 40.0), rim = pow(1.0 - to, 4.0);
+        g += (0.25 + 0.6 * audioSwell) * gleam + 0.30 * rim * warm;
+        col = mix(col, g * exp(-0.075 * t) * (1.0 - 0.35 * shade), on * fresh);
+        if (on * fresh > 0.98) break;
     }
-    finish(famExpose(col, 1.20, 1.00, 0.03, fh));
+    finish(col * 1.1);
 }

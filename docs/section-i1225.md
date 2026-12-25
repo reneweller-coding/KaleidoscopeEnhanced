@@ -1,0 +1,129 @@
+
+## 25.12.2026 (120): the scene as an instrument -- the voices of the music play its knobs and constants
+
+The analyser knows the drums one by one, the tune, the chords, the timbre, the panorama and the form of a piece.  Counted
+over the shaders and the presets' formulas, 134 of 2529 scenes used more than three of these (beside pace, loudness and
+the colour of the key), and 533 used none.  At the same time the modulation ((74)) can move knobs and constants of 1907
+of the 2136 flat scenes in at least four places without a jump, and moved them by chance.  So the places go to the music.
+
+**Voices** (`Source/MusicPatch.h`, `Voices`).  What is heard, twenty-two values, each continuous and with a speed limit of
+its own, in the piece's own range, and each with a measure of how alive it is just now.  Clear speech counts as silence, and
+the user's reactivity setting scales them all:
+
+| voice | with a beat | in calm music | speed |
+|---|---|---|---|
+| kick, snare, hat | the drum | a change of the harmony, a note that begins, a change of the timbre | fast (calm: medium) |
+| melody | where the tune stands in its own range | the same | medium |
+| fifths x, y; thirds x, y | the chord as a place on two circles, so that a chord that returns returns to its place | the same | medium |
+| run-up | rises over the last bar and a half of a phrase, lets go at the change | -- | medium |
+| timbre, rough, panorama, width, swell | in the piece's own range | the same | slow |
+| phrase, build-up | the way through eight bars, the way toward a drop | -- | slow |
+| bass | where the bass stands in its own range, if it is sure | the same | medium |
+| layer 1 to 5 | how loud each layer of the sound is, learnt from its last forty seconds | the same, and first of all | slow |
+
+**The audition** (`EffectShader::stepAudition()`).  What a constant does to the picture cannot be read from the source, so
+it is measured: from the first second of an activation on the scene's own program draws itself tiny and out of sight (240 x
+136) with one place moved a little up and a little down, and the two pictures are read four frames later without a stall.
+`measure()` tells from them
+
+- how much of the picture changes, over its own contrast;
+- how far things move, in screen heights: the change along the picture's gradient, half of the change on edges is slower
+  than this;
+- whether that is one shift, turn or zoom of the whole picture.  The fit is a robust one (reweighted least squares over
+  four unknowns), from near and from afar, with what stands still in front of the picture left out as a layer of its own: a
+  photo that is zoomed behind rings that stand still is zoomed all the same, and an ordinary fit saw nothing of it.  What
+  counts is the share of the change it explains times how much of the picture goes along;
+- whether it is only light.
+
+A second pair, moved as far as the music may ever go, tells whether the picture holds there, against a third picture at rest
+of the same moment; a place that empties it goes half as far.  A bound that is drawn in that way glides, like the depth.  Later one place every two seconds is looked at again, every second time one that plays, for the photo and the
+scene's own course change what it does.  What grows counts at once, what shrinks only little by little, and what the
+measuring run has seen (below) counts from the start: a picture that was black for a moment does not open the way.
+
+**Which places** (`Source/PlaceProbe.h`, `Tools/place_table.py`, `Engine/places.tsv`).  The scan of (74) reads the shader and
+holds back whatever it cannot prove harmless: a noise's lattice, a tile's number, an angle.  That was a third of all
+numbers, in some scenes every one that shapes the picture (ChainKaleidoTunnel: the six it offered belong to styles the
+scene no longer has).  Now they are measured.  With `KALEIDO_PLACES=<file>` every number of a scene that no clock is
+multiplied with becomes a uniform, a number that stands in several places one uniform, and out of sight (480 x 272) one of
+them at a time is moved from one end of its way to the other in 12 to 128 steps, a step about as large as what the music
+does in a frame at the most; at three moments of the scene with other knobs and another part of the piece, at five if it
+has knobs that switch something.  A knob is moved over its whole range, for it is rolled anew each time.  `sweep()` says of
+each
+
+- **whether something jumps**: an area that changes in one step while the steps before and after change nothing within five
+  texels of it.  Something fast does that too, so such a step is drawn again in eight parts, and the parts are judged like the
+  steps: a bar that shoots across the picture changes other texels in each of them.  A jump is known to a sixteenth of a step.
+  A number's way ends before it; a knob, whose range may hold several, keeps off each of them;
+- **whether dots blink**: a spot of a few texels that stands out of everything round it and has nothing like it near by in
+  the picture of the step before.  A star whose brightness is a number compared with a hash comes and goes that way, too
+  small to be an area;
+- **whether it is another picture every time**: a sixteenth of a step may not leave more than a third of the change (a
+  number inside a hash).
+
+What jumps nowhere may still be wrong, so the shader is compiled for the measuring run with handles (`Scan::rewrite()`):
+
+- **seams**: `atan( y, x )` jumps by a whole turn left of the centre, and a pattern of twelve arms does not show it, one of
+  12.4 arms does.  The handle moves the jump to the right of the centre; a picture that says something else then has a seam;
+- **rounds**: a clock in `fract()`, `mod()`, `floor()` starts a new round at every whole number, and what it feeds has to end as
+  it began.  The handle lets the shader write that value instead of a colour, so the clock can be driven to the end of the
+  round (a secant search), and the picture three milliseconds before is compared with the one three milliseconds after;
+- **what the program starts anew**: the beat, the bar, the phrase, the day, the circle of the melody, a new part.  Each is driven
+  over its end, too.
+
+Both also tell of the scene as it is, without any number moved (`place_table.py --faults`).
+
+Then the numbers chosen for a scene are **proved** (`--prove`): all of them move together, as they do in the show, in four
+directions at each moment, and at either end the seams and the rounds are looked at again.  Two edges of one ramp, each
+harmless by itself, turn it inside out when they cross; a number that closes a cycle tears it.  If something happens, the
+smallest set of places that makes it happen is searched; what takes part goes less far or stays, and the proof is run again
+until nothing jumps.  The knobs stand in the proof as they stand in the show: rolled first, then moved in from the ends of
+their range by the room the music and the drift need.
+
+**3D scenes** have two stages with numbers.  Where the shape is computed in the vertex stage, a generator or a tessellation, the
+corners' numbers take part (`v0.35` in the table); of a scene with a loaded model only the surface does, for a model whose
+measures move is a toy.  A clock is followed from the corners into the fragments (`Scan::clockOuts()`), what turns or moves the
+eye is told by the names of the camera's variables, and the geometry of a generator is built anew for each moment of the bench.
+91 of the 390 shaders have several entries in the preset, with other models and other ranges of their knobs: each entry is
+measured and the worst counts.  Besides, a 3D scene is let run on in the proof, 6.4 seconds either way in steps, with the places at the ends of
+their ways: what tears only while it moves is found there.
+
+@@ numbers
+
+The table holds one line a scene, with the hash of its source (all stages): up to twelve numbers and the knobs, each with the
+way it may go, the best first -- those that show most, that bend and move things rather than light them, and that do something
+no better one does.  Music and drift both keep to it.  A flat scene that has changed since falls back to the scan, a 3D scene
+rests until it is measured again.  A number that is multiplied with the bare coordinate of a photo lookup, a ray's focal length
+and whatever ends in a variable named as the camera are marked (`Scan::movesView()`): the slow drift may have them, the music
+never.  Scenes that read their own last picture (`texPrevFrame`) and those drawn in two passes are not measured: a trial would
+disturb the one, and half of it is missing of the other.
+
+**The wiring** (`Patch`).  Living voices get the places that show them best, by luck where several would do: first one hit, one
+note or chord, one slow voice, so that a beat, a tune and something slow are seen side by side; then whatever suits best.  In
+calm music the layers of the sound go first: they tell 57 to 84 % of what a drone does in the next seconds, its loudness 1 to
+6 %.  A voice the scene shows by itself (its shader reads the uniform) comes last, and so does the harmony's second axis.  Two voices do not
+get places that do the same: every place has a mark, the change of all texels added up with random signs into 256 numbers
+(a count sketch), and two marks tell how much two places have in common.  How deep a route
+goes follows from the audition, so that a hit, a note, a swell are equally visible whatever the scene is made of, and
+never more than
+
+| | things move at most | the picture as a whole | its light |
+|---|---|---|---|
+| fast | 1.5 % of the height | 0.25 % | 10 % |
+| medium | 3.5 % | 0.6 % | 12 % |
+| slow | 13 % | 1.2 % (swell and build-up 3 %) | 25 % |
+
+A place that mostly shifts, turns or zooms the picture gets no voice: no camera follows the music.  Every part of the piece has
+a wiring of its own; a part that returns brings its own back.  Seven seconds into a part it is thought over once with the same
+dice, so that drums that came in with the part get a place; a route that is on has to be beaten by a third, so the others keep
+theirs.  A voice that has stood still for a while gives its place away, and one that pauses gets none.  Routes come and go over five seconds.  The drift of
+(74) goes on, at two fifths of its depth where the music plays, and in proportion to what the table allows.  Switched off
+in the menu, everything goes back within a second.
+
+@@ measured
+
+**Switches.**  The presets' `modAmount` scales the music as well as the drift.  `musicPlay=<0..2>` in
+`kaleidoscope_settings.ini` scales the music alone (0: the drift as before), `KALEIDO_MUSIC_PLAY=<factor>` for one run,
+`KALEIDO_MOD_DRIFT=<factor>` the drift alone.  `KALEIDO_MOD_LOG=1` prints what the audition found (`PLACE ...`) and what plays
+what (`MUSIC ...`), `KALEIDO_VOICE_LOG=<file>` the voices frame by frame.  The labs, the overlays and the transitions
+are not played; the editor and the frozen comparison runs neither.  A program that was compiled while the modulation was
+off has no numbers to move and is compiled again when it comes on.

@@ -1489,6 +1489,16 @@ dass alle Stimmungs-Presets die deklarierten Parameter vollständig haben.
 Ausnahme: `<expr name="audio…">`-Einträge (Audio-Mapping-Overrides, siehe V9)
 sind bewusst **pro Preset optional** und werden von `--validate` übersprungen.
 
+**Szenen mit einem unserer Raumschiffe** sagen im Eintrag, wo sie in einer Reise
+stehen: `voyage="way:LinerEveningTide"` (Abschnitte `depart`, `way`, `jump`, `far`;
+`*` statt des Namens: kein Schiff zu sehen; `jump@0.12:...`: der Augenblick, auf den
+ein Drop schneidet). In den Geschichten der Schiffe (`Source/VoyagePlanner.h`) gibt
+es dazu `trouble`, `adrift`, `repair`, `arrive` und `meet:A+B` für zwei Schiffe in
+einem Bild. Diese Rollen stehen nicht von Hand im XML, sondern in der Tabelle `ROLES`
+von `Tools/ship_stories.py`: Szene dort eintragen, das Werkzeug laufen lassen (es
+schreibt `story="..."` und die Einträge mit `probability="0"`, die nur eine
+Geschichte ruft), danach `make_genre_configs.py`.
+
 ### V8b — Farben aus dem Bild, nicht aus der Regenbogen-Formel
 
 Statt der generischen `0.5 + 0.5*cos(vec3(0, 2, 4) + phase)`-Palette den

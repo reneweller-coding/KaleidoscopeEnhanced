@@ -23,6 +23,7 @@
 
 #include "AnalysisSelfTest.h"
 #include "CueReceiver.h"
+#include "LabActs.h"
 #include "LongRunVariety.h"
 #include "VoyagePlanner.h"
 #include "MidiInput.h"
@@ -63,6 +64,7 @@
 #include <functional>
 #include <limits>
 #include <map>
+#include <set>
 #include <string>
 #include <thread>
 #include <vector>
@@ -1211,6 +1213,7 @@ void voyageChecks()
     check( own, "the ship stays the same; at most one scene (of five: two) shows none" );
     check( gap && rest, "six scenes between two journeys, and no ship again within the next four" );
     check( leapt, "a drop goes to the leap, and only from before it" );
+    check( !v.telling() && v.stories().empty(), "without the later stages no ship has a story" );
 
     // A jump by hand ends the journey.
     unsigned first = 0;
@@ -1225,6 +1228,395 @@ void voyageChecks()
     check( v.ahead( first ) && !v.underWay() && v.follow( first ) >= 0 && v.underWay() && v.follow( 7 ) < 0
                && !v.underWay() && v.text().empty(),
            "a jump by hand to another scene ends the journey" );
+}
+
+/** A fleet for the stories' self test (storyChecks()): twelve ships with the scenes of every chapter, scenes that show
+ * no ship, scenes that show two, a crowd of ordinary scenes -- and a show that runs over it as SceneScheduler does. */
+struct StoryBench
+{
+    static const int Ships = 12;  ///< How many ships there are.
+    static const int Plain = 200; ///< Ordinary scenes, one file each.
+    static const int Span = 40;   ///< A scene of a chapter was on at least this many scenes ago.
+    /** A voyage of the run. */
+    struct Voyage
+    {
+        std::string              ship;    ///< Whose it is.
+        std::string              chapter; ///< The chapter it tells; empty: it stands alone.
+        std::string              met;     ///< The ship it meets; empty: none.
+        std::vector<std::string> files;   ///< Its scenes.
+    };
+
+    VoyagePlanner              planner;      ///< The planner under test.
+    RecentScenes               memory;       ///< The scenes shown, as the scheduler remembers them.
+    std::vector<std::string>   files;        ///< File name per entry.
+    std::vector<Voyage>        voyages;      ///< The voyages begun, in order.
+    std::map<std::string, int> next;         ///< Per ship with a story: the chapter that comes next (0..7).
+    unsigned int               lcg = 815u;   ///< The random stream.
+    unsigned                   act = 0;      ///< The scene on screen.
+    bool                       gaps = false; ///< Some chapters have no scenes: a story may pass over them.
+    bool                       order = true; ///< Every voyage told the chapter its ship had come to, and only that one.
+    bool                       turn = true;  ///< A drop went to the turning point, and only from before it.
+    bool                       span = true;  ///< No scene of a voyage was on within the last Span scenes.
+    bool                       well = true;  ///< Only ships that were on their way, and not adrift, were met.
+    int                        told = 0;     ///< Chapters told.
+    int                        drops = 0;    ///< Drops that went to a turning point.
+    int                        most = 0;     ///< Most stories that ran side by side.
+
+    /**  Adds an entry.
+     *
+     * @param tag   Its attribute `voyage`; empty: an ordinary scene. (in)
+     * @param file  Its shader file. (in)
+     **/
+    void add( const std::string &tag, const std::string &file )
+    {
+        if ( !tag.empty() )
+            planner.add( static_cast<unsigned>( files.size() ), tag, file );
+        files.push_back( file );
+    }
+    /**  Builds the fleet.
+     *
+     * @param without  A scene is left out when this says so of its ship and its stage; null: none is. (in)
+     * @param ships    How many ships it has. (in)
+     **/
+    explicit StoryBench( const std::function<bool( int, const std::string & )> &without = nullptr, int ships = Ships )
+    {
+        static const std::pair<const char *, int> Hers[] = { { "depart", 1 }, { "way", 3 },     { "jump", 2 },
+                                                             { "far", 4 },    { "trouble", 2 }, { "adrift", 2 },
+                                                             { "repair", 2 }, { "arrive", 2 } };
+        static const std::pair<const char *, int> Nobodys[] = {
+            { "depart", 2 }, { "way", 3 }, { "adrift", 2 }, { "repair", 2 }, { "arrive", 2 } };
+        for ( int i = 0; i < Plain; ++i )
+            add( "", "plain" + std::to_string( i ) + ".frag" );
+        for ( int s = 0; s < ships; ++s )
+            for ( const auto &h : Hers )
+                for ( int k = 0; k < h.second && !( without && without( s, h.first ) ); ++k )
+                    add( std::string( h.first ) + ":Ship" + std::to_string( s ),
+                         h.first + std::to_string( k ) + ".frag" );
+        for ( const auto &h : Nobodys )
+            for ( int k = 0; k < h.second; ++k )
+                add( std::string( h.first ) + ":*", std::string( "any-" ) + h.first + std::to_string( k ) + ".frag" );
+        for ( int s = 1; s < ships; ++s )
+            add( "meet:Ship0+Ship" + std::to_string( s ), "lounge.frag" );
+        for ( int s = 1; s + 1 < ships; s += 2 )
+            add( "meet:Ship" + std::to_string( s ) + "+Ship" + std::to_string( s + 1 ), "storm.frag" );
+        memory.setCapacity( 160 );
+        planner.setRate( 12.f );
+    }
+    /**  A random number.
+     *
+     * @return
+     *   0..1.
+     **/
+    float uni()
+    {
+        lcg = lcg * 1664525u + 1013904223u;
+        return static_cast<float>( lcg >> 8 ) / 16777216.f;
+    }
+    /**  The place of a word among the chapters.
+     *
+     * @param word  The chapter's name, or "rests". (in)
+     *
+     * @return
+     *   0..7, or -1 for another word.
+     **/
+    static int chapterOf( const std::string &word )
+    {
+        static const char *Words[] = { "departure", "passage", "abroad", "trouble", "repair", "homeward", "arrival",
+                                       "rests" };
+        for ( int c = 0; c < 8; ++c )
+            if ( word == Words[c] )
+                return c;
+        return -1;
+    }
+    /**  The stage a scene of the fleet belongs to.
+     *
+     * @param file  Its shader file. (in)
+     *
+     * @return
+     *   "depart", "way" (also a scene that shows two ships), ...
+     **/
+    static std::string stageOf( const std::string &file )
+    {
+        if ( file == "lounge.frag" || file == "storm.frag" )
+            return "way";
+        const size_t from = file.compare( 0, 4, "any-" ) == 0 ? 4 : 0;
+        return file.substr( from, file.find_first_of( "0123456789" ) - from );
+    }
+    /**  Reads where the stories stand.
+     *
+     * @return
+     *   Ship -> the chapter that comes next.
+     **/
+    std::map<std::string, int> read() const
+    {
+        std::map<std::string, int> now;
+        for ( const std::string &s : planner.stories() )
+            now[s.substr( 0, s.find( ':' ) )] = chapterOf( s.substr( s.find( ':' ) + 1 ) );
+        return now;
+    }
+    /** Notes the voyage that has just begun, and checks that it tells what comes next. */
+    void noteVoyage()
+    {
+        Voyage            v;
+        const std::string text = planner.text();
+        v.ship = text.substr( 0, text.find( ':' ) );
+        v.chapter = planner.chapter();
+        v.met = planner.met();
+        for ( size_t from = text.find( ": " ) + 2; from < text.size(); )
+        {
+            const size_t to = std::min( text.find( " > ", from ), text.size() );
+            v.files.push_back( text.substr( from, to - from ) );
+            from = to + 3;
+        }
+        const int due = next.count( v.ship ) && next[v.ship] < 7 ? next[v.ship] : 0;
+        if ( !v.chapter.empty() )
+            order = order && ( gaps ? chapterOf( v.chapter ) >= due : chapterOf( v.chapter ) == due );
+        if ( !v.met.empty() )
+            well = well && next.count( v.met ) && next[v.met] >= 1 && next[v.met] <= 6 && next[v.met] != 4;
+        voyages.push_back( v );
+    }
+    /** Follows a change of the stories: one ship has come one chapter further, or a meeting has changed the turns. */
+    void noteChange()
+    {
+        const std::map<std::string, int> now = read();
+        int                              running = 0, moved = 0;
+        for ( const auto &s : now )
+        {
+            running += s.second < 7 ? 1 : 0;
+            const int was = next.count( s.first ) ? next[s.first] : 0;
+            if ( s.second == was )
+                continue;
+            ++moved;
+            order = order && ( gaps || ( s.second == was % 7 + 1 && s.first == voyages.back().ship ) );
+        }
+        order = order && ( gaps || moved <= 1 );
+        told += moved;
+        most = std::max( most, running );
+        next = now;
+    }
+    /**  One scene change: the scene to come has come on, and the one after it is chosen.
+     *
+     * @param drop  How often a drop lands on a scene of a voyage, 0..1. (in)
+     **/
+    void step( float drop = 0.1f )
+    {
+        const int  begun = planner.count(), ago = memory.since( files[act] );
+        const bool was = planner.underWay();
+        planner.noteShown();
+        memory.push( files[act] );
+        int after = planner.follow( act );
+        if ( planner.count() != begun )
+            noteVoyage();
+        if ( was || planner.underWay() )
+            span = span && ( ago < 0 || ago >= Span );
+        if ( planner.takeChange() )
+            noteChange();
+        if ( planner.underWay() && !voyages.back().chapter.empty() )
+        {
+            // The first scene of the chapter's stage is where a drop goes, until it is on.
+            static const char *Turns[] = { "way", "jump", "far", "trouble", "repair", "jump", "arrive" };
+            const Voyage      &v = voyages.back();
+            const std::string  stage = Turns[chapterOf( v.chapter )];
+            size_t             at = 0, on = 0;
+            while ( at < v.files.size() && stageOf( v.files[at] ) != stage )
+                ++at;
+            while ( on < v.files.size() && v.files[on] != files[act] )
+                ++on;
+            const int leap = planner.leap();
+            turn = turn && ( leap >= 0 ? on < at && files[leap] == v.files[at] : on >= at );
+            if ( leap >= 0 && uni() < drop )
+            {
+                after = leap;
+                ++drops;
+            }
+        }
+        if ( after < 0 )
+        {
+            after = static_cast<int>( uni() * static_cast<float>( Plain ) );
+            const int first = planner.begin( static_cast<unsigned>( after ),
+                                             [this]( unsigned e )
+            {
+                const int age = memory.since( files[e] );
+                return age < 0 ? static_cast<int>( VoyagePlanner::Fresh ) : ( age < Span ? 0 : age );
+            },
+                                             [this]()
+            { return uni(); } );
+            after = first >= 0 ? first : after;
+            if ( next.empty() )
+                next = read(); // without a memory the first stories are under way already
+        }
+        act = static_cast<unsigned>( after );
+    }
+};
+
+/**  The ships' stories (VoyagePlanner.h, StoryBench): 12000 scene changes with the show's no-repeat memory, a drop now
+ * and then.
+ *
+ * What must hold: a ship tells her chapters in order, and from the first again only after a long rest; other ships'
+ * voyages lie between two chapters; five stories run side by side at most; a chapter's scenes follow its recipe; a drop
+ * goes to its turning point; ships meet only while both are on their way, and the one met soon goes on; no scene comes
+ * back too soon.  And all of it goes on after a restart, with scenes and ships gone, and after a jump by hand.
+ **/
+void storyChecks()
+{
+    printf( "\nthe ships' stories (VoyagePlanner.h)\n" );
+    StoryBench b;
+    b.planner.restore( {} );
+    check( b.planner.telling() && b.planner.stories().empty(), "ships with the scenes of every chapter have stories" );
+    for ( int i = 0; i < 500 && b.voyages.empty(); ++i )
+        b.step();
+    std::set<int> apiece;
+    for ( const auto &s : b.next )
+        apiece.insert( s.second );
+    check( !b.voyages.empty() && b.voyages.front().chapter == "departure" && b.next.size() == apiece.size()
+               && static_cast<int>( apiece.size() ) == VoyagePlanner::MaxRunning,
+           "without a memory the stories are under way, each at another chapter; the first ship casts off" );
+    for ( int i = 0; i < 12000; ++i )
+        b.step();
+    const int n = static_cast<int>( b.voyages.size() );
+    check( n > 500 && b.told >= n - 1, "voyages come, and every one of them tells a chapter",
+           std::to_string( n ) + " voyages, " + std::to_string( b.told ) + " chapters" );
+    check( b.order, "a ship's voyages tell her chapters in order" );
+
+    static const std::map<std::string, std::vector<std::string>> Shape = {
+        { "departure", { "depart", "depart", "way", "way", "way" } },
+        { "passage", { "way", "way", "way", "jump", "far" } },
+        { "abroad", { "way", "far", "far", "far", "far" } },
+        { "trouble", { "way", "trouble", "trouble", "adrift", "adrift" } },
+        { "repair", { "repair", "repair", "repair", "repair", "way" } },
+        { "homeward", { "far", "way", "way", "jump", "way" } },
+        { "arrival", { "way", "way", "arrive", "arrive", "arrive" } } };
+    bool                       shape = true, apart = true, rest = true, seldom = true;
+    int                        homes = 0, met = 0, soon = 0, lengths[6] = {}, since = VoyagePlanner::MeetRest;
+    std::map<std::string, int> home; // per ship: how many stories had ended when hers did
+    for ( int i = 0; i < n; ++i )
+    {
+        const StoryBench::Voyage &v = b.voyages[i];
+        size_t                    at = 0;
+        int                       strangers = 0;
+        for ( size_t k = 0; k < v.files.size(); ++k )
+        {
+            const std::vector<std::string> &s = Shape.at( v.chapter );
+            while ( at < s.size() && s[at] != StoryBench::stageOf( v.files[k] ) )
+                ++at;
+            shape = shape && at++ < s.size()
+                    && std::find( v.files.begin(), v.files.begin() + static_cast<int>( k ), v.files[k] )
+                           == v.files.begin() + static_cast<int>( k );
+            strangers += v.files[k].compare( 0, 4, "any-" ) == 0 ? 1 : 0;
+        }
+        shape = shape && v.files.size() >= 3 && v.files.size() <= 5 && strangers <= ( v.files.size() == 5 ? 2 : 1 );
+        ++lengths[std::min<size_t>( v.files.size(), 5 )];
+        for ( int k = std::max( i - VoyagePlanner::Between, 0 ); k < i; ++k )
+            apart = apart && b.voyages[k].ship != v.ship;
+        if ( v.chapter == "departure" && home.count( v.ship ) )
+            rest = rest && homes - home[v.ship] >= 3; // twelve ships, five on their way: three others come home first
+        if ( v.chapter == "arrival" )
+            home[v.ship] = ++homes;
+        ++since;
+        if ( v.met.empty() || i + 3 >= n )
+            continue;
+        ++met;
+        seldom = seldom && since > VoyagePlanner::MeetRest;
+        since = 0;
+        for ( int k = i + 1; k <= i + 3; ++k )
+            if ( b.voyages[k].ship == v.met )
+            {
+                ++soon;
+                break;
+            }
+    }
+    check( shape && lengths[3] > 0 && lengths[4] > 0 && lengths[5] > 0,
+           "a chapter's scenes follow its recipe: three to five, no file twice, one without the ship (of five: two)" );
+    check( apart && b.most == VoyagePlanner::MaxRunning,
+           "other ships' voyages lie between two chapters; five stories run side by side" );
+    check( homes > 50 && rest, "stories end, and a ship that came home rests while others come home",
+           std::to_string( homes ) + " ended" );
+    check( b.well && seldom && met > n / 10 && soon > met * 3 / 4,
+           "now and then ships on their way meet, and the one met soon goes on",
+           std::to_string( met ) + " meetings, " + std::to_string( soon ) + " soon" );
+    check( b.turn && b.drops > 50, "a drop goes to the chapter's turning point, and only from before it",
+           std::to_string( b.drops ) );
+    check( b.span, "no scene of a chapter was on within the last forty scenes" );
+
+    // A restart: the list goes to a new planner, and every story goes on where it stood.
+    const std::vector<std::string> kept = b.planner.stories();
+    StoryBench                     again;
+    again.planner.restore( kept );
+    again.memory.assign( b.memory.names() );
+    again.next = again.read();
+    again.lcg = 4711u;
+    const std::string last = kept.back().substr( 0, kept.back().find( ':' ) );
+    const bool        same = kept.size() > 5 && again.planner.stories() == kept && !again.planner.takeChange();
+    for ( int i = 0; i < 2000; ++i )
+        again.step();
+    check( same && again.order && again.voyages.size() > 100 && again.voyages.front().ship != last,
+           "after a restart the stories go on where they stood" );
+
+    // Scenes and ships are gone, and the list holds what no preset knows.
+    StoryBench lost( []( int ship, const std::string &stage )
+    {
+        return ship == 3 || ( ship == 4 && ( stage == "trouble" || stage == "adrift" ) )
+               || ( ship == 5 && stage == "arrive" );
+    } );
+    lost.gaps = true;
+    lost.planner.restore( { "Ship3:repair", "Ship4:trouble", "Ship5:arrival", "Ship6:passage", "Ship6:abroad", "Ship7",
+                            ":trouble", "Ship8:nowhere", "Elsewhere:abroad", "" } );
+    const std::vector<std::string> known = lost.planner.stories();
+    lost.next = lost.read();
+    for ( int i = 0; i < 6000; ++i )
+        lost.step();
+    bool gone = true, on = false, anew = false;
+    for ( const StoryBench::Voyage &v : lost.voyages )
+    {
+        gone = gone && v.ship != "Ship3" && v.met != "Ship3" && !( v.ship == "Ship4" && v.chapter == "trouble" )
+               && !( v.ship == "Ship5" && v.chapter == "arrival" );
+        on = on || ( v.ship == "Ship4" && v.chapter == "repair" );
+        anew = anew || ( v.ship == "Ship5" && v.chapter == "departure" );
+    }
+    check( known == std::vector<std::string>( { "Ship4:trouble", "Ship5:arrival", "Ship6:passage" } ),
+           "the memory leaves out ships and chapters the preset does not know" );
+    check( gone && on && anew && lost.order, "a chapter without scenes is passed over, and the story goes on" );
+
+    // A jump by hand in the middle: before its turning point the chapter comes again, behind it the next one does.
+    bool broken = true;
+    for ( int k = 0; k < 40; ++k )
+    {
+        const bool before = k % 2 == 0;
+        do
+            again.step( 0.f );
+        while ( !again.planner.underWay() || ( again.planner.leap() >= 0 ) != before );
+        const std::string ship = again.voyages.back().ship;
+        const int         c = StoryBench::chapterOf( again.voyages.back().chapter );
+        again.act = static_cast<unsigned>( k );
+        again.step( 0.f );
+        const std::map<std::string, int> now = again.read();
+        const int                        stands = now.count( ship ) ? now.at( ship ) : 0;
+        broken = broken && !again.planner.underWay() && stands == ( before ? c : c + 1 );
+    }
+    check( broken && again.order, "a jump by hand ends the voyage; its chapter comes again unless its point was on" );
+
+    // Without stories, and with too few ships for them.
+    StoryBench off, few( nullptr, VoyagePlanner::Fleet - 1 );
+    off.planner.setStories( false );
+    off.planner.restore( kept );
+    few.planner.restore( kept );
+    bool alone = !off.planner.telling() && !few.planner.telling() && off.planner.stories().empty();
+    for ( int i = 0; i < 2000; ++i )
+    {
+        off.step();
+        few.step();
+    }
+    for ( const StoryBench *s : { &off, &few } )
+        for ( const StoryBench::Voyage &v : s->voyages )
+        {
+            alone = alone && v.chapter.empty() && v.met.empty();
+            for ( const std::string &f : v.files )
+            {
+                const std::string stage = StoryBench::stageOf( f );
+                alone = alone && ( stage == "depart" || stage == "way" || stage == "jump" || stage == "far" );
+            }
+        }
+    check( alone && off.voyages.size() > 50, "switched off, or with too few ships, every voyage stands alone" );
 }
 
 /**  The harmonic change, end to end: a held chord must stay quiet, a chord change must swell and advance the harmony.
@@ -4308,7 +4700,7 @@ void guardChecks()
                std::to_string( haze ) + ", " + std::to_string( dark ) + "; " + std::to_string( dim ) + ", "
                    + std::to_string( hues ) );
     }
-    // The next world of a lab, tried out of sight (EffectShader::stepTrial(), 24.12.2026): both photos should show it,
+    // The next world of a lab, tried out of sight (ChainLab::stepTrial(), 24.12.2026): both photos should show it,
     // after three rolls one of them is enough, and on a photo that shows nothing in any world the best of twelve is
     // taken.
     {
@@ -5273,6 +5665,7 @@ int runCueSelfTest()
     noteStateChecks();
     longRunChecks();
     voyageChecks();
+    storyChecks();
     harmonyChecks();
     inputChecks();
     drumChecks();

@@ -30,12 +30,13 @@ uniform float audioPhase;        ///< Rotation phase driven by the music (integr
 uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioMode;         ///< Mode of the music: 0 minor .. 1 major.
 uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioBass;         ///< Bass band level, 0..1.
-uniform float audioMid;          ///< Mid band level, 0..1.
-uniform float audioHigh;         ///< High band level, 0..1.
+uniform float audioBass;         ///< Bass band level (60-150 Hz), 0..1.
+uniform float audioMid;          ///< Mid band level (500-2000 Hz), 0..1.
+uniform float audioHigh;         ///< High band level (above 6 kHz), 0..1.
 uniform float audioHat;          ///< Hi-hat / cymbal onset envelope, 0..1.
 uniform float audioSnare;        ///< Snare envelope, 0..1.
-uniform float audioMelodyPitch;  ///< Pitch of the melody, 0..1 over the tracked range.
+uniform float audioMelodyPitch;  ///< Pitch of the melody, 0..1 (60 .. 1200 Hz, searched above 150); held while none
+                                 ///< sounds.
 uniform float audioMelodyConf;   ///< How sure the analysis is that a melody sounds, 0..1 (0 for drums, noise and
                                  ///< silence).
 uniform float audioStereoBal;    ///< Where the weight of the sound sits: -1 left .. 0 centre (and mono) .. +1 right, a
@@ -195,7 +196,7 @@ void finish( vec3 col )
 /**  The second photo at a mip level: the photo shown before the current one, gliding over to the next when the photos
  * change (the app's two slots, mixed by photoBMix).
  *
- * @param uv   (in)
+ * @param uv   The photo coordinate. (in)
  * @param lod  Mip level of the photo (0 = full detail). (in)
  *
  * @return

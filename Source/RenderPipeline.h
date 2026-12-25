@@ -1194,9 +1194,10 @@ public:
      * Must be called before the command line is parsed so explicit CLI flags can still override.
      *
      * @sideeffects
-     *   Changes EffectShader::M_ChainSS, EffectShader::M_ChainScale, EffectShader::M_ClassNovelty,
-     *   EffectShader::M_ClassSeen, EffectShader::M_ClassTaste, M_CalmMotion, M_ChainScaleIni, M_ImageDirUser,
+     *   Changes ChainPasses::M_ChainSS, ChainPasses::M_ChainScale, ChainMemory::M_ClassNovelty,
+     *   ChainMemory::M_ClassSeen, ChainMemory::M_ClassTaste, M_CalmMotion, M_ChainScaleIni, M_ImageDirUser,
      *   M_LatencyLead, M_MoodStrength, M_Reactivity, M_StereoDepth, M_StereoMode, M_Taste, M_TrailAmount.
+     *   Also M_ShipStories.
      **/
     static void loadSettings();
     /**  The look settings as the ini keys they live under, with their values now.
@@ -1373,12 +1374,12 @@ public:
 private:
     friend class ImageLoader; // the loader thread fills m_nextImage and reads the mood snapshot
 
-    bool m_triggerImageload;   ///< Set by the render thread to request the next background photo from the ImageLoader
-                               ///< thread; cleared by ImageLoader once m_nextImage is filled.
-    bool m_waitForImageToLoad; ///< True between requesting a new image and consuming it in paint() via
-                               ///< loadNewTexture().
-    QImage m_nextImage;        ///< The freshly loaded/prepared photo, written by ImageLoader::run(), consumed by
-                               ///< loadNewTexture().
+    std::atomic<bool> m_triggerImageload; ///< Set by the render thread to request the next background photo from the
+                                          ///< ImageLoader thread; cleared by it once m_nextImage is filled.
+    bool m_waitForImageToLoad;            ///< True between requesting a new image and consuming it in paint() via
+                                          ///< loadNewTexture().
+    QImage m_nextImage; ///< The freshly loaded/prepared photo, written by ImageLoader::run(), consumed by
+                        ///< loadNewTexture().
     // The photo's depth (26.11.2026, PhotoDepth.h), loaded with m_nextImage.
     PhotoDepth::Info m_nextImageDepth; ///< m_nextImage's depth (its map is in the image's alpha), written with it.
     PhotoParts::Map  m_nextImageParts; ///< m_nextImage's parts along its own outlines, written with it.
@@ -1462,7 +1463,7 @@ private:
      * nothing, leaves m_msaaReady false) if glTexImage2DMultisample wasn't
      * loaded or GL_MAX_SAMPLES is 0; every 3D draw call site checks
      * m_msaaReady and falls back to drawing straight into the regular
-     * (unaliased) FBO exactly as before this existed.
+     * (unaliased) FBO exactly as before this existed.  Switches GL_MULTISAMPLE on each time: a QPainter leaves it off.
      **/
     void ensureMsaaTargets( int w, int h );
     /**  Resolves the shared multisample scratch FBO (colour + depth) into a destination FBO of the same size via
@@ -2084,7 +2085,7 @@ private:
      *   The tick, reused for tickFx() later in the frame.
      *
      * @sideeffects
-     *   Changes EffectShader::M_CueDrops, EffectShader::M_CueLive, EffectShader::M_CueSections.
+     *   Changes ChainLab::M_CueDrops, ChainLab::M_CueLive, ChainLab::M_CueSections.
      **/
     SceneScheduler::Tick buildSchedulerTick( const AudioFeatures &audio, float timeSinceLastFrameSec );
     /**  A preset without scenes, combines or transitions gets one plain entry for each (start(), simulateBegin()):
@@ -2402,6 +2403,8 @@ private:
                                       ///< preset's (setEventLight()).
     static float M_MusicLight; ///< The user's share of the music's light on the finished picture (ini musicLight,
                                ///< 0..2, default 1): times the preset's (setMusicLight()).
+    static bool M_ShipStories;        ///< The ships of the space journeys have stories (ini shipStories, default on;
+                                      ///< shipStories()).
     static float M_LatencyLead;       ///< latency in seconds (default 0.05): > 0 phase lead, < 0 delay of all features.
     static bool  M_Blackout; ///< VJ blackout target (smoothed per instance) — actual fade is smoothed in PresentPass.
     static bool  M_RestDim;           ///< The rest mode's blackout target (setRestDim()).
@@ -2532,9 +2535,23 @@ private:
      * -- loses at most the scene on screen.
      *
      * @sideeffects
-     *   Clears EffectShader::M_ClassSeenDirty.
+     *   Clears ChainMemory::M_ClassSeenDirty.
      **/
     void saveHistory( const std::vector<std::string> &names ) const;
+    /**  Stores where the ships' stories stand in the settings file (group stories, key: the preset name), in the same
+     * form as the no-repeat memory.
+     *
+     * @param list  VoyagePlanner::stories(): "Ship:next chapter", the longest wait first. (in)
+     *
+     * Called by the scheduler whenever a chapter has been told.  Nothing is written in a scripted run.
+     **/
+    void saveStories( const std::vector<std::string> &list ) const;
+    /**  Whether the ships of the space journeys have stories that go on from journey to journey.
+     *
+     * @return
+     *   The settings key shipStories (default on); KALEIDO_SHIP_STORIES=0 or 1 decides for one run.
+     **/
+    static bool shipStories();
     /**  Clamps @p v to the inclusive range [@p lo, @p hi].
      *
      * @param v   Value to clamp. (in)

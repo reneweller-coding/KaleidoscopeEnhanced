@@ -124,6 +124,15 @@
     <ClCompile Include="..\Source\Audition.cpp" />
     <ClCompile Include="..\Source\PlaceProbe.cpp" />
     <ClCompile Include="..\Source\FrameParts.cpp" />
+    <ClCompile Include="..\Source\OutOfSight.cpp" />
+    <ClCompile Include="..\Source\ChainMemory.cpp" />
+    <ClCompile Include="..\Source\ChainVariants.cpp" />
+    <ClCompile Include="..\Source\ChainActs.cpp" />
+    <ClCompile Include="..\Source\ActLab.cpp" />
+    <ClCompile Include="..\Source\ChainLab.cpp" />
+    <ClCompile Include="..\Source\ChainTrial.cpp" />
+    <ClCompile Include="..\Source\ChainPasses.cpp" />
+    <ClCompile Include="..\Source\ChainSource.cpp" />
     <ClCompile Include="..\Source\Scene3DShader.cpp" />
     <!-- Scene3DShader's geom="mesh" branch calls loadMeshAsset(), so the
          editor has to compile the loader too. Leaving it out fails at LINK
@@ -160,6 +169,16 @@
     <ClInclude Include="Scene3DPreview.h" />
     <ClInclude Include="..\Source\EffectShader.h" />
     <ClInclude Include="..\Source\FrameParts.h" />
+    <ClInclude Include="..\Source\OutOfSight.h" />
+    <ClInclude Include="..\Source\LabScene.h" />
+    <ClInclude Include="..\Source\IdleTextures.h" />
+    <ClInclude Include="..\Source\ChainSource.h" />
+    <ClInclude Include="..\Source\ChainMemory.h" />
+    <ClInclude Include="..\Source\ChainVariants.h" />
+    <ClInclude Include="..\Source\ChainPasses.h" />
+    <ClInclude Include="..\Source\ChainLab.h" />
+    <ClInclude Include="..\Source\ActLab.h" />
+    <ClInclude Include="..\Source\ChainWalk.h" />
     <ClInclude Include="..\Source\Scene3DShader.h" />
     <ClInclude Include="..\Source\MeshImport.h" />
     <ClInclude Include="..\Source\Uniform.h" />

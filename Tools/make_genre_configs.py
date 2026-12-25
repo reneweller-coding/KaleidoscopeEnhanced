@@ -36,6 +36,8 @@ Komplett.xml itself stays hidden: it is the master, not a show.
 import re, os, sys
 
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.path.insert(0, "Tools")
+import ship_stories
 
 SRC = "Presets/Komplett.xml"
 # Relative to the executable's working directory (bin/), exactly like the
@@ -149,7 +151,7 @@ CHAIN_LABS = ("ChainLab2D", "ChainLab3D", "ChainLabTunnel", "ChainSlice3D")
 # the labs are behind, never two in a row -- values chosen by the user) and
 # replaces its lab entries by genre variants (LAB_FLAVOURS): the lab files with
 # the genre's knob ranges.  The walk keeps to an entry's ranges
-# (EffectShader::resetChainWalk), and the classes are sorted calm .. wild, so a
+# (ChainLab::resetWalk()), and the classes are sorted calm .. wild, so a
 # range is a character: Ambient walks the calm three fifths, Club the wild
 # half, Cinematic stays with the photo and the relief look.  Every variant walks
 # (morphP 0.5..1) and stays LAB_STAY seconds; their probabilities only weigh
@@ -162,7 +164,7 @@ BUILD_UP_NEW = {"Club", "Electronic", "Psytrance", "Psychedelic"}
 LAB_SHARE = {"Psychedelic": 0.50, "SpaceAmbient": 0.40, "Club": 0.40, "Allround": 0.35, "Ambient": 0.35,
              "Noir": 0.25, "Electronic": 0.30, "Psytrance": 0.45, "Downtempo": 0.30, "Cinematic": 0.15}
 # 23.12.2026, the user: nine minutes of one lab are too long, three of an electronic one as well.  A visit now lasts a
-# few minutes, with acts of 30 to 55 seconds in it (EffectShader::stepActs), so it still shows two to five kinds of
+# few minutes, with acts of 30 to 55 seconds in it (ChainLab::stepActs()), so it still shows two to five kinds of
 # picture; the labs' share of the evening stays the same, they come more often instead.
 LAB_STAY = {"Ambient": (120, 270), "SpaceAmbient": (120, 270), "Club": (60, 150), "Psychedelic": (90, 210),
             "Noir": (90, 210), "Allround": (90, 210), "Electronic": (60, 150), "Psytrance": (60, 150),
@@ -254,7 +256,11 @@ for m in BLOCK.finditer(src):
 scenes = [b for b in blocks if b[0] == "TextureShader"]
 fx     = [b for b in blocks if b[0] == "CombineShader"]
 trans  = [b for b in blocks if b[0] == "TransitionShader"]
-print("master: %d scenes, %d fx, %d transitions" % (len(scenes), len(fx), len(trans)))
+# The entries the ships' stories alone call (Tools/ship_stories.py): no scene of the ordinary show, and none of a
+# preset that tells no stories.
+told   = [b for b in scenes if 'story="' in b[4] and 'probability="0"' in b[4]]
+scenes = [b for b in scenes if b not in told]
+print("master: %d scenes and %d for stories alone, %d fx, %d transitions" % (len(scenes), len(told), len(fx), len(trans)))
 
 def lab_flavour(genre, lab, prob, ranges, mood_tag, grade):
     """One genre variant of a chain lab (LAB_FLAVOURS): the master entry with the variant's knob ranges, always
@@ -446,6 +452,46 @@ def voyage_ships(genre, chosen):
     turn = sum(map(ord, genre)) % max(len(good), 1) if len(good) > n else 0
     return set((good[turn:] + good[:turn])[:n])
 
+# ---- The ships' stories (25.12.2026) ------------------------------------------
+# In these presets a journey is a chapter: a ship's next one goes on where her last one ended (Source/VoyagePlanner.h).
+# They hold the scenes for it -- a dock left and a dock reached, trouble, a drifting hull, a yard.  Their ordinary show
+# is chosen as ever; the entries a story needs beyond it come on top with probability 0, which nothing rolls: those a
+# story alone calls (Tools/ship_stories.py) and those that MAX_VARIANTS left out.  So every scene keeps its share and
+# its time.  The other presets -- few ship scenes, single journeys -- have no such entry, and the attribute `story` is
+# left out of theirs.  A ship qualifies when the preset can tell at least five of the seven chapters of her; those with
+# the most come first, then those that travel in it anyway (their scenes are all there).  Noir takes more than travel
+# there: no liner has a story in it, and of its eight only two pairs could ever meet.
+STORIES = ("SpaceAmbient", "Cinematic", "Ambient", "Noir", "Allround")
+STORY_SHIPS_BY = {**VOYAGE_SHIPS_BY, "Noir": 12}
+
+def story_of(b):
+    """What a scene entry is in a story: its attribute `story`, else its place in a journey."""
+    return ship_stories.attribute(b[3], "story") or ship_stories.attribute(b[3], "voyage")
+
+def tells(b, ships):
+    """Whether an entry shows one of the ships in a story (a meeting: two of them)."""
+    return any(set(ship.split("+")) <= ships for _, ship in ship_stories.parts(story_of(b)))
+
+def story_ships(genre, chosen, travelling):
+    """The ships that have a story in one genre, given its scenes and the ships that travel in it (voyage_ships())."""
+    fleet = ship_stories.fleet_of((b[1], story_of(b)) for b in scenes + told if b[1] in chosen)
+    good = sorted(fleet, key=lambda ship: (-len(fleet[ship]), ship not in travelling, ship))
+    return set(good[:STORY_SHIPS_BY.get(genre, VOYAGE_SHIPS)])
+
+def uncast(b):
+    """An entry that nothing rolls: the same scene with probability 0, for the stories alone."""
+    zero = lambda text: re.sub(r'probability="[^"]*"', 'probability="0"', text, count=1)
+    return b[:3] + (zero(b[3]), zero(b[4]))
+
+def as_told(b, genre):
+    """An entry's text for one genre: with stories the attribute `story` takes the place of `voyage`; without it goes."""
+    blk = b[3]
+    if not ship_stories.attribute(blk, "story"):
+        return blk
+    if genre not in STORIES:
+        return re.sub(r' story="[^"]*"', "", blk, count=1)
+    return re.sub(r' story="', ' voyage="', re.sub(r' voyage="[^"]*"', "", blk, count=1), count=1)
+
 # ---- Screen time by show value (16.10.2026) ---------------------------------
 # With the no-repeat memory the probability roll and the taste hardly change how
 # often a scene comes (simulated: p >= 0.7 against p <= 0.25 3.2:1 without the
@@ -576,6 +622,7 @@ def select_by_fit(genre, rule, drop=frozenset()):
                and b[1] not in drop}
     sel = []
     fleet = voyage_ships(genre, chosen)
+    tellers = story_ships(genre, chosen, fleet) if genre in STORIES else set()
     for s in shaders:
         if s not in chosen:
             continue
@@ -587,6 +634,9 @@ def select_by_fit(genre, rule, drop=frozenset()):
             keep = sail + ([rest[round(i * (n - 1) / max(k - 1, 1))] for i in range(min(k, n))] if n else [])
             entries = [b for b in entries if b in keep]
         sel.extend(entries)
+        if tellers:
+            sel.extend(uncast(b) for b in scenes if b[1] == s and b not in entries and tells(b, tellers))
+            sel.extend(b for b in told if b[1] == s and tells(b, tellers))
     return sel
 
 def select_without_duplicates(genre, rule):
@@ -615,7 +665,8 @@ def select_without_duplicates(genre, rule):
 def solo_times(genre, sel):
     """Solo time (min, max) in seconds per scene name for one genre preset (SOLO_GENRES; see above)."""
     col = FIT_COLUMN.get(genre)
-    own = [b for b in sel if b[0] == "TextureShader" and b[1] not in CHAIN_LABS and "minTimeSolo=" not in b[4]]
+    own = [b for b in sel if b[0] == "TextureShader" and b[1] not in CHAIN_LABS and "minTimeSolo=" not in b[4]
+           and 'probability="0"' not in b[4]]
     if not own:
         return {}
     def value(s):
@@ -645,6 +696,9 @@ for entry in GENRES:
     labs = [lab_flavour(name, *v) for v in LAB_FLAVOURS.get(name, [])]
     if labs:
         sel_s = [b for b in sel_s if b[1] not in CHAIN_LABS] + labs
+    if name in STORIES and not (name in FIT_COLUMN and fit):    # select_by_fit() has added them already
+        here = {b[1] for b in sel_s}
+        sel_s += [b for b in told if b[1] in here]
     sel_f = [b for b in fx    if fxRule(b[2], b[4]) or b[1] in ALWAYS]
     sel_t = [b for b in trans if (fxRule(b[2], b[4]) or b[1] in ALWAYS or b[2] & EVERYWHERE or geometric_ok(name, b))
              and soft_enough(name, b)
@@ -682,7 +736,7 @@ for entry in GENRES:
     graded = 0
     solo = solo_times(name, sel_s) if name in SOLO_GENRES else {}
     for b in sel_s + sel_f + sel_t:
-        blk = b[3].rstrip("\n")
+        blk = as_told(b, name).rstrip("\n")
         if (name in GRADE and b[0] == "TextureShader" and b[1] in fit and 'grade="' not in b[4]
                 and fit[b[1]][FIT_COLUMN[name]] <= GRADE[name][0]):
             blk = blk.replace("<TextureShader ", '<TextureShader grade="%s" ' % GRADE[name][1], 1)
