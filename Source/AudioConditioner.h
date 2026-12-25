@@ -110,32 +110,32 @@ public:
      **/
     struct Context
     {
-        double globalTime = 0.0;  ///< Wall-clock seconds since start (day/night cycle, camera drift/gate-weave,
-                                  ///< KALEIDO_REGIE_TEST timing); a double: a show runs for days.
-        float meshUp = 0.f;       ///< Slewed "a loaded-model scene is up" (see RenderPipeline::m_meshUp): damps the
-                                  ///< beat-driven camera punch/shake/sway, whose full-frame pump reads as the MODEL
-                                  ///< twitching.
+        double globalTime = 0.0; ///< Wall-clock seconds since start (day/night cycle, camera drift/gate-weave,
+                                 ///< KALEIDO_REGIE_TEST timing); a double: a show runs for days.
+        float meshUp = 0.f;      ///< Slewed "a loaded-model scene is up" (see RenderPipeline::m_meshUp): damps the
+                                 ///< beat-driven camera punch/shake/sway, whose full-frame pump reads as the MODEL
+                                 ///< twitching.
         bool calm = true; ///< Settings key calmMotion (default on): NO beat-driven motion of the whole frame -- virtual
                           ///< camera still, no drop rewind / break scrub, no bass shockwave (gaming sickness;
                           ///< see rule V7d).
-        bool calmPreset = false;  ///< The drawing preset is a calm one (its scenes fade at least timeSceneFadeMin:
-                                  ///< Ambient, SpaceAmbient, Downtempo, Cinematic): the spectrum rises like the drum
-                                  ///< envelopes, over ~0.14 s instead of ~0.045 s.
-        float drumLight = 1.f;    ///< The drums' light as the shaders get it: the preset's attribute drumLight times
-                                  ///< the user's ini key of the same name.  Scales kickVis .. downbeatVis (the result
+        bool calmPreset = false; ///< The drawing preset is a calm one (its scenes fade at least timeSceneFadeMin:
+                                 ///< Ambient, SpaceAmbient, Downtempo, Cinematic): the spectrum rises like the drum
+                                 ///< envelopes, over ~0.14 s instead of ~0.045 s.
+        float drumLight = 1.f;   ///< The drums' light as the shaders get it: the preset's attribute drumLight times
+                                 ///< the user's ini key of the same name.  Scales kickVis .. downbeatVis (the result
                                ///< stays within 0..1); the raw envelopes -- triggers, the scheduler -- are not touched.
-        float dropFlash = 1.f;    ///< The same for the drop (dropVis; preset attribute dropFlash).
+        float dropFlash = 1.f;             ///< The same for the drop (dropVis; preset attribute dropFlash).
         float trailDepth3D = 0.f; ///< Previous frame's "a 3D scene is up" blend (RenderPipeline::m_trailDepth3D) --
                                   ///< widens the virtual camera's safety zoom.
-        float reactivity = 1.f;   ///< Global audio-motion master gain (RenderPipeline::M_Reactivity).
-        float latencyLead = 0.f;  ///< Display-phase lead in seconds, for loopback/analysis/render latency compensation
-                                  ///< (RenderPipeline::M_LatencyLead).
-        float ssmHead = 0.f;      ///< GpuSims::ssmHeadNorm() -- self-similarity-matrix ring write head.
-        float ssmFill = 0.f;      ///< GpuSims::ssmFillNorm() -- self-similarity-matrix ring fill.
-        float spectroHead = 0.f;  ///< GpuSims::spectroHeadNorm() -- spectrogram ring write head.
-        float spectroFill = 0.f;  ///< GpuSims::spectroFillNorm() -- spectrogram ring fill.
-        bool  cueBar = false;     ///< A score cue's bar line landed this frame (CueReceiver.h): the bar position and
-                                  ///< the phrase grid snap to it.
+        float reactivity = 1.f;            ///< Global audio-motion master gain (RenderPipeline::M_Reactivity).
+        float latencyLead = 0.f; ///< Display-phase lead in seconds, for loopback/analysis/render latency compensation
+                                 ///< (RenderPipeline::M_LatencyLead).
+        float ssmHead = 0.f;               ///< GpuSims::ssmHeadNorm() -- self-similarity-matrix ring write head.
+        float ssmFill = 0.f;               ///< GpuSims::ssmFillNorm() -- self-similarity-matrix ring fill.
+        float spectroHead = 0.f;           ///< GpuSims::spectroHeadNorm() -- spectrogram ring write head.
+        float spectroFill = 0.f;           ///< GpuSims::spectroFillNorm() -- spectrogram ring fill.
+        bool  cueBar = false; ///< A score cue's bar line landed this frame (CueReceiver.h): the bar position and
+                              ///< the phrase grid snap to it.
         const ScoreNotes *notes = nullptr; ///< The notes and layers the instruments say, moved on already, or none.
     };
 
