@@ -236,7 +236,7 @@ HOST_INPUT( SECTIONID, "audioSectionId", "float", "AudioFeatures::sectionId", ST
             "Slot of the current song section in the analyzer's fingerprint store (-1: none yet)." )
 HOST_INPUT( SECTIONPREV, "audioSectionPrev", "float", "the section before", STEP, "-1..7",
             "Slot of the previous song section." )
-HOST_INPUT( SECTIONAGE, "audioSectionAge", "float", "the frame clock", CLOCK, "seconds",
+HOST_INPUT( SECTIONAGE, "audioSectionAge", "float", "the frame clock", CYCLE, "seconds",
             "Seconds since the current song section began (starts over at every change)." )
 HOST_INPUT( SECTIONKNOWN, "audioSectionKnown", "float", "AudioFeatures::sectionKnown, eased over 4 s", SLOW, "0..1",
             "1 if the current section was recognised (it came back), 0 if it is new." )
@@ -288,6 +288,9 @@ HOST_INPUT( TEXPARTSA, "texPartsA", "sampler2D", "FrameParts::UnitA", FIXED, "te
             "The old scene cut into parts (Source/FrameParts.h)." )
 HOST_INPUT( TEXPARTSB, "texPartsB", "sampler2D", "FrameParts::UnitA + 1", FIXED, "texture",
             "The new scene cut into parts (Source/FrameParts.h)." )
+
+AUDIO_ARRAY( CHROMASLOW, "audioChromaSlow", 12, f.chromaSlow, SLOW, "0..1",
+             "Pitch-class energies (C .. B) over about a second, 0..1: geometry may follow them (rule V7d)." )
 
 // ---- for formulas alone (these rows stand last) ----
 FORMULA_INPUT( TIME, "time", timeVal, CLOCK, "seconds",

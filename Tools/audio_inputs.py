@@ -48,7 +48,8 @@ FIELDS = {
 SPEEDS = collections.OrderedDict([
     ("CLOCK", ("Uhren", "laufen ohne Ende weiter und springen nie: fuer Winkel, Wege und jede Phase einer periodischen "
                         "Funktion; nie linear in eine Position (V7b)")),
-    ("CYCLE", ("Umlaeufe", "laufen bis ans Ende und fangen von vorn an: nur in periodische Funktionen (V7e)")),
+    ("CYCLE", ("Umlaeufe", "laufen und fangen wieder von vorn an: nur in periodische Funktionen (V7e), "
+                           "`audioSectionAge` nur als Blende vom Abschnitt davor")),
     ("SLOW", ("Langsam", "eine halbe bis einige Sekunden: was Formen folgen darf, der Bildrahmen nur `audioSwell` und "
                          "`audioBuildUp` (V7d)")),
     ("MEDIUM", ("Mittel", "eine fuenftel bis halbe Sekunde: Farbe, Licht, ein Ding im Bild, nie der Bildrahmen (V7d)")),
@@ -224,7 +225,8 @@ def check():
     # the shaders, and the compute stages, which get their uniforms from another place
     known = uniforms()
     gen = read("Source", "Scene3DShader.cpp")
-    handed = set(re.findall(r"glGetUniformLocation\( p, \"(\w+)\" \)", gen))
+    gen = gen[gen.index("void Scene3DShader::runGenerator("):]
+    handed = {by_id[i].uniform for i in re.findall(r"\blocs\[AL_(\w+)\]", gen[:gen.index("\n}\n")])}
     for path, _, name, _ in declared():
         if name.startswith("audio") and name not in known:
             bad.append(("shaders", "%s: nobody sets %s" % (path, name)))

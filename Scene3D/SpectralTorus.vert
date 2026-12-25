@@ -39,8 +39,11 @@ uniform float sceneSeed;    ///< A random number fixed per activation.
 uniform float audioSpectrum[32];     ///< Spectrum bands, 0..1.
 uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (rule
                                      ///< V7d).
-uniform vec3  audioStereoL;          ///< Energy of the left channel, 0..1.
-uniform vec3  audioStereoR;          ///< Energy of the right channel, 0..1.
+uniform float audioStereoBal; ///< Where the weight of the sound sits: -1 left .. 0 centre (and mono) .. +1 right, a
+                              ///< second-long average.
+uniform float audioBassSlow;         ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float audioMidSlow;          ///< The middle band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float audioHighSlow;         ///< The high band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioChromaHue;        ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
 uniform float audioKick;             ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioSwell;            ///< Slow loudness envelope, 0..1 (seconds).
@@ -80,8 +83,9 @@ float modeSum( float u, float v )
     s += audioSpectrumSlow[16] * 0.14 * cos( TU * ( 2.0 * u + 1.0 * v ) );
     s += audioSpectrumSlow[24] * 0.12 * cos( TU * ( 1.0 * v ) + ph );
 
-    // Stereo side modes (sin partners around the major circle).
-    vec3 side = audioStereoL - audioStereoR;
+    // Stereo side modes (sin partners around the major circle): L−R of a register = its strength times how far the
+    // sound leans to the left; both slow, because the body follows (V7d; until 25.12.2026 the two fast stereo bands).
+    vec3 side = -2.0 * audioStereoBal * vec3( audioBassSlow, audioMidSlow, audioHighSlow );
     s += side.x * 0.20 * sin( TU * 1.0 * u );
     s += side.y * 0.14 * sin( TU * ( 2.0 * u + 1.0 * v ) );
 

@@ -267,20 +267,16 @@ uvec3 g = gl_GlobalInvocationID;
 uint idx = g.x + 64u * (g.y + 64u * g.z);
 ```
 
-### V5c — Der Generator (.comp) hat seine EIGENE Uniform-Liste im Host
+### V5c — Der Generator (.comp) ist ein eigenes Programm
 
-Die Compute-Stufe bekommt ihre Uniforms nicht aus `applyAudioFeatures()`,
-sondern aus `Scene3DShader::runGenerator()` (`GenLocCache`). Eine Uniform,
-die dort nicht aufgezaehlt ist, kompiliert anstandslos und liest fuer immer 0
--- ohne Warnung. So stand `sceneAdvance`/`sceneTime`/`sceneProgress` in den
-Generatoren bis 03.09. still, und der Staren-Schwarm bewegte sein
-Stroemungsfeld nie. Vor dem Gebrauch einer Host-Uniform in einer `.comp`:
-`grep -n "m_genLocs\." Source/Scene3DShader.cpp` -- und fehlt sie, dort
-nachtragen (Location holen UND setzen), nicht im Shader improvisieren.
-Aktuell vorhanden: time, sceneSeed, sceneAdvance, sceneTime, sceneProgress,
-audioAdvance/Level/Beat/Kick/SubBass/High/Bass/Mid/Phase/Swell,
-audioChroma[12], audioSpectrum[], texSpectro/spectroHead/spectroFill,
-maxVertices, frameIndex, genPass sowie alle XML-Parameter und Exprs.
+`applyAudioFeatures()` erreicht die Compute-Stufe nicht; `Scene3DShader::runGenerator()` setzt ihre Uniforms. Seit
+25.12.2026 liest es dieselbe Tabelle (V6f): jede Zahl und jede Reihe von Zahlen kommt an, dazu `time`, `sceneSeed`,
+`sceneAdvance`, `sceneTime`, `sceneProgress`, `texSpectro`, `maxVertices`, `frameIndex`, `genPass` und alle
+XML-Parameter und Exprs. Bis dahin war es eine Liste von Hand, und was darin fehlte, las fuer immer 0, ohne Warnung:
+der Staren-Schwarm bewegte sein Stroemungsfeld nie, FadeOutDissolution loeste sich nie auf. Andere Texturen und Vektoren
+der Tabelle (`texSim`, `audioStereoL` ...) kommen weiterhin nicht an; `audio_inputs.py --check` meldet eine `.comp`, die
+eine davon deklariert -- dann dort setzen, nicht im Shader improvisieren.
+
 `usesProgress()` (Drop-Regie) prueft nur das Vertex/Fragment-Programm: eine
 gestufte Indirect-Szene deklariert `sceneProgress` deshalb AUCH im .vert.
 
@@ -435,10 +431,9 @@ uebersetzt anstandslos und bleibt 0. Die Klasse sagt, was man mit dem Wert tun d
 | `audioChromaHue` | `chromaHue` | an angle | Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a 0..1 level. |
 | `audioHarmAdvance` | `harmAdvance` | grows | The harmony's advance: ~1 more with every chord change (integrated, never jumps back). |
 | `sceneAdvance` | -- | grows | The music's advance since this scene was activated (integrated, never jumps). |
-| `audioSectionAge` | -- | seconds | Seconds since the current song section began (starts over at every change). |
 | -- | `time` | seconds | Seconds since this activation, plus a rolled start (the shaders' time). |
 
-**Umlaeufe** -- laufen bis ans Ende und fangen von vorn an: nur in periodische Funktionen (V7e):
+**Umlaeufe** -- laufen und fangen wieder von vorn an: nur in periodische Funktionen (V7e), `audioSectionAge` nur als Blende vom Abschnitt davor:
 
 | Uniform | in Formeln | Werte | Bedeutung |
 |---|---|---|---|
@@ -450,6 +445,7 @@ uebersetzt anstandslos und bleibt 0. Die Klasse sagt, was man mit dem Wert tun d
 | `audioPhrasePos` | `phrasePos` | 0..1 | Position within the current 8-bar phrase. |
 | `audioPhraseLeft` | `phraseLeft` | seconds | Seconds left to the next 8-bar phrase boundary (0: the tempo is unknown). |
 | `audioMelodyPhase` | -- | 0..1 | Progress toward the next audioMelody sample (lets a scrolling trace move smoothly). |
+| `audioSectionAge` | -- | seconds | Seconds since the current song section began (starts over at every change). |
 
 **Langsam** -- eine halbe bis einige Sekunden: was Formen folgen darf, der Bildrahmen nur `audioSwell` und `audioBuildUp` (V7d):
 
@@ -474,6 +470,7 @@ uebersetzt anstandslos und bleibt 0. Die Klasse sagt, was man mit dem Wert tun d
 | `audioHighSlow` | `highSlow` | 0..1 | The high band over about a second: geometry may follow it (rule V7d). |
 | `audioSpectrumSlow[32]` | -- | 0..1 | The spectrum bands over half a second: geometry may follow them (rule V7d). |
 | `audioDropSlow` | `dropSlow` | 0..1 | The drop's envelope with an eased rise (half a second): geometry may follow it (rule V7d). |
+| `audioChromaSlow[12]` | -- | 0..1 | Pitch-class energies (C .. B) over about a second: geometry may follow them (rule V7d). |
 | `audioSectionKnown` | -- | 0..1 | 1 if the current section was recognised (it came back), 0 if it is new. |
 | -- | `progress` | 0..1 | Progress through this scene's solo time (the shaders' sceneProgress). |
 

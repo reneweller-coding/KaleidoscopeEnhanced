@@ -30,7 +30,7 @@ enum SpeedE
 {
     FIXED,  ///< No signal: a texture, a state of the engine, a number rolled once.
     CLOCK,  ///< Runs on without an end and never jumps: an angle, a way, the phase of something periodic.
-    CYCLE,  ///< Runs to its end and starts over there: only inside something periodic.
+    CYCLE,  ///< Runs and starts over: only inside something periodic, or as a blend that has ended by then.
     SLOW,   ///< Moves over half a second to some seconds: what a shape or the whole frame may follow.
     MEDIUM, ///< Follows within a fifth to half a second: colour, light, a thing in the picture.
     FAST,   ///< Follows a hit within a tenth of a second: light only.

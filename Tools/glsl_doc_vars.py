@@ -245,8 +245,6 @@ def block_doc( name, kind, path ):
 VAR_DOCS = {
     # ---- beside the inputs about the music, which stand in Source/AudioInputs.def
     "voiceP": "Strength of the voices' roles, 0..1 (0: the scene as it was; set by an expr element in the preset).",
-    "audioRotPhase": "Accumulated rotation angle (radians), driven by the music.",
-    "audioBeatDecay": "Beat pulse with a slow decay, 0..1.",
     "depthLook": "The depth look: 0 off (the old look), 1 parallax before the fold, 2 depth cut, 3 depth wave, 4 subject anchor, 5 subject stays whole, 6 frequency by depth.",
     "depthVar": "The depth look's variant 0..99: its constants (variant 0 = the middle of every range).",
     # ---- depth, shadows, meshes (the 3D scenes and the post effects that read their depth)

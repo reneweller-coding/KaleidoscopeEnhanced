@@ -23,13 +23,13 @@ uniform mat4  projM;  ///< Projection matrix.
 uniform float eyeOff; ///< Stereo eye offset (0 in mono).
 uniform float time;   ///< Seconds since this activation, plus a rolled start (see sceneTime).
 
-uniform float audioBass;     ///< Bass band level, 0..1.
-uniform float audioSwell;    ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioAdvance;  ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                             ///< backwards).
-uniform float audioKick;     ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioDrop;     ///< Drop envelope: high after a detected drop, decaying.
-uniform float audioRotPhase; ///< Accumulated rotation angle (radians), driven by the music.
+uniform float audioBass;    ///< Bass band level, 0..1.
+uniform float audioSwell;   ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioAdvance; ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                            ///< backwards).
+uniform float audioKick;    ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioDrop;    ///< Drop envelope: high after a detected drop, decaying.
+uniform float audioPhase;   ///< Rotation phase driven by the music (integrated, never jumps).
 
 out vec2  vUV;   ///< Texture coordinate 0..1 over the screen (from the vertex stage).
 out float vDist; ///< Distance (from the vertex stage).
@@ -71,7 +71,7 @@ void main()
 
     vec3  vp = vec3( cos( ang ) * r + path.x - cam_p.x,
                      sin( ang ) * r + path.y - cam_p.y, z );
-    float roll_a = audioRotPhase * 0.4 + 0.5 * cos( cam_z * 0.022 + 1.0 );
+    float roll_a = audioPhase * 0.4 + 0.5 * cos( cam_z * 0.022 + 1.0 );
     vp.xy = mat2( cos( roll_a ), -sin( roll_a ), sin( roll_a ), cos( roll_a ) ) * vp.xy;
 
     vp.x -= eyeOff;
