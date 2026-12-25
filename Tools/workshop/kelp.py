@@ -7,7 +7,7 @@ that a scene can take the row apart and send each its own way.  The plant's stem
 """
 import numpy as np
 
-from bench import curve, move, turn
+from bench import curve, frame_to, move, unit
 from machines import lamp
 from stuff import fbm, mix, noise, over, rgb, step
 
@@ -77,8 +77,8 @@ def shoal(b):
 
 
 # ---- the plant ------------------------------------------------------------------------------------------------------
-def leaf(seed):
-    """A blade of kelp: olive to golden brown, a darker middle, wrinkles across, small encrusted spots."""
+def bark(seed):
+    """The stem's skin and the roots': olive to golden brown, small encrusted spots."""
     def f(p):
         a, w = fbm(p.p * 0.9 + seed, 3), fbm(p.p * (9, 9, 9), 3)
         c = mix(np.broadcast_to(rgb("5a5416"), p.p.shape), rgb("9a7a22"), np.clip(0.5 + 0.9 * a, 0, 1)) * (1 + 0.25 * w)[:, None]
@@ -89,20 +89,40 @@ def leaf(seed):
     return f
 
 
+def leaf(seed):
+    """A blade of kelp; its pattern's place is (from the float 0 to the tip 1, from rim -1 to rim 1, its length): a
+    midrib, wrinkles that run from it slantwise to the rims, the rims pale and thin, the tip brown."""
+    def f(p):
+        u, v, size = p.q[:, 0], p.q[:, 1], p.q[:, 2]
+        e = np.abs(v)
+        a, w = fbm(p.p * 0.9 + seed, 3), fbm(p.p * 9, 3)
+        c = mix(np.broadcast_to(rgb("5a5416"), p.p.shape), rgb("9a7a22"), np.clip(0.5 + 0.9 * a, 0, 1))
+        c = mix(c, rgb("a98a34"), 0.55 * step(0.55, 1.0, e + 0.12 * w))
+        c = mix(c, rgb("5b3512"), 0.7 * step(0.70, 1.0, u + 0.25 * w))
+        ripple = np.sin(30 * u * size - 5.0 * e + 3.0 * w + seed) * step(0.05, 0.30, e) * step(1.0, 0.75, e)
+        rib = step(0.13, 0.03, e) * step(1.0, 0.80, u)
+        c = c * (1 + 0.22 * w + 0.13 * ripple)[:, None]
+        c = mix(c, rgb("b39a48"), 0.45 * rib)
+        spot = step(0.55, 0.75, noise(p.p * 11 + 5))
+        c = mix(c, rgb("c8c4a4"), 0.45 * spot)
+        return dict(col=c, rough=np.clip(0.34 + 0.12 * w + 0.3 * spot, 0, 1), z=0.0045 * ripple + 0.007 * rib + 0.003 * w)
+    return f
+
+
 def kelp(b):
     """The plant: a holdfast of forking roots, a stem in a slow twist, a hundred blades, each on its own float."""
     g = np.random.default_rng(7)
-    bark = leaf(3.0)
+    skin = bark(3.0)
     t = np.linspace(0, 1, 46)
     y = TALL * t
     stem = np.stack([0.10 * np.sin(1.1 * y), y, 0.10 * np.cos(0.9 * y)], 1) 
-    b.pipe(stem, 0.075 - 0.035 * t, bark, 7)
+    b.pipe(stem, 0.075 - 0.035 * t, skin, 9)
     for i in range(11):                                          # the roots, holding a stone
         a = 2 * np.pi * i / 11 + g.uniform(-0.2, 0.2)
         d = np.array([np.cos(a), 0, np.sin(a)])
         r = g.uniform(0.5, 0.85)
         P = curve([(0, 0.55, 0), d * 0.22 * r + (0, 0.42, 0), d * 0.55 * r + (0, 0.18, 0), d * r + (0, -0.06, 0)], 7)
-        b.pipe(P, np.linspace(0.055, 0.018, 7), bark, 5)
+        b.pipe(P, np.linspace(0.055, 0.018, 7), skin, 6)
     for i in range(108):
         s = (i + 1.5) / 109.5
         h = TALL * s ** 0.93
@@ -115,22 +135,28 @@ def kelp(b):
         root = o + d * 0.05
         ax = d * 0.80 + up * 0.60
         end = root + ax * n
-        L = np.array([0.0, 0.30, 0.70, 1.0])
-        R = np.array([0.014, 0.062, 0.076, 0.016]) * (n / 0.24)
-        glow = lamp("d9b44a")
-        b.sweep(root + np.outer(L, ax * n), np.stack([np.cos(np.arange(5) * 2 * np.pi / 5), np.sin(np.arange(5) * 2 * np.pi / 5)], 1), glow, R, caps=False, soft=True)
-        size_ = g.uniform(1.1, 1.9) * (0.75 + 0.5 * np.sin(np.pi * s))
-        wide = size_ * g.uniform(0.085, 0.125)
-        u = np.linspace(0, 1, 8)
+        k = n / 0.24
+        with b.at(frame_to(root, end)):
+            b.lathe([(0.013 * k, 0), (0.030 * k, 0.12 * n), (0.060 * k, 0.36 * n), (0.075 * k, 0.60 * n), (0.066 * k, 0.80 * n),
+                     (0.036 * k, 0.94 * n), (0.012 * k, n)], lamp("d9b44a"), 8, soft=True)
+        long = g.uniform(1.1, 1.9) * (0.75 + 0.5 * np.sin(np.pi * s))
+        wide = long * g.uniform(0.085, 0.125)
         fall = g.uniform(0.3, 0.9)
-        mid = end + np.outer(u, d) * size_ * 0.92 + np.outer(0.42 * u - fall * u ** 2, up) * size_
-        ww = wide * np.sin(np.pi * np.clip(0.06 + 0.92 * u, 0, 1)) ** 0.7
         ph = g.uniform(0, 6)
-        ruff = 0.35 * wide * np.sin(9 * u + ph)
-        tw = 0.9 * np.sin(2.2 * u + ph)
-        ss = np.cos(tw)[:, None] * side + np.sin(tw)[:, None] * up
-        G = np.stack([mid - ss * ww[:, None] + np.outer(ruff, up), mid - 0.0 * ss, mid + ss * ww[:, None] - np.outer(ruff, up)], 1)
-        b.grid(G, leaf(float(i % 7)))
+        u = np.linspace(0, 1, 18) ** 1.15                        # a little closer together at the round end
+        mid = end + np.outer(u, d) * long * 0.92 + np.outer(0.42 * u - fall * u ** 2, up) * long
+        along = unit(np.gradient(mid, u, axis=0))
+        tw = 0.9 * np.sin(2.2 * u + ph)[:, None]
+        across = np.cos(tw) * side + np.sin(tw) * np.cross(side, along)
+        face = np.cross(across, along)
+        ww = wide * (np.sin(np.pi * np.clip(u, 0.001, 0.999) ** 0.62) ** 0.85 + 0.07 * (1 - u) + 0.015)
+        G = []
+        for v in (-1.0, -0.55, 0.0, 0.55, 1.0):                  # the rims are longer than the middle, so they wave
+            q = 11 * u + ph + (1.9 if v > 0 else 0.0)
+            wave = 0.30 * np.abs(v) ** 1.6 * np.sin(q) * step(0.0, 0.2, u) + 0.16 * v * v
+            G.append(mid + across * (v * ww * (1 + 0.07 * np.sin(1.1 * q + 1.0)))[:, None] + face * (wave * ww)[:, None])
+        Q = [np.stack([u, np.full(18, v), np.full(18, long)], 1) for v in (-1.0, -0.55, 0.0, 0.55, 1.0)]
+        b.grid(np.stack(G, 1), leaf(float(i % 7)), Q=np.stack(Q, 1), shift=False)
 
 
 THINGS = {"SilverFishRow": (shoal, 2048), "GiantKelp": (kelp, 2048)}

@@ -35,8 +35,8 @@ flat out vec3  vEye;    ///< The camera's place.
 /// The builder's sizes (Tools/workshop/kelp.py): the longest side of each model and the middle of its box.
 const float ROW_SIZE = 18.6311;
 const vec3  ROW_MID = vec3( -9.2000, 0.0150, 0.0 );       ///< Middle of the fishes' box, x mirrored as in the file.
-const float KELP_SIZE = 36.1891;                          ///< Longest side of the plant.
-const vec3  KELP_MID = vec3( -0.1118, 18.0195, -0.0143 ); ///< Middle of its box, x mirrored.
+const float KELP_SIZE = 36.1909;                          ///< Longest side of the plant.
+const vec3  KELP_MID = vec3( -0.1118, 18.0201, -0.0110 ); ///< Middle of its box, x mirrored.
 const float SLOT = 0.8;                                   ///< How far the fish stand apart in their file.
 const int   ROW = 24;                                     ///< So many are in it.
 const float SHOAL = 720.0;                                ///< Fish in a shoal.

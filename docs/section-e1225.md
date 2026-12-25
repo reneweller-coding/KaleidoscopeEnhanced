@@ -156,7 +156,7 @@ in the model).
 
 | scene | models | triangles | drawn | files |
 |---|---|---|---|---|
-| **KelpSanctum** | SilverFishRow, GiantKelp | 7,296 + 7,630 | 90 times: 2,160 fish, 90 plants | 6.3 MB |
+| **KelpSanctum** | SilverFishRow, GiantKelp | 7,296 + 26,760 | 90 times: 2,160 fish, 90 plants | 6.6 MB |
 | **StarAperture** | OpenDomeHall, HexEyeTelescope | 47,812 + 17,660 | once | 9.6 MB |
 
 KelpSanctum is meant to replace BaitBallVortex, which is still there; the observatory is new.  Builders: `Tools/workshop/kelp.py`, `vault.py`.
@@ -167,6 +167,8 @@ surface is seen from below as it is: a bright window straight above, a mirror of
 * Twenty-four fish lie side by side in the model, each painted differently; the vertex shader takes the row apart.  A fish's place in its shoal comes from
   the golden ratio, so they keep their distance without looking for each other, and all turn about the shoal's line at one pace.
 * The plants' places are a table, thrown so that none stands in the shoals' way or in the camera's.
+* A blade has eighteen rows of points from float to tip, a midrib, and rims that wave; its float is a pear.  The first version had eight rows, and close to
+  the camera it was plainly a polygon.
 * Music: the shoal is a spectrum from head to tail (a row of lights along every fish), on the beat a turn runs through it and flank after flank flashes,
   the kelp's floats glow by pitch class.
 
