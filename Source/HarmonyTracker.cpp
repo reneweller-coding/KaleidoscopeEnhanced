@@ -43,16 +43,14 @@ void HarmonyTracker::process( AudioFrame &frame )
         computeChroma( frame );
     }
     for ( int i = 0; i < 12; ++i )
-    {
         m_smoothedChroma[i] = 0.92f * m_smoothedChroma[i] + 0.08f * frame.chroma[i];
-        m_hcdfChroma[i] = 0.975f * m_hcdfChroma[i] + 0.025f * frame.chroma[i];
-    }
     // The full 12-bin chroma vector (smoothed, L1-normalised) goes out too -- for scenes that
     // display the harmony structurally (Planet4D pitch-class hypersphere).
     std::copy( m_smoothedChroma, m_smoothedChroma + 12, frame.out.chroma );
 
     key( frame );
-    change( frame );
+    // How far the harmony has moved in the last 400 ms, on a slower chroma of its own (~0.4 s).
+    frame.out.harmonicChange = m_motion.step( frame.chroma );
     hue( frame );
 }
 
@@ -92,22 +90,8 @@ void HarmonyTracker::computeChroma( AudioFrame &frame )
                 const float f = ( static_cast<float>( k ) + d ) * sampleRate / static_cast<float>( N );
                 const float amp = std::exp( b - 0.25f * ( a - c ) * d );
                 const float w = std::log1p( 10.f * amp );
-                // Its pitch class as a real number; the two nearest classes share it by a cos^2 window of 4/3
-                // semitones (a partial right between two classes counts for both, a little).
-                float pc = std::fmod( 69.f + 12.f * std::log2( f / 440.f ), 12.f );
-                if ( pc < 0.f )
-                    pc += 12.f;
-                const float lo = std::floor( pc ), frac = pc - lo;
-                const int   c0 = static_cast<int>( lo ) % 12, c1 = ( c0 + 1 ) % 12;
-                auto        wgt = []( float dist )
-                {
-                    if ( dist >= 2.f / 3.f )
-                        return 0.f;
-                    const float cs = std::cos( 1.57079633f * dist * 1.5f );
-                    return cs * cs;
-                };
-                chroma[c0] += w * wgt( frac );
-                chroma[c1] += w * wgt( 1.f - frac );
+                // The two nearest pitch classes share it (a partial right between two counts for both, a little).
+                tones::addTone( tones::pitchOf( f ), w, chroma );
             }
             prev = cur;
             cur = next;
@@ -228,45 +212,6 @@ void HarmonyTracker::key( AudioFrame &frame )
     frame.out.keyClarity = m_sKeyClarity;
 }
 
-void HarmonyTracker::change( AudioFrame &frame )
-{
-    // ---- Harmonic Change (HCDF, Harte 2006) ----
-    // Project the 12-bin chroma onto the 6-D tonal centroid (three circles:
-    // fifths, minor thirds, major thirds), then measure how far that point
-    // moved in the last 400 ms, on its own slower chroma (~0.4 s).  Spikes on chord/key changes, ~0 on held
-    // harmony.  (Until 16.10.2026 it measured the step from the previous
-    // block: the chroma is smoothed over ~0.12 s and the blocks are 10 ms,
-    // so a chord change was spread over thirty small steps and the value
-    // never passed 0.17 -- no scene and no lab ever reacted to harmony.)
-    const float P = 3.14159265358979f;
-    float       tc[6] = { 0, 0, 0, 0, 0, 0 };
-    for ( int n = 0; n < 12; ++n )
-    {
-        float c = m_hcdfChroma[n];
-        tc[0] += c * std::sin( static_cast<float>( n ) * 7.f * P / 6.f );
-        tc[1] += c * std::cos( static_cast<float>( n ) * 7.f * P / 6.f );
-        tc[2] += c * std::sin( static_cast<float>( n ) * 3.f * P / 2.f );
-        tc[3] += c * std::cos( static_cast<float>( n ) * 3.f * P / 2.f );
-        tc[4] += 0.5f * c * std::sin( static_cast<float>( n ) * 2.f * P / 3.f );
-        tc[5] += 0.5f * c * std::cos( static_cast<float>( n ) * 2.f * P / 3.f );
-    }
-    float        hcdf = 0.f;
-    const float *then = m_tonalRing[m_tonalPos]; // the oldest centroid: 400 ms ago once the ring is full
-    for ( int i = 0; i < 6; ++i )
-    {
-        const float d = m_tonalFill < HcdfSpan ? 0.f : tc[i] - then[i];
-        hcdf += d * d;
-    }
-    for ( int i = 0; i < 6; ++i )
-        m_tonalRing[m_tonalPos][i] = tc[i];
-    m_tonalPos = ( m_tonalPos + 1 ) % HcdfSpan;
-    if ( m_tonalFill < HcdfSpan )
-        ++m_tonalFill;
-    hcdf = std::min( std::sqrt( hcdf ) * HcdfGain, 1.f ); // normalise to ~[0,1]
-    m_sHCDF = 0.85f * m_sHCDF + 0.15f * hcdf;
-    frame.out.harmonicChange = m_sHCDF;
-}
-
 void HarmonyTracker::hue( AudioFrame &frame )
 {
     // ---- Chroma hue: harmonic "colour" = circular mean of the chroma on the circle of fifths ----
@@ -281,20 +226,12 @@ void HarmonyTracker::hue( AudioFrame &frame )
     // (C 135, F 285, G 345 degrees; on the fifths circle 45, 15 and 75).  Now
     // related keys are neighbouring colours, and every key has a new colour.
     float ch_sin = 0.f, ch_cos = 0.f;
-    for ( int i = 0; i < 12; ++i )
-    {
-        float ang = 6.28318530718f * static_cast<float>( ( 7 * i ) % 12 ) / 12.f;
-        ch_sin += m_smoothedChroma[i] * std::sin( ang );
-        ch_cos += m_smoothedChroma[i] * std::cos( ang );
-    }
+    tones::onFifths( m_smoothedChroma, ch_cos, ch_sin );
     // Smooth the hue VECTOR (not the angle) — this drifts the colour slowly and
     // continuously, even through the wheel's wrap-around, instead of jumping;
     // and a weak (atonal) vector weighs little, so the hue then holds instead
     // of wandering.
     m_hueCos = 0.99f * m_hueCos + 0.01f * ch_cos;
     m_hueSin = 0.99f * m_hueSin + 0.01f * ch_sin;
-    float chroma_hue = std::atan2( m_hueSin, m_hueCos ) * 0.15915494f; // /(2π) → -0.5..0.5
-    if ( chroma_hue < 0.f )
-        chroma_hue += 1.f; // → 0..1
-    frame.out.chromaHue = chroma_hue;
+    frame.out.chromaHue = tones::hueOf( m_hueCos, m_hueSin );
 }
