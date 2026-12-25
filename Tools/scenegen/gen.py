@@ -3856,6 +3856,24 @@ def strip_unused(text):
 STRIP_KEEP_ALL = ("ChainLab2D", "FxChain", "ChainLab3D", "ChainSlice3D")
 
 
+# How the mirror library reads the photo where it asks for its light and its grain, thirty times and more for every pixel.
+MIRROR_TAP = r"""
+/**  The photo at a mip level, as imgLod() gives it, read only from the one photo that shows while the two do not cross-fade.
+ *
+ * @param p  The place on the photo. (in)
+ * @param l  The level. (in)
+ *
+ * @return
+ *   The colour.
+ **/
+vec3 mirrorTap(vec2 p, float l)
+{
+    if (interpolation >= 1.0) return textureLod(tex0, p, l).rgb;
+    if (interpolation <= 0.0) return textureLod(tex1, p, l).rgb;
+    return imgLod(p, l);
+}
+"""
+
 def assemble(name):
     """Returns (folder, text) of Scene2D|FX/<name>.frag as generated, Doxygen comments included, before
     Tools/cgvr_format.py lays it out; make_chainpass.py reads the chain labs in this form."""
@@ -3935,7 +3953,7 @@ def assemble(name):
     if re.search(r"\bmirror(Ray|Solid|Chamber|Photo)\s*\(", src):               # exact mirror systems: the kaleidoscopes of 25.12.2026
         if re.search(r"\bmirrorVoices\s*\(", src) and not re.search(r"\bvoiceRoles\s*\(", src):   # their knob, as in VOICE_LIB
             out.append("uniform float voiceP;")
-        out.append(io.open(os.path.join(SP, "mirror_lib.glsl"), encoding="utf-8").read())
+        out.append(MIRROR_TAP + io.open(os.path.join(SP, "mirror_lib.glsl"), encoding="utf-8").read())
     if re.search(r"\blabActs\s*\(", src):                  # a lab in acts: the slots' constants, then the acts and rooms
         out.append(LAB_LIB + "\n" + io.open(os.path.join(SP, "labact_lib.glsl"), encoding="utf-8").read())
     if re.search(r"\bvoiceRoles\s*\(", src):

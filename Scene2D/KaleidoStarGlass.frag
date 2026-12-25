@@ -193,13 +193,32 @@ vec3 imgB( vec2 uv, float lod )
 uniform float voiceP; ///< Strength of the voices' roles, 0..1 (0: the scene as it was; set by an expr element in the
                       ///< preset).
 
+/**  The photo at a mip level, as imgLod() gives it, read only from the one photo that shows while the two do not
+ * cross-fade.
+ *
+ * @param p  The place on the photo. (in)
+ * @param l  The level. (in)
+ *
+ * @return
+ *   The colour.
+ **/
+vec3 mirrorTap( vec2 p, float l )
+{
+    if ( interpolation >= 1.0 )
+        return textureLod( tex0, p, l ).rgb;
+    if ( interpolation <= 0.0 )
+        return textureLod( tex1, p, l ).rgb;
+    return imgLod( p, l );
+}
+
 // ---- exact mirrors: the kaleidoscopes ----
 // A ray is a vec4: xy the place it has come to, z how much a small step on the screen has grown on the way, w the
 // reflections it took.  Every map here is a reflection, a turn, a shift, a zoom or an inversion in a circle; all of
 // them keep angles and shapes, so the one number z gives the photo's mip level exactly (mirrorPhoto()) and no
 // derivative has to be taken, which would break at every mirror.  "mirror" stands in every name because the modulation
 // of a shader's numbers leaves such functions alone (Source/ShaderModScan.h, helperFunc()): mirrors at moved angles
-// close to no pattern.
+// close to no pattern. What the library asks the photo as a whole goes through mirrorTap(), which stands in front of
+// it: gen.py gives the scenes theirs, kaleido_lib.glsl the pass of the 2D chain lab.
 
 /**  The ray of a place on the screen.
  *
@@ -308,7 +327,7 @@ vec3 mirrorAxis( int kind, float d )
  **/
 vec3 mirrorMean()
 {
-    return imgLod( vec2( 0.5 ), 10.0 );
+    return mirrorTap( vec2( 0.5 ), 10.0 );
 }
 
 /**  The photo's light at a place, blurred to a mip level.
@@ -321,8 +340,10 @@ vec3 mirrorMean()
  **/
 float mirrorLight( vec2 p, float l )
 {
-    return dot( imgLod( p, l ), vec3( 0.299, 0.587, 0.114 ) );
+    return dot( mirrorTap( p, l ), vec3( 0.299, 0.587, 0.114 ) );
 }
+
+float gMirrorFine = 0.0; ///< How much fine drawing the photo has as a whole, 0..1: mirrorGrain() finds it on its way.
 
 /**  How coarse the photo's pattern is, as a factor for the size of a piece cut out of it.
  *
@@ -331,7 +352,7 @@ float mirrorLight( vec2 p, float l )
  *
  * A watercolour has one cloud where a heap of splinters has forty: the same chamber would show nothing of the one and
  * noise of the other.  Six places tell: how much of the photo's contrast is left when it is blurred to eight by eight
- * fields.
+ * fields.  Sets gMirrorFine for mirrorWiden().
  **/
 float mirrorGrain()
 {
@@ -343,6 +364,7 @@ float mirrorGrain()
         broad += abs( l - all );
         fine += abs( mirrorLight( p, 2.0 ) - l );
     }
+    gMirrorFine = smoothstep( 0.10, 0.30, fine / ( 6.0 * all + 0.3 ) );
     return exp2( 2.6 * ( broad / ( broad + fine ) - 0.39 ) );
 }
 
