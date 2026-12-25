@@ -125,7 +125,7 @@ void main()
     float ring = ( abs( p.x ) > abs( p.y ) )
                      ? ( p.y / ( abs( p.x ) + 1e-3 ) ) * 0.25 + ( p.x < 0.0 ? 0.5 : 0.0 )
                      : ( p.x / ( abs( p.y ) + 1e-3 ) ) * 0.25 + ( p.y < 0.0 ? 0.75 : 0.25 );
-    vec2  wuv = vec2( fract( ring ), fract( z * 0.5 ) );
+    vec2  wuv = vec2( ring, z * 0.5 );
     vec3  pic = img( wuv );
     float fade = exp( -1.5 * sq ); // recede to infinity
     vec3  col = pic * ( 0.35 + 1.1 * fade ) * ( 0.5 + 0.7 * audioLevel );

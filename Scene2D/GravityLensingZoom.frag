@@ -152,9 +152,10 @@ void main()
     // The lensed coordinates go in, so the rings bend the tunnel.
     float lr = log( length( uvq ) + 1e-4 );
     float an = atan( uvq.y, uvq.x ) * 0.15915494;
-    vec2  uv = vec2( fract( an * 2.0 + lr / L ), fract( lr / L ) );
-    vec3  tex = img( uv );
-    vec3  col = tex * ( 0.45 + 0.4 * audioLevel ) * mix( vec3( 1.0 ), imgPalette( hue * 0.159 + 0.6 ) * 1.6, 0.25 );
+    // (there and back within one period: neither the photo's edges nor the wrap shows)
+    vec2 uv = abs( fract( vec2( an * 2.0 + lr / L, lr / L ) ) * 2.0 - 1.0 );
+    vec3 tex = img( uv );
+    vec3 col = tex * ( 0.45 + 0.4 * audioLevel ) * mix( vec3( 1.0 ), imgPalette( hue * 0.159 + 0.6 ) * 1.6, 0.25 );
     // Depth: the far centre darkens (fog rises with distance, correct sign).
     col *= smoothstep( 0.0, 0.3, length( p ) ) * ( 1.0 - 0.3 * smoothstep( 0.6, 1.1, length( p ) ) );
 

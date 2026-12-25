@@ -139,7 +139,7 @@ void main()
     float z = depth + travel;
 
     // Tunnel wall: dunes of sand, the photo as the rock beneath.
-    vec2  uv = vec2( fract( a * 0.15915494 * 2.0 ), fract( z * 0.08 ) );
+    vec2  uv = vec2( a * 0.15915494 * 2.0, z * 0.08 );
     vec3  rock = img( uv ) * imgPalette( hue * 0.159 + 0.12 ) * 1.4;
     float dune = 0.5 + 0.5 * sin( a * 6.0 + z * 0.4 );
     rock *= 0.5 + 0.5 * dune;

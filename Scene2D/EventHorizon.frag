@@ -221,7 +221,7 @@ void main()
         // The photo IS the sky: the lensed direction decides where we sample,
         // so the slideshow gets dragged around the shadow and forms the ring.
         // (both ways round alike: the photo's edge stood in the sky as a line, dragged round the shadow)
-        vec2 sky = vec2( abs( atan( escape_dir.z, escape_dir.x ) ) / 3.14159265,
+        vec2 sky = vec2( atan( abs( escape_dir.z ), escape_dir.x ) / 3.14159265,
                          acos( clamp( escape_dir.y, -1.0, 1.0 ) ) / 3.14159265 );
         // textureLod(..., 0) on purpose: next to the shadow the lensed
         // direction changes enormously between adjacent pixels, so the

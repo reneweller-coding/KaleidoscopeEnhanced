@@ -132,7 +132,8 @@ void main()
         vec3 c_cone = imgPalette( fract( 0.13 + fk * 0.29 + ring_age * 0.2 ) );
         col_acc += c_cone * cone_ring * fringes * 1.7;
         // Bright head spark where the particle currently is.
-        float head = exp( -length( vec2( ( uv.x - px ) * 2.2, uv.y - head_y ) ) * 26.0 );
+        float head = exp( -length( vec2( ( uv.x - px ) * 2.2, uv.y - head_y ) ) * 26.0 )
+                     * smoothstep( 0.75, 0.6, abs( head_y ) ); // from nought to nought: its glow began at one stroke
         col_acc += vec3( 0.95, 0.97, 1.0 ) * head * ( 1.1 + 2.2 * audioKick );
     }
 

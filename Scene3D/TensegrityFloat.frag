@@ -96,7 +96,7 @@ void main()
         return;
     }
     // A strut face: the photo wrapped along the bar, shaded per face.
-    vec3 photo = img( vec2( fract( vTexCoord.x * 2.0 + vId * 0.17 ), vTexCoord.y ) );
+    vec3 photo = img( vec2( vTexCoord.x * 2.0 + vId * 0.17, vTexCoord.y ) );
     col = mix( photo * 1.2, imgPalette( hue * 0.159 + vId * 0.15 ), 0.25 ) * ( 0.25 + 0.9 * vShade ) * light;
     col += vec3( 1.0 ) * smoothstep( 0.03, 0.0, min( vTexCoord.x, 1.0 - vTexCoord.x ) ) * 0.3; // end caps
     col *= 0.75 + 0.5 * audioLevel;

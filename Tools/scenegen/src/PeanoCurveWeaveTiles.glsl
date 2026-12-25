@@ -57,8 +57,8 @@ void main()
     float b = peano(q, l0 + 1);
     float t = mix(a, b, f);
     float slide = 0.01 * audioAdvance + 0.02 * sceneTime;
-    vec2 uv = vec2(fract(t * 3.0 + slide), 0.5 + 0.35 * sin(6.2831853 * t * 1.0 + 0.5 * slide));
-    vec3 c = imgLod(uv * 0.8 + 0.1, 0.8);
+    vec2 uv = vec2(t * 3.0 + slide, 0.5 + 0.28 * sin(6.2831853 * t * 1.0 + 0.5 * slide));   // the photo there and back
+    vec3 c = imgLod(uv, 0.8);
     vec3 pc = imgLod(p * 0.85 + 0.5, 1.5);
     vec3 col = mix(c, pc, 0.25);
     float edge = 0.85 + 0.15 * cos(60.0 * t);

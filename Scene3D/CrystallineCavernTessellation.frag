@@ -231,7 +231,7 @@ void main()
 
     vec3 n = normalize( teNormal );
     if ( reliefP > 0.0 ) // the photo's relief in the rock, not on the crystals (patch_relief3d.py)
-        n = reliefNormal( n, reliefFrame( tePos, teUV * 3.0 ), fract( teUV * 3.0 ),
+        n = reliefNormal( n, reliefFrame( tePos, teUV * 3.0 ), teUV * 3.0,
                           reliefP * ( 1.0 - smoothstep( 0.2, 0.8, teCrystal ) ) );
     vec3 light_pos = vec3( 0.0, 0.0, 0.0 ); // Lantern in cavern center
 

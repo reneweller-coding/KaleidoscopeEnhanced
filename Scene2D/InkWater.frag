@@ -209,16 +209,17 @@ void main()
         float px = ( hash11( fi * 13.7 + 3.1 ) - 0.5 ) * 1.3; // column x
         float ph = hash11( fi * 71.3 + 9.4 ) * 6.2831;        // sink phase
         float y0 = 0.55 - mod( t * ( 0.5 + 0.3 * hash11( fi * 5.1 ) ) + ph, 1.6 );
+        float on = smoothstep( 0.55, 0.25, y0 ) * smoothstep( -1.05, -0.7, y0 ); // it wells up, and is gone at the end
         vec2  d = wp - vec2( px, y0 );
         d.x /= ( 0.28 + 0.55 * clamp( 0.55 - y0, 0.0, 1.2 ) ); // widen w/ depth
-        float col = exp( -dot( d, d ) * 7.0 );
+        float col = exp( -dot( d, d ) * 7.0 ) * on;
         density += col;
         tint_acc += hueRot( vec3( 1.0, 0.45, 0.30 ),
                             inkHueP + hash11( fi * 9.7 + 0.4 ) * 4.8 )
                     * col;
         // The plume HEAD (just below the source) wells up on onsets.
         float head = exp( -dot( wp - vec2( px, y0 + 0.05 ), wp - vec2( px, y0 + 0.05 ) ) * 30.0 );
-        head_glow += head;
+        head_glow += head * on;
     }
     vec3 plume_tint = tint_acc / max( density, 1e-3 );
     density = clamp( density, 0.0, 1.4 );

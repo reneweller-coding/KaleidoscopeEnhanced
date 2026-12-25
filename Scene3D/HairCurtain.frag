@@ -135,7 +135,7 @@ void main()
         vec2 uv = vWorld.xy * 0.5 + 0.5;
         // through both photo slots: read from tex0 alone, the photo changed in one frame at its cross-fade's end
         // (02.12.2026, Tools/check_photo_fade.py)
-        vec2 photo_uv = fract( uv * vec2( 0.7, 0.45 ) + vec2( time * 0.005, 0.3 ) );
+        vec2 photo_uv = uv * vec2( 0.7, 0.45 ) + vec2( time * 0.005, 0.3 );
         vec3 photo = ( interpolation * textureLod( tex0, photo_uv, 0.0 )
                        + ( 1.0 - interpolation ) * textureLod( tex1, photo_uv, 0.0 ) )
                          .rgb;

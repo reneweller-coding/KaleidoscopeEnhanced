@@ -198,7 +198,7 @@ vec3 shade( vec3 ro, vec3 rd, float swell, float gloss, float kick, float T, out
     // Glaze: deep base colour running along the knot, thin-film on top.
     vec3 base = mix( vec3( 0.1, 0.25, 0.75 ), vec3( 0.85, 0.2, 0.45 ), 0.5 + 0.5 * sin( s * 6.2831853 * 2.0 ) );
     base = mix( base, imgPalette( s + 0.1 ) * 0.6, 0.2 );
-    vec3 film = thinFilm( 1.2 + 1.6 * dot( n, V ) + 0.4 * sin( s * 20.0 ) );
+    vec3 film = thinFilm( 1.2 + 1.6 * dot( n, V ) + 0.4 * sin( s * 18.849556 ) );
     vec3 col = base * ( 0.18 + 1.0 * dif ) + film * fres * 0.9;
     // Softbox reflection: a broad bright rectangle in the reflected direction.
     vec3  R = reflect( rd, n );

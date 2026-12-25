@@ -65,7 +65,7 @@ void main()
     vec3 ac = glowColour(imgLod(uv, 4.0), vec2(lane, 0.0), hueP * 0.159);
     col = mix(col, ac * bar, acc);
     // Kick: an inverse flash rolling down the screen.
-    float flash = kick * exp(-pow(p.y + 0.6 - fract(0.5 * sceneTime) * 1.2, 2.0) * 30.0);
+    float flash = kick * exp(-pow(p.y + 0.9 - fract(0.5 * sceneTime) * 1.8, 2.0) * 30.0);
     col = mix(col, vec3(1.0) - col, clamp(flash, 0.0, 1.0));
     finish(col);
 }

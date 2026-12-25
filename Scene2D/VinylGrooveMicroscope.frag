@@ -141,8 +141,8 @@ void main()
     // Vinyl surface: black with a diffraction rainbow (the photo bands),
     // the groove darker with lit walls.
     vec3  vinyl = vec3( 0.1, 0.1, 0.12 );
-    float rainbow_t = fract( t * 0.6 + s * 0.02 );
-    vec3  rainbow = img( vec2( fract( s * 0.01 ), rainbow_t ) )
+    float rainbow_t = t * 0.6 + s * 0.02;
+    vec3  rainbow = img( vec2( s * 0.01, rainbow_t ) )
                     * mix( vec3( 0.6, 0.7, 1.0 ), imgPalette( hue * 0.159 + 0.5 ), 0.4 );
     vec3  land = vinyl + rainbow * 0.45 * pow( 0.5 + 0.5 * sin( t * 40.0 + s * 0.3 ), 6.0 );
     vec3  groove_floor = vinyl * 0.6;

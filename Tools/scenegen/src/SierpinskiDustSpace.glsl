@@ -73,14 +73,16 @@ void main()
         float d7 = (length(z7) - dotR) / s7 / zs;
         float d8 = (length(z8) - dotR) / (2.0 * s7) / zs;
         float w = 0.004 * width;
+        // (at the end of the round the finer level is as wide as the coarse one of the next, and a level without light
+        // does not slow the ray: the dust changed its light and its grain at every factor two)
         float g7 = exp(-pow(max(d7, 0.0) / w, 2.0)) * (1.0 - u);
-        float g8 = exp(-pow(max(d8, 0.0) / (0.7 * w), 2.0)) * u;
+        float g8 = exp(-pow(max(d8, 0.0) / (mix(0.7, 1.0, u) * w), 2.0)) * u;
         float fl7 = 1.0 + 2.5 * flare * step(0.5, fract(0.5 * (lvl + 7.0)));
         float fl8 = 1.0 + 2.5 * flare * step(0.5, fract(0.5 * (lvl + 8.0)));
         float fade = exp(-0.9 * t) * smoothstep(0.0, 0.05, t);
         col += (famLight(fh, fract(0.13 * (lvl + 7.0)), 0.3 * g7) * g7 * fl7
                 + famLight(fh, fract(0.13 * (lvl + 8.0)), 0.3 * g8) * g8 * fl8) * fade * 0.12;
-        t += clamp(0.7 * min(d7, d8), 0.0015, 0.05);
+        t += clamp(0.7 * min(d7 + 0.3 * smoothstep(0.7, 1.0, u), d8 + 0.3 * smoothstep(0.3, 0.0, u)), 0.0015, 0.05);
         if (t > 2.5) break;
     }
     col += famCol(fh, 0.5) * 0.012;

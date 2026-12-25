@@ -39,15 +39,16 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioPhrasePos;   ///< Position within the current 8-bar phrase, 0..1.
 uniform float audioSectionId; ///< Slot of the current song section in the analyzer's fingerprint store (-1: none yet).
 uniform float audioSectionPrev; ///< Slot of the previous song section.
-uniform float audioSectionAge;  ///< Seconds since the current song section began.
-uniform float audioBass;        ///< Bass band level, 0..1.
-uniform float audioMid;         ///< Mid band level, 0..1.
-uniform float audioHigh;        ///< High band level, 0..1.
+uniform float audioSectionAge;  ///< Seconds since the current song section began (starts over at every change).
+uniform float audioBass;        ///< Bass band level (60-150 Hz), 0..1.
+uniform float audioMid;         ///< Mid band level (500-2000 Hz), 0..1.
+uniform float audioHigh;        ///< High band level (above 6 kHz), 0..1.
 
 uniform float sizeP;  ///< Size knob, 0..1.
 uniform float depthP; ///< Depth knob, 0..1.
@@ -343,9 +344,9 @@ void main()
             float fi = float( i );
             float h1 = fract( sin( fi * 12.9898 + fg * 7.7 ) * 43758.5453 ),
                   h2 = fract( sin( fi * 78.233 + fg * 3.1 ) * 43758.5453 );
+            float way = fract( h1 + h2 + 0.05 * t );
             vec3  swarm = vec3( 1.3 * ( h1 - 0.5 ) + 0.25 * sin( t * ( 0.5 + h2 ) + 6.0 * h1 ),
-                                0.9 * ( h2 - 0.5 ) + 0.2 * cos( t * ( 0.4 + h1 ) + 6.0 * h2 ),
-                                0.7 + deep * fract( h1 + h2 + 0.05 * t ) );
+                                0.9 * ( h2 - 0.5 ) + 0.2 * cos( t * ( 0.4 + h1 ) + 6.0 * h2 ), 0.7 + deep * way );
             vec3  place = mix( figurePlace( fig_a, fi, fg, t ), figurePlace( fig_b, fi, fg, t ), m );
             vec3  at = mix( swarm, place, order );
             vec2  sp = at.xy / at.z;
@@ -364,6 +365,9 @@ void main()
             }
             float soft = 0.002 + 0.01 / at.z * ( at.z < 1.0 ? 2.0 : 0.3 );
             float cover = smoothstep( soft, -soft, d );
+            cover *= mix( smoothstep( 0.0, 0.08, way ) * smoothstep( 1.0, 0.92, way ), 1.0, order ); // out of the depth
+                                                                                                     // and back into
+                                                                                                     // it, unseen
             col = mix( col, tint * ( 0.5 + 0.9 * clamp( band, 0.0, 1.0 ) ) * ( 1.2 / at.z ), cover * 0.9 );
         }
     }

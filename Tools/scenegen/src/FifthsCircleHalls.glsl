@@ -81,7 +81,7 @@ void main()
     float lit = texelFetch(texState, ivec2(pc, 0), 0).r;
     float top = 0.1 + archH * sqrt(max(1.0 - pow(u / 0.72, 2.0), 0.0));
     float opening = smoothstep(0.74, 0.7, abs(u)) * smoothstep(top + 0.01, top - 0.01, p.y) * smoothstep(-0.42, -0.4, p.y);
-    vec2 uv = vec2(fract(float(hall) / 12.0 + u * 0.035), 0.5 + p.y * 0.9);
+    vec2 uv = vec2(float(hall) / 12.0 + u * 0.035, 0.5 + p.y * 0.9);
     vec3 view = tone(imgLod(uv, 1.0), fh) * (0.25 + 1.2 * lit) * glow;
     vec3 stone = famCol(fh, 0.4) * 0.04 * (0.7 + 0.3 * valueNoise2(vec2(a * 20.0, p.y * 20.0)));
     float rim = exp(-pow((abs(u) - 0.72) / 0.02, 2.0)) * step(p.y, top) * step(-0.4, p.y) + exp(-pow((p.y - top) / 0.006, 2.0)) * step(abs(u), 0.72);

@@ -136,7 +136,7 @@ vec3 shadeHall( vec3 hit, float wz, float wall, vec4 hall, float known, float hu
     vec3 col;
     if ( wall < 0.5 )
     {
-        vec2 uv = vec2( fract( wz * 0.12 ), hit.y * 0.5 + 0.5 );
+        vec2 uv = vec2( wz * 0.12, hit.y * 0.5 + 0.5 );
         col = img( uv ) * tint * 2.0 * ( 0.5 + 0.4 * audioLevel );
         col += lamp * pil * lamp_on * 1.2;
         // Ornament band at eye height.
@@ -144,7 +144,7 @@ vec3 shadeHall( vec3 hit, float wz, float wall, vec4 hall, float known, float hu
     }
     else if ( wall < 1.5 )
     {
-        vec2 uv = vec2( fract( hit.x * 0.4 + 0.5 ), fract( wz * 0.12 ) );
+        vec2 uv = vec2( hit.x * 0.4 + 0.5, wz * 0.12 );
         col = img( uv ) * tint * 1.2 * ( 0.45 + 0.3 * audioLevel );
         col += lamp * pil * lamp_on * 0.35 * exp( -abs( hit.x ) * 1.2 );
         col += tint * ( 0.2 + 0.9 * audioBass ) * exp( -abs( hit.x ) * 2.0 ) * 0.5; // lit centre line

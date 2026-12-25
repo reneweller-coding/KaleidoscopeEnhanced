@@ -116,7 +116,7 @@ void main()
     float body = smoothstep( 0.0, gap_w, s ) * smoothstep( 1.0, 1.0 - gap_w, s );
 
     // Photo along the ribbon, endless in z.
-    vec2  uv = vec2( s * 0.8 + 0.1, fract( z * 0.12 ) );
+    vec2  uv = vec2( s * 0.8 + 0.1, z * 0.12 );
     vec3  tex = img( uv );
     float contrast = 1.0 + 1.2 * clamp( audioFlux * 4.0, 0.0, 1.0 );
     tex = ( tex - 0.5 ) * contrast + 0.5;

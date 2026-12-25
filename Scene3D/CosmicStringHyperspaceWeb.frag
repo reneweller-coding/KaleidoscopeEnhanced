@@ -30,7 +30,7 @@ uniform float     time;          ///< Seconds since this activation, plus a roll
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
-    vec2 uv = vec2( vSide * 0.5 + 0.5, fract( vLength * 4.0 + time * 0.2 ) );
+    vec2 uv = vec2( vSide * 0.5 + 0.5, vLength * 4.0 + time * 0.2 );
     vec3 photo = ( interpolation * texture( tex0, uv ) + ( 1.0 - interpolation ) * texture( tex1, uv ) ).rgb;
 
     // String edge glow & core beam

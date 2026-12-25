@@ -234,7 +234,7 @@ vec3 shade( vec3 ro, vec3 rd, out float tHit )
         stone *= 0.8
                  + 0.35
                        * valueNoise2(
-                           vec2( abs( atan( p.x - floor( p.x / Sp + 0.5 ) * Sp, p.z - floor( p.z / Sp + 0.5 ) * Sp ) )
+                           vec2( atan( abs( p.x - floor( p.x / Sp + 0.5 ) * Sp ), p.z - floor( p.z / Sp + 0.5 ) * Sp )
                                      * 3.0, // (both ways round alike: the angle's jump ran down the columns' fronts)
                                  p.y * 2.0 ) );
         if ( p.y > H - 0.1 )

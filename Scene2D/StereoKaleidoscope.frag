@@ -122,7 +122,7 @@ vec3 side( vec2 p, float energy, float sign )
     // without ever leaving the picture.
     float lr = log( length( q ) + 0.35 ) * 0.8 + sceneAdvance * 0.05;
     float an = atan( q.y, q.x ) * 0.15915494;
-    vec2  uv = vec2( fract( an * 3.0 + lr * 0.3 ), fract( lr ) );
+    vec2  uv = vec2( an * 3.0 + lr * 0.3, lr );
     vec3  c = img( uv );
     // Tint by side: left cooler, right warmer, both from the palette.
     vec3 tint = imgPalette( ( hueP > 0.001 ? hueP : 0.0 ) * 0.159 + 0.5 + 0.18 * sign );

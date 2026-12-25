@@ -115,7 +115,9 @@ void main()
 
         // Accumulate Berry phase: theta = sum (q_j * phi_j)
         vec2 diff = uv - anyon_pos;
-        berry_phase += atan( diff.y, diff.x ) * 0.25; // fractional charge e/4
+        // (a whole turn of phase round each: with the charge e/4 of the real thing the fringes tore left of every
+        // anyon)
+        berry_phase += atan( diff.y, diff.x );
     }
 
     // Quantum Hall interference fringes (Fabry-Perot anyon interferometer)
@@ -129,7 +131,7 @@ void main()
     float bulk_liquid = smoothstep( 0.9, 0.2, length( uv ) );
 
     // Palette assignment
-    float pal_angle = fract( berry_phase * 0.159 + length( uv ) * 0.25 + audioCentroid );
+    float pal_angle = fract( berry_phase * 0.15915494 + length( uv ) * 0.25 + audioCentroid );
     vec3  col_anyon = imgPalette( pal_angle );
     vec3  col_berry = imgPalette( fract( pal_angle + 0.5 ) ) * 1.8;
 

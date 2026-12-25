@@ -254,7 +254,7 @@ vec3 famLight( float h, float t, float w )
  **/
 vec3 wall( float z, float y, float side, float which, float sl, float slots )
 {
-    vec2 uv = vec2( 0.5 + 0.35 * tanh( y * 0.6 ), fract( z * sl * 0.03 ) * 0.8 + 0.1 );
+    vec2 uv = vec2( 0.5 + 0.35 * tanh( y * 0.6 ), z * sl * 0.025 );
     uv.x = mix( uv.x, 1.0 - uv.x, step( 0.0, side ) );
     vec3  c = which > 0.5 ? imgB( uv, 1.5 ) : imgLod( uv, 1.5 );
     float slot = pow( 0.5 + 0.5 * cos( slots * y + 2.0 * sin( 0.3 * z ) ), 6.0 );

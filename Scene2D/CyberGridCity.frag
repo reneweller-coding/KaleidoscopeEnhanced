@@ -163,8 +163,8 @@ vec3 facadeLight( vec3 hp, vec3 cell, float hm, float tt, float neo, float cell_
     if ( hm == 2.0 && hp.y > 1.0 && hp.y < 3.5 )
     {
         // Giant Holographic Billboard projecting active photo
-        vec2 b_uv = vec2( fract( hp.z * 0.4 + 0.5 ), ( hp.y - 1.0 ) / 2.5 );
-        vec3 photo_col = img( clamp( b_uv, 0.0, 1.0 ) );
+        vec2 b_uv = vec2( hp.z * 0.4 + 0.5, clamp( ( hp.y - 1.0 ) / 2.5, 0.0, 1.0 ) );
+        vec3 photo_col = img( b_uv );
         // Scanlines on billboard (fading out over 6 .. 14 units since 04.12.2026: farther, a line is under two pixels
         // and the lines beat with the pixels as the billboard comes near)
         photo_col *= 0.8 + 0.2 * sin( hp.y * 80.0 + tt * 10.0 ) * ( 1.0 - smoothstep( 6.0, 14.0, dist ) );

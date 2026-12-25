@@ -37,9 +37,10 @@ uniform float audioAdvance;    ///< The music's advance: integrated tempo-weight
                                ///< backwards).
 uniform float audioLevel;      ///< Overall loudness, 0..1.
 uniform float audioValence;    ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;  ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;  ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                               ///< 0..1 level.
 uniform float audioPhase;      ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioChroma[12]; ///< Pitch-class energies (12 values).
+uniform float audioChroma[12]; ///< Pitch-class energies (12 values, C .. B), 0..1.
 uniform float audioSwell;      ///< Slow loudness envelope, 0..1 (seconds).
 
 uniform float archP; ///< Arch knob: the arches' height, 0..1.
@@ -384,7 +385,7 @@ void main()
     float top = 0.1 + arch_h * sqrt( max( 1.0 - pow( u / 0.72, 2.0 ), 0.0 ) );
     float opening = smoothstep( 0.74, 0.7, abs( u ) ) * smoothstep( top + 0.01, top - 0.01, p.y )
                     * smoothstep( -0.42, -0.4, p.y );
-    vec2  uv = vec2( fract( float( hall ) / 12.0 + u * 0.035 ), 0.5 + p.y * 0.9 );
+    vec2  uv = vec2( float( hall ) / 12.0 + u * 0.035, 0.5 + p.y * 0.9 );
     vec3  view = tone( imgLod( uv, 1.0 ), fh ) * ( 0.25 + 1.2 * lit ) * glow;
     vec3  stone = famCol( fh, 0.4 ) * 0.04 * ( 0.7 + 0.3 * valueNoise2( vec2( a * 20.0, p.y * 20.0 ) ) );
     float rim = exp( -pow( ( abs( u ) - 0.72 ) / 0.02, 2.0 ) ) * step( p.y, top ) * step( -0.4, p.y )

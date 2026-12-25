@@ -132,7 +132,7 @@ void main()
     vec2  q = r * vec2( cos( mir ), sin( mir ) ) * zoom;
     float lr = log( length( q ) + 0.3 ) * 0.9 + sceneAdvance * 0.06;
     float an = atan( q.y, q.x ) * 0.15915494;
-    vec2  uv = vec2( fract( an * 2.0 + lr * 0.3 ), fract( lr * 0.6 ) );
+    vec2  uv = vec2( an * 2.0 + lr * 0.3, lr * 0.6 );
     vec3  tex = img( uv );
 
     // Wedge tint from the palette, keyed by the pitch class so the same note

@@ -119,12 +119,13 @@ mat2 rot2D( float a )
  *
  * @param p      The point. (in)
  * @param power  Power of the bulb. (in)
+ * @param lobes  Lobes round the axis, a whole number: a broken one tears the bulb along the angle's jump. (in)
  * @param trap   Receives the orbit trap. (out)
  *
  * @return
  *   The distance estimate.
  **/
-float mandelbulb( vec3 p, float power, out float trap )
+float mandelbulb( vec3 p, float power, float lobes, out float trap )
 {
     vec3  w = p;
     float m = dot( w, w );
@@ -134,12 +135,12 @@ float mandelbulb( vec3 p, float power, out float trap )
 
     for ( int i = 0; i < 6; ++i )
     {
-        dz = power * pow( m, ( power - 1.0 ) * 0.5 ) * dz + 1.0;
+        dz = max( power, lobes ) * pow( m, ( power - 1.0 ) * 0.5 ) * dz + 1.0;
         r = length( w );
         trap = min( trap, r );
 
         float b = power * acos( clamp( w.y / max( r, 0.001 ), -1.0, 1.0 ) );
-        float a = power * atan( w.x, w.z );
+        float a = lobes * atan( w.x, w.z );
 
         w = p + pow( r, power ) * vec3( sin( b ) * sin( a ), cos( b ), sin( b ) * cos( a ) );
         m = dot( w, w );
@@ -154,6 +155,7 @@ float mandelbulb( vec3 p, float power, out float trap )
 void main()
 {
     float pwr = ( powerP > 0.0 ) ? powerP : 6.0;
+    float lobes = floor( pwr + 0.5 );
     float zm = ( zoomP > 0.0 ) ? zoomP : 1.0;
     float glw = ( glowP > 0.0 ) ? glowP : 1.0;
     float hue = ( hueP > 0.0 ) ? hueP : 0.0;
@@ -189,7 +191,7 @@ void main()
     for ( int i = 0; i < 80; ++i )
     {
         vec3  p = ro + rd * total_dist;
-        float d = mandelbulb( p, active_power, trap );
+        float d = mandelbulb( p, active_power, lobes, trap );
         min_trap = min( min_trap, trap );
 
         glow_acc += exp( -max( d, 0.0 ) * 12.0 ) * ( 0.02 * glw );
@@ -213,12 +215,12 @@ void main()
         // Normal computation
         float dummy_trap;
         float eps = 0.002;
-        vec3  n = normalize( vec3( mandelbulb( p + vec3( eps, 0.0, 0.0 ), active_power, dummy_trap )
-                                       - mandelbulb( p - vec3( eps, 0.0, 0.0 ), active_power, dummy_trap ),
-                                   mandelbulb( p + vec3( 0.0, eps, 0.0 ), active_power, dummy_trap )
-                                       - mandelbulb( p - vec3( 0.0, eps, 0.0 ), active_power, dummy_trap ),
-                                   mandelbulb( p + vec3( 0.0, 0.0, eps ), active_power, dummy_trap )
-                                       - mandelbulb( p - vec3( 0.0, 0.0, eps ), active_power, dummy_trap ) ) );
+        vec3  n = normalize( vec3( mandelbulb( p + vec3( eps, 0.0, 0.0 ), active_power, lobes, dummy_trap )
+                                       - mandelbulb( p - vec3( eps, 0.0, 0.0 ), active_power, lobes, dummy_trap ),
+                                   mandelbulb( p + vec3( 0.0, eps, 0.0 ), active_power, lobes, dummy_trap )
+                                       - mandelbulb( p - vec3( 0.0, eps, 0.0 ), active_power, lobes, dummy_trap ),
+                                   mandelbulb( p + vec3( 0.0, 0.0, eps ), active_power, lobes, dummy_trap )
+                                       - mandelbulb( p - vec3( 0.0, 0.0, eps ), active_power, lobes, dummy_trap ) ) );
 
         // Iridescent Thin-Film Specular Shading
         vec3  light_dir = normalize( vec3( 0.8, 1.2, -0.6 ) );

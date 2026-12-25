@@ -219,7 +219,8 @@ void main()
         // The slideshow photo shows through very dimly, low on the sky.
         // through both photo slots: read from tex0 alone, the photo changed in one frame at its cross-fade's end
         // (02.12.2026, Tools/check_photo_fade.py)
-        vec2 photo_uv = fract( vec2( vHue + time * 0.003, clamp( el, 0.0, 1.0 ) * 0.4 ) );
+        // (there and back round the horizon: neither the photo's edges nor the end of the round shows)
+        vec2 photo_uv = vec2( abs( fract( vHue + time * 0.003 ) * 2.0 - 1.0 ), clamp( el, 0.0, 1.0 ) * 0.4 );
         vec3 photo = ( interpolation * textureLod( tex0, photo_uv, 0.0 )
                        + ( 1.0 - interpolation ) * textureLod( tex1, photo_uv, 0.0 ) )
                          .rgb;
@@ -254,7 +255,7 @@ void main()
     vec2 suv = vec2( vWorld.x / 90.0 + 0.5, clamp( vWorld.y / 40.0, 0.0, 1.0 ) );
     // through both photo slots: read from tex0 alone, the photo changed in one frame at its cross-fade's end
     // (02.12.2026, Tools/check_photo_fade.py)
-    vec2 photo_uv = fract( suv * vec2( 1.0, 0.4 ) + vec2( time * 0.003, 0.0 ) );
+    vec2 photo_uv = suv * vec2( 1.0, 0.4 ) + vec2( time * 0.003, 0.0 );
     vec3 photo = ( interpolation * textureLod( tex0, photo_uv, 0.0 )
                    + ( 1.0 - interpolation ) * textureLod( tex1, photo_uv, 0.0 ) )
                      .rgb;

@@ -29,7 +29,7 @@ uniform float     time;          ///< Seconds since this activation, plus a roll
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
-    vec2 uv = vec2( vSide * 0.5 + 0.5, fract( vLength * 3.0 + time * 0.15 ) );
+    vec2 uv = vec2( vSide * 0.5 + 0.5, vLength * 3.0 + time * 0.15 );
     vec3 photo = ( interpolation * texture( tex0, uv ) + ( 1.0 - interpolation ) * texture( tex1, uv ) ).rgb;
 
     float edge = smoothstep( 0.65, 0.98, abs( vSide ) );

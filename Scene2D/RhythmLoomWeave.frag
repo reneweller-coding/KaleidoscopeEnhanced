@@ -136,7 +136,7 @@ void main()
         float row_idx = floor( s );
         float rw = fract( s ) - 0.5;
         float over = mod( floor( tx ) + row_idx * weave, 2.0 ); // weave pattern: which thread is on top
-        vec2  card_uv = vec2( fract( tx / 32.0 ), fract( row_idx * 0.013 ) );
+        vec2  card_uv = vec2( tx / 32.0, row_idx * 0.013 );
         vec3  weft = img( card_uv ) * 1.3;
         weft = mix( weft, weft * imgPalette( hue * 0.159 + 0.3 ) * 1.5, 0.3 ) * lamp;
         float weft_thread = smoothstep( 0.42, 0.3, abs( rw ) );

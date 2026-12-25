@@ -128,7 +128,9 @@ void main()
 
     // Volumetric 3D laser scan beam sweep
     float scan_pos = mod( time * 0.6, 1.4 ) - 0.7;
-    float laser_beam = exp( -abs( scan_uv.y - scan_pos ) * 35.0 ) * ( 1.5 + 2.5 * audioHigh );
+    float laser_beam = exp( -abs( scan_uv.y - scan_pos ) * 35.0 ) * ( 1.5 + 2.5 * audioHigh )
+                       * smoothstep( 0.7, 0.55, abs( scan_pos ) ); // it comes and goes outside the picture, or fades
+                                                                   // there
 
     // CRT hologram scanlines & dot matrix
     float scanline = sin( gl_FragCoord.y * 1.5 ) * 0.25 + 0.75;

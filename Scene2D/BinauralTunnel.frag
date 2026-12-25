@@ -114,8 +114,9 @@ void main()
     // Wall texture: the photo rolled around the tube, a hair of spiral from
     // the melody (small, so the far wall does not shear).
     float twist = 0.0;
-    vec2  uv = vec2( fract( ( a + z * twist ) * 0.15915494 * 3.0 + sceneAdvance * 0.02 ), fract( z * 0.1 ) );
-    vec3  tex = img( uv );
+    // (the photo's texture runs there and back by itself: a fract() here cut it at its edge)
+    vec2 uv = vec2( ( a + z * twist ) * 0.15915494 * 4.0 + sceneAdvance * 0.02, z * 0.1 ); // four round: it closes
+    vec3 tex = img( uv );
 
     // Ribs streaming past; the kick flashes them.
     float ribs = pow( 0.5 + 0.5 * cos( z * ( ribP > 0.1 ? ribP : 2.0 ) ), 10.0 );

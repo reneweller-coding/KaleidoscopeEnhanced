@@ -34,7 +34,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 
@@ -143,8 +144,9 @@ void main()
     float b = peano( q, l0 + 1 );
     float t = mix( a, b, f );
     float slide = 0.01 * audioAdvance + 0.02 * sceneTime;
-    vec2  uv = vec2( fract( t * 3.0 + slide ), 0.5 + 0.35 * sin( 6.2831853 * t * 1.0 + 0.5 * slide ) );
-    vec3  c = imgLod( uv * 0.8 + 0.1, 0.8 );
+    vec2  uv = vec2( t * 3.0 + slide, 0.5 + 0.28 * sin( 6.2831853 * t * 1.0 + 0.5 * slide ) ); // the photo there and
+                                                                                               // back
+    vec3  c = imgLod( uv, 0.8 );
     vec3  pc = imgLod( p * 0.85 + 0.5, 1.5 );
     vec3  col = mix( c, pc, 0.25 );
     float edge = 0.85 + 0.15 * cos( 60.0 * t );

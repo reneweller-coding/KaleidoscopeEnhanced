@@ -204,9 +204,10 @@ void main()
         vec3  p3n = p3 / sphere_rad;
         float lat = asin( clamp( p3n.y, -1.0, 1.0 ) );
         float lon = atan( p3n.z, p3n.x );
-        vec2  grid = vec2( lon * 3.0, lat * 3.0 ); // ~19 x 9 panels
+        vec2  grid = vec2( lon * 19.0 / 6.2831853, lat * 3.0 ); // 19 x 9 panels, whole ones: the round closes
         vec2  g_id = floor( grid );
-        vec2  g_f = fract( grid );
+        g_id.x = mod( g_id.x, 19.0 );
+        vec2 g_f = fract( grid );
 
         float cell_hash = fract( sin( dot( g_id, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
 

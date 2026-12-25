@@ -219,7 +219,7 @@ void main()
         {
             // Map sample point to 2D UV for source image sampling
             // (both ways round alike and mirrored beyond the photo: neither its edges nor the angle's jump shows)
-            vec2 sample_uv = vec2( abs( atan( p.z, p.x ) ) / 3.14159265, abs( p.y * 0.3 + 0.5 ) );
+            vec2 sample_uv = vec2( atan( abs( p.z ), p.x ) / 3.14159265, abs( p.y * 0.3 + 0.5 ) );
             vec3 img_col = img( 1.0 - abs( 1.0 - sample_uv ) );
 
             // TEMPERATURE ramp, not photo mud: white-hot core, gold shell,

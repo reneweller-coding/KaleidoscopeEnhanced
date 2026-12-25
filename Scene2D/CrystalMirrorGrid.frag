@@ -245,7 +245,7 @@ void main()
 
         // Map reflection ray to source image UV
         // (both ways round alike: neither the photo's edges nor the angle's jump shows)
-        vec2 refl_uv = vec2( abs( atan( R.z, R.x ) ) / 3.14159265, R.y * 0.5 + 0.5 );
+        vec2 refl_uv = vec2( atan( abs( R.z ), R.x ) / 3.14159265, R.y * 0.5 + 0.5 );
         vec3 refl_col = img( refl_uv );
 
         // Refraction dispersion (RGB split on crystal edges)

@@ -148,11 +148,10 @@ void main()
     if ( dot( z, z ) > 1.0 )
         z = z / dot( z, z );
 
-    // The swim: translation along x by t, periodic in the polygon step.
+    // The swim: translation along x by t, periodic in two polygon steps -- after one, light and dark have changed
+    // places where the polygon has four or eight corners.
     float L = 2.0 * re;
-    float t = mod( dir * ( sceneAdvance * 0.22 + sceneTime * 0.04 ), L );
-    if ( t < 0.0 )
-        t += L;
+    float t = mod( dir * ( sceneAdvance * 0.22 + sceneTime * 0.04 ), 2.0 * L ) - L;
     float ch = cosh( t * 0.5 ), sh = sinh( t * 0.5 );
     z = cdiv( z * ch + vec2( sh, 0.0 ), cmul( z, vec2( sh, 0.0 ) ) + vec2( ch, 0.0 ) );
 
@@ -186,19 +185,19 @@ void main()
     // Fish in the domain: local frame centred at the polygon's edge midpoint
     // side, nose pointing along the swim.
     vec2  local = ( z - vec2( u * 0.55, u * 0.22 ) ) / ( u * 0.9 );
-    float wag = 0.25 * sin( sceneTime * 4.0 + inv * 1.3 );
+    float par = mod( inv + flip, 2.0 );
+    float wag = 0.25 * sin( sceneTime * 4.0 + par * 1.3 ); // (the count of inversions is another one after a round)
     float f = fishSdf( local, wag );
     float fish = 1.0 - smoothstep( -0.02, 0.02, f );
     float outline = exp( -abs( f ) * 40.0 );
     // Eye.
     float eye = exp( -dot( local - vec2( 0.22, 0.05 ), local - vec2( 0.22, 0.05 ) ) * 900.0 );
 
-    float par = mod( inv + flip, 2.0 );
-    vec3  light = imgPalette( hue * 0.159 + 0.1 + 0.3 * audioMelodyPitch ) * 1.4 + 0.2;
-    vec3  dark = imgPalette( hue * 0.159 + 0.6 ) * 0.35;
-    vec3  fish_col = mix( light, dark, par );
-    vec3  water = mix( dark * 0.5, light * 0.35, par );
-    vec3  col = mix( water, fish_col, fish );
+    vec3 light = imgPalette( hue * 0.159 + 0.1 + 0.3 * audioMelodyPitch ) * 1.4 + 0.2;
+    vec3 dark = imgPalette( hue * 0.159 + 0.6 ) * 0.35;
+    vec3 fish_col = mix( light, dark, par );
+    vec3 water = mix( dark * 0.5, light * 0.35, par );
+    vec3 col = mix( water, fish_col, fish );
     col += imgPalette( hue * 0.159 + 0.9 ) * outline * 0.35;
     col += vec3( 1.0 ) * eye * ( 0.6 + 1.5 * audioKick );
     // Photo grain on the fish.

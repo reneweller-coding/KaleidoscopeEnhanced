@@ -141,7 +141,7 @@ void main()
     vec2 sky_uv = vec2( vWorld.x / 300.0 + 0.5 + time * 0.003, 0.72 );
     // through both photo slots: read from tex0 alone, the photo changed in one frame at its cross-fade's end
     // (02.12.2026, Tools/check_photo_fade.py)
-    vec2 sky_p = fract( sky_uv );
+    vec2 sky_p = sky_uv;
     vec3 sky = ( interpolation * textureLod( tex0, sky_p, 0.0 )
                  + ( 1.0 - interpolation ) * textureLod( tex1, sky_p, 0.0 ) )
                    .rgb;
