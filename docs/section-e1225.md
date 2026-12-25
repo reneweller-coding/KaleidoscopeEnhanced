@@ -137,13 +137,15 @@ the model's file, so the vertex shader knows it by its height and turns it at it
 the ratio of the teeth, and their teeth lie between those of the wheel.
 
 * The lamp is the only strong light.  A pixel asks for every planet and every wheel whether it stands in the way (a wheel is a rim, spokes and a
-  hub, worked out as such), so the shadows of the spokes wander over the table and over the vault.
+  hub, worked out as such), so the shadows of the spokes wander over the table.  The vault keeps no shadows: a planet's, sixty metres off,
+  was a round, soft, dark spot there, and looked like a stain.
 * Music: 64 lamps on the table's rim are the spectrum, the planets glow by pitch class, on the beat a wave of light runs outwards from the sun.
 
 **PinnedMelody.**  A barrel of brass, twenty metres through, with 331 pins; a comb of 48 steel teeth, the bass on the left.  The pins are a tune
 (broken chords, a bass, a melody; `score()` in `tune.py`), and the same table stands in the shader as bits.  So a tooth is bent up by exactly the pin that
 one sees coming, slips off it, trembles and lights up in that moment.  How brightly a tooth glows is its band of the spectrum; the lamps in the
-dark behind the works, out of focus, are the pitch classes.
+dark behind the works, out of focus, are the pitch classes.  The case's lid of walnut with a sun of brass stands open behind them (worked out, not
+in the model).
 
 * **Turned, not sawn.**  A ring of 17 m radius made as a plate puts a chart of 35 x 35 m on the sheet, empty in its middle: the frame had 28
   texels a unit and used 12 % of its sheet.  The same rings as bodies of revolution: 63 texels a unit, 60 % used.

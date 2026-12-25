@@ -8,7 +8,7 @@
  *  BRASS HEAVENS: an orrery as large as a hall; eight geared wheels carry eight planets round a lamp that is the sun.
  *
  *  The lamp is the only strong light: the planets have their day and night from it, and the shadows of wheels and
- *  planets sweep over the table's blue enamel and over the painted vault.
+ *  planets sweep over the table's blue enamel.
  *
  *    sceneAdvance  -> the wheels turn faster where the music has more in it
  *    audioBarPhase -> on every beat a wave of light runs outwards from the sun (light only; over a drone every 7 s)
@@ -236,12 +236,11 @@ vec3 shine( float r2 )
  * @param p     Where one looks from. (in)
  * @param d     The direction (unit). (in)
  * @param px    Width of a pixel in radians; a mirrored picture may be coarser. (in)
- * @param fine  Are its shadows worth working out? (in)
  *
  * @return
  *   Its light.
  **/
-vec3 hall( vec3 p, vec3 d, float px, bool fine )
+vec3 hall( vec3 p, vec3 d, float px )
 {
     float b = dot( p, d ), t = -b + sqrt( max( b * b - dot( p, p ) + VAULT * VAULT, 0.0 ) );
     float down = d.y < -1e-4 ? ( GROUND - p.y ) / d.y : 1.0e5;
@@ -266,7 +265,7 @@ vec3 hall( vec3 p, vec3 d, float px, bool fine )
     float gold = 1.0 - smoothstep( 0.020, 0.020 + w, rib ), step_ = 1.0 - smoothstep( 0.045, 0.045 + w, rib );
     vec3  col = mix( vec3( 0.010, 0.020, 0.075 ), vec3( 0.006, 0.010, 0.030 ), clamp( u.y, 0.0, 1.0 ) )
                 * ( 1.0 - 0.75 * step_ );
-    vec3  light = shine( 2.6e3 ) * ( fine ? sunlit( q, -1 ) : 1.0 );
+    vec3  light = shine( 2.6e3 );
     vec3  star = starLayer( u, 26.0, 0.30, max( px, 0.0016 ) ) * 3.0 + starLayer( u, 60.0, 0.45, max( px, 0.0010 ) );
     col = col * light * 19.0 + star * vec3( 1.0, 0.78, 0.44 ) * light * 26.0 * ( 1.0 - step_ );
     return col + vec3( 0.75, 0.48, 0.17 ) * gold * light * 5.5 * ( 0.75 + 0.25 * u.y );
@@ -284,7 +283,7 @@ vec3 hall( vec3 p, vec3 d, float px, bool fine )
  **/
 vec3 mirror( vec3 p, vec3 r, float soft, int self )
 {
-    vec3  col = hall( p, r, 0.004 + 0.10 * soft, false );
+    vec3  col = hall( p, r, 0.004 + 0.10 * soft );
     float near = 1.0e4;
     if ( r.y < -0.01 && p.y > FLOOR + 0.05 )
     {
@@ -341,7 +340,7 @@ void main()
     float px = clamp( length( fwidth( d ) ), 1e-4, 0.01 ), far = dist;
     if ( vPart == 0 )
     {
-        col = hall( vEye, d, px, true );
+        col = hall( vEye, d, px );
         far = 120.0;
     }
     else
