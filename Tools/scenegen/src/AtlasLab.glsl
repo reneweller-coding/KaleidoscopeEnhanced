@@ -4,7 +4,7 @@
  * azimuthal, gnomonic, Hammer, Eckert IV, Craster's parabolic, Lambert's cylinder, Miller, Gall's stereographic,
  * Bonne, Werner's heart, the equidistant cone. The globe turns about changing axes (spinning, tumbling, precessing,
  * nodding, seen from the pole, tilted, two axes at once, drifting); a third stage lights it (flat, a turning sun with
- * a soft terminator, a dimmed rim, the world doubled and mirrored); a fourth chooses the view (the whole map, tiled
+ * a soft terminator, a dimmed rim, the photo two or three times round the world); a fourth chooses the view (the whole map, tiled
  * copies, a zoom, a deeper zoom). Beyond the outline the photo itself continues, dimmed. It plays in acts
  * (labActs()): every act shows another class in every stage and stands in a room of its own -- a plane, a ground,
  * balls, cloth, panels --, and a new section of the music brings another look.
@@ -181,7 +181,9 @@ vec3 atlasLook(ivec4 k, ivec4 kv, vec2 p, float t, float hd, float zm, float sw)
     vec3 s2 = atlasRot(k.y, kv.y, t, hd) * s;
     float lon = atan(s2.y, s2.x);
     float lat = asin(clamp(s2.z, -1.0, 1.0));
-    vec2 uv = vec2(abs(lon) / 3.14159265 * (k.z == 3 ? lv(kv.z, 12.0, 1.4, 2.6) : 1.0), lat / 3.14159265 + 0.5);
+    // the photo on one half of the globe, its surroundings on the other: round the world they close by themselves (two
+    // photos are the tile's period and the mirror's), so no meridian mirrors any more
+    vec2 uv = vec2(lon / 3.14159265 * (k.z == 3 ? 2.0 + float(lk(kv.z, 12.0, 2)) : 1.0), lat / 3.14159265 + 0.5);
     vec3 col = labImg(uv, lv(kv.z, 11.0, 0.3, 0.9));
     if (k.z == 1) {
         float a = lv(kv.z, 1.0, 0.1, 0.3) * t;

@@ -7,9 +7,9 @@
  *  @brief
  *  DEFECT LAB: a photo kaleidoscope with crystal flaws -- the photo folded into the fundamental triangle of a
  *  hexagonal or a square lattice of mirrors, and then the lattice damaged: a pair of dislocations (an extra half
- *  row of cells), a five-fold or seven-fold disclination (a wedge of the pattern removed or added), a twin boundary
- *  (the pattern mirrored across a line), a grain boundary (a half plane turned by a few degrees), or several of
- *  them together.
+ *  row of cells), a disclination (a sector of the pattern too few or too many, round one of its centres), a twin
+ *  boundary (the pattern mirrored across a line), two grains turned against each other with the lattice bent
+ *  between them, or a disclination before a twin boundary.
  *
  *  The flaws wander, circle, and approach one another until the pair of dislocations cancels and the lattice heals,
  *  then split again. The second stage chooses the flaw, the third how the flaws move, the fourth how fine the
@@ -19,7 +19,7 @@
  *  another look.
  *
  *  Audio Reactivity (structure, not only light):
- *    audioSwell      -> the flaws' strength and the grain boundary's misorientation
+ *    audioSwell      -> how far the lattice gives way round the flaws and the grains' misorientation
  *    audioPhase      -> the flaws' wandering (integrated)
  *    audioHarmAdvance -> the pair of dislocations approaches or parts with each harmonic change (integrated)
  *    audioSectionId/Age -> a new section re-rolls every stage (a new lattice, a new flaw)
@@ -50,27 +50,29 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
                                 ///< back).
 uniform float audioSectionId; ///< Slot of the current song section in the analyzer's fingerprint store (-1: none yet).
 uniform float audioSectionPrev; ///< Slot of the previous song section.
-uniform float audioSectionAge;  ///< Seconds since the current song section began.
+uniform float audioSectionAge;  ///< Seconds since the current song section began (starts over at every change).
 uniform float audioKick;        ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioSnare;       ///< Snare envelope, 0..1.
 uniform float audioHat;         ///< Hi-hat / cymbal onset envelope, 0..1.
-uniform float audioMelodyPitch; ///< Pitch of the melody, 0..1 over the tracked range.
+uniform float audioMelodyPitch; ///< Pitch of the melody, 0..1 (60 .. 1200 Hz, searched above 150); held while none
+                                ///< sounds.
 uniform float audioMelodyConf;  ///< How sure the analysis is that a melody sounds, 0..1 (0 for drums, noise and
                                 ///< silence).
 uniform float audioStereoBal;   ///< Where the weight of the sound sits: -1 left .. 0 centre (and mono) .. +1 right, a
                                 ///< second-long average.
 uniform float audioBuildUp;     ///< Build-up toward a drop, 0..1.
 uniform float audioBarPhase;    ///< Position within the current bar, 0..1.
-uniform float audioBass;        ///< Bass band level, 0..1.
-uniform float audioMid;         ///< Mid band level, 0..1.
-uniform float audioHigh;        ///< High band level, 0..1.
+uniform float audioBass;        ///< Bass band level (60-150 Hz), 0..1.
+uniform float audioMid;         ///< Mid band level (500-2000 Hz), 0..1.
+uniform float audioHigh;        ///< High band level (above 6 kHz), 0..1.
 
 uniform float seedP; ///< Seed knob: the acts' seed, 0..1.
 uniform float cellP; ///< Cell size knob, 0..1.
@@ -151,6 +153,31 @@ vec2 mirrorUV( vec2 uv )
 {
     return 1.0 - abs( fract( uv * 0.5 ) * 2.0 - 1.0 );
 }
+uniform sampler2D texEndless0; ///< The photo in tex0 with its surroundings
+uniform sampler2D texEndless1; ///< The photo in tex1 with its surroundings
+uniform vec4      endlessAmt;  ///< How much of its tile each of the four shows, 0 (mirrored at the edge) .. 1
+
+/**  The photo t at uv, e its tile and on how much of that it shows.
+ *
+ * @param t    The photo. (in)
+ * @param e    Its tile of 2 x 2 photos. (in)
+ * @param on   How much of that it shows, 0..1. (in)
+ * @param uv   The point. (in)
+ * @param lod  The mip level. (in)
+ *
+ * @return
+ *   The colour, and the depth map (w).
+ **/
+vec4 photoTap( sampler2D t, sampler2D e, float on, vec2 uv, float lod )
+{
+    float w = on;
+    vec4  c = vec4( 0.0 );
+    if ( w < 1.0 )
+        c = textureLod( t, mirrorUV( uv ), lod ) * ( 1.0 - w );
+    if ( w > 0.0 )
+        c += textureLod( e, 0.5 * uv, lod ) * w;
+    return c;
+}
 /**  The photo at a mip level: lod 0 is full detail, ~4 a soft field, ~7 broad masses.
  *
  * @param uv   Coordinate in the photo (mirror-repeated outside 0..1). (in)
@@ -161,8 +188,9 @@ vec2 mirrorUV( vec2 uv )
  **/
 vec3 imgLod( vec2 uv, float lod )
 {
-    uv = mirrorUV( uv );
-    return ( interpolation * textureLod( tex0, uv, lod ) + ( 1.0 - interpolation ) * textureLod( tex1, uv, lod ) ).rgb;
+    return ( interpolation * photoTap( tex0, texEndless0, endlessAmt.x, uv, lod )
+             + ( 1.0 - interpolation ) * photoTap( tex1, texEndless1, endlessAmt.y, uv, lod ) )
+        .rgb;
 }
 /**  Luminance of a colour (Rec. 601 weights).
  *
@@ -221,13 +249,8 @@ void finish( vec3 col )
  **/
 float photoDepthLod( vec2 uv, float lod )
 {
-    uv = mirrorUV( uv );
-    float w0 = interpolation * photoDepthAmt.x, w1 = ( 1.0 - interpolation ) * photoDepthAmt.y;
-    // The sum as it is, not divided by w0 + w1: divided, a photo with a map stood at its full depth from the first
-    // frame of the cross-fade out of a photo without one (and to the last frame of the fade into one), and whatever
-    // a scene does with the depth came or went in one frame (ChainLab2D in the SpaceAmbient show,
-    // Tools/fade_screen.py, 03.12.2026).  Two photos with maps sum to 1 as before.
-    return w0 * textureLod( tex0, uv, lod ).a + w1 * textureLod( tex1, uv, lod ).a;
+    return interpolation * photoDepthAmt.x * photoTap( tex0, texEndless0, endlessAmt.x, uv, lod ).a
+           + ( 1.0 - interpolation ) * photoDepthAmt.y * photoTap( tex1, texEndless1, endlessAmt.y, uv, lod ).a;
 }
 
 /**  Writes the pixel's depth for whatever reads the scene's depth (the depth effects, the 2.5D parallax, the stereo):
@@ -259,9 +282,10 @@ void photoDepthOut( float d )
  **/
 vec4 imgDepthOff( vec2 uv, vec2 o0, vec2 o1, float lod )
 {
-    vec4  a = textureLod( tex0, mirrorUV( uv + o0 ), lod ), b = textureLod( tex1, mirrorUV( uv + o1 ), lod );
+    vec4  a = photoTap( tex0, texEndless0, endlessAmt.x, uv + o0, lod ),
+          b = photoTap( tex1, texEndless1, endlessAmt.y, uv + o1, lod );
     float w0 = interpolation * photoDepthAmt.x, w1 = ( 1.0 - interpolation ) * photoDepthAmt.y;
-    return vec4( ( interpolation * a + ( 1.0 - interpolation ) * b ).rgb, w0 * a.a + w1 * b.a ); // (the plain sum)
+    return vec4( ( interpolation * a + ( 1.0 - interpolation ) * b ).rgb, w0 * a.a + w1 * b.a );
 }
 
 /**  How far one photo's subject lies from the picture's centre (plan M2): the shift that puts it where the fold's
@@ -1188,24 +1212,38 @@ uniform float depthLook;  ///< 4: the subject anchor (plan M2) -- each photo is 
                           ///< anchor and frequency by depth (plan P3); 0: the old look
 uniform float depthVar;   ///< the variant of look 6, 0..99: freqDepth()'s constants; 0 = the middle of every range
 float         gPhD = 0.0; ///< the photo's depth at the look's photo lookup, 0 far .. 1 near (photoDepthLod)
+/**  How the lattice of triangles is turned.
+ *
+ * @param vi  The lattice's variant 0..99. (in)
+ *
+ * @return
+ *   The angle in radians.
+ **/
+float defTurn( int vi )
+{
+    return lv( vi, 3.0, -0.5, 0.5 );
+}
+
 /**  Folds a point into the fundamental triangle of a mirror lattice.
  *
  * @param lat  The lattice: 0 hexagonal (the 30-60-90 triangle), 1 square (the 45-45-90 triangle). (in)
  * @param vi   The lattice's variant 0..99: its orientation and offset. (in)
  * @param q    The point (the lattice's cells are one unit across). (in)
+ * @param off  How far the lattice stands off its own middle, 0..1: 0 keeps a centre of its turns at the origin.
+ *             (in)
  *
  * @return
  *   The point inside the fundamental triangle.
  **/
-vec2 defFold( int lat, int vi, vec2 q )
+vec2 defFold( int lat, int vi, vec2 q, float off )
 {
-    q += vec2( lv( vi, 1.0, -0.5, 0.5 ), lv( vi, 2.0, -0.5, 0.5 ) );
+    q += off * vec2( lv( vi, 1.0, -0.5, 0.5 ), lv( vi, 2.0, -0.5, 0.5 ) );
     if ( lat == 1 )
     {
         q = abs( fract( q + 0.5 ) * 2.0 - 1.0 ) * 0.5;
         return vec2( max( q.x, q.y ), min( q.x, q.y ) );
     }
-    float ro = lv( vi, 3.0, -0.5, 0.5 );
+    float ro = defTurn( vi );
     for ( int i = 0; i < 6; ++i )
     {
         for ( int j = 0; j < 3; ++j )
@@ -1220,54 +1258,58 @@ vec2 defFold( int lat, int vi, vec2 q )
     return q;
 }
 
-/**  The displacement a flaw puts on the lattice at a place.
+/**  The place in the lattice a flaw brings to a place on the screen.
  *
- * @param flaw  The flaw, 0..5: dislocation pair, five-fold, seven-fold, twin boundary, grain boundary, mixed. (in)
+ * @param flaw  The flaw, 0..5: dislocation pair, a sector too few, a sector too many, twin boundary, bend, a sector
+ *              too few before a twin boundary. (in)
  * @param vi    The flaw's variant 0..99: its centre's path, the translation, the boundary's angle. (in)
  * @param p     The place. (in)
  * @param t     The clock. (in)
  * @param sep   The separation of a dislocation pair, 0 (cancelled) .. 1. (in)
- * @param st    The strength. (in)
- * @param m     The lattice's rotation order (6 or 4). (in)
+ * @param st    How far the lattice gives way round the flaw. (in)
+ * @param lat   The lattice (defFold()). (in)
+ * @param ro    The lattice's orientation (defTurn()). (in)
+ * @param size  The lattice's cells per screen height. (in)
  *
  * @return
- *   The displaced place.
+ *   The place in the lattice, its cells one unit across.
+ *
+ * Every flaw closes: once round a dislocation the way is a whole step of the lattice, once round a disclination a turn
+ * the lattice has, so no line of the flaw's making runs through the picture.
  **/
-vec2 defFlaw( int flaw, int vi, vec2 p, float t, float sep, float st, float m )
+vec2 defFlaw( int flaw, int vi, vec2 p, float t, float sep, float st, int lat, float ro, float size )
 {
     vec2 c1 = lv( vi, 1.0, 0.1, 0.4 )
               * vec2( cos( lv( vi, 2.0, 0.08, 0.26 ) * t ), sin( lv( vi, 3.0, 0.06, 0.2 ) * t ) );
-    vec2 c2 = c1
-              + sep * lv( vi, 4.0, 0.2, 0.5 )
-                    * vec2( cos( lv( vi, 5.0, 0.1, 0.3 ) * t + 1.0 ), sin( lv( vi, 5.0, 0.1, 0.3 ) * t + 1.0 ) );
-    vec2 b = m > 5.0 ? ( lk( vi, 6.0, 2 ) == 0 ? vec2( 0.0, 2.0 ) : vec2( 0.0, -2.0 ) )
-                     : ( lk( vi, 6.0, 2 ) == 0 ? vec2( 1.0, 0.0 ) : vec2( 0.0, 1.0 ) ); // a translation of the lattice
-    if ( flaw == 0 || flaw == 5 )
+    if ( flaw == 0 )
     {
-        vec2 q = p;
-        q += b * st * ( atan( p.y - c1.y, p.x - c1.x ) / 6.2831853 );
-        q -= b * st * ( atan( p.y - c2.y, p.x - c2.x ) / 6.2831853 );
-        if ( flaw == 0 )
-            return q;
-        p = q;
+        float w = lv( vi, 5.0, 0.1, 0.3 ) * t + 1.0;
+        vec2  d1 = p - c1, d2 = d1 - sep * lv( vi, 4.0, 0.2, 0.5 ) * vec2( cos( w ), sin( w ) );
+        float a = lat == 1 ? 1.5707963 * float( lk( vi, 6.0, 2 ) )
+                           : 1.5707963 + ro + 3.1415927 * float( lk( vi, 6.0, 2 ) );
+        vec2  b = ( lat == 1 ? 1.0 : 2.0 ) * vec2( cos( a ), sin( a ) ); // a translation of the lattice
+        return p * size + b * ( atan( d1.y, d1.x ) - atan( d2.y, d2.x ) ) / 6.2831853
+               + 0.12 * st * vec2( -b.y, b.x ) * log( ( dot( d1, d1 ) + 0.01 ) / ( dot( d2, d2 ) + 0.01 ) );
     }
-    if ( flaw == 1 || flaw == 2 || flaw == 5 )
-    {
-        float sg = flaw == 2 ? -1.0 : 1.0;
-        vec2  d = p - c1;
-        return c1 + rot2( sg * st * lv( vi, 7.0, 0.6, 1.4 ) * atan( d.y, d.x ) / m ) * d;
-    }
-    if ( flaw == 3 )
+    if ( flaw == 3 || flaw == 5 )
     {
         float ta = lv( vi, 8.0, -0.6, 1.0 ) + lv( vi, 9.0, 0.02, 0.08 ) * t;
         vec2  n = vec2( cos( ta ), sin( ta ) );
-        float s = dot( p - c1, n );
-        return s < 0.0 ? p - 2.0 * s * n : p;
+        float s = dot( flaw == 3 ? p - c1 : p + c1, n );
+        if ( s < 0.0 )
+            p -= 2.0 * s * n;
+        if ( flaw == 3 )
+            return p * size;
     }
-    float ga = lv( vi, 8.0, -0.1, 1.1 ) + lv( vi, 9.0, 0.02, 0.06 ) * t;
-    vec2  n = vec2( cos( ga ), sin( ga ) );
-    float s = dot( p - c1, n );
-    return s < 0.0 ? c1 + rot2( lv( vi, 10.0, 0.12, 0.38 ) * st ) * ( p - c1 ) : p;
+    vec2 d = p - c1;
+    if ( flaw == 4 )
+    { // two grains, turned against each other; between them the lattice bends
+        float ga = lv( vi, 8.0, -0.1, 1.1 ) + lv( vi, 9.0, 0.02, 0.06 ) * t;
+        float s = dot( d, vec2( cos( ga ), sin( ga ) ) );
+        return ( c1 + rot2( lv( vi, 10.0, 0.12, 0.38 ) * st * smoothstep( 0.16, -0.16, s ) ) * d ) * size;
+    }
+    float turn = ( flaw == 2 ? -1.0 : 1.0 ) * atan( d.y, d.x ) / ( lat == 1 ? 4.0 : 3.0 );
+    return rot2( turn + 0.5 * st * lv( vi, 7.0, -0.3, 0.9 ) * exp( -5.0 * dot( d, d ) ) ) * d * size;
 }
 
 /**  One look of the lab.
@@ -1289,8 +1331,8 @@ vec3 defLook( ivec4 k, ivec4 kv, vec2 p, float t, float hd, float cs, float st )
     float sep = k.z == 2 ? 0.5 + lv( kv.z, 2.0, 0.3, 0.7 ) * cos( lv( kv.z, 1.0, 0.15, 0.35 ) * t + 0.6 * hd )
                          : lv( kv.z, 3.0, 0.4, 1.0 );
     float tt = k.z == 1 ? t * lv( kv.z, 4.0, 1.0, 2.4 ) : t;
-    vec2  q = defFlaw( k.y, kv.y, p, tt, sep, st, k.x == 0 ? 6.0 : 4.0 ) * size;
-    vec2  f = defFold( k.x, kv.x, q );
+    vec2  q = defFlaw( k.y, kv.y, p, tt, sep, st, k.x, defTurn( kv.x ), size );
+    vec2  f = defFold( k.x, kv.x, q, k.y == 1 || k.y == 2 || k.y == 5 ? 0.0 : 1.0 );
     vec2  puv = f * lv( kv.x, 4.0, 1.0, 2.2 ) + lv( kv.x, 5.0, 0.0, 0.2 );
     float plod = 0.5 + gLabLod;
     if ( depthLook > 3.5 )

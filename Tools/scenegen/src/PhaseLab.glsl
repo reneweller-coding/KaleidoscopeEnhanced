@@ -47,6 +47,25 @@ vec3 softTex(sampler2D s, vec2 uv, float lod)
            + g1.y * (g0.x * textureLod(s, vec2(a.x, b.y), lod).rgb + g1.x * textureLod(s, b, lod).rgb);
 }
 
+/**  One photo smooth to the second order, beyond its edge its surroundings (as photoTap()).
+ *
+ * @param s    The photo. (in)
+ * @param e    Its tile of 2 x 2 photos. (in)
+ * @param on   How much of that it shows, 0..1. (in)
+ * @param uv   The point. (in)
+ * @param lod  The mip level, a whole number. (in)
+ *
+ * @return
+ *   The smooth value.
+ **/
+vec3 softTap(sampler2D s, sampler2D e, float on, vec2 uv, float lod)
+{
+    vec3 c = vec3(0.0);
+    if (on < 1.0) c = (1.0 - on) * softTex(s, mirrorUV(uv), lod);
+    if (on > 0.0) c += on * softTex(e, 0.5 * uv, lod);
+    return c;
+}
+
 /**  The photo at one scale, smooth.
  *
  * @param uv   The point. (in)
@@ -57,10 +76,9 @@ vec3 softTex(sampler2D s, vec2 uv, float lod)
  **/
 vec3 scaleAt(vec2 uv, float lod)
 {
-    uv = mirrorUV(uv);
     vec3 c = vec3(0.0);
-    if (interpolation > 0.001) c += interpolation * softTex(tex0, uv, lod);
-    if (interpolation < 0.999) c += (1.0 - interpolation) * softTex(tex1, uv, lod);
+    if (interpolation > 0.001) c += interpolation * softTap(tex0, texEndless0, endlessAmt.x, uv, lod);
+    if (interpolation < 0.999) c += (1.0 - interpolation) * softTap(tex1, texEndless1, endlessAmt.y, uv, lod);
     return c;
 }
 

@@ -1,9 +1,9 @@
 //@doc
  * @brief DEFECT LAB: a photo kaleidoscope with crystal flaws -- the photo folded into the fundamental triangle of a
  * hexagonal or a square lattice of mirrors, and then the lattice damaged: a pair of dislocations (an extra half row
- * of cells), a five-fold or seven-fold disclination (a wedge of the pattern removed or added), a twin boundary (the
- * pattern mirrored across a line), a grain boundary (a half plane turned by a few degrees), or several of them
- * together. The flaws wander, circle, and approach one another until the pair of dislocations cancels and the lattice
+ * of cells), a disclination (a sector of the pattern too few or too many, round one of its centres), a twin boundary
+ * (the pattern mirrored across a line), two grains turned against each other with the lattice bent between them, or a
+ * disclination before a twin boundary. The flaws wander, circle, and approach one another until the pair of dislocations cancels and the lattice
  * heals, then split again. The second stage chooses the flaw, the third how the flaws move, the fourth how fine the
  * lattice is. The photo lies in the fundamental domain and shows the flaws as faults of the pattern; every seam is a
  * true crystallographic one. It plays in acts (labActs()): every act shows another class in every stage and stands in
@@ -11,7 +11,7 @@
  * look.
  *
  * Audio Reactivity (structure, not only light):
- *   audioSwell      -> the flaws' strength and the grain boundary's misorientation
+ *   audioSwell      -> how far the lattice gives way round the flaws and the grains' misorientation
  *   audioPhase      -> the flaws' wandering (integrated)
  *   audioHarmAdvance -> the pair of dislocations approaches or parts with each harmonic change (integrated)
  *   audioSectionId/Age -> a new section re-rolls every stage (a new lattice, a new flaw)
@@ -32,23 +32,33 @@
 uniform float depthLook;   // 4: the subject anchor (plan M2) -- each photo is sampled around its own subject; 6: the anchor and frequency by depth (plan P3); 0: the old look
 uniform float depthVar;    // the variant of look 6, 0..99: freqDepth()'s constants; 0 = the middle of every range
 float gPhD = 0.0;   // the photo's depth at the look's photo lookup, 0 far .. 1 near (photoDepthLod)
+/**  How the lattice of triangles is turned.
+ *
+ * @param vi  The lattice's variant 0..99. (in)
+ *
+ * @return
+ *   The angle in radians.
+ **/
+float defTurn(int vi) { return lv(vi, 3.0, -0.5, 0.5); }
+
 /**  Folds a point into the fundamental triangle of a mirror lattice.
  *
  * @param lat  The lattice: 0 hexagonal (the 30-60-90 triangle), 1 square (the 45-45-90 triangle). (in)
  * @param vi   The lattice's variant 0..99: its orientation and offset. (in)
  * @param q    The point (the lattice's cells are one unit across). (in)
+ * @param off  How far the lattice stands off its own middle, 0..1: 0 keeps a centre of its turns at the origin. (in)
  *
  * @return
  *   The point inside the fundamental triangle.
  **/
-vec2 defFold(int lat, int vi, vec2 q)
+vec2 defFold(int lat, int vi, vec2 q, float off)
 {
-    q += vec2(lv(vi, 1.0, -0.5, 0.5), lv(vi, 2.0, -0.5, 0.5));
+    q += off * vec2(lv(vi, 1.0, -0.5, 0.5), lv(vi, 2.0, -0.5, 0.5));
     if (lat == 1) {
         q = abs(fract(q + 0.5) * 2.0 - 1.0) * 0.5;
         return vec2(max(q.x, q.y), min(q.x, q.y));
     }
-    float ro = lv(vi, 3.0, -0.5, 0.5);
+    float ro = defTurn(vi);
     for (int i = 0; i < 6; ++i) {
         for (int j = 0; j < 3; ++j) {
             float a = 1.0471976 * float(j) + 1.5707963 + ro;
@@ -61,46 +71,51 @@ vec2 defFold(int lat, int vi, vec2 q)
     return q;
 }
 
-/**  The displacement a flaw puts on the lattice at a place.
+/**  The place in the lattice a flaw brings to a place on the screen.
  *
- * @param flaw  The flaw, 0..5: dislocation pair, five-fold, seven-fold, twin boundary, grain boundary, mixed. (in)
+ * Every flaw closes: once round a dislocation the way is a whole step of the lattice, once round a disclination a turn
+ * the lattice has, so no line of the flaw's making runs through the picture.
+ *
+ * @param flaw  The flaw, 0..5: dislocation pair, a sector too few, a sector too many, twin boundary, bend, a sector too
+ *              few before a twin boundary. (in)
  * @param vi    The flaw's variant 0..99: its centre's path, the translation, the boundary's angle. (in)
  * @param p     The place. (in)
  * @param t     The clock. (in)
  * @param sep   The separation of a dislocation pair, 0 (cancelled) .. 1. (in)
- * @param st    The strength. (in)
- * @param m     The lattice's rotation order (6 or 4). (in)
+ * @param st    How far the lattice gives way round the flaw. (in)
+ * @param lat   The lattice (defFold()). (in)
+ * @param ro    The lattice's orientation (defTurn()). (in)
+ * @param size  The lattice's cells per screen height. (in)
  *
  * @return
- *   The displaced place.
+ *   The place in the lattice, its cells one unit across.
  **/
-vec2 defFlaw(int flaw, int vi, vec2 p, float t, float sep, float st, float m)
+vec2 defFlaw(int flaw, int vi, vec2 p, float t, float sep, float st, int lat, float ro, float size)
 {
     vec2 c1 = lv(vi, 1.0, 0.1, 0.4) * vec2(cos(lv(vi, 2.0, 0.08, 0.26) * t), sin(lv(vi, 3.0, 0.06, 0.2) * t));
-    vec2 c2 = c1 + sep * lv(vi, 4.0, 0.2, 0.5) * vec2(cos(lv(vi, 5.0, 0.1, 0.3) * t + 1.0), sin(lv(vi, 5.0, 0.1, 0.3) * t + 1.0));
-    vec2 b = m > 5.0 ? (lk(vi, 6.0, 2) == 0 ? vec2(0.0, 2.0) : vec2(0.0, -2.0)) : (lk(vi, 6.0, 2) == 0 ? vec2(1.0, 0.0) : vec2(0.0, 1.0));   // a translation of the lattice
-    if (flaw == 0 || flaw == 5) {
-        vec2 q = p;
-        q += b * st * (atan(p.y - c1.y, p.x - c1.x) / 6.2831853);
-        q -= b * st * (atan(p.y - c2.y, p.x - c2.x) / 6.2831853);
-        if (flaw == 0) return q;
-        p = q;
+    if (flaw == 0) {
+        float w = lv(vi, 5.0, 0.1, 0.3) * t + 1.0;
+        vec2 d1 = p - c1, d2 = d1 - sep * lv(vi, 4.0, 0.2, 0.5) * vec2(cos(w), sin(w));
+        float a = lat == 1 ? 1.5707963 * float(lk(vi, 6.0, 2)) : 1.5707963 + ro + 3.1415927 * float(lk(vi, 6.0, 2));
+        vec2 b = (lat == 1 ? 1.0 : 2.0) * vec2(cos(a), sin(a));   // a translation of the lattice
+        return p * size + b * (atan(d1.y, d1.x) - atan(d2.y, d2.x)) / 6.2831853
+               + 0.12 * st * vec2(-b.y, b.x) * log((dot(d1, d1) + 0.01) / (dot(d2, d2) + 0.01));
     }
-    if (flaw == 1 || flaw == 2 || flaw == 5) {
-        float sg = flaw == 2 ? -1.0 : 1.0;
-        vec2 d = p - c1;
-        return c1 + rot2(sg * st * lv(vi, 7.0, 0.6, 1.4) * atan(d.y, d.x) / m) * d;
-    }
-    if (flaw == 3) {
+    if (flaw == 3 || flaw == 5) {
         float ta = lv(vi, 8.0, -0.6, 1.0) + lv(vi, 9.0, 0.02, 0.08) * t;
         vec2 n = vec2(cos(ta), sin(ta));
-        float s = dot(p - c1, n);
-        return s < 0.0 ? p - 2.0 * s * n : p;
+        float s = dot(flaw == 3 ? p - c1 : p + c1, n);
+        if (s < 0.0) p -= 2.0 * s * n;
+        if (flaw == 3) return p * size;
     }
-    float ga = lv(vi, 8.0, -0.1, 1.1) + lv(vi, 9.0, 0.02, 0.06) * t;
-    vec2 n = vec2(cos(ga), sin(ga));
-    float s = dot(p - c1, n);
-    return s < 0.0 ? c1 + rot2(lv(vi, 10.0, 0.12, 0.38) * st) * (p - c1) : p;
+    vec2 d = p - c1;
+    if (flaw == 4) {   // two grains, turned against each other; between them the lattice bends
+        float ga = lv(vi, 8.0, -0.1, 1.1) + lv(vi, 9.0, 0.02, 0.06) * t;
+        float s = dot(d, vec2(cos(ga), sin(ga)));
+        return (c1 + rot2(lv(vi, 10.0, 0.12, 0.38) * st * smoothstep(0.16, -0.16, s)) * d) * size;
+    }
+    float turn = (flaw == 2 ? -1.0 : 1.0) * atan(d.y, d.x) / (lat == 1 ? 4.0 : 3.0);
+    return rot2(turn + 0.5 * st * lv(vi, 7.0, -0.3, 0.9) * exp(-5.0 * dot(d, d))) * d * size;
 }
 
 /**  One look of the lab.
@@ -121,8 +136,8 @@ vec3 defLook(ivec4 k, ivec4 kv, vec2 p, float t, float hd, float cs, float st)
     float size = cs * (k.w == 0 ? 0.6 : (k.w == 1 ? 1.0 : 1.7)) * lv(kv.w, 1.0, 0.8, 1.2);
     float sep = k.z == 2 ? 0.5 + lv(kv.z, 2.0, 0.3, 0.7) * cos(lv(kv.z, 1.0, 0.15, 0.35) * t + 0.6 * hd) : lv(kv.z, 3.0, 0.4, 1.0);
     float tt = k.z == 1 ? t * lv(kv.z, 4.0, 1.0, 2.4) : t;
-    vec2 q = defFlaw(k.y, kv.y, p, tt, sep, st, k.x == 0 ? 6.0 : 4.0) * size;
-    vec2 f = defFold(k.x, kv.x, q);
+    vec2 q = defFlaw(k.y, kv.y, p, tt, sep, st, k.x, defTurn(kv.x), size);
+    vec2 f = defFold(k.x, kv.x, q, k.y == 1 || k.y == 2 || k.y == 5 ? 0.0 : 1.0);
     vec2 puv = f * lv(kv.x, 4.0, 1.0, 2.2) + lv(kv.x, 5.0, 0.0, 0.2);
     float plod = 0.5 + gLabLod;
     if (depthLook > 3.5) {   // the subject anchor (plan M2); without it the colour stays bit for bit

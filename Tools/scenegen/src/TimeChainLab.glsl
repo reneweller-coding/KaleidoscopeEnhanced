@@ -45,7 +45,7 @@ vec2 chainMap(int m, int vi, vec2 q, float t, float st)
         return r * vec2(cos(an), sin(an));
     }
     if (m == 1) {
-        float A = (4.0 + float(lk(vi, 3.0, 3))) * atan(q.y, q.x) / 6.2831853;
+        float A = 4.0 * float(1 + lk(vi, 3.0, 2)) * atan(q.y, q.x) / 6.2831853;   // two photos (4) or four: only they close round the centre
         return vec2(log(max(r, 1e-3)) * lv(vi, 4.0, 0.6, 1.2) - lv(vi, 5.0, 0.05, 0.15) * t + A, A);
     }
     if (m == 2) return q * (1.0 + lv(vi, 1.0, 0.06, 0.18) * st * sin(lv(vi, 2.0, 8.0, 20.0) * r - lv(vi, 3.0, 0.4, 1.2) * t));
@@ -61,7 +61,22 @@ vec2 chainMap(int m, int vi, vec2 q, float t, float st)
         return q - 2.0 * min(dot(q, n) - lv(vi, 3.0, 0.0, 0.2) * sin(lv(vi, 4.0, 0.1, 0.3) * t), 0.0) * n;
     }
     if (m == 6) return q + lv(vi, 1.0, 0.05, 0.15) * st * vec2(sin(lv(vi, 2.0, 3.0, 7.0) * q.y + lv(vi, 3.0, 0.3, 0.7) * t) + sin(lv(vi, 4.0, 2.0, 4.0) * q.y - lv(vi, 5.0, 0.15, 0.45) * t), sin(lv(vi, 6.0, 3.0, 7.0) * q.x - lv(vi, 7.0, 0.2, 0.6) * t));
-    return vec2(1.0 / max(r, 0.05) + lv(vi, 1.0, 0.03, 0.09) * t, atan(q.y, q.x) / 6.2831853 * (4.0 + float(lk(vi, 2.0, 3))));
+    return vec2(1.0 / max(r, 0.05) + lv(vi, 1.0, 0.03, 0.09) * t, atan(q.y, q.x) / 6.2831853 * 4.0 * float(1 + lk(vi, 2.0, 2)));
+}
+
+/**  A place between two stages, folded so far that the next map stays near the photo.
+ *
+ * @param m  The map the place comes from. (in)
+ * @param q  The place. (in)
+ *
+ * @return
+ *   The place: mirrored one photo beyond the photo's edges; into the photo behind the spiral and the tunnel, whose
+ *   angle closes with a leap of whole photos.
+ **/
+vec2 between(int m, vec2 q)
+{
+    vec2 uv = q * 0.5 + 0.5;
+    return ((m == 1 || m == 7 ? mirrorUV(uv) : 3.0 * mirrorUV((uv + 1.0) / 3.0) - 1.0) - 0.5) * 2.0;
 }
 
 /**  One look of the lab.
@@ -81,9 +96,9 @@ vec3 chainLook(ivec4 k, ivec4 kv, vec2 p, float t, float dl, float st)
     float delta = dl * (k.w == 0 ? 0.6 : (k.w == 1 ? 2.0 : (k.w == 2 ? 4.5 : 9.0))) * lv(kv.w, 1.0, 0.7, 1.3);
     vec2 q = p * lv(kv.w, 2.0, 1.0, 1.8);
     q = chainMap(k.x, kv.x, q, t, st);
-    q = (mirrorUV(q * 0.5 + 0.5) - 0.5) * 2.0;        // between the stages the photo's mirror repeat: every seam of a stage vanishes
+    q = between(k.x, q);
     q = chainMap(k.y, kv.y, q, t - delta, st);
-    q = (mirrorUV(q * 0.5 + 0.5) - 0.5) * 2.0;
+    q = between(k.y, q);
     q = chainMap(k.z, kv.z, q, t - lv(kv.w, 3.0, 1.4, 2.6) * delta, st);
     vec2 puv = q * 0.5 + 0.5;
     float plod = 0.5 + gLabLod;

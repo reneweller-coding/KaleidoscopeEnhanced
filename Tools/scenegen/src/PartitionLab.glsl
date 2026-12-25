@@ -114,7 +114,7 @@ void partCell(int kind, int vi, vec2 p, float sc, out vec2 id, out vec2 centre, 
         float ang = atan(p.y, p.x) / 6.2831853 + 0.5;
         float u = ang * n;
         float k = sc * lv(vi, 11.0, 0.4, 0.7);
-        float sh = lv(vi, 12.0, 0.25, 0.75);
+        float sh = floor(lv(vi, 12.0, 0.25, 0.75) * n + 0.5) / n;   // once round the centre whole cells: no cut ones at a seam
         float v = log(max(length(p), 1e-4)) * k + sh * u;
         float iu = floor(u);
         float iv = floor(v);

@@ -47,16 +47,18 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioSectionId; ///< Slot of the current song section in the analyzer's fingerprint store (-1: none yet).
 uniform float audioSectionPrev; ///< Slot of the previous song section.
-uniform float audioSectionAge;  ///< Seconds since the current song section began.
+uniform float audioSectionAge;  ///< Seconds since the current song section began (starts over at every change).
 uniform float audioKick;        ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioSnare;       ///< Snare envelope, 0..1.
 uniform float audioHat;         ///< Hi-hat / cymbal onset envelope, 0..1.
-uniform float audioMelodyPitch; ///< Pitch of the melody, 0..1 over the tracked range.
+uniform float audioMelodyPitch; ///< Pitch of the melody, 0..1 (60 .. 1200 Hz, searched above 150); held while none
+                                ///< sounds.
 uniform float audioMelodyConf;  ///< How sure the analysis is that a melody sounds, 0..1 (0 for drums, noise and
                                 ///< silence).
 uniform float audioStereoBal;   ///< Where the weight of the sound sits: -1 left .. 0 centre (and mono) .. +1 right, a
@@ -140,6 +142,31 @@ vec2 mirrorUV( vec2 uv )
 {
     return 1.0 - abs( fract( uv * 0.5 ) * 2.0 - 1.0 );
 }
+uniform sampler2D texEndless0; ///< The photo in tex0 with its surroundings
+uniform sampler2D texEndless1; ///< The photo in tex1 with its surroundings
+uniform vec4      endlessAmt;  ///< How much of its tile each of the four shows, 0 (mirrored at the edge) .. 1
+
+/**  The photo t at uv, e its tile and on how much of that it shows.
+ *
+ * @param t    The photo. (in)
+ * @param e    Its tile of 2 x 2 photos. (in)
+ * @param on   How much of that it shows, 0..1. (in)
+ * @param uv   The point. (in)
+ * @param lod  The mip level. (in)
+ *
+ * @return
+ *   The colour, and the depth map (w).
+ **/
+vec4 photoTap( sampler2D t, sampler2D e, float on, vec2 uv, float lod )
+{
+    float w = on;
+    vec4  c = vec4( 0.0 );
+    if ( w < 1.0 )
+        c = textureLod( t, mirrorUV( uv ), lod ) * ( 1.0 - w );
+    if ( w > 0.0 )
+        c += textureLod( e, 0.5 * uv, lod ) * w;
+    return c;
+}
 /**  The photo at a mip level: lod 0 is full detail, ~4 a soft field, ~7 broad masses.
  *
  * @param uv   Coordinate in the photo (mirror-repeated outside 0..1). (in)
@@ -150,8 +177,9 @@ vec2 mirrorUV( vec2 uv )
  **/
 vec3 imgLod( vec2 uv, float lod )
 {
-    uv = mirrorUV( uv );
-    return ( interpolation * textureLod( tex0, uv, lod ) + ( 1.0 - interpolation ) * textureLod( tex1, uv, lod ) ).rgb;
+    return ( interpolation * photoTap( tex0, texEndless0, endlessAmt.x, uv, lod )
+             + ( 1.0 - interpolation ) * photoTap( tex1, texEndless1, endlessAmt.y, uv, lod ) )
+        .rgb;
 }
 /**  Luminance of a colour (Rec. 601 weights).
  *
@@ -210,13 +238,8 @@ void finish( vec3 col )
  **/
 float photoDepthLod( vec2 uv, float lod )
 {
-    uv = mirrorUV( uv );
-    float w0 = interpolation * photoDepthAmt.x, w1 = ( 1.0 - interpolation ) * photoDepthAmt.y;
-    // The sum as it is, not divided by w0 + w1: divided, a photo with a map stood at its full depth from the first
-    // frame of the cross-fade out of a photo without one (and to the last frame of the fade into one), and whatever
-    // a scene does with the depth came or went in one frame (ChainLab2D in the SpaceAmbient show,
-    // Tools/fade_screen.py, 03.12.2026).  Two photos with maps sum to 1 as before.
-    return w0 * textureLod( tex0, uv, lod ).a + w1 * textureLod( tex1, uv, lod ).a;
+    return interpolation * photoDepthAmt.x * photoTap( tex0, texEndless0, endlessAmt.x, uv, lod ).a
+           + ( 1.0 - interpolation ) * photoDepthAmt.y * photoTap( tex1, texEndless1, endlessAmt.y, uv, lod ).a;
 }
 
 /**  Writes the pixel's depth for whatever reads the scene's depth (the depth effects, the 2.5D parallax, the stereo):
@@ -961,6 +984,27 @@ vec3 softTex( sampler2D s, vec2 uv, float lod )
            + g1.y * ( g0.x * textureLod( s, vec2( a.x, b.y ), lod ).rgb + g1.x * textureLod( s, b, lod ).rgb );
 }
 
+/**  One photo smooth to the second order, beyond its edge its surroundings (as photoTap()).
+ *
+ * @param s    The photo. (in)
+ * @param e    Its tile of 2 x 2 photos. (in)
+ * @param on   How much of that it shows, 0..1. (in)
+ * @param uv   The point. (in)
+ * @param lod  The mip level, a whole number. (in)
+ *
+ * @return
+ *   The smooth value.
+ **/
+vec3 softTap( sampler2D s, sampler2D e, float on, vec2 uv, float lod )
+{
+    vec3 c = vec3( 0.0 );
+    if ( on < 1.0 )
+        c = ( 1.0 - on ) * softTex( s, mirrorUV( uv ), lod );
+    if ( on > 0.0 )
+        c += on * softTex( e, 0.5 * uv, lod );
+    return c;
+}
+
 /**  The photo at one scale, smooth.
  *
  * @param uv   The point. (in)
@@ -971,12 +1015,11 @@ vec3 softTex( sampler2D s, vec2 uv, float lod )
  **/
 vec3 scaleAt( vec2 uv, float lod )
 {
-    uv = mirrorUV( uv );
     vec3 c = vec3( 0.0 );
     if ( interpolation > 0.001 )
-        c += interpolation * softTex( tex0, uv, lod );
+        c += interpolation * softTap( tex0, texEndless0, endlessAmt.x, uv, lod );
     if ( interpolation < 0.999 )
-        c += ( 1.0 - interpolation ) * softTex( tex1, uv, lod );
+        c += ( 1.0 - interpolation ) * softTap( tex1, texEndless1, endlessAmt.y, uv, lod );
     return c;
 }
 

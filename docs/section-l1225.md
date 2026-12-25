@@ -141,7 +141,7 @@ key v name what is on screen; `// @chainpos` tells where FxChain's classes stand
 names against branches for the five files.  What was liked or seen under a wrong name in those three labs stays there.
 
 **Left as it was**: the labs' own shaders without the passes (`KALEIDO_NO_CHAINPASS`, the editor's preview), FxChain (it bends a finished
-scene, not a photo), the 25 older labs and every other scene with `mirrorUV()`, the mirror along a tunnel's length.  A flat lab that does not play
+scene, not a photo), every other scene with `mirrorUV()` (the older labs followed, see below), the mirror along a tunnel's length.  A flat lab that does not play
 in acts fades stages and orders as it likes: it mirrors one photo further out, at -1 and 2.
 
 **Looked at**: the tiles of 22 photos; the flat and the flying 3D lab for 84 s each with two photos of an area and two of a subject, mirrored and
@@ -152,3 +152,22 @@ as high as before (four pairs of recordings).  Left to see: a short square joint
 and one in a dried flower head at strong magnification.
 **Not measured**: the green frame (the tile holds the photo, frame and all, so its border no longer tells mirror from picture), the time on the
 card, the slice lab.
+
+**The 26 labs in acts** (the 25 older ones and `MemoryLab`) followed on the same day.  They all take their photo through one place, so
+`beyond_edges()` in Tools/scenegen/gen.py gives every source that calls `labActs()` the lookups of `endless_lib.glsl`; the program sets the tiles
+for any scene that declares them.  Mirrors that belong to a picture stay: the folds of FoldLab, the billiard, the rooms of mirrored wedges and
+rectangles.  By hand:
+
+* `PhaseLab` and `SelfMapLab` read the photo's broad masses with a filter of their own: it reads the tile as well (`softTap()`).
+* `TimeChainLab` folded the place back into the photo between its stages.  It folds one photo further out now, and only behind the spiral and the
+  tunnel into the photo; those two have four or eight arms instead of four, five or six, for only whole photos close round the centre.
+* `AtlasLab` mirrored one half of the globe onto the other.  The photo lies on one half and its surroundings on the other now.
+* **Three seams that had always been there** came to light while looking for new ones.  `DefectLab` promised that its flaws close like those of a
+  crystal, but the step round a dislocation was multiplied by the lattice's size and by the music's strength, and the turn round a disclination
+  did not lie on a centre of the lattice: a cut from the flaw to the picture's edge.  Now the step is a whole translation of the lattice and the
+  turn one of its own (a third in the lattice of triangles, a quarter in the square one), and between two grains the lattice bends.  In `StripLab`
+  the spiral of moments was a ramp round the centre and is a wave; in `PartitionLab` the spiral of cells ended in cut ones.
+
+A smooth pattern without any mirror symmetry in place of the photo, 37 looks each of 25 labs (all but `MemoryLab`), once on the tile and once
+mirrored: whatever shows an edge on the tile alone is a border the lab draws in both pictures (cells, bands, the rims of spheres, the corners of a
+tunnel), with other colours beside it.  No new seam.  On photos the pairs of mirrored figures are gone from the pictures.

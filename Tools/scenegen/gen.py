@@ -3857,6 +3857,32 @@ STRIP_KEEP_ALL = ("ChainLab2D", "FxChain", "ChainLab3D", "ChainSlice3D")
 
 
 # How the mirror library reads the photo where it asks for its light and its grain, thirty times and more for every pixel.
+# The photo beyond its edge (25.12.2026, Source/EndlessPhotos.h): the labs in acts look on into the photo's own surroundings
+# where they were mirrored at its border.  The lookups are the chain labs' (endless_lib.glsl); a function of the shared
+# library is replaced where it stands and keeps its comment.
+def beyond_edges(lib, second=None):
+    """A library text with the photo lookups of endless_lib.glsl in the place of its own of the same names.
+
+    second: given for the text with imgLod(), before which goes what all lookups share (the tiles, photoTap()); whether the
+    scene reads the second photo as well."""
+    src = io.open(os.path.join(SP, "endless_lib.glsl"), encoding="utf-8").read()
+    # (a chain lab may show one of its worlds mirrored all the same while it changes; a lab in acts has no such thing)
+    src = re.sub(r"(uniform vec2 mirrorW|float gMirror)[^\n]*\n", "", src).replace("on * (1.0 - gMirror)", "on")
+    assert "irror" + "W" not in src and "gMirror" not in src
+    func = r"^(?:vec[234]|float) %s\([^{;]*\)\s*\{.*?(?:^\}|\})\n"
+    for name in ("imgLod", "imgB", "photoDepthLod", "imgDepthOff"):
+        was = re.search(func % name, lib, re.M | re.S)
+        if was:
+            lib = lib.replace(was.group(0), re.search(func % name, src, re.M | re.S).group(0))
+    if second is not None:
+        if not second:
+            src = re.sub(r"uniform sampler2D texEndlessB[^\n]*\n", "", src)
+        head = src[:src.index("// The photo at a mip level")]
+        at = lib.index("// The photo at a mip level")
+        lib = lib[:at] + head[head.index("uniform sampler2D texEndless0"):] + lib[at:]
+    return lib
+
+
 MIRROR_TAP = r"""
 /**  The photo at a mip level, as imgLod() gives it, read only from the one photo that shows while the two do not cross-fade.
  *
@@ -3931,6 +3957,8 @@ def assemble(name):
     anchor = depth and re.search(r"\b(imgDepthOff|anchorOff)\s*\(", src)
     if anchor:
         out += ["uniform vec4 photoFocus;", "uniform vec4 photoSubject;"]
+    acts = re.search(r"\blabActs\s*\(", src)                 # a lab in acts: its photo goes on beyond its edges
+    beyond = beyond_edges if acts else lambda lib, second=None: lib
     if re.search(r"^//@light\b", src, re.M):
         # //@light (block L of 26.11.2026, docs/engine-internals-69-light.md): the house finish keeps the light above
         # white -- its roll-off t / (1 + 0.35 max) passes 1 only where the scene's colour passes 1.54, its brightest
@@ -3942,13 +3970,13 @@ def assemble(name):
         assert lib != LIB
         out.append(lib)
     else:
-        out.append(LIB)
+        out.append(beyond(LIB, bool(re.search(r"\b(imgB|texPhotoB0)\b", src))))
     if re.search(r"\b(imgB|mirrorOther)\s*\(", src):
-        out.append(PHOTOB_LIB)
+        out.append(beyond(PHOTOB_LIB))
     if depth:
-        out.append(DEPTH_LIB)
+        out.append(beyond(DEPTH_LIB))
     if anchor:
-        out.append(ANCHOR_LIB)
+        out.append(beyond(ANCHOR_LIB))
     if depth and re.search(r"\bfreqDepth\s*\(", src):
         out.append(FREQ_LIB)
     if re.search(r"\bfamHue\s*\(", src):
@@ -3959,7 +3987,7 @@ def assemble(name):
         out.append(MIRROR_TAP + io.open(os.path.join(SP, "mirror_lib.glsl"), encoding="utf-8").read())
     if notes:
         out.append(io.open(os.path.join(SP, "note_lib.glsl"), encoding="utf-8").read())
-    if re.search(r"\blabActs\s*\(", src):                  # a lab in acts: the slots' constants, then the acts and rooms
+    if acts:                                               # a lab in acts: the slots' constants, then the acts and rooms
         out.append(LAB_LIB + "\n" + io.open(os.path.join(SP, "labact_lib.glsl"), encoding="utf-8").read())
     if re.search(r"\bvoiceRoles\s*\(", src):
         out.append(VOICE_LIB)

@@ -12,10 +12,10 @@
  *
  *  The globe turns about changing axes (spinning, tumbling, precessing, nodding, seen from the pole, tilted, two
  *  axes at once, drifting); a third stage lights it (flat, a turning sun with a soft terminator, a dimmed rim, the
- *  world doubled and mirrored); a fourth chooses the view (the whole map, tiled copies, a zoom, a deeper zoom).
- *  Beyond the outline the photo itself continues, dimmed. It plays in acts (labActs()): every act shows another
- *  class in every stage and stands in a room of its own -- a plane, a ground, balls, cloth, panels --, and a new
- *  section of the music brings another look.
+ *  photo two or three times round the world); a fourth chooses the view (the whole map, tiled copies, a zoom, a
+ *  deeper zoom). Beyond the outline the photo itself continues, dimmed. It plays in acts (labActs()): every act
+ *  shows another class in every stage and stands in a room of its own -- a plane, a ground, balls, cloth, panels
+ *  --, and a new section of the music brings another look.
  *
  *  Audio Reactivity (structure, not only light):
  *    audioPhase      -> the globe's spin (integrated)
@@ -43,18 +43,20 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
                                 ///< back).
 uniform float audioSectionId; ///< Slot of the current song section in the analyzer's fingerprint store (-1: none yet).
 uniform float audioSectionPrev; ///< Slot of the previous song section.
-uniform float audioSectionAge;  ///< Seconds since the current song section began.
+uniform float audioSectionAge;  ///< Seconds since the current song section began (starts over at every change).
 uniform float audioKick;        ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioSnare;       ///< Snare envelope, 0..1.
 uniform float audioHat;         ///< Hi-hat / cymbal onset envelope, 0..1.
-uniform float audioMelodyPitch; ///< Pitch of the melody, 0..1 over the tracked range.
+uniform float audioMelodyPitch; ///< Pitch of the melody, 0..1 (60 .. 1200 Hz, searched above 150); held while none
+                                ///< sounds.
 uniform float audioMelodyConf;  ///< How sure the analysis is that a melody sounds, 0..1 (0 for drums, noise and
                                 ///< silence).
 uniform float audioStereoBal;   ///< Where the weight of the sound sits: -1 left .. 0 centre (and mono) .. +1 right, a
@@ -133,6 +135,31 @@ vec2 mirrorUV( vec2 uv )
 {
     return 1.0 - abs( fract( uv * 0.5 ) * 2.0 - 1.0 );
 }
+uniform sampler2D texEndless0; ///< The photo in tex0 with its surroundings
+uniform sampler2D texEndless1; ///< The photo in tex1 with its surroundings
+uniform vec4      endlessAmt;  ///< How much of its tile each of the four shows, 0 (mirrored at the edge) .. 1
+
+/**  The photo t at uv, e its tile and on how much of that it shows.
+ *
+ * @param t    The photo. (in)
+ * @param e    Its tile of 2 x 2 photos. (in)
+ * @param on   How much of that it shows, 0..1. (in)
+ * @param uv   The point. (in)
+ * @param lod  The mip level. (in)
+ *
+ * @return
+ *   The colour, and the depth map (w).
+ **/
+vec4 photoTap( sampler2D t, sampler2D e, float on, vec2 uv, float lod )
+{
+    float w = on;
+    vec4  c = vec4( 0.0 );
+    if ( w < 1.0 )
+        c = textureLod( t, mirrorUV( uv ), lod ) * ( 1.0 - w );
+    if ( w > 0.0 )
+        c += textureLod( e, 0.5 * uv, lod ) * w;
+    return c;
+}
 /**  The photo at a mip level: lod 0 is full detail, ~4 a soft field, ~7 broad masses.
  *
  * @param uv   Coordinate in the photo (mirror-repeated outside 0..1). (in)
@@ -143,8 +170,9 @@ vec2 mirrorUV( vec2 uv )
  **/
 vec3 imgLod( vec2 uv, float lod )
 {
-    uv = mirrorUV( uv );
-    return ( interpolation * textureLod( tex0, uv, lod ) + ( 1.0 - interpolation ) * textureLod( tex1, uv, lod ) ).rgb;
+    return ( interpolation * photoTap( tex0, texEndless0, endlessAmt.x, uv, lod )
+             + ( 1.0 - interpolation ) * photoTap( tex1, texEndless1, endlessAmt.y, uv, lod ) )
+        .rgb;
 }
 /**  Luminance of a colour (Rec. 601 weights).
  *
@@ -225,6 +253,22 @@ float lv( int vi, float j, float lo, float hi )
 {
     return vi == 0 ? 0.5 * ( lo + hi )
                    : mix( lo, hi, fract( sin( float( vi ) * 12.9898 + j * 78.233 + 3.7 ) * 43758.5453 ) );
+}
+
+/**  A choice of a lab's look, set by a slot's variant.
+ *
+ * @param vi  The slot's variant, 0..99. (in)
+ * @param j   The stream. (in)
+ * @param n   The number of choices. (in)
+ *
+ * @return
+ *   0 .. n-1; 0 (the original choice) for variant 0.
+ **/
+int lk( int vi, float j, int n )
+{
+    return vi == 0
+               ? 0
+               : min( int( fract( sin( float( vi ) * 37.719 + j * 51.37 + 1.9 ) * 43758.5453 ) * float( n ) ), n - 1 );
 }
 
 /**  A variant of a slot in an epoch: a hash of the slot, the epoch and the walk's seed.
@@ -1206,8 +1250,11 @@ vec3 atlasLook( ivec4 k, ivec4 kv, vec2 p, float t, float hd, float zm, float sw
     vec3  s2 = atlasRot( k.y, kv.y, t, hd ) * s;
     float lon = atan( s2.y, s2.x );
     float lat = asin( clamp( s2.z, -1.0, 1.0 ) );
-    vec2 uv = vec2( abs( lon ) / 3.14159265 * ( k.z == 3 ? lv( kv.z, 12.0, 1.4, 2.6 ) : 1.0 ), lat / 3.14159265 + 0.5 );
-    vec3  col = labImg( uv, lv( kv.z, 11.0, 0.3, 0.9 ) );
+    // the photo on one half of the globe, its surroundings on the other: round the world they close by themselves (two
+    // photos are the tile's period and the mirror's), so no meridian mirrors any more
+    vec2 uv = vec2( lon / 3.14159265 * ( k.z == 3 ? 2.0 + float( lk( kv.z, 12.0, 2 ) ) : 1.0 ),
+                    lat / 3.14159265 + 0.5 );
+    vec3 col = labImg( uv, lv( kv.z, 11.0, 0.3, 0.9 ) );
     if ( k.z == 1 )
     {
         float a = lv( kv.z, 1.0, 0.1, 0.3 ) * t;

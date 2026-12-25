@@ -47,7 +47,10 @@ float stripMoment(int kind, int vi, vec2 p)
     vec2 c0 = vec2(lv(vi, 5.0, -0.3, 0.3), lv(vi, 6.0, -0.3, 0.3));
     float r = length(p - c0);
     if (kind == 3) return r * lv(vi, 1.0, 1.4, 3.4) + lv(vi, 4.0, -1.2, -0.4);
-    if (kind == 4) return r * lv(vi, 1.0, 0.9, 2.3) + atan(p.y - c0.y, p.x - c0.x) / 6.2831853 * (2.0 + float(lk(vi, 7.0, 3))) + lv(vi, 8.0, -0.9, -0.1);
+    if (kind == 4) {   // arms of later moments, winding outwards: a wave round the centre closes, a ramp would leave a seam
+        float arms = 2.0 + float(lk(vi, 7.0, 3));
+        return r * lv(vi, 1.0, 0.9, 2.3) + 0.6 * smoothstep(0.0, 0.35, r) * sin(arms * atan(p.y - c0.y, p.x - c0.x) - 5.0 * r) + lv(vi, 8.0, -0.9, -0.1);
+    }
     return (p.y + lv(vi, 1.0, 0.06, 0.18) * sin(lv(vi, 2.0, 3.0, 9.0) * p.x)) * lv(vi, 3.0, 1.2, 2.8);
 }
 

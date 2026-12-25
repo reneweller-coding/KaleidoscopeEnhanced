@@ -2,11 +2,11 @@
 // Beyond its edge a photo goes on with pieces of itself, on a tile of 2 x 2 photos that repeats without a seam
 // (Source/EndlessPhotos.h); as long as a photo has no tile it is mirrored there.  These functions replace the library's
 // of the same names.
-uniform sampler2D texEndless0;   // the photo in tex0 with its surroundings
-uniform sampler2D texEndless1;   // the photo in tex1 with its surroundings
-uniform sampler2D texEndlessB0;  // the second photo's slot 0 with its surroundings
-uniform sampler2D texEndlessB1;  // the second photo's slot 1 with its surroundings
-uniform vec4 endlessAmt;         // how much of its tile each of the four shows, 0 (mirrored at the edge) .. 1
+uniform sampler2D texEndless0;   // The photo in tex0 with its surroundings
+uniform sampler2D texEndless1;   // The photo in tex1 with its surroundings
+uniform sampler2D texEndlessB0;  // The second photo's slot 0 with its surroundings
+uniform sampler2D texEndlessB1;  // The second photo's slot 1 with its surroundings
+uniform vec4 endlessAmt;         // How much of its tile each of the four shows, 0 (mirrored at the edge) .. 1
 uniform vec2 mirrorW;            // how far the shown world (x) and the coming one (y) show their photo mirrored at the edge all the same, 0..1
 float gMirror = 0.0;             // ... and the world whose photo is looked up now
 
