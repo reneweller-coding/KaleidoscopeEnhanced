@@ -8,13 +8,12 @@
  *  KALEIDO TAPERED BALL: a tube whose three mirrors run together towards its far end.
  *
  *  The images of such a tube do not lie in a plane: they close to a ball of facets that floats in the dark, one
- *  facet for every way the light can take between the mirrors.  The mirrors' angles decide the ball: 48 facets with
- *  the symmetry of the cube, or 120 with that of the icosahedron.  How the end of the tube is cut decides its
- *  shape, and the cut wanders: the facets join to the kites, pentagons and triangles of the dodecahedron and the
- *  icosahedron and part again.  Every facet shows the same chamber with the photo turning in it, its neighbours
- *  mirror it, and so the facets carry stars of ten, six and four points across their edges.  The ball turns slowly,
- *  and one facet after another catches the light.  Behind it, far away and dim, the same mirrors as they are seen
- *  from inside: a dome of large stars.
+ *  facet for every way the light can take between the mirrors, 120 with the symmetry of the icosahedron.  How the
+ *  end of the tube is cut decides the ball's shape, and the cut wanders: the facets join to the kites, pentagons
+ *  and triangles of the dodecahedron and the icosahedron and part again.  Every facet shows the same chamber with
+ *  the photo turning in it, its neighbours mirror it, and so the facets carry stars of ten, six and four points
+ *  across their edges.  The ball turns slowly, and one facet after another catches the light. Behind it, far away
+ *  and dim, the same mirrors as they are seen from inside: a dome of large stars.
  *
  *  Audio Reactivity (structure, not only light):
  *    sceneAdvance     -> the ball turns (integrated)
@@ -25,10 +24,9 @@
  *                        them: kick, snare, hi-hat, melody, stereo, build-up and bar phase each light a part
  *                        of the chamber; 0 = none
  *
- *  Knobs: groupP (below a third the cube's symmetry, else the icosahedron's), cutP (where the cut begins to
- *  wander), sizeP (the ball's size), pieceP (how much of the photo a facet shows), domeP (how large the
- *  stars of the dome are), hueP.  Distinct from TaperedMirrorSphere and KaleidoSphereInterior, which see
- *  such a sphere from inside.
+ *  Knobs: cutP (where the cut begins to wander), sizeP (the ball's size), pieceP (how much of the photo a
+ *  facet shows), domeP (how large the stars of the dome are), lampP (where the lamp stands), hueP.  Distinct
+ *  from TaperedMirrorSphere and KaleidoSphereInterior, which see such a sphere from inside.
  *
  *  @author René Weller
  */
@@ -62,11 +60,11 @@ uniform float audioStereoBal;   ///< Where the weight of the sound sits: -1 left
 uniform float audioBuildUp;     ///< Build-up toward a drop, 0..1.
 uniform float audioBarPhase;    ///< Position within the current bar, 0..1.
 
-uniform float groupP; ///< Group knob: below a third the cube's symmetry, else the icosahedron's.
-uniform float cutP;   ///< Cut knob: where the cut begins to wander.
+uniform float cutP;   ///< Cut knob: where the cut begins to wander, 0..1.
 uniform float sizeP;  ///< Size knob, 0..1.
 uniform float pieceP; ///< Stage P class knob (the photo taken apart), 0..1; 0: whole.
-uniform float domeP;  ///< Dome knob: how large the stars of the dome are.
+uniform float domeP;  ///< Dome knob: how large the stars of the dome are, 0..1.
+uniform float lampP;  ///< Lamp knob: where the lamp stands, 0..1.
 uniform float hueP;   ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 
 /**  Pseudo-random number 0..1 from a 2D point.
@@ -285,6 +283,29 @@ vec3 mirrorCorner( float p, int i )
     return i == 0 ? vec3( 0.0, 0.0, 1.0 ) : normalize( i == 1 ? vec3( 0.0, s, c ) : vec3( s, 0.0, 0.5 ) );
 }
 
+/**  The photo's mean colour (both photos while they cross-fade); a scene asks once and hands it on.
+ *
+ * @return
+ *   The colour.
+ **/
+vec3 mirrorMean()
+{
+    return imgLod( vec2( 0.5 ), 10.0 );
+}
+
+/**  The photo's light at a place, blurred to a mip level.
+ *
+ * @param p  The place on the photo. (in)
+ * @param l  The level. (in)
+ *
+ * @return
+ *   The light.
+ **/
+float mirrorLight( vec2 p, float l )
+{
+    return dot( imgLod( p, l ), vec3( 0.299, 0.587, 0.114 ) );
+}
+
 /**  How coarse the photo's pattern is, as a factor for the size of a piece cut out of it.
  *
  * @return
@@ -296,13 +317,13 @@ vec3 mirrorCorner( float p, int i )
  **/
 float mirrorGrain()
 {
-    float all = luma( imgLod( vec2( 0.5 ), 10.0 ) ), broad = 0.0, fine = 0.002;
+    float all = mirrorLight( vec2( 0.5 ), 10.0 ), broad = 0.0, fine = 0.002;
     for ( int i = 1; i < 7; ++i )
     {
         vec2  p = fract( 0.5 + float( i ) * vec2( 0.7548777, 0.5698403 ) );
-        float l = luma( imgLod( p, 7.0 ) );
+        float l = mirrorLight( p, 7.0 );
         broad += abs( l - all );
-        fine += abs( luma( imgLod( p, 2.0 ) ) - l );
+        fine += abs( mirrorLight( p, 2.0 ) - l );
     }
     return exp2( 2.6 * ( broad / ( broad + fine ) - 0.39 ) );
 }
@@ -320,7 +341,33 @@ float mirrorGrain()
  **/
 float mirrorPiece( float s, float k )
 {
-    return clamp( s * mix( 0.80, 1.55, k ) * mirrorGrain(), 0.07, 0.485 );
+    return clamp( s * max( mix( 0.62, 1.20, k ) * mirrorGrain(), mix( 0.55, 0.80, k ) ), 0.09, 0.485 );
+}
+
+/**  A larger piece where the photo is plain or dark: a chamber in an even sky, in the white of a watercolour or in
+ * its night shows no pattern, so it takes in more until something lies in it.
+ *
+ * @param k  The chamber's radius on the photo (mirrorPiece()). (in)
+ * @param w  The wandering's two phases, as for mirrorChamber(). (in)
+ *
+ * @return
+ *   The radius, up to 2.4 times as large; it follows the wandering without a jump.
+ *
+ * Six places round the chamber's middle tell how much there is to see.
+ **/
+float mirrorWiden( float k, vec2 w )
+{
+    vec2  c = 0.5 + ( 0.495 - k ) * sin( w );
+    float l = log2( 1024.0 * k ), m = mirrorLight( c, l + 0.5 ), d = 0.0;
+    for ( int i = 0; i < 6; ++i )
+    {
+        float a = 1.0471976 * float( i );
+        vec2  p = c + 0.6 * k * vec2( cos( a ), sin( a ) );
+        float b = mirrorLight( p, l - 2.0 ); // broad things, then small ones
+        d += abs( b - m ) + abs( mirrorLight( p, l - 4.5 ) - b );
+    }
+    float lit = smoothstep( 0.25, 0.75, m / max( mirrorLight( vec2( 0.5 ), 10.0 ), 0.02 ) );
+    return min( k * mix( 2.4, 1.0, lit * smoothstep( 0.03, 0.26, d / ( 6.0 * m + 0.4 ) ) ), 0.485 );
 }
 
 /**  The object chamber at the tube's end: where in the photo a place between the mirrors looks.
@@ -354,14 +401,30 @@ vec3 mirrorPhoto( vec4 r )
     return imgLod( r.xy, max( log2( r.z * 1024.0 / resolution.y ) - 0.4, 0.0 ) );
 }
 
-/**  The photo's mean colour (both photos while they cross-fade); a scene asks once and hands it on.
+/**  The light the eye gets used to while it looks into a chamber: the mean of what the chamber shows, mixed with the
+ * whole photo's.
+ *
+ * @param mean  The photo's mean colour (mirrorMean()). (in)
+ * @param k     The chamber's radius on the photo, as given to mirrorChamber(). (in)
+ * @param w     The wandering's two phases, as given to mirrorChamber(). (in)
  *
  * @return
- *   The colour.
+ *   The colour, for mirrorShine() and mirrorShade() in place of the photo's mean.
+ *
+ * All of the picture is made of the one chamber, so exposing for it (mirrorShine()) is even over the frame and as slow
+ * as the wandering; without it a chamber in a dark corner of the photo is a dark screen for half a minute.
  **/
-vec3 mirrorMean()
+vec3 mirrorSeen( vec3 mean, float k, vec2 w )
 {
-    return imgLod( vec2( 0.5 ), 10.0 );
+    vec2  c = 0.5 + ( 0.495 - k ) * sin( w );
+    float l = log2( 1024.0 * k ) - 1.0;
+    vec3  s = imgLod( c, l );
+    for ( int i = 0; i < 4; ++i )
+    {
+        float a = 0.7854 + 1.5707963 * float( i );
+        s += imgLod( c + 0.42 * k * vec2( cos( a ), sin( a ) ), l );
+    }
+    return mix( mean, 0.2 * s, 0.7 );
 }
 
 /**  The photo lit from behind, as in a tube held against a window: its own colours, a little fuller, and the photo's
@@ -458,7 +521,8 @@ void main()
 {
     const float Eye = 3.4; // the eye's distance; the facets stand at distance 1
     vec2        p = screenP();
-    float       g = groupP < 0.333 ? 4.0 : 5.0, f = mix( 1.12, 1.40, sizeP );
+    const float g = 5.0; // five mirrors meet in the sharpest corner: the icosahedron
+    float       f = mix( 1.12, 1.40, sizeP );
     float       turn = 0.040 * sceneTime + 0.6 * sceneAdvance + 6.28 * domeP, swell = clamp( audioSwell, 0.0, 1.0 );
     vec3        c2 = mirrorCorner( g, 0 ), c3 = mirrorCorner( g, 1 ), cp = mirrorCorner( g, 2 );
     // the facet's normal wanders between the mirrors; the facet's plane has the axes u and v
@@ -468,15 +532,17 @@ void main()
     vec3  e2 = c2 / dot( c2, m ) - m, e3 = c3 / dot( c3, m ) - m, ep = cp / dot( cp, m ) - m;
     vec3  axis = vec3( 0.0, 0.0, sqrt( max( dot( e2, e2 ), max( dot( e3, e3 ), dot( ep, ep ) ) ) ) );
     vec3  o = turnBall( vec3( 0.0, 0.0, Eye ), turn ), d = normalize( turnBall( vec3( p, -f ), turn ) );
-    vec3  l = turnBall( normalize( vec3( -0.45, 0.60, 0.66 ) ), turn ), mean = mirrorMean(), col;
+    vec3  l = turnBall( vec3( 0.75 * cos( 6.28 * lampP ), 0.75 * sin( 6.28 * lampP ), 0.66 ), turn ),
+          mean = mirrorMean(), col;
     float way = mirrorBall( o, d, l, g, m ), spin = 0.035 * sceneTime + 0.22 * audioPhase;
-    float big = f * axis.z / ( Eye - 1.0 ), piece = mirrorPiece( big, 0.4 + pieceP );
     vec2  wander = vec2( 0.021, 0.017 ) * sceneTime + 6.28 * vec2( cutP, sizeP );
+    float big = f * axis.z / ( Eye - 1.0 ), piece = mirrorWiden( mirrorPiece( big, 0.15 + 0.85 * pieceP ), wander );
     if ( way > 0.0 )
     {
         float to = max( -dot( d, m ), 0.0 ); // 1: the facet looks at the eye
         vec4  r = vec4( dot( o, u ), dot( o, v ), way / ( f * sqrt( max( to, 0.1 ) ) ), 0.0 );
         float flash = pow( max( dot( reflect( d, m ), l ), 0.0 ), 24.0 );
+        mean = mirrorSeen( mean, piece, wander );
         col = mirrorShine( mirrorPhoto( mirrorChamber( r, axis, piece, spin, wander ) ), mean );
         col = mirrorVoices( col, r, axis, big );
         col = mirrorShade( col, mean, 0.15 + 0.85 * pow( to, 1.3 ) ) * ( 1.05 + ( 0.5 + 0.5 * swell ) * flash );
@@ -488,7 +554,7 @@ void main()
         vec3  w = mirrorSolid( normalize( turnBall( vec3( p, -mix( 0.62, 0.85, domeP ) ), 0.4 * turn ) ), g, n );
         vec4  r = vec4( vec2( dot( w, u ), dot( w, v ) ) / dot( w, m ), 1.3, 0.0 );
         col = mirrorShine( mirrorPhoto( mirrorChamber( r, axis, max( piece, 0.3 ), -spin, wander + 2.0 ) ), mean );
-        col = mirrorShade( mirrorVoices( col, r, axis, axis.z / 1.3 ), mean, 0.42 );
+        col = mirrorShade( mirrorVoices( col, r, axis, axis.z / 1.3 ), mean, 0.36 );
         col *= 0.8 + ( 0.6 + 0.8 * swell ) * exp( -max( length( p ) - 0.36 * f, 0.0 ) / 0.09 );
     }
     finish( col );

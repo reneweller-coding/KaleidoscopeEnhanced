@@ -54,7 +54,8 @@ void main()
     u = mirrorChamber(u, vec3(0.0, 0.0, 1.0), piece, turn, roll);
     vec3 col = id == 1.0 && secondP > 0.667 ? mirrorOther(u) : mirrorShine(mirrorPhoto(u), mean);
     float voice = clamp(id == 0.0 ? audioBassSlow : id == 1.0 ? audioMidSlow : audioHighSlow, 0.0, 1.0);
-    // the glass: clear in the middle, the light gathered in a ring, the rim dark
+    // the glass: clear in the middle, the light gathered in a ring, the rim dark; white in the photo leaves room for it
+    col /= 1.0 + 0.4 * max(luma(col) - 0.55, 0.0);
     col *= (0.70 + 0.45 * voice) * smoothstep(0.0, 0.5, z) * (0.85 + 0.35 * z);
     col *= 1.0 + (0.25 + 0.45 * clamp(audioSwell, 0.0, 1.0)) * exp(-(l - 0.80) * (l - 0.80) / 0.006);
     col += mirrorShine(mean, mean) * 0.16 * pow(1.0 - z, 2.0) * smoothstep(0.02, 0.35, z);

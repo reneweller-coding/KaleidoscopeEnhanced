@@ -62,11 +62,11 @@ uniform float audioStereoBal;   ///< Where the weight of the sound sits: -1 left
 uniform float audioBuildUp;     ///< Build-up toward a drop, 0..1.
 uniform float audioBarPhase;    ///< Position within the current bar, 0..1.
 
-uniform float     tubeP; ///< Tube knob: the triangle: three equal beads, two large and a small one, or three sizes.
+uniform float tubeP; ///< Tube knob: the triangle: three equal beads, two large and a small one, or three sizes, 0..1.
 uniform float     cellP;      ///< Cell size knob, 0..1.
 uniform float     pieceP;     ///< Stage P class knob (the photo taken apart), 0..1; 0: whole.
-uniform float     glassP;     ///< Glass knob: how strongly the glass bends the light.
-uniform float     secondP;    ///< Second knob: above two thirds the middle beads show the second photo.
+uniform float     glassP;     ///< Glass knob: how strongly the glass bends the light, 0..1.
+uniform float     secondP;    ///< Second knob: above two thirds the middle beads show the second photo, 0..1.
 uniform float     hueP;       ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 uniform sampler2D texPhotoB0; ///< The second photo, slot 0: the photo shown before the current one (unit 38).
 uniform sampler2D texPhotoB1; ///< The second photo, slot 1: the next one it fades over to (unit 39).
@@ -283,6 +283,29 @@ vec4 mirrorTriangle( vec4 r, int kind, float d )
     return vec4( d * p, r.z, r.w + n );
 }
 
+/**  The photo's mean colour (both photos while they cross-fade); a scene asks once and hands it on.
+ *
+ * @return
+ *   The colour.
+ **/
+vec3 mirrorMean()
+{
+    return imgLod( vec2( 0.5 ), 10.0 );
+}
+
+/**  The photo's light at a place, blurred to a mip level.
+ *
+ * @param p  The place on the photo. (in)
+ * @param l  The level. (in)
+ *
+ * @return
+ *   The light.
+ **/
+float mirrorLight( vec2 p, float l )
+{
+    return dot( imgLod( p, l ), vec3( 0.299, 0.587, 0.114 ) );
+}
+
 /**  How coarse the photo's pattern is, as a factor for the size of a piece cut out of it.
  *
  * @return
@@ -294,13 +317,13 @@ vec4 mirrorTriangle( vec4 r, int kind, float d )
  **/
 float mirrorGrain()
 {
-    float all = luma( imgLod( vec2( 0.5 ), 10.0 ) ), broad = 0.0, fine = 0.002;
+    float all = mirrorLight( vec2( 0.5 ), 10.0 ), broad = 0.0, fine = 0.002;
     for ( int i = 1; i < 7; ++i )
     {
         vec2  p = fract( 0.5 + float( i ) * vec2( 0.7548777, 0.5698403 ) );
-        float l = luma( imgLod( p, 7.0 ) );
+        float l = mirrorLight( p, 7.0 );
         broad += abs( l - all );
-        fine += abs( luma( imgLod( p, 2.0 ) ) - l );
+        fine += abs( mirrorLight( p, 2.0 ) - l );
     }
     return exp2( 2.6 * ( broad / ( broad + fine ) - 0.39 ) );
 }
@@ -318,7 +341,7 @@ float mirrorGrain()
  **/
 float mirrorPiece( float s, float k )
 {
-    return clamp( s * mix( 0.80, 1.55, k ) * mirrorGrain(), 0.07, 0.485 );
+    return clamp( s * max( mix( 0.62, 1.20, k ) * mirrorGrain(), mix( 0.55, 0.80, k ) ), 0.09, 0.485 );
 }
 
 /**  The object chamber at the tube's end: where in the photo a place between the mirrors looks.
@@ -350,16 +373,6 @@ vec4 mirrorChamber( vec4 r, vec3 c, float k, float a, vec2 w )
 vec3 mirrorPhoto( vec4 r )
 {
     return imgLod( r.xy, max( log2( r.z * 1024.0 / resolution.y ) - 0.4, 0.0 ) );
-}
-
-/**  The photo's mean colour (both photos while they cross-fade); a scene asks once and hands it on.
- *
- * @return
- *   The colour.
- **/
-vec3 mirrorMean()
-{
-    return imgLod( vec2( 0.5 ), 10.0 );
 }
 
 /**  The photo lit from behind, as in a tube held against a window: its own colours, a little fuller, and the photo's
@@ -502,7 +515,8 @@ void main()
     float voice = clamp( id == 0.0 ? audioBassSlow : id == 1.0 ? audioMidSlow
                                                                : audioHighSlow,
                          0.0, 1.0 );
-    // the glass: clear in the middle, the light gathered in a ring, the rim dark
+    // the glass: clear in the middle, the light gathered in a ring, the rim dark; white in the photo leaves room for it
+    col /= 1.0 + 0.4 * max( luma( col ) - 0.55, 0.0 );
     col *= ( 0.70 + 0.45 * voice ) * smoothstep( 0.0, 0.5, z ) * ( 0.85 + 0.35 * z );
     col *= 1.0 + ( 0.25 + 0.45 * clamp( audioSwell, 0.0, 1.0 ) ) * exp( -( l - 0.80 ) * ( l - 0.80 ) / 0.006 );
     col += mirrorShine( mean, mean ) * 0.16 * pow( 1.0 - z, 2.0 ) * smoothstep( 0.02, 0.35, z );

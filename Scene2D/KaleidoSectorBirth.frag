@@ -61,11 +61,11 @@ uniform float audioStereoBal;   ///< Where the weight of the sound sits: -1 left
 uniform float audioBuildUp;     ///< Build-up toward a drop, 0..1.
 uniform float audioBarPhase;    ///< Position within the current bar, 0..1.
 
-uniform float startP; ///< Start knob: where the walk over the petals begins.
-uniform float paceP;  ///< Pace knob: its own pace.
+uniform float startP; ///< Start knob: where the walk over the petals begins, 0..1.
+uniform float paceP;  ///< Pace knob: its own pace, 0..1.
 uniform float pieceP; ///< Stage P class knob (the photo taken apart), 0..1; 0: whole.
-uniform float axisP;  ///< Axis knob: how far the tube's axis lies from the rosette's middle.
-uniform float heartP; ///< Heart knob: the light in the heart.
+uniform float axisP;  ///< Axis knob: how far the tube's axis lies from the rosette's middle, 0..1.
+uniform float heartP; ///< Heart knob: the light in the heart, 0..1.
 uniform float hueP;   ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 
 /**  Pseudo-random number 0..1 from a 2D point.
@@ -226,6 +226,29 @@ vec4 mirrorFan( vec4 r, float m, float g, float b )
     return vec4( length( r.xy ) * vec2( cos( u ), sin( u ) ), r.z, r.w );
 }
 
+/**  The photo's mean colour (both photos while they cross-fade); a scene asks once and hands it on.
+ *
+ * @return
+ *   The colour.
+ **/
+vec3 mirrorMean()
+{
+    return imgLod( vec2( 0.5 ), 10.0 );
+}
+
+/**  The photo's light at a place, blurred to a mip level.
+ *
+ * @param p  The place on the photo. (in)
+ * @param l  The level. (in)
+ *
+ * @return
+ *   The light.
+ **/
+float mirrorLight( vec2 p, float l )
+{
+    return dot( imgLod( p, l ), vec3( 0.299, 0.587, 0.114 ) );
+}
+
 /**  How coarse the photo's pattern is, as a factor for the size of a piece cut out of it.
  *
  * @return
@@ -237,13 +260,13 @@ vec4 mirrorFan( vec4 r, float m, float g, float b )
  **/
 float mirrorGrain()
 {
-    float all = luma( imgLod( vec2( 0.5 ), 10.0 ) ), broad = 0.0, fine = 0.002;
+    float all = mirrorLight( vec2( 0.5 ), 10.0 ), broad = 0.0, fine = 0.002;
     for ( int i = 1; i < 7; ++i )
     {
         vec2  p = fract( 0.5 + float( i ) * vec2( 0.7548777, 0.5698403 ) );
-        float l = luma( imgLod( p, 7.0 ) );
+        float l = mirrorLight( p, 7.0 );
         broad += abs( l - all );
-        fine += abs( luma( imgLod( p, 2.0 ) ) - l );
+        fine += abs( mirrorLight( p, 2.0 ) - l );
     }
     return exp2( 2.6 * ( broad / ( broad + fine ) - 0.39 ) );
 }
@@ -277,16 +300,6 @@ vec4 mirrorChamber( vec4 r, vec3 c, float k, float a, vec2 w )
 vec3 mirrorPhoto( vec4 r )
 {
     return imgLod( r.xy, max( log2( r.z * 1024.0 / resolution.y ) - 0.4, 0.0 ) );
-}
-
-/**  The photo's mean colour (both photos while they cross-fade); a scene asks once and hands it on.
- *
- * @return
- *   The colour.
- **/
-vec3 mirrorMean()
-{
-    return imgLod( vec2( 0.5 ), 10.0 );
 }
 
 /**  The photo lit from behind, as in a tube held against a window: its own colours, a little fuller, and the photo's
@@ -375,7 +388,7 @@ void main()
     // the wedge up to the frame's corner lies in this circle, for four petals as for twelve
     vec3  axis = corner * vec3( mix( 0.46, 0.54, axisP ), 0.2, 0.59 );
     vec2  wander = vec2( 0.021, 0.017 ) * sceneTime + 0.35 * audioHarmAdvance + 6.28 * vec2( startP, axisP );
-    float piece = clamp( mix( 0.34, 0.50, pieceP ) * mirrorGrain(), 0.20, 0.485 );
+    float piece = clamp( mix( 0.34, 0.50, pieceP ) * mirrorGrain(), 0.28, 0.485 );
     vec3  col = mirrorShine(
         mirrorPhoto( mirrorChamber( r, axis, piece, 0.03 * sceneTime + 0.22 * audioPhase, wander ) ), mirrorMean() );
     col *= 1.0 + heartP * clamp( audioSwell, 0.0, 1.0 ) * 0.7 * exp( -dot( p, p ) / 0.035 );

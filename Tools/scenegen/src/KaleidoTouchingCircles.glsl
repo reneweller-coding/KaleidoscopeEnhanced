@@ -35,7 +35,7 @@ void main()
     r = mirrorCarry(r, 1.0, vec2(cos(dir), sin(dir)), way + 6.2831853 * sizeP);
     r = mirrorRing(mirrorMove(r, ca, 0.0, vec2(0.0)), n);
     float k = r.w;
-    bool inner = dot(r.xy, r.xy) < ca * ca;
+    bool inner = step(dot(r.xy, r.xy), ca * ca) > 0.5;
     // the gap's three corners: where the ring's mirror touches the middle one, where it touches its neighbour, and the edge
     float e = inner ? 1.0 - sa : 1.0 + sa;
     vec2 A = vec2(e, 0.0), B = ca * vec2(ca, sa), C = e * vec2(ca, sa), m = 0.5 * (A + B);

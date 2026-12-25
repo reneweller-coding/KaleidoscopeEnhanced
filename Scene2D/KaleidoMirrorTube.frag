@@ -66,10 +66,10 @@ uniform float audioStereoBal; ///< Where the weight of the sound sits: -1 left .
 uniform float audioBuildUp;          ///< Build-up toward a drop, 0..1.
 uniform float audioBarPhase;         ///< Position within the current bar, 0..1.
 
-uniform float tubeP;  ///< Tube knob: which tube comes first.
+uniform float tubeP;  ///< Tube knob: which tube comes first, 0..1.
 uniform float cellP;  ///< Cell size knob, 0..1.
 uniform float pieceP; ///< Stage P class knob (the photo taken apart), 0..1; 0: whole.
-uniform float lossP;  ///< Loss knob: what a reflection takes.
+uniform float lossP;  ///< Loss knob: what a reflection takes, 0..1.
 uniform float bandP;  ///< Band knob, 0..1.
 uniform float hueP;   ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 
@@ -280,6 +280,29 @@ vec3 mirrorAxis( int kind, float d )
                                                                            : vec3( 0.5, 0.2886751, 0.5773503 ) );
 }
 
+/**  The photo's mean colour (both photos while they cross-fade); a scene asks once and hands it on.
+ *
+ * @return
+ *   The colour.
+ **/
+vec3 mirrorMean()
+{
+    return imgLod( vec2( 0.5 ), 10.0 );
+}
+
+/**  The photo's light at a place, blurred to a mip level.
+ *
+ * @param p  The place on the photo. (in)
+ * @param l  The level. (in)
+ *
+ * @return
+ *   The light.
+ **/
+float mirrorLight( vec2 p, float l )
+{
+    return dot( imgLod( p, l ), vec3( 0.299, 0.587, 0.114 ) );
+}
+
 /**  How coarse the photo's pattern is, as a factor for the size of a piece cut out of it.
  *
  * @return
@@ -291,13 +314,13 @@ vec3 mirrorAxis( int kind, float d )
  **/
 float mirrorGrain()
 {
-    float all = luma( imgLod( vec2( 0.5 ), 10.0 ) ), broad = 0.0, fine = 0.002;
+    float all = mirrorLight( vec2( 0.5 ), 10.0 ), broad = 0.0, fine = 0.002;
     for ( int i = 1; i < 7; ++i )
     {
         vec2  p = fract( 0.5 + float( i ) * vec2( 0.7548777, 0.5698403 ) );
-        float l = luma( imgLod( p, 7.0 ) );
+        float l = mirrorLight( p, 7.0 );
         broad += abs( l - all );
-        fine += abs( luma( imgLod( p, 2.0 ) ) - l );
+        fine += abs( mirrorLight( p, 2.0 ) - l );
     }
     return exp2( 2.6 * ( broad / ( broad + fine ) - 0.39 ) );
 }
@@ -315,11 +338,11 @@ float mirrorGrain()
  **/
 float mirrorPiece( float s, float k )
 {
-    return clamp( s * mix( 0.80, 1.55, k ) * mirrorGrain(), 0.07, 0.485 );
+    return clamp( s * max( mix( 0.62, 1.20, k ) * mirrorGrain(), mix( 0.55, 0.80, k ) ), 0.09, 0.485 );
 }
 
-/**  A larger piece where the photo is plain: a chamber in an even sky or in the white of a watercolour shows no
- * pattern, so it takes in more until something lies in it.
+/**  A larger piece where the photo is plain or dark: a chamber in an even sky, in the white of a watercolour or in
+ * its night shows no pattern, so it takes in more until something lies in it.
  *
  * @param k  The chamber's radius on the photo (mirrorPiece()). (in)
  * @param w  The wandering's two phases, as for mirrorChamber(). (in)
@@ -332,13 +355,16 @@ float mirrorPiece( float s, float k )
 float mirrorWiden( float k, vec2 w )
 {
     vec2  c = 0.5 + ( 0.495 - k ) * sin( w );
-    float l = log2( 1024.0 * k ), m = luma( imgLod( c, l + 0.5 ) ), d = 0.0;
+    float l = log2( 1024.0 * k ), m = mirrorLight( c, l + 0.5 ), d = 0.0;
     for ( int i = 0; i < 6; ++i )
     {
         float a = 1.0471976 * float( i );
-        d += abs( luma( imgLod( c + 0.6 * k * vec2( cos( a ), sin( a ) ), l - 2.0 ) ) - m );
+        vec2  p = c + 0.6 * k * vec2( cos( a ), sin( a ) );
+        float b = mirrorLight( p, l - 2.0 ); // broad things, then small ones
+        d += abs( b - m ) + abs( mirrorLight( p, l - 4.5 ) - b );
     }
-    return min( k * mix( 2.4, 1.0, smoothstep( 0.03, 0.26, d / ( 6.0 * m + 0.4 ) ) ), 0.485 );
+    float lit = smoothstep( 0.25, 0.75, m / max( mirrorLight( vec2( 0.5 ), 10.0 ), 0.02 ) );
+    return min( k * mix( 2.4, 1.0, lit * smoothstep( 0.03, 0.26, d / ( 6.0 * m + 0.4 ) ) ), 0.485 );
 }
 
 /**  The object chamber at the tube's end: where in the photo a place between the mirrors looks.
@@ -372,16 +398,6 @@ vec3 mirrorPhoto( vec4 r )
     return imgLod( r.xy, max( log2( r.z * 1024.0 / resolution.y ) - 0.4, 0.0 ) );
 }
 
-/**  The photo's mean colour (both photos while they cross-fade); a scene asks once and hands it on.
- *
- * @return
- *   The colour.
- **/
-vec3 mirrorMean()
-{
-    return imgLod( vec2( 0.5 ), 10.0 );
-}
-
 /**  The light the eye gets used to while it looks into a chamber: the mean of what the chamber shows, mixed with the
  * whole photo's.
  *
@@ -397,7 +413,15 @@ vec3 mirrorMean()
  **/
 vec3 mirrorSeen( vec3 mean, float k, vec2 w )
 {
-    return mix( mean, imgLod( 0.5 + ( 0.495 - k ) * sin( w ), log2( 2048.0 * k ) - 0.5 ), 0.65 );
+    vec2  c = 0.5 + ( 0.495 - k ) * sin( w );
+    float l = log2( 1024.0 * k ) - 1.0;
+    vec3  s = imgLod( c, l );
+    for ( int i = 0; i < 4; ++i )
+    {
+        float a = 0.7854 + 1.5707963 * float( i );
+        s += imgLod( c + 0.42 * k * vec2( cos( a ), sin( a ) ), l );
+    }
+    return mix( mean, 0.2 * s, 0.7 );
 }
 
 /**  The photo lit from behind, as in a tube held against a window: its own colours, a little fuller, and the photo's
@@ -414,6 +438,20 @@ vec3 mirrorShine( vec3 c, vec3 mean )
     c *= clamp( 0.46 / max( luma( mean ), 0.03 ), 0.8, 2.6 );
     float l = luma( c );
     return max( mix( vec3( l ), c, 1.18 ), 0.0 ) * ( 0.72 + 0.56 * smoothstep( 0.05, 0.75, l ) );
+}
+
+/**  The light left after a number of reflections, for mirrorShade(): a mirror gives back a little less than it gets,
+ * so the images far from the middle lie deeper in the tube.
+ *
+ * @param n  The reflections. (in)
+ * @param k  How dim the mirrors are, 0 (98 % at each) .. 1 (91 %). (in)
+ *
+ * @return
+ *   The share of the light, 0..1.
+ **/
+float mirrorLoss( float n, float k )
+{
+    return pow( mix( 0.98, 0.91, clamp( k, 0.0, 1.0 ) ), n );
 }
 
 /**  The light of one order of reflections: every order glows with bands of the music's spectrum, the star in the
@@ -523,7 +561,7 @@ vec3 tubeLight( vec2 p, int tube, vec3 mean )
                    + 6.28 * vec2( tubeP, cellP );
     float piece = mirrorWiden( mirrorPiece( axis.z, pieceP ), wander );
     vec4  u = mirrorChamber( r, axis, piece, 0.04 * sceneTime + 0.25 * audioPhase, wander );
-    vec3  col = mirrorShine( mirrorPhoto( u ), mirrorSeen( mean, piece, wander ) ) * pow( mix( 0.98, 0.91, lossP ), n )
+    vec3  col = mirrorShine( mirrorPhoto( u ), mirrorSeen( mean, piece, wander ) ) * mirrorLoss( n, lossP )
                 * mirrorOrder( n, 0.5 * bandP );
     return mirrorVoices( col, r, axis, axis.z );
 }

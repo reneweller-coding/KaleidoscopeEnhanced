@@ -64,12 +64,12 @@ uniform float audioStereoBal;   ///< Where the weight of the sound sits: -1 left
 uniform float audioBuildUp;     ///< Build-up toward a drop, 0..1.
 uniform float audioBarPhase;    ///< Position within the current bar, 0..1.
 
-uniform float     tubeP;      ///< Tube knob: the triangle: stars of six, of eight or of twelve.
+uniform float     tubeP;      ///< Tube knob: the triangle: stars of six, of eight or of twelve, 0..1.
 uniform float     cellP;      ///< Cell size knob, 0..1.
-uniform float     cutP;       ///< Cut knob: where the cuts begin.
+uniform float     cutP;       ///< Cut knob: where the cuts begin, 0..1.
 uniform float     pieceP;     ///< Stage P class knob (the photo taken apart), 0..1; 0: whole.
-uniform float     leadP;      ///< Lead knob: how wide the lead is.
-uniform float     secondP;    ///< Second knob: above two thirds one pane shows the second photo.
+uniform float     leadP;      ///< Lead knob: how wide the lead is, 0..1.
+uniform float     secondP;    ///< Second knob: above two thirds one pane shows the second photo, 0..1.
 uniform float     hueP;       ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 uniform sampler2D texPhotoB0; ///< The second photo, slot 0: the photo shown before the current one (unit 38).
 uniform sampler2D texPhotoB1; ///< The second photo, slot 1: the next one it fades over to (unit 39).
@@ -301,6 +301,29 @@ vec3 mirrorAxis( int kind, float d )
                                                                            : vec3( 0.5, 0.2886751, 0.5773503 ) );
 }
 
+/**  The photo's mean colour (both photos while they cross-fade); a scene asks once and hands it on.
+ *
+ * @return
+ *   The colour.
+ **/
+vec3 mirrorMean()
+{
+    return imgLod( vec2( 0.5 ), 10.0 );
+}
+
+/**  The photo's light at a place, blurred to a mip level.
+ *
+ * @param p  The place on the photo. (in)
+ * @param l  The level. (in)
+ *
+ * @return
+ *   The light.
+ **/
+float mirrorLight( vec2 p, float l )
+{
+    return dot( imgLod( p, l ), vec3( 0.299, 0.587, 0.114 ) );
+}
+
 /**  How coarse the photo's pattern is, as a factor for the size of a piece cut out of it.
  *
  * @return
@@ -312,13 +335,13 @@ vec3 mirrorAxis( int kind, float d )
  **/
 float mirrorGrain()
 {
-    float all = luma( imgLod( vec2( 0.5 ), 10.0 ) ), broad = 0.0, fine = 0.002;
+    float all = mirrorLight( vec2( 0.5 ), 10.0 ), broad = 0.0, fine = 0.002;
     for ( int i = 1; i < 7; ++i )
     {
         vec2  p = fract( 0.5 + float( i ) * vec2( 0.7548777, 0.5698403 ) );
-        float l = luma( imgLod( p, 7.0 ) );
+        float l = mirrorLight( p, 7.0 );
         broad += abs( l - all );
-        fine += abs( luma( imgLod( p, 2.0 ) ) - l );
+        fine += abs( mirrorLight( p, 2.0 ) - l );
     }
     return exp2( 2.6 * ( broad / ( broad + fine ) - 0.39 ) );
 }
@@ -336,7 +359,7 @@ float mirrorGrain()
  **/
 float mirrorPiece( float s, float k )
 {
-    return clamp( s * mix( 0.80, 1.55, k ) * mirrorGrain(), 0.07, 0.485 );
+    return clamp( s * max( mix( 0.62, 1.20, k ) * mirrorGrain(), mix( 0.55, 0.80, k ) ), 0.09, 0.485 );
 }
 
 /**  The object chamber at the tube's end: where in the photo a place between the mirrors looks.
@@ -368,16 +391,6 @@ vec4 mirrorChamber( vec4 r, vec3 c, float k, float a, vec2 w )
 vec3 mirrorPhoto( vec4 r )
 {
     return imgLod( r.xy, max( log2( r.z * 1024.0 / resolution.y ) - 0.4, 0.0 ) );
-}
-
-/**  The photo's mean colour (both photos while they cross-fade); a scene asks once and hands it on.
- *
- * @return
- *   The colour.
- **/
-vec3 mirrorMean()
-{
-    return imgLod( vec2( 0.5 ), 10.0 );
 }
 
 /**  The photo lit from behind, as in a tube held against a window: its own colours, a little fuller, and the photo's

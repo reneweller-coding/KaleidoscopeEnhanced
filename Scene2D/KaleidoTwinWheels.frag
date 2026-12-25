@@ -63,12 +63,12 @@ uniform float audioStereoBal;   ///< Where the weight of the sound sits: -1 left
 uniform float audioBuildUp;     ///< Build-up toward a drop, 0..1.
 uniform float audioBarPhase;    ///< Position within the current bar, 0..1.
 
-uniform float     tubeP;      ///< Tube knob: which of the three triangles the mirrors make.
+uniform float     tubeP;      ///< Tube knob: which of the three triangles the mirrors make, 0..1.
 uniform float     cellP;      ///< Cell size knob, 0..1.
 uniform float     pieceP;     ///< Stage P class knob (the photo taken apart), 0..1; 0: whole.
-uniform float     glassP;     ///< Glass knob: the glasses' size.
-uniform float     powerP;     ///< Power knob: how much smaller they make the photo; above three quarters larger.
-uniform float     secondP;    ///< Second knob: above one half the glasses show the second photo.
+uniform float     glassP;     ///< Glass knob: the glasses' size, 0..1.
+uniform float     powerP;     ///< Power knob: how much smaller they make the photo; above three quarters larger, 0..1.
+uniform float     secondP;    ///< Second knob: above one half the glasses show the second photo, 0..1.
 uniform float     hueP;       ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 uniform sampler2D texPhotoB0; ///< The second photo, slot 0: the photo shown before the current one (unit 38).
 uniform sampler2D texPhotoB1; ///< The second photo, slot 1: the next one it fades over to (unit 39).
@@ -300,6 +300,29 @@ vec3 mirrorAxis( int kind, float d )
                                                                            : vec3( 0.5, 0.2886751, 0.5773503 ) );
 }
 
+/**  The photo's mean colour (both photos while they cross-fade); a scene asks once and hands it on.
+ *
+ * @return
+ *   The colour.
+ **/
+vec3 mirrorMean()
+{
+    return imgLod( vec2( 0.5 ), 10.0 );
+}
+
+/**  The photo's light at a place, blurred to a mip level.
+ *
+ * @param p  The place on the photo. (in)
+ * @param l  The level. (in)
+ *
+ * @return
+ *   The light.
+ **/
+float mirrorLight( vec2 p, float l )
+{
+    return dot( imgLod( p, l ), vec3( 0.299, 0.587, 0.114 ) );
+}
+
 /**  How coarse the photo's pattern is, as a factor for the size of a piece cut out of it.
  *
  * @return
@@ -311,13 +334,13 @@ vec3 mirrorAxis( int kind, float d )
  **/
 float mirrorGrain()
 {
-    float all = luma( imgLod( vec2( 0.5 ), 10.0 ) ), broad = 0.0, fine = 0.002;
+    float all = mirrorLight( vec2( 0.5 ), 10.0 ), broad = 0.0, fine = 0.002;
     for ( int i = 1; i < 7; ++i )
     {
         vec2  p = fract( 0.5 + float( i ) * vec2( 0.7548777, 0.5698403 ) );
-        float l = luma( imgLod( p, 7.0 ) );
+        float l = mirrorLight( p, 7.0 );
         broad += abs( l - all );
-        fine += abs( luma( imgLod( p, 2.0 ) ) - l );
+        fine += abs( mirrorLight( p, 2.0 ) - l );
     }
     return exp2( 2.6 * ( broad / ( broad + fine ) - 0.39 ) );
 }
@@ -335,7 +358,33 @@ float mirrorGrain()
  **/
 float mirrorPiece( float s, float k )
 {
-    return clamp( s * mix( 0.80, 1.55, k ) * mirrorGrain(), 0.07, 0.485 );
+    return clamp( s * max( mix( 0.62, 1.20, k ) * mirrorGrain(), mix( 0.55, 0.80, k ) ), 0.09, 0.485 );
+}
+
+/**  A larger piece where the photo is plain or dark: a chamber in an even sky, in the white of a watercolour or in
+ * its night shows no pattern, so it takes in more until something lies in it.
+ *
+ * @param k  The chamber's radius on the photo (mirrorPiece()). (in)
+ * @param w  The wandering's two phases, as for mirrorChamber(). (in)
+ *
+ * @return
+ *   The radius, up to 2.4 times as large; it follows the wandering without a jump.
+ *
+ * Six places round the chamber's middle tell how much there is to see.
+ **/
+float mirrorWiden( float k, vec2 w )
+{
+    vec2  c = 0.5 + ( 0.495 - k ) * sin( w );
+    float l = log2( 1024.0 * k ), m = mirrorLight( c, l + 0.5 ), d = 0.0;
+    for ( int i = 0; i < 6; ++i )
+    {
+        float a = 1.0471976 * float( i );
+        vec2  p = c + 0.6 * k * vec2( cos( a ), sin( a ) );
+        float b = mirrorLight( p, l - 2.0 ); // broad things, then small ones
+        d += abs( b - m ) + abs( mirrorLight( p, l - 4.5 ) - b );
+    }
+    float lit = smoothstep( 0.25, 0.75, m / max( mirrorLight( vec2( 0.5 ), 10.0 ), 0.02 ) );
+    return min( k * mix( 2.4, 1.0, lit * smoothstep( 0.03, 0.26, d / ( 6.0 * m + 0.4 ) ) ), 0.485 );
 }
 
 /**  The object chamber at the tube's end: where in the photo a place between the mirrors looks.
@@ -369,14 +418,30 @@ vec3 mirrorPhoto( vec4 r )
     return imgLod( r.xy, max( log2( r.z * 1024.0 / resolution.y ) - 0.4, 0.0 ) );
 }
 
-/**  The photo's mean colour (both photos while they cross-fade); a scene asks once and hands it on.
+/**  The light the eye gets used to while it looks into a chamber: the mean of what the chamber shows, mixed with the
+ * whole photo's.
+ *
+ * @param mean  The photo's mean colour (mirrorMean()). (in)
+ * @param k     The chamber's radius on the photo, as given to mirrorChamber(). (in)
+ * @param w     The wandering's two phases, as given to mirrorChamber(). (in)
  *
  * @return
- *   The colour.
+ *   The colour, for mirrorShine() and mirrorShade() in place of the photo's mean.
+ *
+ * All of the picture is made of the one chamber, so exposing for it (mirrorShine()) is even over the frame and as slow
+ * as the wandering; without it a chamber in a dark corner of the photo is a dark screen for half a minute.
  **/
-vec3 mirrorMean()
+vec3 mirrorSeen( vec3 mean, float k, vec2 w )
 {
-    return imgLod( vec2( 0.5 ), 10.0 );
+    vec2  c = 0.5 + ( 0.495 - k ) * sin( w );
+    float l = log2( 1024.0 * k ) - 1.0;
+    vec3  s = imgLod( c, l );
+    for ( int i = 0; i < 4; ++i )
+    {
+        float a = 0.7854 + 1.5707963 * float( i );
+        s += imgLod( c + 0.42 * k * vec2( cos( a ), sin( a ) ), l );
+    }
+    return mix( mean, 0.2 * s, 0.7 );
 }
 
 /**  The photo lit from behind, as in a tube held against a window: its own colours, a little fuller, and the photo's
@@ -470,6 +535,8 @@ vec3 mirrorVoices( vec3 col, vec4 r, vec3 axis, float s )
 const float Glasses[4] = float[4]( 3.0, 8.0, 14.0, 20.0 );
 /** The distance of two rings, in units of the chamber's radius. */
 const float Ring = 0.88;
+/** The smallest and the largest glass's radius: two of them never touch, however loud their voice. */
+const vec2 Glass = vec2( 0.325, 0.385 );
 
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
@@ -496,7 +563,7 @@ void main()
                                                                     : audioHighSlow,
                             0.0, 1.0 );
         vec2  z = R * vec2( cos( c ), sin( c ) );
-        float f = mix( 0.325, 0.385, glassP ) * ( 0.86 + 0.24 * band ) - length( q - z );
+        float f = mix( Glass.x, Glass.y, glassP ) * ( 0.86 + 0.24 * band ) - length( q - z );
         if ( f > e )
         {
             e = f;
@@ -507,9 +574,12 @@ void main()
     vec2 wander = vec2( 0.021, 0.017 ) * sceneTime + 0.35 * audioHarmAdvance + 6.28 * vec2( cellP, glassP );
     // the far wheel reaches farther than the chamber: a glass at its rim looks beyond it
     vec3  wheel = axis * vec3( 1.0, 1.0, 1.5 );
-    float piece = mirrorPiece( wheel.z, 0.6 * pieceP ), against = -0.8 * turn;
+    float piece = mirrorWiden( mirrorPiece( wheel.z, 0.6 * pieceP ), wander ), against = -0.8 * turn;
     vec4  u = mirrorChamber( r, wheel, piece, against, wander );
-    vec3  col = mirrorShade( mirrorShine( mirrorPhoto( u ), mean ), mean, 0.50 );
+    vec3  seen = mirrorSeen( mean, piece, wander );
+    // the ground lies in the shade, a dark one less than a bright one
+    vec3 col = mirrorShade( mirrorShine( mirrorPhoto( u ), seen ), seen,
+                            mix( 0.95, 0.50, smoothstep( 0.02, 0.36, luma( seen ) ) ) );
     col *= 1.0 - 0.62 * smoothstep( -0.11, 0.0, e ); // the glass's shadow
     float on = smoothstep( -px, px, e );
     if ( on > 0.0 )
@@ -518,8 +588,10 @@ void main()
         vec2  m = transpose( rot2( turn ) ) * mid + hub;
         float power = powerP < 0.75 ? mix( 2.5, 1.7, powerP / 0.75 ) : 0.62;
         vec4  s = vec4( axis.xy + axis.z * ( m + power * ( ( r.xy - axis.xy ) / axis.z - m ) ), r.z * power, r.w );
-        s = mirrorChamber( s, wheel, piece, against, wander + vec2( 2.1, 3.4 ) );
-        vec3 glass = secondP > 0.5 ? mirrorOther( s ) : mirrorShine( mirrorPhoto( s ), mean );
+        wander += vec2( 2.1, 3.4 );
+        s = mirrorChamber( s, wheel, piece, against, wander );
+        vec3 glass = secondP > 0.5 ? mirrorOther( s )
+                                   : mirrorShine( mirrorPhoto( s ), mirrorSeen( mean, piece, wander ) );
         glass *= ( 0.88 + 0.36 * voice ) * ( 1.0 + 0.75 * exp( -e / 0.022 ) - 0.70 * exp( -e / 0.007 ) );
         col = mix( col, glass, on );
     }

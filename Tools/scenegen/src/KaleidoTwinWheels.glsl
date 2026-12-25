@@ -28,6 +28,8 @@
 const float Glasses[4] = float[4](3.0, 8.0, 14.0, 20.0);
 /** The distance of two rings, in units of the chamber's radius. */
 const float Ring = 0.88;
+/** The smallest and the largest glass's radius: two of them never touch, however loud their voice. */
+const vec2 Glass = vec2(0.325, 0.385);
 
 void main()
 {
@@ -49,15 +51,17 @@ void main()
         float s = 6.2831853 / Glasses[i], c = s * floor(a / s + 0.5), R = Ring * (k + 0.5);
         float band = clamp(i % 3 == 0 ? audioBassSlow : i % 3 == 1 ? audioMidSlow : audioHighSlow, 0.0, 1.0);
         vec2 z = R * vec2(cos(c), sin(c));
-        float f = mix(0.325, 0.385, glassP) * (0.86 + 0.24 * band) - length(q - z);
+        float f = mix(Glass.x, Glass.y, glassP) * (0.86 + 0.24 * band) - length(q - z);
         if (f > e) { e = f; mid = z; voice = band; }
     }
     vec2 wander = vec2(0.021, 0.017) * sceneTime + 0.35 * audioHarmAdvance + 6.28 * vec2(cellP, glassP);
     // the far wheel reaches farther than the chamber: a glass at its rim looks beyond it
     vec3 wheel = axis * vec3(1.0, 1.0, 1.5);
-    float piece = mirrorPiece(wheel.z, 0.6 * pieceP), against = -0.8 * turn;
+    float piece = mirrorWiden(mirrorPiece(wheel.z, 0.6 * pieceP), wander), against = -0.8 * turn;
     vec4 u = mirrorChamber(r, wheel, piece, against, wander);
-    vec3 col = mirrorShade(mirrorShine(mirrorPhoto(u), mean), mean, 0.50);
+    vec3 seen = mirrorSeen(mean, piece, wander);
+    // the ground lies in the shade, a dark one less than a bright one
+    vec3 col = mirrorShade(mirrorShine(mirrorPhoto(u), seen), seen, mix(0.95, 0.50, smoothstep(0.02, 0.36, luma(seen))));
     col *= 1.0 - 0.62 * smoothstep(-0.11, 0.0, e);                                         // the glass's shadow
     float on = smoothstep(-px, px, e);
     if (on > 0.0) {
@@ -65,8 +69,9 @@ void main()
         vec2 m = transpose(rot2(turn)) * mid + hub;
         float power = powerP < 0.75 ? mix(2.5, 1.7, powerP / 0.75) : 0.62;
         vec4 s = vec4(axis.xy + axis.z * (m + power * ((r.xy - axis.xy) / axis.z - m)), r.z * power, r.w);
-        s = mirrorChamber(s, wheel, piece, against, wander + vec2(2.1, 3.4));
-        vec3 glass = secondP > 0.5 ? mirrorOther(s) : mirrorShine(mirrorPhoto(s), mean);
+        wander += vec2(2.1, 3.4);
+        s = mirrorChamber(s, wheel, piece, against, wander);
+        vec3 glass = secondP > 0.5 ? mirrorOther(s) : mirrorShine(mirrorPhoto(s), mirrorSeen(mean, piece, wander));
         glass *= (0.88 + 0.36 * voice) * (1.0 + 0.75 * exp(-e / 0.022) - 0.70 * exp(-e / 0.007));
         col = mix(col, glass, on);
     }

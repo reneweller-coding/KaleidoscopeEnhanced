@@ -46,7 +46,7 @@ void main()
     // the wedge up to the frame's corner lies in this circle, for four petals as for twelve
     vec3 axis = corner * vec3(mix(0.46, 0.54, axisP), 0.2, 0.59);
     vec2 wander = vec2(0.021, 0.017) * sceneTime + 0.35 * audioHarmAdvance + 6.28 * vec2(startP, axisP);
-    float piece = clamp(mix(0.34, 0.50, pieceP) * mirrorGrain(), 0.20, 0.485);
+    float piece = clamp(mix(0.34, 0.50, pieceP) * mirrorGrain(), 0.28, 0.485);
     vec3 col = mirrorShine(mirrorPhoto(mirrorChamber(r, axis, piece, 0.03 * sceneTime + 0.22 * audioPhase, wander)), mirrorMean());
     col *= 1.0 + heartP * clamp(audioSwell, 0.0, 1.0) * 0.7 * exp(-dot(p, p) / 0.035);
     finish(mirrorVoices(col, r, axis, axis.z));

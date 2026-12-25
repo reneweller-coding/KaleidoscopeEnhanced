@@ -48,7 +48,7 @@ void main()
     float grow = 0.06 * sceneTime + 0.8 * sceneAdvance, now = floor(grow), part = grow - now;
     float q = mix(1.44, 1.27, stepP), w = mix(1.15, 1.75, shapeP) / n * (0.92 + 0.16 * swell);
     vec3 mean = mirrorMean(), col = vec3(0.0);
-    float left = 1.0, shade = 1.0, piece = clamp(mix(0.29, 0.48, pieceP) * mirrorGrain(), 0.16, 0.485);
+    float left = 1.0, shade = 1.0, piece = clamp(mix(0.27, 0.46, pieceP) * mirrorGrain(), 0.22, 0.46);
     // from the youngest whorl, which lies on top, to the oldest
     for (int i = 0; i < Whorls; ++i) {
         float s = Bud * pow(q, float(i) + part);
@@ -60,7 +60,8 @@ void main()
         if (on > 0.0) {
             float h = hash21(vec2(float(id & 1023), 7.3)), g = hash21(vec2(float(id & 1023), 3.1));
             vec2 wander = vec2(9.0 * h, 5.0 * g) + 0.018 * sceneTime;
-            vec4 r = mirrorChamber(vec4(z, 1.0 / s, 0.0), vec3(0.5, 0.0, 0.52), piece, 6.2831853 * g + 0.02 * sceneTime + 0.12 * audioPhase, wander);
+            float k = min(piece * pow(s / 0.5, 0.4), 0.485);                              // a petal shows more of the photo as it opens
+            vec4 r = mirrorChamber(vec4(z, 1.0 / s, 0.0), vec3(0.5, 0.0, 0.52), k, 6.2831853 * g + 0.02 * sceneTime + 0.12 * audioPhase, wander);
             vec3 c = mirrorShine(mirrorPhoto(r), mean);
             c = mirrorShade(c, mean, 1.0 - mix(0.45, 0.80, depthP) * (1.0 - smoothstep(0.05, 0.85, z.x)));
             c *= 1.0 + 0.45 * exp(e / (0.018 * s + 0.003));                               // the edge catches the light
@@ -68,7 +69,7 @@ void main()
             left *= 1.0 - on;
             if (left < 0.01) break;
         }
-        shade *= 1.0 - 0.62 * smoothstep(0.055 * s, -0.01 * s, e) * smoothstep(1.0, 2.2, s / Bud);
+        shade *= 1.0 - 0.72 * smoothstep(0.12 * s, -0.02 * s, e) * smoothstep(1.0, 2.2, s / Bud);
     }
     col += left * mirrorShade(mirrorShine(mean, mean), mean, 0.12);
     float heart = exp(-l * l / 0.0011);
