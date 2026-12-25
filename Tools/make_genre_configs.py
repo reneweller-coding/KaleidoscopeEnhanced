@@ -427,8 +427,8 @@ VOYAGE_SHIPS_BY = {"SpaceAmbient": 18, "Cinematic": 12}
 # How often a journey begins, in percent of the scene rolls (attribute `voyages`; absent: 5).
 VOYAGES = {"SpaceAmbient": 12, "Cinematic": 8, "Ambient": 6}
 # How many visits to a laboratory become a journey of one photo through three to five of them (Source/LabJourney.h,
-# attribute `labJourneys`; absent: 0.2).
-LAB_JOURNEYS = {"Psychedelic": 0.35}
+# attribute `labJourneys`; absent: 0.25; with the rest between two journeys about one visit in five).
+LAB_JOURNEYS = {"Psychedelic": 0.4}
 
 def voyage_of(b):
     """The stages and ships of one scene entry: [(stage, ship)]."""

@@ -408,7 +408,7 @@ void Configuration::readConfiguration( const QString &filenameIn )
     // 0..1 (LabJourney.h; absent: about one in five).  KALEIDO_LAB_JOURNEYS overrides it.
     m_renderPipeline->setLabJourneys( qEnvironmentVariableIsSet( "KALEIDO_LAB_JOURNEYS" )
                                           ? qEnvironmentVariable( "KALEIDO_LAB_JOURNEYS" ).toFloat()
-                                          : doc_elem.attribute( "labJourneys", "0.2" ).toFloat() );
+                                          : doc_elem.attribute( "labJourneys", "0.25" ).toFloat() );
 
     // Image-cycling times: optional (music steering paces the show anyway);
     // absent/0 falls back to the long-standing baseline.

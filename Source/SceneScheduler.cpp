@@ -1507,7 +1507,7 @@ void SceneScheduler::beginSolo( const Tick &t )
                     return 0;
                 const std::string name = fragBase( tex[i]->fragmentName() );
                 if ( m_labsScheduled && isLab( i ) ) // the memory leaves it out: among the others, not twice running
-                    return m_labFiles > 1 && m_lastLab == name ? 0 : 3 * LabRepeatSpan;
+                    return m_labFiles > 1 && m_lastLab == name ? 0 : 1 << 20;
                 const int ago = m_recent.since( name );
                 return ago < 0 ? 1 << 20 : ( ago < LabRepeatSpan ? 0 : ago );
             },

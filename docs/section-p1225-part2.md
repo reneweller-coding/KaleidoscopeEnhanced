@@ -5,7 +5,7 @@ see that it was the same picture in five ways.  Now a visit to a lab becomes a j
 follow each other with the same photo, and one hands it to the next at the moment it stands whole.
 
 **The plan** (`Source/LabJourney.h`, no GL and no clock, like the VoyagePlanner).  When the scheduler rolls a lab, one
-visit in five sets out (`labJourneys` in the preset's head, 0.2 where it is absent, 0.35 in Psychedelic; never within five
+visit in five sets out (`labJourneys` in the preset's head, 0.25 where it is absent, 0.4 in Psychedelic; never within five
 scenes of the last journey).  No lab comes twice, and never two of a kind in a row: `kindOf()` sorts them by what one sees
 -- mirrors, cells, sheets, smears, lenses, maps, prints; a lab outside the table is a kind of its own.  Of those that fit
 one of the half that was on longest ago is taken.  A visit takes 34 to 54 % of what a lab stays alone, 38 to 110 s.  The time

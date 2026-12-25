@@ -12,6 +12,7 @@
 
 #include "AudioAnalyzer.h"
 #include "AudioFeatures.h"
+#include "ChainSource.h"
 #include "Configuration.h"
 #include "EffectShader.h"
 #include "PlatformQt.h"
@@ -166,6 +167,9 @@ int runScheduleSim( int argc, char **argv )
     // one below the assets); started from elsewhere, the executable's folder is tried.
     if ( !QDir( Platform::presetsDir( ".." ) ).exists() )
         QDir::setCurrent( QCoreApplication::applicationDirPath() );
+    // The chain labs run as passes in the show: only so does the flat one take part in a photo's journey
+    // (LabJourney.h).
+    ChainSource::M_ChainRunner = true;
     const char    *seed_env = getenv( "KALEIDO_SEED" );
     const unsigned seed = seed_env ? static_cast<unsigned>( strtoul( seed_env, nullptr, 10 ) ) : 1u;
     srand( seed );

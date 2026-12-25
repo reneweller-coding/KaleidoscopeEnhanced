@@ -622,8 +622,8 @@ is, the next one takes over at that moment and breaks it up in its own way --
 so what one sees is what each lab does with it. A new section or phrase of the
 music may call for the hand-over before the time is up.
 
-`labJourneys="0.2"` in a preset's head sets how many of the visits become one
-(`0`: none), `labJourneys=false` in `kaleidoscope_settings.ini` switches the
+`labJourneys="0.25"` in a preset's head sets how many of the visits become one
+once five scenes have passed since the last (`0`: none), `labJourneys=false` in `kaleidoscope_settings.ini` switches the
 journeys off everywhere, `KALEIDO_LAB_JOURNEYS=<0..1>` decides for one run.
 Details: docs/engine-internals.md, section "One photo through several labs".
 
