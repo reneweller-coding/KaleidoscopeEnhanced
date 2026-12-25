@@ -242,6 +242,9 @@ Either of them keeps the gate at 0.5 at least, and with a sure pattern (`grooveC
 the picture answers.  It reads the pattern of the block before, since the groove listens after the gate.  Silence is
 still no music.
 
+In `analyzer_regress.py`'s made-up `structure128` the gate dips less in the breaks (mean 0.991, now 0.998, the
+lowest value 0.88): too little for that check to call it moving, and the baseline says so.
+
 *The gate's value after 10, 20 and 30 seconds:*
 
 | | before | now |
