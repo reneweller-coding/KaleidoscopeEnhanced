@@ -304,11 +304,75 @@ static bool isMeshCalmFx( const char *fragPath )
         "FxLichtenstein.frag",
         "FxOilPaint.frag",
         "FxHexagon.frag",
+        "FxKaleidoscope.frag", // real mirrors: the model stands behind them undistorted, the chamber wanders slowly
     };
     for ( const char *c : calm )
         if ( strcmp( base, c ) == 0 )
             return true;
     return false;
+}
+
+/**  Tells whether an overlay is the one that puts mirrors in front of the scene.
+ *
+ * @param fragPath  Fragment-shader path of the overlay. nullptr yields false. (in)
+ *
+ * @return
+ *   True for FxKaleidoscope.
+ **/
+static bool isMirrorFx( const char *fragPath )
+{
+    return fragPath && strcmp( fragBase( fragPath ), "FxKaleidoscope.frag" ) == 0;
+}
+
+/**  Tells whether a scene gains by mirrors in front of it (see SceneScheduler.h).
+ *
+ * Ships, stations and rooms do most; a flat scene has to be a full picture (its show value, where the preset gives
+ * one, and some life).  A scene that is a kaleidoscope, a mandala or a rosette itself has its own mirrors: two symmetries over
+ * each other spoil both.  A lab makes its own forms.
+ **/
+bool SceneScheduler::suitsMirrors( unsigned int idx ) const
+{
+    const std::vector<EffectShader *> &tex = *m_textures;
+    if ( idx >= tex.size() || ( idx < m_isLab.size() && m_isLab[idx] ) || tex[idx]->walksWithMusic() )
+        return false;
+    const char *name = fragBase( tex[idx]->fragmentName() );
+    if ( !name )
+        return false;
+    static const char *own[] = { "Kaleid", "Mirror", "Mandala", "Rosette", "Rosace", "RoseWindow", "Symmetr", "Lab2D", "Lab3D" };
+    for ( const char *o : own )
+        if ( strstr( name, o ) )
+            return false;
+    if ( tex[idx]->is3D() || tex[idx]->isMeshScene() )
+        return true;
+    return tex[idx]->getComplexity() >= 2 && ( tex[idx]->interest() == 0 || tex[idx]->interest() >= 6 );
+}
+
+/**  Takes the mirrors away from a scene that does not suit them: the overlay to come becomes the pass-through, and one
+ * on screen fades out like any other change of the overlay.
+ *
+ * The overlay is rolled a cycle ahead and stays over changes of the scene, so the roll alone cannot see what will
+ * stand behind it.  Without a pass-through in the preset nothing happens.
+ **/
+void SceneScheduler::keepMirrorsToTheirScenes()
+{
+    const std::vector<EffectShader *> &comb = *m_fxShaders;
+    const bool                         shown = isMirrorFx( comb[m_actFx]->fragmentName() );
+    if ( ( !shown && !isMirrorFx( comb[m_nextFx]->fragmentName() ) ) || m_forcedNextFx >= 0 || m_fxState != 0 || m_fxRunOn
+         || ( suitsMirrors( m_actTexture ) && ( m_texState == 0 || suitsMirrors( m_nextTexture ) ) ) )
+        return;
+    for ( unsigned int i = 0; i < comb.size(); ++i )
+    {
+        const char *base = comb[i]->fragmentName() ? fragBase( comb[i]->fragmentName() ) : nullptr;
+        if ( !base || strcmp( base, "FxPlain.frag" ) != 0 )
+            continue;
+        m_nextFx = i;
+        if ( shown && !m_pendingFxChange && !m_forceFxChange )
+        {
+            m_forceFxChange = true;
+            m_forceFxSoft = true;
+        }
+        return;
+    }
 }
 
 /**  Find a registered transition shader by fragment basename.
@@ -1471,6 +1535,8 @@ void SceneScheduler::tickFx( const Tick &t, bool trueStereoHold )
         return;
     }
 
+    keepMirrorsToTheirScenes();
+
     // ---- Combine state machine: Solo ----
     if ( m_fxState == 0 )
     {
@@ -1656,7 +1722,8 @@ void SceneScheduler::beginFxSolo( const Tick &t )
                          + comb[m_actFx]->getComplexity() + comb[m_nextFx]->getComplexity() )
                        < ComplexityBudget )
                      && comb[m_nextFx]->useShader() && moodAccept( comb[m_nextFx] )
-                     && ( !mesh_calm_needed || isMeshCalmFx( comb[m_nextFx]->fragmentName() ) ) )
+                     && ( !mesh_calm_needed || isMeshCalmFx( comb[m_nextFx]->fragmentName() ) )
+                     && ( !isMirrorFx( comb[m_nextFx]->fragmentName() ) || suitsMirrors( m_actTexture ) ) )
                     break;
             }
             // Unlucky rolls on a mesh scene fall back to the pass-through --

@@ -1,54 +1,34 @@
 //@doc
- * @brief SPIRAL ARM KALEIDO: a kaleidoscope whose mirrors are logarithmic spirals instead of straight lines: the
- * rosette's petals curl round the centre and the whole figure turns into itself without end.  In log-polar
- * coordinates (log r, angle) a logarithmic spiral is a straight line, so shearing the angle by the pitch times log r
- * turns the spiral mirrors into radial ones, where the usual mirror fold applies; turning the figure is a shift of
- * the angle, sinking into it a shift of log r (both seamless).  The photo's own colours, calmed toward one colour
- * family.
+ * @brief SPIRAL ARM KALEIDO: stars on the arms of spirals.  In the logarithm of the plane a square field of mirrors lies aslant,
+ * so that it closes after one turn; seen in the plane its rows are spiral arms, some to the left and more to the right, as in a sunflower's
+ * head.  The logarithm keeps angles, so every star is an exact one, small in the middle and large outside, and the
+ * whole figure grows outwards and turns into itself without end.
  *
  * Audio Reactivity (structure, not only light):
- *   audioHarmAdvance -> the spirals' pitch glides with the chord changes: the arms curl tighter or open
- *   audioAdvance     -> the figure turns into itself (integrated)
- *   audioSwell       -> the arms' seams glow
+ *   audioAdvance      -> the figure grows and turns into itself (integrated)
+ *   audioPhase        -> the photo turns behind the mirrors (integrated)
+ *   audioSpectrumSlow -> the arms' light: each distance from the middle listens to a band of its own
  *
- * Knobs: armP (the number of mirrors), sinkP (how fast the figure sinks inward), hueP.
-//@params armP sinkP
-//@audio audioHarmAdvance audioSwell
+ * Knobs: armP (how many arms), sinkP (how fast it grows), pieceP (how much of the photo is in a star), hueP.
+//@params armP sinkP pieceP
+//@audio audioSpectrumSlow[32]
 //@body
-/**  The photo's colour calmed toward the colour family.
- *
- * @param photo  The photo's colour. (in)
- * @param fh     The family's hue. (in)
- *
- * @return
- *   The colour.
- **/
-vec3 tone(vec3 photo, float fh)
-{
-    float l = luma(photo);
-    return mix(photo * 1.1, famCol(fh, 0.15 + 0.7 * l) * (0.25 + 1.2 * l), 0.45);
-}
-
 void main()
 {
     vec2 p = screenP();
-    float fh = famHue();
-    float h = max(audioHarmAdvance, 0.0);
-    float arms = floor(5.0 + 5.0 * clamp(armP, 0.0, 1.0));
-    float pitch = 0.9 + 0.5 * sin(0.6 * h) + 0.2 * sin(0.27 * h + 1.0);
-    float turn = 0.03 * sceneTime + 0.15 * audioAdvance;
-    float sink = (0.02 + 0.04 * clamp(sinkP, 0.0, 1.0)) * sceneTime + 0.1 * audioAdvance;
-    float r = max(length(p), 1e-4);
-    float u = log(r) + sink;
-    float v = atan(p.y, p.x) - pitch * log(r) + turn;          // the shear: spirals become radial lines
-    float sec = 6.2831853 / arms;
-    float a = abs(mod(v, sec) - 0.5 * sec);                      // the mirror fold between two spiral arms
-    // the content in (log r, folded angle): rings periodic in log r (mirrored, so the sinking has no seam)
-    float ring = abs(fract(u * 0.7) * 2.0 - 1.0);
-    vec2 uv = vec2(0.15 + 0.7 * ring, 0.15 + 0.7 * a / (0.5 * sec));
-    vec3 col = tone(imgLod(uv, 0.7), fh);
-    float seam = min(a, 0.5 * sec - a) * r;
-    col += famLight(fh, 0.6, 0.6) * exp(-seam / 0.004) * (0.1 + 0.35 * clamp(audioSwell, 0.0, 1.0));
-    col *= smoothstep(0.0, 0.05, r);
-    finish(col);
+    float l = max(length(p), 1e-4);
+    int arms = int(min(floor(5.0 * armP), 4.0));
+    vec2 m = arms == 0 ? vec2(1.0, 3.0) : arms == 1 ? vec2(2.0, 3.0) : arms == 2 ? vec2(2.0, 5.0) : arms == 3 ? vec2(3.0, 5.0) : vec2(3.0, 4.0);
+    // m arms one way and the other; the field's square has the side s, its half is the mirrors' distance
+    float s = 6.2831853 / length(m), a = atan(m.x, m.y), d = 0.5 * s;
+    vec2 w = vec2(log(l), atan(p.y, p.x)), flow = vec2(-1.0, 0.35) * (mix(0.020, 0.045, sinkP) * sceneTime + 0.22 * audioAdvance);
+    vec4 r = mirrorTriangle(vec4(rot2(a) * (w + flow), 1.0 / l, 0.0), 1, d);
+    vec3 axis = mirrorAxis(1, d), mean = mirrorMean();
+    vec2 wander = vec2(0.0169, 0.0141) * sceneTime + 6.28 * vec2(armP, pieceP);
+    vec4 u = mirrorChamber(r, axis, mirrorPiece(0.24, mix(0.3, 1.0, pieceP)), 0.02 * sceneTime + 0.16 * audioPhase, wander);
+    float band = audioSpectrumSlow[int(clamp(30.0 + 7.0 * log(l), 0.0, 30.0))];
+    vec3 col = mirrorShine(mirrorPhoto(u, mean), mean) * (0.75 + 0.6 * band) * smoothstep(0.0, 0.10, l);
+    vec3 warm = mirrorShine(mirrorTap(vec2(0.5), 7.0), mean);
+    col += warm * 0.8 * exp(-l / 0.022);
+    finish(mirrorVoices(col * 1.08, vec4(r.xyz, max(-log(l), 0.0) / d), axis, 0.24));
 }
