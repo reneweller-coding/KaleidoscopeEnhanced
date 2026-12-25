@@ -105,6 +105,32 @@ PLAIN_ALONE = {"gingerbreadman map", "cubic Julia", "Weierstrass p", "Jacobi sn/
 def opening_positions(knob, names):
     return [i for i, n in enumerate(names) if n in OPENING.get(knob, set())]
 
+# Where a class's coordinate leads beyond the photo (25.12.2026, measured by drawing the raw coordinates: which jumps are
+# left when it is read as it is, on the tile of 2 x 2 photos, or mirrored).  The app's passes hand a coordinate on as it is,
+# so that the photo goes on beyond its edge (EndlessPhotos), except for these; every other class is continuous.
+# TURN: it jumps by whole tiles where an angle closes.  On the tile that is no seam; before the next stage it is mirrored.
+TURN = {
+    "chainAP": {"Klein invariants", "polar unwrap", "sunflower spirals", "Cassini ovals", "hyperbolic spiral",
+                "loxodromic stream", "Archimedean spiral", "hyperbolic Moebius flow", "little planet", "log-polar spiral",
+                "tunnel", "bipolar stream"},
+    "chainCP": {"spiral", "tunnel"},
+}
+# MIRROR: only the mirrored photo closes its seam.
+MIRROR = {"chainAP": {"lemniscate coordinates"}}
+# NEAR: maps that want their input near the photo: poles and iterations.  Fed with a place several photos away they
+# collapse to one colour or to grain, so they read their input mirrored into the photo, as every stage did before.
+NEAR = {
+    "chainAP": {"burning ship", "cubic Julia", "wandering poles", "gamma function poles", "Bogdanov map", "Henon map",
+                "circle inversion", "complex sine", "tan lattice", "Mandelbrot map", "bipolar Droste", "Phoenix Julia",
+                "modular lambda function", "Blaschke product", "Schwarz-Christoffel hexagon", "Chebyshev fold",
+                "hyperbolic band", "magnet map", "complex exponential", "Julia map", "Moebius stream", "zeta partial sum",
+                "lemniscate coordinates", "rotating Mercator", "Escher spiral Droste", "theta wave", "parabolic stream",
+                "Droste zoom", "rotating Riemann sphere", "bipolar stream", "hyperbolic Poincare tiling"},
+    "chainBP": {"Steiner kaleidoscope"},
+    "chainCP": {"zone lens", "Farris rosette", "inversion", "Cayley transform", "complex square"},
+}
+assert all(n in CLASSES[k] for t in (OPENING, TURN, MIRROR, NEAR) for k, s in t.items() for n in s)
+
 # The classes that sparkle: their aliasing (Tools/chain_class_stats.py --alias,
 # the mean luma change 2x2 supersampling makes, in class_stats.tsv) at least
 # SPARKLE_ALIAS.  The app runs their chain on a doubled grid ("// @chainss").

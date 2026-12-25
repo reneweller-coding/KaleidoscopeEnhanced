@@ -391,6 +391,7 @@ void ChainLab::resetWalk( bool headless )
     w.age = 0.f;
     w.photoB = 0.f;
     w.whole = 0.f;
+    w.mirror = 0.f;
     w.restPhase = 0;
     w.restLast = false;
     w.sectionWorld.clear();

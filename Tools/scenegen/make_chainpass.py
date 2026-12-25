@@ -17,13 +17,13 @@ compiles in milliseconds, once.
 Pass contract (uniforms set by the app):
   texIn      the previous coordinate (RG32F), read at this pixel
   firstPass  1: start from the screen (screenP() * 0.5 + 0.5) instead of texIn
-  rawIn      bit 0: texIn, bit 1: texB holds a coordinate to be taken as it is, not mirrored into the photo (a start
-             that fades: the first stage reads the start unmirrored, so it must while something fades in before it)
+  foldIn     how far beyond the photo the coordinate is taken over, bits 0 and 1 for texIn, bits 2 and 3 for texB
+             (foldUV()): 0 mirrored into it, 1 as it is, 2 mirrored one photo beyond it on either side
   subV       the class's sub-variant 0..1 (mirrors, arms, lattice ...)
   resolution, sceneTime, audioAdvance, audioPhase, audioSwell, speedP
              the same values the lab receives (they drive gT, gRot, gCw ...)
-Special passes: Id (identity, mirrored: carries a 'none' stage through a
-fade), Mix (texA/texB mirrored and mixed by mixF -- a stage fade or an order
+Special passes: Id (identity, only the fold: carries a 'none' stage through a
+fade), Mix (texIn and texB folded and mixed by mixF -- a stage fade or an order
 fade), Fallback (the calm hexagonal lattice faded in by mixF where the chain
 is too weak, as in runChain)."""
 import io, os, re, sys
@@ -135,6 +135,13 @@ def lab_source(rel):
     import gen
     return gen.assemble(os.path.splitext(os.path.basename(rel))[0])[1]
 
+# How a coordinate that leads beyond the photo is taken over from the pass before.
+FOLD_UV = """// A coordinate as the next step takes it over: how 0 mirrored into the photo, 1 as it is, 2 mirrored one photo beyond it on
+// either side.  The last keeps a map away from the far places where maps turn to grain, and yet no edge of the photo becomes a
+// mirror; mirrored into the photo afterwards all three are the same place.
+vec2 foldUV(vec2 c, int how) { return how == 1 ? c : (how == 2 ? 2.0 - abs(mod(c + 1.0, 6.0) - 3.0) : mirrorUV(c)); }
+"""
+
 # The chain read in the lab's last pass.  On a coarser grid (chainScale < 1)
 # bilinear between the four nearest coordinates -- unless they straddle a seam
 # (a fold edge, a Droste step), where mixing would invent coordinates: there
@@ -173,6 +180,20 @@ IMG_SS_NEW = """    vec3 col;
         col = imgLod(c0, lod);
     }"""
 
+def endless(text):
+    """A lab's text (comments stripped) with the photo lookups of endless_lib.glsl, which know what lies beyond a photo's
+    edge, in the place of the library's of the same names."""
+    lib = top_level_items(strip_comments(io.open(os.path.join(SG, "endless_lib.glsl"), encoding="utf-8").read()))
+    new = {it[1]: it[2] for it in lib if it[0] == "func"}
+    old = {it[1]: it[2] for it in top_level_items(text) if it[0] == "func" and it[1] in new}
+    assert "imgLod" in old and "photoTap" not in old
+    # what the lookups share stands before the first of them
+    head = [it[2] for it in lib if it[0] != "func" or it[1] not in ("imgLod", "imgB", "photoDepthLod", "imgDepthOff")]
+    for name, was in old.items():
+        assert text.count(was) == 1, name
+        text = text.replace(was, "\n".join((head if name == "imgLod" else []) + [new[name]]))
+    return text
+
 def write_final(rel, name, bake=0, acts=None):
     """The lab's own last pass: its main as it is, the chain read from texChain.
     Only what main reaches is kept (the stage machinery is not), and the walk
@@ -182,13 +203,15 @@ def write_final(rel, name, bake=0, acts=None):
     lab = lab_source(rel)
     body = strip_comments(lab)
     body = re.sub(r"#ifdef SPEC_.*?#endif\n", "", body, flags=re.S)
+    if acts:                                    # (FxChain bends the picture of a scene, which has nothing beyond its edge)
+        body = endless(body)
     items = [it for it in top_level_items(body) if not (it[0] == "pp" and it[2].startswith("#version"))]
     if acts == "tube":
         lib = top_level_items(strip_comments(io.open(os.path.join(SG, "tube_lib.glsl"), encoding="utf-8").read()))
         # what the sections need from the shared library and the tunnel lab itself does not: the second photo, the noise
         have = {n for k, nm, _ in items if k != "pp" for n in ([nm] if k == "func" else nm)}
         more = []
-        for it in top_level_items(strip_comments(lab_source("Scene2D/ChainLab2D.frag"))):
+        for it in top_level_items(endless(strip_comments(lab_source("Scene2D/ChainLab2D.frag")))):
             names = [it[1]] if it[0] == "func" else (list(it[1]) if it[0] == "decl" else [])
             if any(n in ("imgB", "texPhotoB0", "texPhotoB1", "photoBMix", "valueNoise2", "hash21", "hash22") and n not in have for n in names):
                 more.append(it)
@@ -342,7 +365,7 @@ def write_3d(base="ChainLab3D"):
     lab = lab_source("Scene2D/" + base + ".frag")
     slice_ = base == "ChainSlice3D"
     fieldF, normalF = ("fieldS", "normalS") if slice_ else ("fieldD", "normal3")
-    body = strip_comments(lab)
+    body = endless(strip_comments(lab))
     mt = body[body.index("void main()"):]
     pre = mt[mt.index("{") + 1:mt.index("    vec3 ro;")]
     cam = mt[mt.index("    vec3 ro;"):mt.index("    float t = 0.05;")]
@@ -582,6 +605,7 @@ vec3 colour3T(vec3 n, float lod, float pal)
     vec3 w = max(pow(abs(n), vec3(4.0)) - 0.03, 0.0); w /= (w.x + w.y + w.z);
     ivec2 ip = ivec2(gl_FragCoord.xy - chainOff);
     vec3 c = vec3(0.0);
+    gMirror = mirrorW.x;
     if (w.x > 0.0) c += planeCol(texChain0, texSkin0, ip, lod, pal, 0) * w.x;
     if (w.y > 0.0) c += planeCol(texChain1, texSkin1, ip, lod, pal, 1) * w.y;
     if (w.z > 0.0) c += planeCol(texChain2, texSkin2, ip, lod, pal, 2) * w.z;
@@ -658,12 +682,12 @@ FOLD_AT    vec2 uv = cls(at, subV);
 """
     MOTIF = ("pcMotifTurn", "pcMotifHalf", "pcMotifDepth", "pcMotifStay")
     FRAMED = ("pcCorners", "pcMondrian", "pcGolden") + MOTIF
-    CALM = """vec2 passInput(sampler2D t, int raw)
+    CALM = """vec2 passInput(sampler2D t, int how)
 {
     ivec2 i = ivec2(gl_FragCoord.xy), m = textureSize(t, 0) - 1;
     int o = passScale > 1.5 ? 2 : 1;           // a pixel of the picture, whatever the grid of the passes
     vec2 c = texelFetch(t, i, 0).xy;
-    vec2 w = raw != 0 ? c : mirrorUV(c);       // a start that is only just fading into something stays what it was
+    vec2 w = foldUV(c, how);
     if (useStart == 1 || bakeSize > 0.0) return w;
     vec2 a = texelFetch(t, min(i + ivec2(o, 0), m), 0).xy - c, b = c - texelFetch(t, max(i - ivec2(o, 0), ivec2(0)), 0).xy;
     vec2 d = texelFetch(t, min(i + ivec2(0, o), m), 0).xy - c, e = c - texelFetch(t, max(i - ivec2(0, o), ivec2(0)), 0).xy;
@@ -691,7 +715,7 @@ FOLD_AT    vec2 uv = cls(at, subV);
             for t in funcs[f]:
                 used |= idents(t)
         out = ["#version 330 core", "// GENERATED by Tools/scenegen/make_chainpass.py from Scene2D/ChainLab2D.frag -- " + title,
-               "out vec4 fragColor;", "uniform sampler2D texIn;", "uniform int firstPass;", "uniform int rawIn;", "uniform float subV;",
+               "out vec4 fragColor;", "uniform sampler2D texIn;", "uniform int firstPass;", "uniform int foldIn;", "uniform float subV;",
                "uniform vec2 chainOff;   // the target viewport's origin (gl_FragCoord of the lab = pass pixel + chainOff)",
                "uniform float bakeSize;  // > 0: the chain baked over [0,1]^2 (a lab that reads it at arbitrary points)",
                "uniform sampler2D texStart;  // useStart: the chain's input per pixel (xy) and its time offset (z)",
@@ -707,6 +731,8 @@ FOLD_AT    vec2 uv = cls(at, subV);
                     out.append(text.strip())
             elif name in keep_f:
                 out.append(text.strip())
+        if "foldUV(" in main or "passInput(" in main:
+            out.append(FOLD_UV)
         if "passInput(" in main:
             out.append(CALM)
         out.append(cls)
@@ -720,7 +746,7 @@ FOLD_AT    vec2 uv = cls(at, subV);
     vec2 fc = gl_FragCoord.xy / (passScale > 0.0 ? passScale : 1.0) + chainOff;   // the lab's own pixel position (screenP)
     vec2 sp = (fc / resolution - 0.5) * vec2(resolution.x / resolution.y, 1.0);
     vec2 uv0 = useStart == 1 ? st.xy : (bakeSize > 0.0 ? gl_FragCoord.xy / bakeSize : sp * 0.5 + 0.5);
-    vec2 uv = firstPass == 1 ? uv0 : passInput(texIn, rawIn & 1);
+    vec2 uv = firstPass == 1 ? foldUV(uv0, foldIn & 3) : passInput(texIn, foldIn & 3);
     fragColor = vec4(cls(uv, subV), 0.0, 1.0);
 """
     written = 0
@@ -745,7 +771,7 @@ FOLD_AT    vec2 uv = cls(at, subV);
             main_body = std_main
             if st == "D" and br not in (0, 1, 5):     # the warp breathes with the swell (stageDs)
                 main_body = std_main.replace("fragColor = vec4(cls(uv, subV), 0.0, 1.0);",
-                                             "fragColor = vec4(morphMix(uv, cls(uv, subV), 0.55 + 0.45 * clamp(audioSwell, 0.0, 1.0)), 0.0, 1.0);")
+                                             "fragColor = vec4(mix(uv, cls(uv, subV), 0.55 + 0.45 * clamp(audioSwell, 0.0, 1.0)), 0.0, 1.0);")
                 assert main_body != std_main
             _DocFile(os.path.join(OUT, "%s%d.frag" % (st, br))).write(
                 shader(code, "", main_body, title, br))
@@ -762,11 +788,11 @@ FOLD_AT    vec2 uv = cls(at, subV);
         shader("return uv;", "", std_main, "identity"))
     _DocFile(os.path.join(OUT, "Mix.frag")).write(
         shader("return uv;", "uniform sampler2D texB;\nuniform float mixF;",
-               """    fragColor = vec4(mix(passInput(texIn, rawIn & 1), passInput(texB, rawIn & 2), mixF), 0.0, 1.0);
+               """    fragColor = vec4(mix(passInput(texIn, foldIn & 3), passInput(texB, foldIn >> 2), mixF), 0.0, 1.0);
 """, "mix of two coordinates (a stage or order fade)"))
     _DocFile(os.path.join(OUT, "Fallback.frag")).write(
         shader("return tHex(tRot(mirrorUV(uv), gCw, 0.5 * gRot), 2.5);", "uniform float mixF;",
-               """    vec2 a = passInput(texIn, rawIn & 1);
+               """    vec2 a = passInput(texIn, foldIn & 3);
     fragColor = vec4(mix(a, mirrorUV(cls(a, 0.0)), mixF), 0.0, 1.0);
 """, "the calm lattice faded in where the chain is too weak"))
     # the photo whole again between two worlds (EffectShader's rest)
@@ -776,7 +802,7 @@ FOLD_AT    vec2 uv = cls(at, subV);
     vec2 at = (fc / resolution - 0.5) * vec2(resolution.x / resolution.y, 1.0);
     vec2 whole = 0.5 + 0.9 * (rot2(0.02 * sin(0.05 * sceneTime)) * at) * vec2(resolution.y / resolution.x, 1.0)
                  + 0.02 * vec2(sin(0.041 * sceneTime), cos(0.053 * sceneTime));
-    fragColor = vec4(mix(passInput(texIn, rawIn & 1), whole, mixF), 0.0, 1.0);
+    fragColor = vec4(mix(passInput(texIn, foldIn & 3), whole, mixF), 0.0, 1.0);
 """, "a world's coordinate on its way to the whole photo and back"))
     _DocFile(os.path.join(OUT, "Tube.frag")).write(
         "#version 330 core\n// GENERATED by Tools/scenegen/make_chainpass.py from Tools/scenegen/flight_lib.glsl -- a tunnel's wall as the start of a chain\n"

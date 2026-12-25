@@ -52,15 +52,17 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSpread;      ///< Spectral spread, 0..1.
+uniform float audioSpread;      ///< Spectral spread, 0..1 (0 a single tone .. 1 the whole range).
 uniform float audioKick;        ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioMode;        ///< Mode of the music: 0 minor .. 1 major.
 uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioSnare;       ///< Snare envelope, 0..1.
 uniform float audioHat;         ///< Hi-hat / cymbal onset envelope, 0..1.
-uniform float audioMelodyPitch; ///< Pitch of the melody, 0..1 over the tracked range.
+uniform float audioMelodyPitch; ///< Pitch of the melody, 0..1 (60 .. 1200 Hz, searched above 150); held while none
+                                ///< sounds.
 uniform float audioMelodyConf;  ///< How sure the analysis is that a melody sounds, 0..1 (0 for drums, noise and
                                 ///< silence).
 uniform float audioStereoBal;   ///< Where the weight of the sound sits: -1 left .. 0 centre (and mono) .. +1 right, a
@@ -1487,19 +1489,21 @@ vec2 gChainM, gChainDx, gChainDy; ///< mirrored chain coordinate of this pixel a
 /** @} */
 const bool ChainPhotoOnly = true; ///< only the photos' own textures: no line looks, no colour field
                                   ///< (chain_classes.PHOTO_ONLY)
-// @chainclasses spaceP mirrored lattice|log-spherical Droste|twisted 3D Droste|icosahedral lattice|log-cylindrical Droste|polar ring tunnel|noise-warped lattice|4D-rotated lattice|bent cells|gyroid-warped lattice|octahedral lattice|turning lattice|torus-wrapped world|hyperbolic half-space|rolled world|hexagonal lattice|twisted lattice|double helix|helix|inverted lattice
-// @chainclasses coreP no fold core|octahedral KIFS|Sierpinski octahedron|twisted octahedral KIFS|polyhedral kaleidoscope|Mandelbulb|tetrahedral KIFS|icosahedral KIFS|plane folds|dodecahedral KIFS|Mandalay box|sphere-inversion box fold|Apollonian sphere packing|pseudo-Kleinian|Menger sponge|kaliset|cross-Menger|amazing surface|spherical KIFS|hyperbolic honeycomb|mixed Sierpinski|Kleinian fold
-// @chainclasses bodyP pills|gears|twisted pillars|Steinmetz solids|balls|chain links|superquadrics|octahedra|blocks|Neovius surface|linked rings|icosahedra|hollow spheres|rhombic dodecahedra|Schwarz P surface|stellated octahedra|Schwarz D surface|tori|Lidinoid|crosses|gyroid membrane|rod lattice
-// @chainclasses chainAP none|spherical harmonic fault|circle inversion|kaleidoscope|complex sine|square root sheet|tan lattice|bipolar Droste|breathing sphere|polar unwrap|rose fold|Chebyshev fold|complex exponential|Moebius stream|sunflower spirals|cardioid coordinates|Cassini ovals|lemniscate coordinates|rotating Mercator|hyperbolic spiral|Escher spiral Droste|loxodromic stream|Archimedean spiral|epitrochoid unrolling|hyperbolic Moebius flow|elliptic coordinates|parabolic stream|little planet|Droste zoom|parabolic coordinates|rotating Riemann sphere|log-polar spiral|tunnel|bipolar stream
-// @chainclasses chainBP none|mirror line|origami folds|curved kaleidoscope|Whitney cusp fold|p4m lattice|p6m lattice|Fibonacci-word mirror|Pappus chain|Steiner kaleidoscope|kaleidoscope|spiral kaleidoscope|polar tent fold|iterated fold|p3m1 triangle mirror
-// @chainclasses chainCP none|lens|Veselago lens|cylinder lens|zone lens|axicon|Fresnel step lens|Farris rosette|compound eye lens|fisheye|Luneburg lens|Maxwell fish eye|gravitational lens|binary lens|Lorentz boost|lower mirage|blossom|inversion|Joukowski map|kaleidoscope|log vortex|Cayley transform|mirrored power|complex square|spiral|tunnel
-// @chainclasses chainDP none|turning|Langmuir cells|bend|Ekman spiral|convection cells|cylinder flow|dipole field|twirl|Kelvin-Helmholtz rolls|vortex pair|Kida vortex|wave interference|Faraday standing waves|ripple|Gerstner waves|Airy wave packet|gravitational wave|shear wave
+// @chainclasses chainAP none|circle inversion|kaleidoscope|complex sine|tan lattice|bipolar Droste|breathing sphere|polar unwrap|Chebyshev fold|complex exponential|Moebius stream|sunflower spirals|cardioid coordinates|Cassini ovals|rotating Mercator|hyperbolic spiral|Escher spiral Droste|loxodromic stream|Archimedean spiral|hyperbolic Moebius flow|elliptic coordinates|parabolic stream|little planet|Droste zoom|parabolic coordinates|rotating Riemann sphere|log-polar spiral|tunnel|bipolar stream
+// @chainclasses chainBP none|mirror line|origami folds|curved kaleidoscope|p4m lattice|p6m lattice|Pappus chain|Steiner kaleidoscope|kaleidoscope|spiral kaleidoscope|iterated fold|p3m1 triangle mirror
+// @chainclasses chainCP none|lens|zone lens|Farris rosette|fisheye|gravitational lens|binary lens|Lorentz boost|blossom|inversion|Joukowski map|kaleidoscope|log vortex|Cayley transform|mirrored power|complex square|spiral|tunnel
+// @chainclasses chainDP none|turning|bend|convection cells|cylinder flow|dipole field|twirl|Kelvin-Helmholtz rolls|vortex pair|wave interference|ripple|Gerstner waves|gravitational wave|shear wave
 // @chainclasses styleP photo
 // @chainclasses pieceP none|collage|sliding strips|patchwork|brick courses|turning wheels|triangles|turning rings|broken pane|woven bands|round windows|sliding puzzle|paper cut|stepped corners|sunflower cells|jigsaw|uneven panes|lamellae|shingles|floating sheets|folding screen|stacked blocks|corridor|ring of screens|floor and sky|turning drums|marbles|turning flaps|facets|fan of cards|tumbling boxes|copies in copies|turned lattice|spiral cells|frames in frames|rosette tiles|windmills|Pythagoras tiles|two-pole cells|golden squares|flight over the photo|brush strokes|waving cloth|folded map|squeezed glass|swaying|eddies|parts of the motif, turned|parts of the motif, turning half round one by one|parts of the motif, floating at their depth|the motif stays, its surroundings change
 // @chainord chainAP 11|8|0|7|21|33|42|5|48|6|3|41|40|52|44|34|16|13|29|31|20|19|43|4|39|12|1|2|10
 // @chainord chainBP 0|5|20|10|3|2|19|21|1|22|4|18
 // @chainord chainCP 0|5|17|9|12|13|14|15|8|3|7|6|16|11|10|4|1|2
 // @chainord chainDP 0|5|8|18|10|11|1|14|12|13|3|19|15|2
+// @chainturn chainAP 7|11|13|15|17|18|19|22|26|27|28
+// @chainturn chainCP 16|17
+// @chainnear chainAP 1|3|4|5|8|9|10|14|16|21|23|25|28
+// @chainnear chainBP 7
+// @chainnear chainCP 2|3|9|13|15
 // @chainord pieceP 0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50
 // @chaingroups pieceP 18|12|9|7|4
 // @chainplain chainAP
@@ -3046,8 +3050,8 @@ void main()
         float hue_w = clamp( 1.0 - ( log2( max( max( fx, fy ) * 1024.0, 1.0 ) ) - 3.0 ) / 3.0, 0.0, 1.0 );
         // Calm colours, as in the 2D lab (17.10.2026): a soft swing of +-0.13 turns round the base hue instead of
         // 1.5 turns per unit of the chain's coordinates, moderate saturation.
-        float h = hue_f + hue_w * 0.13 * ( 0.6 * sin( 6.2831853 * cm.x ) + 0.4 * sin( 6.2831853 * cm.y + 1.3 ) )
-                  + 0.03 * m0;
+        // (cosines: at the photo's edge they are level, so the colour has no edge there, mirrored or not)
+        float h = hue_f + hue_w * 0.13 * ( 0.6 * cos( 6.2831853 * cm.x ) + 0.4 * cos( 6.2831853 * cm.y ) ) + 0.03 * m0;
         vec3  field = hsv2rgb( vec3( fract( h ), 0.55 + 0.25 * swell, 1.0 ) ) * ( 0.35 + 1.3 * m0 );
         vec3  tex = max( ( ph - m0 ) * ( ChainPhotoOnly ? 1.0 : 1.35 ) + m0, 0.0 ); // ChainPhotoOnly: the photo's own
                                                                                     // colours

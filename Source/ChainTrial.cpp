@@ -91,6 +91,7 @@ void ChainLab::drawLook( const ChainWorld &c, float ahead, float photo, int slot
     w.phase = 0;
     w.mask = 1.f;
     w.whole = 0.f;
+    w.mirror = 0.f;
     LabScene      scene = m_scene;
     AudioFeatures f = *m_scene.audio;
     f.audioAdvance += t.pace.advance() * ahead;

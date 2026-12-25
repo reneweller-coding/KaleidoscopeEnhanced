@@ -62,7 +62,7 @@ struct PassProg
     /** Location of one uniform in prog (passProg() names the uniform of each); -1 where the shader lacks it. */
     GLint texIn = -1, texB = -1, firstPass = -1, subV = -1, mixF = -1, chainOff = -1, bakeSize = -1, texStart = -1,
           useStart = -1, res = -1, sceneTime = -1, adv = -1, phase = -1, spread = -1, speed = -1, tilt = -1, swell = -1,
-          scale = -1, tiltA = -1, walkHost = -1, pieceW = -1, pieceBeat = -1, rawIn = -1, flightW = -1, tubeW = -1,
+          scale = -1, tiltA = -1, walkHost = -1, pieceW = -1, pieceBeat = -1, foldIn = -1, flightW = -1, tubeW = -1,
           hallW = -1, parts0 = -1, parts1 = -1, partsW = -1, glassW = -1, glassK = -1, glassP = -1, tex0 = -1,
           tex1 = -1, interp = -1, photoB0 = -1, photoB1 = -1, photoBMix = -1;
     /** @} */
@@ -71,23 +71,24 @@ std::map<std::string, PassProg> s_passProgs;            ///< pass shader file ->
 std::vector<std::string>        s_passWarm;             ///< pass files still to build in the background
 bool                            s_passWarmInit = false; ///< Whether s_passWarm was filled (once per session)
 
-/**  Whether a pass writes the chain's start as it is, unmirrored.  Every pass mirrors the coordinate it takes over into
- * the photo, except the first: that one reads the start itself, which reaches beyond the photo.  Without this, the
- * first stage read a mirrored start as soon as something faded in before it, and the picture jumped in the fade's first
- * or last frame (the 3D labs, 23.12.2026).
+/**  Whether a pass is no class but hands a coordinate on: the identity, a mix, the lattice behind a weak chain, the way
+ * to the whole photo.  What it has read is folded, so the next one takes it as it is; without this a stage read a
+ * mirrored start as soon as something faded in before it, and the picture jumped in the fade's first or last frame (the
+ * 3D labs, 23.12.2026).
  *
  * @param file  The pass's shader file. (in)
- * @param in    The texture it reads, -1: the start. (in)
- * @param inB   The second texture of a mix, else -1. (in)
- * @param raw   Which textures hold an unmirrored start. (in)
  *
  * @return
- *   True for the identity of a start and for every mix (which has mirrored what was to be mirrored).
+ *   True for those four.
  **/
-bool startsRaw( const std::string &file, int in, int inB, const bool *raw )
+bool handsOn( const std::string &file )
 {
-    return inB >= 0 || ( file == IdPass && ( in < 0 || raw[in] ) );
+    return file == IdPass || file == MixPass || file == FallbackPass || file == RestPass;
 }
+
+const unsigned Leaps = ChainSource::TURNS | ChainSource::MIRRORED; ///< Classes whose coordinate leaps beyond the photo.
+const float    TurnRamp = 0.15f; ///< Share of a fade in which the photo's surroundings fade into its mirror image, and
+                                 ///< at its end back (ChainPasses::turningStage()).
 
 /**  The file of one pass shader.
  *
@@ -126,7 +127,7 @@ const PassProg &passProg( const std::string &file )
     p.texIn = glGetUniformLocation( p.prog, "texIn" );
     p.texB = glGetUniformLocation( p.prog, "texB" );
     p.firstPass = glGetUniformLocation( p.prog, "firstPass" );
-    p.rawIn = glGetUniformLocation( p.prog, "rawIn" );
+    p.foldIn = glGetUniformLocation( p.prog, "foldIn" );
     p.subV = glGetUniformLocation( p.prog, "subV" );
     p.mixF = glGetUniformLocation( p.prog, "mixF" );
     p.chainOff = glGetUniformLocation( p.prog, "chainOff" );
@@ -527,6 +528,7 @@ void ChainPasses::run( const LabScene &scene, const ChainWalk &walk, const Chain
     m_run.scene = &scene;
     m_run.walk = &walk;
     m_run.speed = scene.knobs.value( "speedP", 0.5f );
+    m_run.endless = glGetUniformLocation( scene.prog, "endlessAmt" ) >= 0; // (not where a finished scene is bent)
     std::copy( was.view, was.view + 4, m_run.view );
     if ( m_source.is3D() )
         draw3D( cam );
@@ -599,9 +601,11 @@ void ChainPasses::pass( const std::string &file, int in, int inB, int out, float
         glUniform1i( p.useStart, r.start ? 1 : 0 );
     if ( p.firstPass >= 0 )
         glUniform1i( p.firstPass, in < 0 ? 1 : 0 );
-    if ( p.rawIn >= 0 )
-        glUniform1i( p.rawIn, ( in >= 0 && r.raw[in] ? 1 : 0 ) | ( inB >= 0 && r.raw[inB] ? 2 : 0 ) );
-    r.raw[out] = startsRaw( file, in, inB, r.raw );
+    if ( p.foldIn >= 0 )
+        glUniform1i( p.foldIn,
+                     static_cast<int>( foldOf( in ) ) | ( inB >= 0 ? static_cast<int>( foldOf( inB ) ) << 2 : 0 ) );
+    r.leaves[out] = handsOn( file ) ? 0u : r.beyond;
+    r.fold[out] = handsOn( file ) ? FOLD_NONE : ( r.endless && !( r.beyond & Leaps ) ? FOLD_WIDE : FOLD_MIRROR );
     if ( p.subV >= 0 )
         glUniform1f( p.subV, subV );
     if ( p.mixF >= 0 )
@@ -672,15 +676,81 @@ void ChainPasses::pass( const std::string &file, int in, int inB, int out, float
     }
 }
 
+ChainPasses::FoldE ChainPasses::foldOf( int in ) const
+{
+    const RunS &r = m_run;
+    const bool  near_by = r.endless && ( r.beyond & ChainSource::NEAR_BY ) != 0;
+    if ( in < 0 ) // the start; on the screen it lies in the photo but for very wide pictures
+        return near_by && r.start ? FOLD_MIRROR : FOLD_NONE;
+    if ( near_by || r.closes )
+        return FOLD_MIRROR;
+    return r.ends && r.fold[in] == FOLD_WIDE ? FOLD_NONE : r.fold[in];
+}
+
+int ChainPasses::lastStage( const ChainWorld &w, int code ) const
+{
+    for ( int pos = 3; pos >= 0; --pos )
+    {
+        const int s = ( code >> ( 2 * pos ) ) & 3;
+        if ( ( m_run.walk->active && w.fading[s] && w.f[s] > 0.f )
+             || classPos( w.x0[s], static_cast<int>( m_source.branches( s ).size() ) ) != 0 )
+            return pos;
+    }
+    return -1;
+}
+
+int ChainPasses::turningStage( const ChainWorld &w, int code ) const
+{
+    const int pos = lastStage( w, code );
+    if ( pos < 0 || !opens() || m_bake > 0 ) // (baked coordinates are interpolated: there a leap is mirrored anyway)
+        return -1;
+    const int s = ( code >> ( 2 * pos ) ) & 3;
+    if ( !m_run.walk->active || !w.fading[s] || w.f[s] <= 0.f )
+        return -1;
+    // What a value of the stage leaves at the end of the chain: its class, or for 'none' the one before it.
+    const auto leaves = [&]( float x )
+    {
+        int k = classPos( x, static_cast<int>( m_source.branches( s ).size() ) ), at = s;
+        for ( int p = pos - 1; p >= 0 && k == 0; --p )
+        {
+            at = ( code >> ( 2 * p ) ) & 3;
+            k = classPos( w.x0[at], static_cast<int>( m_source.branches( at ).size() ) );
+        }
+        return k == 0 ? 0u : m_source.beyond( at, k );
+    };
+    return ( ( leaves( w.x0[s] ) | leaves( w.x1[s] ) ) & Leaps ) ? s : -1;
+}
+
+void ChainPasses::closeSeams( int &res )
+{
+    if ( !opens() || !( m_run.leaves[res] & ChainSource::MIRRORED ) )
+        return;
+    const int out = spare( 1u << res );
+    pass( IdPass, res, -1, out, 0.f, 0.f );
+    res = out;
+}
+
+float ChainPasses::fadeShare( const ChainWorld &w, int s ) const
+{
+    if ( !m_run.walk->active || !w.fading[s] )
+        return 0.f;
+    return smooth01( s == m_run.turning ? ( w.f[s] - TurnRamp ) / ( 1.f - 2.f * TurnRamp ) : w.f[s] );
+}
+
 int ChainPasses::orderCode( float x ) const
 {
     const std::vector<int> &codes = m_source.orders();
     return codes.size() != 24 ? 228 : codes[static_cast<size_t>( classPos( x, 24 ) )]; // 228: A, B, C, D
 }
 
-int ChainPasses::runOrder( const ChainWorld &w, int start, int code )
+int ChainPasses::runOrder( const ChainWorld &w, int slot, int start, int code )
 {
-    int cur = start;
+    RunS     &r = m_run;
+    int       cur = start;
+    const int last = opens() ? lastStage( w, code ) : -1;
+    r.turning = turningStage( w, code );
+    r.share[slot] = r.turning < 0 ? 0.f
+                                  : smooth01( std::min( w.f[r.turning], 1.f - w.f[r.turning] ) / TurnRamp );
     for ( int pos = 0; pos < 4; ++pos )
     {
         const int               s = ( code >> ( 2 * pos ) ) & 3;
@@ -688,25 +758,35 @@ int ChainPasses::runOrder( const ChainWorld &w, int start, int code )
         const int               n = static_cast<int>( branch.size() );
         const bool              fade = m_run.walk->active && w.fading[s] && w.f[s] > 0.f;
         if ( !fade && classPos( w.x0[s], n ) == 0 )
-            continue; // 'none': the next pass mirrors its input itself
+            continue; // 'none': the next pass folds its input itself
+        const float f = fade ? fadeShare( w, s ) : 0.f;
+        if ( classPos( f < 1.f ? w.x0[s] : w.x1[s], n ) == 0 && ( f <= 0.f || f >= 1.f ) && cur >= 0 )
+            continue; // a turning fade before or after its mix, and nothing there
         // The stage at one knob value, from the coordinate so far, into a texture that is neither that one's nor
         // `also`.
         const auto draw = [&]( float x, unsigned also )
         {
             const int k = classPos( x, n ), out = spare( also | ( cur >= 0 ? 1u << cur : 0u ) );
+            r.beyond = k == 0 ? 0u : m_source.beyond( s, k );
+            r.ends = k == 0 && pos == last;
             pass( k == 0 ? IdPass : passFile( Stage[s], branch[static_cast<size_t>( k )] ), cur, -1, out,
                   within( x, n ), 0.f );
+            r.beyond = 0;
+            r.ends = false;
             return out;
         };
-        const int a = draw( w.x0[s], 0u );
-        if ( !fade )
+        const int a = draw( f < 1.f ? w.x0[s] : w.x1[s], 0u );
+        if ( f <= 0.f || f >= 1.f )
         {
             cur = a;
             continue;
         }
         const int b = draw( w.x1[s], 1u << a );
         cur = spare( ( 1u << a ) | ( 1u << b ) );
-        pass( MixPass, a, b, cur, 0.f, smooth01( w.f[s] ) );
+        r.ends = pos == last;
+        r.closes = s == r.turning;
+        pass( MixPass, a, b, cur, 0.f, f );
+        r.ends = r.closes = false;
     }
     if ( cur < 0 ) // every stage 'none'
     {
@@ -727,7 +807,7 @@ float ChainPasses::weakness( const ChainWorld &w ) const
         { return classPos( x, static_cast<int>( m_source.branches( s ).size() ) ) <= Weak[s]; };
         if ( m_run.walk->active && w.fading[s] && w.f[s] > 0.f )
         {
-            const float f = smooth01( w.f[s] );
+            const float f = fadeShare( w, s );
             share *= ( weak( w.x0[s] ) ? 1.f - f : 0.f ) + ( weak( w.x1[s] ) ? f : 0.f );
         }
         else
@@ -835,7 +915,7 @@ int ChainPasses::runWorld( const ChainWorld &w, int slot )
         const int               n = static_cast<int>( branch.size() );
         start = cut( w, slot, branch[static_cast<size_t>( classPos( x, n ) )], within( x, n ) );
     }
-    int res = runOrder( w, start, orderCode( w.x0[OrderStage] ) );
+    int res = runOrder( w, slot, start, orderCode( w.x0[OrderStage] ) );
     // A lab without an order knob has one order for every value: no fade.
     const bool order_fade = m_source.orders().size() == 24 && r.walk->active && !r.walk->acts && w.fading[OrderStage]
                             && w.f[OrderStage] > 0.f
@@ -843,7 +923,7 @@ int ChainPasses::runWorld( const ChainWorld &w, int slot )
     if ( order_fade )
     {
         r.busy = kept | ( 1u << res );
-        const int res2 = runOrder( w, start, orderCode( w.x1[OrderStage] ) );
+        const int res2 = runOrder( w, slot, start, orderCode( w.x1[OrderStage] ) );
         r.busy = kept;
         const int out = spare( ( 1u << res ) | ( 1u << res2 ) );
         pass( MixPass, res, res2, out, 0.f, smooth01( w.f[OrderStage] ) );
@@ -853,18 +933,27 @@ int ChainPasses::runWorld( const ChainWorld &w, int slot )
     const auto over = [&]( const std::string &file, float amount )
     {
         const int out = spare( 1u << res );
+        r.ends = opens();
         pass( file, res, -1, out, 0.f, amount );
+        r.ends = false;
         res = out;
     };
     // Never an empty chain: where the stages are 'none' or too weak, the calm lattice fades in.  Pieces are a
     // picture of their own and need none.
     if ( const float weak = start >= 0 ? 0.f : weakness( w ); weak > 0.f )
         over( FallbackPass, weak );
-    else if ( m_bake > 0 )
-        over( IdPass, 0.f ); // baked coordinates are interpolated: store them mirrored (continuous)
+    else if ( !opens() ? r.endless || m_bake > 0 : m_bake > 0 && r.fold[res] == FOLD_MIRROR )
+        // The last pass takes the coordinate as it is, so it is folded here: one that leaps where it is baked (baked
+        // coordinates are interpolated), and all where stages and orders fade as they like.
+        over( IdPass, 0.f );
+    closeSeams( res );
     r.start = 0;
-    if ( w.whole > 0.f ) // on its way to the whole photo, or back
+    if ( w.whole > 0.f ) // on its way to the whole photo, or back: its photo is mirrored at the edge by now
+    {
+        r.closes = true;
         over( RestPass, w.whole );
+        r.closes = false;
+    }
     return res;
 }
 
@@ -898,6 +987,7 @@ int ChainPasses::drawGlass( const ChainWorld &w, int slot )
     glDrawBuffers( 2, BothTargets );
     r.target = m_piece[slot].fbo;
     r.glass = &w;
+    r.beyond = 0u; // no class of the chain has a hand in it
     pass( KaleidoPass, -1, -1, out, 0.f, 0.f );
     r.glass = nullptr;
     r.target = 0;
@@ -930,6 +1020,10 @@ void ChainPasses::handFlat() const
                                   pb || tb ? m_piece[1].tex : 0u, r.rate[0] > 0.f ? m_prev[0].tex : 0u,
                                   r.rate[1] > 0.f ? m_prev[1].tex : 0u };
     glUniform2f( loc( "prevW" ), r.rate[0], r.rate[1] );
+    if ( const GLint mirror = loc( "mirrorW" ); mirror >= 0 )
+        // (A kaleidoscope works its light out from the mirrored photo, so that is what it shows.)
+        glUniform2f( mirror, ga ? 1.f : std::max( first.mirror, r.share[0] ),
+                     gb ? 1.f : std::max( now_on.mirror, r.share[1] ) );
     for ( int i = 0; i < 5; ++i )
     {
         glActiveTexture( GL_TEXTURE0 + 43 + i ); // the 3D labs' units (and 47): each lab binds them right before its
@@ -1058,6 +1152,7 @@ void ChainPasses::draw3D( const ChainCam &cam )
         piece_k = r.pieces > 0.f ? branch[static_cast<size_t>( k )] : 0;
         piece_v = within( x, n );
     }
+    const int  code = orderCode( walk.x0[OrderStage] );
     const auto run_pieces = [&]( int plane )
     {
         if ( piece_k <= 0 )
@@ -1068,18 +1163,18 @@ void ChainPasses::draw3D( const ChainCam &cam )
         const int whole = spare( 1u << out );
         pass( IdPass, -1, -1, whole, 0.f, 0.f );
         const int mixed = spare( ( 1u << out ) | ( 1u << whole ) );
+        r.ends = lastStage( walk, code ) < 0; // no stage bends them any further
         pass( MixPass, whole, out, mixed, 0.f, r.pieces );
+        r.ends = false;
         return mixed;
     };
 
     // The chain once per plane of projection, from the G-buffer.
-    const float     weak = weakness( walk ) * ( 1.f - r.pieces ); // pieces are a picture of their own
     const double    t_geom = ms();
     const PassProg &st = passProg( Start3DPass );
     const GLint     st_g = glGetUniformLocation( st.prog, "texGPos" ), st_pl = glGetUniformLocation( st.prog, "plane" ),
                     st_sd = glGetUniformLocation( st.prog, "solidP" );
     const float     solid = scene.knobs.value( "solidP", 0.f );
-    const int       code = orderCode( walk.x0[OrderStage] );
     for ( int pl = 0; pl < 3; ++pl )
     {
         glBindFramebuffer( GL_FRAMEBUFFER, m_start.fbo ); // this plane's start: its own RGBA32F target
@@ -1091,13 +1186,16 @@ void ChainPasses::draw3D( const ChainCam &cam )
         glUniform1f( st_sd, solid );
         glDrawArrays( GL_TRIANGLES, 0, 3 );
         r.start = m_start.tex;
-        int res = runOrder( walk, run_pieces( pl ), code );
-        if ( weak > 0.f )
+        int res = runOrder( walk, 0, run_pieces( pl ), code );
+        if ( const float weak = weakness( walk ) * ( 1.f - r.pieces ); weak > 0.f ) // pieces are a picture of their own
         {
             const int out = spare( 1u << res );
+            r.ends = true;
             pass( FallbackPass, res, -1, out, 0.f, weak );
+            r.ends = false;
             res = out;
         }
+        closeSeams( res );
         r.busy |= 1u << res;
         m_last[pl] = res;
     }
@@ -1179,6 +1277,7 @@ void ChainPasses::hand3D() const
     glUniform2f( glGetUniformLocation( prog, "chainOff" ), static_cast<float>( r.view[0] ),
                  static_cast<float>( r.view[1] ) );
     glUniform1f( glGetUniformLocation( prog, "geomHide" ), m_hide );
+    glUniform2f( glGetUniformLocation( prog, "mirrorW" ), r.share[0], 0.f );
     // The pieces' joints and light, one texture per plane.
     if ( const GLint lk = glGetUniformLocation( prog, "pieceK" ); lk >= 0 )
     {

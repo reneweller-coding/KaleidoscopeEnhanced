@@ -108,6 +108,8 @@ struct ChainWorld
                                       ///< are, the light a mirror takes (glassW), four knobs (glassK).
     float chamber = 0.f; ///< ... its chamber: 0 the photo, 1 cut into panes, 2 with the other photo in one.
     float whole = 0.f;                ///< How far the world has joined into the whole photo, 0..1.
+    float mirror = 0.f; ///< How far its photo is mirrored at the edge instead of going on there, 0..1: all
+                        ///< of it while whole is not 0, so the way to the whole photo leaps nowhere.
 
     /**  The value a stage will show once its fade is over.
      *

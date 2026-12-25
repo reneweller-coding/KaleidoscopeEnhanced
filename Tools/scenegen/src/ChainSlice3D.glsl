@@ -767,7 +767,8 @@ vec3 chainPlane(vec2 uv, float lod, float pal)
     // Calm colours, as in the 2D lab (17.10.2026): one base hue and a soft swing of +-0.13 turns over the chain --
     // the hue ran through 0.9 + 0.6 turns per unit of the chain's coordinates plus a quarter turn with the photo's
     // luma, and every cell of a kaleidoscope on every face carried the whole rainbow.
-    float h = chainHue0() + 0.13 * (0.6 * sin(6.2831853 * m.x) + 0.4 * sin(6.2831853 * m.y + 1.3)) + 0.03 * luma(ph);
+    // (cosines: at the photo's edge they are level, so the colour has no edge there, mirrored or not)
+    float h = chainHue0() + 0.13 * (0.6 * cos(6.2831853 * m.x) + 0.4 * cos(6.2831853 * m.y)) + 0.03 * luma(ph);
     float sat = 0.38 + 0.22 * clamp(audioSwell, 0.0, 1.0);
     vec3 fc = hsv2rgb(vec3(fract(h), sat, 1.0)) * (0.35 + 1.3 * luma(ph)) * (1.0 + 0.4 * clamp(audioKick, 0.0, 1.0));
     return mix(ph, fc, pal);

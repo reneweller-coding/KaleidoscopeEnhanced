@@ -531,7 +531,7 @@ vec3 depthLookCol(int look, int vi, vec2 p, vec2 c, vec3 ph, float lod, inout fl
     if (look == 2) {                     // depth cut: the far layer folded once more, with its own mirror count
         float thr = dv(vi, 3.0, 0.35, 0.65), w = dv(vi, 4.0, 0.06, 0.18);
         float seg = 6.2831853 / floor(dv(vi, 5.0, 3.0, 8.99));
-        vec2 q = c - 0.5;
+        vec2 q = mirrorUV(c) - 0.5;
         float an = atan(q.y, q.x) + 0.004 * sceneTime;
         an = 0.5 * seg - abs(mod(an, seg) - 0.5 * seg);   // the wedge itself (a - abs(...)), not its turned copy
         vec4 far = imgDepthOff(0.5 + length(q) * vec2(cos(an), sin(an)), vec2(0.0), vec2(0.0), lod);
@@ -561,7 +561,8 @@ vec3 depthLookCol(int look, int vi, vec2 p, vec2 c, vec3 ph, float lod, inout fl
         // lies behind it -- with the slow swell and a fifth of the bass, at most 0.8..2.5 % (the rule for spatial
         // scales: the swell, at most 0.2 of the bass); at rest the very colour of the chain
         float sz = dv(vi, 15.0, 0.008, 0.025) * have * (0.8 * sw + 0.2 * clamp(audioBass, 0.0, 1.0));
-        vec4 r = imgDepthOff(c, (0.5 + o0 - c) * sz, (0.5 + o1 - c) * sz, lod);
+        vec2 m = mirrorUV(c);
+        vec4 r = imgDepthOff(c, (0.5 + o0 - m) * sz, (0.5 + o1 - m) * sz, lod);
         float wS = smoothstep(t.y - t.z, t.y + t.z, r.w) * have;
         pd = mix(pd, r.w, wS);
         return freqDepth(mix(ph, r.rgb, wS), pd, p, imgLod(c, 5.0), vi);   // the glints shine in the photo's broad colour
@@ -632,7 +633,8 @@ void main()
     // base hue that wanders with the music, a soft swing of +-0.13 turns over the chain (smooth: sines of the
     // mirrored coordinates), a moderate saturation, and the glow colours drawn from it.
     float h0 = hueP * 0.159 + 0.06 * audioPhase + 0.004 * sceneTime + 0.3 * mode;
-    float h = h0 + 0.13 * (0.6 * sin(6.2831853 * cm.x) + 0.4 * sin(6.2831853 * cm.y + 1.3)) + 0.03 * m;
+    // (cosines: at the photo's edge they are level, so the colour has no edge there, mirrored or not)
+    float h = h0 + 0.13 * (0.6 * cos(6.2831853 * cm.x) + 0.4 * cos(6.2831853 * cm.y)) + 0.03 * m;
     float fsat = 0.55 + 0.25 * swell;   // 0.55 .. 0.8: the calm palette looked washed out at 0.38 .. 0.6
     vec3 field = hsv2rgb(vec3(fract(h), fsat, 1.0)) * (0.35 + 1.3 * m);
     // The photo's colours raised 1.35 and its tones spread (darks a little darker, lights brighter): the photo and

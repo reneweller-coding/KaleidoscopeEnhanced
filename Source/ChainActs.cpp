@@ -333,6 +333,7 @@ void ChainLab::firstWorld( double now )
         w.restU = -0.5f;
         w.restDur = 5.f;
         w.whole = 1.f;
+        w.mirror = 1.f;
         w.restLast = true;
     }
     for ( int s : { 0, 1, 2, 3, OrderStage, PieceStage } )
@@ -453,6 +454,7 @@ void ChainLab::beginAct( const ChainWorld &to, bool back, float dur, bool two, d
     std::uniform_real_distribution<float> uni( 0.f, 1.f );
     w.old = w.shown();
     w.whole = 0.f;
+    w.mirror = 0.f;
     ++w.actN;
     w.show( to );
     if ( back )
@@ -544,8 +546,17 @@ void ChainLab::stepRest( float step, float Eb, bool section, bool drop, bool phr
     }
     else if ( w.restPhase == 3 && w.restU >= 1.f )
         w.restPhase = 0;
-    const float u = std::clamp( w.restU, 0.f, 1.f ), e = u * u * ( 3.f - 2.f * u );
-    w.whole = w.restPhase == 1 ? e : ( w.restPhase == 2 ? 1.f : ( w.restPhase == 3 ? 1.f - e : 0.f ) );
+    // How far the world still is from the whole photo on its way, 0..1.  On the first fifth of it the surroundings of
+    // the photo fade into its mirror image, on the rest the coordinate goes over into the photo itself.
+    const float u = std::clamp( w.restU, 0.f, 1.f );
+    const float way = w.restPhase == 1 ? u : ( w.restPhase == 2 ? 1.f : ( w.restPhase == 3 ? 1.f - u : 0.f ) );
+    const auto  soft = []( float x )
+    {
+        x = std::clamp( x, 0.f, 1.f );
+        return x * x * ( 3.f - 2.f * x );
+    };
+    w.mirror = soft( way / 0.2f );
+    w.whole = soft( ( way - 0.2f ) / 0.8f );
 }
 
 bool ChainLab::leaveWorld( bool soon )

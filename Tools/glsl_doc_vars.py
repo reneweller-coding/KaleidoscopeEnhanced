@@ -258,7 +258,7 @@ VAR_DOCS = {
     # ---- the chain labs and their passes (Tools/scenegen/make_chainpass.py, EffectShader's chain runner)
     "texIn": "The previous pass's chain coordinate per pixel (RG32F).",
     "firstPass": "1: start from the screen position instead of texIn.",
-    "rawIn": "Bit 0: texIn, bit 1: texB is taken as it is, not mirrored into the photo (a start that fades).",
+    "foldIn": "How the coordinates are taken over (foldUV()): bits 0 and 1 for texIn, bits 2 and 3 for texB.",
     "subV": "The class's sub-variant, 0..1 (mirrors, arms, lattice ...).",
     "useStart": "1: start from texStart (a 3D lab's plane input) instead of the screen.",
     "tiltA": "The time tilt's direction (radians) while the app walks the lab (walkHost).",
@@ -284,6 +284,13 @@ VAR_DOCS = {
     "texPieceB": "The coming world's pieces.",
     "texPrevA": "The shown world's coordinate one frame ago, on a quarter of the grid.",
     "texPrevB": "The coming world's coordinate one frame ago.",
+    "texEndless0": "The photo in tex0 with its surroundings: a tile of 2 x 2 photos that repeats without a seam.",
+    "texEndless1": "The photo in tex1 with its surroundings.",
+    "texEndlessB0": "The second photo's slot 0 with its surroundings.",
+    "texEndlessB1": "The second photo's slot 1 with its surroundings.",
+    "endlessAmt": "How much of its tile each photo shows (tex0, tex1, texPhotoB0, texPhotoB1), 0 mirrored at the edge .. 1.",
+    "mirrorW": "How far the shown world (x) and the coming one (y) show their photo mirrored at the edge all the same, 0..1.",
+    "gMirror": "How far the world being looked at shows its photo mirrored at the edge (mirrorW).",
     "prevW": "One over the seconds between the two frames, per world (0: no frame before this one).",
     "worldA": "The shown world: 1 with pieces, its photo (0 the first, 1 the second), 1 a tunnel, how far it is the whole photo; "
               "tunnel lab: w the light at the far end.",

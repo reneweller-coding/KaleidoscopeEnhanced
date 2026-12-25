@@ -103,6 +103,20 @@ private:
 
     static constexpr int Coords = 8; ///< Coordinate textures at most: a flat lab gets along with five.
 
+    /** How far beyond the photo a coordinate is taken over by the pass that reads it (foldUV() in make_chainpass.py).
+     *
+     * Until 25.12.2026 every pass mirrored the coordinate into the photo, and so did every look at the photo: its own
+     * edge became a mirror nobody had asked for.  Now the photo goes on beyond its edge (EndlessPhotos.h), and the
+     * coordinate leads there.  The last pass takes it as it is; between two stages it is mirrored one photo further
+     * out. Only what leaps there is still mirrored into the photo.
+     **/
+    enum FoldE
+    {
+        FOLD_MIRROR = 0, ///< Mirrored into the photo.
+        FOLD_NONE = 1,   ///< As it is: a start, or what a pass has folded already.
+        FOLD_WIDE = 2    ///< Mirrored one photo beyond it on either side.
+    };
+
     /** A texture and the framebuffer it is drawn through. */
     struct TargetS
     {
@@ -112,26 +126,33 @@ private:
     /** What the passes of one run() share. */
     struct RunS
     {
-        const LabScene   *scene = nullptr;  ///< The scene.
-        const ChainWalk  *walk = nullptr;   ///< The walk.
-        int               view[4] = {};     ///< The viewport the last pass is drawn in.
-        float             offset[2] = {};   ///< `chainOff` of the passes: their picture's corner in the framebuffer.
-        float             scale = 1.f;      ///< The passes' grid relative to the picture's.
-        float             speed = 0.5f;     ///< The knob speedP.
-        float             tilt = 0.f;       ///< The knob tiltP (the flat labs').
-        float             way = 0.f;        ///< How far the flight through a tunnel among the flat worlds has got.
-        const ChainWorld *tube = nullptr;   ///< The tunnel whose wall is being drawn.
-        const ChainWorld *glass = nullptr;  ///< The kaleidoscope being drawn.
-        const float      *seeds = nullptr;  ///< The seeds of the pieces being drawn (ChainWorld::pieceW).
-        GLuint            start = 0;        ///< Texture with the place where the chain starts per pixel, 0: the screen.
-        GLuint            target = 0;       ///< Framebuffer of the next pass, 0: the one of its coordinate texture.
-        bool              raw[Coords] = {}; ///< Which coordinate textures hold an unmirrored start (startsRaw()).
-        unsigned          busy = 0;         ///< Coordinate textures whose content is still needed, a bit each.
-        bool              two = false;      ///< Flat labs: an act changes, two worlds are in the picture.
-        float             rate[2] = {};     ///< One over the seconds since the coordinates in m_prev, per world (3D
-                                            ///< labs: the first), 0: no frame before this one.
-        float       pieces = 0.f;           ///< 3D labs: how far the surface has broken into pieces, 0..1.
-        std::string slow;                   ///< First draws of pass programs that took long (KALEIDO_SPEC_LOG).
+        const LabScene   *scene = nullptr;     ///< The scene.
+        const ChainWalk  *walk = nullptr;      ///< The walk.
+        int               view[4] = {};        ///< The viewport the last pass is drawn in.
+        float             offset[2] = {};      ///< `chainOff` of the passes: their picture's corner in the framebuffer.
+        float             scale = 1.f;         ///< The passes' grid relative to the picture's.
+        float             speed = 0.5f;        ///< The knob speedP.
+        float             tilt = 0.f;          ///< The knob tiltP (the flat labs').
+        float             way = 0.f;           ///< How far the flight through a tunnel among the flat worlds has got.
+        const ChainWorld *tube = nullptr;      ///< The tunnel whose wall is being drawn.
+        const ChainWorld *glass = nullptr;     ///< The kaleidoscope being drawn.
+        const float      *seeds = nullptr;     ///< The seeds of the pieces being drawn (ChainWorld::pieceW).
+        GLuint            start = 0; ///< Texture with the place where the chain starts per pixel, 0: the screen.
+        GLuint            target = 0;          ///< Framebuffer of the next pass, 0: the one of its coordinate texture.
+        bool              endless = false;     ///< The last pass shows what lies beyond the photo (endless_lib.glsl).
+        FoldE             fold[Coords] = {};   ///< How the coordinate in each texture is to be taken over.
+        unsigned          beyond = 0; ///< What the class being drawn does beyond the photo (ChainSource::beyond()).
+        unsigned          leaves[Coords] = {}; ///< ... and what the class did that drew each texture, 0: no class did.
+        bool              ends = false; ///< The pass being drawn is no class, and the last pass reads its result.
+        bool              closes = false;      ///< It mixes two coordinates of which one leaps: mirrored, neither does.
+        int               turning = -1; ///< The stage whose fade goes through the mirrored photo (turningStage()).
+        float             share[2] = {};       ///< How far each world shows its photo mirrored for that fade.
+        unsigned          busy = 0;            ///< Coordinate textures whose content is still needed, a bit each.
+        bool              two = false;         ///< Flat labs: an act changes, two worlds are in the picture.
+        float             rate[2] = {};        ///< One over the seconds since the coordinates in m_prev, per world (3D
+                                               ///< labs: the first), 0: no frame before this one.
+        float       pieces = 0.f;              ///< 3D labs: how far the surface has broken into pieces, 0..1.
+        std::string slow;                      ///< First draws of pass programs that took long (KALEIDO_SPEC_LOG).
     };
 
     /** @name The textures
@@ -202,16 +223,68 @@ private:
      * @param mixF  Progress of the fade it mixes, or how strong it is. (in)
      **/
     void pass( const std::string &file, int in, int inB, int out, float subV, float mixF );
+    /**  How the pass about to be drawn takes a coordinate over.
+     *
+     * @param in  Its coordinate texture, -1: the start. (in)
+     *
+     * @return
+     *   The fold.  Every pass that is no class hands on what it has folded, so a fade begins and ends with what the
+     *   next one reads while the stage stands; a class that wants its input near the photo gets it mirrored whatever
+     *   comes.
+     **/
+    FoldE foldOf( int in ) const;
+    /**  Whether the last pass shows the photo's surroundings as the chain finds them, not only one photo of them: where
+     * worlds follow each other whole (the acts), and in the 3D labs, whose stages fade one by one.
+     *
+     * @return
+     *   True for those.
+     **/
+    bool opens() const { return m_run.endless && ( m_run.walk->acts || m_source.is3D() ); }
+    /**  The stage of a world that acts last on the coordinate.
+     *
+     * @param w     The world. (in)
+     * @param code  The order of the stages (orderCode()). (in)
+     *
+     * @return
+     *   Its place in the order, -1 if no stage does anything.
+     **/
+    int lastStage( const ChainWorld &w, int code ) const;
+    /**  The stage whose fade has to go through the mirrored photo.  A class that turns a full circle leaps there by a
+     * tile, which nobody sees while it stands at the end of the chain; mixed with another coordinate the leap would be
+     * a seam.  So its photo fades into the mirrored one first, the maps change there, and it fades back.
+     *
+     * @param w     The world. (in)
+     * @param code  The order of its stages. (in)
+     *
+     * @return
+     *   The walk stage, -1: none.
+     **/
+    int turningStage( const ChainWorld &w, int code ) const;
+    /**  Mirrors the end of a chain into the photo, if nothing else closes the seam of its last class.
+     *
+     * @param res  The coordinate texture that holds it. (in,out)
+     **/
+    void closeSeams( int &res );
+    /**  How far a fading stage has come.
+     *
+     * @param w  The world. (in)
+     * @param s  The walk stage. (in)
+     *
+     * @return
+     *   The share of the class it fades to, 0..1; 0 while the stage stands.
+     **/
+    float fadeShare( const ChainWorld &w, int s ) const;
     /**  Draws the stages A to D of a world.
      *
      * @param w      The world. (in)
+     * @param slot   0 for the first one of the picture, 1 for the coming one. (in)
      * @param start  The coordinate texture they start from, -1: the screen, or RunS::start. (in)
      * @param code   Their order, base-4 digits (orderCode()). (in)
      *
      * @return
      *   The coordinate texture that holds the result.
      **/
-    int runOrder( const ChainWorld &w, int start, int code );
+    int runOrder( const ChainWorld &w, int slot, int start, int code );
     /**  The order of the stages for a knob value.
      *
      * @param x  The knob orderP. (in)

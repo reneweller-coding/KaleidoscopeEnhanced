@@ -94,6 +94,35 @@ vec2 mirrorUV( vec2 uv )
 {
     return 1.0 - abs( fract( uv * 0.5 ) * 2.0 - 1.0 );
 }
+uniform sampler2D texEndless0; ///< The photo in tex0 with its surroundings: a tile of 2 x 2 photos that repeats without
+                               ///< a seam.
+uniform sampler2D texEndless1; ///< The photo in tex1 with its surroundings.
+uniform vec4 endlessAmt; ///< How much of its tile each photo shows (tex0, tex1, texPhotoB0, texPhotoB1), 0 mirrored at
+                         ///< the edge .. 1.
+uniform vec2 mirrorW; ///< How far the shown world (x) and the coming one (y) show their photo mirrored at the edge all
+                      ///< the same, 0..1.
+float gMirror = 0.0;           ///< How far the world being looked at shows its photo mirrored at the edge (mirrorW).
+/**  One photo at a point: beyond its edge its surroundings (EndlessPhotos.h), or its mirror image.
+ *
+ * @param t    The photo. (in)
+ * @param e    Its tile of 2 x 2 photos. (in)
+ * @param on   How much of that it shows, 0..1. (in)
+ * @param uv   The point. (in)
+ * @param lod  The mip level. (in)
+ *
+ * @return
+ *   The colour, and the depth map (w).
+ **/
+vec4 photoTap( sampler2D t, sampler2D e, float on, vec2 uv, float lod )
+{
+    float w = on * ( 1.0 - gMirror );
+    vec4  c = vec4( 0.0 );
+    if ( w < 1.0 )
+        c = textureLod( t, mirrorUV( uv ), lod ) * ( 1.0 - w );
+    if ( w > 0.0 )
+        c += textureLod( e, 0.5 * uv, lod ) * w;
+    return c;
+}
 /**  The photo at a mip level, mirrored at its edges: lod 0 full detail, ~4 a soft field, ~7 broad masses.
  *
  * @param uv   Coordinate in the photo (mirror-repeated outside 0..1). (in)
@@ -104,8 +133,9 @@ vec2 mirrorUV( vec2 uv )
  **/
 vec3 imgLod( vec2 uv, float lod )
 {
-    uv = mirrorUV( uv );
-    return ( interpolation * textureLod( tex0, uv, lod ) + ( 1.0 - interpolation ) * textureLod( tex1, uv, lod ) ).rgb;
+    return ( interpolation * photoTap( tex0, texEndless0, endlessAmt.x, uv, lod )
+             + ( 1.0 - interpolation ) * photoTap( tex1, texEndless1, endlessAmt.y, uv, lod ) )
+        .rgb;
 }
 /**  Luminance of a colour (Rec. 601 weights).
  *
@@ -489,8 +519,7 @@ vec3 chainPlaneC( vec2 c, float lod, float pal )
 
 
 
-    float h = chainHue0() + 0.13 * ( 0.6 * sin( 6.2831853 * m.x ) + 0.4 * sin( 6.2831853 * m.y + 1.3 ) )
-              + 0.03 * luma( ph );
+    float h = chainHue0() + 0.13 * ( 0.6 * cos( 6.2831853 * m.x ) + 0.4 * cos( 6.2831853 * m.y ) ) + 0.03 * luma( ph );
     float sat = 0.38 + 0.22 * clamp( audioSwell, 0.0, 1.0 );
     vec3  fc = hsv2rgb( vec3( fract( h ), sat, 1.0 ) ) * ( 0.35 + 1.3 * luma( ph ) )
                * ( 1.0 + 0.4 * clamp( audioKick, 0.0, 1.0 ) );
@@ -650,6 +679,7 @@ vec3 colour3T( vec3 n, float lod, float pal )
     w /= ( w.x + w.y + w.z );
     ivec2 ip = ivec2( gl_FragCoord.xy - chainOff );
     vec3  c = vec3( 0.0 );
+    gMirror = mirrorW.x;
     if ( w.x > 0.0 )
         c += planeCol( texChain0, texSkin0, ip, lod, pal, 0 ) * w.x;
     if ( w.y > 0.0 )

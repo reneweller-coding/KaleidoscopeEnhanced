@@ -351,6 +351,14 @@ void ChainSource::parseLine( const std::string &line )
             m_stage[s].opening = numbers( list );
         else if ( what == "ss" ) // the classes that sparkle most
             m_stage[s].sparkle = numbers( list );
+        else if ( what == "turn" ) // what the classes do beyond the photo (beyond())
+            m_stage[s].turn = numbers( list );
+        else if ( what == "mirror" )
+            m_stage[s].mirror = numbers( list );
+        else if ( what == "near" )
+            m_stage[s].nearby = numbers( list );
+        else if ( what == "pos" ) // where a lab with fewer classes finds them in the flat labs' table
+            m_stage[s].flatPos = numbers( list );
         else if ( what == "groups" && s == PieceStage ) // the sizes of the piece stage's class groups
             m_pieceGroups = numbers( list );
         else if ( what == "plain" && s == 0 ) // the maps too plain to stand alone
@@ -386,6 +394,14 @@ bool ChainSource::opensAt( int s, float x ) const
 {
     const std::vector<int> &o = m_stage[s].opening;
     return count( s ) > 0 && std::find( o.begin(), o.end(), at( s, x ) ) != o.end();
+}
+
+unsigned ChainSource::beyond( int s, int k ) const
+{
+    const StageS &st = m_stage[s];
+    const auto    has = [k]( const std::vector<int> &l )
+    { return std::find( l.begin(), l.end(), k ) != l.end(); };
+    return ( has( st.turn ) ? TURNS : 0u ) | ( has( st.mirror ) ? MIRRORED : 0u ) | ( has( st.nearby ) ? NEAR_BY : 0u );
 }
 
 float ChainSource::closedClass( int s, float x ) const
@@ -451,9 +467,13 @@ float ChainSource::chainPoorness( const float *x ) const
     float mush = t[4][0], blur = t[4][1];
     for ( int s = 0; s < 4; ++s )
     {
-        if ( count( s ) != static_cast<int>( t[s].size() ) / 2 )
+        const std::vector<int> &pos = m_stage[s].flatPos; // FxChain has some of the classes only
+        const int               n = static_cast<int>( t[s].size() ) / 2;
+        if ( count( s ) != ( pos.empty() ? n : static_cast<int>( pos.size() ) ) )
             return 0.f; // the lab's class lists changed: the table no longer matches them
-        const int p = at( s, x[s] );
+        const int k = at( s, x[s] ), p = pos.empty() ? k : pos[static_cast<size_t>( k )];
+        if ( p >= n )
+            return 0.f;
         mush += t[s][2 * p];
         blur += t[s][2 * p + 1];
     }

@@ -57,15 +57,17 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSpread;      ///< Spectral spread, 0..1.
+uniform float audioSpread;      ///< Spectral spread, 0..1 (0 a single tone .. 1 the whole range).
 uniform float audioKick;        ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioMode;        ///< Mode of the music: 0 minor .. 1 major.
 uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioSnare;       ///< Snare envelope, 0..1.
 uniform float audioHat;         ///< Hi-hat / cymbal onset envelope, 0..1.
-uniform float audioMelodyPitch; ///< Pitch of the melody, 0..1 over the tracked range.
+uniform float audioMelodyPitch; ///< Pitch of the melody, 0..1 (60 .. 1200 Hz, searched above 150); held while none
+                                ///< sounds.
 uniform float audioMelodyConf;  ///< How sure the analysis is that a melody sounds, 0..1 (0 for drums, noise and
                                 ///< silence).
 uniform float audioStereoBal;   ///< Where the weight of the sound sits: -1 left .. 0 centre (and mono) .. +1 right, a
@@ -5212,10 +5214,10 @@ vec3 photo3( vec3 q, vec3 n, float lod )
 // @chainclasses spaceP mirrored lattice|log-spherical Droste|twisted 3D Droste|icosahedral lattice|log-cylindrical Droste|polar ring tunnel|noise-warped lattice|4D-rotated lattice|bent cells|gyroid-warped lattice|octahedral lattice|turning lattice|torus-wrapped world|hyperbolic half-space|rolled world|hexagonal lattice|twisted lattice|double helix|helix|inverted lattice
 // @chainclasses coreP no fold core|octahedral KIFS|Sierpinski octahedron|twisted octahedral KIFS|polyhedral kaleidoscope|Mandelbulb|tetrahedral KIFS|icosahedral KIFS|plane folds|dodecahedral KIFS|Mandalay box|sphere-inversion box fold|Apollonian sphere packing|pseudo-Kleinian|Menger sponge|kaliset|cross-Menger|amazing surface|spherical KIFS|hyperbolic honeycomb|mixed Sierpinski|Kleinian fold
 // @chainclasses bodyP pills|gears|twisted pillars|Steinmetz solids|balls|chain links|superquadrics|octahedra|blocks|Neovius surface|linked rings|icosahedra|hollow spheres|rhombic dodecahedra|Schwarz P surface|stellated octahedra|Schwarz D surface|tori|Lidinoid|crosses|gyroid membrane|rod lattice
-// @chainclasses chainAP none|Farris frieze|spherical harmonic fault|burning ship|Chirikov map|gingerbreadman map|cubic Julia|Weierstrass p|Jacobi sn/dn wallpaper|wandering poles|gamma function poles|Zaslavsky web|Bogdanov map|Henon map|Lozi map|Tinkerbell map|Ikeda map|Hopalong map|circle inversion|Farris wallpaper|kaleidoscope|complex sine|square root sheet|tan lattice|Mandelbrot map|Jacobi cn wallpaper|Gumowski-Mira|bipolar Droste|Phoenix Julia|breathing sphere|Klein invariants|polar unwrap|rose fold|Blaschke product|hyperbolic Droste|quasicrystal|Chebyshev fold|hyperbolic band|hyperbolic half-plane|Newton map|magnet map|complex exponential|Julia map|Moebius stream|sunflower spirals|cardioid coordinates|zeta partial sum|Cassini ovals|lemniscate coordinates|Peirce quincuncial sphere|rotating Mercator|hyperbolic spiral|Escher spiral Droste|loxodromic stream|Archimedean spiral|epitrochoid unrolling|hyperbolic Moebius flow|elliptic coordinates|theta wave|parabolic stream|little planet|Droste zoom|parabolic coordinates|rotating Riemann sphere|log-polar spiral|sphere kaleidoscope|tunnel|bipolar stream|hyperbolic Poincare tiling
-// @chainclasses chainBP none|mirror line|tent map fold|origami folds|curved kaleidoscope|Whitney cusp fold|p4m lattice|p6m lattice|Sierpinski fold|Pythagoras-tree fold|Fibonacci-word mirror|Pappus chain|Steiner kaleidoscope|Vicsek fold|Levy C fold|Heighway dragon fold|kaleidoscope|spiral kaleidoscope|polar tent fold|Schottky mirror|modular group mirror|Koch fold|Gosper flake fold|iterated fold|cat map fold|Apollonian inversion fold|KIFS triangle fold|p3m1 triangle mirror
-// @chainclasses chainCP none|lens|Veselago lens|cylinder lens|zone lens|axicon|Fresnel step lens|Farris rosette|compound eye lens|fisheye|Luneburg lens|Maxwell fish eye|gravitational lens|binary lens|Lorentz boost|lower mirage|blossom|inversion|Joukowski map|kaleidoscope|log vortex|Cayley transform|mirrored power|complex square|spiral|tunnel
-// @chainclasses chainDP none|turning|Langmuir cells|bend|Ekman spiral|convection cells|cylinder flow|curl flow|dipole field|twirl|Kelvin-Helmholtz rolls|vortex pair|Kida vortex|Taylor-Green vortices|domain warp|wave interference|Faraday standing waves|KdV soliton train|double gyre|ripple|Gerstner waves|Airy wave packet|vortex street|Karman street|gravitational wave|shear wave
+// @chainclasses chainAP none|Farris frieze|burning ship|Chirikov map|cubic Julia|Weierstrass p|Jacobi sn/dn wallpaper|wandering poles|Zaslavsky web|Henon map|Ikeda map|circle inversion|Farris wallpaper|kaleidoscope|complex sine|tan lattice|Mandelbrot map|Jacobi cn wallpaper|Gumowski-Mira|bipolar Droste|Phoenix Julia|breathing sphere|Klein invariants|polar unwrap|Blaschke product|hyperbolic Droste|quasicrystal|Chebyshev fold|hyperbolic band|hyperbolic half-plane|Newton map|magnet map|complex exponential|Julia map|Moebius stream|sunflower spirals|cardioid coordinates|zeta partial sum|Cassini ovals|Peirce quincuncial sphere|rotating Mercator|hyperbolic spiral|Escher spiral Droste|loxodromic stream|Archimedean spiral|hyperbolic Moebius flow|elliptic coordinates|theta wave|parabolic stream|little planet|Droste zoom|parabolic coordinates|rotating Riemann sphere|log-polar spiral|sphere kaleidoscope|tunnel|bipolar stream|hyperbolic Poincare tiling
+// @chainclasses chainBP none|mirror line|origami folds|curved kaleidoscope|p4m lattice|p6m lattice|Sierpinski fold|Pythagoras-tree fold|Pappus chain|Steiner kaleidoscope|Vicsek fold|Levy C fold|kaleidoscope|spiral kaleidoscope|Schottky mirror|modular group mirror|Koch fold|iterated fold|Apollonian inversion fold|p3m1 triangle mirror
+// @chainclasses chainCP none|lens|zone lens|Farris rosette|fisheye|gravitational lens|binary lens|Lorentz boost|blossom|inversion|Joukowski map|kaleidoscope|log vortex|Cayley transform|mirrored power|complex square|spiral|tunnel
+// @chainclasses chainDP none|turning|bend|convection cells|cylinder flow|curl flow|dipole field|twirl|Kelvin-Helmholtz rolls|vortex pair|Taylor-Green vortices|domain warp|wave interference|double gyre|ripple|Gerstner waves|vortex street|Karman street|gravitational wave|shear wave
 // @chainclasses styleP photo
 // @chainclasses orderP A → B → C → D|A → B → D → C|A → C → B → D|A → C → D → B|A → D → B → C|A → D → C → B|B → A → C → D|B → A → D → C|B → C → A → D|B → C → D → A|B → D → A → C|B → D → C → A|C → A → B → D|C → A → D → B|C → B → A → D|C → B → D → A|C → D → A → B|C → D → B → A|D → A → B → C|D → A → C → B|D → B → A → C|D → B → C → A|D → C → A → B|D → C → B → A
 // @chainclasses pieceP none|collage|sliding strips|patchwork|brick courses|turning wheels|triangles|turning rings|broken pane|woven bands|round windows|sliding puzzle|paper cut|stepped corners|sunflower cells|jigsaw|uneven panes|lamellae|shingles|floating sheets|folding screen|stacked blocks|corridor|ring of screens|floor and sky|turning drums|marbles|turning flaps|facets|fan of cards|tumbling boxes|copies in copies|turned lattice|spiral cells|frames in frames|rosette tiles|windmills|Pythagoras tiles|two-pole cells|golden squares|flight over the photo|brush strokes|waving cloth|folded map|squeezed glass|swaying|eddies|parts of the motif, turned|parts of the motif, turning half round one by one|parts of the motif, floating at their depth|the motif stays, its surroundings change
@@ -5226,9 +5228,14 @@ vec3 photo3( vec3 q, vec3 n, float lod )
 // @chainord spaceP 0|9|17|15|14|1|18|7|16|11|3|4|10|12|19|6|2|13|5|8
 // @chainord coreP 0|2|14|21|8|16|1|7|4|13|18|3|15|11|5|12|17|10|20|9|19|6
 // @chainord bodyP 21|20|16|15|1|11|9|7|0|12|19|18|10|17|5|14|6|2|13|4|3|8
+// @chainturn chainAP 22|23|35|38|41|43|44|45|49|53|55|56
+// @chainturn chainCP 16|17
+// @chainnear chainAP 2|4|7|9|11|14|15|16|19|20|24|27|28|31|32|33|34|37|40|42|47|48|50|52|56|57
+// @chainnear chainBP 9
+// @chainnear chainCP 2|3|9|13|15
 // @chainord pieceP 0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50
 // @chaingroups pieceP 18|12|9|7|4
-// @chainplain chainAP 5|6|7|8|12|13|14|15|16|30|58
+// @chainplain chainAP 4|5|6|9|10|22|47
 /** @{ */
 float gT, gTC, gSpread, gRot, gMw; ///< gT: The chain's (or scene's) time this frame; gTC: The chain's time for this
                                    ///< pixel (gT plus the tilt across the picture); gSpread: The spectral spread this
@@ -7257,10 +7264,10 @@ uniform vec3 walkPiece; ///< the app's walk of stage P, the photo in pieces on t
 /**  The turn of a fold core: it swings about the middle of the arc in which the folds leave a body in the cell, at
  * the pace it had when it went all the way round.
  *
- * @param mid   (in)
- * @param amp   (in)
- * @param rate  (in)
- * @param v     (in)
+ * @param mid   The middle of the arc, in radians. (in)
+ * @param amp   How far it swings, in radians. (in)
+ * @param rate  Its pace, a factor of the clock. (in)
+ * @param v     The sub-variant, 0..1. (in)
  *
  * @return
  *   The angle, in radians.
@@ -8668,8 +8675,8 @@ vec3 chainPlane( vec2 uv, float lod, float pal )
     // Calm colours, as in the 2D lab (17.10.2026): one base hue and a soft swing of +-0.13 turns over the chain --
     // the hue ran through 0.9 + 0.6 turns per unit of the chain's coordinates plus a quarter turn with the photo's
     // luma, and every cell of a kaleidoscope on every face carried the whole rainbow.
-    float h = chainHue0() + 0.13 * ( 0.6 * sin( 6.2831853 * m.x ) + 0.4 * sin( 6.2831853 * m.y + 1.3 ) )
-              + 0.03 * luma( ph );
+    // (cosines: at the photo's edge they are level, so the colour has no edge there, mirrored or not)
+    float h = chainHue0() + 0.13 * ( 0.6 * cos( 6.2831853 * m.x ) + 0.4 * cos( 6.2831853 * m.y ) ) + 0.03 * luma( ph );
     float sat = 0.38 + 0.22 * clamp( audioSwell, 0.0, 1.0 );
     vec3  fc = hsv2rgb( vec3( fract( h ), sat, 1.0 ) ) * ( 0.35 + 1.3 * luma( ph ) )
                * ( 1.0 + 0.4 * clamp( audioKick, 0.0, 1.0 ) );

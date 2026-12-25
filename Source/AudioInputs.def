@@ -274,6 +274,16 @@ HOST_INPUT( DEPTHPHOTO, "depthPhoto", "vec2", "EffectShader::M_DepthPhoto", FIXE
             "1 where texDepth0 (x) / texDepth1 (y) hold a photo's depth (a 2D scene), else 0." )
 HOST_INPUT( PHOTOMASK, "photoMask", "vec2", "EffectShader::M_PhotoMask", FIXED, "0..1",
             "How well depth >= threshold outlines the subject of the photo in tex0 (x) / tex1 (y), 0..1." )
+HOST_INPUT( TEXENDLESS0, "texEndless0", "sampler2D", "EndlessPhotos, unit 52", FIXED, "texture",
+            "The photo in tex0 with its surroundings: a tile of 2 x 2 photos that repeats without a seam." )
+HOST_INPUT( TEXENDLESS1, "texEndless1", "sampler2D", "EndlessPhotos, unit 53", FIXED, "texture",
+            "The photo in tex1 with its surroundings, the same." )
+HOST_INPUT( TEXENDLESSB0, "texEndlessB0", "sampler2D", "EndlessPhotos, unit 54", FIXED, "texture",
+            "The second photo's slot 0 with its surroundings, the same." )
+HOST_INPUT( TEXENDLESSB1, "texEndlessB1", "sampler2D", "EndlessPhotos, unit 55", FIXED, "texture",
+            "The second photo's slot 1 with its surroundings, the same." )
+HOST_INPUT( ENDLESSAMT, "endlessAmt", "vec4", "EffectShader::M_EndlessAmt", FIXED, "0..1",
+            "How much of its tile a photo shows beyond its edge (tex0, tex1, texPhotoB0, texPhotoB1); 0: mirrored." )
 
 // ---- what a shape or the whole frame may follow, beside the swell ----
 AUDIO_INPUT( STEREOBAL, "audioStereoBal", "stereoBal", f.stereoBalance, SLOW, "-1..1",

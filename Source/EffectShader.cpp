@@ -22,6 +22,7 @@
 #include "ChainLab.h"
 #include "PlaceProbe.h"
 #include "ComputeFX.h"
+#include "EndlessPhotos.h"
 #include "FrameParts.h"
 #include "coreclock.h"
 #include "textfile.h"
@@ -139,6 +140,7 @@ float                     EffectShader::M_PhotoSubject[4] = { 1.f, 0.f, 1.f, 0.f
 float                     EffectShader::M_PhotoDepthDist[2] = { 8.f, 80.f };
 float                     EffectShader::M_DepthPhoto[2] = { 0.f, 0.f };
 float                     EffectShader::M_PhotoMask[2] = { 0.f, 0.f };
+float                     EffectShader::M_EndlessAmt[4] = { 0.f, 0.f, 0.f, 0.f };
 float                     EffectShader::M_ShadowExtent = EffectShader::ShadowExtent;
 float                     EffectShader::M_LightDir[3] = { 0.45f, 0.80f, -0.40f };
 float                     EffectShader::M_LightM[16] = { 1.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f,
@@ -981,6 +983,13 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
         glUniform2f( locs[AL_DEPTHPHOTO], M_DepthPhoto[0], M_DepthPhoto[1] );
     if ( locs[AL_PHOTOMASK] >= 0 )
         glUniform2f( locs[AL_PHOTOMASK], M_PhotoMask[0], M_PhotoMask[1] );
+    // The photos beyond their edges (EndlessPhotos.h).
+    static const int Tiles[4] = { AL_TEXENDLESS0, AL_TEXENDLESS1, AL_TEXENDLESSB0, AL_TEXENDLESSB1 };
+    for ( int i = 0; i < 4; ++i )
+        if ( locs[Tiles[i]] >= 0 )
+            glUniform1i( locs[Tiles[i]], EndlessPhotos::Unit + i );
+    if ( locs[AL_ENDLESSAMT] >= 0 )
+        glUniform4f( locs[AL_ENDLESSAMT], M_EndlessAmt[0], M_EndlessAmt[1], M_EndlessAmt[2], M_EndlessAmt[3] );
     // The fade's two scenes cut into parts: RenderPipeline binds the maps (renderTransitionPass()).
     if ( locs[AL_TEXPARTSA] >= 0 )
         glUniform1i( locs[AL_TEXPARTSA], FrameParts::UnitA );
@@ -1341,7 +1350,8 @@ LabScene EffectShader::labScene() const
     s.sceneTime = m_lastSceneTime;
     s.mix = m_lastInterp;
     s.mixB = M_PhotoBMix;
-    s.startAdvance = m_advanceAtReset;
+    // (A visit's first frame steps the lab before the uniforms take the music's advance as their start.)
+    s.startAdvance = m_advanceAtReset < -0.9e9f ? m_audioSeen.audioAdvance : m_advanceAtReset;
     s.audio = &m_audioSeen;
     s.section = m_secCur;
     s.activation = m_activations;

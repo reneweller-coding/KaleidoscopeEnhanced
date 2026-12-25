@@ -461,7 +461,8 @@ void main()
         float hueW = clamp(1.0 - (log2(max(max(fx, fy) * 1024.0, 1.0)) - 3.0) / 3.0, 0.0, 1.0);
         // Calm colours, as in the 2D lab (17.10.2026): a soft swing of +-0.13 turns round the base hue instead of
         // 1.5 turns per unit of the chain's coordinates, moderate saturation.
-        float h = hueF + hueW * 0.13 * (0.6 * sin(6.2831853 * cm.x) + 0.4 * sin(6.2831853 * cm.y + 1.3)) + 0.03 * m0;
+        // (cosines: at the photo's edge they are level, so the colour has no edge there, mirrored or not)
+        float h = hueF + hueW * 0.13 * (0.6 * cos(6.2831853 * cm.x) + 0.4 * cos(6.2831853 * cm.y)) + 0.03 * m0;
         vec3 field = hsv2rgb(vec3(fract(h), 0.55 + 0.25 * swell, 1.0)) * (0.35 + 1.3 * m0);
         vec3 tex = max((ph - m0) * (chainPhotoOnly ? 1.0 : 1.35) + m0, 0.0);   // chainPhotoOnly: the photo's own colours
         if (!chainPhotoOnly) tex = mix(tex, field, 0.15 + 0.45 * clamp(paletteP, 0.0, 1.0));

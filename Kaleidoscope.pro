@@ -52,6 +52,7 @@ SOURCES += \
     Source/OsdMenu.cpp \
     Source/Audition.cpp \
     Source/PlaceProbe.cpp \
+    Source/EndlessPhotos.cpp \
     Source/FrameParts.cpp \
     Source/OutOfSight.cpp \
     Source/ChainMemory.cpp \
@@ -166,6 +167,8 @@ HEADERS += \
     Source/OsdMenu.h \
     Source/PhotoDepth.h \
     Source/PhotoParts.h \
+    Source/EndlessPhotos.h \
+    Source/PhotoQuilt.h \
     Source/FrameParts.h \
     Source/OutOfSight.h \
     Source/LabScene.h \

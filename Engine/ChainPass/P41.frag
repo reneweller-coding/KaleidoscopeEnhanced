@@ -14,7 +14,7 @@
 layout( location = 0 ) out vec4 fragColor; ///< The pixel's colour (output).
 uniform sampler2D texIn;                   ///< The previous pass's chain coordinate per pixel (RG32F).
 uniform int       firstPass;               ///< 1: start from the screen position instead of texIn.
-uniform int rawIn; ///< Bit 0: texIn, bit 1: texB is taken as it is, not mirrored into the photo (a start that fades).
+uniform int foldIn; ///< How the coordinates are taken over (foldUV()): bits 0 and 1 for texIn, bits 2 and 3 for texB.
 uniform float     subV;                    ///< The class's sub-variant, 0..1 (mirrors, arms, lattice ...).
 uniform vec2      chainOff; ///< the target viewport's origin (gl_FragCoord of the lab = pass pixel + chainOff)
 uniform float     bakeSize; ///< > 0: the chain baked over [0,1]^2 (a lab that reads it at arbitrary points)

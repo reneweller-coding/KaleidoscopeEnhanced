@@ -1083,6 +1083,7 @@ void RenderPipeline::cleanTextures()
     glDeleteTextures( 2, m_photoBTex );
     glDeleteFramebuffers( 2, m_photoBFbo );
     m_photoBTex[0] = m_photoBTex[1] = m_photoBFbo[0] = m_photoBFbo[1] = 0;
+    m_endless.release();
     // Zeroed so this is idempotent. A name that has been deleted can be
     // REISSUED by the driver to the next glGen*, and deleting it a second
     // time would then destroy a live object belonging to someone else.
@@ -3084,6 +3085,7 @@ void RenderPipeline::updateImageState( float timeSinceLastFrameSec )
             m_photoActPath = m_photoNextPath;
             std::swap( m_actDepth, m_nextDepth );
             std::swap( m_actParts, m_nextParts );
+            m_endless.swapped();
             // the photo just faded out becomes the second photo -- copied before the loader overwrites its slot
             takePhotoB( m_nextTex );
             // loadNewTexture( temp );
@@ -3110,6 +3112,11 @@ void RenderPipeline::updateImageState( float timeSinceLastFrameSec )
             // minutes; calm music lengthens the photo's solo above instead, SceneScheduler::fadeCeiling())
         }
     }
+
+    // The photos beyond their edges; a live input has only its mirror image.
+    m_endless.step( timeSinceLastFrameSec, EngineClock::isVirtual() );
+    for ( int i = 0; i < EndlessPhotos::SLOTS; ++i )
+        EffectShader::M_EndlessAmt[i] = m_liveTex ? 0.f : m_endless.share( i );
 
     // What the shaders know about the two slots' depth (PhotoDepth.h): a live input stands in for both photos and
     // has no map.
@@ -3723,6 +3730,7 @@ void RenderPipeline::bindSceneInputs()
     glBindTexture( GL_TEXTURE_2D, m_liveTex ? m_liveTex : m_photoBTex[0] );
     glActiveTexture( GL_TEXTURE0 + EffectShader::PhotoBUnit + 1 );
     glBindTexture( GL_TEXTURE_2D, m_liveTex ? m_liveTex : m_photoBTex[1] );
+    m_endless.bind();
 
     glActiveTexture( GL_TEXTURE0 );
     glBindTexture( GL_TEXTURE_2D, m_liveTex ? m_liveTex : m_actTex );
@@ -5552,6 +5560,7 @@ void RenderPipeline::loadNewTexture( GLuint &texID )
     setupTexture( texID, m_nextImage );
     m_nextDepth = m_nextImageDepth; // the slot's depth travels with its texture (swapped in updateImageState())
     uploadParts( m_nextParts, m_nextImageParts );
+    m_endless.begin( EndlessPhotos::NEXT, m_nextImage, m_nextImageDepth );
     savePhotoMemory();
     // KALEIDO_FRAME_LOG: photo swaps in the same log as the long frames and gaps (is a stall a swap?)
     static const bool FrameLog = qEnvironmentVariableIsSet( "KALEIDO_FRAME_LOG" );
@@ -5611,6 +5620,7 @@ void RenderPipeline::takePhotoB( GLuint src )
     glGenerateMipmap( GL_TEXTURE_2D );
     glActiveTexture( GL_TEXTURE0 );
     m_photoBTarget = static_cast<float>( dst );
+    m_endless.toSecond( dst ); // the photo just faded out, with its surroundings
 }
 
 void RenderPipeline::createFBOTexture( GLuint &texID )
@@ -5751,6 +5761,7 @@ void RenderPipeline::createTexture()
         const QImage      img = preparePhoto( path, depth );
         setupTexture( tex, img );
         uploadParts( tex == m_actTex ? m_actParts : m_nextParts, partsOf( img, depth ) );
+        m_endless.begin( tex == m_actTex ? EndlessPhotos::ACT : EndlessPhotos::NEXT, img, depth );
         fprintf( stderr, "PHOTO %s\n", qPrintable( path ) );
         if ( first.isEmpty() )
             first = path;
@@ -5761,7 +5772,9 @@ void RenderPipeline::createTexture()
         const int        n = static_cast<int>( m_imageList.size() );
         const int        k = static_cast<int>( m_imageList.indexOf( first ) );
         PhotoDepth::Info b_depth; // the second photo's depth rides in its alpha; no shader reads it yet
-        createPhotoB( preparePhoto( m_imageList[( ( k < 0 ? 0 : k ) + n / 2 ) % n], b_depth ) );
+        const QImage     img = preparePhoto( m_imageList[( ( k < 0 ? 0 : k ) + n / 2 ) % n], b_depth );
+        createPhotoB( img );
+        m_endless.begin( EndlessPhotos::SECOND, img, b_depth );
     }
 
     /*m_imageListIterator++;
@@ -5947,7 +5960,7 @@ void RenderPipeline::initGLSL()
         GLint max_combined = 0, max_fragment = 0;
         glGetIntegerv( GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS, &max_combined );
         glGetIntegerv( GL_MAX_TEXTURE_IMAGE_UNITS, &max_fragment );
-        const int HighestUnitUsed = 36; // Scene3DShader::MeshMaterialTexUnit; see paint()
+        const int HighestUnitUsed = EndlessPhotos::Unit + EndlessPhotos::SLOTS - 1; // the photos' surroundings
         fprintf( stderr,
                  "GL texture units: %d combined (legal indices 0..%d), "
                  "%d per fragment stage; pipeline uses up to %d -> %s\n",
@@ -5957,7 +5970,8 @@ void RenderPipeline::initGLSL()
         if ( HighestUnitUsed >= max_combined )
             fprintf( stderr,
                      "  WARNING: shadow map 2 (unit 32), texPrevFrame (34), the "
-                     "Mandelbrot sim (35) and geom=\"mesh\"'s material array (36) "
+                     "Mandelbrot sim (35), geom=\"mesh\"'s material array (36), "
+                     "the chain labs' textures (40-51) and the photos' surroundings "
                      "cannot bind on this GPU; those features will silently read "
                      "black. Re-map them below %d.\n",
                      max_combined );
