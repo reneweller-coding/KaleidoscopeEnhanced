@@ -17,6 +17,7 @@
 #include "shader_setup.h"
 #include "ShaderForge.h"
 #include "EffectShader.h"
+#include "AudioInputs.h"
 #include "ComputeFX.h"
 #include "FrameParts.h"
 #include "LongRunVariety.h"
@@ -889,184 +890,15 @@ unsigned int EffectShader::getInterpolatedTime( unsigned int minTime, unsigned i
 // This function only uploads dedicated audio uniforms.  glGetUniformLocation
 // returns -1 for any uniform a shader does not declare, so the corresponding
 // upload is silently skipped (e.g. plain combine shaders react to nothing).
+//
+// Which uniforms there are, their slots in the per-program location cache (AL_...) and where the numbers come from:
+// the table AudioInputs.def.
 // ---------------------------------------------------------------------------
-// Audio-uniform name table for the per-program location cache below
-// (indices = the AL_* enum; order must match).
-namespace
-{
-/** Slot of each audio uniform in the per-program location cache; AL_COUNT is the number of slots. */
-enum AudioLocE
-{
-    AL_PHASE,
-    AL_ADVANCE,
-    AL_BEAT,
-    AL_LEVEL,
-    AL_SIDES,
-    AL_SIDESNEXT,
-    AL_SIDESMIX,
-    AL_FLIP,
-    AL_CENTROID,
-    AL_FLUX,
-    AL_SUBBASS,
-    AL_BASS,
-    AL_LOWMID,
-    AL_MID,
-    AL_UPPERMID,
-    AL_HIGH,
-    AL_ROLLOFF,
-    AL_SPREAD,
-    AL_MODE,
-    AL_PITCH,
-    AL_AROUSAL,
-    AL_VALENCE,
-    AL_HCDF,
-    AL_ROUGH,
-    AL_SHARP,
-    AL_ONSET,
-    AL_DOWNBEAT,
-    AL_BEATPH,
-    AL_STEREO,
-    AL_DPITCH,
-    AL_MUSIC,
-    AL_STBANDL,
-    AL_STBANDR,
-    AL_CHROMA,
-    AL_SWELL,
-    AL_BARPH,
-    AL_AMBIENT,
-    AL_KICK,
-    AL_SNARE,
-    AL_HAT,
-    AL_SPECTRUM,
-    AL_TEXSIM,
-    AL_TEXFLUID,
-    AL_BUILDUP,
-    AL_DROP,
-    AL_WAVE,
-    AL_BASSREL,
-    AL_MIDREL,
-    AL_TREBREL,
-    AL_DAYPHASE,
-    AL_TEXSMOKE3D,
-    AL_CHROMA12,
-    AL_FLATNESS,
-    AL_ZCR,
-    AL_TEXSSM,
-    AL_SSMHEAD,
-    AL_SSMFILL,
-    AL_TEXPHYS,
-    AL_FADEOUT,
-    AL_MELODY,
-    AL_MELODYHEAD,
-    AL_TEXSPECTRO,
-    AL_SPECTROHEAD,
-    AL_SPECTROFILL,
-    AL_TEXDEPTH0,
-    AL_TEXDEPTH1,
-    AL_DEPTHVALID,
-    AL_NEARFAR,
-    AL_TANHALFFOV,
-    AL_TEXSHADOW,
-    AL_LIGHTM,
-    AL_SHADOWPASS,
-    AL_LIGHTDIR,
-    AL_SHADOWTEXEL,
-    AL_OITPASS,
-    AL_SHADOWEXTENT,
-    AL_TEXSHADOW2,
-    AL_LIGHTM2,
-    AL_SHADOWPASS2,
-    AL_LIGHTDIR2,
-    AL_TEXPREVFRAME,
-    // audioAdvance since THIS activation.  `audioAdvance` itself is an
-    // integrator without an upper bound (m_audioAdvance += dt * advRate) and
-    // is therefore -- like `time` -- good only as a phase, not as a position.
-    // The counterpart of `sceneTime`, so that a scene can keep its flight
-    // music-driven without flying away from it.
-    AL_SCENEADVANCE,
-    // The MELODY pitch (HPS from 150 Hz), so that a scene gets the melody
-    // instead of the root; audioPitch stays the dominant tone.
-    AL_MELODYPITCH,
-    // The 8-bar phrase: position 0..1 and seconds to the next boundary (= the
-    // predicted drop).  For scenes that count towards the drop.
-    AL_PHRASEPOS,
-    AL_PHRASELEFT,
-    AL_SECTIONID,
-    AL_SECTIONPREV,
-    AL_SECTIONAGE,
-    AL_SECTIONKNOWN,
-    AL_SECTIONCOUNT,
-    AL_MELODYPHASE,
-    // The harmony's advance (AudioFeatures::harmAdvance): what a scene adds to
-    // a phase where it used to add the harmonic-change pulse.
-    AL_HARMADVANCE,
-    // How sure the analysis is that a melody sounds (AudioFeatures::melodyConf).
-    AL_MELODYCONF,
-    // The second photo (17.10.2026): the photo shown before the current one, in two slots the host fades between
-    // (RenderPipeline::takePhotoB()), for scenes that set two pictures against each other.
-    AL_TEXPHOTOB0,
-    AL_TEXPHOTOB1,
-    AL_PHOTOBMIX,
-    // The photo's depth and subject (26.11.2026, PhotoDepth.h): the map rides in the photos' alpha channel.
-    AL_PHOTODEPTHAMT,
-    AL_PHOTOFOCUS,
-    AL_PHOTOSUBJECT,
-    // Plan T2/T3: where a 2D scene lays the photo's depth (window depths), and which scene slot's depth is a photo's.
-    AL_PHOTODEPTHWIN,
-    AL_DEPTHPHOTO,
-    AL_PHOTOMASK,
-    // Where the weight of the sound sits, -1 left .. +1 right, slow (AudioFeatures::stereoBalance; plan 26.11.2026).
-    AL_STEREOBAL,
-    // The three slow bands (AudioFeatures::bassSlow ...): what geometry may follow beside the swell.
-    AL_BASSSLOW,
-    AL_MIDSLOW,
-    AL_HIGHSLOW,
-    // The spectrum slowed (AudioFeatures::spectrumSlow): what a shape built from the bands may follow.
-    AL_SPECTRUMSLOW,
-    // The drop's envelope with an eased rise (AudioFeatures::dropSlow): what a shape staged on the drop may follow.
-    AL_DROPSLOW,
-    // The parts of a fade's two scenes (FrameParts.h), for the transitions of the group `motif`.
-    AL_TEXPARTSA,
-    AL_TEXPARTSB,
-    AL_COUNT
-};
-/** The audio uniforms' names, indexed by AudioLocE (the order must match). */
-const char *kAudioLocNames[AL_COUNT] = {
-    "audioPhase", "audioAdvance", "audioBeat", "audioLevel", "sides",
-    "sidesNext", "sidesMix",
-    "audioFlip", "audioCentroid", "audioFlux", "audioSubBass", "audioBass",
-    "audioLowMid", "audioMid", "audioUpperMid", "audioHigh", "audioRolloff",
-    "audioSpread", "audioMode", "audioPitch", "audioArousal", "audioValence",
-    "audioHarmChange", "audioRoughness", "audioSharpness", "audioOnset",
-    "audioDownbeat", "audioBeatPhase", "audioStereo", "audioDeltaPitch",
-    "audioMusic", "audioStereoL", "audioStereoR", "audioChromaHue",
-    "audioSwell", "audioBarPhase", "audioAmbient", "audioKick", "audioSnare",
-    "audioHat", "audioSpectrum", "texSim", "texFluid",
-    "audioBuildUp", "audioDrop", "audioWave", "audioBassRel", "audioMidRel",
-    "audioTrebRel", "dayPhase", "texSmoke3D", "audioChroma", "audioFlatness",
-    "audioZCR", "texSSM", "ssmHead", "ssmFill", "texPhysarum",
-    "audioFadeOut", "audioMelody", "audioMelodyHead",
-    "texSpectro", "spectroHead", "spectroFill",
-    "texDepth0", "texDepth1", "depthValid", "nearFar", "tanHalfFov",
-    "texShadow", "lightM", "shadowPass", "lightDir", "shadowTexel",
-    "oitPass", "shadowExtent",
-    "texShadow2", "lightM2", "shadowPass2", "lightDir2", "texPrevFrame",
-    "sceneAdvance", // the order MUST match the AL_ enum (Tools/check_enum_tables.py)
-    "audioMelodyPitch",
-    "audioPhrasePos", "audioPhraseLeft",
-    "audioSectionId", "audioSectionPrev", "audioSectionAge", "audioSectionKnown", "audioSectionCount",
-    "audioMelodyPhase", "audioHarmAdvance", "audioMelodyConf",
-    "texPhotoB0", "texPhotoB1", "photoBMix",
-    "photoDepthAmt", "photoFocus", "photoSubject",
-    "photoDepthWin", "depthPhoto", "photoMask",
-    "audioStereoBal",
-    "audioBassSlow", "audioMidSlow", "audioHighSlow", "audioSpectrumSlow", "audioDropSlow",
-    "texPartsA", "texPartsB" };
-}
+using namespace audioinputs;
 
 // ---------------------------------------------------------------------------
 // KALEIDO_UNIFORM_LOG=<file> (03.12.2026): the audio uniforms the shaders got, one CSV line a frame -- the time on
-// the frame clock, then every scalar of the table above by its name (a uniform that is an array or a vector stays
+// the frame clock, then every scalar of the table by its name (a uniform that is an array or a vector stays
 // empty).  A picture that jumps has either an input that jumped or a formula that turns a smooth input into a
 // jump; the bench (Tools/jump_screen.py) sees the picture, this log the inputs.  Tools/uniform_steps.py reads it.
 // ---------------------------------------------------------------------------
@@ -1098,7 +930,7 @@ float *uniformLogStore()
         {
             fputs( "t", UniformLog.file );
             for ( int i = 0; i < AL_COUNT; ++i )
-                fprintf( UniformLog.file, ",%s", kAudioLocNames[i] );
+                fprintf( UniformLog.file, ",%s", Inputs[i].uniform );
             fputc( '\n', UniformLog.file );
             for ( float &x : UniformLog.v )
                 x = std::numeric_limits<float>::quiet_NaN();
@@ -1215,7 +1047,7 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
     if ( m_audioLocs.progId != m_shProgId )
     {
         for ( int i = 0; i < AL_COUNT; ++i )
-            m_audioLocs.L[i] = glGetUniformLocation( m_shProgId, kAudioLocNames[i] );
+            m_audioLocs.L[i] = glGetUniformLocation( m_shProgId, Inputs[i].uniform );
         m_audioLocs.progId = m_shProgId;
 
         m_powerUniform = nullptr;
@@ -1238,62 +1070,30 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
     if ( m_powerUniform )
         m_powerUniform->setGLValueScaled( f.powerScale );
 
-    // The drums as the shaders' light gets them: rounded by one more stage (AudioFeatures::kickVis, 03.12.2026).
-    putAudio( locs, kept, AL_KICK, f.kickVis );
-    putAudio( locs, kept, AL_SNARE, f.snareVis );
-    putAudio( locs, kept, AL_HAT, f.hatVis );
-    putAudio( locs, kept, AL_AROUSAL, f.arousal );
-    putAudio( locs, kept, AL_VALENCE, f.valence );
-    putAudio( locs, kept, AL_HCDF, f.harmonicChange );
-    putAudio( locs, kept, AL_ROUGH, f.roughness );
-    putAudio( locs, kept, AL_SHARP, f.sharpness );
-    putAudio( locs, kept, AL_ONSET, f.onsetVis );
-    putAudio( locs, kept, AL_DOWNBEAT, f.downbeatVis );
-    putAudio( locs, kept, AL_BEATPH, f.beatPhase );
-    putAudio( locs, kept, AL_STEREO, f.stereoWidth );
-    putAudio( locs, kept, AL_DPITCH, f.deltaPitch );
-    putAudio( locs, kept, AL_MUSIC, f.musicPresence );
+    // ---- every number of the table and every row of numbers (AudioInputs.def) ----
+    eachNumber( f, [=]( int id, float v )
+    { putAudio( locs, kept, id, v ); } );
+    eachArray( f, [=]( int id, int count, const float *v )
+    {
+        if ( locs[id] >= 0 )
+            glUniform1fv( locs[id], count, v );
+    } );
+    // ---- by hand: its rows HOST_INPUT (here and below the formulas) ----
     if ( locs[AL_STBANDL] >= 0 )
         glUniform3f( locs[AL_STBANDL], f.stereoLowL, f.stereoMidL, f.stereoHighL );
     if ( locs[AL_STBANDR] >= 0 )
         glUniform3f( locs[AL_STBANDR], f.stereoLowR, f.stereoMidR, f.stereoHighR );
-    putAudio( locs, kept, AL_CHROMA, f.chromaHue );
-    putAudio( locs, kept, AL_SWELL, f.swell );
-    putAudio( locs, kept, AL_BARPH, f.barPhase );
-    putAudio( locs, kept, AL_AMBIENT, f.ambientFactor );
-    if ( locs[AL_SPECTRUM] >= 0 )
-        glUniform1fv( locs[AL_SPECTRUM], AudioFeatures::SpectrumBands, f.spectrum );
-    if ( locs[AL_SPECTRUMSLOW] >= 0 )
-        glUniform1fv( locs[AL_SPECTRUMSLOW], AudioFeatures::SpectrumBands, f.spectrumSlow );
-    if ( locs[AL_WAVE] >= 0 )
-        glUniform1fv( locs[AL_WAVE], AudioFeatures::WavePoints, f.wave );
-    putAudio( locs, kept, AL_BASSREL, f.bassRel );
-    putAudio( locs, kept, AL_MIDREL, f.midRel );
-    putAudio( locs, kept, AL_TREBREL, f.trebRel );
-    putAudio( locs, kept, AL_DAYPHASE, f.dayPhase );
-    if ( locs[AL_CHROMA12] >= 0 )
-        glUniform1fv( locs[AL_CHROMA12], 12, f.chromaVis ); // (AudioFeatures::chromaVis, 03.12.2026)
-    putAudio( locs, kept, AL_FADEOUT, f.fadeOut );
-    if ( locs[AL_MELODY] >= 0 )
-        glUniform1fv( locs[AL_MELODY], AudioFeatures::MelodyLen, f.melody );
-    putAudio( locs, kept, AL_MELODYHEAD, f.melodyHead );
-    putAudio( locs, kept, AL_MELODYPHASE, f.melodyPhase );
-    putAudio( locs, kept, AL_HARMADVANCE, f.harmAdvance );
-    putAudio( locs, kept, AL_MELODYCONF, f.melodyConf );
-    putAudio( locs, kept, AL_FLATNESS, f.spectralFlatness );
-    putAudio( locs, kept, AL_ZCR, f.zeroCrossingRate );
 
     // ---- MODULATION: the free knobs and constants move (Modulation.h) ----
     applyModulation( f );
 
     // ---- FORMULA LAYER: evaluate the preset's <expr> mappings ----
-    // Runs AFTER the random <float> params (setUniforms), so a formula on
-    // the same uniform name deliberately takes over.
+    // Runs AFTER the random <float> params (setUniforms) and the numbers of the
+    // music above, so a formula on the same uniform name deliberately takes over.
     if ( !m_exprs.empty() )
     {
         float v[ExprVars::V_COUNT];
-        fillExprVars( f, m_exprTime, m_exprSeeds, v );
-        v[ExprVars::V_PROGRESS] = m_sceneProgress;
+        formulaValues( f, m_exprTime, m_exprSeeds, m_sceneProgress, v );
 
         for ( ExprEntry &e : m_exprs )
         {
@@ -1432,26 +1232,10 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
     if ( locs[AL_LIGHTDIR2] >= 0 )
         glUniform3f( locs[AL_LIGHTDIR2], M_LightDir2[0],
                      M_LightDir2[1], M_LightDir2[2] );
-    putAudio( locs, kept, AL_SSMHEAD, f.ssmHead );
-    putAudio( locs, kept, AL_SSMFILL, f.ssmFill );
-    putAudio( locs, kept, AL_SPECTROHEAD, f.spectroHead );
-    putAudio( locs, kept, AL_SPECTROFILL, f.spectroFill );
-    putAudio( locs, kept, AL_BUILDUP, f.buildUp );
-    putAudio( locs, kept, AL_DROP, f.dropVis );
-    putAudio( locs, kept, AL_DROPSLOW, f.dropSlow );
-    putAudio( locs, kept, AL_PHASE, f.audioRotPhase );
-    putAudio( locs, kept, AL_ADVANCE, f.audioAdvance );
     // Remember the zero point at the first frame after the activation, so
     // that sceneAdvance starts at 0.  resetParameters() resets the mark.
     if ( m_advanceAtReset < -0.9e9f )
         m_advanceAtReset = f.audioAdvance;
-    putAudio( locs, kept, AL_MELODYPITCH, f.melodyPitch );
-    putAudio( locs, kept, AL_STEREOBAL, f.stereoBalance );
-    putAudio( locs, kept, AL_BASSSLOW, f.bassSlow );
-    putAudio( locs, kept, AL_MIDSLOW, f.midSlow );
-    putAudio( locs, kept, AL_HIGHSLOW, f.highSlow );
-    putAudio( locs, kept, AL_PHRASEPOS, f.phrasePos );
-    putAudio( locs, kept, AL_PHRASELEFT, f.phraseSecsLeft );
     // Song-structure memory for the shader: the current section's slot id, the
     // one before it, how long ago the change was, and whether the section was
     // RECOGNISED (a returning chorus) or stored as new.  The age lets a scene
@@ -1487,82 +1271,12 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
         putAudio( locs, kept, AL_SECTIONCOUNT, static_cast<float>( m_secCount ) );
     }
     putAudio( locs, kept, AL_SCENEADVANCE, f.audioAdvance - m_advanceAtReset );
-    putAudio( locs, kept, AL_BEAT, f.beatVis );
-    putAudio( locs, kept, AL_LEVEL, f.overallLevel );
-    // the kaleidoscope symmetry: the count shown, the one fading in, their mix (AudioFeatures::sidesFrom)
+    // the kaleidoscope symmetry: the count shown and the one fading in (AudioFeatures::sidesFrom; their mix: the table)
     if ( locs[AL_SIDES] >= 0 )
         glUniform1i( locs[AL_SIDES], f.sidesFrom );
     if ( locs[AL_SIDESNEXT] >= 0 )
         glUniform1i( locs[AL_SIDESNEXT], f.sidesTo );
-    putAudio( locs, kept, AL_SIDESMIX, f.sidesMix );
-    putAudio( locs, kept, AL_FLIP, f.audioFlip );
-    putAudio( locs, kept, AL_CENTROID, f.spectralCentroid );
-    putAudio( locs, kept, AL_FLUX, f.spectralFlux );
-    putAudio( locs, kept, AL_SUBBASS, f.subBassLevel );
-    putAudio( locs, kept, AL_BASS, f.bassLevel );
-    putAudio( locs, kept, AL_LOWMID, f.lowMidLevel );
-    putAudio( locs, kept, AL_MID, f.midLevel );
-    putAudio( locs, kept, AL_UPPERMID, f.upperMidLevel );
-    putAudio( locs, kept, AL_HIGH, f.highLevel );
-    putAudio( locs, kept, AL_ROLLOFF, f.spectralRolloff );
-    putAudio( locs, kept, AL_SPREAD, f.spectralSpread );
-    putAudio( locs, kept, AL_MODE, f.musicalMode );
-    putAudio( locs, kept, AL_PITCH, f.dominantPitch );
     stepLabActs( f );
-}
-
-
-void EffectShader::fillExprVars( const AudioFeatures &f, float timeVal,
-                                 const float seeds[3], float *v )
-{
-    v[ExprVars::V_TIME] = timeVal;
-    v[ExprVars::V_BASS] = f.bassLevel;
-    v[ExprVars::V_MID] = 0.5f * ( f.lowMidLevel + f.midLevel );
-    v[ExprVars::V_TREB] = 0.5f * ( f.upperMidLevel + f.highLevel );
-    v[ExprVars::V_BASSREL] = f.bassRel;
-    v[ExprVars::V_MIDREL] = f.midRel;
-    v[ExprVars::V_TREBREL] = f.trebRel;
-    v[ExprVars::V_SUBBASS] = f.subBassLevel;
-    v[ExprVars::V_HIGH] = f.highLevel;
-    v[ExprVars::V_LEVEL] = f.overallLevel;
-    // The drums and the drop as the shaders get them (AudioFeatures::kickVis ...): a formula sets a knob of the
-    // picture -- 78 of them a glow by 0.6 kick + 0.4 snare -- and took the raw envelopes until 03.12.2026, a tip of
-    // one frame on a knob that scales the whole scene's light.
-    v[ExprVars::V_KICK] = f.kickVis;
-    v[ExprVars::V_SNARE] = f.snareVis;
-    v[ExprVars::V_HAT] = f.hatVis;
-    v[ExprVars::V_ONSET] = f.onsetVis;
-    v[ExprVars::V_BEAT] = f.beatVis;
-    v[ExprVars::V_BEATPH] = f.beatPhase;
-    v[ExprVars::V_BARPH] = f.barPhase;
-    v[ExprVars::V_DOWNBEAT] = f.downbeatVis;
-    v[ExprVars::V_SWELL] = f.swell;
-    v[ExprVars::V_BUILDUP] = f.buildUp;
-    v[ExprVars::V_DROP] = f.dropVis;
-    v[ExprVars::V_CHROMA] = f.chromaHue;
-    v[ExprVars::V_CENTROID] = f.spectralCentroid;
-    v[ExprVars::V_FLUX] = f.spectralFlux;
-    v[ExprVars::V_AROUSAL] = f.arousal;
-    v[ExprVars::V_VALENCE] = f.valence;
-    v[ExprVars::V_AMBIENT] = f.ambientFactor;
-    v[ExprVars::V_RHYTHM] = f.rhythmStrength;
-    v[ExprVars::V_MUSIC] = f.musicPresence;
-    v[ExprVars::V_ADVANCE] = f.audioAdvance;
-    v[ExprVars::V_PHASE] = f.audioRotPhase;
-    v[ExprVars::V_DAYPHASE] = f.dayPhase;
-    v[ExprVars::V_FLATNESS] = f.spectralFlatness;
-    v[ExprVars::V_ZCR] = f.zeroCrossingRate;
-    v[ExprVars::V_FADEOUT] = f.fadeOut;
-    // `progress` is NOT an audio feature but the scene's own state.
-    // fillExprVars is static (the seeds come as parameters), so the caller
-    // fills it in afterwards -- here stands only the safe default.
-    v[ExprVars::V_PROGRESS] = 0.f;
-    v[ExprVars::V_SEED1] = seeds[0];
-    v[ExprVars::V_SEED2] = seeds[1];
-    v[ExprVars::V_SEED3] = seeds[2];
-    v[ExprVars::V_BASSSLOW] = f.bassSlow;
-    v[ExprVars::V_MIDSLOW] = f.midSlow;
-    v[ExprVars::V_HIGHSLOW] = f.highSlow;
 }
 
 

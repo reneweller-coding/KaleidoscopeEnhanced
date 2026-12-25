@@ -102,6 +102,7 @@ HEADERS += \
     Source/AudioAnalyzer.h \
     Source/AudioConditioner.h \
     Source/AudioFeatures.h \
+    Source/AudioInputs.h \
     Source/CfxTypes.h \
     Source/ComputeFX.h \
     Source/Configuration.h \

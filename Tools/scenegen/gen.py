@@ -3704,8 +3704,8 @@ def _select(fn, var, macro):
 
 def spec_variants(body):
     """Chain labs: the dispatch functions twice more, with the classes of the
-    specialised variant selected by the preprocessor (see patch_spec2.py and
-    the app's EffectShader::stepChainWalk); the generic functions are dropped
+    specialised variant selected by the preprocessor (see the app's
+    EffectShader::stepChainWalk); the generic functions are dropped
     from a variant, so its source holds only the classes on screen."""
     if "int orda(" not in body:                            # not a chain lab
         return body
@@ -3856,6 +3856,24 @@ def strip_unused(text):
 STRIP_KEEP_ALL = ("ChainLab2D", "FxChain", "ChainLab3D", "ChainSlice3D")
 
 
+# How the mirror library reads the photo where it asks for its light and its grain, thirty times and more for every pixel.
+MIRROR_TAP = r"""
+/**  The photo at a mip level, as imgLod() gives it, read only from the one photo that shows while the two do not cross-fade.
+ *
+ * @param p  The place on the photo. (in)
+ * @param l  The level. (in)
+ *
+ * @return
+ *   The colour.
+ **/
+vec3 mirrorTap(vec2 p, float l)
+{
+    if (interpolation >= 1.0) return textureLod(tex0, p, l).rgb;
+    if (interpolation <= 0.0) return textureLod(tex1, p, l).rgb;
+    return imgLod(p, l);
+}
+"""
+
 def assemble(name):
     """Returns (folder, text) of Scene2D|FX/<name>.frag as generated, Doxygen comments included, before
     Tools/cgvr_format.py lays it out; make_chainpass.py reads the chain labs in this form."""
@@ -3880,7 +3898,7 @@ def assemble(name):
         audio += [a for a in ("audioSectionId", "audioSectionPrev", "audioSectionAge") if a not in audio]
     if re.search(r"\brhy(Beat|Bar|Phrase|Bump|Sec\w*)\s*\(", src):
         audio += [a for a in ("audioBeatPhase", "audioBarPhase", "audioPhrasePos", "audioSectionId", "audioSectionPrev", "audioSectionAge") if a not in audio]
-    if re.search(r"\bvoiceRoles\s*\(", src):
+    if re.search(r"\b(voiceRoles|mirrorVoices)\s*\(", src):
         audio += [a for a in VOICE_AUDIO if a not in audio]
     if re.search(r"\bfreqDepth\s*\(", src):
         audio += [a for a in FREQ_AUDIO if a not in audio]
@@ -3895,7 +3913,7 @@ def assemble(name):
         out.append("uniform float %s;" % q)
     for n, f in exprs:
         out.append("// @expr %s = %s" % (n, f.strip()))
-    if re.search(r"\bimgB\s*\(", src):
+    if re.search(r"\b(imgB|mirrorOther)\s*\(", src):
         out += ["uniform sampler2D texPhotoB0;", "uniform sampler2D texPhotoB1;", "uniform float photoBMix;"]
     st = re.search(r"^//@state\s+(\d+)\s+(\d+)\s+([0-9.]+)(\s+32)?\s*$", src, re.M)
     if st:
@@ -3922,7 +3940,7 @@ def assemble(name):
         out.append(lib)
     else:
         out.append(LIB)
-    if re.search(r"\bimgB\s*\(", src):
+    if re.search(r"\b(imgB|mirrorOther)\s*\(", src):
         out.append(PHOTOB_LIB)
     if depth:
         out.append(DEPTH_LIB)
@@ -3932,6 +3950,10 @@ def assemble(name):
         out.append(FREQ_LIB)
     if re.search(r"\bfamHue\s*\(", src):
         out.append(FAMILY_LIB)
+    if re.search(r"\bmirror(Ray|Solid|Chamber|Photo)\s*\(", src):               # exact mirror systems: the kaleidoscopes of 25.12.2026
+        if re.search(r"\bmirrorVoices\s*\(", src) and not re.search(r"\bvoiceRoles\s*\(", src):   # their knob, as in VOICE_LIB
+            out.append("uniform float voiceP;")
+        out.append(MIRROR_TAP + io.open(os.path.join(SP, "mirror_lib.glsl"), encoding="utf-8").read())
     if re.search(r"\blabActs\s*\(", src):                  # a lab in acts: the slots' constants, then the acts and rooms
         out.append(LAB_LIB + "\n" + io.open(os.path.join(SP, "labact_lib.glsl"), encoding="utf-8").read())
     if re.search(r"\bvoiceRoles\s*\(", src):

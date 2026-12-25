@@ -108,13 +108,16 @@ jobs:
 
       # The Linux/macOS build (CMakeLists.txt) and the Qt Creator one
       # (Kaleidoscope.pro) list their sources by hand; nothing built them here,
-      # so they fell weeks behind the vcxproj without anyone noticing.
-      - name: Self-test -- build lists in step (vcxproj, CMake, .pro; no GL)
+      # so they fell weeks behind the vcxproj without anyone noticing.  And a
+      # scene that is taken out goes from every table (Tools/remove_scenes.py).
+      - name: Self-test -- build lists in step (vcxproj, CMake, .pro), no name without its scene (no GL)
         shell: pwsh
         run: |
           python Tools\check_build_lists.py
           if ($LASTEXITCODE -ne 0) { exit 1 }
           python Tools\check_settings_path.py
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          python Tools\remove_scenes.py --check
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
       # A model that a preset names and no published archive holds is missing on
@@ -125,10 +128,12 @@ jobs:
           python Tools\make_content_list.py --check
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
-      - name: Self-test -- enum/name tables stay in step (AudioLoc, ExprVars; no GL)
+      # What a shader or a formula can read about the music stands in one table, Source/AudioInputs.def: nobody
+      # asks for an input that nobody sets, and the handbook shows the table as it is.
+      - name: Self-test -- audio inputs (program, shaders and handbook against the one table)
         shell: pwsh
         run: |
-          python Tools\check_enum_tables.py
+          python Tools\audio_inputs.py --check
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
       # The rest of release_check's "rules" step (Tools/release_check.py), which until 20.11.2026 ran only on the

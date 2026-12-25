@@ -40,6 +40,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "Tools"))
+import audio_inputs  # noqa: E402
 import check_phase_products as cp  # noqa: E402
 
 BASELINE = os.path.join(ROOT, "Tools", "clock_music_baseline.tsv")
@@ -47,10 +48,8 @@ BASELINE = os.path.join(ROOT, "Tools", "clock_music_baseline.tsv")
 ALL = False
 CLOCK = re.compile(r'\b(?:audioAdvance|audioPhase|audioHarmAdvance|audioMelAdvance|sceneAdvance|sceneTime|time|iTime)\b')
 LEVEL = re.compile(r'\b' + cp.LEVEL + r'\b|\baudioSpectrum(?:Slow)?\s*\[')
-MUSIC_VARS = {'bass', 'mid', 'treb', 'bassRel', 'midRel', 'trebRel', 'subBass', 'high', 'level', 'kick', 'snare', 'hat',
-              'onset', 'beat', 'downbeat', 'swell', 'buildUp', 'drop', 'centroid', 'flux', 'arousal', 'valence',
-              'ambient', 'rhythm', 'music', 'flatness', 'zcr', 'bassSlow', 'midSlow', 'highSlow', 'beatPhase',
-              'barPhase', 'advance', 'phase', 'time', 'progress', 'fadeOut', 'dayPhase'}
+# every variable of the formulas that moves while a scene runs
+MUSIC_VARS = set(audio_inputs.names(*audio_inputs.SPEEDS, formula=True)) - {'seed1', 'seed2', 'seed3', 'chromaHue'}
 if ALL:
     MUSIC_VARS.add('chromaHue')
 BOUNDED = {'sin', 'cos', 'fract', 'mod', 'smoothstep', 'step', 'clamp', 'normalize', 'tanh', 'atan', 'sign', 'exp2',
