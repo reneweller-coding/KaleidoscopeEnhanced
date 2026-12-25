@@ -502,6 +502,22 @@ if os.path.exists(REDUNDANT_FILE):
         if len(v) >= 2 and v[0] and not v[0].startswith("#"):
             REDUNDANT.setdefault(v[1], set()).add(v[0])
 
+# Scenes that run in a few presets only (25.12.2026): Tools/scene_limits.tsv holds a row per such scene, its name and the
+# presets it may run in, comma-separated (written by Tools/remove_scenes.py --limit; no file, no limits).  Every other
+# generated preset leaves the scene out whatever its ratings and moods say -- Allround as well, if it is not named --
+# and the scene's home (below) is chosen among the presets it may run in.
+LIMIT_FILE = "Tools/scene_limits.tsv"
+LIMITS = {}
+if os.path.exists(LIMIT_FILE):
+    for ln in open(LIMIT_FILE, encoding="utf-8").read().splitlines()[1:]:
+        v = ln.split("\t")
+        if len(v) >= 2 and v[0] and not v[0].startswith("#"):
+            LIMITS[v[0]] = {g.strip() for g in v[1].split(",")}
+
+def may_run(genre, s):
+    """Whether scene s may run in a preset at all (Tools/scene_limits.tsv)."""
+    return s not in LIMITS or genre in LIMITS[s]
+
 # Every scene has a home (22.10.2026): taking the best of each genre up to MIN_SCENES left 536 of 1815 scenes in no
 # genre preset at all -- scenes rated middling everywhere, shown only by Allround.  A scene that is not dull now also
 # goes into the genre it fits best, if it fits it at least HOME_MIN; where several genres tie, into the (at most
@@ -520,7 +536,7 @@ def home_genres():
     for s, f in fit.items():
         if f.get("interest", 0) <= DULL:
             continue
-        rated = {g: f[c] for g, c in cols.items() if c in f}
+        rated = {g: f[c] for g, c in cols.items() if c in f and may_run(g, s)}
         if not rated:
             continue
         top = max(rated.values())
@@ -534,6 +550,7 @@ HOMES = home_genres()
 
 def select_by_fit(genre, rule, drop=frozenset()):
     col = FIT_COLUMN[genre]
+    drop = drop | {s for s in LIMITS if not may_run(genre, s)}
     shaders = []
     for b in scenes:
         if b[1] not in shaders and b[1] not in drop:
@@ -623,7 +640,7 @@ for entry in GENRES:
         for s in sorted(redundant):
             print("%-12s %s only in Allround (near-duplicate of %s)" % (name, s, " and ".join(redundant[s])))
     else:
-        sel_s = [b for b in scenes if rule(b[2], b[4])]
+        sel_s = [b for b in scenes if rule(b[2], b[4]) and may_run(name, b[1])]
     # The genre's lab variants take the place of the plain lab entries.
     labs = [lab_flavour(name, *v) for v in LAB_FLAVOURS.get(name, [])]
     if labs:

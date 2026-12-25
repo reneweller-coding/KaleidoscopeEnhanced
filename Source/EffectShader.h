@@ -308,31 +308,10 @@ public:
      * time*speed phase per-frame and caused violent flicker; the base speeds are
      * now left untouched so they advance smoothly.
      *
-     * Shaders that don't declare a given audio uniform get location -1, so the
-     * corresponding upload is silently skipped.
+     * Which uniforms there are and where their values come from: the table AudioInputs.def.  Shaders that don't
+     * declare one get location -1, so the corresponding upload is silently skipped.
      **/
     virtual void applyAudioFeatures( const AudioFeatures &f );
-
-    // Fill the ExprVars variable array (ExprVars::V_COUNT floats) from an
-    // AudioFeatures snapshot.  Shared by the formula layer in
-    // applyAudioFeatures and by Scene3DShader::runGenerator's audio-override
-    // pass, so a formula sees IDENTICAL variable semantics in both — two
-    // copies of this mapping would drift, and a mapping that behaves
-    // differently in the compute stage than in the fragment stage is the
-    // kind of bug a screenshot can't explain.
-    /**  Fills the ExprVars variable array from an AudioFeatures snapshot.
-     *
-     * @param f        Audio analysis snapshot to read features from. (in)
-     * @param timeVal  Current animation time, written into ExprVars::V_TIME. (in)
-     * @param seeds    Three per-activation random seeds, written into V_SEED1..V_SEED3. (in)
-     * @param v        Destination array of at least ExprVars::V_COUNT floats. (in)
-     *
-     * Shared by the formula layer (applyAudioFeatures) and Scene3DShader's generator
-     * audio-override pass, so a formula sees IDENTICAL variable semantics in both -
-     * duplicating this mapping would risk the two paths silently drifting apart.
-     **/
-    static void fillExprVars( const AudioFeatures &f, float timeVal,
-                              const float seeds[3], float *v );
 
     /**  KALEIDO_UNIFORM_LOG: writes the frame's line -- the audio uniforms applyAudioFeatures() uploaded since
      * the last one -- and starts the next.  Nothing without the log.

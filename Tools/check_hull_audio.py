@@ -34,11 +34,10 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "Tools"))
+import audio_inputs  # noqa: E402
 import check_phase_products as cp  # noqa: E402  (its comment stripper and function splitter)
 
-FAST_NAMES = ("Kick", "Beat", "Onset", "Snare", "Hat", "Clap", "Drop", "Bass", "SubBass", "Mid", "LowMid", "UpperMid",
-              "High", "Level", "Flux", "Downbeat", "BassRel", "MidRel", "TrebRel")
-FAST = re.compile(r"\baudio(?:%s)\b|\baudioSpectrum\s*\[" % "|".join(FAST_NAMES))
+FAST = re.compile(r"\b(?:%s)\b" % "|".join(audio_inputs.names("FAST")))
 ASSIGN = re.compile(r"\s*([A-Za-z_]\w*)(?:\s*\[[^\]]*\])?(?:\.\w+)?\s*([+\-*/]?=)(?!=)\s*(.+)$", re.S)
 POSITION = ("gl_Position", "gl_PointSize")
 PATTERNS = ("Scene3D/*.vert", "Scene3D/*.tese", "Scene3D/*.tesc", "Scene3D/*.geom")

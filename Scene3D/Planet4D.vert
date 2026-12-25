@@ -51,7 +51,7 @@ uniform float audioDownbeat;   ///< Downbeat accent: a decaying pulse on the bar
 uniform float audioSwell;      ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioKick;       ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioDrop;       ///< Drop envelope: high after a detected drop, decaying.
-uniform float audioRotPhase;   ///< Accumulated rotation angle (radians), driven by the music.
+uniform float audioPhase;      ///< Rotation phase driven by the music (integrated, never jumps).
 
 out vec4 vCol; ///< Colour (from the vertex stage).
 
@@ -105,7 +105,7 @@ vec4 nodePos4( float i )
  **/
 vec3 project4( vec4 q )
 {
-    float a1 = time * 0.11 + audioRotPhase * 0.10 + sceneSeed * 6.2831853;
+    float a1 = time * 0.11 + audioPhase * 0.10 + sceneSeed * 6.2831853;
     float a2 = time * 0.073;
     float a3 = 0.35 * sin( time * 0.041 );
     q.xy = mat2( cos( a1 ), -sin( a1 ), sin( a1 ), cos( a1 ) ) * q.xy;
@@ -225,7 +225,7 @@ void main()
         // distance -- including the corners the projected torus never reaches.
         in_view = true;
         float dz = 14.0 + r3 * 82.0;
-        float ph = r1 * 6.2831853 + time * 0.06 + audioRotPhase * 0.05;
+        float ph = r1 * 6.2831853 + time * 0.06 + audioPhase * 0.05;
         // 2.0 would fit the frustum exactly; 2.25 so the field still reaches
         // past all four edges when the preset camera rig rolls the view.
         const float open = 2.25;

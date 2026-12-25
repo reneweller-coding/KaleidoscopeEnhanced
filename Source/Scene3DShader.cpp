@@ -22,6 +22,7 @@
 #include "glcore.h" // MUST come before any gl.h include (Qt's qopengl.h)
 #include "shader_setup.h"
 #include "Scene3DShader.h"
+#include "AudioInputs.h"
 #include "MeshImport.h"
 #include "Platform.h"
 #include "coreclock.h"
@@ -1187,44 +1188,25 @@ void Scene3DShader::runGenerator( float time )
 {
     glUseProgram( m_genProg );
 
-    // The generator is a SECOND program, so it does not get the shared audio
-    // uniforms.  It takes a deliberately small set by hand, plus the scene's
-    // own preset <float> params looked up by name — which is what lets a
-    // generator be tuned from the preset exactly like the render stages.
+    // The generator is a SECOND program: applyAudioFeatures() does not reach it.  It gets the numbers of the same table
+    // (AudioInputs.def) here, the scene's clocks and its budgets by hand, plus the scene's own preset <float> params
+    // looked up by name — which is what lets a generator be tuned from the preset exactly like the render stages.
     // Per-program location cache (mirrors EffectShader::applyAudioFeatures's
     // m_audioLocs -- see GenLocCache's doc comment in the header for why this
     // is a SEPARATE cache rather than a reuse of m_exprs' own loc/progId
     // fields). Re-resolved once whenever m_genProg changes (first run, or a
     // hot-reload recompile), never per frame.
-    if ( m_genLocs.progId != m_genProg )
+    using namespace audioinputs;
+    const GLint *locs = m_genLocs.audio.L;
+    if ( m_genLocs.audio.progId != m_genProg )
     {
         GLuint p = m_genProg;
+        for ( int i = 0; i < AL_COUNT; ++i )
+            m_genLocs.audio.L[i] = glGetUniformLocation( p, Inputs[i].uniform );
         m_genLocs.time = glGetUniformLocation( p, "time" );
         m_genLocs.sceneSeed = glGetUniformLocation( p, "sceneSeed" );
-        m_genLocs.audioAdvance = glGetUniformLocation( p, "audioAdvance" );
-        m_genLocs.audioLevel = glGetUniformLocation( p, "audioLevel" );
-        m_genLocs.audioBeat = glGetUniformLocation( p, "audioBeat" );
-        m_genLocs.audioKick = glGetUniformLocation( p, "audioKick" );
-        m_genLocs.audioSubBass = glGetUniformLocation( p, "audioSubBass" );
-        m_genLocs.audioHigh = glGetUniformLocation( p, "audioHigh" );
-        m_genLocs.audioBass = glGetUniformLocation( p, "audioBass" );
-        m_genLocs.audioMid = glGetUniformLocation( p, "audioMid" );
-        m_genLocs.audioChroma = glGetUniformLocation( p, "audioChroma" );
-        m_genLocs.audioChromaSlow = glGetUniformLocation( p, "audioChromaSlow" );
-        m_genLocs.audioSpectrum = glGetUniformLocation( p, "audioSpectrum" );
-        m_genLocs.audioSpectrumSlow = glGetUniformLocation( p, "audioSpectrumSlow" );
-        m_genLocs.audioPhase = glGetUniformLocation( p, "audioPhase" );
-        m_genLocs.audioSwell = glGetUniformLocation( p, "audioSwell" );
-        m_genLocs.audioBassSlow = glGetUniformLocation( p, "audioBassSlow" );
-        m_genLocs.audioMidSlow = glGetUniformLocation( p, "audioMidSlow" );
-        m_genLocs.audioHighSlow = glGetUniformLocation( p, "audioHighSlow" );
-        m_genLocs.audioDropSlow = glGetUniformLocation( p, "audioDropSlow" );
-        m_genLocs.sceneAdvance = glGetUniformLocation( p, "sceneAdvance" );
         m_genLocs.sceneTime = glGetUniformLocation( p, "sceneTime" );
         m_genLocs.sceneProgress = glGetUniformLocation( p, "sceneProgress" );
-        m_genLocs.texSpectro = glGetUniformLocation( p, "texSpectro" );
-        m_genLocs.spectroHead = glGetUniformLocation( p, "spectroHead" );
-        m_genLocs.spectroFill = glGetUniformLocation( p, "spectroFill" );
         m_genLocs.maxVertices = glGetUniformLocation( p, "maxVertices" );
         m_genLocs.frameIndex = glGetUniformLocation( p, "frameIndex" );
         m_genLocs.genPass = glGetUniformLocation( p, "genPass" );
@@ -1237,7 +1219,7 @@ void Scene3DShader::runGenerator( float time )
         for ( size_t i = 0; i < m_exprs.size(); ++i )
             m_genExprLocs[i] = glGetUniformLocation( p, m_exprs[i].name.c_str() );
 
-        m_genLocs.progId = m_genProg;
+        m_genLocs.audio.progId = m_genProg;
     }
 
     auto set_f = [&]( GLint l, float v )
@@ -1245,43 +1227,26 @@ void Scene3DShader::runGenerator( float time )
     const AudioFeatures &a = m_lastAudio; // already carries this scene's offsets
     set_f( m_genLocs.time, time );        // already the render stages' `time` (setUniforms())
     set_f( m_genLocs.sceneSeed, m_sceneSeed );
-    set_f( m_genLocs.audioAdvance, a.audioAdvance );
-    set_f( m_genLocs.audioLevel, a.overallLevel );
-    set_f( m_genLocs.audioBeat, a.beatDecay );
-    set_f( m_genLocs.audioKick, a.kickVis );
-    set_f( m_genLocs.audioSubBass, a.subBassLevel );
-    set_f( m_genLocs.audioHigh, a.highLevel );
-    set_f( m_genLocs.audioBass, a.bassLevel );
-    set_f( m_genLocs.audioMid, a.midLevel );
-    set_f( m_genLocs.audioPhase, a.audioRotPhase );
-    set_f( m_genLocs.audioSwell, a.swell );
-    set_f( m_genLocs.audioBassSlow, a.bassSlow );
-    set_f( m_genLocs.audioMidSlow, a.midSlow );
-    set_f( m_genLocs.audioHighSlow, a.highSlow );
-    set_f( m_genLocs.audioDropSlow, a.dropSlow );
+    eachNumber( a, [&]( int slot, float v )
+    { set_f( locs[slot], v ); } );
+    eachArray( a, [&]( int slot, int count, const float *v )
+    {
+        if ( locs[slot] >= 0 )
+            glUniform1fv( locs[slot], count, v );
+    } );
     // Scene clocks, same definitions as the fragment stage: advance and time
     // since this activation, and the staged progress the regie may bend.
-    set_f( m_genLocs.sceneAdvance, ( m_advanceAtReset > -1.0e8f ) ? a.audioAdvance - m_advanceAtReset : 0.f );
+    set_f( locs[AL_SCENEADVANCE], ( m_advanceAtReset > -1.0e8f ) ? a.audioAdvance - m_advanceAtReset : 0.f );
     // The value the render stages got this frame.  Until 17.10.2026 this was `time - m_activationTime` -- the RAW
     // time against an activation stamped in the VARIED time (m_timeOffset + time * m_speedFactor, see
     // setUniforms()), so the generator's sceneTime ran some hundreds of seconds below zero: GalaxyMergerNBody
     // re-seeded its 32,768 stars every frame and never drew one, and 81 other generators read the same wrong clock.
     set_f( m_genLocs.sceneTime, m_lastSceneTime );
     set_f( m_genLocs.sceneProgress, m_sceneProgress );
-    if ( m_genLocs.audioChroma >= 0 )
-        glUniform1fv( m_genLocs.audioChroma, 12, a.chromaVis ); // as the render stages get it (03.12.2026)
-    if ( m_genLocs.audioChromaSlow >= 0 )
-        glUniform1fv( m_genLocs.audioChromaSlow, 12, a.chromaSlow );
-    if ( m_genLocs.audioSpectrum >= 0 )
-        glUniform1fv( m_genLocs.audioSpectrum, AudioFeatures::SpectrumBands, a.spectrum );
-    if ( m_genLocs.audioSpectrumSlow >= 0 )
-        glUniform1fv( m_genLocs.audioSpectrumSlow, AudioFeatures::SpectrumBands, a.spectrumSlow );
     // The host binds the spectrogram to unit 28 whenever usesSpectro() says
     // somebody wants it — which, for an indirect scene, includes this program.
-    if ( m_genLocs.texSpectro >= 0 )
-        glUniform1i( m_genLocs.texSpectro, 28 );
-    set_f( m_genLocs.spectroHead, a.spectroHead );
-    set_f( m_genLocs.spectroFill, a.spectroFill );
+    if ( locs[AL_TEXSPECTRO] >= 0 )
+        glUniform1i( locs[AL_TEXSPECTRO], 28 );
     if ( m_genLocs.maxVertices >= 0 )
         glUniform1ui( m_genLocs.maxVertices, static_cast<GLuint>( m_meshCapacity ) );
     for ( size_t i = 0; i < m_uniforms.size(); ++i )
@@ -1298,8 +1263,7 @@ void Scene3DShader::runGenerator( float time )
     if ( !m_exprs.empty() )
     {
         float ev[ExprVars::V_COUNT];
-        fillExprVars( a, m_exprTime, m_exprSeeds, ev );
-        ev[ExprVars::V_PROGRESS] = m_sceneProgress;
+        audioinputs::formulaValues( a, m_exprTime, m_exprSeeds, m_sceneProgress, ev );
         for ( size_t i = 0; i < m_exprs.size(); ++i )
         {
             if ( !m_exprs[i].prog.valid() || m_genExprLocs[i] < 0 )
@@ -1596,8 +1560,7 @@ void Scene3DShader::draw()
         if ( has_rig )
         {
             float ev[ExprVars::V_COUNT];
-            fillExprVars( m_lastAudio, m_exprTime, m_exprSeeds, ev );
-            ev[ExprVars::V_PROGRESS] = m_sceneProgress;
+            audioinputs::formulaValues( m_lastAudio, m_exprTime, m_exprSeeds, m_sceneProgress, ev );
             float              absv[4] = { 0, 0, 0, 0 }; // pitch yaw roll dolly
             float              vel[4] = { 0, 0, 0, 0 };
             static const char *Abs[4] = { "rigPitch", "rigYaw", "rigRoll", "rigDolly" };

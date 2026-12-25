@@ -257,6 +257,12 @@
     <ClInclude Include="Source\AudioFeatures.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Source\AudioInputs.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\AudioInputs.def">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Source\SettingsFile.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -1434,12 +1440,6 @@
     <None Include="Scene3D\RydbergAtomQuantumSimulatorArray.vert">
       <Filter>Shaders\Scene3D</Filter>
     </None>
-    <None Include="Scene3D\SeifertSurfaceBraidKnot.frag">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\SeifertSurfaceBraidKnot.vert">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
     <None Include="Scene3D\SolarProminenceHelicalMagneticRope.frag">
       <Filter>Shaders\Scene3D</Filter>
     </None>
@@ -2070,12 +2070,6 @@
     <None Include="Scene3D\PillarHall.vert">
       <Filter>Shaders\Scene3D</Filter>
     </None>
-    <None Include="Scene3D\GlassStack.frag">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\GlassStack.vert">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
     <None Include="Scene3D\FlowRibbons.comp">
       <Filter>Shaders\Scene3D</Filter>
     </None>
@@ -2301,22 +2295,10 @@
     <None Include="Scene3D\KelpForest.vert">
       <Filter>Shaders\Scene3D</Filter>
     </None>
-    <None Include="Scene3D\LanternRise.frag">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\LanternRise.vert">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
     <None Include="Scene3D\LaserArena.frag">
       <Filter>Shaders\Scene3D</Filter>
     </None>
     <None Include="Scene3D\LaserArena.vert">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\MelodyScript.frag">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\MelodyScript.vert">
       <Filter>Shaders\Scene3D</Filter>
     </None>
     <None Include="Scene3D\MeteorStorm.frag">

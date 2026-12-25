@@ -247,6 +247,13 @@ def controls(scenes, plain, cross):
               "clean" if max(still) < min(moving) else "OVERLAP"))
 
 
+def react_ranks(struct, sync):
+    """The scenes' reaction as ranks, 0..1: the mean of the rank by structure and the rank by sync, ranked again (also
+    for Tools/remove_scenes.py, where scenes leave the table)."""
+    rank = lambda v: np.argsort(np.argsort(v)) / max(len(v) - 1, 1)
+    return rank((rank(np.array(struct)) + rank(np.array(sync))) / 2.0)
+
+
 def report():
     """Tools/scene_reactivity.tsv from every chunk measured: name, react_struct, react_sync, react (rank)."""
     rows = {}
@@ -256,10 +263,9 @@ def report():
     if not rows:
         sys.exit("nothing measured yet")
     names = sorted(rows)
-    st = np.array([rows[n]["react_struct"] for n in names])
-    sy = np.array([rows[n]["react_sync"] for n in names])
-    rank = lambda v: np.argsort(np.argsort(v)) / max(len(v) - 1, 1)
-    comb = rank((rank(st) + rank(sy)) / 2.0)
+    st = [rows[n]["react_struct"] for n in names]
+    sy = [rows[n]["react_sync"] for n in names]
+    comb = react_ranks(st, sy)
     with io.open(OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write("name\treact_struct\treact_sync\treact\n")
         for n, a, b, c in zip(names, st, sy, comb):
