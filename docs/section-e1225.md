@@ -121,3 +121,31 @@ catches it.  Six patterns of panels are drawn by the shader over the gores of on
 
 **Looked at**: the four views of each under the three skies, on the processor (Mesa), with quiet and with loud music.  Not measured: GPU
 time, continuity, the reaction to real music.
+
+## 25.12.2026 (E, third pair): an orrery as large as a hall, and the inside of a music box
+
+| scene | models | triangles | drawn | files |
+|---|---|---|---|---|
+| **BrassHeavens** | OrreryWheels, OrreryFrame | 83,578 + 35,088 | once | 9.8 + 6.9 MB |
+| **PinnedMelody** | MusicBoxBarrel, MusicBoxWorks | 25,252 + 17,500 | once | 3.5 + 5.3 MB |
+
+They are meant to replace OrreryBrass and MusicBoxCylinder; the old ones are still there.  Builders: `Tools/workshop/heavens.py`, `tune.py`.
+
+**BrassHeavens.**  Eight geared wheels, one above the other, carry eight planets round a lamp that is the sun; two hoops, the ecliptic and the
+horizon's ring stand round them, and all of it stands in a hall whose vault is painted with stars.  Every wheel lies in a storey of its own of
+the model's file, so the vertex shader knows it by its height and turns it at its own pace; the blue pinions at the wheels' rims turn with
+the ratio of the teeth, and their teeth lie between those of the wheel.
+
+* The lamp is the only strong light.  A pixel asks for every planet and every wheel whether it stands in the way (a wheel is a rim, spokes and a
+  hub, worked out as such), so the shadows of the spokes wander over the table and over the vault.
+* Music: 64 lamps on the table's rim are the spectrum, the planets glow by pitch class, on the beat a wave of light runs outwards from the sun.
+
+**PinnedMelody.**  A barrel of brass, twenty metres through, with 331 pins; a comb of 48 steel teeth, the bass on the left.  The pins are a tune
+(broken chords, a bass, a melody; `score()` in `tune.py`), and the same table stands in the shader as bits.  So a tooth is bent up by exactly the pin that
+one sees coming, slips off it, trembles and lights up in that moment.  How brightly a tooth glows is its band of the spectrum; the lamps in the
+dark behind the works, out of focus, are the pitch classes.
+
+* **Turned, not sawn.**  A ring of 17 m radius made as a plate puts a chart of 35 x 35 m on the sheet, empty in its middle: the frame had 28
+  texels a unit and used 12 % of its sheet.  The same rings as bodies of revolution: 63 texels a unit, 60 % used.
+
+**Looked at**: the four views of each, on the processor.  Not measured: GPU time, continuity, the reaction to real music.
