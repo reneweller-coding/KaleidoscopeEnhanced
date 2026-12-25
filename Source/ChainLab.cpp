@@ -125,6 +125,16 @@ bool ChainLab::alwaysWalks( const std::string &file, const std::string &passes, 
            && ChainSource::of( file, passes ).walks();
 }
 
+bool ChainLab::canStandWhole( const std::string &file, const std::string &passes, const LabKnobs &knobs )
+{
+    float              lo = 0.f, hi = 0.f;
+    const Uniform     *pieces = knobs.find( kWalkKnob[PieceStage] );
+    const ChainSource &src = ChainSource::of( file, passes );
+    // where resetWalk() lets a lab play in acts, and stepActs() lets an act end in the whole photo
+    return src.passes() && src.isFlat() && src.pieceGroups().size() == PieceGroups && pieces
+           && pieces->floatRange( lo, hi ) && hi > 0.f;
+}
+
 void ChainLab::activate()
 {
     m_walk.pending = true;
@@ -392,7 +402,7 @@ void ChainLab::resetWalk( bool headless )
     w.photoB = 0.f;
     w.whole = 0.f;
     w.restPhase = 0;
-    w.restLast = false;
+    w.restLast = w.restStays = false;
     w.sectionWorld.clear();
     // A lab whose pieces stand still (no acts): their cut comes from the rolled knobs.
     {

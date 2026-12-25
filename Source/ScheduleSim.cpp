@@ -234,9 +234,10 @@ int runScheduleSim( int argc, char **argv )
              song ? qPrintable( QFileInfo( audio ).fileName() ) : "silence", hours, fps, seed, s.sceneFadeMin(),
              s.labShare(), cues.isEmpty() ? "-" : qPrintable( QFileInfo( cues ).fileName() ) );
     for ( unsigned i = 0; i < tex.size(); ++i )
-        fprintf( out, "# entry\t%u\t%s\t%u\t%u\t%d\t%d\t%s\n", i, fileOf( tex[i]->fragmentName() ).c_str(),
+        fprintf( out, "# entry\t%u\t%s\t%u\t%u\t%d\t%d\t%s\t%s\n", i, fileOf( tex[i]->fragmentName() ).c_str(),
                  tex[i]->minTimeSolo(), tex[i]->maxTimeSolo(), s.isLab( i ) ? 1 : 0, tex[i]->interest(),
-                 tex[i]->voyage().empty() ? "-" : tex[i]->voyage().c_str() );
+                 tex[i]->voyage().empty() ? "-" : tex[i]->voyage().c_str(),
+                 s.labTrip().knows( i ) ? LabJourney::kindOf( fileOf( tex[i]->fragmentName() ) ).c_str() : "-" );
     for ( unsigned i = 0; i < tr.size(); ++i )
         fprintf( out, "# transition\t%u\t%s\t%g\n", i, fileOf( tr[i]->fragmentName() ).c_str(), tr[i]->minFade() );
     fputs( "kind\tstart\tscene\tnext\twhy\tphrase\thow\tsolo_planned\tsolo\ttiming\twalk\tfade_planned\tfade\t"
@@ -253,7 +254,7 @@ int runScheduleSim( int argc, char **argv )
     float                      hit_prev = 0.f, tex_age = 0.f;
     bool                       fx_on = false;
     long long                  scenes = 0, combines = 0, scenes_on = 0, combines_on = 0;
-    int                        voyages = 0;
+    int                        voyages = 0, lab_trips = 0;
     std::map<std::string, int> whys;
     for ( long long k = 1; k <= frames; ++k )
     {
@@ -362,6 +363,16 @@ int runScheduleSim( int argc, char **argv )
             fprintf( out, "voyage\t%.3f\t%s", t, s.voyage().text().c_str() );
             if ( !chapter.empty() )
                 fprintf( out, "\t%s\t%s", chapter.c_str(), met.empty() ? "-" : met.c_str() );
+            fputc( '\n', out );
+        }
+        // One photo through several labs: the first of them is on screen (SceneScheduler::labTrip()); the labs, and how
+        // long each is to stay.
+        if ( s.labTrip().count() != lab_trips )
+        {
+            lab_trips = s.labTrip().count();
+            fprintf( out, "labtrip\t%.3f\t%s\t", t, s.labTrip().text().c_str() );
+            for ( const LabJourney::Stop &stop : s.labTrip().route() )
+                fprintf( out, "%.1f|", stop.stay );
             fputc( '\n', out );
         }
         tex_age = s.actElapsedSec();

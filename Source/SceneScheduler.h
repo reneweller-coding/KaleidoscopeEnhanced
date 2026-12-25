@@ -49,6 +49,7 @@
 #include <vector>
 
 #include "LongRunVariety.h"
+#include "LabJourney.h"
 #include "VoyagePlanner.h"
 #include "coreclock.h"
 
@@ -265,6 +266,19 @@ public:
      * @param f  Receives VoyagePlanner::stories(); persistence is the caller's job.  Not called in review mode. (in)
      **/
     void setStoryCallback( std::function<void( const std::vector<std::string> & )> f ) { m_onStories = std::move( f ); }
+
+    /**  How often a visit to a laboratory becomes a journey of one photo through several (the preset's attribute
+     * labJourneys; LabJourney).
+     *
+     * @param share  The share of the visits, 0..1; 0: none.  Set it before reset(). (in)
+     **/
+    void setLabJourneys( float share ) { m_labTrip.setRate( share ); }
+    /**  Install the callback that says whether a lab shows its photo whole (EffectShader::standsWhole()).
+     *
+     * @param f  Receives a texture index.  Without it a lab is taken to need #WholeAfter seconds (the scene plan run).
+     *           (in)
+     **/
+    void setWholeCallback( std::function<bool( unsigned int )> f ) { m_wholeIn = std::move( f ); }
 
     // ---- VJ / Remote ----
     /**  Request an early cut on the next tick (manual 'n' or remote request).
@@ -554,7 +568,8 @@ public:
      * @return
      *   "roll" (pickScene()), "spectacle" (a scene of high interest held for a predicted drop), "section" (the scene
      *   of a recurring section), "forced" (forceScene()), "review" (the Test* walk), "voyage" (the next scene of a
-     *   space journey), "step" (the roll fell on the scene on screen, so the next index) or "start" (reset()).
+     *   space journey), "labs" (the next lab of a photo's journey), "step" (the roll fell on the scene on screen, so
+     * the next index) or "start" (reset()).
      **/
     const char *nextHow() const { return m_nextHow; }
     /**  The space journeys: which one is under way, and its route.
@@ -568,6 +583,41 @@ public:
      * @param percent  Percent of the scene rolls, see VoyagePlanner::setRate(); 0: none. (in)
      **/
     void setVoyageRate( float percent ) { m_voyage.setRate( percent ); }
+    /**  The journeys of one photo through several laboratories: which one is under way, and its labs.
+     *
+     * @return
+     *   The planner, for the log and the scene plan run.
+     **/
+    const LabJourney &labTrip() const { return m_labTrip; }
+    /**  Whether a scene takes part in the photo's journey now: it is the lab on screen, or it is the next one.
+     *
+     * @param idx  Texture index. (in)
+     *
+     * @return
+     *   True if so (LabStand::together).
+     **/
+    bool onLabTrip( unsigned int idx ) const;
+    /**  Whether a lab is to show the photo whole now: the one on screen once its time is up and until the next one has
+     * taken over, the next one from its first frame until shortly after.
+     *
+     * @param idx  Texture index. (in)
+     *
+     * @return
+     *   True if so (LabStand::home).
+     **/
+    bool wantsWhole( unsigned int idx ) const;
+    /**  How long a lab takes to the whole photo and out of it.
+     *
+     * @return
+     *   Seconds: four, in a calm preset six (LabStand::way).
+     **/
+    float wholeWay() const { return m_sceneFadeMin > 0.f ? 6.f : 4.f; }
+    /**  Whether the photo must stay the one it is: a journey is showing it (the photo's own solo time waits).
+     *
+     * @return
+     *   True from the fade into the first lab until the last one leaves.
+     **/
+    bool holdsPhoto() const;
     /**  The preset-wide floor on natural scene fades (setSceneFadeMin()).
      *
      * @return
@@ -831,6 +881,27 @@ private:
      * the fade it did not need (tickFx()).
      **/
     void beginFxSolo( const Tick &t );
+    /**  Whether the lab on screen hands its photo on now (tick(), while a journey's lab stands alone on screen).
+     *
+     * @param t      Frame inputs. (in)
+     * @param ts     Seconds the lab has been on. (in)
+     * @param turns  The music turns in this frame: a section, a drop, an abrupt new harmony. (in)
+     *
+     * @return
+     *   True once the photo has stood whole for a moment after the lab was asked for it.  It is asked when the music
+     *   turns -- a section, a drop, the last seconds before a phrase begins -- after the first 60 percent of the visit,
+     *   or else when the visit is over.
+     **/
+    bool handsOver( const Tick &t, float ts, bool turns );
+    /** Without a word from the lab (the scene plan run): how long it takes to show its photo whole, seconds. */
+    static constexpr float WholeAfter = 4.f;
+    /** How long the photo stands whole before the hand-over begins, and in the next lab after it is over, seconds. */
+    static constexpr float WholeFor = 0.8f;
+    /** A lab that does not get to the whole photo in this time (seconds) hands over as it is. */
+    static constexpr float WholeWait = 22.f;
+    /** A photo's journey may bring back a lab shown more than this many scenes ago: a preset has fifteen of them at
+     * most, and none looks the same with another photo. */
+    static const int LabRepeatSpan = 16;
     /** The show value a scene needs to be a drop's target (pickSpectacle()). */
     static const int SpectacleInterest = 8;
     /** A drop's own pick (built scenes only) may bring back a spectacle shown more than this many scenes ago: a built
@@ -848,10 +919,15 @@ private:
     bool              m_labsScheduled = false; ///< A share was asked for and the preset has labs: the clock decides.
     size_t            m_labFiles = 0;          ///< Distinct lab files among the labs (the next lab is another one).
     VoyagePlanner     m_voyage;                ///< The space journeys: three to five scenes of one ship in a row.
-    std::string       m_lastLab;               ///< File name of the lab shown last.
-    float             m_shownSecs = 0.f;       ///< Screen time of the scene on screen so far (its solo and its fade).
-    static const int  SectionMemorySpan = 24;  ///< Max sectionCount distance for a replay (sections are >= ~12 s apart,
-                                               ///< so ~5+ min -- within one song, not across the set).
+    std::string                         m_lastLab;               ///< File name of the lab shown last.
+    LabJourney                          m_labTrip; ///< The journeys of one photo through several laboratories.
+    std::function<bool( unsigned int )> m_wholeIn;               ///< setWholeCallback()
+    float m_wholeAsked = -1.f; ///< Seconds since the lab on screen was asked for the whole photo; below 0: it was not.
+    float                               m_wholeStood = 0.f;      ///< Seconds it has stood whole since.
+    float m_aloneFor = 0.f;  ///< Seconds the scene on screen has been alone there (a held look's clocks stand).
+    float m_shownSecs = 0.f; ///< Screen time of the scene on screen so far (its solo and its fade).
+    static const int SectionMemorySpan = 24; ///< Max sectionCount distance for a replay (sections are >= ~12 s apart,
+                                             ///< so ~5+ min -- within one song, not across the set).
     int m_pendingSectionStore = -1;   ///< Section id whose final look should be stored at the next fade-end (-1 = none
                                       ///< pending).
     int m_pendingSectionRestore = -1; ///< Section id whose stored look should be restored at the next fade-start (-1 =

@@ -18,6 +18,7 @@
 #pragma once
 
 #include <algorithm>
+#include <cmath>
 #include <string>
 #include <vector>
 
@@ -87,6 +88,40 @@ private:
     const std::vector<Uniform *> *m_uniforms = nullptr; ///< all(); null: none.
 };
 
+/** What a journey of one photo through several labs (LabJourney.h) asks of a lab in this frame.
+ *
+ * Going to the whole photo and back is the lab's own business, in its own way; what it must keep to is where the whole
+ * photo lies on the screen -- 0.9 of it, turned by turn(), moved by shiftX() and shiftY() (the chain labs' Rest.frag
+ * draws it so) -- because two labs that both show it whole are cross-faded there.
+ **/
+struct LabStand
+{
+    bool together = false; ///< The lab is a stop of a journey: its whole photo is the first one, no other.
+    bool home = false;     ///< It is to show that photo whole: it goes there and stays.  A lab that comes on with this
+                           ///< begins so.
+    float way = 4.f;       ///< Seconds from its looks to the whole photo, and back.
+    float clock = 0.f;     ///< Seconds since the journey began: the whole photo's slow drift runs on it.
+
+    /**  The whole photo's turn.
+     *
+     * @return
+     *   Radians.
+     **/
+    float turn() const { return 0.02f * std::sin( 0.05f * clock ); }
+    /**  Its way to the side.
+     *
+     * @return
+     *   In widths of the photo.
+     **/
+    float shiftX() const { return 0.02f * std::sin( 0.041f * clock ); }
+    /**  Its way up.
+     *
+     * @return
+     *   In heights of the photo.
+     **/
+    float shiftY() const { return 0.02f * std::cos( 0.053f * clock ); }
+};
+
 /** A scene in one frame, as its lab sees it. */
 struct LabScene
 {
@@ -105,6 +140,7 @@ struct LabScene
     bool                 frozen = false;     ///< The picture stands (VJ freeze, a comparison run).
     float                freezeTime = -1.f;  ///< The scene time a comparison run stands at; below 0: none.
     LabKnobs             knobs;              ///< The rolled knobs.
+    LabStand             stand;              ///< What a journey through several labs asks of this one.
 };
 
 /** @class LabPace

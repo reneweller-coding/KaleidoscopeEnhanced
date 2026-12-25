@@ -128,6 +128,7 @@ bool  RenderPipeline::M_ContinuityWatch = true;
 float RenderPipeline::M_DrumLight = 1.f;
 float RenderPipeline::M_MusicLight = 1.f;
 bool  RenderPipeline::M_ShipStories = true;
+bool  RenderPipeline::M_LabJourneys = true;
 
 bool RenderPipeline::hdrBuffers()
 {
@@ -328,6 +329,25 @@ bool RenderPipeline::shipStories()
     return M_ShipStories;
 }
 
+float RenderPipeline::labJourneys() const
+{
+    return M_LabJourneys || qEnvironmentVariableIsSet( "KALEIDO_LAB_JOURNEYS" ) ? m_labJourneys : 0.f;
+}
+
+void RenderPipeline::tellLabs( float dt )
+{
+    m_labTripSecs = m_scheduler.labTrip().underWay() ? m_labTripSecs + dt : 0.f;
+    for ( const unsigned int i : { m_scheduler.actTexture(), m_scheduler.nextTexture() } )
+    {
+        LabStand s;
+        s.together = m_scheduler.onLabTrip( i );
+        s.home = m_scheduler.wantsWhole( i );
+        s.way = m_scheduler.wholeWay();
+        s.clock = m_labTripSecs;
+        m_effectTextures[i]->setStand( s );
+    }
+}
+
 void RenderPipeline::loadSettings()
 {
     QSettings s( SettingsFile::path(), QSettings::IniFormat );
@@ -367,6 +387,8 @@ void RenderPipeline::loadSettings()
         M_MusicLight = clampParam( qEnvironmentVariable( "KALEIDO_MUSIC_LIGHT" ).toFloat(), 0.f, 2.f );
     // The ships' stories (VoyagePlanner.h): on unless the ini or KALEIDO_SHIP_STORIES=0 says off (shipStories()).
     M_ShipStories = s.value( "shipStories", M_ShipStories ).toBool();
+    // One photo through several labs (LabJourney.h): on unless the ini says off (labJourneys()).
+    M_LabJourneys = s.value( "labJourneys", M_LabJourneys ).toBool();
     // The modulation (Modulation.h, docs/engine-internals.md (74)): on unless the ini or KALEIDO_MOD=0 says off;
     // KALEIDO_MOD=<amount> scales it for a test run.  Never in a frozen comparison run (a picture against a picture).
     EffectShader::M_ModOn = s.value( "modulation", true ).toBool();
@@ -563,6 +585,7 @@ QList<QPair<QString, QVariant>> RenderPipeline::lookSettings()
         { "drumLight", M_DrumLight },
         { "musicLight", M_MusicLight },
         { "shipStories", M_ShipStories },
+        { "labJourneys", M_LabJourneys },
         { "hdrBuffers", M_HdrBuffers },
         { "modulation", EffectShader::M_ModOn },
         { "musicPlay", EffectShader::M_MusicPlay },
@@ -824,6 +847,9 @@ void RenderPipeline::start( int width, int height )
                          && shaderPrebuildReady( m_effectTextures[i]->fragmentFile() ) ) );
     } );
     m_scheduler.setStories( shipStories() );
+    m_scheduler.setLabJourneys( labJourneys() );
+    m_scheduler.setWholeCallback( [this]( unsigned int i )
+    { return i < m_effectTextures.size() && m_effectTextures[i]->standsWhole(); } );
     if ( !scriptedRun() )
     {
         m_scheduler.setHistory( loadMemory( historyKey( m_presetName ) ) );
@@ -899,6 +925,7 @@ void RenderPipeline::simulateBegin()
     m_scheduler.setReadyCallback( [this]( unsigned int i )
     { return i < m_simSeen.size() && m_simSeen[i] != 0; } );
     m_scheduler.setStories( shipStories() );
+    m_scheduler.setLabJourneys( labJourneys() );
     m_scheduler.reset();
 }
 
@@ -3030,7 +3057,8 @@ void RenderPipeline::updateImageState( float timeSinceLastFrameSec )
         // IMAGE cross-fade start is quantised onto the next downbeat (with the
         // same timeout / no-music escape), so picture changes land on the "1".
         float ts = static_cast<float>( m_timeTexture.elapsed() ) * 0.001;
-        if ( ts > m_timeTextureSolo )
+        // (a photo on its way through several labs stays until the last one leaves, LabJourney.h)
+        if ( ts > m_timeTextureSolo && !m_scheduler.holdsPhoto() )
             m_pendingImgChange = true;
         if ( m_pendingImgChange )
         {
@@ -3535,6 +3563,7 @@ SceneScheduler::Tick RenderPipeline::buildSchedulerTick( const AudioFeatures &au
     ChainLab::M_CueSections = sched_tick.sectionCount;
     ChainLab::M_CueDrops = sched_tick.dropCount;
     m_scheduler.tick( sched_tick );
+    tellLabs( timeSinceLastFrameSec );
     trackRating();
 
     return sched_tick;

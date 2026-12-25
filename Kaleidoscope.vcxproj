@@ -348,6 +348,7 @@ if errorlevel 1 exit /b 1
     <ClInclude Include="Source\PresentPass.h" />
     <ClInclude Include="Source\SceneScheduler.h" />
     <ClInclude Include="Source\LongRunVariety.h" />
+    <ClInclude Include="Source\LabJourney.h" />
     <ClInclude Include="Source\VoyagePlanner.h" />
     <ClInclude Include="Source\TempoTracker.h" />
     <ClInclude Include="Source\DrumSeparator.h" />

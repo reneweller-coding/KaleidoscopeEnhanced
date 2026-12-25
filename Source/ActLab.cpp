@@ -45,6 +45,7 @@ void ActLab::findUniforms()
     m_loc.clock = loc( "labClock" );
     m_loc.section = loc( "labSection" );
     m_loc.rolls = loc( "labRolls" );
+    m_loc.rest = loc( "labRest" );
     m_loc.resolution = loc( "resolution" );
     m_loc.time = loc( "time" );
     m_loc.sceneTime = loc( "sceneTime" );
@@ -64,6 +65,8 @@ void ActLab::step( const LabScene &scene )
     {
         glUniform4f( m_loc.clock, 0.f, 0.f, 0.f, 0.f );
         glUniform4f( m_loc.rolls, 0.f, 0.f, 0.f, 0.f );
+        if ( m_loc.rest >= 0 )
+            glUniform4f( m_loc.rest, 0.f, 0.f, 0.f, 0.f );
         return;
     }
     const AudioFeatures &f = *m_scene.audio;
@@ -79,6 +82,7 @@ void ActLab::step( const LabScene &scene )
     if ( dt > 0.f )
         m_mixRate += ( ( m_scene.mix - m_mix ) / dt - m_mixRate ) * std::min( dt / 1.f, 1.f );
     m_mix = m_scene.mix;
+    stepRest( dt );
     // The clock labActs() has always had: about 26 seconds an act with music, 48 in silence.
     m_acts.step( dt, 0.45 * ( f.audioAdvance - m_scene.startAdvance ) + m_scene.sceneTime / 48.0 + m_start,
                  m_scene.section );
@@ -100,6 +104,12 @@ void ActLab::begin()
     m_clocks.start( *m_scene.audio );
     m_mix = m_scene.mix;
     m_mixRate = 0.f;
+    m_rest = m_scene.stand.home ? 1.f : 0.f; // on a journey the lab begins with the photo whole
+}
+
+void ActLab::stepRest( float dt )
+{
+    m_rest = std::clamp( m_rest + ( m_scene.stand.home ? dt : -dt ) / std::max( m_scene.stand.way, 0.5f ), 0.f, 1.f );
 }
 
 void ActLab::settleFirst()
@@ -164,6 +174,8 @@ void ActLab::drawLook( int i )
     glUniform4f( m_loc.clock, static_cast<float>( m_job.look.act ), when, 1.f, 1.f );
     glUniform3f( m_loc.section, m_job.look.section, m_job.look.section, 1.f );
     glUniform4f( m_loc.rolls, static_cast<float>( m_job.look.roll ), 0.f, 0.f, 0.f );
+    if ( m_loc.rest >= 0 )
+        glUniform4f( m_loc.rest, 0.f, 0.f, 0.f, 0.f ); // the look itself, also while the whole photo stands
     m_tiny.shoot( i );
     glUniform2f( m_loc.resolution, static_cast<float>( m_scene.width ), static_cast<float>( m_scene.height ) );
     put( m_loc.time, m_scene.time );
@@ -206,4 +218,7 @@ void ActLab::show() const
     glUniform4f( m_loc.rolls, static_cast<float>( m_acts.roll( before, act ) ),
                  static_cast<float>( m_acts.roll( before, act + 1 ) ), static_cast<float>( m_acts.roll( here, act ) ),
                  static_cast<float>( m_acts.roll( here, act + 1 ) ) );
+    const LabStand &s = m_scene.stand;
+    if ( m_loc.rest >= 0 )
+        glUniform4f( m_loc.rest, m_rest * m_rest * ( 3.f - 2.f * m_rest ), s.turn(), s.shiftX(), s.shiftY() );
 }

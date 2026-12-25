@@ -1229,6 +1229,111 @@ void voyageChecks()
            "a jump by hand to another scene ends the journey" );
 }
 
+/** Self test of the journeys of one photo through several laboratories (LabJourney.h): 20000 scene changes with fifteen
+ * labs among fifty scenes, a jump by hand now and then.
+ *
+ * What must hold for every route: three to five labs, none twice, never two of a kind in a row, visits within their
+ * limits; five other scenes between two journeys; a jump ends the journey; the rate is the one set.
+ **/
+void labJourneyChecks()
+{
+    printf( "\none photo through several labs (LabJourney.h)\n" );
+    static const char *Labs[] = { "ChainLab2D", "ExposureLab", "FoldLab", "GlassLab", "PartitionLab",
+                                  "SelfMapLab", "EngravingLab", "TwinPhotoLab", "DefectLab", "StripLab",
+                                  "TwistLab", "PhaseLab", "MeterLab", "AtlasLab", "BandLab" };
+    unsigned int       lcg = 815u;
+    auto               uni = [&lcg]()
+    {
+        lcg = lcg * 1664525u + 1013904223u;
+        return static_cast<float>( lcg >> 8 ) / 16777216.f;
+    };
+    LabJourney j;
+    j.setRate( 1.f );
+    auto fits = []( unsigned )
+    { return 1; };
+    j.add( 0, "ExposureLab.frag" );
+    j.add( 1, "StripLab.frag" );
+    j.add( 2, "FlowPaintLab.frag" );
+    check( j.begin( 0, true, fits, uni ) < 0 && !j.underWay(), "three labs of one kind make no journey" );
+
+    j.clear();
+    const unsigned Count = sizeof( Labs ) / sizeof( Labs[0] );
+    for ( unsigned i = 0; i < Count; ++i )
+        j.add( i, std::string( Labs[i] ) + ".frag" );
+    j.setStay( 150.f );
+    j.setRate( 0.f );
+    check( j.begin( 0, true, fits, uni ) < 0, "a preset may do without them" );
+    j.setRate( 0.25f );
+    check( j.begin( 40, false, fits, []()
+    { return 0.f; } )
+               < 0,
+           "none begins with a scene that is no lab" );
+
+    bool     length = true, once = true, kinds = true, stays = true, gap = true, follows = true, jumps = true;
+    int      since = 1000, asked = 0, begun = 0;
+    unsigned act = 40;
+    for ( int i = 0; i < 20000; ++i )
+    {
+        j.noteShown();
+        const bool was = j.begun();
+        int        next = j.follow( act );
+        if ( j.at( act ) )
+        {
+            if ( !was )
+                gap = gap && since >= LabJourney::Gap;
+            since = 0;
+            follows = follows && j.stay() > 0.f;
+        }
+        else
+            ++since;
+        if ( !j.underWay() )
+        {
+            const unsigned rolled = static_cast<unsigned>( uni() * 50.f );
+            next = static_cast<int>( rolled );
+            if ( rolled < Count && since >= LabJourney::Gap )
+            {
+                ++asked;
+                const int first = j.begin( rolled, true, fits, uni );
+                if ( first >= 0 )
+                {
+                    ++begun;
+                    next = first;
+                    const std::vector<LabJourney::Stop> &r = j.route();
+                    length = length && r.size() >= 3 && r.size() <= 5 && r[0].entry == rolled;
+                    for ( size_t a = 0; a < r.size(); ++a )
+                    {
+                        stays = stays && r[a].stay >= LabJourney::ShortStay && r[a].stay <= LabJourney::LongStay;
+                        kinds = kinds
+                                && ( a == 0 || LabJourney::kindOf( r[a].file ) != LabJourney::kindOf( r[a - 1].file ) );
+                        for ( size_t b = 0; b < a; ++b )
+                            once = once && r[a].file != r[b].file;
+                    }
+                }
+            }
+        }
+        else if ( next < 0 ) // the last lab is on: an ordinary scene follows
+            next = 20 + static_cast<int>( uni() * 30.f );
+        else if ( uni() < 0.03f ) // a jump by hand
+        {
+            j.follow( 49 );
+            jumps = jumps && !j.underWay();
+            next = 49;
+        }
+        act = static_cast<unsigned>( next );
+    }
+    const float rate = static_cast<float>( begun ) / static_cast<float>( std::max( asked, 1 ) );
+    check( length, "three to five labs, the first of them the one that was rolled",
+           std::to_string( j.count() ) + " journeys" );
+    check( once, "no lab twice on a journey" );
+    check( kinds, "never two of a kind in a row" );
+    check( stays, "a visit is as long as it should be" );
+    check( gap, "five other scenes between two journeys" );
+    check( follows, "the journey follows the labs on screen" );
+    check( jumps, "a jump ends it" );
+    check( std::fabs( rate - 0.25f ) < 0.03f, "as many of the lab visits as the preset asks for",
+           std::to_string( rate ) );
+}
+
 /** A fleet for the stories' self test (storyChecks()): twelve ships with the scenes of every chapter, scenes that show
  * no ship, scenes that show two, a crowd of ordinary scenes -- and a show that runs over it as SceneScheduler does. */
 struct StoryBench
@@ -5665,6 +5770,7 @@ int runCueSelfTest()
     longRunChecks();
     voyageChecks();
     storyChecks();
+    labJourneyChecks();
     harmonyChecks();
     inputChecks();
     drumChecks();

@@ -404,6 +404,11 @@ void Configuration::readConfiguration( const QString &filenameIn )
     m_renderPipeline->setVoyageRate( qEnvironmentVariableIsSet( "KALEIDO_VOYAGES" )
                                          ? qEnvironmentVariable( "KALEIDO_VOYAGES" ).toFloat()
                                          : doc_elem.attribute( "voyages", "5" ).toFloat() );
+    // Optional: how many of the visits to a laboratory become a journey of one photo through three to five of them,
+    // 0..1 (LabJourney.h; absent: about one in five).  KALEIDO_LAB_JOURNEYS overrides it.
+    m_renderPipeline->setLabJourneys( qEnvironmentVariableIsSet( "KALEIDO_LAB_JOURNEYS" )
+                                          ? qEnvironmentVariable( "KALEIDO_LAB_JOURNEYS" ).toFloat()
+                                          : doc_elem.attribute( "labJourneys", "0.2" ).toFloat() );
 
     // Image-cycling times: optional (music steering paces the show anyway);
     // absent/0 falls back to the long-standing baseline.

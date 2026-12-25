@@ -129,6 +129,22 @@ public:
     bool leave( const LabScene &scene, bool soon );
     /** A new song: the looks and tilts of the last one's sections are forgotten. */
     void forgetSections();
+    /**  Whether a lab can show its photo whole and hand it on (LabStand): the flat labs that play in acts.  GL-free.
+     *
+     * @param file    The scene's fragment file. (in)
+     * @param passes  The file of its last pass when the chain runs as passes, else empty. (in)
+     * @param knobs   The scene's knobs. (in)
+     *
+     * @return
+     *   True if so.
+     **/
+    static bool canStandWhole( const std::string &file, const std::string &passes, const LabKnobs &knobs );
+    /**  Whether the photo stands whole, as a journey through several labs has asked (LabStand::home).
+     *
+     * @return
+     *   True if so.
+     **/
+    bool whole() const { return m_walk.acts && m_walk.restStays && m_walk.restPhase == 2; }
     /**  The current chain in words, one line per stage, for the shader-info overlay (key v).
      *
      * @param knobs  The scene's knobs. (in)
@@ -458,6 +474,8 @@ private:
      * @param now      The wall clock, seconds since the epoch. (in)
      **/
     void stepRest( float step, float Eb, bool section, bool drop, bool phrase, double now );
+    /** On a journey through several labs: the world begins to join into the whole photo as soon as it can. */
+    void goHome();
     /**  A new surface for the bodies of a 3D lab: one of the kinds of world of the flat labs (one map, a flow, a mirror
      * chain, the photo cut into pieces ...), with only the stages that kind is made of.  The walk gets there stage by
      * stage (stepSkin()).
