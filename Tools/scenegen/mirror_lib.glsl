@@ -480,6 +480,54 @@ float mirrorPiece(float s, float k)
     return clamp(s * max(mix(0.62, 1.20, k) * mirrorGrain(), mix(0.55, 0.80, k)), 0.09, 0.485);
 }
 
+/**  One mip level of the photo's light as a smooth hill country: a cubic B-spline through the texels, so that a line drawn along a height runs
+ * round and not from texel to texel.  Twelve bilinear reads give the height and its slope.
+ *
+ * @param p  The place on the photo. (in)
+ * @param l  The mip level, a whole number. (in)
+ *
+ * @return
+ *   x the height, yz its slope per unit of the photo.
+ **/
+vec3 mirrorSpline(vec2 p, float l)
+{
+    float n = exp2(10.0 - l);                                   // the texels along a side: every photo is 1024 wide and high
+    vec2 x = p * n - 0.5, i = floor(x), f = x - i, e = 1.0 - f;
+    vec2 g0 = (e * e * e + 4.0 - 6.0 * f * f + 3.0 * f * f * f) / 6.0, g1 = 1.0 - g0;                    // two texels in one read
+    vec2 a0 = (i - 0.5 + (4.0 - 6.0 * f * f + 3.0 * f * f * f) / (6.0 * g0)) / n, a1 = (i + 1.5 + f * f * f / (6.0 * g1)) / n;
+    vec2 s1 = 0.5 + f - f * f;                                  // the slope's weights: -s1 before the place, s1 behind it
+    vec2 b0 = (i - 0.5 + (4.0 * f - 3.0 * f * f) / (2.0 * s1)) / n, b1 = (i + 1.5 + f * f / (2.0 * s1)) / n;
+    float h = g0.y * (g0.x * mirrorLight(vec2(a0.x, a0.y), l) + g1.x * mirrorLight(vec2(a1.x, a0.y), l))
+            + g1.y * (g0.x * mirrorLight(vec2(a0.x, a1.y), l) + g1.x * mirrorLight(vec2(a1.x, a1.y), l));
+    float hx = g0.y * (mirrorLight(vec2(b1.x, a0.y), l) - mirrorLight(vec2(b0.x, a0.y), l))
+             + g1.y * (mirrorLight(vec2(b1.x, a1.y), l) - mirrorLight(vec2(b0.x, a1.y), l));
+    float hy = g0.x * (mirrorLight(vec2(a0.x, b1.y), l) - mirrorLight(vec2(a0.x, b0.y), l))
+             + g1.x * (mirrorLight(vec2(a1.x, b1.y), l) - mirrorLight(vec2(a1.x, b0.y), l));
+    return vec3(h, n * s1 * vec2(hx, hy));
+}
+
+/**  The photo's light as a smooth hill country at any level between two mip levels, set to the photo's own contrast: 0 at its mean light, +-1
+ * about as far from it as the photo usually goes.
+ *
+ * @param p  The place on the photo. (in)
+ * @param l  The level: how broad the hills are; below 0 counts as 0. (in)
+ *
+ * @return
+ *   x the height, yz its slope per unit of the photo.
+ **/
+vec3 mirrorHill(vec2 p, float l)
+{
+    float i = floor(max(l, 0.0)), f = max(l, 0.0) - i, m = 0.0, d = 0.0, g[9];
+    vec3 h = mirrorSpline(p, i);
+    if (f > 0.0) h = mix(h, mirrorSpline(p, i + 1.0), f);
+    for (int k = 0; k < 9; ++k) {                               // the photo's mean light and how far it goes from it, at nine places
+        g[k] = mirrorLight(fract(0.5 + float(k) * vec2(0.7548777, 0.5698403)), 5.0);
+        m += g[k] / 9.0;
+    }
+    for (int k = 0; k < 9; ++k) d += abs(g[k] - m) / 9.0;
+    return vec3(h.x - m, h.yz) / (2.2 * d + 0.035);
+}
+
 /**  A larger piece where the photo is plain or dark: a chamber in an even sky, in the white of a watercolour or in its night
  * shows no pattern, so it takes in more until something lies in it.
  *
