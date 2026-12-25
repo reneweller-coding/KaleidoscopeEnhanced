@@ -152,16 +152,20 @@ void main()
         tot_dist += max( 0.02, d * 0.7 );
     }
 
-    // Kinetic polygon grid lines on toroid wall. Brightness scales only the
-    // wall-space term -- the t*3.0 scroll offset stays outside the factor so a
-    // changing tessellation frequency cannot remap the accumulated scroll phase.
-    float tess = 1.0 + 0.4 * audioCentroid;
-    vec2  grid_p_uv = hit_uv * vec2( 16.0 * g_freq * tess, 12.0 * g_freq * tess ) + vec2( t * 3.0, 0.0 );
+    // Grid lines on the toroid's wall, whole numbers of them round either way: a broken one left a torn row where the
+    // round closes.  A bright sound does not stretch the grid (that swept the lines far from the angle's zero over
+    // many cells) but lights the lines halfway between.
+    vec2  round_n = floor( vec2( 16.0, 12.0 ) * g_freq * 6.2831853 + 0.5 );
+    vec2  grid_p_uv = hit_uv / 6.2831853 * round_n + vec2( t * 3.0, 0.0 );
     vec2  grid_fract = abs( fract( grid_p_uv - 0.5 ) - 0.5 );
+    vec2  half_fract = abs( fract( grid_p_uv ) - 0.5 );
     float grid_line = smoothstep( 0.08, 0.0, min( grid_fract.x, grid_fract.y ) );
+    grid_line = max( grid_line, 0.6 * smoothstep( 0.25, 0.75, audioCentroid )
+                                    * smoothstep( 0.05, 0.0, min( half_fract.x, half_fract.y ) ) );
 
     // Sample slideshow texture on toroid coordinates
-    vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( hit_uv / 6.2831853 + 0.5 ) ) * 2.0 - 1.0 );
+    // (there and back round either way: neither the photo's edges nor the angles' jumps show)
+    vec2 sample_uv = abs( fract( hit_uv / 6.2831853 ) * 2.0 - 1.0 );
     vec3 tex_col = img( sample_uv );
     vec3 pal_col = imgPalette( hit_uv.x / 6.2831853 + t * 0.05 );
 

@@ -89,7 +89,7 @@ void main()
     float glow = exp( -r2 * 2.0 );
 
     // Photo texture mapping from world coords
-    vec2 photo_uv = fract( vWorldPos.xy * 0.25 + 0.5 );
+    vec2 photo_uv = vWorldPos.xy * 0.25 + 0.5;
     vec3 photo = img( photo_uv );
 
     // Molten iron dynamo gold & electric magnetic cyan palette

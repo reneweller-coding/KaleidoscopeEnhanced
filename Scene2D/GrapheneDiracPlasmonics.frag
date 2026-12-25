@@ -143,9 +143,10 @@ void main()
     // the plasmons visibly travel and collide instead of one static stripe.
     float w1 = pow( 0.5 + 0.5 * sin( dot( p, normalize( vec2( 1.0, 0.5 ) ) ) - time * 6.0 ), 8.0 );
     float w2 = pow( 0.5 + 0.5 * sin( dot( p, normalize( vec2( -0.6, 1.0 ) ) ) - time * 4.6 - audioPhase ), 8.0 );
-    float ring_r = fract( time * 0.45 + audioAdvance * 0.2 ) * 1.5;
+    float ring_age = fract( time * 0.45 + audioAdvance * 0.2 );
+    float ring_r = ring_age * 1.5;
     float ring = pow( max( 0.0, 1.0 - abs( length( uv ) - ring_r ) * 6.0 ), 2.0 )
-                 * ( 0.4 + 1.6 * audioKick );
+                 * ( 0.4 + 1.6 * audioKick ) * smoothstep( 0.0, 0.1, ring_age ); // it wells up, not at one stroke
     float plasmon_wave = ( w1 + w2 * 0.8 ) * ( 1.0 + 1.2 * audioKick );
 
     // Photo projection on electronic density of states

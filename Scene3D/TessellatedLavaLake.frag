@@ -225,7 +225,7 @@ void main()
     float bass_s = clamp( audioBassSlow, 0.0, 1.0 );
 
     // Crust: dark basalt with the photo scorched into it, per plate offset.
-    vec2 cuv = fract( vWorld.xz * 0.02 + vPlate * 0.37 );
+    vec2 cuv = vWorld.xz * 0.02 + vPlate * 0.37;
     vec3 photo = img( cuv );
     if ( reliefP > 0.0 ) // the photo's relief in the crust (patch_relief3d.py)
         n = reliefNormal( n, reliefFrame( vWorld, vWorld.xz * 0.02 + vPlate * 0.37 ), cuv, reliefP );

@@ -138,8 +138,8 @@ float ringGlow( float r, float ri, float wBase, float energy )
  **/
 vec4 ringTex( float angle, float r, float ringIdx )
 {
-    float u = angle / ( 2.0 * Pi ) + ringIdx * 0.137;
-    float v = fract( r * 0.45 + ringIdx * 0.073 );
+    float u = abs( fract( angle / ( 2.0 * Pi ) + ringIdx * 0.137 ) * 2.0 - 1.0 ); // there and back round the ring
+    float v = r * 0.45 + ringIdx * 0.073; // beyond the photo the texture runs back: no edge
     return interpolation * texture( tex0, vec2( u, v ) )
            + ( 1.0 - interpolation ) * texture( tex1, vec2( u, v ) );
 }

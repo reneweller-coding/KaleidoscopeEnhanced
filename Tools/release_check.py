@@ -8,7 +8,8 @@ Steps (each with its own threshold; --skip leaves steps out):
   rules      Tools/temporal_budget.py, check_uniform_types.py, audio_inputs.py --check (program, handbook and shaders
              against the one table of inputs, Source/AudioInputs.def), check_strings.py, check_mood_tags.py,
              shake_scan.py against Tools/shake_baseline.tsv (red only for NEW SHAKE/FRAME/STEP hits),
-             check_next_step.py, check_pass_uniforms.py, check_photo_fade.py, check_phase_bumps.py,
+             check_next_step.py, check_pass_uniforms.py, check_photo_fade.py, check_photo_edges.py (no photo is cut at
+             its edge by a fract() or mod(), against Tools/photo_edges_baseline.tsv), check_phase_bumps.py,
              check_phase_products.py (no growing clock times a level of the music),
              check_hull_audio.py (no vertex position on a fast audio value, followed through the variables),
              check_clock_music.py (no growing clock times the music through variables, helpers and the presets'
@@ -92,6 +93,7 @@ def step_rules():
               ("next step", [PY, "Tools/check_next_step.py"]),
               ("pass uniforms", [PY, "Tools/check_pass_uniforms.py"]),
               ("photo slots", [PY, "Tools/check_photo_fade.py"]),
+              ("photo edges", [PY, "Tools/check_photo_edges.py"]),
               ("phase wraps", [PY, "Tools/check_phase_bumps.py"]),
               ("clock times level", [PY, "Tools/check_phase_products.py"]),
               ("positions on fast audio", [PY, "Tools/check_hull_audio.py"]),
