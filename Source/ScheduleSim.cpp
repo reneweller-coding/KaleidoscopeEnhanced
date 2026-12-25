@@ -346,11 +346,23 @@ int runScheduleSim( int argc, char **argv )
                      fileOf( fx[s.nextFx()]->fragmentName() ).c_str(), s.fxChangeWhy(), s.fxFadeDur() );
             ++combines_on;
         }
-        // A space journey has begun: its first scene is on screen (SceneScheduler::voyage()).
+        // A space journey has begun: its first scene is on screen (SceneScheduler::voyage()).  With stories the line
+        // goes on with the chapter it tells and the ship it meets, and before the first stands where the stories began.
         if ( s.voyage().count() != voyages )
         {
+            const std::string chapter = s.voyage().chapter(), met = s.voyage().met();
+            if ( voyages == 0 && !chapter.empty() )
+            {
+                fprintf( out, "stories\t%.3f\t", t );
+                for ( const std::string &story : s.voyage().stories() )
+                    fprintf( out, "%s|", story.c_str() );
+                fputc( '\n', out );
+            }
             voyages = s.voyage().count();
-            fprintf( out, "voyage\t%.3f\t%s\n", t, s.voyage().text().c_str() );
+            fprintf( out, "voyage\t%.3f\t%s", t, s.voyage().text().c_str() );
+            if ( !chapter.empty() )
+                fprintf( out, "\t%s\t%s", chapter.c_str(), met.empty() ? "-" : met.c_str() );
+            fputc( '\n', out );
         }
         tex_age = s.actElapsedSec();
         fx_on = s.fxRunsOn();

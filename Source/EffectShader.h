@@ -418,6 +418,12 @@ public:
     {
         m_probability = probability;
     };
+    /**  The probability threshold used by useShader().
+     *
+     * @return
+     *   0..1; 0: nothing rolls this entry, only a ship's story calls it (VoyagePlanner).
+     **/
+    float probability() const { return m_probability; }
     /**  Sets the scene's show value (Tools/preset_fit.tsv's interest, which the generator writes into the preset).
      *
      * @param interest  0..10; 0 when the preset does not say. (in)

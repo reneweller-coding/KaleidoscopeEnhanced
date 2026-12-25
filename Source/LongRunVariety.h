@@ -29,6 +29,7 @@
 #ifndef LONGRUNVARIETY_H
 #define LONGRUNVARIETY_H
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <deque>
@@ -97,6 +98,20 @@ public:
             if ( *it == name )
                 return true;
         return false;
+    }
+    /**  How long ago a scene was shown.
+     *
+     * @param name  Shader file name. (in)
+     *
+     * @return
+     *   How many scenes have come after it (0: it is the last one), or -1 when it is not in the memory.
+     **/
+    int since( const std::string &name ) const
+    {
+        if ( !contains( name ) )
+            return -1;
+        const auto it = std::find( m_names.rbegin(), m_names.rend(), name );
+        return static_cast<int>( it - m_names.rbegin() );
     }
     /**  Notes a scene that has just come on screen.
      *
