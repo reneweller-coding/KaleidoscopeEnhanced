@@ -96,3 +96,28 @@ moonlit sea) only in a preview on the processor. Tried and dropped: a pale sunri
 was a grey disc; now sky and water are dark, the disc is golden and has a corona); an even haze in the hall (it lifted the blacks to 0.10-0.15 of
 white, where the ships' scenes have 0.00-0.07; now the air thickens with the square of the distance, and near things stay crisp); white lamps in the
 racks along the hall (they drew the eye away from the machine).
+
+## 25.12.2026 (E, second pair): a bridge as a harp, a flotilla of balloons
+
+| scene | models | triangles | drawn | files |
+|---|---|---|---|---|
+| **FogHarp** | BridgeTower, BridgeBay | 19,968 + 2,376 | 90 times: six towers, the bays before and behind the camera | 5.1 + 2.0 MB |
+| **EmberFlotilla** | HotAirBalloon, KarstTower | 11,848 + 18,770 | 48 balloons, eleven rocks | 1.6 + 4.7 MB |
+
+Both stand over the sea of fog of WindHarvest, under its three skies, and are meant to replace SuspensionBridgeCables and HotAirBalloonDawn,
+which are drawn from silhouettes; the old ones are still there.  Builders: `Tools/workshop/bridge.py`, `aloft.py`.
+
+**FogHarp.**  A suspension bridge without an end; its towers stand 480 m apart, a hanger every 12 m.  The hangers are the strings of a harp:
+the long ones beside the towers belong to the bass, the short ones in the middle of a span to the treble, and each shines from the roadway up
+as far as its band is loud.  On the beat a light runs down the cables from the towers to the middle.
+
+* One bay of the deck with its hangers and one piece of cable is in the file; the vertex shader puts the bays in a row and lifts every piece
+  of cable to its place in the curve.
+* The strings' light on the fog, the lamps along the cables and the traffic are worked out along the ray, without a triangle.
+
+**EmberFlotilla.**  Forty-eight balloons on a jittered grid drift among towers of rock.  A balloon belongs to a pitch class, its burner glows
+as loud as that sounds, and on every beat a quarter of the flotilla fires: the cloth shines from within like a lantern, and the fog below
+catches it.  Six patterns of panels are drawn by the shader over the gores of one model; there are no people in the baskets.
+
+**Looked at**: the four views of each under the three skies, on the processor (Mesa), with quiet and with loud music.  Not measured: GPU
+time, continuity, the reaction to real music.
