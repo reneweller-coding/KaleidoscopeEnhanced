@@ -845,6 +845,10 @@ public:
      * high; photoSubject's confidence is about the centre alone.
      **/
     static float M_PhotoMask[2];
+    /** `endlessAmt`: how much of its tile (EndlessPhotos.h) a photo shows beyond its edge, 0..1, for tex0, tex1 and the
+     * second photo's two slots; 0: mirrored at the edge.
+     **/
+    static float M_EndlessAmt[4];
     /**  The window depth (0..1) of a distance in the shared projection (SceneNear, SceneFar).
      *
      * @param dist  The distance from the camera. (in)

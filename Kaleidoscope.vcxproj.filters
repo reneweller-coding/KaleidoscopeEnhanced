@@ -90,6 +90,9 @@
     <ClCompile Include="Source\PlaceProbe.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Source\EndlessPhotos.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="Source\FrameParts.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -300,6 +303,12 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Source\PhotoDepth.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\EndlessPhotos.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\PhotoQuilt.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Source\FrameParts.h">

@@ -64,6 +64,7 @@ set(KALEIDO_SOURCES
 	Source/Platform.cpp
 	Source/Audition.cpp
 	Source/PlaceProbe.cpp
+	Source/EndlessPhotos.cpp
 	Source/FrameParts.cpp
 	Source/OutOfSight.cpp
 	Source/ChainMemory.cpp
