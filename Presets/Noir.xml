@@ -4438,15 +4438,6 @@
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="44" maxTimeSolo="117" interest="8" file="..\\Scene2D\\PhaseLab.frag" type="normal" mood="dreamy,calm,dark" probability="0.45" complexity="2">
-    <rig preset="flat"/>
-    <float name="seedP" minValue="0" maxValue="1"></float>
-    <float name="depthP" minValue="0" maxValue="1"></float>
-    <float name="curlP" minValue="0" maxValue="1"></float>
-    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
-    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
-  </TextureShader>
   <TextureShader minTimeSolo="68" maxTimeSolo="181" interest="9" file="..\\Scene2D\\KaleidoFiligree.frag" type="normal" mood="calm,dreamy,dark" probability="0.45" complexity="4">
     <rig preset="flat"/>
     <float name="tubeP" minValue="0" maxValue="1"></float>
@@ -4478,6 +4469,15 @@
     <float name="pieceP" minValue="0" maxValue="1"></float>
     <float name="windowP" minValue="0" maxValue="1"></float>
     <float name="smokeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+    <expr name="voiceP" formula="1"/>
+  </TextureShader>
+  <TextureShader minTimeSolo="44" maxTimeSolo="117" interest="8" file="..\\Scene2D\\PhaseLab.frag" type="normal" mood="dreamy,calm,dark" probability="0.45" complexity="2">
+    <rig preset="flat"/>
+    <float name="seedP" minValue="0" maxValue="1"></float>
+    <float name="depthP" minValue="0" maxValue="1"></float>
+    <float name="curlP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
     <expr name="voiceP" formula="1"/>

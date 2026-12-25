@@ -7454,46 +7454,17 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
     <expr name="voiceP" formula="1"/>
   </TextureShader>
-  <TextureShader minTimeSolo="62" maxTimeSolo="162" interest="8" file="..\\Scene2D\\PhaseLab.frag" type="normal" mood="dreamy,calm,dark" probability="0.45" complexity="2">
-    <rig preset="flat"/>
-    <float name="seedP" minValue="0" maxValue="1"></float>
-    <float name="depthP" minValue="0" maxValue="1"></float>
-    <float name="curlP" minValue="0" maxValue="1"></float>
-    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
-    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
-  </TextureShader>
-  <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="9" file="..\\Scene2D\\MemoryLab.frag" type="normal" mood="dreamy,calm,gallery" probability="0.45" complexity="3">
-    <rig preset="flat"/>
-    <float name="seedP" minValue="0" maxValue="1"></float>
-    <float name="paceP" minValue="0" maxValue="1"></float>
-    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
-    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="0.5"/>
-  </TextureShader>
-  <TextureShader interest="9" file="..\\Scene2D\\OnePicture.frag" type="normal" mood="dreamy,calm,gallery" probability="0.4" complexity="3" minTimeSolo="120" maxTimeSolo="270">
-    <rig preset="flat"/>
-    <float name="seedP" minValue="0" maxValue="1"></float>
-    <float name="paceP" minValue="0" maxValue="0.25"></float>
-    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
-    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="0.5"/>
-  <TextureShader file="..\Scene3D\KaleidoShipChamber.frag" type="scene3d" geom="mesh" model="..\Models\LinerCasselmoor.glb" instances="16" mood="dreamy,psychedelic,space" probability="0.2" complexity="5">
+  <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="10" file="..\Scene3D\KaleidoShipChamber.frag" type="scene3d" geom="mesh" model="..\Models\LinerCasselmoor.glb" instances="16" mood="dreamy,psychedelic,space" probability="0.2" complexity="5">
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="poseP" minValue="0" maxValue="1"></float>
     <float name="placeP" minValue="0" maxValue="1"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="10" file="..\Scene3D\KaleidoShipChamber.frag" type="scene3d" geom="mesh" model="..\Models\ShipyardCorrinsBerth.glb" instances="12" mood="dark,psychedelic,space" probability="0.2" complexity="5">
+  <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="10" file="..\Scene3D\KaleidoShipChamber.frag" type="scene3d" geom="mesh" model="..\Models\StationUnfinishedWexley.glb" instances="10" mood="dark,psychedelic,space" probability="0.2" complexity="5">
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="poseP" minValue="0" maxValue="1"></float>
     <float name="placeP" minValue="0" maxValue="1"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="10" file="..\Scene3D\KaleidoShipChamber.frag" type="scene3d" geom="mesh" model="..\Models\StationHalfwayRim.glb" instances="12" mood="calm,psychedelic,space" probability="0.2" complexity="5">
-    <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
-    <float name="poseP" minValue="0" maxValue="1"></float>
-    <float name="placeP" minValue="0" maxValue="1"></float>
-  </TextureShader>
-  <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="10" file="..\Scene3D\KaleidoShipChamber.frag" type="scene3d" geom="mesh" model="..\Models\StationMarrowgate.glb" instances="10" mood="dreamy,psychedelic,space" probability="0.2" complexity="5">
+  <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="10" file="..\Scene3D\KaleidoShipChamber.frag" type="scene3d" geom="mesh" model="..\Models\StationThirdWatch.glb" instances="12" mood="dark,psychedelic,space" probability="0.2" complexity="5">
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="poseP" minValue="0" maxValue="1"></float>
     <float name="placeP" minValue="0" maxValue="1"></float>
@@ -7591,6 +7562,31 @@
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
     <expr name="voiceP" formula="1"/>
+  </TextureShader>
+  <TextureShader minTimeSolo="62" maxTimeSolo="162" interest="8" file="..\\Scene2D\\PhaseLab.frag" type="normal" mood="dreamy,calm,dark" probability="0.45" complexity="2">
+    <rig preset="flat"/>
+    <float name="seedP" minValue="0" maxValue="1"></float>
+    <float name="depthP" minValue="0" maxValue="1"></float>
+    <float name="curlP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+    <expr name="voiceP" formula="1"/>
+  </TextureShader>
+  <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="9" file="..\\Scene2D\\MemoryLab.frag" type="normal" mood="dreamy,calm,gallery" probability="0.45" complexity="3">
+    <rig preset="flat"/>
+    <float name="seedP" minValue="0" maxValue="1"></float>
+    <float name="paceP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+    <expr name="voiceP" formula="0.5"/>
+  </TextureShader>
+  <TextureShader interest="9" file="..\\Scene2D\\OnePicture.frag" type="normal" mood="dreamy,calm,gallery" probability="0.4" complexity="3" minTimeSolo="120" maxTimeSolo="270">
+    <rig preset="flat"/>
+    <float name="seedP" minValue="0" maxValue="1"></float>
+    <float name="paceP" minValue="0" maxValue="0.25"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+    <expr name="voiceP" formula="0.5"/>
   </TextureShader>
   <TextureShader interest="9" minTimeSolo="120" maxTimeSolo="270" file="..\\Scene2D\\ChainLab2D.frag" type="normal" mood="calm,psychedelic,dreamy,energetic" probability="0.85" complexity="6" gpuMs="0.83">
     <rig preset="flat"/>

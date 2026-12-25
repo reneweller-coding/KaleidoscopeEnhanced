@@ -4489,17 +4489,17 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
     <expr name="voiceP" formula="1"/>
   </TextureShader>
-  <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="10" file="..\Scene3D\KaleidoShipChamber.frag" type="scene3d" geom="mesh" model="..\Models\ShipyardCorrinsBerth.glb" instances="12" mood="dark,psychedelic,space" probability="0.2" complexity="5">
+  <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="10" file="..\Scene3D\KaleidoShipChamber.frag" type="scene3d" geom="mesh" model="..\Models\LinerCasselmoor.glb" instances="16" mood="dreamy,psychedelic,space" probability="0.2" complexity="5">
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="poseP" minValue="0" maxValue="1"></float>
     <float name="placeP" minValue="0" maxValue="1"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="10" file="..\Scene3D\KaleidoShipChamber.frag" type="scene3d" geom="mesh" model="..\Models\StationHalfwayRim.glb" instances="12" mood="calm,psychedelic,space" probability="0.2" complexity="5">
+  <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="10" file="..\Scene3D\KaleidoShipChamber.frag" type="scene3d" geom="mesh" model="..\Models\StationUnfinishedWexley.glb" instances="10" mood="dark,psychedelic,space" probability="0.2" complexity="5">
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="poseP" minValue="0" maxValue="1"></float>
     <float name="placeP" minValue="0" maxValue="1"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="10" file="..\Scene3D\KaleidoShipChamber.frag" type="scene3d" geom="mesh" model="..\Models\StationMarrowgate.glb" instances="10" mood="dreamy,psychedelic,space" probability="0.2" complexity="5">
+  <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="10" file="..\Scene3D\KaleidoShipChamber.frag" type="scene3d" geom="mesh" model="..\Models\StationThirdWatch.glb" instances="12" mood="dark,psychedelic,space" probability="0.2" complexity="5">
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
     <float name="poseP" minValue="0" maxValue="1"></float>
     <float name="placeP" minValue="0" maxValue="1"></float>
