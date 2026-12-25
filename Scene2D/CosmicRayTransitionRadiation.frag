@@ -117,13 +117,15 @@ void main()
         // boundary it has just crossed.
         float head_phase = fract( t * 0.30 + fk * 0.37 );
         float head_y = 0.75 - 1.5 * head_phase;
-        float rings = floor( f_dens + 0.5 ); // a whole number on the way down: none is cut off when the next one starts
-        float ring_age = fract( head_phase * rings );
-        float ring_y = ( floor( head_phase * rings ) + 0.5 ) / rings * -1.5 + 0.75;
-        float rr = length( vec2( uv.x - px, uv.y - ring_y ) );
-        float ring_r = ring_age * ( 0.55 + 0.25 / gamma );
-        float cone_ring = exp( -abs( rr - ring_r ) * 26.0 ) * 1.2 * ( 1.0 - ring_age )
-                          * smoothstep( 0.0, 0.08, ring_age );
+        // a whole number on the way down: none is cut off when the next one starts.  The same whatever the foils do: by
+        // their knob every ring changed its place when the count went on by one.
+        const float Rings = 8.0;
+        float       ring_age = fract( head_phase * Rings );
+        float       ring_y = ( floor( head_phase * Rings ) + 0.5 ) / Rings * -1.5 + 0.75;
+        float       rr = length( vec2( uv.x - px, uv.y - ring_y ) );
+        float       ring_r = ring_age * ( 0.55 + 0.25 / gamma );
+        float       cone_ring = exp( -abs( rr - ring_r ) * 26.0 ) * 1.2 * ( 1.0 - ring_age )
+                                * smoothstep( 0.0, 0.08, ring_age );
 
         // Formation-zone fringes ride ON the expanding ring.
         float fringes = 0.5 + 0.5 * sin( rr * 34.0 - audioPhase * 2.0 );
