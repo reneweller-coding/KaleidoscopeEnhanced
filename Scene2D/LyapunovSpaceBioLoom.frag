@@ -89,6 +89,8 @@ vec3 imgPalette( float t )
  **/
 float calcLyapunov( vec2 ab, float t )
 {
+    // (mirrored at 4: above it the logistic map runs away, and the frame ended there in a plain grey strip)
+    ab = 4.0 - abs( 4.0 - ab );
     float a_param = ab.x;
     float b_param = ab.y;
     float x = 0.5;

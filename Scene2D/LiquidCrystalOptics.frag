@@ -116,15 +116,16 @@ void main()
     float analyzer_angle = time * 0.15 + audioPhase * 0.1;
     float extinction = pow( sin( 2.0 * ( theta - analyzer_angle ) ), 2.0 );
 
-    // Optical path retardation delta
-    float delta = ( length( uv ) * 2.5 + sin( theta * 3.0 ) * 0.8 + audioSwell * 0.6 ) * ret;
+    // Optical path retardation delta.  The director has no head: half a turn on it is the same one, and the angles of
+    // the half defects jump by just that, so whatever follows theta repeats after half a turn.
+    float delta = ( length( uv ) * 2.5 + sin( theta * 2.0 ) * 0.8 + audioSwell * 0.6 ) * ret;
     vec3  biref_col = michelLevy( delta );
     // (03.12.2026: the frame follows the slow swell, V7d)
 
     // Polarized dual-axis photo sampling (ordinary and extraordinary rays)
-    vec2 ord_uv = uv + vec2( cos( theta ), sin( theta ) ) * ( 0.02 + 0.03 * audioSwell );
+    vec2 ord_uv = uv + vec2( cos( 2.0 * theta ), sin( 2.0 * theta ) ) * ( 0.02 + 0.03 * audioSwell );
     // (03.12.2026: the frame follows the slow swell, V7d)
-    vec2 ext_uv = uv - vec2( sin( theta ), cos( theta ) ) * ( 0.02 + 0.03 * audioSwell );
+    vec2 ext_uv = uv - vec2( sin( 2.0 * theta ), cos( 2.0 * theta ) ) * ( 0.02 + 0.03 * audioSwell );
     vec3 photo_ord = img( 1.0 - abs( fract( 0.5 * ( ord_uv + 0.5 ) ) * 2.0 - 1.0 ) );
     vec3 photo_ext = img( 1.0 - abs( fract( 0.5 * ( ext_uv + 0.5 ) ) * 2.0 - 1.0 ) );
     vec3 photo_biref = mix( photo_ord, photo_ext, extinction );

@@ -41,7 +41,6 @@ Scene2D/RauzyFractalTiles.frag	fp	mod(float(max(piece,0))+floor(shift),3.0)
 Scene2D/RauzyFractalTiles.frag	fp_n	mod(fp+1.0,3.0)
 Scene2D/RoseWindowLampDisc.frag	fr	fract(r*4.0)
 Scene2D/RotorRouterAggregate.frag	rot	mod(c.g+c.r,4.0)
-Scene2D/RotoreliefIllusion.frag	band	fract(ring_id/rings+rot*0.05)
 Scene2D/SmokeSigils.frag	p	fract(p*0.3183099+vec3(0.71,0.113,0.419))
 Scene2D/SpinArtPainting.frag	direct	vec2(0.2+0.6*hk,0.25+0.5*fract(hk*3.7+hc))
 Scene2D/StainedGlassTubeFlight.frag	direct	fract(vec2(bid.x/M,bid.y*0.137))*0.8+0.1

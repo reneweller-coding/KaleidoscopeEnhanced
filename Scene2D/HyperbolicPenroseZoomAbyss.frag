@@ -134,7 +134,8 @@ void main()
         // fewer kites across the frame, so the pentagonal clusters swell. zoom_prog
         // itself is untouched, keeping the golden-ratio octave crossfade seamless.
         float layer_scale = pow( Phi, kf - zoom_prog + 2.0 ) * ( 2.0 * sc_mod ) / ( 1.0 + 0.3 * audioSwell );
-        float layer_fade = smoothstep( 0.0, 0.3, kf - zoom_prog ) * smoothstep( 3.8, 2.5, kf - zoom_prog );
+        float layer_fade = smoothstep( 0.0, 0.3, kf - zoom_prog ) * smoothstep( 3.0, 2.0, kf - zoom_prog ); // the
+        // finest starts from nought: with four layers the fourth came in at two thirds at every deflation
 
         if ( layer_fade <= 0.001 )
             continue;

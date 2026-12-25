@@ -140,7 +140,7 @@ void main()
         float line_w = 0.018;
         float line = smoothstep( line_w, line_w * 0.4, best );
         // The band between the lines carries the photo, sampled by ring.
-        float band = fract( ring_id / rings + rot * 0.05 );
+        float band = 1.0 - abs( fract( 0.5 * ( ring_id / rings + rot * 0.05 ) ) * 2.0 - 1.0 ); // there and back
         vec3  photo = img( vec2( band, 0.5 + 0.4 * sin( atan( q.y, q.x ) + rot ) ) );
         vec3  base = mix( imgPalette( hue * 0.159 + fk / 12.0 ), photo * 1.5, 0.5 ) + 0.12;
         float contrast = 0.4 + 0.5 * clamp( audioSwell, 0.0, 1.0 );

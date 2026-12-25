@@ -126,7 +126,6 @@ void main()
 
     // Multi-octave blending to ensure 100% seamless continuity without pop-in
     float oct = fract( u );
-    float oct_index = floor( u );
 
     // Sample two neighboring scale octaves
     vec2 uv1 = vec2( fract( oct ), fract( v ) );
@@ -149,8 +148,10 @@ void main()
     float blend_weight = smoothstep( 0.0, 1.0, oct );
     vec3  photo_mix = mix( col1, col2, blend_weight );
 
-    // Octave depth chromatic tint
-    vec3 octave_tint = imgPalette( ( oct_index * 0.8 + audioPhase ) * 0.159 );
+    // Octave depth chromatic tint, by the depth alone: by the octave's number it changed at a stroke at every octave,
+    // and along the cut of the angle, where the spiral is some octaves further on.
+    float depth = log_r / log_scale - zoom_prog;
+    vec3  octave_tint = imgPalette( ( depth * 0.8 + audioPhase ) * 0.159 );
 
     // Vignetting and central vortex glow
     float center_vortex = exp( -r * 3.5 ) * ( 0.8 + 2.0 * audioKick );

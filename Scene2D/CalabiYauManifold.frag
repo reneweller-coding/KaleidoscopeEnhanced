@@ -137,7 +137,10 @@ float mapCalabiYau( vec3 p, float gen, out float genusField )
 
     // Quintic threefold 6D hypersurface harmonics
     float n = 5.0 * gen;
-    float harmonic1 = cos( n * theta ) * sin( n * phi + t );
+    // (whole counts round the axis, one melting into the next: a broken one did not meet itself behind)
+    float n0 = floor( n );
+    float around = mix( cos( n0 * theta ), cos( ( n0 + 1.0 ) * theta ), smoothstep( 0.0, 1.0, n - n0 ) );
+    float harmonic1 = around * sin( n * phi + t );
     float harmonic2 = sin( 3.0 * theta - t * 1.5 ) * cos( 4.0 * phi );
     float harmonic3 = cos( theta * 2.0 + phi * 3.0 + audioPhase );
 

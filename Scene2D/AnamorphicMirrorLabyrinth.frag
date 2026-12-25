@@ -123,12 +123,16 @@ void main()
         // Anamorphic coordinate unrolling
         // Inside/near mirror: unroll cylinder reflection; outside: polar stretch
         float reflection_dist = abs( r - mirror_r );
-        float anam_angle = a * anm + t * 0.2 * ( k % 2 == 0 ? 1.0 : -1.0 );
+        // (whole turns, one count melting into the next: a broken one tore the picture beside every pillar)
+        float turns = max( 1.0, floor( anm ) );
+        float anam_turn = t * 0.2 * ( k % 2 == 0 ? 1.0 : -1.0 );
+        vec2  angles = vec2( turns, turns + 1.0 ) * a + anam_turn;
+        float melt = smoothstep( 0.0, 1.0, anm - turns );
         float anam_radius = exp( r * 2.2 * anm ) * 0.25;
 
         vec2 anam_uv = vec2(
-            0.5 + 0.45 * anam_radius * cos( anam_angle ),
-            0.5 + 0.45 * anam_radius * sin( anam_angle ) );
+            0.5 + 0.45 * anam_radius * mix( cos( angles.x ), cos( angles.y ), melt ),
+            0.5 + 0.45 * anam_radius * mix( sin( angles.x ), sin( angles.y ), melt ) );
 
         // Ripple caustic displacement on mirror cylinder boundary
         float ripple = sin( r * 35.0 - t * 4.0 ) * ( 0.02 + 0.03 * audioKick );
