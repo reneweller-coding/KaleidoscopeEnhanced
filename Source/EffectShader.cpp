@@ -1682,9 +1682,10 @@ void EffectShader::prepareModulation() const
                     m_probe->notes.push_back( "view\t" + kv.first );
             if ( !known )
                 for ( const std::vector<modscan::Literal> *of : { &lits, &corners } )
-                    for ( const std::pair<int, int> &r : ( of == &lits ? scan : *shape ).rivals( *of ) )
-                        m_probe->notes.push_back( "rival\t" + slotText[static_cast<size_t>( r.first )] + "\t"
-                                                  + slotText[static_cast<size_t>( r.second )] );
+                    if ( !of->empty() ) // a scene without a vertex stage of its own has no second scan
+                        for ( const std::pair<int, int> &r : ( of == &lits ? scan : *shape ).rivals( *of ) )
+                            m_probe->notes.push_back( "rival\t" + slotText[static_cast<size_t>( r.first )] + "\t"
+                                                      + slotText[static_cast<size_t>( r.second )] );
         }
         else
         {
