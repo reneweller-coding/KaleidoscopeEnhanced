@@ -143,3 +143,12 @@ names against branches for the five files.  What was liked or seen under a wrong
 **Left as it was**: the labs' own shaders without the passes (`KALEIDO_NO_CHAINPASS`, the editor's preview), FxChain (it bends a finished
 scene, not a photo), the 25 older labs and every other scene with `mirrorUV()`, the mirror along a tunnel's length.  A flat lab that does not play
 in acts fades stages and orders as it likes: it mirrors one photo further out, at -1 and 2.
+
+**Looked at**: the tiles of 22 photos; the flat and the flying 3D lab for 84 s each with two photos of an area and two of a subject, mirrored and
+endless with the same seed; all classes of the stages A and C at rest; a spiral coming in 3D and a lens over it; the tunnel for a minute.  Spirals and
+tunnels run round without the axis at which they turned back before, and none of the 14 `TURN` classes shows a cut.  In the 3D lab the two
+kinds of picture hardly differ: its bodies seldom reach the photo's edge.  The largest step from one frame to the next stands at the same places and is
+as high as before (four pairs of recordings).  Left to see: a short square joint in a photo whose two sides differ much (green stone on white),
+and one in a dried flower head at strong magnification.
+**Not measured**: the green frame (the tile holds the photo, frame and all, so its border no longer tells mirror from picture), the time on the
+card, the slice lab.
