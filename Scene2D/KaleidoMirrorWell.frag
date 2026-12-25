@@ -321,6 +321,8 @@ float mirrorLight( vec2 p, float l )
 }
 
 float gMirrorFine = 0.0; ///< How much fine drawing the photo has as a whole, 0..1: mirrorGrain() finds it on its way.
+float gMirrorEven = 0.0; ///< How even the photo is, 0 (it has masses of light and shade or a strong drawing) .. 9:
+                         ///< mirrorGrain() for mirrorForm().
 
 /**  How coarse the photo's pattern is, as a factor for the size of a piece cut out of it.
  *
@@ -329,7 +331,7 @@ float gMirrorFine = 0.0; ///< How much fine drawing the photo has as a whole, 0.
  *
  * A watercolour has one cloud where a heap of splinters has forty: the same chamber would show nothing of the one and
  * noise of the other.  Six places tell: how much of the photo's contrast is left when it is blurred to eight by eight
- * fields.  Sets gMirrorFine for mirrorWiden().
+ * fields.  Sets gMirrorFine for mirrorWiden() and gMirrorEven for mirrorForm().
  **/
 float mirrorGrain()
 {
@@ -342,6 +344,8 @@ float mirrorGrain()
         fine += abs( mirrorLight( p, 2.0 ) - l );
     }
     gMirrorFine = smoothstep( 0.10, 0.30, fine / ( 6.0 * all + 0.3 ) );
+    vec2 c = vec2( broad, fine ) / ( 6.0 * all + 0.12 );
+    gMirrorEven = clamp( 0.30 / ( c.x + 0.004 ) - 1.0, 0.0, 9.0 ) * ( 1.0 - smoothstep( 0.30, 0.45, c.y ) );
     return exp2( 2.6 * ( broad / ( broad + fine ) - 0.39 ) );
 }
 
@@ -447,6 +451,32 @@ vec3 mirrorSeen( vec3 mean, float k, vec2 w )
     return mix( mean, 0.2 * s, 0.7 );
 }
 
+/**  The photo's own broad light and shade, made stronger.
+ *
+ * @param r     The ray on the photo. (in)
+ * @param k     The chamber's radius on the photo (mirrorPiece(), which has to come first: it looks how even the
+ *              photo is). (in)
+ * @param mean  What the chamber shows on the mean (mirrorSeen()). (in)
+ *
+ * @return
+ *   A factor for the light, 0.3 .. 1.3.
+ *
+ * A felt, a plaster, a meadow is one even texture: whatever the mirrors do with it is a texture again, and no star
+ * stands out.  What little light and shade lies in such a photo is raised here until the chamber has a bright and a
+ * dark side; a photo with masses or a strong drawing of its own stays as it is.
+ **/
+float mirrorForm( vec4 r, float k, vec3 mean )
+{
+    if ( gMirrorEven <= 0.01 )
+        return 1.0;
+    // fields of about a third of the chamber; four reads half a field apart, so that their borders do not show
+    float m = max( log2( 1024.0 * k ) - 0.8, 0.0 ), e = exp2( m - 11.0 ), l = 0.0;
+    for ( int i = 0; i < 4; ++i )
+        l += 0.25 * mirrorLight( r.xy + e * vec2( i < 2 ? -1.0 : 1.0, i == 0 || i == 2 ? -1.0 : 1.0 ), m );
+    float d = gMirrorEven * log2( max( l, 0.002 ) / max( luma( mean ), 0.002 ) ), x = d / ( 1.0 + abs( d ) );
+    return exp2( 1.05 * x - 0.65 * x * x );
+}
+
 /**  The photo lit from behind, as in a tube held against a window: its own colours, a little fuller, and the photo's
  * mean light at one place, so that a dark photo glows and a pale one keeps its drawing.
  *
@@ -540,7 +570,8 @@ void main()
     vec3  axis = mirrorAxis( tube, 1.0 );
     float big = 0.42 * axis.z / size, piece = mirrorWiden( mirrorPiece( big, pieceP ), wander );
     vec4  u = mirrorChamber( r, axis, piece, 0.03 * sceneTime + 0.2 * audioPhase, wander );
-    vec3  mean = mirrorSeen( mirrorMean(), piece, wander ), col = mirrorShine( mirrorPhoto( u ), mean );
+    vec3  mean = mirrorSeen( mirrorMean(), piece, wander ),
+          col = mirrorShine( mirrorForm( u, piece, mean ) * mirrorPhoto( u ), mean );
     float l = length( p ), depth = exp( -l / 0.09 );
     col = mix( col, mirrorShade( col, mean, 0.15 ), depth * ( 1.0 - smoothstep( 0.2, 0.6, depthP ) ) );
     col *= 1.0 + depth * smoothstep( 0.4, 0.9, depthP ) * ( 0.5 + 1.3 * clamp( audioSwell, 0.0, 1.0 ) );

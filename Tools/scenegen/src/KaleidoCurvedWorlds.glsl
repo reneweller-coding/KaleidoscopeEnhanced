@@ -51,7 +51,7 @@ vec3 worldLight(vec2 q, vec2 w, vec3 mean)
     float piece = mirrorWiden(mirrorPiece(cell * axis.z, pieceP), wander);
     vec4 u = mirrorChamber(r, axis, piece, 0.04 * sceneTime + 0.25 * audioPhase, wander);
     mean = mirrorSeen(mean, piece, wander);
-    vec3 col = mirrorShade(mirrorShine(mirrorPhoto(u), mean), mean, mirrorLoss(n, lossP)) * mirrorOrder(n, 0.5 * bandP);
+    vec3 col = mirrorShade(mirrorShine(mirrorForm(u, piece, mean) * mirrorPhoto(u), mean), mean, mirrorLoss(n, lossP)) * mirrorOrder(n, 0.5 * bandP);
     return mirrorVoices(col, r, axis, cell * axis.z);
 }
 

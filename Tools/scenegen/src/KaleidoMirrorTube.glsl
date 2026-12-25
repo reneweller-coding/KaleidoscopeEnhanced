@@ -51,7 +51,8 @@ vec3 tubeLight(vec2 p, int tube, vec3 mean)
     vec2 wander = vec2(0.021, 0.017) * sceneTime + 0.35 * audioHarmAdvance + vec2(1.0, 4.0) + 6.28 * vec2(tubeP, cellP);
     float piece = mirrorWiden(mirrorPiece(axis.z, pieceP), wander);
     vec4 u = mirrorChamber(r, axis, piece, 0.04 * sceneTime + 0.25 * audioPhase, wander);
-    vec3 col = mirrorShine(mirrorPhoto(u), mirrorSeen(mean, piece, wander)) * mirrorLoss(n, lossP) * mirrorOrder(n, 0.5 * bandP);
+    mean = mirrorSeen(mean, piece, wander);
+    vec3 col = mirrorShine(mirrorForm(u, piece, mean) * mirrorPhoto(u), mean) * mirrorLoss(n, lossP) * mirrorOrder(n, 0.5 * bandP);
     return mirrorVoices(col, r, axis, axis.z);
 }
 

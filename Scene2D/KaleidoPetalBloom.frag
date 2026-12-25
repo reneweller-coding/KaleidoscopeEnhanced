@@ -214,6 +214,8 @@ float mirrorLight( vec2 p, float l )
 }
 
 float gMirrorFine = 0.0; ///< How much fine drawing the photo has as a whole, 0..1: mirrorGrain() finds it on its way.
+float gMirrorEven = 0.0; ///< How even the photo is, 0 (it has masses of light and shade or a strong drawing) .. 9:
+                         ///< mirrorGrain() for mirrorForm().
 
 /**  How coarse the photo's pattern is, as a factor for the size of a piece cut out of it.
  *
@@ -222,7 +224,7 @@ float gMirrorFine = 0.0; ///< How much fine drawing the photo has as a whole, 0.
  *
  * A watercolour has one cloud where a heap of splinters has forty: the same chamber would show nothing of the one and
  * noise of the other.  Six places tell: how much of the photo's contrast is left when it is blurred to eight by eight
- * fields.  Sets gMirrorFine for mirrorWiden().
+ * fields.  Sets gMirrorFine for mirrorWiden() and gMirrorEven for mirrorForm().
  **/
 float mirrorGrain()
 {
@@ -235,6 +237,8 @@ float mirrorGrain()
         fine += abs( mirrorLight( p, 2.0 ) - l );
     }
     gMirrorFine = smoothstep( 0.10, 0.30, fine / ( 6.0 * all + 0.3 ) );
+    vec2 c = vec2( broad, fine ) / ( 6.0 * all + 0.12 );
+    gMirrorEven = clamp( 0.30 / ( c.x + 0.004 ) - 1.0, 0.0, 9.0 ) * ( 1.0 - smoothstep( 0.30, 0.45, c.y ) );
     return exp2( 2.6 * ( broad / ( broad + fine ) - 0.39 ) );
 }
 
