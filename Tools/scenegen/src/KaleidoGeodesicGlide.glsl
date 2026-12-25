@@ -26,12 +26,15 @@
 //@params worldP widthP slopeP pieceP lossP bandP
 //@audio audioSwell audioHarmAdvance audioSpectrumSlow[32]
 //@body
-/** The star patterns: petals round the middle of a tile and round its corners. */
-const vec2 Worlds[6] = vec2[6](vec2(7.0, 3.0), vec2(5.0, 4.0), vec2(8.0, 3.0), vec2(6.0, 4.0), vec2(4.0, 5.0), vec2(5.0, 5.0));
+/** The star patterns: how many petals stand round the middle of a tile. */
+const float Middle[6] = float[6](7.0, 5.0, 8.0, 6.0, 4.0, 5.0);
+/** And how many round its corners. */
+const float Corner[6] = float[6](3.0, 4.0, 3.0, 4.0, 5.0, 5.0);
 
 void main()
 {
-    vec2 p = screenP(), w = Worlds[int(min(floor(6.0 * worldP), 5.0))];
+    int i = int(min(floor(6.0 * worldP), 5.0));
+    vec2 p = screenP(), w = vec2(Middle[i], Corner[i]);
     float wide = mix(2.25, 2.70, widthP) + 0.10 * sin(0.07 * sceneTime);                 // hyperbolic length over the frame's height
     float lean = 0.05 * (2.0 * slopeP - 1.0) + 0.015 * sin(0.05 * sceneTime);
     float period = mirrorWorldPeriod(w.x, w.y), size = mirrorWorldSize(w.x, w.y);

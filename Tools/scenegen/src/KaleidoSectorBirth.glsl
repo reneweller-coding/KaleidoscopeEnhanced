@@ -28,10 +28,10 @@
 const float WalkFrom[9] = float[9](4.0, 6.0, 8.0, 12.0, 9.0, 6.0, 5.0, 10.0, 8.0);
 /** How many there are at its end. */
 const float WalkTo[9] = float[9](6.0, 8.0, 12.0, 9.0, 6.0, 5.0, 10.0, 8.0, 4.0);
-/** The rosette's turn in each step that leaves every mirror where the step before put it. */
-const float WalkTurn[9] = float[9](0.0, 0.5235988, 0.1308997, 0.3926991, 0.0436332, 0.5672320, 0.5672320, 0.2530727, 0.6457718);
-/** The turn that a whole round of the walk leaves behind. */
-const float WalkRound = 1.4311700;
+/** The rosette's turn in each step, in degrees, that leaves every mirror where the step before put it. */
+const float WalkTurn[9] = float[9](0.0, 30.0, 7.5, 22.5, 2.5, 32.5, 32.5, 14.5, 37.0);
+/** The turn that a whole round of the walk leaves behind, in degrees. */
+const float WalkRound = 82.0;
 
 void main()
 {
@@ -41,7 +41,7 @@ void main()
     int i = int(mod(st, 9.0));
     float a = WalkFrom[i], b = WalkTo[i], m = abs(b - a), g = min(a, b) / m;   // new petals open at m places, g full ones apart
     float open = smoothstep(0.1, 0.9, walk - st);
-    vec4 r = mirrorMove(mirrorRay(p), 1.0, 0.012 * sceneTime + 0.04 * audioPhase + WalkTurn[i] + WalkRound * floor(st / 9.0), vec2(0.0));
+    vec4 r = mirrorMove(mirrorRay(p), 1.0, 0.012 * sceneTime + 0.04 * audioPhase + radians(WalkTurn[i] + WalkRound * floor(st / 9.0)), vec2(0.0));
     r = mirrorFan(r, m, g, b > a ? open : 1.0 - open);
     // the wedge up to the frame's corner lies in this circle, for four petals as for twelve
     vec3 axis = corner * vec3(mix(0.46, 0.54, axisP), 0.2, 0.59);
