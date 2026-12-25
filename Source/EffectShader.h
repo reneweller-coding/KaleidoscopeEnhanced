@@ -29,6 +29,7 @@
 #include "Modulation.h"
 #include "PictureGuard.h"
 #include "LabActs.h"
+#include "OutOfSight.h"
 
 /** @class EffectShader
  *
@@ -1499,10 +1500,6 @@ protected:
             FORM, ///< A 3D lab's next space, fold core or body.
             SHOWN ///< The world on screen, some seconds ahead.
         };
-        static constexpr int   W = 240;                    ///< Width of the tiny picture.
-        static constexpr int   H = 136;                    ///< Its height.
-        static constexpr int   Level = 4;                  ///< The mip read back: 15 x 8.
-        static constexpr int   Texels = 15 * 8;            ///< Texels of that mip.
         static constexpr int   Moments = 6;                ///< Moments a new world is looked at, 0 to 60 seconds ahead.
         static constexpr int   Looks = 2 * Moments;        ///< Looks at most: every moment with both photos.
         static constexpr int   AtOnce = 4;                 ///< Rolls tried in one frame, where there is no time ahead.
@@ -1541,9 +1538,7 @@ protected:
         float                  lastR = 0.f;                ///< audioRotPhase of the last frame.
         double                 at = -1.0;                  ///< The engine's clock at the last step, -1: none yet.
         double                 worst = 0.0; ///< The longest step since the last log line, ms (KALEIDO_TRIAL_LOG).
-        GLuint                 tex = 0;                    ///< The tiny picture (RGBA16F with mips).
-        GLuint                 fbo = 0;                    ///< Its framebuffer.
-        GLuint                 pbo = 0;                    ///< The looks' mips, read back some frames later.
+        OutOfSight             tiny{ Looks };              ///< The tiny picture the looks are drawn into.
         ChainTargets           targets;                    ///< The chain's textures for it.
     } m_trial;                                             ///< The worlds tried out of sight.
 
@@ -2009,34 +2004,6 @@ protected:
      * @param slot   Which look of the job it is. (in)
      **/
     void drawLook( const ChainWorld &c, float ahead, float photo, int slot );
-    /** The GL state a look out of sight changes. */
-    struct LookStateS
-    {
-        GLint     viewport[4] = {};   ///< The viewport.
-        GLint     drawFb = 0;         ///< The framebuffer drawn into.
-        GLint     readFb = 0;         ///< The one read from.
-        GLint     activeTex = 0;      ///< The active texture unit.
-        GLint     vao = 0;            ///< The vertex array.
-        GLint     pack = 0;           ///< The buffer pixels are read into.
-        GLboolean blend = GL_FALSE;   ///< Blending.
-        GLboolean depth = GL_FALSE;   ///< The depth test.
-        GLboolean scissor = GL_FALSE; ///< The scissor test.
-    };
-    /**  Keeps the GL state for endLook(), and makes the tiny picture if there is none yet.
-     *
-     * @param s  The state. (out)
-     **/
-    void beginLook( LookStateS &s );
-    /**  Draws the last pass (its program and uniforms are set) into the tiny picture and asks for it to be read back.
-     *
-     * @param slot  Which look of the job it is. (in)
-     **/
-    void shootLook( int slot );
-    /**  Puts back the state beginLook() kept.
-     *
-     * @param s  The state. (in)
-     **/
-    void endLook( const LookStateS &s );
     /**  One frame of a lab that plays in acts (labActs(), LabActs.h): its clock and rolls go to the shader, and the
      * looks to come are tried out of sight.  Nothing for any other shader.  At the end of applyAudioFeatures(): every
      * uniform is set.
@@ -2054,14 +2021,6 @@ protected:
     void judgeActLook();
     /** Uploads the lab's clock, sections and rolls (labClock, labSection, labRolls). */
     void putLabActs();
-    /**  How much there is to see in a look (PictureGuard::structure()).
-     *
-     * @param slot  Which look. (in)
-     *
-     * @return
-     *   The structure; waits for the graphics card if it is not done yet.
-     **/
-    float readLook( int slot );
     /**  Draws the job's next look; true when all are drawn.
      *
      * @return

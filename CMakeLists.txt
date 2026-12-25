@@ -63,6 +63,7 @@ set(KALEIDO_SOURCES
 	Source/OsdMenu.cpp
 	Source/Platform.cpp
 	Source/FrameParts.cpp
+	Source/OutOfSight.cpp
 	Source/PresentPass.cpp
 	Source/QMyWindow.cpp
 	Source/Recorder.cpp

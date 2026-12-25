@@ -87,6 +87,9 @@
     <ClCompile Include="Source\FrameParts.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Source\OutOfSight.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="Source\PresentPass.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -222,6 +225,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Source\FrameParts.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\OutOfSight.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Source\PhotoParts.h">

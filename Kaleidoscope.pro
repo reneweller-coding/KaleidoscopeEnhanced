@@ -46,6 +46,7 @@ SOURCES += \
     Source/ScheduleSim.cpp \
     Source/OsdMenu.cpp \
     Source/FrameParts.cpp \
+    Source/OutOfSight.cpp \
     Source/PresentPass.cpp \
     Source/QMyWindow.cpp \
     Source/Recorder.cpp \
@@ -115,6 +116,7 @@ HEADERS += \
     Source/PhotoDepth.h \
     Source/PhotoParts.h \
     Source/FrameParts.h \
+    Source/OutOfSight.h \
     Source/Platform.h \
     Source/MusicLight.h \
     Source/PictureGuard.h \

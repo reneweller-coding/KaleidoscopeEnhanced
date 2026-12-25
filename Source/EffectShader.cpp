@@ -179,13 +179,7 @@ void EffectShader::freeChainTextures()
     swapTargets( t.targets );
     freeTargets();
     swapTargets( t.targets );
-    if ( t.tex )
-    {
-        glDeleteTextures( 1, &t.tex );
-        glDeleteFramebuffers( 1, &t.fbo );
-        glDeleteBuffers( 1, &t.pbo );
-    }
-    t.tex = t.fbo = t.pbo = 0;
+    t.tiny.release();
     t.job = WorldTrial::JobE::NONE; // its looks went with the buffer
 }
 
@@ -4309,74 +4303,11 @@ bool EffectShader::worldBuilt( const ChainWorld &c )
     return built && s_passWarmInit;
 }
 
-void EffectShader::beginLook( LookStateS &s )
-{
-    WorldTrial &t = m_trial;
-    glGetIntegerv( GL_VIEWPORT, s.viewport );
-    glGetIntegerv( 0x8CA6 /* GL_DRAW_FRAMEBUFFER_BINDING */, &s.drawFb );
-    glGetIntegerv( 0x8CAA /* GL_READ_FRAMEBUFFER_BINDING */, &s.readFb );
-    glGetIntegerv( 0x84E0 /* GL_ACTIVE_TEXTURE */, &s.activeTex );
-    glGetIntegerv( 0x85B5 /* GL_VERTEX_ARRAY_BINDING */, &s.vao );
-    glGetIntegerv( 0x88ED /* GL_PIXEL_PACK_BUFFER_BINDING */, &s.pack );
-    s.blend = glIsEnabled( GL_BLEND );
-    s.depth = glIsEnabled( GL_DEPTH_TEST );
-    s.scissor = glIsEnabled( GL_SCISSOR_TEST );
-    if ( !t.tex )
-    {
-        glActiveTexture( GL_TEXTURE0 + 41 );
-        glGenTextures( 1, &t.tex );
-        glBindTexture( GL_TEXTURE_2D, t.tex );
-        glTexImage2D( GL_TEXTURE_2D, 0, GL_RGBA16F, WorldTrial::W, WorldTrial::H, 0, GL_RGBA, GL_FLOAT, nullptr );
-        glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR );
-        glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR );
-        glGenFramebuffers( 1, &t.fbo );
-        glBindFramebuffer( GL_FRAMEBUFFER, t.fbo );
-        glFramebufferTexture2D( GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, t.tex, 0 );
-        glGenBuffers( 1, &t.pbo );
-        glBindBuffer( GL_PIXEL_PACK_BUFFER, t.pbo );
-        glBufferData( GL_PIXEL_PACK_BUFFER, WorldTrial::Looks * WorldTrial::Texels * 4 * sizeof( float ), nullptr,
-                      GL_STREAM_READ );
-    }
-}
-
-void EffectShader::shootLook( int slot )
-{
-    WorldTrial &t = m_trial;
-    glDisable( GL_BLEND );
-    glDisable( GL_DEPTH_TEST );
-    glDisable( GL_SCISSOR_TEST );
-    glBindVertexArray( fullscreenVAO() );
-    glDrawArrays( GL_TRIANGLES, 0, 3 );
-    glActiveTexture( GL_TEXTURE0 + 41 );
-    glBindTexture( GL_TEXTURE_2D, t.tex );
-    glGenerateMipmap( GL_TEXTURE_2D );
-    glBindBuffer( GL_PIXEL_PACK_BUFFER, t.pbo );
-    glGetTexImage( GL_TEXTURE_2D, WorldTrial::Level, GL_RGBA, GL_FLOAT,
-                   reinterpret_cast<void *>( static_cast<size_t>( slot ) * WorldTrial::Texels * 4 * sizeof( float ) ) );
-}
-
-void EffectShader::endLook( const LookStateS &s )
-{
-    glBindBuffer( GL_PIXEL_PACK_BUFFER, static_cast<GLuint>( s.pack ) );
-    glBindFramebuffer( 0x8CA9 /* GL_DRAW_FRAMEBUFFER */, static_cast<GLuint>( s.drawFb ) );
-    glBindFramebuffer( 0x8CA8 /* GL_READ_FRAMEBUFFER */, static_cast<GLuint>( s.readFb ) );
-    glViewport( s.viewport[0], s.viewport[1], s.viewport[2], s.viewport[3] );
-    if ( s.blend )
-        glEnable( GL_BLEND );
-    if ( s.depth )
-        glEnable( GL_DEPTH_TEST );
-    if ( s.scissor )
-        glEnable( GL_SCISSOR_TEST );
-    glBindVertexArray( static_cast<GLuint>( s.vao ) );
-    glActiveTexture( static_cast<GLenum>( s.activeTex ) );
-}
-
 void EffectShader::drawLook( const ChainWorld &c, float ahead, float photo, int slot )
 {
     WorldTrial &t = m_trial;
-    LookStateS  state;
     GLint       prev_frame = 0;
-    beginLook( state );
+    t.tiny.begin();
     glActiveTexture( GL_TEXTURE0 + 34 ); // the last frame (the afterglow): it shows the world on screen, not this one
     glGetIntegerv( GL_TEXTURE_BINDING_2D, &prev_frame );
     glBindTexture( GL_TEXTURE_2D, glcoreDummyTex2D() );
@@ -4392,16 +4323,14 @@ void EffectShader::drawLook( const ChainWorld &c, float ahead, float photo, int 
     w.whole = 0.f;
     const int   width = m_width, height = m_height, bake = m_chainBake;
     const float scene_time = m_lastSceneTime;
-    m_width = WorldTrial::W;
-    m_height = WorldTrial::H;
+    m_width = OutOfSight::W;
+    m_height = OutOfSight::H;
     m_chainBake = std::min( bake, 256 );
     m_lastSceneTime += ahead;
     AudioFeatures f = m_audioSeen;
     f.audioAdvance += t.rateA * ahead;
     f.audioRotPhase += t.rateR * ahead;
     swapTargets( t.targets );
-    glBindFramebuffer( GL_FRAMEBUFFER, t.fbo );
-    glViewport( 0, 0, WorldTrial::W, WorldTrial::H );
     const ChainCam cam = m_cam;
     // The values the last pass has for this frame already (the music's come after the trial).
     auto put_frame = [&]()
@@ -4427,7 +4356,7 @@ void EffectShader::drawLook( const ChainWorld &c, float ahead, float photo, int 
         glUniform2f( m_texSizeRcpUni, static_cast<float>( m_width ), static_cast<float>( m_height ) );
     if ( m_pieceWLoc >= 0 )
         glUniform4f( m_pieceWLoc, w.pieceW[0], w.pieceW[1], w.pieceW[2], w.pieceW[3] );
-    shootLook( slot );
+    t.tiny.shoot( slot );
 
     swapTargets( t.targets );
     m_walk = was;
@@ -4444,27 +4373,7 @@ void EffectShader::drawLook( const ChainWorld &c, float ahead, float photo, int 
         glUniform4f( m_pieceWLoc, w.pieceW[0], w.pieceW[1], w.pieceW[2], w.pieceW[3] );
     glActiveTexture( GL_TEXTURE0 + 34 );
     glBindTexture( GL_TEXTURE_2D, static_cast<GLuint>( prev_frame ) );
-    endLook( state );
-}
-
-float EffectShader::readLook( int slot )
-{
-    if ( !m_trial.pbo )
-        return 1.f;
-    GLint pack = 0;
-    glGetIntegerv( 0x88ED /* GL_PIXEL_PACK_BUFFER_BINDING */, &pack );
-    glBindBuffer( GL_PIXEL_PACK_BUFFER, m_trial.pbo );
-    float rgb[3 * WorldTrial::Texels] = {};
-    if ( const float *p = static_cast<const float *>( glMapBuffer( GL_PIXEL_PACK_BUFFER, GL_READ_ONLY ) ) )
-    {
-        p += slot * WorldTrial::Texels * 4;
-        for ( int i = 0; i < WorldTrial::Texels; ++i )
-            for ( int c = 0; c < 3; ++c )
-                rgb[3 * i + c] = std::max( 0.f, std::min( p[4 * i + c], 1.f ) );
-        glUnmapBuffer( GL_PIXEL_PACK_BUFFER );
-    }
-    glBindBuffer( GL_PIXEL_PACK_BUFFER, static_cast<GLuint>( pack ) );
-    return PictureGuard::structure( rgb, 15, WorldTrial::Texels / 15 );
+    t.tiny.end();
 }
 
 bool EffectShader::drawNextLook()
@@ -4491,7 +4400,7 @@ void EffectShader::judgeNext( float Eb, double now )
     WorldTrial &t = m_trial;
     float       least[2] = { 1e9f, 1e9f };
     for ( int i = 0; i < t.looks; ++i )
-        least[i % 2] = std::min( least[i % 2], readLook( i ) );
+        least[i % 2] = std::min( least[i % 2], t.tiny.structure( i ) );
     if ( m_chain3D )
         least[0] = least[1] = std::min( least[0], least[1] ); // one photo, at every moment
     const WorldJudge::VerdictE v = t.judge.judge( least[0], least[1] );
@@ -4813,7 +4722,7 @@ void EffectShader::stepTrial()
     }
     float least = 1e9f;
     for ( int i = 0; i < t.looks; ++i )
-        least = std::min( least, readLook( i ) );
+        least = std::min( least, t.tiny.structure( i ) );
     if ( job == JobE::FORM )
     {
         judgeForm( least, Eb, now );
@@ -4963,11 +4872,8 @@ void EffectShader::drawActLook( const AudioFeatures &f, int i )
 {
     WorldTrial  &t = m_trial;
     const GLint *locs = m_audioLocs.L;
-    LookStateS   state;
     retireIdleChains(); // the tiny picture goes some time after the lab has left the screen
-    beginLook( state );
-    glBindFramebuffer( GL_FRAMEBUFFER, t.fbo );
-    glViewport( 0, 0, WorldTrial::W, WorldTrial::H );
+    t.tiny.begin();
     // The clocks as they will be at that moment of the act, at the pace they have now.
     const float pace = 0.45f * t.rateA + 1.f / 48.f, when = m_labJob.at[m_labJob.shown ? 0 : i / 2];
     const float acts = static_cast<float>( m_labJob.look.act - m_lab.act() ) + when - m_lab.into();
@@ -4981,7 +4887,7 @@ void EffectShader::drawActLook( const AudioFeatures &f, int i )
             glUniform1f( loc, v );
     };
     const float w = static_cast<float>( m_width ), h = static_cast<float>( m_height );
-    glUniform2f( m_texSizeRcpUni, static_cast<float>( WorldTrial::W ), static_cast<float>( WorldTrial::H ) );
+    glUniform2f( m_texSizeRcpUni, static_cast<float>( OutOfSight::W ), static_cast<float>( OutOfSight::H ) );
     put( m_timeUni, m_exprTime + ahead );
     put( m_sceneTimeUni, m_lastSceneTime + ahead );
     put( locs[AL_ADVANCE], advance );
@@ -4991,7 +4897,7 @@ void EffectShader::drawActLook( const AudioFeatures &f, int i )
     glUniform4f( m_labLoc[0], static_cast<float>( m_labJob.look.act ), when, 1.f, 1.f );
     glUniform3f( m_labLoc[1], m_labJob.look.section, m_labJob.look.section, 1.f );
     glUniform4f( m_labLoc[2], static_cast<float>( m_labJob.look.roll ), 0.f, 0.f, 0.f );
-    shootLook( i );
+    t.tiny.shoot( i );
     glUniform2f( m_texSizeRcpUni, w, h );
     put( m_timeUni, m_exprTime );
     put( m_sceneTimeUni, m_lastSceneTime );
@@ -4999,14 +4905,14 @@ void EffectShader::drawActLook( const AudioFeatures &f, int i )
     put( locs[AL_SCENEADVANCE], f.audioAdvance - m_advanceAtReset );
     put( locs[AL_PHASE], f.audioRotPhase );
     put( m_interpolationUni, m_lastInterp );
-    endLook( state );
+    t.tiny.end();
 }
 
 void EffectShader::judgeActLook()
 {
     float least[2] = { 1e9f, 1e9f };
     for ( int i = 0; i < m_labLooks; ++i )
-        least[i % 2] = std::min( least[i % 2], readLook( i ) );
+        least[i % 2] = std::min( least[i % 2], m_trial.tiny.structure( i ) );
     const bool leaving = m_lab.leaving();
     m_lab.judged( m_labJob, least[0], least[1] );
     static const bool     Log = getenv( "KALEIDO_TRIAL_LOG" ) != nullptr;
