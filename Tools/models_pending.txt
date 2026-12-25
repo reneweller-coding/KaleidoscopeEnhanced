@@ -7,6 +7,10 @@ DetectorSector.glb
 FlapPanel.glb
 HotAirBalloon.glb
 KarstTower.glb
+MusicBoxBarrel.glb
+MusicBoxWorks.glb
+OrreryFrame.glb
+OrreryWheels.glb
 TurbineRotor.glb
 TurbineTower.glb
 WheelCabins.glb

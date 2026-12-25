@@ -14627,6 +14627,90 @@
     <float name="hueP" minValue="0" maxValue="6.28"></float>
   </TextureShader>
 
+  <TextureShader file="..\Scene3D\BrassHeavens.frag" type="scene3d" geom="mesh" model="..\Models\OrreryWheels.glb" model2="..\Models\OrreryFrame.glb" instances="1" mood="calm,dark,space" probability="0.4" complexity="4">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="coolP" minValue="0" maxValue="0.25"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\Scene3D\BrassHeavens.frag" type="scene3d" geom="mesh" model="..\Models\OrreryWheels.glb" model2="..\Models\OrreryFrame.glb" instances="1" mood="dark,dreamy,space" probability="0.4" complexity="4">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="coolP" minValue="0.2" maxValue="0.5"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\Scene3D\BrassHeavens.frag" type="scene3d" geom="mesh" model="..\Models\OrreryWheels.glb" model2="..\Models\OrreryFrame.glb" instances="1" mood="calm,dark,dreamy" probability="0.4" complexity="4">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="coolP" minValue="0" maxValue="0.2"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\Scene3D\BrassHeavens.frag" type="scene3d" geom="mesh" model="..\Models\OrreryWheels.glb" model2="..\Models\OrreryFrame.glb" instances="1" mood="dark,dreamy,space" probability="0.4" complexity="4">
+    <float name="viewP" minValue="3" maxValue="3"></float>
+    <float name="coolP" minValue="0" maxValue="0.3"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\Scene3D\BrassHeavens.frag" type="scene3d" geom="mesh" model="..\Models\OrreryWheels.glb" model2="..\Models\OrreryFrame.glb" instances="1" mood="dark,electronic,space" probability="0.4" complexity="4">
+    <float name="viewP" minValue="3" maxValue="3"></float>
+    <float name="coolP" minValue="0.7" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\Scene3D\BrassHeavens.frag" type="scene3d" geom="mesh" model="..\Models\OrreryWheels.glb" model2="..\Models\OrreryFrame.glb" instances="1" mood="calm,dreamy,cinematic" probability="0.4" complexity="4">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="coolP" minValue="0.6" maxValue="0.9"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\Scene3D\PinnedMelody.frag" type="scene3d" geom="mesh" model="..\Models\MusicBoxBarrel.glb" model2="..\Models\MusicBoxWorks.glb" instances="1" mood="calm,dark,dreamy" probability="0.4" complexity="5">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="coolP" minValue="0" maxValue="0.2"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\Scene3D\PinnedMelody.frag" type="scene3d" geom="mesh" model="..\Models\MusicBoxBarrel.glb" model2="..\Models\MusicBoxWorks.glb" instances="1" mood="dark,dreamy,electronic" probability="0.4" complexity="5">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="coolP" minValue="0.5" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\Scene3D\PinnedMelody.frag" type="scene3d" geom="mesh" model="..\Models\MusicBoxBarrel.glb" model2="..\Models\MusicBoxWorks.glb" instances="1" mood="dark,dreamy,cinematic" probability="0.4" complexity="5">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="coolP" minValue="0" maxValue="0.3"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\Scene3D\PinnedMelody.frag" type="scene3d" geom="mesh" model="..\Models\MusicBoxBarrel.glb" model2="..\Models\MusicBoxWorks.glb" instances="1" mood="calm,dark,cinematic" probability="0.4" complexity="5">
+    <float name="viewP" minValue="3" maxValue="3"></float>
+    <float name="coolP" minValue="0" maxValue="0.3"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\Scene3D\PinnedMelody.frag" type="scene3d" geom="mesh" model="..\Models\MusicBoxBarrel.glb" model2="..\Models\MusicBoxWorks.glb" instances="1" mood="dark,electronic,energetic" probability="0.4" complexity="5">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="coolP" minValue="0.7" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\Scene3D\PinnedMelody.frag" type="scene3d" geom="mesh" model="..\Models\MusicBoxBarrel.glb" model2="..\Models\MusicBoxWorks.glb" instances="1" mood="calm,dark,dreamy" probability="0.4" complexity="5">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="coolP" minValue="0.7" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0" maxValue="6.28"></float>
+  </TextureShader>
+
   <TextureShader file="..\\Scene2D\\NeonSignAlley.frag" type="normal" mood="dark,aggressive,psychedelic" probability="0.45" complexity="8" gpuMs="0.56">
     <rig preset="flat"/>
     <float name="densityP" minValue="0" maxValue="1"></float>
