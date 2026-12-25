@@ -2526,7 +2526,6 @@ TwistLab	5	3	6	4	8	8	8	7	6	4	6
 SelfMapLab	8	4	4	4	8	8	8	3	5	5	7
 BranchLab	8	4	4	4	8	9	9	4	5	6	7
 GrammarLab	5	3	5	4	5	9	8	6	3	4	6
-PhaseLab	8	5	4	6	7	8	8	4	5	6	6
 KaleidoSectorBirth	6	3	6	3	9	8	8	6	8	3	6
 KaleidoMirrorTube	5	2	6	3	9	7	8	6	8	2	5
 KaleidoWithinKaleido	5	2	6	3	9	8	9	6	8	3	6
@@ -2541,3 +2540,4 @@ KaleidoTwinWheels	5	2	5	3	8	8	8	5	7	3	5
 KaleidoShardChamber	6	2	5	3	9	8	9	5	7	4	6
 KaleidoTwoWells	6	4	7	4	9	7	9	6	8	3	6
 KaleidoPetalBloom	7	4	5	3	9	8	9	5	7	4	7
+PhaseLab	8	5	4	6	7	8	8	4	5	6	6
