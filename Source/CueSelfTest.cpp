@@ -4466,7 +4466,7 @@ void musicPatchChecks()
         { return text.find( what ) != std::string::npos; };
         check( view( 0.83 ) && !view( 1.37 ) && !view( 0.23 ), "a number that scales the photo is known as one" );
         check( rivals.size() == 1 && slot( 0.31 ) >= 0
-                   && rivals[0] == std::minmax( slot( 0.31 ), slot( 0.62 ) ),
+                   && rivals[0] == std::pair<int, int>( std::minmax( slot( 0.31 ), slot( 0.62 ) ) ),
                "the two ends of a ramp are known as rivals" );
         check( sites.size() == 1 && has( "kmodAtan( p.y, p.x )" ) && has( "fract( kmodSite( " ) && has( ", 1.0, 1 ))" )
                    && has( "void kmodMain()" ) && has( "FragColor = kmodSeen" )
