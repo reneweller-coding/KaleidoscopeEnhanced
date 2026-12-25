@@ -225,6 +225,39 @@ float open( vec3 p, vec3 to )
     return 1.0 - dark;
 }
 
+/**  The case's lid, which stands open behind the works: walnut with an inlay of brass.
+ *
+ * @param p     Where one looks from. (in)
+ * @param d     The direction (unit). (in)
+ * @param lamp  The light of the lamp over the works. (in)
+ * @param soft  How blurred the picture is, 0..1. (in)
+ * @param back  What is seen past it. (in)
+ *
+ * @return
+ *   The light.
+ **/
+vec3 lid( vec3 p, vec3 d, vec3 lamp, float soft, vec3 back )
+{
+    float s = ( 32.0 - p.z ) / max( d.z, 1e-3 ), w = 0.04 + ( 0.0012 + soft ) * s;
+    vec2  q = p.xy + d.xy * s, e = vec2( 47.0, 20.0 ) - abs( q - vec2( 0.0, 5.0 ) );
+    if ( d.z < 0.01 || min( e.x, e.y ) < -w )
+        return back;
+    float grain = sin( 1.9 * q.y + 1.6 * sin( 0.13 * q.x + 0.31 * q.y ) + 0.5 * sin( 0.9 * q.x + 5.0 * q.y ) );
+    vec3  wood = vec3( 0.150, 0.062, 0.026 ) * ( 0.80 + 0.20 * grain );
+    // the inlay: a double border, a sun of sixteen rays in two rings
+    vec2  c = q - vec2( 0.0, 5.0 );
+    float r = length( c ), rim = min( e.x, e.y ), ray = abs( fract( atan( c.x, c.y ) / 6.2831853 * 16.0 ) - 0.5 );
+    float line = min( min( abs( rim - 2.4 ), abs( rim - 3.3 ) ), min( abs( r - 14.0 ), abs( r - 12.6 ) ) );
+    line = min( line, max( ( 0.5 - ray ) * 6.2831853 / 16.0 * r - 1.1 * max( 1.0 - r / 11.8, 0.0 ),
+                           max( r - 11.8, 2.2 - r ) ) );
+    float gold = ( 1.0 - smoothstep( 0.11, 0.11 + w, line ) ) * min( 1.0, 0.22 / w );
+    vec3  at = vec3( q, 32.0 ), to = DESK - at;
+    float d2 = dot( to, to ), shade = open( at - vec3( 0.0, 0.0, 0.1 ), to / sqrt( d2 ) );
+    vec3  light = lamp * 2600.0 / ( d2 + 40.0 ) * -to.z / sqrt( d2 ) * ( 0.06 + 0.94 * shade );
+    vec3  col = mix( wood, vec3( 0.75, 0.46, 0.15 ), gold ) * ( 0.75 * light + 0.030 * lamp );
+    return mix( back, col, smoothstep( -w, w, min( e.x, e.y ) ) );
+}
+
 /**  The barrel as the polished steel of the comb mirrors it.
  *
  * @param p     The place on the steel. (in)
@@ -281,7 +314,7 @@ void main()
     vec3  lamp = mix( vec3( 1.0, 0.68, 0.36 ), vec3( 0.70, 0.60, 0.52 ), coolP ) * ( 0.76 + 0.36 * audioSwell );
     if ( vPart == 0 )
     {
-        col = room( d, 0.0 );
+        col = lid( vEye, d, lamp, 0.0, room( d, 0.0 ) );
         dist = 90.0;
     }
     else
@@ -313,9 +346,12 @@ void main()
         vec3  to = DESK - p;
         float d2 = dot( to, to ), gloss = 2.0 / ( pow( rough, 4.0 ) + 0.004 + turn );
         to /= sqrt( d2 );
-        vec3  pool = lamp * 900.0 / ( d2 + 40.0 ) * open( p + n * 0.05, to ) * smoothstep( -0.05, 0.75, to.y );
+        vec3 pool = lamp * 900.0 / ( d2 + 40.0 ) * open( p + n * 0.05, to ) * smoothstep( -0.05, 0.75, to.y );
+        if ( p.y < -14.0 ) // the table under it all: a round pool of lamplight
+            pool *= 1.0 + 3.5 * exp( -dot( p.xz - DESK.xz, p.xz - DESK.xz ) / 1100.0 );
         float nl = max( dot( n, to ), 0.0 ),
               gleam = pow( max( dot( n, normalize( to - d ) ), 0.0 ), gloss ) * ( gloss + 2.0 ) * 0.125;
+        seen = lid( p, r, lamp, soft, seen );
         if ( vPart > 1 )
             seen = barrel( p, r, lamp, seen );
         col = fres * seen

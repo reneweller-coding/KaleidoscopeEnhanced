@@ -137,15 +137,47 @@ the model's file, so the vertex shader knows it by its height and turns it at it
 the ratio of the teeth, and their teeth lie between those of the wheel.
 
 * The lamp is the only strong light.  A pixel asks for every planet and every wheel whether it stands in the way (a wheel is a rim, spokes and a
-  hub, worked out as such), so the shadows of the spokes wander over the table and over the vault.
+  hub, worked out as such), so the shadows of the spokes wander over the table.  The vault keeps no shadows: a planet's, sixty metres off,
+  was a round, soft, dark spot there, and looked like a stain.
 * Music: 64 lamps on the table's rim are the spectrum, the planets glow by pitch class, on the beat a wave of light runs outwards from the sun.
 
 **PinnedMelody.**  A barrel of brass, twenty metres through, with 331 pins; a comb of 48 steel teeth, the bass on the left.  The pins are a tune
 (broken chords, a bass, a melody; `score()` in `tune.py`), and the same table stands in the shader as bits.  So a tooth is bent up by exactly the pin that
 one sees coming, slips off it, trembles and lights up in that moment.  How brightly a tooth glows is its band of the spectrum; the lamps in the
-dark behind the works, out of focus, are the pitch classes.
+dark behind the works, out of focus, are the pitch classes.  The case's lid of walnut with a sun of brass stands open behind them (worked out, not
+in the model).
 
 * **Turned, not sawn.**  A ring of 17 m radius made as a plate puts a chart of 35 x 35 m on the sheet, empty in its middle: the frame had 28
   texels a unit and used 12 % of its sheet.  The same rings as bodies of revolution: 63 texels a unit, 60 % used.
 
 **Looked at**: the four views of each, on the processor.  Not measured: GPU time, continuity, the reaction to real music.
+
+## 25.12.2026 (E, fourth pair): a forest of kelp, and an observatory that opens to the stars
+
+| scene | models | triangles | drawn | files |
+|---|---|---|---|---|
+| **KelpSanctum** | SilverFishRow, GiantKelp | 7,296 + 7,630 | 90 times: 2,160 fish, 90 plants | 6.3 MB |
+| **StarAperture** | OpenDomeHall, HexEyeTelescope | 47,812 + 17,660 | once | 9.6 MB |
+
+KelpSanctum is meant to replace BaitBallVortex, which is still there; the observatory is new.  Builders: `Tools/workshop/kelp.py`, `vault.py`.
+
+**KelpSanctum.**  Three shoals of 720 fish wind through a forest of giant kelp, thirty-six metres high, by day, in the evening and by moonlight.  The
+surface is seen from below as it is: a bright window straight above, a mirror of the dark beside it, both broken by the waves.
+
+* Twenty-four fish lie side by side in the model, each painted differently; the vertex shader takes the row apart.  A fish's place in its shoal comes from
+  the golden ratio, so they keep their distance without looking for each other, and all turn about the shoal's line at one pace.
+* The plants' places are a table, thrown so that none stands in the shoals' way or in the camera's.
+* Music: the shoal is a spectrum from head to tail (a row of lights along every fish), on the beat a turn runs through it and flank after flank flashes,
+  the kelp's floats glow by pitch class.
+
+**StarAperture.**  The hall of an observatory by night: red lamps under the gallery, a telescope with a mirror of sixty hexagons, and a dome whose two
+doors slide apart in the first fifteen seconds.  Then the Milky Way stands in the slit, or the moon, whose light falls as a shaft through the haze
+and wanders over floor and ribs.
+
+* Dome, doors and the telescope's tube lie in storeys of their own and are turned, slid and lifted by the vertex shader.
+* The mirror is the instrument: the hexagons in a spiral, the bass in the middle, each as bright as its band, and a column of their light over it.
+
+**Looked at**: both scenes in all four camera places, in a picture tool that runs the shaders on the processor.  Not measured: the time on the graphics
+card (in that tool KelpSanctum took about ten times as long as FogHarp: waves, shafts of light and floating specks for
+every pixel), continuity between pictures, and
+the reaction to real music.
