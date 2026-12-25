@@ -329,8 +329,8 @@ static bool isMirrorFx( const char *fragPath )
 /**  Tells whether a scene gains by mirrors in front of it (see SceneScheduler.h).
  *
  * Ships, stations and rooms do most; a flat scene has to be a full picture (its show value, where the preset gives
- * one, and some life).  A scene that is a kaleidoscope, a mandala or a rosette itself has its own mirrors: two symmetries over
- * each other spoil both.  A lab makes its own forms.
+ * one, and some life).  A scene that is a kaleidoscope, a mandala or a rosette itself has its own mirrors: two
+ * symmetries over each other spoil both.  A lab makes its own forms.
  **/
 bool SceneScheduler::suitsMirrors( unsigned int idx ) const
 {
@@ -340,7 +340,8 @@ bool SceneScheduler::suitsMirrors( unsigned int idx ) const
     const char *name = fragBase( tex[idx]->fragmentName() );
     if ( !name )
         return false;
-    static const char *own[] = { "Kaleid", "Mirror", "Mandala", "Rosette", "Rosace", "RoseWindow", "Symmetr", "Lab2D", "Lab3D" };
+    static const char *own[] = { "Kaleid", "Mirror", "Mandala", "Rosette", "Rosace",
+                                 "RoseWindow", "Symmetr", "Lab2D", "Lab3D" };
     for ( const char *o : own )
         if ( strstr( name, o ) )
             return false;
@@ -359,8 +360,8 @@ void SceneScheduler::keepMirrorsToTheirScenes()
 {
     const std::vector<EffectShader *> &comb = *m_fxShaders;
     const bool                         shown = isMirrorFx( comb[m_actFx]->fragmentName() );
-    if ( ( !shown && !isMirrorFx( comb[m_nextFx]->fragmentName() ) ) || m_forcedNextFx >= 0 || m_fxState != 0 || m_fxRunOn
-         || ( suitsMirrors( m_actTexture ) && ( m_texState == 0 || suitsMirrors( m_nextTexture ) ) ) )
+    if ( ( !shown && !isMirrorFx( comb[m_nextFx]->fragmentName() ) ) || m_forcedNextFx >= 0 || m_fxState != 0
+         || m_fxRunOn || ( suitsMirrors( m_actTexture ) && ( m_texState == 0 || suitsMirrors( m_nextTexture ) ) ) )
         return;
     for ( unsigned int i = 0; i < comb.size(); ++i )
     {

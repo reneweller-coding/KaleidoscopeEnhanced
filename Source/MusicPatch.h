@@ -135,16 +135,43 @@ inline uint32_t ownVoices( const std::string &src )
     };
     static constexpr uint32_t Harmony = 1u << FIFTHS_X | 1u << FIFTHS_Y | 1u << THIRDS_X | 1u << THIRDS_Y;
     static const EntryS       T[] = {
-        { "audioKick", 1u << KICK },          { "audioBeat", 1u << KICK },          { "audioDownbeat", 1u << KICK },
-        { "audioSnare", 1u << SNARE },        { "audioOnset", 1u << SNARE },        { "audioHat", 1u << HAT },
-        { "audioMelodyPitch", 1u << MELODY }, { "audioMelodyPhase", 1u << MELODY }, { "audioMelody", 1u << MELODY },
-        { "audioPitch", 1u << MELODY },       { "audioChroma", Harmony },           { "audioHarmChange", Harmony },
-        { "audioHarmAdvance", Harmony },      { "audioCentroid", 1u << TIMBRE },    { "audioRolloff", 1u << TIMBRE },
-        { "audioSpread", 1u << TIMBRE },      { "audioFlatness", 1u << TIMBRE },    { "audioRoughness", 1u << ROUGH },
-        { "audioStereoBal", 1u << PANORAMA }, { "audioStereoL", 1u << PANORAMA },   { "audioStereoR", 1u << PANORAMA },
-        { "audioStereo", 1u << WIDTH },       { "audioPhrasePos", 1u << PHRASE },   { "audioPhraseLeft", 1u << RUNUP },
-        { "audioBarPhase", 1u << PHRASE },    { "audioBuildUp", 1u << BUILDUP },    { "audioSwell", 1u << SWELL },
-        { "audioLevel", 1u << SWELL },        { "audioArousal", 1u << SWELL } };
+        { "audioKick", 1u << KICK },
+        { "audioBeat", 1u << KICK },
+        { "audioDownbeat", 1u << KICK },
+        { "audioSnare", 1u << SNARE },
+        { "audioOnset", 1u << SNARE },
+        { "audioHat", 1u << HAT },
+        { "audioMelodyPitch", 1u << MELODY },
+        { "audioMelodyPhase", 1u << MELODY },
+        { "audioMelody", 1u << MELODY },
+        { "audioPitch", 1u << MELODY },
+        { "audioChroma", Harmony },
+        { "audioHarmChange", Harmony },
+        { "audioHarmAdvance", Harmony },
+        { "audioCentroid", 1u << TIMBRE },
+        { "audioRolloff", 1u << TIMBRE },
+        { "audioSpread", 1u << TIMBRE },
+        { "audioFlatness", 1u << TIMBRE },
+        { "audioRoughness", 1u << ROUGH },
+        { "audioStereoBal", 1u << PANORAMA },
+        { "audioStereoL", 1u << PANORAMA },
+        { "audioStereoR", 1u << PANORAMA },
+        { "audioStereo", 1u << WIDTH },
+        { "audioPhrasePos", 1u << PHRASE },
+        { "audioPhraseLeft", 1u << RUNUP },
+        { "audioBarPhase", 1u << PHRASE },
+        { "audioBuildUp", 1u << BUILDUP },
+        { "audioSwell", 1u << SWELL },
+        { "audioLevel", 1u << SWELL },
+        { "audioArousal", 1u << SWELL },
+        // what hears the drums a moment ahead, or by their pattern, shows them all the same
+        { "audioKickNext", 1u << KICK },
+        { "audioSnareNext", 1u << SNARE },
+        { "audioHatNext", 1u << HAT },
+        { "audioGroove", 1u << KICK | 1u << SNARE | 1u << HAT },
+        { "audioSoundLayerLevel", 1u << LAYER | 1u << LAYER_2 | 1u << LAYER_3 | 1u << LAYER_4 | 1u << LAYER_5 },
+        { "audioBassPitch", 1u << BASS },
+        { "audioBassLean", 1u << BASS } };
     const auto word = []( char c )
     { return std::isalnum( static_cast<unsigned char>( c ) ) || c == '_'; };
     uint32_t bits = 0u;
@@ -295,7 +322,8 @@ public:
         const size_t i = static_cast<size_t>( v );
         const float  a = std::sqrt( std::max( m_var[i], 0.f ) ) / voice( v ).full
                          * ( 1.f - smooth( ( m_quiet[i] - 12.f ) / 8.f ) );
-        const float sure = v == MELODY ? 1.4f * m_conf : v == BASS ? 1.4f * m_bass : 1.f;
+        const float  sure = v == MELODY ? 1.4f * m_conf : v == BASS ? 1.4f * m_bass
+                                                                    : 1.f;
         return std::clamp( a * std::clamp( sure, 0.f, 1.f ), 0.f, 1.f );
     }
     /**  Whether a drum or a tune pauses: alive() believes in it for a while yet, but it is no time to give it a place.
