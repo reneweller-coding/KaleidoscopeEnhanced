@@ -477,7 +477,8 @@ vec4 ctlWork(int x, bool fresh)
     bool other = abs(w.y - a.y) > 0.1 || abs(w.z - a.z) > 1e-3 || abs(w.x - a.x) > 0.1;
     if (fresh || (other && b.x <= 0.0 && a.w > 0.5)) {        // the next process begins on what the last one left
         if (x == 0) return vec4(w.xyz, 0.0);
-        return vec4(0.0, healsBefore(w.y) && !fresh ? 0.0 : 1.0, w.w, fresh ? 1.0 : b.w);
+        bool heals = healsBefore(w.y) && abs(w.y - a.y) > 0.5 && !fresh;   // a new section rolls the same act anew: that is no reason to heal again
+        return vec4(0.0, heals ? 0.0 : 1.0, w.w, fresh ? 1.0 : b.w);
     }
     if (x == 0) return vec4(a.xyz, a.w + (b.y >= 1.0 ? Dt : 0.0));
     float env = other && a.w > 8.0 ? b.x - Dt / 2.5 : (b.y >= 1.0 ? b.x + Dt / 1.5 : b.x);
