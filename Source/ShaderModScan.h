@@ -2208,7 +2208,7 @@ private:
     }
 
     /**  True for the shared helpers whose constants are not a scene's own: hashing, noise, colour conversion, the
-     * photo lookups, the house finish, the rhythm clocks.
+     * photo lookups, the house finish, the rhythm clocks, what a note of audioNotes means (notePitch() ..).
      *
      * @param f  The function's name. (in)
      *
@@ -2229,7 +2229,7 @@ private:
         for ( const char *p : Parts )
             if ( l.find( p ) != std::string::npos )
                 return true;
-        return l.rfind( "img", 0 ) == 0;
+        return l.rfind( "img", 0 ) == 0 || l.rfind( "note", 0 ) == 0;
     }
 
     /**  True for a hash or a random function by its name: not continuous in its argument.

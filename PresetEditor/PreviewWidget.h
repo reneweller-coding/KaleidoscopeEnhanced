@@ -34,6 +34,7 @@
 #include "../Source/AudioConditioner.h"
 #include "../Source/CfxTypes.h"
 #include "../Source/FrameParts.h"
+#include "../Source/NoteGuess.h"
 #include "../Source/PhotoDepth.h"
 #include "ComputeFXPreview.h"
 #include "Scene3DPreview.h"
@@ -490,6 +491,8 @@ private:
     QElapsedTimer    m_wavClock;           ///< Wall clock driving timeline playback; restarted by setAudioTimeline().
     float            m_tlPrevT = 0.f;      ///< #m_wavClock at the frame before, seconds.
     AudioConditioner m_conditioner;        ///< Makes of the WAV's raw features what the shaders get.
+    ScoreNotes       m_notes;              ///< The notes that sound in it.
+    NoteGuess        m_noteGuess;          ///< Says which, from the raw features.
     AudioFeatures    m_features;           ///< The music of the frame being drawn (paintGL()).
 
 private:

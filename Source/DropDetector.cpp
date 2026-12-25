@@ -45,8 +45,7 @@ bool DropDetector::process( AudioFrame &frame, bool newBuildUp, FILE *trace )
 void DropDetector::buildUp( const AudioFrame &frame )
 {
     float a_bias = 1.f / static_cast<float>( m_bldWarm + 1 );
-    if ( m_bldWarm < 1000000 )
-        ++m_bldWarm;
+    ++m_bldWarm;
     const float a_f = std::max( 0.0067f, a_bias ); // tau ~1.5 s at 100 blocks/s
     const float a_s = std::max( 0.001f, a_bias );  // tau ~10 s
     m_bldFastOnset += a_f * ( frame.onsetRate - m_bldFastOnset );
@@ -261,7 +260,7 @@ bool DropDetector::drop( AudioFrame &frame )
         dropped = true;
         fprintf( stderr, "DROP #%d (bass back to %.1f dB of the groove after %s %.1f s, t=%.1fs)\n",
                  m_dropCount, fast_db - groove, after_gap ? "a gap of" : "a vacuum of",
-                 after_gap ? m_dropGapSecs : m_dropVacuumSecs, m_bldWarm * 0.01f );
+                 after_gap ? m_dropGapSecs : m_dropVacuumSecs, static_cast<float>( m_bldWarm ) * 0.01f );
     }
     m_dropPulse *= 0.985f; // ~1.5 s tail
     frame.out.dropPulse = m_dropPulse;
@@ -293,7 +292,7 @@ void DropDetector::stop( AudioFrame &frame )
                 m_stopActive = true;
                 m_stopBlocks = 0;
                 fprintf( stderr, "BREAK: stop detected (t=%.1fs)\n",
-                         m_bldWarm * 0.01f );
+                         static_cast<float>( m_bldWarm ) * 0.01f );
             }
         }
         else
@@ -309,7 +308,7 @@ void DropDetector::stop( AudioFrame &frame )
             {
                 m_breakSlam = 1.f;
                 fprintf( stderr, "BREAK: slam-back after %.2fs (t=%.1fs)\n",
-                         m_stopBlocks * 0.01f, m_bldWarm * 0.01f );
+                         m_stopBlocks * 0.01f, static_cast<float>( m_bldWarm ) * 0.01f );
             }
             m_stopBlocks = 0;
         }

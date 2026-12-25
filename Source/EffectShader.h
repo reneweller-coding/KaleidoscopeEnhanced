@@ -445,6 +445,12 @@ public:
     {
         m_probability = probability;
     };
+    /**  The probability threshold used by useShader().
+     *
+     * @return
+     *   0..1; 0: nothing rolls this entry, only a ship's story calls it (VoyagePlanner).
+     **/
+    float probability() const { return m_probability; }
     /**  Sets the scene's show value (Tools/preset_fit.tsv's interest, which the generator writes into the preset).
      *
      * @param interest  0..10; 0 when the preset does not say. (in)
@@ -1490,7 +1496,7 @@ protected:
     struct AudioLocCache
     {
         GLuint progId = 0; /**< Program id the locations were resolved for; 0 = never resolved. */
-        GLint  L[128];     /**< Uniform location per AudioLocE enum value (index AL_*), -1 where the program lacks that
+        GLint  L[192];     /**< Uniform location per AudioLocE enum value (index AL_*), -1 where the program lacks that
                               uniform; only the first AL_COUNT entries are filled (EffectShader.cpp asserts it fits:
                               at 96 the photo depth's uniforms of 26.11.2026 ran past the end). */
     };

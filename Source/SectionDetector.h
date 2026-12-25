@@ -73,12 +73,13 @@ private:
     int   m_secMedTick = 0;                                       ///< Frames until the median is taken again.
     float m_secNovMed = 0.f;                                      ///< Their median.
     float m_secNovelty = 0.f; ///< The novelty over its median of the last minute; see AudioFeatures::sectionNovelty.
-    int   m_secWarm = 0;      ///< Blocks since start (the fingerprint's EMA settles on it).
     int   m_secCooldown = 0;                                      ///< Frames until the next section trigger is allowed.
     bool  m_secPending = false; ///< A change found in the last frame, published in this one unless a drop came.
     int   m_secPendingDrops = 0;                                  ///< AudioFeatures::dropCount when it was found.
     float m_secThr = 2.5f;    ///< The relative novelty a change must exceed (see AudioFeatures::sectionThreshold).
     int   m_sectionCount = 0; ///< Cumulative section-change count; see AudioFeatures::sectionCount.
+
+    long long m_secWarm = 0; ///< Blocks since the start: the fingerprint's EMA settles on it, the log line's clock.
 
     /** Song-structure memory: spectral fingerprints of the sections heard so far.
      *

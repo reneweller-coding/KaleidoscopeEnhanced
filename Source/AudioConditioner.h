@@ -28,6 +28,7 @@
 // PresentPass/SceneScheduler).
 
 #include "AudioFeatures.h"
+#include "ScoreHarmony.h"
 
 #include <cmath>
 
@@ -46,6 +47,9 @@
  * update() hands the frame from stage to stage (the private structs Bands .. Direction, each with its own state and one
  * step()); what a stage leaves for a later one is in Step.  A value the analyser newly publishes gets its slew in the
  * stage it belongs to, or a stage of its own: a struct, a member, a line in update().
+ *
+ * While an instrument says its notes (Context::notes), the harmony and the tune are its word and not the analyser's
+ * guess: ScoreHarmony lays them over the snapshot before the stages read it, and the stages treat them alike.
  **/
 class AudioConditioner
 {
@@ -106,8 +110,8 @@ public:
      **/
     struct Context
     {
-        float globalTime = 0.f;   ///< Wall-clock seconds since start (day/night cycle, camera drift/gate-weave,
-                                  ///< KALEIDO_REGIE_TEST timing).
+        double globalTime = 0.0;  ///< Wall-clock seconds since start (day/night cycle, camera drift/gate-weave,
+                                  ///< KALEIDO_REGIE_TEST timing); a double: a show runs for days.
         float meshUp = 0.f;       ///< Slewed "a loaded-model scene is up" (see RenderPipeline::m_meshUp): damps the
                                   ///< beat-driven camera punch/shake/sway, whose full-frame pump reads as the MODEL
                                   ///< twitching.
@@ -132,6 +136,7 @@ public:
         float spectroFill = 0.f;  ///< GpuSims::spectroFillNorm() -- spectrogram ring fill.
         bool  cueBar = false;     ///< A score cue's bar line landed this frame (CueReceiver.h): the bar position and
                                   ///< the phrase grid snap to it.
+        const ScoreNotes *notes = nullptr; ///< The notes and layers the instruments say, moved on already, or none.
     };
 
     /**  Advances every envelope/slew/integrator by @p rawDt and returns the processed AudioFeatures copy.
@@ -334,7 +339,9 @@ private:
      **/
     struct Step
     {
-        const AudioFeatures &audio;                ///< The raw snapshot.
+        const AudioFeatures &audio;                ///< The raw snapshot, with what the notes say laid over it.
+        const AudioFeatures &heard;                ///< The raw snapshot as the analyser made it.
+        const ScoreHarmony  &score;                ///< What the notes say of the harmony and of the notes that begin.
         const Context       &ctx;                  ///< The frame's inputs that are not audio.
         AudioFeatures       &out;                  ///< The working copy: what update() returns.
         float                dt = 0.f;             ///< Seconds since the last frame, 0 .. 0.1.
@@ -342,6 +349,7 @@ private:
         float                beatPhase = 0.f;      ///< The continuous beat phase, 0..1, no lead (Clock).
         float                phaseLead = 0.f;      ///< The same with the lead: beatPhase as published (Clock).
         bool                 downbeatTick = false; ///< A downbeat landed this frame (Clock).
+        float                accent = 0.f;         ///< The bar's first beat, as a pulse (Clock).
         float                calm = 0.f;           ///< 0 a beat .. 1 a drone (CalmMusic).
         float                calmSwell = 0.f;      ///< The loudness in the piece's own range, 0..1 (CalmMusic).
         float                chordNow = 0.f;       ///< The harmonic change against its own peak (CalmMusic).
@@ -433,8 +441,17 @@ private:
         float m_prevRawDownbeat = 0.f; ///< Previous frame's raw audio.downbeat, for downbeat rising-edge detection.
         bool  m_downbeatTick = false;  ///< True for THIS frame when a downbeat lands.
         // ---- 8-bar phrase (where the next drop can land) ----
-        float m_phraseBeats = 0.f;    ///< Beats integrated from the tempo since the last drop (the phrase anchor).
-        int   m_phraseDrop = 0;       ///< audio.dropCount at the last phrase reset.
+        double m_phraseBeats = 0.0; ///< Beats integrated from the tempo since the last drop (the phrase anchor).  A
+                                    ///< double: a float ran 5 to 12 % wrong after 4.6 h without a drop.
+        int   m_phraseDrop = 0;     ///< audio.dropCount at the last phrase reset.
+        float m_barBeats = 0.f;     ///< Where the bar is, in beats: counted, or found.
+        // ---- what the phrase finder has found ----
+        bool  m_found = false;        ///< It is sure of the phrase's count.
+        bool  m_barFound = false;     ///< It is sure of the bar's first beat.
+        float m_foundBeats = 0.f;     ///< Where the bar is by it, 0..4 beats.
+        float m_sinceOne = 1e3f;      ///< Seconds since that bar began: a bar begins once.
+        float m_sinceCue = 1e3f;      ///< Seconds since a score named a bar line.
+        float m_foundConf[2] = {};    ///< phraseConf and barConf as the shaders get them, over a second.
         float m_phrasePos = 0.f;      ///< 0..1 inside the current 8-bar phrase.
         float m_barShow = 0.f;        ///< The bar phase the shaders see: glides toward the counted bar (glideClock()).
         float m_barPace = 1.f;        ///< The shown bar's pace against the tempo's (glideClock()).
@@ -469,6 +486,66 @@ private:
         float m_pulseShown[3] = {}; ///< m_pulseSlew with its corners rounded: chordPulse, strikePulse, timbrePulse.
         float m_chordNow = 0.f;     ///< The harmonic change now against its own peak, before the envelope.
         float m_calmSwell = 0.f;    ///< The calm swell -- the loudness in its own range -- at most 0.35 a second.
+    };
+
+    /** The layers of the sound, smoothed for the picture. */
+    struct Layers
+    {
+        /**  One frame: soundLayerLevel, soundLayerBright, soundLayerTonal.
+         *
+         * @param s  The frame's step. (in/out)
+         **/
+        void step( Step &s );
+
+        float m_level[AudioFeatures::SoundLayerPlaces] = {};  ///< The levels: at most three a second, over 0.15 s.
+        float m_bright[AudioFeatures::SoundLayerPlaces] = {}; ///< Where the layers lie, over a second.
+        float m_tonal[AudioFeatures::SoundLayerPlaces] = {};  ///< What they are made of, over a second.
+    };
+
+    /** The bass's note, on the keyboard and in the piece's own range. */
+    struct Bass
+    {
+        /**  One frame: bassPitch, bassConf, bassLean.
+         *
+         * @param s  The frame's step. (in/out)
+         **/
+        void step( Step &s );
+
+        OwnRange m_range;       ///< Where the bass usually is.
+        float    m_pitch = 0.f; ///< bassPitch over a quarter of a second.
+        float    m_conf = 0.f;  ///< bassConf over half a second.
+        float    m_lean = 0.f;  ///< bassLean over 0.6 s.
+    };
+
+    /** The groove: the ways to the hits that are due, the bar's clock, the pattern as a shape. */
+    struct Groove
+    {
+        /**  One frame: groove, grooveBar, grooveNext, grooveSince, grooveRamp, grooveSure, grooveConf .. grooveSwing.
+         *
+         * @param s  The frame's step. (in/out)
+         **/
+        void step( Step &s );
+        /**  The way to a register's next hit, and down again after it.
+         *
+         * @param d  The register. (in)
+         *
+         * @return
+         *   0..1, 1 at the hit.
+         **/
+        float way( int d ) const;
+
+        float m_shown = 0.f; ///< How much of it may show: the confidence and the gate, over 0.6 s.
+        float m_next[3] = { AudioFeatures::GrooveNever, AudioFeatures::GrooveNever,
+                            AudioFeatures::GrooveNever }; ///< Seconds until the next hits as the show sees them, i.e.
+                                                          ///< with the lead: clocks of their own.
+        float m_since[3] = { AudioFeatures::GrooveNever, AudioFeatures::GrooveNever,
+                             AudioFeatures::GrooveNever };    ///< Seconds since the last ones, likewise.
+        float m_sure[3] = {};                                 ///< How sure the hits are, over a tenth of a second.
+        float m_ramp[3] = {};                                 ///< grooveRamp: way(), at most 11.5 a second.
+        float m_bar = 0.f; ///< grooveBar: glides after the analyser's (glideClock()).
+        float m_barPace = 1.f;                                ///< Its pace against the tempo's.
+        float m_pattern[AudioFeatures::GroovePlaces][3] = {}; ///< groove over a quarter of a second.
+        float m_kind[4] = {};                                 ///< Departure, density, syncopation, swing, smoothed.
     };
 
     /** The slow loudness: the swell the frame may follow, and the fade-out at a song's end. */
@@ -738,9 +815,36 @@ private:
         float m_prevShockDrop = 0.f; ///< Previous frame's dropPulse, for drop rising-edge detection.
     };
 
+    /** The notes that sound, for the scenes that give each a place of its own. */
+    struct Notes
+    {
+        /**  One frame: notes, noteCount.
+         *
+         * @param s  The frame's step. (in/out)
+         **/
+        static void step( Step &s );
+    };
+
+    /** The layers of the sound: what the instruments say, over what is there. */
+    struct ToldLayers
+    {
+        /**  One frame: soundLayerLevel, soundLayerBright, soundLayerTonal, crossfaded by ScoreNotes::layerPresence().
+         *
+         * @param s  The frame's step. (in/out)
+         *
+         * It is the last stage, so that it finds whatever the analyser and another stage have put there.
+         **/
+        static void step( Step &s );
+    };
+
+    ScoreHarmony m_score; ///< The harmony and the tune as the notes say them.
+
     Bands       m_bands;       ///< Spectrum and band levels.
     MusicGate   m_musicGate;   ///< Is this music?
     Clock       m_clock;       ///< Beat, bar and phrase.
+    Groove      m_groove;      ///< The pattern of the bar and its next hits.
+    Layers      m_layers;      ///< The layers of the sound.
+    Bass        m_bass;        ///< The bass's note.
     CalmMusic   m_calmMusic;   ///< The piece's own range and its slow pulses.
     Swell       m_swell;       ///< The slow loudness, the fade-out.
     MelodyRing  m_melody;      ///< The tune of the last seconds.

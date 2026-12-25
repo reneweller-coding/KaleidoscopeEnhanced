@@ -10,6 +10,7 @@
  */
 
 #include "MelodyTracker.h"
+#include "ToneSpace.h"
 
 #include <algorithm>
 #include <cmath>
@@ -61,8 +62,7 @@ void MelodyTracker::process( AudioFrame &frame )
         float pitch_hz = static_cast<float>( pitch_bin ) * static_cast<float>( frame.sampleRate )
                          / static_cast<float>( FFTSize );
         // Log-normalise 60..1200 Hz → 0..1
-        float pitch_norm = ( std::log2( pitch_hz + 1.f ) - std::log2( 61.f ) )
-                           / ( std::log2( 1201.f ) - std::log2( 61.f ) );
+        float pitch_norm = tones::melodyScale( pitch_hz );
         pitch_norm = std::max( 0.f, std::min( pitch_norm, 1.f ) );
         // Slow smoothing — HPS can octave-jump frame to frame, and several shaders
         // use the pitch for hue/scale; this keeps those colour/size changes gradual.
@@ -95,8 +95,7 @@ void MelodyTracker::process( AudioFrame &frame )
             }
             float hz_m = static_cast<float>( bin_m ) * static_cast<float>( frame.sampleRate )
                          / static_cast<float>( FFTSize );
-            float norm_m = ( std::log2( hz_m + 1.f ) - std::log2( 61.f ) )
-                           / ( std::log2( 1201.f ) - std::log2( 61.f ) );
+            float norm_m = tones::melodyScale( hz_m );
             norm_m = std::max( 0.f, std::min( norm_m, 1.f ) );
             m_voiceMel += 0.05f * ( voicing( bin_lo2, bin_hi, best_m ) - m_voiceMel );
             m_melVoiced = m_melVoiced ? m_voiceMel > 7.f : m_voiceMel > 10.f;

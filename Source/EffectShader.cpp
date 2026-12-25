@@ -863,11 +863,18 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
         if ( locs[id] >= 0 )
             glUniform1fv( locs[id], count, v );
     } );
+    eachVectors( f, [=]( int id, int count, const float *v )
+    {
+        if ( locs[id] >= 0 )
+            glUniform4fv( locs[id], count, v );
+    } );
     // ---- by hand: its rows HOST_INPUT (here and below the formulas) ----
     if ( locs[AL_STBANDL] >= 0 )
         glUniform3f( locs[AL_STBANDL], f.stereoLowL, f.stereoMidL, f.stereoHighL );
     if ( locs[AL_STBANDR] >= 0 )
         glUniform3f( locs[AL_STBANDR], f.stereoLowR, f.stereoMidR, f.stereoHighR );
+    if ( locs[AL_NOTECOUNT] >= 0 )
+        glUniform1i( locs[AL_NOTECOUNT], f.noteCount );
 
     // ---- MODULATION: the free knobs and constants move (Modulation.h) ----
     applyModulation( f );

@@ -31,6 +31,11 @@ SOURCES += \
     Source/Configuration.cpp \
     Source/CueReceiver.cpp \
     Source/CueSelfTest.cpp \
+    Source/BassLine.cpp \
+    Source/SoundLayers.cpp \
+    Source/PhraseFinder.cpp \
+    Source/GrooveTracker.cpp \
+    Source/AnalysisSelfTest.cpp \
     Source/EffectShader.cpp \
     Source/ExprEval.cpp \
     Source/glcore.cpp \
@@ -120,6 +125,11 @@ HEADERS += \
     Source/Configuration.h \
     Source/coreclock.h \
     Source/CueReceiver.h \
+    Source/BassLine.h \
+    Source/SoundLayers.h \
+    Source/PhraseFinder.h \
+    Source/GrooveTracker.h \
+    Source/AnalysisSelfTest.h \
     Source/EffectShader.h \
     Source/ExprEval.h \
     Source/FeatureDelay.h \
@@ -189,6 +199,9 @@ HEADERS += \
     Source/SceneScheduler.h \
     Source/ScoreCues.h \
     Source/ScoreNotes.h \
+    Source/NoteGuess.h \
+    Source/ScoreHarmony.h \
+    Source/ToneSpace.h \
     Source/SettingsFile.h \
     Source/shader_setup.h \
     Source/ShaderForge.h \

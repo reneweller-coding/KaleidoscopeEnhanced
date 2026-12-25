@@ -16,8 +16,8 @@ Steps (each with its own threshold; --skip leaves steps out):
              scanner, Kaleidoscope.exe --knobclock: audio values, moving knobs and a transition's progress as a
              factor of a growing clock, against Tools/knob_clock_baseline.tsv), check_sawtooth_pulse.py (no
              pulse that a fract() of the clock starts at full strength, against Tools/sawtooth_baseline.tsv) and
-             check_scenegen_drift.py (every generated shader says what its source says;
-             about a minute and a half) -- the standing rules
+             check_scenegen_drift.py (every generated shader says what its source says; about a minute and a half)
+             and ship_stories.py --check (the ships' stories in Komplett.xml are as it writes them) -- the standing rules
   buildlists Tools/check_build_lists.py -- CMakeLists.txt and Kaleidoscope.pro list what the vcxproj builds;
              Tools/check_settings_path.py -- the settings file is named in SettingsFile.h only;
              Tools/remove_scenes.py --check -- no table, baseline, project or picture names a scene that is gone
@@ -87,6 +87,7 @@ def step_rules():
               ("audio inputs", [PY, "Tools/audio_inputs.py", "--check"]),
               ("strings", [PY, "Tools/check_strings.py"]),
               ("mood tags", [PY, "Tools/check_mood_tags.py"]),
+              ("ship stories", [PY, "Tools/ship_stories.py", "--check"]),
               ("shake", [PY, "Tools/shake_scan.py", "--summary", "--baseline", "Tools/shake_baseline.tsv"]),
               ("next step", [PY, "Tools/check_next_step.py"]),
               ("pass uniforms", [PY, "Tools/check_pass_uniforms.py"]),

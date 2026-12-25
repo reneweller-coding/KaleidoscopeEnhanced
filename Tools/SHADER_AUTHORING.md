@@ -414,7 +414,8 @@ Was ein Shader oder eine Formel ueber die Musik (und ueber das Bild) lesen kann,
 der Uniforms in den Shadern (`doc_shaders.py`) und die Tabelle hier.
 
 **Einen Eingang ergaenzen:** `AudioFeatures` bekommt ein Feld (der Analyser oder der Conditioner fuellt es) und die
-Tabelle eine Zeile `AUDIO_INPUT` oder `AUDIO_ARRAY`. Dann `python Tools/audio_inputs.py` (schreibt die Tabelle hier);
+Tabelle eine Zeile `AUDIO_INPUT`, `AUDIO_ARRAY` oder `AUDIO_VECTORS` (je Platz vier Zahlen). Dann
+`python Tools/audio_inputs.py` (schreibt die Tabelle hier);
 mit `--check` -- in `release_check.py` und bei jedem Push -- findet es, was vergessen wurde.
 
 Im Shader genuegt die Deklaration (`uniform float audioKick;`). Eine `audio...`-Uniform ohne Zeile setzt niemand: sie
@@ -445,6 +446,7 @@ uebersetzt anstandslos und bleibt 0. Die Klasse sagt, was man mit dem Wert tun d
 | `audioPhrasePos` | `phrasePos` | 0..1 | Position within the current 8-bar phrase. |
 | `audioPhraseLeft` | `phraseLeft` | seconds | Seconds left to the next 8-bar phrase boundary (0: the tempo is unknown). |
 | `audioMelodyPhase` | -- | 0..1 | Progress toward the next audioMelody sample (lets a scrolling trace move smoothly). |
+| `audioGrooveBar` | `grooveBar` | 0..1 | Where the music is in the pattern of the bar (sixteenth = 16 times this); stands without one. |
 | `audioSectionAge` | -- | seconds | Seconds since the current song section began (starts over at every change). |
 
 **Langsam** -- eine halbe bis einige Sekunden: was Formen folgen darf, der Bildrahmen nur `audioSwell` und `audioBuildUp` (V7d):
@@ -471,6 +473,16 @@ uebersetzt anstandslos und bleibt 0. Die Klasse sagt, was man mit dem Wert tun d
 | `audioSpectrumSlow[32]` | -- | 0..1 | The spectrum bands over half a second: geometry may follow them (rule V7d). |
 | `audioDropSlow` | `dropSlow` | 0..1 | The drop's envelope with an eased rise (half a second): geometry may follow it (rule V7d). |
 | `audioChromaSlow[12]` | -- | 0..1 | Pitch-class energies (C .. B) over about a second: geometry may follow them (rule V7d). |
+| `audioGroove[48]` | -- | 0..1 | The pattern of the bar: how strong the hit is at sixteenth i, [3 * i + r] for r = kick, snare, hat. |
+| `audioDensity` | `grooveDensity` | 0..1 | How many of the bar's sixteen places have a hit. |
+| `audioSyncopation` | `grooveSyncopation` | 0..1 | Which share of the kicks and snares lies off the beat with the next beat left empty. |
+| `audioSwing` | `grooveSwing` | 0..1 | How far the hits between the beats come late: 0 straight .. 1 triplets. |
+| `audioBarConf` | `barConf` | 0..1 | How likely the bar's first beat is the one heard (0.25 is a guess). |
+| `audioPhraseConf` | `phraseConf` | 0..1 | How likely the phrase's place is the one heard (0.03 is a guess, above 0.5 the clock goes by it). |
+| `audioSoundLayerBright[8]` | -- | 0..1 | Where each layer lies: 0 at 55 Hz .. 1 seven octaves above. |
+| `audioSoundLayerTonal[8]` | -- | 0..1 | What each layer is made of: 0 noise .. 1 held tones. |
+| `audioBassLean` | `bassLean` | -1..1 | Where the bass stands in its own range: -1 low .. +1 high, 0 while none sounds. |
+| `audioBassConf` | `bassConf` | 0..1 | How much of the last seconds had a clear bass note. |
 | `audioSectionKnown` | -- | 0..1 | 1 if the current section was recognised (it came back), 0 if it is new. |
 | -- | `progress` | 0..1 | Progress through this scene's solo time (the shaders' sceneProgress). |
 
@@ -489,6 +501,12 @@ uebersetzt anstandslos und bleibt 0. Die Klasse sagt, was man mit dem Wert tun d
 | `audioZCR` | `zcr` | 0..1 | Zero-crossing rate: 0 pure tone .. 1 broadband noise. |
 | `audioMelodyPitch` | `melodyPitch` | 0..1 | Pitch of the melody (60 .. 1200 Hz, searched above 150); held while none sounds. |
 | `audioMelodyConf` | `melodyConf` | 0..1 | How sure the analysis is that a melody sounds (0 for drums, noise and silence). |
+| `audioGrooveSure[3]` | -- | 0..1 | How often there has been a hit at the place of the next kick, snare and hat. |
+| `audioGrooveConf` | `grooveConf` | 0..1 | How well the pattern of the bar foretells what comes (drones stay below 0.45). |
+| `audioFill` | `grooveFill` | 0..1 | How far the last beat was from the pattern: 0 as always .. 1 a fill, a break. |
+| `audioSoundLayerLevel[8]` | -- | 0..1 | How loud each layer of the sound is in its own range (0: as quiet as it gets, or no layer here). |
+| `audioBassPitch` | `bassPitch` | 0..1 | The bass's note, gliding: 0 at 31 Hz .. 1 three octaves above; held while none sounds. |
+| `audioNotes[24]` (vec4) | -- | pitch, level, age, voice | The notes that sound: x pitch (0 C1 .. 1 C8), y level, z age in seconds, w voice plus its fading. |
 | -- | `rhythm` | 0..1 | How steady the beat is: 0 none (speech, a drone), 1 a driving beat. |
 
 **Schnell** -- folgen einem Schlag in einer zehntel Sekunde: nur Licht und Farbe (V7c, V7d):
@@ -516,6 +534,9 @@ uebersetzt anstandslos und bleibt 0. Die Klasse sagt, was man mit dem Wert tun d
 | `audioBassRel` | `bassRel` | 0..2.5 | Bass now relative to its slow average (1 = as usual). |
 | `audioMidRel` | `midRel` | 0..2.5 | Mids now relative to their slow average (1 = as usual). |
 | `audioTrebRel` | `trebRel` | 0..2.5 | Treble now relative to its slow average (1 = as usual). |
+| `audioKickNext` | `kickNext` | 0..1 | The way to the next kick: rises softly, highest exactly when it comes; its height is how sure it is. |
+| `audioSnareNext` | `snareNext` | 0..1 | The way to the next snare: rises softly, highest exactly when it comes; its height is how sure it is. |
+| `audioHatNext` | `hatNext` | 0..1 | The way to the next hat: rises softly, highest exactly when it comes; its height is how sure it is. |
 | `audioStereoL` (vec3) | -- | 0..1 | Energy of the left channel per band (low, mid, high). |
 | `audioStereoR` (vec3) | -- | 0..1 | Energy of the right channel per band (low, mid, high). |
 | -- | `mid` | 0..1 | The middle of the spectrum: the mean of lowMid and midBand. |
@@ -533,6 +554,7 @@ uebersetzt anstandslos und bleibt 0. Die Klasse sagt, was man mit dem Wert tun d
 | `audioSectionId` | -- | -1..7 | Slot of the current song section in the analyzer's fingerprint store (-1: none yet). |
 | `audioSectionPrev` | -- | -1..7 | Slot of the previous song section. |
 | `audioSectionCount` | -- | count | Number of section changes so far (counts up at every detected change). |
+| `audioNoteCount` (int) | -- | 0..24 | So many places of audioNotes have to be looked at; the rest is dark. |
 
 **Vom Programm** -- kein Signal: Texturen, Zustaende der Maschine, einmal gewuerfelte Zahlen:
 
@@ -1470,6 +1492,16 @@ dass alle Stimmungs-Presets die deklarierten Parameter vollständig haben.
 Ausnahme: `<expr name="audio…">`-Einträge (Audio-Mapping-Overrides, siehe V9)
 sind bewusst **pro Preset optional** und werden von `--validate` übersprungen.
 
+**Szenen mit einem unserer Raumschiffe** sagen im Eintrag, wo sie in einer Reise
+stehen: `voyage="way:LinerEveningTide"` (Abschnitte `depart`, `way`, `jump`, `far`;
+`*` statt des Namens: kein Schiff zu sehen; `jump@0.12:...`: der Augenblick, auf den
+ein Drop schneidet). In den Geschichten der Schiffe (`Source/VoyagePlanner.h`) gibt
+es dazu `trouble`, `adrift`, `repair`, `arrive` und `meet:A+B` für zwei Schiffe in
+einem Bild. Diese Rollen stehen nicht von Hand im XML, sondern in der Tabelle `ROLES`
+von `Tools/ship_stories.py`: Szene dort eintragen, das Werkzeug laufen lassen (es
+schreibt `story="..."` und die Einträge mit `probability="0"`, die nur eine
+Geschichte ruft), danach `make_genre_configs.py`.
+
 ### V8b — Farben aus dem Bild, nicht aus der Regenbogen-Formel
 
 Statt der generischen `0.5 + 0.5*cos(vec3(0, 2, 4) + phase)`-Palette den
@@ -1799,6 +1831,25 @@ Generator-Drift: `Tools/scenegen/merge_regen.py`). Die Stärke ist der Knopf
 `voiceP`; ohne Eintrag im Preset ist er 0 und die Szene bitgleich wie vorher.
 Einschalten per `<expr name="voiceP" formula="1"/>` (zieht keine Zufallszahl).
 Messen: `python Tools/reactivity.py --voices` (je Stimme stumm gegen voll).
+
+---
+
+### V14b — Noten und Schichten: `audioNotes`, `audioSoundLayer...` (25.12.2026)
+
+Ein Instrument, das seine Noten ansagt (docs/score-notes.md), gibt jedem klingenden Ton einen Platz in
+`audioNotes[24]`; wo keines spricht, rät die Analyse ein paar leise. Damit kann jeder Ton seinen eigenen Ort
+im Bild haben (`ChordConstellation`), statt dass alle zusammen einen Pegel bewegen. Regeln:
+
+- **Nichts von einem Ton zeichnen, was nicht mit seinem Licht malgenommen ist**: `noteLight(n)` (er klingt) oder
+  `noteEmber(n)` (er ist zu Ende und glüht nach) aus `Tools/scenegen/note_lib.glsl`; gen.py hängt sie an, sobald
+  eine Quelle sie ruft. Ein Ton behält seinen Platz, solange er lebt, und der Platz wechselt im Dunkeln:
+  Tonhöhe, Alter und Stimme springen dann, das Licht nie.
+- **Der Ort hängt an der Tonhöhe, nicht an der Nummer des Platzes.** Die Nummer sagt nichts.
+- **Das Alter ist eine Uhr**: nur in etwas, das von selbst ausklingt (`exp(-n.z / 1.8)`) oder ankommt
+  (`1.0 - exp(-n.z / 1.5)`).
+- **Die Schichten** (`audioSoundLayerLevel/Bright/Tonal[8]`) sind Pegel wie jeder andere: Licht und Farbe, an der Höhe
+  ihrer Helligkeit; kein Ort, der an der Nummer hängt.
+- `noteVoice(n)`: 0 andere, 1 Drone, 2 Pad, 3 Bass, 4 Lead, 5 Glocke. Schlagzeug kommt nicht vor.
 
 ---
 

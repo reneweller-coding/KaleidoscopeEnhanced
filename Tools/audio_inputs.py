@@ -41,6 +41,7 @@ END = "<!-- /AUDIO INPUTS -->"
 FIELDS = {
     "AUDIO_INPUT": ("id", "uniform", "formula", "value", "speed", "range", "meaning"),
     "AUDIO_ARRAY": ("id", "uniform", "count", "value", "speed", "range", "meaning"),
+    "AUDIO_VECTORS": ("id", "uniform", "count", "value", "speed", "range", "meaning"),
     "HOST_INPUT": ("id", "uniform", "type", "value", "speed", "range", "meaning"),
     "FORMULA_INPUT": ("id", "formula", "value", "speed", "range", "meaning"),
 }
@@ -107,7 +108,7 @@ def rows():
     global _rows
     if _rows is not None:
         return _rows
-    sizes = dict(re.findall(r"static const int (\w+) = (\d+);", read("Source", "AudioFeatures.h")))
+    sizes = dict(re.findall(r"static const int +(\w+) = (\d+);", read("Source", "AudioFeatures.h")))
     src = read("Source", "AudioInputs.def")
     out = []
     for m in re.finditer(r"^(\w+)\( ", src, re.M):
@@ -116,7 +117,7 @@ def rows():
         a = [x[1:-1] if x.startswith('"') else x for x in arguments(src, m.end(1))]
         if len(a) != len(FIELDS[m.group(1)]):
             raise ValueError("%s( %s: %d arguments" % (m.group(1), a[0], len(a)))
-        r = dict(uniform="", type="float", count="1", formula="")
+        r = dict(uniform="", type="vec4" if m.group(1) == "AUDIO_VECTORS" else "float", count="1", formula="")
         r.update(zip(FIELDS[m.group(1)], a))
         r["count"] = int(sizes.get(r["count"].split("::")[-1], r["count"]))
         out.append(Row(kind=m.group(1), **r))

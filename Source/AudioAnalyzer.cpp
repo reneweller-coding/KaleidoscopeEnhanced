@@ -249,7 +249,7 @@ void AudioAnalyzer::recWrite( const float *src, int numFrames, int numChannels )
         wr16( f, static_cast<unsigned short>( sl ) );
         wr16( f, static_cast<unsigned short>( sr ) );
     }
-    m_wavDataBytes += static_cast<unsigned>( numFrames * 4 );
+    m_wavDataBytes += static_cast<unsigned long long>( numFrames ) * 4;
 }
 
 /** Finalises the WAV header's chunk sizes and closes the recording file. */
@@ -258,10 +258,13 @@ void AudioAnalyzer::recClose()
     FILE *f = static_cast<FILE *>( m_wavFile );
     if ( !f )
         return;
+    // A WAV's sizes are 32 bits wide, full after 6.2 h of stereo at 48 kHz: a longer recording says the most it can,
+    // where its header used to name what was left after the wrap.
+    const unsigned int size = static_cast<unsigned int>( std::min( m_wavDataBytes, 0xFFFFFFFFull - 39 ) );
     fseek( f, 4, SEEK_SET );
-    wr32( f, 36 + m_wavDataBytes ); // RIFF chunk size
+    wr32( f, 36 + size ); // RIFF chunk size
     fseek( f, 40, SEEK_SET );
-    wr32( f, m_wavDataBytes ); // data chunk size
+    wr32( f, size ); // data chunk size
     fclose( f );
     m_wavFile = nullptr;
     m_wavOpen = false;
@@ -768,11 +771,17 @@ bool AudioAnalyzer::dumpReplayWav( const QString &path, float seconds )
  * and returns an empty timeline if it cannot be read (parameters and return
  * value documented on the declaration in AudioAnalyzer.h).
  **/
-std::vector<AudioFeatures> AudioAnalyzer::analyzeSamples( const float *data, int frames, int channels, int sampleRate )
+std::vector<AudioFeatures> AudioAnalyzer::analyzeSamples( const float *data, int frames, int channels, int sampleRate,
+                                                          long long counted )
 {
     std::vector<AudioFeatures> timeline;
     AudioAnalyzer              az; // never start()ed: pure DSP state
     az.m_running = true;           // processBlock guards check this
+    if ( counted > 0 )
+    {
+        az.m_frame.time = static_cast<double>( counted ) / sampleRate;
+        az.m_grid.startAt( counted, sampleRate );
+    }
     const int chunk = 480;
     timeline.reserve( static_cast<size_t>( frames / chunk + 1 ) );
     for ( int at = 0; at < frames; at += chunk )
@@ -1397,6 +1406,9 @@ void AudioAnalyzer::beginSong()
     m_grid.newSong();
     m_levels.newSong();
     m_sections.newSong();
+    m_groove.newSong();
+    m_phrase.newSong();
+    m_layers.newSong();
 }
 
 void AudioAnalyzer::keepReplay( const AudioFrame &frame )
@@ -1409,15 +1421,21 @@ void AudioAnalyzer::keepReplay( const AudioFrame &frame )
         m_replayRing.assign( static_cast<size_t>( frame.sampleRate ) * 2 * ReplaySeconds, 0 );
         m_replayPos = m_replayCount = 0;
     }
-    const size_t cap = m_replayRing.size();
-    for ( int i = 0; i < frame.frames; ++i )
+    const size_t       cap = m_replayRing.size();
+    size_t             pos = m_replayPos;
+    const float *const data = frame.data;
+    const int          frames = frame.frames, channels = frame.channels;
+    for ( int i = 0; i < frames; ++i )
     {
-        float l = frame.data[i * frame.channels];
-        float r = ( frame.channels > 1 ) ? frame.data[i * frame.channels + 1] : l;
-        m_replayRing[m_replayPos] = static_cast<short>( std::max( -1.f, std::min( 1.f, l ) ) * 32000.f );
-        m_replayRing[m_replayPos + 1] = static_cast<short>( std::max( -1.f, std::min( 1.f, r ) ) * 32000.f );
-        m_replayPos = ( m_replayPos + 2 ) % cap;
+        float l = data[i * channels];
+        float r = ( channels > 1 ) ? data[i * channels + 1] : l;
+        m_replayRing[pos] = static_cast<short>( std::max( -1.f, std::min( 1.f, l ) ) * 32000.f );
+        m_replayRing[pos + 1] = static_cast<short>( std::max( -1.f, std::min( 1.f, r ) ) * 32000.f );
+        pos += 2;
+        if ( pos >= cap ) // always even, as cap is: the same as % cap, without a division per sample
+            pos = 0;
     }
+    m_replayPos = pos;
     m_replayCount = std::min( m_replayCount + static_cast<size_t>( frame.frames ),
                               static_cast<size_t>( frame.sampleRate ) * ReplaySeconds );
 }
@@ -1459,6 +1477,10 @@ void AudioAnalyzer::processBlock( const float *data, int numFrames,
 
 void AudioAnalyzer::listen( AudioFrame &frame )
 {
+    m_groove.process( frame );
+    m_phrase.process( frame, m_groove );
+    m_layers.process( frame );
+    m_bass.process( frame );
     m_melody.process( frame );
     m_stereo.process( frame );
     m_wave.process( frame );

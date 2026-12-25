@@ -224,15 +224,18 @@ def layout(header, size):
         m = re.match(r"\s*static\s+const(?:expr)?\s+int\s+(\w+)\s*=\s*(\d+)\s*$", statement)
         if m:
             const[m.group(1)] = int(m.group(2))
+        if words[0] == "static":
             continue
         if words[0] not in kinds:
             sys.exit("%s: cannot read '%s'" % (header, " ".join(statement.split())))
         kind, width = kinds[words[0]]
         for item in words[1].split(","):
-            m = re.match(r"\s*(\w+)\s*(?:\[\s*(\w+)\s*\])?\s*(?:=.*)?$", item, re.S)
+            m = re.match(r"\s*(\w+)\s*((?:\[\s*\w+\s*\]\s*)*)(?:=.*)?$", item, re.S)
             if not m:
                 sys.exit("%s: cannot read '%s'" % (header, " ".join(item.split())))
-            count = 1 if m.group(2) is None else const.get(m.group(2)) or int(m.group(2))
+            count = 1
+            for n in re.findall(r"\w+", m.group(2)):
+                count *= const.get(n) or int(n)
             at = -(-at // width) * width
             fields[m.group(1)] = (kind, at, count)
             at += width * count
@@ -314,8 +317,11 @@ def against(old_exe, old_header, wavs, times, only):
             if d.any():
                 i = int(np.argmax(d))
                 j = int(np.argmax(x[i] != y[i])) if (x[i] != y[i]).any() else 0
-                parted.append((i, "%s %s %s: %d blocks, first at %.2f s, %.9g was %.9g" %
-                               (key + (int(d.sum()), i / rate, y[i][j], x[i][j]))))
+                far = np.abs(y.astype(np.float64) - x.astype(np.float64))
+                if min(x.min(), y.min()) >= 0 and max(x.max(), y.max()) <= 1:
+                    far = np.minimum(far, 1 - far)                         # a phase that has wrapped in one of them
+                parted.append((i, "%s %s %s: %d blocks, first at %.2f s, %.9g was %.9g, at most %.2g apart" %
+                               (key + (int(d.sum()), i / rate, y[i][j], x[i][j], np.nanmax(far)))))
         wrong += [w for _, w in sorted(parted, key=lambda p: p[0])]
         for t in TRACES:
             if open(paths[0] + t[1:], "rb").read() != open(paths[1] + t[1:], "rb").read():

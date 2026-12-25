@@ -85,6 +85,7 @@ vec2 gCw, gCt; ///< gCw: Centre of the wandering transforms this frame (drifts s
 /** @} */
 uniform vec4 pieceW; ///< The pieces: the world's cut (seed), the view shown (seed), the next view (seed), the change to
                      ///< it 0..1.
+uniform vec4 pieceBeat[16];
 /** @{ */
 float gPcD = 9.0, gPcS = 1.0, gPcB = 0.0; ///< gPcD: Distance to the nearest joint between the pieces, in picture
                                           ///< heights; gPcS: The light on the piece, a factor; gPcB: Share of the
@@ -146,6 +147,18 @@ float pcH( vec2 c, float s )
     return mix( hash21( c * 1.37 + s * 7.31 + pieceW.y * 3.17 ), hash21( c * 1.37 + s * 7.31 + pieceW.z * 3.17 ),
                 pcGo( c ) );
 }
+vec4 pcBeat( vec2 id )
+{
+    return pieceBeat[int( 15.99 * pcK( id, 61.0 ) )];
+}
+float pcTilt( vec2 id, vec4 b )
+{
+    return 0.11 * b.y * ( pcK( id, 62.0 ) < 0.5 ? -1.0 : 1.0 );
+}
+float pcLit( vec4 b )
+{
+    return 1.0 + 0.28 * b.z + 0.26 * b.w;
+}
 /**  How far the picture is taken apart, 0.3 (nearly whole) .. 1: a slow breath, so a broken photo finds together
  * again.
  *
@@ -181,7 +194,10 @@ vec2 pcRings( vec2 p, float v )
     vec2  c = 0.22 * vec2( sin( 0.021 * T + 6.2832 * pcK( vec2( 1.0 ), 4.0 ) ), 0.7 * cos( 0.017 * T ) ), q = p - c;
     float r = length( q ) / w, k = floor( r ), f = r - k;
     gPcD = min( f, 1.0 - f ) * w;
-    float an = 2.4 * br * ( pcH( vec2( k, 1.0 ), 5.0 ) - 0.5 ) + 0.16 * sin( 0.09 * T + 2.4 * k );
+    vec4 b = pcBeat( vec2( k, 6.0 ) );
+    gPcS *= pcLit( b );
+    float an = 2.4 * br * ( pcH( vec2( k, 1.0 ), 5.0 ) - 0.5 ) + 0.16 * sin( 0.09 * T + 2.4 * k )
+               + pcTilt( vec2( k, 6.0 ), b ) + 0.05 * b.x;
     return pcWhole( ( c + rot2( an ) * q ) * 0.78 );
 }
 /**  One class of this stage: the transform the stage applies for knob value v.

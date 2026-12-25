@@ -42,7 +42,7 @@ void main()
     vec4 u = mirrorChamber(r, axis, k, 0.017 * sceneTime + 0.14 * audioPhase, wander);
     // the hills, as broad on the screen whatever the chamber's size, and the thread this place belongs to
     vec3 h = mirrorHill(u.xy, log2(1024.0 * k / axis.z * mix(0.024, 0.046, broadP)) + 0.6 * gMirrorFine);
-    float n = mix(4.0, 8.5, linesP), v = n * h.x + 0.045 * sceneTime + 0.35 * audioAdvance, id = floor(v + 0.5);
+    float n = mix(5.0, 9.0, linesP), v = n * h.x + 0.045 * sceneTime + 0.35 * audioAdvance, id = floor(v + 0.5);
     float off = abs(v - id), e = off / max(n * length(h.yz) * u.z, 1e-3);      // the distance to it, on the screen
     float px = 0.75 / resolution.y, band = audioSpectrumSlow[int(mod(3.0 * id, 24.0))];
     float w = mod(id, 3.0) < 0.5 ? 0.0030 : 0.0014;
@@ -52,6 +52,11 @@ void main()
     vec3 own = c / max(max(c.r, max(c.g, c.b)), 0.04);
     vec3 col = c * own * own * mix(0.12, 0.62, enamelP) * (0.55 + 0.45 * smoothstep(-1.0, 1.0, h.x)) * (0.35 + 0.65 * smoothstep(0.05, 0.4, satOf(c)));
     vec3 wire = mix(own * own, vec3(1.0), 0.25) * (0.55 + 0.75 * band) * (0.65 + 0.35 * smoothstep(-1.2, 1.2, h.x));
+    // cloisonne: between two threads lies one tone of the photo's colours, so nothing stays empty where the photo is dark or pale
+    vec3 cell = mirrorShine(mirrorTap(u.xy, 6.5), mean), pool = mix(cell, mirrorShine(mirrorTap(vec2(0.5), 7.0), mean), 0.5);
+    float tone = floor(v), step_ = 0.5 + 0.5 * sin(2.4 * tone + 0.7), rim = smoothstep(0.0, 0.5, off);
+    pool *= pool / max(max(pool.r, max(pool.g, pool.b)), 0.05);
+    col += pool / max(luma(pool), 0.05) * mix(0.030, 0.115, enamelP) * (0.35 + 1.1 * step_) * (0.55 + 0.45 * band) * (1.25 - 0.6 * rim);
     col += wire * (1.15 * core + 0.35 * glow);
     finish(mirrorVoices(col, r, axis, axis.z));
 }

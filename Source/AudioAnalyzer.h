@@ -25,16 +25,20 @@
 
 #include "AudioFeatures.h"
 #include "AudioFrame.h"
+#include "BassLine.h"
 #include "BandLevels.h"
 #include "BeatDetector.h"
 #include "BeatGrid.h"
 #include "DropDetector.h"
 #include "DrumHits.h"
 #include "FeatureDelay.h"
+#include "GrooveTracker.h"
 #include "HarmonyTracker.h"
 #include "MelodyTracker.h"
 #include "MoodModel.h"
+#include "PhraseFinder.h"
 #include "SectionDetector.h"
+#include "SoundLayers.h"
 #include "SpectrumAnalysis.h"
 #include "SpeechGate.h"
 #include "StereoImage.h"
@@ -280,11 +284,14 @@ public:
      * @param frames      Number of sample frames. (in)
      * @param channels    Channels per frame (1 or 2). (in)
      * @param sampleRate  Sample rate in Hz. (in)
+     * @param counted     Sample frames the analyser has already counted when the sound begins: its clocks stand where
+     *                    they are after hours of a show, everything else is fresh. (in)
      *
      * @return
      *   One AudioFeatures snapshot per 480-frame block (10 ms at 48 kHz).
      **/
-    static std::vector<AudioFeatures> analyzeSamples( const float *data, int frames, int channels, int sampleRate );
+    static std::vector<AudioFeatures> analyzeSamples( const float *data, int frames, int channels, int sampleRate,
+                                                      long long counted = 0 );
     /**  Caller-driven analysis on a never-started analyzer (the video export): one block through processBlock(), on
      * the caller's thread; getFeatures() then reads the result.
      *
@@ -353,6 +360,10 @@ private:
     DropDetector     m_drops;    ///< Build-up, drop, stop.
 
     // ---- The listeners (listen()) ----
+    GrooveTracker m_groove; ///< The pattern of the bar and its next hits.
+    PhraseFinder  m_phrase; ///< Which beat of its eight bars the music is at.
+    SoundLayers   m_layers; ///< The layers the sound is made of.
+    BassLine      m_bass;   ///< The bass's note.
     MelodyTracker m_melody; ///< Dominant pitch and melody.
     StereoImage   m_stereo; ///< Width, channel bands, balance.
     Waveform      m_wave;   ///< The oscilloscope's 64 points.
@@ -377,9 +388,10 @@ private:
      * THE PLACE FOR A NEW LISTENER.  It gets the whole frame -- samples, spectrum, bands, onsets and hits, tempo and
      * beat phase (a tapped tempo or an external clock already applied), chroma, form, the block's length -- and
      * writes its own fields of AudioFrame::out.  Nothing in the analysis reads what a listener writes, and no
-     * listener what another one does, so a new one cannot change anything that was there before.  It takes: a class
-     * with process( AudioFrame & ) and, if it forgets at the start of a song, newSong(); a member above; a line in
-     * listen() and in beginSong(); its fields in AudioFeatures.
+     * listener what another one does, so a new one cannot change anything that was there before.  (One pair works
+     * together: the phrase is found from the groove's bars and tells the groove where a bar begins.)  It takes: a
+     * class with process( AudioFrame & ) and, if it forgets at the start of a song, newSong(); a member above; a line
+     * in listen() and in beginSong(); its fields in AudioFeatures.
      **/
     void listen( AudioFrame &frame );
     /**  The analysis side of a new song: the kick intervals start afresh, the gain adapts quickly for 5 s, and the
@@ -476,7 +488,8 @@ private:
     std::atomic<bool> m_wavOpen{ false };  ///< Whether the recording file is currently open (run thread only).
     QString           m_recWavPath;        ///< Requested recording path (set under #m_mutex).
     void             *m_wavFile = nullptr; ///< Recording file handle (FILE*, run thread only).
-    unsigned int      m_wavDataBytes = 0;  ///< Bytes written to the WAV data chunk so far.
+
+    unsigned long long m_wavDataBytes = 0; ///< Bytes written to the WAV data chunk so far (4 GB after 6.2 h).
     /**  Opens #m_wavFile at #m_recWavPath and writes a placeholder 44-byte WAV header.
      *
      * @param sampleRate  Sample rate to record at (written into the header, fixed up on close). (in)
