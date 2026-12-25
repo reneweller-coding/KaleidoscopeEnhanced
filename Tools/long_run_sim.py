@@ -30,7 +30,7 @@ import xml.etree.ElementTree as ET
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LABS = ("ChainLab2D", "ChainLab3D", "ChainLabTunnel", "ChainSlice3D")
 GENRES = ("Ambient", "Downtempo", "SpaceAmbient", "Cinematic", "Club", "Electronic", "Psytrance", "Psychedelic",
-          "Noir", "Allround")
+          "Noir", "Kaleidoscopes", "Allround")
 TAU = 3 * 3600.0
 
 

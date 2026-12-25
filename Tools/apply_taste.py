@@ -41,7 +41,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "Tools", "user_taste.tsv")
 COLUMN = {"Ambient": "ambient", "SpaceAmbient": "space", "Club": "club", "Noir": "noir", "Psychedelic": "psychedelic",
           "Electronic": "electronic", "Psytrance": "psytrance", "Cinematic": "cinematic", "Downtempo": "downtempo",
-          "Allround": "interest"}
+          "Kaleidoscopes": "kaleidoscopes", "Allround": "interest"}
 
 
 def read_ini(path):

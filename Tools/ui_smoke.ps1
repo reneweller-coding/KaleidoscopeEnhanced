@@ -129,7 +129,7 @@ try {
     #
     # With showHiddenPresets on, the menu IS the alphabetical Presets
     # listing, so both expectations below are positions in that listing:
-    # Allround, Ambient, Cinematic, Club, Downtempo, Electronic, Komplett, Noir,
+    # Allround, Ambient, Cinematic, Club, Downtempo, Electronic, Kaleidoscopes, Komplett, Noir,
     # Psychedelic, Psytrance, SpaceAmbient. They no longer depend on whether the optional
     # model pack is installed -- there is no mesh-only preset left to drop out
     # of the list and shift everything after it, which is what these two

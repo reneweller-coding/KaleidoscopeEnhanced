@@ -29,6 +29,8 @@ overlays and transitions, and the scenes nobody has rated yet:
                  kaleidoscopes, hard patterns
     Psychedelic  psychedelic
     Noir         dark
+    Kaleidoscopes  nothing but real kaleidoscopes, for calm music as for driving:
+                 only what its own rating column names (CHOSEN_ONLY)
     Allround     everything, every model variant
 
 Komplett.xml itself stays hidden: it is the master, not a show.
@@ -58,6 +60,9 @@ def rule_cinematic(m, h):   return (("calm" in m or "bright" in m or "dreamy" in
 def rule_downtempo(m, h):   return bool(m & {"calm", "dreamy", "bright"}) and "aggressive" not in m
 def rule_psytrance(m, h):   return bool(m & {"psychedelic", "aggressive", "energetic"}) and "calm" not in m
 def rule_all(m, h):         return True
+# The kaleidoscopes' overlays and transitions; its scenes are named one by one (CHOSEN_ONLY).  Soft ones and those along
+# the motif: a wipe or a block cuts a star in two.
+def rule_kaleido(m, h):     return bool(m & {"calm", "dreamy"}) and "aggressive" not in m
 # Preset-only tag, curated by hand in Komplett.xml: cosmic subject AND a
 # slow character.  Deliberately NOT derived from calm/dreamy -- plenty of
 # calm scenes are not space, and a few space ones (a black hole) are not
@@ -83,6 +88,8 @@ TIMING = {
     "SpaceAmbient": (55, 150, 22, 45),
     # Long photo stretches under long scenes: a picture is part of the mood here.
     "Cinematic": (50, 140, 20, 40),
+    # The photo is what lies in the chamber: it stays long enough to be seen turning, and the next one melts in.
+    "Kaleidoscopes": (45, 120, 14, 28),
 }
 
 # Floor on every natural scene fade (seconds), written as timeSceneFadeMin.
@@ -100,6 +107,7 @@ SCENE_FADE_MIN = {
     "SpaceAmbient": 10,
     "Cinematic": 6,
     "Downtempo": 6,
+    "Kaleidoscopes": 5,
 }
 
 # The light on the music's events per genre (docs/engine-internals.md (90)), written as drumLight, dropFlash and
@@ -114,6 +122,7 @@ EVENT_LIGHT = {
     "Cinematic": (0.6, 0.5, 0.5),
     "Downtempo": (0.7, 0.5, 0.5),
     "Noir": (0.8, 1.0, 1.0),
+    "Kaleidoscopes": (0.8, 0.5, 0.5),
 }
 
 # The modulation's character per genre (Modulation.h, docs/engine-internals.md (74)), written as modAmount and modRate:
@@ -131,6 +140,7 @@ MODULATION = {
     "Club": (1.1, 1.3),
     "Psychedelic": (1.4, 1.1),
     "Psytrance": (1.25, 1.4),
+    "Kaleidoscopes": (0.8, 0.7),
 }
 
 # (name, scene rule, hidden [, FX/transition rule])
@@ -160,13 +170,14 @@ CHAIN_LABS = ("ChainLab2D", "ChainLab3D", "ChainLabTunnel", "ChainSlice3D")
 # so the other presets keep the old signal (the user's decision of 27.11.2026).
 BUILD_UP_NEW = {"Club", "Electronic", "Psytrance", "Psychedelic"}
 LAB_SHARE = {"Psychedelic": 0.50, "SpaceAmbient": 0.40, "Club": 0.40, "Allround": 0.35, "Ambient": 0.35,
-             "Noir": 0.25, "Electronic": 0.30, "Psytrance": 0.45, "Downtempo": 0.30, "Cinematic": 0.15}
+             "Noir": 0.25, "Electronic": 0.30, "Psytrance": 0.45, "Downtempo": 0.30, "Cinematic": 0.15,
+             "Kaleidoscopes": 0.20}
 # 23.12.2026, the user: nine minutes of one lab are too long, three of an electronic one as well.  A visit now lasts a
 # few minutes, with acts of 30 to 55 seconds in it (ChainLab::stepActs()), so it still shows two to five kinds of
 # picture; the labs' share of the evening stays the same, they come more often instead.
 LAB_STAY = {"Ambient": (120, 270), "SpaceAmbient": (120, 270), "Club": (60, 150), "Psychedelic": (90, 210),
             "Noir": (90, 210), "Allround": (90, 210), "Electronic": (60, 150), "Psytrance": (60, 150),
-            "Downtempo": (90, 210), "Cinematic": (90, 210)}
+            "Downtempo": (90, 210), "Cinematic": (90, 210), "Kaleidoscopes": (90, 210)}
 # The characters: knob ranges as fractions of the energy-sorted class lists
 # (chainAP..chainDP the 2D chain, spaceP/coreP/bodyP the 3D world, styleP the
 # look: photo | relief | contour lines | flow | glowing edges) and of the plain
@@ -217,6 +228,10 @@ LAB_FLAVOURS = {
     "Downtempo": [("ChainLab2D", 0.8, dict(CALM, paletteP=("0.2", "1")), "calm", ""),
                   ("ChainLab3D", 0.4, CALM, "calm", ""),
                   ("ChainSlice3D", 0.25, CALM, "calm", "")],
+    # Kaleidoscopes: the 2D lab alone, all of its worlds real kaleidoscopes (mirrorP) and the photo's own colours in them.
+    "Kaleidoscopes": [("ChainLab2D", 1.0, {"mirrorP": ("1", "1"), "styleP": ("0", "0.4"), "paletteP": ("0", "0.35"),
+                                            "detailP": ("0.5", "1"), "speedP": ("0", "0.6"), "glowP": ("-0.6", "0.4")},
+                       "", "")],
     "Allround": [("ChainLab2D", 0.85, FULL, "", ""),
                  ("ChainLab3D", 0.4, FULL, "", ""), ("ChainSlice3D", 0.35, FULL, "", "")],
 }
@@ -231,6 +246,7 @@ GENRES = [
     ("Psytrance",   rule_psytrance,   False),
     ("Psychedelic", rule_psychedelic, False),
     ("Noir",        rule_noir,        False),
+    ("Kaleidoscopes", rule_kaleido,   False),
     ("Allround",    rule_all,         False),
 ]
 
@@ -312,7 +328,7 @@ EVERYWHERE = {"motif"}
 # stripes, shards, glitch).  Cinematic keeps the wipes -- the iris and the
 # wipe are film's own -- and drops the blocks.
 SOFT_GENRES = {"Ambient": {"wipe", "blocky"}, "SpaceAmbient": {"wipe", "blocky"}, "Downtempo": {"wipe", "blocky"},
-               "Cinematic": {"blocky"}}
+               "Cinematic": {"blocky"}, "Kaleidoscopes": {"wipe", "blocky"}}
 # 10.11.2026: the measurement's outgoing scene is a real still photo now (Engine/ProfileStill.frag; until then
 # Blit.frag gave one flat colour, so nothing a transition does to the old picture was seen).  The clock-driven
 # change is measured on the whole frame since, about 1.27 times the old numbers: SOFT_FLICK 1.0 -> 1.25, which keeps
@@ -392,7 +408,18 @@ def soft_enough(genre, b):
 FIT_FILE = "Tools/preset_fit.tsv"
 FIT_COLUMN = {"Ambient": "ambient", "SpaceAmbient": "space", "Club": "club",
               "Noir": "noir", "Psychedelic": "psychedelic", "Electronic": "electronic",
-              "Psytrance": "psytrance", "Cinematic": "cinematic", "Downtempo": "downtempo"}
+              "Psytrance": "psytrance", "Cinematic": "cinematic", "Downtempo": "downtempo",
+              "Kaleidoscopes": "kaleidoscopes"}
+# A preset whose scenes are named one by one: a scene without a number in its column is not in it, whatever its moods say, it is
+# not filled up to MIN_SCENES, and no other scene finds its home there.
+CHOSEN_ONLY = {"Kaleidoscopes"}
+# The overlays of a preset, where the mood rule is not asked: over an exact star every overlay that moves or cuts the picture is one too
+# many, so the kaleidoscopes run plain.
+OVERLAYS = {"Kaleidoscopes": {"FxPlain"}}
+# How often the overlay with the mirrors comes (its probability; the master's is a middle value): often where ships and full
+# pictures meet driving or dreaming music, hardly where the photo has to stay what it is.
+MIRROR_OVERLAY = {"Psychedelic": 0.035, "SpaceAmbient": 0.03, "Psytrance": 0.03, "Club": 0.025, "Electronic": 0.02,
+                  "Ambient": 0.015, "Downtempo": 0.02, "Cinematic": 0.006, "Noir": 0.006, "Allround": 0.02}
 MIN_SCENES = 400
 RANK_TAKE = 6.0
 FIT_FLOOR = 3          # never fill with a scene rated below this, even short of MIN_SCENES
@@ -460,7 +487,9 @@ def voyage_ships(genre, chosen):
 SOLO_GENRES = set(FIT_COLUMN) | {"Allround"}
 SOLO_MEAN = 55.0
 # Per preset where the mean differs: Cinematic lets a scene breathe like a shot in a film.
-SOLO_MEAN_BY = {"Cinematic": 80.0}
+SOLO_MEAN_BY = {"Cinematic": 80.0, "Kaleidoscopes": 75.0}
+# The least mean stay where every scene was picked by hand: each of them gets the time to turn.
+SOLO_LEAST = {"Kaleidoscopes": 40.0}
 SOLO_DOUBLING = 1.6
 SOLO_FIT = 0.5
 SOLO_SPREAD = (0.55, 1.45)
@@ -527,7 +556,7 @@ HOME_MIN = 4
 HOME_MAX = 2
 
 def home_genres():
-    cols = {g: c for g, c in FIT_COLUMN.items()}
+    cols = {g: c for g, c in FIT_COLUMN.items() if g not in CHOSEN_ONLY}
     means = {}
     for g, c in cols.items():
         vals = [fit[s][c] for s in fit if c in fit[s]]
@@ -557,6 +586,8 @@ def select_by_fit(genre, rule, drop=frozenset()):
             shaders.append(b[1])
     rated = [s for s in shaders if s in fit and col in fit[s]]
     second = SECOND_FIT.get(genre)
+    if genre in CHOSEN_ONLY:
+        return [b for b in scenes if b[1] in rated and fit[b[1]][col] > 0]
     def rank(s):
         r = fit[s][col] + INTEREST_WEIGHT * (fit[s]["interest"] - 5)
         if second:
@@ -628,7 +659,7 @@ def solo_times(genre, sel):
     target = SOLO_MEAN_BY.get(genre, SOLO_MEAN)
     k = target
     for _ in range(6):  # the limits pull the mean; a few rounds bring it back to the target
-        means = [min(max(k * r, SOLO_LIMITS[0]), SOLO_LIMITS[1]) for r in raw]
+        means = [min(max(k * r, SOLO_LEAST.get(genre, SOLO_LIMITS[0])), SOLO_LIMITS[1]) for r in raw]
         k *= target / (sum(means) / len(means))
     return {b[1]: (round(SOLO_SPREAD[0] * m), round(SOLO_SPREAD[1] * m)) for b, m in zip(own, means)}
 
@@ -645,7 +676,9 @@ for entry in GENRES:
     labs = [lab_flavour(name, *v) for v in LAB_FLAVOURS.get(name, [])]
     if labs:
         sel_s = [b for b in sel_s if b[1] not in CHAIN_LABS] + labs
-    sel_f = [b for b in fx    if fxRule(b[2], b[4]) or b[1] in ALWAYS]
+    sel_f = [b for b in fx    if fxRule(b[2], b[4]) or b[1] in ALWAYS or b[1] == "FxKaleidoscope"]
+    if name in OVERLAYS:
+        sel_f = [b for b in fx if b[1] in OVERLAYS[name]]
     sel_t = [b for b in trans if (fxRule(b[2], b[4]) or b[1] in ALWAYS or b[2] & EVERYWHERE or geometric_ok(name, b))
              and soft_enough(name, b)
              and b[1] not in NOT_IN_SHOWS]
@@ -693,6 +726,8 @@ for entry in GENRES:
             blk = blk.replace("<TextureShader ", '<TextureShader interest="%d" ' % fit[b[1]]["interest"], 1)
         if b[0] == "TextureShader" and b[1] in solo and "minTimeSolo=" not in b[4]:
             blk = blk.replace("<TextureShader ", '<TextureShader minTimeSolo="%d" maxTimeSolo="%d" ' % solo[b[1]], 1)
+        if b[1] == "FxKaleidoscope" and name in MIRROR_OVERLAY:
+            blk = re.sub(r'probability="[^"]*"', 'probability="%.3g"' % MIRROR_OVERLAY[name], blk, count=1)
         out.append(blk)
     if graded:
         print("%-12s %3d scenes wear a colour grade (%s)" % (name, graded, GRADE[name][1]))

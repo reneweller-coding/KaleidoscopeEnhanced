@@ -19,6 +19,8 @@ have = {l.split("\t")[0] for l in lines}
 for r in rows:
     new = "\t".join([r[0]] + r[3].split())
     if r[0] in have:
+        old = [l for l in lines if l.split("\t")[0] == r[0]][0].split("\t")      # the columns the row does not name stay
+        new = "\t".join([new] + old[len(new.split("\t")):])
         lines = [new if l.split("\t")[0] == r[0] else l for l in lines]
     else:
         lines.append(new)
