@@ -84,7 +84,7 @@ private:
     /** One pitch class. */
     struct Place
     {
-        float held = 0.f;  ///< Seconds it has stood out, or, while it is a note, been gone.
+        float held = 0.f;  ///< Seconds it has stood out (from below zero after a tune), or, while a note, been gone.
         float age = -1.f;  ///< Seconds it has been a note; below zero it is none.
         float pitch = 0.f; ///< The pitch it was given.
     };
@@ -104,7 +104,9 @@ private:
             Place &p = m_place[c];
             if ( p.age < 0.f )
             {
-                p.held = m_share[c] > Enter ? p.held + dt : 0.f;
+                // What a tune leaves behind in the average is no chord: its class has to stand out twice as long.
+                p.held = c == tuneClass() ? -ClassSecs : m_share[c] > Enter ? p.held + dt
+                                                                            : 0.f;
                 continue;
             }
             p.age += dt;

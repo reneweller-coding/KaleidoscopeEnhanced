@@ -1308,12 +1308,10 @@ void AudioConditioner::Layers::step( Step &s )
     for ( int i = 0; i < AudioFeatures::SoundLayers; ++i )
     {
         const ScoreNotes::Layer &l = notes->layerAt( i );
-        const bool               there = l.sender >= 0; // a free place has no level, and nothing to say about the rest
-        out.soundLayerLevel[i] += share * ( ( there ? l.level : 0.f ) - out.soundLayerLevel[i] );
-        if ( !there )
-            continue;
-        out.soundLayerBright[i] += share * ( l.bright - out.soundLayerBright[i] );
-        out.soundLayerTonal[i] += share * ( l.tonal - out.soundLayerTonal[i] );
+        out.soundLayerLevel[i] += share * ( l.level - out.soundLayerLevel[i] );
+        // a free place has no level, and nothing to say about the rest
+        out.soundLayerBright[i] += share * l.held * ( l.bright - out.soundLayerBright[i] );
+        out.soundLayerTonal[i] += share * l.held * ( l.tonal - out.soundLayerTonal[i] );
     }
 }
 

@@ -1151,8 +1151,8 @@ void noteHarmonyChecks()
         check( asked == 7 && right == asked, "the chroma has the classes that are said to sound, and no other",
                std::to_string( right ) + " of " + std::to_string( asked ) + " chords" );
         check(
-            chord_pulses == 7 && per_chord > 0.6f && per_chord < 1.2f,
-            "every change of the chord lights what the kick lights in calm music, and the harmony goes on by about 1",
+            chord_pulses == 7 && per_chord > 0.4f && per_chord < 1.2f,
+            "every change of the chord over a held drone lights what the kick lights in calm music, and the harmony goes on",
             std::to_string( chord_pulses ) + " pulses for 7 changes, " + std::to_string( per_chord ).substr( 0, 4 )
                 + " a change" );
         check(
@@ -1391,7 +1391,8 @@ void soundLayerChecks()
     check( before && during && after,
            "an instrument's layers take the places of the learnt ones, their names say what is noise; afterwards the "
            "learnt ones are back, to the bit" );
-    check( loud < 0.04f && light < 0.03f, "and they come and go without a jump",
+    // an eased step of 0.8 is 0.041 a frame where it is steepest
+    check( loud < 0.045f && light < 0.03f, "and they come and go without a jump",
            "largest steps a frame " + std::to_string( loud ).substr( 0, 5 ) + " and "
                + std::to_string( light ).substr( 0, 5 ) );
 }

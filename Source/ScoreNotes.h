@@ -169,6 +169,9 @@ public:
         float brightStage = 0.f; ///< The first stage of the brightness.
         float toTonal = 0.f;     ///< How tonal its name says it is, 0 noise .. 1 tone.
         float tonal = 0.f;       ///< The same, eased.
+        float held = 0.f;        ///< How far the place has a layer, eased: 0 .. 1.  Its brightness and its tone count
+                                 ///< by it, so that neither jumps where the place is taken or becomes free.
+        float heldStage = 0.f;   ///< Its first stage.
         float quiet = 0.f;       ///< Seconds since its sender last spoke of it.
     };
 
@@ -270,11 +273,13 @@ public:
                 l = &m_layer[i];
             if ( l->sender >= 0 )
                 return;
-            *l = Layer();
             l->sender = sender;
             l->number = number;
-            l->bright = l->brightStage = bright; // nothing of it shows yet
-            l->tonal = tonal;
+            if ( l->held < Gone ) // nothing of it shows yet; else it goes on from the one before
+            {
+                l->bright = l->brightStage = bright;
+                l->tonal = tonal;
+            }
         }
         l->toLevel = level;
         l->toBright = bright;
@@ -344,6 +349,7 @@ public:
         bool layers = false;
         for ( Layer &l : m_layer )
         {
+            follow( l.heldStage, l.held, l.sender >= 0 ? 1.f : 0.f, dt / LayerSecs );
             if ( l.sender < 0 )
                 continue;
             l.quiet += dt;
@@ -353,7 +359,10 @@ public:
             follow( l.brightStage, l.bright, l.toBright, dt / LayerSecs );
             l.tonal = l.toTonal + ( l.tonal - l.toTonal ) * std::exp( -dt / TonalSecs );
             if ( !lives && l.level < Gone && l.levelStage < Gone )
-                l = Layer();
+            {
+                l.sender = -1;
+                l.level = l.levelStage = 0.f;
+            }
         }
 
         m_sinceNote = sounding() > 0 ? 0.f : m_sinceNote + dt;
