@@ -210,7 +210,9 @@ def resolve(names):
                 before |= set(git("ls-files", "--deleted", "--", *FOLDERS))
                 before |= set(git("ls-tree", "-r", "--name-only", "HEAD", "--", *FOLDERS))
             found = [f for f in folders if "%s/%s.frag" % (f, stem) in before]
-        if not found:
+            if found:                    # gone already, from every folder it was in
+                out |= {(f, stem) for f in found}
+                continue
             every = [x[:-5] for f in FOLDERS for x in os.listdir(f) if x.endswith(".frag")]
             near = difflib.get_close_matches(stem, every, 3, 0.75)
             bad.append("%s: no such scene%s" % (n, " (did you mean %s?)" % " or ".join(near) if near else ""))
@@ -799,8 +801,9 @@ def report(tree, gone, limited, to, found, args):
     """Prints what plan() found; returns whether anything would change."""
     stop, prose, word, tell, listed, (before, after, names), count = found
     if gone.scenes:
-        by = collections.Counter(f for f, _ in gone.scenes)
-        print("OUT: %d scene(s) (%s)" % (len(gone.scenes), ", ".join("%d in %s" % (by[f], f) for f in FOLDERS if by[f])))
+        by = collections.Counter(f for f, s in gone.scenes if os.path.exists("%s/%s.frag" % (f, s)))
+        print("OUT: %d scene(s)%s" % (sum(by.values()), " (%s)" % ", ".join("%d in %s" % (by[f], f) for f in FOLDERS if by[f])
+                                      if by else ", the names given are gone already"))
     if limited:
         print("LIMIT: %d scene(s) to %s" % (len(limited), ", ".join(to) if to else "every preset again"))
     changed = tree.changed()
