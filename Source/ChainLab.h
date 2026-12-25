@@ -145,6 +145,12 @@ public:
      *   True if so.
      **/
     bool whole() const { return m_walk.acts && m_walk.restStays && m_walk.restPhase == 2; }
+    /**  How far it has gone back to it on such a journey.
+     *
+     * @return
+     *   0 the lab's worlds .. 1 the photo alone; 0 off a journey, where the whole photo keeps the scene's own roll.
+     **/
+    float wholeness() const { return m_walk.acts && m_scene.stand.together ? m_walk.whole : 0.f; }
     /**  The current chain in words, one line per stage, for the shader-info overlay (key v).
      *
      * @param knobs  The scene's knobs. (in)

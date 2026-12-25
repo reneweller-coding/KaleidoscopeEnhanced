@@ -74,6 +74,12 @@ public:
      *   True if so.
      **/
     bool whole() const { return m_scene.stand.home && m_rest >= 1.f; }
+    /**  How far it has gone back to it.
+     *
+     * @return
+     *   0 the lab's looks .. 1 the photo alone, eased; 0 off a journey.
+     **/
+    float wholeness() const { return m_rest * m_rest * ( 3.f - 2.f * m_rest ); }
 
 private:
     static constexpr int Looks = 2 * LabActs::Moments; ///< Looks at most: every moment with both photos.

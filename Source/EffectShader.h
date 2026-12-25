@@ -1050,6 +1050,12 @@ public:
      *   True if so; false for a scene that is no such lab.
      **/
     bool standsWhole() const;
+    /**  How far the lab has gone back to the whole photo on a journey through several labs.
+     *
+     * @return
+     *   0 its looks .. 1 the photo alone; 0 off a journey and for every other scene.
+     **/
+    float labWholeness() const;
     /**  The chain lab's current chain in words, one line per stage, for the shader-info overlay (key v).
      *
      * @return
@@ -1651,7 +1657,7 @@ public:
         if ( !m_rig2Active )
             return false;
         for ( int i = 0; i < 4; ++i )
-            out[i] = m_rig2[i];
+            out[i] = m_rig2[i] * ( 1.f - labWholeness() );
         return true;
     }
 

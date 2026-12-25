@@ -220,5 +220,5 @@ void ActLab::show() const
                  static_cast<float>( m_acts.roll( here, act + 1 ) ) );
     const LabStand &s = m_scene.stand;
     if ( m_loc.rest >= 0 )
-        glUniform4f( m_loc.rest, m_rest * m_rest * ( 3.f - 2.f * m_rest ), s.turn(), s.shiftX(), s.shiftY() );
+        glUniform4f( m_loc.rest, wholeness(), s.turn(), s.shiftX(), s.shiftY() );
 }

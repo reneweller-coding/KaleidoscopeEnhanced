@@ -1402,6 +1402,13 @@ bool EffectShader::standsWhole() const
     return ( m_actLab && m_labProg == m_shProgId && m_actLab->whole() ) || ( m_chainLab && m_chainLab->whole() );
 }
 
+float EffectShader::labWholeness() const
+{
+    if ( m_actLab && m_labProg == m_shProgId )
+        return m_actLab->wholeness();
+    return m_chainLab ? m_chainLab->wholeness() : 0.f;
+}
+
 std::string EffectShader::chainInfo()
 {
     if ( !ChainSource::of( m_fragmentShaderFilename, m_compileFile ).isLab() )

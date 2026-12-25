@@ -29,6 +29,11 @@ Both had their own idea of where a whole photo lies: 0.92 of it with the labs in
 the chain lab, up to three percent of the height apart, which a cross-fade shows as a double picture.  On a journey they
 share the chain lab's place, on the journey's clock (`labPhotoPlace()`); off a journey every lab shows what it showed.
 
+That was not enough: the first film had double outlines at the rim at its first hand-over.  Fitted against the photo
+file, SeparationLab had it about 2 degrees further round than BandLab, turned after the scene was drawn.  It is the rig
+`flat` of nearly every flat scene, a slow roll of up to 2 degrees with a phase of its own in each.  A lab's rig now fades
+out as the lab goes back to the photo and in again as it leaves it (`EffectShader::labWholeness()`).
+
 **The hand-over** (`SceneScheduler::handsOver()`).  The lab is asked for the whole photo when its visit is over, or from 60 %
 of it on when the music turns: a section, a drop, an abrupt new harmony, or a phrase that begins in the few seconds it
 takes to get there.  Once the photo has stood for 0.8 s, a plain cross-fade of 2.5 s (calm presets: 4 s, below their floor
@@ -38,8 +43,7 @@ hand, the remote and the picture guard do not, and a held look (pin) stays in it
 from the fade into the first lab until the last one leaves (`holdsPhoto()`); a photo asked for by hand still comes.
 
 **What lies over it.**  The first film of a journey showed a kaleidoscope where the BandLab had its photo whole: the
-overlay FxChain, which walks chains of its own over the finished picture; the hand-over before it had double outlines at
-the rim for the same reason.  From the first lab's fade until the last lab leaves only overlays that leave the picture where
+overlay FxChain, which walks chains of its own over the finished picture.  From the first lab's fade until the last lab leaves only overlays that leave the picture where
 it is may lie over it (the list that already guards the models), and one that does not leaves with the first lab.  One
 chosen by hand stays.
 
