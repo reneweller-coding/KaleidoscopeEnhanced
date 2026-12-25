@@ -2393,8 +2393,8 @@ private:
     static float M_Reactivity; ///< audio-motion master gain (default 1.0) — shared across all loaded configurations.
     static float M_TrailAmount;       ///< feedback trail length 0..0.95 (default 0.6).
     static bool M_CalmMotion; ///< settings key calmMotion (default true): no beat-driven whole-frame motion anywhere in
-                              ///< the host (virtual camera, rewind, shockwave, trail beat-warp). Rule V7d; Rene has
-                              ///< gaming sickness.
+                              ///< the host (virtual camera, rewind, shockwave, trail beat-warp). Rule V7d: such
+                              ///< motion makes sick.
     static float M_MoodStrength;      ///< global mood-grade strength (default 1.0).
     static float M_LightShow;         ///< 0 = corner lamps/light-show off (default), 1 = on.
     static bool  M_StrictLight;       ///< Strict light protection (ini lightProtectionStrict).
