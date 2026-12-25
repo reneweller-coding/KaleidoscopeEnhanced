@@ -94,13 +94,13 @@ light of her window by 0.008 in the fragment stage: after a minute the glow stoo
 turn with 0.014 now; it shows in every preset that has the scene.
 
 **What the evenings look like** (`check_schedule.py`: twelve hours without music and six with the structured track at 128
-BPM, seed 1; no violation of any rule in the ten presets).  These plans were made one build before the last two changes, the
-lounge's entries (above) and the roll's pool (below).
+BPM, seed 1; no violation of any rule in the ten presets).  The second row is of the final program; the other plans were
+made one build before the last two changes, the lounge's entries (above) and the roll's pool (below).
 
 | | scene changes (before) | journeys (before) | stories that reach home | meetings | hours between two chapters of a ship |
 |---|---|---|---|---|---|
 | SpaceAmbient, 12 h without music | 496 (486) | 32 (31) | 5 | 4 | 1.7 (1.1 to 2.8) |
-| SpaceAmbient, 6 h of the track | 419 (418) | 25 (24) | 3 | 2 | 1.1 (0.7 to 1.9) |
+| SpaceAmbient, 6 h of the track | 403 (418) | 26 (24) | 3 | 4 | 1.3 (0.8 to 1.7) |
 | Cinematic, 12 h without music | 478 (502) | 32 (27) | 5 | 5 | 1.8 (0.8 to 2.7) |
 | Cinematic, 6 h of the track | 527 (525) | 31 (34) | 3 | 4 | 1.0 (0.5 to 1.9) |
 | Ambient, 12 h without music | 510 (463) | 18 (24) | 2 | 3 | 2.7 (1.7 to 4.7) |
@@ -117,11 +117,11 @@ in the other presets.  Those that reach home there were under way when the eveni
 the next one.  `python Tools/check_schedule.py --evening SpaceAmbient` prints an evening as a list; so it begins:
 
 ```
-   0:07  the freighter Adele Marrow       departure  Nebula Shipyard > Starship Planetary Orbit > Ship Flyby > Hull Flight
-   0:22  the liner Evening Tide           abroad     Ship Bridge > Ring Plane Crossing > Storm Passage
-   0:44  the freighter Quillan Ross       homeward   Dark Mass > Observation Lounge > Navigation Light > Jump Arrival
-   0:52  the hauler Tamsin Gray           repair     Mothballed Station > Under Deck > Solar Transit
-   1:03  the liner Evening Tide           trouble    Spaceship > Orbital Debris Field > Dead Drift
+   0:06  the hauler Northward Line        departure  Space Walk > (Navigation Light) > Solar Transit > Storm Passage; meets the freighter Adele Marrow; a drop took it there
+   0:16  the freighter Adele Marrow       homeward   Observation Lounge > Engine Heart > Jump Arrival
+   0:24  the ore carrier Black Seam       abroad     Comet Harvest > Sun Forge > Dark Mass
+   1:02  the hauler Tamsin Gray           passage    Solar Transit > Chart Room > Ship Flyby > Jump Arrival > Ring Plane Crossing
+   1:15  the survey ship Quiet Reach      repair     Ship Docking > Nebula Shipyard > Observation Lounge
 ```
 
 **Tried and dropped.**  *Entries of the stories among the six variants a scene has in a preset*: 39 entries of Cinematic
