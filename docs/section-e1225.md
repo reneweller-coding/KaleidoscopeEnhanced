@@ -179,7 +179,8 @@ and wanders over floor and ribs.
 * Dome, doors and the telescope's tube lie in storeys of their own and are turned, slid and lifted by the vertex shader.
 * The mirror is the instrument: the hexagons in a spiral, the bass in the middle, each as bright as its band, and a column of their light over it.
 
-**Looked at**: both scenes in all four camera places, in a picture tool that runs the shaders on the processor.  Not measured: the time on the graphics
+**Looked at**: both scenes in all four camera places, in a picture tool that runs the shaders on the processor; then the six scenes since the
+second pair in twelve entries in the program itself, without an error in its log.  Not measured: the time on the graphics
 card (in that tool KelpSanctum took about ten times as long as FogHarp: waves, shafts of light and floating specks for
 every pixel), continuity between pictures, and
 the reaction to real music.
