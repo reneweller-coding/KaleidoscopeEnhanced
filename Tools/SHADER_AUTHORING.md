@@ -414,7 +414,8 @@ Was ein Shader oder eine Formel ueber die Musik (und ueber das Bild) lesen kann,
 der Uniforms in den Shadern (`doc_shaders.py`) und die Tabelle hier.
 
 **Einen Eingang ergaenzen:** `AudioFeatures` bekommt ein Feld (der Analyser oder der Conditioner fuellt es) und die
-Tabelle eine Zeile `AUDIO_INPUT` oder `AUDIO_ARRAY`. Dann `python Tools/audio_inputs.py` (schreibt die Tabelle hier);
+Tabelle eine Zeile `AUDIO_INPUT`, `AUDIO_ARRAY` oder `AUDIO_VECTORS` (je Platz vier Zahlen). Dann
+`python Tools/audio_inputs.py` (schreibt die Tabelle hier);
 mit `--check` -- in `release_check.py` und bei jedem Push -- findet es, was vergessen wurde.
 
 Im Shader genuegt die Deklaration (`uniform float audioKick;`). Eine `audio...`-Uniform ohne Zeile setzt niemand: sie
@@ -471,6 +472,7 @@ uebersetzt anstandslos und bleibt 0. Die Klasse sagt, was man mit dem Wert tun d
 | `audioSpectrumSlow[32]` | -- | 0..1 | The spectrum bands over half a second: geometry may follow them (rule V7d). |
 | `audioDropSlow` | `dropSlow` | 0..1 | The drop's envelope with an eased rise (half a second): geometry may follow it (rule V7d). |
 | `audioChromaSlow[12]` | -- | 0..1 | Pitch-class energies (C .. B) over about a second: geometry may follow them (rule V7d). |
+| `audioLayerTonal[8]` | -- | 0..1 | How tonal each layer of the sound is, 0 noise .. 1 tone. |
 | `audioSectionKnown` | -- | 0..1 | 1 if the current section was recognised (it came back), 0 if it is new. |
 | -- | `progress` | 0..1 | Progress through this scene's solo time (the shaders' sceneProgress). |
 
@@ -489,6 +491,9 @@ uebersetzt anstandslos und bleibt 0. Die Klasse sagt, was man mit dem Wert tun d
 | `audioZCR` | `zcr` | 0..1 | Zero-crossing rate: 0 pure tone .. 1 broadband noise. |
 | `audioMelodyPitch` | `melodyPitch` | 0..1 | Pitch of the melody (60 .. 1200 Hz, searched above 150); held while none sounds. |
 | `audioMelodyConf` | `melodyConf` | 0..1 | How sure the analysis is that a melody sounds (0 for drums, noise and silence). |
+| `audioNotes[24]` (vec4) | -- | pitch, level, age, voice | The notes that sound: x pitch (0 C1 .. 1 C8), y level, z age in seconds, w voice plus its fading. |
+| `audioLayerLevel[8]` | -- | 0..1 | The layers of the sound: the level of each (0: the place is free). |
+| `audioLayerBright[8]` | -- | 0..1 | Where each layer of the sound lies, 0 dark (55 Hz) .. 1 bright (7 kHz). |
 | -- | `rhythm` | 0..1 | How steady the beat is: 0 none (speech, a drone), 1 a driving beat. |
 
 **Schnell** -- folgen einem Schlag in einer zehntel Sekunde: nur Licht und Farbe (V7c, V7d):
@@ -533,6 +538,7 @@ uebersetzt anstandslos und bleibt 0. Die Klasse sagt, was man mit dem Wert tun d
 | `audioSectionId` | -- | -1..7 | Slot of the current song section in the analyzer's fingerprint store (-1: none yet). |
 | `audioSectionPrev` | -- | -1..7 | Slot of the previous song section. |
 | `audioSectionCount` | -- | count | Number of section changes so far (counts up at every detected change). |
+| `audioNoteCount` (int) | -- | 0..24 | So many places of audioNotes have to be looked at; the rest is dark. |
 
 **Vom Programm** -- kein Signal: Texturen, Zustaende der Maschine, einmal gewuerfelte Zahlen:
 
@@ -1799,6 +1805,25 @@ Generator-Drift: `Tools/scenegen/merge_regen.py`). Die Stärke ist der Knopf
 `voiceP`; ohne Eintrag im Preset ist er 0 und die Szene bitgleich wie vorher.
 Einschalten per `<expr name="voiceP" formula="1"/>` (zieht keine Zufallszahl).
 Messen: `python Tools/reactivity.py --voices` (je Stimme stumm gegen voll).
+
+---
+
+### V14b — Noten und Schichten: `audioNotes`, `audioLayer...` (25.12.2026)
+
+Ein Instrument, das seine Noten ansagt (docs/score-notes.md), gibt jedem klingenden Ton einen Platz in
+`audioNotes[24]`; wo keines spricht, rät die Analyse ein paar leise. Damit kann jeder Ton seinen eigenen Ort
+im Bild haben (`ChordConstellation`), statt dass alle zusammen einen Pegel bewegen. Regeln:
+
+- **Nichts von einem Ton zeichnen, was nicht mit seinem Licht malgenommen ist**: `noteLight(n)` (er klingt) oder
+  `noteEmber(n)` (er ist zu Ende und glüht nach) aus `Tools/scenegen/note_lib.glsl`; gen.py hängt sie an, sobald
+  eine Quelle sie ruft. Ein Ton behält seinen Platz, solange er lebt, und der Platz wechselt im Dunkeln:
+  Tonhöhe, Alter und Stimme springen dann, das Licht nie.
+- **Der Ort hängt an der Tonhöhe, nicht an der Nummer des Platzes.** Die Nummer sagt nichts.
+- **Das Alter ist eine Uhr**: nur in etwas, das von selbst ausklingt (`exp(-n.z / 1.8)`) oder ankommt
+  (`1.0 - exp(-n.z / 1.5)`).
+- **Die Schichten** (`audioLayerLevel/Bright/Tonal[8]`) sind Pegel wie jeder andere: Licht und Farbe, an der Höhe
+  ihrer Helligkeit; kein Ort, der an der Nummer hängt.
+- `noteVoice(n)`: 0 andere, 1 Drone, 2 Pad, 3 Bass, 4 Lead, 5 Glocke. Schlagzeug kommt nicht vor.
 
 ---
 

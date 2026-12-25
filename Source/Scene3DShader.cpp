@@ -1234,6 +1234,13 @@ void Scene3DShader::runGenerator( float time )
         if ( locs[slot] >= 0 )
             glUniform1fv( locs[slot], count, v );
     } );
+    eachVectors( a, [&]( int slot, int count, const float *v )
+    {
+        if ( locs[slot] >= 0 )
+            glUniform4fv( locs[slot], count, v );
+    } );
+    if ( locs[AL_NOTECOUNT] >= 0 )
+        glUniform1i( locs[AL_NOTECOUNT], a.noteCount );
     // Scene clocks, same definitions as the fragment stage: advance and time
     // since this activation, and the staged progress the regie may bend.
     set_f( locs[AL_SCENEADVANCE], ( m_advanceAtReset > -1.0e8f ) ? a.audioAdvance - m_advanceAtReset : 0.f );
