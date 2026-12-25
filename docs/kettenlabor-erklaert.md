@@ -932,7 +932,8 @@ Notenblatt: von links nach rechts und so hoch wie die Melodie. Hinter jedem davo
 
 **Die Musik** setzt etwas an einer Stelle, nie auf dem ganzen Bild: einen Keim, einen Tropfen, einen Riss. Es braucht mindestens eine halbe
 Sekunde, bis er da ist. Schweigen die Trommeln, setzt eine eigene Uhr die Keime. Die Lautheit bestimmt das Tempo, der Akkord dreht Hang, Wind
-und Wellen. Die Kamera hört die Musik nicht.
+und Wellen. Die Stimmung der Akkorde wählt die Art: Bei dunklen bleibt die Haut bei Punkten und Würmern, Eis wächst in Platten, und das Netz hat weite
+Maschen; bei hellen schließt sich die Haut zu Korallen und Netzen, Eis verzweigt sich feiner, und die Maschen werden klein. Die Kamera hört die Musik nicht.
 
 **Wo das Gedächtnis liegt:** in einem Feld aus sechs Kacheln zu 640 x 360 Zellen (Lage der Farben und Relief, zweites Foto, mitgetragene
 Farbe, zwei für den Vorgang, Licht) und einer Zeile mit Zahlen für Kamera, Spiegel, Lampe und die letzten Schläge. Es läuft mit 240 Schritten je

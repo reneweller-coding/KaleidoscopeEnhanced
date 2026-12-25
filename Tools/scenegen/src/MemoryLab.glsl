@@ -31,13 +31,15 @@
  *   audioSwell      -> the pace of rain, growth, wind, ember and streams
  *   audioMelodyPitch -> in one of the orders of places the height at which the tune sets them, left to right
  *   audioChromaHue  -> the chord turns the slope, the wind and the way of the waves, slowly
+ *   audioValence    -> the chords' mood chooses the species, within seconds: bright, the skin joins to mazes, ice
+ *                      branches finer and the net has small meshes; dark, spots, plates and wide ones
  *   audioSectionId/Age -> a new section rolls a new act
  *   voiceP          -> the voices' roles (voiceRoles()): kick, snare, hi-hat, melody, stereo, build-up and bar
  *                      phase each light a part of the picture of their own; 0 = none
  *
  * Knobs: seedP (the walk's seed), paceP (how fast the processes work), hueP.
 //@params seedP paceP
-//@audio audioKick audioSnare audioSwell audioMelodyPitch
+//@audio audioKick audioSnare audioSwell audioMelodyPitch audioValence
 //@state 1920 721 240 32
 //@depth
 //@body
@@ -87,6 +89,7 @@ float gSeed;      ///< the seed of its section
 float gAge;       ///< its age in seconds
 float gEnv;       ///< how much it works, 0..1
 float gMend;      ///< the healing before it, 0..1
+float gMood;      ///< how bright the chords have been for some seconds, -1..1
 int   gVar;       ///< its variant
 float gPace;      ///< the pace, about 1
 float gTime;      ///< seconds since the scene began
@@ -221,6 +224,7 @@ void readControl(bool soft)
     gAge = max(a.w + back, 0.0);
     gEnv = b.x;
     gMend = b.y;
+    gMood = ctl(9).z;
     gVar = int(ctl(1).z + 0.5);
     gPace = b.w;
     gDir = d.xy / max(length(d.xy), 1e-3);
@@ -599,10 +603,12 @@ vec4 controlStep(int x)
         if (fresh) return vec4(1.0, 1.0, 0.0, 0.0);
         return vec4(audioKick, audioSnare, gHit.x > 0.5 ? 0.0 : q.z + Dt, gHit.x > 0.5 ? q.w + 1.0 : q.w);
     }
-    if (x == 9) {                                             // the great hits: at least 1.1 s apart; the time since, their number
+    if (x == 9) {                                             // the great hits: at least 1.1 s apart; the time since, their number, the mood
         vec4 q = ctl(9);
-        if (fresh) return vec4(0.0);
-        return greatHit() ? vec4(0.0, q.y + 1.0, 0.0, 0.0) : vec4(q.x + Dt, q.y, 0.0, 0.0);
+        float mood = clamp(2.2 * (audioValence - 0.55), -1.0, 1.0);
+        if (fresh) return vec4(0.0, 0.0, mood, 0.0);
+        mood = mix(q.z, mood, Dt / 3.0);
+        return greatHit() ? vec4(0.0, q.y + 1.0, mood, 0.0) : vec4(q.x + Dt, q.y, mood, 0.0);
     }
     if (x == 10) {                                            // what may change only while nobody sees it
         vec4 q = ctl(10);
@@ -864,7 +870,7 @@ vec4 frost(int tile, ivec2 c, vec4 v)
     float m = gEnv > 0.98 || gAge < 3.0 ? 0.2865 * atan(10.0 * (1.0 - w.y)) : -0.045;   // at the end it melts from its edges, in about two seconds
     float f = w.x, fn = f + 0.667 * (0.111 * div + f * (1.0 - f) * (f - 0.5 + m + 0.05 * (stRand(1) - 0.5)));
     fn = clamp(fn + gEnv * 3.0 * germs(P, 3.5, 0.4), 0.0, 1.0);
-    float T = w.y + 0.2 * l.y + lv(gVar, 3.0, 1.35, 1.75) * (fn - f), an = w.z;
+    float T = w.y + 0.2 * l.y + (lv(gVar, 3.0, 1.35, 1.7) + 0.12 * gMood) * (fn - f), an = w.z;
     if (w.w > old && f > 0.0) { fn = max(f - Dt / 0.7, 0.0); T = max(w.y, 0.9); }
     if (fn < 0.02) T *= 1.0 - Dt / 4.0;
     if (f < 0.02) {                                           // still water takes the direction of the ice beside it
@@ -1135,7 +1141,7 @@ vec4 skin(int tile, ivec2 c, vec4 v)
     int   k = lk(gVar, 9.0, 4);
     vec2  fk = k == 0 ? vec2(0.0545, 0.0620) : k == 1 ? vec2(0.0367, 0.0630) : k == 2 ? vec2(0.0290, 0.0570) : vec2(0.0390, 0.0588);
     float way = lv(gVar, 9.5, 0.0, 6.283185);                 // and its kind goes to and fro in slow waves
-    fk.y += 0.012 * (1.0 - gEnv) + 0.0015 * (luma(imgLod(uv, 4.0)) - luma(imgLod(uv, 9.0))) + 0.0009 * sin(dot(P, vec2(cos(way), sin(way))) / lv(gVar, 9.7, 38.0, 70.0) - 0.55 * gAge);
+    fk.y += 0.012 * (1.0 - gEnv) + 0.0015 * (luma(imgLod(uv, 4.0)) - luma(imgLod(uv, 9.0))) + 0.0009 * sin(dot(P, vec2(cos(way), sin(way))) / lv(gVar, 9.7, 38.0, 70.0) - 0.55 * gAge) - (gMood > 0.0 ? 0.0011 : 0.0004) * gMood;
     float U = 1.0 - w.x, V = w.y, r = U * V * V;
     U += -l.x - r + fk.x * (1.0 - U);
     V += 0.5 * l.y + r - (fk.x + fk.y) * V;
@@ -1263,7 +1269,7 @@ vec4 threads(int tile, ivec2 c, vec4 v)
         got.xy += vec2(o) + 0.7 * vec2(cos(got.z), sin(got.z));
     }
     vec2  at = P + got.xy;
-    float sa = lv(gVar, 11.0, 0.4, 0.95), sd = lv(gVar, 12.0, 7.0, 15.0), z = got.z, r = stRand(3);
+    float sa = lv(gVar, 11.0, 0.4, 0.95), sd = lv(gVar, 12.0, 8.0, 14.0) - 2.5 * gMood, z = got.z, r = stRand(3);
     float F = cellLin(TWorkB, at + sd * vec2(cos(z), sin(z))).x, A = cellLin(TWorkB, at + sd * vec2(cos(z + sa), sin(z + sa))).x, B = cellLin(TWorkB, at + sd * vec2(cos(z - sa), sin(z - sa))).x;
     if (torn(P) > 0.3) z += 3.0 * (r - 0.5);
     else if (F < A && F < B) z += r < 0.5 ? 0.35 : -0.35;
