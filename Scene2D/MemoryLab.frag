@@ -2072,12 +2072,14 @@ vec4 skin( int tile, ivec2 c, vec4 v )
         a += cellLin( TWorkA, P + s * vec2( Ring8[k] ) );
         d += cellLin( TWorkA, P + s * vec2( Ring8[k + 4] ) );
     }
-    vec4 l = 0.2 * a + 0.05 * d - w;
-    int  k = lk( gVar, 9.0, 4 );
-    vec2 fk = k == 0 ? vec2( 0.0545, 0.0620 ) : k == 1 ? vec2( 0.0367, 0.0630 )
-                                            : k == 2   ? vec2( 0.0290, 0.0570 )
-                                                       : vec2( 0.0390, 0.0580 );
-    fk.y += 0.012 * ( 1.0 - gEnv ) + 0.0015 * ( luma( imgLod( uv, 4.0 ) ) - 0.5 );
+    vec4  l = 0.2 * a + 0.05 * d - w;
+    int   k = lk( gVar, 9.0, 4 );
+    vec2  fk = k == 0 ? vec2( 0.0545, 0.0620 ) : k == 1 ? vec2( 0.0367, 0.0630 )
+                                             : k == 2   ? vec2( 0.0290, 0.0570 )
+                                                        : vec2( 0.0390, 0.0588 );
+    float way = lv( gVar, 9.5, 0.0, 6.283185 ); // and its kind goes to and fro in slow waves
+    fk.y += 0.012 * ( 1.0 - gEnv ) + 0.0015 * ( luma( imgLod( uv, 4.0 ) ) - luma( imgLod( uv, 9.0 ) ) )
+            + 0.0009 * sin( dot( P, vec2( cos( way ), sin( way ) ) ) / lv( gVar, 9.7, 38.0, 70.0 ) - 0.55 * gAge );
     float U = 1.0 - w.x, V = w.y, r = U * V * V;
     U += -l.x - r + fk.x * ( 1.0 - U );
     V += 0.5 * l.y + r - ( fk.x + fk.y ) * V;
@@ -2443,20 +2445,22 @@ float wavy( vec2 q )
 /**  The cushions of the second photo at a place: x their height in cells (0: none there), yz the slope, w the
  * cushion's own number.
  *
- * @param c   The place, in cells. (in)
- * @param px  The size of a pixel, in cells. (in)
+ * @param c      The place, in cells. (in)
+ * @param px     The size of a pixel, in cells: as wide are their edges. (in)
+ * @param cover  How much of the pixel they cover, 0..1. (out)
  *
  * @return
  *   Height, slope and number.
  *
  * Two kinds: domes, and leaves that lie over each other.
  **/
-vec4 cushions( vec2 c, float px )
+vec4 cushions( vec2 c, float px, out float cover )
 {
     float S = mod( gGrain, 100.0 );
     bool  leaf = gGrain > 100.0;
     vec2  c0 = floor( c / S );
     vec4  best = vec4( 0.0 ), second = vec4( 0.0 );
+    vec2  rim = vec2( 0.0 ); // how much of the pixel these two cover
     for ( int j = -1; j <= 1; ++j )
         for ( int i = -1; i <= 1; ++i )
         {
@@ -2468,7 +2472,8 @@ vec4 cushions( vec2 c, float px )
                                               * ( leaf ? 0.8 + 0.25 * n : 0.6 + 0.35 * n );
             if ( r < 0.5 )
                 continue;
-            vec4 k = vec4( 0.0, 0.0, 0.0, hash21( id + 11.0 ) );
+            vec4  k = vec4( 0.0, 0.0, 0.0, hash21( id + 11.0 ) );
+            float cut = 1.0;
             if ( leaf )
             {
                 mat2  m = rot2( 9.0 * valueNoise2( q * 0.012 + 3.0 ) + 1.5 * ( n - 0.5 ) );
@@ -2478,6 +2483,7 @@ vec4 cushions( vec2 c, float px )
                 if ( abs( l.x ) >= 1.0 || abs( y ) >= 1.0 )
                     continue;
                 float vein = abs( fract( 4.5 * ( l.x - 0.55 * abs( l.y ) ) + n ) - 0.5 ) - 0.25;
+                cut = clamp( r * min( ( 1.0 - abs( y ) ) * w, 0.5 - 0.5 * abs( l.x ) ) / px, 0.0, 1.0 );
                 k.x = r * ( 0.25 + 0.75 * k.w ) + 0.35 * r * w * ( 1.0 - y * y );
                 k.yz = m
                        * vec2( 0.35 * l.x + 0.35 * vein,
@@ -2495,12 +2501,19 @@ vec4 cushions( vec2 c, float px )
             {
                 second = best;
                 best = k;
+                rim = vec2( cut, rim.x );
             }
             else if ( k.x > second.x )
+            {
                 second = k;
+                rim.y = cut;
+            }
         }
-    if ( leaf || second.x <= 0.0 )
+    cover = leaf ? 1.0 - ( 1.0 - rim.x ) * ( 1.0 - rim.y ) : smoothstep( 0.0, 1.2, best.x );
+    if ( second.x <= 0.0 )
         return best;
+    if ( leaf )
+        return mix( second, best, rim.x / max( cover, 1e-3 ) );
     float share = 0.5
                   - 0.5
                         * smoothstep( 0.0, 1.0,
@@ -2890,16 +2903,25 @@ void main()
         s.gloss = max( s.gloss, 0.7 * wet );
     }
     // the second photo: paint, or cushions
-    float paint = smoothstep( 0.42, 0.58, b.x ) * ( 1.0 - gPuff );
+    float paint = smoothstep( 0.42, 0.58, b.x ) * ( 1.0 - gPuff ), shade = 1.0;
     if ( gPuff > 0.02 && b.x > 0.02 )
     {
-        vec4  k = cushions( c, px );
-        float k1 = smoothstep( 0.0, 1.2, k.x ) * smoothstep( 0.0, 0.5, gPuff );
+        float S = mod( gGrain, 100.0 ), far = 0.2 * S, k1, dim;
+        vec4  k = cushions( c, px, k1 ), up = lampAt( c ), high = cushions( c + far * up.xy, 0.13 * S, dim ); // what
+                                                                                                              // stands
+                                                                                                              // between
+                                                                                                              // this
+                                                                                                              // place
+                                                                                                              // and the
+                                                                                                              // lamp
+        dim *= smoothstep( 0.0, 0.2 * S, high.x - far * min( up.z, 0.7 ) - k.x * k1 ) * smoothstep( 0.0, 0.5, gPuff );
+        shade = 1.0 - ( 0.68 - 0.3 * gLantern.w ) * dim;
+        k1 *= smoothstep( 0.0, 0.5, gPuff );
         s.slope = mix( s.slope, s.slope * 0.3 + 0.8 * k.yz, k1 );
         paint = max( paint, k1 );
-        other = imgB( c / TileF, s.lod ) * mix( 0.55, 1.12, clamp( k.x * 0.11, 0.0, 1.0 ) ) * ( 0.85 + 0.3 * k.w );
+        other = imgB( c / TileF, s.lod ) * mix( 0.55, 1.12, clamp( k.x * 0.11, 0.0, 1.0 ) ) * ( 0.78 + 0.44 * k.w );
     }
-    s.col = mix( s.col, other, paint );
+    s.col = mix( s.col, other, paint ) * shade;
     // fire: a brown edge, then the hole
     if ( b.z > 0.003 )
     {
