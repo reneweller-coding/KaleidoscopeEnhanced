@@ -6828,10 +6828,9 @@ vec2 runChain( vec2 uv )
 // over seconds: tiltA); otherwise turning slowly with the clock.  Its strength
 // follows the slow swell.  0 below tiltP 0.15.  The uniforms live here (not in
 // the labs' knob lists) so every lab built on these stages compiles.
-uniform float tiltP; ///< Tilt knob, 0..1.
-uniform float mirrorP; ///< For the app alone: how many of the lab's worlds are real kaleidoscopes: 0 one kind among ten ..
-                       ///< 1 all.
-uniform float tiltA; ///< The tilt's direction (radians) while the app walks the lab (walkHost).
+uniform float tiltP;   ///< Tilt knob, 0..1.
+uniform float mirrorP; ///< For the app alone: how many worlds are real kaleidoscopes: 0 one kind of ten .. 1 all.
+uniform float tiltA;   ///< The tilt's direction (radians) while the app walks the lab (walkHost).
 /**  Time tilt of the chain: a linear ramp across the picture, along the tilt direction.
  *
  * @param q  The pixel's coordinate. (in)

@@ -116,6 +116,9 @@ Scene3D/LanternWheels.frag	glim	sum += w * v.x * mix( c * c * 1.3, vec3( 1.0, 0.
 Scene3D/LanternWheels.vert	glim	WARM * 0.030 + sum * ( 1.00 + 0.55 * audioSwell )
 Scene3D/LanternWheels.vert	glim	sum += w * v.x * mix( c * c * 1.3, vec3( 1.0, 0.72, 0.42 ), 0.16 )
 Scene3D/LongShadow.frag	nearest	m = clamp( ( ud * ad - au ) / max( uu - ud * ud, 1e-3 ), 0.0, 1.0 )
+Scene3D/SilverShoal.vert	main	n.z -= n.y * ( -1.5 * a * cos( s ) )
+Scene3D/SilverShoal.vert	main	w = at + ( ( formP < 0.5 ? 0.80 : 0.95 ) + 0.45 * g.z ) * ( s1 * p.x + u1 * p.y - way * p.z )
+Scene3D/SilverShoal.vert	main	w = cow( t ) + WHALE * ( side * p.x + up * p.y - way * p.z )
 Scene3D/StellarNurseryCollapse.vert	main	float omega = sqrt( 2.0 / ( r * r * r + 0.2 ) ) * ( time * 0.4 + audioAdvance * 0.2 )
 Scene3D/Tornado.vert	main	float ang = r3 * 6.2831853 + ( time * 0.55 + audioAdvance * 1.15 ) * om
 Scene3D/WindHarvest.frag	lamps	sum += ( RED * ( core * 5.0 * smoothstep( -5.0, 0.0, far - t ) + halo * 6.0 * smoothstep( -12.0, 8.0, far - t ) ) + vec3( 0.9, 0.5, 0.35 ) * core * core * 1.5 * smoothstep( -5.0, 0.0, far - t ) ) * gl

@@ -1638,6 +1638,9 @@ Scene3D/FoldingRings.vert	audioPhrasePos	main: n = lie * ( [f] . ex * n . x + f 
 Scene3D/FoldingRings.vert	audioPhrasePos	main: vec3 w = at + lie * ( [f] . o + f . ex * p . x + f . ey * p . y + f . ez * p . z )
 Scene3D/GlacierTessellation.tese	audioBassSlow	glacierHeight: h += [audioBassSlow] * 1.5 * crevasse
 Scene3D/GlacierTessellation.tese	waveHP	glacierHeight: float h = ( base_cliff + wave1 + wave2 ) * ( 1.0 + audioSpectrumSlow [ band ] * 0.8 ) * [wh]
+Scene3D/KelpSanctum.frag	audioSwell	main: col += ( [h] . sun * 0.35 + 0.04 ) * specks ( d , dist , px )
+Scene3D/KelpSanctum.vert	audioAmbient	main: float beat = 9.0 * t * ( 0.85 + 0.3 * [own] ) + 16.0 * sceneAdvance + 40.0 * own , back = 0.5 - q . z
+Scene3D/KelpSanctum.vert	audioBarPhase	main: float beat = 9.0 * t * ( 0.85 + 0.3 * [own] ) + 16.0 * sceneAdvance + 40.0 * own , back = 0.5 - q . z
 Scene3D/LanternFestival.frag	audioKick	backdrop: return col * ( 0.86 + 0.22 * audioSwell + 0.12 * [audioKick] )
 Scene3D/LanternFestival.frag	audioSwell	backdrop: return col * ( 0.86 + 0.22 * [audioSwell] + 0.12 * audioKick )
 Scene3D/LanternFestival.frag	hueP	backdrop: col += [dye] ( floor ( h . x * 97.0 ) ) * step ( hash13 ( cell + 31.0 ) , share ) * in_ * ( exp ( - q ) + 0.12 * exp ( - q / 7.0 ) ) * ( 0.45 + 0.9 * e_ )

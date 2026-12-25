@@ -25,9 +25,11 @@ FRAME	Scene3D/CoralGrowth.comp	float r = clamp( thickP, 0.3, 2.5 ) * ( 0.022 + 0
 FRAME	Scene3D/FogHarp.frag	vec2 p = fract( vec2( 4.0 * audioBarPhase, sceneTime / 7.0 ) );
 FRAME	Scene3D/GeomagneticDynamoCore.comp	float r = 0.030 * ( 1.0 + 0.55 * audioBass + 0.90 * audioKick + 0.30 * audioHigh ) * ( 1.0 + 0.25 * audioSwell );
 FRAME	Scene3D/KaleidoscopeOrganism.comp	float r = clamp( thickP, 0.3, 2.5 ) * ( 0.020 + 0.026 * age ) * sc * ( 1.0 + 0.25 * audioKick );
+FRAME	Scene3D/KelpSanctum.vert	vec2 p = fract( vec2( 4.0 * audioBarPhase, sceneTime / 7.0 ) ), e = ( vec2( s ) - 1.7 + 3.4 * p ) / 0.24;
 FRAME	Scene3D/MagnetoRotationalHypernovaInstability.frag	float central_core = exp( -dot( vPos, vPos ) * 1.5 ) * ( 1.0 + 3.0 * audioKick );
 FRAME	Scene3D/PinnedMelody.frag	vec2 p = fract( vec2( 4.0 * audioBarPhase, sceneTime / 7.0 ) ), e = ( vec2( j ) - 60.0 * p + 4.0 ) / 3.0;
 FRAME	Scene3D/SPHFluidSplash.comp	float r = 0.052 * ( 0.7 + 0.25 * clamp( densOf( i ) / RestDens, 0.0, 2.0 ) ) * ( 1.0 + 0.15 * audioLevel );
+FRAME	Scene3D/StarAperture.frag	vec2 p = fract( vec2( 4.0 * audioBarPhase, sceneTime / 7.0 ) ), w = ( vec2( ring ) - 7.0 * p + 0.8 ) / 0.8;
 FRAME	Scene3D/SuperfluidHeliumVortexReconnection.frag	vec3 roton_col = palTint( roton_cyan, vDepth * 0.4 + audioCentroid, 0.25 );
 FRAME	Scene3D/Tornado.vert	vec2 sway = vec2( sin( y * 0.09 + time * 0.5 ), cos( y * 0.07 + time * 0.4 ) ) * ( 2.0 + 2.5 * audioLevel );
 SHAKE	Scene2D/MagnetarCrustquakeSGR.frag	float quake_glow = fault_lines * ( audioKick * 4.0 * brs + audioHigh * 2.0 );

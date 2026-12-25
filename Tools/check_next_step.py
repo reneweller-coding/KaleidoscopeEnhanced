@@ -46,6 +46,7 @@ KNOWN = {
     ("PhraseSkyscraper.frag", "tower"): "a tower's id, no pair",
     ("SteppedLeaderRace.frag", "leader"): "a leader's seed, no pair",
     ("RollerCoaster.vert", "trackPos"): "the track a step ahead: continuous",
+    ("FoldingRings.vert", "line"): "the tunnel's line a metre ahead, for its direction: a sum of slow sines",
     ("NeonSignAlley.frag", "blade"): "the id's own arithmetic is exact (k * 2.0 + side, whole numbers)",
     ("TwinHelixTunnel.frag", "glowColour"): "a direction moved by one, no step",
 }
