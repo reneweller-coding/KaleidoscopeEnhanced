@@ -28211,6 +28211,19 @@
     <expr name="voiceP" formula="1"/>
   </TextureShader>
 
+  <TextureShader file="..\\Scene2D\\KaleidoPlanetFlight.frag" type="normal" mood="space,psychedelic,dreamy" probability="0.6" complexity="4">
+    <rig preset="flat"/>
+    <float name="seedP" minValue="0" maxValue="1"></float>
+    <float name="paceP" minValue="0" maxValue="1"></float>
+    <float name="sunP" minValue="0" maxValue="0.8"></float>
+    <float name="pieceP" minValue="0" maxValue="1"></float>
+    <float name="airP" minValue="0" maxValue="1"></float>
+    <float name="bandP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+    <expr name="voiceP" formula="1"/>
+  </TextureShader>
+
   <TextureShader file="..\\Scene2D\\KaleidoTouchingCircles.frag" type="normal" mood="psychedelic,gallery" probability="0.45" complexity="3">
     <rig preset="flat"/>
     <float name="ringP" minValue="0" maxValue="1"></float>
