@@ -2826,7 +2826,6 @@ AudioFeatures RenderPipeline::conditionAudio( const AudioFeatures &audio, float 
     // too, and whatever of it the offline WAV has reached goes in first.  buildSchedulerTick() reads the same frame.
     // A cue arrives on the audio's own timing -- with a feature delay (latency below zero) it waits as long as the
     // analysis does, or the scheduler would cut on a drop the ear has not heard yet (FeatureDelay.h).
-    ScoreCueFile::instance().setDelay( featureDelay() );
     ScoreCues::instance().setDelay( featureDelay() );
     ScoreCueFile::instance().feed();
     m_cueFrame = ScoreCues::instance().drain( timeSinceLastFrameSec );

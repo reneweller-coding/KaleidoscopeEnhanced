@@ -14,11 +14,16 @@
  *  nor the scheduler, so the PresetEditor, which compiles AudioAnalyzer.cpp (it feeds ScoreCueFile
  *  the WAV's clock), links it on its own.
  *
+ *  The notes and the layers of the sound (docs/score-notes.md) come the same two ways and end up in ScoreNotes.h:
+ *  they are for the picture, the scheduler never hears of them.
+ *
  *  @author René Weller
  */
 
 #ifndef SCORECUES_H
 #define SCORECUES_H
+
+#include "ScoreNotes.h"
 
 #include <QtCore/QString>
 
@@ -47,7 +52,7 @@ extern const char *const CueSectionNames[static_cast<int>( CueSectionE::COUNT )]
 /** One decoded OSC message. */
 struct ScoreCue
 {
-    /** Which of the five messages this is. */
+    /** Which of the messages this is. */
     enum class KindE : int
     {
         BEAT = 0,
@@ -55,16 +60,22 @@ struct ScoreCue
         SECTION,
         KEY,
         DROP,
-        UNKNOWN
+        UNKNOWN,
+        NOTE,
+        LAYER
     };
 
     KindE kind = KindE::UNKNOWN; ///< what arrived
-    int   index = 0;             ///< beat or bar number, for Kind::Beat and Kind::Bar
+    int   index = 0;             ///< beat or bar number; a note's id (-1: every note of the sender), a layer's number
     int   section = -1;          ///< CueSectionE, or -1 when the name is not one we know
     float energy = 0.f;          ///< 0..1 on the generator's energy arc, for Kind::Section
     int   keyPc = -1;            ///< pitch class 0..11 of the key, or -1
-    char  text[40] = {};         ///< the string argument as it arrived ("Drop", "F# Phrygian")
+    char  text[40] = {};         ///< the string argument as it arrived ("Drop", "F# Phrygian", "drone")
     bool  drop = false;          ///< a section that lands as a drop as well (a dialect's Return, Drop or PEAK)
+    int   sender = 0;            ///< whose note or layer, as ScoreNotes counts them: the prefix, more from a file
+    float pitch = 0.f;           ///< a note's pitch, a MIDI number with fractions
+    float level = 0.f;           ///< a note's velocity (0 ends it) or a layer's level, 0..1
+    float bright = 0.f;          ///< a layer's brightness, 0..1
 };
 
 /**  Decodes one OSC 1.0 datagram into a ScoreCue.
@@ -74,11 +85,12 @@ struct ScoreCue
  * @param out   Receives the decoded cue. (out)
  *
  * @return
- *   true when @p out is one of the five messages.
+ *   true when @p out is one of the messages.
  *
  * Strict on purpose: a message whose padding, type tag string or length is not what the
- * specification says is rejected rather than half-read. Anything arriving on this port that is not
- * one of the five addresses is not an error either -- it is simply not ours.
+ * specification says is rejected rather than half-read, and so is a note or a layer with a number
+ * out of its range. Anything arriving on this port that is not one of the addresses is not an error
+ * either -- it is simply not ours.
  **/
 bool decodeScoreCue( const char *data, int size, ScoreCue &out );
 
@@ -91,8 +103,8 @@ bool decodeScoreCue( const char *data, int size, ScoreCue &out );
  * @return
  *   1 for a cue, 0 for a blank line or a comment (`#`), -1 for a line that is neither.
  *
- * The same five messages with the same arguments as on the wire, and as strict: a line whose
- * address is not one of them, or whose arguments do not fit it, is refused.
+ * The five `/phos` messages, notes and layers, with the same arguments as on the wire, and as strict: a line
+ * whose address is not one of them, or whose arguments do not fit it, is refused.
  **/
 int parseScoreCueLine( const char *line, double &seconds, ScoreCue &out );
 
@@ -172,6 +184,12 @@ public:
     int rejected() const { return m_rejected; }
     /** Counts a datagram that did not decode; it changes no state and is not an error. */
     void noteRejected() { ++m_rejected; }
+    /**  The notes that sound and the layers of the sound; drain() moves them on (main thread).
+     *
+     * @return
+     *   The state the note and layer messages have left.
+     **/
+    ScoreNotes &notes() { return m_notes; }
     /** Forgets everything (used by the self test, so one check cannot leak into the next). */
     void reset();
 
@@ -185,6 +203,7 @@ private:
 
     float                                    m_delay = 0.f; ///< setDelay()
     std::vector<std::pair<qint64, ScoreCue>> m_pending;     ///< cues held back by the delay, with their arrival (ms)
+    ScoreNotes                               m_notes;       ///< notes()
 
     float                         m_silence = 1.0e6f; ///< seconds since the last accepted datagram
     std::function<void( qint64 )> m_onBeat;           ///< setBeatListener()
@@ -237,11 +256,14 @@ public:
 
     /**  Reads a cue file and replaces whatever was loaded.
      *
-     * @param path  The file. (in)
+     * @param path  The file; `track.notes.tsv` beside a `track.cues.tsv` is read with it. (in)
      *
      * @return
-     *   The number of cues read, or -1 when the file cannot be opened or has a line that is not a cue (it names the
+     *   The number of cues read, or -1 when a file cannot be opened or has a line that is not a cue (it names the
      *   line on stderr).
+     *
+     * The notes have a file of their own because a Kaleidoscope from before them (up to 1.23.0) refuses a cue file
+     * with an address it does not know: beside it they do no harm (docs/score-notes.md).
      **/
     int load( const QString &path );
 
@@ -258,13 +280,8 @@ public:
      **/
     void setClock( double seconds ) { m_clock.store( seconds, std::memory_order_relaxed ); }
 
-    /**  The feature delay (FeatureDelay.h): a cue goes in this much after the analysis reached its time.
-     *
-     * @param secs  Seconds; 0 = at its time, as always. (in)
-     **/
-    void setDelay( double secs ) { m_delay = secs > 0.0 ? secs : 0.0; }
-
-    /**  Hands every cue up to the clock to ScoreCues (main thread).
+    /**  Hands every cue up to the clock to ScoreCues (main thread), which holds them back by the feature delay as it
+     * does those from the socket.
      *
      * @return
      *   How many went in this time.
@@ -275,10 +292,19 @@ public:
     void reset();
 
     /** Starts the file over: every cue goes in again as the clock reaches it (the scene plan run loops its WAV). */
-    void rewind() { m_next = 0; }
+    void rewind();
 
 private:
     ScoreCueFile() {}
+
+    /**  Adds a file's cues to those that are there.
+     *
+     * @param path  The file. (in)
+     *
+     * @return
+     *   False when it cannot be opened or a line is not a cue.
+     **/
+    bool read( const QString &path );
 
     /** One line of the file. */
     struct Timed
@@ -289,7 +315,6 @@ private:
     std::vector<Timed>  m_cues;          ///< the file's cues, sorted by time (stable: file order within a time)
     size_t              m_next = 0;      ///< the first cue not yet handed over
     std::atomic<double> m_clock{ -1.0 }; ///< the WAV's position; below zero until it plays
-    double              m_delay = 0.0;   ///< setDelay()
 private:
     /** Not copyable (CGVR template: copy constructor and assignment are always declared). */
     ScoreCueFile( const ScoreCueFile & ) = delete;
