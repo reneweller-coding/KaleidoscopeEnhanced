@@ -19,10 +19,12 @@
 
 #pragma once
 
-#include "glcore.h"
-
 #include <functional>
 #include <vector>
+
+typedef unsigned int  GLuint;    ///< As in GL: the header stays free of glcore.h, whose macros the editor must not see.
+typedef int           GLint;     ///< The same.
+typedef unsigned char GLboolean; ///< The same.
 
 /** @class Audition
  *
@@ -43,16 +45,16 @@ public:
     /** The GL state a tiny picture changes. */
     struct StateS
     {
-        GLint     viewport[4] = {};   ///< The viewport.
-        GLint     drawFb = 0;         ///< The framebuffer drawn into.
-        GLint     readFb = 0;         ///< The one read from.
-        GLint     activeTex = 0;      ///< The active texture unit.
-        GLint     unitTex = 0;        ///< The texture bound to the bench's unit.
-        GLint     vao = 0;            ///< The vertex array.
-        GLint     pack = 0;           ///< The buffer pixels are read into.
-        GLboolean blend = GL_FALSE;   ///< Blending.
-        GLboolean depth = GL_FALSE;   ///< The depth test.
-        GLboolean scissor = GL_FALSE; ///< The scissor test.
+        GLint     viewport[4] = {}; ///< The viewport.
+        GLint     drawFb = 0;       ///< The framebuffer drawn into.
+        GLint     readFb = 0;       ///< The one read from.
+        GLint     activeTex = 0;    ///< The active texture unit.
+        GLint     unitTex = 0;      ///< The texture bound to the bench's unit.
+        GLint     vao = 0;          ///< The vertex array.
+        GLint     pack = 0;         ///< The buffer pixels are read into.
+        GLboolean blend = 0;        ///< Blending.
+        GLboolean depth = 0;        ///< The depth test.
+        GLboolean scissor = 0;      ///< The scissor test.
     };
 
     /**  Keeps the GL state and turns to the tiny picture; makes the bench on the first call.
