@@ -28,6 +28,7 @@
 // PresentPass/SceneScheduler).
 
 #include "AudioFeatures.h"
+#include "ScoreHarmony.h"
 
 #include <cmath>
 
@@ -46,6 +47,9 @@
  * update() hands the frame from stage to stage (the private structs Bands .. Direction, each with its own state and one
  * step()); what a stage leaves for a later one is in Step.  A value the analyser newly publishes gets its slew in the
  * stage it belongs to, or a stage of its own: a struct, a member, a line in update().
+ *
+ * While an instrument says its notes (Context::notes), the harmony and the tune are its word and not the analyser's
+ * guess: ScoreHarmony lays them over the snapshot before the stages read it, and the stages treat them alike.
  **/
 class AudioConditioner
 {
@@ -132,6 +136,7 @@ public:
         float spectroFill = 0.f;  ///< GpuSims::spectroFillNorm() -- spectrogram ring fill.
         bool  cueBar = false;     ///< A score cue's bar line landed this frame (CueReceiver.h): the bar position and
                                   ///< the phrase grid snap to it.
+        const ScoreNotes *notes = nullptr; ///< The notes and layers the instruments say, moved on already, or none.
     };
 
     /**  Advances every envelope/slew/integrator by @p rawDt and returns the processed AudioFeatures copy.
@@ -334,7 +339,9 @@ private:
      **/
     struct Step
     {
-        const AudioFeatures &audio;                ///< The raw snapshot.
+        const AudioFeatures &audio;                ///< The raw snapshot, with what the notes say laid over it.
+        const AudioFeatures &heard;                ///< The raw snapshot as the analyser made it.
+        const ScoreHarmony  &score;                ///< What the notes say of the harmony and of the notes that begin.
         const Context       &ctx;                  ///< The frame's inputs that are not audio.
         AudioFeatures       &out;                  ///< The working copy: what update() returns.
         float                dt = 0.f;             ///< Seconds since the last frame, 0 .. 0.1.
@@ -737,6 +744,30 @@ private:
         float m_prevShockKick = 0.f; ///< Previous frame's Pulses::m_kickSmooth, for kick rising-edge detection.
         float m_prevShockDrop = 0.f; ///< Previous frame's dropPulse, for drop rising-edge detection.
     };
+
+    /** The notes that sound, for the scenes that give each a place of its own. */
+    struct Notes
+    {
+        /**  One frame: notes, noteCount.
+         *
+         * @param s  The frame's step. (in/out)
+         **/
+        static void step( Step &s );
+    };
+
+    /** The layers of the sound: what the instruments say, over what is there. */
+    struct Layers
+    {
+        /**  One frame: soundLayerLevel, soundLayerBright, soundLayerTonal, crossfaded by ScoreNotes::layerPresence().
+         *
+         * @param s  The frame's step. (in/out)
+         *
+         * It is the last stage, so that it finds whatever the analyser and another stage have put there.
+         **/
+        static void step( Step &s );
+    };
+
+    ScoreHarmony m_score; ///< The harmony and the tune as the notes say them.
 
     Bands       m_bands;       ///< Spectrum and band levels.
     MusicGate   m_musicGate;   ///< Is this music?

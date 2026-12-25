@@ -41,6 +41,7 @@
 #include "ComputeFX.h"
 #include "GpuSims.h"
 #include "MusicLight.h"
+#include "NoteGuess.h"
 #include "PictureGuard.h"
 #include "ContinuityWatch.h"
 #include "PhotoDepth.h"
@@ -2382,6 +2383,7 @@ private:
     AudioConditioner m_audioConditioner; ///< Turns each frame's raw AudioFeatures into the anti-flicker copy +
                                          ///< camera/Zeit-Regie signals paint() reads back; fully encapsulated in
                                          ///< AudioConditioner.
+    NoteGuess m_noteGuess;               ///< The analysis as a sender of notes while no instrument says any.
 
     // Live-tunable look parameters (static → one shared setting across all configs).
     static float M_Reactivity; ///< audio-motion master gain (default 1.0) — shared across all loaded configurations.

@@ -2829,6 +2829,8 @@ AudioFeatures RenderPipeline::conditionAudio( const AudioFeatures &audio, float 
     ScoreCues::instance().setDelay( featureDelay() );
     ScoreCueFile::instance().feed();
     m_cueFrame = ScoreCues::instance().drain( timeSinceLastFrameSec );
+    // While no instrument says its notes the analysis does, as a quiet sender of its own (NoteGuess.h).
+    m_noteGuess.step( audio, ScoreCues::instance().notes(), std::max( timeSinceLastFrameSec, 0.f ) );
     // THE DROP CHANNEL FOLLOWS THE CUES (22.10.2026).  A cue drop cut the scene but did not hit the picture: the
     // drop pulse (the shaders' audioDrop, the present pass, the echo and the streaks), the drop rewind and the
     // phrase grid's anchor came from the analyser alone -- which missed both drops of the Uplifting demo and took
@@ -2851,6 +2853,7 @@ AudioFeatures RenderPipeline::conditionAudio( const AudioFeatures &audio, float 
     m_cuePulse *= expf( -std::max( timeSinceLastFrameSec, 0.f ) / 0.66f );
 
     AudioConditioner::Context ac_ctx;
+    ac_ctx.notes = &ScoreCues::instance().notes();
     ac_ctx.cueBar = m_cueFrame.live && m_cueFrame.downbeat;
     // The conditioner's day cycle is 280 s; a whole number of them keeps its phase while the float stays exact.
     ac_ctx.globalTime = static_cast<float>( std::fmod( m_globaltime, 280.0 * 1000.0 ) );

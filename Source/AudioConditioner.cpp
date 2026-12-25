@@ -155,9 +155,24 @@ void AudioConditioner::reset()
 
 AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt, const Context &ctx )
 {
-    AudioFeatures audio_fx = audio;
-    Step          s{ audio, ctx, audio_fx };
-    s.dt = clampParam( rawDt, 0.f, 0.1f ); // ignore long stalls (first frame, load hitches)
+    const float dt = clampParam( rawDt, 0.f, 0.1f ); // ignore long stalls (first frame, load hitches)
+
+    // What an instrument says about its notes goes over what the analyser guesses, before anything reads it.
+    AudioFeatures        told;
+    const AudioFeatures *in = &audio;
+    if ( ctx.notes )
+    {
+        m_score.step( *ctx.notes, audio, dt );
+        if ( m_score.share() > 0.f )
+        {
+            told = audio;
+            m_score.lay( told );
+            in = &told;
+        }
+    }
+    AudioFeatures audio_fx = *in;
+    Step          s{ *in, audio, m_score, ctx, audio_fx };
+    s.dt = dt;
 
     // The stages: each reads the raw snapshot and what the ones before it have left in the step.
     m_bands.step( s );
@@ -175,6 +190,8 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     m_drop.step( s );
     m_camera.step( s );
     m_direction.step( s );
+    Notes::step( s );
+    Layers::step( s );
 
     // Day/night cycle: a slow wall-clock sawtooth, independent of the
     // music gate (the sky keeps turning even through silence/speech).
@@ -477,12 +494,17 @@ void AudioConditioner::CalmMusic::step( Step &s )
     static constexpr float Least[3] = { 0.20f, 0.03f, 0.02f };
     static constexpr float Forget[3] = { 45.f, 45.f, 25.f };
     static constexpr float Release[3] = { 2.f, 1.f, 1.6f };
-    const float            now[3] = { audio.harmonicChange, audio.spectralFlux, timbre };
+    const float            now[3] = { s.heard.harmonicChange, audio.spectralFlux, timbre };
+    // The first two an instrument knows: the change of its harmony and the notes it begins, without any noise.
+    const float told[3] = { s.score.change(), s.score.stroke(), 0.f };
+    const float share[3] = { s.score.share(), s.score.share(), 0.f };
     for ( int i = 0; i < 3; ++i )
     {
         m_pulsePeak[i] = fmaxf( fmaxf( m_pulsePeak[i] * expf( -dt / Forget[i] ), now[i] ), Least[i] );
         float v = clampParam( ( now[i] / m_pulsePeak[i] - 0.40f ) / 0.55f, 0.f, 1.f );
         v = v * v * ( 3.f - 2.f * v );
+        if ( share[i] > 0.f )
+            v += share[i] * ( told[i] - v );
         if ( i == 0 )
             m_chordNow = v;
         m_pulseEnv[i] = fmaxf( m_pulseEnv[i] * expf( -dt / Release[i] ), v );
@@ -592,8 +614,7 @@ void AudioConditioner::MelodyRing::step( Step &s )
             if ( best_v > 2.f / 12.f )
             {
                 m_harmClass = best;
-                const float hz = 261.63f * std::exp2( static_cast<float>( best ) / 12.f );
-                note = ( std::log2( hz + 1.f ) - std::log2( 61.f ) ) / ( std::log2( 1201.f ) - std::log2( 61.f ) );
+                note = tones::melodyScale( 261.63f * std::exp2( static_cast<float>( best ) / 12.f ) );
             }
         }
         m_melody[m_melodyHead] = note;
@@ -1265,6 +1286,34 @@ void AudioConditioner::Direction::shockwave( const Step &s )
         }
         m_shockR += dt * 1.7f;
         m_shockAmp *= expf( -dt / 0.30f );
+    }
+}
+
+void AudioConditioner::Notes::step( Step &s )
+{
+    static_assert( AudioFeatures::Notes == ScoreNotes::MaxNotes, "a place for each note" );
+    static_assert( AudioFeatures::NoteNumbers == 4 * AudioFeatures::Notes, "four numbers for each" );
+    if ( s.ctx.notes )
+        s.out.noteCount = s.ctx.notes->shaderNotes( s.out.notes );
+}
+
+void AudioConditioner::Layers::step( Step &s )
+{
+    const ScoreNotes *notes = s.ctx.notes;
+    const float       share = notes ? notes->layerPresence() : 0.f;
+    if ( share <= 0.f )
+        return;
+    static_assert( AudioFeatures::SoundLayers == ScoreNotes::MaxLayers, "a place for each layer" );
+    AudioFeatures &out = s.out;
+    for ( int i = 0; i < AudioFeatures::SoundLayers; ++i )
+    {
+        const ScoreNotes::Layer &l = notes->layerAt( i );
+        const bool               there = l.sender >= 0; // a free place has no level, and nothing to say about the rest
+        out.soundLayerLevel[i] += share * ( ( there ? l.level : 0.f ) - out.soundLayerLevel[i] );
+        if ( !there )
+            continue;
+        out.soundLayerBright[i] += share * ( l.bright - out.soundLayerBright[i] );
+        out.soundLayerTonal[i] += share * ( l.tonal - out.soundLayerTonal[i] );
     }
 }
 
