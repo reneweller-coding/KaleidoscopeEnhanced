@@ -128,6 +128,12 @@ const char *AudioConditioner::firstNonFinite( const AudioFeatures &f )
         { "beatPhase", f.beatPhase },
         { "barPhase", f.barPhase },
         { "phrasePos", f.phrasePos },
+        { "grooveBar", f.grooveBar },
+        { "grooveConf", f.grooveConf },
+        { "grooveRamp low", f.grooveRamp[0] },
+        { "grooveRamp middle", f.grooveRamp[1] },
+        { "grooveRamp high", f.grooveRamp[2] },
+        { "grooveDepart", f.grooveDepart },
         { "chromaHue", f.chromaHue },
         { "overallLevel", f.overallLevel },
         { "swell", f.swell },
@@ -190,6 +196,7 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     m_bands.step( s );
     m_musicGate.step( s );
     m_clock.step( s );
+    m_groove.step( s );
     m_calmMusic.step( s );
     m_swell.step( s );
     m_melody.step( s );
@@ -460,6 +467,74 @@ void AudioConditioner::Clock::step( Step &s )
     s.beatPhase = m_beatPhasePLL;
     s.phaseLead = phase_lead;
     s.downbeatTick = m_downbeatTick;
+}
+
+float AudioConditioner::Groove::way( int d ) const
+{
+    // Up over at most Rise, but not before the last hit has rung out; down within Fall.  A hit that is over on the
+    // screen and not yet for the analyser -- the lead -- has a time below zero.
+    static constexpr float Rise = 0.75f, Fall = 0.14f;
+    const float            next = m_next[d], since = next < 0.f ? -next : m_since[d];
+    const auto             soft = []( float x )
+    {
+        x = clampParam( x, 0.f, 1.f );
+        return x * x * ( 3.f - 2.f * x );
+    };
+    const float down = 1.f - soft( since / Fall );
+    if ( next < 0.f || next > 0.9f * AudioFeatures::GrooveNever )
+        return down;
+    return fmaxf( down, soft( 1.f - next / clampParam( next + since - 0.6f * Fall, 0.05f, Rise ) ) );
+}
+
+void AudioConditioner::Groove::step( Step &s )
+{
+    const AudioFeatures &audio = s.audio;
+    AudioFeatures       &audio_fx = s.out;
+    const float          dt = s.dt;
+    const auto           ease = [dt]( float &x, float to, float secs )
+    {
+        x += ( to - x ) * ( 1.f - expf( -dt / secs ) );
+        return x;
+    };
+
+    // A drone's confidence lies at a tenth and reaches 0.45 for moments, a rhythm's lies at 0.6 to 0.98.
+    const float c = clampParam( ( audio.grooveConf - 0.35f ) / 0.25f, 0.f, 1.f );
+    ease( m_shown, c * c * ( 3.f - 2.f * c ) * s.gate, 0.6f );
+
+    for ( int d = 0; d < 3; ++d )
+    {
+        // The hits' times run on by themselves between two looks at the analyser, whose blocks come in bursts, and are
+        // set right softly.  What is further off is another hit.
+        const auto run = [dt]( float &own, float heard, float by )
+        {
+            own += by;
+            const float off = heard - own;
+            own = fabsf( off ) > 0.06f ? heard : own + off * ( 1.f - expf( -dt / 0.1f ) );
+        };
+        run( m_next[d], audio.grooveNext[d] - s.ctx.latencyLead, -dt );
+        run( m_since[d], audio.grooveSince[d] + s.ctx.latencyLead, dt );
+        ease( m_sure[d], audio.grooveSure[d], 0.1f );
+        m_ramp[d] = slewToward( m_ramp[d], way( d ) * m_sure[d] * m_shown, 11.5f, dt );
+        audio_fx.grooveNext[d] = m_next[d];
+        audio_fx.grooveSince[d] = m_since[d];
+        audio_fx.grooveSure[d] = m_sure[d] * m_shown;
+        audio_fx.grooveRamp[d] = m_ramp[d];
+        for ( int j = 0; j < AudioFeatures::GroovePlaces; ++j )
+            audio_fx.groove[j][d] = ease( m_pattern[j][d], audio.groove[j][d], 0.25f ) * m_shown;
+    }
+
+    // Where the music is in the pattern: like the bar (Clock), and at rest without a pattern.
+    const float rate = audio.grooveBpm / 240.f;
+    float       at = audio.grooveBar + s.ctx.latencyLead * rate;
+    at -= floorf( at );
+    m_bar = glideClock( m_bar, at, rate > 0.f, rate * fminf( 1.f, 2.f * m_shown ), 3.f, dt, m_barPace );
+    audio_fx.grooveBar = m_bar;
+
+    audio_fx.grooveConf = audio.grooveConf * s.gate;
+    audio_fx.grooveDepart = ease( m_kind[0], audio.grooveDepart * m_shown, 0.12f );
+    audio_fx.grooveDensity = ease( m_kind[1], audio.grooveDensity * m_shown, 1.f );
+    audio_fx.grooveSyncopation = ease( m_kind[2], audio.grooveSyncopation * m_shown, 1.f );
+    audio_fx.grooveSwing = ease( m_kind[3], audio.grooveSwing * m_shown, 1.f );
 }
 
 void AudioConditioner::CalmMusic::step( Step &s )

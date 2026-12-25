@@ -208,8 +208,24 @@ void SpectrumAnalysis::onsets( AudioFrame &frame )
         for ( int k = k_lo; k <= k_hi; ++k )
             flux += std::max( 0.f,
                               cur[k] - std::max( m_sfPrev[k - 1], std::max( m_sfPrev[k], m_sfPrev[k + 1] ) ) );
-        std::copy( cur + k_lo - 1, cur + k_hi + 2, m_sfPrev + k_lo - 1 );
         frame.superFlux = flux / static_cast<float>( k_hi - k_lo + 1 );
+
+        // The same rise not widened, in the three registers a rhythm is made of: for GrooveTracker.  On thirteen
+        // pieces the hits it foresees from this come true more often (F 82) than with the widened one (76) or with
+        // #AudioFrame::groupOdf (70): a hit is to be seen in every bar, vibrato and beating partials are not what the
+        // bars have in common.
+        static constexpr float Register[3][2] = { { 35.f, 150.f }, { 300.f, 2500.f }, { 7000.f, 14000.f } };
+        const float            bin_hz = static_cast<float>( frame.sampleRate ) / FFTSize;
+        for ( int d = 0; d < 3; ++d )
+        {
+            const int from = std::max( k_lo, static_cast<int>( std::ceil( Register[d][0] / bin_hz ) ) );
+            const int to = std::min( k_hi, static_cast<int>( Register[d][1] / bin_hz ) );
+            float     sum = 0.f;
+            for ( int k = from; k <= to; ++k )
+                sum += std::max( 0.f, cur[k] - m_sfPrev[k] );
+            frame.rise[d] = to >= from ? sum / static_cast<float>( to - from + 1 ) : 0.f;
+        }
+        std::copy( cur + k_lo - 1, cur + k_hi + 2, m_sfPrev + k_lo - 1 );
     }
 }
 

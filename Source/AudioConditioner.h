@@ -472,6 +472,37 @@ private:
         float m_calmSwell = 0.f;    ///< The calm swell -- the loudness in its own range -- at most 0.35 a second.
     };
 
+    /** The groove: the ways to the hits that are due, the bar's clock, the pattern as a shape. */
+    struct Groove
+    {
+        /**  One frame: groove, grooveBar, grooveNext, grooveSince, grooveRamp, grooveSure, grooveConf .. grooveSwing.
+         *
+         * @param s  The frame's step. (in/out)
+         **/
+        void step( Step &s );
+        /**  The way to a register's next hit, and down again after it.
+         *
+         * @param d  The register. (in)
+         *
+         * @return
+         *   0..1, 1 at the hit.
+         **/
+        float way( int d ) const;
+
+        float m_shown = 0.f; ///< How much of it may show: the confidence and the gate, over 0.6 s.
+        float m_next[3] = { AudioFeatures::GrooveNever, AudioFeatures::GrooveNever,
+                            AudioFeatures::GrooveNever }; ///< Seconds until the next hits as the show sees them, i.e.
+                                                          ///< with the lead: clocks of their own.
+        float m_since[3] = { AudioFeatures::GrooveNever, AudioFeatures::GrooveNever,
+                             AudioFeatures::GrooveNever };    ///< Seconds since the last ones, likewise.
+        float m_sure[3] = {};                                 ///< How sure the hits are, over a tenth of a second.
+        float m_ramp[3] = {};                                 ///< grooveRamp: way(), at most 11.5 a second.
+        float m_bar = 0.f; ///< grooveBar: glides after the analyser's (glideClock()).
+        float m_barPace = 1.f;                                ///< Its pace against the tempo's.
+        float m_pattern[AudioFeatures::GroovePlaces][3] = {}; ///< groove over a quarter of a second.
+        float m_kind[4] = {};                                 ///< Departure, density, syncopation, swing, smoothed.
+    };
+
     /** The slow loudness: the swell the frame may follow, and the fade-out at a song's end. */
     struct Swell
     {
@@ -742,6 +773,7 @@ private:
     Bands       m_bands;       ///< Spectrum and band levels.
     MusicGate   m_musicGate;   ///< Is this music?
     Clock       m_clock;       ///< Beat, bar and phrase.
+    Groove      m_groove;      ///< The pattern of the bar and its next hits.
     CalmMusic   m_calmMusic;   ///< The piece's own range and its slow pulses.
     Swell       m_swell;       ///< The slow loudness, the fade-out.
     MelodyRing  m_melody;      ///< The tune of the last seconds.

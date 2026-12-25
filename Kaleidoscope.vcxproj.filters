@@ -249,6 +249,9 @@
     <ClCompile Include="Source\CueSelfTest.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Source\GrooveTracker.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="Source\AnalysisSelfTest.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -273,6 +276,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Source\CueReceiver.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\GrooveTracker.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Source\AnalysisSelfTest.h">

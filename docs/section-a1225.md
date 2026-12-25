@@ -97,3 +97,54 @@ Looked at and left, for they are bounded, only compared with something small, or
 silence and gap counters, the own ranges, the per-beat and per-section integers, the millisecond clocks of the tapped
 beat and the external clock (`qint64`), MIDI ticks; `FeatureDelay`, `TempoTracker`, `AudioFrame::time` and the
 conditioner's three accumulators were doubles already, and `DrumSeparator` has nothing that grows.
+
+### A listener: the pattern of the bar (`GrooveTracker`)
+
+Everything the analysis told so far answers a hit after it has been heard.  Dance music repeats its bar, so most hits
+can be known beforehand, and a movement can ARRIVE with the hit instead of starting with it.  The class lays sixteen
+places over the bar and learns for three registers (35-150, 300-2500, 7000-14000 Hz: kick, snare, hats) how strong and
+how frequent a hit is at each of them.  The conditioner turns the time to the next hit that is due into a ramp
+(`grooveRamp`): soft up over at most 0.75 s, at its highest with the hit, down within 0.14 s, as high as the hit is
+sure, at most 11.5 a second.
+
+*Does it foresee?*  Thirteen pieces (nine demos of the own generators, four of the user's):
+
+| | hits foreseen | foretold and not come |
+|---|---|---|
+| low | 87 % | 24 % |
+| middle | 88 % | 18 % |
+| high | 83 % | 22 % |
+
+Half of the hits come within 6 ms of the time foretold, nine tenths within 27.  What it says of a hit's odds is true:
+where it said 0.95, 0.94 came, 0.85: 0.85, 0.65: 0.68, 0.35: 0.38.  Chance is right for 35 to 56 % of the hits and
+wrong for 48 to 69 % of what it says.
+
+*Do the ramps arrive?*  Analyser and conditioner at 60 frames a second, the blocks in bursts, a minute of eight
+pieces: in the four with a beat 74 to 100 % of the ramps' peaks lie on a hit (within 50 ms), the median 2 ms early to
+10 ms late, nine tenths within 25; mean height 0.81 to 1.0.  In three of the four calm ones the ramps rest for 99 to
+100 % of the time; the fourth has a slow beat, and they come at half height for half of the time.
+
+*Its confidence* comes from two measures, and either is enough.  That the bar goes up and down where the pattern does
+(the correlation) is not: a piece whose sixteen places all have hits shows nothing there, and the goa demo, with 93 to
+97 % of its hits foreseen, stood at 0.47.  So it also counts how exactly the hits that were due came -- chance would
+spread them evenly between two places.  Together: the goa demo 0.83, all thirteen 0.58 to 0.98, drones 0.08 to 0.11
+(99 % of the time below 0.46); the ramps open between 0.35 and 0.6.  When the music stops, the pattern is counted on
+for a beat or two and dies.
+
+*Departure* is the last beat's distance from the pattern against the piece's own habit (its mean over 25 s): 0 for
+more than nine tenths of the time, 1 in a fill or a break.  Density, syncopation (Longuet-Higgins and Lee 1984, within
+the beat) and swing are read off the pattern.
+
+*Its grid* is its own: a pattern needs one that stands still under it and that its own hits steer.  It is no better
+than `BeatGrid`'s -- on 18 songs with tapped beats 78 against 75 % of the beats, both with the right tempo for 94 % of
+the time --, so nothing else was changed over to it.  Place 0 is a beat, not yet the bar's first.
+
+*Tried for the onsets* (how well the hits are foreseen, F): the widened rise of `superFlux` 76, `groupOdf` 70, the rise
+of the log spectrum between two blocks 82, over two blocks 82; the third is three sums beside a loop that runs anyway.
+Turned down by 20 and 34 dB the same pieces give 81 and 80.
+
+*Cost:* 4 to 9 us of the block's 150, most of it a look for the grid every half bar (about half a millisecond).
+
+*Seen on the way:* drums alone read as speech.  The self test's made-up bar of kick, snare and hats takes the music
+gate down to 0.05 while the pattern stands at a confidence of 1.  No speech repeats its bars; the gate could listen to
+it.  Not done here.

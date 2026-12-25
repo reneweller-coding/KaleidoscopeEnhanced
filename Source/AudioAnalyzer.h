@@ -31,6 +31,7 @@
 #include "DropDetector.h"
 #include "DrumHits.h"
 #include "FeatureDelay.h"
+#include "GrooveTracker.h"
 #include "HarmonyTracker.h"
 #include "MelodyTracker.h"
 #include "MoodModel.h"
@@ -356,6 +357,7 @@ private:
     DropDetector     m_drops;    ///< Build-up, drop, stop.
 
     // ---- The listeners (listen()) ----
+    GrooveTracker m_groove; ///< The pattern of the bar and its next hits.
     MelodyTracker m_melody; ///< Dominant pitch and melody.
     StereoImage   m_stereo; ///< Width, channel bands, balance.
     Waveform      m_wave;   ///< The oscilloscope's 64 points.

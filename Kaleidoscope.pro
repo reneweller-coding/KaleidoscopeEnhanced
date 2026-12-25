@@ -31,6 +31,7 @@ SOURCES += \
     Source/Configuration.cpp \
     Source/CueReceiver.cpp \
     Source/CueSelfTest.cpp \
+    Source/GrooveTracker.cpp \
     Source/AnalysisSelfTest.cpp \
     Source/EffectShader.cpp \
     Source/ExprEval.cpp \
@@ -108,6 +109,7 @@ HEADERS += \
     Source/Configuration.h \
     Source/coreclock.h \
     Source/CueReceiver.h \
+    Source/GrooveTracker.h \
     Source/AnalysisSelfTest.h \
     Source/EffectShader.h \
     Source/ExprEval.h \
