@@ -46,7 +46,8 @@
  *                     socket, print the result and exit with 0 or 1. No window, no audio device.
  *   - `-k <file>`     score cues from a file (CueReceiver.h, ScoreCueFile): a generator's bars,
  *                     sections, drops and key, timed by the `-w`/`-x` WAV -- a batch render follows
- *                     the score instead of guessing it.
+ *                     the score instead of guessing it. With `track.cues.tsv` it reads the notes and
+ *                     layers of `track.notes.tsv` too (docs/score-notes.md).
  *   - `-e <audio>`    VIDEO EXPORT (VideoExport.h): render the preset (-c) to this audio file (any
  *                     format ffmpeg reads) as an mp4 with the audio muxed in, on a frame clock --
  *                     constant frame rate, as fast as the GPU allows -- then exit (0 done, 1
@@ -226,7 +227,8 @@ void commandlineerror( char *cmd, char *parm )
                      "-x <wav>      batch render: record this WAV deterministically to an mp4\n"
                      "              (recordings\\rec_*), then exit automatically\n"
                      "-k <file>     score cues for the -w/-x WAV: one line per OSC cue,\n"
-                     "              tab-separated: seconds, /phos/bar|beat|section|key|drop, args\n"
+                     "              tab-separated: seconds, /phos/bar|beat|section|key|drop, args;\n"
+                     "              track.notes.tsv beside track.cues.tsv is read with it\n"
                      "-e <audio>    video export: render the preset (-c) to this audio file\n"
                      "              (wav/mp3/ogg/flac/...) as an mp4 with the audio, constant\n"
                      "              frame rate, as fast as the GPU allows; then exit\n"

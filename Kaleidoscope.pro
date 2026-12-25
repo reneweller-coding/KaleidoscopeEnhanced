@@ -162,6 +162,7 @@ HEADERS += \
     Source/Scene3DShader.h \
     Source/SceneScheduler.h \
     Source/ScoreCues.h \
+    Source/ScoreNotes.h \
     Source/SettingsFile.h \
     Source/shader_setup.h \
     Source/ShaderForge.h \

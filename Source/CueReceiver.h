@@ -47,6 +47,16 @@
  *  well), a bar line is a bar line (Ephemeris has none: its every fourth beat is one), an operation or a conjunction
  *  keeps the cues alive without moving anything.
  *
+ *  **Notes and layers (25.12.2026).** What sounds, for the picture alone, in the same words from every generator
+ *  (`<prefix>` is one of the five; docs/score-notes.md is the page for whoever sends them):
+ *
+ *  | message                   | meaning                                                                          |
+ *  |---------------------------|----------------------------------------------------------------------------------|
+ *  | `/<prefix>/note i f f s`  | a note: id, pitch (MIDI number with fractions), velocity 0..1 (0 ends it), voice |
+ *  | `/<prefix>/layer i f f s` | a layer of the sound: number 0..7, level 0..1, brightness 0..1, name             |
+ *
+ *  They do not count as cues for the scheduler: with nothing but notes coming in, ScoreCues::Frame::live stays false.
+ *
  *  **Or from a file (02.10.2026).** A rendered track has its cues written down beside it, so a batch
  *  render (`-x track.wav -k track.cues.tsv`) can be steered by them as a live set is by the socket:
  *  ScoreCueFile holds the file's cues and hands each to ScoreCues once the offline WAV has played up
@@ -60,6 +70,8 @@
  *    0.000      /phos/beat     0
  *    59.077     /phos/drop
  *  @endcode
+ *
+ *  Notes and layers are written the same way, into `track.notes.tsv` beside `track.cues.tsv`: -k reads both.
  *
  *  @author René Weller
  */
@@ -165,8 +177,8 @@ private:
  * @return
  *   0 when every check held, 1 otherwise (the process exit code).
  *
- * Five things, none of which needs a GL context, a sound card or a generator: the cue file's lines
- * and its clock (02.10.2026); the decoder against
+ * Six things, none of which needs a GL context, a sound card or a generator: the notes and layers
+ * (ScoreNotes.h, 25.12.2026); the cue file's lines and its clock (02.10.2026); the decoder against
  * datagrams built by hand from the OSC 1.0 specification (and against malformed ones, which have to
  * be refused); the accumulator's live/expire behaviour; a real socket, fed by a real QUdpSocket;
  * and the one property everything else rests on -- with no cues live, a scheduler tick comes out of
