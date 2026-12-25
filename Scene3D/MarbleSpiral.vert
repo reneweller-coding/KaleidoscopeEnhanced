@@ -98,7 +98,8 @@ vec3 dice( float n )
  *
  * @return
  *   In pieces: two a bar, so every ball passes a gate on a beat, and a slow drift of their own that carries them on
- *   where no beat is known.  The bar's jump from 1 to 0 is a whole number of pieces: the next ball has taken the place.
+ *   where no beat is known.  The bar's jump from 1 to 0 is a whole number of pieces: the next ball has taken the
+ *   place.
  **/
 float phase( int k )
 {

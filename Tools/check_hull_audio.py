@@ -49,6 +49,8 @@ KNOWN = {
         "the burst's pop is its brightness (see B)",
     ("Scene3D/Fireworks.vert", "B *= 1.0 + 1.6 * audioDrop"):
         "the sparks' brightness at a drop (see B)",
+    ("Scene3D/LanternWheels.vert", "loud = 0.75 * audioSpectrumSlow"):
+        "how far up a spoke the lamps are lit: it ends in vTone, a lamp's colour, not in its place",
 }
 
 

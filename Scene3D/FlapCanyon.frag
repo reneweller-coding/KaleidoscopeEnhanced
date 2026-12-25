@@ -117,10 +117,10 @@ vec3 photo( vec2 uv, float px, float lag )
 
 /**  What is printed on a card: one of four ways to lay the photo over the board.
  *
- * @param n     The card's number. (in)
- * @param p     Place on the board, metres. (in)
- * @param px    What a pixel covers there, metres. (in)
- * @param lag   How late the next photo comes here, 0..1. (in)
+ * @param n    The card's number. (in)
+ * @param p    Place on the board, metres. (in)
+ * @param px   What a pixel covers there, metres. (in)
+ * @param lag  How late the next photo comes here, 0..1. (in)
  *
  * @return
  *   The colour, linear light.
