@@ -345,7 +345,7 @@ void main()
 
     // Viewport edge glow & tone map
     col = col / ( col + vec3( 1.0 ) ); // Filmic Reinhardt tone mapping
-    col = pow( col, vec3( 0.85 ) );
+    col = pow( max( col, 0.0 ), vec3( 0.85 ) );
 
     fragColor = vec4( col, 1.0 );
 }

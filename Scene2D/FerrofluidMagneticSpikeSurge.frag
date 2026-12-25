@@ -154,6 +154,6 @@ void main()
 
     col += chrome_spec + vec3( 1.6, 1.2, 0.4 ) * spike_tip_glow * 0.6;
 
-    col = pow( col, vec3( 0.88 ) );
+    col = pow( max( col, 0.0 ), vec3( 0.88 ) );
     fragColor = vec4( clamp( col, 0.0, 1.0 ), 1.0 );
 }

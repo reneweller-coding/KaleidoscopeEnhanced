@@ -123,7 +123,7 @@ void main()
     vec3 stained_photo = img( fract( photo_uv ) );
 
     // Jewel-tone color enhancement (ruby reds, sapphire blues, emeralds, amber)
-    stained_photo = pow( stained_photo, vec3( 0.8 ) ) * 1.5;
+    stained_photo = pow( max( stained_photo, 0.0 ), vec3( 0.8 ) ) * 1.5;
 
     // Dark cast-lead borders
     vec3 lead_color = vec3( 0.06, 0.07, 0.09 );
@@ -149,7 +149,7 @@ void main()
     col += vec3( 0.04, 0.02, 0.06 ) * ( 1.0 - lead_came );
 
     col = hueRot( col, audioChromaHue + hue );
-    col = pow( col, vec3( 0.9 ) );
+    col = pow( max( col, 0.0 ), vec3( 0.9 ) );
 
     col *= 0.75; // measured luma 0.668: knee, not a linear trim
     col /= 1.0 + 0.45 * max( col.r, max( col.g, col.b ) );

@@ -202,6 +202,6 @@ void main()
     final_col.r *= ( 1.0 + doppler * 8.0 );
     final_col.b *= ( 1.0 - doppler * 4.0 );
 
-    final_col = pow( final_col, vec3( 0.88 ) );
+    final_col = pow( max( final_col, 0.0 ), vec3( 0.88 ) );
     fragColor = vec4( clamp( final_col, 0.0, 1.0 ), 1.0 );
 }

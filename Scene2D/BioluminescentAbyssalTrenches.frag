@@ -157,7 +157,7 @@ void main()
 
     // Atmospheric deep-sea absorption falloff
     col = hueRot( col, audioChromaHue + hue );
-    col = pow( col, vec3( 0.9 ) );
+    col = pow( max( col, 0.0 ), vec3( 0.9 ) );
     col += vec3( 0.01, 0.03, 0.06 ) * audioSwell;
 
     fragColor = vec4( col, 1.0 );

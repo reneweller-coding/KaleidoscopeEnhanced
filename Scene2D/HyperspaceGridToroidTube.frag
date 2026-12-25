@@ -174,6 +174,6 @@ void main()
     float depth_fog = 1.0 - exp( -tot_dist * 0.25 );
     hit_col = mix( hit_col, imgPalette( 0.8 ) * 0.35, depth_fog );
 
-    hit_col = pow( hit_col, vec3( 0.88 ) );
+    hit_col = pow( max( hit_col, 0.0 ), vec3( 0.88 ) );
     fragColor = vec4( clamp( hit_col, 0.0, 1.0 ), 1.0 );
 }

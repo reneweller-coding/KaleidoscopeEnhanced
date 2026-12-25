@@ -214,7 +214,7 @@ void main()
     float center_bloom = min( exp( -length( uv ) * 14.0 ) * ( 0.5 + 1.2 * audioKick ), 0.35 );
     col += imgPalette( 0.85 ) * center_bloom;
 
-    col = pow( col, vec3( 0.88 ) );
+    col = pow( max( col, 0.0 ), vec3( 0.88 ) );
     vec3 cat_tone = clamp( col, 0.0, 1.0 );
     cat_tone /= 1.0 + 0.4 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );
     // One knee is enough: stacking a second one crushed the whole frame

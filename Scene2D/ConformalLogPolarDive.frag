@@ -194,7 +194,7 @@ void main()
     float center_bloom = exp( -r * 8.0 ) * ( 1.2 + 2.5 * audioKick );
     final_col += min( imgPalette( 0.85 ) * exp_gain * center_bloom, vec3( 0.90 ) );
 
-    final_col = pow( final_col, vec3( 0.88 ) );
+    final_col = pow( max( final_col, 0.0 ), vec3( 0.88 ) );
     vec3 cat_tone = clamp( final_col, 0.0, 1.0 );
     cat_tone /= 1.0 + 0.28 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );
     // Highlights x0.7 before the clamp (17.10.2026): 11 % of the frame was bright, colourless and flat -- values

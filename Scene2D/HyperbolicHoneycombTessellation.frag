@@ -191,7 +191,7 @@ void main()
     float rim_glow = exp( -abs( r_disk - 1.0 ) * 8.0 ) * ( 0.4 + 0.5 * audioKick );
     col += imgPalette( 0.85 ) * rim_glow;
 
-    col = pow( col, vec3( 0.88 ) );
+    col = pow( max( col, 0.0 ), vec3( 0.88 ) );
     // Highlights x0.7 before the clamp (17.10.2026): 10 % of the frame was bright, colourless and flat -- values
     // above 1 clipped to one plateau, which the soft knee and the auto exposure turned into a flat grey.  The
     // auto exposure lifts the frame back; the highlights keep their gradation.

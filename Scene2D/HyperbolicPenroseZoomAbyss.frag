@@ -172,6 +172,6 @@ void main()
     center_pulse *= centre_fall;
     final_col += imgPalette( 0.85 ) * center_pulse;
 
-    final_col = pow( final_col, vec3( 0.88 ) );
+    final_col = pow( max( final_col, 0.0 ), vec3( 0.88 ) );
     fragColor = vec4( clamp( final_col, 0.0, 1.0 ), 1.0 );
 }

@@ -133,7 +133,7 @@ void main()
     col *= smoothstep( 0.0, 0.12, r );
 
     col = hueRot( col, audioChromaHue + hue );
-    col = pow( col, vec3( 0.85 ) ); // Contrast boost
+    col = pow( max( col, 0.0 ), vec3( 0.85 ) ); // Contrast boost
     col += vec3( 0.04, 0.02, 0.07 ) * audioSwell;
 
     // Catalogue review: soft-knee exposure — hot audio compresses

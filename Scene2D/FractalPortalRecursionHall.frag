@@ -139,6 +139,6 @@ void main()
     float center_bloom = exp( -length( uv ) * 6.0 ) * ( 1.0 + 2.5 * audioKick );
     final_col += imgPalette( 0.85 ) * center_bloom;
 
-    final_col = pow( final_col, vec3( 0.88 ) );
+    final_col = pow( max( final_col, 0.0 ), vec3( 0.88 ) );
     fragColor = vec4( clamp( final_col, 0.0, 1.0 ), 1.0 );
 }

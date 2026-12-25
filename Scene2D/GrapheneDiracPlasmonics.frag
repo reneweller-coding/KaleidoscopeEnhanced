@@ -162,7 +162,7 @@ void main()
     col += vec3( 0.3, 0.8, 1.0 ) * audioKick * exp( -length( uv ) * 3.5 ) * 1.5; // Quantum Hall pulse
 
     col = hueRot( col, hue ); // chromaHue handled inside imgPalette
-    col = pow( col, vec3( 0.88 ) );
+    col = pow( max( col, 0.0 ), vec3( 0.88 ) );
     col *= 0.8;
     col /= 1.0 + 0.30 * max( col.r, max( col.g, col.b ) );
 

@@ -134,7 +134,7 @@ void main()
         // pale beams summed into the old uniform wash.
         float laser_glow = exp( -laser_line * 90.0 ) * step( plate_dist, 0.0 );
         laser_acc += laser_glow * ( 1.0 + 3.0 * audioKick );
-        laser_col += pow( dichroic_color, vec3( 1.5 ) ) * laser_glow * ( 1.0 + 2.2 * audioKick );
+        laser_col += pow( max( dichroic_color, 0.0 ), vec3( 1.5 ) ) * laser_glow * ( 1.0 + 2.2 * audioKick );
 
         // Glass plate edge bevel glow. The first pass capped the glow*kick
         // product to 1.0, but the 1.8-peak blue tint channel still turned
@@ -175,7 +175,7 @@ void main()
     vec3 bg_col = imgPalette( length( uv ) * 0.4 + 0.3 ) * ( 0.2 + 0.15 * audioLevel );
     final_col = mix( bg_col, final_col, clamp( total_weight, 0.0, 1.0 ) );
 
-    final_col = pow( final_col, vec3( 0.88 ) );
+    final_col = pow( max( final_col, 0.0 ), vec3( 0.88 ) );
     vec3 cat_tone = clamp( final_col, 0.0, 1.0 );
     cat_tone /= 1.0 + 1.6 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );
     fragColor = vec4( cat_tone, 1.0 );

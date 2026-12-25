@@ -192,7 +192,7 @@ void main()
     vec3 peak_tint = glowSat( vec3( 1.6, 1.5, 1.9 ), peak_star, 1.4 );
     col += star_tint + peak_tint;
 
-    col = pow( col, vec3( 0.88 ) );
+    col = pow( max( col, 0.0 ), vec3( 0.88 ) );
     vec3 cat_tone = clamp( col, 0.0, 1.0 );
     cat_tone /= 1.0 + 0.33 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );
     fragColor = vec4( cat_tone, 1.0 );

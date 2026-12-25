@@ -152,7 +152,7 @@ vec3 neonCol( float id )
     c = max( c, 0.0 );
     float m = max( c.r, max( c.g, c.b ) );
     c = c / max( m, 1e-3 );
-    c = pow( c, vec3( 2.6 ) );
+    c = pow( max( c, 0.0 ), vec3( 2.6 ) );
     return mix( c, vec3( 1.0 ), 0.1 );
 }
 

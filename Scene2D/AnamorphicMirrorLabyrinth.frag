@@ -169,6 +169,6 @@ void main()
     final_col += imgPalette( 0.3 ) * grid * 0.12 * audioLevel;
 
     // Saturation and contrast
-    final_col = pow( final_col, vec3( 0.85 ) );
+    final_col = pow( max( final_col, 0.0 ), vec3( 0.85 ) );
     fragColor = vec4( clamp( final_col, 0.0, 1.0 ), 1.0 );
 }

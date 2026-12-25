@@ -200,6 +200,6 @@ void main()
     vec3 bg_tex = img( sky_uv );
     vec3 final_col = bg_tex * 0.25 * trans_acc + col_acc;
 
-    final_col = pow( final_col, vec3( 0.88 ) );
+    final_col = pow( max( final_col, 0.0 ), vec3( 0.88 ) );
     fragColor = vec4( clamp( final_col, 0.0, 1.0 ), 1.0 );
 }
