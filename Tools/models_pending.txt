@@ -2,5 +2,8 @@
 # before a release: the archive comes first.
 CavernBay.glb
 DetectorSector.glb
+FlapPanel.glb
 TurbineRotor.glb
 TurbineTower.glb
+WheelCabins.glb
+WheelSpokes.glb
