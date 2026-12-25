@@ -89,9 +89,10 @@ private:
     float m_bldFastLvl = 0.f, m_bldSlowLvl = 0.f; ///< Slow (~10 s) EMA of overall level, the baseline the fast one is
                                                   ///< compared against.
     float m_bldSnareRoll = 0.f;                   ///< Smoothed snare-onset envelope mean (snare-roll density).
-    int   m_bldWarm = 0; ///< Bias-correction counter (EMA warm-up), also used as a block-count clock for build-up/drop
-                         ///< logging.
     float m_sBuildUp = 0.f;                       ///< Smoothed 0..1 build-up output; see AudioFeatures::buildUp.
+
+    long long m_bldWarm = 0; ///< Blocks since the start: the averages' warm-up, and the clock of the log lines (which
+                             ///< stood still after 2.8 h while this stopped at a million).
     // ---- the build-up from the groove's missing bass and the rising top (27.11.2026; Tools/buildup_lab.py) ----
     float m_bldCentF = 0.f;     ///< ~1-s average of the centroid above the bass (a band index, 8..31).
     float m_bldCentS = 0.f;     ///< ~6-s average of it (the centroid rising: #m_bldCentF above this).

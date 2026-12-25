@@ -31,6 +31,17 @@ public:
     /** A new song: the tempo starts over. */
     void newSong() { m_tempo.reset(); }
 
+    /**  Begins far out, as after hours of music (AudioAnalyzer::analyzeSamples(), for the self test).
+     *
+     * @param frames      The sample frames already counted. (in)
+     * @param sampleRate  Their sample rate in Hz. (in)
+     **/
+    void startAt( long long frames, int sampleRate )
+    {
+        m_frameCount = m_lastBeatFrame = frames;
+        m_tempo.startAt( static_cast<double>( frames ) / static_cast<double>( sampleRate ) );
+    }
+
     /**  Follows the time through one block.
      *
      * @param frame  The block, after BeatDetector. (in,out)
@@ -40,10 +51,11 @@ public:
     void process( AudioFrame &frame, FILE *trace );
 
 private:
-    TempoTracker m_tempo; ///< The tempo: autocorrelation of the onset envelope, fused with the kick intervals.
-    float        m_lastBeatFrame = 0.f; ///< Frame counter value at the last detected beat.
-    float        m_frameCounter = 0.f;  ///< Total frames processed since start (monotonic).
-    float        m_sRhythm = 0.f; ///< Smoothed rhythm strength (beat regularity); see AudioFeatures::rhythmStrength.
+    TempoTracker m_tempo;          ///< The tempo: autocorrelation of the onset envelope, fused with the kick intervals.
+    long long    m_frameCount = 0; ///< Sample frames since the start.  An integer: as a float it gained 512 for a block
+                                   ///< of 480 after 3.1 h at 48 kHz and stood still after 49.7 h.
+    long long m_lastBeatFrame = 0; ///< #m_frameCount at the last detected beat.
+    float     m_sRhythm = 0.f;     ///< Smoothed rhythm strength (beat regularity); see AudioFeatures::rhythmStrength.
 
     // ---- The bar ----
     float m_downbeatPulse = 0.f; ///< Decaying accent on the bar's "1"; see AudioFeatures::downbeat.

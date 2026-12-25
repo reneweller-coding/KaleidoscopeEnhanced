@@ -65,8 +65,7 @@ void SectionDetector::process( AudioFrame &frame, FILE *trace )
     const float a_p = std::max( 0.01f, 1.f / static_cast<float>( m_secWarm + 1 ) );
     for ( int b = 0; b < NB; ++b )
         m_secPrint[b] += a_p * ( frame.bands[b] / sum - m_secPrint[b] );
-    if ( m_secWarm < 1000000 )
-        ++m_secWarm;
+    ++m_secWarm;
 
     // The 0.1-s frame: the band power averaged over its blocks.
     for ( int b = 0; b < NB; ++b )

@@ -250,6 +250,21 @@ public:
     {
         m_onHistory = std::move( f );
     }
+    /**  Whether the ships of the space journeys have stories that go on from journey to journey (VoyagePlanner).
+     *
+     * @param on  False: every journey stands alone.  Set it before reset(). (in)
+     **/
+    void setStories( bool on ) { m_voyage.setStories( on ); }
+    /**  Where the ships' stories stood at the end of a previous run (VoyagePlanner::stories()).
+     *
+     * @param list  The stored list; reset() takes it over and leaves out what the preset does not know. (in)
+     **/
+    void setStoryMemory( const std::vector<std::string> &list ) { m_pendingStories = list; }
+    /**  Install the callback that stores where the stories stand (called whenever a chapter has been told).
+     *
+     * @param f  Receives VoyagePlanner::stories(); persistence is the caller's job.  Not called in review mode. (in)
+     **/
+    void setStoryCallback( std::function<void( const std::vector<std::string> & )> f ) { m_onStories = std::move( f ); }
 
     // ---- VJ / Remote ----
     /**  Request an early cut on the next tick (manual 'n' or remote request).
@@ -771,6 +786,8 @@ private:
     RecentScenes             m_recent;         ///< The no-repeat memory (shader file names, oldest first).
     std::vector<std::string> m_pendingHistory; ///< Memory from a previous run, taken over by reset().
     std::function<void( const std::vector<std::string> & )> m_onHistory; ///< Stores the memory (setHistoryCallback()).
+    std::vector<std::string> m_pendingStories; ///< The ships' stories from a previous run, taken over by reset().
+    std::function<void( const std::vector<std::string> & )> m_onStories; ///< Stores the stories (setStoryCallback()).
     /**  True if texture @p idx is inside the no-repeat memory.
      *
      * @param idx  Texture index into the attached texture list. (in)
@@ -786,7 +803,7 @@ private:
      **/
     void noteTextureShown( unsigned int idx );
     /**  Rolls the scene to follow scene @p act: a walking lab when the lab clock calls for one, otherwise a hand-made
-     * scene outside the no-repeat memory.
+     * scene outside the no-repeat memory; never an entry with probability 0.
      *
      * @param act      The scene it follows; -1 for the first scene of the session. (in)
      * @param initial  The picks of reset(): no mood test, and the looser texture-only complexity budget
@@ -834,6 +851,8 @@ private:
     /** A space journey may bring back a scene shown more than this many scenes ago, for the same reason: its ship has
      * only so many scenes. */
     static const int VoyageRepeatSpan = 24;
+    /** The same for a chapter of a ship's story: when a scene it needs was on more recently, another ship goes on. */
+    static const int StoryRepeatSpan = 40;
 
     // The walking chain labs' share of the screen time (setLabShare()).
     LabShareClock     m_labClock;              ///< Lab time against all time, and the share the preset asks for.

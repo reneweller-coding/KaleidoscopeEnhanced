@@ -13,6 +13,8 @@
 
 #include "Audition.h"
 
+#include "glcore.h"
+
 #include <cstring>
 
 GLuint   Audition::s_tex = 0;

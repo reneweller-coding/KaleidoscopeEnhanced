@@ -61,8 +61,8 @@ struct PassProg
     /** Location of one uniform in prog (passProg() names the uniform of each); -1 where the shader lacks it. */
     GLint texIn = -1, texB = -1, firstPass = -1, subV = -1, mixF = -1, chainOff = -1, bakeSize = -1, texStart = -1,
           useStart = -1, res = -1, sceneTime = -1, adv = -1, phase = -1, spread = -1, speed = -1, tilt = -1, swell = -1,
-          scale = -1, tiltA = -1, walkHost = -1, pieceW = -1, rawIn = -1, flightW = -1, tubeW = -1, hallW = -1,
-          parts0 = -1, parts1 = -1, partsW = -1;
+          scale = -1, tiltA = -1, walkHost = -1, pieceW = -1, pieceBeat = -1, rawIn = -1, flightW = -1, tubeW = -1,
+          hallW = -1, parts0 = -1, parts1 = -1, partsW = -1;
     /** @} */
 };
 std::map<std::string, PassProg> s_passProgs;            ///< pass shader file -> program and locations
@@ -142,8 +142,9 @@ const PassProg &passProg( const std::string &file )
     p.scale = glGetUniformLocation( p.prog, "passScale" ); // the pass grid relative to the frame
     p.tiltA = glGetUniformLocation( p.prog, "tiltA" );     // the tilt's direction while walking
     p.walkHost = glGetUniformLocation( p.prog, "walkHost" );
-    p.pieceW = glGetUniformLocation( p.prog, "pieceW" );   // the seeds of the pieces (stage P)
-    p.flightW = glGetUniformLocation( p.prog, "flightW" ); // a tunnel among the flat worlds (Tube.frag)
+    p.pieceW = glGetUniformLocation( p.prog, "pieceW" );       // the seeds of the pieces (stage P)
+    p.pieceBeat = glGetUniformLocation( p.prog, "pieceBeat" ); // ... and what the music does to them
+    p.flightW = glGetUniformLocation( p.prog, "flightW" );     // a tunnel among the flat worlds (Tube.frag)
     p.tubeW = glGetUniformLocation( p.prog, "tubeW" );
     p.hallW = glGetUniformLocation( p.prog, "hallW" );
     p.parts0 = glGetUniformLocation( p.prog, "texParts0" ); // the photo's parts (the pieces of the group motif)
@@ -506,6 +507,34 @@ void ChainPasses::run( const LabScene &scene, const ChainWalk &walk, const Chain
     glActiveTexture( static_cast<GLenum>( was.activeTex ) );
 }
 
+/**  What the music does to the pieces of a world (uniform pieceBeat, piece_lib.glsl).
+ *
+ * Every piece belongs to one sixteenth of the bar.  What the drums have there comes up over the last seventh of a bar
+ * before it, is there with the hit, and lets go over the next sixth: a clock that never jumps drives it, so nothing in
+ * it can.  Without a pattern (AudioFeatures::groove goes down to 0) the pieces rest, and in calm music each of them
+ * belongs to one of the layers of the sound instead.
+ *
+ * @param f    The frame's music. (in)
+ * @param out  A place's low, middle and high hit and its layer, 0..1 each. (out)
+ **/
+static void pieceBeats( const AudioFeatures &f, float ( &out )[AudioFeatures::GroovePlaces][4] )
+{
+    const auto soft = []( float x )
+    {
+        x = std::clamp( x, 0.f, 1.f );
+        return x * x * ( 3.f - 2.f * x );
+    };
+    for ( int k = 0; k < AudioFeatures::GroovePlaces; ++k )
+    {
+        float past = f.grooveBar - static_cast<float>( k ) / static_cast<float>( AudioFeatures::GroovePlaces );
+        past -= std::floor( past ); // bars since this place
+        const float there = std::max( soft( ( past - 0.86f ) / 0.14f ), 1.f - soft( past / 0.16f ) );
+        for ( int i = 0; i < 3; ++i )
+            out[k][i] = there * f.groove[k][i];
+        out[k][3] = std::clamp( f.calm, 0.f, 1.f ) * f.soundLayerLevel[k % 5];
+    }
+}
+
 void ChainPasses::pass( const std::string &file, int in, int inB, int out, float subV, float mixF )
 {
     RunS           &r = m_run;
@@ -572,6 +601,12 @@ void ChainPasses::pass( const std::string &file, int in, int inB, int out, float
         glUniform1f( p.walkHost, r.walk->active ? 1.f : 0.f );
     if ( p.pieceW >= 0 && r.seeds )
         glUniform4f( p.pieceW, r.seeds[0], r.seeds[1], r.seeds[2], r.seeds[3] );
+    if ( p.pieceBeat >= 0 )
+    {
+        float beat[AudioFeatures::GroovePlaces][4];
+        pieceBeats( f, beat );
+        glUniform4fv( p.pieceBeat, AudioFeatures::GroovePlaces, beat[0] );
+    }
     bindParts( p, scene );
     if ( p.flightW >= 0 && r.tube ) // Tube.frag's own three
         glUniform4f( p.flightW, r.way, r.tube->tubeSeed, r.tube->farLight, hasPieces( *r.tube ) ? 1.f : 0.f );

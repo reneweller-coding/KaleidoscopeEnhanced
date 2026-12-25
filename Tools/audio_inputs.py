@@ -107,7 +107,7 @@ def rows():
     global _rows
     if _rows is not None:
         return _rows
-    sizes = dict(re.findall(r"static const int (\w+) = (\d+);", read("Source", "AudioFeatures.h")))
+    sizes = dict(re.findall(r"static const int +(\w+) = (\d+);", read("Source", "AudioFeatures.h")))
     src = read("Source", "AudioInputs.def")
     out = []
     for m in re.finditer(r"^(\w+)\( ", src, re.M):

@@ -43,9 +43,14 @@ lights.*
   and image-driven — see the [scene catalogue](docs/Catalog/Katalog.md).
 - Now and then three to five space scenes make a journey of one ship: casting
   off, the way, the jump, a strange place -- and a drop in the music is the jump.
+  An hour or two later the same ship is back, a chapter further on: see
+  [The ships' stories](#the-ships-stories).
 - Real signal analysis (beat/onset detection, key & mood, song-structure
   tracking) drives the visuals, not a generic FFT bar graph — see
   [how it listens to the music](docs/engine-internals.md).
+- The music plays the scenes like an instrument: kick, snare, hi-hat, tune, bass,
+  chords and the layers of a drone each move something of their own in nearly
+  every scene — see [The music plays the scene's numbers](#the-music-plays-the-scenes-numbers).
 - A photo library and 157 3D models it can fetch and install for you — see
   [Extra content](#extra-content-photos-and-3d-models).
 - Synced lyrics, artist photos and the official music video can play alongside
@@ -66,6 +71,7 @@ lights.*
 - [Mood detection, and OSC output for VJ tools](#mood-detection-and-osc-output-for-vj-tools)
   - [Score cues: letting a generator say where the bars are](#score-cues-letting-a-generator-say-where-the-bars-are)
 - [Presets](#presets)
+  - [The ships' stories](#the-ships-stories)
   - [Reviewing the shader library](#reviewing-the-shader-library)
 - [Recording](#recording)
 - [Video export](#video-export)
@@ -595,6 +601,25 @@ BY-NC-SA 4.0 — see [Credits and license](#credits-and-license).
 
 ---
 
+### The ships' stories
+
+In SpaceAmbient, Cinematic, Ambient, Noir and Allround a ship's journeys are
+the chapters of a story: she casts off; she is under way and jumps; she finds
+the strange place; something goes wrong, and she drifts without power; a yard
+takes her in; she jumps back; she comes home. Between two chapters lie an hour
+or two and the chapters of other ships -- up to five stories run side by side,
+and now and then two of their ships meet. A ship that has come home rests
+before she sails again. The music decides as always when the next scene comes,
+and a drop goes to the turning point of the chapter.
+
+The app remembers where the stories stand, so the next evening goes on where
+the last one ended (group `[stories]` in `kaleidoscope_settings.ini`, one line
+per preset; deleting it lets them all begin anew). `shipStories=false` there
+makes every journey stand alone again, as in the other presets;
+`KALEIDO_SHIP_STORIES=0` or `=1` decides for one run. To read an evening in
+advance: `python Tools/check_schedule.py --evening SpaceAmbient`. Details:
+docs/engine-internals.md, section "The ships' stories".
+
 ### Reviewing the shader library
 
 When you want to look *at* the shaders rather than enjoy them, play
@@ -752,13 +777,37 @@ wires one to three targets (more in the wild genres) and fades them in over its 
 
 Nothing jumps: before anything moves, the program reads the shader and follows each knob and each number through it.
 Whatever reaches a step (a count, a variant, a loop), a switch that is the same for the whole picture, or a product
-with a clock (a speed) stays fixed; the knobs of the walking chain labs and of the 3D scenes stay as they were. The
+with a clock (a speed) stays fixed; the knobs of the walking chain labs stay as they were. The
 genre presets set how much and how fast (`modAmount`, `modRate` on the preset; Ambient moves little and slowly,
 Psychedelic most). The menu (Picture & overlays: *Modulation of the scenes*) and the Setup tool (*Modulation*) switch
 it; the moving constants follow at the next start. `modulation=false` in `kaleidoscope_settings.ini` switches it off,
 `modAmount=0.5` halves it (up to 2); `KALEIDO_MOD=0` or `=<amount>` does the same for one run, `KALEIDO_MOD_LOG=1` logs each scene's wiring (`MOD ...`
 lines). Comparison runs with a frozen clock never modulate. The shaders with moving numbers are written to
 `cache\modsrc` on their first use. Details: docs/engine-internals.md, section (74).
+
+### The music plays the scene's numbers
+
+Since 25.12.2026 the music moves the same knobs and numbers, and far more of them. The program hears twenty-two
+voices -- kick, snare and hi-hat one by one, where the tune and the bass stand in their own range, the chord (a chord that returns comes back to
+its place), the last bar before a new phrase, the timbre, the roughness, the side a sound comes from, its width, the
+swell, the way toward a drop, and five layers of the sound that it learns while it listens --, and each of them gets a number of the scene to itself: a hit bends one thing, the tune
+another, a slow swell a third. In calm music the drums' voices follow the changes of harmony, the notes that begin and the
+changes of the timbre, and the layers of the sound come first: they say what a drone does, its loudness hardly does.
+Every part of a piece has a wiring of its own, and a part that returns brings its own back.
+
+Which number does what is not guessed but looked at: for the first second of a scene the program draws it tiny and out of
+sight with one number moved a little, and sees how much changes, how far things move, and whether the picture moves as a
+whole. A voice then goes as deep as it takes to be seen and no deeper: things move by at most one and a half percent of
+the picture's height with a hit, and no camera, zoom or turn follows the music.
+
+Nothing jumps: every number of nearly every scene, flat or 3D, was moved over its whole way beforehand and watched for jumps, blinking
+dots, seams and rounds that do not close, first alone and then all together (`Tools/place_table.py`; the result is
+`Engine/places.tsv`). A scene that is not in the table, or has changed since, keeps to what the program can prove harmless
+from its source.
+
+The presets' `modAmount` scales it with the drift. `musicPlay=<0..2>` in `kaleidoscope_settings.ini` scales the music
+alone (default 1; 0: only the drift), `KALEIDO_MUSIC_PLAY=<factor>` for one run. The walking labs, the overlays and
+the transitions are not played. Details: docs/engine-internals.md, section (120).
 
 ### How strongly the picture answers the drums, the drop and a stop
 

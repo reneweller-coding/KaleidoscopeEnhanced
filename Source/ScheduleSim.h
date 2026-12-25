@@ -19,8 +19,10 @@
  *
  *  The output is one line per completed change -- scene fades and combine fades -- with the reason, the planned and
  *  the actual times and the transition, a `sceneon` / `fxon` line where a change found the entry on screen as the
- *  one to come and let it run on (no fade; the overlay's line ends with the length of the fade it did not need), and
- *  a `hit` line where the picture's drop hit lands; the head lists the entries with their ranges.
+ *  one to come and let it run on (no fade; the overlay's line ends with the length of the fade it did not need), a
+ *  `hit` line where the picture's drop hit lands, and a `voyage` line where a space journey begins (its ship and its
+ *  scenes; where the ships have stories also the chapter and the ship it meets, or "-", and before the first of them a
+ *  `stories` line: where they stand as the run begins); the head lists the entries with their ranges.
  *  Tools/check_schedule.py checks the standing rules against it (solo times inside the entry's range, never two labs
  *  in a row, the lab share, the fade floors), Tools/long_run_sim.py --real computes its statistics from it.
  *
@@ -28,6 +30,7 @@
  *  (calm motion, reactivity: defaults).  Left out: the transport (freeze, DJ stop), the mesh warm-up hold (no model
  *  loads; a fade starts at once) and everything that draws.  KALEIDO_SEED sets the seed (default 1) -- and, as in
  *  any seeded run of the app, gives every scene activation its own stream (EffectShader::resetParameters()).
+ *  KALEIDO_SHIP_STORIES=0 switches the ships' stories off (VoyagePlanner.h).
  *
  *  @author René Weller
  */

@@ -445,6 +445,7 @@ uebersetzt anstandslos und bleibt 0. Die Klasse sagt, was man mit dem Wert tun d
 | `audioPhrasePos` | `phrasePos` | 0..1 | Position within the current 8-bar phrase. |
 | `audioPhraseLeft` | `phraseLeft` | seconds | Seconds left to the next 8-bar phrase boundary (0: the tempo is unknown). |
 | `audioMelodyPhase` | -- | 0..1 | Progress toward the next audioMelody sample (lets a scrolling trace move smoothly). |
+| `audioGrooveBar` | `grooveBar` | 0..1 | Where the music is in the pattern of the bar (sixteenth = 16 times this); stands without one. |
 | `audioSectionAge` | -- | seconds | Seconds since the current song section began (starts over at every change). |
 
 **Langsam** -- eine halbe bis einige Sekunden: was Formen folgen darf, der Bildrahmen nur `audioSwell` und `audioBuildUp` (V7d):
@@ -471,6 +472,16 @@ uebersetzt anstandslos und bleibt 0. Die Klasse sagt, was man mit dem Wert tun d
 | `audioSpectrumSlow[32]` | -- | 0..1 | The spectrum bands over half a second: geometry may follow them (rule V7d). |
 | `audioDropSlow` | `dropSlow` | 0..1 | The drop's envelope with an eased rise (half a second): geometry may follow it (rule V7d). |
 | `audioChromaSlow[12]` | -- | 0..1 | Pitch-class energies (C .. B) over about a second: geometry may follow them (rule V7d). |
+| `audioGroove[48]` | -- | 0..1 | The pattern of the bar: how strong the hit is at sixteenth i, [3 * i + r] for r = kick, snare, hat. |
+| `audioDensity` | `grooveDensity` | 0..1 | How many of the bar's sixteen places have a hit. |
+| `audioSyncopation` | `grooveSyncopation` | 0..1 | Which share of the kicks and snares lies off the beat with the next beat left empty. |
+| `audioSwing` | `grooveSwing` | 0..1 | How far the hits between the beats come late: 0 straight .. 1 triplets. |
+| `audioBarConf` | `barConf` | 0..1 | How likely the bar's first beat is the one heard (0.25 is a guess). |
+| `audioPhraseConf` | `phraseConf` | 0..1 | How likely the phrase's place is the one heard (0.03 is a guess, above 0.5 the clock goes by it). |
+| `audioSoundLayerBright[8]` | -- | 0..1 | Where each layer lies: 0 at 55 Hz .. 1 seven octaves above. |
+| `audioSoundLayerTonal[8]` | -- | 0..1 | What each layer is made of: 0 noise .. 1 held tones. |
+| `audioBassLean` | `bassLean` | -1..1 | Where the bass stands in its own range: -1 low .. +1 high, 0 while none sounds. |
+| `audioBassConf` | `bassConf` | 0..1 | How much of the last seconds had a clear bass note. |
 | `audioSectionKnown` | -- | 0..1 | 1 if the current section was recognised (it came back), 0 if it is new. |
 | -- | `progress` | 0..1 | Progress through this scene's solo time (the shaders' sceneProgress). |
 
@@ -489,6 +500,11 @@ uebersetzt anstandslos und bleibt 0. Die Klasse sagt, was man mit dem Wert tun d
 | `audioZCR` | `zcr` | 0..1 | Zero-crossing rate: 0 pure tone .. 1 broadband noise. |
 | `audioMelodyPitch` | `melodyPitch` | 0..1 | Pitch of the melody (60 .. 1200 Hz, searched above 150); held while none sounds. |
 | `audioMelodyConf` | `melodyConf` | 0..1 | How sure the analysis is that a melody sounds (0 for drums, noise and silence). |
+| `audioGrooveSure[3]` | -- | 0..1 | How often there has been a hit at the place of the next kick, snare and hat. |
+| `audioGrooveConf` | `grooveConf` | 0..1 | How well the pattern of the bar foretells what comes (drones stay below 0.45). |
+| `audioFill` | `grooveFill` | 0..1 | How far the last beat was from the pattern: 0 as always .. 1 a fill, a break. |
+| `audioSoundLayerLevel[8]` | -- | 0..1 | How loud each layer of the sound is in its own range (0: as quiet as it gets, or no layer here). |
+| `audioBassPitch` | `bassPitch` | 0..1 | The bass's note, gliding: 0 at 31 Hz .. 1 three octaves above; held while none sounds. |
 | -- | `rhythm` | 0..1 | How steady the beat is: 0 none (speech, a drone), 1 a driving beat. |
 
 **Schnell** -- folgen einem Schlag in einer zehntel Sekunde: nur Licht und Farbe (V7c, V7d):
@@ -516,6 +532,9 @@ uebersetzt anstandslos und bleibt 0. Die Klasse sagt, was man mit dem Wert tun d
 | `audioBassRel` | `bassRel` | 0..2.5 | Bass now relative to its slow average (1 = as usual). |
 | `audioMidRel` | `midRel` | 0..2.5 | Mids now relative to their slow average (1 = as usual). |
 | `audioTrebRel` | `trebRel` | 0..2.5 | Treble now relative to its slow average (1 = as usual). |
+| `audioKickNext` | `kickNext` | 0..1 | The way to the next kick: rises softly, highest exactly when it comes; its height is how sure it is. |
+| `audioSnareNext` | `snareNext` | 0..1 | The way to the next snare: rises softly, highest exactly when it comes; its height is how sure it is. |
+| `audioHatNext` | `hatNext` | 0..1 | The way to the next hat: rises softly, highest exactly when it comes; its height is how sure it is. |
 | `audioStereoL` (vec3) | -- | 0..1 | Energy of the left channel per band (low, mid, high). |
 | `audioStereoR` (vec3) | -- | 0..1 | Energy of the right channel per band (low, mid, high). |
 | -- | `mid` | 0..1 | The middle of the spectrum: the mean of lowMid and midBand. |
@@ -1469,6 +1488,16 @@ vollständige Referenzdatei) — sonst kann er nie ausgewählt werden. Jede
 dass alle Stimmungs-Presets die deklarierten Parameter vollständig haben.
 Ausnahme: `<expr name="audio…">`-Einträge (Audio-Mapping-Overrides, siehe V9)
 sind bewusst **pro Preset optional** und werden von `--validate` übersprungen.
+
+**Szenen mit einem unserer Raumschiffe** sagen im Eintrag, wo sie in einer Reise
+stehen: `voyage="way:LinerEveningTide"` (Abschnitte `depart`, `way`, `jump`, `far`;
+`*` statt des Namens: kein Schiff zu sehen; `jump@0.12:...`: der Augenblick, auf den
+ein Drop schneidet). In den Geschichten der Schiffe (`Source/VoyagePlanner.h`) gibt
+es dazu `trouble`, `adrift`, `repair`, `arrive` und `meet:A+B` für zwei Schiffe in
+einem Bild. Diese Rollen stehen nicht von Hand im XML, sondern in der Tabelle `ROLES`
+von `Tools/ship_stories.py`: Szene dort eintragen, das Werkzeug laufen lassen (es
+schreibt `story="..."` und die Einträge mit `probability="0"`, die nur eine
+Geschichte ruft), danach `make_genre_configs.py`.
 
 ### V8b — Farben aus dem Bild, nicht aus der Regenbogen-Formel
 

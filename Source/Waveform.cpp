@@ -16,11 +16,13 @@
 
 void Waveform::process( AudioFrame &frame )
 {
+    int write = m_waveWritePos;
     for ( const float mono : frame.mono )
     {
-        m_waveRing[m_waveWritePos] = mono;
-        m_waveWritePos = ( m_waveWritePos + 1 ) & ( WaveRing - 1 );
+        m_waveRing[write] = mono;
+        write = ( write + 1 ) & ( WaveRing - 1 );
     }
+    m_waveWritePos = write;
 
     // ---- Waveform downsample for `audioWave[64]` ----
     // Average the rolling mono ring (oldest -> newest = m_waveWritePos onward)

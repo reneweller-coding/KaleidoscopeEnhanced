@@ -63,6 +63,12 @@ enum VoiceE
     RUNUP,    ///< The run toward the next phrase: it rises over the last bar and a half and lets go at the change.
     BUILDUP,  ///< The build-up toward a drop.
     SWELL,    ///< The slow loudness in its own range.
+    BASS,     ///< Where the bass stands in its own range.
+    LAYER,    ///< The first layer of the sound (SoundLayers): how loud it is, in its own range ...
+    LAYER_2,  ///< ... the second ...
+    LAYER_3,  ///< ... the third ...
+    LAYER_4,  ///< ... the fourth ...
+    LAYER_5,  ///< ... the fifth.  In a drone they tell most of what the sound does, the loudness next to nothing.
     VOICE_COUNT
 };
 /** How fast a voice moves: how far it may move things. */
@@ -94,7 +100,9 @@ inline const VoiceS &voice( int v )
         { "thirds x", MEDIUM, 0.35f }, { "thirds y", MEDIUM, 0.35f }, { "timbre", SLOW, 0.30f },
         { "rough", SLOW, 0.35f },      { "panorama", SLOW, 0.18f },   { "width", SLOW, 0.35f },
         { "phrase", SLOW, 0.45f },     { "run-up", MEDIUM, 0.28f },   { "buildup", SLOW, 0.15f },
-        { "swell", SLOW, 0.35f } };
+        { "swell", SLOW, 0.35f },      { "bass", MEDIUM, 0.30f },     { "layer 1", SLOW, 0.24f },
+        { "layer 2", SLOW, 0.24f },    { "layer 3", SLOW, 0.24f },    { "layer 4", SLOW, 0.24f },
+        { "layer 5", SLOW, 0.24f } };
     return T[std::clamp( v, 0, VOICE_COUNT - 1 )];
 }
 
@@ -127,16 +135,43 @@ inline uint32_t ownVoices( const std::string &src )
     };
     static constexpr uint32_t Harmony = 1u << FIFTHS_X | 1u << FIFTHS_Y | 1u << THIRDS_X | 1u << THIRDS_Y;
     static const EntryS       T[] = {
-        { "audioKick", 1u << KICK },          { "audioBeat", 1u << KICK },          { "audioDownbeat", 1u << KICK },
-        { "audioSnare", 1u << SNARE },        { "audioOnset", 1u << SNARE },        { "audioHat", 1u << HAT },
-        { "audioMelodyPitch", 1u << MELODY }, { "audioMelodyPhase", 1u << MELODY }, { "audioMelody", 1u << MELODY },
-        { "audioPitch", 1u << MELODY },       { "audioChroma", Harmony },           { "audioHarmChange", Harmony },
-        { "audioHarmAdvance", Harmony },      { "audioCentroid", 1u << TIMBRE },    { "audioRolloff", 1u << TIMBRE },
-        { "audioSpread", 1u << TIMBRE },      { "audioFlatness", 1u << TIMBRE },    { "audioRoughness", 1u << ROUGH },
-        { "audioStereoBal", 1u << PANORAMA }, { "audioStereoL", 1u << PANORAMA },   { "audioStereoR", 1u << PANORAMA },
-        { "audioStereo", 1u << WIDTH },       { "audioPhrasePos", 1u << PHRASE },   { "audioPhraseLeft", 1u << RUNUP },
-        { "audioBarPhase", 1u << PHRASE },    { "audioBuildUp", 1u << BUILDUP },    { "audioSwell", 1u << SWELL },
-        { "audioLevel", 1u << SWELL },        { "audioArousal", 1u << SWELL } };
+        { "audioKick", 1u << KICK },
+        { "audioBeat", 1u << KICK },
+        { "audioDownbeat", 1u << KICK },
+        { "audioSnare", 1u << SNARE },
+        { "audioOnset", 1u << SNARE },
+        { "audioHat", 1u << HAT },
+        { "audioMelodyPitch", 1u << MELODY },
+        { "audioMelodyPhase", 1u << MELODY },
+        { "audioMelody", 1u << MELODY },
+        { "audioPitch", 1u << MELODY },
+        { "audioChroma", Harmony },
+        { "audioHarmChange", Harmony },
+        { "audioHarmAdvance", Harmony },
+        { "audioCentroid", 1u << TIMBRE },
+        { "audioRolloff", 1u << TIMBRE },
+        { "audioSpread", 1u << TIMBRE },
+        { "audioFlatness", 1u << TIMBRE },
+        { "audioRoughness", 1u << ROUGH },
+        { "audioStereoBal", 1u << PANORAMA },
+        { "audioStereoL", 1u << PANORAMA },
+        { "audioStereoR", 1u << PANORAMA },
+        { "audioStereo", 1u << WIDTH },
+        { "audioPhrasePos", 1u << PHRASE },
+        { "audioPhraseLeft", 1u << RUNUP },
+        { "audioBarPhase", 1u << PHRASE },
+        { "audioBuildUp", 1u << BUILDUP },
+        { "audioSwell", 1u << SWELL },
+        { "audioLevel", 1u << SWELL },
+        { "audioArousal", 1u << SWELL },
+        // what hears the drums a moment ahead, or by their pattern, shows them all the same
+        { "audioKickNext", 1u << KICK },
+        { "audioSnareNext", 1u << SNARE },
+        { "audioHatNext", 1u << HAT },
+        { "audioGroove", 1u << KICK | 1u << SNARE | 1u << HAT },
+        { "audioSoundLayerLevel", 1u << LAYER | 1u << LAYER_2 | 1u << LAYER_3 | 1u << LAYER_4 | 1u << LAYER_5 },
+        { "audioBassPitch", 1u << BASS },
+        { "audioBassLean", 1u << BASS } };
     const auto word = []( char c )
     { return std::isalnum( static_cast<unsigned char>( c ) ) || c == '_'; };
     uint32_t bits = 0u;
@@ -194,6 +229,8 @@ struct OwnRange
 class Voices
 {
 public:
+    static constexpr int Layers = 5; ///< Voices from LAYER on.
+
     /**  One frame.
      *
      * @param f           The conditioned features. (in)
@@ -233,6 +270,9 @@ public:
         to[RUNUP] = std::max( smooth( ( at - 0.8f ) / 0.19f ), 1.f - smooth( at / 0.05f ) ) * beat;
         to[BUILDUP] = f.buildUp;
         to[SWELL] = m_swell.lean( f.swell, dt, 30.f, 0.03f );
+        to[BASS] = f.bassLean;
+        for ( int i = 0; i < Layers; ++i )
+            to[static_cast<size_t>( LAYER + i )] = f.soundLayerLevel[i];
         // (clear speech has a presence of about 0.3: the conditioner's own gate)
         const float here = smooth( ( f.musicPresence - 0.32f ) / 0.28f );
         m_react += ( std::clamp( reactivity, 0.f, 1.f ) - m_react ) * ( 1.f - std::exp( -dt / 0.5f ) );
@@ -258,6 +298,7 @@ public:
         m_first = false;
         m_secs += dt;
         m_conf += ( f.melodyConf - m_conf ) * ( 1.f - std::exp( -dt / 8.f ) );
+        m_bass += ( f.bassConf - m_bass ) * ( 1.f - std::exp( -dt / 8.f ) );
         m_calm += ( std::clamp( f.calm, 0.f, 1.f ) - m_calm ) * ( 1.f - std::exp( -dt / 2.f ) );
     }
 
@@ -281,7 +322,9 @@ public:
         const size_t i = static_cast<size_t>( v );
         const float  a = std::sqrt( std::max( m_var[i], 0.f ) ) / voice( v ).full
                          * ( 1.f - smooth( ( m_quiet[i] - 12.f ) / 8.f ) );
-        return std::clamp( v == MELODY ? a * std::clamp( 1.4f * m_conf, 0.f, 1.f ) : a, 0.f, 1.f );
+        const float  sure = v == MELODY ? 1.4f * m_conf : v == BASS ? 1.4f * m_bass
+                                                                    : 1.f;
+        return std::clamp( a * std::clamp( sure, 0.f, 1.f ), 0.f, 1.f );
     }
     /**  Whether a drum or a tune pauses: alive() believes in it for a while yet, but it is no time to give it a place.
      *
@@ -315,6 +358,7 @@ private:
     OwnRange                       m_width;        ///< The stereo width.
     OwnRange                       m_swell;        ///< The slow loudness.
     float                          m_conf = 0.f;   ///< How sure the tune was over the last seconds.
+    float                          m_bass = 0.f;   ///< The same of the bass.
     float                          m_secs = 0.f;   ///< heard()
     float                          m_calm = 0.f;   ///< calm()
     float                          m_react = 1.f;  ///< How much of it the picture shall show (the reactivity setting).
@@ -1224,9 +1268,11 @@ private:
                     const bool  chord = v >= FIFTHS_X && v <= THIRDS_Y;
                     const float fresh = ( ( m_own >> i ) & 1u ? 0.45f : 1.f ) * ( played[i] ? 0.25f : 1.f )
                                         * ( chord ? std::pow( 0.6f, static_cast<float>( axes ) ) : 1.f );
+                    // In calm music the layers of the sound say what happens: they go before loudness and timbre.
+                    const float says = v >= LAYER ? 0.8f + 0.9f * voices.calm() : 1.f;
                     // What moves and bends things tells more than what only lights them.
                     const float form = 1.f - 0.5f * m_places[p].effect.light;
-                    const float score = std::sqrt( a ) * shows * fresh * form * own
+                    const float score = std::sqrt( a ) * shows * fresh * says * form * own
                                         * std::fabs( m_luck[p * VOICE_COUNT + i] )
                                         * ( on[p * VOICE_COUNT + i] ? stay : 1.f );
                     if ( score > best )
