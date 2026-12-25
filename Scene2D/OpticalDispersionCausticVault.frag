@@ -195,7 +195,7 @@ void main()
     float vig = 1.0 - smoothstep( 0.85, 1.4, length( uv ) );
     col *= vig;
 
-    col = pow( col, vec3( 0.88 ) );
+    col = pow( max( col, 0.0 ), vec3( 0.88 ) );
     vec3 cat_tone = clamp( col, 0.0, 1.0 );
     cat_tone /= 1.0 + 1.3 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );
     cat_tone = clamp( ( cat_tone - 0.26 ) * 1.55 + 0.12, 0.0, 1.0 ); // washed-out fix: contrast S-curve, darker fog

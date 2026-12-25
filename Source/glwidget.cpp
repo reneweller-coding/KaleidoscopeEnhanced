@@ -46,6 +46,7 @@
 
 #include "glcore.h" // core-profile GL entry points (glcoreInit)
 #include "glwidget.h"
+#include "ChainPasses.h"
 #include "ShaderWorker.h"
 #include "ShaderForge.h"
 #include "PlatformQt.h"
@@ -2505,8 +2506,8 @@ void GLwidget::applyQualityProfile()
              qPrintable( renderer ) );
     if ( !low )
         return;
-    if ( EffectShader::M_ChainScale > 0.5f )
-        EffectShader::M_ChainScale = 0.5f; // RenderPipeline saves the ini's own value, not this
+    if ( ChainPasses::M_ChainScale > 0.5f )
+        ChainPasses::M_ChainScale = 0.5f; // RenderPipeline saves the ini's own value, not this
     if ( !m_autoScale )
     {
         m_autoScale = true;
@@ -3097,8 +3098,7 @@ void GLwidget::beginExport()
         { QCoreApplication::exit( 2 ); } );
         return;
     }
-    EngineClock::startVirtual(); // from here on, every engine timer runs on the frames
-    VideoExport::watchStdin();   // the export tool's cancel button
+    VideoExport::watchStdin(); // the export tool's cancel button
 #ifdef WIN32
     // A long export must not be cut off by standby; the display may sleep.
     SetThreadExecutionState( ES_CONTINUOUS | ES_SYSTEM_REQUIRED );

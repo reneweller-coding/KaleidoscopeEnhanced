@@ -59,7 +59,8 @@ public:
     /**  Switches to virtual time: from now on the clock stands still until setVirtualSeconds() moves it.
      *
      * The origin is the wall-clock moment of this call, so time points taken earlier keep their meaning. Called
-     * once, by the video export, before its first frame.
+     * once: by main() for a video export, before anything that keeps time is made -- the seconds the program needs to
+     * load are no part of the video -- and by the scene plan (ScheduleSim).
      **/
     static void startVirtual() noexcept
     {

@@ -62,6 +62,12 @@
  *                                             per block (AudioAnalyzer::M_DrumTrace),
  *                                             --buildup-trace the build-up's inputs, old
  *                                             and new, per block (M_BuildUpTrace)
+ *    PresetEditor.exe --features-raw in.wav out.bin [the trace options above]
+ *                                             everything the analyser and the conditioner
+ *                                             put out, every 10 ms block, as raw bytes, and
+ *                                             the processor time they took: two builds
+ *                                             compared bit for bit (Tools/analyzer_regress.py
+ *                                             --against)
  *
  *  @author René Weller
  */
@@ -88,6 +94,15 @@
 #include <algorithm>
 #include <functional>
 #include <memory>
+
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN ///< windows.h without its rarely used parts (threadSeconds() needs only the basics).
+#define NOMINMAX            ///< windows.h without its min/max macros, which would break std::min and std::max.
+#include <windows.h>
+#include <intrin.h>
+#else
+#include <time.h>
+#endif
 
 #include "EditorWindow.h"
 #include "ShaderForgeMain.h"
@@ -163,7 +178,9 @@ static QString findRoot()
  **/
 static int dumpFeatures( const QString &wav, const QString &csv, int every )
 {
-    const std::vector<AudioFeatures> tl = AudioAnalyzer::analyzeWavToTimeline( wav );
+    // One analysis block is 480 samples (analyzeWavToTimeline): its length follows the file's sample rate.
+    unsigned int                     rate = 48000;
+    const std::vector<AudioFeatures> tl = AudioAnalyzer::analyzeWavToTimeline( wav, &rate );
     if ( tl.empty() )
         return 1;
     FILE *out = fopen( csv.toLocal8Bit().constData(), "w" );
@@ -180,26 +197,6 @@ static int dumpFeatures( const QString &wav, const QString &csv, int every )
         "beat_phase,beat_phase_c,beats,snare_c,hat_c,stereo_bal,bar_phase_c,drop_c,breath,"
         "calm,chord_p,strike_p,timbre_p,lean_c,centroid_c,rough_c,kick_v,snare_v,hat_v,tune_c\n",
         out );
-    // One analysis block is 480 samples (analyzeWavToTimeline): its length follows the file's sample rate.
-    unsigned int rate = 48000;
-    if ( FILE *f = fopen( wav.toLocal8Bit().constData(), "rb" ) )
-    {
-        char         id[5] = { 0 };
-        unsigned int sz = 0;
-        fseek( f, 12, SEEK_SET );
-        while ( fread( id, 1, 4, f ) == 4 && fread( &sz, 4, 1, f ) == 1 )
-        {
-            if ( strncmp( id, "fmt ", 4 ) == 0 )
-            {
-                unsigned char buf[8];
-                if ( fread( buf, 1, 8, f ) == 8 )
-                    rate = static_cast<unsigned int>( buf[4] | ( buf[5] << 8 ) | ( buf[6] << 16 ) | ( buf[7] << 24 ) );
-                break;
-            }
-            fseek( f, static_cast<long>( sz ), SEEK_CUR );
-        }
-        fclose( f );
-    }
     AudioConditioner          cond;
     AudioConditioner::Context ctx;
     const float               dt = 480.f / static_cast<float>( rate > 0 ? rate : 48000 );
@@ -234,6 +231,238 @@ static int dumpFeatures( const QString &wav, const QString &csv, int every )
     return 0;
 }
 
+/**  Reads a 16-bit PCM WAV file into memory.
+ *
+ * @param path      The file. (in)
+ * @param pcm       Receives the interleaved samples, -1..1. (out)
+ * @param channels  Receives the channels per frame. (out)
+ * @param rate      Receives the sample rate in Hz. (out)
+ *
+ * @return
+ *   False if the file cannot be read or is no 16-bit PCM.
+ **/
+static bool readWav( const QString &path, std::vector<float> &pcm, int &channels, int &rate )
+{
+    QFile f( path );
+    if ( !f.open( QIODevice::ReadOnly ) )
+        return false;
+    const QByteArray b = f.readAll();
+    const auto       u16 = [&b]( qsizetype at )
+    { return static_cast<unsigned>( static_cast<unsigned char>( b[at] ) )
+             | static_cast<unsigned>( static_cast<unsigned char>( b[at + 1] ) ) << 8; };
+    const auto u32 = [&u16]( qsizetype at )
+    { return u16( at ) | u16( at + 2 ) << 16; };
+    unsigned format = 0, bits = 0;
+    for ( qsizetype at = 12; at + 8 <= b.size(); )
+    {
+        const qsizetype len = u32( at + 4 ), body = at + 8;
+        if ( b.mid( at, 4 ) == "fmt " && body + 16 <= b.size() )
+        {
+            format = u16( body );
+            channels = static_cast<int>( u16( body + 2 ) );
+            rate = static_cast<int>( u32( body + 4 ) );
+            bits = u16( body + 14 );
+        }
+        else if ( b.mid( at, 4 ) == "data" )
+        {
+            if ( format != 1 || bits != 16 || channels < 1 || rate < 1 )
+                return false;
+            const qsizetype n = std::min( len, b.size() - body ) / 2;
+            pcm.resize( static_cast<size_t>( n ) );
+            for ( qsizetype i = 0; i < n; ++i )
+                pcm[static_cast<size_t>( i )] = static_cast<short>( u16( body + 2 * i ) ) / 32768.f;
+            return true;
+        }
+        at = body + len + ( len & 1 ); // chunks lie on even offsets
+    }
+    return false;
+}
+
+/**  Processor time this thread has used; what else runs on the machine does not count.
+ *
+ * @return
+ *   Seconds.
+ **/
+static double threadSeconds()
+{
+#ifdef _WIN32
+    // The thread's cycle counter: GetThreadTimes() moves in steps of a clock tick, 15.6 ms.  It counts in units of the
+    // time stamp counter, whose rate is measured once against the performance counter.
+    static const double Hz = []
+    {
+        LARGE_INTEGER f, a, b;
+        QueryPerformanceFrequency( &f );
+        QueryPerformanceCounter( &a );
+        const unsigned long long c0 = __rdtsc();
+        do
+            QueryPerformanceCounter( &b );
+        while ( b.QuadPart - a.QuadPart < f.QuadPart / 20 );
+        return static_cast<double>( __rdtsc() - c0 ) * static_cast<double>( f.QuadPart )
+               / static_cast<double>( b.QuadPart - a.QuadPart );
+    }();
+    ULONG64 cycles = 0;
+    QueryThreadCycleTime( GetCurrentThread(), &cycles );
+    return static_cast<double>( cycles ) / Hz;
+#else
+    struct timespec ts;
+    clock_gettime( CLOCK_THREAD_CPUTIME_ID, &ts );
+    return static_cast<double>( ts.tv_sec ) + 1e-9 * static_cast<double>( ts.tv_nsec );
+#endif
+}
+
+/**  The signals of a conditioner that are not part of AudioFeatures, in the order of the raw dump's header.
+ *
+ * @param c    The conditioner, after an update(). (in)
+ * @param out  Receives the values. (out)
+ **/
+static void directorSignals( const AudioConditioner &c, float ( &out )[17] )
+{
+    const float drops = static_cast<float>( c.fakeDropCount() );
+    const float v[17] = { c.gate(), c.chasePhase(), c.downbeatTick() ? 1.f : 0.f, drops,
+                          c.beatSmooth(), c.camZoom(), c.camRot(), c.camOffX(), c.camOffY(),
+                          c.rewindBack(), c.rewindMix(), c.echoOverride(), c.breath(), c.letterbox(),
+                          c.shockR(), c.shockAmp(), c.phraseSecsLeft() };
+    std::copy( v, v + 17, out );
+}
+
+/**  Everything the analyser and the conditioner put out for a WAV, every 10 ms block, as raw bytes: two builds are
+ * compared bit for bit with it (Tools/analyzer_regress.py --against), and it says what a block costs.
+ *
+ * @param wav   16-bit PCM WAV file. (in)
+ * @param path  Output file. (in)
+ *
+ * @return
+ *   0 on success, 1 if the WAV could not be read or the file not written.
+ *
+ * Two shows.  The first is the one --features prints: the analyser over the file, a conditioner in its default
+ * context.  The second goes the way of the live show and the export and through the branches the first never enters:
+ * the analyser fed block by block, following the preset's build-up, which changes; a new song; a feature delay switched
+ * on and off; the event latch; and a conditioner whose frame time and context change all the time, half of it without
+ * calm motion.
+ *
+ * The file: one line of text (sizeof( AudioFeatures ), the names of the director signals, blocks, rate), then per
+ * block the structure as published and as conditioned with the director signals, for both shows.  The reader takes the
+ * fields from AudioFeatures.h itself, so a new field is compared without being named anywhere.
+ **/
+static int dumpRaw( const QString &wav, const QString &path )
+{
+    std::vector<float> pcm;
+    int                channels = 0, rate = 0;
+    if ( !readWav( wav, pcm, channels, rate ) )
+    {
+        fprintf( stderr, "features: cannot read %s (16-bit PCM required)\n", qPrintable( wav ) );
+        return 1;
+    }
+    constexpr int Block = 480;
+    const int     frames = static_cast<int>( pcm.size() ) / channels;
+    const int     blocks = ( frames + Block - 1 ) / Block;
+    const float   dt = static_cast<float>( Block ) / static_cast<float>( rate );
+
+    struct Shown
+    {
+        AudioFeatures raw, cond;
+        float         director[17];
+    };
+    std::vector<Shown> plain( static_cast<size_t>( blocks ) ), eventful( static_cast<size_t>( blocks ) );
+
+    // ---- the plain show, and what a block costs ----
+    double                           t0 = threadSeconds();
+    const std::vector<AudioFeatures> tl = AudioAnalyzer::analyzeSamples( pcm.data(), frames, channels, rate );
+    const double                     analyser = threadSeconds() - t0;
+    {
+        AudioConditioner          cond;
+        AudioConditioner::Context ctx;
+        t0 = threadSeconds();
+        for ( size_t i = 0; i < plain.size(); ++i )
+        {
+            ctx.globalTime = static_cast<float>( i ) * dt;
+            plain[i].raw = tl[i];
+            plain[i].cond = cond.update( tl[i], dt, ctx );
+            directorSignals( cond, plain[i].director );
+        }
+    }
+    const double conditioner = threadSeconds() - t0;
+
+    // ---- the eventful show ----
+    {
+        AudioAnalyzer az;
+        az.followPresetBuildUp();
+        AudioConditioner cond;
+        AudioEventLatch  latch;
+        const auto       wave = []( int i, float period, float lo, float hi )
+        { return lo + ( hi - lo ) * ( 0.5f + 0.5f * sinf( 6.2831853f * static_cast<float>( i ) / period ) ); };
+        const auto second = [dt]( int i, float s )
+        { return i == static_cast<int>( s / dt ); };
+        for ( int i = 0; i < blocks; ++i )
+        {
+            for ( int round = 0; round < 4; ++round )
+            {
+                const float at = 60.f * static_cast<float>( round );
+                if ( second( i, at + 12.f ) || second( i, at + 26.f ) )
+                    AudioAnalyzer::setPresetBuildUpNew( second( i, at + 12.f ) );
+                if ( second( i, at + 34.f ) )
+                    az.newSong();
+                if ( second( i, at + 41.f ) || second( i, at + 52.f ) )
+                    az.setFeatureDelay( second( i, at + 41.f ) ? 0.2f : 0.f );
+            }
+            az.feedBlock( pcm.data() + static_cast<size_t>( i ) * Block * channels,
+                          std::min( Block, frames - i * Block ), channels, rate );
+            Shown &s = eventful[static_cast<size_t>( i )];
+            s.raw = az.getFeatures();
+            AudioFeatures f = s.raw;
+            latch.apply( f );
+            AudioConditioner::Context ctx;
+            ctx.globalTime = static_cast<float>( i ) * dt;
+            ctx.calm = ( i / 1500 ) % 2 != 0;
+            ctx.calmPreset = ( i / 2100 ) % 2 != 0;
+            ctx.meshUp = wave( i, 1900.f, 0.f, 1.f );
+            ctx.trailDepth3D = wave( i, 1300.f, 0.f, 1.f );
+            ctx.drumLight = wave( i, 2300.f, 0.f, 1.6f );
+            ctx.dropFlash = wave( i, 1700.f, 0.f, 1.4f );
+            ctx.reactivity = wave( i, 3100.f, 0.4f, 1.8f );
+            ctx.latencyLead = wave( i, 4100.f, 0.f, 0.12f );
+            ctx.ssmHead = wave( i, 777.f, 0.f, 1.f );
+            ctx.ssmFill = wave( i, 5000.f, 0.f, 1.f );
+            ctx.spectroHead = wave( i, 911.f, 0.f, 1.f );
+            ctx.spectroFill = wave( i, 6000.f, 0.f, 1.f );
+            ctx.cueBar = i % 187 == 186;
+            static const float Pace[4] = { 1.f, 1.7f, 0.6f, 1.2f };
+            float              step = dt * Pace[i % 4];
+            if ( i % 997 == 996 ) // the picture frozen
+                step = 0.f;
+            else if ( i % 2003 == 2002 ) // a stall
+                step = 0.25f;
+            s.cond = cond.update( f, step, ctx );
+            directorSignals( cond, s.director );
+        }
+        AudioAnalyzer::setPresetBuildUpNew( false );
+    }
+
+    FILE *out = fopen( path.toLocal8Bit().constData(), "wb" );
+    if ( !out )
+    {
+        fprintf( stderr, "features: cannot write %s\n", qPrintable( path ) );
+        return 1;
+    }
+    fprintf( out,
+             "KAUDIO1 features=%d blocks=%d rate=%d shows=plain,eventful director=gate,chasePhase,downbeatTick,"
+             "fakeDropCount,beatSmooth,camZoom,camRot,camOffX,camOffY,rewindBack,rewindMix,echoOverride,breath,"
+             "letterbox,shockR,shockAmp,phraseSecsLeft\n",
+             static_cast<int>( sizeof( AudioFeatures ) ), blocks, rate );
+    for ( size_t i = 0; i < plain.size(); ++i )
+        for ( const Shown *s : { &plain[i], &eventful[i] } )
+        {
+            fwrite( &s->raw, sizeof( AudioFeatures ), 1, out );
+            fwrite( &s->cond, sizeof( AudioFeatures ), 1, out );
+            fwrite( s->director, sizeof( float ), 17, out );
+        }
+    fclose( out );
+    fprintf( stderr, "features: %d blocks, analyser %.2f us, conditioner %.2f us a block (processor time) -> %s\n",
+             blocks, 1e6 * analyser / std::max( blocks, 1 ), 1e6 * conditioner / std::max( blocks, 1 ),
+             qPrintable( path ) );
+    return 0;
+}
+
 /**  Program entry point: dispatches to a headless CLI probe mode, or launches the windowed editor.
  *
  * @param argc  Argument count (as passed by the OS). (in)
@@ -260,60 +489,35 @@ int main( int argc, char *argv[] )
         args << QString::fromLocal8Bit( argv[i] );
 
     // Headless feature dump: what the music hands the shaders (see dumpFeatures()).
-    if ( args.value( 0 ) == "--features" && args.size() >= 3 )
+    if ( ( args.value( 0 ) == "--features" || args.value( 0 ) == "--features-raw" ) && args.size() >= 3 )
     {
         QCoreApplication app( argc, argv );
         const int        at = static_cast<int>( args.indexOf( "--every" ) );
         const int        every = at > 0 && at + 1 < args.size() ? std::max( 1, args[at + 1].toInt() ) : 5;
-        const int        tt = static_cast<int>( args.indexOf( "--tempo-trace" ) );
-        if ( tt > 0 && tt + 1 < args.size() )
+        const struct
         {
-            AudioAnalyzer::M_TempoTrace = fopen( args[tt + 1].toLocal8Bit().constData(), "wb" );
-            if ( !AudioAnalyzer::M_TempoTrace )
+            const char *option; // the option that names the file ...
+            FILE      **file;   // ... and the analyser's hook it is for
+        } traces[] = { { "--tempo-trace", &AudioAnalyzer::M_TempoTrace },
+                       { "--section-trace", &AudioAnalyzer::M_SectionTrace },
+                       { "--drum-trace", &AudioAnalyzer::M_DrumTrace },
+                       { "--buildup-trace", &AudioAnalyzer::M_BuildUpTrace } };
+        for ( const auto &t : traces )
+        {
+            const int k = static_cast<int>( args.indexOf( t.option ) );
+            if ( k <= 0 || k + 1 >= args.size() )
+                continue;
+            *t.file = fopen( args[k + 1].toLocal8Bit().constData(), "wb" );
+            if ( !*t.file )
             {
-                fprintf( stderr, "features: cannot write %s\n", qPrintable( args[tt + 1] ) );
+                fprintf( stderr, "features: cannot write %s\n", qPrintable( args[k + 1] ) );
                 return 1;
             }
         }
-        const int st = static_cast<int>( args.indexOf( "--section-trace" ) );
-        if ( st > 0 && st + 1 < args.size() )
-        {
-            AudioAnalyzer::M_SectionTrace = fopen( args[st + 1].toLocal8Bit().constData(), "wb" );
-            if ( !AudioAnalyzer::M_SectionTrace )
-            {
-                fprintf( stderr, "features: cannot write %s\n", qPrintable( args[st + 1] ) );
-                return 1;
-            }
-        }
-        const int dt = static_cast<int>( args.indexOf( "--drum-trace" ) );
-        if ( dt > 0 && dt + 1 < args.size() )
-        {
-            AudioAnalyzer::M_DrumTrace = fopen( args[dt + 1].toLocal8Bit().constData(), "wb" );
-            if ( !AudioAnalyzer::M_DrumTrace )
-            {
-                fprintf( stderr, "features: cannot write %s\n", qPrintable( args[dt + 1] ) );
-                return 1;
-            }
-        }
-        const int bt = static_cast<int>( args.indexOf( "--buildup-trace" ) );
-        if ( bt > 0 && bt + 1 < args.size() )
-        {
-            AudioAnalyzer::M_BuildUpTrace = fopen( args[bt + 1].toLocal8Bit().constData(), "wb" );
-            if ( !AudioAnalyzer::M_BuildUpTrace )
-            {
-                fprintf( stderr, "features: cannot write %s\n", qPrintable( args[bt + 1] ) );
-                return 1;
-            }
-        }
-        const int rc = dumpFeatures( args[1], args[2], every );
-        if ( AudioAnalyzer::M_BuildUpTrace )
-            fclose( AudioAnalyzer::M_BuildUpTrace );
-        if ( AudioAnalyzer::M_DrumTrace )
-            fclose( AudioAnalyzer::M_DrumTrace );
-        if ( AudioAnalyzer::M_TempoTrace )
-            fclose( AudioAnalyzer::M_TempoTrace );
-        if ( AudioAnalyzer::M_SectionTrace )
-            fclose( AudioAnalyzer::M_SectionTrace );
+        const int rc = args[0] == "--features" ? dumpFeatures( args[1], args[2], every ) : dumpRaw( args[1], args[2] );
+        for ( const auto &t : traces )
+            if ( *t.file )
+                fclose( *t.file );
         return rc;
     }
 

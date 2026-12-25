@@ -3,7 +3,7 @@
      <rig preset="NAME"/> statt ihre Formeln auszuschreiben;
      Configuration::addUniforms loest das beim Laden auf.
 
-     Erzeugt von Tools/migrate_rigs.py.  Wer hier einen
+     Einmal aus den Formeln der Szenen erzeugt.  Wer hier einen
      Koeffizienten aendert, aendert ihn fuer ALLE Szenen der
      Vorlage.  Genau das ist der Punkt: als 830 Kopien war
      nicht zu sehen, dass jede Schwingung eine halbe bis fuenf

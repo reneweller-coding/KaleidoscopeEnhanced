@@ -162,8 +162,9 @@ python Tools\make_content_list.py --pack
 ```
 
 The ships and stations are not downloads by nature: `python Tools/shipyard/build.py Models` computes all of them, and
-`python Tools/workshop/build.py Models` most of the other objects -- animals, instruments, stones, the things of the
-workshop and launch-pad scenes (both need numpy, scipy and Pillow).
+`python Tools/workshop/build.py Models` most of the other objects -- animals, instruments, stones, wind turbines, a
+particle detector, the things of the workshop and launch-pad scenes (both need numpy, scipy and Pillow; the detector
+and its cavern also Embree 4, which Blender 4 and 5 bring along).
 
 ### Depth maps for the photos
 
@@ -465,7 +466,8 @@ cueBind=0.0.0.0
 `cueBind` is the interface — `127.0.0.1` for a generator on the same machine,
 `0.0.0.0` to let one on the LAN (a headset, say) reach it.
 
-Five messages are understood, and nothing else on that port is acted on:
+Five messages steer the show, two more say what sounds (below), and nothing
+else on that port is acted on:
 
 | message             | effect                                                   |
 |---------------------|----------------------------------------------------------|
@@ -500,6 +502,13 @@ Ephemeris (`/eph/...`) and Noctuary (`/noct/...`) -- their blocks, phases and
 scenes become sections, their Camelot keys keys, a Return, a Drop or a PEAK a
 drop (`Source/CueReceiver.h` has the table).
 
+**Notes and layers.** `/phos/note i f f s` (id, pitch, velocity, voice) and
+`/phos/layer i f f s` (number, level, brightness, name), with any of the five
+prefixes, say what sounds right now, so that a single quiet note over a drone
+need not be found in the spectrum. They cause no cut and keep no time. What a
+sender has to do is in [docs/score-notes.md](docs/score-notes.md);
+`Tools/score_notes.py` plays a made-up piece this way and checks other senders.
+
 **From a file, for a batch render.** A rendered track can carry its cues in a
 text file instead: one message per line, tab-separated — the second in the WAV,
 the address, the arguments (`#` starts a comment):
@@ -514,6 +523,7 @@ the address, the arguments (`#` starts a comment):
 
 `Kaleidoscope.exe -x track.wav -k track.cues.tsv` then renders the video with
 every cut placed by the score: each cue goes in when the WAV reaches its time.
+Notes and layers lie in `track.notes.tsv` beside it, and `-k` reads both.
 The demo videos of the VRAudio generators (Noctuary, Ephemeris, Phosphene,
 Totality, Parhelion) are made this way; their `Tools/demo/make_demos.py`
 writes the file from what each generator's renderer knows about its track.

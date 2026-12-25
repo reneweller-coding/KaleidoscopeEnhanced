@@ -413,7 +413,7 @@ struct AudioFeatures
      *
      * < 1.0 → longer times (ambient: e.g. 0.15 = 6.7× slower than default).
      * > 1.0 → shorter times (energetic beat music: e.g. 1.4 = 30% faster).
-     * Derived from arousal and ambientFactor in AudioAnalyzer::processBlock().
+     * Derived from arousal and ambientFactor (MoodModel).
      **/
     float timingScale = 1.f;
 

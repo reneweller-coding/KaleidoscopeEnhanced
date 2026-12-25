@@ -211,7 +211,7 @@ void main()
     // Edge vignette & tone mapping
     float vig = 1.0 - smoothstep( 0.8, 1.4, length( uv ) );
     col *= vig;
-    col = pow( col, vec3( 0.85 ) );
+    col = pow( max( col, 0.0 ), vec3( 0.85 ) );
 
     fragColor = vec4( col, 1.0 );
 }

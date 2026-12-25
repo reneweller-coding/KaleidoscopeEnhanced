@@ -1,6 +1,10 @@
 # -*- coding: utf-8 -*-
 """Build src/ChainLabTunnel.glsl: a tunnel whose wall is a rolled 2D chain in relief.
-The stage machine (classes, sub-variants, morph) is copied from ChainLab2D."""
+The stage machine (classes, sub-variants, morph) is copied from ChainLab2D.
+
+Behind its scenes (25.12.2026): the lab is edited in src/ since it plays in acts, and this stops in
+labsubset.py, which no longer finds the 2D lab's classes as they were.
+"""
 import io, os, re
 SP = os.path.dirname(os.path.abspath(__file__))
 lab2 = io.open(os.path.join(SP, "src", "ChainLab2D.glsl"), encoding="utf-8").read()

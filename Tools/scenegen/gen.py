@@ -3704,8 +3704,8 @@ def _select(fn, var, macro):
 
 def spec_variants(body):
     """Chain labs: the dispatch functions twice more, with the classes of the
-    specialised variant selected by the preprocessor (see patch_spec2.py and
-    the app's EffectShader::stepChainWalk); the generic functions are dropped
+    specialised variant selected by the preprocessor (see the app's
+    EffectShader::stepChainWalk); the generic functions are dropped
     from a variant, so its source holds only the classes on screen."""
     if "int orda(" not in body:                            # not a chain lab
         return body

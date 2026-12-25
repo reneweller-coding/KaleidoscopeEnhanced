@@ -181,7 +181,7 @@ void main()
     float center_bloom = min( exp( -r2 * 4.0 ) * ( 0.6 + 1.2 * audioLevel ), 0.6 );
     col += imgPalette( 0.85 ) * center_bloom;
 
-    col = pow( col, vec3( 0.88 ) );
+    col = pow( max( col, 0.0 ), vec3( 0.88 ) );
     vec3 cat_tone = clamp( col, 0.0, 1.0 );
     cat_tone /= 1.0 + 0.85 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );
     fragColor = vec4( cat_tone, 1.0 );

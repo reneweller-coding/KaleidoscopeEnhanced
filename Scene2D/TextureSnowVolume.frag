@@ -199,7 +199,7 @@ vec3 glowColour( vec3 photo, vec2 q, float hue0 )
 vec3 neonOf( vec3 c, float k )
 {
     vec3 n = c / max( max( c.r, max( c.g, c.b ) ), 1e-3 );
-    return pow( n, vec3( k ) );
+    return pow( max( n, 0.0 ), vec3( k ) );
 }
 /**  Centred coordinates: y in -0.5..0.5, x scaled by the aspect.
  *

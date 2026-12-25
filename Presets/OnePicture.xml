@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- One picture for a whole piece: a scene that is alone in its preset is never set back, so the canvas of
+     Scene2D/OnePicture.frag goes on growing for as long as the music plays; a silence of three seconds ends it.
+     Hidden: start it with "Kaleidoscope.exe -c OnePicture". -->
+<configuration ImageDirectory="..\\Images" ConfigurationName="OnePicture" hidden="true" >
+
+  <TextureShader file="..\\Scene2D\\OnePicture.frag" type="normal" mood="dreamy,calm,gallery" probability="1.0" complexity="3">
+    <rig preset="flat"/>
+    <float name="seedP" minValue="0" maxValue="1"></float>
+    <float name="paceP" minValue="0.35" maxValue="0.65"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+    <expr name="voiceP" formula="0.5"/>
+  </TextureShader>
+
+  <CombineShader file="..\\FX\\FxPlain.frag" type="normal" mood="calm,bright" probability="1.00" complexity="1">
+  </CombineShader>
+
+</configuration>

@@ -195,6 +195,6 @@ void main()
     vec3 border_tint = vec3( 1.4, 1.1, 1.8 ) * border_glow * ( 1.0 + 3.0 * audioKick );
     cell_col += border_tint + vec3( 1.5, 1.5, 1.8 ) * facet_spark * ( 1.0 + 2.0 * audioKick );
 
-    cell_col = pow( cell_col, vec3( 0.88 ) );
+    cell_col = pow( max( cell_col, 0.0 ), vec3( 0.88 ) );
     fragColor = vec4( clamp( cell_col, 0.0, 1.0 ), 1.0 );
 }

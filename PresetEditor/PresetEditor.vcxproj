@@ -95,6 +95,20 @@
     <ClCompile Include="..\Source\AudioAnalyzer.cpp" />
     <ClCompile Include="..\Source\TempoTracker.cpp" />
     <ClCompile Include="..\Source\DrumSeparator.cpp" />
+    <ClCompile Include="..\Source\AudioDsp.cpp" />
+    <ClCompile Include="..\Source\BandLevels.cpp" />
+    <ClCompile Include="..\Source\BeatDetector.cpp" />
+    <ClCompile Include="..\Source\BeatGrid.cpp" />
+    <ClCompile Include="..\Source\DropDetector.cpp" />
+    <ClCompile Include="..\Source\DrumHits.cpp" />
+    <ClCompile Include="..\Source\HarmonyTracker.cpp" />
+    <ClCompile Include="..\Source\MelodyTracker.cpp" />
+    <ClCompile Include="..\Source\MoodModel.cpp" />
+    <ClCompile Include="..\Source\SectionDetector.cpp" />
+    <ClCompile Include="..\Source\SpectrumAnalysis.cpp" />
+    <ClCompile Include="..\Source\SpeechGate.cpp" />
+    <ClCompile Include="..\Source\StereoImage.cpp" />
+    <ClCompile Include="..\Source\Waveform.cpp" />
     <!-- AudioAnalyzer feeds ScoreCueFile the WAV's clock; ScoreCues.cpp holds it without the socket. -->
     <ClCompile Include="..\Source\ScoreCues.cpp" />
     <!-- The feature dump (main.cpp, dumpFeatures) runs the analyzer's timeline through the app's own conditioning (Qt-free). -->
@@ -103,7 +117,18 @@
          app so the editor's preview is the SAME code path, not a second one
          that drifts.  None of these include any Qt module. -->
     <ClCompile Include="..\Source\EffectShader.cpp" />
+    <ClCompile Include="..\Source\Audition.cpp" />
+    <ClCompile Include="..\Source\PlaceProbe.cpp" />
     <ClCompile Include="..\Source\FrameParts.cpp" />
+    <ClCompile Include="..\Source\OutOfSight.cpp" />
+    <ClCompile Include="..\Source\ChainMemory.cpp" />
+    <ClCompile Include="..\Source\ChainVariants.cpp" />
+    <ClCompile Include="..\Source\ChainActs.cpp" />
+    <ClCompile Include="..\Source\ActLab.cpp" />
+    <ClCompile Include="..\Source\ChainLab.cpp" />
+    <ClCompile Include="..\Source\ChainTrial.cpp" />
+    <ClCompile Include="..\Source\ChainPasses.cpp" />
+    <ClCompile Include="..\Source\ChainSource.cpp" />
     <ClCompile Include="..\Source\Scene3DShader.cpp" />
     <!-- Scene3DShader's geom="mesh" branch calls loadMeshAsset(), so the
          editor has to compile the loader too. Leaving it out fails at LINK
@@ -140,10 +165,22 @@
     <ClInclude Include="Scene3DPreview.h" />
     <ClInclude Include="..\Source\EffectShader.h" />
     <ClInclude Include="..\Source\FrameParts.h" />
+    <ClInclude Include="..\Source\OutOfSight.h" />
+    <ClInclude Include="..\Source\LabScene.h" />
+    <ClInclude Include="..\Source\IdleTextures.h" />
+    <ClInclude Include="..\Source\ChainSource.h" />
+    <ClInclude Include="..\Source\ChainMemory.h" />
+    <ClInclude Include="..\Source\ChainVariants.h" />
+    <ClInclude Include="..\Source\ChainPasses.h" />
+    <ClInclude Include="..\Source\ChainLab.h" />
+    <ClInclude Include="..\Source\ActLab.h" />
+    <ClInclude Include="..\Source\ChainWalk.h" />
     <ClInclude Include="..\Source\Scene3DShader.h" />
     <ClInclude Include="..\Source\MeshImport.h" />
     <ClInclude Include="..\Source\Uniform.h" />
     <ClInclude Include="..\Source\ExprEval.h" />
+    <ClInclude Include="..\Source\AudioInputs.h" />
+    <ClInclude Include="..\Source\AudioInputs.def" />
     <ClInclude Include="..\Source\shader_setup.h" />
     <ClInclude Include="..\Source\ShaderWorker.h" />
     <ClInclude Include="..\Source\textfile.h" />

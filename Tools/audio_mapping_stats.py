@@ -11,11 +11,11 @@ Per track it prints
   * geometry: the 1-s wobble of the spectral spread (the scale of five global maps of the 2D lab)
   * harmony: the harmonic-change envelope (mean, swells over 0.55 a minute) and the harmony's advance a minute
     (audioHarmAdvance: ~1 per chord change)
-  * a model of EffectShader::stepChainWalk (energy, music speed, section/drop/harmony/phrase/hold walks, the rest
+  * a model of ChainLab::stepWalk() (energy, music speed, section/drop/harmony/phrase/hold walks, the rest
     after a fade, the target region): walks per minute, share of time a fade runs, target quantiles -- whole class
     list and inside an entry range (--range, default the Ambient variants' 0..0.6)
 
-The walk model follows EffectShader.cpp as of 16.10.2026; keep the two in step when the walk changes.
+The walk model follows the walk as of 16.10.2026 (ChainLab.cpp); keep the two in step when the walk changes.
 
   PresetEditor.exe --features track.wav track.csv
   python Tools/audio_mapping_stats.py track.csv [more.csv ...] [--range 0 0.6]
@@ -29,7 +29,7 @@ import pandas as pd
 
 
 def walk_model( d, dt, lo, hi, seed=1 ):
-    """stepChainWalk frame by frame for the nine stages of a 3D lab (A..D, look, space, core, body, order)."""
+    """ChainLab::stepWalk() frame by frame for the nine stages of a 3D lab (A..D, look, space, core, body, order)."""
     rng = np.random.default_rng( seed )
     n = 9
     hold = np.array( [ 9.0 * s for s in range( n ) ] )

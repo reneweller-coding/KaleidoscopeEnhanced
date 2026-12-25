@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """tempo_lab.py -- tempo methods replayed on the analyser's recorded inputs, scored against the generators' beats.
 
-A change to the tempo in Source/AudioAnalyzer.cpp costs a build and a pass over the 43 demos (minutes); a method
+A change to the tempo in Source/TempoTracker.cpp costs a build and a pass over the 43 demos (minutes); a method
 written here costs seconds.  `PresetEditor --features ... --tempo-trace FILE` records, for every 10-ms block, what
 the tempo sees (the SuperFlux onset-envelope samples, the kicks and their intervals, track changes) and what it
 published (AudioAnalyzer::M_TempoTrace, 14 float32 per block).  This script replays those inputs through a method
@@ -35,7 +35,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BENCH = os.path.join(ROOT, ".screen", "beatbench")
 EDITOR = avc.EDITOR
 REC = 14
-# Columns of a trace record (AudioAnalyzer.cpp, "for replaying tempo candidates offline").
+# Columns of a trace record (written by BeatGrid::process()).
 T, NENV, E0, E1, E2, ISBEAT, BEATIV, TRACK, ACBPM, ACCONF, BPM, PHASE, KICKBPM, EXPL = range(REC)
 BLOCK = 0.01          # 480 samples at 48 kHz: the PCM copies are 48 kHz
 EVERY = 5             # tempo_vs_cues reads the --every 5 feature rows
@@ -189,7 +189,7 @@ class Current:
             self.widx = (self.widx + 1) % self.ENV_LEN
 
     def autocorrelate(self):
-        """One evaluation of the autocorrelation (AudioAnalyzer.cpp, "The tempo autocorrelation runs on ...")."""
+        """One evaluation of the autocorrelation (TempoTracker.cpp, "The tempo autocorrelation runs on ...")."""
         env = np.roll(self.ring, -self.widx)
         env = env - env.mean()
         var = 1e-9 + float(np.dot(env, env))
@@ -220,7 +220,7 @@ class Current:
                     self.rival = 0
 
     def fuse(self, rec):
-        """The kicks and the fusion (AudioAnalyzer.cpp, "BPM estimation from inter-beat intervals")."""
+        """The kicks and the fusion (TempoTracker.cpp, "BPM estimation from inter-beat intervals")."""
         if rec[TRACK] > 0.5:
             self.kicks.count = 0
         if rec[ISBEAT] > 0.5:

@@ -180,7 +180,7 @@ void main()
     // Tunnel wall vignetting & depth falloff
     col *= smoothstep( 0.0, 0.15, r ); // Clean center transition
     col = hueRot( col, audioChromaHue + hue );
-    col = pow( col, vec3( 0.88 ) ); // Contrast boost
+    col = pow( max( col, 0.0 ), vec3( 0.88 ) ); // Contrast boost
 
     // Catalogue review: soft-knee exposure — hot audio compresses
     // instead of clipping the whole frame to white.

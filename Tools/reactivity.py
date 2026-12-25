@@ -247,6 +247,13 @@ def controls(scenes, plain, cross):
               "clean" if max(still) < min(moving) else "OVERLAP"))
 
 
+def react_ranks(struct, sync):
+    """The scenes' reaction as ranks, 0..1: the mean of the rank by structure and the rank by sync, ranked again (also
+    for Tools/remove_scenes.py, where scenes leave the table)."""
+    rank = lambda v: np.argsort(np.argsort(v)) / max(len(v) - 1, 1)
+    return rank((rank(np.array(struct)) + rank(np.array(sync))) / 2.0)
+
+
 def report():
     """Tools/scene_reactivity.tsv from every chunk measured: name, react_struct, react_sync, react (rank)."""
     rows = {}
@@ -256,10 +263,9 @@ def report():
     if not rows:
         sys.exit("nothing measured yet")
     names = sorted(rows)
-    st = np.array([rows[n]["react_struct"] for n in names])
-    sy = np.array([rows[n]["react_sync"] for n in names])
-    rank = lambda v: np.argsort(np.argsort(v)) / max(len(v) - 1, 1)
-    comb = rank((rank(st) + rank(sy)) / 2.0)
+    st = [rows[n]["react_struct"] for n in names]
+    sy = [rows[n]["react_sync"] for n in names]
+    comb = react_ranks(st, sy)
     with io.open(OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write("name\treact_struct\treact_sync\treact\n")
         for n, a, b, c in zip(names, st, sy, comb):
@@ -287,8 +293,9 @@ QT_BIN = os.environ.get("QTDIR", r"C:\Qt\6.11.1\msvc2022_64") + r"\bin"
 # lead its line (struct: where things are), the bass both; the panned lead the balance of left against right (lr).
 VOICE_CONTROLS = ["ProfileStill", "CyberGridCity", "HyperWarpTunnel", "TaikoSilhouettes", "LightningStorm",
                   "DrumLaneMipLayers", "StereoSearchlights", "StereoSpectrum", "CounterpointBraids"]
-# The labs (the five of 23.12. that are no chain of maps, the 20 of 23.10. with their own walk, the four chain labs).
-LAB_SET = ["TwistLab", "SelfMapLab", "BranchLab", "GrammarLab", "PhaseLab",
+# The labs (the five of 23.12. that are no chain of maps, the one with a memory of 25.12., the 20 of 23.10. with
+# their own walk, the four chain labs).
+LAB_SET = ["TwistLab", "SelfMapLab", "BranchLab", "GrammarLab", "PhaseLab", "MemoryLab",
            "AtlasLab", "BandLab", "DefectLab", "DiffractionLab", "EngravingLab", "ExposureLab", "FlowPaintLab",
            "FoldLab", "GlassLab", "LayerCutLab", "MeterLab", "MicroscopeLab", "MirrorBilliardLab", "PartitionLab",
            "PerceptionLab", "SeparationLab", "SequenceLab", "StripLab", "TimeChainLab", "TwinPhotoLab",

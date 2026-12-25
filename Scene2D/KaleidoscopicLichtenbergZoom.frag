@@ -224,7 +224,7 @@ void main()
     // would otherwise re-introduce an unbounded lift here)
     col += imgPalette( 0.8 ) * exp_gain * plasma_energy * 0.08 * audioLevel;
 
-    col = pow( col, vec3( 0.86 ) );
+    col = pow( max( col, 0.0 ), vec3( 0.86 ) );
     vec3 cat_tone = clamp( col, 0.0, 1.0 );
     cat_tone /= 1.0 + 0.30 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );
     // Polarity flip: the fractal renders dark filaments on a pale field,

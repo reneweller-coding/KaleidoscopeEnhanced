@@ -183,6 +183,6 @@ void main()
     col += vec3( 1.3, 1.1, 1.7 ) * grid * glw * ( 0.9 + 0.4 * audioLevel ); // (1.5 times the level until 04.12.2026)
     col += imgPalette( 0.85 ) * pole_glow;
 
-    col = pow( col, vec3( 0.88 ) );
+    col = pow( max( col, 0.0 ), vec3( 0.88 ) );
     fragColor = vec4( clamp( col, 0.0, 1.0 ), 1.0 );
 }

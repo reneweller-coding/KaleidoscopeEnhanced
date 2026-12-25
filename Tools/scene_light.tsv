@@ -378,6 +378,7 @@ CoherenceDiffusionRepaint	gen	1	0.0000	0.0000	0.0000	1.0000	none
 CoherentSpeckleBloom	gen	1	0.0000	0.0000	0.0000	1.0000	none
 ColdHold	3D-solid	0	0.0134	0.0121	0.0309	2.5789	strong
 CollatzFractalTreeAbyss	hand-open	0	0.0000	0.0000	0.0000	1.0000	none
+CollisionCathedral	3D-solid	0	0.0016	0.0012	0.0018	1.0601	none
 ColoredShadowsRGB	gen	1	0.0000	0.0000	0.0000	1.0000	none
 ColorFilterWheelSequential	gen	1	0.0000	0.0000	0.0000	1.0000	none
 ColorSolidSliceCycle	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -2485,6 +2486,7 @@ WhitneyArabesque	gen	1	0.0330	0.0297	0.0519	1.4638	some
 WignerCrystalElectronLattice	3D-additive	1	0.0000	0.0000	0.0019	1.0460	none
 WildebeestDust	hand	1	0.0030	0.0029	0.0221	1.1025	some
 WilliamsDomainsElectroconvection	gen	1	0.0004	0.0003	0.0011	1.0345	none
+WindHarvest	3D-solid	0	0.0007	0.0004	0.0005	1.0239	none
 WindMapStreamlines	gen	1	0.0000	0.0000	0.0011	1.0074	none
 WindowGrilleGlide	gen	1	0.0000	0.0000	0.0000	1.0000	none
 WindTurbineFieldDusk	3D-solid	1	0.0000	0.0000	0.0000	1.0007	none

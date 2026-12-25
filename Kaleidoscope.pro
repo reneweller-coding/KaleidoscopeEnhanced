@@ -45,7 +45,18 @@ SOURCES += \
     Source/QrCode.cpp \
     Source/ScheduleSim.cpp \
     Source/OsdMenu.cpp \
+    Source/Audition.cpp \
+    Source/PlaceProbe.cpp \
     Source/FrameParts.cpp \
+    Source/OutOfSight.cpp \
+    Source/ChainMemory.cpp \
+    Source/ChainVariants.cpp \
+    Source/ChainActs.cpp \
+    Source/ActLab.cpp \
+    Source/ChainLab.cpp \
+    Source/ChainTrial.cpp \
+    Source/ChainPasses.cpp \
+    Source/ChainSource.cpp \
     Source/PresentPass.cpp \
     Source/QMyWindow.cpp \
     Source/Recorder.cpp \
@@ -66,6 +77,20 @@ SOURCES += \
     Source/TrackMedia.cpp \
     Source/TempoTracker.cpp \
     Source/DrumSeparator.cpp \
+    Source/AudioDsp.cpp \
+    Source/BandLevels.cpp \
+    Source/BeatDetector.cpp \
+    Source/BeatGrid.cpp \
+    Source/DropDetector.cpp \
+    Source/DrumHits.cpp \
+    Source/HarmonyTracker.cpp \
+    Source/MelodyTracker.cpp \
+    Source/MoodModel.cpp \
+    Source/SectionDetector.cpp \
+    Source/SpectrumAnalysis.cpp \
+    Source/SpeechGate.cpp \
+    Source/StereoImage.cpp \
+    Source/Waveform.cpp \
     Source/Uniform.cpp \
     Source/UpdateCheck.cpp \
     Source/Utils.cpp \
@@ -88,6 +113,7 @@ HEADERS += \
     Source/AudioAnalyzer.h \
     Source/AudioConditioner.h \
     Source/AudioFeatures.h \
+    Source/AudioInputs.h \
     Source/CfxTypes.h \
     Source/ComputeFX.h \
     Source/Configuration.h \
@@ -103,6 +129,21 @@ HEADERS += \
     Source/VoyagePlanner.h \
     Source/TempoTracker.h \
     Source/DrumSeparator.h \
+    Source/AudioDsp.h \
+    Source/AudioFrame.h \
+    Source/BandLevels.h \
+    Source/BeatDetector.h \
+    Source/BeatGrid.h \
+    Source/DropDetector.h \
+    Source/DrumHits.h \
+    Source/HarmonyTracker.h \
+    Source/MelodyTracker.h \
+    Source/MoodModel.h \
+    Source/SectionDetector.h \
+    Source/SpectrumAnalysis.h \
+    Source/SpeechGate.h \
+    Source/StereoImage.h \
+    Source/Waveform.h \
     Source/mainwindow.h \
     Source/mesh.h \
     Source/MeshImport.h \
@@ -115,7 +156,20 @@ HEADERS += \
     Source/PhotoDepth.h \
     Source/PhotoParts.h \
     Source/FrameParts.h \
+    Source/OutOfSight.h \
+    Source/LabScene.h \
+    Source/IdleTextures.h \
+    Source/ChainSource.h \
+    Source/ChainMemory.h \
+    Source/ChainVariants.h \
+    Source/ChainPasses.h \
+    Source/ChainLab.h \
+    Source/ActLab.h \
+    Source/ChainWalk.h \
     Source/Platform.h \
+    Source/Audition.h \
+    Source/PlaceProbe.h \
+    Source/MusicPatch.h \
     Source/MusicLight.h \
     Source/PictureGuard.h \
     Source/LabActs.h \
@@ -131,6 +185,7 @@ HEADERS += \
     Source/Scene3DShader.h \
     Source/SceneScheduler.h \
     Source/ScoreCues.h \
+    Source/ScoreNotes.h \
     Source/SettingsFile.h \
     Source/shader_setup.h \
     Source/ShaderForge.h \

@@ -136,7 +136,7 @@ void main()
     col += vec3( 0.2, 0.8, 1.0 ) * laser_crease;
 
     col = hueRot( col, audioChromaHue + hue );
-    col = pow( col, vec3( 0.88 ) );
+    col = pow( max( col, 0.0 ), vec3( 0.88 ) );
 
     vec3 cat_tone = ( col ) * 0.6;
     cat_tone /= 1.0 + 0.35 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );

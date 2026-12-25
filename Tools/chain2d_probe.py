@@ -14,7 +14,7 @@ screen pixel (the photo 1024 wide):
 were nearly all calm flowing bands.)  Looked at, the 12 highest chains by mush were 8 times poor, by flat 6 times.
 A chain counts as poor above 0.7 in either; 4.4 % of the random chains.  Which chain is poor is close to additive in
 its stages' classes (R^2 0.70 for mush, 0.30 for flat), so the table holds a ridge fit: an intercept and one
-contribution per class and measure.  EffectShader::chainPoorness() sums them for a rolled or walked chain and keeps
+contribution per class and measure.  ChainSource::chainPoorness() sums them for a rolled or walked chain and keeps
 the flat labs off chains predicted above 0.5 (6.3 % of the chains; 49 % of those are poor, 71 % of the poor ones
 are caught -- a wrong catch only moves one stage to another class); KALEIDO_NO_CHAIN_FILTER switches that off.
 

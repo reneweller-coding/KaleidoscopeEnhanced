@@ -257,7 +257,7 @@ void main()
     vec3 tornado_tint = glowSat( vec3( 1.7, 1.4, 0.5 ), vortex_energy * ( 1.0 + 3.0 * audioKick ), 1.4 );
     col += sphere_tint + tornado_tint + min( beacon_col, vec3( 1.2 ) );
 
-    col = pow( col, vec3( 0.88 ) );
+    col = pow( max( col, 0.0 ), vec3( 0.88 ) );
     vec3 cat_tone = clamp( col, 0.0, 1.0 );
     cat_tone /= 1.0 + 0.32 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );
     fragColor = vec4( cat_tone, 1.0 );

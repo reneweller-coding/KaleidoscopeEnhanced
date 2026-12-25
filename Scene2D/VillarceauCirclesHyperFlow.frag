@@ -156,7 +156,7 @@ void main()
     vec3 node_tint = vec3( 1.4, 1.1, 1.8 ) * glow_acc * glw * ( 1.0 + 2.5 * audioKick );
     final_col += node_tint;
 
-    final_col = pow( final_col, vec3( 0.88 ) );
+    final_col = pow( max( final_col, 0.0 ), vec3( 0.88 ) );
     final_col *= 0.78; // measured luma 0.640: knee, not a linear trim
     final_col /= 1.0 + 0.45 * max( final_col.r, max( final_col.g, final_col.b ) );
     fragColor = vec4( clamp( final_col, 0.0, 1.0 ), 1.0 );

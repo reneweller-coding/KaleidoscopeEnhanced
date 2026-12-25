@@ -163,7 +163,7 @@ void main()
     float core_bloom = exp( -trap * 4.0 ) * ( 0.8 + 1.8 * audioKick );
     tricorn_col += imgPalette( 0.85 ) * core_bloom;
 
-    tricorn_col = pow( tricorn_col, vec3( 0.88 ) );
+    tricorn_col = pow( max( tricorn_col, 0.0 ), vec3( 0.88 ) );
     tricorn_col /= 1.0 + 0.45 * max( tricorn_col.r, max( tricorn_col.g, tricorn_col.b ) ); // peak knee: tame local
                                                                                            // glare, keep midtones
     fragColor = vec4( clamp( tricorn_col, 0.0, 1.0 ), 1.0 );

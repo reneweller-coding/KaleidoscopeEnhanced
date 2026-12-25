@@ -812,8 +812,8 @@ public:
      *   True when it is on.
      **/
     static bool modulation() { return EffectShader::M_ModOn; }
-    /**  Switches the modulation (the menu): the knobs at once; the constants of a scene not yet compiled at the
-     * next start (a program is built with or without them).
+    /**  Switches the modulation (the menu): the knobs at once; the constants of a scene whose program was built without
+     * them when it is shown next (EffectShader::outdated()).
      *
      * @param on  On or off. (in)
      **/
@@ -1194,8 +1194,8 @@ public:
      * Must be called before the command line is parsed so explicit CLI flags can still override.
      *
      * @sideeffects
-     *   Changes EffectShader::M_ChainSS, EffectShader::M_ChainScale, EffectShader::M_ClassNovelty,
-     *   EffectShader::M_ClassSeen, EffectShader::M_ClassTaste, M_CalmMotion, M_ChainScaleIni, M_ImageDirUser,
+     *   Changes ChainPasses::M_ChainSS, ChainPasses::M_ChainScale, ChainMemory::M_ClassNovelty,
+     *   ChainMemory::M_ClassSeen, ChainMemory::M_ClassTaste, M_CalmMotion, M_ChainScaleIni, M_ImageDirUser,
      *   M_LatencyLead, M_MoodStrength, M_Reactivity, M_StereoDepth, M_StereoMode, M_Taste, M_TrailAmount.
      **/
     static void loadSettings();
@@ -1373,12 +1373,12 @@ public:
 private:
     friend class ImageLoader; // the loader thread fills m_nextImage and reads the mood snapshot
 
-    bool m_triggerImageload;   ///< Set by the render thread to request the next background photo from the ImageLoader
-                               ///< thread; cleared by ImageLoader once m_nextImage is filled.
-    bool m_waitForImageToLoad; ///< True between requesting a new image and consuming it in paint() via
-                               ///< loadNewTexture().
-    QImage m_nextImage;        ///< The freshly loaded/prepared photo, written by ImageLoader::run(), consumed by
-                               ///< loadNewTexture().
+    std::atomic<bool> m_triggerImageload; ///< Set by the render thread to request the next background photo from the
+                                          ///< ImageLoader thread; cleared by it once m_nextImage is filled.
+    bool m_waitForImageToLoad;            ///< True between requesting a new image and consuming it in paint() via
+                                          ///< loadNewTexture().
+    QImage m_nextImage; ///< The freshly loaded/prepared photo, written by ImageLoader::run(), consumed by
+                        ///< loadNewTexture().
     // The photo's depth (26.11.2026, PhotoDepth.h), loaded with m_nextImage.
     PhotoDepth::Info m_nextImageDepth; ///< m_nextImage's depth (its map is in the image's alpha), written with it.
     PhotoParts::Map  m_nextImageParts; ///< m_nextImage's parts along its own outlines, written with it.
@@ -1462,7 +1462,7 @@ private:
      * nothing, leaves m_msaaReady false) if glTexImage2DMultisample wasn't
      * loaded or GL_MAX_SAMPLES is 0; every 3D draw call site checks
      * m_msaaReady and falls back to drawing straight into the regular
-     * (unaliased) FBO exactly as before this existed.
+     * (unaliased) FBO exactly as before this existed.  Switches GL_MULTISAMPLE on each time: a QPainter leaves it off.
      **/
     void ensureMsaaTargets( int w, int h );
     /**  Resolves the shared multisample scratch FBO (colour + depth) into a destination FBO of the same size via
@@ -2084,7 +2084,7 @@ private:
      *   The tick, reused for tickFx() later in the frame.
      *
      * @sideeffects
-     *   Changes EffectShader::M_CueDrops, EffectShader::M_CueLive, EffectShader::M_CueSections.
+     *   Changes ChainLab::M_CueDrops, ChainLab::M_CueLive, ChainLab::M_CueSections.
      **/
     SceneScheduler::Tick buildSchedulerTick( const AudioFeatures &audio, float timeSinceLastFrameSec );
     /**  A preset without scenes, combines or transitions gets one plain entry for each (start(), simulateBegin()):
@@ -2347,6 +2347,9 @@ private:
     float m_cuePulse = 0.f;      ///< The drop hit of a cue drop, decaying like the analyser's (about 1.5 s of tail).
     float m_simDropPulse = 0.f;  ///< simulatedDropPulse().
 
+    /** The music as voices (MusicPatch.h), stepped once a frame: they play the scenes' knobs and constants. */
+    musicpatch::Voices m_voices;
+
     // The picture guard (PictureGuard.h, docs/PLAN_2026-11-26.md W1) and the latency calibration ring (Z1).
     PictureGuard    m_guard;                  ///< Detection and stages for this pipeline (updateGuard()).
     MusicLight      m_musicLight;             ///< The music's light on the finished picture (updateMusicLight()).
@@ -2529,7 +2532,7 @@ private:
      * -- loses at most the scene on screen.
      *
      * @sideeffects
-     *   Clears EffectShader::M_ClassSeenDirty.
+     *   Clears ChainMemory::M_ClassSeenDirty.
      **/
     void saveHistory( const std::vector<std::string> &names ) const;
     /**  Clamps @p v to the inclusive range [@p lo, @p hi].

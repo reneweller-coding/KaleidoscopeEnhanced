@@ -316,7 +316,7 @@ void main()
     float haze = 0.055 + 0.030 * sin( length( uv ) * 9.0 - t * 0.7 + audioPhase );
     col_acc += imgPalette( 0.18 + 0.1 * length( uv ) ) * haze * ( 0.7 + 0.5 * audioLevel );
 
-    col_acc = pow( col_acc, vec3( 0.88 ) );
+    col_acc = pow( max( col_acc, 0.0 ), vec3( 0.88 ) );
     vec3 cat_tone = clamp( col_acc, 0.0, 1.0 );
     cat_tone /= 1.0 + 0.28 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );
     fragColor = vec4( cat_tone, 1.0 );

@@ -208,7 +208,7 @@ void main()
 
     if ( hue > 0.001 )
         col = hueRot( col, hue );
-    col = pow( col, vec3( 0.9 ) );
+    col = pow( max( col, 0.0 ), vec3( 0.9 ) );
     col /= 1.0 + 0.30 * max( col.r, max( col.g, col.b ) );
     fragColor = vec4( col, 1.0 );
 }

@@ -151,6 +151,6 @@ void main()
     float coronal_glow = exp( -length( uv + vec2( 0.0, 0.4 ) ) * 3.0 ) * ( 0.8 + 0.75 * audioKick );
     final_col += imgPalette( 0.85 ) * coronal_glow;
 
-    final_col = pow( final_col, vec3( 0.88 ) );
+    final_col = pow( max( final_col, 0.0 ), vec3( 0.88 ) );
     fragColor = vec4( clamp( final_col, 0.0, 1.0 ), 1.0 );
 }

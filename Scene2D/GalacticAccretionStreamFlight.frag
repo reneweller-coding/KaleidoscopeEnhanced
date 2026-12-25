@@ -164,6 +164,6 @@ void main()
     float photon_ring = exp( -abs( center_dist - 0.22 ) * 45.0 ) * ( 1.5 + 1.5 * audioKick );
     final_col += vec3( 1.8, 1.5, 1.1 ) * photon_ring;
 
-    final_col = pow( final_col, vec3( 0.88 ) );
+    final_col = pow( max( final_col, 0.0 ), vec3( 0.88 ) );
     fragColor = vec4( clamp( final_col, 0.0, 1.0 ), 1.0 );
 }

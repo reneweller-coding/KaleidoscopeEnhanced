@@ -2,7 +2,7 @@
 r"""drum_lab.py -- the analyser's kick / snare / hat envelopes, old and new, against drums whose onsets are known.
 
 The shaders' audioKick, audioSnare and audioHat come from three onset envelopes the analyser computes every 10-ms
-block (Source/AudioAnalyzer.cpp: until 27.11.2026 onsets of three band groups; since then Source/DrumSeparator.cpp).
+block (Source/DrumHits.cpp: until 27.11.2026 onsets of three band groups; since then Source/DrumSeparator.cpp).
 This lab replays both on the analyser's own spectra -- the 2048-point Hann FFT of the mono mix, one per 480-sample
 block, computed here exactly as the C++ does -- and scores them against ground truth:
 
@@ -146,7 +146,7 @@ def bands32(mags, sr):
 
 # ------------------------------------------------------- the old detector ----
 class Old:
-    """The band-group detector of AudioAnalyzer.cpp until 27.11.2026 (ported line by line)."""
+    """The band-group detector the analyser used until 27.11.2026 (ported line by line)."""
 
     name = "old"
 

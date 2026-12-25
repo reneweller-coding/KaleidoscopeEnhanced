@@ -159,7 +159,7 @@ void main()
     vec3 wing_tint = vec3( 1.3, 1.1, 1.8 ) * ( line_glow + energy_acc * 0.05 ) * ( 1.0 + 2.5 * audioKick );
     col += wing_tint;
 
-    col = pow( col, vec3( 0.88 ) );
+    col = pow( max( col, 0.0 ), vec3( 0.88 ) );
     // The light above white is kept (block L, 16-bit intermediates); an 8-bit target cuts it at 1.
     fragColor = vec4( clamp( col, 0.0, 3.0 ), 1.0 );
 }

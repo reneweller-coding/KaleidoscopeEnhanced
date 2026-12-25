@@ -18,7 +18,11 @@ Exit 0 immer; die Liste ist zum Lesen, nicht zum blinden Reparieren.
 import io, os, re, sys, glob, collections
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FAST = r"audio(Kick|Beat|Onset|Snare|Hat|Bass|SubBass|Level|StereoL|StereoR|Stereo|Drop|BarPhase|BeatPhase|High|Flux|Mid|LowMid|UpperMid|Spectrum|Wave|Centroid|MelodyPitch|HarmChange)\b"
+sys.path.insert(0, os.path.join(ROOT, "Tools"))
+import audio_inputs  # noqa: E402
+# The table's fast inputs (Source/AudioInputs.def), and six slower ones that shake a frame all the same.
+FAST = r"audio(%s)\b" % "|".join([n[5:] for n in audio_inputs.names("FAST") if n.startswith("audio")]
+                                 + ["Stereo", "BarPhase", "BeatPhase", "Centroid", "MelodyPitch", "HarmChange"])
 # dist / camDist: fifteen Scene3D cameras came closer on audioLevel (4-6 %) until 02.12.2026, unseen here.
 # p_rot, uv2, st, pos, xy ... and "/=": ThomasAttractorCosmicLabyrinth scaled `vec2 p_rot` by the sub-bass and BauhausGeo
 # wrote `p /= 1 + 0.02 * audioBeat` -- a zoom of the whole picture each, unseen here until 02.12.2026.
@@ -115,7 +119,7 @@ def scan_rigs():
         if m:
             cur = os.path.basename(m.group(1).replace("\\", "/"))
         m = re.search(r'<expr name="(rig\w+)" formula="([^"]+)"', line)
-        if m and re.search(r"\b(kick|beat|onset|drop|bass|subbass|level|snare|hat|high|flux)\b", m.group(2), re.I):
+        if m and FAST_EXPR.search(m.group(2)):
             out.append((cur, m.group(1), m.group(2)))
     # rigs.xml presets
     p2 = os.path.join(ROOT, "Presets", "rigs.xml")
@@ -123,15 +127,14 @@ def scan_rigs():
         s2 = io.open(p2, encoding="utf-8", errors="replace").read()
         for m in re.finditer(r'<rig name="([^"]+)">(.*?)</rig>', s2, re.S):
             for e in re.finditer(r'<expr name="(rig\w+)" formula="([^"]+)"', m.group(2)):
-                if re.search(r"\b(kick|beat|onset|drop|bass|subbass|level|snare|hat|high|flux)\b", e.group(2), re.I):
+                if FAST_EXPR.search(e.group(2)):
                     out.append(("rigs.xml:" + m.group(1), e.group(1), e.group(2)))
     except OSError:
         pass
     return out
 
 LIGHT_KNOB = re.compile(r"^(glow|light|bright|photo|dark|flash|lum|expos|hue|colou?r|sat|tint|shine|gain)", re.I)
-FAST_EXPR = re.compile(r"\b(bass|mid|treb|bassRel|midRel|trebRel|subBass|high|level|flux|kick|snare|hat|onset|beat|"
-                       r"downbeat|drop)\b")
+FAST_EXPR = re.compile(r"\b(%s)\b" % "|".join(audio_inputs.names("FAST", formula=True)))
 
 
 def scan_exprs():

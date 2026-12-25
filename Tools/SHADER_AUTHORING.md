@@ -267,20 +267,16 @@ uvec3 g = gl_GlobalInvocationID;
 uint idx = g.x + 64u * (g.y + 64u * g.z);
 ```
 
-### V5c — Der Generator (.comp) hat seine EIGENE Uniform-Liste im Host
+### V5c — Der Generator (.comp) ist ein eigenes Programm
 
-Die Compute-Stufe bekommt ihre Uniforms nicht aus `applyAudioFeatures()`,
-sondern aus `Scene3DShader::runGenerator()` (`GenLocCache`). Eine Uniform,
-die dort nicht aufgezaehlt ist, kompiliert anstandslos und liest fuer immer 0
--- ohne Warnung. So stand `sceneAdvance`/`sceneTime`/`sceneProgress` in den
-Generatoren bis 03.09. still, und der Staren-Schwarm bewegte sein
-Stroemungsfeld nie. Vor dem Gebrauch einer Host-Uniform in einer `.comp`:
-`grep -n "m_genLocs\." Source/Scene3DShader.cpp` -- und fehlt sie, dort
-nachtragen (Location holen UND setzen), nicht im Shader improvisieren.
-Aktuell vorhanden: time, sceneSeed, sceneAdvance, sceneTime, sceneProgress,
-audioAdvance/Level/Beat/Kick/SubBass/High/Bass/Mid/Phase/Swell,
-audioChroma[12], audioSpectrum[], texSpectro/spectroHead/spectroFill,
-maxVertices, frameIndex, genPass sowie alle XML-Parameter und Exprs.
+`applyAudioFeatures()` erreicht die Compute-Stufe nicht; `Scene3DShader::runGenerator()` setzt ihre Uniforms. Seit
+25.12.2026 liest es dieselbe Tabelle (V6f): jede Zahl und jede Reihe von Zahlen kommt an, dazu `time`, `sceneSeed`,
+`sceneAdvance`, `sceneTime`, `sceneProgress`, `texSpectro`, `maxVertices`, `frameIndex`, `genPass` und alle
+XML-Parameter und Exprs. Bis dahin war es eine Liste von Hand, und was darin fehlte, las fuer immer 0, ohne Warnung:
+der Staren-Schwarm bewegte sein Stroemungsfeld nie, FadeOutDissolution loeste sich nie auf. Andere Texturen und Vektoren
+der Tabelle (`texSim`, `audioStereoL` ...) kommen weiterhin nicht an; `audio_inputs.py --check` meldet eine `.comp`, die
+eine davon deklariert -- dann dort setzen, nicht im Shader improvisieren.
+
 `usesProgress()` (Drop-Regie) prueft nur das Vertex/Fragment-Programm: eine
 gestufte Indirect-Szene deklariert `sceneProgress` deshalb AUCH im .vert.
 
@@ -409,6 +405,178 @@ return type", und die Szene uebersetzt nie. Auf einer Radeon 780M (Kodi-PC,
 `buffer`-Block unter `#version 420` ohne `GL_ARB_shader_image_load_store`
 (Engine/Present.frag: das Bild blieb in Render-Groesse unten links).
 `Tools/shadercheck.py` prueft beides (R16, R17).
+
+### V6f — Was die Musik liefert: die Tabelle der Eingaenge
+
+Was ein Shader oder eine Formel ueber die Musik (und ueber das Bild) lesen kann, steht in EINER Tabelle:
+`Source/AudioInputs.def`, eine Zeile je Eingang. Aus ihr entstehen die Uniforms und ihr Upload (`AudioInputs.h`,
+`EffectShader.cpp`), die Variablen der Formeln (`ExprEval.h`), Listen und Vorschau des Preset-Editors, die Kommentare
+der Uniforms in den Shadern (`doc_shaders.py`) und die Tabelle hier.
+
+**Einen Eingang ergaenzen:** `AudioFeatures` bekommt ein Feld (der Analyser oder der Conditioner fuellt es) und die
+Tabelle eine Zeile `AUDIO_INPUT` oder `AUDIO_ARRAY`. Dann `python Tools/audio_inputs.py` (schreibt die Tabelle hier);
+mit `--check` -- in `release_check.py` und bei jedem Push -- findet es, was vergessen wurde.
+
+Im Shader genuegt die Deklaration (`uniform float audioKick;`). Eine `audio...`-Uniform ohne Zeile setzt niemand: sie
+uebersetzt anstandslos und bleibt 0. Die Klasse sagt, was man mit dem Wert tun darf:
+
+<!-- AUDIO INPUTS: written by Tools/audio_inputs.py from Source/AudioInputs.def, do not edit here -->
+
+**Uhren** -- laufen ohne Ende weiter und springen nie: fuer Winkel, Wege und jede Phase einer periodischen Funktion; nie linear in eine Position (V7b):
+
+| Uniform | in Formeln | Werte | Bedeutung |
+|---|---|---|---|
+| `audioPhase` | `phase` | radians | Rotation phase driven by the music (integrated, never jumps). |
+| `audioAdvance` | `advance` | grows | The music's advance: integrated tempo-weighted energy (never jumps, never runs backwards). |
+| `audioChromaHue` | `chromaHue` | an angle | Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a 0..1 level. |
+| `audioHarmAdvance` | `harmAdvance` | grows | The harmony's advance: ~1 more with every chord change (integrated, never jumps back). |
+| `sceneAdvance` | -- | grows | The music's advance since this scene was activated (integrated, never jumps). |
+| -- | `time` | seconds | Seconds since this activation, plus a rolled start (the shaders' time). |
+
+**Umlaeufe** -- laufen und fangen wieder von vorn an: nur in periodische Funktionen (V7e), `audioSectionAge` nur als Blende vom Abschnitt davor:
+
+| Uniform | in Formeln | Werte | Bedeutung |
+|---|---|---|---|
+| `audioBeatPhase` | `beatPhase` | 0..1 | Position within the current beat. |
+| `audioBarPhase` | `barPhase` | 0..1 | Position within the current bar. |
+| `dayPhase` | `dayPhase` | 0..1 | Phase of the slow day cycle (280 seconds, by the clock, not by the music). |
+| `ssmHead` | -- | 0..1 | Write position of the self-similarity ring texSSM. |
+| `spectroHead` | -- | 0..1 | Write position of the spectrogram ring texSpectro. |
+| `audioPhrasePos` | `phrasePos` | 0..1 | Position within the current 8-bar phrase. |
+| `audioPhraseLeft` | `phraseLeft` | seconds | Seconds left to the next 8-bar phrase boundary (0: the tempo is unknown). |
+| `audioMelodyPhase` | -- | 0..1 | Progress toward the next audioMelody sample (lets a scrolling trace move smoothly). |
+| `audioSectionAge` | -- | seconds | Seconds since the current song section began (starts over at every change). |
+
+**Langsam** -- eine halbe bis einige Sekunden: was Formen folgen darf, der Bildrahmen nur `audioSwell` und `audioBuildUp` (V7d):
+
+| Uniform | in Formeln | Werte | Bedeutung |
+|---|---|---|---|
+| `sidesMix` | -- | 0..1 | How far the next count has faded in: 0 sides alone .. 1 sidesNext alone. |
+| `audioSpread` | `spread` | 0..1 | Spectral spread (0 a single tone .. 1 the whole range). |
+| `audioMode` | `mode` | 0..1 | Mode of the music: 0 minor .. 1 major. |
+| `audioArousal` | `arousal` | 0..1 | Arousal of the music (energy, rhythm, brightness). |
+| `audioValence` | `valence` | 0..1 | Mood valence: 0 dark .. 1 bright. |
+| `audioRoughness` | `roughness` | 0..1 | Roughness (dissonance) of the sound. |
+| `audioMusic` | `music` | 0..1 | Music presence (low when there is no music, e.g. speech in the background). |
+| `audioSwell` | `swell` | 0..1 | Slow loudness envelope (seconds). |
+| `audioAmbient` | `ambient` | 0..1 | How ambient (sustained, beatless) the music is. |
+| `audioBuildUp` | `buildUp` | 0..1 | Build-up toward a drop. |
+| `ssmFill` | -- | 0..1 | How full the self-similarity ring texSSM is. |
+| `audioFadeOut` | `fadeOut` | 0..1 | Fade-out of the song (rises while the track fades out). |
+| `spectroFill` | -- | 0..1 | How full the spectrogram ring texSpectro is (after a scene start). |
+| `audioStereoBal` | `stereoBal` | -1..1 | Where the weight of the sound sits: -1 left .. 0 centre (and mono) .. +1 right, a second-long average. |
+| `audioBassSlow` | `bassSlow` | 0..1 | The low band over about a second: geometry may follow it (rule V7d). |
+| `audioMidSlow` | `midSlow` | 0..1 | The middle band over about a second: geometry may follow it (rule V7d). |
+| `audioHighSlow` | `highSlow` | 0..1 | The high band over about a second: geometry may follow it (rule V7d). |
+| `audioSpectrumSlow[32]` | -- | 0..1 | The spectrum bands over half a second: geometry may follow them (rule V7d). |
+| `audioDropSlow` | `dropSlow` | 0..1 | The drop's envelope with an eased rise (half a second): geometry may follow it (rule V7d). |
+| `audioChromaSlow[12]` | -- | 0..1 | Pitch-class energies (C .. B) over about a second: geometry may follow them (rule V7d). |
+| `audioSectionKnown` | -- | 0..1 | 1 if the current section was recognised (it came back), 0 if it is new. |
+| -- | `progress` | 0..1 | Progress through this scene's solo time (the shaders' sceneProgress). |
+
+**Mittel** -- eine fuenftel bis halbe Sekunde: Farbe, Licht, ein Ding im Bild, nie der Bildrahmen (V7d):
+
+| Uniform | in Formeln | Werte | Bedeutung |
+|---|---|---|---|
+| `audioCentroid` | `centroid` | 0..1 | Spectral centroid (brightness of the sound). |
+| `audioRolloff` | `rolloff` | 0..1 | Spectral rolloff: how far the energy reaches into the highs. |
+| `audioPitch` | `pitch` | 0..1 | The strongest pitch of the mix, mostly its bass line (60 .. 1200 Hz); held while none is clear. |
+| `audioHarmChange` | `harmChange` | 0..1 | Harmonic change (chord change) envelope. |
+| `audioSharpness` | `sharpness` | 0..1 | Sharpness of the sound: 0 dull and dark .. 1 bright and harsh. |
+| `audioStereo` | `stereo` | 0..1 | Stereo width of the music. |
+| `audioChroma[12]` | -- | 0..1 | Pitch-class energies (12 values, C .. B). |
+| `audioFlatness` | `flatness` | 0..1 | Spectral flatness: 0 tonal .. 1 noise-like. |
+| `audioZCR` | `zcr` | 0..1 | Zero-crossing rate: 0 pure tone .. 1 broadband noise. |
+| `audioMelodyPitch` | `melodyPitch` | 0..1 | Pitch of the melody (60 .. 1200 Hz, searched above 150); held while none sounds. |
+| `audioMelodyConf` | `melodyConf` | 0..1 | How sure the analysis is that a melody sounds (0 for drums, noise and silence). |
+| -- | `rhythm` | 0..1 | How steady the beat is: 0 none (speech, a drone), 1 a driving beat. |
+
+**Schnell** -- folgen einem Schlag in einer zehntel Sekunde: nur Licht und Farbe (V7c, V7d):
+
+| Uniform | in Formeln | Werte | Bedeutung |
+|---|---|---|---|
+| `audioBeat` | `beat` | 0..1 | Beat envelope. |
+| `audioLevel` | `level` | 0..1 | Overall loudness. |
+| `audioFlux` | `flux` | 0..1 | Spectral flux (how fast the spectrum changes). |
+| `audioSubBass` | `subBass` | 0..1 | Sub-bass band level (20-60 Hz). |
+| `audioBass` | `bass` | 0..1 | Bass band level (60-150 Hz). |
+| `audioLowMid` | `lowMid` | 0..1 | Low-mid band level (150-500 Hz). |
+| `audioMid` | `midBand` | 0..1 | Mid band level (500-2000 Hz). |
+| `audioUpperMid` | `upperMid` | 0..1 | Upper-mid band level (2-6 kHz). |
+| `audioHigh` | `high` | 0..1 | High band level (above 6 kHz). |
+| `audioOnset` | `onset` | 0..1 | Onset envelope (any instrument). |
+| `audioDownbeat` | `downbeat` | 0..1 | Downbeat accent: a decaying pulse on the bar's 1. |
+| `audioDeltaPitch` | `deltaPitch` | 0..1 | Melodic activity: how fast the strongest pitch changes (~0 for a held note). |
+| `audioKick` | `kick` | 0..1 | Kick-drum envelope (fast attack, short decay). |
+| `audioSnare` | `snare` | 0..1 | Snare envelope. |
+| `audioHat` | `hat` | 0..1 | Hi-hat / cymbal onset envelope. |
+| `audioSpectrum[32]` | -- | 0..1 | Spectrum bands (32, 40 Hz .. 16 kHz on a log scale). |
+| `audioDrop` | `drop` | 0..1 | Drop envelope: high after a detected drop, decaying. |
+| `audioWave[64]` | -- | -1..1 | The waveform: 64 points of the time signal. |
+| `audioBassRel` | `bassRel` | 0..2.5 | Bass now relative to its slow average (1 = as usual). |
+| `audioMidRel` | `midRel` | 0..2.5 | Mids now relative to their slow average (1 = as usual). |
+| `audioTrebRel` | `trebRel` | 0..2.5 | Treble now relative to its slow average (1 = as usual). |
+| `audioStereoL` (vec3) | -- | 0..1 | Energy of the left channel per band (low, mid, high). |
+| `audioStereoR` (vec3) | -- | 0..1 | Energy of the right channel per band (low, mid, high). |
+| -- | `mid` | 0..1 | The middle of the spectrum: the mean of lowMid and midBand. |
+| -- | `treb` | 0..1 | The top of the spectrum: the mean of upperMid and high. |
+
+**Stufen** -- wechseln in einem Bild: nur hinter einer Blende (V7c):
+
+| Uniform | in Formeln | Werte | Bedeutung |
+|---|---|---|---|
+| `audioFlip` | `flip` | -1 or 1 | Rotation direction, +1 or -1 (flips on strong beats). |
+| `audioMelody[96]` | -- | 0..1 | The melody: the tune's note every ~80 ms, a ring of 96 (~7.7 s); 0 = none sounds. |
+| `audioMelodyHead` | -- | 0..1 | Head of the audioMelody ring as a position 0..1 (the newest sample just behind it). |
+| `sides` (int) | -- | count | Number of mirror sides. |
+| `sidesNext` (int) | -- | count | The mirror count fading in while the music changes it (0 mix: unused). |
+| `audioSectionId` | -- | -1..7 | Slot of the current song section in the analyzer's fingerprint store (-1: none yet). |
+| `audioSectionPrev` | -- | -1..7 | Slot of the previous song section. |
+| `audioSectionCount` | -- | count | Number of section changes so far (counts up at every detected change). |
+
+**Vom Programm** -- kein Signal: Texturen, Zustaende der Maschine, einmal gewuerfelte Zahlen:
+
+| Uniform | in Formeln | Werte | Bedeutung |
+|---|---|---|---|
+| `texSim` (sampler2D) | -- | texture | Reaction-diffusion field (R = A, G = B). |
+| `texFluid` (sampler2D) | -- | texture | Dye of the fluid simulation (RGB). |
+| `texSmoke3D` (sampler2D) | -- | texture | The 3D smoke simulation: depth slices tiled in a 2D atlas. |
+| `texSSM` (sampler2D) | -- | texture | Self-similarity matrix of the recent music (how alike two moments are). |
+| `texPhysarum` (sampler2D) | -- | texture | Trail map of the slime mould simulation (R, G = its two species). |
+| `texSpectro` (sampler2D) | -- | texture | Spectrogram ring: band energies (x) over time (y). |
+| `texDepth0` (sampler2D) | -- | texture | Depth buffer of the current 3D scene (the source of tex0). |
+| `texDepth1` (sampler2D) | -- | texture | Depth buffer of the next 3D scene (the source of tex1). |
+| `depthValid` (vec2) | -- | 0 or 1 | 1 where texDepth0 (x) and texDepth1 (y) hold a 3D scene's depth, else 0. |
+| `nearFar` (vec2) | -- | world units | Near and far clip distances. |
+| `tanHalfFov` | -- | constant | Tangent of half the vertical field of view of the 3D scene. |
+| `texShadow` (sampler2DShadow) | -- | texture | Shadow map of the key light (depth comparison). |
+| `lightM` (mat4) | -- | matrix | Light view-projection matrix (shadow map). |
+| `shadowPass` | -- | 0 or 1 | 1 during the shadow map's depth-only pass. |
+| `lightDir` (vec3) | -- | unit vector | Direction to the key light (unit length). |
+| `shadowTexel` | -- | constant | Size of a shadow-map texel (texture coordinates). |
+| `oitPass` | -- | 0 or 1 | Order-independent transparency pass flag. |
+| `shadowExtent` | -- | world units | Half size of the area the shadow map covers (world units). |
+| `texShadow2` (sampler2DShadow) | -- | texture | Shadow map of the second light. |
+| `lightM2` (mat4) | -- | matrix | View-projection matrix of the second light's shadow map. |
+| `shadowPass2` | -- | 0 or 1 | 1 during the second light's depth-only shadow pass. |
+| `lightDir2` (vec3) | -- | unit vector | Direction to the second light (unit length). |
+| `texPrevFrame` (sampler2D) | -- | texture | The last frame, fully composited (feedback). |
+| `texPhotoB0` (sampler2D) | -- | texture | The second photo, slot 0: the photo shown before the current one (unit 38). |
+| `texPhotoB1` (sampler2D) | -- | texture | The second photo, slot 1: the next one it fades over to (unit 39). |
+| `photoBMix` | -- | 0..1 | How far the second photo has faded from slot 0 to slot 1. |
+| `photoDepthAmt` (vec2) | -- | 0 or 1 | 1 where the photo in tex0 (x) / tex1 (y) carries a depth map in its alpha channel, else 0. |
+| `photoFocus` (vec4) | -- | texture coordinates | Subject centre of the photo in tex0 (xy) and tex1 (zw), texture coordinates. |
+| `photoSubject` (vec4) | -- | depth, share | Depth threshold (subject = depth >= it) and confidence of the photo in tex0 (xy), tex1 (zw). |
+| `photoDepthWin` (vec2) | -- | window depth | Window depth of the photo's near end (x, depth 1) and far end (y, depth 0), from the host. |
+| `depthPhoto` (vec2) | -- | 0 or 1 | 1 where texDepth0 (x) / texDepth1 (y) hold a photo's depth (a 2D scene), else 0. |
+| `photoMask` (vec2) | -- | 0..1 | How well depth >= threshold outlines the subject of the photo in tex0 (x) / tex1 (y). |
+| `texPartsA` (sampler2D) | -- | texture | The old scene cut into parts (Source/FrameParts.h). |
+| `texPartsB` (sampler2D) | -- | texture | The new scene cut into parts (Source/FrameParts.h). |
+| -- | `seed1` | 0..1 | A random number of this activation. |
+| -- | `seed2` | 0..1 | A second random number of this activation. |
+| -- | `seed3` | 0..1 | A third random number of this activation. |
+
+<!-- /AUDIO INPUTS -->
 
 ### V7 — Anti-Flimmer: `time` nie mit einem Audiowert multiplizieren
 
@@ -973,6 +1141,12 @@ vec3  c = mix( thread( i, 3.0 + floor( rs ) ), thread( i, 4.0 + floor( rs ) ), w
   `KALEIDO_WATCH=log` schreibt die Zeile je Szene auch ins Log (der Pruefstand setzt das: `WATCH scene=...`).
 - **Schwache Szenen**: `python Tools/weak_scenes.py <Lauf> ...` listet aus den gespeicherten Messreihen eines Laufs
   die dunklen, leeren und stehenden Szenen (`docs/weak-scenes.md`).
+- **Eine Szene streichen**: `python Tools/remove_scenes.py Name ...` (oder `@liste.txt`) zeigt jede Stelle, an der sie
+  steht, und je Preset, was geht und was nachrueckt; `--apply` macht es: Shader samt Stufen, `Komplett.xml`, Tabellen,
+  Grundlinien, Projektdatei, Katalog mit Bildern, Listen in den Werkzeugen, Quelle des Generators, Genre-Presets. Es
+  weigert sich, solange C++ oder ein Werkzeug die Szene braucht oder ein Schiff seine Reise verloere; Saetze in
+  Kommentaren listet es nur (`--prose` nimmt neue Fassungen). `--limit Name ... --to Cinematic,Allround,Komplett` laesst
+  sie nur in diesen Presets laufen (`Tools/scene_limits.tsv`). `--check` (CI) findet Namen ohne Szene.
 - **Generator**: `gen.py` laesst weg, was eine Szene nie aufruft (die Shader im Baum sind seitdem genau die
   Ausgabe des Generators: 35,5 MB -> 14,2 MB). Eine Generator-Szene aendert man in `Tools/scenegen/src/X.glsl`
   und baut sie mit `python Tools/scenegen/gen.py X`; `check_scenegen_drift.py` vergleicht jetzt auch die

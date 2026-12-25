@@ -147,7 +147,7 @@ void main()
     col += vec3( 1.0, 0.8, 0.9 ) * center_beam;
 
     col = hueRot( col, audioChromaHue + hue );
-    col = pow( col, vec3( 0.9 ) ); // Saturation boost
+    col = pow( max( col, 0.0 ), vec3( 0.9 ) ); // Saturation boost
     col += vec3( 0.03, 0.02, 0.06 ) * audioSwell;
 
     // Catalogue review: soft-knee exposure — hot audio compresses

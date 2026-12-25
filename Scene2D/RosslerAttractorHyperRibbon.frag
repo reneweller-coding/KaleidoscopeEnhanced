@@ -162,6 +162,6 @@ void main()
     vec3 z_pop_tint = vec3( 1.8, 1.5, 0.4 ) * z_escape_acc * ( 1.0 + 3.0 * audioKick );
     col += ribbon_tint + z_pop_tint;
 
-    col = pow( col, vec3( 0.88 ) );
+    col = pow( max( col, 0.0 ), vec3( 0.88 ) );
     fragColor = vec4( clamp( col, 0.0, 1.0 ), 1.0 );
 }
