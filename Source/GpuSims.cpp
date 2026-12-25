@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "GpuSims.h"
+#include "LoopClock.h"
 #include "shader_setup.h"
 
 // Gemeinsames Fullscreen-Dreieck (gl_VertexID-VAO), definiert in RenderPipeline.cpp.
@@ -320,7 +321,7 @@ void GpuSims::stepFluid( const AudioFeatures &audio, const Frame &f )
     // slew-limited bass powers the swirl, onsets inject extra dye.
     if ( m_fluidPhaseUni >= 0 )
         glUniform1f( m_fluidPhaseUni,
-                     f.globalTime * 0.05f + f.audioAdvance * 0.20f );
+                     loopDrift( f.globalTime * 0.05 + f.audioAdvance * 0.20, 1000.0 ) );
     if ( m_fluidImpulseUni >= 0 )
         glUniform1f( m_fluidImpulseUni,
                      audio.bassLevel * 0.7f + audio.beatVis * 0.3f );
@@ -426,7 +427,7 @@ void GpuSims::stepSmoke3DPass( const AudioFeatures &audio, const Frame &f, float
     if ( m_smoke3DSubUni >= 0 )
         glUniform1f( m_smoke3DSubUni, subStep );
     if ( m_smoke3DTimeUni >= 0 )
-        glUniform1f( m_smoke3DTimeUni, f.globalTime );
+        glUniform1f( m_smoke3DTimeUni, loopClock( f.globalTime ) );
     // Treble/onset energy drives per-cell turbulence; kick/bass/drop drives how
     // hard fresh fuel is injected at the base cells.  The drums as the shaders get them (AudioFeatures::kickVis) and
     // at two fifths: from 0.8 the turbulence rose past 5 on every hit, and the whole fire churned for four frames
@@ -444,7 +445,7 @@ void GpuSims::stepSmoke3DPass( const AudioFeatures &audio, const Frame &f, float
                          + 0.35f * audio.dropVis );
     // Wandering emitter positions ride the integrated advance phase (jump-free).
     if ( m_smoke3DEmitPhaseUni >= 0 )
-        glUniform1f( m_smoke3DEmitPhaseUni, f.audioAdvance * 0.5f );
+        glUniform1f( m_smoke3DEmitPhaseUni, loopClock( f.audioAdvance * 0.5 ) );
 
     drawFullscreen();
 
@@ -636,7 +637,7 @@ void GpuSims::stepPhysarum( const AudioFeatures &audio, const Frame &f )
     if ( m_physAgentSeedUni >= 0 )
         glUniform1f( m_physAgentSeedUni, m_physSeeded ? 0.f : 1.f );
     if ( m_physAgentTimeUni >= 0 )
-        glUniform1f( m_physAgentTimeUni, f.globalTime );
+        glUniform1f( m_physAgentTimeUni, loopClock( f.globalTime ) );
     // Audio character: bright material makes tight directed veins, loud
     // passages speed the swarm up, hard kicks scatter part of it.
     // Speed, turn, scatter, deposit and decay are per step: a scaled step (f.stepScale 120-Hz frames) moves and

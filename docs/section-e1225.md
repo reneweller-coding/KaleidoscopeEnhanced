@@ -96,3 +96,88 @@ moonlit sea) only in a preview on the processor. Tried and dropped: a pale sunri
 was a grey disc; now sky and water are dark, the disc is golden and has a corona); an even haze in the hall (it lifted the blacks to 0.10-0.15 of
 white, where the ships' scenes have 0.00-0.07; now the air thickens with the square of the distance, and near things stay crisp); white lamps in the
 racks along the hall (they drew the eye away from the machine).
+
+## 25.12.2026 (E, second pair): a bridge as a harp, a flotilla of balloons
+
+| scene | models | triangles | drawn | files |
+|---|---|---|---|---|
+| **FogHarp** | BridgeTower, BridgeBay | 19,968 + 2,376 | 90 times: six towers, the bays before and behind the camera | 5.1 + 2.0 MB |
+| **EmberFlotilla** | HotAirBalloon, KarstTower | 11,848 + 18,770 | 48 balloons, eleven rocks | 1.6 + 4.7 MB |
+
+Both stand over the sea of fog of WindHarvest, under its three skies, and are meant to replace SuspensionBridgeCables and HotAirBalloonDawn,
+which are drawn from silhouettes; the old ones are still there.  Builders: `Tools/workshop/bridge.py`, `aloft.py`.
+
+**FogHarp.**  A suspension bridge without an end; its towers stand 480 m apart, a hanger every 12 m.  The hangers are the strings of a harp:
+the long ones beside the towers belong to the bass, the short ones in the middle of a span to the treble, and each shines from the roadway up
+as far as its band is loud.  On the beat a light runs down the cables from the towers to the middle.
+
+* One bay of the deck with its hangers and one piece of cable is in the file; the vertex shader puts the bays in a row and lifts every piece
+  of cable to its place in the curve.
+* The strings' light on the fog, the lamps along the cables and the traffic are worked out along the ray, without a triangle.
+
+**EmberFlotilla.**  Forty-eight balloons on a jittered grid drift among towers of rock.  A balloon belongs to a pitch class, its burner glows
+as loud as that sounds, and on every beat a quarter of the flotilla fires: the cloth shines from within like a lantern, and the fog below
+catches it.  Six patterns of panels are drawn by the shader over the gores of one model; there are no people in the baskets.
+
+**Looked at**: the four views of each under the three skies, on the processor (Mesa), with quiet and with loud music.  Not measured: GPU
+time, continuity, the reaction to real music.
+
+## 25.12.2026 (E, third pair): an orrery as large as a hall, and the inside of a music box
+
+| scene | models | triangles | drawn | files |
+|---|---|---|---|---|
+| **BrassHeavens** | OrreryWheels, OrreryFrame | 83,578 + 35,088 | once | 9.8 + 6.9 MB |
+| **PinnedMelody** | MusicBoxBarrel, MusicBoxWorks | 25,252 + 17,500 | once | 3.5 + 5.3 MB |
+
+They are meant to replace OrreryBrass and MusicBoxCylinder; the old ones are still there.  Builders: `Tools/workshop/heavens.py`, `tune.py`.
+
+**BrassHeavens.**  Eight geared wheels, one above the other, carry eight planets round a lamp that is the sun; two hoops, the ecliptic and the
+horizon's ring stand round them, and all of it stands in a hall whose vault is painted with stars.  Every wheel lies in a storey of its own of
+the model's file, so the vertex shader knows it by its height and turns it at its own pace; the blue pinions at the wheels' rims turn with
+the ratio of the teeth, and their teeth lie between those of the wheel.
+
+* The lamp is the only strong light.  A pixel asks for every planet and every wheel whether it stands in the way (a wheel is a rim, spokes and a
+  hub, worked out as such), so the shadows of the spokes wander over the table.  The vault keeps no shadows: a planet's, sixty metres off,
+  was a round, soft, dark spot there, and looked like a stain.
+* Music: 64 lamps on the table's rim are the spectrum, the planets glow by pitch class, on the beat a wave of light runs outwards from the sun.
+
+**PinnedMelody.**  A barrel of brass, twenty metres through, with 331 pins; a comb of 48 steel teeth, the bass on the left.  The pins are a tune
+(broken chords, a bass, a melody; `score()` in `tune.py`), and the same table stands in the shader as bits.  So a tooth is bent up by exactly the pin that
+one sees coming, slips off it, trembles and lights up in that moment.  How brightly a tooth glows is its band of the spectrum; the lamps in the
+dark behind the works, out of focus, are the pitch classes.  The case's lid of walnut with a sun of brass stands open behind them (worked out, not
+in the model).
+
+* **Turned, not sawn.**  A ring of 17 m radius made as a plate puts a chart of 35 x 35 m on the sheet, empty in its middle: the frame had 28
+  texels a unit and used 12 % of its sheet.  The same rings as bodies of revolution: 63 texels a unit, 60 % used.
+
+**Looked at**: the four views of each, on the processor.  Not measured: GPU time, continuity, the reaction to real music.
+
+## 25.12.2026 (E, fourth pair): a forest of kelp, and an observatory that opens to the stars
+
+| scene | models | triangles | drawn | files |
+|---|---|---|---|---|
+| **KelpSanctum** | SilverFishRow, GiantKelp | 7,296 + 7,630 | 90 times: 2,160 fish, 90 plants | 6.3 MB |
+| **StarAperture** | OpenDomeHall, HexEyeTelescope | 47,812 + 17,660 | once | 9.6 MB |
+
+KelpSanctum is meant to replace BaitBallVortex, which is still there; the observatory is new.  Builders: `Tools/workshop/kelp.py`, `vault.py`.
+
+**KelpSanctum.**  Three shoals of 720 fish wind through a forest of giant kelp, thirty-six metres high, by day, in the evening and by moonlight.  The
+surface is seen from below as it is: a bright window straight above, a mirror of the dark beside it, both broken by the waves.
+
+* Twenty-four fish lie side by side in the model, each painted differently; the vertex shader takes the row apart.  A fish's place in its shoal comes from
+  the golden ratio, so they keep their distance without looking for each other, and all turn about the shoal's line at one pace.
+* The plants' places are a table, thrown so that none stands in the shoals' way or in the camera's.
+* Music: the shoal is a spectrum from head to tail (a row of lights along every fish), on the beat a turn runs through it and flank after flank flashes,
+  the kelp's floats glow by pitch class.
+
+**StarAperture.**  The hall of an observatory by night: red lamps under the gallery, a telescope with a mirror of sixty hexagons, and a dome whose two
+doors slide apart in the first fifteen seconds.  Then the Milky Way stands in the slit, or the moon, whose light falls as a shaft through the haze
+and wanders over floor and ribs.
+
+* Dome, doors and the telescope's tube lie in storeys of their own and are turned, slid and lifted by the vertex shader.
+* The mirror is the instrument: the hexagons in a spiral, the bass in the middle, each as bright as its band, and a column of their light over it.
+
+**Looked at**: both scenes in all four camera places, in a picture tool that runs the shaders on the processor.  Not measured: the time on the graphics
+card (in that tool KelpSanctum took about ten times as long as FogHarp: waves, shafts of light and floating specks for
+every pixel), continuity between pictures, and
+the reaction to real music.

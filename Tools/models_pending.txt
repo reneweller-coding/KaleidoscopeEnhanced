@@ -1,6 +1,28 @@
 # Models scenes of this repository use whose archive is not published yet (Tools/make_content_list.py --check).  Empty
 # before a release: the archive comes first.
+BridgeBay.glb
+BridgeTower.glb
 CavernBay.glb
 DetectorSector.glb
+FlapPanel.glb
+FoldLink.glb
+GiantKelp.glb
+HexEyeTelescope.glb
+HotAirBalloon.glb
+HumpbackLight.glb
+KarstTower.glb
+MusicBoxBarrel.glb
+MusicBoxWorks.glb
+OpenDomeHall.glb
+OrreryFrame.glb
+OrreryWheels.glb
+RunColumn.glb
+RunTrack.glb
+SilverFishRow.glb
+SilverSchool.glb
+SynthCables.glb
+SynthRack.glb
 TurbineRotor.glb
 TurbineTower.glb
+WheelCabins.glb
+WheelSpokes.glb

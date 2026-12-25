@@ -56,7 +56,9 @@ uniform uint  count;     ///< Number of elements (boids, particles, walkers ...)
 uniform int   gridN;     ///< Cells per side of the spatial hash grid.
 uniform int   perCell;   ///< Capacity of a grid cell (elements per cell).
 uniform float dt;        ///< Time step of the simulation (seconds).
-uniform float goalPhase; ///< Phase of the attractors' orbits (integrated).
+uniform float goalPhase; ///< Phase of the attractors' orbits (integrated; a loopClock()).
+uniform float tiltPhase; ///< The same 1.17 times as fast, for the orbits' height: a loopClock() of its own.
+uniform float kickTurn;  ///< The same 0.3 times as fast, in turns: which way a kick scatters each bird.
 uniform float kick;      ///< Kick envelope, 0..1.
 uniform float level;     ///< The music's level, 0..1.
 uniform float drop;      ///< Drop envelope, 0..1.
@@ -169,9 +171,10 @@ void main()
     // which is what makes a murmuration readable.
     float sel = fract( float( id ) * 0.618034 );
     float gi = floor( sel * 5.0 );
-    float ga = goalPhase * ( 0.7 + 0.23 * gi ) + gi * 1.2566;
+    float rate = 0.7 + 0.23 * gi;
+    float ga = goalPhase * rate + gi * 1.2566, gb = tiltPhase * rate + gi * 1.2566 * 1.17;
     float gr = 0.20 + 0.11 * sin( goalPhase * 0.61 + gi * 2.3 );
-    vec2  goal = vec2( 0.5 ) + gr * vec2( cos( ga ), sin( ga * 1.17 ) );
+    vec2  goal = vec2( 0.5 ) + gr * vec2( cos( ga ), sin( gb ) );
     vec2  to_goal = goal - p;
     to_goal -= round( to_goal );
 
@@ -194,7 +197,7 @@ void main()
     // population into the border and pinned it there.
     if ( kick > 0.25 )
     {
-        float ka = fract( float( id ) * 0.7548776 + goalPhase * 0.3 ) * 6.2831853;
+        float ka = fract( float( id ) * 0.7548776 + kickTurn ) * 6.2831853;
         acc2 += vec2( cos( ka ), sin( ka ) ) * kick * 0.60;
     }
 

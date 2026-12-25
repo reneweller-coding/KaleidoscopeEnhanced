@@ -27,7 +27,7 @@ vec3 toLab(vec3 c)
     vec3 l = pow(max(c, 0.0), vec3(2.2));
     vec3 xyz = mat3(0.4124, 0.2126, 0.0193, 0.3576, 0.7152, 0.1192, 0.1805, 0.0722, 0.9505) * l;
     xyz /= vec3(0.9505, 1.0, 1.089);
-    vec3 f = mix(7.787 * xyz + 16.0 / 116.0, pow(xyz, vec3(1.0 / 3.0)), step(0.008856, xyz));
+    vec3 f = mix(7.787 * xyz + 16.0 / 116.0, pow(max(xyz, 0.0), vec3(1.0 / 3.0)), step(0.008856, xyz));
     return vec3(1.16 * f.y - 0.16, 5.0 * (f.x - f.y), 2.0 * (f.y - f.z));
 }
 

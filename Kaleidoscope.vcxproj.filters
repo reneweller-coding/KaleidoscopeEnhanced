@@ -356,6 +356,9 @@
     <ClInclude Include="Source\CueReceiver.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Source\LoopClock.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Source\BassLine.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -375,6 +378,15 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Source\ScoreNotes.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\NoteGuess.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\ScoreHarmony.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\ToneSpace.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Source\LongRunVariety.h">

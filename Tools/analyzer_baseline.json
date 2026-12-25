@@ -796,8 +796,8 @@
     "p90": 0.2504
    },
    "presence": {
-    "mean": 0.9905,
-    "moves": true,
+    "mean": 0.9976,
+    "moves": false,
     "p90": 1.0
    },
    "rhythm": {

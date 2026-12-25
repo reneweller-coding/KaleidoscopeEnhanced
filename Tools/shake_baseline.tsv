@@ -1,10 +1,8 @@
 EXPR	Presets/Komplett.xml:MyceliumNeuralPulse.frag	pulseP = clamp(1.35 + 0.34*(seed2*2.0-1.0) + 0.765*(0.6*kick+0.4*snare), 0.5, 2.2)
 FRAME	Scene2D/CalabiYauManifoldKaleido.frag	float center_bloom = exp( -r * 4.0 ) * ( 0.8 + 1.5 * audioKick );
 FRAME	Scene2D/ChronoSynapticMandala.frag	float center_flare = exp( -r * 6.0 ) * ( 0.35 + 0.5 * audioLevel );
-FRAME	Scene2D/CliffordTorusStereographicKaleido.frag	float center_bloom = min( exp( -r2 * 4.0 ) * ( 0.6 + 1.2 * audioLevel ), 0.6 );
 FRAME	Scene2D/ConformalLogPolarDive.frag	float center_bloom = exp( -r * 8.0 ) * ( 1.2 + 2.5 * audioKick );
 FRAME	Scene2D/FerrofluidMagneticSpikeSurge.frag	vec2 p_grid = p * ( 6.0 * sDens ) * ( 1.0 + 0.25 * audioCentroid ) / ( 1.0 + 0.35 * clamp( audioSwell, 0.0, 1.0 ) );
-FRAME	Scene2D/FractalFlame.frag	float r = 0.006 + 0.010 * audioLevel;
 FRAME	Scene2D/FractalPortalRecursionHall.frag	float center_bloom = exp( -length( uv ) * 6.0 ) * ( 1.0 + 2.5 * audioKick );
 FRAME	Scene2D/GyroidalInterferenceKaleido.frag	float center_bloom = exp( -length( uv ) * 4.0 ) * ( 0.6 + 1.2 * audioLevel );
 FRAME	Scene2D/HyperbolicPenroseZoomAbyss.frag	float center_pulse = pow( max( 0.0, 1.0 - abs( zoom_prog - 0.5 ) * 4.0 ), 3.0 ) * ( 0.6 + 0.6 * audioKick );
@@ -22,17 +20,13 @@ FRAME	Scene2D/SacredGeometryFlowerOfLife3D.frag	float center_flare = exp( -lengt
 FRAME	Scene3D/BioluminescentForestCanopy.comp	float sway = sin( t * 2.0 + seed * 0.05 ) * 0.25 * ( 0.8 + 0.6 * audioBass );
 FRAME	Scene3D/BioluminescentSiphonophoreChain.comp	float r = half_h * 0.0026 * ( 0.6 + 0.9 * s3 ) * ( 1.0 + 0.35 * audioHigh );
 FRAME	Scene3D/BioluminescentSiphonophoreChain.comp	float r = scale * 0.0072 * ( 1.0 + 0.6 * audioBass + 1.1 * audioKick + 0.3 * audioHigh );
-FRAME	Scene3D/BoseEinsteinVortexTangle.comp	float r = 0.055 * ( 1.0 + 0.9 * audioBass + 1.4 * audioKick + 0.5 * audioHigh );
-FRAME	Scene3D/BoseEinsteinVortexTangle.comp	float r = half_h * 0.011 * ( 0.55 + 0.9 * h3 ) * ( 1.0 + 0.3 * audioHigh );
+FRAME	Scene3D/BrassHeavens.frag	vec2 p = fract( vec2( 4.0 * audioBarPhase, sceneTime / 7.0 ) ), e = ( vec2( r ) - 24.0 * p ) / 2.2;
 FRAME	Scene3D/CoralGrowth.comp	float r = clamp( thickP, 0.3, 2.5 ) * ( 0.022 + 0.030 * age ) * sc * ( 1.0 + 0.25 * audioKick );
-FRAME	Scene3D/GearWorks.vert	float rot = spin * dir * ( 6.0 / R ) * ( 1.0 + 0.5 * audioDrop );
+FRAME	Scene3D/FogHarp.frag	vec2 p = fract( vec2( 4.0 * audioBarPhase, sceneTime / 7.0 ) );
 FRAME	Scene3D/GeomagneticDynamoCore.comp	float r = 0.030 * ( 1.0 + 0.55 * audioBass + 0.90 * audioKick + 0.30 * audioHigh ) * ( 1.0 + 0.25 * audioSwell );
-FRAME	Scene3D/Harmonograph.comp	float r = wireP * 0.020 * ( 1.0 - 0.55 * along ) * ( 1.0 + 0.5 * energy ) * ( 1.0 + 0.3 * audioKick );
 FRAME	Scene3D/KaleidoscopeOrganism.comp	float r = clamp( thickP, 0.3, 2.5 ) * ( 0.020 + 0.026 * age ) * sc * ( 1.0 + 0.25 * audioKick );
 FRAME	Scene3D/MagnetoRotationalHypernovaInstability.frag	float central_core = exp( -dot( vPos, vPos ) * 1.5 ) * ( 1.0 + 3.0 * audioKick );
-FRAME	Scene3D/Magnetosphere.comp	float rad = tubeP * 0.014 * ( 1.0 + 1.2 * energy + 0.4 * audioKick );
-FRAME	Scene3D/PhotoCarousel.vert	float tilt = wave * 0.35 * ( 0.4 + 0.6 * audioSwell ) + sin( time * 3.1 + idx ) * 0.10 * audioOnset;
-FRAME	Scene3D/RibbonTunnel.vert	float ang = ri / 20.0 * 6.2831853 + z * 0.035 + 0.5 * sin( 6.2831853 * audioBarPhase ) + time * 0.05 + attrB.x * 6.2831853;
+FRAME	Scene3D/PinnedMelody.frag	vec2 p = fract( vec2( 4.0 * audioBarPhase, sceneTime / 7.0 ) ), e = ( vec2( j ) - 60.0 * p + 4.0 ) / 3.0;
 FRAME	Scene3D/SPHFluidSplash.comp	float r = 0.052 * ( 0.7 + 0.25 * clamp( densOf( i ) / RestDens, 0.0, 2.0 ) ) * ( 1.0 + 0.15 * audioLevel );
 FRAME	Scene3D/SuperfluidHeliumVortexReconnection.frag	vec3 roton_col = palTint( roton_cyan, vDepth * 0.4 + audioCentroid, 0.25 );
 FRAME	Scene3D/Tornado.vert	vec2 sway = vec2( sin( y * 0.09 + time * 0.5 ), cos( y * 0.07 + time * 0.4 ) ) * ( 2.0 + 2.5 * audioLevel );
@@ -54,4 +48,4 @@ SHAKE	Scene3D/TeslaLightningTree.comp	float jitter_amp = sin( t0 * 3.14159 ) * 0
 SHAKE	Scene3D/TeslaLightningTree.comp	vec3 jitter0 = ( hash31( bolt_seed * 100.0 + float( step_idx ) ) - vec3( 0.5 ) ) * jitter_amp;
 SHAKE	Scene3D/TeslaLightningTree.comp	vec3 jitter1 = ( hash31( bolt_seed * 100.0 + float( step_idx + 1u ) ) - vec3( 0.5 ) ) * jitter_amp;
 SHAKE	Scene3D/WignerCrystalElectronLattice.vert	vec3 jitter = ( seed - 0.5 ) * jit_str;
-STEP	Scene2D/FluidChladniKaleidoResonance.frag	float m_mod = n_mod + 1.0 + floor( audioFlux * 2.0 );
+STEP	Scene2D/KaleidoRhythmRings.frag	float w = float( c.x ) == floor( audioBarPhase * 16.0 ) ? 0.11 : 0.0;

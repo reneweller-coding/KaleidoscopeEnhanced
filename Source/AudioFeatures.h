@@ -667,6 +667,16 @@ struct AudioFeatures
     float melodyPhase = 0.f; ///< 0..1 progress toward the next #melody sample (80 ms), so a scrolling trace can move
                              ///< smoothly between samples; uploaded as audioMelodyPhase.
 
+    // ---- The notes that sound (as an instrument says them, ScoreNotes.h, or as the analysis guesses them) ----
+    /** Number of places for notes (ScoreNotes::MaxNotes). */
+    static const int Notes = 24;
+    /** Four numbers for each. */
+    static const int NoteNumbers = 96;
+    float            notes[NoteNumbers] = {}; ///< The notes as the shaders get them (ScoreNotes::shaderNotes()): the
+                                              ///< pitch over seven octaves (0 C1 .. 1 C8), the level, the age in
+                                              ///< seconds, the kind of voice plus how far it has faded since its end.
+    int noteCount = 0;                        ///< So many places have to be looked at; the rest is dark.
+
     /** Self-similarity matrix bookkeeping (host-filled).
      *
      * The host keeps a ring of feature-vector history and a byte similarity

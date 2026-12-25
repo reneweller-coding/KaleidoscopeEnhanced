@@ -43,6 +43,7 @@ enum AudioLocE
 /// @cond AUDIO_INPUT_ROWS
 #define AUDIO_INPUT( id, uniform, formula, value, speed, range, meaning ) AL_##id,
 #define AUDIO_ARRAY( id, uniform, count, value, speed, range, meaning )   AL_##id,
+#define AUDIO_VECTORS( id, uniform, count, value, speed, range, meaning ) AL_##id,
 #define HOST_INPUT( id, uniform, type, source, speed, range, meaning )    AL_##id,
 #include "AudioInputs.def"
     /// @endcond
@@ -69,6 +70,8 @@ inline constexpr InputS Inputs[] = {
     { uniform, "float", 1, true, formula, speed, range, meaning },
 #define AUDIO_ARRAY( id, uniform, count, value, speed, range, meaning ) \
     { uniform, "float", count, false, "", speed, range, meaning },
+#define AUDIO_VECTORS( id, uniform, count, value, speed, range, meaning ) \
+    { uniform, "vec4", count, false, "", speed, range, meaning },
 #define HOST_INPUT( id, uniform, type, source, speed, range, meaning ) \
     { uniform, type, 1, false, "", speed, range, meaning },
 #define FORMULA_INPUT( id, formula, value, speed, range, meaning ) \
@@ -116,6 +119,21 @@ void eachArray( const AudioFeatures &f, PutT &&put )
 {
 /// @cond AUDIO_INPUT_ROWS
 #define AUDIO_ARRAY( id, uniform, count, value, speed, range, meaning ) \
+    put( static_cast<int>( AL_##id ), static_cast<int>( count ), value );
+#include "AudioInputs.def"
+    /// @endcond
+}
+
+/**  Hands out every row of places with four numbers each.
+ *
+ * @param f    The features they are taken from. (in)
+ * @param put  Called for each as put( slot, count of the places, pointer to the first number ). (in)
+ **/
+template <typename PutT>
+void eachVectors( const AudioFeatures &f, PutT &&put )
+{
+/// @cond AUDIO_INPUT_ROWS
+#define AUDIO_VECTORS( id, uniform, count, value, speed, range, meaning ) \
     put( static_cast<int>( AL_##id ), static_cast<int>( count ), value );
 #include "AudioInputs.def"
     /// @endcond

@@ -25,6 +25,7 @@
 #include <QtCore/QFileInfo>
 #include <QtCore/QTimer>
 #include <QtCore/QRegularExpression>
+#include <algorithm>
 #include <cmath>
 
 // For EffectShader::SceneNear/SceneFar/SceneTanHalfFovY only -- these are
@@ -508,6 +509,8 @@ void PreviewWidget::setAudioTimeline( std::vector<AudioFeatures> tl )
     m_wavClock.restart();
     m_tlPrevT = 0.f;
     m_conditioner.reset();
+    m_notes = ScoreNotes();
+    m_noteGuess = NoteGuess();
     update();
 }
 
@@ -534,6 +537,10 @@ void PreviewWidget::applyCommonUniforms( QOpenGLShaderProgram *p )
     audioinputs::eachArray( f, [p]( int id, int count, const float *v )
     { p->setUniformValueArray( p->uniformLocation( audioinputs::Inputs[id].uniform ), v,
                                count, 1 ); } );
+    audioinputs::eachVectors( f, [p]( int id, int count, const float *v )
+    { p->setUniformValueArray( p->uniformLocation( audioinputs::Inputs[id].uniform ), v,
+                               count, 4 ); } );
+    p->setUniformValue( "audioNoteCount", f.noteCount );
     p->setUniformValue( "audioStereoL", QVector3D( f.stereoLowL, f.stereoMidL, f.stereoHighL ) );
     p->setUniformValue( "audioStereoR", QVector3D( f.stereoLowR, f.stereoMidR, f.stereoHighR ) );
     p->setUniformValue( "sceneAdvance", f.audioAdvance );
@@ -626,6 +633,35 @@ AudioFeatures PreviewWidget::synthFeatures( float t ) const
     f.melodyPhase = t / 0.08f - step;
     f.melodyPitch = note( t );
     f.melodyConf = 1.f;
+    // notes: the tune's, a drone, and a chord of three every four seconds, the one before it still glowing
+    auto say = [&f]( int place, float pitch, float level, float age, NoteVoiceE voice, float faded )
+    {
+        const float four[4] = { ( pitch - ScoreNotes::LowPitch ) / ScoreNotes::PitchSpan, level, age,
+                                static_cast<float>( voice ) + faded };
+        std::copy( four, four + 4, f.notes + 4 * place );
+    };
+    say( 0, 38.f, 0.5f, t, NoteVoiceE::DRONE, 0.f );
+    const float sung = std::floor( 2.f * t );
+    say( 1, 74.f + static_cast<float>( static_cast<int>( sung ) * 5 % 7 ), std::sin( 3.1416f * ( 2.f * t - sung ) ),
+         0.5f * ( 2.f * t - sung ), NoteVoiceE::LEAD, 0.f );
+    static const float Chords[4][3] = {
+        { 57.f, 60.f, 64.f }, { 53.f, 57.f, 60.f }, { 60.f, 64.f, 67.f }, { 55.f, 59.f, 62.f } }; // Am F C G
+    const int bar = static_cast<int>( 0.25f * t );
+    for ( int k = 0; k < 2; ++k ) // a chord keeps its places: the even ones and the odd ones take turns
+    {
+        const int   which = bar - ( bar + k ) % 2; // the last one of its kind that has begun
+        const float age = t - 4.f * static_cast<float>( which ), left = std::exp( -std::max( age - 4.f, 0.f ) / 0.9f );
+        for ( int i = 0; i < 3 && which >= 0; ++i )
+            say( 2 + 3 * k + i, Chords[which % 4][i], 0.7f * ( 1.f - std::exp( -4.f * age ) ) * left, age,
+                 NoteVoiceE::PAD, std::min( 1.f - left, 0.99f ) );
+    }
+    f.noteCount = 8;
+    for ( int i = 0; i < 3; ++i )
+    {
+        f.soundLayerLevel[i] = 0.4f + 0.3f * std::sin( 0.3f * t + 2.f * static_cast<float>( i ) );
+        f.soundLayerBright[i] = 0.15f + 0.3f * static_cast<float>( i );
+        f.soundLayerTonal[i] = 1.f - 0.4f * static_cast<float>( i );
+    }
     for ( int i = 0; i < AudioFeatures::WavePoints; ++i )
         f.wave[i] = 0.6f * std::sin( 0.3f * static_cast<float>( i ) + 5.f * t );
     for ( int i = 0; i < 12; ++i )
@@ -677,7 +713,11 @@ AudioFeatures PreviewWidget::timelineFeatures()
     AudioConditioner::Context ctx;
     ctx.globalTime = t;
     m_tlPrevT = t;
-    return m_conditioner.update( m_timeline[static_cast<size_t>( t * 100.f ) % m_timeline.size()], dt, ctx );
+    const AudioFeatures &heard = m_timeline[static_cast<size_t>( t * 100.f ) % m_timeline.size()];
+    m_notes.advance( dt );
+    m_noteGuess.step( heard, m_notes, dt ); // nobody says any here: those the analysis guesses, as in the app
+    ctx.notes = &m_notes;
+    return m_conditioner.update( heard, dt, ctx );
 }
 
 void PreviewWidget::drawFullscreenQuad( QOpenGLShaderProgram * )

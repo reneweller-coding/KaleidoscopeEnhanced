@@ -15,6 +15,7 @@
 #define HARMONYTRACKER_H
 
 #include "AudioFrame.h"
+#include "ToneSpace.h"
 
 #include <vector>
 
@@ -40,11 +41,6 @@ private:
      * @param frame  The block. (in,out)
      **/
     void key( AudioFrame &frame );
-    /**  How far the harmony has moved in the last 400 ms (HCDF, Harte 2006).
-     *
-     * @param frame  The block. (in,out)
-     **/
-    void change( AudioFrame &frame );
     /**  The harmony's colour: the chroma's place on the circle of fifths.
      *
      * @param frame  The block. (in,out)
@@ -83,16 +79,8 @@ private:
                                ///< AudioFeatures::musicalMode.
 
     // ---- harmonic change ----
-    static const int HcdfSpan = 40; ///< HCDF compares the tonal centroid with the one this many blocks ago (400 ms).
-    float m_hcdfChroma[12] = {};    ///< The chroma behind HCDF: L1-normalised, smoothed over ~0.4 s (a kick or a
-                                    ///< passing note averages out, a chord stays).
-    /// Scale of the HCDF distance to ~0..1, calibrated on Tools/make_chord_wav.py: 3.3 for the old all-bins
-    /// chroma; 1.3 since the peak chroma of 16.10.2026 (24 of 38 changes seen, 4 false alarms; 3.3 saturated it).
-    static constexpr float HcdfGain = 1.3f;
-    float m_tonalRing[HcdfSpan][6] = {}; ///< The last HcdfSpan Harte 6-D tonal centroids (ring, for HCDF).
-    int                    m_tonalPos = 0;                ///< Next write slot of m_tonalRing (its oldest entry).
-    int                    m_tonalFill = 0;               ///< Entries of m_tonalRing written so far (up to HcdfSpan).
-    float m_sHCDF = 0.f; ///< Smoothed harmonic change detection function; see AudioFeatures::harmonicChange.
+    tones::HarmonicMotion m_motion; ///< How far the harmony has moved in the last 400 ms; see
+                                    ///< AudioFeatures::harmonicChange.
 
     // ---- hue ----
     /** Smoothed chroma-hue VECTOR (cosine component).

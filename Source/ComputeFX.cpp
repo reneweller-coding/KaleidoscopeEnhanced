@@ -13,6 +13,7 @@
  */
 
 #include "ComputeFX.h"
+#include "LoopClock.h"
 #include "shader_setup.h"
 
 #include <stdio.h>
@@ -313,9 +314,9 @@ void ComputeFX::freeField( Field &f )
 
 // Drop the GPU memory of sims that have not been requested for a while; with
 // 13 possible sims the resident set would otherwise grow to hundreds of MB.
-void ComputeFX::retireIdle( float now )
+void ComputeFX::retireIdle( double now )
 {
-    const float Idle = 25.f;
+    const double Idle = 25.0;
     for ( int k = 0; k < CFX_COUNT; ++k )
     {
         if ( m_canvas[k].tex && now - m_canvas[k].lastUse > Idle )
@@ -342,12 +343,14 @@ void ComputeFX::retireIdle( float now )
 // Dispatcher
 // ---------------------------------------------------------------------------
 
-GLuint ComputeFX::step( int k, const AudioFeatures &a, float dt, float t,
+GLuint ComputeFX::step( int k, const AudioFeatures &a, float dt, double now,
                         GLuint srcImage, int outW, int outH )
 {
     if ( !m_ok || k < 0 || k >= CFX_COUNT || m_dead[k] )
         return 0;
-    m_now = t;
+    m_now = now;
+    // What the kinds turn by it goes in thousandths, and their seeds are only lots; what waits goes by m_now.
+    const float t = loopClock( now );
     if ( dt <= 0.f || dt > 0.25f )
         dt = 1.f / 60.f;
 
@@ -381,9 +384,9 @@ GLuint ComputeFX::step( int k, const AudioFeatures &a, float dt, float t,
     // retireIdle() only acts on a container whose GL handle is non-zero, and
     // it keeps this bookkeeping a single unconditional write instead of a
     // per-kind "which resources does this one actually use" branch.
-    m_canvas[k].lastUse = t;
-    m_field[k].lastUse = t;
-    m_field2[k].lastUse = t;
+    m_canvas[k].lastUse = now;
+    m_field[k].lastUse = now;
+    m_field2[k].lastUse = now;
     glUseProgram( 0 );
     return tex;
 }
@@ -426,7 +429,7 @@ GLuint ComputeFX::stepFlame( const AudioFeatures &a, float dt, float t )
 
     // The transforms morph on HOST-INTEGRATED phases (never time x audio, which
     // would jitter the whole attractor whenever the level moves).
-    static float phase = 0.f, warp = 0.f, spin = 0.f;
+    static double phase = 0.0, warp = 0.0, spin = 0.0;
     phase += dt * ( 0.055f + 0.10f * a.overallLevel );
     warp += dt * ( 0.021f + 0.16f * a.spectralFlux );
     spin += dt * ( 0.034f + 0.22f * a.beatDecay );
@@ -435,9 +438,9 @@ GLuint ComputeFX::stepFlame( const AudioFeatures &a, float dt, float t )
     glUseProgram( p );
     glBindBufferBase( GL_SHADER_STORAGE_BUFFER, 0, c.ssbo );
     glUniform2i( glGetUniformLocation( p, "size" ), c.w, c.h );
-    glUniform1f( glGetUniformLocation( p, "phase" ), phase );
-    glUniform1f( glGetUniformLocation( p, "warp" ), warp );
-    glUniform1f( glGetUniformLocation( p, "spin" ), spin );
+    glUniform1f( glGetUniformLocation( p, "phase" ), loopClock( phase ) );
+    glUniform1f( glGetUniformLocation( p, "warp" ), loopClock( warp ) );
+    glUniform1f( glGetUniformLocation( p, "spin" ), loopClock( spin ) );
     glUniform1ui( glGetUniformLocation( p, "frame" ), static_cast<GLuint>( t * 1000.f ) );
     glUniform1f( glGetUniformLocation( p, "hue" ), a.chromaHue );
     glUniform1f( glGetUniformLocation( p, "level" ), a.overallLevel );
@@ -487,7 +490,7 @@ GLuint ComputeFX::stepParticles( const AudioFeatures &a, float dt, float t,
         c.seeded = true;
     }
 
-    static float flow = 0.f, curl_phase = 0.f;
+    static double flow = 0.0, curl_phase = 0.0;
     flow += dt * ( 0.30f + 0.85f * a.overallLevel );
     curl_phase += dt * ( 0.05f + 0.22f * a.spectralFlux );
 
@@ -501,8 +504,8 @@ GLuint ComputeFX::stepParticles( const AudioFeatures &a, float dt, float t,
     glUniform2i( glGetUniformLocation( ps, "size" ), c.w, c.h );
     glUniform1ui( glGetUniformLocation( ps, "count" ), static_cast<GLuint>( Particles ) );
     glUniform1f( glGetUniformLocation( ps, "dt" ), dt );
-    glUniform1f( glGetUniformLocation( ps, "flow" ), flow );
-    glUniform1f( glGetUniformLocation( ps, "curlPhase" ), curl_phase );
+    glUniform1f( glGetUniformLocation( ps, "flow" ), loopClock( flow ) );
+    glUniform1f( glGetUniformLocation( ps, "curlPhase" ), loopDrift( curl_phase, 1000.0 ) );
     glUniform1f( glGetUniformLocation( ps, "kick" ), a.kickVis );
     glUniform1f( glGetUniformLocation( ps, "level" ), a.overallLevel );
     glUniform1f( glGetUniformLocation( ps, "hue" ), a.chromaHue );
@@ -557,11 +560,11 @@ GLuint ComputeFX::stepNBody( const AudioFeatures &a, float dt, float t )
     // A drop restarts the pair of galaxies on a fresh collision course.
     // A merger is the whole arc of this scene — two discs approaching, tidal
     // tails, then the starburst.  Restarting every 12 s never let it play out.
-    bool         reseed = !c.seeded || a.dropPulse > 0.85f;
-    static float last_seed = -100.f;
-    if ( reseed && t - last_seed > 45.f )
+    bool          reseed = !c.seeded || a.dropPulse > 0.85f;
+    static double last_seed = -100.0;
+    if ( reseed && m_now - last_seed > 45.0 )
     {
-        last_seed = t;
+        last_seed = m_now;
         glUseProgram( pi );
         glBindBufferBase( GL_SHADER_STORAGE_BUFFER, 1, m_buf[CFX_NBODY] );
         glBindBufferBase( GL_SHADER_STORAGE_BUFFER, 2, m_buf2[CFX_NBODY] );
@@ -644,7 +647,7 @@ GLuint ComputeFX::stepBoids( const AudioFeatures &a, float dt, [[maybe_unused]] 
     glDispatchCompute( groups( Boids, 256 ), 1, 1 );
     glMemoryBarrier( GL_SHADER_STORAGE_BARRIER_BIT );
 
-    static float goal = 0.f;
+    static double goal = 0.0;
     goal += dt * ( 0.09f + 0.30f * a.overallLevel );
 
     clearAccum( c );
@@ -657,7 +660,9 @@ GLuint ComputeFX::stepBoids( const AudioFeatures &a, float dt, [[maybe_unused]] 
     glUniform1i( glGetUniformLocation( ps, "gridN" ), Grid );
     glUniform1i( glGetUniformLocation( ps, "perCell" ), PerCell );
     glUniform1f( glGetUniformLocation( ps, "dt" ), dt );
-    glUniform1f( glGetUniformLocation( ps, "goalPhase" ), goal );
+    glUniform1f( glGetUniformLocation( ps, "goalPhase" ), loopClock( goal ) );
+    glUniform1f( glGetUniformLocation( ps, "tiltPhase" ), loopClock( goal * 1.17 ) );
+    glUniform1f( glGetUniformLocation( ps, "kickTurn" ), loopDrift( goal * 0.3, 1000.0 ) );
     glUniform1f( glGetUniformLocation( ps, "kick" ), a.kickVis );
     glUniform1f( glGetUniformLocation( ps, "level" ), a.overallLevel );
     glUniform1f( glGetUniformLocation( ps, "drop" ), a.dropVis );
@@ -696,12 +701,12 @@ GLuint ComputeFX::stepCrystal( const AudioFeatures &a, [[maybe_unused]] float dt
         return 0;
 
     // Re-seed when the structure has had its run, or on a big drop.
-    static float last_seed = -1000.f;
+    static double last_seed = -1000.0;
     if ( !f.seeded || a.dropPulse > 0.85f )
     {
-        if ( t - last_seed > 30.f )
+        if ( m_now - last_seed > 30.0 )
         {
-            last_seed = t;
+            last_seed = m_now;
             glUseProgram( pseed );
             glBindImageTexture( 0, f.tex[0], 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RGBA16F );
             glUniform2i( glGetUniformLocation( pseed, "size" ), f.w, f.h );
@@ -760,12 +765,12 @@ GLuint ComputeFX::stepLightning( const AudioFeatures &a, [[maybe_unused]] float 
     // A new bolt on every strong onset, and a fallback so quiet passages are
     // not left with an empty sky.  Cadence tightened (was 3.5s) so the storm
     // stays visibly alive even without percussive onsets.
-    static float last_bolt = -100.f;
-    bool         strike = ( a.onsetKick > 0.55f || a.dropPulse > 0.6f )
-                          && ( t - last_bolt > 0.5f );
-    if ( !c.seeded || strike || t - last_bolt > 2.2f )
+    static double last_bolt = -100.0;
+    bool          strike = ( a.onsetKick > 0.55f || a.dropPulse > 0.6f )
+                           && ( m_now - last_bolt > 0.5 );
+    if ( !c.seeded || strike || m_now - last_bolt > 2.2 )
     {
-        last_bolt = t;
+        last_bolt = m_now;
         c.seeded = true;
         glUseProgram( pseed );
         glBindBufferBase( GL_SHADER_STORAGE_BUFFER, 1, m_buf[CFX_LIGHTNING] );
@@ -1089,10 +1094,10 @@ GLuint ComputeFX::stepErosion( const AudioFeatures &a, [[maybe_unused]] float dt
     // it does in nature: it grinds the mountains down to a plain, and the scene
     // goes dead.  Re-raising the land every ~14 s turns that into the point of
     // the effect — peaks appear, the drainage network cuts in, repeat.
-    static float last_seed = -1000.f;
-    if ( ( !f.seeded || a.dropPulse > 0.85f ) && t - last_seed > 14.f )
+    static double last_seed = -1000.0;
+    if ( ( !f.seeded || a.dropPulse > 0.85f ) && m_now - last_seed > 14.0 )
     {
-        last_seed = t;
+        last_seed = m_now;
         glUseProgram( pseed );
         glBindImageTexture( 0, f.tex[0], 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RGBA16F );
         glUniform2i( glGetUniformLocation( pseed, "size" ), f.w, f.h );
@@ -1145,7 +1150,7 @@ GLuint ComputeFX::stepNSFluid( const AudioFeatures &a, float dt, [[maybe_unused]
     if ( !ensureField( prs, W, H, GL_RGBA16F ) )
         return 0;
 
-    static float jet_phase = 0.f;
+    static double jet_phase = 0.0;
     jet_phase += dt * ( 0.35f + 1.1f * a.overallLevel );
 
     // ---- 1) advect velocity + dye, apply forces ----
@@ -1166,11 +1171,11 @@ GLuint ComputeFX::stepNSFluid( const AudioFeatures &a, float dt, [[maybe_unused]
         glUniform1f( glGetUniformLocation( pa, "kick" ), a.kickVis );
         glUniform1f( glGetUniformLocation( pa, "level" ), a.overallLevel );
         glUniform1f( glGetUniformLocation( pa, "hue" ), a.chromaHue );
-        float jx = 0.5f + 0.32f * sinf( jet_phase * 0.7f );
-        float jy = 0.5f + 0.26f * cosf( jet_phase * 0.53f );
+        float jx = 0.5f + 0.32f * sinf( loopClock( jet_phase * 0.7 ) );
+        float jy = 0.5f + 0.26f * cosf( loopClock( jet_phase * 0.53 ) );
         glUniform2f( glGetUniformLocation( pa, "jetPos" ), jx, jy );
         glUniform2f( glGetUniformLocation( pa, "jetDir" ),
-                     cosf( jet_phase * 1.7f ), sinf( jet_phase * 1.7f ) );
+                     cosf( loopClock( jet_phase * 1.7 ) ), sinf( loopClock( jet_phase * 1.7 ) ) );
         glUniform1f( glGetUniformLocation( pa, "jetAmp" ),
                      0.010f + 0.055f * a.kickVis + 0.020f * a.overallLevel );
         glDispatchCompute( groups( W, 16 ), groups( H, 16 ), 1 );
@@ -1319,12 +1324,12 @@ GLuint ComputeFX::stepShards( const AudioFeatures &a, [[maybe_unused]] float dt,
 
     // Every strong transient blows the picture apart again; between bursts the
     // spring pulls every shard home and it re-assembles.
-    static float last_burst = -100.f;
-    bool         burst = ( a.onsetKick > 0.62f || a.dropPulse > 0.6f )
-                         && ( t - last_burst > 3.2f );
+    static double last_burst = -100.0;
+    bool          burst = ( a.onsetKick > 0.62f || a.dropPulse > 0.6f )
+                          && ( m_now - last_burst > 3.2 );
     if ( !c.seeded || burst )
     {
-        last_burst = t;
+        last_burst = m_now;
         // a burst on shards already out adds its velocity and keeps them where they are (CfxShardInit.comp `keep`)
         const float keep = c.seeded ? 1.f : 0.f;
         c.seeded = true;
@@ -1392,7 +1397,7 @@ GLuint ComputeFX::stepCloth( const AudioFeatures &a, float dt, float t )
         f.seeded = true;
     }
 
-    static float wind = 0.f;
+    static double wind = 0.0;
     wind += dt * ( 0.5f + 1.6f * a.overallLevel );
 
     // Several relaxation steps per frame: one Jacobi pass on a 256-wide sheet
@@ -1411,7 +1416,7 @@ GLuint ComputeFX::stepCloth( const AudioFeatures &a, float dt, float t )
         // stiff * d'' = gravity, a sag of gravity / stiff * H^2 / 2 -- 0.00035 asked for 16, the displacement ran
         // into its clamp at 1.5, and the lower fifth of ClothDrape read one row of the photo: vertical stripes.
         glUniform1f( glGetUniformLocation( ps, "gravity" ), 1.7e-6f );
-        glUniform1f( glGetUniformLocation( ps, "windPhase" ), wind );
+        glUniform1f( glGetUniformLocation( ps, "windPhase" ), loopClock( wind ) );
         glUniform1f( glGetUniformLocation( ps, "windAmp" ), 0.0016f );
         glUniform1f( glGetUniformLocation( ps, "kick" ), a.kickVis * 0.004f );
         glUniform1f( glGetUniformLocation( ps, "level" ), a.overallLevel );
@@ -1469,7 +1474,7 @@ inline void dsSplit( double v, float &hi, float &lo )
 }
 }
 
-GLuint ComputeFX::stepMandelbrot( const AudioFeatures &a, float dt, float t, int outW, int outH )
+GLuint ComputeFX::stepMandelbrot( const AudioFeatures &a, float dt, double t, int outW, int outH )
 {
     // Deliberately NOT a registered CfxKindE/CfxInfoTable entry (unlike every
     // other sim in this file): units 0-31 are already fully claimed by

@@ -3162,10 +3162,10 @@ which a single-pass "thread 0 writes the magic" cannot promise. The step is
 `dt = wall * (0.5 + 1.3 level) + d(sceneAdvance) * 0.9`, clamped, so the merge
 runs on the music and cannot explode on a hitch.
 
-**No shaking, ever.** Rene has gaming sickness: any movement of the whole
+**No shaking, ever.** Some viewers get motion sick: any movement of the whole
 frame that is not the scene's own steady travel -- a kick that pushes the
 picture, a beat that pumps the zoom, a bar-phase camera sway, a wall radius
-riding a per-frame energy -- makes him ill within minutes. Rule V7d: the
+riding a per-frame energy -- makes them ill within minutes. Rule V7d: the
 frame (camera, global zoom, global rotation, tunnel radius, horizon, water
 level, fold centre) moves only on `sceneAdvance`, `sceneTime`, `sceneProgress`
 or seconds-scale envelopes (`audioSwell`, `audioBuildUp`); `audioKick`,

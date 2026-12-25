@@ -137,7 +137,8 @@ the beat) and swing are read off the pattern.
 
 *Its grid* is its own: a pattern needs one that stands still under it and that its own hits steer.  It is no better
 than `BeatGrid`'s -- on 18 songs with tapped beats 78 against 75 % of the beats, both with the right tempo for 94 % of
-the time --, so nothing else was changed over to it.  Place 0 is a beat, not yet the bar's first.
+the time --, so nothing else was changed over to it.  Place 0 is a beat; the phrase finder
+(below) turns it to the bar's first.
 
 *Tried for the onsets* (how well the hits are foreseen, F): the widened rise of `superFlux` 76, `groupOdf` 70, the rise
 of the log spectrum between two blocks 82, over two blocks 82; the third is three sums beside a loop that runs anyway.
@@ -145,6 +146,142 @@ Turned down by 20 and 34 dB the same pieces give 81 and 80.
 
 *Cost:* 4 to 9 us of the block's 150, most of it a look for the grid every half bar (about half a millisecond).
 
-*Seen on the way:* drums alone read as speech.  The self test's made-up bar of kick, snare and hats takes the music
-gate down to 0.05 while the pattern stands at a confidence of 1.  No speech repeats its bars; the gate could listen to
-it.  Not done here.
+*Seen on the way:* drums alone read as speech.  The self test's made-up bar of kick, snare and hats took the music
+gate down to 0.05 while the pattern stood at a confidence of 1.  Mended: "Drums alone are music" below.
+
+### The phrase finds its place (`PhraseFinder`)
+
+The clock of bar and phrase counted from the first beat it heard, and a detected drop set it right.  Against 15 demos
+with a score and 18 songs with annotated sections: **the bar's first beat was right in 31 % of the demos' bars and in
+24 % of the songs' -- a guess is right in 25** --, a section began on the phrase's line in 18 % (demos).
+
+Now every beat line is measured for eight kinds of change (bands, chords, the three registers, before and after it); how
+unusual each is among the last 160 lines says how much more likely the line begins eight bars, four, two or one.  (How
+much, is learnt from the same 33 pieces; judging each with what the others had taught gave the same.)  A hidden Markov model whose states are the 32 beats counts along and collects it.  A
+drop speaks for the lines beside it, another count has to be half as likely again as the one that is shown, and the sum
+over the counts of one place in the bar tells the bar's first beat even where the phrase is not known.  From 0.5 on (0.65 for the bar) the clock goes
+by it, down to 0.35 (0.5); below, it counts as before, on from where it was.  A score that is played along goes before
+all of it.  The way to a new count is `glideClock()`'s: no jump, never backwards, at most twice the pace.
+
+*Bar lines right, before and with it*, the whole way from the samples to the shader's `audioBarPhase`, the first 130
+seconds of four demos and four songs (per cent; a guess: 25): 79 -> 93, 41 -> 100, 29 -> 95, 14 -> 15; 27 -> 27, 20 -> 20,
+17 -> 83, 21 -> 41.  On average 43 -> 69 and 21 -> 43, no piece worse, not one step backwards.  Where nothing has
+changed, the finder has not been sure in these two minutes: it takes the time of two or three phrases.
+
+*The phrase* at the sections' beginnings, over all of the 33 pieces: the finder names the right one of the 32 counts in
+46 % on the demos (the right half of the phrase in 58 %, the bar in 69 %), the clock before it in 18 (19, 39); chance 3.
+On the songs 26 against 23, chance 15.  **So the phrase is a gain on music of strict eights and hardly one on songs;
+the bar is a gain on both.**
+
+With the finder sure of the bar, the downbeat pulse and the pattern of the bar follow it too, and `phraseSecsLeft`
+comes from the pattern's tempo: the phrase is right even where `BeatGrid` counts at half or double the tempo.
+
+*What still goes wrong:* half a phrase (sixteen beats) too early or too late is the commonest error -- the music
+changes at both --, and in two trip-hop demos the bar is one beat off for good.  The songs' annotations are uncertain by
+whole beats, so their numbers say less than the demos'.
+
+### The layers of the sound (`SoundLayers`)
+
+Fixed bands cut a pad in two and add a bass to a drum.  Five layers are learnt instead from the last forty seconds
+(four spectra a second, 40 bands, dB over each band's floor; HALS: Cichocki and Phan 2009).  Learning goes on from
+where it stood, so a layer keeps its number; one that carries less than 3 % or doubles another fades out in 1.5 s, and a
+new one fades in over 3 s where the others explain the sound worst.  The spectrum is the chroma's long one: no FFT more.
+
+*How much of the next five seconds five numbers explain* (learnt before, judged on what comes; per cent):
+
+| | ambient 1-4 | beat 1-4 |
+|---|---|---|
+| five learnt layers | 81 73 58 56 | 84 67 78 65 |
+| five fixed bands | 17 63 24 29 | 73 61 54 49 |
+
+Two layers' levels are little alike (correlation 0.18 to 0.35).  In a made-up sound of five sources each source had a
+layer that followed it with 0.96 to 1.00 once forty seconds had been heard, 0.6 to 0.9 before.  Eight places are
+published, for a generator that names its own layers; the program's fill five.  5 to 6 us a block, in it a step of a third
+to half a millisecond four times a second.
+
+### The bass (`BassLine`)
+
+The note is read from the lows with YIN (de Cheveigne and Kawahara 2002) at 2400 samples a second and counts when it
+holds for four blocks, so that a kick, whose pitch falls, is none.  Judged on ten finished mixes against their separated
+basses: **right for 77 % of the time**, an octave off for most of the rest.
+
+**The beginnings of its notes do not carry.**  Of the changes it told only 36 % were some, and it met half of the true
+ones; read once per sixteenth of the pattern's grid it met 17 to 23 %; the best of four readers (every pitch followed at
+once, a Viterbi without a look back) had the note right for 83 % and its changes no better.  So there is no pulse for
+them: what is published is where the bass is (`bassPitch`, gliding), where that lies in the piece's own range
+(`bassLean`, 0 while none sounds) and how much of the last seconds had a clear note.  Whoever wants the bass's hits has
+the low register's pattern.
+
+### All four at once
+
+Eighteen pieces, the first 130 seconds, analyser and conditioner together: no value that is not finite; five layers at
+work in every piece, their levels at most 3 a second and little alike (mean correlation -0.16 to 0.25), where they lie at
+most 0.7 a second and only behind a birth; the bass sure for 66 to 100 % of the time and in its own range at most 2.6 a
+second; the ways to the next hits present for 82 to 100 % of the time in the pieces with a beat, 0 to 3 % in three of the
+four calm ones (the fourth has a slow beat) and 0 % in a ritual demo without a bar.
+
+**For the shaders** there are nineteen inputs more in `Source/AudioInputs.def` (the handbook's table has them), fourteen
+of them for formulas too: `audioKickNext`, `audioSnareNext`, `audioHatNext`, `audioGroove[48]`, `audioGrooveBar`,
+`audioGrooveSure[3]`, `audioGrooveConf`, `audioFill`, `audioDensity`, `audioSyncopation`, `audioSwing`, `audioBarConf`,
+`audioPhraseConf`, `audioSoundLayerLevel[8]`, `audioSoundLayerBright[8]`, `audioSoundLayerTonal[8]`, `audioBassPitch`,
+`audioBassLean`, `audioBassConf`.  In a scene that reads none of them, the
+bar, the phrase and the downbeats are what changes.
+
+### Drums alone are music (`SpeechGate`)
+
+The gate adds up four traits: pauses and the middle register speak for a voice, a repeating level and lows for music.
+Drums alone pause like a voice.  The pattern's confidence is no way out by itself: words spoken to a beat reach 1.0, as
+sure as any drum.  Two things a voice cannot do tell them apart:
+
+| | voices (4 texts, 7 rows of words to a beat) | drum tracks of ten pieces | made-up kits (5) |
+|---|---|---|---|
+| share of the level at 30-60 Hz | 0.01-0.04 | 0.31-0.90 with a kick, 0.02 without | 0.39-0.43 with a kick |
+| sounds that set in within one block of 10 ms, in any 6 s | 0-0.25, mostly 0 | up to 1.0; the one without a kick 0.70 | 0.6-1.0 |
+
+Either of them keeps the gate at 0.5 at least, and with a sure pattern (`grooveConf` from 0.4 to 0.7) at 1: from 0.5 on
+the picture answers.  It reads the pattern of the block before, since the groove listens after the gate.  Silence is
+still no music.
+
+In `analyzer_regress.py`'s made-up `structure128` the gate dips less in the breaks (mean 0.991, now 0.998, the
+lowest value 0.88): too little for that check to call it moving, and the baseline says so.
+
+*The gate's value after 10, 20 and 30 seconds:*
+
+| | before | now |
+|---|---|---|
+| hand drums without a kick (the one drum track of ten that failed) | 0.11 0.38 0.40 | 0.53 1.00 1.00 |
+| made-up: kick, snare and hats | 0.19 0.12 0.06 | 0.93 1.00 1.00 |
+| made-up: one kick and one snare a bar | 0.11 0.03 0.00 | 0.56 0.70 1.00 |
+| made-up: strokes on a rim | 0.11 0.01 0.00 | 0.56 0.95 1.00 |
+| made-up: hats only | 0.27 0.42 0.34 | 0.53 0.99 1.00 |
+| the other nine drum tracks, lowest of the three | 0.83 | 0.94 |
+| the eleven rows of speech | | the same to the last digit |
+
+Not mended, and as before: words that a machine repeats exactly on the beat read as music by their repeating alone.  The
+voices are synthetic ones; the recordings that `Tools/speech_gate_corpus.md` was made with are not kept, so a real
+recording has not been through the new rule.
+
+### Clocks that only grow (`LoopClock.h`)
+
+A float that only grows gets coarser.  After 18 hours the show's seconds move in steps of 1/128 s, after three days in
+steps of 1/32: what turns with them moves in jerks.  The clocks are kept in double now, and a shader gets either the
+finished value or one that starts over where nobody can see it:
+
+* `loopClock()` starts over after 2000 pi (1 h 44 min as seconds).  Every rate in the shaders concerned is a whole
+  multiple of 0.001, so each of them is then at a whole number of turns.  Until then it is the old value, bit for bit.
+* `loopDrift()` starts over after a whole number of cells, for a noise that drifts.  Such a noise is not periodic, so the
+  shader's lattice repeats with it (`loopCell()`).  The first 900 cells are the old noise, bit for bit; at the seam the step
+  is below 0.00003, where the old noise would have jumped by up to 0.96.
+
+| use | was | is |
+|---|---|---|
+| Present.frag: lamps, mirror ball, stars, warp | seconds in a float | `loopClock()` |
+| Present.frag: the artist picture's frayed edge | noise at 0.05 x seconds | `loopDrift()`, a uniform of its own (`edgeDrift`) |
+| the two lights' direction | sine of a float | computed in double |
+| Smoke3DSim, PhysarumAgents | seconds and `audioAdvance` in floats | `loopClock()` of the double ones |
+| FluidSim's flow | the same, through noise | `loopDrift()` |
+| the trails' ripple and flow | sums in floats | sums in double, `loopClock()` |
+| compute effects: flame, particles, boids, fluid jet, cloth | sums in floats | sums in double, `loopClock()`; the particles' curl `loopDrift()` |
+| boids: two rates that are no multiples of 0.001 | derived in the shader | a phase each (`tiltPhase`, `kickTurn`) |
+| compute effects that wait ("every 45 s"), idle ones to be freed | differences of floats | differences of doubles |
+| AudioConditioner's day phase and test pattern | started over after 77.8 h | after 2 h 20 min, a multiple of both |

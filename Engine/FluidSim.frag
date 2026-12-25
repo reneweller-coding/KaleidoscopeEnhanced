@@ -27,7 +27,7 @@ uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpol
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 uniform vec2      resolution;    ///< sim grid size
 uniform float     seedMode;      ///< How the simulation is seeded (pattern of the start state).
-uniform float     flowPhase;     ///< Phase of the flow field (integrated).
+uniform float     flowPhase;     ///< Drift of the flow field (integrated), in noise cells; starts over after 1000.
 uniform float     impulse;       ///< Strength of the injected impulse.
 uniform float     injectAmt;     ///< How much dye is injected.
 uniform float     stepScale;     ///< The step's length in 120-Hz frames (1 at 120 Hz, 2 on a 60-Hz panel).
@@ -61,19 +61,35 @@ float hash21( vec2 p )
     p += dot( p, p + 34.345 );
     return fract( p.x * p.y );
 }
-/**  Smooth value noise, 0..1.
+/**  A cell of a noise that repeats, so that a drift through it can start over (loopDrift(), Source/LoopClock.h).
  *
- * @param p  The point. (in)
+ * @param i       The cell. (in)
+ * @param period  Per axis: after how many cells it repeats; negative where the drift goes down, 0 where it does not
+ *                repeat. (in)
+ *
+ * @return
+ *   The cell itself until the drift has gone a period less 32 cells, then the one a period (or more) back.
+ **/
+vec2 loopCell( vec2 i, vec2 period )
+{
+    return i - period * floor( ( i * sign( period ) + 32.0 ) / max( abs( period ), 1.0 ) );
+}
+/**  Smooth value noise, 0..1, that repeats.
+ *
+ * @param p       The point. (in)
+ * @param period  Per axis: after how many cells it repeats (loopCell()). (in)
  *
  * @return
  *   The noise value, 0..1.
  **/
-float vnoise( vec2 p )
+float vnoise( vec2 p, vec2 period )
 {
     vec2 i = floor( p ), f = fract( p );
     f = f * f * ( 3.0 - 2.0 * f );
-    float a = hash21( i ), b = hash21( i + vec2( 1.0, 0.0 ) );
-    float c = hash21( i + vec2( 0.0, 1.0 ) ), d = hash21( i + vec2( 1.0, 1.0 ) );
+    vec2 j = loopCell( i + 1.0, period );
+    i = loopCell( i, period );
+    float a = hash21( i ), b = hash21( vec2( j.x, i.y ) );
+    float c = hash21( vec2( i.x, j.y ) ), d = hash21( j );
     return mix( mix( a, b, f.x ), mix( c, d, f.x ), f.y );
 }
 
@@ -86,8 +102,8 @@ float vnoise( vec2 p )
  **/
 float psi( vec2 p )
 {
-    return vnoise( p * 3.0 + vec2( 0.0, flowPhase ) )
-           + 0.5 * vnoise( p * 6.0 + vec2( 3.7, -flowPhase * 0.7 ) );
+    return vnoise( p * 3.0 + vec2( 0.0, flowPhase ), vec2( 0.0, 1000.0 ) )
+           + 0.5 * vnoise( p * 6.0 + vec2( 3.7, -flowPhase * 0.7 ), vec2( 0.0, -700.0 ) );
 }
 
 /**  The photos' relief at a coordinate: nearness (1 = near, 0 = far) from the photos' alpha, cross-faded like the

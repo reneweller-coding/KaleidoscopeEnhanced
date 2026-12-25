@@ -12,6 +12,7 @@
 #include "SpeechGate.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 
@@ -107,6 +108,93 @@ void SpeechGate::period( const AudioFrame &frame, float envMean )
     }
 }
 
+void SpeechGate::countSharp()
+{
+    // A sound: a local maximum of the level, over a quarter of the loudest, that has come up from below 40 % of itself.
+    // It is sharp if one single block brought more than SharpStep of it.
+    constexpr int   Near = 12, Before = 25, Fewest = 5;
+    constexpr float SharpStep = 0.6f;
+    const auto      level = [this]( int i )
+    { return m_envHistory[( m_envIdx + i ) % EnvHistLen]; }; // (0: the oldest)
+    float loudest = 0.f;
+    for ( const float v : m_envHistory )
+        loudest = std::max( loudest, v );
+    int sounds = 0, sharp = 0;
+    for ( int i = Before; i < EnvHistLen - Near; ++i )
+    {
+        const float top = level( i );
+        bool        peak = top > 0.25f * loudest && top > 1e-4f;
+        for ( int j = i - Near; peak && j <= i + Near; ++j )
+            peak = level( j ) <= top;
+        if ( !peak )
+            continue;
+        float step = 0.f;
+        int   j = i;
+        while ( j > i - Before && level( j ) > 0.4f * top )
+        {
+            step = std::max( step, level( j ) - level( j - 1 ) );
+            --j;
+        }
+        if ( level( j ) > 0.4f * top )
+            continue;
+        ++sounds;
+        sharp += step > SharpStep * top ? 1 : 0;
+        i += Near;
+    }
+    m_sharp = sounds >= Fewest ? static_cast<float>( sharp ) / static_cast<float>( sounds ) : 0.f;
+}
+
+float SpeechGate::strokes( const AudioFrame &frame )
+{
+    // ---- What only a drum has: the bottom, and sounds that are there at once ----
+    // Measured on the drum tracks of ten pieces and on spoken texts and words, some of them spoken to a strict beat
+    // (25.12.2026).  The bottom, 30..60 Hz: a voice, a deep one too, has 0.03 of its level there, a kick drum 0.3 to
+    // 0.9. Sounds that set in within one block: of the syllables at most a quarter in any six seconds, mostly none; of
+    // the strokes on hand drums, rims and hats, which have no bottom, 0.6 to 1.
+    constexpr float FloorHz = 30.f, BottomHz = 60.f, BottomSecs = 3.f;
+    // Two second-order high-passes in a row -- a recorded voice may stand beside the zero line, and a microphone
+    // rumbles
+    // -- and three low-passes: Butterworth filters of the fourth and the sixth order.
+    constexpr int   Highs = 2, Sections = 5;
+    constexpr float Q[Sections] = { 0.5412f, 1.3066f, 0.5176f, 0.7071f, 1.9319f };
+    const float     per_hz = 3.14159265f / static_cast<float>( std::max( 1, frame.sampleRate ) );
+    const float     corner[2] = { std::tan( per_hz * FloorHz ), std::tan( per_hz * BottomHz ) };
+    float           low = 0.f, all = 0.f;
+    for ( const float x : frame.mono )
+    {
+        float v = x;
+        for ( int s = 0; s < Sections; ++s )
+        {
+            // (state-variable filters: exact at a corner this far below the sample rate, where a biquad in float is
+            // not)
+            float      *z = m_lowState[s];
+            const float g = corner[s < Highs ? 0 : 1], damp = 1.f / Q[s];
+            const float band = ( z[0] + g * ( v - z[1] ) ) / ( 1.f + g * ( g + damp ) );
+            const float deep = z[1] + g * band;
+            z[0] = 2.f * band - z[0];
+            z[1] = 2.f * deep - z[1];
+            v = s < Highs ? v - damp * band - deep : deep;
+            if ( s == Highs - 1 )
+                all += v * v;
+        }
+        low += v * v;
+    }
+    const float n = static_cast<float>( std::max<size_t>( frame.mono.size(), 1 ) );
+    const float k = 1.f - std::exp( -frame.seconds / BottomSecs );
+    m_lowPower += k * ( low / n - m_lowPower );
+    m_allPower += k * ( all / n - m_allPower );
+    m_bottom = m_allPower > 1e-9f ? std::sqrt( m_lowPower / m_allPower ) : 0.f;
+    if ( m_beatAcCount == 0 ) // (as often as period(), which has just run)
+        countSharp();
+
+    // The sound alone is no proof: a truck rumbles, a keyboard clicks.  With a pattern that foretells the next strokes
+    // it is; and the pattern alone is none either, words spoken to a beat reach 1 like any drum.
+    const auto ramp = []( float x, float from, float to )
+    { return std::clamp( ( x - from ) / ( to - from ), 0.f, 1.f ); };
+    const float sound = std::max( ramp( m_bottom, 0.12f, 0.25f ), ramp( m_sharp, 0.3f, 0.55f ) );
+    return sound * ( 0.5f + 0.5f * ramp( frame.out.grooveConf, 0.4f, 0.7f ) );
+}
+
 void SpeechGate::process( AudioFrame &frame )
 {
     // ========================================================================
@@ -127,6 +215,7 @@ void SpeechGate::process( AudioFrame &frame )
     const float low_energy = pauses( env_mean );
     period( frame, env_mean );
     const float beat_ac = m_sBeatAC;
+    const float stroke = strokes( frame );
 
     // ---- Spectral shape as LINEAR energy ratios ----
     // The old `bassPresence` was min((sub_bass + bass) * 2, 1) on dB-normalised
@@ -189,6 +278,10 @@ void SpeechGate::process( AudioFrame &frame )
     float           speechiness = ( speech_score - SpeechLo ) / ( SpeechHi - SpeechLo );
     speechiness = std::max( 0.f, std::min( speechiness, 1.f ) );
 
+    // Drums alone -- an intro, a break, a solo on hand drums -- pause like a voice and have no bass line: whatever the
+    // four traits say, strokes are music.
+    speechiness = std::min( speechiness, 1.f - stroke );
+
     // Silence is not music either. With no signal the ratios above are shaped
     // by whatever the noise floor happens to look like, so decide on the
     // envelope directly.
@@ -206,15 +299,15 @@ void SpeechGate::process( AudioFrame &frame )
         static const bool Dbg = getenv( "KALEIDO_SPEECH_DEBUG" ) != nullptr;
         static int        dbg_n = 0;
         if ( Dbg && ( ++dbg_n % 100 ) == 0 )
-            fprintf( stderr,
-                     "SPEECH mp=%.3f speechy=%.3f score=%.3f | lowE=%.3f beatAC=%.3f midR=%.3f "
-                     "bassR=%.3f highR=%.3f envMean=%.4f | rhythm=%.3f key=%.3f "
-                     "fluxVar=%.3f lvl=%.3f acConf=%.3f acBPM=%.0f "
-                     "odfMean=%.4f odfStd=%.4f\n",
-                     m_sMusicPresence, speechiness, speech_score,
-                     low_energy, beat_ac, mid_ratio, bass_ratio, high_ratio, env_mean,
-                     frame.rhythm, frame.out.keyClarity, frame.out.fluxVariance, frame.out.rawLevel,
-                     frame.out.tempoAcConf, frame.out.tempoAc, frame.odfEnvMean, frame.odfEnvStd );
+            fprintf(
+                stderr,
+                "SPEECH mp=%.3f speechy=%.3f score=%.3f bottom=%.3f sharp=%.3f stroke=%.3f | lowE=%.3f beatAC=%.3f midR=%.3f "
+                "bassR=%.3f highR=%.3f envMean=%.4f | rhythm=%.3f key=%.3f "
+                "fluxVar=%.3f lvl=%.3f acConf=%.3f acBPM=%.0f "
+                "odfMean=%.4f odfStd=%.4f\n",
+                m_sMusicPresence, speechiness, speech_score, m_bottom, m_sharp, stroke, low_energy, beat_ac, mid_ratio,
+                bass_ratio, high_ratio, env_mean, frame.rhythm, frame.out.keyClarity, frame.out.fluxVariance,
+                frame.out.rawLevel, frame.out.tempoAcConf, frame.out.tempoAc, frame.odfEnvMean, frame.odfEnvStd );
     }
 
     // Music-or-speech is a property of the SOURCE: it holds for minutes, so the

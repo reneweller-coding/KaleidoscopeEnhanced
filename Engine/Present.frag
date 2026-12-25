@@ -60,7 +60,8 @@ uniform float     audioChromaHue; ///< harmony → global hue shift (0 = neutral
 uniform float     audioBeat;      ///< beat → extra bloom on hits
 uniform float     audioDownbeat;  ///< bigger accent on the bar's "1"
 uniform float     audioOnset;     ///< full-spectrum onset (snares/claps/melodic) → cone pulse
-uniform float     time;           ///< for the slow moving-head beam sweep
+uniform float     time;           ///< The show's seconds, for what turns and sways slowly (a loopClock(): starts over).
+uniform float     edgeDrift;      ///< Drift of the noise that frays the artist picture's edge, in cells (0..1000).
 uniform float     audioChase;     ///< 0..1, glides 1/4 per onset (~200 ms) → corner-cone colour chase
 uniform float     lightShow;      ///< 1 = stage lamps (cones/haze/mirror-ball/gobo) on, 0 = off
 uniform float     strictLight;    ///< 1 = strict light protection: lamps and titles without beat pulses
@@ -313,6 +314,23 @@ float vnoise2( vec2 p )
     f = f * f * ( 3.0 - 2.0 * f );
     float a = hash21( i ), b = hash21( i + vec2( 1.0, 0.0 ) );
     float cc = hash21( i + vec2( 0.0, 1.0 ) ), dd = hash21( i + vec2( 1.0, 1.0 ) );
+    return mix( mix( a, b, f.x ), mix( cc, dd, f.x ), f.y );
+}
+/**  Smooth 2D value noise, 0..1, that repeats after 1000 cells in x, so that a drift can start over.
+ *
+ * @param p  The point, x from -32 to 1032. (in)
+ *
+ * @return
+ *   The noise value: vnoise2()'s below 967.
+ **/
+float driftNoise( vec2 p )
+{
+    vec2 i = floor( p ), f = fract( p );
+    f = f * f * ( 3.0 - 2.0 * f );
+    vec2 at = vec2( i.x, i.x + 1.0 );
+    at -= 1000.0 * floor( ( at + 32.0 ) / 1000.0 );
+    float a = hash21( vec2( at.x, i.y ) ), b = hash21( vec2( at.y, i.y ) );
+    float cc = hash21( vec2( at.x, i.y + 1.0 ) ), dd = hash21( vec2( at.y, i.y + 1.0 ) );
     return mix( mix( a, b, f.x ), mix( cc, dd, f.x ), f.y );
 }
 /**  Coordinate in the title texture of a centred screen point.
@@ -974,7 +992,7 @@ void main()
                             * smoothstep( 0.0, 0.16, 1.0 - a.x )
                             * smoothstep( 0.0, 0.16, 1.0 - a.y );
             // An organic frayed edge instead of a clean one.
-            feather *= 0.62 + 0.38 * vnoise2( a * 6.0 + vec2( time * 0.05, 0.0 ) );
+            feather *= 0.62 + 0.38 * driftNoise( a * 6.0 + vec2( edgeDrift, 0.0 ) );
 
             float aa = feather * artistAlpha;
             c = mix( c, img, aa * 0.78 );
