@@ -225,4 +225,5 @@ four calm ones (the fourth has a slow beat) and 0 % in a ritual demo without a b
 of them for formulas too: `audioKickNext`, `audioSnareNext`, `audioHatNext`, `audioGroove[48]`, `audioGrooveBar`,
 `audioGrooveSure[3]`, `audioGrooveConf`, `audioFill`, `audioDensity`, `audioSyncopation`, `audioSwing`, `audioBarConf`,
 `audioPhraseConf`, `audioSoundLayerLevel[8]`, `audioSoundLayerBright[8]`, `audioSoundLayerTonal[8]`, `audioBassPitch`,
-`audioBassLean`, `audioBassConf`.  No scene uses them yet, so of all this only the bar and the phrase change a picture.
+`audioBassLean`, `audioBassConf`.  In a scene that reads none of them, the
+bar, the phrase and the downbeats are what changes.
