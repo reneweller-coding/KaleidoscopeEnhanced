@@ -1342,6 +1342,24 @@ bool SceneScheduler::wantsWhole( unsigned int idx ) const
     return m_wholeAsked >= 0.f || ( m_texState == 0 && m_aloneFor < WholeFor );
 }
 
+bool SceneScheduler::showsLabTrip() const
+{
+    return m_labTrip.at( m_actTexture ) || ( m_texState != 0 && onLabTrip( m_nextTexture ) );
+}
+
+void SceneScheduler::takePlainFx()
+{
+    for ( unsigned int i = 0; i < m_fxShaders->size(); ++i )
+    {
+        const char *frag = ( *m_fxShaders )[i]->fragmentName();
+        if ( frag && strcmp( fragBase( frag ), "FxPlain.frag" ) == 0 )
+        {
+            m_nextFx = i;
+            return;
+        }
+    }
+}
+
 bool SceneScheduler::holdsPhoto() const
 {
     if ( !m_labTrip.begun() )
@@ -1626,13 +1644,25 @@ void SceneScheduler::tickFx( const Tick &t, bool trueStereoHold )
                                    && ( m_sceneFadeMin > 0.f || t.timingScale < DroneTiming );
         const bool  soft_trigger = forced_c && !m_forceFxIsManual && !calm_trigger && m_forceFxSoft;
         const float min_stay = calm_trigger ? 20.f : 0.6f;
+        // On a photo's journey through the labs (LabJourney.h) the photo stands whole now and then, and what takes it
+        // apart is the lab: an overlay that moves the picture leaves as the first lab comes on, and none comes.
+        // FxChain over the BandLab showed a kaleidoscope where the whole photo was (25.12.2026).
+        bool leaves = false;
+        if ( showsLabTrip() )
+        {
+            if ( static_cast<int>( m_nextFx ) != m_fxByHand && !isMeshCalmFx( comb[m_nextFx]->fragmentName() ) )
+                takePlainFx();
+            leaves = static_cast<int>( m_actFx ) != m_fxByHand && !isMeshCalmFx( comb[m_actFx]->fragmentName() );
+        }
         // The true-stereo hold freezes combine switching: an eye-packed 3D
         // frame must not enter a combine cross-fade (the pending change fires
         // as soon as the hold lifts).
         if ( !trueStereoHold
-             && ( ts > m_fxFadeDur || ( forced_c && ts > min_stay ) ) )
+             && ( ts > m_fxFadeDur || leaves || ( forced_c && ts > min_stay ) ) )
         {
-            if ( !m_pendingFxChange || forced_c )
+            if ( leaves && !forced_c && ts <= m_fxFadeDur )
+                m_fxChangeWhy = "labs";
+            else if ( !m_pendingFxChange || forced_c )
                 m_fxChangeWhy = !forced_c || ( calm_trigger && ts > m_fxFadeDur ) ? "timer"
                                 : m_forceFxIsManual                               ? "manual"
                                 : calm_trigger                                    ? "music-calm"
@@ -1775,7 +1805,7 @@ void SceneScheduler::beginFxSolo( const Tick &t )
         // accent variety survives: a model can still get godrays, a halftone,
         // a colour grade, just nothing that displaces the frame.
         const bool mesh_calm_needed =
-            tex[m_actTexture]->isMeshScene()
+            tex[m_actTexture]->isMeshScene() || showsLabTrip()
             || ( m_texState != 0 && tex[m_nextTexture]->isMeshScene() );
         // forceFx() bypasses every acceptance test below -- the whole point
         // of an FX sweep is to see the one that was ASKED for, including
@@ -1783,6 +1813,7 @@ void SceneScheduler::beginFxSolo( const Tick &t )
         if ( m_forcedNextFx >= 0 && m_forcedNextFx < static_cast<int>( comb.size() ) )
         {
             m_nextFx = static_cast<unsigned int>( m_forcedNextFx );
+            m_fxByHand = m_forcedNextFx;
             m_forcedNextFx = -1;
         }
         else
@@ -1800,27 +1831,13 @@ void SceneScheduler::beginFxSolo( const Tick &t )
             // Unlucky rolls on a mesh scene fall back to the pass-through --
             // never to a warping overlay.
             if ( mesh_calm_needed && !isMeshCalmFx( comb[m_nextFx]->fragmentName() ) )
-            {
-                for ( unsigned int i = 0; i < comb.size(); ++i )
-                {
-                    const char *frag = comb[i]->fragmentName();
-                    if ( !frag )
-                        continue;
-                    const char *base = frag;
-                    for ( const char *q = frag; *q; ++q )
-                        if ( *q == '\\' || *q == '/' )
-                            base = q + 1;
-                    if ( strcmp( base, "FxPlain.frag" ) == 0 )
-                    {
-                        m_nextFx = i;
-                        break;
-                    }
-                }
-            }
+                takePlainFx();
         } // end: no forced FX choice
     }
 
     m_fxInterp = 1.0;
+    if ( m_fxByHand != static_cast<int>( m_actFx ) && m_fxByHand != static_cast<int>( m_nextFx ) )
+        m_fxByHand = -1; // it has had its time
 
     m_fxFadeDur = static_cast<float>( comb[m_actFx]->getTimeSolo() ) / t.timingScale;
 

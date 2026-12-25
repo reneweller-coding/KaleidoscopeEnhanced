@@ -530,7 +530,8 @@ public:
      *
      * @return
      *   "timer", "music" (a section trigger), "music-calm" (such a trigger in a calm preset, taken as a natural
-     *   change after 20 s), "music-soft" (into a calmer section), "manual" or "start" -- as changeWhy() for the scene.
+     *   change after 20 s), "music-soft" (into a calmer section), "labs" (one that moves the picture leaves a photo's
+     *   journey), "manual" or "start" -- as changeWhy() for the scene.
      **/
     const char *fxChangeWhy() const { return m_fxChangeWhy; }
     /**  Why the last scene change came.
@@ -539,7 +540,8 @@ public:
      *   "timer" (the scene's solo time ran out), "music" (a section, novelty or drop trigger cut the solo short),
      *   "music-calm" (such a trigger in a calm preset, taken as a natural change after 20 s), "music-soft" (a section
      *   calmer than the last, Tick::sectionFalls: a natural change faded over two to four bars), "drop" (a drop cut),
-     *   "manual" (a key, the remote, a forced scene) or "start" before the first change.
+     *   "whole" (a lab hands its photo on, LabJourney), "manual" (a key, the remote, a forced scene) or "start" before
+     *   the first change.
      *
      * For the scene plan run (Kaleidoscope.exe --schedule, ScheduleSim.h), which checks each kind against its rule.
      **/
@@ -893,6 +895,14 @@ private:
      *   or else when the visit is over.
      **/
     bool handsOver( const Tick &t, float ts, bool turns );
+    /**  Whether a lab of a photo's journey is on screen, alone or in a fade.
+     *
+     * @return
+     *   True if so: only overlays that leave the picture where it is may lie over it.
+     **/
+    bool showsLabTrip() const;
+    /** The overlay to come is FxPlain, if the preset has it (else it stays the one that was rolled). */
+    void takePlainFx();
     /** Without a word from the lab (the scene plan run): how long it takes to show its photo whole, seconds. */
     static constexpr float WholeAfter = 4.f;
     /** How long the photo stands whole before the hand-over begins, and in the next lab after it is over, seconds. */
@@ -922,6 +932,7 @@ private:
     std::string                         m_lastLab;               ///< File name of the lab shown last.
     LabJourney                          m_labTrip; ///< The journeys of one photo through several laboratories.
     std::function<bool( unsigned int )> m_wholeIn;               ///< setWholeCallback()
+    int   m_fxByHand = -1;     ///< The overlay forceFx() asked for, while it is on or to come: it stays on a journey.
     float m_wholeAsked = -1.f; ///< Seconds since the lab on screen was asked for the whole photo; below 0: it was not.
     float                               m_wholeStood = 0.f;      ///< Seconds it has stood whole since.
     float m_aloneFor = 0.f;  ///< Seconds the scene on screen has been alone there (a held look's clocks stand).

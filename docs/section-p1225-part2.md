@@ -37,5 +37,21 @@ the fade.  A lab that has not got there after 22 s hands over as it is.  Musical
 hand, the remote and the picture guard do not, and a held look (pin) stays in its looks.  The photo's own clock waits
 from the fade into the first lab until the last one leaves (`holdsPhoto()`); a photo asked for by hand still comes.
 
+**What lies over it.**  The first film of a journey showed a kaleidoscope where the BandLab had its photo whole: the
+overlay FxChain, which walks chains of its own over the finished picture; the hand-over before it had double outlines at
+the rim for the same reason.  From the first lab's fade until the last lab leaves only overlays that leave the picture where
+it is may lie over it (the list that already guards the models), and one that does not leaves with the first lab.  One
+chosen by hand stays.
+
 **Checks.**  The self test plays 20000 scene changes (8 checks).  `--schedule` writes a line `labtrip`, and
-`Tools/check_schedule.py` has the rule of the same name; `--evening` prints the journeys with their times.
+`Tools/check_schedule.py` has the rule of the same name; `--evening` prints the journeys with their times.  The plan run now reads the chain labs with their
+passes, as the show does; without them the flat one never took part.
+
+An evening of two presets (6 h of silence, 3 h of the 128-BPM structure track; no violation):
+
+| preset | music | journeys an hour | of the visits to labs | labs a journey | a visit | share of the labs |
+|---|---|---|---|---|---|---|
+| Psychedelic | silence | 2.8 | 33 % | 4.2 | 70 s | 50.2 % of 50 % |
+| Psychedelic | 128 BPM | 4.3 | 27 % | 3.9 | 50 s | 50.3 % of 50 % |
+| Ambient | silence | 1.0 | 19 % | 4.0 | 89 s | 34.5 % of 35 % |
+| Ambient | 128 BPM | 0.7 | 12 % | 4.5 | 65 s | 34.8 % of 35 % |
