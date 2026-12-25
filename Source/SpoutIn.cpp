@@ -50,11 +50,12 @@ static void allocTexture( unsigned w, unsigned h )
     glBindTexture( GL_TEXTURE_2D, s_tex );
     glTexImage2D( GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0,
                   GL_RGBA, GL_UNSIGNED_BYTE, nullptr );
-    // The kaleidoscope folds TILE the source image, so wrap like the photos.
+    // The scenes tile the source image, so it wraps like the photos: there and back, no edge.
+    const GLint wrap = 0x8370; // GL_MIRRORED_REPEAT
     glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR );
     glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR );
-    glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT );
-    glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT );
+    glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap );
+    glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap );
     glBindTexture( GL_TEXTURE_2D, 0 );
     s_w = w;
     s_h = h;

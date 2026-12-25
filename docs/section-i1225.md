@@ -136,6 +136,18 @@ scenes not measured yet, by few means that are worth knowing:
 - *A round has to end as it began.*  Rings, packets, lanterns and sparks start and end outside the picture, or at strength
   nought; a mode takes its pace from its own number, so that it does not change it when it moves from one slot to the other.
 - *`floor(x) + 1` is not the next step's `floor(x)`* once the driver has folded the sum into a hash: the step is a whole number.
+- *`abs(atan(y, x))` is `atan(abs(y), x)`*: the same angle both ways round, and no jump for anybody to find.
+- *What is summed over the nearest whirls, signs or lamps has to be gone where the count ends*, or the end is an edge that
+  moves through the picture (`KarmanVortexStreet`), and what the eye passes has to stay until it is passed (`NeonSignAlley`).
+
+**The photo's edge, looked for everywhere.**  The next 415 flat scenes brought 41 reports, 28 of them real, and beside them
+something no bench had asked for: about 300 scenes laid the photo edge to edge.  The photos' textures are
+`GL_MIRRORED_REPEAT` and run back by themselves beyond an edge; only a `fract()` or a `mod()` in the shader cuts them there.
+All of them go there and back now, the ones round an angle over a whole turn.  Within the photo nothing has changed.
+`Tools/check_photo_edges.py` keeps it so (release check and CI): it follows a lookup's place back to a `fract()`, takes the
+folds and the random numbers out, and compares what is left with `Tools/photo_edges_baseline.tsv`, 57 places where the number
+is one for a whole tile, a ring or a bead.  Nine kaleidoscopes and crowns had a broken number of mirrors, so that one sector
+was cut off; a search for a full turn divided by an unrounded knob found them.
 
 **Switches.**  The presets' `modAmount` scales the music as well as the drift.  `musicPlay=<0..2>` in
 `kaleidoscope_settings.ini` scales the music alone (0: the drift as before), `KALEIDO_MUSIC_PLAY=<factor>` for one run,
