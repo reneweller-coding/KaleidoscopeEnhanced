@@ -54,7 +54,7 @@ const float Healing = 5.0;                ///< the seconds in which the photo he
 const float CrackTurn = 21.0;             ///< the seconds from one set of cracks to the next
 
 const int TMatter = 0;   ///< xy how far the colours of a cell come from (cells), z the relief (-1..1), w water
-const int TCover = 1;    ///< x the second photo's cover, y its age, then the rest of its place (s), z what is burnt away
+const int TCover = 1;    ///< x cushions, y their age, then the rest of their place (s), z what is burnt away, w paint: each shows the other photo
 const int TPigment = 2;  ///< rgb colour that was carried here (times its amount), a its amount
 const int TWorkA = 3;    ///< the field of the process at work
 const int TWorkB = 4;    ///< its second field
@@ -90,11 +90,12 @@ float gAge;       ///< its age in seconds
 float gEnv;       ///< how much it works, 0..1
 float gMend;      ///< the healing before it, 0..1
 float gMood;      ///< how bright the chords have been for some seconds, -1..1
+float gMost;      ///< which photo lay on top of most of the canvas as the process began, 0 or 1
 int   gVar;       ///< its variant
 float gPace;      ///< the pace, about 1
 float gTime;      ///< seconds since the scene began
 vec2  gDir;       ///< the wind, the slope, the way: a unit vector
-float gPuff;      ///< 1: the second photo grows in cushions, 0: it lies flat, like paint
+float gPuff;      ///< 1: what has grown stands in cushions, 0: it lies flat, like paint
 float gGrain;     ///< the size of the cushions
 vec4  gCam;       ///< the camera: xy its place in the room it has, z zoom (powers of two), w its turn
 vec4  gScope;     ///< x tilt, y how far off the middle the petals' mirrors meet, z the inner radius of the triangle of mirrors, w their roll
@@ -225,6 +226,7 @@ void readControl(bool soft)
     gEnv = b.x;
     gMend = b.y;
     gMood = ctl(9).z;
+    gMost = ctl(9).w;
     gVar = int(ctl(1).z + 0.5);
     gPace = b.w;
     gDir = d.xy / max(length(d.xy), 1e-3);
@@ -366,6 +368,55 @@ vec4 viewBox(float further)
     gScope = keep;
     return vec4(0.5 * (lo + hi), 0.5 * (hi - lo));
 }
+
+// ---- two photos, one on top ----
+
+/**  One of two, but not both: what lies on top of something that shows the other photo already shows the first again.
+ *
+ * @param a  The one, 0..1. (in)
+ * @param b  The other, 0..1. (in)
+ *
+ * @return
+ *   0..1.
+ **/
+float either(float a, float b) { return a + b - 2.0 * a * b; }
+
+/**  Which photo lies on top at a cell: paint, cushions that lie flat and what is burnt away each show the other one.
+ *  Every process works on the photo on top, whichever it is, and brings up the one below.
+ *
+ * @param b  The cover there (TCover). (in)
+ *
+ * @return
+ *   0 the first photo, 1 the second.
+ **/
+float topOf(vec4 b)
+{
+    return either(either(smoothstep(0.42, 0.58, b.w), smoothstep(0.42, 0.58, b.x) * (1.0 - gPuff)), smoothstep(0.6, 0.66, b.z));
+}
+
+/**  The photo that lies on top at a place; with 1 - two the one below it.
+ *
+ * @param uv   The place in the photo. (in)
+ * @param lod  The mip level. (in)
+ * @param two  Which one lies on top (topOf()). (in)
+ *
+ * @return
+ *   Its colour there.
+ **/
+vec3 onTop(vec2 uv, float lod, float two)
+{
+    if (two <= 0.0) return imgLod(uv, lod);
+    return two >= 1.0 ? imgB(uv, lod) : mix(imgLod(uv, lod), imgB(uv, lod), two);
+}
+
+/**  The cover, its cushions one with the paint once they lie flat.
+ *
+ * @param b  The cover at a cell (TCover). (in)
+ *
+ * @return
+ *   The same, x 0 when gPuff is.
+ **/
+vec4 flattened(vec4 b) { return gPuff > 0.0 ? b : vec4(0.0, b.yz, either(b.x, b.w)); }
 
 // ---- the control row ----
 
@@ -590,7 +641,7 @@ vec4 controlStep(int x)
         float puff = gProc == PMoss ? 1.0 : 0.0;
         if (fresh) return vec4(to, puff, 0.0);
         bool first = gAge < 0.5 * Dt && (gMend <= 0.0 || gMend >= 1.0);   // the first step of a process: nothing shows it yet
-        return vec4(first ? to : mix(ctl(2).xy, to, 0.002), mix(ctl(2).z, puff, Dt / 1.5), stateFrame * Dt);
+        return vec4(first ? to : mix(ctl(2).xy, to, 0.002), clamp(ctl(2).z + (puff > 0.5 ? Dt : -Dt) / 1.5, 0.0, 1.0), stateFrame * Dt);
     }
     if (x >= 3 && x <= 6) return ctlCamera(x, fresh);
     if (x == 7 || x == 12) return ctlLamp(x, fresh);
@@ -599,12 +650,17 @@ vec4 controlStep(int x)
         if (fresh) return vec4(1.0, 1.0, 0.0, 0.0);
         return vec4(audioKick, audioSnare, gHit.x > 0.5 ? 0.0 : q.z + Dt, gHit.x > 0.5 ? q.w + 1.0 : q.w);
     }
-    if (x == 9) {                                             // the great hits: at least 1.1 s apart; the time since, their number, the mood
+    if (x == 9) {                                             // the great hits: at least 1.1 s apart; the time since, their number; the mood, the photo on top
         vec4 q = ctl(9);
         float mood = clamp(2.2 * (audioValence - 0.55), -1.0, 1.0);
         if (fresh) return vec4(0.0, 0.0, mood, 0.0);
         mood = mix(q.z, mood, Dt / 3.0);
-        return greatHit() ? vec4(0.0, q.y + 1.0, mood, 0.0) : vec4(q.x + Dt, q.y, mood, 0.0);
+        if (gAge < Dt * 1.5) {
+            float two = 0.0;
+            for (int k = 0; k < 144; ++k) two += topOf(cellAt(TCover, ivec2(20 + 40 * (k % 16), 20 + 40 * (k / 16))));
+            q.w = step(72.0, two);
+        }
+        return greatHit() ? vec4(0.0, q.y + 1.0, mood, q.w) : vec4(q.x + Dt, q.y, mood, q.w);
     }
     if (x == 10) {                                            // what may change only while nobody sees it
         vec4 q = ctl(10);
@@ -740,9 +796,10 @@ vec4 rested(int tile, ivec2 c)
     } else if (tile == TCover) {
         vec4  l = lap9(TCover, c);
         float nz = valueNoise2(P * 0.12 + 2.0), far = valueNoise2(P * 0.15);
-        v.x = clamp(v.x + 0.2 * l.x + 0.2 * v.x * (1.0 - v.x) * (v.x - 0.55 - 0.3 * nz), 0.0, 1.0);
+        v.xw = clamp(v.xw + 0.2 * l.xw + 0.2 * v.xw * (1.0 - v.xw) * (v.xw - 0.55 - 0.3 * nz), 0.0, 1.0);
         v.y = max(v.y - Dt, 0.0);
         v.z = clamp(v.z + 0.2 * l.z + 0.16 * v.z * (1.0 - v.z) * (v.z - 0.72 - 0.4 * far), 0.0, 1.0);
+        v = flattened(v);
     } else v *= 1.0 - Dt / 16.0;
     return v;
 }
@@ -765,7 +822,7 @@ vec2 mendAt(vec2 P)
 
 // ---- rain and rivers ----
 
-/**  The ground a river runs on: a slope, the photo's brightness as hills, and what the water has carved.
+/**  The ground a river runs on: a slope, the brightness of the photo on top as hills, and what the water has carved.
  *
  * @param c  The cell. (in)
  * @param a  The matter there (TMatter). (in)
@@ -777,7 +834,7 @@ float groundAt(ivec2 c, vec4 a)
 {
     vec2 P = vec2(c) + 0.5;
     float sl = lv(gVar, 1.0, 0.0022, 0.0045), kl = lv(gVar, 2.0, 0.10, 0.28);
-    return -sl * dot(P - 0.5 * TileF, gDir) + kl * luma(imgLod(photoOf(P, a), 2.5)) + 0.55 * a.z;
+    return -sl * dot(P - 0.5 * TileF, gDir) + kl * luma(onTop(photoOf(P, a), 2.5, topOf(cellAt(TCover, c)))) + 0.55 * a.z;
 }
 
 /**  The outflow from a cell with water d and level hi to a neighbour of level hj, when f flowed the step before.
@@ -829,7 +886,7 @@ vec4 rivers(int tile, ivec2 c, vec4 v)
     }
     v = cellAt(TPigment, c) * (1.0 - Dt / 14.0) * (1.0 - all / max(a.w, 1e-5) * 0.98);
     for (int k = 0; k < 4; ++k) v += cellAt(TPigment, c + Way[k]) * (inF[k] / max(dn[k], 1e-5)) * 0.98;
-    return v + go * 0.018 * bite * max(1.0 - v.a, 0.0) * vec4(imgLod(photoOf(P, a), 2.0), 1.0);
+    return v + go * 0.018 * bite * max(1.0 - v.a, 0.0) * vec4(onTop(photoOf(P, a), 2.0, topOf(cellAt(TCover, c))), 1.0);
 }
 
 // ---- frost ----
@@ -890,9 +947,9 @@ vec4 frost(int tile, ivec2 c, vec4 v)
     return vec4(fn, T, an, years);
 }
 
-// ---- the second photo grows over the first ----
+// ---- the photo below grows over the one on top ----
 
-/**  Cushions of the second photo: a front that prefers the first photo's dark places, grows old and dies back from
+/**  Cushions of the photo below: a front that prefers the dark places of the one on top, grows old and dies back from
  *  its oldest part.
  *
  * @param tile  The tile. (in)
@@ -907,7 +964,7 @@ vec4 moss(int tile, ivec2 c, vec4 v)
     if (tile != TCover) return v;
     vec4  b = cellAt(TCover, c);
     vec2  P = vec2(c) + 0.5;
-    float dark = 1.0 - luma(imgLod(P / TileF, 3.0)), nz = valueNoise2(P * 0.09 + 9.0 * seedP) * 0.6 + 0.4 * valueNoise2(P * 0.24 + 3.0);
+    float dark = 1.0 - luma(onTop(P / TileF, 3.0, topOf(b))), nz = valueNoise2(P * 0.09 + 9.0 * seedP) * 0.6 + 0.4 * valueNoise2(P * 0.24 + 3.0);
     float a = 0.42 - 0.38 * gEnv * gPace * (0.65 + 0.7 * dark) + 0.5 * (nz - 0.5) - 0.12 * clamp(cellAt(TMatter, c).w * 10.0, 0.0, 1.0);
     float life = lv(gVar, 6.0, 6.0, 10.0) * (0.7 + 0.6 * nz);
     bool  lives = b.x > 0.5;
@@ -983,7 +1040,7 @@ vec4 marble(int tile, ivec2 c, vec4 v)
     vec3 f = paintFrom(P);
     if (f.z > 0.5) {
         if (tile == TMatter) return vec4(f.xy - P, 0.0, 0.0);
-        return tile == TCover ? vec4(f.z < 1.5 ? 1.0 : 0.0, 0.0, 0.0, 0.0) : vec4(0.0);
+        return tile == TCover ? vec4(0.0, 0.0, 0.0, f.z < 1.5 ? 1.0 : 0.0) : vec4(0.0);
     }
     vec2 d = f.xy - P;
     bool still = dot(d, d) < 1e-9;
@@ -994,8 +1051,8 @@ vec4 marble(int tile, ivec2 c, vec4 v)
     }
     if (tile == TPigment) return (still ? cellAt(TPigment, c) : max(cellSharp(TPigment, f.xy), 0.0)) * (1.0 - Dt / 16.0);
     vec4 b = still ? cellAt(TCover, c) : cellSharp(TCover, f.xy);
-    b.x = clamp(b.x + (still ? 0.0 : 0.12 * b.x * (1.0 - b.x) * (b.x - 0.5)), 0.0, 1.0);
-    return gEnv < 0.99 && gAge > 3.0 ? v : vec4(b.x, 0.0, clamp(b.z - Dt / 3.0, 0.0, 1.0), 0.0);
+    if (!still) b.zw = clamp(b.zw + 0.12 * b.zw * (1.0 - b.zw) * (b.zw - 0.5), 0.0, 1.0);   // the edges stay sharp however far they are drawn out
+    return gEnv < 0.99 && gAge > 3.0 ? v : flattened(b);
 }
 
 // ---- sand ----
@@ -1048,13 +1105,17 @@ vec4 fire(int tile, ivec2 c, vec4 v)
     bool  alive = gEnv > 0.98 || gAge < 3.0;
     if (tile == TCover) {                                     // the edge stays smooth, and crumbs between two fronts vanish
         float z = b.z + 0.05 * lap9(TCover, c).z + 0.08 * b.z * (1.0 - b.z) * (b.z - 0.5);
-        return vec4(v.xy, alive ? clamp(z + w.z * w.y * Dt / 0.3, 0.0, 1.0) : v.z, 0.0);
+        return vec4(v.xy, alive ? clamp(z + w.z * w.y * Dt / 0.3, 0.0, 1.0) : v.z, v.w);
+    }
+    if (tile == TMatter || tile == TPigment) {                // what was carried to a place burns with it
+        float k = 1.0 - min(w.y * Dt / 0.06, 1.0);
+        return tile == TMatter ? vec4(v.xy * k, v.zw) : v * k;
     }
     if (tile != TWorkA) return v;
     vec4  a = cellAt(TMatter, c);
     vec2  uv = photoOf(P, a);
     float nz = 0.6 * valueNoise2(P * 0.06 + 5.0 * seedP) + 0.4 * valueNoise2(P * 0.19), rest = lv(gVar, 12.0, 3.0, 5.5);
-    float ign = 0.27 + 0.35 * clamp(luma(imgLod(uv, 3.0)) - luma(imgLod(uv, 7.0)), -0.3, 0.3) + 0.34 * (nz - 0.5) + clamp(6.0 * a.w, 0.0, 1.0);
+    float two = topOf(b), ign = 0.27 + 0.35 * clamp(luma(onTop(uv, 3.0, two)) - luma(onTop(uv, 7.0, two)), -0.3, 0.3) + 0.34 * (nz - 0.5) + clamp(6.0 * a.w, 0.0, 1.0);
     if (alive && w.w <= 0.0 && w.x > ign) w.zw = vec2(b.z > 0.5 ? -1.0 : 1.0, rest + 0.45);
     float on = alive ? smoothstep(rest, rest + 0.1, w.w) : 0.0;
     float heat = w.x + 0.1 * lap9(TWorkA, c).x - w.x * Dt / 0.22 + on * Dt * 14.0 * gPace + gEnv * 3.0 * germs(P, 8.0, 0.5);
@@ -1085,8 +1146,8 @@ vec4 seaAt(vec2 P)
     return vec4(s - dot(q, u) - far - 60.0 * (1.0 - gEnv), go * reach * 2.0 * far / T, k, f);
 }
 
-/**  Waves that wash over the canvas, smooth what stands and carry off what lies on it; every other one brings the
- *  second photo.
+/**  Waves that wash over the canvas, smooth what stands and carry off what lies on it; the first brings the photo that
+ *  does not lie there, the next the other one again.
  *
  * @param tile  The tile. (in)
  * @param c     The cell. (in)
@@ -1102,9 +1163,9 @@ vec4 tide(int tile, ivec2 c, vec4 v)
     float under = smoothstep(0.0, 6.0, s.x);
     if (tile == TMatter) { v.w = max(v.w, 0.12 * under); v.xyz *= 1.0 - under * Dt / 1.2; return v; }
     if (tile == TCover) {
-        vec4  b = cellAt(TCover, c);
+        vec4  b = flattened(cellAt(TCover, c));
         if (gEnv < 0.99 && gAge > 3.0) return v;              // the last wave leaves what it has brought
-        return vec4(mix(b.x, mod(s.z, 2.0) < 0.5 ? 1.0 : 0.0, under * Dt / 0.5), 0.0, v.z * (1.0 - under * Dt / 0.8), 0.0);
+        return vec4(b.x * (1.0 - under * Dt / 0.5), 0.0, v.z * (1.0 - under * Dt / 0.8), mix(b.w, mod(s.z + gMost, 2.0) < 0.5 ? 1.0 : 0.0, under * Dt / 0.5));
     }
     if (tile == TPigment) return v * (1.0 - under * Dt);
     if (tile != TWorkA) return v;
@@ -1130,14 +1191,14 @@ vec4 skin(int tile, ivec2 c, vec4 v)
     if (tile != TWorkA) return v;
     vec2  P = vec2(c) + 0.5, uv = photoOf(P, cellAt(TMatter, c));
     vec4  w = cellAt(TWorkA, c), a = vec4(0.0), d = vec4(0.0);
-    float fine = abs(luma(imgLod(uv, 1.5)) - luma(imgLod(uv, 4.5)));
+    float two = topOf(cellAt(TCover, c)), fine = abs(luma(onTop(uv, 1.5, two)) - luma(onTop(uv, 4.5, two)));
     float s = mix(w.z <= 0.0 ? 2.0 : w.z, mix(lv(gVar, 8.0, 1.1, 1.7), 0.72, smoothstep(0.0, 0.14, fine)), w.z <= 0.0 ? 1.0 : 0.003);
     for (int k = 0; k < 4; ++k) { a += cellLin(TWorkA, P + s * vec2(Ring8[k])); d += cellLin(TWorkA, P + s * vec2(Ring8[k + 4])); }
     vec4  l = 0.2 * a + 0.05 * d - w;
     int   k = lk(gVar, 9.0, 4);
     vec2  fk = k == 0 ? vec2(0.0545, 0.0620) : k == 1 ? vec2(0.0367, 0.0630) : k == 2 ? vec2(0.0290, 0.0570) : vec2(0.0390, 0.0588);
     float way = lv(gVar, 9.5, 0.0, 6.283185);                 // and its kind goes to and fro in slow waves
-    fk.y += 0.012 * (1.0 - gEnv) + 0.0015 * (luma(imgLod(uv, 4.0)) - luma(imgLod(uv, 9.0))) + 0.0009 * sin(dot(P, vec2(cos(way), sin(way))) / lv(gVar, 9.7, 38.0, 70.0) - 0.55 * gAge) - (gMood > 0.0 ? 0.0011 : 0.0004) * gMood;
+    fk.y += 0.012 * (1.0 - gEnv) + 0.0015 * (luma(onTop(uv, 4.0, two)) - luma(onTop(uv, 9.0, two))) + 0.0009 * sin(dot(P, vec2(cos(way), sin(way))) / lv(gVar, 9.7, 38.0, 70.0) - 0.55 * gAge) - (gMood > 0.0 ? 0.0011 : 0.0004) * gMood;
     float U = 1.0 - w.x, V = w.y, r = U * V * V;
     U += -l.x - r + fk.x * (1.0 - U);
     V += 0.5 * l.y + r - (fk.x + fk.y) * V;
@@ -1240,7 +1301,7 @@ vec4 threads(int tile, ivec2 c, vec4 v)
     }
     if (tile == TPigment) {
         if (got.w > 0.0) {                                    // a tip brings the colour along from where it was
-            vec4 q = cellLin(TPigment, P + got.xy - 1.4 * vec2(cos(got.z), sin(got.z))), ph = vec4(imgLod(photoOf(P, cellAt(TMatter, c)), 3.0), 1.0);
+            vec4 q = cellLin(TPigment, P + got.xy - 1.4 * vec2(cos(got.z), sin(got.z))), ph = vec4(onTop(photoOf(P, cellAt(TMatter, c)), 3.0, topOf(cellAt(TCover, c))), 1.0);
             v = mix(v, mix(ph, q / max(q.a, 1e-3), smoothstep(0.05, 0.3, q.a) * 0.985), 0.25);
         }
         return v + 0.02 * lap9(TPigment, c);
@@ -1283,23 +1344,24 @@ float thin() { return lv(gVar, 29.0, 0.0, 0.18); }
 
 // ---- streams ----
 
-/**  The way along the second photo's contours: around its lights one way, around its darks the other.
+/**  The way along a photo's contours: around its lights one way, around its darks the other.
  *
- * @param P  The place, in cells. (in)
+ * @param P    The place, in cells. (in)
+ * @param two  Which photo, 0 or 1 (onTop()). (in)
  *
  * @return
  *   The way, 0..1 long.
  **/
-vec2 contour(vec2 P)
+vec2 contour(vec2 P, float two)
 {
     vec2 e = vec2(9.0, 0.0);
-    vec2 g = vec2(luma(imgB((P + e.xy) / TileF, 4.5)) - luma(imgB((P - e.xy) / TileF, 4.5)), luma(imgB((P + e.yx) / TileF, 4.5)) - luma(imgB((P - e.yx) / TileF, 4.5)));
+    vec2 g = vec2(luma(onTop((P + e.xy) / TileF, 4.5, two)) - luma(onTop((P - e.xy) / TileF, 4.5, two)), luma(onTop((P + e.yx) / TileF, 4.5, two)) - luma(onTop((P - e.yx) / TileF, 4.5, two)));
     return vec2(-g.y, g.x) / (length(g) + 0.03);
 }
 
-/**  The second photo rises as a relief where a hit has wetted the first (heightOf()), and the first one's colours
- *  flow around its shapes and back home again: WorkA how wet.  Along its own contours a photo flows without a
- *  change that could be seen.
+/**  The photo below rises as a relief where a hit has wetted the one on top (heightOf()), whose colours flow around
+ *  its shapes and back home again: WorkA how wet.  Along its own contours a photo flows without a change that could
+ *  be seen.
  *
  * @param tile  The tile. (in)
  * @param c     The cell. (in)
@@ -1317,7 +1379,7 @@ vec4 stream(int tile, ivec2 c, vec4 v)
     }
     if (tile != TMatter) return v;
     float T = lv(gVar, 16.0, 15.0, 22.0);
-    vec2  d = contour(P) * smoothstep(0.0, 0.8, cellAt(TWorkA, c).x) * gEnv * gPace * inner(P, 40.0) * lv(gVar, 17.0, 20.0, 42.0) * sin(6.2831853 * gAge / T) * Dt;
+    vec2  d = contour(P, 1.0 - topOf(cellAt(TCover, c))) * smoothstep(0.0, 0.8, cellAt(TWorkA, c).x) * gEnv * gPace * inner(P, 40.0) * lv(gVar, 17.0, 20.0, 42.0) * sin(6.2831853 * gAge / T) * Dt;
     vec4  a = cellSharp(TMatter, P - d);
     return vec4((a.xy - d) * (1.0 - Dt / mix(5.0, 25.0, gEnv)) + 0.01 * lap9(TMatter, c).xy, v.zw);
 }
@@ -1340,7 +1402,7 @@ float heightOf(ivec2 c)
     if (gProc == PSand) h += on * 1.15 * lv(gVar, 7.0, 1.0, 1.7) * w.x;
     if (gProc == PSkin) h += on * 3.0 * smoothstep(0.08, 0.34, w.w);
     if (gProc == PThreads) h += on * 5.0 * smoothstep(0.1 + thin(), 1.4 + 1.5 * thin(), cellAt(TWorkB, c).y);
-    if (gProc == PStream) h += on * smoothstep(0.0, 0.8, w.x) * (3.0 * luma(imgLod(photoOf(vec2(c) + 0.5, a), 2.0)) + 7.0 * luma(imgB((vec2(c) + 0.5) / TileF, 2.5)));
+    if (gProc == PStream) h += on * smoothstep(0.0, 0.8, w.x) * (3.0 * luma(onTop(photoOf(vec2(c) + 0.5, a), 2.0, topOf(b))) + 7.0 * luma(onTop((vec2(c) + 0.5) / TileF, 2.5, 1.0 - topOf(b))));
     return h;
 }
 
@@ -1517,19 +1579,20 @@ Plate plateAt(vec2 z)
     return s;
 }
 
-/**  The photo's brightest colours near a place: for gold, embers, foam.
+/**  The brightest colours near a place of the photo on top: for gold, embers, foam.
  *
- * @param uv  The place in the photo. (in)
+ * @param uv   The place in the photo. (in)
+ * @param two  Which photo lies on top (topOf()). (in)
  *
  * @return
  *   The colour, its strongest part 1.
  **/
-vec3 brightOf(vec2 uv)
+vec3 brightOf(vec2 uv, float two)
 {
     vec3 best = vec3(0.0);
     float top = -1.0;
     for (int i = 0; i < 5; ++i) {
-        vec3 k = imgLod(i == 0 ? uv : vec2(0.2 + 0.6 * float(i & 1), i < 3 ? 0.25 : 0.75), i == 0 ? 5.0 : 6.0);
+        vec3 k = onTop(i == 0 ? uv : vec2(0.2 + 0.6 * float(i & 1), i < 3 ? 0.25 : 0.75), i == 0 ? 5.0 : 6.0, two);
         float l = luma(k) * (1.0 + 0.8 * satOf(k));
         if (l > top) { top = l; best = k; }
     }
@@ -1577,8 +1640,10 @@ struct Stuff {
     vec2  slope;  ///< how the surface climbs, cells per cell
     vec3  col;    ///< the colour
     float gloss;  ///< how much it mirrors the lamp
-    float lod;    ///< the photos' mip level
+    float lod;    ///< the photos' mip level where they are carried along
+    float fine;   ///< the same where nothing is carried
     float dark;   ///< the photo's own fine relief here: its brightness against its surroundings
+    float two;    ///< which photo lies on top: 0 the first, 1 the second (topOf())
 };
 
 /**  What a process does to the place the photo is read at, before it is read.
@@ -1646,7 +1711,7 @@ void iceOn(inout Stuff s, vec2 c, vec4 wa, float on)
     vec2  way = -g / max(length(g), 0.05);
     float n = needles(c, way) - 0.5, rim = 4.0 * wa.x * (1.0 - wa.x), ring = 0.5 + 0.5 * cos(5.0 * (gAge - wa.w));
     vec2  across = vec2(-way.y, way.x);
-    vec3  seen = imgLod((s.at + 9.0 * n * across) / TileF, s.lod + 1.3), pale = imgLod(s.at / TileF, 6.0);
+    vec3  seen = onTop((s.at + 9.0 * n * across) / TileF, s.lod + 1.3, s.two), pale = onTop(s.at / TileF, 6.0, s.two);
     pale /= max(max(pale.r, max(pale.g, pale.b)), 0.1);
     float l = 0.62 + 0.9 * n + 0.05 * ring;
     seen = mix(seen * 1.08, pale * l, 0.42 + 0.3 * smoothstep(0.0, 0.25, n)) + 0.07 * pale;
@@ -1675,13 +1740,13 @@ void wear(inout Stuff s, vec2 c, vec4 a, vec4 m, vec4 wa, vec4 wb, float on)
     }
     if (gProc == PSkin) {
         float t = smoothstep(0.12, 0.26, wa.w) * on;
-        s.col = mix(s.col, imgB(c / TileF, s.lod) * 1.05, t);
+        s.col = mix(s.col, onTop(c / TileF, s.fine, 1.0 - s.two) * 1.05, t);
         s.gloss = mix(s.gloss, 0.9, t);
     }
-    if (gProc == PSand && lk(gVar, 18.0, 2) == 1) s.col = mix(s.col, imgB(s.at / TileF, s.lod), smoothstep(-0.25, -0.75, wa.x) * on);
+    if (gProc == PSand && lk(gVar, 18.0, 2) == 1) s.col = mix(s.col, onTop(s.at / TileF, s.lod, 1.0 - s.two), smoothstep(-0.25, -0.75, wa.x) * on);
 }
 
-/**  The gap between two pieces: the second photo far below, or lacquer in the photo's brightest colour.
+/**  The gap between two pieces: the other photo far below, or lacquer in the photo's brightest colour.
  *
  * @param col    The colour of the pieces, lit. (in)
  * @param s      What the pixel shows. (in)
@@ -1700,8 +1765,8 @@ vec3 gapOn(vec3 col, Stuff s, vec2 c, vec4 wa, Plate big, Plate small, float px,
     float S = lv(gVar, 13.0, 62.0, 110.0), o = clamp(wa.x, 0.0, 1.0) * on, o2 = smoothstep(0.4, 1.0, o), wide = 7.0 * o * o * (0.4 + 1.1 * big.edge) + 0.5 * o;
     float e = big.d * S - wide, e2 = small.d * S / 3.3 - 0.8 * o2 * small.edge, soft = max(0.75 * px, 0.25);
     float to = dot(big.n, lampAt(c).xy), from = mix(-e, 2.0 * wide + e, smoothstep(-0.25, 0.25, to));   // the way from the piece that stands before the lamp
-    vec3  gold = brightOf(s.at / TileF) * (0.80 + 0.16 * wavy(c * 0.16) - 0.42 * to * clamp(1.0 + e / max(wide, 0.5), 0.0, 1.0));
-    vec3  deep = imgB((c + 2.0 * s.slope) / TileF, s.lod) * (0.22 + 0.78 * smoothstep(0.0, 6.0, from)) * (0.6 + 0.4 * smoothstep(0.0, 2.0, -e));
+    vec3  gold = brightOf(s.at / TileF, s.two) * (0.80 + 0.16 * wavy(c * 0.16) - 0.42 * to * clamp(1.0 + e / max(wide, 0.5), 0.0, 1.0));
+    vec3  deep = onTop((c + 2.0 * s.slope) / TileF, s.fine, 1.0 - s.two) * (0.22 + 0.78 * smoothstep(0.0, 6.0, from)) * (0.6 + 0.4 * smoothstep(0.0, 2.0, -e));
     float lac = smoothstep(0.2, 0.8, wa.z), lip = smoothstep(2.4, 0.0, e) * smoothstep(0.03, 0.2, o);
     col *= 1.0 + 0.45 * lip * clamp(to, -0.8, 1.0);
     col = mix(col, mix(col * 0.25, gold, lac), smoothstep(soft, -soft, e2) * smoothstep(0.4, 0.6, o) * on * 0.8);
@@ -1723,7 +1788,7 @@ vec3 gapOn(vec3 col, Stuff s, vec2 c, vec4 wa, Plate big, Plate small, float px,
  **/
 vec3 seaOn(vec3 col, Stuff s, vec2 c, vec4 wa, vec4 sea, vec3 webs, float on)
 {
-    vec3  pale = brightOf(s.at / TileF);
+    vec3  pale = brightOf(s.at / TileF, s.two);
     pale = mix(vec3(luma(pale)), pale, 0.55);
     float wet = smoothstep(0.0, 2.0, sea.x + 3.0 * s.dark) * on, web = exp(-9.0 * webs.x) * smoothstep(4.0, 40.0, sea.x);
     col = mix(col, col * (0.80 + 0.62 * web) + 0.05 * pale * web, wet);
@@ -1771,15 +1836,28 @@ void main()
         }
         for (int i = 0; i < (gProc == PTide ? 3 : 2); ++i) net[i] = plateAt(i == 0 ? z0 : i == 1 ? z1 : z2);
     }
-    Stuff s = Stuff(c + a.xy, li.yz, vec3(0.0), gLamp.z, base, 0.0);
+    Stuff s = Stuff(c + a.xy, li.yz, vec3(0.0), gLamp.z, base, base, 0.0, topOf(vec4(b.xy, 0.0, b.w)));
     bend(s, c, wa, sea, net[0], on);
     vec2  dx = dFdx(s.at), dy = dFdy(s.at);
-    s.lod = clamp(0.5 * log2(max(max(dot(dx, dx), dot(dy, dy)), 1e-6)) + 1.16, base, base + 2.5);
-    s.col = imgLod(s.at / TileF, s.lod);
-    s.dark = luma(imgLod(s.at / TileF, 3.0)) - luma(s.col);
-    // where the water has cut deep, the second photo lies below
-    vec3 other = imgB(s.at / TileF, s.lod);
-    s.col = mix(s.col, other, smoothstep(-0.6, -0.72, a.z - 0.1 * s.dark));
+    s.lod = clamp(0.5 * log2(max(max(dot(dx, dx), dot(dy, dy)), 1e-6)) + 1.16, base, base + 6.0);   // where two that came from far apart meet, their mean
+    vec2  uv = s.at / TileF;
+    s.col = onTop(uv, s.lod, s.two);
+    s.dark = luma(onTop(uv, 3.0, s.two)) - luma(s.col);
+    float burnt = 0.0;
+    vec3  below = vec3(0.0);
+    if (b.z > 0.003 || a.z < -0.5) below = onTop(uv, s.lod, 1.0 - s.two);
+    if (b.z > 0.003) {                                        // burnt: a brown edge, then the hole
+        float z = b.z + 0.35 * (0.5 * valueNoise2(c * 0.6) + 0.5 * valueNoise2(c * 1.7) - 0.5 + 0.8 * s.dark) * smoothstep(0.0, 0.3, b.z);
+        burnt = smoothstep(0.6, 0.66, z);
+        vec3 first = s.col;
+        s.dark = mix(s.dark, luma(onTop(uv, 3.0, 1.0 - s.two)) - luma(below), burnt);
+        s.col = mix(first * mix(1.0, 0.12, smoothstep(0.08, 0.5, z)), below, burnt);
+        below = mix(below, first, burnt);
+        s.two = either(s.two, burnt);
+    }
+    float cut = smoothstep(-0.6, -0.72, a.z - 0.1 * s.dark);  // where the water has cut deep, the other photo lies below
+    s.col = mix(s.col, below, cut);
+    s.two = either(s.two, cut);
     s.col = mix(s.col, m.rgb / max(m.a, 1e-3), gProc == PThreads || gProc == PRivers ? 0.0 : clamp(m.a * 0.5, 0.0, 0.6));
     wear(s, c, a, m, wa, wb, on);
     if (gProc != PRivers) {                                   // what is still wet
@@ -1787,35 +1865,24 @@ void main()
         s.col *= mix(1.0, 0.75, wet);
         s.gloss = max(s.gloss, 0.7 * wet);
     }
-    // the second photo: paint, or cushions
-    float paint = smoothstep(0.42, 0.58, b.x) * (1.0 - gPuff), shade = 1.0;
-    if (gPuff > 0.02 && b.x > 0.02) {
+    if (gPuff > 0.02 && b.x > 0.02) {                         // the photo below grows over it, in cushions or leaves
         float S = mod(gGrain, 100.0), far = 0.2 * S, k1, dim;
         vec4  k = cushions(c, px, k1), up = lampAt(c), high = cushions(c + far * up.xy, 0.13 * S, dim);   // what stands between this place and the lamp
         dim *= smoothstep(0.0, 0.2 * S, high.x - far * min(up.z, 0.7) - k.x * k1) * smoothstep(0.0, 0.5, gPuff);
-        shade = 1.0 - (0.68 - 0.3 * gLantern.w) * dim;
         k1 *= smoothstep(0.0, 0.5, gPuff);
         s.slope = mix(s.slope, s.slope * 0.3 + 0.8 * k.yz, k1);
-        paint = max(paint, k1);
-        other = imgB(c / TileF, s.lod) * mix(0.55, 1.12, clamp(k.x * 0.11, 0.0, 1.0)) * (0.78 + 0.44 * k.w);
-    }
-    s.col = mix(s.col, other, paint) * shade;
-    // fire: a brown edge, then the hole
-    if (b.z > 0.003) {
-        float z = b.z + 0.35 * (0.5 * valueNoise2(c * 0.6) + 0.5 * valueNoise2(c * 1.7) - 0.5 + 0.8 * s.dark) * smoothstep(0.0, 0.3, b.z);
-        s.col *= mix(1.0, 0.12, smoothstep(0.08, 0.5, z));
-        s.col = mix(s.col, imgB(c / TileF, s.lod), smoothstep(0.6, 0.66, z));
+        s.col = mix(s.col, onTop(c / TileF, s.fine, 1.0 - either(smoothstep(0.42, 0.58, b.w), burnt)) * mix(0.55, 1.12, clamp(k.x * 0.11, 0.0, 1.0)) * (0.78 + 0.44 * k.w), k1) * (1.0 - (0.68 - 0.3 * gLantern.w) * dim);
     }
     // the light on the heights
     vec4  lp = lampAt(c);
     vec3  lamp = normalize(vec3(lp.xy, lp.z * 1.6)), n = normalize(vec3(-s.slope * gLamp.w, 1.0)), eye = normalize(vec3(look.zw, 1.0)), h = normalize(lamp + eye);
     float light = mix(1.0, min(max(dot(n, lamp), 0.0) / lamp.z, 1.7), mix(0.74, 0.4, gLantern.w)) * mix(0.25, 1.0, li.w) * lp.w;
-    vec3  shine = imgLod(s.at / TileF, 5.0);
+    vec3  shine = onTop(uv, 5.0, s.two);
     shine /= max(max(shine.r, max(shine.g, shine.b)), 0.1);
     vec3  col = s.col * light + shine * 0.5 * s.gloss * li.w * lp.w * max(pow(max(dot(n, h), 0.0), 60.0) - pow(max(h.z, 0.0), 60.0), 0.0);
     if (gProc == PCrack) col = gapOn(col, s, c, wa, net[0], net[1], px, on);
     if (gProc == PFire) {
-        vec3  f = brightOf(s.at / TileF);
+        vec3  f = brightOf(s.at / TileF, s.two);
         float breath = 0.65 * valueNoise2(c * 0.11 + vec2(0.0, 0.7 * gAge)) + 0.35 * valueNoise2(c * 0.45 - vec2(0.6 * gAge, 0.0)), z = wa.y * smoothstep(0.02, 0.3, b.z) * (1.0 - 0.85 * smoothstep(0.4, 0.66, b.z + 0.25 * (breath - 0.5)));
         col = mix(col, f * mix(f, vec3(1.0), smoothstep(0.4, 0.9, z)) * (0.5 + 0.9 * breath), smoothstep(0.05, 0.6, z) * on);
         col += s.col * f * 1.0 * smoothstep(0.02, 0.5, wa.x) * (1.0 - smoothstep(0.1, 0.4, b.z)) * on;
