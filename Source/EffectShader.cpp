@@ -1652,7 +1652,7 @@ void EffectShader::prepareModulation() const
                 if ( judging && stage->uses( n )
                      && ( generator || form == RIGID || !stage->clockUses( n ).empty() ) )
                     fixed.insert( n ); // (the generator does not hear of it, a model keeps its shape)
-            if ( !generator )
+            if ( judging && !generator )
                 clocks = stage->clockOuts();
             if ( corners )
                 shape = std::move( stage );

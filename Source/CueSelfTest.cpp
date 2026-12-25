@@ -4663,29 +4663,29 @@ void musicPatchChecks()
     // A scene with a geometry of its own: the clock comes to the fragments through what the corners hand on, the two
     // stages share the slots, and in front of the picture only what moves the eye or turns the bodies is the view.
     {
-        const modscan::Scan corners( "#version 330 core\n"
-                                     "layout( location = 0 ) in vec4 attrA;\n"
-                                     "uniform mat4 projM;\n"
-                                     "uniform mat4 viewM;\n"
-                                     "uniform float sceneTime;\n"
-                                     "uniform float bulgeP;\n"
-                                     "uniform float camDistP;\n"
-                                     "uniform float spinP;\n"
-                                     "uniform float restP;\n"
-                                     "out vec3 vPos;\n"
-                                     "out float vGlow;\n"
-                                     "flat out int vWho;\n"
-                                     "void main()\n"
-                                     "{\n"
-                                     "    float yaw = spinP * 0.35 * sin( 0.2 * sceneTime );\n"
-                                     "    vec3 q = attrA.xyz * ( 1.0 + 0.27 * bulgeP * sin( attrA.w * 5.3 ) );\n"
-                                     "    q.xz = mat2( cos( yaw ), -sin( yaw ), sin( yaw ), cos( yaw ) ) * q.xz;\n"
-                                     "    vec3 cam = vec3( 0.0, 0.0, 4.7 * camDistP );\n"
-                                     "    vPos = q + vec3( 0.0, 0.0, 0.6 * sceneTime );\n"
-                                     "    vGlow = 0.5 + 0.41 * sin( attrA.w );\n"
-                                     "    vWho = gl_VertexID / 3;\n"
-                                     "    gl_Position = projM * viewM * vec4( q - cam, 1.0 );\n"
-                                     "}\n" );
+        const std::string   solid = "#version 330 core\n"
+                                    "layout( location = 0 ) in vec4 attrA;\n"
+                                    "uniform mat4 projM;\n"
+                                    "uniform mat4 viewM;\n"
+                                    "uniform float sceneTime;\n"
+                                    "uniform float bulgeP;\n"
+                                    "uniform float camDistP;\n"
+                                    "uniform float spinP;\n"
+                                    "uniform float restP;\n"
+                                    "out vec3 vPos;\n"
+                                    "out float vGlow;\n"
+                                    "flat out int vWho;\n"
+                                    "void main()\n"
+                                    "{\n"
+                                    "    float yaw = spinP * 0.35 * sin( 0.2 * sceneTime );\n"
+                                    "    vec3 q = attrA.xyz * ( 1.0 + 0.27 * bulgeP * sin( attrA.w * 5.3 ) );\n"
+                                    "    q.xz = mat2( cos( yaw ), -sin( yaw ), sin( yaw ), cos( yaw ) ) * q.xz;\n"
+                                    "    vec3 cam = vec3( 0.0, 0.0, 4.7 * camDistP );\n"
+                                    "    vPos = q + vec3( 0.0, 0.0, 0.6 * sceneTime );\n"
+                                    "    vGlow = 0.5 + 0.41 * sin( attrA.w );\n"
+                                    "    vWho = gl_VertexID / 3;\n"
+                                    "    gl_Position = projM * viewM * vec4( q - cam, 1.0 );\n"
+                                    "}\n";
         const std::string   surface = "#version 330 core\n"
                                       "in vec3 vPos;\n"
                                       "in float vGlow;\n"
@@ -4696,6 +4696,7 @@ void musicPatchChecks()
                                       "    float b = smoothstep( 0.17, 0.83, vGlow * 1.7 );\n"
                                       "    FragColor = vec4( vec3( a * b ), 1.0 );\n"
                                       "}\n";
+        const modscan::Scan corners( solid );
         const auto          clocks = corners.clockOuts();
         const modscan::Scan fed( surface, true, clocks ), alone( surface );
         const auto          offered = []( const modscan::Scan &sc, double v, bool as_view )
@@ -4734,6 +4735,11 @@ void musicPatchChecks()
                    && other.find( "uniform float kmodC_[3]" ) != std::string::npos
                    && other.find( "(1.7*(1.0+kmodC_[2]))" ) != std::string::npos,
                "the stages of a scene share the table's line and its slots" );
+        // A scene that stands in the table is only read in the show, not judged.
+        const modscan::Scan quick( solid, false ), quick_surface( surface, false );
+        check( quick.clockOuts().empty() && quick.rewrite( quick.numbers( of_shape ), false, 3 ) == text
+                   && quick_surface.rewrite( quick_surface.numbers( of_surface ), false, 3 ) == other,
+               "a scene of the table moves the same numbers without being judged" );
     }
     const mp::EffectS shift = effect( []( float &u, float &, float k )
     { u += 0.5f * k; }, 0.f );

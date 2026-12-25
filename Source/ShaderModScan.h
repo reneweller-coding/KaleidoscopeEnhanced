@@ -240,7 +240,7 @@ public:
     /**  The outputs a growing clock reaches: what the next stage's Scan has to know of this one.
      *
      * @return
-     *   Their names; the members of a block by themselves.
+     *   Their names; the members of a block by themselves.  None where nothing was judged: no clock was followed.
      **/
     std::vector<std::string> clockOuts() const
     {
@@ -248,7 +248,8 @@ public:
         for ( const std::string &n : m_outputs )
         {
             const auto at = m_varId.find( "::" + n );
-            if ( at != m_varId.end() && m_time.var[static_cast<size_t>( at->second )] )
+            if ( at != m_varId.end() && static_cast<size_t>( at->second ) < m_time.var.size()
+                 && m_time.var[static_cast<size_t>( at->second )] )
                 out.push_back( n );
         }
         return out;
