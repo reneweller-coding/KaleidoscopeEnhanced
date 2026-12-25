@@ -1,0 +1,98 @@
+## 25.12.2026 (E): two machines -- a particle detector as a rose window, and a wind farm in a sea of fog
+
+The scenes that draw a thing of this world as a silhouette do not fit the others in style, the user said on 25.12.; with a real model, large,
+dark, with haze and small lights like the ships' scenes, the same subjects are welcome.  These are the first two of that kind.  Both models are
+this project's own designs (`Tools/workshop/machines.py`, `detector.py`), computed like the rest of the workshop.
+
+| scene | models | triangles | drawn | files |
+|---|---|---|---|---|
+| **CollisionCathedral** | DetectorSector, CavernBay | 21,432 + 16,526 | 12 times each: twelve sectors, twelve bays | 4.4 + 5.8 MB |
+| **WindHarvest** | TurbineTower, TurbineRotor | 8,940 + 6,063 | 72 times each | 3.6 + 1.0 MB |
+
+**CollisionCathedral.**  A detector of twelve equal sectors stands open at the end of a cavern: petals of silicon round the beam's pipe, a ring
+of crystals, brass cells with milky windows, the coil, three rings of red iron with chambers and cables between them.
+
+* One sector is drawn twelve times and turned by its number; the hall is one bay in a row.  The end wall is part of the bay's file, 60 m
+  off, and only the first instance keeps it.
+* **The tracks are geometry.**  Twelve ribbons of forty pieces lie in the sector's file, in a plane where no part of the machine is.  The
+  vertex shader recognises them by that plane, lays them along the helices of a collision and turns them to the eye.  So a track costs no
+  pixel but its own, passes behind the machine's parts where it should, and is smooth (the engine's multisampling, see
+  below).
+* Three collisions are under way at a time: the last beat's, the one before, and one of a slow clock of its own that takes over in calm
+  music, where no beat is known.  With one collision in 3.6 s on that clock, four of twelve pictures over a quiet piece showed an empty
+  middle; now its two pairs of tracks take turns, half a turn apart, and there is always something under way.
+* The twelve sectors are the twelve pitch classes: their tracks and the lamps in their chambers.  The cells in the bowl are the spectrum,
+  the bass outside; where a track ends, the cells round its end light up.
+* `aim()` and `collision()` stand in both stages, for the vertex shader bends the tracks and the fragment shader lights the cells they
+  end in.  Every number the two share is a `const` at file scope with the same name in both: a literal changed in one file alone would lead
+  the lit cells away from their tracks.
+
+**WindHarvest.**  Seventy-two turbines, 140 m to the hub, in a sea of fog or in the sea, by the moon, in the last light of the day or at sunrise.
+
+* Every tower and every turning blade throws a shadow over the fog, and the beacons light it red.  Both are worked out per pixel: a shadow
+  needs only where the light's ray meets the rotor's plane and the angle there.
+* On every beat one row of beacons flashes and dyes the fog red, on the next the row behind it; over a drone, whose bar stands still, a row
+  in 1.75 seconds.  First a smooth wave ran through the rows, one a bar: pretty, but no flash fell on a beat, and the scene stood at the
+  bottom of the catalogue's reactivity (rank 0.02).  The rotors turn with `sceneAdvance`, so music with more in it turns them faster, never
+  by a jump.
+* The lamps at the tips of the blades and half way up the towers and the lanterns at sea are the spectrum, every lane of the farm a band,
+  the bass on one side; the towns under the fog are bands too.  In silence all of it only glimmers.  The reactivity
+  was not measured again after this change.
+* The fog is a height field with a soft skin: up to seventeen long steps to the first crest, two of Newton's to the skin itself, sixteen
+  slices through the vapour behind it, its height worked out for every second one.
+* The puffs of the fog and the thin cloud in the sky come from a noise on a lattice of *triangles* (`roundNoise()`): its slope is as cheap as
+  that of the noise on squares, and nothing lines up with the axes.  On squares the near fog lay in rows and the clouds ended in blobs.
+* **Rings in the fog.**  Fine concentric lines ran over its near slopes.  Neither more of Newton's steps nor a stronger filter of the waves
+  took them away; thinner slices only made them finer.  The crease between two puffs was the cause: there the slope turns over within a
+  few centimetres, and with it the light, so every slice that passed a crease brought a step.  The crease is as wide as a slice now
+  (`root` in `crest()`), and the lines are gone at the old cost.
+
+* **What is narrower than a pixel.**  By the moon a far tower is three pixels wide, and the light falls on less than one of them: that strip
+  broke up into a row of dots, and each step of the camera moved them.  Four things together ended it: the normal is taken where the
+  triangle covers the pixel (`centroid in`), for beyond a triangle's edge it points anywhere; the inner faces are dropped and the near
+  plane lies at two metres, so a tower's back no longer shows through its front far away; the light fades on a surface that is seen
+  edge-on, where it would be thinner than a pixel; and the small things on a nacelle's roof sink into it between 600 and 900 metres.  A
+  wider highlight, the remedy that calmed the detector (`turn` in its shader: how far the surface turns within a pixel), made it worse
+  here: the light grew wider than the blade, and its edge blinked instead.
+* **Its time.**  Lamps, shadows and reflections went over all seventy-two turbines, three times for every pixel.  `beside()` names those
+  that can matter for a line over the ground: the two next to it in every row it crosses, or in every column if it runs rather that way
+  (the towers stand up to 60 m from their place in the grid, and still none nearer than 120 m is missed); `stretch()` leaves out the rows
+  the line does not reach, for no lamp shows from behind the fog's surface, and no shadow comes farther than the light is steep.  The
+  search for the first crest takes steps of ten metres at least: seen from below, every pixel of the sky had taken seventeen of them over
+  forty metres.  The sky is worked out only where neither fog nor water hides it.  Each step was compared with the one before in the same
+  views: water and sky differ by two levels of 255 at most, the fog by 1.5 in the mean (its red light comes from the nine nearest beacons
+  only, and its noise takes its slopes from two parabolas instead of cosine and sine).
+  Noise worked out per pixel: from above 51 -> 38 calls, along a lane 39 -> 29, from below 67 -> about 20, at sea 5 -> 1.  The scene alone,
+  seen from above at 2880 x 1620, went from 6.5 to 2.7 ms in one turn at the card, under foreign load, so only the ratio counts.
+* Under the fog the foundations fold away (`DEEP`): a quarter of the tower's triangles that nobody can see.
+
+**The bench** (`Tools/workshop/bench.py`) learned to paint light.  A lamp close to a wall cannot be computed per pixel for sixty lamps, and
+the hall needs them.
+
+* `rays.py` casts rays at the model with Embree, the library Blender brings along (`embree4.dll`, by `ctypes`; about 7.5 million rays a second
+  on one thread).  For every texel `bake()` works out how much light of the object's `lamps` gets there past everything else, with one
+  bounce, and stores its root in the *alpha* of the base colour; the blue of the normal map, which the shader can compute from the other two,
+  holds the share of the points in `eyes` that a place sees: the shadow of the light in the middle, soft, for nothing.
+* A base colour with alpha is written as WebP (`EXT_texture_webp`; the loader reads it since the first model packs), a JPEG has none.
+* `part( fine=, group=, casts= )` gives a part more or less paint than its size would get, and says whose shade falls on whom.
+* Objects without lamps come out as before, byte for byte: MetronomeRod, Candle, Domino, RackCabinet and CompassJelly built with the old
+  bench and with the new one have the same SHA-1.
+
+**The edges of all 3D scenes.**  The engine draws them into a target with four samples a pixel, and still the edges came out of an export as
+stairs.  OpenGL starts with `GL_MULTISAMPLE` on, but every QPainter without the antialiasing hint switches it off and leaves it so (the
+window's overlays, the fade between two presets, an export's status line), and nothing switched it on again.  `ensureMsaaTargets()` does
+now, before every 3D draw.  The same eighteen clips with the program before and after: in every one fewer pixels blink from frame to frame
+(CloudHarbour 8.7 -> 3.4 of 10,000, ChartRoom 211 -> 143, ParticleGalaxy 702 -> 523, CollisionCathedral 307 -> 228), the picture is as bright
+as before (within 1 %; NebulaCloud, made of points, 3.5 % darker), and the time is the same (scene alone at 2880 x 1620: ChartRoom 3.91 ->
+3.83 ms, CloudHarbour 4.09 -> 3.80, SleeperHold 2.73 -> 2.65).
+
+**Measured**: the whole frame at 1920 x 1080 takes 0.42 ms with CollisionCathedral and about 1.05 ms with WindHarvest (from the ratio above;
+the version before the last clean-ups), where the median of the scenes with models is 0.57, ChartRoom stands at 1.98 and CloudHarbour at
+2.20.  The continuity bench, with music and with the event piece, found no jump, no stepping and no flicker; it ran on the shaders before
+the row of beacons per beat and the lamps at the blades' tips.
+
+**Looked at**: twelve moments of eight wind farm entries and of all seven of the detector in the running program, the ninth (the nacelle over the
+moonlit sea) only in a preview on the processor. Tried and dropped: a pale sunrise (the automatic exposure turned the bright sky down until the sun
+was a grey disc; now sky and water are dark, the disc is golden and has a corona); an even haze in the hall (it lifted the blacks to 0.10-0.15 of
+white, where the ships' scenes have 0.00-0.07; now the air thickens with the square of the distance, and near things stay crisp); white lamps in the
+racks along the hall (they drew the eye away from the machine).
