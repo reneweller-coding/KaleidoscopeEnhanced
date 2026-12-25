@@ -210,9 +210,9 @@ def check():
     body = body[:body.index("\n}\n")]
     by_id = {r.id: r for r in rs}
     sent = collections.defaultdict(set)
-    for call, aid in re.findall(r"(glUniform\w+)\(\s*locs\[AL_(\w+)\]", body):
+    for call, aid in re.findall(r"(glUniform\w+)\(\s*locs\[(?:audioinputs::)?AL_(\w+)\]", body):
         sent[aid] |= CALLS.get(call, set())
-    for aid in re.findall(r"putAudio\( locs, kept, AL_(\w+),", body):
+    for aid in re.findall(r"putAudio\( locs, kept, (?:audioinputs::)?AL_(\w+),", body):
         sent[aid].add("float")
     for r in rs:
         if r.kind == "HOST_INPUT" and r.type not in sent.get(r.id, ()):
@@ -226,7 +226,7 @@ def check():
     known = uniforms()
     gen = read("Source", "Scene3DShader.cpp")
     gen = gen[gen.index("void Scene3DShader::runGenerator("):]
-    handed = {by_id[i].uniform for i in re.findall(r"\blocs\[AL_(\w+)\]", gen[:gen.index("\n}\n")])}
+    handed = {by_id[i].uniform for i in re.findall(r"\blocs\[(?:audioinputs::)?AL_(\w+)\]", gen[:gen.index("\n}\n")])}
     for path, _, name, _ in declared():
         if name.startswith("audio") and name not in known:
             bad.append(("shaders", "%s: nobody sets %s" % (path, name)))
