@@ -2444,6 +2444,8 @@ CHORD COLOUR TRANSITIONS: a chord diagram of colours: the hues of the photo sit 
 
 CHORD CONSTELLATION: every tone has a star of its own in an endless field of mirrors. The field is a real kaleidoscope, three mirrors round a piece of the photo, and lies in the dusk; a note that sounds lights the star at its place, in the photo's own colours, and the star opens like a flower. A chord is a constellation: the stars are laid out as the net of tones (Euler's Tonnetz), where a step up is a fifth, a step …
 
+![ChordConstellation ruhig (t=8)](img/ChordConstellation_A.jpg) ![ChordConstellation ruhig (t=16)](img/ChordConstellation_B.jpg) ![ChordConstellation audio-heiß (t=21)](img/ChordConstellation_C.jpg)
+
 
 ### ChordOrbifoldFlight
 
@@ -3576,7 +3578,7 @@ DECALCOMANIA BLOT MIRROR: decalcomania: paint is pressed between two sheets and 
 
 `Scene2D/DefectLab.frag` · type=normal · mood=psychedelic,dreamy,dark · complexity=1
 
-DEFECT LAB: a photo kaleidoscope with crystal flaws -- the photo folded into the fundamental triangle of a hexagonal or a square lattice of mirrors, and then the lattice damaged: a pair of dislocations (an extra half row of cells), a five-fold or seven-fold disclination (a wedge of the pattern removed or added), a twin boundary (the pattern mirrored across a line), a grain boundary (a half plane turned by a few degre…
+DEFECT LAB: a photo kaleidoscope with crystal flaws -- the photo folded into the fundamental triangle of a hexagonal or a square lattice of mirrors, and then the lattice damaged: a pair of dislocations (an extra half row of cells), a disclination (a sector of the pattern too few or too many, round one of its centres), a twin boundary (the pattern mirrored across a line), two grains turned against each other with the …
 
 ![DefectLab ruhig (t=8)](img/DefectLab_A.jpg) ![DefectLab ruhig (t=16)](img/DefectLab_B.jpg) ![DefectLab audio-heiß (t=21)](img/DefectLab_C.jpg)
 
@@ -7027,12 +7029,16 @@ KAGOME WEAVE TUNNEL: a tunnel woven of glowing ribbons in three directions -- th
 
 KALEIDO BRILLIANT: a cut stone through which the light is really traced. The ray enters through the crown and is refracted, meets the facets of the pavilion and is thrown back by every one of them that it meets flatly enough, three to six times, until it finds a facet that lets it out; there it sees the photo, which stands over the stone as its world, sharp and undistorted. So each of the hundred small facets the eye…
 
+![KaleidoBrilliant ruhig (t=8)](img/KaleidoBrilliant_A.jpg) ![KaleidoBrilliant ruhig (t=16)](img/KaleidoBrilliant_B.jpg) ![KaleidoBrilliant audio-heiß (t=21)](img/KaleidoBrilliant_C.jpg)
+
 
 ### KaleidoBrocade
 
 `Scene2D/KaleidoBrocade.frag` · type=normal · mood=calm,gallery,dreamy · complexity=4
 
 KALEIDO BROCADE: the mirrored photo embroidered in silk. What is about equally bright in the photo becomes one field of satin stitch, thread beside thread, and every field lies its own way; round the fields runs a laid cord. A lamp goes slowly round the cloth, and silk shines only across its threads, so field after field lights up and sinks back, and the star of the mirrors seems to turn without moving. Audio Reactiv…
+
+![KaleidoBrocade ruhig (t=8)](img/KaleidoBrocade_A.jpg) ![KaleidoBrocade ruhig (t=16)](img/KaleidoBrocade_B.jpg) ![KaleidoBrocade audio-heiß (t=21)](img/KaleidoBrocade_C.jpg)
 
 
 ### KaleidoBubbleSwarm
@@ -7050,6 +7056,8 @@ KALEIDO BUBBLE SWARM: hundreds of soap bubbles drifting past in depth, each a li
 
 KALEIDO CHORD GLASS: the harmony as a leaded window. Twelve panes stand between the mirrors, one for every pitch class, each cut from a place of the photo of its own, in the order of fifths: what sounds well together lies side by side. A pane grows and lights up while its note sounds, and pushes its neighbours back; the others go dark. So every chord is a star of its own, and when the chord changes the light walks th…
 
+![KaleidoChordGlass ruhig (t=8)](img/KaleidoChordGlass_A.jpg) ![KaleidoChordGlass ruhig (t=16)](img/KaleidoChordGlass_B.jpg) ![KaleidoChordGlass audio-heiß (t=21)](img/KaleidoChordGlass_C.jpg)
+
 
 ### KaleidoCubeUnfold
 
@@ -7066,12 +7074,16 @@ KALEIDO CUBE UNFOLD: a floor of cube nets -- crosses of six squares, which tile 
 
 KALEIDO CURVED WORLDS: the same kaleidoscope in a round world, in a flat one and in one that curves away. Three mirrors at a half, a third and a fourth or fifth of the half circle close to a ball; with a sixth they close to the plane; with a seventh or an eighth only the hyperbolic plane has room for them. So with every petal more in the middle star the whole world bends: from a globe of stars that grow towards its r…
 
+![KaleidoCurvedWorlds ruhig (t=8)](img/KaleidoCurvedWorlds_A.jpg) ![KaleidoCurvedWorlds ruhig (t=16)](img/KaleidoCurvedWorlds_B.jpg) ![KaleidoCurvedWorlds audio-heiß (t=21)](img/KaleidoCurvedWorlds_C.jpg)
+
 
 ### KaleidoCutPaper
 
 `Scene2D/KaleidoCutPaper.frag` · type=normal · mood=calm,bright,gallery · complexity=4
 
 KALEIDO CUT PAPER: a mandala of coloured paper, seven sheets one behind the other, each cut through with rings of petals, drops and windows. The first sheet lies nearest to the eye; through its holes one sees the second, through the holes of that the third, down to a lit ground. Every sheet throws a soft shadow on the one below it, away from a lamp over the middle, and shows its cut edge as a fine bright rim. The cut…
+
+![KaleidoCutPaper ruhig (t=8)](img/KaleidoCutPaper_A.jpg) ![KaleidoCutPaper ruhig (t=16)](img/KaleidoCutPaper_B.jpg) ![KaleidoCutPaper audio-heiß (t=21)](img/KaleidoCutPaper_C.jpg)
 
 
 ### KaleidoCylinderBrass
@@ -7089,12 +7101,16 @@ KALEIDO CYLINDER BRASS: a teleidoscope with a glass-ball lens: in front of the t
 
 KALEIDO DEEP SKY: a piece of the night sky between three mirrors. Behind them drift clouds of gas in the photo's colours, one behind the other, darker lanes of dust before them, and stars at four depths, round, scattered and of every size. Where the mirrors meet stands one bright star, and round every such star the clouds close to a rosette that no telescope has seen: arms, shells and dark petals that open and drift …
 
+![KaleidoDeepSky ruhig (t=8)](img/KaleidoDeepSky_A.jpg) ![KaleidoDeepSky ruhig (t=16)](img/KaleidoDeepSky_B.jpg) ![KaleidoDeepSky audio-heiß (t=21)](img/KaleidoDeepSky_C.jpg)
+
 
 ### KaleidoFiligree
 
 `Scene2D/KaleidoFiligree.frag` · type=normal · mood=calm,dreamy,dark · complexity=4
 
 KALEIDO FILIGREE: a chamber full of wire. The photo's light is a hill country, and fine threads of light run along its heights, on the dark: closed rings round every bright place, long lines where the country is steep, and where two hills lean against each other the threads meet, change partners and part. All heights rise slowly, so new rings are born on the bottom of the valleys and close on the tops. Three mirrors …
+
+![KaleidoFiligree ruhig (t=8)](img/KaleidoFiligree_A.jpg) ![KaleidoFiligree ruhig (t=16)](img/KaleidoFiligree_B.jpg) ![KaleidoFiligree audio-heiß (t=21)](img/KaleidoFiligree_C.jpg)
 
 
 ### KaleidoGeodesicGlide
@@ -7103,12 +7119,16 @@ KALEIDO FILIGREE: a chamber full of wire. The photo's light is a hill country, a
 
 KALEIDO GEODESIC GLIDE: a flight along a straight line of the hyperbolic plane, seen in mirrors. Three mirrors at angles too small for the plane (a half, a seventh and a third of the half circle, or a half, a fifth and a quarter ...) close to a field of stars in the hyperbolic plane, where there is more room the farther one goes. The plane is laid out as an endless ribbon that keeps every angle and every shape: along…
 
+![KaleidoGeodesicGlide ruhig (t=8)](img/KaleidoGeodesicGlide_A.jpg) ![KaleidoGeodesicGlide ruhig (t=16)](img/KaleidoGeodesicGlide_B.jpg) ![KaleidoGeodesicGlide audio-heiß (t=21)](img/KaleidoGeodesicGlide_C.jpg)
+
 
 ### KaleidoGlassBeads
 
 `Scene2D/KaleidoGlassBeads.frag` · type=normal · mood=psychedelic,dreamy,gallery · complexity=3
 
 KALEIDO GLASS BEADS: a tube with a glass bead in every corner of its mirrors. The three beads are just so large that each touches the other two, and since they lie in the corners the mirrors complete them: large, middle and small whole beads in a dense field without end, like glass on black velvet. A glass ball turns the world upside down and gathers all of it, so each bead holds a wide view of the photo, folded by i…
+
+![KaleidoGlassBeads ruhig (t=8)](img/KaleidoGlassBeads_A.jpg) ![KaleidoGlassBeads ruhig (t=16)](img/KaleidoGlassBeads_B.jpg) ![KaleidoGlassBeads audio-heiß (t=21)](img/KaleidoGlassBeads_C.jpg)
 
 
 ### KaleidoHelixTower
@@ -7126,6 +7146,8 @@ KALEIDO HELIX TOWER: a spiral ramp of kaleidoscopic tiles screwing into the dept
 
 KALEIDO LANTERN HAZE: a kaleidoscope as a lantern slide. A dark plate stands between the mirrors, and in it wander round windows and rings that show the photo; behind it burns a lamp, before it hangs smoke, and every window throws its colours as a shaft of light through it, out of the depth towards the eye. All shafts leave one point, so they stand round it as a crown that opens, sweeps on, crosses itself and never b…
 
+![KaleidoLanternHaze ruhig (t=8)](img/KaleidoLanternHaze_A.jpg) ![KaleidoLanternHaze ruhig (t=16)](img/KaleidoLanternHaze_B.jpg) ![KaleidoLanternHaze audio-heiß (t=21)](img/KaleidoLanternHaze_C.jpg)
+
 
 ### KaleidoLensArray
 
@@ -7142,6 +7164,8 @@ KALEIDO LENS ARRAY: a field of small round lenses lying over a large kaleidoscop
 
 KALEIDO LONG TUBE: the eye looks along the inside of a mirrored tube that does not end. Discs, stars, leaves and rings cut out of the photo hang in it at many depths, two or three to a depth, each turning slowly on its own thread. The tube glides towards the eye: a star opens in the distance as one grain of light among hundreds, grows, shows its picture, passes and is gone, and behind it the next ones stand, smaller …
 
+![KaleidoLongTube ruhig (t=8)](img/KaleidoLongTube_A.jpg) ![KaleidoLongTube ruhig (t=16)](img/KaleidoLongTube_B.jpg) ![KaleidoLongTube audio-heiß (t=21)](img/KaleidoLongTube_C.jpg)
+
 
 ### KaleidoMirrorTube
 
@@ -7149,12 +7173,16 @@ KALEIDO LONG TUBE: the eye looks along the inside of a mirrored tube that does n
 
 KALEIDO MIRROR TUBE: the classic tube with three mirrors, and the one with four. Whoever looks into it sees the triangle of the object chamber and its reflections, reflections of reflections and so on: a field of stars without end. Only three triangles close to such a field -- 60-60-60, 45-45-90 and 30-60-90 degrees -- and a rectangle; the music's sections choose among the four, and the new tube opens in the middle o…
 
+![KaleidoMirrorTube ruhig (t=8)](img/KaleidoMirrorTube_A.jpg) ![KaleidoMirrorTube ruhig (t=16)](img/KaleidoMirrorTube_B.jpg) ![KaleidoMirrorTube audio-heiß (t=21)](img/KaleidoMirrorTube_C.jpg)
+
 
 ### KaleidoMirrorWell
 
 `Scene2D/KaleidoMirrorWell.frag` · type=normal · mood=psychedelic,dreamy · complexity=4
 
 KALEIDO MIRROR WELL: a kaleidoscope without a size. Its mirrors are rays and circles round the middle, or two families of spirals: the endless field of a tube with three mirrors, laid round a point so that the way inwards goes on for ever. Stars and flowers open out of the middle, all alike and each larger than the last, and drift past. The map that rolls the field up keeps every angle and every shape, so a star is a…
+
+![KaleidoMirrorWell ruhig (t=8)](img/KaleidoMirrorWell_A.jpg) ![KaleidoMirrorWell ruhig (t=16)](img/KaleidoMirrorWell_B.jpg) ![KaleidoMirrorWell audio-heiß (t=21)](img/KaleidoMirrorWell_C.jpg)
 
 
 ### KaleidoMoebiusBand
@@ -7172,12 +7200,16 @@ KALEIDO MOEBIUS BAND: a flight along a wide Moebius band. The band twists half a
 
 KALEIDO PETAL BLOOM: a flower that never stops opening. Whorls of petals grow out of the heart, each turned by half a petal against the one before, spread, pass over the ones beneath with a soft shadow and leave the frame, while new ones are born in the middle. Two mirrors make every whorl whole: they stand along the petals' midribs and between them, so each petal is its own mirror image and all petals of a whorl are…
 
+![KaleidoPetalBloom ruhig (t=8)](img/KaleidoPetalBloom_A.jpg) ![KaleidoPetalBloom ruhig (t=16)](img/KaleidoPetalBloom_B.jpg) ![KaleidoPetalBloom audio-heiß (t=21)](img/KaleidoPetalBloom_C.jpg)
+
 
 ### KaleidoPlanetFlight
 
 `Scene2D/KaleidoPlanetFlight.frag` · type=normal · mood=space,psychedelic,dreamy · complexity=4
 
 KALEIDO PLANET FLIGHT: a slow flight past worlds whose surface is a laboratory's picture. The eye goes straight on and looks aside, so a world comes up as a crescent far ahead, grows, passes close by with its night side and its thin air, and leaves while the next one is large already. Eight kinds take turns: balls of mirrors (the icosahedron's, the octahedron's, the tetrahedron's, and a rosette round two poles: exact…
+
+![KaleidoPlanetFlight ruhig (t=8)](img/KaleidoPlanetFlight_A.jpg) ![KaleidoPlanetFlight ruhig (t=16)](img/KaleidoPlanetFlight_B.jpg) ![KaleidoPlanetFlight audio-heiß (t=21)](img/KaleidoPlanetFlight_C.jpg)
 
 
 ### KaleidoPolarised
@@ -7186,12 +7218,16 @@ KALEIDO PLANET FLIGHT: a slow flight past worlds whose surface is a laboratory's
 
 KALEIDO POLARISED: crystals between two crossed polarisers, and mirrors before them. Needles have grown from a few seeds until they met; in polarised light each such round shows a black cross that turns with the analyser, and rings where the crystal is a little thicker or thinner. From ring to ring the photo's colour changes places with its complement, and while the analyser turns the two swap everywhere: the forms s…
 
+![KaleidoPolarised ruhig (t=8)](img/KaleidoPolarised_A.jpg) ![KaleidoPolarised ruhig (t=16)](img/KaleidoPolarised_B.jpg) ![KaleidoPolarised audio-heiß (t=21)](img/KaleidoPolarised_C.jpg)
+
 
 ### KaleidoPoolLight
 
 `Scene2D/KaleidoPoolLight.frag` · type=normal · mood=calm,dreamy,bright · complexity=4
 
 KALEIDO POOL LIGHT: a basin of clear water between mirrors. The photo is the basin's floor, and over it runs the net of light that the sun throws through moving water: threads that bend, meet in bright knots, let go of each other and close again. The ripples are one set of waves behind the mirrors, so the net closes at every axis to stars, rings and lace, never the same twice. The water carries the photo a little to …
+
+![KaleidoPoolLight ruhig (t=8)](img/KaleidoPoolLight_A.jpg) ![KaleidoPoolLight ruhig (t=16)](img/KaleidoPoolLight_B.jpg) ![KaleidoPoolLight audio-heiß (t=21)](img/KaleidoPoolLight_C.jpg)
 
 
 ### KaleidoRelief
@@ -7200,12 +7236,16 @@ KALEIDO POOL LIGHT: a basin of clear water between mirrors. The photo is the bas
 
 KALEIDO RELIEF: a goldsmith's bowl without a bottom. Wreath lies round wreath, worked out of the ground: broad petals with a rounded back, pointed leaves with a sharp ridge, beads, cords and plain fillets, each a whole number of times round the middle, so that two mirrors would show nothing new. Every petal and every leaf holds a piece of the photo as enamel, sharp and in its own colours, mirrored at the petal's rib;…
 
+![KaleidoRelief ruhig (t=8)](img/KaleidoRelief_A.jpg) ![KaleidoRelief ruhig (t=16)](img/KaleidoRelief_B.jpg) ![KaleidoRelief audio-heiß (t=21)](img/KaleidoRelief_C.jpg)
+
 
 ### KaleidoRhythmRings
 
 `Scene2D/KaleidoRhythmRings.frag` · type=normal · mood=psychedelic,dreamy,dark · complexity=4
 
 KALEIDO RHYTHM RINGS: the bar as a mandala. From the middle to the rim run the sixteen steps of a bar, ring after ring, and in every petal stand four rows of glass: the kick on one mirror, the snare on the other, the hi-hat and everything else between them. Each gem grows with what its drum plays on its step, bar for bar, so after a few bars the groove itself stands in the picture as a star, and when the drummer chan…
+
+![KaleidoRhythmRings ruhig (t=8)](img/KaleidoRhythmRings_A.jpg) ![KaleidoRhythmRings ruhig (t=16)](img/KaleidoRhythmRings_B.jpg) ![KaleidoRhythmRings audio-heiß (t=21)](img/KaleidoRhythmRings_C.jpg)
 
 
 ### KaleidoRippleLens
@@ -7259,12 +7299,16 @@ KALEIDOSCOPIC LICHTENBERG ZOOM: Infinite recursive zoom into high-voltage dielec
 
 KALEIDO SECTOR BIRTH: two mirrors with the photo between them, a rosette over the whole frame whose petals are born and fold away again. Two mirrors close to a rosette only at a whole fraction of the circle, so a plain kaleidoscope can go from six petals to eight only by a cut. Here new petals open out of a mirror like a fan: a pair of sectors grows from nothing between its neighbours, every border stays a mirror wit…
 
+![KaleidoSectorBirth ruhig (t=8)](img/KaleidoSectorBirth_A.jpg) ![KaleidoSectorBirth ruhig (t=16)](img/KaleidoSectorBirth_B.jpg) ![KaleidoSectorBirth audio-heiß (t=21)](img/KaleidoSectorBirth_C.jpg)
+
 
 ### KaleidoShardChamber
 
 `Scene2D/KaleidoShardChamber.frag` · type=normal · mood=psychedelic,dreamy,gallery · complexity=3
 
 KALEIDO SHARD CHAMBER: the object chamber of a real kaleidoscope, filled with oil and with shards cut from the photo. The chamber turns; its wall carries the shards up on one side, there they let go, tilt and sink through the oil down to the other side, each at its own pace, over and under each other, with a soft shadow on what lies below. The mirrors in front make a pattern of them that opens and closes: a shard tha…
+
+![KaleidoShardChamber ruhig (t=8)](img/KaleidoShardChamber_A.jpg) ![KaleidoShardChamber ruhig (t=16)](img/KaleidoShardChamber_B.jpg) ![KaleidoShardChamber audio-heiß (t=21)](img/KaleidoShardChamber_C.jpg)
 
 
 ### KaleidoSphereChain
@@ -7291,12 +7335,16 @@ KALEIDO SPHERE INTERIOR: inside a sphere whose wall is covered with a photo fold
 
 KALEIDO STAR GLASS: three straight cuts through the object chamber, and the mirrors make stars of them. The chamber's glass is cut along three lines that turn and slide slowly; each of the four panes shows a part of the photo of its own, and the panes turn against each other. A line that meets a mirror at an angle is thrown back at the same angle, so in the field of reflections the cuts close to stars of six, eight o…
 
+![KaleidoStarGlass ruhig (t=8)](img/KaleidoStarGlass_A.jpg) ![KaleidoStarGlass ruhig (t=16)](img/KaleidoStarGlass_B.jpg) ![KaleidoStarGlass audio-heiß (t=21)](img/KaleidoStarGlass_C.jpg)
+
 
 ### KaleidoTaperedBall
 
 `Scene2D/KaleidoTaperedBall.frag` · type=normal · mood=psychedelic,gallery · complexity=3
 
 KALEIDO TAPERED BALL: a tube whose three mirrors run together towards its far end. The images of such a tube do not lie in a plane: they close to a ball of facets that floats in the dark, one facet for every way the light can take between the mirrors, 120 with the symmetry of the icosahedron. How the end of the tube is cut decides the ball's shape, and the cut wanders: the facets join to the kites, pentagons and tria…
+
+![KaleidoTaperedBall ruhig (t=8)](img/KaleidoTaperedBall_A.jpg) ![KaleidoTaperedBall ruhig (t=16)](img/KaleidoTaperedBall_B.jpg) ![KaleidoTaperedBall audio-heiß (t=21)](img/KaleidoTaperedBall_C.jpg)
 
 
 ### KaleidoTimeEcho
@@ -7323,6 +7371,8 @@ KALEIDO TORUS FLIGHT: a flight through the inside of a ring whose wall is paved 
 
 KALEIDO TOUCHING CIRCLES: a kaleidoscope of round mirrors that touch each other. A ring of three to seven mirror balls, one inside the ring and one round it: each shows all the others turned inside out, and itself in them, and so on without end. What is left between them are two small gaps with three corners; all the picture is made of these two pieces of the photo. Every circle in the picture holds the whole picture…
 
+![KaleidoTouchingCircles ruhig (t=8)](img/KaleidoTouchingCircles_A.jpg) ![KaleidoTouchingCircles ruhig (t=16)](img/KaleidoTouchingCircles_B.jpg) ![KaleidoTouchingCircles audio-heiß (t=21)](img/KaleidoTouchingCircles_C.jpg)
+
 
 ### KaleidoTunnelBranching
 
@@ -7339,12 +7389,16 @@ KALEIDO TUNNEL BRANCHING: a kaleidoscope tunnel that forks: ahead of the eye the
 
 KALEIDO TWIN WHEELS: a wheel kaleidoscope. Instead of a closed chamber two wheels turn before the mirrors, the one against the other. The far one is the photo; the near one carries rings of round glasses, and what is seen through a glass is another part of the photo, larger or smaller, lit up and with a rim of light. A glass that wanders across a mirror meets its own image: the two circles melt to a lens, to a trefoi…
 
+![KaleidoTwinWheels ruhig (t=8)](img/KaleidoTwinWheels_A.jpg) ![KaleidoTwinWheels ruhig (t=16)](img/KaleidoTwinWheels_B.jpg) ![KaleidoTwinWheels audio-heiß (t=21)](img/KaleidoTwinWheels_C.jpg)
+
 
 ### KaleidoTwoWells
 
 `Scene2D/KaleidoTwoWells.frag` · type=normal · mood=psychedelic,dreamy · complexity=4
 
 KALEIDO TWO WELLS: the endless field of a kaleidoscope with three mirrors, spanned between two points. The stars rise out of the one well, grow, stream over to the other in wide arcs, shrink again and sink into it, all the time. The map that spans the field so is the one of Escher's whirlpools: it keeps every angle and every shape, the mirrors become circles through the wells and spirals round them, and every star is…
+
+![KaleidoTwoWells ruhig (t=8)](img/KaleidoTwoWells_A.jpg) ![KaleidoTwoWells ruhig (t=16)](img/KaleidoTwoWells_B.jpg) ![KaleidoTwoWells audio-heiß (t=21)](img/KaleidoTwoWells_C.jpg)
 
 
 ### KaleidoVortexSheet
@@ -7370,6 +7424,8 @@ KALEIDO WAVE FOLDS: a kaleidoscope whose mirrors are not straight but wavy: ever
 `Scene2D/KaleidoWithinKaleido.frag` · type=normal · mood=psychedelic,bright,gallery · complexity=4
 
 KALEIDO WITHIN KALEIDO: a kaleidoscope pointed at the picture of another one. The far tube has three mirrors and shows a field of small stars; the near one has two mirrors at an angle that no field can have -- a fifth, seventh, eighth, ninth, tenth or twelfth of the half circle -- and folds the field into a rosette. As the near tube wanders over the field, its stars come out of the one mirror and go into the other: t…
+
+![KaleidoWithinKaleido ruhig (t=8)](img/KaleidoWithinKaleido_A.jpg) ![KaleidoWithinKaleido ruhig (t=16)](img/KaleidoWithinKaleido_B.jpg) ![KaleidoWithinKaleido audio-heiß (t=21)](img/KaleidoWithinKaleido_C.jpg)
 
 
 ### KandinskyField
@@ -9223,6 +9279,8 @@ MELTING CRAYON RAINBOW: rows of wax crayons melting down a canvas under a hot-ai
 
 MEMORY LAB: the photo as a ground that remembers. Every other lab computes its look anew for each frame; here what a process does to the photo stays, the next process works on what the last one has left, and what nobody works on heals, slowly, back to the whole photo. Eleven processes take turns: rain runs together into rivers that carve the photo (its brightness is the land) and carry its colours down; ice grows in …
 
+![MemoryLab ruhig (t=8)](img/MemoryLab_A.jpg) ![MemoryLab ruhig (t=16)](img/MemoryLab_B.jpg) ![MemoryLab audio-heiß (t=21)](img/MemoryLab_C.jpg)
+
 
 ### MengerVoidLight
 
@@ -10336,6 +10394,8 @@ OKLAB HUE PLANE ROTOR: the Oklab colour space: a plane of constant lightness on 
 `Scene2D/OnePicture.frag` · type=normal · mood=dreamy,calm,gallery · complexity=3
 
 ONE PICTURE: a single picture that comes into being for as long as the scene is on. Every section of the music plants a patch of its own on the canvas, grown from the photo of its time in the manner of its section -- a pane of glass, agate, crystals, scales, brush strokes, an engraving, a mosaic, a weave. A patch begins where the last one grows (or beside its section's first patch, when that section returns) and spre…
+
+![OnePicture ruhig (t=8)](img/OnePicture_A.jpg) ![OnePicture ruhig (t=16)](img/OnePicture_B.jpg) ![OnePicture audio-heiß (t=21)](img/OnePicture_C.jpg)
 
 
 ### OnsetCrystalSeeds
@@ -18855,6 +18915,8 @@ BOY SURFACE CROSS-CAP IMMERSION: 3D non-orientable immersion of the real project
 
 BRASS HEAVENS: an orrery as large as a hall; eight geared wheels carry eight planets round a lamp that is the sun. The lamp is the only strong light: the planets have their day and night from it, and the shadows of wheels and planets sweep over the table's blue enamel. sceneAdvance -> the wheels turn faster where the music has more in it audioBarPhase -> on every beat a wave of light runs outwards from the sun (light…
 
+![BrassHeavens ruhig (t=8)](img/BrassHeavens_A.jpg) ![BrassHeavens ruhig (t=16)](img/BrassHeavens_B.jpg) ![BrassHeavens audio-heiß (t=21)](img/BrassHeavens_C.jpg)
+
 
 ### BrokenWheel
 
@@ -18998,6 +19060,8 @@ COLD HOLD: a freighter's hold, as cold as the night outside, and the cans that t
 `Scene3D/CollisionCathedral.frag` · type=scene3d · geom=mesh · mood=dark,dreamy,space · complexity=8
 
 COLLISION CATHEDRAL: a particle detector stands open at the end of a cavern, like the rose window of a nave. Twelve sectors, sixteen metres across: from the beam's pipe outwards petals of silicon, a ring of crystals, brass cells with milky windows, the coil's steel, three rings of red iron with chambers and cables between them. The collision point floats before the bowl. With every beat something collides there: trac…
+
+![CollisionCathedral ruhig (t=8)](img/CollisionCathedral_A.jpg) ![CollisionCathedral ruhig (t=16)](img/CollisionCathedral_B.jpg) ![CollisionCathedral audio-heiß (t=21)](img/CollisionCathedral_C.jpg)
 
 
 ### CometHarvest
@@ -19431,6 +19495,8 @@ Lighting for the whipping comet-ribbon trails: a wide soft glow band across the 
 
 EMBER FLOTILLA: forty-eight hot-air balloons float over a sea of fog, between towers of rock; nobody is aboard. Their envelopes are cloth that lets light through: the low sun shines through them from outside, their burners from within, so that they glow like lanterns. Every envelope has its own pattern of coloured panels. audioChroma -> the burners: every balloon belongs to a pitch class and glows as loud as it sound…
 
+![EmberFlotilla ruhig (t=8)](img/EmberFlotilla_A.jpg) ![EmberFlotilla ruhig (t=16)](img/EmberFlotilla_B.jpg) ![EmberFlotilla audio-heiß (t=21)](img/EmberFlotilla_C.jpg)
+
 
 ### EngineHeart
 
@@ -19519,6 +19585,8 @@ Shades one firefly as a soft radial glow sprite (a Gaussian falloff from the poi
 
 FIREFLY GROVE: a stream through a grove of giant bamboo at night, and fireflies that find a common beat. A light stands in the haze at the stream's end; the culms are dark before it and wear the photo, which is thrown on them from behind the camera like a picture on a stage. The water mirrors all of it. The fireflies glow each for itself at first; within half a minute they agree, and their light runs up the stream as…
 
+![FireflyGrove ruhig (t=8)](img/FireflyGrove_A.jpg) ![FireflyGrove ruhig (t=16)](img/FireflyGrove_B.jpg) ![FireflyGrove audio-heiß (t=21)](img/FireflyGrove_C.jpg)
+
 
 ### Fireworks
 
@@ -19534,6 +19602,8 @@ Shades one firework spark as a soft radial glow point (additive blending), a tig
 `Scene3D/FlapCanyon.frag` · type=scene3d · geom=mesh · mood=dark,electronic,cinematic · complexity=6
 
 FLAP CANYON: walls of split-flap modules, thousands of them, on whose cards the photo is printed. Every module is a machine: a housing of dark steel, a stack of cards on a drum, one card that falls. Every two bars a wave runs over the walls, along them, in rings, aslant or from many places at once, and one picture turns into the next card by card: the photo over the whole wall, in fields, panel by panel, as lozenges.…
+
+![FlapCanyon ruhig (t=8)](img/FlapCanyon_A.jpg) ![FlapCanyon ruhig (t=16)](img/FlapCanyon_B.jpg) ![FlapCanyon audio-heiß (t=21)](img/FlapCanyon_C.jpg)
 
 
 ### Fleet
@@ -19569,12 +19639,16 @@ Shades a twisting flow ribbon as a thin, two-sided, iridescent surface -- lit fr
 
 FOG HARP: a suspension bridge without an end over a sea of fog, by night; its hangers are the strings of a harp. Towers of riveted steel stand half a kilometre apart, floodlit from their feet; between them the cables hang in their curves with a lamp at every hanger. The long strings beside the towers are the bass, the short ones in the middle of a span the treble: each shines from the roadway up as far as its band is…
 
+![FogHarp ruhig (t=8)](img/FogHarp_A.jpg) ![FogHarp ruhig (t=16)](img/FogHarp_B.jpg) ![FogHarp audio-heiß (t=21)](img/FogHarp_C.jpg)
+
 
 ### FoldingRings
 
 `Scene3D/FoldingRings.frag` · type=scene3d · geom=mesh · mood=dark,electronic,psychedelic · complexity=4
 
 FOLDING RINGS: kaleidocycles as large as houses, rings of tetrahedra that turn inside out without end. Every link is a tetrahedron of brass frames and lit glass, hinged to the next at two opposite edges; the ring as a whole turns through its own middle, and with every quarter of the turn other faces come to the front. The photo is in the glass, mirrored at every hinge, so a ring is a kaleidoscope whose mirrors move. …
+
+![FoldingRings ruhig (t=8)](img/FoldingRings_A.jpg) ![FoldingRings ruhig (t=16)](img/FoldingRings_B.jpg) ![FoldingRings audio-heiß (t=21)](img/FoldingRings_C.jpg)
 
 
 ### FortressStation
@@ -19907,6 +19981,8 @@ Lighting for the growing, mirror-replicated DLA organism from KaleidoscopeOrgani
 
 KALEIDO SHIP CHAMBER: a kaleidoscope whose chamber holds a star freighter, or a station. Two mirrors stand before the eye, and between them the craft turns, close enough to read its plates and windows; behind it lies the open sky with the photo's colours as a nebula. The mirrors make a rose of it: hulls grow out of each other along the mirrors, close to rings, open to stars, and every petal is the whole craft again, …
 
+![KaleidoShipChamber ruhig (t=8)](img/KaleidoShipChamber_A.jpg) ![KaleidoShipChamber ruhig (t=16)](img/KaleidoShipChamber_B.jpg) ![KaleidoShipChamber audio-heiß (t=21)](img/KaleidoShipChamber_C.jpg)
+
 
 ### KelpForest
 
@@ -19922,6 +19998,8 @@ Shades one kelp-blade ribbon of an underwater forest: a soft translucent body wi
 `Scene3D/KelpSanctum.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,ambient · complexity=3
 
 KELP SANCTUM: under water in a forest of giant kelp; three shoals of silver fish wind through its columns. The light comes down from the surface in shafts that wander with the waves; the blades are lit through, the fish are mirrors for the water around them. Along every fish runs a row of small lights. audioSpectrum -> the shoal is a spectrum: the lights glow as loud as their band, the bass at the head audioBarPhase …
+
+![KelpSanctum ruhig (t=8)](img/KelpSanctum_A.jpg) ![KelpSanctum ruhig (t=16)](img/KelpSanctum_B.jpg) ![KelpSanctum audio-heiß (t=21)](img/KelpSanctum_C.jpg)
 
 
 ### KelvinWakeShipWavePattern
@@ -19965,6 +20043,8 @@ LANTERN FESTIVAL: once a year a station lets its lanterns go, one for everybody 
 `Scene3D/LanternWheels.frag` · type=scene3d · geom=mesh · mood=calm,dark,dreamy · complexity=5
 
 LANTERN WHEELS: an avenue of great wheels over dark water, their spokes hung with lamps, lanterns in their rims. Each wheel is a hundred and twenty metres across: thirty-two lattice spokes in two planes, some two thousand six hundred lamps, a hollow hub that one can fly through, thirty-two cabins whose windows show the photo like painted glass. The lamps draw figures from the middle to the rim: rings, petals, crossin…
+
+![LanternWheels ruhig (t=8)](img/LanternWheels_A.jpg) ![LanternWheels ruhig (t=16)](img/LanternWheels_B.jpg) ![LanternWheels audio-heiß (t=21)](img/LanternWheels_C.jpg)
 
 
 ### LargeHadronCollision
@@ -20098,6 +20178,8 @@ Renders an 8/10-fold (rolled per activation via sceneSeed) mirrored plasma roset
 `Scene3D/MarbleSpiral.frag` · type=scene3d · geom=mesh · mood=dark,dreamy,cinematic · complexity=5
 
 MARBLE SPIRAL: a marble run without end, brass rails in the dark on which balls of glass run, each with a light in it. Three spirals wind down round a column clad in enamel, the photo on it, toothed rings turning round it; or seven tracks twist round the way through open space, with corkscrews of their own and portals between. The balls bend the photo as glass does; the brass mirrors it. audioBarPhase -> the balls ru…
+
+![MarbleSpiral ruhig (t=8)](img/MarbleSpiral_A.jpg) ![MarbleSpiral ruhig (t=16)](img/MarbleSpiral_B.jpg) ![MarbleSpiral audio-heiß (t=21)](img/MarbleSpiral_C.jpg)
 
 
 ### MedusaShoal
@@ -20641,6 +20723,8 @@ Renders one particle of the mirror-kaleidoscope tunnel-flight point cloud as a t
 
 PATCH HALL: a modular synthesiser as large as a cathedral. Racks of eight modules, 24 m wide, stand as the walls of a hall that lean together overhead, or lie as the floor of a valley over which one flies, the knobs like towers. Cables as thick as an arm hang from jack to jack, across the hall too, and light runs through them. The photo is on the faceplates, over all racks, and on the screens. audioBarPhase -> the li…
 
+![PatchHall ruhig (t=8)](img/PatchHall_A.jpg) ![PatchHall ruhig (t=16)](img/PatchHall_B.jpg) ![PatchHall audio-heiß (t=21)](img/PatchHall_C.jpg)
+
 
 ### PhotoCarousel
 
@@ -20739,6 +20823,8 @@ Shades the shadow-mapped pillar hall: a warm sun-and-sky lit tiled floor and flu
 `Scene3D/PinnedMelody.frag` · type=scene3d · geom=mesh · mood=calm,dark,dreamy · complexity=5
 
 PINNED MELODY: the inside of a music box, large as a hall; the barrel turns, its pins lift the comb's steel teeth. The pins are a tune: broken chords, a bass, a melody. A tooth is bent up by the pin that comes along, slips off it and trembles; in that moment it lights up. A lamp hangs over brass, blued screws and walnut, a tall window stands behind them; in the dark hang other lamps, out of focus. audioSpectrum -> th…
+
+![PinnedMelody ruhig (t=8)](img/PinnedMelody_A.jpg) ![PinnedMelody ruhig (t=16)](img/PinnedMelody_B.jpg) ![PinnedMelody audio-heiß (t=21)](img/PinnedMelody_C.jpg)
 
 
 ### Planet4D
@@ -21107,6 +21193,8 @@ Renders the current slideshow photo mapped straight onto a wind-rippled silk ban
 
 SILVER SHOAL: some thousand fish round a whale, in the light that falls down through the sea. The fish are a ball that turns and changes its shape, seen from outside or from its hollow middle, or a tunnel that swims along with the camera behind the whale. Every fish has a way of its own, bends its body as it swims and keeps clear of the whale. The shoal carries the photo: each fish has the colour of its place in it. …
 
+![SilverShoal ruhig (t=8)](img/SilverShoal_A.jpg) ![SilverShoal ruhig (t=16)](img/SilverShoal_B.jpg) ![SilverShoal audio-heiß (t=21)](img/SilverShoal_C.jpg)
+
 
 ### SineTunnel
 
@@ -21349,6 +21437,8 @@ Renders a 12-fold-mirrored cathedral rose window as a Voronoi mosaic of stained-
 `Scene3D/StarAperture.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=4
 
 STAR APERTURE: an observatory by night; the dome's doors slide apart, and the sky stands over the great mirror. Inside it is dark but for the red lamps under the gallery. The Milky Way, or the moon, shines through the slit on floor, struts and ribs; the moon's light stands as a shaft in the haze. The dome creeps after the sky and the telescope with it. audioSpectrum -> the mirror: sixty hexagons in a spiral, the bass…
+
+![StarAperture ruhig (t=8)](img/StarAperture_A.jpg) ![StarAperture ruhig (t=16)](img/StarAperture_B.jpg) ![StarAperture audio-heiß (t=21)](img/StarAperture_C.jpg)
 
 
 ### StarlingMurmuration
@@ -21752,6 +21842,8 @@ WIGNER CRYSTAL ELECTRON LATTICE: Triangular 2D/3D quantum electron crystal forme
 `Scene3D/WindHarvest.frag` · type=scene3d · geom=mesh · mood=calm,dark,dreamy · complexity=1
 
 WIND HARVEST: a wind farm that stands in a sea of fog, or in the sea, by the light of the moon or the last of the day. Seventy-two turbines, a hundred and forty metres to the hub, stand in rows as far as the haze lets one see. The low light draws every tower and every turning blade as a shadow across the fog; red beacons on the nacelles flash row after row, and lamps at the tips of the blades go round in the haze; un…
+
+![WindHarvest ruhig (t=8)](img/WindHarvest_A.jpg) ![WindHarvest ruhig (t=16)](img/WindHarvest_B.jpg) ![WindHarvest audio-heiß (t=21)](img/WindHarvest_C.jpg)
 
 
 ### Wormhole

@@ -18,7 +18,7 @@ NAME = (255, 219, 108)       # the icon's yellow facets
 TEXT = (228, 226, 236)
 SMALL = (146, 142, 168)
 FRAME = (52, 46, 78)
-SHOTS = ["kaleidoscope", "chromeform", "shadowtheatre", "aurora"]   # the README's four, same order
+SHOTS = ["kaleidoscope", "chromeform", "shadowtheatre", "kaleidowithin"]   # the README's four, same order
 
 
 def font(name, size):
@@ -49,7 +49,7 @@ img.paste(logo, (56, 78), logo)
 d.text((56, 240), "KALEIDOSCOPE", font=font("segoeuib.ttf", 44), fill=NAME)
 d.text((58, 292), "ENHANCED", font=font("segoeuib.ttf", 30), fill=NAME)
 y = 350
-for line in ("A music visualizer that listens", "to whatever is playing:", "866 scenes, 3D models, photos,", "driven by rhythm and mood."):
+for line in ("A music visualizer that listens", "to whatever is playing:", "2,427 scenes, 3D models, photos,", "driven by rhythm and mood."):
     d.text((58, y), line, font=font("segoeui.ttf", 23), fill=TEXT)
     y += 32
 for line in ("Windows and Linux, Qt 6 / OpenGL 4.3,", "free and open source"):
