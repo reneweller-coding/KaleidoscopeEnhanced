@@ -311,6 +311,11 @@ void RenderPipeline::loadSettings()
     }
     if ( freezeTime() >= 0.f )
         EffectShader::M_ModOn = false;
+    // The music patch (MusicPatch.h, docs/engine-internals.md (120)): times each preset's modAmount.
+    // KALEIDO_MUSIC_PLAY=<factor> for one run.
+    EffectShader::M_MusicPlay = clampParam( s.value( "musicPlay", 1.0 ).toFloat(), 0.f, 2.f );
+    if ( qEnvironmentVariableIsSet( "KALEIDO_MUSIC_PLAY" ) )
+        EffectShader::M_MusicPlay = clampParam( qEnvironmentVariable( "KALEIDO_MUSIC_PLAY" ).toFloat(), 0.f, 2.f );
     // 16-bit intermediates (docs/engine-internals.md (70)): read here, used from the first pipeline on (hdrBuffers()).
     M_HdrBuffers = s.value( "hdrBuffers", M_HdrBuffers ).toBool();
     setStereoMode( s.value( "stereoMode", M_StereoMode ).toInt() ); // 0..5; anything else is off
@@ -484,6 +489,7 @@ QList<QPair<QString, QVariant>> RenderPipeline::lookSettings()
         { "musicLight", M_MusicLight },
         { "hdrBuffers", M_HdrBuffers },
         { "modulation", EffectShader::M_ModOn },
+        { "musicPlay", EffectShader::M_MusicPlay },
         { "modAmount", EffectShader::M_ModUser },
         { "stereoMode", M_StereoMode },
         { "stereoDepth", M_StereoDepth },
@@ -738,9 +744,8 @@ void RenderPipeline::start( int width, int height )
     {
         return i < m_effectTextures.size()
                && ( m_effectTextures[i]->isCompiled()
-                    || shaderPrebuildReady( m_effectTextures[i]->fragmentFile()
-                                                ? m_effectTextures[i]->fragmentFile()
-                                                : m_effectTextures[i]->fragmentName() ) );
+                    || ( m_effectTextures[i]->prepared() && m_effectTextures[i]->hasFile()
+                         && shaderPrebuildReady( m_effectTextures[i]->fragmentFile() ) ) );
     } );
     if ( !scriptedRun() )
     {
@@ -984,6 +989,8 @@ RenderPipeline::~RenderPipeline()
     cleanTextures();
     cleanShaderPrograms();
     delete m_mesh;
+    if ( EffectShader::M_Voices == &m_voices )
+        EffectShader::M_Voices = nullptr;
 }
 
 void RenderPipeline::cleanTextures()
@@ -2378,16 +2385,16 @@ void RenderPipeline::beginFrame( const AudioFeatures &audio )
         { return roomAhead || i == nextTex || !programBudgeted( m_effectTextures[i] ); };
         auto background = [&]( EffectShader *s ) -> bool
         {
-            return s->plainFragment() && s->fragmentFile() && !strstr( s->fragmentFile(), "Scene3D" )
+            return s->plainFragment() && s->hasFile() && !strstr( s->fragmentName(), "Scene3D" )
                    && shaderPrebuildAvailable();
         };
         if ( !warmed && shaderPrebuildPoll() < 4 )
         {
             auto want = [&]( EffectShader *s ) -> bool
             {
-                if ( !s || s->isCompiled() || !s->plainFragment() || !s->fragmentFile() )
+                if ( !s || s->isCompiled() || !s->plainFragment() || !s->hasFile() )
                     return false;
-                if ( strstr( s->fragmentFile(), "Scene3D" ) )
+                if ( strstr( s->fragmentName(), "Scene3D" ) )
                     return false;
                 return shaderPrebuildStart( s->fragmentFile() );
             };
@@ -2419,7 +2426,10 @@ void RenderPipeline::beginFrame( const AudioFeatures &audio )
             for ( size_t i = 0; i < m_effectTextures.size(); ++i )
             {
                 EffectShader *s = m_effectTextures[i];
-                if ( !s->isCompiled() && background( s ) && ahead( i ) && shaderPrebuildReady( s->fragmentFile() ) )
+                // (prepared() first: asking a scene for its file reads it through, and this asks all of them -- the
+                // first frame after an update stood for half a minute, 25.12.2026)
+                if ( !s->isCompiled() && background( s ) && ahead( i ) && s->prepared()
+                     && shaderPrebuildReady( s->fragmentFile() ) )
                 {
                     s->ensureCompiled(); // cache hit: instant
                     M_WarmLabel = QStringLiteral( "glsl " ) + QString::fromLocal8Bit( s->fragmentName() );
@@ -2444,7 +2454,7 @@ void RenderPipeline::beginFrame( const AudioFeatures &audio )
                 if ( !s->isCompiled() )
                 {
                     // a background build in flight: wait for it instead of blocking
-                    if ( s->plainFragment() && s->fragmentFile() && shaderPrebuildStart( s->fragmentFile() )
+                    if ( s->plainFragment() && s->hasFile() && shaderPrebuildStart( s->fragmentFile() )
                          && !shaderPrebuildReady( s->fragmentFile() ) )
                         continue;
                     s->ensureCompiled();
@@ -2488,7 +2498,7 @@ int RenderPipeline::programBudget()
 
 bool RenderPipeline::programBudgeted( EffectShader *s )
 {
-    return s->plainFragment() && s->fragmentFile() && !strstr( s->fragmentFile(), "Scene3D" ) && !s->isWalkingLab();
+    return s->plainFragment() && s->hasFile() && !strstr( s->fragmentName(), "Scene3D" ) && !s->isWalkingLab();
 }
 
 void RenderPipeline::trimProgramResidency()
@@ -2503,6 +2513,15 @@ void RenderPipeline::trimProgramResidency()
     if ( static_cast<size_t>( nxt ) < m_effectTextures.size() )
         m_progLastUse[m_effectTextures[nxt]] = m_progUseClock;
 
+    // One built while the modulation was switched off is built again before it is shown next.
+    for ( size_t i = 0; i < m_effectTextures.size(); ++i )
+        if ( m_effectTextures[i]->outdated() && programBudgeted( m_effectTextures[i] )
+             && i != static_cast<size_t>( act ) && i != static_cast<size_t>( nxt ) )
+        {
+            m_effectTextures[i]->cleanShaderPrograms();
+            m_progLastUse.remove( m_effectTextures[i] );
+            break; // (one a frame)
+        }
     int resident = 0;
     for ( EffectShader *s : m_effectTextures )
         if ( s->isCompiled() && programBudgeted( s ) )
@@ -2724,6 +2743,7 @@ void RenderPipeline::applyTransportModifiers( const AudioFeatures &audio, float 
     EffectShader::M_CalmFadeMin = m_scheduler.sceneFadeMin();
     EffectShader::M_ModAmount = m_modAmount; // the modulation's character is the preset's too
     EffectShader::M_ModRate = m_modRate;
+    EffectShader::M_Voices = &m_voices;
     EffectShader::M_FreezeTime = freezeTime();
     // the fixed frames step the scenes' own fields too (stepState()): 1/120 s each, 0 while waiting for programs
     EffectShader::M_FixedDt = freezeTime() >= 0.f && !M_Freeze ? timeSinceLastFrameSec : -1.f;
@@ -2874,6 +2894,18 @@ AudioFeatures RenderPipeline::conditionAudio( const AudioFeatures &audio, float 
         fprintf( stderr, "AUDIO: conditioned %s is not finite - conditioner reset\n", bad );
         m_audioConditioner.reset();
         out = m_audioConditioner.update( in, timeSinceLastFrameSec, ac_ctx );
+    }
+    // the music as voices, for the scenes it plays (MusicPatch.h)
+    m_voices.step( out, timeSinceLastFrameSec, M_Reactivity );
+    // KALEIDO_VOICE_LOG=<file>: the voices frame by frame, for measurements
+    static FILE *const VoiceLog =
+        qEnvironmentVariableIsSet( "KALEIDO_VOICE_LOG" ) ? fopen( getenv( "KALEIDO_VOICE_LOG" ), "w" ) : nullptr;
+    if ( VoiceLog )
+    {
+        fprintf( VoiceLog, "%.4f\t%.3f", m_voices.heard(), m_voices.calm() );
+        for ( int v = 0; v < musicpatch::VOICE_COUNT; ++v )
+            fprintf( VoiceLog, "\t%.3f\t%.2f", m_voices.value( v ), m_voices.alive( v ) );
+        fputc( '\n', VoiceLog );
     }
     return out;
 }

@@ -74,6 +74,12 @@ public:
      *   Always false.
      **/
     bool plainFragment() const override { return false; }
+    /**  What this scene draws: loaded models, or a geometry that is computed.
+     *
+     * @return
+     *   RIGID or SOFT.
+     **/
+    BodyE body() const override { return m_geomKind == GEOM_MESH ? RIGID : SOFT; }
     /**  Constructs a 3D scene bound to one fragment shader and geometry kind, and rolls its first per-activation
      * variation.
      *
@@ -341,6 +347,29 @@ private:
         GEOM_INDIRECT = 7,
         GEOM_MESH = 8
     };
+    /** Where drawBody() draws to. */
+    enum TargetE
+    {
+        SHOWN, ///< The frame, or one of its passes: a generator builds the geometry anew first.
+        ASIDE, ///< A picture out of sight (paintBench()): the geometry of this frame once more.
+        VALUES ///< The same, but numbers instead of colours: nothing is added up, and what is empty has alpha 0.
+    };
+    /**  Clears the target that is bound and draws the geometry; every uniform and texture is set.
+     *
+     * @param target  Which it is. (in)
+     **/
+    void drawBody( TargetE target );
+    /**  Draws the scene once more for the bench of the music's places (EffectShader::paintBench()).
+     *
+     * @param values  It writes values, not colours. (in)
+     **/
+    void paintBench( bool values ) override;
+    /**  Runs the generator for another moment (EffectShader::buildBench()); without one the geometry stays as it is.
+     *
+     * @param t         The scene's time then. (in)
+     * @param progress  Its progress. (in)
+     **/
+    void buildBench( float t, float progress ) override;
     /**  Builds and uploads this scene's static geometry into m_vbo according to m_geomKind (or, for GEOM_INDIRECT,
      * allocates the empty capacity buffer a compute generator will fill every frame).
      **/

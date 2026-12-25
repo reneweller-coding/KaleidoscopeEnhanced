@@ -99,6 +99,14 @@ public:
      *   True if the last compile() call succeeded.
      **/
     bool valid() const { return m_ok; }
+    /**  Whether the program reads a variable.
+     *
+     * @param var  The variable (ExprVars::IndexE). (in)
+     *
+     * @return
+     *   True if it does.
+     **/
+    bool reads( int var ) const;
 
 private:
     /** One RPN instruction: code<0 means push const (OpConst, value=the constant) or push var (OpVar, value=the

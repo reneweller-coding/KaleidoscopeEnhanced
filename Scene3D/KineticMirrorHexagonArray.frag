@@ -102,7 +102,7 @@ void main()
     col += vec3( 1.0, 0.98, 0.9 ) * spec * ( 1.5 + 2.0 * audioKick );
 
     col = hueRot( col, audioChromaHue + hue );
-    col = pow( col, vec3( 0.9 ) );
+    col = pow( max( col, 0.0 ), vec3( 0.9 ) );
 
     fragColor = vec4( col, 1.0 );
 }

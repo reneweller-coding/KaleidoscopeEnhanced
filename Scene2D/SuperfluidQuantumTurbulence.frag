@@ -167,7 +167,7 @@ void main()
     float acoustic_wave = abs( sin( min_core * 35.0 - t * 8.0 ) );
     superfluid_col += imgPalette( 0.8 ) * smoothstep( 0.9, 1.0, acoustic_wave ) * 0.35 * audioKick;
 
-    superfluid_col = pow( superfluid_col, vec3( 0.88 ) );
+    superfluid_col = pow( max( superfluid_col, 0.0 ), vec3( 0.88 ) );
     // The light above white is kept (block L, 16-bit intermediates); an 8-bit target cuts it at 1.
     fragColor = vec4( clamp( superfluid_col, 0.0, 3.0 ), 1.0 );
 }

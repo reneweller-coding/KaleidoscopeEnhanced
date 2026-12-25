@@ -163,7 +163,7 @@ void main()
     float polar_bloom = exp( -r * 10.0 ) * ( 2.0 + 4.0 * audioKick );
     col += glowSat( vec3( 1.1, 1.2, 1.4 ), polar_bloom, 0.85 );
 
-    col = pow( col, vec3( 0.88 ) );
+    col = pow( max( col, 0.0 ), vec3( 0.88 ) );
     vec3 cat_tone = clamp( col, 0.0, 1.0 );
     cat_tone /= 1.0 + 0.9 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );
     fragColor = vec4( cat_tone, 1.0 );

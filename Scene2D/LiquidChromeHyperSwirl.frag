@@ -179,7 +179,7 @@ void main()
     float sink_glow = smoothstep( -1.2, -2.5, h_c ) * ( 0.8 + 1.2 * audioKick );
     liquid_col += imgPalette( 0.85 ) * sink_glow;
 
-    liquid_col = pow( liquid_col, vec3( 0.88 ) );
+    liquid_col = pow( max( liquid_col, 0.0 ), vec3( 0.88 ) );
     // The light above white is kept (block L, 16-bit intermediates); an 8-bit target cuts it at 1.
     fragColor = vec4( clamp( liquid_col, 0.0, 3.0 ), 1.0 );
 }

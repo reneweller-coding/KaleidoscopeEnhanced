@@ -1376,9 +1376,10 @@ void Scene3DShader::initUniforms( int width, int height )
     // 3D scene needs its vertex shader actually attached.
     // Tessellation / geometry stages join in automatically when their file is
     // present next to the .vert/.frag — no engine change per scene.
-    m_shProgId = setShadersPipeline( m_vertexShaderFilename.c_str(),
-                                     m_tescFilename.c_str(), m_teseFilename.c_str(),
-                                     m_geomFilename.c_str(), m_fragmentShaderFilename.c_str() );
+    // (the two stages whose numbers may move come with them, from the cache: prepareModulation())
+    const char *const frag = fragmentFile(), *const vert = vertexFile();
+    m_shProgId = setShadersPipeline( vert, m_tescFilename.c_str(), m_teseFilename.c_str(), m_geomFilename.c_str(),
+                                     frag );
     m_texPointUni1 = glGetUniformLocation( m_shProgId, "tex0" );
     m_texPointUni2 = glGetUniformLocation( m_shProgId, "tex1" );
     m_texSizeRcpUni = glGetUniformLocation( m_shProgId, "resolution" );
@@ -1691,7 +1692,42 @@ void Scene3DShader::draw()
                                                 : glcoreDummyTex2DArray() );
         glActiveTexture( GL_TEXTURE0 );
     }
+    drawBody( SHOWN );
+    // out of sight, in the pass that is seen: what the places of the music and the drift do (as EffectShader::draw())
+    if ( M_OitPass < 0.5f && M_ShadowPass < 0.5f && M_ShadowPass2 < 0.5f )
+    {
+        if ( placeprobe::file() )
+            probePlaces();
+        else
+            stepAudition();
+    }
 
+    checkGLErrors( "Scene3DShader::draw" );
+}
+
+void Scene3DShader::paintBench( bool values )
+{
+    if ( m_vbo != 0 )
+        drawBody( values ? VALUES : ASIDE );
+}
+
+void Scene3DShader::buildBench( float t, float progress )
+{
+    if ( m_geomKind != GEOM_INDIRECT || !setupIndirect() )
+        return;
+    const float time = m_lastSceneTime, share = m_sceneProgress, advance = m_lastAudio.audioAdvance;
+    m_lastSceneTime = t;
+    m_sceneProgress = progress;
+    m_lastAudio.audioAdvance = m_advanceAtReset + 0.8f * t;
+    runGenerator( m_lastTime - time + t );
+    m_lastSceneTime = time;
+    m_sceneProgress = share;
+    m_lastAudio.audioAdvance = advance;
+    glUseProgram( m_shProgId );
+}
+
+void Scene3DShader::drawBody( TargetE target )
+{
     // During the OIT accumulation pass, the caller (RenderPipeline::renderOitPass
     // / Scene3DPreview::renderOitPass) has ALREADY bound the two-target OIT
     // FBO, cleared it to its own per-attachment values (0 for accumulation,
@@ -1705,7 +1741,7 @@ void Scene3DShader::draw()
     if ( !in_oit_pass )
     {
         // Clear colour AND depth (scissored to the eye viewport in true stereo).
-        glClearColor( 0.f, 0.f, 0.f, 1.f );
+        glClearColor( 0.f, 0.f, 0.f, target == VALUES ? 0.f : 1.f );
         glClear( GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT );
     }
 
@@ -1728,7 +1764,8 @@ void Scene3DShader::draw()
             // regenerating would double the compute for an identical result,
             // and — worse — the shadow map would then describe a mesh the
             // camera pass no longer draws if any input changed between them.
-            bool generate = ( EffectShader::M_ShadowPass > 0.5f ) || !usesShadow();
+            // (and aside, the mesh of this frame is drawn once more)
+            const bool generate = target == SHOWN && ( EffectShader::M_ShadowPass > 0.5f || !usesShadow() );
             if ( generate )
             {
                 glBindVertexArray( 0 );
@@ -1760,7 +1797,7 @@ void Scene3DShader::draw()
             // broken for the rest of the process -- so anything logged here
             // via stderr can silently vanish for reasons that have nothing
             // to do with the geometry itself.
-            if ( getenv( "KALEIDO_INDIRECT_LOG" ) )
+            if ( target == SHOWN && getenv( "KALEIDO_INDIRECT_LOG" ) )
             {
                 glBindBuffer( GL_DRAW_INDIRECT_BUFFER, m_cmdBuf );
                 GLuint *cmd4 = static_cast<GLuint *>( glMapBuffer( GL_DRAW_INDIRECT_BUFFER, GL_READ_ONLY ) );
@@ -1833,7 +1870,7 @@ void Scene3DShader::draw()
         // the main pass -- the shadow and OIT passes would count the same
         // pixels a second time and drive the coverage above 100 %.
         static const bool CoverLog = getenv( "KALEIDO_COVER_LOG" ) != 0;
-        const bool        do_cover = CoverLog && m_geomKind == GEOM_MESH
+        const bool        do_cover = CoverLog && target == SHOWN && m_geomKind == GEOM_MESH
                                      && !in_oit_pass && M_ShadowPass < 0.5f;
         if ( do_cover && !m_coverQuery )
             glGenQueries( 1, &m_coverQuery );
@@ -1896,7 +1933,8 @@ void Scene3DShader::draw()
         if ( !in_oit_pass )
         {
             glDisable( GL_DEPTH_TEST );
-            glEnable( GL_BLEND );
+            if ( target != VALUES )
+                glEnable( GL_BLEND );
             glBlendFunc( GL_ONE, GL_ONE );
         }
         if ( m_geomKind == GEOM_POINTS )
@@ -1912,8 +1950,6 @@ void Scene3DShader::draw()
     }
 
     glBindVertexArray( 0 );
-
-    checkGLErrors( "Scene3DShader::draw" );
 }
 
 /**  Fills one model's craft frame from Engine/model_orient.tsv, or with identity and its raw box if it is not listed.

@@ -186,7 +186,7 @@ void main()
     fluid_col += vec3( 1.0, 1.1, 1.3 ) * ridge * 0.6 * audioLevel;
 
     // Contrast & vignette
-    fluid_col = pow( fluid_col, vec3( 0.86 ) );
+    fluid_col = pow( max( fluid_col, 0.0 ), vec3( 0.86 ) );
     float vig = 1.0 - smoothstep( 0.85, 1.4, rad );
     fluid_col *= vig;
 

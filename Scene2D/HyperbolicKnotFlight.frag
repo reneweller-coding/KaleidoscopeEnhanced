@@ -259,7 +259,7 @@ void main()
     final_col *= clamp( 0.30 / max( 0.05, photoLevel() ), 0.40, 3.0 );
     final_col += rail_tint;
 
-    final_col = pow( final_col, vec3( 0.88 ) );
+    final_col = pow( max( final_col, 0.0 ), vec3( 0.88 ) );
     vec3 cat_tone = clamp( final_col, 0.0, 1.0 );
     cat_tone /= 1.0 + 0.26 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );
     cat_tone /= 1.0 + 0.50 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) ); // peak knee: tame local glare, keep

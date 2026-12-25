@@ -263,7 +263,7 @@ void main()
     }
 
     col = hueRot( col, hue ); // chromaHue handled inside imgPalette
-    col = pow( col, vec3( 0.9 ) );
+    col = pow( max( col, 0.0 ), vec3( 0.9 ) );
 
     fragColor = vec4( col, 1.0 );
 }

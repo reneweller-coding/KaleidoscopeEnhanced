@@ -444,6 +444,14 @@ bool ExprProgram::compile( const std::string &formula, const std::string &contex
  * their argument into a domain-safe range, so a pathological live feature
  * value can't poison the uniform with a NaN.
  **/
+bool ExprProgram::reads( int var ) const
+{
+    for ( const Op &o : m_prog )
+        if ( o.code == OpVar && static_cast<int>( o.value + 0.5f ) == var )
+            return true;
+    return false;
+}
+
 float ExprProgram::eval( const float *vars ) const
 {
     if ( !m_ok )

@@ -812,8 +812,8 @@ public:
      *   True when it is on.
      **/
     static bool modulation() { return EffectShader::M_ModOn; }
-    /**  Switches the modulation (the menu): the knobs at once; the constants of a scene not yet compiled at the
-     * next start (a program is built with or without them).
+    /**  Switches the modulation (the menu): the knobs at once; the constants of a scene whose program was built without
+     * them when it is shown next (EffectShader::outdated()).
      *
      * @param on  On or off. (in)
      **/
@@ -2346,6 +2346,9 @@ private:
     int   m_condDropOffset = 0;  ///< m_condDrops minus the analyser's count, kept when the cues fall silent.
     float m_cuePulse = 0.f;      ///< The drop hit of a cue drop, decaying like the analyser's (about 1.5 s of tail).
     float m_simDropPulse = 0.f;  ///< simulatedDropPulse().
+
+    /** The music as voices (MusicPatch.h), stepped once a frame: they play the scenes' knobs and constants. */
+    musicpatch::Voices m_voices;
 
     // The picture guard (PictureGuard.h, docs/PLAN_2026-11-26.md W1) and the latency calibration ring (Z1).
     PictureGuard    m_guard;                  ///< Detection and stages for this pipeline (updateGuard()).

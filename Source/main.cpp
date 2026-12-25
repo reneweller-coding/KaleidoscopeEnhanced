@@ -585,18 +585,19 @@ static int runKnobClock( const char *jobs )
     return 0;
 }
 
-/**  `--modslots <list>`: the constants the modulation moves in each listed fragment shader.
+/**  `--modslots <list> [n]`: the constants the modulation moves in each listed fragment shader.
  *
- * The list holds one path a line.  Printed per shader: its path and the chosen constants, "<value> in <function>",
- * tab-separated (modscan::Scan::pickLiterals(), as EffectShader::prepareModulation() chooses them) -- to compare the
- * choices of two revisions of the scan.
+ * The list holds one path a line.  Printed per shader: its path and the chosen constants, "<slot>: <value> in
+ * <function>", tab-separated (modscan::Scan::pickLiterals(), as EffectShader::prepareModulation() chooses them) -- to
+ * compare the choices of two revisions of the scan.
  *
  * @param list  Path of the list. (in)
+ * @param n     How many numbers a shader: 12 is what the program takes. (in)
  *
  * @return
  *   0; 2 if the list cannot be read.
  **/
-static int runModSlots( const char *list )
+static int runModSlots( const char *list, size_t n )
 {
     std::ifstream in( list, std::ios::binary );
     if ( !in )
@@ -617,8 +618,8 @@ static int runModSlots( const char *list )
             continue;
         const modscan::Scan scan( src );
         printf( "%s", line.c_str() );
-        for ( const modscan::Literal &l : scan.pickLiterals( 6 ) )
-            printf( "\t%s in %s", scan.tokens()[l.tok].s.c_str(), l.where.c_str() );
+        for ( const modscan::Literal &l : scan.pickLiterals( n ) )
+            printf( "\t%d: %s in %s", l.slot, scan.tokens()[l.tok].s.c_str(), l.where.c_str() );
         printf( "\n" );
     }
     return 0;
@@ -688,7 +689,7 @@ int main( int argc, char *argv[] )
         return runKnobClock( argv[2] );
     // --modslots: the constants the modulation moves in each listed shader (no window, no settings).
     if ( argc >= 3 && strcmp( argv[1], "--modslots" ) == 0 )
-        return runModSlots( argv[2] );
+        return runModSlots( argv[2], argc >= 4 ? static_cast<size_t>( std::max( 1, atoi( argv[3] ) ) ) : 12 );
 
     // Seed the C-runtime RNG for THIS (main/render) thread. rand() was never
     // seeded anywhere in this codebase, so it always started from the C

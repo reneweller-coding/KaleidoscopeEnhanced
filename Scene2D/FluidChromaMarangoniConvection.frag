@@ -150,6 +150,6 @@ void main()
 
     vec3 final_col = base_col + vec3( 1.6, 1.2, 0.4 ) * plume_glow + vec3( 0.4, 1.2, 1.8 ) * border_glow;
 
-    final_col = pow( final_col, vec3( 0.88 ) );
+    final_col = pow( max( final_col, 0.0 ), vec3( 0.88 ) );
     fragColor = vec4( clamp( final_col, 0.0, 1.0 ), 1.0 );
 }

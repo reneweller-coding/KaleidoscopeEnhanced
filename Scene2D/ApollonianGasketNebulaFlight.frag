@@ -468,7 +468,7 @@ void main()
     float fog = 1.0 - exp( -tot_dist * 0.16 );
     final_col = mix( final_col, imgPalette( 0.7 ) * exp_gain * 0.18 + far_field * 0.6, fog * 0.55 );
 
-    final_col = pow( final_col, vec3( 0.88 ) );
+    final_col = pow( max( final_col, 0.0 ), vec3( 0.88 ) );
     vec3 cat_tone = clamp( final_col, 0.0, 1.0 );
     cat_tone /= 1.0 + 0.30 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );
     fragColor = vec4( cat_tone, 1.0 );

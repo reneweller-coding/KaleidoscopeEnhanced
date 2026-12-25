@@ -181,6 +181,6 @@ void main()
     float fog = 1.0 - exp( -tot_dist * 0.15 );
     final_col = mix( final_col, imgPalette( 0.8 ) * 0.25, fog );
 
-    final_col = pow( final_col, vec3( 0.87 ) );
+    final_col = pow( max( final_col, 0.0 ), vec3( 0.87 ) );
     fragColor = vec4( clamp( final_col, 0.0, 1.0 ), 1.0 );
 }

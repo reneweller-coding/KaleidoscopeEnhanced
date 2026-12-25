@@ -161,6 +161,6 @@ void main()
     float funnel_bloom = exp( -r_center * 6.0 ) * ( 1.2 + 2.5 * audioKick );
     final_col += imgPalette( 0.8 ) * funnel_bloom;
 
-    final_col = pow( final_col, vec3( 0.88 ) );
+    final_col = pow( max( final_col, 0.0 ), vec3( 0.88 ) );
     fragColor = vec4( clamp( final_col, 0.0, 1.0 ), 1.0 );
 }

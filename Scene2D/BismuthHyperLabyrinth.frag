@@ -298,8 +298,8 @@ void main()
         col = vec3( 0.02, 0.01, 0.05 ) + vec3( 0.1, 0.3, 0.6 ) * exp( -min_dist * 8.0 );
     }
 
-    col = hueRot( col, 0.25 * sin( hue ) ); // bounded: full rotation broke the bismuth identity
-    col = pow( col, vec3( 0.9 ) );          // Vibrance boost
+    col = hueRot( col, 0.25 * sin( hue ) );    // bounded: full rotation broke the bismuth identity
+    col = pow( max( col, 0.0 ), vec3( 0.9 ) ); // Vibrance boost
 
     // Headlight: the corridors carried no near light at all and probed
     // near-black front to back.
