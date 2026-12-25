@@ -95,6 +95,20 @@
     <ClCompile Include="..\Source\AudioAnalyzer.cpp" />
     <ClCompile Include="..\Source\TempoTracker.cpp" />
     <ClCompile Include="..\Source\DrumSeparator.cpp" />
+    <ClCompile Include="..\Source\AudioDsp.cpp" />
+    <ClCompile Include="..\Source\BandLevels.cpp" />
+    <ClCompile Include="..\Source\BeatDetector.cpp" />
+    <ClCompile Include="..\Source\BeatGrid.cpp" />
+    <ClCompile Include="..\Source\DropDetector.cpp" />
+    <ClCompile Include="..\Source\DrumHits.cpp" />
+    <ClCompile Include="..\Source\HarmonyTracker.cpp" />
+    <ClCompile Include="..\Source\MelodyTracker.cpp" />
+    <ClCompile Include="..\Source\MoodModel.cpp" />
+    <ClCompile Include="..\Source\SectionDetector.cpp" />
+    <ClCompile Include="..\Source\SpectrumAnalysis.cpp" />
+    <ClCompile Include="..\Source\SpeechGate.cpp" />
+    <ClCompile Include="..\Source\StereoImage.cpp" />
+    <ClCompile Include="..\Source\Waveform.cpp" />
     <!-- AudioAnalyzer feeds ScoreCueFile the WAV's clock; ScoreCues.cpp holds it without the socket. -->
     <ClCompile Include="..\Source\ScoreCues.cpp" />
     <!-- The feature dump (main.cpp, dumpFeatures) runs the analyzer's timeline through the app's own conditioning (Qt-free). -->

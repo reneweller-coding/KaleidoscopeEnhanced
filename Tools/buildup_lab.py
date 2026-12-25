@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 r"""buildup_lab.py -- the analyser's build-up signal (audioBuildUp) against the generators' score cues.
 
-The build-up signal (AudioFeatures::buildUp, Source/AudioAnalyzer.cpp "Build-up / drop detection") drives the depth
+The build-up signal (AudioFeatures::buildUp, DropDetector::buildUp() and buildUpNew()) drives the depth
 arc of P2, the final pass's held breath and the drop detector's arming (> 0.45 arms the "vacuum" path for ~8 s).  The
 demos of the generator family carry their sections as score cues (Tools/analyser_cue_set.txt): where a Build section
 runs into a drop, the music builds.  This lab measures any build-up signal against that truth, per demo:
@@ -317,7 +317,7 @@ def snare_roll(bands):
 
 
 def new_signal(bands, blk, presence, **kw):
-    """The port of AudioAnalyzer.cpp's new build-up (see the C++ for the reasoning).
+    """The port of DropDetector::buildUpNew() (see the C++ for the reasoning).
 
     gap   the bass (bands 0..7, the drop detector's fast bass) under its groove level (the loudest 2-s bass of the
           last 45 s): 0 at gap_lo dB, 1 at gap_hi dB -- the build happens where the groove's low end is gone
