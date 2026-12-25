@@ -1034,8 +1034,12 @@ void ChainPasses::handFlat() const
         glUniform1i( loc( Sam[i] ), 43 + i );
     }
     const bool bakes = m_bake > 0; // the tunnel lab's last pass reads its far light there (tube_lib.glsl)
-    glUniform4f( loc( "worldA" ), pa ? 1.f : 0.f, first.photoB, ta ? 1.f : 0.f, bakes ? first.farLight : first.whole );
-    glUniform4f( loc( "worldB" ), pb ? 1.f : 0.f, now_on.photoB, tb ? 1.f : 0.f,
+    glUniform4f( loc( "worldA" ), ga ? 2.f : pa ? 1.f
+                                                : 0.f,
+                 first.photoB, ta ? 1.f : 0.f, bakes ? first.farLight : first.whole );
+    glUniform4f( loc( "worldB" ), gb ? 2.f : pb ? 1.f
+                                                : 0.f,
+                 now_on.photoB, tb ? 1.f : 0.f,
                  bakes ? now_on.farLight : now_on.whole );
     if ( const GLint mouth = loc( "mouthW" ); mouth >= 0 && ( ta || tb ) )
         putMouth( mouth, tb ? now_on : first );

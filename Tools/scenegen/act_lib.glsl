@@ -133,7 +133,7 @@ vec3 acWorld(sampler2D tc, sampler2D ti, sampler2D tp, float rate, vec4 wi, vec2
     if (b < 1.0) {
         col = acPhoto(tc, c0, lod, false, wild);
         pd = photoDepthLod(c0, lod);
-        if (depthLook > 0.5) col = depthLookCol(int(depthLook + 0.5), int(depthVar + 0.5), p, c0, col, lod, pd);
+        if (depthLook > 0.5 && wi.x < 1.5) col = depthLookCol(int(depthLook + 0.5), int(depthVar + 0.5), p, c0, col, lod, pd);
     }
     if (b > 0.0) {                      // the second photo has no depth of its own here: it lies far
         col = mix(col, acPhoto(tc, c0, lod, true, wild), b);

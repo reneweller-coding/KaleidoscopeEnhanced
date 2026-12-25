@@ -313,6 +313,7 @@ void PreviewWidget::setDepthUniforms( QOpenGLShaderProgram *p )
     p->setUniformValue( "photoFocus", QVector4D( a.focusU, a.focusV, b.focusU, b.focusV ) );
     p->setUniformValue( "photoSubject", QVector4D( a.thr, a.conf, b.thr, b.conf ) );
     p->setUniformValue( "photoMask", QVector2D( a.mask, b.mask ) );
+    p->setUniformValue( "photoWhole", QVector2D( a.whole, b.whole ) );
     // the window depths of the shared projection, as the app sets them (EffectShader::M_PhotoDepthDist)
     p->setUniformValue( "photoDepthWin", QVector2D( EffectShader::windowDepth( EffectShader::M_PhotoDepthDist[0] ),
                                                     EffectShader::windowDepth( EffectShader::M_PhotoDepthDist[1] ) ) );

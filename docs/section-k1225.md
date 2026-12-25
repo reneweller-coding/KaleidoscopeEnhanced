@@ -100,7 +100,8 @@ sorted before their numbers were looked at, and the rule holds on them too (area
 mushy with the mirrors in front are the folds along fractal curves (stage B: 9 Koch, 12 Pythagoras tree, 23 dragon, 24 Gosper): 1 of their 13
 stills is good, of the other folds' 35 it is 26.  Counted over the stills that lie clearly within one world; five worlds against fifteen, so a
 direction and not a law.  The lab follows it: a world that is a mirror chain takes only the six orders with the mirrors in front, and
-those four folds are left out of it (`ChainSource::isPlain()`, the mark `// @chainplain chainBP`); behind other maps they still come.
+those four folds are left out of it, and the cat map, which shears the photo into long streaks (`ChainSource::isPlain()`, the mark
+`// @chainplain chainBP`); behind other maps they still come.
 
 **A world of its own in the 2D lab** (`KaleidoKind`, the tenth of `kWorldName`).  `Engine/ChainPass/Kaleido.frag` (from `kaleido_lib.glsl` and
 the same mirrors) maps the screen through one of eight sets of mirrors to a place on the photo and hands on the light and the share of the
@@ -108,7 +109,10 @@ second photo; the chain's stages stay empty in such a world, for a warp behind t
 `ChainLab::rollGlass()` rolls it: the eight sets from a bag, so none returns before the others came (the round mirrors every other time; a roll
 the judge of the worlds does not like keeps its mirrors and changes the rest), the seed
 of all ways, the size of the pieces, the mirrors' loss, four knobs, and the chamber: the photo (60 %), cut into four panes (20 %), or with the other
-photo in one of them (20 %).  `ChainPasses::drawGlass()` draws it; its light goes to the last pass the way the pieces' does.  Three rules keep the
+photo in one of them (20 %).  `ChainPasses::drawGlass()` draws it; its light goes to the last pass the way the pieces' does.  The depth looks of the
+lab rest in such a world: the first film had the photo's subject standing uncut before three kaleidoscopes in turn, cut by the photo's edge and so
+there twice.  In the other worlds that look (5) now keeps its frame inside the photo at the top and bottom, ends at its sides, and stays away where the
+photo's left or right edge cuts the subject (`photoWhole`, counted from the depth map when the photo is loaded).  Three rules keep the
 star whole: its mask is always the soft circle round the middle of the picture (mask 10 without a tunnel), it never shares the picture with a
 second world, and it does not join into the whole photo (`isFlatOnly()`, as the tunnel).  The knob `mirrorP` of `ChainLab2D` is for the app alone:
 how many of the worlds are kaleidoscopes; 0, one kind among ten, everywhere but in the preset below, where it is 1.  `KALEIDO_ACT_KINDS=9` shows

@@ -539,10 +539,11 @@ float pieceJoint( float d, vec2 g )
            * mix( 0.8, 1.0, smoothstep( 0.0, 0.03, d ) )
            * ( 1.0 + 0.5 * dot( g, vec2( 0.6, -0.8 ) ) * ( 1.0 - smoothstep( 0.004, 0.022, d ) ) );
 }
-uniform vec3  walkPiece; ///< The app's walk of stage P: the class shown (it changes with the world, never by a fade).
-uniform float depthLook; ///< The depth look: 0 off (the old look), 1 parallax before the fold, 2 depth cut, 3 depth
-                         ///< wave, 4 subject anchor, 5 subject stays whole, 6 frequency by depth.
-uniform float depthVar;  ///< The depth look's variant 0..99: its constants (variant 0 = the middle of every range).
+uniform vec3  walkPiece;  ///< The app's walk of stage P: the class shown (it changes with the world, never by a fade).
+uniform float depthLook;  ///< The depth look: 0 off (the old look), 1 parallax before the fold, 2 depth cut, 3 depth
+                          ///< wave, 4 subject anchor, 5 subject stays whole, 6 frequency by depth.
+uniform float depthVar;   ///< The depth look's variant 0..99: its constants (variant 0 = the middle of every range).
+uniform vec2  photoWhole; ///< 1 where the photo's left or right edge does not cut its subject: tex0 (x) / tex1 (y).
 uniform vec2 photoMask; ///< How well depth >= threshold outlines the subject of the photo in tex0 (x) / tex1 (y), 0..1.
 /**  A constant of a depth look, set by its variant inside a range (variant 0: the middle).
  *
@@ -630,16 +631,24 @@ vec3 depthLookCol( int look, int vi, vec2 p, vec2 c, vec3 ph, float lod, inout f
     }
 
 
-    vec4 r = imgDepthOff( c, o0, o1, lod );
-    vec2 u = p * dv( vi, 10.0, 0.75, 0.95 ) + 0.5;
+    vec4  r = imgDepthOff( c, o0, o1, lod );
+    float size = dv( vi, 10.0, 0.75, 0.95 );
+    vec2  u = p * size + 0.5;
+
+    vec2 room = vec2( max( 0.5 * size * resolution.x / resolution.y - 0.5, 0.0 ), 0.5 - 0.5 * size );
+    o0 = clamp( o0, -room, room );
+    o1 = clamp( o1, -room, room );
     vec4 s0 = imgDepthOff( u, o0, o1, 1.0 );
     u += ( s0.w - 0.5 ) * 0.012 * vec2( sin( 0.07 * sceneTime ), cos( 0.05 * sceneTime ) );
     vec4  s = imgDepthOff( u, o0, o1, 0.0 );
     float thr = interpolation * photoSubject.x + ( 1.0 - interpolation ) * photoSubject.z;
 
 
-    float sure = interpolation * smoothstep( 0.55, 0.65, photoMask.x ) * photoDepthAmt.x
-                 + ( 1.0 - interpolation ) * smoothstep( 0.55, 0.65, photoMask.y ) * photoDepthAmt.y;
+
+    vec2  inside = smoothstep( 0.0, 0.02, 0.5 - abs( u.x + vec2( o0.x, o1.x ) - 0.5 ) );
+    float sure = interpolation * smoothstep( 0.55, 0.65, photoMask.x ) * photoDepthAmt.x * photoWhole.x * inside.x
+                 + ( 1.0 - interpolation ) * smoothstep( 0.55, 0.65, photoMask.y ) * photoDepthAmt.y * photoWhole.y
+                       * inside.y;
     float e = dv( vi, 11.0, 0.05, 0.12 ) * ( 0.7 + 0.6 * sw );
     float m = smoothstep( thr - e, thr + e, s.w ) * sure;
     pd = mix( r.w, s.w, m );
@@ -648,8 +657,8 @@ vec3 depthLookCol( int look, int vi, vec2 p, vec2 c, vec3 ph, float lod, inout f
 uniform sampler2D texPiece;  ///< The shown world's pieces: joint distance, light, share of the other photo.
 uniform sampler2D texChainB; ///< The coming world's chain coordinate.
 uniform sampler2D texPieceB; ///< The coming world's pieces.
-uniform vec4 worldA; ///< The shown world: 1 with pieces, its photo (0 the first, 1 the second), 1 a tunnel, how far it
-                     ///< is the whole photo; tunnel lab: w the light at the far end.
+uniform vec4 worldA; ///< The shown world: 1 with pieces, 2 a kaleidoscope, its photo (0 the first, 1 the second), 1 a
+                     ///< tunnel, how far it is the whole photo; tunnel lab: w the light at the far end.
 uniform vec4      worldB;    ///< The coming world, like worldA.
 uniform sampler2D texPrevA;  ///< The shown world's coordinate one frame ago, on a quarter of the grid.
 uniform sampler2D texPrevB;  ///< The coming world's coordinate one frame ago.
@@ -872,7 +881,7 @@ vec3 acWorld( sampler2D tc, sampler2D ti, sampler2D tp, float rate, vec4 wi, vec
     {
         col = acPhoto( tc, c0, lod, false, wild );
         pd = photoDepthLod( c0, lod );
-        if ( depthLook > 0.5 )
+        if ( depthLook > 0.5 && wi.x < 1.5 )
             col = depthLookCol( int( depthLook + 0.5 ), int( depthVar + 0.5 ), p, c0, col, lod, pd );
     }
     if ( b > 0.0 )

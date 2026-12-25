@@ -274,6 +274,8 @@ HOST_INPUT( DEPTHPHOTO, "depthPhoto", "vec2", "EffectShader::M_DepthPhoto", FIXE
             "1 where texDepth0 (x) / texDepth1 (y) hold a photo's depth (a 2D scene), else 0." )
 HOST_INPUT( PHOTOMASK, "photoMask", "vec2", "EffectShader::M_PhotoMask", FIXED, "0..1",
             "How well depth >= threshold outlines the subject of the photo in tex0 (x) / tex1 (y), 0..1." )
+HOST_INPUT( PHOTOWHOLE, "photoWhole", "vec2", "EffectShader::M_PhotoWhole", FIXED, "0 or 1",
+            "1 where the photo's left or right edge does not cut its subject: tex0 (x) / tex1 (y)." )
 HOST_INPUT( TEXENDLESS0, "texEndless0", "sampler2D", "EndlessPhotos, unit 52", FIXED, "texture",
             "The photo in tex0 with its surroundings: a tile of 2 x 2 photos that repeats without a seam." )
 HOST_INPUT( TEXENDLESS1, "texEndless1", "sampler2D", "EndlessPhotos, unit 53", FIXED, "texture",

@@ -140,6 +140,7 @@ float                     EffectShader::M_PhotoSubject[4] = { 1.f, 0.f, 1.f, 0.f
 float                     EffectShader::M_PhotoDepthDist[2] = { 8.f, 80.f };
 float                     EffectShader::M_DepthPhoto[2] = { 0.f, 0.f };
 float                     EffectShader::M_PhotoMask[2] = { 0.f, 0.f };
+float                     EffectShader::M_PhotoWhole[2] = { 0.f, 0.f };
 float                     EffectShader::M_EndlessAmt[4] = { 0.f, 0.f, 0.f, 0.f };
 float                     EffectShader::M_ShadowExtent = EffectShader::ShadowExtent;
 float                     EffectShader::M_LightDir[3] = { 0.45f, 0.80f, -0.40f };
@@ -983,6 +984,8 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
         glUniform2f( locs[AL_DEPTHPHOTO], M_DepthPhoto[0], M_DepthPhoto[1] );
     if ( locs[AL_PHOTOMASK] >= 0 )
         glUniform2f( locs[AL_PHOTOMASK], M_PhotoMask[0], M_PhotoMask[1] );
+    if ( locs[AL_PHOTOWHOLE] >= 0 )
+        glUniform2f( locs[AL_PHOTOWHOLE], M_PhotoWhole[0], M_PhotoWhole[1] );
     // The photos beyond their edges (EndlessPhotos.h).
     if ( locs[AL_TEXENDLESS0] >= 0 )
         glUniform1i( locs[AL_TEXENDLESS0], EndlessPhotos::Unit );

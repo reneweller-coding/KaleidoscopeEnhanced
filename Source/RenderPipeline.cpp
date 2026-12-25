@@ -3156,6 +3156,8 @@ void RenderPipeline::updateImageState( float timeSinceLastFrameSec )
     EffectShader::M_PhotoPartsTex[1] = m_liveTex ? 0u : m_nextParts;
     EffectShader::M_PhotoMask[0] = d0.mask;
     EffectShader::M_PhotoMask[1] = d1.mask;
+    EffectShader::M_PhotoWhole[0] = d0.whole;
+    EffectShader::M_PhotoWhole[1] = d1.whole;
     const float focus[4] = { d0.focusU, d0.focusV, d1.focusU, d1.focusV };
     const float subject[4] = { d0.thr, d0.conf, d1.thr, d1.conf };
     for ( int i = 0; i < 4; ++i )

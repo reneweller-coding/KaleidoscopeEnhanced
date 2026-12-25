@@ -851,6 +851,10 @@ public:
      * high; photoSubject's confidence is about the centre alone.
      **/
     static float M_PhotoMask[2];
+    /** `photoWhole`: 1 where that subject lies whole between the photo's left and right edge, 0 where one cuts it: such
+     * a subject cannot stand by itself in front of a picture (tex0 (x) / tex1 (y)).
+     **/
+    static float M_PhotoWhole[2];
     /** `endlessAmt`: how much of its tile (EndlessPhotos.h) a photo shows beyond its edge, 0..1, for tex0, tex1 and the
      * second photo's two slots; 0: mirrored at the edge.
      **/

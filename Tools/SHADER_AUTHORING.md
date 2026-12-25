@@ -592,6 +592,7 @@ uebersetzt anstandslos und bleibt 0. Die Klasse sagt, was man mit dem Wert tun d
 | `photoDepthWin` (vec2) | -- | window depth | Window depth of the photo's near end (x, depth 1) and far end (y, depth 0), from the host. |
 | `depthPhoto` (vec2) | -- | 0 or 1 | 1 where texDepth0 (x) / texDepth1 (y) hold a photo's depth (a 2D scene), else 0. |
 | `photoMask` (vec2) | -- | 0..1 | How well depth >= threshold outlines the subject of the photo in tex0 (x) / tex1 (y). |
+| `photoWhole` (vec2) | -- | 0 or 1 | 1 where the photo's left or right edge does not cut its subject: tex0 (x) / tex1 (y). |
 | `texEndless0` (sampler2D) | -- | texture | The photo in tex0 with its surroundings: a tile of 2 x 2 photos that repeats without a seam. |
 | `texEndless1` (sampler2D) | -- | texture | The photo in tex1 with its surroundings. |
 | `texEndlessB0` (sampler2D) | -- | texture | The second photo's slot 0 with its surroundings. |

@@ -506,6 +506,7 @@ vec2 chain(vec2 p)
 // ---- depth looks (26.11.2026, plan T4, M2, M3): switched by depthLook, 0 = the old look, bit for bit ----
 uniform float depthLook;     // 0 off; 1 parallax before the fold, 2 depth cut, 3 depth wave, 4 subject anchor, 5 subject stays whole, 6 frequency by depth
 uniform float depthVar;      // the look's variant 0..99: its constants; variant 0 = the middle of every range
+uniform vec2 photoWhole;     // 1 where the photo's left or right edge does not cut its subject: tex0 (x) / tex1 (y)
 uniform vec2 photoMask;      // how well depth >= threshold outlines the subject of the photo in tex0 (x) / tex1 (y), 0..1
 
 // A constant of a depth look, set by its variant inside a range (variant 0: the middle), as lv() in the labs.
@@ -570,15 +571,22 @@ vec3 depthLookCol(int look, int vi, vec2 p, vec2 c, vec3 ph, float lod, inout fl
     // look 5, subject stays whole (M3): inside the subject's soft mask the photo unfolded, around it the chain
     // folding around the subject; the mask's edge breathes with the swell.
     vec4 r = imgDepthOff(c, o0, o1, lod);
-    vec2 u = p * dv(vi, 10.0, 0.75, 0.95) + 0.5;
+    float size = dv(vi, 10.0, 0.75, 0.95);
+    vec2 u = p * size + 0.5;
+    // the frame never leaves the photo at the top or bottom, and at the sides the photo stays in the frame
+    vec2 room = vec2(max(0.5 * size * resolution.x / resolution.y - 0.5, 0.0), 0.5 - 0.5 * size);
+    o0 = clamp(o0, -room, room);
+    o1 = clamp(o1, -room, room);
     vec4 s0 = imgDepthOff(u, o0, o1, 1.0);
     u += (s0.w - 0.5) * 0.012 * vec2(sin(0.07 * sceneTime), cos(0.05 * sceneTime));   // a slight parallax
     vec4 s = imgDepthOff(u, o0, o1, 0.0);
     float thr = interpolation * photoSubject.x + (1.0 - interpolation) * photoSubject.z;
     // only where depth >= threshold really outlines the subject (photoMask, the maps' IoU, from about 0.6; a receding
     // photo's near foreground would pass the threshold too)
-    float sure = interpolation * smoothstep(0.55, 0.65, photoMask.x) * photoDepthAmt.x
-                 + (1.0 - interpolation) * smoothstep(0.55, 0.65, photoMask.y) * photoDepthAmt.y;
+    // and only inside the photo, whose edge must not cut it: beyond the edge it would stand there a second time
+    vec2 inside = smoothstep(0.0, 0.02, 0.5 - abs(u.x + vec2(o0.x, o1.x) - 0.5));
+    float sure = interpolation * smoothstep(0.55, 0.65, photoMask.x) * photoDepthAmt.x * photoWhole.x * inside.x
+                 + (1.0 - interpolation) * smoothstep(0.55, 0.65, photoMask.y) * photoDepthAmt.y * photoWhole.y * inside.y;
     float e = dv(vi, 11.0, 0.05, 0.12) * (0.7 + 0.6 * sw);
     float m = smoothstep(thr - e, thr + e, s.w) * sure;
     pd = mix(r.w, s.w, m);

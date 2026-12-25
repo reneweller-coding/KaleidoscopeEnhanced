@@ -48,6 +48,7 @@
 #include <QtCore/qnumeric.h>
 #include <QtGui/QImage>
 
+#include <algorithm>
 #include <cstdio>
 
 namespace PhotoDepth
@@ -62,6 +63,7 @@ struct Info
     float thr = 1.f;     ///< Depth threshold of the subject (subject = depth >= thr), 0..1; 1 without a measure.
     float conf = 0.f;    ///< Confidence of the subject centre (focusU, focusV), 0..1; 0 without one.
     float mask = 0.f;    ///< How well depth >= thr outlines the subject (IoU, 0..1; 0 without a measure).
+    float whole = 1.f; ///< 1 where the subject lies whole between the photo's left and right edge, 0 where one cuts it.
 };
 
 /** One row of photo_info.tsv, as far as the host uses it. */
@@ -306,9 +308,13 @@ inline Info applyToAlpha( QImage &image, const QString &photo )
     if ( m.format() != QImage::Format_RGB32 )
         m = m.convertToFormat( QImage::Format_RGB32 );
     const int w = image.width(), h = image.height();
+    const int near_edge = has_row && r.hasSubject ? static_cast<int>( 255.f * r.thr + 0.5f ) : 256;
+    int       cut[2] = { 0, 0 }; // rows in which the subject reaches the left, the right edge
     for ( int y = 0; y < h; ++y )
     {
         const QRgb *src = reinterpret_cast<const QRgb *>( m.constScanLine( y ) );
+        cut[0] += qRed( src[w / 100] ) >= near_edge ? 1 : 0;
+        cut[1] += qRed( src[w - 1 - w / 100] ) >= near_edge ? 1 : 0;
         if ( rgb32 )
         {
             QRgb *dst = reinterpret_cast<QRgb *>( image.scanLine( y ) );
@@ -335,6 +341,7 @@ inline Info applyToAlpha( QImage &image, const QString &photo )
     }
     if ( has_row )
         info.mask = r.mask;
+    info.whole = 50 * std::max( cut[0], cut[1] ) < h ? 1.f : 0.f; // under two per cent of an edge
     return info;
 }
 

@@ -287,7 +287,7 @@ VAR_DOCS = {
     "mirrorW": "How far the shown world (x) and the coming one (y) show their photo mirrored at the edge all the same, 0..1.",
     "gMirror": "How far the world being looked at shows its photo mirrored at the edge (mirrorW).",
     "prevW": "One over the seconds between the two frames, per world (0: no frame before this one).",
-    "worldA": "The shown world: 1 with pieces, its photo (0 the first, 1 the second), 1 a tunnel, how far it is the whole photo; "
+    "worldA": "The shown world: 1 with pieces, 2 a kaleidoscope, its photo (0 the first, 1 the second), 1 a tunnel, how far it is the whole photo; "
               "tunnel lab: w the light at the far end.",
     "mouthW": "The tunnel's mouth (mask 10): where its far end stands (xy), its sides (0 round), its turn there.",
     "texParts0": "The parts of the photo in tex0 along its own outlines: each part's middle, number and distance to the outline.",
