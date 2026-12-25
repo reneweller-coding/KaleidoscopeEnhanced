@@ -25,6 +25,7 @@ for name, mood, cx in SCENES:
         st = s.rindex(eol, 0, st) + len(eol)
         en = s.index("</TextureShader>", k) + len("</TextureShader>")
         en = s.index(eol, en) + len(eol)
+        if s[:st].endswith(eol + eol): st -= len(eol)               # and the empty line in front of it
         s = s[:st] + s[en:]
         print("alter Eintrag entfernt:", name)
     src = io.open(frag, encoding="utf-8").read()
