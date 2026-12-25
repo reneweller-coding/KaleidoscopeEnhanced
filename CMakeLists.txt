@@ -80,6 +80,20 @@ set(KALEIDO_SOURCES
 	Source/TrackMedia.cpp
 	Source/TempoTracker.cpp
 	Source/DrumSeparator.cpp
+	Source/AudioDsp.cpp
+	Source/BandLevels.cpp
+	Source/BeatDetector.cpp
+	Source/BeatGrid.cpp
+	Source/DropDetector.cpp
+	Source/DrumHits.cpp
+	Source/HarmonyTracker.cpp
+	Source/MelodyTracker.cpp
+	Source/MoodModel.cpp
+	Source/SectionDetector.cpp
+	Source/SpectrumAnalysis.cpp
+	Source/SpeechGate.cpp
+	Source/StereoImage.cpp
+	Source/Waveform.cpp
 	Source/Uniform.cpp
 	Source/UpdateCheck.cpp
 	Source/Utils.cpp

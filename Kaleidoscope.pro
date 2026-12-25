@@ -66,6 +66,20 @@ SOURCES += \
     Source/TrackMedia.cpp \
     Source/TempoTracker.cpp \
     Source/DrumSeparator.cpp \
+    Source/AudioDsp.cpp \
+    Source/BandLevels.cpp \
+    Source/BeatDetector.cpp \
+    Source/BeatGrid.cpp \
+    Source/DropDetector.cpp \
+    Source/DrumHits.cpp \
+    Source/HarmonyTracker.cpp \
+    Source/MelodyTracker.cpp \
+    Source/MoodModel.cpp \
+    Source/SectionDetector.cpp \
+    Source/SpectrumAnalysis.cpp \
+    Source/SpeechGate.cpp \
+    Source/StereoImage.cpp \
+    Source/Waveform.cpp \
     Source/Uniform.cpp \
     Source/UpdateCheck.cpp \
     Source/Utils.cpp \
@@ -103,6 +117,21 @@ HEADERS += \
     Source/VoyagePlanner.h \
     Source/TempoTracker.h \
     Source/DrumSeparator.h \
+    Source/AudioDsp.h \
+    Source/AudioFrame.h \
+    Source/BandLevels.h \
+    Source/BeatDetector.h \
+    Source/BeatGrid.h \
+    Source/DropDetector.h \
+    Source/DrumHits.h \
+    Source/HarmonyTracker.h \
+    Source/MelodyTracker.h \
+    Source/MoodModel.h \
+    Source/SectionDetector.h \
+    Source/SpectrumAnalysis.h \
+    Source/SpeechGate.h \
+    Source/StereoImage.h \
+    Source/Waveform.h \
     Source/mainwindow.h \
     Source/mesh.h \
     Source/MeshImport.h \
