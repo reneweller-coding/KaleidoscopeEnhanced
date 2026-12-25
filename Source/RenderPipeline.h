@@ -408,6 +408,12 @@ public:
      * @param percent  Percent of the scene rolls; 0: none. (in)
      **/
     void setVoyageRate( float percent ) { m_scheduler.setVoyageRate( percent ); }
+    /**  How many visits to a laboratory become a journey of one photo through several (preset attribute labJourneys);
+     * see SceneScheduler::setLabJourneys().
+     *
+     * @param share  0..1; 0: none. (in)
+     **/
+    void setLabJourneys( float share ) { m_labJourneys = share; }
 
     /**  Eagerly compiles every texture-effect and combine-effect shader of this configuration (validation aid; GL
      * context must be current).
@@ -1199,7 +1205,7 @@ public:
      *   Changes ChainPasses::M_ChainSS, ChainPasses::M_ChainScale, ChainMemory::M_ClassNovelty,
      *   ChainMemory::M_ClassSeen, ChainMemory::M_ClassTaste, M_CalmMotion, M_ChainScaleIni, M_ImageDirUser,
      *   M_LatencyLead, M_MoodStrength, M_Reactivity, M_StereoDepth, M_StereoMode, M_Taste, M_TrailAmount.
-     *   Also M_ShipStories.
+     *   Also M_ShipStories and M_LabJourneys.
      **/
     static void loadSettings();
     /**  The look settings as the ini keys they live under, with their values now.
@@ -2409,6 +2415,8 @@ private:
                                ///< 0..2, default 1): times the preset's (setMusicLight()).
     static bool M_ShipStories;        ///< The ships of the space journeys have stories (ini shipStories, default on;
                                       ///< shipStories()).
+    static bool M_LabJourneys; ///< One photo goes through several labs now and then (ini labJourneys, default on;
+                               ///< labJourneys()).
     static float M_LatencyLead;       ///< latency in seconds (default 0.05): > 0 phase lead, < 0 delay of all features.
     static bool  M_Blackout; ///< VJ blackout target (smoothed per instance) — actual fade is smoothed in PresentPass.
     static bool  M_RestDim;           ///< The rest mode's blackout target (setRestDim()).
@@ -2556,6 +2564,19 @@ private:
      *   The settings key shipStories (default on); KALEIDO_SHIP_STORIES=0 or 1 decides for one run.
      **/
     static bool shipStories();
+    /**  How many visits to a laboratory become a journey of one photo through several labs.
+     *
+     * @return
+     *   The preset's share (setLabJourneys()); 0 where the settings key labJourneys (default on) says no.
+     *   KALEIDO_LAB_JOURNEYS=<0..1> decides for one run, whatever the settings say.
+     **/
+    float labJourneys() const;
+    /**  Tells the two scenes that can be on screen what a photo's journey through the labs asks of them
+     * (EffectShader::setStand()).
+     *
+     * @param dt  Seconds since the last frame. (in)
+     **/
+    void tellLabs( float dt );
     /**  Clamps @p v to the inclusive range [@p lo, @p hi].
      *
      * @param v   Value to clamp. (in)
@@ -2661,7 +2682,9 @@ private:
 
     WallClock m_timeTexture; ///< Engine-clock timer driving the background-photo solo/cross-fade state machine (see
                              ///< m_stateTexture).
-    float m_timeTextureSolo; ///< Rolled duration (seconds) an image stays solo before a cross-fade becomes pending.
+    float m_labJourneys = 0.f;                  ///< setLabJourneys()
+    float m_labTripSecs = 0.f; ///< Seconds since the photo's journey through the labs was planned; 0 without one.
+    float m_timeTextureSolo;   ///< Rolled duration (seconds) an image stays solo before a cross-fade becomes pending.
     float m_timeTextureInterpolation;           ///< Rolled duration (seconds) an image cross-fade takes.
     float m_interpolationTexture; ///< Current image cross-fade weight, 1.0 = fully on m_actTex, decreasing toward 0 as
                                   ///< m_nextTex fades in.

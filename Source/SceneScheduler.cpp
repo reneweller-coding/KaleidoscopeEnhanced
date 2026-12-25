@@ -138,6 +138,11 @@ void SceneScheduler::reset()
     for ( unsigned int i = 0; i < tex.size(); ++i )
         if ( !tex[i]->voyage().empty() )
             m_voyage.add( i, tex[i]->voyage(), fragBase( tex[i]->fragmentName() ) );
+    m_labTrip.clear();
+    for ( unsigned int i = 0; i < tex.size(); ++i )
+        if ( tex[i]->probability() > 0.f && tex[i]->canStandWhole() )
+            m_labTrip.add( i, fragBase( tex[i]->fragmentName() ) );
+    m_wholeAsked = -1.f;
     m_voyage.restore( m_pendingStories ); // after the last scene, so a story of a ship that is gone is left out
     m_pendingStories.clear();
     m_labFiles = labs.size();
@@ -152,6 +157,7 @@ void SceneScheduler::reset()
                 ++count;
             }
         m_labClock.setLabStay( count > 0 ? sum / static_cast<float>( count ) : 0.f );
+        m_labTrip.setStay( count > 0 ? sum / static_cast<float>( count ) : 0.f );
     }
     const size_t n = regular.size();
     m_recent.setCapacity( n > 2 ? std::min( n * 3 / 4, n - 2 ) : 0 );
@@ -437,6 +443,7 @@ void SceneScheduler::noteTextureShown( unsigned int idx )
         return;
     const char *name = fragBase( tex[idx]->fragmentName() );
     m_voyage.noteShown();
+    m_labTrip.noteShown();
     if ( m_labsScheduled && idx < m_isLab.size() && m_isLab[idx] )
         m_lastLab = name;
     else
@@ -463,7 +470,8 @@ unsigned int SceneScheduler::pickScene( int act, bool initial )
     const unsigned int                 n = static_cast<unsigned int>( tex.size() );
     if ( n == 0 )
         return 0;
-    const bool                act_lab = act >= 0 && static_cast<unsigned int>( act ) < m_isLab.size() && m_isLab[act];
+    const bool                act_lab = act >= 0 && static_cast<unsigned int>( act ) < m_isLab.size()
+                                        && ( m_isLab[act] || m_labTrip.at( static_cast<unsigned int>( act ) ) );
     const bool want_lab = m_labsScheduled
                           && m_labClock.wantLab( act_lab,
                                                  static_cast<float>( rand() ) / static_cast<float>( RAND_MAX ) );
@@ -737,10 +745,13 @@ void SceneScheduler::tick( const Tick &t )
     // the reserve rests until a drop comes -- otherwise every fade end in such music rolled a spectacle, and the show
     // was nothing else.
     // A space journey keeps its route (23.12.2026): its drop has the leap to go to, below.
-    const bool voyage = m_voyage.underWay() || ( mid_fade && m_voyage.ahead( m_nextTexture ) );
-    if ( drop_ahead && !voyage && m_texState == 0 && m_sceneFadeMin <= 0.f && m_pendingSectionRestore < 0
-         && m_pendingSectionNext < 0 && m_forcedNextTexture < 0 && !m_forceIsManual && m_actTexture < tex.size()
-         && !tex[m_actTexture]->walksWithMusic() && !isLab( m_nextTexture ) && m_missedDrops < 2 )
+    // A photo's journey through the labs keeps to its labs in the same way (LabJourney).
+    const bool voyage = m_voyage.underWay() || ( mid_fade && m_voyage.ahead( m_nextTexture ) ) || m_labTrip.begun()
+                        || ( mid_fade && onLabTrip( m_nextTexture ) );
+    if ( drop_ahead && !voyage && !m_labTrip.underWay() && m_texState == 0 && m_sceneFadeMin <= 0.f
+         && m_pendingSectionRestore < 0 && m_pendingSectionNext < 0 && m_forcedNextTexture < 0 && !m_forceIsManual
+         && m_actTexture < tex.size() && !tex[m_actTexture]->walksWithMusic() && !isLab( m_nextTexture )
+         && m_missedDrops < 2 )
     {
         const int pick = pickSpectacle( static_cast<int>( m_actTexture ) );
         if ( pick >= 0 )
@@ -972,6 +983,9 @@ void SceneScheduler::tick( const Tick &t )
         m_guardEnd = false; // the picture guard holds too
     }
 
+    const bool music_turns = m_forceEffectChange && !m_forceIsManual; // for the hand-over from lab to lab, below
+    m_aloneFor = m_texState == 0 ? m_aloneFor + t.dt : 0.f;
+
     // A chain lab walking with the music takes the music's cues itself: a new
     // section, a drop or a harmonic change walks its chain on (ChainLab::
     // stepWalk()) instead of cutting the scene away, so one lab can carry a
@@ -990,6 +1004,18 @@ void SceneScheduler::tick( const Tick &t )
         m_texInterp = 1.0;
 
         float ts = secsSince( m_clockEffectTexture );
+        // ONE PHOTO THROUGH SEVERAL LABS (LabJourney.h): the lab hands its photo to the next one while it stands whole,
+        // and the music has its say over when that is, not over cutting it away.  The last lab of the journey leaves
+        // like any scene, once it has had most of its time.
+        const bool on_trip = !bench && !m_forceIsManual && m_labTrip.at( m_actTexture );
+        const bool passes_on = on_trip && m_labTrip.next() == static_cast<int>( m_nextTexture );
+        const bool hand_over = passes_on && handsOver( t, ts, music_turns );
+        if ( passes_on || ( on_trip && ts < 0.6f * m_texFadeDur ) )
+        {
+            m_forceEffectChange = false;
+            m_forceIsSoft = false;
+            m_dropCutPending = false;
+        }
 
         // REVIEW MODE: a fixed span per scene, regardless of config/music
         // pacing -- long enough to actually judge a scene's motion, which is
@@ -1022,7 +1048,7 @@ void SceneScheduler::tick( const Tick &t )
         // The picture guard (requestGuardChange()): the solo time ends now, after the 2 s every musical cut grants
         // -- and by then the guard has watched the scene for half a minute.  Not on a bench.
         const bool guard_end = m_guardEnd && !bench && ts > 2.f;
-        if ( ts > m_texFadeDur || ( forced && ts > min_solo ) || guard_end )
+        if ( ( passes_on ? hand_over : ts > m_texFadeDur ) || ( forced && ts > min_solo ) || guard_end )
         {
             if ( !m_pendingEffectChange )
                 m_changeHold = 2.5f;
@@ -1033,7 +1059,9 @@ void SceneScheduler::tick( const Tick &t )
                               : calm_trigger                                   ? "music-calm"
                               : soft_trigger                                   ? "music-soft"
                                                                                : "music";
-            if ( guard_end && !forced && ts <= m_texFadeDur )
+            if ( hand_over && !forced )
+                m_changeWhy = "whole";
+            else if ( guard_end && !forced && ts <= m_texFadeDur )
                 m_changeWhy = "guard";
             m_guardEnd = false;
             m_forceEffectChange = false;
@@ -1054,7 +1082,7 @@ void SceneScheduler::tick( const Tick &t )
             // four-beat fade ends on the next 8-bar boundary, where dance music turns: it starts with four beats
             // left.  At most one phrase of waiting, then as before.  A forced change is not held.
             bool phrase_wait = false, phrase_due = false;
-            if ( !m_pendingEffectForced && !m_pendingEffectSoft && !bench && t.rhythmStrength > 0.55f
+            if ( !m_pendingEffectForced && !m_pendingEffectSoft && !bench && !passes_on && t.rhythmStrength > 0.55f
                  && t.estimatedBPM > 0.004f
                  && m_dropInSong && m_secsSinceDrop < 180.f && t.phraseSecsLeft > 0.f )
             {
@@ -1168,7 +1196,10 @@ void SceneScheduler::tick( const Tick &t )
                     }
                     // The rating walk shows one scene after another to be judged: a plain cross-fade between
                     // them, not a shatter or a spiral that would be judged along with the scene.
-                    if ( m_rateSecs > 0.f )
+                    // So does the hand-over from lab to lab: both show the same photo in the same place.
+                    const bool same_photo =
+                        m_labTrip.at( m_actTexture ) && m_labTrip.next() == static_cast<int>( m_nextTexture );
+                    if ( m_rateSecs > 0.f || same_photo )
                     {
                         const int cross = findTransition( "Crossfade.frag" );
                         if ( cross >= 0 )
@@ -1237,6 +1268,9 @@ void SceneScheduler::tick( const Tick &t )
                         const float beat = 60.f / ( 40.f + 160.f * std::max( t.estimatedBPM, 0.4f ) );
                         m_texFadeDur = fmaxf( std::clamp( m_texFadeDur, 8.f * beat, 16.f * beat ), floor_t );
                     }
+                    // From lab to lab with the photo whole there is nothing to dissolve but the tones: no floor.
+                    if ( hand_over && !forced_go )
+                        m_texFadeDur = m_sceneFadeMin > 0.f ? 4.f : 2.5f;
                     // KALEIDO_FADE_LOG: one line per scene fade -- which transition,
                     // how long, and what the floor was -- to verify the floors in a
                     // real run instead of trusting the arithmetic.
@@ -1313,7 +1347,7 @@ void SceneScheduler::tick( const Tick &t )
 
             // The scene going out was on screen for its solo and this fade:
             // that time goes on the lab clock.
-            m_labClock.add( m_shownSecs, m_actTexture < m_isLab.size() && m_isLab[m_actTexture] );
+            m_labClock.add( m_shownSecs, isLab( m_actTexture ) || m_labTrip.at( m_actTexture ) );
             m_shownSecs = 0.f;
             tex[m_actTexture]->resetParameters();
             m_actTexture = m_nextTexture;
@@ -1326,6 +1360,76 @@ void SceneScheduler::tick( const Tick &t )
                 m_onStories( m_voyage.stories() );
         }
     }
+}
+
+// ---- One photo through several laboratories (LabJourney.h) ------------------------
+
+bool SceneScheduler::handsOver( const Tick &t, float ts, bool turns )
+{
+    if ( t.pinned )
+    {
+        m_wholeAsked = -1.f; // the look is held: no hand-over, and back into the looks
+        return false;
+    }
+    if ( m_wholeAsked < 0.f )
+    {
+        // Asked a little ahead of a phrase, the lab shows the photo whole as the phrase begins.
+        const bool phrase = t.rhythmStrength > 0.55f && t.phraseSecsLeft > 0.f
+                            && t.phraseSecsLeft <= wholeWay() + WholeFor;
+        if ( ts <= m_texFadeDur && !( ts > 0.6f * m_texFadeDur && ( turns || phrase ) ) )
+            return false;
+        m_wholeAsked = m_wholeStood = 0.f;
+    }
+    m_wholeAsked += t.dt;
+    const bool whole = m_wholeIn ? m_wholeIn( m_actTexture ) : m_wholeAsked > WholeAfter;
+    m_wholeStood = whole ? m_wholeStood + t.dt : 0.f;
+    if ( m_wholeStood < WholeFor && m_wholeAsked < WholeWait )
+        return false;
+    if ( !m_pendingEffectChange )
+        fprintf( stderr, "SCHED labs: %s after %.1f s, asked %.1f s before\n",
+                 whole ? "the photo stands whole" : "no whole photo", ts, m_wholeAsked );
+    return true;
+}
+
+bool SceneScheduler::onLabTrip( unsigned int idx ) const
+{
+    return m_labTrip.underWay()
+           && ( m_labTrip.at( idx )
+                || ( idx == m_nextTexture && idx != m_actTexture && m_labTrip.next() == static_cast<int>( idx ) ) );
+}
+
+bool SceneScheduler::wantsWhole( unsigned int idx ) const
+{
+    if ( !onLabTrip( idx ) )
+        return false;
+    if ( !m_labTrip.at( idx ) )
+        return true; // the next lab begins with it, the first one too
+    return m_wholeAsked >= 0.f || ( m_texState == 0 && m_aloneFor < WholeFor );
+}
+
+bool SceneScheduler::showsLabTrip() const
+{
+    return m_labTrip.at( m_actTexture ) || ( m_texState != 0 && onLabTrip( m_nextTexture ) );
+}
+
+void SceneScheduler::takePlainFx()
+{
+    for ( unsigned int i = 0; i < m_fxShaders->size(); ++i )
+    {
+        const char *frag = ( *m_fxShaders )[i]->fragmentName();
+        if ( frag && strcmp( fragBase( frag ), "FxPlain.frag" ) == 0 )
+        {
+            m_nextFx = i;
+            return;
+        }
+    }
+}
+
+bool SceneScheduler::holdsPhoto() const
+{
+    if ( !m_labTrip.begun() )
+        return m_texState != 0 && onLabTrip( m_nextTexture );
+    return m_labTrip.at( m_actTexture ) && ( m_texState == 0 || m_labTrip.next() == static_cast<int>( m_nextTexture ) );
 }
 
 /**  Start the solo of the scene on screen.
@@ -1357,7 +1461,10 @@ void SceneScheduler::beginSolo( const Tick &t )
         m_pendingSectionStore = -1;
     }
 
-    const int leg = m_voyage.follow( m_actTexture ); // the next scene of a space journey, if one is under way
+    const int leg = m_voyage.follow( m_actTexture );  // the next scene of a space journey, if one is under way
+    const int lab = m_labTrip.follow( m_actTexture ); // the next laboratory of a photo's journey
+    m_wholeAsked = -1.f;
+    m_aloneFor = 0.f;
 
     // A section replay deferred during the very fade that brought its scene in: that scene is on screen now, and its
     // look stays as it is (as in tick() for a section whose scene is on screen).  It used to be stepped on to the
@@ -1437,6 +1544,11 @@ void SceneScheduler::beginSolo( const Tick &t )
         m_nextTexture = static_cast<unsigned int>( leg );
         m_nextHow = "voyage";
     }
+    else if ( lab >= 0 && static_cast<size_t>( lab ) < tex.size() )
+    {
+        m_nextTexture = static_cast<unsigned int>( lab );
+        m_nextHow = "labs";
+    }
     else
     {
         m_nextTexture = pickScene( static_cast<int>( m_actTexture ), false );
@@ -1466,6 +1578,31 @@ void SceneScheduler::beginSolo( const Tick &t )
             const std::string chapter = m_voyage.chapter(), met = m_voyage.met();
             fprintf( stderr, "SCHED voyage %s%s%s%s%s\n", m_voyage.text().c_str(), chapter.empty() ? "" : "  -- ",
                      chapter.c_str(), met.empty() ? "" : ", meets ", met.c_str() );
+        }
+        // The roll fell on a laboratory: perhaps its photo goes on through several (LabJourney).
+        else if ( m_spectacleFor <= 0.f )
+        {
+            const int trip = m_labTrip.begin(
+                m_nextTexture, isLab( m_nextTexture ),
+                [this, &tex]( unsigned int i )
+            {
+                if ( i == m_actTexture || ( m_bannedFor && m_bannedFor( tex[i]->fragmentName() ) ) )
+                    return 0;
+                const std::string name = fragBase( tex[i]->fragmentName() );
+                if ( m_labsScheduled && isLab( i ) ) // the memory leaves it out: among the others, not twice running
+                    return m_labFiles > 1 && m_lastLab == name ? 0 : 1 << 20;
+                const int ago = m_recent.since( name );
+                return ago < 0 ? 1 << 20 : ( ago < LabRepeatSpan ? 0 : ago );
+            },
+                []()
+            { return static_cast<float>( rand() ) / static_cast<float>( RAND_MAX ); } );
+            if ( trip >= 0 )
+            {
+                m_nextTexture = static_cast<unsigned int>( trip );
+                m_nextHow = "labs";
+                fprintf( stderr, "SCHED one photo through %zu labs: %s\n", m_labTrip.route().size(),
+                         m_labTrip.text().c_str() );
+            }
         }
         // The reserve holds until its drop: a section cut just before a drop (the rule in dance music)
         // took the reserved scene, and the drop then cut to whatever came next.  While the drop is still
@@ -1510,6 +1647,9 @@ void SceneScheduler::beginSolo( const Tick &t )
     // lab: its stay is its share of the screen time.
     if ( !tex[m_actTexture]->walksWithMusic() )
         m_texFadeDur *= std::clamp( std::sqrt( tasteOf( tex[m_actTexture]->fragmentName() ) ), 0.7f, 1.5f );
+    // A lab on a photo's journey has a shorter visit of its own.
+    if ( m_labTrip.at( m_actTexture ) )
+        m_texFadeDur = m_labTrip.stay();
     // The scene's sceneProgress ends with this solo, not with the solo rolled from its config.
     if ( m_rateSecs > 0.f )
         m_texFadeDur = m_rateSecs;
@@ -1571,13 +1711,25 @@ void SceneScheduler::tickFx( const Tick &t, bool trueStereoHold )
                                    && ( m_sceneFadeMin > 0.f || t.timingScale < DroneTiming );
         const bool  soft_trigger = forced_c && !m_forceFxIsManual && !calm_trigger && m_forceFxSoft;
         const float min_stay = calm_trigger ? 20.f : 0.6f;
+        // On a photo's journey through the labs (LabJourney.h) the photo stands whole now and then, and what takes it
+        // apart is the lab: an overlay that moves the picture leaves as the first lab comes on, and none comes.
+        // FxChain over the BandLab showed a kaleidoscope where the whole photo was (25.12.2026).
+        bool leaves = false;
+        if ( showsLabTrip() )
+        {
+            if ( static_cast<int>( m_nextFx ) != m_fxByHand && !isMeshCalmFx( comb[m_nextFx]->fragmentName() ) )
+                takePlainFx();
+            leaves = static_cast<int>( m_actFx ) != m_fxByHand && !isMeshCalmFx( comb[m_actFx]->fragmentName() );
+        }
         // The true-stereo hold freezes combine switching: an eye-packed 3D
         // frame must not enter a combine cross-fade (the pending change fires
         // as soon as the hold lifts).
         if ( !trueStereoHold
-             && ( ts > m_fxFadeDur || ( forced_c && ts > min_stay ) ) )
+             && ( ts > m_fxFadeDur || leaves || ( forced_c && ts > min_stay ) ) )
         {
-            if ( !m_pendingFxChange || forced_c )
+            if ( leaves && !forced_c && ts <= m_fxFadeDur )
+                m_fxChangeWhy = "labs";
+            else if ( !m_pendingFxChange || forced_c )
                 m_fxChangeWhy = !forced_c || ( calm_trigger && ts > m_fxFadeDur ) ? "timer"
                                 : m_forceFxIsManual                               ? "manual"
                                 : calm_trigger                                    ? "music-calm"
@@ -1720,7 +1872,7 @@ void SceneScheduler::beginFxSolo( const Tick &t )
         // accent variety survives: a model can still get godrays, a halftone,
         // a colour grade, just nothing that displaces the frame.
         const bool mesh_calm_needed =
-            tex[m_actTexture]->isMeshScene()
+            tex[m_actTexture]->isMeshScene() || showsLabTrip()
             || ( m_texState != 0 && tex[m_nextTexture]->isMeshScene() );
         // forceFx() bypasses every acceptance test below -- the whole point
         // of an FX sweep is to see the one that was ASKED for, including
@@ -1728,6 +1880,7 @@ void SceneScheduler::beginFxSolo( const Tick &t )
         if ( m_forcedNextFx >= 0 && m_forcedNextFx < static_cast<int>( comb.size() ) )
         {
             m_nextFx = static_cast<unsigned int>( m_forcedNextFx );
+            m_fxByHand = m_forcedNextFx;
             m_forcedNextFx = -1;
         }
         else
@@ -1746,27 +1899,13 @@ void SceneScheduler::beginFxSolo( const Tick &t )
             // Unlucky rolls on a mesh scene fall back to the pass-through --
             // never to a warping overlay.
             if ( mesh_calm_needed && !isMeshCalmFx( comb[m_nextFx]->fragmentName() ) )
-            {
-                for ( unsigned int i = 0; i < comb.size(); ++i )
-                {
-                    const char *frag = comb[i]->fragmentName();
-                    if ( !frag )
-                        continue;
-                    const char *base = frag;
-                    for ( const char *q = frag; *q; ++q )
-                        if ( *q == '\\' || *q == '/' )
-                            base = q + 1;
-                    if ( strcmp( base, "FxPlain.frag" ) == 0 )
-                    {
-                        m_nextFx = i;
-                        break;
-                    }
-                }
-            }
+                takePlainFx();
         } // end: no forced FX choice
     }
 
     m_fxInterp = 1.0;
+    if ( m_fxByHand != static_cast<int>( m_actFx ) && m_fxByHand != static_cast<int>( m_nextFx ) )
+        m_fxByHand = -1; // it has had its time
 
     m_fxFadeDur = static_cast<float>( comb[m_actFx]->getTimeSolo() ) / t.timingScale;
 

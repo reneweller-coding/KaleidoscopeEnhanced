@@ -1360,6 +1360,7 @@ LabScene EffectShader::labScene() const
     s.frozen = M_Frozen;
     s.freezeTime = M_FreezeTime;
     s.knobs = LabKnobs( m_uniforms );
+    s.stand = m_stand;
     return s;
 }
 
@@ -1393,6 +1394,37 @@ bool EffectShader::isWalkingLab()
     if ( m_walkingLab < 0 )
         m_walkingLab = ChainLab::alwaysWalks( m_fragmentShaderFilename, m_compileFile, LabKnobs( m_uniforms ) ) ? 1 : 0;
     return m_walkingLab == 1;
+}
+
+bool EffectShader::canStandWhole()
+{
+    if ( m_standsWhole >= 0 )
+        return m_standsWhole == 1;
+    m_standsWhole = 0;
+    if ( ChainLab::canStandWhole( m_fragmentShaderFilename, m_compileFile, LabKnobs( m_uniforms ) ) )
+        m_standsWhole = 1;
+    else if ( m_fragmentShaderFilename.find( "Lab.frag" ) != std::string::npos )
+    {
+        // a lab with acts whose picture is made of its looks: main() asks labActs() for them, which knows labRest
+        const std::string src = textFileRead( m_fragmentShaderFilename.c_str() );
+        const size_t      body = src.find( "void main" );
+        if ( body != std::string::npos && src.find( "uniform vec4 labRest;" ) != std::string::npos
+             && src.find( "labActs(", body ) != std::string::npos )
+            m_standsWhole = 1;
+    }
+    return m_standsWhole == 1;
+}
+
+bool EffectShader::standsWhole() const
+{
+    return ( m_actLab && m_labProg == m_shProgId && m_actLab->whole() ) || ( m_chainLab && m_chainLab->whole() );
+}
+
+float EffectShader::labWholeness() const
+{
+    if ( m_actLab && m_labProg == m_shProgId )
+        return m_actLab->wholeness();
+    return m_chainLab ? m_chainLab->wholeness() : 0.f;
 }
 
 std::string EffectShader::chainInfo()

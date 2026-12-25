@@ -401,6 +401,9 @@
     <ClInclude Include="Source\LongRunVariety.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Source\LabJourney.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Source\VoyagePlanner.h">
       <Filter>Header Files</Filter>
     </ClInclude>

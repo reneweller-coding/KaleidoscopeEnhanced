@@ -423,6 +423,10 @@ uniform vec3 labSection;
 /** The roll of each look: the act of the section before, its next act, the act of the one now, its next one.  0: the
  * look as its act and section roll it; else another one, since that one showed nothing with the photos on screen. */
 uniform vec4 labRolls;
+/** One photo on its way through several labs (Source/LabJourney.h): x how far this lab has gone back to the whole
+ * photo, 0 its looks .. 1 the photo alone; y the turn and zw the way of the whole photo on the screen, the same in
+ * every lab then. */
+uniform vec4 labRest;
 /** Each look's act (labActs()). */
 int gLabAct[4];
 /** The seed each look's classes, variants and room are rolled from (labActs()). */
@@ -452,6 +456,19 @@ const int LabRoomsPlain = 2047 - 256 - 512;
  *  panels, sheets. */
 const int LabRoomsNear = 1 + 2 + 64 + 128 + 1024;
 
+/**  Where a place on the screen lies in the photo that one lab hands to the next: where the chain labs' whole photo
+ * has it (Engine/ChainPass/Rest.frag), to the pixel.
+ *
+ * @param p  The centred place on the screen (screenP()). (in)
+ *
+ * @return
+ *   The place in the photo.
+ **/
+vec2 labPhotoPlace( vec2 p )
+{
+    return 0.5 + 0.9 * ( rot2( labRest.y ) * p ) * vec2( resolution.y / resolution.x, 1.0 ) + labRest.zw;
+}
+
 /**  Where a place on the screen lies in the photo when the whole photo is shown.
  *
  * @param p  The centred place on the screen (screenP()). (in)
@@ -461,7 +478,8 @@ const int LabRoomsNear = 1 + 2 + 64 + 128 + 1024;
  **/
 vec2 labWhole( vec2 p )
 {
-    return 0.5 + 0.92 * p * vec2( resolution.y / resolution.x, 1.0 );
+    vec2 uv = 0.5 + 0.92 * p * vec2( resolution.y / resolution.x, 1.0 );
+    return labRest.x > 0.0 ? mix( uv, labPhotoPlace( p ), labRest.x ) : uv;
 }
 
 /**  When a place comes under the coming look: 0 first .. 1 last, by one of eight masks, each continuous.
@@ -688,6 +706,12 @@ void labActs( float seed, ivec4 n, vec2 p )
                 gLabV[i][ps] = vp;
             }
         }
+    }
+    if ( labRest.x > 0.0 )
+    { // back to the whole photo, every look at once
+        for ( int i = 0; i < 4; ++i )
+            gLabAm[i] *= 1.0 - labRest.x;
+        gLabShade = mix( gLabShade, 1.0, labRest.x );
     }
 }
 

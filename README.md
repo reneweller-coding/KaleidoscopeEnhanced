@@ -623,6 +623,20 @@ makes every journey stand alone again, as in the other presets;
 advance: `python Tools/check_schedule.py --evening SpaceAmbient`. Details:
 docs/engine-internals.md, section "The ships' stories".
 
+### One photo through several labs
+
+About one visit to a laboratory in five (in Psychedelic one in three) becomes
+a journey: three to five labs follow each other with the same photo, each a
+good deal shorter than alone. The lab on screen goes back to the photo as it
+is, the next one takes over at that moment and breaks it up in its own way --
+so what one sees is what each lab does with it. A new section or phrase of the
+music may call for the hand-over before the time is up.
+
+`labJourneys="0.25"` in a preset's head sets how many of the visits become one
+once five scenes have passed since the last (`0`: none), `labJourneys=false` in `kaleidoscope_settings.ini` switches the
+journeys off everywhere, `KALEIDO_LAB_JOURNEYS=<0..1>` decides for one run.
+Details: docs/engine-internals.md, section "One photo through several labs".
+
 ### Reviewing the shader library
 
 When you want to look *at* the shaders rather than enjoy them, play

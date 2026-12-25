@@ -222,14 +222,16 @@ struct ChainWalk : ChainWorld
     float                              maskEdge = 0.2f;           ///< Width of its edge.
     int restPhase = 0; ///< The photo whole between two worlds: 0 no, 1 the world joins, 2 whole, 3 it breaks
                        ///< up.
-    float                     restU = 0.f; ///< Progress of phase 1 and 3, 0..1; in phase 2 the seconds it has stood.
-    float                     restDur = 5.f;                      ///< Length of phase 1 and 3, seconds.
-    float                     restHold = 4.f;                     ///< How long the photo stays whole, seconds.
-    bool                      restLast = false; ///< The last change of worlds went through the whole photo.
-    float                     ahead = 0.f;      ///< Tunnel lab: how far ahead of the camera the coming section begins.
-    float                     approach = 1.f;   ///< Tunnel lab: units a second it comes nearer at least.
-    double                    way = 0.0;        ///< Tunnel lab: how far the flight had got at the last step.
-    std::map<int, ChainWorld> sectionWorld;     ///< World per section id: a returning section brings its world back.
+    float restU = 0.f; ///< Progress of phase 1 and 3, 0..1; in phase 2 the seconds it has stood.
+    float restDur = 5.f;                                          ///< Length of phase 1 and 3, seconds.
+    float restHold = 4.f;                                         ///< How long the photo stays whole, seconds.
+    bool  restLast = false;  ///< The last change of worlds went through the whole photo.
+    bool  restStays = false; ///< A journey through several labs asked for the whole photo: it stands until the lab may
+                             ///< go on (LabStand::home), and no new world comes after it.
+    float                     ahead = 0.f;    ///< Tunnel lab: how far ahead of the camera the coming section begins.
+    float                     approach = 1.f; ///< Tunnel lab: units a second it comes nearer at least.
+    double                    way = 0.0;      ///< Tunnel lab: how far the flight had got at the last step.
+    std::map<int, ChainWorld> sectionWorld;   ///< World per section id: a returning section brings its world back.
     /** @} */
 
     /**  The world on screen.

@@ -68,6 +68,18 @@ public:
      *   True if it goes on.
      **/
     bool leave() { return m_acts.leave(); }
+    /**  Whether the photo stands whole, as a journey through several labs has asked (LabStand::home).
+     *
+     * @return
+     *   True if so.
+     **/
+    bool whole() const { return m_scene.stand.home && m_rest >= 1.f; }
+    /**  How far it has gone back to it.
+     *
+     * @return
+     *   0 the lab's looks .. 1 the photo alone, eased; 0 off a journey.
+     **/
+    float wholeness() const { return m_rest * m_rest * ( 3.f - 2.f * m_rest ); }
 
 private:
     static constexpr int Looks = 2 * LabActs::Moments; ///< Looks at most: every moment with both photos.
@@ -78,6 +90,7 @@ private:
         GLint clock = -1;        ///< labClock: the act, how far into it, 1 (an app counts), 1 for one look alone.
         GLint section = -1;      ///< labSection: the section whose looks leave, the one shown, how far it has come.
         GLint rolls = -1;        ///< labRolls: the rolls of this act's and the next one's looks, of both sections.
+        GLint rest = -1;         ///< labRest: how far the lab stands back as the whole photo, and where that lies.
         GLint resolution = -1;   ///< resolution.
         GLint time = -1;         ///< time.
         GLint sceneTime = -1;    ///< sceneTime.
@@ -103,6 +116,11 @@ private:
     void drawLook( int i );
     /** Hands the verdict on the job's looks to the acts. */
     void judge();
+    /**  Goes back to the whole photo, or out of it again, as the journey asks.
+     *
+     * @param dt  Seconds since the last frame. (in)
+     **/
+    void stepRest( float dt );
     /** Tells the shader which looks to show. */
     void show() const;
     /**  Acts a second: about 26 seconds an act with music, 48 in silence.
@@ -128,6 +146,7 @@ private:
     LabPace           m_clocks;        ///< How fast the music's clocks run.
     float             m_mix = 1.f;     ///< The photos' cross-fade in the last frame.
     float             m_mixRate = 0.f; ///< How fast it runs, a second.
+    float             m_rest = 0.f;    ///< How far the lab has gone back to the whole photo, 0..1 (before easing).
     double            m_at = -1.0;     ///< The engine's clock at the last step, seconds; -1: none yet.
     OutOfSight        m_tiny{ Looks }; ///< The tiny picture the looks are drawn into.
 };

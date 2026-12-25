@@ -71,7 +71,9 @@ int ChainLab::nextWorldKind()
         at = end < all.size() ? end + 1 : 0;
         return k;
     }
-    const bool  flat = m_source.isFlat();
+    // Neither a tunnel nor a kaleidoscope has a whole photo to go back to: none on a journey through several labs
+    // (LabStand).
+    const bool  flat = m_source.isFlat() && !m_scene.stand.together;
     const float mirrors = flat ? m_scene.knobs.value( "mirrorP", 0.f ) : 0.f;
     if ( mirrors > 0.f && std::uniform_real_distribution<float>( 0.f, 1.f )( m_walk.rng ) < mirrors )
         return KaleidoKind;
@@ -229,6 +231,8 @@ ChainWorld ChainLab::rollWorld( int kind, float Eb, double now )
     w.pieceW[2] = static_cast<float>( 100u + rng() % 89u );
     w.pieceW[3] = 0.f;
     w.photoB = uni( rng ) < 0.4f ? 1.f : 0.f;
+    if ( m_scene.stand.together )
+        w.photoB = 0.f;              // a journey through several labs is one of the first photo
     static_cast<void>( uni( rng ) ); // (the pieces' first wait once, see above)
     if ( m_source.bake() > 0 || kind == TunnelKind )
         rollTube( w );
@@ -326,8 +330,16 @@ void ChainLab::firstWorld( double now )
     ChainWalk &w = m_walk;
     w.show( takeWorld( 0.5f, now ) );
     announceWorld( now );
+    if ( m_scene.stand.home ) // handed on by the lab before: whole until that one has gone
+    {
+        w.restStays = w.restLast = true;
+        w.restPhase = 2;
+        w.restU = 0.f;
+        w.whole = 1.f;
+        w.mirror = 1.f;
+    }
     // Every other visit begins with the whole photo, which then breaks up.
-    if ( m_source.bake() <= 0 && !isFlatOnly( w.kind ) && actSweep() < 0 && w.rng() % 2u == 0u )
+    else if ( m_source.bake() <= 0 && !isFlatOnly( w.kind ) && actSweep() < 0 && w.rng() % 2u == 0u )
     {
         w.restPhase = 3;
         w.restU = -0.5f;
@@ -464,7 +476,7 @@ void ChainLab::beginAct( const ChainWorld &to, bool back, float dur, bool two, d
     }
     else
     {
-        if ( two && uni( w.rng ) < 0.7f && m_trial.ok[w.old.photoB > 0.5f ? 0 : 1] )
+        if ( two && uni( w.rng ) < 0.7f && m_trial.ok[w.old.photoB > 0.5f ? 0 : 1] && !m_scene.stand.together )
             w.photoB = 1.f - w.old.photoB; // side by side: two photos
         announceWorld( now );
     }
@@ -508,6 +520,20 @@ void ChainLab::beginAct( const ChainWorld &to, bool back, float dur, bool two, d
              two ? ", two worlds" : "" );
 }
 
+void ChainLab::goHome()
+{
+    ChainWalk &w = m_walk;
+    if ( w.restStays || w.restPhase == 3 ) // it is on its way, or still breaking up: then as soon as it has
+        return;
+    w.restStays = w.restLast = true; // a photo that is finding together or stands by itself stays that way
+    if ( w.restPhase != 0 )
+        return;
+    w.restPhase = 1;
+    w.restU = 0.f;
+    w.restDur = std::max( m_scene.stand.way, 0.5f );
+    fprintf( stderr, "ACT %s rest: whole in %.1f s, for the next lab\n", name(), w.restDur );
+}
+
 void ChainLab::stepRest( float step, float Eb, bool section, bool drop, bool phrase, double now )
 {
     ChainWalk                            &w = m_walk;
@@ -518,6 +544,17 @@ void ChainLab::stepRest( float step, float Eb, bool section, bool drop, bool phr
     {
         w.restPhase = 2;
         w.restU = 0.f;
+    }
+    else if ( w.restPhase == 2 && w.restStays )
+    {
+        if ( !m_scene.stand.home ) // the lab before has gone (or the hand-over is off): the world breaks up
+        {
+            w.restStays = false;
+            w.age = 0.f;
+            w.restPhase = 3;
+            w.restU = 0.f;
+            w.restDur = std::max( m_scene.stand.way, 0.5f );
+        }
     }
     else if ( w.restPhase == 2
               && ( drop || w.restU > w.restHold || ( ( section || phrase ) && w.restU > 0.4f * w.restHold ) ) )
@@ -557,6 +594,11 @@ void ChainLab::stepRest( float step, float Eb, bool section, bool drop, bool phr
     };
     w.mirror = soft( way / 0.2f );
     w.whole = soft( ( way - 0.2f ) / 0.8f );
+    if ( w.restStays && w.phase != 0 ) // two worlds behind a mask: both join, the edge goes with them
+    {
+        w.old.mirror = std::max( w.old.mirror, w.mirror );
+        w.old.whole = std::max( w.old.whole, w.whole );
+    }
 }
 
 bool ChainLab::leaveWorld( bool soon )
@@ -684,6 +726,8 @@ void ChainLab::stepActs( const AudioFeatures &f, float dt, float Eb, bool sectio
     const bool                            calm = M_CalmFadeMin > 0.f;
     const float E = w.energy, pace = std::clamp( w.rate, 0.75f, calm ? 1.f : 1.5f ), step = dt * pace;
     w.age += step;
+    if ( m_scene.stand.home )
+        goHome();
     if ( w.restPhase != 0 )
         stepRest( step, Eb, section, drop, phrase, now );
     float hold = 0.f;

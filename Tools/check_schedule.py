@@ -40,6 +40,11 @@ which makes drops, sections and phrases; silence runs on the solo times alone.  
            that came home begins again only after others have come home; two ships meet only while both are on their
            way, in a scene that shows the two, and four journeys at least lie between two meetings; and no scene of a
            chapter was on within the last forty (the labs, which the no-repeat memory leaves out, do not count)
+  labtrip  one photo through several labs (Source/LabJourney.h, the plan's line "labtrip"): three to five labs, all of
+           which can hand a photo on, never one twice, never two of a kind in a row; the show follows them; each but the
+           last hands over when the photo stands whole (reason "whole"), after 60 % of its visit at the earliest and 40 s
+           after it at the latest, or is left by hand; five other scenes at least between two journeys; and in runs of
+           6 hours or more a preset that can have them does, for at most half of its visits to labs
   fxfloor  the same for the overlay (combine) fades of a calm preset: a natural one at least timeSceneFadeMin, a
            musical trigger only after 20 s and as a natural change, never a cut
 
@@ -86,7 +91,8 @@ def read_plan(path):
             head = dict(x.split("=", 1) for x in v[1:])
         elif v[0] == "# entry":
             entries.append({"file": v[2], "min": int(v[3]), "max": int(v[4]), "lab": v[5] == "1",
-                            "interest": int(v[6]), "voyage": v[7] if len(v) > 7 else "-"})
+                            "interest": int(v[6]), "voyage": v[7] if len(v) > 7 else "-",
+                            "kind": v[8] if len(v) > 8 else "-"})
         elif v[0] == "# transition":
             trans[v[2]] = float(v[3])
         elif v[0] == "kind":
@@ -255,6 +261,56 @@ def check_voyages(entries, rows, bad):
     return journeys
 
 
+def check_labtrips(entries, scene_rows, trip_rows, hours, bad):
+    """The rule "labtrip" (see above); returns the journeys, each {start, files, rows}: rows are the scene changes that
+    left its labs -- they have solos of their own."""
+    kind = {e["file"]: e["kind"] for e in entries if e["kind"] != "-"}
+    trips, ended = [], None
+    for r in trip_rows:
+        files, stays = r["scene"].split(" > "), [float(x) for x in r["next"].split("|") if x]
+        at = "%s at %.0f s" % (r["scene"], float(r["start"]))
+        if not 3 <= len(files) <= 5 or len(set(files)) < len(files) or len(stays) != len(files):
+            bad["labtrip"].append("%s: %d labs, %d files" % (at, len(files), len(set(files))))
+        for f in files:
+            if f not in kind:
+                bad["labtrip"].append("%s: %s cannot hand a photo on" % (at, f))
+        for a, b in zip(files, files[1:]):
+            if kind.get(a) == kind.get(b):
+                bad["labtrip"].append("%s: %s and %s are both %s" % (at, a, b, kind.get(a)))
+        k = next((i for i, s in enumerate(scene_rows) if float(s["start"]) >= float(r["start"]) - 0.1), None)
+        if k is None:
+            break                                            # the run ended with it
+        if ended is not None and k - ended < 5:
+            bad["labtrip"].append("%s: only %d scenes after the last journey" % (at, k - ended))
+        trip = {"start": float(r["start"]), "files": files, "rows": []}
+        trips.append(trip)
+        for i, f in enumerate(files):
+            if k + i >= len(scene_rows):
+                break
+            s = scene_rows[k + i]
+            solo, planned = float(s["solo"]), float(s["solo_planned"])
+            trip["rows"].append(s)
+            if s["scene"] != f or abs(planned - stays[i]) > 0.1:
+                bad["labtrip"].append("%s: %s for %.1f s where %s for %.1f s was due" % (at, s["scene"], planned, f,
+                                                                                         stays[i]))
+                break
+            if i + 1 == len(files):
+                break
+            if s["next"] != files[i + 1] or s["why"] not in ("whole", "manual", "guard"):
+                bad["labtrip"].append("%s: %s left for %s (%s)" % (at, f, s["next"], s["why"]))
+                break
+            if s["why"] == "whole" and not 0.6 * planned < solo < planned + 40.0:
+                bad["labtrip"].append("%s: %s handed over after %.1f s of %.1f s" % (at, f, solo, planned))
+        ended = k + len(trip["rows"]) - 1
+    if hours >= 6 and len(set(kind.values())) >= 3 and os.environ.get("KALEIDO_LAB_JOURNEYS") is None:
+        labs = {e["file"] for e in entries if e["lab"]} | set(kind)
+        inside = {id(s) for t in trips for s in t["rows"]}
+        visits = len(trips) + sum(1 for s in scene_rows if s["scene"] in labs and id(s) not in inside)
+        if not trips or len(trips) > 0.5 * visits:
+            bad["labtrip"].append("%d journeys among %d visits to labs" % (len(trips), visits))
+    return trips
+
+
 def titles():
     """The ships' names in words, {model: "the liner Evening Tide"} (Tools/shipyard/yard.tsv)."""
     kinds = {"Merchanter": "freighter", "Hauler": "hauler", "Survey": "survey ship", "Carrier": "carrier",
@@ -305,7 +361,7 @@ def story_numbers(journeys):
 
 
 def check(path):
-    """The rules against one plan; returns (summary, violations, journeys)."""
+    """The rules against one plan; returns (summary, violations, the ships' journeys, the photos' journeys)."""
     head, entries, trans, rows = read_plan(path)
     bad = collections.defaultdict(list)
     fps = float(head.get("fps", 60))
@@ -342,6 +398,8 @@ def check(path):
     whys = collections.Counter()
     lab_secs = all_secs = 0.0
     scene_rows = [r for r in rows if r["kind"] == "scene"]
+    trips = check_labtrips(entries, scene_rows, [r for r in rows if r["kind"] == "labtrip"], hours, bad)
+    on_trip = {id(s) for t in trips for s in t["rows"]}
     for r in scene_rows:
         why, f = r["why"], r["scene"]
         whys[why] += 1
@@ -351,7 +409,7 @@ def check(path):
 
         # solo: a roll inside the entry's range (several entries may share a file: any of them)
         raw = planned * (1.0 if r["walk"] == "1" else timing)
-        if not any(e["min"] - 0.01 <= raw <= e["max"] + 0.01 for e in by_file[f]):
+        if id(r) not in on_trip and not any(e["min"] - 0.01 <= raw <= e["max"] + 0.01 for e in by_file[f]):
             bad["solo"].append("%s: planned %.1f s (x %.3f = %.1f), range %s" % (
                 at, planned, timing, raw, ", ".join("%d..%d" % (e["min"], e["max"]) for e in by_file[f])))
 
@@ -380,7 +438,7 @@ def check(path):
             bad["labs"].append("%s -> %s" % (at, r["next"]))
         on_screen = solo + fade
         all_secs += on_screen
-        if f in lab_files:
+        if f in lab_files or id(r) in on_trip:
             lab_secs += on_screen
 
         # floor
@@ -393,7 +451,7 @@ def check(path):
             bad["floor"].append("%s: into a calmer section in %.2f s, under eight beats" % (at, fade_planned))
         if calm and why in ("music", "drop", "music-soft"):
             bad["floor"].append("%s: a %s cut in a calm preset" % (at, why))
-        if calm and fade < fade_min - 2 * frame:
+        if calm and why != "whole" and fade < fade_min - 2 * frame:
             bad["floor"].append("%s: the fade ended after %.2f s, timeSceneFadeMin %.0f s" % (at, fade, fade_min))
 
     # fxfloor: the overlay fades of a calm preset (a plan written before 22.10.2026 has no "why" for them)
@@ -425,8 +483,19 @@ def check(path):
                               " ".join("%s %d" % kv for kv in sorted(whys.items())), 100 * share, 100 * share_want,
                               on_phrase, len(drops), sum(1 for r in drops if best.get(r["next"], 0) >= 8),
                               len(journeys), sum(1 for j in journeys if j["drop"]))
+    kinds = {e["file"] for e in entries if e["kind"] != "-"} | lab_files
+    if trips:
+        alone = sum(1 for r in scene_rows if r["scene"] in kinds and id(r) not in on_trip)
+        waits = sorted(float(r["solo"]) - float(r["solo_planned"]) for t in trips for r in t["rows"] if r["why"] == "whole")
+        summary += "\n     one photo through several labs: %d journeys of %.1f labs, %.1f an hour, %d labs visited alone" \
+                   " (a journey in %.0f %% of the visits), %.0f s a lab, handed over %+.0f .. %+.0f s from its time" % (
+                       len(trips), sum(len(t["files"]) for t in trips) / len(trips), len(trips) / hours, alone,
+                       100.0 * len(trips) / (len(trips) + alone),
+                       sum(float(r["solo"]) for t in trips for r in t["rows"])
+                       / max(sum(len(t["rows"]) for t in trips), 1),
+                       waits[0] if waits else 0.0, waits[-1] if waits else 0.0)
     numbers = story_numbers(journeys)
-    return summary + ("\n     stories: " + numbers if numbers else ""), bad, journeys
+    return summary + ("\n     stories: " + numbers if numbers else ""), bad, journeys, trips
 
 
 def main():
@@ -464,7 +533,7 @@ def main():
                 plans.append(out)
     failed = 0
     for path in plans:
-        summary, bad, journeys = check(path)
+        summary, bad, journeys, trips = check(path)
         n = sum(len(v) for v in bad.values())
         print(("FAIL " if n else "ok   ") + summary)
         for rule, items in sorted(bad.items()):
@@ -474,6 +543,10 @@ def main():
                 print("       %-7s ... and %d more" % (rule, len(items) - 6))
         if "--evening" in opts:
             evening(journeys)
+            for t in trips:
+                m = int(t["start"] / 60)
+                print("  %2d:%02d  one photo: %s" % (m // 60, m % 60, " > ".join(
+                    "%s %.0f s" % (r["scene"].replace(".frag", ""), float(r["solo"])) for r in t["rows"])))
         failed += 1 if n else 0
     print("schedule: %d plan(s), %d with violations" % (len(plans), failed))
     return 1 if failed else 0

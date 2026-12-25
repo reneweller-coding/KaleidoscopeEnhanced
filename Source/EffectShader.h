@@ -27,10 +27,10 @@
 #include "Modulation.h"
 #include "MusicPatch.h"
 #include "PlaceProbe.h"
+#include "LabScene.h"
 
 class ActLab;
 class ChainLab;
-struct LabScene;
 
 /** @class EffectShader
  *
@@ -1036,6 +1036,30 @@ public:
      * starts at the walk threshold (0.5; 0.15 for a lab that runs its chain as passes).
      **/
     bool isWalkingLab();
+    /**  Whether this scene is a laboratory that can show its photo whole and hand it on to another one (LabJourney.h).
+     *
+     * @return
+     *   True for the flat chain lab that plays in acts and for the labs whose looks come from labActs() (read once,
+     * then cached).  GL-free, like isWalkingLab().
+     **/
+    bool canStandWhole();
+    /**  What a journey through several labs asks of this one now; the lab reads it with its next frame.
+     *
+     * @param s  The wish. (in)
+     **/
+    void setStand( const LabStand &s ) { m_stand = s; }
+    /**  Whether the lab shows its photo whole, as setStand() asked.
+     *
+     * @return
+     *   True if so; false for a scene that is no such lab.
+     **/
+    bool standsWhole() const;
+    /**  How far the lab has gone back to the whole photo on a journey through several labs.
+     *
+     * @return
+     *   0 its looks .. 1 the photo alone; 0 off a journey and for every other scene.
+     **/
+    float labWholeness() const;
     /**  The chain lab's current chain in words, one line per stage, for the shader-info overlay (key v).
      *
      * @return
@@ -1345,7 +1369,9 @@ protected:
     GLuint                    m_labProg = 0;  ///< The program findLabs() has looked at.
     unsigned m_labSeed = 1u; ///< What a lab rolls by itself begins with this number: hashed per activation
                              ///< (resetParameters()), not drawn with rand().
-    int m_walkingLab = -1;                    ///< isWalkingLab(): -1 = not decided yet, 0 = no, 1 = yes.
+    int      m_walkingLab = -1;               ///< isWalkingLab(): -1 = not decided yet, 0 = no, 1 = yes.
+    int      m_standsWhole = -1;              ///< canStandWhole(): -1 = not decided yet, 0 = no, 1 = yes.
+    LabStand m_stand;                         ///< setStand()
 
     // ---- the modulation (Modulation.h, ShaderModScan.h) ----
     /**  Decides once which knobs and constants of this scene may move, and writes the program's source with its
@@ -1635,7 +1661,7 @@ public:
         if ( !m_rig2Active )
             return false;
         for ( int i = 0; i < 4; ++i )
-            out[i] = m_rig2[i];
+            out[i] = m_rig2[i] * ( 1.f - labWholeness() );
         return true;
     }
 

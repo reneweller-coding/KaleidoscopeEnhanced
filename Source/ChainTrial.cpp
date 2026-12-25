@@ -201,7 +201,7 @@ void ChainLab::takeBest()
     TrialS &t = m_trial;
     t.next = t.best;
     std::copy( t.bestOk, t.bestOk + 2, t.ok );
-    if ( !t.ok[t.next.photoB > 0.5f ? 1 : 0] )
+    if ( !t.ok[t.next.photoB > 0.5f ? 1 : 0] && !m_scene.stand.together )
         t.next.photoB = 1.f - t.next.photoB;
     t.judge.restart();
 }

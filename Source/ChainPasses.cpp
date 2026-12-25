@@ -621,7 +621,9 @@ void ChainPasses::pass( const std::string &file, int in, int inB, int out, float
     if ( p.res >= 0 )
         glUniform2f( p.res, static_cast<float>( scene.width ), static_cast<float>( scene.height ) );
     if ( p.sceneTime >= 0 )
-        glUniform1f( p.sceneTime, scene.sceneTime );
+        // On a journey through several labs the whole photo lies where the other labs have it (LabStand).
+        glUniform1f( p.sceneTime,
+                     scene.stand.together && file == RestPass ? scene.stand.clock : scene.sceneTime );
     if ( p.adv >= 0 )
         glUniform1f( p.adv, f.audioAdvance );
     if ( p.phase >= 0 )

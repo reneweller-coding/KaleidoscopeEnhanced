@@ -138,6 +138,7 @@ HEADERS += \
     Source/glwidget.h \
     Source/GpuSims.h \
     Source/LongRunVariety.h \
+    Source/LabJourney.h \
     Source/VoyagePlanner.h \
     Source/TempoTracker.h \
     Source/DrumSeparator.h \
