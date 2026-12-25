@@ -85,6 +85,7 @@
 #include "ShaderForgeMain.h"
 #include "ShaderModScan.h"
 #include "VideoExport.h"
+#include "coreclock.h"
 
 #include <QtWidgets/QApplication>
 #include <QtGui/QIcon>
@@ -770,6 +771,11 @@ int main( int argc, char *argv[] )
         RenderPipeline::M_SpoutInEnabled = false;
         RenderPipeline::M_VideoPath.clear();
         fullscreen = false;
+        // Every engine timer runs on the video's frames, from before the first of them is made.  The photo's and the
+        // first scene's clocks start with the pipeline: until 25.12.2026 the frame clock began with the first frame,
+        // and the seconds the program had taken to load counted as show -- the first change of the photo and of the
+        // scene came the earlier the slower the start, and a song exported twice gave two videos.
+        EngineClock::startVirtual();
     }
 
     // Kiosk logging: send stderr (shader status, device reconnects, errors) to a

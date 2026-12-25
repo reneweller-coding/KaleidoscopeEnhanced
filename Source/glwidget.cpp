@@ -3097,8 +3097,7 @@ void GLwidget::beginExport()
         { QCoreApplication::exit( 2 ); } );
         return;
     }
-    EngineClock::startVirtual(); // from here on, every engine timer runs on the frames
-    VideoExport::watchStdin();   // the export tool's cancel button
+    VideoExport::watchStdin(); // the export tool's cancel button
 #ifdef WIN32
     // A long export must not be cut off by standby; the display may sleep.
     SetThreadExecutionState( ES_CONTINUOUS | ES_SYSTEM_REQUIRED );

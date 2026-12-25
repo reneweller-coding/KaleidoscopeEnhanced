@@ -2978,6 +2978,11 @@ void RenderPipeline::updateImageState( float timeSinceLastFrameSec )
             // loadNewTexture( temp );
             m_waitForImageToLoad = true;
             m_triggerImageload = true;
+            // A video export waits for the photo (15 s at most), as it does for a model and for a program: the loader
+            // works in real time, so the machine's speed decided how many frames later the photo came and by which
+            // moment's mood it was chosen.
+            for ( int ms = 0; EngineClock::isVirtual() && m_triggerImageload && ms < 15000; ms += 5 )
+                QThread::msleep( 5 );
 
 
             m_interpolationTexture = 1.0;

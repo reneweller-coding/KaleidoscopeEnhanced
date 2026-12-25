@@ -1373,12 +1373,12 @@ public:
 private:
     friend class ImageLoader; // the loader thread fills m_nextImage and reads the mood snapshot
 
-    bool m_triggerImageload;   ///< Set by the render thread to request the next background photo from the ImageLoader
-                               ///< thread; cleared by ImageLoader once m_nextImage is filled.
-    bool m_waitForImageToLoad; ///< True between requesting a new image and consuming it in paint() via
-                               ///< loadNewTexture().
-    QImage m_nextImage;        ///< The freshly loaded/prepared photo, written by ImageLoader::run(), consumed by
-                               ///< loadNewTexture().
+    std::atomic<bool> m_triggerImageload; ///< Set by the render thread to request the next background photo from the
+                                          ///< ImageLoader thread; cleared by it once m_nextImage is filled.
+    bool m_waitForImageToLoad;            ///< True between requesting a new image and consuming it in paint() via
+                                          ///< loadNewTexture().
+    QImage m_nextImage; ///< The freshly loaded/prepared photo, written by ImageLoader::run(), consumed by
+                        ///< loadNewTexture().
     // The photo's depth (26.11.2026, PhotoDepth.h), loaded with m_nextImage.
     PhotoDepth::Info m_nextImageDepth; ///< m_nextImage's depth (its map is in the image's alpha), written with it.
     PhotoParts::Map  m_nextImageParts; ///< m_nextImage's parts along its own outlines, written with it.
