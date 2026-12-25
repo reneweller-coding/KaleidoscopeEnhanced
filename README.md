@@ -504,9 +504,12 @@ drop (`Source/CueReceiver.h` has the table).
 **Notes and layers.** `/phos/note i f f s` (id, pitch, velocity, voice) and
 `/phos/layer i f f s` (number, level, brightness, name), with any of the five
 prefixes, say what sounds right now, so that a single quiet note over a drone
-need not be found in the spectrum. They cause no cut and keep no time. What a
-sender has to do is in [docs/score-notes.md](docs/score-notes.md);
-`Tools/score_notes.py` plays a made-up piece this way and checks other senders.
+need not be found in the spectrum. They cause no cut and keep no time. While
+notes come, the harmony and the tune in every scene are theirs instead of the
+analysis's guess, crossfaded over some seconds; `ChordConstellation` gives each
+of them a star of its own. What a sender has to do is in
+[docs/score-notes.md](docs/score-notes.md); `Tools/score_notes.py` plays a
+made-up piece this way and checks other senders.
 
 **From a file, for a batch render.** A rendered track can carry its cues in a
 text file instead: one message per line, tab-separated — the second in the WAV,

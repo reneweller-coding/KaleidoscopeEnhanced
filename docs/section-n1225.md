@@ -3,8 +3,7 @@
 What (114) had left weak: a single quiet note over a drone moves the picture by 2.5 to 4.5 %, because it moves the spectrum by as little.  The
 generators know the note.  They can say so now, live and in the files beside a rendered track: `/<prefix>/note` (id, pitch, velocity, voice)
 and `/<prefix>/layer` (number, level, brightness, name), in the same words from every one of the family.  `docs/score-notes.md` is the page for
-whoever sends them; this section is about the receiving side.  **What the picture makes of it comes in a second step**: here nothing that is
-drawn has changed yet.
+whoever sends them; this section is about the receiving side.  What the picture makes of it is the next section's matter.
 
 **Where it goes.**  The decoder (`ScoreCues.cpp`) is as strict as for the other cues, and also holds the numbers to their ranges.  A note or a
 layer goes past the scheduler and past the beat: with nothing but notes coming in, `ScoreCues::Frame::live` stays false and a scheduler tick
@@ -80,3 +79,66 @@ Beyond it: the scene plans of half an hour (`--schedule` with a generator's cue 
 1.23.0, and stay so with 4749 lines of notes and layers beside the cues.  1.23.0 itself loads a cue file with the notes beside it as ever, and
 stops at once if the same lines stand in it.  The check that no held note loses its place fails with the rule that was dropped.  Not tried yet:
 a real synth as the sender, a live window, an export.
+
+
+## 25.12.2026 (NNN + 1): the picture takes the notes at their word
+
+What an instrument says about its notes and layers (the section before) now reaches the picture: harmony and tune of every scene, places for the
+single notes, and the layers.  Where no instrument says anything, the values the scenes had before stay as they were.
+
+**Harmony and tune from the notes** (`Source/ScoreHarmony.h`).  The conditioner lays them over the analyser's snapshot before its first stage reads
+it, by `ScoreNotes::presence()`: `chroma` (and what follows from it: `chromaVis`, `chromaSlow`), `harmonicChange`, `chromaHue`, `melodyPitch`,
+`melodyConf`, `melodyNote`.  The stages behind it treat them like heard ones, on the same scales and with the same slews, so no scene had to be
+touched and every value is as continuous as before.  The crossfade takes three seconds in, five out, and begins to go eight seconds after the last
+note; then it is exactly 0, and the analysis has the word to the last bit.
+
+* *Which notes sound* (`chroma`) counts every voice alike.  A quiet note over a drone has a share of its own there, where the analysis gave it a few
+  per cent.
+* *The harmony* (its change, its hue) is what the chords say.  A line spells its harmony note by note, so the bass's notes count on for a second,
+  those of a tune for three, and a tune counts a quarter.  The change itself is the detector the analyser uses, at the same calibration: two
+  triads a fifth apart 0.8 to 1.0, one voice of a chord moving 0.4; a sixteenth arpeggio over one chord 0.02, a bass riff 0.09, a sequence over a
+  drone 0.05, a lead over a drone up to 0.12.  Under a held drone the chords change less of the whole: in the self test's piece `harmAdvance` goes on
+  by 0.5 a change instead of 1.
+* *The tune* is the lead's note, or else a bell's, or else the top of the chords; a voice may pause two seconds before the next kind takes over.  The
+  analyser's scale ends at 1200 Hz: a voice above it is shown some octaves down and stays there.
+* *The two pulses of calm music* (`kickVis`, `snareVis` where no drums play) do not take a threshold on noise from the notes, but the change of the
+  chord and the beginning of a note themselves, each against the strongest of the last minute.
+* *The music gate* opens: an instrument that says its notes is playing music, however soft.
+
+What stays the analysis's word: the scheduler (it reads the raw snapshot: scene plans do not change), `dominantPitch`, `keyClarity`, `musicalMode`,
+roughness, mood, and everything about loudness, timbre and rhythm.
+
+**One place for the formulas** (`Source/ToneSpace.h`).  How a tone is filed under the twelve classes, where they lie on the circle of fifths, the
+detector of the harmonic change and the melody's scale were private to `HarmonyTracker` and `MelodyTracker`, and one of them stood in the
+conditioner a second time.  Both readers take them from there now: the same operations in the same order.  The comparison with the build before it
+(`Tools/analyzer_regress.py --against`) has not been run on this step.
+
+**The analysis as a sender of its own** (`Source/NoteGuess.h`).  A scene that gives every note a place would be empty over most music.  So while no
+instrument speaks, the analysis says which notes seem to sound: up to four pitch classes, and the tune's note.  They take the same slots with the
+same easing, but `presence()` counts instruments only.  It would rather say nothing than flicker: a class must have had twice its fair share of the
+whole for 0.6 s, on an average over most of a second, and is a note for two seconds at least; a tone of the tune must have held still for a fifth of
+a second.  They are quiet (at most 0.6) and give way as `presence()` rises.  The octave, which a chroma does not know, is the lowest one in which the
+spectrum is nearly as loud as in the loudest.  The thresholds are chosen on made-up snapshots, not yet on recordings.
+
+**The layers** (`soundLayerLevel`, `soundLayerBright`, `soundLayerTonal`, eight places).  The conditioner's last stage lays an instrument's layers over
+whatever is there, by a crossfade of their own (`layerPresence()`: a sender may say layers and no notes).  How tonal a layer is follows from its
+name: a word for percussion, noise or effects is noise, a word for any other voice is tone, any other name lies in between.
+
+**What the shaders get**: `audioNotes[24]` (vec4: pitch over seven octaves, level, age, voice plus how far it has faded), `audioNoteCount`,
+`audioLayerLevel[8]`, `audioLayerBright[8]`, `audioLayerTonal[8]`.  They are rows of `Source/AudioInputs.def` like the others; the vec4 array is a kind of
+its own there (`AUDIO_VECTORS`).  `Tools/scenegen/note_lib.glsl` reads a note (`notePitch()`, `noteVoice()`, `noteLight()`, `noteEmber()`), and the
+generator adds it to a scene that calls one of them.  The modulation of a scene's numbers leaves these four alone (`ShaderModScan::helperFunc()`: names that
+begin with "note"), for a pitch scale is no knob.  The editor's preview has made-up notes and layers, and for a WAV those the analysis guesses.
+
+**The scene: `ChordConstellation`.**  An exact kaleidoscope (three mirrors round a piece of the photo, `mirror_lib.glsl`) whose corners are the net of
+tones: a step up is a fifth, up to the right a major third, up to the left a minor third.  So every tone has a star of its own, high tones lie high, and a
+chord's tones lie side by side.  The same star returns at the same height a little over six steps to the side, and along that line the field glides on for
+ever.  A note lights its star and the star opens; threads of light run along the mirrors between neighbours that sound; a note that has ended glows on in
+the photo's brightest grains.  Above 0.45 of its knob `secondP` a star opens the view on the second photo.
+
+**Checked** in `Kaleidoscope.exe -q` (351 checks), with made-up notes: over a held drone every change of a chord is one pulse and every note of a tune one
+stroke (7 of 7, 15 of 15); an arpeggio and a tune above a held chord move the harmony by 0.00; one quiet note over a drone has a share of 0.19 of the
+chroma.  An instrument that begins, stops dead and begins again moves no value by more than 0.041 a frame, and some seconds later the analysis has the
+word again, to the bit.  Without notes everything the conditioner hands on is the same to the bit.  The test found two faults before anybody saw them:
+the brightness of a layer's place jumped by 0.33 when the place became free, and the analysis showed each note of a tune a second time, as a chord.
+Not tried yet: a real synth, a live window, an export of the scene with a cue file, the guesses on recordings.

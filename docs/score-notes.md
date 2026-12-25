@@ -5,7 +5,8 @@ For the generators of the family: what to send so that every note and every laye
 
 Kaleidoscope hears the music and guesses what plays. A single quiet note over a drone moves the spectrum by a few
 percent, and the picture as little. The instrument knows the note. If it says so, the note is in the picture for
-certain: at its own place, for as long as it sounds, however quiet it is.
+certain: at its own place, for as long as it sounds, however quiet it is. And while notes come, the harmony and the tune
+that every other scene moves with are taken from them instead of from the analysis.
 
 These two messages join the ones you send already (beat, bar, section, key, drop: `Source/CueReceiver.h`). They are for
 the picture alone: they cause no change of scene and keep no time.
@@ -49,7 +50,8 @@ Percussion need not be sent: the analysis hears the drums better than a list can
   silence: `clamp( 1 + dB / 48, 0, 1 )`, dB below its loudest.
 - **brightness**: where its sound lies, 0 to 1 over seven octaves: `clamp( log2( hz / 55 ) / 7, 0, 1 )`, hz the centre of
   its spectrum, or the cutoff of its filter if that is all you know.
-- **name**: in ASCII; 23 characters are kept.
+- **name**: in ASCII; 23 characters are kept. It also says what the layer is: with a word of the table above for a voice
+  in it a layer counts as tone, with one for percussion, noise or effects as noise, with neither as half of each.
 
 ## What a sender does, and when
 
@@ -133,7 +135,16 @@ own: on the wire, an address that Kaleidoscope does not know does no harm.
 - With 24 notes sounding, a louder one takes the place of the softest.
 - Up to some 25 new notes a second come to light within a few frames. In a faster rush a note comes up to a third of a
   second late, and one that is over by then may be left out. A rush never costs a held note its place.
-- Eight seconds after the last note, the analysis is asked again for harmony and tune, over some seconds.
+- **Harmony** in every scene follows what the drones, pads and other voices hold. The bass counts too, and its notes for
+  a second longer; leads and bells count a quarter, and for three seconds longer. So a tune over a held chord changes
+  nothing, and an arpeggio is one chord. A held chord under the name `lead` would count too little: call it a pad.
+- **The tune** is the lead's newest note, or else a bell's, or else the top of the chords. A voice may pause for two
+  seconds before the next kind takes over.
+- **Strokes**: a note's first velocity says how much of a beginning it is, against the loudest of the last minute. A
+  lead or a bell counts fully, a bass 0.7, a pad half, a drone a quarter. A pad that swells from nothing begins at 0.01
+  and lights nothing.
+- The crossfade from the analysis to your notes takes three seconds. Eight seconds after the last note it goes back, over
+  five. Layers have one of their own.
 - The latency setting holds notes and layers back like the other cues.
 
 ## Checking a sender
