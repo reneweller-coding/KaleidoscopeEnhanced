@@ -162,8 +162,14 @@ void main()
     float cyc = fract( time / 45.0 );
     float insp = smoothstep( 0.0, 0.82, cyc );    // 0..1 until the merger
     float post_m = smoothstep( 0.82, 0.86, cyc ); // 1 after the merger
-    float orbit_speed = sceneTime * 2.0 + sceneTime * insp * insp * 5.0
-                        + sceneAdvance * 4.0;
+    // The act ends as it began: the remnant and its jets go out before the round is over, and the next pair comes up
+    // out of the dark (26.12.2026: everything stood at its beginning again from one frame to the next).
+    float act = smoothstep( 0.0, 0.06, cyc ) * ( 1.0 - smoothstep( 0.93, 1.0, cyc ) );
+    // Twenty-four turns more on the way in, a whole number, so that the next round takes the orbit up where it is.
+    // (sceneTime * insp turned them the faster the longer the scene had been running.)
+    float orbit_base = sceneTime * 2.0 + sceneAdvance * 4.0;
+    float fall = smoothstep( 0.0, 1.0, cyc );
+    float orbit_speed = orbit_base + 150.79644737 * fall * fall;
     float orbit_rad = 0.42 * dp * ( 1.0 - 0.92 * insp ); // the spiral tightens
 
     vec2 p1 = vec2( cos( orbit_speed ), sin( orbit_speed ) ) * orbit_rad;
@@ -174,7 +180,7 @@ void main()
     float d2 = length( uv - p2 );
 
     // Gravitational lensing (approximate pixel distortion)
-    float mass = 0.02 * ( 1.0 + audioSwell * 0.5 );
+    float mass = 0.02 * ( 1.0 + audioSwell * 0.5 ) * act;
     vec2  lens_uv = uv;
     lens_uv -= ( uv - p1 ) * mass / max( d1 * d1, 0.01 );
     lens_uv -= ( uv - p2 ) * mass / max( d2 * d2, 0.01 );
@@ -186,7 +192,7 @@ void main()
     vec3 jet_col = imgPalette( 0.4 );
 
     // Core of the stars (very small but infinitely bright)
-    float star_vis = 1.0 - post_m; // merged after the merger
+    float star_vis = ( 1.0 - post_m ) * act; // merged after the merger
     col += star_col1 * star_vis * 0.005 / max( d1 - 0.01, 0.001 );
     col += star_col2 * star_vis * 0.005 / max( d2 - 0.01, 0.001 );
 
@@ -200,12 +206,12 @@ void main()
         col += mix( star_col1, star_col2, 0.5 )
                * exp( -abs( length( uv ) - shock_r ) * 16.0 ) * ( 1.0 - ring_t ) * 2.5;
         // Remnant-Magnetar im Zentrum
-        col += star_col2 * post_m * ( 1.0 - ring_t * 0.6 ) * 0.004 / max( length( uv ) - 0.005, 0.001 );
+        col += star_col2 * post_m * act * ( 1.0 - ring_t * 0.6 ) * 0.004 / max( length( uv ) - 0.005, 0.001 );
     }
 
     // Plasma sharing/accretion between them
     float shared_d = length( uv - ( p1 + p2 ) * 0.5 ) - orbit_rad;
-    float plasma_bridge = fbm( vec3( uv * 10.0, sceneTime * 5.0 ) ) * 0.05 / max( abs( shared_d ), 0.01 );
+    float plasma_bridge = act * fbm( vec3( uv * 10.0, sceneTime * 5.0 ) ) * 0.05 / max( abs( shared_d ), 0.01 );
     col += mix( star_col1, star_col2, 0.5 ) * plasma_bridge * ( 1.0 + audioSwell );
 
     // Jets emitting from poles (we approximate poles facing outward/inward)
@@ -219,8 +225,8 @@ void main()
     float j1 = max( 0.0, dot( normalize( uv - p1 ), rot1 * jet_dir1 ) );
     float j2 = max( 0.0, dot( normalize( uv - p2 ), rot1 * jet_dir2 ) );
 
-    j1 = pow( j1, 100.0 ) * ( 0.01 / d1 );
-    j2 = pow( j2, 100.0 ) * ( 0.01 / d2 );
+    j1 = act * pow( j1, 100.0 ) * ( 0.01 / d1 );
+    j2 = act * pow( j2, 100.0 ) * ( 0.01 / d2 );
 
     // Pulses traveling along jets
     float j_pulse1 = step( 0.8, sin( length( uv - p1 ) * 20.0 - time * 20.0 ) );
@@ -230,9 +236,11 @@ void main()
     col += jet_col * j2 * jp * ( 1.0 + j_pulse2 * audioKick * 5.0 );
 
     // Magnetic field lines (fbm noise stretched along rotation)
-    vec2  polar = vec2( length( uv ), atan( uv.y, uv.x ) );
-    float mag_field = fbm( vec3( polar.x * 2.0, polar.y * 10.0 - orbit_speed, sceneTime ) );
-    col += jet_col * mag_field * 0.1 * ( 1.0 + audioSwell ) / ( polar.x + 0.1 );
+    // (read on a circle that turns with the pair: a noise of the angle tears where the angle jumps)
+    float ur = length( uv ), mc = cos( 0.1 * orbit_base ), ms = sin( 0.1 * orbit_base );
+    vec2  on = mat2( mc, -ms, ms, mc ) * uv / max( ur, 1e-4 ) * ( 10.0 + 2.0 * ur );
+    float mag_field = fbm( vec3( on, sceneTime ) );
+    col += jet_col * mag_field * 0.1 * ( 1.0 + audioSwell ) / ( ur + 0.1 );
 
     // Deep space background (distorted)
     vec3  bg_col = vec3( 0.0 );

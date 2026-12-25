@@ -33,7 +33,7 @@ void main()
     vec2 h = r * 0.5;
     vec2 a = mod(q / S, r) - h, b = mod(q / S - h, r) - h;
     vec2 g = dot(a, a) < dot(b, b) ? a : b;                     // the point in its hexagon
-    vec2 cid = q / S - g;
+    vec2 cid = floor((q / S - g) * 2.0 + 0.5);                       // whole numbers: a hash of the difference saw its rounding
     float ang = atan(g.y, g.x) + 3.14159265;
     float facet = floor(ang / 2.0943951);                        // 0, 1, 2
     // each facet's normal leans toward its own third; the eye's view direction leans with the swing

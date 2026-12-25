@@ -48,7 +48,7 @@ void main()
     vec2 a = mod(g, r) - 0.5 * r, b = mod(g - 0.5 * r, r) - 0.5 * r;
     vec2 q = dot(a, a) < dot(b, b) ? a : b;
     vec2 site = g - q;
-    float hs = fract(sin(dot(site, vec2(12.9898, 78.233))) * 43758.5453);
+    float hs = fract(sin(dot(floor(site * 2.0 + 0.5), vec2(12.9898, 78.233))) * 43758.5453);  // (whole numbers: g - q is rounded)
     // the particle shaken about its place by the temperature
     vec2 jig = temp * 0.35 * vec2(sin(t * 9.0 + 6.2831853 * hs), cos(t * 8.0 + 6.2831853 * fract(hs * 7.3)));
     float d = length(q - jig) * S;

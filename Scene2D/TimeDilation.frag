@@ -222,7 +222,8 @@ void main()
         float v = z - speed;   // rushing towards us
 
         // Star streaks (stretched noise)
-        float streak_noise = fbm( vec3( u, v * 0.1, 0.0 ) );
+        float streak_noise = mix( fbm( vec3( u, v * 0.1, 0.0 ) ), fbm( vec3( u - 31.4159265, v * 0.1, 0.0 ) ),
+                                  seamW( angle ) );
         float streaks = smoothstep( 0.6, 1.0, streak_noise ) * sp;
 
         // The stars are heavily blueshifted due to our fall (bright, energetic)

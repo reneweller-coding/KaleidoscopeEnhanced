@@ -23,9 +23,10 @@ void main()
     vec2 b = mod(q - h, r) - h;
     vec2 gv = dot(a, a) < dot(b, b) ? a : b;
     vec2 id = q - gv;
-    float hh = hash21(id);
+    vec2 key = floor(id * 2.0 + 0.5);                                // whole numbers: a hash of q - gv sees its rounding
+    float hh = hash21(key);
     float sc = 0.6 + 1.6 * hh;
-    vec3 c = imgLod(((gv * 1.6) / sc) * S * 0.9 + 0.5 + 0.05 * (hash22(id) - 0.5) + (id * S) * 0.15, 0.6);
+    vec3 c = imgLod(((gv * 1.6) / sc) * S * 0.9 + 0.5 + 0.05 * (hash22(key) - 0.5) + (id * S) * 0.15, 0.6);
     float hd = max(abs(gv.x) * 0.8660254 + abs(gv.y) * 0.5, abs(gv.y)) * 2.0;
     float cur = 0.4 + 0.8 * clamp(audioSwell, 0.0, 1.0);
     vec3 n = normalize(vec3(gv * 1.6 * cur, 0.9));
