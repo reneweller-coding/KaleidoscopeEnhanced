@@ -20,6 +20,7 @@ uniform float sceneTime;        ///< Seconds since this activation (starts at 0)
 uniform float sceneAdvance;     ///< The music's advance since this activation (never jumps, never runs backwards).
 uniform float audioBarPhase;    ///< Position in the bar, 0..1 (a clock that never jumps).
 uniform float audioAmbient;     ///< How calm the music is, 0..1 (1: a drone).
+uniform int   meshInstances;    ///< Number of plants, and of thirds of a row of fish.
 uniform int   meshVertexCount;  ///< Vertices of the first model.
 uniform int   mesh2VertexCount; ///< First vertex of the sky shell (the second model's run ends here).
 
@@ -164,7 +165,8 @@ void main()
     if ( sky )
     {
         part = 0;
-        w = eye + attrA.xyz;
+        // one water for all, the last to be drawn
+        w = eye + attrA.xyz * ( gl_InstanceID == meshInstances - 1 ? 1.0 : 0.0 );
         n = vec3( 0.0 );
     }
     else if ( plant )
@@ -213,8 +215,6 @@ void main()
         w = c + right * ( off.x + q.x ) + top * ( off.y + q.y ) + f * q.z;
         n = right * n.x + top * n.y + f * n.z;
         id = 0.5 - 0.5 * s;
-        if ( gl_InstanceID >= 90 )
-            w = eye;
     }
     gl_Position = project( w, eye, look );
     if ( sky )
