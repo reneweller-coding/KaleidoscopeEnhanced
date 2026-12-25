@@ -346,6 +346,7 @@ if errorlevel 1 exit /b 1
     <ClInclude Include="Source\QrCode.h" />
     <ClInclude Include="Source\ScheduleSim.h" />
     <ClInclude Include="Source\CueReceiver.h" />
+    <ClInclude Include="Source\LoopClock.h" />
     <ClInclude Include="Source\BassLine.h" />
     <ClInclude Include="Source\SoundLayers.h" />
     <ClInclude Include="Source\PhraseFinder.h" />

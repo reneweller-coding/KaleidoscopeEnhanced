@@ -68,11 +68,11 @@ static float clampParam( float v, float lo, float hi )
  * @param secs  Seconds since the start. (in)
  *
  * @return
- *   The same within a thousand of the 280-s day cycles, i.e. 77.8 h.
+ *   The same within thirty of the 280-s day cycles, i.e. 2 h 20 min (which are 700 of the test pattern's 12 s, too).
  **/
 static float cycledTime( double secs )
 {
-    return static_cast<float>( std::fmod( secs, 280.0 * 1000.0 ) );
+    return static_cast<float>( std::fmod( secs, 280.0 * 30.0 ) );
 }
 /**  An oscillation that swings with the show's clock: where it is within its turn.
  *

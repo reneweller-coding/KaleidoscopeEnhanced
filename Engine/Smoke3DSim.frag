@@ -33,10 +33,10 @@ uniform sampler2D texPrev;      ///< The simulation's previous state.
 uniform vec2      resolution;   ///< full atlas size in pixels
 uniform float     seedMode;     ///< 1 on the very first frame -> clear to black
 uniform float     subStep;      ///< 0 = horizontal pass, 1 = vertical pass
-uniform float     time;         ///< Seconds since this activation, plus a rolled start (see sceneTime).
+uniform float     time;         ///< The show's seconds (a loopClock(): starts over).
 uniform float     turbulence;   ///< audio treble/onset -> per-cell swirl strength
 uniform float     injectAmt;    ///< audio kick/bass/drop -> base injection strength
-uniform float     emitterPhase; ///< integrated (jump-free) wander phase for emitters
+uniform float     emitterPhase; ///< integrated (jump-free) wander phase for emitters (a loopClock())
 
 const float Tile = 64.0;           ///< Size of a depth slice's tile in the atlas (pixels).
 const float Cols = 5.0;            ///< Columns of depth slices in the atlas.

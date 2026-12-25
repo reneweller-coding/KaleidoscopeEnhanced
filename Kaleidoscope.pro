@@ -124,6 +124,7 @@ HEADERS += \
     Source/Configuration.h \
     Source/coreclock.h \
     Source/CueReceiver.h \
+    Source/LoopClock.h \
     Source/BassLine.h \
     Source/SoundLayers.h \
     Source/PhraseFinder.h \
