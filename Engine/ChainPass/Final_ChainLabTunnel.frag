@@ -82,6 +82,35 @@ vec2 mirrorUV( vec2 uv )
 {
     return 1.0 - abs( fract( uv * 0.5 ) * 2.0 - 1.0 );
 }
+uniform sampler2D texEndless0; ///< The photo in tex0 with its surroundings: a tile of 2 x 2 photos that repeats without
+                               ///< a seam.
+uniform sampler2D texEndless1;  ///< The photo in tex1 with its surroundings.
+uniform sampler2D texEndlessB0; ///< The second photo's slot 0 with its surroundings.
+uniform sampler2D texEndlessB1; ///< The second photo's slot 1 with its surroundings.
+uniform vec4 endlessAmt; ///< How much of its tile each photo shows (tex0, tex1, texPhotoB0, texPhotoB1), 0 mirrored at
+                         ///< the edge .. 1.
+float gMirror = 0.0;            ///< How far the world being looked at shows its photo mirrored at the edge (mirrorW).
+/**  One photo at a point: beyond its edge its surroundings (EndlessPhotos.h), or its mirror image.
+ *
+ * @param t    The photo. (in)
+ * @param e    Its tile of 2 x 2 photos. (in)
+ * @param on   How much of that it shows, 0..1. (in)
+ * @param uv   The point. (in)
+ * @param lod  The mip level. (in)
+ *
+ * @return
+ *   The colour, and the depth map (w).
+ **/
+vec4 photoTap( sampler2D t, sampler2D e, float on, vec2 uv, float lod )
+{
+    float w = on * ( 1.0 - gMirror );
+    vec4  c = vec4( 0.0 );
+    if ( w < 1.0 )
+        c = textureLod( t, mirrorUV( uv ), lod ) * ( 1.0 - w );
+    if ( w > 0.0 )
+        c += textureLod( e, 0.5 * uv, lod ) * w;
+    return c;
+}
 /**  The photo at a mip level, mirrored at its edges: lod 0 full detail, ~4 a soft field, ~7 broad masses.
  *
  * @param uv   Coordinate in the photo (mirror-repeated outside 0..1). (in)
@@ -92,8 +121,9 @@ vec2 mirrorUV( vec2 uv )
  **/
 vec3 imgLod( vec2 uv, float lod )
 {
-    uv = mirrorUV( uv );
-    return ( interpolation * textureLod( tex0, uv, lod ) + ( 1.0 - interpolation ) * textureLod( tex1, uv, lod ) ).rgb;
+    return ( interpolation * photoTap( tex0, texEndless0, endlessAmt.x, uv, lod )
+             + ( 1.0 - interpolation ) * photoTap( tex1, texEndless1, endlessAmt.y, uv, lod ) )
+        .rgb;
 }
 /**  Luminance of a colour (Rec. 601 weights).
  *
@@ -267,9 +297,10 @@ float valueNoise2( vec2 p )
  **/
 vec3 imgB( vec2 uv, float lod )
 {
-    uv = mirrorUV( uv );
     float m = smoothstep( 0.0, 1.0, clamp( photoBMix, 0.0, 1.0 ) );
-    return mix( textureLod( texPhotoB0, uv, lod ), textureLod( texPhotoB1, uv, lod ), m ).rgb;
+    return mix( photoTap( texPhotoB0, texEndlessB0, endlessAmt.z, uv, lod ),
+                photoTap( texPhotoB1, texEndlessB1, endlessAmt.w, uv, lod ), m )
+        .rgb;
 }
 uniform sampler2D texPiece;     ///< The shown world's pieces: joint distance, light, share of the other photo.
 uniform sampler2D texChainB;    ///< The coming world's chain coordinate.

@@ -150,7 +150,7 @@ public:
      **/
     const std::vector<int> &pieceGroups() const { return m_pieceGroups; }
 
-    /**  The number of classes of a stage.
+    /**  The number of classes of a stage: those the shader has a branch for.
      *
      * @param s  Walk stage. (in)
      *
@@ -231,6 +231,23 @@ public:
      *   True if such a class is on screen or fading in on a stage A..D.
      **/
     bool sparkles( const ChainWalk &w ) const;
+    /** Where a class's coordinate leads beyond the photo (chain_classes.TURN, MIRROR and NEAR, which say it was
+     * measured); flags. */
+    enum BeyondE
+    {
+        TURNS = 1,    ///< It jumps by whole tiles where an angle closes: no seam on the tile, one in the next stage.
+        MIRRORED = 2, ///< Only the mirrored photo closes its seam.
+        NEAR_BY = 4   ///< It wants its input near the photo: far away it collapses to a colour or to grain.
+    };
+    /**  What a class does beyond the photo.
+     *
+     * @param s  Walk stage. (in)
+     * @param k  Position of the class. (in)
+     *
+     * @return
+     *   Flags of BeyondE; 0: its coordinate is continuous and may come from anywhere.
+     **/
+    unsigned beyond( int s, int k ) const;
 
     /**  How poor the 3D lab's world at the structure knob values looks from the lab's camera: its share of rays into
      * the haze, its share of pixels on a fine-grained carpet, or a stretch of the flight in haze, whichever is worst
@@ -261,12 +278,17 @@ private:
     /** What the file says about one stage. */
     struct StageS
     {
-        std::vector<std::string> classes;          ///< classes()
-        std::vector<int>         branches;         ///< branches()
-        std::vector<int>         opening;          ///< Positions of the classes with an opening.
-        std::vector<int>         sparkle;          ///< Positions of the classes that sparkle most.
-        float                    frozen = 0.f;     ///< frozen()
-        bool                     isFrozen = false; ///< Whether there is one.
+        std::vector<std::string> classes;  ///< classes()
+        std::vector<int>         branches; ///< branches()
+        std::vector<int>         opening;  ///< Positions of the classes with an opening.
+        std::vector<int>         sparkle;  ///< Positions of the classes that sparkle most.
+        std::vector<int>         turn;     ///< Positions of the classes of TURNS.
+        std::vector<int>         mirror;   ///< Positions of the classes of MIRRORED.
+        std::vector<int>         nearby;   ///< Positions of the classes of NEAR_BY.
+        std::vector<int>         flatPos;  ///< Where Engine/chain2d_classes.tsv has each class; empty: at its
+                                           ///< own position.
+        float frozen = 0.f;                ///< frozen()
+        bool  isFrozen = false;            ///< Whether there is one.
     };
     /**  Reads the files.
      *

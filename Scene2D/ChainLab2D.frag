@@ -318,7 +318,7 @@ vec3 glowColour( vec3 photo, vec2 q, float hue0 )
 vec3 neonOf( vec3 c, float k )
 {
     vec3 n = c / max( max( c.r, max( c.g, c.b ) ), 1e-3 );
-    return pow( n, vec3( k ) );
+    return pow( max( n, 0.0 ), vec3( k ) );
 }
 /**  The photo along an endless scroll in y without mirror seams: the photo repeats mirrored, so a scroll crosses a
  * visible fold every unit; two reads half a period apart are cross-faded so each fold is hidden by the other.
@@ -4666,9 +4666,6 @@ vec3 imgChain( vec2 p, float bias, out vec2 grad )
 
 const bool ChainPhotoOnly = true; ///< only the photos' own textures: no line looks, no colour field
                                   ///< (chain_classes.PHOTO_ONLY)
-// @chainclasses spaceP mirrored lattice|log-spherical Droste|twisted 3D Droste|icosahedral lattice|log-cylindrical Droste|polar ring tunnel|noise-warped lattice|4D-rotated lattice|bent cells|gyroid-warped lattice|octahedral lattice|turning lattice|torus-wrapped world|hyperbolic half-space|rolled world|hexagonal lattice|twisted lattice|double helix|helix|inverted lattice
-// @chainclasses coreP no fold core|octahedral KIFS|Sierpinski octahedron|twisted octahedral KIFS|polyhedral kaleidoscope|Mandelbulb|tetrahedral KIFS|icosahedral KIFS|plane folds|dodecahedral KIFS|Mandalay box|sphere-inversion box fold|Apollonian sphere packing|pseudo-Kleinian|Menger sponge|kaliset|cross-Menger|amazing surface|spherical KIFS|hyperbolic honeycomb|mixed Sierpinski|Kleinian fold
-// @chainclasses bodyP pills|gears|twisted pillars|Steinmetz solids|balls|chain links|superquadrics|octahedra|blocks|Neovius surface|linked rings|icosahedra|hollow spheres|rhombic dodecahedra|Schwarz P surface|stellated octahedra|Schwarz D surface|tori|Lidinoid|crosses|gyroid membrane|rod lattice
 // @chainclasses chainAP none|Farris frieze|spherical harmonic fault|burning ship|Chirikov map|gingerbreadman map|cubic Julia|Weierstrass p|Jacobi sn/dn wallpaper|wandering poles|gamma function poles|Zaslavsky web|Bogdanov map|Henon map|Lozi map|Tinkerbell map|Ikeda map|Hopalong map|circle inversion|Farris wallpaper|kaleidoscope|complex sine|square root sheet|tan lattice|Mandelbrot map|Jacobi cn wallpaper|Ford circle inversion|Gumowski-Mira|bipolar Droste|Phoenix Julia|breathing sphere|Klein invariants|modular lambda function|polar unwrap|rose fold|Blaschke product|hyperbolic Droste|quasicrystal|Schwarz-Christoffel hexagon|Chebyshev fold|hyperbolic band|hyperbolic half-plane|Newton map|magnet map|complex exponential|Julia map|Moebius stream|sunflower spirals|cardioid coordinates|zeta partial sum|Cassini ovals|lemniscate coordinates|Peirce quincuncial sphere|rotating Mercator|hyperbolic spiral|Escher spiral Droste|loxodromic stream|Archimedean spiral|epitrochoid unrolling|hyperbolic Moebius flow|elliptic coordinates|theta wave|parabolic stream|little planet|Droste zoom|parabolic coordinates|rotating Riemann sphere|log-polar spiral|sphere kaleidoscope|tunnel|bipolar stream|hyperbolic Poincare tiling
 // @chainclasses chainBP none|mirror line|tent map fold|origami folds|curved kaleidoscope|Whitney cusp fold|p4m lattice|p6m lattice|Sierpinski fold|Cantor mirror|Pythagoras-tree fold|Fibonacci-word mirror|Pappus chain|Steiner kaleidoscope|Vicsek fold|Thue-Morse mirror|Levy C fold|Heighway dragon fold|kaleidoscope|Ammann-Beenker mirror|Penrose mirror|12-fold quasicrystal mirror|spiral kaleidoscope|polar tent fold|Schottky mirror|modular group mirror|Koch fold|Gosper flake fold|iterated fold|cat map fold|Apollonian inversion fold|KIFS triangle fold|p3m1 triangle mirror
 // @chainclasses chainCP none|lens|Veselago lens|cylinder lens|zone lens|axicon|Fresnel step lens|Farris rosette|compound eye lens|fisheye|Luneburg lens|Maxwell fish eye|gravitational lens|binary lens|Lorentz boost|lower mirage|blossom|inversion|Joukowski map|kaleidoscope|log vortex|Cayley transform|mirrored power|complex square|spiral|tunnel
@@ -4680,6 +4677,12 @@ const bool ChainPhotoOnly = true; ///< only the photos' own textures: no line lo
 // @chainord chainBP 0|5|28|20|10|31|3|2|7|27|12|25|19|21|13|26|11|23|1|14|8|15|22|32|17|16|9|24|4|29|6|30|18
 // @chainord chainCP 0|5|24|18|17|19|20|9|21|12|22|23|13|14|15|25|8|3|7|6|16|11|10|4|1|2
 // @chainord chainDP 0|5|20|8|21|18|10|7|11|1|14|26|12|25|17|4|13|27|23|16|3|22|19|24|6|9|15|2
+// @chainturn chainAP 31|33|47|50|54|56|57|59|63|67|69|70
+// @chainturn chainCP 24|25
+// @chainmirror chainAP 51
+// @chainnear chainAP 3|6|9|10|12|13|18|21|23|24|28|29|32|35|38|39|40|43|44|45|46|49|51|53|55|61|62|64|66|70|71
+// @chainnear chainBP 13
+// @chainnear chainCP 4|7|17|21|23
 // @chainord pieceP 0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50
 // @chaingroups pieceP 18|12|9|7|4
 // @chainopening chainAP 28|36|54|55|56|59|62|64|67|69|70
@@ -8856,7 +8859,7 @@ vec3 depthLookCol( int look, int vi, vec2 p, vec2 c, vec3 ph, float lod, inout f
     { // depth cut: the far layer folded once more, with its own mirror count
         float thr = dv( vi, 3.0, 0.35, 0.65 ), w = dv( vi, 4.0, 0.06, 0.18 );
         float seg = 6.2831853 / floor( dv( vi, 5.0, 3.0, 8.99 ) );
-        vec2  q = c - 0.5;
+        vec2  q = mirrorUV( c ) - 0.5;
         float an = atan( q.y, q.x ) + 0.004 * sceneTime;
         an = 0.5 * seg - abs( mod( an, seg ) - 0.5 * seg ); // the wedge itself (a - abs(...)), not its turned copy
         vec4  far = imgDepthOff( 0.5 + length( q ) * vec2( cos( an ), sin( an ) ), vec2( 0.0 ), vec2( 0.0 ), lod );
@@ -8889,7 +8892,8 @@ vec3 depthLookCol( int look, int vi, vec2 p, vec2 c, vec3 ph, float lod, inout f
         // lies behind it -- with the slow swell and a fifth of the bass, at most 0.8..2.5 % (the rule for spatial
         // scales: the swell, at most 0.2 of the bass); at rest the very colour of the chain
         float sz = dv( vi, 15.0, 0.008, 0.025 ) * have * ( 0.8 * sw + 0.2 * clamp( audioBass, 0.0, 1.0 ) );
-        vec4  r = imgDepthOff( c, ( 0.5 + o0 - c ) * sz, ( 0.5 + o1 - c ) * sz, lod );
+        vec2  m = mirrorUV( c );
+        vec4  r = imgDepthOff( c, ( 0.5 + o0 - m ) * sz, ( 0.5 + o1 - m ) * sz, lod );
         float w_s = smoothstep( t.y - t.z, t.y + t.z, r.w ) * have;
         pd = mix( pd, r.w, w_s );
         return freqDepth( mix( ph, r.rgb, w_s ), pd, p, imgLod( c, 5.0 ), vi ); // the glints shine in the photo's broad

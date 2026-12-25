@@ -530,7 +530,7 @@ vec3 depthLookCol(int look, int vi, vec2 p, vec2 c, vec3 ph, float lod, inout fl
     if (look == 2) {                     // depth cut: the far layer folded once more, with its own mirror count
         float thr = dv(vi, 3.0, 0.35, 0.65), w = dv(vi, 4.0, 0.06, 0.18);
         float seg = 6.2831853 / floor(dv(vi, 5.0, 3.0, 8.99));
-        vec2 q = c - 0.5;
+        vec2 q = mirrorUV(c) - 0.5;
         float an = atan(q.y, q.x) + 0.004 * sceneTime;
         an = 0.5 * seg - abs(mod(an, seg) - 0.5 * seg);   // the wedge itself (a - abs(...)), not its turned copy
         vec4 far = imgDepthOff(0.5 + length(q) * vec2(cos(an), sin(an)), vec2(0.0), vec2(0.0), lod);
@@ -560,7 +560,8 @@ vec3 depthLookCol(int look, int vi, vec2 p, vec2 c, vec3 ph, float lod, inout fl
         // lies behind it -- with the slow swell and a fifth of the bass, at most 0.8..2.5 % (the rule for spatial
         // scales: the swell, at most 0.2 of the bass); at rest the very colour of the chain
         float sz = dv(vi, 15.0, 0.008, 0.025) * have * (0.8 * sw + 0.2 * clamp(audioBass, 0.0, 1.0));
-        vec4 r = imgDepthOff(c, (0.5 + o0 - c) * sz, (0.5 + o1 - c) * sz, lod);
+        vec2 m = mirrorUV(c);
+        vec4 r = imgDepthOff(c, (0.5 + o0 - m) * sz, (0.5 + o1 - m) * sz, lod);
         float wS = smoothstep(t.y - t.z, t.y + t.z, r.w) * have;
         pd = mix(pd, r.w, wS);
         return freqDepth(mix(ph, r.rgb, wS), pd, p, imgLod(c, 5.0), vi);   // the glints shine in the photo's broad colour

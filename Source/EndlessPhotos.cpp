@@ -18,11 +18,11 @@
 #include <cstdio>
 #include <utility>
 
-static const int   StripRows = 128;    ///< Rows uploaded per frame: 1 MB.
-static const float FadeIn = 2.f;       ///< Seconds a tile takes to come in where its photo is on screen already.
+static const int   StripRows = 128;     ///< Rows uploaded per frame: 1 MB.
+static const float FadeIn = 2.f;        ///< Seconds a tile takes to come in where its photo is on screen already.
 static const float OutlineLeast = 0.5f; ///< How well the depth has to outline the subject (PhotoDepth::Info::mask).
-static const float OutlineConf = 0.4f; ///< How sure its middle has to be beside that: many a texture has a depth step.
-static const float MiddleConf = 0.5f;  ///< How sure the middle has to be where there is no such outline.
+static const float OutlineConf = 0.4f;  ///< How sure its middle has to be beside that: many a texture has a depth step.
+static const float MiddleConf = 0.5f;   ///< How sure the middle has to be where there is no such outline.
 
 EndlessPhotos::~EndlessPhotos()
 {

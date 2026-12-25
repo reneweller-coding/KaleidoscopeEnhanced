@@ -32,6 +32,8 @@
 #include "QrCode.h"
 #include "AudioAnalyzer.h"
 #include "AudioConditioner.h"
+#include "ChainSource.h"
+#include "PhotoQuilt.h"
 #include "PhotoDepth.h"
 #include "ContentPacks.h"
 #include "Modulation.h"
@@ -5562,6 +5564,57 @@ void guardChecks()
     check( held.first < 0.f, "and a pin holds it" );
 }
 
+/** The class tables of the chain labs, and the tile a photo goes on with beyond its edge. */
+void chainTableChecks()
+{
+    // Every lab names the classes it draws: a name per branch of the shader (25.12.2026: four labs had listed all the
+    // classes there are, so the overlay, the likes and the novelty went by the wrong names).
+    static const char *Lab[5] = { "Scene2D\\ChainLab2D", "Scene2D\\ChainLabTunnel", "Scene2D\\ChainLab3D",
+                                  "Scene2D\\ChainSlice3D", "FX\\FxChain" };
+    int                stages = 0;
+    std::string        wrong;
+    for ( const char *lab : Lab )
+    {
+        const ChainSource &src = ChainSource::of( std::string( "..\\" ) + lab + ".frag", std::string() );
+        for ( int s = 0; s < WalkN; ++s )
+        {
+            const int n = static_cast<int>( src.branches( s ).size() );
+            stages += n > 0;
+            const bool known = s == LookStage || s == OrderStage; // no classes of the shader's: they have no branches
+            if ( !known && src.count( s ) != n )
+                wrong += std::string( " " ) + lab + " " + kWalkKnob[s] + " " + std::to_string( src.count( s ) )
+                         + " names for " + std::to_string( n ) + " branches;";
+        }
+        if ( !src.hasChain() )
+            wrong += std::string( " " ) + lab + " has no chain;";
+    }
+    check( stages == 30 && wrong.empty(), "every lab names the classes it has branches for",
+           wrong.empty() ? std::to_string( stages ) + " stages" : wrong );
+
+    // A photo whose sides do not match (a ramp from left to right with some grain): beyond its edge it goes on, and the
+    // step from one texel to the next is nowhere what the photo's own edge would be, 200 of 255.
+    const int            n = 256;
+    std::vector<uint8_t> photo( static_cast<size_t>( n * n * 4 ) );
+    for ( int y = 0; y < n; ++y )
+        for ( int x = 0; x < n; ++x )
+            for ( int c = 0; c < 4; ++c )
+                photo[static_cast<size_t>( ( y * n + x ) * 4 + c )] =
+                    static_cast<uint8_t>( 20 + 200 * x / n + ( x * 7919 + y * 104729 ) % 13 );
+    const PhotoQuilt::Subject none = {};
+    const PhotoQuilt::Tile    t = PhotoQuilt::build( photo.data(), n, n, static_cast<size_t>( n ) * 4, none );
+    int                       step = 0;
+    for ( int y = 0; y < t.h; ++y )
+        for ( int x = 0; x < t.w; ++x )
+        {
+            const auto at = [&]( int i, int j )
+            { return static_cast<int>( t.px[static_cast<size_t>( ( j % t.h ) * t.w + i % t.w ) * 4] ); };
+            step = std::max(
+                { step, std::abs( at( x + 1, y ) - at( x, y ) ), std::abs( at( x, y + 1 ) - at( x, y ) ) } );
+        }
+    check( t.w == 2 * n && t.h == 2 * n && step < 100, "the tile of a photo repeats without the photo's edge",
+           "largest step " + std::to_string( step ) );
+}
+
 /**  Even triangles (MeshImport.h): a slab of twelve triangles becomes thousands, closed as before, of the same area,
  * none of them long.
  **/
@@ -6190,6 +6243,7 @@ int runCueSelfTest()
     depthChecks();
     contentChecks();
     evenTriangleChecks();
+    chainTableChecks();
     analysisChecks( check );
 
     printf( "\n%d passed, %d failed\n", g_passed, g_failed );

@@ -37,15 +37,15 @@ vec4 acTexel(sampler2D t, ivec2 o)
 }
 // The shorter of two steps.
 vec2 acShort(vec2 a, vec2 b) { return dot(a, a) < dot(b, b) ? a : b; }
-// The mirrored coordinate's change per pixel in a world of pieces: per axis the longer of the two one-sided steps, and at a
+// The coordinate's change per pixel in a world of pieces: per axis the longer of the two one-sided steps, and at a
 // joint (its distance in ti) the shorter one, which does not cross it.
 void acSlope(sampler2D t, sampler2D ti, out vec2 dx, out vec2 dy)
 {
     float s = chainScale > 0.0 ? chainScale : 1.0;
     int o = s > 1.5 ? 2 : 1;
-    vec2 c = mirrorUV(acTexel(t, ivec2(0)).xy);
-    vec2 a = mirrorUV(acTexel(t, ivec2(o, 0)).xy) - c, b = c - mirrorUV(acTexel(t, ivec2(-o, 0)).xy);
-    vec2 d = mirrorUV(acTexel(t, ivec2(0, o)).xy) - c, e = c - mirrorUV(acTexel(t, ivec2(0, -o)).xy);
+    vec2 c = acTexel(t, ivec2(0)).xy;
+    vec2 a = wrapGap(acTexel(t, ivec2(o, 0)).xy - c), b = wrapGap(c - acTexel(t, ivec2(-o, 0)).xy);
+    vec2 d = wrapGap(acTexel(t, ivec2(0, o)).xy - c), e = wrapGap(c - acTexel(t, ivec2(0, -o)).xy);
     vec2 sx = acShort(a, b), sy = acShort(d, e);
     float in_piece = smoothstep(1.5, 3.0, acTexel(ti, ivec2(0)).x * resolution.y);
     dx = mix(sx, a + b - sx, in_piece) * s / float(o);
@@ -119,7 +119,6 @@ float acCalmLod(sampler2D tp, float rate, vec2 c0, float slope, float lod)
 // pd its photo's depth and lit the light on its pieces.
 vec3 acWorld(sampler2D tc, sampler2D ti, sampler2D tp, float rate, vec4 wi, vec2 p, vec2 c0, vec2 dx, vec2 dy, float bias, out float pd, out float lit)
 {
-    vec2 m0 = mirrorUV(c0);
     float b = wi.y, lod = clamp(log2(max(max(length(dx), length(dy)) * 1024.0, 1.0)) + bias, 0.0, 9.0);
     float wild = acWild(tc);
     lod = acCalmLod(tp, rate, c0, max(length(dx), length(dy)), lod);
@@ -133,8 +132,8 @@ vec3 acWorld(sampler2D tc, sampler2D ti, sampler2D tp, float rate, vec4 wi, vec2
     pd = 0.0;
     if (b < 1.0) {
         col = acPhoto(tc, c0, lod, false, wild);
-        pd = photoDepthLod(m0, lod);
-        if (depthLook > 0.5) col = depthLookCol(int(depthLook + 0.5), int(depthVar + 0.5), p, m0, col, lod, pd);
+        pd = photoDepthLod(c0, lod);
+        if (depthLook > 0.5) col = depthLookCol(int(depthLook + 0.5), int(depthVar + 0.5), p, c0, col, lod, pd);
     }
     if (b > 0.0) {                      // the second photo has no depth of its own here: it lies far
         col = mix(col, acPhoto(tc, c0, lod, true, wild), b);
@@ -196,23 +195,25 @@ float acField(int k, vec2 p)
 // What the lab shows at p: the shown world, and the coming one where the mask has opened.
 vec3 worldCol(vec2 p, float bias, out vec2 grad, out float pd, out float lit)
 {
-    vec2 cA = acChain(texChain), dxA = dFdx(mirrorUV(cA)), dyA = dFdy(mirrorUV(cA));
+    vec2 cA = acChain(texChain), dxA = wrapGap(dFdx(cA)), dyA = wrapGap(dFdy(cA));
     if (worldA.x > 0.5) acSlope(texChain, texPiece, dxA, dyA);
     gChainM = mirrorUV(cA); gChainDx = dxA; gChainDy = dyA;
     float w = 0.0, shade = 1.0;
     vec3 col = vec3(0.0);
     pd = 0.0; lit = 1.0;
     if (actW.z > 0.0) {
-        vec2 cB = acChain(texChainB), dxB = dFdx(mirrorUV(cB)), dyB = dFdy(mirrorUV(cB));
+        vec2 cB = acChain(texChainB), dxB = wrapGap(dFdx(cB)), dyB = wrapGap(dFdy(cB));
         if (worldB.x > 0.5) acSlope(texChainB, texPieceB, dxB, dyB);
         float e = max(actW.w, 1e-3), d = actW.z * (1.0 + e) - acField(int(actW.x + 0.5), p);
         w = smoothstep(0.0, e, d);
         // a narrow edge lies over the old world and throws a soft shadow on it
         shade = 1.0 - 0.5 * smoothstep(-0.06, 0.0, d) * (1.0 - w) * smoothstep(0.0, 0.12, actW.z) * (1.0 - smoothstep(0.04, 0.12, e));
+        gMirror = mirrorW.y;
         if (w > 0.0) col = acWorld(texChainB, texPieceB, texPrevB, prevW.y, worldB, p, cB, dxB, dyB, bias, pd, lit);
     }
     if (w < 1.0) {
         float pdA, litA;
+        gMirror = mirrorW.x;
         vec3 a = acWorld(texChain, texPiece, texPrevA, prevW.x, worldA, p, cA, dxA, dyA, bias, pdA, litA);
         col = mix(a, col, w); pd = mix(pdA, pd, w); lit = mix(litA * shade, lit, w);
     }

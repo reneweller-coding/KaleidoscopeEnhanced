@@ -2677,9 +2677,9 @@ private:
     PhotoDepth::Info m_actDepth;  ///< The depth of the photo in m_actTex (tex0).
     PhotoDepth::Info m_nextDepth; ///< The depth of the photo in m_nextTex (tex1).
     // The photo's parts (23.12.2026, PhotoParts.h), swapped with the textures as well (EffectShader::M_PhotoPartsTex).
-    GLuint m_actParts = 0;  ///< The parts of the photo in m_actTex, a texture; 0 until one was loaded.
-    GLuint m_nextParts = 0; ///< The parts of the photo in m_nextTex.
-    EndlessPhotos m_endless; ///< The photos beyond their edges, each slot's own (25.12.2026).
+    GLuint        m_actParts = 0;  ///< The parts of the photo in m_actTex, a texture; 0 until one was loaded.
+    GLuint        m_nextParts = 0; ///< The parts of the photo in m_nextTex.
+    EndlessPhotos m_endless;       ///< The photos beyond their edges, each slot's own (25.12.2026).
     // KALEIDO_SHOW_DEPTH (plan T2): the depth view's program and framebuffer.
     GLuint m_depthViewProg = 0; ///< Engine/DepthView.frag, built on first use.
     GLuint m_depthViewFbo = 0;  ///< Framebuffer with only a scene's colour texture attached (the depth is sampled).

@@ -90,7 +90,7 @@ vec3 glowColour(vec3 photo, vec2 q, float hue0) {
 // Push a colour toward full saturation, keeping its hue (neon from a photo).
 vec3 neonOf(vec3 c, float k) {
     vec3 n = c / max(max(c.r, max(c.g, c.b)), 1e-3);
-    return pow(n, vec3(k));
+    return pow(max(n, 0.0), vec3(k));
 }
 // The photo along an endless scroll in y without mirror seams: the photo
 // repeats mirrored, so a scroll crosses a visible fold every unit; two reads
@@ -3986,33 +3986,55 @@ def assemble(name):
     if "int orda(" in body:
         import chain_classes as _ccm
         _CC = dict(_ccm.CLASSES)
-        _ex = _ccm.TUNNEL_EXCLUDE if "tunnelD(" in body else (_ccm.LAB3D_EXCLUDE if "float field3(" in body else {})
-        for _k in ("chainAP", "chainBP", "chainCP", "chainDP"):     # labs with their own subset (labsubset.py)
-            _CC[_k] = _ccm.subset_names(_k, _ex)
+        _flat = not ("tunnelD(" in body or "float field3(" in body)  # the 2D lab and FxChain
+        # position -> branch of every stage (the frag's own ord functions): the app draws a class by its branch.  A
+        # branch is the same class in every lab, so the names come from the 2D lab, whose positions the lists of
+        # chain_classes.py follow: a lab with a subset of the classes names those that it draws (until 25.12.2026 only
+        # the 2D lab did, and likes, novelty and key v went by the wrong names in the others).
+        def _branches(text, f):
+            m = re.search(r"int %s\(int i\) \{(.*?)\}" % f, text)
+            return [int(x) for x in re.findall(r"return (\d+);", m.group(1))] if m else None
+        _src2 = io.open(os.path.join(SP, "src", "ChainLab2D.glsl"), encoding="utf-8").read()
+        _ord, _pos2 = {}, {}
+        for _k, _f in (("chainAP", "orda"), ("chainBP", "ordb"), ("chainCP", "ordc"), ("chainDP", "ordd"),
+                       ("spaceP", "ordsp"), ("coreP", "ordco"), ("bodyP", "ordbo")):
+            _b = _branches(body, _f)
+            if _b is None:
+                _CC.pop(_k)                                     # the lab has no such stage: no names either
+                continue
+            _ord[_k] = _b
+            if _k.startswith("chain"):
+                _at = {b: i for i, b in enumerate(_branches(_src2, _f))}
+                _pos2[_k] = [_at[b] for b in _b]
+                _CC[_k] = [_CC[_k][i] for i in _pos2[_k]]
+            assert len(_CC[_k]) == len(_b), (name, _k)
         if "tunnelD(" in body:
             _CC.pop("orderP", None)                             # the tunnel runs a fixed order
         if "uniform vec3 walkPiece" not in body:
             _CC.pop("pieceP", None)                             # only the 2D lab and the tunnel take the photo apart
         for k, names in _CC.items():
             out.append("// @chainclasses %s %s" % (k, "|".join(n if n else "none" for n in names)))
-        # position -> branch of every stage (the frag's own ord functions, so
-        # a lab's class subset is right): the app's specialised variants name
-        # branches, because the drivers do not fold the ord if-chains.
-        for _k, _f in (("chainAP", "orda"), ("chainBP", "ordb"), ("chainCP", "ordc"), ("chainDP", "ordd"),
-                       ("spaceP", "ordsp"), ("coreP", "ordco"), ("bodyP", "ordbo")):
-            _m = re.search(r"int %s\(int i\) \{(.*?)\}" % _f, body)
-            if _m:
-                _b = [int(x) for x in re.findall(r"return (\d+);", _m.group(1))]
-                out.append("// @chainord %s %s" % (_k, "|".join(str(x) for x in _b)))
+        # the branches: the app's specialised variants and its passes name them, because the drivers do not fold the
+        # ord if-chains
+        for _k, _b in _ord.items():
+            out.append("// @chainord %s %s" % (_k, "|".join(str(x) for x in _b)))
+        if _flat and any(len(_p) < len(_ccm.CLASSES[_k]) for _k, _p in _pos2.items()):
+            for _k, _p in _pos2.items():                        # where Engine/chain2d_classes.tsv has a subset's classes
+                out.append("// @chainpos %s %s" % (_k, "|".join(str(x) for x in _p)))
+        for _what, _set in (("turn", _ccm.TURN), ("mirror", _ccm.MIRROR), ("near", _ccm.NEAR)):   # beyond the photo
+            for _k in _pos2:
+                _p = [i for i, _n in enumerate(_CC[_k]) if _n in _set.get(_k, ())]
+                if _p:
+                    out.append("// @chain%s %s %s" % (_what, _k, "|".join(str(i) for i in _p)))
         if "pieceP" in _CC:                                     # the pieces: a class is its own branch; the groups' sizes
             out.append("// @chainord pieceP %s" % "|".join(str(i) for i in range(len(_CC["pieceP"]))))
             out.append("// @chaingroups pieceP %s" % "|".join(str(len(l)) for _, l in _ccm.PIECES))
-        if not _ex:                                             # the flat labs: at most one stage with an opening
+        if _flat:                                               # the flat labs: at most one stage with an opening
             for _k in ("chainAP", "chainBP", "chainCP", "chainDP"):
                 out.append("// @chainopening %s %s" % (_k, "|".join(str(i) for i in _ccm.opening_positions(_k, _CC[_k]))))
         if "pieceP" in _CC:                                     # the acts: classes too plain to be a world of their own
             out.append("// @chainplain chainAP %s" % "|".join(str(i) for i, _n in enumerate(_CC["chainAP"]) if _n in _ccm.PLAIN_ALONE))
-        if not _ex:                                             # the flat labs (2D lab, FxChain): the classes that sparkle (supersampled)
+        if _flat:                                               # the flat labs (2D lab, FxChain): the classes that sparkle (supersampled)
             _al = _ccm.sparkling()
             for _st, _k in (("A", "chainAP"), ("B", "chainBP"), ("C", "chainCP"), ("D", "chainDP")):
                 _pos = [i for i, n in enumerate(_CC[_k]) if (_st, n or "none") in _al]

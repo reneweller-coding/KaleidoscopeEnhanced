@@ -85,3 +85,59 @@ Old names, for whoever comes from an earlier section or from a comment in a shad
   empty: one more roll, nothing to be seen.
 * Comments in the shaders (and in the generators that write them) still name `EffectShader::stepChainCam` and others: with the next
   regeneration, for a comment in a geometry shader changes the key of its cached program.
+
+## 25.12.2026 (NNN): photos without an edge -- the labs look on beyond the photo instead of into its mirror image
+
+Every pass of a chain lab, and every look at the photo, folded a coordinate beyond the photo back into it (`mirrorUV()`).  So the photo's own
+border became a mirror axis that no transformation had asked for, and it wandered through the picture with every map: with a green frame round
+the photo it lay in the picture 44, 51 and 67 % of the time (three runs of five minutes, measured before this package).  Mirrors that a
+transformation means, the kaleidoscopes, are in its own mathematics and stay.
+
+**The tile** (`Source/PhotoQuilt.h`).  Each photo gets a square of 2 x 2 photos that repeats without a seam: the photo itself in one quarter,
+round it twelve patches of it, each from the place that fits best what lies there already, joined along the path where the two differ least
+(image quilting, Efros and Freeman 2001) and blended scale by scale (Burt and Adelson 1983).  The period is two photos, the mirror's own: a
+map whose angle closes with a step of two photos closes on the tile as it did under the mirror.
+
+* **A photo with one subject** must not become wallpaper.  `PhotoDepth` knows the subject (the outline with a confidence of 0.4 and more, else
+  its middle from 0.5): patches that hold it cost more, so it stands once in the four quarters.  Where it leaves too little of its
+  surroundings, or the patches fit badly, the whole photo repeats and only its edges are joined, in a band.
+* **Tried**: the joints of neighbouring patches ended where they liked, and a corner showed a short straight edge; now a path has to end where
+  the next one begins (`Place::limits`).  One blend width for everything either showed the joint in the light or doubled the detail: three
+  bands.  Patches for every photo: petals and honey came out as a collage, hence the choice of the layout by how much its joints differ.
+* **Where it is made** (`Source/EndlessPhotos.h/.cpp`): on a thread of low priority, 0.4 to 1.0 s for a photo of 1024 x 1024.  The render
+  thread uploads 128 rows (1 MB) a frame, then the mipmaps, then the tile's share rises over two seconds (`endlessAmt`).  A photo is hidden for
+  many seconds before it fades in, so only the program's first photo is ever seen changing.  Every slot (the photo on screen, the next one, the
+  second photo's two) has a tile that changes places with its photo, so the crossfade between two photos is what it was.  An export waits for
+  the tiles.  16 MB each in main memory while one is made, some 22 MB with mipmaps on the card, 90 MB for the four.  A live input has no tile and
+  stays mirrored.
+* `KALEIDO_NO_ENDLESS=1` shows every photo mirrored at its edge, for comparisons.
+
+**The chain** (`FOLD_UV` in make_chainpass.py, `ChainPasses::foldOf()`).  A coordinate that is only wrapped by the last look must get there
+unfolded, but the maps were made for an input in the photo.  What each of them does far away was measured by drawing the raw coordinates:
+
+| Classes | What they do | Fold |
+|---|---|---|
+| most | continuous, wherever the input lies | as it is at the end; between two stages mirrored one photo further out (-1 .. 2), which keeps the next map from grain |
+| `TURN` (12 of stage A, 2 of C: spirals, tunnels, unwrapped angles) | jump by whole tiles where the angle closes | no seam on the tile; mirrored into the photo before the next stage |
+| `MIRROR` (lemniscate coordinates) | only the mirror closes their seam | mirrored |
+| `NEAR` (31 of A, 1 of B, 5 of C: poles, iterations) | far from the photo one colour, or grain | read their input mirrored |
+
+The lists are in Tools/scenegen/chain_classes.py and reach the program as `// @chainturn`, `// @chainmirror`, `// @chainnear` in the labs' files.
+A new class is taken for continuous: draw it with an angle in it and look for a cut.
+
+* **Fades of a stage** mix two coordinates.  Where one of the two jumps, the mix has a seam at the jump, so the fade goes through the mirror:
+  in its first 15 % the photo's surroundings fade into the mirrored photo, the maps change in the middle, in the last 15 % the surroundings
+  come back (`ChainPasses::turningStage()`, uniform `mirrorW`).
+* **The way to the whole photo and back** does the same: on its first fifth the surroundings become the mirror image, then the coordinate goes
+  over (`ChainLab::stepRest()`).
+* **The slopes** for the light and the mip level came from the mirrored coordinate, which has a kink at every edge; they come from the raw one,
+  and a step of two photos counts as none (`wrapGap()`).
+
+**The names of the classes** (seen in part 1).  gen.py writes `// @chainclasses` from the branches the shader has: 58, 20, 18 and 20 names in the 3D
+labs, 29, 12, 18 and 14 in the tunnel, 58, 23, 18 and 20 in FxChain, as many as there are classes to draw.  Likes, novelty, the overlay and
+key v name what is on screen; `// @chainpos` tells where FxChain's classes stand in the flat labs' table of poor chains.  The self test counts
+names against branches for the five files.  What was liked or seen under a wrong name in those three labs stays there.
+
+**Left as it was**: the labs' own shaders without the passes (`KALEIDO_NO_CHAINPASS`, the editor's preview), FxChain (it bends a finished
+scene, not a photo), the 25 older labs and every other scene with `mirrorUV()`, the mirror along a tunnel's length.  A flat lab that does not play
+in acts fades stages and orders as it likes: it mirrors one photo further out, at -1 and 2.

@@ -116,39 +116,39 @@ EffectShader::~EffectShader()
     cleanShaderPrograms();
 }
 
-float  EffectShader::M_DepthValid[2] = { 0.f, 0.f };
-float  EffectShader::M_ShadowPass = 0.f;
-float  EffectShader::M_ReviewSolo = 0.f;
-bool   EffectShader::M_Headless = false;
-bool   EffectShader::M_ExprLog = qEnvironmentVariableIsSet( "KALEIDO_EXPR_LOG" );
-int    EffectShader::M_ExprCompiled = 0;
-bool   EffectShader::M_ModOn = false; // the editor and the tools: off; the show turns it on
-float  EffectShader::M_ModUser = 1.f;
-float  EffectShader::M_ModAmount = 1.f;
-float  EffectShader::M_ModRate = 1.f;
+float                     EffectShader::M_DepthValid[2] = { 0.f, 0.f };
+float                     EffectShader::M_ShadowPass = 0.f;
+float                     EffectShader::M_ReviewSolo = 0.f;
+bool                      EffectShader::M_Headless = false;
+bool                      EffectShader::M_ExprLog = qEnvironmentVariableIsSet( "KALEIDO_EXPR_LOG" );
+int                       EffectShader::M_ExprCompiled = 0;
+bool                      EffectShader::M_ModOn = false; // the editor and the tools: off; the show turns it on
+float                     EffectShader::M_ModUser = 1.f;
+float                     EffectShader::M_ModAmount = 1.f;
+float                     EffectShader::M_ModRate = 1.f;
 const musicpatch::Voices *EffectShader::M_Voices = nullptr; // the pipeline that draws sets it
-float  EffectShader::M_MusicPlay = 1.f;
-float  EffectShader::M_FreezeTime = -1.f;
-bool   EffectShader::M_Frozen = false;
-float  EffectShader::M_FixedDt = -1.f;
-float  EffectShader::M_TimeRate = 1.f;
-float  EffectShader::M_PhotoBMix = 0.f;
-float  EffectShader::M_PhotoDepthAmt[2] = { 0.f, 0.f };
-GLuint EffectShader::M_PhotoPartsTex[2] = { 0, 0 };
-float  EffectShader::M_PhotoFocus[4] = { 0.5f, 0.5f, 0.5f, 0.5f };
-float  EffectShader::M_PhotoSubject[4] = { 1.f, 0.f, 1.f, 0.f };
-float  EffectShader::M_PhotoDepthDist[2] = { 8.f, 80.f };
-float  EffectShader::M_DepthPhoto[2] = { 0.f, 0.f };
-float  EffectShader::M_PhotoMask[2] = { 0.f, 0.f };
-float  EffectShader::M_EndlessAmt[4] = { 0.f, 0.f, 0.f, 0.f };
-float  EffectShader::M_ShadowExtent = EffectShader::ShadowExtent;
-float  EffectShader::M_LightDir[3] = { 0.45f, 0.80f, -0.40f };
-float  EffectShader::M_LightM[16] = { 1.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f,
-                                      0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 1.f };
-float  EffectShader::M_ShadowPass2 = 0.f;
-float  EffectShader::M_LightDir2[3] = { -0.35f, 0.55f, 0.60f };
-float  EffectShader::M_LightM2[16] = { 1.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f,
-                                       0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 1.f };
+float                     EffectShader::M_MusicPlay = 1.f;
+float                     EffectShader::M_FreezeTime = -1.f;
+bool                      EffectShader::M_Frozen = false;
+float                     EffectShader::M_FixedDt = -1.f;
+float                     EffectShader::M_TimeRate = 1.f;
+float                     EffectShader::M_PhotoBMix = 0.f;
+float                     EffectShader::M_PhotoDepthAmt[2] = { 0.f, 0.f };
+GLuint                    EffectShader::M_PhotoPartsTex[2] = { 0, 0 };
+float                     EffectShader::M_PhotoFocus[4] = { 0.5f, 0.5f, 0.5f, 0.5f };
+float                     EffectShader::M_PhotoSubject[4] = { 1.f, 0.f, 1.f, 0.f };
+float                     EffectShader::M_PhotoDepthDist[2] = { 8.f, 80.f };
+float                     EffectShader::M_DepthPhoto[2] = { 0.f, 0.f };
+float                     EffectShader::M_PhotoMask[2] = { 0.f, 0.f };
+float                     EffectShader::M_EndlessAmt[4] = { 0.f, 0.f, 0.f, 0.f };
+float                     EffectShader::M_ShadowExtent = EffectShader::ShadowExtent;
+float                     EffectShader::M_LightDir[3] = { 0.45f, 0.80f, -0.40f };
+float                     EffectShader::M_LightM[16] = { 1.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f,
+                                                         0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 1.f };
+float                     EffectShader::M_ShadowPass2 = 0.f;
+float                     EffectShader::M_LightDir2[3] = { -0.35f, 0.55f, 0.60f };
+float                     EffectShader::M_LightM2[16] = { 1.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f,
+                                                          0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 1.f };
 
 /** KALEIDO_DEPTH_RANGE="near,far": the distances a photo's depth is laid on, for a calibration run (plan T2/T3). */
 static const bool s_depthRangeEnv = []

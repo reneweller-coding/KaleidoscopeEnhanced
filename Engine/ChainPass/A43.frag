@@ -14,7 +14,7 @@
 out vec4          fragColor;    ///< The pixel's colour (output).
 uniform sampler2D texIn;        ///< The previous pass's chain coordinate per pixel (RG32F).
 uniform int       firstPass;    ///< 1: start from the screen position instead of texIn.
-uniform int rawIn; ///< Bit 0: texIn, bit 1: texB is taken as it is, not mirrored into the photo (a start that fades).
+uniform int foldIn; ///< How the coordinates are taken over (foldUV()): bits 0 and 1 for texIn, bits 2 and 3 for texB.
 uniform float     subV;         ///< The class's sub-variant, 0..1 (mirrors, arms, lattice ...).
 uniform vec2      chainOff;     ///< the target viewport's origin (gl_FragCoord of the lab = pass pixel + chainOff)
 uniform float     bakeSize;     ///< > 0: the chain baked over [0,1]^2 (a lab that reads it at arbitrary points)
@@ -129,21 +129,38 @@ float chainTiltZ( vec2 q )
     float a = walkHost > 0.5 ? tiltA : 0.011 * sceneTime;
     return k * dot( vec2( cos( a ), sin( a ) ), q );
 }
-/**  The coordinate a pass takes over from the one before, mirrored into the photo; where it leaps over whole photos
- * from pixel to pixel it alternates between two fixed points, the photo's mean colour.
+/**  A coordinate as the next step takes it over: how 0 mirrored into the photo, 1 as it is, 2 mirrored one photo
+ * beyond it on either side.
+ *
+ * @param c    The coordinate. (in)
+ * @param how  0 mirrored into the photo, 1 as it is, 2 mirrored one photo beyond it on either side. (in)
+ *
+ * @return
+ *   The coordinate; mirrored into the photo afterwards, all three are the same place.
+ *
+ * The last keeps a map away from the far places where maps turn to grain, and yet no edge of the photo becomes a
+ * mirror; mirrored into the photo afterwards all three are the same place.
+ **/
+vec2 foldUV( vec2 c, int how )
+{
+    return how == 1 ? c : ( how == 2 ? 2.0 - abs( mod( c + 1.0, 6.0 ) - 3.0 ) : mirrorUV( c ) );
+}
+
+/**  The coordinate a pass takes over from the one before, folded (foldUV()); where it leaps over whole photos from
+ * pixel to pixel it alternates between two fixed points, the photo's mean colour.
  *
  * @param t    The coordinate of the pass before. (in)
- * @param raw  Not 0: taken as it is, unmirrored (a start that fades). (in)
+ * @param how  The fold (foldUV()). (in)
  *
  * @return
  *   The coordinate.
  **/
-vec2 passInput( sampler2D t, int raw )
+vec2 passInput( sampler2D t, int how )
 {
     ivec2 i = ivec2( gl_FragCoord.xy ), m = textureSize( t, 0 ) - 1;
     int   o = passScale > 1.5 ? 2 : 1; // a pixel of the picture, whatever the grid of the passes
     vec2  c = texelFetch( t, i, 0 ).xy;
-    vec2  w = raw != 0 ? c : mirrorUV( c ); // a start that is only just fading into something stays what it was
+    vec2  w = foldUV( c, how );
     if ( useStart == 1 || bakeSize > 0.0 )
         return w;
     vec2  a = texelFetch( t, min( i + ivec2( o, 0 ), m ), 0 ).xy - c,
@@ -195,6 +212,6 @@ void main()
                                                                                   // (screenP)
     vec2 sp = ( fc / resolution - 0.5 ) * vec2( resolution.x / resolution.y, 1.0 );
     vec2 uv0 = useStart == 1 ? st.xy : ( bakeSize > 0.0 ? gl_FragCoord.xy / bakeSize : sp * 0.5 + 0.5 );
-    vec2 uv = firstPass == 1 ? uv0 : passInput( texIn, rawIn & 1 );
+    vec2 uv = firstPass == 1 ? foldUV( uv0, foldIn & 3 ) : passInput( texIn, foldIn & 3 );
     fragColor = vec4( cls( uv, subV ), 0.0, 1.0 );
 }

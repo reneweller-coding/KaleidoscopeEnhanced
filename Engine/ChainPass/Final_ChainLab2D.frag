@@ -125,6 +125,48 @@ vec2 mirrorUV( vec2 uv )
 {
     return 1.0 - abs( fract( uv * 0.5 ) * 2.0 - 1.0 );
 }
+uniform sampler2D texEndless0; ///< The photo in tex0 with its surroundings: a tile of 2 x 2 photos that repeats without
+                               ///< a seam.
+uniform sampler2D texEndless1;  ///< The photo in tex1 with its surroundings.
+uniform sampler2D texEndlessB0; ///< The second photo's slot 0 with its surroundings.
+uniform sampler2D texEndlessB1; ///< The second photo's slot 1 with its surroundings.
+uniform vec4 endlessAmt; ///< How much of its tile each photo shows (tex0, tex1, texPhotoB0, texPhotoB1), 0 mirrored at
+                         ///< the edge .. 1.
+uniform vec2 mirrorW; ///< How far the shown world (x) and the coming one (y) show their photo mirrored at the edge all
+                      ///< the same, 0..1.
+float gMirror = 0.0;            ///< How far the world being looked at shows its photo mirrored at the edge (mirrorW).
+/**  One photo at a point: beyond its edge its surroundings (EndlessPhotos.h), or its mirror image.
+ *
+ * @param t    The photo. (in)
+ * @param e    Its tile of 2 x 2 photos. (in)
+ * @param on   How much of that it shows, 0..1. (in)
+ * @param uv   The point. (in)
+ * @param lod  The mip level. (in)
+ *
+ * @return
+ *   The colour, and the depth map (w).
+ **/
+vec4 photoTap( sampler2D t, sampler2D e, float on, vec2 uv, float lod )
+{
+    float w = on * ( 1.0 - gMirror );
+    vec4  c = vec4( 0.0 );
+    if ( w < 1.0 )
+        c = textureLod( t, mirrorUV( uv ), lod ) * ( 1.0 - w );
+    if ( w > 0.0 )
+        c += textureLod( e, 0.5 * uv, lod ) * w;
+    return c;
+}
+/**  The change of a coordinate from one pixel to another; on the tile a leap of two photos is none.
+ *
+ * @param d  The difference of the two coordinates. (in)
+ *
+ * @return
+ *   The change.
+ **/
+vec2 wrapGap( vec2 d )
+{
+    return d - 2.0 * round( 0.5 * d );
+}
 /**  The photo at a mip level, mirrored at its edges: lod 0 full detail, ~4 a soft field, ~7 broad masses.
  *
  * @param uv   Coordinate in the photo (mirror-repeated outside 0..1). (in)
@@ -135,8 +177,9 @@ vec2 mirrorUV( vec2 uv )
  **/
 vec3 imgLod( vec2 uv, float lod )
 {
-    uv = mirrorUV( uv );
-    return ( interpolation * textureLod( tex0, uv, lod ) + ( 1.0 - interpolation ) * textureLod( tex1, uv, lod ) ).rgb;
+    return ( interpolation * photoTap( tex0, texEndless0, endlessAmt.x, uv, lod )
+             + ( 1.0 - interpolation ) * photoTap( tex1, texEndless1, endlessAmt.y, uv, lod ) )
+        .rgb;
 }
 /**  Luminance of a colour (Rec. 601 weights).
  *
@@ -204,9 +247,10 @@ void finish( vec3 col )
  **/
 vec3 imgB( vec2 uv, float lod )
 {
-    uv = mirrorUV( uv );
     float m = smoothstep( 0.0, 1.0, clamp( photoBMix, 0.0, 1.0 ) );
-    return mix( textureLod( texPhotoB0, uv, lod ), textureLod( texPhotoB1, uv, lod ), m ).rgb;
+    return mix( photoTap( texPhotoB0, texEndlessB0, endlessAmt.z, uv, lod ),
+                photoTap( texPhotoB1, texEndlessB1, endlessAmt.w, uv, lod ), m )
+        .rgb;
 }
 /**  The photos' depth at a point and mip level: the alpha of tex0/tex1, weighted with the cross-fade and the maps.
  *
@@ -218,13 +262,8 @@ vec3 imgB( vec2 uv, float lod )
  **/
 float photoDepthLod( vec2 uv, float lod )
 {
-    uv = mirrorUV( uv );
-    float w0 = interpolation * photoDepthAmt.x, w1 = ( 1.0 - interpolation ) * photoDepthAmt.y;
-
-
-
-
-    return w0 * textureLod( tex0, uv, lod ).a + w1 * textureLod( tex1, uv, lod ).a;
+    return interpolation * photoDepthAmt.x * photoTap( tex0, texEndless0, endlessAmt.x, uv, lod ).a
+           + ( 1.0 - interpolation ) * photoDepthAmt.y * photoTap( tex1, texEndless1, endlessAmt.y, uv, lod ).a;
 }
 /**  Writes the pixel's depth (gl_FragDepth) from the photo's depth: the host's window depths, far without a map.
  *
@@ -247,7 +286,8 @@ void photoDepthOut( float d )
  **/
 vec4 imgDepthOff( vec2 uv, vec2 o0, vec2 o1, float lod )
 {
-    vec4  a = textureLod( tex0, mirrorUV( uv + o0 ), lod ), b = textureLod( tex1, mirrorUV( uv + o1 ), lod );
+    vec4  a = photoTap( tex0, texEndless0, endlessAmt.x, uv + o0, lod ),
+          b = photoTap( tex1, texEndless1, endlessAmt.y, uv + o1, lod );
     float w0 = interpolation * photoDepthAmt.x, w1 = ( 1.0 - interpolation ) * photoDepthAmt.y;
     return vec4( ( interpolation * a + ( 1.0 - interpolation ) * b ).rgb, w0 * a.a + w1 * b.a );
 }
@@ -549,7 +589,7 @@ vec3 depthLookCol( int look, int vi, vec2 p, vec2 c, vec3 ph, float lod, inout f
     {
         float thr = dv( vi, 3.0, 0.35, 0.65 ), w = dv( vi, 4.0, 0.06, 0.18 );
         float seg = 6.2831853 / floor( dv( vi, 5.0, 3.0, 8.99 ) );
-        vec2  q = c - 0.5;
+        vec2  q = mirrorUV( c ) - 0.5;
         float an = atan( q.y, q.x ) + 0.004 * sceneTime;
         an = 0.5 * seg - abs( mod( an, seg ) - 0.5 * seg );
         vec4  far = imgDepthOff( 0.5 + length( q ) * vec2( cos( an ), sin( an ) ), vec2( 0.0 ), vec2( 0.0 ), lod );
@@ -582,7 +622,8 @@ vec3 depthLookCol( int look, int vi, vec2 p, vec2 c, vec3 ph, float lod, inout f
 
 
         float sz = dv( vi, 15.0, 0.008, 0.025 ) * have * ( 0.8 * sw + 0.2 * clamp( audioBass, 0.0, 1.0 ) );
-        vec4  r = imgDepthOff( c, ( 0.5 + o0 - c ) * sz, ( 0.5 + o1 - c ) * sz, lod );
+        vec2  m = mirrorUV( c );
+        vec4  r = imgDepthOff( c, ( 0.5 + o0 - m ) * sz, ( 0.5 + o1 - m ) * sz, lod );
         float w_s = smoothstep( t.y - t.z, t.y + t.z, r.w ) * have;
         pd = mix( pd, r.w, w_s );
         return freqDepth( mix( ph, r.rgb, w_s ), pd, p, imgLod( c, 5.0 ), vi );
@@ -668,7 +709,7 @@ vec2 acShort( vec2 a, vec2 b )
 {
     return dot( a, a ) < dot( b, b ) ? a : b;
 }
-/**  The mirrored coordinate's change per pixel in a world of pieces, which never reaches across a joint.
+/**  The coordinate's change per pixel in a world of pieces, which never reaches across a joint.
  *
  * @param t   The coordinate. (in)
  * @param ti  The pieces (their joint distance). (in)
@@ -679,9 +720,9 @@ void acSlope( sampler2D t, sampler2D ti, out vec2 dx, out vec2 dy )
 {
     float s = chainScale > 0.0 ? chainScale : 1.0;
     int   o = s > 1.5 ? 2 : 1;
-    vec2  c = mirrorUV( acTexel( t, ivec2( 0 ) ).xy );
-    vec2  a = mirrorUV( acTexel( t, ivec2( o, 0 ) ).xy ) - c, b = c - mirrorUV( acTexel( t, ivec2( -o, 0 ) ).xy );
-    vec2  d = mirrorUV( acTexel( t, ivec2( 0, o ) ).xy ) - c, e = c - mirrorUV( acTexel( t, ivec2( 0, -o ) ).xy );
+    vec2  c = acTexel( t, ivec2( 0 ) ).xy;
+    vec2  a = wrapGap( acTexel( t, ivec2( o, 0 ) ).xy - c ), b = wrapGap( c - acTexel( t, ivec2( -o, 0 ) ).xy );
+    vec2  d = wrapGap( acTexel( t, ivec2( 0, o ) ).xy - c ), e = wrapGap( c - acTexel( t, ivec2( 0, -o ) ).xy );
     vec2  sx = acShort( a, b ), sy = acShort( d, e );
     float in_piece = smoothstep( 1.5, 3.0, acTexel( ti, ivec2( 0 ) ).x * resolution.y );
     dx = mix( sx, a + b - sx, in_piece ) * s / float( o );
@@ -815,7 +856,6 @@ float acCalmLod( sampler2D tp, float rate, vec2 c0, float slope, float lod )
 vec3 acWorld( sampler2D tc, sampler2D ti, sampler2D tp, float rate, vec4 wi, vec2 p, vec2 c0, vec2 dx, vec2 dy,
               float bias, out float pd, out float lit )
 {
-    vec2  m0 = mirrorUV( c0 );
     float b = wi.y, lod = clamp( log2( max( max( length( dx ), length( dy ) ) * 1024.0, 1.0 ) ) + bias, 0.0, 9.0 );
     float wild = acWild( tc );
     lod = acCalmLod( tp, rate, c0, max( length( dx ), length( dy ) ), lod );
@@ -831,9 +871,9 @@ vec3 acWorld( sampler2D tc, sampler2D ti, sampler2D tp, float rate, vec4 wi, vec
     if ( b < 1.0 )
     {
         col = acPhoto( tc, c0, lod, false, wild );
-        pd = photoDepthLod( m0, lod );
+        pd = photoDepthLod( c0, lod );
         if ( depthLook > 0.5 )
-            col = depthLookCol( int( depthLook + 0.5 ), int( depthVar + 0.5 ), p, m0, col, lod, pd );
+            col = depthLookCol( int( depthLook + 0.5 ), int( depthVar + 0.5 ), p, c0, col, lod, pd );
     }
     if ( b > 0.0 )
     {
@@ -944,7 +984,7 @@ float acField( int k, vec2 p )
  **/
 vec3 worldCol( vec2 p, float bias, out vec2 grad, out float pd, out float lit )
 {
-    vec2 c_a = acChain( texChain ), dx_a = dFdx( mirrorUV( c_a ) ), dy_a = dFdy( mirrorUV( c_a ) );
+    vec2 c_a = acChain( texChain ), dx_a = wrapGap( dFdx( c_a ) ), dy_a = wrapGap( dFdy( c_a ) );
     if ( worldA.x > 0.5 )
         acSlope( texChain, texPiece, dx_a, dy_a );
     gChainM = mirrorUV( c_a );
@@ -956,7 +996,7 @@ vec3 worldCol( vec2 p, float bias, out vec2 grad, out float pd, out float lit )
     lit = 1.0;
     if ( actW.z > 0.0 )
     {
-        vec2 c_b = acChain( texChainB ), dx_b = dFdx( mirrorUV( c_b ) ), dy_b = dFdy( mirrorUV( c_b ) );
+        vec2 c_b = acChain( texChainB ), dx_b = wrapGap( dFdx( c_b ) ), dy_b = wrapGap( dFdy( c_b ) );
         if ( worldB.x > 0.5 )
             acSlope( texChainB, texPieceB, dx_b, dy_b );
         float e = max( actW.w, 1e-3 ), d = actW.z * ( 1.0 + e ) - acField( int( actW.x + 0.5 ), p );
@@ -965,13 +1005,15 @@ vec3 worldCol( vec2 p, float bias, out vec2 grad, out float pd, out float lit )
         shade = 1.0
                 - 0.5 * smoothstep( -0.06, 0.0, d ) * ( 1.0 - w ) * smoothstep( 0.0, 0.12, actW.z )
                       * ( 1.0 - smoothstep( 0.04, 0.12, e ) );
+        gMirror = mirrorW.y;
         if ( w > 0.0 )
             col = acWorld( texChainB, texPieceB, texPrevB, prevW.y, worldB, p, c_b, dx_b, dy_b, bias, pd, lit );
     }
     if ( w < 1.0 )
     {
         float pd_a, lit_a;
-        vec3  a = acWorld( texChain, texPiece, texPrevA, prevW.x, worldA, p, c_a, dx_a, dy_a, bias, pd_a, lit_a );
+        gMirror = mirrorW.x;
+        vec3 a = acWorld( texChain, texPiece, texPrevA, prevW.x, worldA, p, c_a, dx_a, dy_a, bias, pd_a, lit_a );
         col = mix( a, col, w );
         pd = mix( pd_a, pd, w );
         lit = mix( lit_a * shade, lit, w );

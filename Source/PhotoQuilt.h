@@ -23,11 +23,12 @@
  *     broad light over the whole band.
  *
  *  A photo with one subject would turn into wallpaper: patches that hold it are avoided, so it stands once in the four
- *  quarters among its own surroundings.  Where the subject leaves too little of them, or the patches fit badly, the whole
- *  photo repeats, and only its edges are joined: a strip of patches over each of the two seams, one over their crossing.
+ *  quarters among its own surroundings.  Where the subject leaves too little of them, or the patches fit badly, the
+ * whole photo repeats, and only its edges are joined: a strip of patches over each of the two seams, one over their
+ * crossing.
  *
- *  The alpha channel (the depth, PhotoDepth.h) goes with the colours.  Free of Qt and GL, so a test can call it on plain
- *  memory.  It takes a few tenths of a second on one thread (EndlessPhotos.h runs it in the background).
+ *  The alpha channel (the depth, PhotoDepth.h) goes with the colours.  Free of Qt and GL, so a test can call it on
+ * plain memory.  It takes a few tenths of a second on one thread (EndlessPhotos.h runs it in the background).
  *
  *  @author René Weller
  */
@@ -44,14 +45,14 @@
 namespace PhotoQuilt
 {
 
-static const int   Cell = 8;            ///< Texels a side of the coarse grid the search works on.
-static const int   Band = 144;          ///< The overlap of two patches at a photo of 1024 texels.
-static const float SubjectCost = 0.6f;  ///< What a patch full of the subject costs, in squared colour (0..1 a channel).
-static const float SubjectMost = 0.1f;  ///< The largest mean share of the subject in the patches before the whole
-                                        ///< photo repeats instead.
-static const float RoughJoint = 22.f;   ///< Joints that differ more than this (0..255) are weighed against those of the
-                                        ///< whole photo repeated,
-static const float RoughMore = 1.4f;    ///< which repeats if they differ this many times less.
+static const int   Cell = 8;           ///< Texels a side of the coarse grid the search works on.
+static const int   Band = 144;         ///< The overlap of two patches at a photo of 1024 texels.
+static const float SubjectCost = 0.6f; ///< What a patch full of the subject costs, in squared colour (0..1 a channel).
+static const float SubjectMost = 0.1f; ///< The largest mean share of the subject in the patches before the whole
+                                       ///< photo repeats instead.
+static const float RoughJoint = 22.f;  ///< Joints that differ more than this (0..255) are weighed against those of the
+                                       ///< whole photo repeated,
+static const float RoughMore = 1.4f;   ///< which repeats if they differ this many times less.
 
 /** What is known about the photo's subject. */
 struct Subject
@@ -84,8 +85,8 @@ enum SideE
     SIDES
 };
 
-/** How far a path may run into its band at one place.  A patch that lay down before ends there in the open, on a straight
- * line; the new one has to begin where that end is hidden under it. */
+/** How far a path may run into its band at one place.  A patch that lay down before ends there in the open, on a
+ * straight line; the new one has to begin where that end is hidden under it. */
 struct Limit
 {
     int side; ///< The band.
@@ -285,7 +286,8 @@ private:
                                 dv = ( static_cast<float>( y ) + 0.5f ) / static_cast<float>( m_ch ) - s.v;
                     row += du * du + dv * dv < 0.2f * 0.2f ? 1.f : 0.f;
                 }
-                const size_t at = static_cast<size_t>( y + 1 ) * static_cast<size_t>( w ) + static_cast<size_t>( x + 1 );
+                const size_t at = static_cast<size_t>( y + 1 ) * static_cast<size_t>( w )
+                                  + static_cast<size_t>( x + 1 );
                 m_sums[at] = m_sums[at - static_cast<size_t>( w )] + row;
             }
         }
@@ -342,7 +344,7 @@ private:
         const int gy[2] = { m_h - o, m_h + mh - half }, gh[2] = { mh + half + o, m_h - mh + half + o };
         const int px[2] = { 0, mw - half }, pw[2] = { mw + half, m_w - mw + half };
         const int py[2] = { 0, mh - half }, ph[2] = { mh + half, m_h - mh + half };
-        const int e = o - 1; // the last texel of a band
+        const int e = o - 1;                                // the last texel of a band
         Ends      beside[2][2], above[2][2], between[2][2]; // [column][row]
         for ( int j = 0; j < 2; ++j )
             for ( int i = 0; i < 2; ++i )
@@ -398,7 +400,7 @@ private:
         for ( const bool upright : { true, false } )
         {
             const int   len = upright ? m_h : m_w, step = ( len - 2 * half ) / n / Cell * Cell;
-            const SideE near = upright ? LEFT : LOW, far = upright ? RIGHT : HIGH;
+            const SideE before = upright ? LEFT : LOW, behind = upright ? RIGHT : HIGH;
             Ends        ends;
             for ( int k = 0; k < n; ++k )
             {
@@ -410,14 +412,14 @@ private:
                 else
                     p = { at, -a, to - at, 2 * a, { low, 0, o, o } };
                 if ( k > 0 )
-                    p.limits = { { near, o - 1, ends.last[near] }, { far, o - 1, ends.last[far] } };
+                    p.limits = { { before, o - 1, ends.last[before] }, { behind, o - 1, ends.last[behind] } };
                 ends = patch( p );
                 // The first and the last patch end under the one over the crossing.
                 if ( k == 0 )
-                    for ( const SideE s : { near, far } )
+                    for ( const SideE s : { before, behind } )
                         cross.limits.push_back( { s, c + half, ends.first[s] + half } );
                 if ( k == n - 1 )
-                    for ( const SideE s : { near, far } )
+                    for ( const SideE s : { before, behind } )
                         cross.limits.push_back( { s, c - half - 1, ends.last[s] + half } );
             }
         }
@@ -647,7 +649,8 @@ private:
             path[static_cast<size_t>( i )] = k;
             const int      in = side == RIGHT ? p.w - 1 - k : ( side == HIGH ? p.h - 1 - k : k );
             const int      x = upright ? in : i, y = upright ? i : in;
-            const uint8_t *a = photoAt( sx + x, sy + y ), *b = outAt( onRing( p.x + x, m_tw ), onRing( p.y + y, m_th ) );
+            const uint8_t *a = photoAt( sx + x, sy + y ),
+                          *b = outAt( onRing( p.x + x, m_tw ), onRing( p.y + y, m_th ) );
             m_jointSum += std::abs( a[0] - b[0] ) + std::abs( a[1] - b[1] ) + std::abs( a[2] - b[2] );
             m_jointLen += 3.0;
         }
@@ -744,8 +747,8 @@ private:
         }
         light( m_new, p.w, p.h, m_formNew, m_lightNew );
         light( m_old, p.w, p.h, m_formOld, m_lightOld );
-        // How far the patch has come at a place this far from an edge: around the path, wide texels in all, never beyond
-        // the band; and evenly over the whole band.
+        // How far the patch has come at a place this far from an edge: around the path, wide texels in all, never
+        // beyond the band; and evenly over the whole band.
         const auto ramp = [&]( int side, int in, int along, float wide )
         {
             if ( path[side].empty() )
@@ -759,7 +762,8 @@ private:
         const auto soft = [&]( int side, int in )
         {
             const float t = p.band[side] > 0
-                                ? std::min( ( static_cast<float>( in ) + 0.5f ) / static_cast<float>( p.band[side] ), 1.f )
+                                ? std::min( ( static_cast<float>( in ) + 0.5f ) / static_cast<float>( p.band[side] ),
+                                            1.f )
                                 : 1.f;
             return t * t * ( 3.f - 2.f * t );
         };
@@ -769,10 +773,11 @@ private:
             uint8_t     *out = outAt( 0, onRing( p.y + y, m_th ) );
             const float *a = &m_new[static_cast<size_t>( y ) * static_cast<size_t>( p.w ) * 4],
                         *b = &m_old[static_cast<size_t>( y ) * static_cast<size_t>( p.w ) * 4];
-            const float  fy = std::clamp( ( static_cast<float>( y ) + 0.5f ) / Cell - 0.5f, 0.f, static_cast<float>( ch - 1 ) );
-            const int    y0 = std::min( static_cast<int>( fy ), std::max( ch - 2, 0 ) ), y1 = std::min( y0 + 1, ch - 1 );
-            const float  ty = fy - static_cast<float>( y0 );
-            const float  soft_y = soft( LOW, y ) * soft( HIGH, p.h - 1 - y );
+            const float fy = std::clamp( ( static_cast<float>( y ) + 0.5f ) / Cell - 0.5f, 0.f,
+                                         static_cast<float>( ch - 1 ) );
+            const int   y0 = std::min( static_cast<int>( fy ), std::max( ch - 2, 0 ) ), y1 = std::min( y0 + 1, ch - 1 );
+            const float ty = fy - static_cast<float>( y0 );
+            const float soft_y = soft( LOW, y ) * soft( HIGH, p.h - 1 - y );
             for ( int x = 0; x < p.w; ++x )
             {
                 const int   xr = p.w - 1 - x, yh = p.h - 1 - y;
@@ -784,14 +789,20 @@ private:
                     continue;
                 }
                 const auto all = [&]( float wide )
-                { return ramp( LEFT, x, y, wide ) * ramp( RIGHT, xr, y, wide ) * ramp( LOW, y, x, wide ) * ramp( HIGH, yh, x, wide ); };
+                {
+                    return ramp( LEFT, x, y, wide ) * ramp( RIGHT, xr, y, wide ) * ramp( LOW, y, x, wide )
+                           * ramp( HIGH, yh, x, wide );
+                };
                 const float d = all( 4.f ), f = all( 28.f );
-                const float fx = std::clamp( ( static_cast<float>( x ) + 0.5f ) / Cell - 0.5f, 0.f, static_cast<float>( cw - 1 ) );
-                const int   x0 = std::min( static_cast<int>( fx ), std::max( cw - 2, 0 ) ), x1 = std::min( x0 + 1, cw - 1 );
+                const float fx = std::clamp( ( static_cast<float>( x ) + 0.5f ) / Cell - 0.5f, 0.f,
+                                             static_cast<float>( cw - 1 ) );
+                const int   x0 = std::min( static_cast<int>( fx ), std::max( cw - 2, 0 ) ),
+                            x1 = std::min( x0 + 1, cw - 1 );
                 const float tx = fx - static_cast<float>( x0 );
-                const float w00 = ( 1.f - tx ) * ( 1.f - ty ), w10 = tx * ( 1.f - ty ), w01 = ( 1.f - tx ) * ty, w11 = tx * ty;
+                const float w00 = ( 1.f - tx ) * ( 1.f - ty ), w10 = tx * ( 1.f - ty ), w01 = ( 1.f - tx ) * ty,
+                            w11 = tx * ty;
                 const int   i00 = ( y0 * cw + x0 ) * 4, i10 = ( y0 * cw + x1 ) * 4, i01 = ( y1 * cw + x0 ) * 4,
-                          i11 = ( y1 * cw + x1 ) * 4;
+                            i11 = ( y1 * cw + x1 ) * 4;
                 for ( int c = 0; c < 4; ++c )
                 {
                     const auto at = [&]( const std::vector<float> &g )
@@ -799,7 +810,8 @@ private:
                         return w00 * g[static_cast<size_t>( i00 + c )] + w10 * g[static_cast<size_t>( i10 + c )]
                                + w01 * g[static_cast<size_t>( i01 + c )] + w11 * g[static_cast<size_t>( i11 + c )];
                     };
-                    const float fa = at( m_formNew ), fb = at( m_formOld ), la = at( m_lightNew ), lb = at( m_lightOld );
+                    const float fa = at( m_formNew ), fb = at( m_formOld ), la = at( m_lightNew ),
+                                lb = at( m_lightOld );
                     const float v = ( a[x * 4 + c] - fa ) * d + ( b[x * 4 + c] - fb ) * ( 1.f - d ) // the detail
                                     + ( fa - la ) * f + ( fb - lb ) * ( 1.f - f )                   // the forms
                                     + la * l + lb * ( 1.f - l );                                    // the light
@@ -823,7 +835,7 @@ private:
     std::vector<uint8_t> m_out;                ///< The canvas, four bytes a texel.
     std::vector<int>     m_used;               ///< The places taken so far, x and y in turn, texels.
     float                m_subjectSum = 0.f;   ///< The subject's shares of the patches so far, summed up.
-    double               m_jointSum = 0.0;     ///< How far the patches and what lay there differ along the paths, summed up.
+    double m_jointSum = 0.0; ///< How far the patches and what lay there differ along the paths, summed up.
     double               m_jointLen = 0.0;     ///< Over how many texels, times three colours.
     int                  m_patches = 0;        ///< How many patches lie on the canvas.
     std::vector<float>   m_ref;                ///< search(): what lies in the bands.

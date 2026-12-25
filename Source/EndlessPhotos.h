@@ -40,9 +40,9 @@ public:
     /** The photo slots, in the order of the shaders' `endlessAmt` and of the texture units. */
     enum SlotE
     {
-        ACT,     ///< The photo on screen (tex0).
-        NEXT,    ///< The one that fades in next (tex1).
-        SECOND,  ///< The second photo's slot 0 (texPhotoB0); slot 1 is the one after it.
+        ACT,    ///< The photo on screen (tex0).
+        NEXT,   ///< The one that fades in next (tex1).
+        SECOND, ///< The second photo's slot 0 (texPhotoB0); slot 1 is the one after it.
         SLOTS = 4
     };
     static const int Unit = 52; ///< Texture unit of the first slot's tile (texEndless0); the others follow.
@@ -135,12 +135,12 @@ private:
     /** One photo's tile. */
     struct SlotS
     {
-        GLuint           tex = 0;     ///< The texture; 0 until a tile was uploaded.
-        JobS             job;         ///< Its order; the photo is taken out when the thread begins.
-        PhotoQuilt::Tile tile;        ///< The tile while it is being uploaded.
-        int              rows = 0;    ///< How many of its rows are uploaded.
+        GLuint           tex = 0;      ///< The texture; 0 until a tile was uploaded.
+        JobS             job;          ///< Its order; the photo is taken out when the thread begins.
+        PhotoQuilt::Tile tile;         ///< The tile while it is being uploaded.
+        int              rows = 0;     ///< How many of its rows are uploaded.
         bool             done = false; ///< The texture holds the photo's tile.
-        float            share = 0.f; ///< How much of it is shown, 0..1.
+        float            share = 0.f;  ///< How much of it is shown, 0..1.
     };
 
     /**  Uploads the next strip of a tile, or its mipmaps after the last one.
@@ -157,8 +157,8 @@ private:
      **/
     bool feed();
 
-    SlotS m_slot[SLOTS];     ///< The tiles.
-    Maker m_maker;           ///< The thread.
-    bool  m_making = false;  ///< The thread has an order whose result was not collected yet.
-    int   m_tickets = 0;     ///< Orders so far.
+    SlotS m_slot[SLOTS];    ///< The tiles.
+    Maker m_maker;          ///< The thread.
+    bool  m_making = false; ///< The thread has an order whose result was not collected yet.
+    int   m_tickets = 0;    ///< Orders so far.
 };
