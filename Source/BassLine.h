@@ -48,8 +48,9 @@ private:
     /** A second-order filter section, transposed direct form II. */
     struct SectionS
     {
-        float b0 = 0.f, b1 = 0.f, b2 = 0.f, a1 = 0.f, a2 = 0.f; ///< Its coefficients.
-        float z1 = 0.f, z2 = 0.f;                               ///< Its state.
+        float b[3] = {}; ///< The coefficients of the input, now and one and two samples ago.
+        float a[2] = {}; ///< Those of the output, one and two samples ago.
+        float z[2] = {}; ///< Its state.
     };
 
     /**  Computes the filters.

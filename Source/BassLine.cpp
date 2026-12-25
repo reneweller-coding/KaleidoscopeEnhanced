@@ -27,10 +27,10 @@ void BassLine::prepare( int rate )
         const double a0 = 1.0 + alpha, b1 = i < 2 ? 1.0 - c : -( 1.0 + c );
         SectionS    &f = m_filter[i];
         f = SectionS();
-        f.b0 = f.b2 = static_cast<float>( 0.5 * std::fabs( b1 ) / a0 );
-        f.b1 = static_cast<float>( b1 / a0 );
-        f.a1 = static_cast<float>( -2.0 * c / a0 );
-        f.a2 = static_cast<float>( ( 1.0 - alpha ) / a0 );
+        f.b[0] = f.b[2] = static_cast<float>( 0.5 * std::fabs( b1 ) / a0 );
+        f.b[1] = static_cast<float>( b1 / a0 );
+        f.a[0] = static_cast<float>( -2.0 * c / a0 );
+        f.a[1] = static_cast<float>( ( 1.0 - alpha ) / a0 );
     }
 }
 
@@ -89,9 +89,9 @@ void BassLine::process( AudioFrame &frame )
         float v = mono;
         for ( SectionS &s : f )
         {
-            const float y = s.b0 * v + s.z1;
-            s.z1 = s.b1 * v - s.a1 * y + s.z2;
-            s.z2 = s.b2 * v - s.a2 * y;
+            const float y = s.b[0] * v + s.z[0];
+            s.z[0] = s.b[1] * v - s.a[0] * y + s.z[1];
+            s.z[1] = s.b[2] * v - s.a[1] * y;
             v = y;
         }
         if ( --skip < 0 )
@@ -105,8 +105,8 @@ void BassLine::process( AudioFrame &frame )
     {
         // (a filter that rings out in silence ends in denormals)
         m_filter[i] = f[i];
-        m_filter[i].z1 += 1e-20f;
-        m_filter[i].z1 -= 1e-20f;
+        m_filter[i].z[0] += 1e-20f;
+        m_filter[i].z[0] -= 1e-20f;
     }
     m_skip = skip;
     m_head = head;
