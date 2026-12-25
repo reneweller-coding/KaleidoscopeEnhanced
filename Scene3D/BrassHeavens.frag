@@ -233,9 +233,9 @@ vec3 shine( float r2 )
 
 /**  The hall round the machine: a vault painted with stars between gilded ribs, a floor of dark stone.
  *
- * @param p     Where one looks from. (in)
- * @param d     The direction (unit). (in)
- * @param px    Width of a pixel in radians; a mirrored picture may be coarser. (in)
+ * @param p   Where one looks from. (in)
+ * @param d   The direction (unit). (in)
+ * @param px  Width of a pixel in radians; a mirrored picture may be coarser. (in)
  *
  * @return
  *   Its light.
