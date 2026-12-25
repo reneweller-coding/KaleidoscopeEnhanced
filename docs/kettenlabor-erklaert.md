@@ -46,10 +46,12 @@ Damit das immer gut aussieht, gelten drei Regeln für jede Transformation:
    (keine Risse). Deshalb sind Symmetrien als *Spiegelungen* gebaut. Ein
    Spiegel lässt seine Spiegelachse fest, also passt alles an der Faltkante
    zusammen.
-2. **Nahtlos**: Zwischen den Stufen sorgt `mirrorUV` dafür, dass das Foto
-   gespiegelt endlos weitergeht. Stufen, deren Ausgabe an einer Kante um eine
-   ganze Fotobreite springt (etwa die Winkel-Kante bei Polarkoordinaten),
-   bleiben dadurch unsichtbar.
+2. **Nahtlos**: Jenseits seines Randes geht das Foto mit Stücken von sich selbst
+   weiter (seit 25.12.2026; vorher mit seinem Spiegelbild, und der Rand wanderte
+   als Spiegelachse durchs Bild). Diese Kachel aus 2 × 2 Fotos wiederholt sich
+   ohne Naht. Stufen, deren Ausgabe an einer Kante um eine ganze Kachel springt
+   (etwa die Winkel-Kante bei Polarkoordinaten), bleiben dadurch unsichtbar;
+   zwischen den Stufen sorgt eine Spiegelung dafür.
 3. **Ohne Sprünge in der Zeit**: Alles, was sich bewegt, läuft über
    aufsummierte Größen (Zeit, `audioAdvance`, `audioPhase`). Nie wird ein Wert
    direkt mit einem schwankenden Audiopegel multipliziert.
