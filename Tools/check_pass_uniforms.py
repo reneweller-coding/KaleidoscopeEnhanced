@@ -2,7 +2,7 @@
 r"""check_pass_uniforms.py -- both chain runners set every uniform the shared pass shaders declare.
 
 The pass shaders of Engine/ChainPass are compiled once and shared by every chain lab (s_passProgs in
-Source/EffectShader.cpp), and a GL program keeps its uniforms from one draw to the next.  The flat labs' runner
+Source/ChainPasses.cpp), and a GL program keeps its uniforms from one draw to the next.  The flat labs' runner
 (EffectShader::runChainPasses) never set `useStart`; the 3D labs' runner (runChain3D) sets it to 1 for the first pass
 of a chain.  A flat lab whose first stage used a pass a 3D lab had started a chain with then read that lab's stale
 start texture instead of the screen: an empty, flickering picture (ChainLabTunnel after ChainLab3D, the jump
@@ -38,7 +38,7 @@ def main():
             for name in m.group(1).split(","):
                 declared.add(name.strip())
     declared -= OWN
-    cpp = io.open(os.path.join(ROOT, "Source", "EffectShader.cpp"), encoding="utf-8", errors="replace").read()
+    cpp = io.open(os.path.join(ROOT, "Source", "ChainPasses.cpp"), encoding="utf-8", errors="replace").read()
     member = dict((u, mm) for mm, u in re.findall(r'p\.(\w+)\s*=\s*glGetUniformLocation\(\s*p\.prog,\s*"(\w+)"\s*\)', cpp))
     bad = 0
     for u in sorted(declared - set(member)):

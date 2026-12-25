@@ -256,6 +256,10 @@ if errorlevel 1 exit /b 1
     <ClCompile Include="Source\GpuSims.cpp" />
     <ClCompile Include="Source\FrameParts.cpp" />
     <ClCompile Include="Source\OutOfSight.cpp" />
+    <ClCompile Include="Source\ChainLab.cpp" />
+    <ClCompile Include="Source\ChainTrial.cpp" />
+    <ClCompile Include="Source\ChainPasses.cpp" />
+    <ClCompile Include="Source\ChainSource.cpp" />
     <ClCompile Include="Source\PresentPass.cpp" />
     <ClCompile Include="Source\SceneScheduler.cpp" />
     <ClCompile Include="Source\TrackMedia.cpp" />
@@ -356,6 +360,7 @@ if errorlevel 1 exit /b 1
     <ClInclude Include="Source\PhotoParts.h" />
     <ClInclude Include="Source\FrameParts.h" />
     <ClInclude Include="Source\OutOfSight.h" />
+    <ClInclude Include="Source\ChainWalk.h" />
     <ClInclude Include="Source\EffectShader.h" />
     <ClInclude Include="Source\ComputeFX.h" />
     <ClInclude Include="Source\CfxTypes.h" />

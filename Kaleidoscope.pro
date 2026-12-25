@@ -47,6 +47,10 @@ SOURCES += \
     Source/OsdMenu.cpp \
     Source/FrameParts.cpp \
     Source/OutOfSight.cpp \
+    Source/ChainLab.cpp \
+    Source/ChainTrial.cpp \
+    Source/ChainPasses.cpp \
+    Source/ChainSource.cpp \
     Source/PresentPass.cpp \
     Source/QMyWindow.cpp \
     Source/Recorder.cpp \
@@ -117,6 +121,7 @@ HEADERS += \
     Source/PhotoParts.h \
     Source/FrameParts.h \
     Source/OutOfSight.h \
+    Source/ChainWalk.h \
     Source/Platform.h \
     Source/MusicLight.h \
     Source/PictureGuard.h \

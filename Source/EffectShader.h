@@ -1336,7 +1336,7 @@ protected:
      **/
     struct ChainWorld
     {
-        int   kind = 0;                   ///< Kind of world (kWorldName in EffectShader.cpp).
+        int   kind = 0;                   ///< Kind of world (kWorldName in ChainWalk.h).
         float x0[WalkStages] = {};        ///< Knob value shown per walk stage.
         float x1[WalkStages] = {};        ///< Fade target per walk stage.
         float f[WalkStages] = {};         ///< Fade progress 0..1 per walk stage.
@@ -1848,7 +1848,7 @@ protected:
     /** Re-reads the rolled knobs into the walk state (called lazily after an activation). */
     void resetChainWalk();
     /**  Sets the stage knobs to the classes the chain lab fading out shows (by class name; see s_lastChain in
-     * EffectShader.cpp).
+     * ChainLab.cpp).
      *
      * @sideeffects
      *   Changes s_noCarrySet.
@@ -1930,7 +1930,7 @@ protected:
     void glidePieces( float step, bool phrase_turn );
     /**  Makes a new world of a kind the current one (m_walk): its classes, its order, its seeds and its photo.
      *
-     * @param kind  Kind of world (kWorldName in EffectShader.cpp). (in)
+     * @param kind  Kind of world (kWorldName in ChainWalk.h). (in)
      * @param Eb    The music's energy 0..1, raised by a build-up. (in)
      * @param now   The wall clock, seconds since the epoch. (in)
      **/
@@ -1946,7 +1946,7 @@ protected:
     ChainWorld shownWorld() const;
     /**  Rolls a world without showing it: the walk stays as it is, only its random stream moves on.
      *
-     * @param kind  Kind of world (kWorldName in EffectShader.cpp). (in)
+     * @param kind  Kind of world (kWorldName in ChainWalk.h). (in)
      * @param Eb    The music's energy 0..1, raised by a build-up. (in)
      * @param now   The wall clock, seconds since the epoch. (in)
      *
