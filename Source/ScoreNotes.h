@@ -13,10 +13,10 @@
  *  class keeps what the `/note` and `/layer` messages of ScoreCues.h have said: up to 24 notes that sound or still
  *  glow, and eight layers.
  *
- *  What is read here is continuous by construction, so nothing computed from it can jump:
- *  - A note keeps one slot from its first moment to its last, and a slot takes another note only when its level is 0.
- *    A note that finds every slot taken waits for the faintest one to fade: a frame or two for an ember that is
- *    nearly out, a third of a second if they are all bright.
+ *  What is read here is continuous by construction: nothing that is weighted with the level of its note can jump.
+ *  - A note keeps one slot from its first moment to its last, and a slot takes another note only when it is dark
+ *    (then its pitch, age and voice change at once).  A note that finds every slot taken waits for the faintest one to
+ *    fade: a frame or two for an ember that is nearly out, a third of a second if they are all bright.
  *  - A level goes toward what was played through two equal low-pass stages, solved exactly for each step: no corner
  *    where a note begins or ends, no overshoot, the same at every frame rate.
  *  - A pitch glides.  The voice is fixed when the note begins.
@@ -395,6 +395,8 @@ public:
      *
      * @return
      *   How many slots a shader has to look at: the last taken one, plus one.  A free slot below it has the level 0.
+     *
+     * Whatever a shader draws of a note it multiplies by the level: a slot changes hands in the dark.
      **/
     int shaderNotes( float out[4 * MaxNotes] ) const
     {

@@ -226,6 +226,15 @@ läuft). Fünf Nachrichten, OSC 1.0 wie oben:
 | `/phos/drop` | — | Drop auf diesem Augenblick → harter Schnitt |
 | `/phos/key` | s | Tonart ab hier, z. B. `F# Phrygian` |
 
+Zwei weitere Nachrichten sagen, was gerade **klingt** (25.12.2026,
+[score-notes.md](score-notes.md)), mit jedem der fünf Präfixe der Familie:
+`/phos/note i f f s` (Nummer, Tonhöhe, Stärke, Stimme) und `/phos/layer i f f s`
+(Nummer, Pegel, Helligkeit, Name). Sie sind nur für das Bild da: Sie lösen
+keinen Schnitt aus, halten keinen Takt und lassen die Cues nicht als „live"
+gelten. `Source/ScoreNotes.h` hält daraus bis zu 24 Töne, jeder mit weichem
+Anfang und einem Nachglühen. Wovon der Sender 30 Sekunden lang nichts mehr
+sagt, das verklingt.
+
 Die Cues füttern **genau die zwei steigenden Flanken**, die die Audioanalyse
 seit jeher füttert (`Tick::sectionCount`, `Tick::dropCount`) plus die
 Downbeat-Flagge. Damit gelten alle Sicherungen des Schedulers unverändert: ein
@@ -278,7 +287,8 @@ so aus `applyScoreCues()` heraus, wie er hineinging.
 | `KALEIDO_FORCE_MOOD="v,a"` | pinnt beide Achsen — für A/B-Aufnahmen des Farbgrades |
 | `KALEIDO_SPEECH_DEBUG=1` | dasselbe für den Sprach-/Musik-Gate |
 | `KALEIDO_OFFLINE_FAST=1` | Offline-Analyse (-w) ohne Echtzeit-Taktung, Ende = Programmende |
-| `KALEIDO_CUE_DECODE=<datei>` | `-q` dekodiert nur diese Datagramm-Aufzeichnung und druckt je Nachricht eine Zeile — so laufen die Bytes, die der Generator wirklich gesendet hat, durch DIESEN Decoder |
+| `KALEIDO_CUE_DECODE=<datei>` | `-q` dekodiert nur diese Datagramm-Aufzeichnung (oder eine Cue-Datei `.tsv`) und druckt je Nachricht eine Zeile — so laufen die Bytes, die der Generator wirklich gesendet hat, durch DIESEN Decoder |
+| `Tools/score_notes.py` | Sender ohne Synth: ein erfundenes Stück als OSC oder als Datei; prüft auch fremde Sender gegen die Regeln in `score-notes.md` |
 | `PresetEditor --features in.wav out.csv` | analysiert eine WAV in voller Geschwindigkeit (~100× Echtzeit) mit dem Analyzer UND der Aufbereitung der App (`AudioConditioner`) und schreibt alle 50 ms Roh- und Shader-Werte; `Tools/audio_mapping_stats.py` macht daraus Drehraten, Farbtempo, Puls-Anteile, Abschnitte pro Minute und ein Modell des Labor-Walks |
 
 Regel aus drei Reparaturen dieser Kette: **Zutaten loggen, nicht Urteile.**
