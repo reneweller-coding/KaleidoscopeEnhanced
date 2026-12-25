@@ -40,10 +40,12 @@ enum SpeedE
 /** Slot of each uniform of the table in a program's location cache (AL_<id>); AL_COUNT is their number. */
 enum AudioLocE
 {
+/// @cond AUDIO_INPUT_ROWS
 #define AUDIO_INPUT( id, uniform, formula, value, speed, range, meaning ) AL_##id,
 #define AUDIO_ARRAY( id, uniform, count, value, speed, range, meaning )   AL_##id,
 #define HOST_INPUT( id, uniform, type, source, speed, range, meaning )    AL_##id,
 #include "AudioInputs.def"
+    /// @endcond
     AL_COUNT
 };
 
@@ -62,6 +64,7 @@ struct InputS
 
 /** The table: the uniforms in the order of their slots, then what formulas alone read. */
 inline constexpr InputS Inputs[] = {
+/// @cond AUDIO_INPUT_ROWS
 #define AUDIO_INPUT( id, uniform, formula, value, speed, range, meaning ) \
     { uniform, "float", 1, true, formula, speed, range, meaning },
 #define AUDIO_ARRAY( id, uniform, count, value, speed, range, meaning ) \
@@ -71,6 +74,7 @@ inline constexpr InputS Inputs[] = {
 #define FORMULA_INPUT( id, formula, value, speed, range, meaning ) \
     { "", "float", 1, false, formula, speed, range, meaning },
 #include "AudioInputs.def"
+    /// @endcond
 };
 
 /**  Whether the rows for formulas alone stand behind all uniforms, so that a slot is a row's number.
@@ -96,8 +100,10 @@ static_assert( slotsAreRows(), "AudioInputs.def: the rows FORMULA_INPUT stand la
 template <typename PutT>
 void eachNumber( const AudioFeatures &f, PutT &&put )
 {
+/// @cond AUDIO_INPUT_ROWS
 #define AUDIO_INPUT( id, uniform, formula, value, speed, range, meaning ) put( static_cast<int>( AL_##id ), value );
 #include "AudioInputs.def"
+    /// @endcond
 }
 
 /**  Hands out every row of numbers the shaders can read.
@@ -108,9 +114,11 @@ void eachNumber( const AudioFeatures &f, PutT &&put )
 template <typename PutT>
 void eachArray( const AudioFeatures &f, PutT &&put )
 {
+/// @cond AUDIO_INPUT_ROWS
 #define AUDIO_ARRAY( id, uniform, count, value, speed, range, meaning ) \
     put( static_cast<int>( AL_##id ), static_cast<int>( count ), value );
 #include "AudioInputs.def"
+    /// @endcond
 }
 
 /**  The values of the formulas' variables.  The one place that knows them: the scenes, their compute stage, the camera
@@ -124,9 +132,11 @@ void eachArray( const AudioFeatures &f, PutT &&put )
  **/
 inline void formulaValues( const AudioFeatures &f, float timeVal, const float seeds[3], float progress, float *v )
 {
+/// @cond AUDIO_INPUT_ROWS
 #define AUDIO_INPUT( id, uniform, formula, value, speed, range, meaning ) v[ExprVars::V_##id] = value;
 #define FORMULA_INPUT( id, formula, value, speed, range, meaning )        v[ExprVars::V_##id] = value;
 #include "AudioInputs.def"
+    /// @endcond
 }
 }
 

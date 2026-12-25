@@ -37,9 +37,11 @@ namespace ExprVars
  **/
 enum IndexE
 {
+/// @cond AUDIO_INPUT_ROWS
 #define AUDIO_INPUT( id, uniform, formula, value, speed, range, meaning ) V_##id,
 #define FORMULA_INPUT( id, formula, value, speed, range, meaning )        V_##id,
 #include "AudioInputs.def"
+    /// @endcond
     V_COUNT
 };
 /**  The variables' names, indexed by IndexE (V_COUNT of them).

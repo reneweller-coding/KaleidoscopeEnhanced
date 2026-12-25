@@ -21,9 +21,11 @@ namespace
 
 /** The variables' names in the order of ExprVars::IndexE, from the same rows (AudioInputs.def). */
 const char *kVarNames[ExprVars::V_COUNT] = {
+/// @cond AUDIO_INPUT_ROWS
 #define AUDIO_INPUT( id, uniform, formula, value, speed, range, meaning ) formula,
 #define FORMULA_INPUT( id, formula, value, speed, range, meaning )        formula,
 #include "AudioInputs.def"
+    /// @endcond
 };
 
 } // namespace (closed early so ExprVars::names() below can sit in its own
