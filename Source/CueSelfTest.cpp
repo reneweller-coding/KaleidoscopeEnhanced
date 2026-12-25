@@ -32,6 +32,7 @@
 #include "PhotoDepth.h"
 #include "ContentPacks.h"
 #include "Modulation.h"
+#include "MusicPatch.h"
 #include "ShaderModScan.h"
 #include "textfile.h"
 #include "RenderPipeline.h"
@@ -57,6 +58,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <functional>
 #include <limits>
 #include <map>
 #include <string>
@@ -2692,6 +2694,195 @@ void modulationChecks()
     }
 }
 
+/**  The scene as an instrument (MusicPatch.h), docs/engine-internals.md (120): what two tiny pictures tell about a
+ * place, what is heard as a voice, and which voice gets which place.
+ **/
+void musicPatchChecks()
+{
+    printf( "\nthe scene as an instrument (MusicPatch.h)\n" );
+    namespace mp = musicpatch;
+    // A picture of soft shapes, and what happens to it when a place moves by k: u, v in screen heights from the middle.
+    constexpr int W = 120, H = 68;
+    const auto    paint = [&]( const std::function<void( float &, float & )> &warp, float gain )
+    {
+        std::vector<float> p( static_cast<size_t>( W * H * 4 ), 1.f );
+        for ( int y = 0; y < H; ++y )
+            for ( int x = 0; x < W; ++x )
+            {
+                float u = ( static_cast<float>( x ) + 0.5f - 0.5f * W ) / H,
+                      v = ( static_cast<float>( y ) + 0.5f - 0.5f * H ) / H;
+                warp( u, v );
+                const float l = 0.45f + 0.16f * std::sin( 9.f * u + 2.f * v )
+                                + 0.14f * std::sin( 11.f * v - 3.f * u + 1.f ) + 0.1f * std::sin( 17.f * u + 13.f * v );
+                for ( size_t c = 0; c < 3; ++c )
+                    p[static_cast<size_t>( 4 * ( y * W + x ) ) + c] = l * gain;
+            }
+        return p;
+    };
+    const auto effect = [&]( const std::function<void( float &, float &, float )> &warp, float gain )
+    {
+        const float k = 0.01f;
+        const auto  a = paint( [&]( float &u, float &v )
+        { warp( u, v, k ); }, 1.f + gain * k );
+        const auto  b = paint( [&]( float &u, float &v )
+        { warp( u, v, -k ); }, 1.f - gain * k );
+        return mp::measure( a.data(), b.data(), W, H, k );
+    };
+    const mp::EffectS shift = effect( []( float &u, float &, float k )
+    { u += 0.5f * k; }, 0.f );
+    const mp::EffectS zoom = effect( []( float &u, float &v, float k )
+    { u *= 1.f + k; v *= 1.f + k; }, 0.f );
+    const mp::EffectS bright = effect( []( float &, float &, float ) {}, 1.f );
+    const mp::EffectS waves = effect( []( float &u, float &v, float k )
+    {
+        const float du = 0.5f * k * std::sin( 21.f * v ), dv = 0.5f * k * std::sin( 19.f * u );
+        u += du;
+        v += dv;
+    }, 0.f );
+    const mp::EffectS none = effect( []( float &, float &, float ) {}, 0.f );
+    char              d[200];
+    snprintf( d, sizeof d, "shift %.2f (0.5) as a whole %.2f, zoom as a whole %.2f, waves %.2f as a whole %.2f",
+              shift.whole, shift.glob, zoom.glob, waves.disp, waves.glob );
+    check( std::fabs( shift.whole - 0.5f ) < 0.1f && shift.glob > 0.85f && zoom.glob > 0.85f && waves.glob < 0.35f
+               && waves.disp > 0.1f && waves.disp < 0.9f,
+           "a place that shifts or zooms the whole picture is told from one that moves things in it", d );
+    snprintf( d, sizeof d, "light %.2f by %.2f, nothing %.3f", bright.light, bright.gain, none.vis );
+    check( bright.light > 0.9f && std::fabs( bright.gain - 1.f ) < 0.15f && bright.disp < 0.1f && none.vis < 1e-4f
+               && shift.light < 0.3f,
+           "a place that only changes the light is known as one", d );
+    {
+        const auto good = paint( []( float &, float & ) {}, 1.f ), dark = paint( []( float &, float & ) {}, 0.2f );
+        check( mp::holds( good.data(), good.data(), W, H, shift )
+                   && !mp::holds( good.data(), dark.data(), W, H, shift ),
+               "a picture that goes dark at the end of a place's way does not hold" );
+    }
+    check( mp::ownVoices( "uniform float audioKick;\nuniform float audioSnare;\nfloat x = audioKick + audioKickX;" )
+               == 1u << mp::KICK,
+           "a uniform that is only declared does not count as shown" );
+
+    // Forty minutes of made-up music: a beat with a tune (parts A B A B ...), then a drone without drums, then silence.
+    const float   dt = 1.f / 60.f;
+    mp::Voices    v;
+    AudioFeatures f;
+    float         prev[mp::VOICE_COUNT] = {}, step[3] = {}, most = 0.f;
+    const auto    hear = [&]( int i )
+    {
+        const float t = static_cast<float>( i ) * dt;
+        const bool  beat = t < 1200.f, quiet = t > 2100.f;
+        f = AudioFeatures();
+        f.musicPresence = quiet ? 0.f : 1.f;
+        f.calm = beat ? 0.f : 1.f;
+        const float in_beat = std::fmod( t, 0.5f );
+        f.kickVis = beat ? std::exp( -in_beat / 0.12f ) : 0.f;
+        f.snareVis = beat ? std::exp( -std::fmod( t + 0.5f, 1.f ) / 0.12f ) : 0.f;
+        f.hatVis = beat ? 0.7f * std::exp( -std::fmod( t + 0.25f, 0.5f ) / 0.08f ) : 0.f;
+        const int note = i / 45; // jumps every 0.75 s
+        f.melodyConf = beat ? 0.9f : 0.f;
+        f.melodyLean = beat ? static_cast<float>( ( note * 7 ) % 5 - 2 ) * 0.4f : 0.f;
+        const int chord = i / 300; // a chord every 5 s
+        for ( int n : { 0, 4, 7 } )
+            f.chromaSlow[( n + 5 * chord ) % 12] = 0.8f;
+        f.centroidLean = 0.8f * std::sin( t * 0.21f );
+        f.roughness = 0.3f + 0.1f * std::sin( t * 0.17f );
+        f.stereoBalance = quiet ? 0.f : 0.3f * std::sin( t * 0.11f );
+        f.stereoWidth = 0.4f;
+        f.phrasePos = beat ? std::fmod( t, 16.f ) / 16.f : 0.f;
+        f.swell = 0.5f + 0.2f * std::sin( t * 0.09f );
+        f.sectionCount = i / ( 60 * 60 );
+        f.sectionId = f.sectionCount % 2;
+        f.sectionKnown = f.sectionCount > 1;
+    };
+    // Places: one shifts the picture, four move things in it, one changes the light, one does nothing.
+    std::vector<mp::PlaceS> places( 7 );
+    for ( size_t i = 0; i < places.size(); ++i )
+    {
+        places[i].index = static_cast<int>( i );
+        places[i].effect.vis = i == 6 ? 0.f : 2.f;
+        places[i].effect.disp = i == 5 ? 0.02f : 0.12f;
+        places[i].effect.glob = i == 0 ? 0.9f : 0.15f;
+        places[i].effect.whole = i == 0 ? 0.3f : 0.02f;
+        places[i].effect.gain = i == 5 ? 0.6f : 0.05f;
+    }
+    mp::Patch p, off;
+    p.start( 4711u, 1.f );
+    off.start( 4711u, 0.f );
+    p.setPlaces( places, 0u );
+    off.setPlaces( places, 0u );
+    float            at[7] = {}, jump = 0.f, beat_kick = 0.f, drone_kick = 0.f, still = 0.f, drone_routes = 0.f;
+    bool             camera = false, same = true, bounded = true, silent = true;
+    std::vector<int> first[2];
+    const auto       wiring = [&]()
+    {
+        std::vector<int> w;
+        for ( const mp::RouteS &r : p.routes() )
+            if ( r.on )
+                w.push_back( r.voice * 100 + r.place );
+        std::sort( w.begin(), w.end() );
+        return w;
+    };
+    for ( int i = 0; i < 60 * 2400; ++i )
+    {
+        hear( i );
+        v.step( f, dt );
+        p.step( v, f, dt );
+        off.step( v, f, dt );
+        for ( int k = 0; k < mp::VOICE_COUNT; ++k )
+        {
+            const float x = v.value( k );
+            step[mp::voice( k ).speed] = std::max( step[mp::voice( k ).speed], std::fabs( x - prev[k] ) );
+            most = std::max( most, std::fabs( x ) );
+            prev[k] = x;
+        }
+        for ( int k = 0; k < 7; ++k )
+        {
+            const float x = p.at( k, v );
+            jump = std::max( jump, std::fabs( x - at[k] ) );
+            bounded = bounded && std::fabs( x ) <= places[static_cast<size_t>( k )].most + 1e-5f;
+            silent = silent && off.at( k, v ) == 0.f;
+            at[k] = x;
+        }
+        for ( const mp::RouteS &r : p.routes() )
+            camera = camera || r.place == 0 || r.place == 6;
+        const int sec = i / 60;
+        if ( i % 60 == 0 && sec % 60 == 50 && sec < 1200 ) // ten seconds before each part ends
+        {
+            const std::vector<int> w = wiring();
+            std::vector<int>      &kept = first[f.sectionId];
+            if ( kept.empty() )
+                kept = w;
+            same = same && kept == w;
+        }
+        if ( i == 60 * 1190 )
+            beat_kick = v.alive( mp::KICK );
+        if ( i == 60 * 2090 )
+        {
+            drone_kick = v.alive( mp::KICK );
+            for ( const mp::RouteS &r : p.routes() )
+                drone_routes += r.on && r.voice <= mp::MELODY ? 1.f : 0.f;
+        }
+        if ( i > 60 * 2160 )
+            for ( float x : at )
+                still = std::max( still, std::fabs( x ) );
+    }
+    snprintf( d, sizeof d, "largest step a frame: hits %.3f, notes %.3f, slow %.4f; largest value %.2f", step[0],
+              step[1], step[2], most );
+    check( step[0] < 0.24f && step[1] < 0.06f && step[2] < 0.011f && most <= 1.001f,
+           "no voice jumps, though notes, chords and parts do", d );
+    snprintf( d, sizeof d, "kick %.2f with a beat, %.2f in the drone; routes of drums and tune left there: %.0f",
+              beat_kick, drone_kick, drone_routes );
+    check( beat_kick > 0.8f && drone_kick < 0.05f && drone_routes == 0.f,
+           "a voice that falls silent gives its place to one that lives", d );
+    snprintf( d, sizeof d, "largest step of a place a frame %.4f, after the music has ended %.4f", jump, still );
+    check( jump < 0.03f && bounded && still < 0.01f,
+           "the places move without a jump, within their bounds, and rest in silence", d );
+    check( !camera, "nothing plays the place that shifts the whole picture, nor the one that does nothing" );
+    check( same && !first[0].empty() && first[0] != first[1],
+           "every part has its own wiring, and brings it back when it returns",
+           std::to_string( first[0].size() ) + " and " + std::to_string( first[1].size() ) + " routes, "
+               + std::to_string( p.wirings() ) + " wirings" );
+    check( silent, "no amount, no movement" );
+}
+
 /**  Calm music in its own range (AudioConditioner) and the music's light (MusicLight.h), docs/engine-internals.md
  * (114): a made-up drone and a made-up beat, and pictures that answer the drums, answer nothing, or move by themselves.
  **/
@@ -3885,6 +4076,7 @@ int runCueSelfTest()
     delayChecks();
     guardChecks();
     musicLightChecks();
+    musicPatchChecks();
     modulationChecks();
     depthChecks();
     contentChecks();

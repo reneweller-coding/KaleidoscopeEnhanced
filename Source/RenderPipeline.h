@@ -2347,6 +2347,9 @@ private:
     float m_cuePulse = 0.f;      ///< The drop hit of a cue drop, decaying like the analyser's (about 1.5 s of tail).
     float m_simDropPulse = 0.f;  ///< simulatedDropPulse().
 
+    /** The music as voices (MusicPatch.h), stepped once a frame: they play the scenes' knobs and constants. */
+    musicpatch::Voices m_voices;
+
     // The picture guard (PictureGuard.h, docs/PLAN_2026-11-26.md W1) and the latency calibration ring (Z1).
     PictureGuard    m_guard;                  ///< Detection and stages for this pipeline (updateGuard()).
     MusicLight      m_musicLight;             ///< The music's light on the finished picture (updateMusicLight()).

@@ -62,6 +62,7 @@ set(KALEIDO_SOURCES
 	Source/ScheduleSim.cpp
 	Source/OsdMenu.cpp
 	Source/Platform.cpp
+	Source/Audition.cpp
 	Source/FrameParts.cpp
 	Source/PresentPass.cpp
 	Source/QMyWindow.cpp

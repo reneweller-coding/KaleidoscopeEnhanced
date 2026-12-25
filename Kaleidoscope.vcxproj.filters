@@ -84,6 +84,9 @@
     <ClCompile Include="Source\GpuSims.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Audition.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="Source\FrameParts.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

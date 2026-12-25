@@ -103,6 +103,7 @@
          app so the editor's preview is the SAME code path, not a second one
          that drifts.  None of these include any Qt module. -->
     <ClCompile Include="..\Source\EffectShader.cpp" />
+    <ClCompile Include="..\Source\Audition.cpp" />
     <ClCompile Include="..\Source\FrameParts.cpp" />
     <ClCompile Include="..\Source\Scene3DShader.cpp" />
     <!-- Scene3DShader's geom="mesh" branch calls loadMeshAsset(), so the

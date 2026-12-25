@@ -311,6 +311,11 @@ void RenderPipeline::loadSettings()
     }
     if ( freezeTime() >= 0.f )
         EffectShader::M_ModOn = false;
+    // The music patch (MusicPatch.h, docs/engine-internals.md (120)): times each preset's modAmount.
+    // KALEIDO_MUSIC_PLAY=<factor> for one run.
+    EffectShader::M_MusicPlay = clampParam( s.value( "musicPlay", 1.0 ).toFloat(), 0.f, 2.f );
+    if ( qEnvironmentVariableIsSet( "KALEIDO_MUSIC_PLAY" ) )
+        EffectShader::M_MusicPlay = clampParam( qEnvironmentVariable( "KALEIDO_MUSIC_PLAY" ).toFloat(), 0.f, 2.f );
     // 16-bit intermediates (docs/engine-internals.md (70)): read here, used from the first pipeline on (hdrBuffers()).
     M_HdrBuffers = s.value( "hdrBuffers", M_HdrBuffers ).toBool();
     setStereoMode( s.value( "stereoMode", M_StereoMode ).toInt() ); // 0..5; anything else is off
@@ -484,6 +489,7 @@ QList<QPair<QString, QVariant>> RenderPipeline::lookSettings()
         { "musicLight", M_MusicLight },
         { "hdrBuffers", M_HdrBuffers },
         { "modulation", EffectShader::M_ModOn },
+        { "musicPlay", EffectShader::M_MusicPlay },
         { "modAmount", EffectShader::M_ModUser },
         { "stereoMode", M_StereoMode },
         { "stereoDepth", M_StereoDepth },
@@ -2724,6 +2730,7 @@ void RenderPipeline::applyTransportModifiers( const AudioFeatures &audio, float 
     EffectShader::M_CalmFadeMin = m_scheduler.sceneFadeMin();
     EffectShader::M_ModAmount = m_modAmount; // the modulation's character is the preset's too
     EffectShader::M_ModRate = m_modRate;
+    EffectShader::M_Voices = &m_voices;
     EffectShader::M_FreezeTime = freezeTime();
     // the fixed frames step the scenes' own fields too (stepState()): 1/120 s each, 0 while waiting for programs
     EffectShader::M_FixedDt = freezeTime() >= 0.f && !M_Freeze ? timeSinceLastFrameSec : -1.f;
@@ -2875,6 +2882,17 @@ AudioFeatures RenderPipeline::conditionAudio( const AudioFeatures &audio, float 
         fprintf( stderr, "AUDIO: conditioned %s is not finite - conditioner reset\n", bad );
         m_audioConditioner.reset();
         out = m_audioConditioner.update( in, timeSinceLastFrameSec, ac_ctx );
+    }
+    m_voices.step( out, timeSinceLastFrameSec ); // the music as voices, for the scenes it plays (MusicPatch.h)
+    // KALEIDO_VOICE_LOG=<file>: the voices frame by frame, for measurements
+    static FILE *const VoiceLog =
+        qEnvironmentVariableIsSet( "KALEIDO_VOICE_LOG" ) ? fopen( getenv( "KALEIDO_VOICE_LOG" ), "w" ) : nullptr;
+    if ( VoiceLog )
+    {
+        fprintf( VoiceLog, "%.4f\t%.3f", m_voices.heard(), m_voices.calm() );
+        for ( int v = 0; v < musicpatch::VOICE_COUNT; ++v )
+            fprintf( VoiceLog, "\t%.3f\t%.2f", m_voices.value( v ), m_voices.alive( v ) );
+        fputc( '\n', VoiceLog );
     }
     return out;
 }

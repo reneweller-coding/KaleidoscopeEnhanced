@@ -27,6 +27,7 @@
 #include "AudioFeatures.h"
 #include "ExprEval.h"
 #include "Modulation.h"
+#include "MusicPatch.h"
 #include "PictureGuard.h"
 #include "LabActs.h"
 
@@ -760,12 +761,24 @@ public:
      * the pipeline that draws. */
     static float M_ModAmount;
     static float M_ModRate; ///< See M_ModAmount.
+    /** The music as voices (MusicPatch.h), set every frame by the pipeline that draws; null (the editor, the tools): no
+     * scene is played by the music. */
+    static const musicpatch::Voices *M_Voices;
+    /** The user's amount of the music patch (ini "musicPlay", env KALEIDO_MUSIC_PLAY): how far the music moves the
+     * scenes' knobs and constants, 0 nothing, 1 as the presets ask, up to 2. */
+    static float M_MusicPlay;
     /**  The modulation of this activation in words (the log, the remote).
      *
      * @return
      *   "knob sizeP <- lorenz.0 (40 %), const 2 (6.0 in main) <- lorenz.1 (+-12 %)", or "" without routes.
      **/
     std::string modInfo() const;
+    /**  What the music plays in this activation, in words (the log).
+     *
+     * @return
+     *   "kick -> knob glowP (0.12, calm 0.20), melody -> const 6.0 in main (-0.08, calm -0.08)", or "" without routes.
+     **/
+    std::string musicInfo() const;
     /** Supersampling of the sparkling chain classes (ini "chainSupersample", KALEIDO_CHAIN_SS=0 off): their chain
      * passes run on a doubled grid and the last pass averages four photo samples; only at chainScale 1.
      **/
@@ -1586,7 +1599,53 @@ protected:
     float                            m_modLastT = 0.f;      ///< sceneTime at the last step.
     GLuint                           m_modProg = 0;         ///< Program the locations below belong to.
     GLint                            m_modConstLoc = -1;    ///< Location of kmodC_.
-    std::vector<GLint>               m_modKnobLoc;          ///< Locations of the routed knobs (per route).
+    std::vector<GLint>               m_modKnobLoc;          ///< Locations of the free knobs (as m_modKnobs).
+    std::vector<float>               m_modKnobX; ///< How far each free knob is moved now (halves of its range).
+    float                            m_modConstNow[8] = {}; ///< kmodC_ as uploaded last.
+
+    // ---- the music patch (MusicPatch.h): the scene as an instrument ----
+    /** A pair of tiny pictures drawn and not read yet, or still to be drawn. */
+    struct LookPairS
+    {
+        int      place = 0;    ///< The place moved in it.
+        bool     deep = false; ///< Moved as far as the music may, not a little.
+        float    step = 0.f;   ///< How far it was moved to either side.
+        unsigned pair = 0;     ///< Its number (Audition).
+        int      frame = 0;    ///< The draw it was made in.
+    };
+    /** The audition of an activation. */
+    struct AuditionS
+    {
+        std::vector<musicpatch::PlaceS> places;        ///< The places, with what was found so far.
+        std::vector<LookPairS>          todo;          ///< Pairs still to be drawn, the next one last.
+        std::vector<LookPairS>          flying;        ///< Pairs drawn, the oldest first.
+        std::vector<float>              rgba;          ///< A pair as read back.
+        int                             frame = 0;     ///< Draws since the activation.
+        int                             next = 0;      ///< The place looked at again next.
+        float                           again = 0.f;   ///< sceneTime of the next second look.
+        bool                            on = false;    ///< The music plays this activation.
+        bool                            begun = false; ///< The first looks are all read.
+    };
+    /**  Prepares the audition of an activation: which places there are. */
+    void startAudition();
+    /**  One draw of the audition: draws a pair of tiny pictures out of sight, reads another (the scene's program bound,
+     * every uniform and texture set).  Its first looks take about a second; then a place is looked at again every few
+     * seconds, for the picture changes. */
+    void stepAudition();
+    /**  Uploads one place moved away from where it is now.
+     *
+     * @param p  The place. (in)
+     * @param x  How far. (in)
+     *
+     * @return
+     *   How far it really went: a knob ends at its range.
+     **/
+    float movePlace( const musicpatch::PlaceS &p, float x ) const;
+    /**  Reads the oldest pair and draws its conclusion. */
+    void              judgeLookPair();
+    mutable uint32_t  m_modOwn = 0u; ///< The voices the scene shows itself (musicpatch::ownVoices()).
+    musicpatch::Patch m_musicPatch;  ///< Which voice plays which place.
+    AuditionS         m_audition;    ///< What the places do.
 
 public:
     /** A new song: a walking lab forgets the looks and tilts it gave the last song's sections. */
