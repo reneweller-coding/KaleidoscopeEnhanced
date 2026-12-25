@@ -54,6 +54,7 @@ unsigned Audition::begin( StateS &s )
         glGenFramebuffers( 1, &s_fbo );
         glBindFramebuffer( GL_FRAMEBUFFER, s_fbo );
         glFramebufferTexture2D( GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, s_tex, 0 );
+        addDepth( W, H );
         glGenBuffers( Pairs, s_pbo );
         for ( GLuint b : s_pbo )
         {
@@ -70,11 +71,21 @@ unsigned Audition::begin( StateS &s )
     return s_next++;
 }
 
-void Audition::shoot( unsigned pair, int side )
+void Audition::addDepth( int w, int h )
+{
+    GLuint depth = 0;
+    glGenRenderbuffers( 1, &depth );
+    glBindRenderbuffer( GL_RENDERBUFFER, depth );
+    glRenderbufferStorage( GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, w, h );
+    glFramebufferRenderbuffer( GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, depth );
+    glBindRenderbuffer( GL_RENDERBUFFER, 0 );
+}
+
+void Audition::shoot( unsigned pair, int side, const std::function<void()> &paint )
 {
     glBindFramebuffer( GL_FRAMEBUFFER, s_fbo );
     glViewport( 0, 0, W, H );
-    glDrawArrays( GL_TRIANGLES, 0, 3 );
+    paint();
     GLint unit_tex = 0;
     glActiveTexture( GL_TEXTURE0 + BenchUnit );
     glGetIntegerv( GL_TEXTURE_BINDING_2D, &unit_tex );

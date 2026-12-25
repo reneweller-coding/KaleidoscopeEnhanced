@@ -27,6 +27,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
+#include <limits>
 #include <sstream>
 #include <unordered_map>
 
@@ -50,18 +51,18 @@ bool proving()
     return file() && Proof && *Proof && *Proof != '0';
 }
 
-std::vector<double> KnownS::values() const
+std::vector<double> KnownS::values( bool shape ) const
 {
     std::vector<double> v;
     for ( const NumberS &n : numbers )
-        v.push_back( n.value );
+        v.push_back( n.shape == shape ? n.value : std::numeric_limits<double>::quiet_NaN() );
     return v;
 }
 
 namespace
 {
-/**  Reads a number of the table: "0.42:0.38z/6.2/0.12/0.01/0.3", its value, its way, a z if the music must not have it,
- * and its largest effects.
+/**  Reads a number of the table: "0.42:0.38z/6.2/0.12/0.01/0.3", its value (with a v in front if it stands in the
+ * vertex stage), its way, a z if the music must not have it, and its largest effects.
  *
  * @param item  The text. (in)
  * @param n     The number. (out)
@@ -71,9 +72,11 @@ namespace
  **/
 bool readNumber( const std::string &item, KnownS::NumberS &n )
 {
-    const char *e = nullptr;
-    n.value = modscan::number( item.c_str(), &e );
-    if ( e == item.c_str() || *e != ':' )
+    const char *e = nullptr, *from = item.c_str();
+    n.shape = *from == 'v';
+    from += n.shape ? 1 : 0;
+    n.value = modscan::number( from, &e );
+    if ( e == from || *e != ':' )
         return false;
     n.way = static_cast<float>( modscan::number( e + 1, &e ) );
     n.still = *e == 'z';
@@ -126,33 +129,40 @@ const std::unordered_map<std::string, std::pair<std::string, KnownS>> &table()
                 line.pop_back();
             if ( line.empty() || line[0] == '#' )
                 continue;
-            std::istringstream s( line );
-            std::string        name, hash, numbers, knobs, item;
-            std::getline( s, name, '\t' );
-            std::getline( s, hash, '\t' );
-            std::getline( s, numbers, '\t' );
-            std::getline( s, knobs, '\t' );
-            KnownS             k;
-            std::istringstream ns( numbers ), ks( knobs );
-            k.line = line;
-            KnownS::NumberS n;
-            while ( ns >> item )
-                if ( readNumber( item, n = KnownS::NumberS() ) )
-                    k.numbers.push_back( n );
-            while ( ks >> item )
-            {
-                std::string   knob;
-                KnownS::KnobS o;
-                if ( readKnob( item, knob, o ) )
-                    k.knobs[knob] = o;
-            }
-            t[name] = { hash, std::move( k ) };
+            std::string  name, hash;
+            const KnownS k = KnownS::of( line, name, hash );
+            t[name] = { hash, k };
         }
         return t;
     }();
     return Table;
 }
 } // namespace
+
+KnownS KnownS::of( const std::string &line, std::string &name, std::string &hash )
+{
+    std::istringstream s( line );
+    std::string        numbers, knobs, item;
+    std::getline( s, name, '\t' );
+    std::getline( s, hash, '\t' );
+    std::getline( s, numbers, '\t' );
+    std::getline( s, knobs, '\t' );
+    KnownS             k;
+    std::istringstream ns( numbers ), ks( knobs );
+    k.line = line;
+    NumberS n;
+    while ( ns >> item )
+        if ( readNumber( item, n = NumberS() ) )
+            k.numbers.push_back( n );
+    while ( ks >> item )
+    {
+        std::string knob;
+        KnobS       o;
+        if ( readKnob( item, knob, o ) )
+            k.knobs[knob] = o;
+    }
+    return k;
+}
 
 const KnownS *known( const std::string &name, const std::string &src )
 {
@@ -655,7 +665,8 @@ SweepS sweep( const ShootF &shoot, float way, int steps, int w, int h, bool all 
     return s;
 }
 
-void draw( int n, const std::function<void( int )> &set, const std::function<void( const unsigned char * )> &read )
+void draw( int n, const std::function<void( bool )> &paint, const std::function<void( int )> &set,
+           const std::function<void( const unsigned char * )> &read )
 {
     static GLuint tex = 0, fbo = 0, pbo = 0;
     const size_t  size = static_cast<size_t>( W ) * H * 4;
@@ -672,6 +683,7 @@ void draw( int n, const std::function<void( int )> &set, const std::function<voi
         glGenFramebuffers( 1, &fbo );
         glBindFramebuffer( GL_FRAMEBUFFER, fbo );
         glFramebufferTexture2D( GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex, 0 );
+        Audition::addDepth( W, H );
         glGenBuffers( 1, &pbo );
         glBindBuffer( GL_PIXEL_PACK_BUFFER, pbo );
         glBufferData( GL_PIXEL_PACK_BUFFER, static_cast<GLsizeiptr>( size * ( MaxSteps + 3 + Fine ) ), nullptr,
@@ -684,7 +696,7 @@ void draw( int n, const std::function<void( int )> &set, const std::function<voi
     for ( int i = 0; i < n; ++i )
     {
         set( i );
-        glDrawArrays( GL_TRIANGLES, 0, 3 );
+        paint( false );
         glReadPixels( 0, 0, W, H, GL_RGBA, GL_UNSIGNED_BYTE, reinterpret_cast<void *>( size * i ) );
     }
     if ( const void *p = glMapBuffer( GL_PIXEL_PACK_BUFFER, GL_READ_ONLY ) )
@@ -806,6 +818,15 @@ public:
      **/
     void shoot( int n, const std::function<std::vector<float>( int )> &to,
                 const std::function<void( const unsigned char * )> &read );
+    /**  Lets the scene run for some seconds with the places where they are told: a body that starts its way anew, a
+     * round that ends in a stage the bench does not see into -- whatever springs there.
+     *
+     * @param x  The places. (in)
+     *
+     * @return
+     *   What springs, as on the way of a place (sweep()); SweepS::cuts in seconds.
+     **/
+    SweepS run( const std::vector<float> &x );
     /**  How much of the picture says something else when the angles jump in another place.
      *
      * @param x     The places. (in)
@@ -847,6 +868,7 @@ public:
     int pictures = 0; ///< How many were drawn.
 
     static constexpr int CycleSite = 1000; ///< WrapS::site of the first thing the program starts anew itself (CycleE).
+    static constexpr float RunWay = 6.4f;    ///< Half the seconds of a run, ten pictures each (run()).
 
 private:
     /** What the program starts anew. */
@@ -916,8 +938,22 @@ private:
      **/
     void clock( float dt ) const
     {
+        m_s.build( m_time + dt, m_progress );
         for ( const ClockS &c : m_clocks )
             glUniform1f( c.loc, c.at + c.rate * dt );
+    }
+    /**  How far the clocks may be turned back: the scene has not begun before.
+     *
+     * @return
+     *   Seconds.
+     **/
+    float begun() const
+    {
+        float t = 1e9f;
+        for ( const ClockS &c : m_clocks )
+            if ( c.at >= 0.f ) // (the hue has no beginning)
+                t = std::min( t, c.at / c.rate - 0.5f );
+        return m_s.solid ? std::min( t, m_time - 0.5f ) : t;
     }
     /**  Sets the picture's size.
      *
@@ -956,23 +992,25 @@ private:
         return static_cast<float>( m_dice & 0xffffu ) / 65535.f;
     }
 
-    SceneS             &m_s;            ///< The scene.
-    Audition::StateS    m_state;        ///< The GL state before.
-    unsigned            m_pair = 0;     ///< The audition's pair of pictures.
-    uint32_t            m_dice;         ///< next()
-    GLint               m_numbers = -1; ///< kmodC_
-    GLint               m_cut = -1;     ///< kmodCut
-    GLint               m_show = -1;    ///< kmodShow
-    GLint               m_nth = -1;     ///< kmodNth
-    std::vector<GLint>  m_knobs;        ///< The knobs' uniforms.
-    std::vector<ClockS> m_clocks;       ///< The clocks the program has.
-    GLint               m_at[AtCount];  ///< The uniforms of what starts anew; -1: not read.
-    float               m_phrase = 0.f; ///< Where the phrase stands at this moment, 0..1.
-    float               m_day = 0.f;    ///< The day.
-    float               m_tune = 0.f;   ///< The way to the tune's next sample.
-    float               m_age = 0.f;    ///< Seconds since the part began.
-    int                 m_part = 0;     ///< The part of the piece.
-    std::vector<float>  m_rgba;         ///< The audition's pictures.
+    SceneS             &m_s;              ///< The scene.
+    Audition::StateS    m_state;          ///< The GL state before.
+    unsigned            m_pair = 0;       ///< The audition's pair of pictures.
+    uint32_t            m_dice;           ///< next()
+    GLint               m_numbers = -1;   ///< kmodC_
+    GLint               m_cut = -1;       ///< kmodCut
+    GLint               m_show = -1;      ///< kmodShow
+    GLint               m_nth = -1;       ///< kmodNth
+    std::vector<GLint>  m_knobs;          ///< The knobs' uniforms.
+    std::vector<ClockS> m_clocks;         ///< The clocks the program has.
+    GLint               m_at[AtCount];    ///< The uniforms of what starts anew; -1: not read.
+    float               m_phrase = 0.f;   ///< Where the phrase stands at this moment, 0..1.
+    float               m_day = 0.f;      ///< The day.
+    float               m_tune = 0.f;     ///< The way to the tune's next sample.
+    float               m_age = 0.f;      ///< Seconds since the part began.
+    float               m_time = 0.f;     ///< The scene's time at this moment.
+    float               m_progress = 0.f; ///< Its progress.
+    int                 m_part = 0;       ///< The part of the piece.
+    std::vector<float>  m_rgba;           ///< The audition's pictures.
 };
 
 Bench::Bench( SceneS &s )
@@ -1004,8 +1042,12 @@ void Bench::look( int k )
         if ( l >= 0 )
             glUniform1f( l, v );
     };
-    static const float At[5] = { 4.f, 40.f, 160.f, 15.f, 80.f };
-    const float        t = At[k % 5] * ( 0.8f + 0.4f * next() ), loud = k % 2 == 1 ? 1.f : 0.3f * next();
+    // (a flight goes by the time and by the progress: a scene with a camera of its own has the two in step)
+    static const float At[5] = { 4.f, 40.f, 160.f, 15.f, 80.f }, Flown[5] = { 4.f, 26.f, 75.f, 13.f, 50.f };
+    const float        t = ( m_s.solid ? Flown : At )[k % 5] * ( 0.8f + 0.4f * next() ),
+                       loud = k % 2 == 1 ? 1.f : 0.3f * next();
+    m_time = t;
+    m_progress = t / 95.f;
     m_s.roll();
     m_clocks.clear();
     const auto runs = [&]( const char *name, float at, float rate )
@@ -1024,7 +1066,8 @@ void Bench::look( int k )
     runs( "audioSectionAge", m_age, 1.f );
     runs( "audioChromaHue", -0.1f - 6.f * next(), 0.1f );
     clock( 0.f );
-    set( "sceneProgress", 0.05f + 0.9f * next() );
+    const float share = next();
+    set( "sceneProgress", m_s.solid ? m_progress : 0.05f + 0.9f * share );
     // another part of the piece: a scene that has a pattern for each shows another one
     m_part = k;
     m_phrase = next();
@@ -1120,7 +1163,8 @@ musicpatch::EffectS Bench::effect( size_t p, float step, int &broken )
     {
         x[p] = side ? -step : step;
         put( x );
-        Audition::shoot( m_pair, side );
+        Audition::shoot( m_pair, side, [this]
+        { m_s.paint( false ); } );
     }
     x[p] = 0.f;
     put( x );
@@ -1148,8 +1192,26 @@ void Bench::shoot( int n, const std::function<std::vector<float>( int )> &to,
 {
     pictures += n;
     size( W, H );
-    draw( n, [&]( int i )
+    draw( n, m_s.paint, [&]( int i )
     { put( to( i ) ); }, read );
+}
+
+SweepS Bench::run( const std::vector<float> &x )
+{
+    if ( m_clocks.empty() && !m_s.solid )
+        return SweepS();
+    const float late = std::max( RunWay + 0.2f - begun(), 0.f );
+    put( x );
+    const SweepS s = sweep(
+        [&]( const std::vector<float> &at, const std::function<void( const unsigned char * )> &read )
+    {
+        pictures += static_cast<int>( at.size() );
+        size( W, H );
+        draw( static_cast<int>( at.size() ), m_s.paint, [&]( int i )
+        { clock( late + at[static_cast<size_t>( i )] ); }, read );
+    }, RunWay, MaxSteps, W, H, true );
+    clock( 0.f );
+    return s;
 }
 
 int Bench::seam( const std::vector<float> &x, const std::string &shot )
@@ -1160,7 +1222,7 @@ int Bench::seam( const std::vector<float> &x, const std::string &shot )
     pictures += 2;
     size( W, H );
     put( x );
-    draw( 2, [&]( int i )
+    draw( 2, m_s.paint, [&]( int i )
     { glUniform1f( m_cut, static_cast<float>( i ) ); }, [&]( const unsigned char *px )
     {
         n = differs( px, px + static_cast<size_t>( W ) * H * 4, W, H );
@@ -1187,6 +1249,7 @@ void Bench::values( int site, int nth, float dt, std::vector<float> &v ) const
         glGenFramebuffers( 1, &fbo );
         glBindFramebuffer( GL_FRAMEBUFFER, fbo );
         glFramebufferTexture2D( GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex, 0 );
+        Audition::addDepth( GridW, GridH );
     }
     v.assign( static_cast<size_t>( GridW ) * GridH * 4, 0.f );
     glBindFramebuffer( GL_FRAMEBUFFER, fbo );
@@ -1196,7 +1259,7 @@ void Bench::values( int site, int nth, float dt, std::vector<float> &v ) const
     clock( dt );
     glUniform1i( m_show, site );
     glUniform1i( m_nth, nth );
-    glDrawArrays( GL_TRIANGLES, 0, 3 );
+    m_s.paint( true );
     glUniform1i( m_show, 0 );
     glBindBuffer( GL_PIXEL_PACK_BUFFER, 0 );
     glReadPixels( 0, 0, GridW, GridH, GL_RGBA, GL_FLOAT, v.data() );
@@ -1210,11 +1273,8 @@ void Bench::drive( WrapS &w, float e, const std::string &shot )
     // the whole number nearer in time, but not before the scene has begun
     float       to = w.rate > 0.f ? std::floor( e ) + 1.f : std::ceil( e ) - 1.f, x = ( to - e ) / w.rate;
     const float before = w.rate > 0.f ? std::floor( e ) : std::ceil( e ), y = ( before - e ) / w.rate;
-    float       begun = 1e9f;
-    for ( const ClockS &c : m_clocks )
-        if ( c.at >= 0.f ) // (the hue has no beginning)
-            begun = std::min( begun, c.at / c.rate - 0.5f );
-    if ( -y < x && -y < begun )
+    const float begins = begun();
+    if ( -y < x && -y < begins )
     {
         to = before;
         x = y;
@@ -1237,7 +1297,7 @@ void Bench::drive( WrapS &w, float e, const std::string &shot )
         at0 = x;
         e0 = now;
         x += ( to - now ) / rate;
-        if ( !( std::fabs( x ) < 500.f ) || x < -begun )
+        if ( !( std::fabs( x ) < 500.f ) || x < -begins )
             return;
     }
     if ( !met )
@@ -1258,7 +1318,7 @@ void Bench::drive( WrapS &w, float e, const std::string &shot )
         return;
     w.met = true;
     pictures += 3;
-    draw( 3, [&]( int k )
+    draw( 3, m_s.paint, [&]( int k )
     { clock( x + half * static_cast<float>( 2 * k - 3 ) ); }, [&]( const unsigned char *px )
     {
         w.size = unclosed( px, shot.empty() ? shot : shot + "-wrap" + std::to_string( w.site ) );
@@ -1372,7 +1432,7 @@ std::vector<Bench::WrapS> Bench::wraps( const std::vector<float> &x, int picks, 
         w.site = CycleSite + c;
         w.met = true;
         pictures += 3;
-        draw( 3, [&]( int k )
+        draw( 3, m_s.paint, [&]( int k )
         { stand( c, 0.004f * static_cast<float>( 2 * k - 3 ) ); }, [&]( const unsigned char *px )
         { w.size = unclosed( px, shot.empty() ? shot : shot + "-wrap" + std::to_string( w.site ) ); } );
         out.push_back( w );
@@ -1552,7 +1612,7 @@ void prove( SceneS &s )
             /** What went wrong. */
             struct FailS
             {
-                const char *kind = "-"; ///< "jump", "seam", "round" or "-": nothing.
+                const char *kind = "-"; ///< "jump", "seam", "round", "run" or "-": nothing.
                 int         size = 0;   ///< Texels.
                 float       free = 1.f; ///< How much of the way was good.
                 float       at = 0.f;   ///< Where on the way it happens, -1..1.
@@ -1589,6 +1649,27 @@ void prove( SceneS &s )
                 b.put( rest );
                 return f;
             };
+            // the scene as it runs on, at both ends of the way: what springs there, unless something as large does so
+            // with all at home
+            int        own_run = -1;
+            const auto runs = [&]( const std::vector<float> &to )
+            {
+                FailS f;
+                for ( float side : { -1.f, 1.f } )
+                {
+                    const SweepS w = b.run( posed( to, side ) );
+                    if ( w.cuts.empty() )
+                        continue;
+                    const auto most = []( const SweepS &x )
+                    { return x.cuts.empty() ? 0 : *std::max_element( x.jumps.begin(), x.jumps.end() ); };
+                    if ( own_run < 0 )
+                        own_run = most( b.run( home ) );
+                    if ( most( w ) > std::max( f.size, 2 * own_run + JumpTexels ) )
+                        f = { "run", most( w ), 0.f, side, 0, 0 };
+                }
+                b.put( rest );
+                return f;
+            };
             for ( int dir = 0; dir < 4; ++dir )
             {
                 std::vector<float> to = rest;
@@ -1601,11 +1682,13 @@ void prove( SceneS &s )
                     const bool goes = dir < 2 || ( dice >> 17 & 1u );
                     to[p] = goes ? ( dice >> 9 & 1u ? 1.f : -1.f ) * far_off[p] : 0.f;
                 }
-                FailS      f = jumps( to );
-                const int  pops = f.pops;
-                const bool jumped = *f.kind == 'j';
-                if ( !jumped )
-                    f = breaks( to );
+                std::function<FailS( const std::vector<float> & )> test = jumps;
+                FailS                                              f = test( to );
+                const int                                          pops = f.pops;
+                if ( *f.kind == '-' )
+                    f = ( test = breaks )( to );
+                if ( *f.kind == '-' && dir == 0 )
+                    f = ( test = runs )( to );
                 // Who takes part in it: one after the other stays at home, the best first; without whom it still
                 // happens is innocent.
                 std::string who;
@@ -1616,11 +1699,11 @@ void prove( SceneS &s )
                     {
                         const float was = one;
                         one = 0.f;
-                        if ( was != 0.f && *( jumped ? jumps( set ) : breaks( set ) ).kind == '-' )
+                        if ( was != 0.f && *test( set ).kind == '-' )
                             one = was;
                     }
                     // (they alone: another jump may have come first with all of them)
-                    const FailS alone = jumped ? jumps( set ) : breaks( set );
+                    const FailS alone = test( set );
                     f = *alone.kind != '-' ? alone : f;
                     for ( size_t p = 0; p < set.size(); ++p )
                     {

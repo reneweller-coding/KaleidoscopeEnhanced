@@ -194,6 +194,16 @@ public:
                : m_fragmentShaderFilename.empty() ? nullptr
                                                   : m_fragmentShaderFilename.c_str();
     }
+    /**  The vertex shader file, with its moving constants if it has any (a scene with a geometry of its own).
+     *
+     * @return
+     *   The file.
+     **/
+    const char *vertexFile() const
+    {
+        fragmentFile();
+        return ( m_modShape.empty() ? m_vertexShaderFilename : m_modShape ).c_str();
+    }
     /**  Whether fragmentFile() is decided already.  The first call reads the scene through (prepareModulation()), which
      * takes milliseconds: who only asks around, over all the scenes of a preset, asks this first.
      *
@@ -214,6 +224,19 @@ public:
      *   True for EffectShader itself; subclasses with their own program setup return false.
      **/
     virtual bool plainFragment() const { return true; }
+    /** What an effect draws, and so what of it may move (prepareModulation()). */
+    enum BodyE
+    {
+        FLAT,  ///< A picture: one fragment shader.
+        RIGID, ///< Models: their surface may move, but not their shape, their size or their place.
+        SOFT   ///< A geometry that is computed: its shape may move too.
+    };
+    /**  What this effect draws.
+     *
+     * @return
+     *   FLAT; a scene with a geometry of its own something else.
+     **/
+    virtual BodyE body() const { return FLAT; }
     /**  True once ensureCompiled() has successfully built the GL program.
      *
      * @return
@@ -1638,6 +1661,7 @@ protected:
     float                knobRest( size_t k, float &need ) const;
     mutable bool         m_modPrepared = false; ///< prepareModulation() ran.
     mutable std::string  m_modFile;             ///< The rewritten source ("" = the scene's own file).
+    mutable std::string  m_modShape; ///< The same for the vertex stage of a scene with a geometry of its own.
     static constexpr int ModSlots = 12;         ///< Numbers of a shader that can move at most.
     /** What each constant may do, and what it does (PlaceProbe.h). */
     mutable std::vector<placeprobe::KnownS::NumberS> m_modConstWay;
@@ -1709,7 +1733,14 @@ protected:
     /**  Reads the oldest pair and draws its conclusion. */
     void judgeLookPair();
     /**  The measuring run (PlaceProbe.h): hands the scene to the bench. */
-    void                                        probePlaces();
+    void probePlaces();
+    /**  Draws the scene once more, into a target out of sight that is bound: its uniforms and textures are set.
+     *
+     * @param values  It writes values, not colours: one thing over the other, nothing is added up. (in)
+     **/
+    virtual void paintBench( bool values );
+    /**  Builds the geometry as it is at another moment, for a scene whose geometry a program makes. */
+    virtual void                                buildBench( float, float ) {}
     mutable uint32_t m_modOwn = 0u; ///< The voices the scene shows itself (musicpatch::ownVoices()).
     musicpatch::Patch                           m_musicPatch;     ///< Which voice plays which place.
     AuditionS                                   m_audition;       ///< What the places do.

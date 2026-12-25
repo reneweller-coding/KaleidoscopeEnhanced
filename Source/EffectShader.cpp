@@ -6260,8 +6260,7 @@ void EffectShader::prepareModulation() const
     if ( !m_compileFile.empty() || m_fragmentShaderFilename.empty() )
         return;
     const std::string src = textFileRead( m_fragmentShaderFilename.c_str() );
-    // the walking labs walk on their own; a scene with a geometry of its own (Scene3D) keeps its knobs, whose
-    // vertex stages the scan does not read; and a transition keeps its constants (04.12.2026): it must end exactly in
+    // the walking labs walk on their own; and a transition keeps its constants (04.12.2026): it must end exactly in
     // the two scenes it joins, and its constants hold those ends -- a front that clears the frame at 1.07, an ease
     // that reaches 1 -- while it lasts seconds, not the minutes the modulators are made for.  213 transitions had up
     // to six constants moving; Push's ease stopped at two thirds of its way and the rest of it came in one frame at
@@ -6281,7 +6280,6 @@ void EffectShader::prepareModulation() const
             if ( e.prog.reads( r.first ) )
                 m_modOwn |= 1u << r.second;
     if ( src.empty() || src.find( "// @chainclasses" ) != std::string::npos
-         || m_fragmentShaderFilename.find( "Scene3D" ) != std::string::npos
          || m_fragmentShaderFilename.find( "Transitions" ) != std::string::npos
          || const_cast<EffectShader *>( this )->isWalkingLab() )
         return;
@@ -6303,13 +6301,28 @@ void EffectShader::prepareModulation() const
     }
     // What was measured of the scene (Engine/places.tsv); without it the scan has to do.  A measuring run moves every
     // number; one that proves the table moves what the table says.
-    const size_t              folder = m_fragmentShaderFilename.find_last_of( "\\/" ),
-                              dot = m_fragmentShaderFilename.rfind( ".frag" );
-    const std::string name = m_fragmentShaderFilename.substr( folder + 1,
-                                                              dot == std::string::npos ? dot : dot - folder - 1 );
+    const size_t folder = m_fragmentShaderFilename.find_last_of( "\\/" ),
+                 dot = m_fragmentShaderFilename.rfind( ".frag" );
+    // A scene with a geometry of its own has more stages; all of them are read, in the order they run, the generator
+    // last (as Tools/place_table.py does for the hash).
+    const BodyE                                      form = body();
+    std::vector<std::pair<std::string, std::string>> stages;
+    std::string                                      all = src;
+    for ( const char *ext : { ".vert", ".tesc", ".tese", ".geom", ".comp" } )
+        if ( form != FLAT )
+        {
+            const std::string s = textFileRead( ( m_fragmentShaderFilename.substr( 0, dot ) + ext ).c_str() );
+            if ( !s.empty() )
+                stages.emplace_back( ext, s );
+            all += s;
+        }
+    const std::string name =
+        ( form == FLAT ? "" : "Scene3D/" )
+        + m_fragmentShaderFilename.substr( folder + 1, dot == std::string::npos ? dot : dot - folder - 1 );
     const bool                probing = placeprobe::file() != nullptr, proving = placeprobe::proving();
-    const placeprobe::KnownS *known = probing && !proving ? nullptr : placeprobe::known( name, src );
-    if ( proving && !known )
+    const placeprobe::KnownS *known = probing && !proving ? nullptr : placeprobe::known( name, all );
+    // (what is in a space of its own only moves as it was measured: no scan tells what a corner does to the picture)
+    if ( ( proving || ( form != FLAT && !probing ) ) && !known )
         return;
     // A scene that draws over its own last picture adds up what a number does, frame after frame: 0.98 of the picture
     // moved a little is white or black after a second.  Its numbers stay; its knobs drift, and the music leaves them.
@@ -6338,7 +6351,7 @@ void EffectShader::prepareModulation() const
     const QString path = SettingsFile::writablePath( QString( "..\\cache\\modsrc\\" ) + QString::fromStdString( base ),
                                                      SettingsFile::UserDir::Cache );
     const std::string file = path.toLocal8Bit().constData();
-    const std::string side = file + ".scan";
+    const std::string side = file + ".scan", shape_file = file.substr( 0, file.rfind( '.' ) ) + ".vert";
     uint64_t          h = 1469598103934665603ull; // FNV-1a of the source and the scan's revision
     // (revision 7, 03.12.2026: a step of a cell's number is a switch -- ShaderModScan's m_spaceS; 8: a hash's
     // argument is one too; 9: a constant that is a region's whole value, compared, switches the region; 10,
@@ -6348,7 +6361,7 @@ void EffectShader::prepareModulation() const
     // in; 15: what moves the camera or the photo as a whole is marked, the music must not have it; 16: a factor of a
     // position that starts anew at its end stays, and so do the numbers of a scene that draws over its last picture;
     // 17: a knob is still the knob behind a clamp() or a sine, and inside a function: it moves the view as well)
-    for ( unsigned char c : src + ( known ? "#places 2 " + known->line : std::string( "#modscan 17" ) ) )
+    for ( unsigned char c : all + ( known ? "#places 2 " + known->line : std::string( "#modscan 17" ) ) )
         h = ( h ^ c ) * 1099511628211ull;
     char hs[24];
     snprintf( hs, sizeof hs, "%016llx", static_cast<unsigned long long>( h ) );
@@ -6388,45 +6401,86 @@ void EffectShader::prepareModulation() const
     {
         verdict.clear();
         slotText.clear();
-        const modscan::Scan scan( src, probing || !known ); // (what is in the table needs no judging)
+        const bool judging = probing || !known; // (what is in the table needs no judging)
+        // The stages in front of the fragments: which of their outputs carry a clock, and the vertex stage by itself if
+        // its shape may move.
+        std::vector<std::string>       clocks;
+        std::unique_ptr<modscan::Scan> shape;
+        std::set<std::string>          fixed; // knobs that stay
+        for ( const std::pair<std::string, std::string> &x : stages )
+        {
+            const bool generator = x.first == ".comp", corners = x.first == ".vert" && form == SOFT;
+            if ( !judging && !corners )
+                continue;
+            auto stage = std::make_unique<modscan::Scan>( x.second, judging, clocks );
+            for ( const std::string &n : names )
+                if ( judging && stage->uses( n )
+                     && ( generator || form == RIGID || !stage->clockUses( n ).empty() ) )
+                    fixed.insert( n ); // (the generator does not hear of it, a model keeps its shape)
+            if ( !generator )
+                clocks = stage->clockOuts();
+            if ( corners )
+                shape = std::move( stage );
+        }
+        const modscan::Scan scan( src, judging, clocks );
         for ( const std::string &n : names )
         {
             verdict[n] = known ? "-" : modscan::className( scan.classifyName( n ) );
-            if ( probing && !known && !scan.clockUses( n ).empty() )
+            if ( probing && !known && ( fixed.count( n ) || !scan.clockUses( n ).empty() ) )
                 verdict[n] = "time"; // (compared once as well, it would count as a step only)
-            if ( !known && scan.movesView( size_t( -1 ), n ) )
+            if ( !known
+                 && ( scan.movesView( size_t( -1 ), n )
+                      || ( shape && shape->uses( n ) && shape->movesView( size_t( -1 ), n ) ) ) )
                 verdict[n] += 'z';
         }
-        std::vector<modscan::Literal> lits;
-        if ( plainFragment() && !feedback )
+        std::vector<modscan::Literal> lits, corners;
+        if ( ( plainFragment() || form != FLAT ) && !feedback )
         {
-            std::vector<double> chosen = known ? known->values() : std::vector<double>();
-            chosen.resize( std::min<size_t>( chosen.size(), ModSlots ) );
-            lits = known     ? scan.numbers( chosen )
+            const auto chosen = [&]( bool of_shape )
+            {
+                std::vector<double> v = known ? known->values( of_shape ) : std::vector<double>();
+                v.resize( std::min<size_t>( v.size(), ModSlots ) );
+                return v;
+            };
+            lits = known     ? scan.numbers( chosen( false ) )
                    : probing ? scan.allNumbers( placeprobe::MaxNumbers )
                              : scan.pickLiterals( ModSlots );
+            if ( shape )
+                corners = known ? shape->numbers( chosen( true ) ) : shape->allNumbers( placeprobe::MaxNumbers );
+            for ( modscan::Literal &l : corners )
+                l.slot += known ? 0 : modscan::Scan::slotsOf( lits );
         }
-        const size_t slots_n = static_cast<size_t>( modscan::Scan::slotsOf( lits ) );
+        const size_t slots_n =
+            static_cast<size_t>( std::max( modscan::Scan::slotsOf( lits ), modscan::Scan::slotsOf( corners ) ) );
         slotText.assign( slots_n, std::string() );
         slotStill.assign( slots_n, 0 );
-        for ( const modscan::Literal &l : lits )
+        for ( const std::vector<modscan::Literal> *of : { &lits, &corners } )
         {
-            std::string &t = slotText[static_cast<size_t>( l.slot )];
-            t = t.empty() ? scan.tokens()[l.tok].s + " in " + l.where : t + "+"; // a plus per further place
-            if ( probing && !known ) // a letter per place: what the scan thinks of it
-                t += scan.angled( l.tok ) ? 'a' : modscan::className( l.cls )[0];
-            if ( !known && scan.movesView( l.tok ) )
-                slotStill[static_cast<size_t>( l.slot )] = 1;
+            const modscan::Scan &by = of == &lits ? scan : *shape;
+            for ( const modscan::Literal &l : *of )
+            {
+                std::string &t = slotText[static_cast<size_t>( l.slot )];
+                t = !t.empty() ? t + "+" // a plus per further place, a v for the vertex stage
+                               : ( of == &lits ? "" : "v" ) + by.tokens()[l.tok].s + " in " + l.where;
+                if ( probing && !known ) // a letter per place: what the scan thinks of it
+                    t += by.angled( l.tok ) ? 'a' : modscan::className( l.cls )[0];
+                if ( !known && by.movesView( l.tok ) )
+                    slotStill[static_cast<size_t>( l.slot )] = 1;
+            }
         }
         QDir().mkpath( QFileInfo( path ).absolutePath() );
-        if ( !lits.empty() || ( probing && plainFragment() ) )
+        const auto write = []( const std::string &to, const std::string &text )
         {
-            const std::string text = scan.rewrite( lits, probing );
-            if ( textFileRead( file.c_str() ) != text )
-            {
-                std::ofstream o( file, std::ios::binary );
-                o << text;
-            }
+            if ( textFileRead( to.c_str() ) == text )
+                return;
+            std::ofstream o( to, std::ios::binary );
+            o << text;
+        };
+        if ( slots_n > 0 || ( probing && ( plainFragment() || form != FLAT ) ) )
+        {
+            write( file, scan.rewrite( lits, probing, static_cast<int>( slots_n ) ) );
+            if ( shape )
+                write( shape_file, shape->rewrite( corners, false, static_cast<int>( slots_n ) ) );
         }
         if ( probing )
         {
@@ -6441,9 +6495,10 @@ void EffectShader::prepareModulation() const
                 if ( kv.second.back() == 'z' )
                     m_probe->notes.push_back( "view\t" + kv.first );
             if ( !known )
-                for ( const std::pair<int, int> &r : scan.rivals( lits ) )
-                    m_probe->notes.push_back( "rival\t" + slotText[static_cast<size_t>( r.first )] + "\t"
-                                              + slotText[static_cast<size_t>( r.second )] );
+                for ( const std::vector<modscan::Literal> *of : { &lits, &corners } )
+                    for ( const std::pair<int, int> &r : ( of == &lits ? scan : *shape ).rivals( *of ) )
+                        m_probe->notes.push_back( "rival\t" + slotText[static_cast<size_t>( r.first )] + "\t"
+                                                  + slotText[static_cast<size_t>( r.second )] );
         }
         else
         {
@@ -6477,9 +6532,12 @@ void EffectShader::prepareModulation() const
             m_modKnobWay.push_back( way );
         }
     }
-    if ( ( probing ? plainFragment() : !slotText.empty() ) && !textFileRead( file.c_str() ).empty() )
+    if ( ( probing ? plainFragment() || form != FLAT : !slotText.empty() )
+         && !textFileRead( file.c_str() ).empty() )
     {
         m_modFile = file;
+        if ( form == SOFT && !textFileRead( shape_file.c_str() ).empty() )
+            m_modShape = shape_file;
         m_modConsts = static_cast<int>( slotText.size() );
         m_modConstWay.assign( slotText.size(), placeprobe::KnownS::NumberS() );
         for ( size_t k = 0; k < slotText.size(); ++k )
@@ -6499,6 +6557,7 @@ void EffectShader::forgetModulation()
 {
     m_modPrepared = m_modWired = false;
     m_modFile.clear();
+    m_modShape.clear();
     m_modConsts = m_modConstsOn = 0;
     m_modConstWay.clear();
     m_modConstText.clear();
@@ -6684,8 +6743,9 @@ void EffectShader::startAudition()
     const float amount = std::clamp( M_ModAmount * M_ModUser * M_MusicPlay, 0.f, 2.f );
     m_musicPatch.start( m_modSeed * 1597334677u + 3u, amount );
     // The scenes themselves; an overlay or a transition keeps to the drift.
-    if ( !M_Voices || amount <= 0.f || !plainFragment()
-         || m_fragmentShaderFilename.find( "Scene2D" ) == std::string::npos )
+    if ( !M_Voices || amount <= 0.f
+         || ( body() == FLAT
+              && ( !plainFragment() || m_fragmentShaderFilename.find( "Scene2D" ) == std::string::npos ) ) )
         return;
     AuditionS &a = m_audition;
     for ( int k = 0; k < m_modConstsOn; ++k )
@@ -6788,14 +6848,16 @@ void EffectShader::stepAudition()
         Audition::StateS          s;
         l.pair = Audition::begin( s );
         glUniform2f( m_texSizeRcpUni, static_cast<float>( Audition::W ), static_cast<float>( Audition::H ) );
+        const auto paint = [this]
+        { paintBench( false ); };
         const float up = movePlace( p, x, 1, l.deep );
-        Audition::shoot( l.pair, 0 );
+        Audition::shoot( l.pair, 0, paint );
         const float down = movePlace( p, x, -1, l.deep );
-        Audition::shoot( l.pair, 1 );
+        Audition::shoot( l.pair, 1, paint );
         if ( l.deep ) // (with where it rests, at the same moment: what the ends are compared with)
         {
             movePlace( p, x, 0, true );
-            Audition::shoot( l.pair, 2 );
+            Audition::shoot( l.pair, 2, paint );
         }
         movePlace( p, 0.f, 0, false );
         glUniform2f( m_texSizeRcpUni, static_cast<float>( m_width ), static_cast<float>( m_height ) );
@@ -6868,15 +6930,26 @@ void EffectShader::judgeLookPair()
                 q.still ? ", still" : "" );
 }
 
+void EffectShader::paintBench( bool )
+{
+    glDrawArrays( GL_TRIANGLES, 0, 3 );
+}
+
 void EffectShader::probePlaces()
 {
     if ( !m_probe || !m_glReady || m_shProgId == 0 || m_modFile.empty()
-         || m_fragmentShaderFilename.find( "Scene2D" ) == std::string::npos || ++m_probeDraws < 25 )
+         || ( body() == FLAT && m_fragmentShaderFilename.find( "Scene2D" ) == std::string::npos )
+         || ++m_probeDraws < 25 )
         return;
     placeprobe::SceneS &s = *m_probe;
     s.name = fragmentName();
     s.prog = m_shProgId;
     s.size = m_texSizeRcpUni;
+    s.solid = body() != FLAT;
+    s.paint = [this]( bool values )
+    { paintBench( values ); };
+    s.build = [this]( float t, float progress )
+    { buildBench( t, progress ); };
     s.numbers = m_modConstText;
     for ( const placeprobe::KnownS::NumberS &n : m_modConstWay )
         s.ways.push_back( n.way );

@@ -201,11 +201,14 @@ class Scan
 public:
     /**  Lexes and structures a fragment shader, and spreads the clocks and the fragment coordinate.
      *
+     * A stage in front of it (a vertex shader) is read in the same way: its attributes stand for the coordinate.
+     *
      * @param src      The GLSL source. (in)
      * @param judging  False: only numbers() and rewrite() are wanted, nothing has to be followed through the source.
      *                 (in)
+     * @param clocks   Inputs that carry a growing clock (clockOuts() of the stage before). (in)
      **/
-    explicit Scan( const std::string &src, bool judging = true )
+    explicit Scan( const std::string &src, bool judging = true, const std::vector<std::string> &clocks = {} )
         : m_src( src )
     {
         lex();
@@ -213,9 +216,11 @@ public:
         if ( !judging )
             return;
         computeReach();
-        m_time = taintFromNames( { "sceneTime", "time", "iTime", "audioAdvance", "sceneAdvance", "audioHarmAdvance",
-                                   "audioPhase", "audioRotPhase", "audioChromaHue", "audioSectionAge" },
-                                 true );
+        std::vector<std::string> growing = { "sceneTime", "time", "iTime", "audioAdvance", "sceneAdvance",
+                                             "audioHarmAdvance", "audioPhase", "audioRotPhase", "audioChromaHue",
+                                             "audioSectionAge" };
+        growing.insert( growing.end(), clocks.begin(), clocks.end() );
+        m_time = taintFromNames( growing, true );
         std::vector<std::string> spatial = { "gl_FragCoord" };
         for ( const std::string &v : m_inputs )
             spatial.push_back( v );
@@ -231,6 +236,31 @@ public:
         m_round.round = true;
         spreadAll( m_round, false );
     }
+
+    /**  The outputs a growing clock reaches: what the next stage's Scan has to know of this one.
+     *
+     * @return
+     *   Their names; the members of a block by themselves.
+     **/
+    std::vector<std::string> clockOuts() const
+    {
+        std::vector<std::string> out;
+        for ( const std::string &n : m_outputs )
+        {
+            const auto at = m_varId.find( "::" + n );
+            if ( at != m_varId.end() && m_time.var[static_cast<size_t>( at->second )] )
+                out.push_back( n );
+        }
+        return out;
+    }
+    /**  Whether a function of the source reads or writes a name of file scope.
+     *
+     * @param name  The name. (in)
+     *
+     * @return
+     *   False for one that is only declared, or not there at all.
+     **/
+    bool uses( const std::string &name ) const { return m_varId.count( "::" + name ) > 0; }
 
     /**  What a knob (a uniform of the shader) may do.
      *
@@ -422,6 +452,9 @@ public:
      * The measured share of a movement of the whole picture (musicpatch::EffectS::glob) finds the same, unless
      * something stands still in front of it or the photo is too fine for the tiny picture.
      *
+     * A stage in front of the fragments has no picture yet, only an eye: what ends in it, or in an angle the bodies are
+     * turned by, moves the view.
+     *
      * @param lit   The literal's token, or -1. (in)
      * @param name  Without a literal the name of a uniform: a knob. (in)
      *
@@ -440,13 +473,24 @@ public:
         spreadAll( t, false );
         static const std::set<std::string> Camera = { "ro", "eye", "ta", "target", "lookAt", "camera", "focal", "fov",
                                                       "zoom", "photoZoom" };
+        const auto                         begins = []( const std::string &n, std::initializer_list<const char *> with )
+        {
+            return std::any_of( with.begin(), with.end(), [&]( const char *w )
+            { return n.rfind( w, 0 ) == 0; } );
+        };
         for ( const auto &v : m_varId )
         {
             const std::string bare = v.first.substr( v.first.rfind( ':' ) + 1 );
             if ( v.first != "::" + name && t.var[static_cast<size_t>( v.second )]
-                 && ( Camera.count( bare ) || bare.rfind( "cam", 0 ) == 0 ) )
+                 && ( Camera.count( bare ) || begins( bare, { "cam" } )
+                      || ( m_view.shape
+                           && ( bare == "dist"
+                                || begins( bare, { "eye", "look", "yaw", "pitch", "tilt", "roll", "orbit" } ) ) ) ) )
                 return true;
         }
+        if ( m_view.shape )
+            return begins( name, { "cam", "view", "eye", "look", "yaw", "pitch", "tilt", "roll", "orbit", "spin",
+                                   "axis", "dir", "turn", "zoom", "fov", "dist" } );
         bool scales = false, places = false;
         for ( size_t i = 0; i < m_tok.size(); ++i )
         {
@@ -616,7 +660,7 @@ public:
 
     /**  The places of given numbers: every candidate that holds one of them.
      *
-     * @param values  The numbers; the first has slot 0. (in)
+     * @param values  The numbers; the first has slot 0.  One that is no number stands for a slot of another stage. (in)
      *
      * @return
      *   The literals in source order, without class or score.
@@ -664,19 +708,21 @@ public:
      *
      * @param lits     The literals (from pickLiterals()), in source order. (in)
      * @param watched  For the measuring run. (in)
+     * @param slots_n  How many slots the array has: those of all the program's stages, for they share it; 0: these.
+     * (in)
      *
      * @return
      *   The rewritten source: the uniform declared after the version line, each literal c of slot i as
      *   (c*(1.0+kmodC_[i])).  The source unchanged when there is nothing to rewrite.
      **/
-    std::string rewrite( const std::vector<Literal> &lits, bool watched = false ) const
+    std::string rewrite( const std::vector<Literal> &lits, bool watched = false, int slots_n = 0 ) const
     {
         std::map<size_t, std::string> instead, before; // by token: what stands there then, and what comes before it
         for ( const Literal &l : lits )
             instead[l.tok] = "(" + m_tok[l.tok].s + "*(1.0+kmodC_[" + std::to_string( l.slot ) + "]))";
         std::string head, tail;
         if ( !lits.empty() )
-            head = "uniform float kmodC_[" + std::to_string( slotsOf( lits ) )
+            head = "uniform float kmodC_[" + std::to_string( std::max( slotsOf( lits ), slots_n ) )
                    + "]; // the moving constants (ShaderModScan.h)\n";
         std::string colour; // the output's name
         for ( size_t k = 0; watched && k + 2 < m_tok.size(); ++k )
@@ -766,6 +812,7 @@ private:
     struct ViewS
     {
         bool                           known = false; ///< The rest is there.
+        bool                           shape = false; ///< A stage in front of the fragments: it places the corners.
         Taint coord; ///< The place itself, not a pattern of it (m_coord), inside functions too.
         Taint                          place;         ///< Whatever depends on the place.
         std::vector<char>              open;          ///< Per token: a '(' opening a bounded call with the place in it.
@@ -801,6 +848,7 @@ private:
     std::vector<Stmt>                                   m_stmt;        ///< Its statements (in bodies).
     std::vector<char>                                   m_stmtConst;   ///< Per statement: a const declaration.
     std::vector<std::string>                            m_inputs;      ///< `in` variables at file scope.
+    std::vector<std::string>                            m_outputs;     ///< `out` variables at file scope.
     std::set<std::string>                               m_structs;     ///< Struct names.
     std::map<std::string, int> m_funcIdx; ///< Function name -> index (the last of an overloaded name: overload()).
     std::map<std::string, int>                          m_varId;       ///< "f::name" / "::name" -> variable id.
@@ -1107,20 +1155,23 @@ private:
                 continue;
             }
             size_t j = i;
-            bool   isIn = false;
+            bool   isIn = false, isOut = false;
             while ( j < m_tok.size() && m_tok[j].s != ";" )
             {
                 if ( m_tok[j].s == "{" )
                     j = match( j );
-                if ( j < m_tok.size() && m_tok[j].s == "in" )
-                    isIn = true;
+                if ( j < m_tok.size() )
+                {
+                    isIn = isIn || m_tok[j].s == "in";
+                    isOut = isOut || m_tok[j].s == "out";
+                }
                 ++j;
             }
-            if ( isIn )
+            if ( isIn || isOut )
                 for ( size_t k = i; k < j && k + 1 < m_tok.size(); ++k )
                     if ( m_tok[k].kind == Tok::IDENT && m_tok[k].depth == 0 && !isType( m_tok[k].s )
                          && ( m_tok[k + 1].s == ";" || m_tok[k + 1].s == "," || m_tok[k + 1].s == "[" ) )
-                        m_inputs.push_back( m_tok[k].s );
+                        ( isIn ? m_inputs : m_outputs ).push_back( m_tok[k].s );
             i = j + 1;
         }
         // pass 2: statements and locals per body
@@ -1566,6 +1617,7 @@ private:
     {
         if ( m_view.known )
             return;
+        m_view.shape = uses( "gl_Position" ) || uses( "attrA" ) || uses( "attrB" );
         std::vector<std::string> spatial = { "gl_FragCoord" };
         spatial.insert( spatial.end(), m_inputs.begin(), m_inputs.end() );
         m_view.coord = taintFromNames( spatial, true );

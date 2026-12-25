@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-r"""The places of the 2D scenes: which numbers and knobs may move, and what they do (docs/engine-internals.md (120)).
+r"""The places of the scenes: which numbers and knobs may move, and what they do (docs/engine-internals.md (120)).
 
 The modulation and the music move numbers inside the scenes' shaders.  Source/ShaderModScan.h reads from the text which
 ones may move; it has to hold back a third of them, because the text does not prove them harmless.  This tool has the
@@ -8,7 +8,11 @@ sight it is drawn again and again with one number at a time moved a little furth
 knobs.  A number that may move changes the picture little by little; one that may not makes a piece of it jump, dots blink
 or a seam open.  Then the numbers chosen move all together, as they do in the show, and nothing may jump there either.
 
-    python Tools/place_table.py --run                     # measure every 2D scene of Komplett (some hours)
+A 3D scene (its name: Scene3D/Aperture) has two stages whose numbers may move, the fragments' and, where its shape is
+computed, the corners' (a v before the number); of a scene with a loaded model only the surface moves.  Such a shader often
+has several entries in the preset, a model and other knobs each: all of them are measured, and the worst counts.
+
+    python Tools/place_table.py --run                     # measure every scene of Komplett (some hours)
     python Tools/place_table.py --run --part 3/16         # one of sixteen parts of them
     python Tools/place_table.py --run --scenes A,B        # only these (or @file)
     python Tools/place_table.py --run --missing           # what no run has measured yet, or in another version
@@ -68,6 +72,9 @@ CUTS = 3
 ROUNDS = 10
 SHRINK = 4
 SLOTS = 12                 # EffectShader::ModSlots
+# The stages of a 3D scene beside its fragments (EffectShader::prepareModulation()).
+STAGES = (".vert", ".tesc", ".tese", ".geom", ".comp")
+KNOB = re.compile(r'<float name="(\w+)" minValue="([^"]+)" maxValue="([^"]+)"')
 # What the program itself starts anew (PlaceProbe.cpp, Bench::what()).
 ENDS = ("the phrase ends", "a bar ends", "a beat ends", "the day ends", "the tune moves on", "a new part begins")
 
@@ -81,18 +88,42 @@ def fnv(data):
 
 
 def source_hash(path):
-    """FNV-1a of a shader's source as the program reads it: what the table's line is valid for."""
-    return fnv(open(path, "rb").read().replace(b"\r\n", b"\n"))
+    """FNV-1a of a shader's source as the program reads it, a 3D scene's other stages behind it in the order they run, the
+    generator last: what the table's line is valid for."""
+    every = [path] + ([path[:-5] + ext for ext in STAGES] if solid(path) else [])
+    return fnv(b"".join(open(p, "rb").read() for p in every if os.path.exists(p)).replace(b"\r\n", b"\n"))
+
+
+def solid(path):
+    """True for the source of a scene with a geometry of its own."""
+    return os.path.basename(os.path.dirname(path)) == "Scene3D"
 
 
 def scene_path(name):
-    """The source of a 2D scene."""
-    return os.path.join(ROOT, "Scene2D", name + ".frag")
+    """The source of a scene."""
+    return os.path.join(ROOT, *(name if "/" in name else "Scene2D/" + name).split("/")) + ".frag"
 
 
 def stem(name):
-    """A shader's name without folder and ending."""
-    return re.sub(r".*[\\/]", "", name).replace(".frag", "")
+    """A scene's name in the table from its shader's file: a 2D scene's without its folder."""
+    return re.sub(r".*(Scene3D)[\\/]+", r"\1/", name).replace(".frag", "") if "Scene3D" in name else re.sub(
+        r".*[\\/]", "", name).replace(".frag", "")
+
+
+def entries():
+    """Komplett's scenes: {name: [its entries]}."""
+    out = collections.OrderedDict()
+    for m in bench.BLOCK.finditer(io.open(bench.KOMPLETT, encoding="utf-8").read()):
+        f = re.search(r'file="([^"]+\.frag)"', m.group(0).split(">", 1)[0])
+        if f and m.group(1) == "TextureShader":
+            out.setdefault(stem(f.group(1)), []).append(m.group(0))
+    return out
+
+
+def uneven(blocks):
+    """The knobs that have another range in some entry of the scene: how far they may go was measured in halves of it."""
+    out = [dict((n, (float(a), float(b))) for n, a, b in KNOB.findall(b)) for b in blocks]
+    return {n for d in out for n in d if any(e.get(n) != d[n] for e in out)}
 
 
 def music(seconds):
@@ -114,8 +145,10 @@ def music(seconds):
 
 def feedback(name):
     """True for a scene that draws over its own last picture: what a number does adds up there, frame after frame, and a
-    single picture does not show it.  Its numbers stay (EffectShader::prepareModulation())."""
-    return "texPrevFrame" in io.open(scene_path(name), encoding="utf-8", errors="replace").read()
+    single picture does not show it; and for one that is drawn in two passes, of which the bench sees the first.  Their
+    numbers stay (EffectShader::prepareModulation())."""
+    text = io.open(scene_path(name), encoding="utf-8", errors="replace").read()
+    return "texPrevFrame" in text or "oitPass" in text
 
 
 def lines_of(path):
@@ -127,21 +160,22 @@ def lines_of(path):
 
 
 def run_chunk(kind, tag, names, scenes, plain, cross, keys):
-    """Shows some scenes for a second each while the program measures them (kind "raw") or proves the table ("proof");
-    returns the names it is done with.  What was run -- keys: a text per scene -- is written down before the start."""
+    """Shows some scenes, every entry of theirs, for a second each while the program measures them (kind "raw") or proves the
+    table ("proof"); returns the names it is done with.  What was run -- keys: a text per scene -- is written down before the
+    start, with the number of entries."""
     os.makedirs(WORK, exist_ok=True)
     preset = "TestPlaces%s" % tag
     path = os.path.join(ROOT, "Presets", preset + ".xml")
     raw = os.path.join(WORK, "%s_%s.tsv" % (kind, tag))
-    body = "".join(scenes[n] for n in names)
+    body = "".join("".join(scenes[n]) for n in names)
     body = re.sub(r' (?:min|max)TimeSolo="[^"]*"', "", body)
     body = body.replace("<TextureShader ", '<TextureShader minTimeSolo="1" maxTimeSolo="1" ') + plain + cross
     with io.open(raw[:-4] + ".hash", "w", encoding="utf-8") as o:
-        o.writelines("%s\t%s\n" % (n, keys[n]) for n in names)
+        o.writelines("%s\t%s\t%d\n" % (n, keys[n], len(scenes[n])) for n in names)
     with io.open(path, "w", encoding="utf-8") as o:
         o.write('<?xml version="1.0" encoding="utf-8" ?>\n<configuration ImageDirectory="..\\\\Images" ConfigurationName="%s"'
                 ' hidden="true" >\n%s</configuration>\n' % (preset, body))
-    secs = 2.0 * (len(names) + 2) + 6
+    secs = 2.0 * (sum(len(scenes[n]) for n in names) + 2) + 6
     wav = music(secs)
     ini = os.path.join(WORK, preset + ".ini")
     io.open(ini, "w").close()
@@ -166,14 +200,20 @@ def run_chunk(kind, tag, names, scenes, plain, cross, keys):
     for rest in (video, ini):
         if os.path.exists(rest):
             os.unlink(rest)
-    return {stem(f[0]) for f in lines_of(raw) if len(f) > 2 and f[2] == "done"}
+    done = collections.Counter(stem(f[0]) for f in lines_of(raw) if len(f) > 2 and f[2] == "done")
+    return {n for n in names if done[n] >= len(scenes[n])}
 
 
 def run_all(kind, names, keys, stamp):
     """Runs scenes in chunks; returns those that are done.  A scene that ends the program takes the ones behind it with it:
     they run again, in halves if nothing was done at all, until the one to blame is alone."""
-    scenes, plain, cross = bench.blocks()
-    work = [names[i:i + CHUNK] for i in range(0, len(names), CHUNK)]
+    scenes, (plain, cross) = entries(), bench.blocks()[1:]
+    work = [[]]
+    for n in names:
+        if work[-1] and sum(len(scenes[m]) for m in work[-1] + [n]) > CHUNK:
+            work.append([])
+        work[-1].append(n)
+    work = [w for w in work if w]
     done, alone, k = set(), [], 0
     while work:
         some = work.pop(0)
@@ -195,14 +235,20 @@ def run_all(kind, names, keys, stamp):
     return done
 
 
+def hashes(path):
+    """What a run was made for: {scene: (its text, its number of entries)}."""
+    return {f[0]: (f[1], int(f[2]) if len(f) > 2 else 1) for f in lines_of(path[:-4] + ".hash") if len(f) > 1}
+
+
 def measured(only=None):
-    """Everything measured: {scene: (hash, rows, notes)}, the newest finished run of a scene.  The notes: "view" (names the
+    """Everything measured: {scene: (hash, rows, notes)}, the newest finished run of a scene; the looks of its second entry
+    have numbers from 10 on, those of the third from 20 on.  The notes: "view" (names the
     music must not have), "rival" (pairs of names), "cut" (the scene's own seam), "wrap" ((size, look, text) of its own
     rounds that do not close)."""
     out, odd = {}, collections.Counter()
     for path in sorted(glob.glob(os.path.join(WORK, "raw_*.tsv")), key=os.path.getmtime, reverse=True):
-        keys = {f[0]: f[1] for f in lines_of(path[:-4] + ".hash") if len(f) == 2}
-        rows, notes, done = collections.defaultdict(list), {}, {}
+        keys = hashes(path)
+        rows, notes, done = collections.defaultdict(list), {}, collections.defaultdict(list)
         for f in lines_of(path):
             n = stem(f[0])
             if n not in keys or n in out or (only and n != only):
@@ -215,6 +261,7 @@ def measured(only=None):
                     d[k] = float(d[k])
                 for k in "look steps fine pops seam hard looked".split():
                     d[k] = int(d[k])
+                d["look"] += 10 * len(done[n])
                 d["cuts"] = [] if d["cuts"] == "-" else [float(x) for x in d["cuts"].split(",")]
                 rows[n].append(d)
             elif what == "view" and len(f) == 4:
@@ -225,14 +272,14 @@ def measured(only=None):
                 note["cut"] = max(note["cut"], int(f[3]))
             elif what == "wrap" and len(f) == 9:
                 if int(f[6]) and int(f[7]) > 0:
-                    note["wrap"].append((int(f[7]), int(f[1]), f[8]))
+                    note["wrap"].append((int(f[7]), int(f[1]) + 10 * len(done[n]), f[8]))
             elif what == "done" and len(f) == 4:
-                done[n] = sum(int(x) for x in re.findall(r"(\d+) (?:numbers|knobs)", f[3]))
+                done[n].append(sum(int(x) for x in re.findall(r"(\d+) (?:numbers|knobs)", f[3])))
             else:
                 odd[os.path.basename(path)] += 1
         for n, has in done.items():
-            if rows.get(n) or not has: # (it has places, but no row of them is readable: another build's)
-                out[n] = (keys[n], rows.get(n, []), notes[n])
+            if len(has) >= keys[n][1] and (rows.get(n) or not any(has)): # (places, but no readable row: another build's)
+                out[n] = (keys[n][0], rows.get(n, []), notes[n])
     if odd:
         print("not read, another build's format: %s" % ", ".join("%d rows of %s" % (c, f) for f, c in odd.most_common(5)))
     return out
@@ -340,7 +387,7 @@ def choose(ps, notes):
         if not smooth(p) or free < (0.03 if p["kind"] == "const" else 0.2):
             continue
         if p["kind"] == "knob":
-            if not p["switch"] and p["best"] > SHOWS:
+            if not p["switch"] and p["best"] > SHOWS and p["key"] not in notes.get("uneven", ()):
                 knobs.append((p, free))
             continue
         shows = max(p["shows"] * free, 0.5 * p["best"] * free / max(p["way"], 1e-6))
@@ -376,24 +423,25 @@ def table_line(name, h, rows, notes, limit):
 def write_table(have=None, tell=True):
     """Engine/places.tsv from everything measured, without what the proofs took back; returns its lines by scene.  A scene
     that was not measured here keeps the line it has, as long as its source is still the same."""
-    have, limit = measured() if have is None else have, limits()
+    have, limit, blocks = measured() if have is None else have, limits(), entries()
     old = {f[0]: "\t".join(f) for f in lines_of(TABLE) if len(f) == 4 and f[0][:1] != "#"}
     out, stale, kept = collections.OrderedDict(), 0, 0
     for n in sorted(set(have) | set(old)):
         h = source_hash(scene_path(n)) if os.path.exists(scene_path(n)) else ""
         if n in have and have[n][0] == h:
-            out[n] = table_line(n, h, have[n][1], have[n][2], limit[n, h])
+            out[n] = table_line(n, h, have[n][1], dict(have[n][2], uneven=uneven(blocks.get(n, []))), limit[n, h])
         elif n in old and old[n].split("\t")[1] == h:
             out[n] = old[n]
             kept += 1
         else:
             stale += 1
     with io.open(TABLE, "w", encoding="utf-8", newline="\n") as o:
-        o.write("# The places of the 2D scenes, measured by Tools/place_table.py (docs/engine-internals.md (120)): the shader; the\n"
-                "# hash of its source; the numbers that may move, the best first, each with how far it may go to either side\n"
-                "# (relative), a z if the music must not have it, and the most it does: how much of the picture changes, how far\n"
-                "# things move, how far the picture as a whole, and its light; the knobs that may (halves of their range), with\n"
-                "# the places they may not pass.  A scene that has changed since falls back to the scan.\n")
+        o.write("# The places of the scenes, measured by Tools/place_table.py (docs/engine-internals.md (120)): the shader; the\n"
+                "# hash of its source; the numbers that may move, the best first (a v: in the vertex stage), each with how far it\n"
+                "# may go to either side (relative), a z if the music must not have it, and the most it does: how much of the\n"
+                "# picture changes, how far things move, how far the picture as a whole, and its light; the knobs that may (halves\n"
+                "# of their range), with the places they may not pass.  A 2D scene that has changed since falls back to the scan,\n"
+                "# a 3D scene rests.\n")
         o.writelines(line + "\n" for line in out.values())
     if tell:
         found, open_ = proofs(), 0
@@ -416,17 +464,18 @@ def proofs():
     where it stood -- a number how far off, a knob where in its range}, the call whose round does not close)."""
     out = {}
     for path in glob.glob(os.path.join(WORK, "proof_*.tsv")):
-        keys = {f[0]: f[1] for f in lines_of(path[:-4] + ".hash") if len(f) == 2}
-        bad, done = collections.defaultdict(list), set()
+        keys = hashes(path)
+        bad, done = collections.defaultdict(list), collections.Counter()
         for f in lines_of(path):
             n = stem(f[0])
             if len(f) == 10 and f[2] == "joint" and f[4] != "-":
                 who = {} if f[8] == "-" else {x.split(" ")[0].split("=")[0]: float(x.rsplit("=", 1)[1]) for x in f[8].split(",")}
                 bad[n].append((f[4], float(f[6]), who, f[9]))
             elif len(f) > 2 and f[2] == "done":
-                done.add(n)
-        for n in done & set(keys):
-            out[n, keys[n]] = bad[n]
+                done[n] += 1
+        for n, (key, count) in keys.items():
+            if done[n] >= count:
+                out[n, key] = bad[n]
     return out
 
 
@@ -520,8 +569,8 @@ def main():
         text = io.open(a.scenes[1:], encoding="utf-8").read() if a.scenes[0] == "@" else a.scenes
         wish = [n for n in re.split(r"[,\s]+", text) if n]
     if a.run:
-        scenes = bench.blocks()[0]
-        names = sorted(n for n in scenes if os.path.exists(scene_path(n)) and not bench.lab_kind(n) and not feedback(n))
+        names = sorted(n for n in entries() if os.path.exists(scene_path(n)) and not feedback(n)
+                       and (solid(scene_path(n)) or not bench.lab_kind(n)))
         if wish:
             print("".join("%s has no numbers to measure\n" % n for n in wish if n not in names), end="")
             names = [n for n in wish if n in names]
@@ -548,7 +597,7 @@ def main():
                       " a switch" if p["switch"] else " limit %.2f" % p["limit"] if p["limit"] < 9 else "",
                       "" if smooth(p) else "  NOT SMOOTH" if p["swept"] else "  shows nothing"))
         print("own seam %d, rivals %s, rounds that do not close %s" % (notes["cut"], notes["rival"], notes["wrap"]))
-        print(table_line(a.show, h, rows, notes, limit))
+        print(table_line(a.show, h, rows, dict(notes, uneven=uneven(entries().get(a.show, []))), limit))
         return 0
     if a.faults:
         for n, (h, rows, notes) in sorted(measured().items()):

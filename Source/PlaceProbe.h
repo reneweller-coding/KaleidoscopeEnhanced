@@ -68,6 +68,7 @@ struct KnownS
     struct NumberS
     {
         double value = 0.;    ///< The number as it stands in the source.
+        bool   shape = false; ///< It stands in the vertex stage of a scene with a geometry of its own.
         float  way = 0.f;     ///< How far it may go to either side, relative.
         bool   still = false; ///< It moves the camera or the photo as a whole: nothing for the music.
         float  vis = 0.f;     ///< The largest effect that was measured (musicpatch::EffectS::vis).
@@ -104,17 +105,29 @@ struct KnownS
     std::vector<NumberS>         numbers; ///< The numbers, the best first.
     std::map<std::string, KnobS> knobs;   ///< The knobs by name.
 
-    /**  The values of the numbers, for ShaderModScan's Scan::numbers().
+    /**  The values of one stage's numbers, for ShaderModScan's Scan::numbers().
+     *
+     * @param shape  Those of the vertex stage, not of the fragments. (in)
      *
      * @return
-     *   The values, the best first.
+     *   The values, the best first; no number (NaN) where one of the other stage stands.
      **/
-    std::vector<double> values() const;
+    std::vector<double> values( bool shape = false ) const;
+    /**  Reads a line of the table.
+     *
+     * @param line  The line. (in)
+     * @param name  The scene's name. (out)
+     * @param hash  The hash of its source. (out)
+     *
+     * @return
+     *   What it says.
+     **/
+    static KnownS of( const std::string &line, std::string &name, std::string &hash );
 };
 /**  Looks a scene up in Engine/places.tsv (Tools/place_table.py writes it; read once).
  *
- * @param name  The shader's name, without folder and ending. (in)
- * @param src   Its source. (in)
+ * @param name  The shader's name, without folder and ending; "Scene3D/..." for one with a geometry of its own. (in)
+ * @param src   Its source; with a geometry the other stages' behind it. (in)
  *
  * @return
  *   What was measured, or null: nothing, or the source has changed since.
@@ -196,16 +209,21 @@ struct SceneS
         float         at = 0.f; ///< Where it was rolled, -1..1 of its range.
         KnownS::KnobS known;    ///< What the table says (prove()).
     };
-    std::string              name;      ///< The shader as the preset spells it.
-    GLuint                   prog = 0;  ///< The program, rewritten with the run's handles (modscan::Scan::rewrite()).
-    GLint                    size = -1; ///< The uniform that holds the picture's size.
-    std::vector<std::string> numbers;   ///< Per slot of kmodC_: the number and where it stands.
-    std::vector<float>       ways;      ///< How far each may go (prove()).
-    std::vector<KnobS>       knobs;     ///< The knobs.
-    std::vector<std::string> sites;     ///< The calls in which a clock starts a new round (modscan::Scan::sites()).
-    std::vector<std::string> notes;     ///< Lines for the file: what the scan says of the numbers.
-    int                      looks = 3; ///< At how many moments it is looked at.
-    std::function<void()>    roll;      ///< Rolls every uniform anew, uploads it and fills in KnobS::at.
+    std::string                        name;                 ///< The shader as the preset spells it.
+    GLuint prog = 0; ///< The program, rewritten with the run's handles (modscan::Scan::rewrite()).
+    GLint                              size = -1;            ///< The uniform that holds the picture's size.
+    std::vector<std::string>           numbers;              ///< Per slot of kmodC_: the number and where it stands.
+    std::vector<float>                 ways;                 ///< How far each may go (prove()).
+    std::vector<KnobS>                 knobs;                ///< The knobs.
+    std::vector<std::string> sites; ///< The calls in which a clock starts a new round (modscan::Scan::sites()).
+    std::vector<std::string>           notes;                ///< Lines for the file: what the scan says of the numbers.
+    int                                looks = 3;            ///< At how many moments it is looked at.
+    bool solid = false; ///< It has a geometry of its own: a camera that travels while it is shown.
+    std::function<void( bool values )> paint; ///< Draws it into the target that is bound; with values one thing over
+                                              ///< the other, not their light added up (Bench::values()).
+    std::function<void( float time, float progress )> build; ///< Builds the geometry of a moment, if a program makes
+                                                             ///< it.
+    std::function<void()> roll; ///< Rolls every uniform anew, uploads it and fills in KnobS::at.
 };
 /**  Measures what every number and every knob does (needs the current GL context) and writes it into file().
  *

@@ -21,6 +21,7 @@
 
 #include "glcore.h"
 
+#include <functional>
 #include <vector>
 
 /** @class Audition
@@ -62,12 +63,19 @@ public:
      *   The number of the pair to draw.
      **/
     static unsigned begin( StateS &s );
-    /**  Draws the bound program into the tiny picture and asks for it to be read back.
+    /**  Draws the scene into the tiny picture and asks for it to be read back.
      *
-     * @param pair  The pair's number. (in)
-     * @param side  0 the first picture of the pair, 1 the second, 2 one of the place at rest. (in)
+     * @param pair   The pair's number. (in)
+     * @param side   0 the first picture of the pair, 1 the second, 2 one of the place at rest. (in)
+     * @param paint  Draws; its program is bound. (in)
      **/
-    static void shoot( unsigned pair, int side );
+    static void shoot( unsigned pair, int side, const std::function<void()> &paint );
+    /**  Gives the framebuffer that is bound a depth buffer, for scenes with a geometry of their own.
+     *
+     * @param w  Its width. (in)
+     * @param h  Its height. (in)
+     **/
+    static void addDepth( int w, int h );
     /**  Puts back the state begin() kept.
      *
      * @param s  The state. (in)

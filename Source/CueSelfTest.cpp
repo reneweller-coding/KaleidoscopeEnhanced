@@ -2975,6 +2975,81 @@ void musicPatchChecks()
                    && std::fabs( aside + little - hi ) < 1e-3f,
                "a knob knows the jumps to either side of it, and makes room between them" );
     }
+    // A scene with a geometry of its own: the clock comes to the fragments through what the corners hand on, the two
+    // stages share the slots, and in front of the picture only what moves the eye or turns the bodies is the view.
+    {
+        const modscan::Scan corners( "#version 330 core\n"
+                                     "layout( location = 0 ) in vec4 attrA;\n"
+                                     "uniform mat4 projM;\n"
+                                     "uniform mat4 viewM;\n"
+                                     "uniform float sceneTime;\n"
+                                     "uniform float bulgeP;\n"
+                                     "uniform float camDistP;\n"
+                                     "uniform float spinP;\n"
+                                     "uniform float restP;\n"
+                                     "out vec3 vPos;\n"
+                                     "out float vGlow;\n"
+                                     "flat out int vWho;\n"
+                                     "void main()\n"
+                                     "{\n"
+                                     "    float yaw = spinP * 0.35 * sin( 0.2 * sceneTime );\n"
+                                     "    vec3 q = attrA.xyz * ( 1.0 + 0.27 * bulgeP * sin( attrA.w * 5.3 ) );\n"
+                                     "    q.xz = mat2( cos( yaw ), -sin( yaw ), sin( yaw ), cos( yaw ) ) * q.xz;\n"
+                                     "    vec3 cam = vec3( 0.0, 0.0, 4.7 * camDistP );\n"
+                                     "    vPos = q + vec3( 0.0, 0.0, 0.6 * sceneTime );\n"
+                                     "    vGlow = 0.5 + 0.41 * sin( attrA.w );\n"
+                                     "    vWho = gl_VertexID / 3;\n"
+                                     "    gl_Position = projM * viewM * vec4( q - cam, 1.0 );\n"
+                                     "}\n" );
+        const std::string   surface = "#version 330 core\n"
+                                      "in vec3 vPos;\n"
+                                      "in float vGlow;\n"
+                                      "out vec4 FragColor;\n"
+                                      "void main()\n"
+                                      "{\n"
+                                      "    float a = sin( vPos.z * 3.3 );\n"
+                                      "    float b = smoothstep( 0.17, 0.83, vGlow * 1.7 );\n"
+                                      "    FragColor = vec4( vec3( a * b ), 1.0 );\n"
+                                      "}\n";
+        const auto          clocks = corners.clockOuts();
+        const modscan::Scan fed( surface, true, clocks ), alone( surface );
+        const auto          offered = []( const modscan::Scan &sc, double v, bool as_view )
+        {
+            for ( const modscan::Literal &l : sc.allNumbers( 72 ) )
+                if ( std::fabs( l.value - v ) < 1e-6 )
+                    return !as_view || sc.movesView( l.tok );
+            return false;
+        };
+        const auto view = [&]( const char *n )
+        { return corners.movesView( size_t( -1 ), n ); };
+        check( clocks == std::vector<std::string>{ "vPos" } && !offered( fed, 3.3, false )
+                   && offered( fed, 1.7, false ) && offered( alone, 3.3, false ),
+               "a clock is followed from the corners to the fragments",
+               clocks.empty() ? "nothing carries it" : clocks[0] );
+        check( view( "camDistP" ) && view( "spinP" ) && !view( "bulgeP" ) && corners.uses( "bulgeP" )
+                   && !corners.uses( "restP" ) && offered( corners, 0.35, true ) && offered( corners, 4.7, true )
+                   && offered( corners, 0.27, false ) && !offered( corners, 0.27, true )
+                   && offered( corners, 5.3, false ) && !offered( corners, 5.3, true ),
+               "in front of the picture only the eye and the turning are the view",
+               std::string( view( "camDistP" ) ? "eye " : "" ) + ( view( "spinP" ) ? "turn " : "" )
+                   + ( view( "bulgeP" ) ? "bulge" : "" ) );
+        std::string              name, hash;
+        const placeprobe::KnownS line = placeprobe::KnownS::of(
+            "Scene3D/Bulge\t0123\t0.27:0.31/2/0.1/0/0.3 v0.27:0.12z/4/0.2/0/0.1 1.7:0.45/1/0/0/0.9\tbulgeP:0.80@0.250",
+            name, hash );
+        const std::vector<double> of_surface = line.values(), of_shape = line.values( true );
+        const auto                in_shape = corners.numbers( of_shape ), in_surface = fed.numbers( of_surface );
+        const std::string text = corners.rewrite( in_shape, false, 3 ), other = fed.rewrite( in_surface, false, 3 );
+        check( name == "Scene3D/Bulge" && line.numbers.size() == 3 && line.numbers[1].shape && line.numbers[1].still
+                   && !line.numbers[0].shape && line.numbers[2].gain == 0.9f && of_surface.size() == 3
+                   && of_shape.size() == 3 && in_shape.size() == 1 && in_shape[0].slot == 1 && in_surface.size() == 1
+                   && in_surface[0].slot == 2
+                   && text.find( "uniform float kmodC_[3]" ) != std::string::npos
+                   && text.find( "(0.27*(1.0+kmodC_[1]))" ) != std::string::npos
+                   && other.find( "uniform float kmodC_[3]" ) != std::string::npos
+                   && other.find( "(1.7*(1.0+kmodC_[2]))" ) != std::string::npos,
+               "the stages of a scene share the table's line and its slots" );
+    }
     const mp::EffectS shift = effect( []( float &u, float &, float k )
     { u += 0.5f * k; }, 0.f );
     const mp::EffectS zoom = effect( []( float &u, float &v, float k )
