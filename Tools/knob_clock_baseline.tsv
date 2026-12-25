@@ -1651,6 +1651,9 @@ Scene3D/LanternWheels.vert	audioSwell	glim: return WARM * 0.030 + sum * ( 1.00 +
 Scene3D/LanternWheels.vert	hueP	glim: sum += w * v . x * mix ( [c] * c * 1.3 , vec3 ( 1.0 , 0.72 , 0.42 ) , 0.16 )
 Scene3D/LongShadow.frag	audioKick	main: [else] col += lit ( k , v , normalize ( vec3 ( 0.2 , 1.0 , 0.25 ) ) , vec3 ( 1.0 , 0.82 , 0.58 ) * 1.5 * beat ) + k . lamps * ( 1.0 + run * 1.0 )
 Scene3D/LongShadow.frag	audioSwell	main: [else] col += lit ( k , v , normalize ( vec3 ( 0.2 , 1.0 , 0.25 ) ) , vec3 ( 1.0 , 0.82 , 0.58 ) * 1.5 * beat ) + k . lamps * ( 1.0 + run * 1.0 )
+Scene3D/MarbleSpiral.vert	audioBarPhase	main: n = [in_] * n . x + vec3 ( 0.0 , n . y , 0.0 ) + cross ( in_ , vec3 ( 0.0 , 1.0 , 0.0 ) ) * n . z
+Scene3D/MarbleSpiral.vert	audioBarPhase	main: n = [way] * n . x + up * n . y + side * n . z
+Scene3D/MarbleSpiral.vert	audioBarPhase	main: up = normalize ( up - [way] * dot ( up , way ) )
 Scene3D/NebulaTrawlers.frag	hueP	main: col += [tones] * spark . x * ( 0.55 + 1.1 * loud )
 Scene3D/OvergrownHall.frag	hueP	main: col += [hsv2rgb] ( vec3 ( hueP / 6.2831853 + 0.12 * ( spark . y - 0.5 ) , 0.55 , 1.0 ) ) * spark . x * ( 0.55 + 1.2 * loud )
 Scene3D/RainPort.frag	audioKick	field: col += c * streak * shine * 0.85 * ( 1.0 + 0.18 * [audioKick] )

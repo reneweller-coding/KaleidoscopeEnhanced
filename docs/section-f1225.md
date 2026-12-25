@@ -8,6 +8,8 @@ are this project's own designs, built like the rest of the workshop (`Tools/work
 |---|---|---|---|---|---|
 | **LanternWheels** | FerrisWheelNight | WheelSpokes, WheelCabins (`fair.py`) | 24,784 + 4,072 | 48 times: three wheels of sixteen pairs | 3.8 + 1.6 MB |
 | **FlapCanyon** | SplitFlapDepartureBoard | FlapPanel (`flaps.py`) | 6,456 | 270 panels, 3,240 modules | 1.4 MB |
+| **PatchHall** | ModularSynthPatchbay | SynthRack, SynthCables (`synth.py`) | 22,624 + 7,168 | 60 racks, up to 480 cables | 3.3 + 0.4 MB |
+| **MarbleSpiral** | MarbleRunTrack | RunTrack, RunColumn (`marbles.py`) | 3,696 + 4,512 | 192 pieces of track, 12 segments of the column | 0.5 + 1.4 MB |
 
 **LanternWheels.**  Three wheels of 210 m stand in the sea before a coast at night; the camera passes over the water, along a rim, through the
 hubs, between the spokes or looks up from the pier.
@@ -33,3 +35,26 @@ hubs, between the spokes or looks up from the pier.
   solutions and drew hard curved edges on the floor.
 * In a housing whose bevel is wider than the frame that is left, the outline and the hole cross and the ear clipping closes the opening with a
   triangle; the housing's bevel is therefore 5 mm.
+
+**PatchHall.**  A modular synthesiser as large as a cathedral: racks as the walls of a hall that lean together overhead, or as the floor of a
+valley.  No make, no word, no sign.
+
+* `python Tools/workshop/synth.py` prints the places of the knobs and the jacks as constants for the shaders; after a change of the rack they
+  have to be copied over, or the knobs turn round the wrong axes and the plugs miss their holes.
+* The knobs lie 30 m in front of the rack in the file; the vertex shader finds the nearest axis in the list and turns them.  The angle is one
+  function in both stages, for the ring of lamps round a large knob is lit as far as the knob is turned.
+* A cable is a straight tube in the file.  The vertex shader hangs it as a Bezier curve that sags from a jack of its rack to one of a rack
+  nearby, a plug at each end stays straight.  The racks lie between corners they share with their neighbours, so no gap opens where the hall winds.
+* The camera's way is a function of the place along the hall alone.  So a cable knows where the camera will pass: it finds its closest point and
+  is pushed aside there in one bow.  Pushing every point for itself made kinks.
+* Every module is a band of the spectrum (jacks, meters, lamps, the curve on the screen).  A light leaves through the cables on every beat.
+
+**MarbleSpiral.**  Brass rails in the dark, balls of glass with a light in them: three spirals round a column clad in enamel (the photo), or a
+braid of seven tracks with corkscrews round the way through open space.
+
+* One piece of track of 8 m, its ball and its strut are one instance; `course()` gives the way of the balls, the rails follow it.
+* The balls run two pieces a bar, plus a slow drift of their own.  When the bar's position falls from 1 to 0, every ball has taken the place of
+  the next, so nothing jumps as long as all that hangs on `phase()` repeats with it: a ball's ribbon of glass turns one and a half times a piece,
+  which is three whole turns a bar, and the colour belongs to the track, not to the ball.
+* The second camera rides between two spirals of the same pitch, on a third one: so it never crosses a track.
+* Metal only looks like metal if what it mirrors has a dark and a bright side: `world()` is the photo all round, dark below, bright above.

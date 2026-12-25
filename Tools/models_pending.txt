@@ -11,6 +11,10 @@ MusicBoxBarrel.glb
 MusicBoxWorks.glb
 OrreryFrame.glb
 OrreryWheels.glb
+RunColumn.glb
+RunTrack.glb
+SynthCables.glb
+SynthRack.glb
 TurbineRotor.glb
 TurbineTower.glb
 WheelCabins.glb
