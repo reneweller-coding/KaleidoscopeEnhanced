@@ -4,8 +4,8 @@
 /*! @file
  *
  *  @brief
- *  Implementation of ScoreCues.h: the OSC decoder and its dialects, the cue file's lines, ScoreCueFile and the
- *  ScoreCues accumulator.
+ *  Implementation of ScoreCues.h: the OSC decoder and its dialects, the notes and layers, the cue file's lines,
+ *  ScoreCueFile and the ScoreCues accumulator.
  *
  *  @author René Weller
  */
@@ -16,6 +16,7 @@
 #include <QtCore/QFile>
 
 #include <algorithm>
+#include <climits>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -316,6 +317,93 @@ bool decodeDialect( const char *address, const char *data, int size, int pos, Sc
     return false;
 }
 
+/** The family's prefixes, in the order ScoreNotes counts their senders. */
+const char *const Prefixes[ScoreNotes::Senders] = { "/phos", "/tot", "/parh", "/eph", "/noct" };
+
+/** The highest pitch a note may have, a MIDI number: 21 kHz, where hearing ends. */
+const float HighestPitch = 136.f;
+
+/**  Whether an address names a note or a layer: `/<prefix>/note`, `/<prefix>/layer`, the same for every generator.
+ *
+ * @param address  The address. (in)
+ * @param out      The cue; its kind and its sender are set. (in,out)
+ *
+ * @return
+ *   true for one of the two.
+ **/
+bool soundAddress( const char *address, ScoreCue &out )
+{
+    for ( int i = 0; i < ScoreNotes::Senders; ++i )
+    {
+        const size_t len = strlen( Prefixes[i] );
+        if ( strncmp( address, Prefixes[i], len ) != 0 )
+            continue;
+        const bool note = strcmp( address + len, "/note" ) == 0;
+        if ( !note && strcmp( address + len, "/layer" ) != 0 )
+            continue;
+        out.kind = note ? ScoreCue::KindE::NOTE : ScoreCue::KindE::LAYER;
+        out.sender = i;
+        return true;
+    }
+    return false;
+}
+
+/**  Takes over the numbers of a note or a layer if they are in their ranges.
+ *
+ * @param number  The note's id or the layer's number. (in)
+ * @param first   The note's pitch or the layer's level. (in)
+ * @param second  The note's velocity or the layer's brightness. (in)
+ * @param out     The cue, its kind known; receives them. (in,out)
+ *
+ * @return
+ *   false for a number out of its range, or none at all (NaN).  A velocity, a level or a brightness may miss 0..1 by
+ *   a thousandth, as sums of floats do; it is put right.
+ **/
+bool soundNumbers( int number, float first, float second, ScoreCue &out )
+{
+    const auto unit = []( float &v )
+    {
+        const bool good = v >= -0.001f && v <= 1.001f;
+        v = std::clamp( v, 0.f, 1.f );
+        return good;
+    };
+    out.index = number;
+    if ( !unit( second ) )
+        return false;
+    if ( out.kind == ScoreCue::KindE::NOTE )
+    {
+        out.pitch = first;
+        out.level = second;
+        // Below zero there is one id only: -1 ends every note of its sender, so it comes with the velocity 0.
+        return first >= 0.f && first <= HighestPitch && ( number >= 0 || ( number == -1 && second <= 0.f ) );
+    }
+    const bool good = unit( first );
+    out.level = first;
+    out.bright = second;
+    return good && number >= 0 && number < ScoreNotes::MaxLayers;
+}
+
+/**  A note or a layer on the wire, after its address: `,iffs` and exactly these four arguments.
+ *
+ * @param data  The datagram. (in)
+ * @param size  Its length in bytes. (in)
+ * @param pos   Offset of the type tag string. (in)
+ * @param out   The cue, its kind and sender known; receives the rest. (in,out)
+ *
+ * @return
+ *   true when it is well formed.
+ **/
+bool decodeSound( const char *data, int size, int pos, ScoreCue &out )
+{
+    char tags[16];
+    if ( !readString( data, size, pos, tags, sizeof( tags ) ) || strcmp( tags, ",iffs" ) != 0 || pos + 12 > size )
+        return false;
+    if ( !soundNumbers( readInt( data, pos ), readFloat( data, pos + 4 ), readFloat( data, pos + 8 ), out ) )
+        return false;
+    pos += 12;
+    return readString( data, size, pos, out.text, sizeof( out.text ) ) && pos == size;
+}
+
 } // namespace
 
 bool decodeScoreCue( const char *data, int size, ScoreCue &out )
@@ -328,6 +416,8 @@ bool decodeScoreCue( const char *data, int size, ScoreCue &out )
     char address[40];
     if ( !readString( data, size, pos, address, sizeof( address ) ) )
         return false;
+    if ( soundAddress( address, out ) )
+        return decodeSound( data, size, pos, out );
     int kind = -1;
     for ( int i = 0; i < 5; ++i )
         if ( strcmp( address, Addresses[i] ) == 0 )
@@ -412,6 +502,27 @@ int parseScoreCueLine( const char *line, double &seconds, ScoreCue &out )
     seconds = strtod( field[0].c_str(), &end );
     if ( end == field[0].c_str() || *end != 0 || seconds < 0.0 )
         return -1;
+    const size_t args = field.size() - 2;
+    if ( soundAddress( field[1].c_str(), out ) )
+    {
+        if ( args != 4 )
+            return -1;
+        const long long number = strtoll( field[2].c_str(), &end, 10 );
+        if ( end == field[2].c_str() || *end != 0 || number < -1 || number > INT_MAX )
+            return -1;
+        float value[2];
+        for ( size_t i = 0; i < 2; ++i )
+        {
+            const char *given = field[3 + i].c_str();
+            value[i] = static_cast<float>( strtod( given, &end ) );
+            if ( end == given || *end != 0 )
+                return -1;
+        }
+        out.sender += ScoreNotes::FromFile;
+        snprintf( out.text, sizeof( out.text ), "%s", field[5].c_str() );
+        return soundNumbers( static_cast<int>( number ), value[0], value[1], out ) ? 1 : -1;
+    }
+
     int kind = -1;
     for ( int i = 0; i < 5; ++i )
         if ( field[1] == Addresses[i] )
@@ -419,7 +530,6 @@ int parseScoreCueLine( const char *line, double &seconds, ScoreCue &out )
     if ( kind < 0 )
         return -1;
 
-    const size_t args = field.size() - 2;
     switch ( static_cast<ScoreCue::KindE>( kind ) )
     {
         case ScoreCue::KindE::BEAT:
@@ -474,13 +584,30 @@ ScoreCueFile &ScoreCueFile::instance()
 int ScoreCueFile::load( const QString &path )
 {
     reset();
+    const QString Cues = ".cues.tsv";
+    const QString notes = path.endsWith( Cues, Qt::CaseInsensitive )
+                              ? path.left( path.size() - Cues.size() ) + ".notes.tsv"
+                              : QString();
+    if ( !read( path ) || ( !notes.isEmpty() && QFile::exists( notes ) && !read( notes ) ) )
+    {
+        m_cues.clear();
+        return -1;
+    }
+    std::stable_sort( m_cues.begin(), m_cues.end(), []( const Timed &a, const Timed &b )
+    { return a.seconds < b.seconds; } );
+    return static_cast<int>( m_cues.size() );
+}
+
+bool ScoreCueFile::read( const QString &path )
+{
     QFile f( path );
     if ( !f.open( QIODevice::ReadOnly ) )
     {
         fprintf( stderr, "CUES: cannot open %s\n", qPrintable( path ) );
-        return -1;
+        return false;
     }
-    int line_no = 0;
+    const size_t before = m_cues.size();
+    int          line_no = 0;
     while ( !f.atEnd() )
     {
         const QByteArray line = f.readLine();
@@ -490,22 +617,18 @@ int ScoreCueFile::load( const QString &path )
         if ( r < 0 )
         {
             fprintf( stderr, "CUES: %s line %d is not a cue: %s", qPrintable( path ), line_no, line.constData() );
-            m_cues.clear();
-            return -1;
+            return false;
         }
         if ( r > 0 )
             m_cues.push_back( t );
     }
-    std::stable_sort( m_cues.begin(), m_cues.end(), []( const Timed &a, const Timed &b )
-    { return a.seconds < b.seconds; } );
-    fprintf( stderr, "CUES: %d cues from %s\n", static_cast<int>( m_cues.size() ), qPrintable( path ) );
-    return static_cast<int>( m_cues.size() );
+    fprintf( stderr, "CUES: %d cues from %s\n", static_cast<int>( m_cues.size() - before ), qPrintable( path ) );
+    return true;
 }
 
 int ScoreCueFile::feed()
 {
-    // With a feature delay the picture shows the WAV that much later than the analysis reads it (FeatureDelay.h).
-    const double now = m_clock.load( std::memory_order_relaxed ) - m_delay;
+    const double now = m_clock.load( std::memory_order_relaxed );
     int          n = 0;
     while ( m_next < m_cues.size() && now >= 0.0 && m_cues[m_next].seconds <= now )
     {
@@ -513,14 +636,23 @@ int ScoreCueFile::feed()
         ++m_next;
         ++n;
     }
+    // A file says each note once: while it goes on, its notes need no repeating.
+    if ( m_next < m_cues.size() )
+        ScoreCues::instance().notes().fileLives();
     return n;
 }
 
 void ScoreCueFile::reset()
 {
+    rewind();
     m_cues.clear();
-    m_next = 0;
     m_clock.store( -1.0, std::memory_order_relaxed );
+}
+
+void ScoreCueFile::rewind()
+{
+    m_next = 0;
+    ScoreCues::instance().notes().fileEnds();
 }
 
 // ---------------------------------------------------------------------------- ScoreCues
@@ -566,6 +698,21 @@ void ScoreCues::setDelay( float secs )
 
 void ScoreCues::take( const ScoreCue &c )
 {
+    // Notes and layers are for the picture: they say nothing about bars and sections, so they leave m_silence alone
+    // and the scheduler goes on listening for itself (Frame::live).
+    if ( c.kind == ScoreCue::KindE::NOTE )
+    {
+        if ( c.index < 0 )
+            m_notes.endAll( c.sender );
+        else
+            m_notes.note( c.sender, c.index, c.pitch, c.level, noteVoiceOf( c.text ) );
+        return;
+    }
+    if ( c.kind == ScoreCue::KindE::LAYER )
+    {
+        m_notes.layer( c.sender, c.index, c.level, c.bright, c.text );
+        return;
+    }
     m_silence = 0.f;
     switch ( c.kind )
     {
@@ -609,6 +756,7 @@ ScoreCues::Frame ScoreCues::drain( float dtSec )
             take( m_pending[n++].second );
         m_pending.erase( m_pending.begin(), m_pending.begin() + static_cast<std::ptrdiff_t>( n ) );
     }
+    m_notes.advance( dtSec );
 
     Frame f;
     // A generator that was switched off, or a network that went away, must not leave the scheduler

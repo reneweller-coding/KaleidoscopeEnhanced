@@ -317,6 +317,7 @@ if errorlevel 1 exit /b 1
     <ClInclude Include="Source\ScheduleSim.h" />
     <ClInclude Include="Source\CueReceiver.h" />
     <ClInclude Include="Source\ScoreCues.h" />
+    <ClInclude Include="Source\ScoreNotes.h" />
     <ClInclude Include="Source\AudioConditioner.h" />
     <ClInclude Include="Source\GpuSims.h" />
     <ClInclude Include="Source\PresentPass.h" />

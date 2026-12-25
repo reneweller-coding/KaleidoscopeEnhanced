@@ -6,9 +6,9 @@
  *  @brief
  *  `Kaleidoscope.exe -q`: the score-cue receiver checked without a window, a sound card or a generator -- and the
  *  building blocks of a show that runs for days (LongRunVariety.h: scene memory, lab clock, class novelty;
- *  VoyagePlanner.h: the journeys through space), the harmonic change end to end (a synthetic chord change through the
- *  analyzer and the app's conditioning) and the video export's frame clock and command line (coreclock.h,
- *  VideoExport.h).
+ *  VoyagePlanner.h: the journeys through space), the notes the generator plays (ScoreNotes.h), the harmonic change end
+ *  to end (a synthetic chord change through the analyzer and the app's conditioning) and the video export's frame clock
+ *  and command line (coreclock.h, VideoExport.h).
  *
  *  The datagrams below are written out byte by byte from the OSC 1.0 specification -- address string
  *  terminated and padded with nulls to a multiple of four, then the type tag string beginning with a
@@ -257,9 +257,60 @@ SceneScheduler::Tick sampleTick()
     return t;
 }
 
+/**  Prints one cue on a line, for the checkers on the generators' side.
+ *
+ * @param c  The cue. (in)
+ **/
+void printCue( const ScoreCue &c )
+{
+    switch ( c.kind )
+    {
+        case ScoreCue::KindE::BEAT: printf( "beat %d\n", c.index ); break;
+        case ScoreCue::KindE::BAR: printf( "bar %d\n", c.index ); break;
+        case ScoreCue::KindE::SECTION: printf( "section %s %.4f\n", c.text, c.energy ); break;
+        case ScoreCue::KindE::KEY: printf( "key %s %d\n", c.text, c.keyPc ); break;
+        case ScoreCue::KindE::NOTE: printf( "note %d %.4f %.4f %s\n", c.index, c.pitch, c.level, c.text ); break;
+        case ScoreCue::KindE::LAYER: printf( "layer %d %.4f %.4f %s\n", c.index, c.level, c.bright, c.text ); break;
+        default: printf( "drop\n" ); break;
+    }
+}
+
+/**  Reads a cue file and prints one line per cue, its seconds first.
+ *
+ * @param f  The file, open for reading. (in)
+ *
+ * @return
+ *   0 when every line was a cue, a comment or blank, 1 otherwise.
+ **/
+int decodeCueFile( FILE *f )
+{
+    char line[1024];
+    int  number = 0, bad = 0, good = 0;
+    while ( fgets( line, sizeof( line ), f ) != nullptr )
+    {
+        ++number;
+        double    at = 0.0;
+        ScoreCue  c;
+        const int r = parseScoreCueLine( line, at, c );
+        if ( r > 0 )
+        {
+            printf( "%.3f ", at );
+            printCue( c );
+            ++good;
+        }
+        else if ( r < 0 )
+        {
+            printf( "bad line %d\n", number );
+            ++bad;
+        }
+    }
+    fprintf( stderr, "cue file: %d cues, %d lines refused\n", good, bad );
+    return bad == 0 && good > 0 ? 0 : 1;
+}
+
 /**  Decodes a capture file and prints one line per message, then stops.
  *
- * @param path  The capture file. (in)
+ * @param path  The capture file, or a cue file (`.tsv`). (in)
  *
  * @return
  *   0 when every record decoded, 1 otherwise.
@@ -270,6 +321,7 @@ SceneScheduler::Tick sampleTick()
  * decoder, rather than through a hand-built imitation of them: the checker on the Phosphene side
  * (Tools/cue_check.py) captures a run, decodes it with its own Python decoder, and compares that
  * with what this prints. Three decoders, one set of bytes, no shared code between any of them.
+ * A cue file is read line by line through parseScoreCueLine() and printed the same way.
  **/
 int decodeCapture( const char *path )
 {
@@ -278,6 +330,13 @@ int decodeCapture( const char *path )
     {
         fprintf( stderr, "cue capture: cannot open %s\n", path );
         return 1;
+    }
+    const size_t len = strlen( path );
+    if ( len > 4 && strcmp( path + len - 4, ".tsv" ) == 0 )
+    {
+        const int r = decodeCueFile( f );
+        fclose( f );
+        return r;
     }
     int bad = 0, good = 0;
     for ( ;; )
@@ -299,18 +358,642 @@ int decodeCapture( const char *path )
             continue;
         }
         ++good;
-        switch ( c.kind )
-        {
-            case ScoreCue::KindE::BEAT: printf( "beat %d\n", c.index ); break;
-            case ScoreCue::KindE::BAR: printf( "bar %d\n", c.index ); break;
-            case ScoreCue::KindE::SECTION: printf( "section %s %.4f\n", c.text, c.energy ); break;
-            case ScoreCue::KindE::KEY: printf( "key %s %d\n", c.text, c.keyPc ); break;
-            default: printf( "drop\n" ); break;
-        }
+        printCue( c );
     }
     fclose( f );
     fprintf( stderr, "cue capture: %d decoded, %d refused\n", good, bad );
     return bad == 0 && good > 0 ? 0 : 1;
+}
+
+/**  A note or a layer, `<address> ,iffs`, written out like the messages above.
+ *
+ * @param address  The OSC address, e.g. "/noct/note". (in)
+ * @param number   The note's id or the layer's number. (in)
+ * @param first    The pitch or the level. (in)
+ * @param second   The velocity or the brightness. (in)
+ * @param word     The voice or the name. (in)
+ *
+ * @return
+ *   The encoded datagram.
+ **/
+std::vector<char> soundMessage( const char *address, int number, float first, float second, const char *word )
+{
+    std::vector<char> b;
+    putString( b, address );
+    putString( b, ",iffs" );
+    putInt( b, number );
+    putFloat( b, first );
+    putFloat( b, second );
+    putString( b, word );
+    return b;
+}
+
+/**  The note of a sender's id that sounds.
+ *
+ * @param s   The notes. (in)
+ * @param id  The id. (in)
+ *
+ * @return
+ *   The note, or nullptr.
+ **/
+const ScoreNotes::Note *noteOf( const ScoreNotes &s, int id )
+{
+    for ( int i = 0; i < ScoreNotes::MaxNotes; ++i )
+        if ( s.slot( i ).id == id && s.slot( i ).released < 0.f )
+            return &s.slot( i );
+    return nullptr;
+}
+
+/**  How many slots are taken, by notes that sound and by embers.
+ *
+ * @param s  The notes. (in)
+ *
+ * @return
+ *   Their number.
+ **/
+int slotsTaken( const ScoreNotes &s )
+{
+    int n = 0;
+    for ( int i = 0; i < ScoreNotes::MaxNotes; ++i )
+        n += s.slot( i ).id >= 0 ? 1 : 0;
+    return n;
+}
+
+/**  Lets time pass for the notes.
+ *
+ * @param s     The notes. (in,out)
+ * @param secs  How much. (in)
+ * @param fps   In how many steps a second. (in)
+ **/
+void passTime( ScoreNotes &s, double secs, double fps = 60.0 )
+{
+    const int n = static_cast<int>( std::lround( secs * fps ) );
+    for ( int k = 0; k < n; ++k )
+        s.advance( static_cast<float>( 1.0 / fps ) );
+}
+
+/** The notes and layers on the wire and in a cue file (docs/score-notes.md): what is read, and what is refused. */
+void noteWireChecks()
+{
+    printf( "\nnotes and layers from the generator (docs/score-notes.md)\n" );
+    const float NoNumber = std::numeric_limits<float>::quiet_NaN(), Endless = std::numeric_limits<float>::infinity();
+    ScoreCue    c;
+
+    // The page's example, byte by byte as it stands there: /noct/note 17 45.0 0.6 drone.
+    static const unsigned char Page[40] = { 0x2F, 0x6E, 0x6F, 0x63, 0x74, 0x2F, 0x6E, 0x6F, 0x74, 0x65,
+                                            0x00, 0x00, 0x2C, 0x69, 0x66, 0x66, 0x73, 0x00, 0x00, 0x00,
+                                            0x00, 0x00, 0x00, 0x11, 0x42, 0x34, 0x00, 0x00, 0x3F, 0x19,
+                                            0x99, 0x9A, 0x64, 0x72, 0x6F, 0x6E, 0x65, 0x00, 0x00, 0x00 };
+    const std::vector<char>    note = soundMessage( "/noct/note", 17, 45.f, 0.6f, "drone" );
+    check( note.size() == sizeof( Page ) && memcmp( note.data(), Page, sizeof( Page ) ) == 0,
+           "a hand-built /noct/note is the 40 bytes of the protocol page", std::to_string( note.size() ) );
+    check( decodeScoreCue( reinterpret_cast<const char *>( Page ), sizeof( Page ), c )
+               && c.kind == ScoreCue::KindE::NOTE && c.sender == 4 && c.index == 17 && c.pitch == 45.f
+               && c.level == 0.6f && strcmp( c.text, "drone" ) == 0,
+           "and they decode: id, pitch, velocity and voice" );
+
+    static const char *const Prefix[] = { "/phos", "/tot", "/parh", "/eph", "/noct" };
+    bool                     same = true;
+    for ( int i = 0; i < 5; ++i )
+    {
+        const std::string p = Prefix[i];
+        same = same && decodes( soundMessage( ( p + "/note" ).c_str(), i, 60.25f, 1.f, "pad" ), c )
+               && c.kind == ScoreCue::KindE::NOTE && c.sender == i && c.index == i && c.pitch == 60.25f;
+        same = same && decodes( soundMessage( ( p + "/layer" ).c_str(), 7 - i, 0.25f, 0.75f, "Foundation" ), c )
+               && c.kind == ScoreCue::KindE::LAYER && c.sender == i && c.index == 7 - i && c.level == 0.25f
+               && c.bright == 0.75f && strcmp( c.text, "Foundation" ) == 0;
+    }
+    check( same, "both messages decode with each of the five prefixes, and say whose they are" );
+
+    int read = 0;
+    for ( int n = 0; n < static_cast<int>( note.size() ); ++n )
+        read += decodeScoreCue( note.data(), n, c ) ? 1 : 0;
+    check( read == 0, "a datagram cut short is refused at every one of its 40 lengths" );
+
+    read = 0;
+    for ( const char *tags : { ",", ",i", ",if", ",iff", ",iffss", ",iffsf", ",ffs", ",ffffs", ",ifffs", ",iiis",
+                               ",siff", ",iifs", ",sffi", "iffs" } )
+        for ( const char *address : { "/noct/note", "/phos/layer" } )
+            read += decodes( dialectMessage( address, tags, "pad", 5, 0.5f ), c ) ? 1 : 0;
+    check( read == 0, "and with any other arguments than i f f s" );
+
+    read = 0;
+    for ( size_t at : { 11u, 18u, 39u } )
+    {
+        std::vector<char> b = note;
+        b[at] = 'x';
+        read += decodes( b, c ) ? 1 : 0;
+    }
+    std::vector<char> longer = note;
+    putInt( longer, 1 );
+    read += decodes( longer, c ) ? 1 : 0;
+    for ( const char *address : { "/noct/notes", "/noct/not", "/noctnote", "/noct", "/other/note", "note" } )
+        read += decodes( soundMessage( address, 1, 60.f, 0.5f, "pad" ), c ) ? 1 : 0;
+    check( read == 0, "and with padding that is not nulls, with bytes too many, under any other address" );
+
+    /** Numbers that do not fit. */
+    struct Wrong
+    {
+        const char *address; ///< the message
+        int         number;  ///< its first argument
+        float       first;   ///< its second
+        float       second;  ///< its third
+    };
+    const Wrong Refused[] = {
+        { "/noct/note", 1, NoNumber, 0.5f }, { "/noct/note", 1, Endless, 0.5f }, { "/noct/note", 1, 60.f, NoNumber },
+        { "/noct/note", 1, 60.f, Endless },  { "/noct/note", 1, 60.f, -0.1f },   { "/noct/note", 1, 60.f, 1.1f },
+        { "/noct/note", 1, -1.f, 0.5f },     { "/noct/note", 1, 137.f, 0.5f },   { "/noct/note", -2, 60.f, 0.f },
+        { "/noct/note", -1, 60.f, 0.5f },    { "/noct/layer", 8, 0.5f, 0.5f },   { "/noct/layer", -1, 0.5f, 0.5f },
+        { "/noct/layer", 0, 1.2f, 0.5f },    { "/noct/layer", 0, 0.5f, -0.2f },  { "/noct/layer", 0, NoNumber, 0.5f },
+        { "/noct/layer", 0, 0.5f, NoNumber } };
+    read = 0;
+    for ( const Wrong &w : Refused )
+        read += decodes( soundMessage( w.address, w.number, w.first, w.second, "pad" ), c ) ? 1 : 0;
+    check( read == 0, "and with a number out of its range, or none at all (NaN, infinity)" );
+    check( decodes( soundMessage( "/noct/note", 1, 60.f, 1.0005f, "pad" ), c ) && c.level == 1.f
+               && decodes( soundMessage( "/noct/layer", 0, -0.0005f, 0.5f, "Air" ), c ) && c.level == 0.f,
+           "a velocity or a level that misses 0..1 by less than a thousandth is put right" );
+    check( decodes( soundMessage( "/noct/note", -1, 0.f, 0.f, "all" ), c ) && c.kind == ScoreCue::KindE::NOTE
+               && c.index == -1,
+           "the id -1 with the velocity 0 is every note of its sender" );
+
+    double at = 0.0;
+    check( parseScoreCueLine( "12.5\t/phos/note\t17\t45.25\t0.6\tdrone\r", at, c ) == 1 && at == 12.5
+               && c.kind == ScoreCue::KindE::NOTE && c.sender == ScoreNotes::FromFile && c.index == 17
+               && c.pitch == 45.25f && c.level == 0.6f && strcmp( c.text, "drone" ) == 0,
+           "a cue file's note reads like the one on the wire, as a sender of its own" );
+    check( parseScoreCueLine( "0\t/noct/layer\t3\t0.5\t0.125\tFoundation", at, c ) == 1
+               && c.kind == ScoreCue::KindE::LAYER && c.sender == ScoreNotes::FromFile + 4 && c.index == 3
+               && c.level == 0.5f && c.bright == 0.125f,
+           "and so does a layer" );
+    read = 0;
+    for ( const char *line :
+          { "1\t/phos/note\t17\t45\t0.6", "1\t/phos/note\t17\t45\t0.6\tdrone\tx", "1\t/phos/note\tx\t45\t0.6\tdrone",
+            "1\t/phos/note\t17\tA2\t0.6\tdrone", "1\t/phos/note\t17\t45\t\tdrone", "1\t/phos/note\t1.5\t45\t0.6\tdrone",
+            "1\t/phos/note\t17\t45\t1.6\tdrone", "1\t/phos/note\t17\tnan\t0.6\tdrone",
+            "1\t/phos/note\t-1\t45\t0.6\tall", "1\t/phos/note\t99999999999\t45\t0.6\tdrone",
+            "1\t/phos/layer\t9\t0.5\t0.5\tAir", "1\t/xyz/note\t17\t45\t0.6\tdrone" } )
+        read += parseScoreCueLine( line, at, c ) < 0 ? 0 : 1;
+    check( read == 0, "a line with a field too few or too many, no number or one out of its range is refused" );
+
+    bool words = true;
+    for ( const auto &w : { std::make_pair( "drone", NoteVoiceE::DRONE ), std::make_pair( "Bells", NoteVoiceE::BELL ),
+                            std::make_pair( "PAD", NoteVoiceE::PAD ), std::make_pair( "bassline", NoteVoiceE::BASS ),
+                            std::make_pair( "lead", NoteVoiceE::LEAD ), std::make_pair( "kick", NoteVoiceE::DRUM ),
+                            std::make_pair( "zither", NoteVoiceE::OTHER ), std::make_pair( "", NoteVoiceE::OTHER ),
+                            std::make_pair( "be", NoteVoiceE::OTHER ) } )
+        words = words && noteVoiceOf( w.first ) == w.second;
+    check( words, "a voice's word counts by its beginning, in any case; an unknown one is a voice like any other" );
+}
+
+/** The notes and layers on their way through ScoreCues: past the scheduler and the beat, through the feature delay,
+ * out of a file. */
+void noteCueChecks()
+{
+    ScoreCues &cues = ScoreCues::instance();
+    ScoreCue   c;
+
+    // ---- the scheduler and the beat never hear of them
+    {
+        cues.reset();
+        int beats = 0;
+        cues.setBeatListener( [&beats]( qint64 )
+        { ++beats; } );
+        decodes( soundMessage( "/noct/note", 1, 45.f, 0.6f, "drone" ), c );
+        cues.apply( c );
+        decodes( soundMessage( "/noct/layer", 0, 0.5f, 0.2f, "Foundation" ), c );
+        cues.apply( c );
+        SceneScheduler::Tick t = sampleTick();
+        SceneScheduler::Tick before;
+        memcpy( &before, &t, sizeof( before ) );
+        ScoreCueBridge         bridge;
+        const ScoreCues::Frame f = cues.drain( 0.016f );
+        applyScoreCues( f, bridge, t );
+        check( cues.accepted() == 2 && cues.notes().sounding() == 1 && !f.live
+                   && memcmp( &before, &t, sizeof( before ) ) == 0,
+               "a note sounds, and the scheduler's tick stays byte for byte what the audio made it" );
+
+        // Beside bar lines: they keep the cues alive for two seconds, the notes not a moment longer.
+        decodes( intMessage( "/noct/bar", 3 ), c );
+        cues.apply( c );
+        bool live = cues.drain( 0.016f ).live, late = false;
+        for ( int k = 0; k < 25; ++k )
+        {
+            decodes( soundMessage( "/noct/note", 10 + k, 60.f, 0.5f, "bell" ), c );
+            cues.apply( c );
+            late = cues.drain( 0.1f ).live;
+        }
+        check( live && !late && beats == 0,
+               "and notes after the last bar line neither keep the cues alive nor reach the beat's clock" );
+        cues.setBeatListener( nullptr );
+    }
+
+    // ---- the feature delay
+    {
+        cues.reset();
+        cues.setDelay( 0.08f );
+        decodes( soundMessage( "/noct/note", 1, 45.f, 0.6f, "drone" ), c );
+        cues.apply( c );
+        cues.drain( 0.016f );
+        const bool early = cues.notes().sounding() == 0;
+        std::this_thread::sleep_for( std::chrono::milliseconds( 120 ) );
+        cues.drain( 0.016f );
+        check( early && cues.notes().sounding() == 1, "with 80 ms of feature delay a note waits like every cue" );
+        cues.reset();
+    }
+
+    // ---- a file: the notes lie beside the cues, and one that is held needs no repeating
+    {
+        QTemporaryDir dir;
+        const QString path = dir.filePath( "piece.cues.tsv" ), notes = dir.filePath( "piece.notes.tsv" );
+        const auto    write = []( const QString &to, const char *text )
+        {
+            QFile f( to );
+            if ( f.open( QIODevice::WriteOnly | QIODevice::Truncate ) )
+                f.write( text );
+        };
+        write( path, "0.0\t/phos/bar\t0\n200.0\t/phos/bar\t50\n" );
+        ScoreCueFile &file = ScoreCueFile::instance();
+        check( file.load( path ) == 2, "a cue file without notes beside it is read as ever" );
+        write( notes, "# a drone, one bell over it, a layer\n0.5\t/phos/note\t1\t33\t0.6\tdrone\n"
+                      "0.5\t/phos/layer\t0\t0.5\t0.1\tFoundation\n2.0\t/noct/note\t2\t69.5\t0.7\tbell\n"
+                      "3.0\t/noct/note\t2\t69.5\t0\tbell\n" );
+        check( file.load( path ) == 6 && file.active(), "piece.notes.tsv is read with piece.cues.tsv" );
+        cues.reset();
+        int  most = 0;
+        bool held = true, bell = false;
+        for ( int k = 0; k < 120 * 30; ++k )
+        {
+            const double t = k / 30.0;
+            file.setClock( t );
+            file.feed();
+            cues.drain( 1.f / 30.f );
+            const ScoreNotes &n = cues.notes();
+            most = std::max( most, n.sounding() );
+            bell = bell || ( t > 2.4 && t < 2.6 && noteOf( n, 2 ) != nullptr && noteOf( n, 2 )->level > 0.6f );
+            held = held && ( t < 1.0 || ( noteOf( n, 1 ) != nullptr && n.layerAt( 0 ).level > 0.4f ) );
+        }
+        check( most == 2 && bell && held && slotsTaken( cues.notes() ) == 1,
+               "a file's drone and its layer are held for two minutes on one line each; the bell comes and goes" );
+        file.rewind();
+        passTime( cues.notes(), 6.0 );
+        check( slotsTaken( cues.notes() ) == 0 && cues.notes().layerAt( 0 ).sender < 0,
+               "the file starting over ends its notes and its layers" );
+        write( notes, "0.5\t/phos/note\t1\t33\t0.6\n" );
+        check( file.load( path ) == -1 && !file.active(), "a faulty line in the notes refuses both files" );
+        file.reset();
+        cues.reset();
+    }
+}
+
+/** The notes that sound (ScoreNotes.h): a light that rises softly and glows out, whoever stops talking, however many
+ * come. */
+void noteStateChecks()
+{
+    printf( "\nthe notes that sound (ScoreNotes.h)\n" );
+    const NoteVoiceE Lead = NoteVoiceE::LEAD, Pad = NoteVoiceE::PAD;
+
+    // ---- one note from its beginning to its end
+    {
+        ScoreNotes s;
+        s.note( 0, 1, 60.f, 0.8f, Lead );
+        float low = 0.f, high = 0.f, top = 0.f, was = 0.f, step = 0.f;
+        for ( int k = 1; k <= 480; ++k ) // two seconds at 240 fps
+        {
+            s.advance( 1.f / 240.f );
+            const float now = s.slot( 0 ).level;
+            step = std::max( step, std::fabs( now - was ) );
+            low = was < 0.08f && now >= 0.08f ? static_cast<float>( k ) / 240.f : low;
+            high = was < 0.72f && now >= 0.72f ? static_cast<float>( k ) / 240.f : high;
+            top = std::max( top, now );
+            was = now;
+        }
+        check( high - low > 0.15f && high < 0.25f && top <= 0.8f && was > 0.799f && step < 0.03f,
+               "a note comes up in a fifth of a second, softly, to its velocity and not above",
+               std::to_string( high - low ).substr( 0, 5 ) + " s from a tenth to nine tenths" );
+        s.note( 0, 1, 60.f, 0.f, Lead );
+        bool  falls = true;
+        float after[2] = {};
+        int   gone = 0;
+        step = 0.f;
+        for ( int k = 1; k <= 60 * 8; ++k )
+        {
+            s.advance( 1.f / 60.f );
+            const float now = s.slot( 0 ).level;
+            falls = falls && now <= was;
+            step = std::max( step, std::fabs( now - was ) );
+            after[0] = k == 60 ? now : after[0];
+            after[1] = k == 180 ? now : after[1];
+            gone = gone == 0 && s.slot( 0 ).id < 0 ? k : gone;
+            was = now;
+        }
+        check( falls && step < 0.01f && after[0] > 0.35f && after[0] < 0.45f && after[1] > 0.02f && after[1] < 0.05f
+                   && gone > 240 && gone < 360 && slotsTaken( s ) == 0,
+               "released it glows out like an ember: half of it after a second, 4 % after three, then its slot is free",
+               std::to_string( gone / 60.0 ).substr( 0, 4 ) + " s" );
+    }
+    {
+        float level[4] = {}, ember[4] = {};
+        int   n = 0;
+        for ( double fps : { 30.0, 60.0, 120.0, 240.0 } )
+        {
+            ScoreNotes s;
+            s.note( 0, 1, 60.f, 0.8f, Lead );
+            passTime( s, 0.2, fps );
+            level[n] = s.slot( 0 ).level;
+            s.note( 0, 1, 60.f, 0.f, Lead );
+            passTime( s, 1.0, fps );
+            ember[n++] = s.slot( 0 ).level;
+        }
+        bool same = true;
+        for ( int i = 1; i < 4; ++i )
+            same = same && std::fabs( level[i] - level[0] ) < 1e-5f && std::fabs( ember[i] - ember[0] ) < 1e-5f;
+        check( same, "at 30, 60, 120 and 240 pictures a second it is the same light",
+               std::to_string( level[0] ).substr( 0, 6 ) + " after 0.2 s" );
+    }
+    {
+        ScoreNotes s;
+        s.note( 0, 1, 60.f, 0.8f, Lead );
+        s.note( 0, 1, 60.f, 0.f, Lead ); // both before the next picture
+        float top = 0.f;
+        for ( int k = 0; k < 60; ++k )
+        {
+            s.advance( 1.f / 60.f );
+            top = std::max( top, s.slot( 0 ).level );
+        }
+        check( top > 0.6f && s.begun() == 1, "a note begun and ended between two pictures is still seen",
+               std::to_string( top ).substr( 0, 4 ) + " of 0.8" );
+    }
+
+    // ---- the same id: a change while it sounds, another note once it has ended
+    {
+        ScoreNotes s;
+        s.note( 0, 7, 60.f, 0.8f, Lead );
+        passTime( s, 1.0 );
+        s.note( 0, 7, 72.f, 0.4f, Lead );
+        float step = 0.f, was = s.slot( 0 ).pitch;
+        for ( int k = 0; k < 60; ++k )
+        {
+            s.advance( 1.f / 60.f );
+            step = std::max( step, std::fabs( s.slot( 0 ).pitch - was ) );
+            was = s.slot( 0 ).pitch;
+        }
+        check( s.begun() == 1 && was > 71.99f && step < 1.f && std::fabs( s.slot( 0 ).level - 0.4f ) < 0.01f,
+               "the same id glides to its new pitch and level, it is no new note",
+               std::to_string( step ).substr( 0, 4 ) + " of 12 semitones in a frame at most" );
+        s.note( 0, 7, 72.f, 0.f, Lead );
+        passTime( s, 0.5 );
+        const float glow = s.slot( 0 ).level;
+        s.note( 0, 7, 48.f, 0.8f, Lead );
+        s.advance( 1.f / 60.f );
+        check( s.begun() == 2 && slotsTaken( s ) == 2 && s.slot( 0 ).pitch > 71.f && s.slot( 0 ).level > 0.9f * glow
+                   && noteOf( s, 7 ) == &s.slot( 1 ),
+               "after its end the id begins another note, and the first one goes on glowing in its place" );
+    }
+
+    // ---- senders that stop, or lose a word
+    {
+        ScoreNotes s;
+        s.note( 0, 1, 33.f, 0.6f, NoteVoiceE::DRONE );
+        bool held = true;
+        for ( int k = 0; k < 60; ++k ) // five minutes, repeated every five seconds
+        {
+            passTime( s, 5.0, 30.0 );
+            held = held && s.sounding() == 1 && s.slot( 0 ).level > 0.599f;
+            s.note( 0, 1, 33.f, 0.6f, NoteVoiceE::DRONE );
+        }
+        check( held && s.begun() == 1 && s.presence() > 0.999f,
+               "a drone repeated every five seconds stands for five minutes, one note without a ripple" );
+        passTime( s, 29.5 );
+        const bool still = s.sounding() == 1;
+        passTime( s, 1.0 );
+        const bool ended = s.sounding() == 0;
+        passTime( s, 6.0 );
+        const float speaks = s.presence();
+        const bool  empty = slotsTaken( s ) == 0;
+        passTime( s, 12.0 );
+        check( still && ended && empty, "its sender dies: 30 s after the last word it fades, and nothing stays" );
+        check( speaks > 0.999f && s.presence() < 0.02f,
+               "and some seconds later the analysis is asked again",
+               std::to_string( s.presence() ).substr( 0, 5 ) );
+    }
+    {
+        ScoreNotes s;
+        s.note( 0, 1, 60.f, 0.6f, Pad ); // the word that ends it gets lost
+        for ( int k = 0; k < 7; ++k )
+        {
+            s.note( 0, 2, 64.f, 0.6f, Pad );
+            s.note( 0, 100 + k, 67.f, 0.6f, Lead );
+            passTime( s, 5.0, 30.0 );
+            s.note( 0, 100 + k, 67.f, 0.f, Lead );
+        }
+        check( noteOf( s, 1 ) == nullptr && noteOf( s, 2 ) != nullptr,
+               "a note whose end got lost ends by itself, though its sender goes on speaking of others" );
+        s.note( 4, 1, 50.f, 0.6f, Pad );
+        s.endAll( 0 );
+        passTime( s, 0.1 );
+        check( s.sounding() == 1 && noteOf( s, 1 ) != nullptr && noteOf( s, 1 )->sender == 4,
+               "'all notes off' ends one sender's notes and leaves another's" );
+    }
+
+    // ---- more notes than slots
+    {
+        ScoreNotes s;
+        for ( int i = 0; i < ScoreNotes::MaxNotes; ++i )
+            s.note( 0, i, 30.f + static_cast<float>( i ), 0.30f + 0.02f * static_cast<float>( i ), Pad );
+        passTime( s, 1.0 );
+        s.note( 0, 90, 80.f, 0.20f, Lead );
+        passTime( s, 1.0 );
+        const bool refused = noteOf( s, 90 ) == nullptr && s.sounding() == ScoreNotes::MaxNotes;
+        s.note( 0, 91, 81.f, 0.90f, Lead );
+        passTime( s, 0.6 );
+        check( refused && noteOf( s, 91 ) != nullptr && noteOf( s, 91 )->level > 0.7f && noteOf( s, 0 ) == nullptr
+                   && noteOf( s, 1 ) != nullptr && s.sounding() == ScoreNotes::MaxNotes,
+               "with 24 notes sounding a louder one takes the softest one's place, a softer one none" );
+    }
+    {
+        // Streams of short notes over some that are held: no level may jump, no slot change its note while it shows.
+        unsigned int lcg = 2463534242u;
+        const auto   uni = [&lcg]()
+        {
+            lcg = lcg * 1664525u + 1013904223u;
+            return static_cast<float>( lcg >> 8 ) / 16777216.f;
+        };
+        float jump = 0.f, traded = 0.f;
+        bool  sane = true;
+        int   most = 0, calm = 0, rush = 0; // the longest a note waited for its slot, in frames
+        int   ousted = 0;                   // held notes that lost their slot
+        for ( const auto &density : { std::make_pair( 2, 0 ), std::make_pair( 9, 6 ), std::make_pair( 16, 0 ),
+                                      std::make_pair( 40, 3 ), std::make_pair( 200, 0 ) } )
+        {
+            ScoreNotes s;
+            int        id = 0;
+            for ( ; id < density.second; ++id )
+                s.note( 0, id, 36.f + 5.f * static_cast<float>( id ), 0.5f, Pad );
+            std::vector<int>                    sent( static_cast<size_t>( id ), 0 ); // the frame each one came in
+            std::vector<std::pair<int, double>> sounding;                             // id and when it ends
+            float                               was[ScoreNotes::MaxNotes] = {};
+            int                                 who[ScoreNotes::MaxNotes];
+            std::fill( who, who + ScoreNotes::MaxNotes, -1 );
+            const int frames = 60 * 40;
+            for ( int k = 0; k < frames; ++k )
+            {
+                const double t = k / 60.0;
+                for ( auto it = sounding.begin(); it != sounding.end(); )
+                    if ( it->second <= t )
+                    {
+                        s.note( 0, it->first, 60.f, 0.f, Lead );
+                        it = sounding.erase( it );
+                    }
+                    else
+                        ++it;
+                if ( k % 300 == 0 )
+                    for ( int i = 0; i < density.second; ++i )
+                    {
+                        s.note( 0, i, 36.f + 5.f * static_cast<float>( i ), 0.5f, Pad );
+                        sent[static_cast<size_t>( i )] = k;
+                    }
+                for ( float due = static_cast<float>( density.first ) / 60.f; uni() < due; due -= 1.f )
+                {
+                    s.note( 0, id, 48.f + 48.f * uni(), 0.3f + 0.7f * uni(), Lead );
+                    sounding.emplace_back( id++, t + 0.4 * uni() );
+                    sent.push_back( k );
+                }
+                s.advance( 1.f / 60.f );
+                for ( int i = 0; i < ScoreNotes::MaxNotes; ++i )
+                {
+                    const ScoreNotes::Note &n = s.slot( i );
+                    jump = std::max( jump, std::fabs( n.level - was[i] ) );
+                    if ( n.id != who[i] )
+                    {
+                        // What leaves a slot was a faint ember; a note that waited for it begins at nothing.
+                        traded = std::max( { traded, was[i] - 0.1f, n.age <= 0.f ? n.level : 0.f } );
+                        int &longest = density.first > 16 ? rush : calm;
+                        if ( n.id >= 0 )
+                            longest = std::max( longest, k - sent[static_cast<size_t>( n.id )] );
+                        ousted += who[i] >= 0 && who[i] < density.second ? 1 : 0;
+                    }
+                    sane = sane && n.level >= 0.f && n.level <= 1.f && std::isfinite( n.pitch );
+                    was[i] = n.level;
+                    who[i] = n.id;
+                }
+                most = std::max( most, slotsTaken( s ) );
+            }
+        }
+        check( jump < 0.16f && traded <= 0.f && sane && most == ScoreNotes::MaxNotes,
+               "200 s of notes, 2 to 200 a second: no level jumps, and a slot takes another note only when it is dark",
+               std::to_string( jump ).substr( 0, 5 ) + " in a frame at most" );
+        check( calm <= 3 && rush <= 24,
+               "and a note has its slot within three frames at up to 16 a second, within 0.4 s in a rush",
+               std::to_string( calm ) + " and " + std::to_string( rush ) + " frames" );
+
+        // A gate: chords of six in sixteenths at 140 a minute over four held notes, ten sounding at once at most.
+        ScoreNotes s;
+        for ( int k = 0, id = 4, chord = 0; k < 60 * 60; ++k )
+        {
+            if ( k % 300 == 0 )
+                for ( int i = 0; i < 4; ++i )
+                    s.note( 0, i, 36.f + 5.f * static_cast<float>( i ), 0.5f, Pad );
+            const int now = static_cast<int>( k * 140 * 4 / 3600.0 );
+            for ( int i = 0; now > chord && i < 6; ++i )
+                s.note( 0, id++, 60.f + 4.f * static_cast<float>( i ), 0.3f + 0.7f * uni(), Lead );
+            chord = now;
+            s.advance( 1.f / 60.f );
+            for ( int i = 0; i < 6 && id > 4; ++i )
+                s.note( 0, id - 6 + i, 60.f, 0.f, Lead );
+            for ( int i = 0; i < 4; ++i )
+                ousted += s.slot( i ).id != i ? 1 : 0;
+        }
+        check( ousted == 0, "and no held note loses its place to a rush of short ones" );
+    }
+    {
+        ScoreNotes s;
+        s.note( 0, 1, 36.f, 1.f, NoteVoiceE::DRUM );
+        s.advance( 0.1f );
+        check( s.begun() == 0 && slotsTaken( s ) == 0 && s.presence() == 0.f,
+               "percussion is no note: the analysis hears the drums" );
+    }
+
+    // ---- what the shaders read
+    {
+        ScoreNotes s;
+        s.note( 0, 1, 66.f, 0.5f, NoteVoiceE::BELL );
+        s.note( 0, 2, 200.f, 0.5f, NoteVoiceE::DRONE );
+        s.note( 0, 3, 24.f, 0.5f, NoteVoiceE::OTHER );
+        passTime( s, 2.0 );
+        s.note( 0, 1, 66.f, 0.f, NoteVoiceE::BELL );
+        s.note( 0, 2, 100.f, 0.f, NoteVoiceE::DRONE );
+        passTime( s, 1.0 );
+        float     v[4 * ScoreNotes::MaxNotes] = {};
+        const int n = s.shaderNotes( v );
+        check( n == 3 && std::fabs( v[0] - 0.5f ) < 1e-5f && std::fabs( v[1] - 0.25f ) < 0.03f
+                   && std::fabs( v[2] - 3.f ) < 0.02f && v[3] > 5.4f && v[3] < 5.6f && v[4] == 1.f && v[8] == 0.f
+                   && v[11] == 0.f,
+               "the shaders get pitch over seven octaves, level, age, and the voice with how far it has faded",
+               std::to_string( v[0] ).substr( 0, 5 ) + " " + std::to_string( v[1] ).substr( 0, 5 ) + " "
+                   + std::to_string( v[2] ).substr( 0, 4 ) + " " + std::to_string( v[3] ).substr( 0, 4 ) );
+    }
+
+    // ---- how far the notes speak for the music
+    {
+        ScoreNotes s;
+        s.note( 0, 1, 60.f, 0.6f, Lead );
+        float was = 0.f, step = 0.f, half = 0.f, four = 0.f, pause = 0.f;
+        for ( int k = 1; k <= 60 * 40; ++k )
+        {
+            if ( k == 60 * 10 )
+                s.note( 0, 1, 60.f, 0.f, Lead );
+            s.advance( 1.f / 60.f );
+            const float now = s.presence();
+            step = std::max( step, std::fabs( now - was ) );
+            half = k == 30 ? now : half;
+            four = k == 60 * 4 ? now : four;
+            pause = k == 60 * 17 ? now : pause;
+            was = now;
+        }
+        check( half < 0.2f && four > 0.95f && pause > 0.99f && was < 0.001f && step < 0.01f,
+               "the notes take over from the analysis in some seconds, keep it through a pause, and give it back",
+               std::to_string( step ).substr( 0, 6 ) + " in a frame at most" );
+    }
+
+    // ---- the layers
+    {
+        ScoreNotes s;
+        s.layer( 0, 2, 1.f, 0.5f, "Foundation, and what else there is" );
+        float was = 0.f, step = 0.f, soon = 0.f;
+        for ( int k = 1; k <= 120; ++k )
+        {
+            s.advance( 1.f / 60.f );
+            const float now = s.layerAt( 2 ).level;
+            step = std::max( step, std::fabs( now - was ) );
+            soon = k == 6 ? now : soon;
+            was = now;
+        }
+        check( soon < 0.25f && was > 0.999f && step < 0.06f && s.layerAt( 2 ).bright == 0.5f
+                   && std::string( s.layerAt( 2 ).name ) == "Foundation, and what el",
+               "a layer stands at its number, its level eased, its name cut to fit",
+               std::to_string( step ).substr( 0, 5 ) + " in a frame at most" );
+        s.layer( 4, 2, 0.6f, 0.2f, "Air" ); // another instrument's layer 2
+        passTime( s, 1.0 );
+        int second = -1;
+        for ( int i = 0; i < ScoreNotes::MaxLayers; ++i )
+            second = s.layerAt( i ).sender == 4 ? i : second;
+        check( second == 7 && s.layerAt( 2 ).sender == 0 && s.layerAt( 7 ).level > 0.59f,
+               "another instrument's layer of the same number finds a place of its own" );
+        for ( int k = 0; k < 7; ++k )
+        {
+            s.layer( 0, 2, 0.8f, 0.5f, "Foundation" );
+            passTime( s, 5.0, 30.0 );
+        }
+        check( s.layerAt( 2 ).level > 0.799f && s.layerAt( 7 ).sender < 0,
+               "a layer lives as long as its sender repeats it, and 30 s longer" );
+        for ( int k = 0; k < ScoreNotes::MaxLayers; ++k )
+            s.layer( 1, k, 0.5f, 0.5f, "x" );
+        int own = 0;
+        for ( int i = 0; i < ScoreNotes::MaxLayers; ++i )
+            own += s.layerAt( i ).sender == 1 ? 1 : 0;
+        check( own == ScoreNotes::MaxLayers - 1 && s.layerAt( 2 ).sender == 0, "eight layers, and no more" );
+    }
 }
 
 /**  The building blocks of a show that runs for days (LongRunVariety.h): the scene memory, the lab clock, the novelty
@@ -2323,17 +3006,17 @@ void delayChecks()
         }
         ScoreCueFile &file = ScoreCueFile::instance();
         file.load( path );
-        file.setDelay( 0.5 );
-        file.setClock( 1.2 );
-        const int first = file.feed();
-        file.setClock( 1.6 );
-        const int second = file.feed();
-        file.setDelay( 0.0 );
+        cues.setDelay( 0.08f );
+        file.setClock( 1.01 );
+        const int  went = file.feed();
+        const bool soon = cues.drain( 0.016f ).drop;
+        std::this_thread::sleep_for( std::chrono::milliseconds( 120 ) );
+        const bool then = cues.drain( 0.016f ).drop;
         file.reset();
-        ScoreCues::instance().reset();
+        cues.reset();
         QFile::remove( path );
-        check( first == 1 && second == 1, "a cue file with 0.5 s of delay: the drop at 1.0 s goes in at 1.5 s",
-               std::to_string( first ) + " then " + std::to_string( second ) );
+        check( went == 2 && !soon && then,
+               "a cue file's drop waits for the same 80 ms after the WAV has reached it, and no longer" );
     }
 }
 
@@ -3864,9 +4547,26 @@ int runCueSelfTest()
             check( f.live && f.downbeat && f.section && f.drop && f.bar == 40
                        && f.sectionType == static_cast<int>( CueSectionE::DROP ) && f.keyPc == 9,
                    "and one frame carries the bar line, the section, the drop and the key" );
+
+            // What sounds comes the same way (ScoreNotes.h).
+            for ( const std::vector<char> &m : { soundMessage( "/noct/note", 17, 45.f, 0.6f, "drone" ),
+                                                 soundMessage( "/noct/layer", 3, 0.5f, 0.2f, "Air" ) } )
+                out.writeDatagram( m.data(), static_cast<qint64>( m.size() ), to, static_cast<quint16>( port ) );
+            clock.restart();
+            while ( ScoreCues::instance().accepted() < 7 && clock.elapsed() < 1000 )
+                QCoreApplication::processEvents( QEventLoop::AllEvents, 10 );
+            ScoreCues::instance().drain( 0.2f );
+            const ScoreNotes       &sound = ScoreCues::instance().notes();
+            const ScoreNotes::Note *drone = noteOf( sound, 17 );
+            check( drone != nullptr && drone->sender == 4 && drone->pitch == 45.f && drone->level > 0.5f
+                       && sound.layerAt( 3 ).level > 0.2f,
+                   "a note and a layer over the same socket sound" );
         }
     }
 
+    noteWireChecks();
+    noteCueChecks();
+    noteStateChecks();
     longRunChecks();
     voyageChecks();
     harmonyChecks();
