@@ -39,7 +39,7 @@ void main()
     vec3 axis = mirrorAxis(tube, 1.0);
     float big = 0.42 * axis.z / size, piece = mirrorWiden(mirrorPiece(big, pieceP), wander);
     vec4 u = mirrorChamber(r, axis, piece, 0.03 * sceneTime + 0.2 * audioPhase, wander);
-    vec3 mean = mirrorSeen(mirrorMean(), piece, wander), col = mirrorShine(mirrorForm(u, piece, mean) * mirrorPhoto(u), mean);
+    vec3 mean = mirrorSeen(mirrorMean(), piece, wander), col = mirrorShine(mirrorForm(u, piece, mean) * mirrorPhoto(u, mean), mean);
     float l = length(p), depth = exp(-l / 0.09);
     col = mix(col, mirrorShade(col, mean, 0.15), depth * (1.0 - smoothstep(0.2, 0.6, depthP)));
     col *= 1.0 + depth * smoothstep(0.4, 0.9, depthP) * (0.5 + 1.3 * clamp(audioSwell, 0.0, 1.0));

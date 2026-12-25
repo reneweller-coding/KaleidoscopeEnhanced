@@ -604,6 +604,48 @@ vec4 mirrorChamber( vec4 r, vec3 c, float k, float a, vec2 w )
     return vec4( 0.5 + ( 0.495 - k ) * sin( w ) + s * ( rot2( a ) * ( r.xy - c.xy ) ), r.z * s, r.w );
 }
 
+/**  How much brighter mirrorShine() makes a photo: a dark one up to 2.6 times, a pale one 0.8 times.
+ *
+ * @param mean  The mean colour it is exposed for. (in)
+ *
+ * @return
+ *   The factor.
+ **/
+float mirrorGain( vec3 mean )
+{
+    return clamp( 0.46 / max( luma( mean ), 0.03 ), 0.8, 2.6 );
+}
+
+/**  The size of a broad field on the photo, a twenty-fifth of the picture's height, as a mip level.
+ *
+ * @param r  The ray on the photo. (in)
+ *
+ * @return
+ *   The level.
+ **/
+float mirrorField( vec4 r )
+{
+    return max( log2( 40.0 * r.z ), 0.0 );
+}
+
+/**  A broad white field, held back.
+ *
+ * @param b     The photo's colour over a broad field round the place (mirrorField()). (in)
+ * @param mean  The mean colour the photo is exposed for, as given to mirrorShine(). (in)
+ *
+ * @return
+ *   A factor for the light, 0.45 .. 1.
+ *
+ * The mirrors repeat what the chamber shows over the whole picture, so a white patch of the photo becomes a white
+ * screen, its drawing burnt away and no room left above it for the music.  Such a field comes to rest a little below
+ * white, however bright the photo is made; small highlights and bright colours keep their light.
+ **/
+float mirrorWhite( vec3 b, vec3 mean )
+{
+    float w = max( min( b.r, min( b.g, b.b ) ) * mirrorGain( mean ) - 0.5, 0.0 );
+    return 1.0 / ( 1.0 + 0.6 * w * w / ( w + 0.15 ) );
+}
+
 /**  The light the eye gets used to while it looks into a chamber: the mean of what the chamber shows, mixed with the
  * whole photo's.
  *
@@ -873,7 +915,9 @@ void main()
     float piece = mirrorWiden( mirrorPiece( big, glassW.z ), wander );
     vec4  u = mirrorChamber( r, axis, piece, turn, wander );
     vec3  mean = mirrorSeen( mirrorMean(), piece, wander );
-    float light = glassLight( mean ) * mirrorForm( u, piece, mean ) * ( 1.0 + 0.35 * glow ) * ( 1.0 - 0.9 * line );
+    float light = glassLight( mean ) * mirrorForm( u, piece, mean )
+                  * mirrorWhite( mirrorTap( u.xy, mirrorField( u ) ), mean );
+    light *= ( 1.0 + 0.35 * glow ) * ( 1.0 - 0.9 * line );
     // round mirrors take more than flat ones, so that the dust of ever smaller images sinks into the dark; so does the
     // bottom of a well
     int kind = int( glassW.x + 0.5 );

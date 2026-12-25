@@ -44,7 +44,7 @@ void main()
     vec3 mean = mirrorMean();
     float th = 0.11 * sceneTime + 1.1 * sceneAdvance, g = r.z / axis.z, px = 0.75 * g / resolution.y;
     vec4 u = mirrorChamber(r, axis, mirrorPiece(axis.z, 0.3), -0.02 * sceneTime - 0.12 * audioPhase, vec2(0.021, 0.017) * sceneTime + 0.35 * audioHarmAdvance + 6.28 * vec2(cutP, sizeP));
-    vec3 col = mirrorShade(mirrorShine(mirrorPhoto(u), mean), mean, mix(0.30, 0.62, groundP));
+    vec3 col = mirrorShade(mirrorShine(mirrorPhoto(u, mean), mean), mean, mix(0.30, 0.62, groundP));
     // the chamber as a disc of radius 1, the shards from the lowest to the highest
     vec2 q = (r.xy - axis.xy) / axis.z;
     float size = mix(0.30, 0.44, sizeP), piece = mirrorPiece(0.55 * axis.z, pieceP), tilt = clamp(audioMidSlow, 0.0, 1.0);
@@ -69,7 +69,7 @@ void main()
         col *= 1.0 - 0.55 * smoothstep(0.10, -0.03, e);        // its shadow on what lies below
         float on = 1.0 - smoothstep(-px, px, e);
         if (on <= 0.0) continue;
-        vec3 c1 = mirrorShine(mirrorPhoto(mirrorChamber(vec4(z, g, 0.0), vec3(0.0, 0.0, 0.5), piece, 6.2831853 * h.z, 40.0 * h.xy)), mean);
+        vec3 c1 = mirrorShine(mirrorPhoto(mirrorChamber(vec4(z, g, 0.0), vec3(0.0, 0.0, 0.5), piece, 6.2831853 * h.z, 40.0 * h.xy), mean), mean);
         float flash = h.x < 0.33 ? clamp(audioKick, 0.0, 1.0) : h.x < 0.66 ? clamp(audioSnare, 0.0, 1.0) : 0.0;
         c1 *= 0.86 + 0.28 * lie + 0.30 * flash;
         c1 *= 1.0 + 0.50 * exp(e / 0.030) - 0.55 * smoothstep(-0.012, 0.0, e);           // the cut edge: a bright bevel, a dark rim

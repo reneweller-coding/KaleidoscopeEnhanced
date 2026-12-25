@@ -61,7 +61,7 @@ void main()
     vec4 u = mirrorChamber(r, wheel, piece, against, wander);
     vec3 seen = mirrorSeen(mean, piece, wander);
     // the ground lies in the shade, a dark one less than a bright one
-    vec3 col = mirrorShade(mirrorShine(mirrorPhoto(u), seen), seen, mix(0.95, 0.50, smoothstep(0.02, 0.36, luma(seen))));
+    vec3 col = mirrorShade(mirrorShine(mirrorPhoto(u, seen), seen), seen, mix(0.95, 0.50, smoothstep(0.02, 0.36, luma(seen))));
     col *= 1.0 - 0.62 * smoothstep(-0.11, 0.0, e);                                         // the glass's shadow
     float on = smoothstep(-px, px, e);
     if (on > 0.0) {
@@ -71,7 +71,8 @@ void main()
         vec4 s = vec4(axis.xy + axis.z * (m + power * ((r.xy - axis.xy) / axis.z - m)), r.z * power, r.w);
         wander += vec2(2.1, 3.4);
         s = mirrorChamber(s, wheel, piece, against, wander);
-        vec3 glass = secondP > 0.5 ? mirrorOther(s) : mirrorShine(mirrorPhoto(s), mirrorSeen(mean, piece, wander));
+        vec3 near = mirrorSeen(mean, piece, wander);
+        vec3 glass = secondP > 0.5 ? mirrorOther(s) : mirrorShine(mirrorPhoto(s, near), near);
         glass *= (0.88 + 0.36 * voice) * (1.0 + 0.75 * exp(-e / 0.022) - 0.70 * exp(-e / 0.007));
         col = mix(col, glass, on);
     }

@@ -45,7 +45,7 @@ void main()
     vec4 u = mirrorChamber(r, axis, piece, (inner ? 1.0 : -1.0) * (0.035 * sceneTime + 0.2 * audioPhase), wander);
     vec3 mean = mirrorSeen(mirrorMean(), piece, wander);
     bool second = !inner && secondP > 0.667;
-    vec3 col = second ? mirrorOther(u) : mirrorShine(mirrorForm(u, piece, mean) * mirrorPhoto(u), mean);
+    vec3 col = second ? mirrorOther(u) : mirrorShine(mirrorForm(u, piece, mean) * mirrorPhoto(u, mean), mean);
     col = mirrorShade(col, second ? imgB(vec2(0.5), 10.0) : mean, pow(mix(0.84, 0.70, lossP), k));
     col *= 0.86 + 0.4 * clamp(inner ? audioBassSlow : audioHighSlow, 0.0, 1.0);
     finish(mirrorVoices(col, r, axis, big));

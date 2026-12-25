@@ -389,16 +389,74 @@ vec4 mirrorChamber( vec4 r, vec3 c, float k, float a, vec2 w )
     return vec4( 0.5 + ( 0.495 - k ) * sin( w ) + s * ( rot2( a ) * ( r.xy - c.xy ) ), r.z * s, r.w );
 }
 
-/**  The photo where a ray looks, at the mip level that belongs to the ray's way.
+/**  How much brighter mirrorShine() makes a photo: a dark one up to 2.6 times, a pale one 0.8 times.
+ *
+ * @param mean  The mean colour it is exposed for. (in)
+ *
+ * @return
+ *   The factor.
+ **/
+float mirrorGain( vec3 mean )
+{
+    return clamp( 0.46 / max( luma( mean ), 0.03 ), 0.8, 2.6 );
+}
+
+/**  The size of a broad field on the photo, a twenty-fifth of the picture's height, as a mip level.
  *
  * @param r  The ray on the photo. (in)
  *
  * @return
+ *   The level.
+ **/
+float mirrorField( vec4 r )
+{
+    return max( log2( 40.0 * r.z ), 0.0 );
+}
+
+/**  A broad white field, held back.
+ *
+ * @param b     The photo's colour over a broad field round the place (mirrorField()). (in)
+ * @param mean  The mean colour the photo is exposed for, as given to mirrorShine(). (in)
+ *
+ * @return
+ *   A factor for the light, 0.45 .. 1.
+ *
+ * The mirrors repeat what the chamber shows over the whole picture, so a white patch of the photo becomes a white
+ * screen, its drawing burnt away and no room left above it for the music.  Such a field comes to rest a little below
+ * white, however bright the photo is made; small highlights and bright colours keep their light.
+ **/
+float mirrorWhite( vec3 b, vec3 mean )
+{
+    float w = max( min( b.r, min( b.g, b.b ) ) * mirrorGain( mean ) - 0.5, 0.0 );
+    return 1.0 / ( 1.0 + 0.6 * w * w / ( w + 0.15 ) );
+}
+
+/**  The photo where a ray looks, at the mip level that belongs to the ray's way, its broad white fields held back.
+ *
+ * @param r     The ray on the photo. (in)
+ * @param mean  The mean colour the photo is exposed for, as given to mirrorShine(). (in)
+ *
+ * @return
  *   The colour.
  **/
-vec3 mirrorPhoto( vec4 r )
+vec3 mirrorPhoto( vec4 r, vec3 mean )
 {
-    return imgLod( r.xy, max( log2( r.z * 1024.0 / resolution.y ) - 0.4, 0.0 ) );
+    return mirrorWhite( mirrorTap( r.xy, mirrorField( r ) ), mean )
+           * imgLod( r.xy, max( log2( r.z * 1024.0 / resolution.y ) - 0.4, 0.0 ) );
+}
+
+/**  What a chamber shows, on the mean, from one read: for a picture of several chambers that is to be exposed for all
+ * of them at once, so that they keep the difference in light which makes the figure.
+ *
+ * @param k  The chamber's radius on the photo, as given to mirrorChamber(). (in)
+ * @param w  The wandering's two phases, as given to mirrorChamber(). (in)
+ *
+ * @return
+ *   The colour.
+ **/
+vec3 mirrorGlance( float k, vec2 w )
+{
+    return mirrorTap( 0.5 + ( 0.495 - k ) * sin( w ), max( log2( 1024.0 * k ) + 0.5, 0.0 ) );
 }
 
 /**  The photo lit from behind, as in a tube held against a window: its own colours, a little fuller, and the photo's
@@ -412,9 +470,10 @@ vec3 mirrorPhoto( vec4 r )
  **/
 vec3 mirrorShine( vec3 c, vec3 mean )
 {
-    c *= clamp( 0.46 / max( luma( mean ), 0.03 ), 0.8, 2.6 );
-    float l = luma( c );
-    return max( mix( vec3( l ), c, 1.18 ), 0.0 ) * ( 0.72 + 0.56 * smoothstep( 0.05, 0.75, l ) );
+    c *= mirrorGain( mean );
+    float l = luma( c ), g = 0.72 + 0.56 * smoothstep( 0.05, 0.75, l );
+    // the brightest tones a little closer together: room above them for the lights a scene adds
+    return max( mix( vec3( l ), c, 1.18 ), 0.0 ) * g / ( 1.0 + 0.5 * max( g * l - 0.8, 0.0 ) );
 }
 
 /**  The other photo of the show (imgB()) where a ray looks, lit as mirrorShine() lights the first one.
@@ -426,8 +485,8 @@ vec3 mirrorShine( vec3 c, vec3 mean )
  **/
 vec3 mirrorOther( vec4 r )
 {
-    vec3 c = imgB( r.xy, max( log2( r.z * 1024.0 / resolution.y ) - 0.4, 0.0 ) );
-    return mirrorShine( c, imgB( vec2( 0.5 ), 10.0 ) );
+    vec3 c = imgB( r.xy, max( log2( r.z * 1024.0 / resolution.y ) - 0.4, 0.0 ) ), mean = imgB( vec2( 0.5 ), 10.0 );
+    return mirrorShine( mirrorWhite( imgB( r.xy, mirrorField( r ) ), mean ) * c, mean );
 }
 
 /**  The photo in the shade: dark, but not grey -- what light there is has the photo's own mean hue, made deeper.
@@ -530,19 +589,27 @@ void main()
     float full = 2.0 * ( 1.5707963 - asin( 1.0 / index ) ), z = sqrt( max( 1.0 - x * x, 0.0 ) );
     float piece = mirrorPiece( d * ( 0.35 + c.z ), 0.3 + 0.9 * pieceP ), dir = id == 1.0 ? -1.0 : 1.0;
     float turn = dir * ( 0.03 * sceneTime + 0.2 * audioPhase ) + 2.0 * id;
-    vec2  roll = vec2( 0.030, 0.023 ) * sceneTime + 0.9 * vec2( 1.0, 0.7 ) * sceneAdvance + 6.28 * vec2( cellP, pieceP )
-                 + vec2( 1.9, 3.1 ) * id;
+    vec2 roll = vec2( 0.030, 0.023 ) * sceneTime + 0.9 * vec2( 1.0, 0.7 ) * sceneAdvance + 6.28 * vec2( cellP, pieceP );
     // what a step on the screen is on the photo: along the rim and across it differ, the mean of the two decides the
     // mip
     float grow = bend / max( x, 1e-3 ) * 2.0 * ( 1.0 / max( z, 0.05 ) - 1.0 / sqrt( index * index - x * x ) );
     vec4  u = vec4( -v / max( l, 1e-4 ) * bend / full, sqrt( max( grow, 0.0 ) ) / ( full * d * c.z ), 0.0 );
-    u = mirrorChamber( u, vec3( 0.0, 0.0, 1.0 ), piece, turn, roll );
-    vec3  col = id == 1.0 && secondP > 0.667 ? mirrorOther( u ) : mirrorShine( mirrorPhoto( u ), mean );
+    u = mirrorChamber( u, vec3( 0.0, 0.0, 1.0 ), piece, turn, roll + vec2( 1.9, 3.1 ) * id );
+    // one light for all the beads: exposed for what the three of them show
+    vec3 seen = vec3( 0.0 );
+    for ( int i = 0; i < 3; ++i )
+        seen += mirrorGlance( mirrorPiece( d * ( 0.35 + ( i == 0 ? A.z : i == 1 ? B.z
+                                                                                : C.z ) ),
+                                           0.3 + 0.9 * pieceP ),
+                              roll + vec2( 1.9, 3.1 ) * float( i ) )
+                / 3.0;
+    mean = mix( mean, seen, 0.7 );
+    vec3  col = id == 1.0 && secondP > 0.667 ? mirrorOther( u ) : mirrorShine( mirrorPhoto( u, mean ), mean );
     float voice = clamp( id == 0.0 ? audioBassSlow : id == 1.0 ? audioMidSlow
                                                                : audioHighSlow,
                          0.0, 1.0 );
     // the glass: clear in the middle, the light gathered in a ring, the rim dark; white in the photo leaves room for it
-    col /= 1.0 + 0.4 * max( luma( col ) - 0.55, 0.0 );
+    col /= 1.0 + 0.8 * max( luma( col ) - 0.5, 0.0 );
     col *= ( 0.70 + 0.45 * voice ) * smoothstep( 0.0, 0.5, z ) * ( 0.85 + 0.35 * z );
     col *= 1.0 + ( 0.25 + 0.45 * clamp( audioSwell, 0.0, 1.0 ) ) * exp( -( l - 0.80 ) * ( l - 0.80 ) / 0.006 );
     col += mirrorShine( mean, mean ) * 0.16 * pow( 1.0 - z, 2.0 ) * smoothstep( 0.02, 0.35, z );

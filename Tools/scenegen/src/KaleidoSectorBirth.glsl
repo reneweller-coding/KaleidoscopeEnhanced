@@ -48,7 +48,7 @@ void main()
     vec2 wander = vec2(0.021, 0.017) * sceneTime + 0.35 * audioHarmAdvance + 6.28 * vec2(startP, axisP);
     float piece = clamp(mix(0.34, 0.50, pieceP) * mirrorGrain(), 0.28, 0.485);
     vec4 u = mirrorChamber(r, axis, piece, 0.03 * sceneTime + 0.22 * audioPhase, wander);
-    vec3 mean = mirrorMean(), col = mirrorShine(mirrorForm(u, piece, mean) * mirrorPhoto(u), mean);
+    vec3 mean = mirrorMean(), col = mirrorShine(mirrorForm(u, piece, mean) * mirrorPhoto(u, mean), mean);
     col *= 1.0 + heartP * clamp(audioSwell, 0.0, 1.0) * 0.7 * exp(-dot(p, p) / 0.035);
     finish(mirrorVoices(col, r, axis, axis.z));
 }

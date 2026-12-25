@@ -53,11 +53,16 @@ void main()
     int pane = e1 > 0.0 ? (e2 > 0.0 ? 0 : 1) : (e3 > 0.0 ? 2 : 3);
     float e = axis.z * min(abs(e1), e1 > 0.0 ? abs(e2) : abs(e3)), k = float(pane);
     float turn = (pane == 0 || pane == 2 ? 1.0 : -1.0) * (0.03 * sceneTime + 0.18 * audioPhase) + 1.7 * k;
-    vec2 wander = vec2(0.021, 0.017) * sceneTime + 0.35 * audioHarmAdvance + 6.28 * vec2(cellP, cutP) + vec2(2.3, 1.3) * k;
-    vec4 u = mirrorChamber(r, axis, mirrorPiece(axis.z, pieceP), turn, wander);
-    vec3 col = pane == 1 && secondP > 0.667 ? mirrorOther(u) : mirrorShine(mirrorPhoto(u), mean);
+    vec2 wander = vec2(0.021, 0.017) * sceneTime + 0.35 * audioHarmAdvance + 6.28 * vec2(cellP, cutP);
+    float piece = mirrorPiece(axis.z, pieceP);
+    // one light for all the panes: exposed for what the four of them show
+    vec3 seen = vec3(0.0);
+    for (int i = 0; i < 4; ++i) seen += 0.25 * mirrorGlance(piece, wander + vec2(2.3, 1.3) * float(i));
+    mean = mix(mean, seen, 0.7);
+    vec4 u = mirrorChamber(r, axis, piece, turn, wander + vec2(2.3, 1.3) * k);
+    vec3 col = pane == 1 && secondP > 0.667 ? mirrorOther(u) : mirrorShine(mirrorPhoto(u, mean), mean);
     float voice = pane == 0 ? audioMidSlow : pane == 1 ? audioHighSlow : pane == 2 ? audioBassSlow : 0.5 * (audioBassSlow + audioMidSlow);
-    col *= mix(0.70, 1.20, clamp(voice, 0.0, 1.0));
+    col *= mix(0.70, 1.12, clamp(voice, 0.0, 1.0));
     float lead = mix(0.0016, 0.0045, leadP);
     col *= (1.0 + 0.45 * exp(-max(e - lead, 0.0) / 0.009)) * (1.0 - 0.92 * mirrorLine(r, e, lead));
     finish(mirrorVoices(col, r, axis, axis.z));

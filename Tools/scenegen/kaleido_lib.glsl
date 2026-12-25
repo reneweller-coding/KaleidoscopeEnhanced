@@ -232,7 +232,8 @@ void main()
     float piece = mirrorWiden(mirrorPiece(big, glassW.z), wander);
     vec4 u = mirrorChamber(r, axis, piece, turn, wander);
     vec3 mean = mirrorSeen(mirrorMean(), piece, wander);
-    float light = glassLight(mean) * mirrorForm(u, piece, mean) * (1.0 + 0.35 * glow) * (1.0 - 0.9 * line);
+    float light = glassLight(mean) * mirrorForm(u, piece, mean) * mirrorWhite(mirrorTap(u.xy, mirrorField(u)), mean);
+    light *= (1.0 + 0.35 * glow) * (1.0 - 0.9 * line);
     // round mirrors take more than flat ones, so that the dust of ever smaller images sinks into the dark; so does the bottom of a well
     int kind = int(glassW.x + 0.5);
     light *= kind == 7 ? pow(mix(0.84, 0.70, clamp(glassW.w, 0.0, 1.0)), n) : kind == 0 || kind == 3 || kind == 4 ? 1.0 : mirrorLoss(n, glassW.w);

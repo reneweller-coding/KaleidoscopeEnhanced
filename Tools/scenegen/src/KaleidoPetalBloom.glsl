@@ -62,7 +62,7 @@ void main()
             vec2 wander = vec2(9.0 * h, 5.0 * g) + 0.018 * sceneTime;
             float k = min(piece * pow(s / 0.5, 0.4), 0.485);                              // a petal shows more of the photo as it opens
             vec4 r = mirrorChamber(vec4(z, 1.0 / s, 0.0), vec3(0.5, 0.0, 0.52), k, 6.2831853 * g + 0.02 * sceneTime + 0.12 * audioPhase, wander);
-            vec3 c = mirrorShine(mirrorPhoto(r), mean);
+            vec3 c = mirrorShine(mirrorPhoto(r, mean), mean);
             c = mirrorShade(c, mean, 1.0 - mix(0.45, 0.80, depthP) * (1.0 - smoothstep(0.05, 0.85, z.x)));
             c *= 1.0 + 0.45 * exp(e / (0.018 * s + 0.003));                               // the edge catches the light
             col += left * on * shade * c;

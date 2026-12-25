@@ -48,7 +48,7 @@ vec3 farLight(vec4 r, int tube, vec3 mean)
     vec4 u = mirrorChamber(r, axis, piece, 0.035 * sceneTime + 0.2 * audioPhase, wander);
     mean = mirrorSeen(mean, piece, wander);
     float lamp = pow(mix(0.99, mix(0.90, 0.96, clamp(audioSwell, 0.0, 1.0)), lampP), n);
-    return mirrorVoices(mirrorShade(mirrorShine(mirrorForm(u, piece, mean) * mirrorPhoto(u), mean), mean, lamp), r, axis, axis.z);
+    return mirrorVoices(mirrorShade(mirrorShine(mirrorForm(u, piece, mean) * mirrorPhoto(u, mean), mean), mean, lamp), r, axis, axis.z);
 }
 
 void main()

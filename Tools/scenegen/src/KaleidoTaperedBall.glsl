@@ -61,7 +61,7 @@ void main()
         vec4 r = vec4(dot(o, u), dot(o, v), way / (f * sqrt(max(to, 0.1))), 0.0);
         float flash = pow(max(dot(reflect(d, m), l), 0.0), 24.0);
         mean = mirrorSeen(mean, piece, wander);
-        col = mirrorShine(mirrorPhoto(mirrorChamber(r, axis, piece, spin, wander)), mean);
+        col = mirrorShine(mirrorPhoto(mirrorChamber(r, axis, piece, spin, wander), mean), mean);
         col = mirrorVoices(col, r, axis, big);
         col = mirrorShade(col, mean, 0.15 + 0.85 * pow(to, 1.3)) * (1.05 + (0.5 + 0.5 * swell) * flash);
     } else {
@@ -69,7 +69,7 @@ void main()
         float n;
         vec3 w = mirrorSolid(normalize(turnBall(vec3(p, -mix(0.62, 0.85, domeP)), 0.4 * turn)), g, n);
         vec4 r = vec4(vec2(dot(w, u), dot(w, v)) / dot(w, m), 1.3, 0.0);
-        col = mirrorShine(mirrorPhoto(mirrorChamber(r, axis, max(piece, 0.3), -spin, wander + 2.0)), mean);
+        col = mirrorShine(mirrorPhoto(mirrorChamber(r, axis, max(piece, 0.3), -spin, wander + 2.0), mean), mean);
         col = mirrorShade(mirrorVoices(col, r, axis, axis.z / 1.3), mean, 0.36);
         col *= 0.8 + (0.6 + 0.8 * swell) * exp(-max(length(p) - 0.36 * f, 0.0) / 0.09);
     }

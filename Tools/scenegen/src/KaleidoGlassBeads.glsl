@@ -47,15 +47,19 @@ void main()
     float full = 2.0 * (1.5707963 - asin(1.0 / index)), z = sqrt(max(1.0 - x * x, 0.0));
     float piece = mirrorPiece(d * (0.35 + c.z), 0.3 + 0.9 * pieceP), dir = id == 1.0 ? -1.0 : 1.0;
     float turn = dir * (0.03 * sceneTime + 0.2 * audioPhase) + 2.0 * id;
-    vec2 roll = vec2(0.030, 0.023) * sceneTime + 0.9 * vec2(1.0, 0.7) * sceneAdvance + 6.28 * vec2(cellP, pieceP) + vec2(1.9, 3.1) * id;
+    vec2 roll = vec2(0.030, 0.023) * sceneTime + 0.9 * vec2(1.0, 0.7) * sceneAdvance + 6.28 * vec2(cellP, pieceP);
     // what a step on the screen is on the photo: along the rim and across it differ, the mean of the two decides the mip
     float grow = bend / max(x, 1e-3) * 2.0 * (1.0 / max(z, 0.05) - 1.0 / sqrt(index * index - x * x));
     vec4 u = vec4(-v / max(l, 1e-4) * bend / full, sqrt(max(grow, 0.0)) / (full * d * c.z), 0.0);
-    u = mirrorChamber(u, vec3(0.0, 0.0, 1.0), piece, turn, roll);
-    vec3 col = id == 1.0 && secondP > 0.667 ? mirrorOther(u) : mirrorShine(mirrorPhoto(u), mean);
+    u = mirrorChamber(u, vec3(0.0, 0.0, 1.0), piece, turn, roll + vec2(1.9, 3.1) * id);
+    // one light for all the beads: exposed for what the three of them show
+    vec3 seen = vec3(0.0);
+    for (int i = 0; i < 3; ++i) seen += mirrorGlance(mirrorPiece(d * (0.35 + (i == 0 ? A.z : i == 1 ? B.z : C.z)), 0.3 + 0.9 * pieceP), roll + vec2(1.9, 3.1) * float(i)) / 3.0;
+    mean = mix(mean, seen, 0.7);
+    vec3 col = id == 1.0 && secondP > 0.667 ? mirrorOther(u) : mirrorShine(mirrorPhoto(u, mean), mean);
     float voice = clamp(id == 0.0 ? audioBassSlow : id == 1.0 ? audioMidSlow : audioHighSlow, 0.0, 1.0);
     // the glass: clear in the middle, the light gathered in a ring, the rim dark; white in the photo leaves room for it
-    col /= 1.0 + 0.4 * max(luma(col) - 0.55, 0.0);
+    col /= 1.0 + 0.8 * max(luma(col) - 0.5, 0.0);
     col *= (0.70 + 0.45 * voice) * smoothstep(0.0, 0.5, z) * (0.85 + 0.35 * z);
     col *= 1.0 + (0.25 + 0.45 * clamp(audioSwell, 0.0, 1.0)) * exp(-(l - 0.80) * (l - 0.80) / 0.006);
     col += mirrorShine(mean, mean) * 0.16 * pow(1.0 - z, 2.0) * smoothstep(0.02, 0.35, z);
