@@ -2441,7 +2441,7 @@ private:
     // 1.0 so old grudges fade.  Soft bias only — moodAccept keeps a floor,
     // no shader is ever excluded.  Storage is shared (static) across the
     // instances; the keys carry the preset namespace.
-    static QSet<QString> M_Marked; ///< Base filenames ("Ocean.frag") of scenes marked for review; persisted under
+    static QSet<QString> M_Marked; ///< Base filenames ("Tunnel.frag") of scenes marked for review; persisted under
                                    ///< [marked] in the settings ini.
     static QSet<QString>           M_Banned; ///< "<Preset>/<file>" never rolled again (ini [banned], "never again").
     static QHash<QString, QString> M_Rated;  ///< "<Preset>/<file>" -> like|next|never: the rating walk's verdicts (ini

@@ -5,8 +5,8 @@
 /*! @file
  *
  *  @brief
- *  A branching organism grown by diffusion-limited aggregation (the same proven walker- freezes-on-contact rule as
- *  CoralGrowth.comp, adapted to grow radially outward from a central seed cluster instead of upward from a floor),
+ *  A branching organism grown by diffusion-limited aggregation (a walker freezes where it touches), radially
+ *  outward from a central seed cluster,
  *  then meshed with a REAL n-fold mirror-kaleidoscope replication: every generated branch tube is emitted NFOLD
  *  times, rotated around the vertical axis with alternating copies mirrored, so the living, still-growing structure
  *  reads as a mandala built from its own biology rather than a static procedural fold.
@@ -22,9 +22,13 @@
  *  @author René Weller
  */
 
-/// KaleidoscopeOrganism.comp -- see CoralGrowth.comp for the full derivation of WHY this exact DLA
-/// rule (mild inward pull, hash-grid contact, near-certain sticking) produces organic branching;
-/// that reasoning is unchanged here. What's new is confined to pass 1: instead of meshing each
+/// Why this exact rule branches: walkers wander at random, and one that touches the structure freezes there.  A
+/// walker is far more likely to meet a protruding tip than to reach down into a crevice, so tips outgrow hollows.
+/// Two details decide whether that happens.  The mild inward pull aims at the colony, not at a point where it is
+/// not: the walkers would gather in a cloud there and never touch.  And contact is tested exactly, over a uniform
+/// hash grid (one node per cell, cells wider than the contact radius, 27 neighbours): a rotating slice of the node
+/// list misses almost every touch, a walker sails on into the interior and the result is a filled ball.
+/// What is special here is confined to pass 1: instead of meshing each
 /// frozen node once, it meshes it NFOLD times under a rotation+mirror around the Y axis, so a
 /// single growing organism becomes a real 3D kaleidoscope of itself.
 layout( local_size_x = 4, local_size_y = 4, local_size_z = 4 ) in;
@@ -285,8 +289,8 @@ void main()
         float spawn_r = min( colony_r + 0.35, Gh * 1.05 * clamp( reachP, 0.5, 1.6 ) );
         float kill_r = spawn_r * 1.6 + 0.6;
 
-        // Radially symmetric attractor: aim straight at the centre (not
-        // lifted, unlike CoralGrowth's floor-to-mid-height bias), so growth
+        // Radially symmetric attractor: aim straight at the centre, not
+        // above it, so growth
         // spreads spherically outward -- what makes it look right once
         // pass 1 mirrors it into a kaleidoscope around the Y axis.
         vec3 aim = Base;

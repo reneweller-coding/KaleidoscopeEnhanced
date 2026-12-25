@@ -868,9 +868,6 @@ FIXES = {
                                            "folded point samples a window of it." ),
                                          ( "return", None, None, "The colour (RGB)." ) ],
     "InsideSystem.frag::map": [ ( "return", None, None, "The colour of the nearest surface (rgb) and the distance to it (a)." ) ],
-    "PermafrostPolygons.tese::surface": [ ( "brief", None, "The terrace field.", "Height of the frost-polygon ground: "
-                                            "raised rims, low centres and troughs along the cell edges." ) ],
-    "FogBridgeTowers.frag::tower": [ ( "return", None, None, "The signed distance." ) ],
     "FuturisticCityFlight.frag::sdBox": [ ( "brief", None, None, "Signed distance to a box of half size h about c." ) ],
     "MatrioshkaBrain.frag::rotAxis": [ ( "brief", None, None, "Rotation matrix about an axis (Rodrigues)." ),
                                        ( "return", None, None, "The rotation matrix." ),

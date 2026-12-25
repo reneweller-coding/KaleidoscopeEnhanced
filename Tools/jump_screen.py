@@ -30,7 +30,7 @@ a jump frame every 25.87 s that the windows between the fades never showed).  It
 
 Stepping (the last column): a picture that moves in regular steps -- a ring read by whole samples every 80 ms, a grid
 that snaps -- raises the neighbourhood's median along with the steps, so the jump rule above never fires on it (the 16
-melody-ring scenes of 02.12.2026: PianoRollWaterfall moved a sample every 80 ms and counted 0 jumps).  Its frame
+melody-ring scenes of 02.12.2026: a piano roll moved a sample every 80 ms and counted 0 jumps).  Its frame
 changes alternate between a step and nothing instead: J = mean |d(t+1) - d(t)| / mean d(t) is about 1 or more for
 that and 0.1..0.4 for a continuous motion.  Only where the picture moves at all (mean d above STEP_FLOOR).
 
@@ -496,7 +496,7 @@ def judge(st, wins, work, stops=(), video=None):
     slows down never changes more from frame to frame than it did while it moved, so the ease itself counts
     nothing, and a real jump at a stop still does.  (Until 03.12.2026 a window that began or ended at a stop counted
     the easing frames against a neighbourhood of standing ones: BismuthHyperLabyrinth, BottleWallTunnel and
-    BakerHorseshoeFold in three chunks at the same second, BeatLattice and BioluminescentBreakingWave at another.)
+    BakerHorseshoeFold in three chunks at the same second, BeatLattice and a breaking wave at another.)
     """
     d, m, sd, alt = st["d"], st["m"], st["sd"], st["alt"]
     sdv = np.asarray(sd, np.float32) if len(sd) else np.full(len(d) + 1, 255.0, np.float32)

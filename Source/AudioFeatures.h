@@ -482,7 +482,7 @@ struct AudioFeatures
      * the tip is round (a single frame's excess over its neighbours a quarter of what it was at 120 BPM, a fortieth
      * for a lone hit), two frames later and a fifth lower.  The simulations' continuous inputs (GpuSims' smoke,
      * reaction-diffusion, fluid and Physarum, ComputeFX's kick and drop uniforms) take these too since 03.12.2026 --
-     * the smoke's turbulence on the raw kick churned VolumetricFire for four frames a hit; their triggers (a bolt, a
+     * the smoke's turbulence on the raw kick churned a whole fire for four frames a hit; their triggers (a bolt, a
      * burst, a re-seed past a threshold) and the scheduler keep the envelopes as they were.
      **/
     float kickVis = 0.f;     ///< onsetKick through the stage (audioKick).
@@ -654,7 +654,7 @@ struct AudioFeatures
      **/
     float fadeOut = 0.f;
 
-    // ---- Melody history (host-filled ring, for MelodyScript) ----
+    // ---- Melody history (host-filled ring) ----
     /** Number of entries in #melody. */
     static const int MelodyLen = 96;
     /** dominantPitch sampled every ~80 ms; 96 entries ≈ 7.7 s of melody (host-filled ring).

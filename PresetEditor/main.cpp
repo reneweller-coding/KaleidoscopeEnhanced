@@ -646,7 +646,7 @@ int main( int argc, char *argv[] )
     // they need no GL context at all.
     QSurfaceFormat fmt;
     // 4.3, matching the main app: several texture shaders (FractalFlame,
-    // VolumetricFire, PixelSort/PixelMelt, SpectrumFilter, InkTank, ...) are
+    // PixelSort/PixelMelt, SpectrumFilter, InkTank, ...) are
     // driven by a GL 4.3 compute pass (see ComputeFX). A 3.3 context made
     // ComputeFX::init() fail its capability check and step() return 0 -- so
     // those shaders rendered solid black here even with the dispatch below.

@@ -16,20 +16,20 @@
  *
  *  VERIFIED: any scene3d shader with a SINGLE draw() per frame -- geom=points/
  *  cubes/ribbon/grid/quads/patches/scatter, and indirect/compute scenes with
- *  no shadow or OIT (CoralGrowth, FeatherStorm, PrismExplode all confirmed via
+ *  no shadow or OIT (FeatherStorm and PrismExplode confirmed via
  *  --render, full shading including per-fragment discard).
  *
  *  KNOWN LIMITATION, NOT YET ROOT-CAUSED: a scene that opts into the shadow map
  *  or OIT -- meaning Scene3DShader::draw() is called MORE than once per frame,
  *  with EffectShader::M_ShadowPass / M_OitPass toggled between calls -- comes
- *  back with part or all of its geometry missing (confirmed on ShadowForest,
- *  PillarHall, CathedralGlass).  It is not a compile failure, not a missing
+ *  back with part or all of its geometry missing (confirmed on PillarHall
+ *  and CathedralGlass).  It is not a compile failure, not a missing
  *  per-activation parameter (both were real, separate bugs found and fixed
  *  while investigating this -- see the depth-test fix in renderShadowPass()
  *  and the addFloatRange/addIntRange mechanism), and not the shadow LOOKUP
  *  specifically returning the wrong value (a lookup-only bug would misshade
  *  geometry, not remove it).  Two different scenes showed two different
- *  SUBSETS of their geometry surviving (ShadowForest: trunks yes, floor no;
+ *  SUBSETS of their geometry surviving (a forest: trunks yes, floor no;
  *  PillarHall: floor-ish ground yes, pillars no), which does not fit a single
  *  simple hypothesis tried so far (vertex-count clamp, generation-skipped-on-
  *  the-second-pass, depth-test state).  Do not extend this file's multi-pass

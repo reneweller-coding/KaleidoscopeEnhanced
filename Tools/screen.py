@@ -210,7 +210,8 @@ def write_wav(path, secs, cycle=8.0):
     Tools/make_structure_wav.py.  Die laute Haelfte hat alles, die leise nur
     Bett und Lead bei -12 dB, so dass eine TONHOEHE in beiden Haelften da ist.
     Version 1 war eine 55/82,5-Hz-Drone, die unter dem Tonhoehenbereich der
-    Engine (60..1200 Hz) lag: MelodyScript mass damit "leer".
+    Engine (60..1200 Hz) lag: eine Szene, die die
+    Melodie schreibt, mass damit "leer".
 
     The edges are raised cosines: a hard switch is itself a frame difference
     and made every audio-reactive scene look like a strobe.
@@ -218,8 +219,8 @@ def write_wav(path, secs, cycle=8.0):
     KNOWN BLIND SPOT: the drone sits at 55 / 82.5 Hz, and the engine maps
     dominant pitch over 60..1200 Hz -- so this WAV has NO usable pitch, and a
     pitch-driven scene draws its pen at the bottom edge or lifts it.
-    MelodyScript measured "empty" (luma 0.000, std 0.033) in every screening
-    for that reason alone; with Tools/review128.wav it writes a full glowing
+    One that writes the melody measured "empty" (luma 0.000, std 0.033) in
+    every screening for that reason alone; with Tools/review128.wav it writes a full glowing
     line mid-stave (std 0.078).  Confirm a pitch scene with real music before
     touching it.
     """

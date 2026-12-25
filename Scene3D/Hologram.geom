@@ -16,8 +16,7 @@
 // which corner of its triangle it is. With (1,0,0), (0,1,0), (0,0,1) at the
 // corners the interpolated value IS the barycentric coordinate, and its
 // smallest component is the distance to the nearest edge -- which is what
-// Hologram.frag thresholds to draw the wire. (Same trick as Blueprint.geom,
-// which documents it at length.)
+// Hologram.frag thresholds to draw the wire.
 //
 // The glitch is done here rather than in the fragment stage on purpose: a
 // real hologram dropout displaces the PROJECTED IMAGE in horizontal bands,

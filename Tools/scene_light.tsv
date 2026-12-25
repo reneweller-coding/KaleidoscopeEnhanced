@@ -3,7 +3,6 @@
 # (no upper bound in the final clamp); unclamped 1: the copy lifted a final clamp, 0: the output is open as it is;
 # glow_gain: bloom input with the light kept / clamped; class: strong, some, none.
 name	family	unclamped	clip_med	over_med	over_max	glow_gain	class
-AbacusBeadCount	hand	1	0.0000	0.0000	0.0075	1.0316	none
 AbandonedStarGate	3D-solid	0	0.0184	0.0179	0.0196	1.5041	strong
 ABCFlowEddySlices	gen	1	0.0000	0.0000	0.0000	1.0000	none
 AbneyShiftHueDrift	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -68,17 +67,13 @@ AsawaLoopedWire	gen	1	0.0635	0.0539	0.0664	1.2866	some
 Assembly	3D-solid	1	0.0001	0.0000	0.0278	1.3839	some
 AsteroidBelt	3D-solid	0	0.0000	0.0000	0.0089	1.0539	none
 AsteroidMiningBase	3D-solid	0	0.0011	0.0009	0.0022	1.4169	none
-AsteroidRubblePileTumble	3D-solid	1	0.0014	0.0014	0.0016	4.0702	some
 AtlasLab	lab	1	0.0000	0.0000	0.0000	1.0000	none
 AtmosphericEntry	3D-solid	1	0.0494	0.0449	0.2142	1.3056	some
 AtmosphericGravityWaveUndularBore	3D-solid	1	0.1728	0.1608	0.2778	1.9801	strong
-AttentionHeadRibbons	hand	1	0.0000	0.0000	0.0024	1.0946	none
 AttractorLightRibbons	gen	1	0.0642	0.0492	0.0914	1.0696	some
 AureliaCanalMandala	gen	1	0.0040	0.0032	0.0690	1.1633	some
-Aurora	hand	1	0.0000	0.0000	0.1062	1.4986	some
 AuroraAustralisCurtainSwell	hand-open	0	0.0000	0.0000	0.0000	1.0000	none
 AuroraBorealisCurtainFlight	hand	1	0.0000	0.0000	0.0000	1.0000	none
-AuroraBorealisOverFjord	3D-solid	0	0.0000	0.0000	0.0002	1.0036	none
 AuroraCoronaRays	gen	1	0.0002	0.0000	0.0226	1.1038	some
 AuroraCrossing	3D-solid	0	0.0114	0.0094	0.0318	1.4620	some
 AuroraRibbonVolume	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -90,11 +85,9 @@ AxelrodCultureDomains	gen	1	0.0000	0.0000	0.0000	1.0000	none
 AzulejoPanelDrift	gen	1	0.0000	0.0000	0.0000	1.0000	none
 AzulejoTubeFlight	gen	1	0.0000	0.0000	0.0001	1.0059	none
 BacteriophageIcosahedralCapsidInjection	3D-solid	1	0.0007	0.0002	0.0488	1.0781	some
-BaitBallVortex	3D-solid	1	0.0000	0.0000	0.0091	1.0589	none
 BakerHorseshoeFold	gen	1	0.0000	0.0000	0.0000	1.0000	none
 BallisticGrapheneElectronFocussing	hand	1	0.0266	0.0189	0.0307	1.0950	some
 BallLightningPlasmoid	hand-open	0	0.1212	0.1076	0.2297	1.7593	strong
-BambooGroveWind	hand	1	0.0000	0.0000	0.0001	1.0567	none
 BandedIronRhythm	gen	1	0.0000	0.0000	0.0000	1.0000	none
 BandLab	lab	1	0.0000	0.0000	0.0000	1.0000	none
 BarberPoleAperture	gen	1	0.0000	0.0000	0.0004	1.0016	none
@@ -105,7 +98,6 @@ BarnsleyFernPhotoFronds	gen	1	0.0042	0.0018	0.0069	1.0574	none
 BaryonAcousticRipples	hand	1	0.0000	0.0000	0.0006	1.0349	none
 BasilicaCisternColumns	hand	1	0.0000	0.0000	0.0019	1.0306	none
 BassRiverOfLight	gen	1	0.0079	0.0062	0.0816	1.9070	some
-BatExodusSunset	hand	1	0.0000	0.0000	0.0000	1.0000	none
 BatikWaxCracks	hand	1	0.0000	0.0000	0.0000	1.0000	none
 BauhausGeo	hand-open	0	0.0000	0.0000	0.0000	1.0000	none
 BayerDitherTide	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -120,9 +112,7 @@ BeatBarPhraseGrid	gen	1	0.0000	0.0000	0.0000	1.0032	none
 BeatFrequencyDrift	gen	1	0.0000	0.0000	0.0000	1.0000	none
 BeatLattice	hand	1	0.0013	0.0008	0.0953	1.1962	some
 BeeVisionBlossoms	gen	1	0.0000	0.0000	0.0000	1.0000	none
-BeeWaggleDance	3D-solid	1	0.0000	0.0000	0.3531	1.3765	some
 BegoneDullCareFilmPaint	gen	1	0.0000	0.0000	0.0000	1.0000	none
-BellFieldRings	gen	1	0.0002	0.0000	0.0237	1.0264	some
 BellStrikePartialRings	gen	1	0.0000	0.0000	0.0000	1.0000	none
 BelousovZhabotinskyChemicalWave	hand	1	0.2558	0.2212	0.6449	1.4338	some
 BelsonCosmicMandala	gen	1	0.0020	0.0003	0.0041	1.0135	none
@@ -139,7 +129,6 @@ BinauralTunnel	hand	1	0.0000	0.0000	0.0000	1.0000	none
 BioCell	3D-additive	0	0.1290	0.1240	0.2264	5.0670	strong
 BioCellularInfiniteZoom	hand-open	0	0.0000	0.0000	0.0000	1.0000	none
 BioluminescentAbyssalTrenches	hand-open	0	0.0502	0.0462	0.1685	2.7335	strong
-BioluminescentBreakingWave	3D-solid	0	0.0000	0.0000	0.0000	1.0000	none
 BioluminescentCombJellyCydippid	3D-additive	1	0.0313	0.0239	0.2161	1.4479	some
 BioluminescentDeepSeaCombJelly	hand	1	0.0076	0.0058	0.0277	1.3709	some
 BioluminescentDeepSeaTrenchDive	hand-open	0	0.0000	0.0000	0.0000	1.0000	none
@@ -164,14 +153,11 @@ BlackHole	3D-additive	0	0.0536	0.0514	0.0648	4.8871	strong
 BlackHoleSurvey	3D-solid	0	0.0052	0.0050	0.0094	3.2992	some
 BlacklightStringSculpture	gen	1	0.0000	0.0000	0.0088	1.0528	none
 BlackSandBeachWaves	hand	1	0.0000	0.0000	0.0000	1.0000	none
-BlacksmithSparks	hand	1	0.0000	0.0000	0.0141	1.0666	some
 BlazeZigzagRadial	gen	1	0.0000	0.0000	0.0000	1.0000	none
 BlinkingVortexStirring	gen	1	0.0000	0.0000	0.0000	1.0000	none
 BloomSculpt	3D-solid	0	0.0025	0.0013	0.0117	1.1330	some
 BlueHourSkylineMirror	hand	1	0.0000	0.0000	0.0001	1.0046	none
 BlueNoiseDissolve	gen	1	0.0000	0.0000	0.0000	1.0000	none
-Blueprint	3D-solid	0	0.0002	0.0000	0.0438	1.2622	some
-BobbinLacePillow	hand	1	0.0000	0.0000	0.0000	1.0000	none
 BogoliubovShockFronts	gen	1	0.0000	0.0000	0.0000	1.0000	none
 BokehSphereGalaxy	gen	1	0.0153	0.0132	0.0379	1.3879	some
 BoogieWoogieGrid	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -201,7 +187,6 @@ BubbleWrapRefraction	gen	1	0.0000	0.0000	0.0000	1.0000	none
 BuddhabrotCosmicGhost	hand	1	0.3836	0.3789	0.5687	2.2279	strong
 BuddhabrotNebulaFlight	gen	1	0.0000	0.0000	0.0007	1.0192	none
 BuffaloFractalThunderstorm	hand-open	0	0.0000	0.0000	0.0000	1.0000	none
-BuildUpAvalanche	hand	1	0.0000	0.0000	0.0000	1.0000	none
 BuildUpFunnelRelease	gen	1	0.0000	0.0000	0.0000	1.0000	none
 BuildUpPressureChamber	hand	1	0.0000	0.0000	0.0000	1.0000	none
 BullseyeMirrorRings	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -218,8 +203,6 @@ CalabiYauSixDimensionalManifoldCrossSection	3D-solid	1	0.0000	0.0000	0.0136	1.25
 CalatravaRibsHall	hand	1	0.0175	0.0137	0.0379	1.0593	some
 CalciteDoubleImage	gen	1	0.0000	0.0000	0.0000	1.0000	none
 CalendarHeatmapWeave	gen	1	0.0000	0.0000	0.0000	1.0000	none
-CalligraphyBrushStrokes	hand	1	0.0000	0.0000	0.0000	1.0000	none
-CameraObscuraRoom	hand	1	0.0000	0.0000	0.0108	1.0409	some
 CamshaftStripWave	gen	1	0.0000	0.0000	0.0000	1.0000	none
 CandleNicheCorridor	gen	1	0.0013	0.0008	0.0040	1.0701	none
 CantorDustCurtains	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -237,17 +220,13 @@ CauliflowerJuliaBreath	gen	1	0.0000	0.0000	0.0000	1.0000	none
 CausticMirrorCeiling	gen	1	0.1091	0.1023	0.1179	1.3657	some
 CausticPool	hand-open	0	0.0070	0.0053	0.0453	1.2972	some
 CausticWeb	gen	1	0.0000	0.0000	0.0000	1.0000	none
-CaveDiversTorches	hand	1	0.0000	0.0000	0.0000	1.0000	none
-CavitationCloudPropeller	3D-solid	1	0.0001	0.0000	0.0061	1.0504	none
 CavityModeMosaicHotSpots	gen	1	0.0025	0.0012	0.0036	1.0633	none
 CavityOptomechanicsPhononLasing	hand	1	0.0000	0.0000	0.0000	1.0000	none
 CeilingFanShadowSweep	gen	1	0.0000	0.0000	0.0000	1.0000	none
 CellophanePolarized	gen	1	0.0000	0.0000	0.0000	1.0000	none
 CellularFlowMixing	gen	1	0.0000	0.0000	0.0000	1.0000	none
 CelticMandelbrotGothicVault	hand-open	0	0.0000	0.0000	0.0000	1.0000	none
-CenoteLightShaft	hand	1	0.0001	0.0001	0.0399	1.0537	some
 CentroidalTreemapRelax	gen	1	0.0000	0.0000	0.0000	1.0000	none
-CentroidSunArc	hand	1	0.0032	0.0031	0.0039	1.4826	some
 CephalopodChromatophores	hand	1	0.0000	0.0000	0.0000	1.0000	none
 CepstrumRahmonicStripes	gen	1	0.0000	0.0000	0.0000	1.0000	none
 Chain3DKifsTetra	chain	1	0.0011	0.0003	0.0010	1.0102	none
@@ -318,7 +297,6 @@ ChemicalOscillatorLattice	gen	1	0.0000	0.0000	0.0000	1.0000	none
 CherenkovCascadeShower	3D-additive	0	0.0353	0.0343	0.1000	6.3563	strong
 CherenkovRadiationWakefield	hand	1	0.1832	0.1810	0.7914	1.8338	strong
 CherenkovRingDetector	gen	1	0.0034	0.0025	0.0584	1.0812	some
-CherryBlossomFront	hand	1	0.0000	0.0000	0.0000	1.0003	none
 ChevreulStaircaseContrast	gen	1	0.0001	0.0000	0.0005	1.0015	none
 ChihulyPersianCeiling	gen	1	0.0000	0.0000	0.0000	1.0000	none
 ChiralLiquidCrystalCholesteric	3D-additive	0	0.0026	0.0019	0.0517	1.6163	some
@@ -333,7 +311,6 @@ ChloroplastRingStreaming	gen	1	0.0000	0.0000	0.0003	1.0140	none
 ChordCathedralNave	gen	1	0.0000	0.0000	0.0026	1.0573	none
 ChordColourTransitions	gen	1	0.0000	0.0000	0.0011	1.0011	none
 ChordOrbifoldFlight	gen	1	0.0004	0.0002	0.0031	1.1441	none
-ChordRailwaySwitches	hand	1	0.0000	0.0000	0.0001	1.1403	none
 ChoreographedLightDots	gen	1	0.0095	0.0090	0.0106	1.5902	some
 ChoreographyOrbitTrails	gen	1	0.0487	0.0461	0.0630	1.8421	strong
 ChromaAcidTrip	hand-open	0	0.1485	0.1192	0.3343	1.4514	some
@@ -395,7 +372,6 @@ CometTailStriaeFan	gen	1	0.0000	0.0000	0.0010	1.0248	none
 CometTree	3D-solid	0	0.0445	0.0394	0.0562	1.7887	strong
 CompassNeedleField	gen	1	0.0535	0.0502	0.0624	2.1090	strong
 ConcentricPhoto	gen	1	0.0000	0.0000	0.0000	1.0000	none
-ConcertCrowd	3D-additive	0	0.0543	0.0525	0.0784	5.0287	strong
 ConchoidalRipples	gen	1	0.0000	0.0000	0.0000	1.0008	none
 ConcreteFormworkPoreTexture	gen	1	0.0000	0.0000	0.0000	1.0000	none
 Condensation	3D-solid	1	0.0000	0.0000	0.0013	1.0017	none
@@ -415,9 +391,7 @@ ConvexHullPeelLayers	gen	1	0.0006	0.0001	0.0022	1.0146	none
 ConvexMirrorArray	gen	1	0.0000	0.0000	0.0000	1.0000	none
 ConvexMirrorMeadow	gen	1	0.0000	0.0000	0.0000	1.0000	none
 ConwayCriterionTiles	gen	1	0.0000	0.0000	0.0000	1.0000	none
-CoralGrowth	3D-solid	0	0.0005	0.0002	0.0096	1.0667	none
 CoralPolypField	gen	1	0.0000	0.0000	0.0033	1.0126	none
-CoralReefFluorescence	3D-solid	0	0.0000	0.0000	0.7000	1.9776	some
 CorkGranuleMosaic	gen	1	0.0000	0.0000	0.0000	1.0000	none
 CornerCubeTunnel	gen	1	0.0000	0.0000	0.0013	1.0200	none
 CornerDiffractionWedgeField	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -452,7 +426,6 @@ CrossSection	3D-solid	1	0.0001	0.0001	0.0001	1.5031	none
 CrossStitchSwell	gen	1	0.0000	0.0000	0.0000	1.0000	none
 CrushedGlassSlides	gen	1	0.0000	0.0000	0.0000	1.0000	none
 CryogenicBrinicleStalactite	3D-solid	1	0.0203	0.0135	0.2265	1.2880	some
-CryosleepChamber	hand	1	0.0000	0.0000	0.0000	1.0000	none
 CryovolcanicIceGeysers	3D-solid	0	0.0612	0.0549	0.1030	1.7090	strong
 CrystalAsteroidField	hand	1	0.0000	0.0000	0.0028	1.1852	none
 CrystalCave	3D-solid	0	0.0264	0.0240	0.1600	1.9828	strong
@@ -499,7 +472,6 @@ DctBlockBasisMosaic	gen	1	0.0000	0.0000	0.0000	1.0000	none
 DeadDrift	3D-solid	0	0.0004	0.0003	0.0006	1.0902	none
 DecalcomaniaBlotMirror	gen	1	0.0000	0.0000	0.0000	1.0000	none
 DeepSeaHydrothermalChimneyPillar	3D-solid	1	0.0108	0.0084	0.0313	1.0742	some
-DeepSeaVentsEcosystem	3D-solid	0	0.2243	0.2152	0.3404	3.5650	strong
 DeepSpaceArmada	3D-solid	0	0.0005	0.0004	0.0054	1.2217	none
 DefectLab	lab	1	0.0000	0.0000	0.0000	1.0000	none
 DeJongNebula	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -554,7 +526,6 @@ DivisorFunctionCarpet	gen	1	0.0000	0.0000	0.0000	1.0000	none
 DLAGlowCrystal3D	gen	1	0.0028	0.0014	0.0093	1.0476	none
 DNAOrigamiNanotubeLattice	3D-additive	1	0.0041	0.0034	0.0328	1.3926	some
 DocksideBar	3D-solid	0	0.0129	0.0120	0.0190	3.3948	strong
-DolomitesAlpenglow	hand	1	0.0000	0.0000	0.0000	1.0000	none
 DotMatrixPrinterPass	gen	1	0.0000	0.0000	0.0000	1.0000	none
 DotShapeMorphScreen	gen	1	0.0000	0.0000	0.0000	1.0000	none
 DouadyRabbitFlock	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -569,7 +540,6 @@ DownbeatWaveOfOnes	gen	1	0.0000	0.0000	0.0000	1.0000	none
 DownsideBase	3D-solid	0	0.0016	0.0015	0.0020	1.7516	some
 DoyleSpiralTexture	gen	1	0.0000	0.0000	0.0000	1.0000	none
 DragonCurveFolding3D	gen	1	0.0001	0.0000	0.0001	1.0352	none
-DragonFlight	3D-additive	0	0.0524	0.0508	0.0697	4.3687	strong
 DragonflyWingVeinCells	gen	1	0.0000	0.0000	0.0000	1.0000	none
 DriftRampBands	gen	1	0.0000	0.0000	0.0000	1.0000	none
 DroneDepths	hand	1	0.0000	0.0000	0.0000	1.0000	none
@@ -577,7 +547,6 @@ DropCoalescence	gen	1	0.0000	0.0000	0.0017	1.0209	none
 DropCountdownVortex	hand	1	0.0000	0.0000	0.0052	1.0158	none
 DropletCoalescenceBridges	gen	1	0.0000	0.0000	0.0003	1.0021	none
 DrumLaneMipLayers	gen	1	0.0000	0.0000	0.0000	1.0000	none
-DrumSkin	3D-solid	0	0.0008	0.0006	0.0668	1.6990	some
 DuffingBasinPhotoMap	gen	1	0.0000	0.0000	0.0000	1.0000	none
 DustRevealsForms	gen	1	0.0133	0.0102	0.0957	1.3375	some
 DyedIceMelt	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -588,7 +557,6 @@ DysonSwarmSolarHarvester	3D-solid	0	0.0821	0.0799	0.1250	3.6287	strong
 E8LieAlgebraRootLattice	3D-solid	1	0.0000	0.0000	0.0240	1.0100	some
 EarthriseLunar	hand	1	0.0000	0.0000	0.0000	1.0055	none
 EchoSpiral	3D-additive	0	0.0505	0.0489	0.0934	3.8134	strong
-EclipseLeafCrescents	hand	1	0.0000	0.0000	0.0021	1.0228	none
 EdgeLitAcrylicStack	gen	1	0.0009	0.0002	0.0224	1.0717	some
 EInkParticleDrift	gen	1	0.0000	0.0000	0.0000	1.0000	none
 EinsteinHatTiling	hand	1	0.0000	0.0000	0.0000	1.0000	none
@@ -602,32 +570,25 @@ ElectrowettingDropletArray	gen	1	0.0000	0.0000	0.0000	1.0000	none
 ElementaryRuleTapestry	gen	1	0.0000	0.0000	0.0000	1.0000	none
 EllipseOrbitBlur	gen	1	0.0000	0.0000	0.0000	1.0000	none
 ELWireTangle	gen	1	0.0192	0.0142	0.0536	1.2647	some
-EmbroideryHoopStitches	hand	1	0.0000	0.0000	0.0001	1.0056	none
 EndOfTheUniverse	hand	1	0.0014	0.0009	0.0050	1.1057	none
 EngineHeart	3D-solid	0	0.0974	0.0921	0.1932	2.2574	strong
 EngravingLab	lab	1	0.0000	0.0000	0.0000	1.0000	none
 EnigmaRingsPhoto	gen	1	0.0000	0.0000	0.0000	1.0000	none
 EnneperMinimalSurfaceHyperfold	3D-solid	1	0.0000	0.0000	0.0000	1.0000	none
 EntropyHeatContours	gen	1	0.0000	0.0000	0.0000	1.0000	none
-EpoxyWaves	gen	1	0.0000	0.0000	0.0000	1.0000	none
 EquipotentialShells	gen	1	0.0377	0.0333	0.0582	1.3192	some
 ErodedLand	hand-open	0	0.0000	0.0000	0.0000	1.0005	none
-EscalatorHallCrossing	3D-solid	1	0.0000	0.0000	0.0000	1.0000	none
-EscherRelativityMatrix	hand-open	0	0.0000	0.0000	0.0006	1.1507	none
 EuclidAlgorithmSquares	gen	1	0.0000	0.0000	0.0000	1.0000	none
 EuclideanPhotoRings	gen	1	0.0000	0.0000	0.0001	1.0043	none
 EuclideanRhythmMandala	gen	1	0.0086	0.0055	0.0504	1.1487	some
 EulerLatticeJustIntonation	gen	1	0.0000	0.0000	0.0000	1.0000	none
 EuplectellaLatticeTunnel	gen	1	0.0004	0.0002	0.0069	1.0789	none
-EuropaChaosTerrain	3D-solid	1	0.0000	0.0000	0.0005	1.0019	none
 EvanescentFrustratedReflectionRings	gen	1	0.0000	0.0000	0.0002	1.0517	none
 EventHorizon	hand-open	0	0.0730	0.0638	0.1721	1.5731	strong
 EventHorizonSingularityPlunge	hand	1	0.0441	0.0407	0.0757	2.8857	strong
 ExBDriftCycloids	gen	1	0.0098	0.0083	0.0207	1.3156	some
 ExcitablePhotoRefraction	gen	1	0.0000	0.0000	0.0000	1.0022	none
 ExemplarInpaintFrontSpread	gen	1	0.0000	0.0000	0.0000	1.0000	none
-ExoplanetOcean	hand	1	0.0000	0.0000	0.0000	1.0115	none
-ExoplanetRings	hand	1	0.0000	0.0000	0.0004	1.0137	none
 ExoticStation	3D-solid	1	0.0005	0.0004	0.0015	1.0181	none
 ExpJuliaFlames	gen	1	0.0000	0.0000	0.0000	1.0000	none
 ExplodedViewDiagram	3D-solid	1	0.0000	0.0000	0.0000	1.0000	none
@@ -641,15 +602,12 @@ FanVaultFlight	hand	1	0.0002	0.0002	0.0008	1.2778	none
 FaradayQuasipattern	gen	1	0.0000	0.0000	0.0000	1.0000	none
 FareyIdealTriangles	gen	1	0.0000	0.0000	0.0000	1.0000	none
 FarmRing	3D-solid	0	0.0595	0.0549	0.0810	1.8217	strong
-FastRadioBurstDispersion	hand	1	0.0000	0.0000	0.0020	1.0158	none
-FataMorganaMirage	hand	1	0.0000	0.0000	0.0000	1.0000	none
 FatouParabolicFlowers	gen	1	0.0000	0.0000	0.0000	1.0000	none
 FeatherBarbuleComb	gen	1	0.0000	0.0000	0.0001	1.0020	none
 FeatherStorm	3D-solid	0	0.0004	0.0001	0.0501	1.0845	some
 FeedbackKaleidoscope	hand-open	0	0.0000	0.0000	0.0000	1.0000	none
 FeigenbaumCascadeLines	gen	1	0.0000	0.0000	0.0000	1.0000	none
 FenceCorridorMoire	gen	1	0.0000	0.0000	0.0000	1.0000	none
-FerrisWheelNight	3D-solid	1	0.0035	0.0032	0.0044	1.7215	some
 FerroelectricDomainVortexArray	hand	1	0.0171	0.0111	0.1133	1.3470	some
 FerrofluidHexMatrix	hand-open	0	0.0000	0.0000	0.0071	1.1126	none
 FerrofluidLabyrinth	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -705,15 +663,12 @@ FlyEyeLensArray	gen	1	0.0000	0.0000	0.0001	1.0000	none
 FoamCoarsening	gen	1	0.0000	0.0000	0.0005	1.0070	none
 FocusBreathingPull	gen	1	0.0000	0.0000	0.0000	1.0000	none
 FocusStackFringes	gen	1	0.0000	0.0000	0.0000	1.0000	none
-FogbowMoor	hand	1	0.0000	0.0000	0.0000	1.0000	none
-FogBridgeTowers	hand	1	0.0004	0.0004	0.0008	1.0046	none
 FoldedStrataPhoto	gen	1	0.0000	0.0000	0.0000	1.0000	none
 FoldLab	lab	1	0.0000	0.0000	0.0000	1.0000	none
 ForaminiferaSpiralShells	hand	1	0.0000	0.0000	0.0001	1.0000	none
 ForceDirectedMeshSettle	gen	1	0.0001	0.0000	0.0005	1.0073	none
 FordCirclesCascade	gen	1	0.0000	0.0000	0.0000	1.0000	none
 ForestFireCriticality	gen	1	0.0000	0.0000	0.0011	1.0067	none
-FormantVowelSpace	hand	1	0.0009	0.0009	0.0019	1.2665	none
 FortressStation	3D-solid	1	0.0004	0.0004	0.0006	1.1706	none
 FossilRippleMarks	gen	1	0.0000	0.0000	0.0000	1.0000	none
 FoucaultStreakPlane	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -729,13 +684,11 @@ FractalShoreCells	gen	1	0.0000	0.0000	0.0000	1.0000	none
 FractalTreeCanopyLight	gen	1	0.0685	0.0569	0.0787	1.1251	some
 FrankenthalerSoakStain	gen	1	0.0000	0.0000	0.2393	1.0765	some
 FraserSpiralPhoto	gen	1	0.0000	0.0000	0.0000	1.0000	none
-FrescoRestorationReveal	hand	1	0.0000	0.0000	0.0001	1.0012	none
 FresnelEdgeFringes	gen	1	0.0000	0.0000	0.0036	1.0147	none
 FresnelLensWarp	gen	1	0.0000	0.0000	0.0000	1.0000	none
 FresnelSheetFacets	gen	1	0.0000	0.0000	0.0000	1.0000	none
 FresnelSphereLattice	gen	1	0.0008	0.0002	0.0713	1.0998	some
 FrostedGlassFocusRack	gen	1	0.0000	0.0000	0.0000	1.0000	none
-FrostFernsSunrise	hand	1	0.0040	0.0032	0.0086	1.0798	none
 FrottageRubbingRelief	gen	1	0.0000	0.0000	0.0000	1.0000	none
 FrozenMethaneLakes	hand	1	0.0000	0.0000	0.0000	1.0000	none
 FullereneC60BuckyballCrystalLattice	3D-solid	1	0.0000	0.0000	0.1487	1.3406	some
@@ -747,13 +700,10 @@ GalacticCoreBlackHole	hand	1	0.0015	0.0012	0.0062	1.3809	some
 GalaxyCollision	hand-open	0	0.0141	0.0101	0.0820	1.6324	strong
 GalaxyMergerNBody	3D-solid	1	0.0063	0.0036	0.0266	1.1595	some
 GalleryHall	3D-solid	0	0.0148	0.0126	0.0463	1.6597	strong
-GaltonBoardBeads	hand	1	0.0000	0.0000	0.0005	1.0185	none
 GammaRayBurst	hand	1	0.0000	0.0000	0.1099	1.2994	some
 GasGiantAtmosphere	hand	1	0.0206	0.0192	0.0231	1.6368	strong
-GasGiantCloudCity	hand	1	0.0000	0.0000	0.0002	1.0000	none
 GateWindow	3D-solid	0	0.0423	0.0370	0.0503	1.7154	strong
 GaussianPrimeSnowflake	gen	1	0.0000	0.0000	0.0000	1.0000	none
-GearWorks	3D-solid	0	0.0278	0.0200	0.1106	1.8819	strong
 GeisslerTubeSpirals	gen	1	0.0050	0.0037	0.0081	1.1808	none
 GelSheetsOverlap	gen	1	0.0000	0.0000	0.0000	1.0000	none
 GemInclusionFlight	hand	1	0.0000	0.0000	0.0000	1.0000	none
@@ -762,10 +712,7 @@ GeomagneticDynamoCore	3D-solid	1	0.0000	0.0000	0.0000	1.0000	none
 GeothermalFumaroleMineralSpires	3D-solid	1	0.0000	0.0000	0.0000	1.0000	none
 GinzburgLandauDefects	gen	1	0.0000	0.0000	0.0000	1.0000	none
 GirihStrapwork	gen	1	0.0000	0.0000	0.0000	1.0000	none
-GlacierCalvingFront	3D-solid	1	0.0000	0.0000	0.0007	1.0576	none
 GlacierCrevasseDescent	hand	1	0.0000	0.0000	0.0022	1.0664	none
-GlacierTessellation	3D-solid	0	0.0000	0.0000	0.0000	1.0000	none
-GlassblowerGather	hand	1	0.0000	0.0000	0.0306	1.1348	some
 GlassGyroidRefraction	gen	1	0.0000	0.0000	0.0000	1.0000	none
 GlassHarmonicaRims	gen	1	0.0075	0.0056	0.0173	1.0725	some
 GlasshouseIronRibs	hand	1	0.0000	0.0000	0.0005	1.0118	none
@@ -802,7 +749,6 @@ GreenbergHastingsWaves	gen	1	0.0000	0.0000	0.0215	1.0117	some
 GrinLensDrift	gen	1	0.0000	0.0000	0.0000	1.0000	none
 GrinPhotoMirage	gen	1	0.0000	0.0000	0.0000	1.0000	none
 GroupOrbitTracer	gen	1	0.0372	0.0335	0.0848	1.5248	strong
-GrowthTree	3D-solid	0	0.0000	0.0000	0.0000	1.0000	none
 GuillocheEngraving	hand	1	0.0000	0.0000	0.0000	1.0000	none
 GuillocheRoseEngineWeave	gen	1	0.0215	0.0161	0.0229	1.1764	some
 GyroidalInterferenceKaleido	hand	1	0.0130	0.0053	0.2949	1.3223	some
@@ -811,7 +757,6 @@ GyroidSurfaceSwarm	gen	1	0.0054	0.0043	0.0197	1.0838	some
 GyroidTriplyPeriodicLabyrinth	hand-open	0	0.0000	0.0000	0.0000	1.0000	none
 GyroRings	3D-solid	0	0.0186	0.0168	0.0287	1.6145	strong
 HaarPyramidTiling	gen	1	0.0361	0.0310	0.0966	1.6610	strong
-HaboobDustWall	hand	1	0.0000	0.0000	0.0000	1.0000	none
 HairCellBundleBloom	gen	1	0.0002	0.0001	0.0010	1.0317	none
 HairCurtain	3D-solid	0	0.0000	0.0000	0.0000	1.0000	none
 Halftone	hand-open	0	0.0000	0.0000	0.0000	1.0000	none
@@ -822,7 +767,6 @@ HaloArcGeometry	gen	1	0.0000	0.0000	0.0000	1.0000	none
 HanburyBrownTwissBunching	gen	1	0.0029	0.0017	0.0034	1.0470	none
 HangingBulbGrid	gen	1	0.0004	0.0003	0.0030	1.0992	none
 HankinStarBreath	gen	1	0.0000	0.0000	0.0000	1.0000	none
-HarmonicChangeLightning	hand	1	0.0057	0.0043	0.0161	1.4520	some
 HarmonicLatticeFlight	gen	1	0.0000	0.0000	0.0000	1.0000	none
 HarmonicOscillatorCoherent	gen	1	0.0000	0.0000	0.0000	1.0000	none
 HarmonicRings	hand	1	0.0000	0.0000	0.0268	1.2843	some
@@ -871,7 +815,6 @@ HoliColourCloud	hand	1	0.0000	0.0000	0.0000	1.0000	none
 HolmboeCuspWaves	gen	1	0.0000	0.0000	0.0000	1.0000	none
 HoloFoilCrinkle	gen	1	0.0000	0.0000	0.0000	1.0000	none
 Hologram	3D-solid	1	0.0229	0.0192	0.0703	1.5572	strong
-HologramGauze	hand	1	0.0007	0.0005	0.0076	1.1176	none
 HolographicDiffractionGratingMandala	hand	1	0.3200	0.2878	0.5661	2.9079	strong
 HolographicLaserDiffractionGrid	3D-solid	0	0.0015	0.0011	0.0052	1.2007	some
 HolographicMemoryCore	3D-solid	0	0.0745	0.0699	0.1947	2.9090	strong
@@ -883,15 +826,12 @@ HopfFibrationStreamlines	hand-open	0	0.0000	0.0000	0.0000	1.0000	none
 HopfFibrationToruses	3D-additive	0	0.0179	0.0156	0.1884	2.5343	strong
 HopfTorusCliffordKlein	3D-additive	0	0.0505	0.0443	0.1161	1.6826	strong
 HorizonChartBands	gen	1	0.0000	0.0000	0.0000	1.0000	none
-HotAirBalloonDawn	3D-solid	1	0.0000	0.0000	0.0004	1.0339	none
 HotWaxBlobsTop	gen	1	0.0000	0.0000	0.0000	1.0000	none
 HoundstoothShearPoints	gen	1	0.0000	0.0000	0.0000	1.0000	none
-HourglassSandFall	hand	1	0.0000	0.0000	0.0000	1.0000	none
 HTreeBranchField	gen	1	0.0434	0.0236	0.0661	1.0845	some
 HubStation	3D-solid	1	0.0002	0.0002	0.0002	1.0744	none
 HuffmanTreemapTiles	gen	1	0.0000	0.0000	0.0000	1.0000	none
 HullFlight	3D-solid	0	0.0327	0.0249	0.0478	1.5607	strong
-HurricaneEyeWall	hand	1	0.0000	0.0000	0.0000	1.0000	none
 HuygensWavefrontBuild	gen	1	0.0000	0.0000	0.0000	1.0000	none
 HybridImageBreath	gen	1	0.0006	0.0000	0.0001	1.0007	none
 HybridSequenceFractal	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -921,7 +861,6 @@ HyperspaceKaleidoscopicMatrix	hand	1	0.0042	0.0032	0.0576	1.6576	some
 HypersphereDotRotation	gen	1	0.0017	0.0009	0.0119	1.1522	some
 HyperToroidalRollerCoaster	hand	1	0.0000	0.0000	0.0000	1.0000	none
 HyperWarpTunnel	hand-open	0	0.0000	0.0000	0.0000	1.0000	none
-IcebergWaterline	hand	1	0.0012	0.0004	0.0034	1.0083	none
 IceBlockMosaic	gen	1	0.0000	0.0000	0.0000	1.0000	none
 IceCaveBlueArch	hand	1	0.0127	0.0081	0.0176	1.3029	some
 IceCrack	hand-open	0	0.0708	0.0622	0.1608	1.2807	some
@@ -930,7 +869,6 @@ IFSFlameVolume	gen	1	0.0000	0.0000	0.0000	1.0000	none
 IkatFeather	gen	1	0.0000	0.0000	0.0000	1.0000	none
 IkedaDataStreams	gen	1	0.0000	0.0000	0.0000	1.0000	none
 IkedaSpiralCarpet	gen	1	0.0000	0.0000	0.0000	1.0000	none
-IlluminatedManuscript	hand	1	0.0000	0.0000	0.0000	1.0000	none
 ImageQuiltingSeamDrift	gen	1	0.0000	0.0000	0.0000	1.0000	none
 ImpingingJetSpread	gen	1	0.0000	0.0000	0.0000	1.0000	none
 ImpressionistDabs	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -955,7 +893,6 @@ InterstellarMHDShockFront	3D-solid	1	0.0000	0.0000	0.0000	1.0000	none
 InterstellarNebulaWarpCruise	hand	1	0.0000	0.0000	0.0000	1.0000	none
 IntervalInterference	gen	1	0.0000	0.0000	0.0000	1.0000	none
 InverseCausticPlate	gen	1	0.0044	0.0025	0.0050	1.0388	none
-IoVolcanicPlumes	hand	1	0.0000	0.0000	0.0049	1.0152	none
 IridescentChitinMorpho	hand-open	0	0.0909	0.0671	0.3046	1.0819	some
 IridescentGradientBlob	gen	1	0.0000	0.0000	0.0000	1.0000	none
 IrisPortalSequence	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -970,11 +907,9 @@ JacquardPunchcardLoop	gen	1	0.0000	0.0000	0.0000	1.0000	none
 JammingForceChains	gen	1	0.0040	0.0031	0.0094	1.1421	none
 JellyBody	3D-solid	0	0.0061	0.0037	0.0670	1.0636	some
 Jellyfish	3D-additive	0	0.0631	0.0615	0.0833	5.2104	strong
-JellyfishBioluminescenceAbyss	3D-solid	0	0.3661	0.3300	0.4409	2.7330	strong
 JosephsonVortexFluxonLattice	hand	1	0.0000	0.0000	0.0177	1.0035	some
 JosephsonVortexLattice	hand-open	0	0.0001	0.0000	0.2579	1.5359	some
 JpegGenerationLoss	gen	1	0.0000	0.0000	0.0000	1.0000	none
-JukeboxBubbleTubes	hand	1	0.0000	0.0000	0.0072	1.0150	none
 JuliaAudioMorph	hand-open	0	0.0000	0.0000	0.0000	1.0000	none
 JuliaSliceSweep4D	gen	1	0.0000	0.0000	0.0018	1.0541	none
 JumpArrival	3D-solid	0	0.0076	0.0057	0.0610	1.2623	some
@@ -983,7 +918,6 @@ KagomeFlatBandLoopStates	gen	1	0.0019	0.0010	0.0042	1.0463	none
 KagomeWeaveTunnel	gen	1	0.0000	0.0000	0.0000	1.0000	none
 KaleidoBubbleSwarm	gen	1	0.0000	0.0000	0.0000	1.0000	none
 KaleidoCubeUnfold	gen	1	0.0000	0.0000	0.0000	1.0000	none
-KaleidocycleFold	3D-solid	1	0.0000	0.0000	0.0006	1.0152	none
 KaleidoCylinderBrass	gen	1	0.0000	0.0000	0.0000	1.0000	none
 KaleidoDome	3D-solid	0	0.0000	0.0000	0.0000	1.0000	none
 KaleidoHelixTower	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -1008,20 +942,16 @@ KarakusaArabesqueVines	gen	1	0.0000	0.0000	0.0000	1.0000	none
 KardashevTypeIIICity	hand	1	0.0140	0.0120	0.0197	1.2794	some
 KarmanSilkStreaks	gen	1	0.0000	0.0000	0.0000	1.0000	none
 KarmanVortexStreet	hand	1	0.0000	0.0000	0.0000	1.0000	none
-KarstPeaksMist	hand	1	0.0000	0.0000	0.0035	1.0176	none
 KelpForest	3D-additive	0	0.0021	0.0017	0.0372	1.5231	some
-KelvinHelmholtzCloudWaves	3D-solid	0	0.0456	0.0255	0.0640	1.0657	some
 KelvinWakeShipWavePattern	3D-solid	1	0.0102	0.0086	0.1618	1.4852	some
 KenteStripWeave	gen	1	0.0000	0.0000	0.0000	1.0000	none
 KeplerShearSpiral	gen	1	0.0000	0.0000	0.0000	1.0000	none
 KerrNewmanSingularity	hand	1	0.0111	0.0074	0.0418	1.1456	some
 KerrSelfFocusingFilaments	gen	1	0.0000	0.0000	0.0002	1.0009	none
-KeyChangeSeasons	hand	1	0.0000	0.0000	0.0001	1.0004	none
 KeySpiralArray	gen	1	0.0000	0.0000	0.0000	1.0000	none
 KikkoShellHex	gen	1	0.0000	0.0000	0.0000	1.0000	none
 KikuchiBandPhoto	gen	1	0.0000	0.0000	0.0002	1.0084	none
 KilimStepEdges	gen	1	0.0000	0.0000	0.0000	1.0000	none
-KilnGlazeCrystals	hand	1	0.0000	0.0000	0.0003	1.0237	none
 KilonovaRadioactiveAfterglow	hand	1	0.0000	0.0000	0.0000	1.0000	none
 KineticBallCeiling	hand	1	0.0000	0.0000	0.0009	1.1902	none
 KineticMirrorHexagonArray	3D-solid	0	0.0661	0.0616	0.0824	2.3132	strong
@@ -1034,7 +964,6 @@ KintsugiGoldSeams	hand	1	0.0001	0.0001	0.0006	1.1422	none
 KirigamiExpansion	gen	1	0.0000	0.0000	0.0000	1.0000	none
 KirkwoodGapRings	gen	1	0.0020	0.0003	0.0043	1.0275	none
 KirlianAura	hand	1	0.0001	0.0000	0.2457	1.1209	some
-KiteFestival	3D-solid	1	0.0000	0.0000	0.0271	1.0511	some
 KleinBlueSponge	gen	1	0.0000	0.0000	0.0000	1.0000	none
 KleinBottleFlythrough	hand	1	0.0000	0.0000	0.0000	1.0000	none
 KleinBottleGlideField	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -1047,7 +976,6 @@ KlimtGoldMosaic	hand	1	0.0038	0.0032	0.0090	1.0456	none
 KlineBlackStrokes	gen	1	0.0000	0.0000	0.0000	1.0000	none
 KluverFormConstants	hand	1	0.0000	0.0000	0.0000	1.0000	none
 KMeansPaletteVoronoi	gen	1	0.0000	0.0000	0.0000	1.0000	none
-KnittingRowsGrow	hand	1	0.0000	0.0000	0.0048	1.0403	none
 KochSnowflakeBloom	gen	1	0.0004	0.0003	0.0509	1.0819	some
 KoiPondAbove	hand	1	0.0000	0.0000	0.0000	1.0000	none
 KolamLoopWeave	gen	1	0.0000	0.0000	0.0000	1.0038	none
@@ -1084,7 +1012,6 @@ LaserCavityTransverseModes	hand	1	0.0514	0.0325	0.1527	1.3690	some
 LaserConeTunnel	gen	1	0.0000	0.0000	0.0001	1.0004	none
 LaserEtchedCrystalForms	gen	1	0.0000	0.0000	0.0014	1.0356	none
 LaserGraphicsFog	gen	1	0.0026	0.0019	0.0093	1.0489	none
-LaserHarpBeams	hand	1	0.0001	0.0000	0.0041	1.0970	none
 LaserProjectorLissajous	gen	1	0.0008	0.0005	0.0023	1.1028	none
 LaserSpireArray	3D-solid	0	0.2685	0.2685	0.4494	2.8271	strong
 LaueDiffractionSpots	gen	1	0.0064	0.0059	0.0108	1.9396	some
@@ -1107,7 +1034,6 @@ LenLyeScratchDance	gen	1	0.0804	0.0777	0.1359	2.6965	strong
 LennardJonesDroplets	gen	1	0.0766	0.0697	0.0813	1.2290	some
 LensBlurGhostBokeh	gen	1	0.0000	0.0000	0.0000	1.0000	none
 LensSpaceInterior	gen	1	0.0000	0.0000	0.0000	1.0000	none
-LenticularCloudStack	hand	1	0.0000	0.0000	0.0000	1.0000	none
 LenticularFlip	hand	1	0.0000	0.0000	0.0000	1.0000	none
 LeParcMirrorRain	gen	1	0.0003	0.0000	0.0124	1.0476	some
 LibraryOfBabel	hand	1	0.0000	0.0000	0.0027	1.0833	none
@@ -1130,7 +1056,6 @@ LightLeakChoreography	gen	1	0.0000	0.0000	0.0000	1.0000	none
 LightningStorm	hand-open	0	0.0226	0.0196	0.0344	1.7421	strong
 LightPaintingTrails	hand	1	0.0001	0.0001	0.0032	1.1524	none
 LightPillarsCity	hand	1	0.0001	0.0001	0.0002	1.1193	none
-LightScoreFlythrough	gen	1	0.0298	0.0257	0.1000	1.7037	strong
 LightSpaceModulator	gen	1	0.0000	0.0000	0.0373	1.0393	some
 LightThreadWeave3D	gen	1	0.0135	0.0083	0.0188	1.1148	some
 LimpetShellGrowthLines	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -1215,12 +1140,10 @@ MandelbrotPowerSweep	gen	1	0.0000	0.0000	0.0000	1.0000	none
 MandelbulbAuraShell	gen	1	0.0003	0.0001	0.0017	1.0167	none
 MandelbulbHyperRealm	hand-open	0	0.0000	0.0000	0.1169	1.1551	some
 MandelbulbInfiniteDive	hand-open	0	0.0000	0.0000	0.0000	1.0000	none
-MangroveRootsTide	3D-solid	1	0.0000	0.0000	0.0000	1.0000	none
 ManowarSpiralWeb	gen	1	0.0000	0.0000	0.0000	1.0000	none
 MantisShrimpPolarisationBands	gen	1	0.0000	0.0000	0.0000	1.0000	none
 MantleConvectionPlume	hand	1	0.0000	0.0000	0.0000	1.0000	none
 MarangoniConvectionTearsOfWine	hand	1	0.0430	0.0352	0.1355	1.5534	strong
-MarbleRunTrack	hand	1	0.0000	0.0000	0.0010	1.0366	none
 MarbleVeinsFlight	hand	1	0.0000	0.0000	0.0001	1.0192	none
 MarchingSquaresIsobands	gen	1	0.0000	0.0000	0.0000	1.0000	none
 MargolusBilliardGas	gen	1	0.0001	0.0000	0.0003	1.0029	none
@@ -1229,7 +1152,6 @@ MatisseCutouts	gen	1	0.0000	0.0000	0.0000	1.0000	none
 MatrioshkaBrain	hand	1	0.0011	0.0005	0.0067	1.1011	none
 MatryoshkaPhotoDoll	hand	1	0.0000	0.0000	0.0000	1.0000	none
 MaurerRoseWeb	gen	1	0.0000	0.0000	0.0028	1.0415	none
-MayflyStreetLamps	hand	1	0.0026	0.0024	0.0094	1.7799	some
 McMullenCantorRings	gen	1	0.0000	0.0000	0.0000	1.0000	none
 MeanderChannelPhoto	gen	1	0.0000	0.0000	0.0000	1.0000	none
 MeasureRingTunnel	gen	1	0.0097	0.0086	0.0615	1.1994	some
@@ -1238,8 +1160,6 @@ MedusaShoal	3D-solid	0	0.0047	0.0036	0.0059	1.6603	some
 MelodyConstellation	hand	1	0.0001	0.0000	0.0004	1.0576	none
 MelodyGeodesics	gen	1	0.0000	0.0000	0.0000	1.0000	none
 MelodyKaleidoscope	hand	1	0.0000	0.0000	0.0000	1.0000	none
-MelodyRidgeline	hand	1	0.0000	0.0000	0.0000	1.0061	none
-MelodyScript	hand	1	0.0000	0.0000	0.0000	1.0000	none
 MeltingCrayonRainbow	gen	1	0.0000	0.0000	0.0000	1.0000	none
 MengerVoidLight	gen	1	0.0000	0.0000	0.0001	1.0000	none
 MercuryPuddleMirror	gen	1	0.0000	0.0000	0.0004	1.0035	none
@@ -1309,7 +1229,6 @@ MobiusInversionKaleidoscope	hand-open	0	0.0000	0.0000	0.0000	1.0000	none
 MobiusOrbs	hand	1	0.0221	0.0168	0.1659	1.4965	some
 MobiusStripRollerDrive	hand	1	0.0151	0.0123	0.0756	1.6981	strong
 ModalVibration	3D-solid	1	0.0000	0.0000	0.0472	1.2832	some
-ModularSynthPatchbay	hand	1	0.0000	0.0000	0.0086	1.0442	none
 ModularTessellationFlow	gen	1	0.0000	0.0000	0.0000	1.0000	none
 MoebiusSpiralLoxodrome	gen	1	0.0000	0.0000	0.0000	1.0000	none
 MoebiusTunnel	hand	1	0.0000	0.0000	0.0000	1.0000	none
@@ -1320,13 +1239,10 @@ MoireSlidePair	gen	1	0.1024	0.0731	0.1949	1.2801	some
 MoireTwistedBilayerGraphene	hand	1	0.0001	0.0000	0.0177	1.2140	some
 MolecularCloudCore	hand	1	0.0002	0.0002	0.0026	1.0396	none
 MoltenGlassTaffy	gen	1	0.0000	0.0000	0.0000	1.0000	none
-MonarchRoostTree	3D-solid	1	0.0000	0.0000	0.1215	1.1264	some
 MonetLilyPond	hand	1	0.0000	0.0000	0.0000	1.0000	none
 MonolithField	3D-solid	2	0.0255	0.0238	0.0481	3.2925	strong
 MonotypePressPull	gen	1	0.0000	0.0000	0.0000	1.0000	none
 MonsterBuildingCourtyard	hand	1	0.0000	0.0000	0.0000	1.0000	none
-MoodWeatherValley	hand	1	0.0000	0.0000	0.0018	1.0012	none
-MoonriseSkyline	hand	1	0.0000	0.0000	0.0000	1.0000	none
 MoroccanLampTunnel	gen	1	0.0000	0.0000	0.0000	1.0000	none
 MorphologicalBreath	gen	1	0.0000	0.0000	0.0000	1.0000	none
 MorseDashScreen	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -1340,13 +1256,11 @@ MultipathFadingSpeckleFlow	gen	1	0.0005	0.0000	0.0019	1.0110	none
 MultiverseBubbles	hand	1	0.0000	0.0000	0.0000	1.0000	none
 MultiWellOrbitDust	gen	1	0.0141	0.0124	0.0263	1.5345	strong
 MunsellTreeCrossSection	gen	1	0.0000	0.0000	0.0000	1.0000	none
-MuonTomographyPyramid	hand	1	0.0000	0.0000	0.0001	1.0000	none
 MuqarnasCorridor	gen	1	0.0000	0.0000	0.0000	1.0000	none
 MuqarnasDome	hand	1	0.0001	0.0000	0.0155	1.0533	some
 Murmuration	hand-open	0	0.0000	0.0000	0.0000	1.0000	none
 MurmurationOfLeaves	gen	1	0.0000	0.0000	0.0001	1.0105	none
 MusicalFountainShow	hand	1	0.0007	0.0002	0.0075	1.0692	none
-MusicBoxCylinder	hand	1	0.0000	0.0000	0.0044	1.0280	none
 MutoscopeCardRiffle	gen	1	0.0000	0.0000	0.0000	1.0000	none
 MutualDisplacement	gen	1	0.0000	0.0000	0.0000	1.0000	none
 MuybridgeGridSequence	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -1363,7 +1277,6 @@ NebulaShipyard	3D-solid	0	0.0034	0.0029	0.0110	1.8476	some
 NebulaTrawlers	3D-solid	0	0.0533	0.0455	0.0596	1.5216	strong
 NeonCyberVoxelFlight	hand	1	0.0972	0.0909	0.1428	1.9429	strong
 NeonFluidDynamics	hand-open	0	0.0000	0.0000	0.0000	1.0000	none
-NeonHighwayDrive	3D-solid	0	0.0000	0.0000	0.0000	1.0000	none
 NeonPoolNight	hand	1	0.0000	0.0000	0.0108	1.1414	some
 NeonReedForest	gen	1	0.0032	0.0021	0.0059	1.0785	none
 NeonRingTunnel	gen	1	0.0007	0.0000	0.1068	1.3308	some
@@ -1387,10 +1300,8 @@ NewtonBasinLight	gen	1	0.0000	0.0000	0.0000	1.0000	none
 NewtonBasinPsychedelicSea	hand-open	0	0.0000	0.0000	0.0000	1.0000	none
 NewtonRelaxedBloom	gen	1	0.0000	0.0000	0.0000	1.0000	none
 NielloEngravedLines	gen	1	0.0000	0.0000	0.0000	1.0000	none
-NighthawksDiner	hand	1	0.0020	0.0018	0.0030	1.2848	some
 NilGeometryHelix	gen	1	0.0000	0.0000	0.0000	1.0000	none
 NilTwistCarpet	gen	1	0.0000	0.0000	0.0000	1.0000	none
-NoctilucentClouds	hand	1	0.0000	0.0000	0.1240	1.3038	some
 NoirBlindsLight	gen	1	0.0186	0.0096	0.0680	1.1052	some
 NoirKaleidoscope	gen	1	0.0000	0.0000	0.0419	1.1388	some
 NoirSearchlights	gen	1	0.0000	0.0000	0.0020	1.0638	none
@@ -1411,7 +1322,6 @@ NudibranchFrillField	gen	1	0.0000	0.0000	0.0000	1.0002	none
 NyquistLoopRosette	gen	1	0.0001	0.0000	0.0004	1.0150	none
 ObjectCellKaleidoscope	gen	1	0.0001	0.0000	0.0003	1.0050	none
 ObservationLounge	3D-solid	0	0.0101	0.0098	0.0113	2.0821	some
-Ocean	3D-solid	0	0.0011	0.0009	0.0043	1.0519	none
 OceanAbyssalBrinePool	3D-solid	0	0.0000	0.0000	0.0000	1.0000	none
 OceanNight	3D-solid	0	0.0233	0.0189	0.0309	1.2635	some
 OctagrammicMirrorVault	hand	1	0.0048	0.0010	0.1484	1.1672	some
@@ -1445,7 +1355,6 @@ OrganPipeFormantStack	gen	1	0.0000	0.0000	0.0000	1.0000	none
 OrientationWeaveThreads	gen	1	0.0000	0.0000	0.0000	1.0000	none
 Origami	3D-solid	0	0.0000	0.0000	0.0000	1.0000	none
 OrigamiMirrorKaleidoscope	hand-open	0	0.0000	0.0000	0.0083	1.0043	none
-OrreryBrass	3D-solid	1	0.0000	0.0000	0.0092	1.2236	none
 OrszagTangPlasma	gen	1	0.0000	0.0000	0.0000	1.0000	none
 OscilloRings	3D-additive	0	0.0512	0.0464	0.0613	2.1037	strong
 OstinatoRings	gen	1	0.0000	0.0000	0.0008	1.0009	none
@@ -1490,7 +1399,6 @@ PearlescentFlipFlopPaint	gen	1	0.0000	0.0000	0.0000	1.0000	none
 PegboardPotentialFlow	gen	1	0.0000	0.0000	0.0000	1.0000	none
 PendellosungBeatFringes	gen	1	0.0003	0.0000	0.0009	1.0035	none
 PendulumWavePhoto	gen	1	0.0000	0.0000	0.0000	1.0000	none
-PenguinHuddleRotation	hand	1	0.0000	0.0000	0.0000	1.0000	none
 PenningTrapRosettes	gen	1	0.1240	0.1145	0.1213	1.4050	some
 PenroseAperiodicTessellation	hand-open	0	0.0390	0.0292	0.3500	2.4249	strong
 PenroseParquet	gen	1	0.0000	0.0000	0.0017	1.0058	none
@@ -1501,7 +1409,6 @@ PeppersGhostLayers	gen	1	0.0000	0.0000	0.0001	1.0012	none
 PerceptionLab	lab	1	0.0000	0.0000	0.0000	1.0000	none
 PerforatedPlateLight	gen	1	0.0000	0.0000	0.0000	1.0000	none
 PerforatedShadeStars	gen	1	0.0000	0.0000	0.0000	1.0000	none
-PermafrostPolygons	3D-solid	1	0.0000	0.0000	0.0000	1.0000	none
 PerpendicularMandelbrotNeedles	gen	1	0.0000	0.0000	0.0000	1.0000	none
 PersistenceOfVisionFan	hand	1	0.0083	0.0052	0.0197	1.1671	some
 PersistentHomologyBubbles	hand	1	0.0000	0.0000	0.0091	1.0920	none
@@ -1546,8 +1453,6 @@ PhotoWatershedFlood	gen	1	0.0000	0.0000	0.0000	1.0000	none
 PhotoWovenThreads	gen	1	0.0000	0.0000	0.0008	1.0007	none
 PhraseClockPhotoSpiral	gen	1	0.0001	0.0000	0.0008	1.0235	none
 PhraseClockRosette	hand	1	0.0000	0.0000	0.0003	1.0000	none
-PhraseSkyscraper	hand	1	0.0000	0.0000	0.0001	1.0000	none
-PhraseTideBeach	hand	1	0.0000	0.0000	0.0000	1.0000	none
 Phyllotaxis	3D-additive	0	0.0036	0.0024	0.0475	1.6818	some
 PhyllotaxisSphereNest	gen	1	0.0002	0.0001	0.0061	1.0489	none
 PhyllotaxisZoom	hand	1	0.0000	0.0000	0.0000	1.0000	none
@@ -1556,7 +1461,6 @@ PhysarumGalaxy	hand	1	0.0000	0.0000	0.0021	1.0213	none
 PhysarumPhotoNetwork	gen	1	0.0000	0.0000	0.0056	1.0371	none
 PhytoplanktonEddies	hand	1	0.0000	0.0000	0.0000	1.0000	none
 PhytoplanktonSpirals	gen	1	0.0000	0.0000	0.0000	1.0000	none
-PianoRollWaterfall	hand	1	0.0000	0.0000	0.0104	1.0018	some
 PianoStringHammerWaves	gen	1	0.0015	0.0007	0.0015	1.0309	none
 PickoverStalksField	gen	1	0.1623	0.1561	0.2124	1.8724	strong
 PigmentNebulaKaleido	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -1569,7 +1473,6 @@ PinholeLatticeInversions	gen	1	0.0000	0.0000	0.0000	1.0000	none
 PinnaTwistRings	gen	1	0.0000	0.0000	0.0000	1.0000	none
 PinwheelRotationFold	gen	1	0.0000	0.0000	0.0000	1.0000	none
 PivotChordModulationBridge	gen	1	0.0000	0.0000	0.0000	1.0000	none
-PivotIrrigationCircles	hand	1	0.0000	0.0000	0.0000	1.0000	none
 PixelBinningMosaic	gen	1	0.0000	0.0000	0.0000	1.0000	none
 PixelMelt	hand-open	0	0.0069	0.0001	0.0122	1.0139	some
 PixelSortCascade	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -1640,7 +1543,6 @@ PsychedelicReactionDiffusionWave	hand	1	0.0424	0.0413	0.0794	2.4415	strong
 PsychedelicReactionMelt	hand-open	0	0.0000	0.0000	0.0000	1.0000	none
 PuddleNeonReflections	hand	1	0.0006	0.0004	0.0011	1.1144	none
 PulsarJet	hand	1	0.0022	0.0016	0.0026	1.0989	none
-PulsarLighthouse	hand	1	0.0001	0.0000	0.0820	1.4427	some
 PulsarMagnetosphereJets	hand-open	0	0.0592	0.0554	0.3635	3.6896	strong
 PulsarRidgelineStack	gen	1	0.0000	0.0000	0.0000	1.0000	none
 PulsatingAuroraPatches	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -1680,7 +1582,6 @@ QuasiperiodicDualGrid	gen	1	0.0000	0.0000	0.0000	1.0000	none
 QuaternionFractalHopfLoom	hand	1	0.0000	0.0000	0.6210	1.2283	some
 QuaternionicJulia4DFlight	hand-open	0	0.0000	0.0000	0.0034	1.2596	none
 QuillingCoils	gen	1	0.0000	0.0000	0.0000	1.0000	none
-QuiltBlockPatchwork	hand	1	0.0000	0.0000	0.0000	1.0000	none
 QuorumGlowColonies	gen	1	0.0179	0.0134	0.0896	1.1912	some
 RabinovichFabrikantFilaments	gen	1	0.0001	0.0000	0.0001	1.0033	none
 RadarAmbiguityRidgeLattice	gen	1	0.0001	0.0000	0.0001	1.0094	none
@@ -1693,7 +1594,6 @@ RainOnWater	3D-solid	0	0.0049	0.0000	0.0000	1.0058	none
 RainOnWindowCity	hand	1	0.0000	0.0000	0.0007	1.0131	none
 RainPort	3D-solid	0	0.0026	0.0024	0.0053	2.4237	some
 RangoliPowderMandala	hand	1	0.0000	0.0000	0.0068	1.0212	none
-RapeseedStormLight	hand	1	0.0000	0.0000	0.0017	1.0100	none
 RauzyFractalTiles	gen	1	0.0000	0.0000	0.0004	1.0024	none
 RawSilkSlubShimmer	gen	1	0.0019	0.0001	0.0059	1.0104	none
 RayleighPlateauBeads	gen	1	0.0003	0.0000	0.0009	1.0040	none
@@ -1714,7 +1614,6 @@ RecursiveTesseractWireframeZoom	hand-open	0	0.0000	0.0000	0.0000	1.0000	none
 RecursiveTesseractZoomAbyss	hand-open	0	0.0000	0.0000	0.0000	1.0000	none
 ReedAndCaneLattice	gen	1	0.0000	0.0000	0.0000	1.0000	none
 RefractiveSyrupSwirl	gen	1	0.0000	0.0000	0.0000	1.0000	none
-RegattaSpinnakers	3D-solid	1	0.0000	0.0000	0.4928	1.2106	some
 RelativisticAccretionTorusMHD	3D-solid	1	0.0000	0.0000	0.0024	1.0023	none
 RelativisticKelvinHelmholtzShear	hand	1	0.0192	0.0175	0.0761	1.8794	strong
 RelativisticKerrPlasmaDisk	hand	1	0.2915	0.2807	0.3311	2.8033	strong
@@ -1737,8 +1636,6 @@ RhythmusSquaresDepth	gen	1	0.0000	0.0000	0.0000	1.0000	none
 RibbedGlassLightOrgan	gen	1	0.0000	0.0000	0.0033	1.0381	none
 RibbonGymnasticsNeon	gen	1	0.0315	0.0295	0.0486	2.0041	strong
 RibbonTunnel	3D-additive	0	0.0310	0.0250	0.1124	1.4641	some
-RibosomeAssemblyLine	hand	1	0.0000	0.0000	0.0008	1.0064	none
-RiceTerracesDawn	hand	1	0.0016	0.0015	0.0019	1.3254	some
 RichterSqueegee	gen	1	0.0000	0.0000	0.0000	1.0000	none
 RichtmyerMeshkovSpikes	gen	1	0.0000	0.0000	0.0008	1.0041	none
 RiemannSphereInfinityFlight	hand	1	0.0655	0.0635	0.0923	2.9965	strong
@@ -1793,8 +1690,6 @@ SacredGeometryFlowerOfLife3D	hand	1	0.0140	0.0097	0.0402	1.1124	some
 SaddleStretchFolds	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SaffmanTaylorFingers	hand	1	0.0000	0.0000	0.0003	1.0000	none
 SagradaForestNave	hand	1	0.0000	0.0000	0.0922	1.1605	some
-SalarMirrorFlats	hand	1	0.0000	0.0000	0.0000	1.0000	none
-SalmonRunFalls	3D-solid	1	0.0000	0.0000	0.0040	1.0190	none
 SalpChainSpirals	gen	1	0.0959	0.0830	0.1149	1.2049	some
 SaltFlatPolygonRidges	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SaltWatercolorBlooms	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -1817,7 +1712,6 @@ SchroederPoleLace	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SchroedingerPhotoPotential	gen	1	0.0012	0.0006	0.0045	1.0518	none
 SchwarzContourShells	gen	1	0.0132	0.0104	0.0369	1.0805	some
 SchwarzschildWormholeTunnel	hand-open	0	0.0381	0.0321	0.1586	1.9339	strong
-SciFiHUD	3D-additive	0	0.0022	0.0018	0.0089	1.2432	some
 ScissorLatticeBloom	gen	1	0.0000	0.0000	0.0000	1.0000	none
 ScotchYokeSlats	gen	1	0.0000	0.0000	0.0000	1.0000	none
 ScreenDoorMoire	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -1833,7 +1727,6 @@ SeaSpectrumPhoto	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SeaStacksFlight	hand	1	0.0076	0.0050	0.0388	1.0874	some
 SecantBasinsPhoto	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SectionMemoryHalls	hand	1	0.0000	0.0000	0.0000	1.0000	none
-SectionStrataCanyon	hand	1	0.0000	0.0000	0.0004	1.0033	none
 SectorTimeShearKaleido	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SeicheBasinResonance	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SeifertSurfaceBraidKnot	hand	1	0.0008	0.0005	0.0021	1.1401	none
@@ -1844,7 +1737,6 @@ SelfLensingPhoto	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SelfSimilarity	hand	1	0.0153	0.0125	0.0678	1.3784	some
 SelfSimilarityCorridor	hand	1	0.0000	0.0000	0.0011	1.0055	none
 SelfSimilarityMandala	hand	1	0.0000	0.0000	0.0001	1.0000	none
-SelfSimilarityTerrain	hand	1	0.0001	0.0000	0.0003	1.0128	none
 SensorRowBanding	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SensorStation	3D-solid	1	0.0002	0.0001	0.0021	1.0520	none
 SeparationLab	lab	1	0.0195	0.0078	0.0264	1.0224	some
@@ -1852,7 +1744,6 @@ SeptarianVeinNetwork	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SequenceLab	lab	1	0.0000	0.0000	0.0000	1.0000	none
 ShackHartmannSpotGrid	gen	1	0.0001	0.0000	0.0002	1.0092	none
 ShadedReliefPhoto	gen	1	0.0000	0.0000	0.0000	1.0000	none
-ShadowForest	3D-solid	0	0.0000	0.0000	0.0000	1.0000	none
 ShadowTheatre	3D-solid	2	0.0000	0.0000	0.0486	1.0618	some
 ShagCarpetPileCombing	gen	1	0.0005	0.0001	0.0003	1.0041	none
 ShapeLadderHalftone	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -1861,19 +1752,16 @@ ShatterSculpture	3D-solid	1	0.0009	0.0006	0.0017	1.0674	none
 ShearBandLocalisationFronts	gen	1	0.0000	0.0000	0.0000	1.0000	none
 ShearExposureSlants	gen	1	0.0000	0.0000	0.0000	1.0000	none
 ShearingMosaic	gen	1	0.0000	0.0000	0.0000	1.0000	none
-ShelfCloudPrairie	hand	1	0.0000	0.0000	0.0000	1.0000	none
 ShepardPitchHelix	hand	1	0.0007	0.0006	0.0011	1.3890	none
 ShipBridge	3D-solid	0	0.0199	0.0190	0.0248	1.6360	strong
 ShipDocking	3D-solid	1	0.0013	0.0010	0.0022	1.1949	none
 ShipFlyby	3D-solid	1	0.0004	0.0003	0.0007	1.1073	none
 ShipShadowPlay	3D-solid	1	0.0000	0.0000	0.0004	1.0010	none
 ShutterWavePhase	gen	1	0.0000	0.0000	0.0000	1.0000	none
-SidechainLungBreath	hand	1	0.0000	0.0000	0.0001	1.0000	none
 SiegelDiskRotation	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SierpinskiCarpetBreathe	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SierpinskiDustSpace	gen	1	0.0129	0.0090	0.1451	1.2873	some
 SierpinskiOctahedronAbyss	hand-open	0	0.0000	0.0000	0.0000	1.0000	none
-SilenceSnowfallHush	hand	1	0.0004	0.0002	0.0003	1.0100	none
 SilkCocoonInterior	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SilkMothScales	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SilkPhoto	3D-solid	0	0.0025	0.0016	0.0250	1.2110	some
@@ -1892,7 +1780,6 @@ SlicedKaleidoReel	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SliceShuffleGlide	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SlitArrayFringes	gen	1	0.0000	0.0000	0.0002	1.0023	none
 SlitScanCorridor	gen	1	0.0000	0.0000	0.0014	1.0384	none
-SlotMachineReels	hand	1	0.0000	0.0000	0.0000	1.0000	none
 SmecticFocalConicMosaic	gen	1	0.0000	0.0000	0.0002	1.0012	none
 SmithChartInversion	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SmockingDiamonds	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -1965,7 +1852,6 @@ SPHVortexDance	gen	1	0.0000	0.0000	0.0019	1.0084	none
 SpiculeStarDrift	gen	1	0.0000	0.0000	0.0029	1.0208	none
 SpiderOrbWebDew	hand	1	0.0000	0.0000	0.0013	1.0035	none
 SpiderwebTessellation	gen	1	0.0000	0.0000	0.0000	1.0000	none
-SpillwayGateRelease	hand	1	0.0000	0.0000	0.0004	1.0049	none
 SpinArtPainting	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SpinExposureWheel	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SpinGlassFrustrationLattice	3D-additive	1	0.0059	0.0043	0.1040	1.3496	some
@@ -1978,10 +1864,8 @@ SpiralHalftoneLine	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SpiralPhoto	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SpiralStairWell	gen	1	0.0000	0.0000	0.0013	1.0119	none
 SpiralStairwellDescent	hand	1	0.0000	0.0000	0.0000	1.0000	none
-SpirographGearDraw	hand	1	0.0073	0.0060	0.0088	1.3206	some
 SpirogyraRibbons	gen	1	0.0007	0.0003	0.0314	1.1950	some
 SpirolateralRhythms	gen	1	0.0171	0.0052	0.0291	1.0217	some
-SplitFlapDepartureBoard	hand	1	0.0000	0.0000	0.0000	1.0000	none
 SpokeShadowWheel	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SpokeWheelAliasing	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SporeCloudBloom	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -1989,11 +1873,9 @@ SporeReleaseGills	hand	1	0.0000	0.0000	0.0000	1.0000	none
 SpotNoiseFlowSmear	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SprayStencilLayers	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SpringLatticeWarp	gen	1	0.0000	0.0000	0.0000	1.0000	none
-SpriteElvesUpperLightning	hand	1	0.0000	0.0000	0.0004	1.0209	none
 SprottSimplestFlowDensity	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SquaredSquareCollage	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SquareTiledSurfaceFlow	gen	1	0.0000	0.0000	0.0000	1.0000	none
-StadiumFloodlights	hand	1	0.0015	0.0013	0.0028	1.4198	some
 StageRigMovingHeads	hand	1	0.0000	0.0000	0.0013	1.0327	none
 StainedGlassCathedralCaustics	hand-open	0	0.0010	0.0003	0.1004	1.0843	some
 StainedGlassRosette	3D-solid	0	0.0166	0.0082	0.1268	1.3541	some
@@ -2031,9 +1913,7 @@ StepSequencerGrid	hand	1	0.0000	0.0000	0.0062	1.1919	none
 StereoFieldCurtains	gen	1	0.0000	0.0000	0.0000	1.0000	none
 StereoHocketPanels	gen	1	0.0000	0.0000	0.0000	1.0000	none
 StereoKaleidoscope	hand	1	0.0000	0.0000	0.0000	1.0000	none
-StereoSearchlights	hand	1	0.0000	0.0000	0.0000	1.0000	none
 StereoSpectrum	hand	1	0.0080	0.0063	0.0231	1.2347	some
-StereoWidthCanyon	hand	1	0.0000	0.0000	0.0006	1.0008	none
 StickSlipFrictionFronts	gen	1	0.0000	0.0000	0.0000	1.0000	none
 StippleVoronoiRelax	hand	1	0.0000	0.0000	0.0000	1.0000	none
 StokesianSedimentation	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -2059,11 +1939,8 @@ SubdivisionDotLadder	gen	1	0.0000	0.0000	0.0092	1.0165	none
 SubglacialVolcanicPillowLava	3D-solid	1	0.2539	0.2432	0.4348	2.1326	strong
 SubpixelStripeMacro	gen	1	0.0000	0.0000	0.0009	1.0066	none
 SubstrateCracks	gen	1	0.0000	0.0000	0.0000	1.0000	none
-SubwayMapPulse	hand	1	0.0005	0.0003	0.0016	1.0451	none
 SumiEnsoField	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SunburstHueRings	gen	1	0.0000	0.0000	0.0000	1.0000	none
-SundialShadowSweep	hand	1	0.0000	0.0000	0.0000	1.0000	none
-SundogHaloSky	hand	1	0.0013	0.0013	0.0303	1.1184	some
 SunflowerPhotoField	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SunForge	3D-solid	0	0.0439	0.0357	0.0512	1.3668	some
 SunspotPenumbraFilaments	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -2094,7 +1971,6 @@ SupplyFall	3D-solid	0	0.0591	0.0419	0.0710	1.2212	some
 SurfaceAcousticWaveIdtFans	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SurfaceQGFronts	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SurfBarrelInside	hand	1	0.0152	0.0000	0.0475	1.0264	some
-SuspensionBridgeCables	3D-solid	1	0.0000	0.0000	0.0000	1.0000	none
 Swarm	3D-additive	0	0.0427	0.0409	0.0592	2.7285	strong
 SwarmalatorRings	gen	1	0.0024	0.0010	0.0115	1.0682	some
 SwiftHohenbergMorph	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -2106,13 +1982,11 @@ SyrupCurtain	gen	1	0.0000	0.0000	0.0000	1.0000	none
 SznajdOpinionStreaks	gen	1	0.0000	0.0000	0.0000	1.0000	none
 TachyonCommRelay	3D-solid	1	0.0000	0.0000	0.1802	1.0950	some
 TafoniHoneycombWeathering	gen	1	0.0000	0.0000	0.0000	1.0000	none
-TaikoSilhouettes	hand	1	0.0000	0.0000	0.0000	1.0000	none
 TakagiBlancmangeWarp	gen	1	0.0000	0.0000	0.0000	1.0000	none
 TalbotCarpet	gen	1	0.0000	0.0000	0.0000	1.0000	none
 TangentJuliaTowers	gen	1	0.0000	0.0000	0.0000	1.0000	none
 TangramShuffle	hand	1	0.0000	0.0000	0.0008	1.0034	none
 TaperedMirrorSphere	gen	1	0.0000	0.0000	0.0000	1.0000	none
-TapeReelEcho	hand	1	0.0000	0.0000	0.0000	1.0000	none
 TartanTwillBlend	gen	1	0.0000	0.0000	0.0000	1.0000	none
 TaylorColumnDyeCurtains	gen	1	0.0000	0.0000	0.0000	1.0000	none
 TaylorConeJetField	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -2131,9 +2005,7 @@ TerdragonCurveFoldCarpet	gen	1	0.0000	0.0000	0.0000	1.0000	none
 TerraformingColony	hand	1	0.0000	0.0000	0.0007	1.0202	none
 TerrariumDrift	3D-solid	0	0.0125	0.0117	0.0135	1.9980	strong
 TerrazzoChipField	gen	1	0.0000	0.0000	0.0000	1.0000	none
-TeslaLightningTree	3D-solid	0	0.0000	0.0000	0.0726	1.0860	some
 TessellatedLavaLake	3D-solid	1	0.0000	0.0000	0.0422	1.2342	some
-TessellatedOcean	3D-solid	1	0.0000	0.0000	0.0150	1.0276	some
 TetrahelixStrands	gen	1	0.0066	0.0038	0.0415	1.0997	some
 TextureAccretionStreams	gen	1	0.0001	0.0000	0.0389	1.1457	some
 TextureAdvectionPhaseFlow	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -2302,7 +2174,6 @@ ThaumatropeFlipBlend	gen	1	0.0000	0.0000	0.0000	1.0000	none
 TheBigBounce	hand	1	0.0000	0.0000	0.0160	1.0247	some
 TheCore	hand-open	0	0.0204	0.0108	0.1800	1.3315	some
 ThermalColourConvection	gen	1	0.0000	0.0000	0.0000	1.0000	none
-ThermalIronbowStreet	hand	1	0.0000	0.0000	0.0000	1.0000	none
 ThermalPaperFadePrint	gen	1	0.0000	0.0000	0.0000	1.0000	none
 ThermochromicSheet	gen	1	0.0000	0.0000	0.0000	1.0000	none
 ThinSectionPolarized	gen	1	0.0000	0.0000	0.0531	1.0882	some
@@ -2321,7 +2192,6 @@ TidalDisruptionEvent	3D-solid	1	0.0027	0.0023	0.0054	1.3735	some
 TidalFlatChannels	gen	1	0.0000	0.0000	0.0000	1.0000	none
 TidalLockTerminator	hand	1	0.0000	0.0000	0.0000	1.0000	none
 TidalRaceEddies	gen	1	0.0000	0.0000	0.0000	1.0000	none
-TidePoolRefraction	hand	1	0.0000	0.0000	0.0000	1.0000	none
 TieDyeFold	hand	1	0.0000	0.0000	0.0000	1.0000	none
 TiffanyOpalGlassFlow	gen	1	0.0000	0.0000	0.0000	1.0000	none
 TilingSubstitutionAutomaton	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -2333,7 +2203,6 @@ TimeDilation	hand	1	0.0039	0.0016	0.0666	1.3606	some
 TimeReflectionPond	hand	1	0.0000	0.0000	0.1058	1.0051	some
 TimesTableCircle	gen	1	0.0030	0.0021	0.0092	1.0909	none
 TintinnabuliBellDrone	gen	1	0.0000	0.0000	0.0000	1.0000	none
-TitanMethaneRain	hand	1	0.0000	0.0000	0.0000	1.0000	none
 TokamakFusionCore	3D-solid	0	0.0733	0.0467	0.3591	1.2522	some
 TonalRangeOrrery	gen	1	0.0000	0.0000	0.0000	1.0000	none
 ToneMappingTide	gen	1	0.0034	0.0019	0.1059	1.1729	some
@@ -2346,10 +2215,8 @@ TorusKnot	3D-additive	0	0.0615	0.0586	0.0789	3.6573	strong
 TorusKnotInterior	gen	1	0.0794	0.0704	0.1570	1.3726	some
 TraceOfRollingSpheres	gen	1	0.0275	0.0235	0.0523	1.3063	some
 TractographyFlight	gen	1	0.0005	0.0003	0.0304	1.0728	some
-TransitLightCurveStars	hand	1	0.0016	0.0011	0.0111	1.1295	some
 TransmissionLineStandingWave	gen	1	0.0000	0.0000	0.0000	1.0000	none
 TrapezoidMirrorColumns	gen	1	0.0000	0.0000	0.0000	1.0000	none
-TravertineTerracePools	3D-solid	1	0.0000	0.0000	0.0006	1.0022	none
 TrefoilKnotCorridor	gen	1	0.0029	0.0012	0.0214	1.0480	some
 TresilloStripes	gen	1	0.0000	0.0000	0.0032	1.0064	none
 TriangleMedialRecursion	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -2377,7 +2244,6 @@ TunnelReverse	hand-open	0	0.0000	0.0000	0.0010	1.0035	none
 TuringHopfBlinkers	gen	1	0.0000	0.0000	0.0000	1.0000	none
 TurnerVortex	gen	1	0.0003	0.0000	0.0288	1.0713	some
 TurrellGanzfeld	gen	1	0.0000	0.0000	0.0000	1.0000	none
-TurtleHatchlingsMoon	3D-solid	1	0.0029	0.0001	0.0038	2.0219	none
 TwelveToneMatrixTiles	gen	1	0.0000	0.0000	0.0000	1.0000	none
 TwentyFourCellBreathing	gen	1	0.0000	0.0000	0.0000	1.0000	none
 TwinDragonRepTile	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -2391,7 +2257,6 @@ TwistFoldRosette	gen	1	0.0000	0.0000	0.0000	1.0000	none
 TwomblyScribble	gen	1	0.0000	0.0000	0.0000	1.0000	none
 TwoMirrorAngleSweep	gen	1	0.0000	0.0000	0.0003	1.0046	none
 TyndallScatterBeams	gen	1	0.0000	0.0000	0.0145	1.0991	some
-UkiyoeWaveWoodblock	hand	1	0.0000	0.0000	0.0000	1.0000	none
 UlamPrimeSpiral	hand	1	0.0000	0.0000	0.0053	1.0260	none
 UnderDeck	3D-solid	0	0.0027	0.0022	0.0198	1.2818	some
 UnderIceLookingUp	hand	1	0.0000	0.0000	0.0015	1.0070	none
@@ -2415,15 +2280,11 @@ VillarceauCirclesHyperFlow	hand	1	0.0274	0.0175	0.2086	1.1307	some
 VinylGrooveMicroscope	hand	1	0.0000	0.0000	0.0014	1.0040	none
 ViolinBowStickSlip	gen	1	0.0000	0.0000	0.0000	1.0000	none
 ViolinFlutterField	gen	1	0.0000	0.0000	0.0000	1.0000	none
-VirgaCurtains	hand	1	0.0000	0.0000	0.0043	1.0049	none
 ViscousThreadBuckling	gen	1	0.0002	0.0000	0.0013	1.0134	none
 VocoderBandBank	gen	1	0.0000	0.0000	0.0000	1.0000	none
 VoidLeviathan	hand	1	0.0000	0.0000	0.0000	1.0000	none
 VolcanicBasaltColumnarJointingHexagon	3D-solid	1	0.0352	0.0251	0.2034	1.5353	strong
 VolcanicLightningAshColumn	hand	1	0.0744	0.0555	0.1356	1.6087	strong
-VolcanicLightningPlume	hand-open	0	0.0100	0.0095	0.1114	6.0232	some
-VolcanoIsland	3D-additive	0	0.0338	0.0321	0.0502	4.0031	strong
-VolumetricFire	3D-additive	0	0.2260	0.2195	0.4170	3.3670	strong
 VolumetricPOVHelix	gen	1	0.0000	0.0000	0.0000	1.0000	none
 VolumetricShaftsAbstract	gen	1	0.0000	0.0000	0.0002	1.0000	none
 VolumetricSupernova	hand-open	0	0.0000	0.0000	0.0000	1.0000	none
@@ -2458,10 +2319,8 @@ WaterfallTunnel	gen	1	0.0000	0.0000	0.0007	1.0084	none
 WaterGlassRowFlip	gen	1	0.0000	0.0000	0.0000	1.0000	none
 WaterJetArchway	gen	1	0.0174	0.0117	0.0390	1.0498	some
 WaterRippleProjector	gen	1	0.0000	0.0000	0.0196	1.1275	some
-WaterStriderDimples	hand	1	0.0000	0.0000	0.0000	1.0000	none
 WaveBlockingOpposingCurrent	gen	1	0.0000	0.0000	0.0000	1.0000	none
 WaveformMonitorCurtain	gen	1	0.0000	0.0000	0.0385	1.0214	some
-WaveformRiver	hand	1	0.0000	0.0000	0.0000	1.0000	none
 WaveFrontFolding	gen	1	0.0000	0.0000	0.0000	1.0000	none
 WaveguideBendModeStripes	gen	1	0.0000	0.0000	0.0023	1.0071	none
 WaveguideBundleFaces	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -2474,9 +2333,7 @@ WaxDripCascade	gen	1	0.0000	0.0000	0.0000	1.0000	none
 WeatherProjectSun	hand	1	0.0479	0.0451	0.1245	1.3823	some
 WeatherRadarSweep	gen	1	0.0000	0.0000	0.0028	1.1064	none
 WeaveDraftMorph	gen	1	0.0000	0.0000	0.0000	1.0000	none
-WeldingArcSeam	hand	1	0.0000	0.0000	0.0001	1.0000	none
 WhipPanSmear	gen	1	0.0000	0.0000	0.0000	1.0000	none
-WhirlingDervishes	hand	1	0.0000	0.0000	0.0000	1.0000	none
 WhirlpoolCoreTunnel	gen	1	0.0000	0.0000	0.0000	1.0000	none
 WhisperingGalleryMicrocavity	hand	1	0.0140	0.0107	0.0787	1.2519	some
 WhistlerModeSpirals	gen	1	0.0293	0.0262	0.0488	1.9519	strong
@@ -2484,12 +2341,10 @@ WhiteDwarfAccretion	hand	1	0.0011	0.0006	0.0217	1.4685	some
 WhiteHoleFountain	3D-solid	1	0.0144	0.0106	0.0248	1.1549	some
 WhitneyArabesque	gen	1	0.0330	0.0297	0.0519	1.4638	some
 WignerCrystalElectronLattice	3D-additive	1	0.0000	0.0000	0.0019	1.0460	none
-WildebeestDust	hand	1	0.0030	0.0029	0.0221	1.1025	some
 WilliamsDomainsElectroconvection	gen	1	0.0004	0.0003	0.0011	1.0345	none
 WindHarvest	3D-solid	0	0.0007	0.0004	0.0005	1.0239	none
 WindMapStreamlines	gen	1	0.0000	0.0000	0.0011	1.0074	none
 WindowGrilleGlide	gen	1	0.0000	0.0000	0.0000	1.0000	none
-WindTurbineFieldDusk	3D-solid	1	0.0000	0.0000	0.0000	1.0007	none
 WireframeRidgeScan	gen	1	0.0039	0.0020	0.0046	1.0551	none
 WireworldCircuitry	gen	1	0.0000	0.0000	0.0020	1.0316	none
 WomersleyPulseSheet	gen	1	0.0000	0.0000	0.0000	1.0000	none
@@ -2503,7 +2358,6 @@ XenakisSieveWeave	gen	1	0.0000	0.0000	0.0000	1.0000	none
 XenobiologicalBioship	3D-solid	0	0.0036	0.0027	0.0086	2.1596	some
 XenophyophoreGiantProtistSarcodina	3D-additive	1	0.0031	0.0023	0.0318	1.4141	some
 XerographyTonerCascade	gen	1	0.0000	0.0000	0.0000	1.0000	none
-XrayLuggageBelt	hand	1	0.0000	0.0000	0.0000	1.0000	none
 XylemVesselSpirals	gen	1	0.0000	0.0000	0.0000	1.0000	none
 XYPhosphorSculptures	gen	1	0.0305	0.0274	0.0619	1.2744	some
 XYVortexGas	gen	1	0.0000	0.0000	0.0000	1.0000	none

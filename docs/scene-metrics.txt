@@ -78,9 +78,7 @@ SuperconductingVortexLatticeMelting           0.014  0.025  0.0093  0.23  0.027 
 SynthTerrain                                  0.010  0.025  0.0110  0.29  0.280   19.3   14.8  0.001 120.0  TOO_DARK,MOSTLY_BLACK,FLAT,STATIC
 NeuralAxonSynapseCloud                        0.017  0.026  0.0175  0.43  0.032   17.1    6.3  0.004 120.0  COLOR_FLICKER,TOO_DARK,FLAT
 QuantumQubitArray                             0.022  0.038  0.0091  0.32  0.022   10.0    6.9  0.000 120.0  TOO_DARK,FLAT,STATIC
-AuroraBorealisOverFjord                       0.059  0.056  0.0134  0.26  0.121   27.9   13.5  0.000 120.0  STATIC,NOT_FILLING
 CherenkovCascadeShower                        0.037  0.094  0.0168  0.21  0.033   23.9   15.9  0.001 120.0  TOO_DARK,NOT_FILLING
-CoralReefFluorescence                         0.084  0.047  0.0208  0.25  0.121   36.8   27.4  0.000 120.0  FLAT,NOT_FILLING
 CyberVoxelTerraform                           0.033  0.039  0.0265  0.60  0.198   22.5   15.5  0.000 120.0  TOO_DARK,FLAT
 HairCurtain                                   0.064  0.054  0.0137  0.29  0.000    7.3    8.4  0.000 120.0  FLAT,STATIC
 HarmonicStrings                               0.021  0.057  0.0296  0.72  0.418    8.4    5.6  0.005 120.0  TOO_DARK,GARISH
@@ -91,14 +89,11 @@ MetaSculpt                                    0.061  0.042  0.0107  0.48  0.015 
 MirrorShatterExplosion                        0.036  0.094  0.0210  0.20  0.032   17.6   27.3  0.001 120.0  TOO_DARK,NOT_FILLING
 NeuroSynapseNetwork                           0.017  0.030  0.0195  0.38  0.218   12.9   12.7  0.006 120.0  TOO_DARK,FLAT
 OrbitalDrop                                   0.021  0.037  0.0232  0.48  0.084    3.4    4.6  0.000 120.0  TOO_DARK,FLAT
-SmokeHall                                     0.188  0.076  0.0115  0.27  0.010    9.5    8.8  0.000 120.0  STATIC,NOT_FILLING
 AbyssalLuminescence                           0.181  0.236  0.0628  0.74  0.443   35.9   27.6  0.000 120.0  GARISH
 AuroraVeil                                    0.240  0.303  0.0085  0.60  0.044    6.2    3.9  0.001 120.0  STATIC
 BioCell                                       0.092  0.177  0.0945  0.89  0.215   12.0    2.2  0.002 120.0  COLOR_FLICKER
-BioluminescentBreakingWave                    0.042  0.065  0.0138  0.45  0.043    8.2    9.4  0.000 120.0  STATIC
 BioluminescentMyceliumCave                    0.089  0.172  0.0891  0.91  0.376    4.3    3.4  0.001 120.0  GARISH
 BloomSculpt                                   0.075  0.070  0.0122  0.73  0.044    9.3    7.2  0.001 120.0  STATIC
-Blueprint                                     0.149  0.196  0.0086  0.29  0.005   12.3    6.2  0.000 120.0  STATIC
 Chladni3DAcousticLevitation                   0.040  0.086  0.0405  0.98  0.454    5.1    7.0  0.008 120.0  GARISH
 CosmicRayCherenkovAirShowerCascade            0.058  0.083  0.0362  0.85  0.462   15.3   12.5  0.000 120.0  GARISH
 CosmicStringCuspKinkGravitationalRadiation    0.154  0.221  0.1703  1.00  0.517   12.6    6.4  0.000 120.0  GARISH
@@ -106,9 +101,7 @@ CosmicWebFilamentAnisotropy                   0.032  0.079  0.0295  0.66  0.136 
 CryogenicBrinicleStalactite                   0.077  0.095  0.0496  1.00  0.475    6.5    6.5  0.001 120.0  GARISH
 CrystalCave                                   0.157  0.185  0.1561  0.99  0.356   29.5    8.3  0.000 120.0  GARISH
 DichroicPrismLaserField                       0.182  0.056  0.0087  0.75  0.000   14.7    9.1  0.000 120.0  STATIC
-DrumSkin                                      0.076  0.078  0.0062  0.62  0.017   10.0    7.4  0.001 120.0  STATIC
 EinsteinRingGravitationalLens                 0.052  0.106  0.0140  0.31  0.037   11.6    7.4  0.068 120.0  STATIC
-EscherRelativityMatrix                        0.374  0.092  0.0124  0.66  0.000   21.5    7.2  0.001 120.0  STATIC
 FerroSpikes                                   0.094  0.042  0.0188  0.98  0.000   10.6    6.3  0.003 120.0  FLAT
 FerrohydrodynamicRosensweigSpikes             0.087  0.075  0.0090  0.52  0.003   13.5    7.5  0.002 120.0  STATIC
 FireflyField                                  0.169  0.215  0.1597  1.00  0.358    2.0    2.8  0.000 120.0  GARISH
@@ -117,15 +110,12 @@ HeliosphericCurrentSheet                      0.246  0.197  0.1799  1.00  0.078 
 HyperbolicMetamaterialSpacetime               0.087  0.051  0.0282  0.29  0.000   62.2   10.5  0.005 120.0  FLAT
 LargeHadronCollision                          0.030  0.068  0.0208  0.31  0.113   31.3   11.5  0.000 120.0  TOO_DARK
 MagnetotacticBacteriaChains                   0.089  0.142  0.0555  1.00  0.356    6.2    6.0  0.005 120.0  GARISH
-MelodyScript                                  0.040  0.101  0.0365  1.00  0.477   13.2   15.7  0.000 120.0  GARISH
-Ocean                                         0.265  0.282  0.0138  0.61  0.111   10.9    4.1  0.000 120.0  STATIC
 OpticalDispersionCausticVault                 0.233  0.079  0.0110  0.81  0.000   18.5    9.6  0.000 120.0  STATIC
 OrbitalShells                                 0.049  0.126  0.0268  0.59  0.185    7.3    3.0  0.001 120.0  COLOR_FLICKER
 OscilloRings                                  0.106  0.184  0.0516  0.71  0.389    9.0    4.1  0.003 120.0  GARISH
 PenroseAperiodicTessellation                  0.420  0.246  0.0902  0.98  0.000   10.3    2.4  0.000 120.0  COLOR_FLICKER
 PlanetRings                                   0.038  0.080  0.0211  0.46  0.066   10.5    2.3  0.000 120.0  TOO_DARK
 RoseOrbit                                     0.038  0.066  0.0366  0.63  0.046    5.9    5.4  0.001 120.0  TOO_DARK
-SciFiHUD                                      0.050  0.111  0.0454  0.86  0.491   14.2   10.3  0.000 120.0  GARISH
 SierpinskiOctahedronAbyss                     0.184  0.212  0.0112  0.44  0.004   13.1    4.9  0.000 120.0  STATIC
 SolarMagnetoPlasmaLoop                        0.484  0.233  0.0138  0.95  0.008   17.3    5.5  0.000 120.0  STATIC
 SuperconductingFluxVortex                     0.186  0.204  0.1571  0.95  0.429    7.4    6.9  0.000 120.0  GARISH
@@ -145,7 +135,6 @@ ApollonianSpherePackingDive                   0.287  0.267  0.2321  0.75  0.004 
 ApollonianSpherePackingGasket                 0.087  0.066  0.0712  0.67  0.000   67.0  115.2  0.000 120.0  
 AsteroidBelt                                  0.078  0.114  0.0643  0.86  0.131   10.4    9.1  0.000 120.0  
 AtmosphericGravityWaveUndularBore             0.306  0.298  0.0533  0.68  0.056   11.2    3.7  0.000 120.0  
-Aurora                                        0.245  0.282  0.0464  0.69  0.077    9.6    3.6  0.000 120.0  
 AuroraAustralisCurtainSwell                   0.501  0.357  0.0515  0.75  0.044   20.2   16.9  0.000 120.0  
 AuroraBorealisCurtainFlight                   0.221  0.122  0.0186  0.61  0.002   75.5   13.6  0.000 120.0  
 BacteriophageIcosahedralCapsidInjection       0.524  0.264  0.0231  0.71  0.012   11.2    5.1  0.000 120.0  
@@ -206,9 +195,7 @@ CliffordTorusVillarceauLinks                  0.066  0.137  0.0586  0.54  0.047 
 ClothDrape                                    0.145  0.140  0.0810  0.66  0.019    7.9    6.9  0.000 120.0  
 CollatzFractalTreeAbyss                       0.251  0.105  0.0264  0.71  0.000   15.1   10.0  0.000 120.0  
 CometRide                                     0.073  0.178  0.0345  0.38  0.042   13.7    2.6  0.000 120.0  
-ConcertCrowd                                  0.060  0.137  0.0302  0.50  0.239    7.2    6.0  0.000 120.0  
 ConformalLogPolarDive                         0.445  0.206  0.0494  0.99  0.001   20.4    4.3  0.000 120.0  
-CoralGrowth                                   0.081  0.146  0.0392  0.44  0.056    7.6    7.0  0.000 120.0  
 CosmicBoidsVortex                             0.263  0.270  0.2238  1.00  0.329   30.0    8.9  0.000 120.0  
 CosmicInflationaryTensorModes                 0.080  0.132  0.0475  0.55  0.037   22.5    8.9  0.000 120.0  
 CosmicRayAirShowerCherenkov                   0.240  0.228  0.0849  0.94  0.027   12.6    7.9  0.000 120.0  
@@ -233,7 +220,6 @@ CymaticsPlate                                 0.082  0.204  0.0732  0.80  0.017 
 DNAOrigamiNanotubeLattice                     0.117  0.205  0.0999  0.76  0.146   21.0    3.9  0.000 120.0  
 DarkAmbientTunnel                             0.114  0.119  0.0697  0.77  0.267    6.1    5.9  0.000 120.0  
 DeepSeaHydrothermalChimneyPillar              0.220  0.255  0.0327  0.84  0.040   30.9    5.5  0.000 120.0  
-DeepSeaVentsEcosystem                         0.231  0.280  0.1366  0.66  0.089   26.4    8.8  0.000 120.0  
 DendriticSnowCrystal                          0.047  0.080  0.0228  0.47  0.047   24.5    8.9  0.000 120.0  
 DendriticSnowflakeIceCrystalHabit             0.330  0.353  0.0753  0.67  0.008   30.2   10.0  0.000 120.0  
 Detonation                                    0.068  0.091  0.0193  0.76  0.157   14.0   12.2  0.000 120.0  
@@ -243,7 +229,6 @@ DielectricMetasurfaceHologram                 0.063  0.129  0.0464  0.40  0.036 
 DielectricResonatorMetagrating                0.049  0.115  0.0255  0.31  0.065    5.3    4.4  0.001 120.0  
 DiracConeGrapheneValleytronics                0.149  0.115  0.0580  0.84  0.019   12.6    4.4  0.001 120.0  
 DiscoGodrays                                  0.259  0.284  0.2695  0.86  0.068   16.4    4.1  0.000 120.0  
-DragonFlight                                  0.054  0.150  0.0466  0.30  0.072    6.8    8.9  0.000 120.0  
 DroneDepths                                   0.247  0.207  0.0866  0.98  0.027    4.4    4.8  0.002 120.0  
 DysonSwarmSolarHarvester                      0.080  0.165  0.0614  0.78  0.205    7.0    9.7  0.003 120.0  
 E8LieAlgebraRootLattice                       0.072  0.142  0.0507  0.43  0.093    6.1    6.0  0.001 120.0  
@@ -277,17 +262,14 @@ FullereneC60BuckyballCrystalLattice           0.062  0.161  0.0969  0.93  0.113 
 GalacticAccretionStreamFlight                 0.382  0.273  0.0317  0.97  0.010   19.5    5.8  0.000 120.0  
 GalaxyCollision                               0.117  0.219  0.0404  0.52  0.132    3.8    2.9  0.000 120.0  
 GalleryHall                                   0.063  0.169  0.0564  0.41  0.112    4.4    4.8  0.002 120.0  
-GearWorks                                     0.154  0.203  0.1076  0.81  0.167    9.0    6.5  0.001 120.0  
 GeomagneticDynamoCore                         0.110  0.096  0.0746  0.88  0.100   19.3    6.0  0.000 120.0  
 GeothermalFumaroleMineralSpires               0.420  0.268  0.0220  0.98  0.020   17.5    7.4  0.000 120.0  
-GlacierTessellation                           0.432  0.269  0.1417  0.60  0.031   10.9   11.4  0.000 120.0  
 GlassStack                                    0.192  0.260  0.0163  0.53  0.036    9.3    6.4  0.000 120.0  
 GlitchMatrixHypercube                         0.382  0.267  0.1368  0.98  0.018    9.1   10.1  0.001 120.0  
 GrapheneDiracPlasmonics                       0.465  0.237  0.2441  1.00  0.166   24.5   19.9  0.000 120.0  
 GrapheneGyroidTriplyPeriodicMinimalSurface    0.105  0.225  0.0424  0.42  0.031   20.1   15.6  0.000 120.0  
 GrassField                                    0.223  0.066  0.0443  0.67  0.013   18.8    7.4  0.000 120.0  
 GravitationalWaveInterferometer               0.488  0.210  0.1985  0.97  0.004    8.7    8.5  0.001 120.0  
-GrowthTree                                    0.064  0.068  0.0150  0.79  0.059   47.4   54.6  0.001 120.0  
 GyroRings                                     0.055  0.111  0.0355  0.72  0.276    4.8    4.4  0.004 120.0  
 GyroidTriplyPeriodicLabyrinth                 0.212  0.095  0.0817  0.57  0.007   24.3   17.9  0.000 120.0  
 GyroidalInterferenceKaleido                   0.528  0.246  0.0890  1.00  0.000   22.6    4.7  0.000 120.0  
@@ -330,7 +312,6 @@ InterstellarNebulaWarpCruise                  0.340  0.108  0.0644  0.75  0.000 
 IridescentChitinMorpho                        0.405  0.199  0.0752  1.00  0.145   15.3    6.3  0.004 120.0  
 JellyBody                                     0.080  0.173  0.0152  0.32  0.057   17.8   13.6  0.000 120.0  
 Jellyfish                                     0.044  0.090  0.0384  0.76  0.185    6.7    2.5  0.001 120.0  
-JellyfishBioluminescenceAbyss                 0.536  0.336  0.1162  0.74  0.039    4.8   13.8  0.001 120.0  
 JosephsonVortexFluxonLattice                  0.528  0.260  0.4012  0.97  0.000   17.6    6.1  0.000 120.0  
 JosephsonVortexLattice                        0.384  0.183  0.1610  1.00  0.101    8.0   13.7  0.000 120.0  
 KaleidoDome                                   0.181  0.100  0.0955  0.98  0.074   17.1    3.3  0.000 120.0  
@@ -339,7 +320,6 @@ KaleidoscopeOrganism                          0.175  0.206  0.0359  0.66  0.059 
 KaleidoscopicBismuthLattice                   0.110  0.095  0.0242  0.72  0.096   14.7    3.9  0.001 120.0  
 KaleidoscopicLichtenbergZoom                  0.629  0.070  0.0412  1.00  0.000   18.9    9.5  0.000 120.0  
 KelpForest                                    0.082  0.161  0.1018  0.65  0.262   44.0   29.5  0.001 120.0  
-KelvinHelmholtzCloudWaves                     0.125  0.233  0.0837  0.37  0.027   12.4    8.4  0.001 120.0  
 KelvinWakeShipWavePattern                     0.072  0.123  0.0200  0.38  0.066   26.0    7.2  0.000 120.0  
 KerrNewmanSingularity                         0.243  0.255  0.0331  0.69  0.035   16.4    3.7  0.001 120.0  
 KilonovaRadioactiveAfterglow                  0.639  0.198  0.0346  0.79  0.000   24.9   19.2  0.000 120.0  
@@ -402,7 +382,6 @@ MyceliumNeuralPulse                           0.133  0.071  0.0424  0.70  0.105 
 NebulaCloud                                   0.058  0.082  0.0367  0.80  0.202    7.9    2.6  0.003 120.0  
 NeonCyberVoxelFlight                          0.211  0.248  0.1083  0.81  0.016   20.2    9.2  0.000 120.0  
 NeonFluidDynamics                             0.455  0.079  0.0421  0.96  0.000   11.1    2.8  0.001 120.0  
-NeonHighwayDrive                              0.158  0.182  0.0246  0.68  0.051   13.1    6.4  0.000 120.0  
 NeonTubes                                     0.334  0.264  0.1916  1.00  0.150    5.5    2.9  0.000 120.0  
 NestedMandalaInfiniteDive                     0.706  0.160  0.0411  0.88  0.000   22.2   24.6  0.000 120.0  
 NeutronStarMagnetarBurst                      0.537  0.267  0.1455  0.93  0.000   26.3    5.2  0.000 120.0  
@@ -508,7 +487,6 @@ Schlieren                                     0.570  0.221  0.1403  1.00  0.000 
 SchwarzschildWormholeTunnel                   0.390  0.238  0.0821  0.76  0.212    9.5    3.6  0.000 120.0  
 SeifertSurfaceBraidKnot                       0.167  0.302  0.0346  0.35  0.008    7.9    4.2  0.000 120.0  
 SelfSimilarity                                0.121  0.102  0.0271  0.94  0.233   13.5    4.9  0.000 120.0  
-ShadowForest                                  0.098  0.105  0.0179  0.84  0.049    5.4    6.6  0.000 120.0  
 ShatterField                                  0.121  0.070  0.0704  1.00  0.018    9.7   12.9  0.000 120.0  
 SilkPhoto                                     0.171  0.223  0.0791  0.73  0.108    8.0    4.2  0.000 120.0  
 SineTunnel                                    0.385  0.134  0.0475  0.67  0.003   18.5    7.6  0.000 120.0  
@@ -560,7 +538,6 @@ SuperradiantBlackHoleBomb                     0.543  0.283  0.0935  0.92  0.006 
 SuperradiantTokamakIgnition                   0.415  0.147  0.1341  1.00  0.051   26.2    3.9  0.000 120.0  
 Swarm                                         0.077  0.165  0.0307  0.37  0.051   18.3   11.2  0.000 120.0  
 SynchrotronRadiationRing                      0.053  0.167  0.0521  0.31  0.084   24.1   39.1  0.000 120.0  
-TeslaLightningTree                            0.084  0.073  0.0504  0.88  0.261   15.1   12.9  0.000 120.0  
 TextureEffectParallaxKaleidoscope             0.580  0.102  0.0911  0.97  0.000    6.1    3.7  0.000 120.0  
 TextureEffectParallaxKaleidoscopeTunnel       0.415  0.110  0.0932  0.85  0.000    5.4    5.1  0.000 120.0  
 TheCore                                       0.216  0.171  0.0978  0.94  0.022   16.9   13.1  0.000 120.0  
@@ -580,9 +557,6 @@ VideoRelief                                   0.168  0.210  0.0489  0.78  0.183 
 VillarceauCirclesHyperFlow                    0.589  0.277  0.0223  0.96  0.000   32.7   11.4  0.000 120.0  
 VolcanicBasaltColumnarJointingHexagon         0.174  0.151  0.1711  0.89  0.035   20.9   15.8  0.000 120.0  
 VolcanicLightningAshColumn                    0.225  0.207  0.1389  1.00  0.051   39.9   19.8  0.000 120.0  
-VolcanicLightningPlume                        0.143  0.204  0.0571  0.39  0.029    9.5    4.5  0.002 120.0  
-VolcanoIsland                                 0.068  0.148  0.0344  0.71  0.268   10.1    2.7  0.006 120.0  
-VolumetricFire                                0.336  0.298  0.0402  0.67  0.002   10.9   10.7  0.000 120.0  
 VolumetricSupernova                           0.145  0.065  0.0377  0.31  0.002    6.6    9.6  0.000 120.0  
 VoronoiPrismShatterKaleido                    0.493  0.244  0.0507  0.98  0.001   11.8   13.3  0.000 120.0  
 VoronoiPulse                                  0.515  0.279  0.1254  0.94  0.183    5.4    6.4  0.000 120.0  

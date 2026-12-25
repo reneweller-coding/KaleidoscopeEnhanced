@@ -38,7 +38,6 @@ KNOWN = {
     ("BeatLattice.frag", "db_ring"): "lit by audioDownbeat, which rises from 0 at the bar's start and is gone long "
                                      "before its end",
     ("PhraseClockRosette.frag", "hand"): "the hand is drawn twice, a turn apart: the wrap maps it onto itself",
-    ("BellFieldRings.frag", "return"): STATE,
     ("OstinatoRings.frag", "return"): STATE,
     ("PyrosomeInterior.frag", "return"): STATE,
     ("ReverbLightReflections.frag", "return"): STATE,

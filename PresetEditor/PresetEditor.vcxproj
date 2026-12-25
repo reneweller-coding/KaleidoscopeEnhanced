@@ -154,7 +154,7 @@
     <!-- Actually dispatched now: ComputeFXPreview.cpp (2D path, see its own
          header for why it, not PreviewWidget.cpp directly, is the one
          file here that includes this) steps whichever compute-FX kinds a
-         texture shader declares (FractalFlame, VolumetricFire, PixelSort,
+         texture shader declares (FractalFlame, PixelSort,
          SpectrumFilter, InkTank, ...), which used to render solid black in
          this editor.  Also still satisfies EffectShader::cfxMask()'s
          reference to kCfxInfo at LINK time for the unrelated scene3d path. -->

@@ -353,7 +353,7 @@ void GpuSims::stepFluid( const AudioFeatures &audio, const Frame &f )
  *
  * Create the smoke/fire ping-pong buffers and the sim shader.  Same fail-safe
  * pattern as RD/Fluid: on any failure m_smoke3DReady stays false and
- * VolumetricFire.frag degrades to an empty (black) field.
+ * a scene that reads it degrades to an empty (black) field.
  **/
 void GpuSims::setupSmoke3D()
 {
@@ -431,7 +431,7 @@ void GpuSims::stepSmoke3DPass( const AudioFeatures &audio, const Frame &f, float
     // Treble/onset energy drives per-cell turbulence; kick/bass/drop drives how
     // hard fresh fuel is injected at the base cells.  The drums as the shaders get them (AudioFeatures::kickVis) and
     // at two fifths: from 0.8 the turbulence rose past 5 on every hit, and the whole fire churned for four frames
-    // (VolumetricFire, the recheck of the catalogue bench, 03.12.2026).
+    // (the recheck of the catalogue bench, 03.12.2026).
     if ( m_smoke3DTurbUni >= 0 )
         glUniform1f( m_smoke3DTurbUni,
                      0.8f + 1.2f * audio.highLevel + 0.55f * audio.onsetVis + 0.45f * audio.kickVis );

@@ -182,10 +182,6 @@ SITES = {
                     "            env = envPhoto( envUV( R ), 2.5 );\n"
                     "            col += rock * envDiffuse( n ) * ( 0.5 * envP );\n"
                     "        }\n")],
-    "Ocean": [("    vec3 sky = texture( tex0, fract( sky_uv ) ).rgb;\n",
-               "    vec3 sky = texture( tex0, fract( sky_uv ) ).rgb;\n"
-               "    if ( envP > 0.0 )\n"
-               "        sky = envReflect( R, 0.12 ); // the photo environment (patch_env3d.py): no seam, both photos\n")],
     "ChromeFlow": [("    vec3  env_photo = img( env_uv );\n",
                     "    vec3  env_photo = img( env_uv );\n"
                     "    if ( envP > 0.0 )\n"

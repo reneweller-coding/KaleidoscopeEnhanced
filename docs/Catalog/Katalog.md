@@ -1,20 +1,11 @@
 # Kaleidoscope Enhanced — Szenen-Katalog
 
-_2529 Szenen, 30 FX-Overlays, 227 Übergänge. Generiert von `Tools/make_catalog.py`; Beschreibungen stammen aus den Shader-Header-Kommentaren. Szenen-Bilder aus dem Metrik-Scan-Harness (je: audio-still t=8, audio-still t=16, audio-heiß t=8; 480×300 → 320×200). FX-/Übergangs-Bilder zeigen den Effekt audio-heiß über zwei festen Referenzszenen (TunnelPlain für 2D, AuroraBorealisOverFjord für 3D)._
+_2427 Szenen, 30 FX-Overlays, 227 Übergänge. Generiert von `Tools/make_catalog.py`; Beschreibungen stammen aus den Shader-Header-Kommentaren. Szenen-Bilder aus dem Metrik-Scan-Harness (je: audio-still t=8, audio-still t=16, audio-heiß t=8; 480×300 → 320×200). FX-/Übergangs-Bilder zeigen den Effekt audio-heiß über zwei festen Referenzszenen (TunnelPlain für 2D, BioluminescentCombJellyCydippid für 3D)._
 
 
 ---
 
 ## 2D-Szenen (Scene2D/)
-
-
-### AbacusBeadCount
-
-`Scene2D/AbacusBeadCount.frag` · type=normal · mood=bright,dreamy · complexity=10
-
-ABACUS BEAD COUNT: a soroban counting the music. One rod per spectrum band; on each rod the beads slide toward the reckoning bar to the value of that band, so the whole frame reads as a bar chart made of wooden beads. The beads glide -- their position is a smoothed function of the band, never a jump -- and a rod's beads brighten as they reach the bar. The photo is the frame's wood and the felt behind. Camera fixed on…
-
-![AbacusBeadCount ruhig (t=8)](img/AbacusBeadCount_A.jpg) ![AbacusBeadCount ruhig (t=16)](img/AbacusBeadCount_B.jpg) ![AbacusBeadCount audio-heiß (t=21)](img/AbacusBeadCount_C.jpg)
 
 
 ### ABCFlowEddySlices
@@ -503,15 +494,6 @@ ATLAS LAB: the photo laid on a globe and spread across the screen by eighteen ma
 ![AtlasLab ruhig (t=8)](img/AtlasLab_A.jpg) ![AtlasLab ruhig (t=16)](img/AtlasLab_B.jpg) ![AtlasLab audio-heiß (t=21)](img/AtlasLab_C.jpg)
 
 
-### AttentionHeadRibbons
-
-`Scene2D/AttentionHeadRibbons.frag` · type=normal · mood=dark,calm,psychedelic · complexity=6
-
-ATTENTION HEAD RIBBONS: the harmony as an attention map, drawn as a chord diagram. The twelve pitch classes sit round a ring in circle-of- fifths order, each an arc of the photo lit by its energy; glowing ribbons curve through the middle between every pair that sounds together, one colour per attention head -- fifths cyan, thirds magenta, steps gold, tritones violet -- so a major chord draws a magenta triangle with a…
-
-![AttentionHeadRibbons ruhig (t=8)](img/AttentionHeadRibbons_A.jpg) ![AttentionHeadRibbons ruhig (t=16)](img/AttentionHeadRibbons_B.jpg) ![AttentionHeadRibbons audio-heiß (t=21)](img/AttentionHeadRibbons_C.jpg)
-
-
 ### AttractorLightRibbons
 
 `Scene2D/AttractorLightRibbons.frag` · type=normal · mood=psychedelic,space,dreamy · complexity=2
@@ -528,15 +510,6 @@ ATTRACTOR LIGHT RIBBONS: hundreds of particles riding a strange attractor -- Tho
 AURELIA CANAL MANDALA: the canal network of a moon jelly drawn as a glowing mandala and repeated over the picture: eight straight canals run out from the centre, branched canals fork between them, a ring canal closes them at the rim, and four horseshoe-shaped gonads glow round the middle; the bell pulses with the music and the canals branch further as the chords move. The mandala is folded into a mirrored eighth; eac…
 
 ![AureliaCanalMandala ruhig (t=8)](img/AureliaCanalMandala_A.jpg) ![AureliaCanalMandala ruhig (t=16)](img/AureliaCanalMandala_B.jpg) ![AureliaCanalMandala audio-heiß (t=21)](img/AureliaCanalMandala_C.jpg)
-
-
-### Aurora
-
-`Scene2D/Aurora.frag` · type=normal · mood=calm,dark,space · complexity=7
-
-AURORA BOREALIS v2: TWO waving curtain layers over a starfield with a moon — the back layer higher, dimmer and hue-shifted for real depth. The display DANCES: kicks surge the rays, onsets flare the active regions, the swell breathes the whole sky, and rare high-reaching parts tip into the classic red top fringe. The image glows through the curtains as their colour texture; a faint aurora glow warms the ground. swell …
-
-![Aurora ruhig (t=8)](img/Aurora_A.jpg) ![Aurora ruhig (t=16)](img/Aurora_B.jpg) ![Aurora audio-heiß (t=21)](img/Aurora_C.jpg)
 
 
 ### AuroraAustralisCurtainSwell
@@ -656,15 +629,6 @@ BALL LIGHTNING PLASMOID: Volumetric autonomous ball lightning plasmoid with magn
 ![BallLightningPlasmoid ruhig (t=8)](img/BallLightningPlasmoid_A.jpg) ![BallLightningPlasmoid ruhig (t=16)](img/BallLightningPlasmoid_B.jpg) ![BallLightningPlasmoid audio-heiß (t=21)](img/BallLightningPlasmoid_C.jpg)
 
 
-### BambooGroveWind
-
-`Scene2D/BambooGroveWind.frag` · type=normal · mood=calm,bright,dreamy · complexity=2
-
-BAMBOO GROVE WIND: inside a grove of tall culms, looking up the green columns into the light. A slow wave of wind on the scene clock runs through the grove and every culm sways with it (bending more toward the top), the leaves at the top hiss with the treble as glints, the light beyond the culms (the photo) is the swell, the bass is the creak as a low warm glow at the base. Camera fixed on the path. Audio Reactivity:…
-
-![BambooGroveWind ruhig (t=8)](img/BambooGroveWind_A.jpg) ![BambooGroveWind ruhig (t=16)](img/BambooGroveWind_B.jpg) ![BambooGroveWind audio-heiß (t=21)](img/BambooGroveWind_C.jpg)
-
-
 ### BandedIronRhythm
 
 `Scene2D/BandedIronRhythm.frag` · type=normal · mood=calm,dark,gallery · complexity=1
@@ -753,15 +717,6 @@ BASILICA CISTERN COLUMNS: an underground cistern -- a forest of stone columns un
 BASS RIVER OF LIGHT: the bass line as a glowing river winding away into the distance over a dark plain: where the bass was strong the river swings wide, where it was quiet it runs straight, and the other voices float on it as lights -- the middle voice to one side, the highs to the other -- all of it flowing away from the eye as it ages. A small field of the scene's own keeps the last four seconds of the bass, middle…
 
 ![BassRiverOfLight ruhig (t=8)](img/BassRiverOfLight_A.jpg) ![BassRiverOfLight ruhig (t=16)](img/BassRiverOfLight_B.jpg) ![BassRiverOfLight audio-heiß (t=21)](img/BassRiverOfLight_C.jpg)
-
-
-### BatExodusSunset
-
-`Scene2D/BatExodusSunset.frag` · type=normal · mood=dark,dreamy · complexity=1
-
-BAT EXODUS SUNSET: the evening emergence of a bat colony -- out of a cave mouth in a rocky hillside millions of bats pour into the red dusk sky, rising in a dense spiralling column that bends away and streams off across the sky as a long, rippling ribbon, thinning at its far end into scattered specks. Close to the camera single bats flutter past, wings beating. The sky burns red and orange behind; a few thin clouds g…
-
-![BatExodusSunset ruhig (t=8)](img/BatExodusSunset_A.jpg) ![BatExodusSunset ruhig (t=16)](img/BatExodusSunset_B.jpg) ![BatExodusSunset audio-heiß (t=21)](img/BatExodusSunset_C.jpg)
 
 
 ### BatikWaxCracks
@@ -897,15 +852,6 @@ BEE VISION BLOSSOMS: blossoms as a bee sees them in ultraviolet: dark petals wit
 BEGONE DULL CARE FILM PAINT: after Norman McLaren: paint put straight onto the film strip -- washes, dabs and scratches -- running down through the picture; unlike the original's frame-by-frame flicker everything here flows: the strip runs continuously, so dabs and scratches slide past instead of jumping. The washes are bands of warped noise in two or three colours of the photo, the dabs round blots, the scratches th…
 
 ![BegoneDullCareFilmPaint ruhig (t=8)](img/BegoneDullCareFilmPaint_A.jpg) ![BegoneDullCareFilmPaint ruhig (t=16)](img/BegoneDullCareFilmPaint_B.jpg) ![BegoneDullCareFilmPaint audio-heiß (t=21)](img/BegoneDullCareFilmPaint_C.jpg)
-
-
-### BellFieldRings
-
-`Scene2D/BellFieldRings.frag` · type=normal · mood=ambient,dreamy,cinematic · complexity=9
-
-BELL FIELD RINGS: a field of twelve floating glowing bells, large and small, one for every pitch class, and when a note or a chord sounds the bells of its tones ring: they brighten and send rings of light spreading out over the dark, which overlap with the rings of the others. A place lights with the onset of as long ago as a ring from the bell needed to reach it, weighted by how strongly the bell's tone sounded then…
-
-![BellFieldRings ruhig (t=8)](img/BellFieldRings_A.jpg) ![BellFieldRings ruhig (t=16)](img/BellFieldRings_B.jpg) ![BellFieldRings audio-heiß (t=21)](img/BellFieldRings_C.jpg)
 
 
 ### BellStrikePartialRings
@@ -1169,15 +1115,6 @@ BLACK SAND BEACH WAVES: an Icelandic black sand beach seen straight down from hi
 ![BlackSandBeachWaves ruhig (t=8)](img/BlackSandBeachWaves_A.jpg) ![BlackSandBeachWaves ruhig (t=16)](img/BlackSandBeachWaves_B.jpg) ![BlackSandBeachWaves audio-heiß (t=21)](img/BlackSandBeachWaves_C.jpg)
 
 
-### BlacksmithSparks
-
-`Scene2D/BlacksmithSparks.frag` · type=normal · mood=dark,aggressive · complexity=5
-
-BLACKSMITH SPARKS: a glowing bar on the anvil under the hammer. The bar's heat is the swell (it is drawn from the fire and cools), the kick is the hammer blow -- a flash on the bar and a burst of round sparks (light only: the sparks fly on the scene clock, the blow brightens them), the bass is the forge fire behind, the treble the scale flaking off as glints; the photo is the smithy wall and the bar's surface. Camera…
-
-![BlacksmithSparks ruhig (t=8)](img/BlacksmithSparks_A.jpg) ![BlacksmithSparks ruhig (t=16)](img/BlacksmithSparks_B.jpg) ![BlacksmithSparks audio-heiß (t=21)](img/BlacksmithSparks_C.jpg)
-
-
 ### BlazeZigzagRadial
 
 `Scene2D/BlazeZigzagRadial.frag` · type=normal · mood=psychedelic,energetic,electronic · complexity=8
@@ -1212,15 +1149,6 @@ BLUE HOUR SKYLINE MIRROR: a city skyline across a wide river in the blue hour --
 BLUE NOISE DISSOLVE: a blue-noise threshold (evenly scattered grains): the photo appears out of grains that spread more evenly than white noise would, the threshold sweeping over the picture in a slow wave so that now one half, now the other is solid and the rest a scatter of the photo's own colour dots on a dimmed ground. Audio Reactivity (structure, not only light): audioSwell -> the threshold (how much of the phot…
 
 ![BlueNoiseDissolve ruhig (t=8)](img/BlueNoiseDissolve_A.jpg) ![BlueNoiseDissolve ruhig (t=16)](img/BlueNoiseDissolve_B.jpg) ![BlueNoiseDissolve audio-heiß (t=21)](img/BlueNoiseDissolve_C.jpg)
-
-
-### BobbinLacePillow
-
-`Scene2D/BobbinLacePillow.frag` · type=normal · mood=dark,calm,dreamy · complexity=5
-
-BOBBIN LACE PILLOW: the lace maker's pillow under a warm lamp. On a dome of blue-green cotton lies the buff pricking card; above the working line the finished lace -- a torchon ground of twisted pairs with round spiders and scalloped fans down both edges -- and below it the pricking holes still waiting, brass pins in the last worked rows. From the line the threads run down to a fan of turned wooden bobbins, each with…
-
-![BobbinLacePillow ruhig (t=8)](img/BobbinLacePillow_A.jpg) ![BobbinLacePillow ruhig (t=16)](img/BobbinLacePillow_B.jpg) ![BobbinLacePillow audio-heiß (t=21)](img/BobbinLacePillow_C.jpg)
 
 
 ### BogoliubovShockFronts
@@ -1475,15 +1403,6 @@ BUFFALO FRACTAL THUNDERSTORM: Deep plunge into the non-holomorphic Buffalo fract
 ![BuffaloFractalThunderstorm ruhig (t=8)](img/BuffaloFractalThunderstorm_A.jpg) ![BuffaloFractalThunderstorm ruhig (t=16)](img/BuffaloFractalThunderstorm_B.jpg) ![BuffaloFractalThunderstorm audio-heiß (t=21)](img/BuffaloFractalThunderstorm_C.jpg)
 
 
-### BuildUpAvalanche
-
-`Scene2D/BuildUpAvalanche.frag` · type=normal · mood=aggressive,bright · complexity=2
-
-BUILD-UP AVALANCHE: a great alpine peak under a deep blue sky -- its left face in sun, ribbed with rock and couloirs, the right in blue shade, a pale range behind, spruce along the valley floor. As the music builds, the snow loads the face (the rock disappears under it), the cornice grows and a banner of spindrift streams off the summit; at the drop the slab releases and a powder avalanche billows down the sunny face…
-
-![BuildUpAvalanche ruhig (t=8)](img/BuildUpAvalanche_A.jpg) ![BuildUpAvalanche ruhig (t=16)](img/BuildUpAvalanche_B.jpg) ![BuildUpAvalanche audio-heiß (t=21)](img/BuildUpAvalanche_C.jpg)
-
-
 ### BuildUpFunnelRelease
 
 `Scene2D/BuildUpFunnelRelease.frag` · type=normal · mood=club,electronic,cinematic · complexity=6
@@ -1617,24 +1536,6 @@ CALCITE DOUBLE IMAGE: the photo seen through a large calcite rhomb: inside the c
 CALENDAR HEATMAP WEAVE: a calendar heat map: the rows are weekdays, the columns weeks, and the cells show the photo in stripes by brightness; the weave winds like a coil spring across the surface in days, each weekday shifted against the one before. The length of the week glides, so the cells stretch slowly. Audio Reactivity (structure, not only light): audioPhrasePos -> the length of a week breathes once a phrase (p…
 
 ![CalendarHeatmapWeave ruhig (t=8)](img/CalendarHeatmapWeave_A.jpg) ![CalendarHeatmapWeave ruhig (t=16)](img/CalendarHeatmapWeave_B.jpg) ![CalendarHeatmapWeave audio-heiß (t=21)](img/CalendarHeatmapWeave_C.jpg)
-
-
-### CalligraphyBrushStrokes
-
-`Scene2D/CalligraphyBrushStrokes.frag` · type=normal · mood=calm,bright,dreamy · complexity=2
-
-CALLIGRAPHY BRUSH STROKES: a brush writing on paper. Strokes are laid down on the scene clock -- each a curve drawn from its start with a pressure profile that swells and thins -- and the ink bleeds into the paper on the swell (the strokes soften and spread), the bass sets the pressure (stroke width, slow), the kick is a dab of the brush (a splash of ink as round drops), the treble the dry-brush fibre. The photo is t…
-
-![CalligraphyBrushStrokes ruhig (t=8)](img/CalligraphyBrushStrokes_A.jpg) ![CalligraphyBrushStrokes ruhig (t=16)](img/CalligraphyBrushStrokes_B.jpg) ![CalligraphyBrushStrokes audio-heiß (t=21)](img/CalligraphyBrushStrokes_C.jpg)
-
-
-### CameraObscuraRoom
-
-`Scene2D/CameraObscuraRoom.frag` · type=normal · mood=calm,dark,dreamy · complexity=3
-
-CAMERA OBSCURA ROOM: a darkened room with a pinhole in one wall. The world outside (the photo) stands upside-down and left-right reversed on the far wall, soft at the edges as a pinhole image is. The aperture breathes with the swell -- wide open means bright and soft, stopped down means dim and sharp -- dust motes drift through the light cone on the scene clock, and the kick is a flicker of the daylight outside (a cl…
-
-![CameraObscuraRoom ruhig (t=8)](img/CameraObscuraRoom_A.jpg) ![CameraObscuraRoom ruhig (t=16)](img/CameraObscuraRoom_B.jpg) ![CameraObscuraRoom audio-heiß (t=21)](img/CameraObscuraRoom_C.jpg)
 
 
 ### CamshaftStripWave
@@ -1772,15 +1673,6 @@ CAUSTIC WEB: an endless net of caustics, pure light without pool or water -- sev
 ![CausticWeb ruhig (t=8)](img/CausticWeb_A.jpg) ![CausticWeb ruhig (t=16)](img/CausticWeb_B.jpg) ![CausticWeb audio-heiß (t=21)](img/CausticWeb_C.jpg)
 
 
-### CaveDiversTorches
-
-`Scene2D/CaveDiversTorches.frag` · type=normal · mood=dark,calm · complexity=3
-
-CAVE DIVERS TORCHES: inside a flooded limestone cave -- the tunnel running away into blackness, its walls pale and scalloped by the water, stalactites hanging from the roof, and two divers hovering in the passage, their torches throwing long cones of light ahead that sweep slowly over the rock, full of glittering suspended particles. Where a beam touches the wall the limestone lights up cream and gold; the rest of th…
-
-![CaveDiversTorches ruhig (t=8)](img/CaveDiversTorches_A.jpg) ![CaveDiversTorches ruhig (t=16)](img/CaveDiversTorches_B.jpg) ![CaveDiversTorches audio-heiß (t=21)](img/CaveDiversTorches_C.jpg)
-
-
 ### CavityModeMosaicHotSpots
 
 `Scene2D/CavityModeMosaicHotSpots.frag` · type=normal · mood=electronic,dreamy,gallery · complexity=6
@@ -1835,15 +1727,6 @@ CELTIC MANDELBROT GOTHIC VAULT: Celtic Mandelbrot variation z -> |Re(z^2)| + i*I
 ![CelticMandelbrotGothicVault ruhig (t=8)](img/CelticMandelbrotGothicVault_A.jpg) ![CelticMandelbrotGothicVault ruhig (t=16)](img/CelticMandelbrotGothicVault_B.jpg) ![CelticMandelbrotGothicVault audio-heiß (t=21)](img/CelticMandelbrotGothicVault_C.jpg)
 
 
-### CenoteLightShaft
-
-`Scene2D/CenoteLightShaft.frag` · type=normal · mood=dark,calm,dreamy · complexity=5
-
-CENOTE LIGHT SHAFT: below the surface of a flooded sinkhole, looking up at the opening. One shaft of sunlight comes through the hole and stands in the water as a solid cone, thick with drifting round motes; tree roots hang down through it, the cavern wall is the photo, and the halocline lies across the middle as a shimmering layer. The sun crosses the opening over the scene arc, so the shaft sweeps. Camera fixed, loo…
-
-![CenoteLightShaft ruhig (t=8)](img/CenoteLightShaft_A.jpg) ![CenoteLightShaft ruhig (t=16)](img/CenoteLightShaft_B.jpg) ![CenoteLightShaft audio-heiß (t=21)](img/CenoteLightShaft_C.jpg)
-
-
 ### CentroidalTreemapRelax
 
 `Scene2D/CentroidalTreemapRelax.frag` · type=normal · mood=calm,playful,gallery · complexity=3
@@ -1851,15 +1734,6 @@ CENOTE LIGHT SHAFT: below the surface of a flooded sinkhole, looking up at the o
 CENTROIDAL TREEMAP RELAX: a Voronoi treemap: cells whose area corresponds to a weight, with relaxation of the centroids; the photo sets the weights of the colour groups. A weighted Voronoi net (power diagram) whose cell size follows the brightness at its seed; the seeds move slowly towards the middle of their cells and back, as in the relaxation, and each cell shows the photo's mean colour. Audio Reactivity (structur…
 
 ![CentroidalTreemapRelax ruhig (t=8)](img/CentroidalTreemapRelax_A.jpg) ![CentroidalTreemapRelax ruhig (t=16)](img/CentroidalTreemapRelax_B.jpg) ![CentroidalTreemapRelax audio-heiß (t=21)](img/CentroidalTreemapRelax_C.jpg)
-
-
-### CentroidSunArc
-
-`Scene2D/CentroidSunArc.frag` · type=normal · mood=calm,bright,dreamy · complexity=2
-
-CENTROID SUN ARC: the timbre as the time of day. The spectral centroid -- how bright the sound is -- is the height of the sun over a landscape of the photo: dark, bassy passages are dusk with long shadows and a red sun on the horizon, bright passages are noon; spectral flatness is the haze (noisy sound = hazy air); the centroid is slow enough on its own to move the sun smoothly. Round birds cross on the scene clock; …
-
-![CentroidSunArc ruhig (t=8)](img/CentroidSunArc_A.jpg) ![CentroidSunArc ruhig (t=16)](img/CentroidSunArc_B.jpg) ![CentroidSunArc audio-heiß (t=21)](img/CentroidSunArc_C.jpg)
 
 
 ### CephalopodChromatophores
@@ -2474,15 +2348,6 @@ CHERENKOV RING DETECTOR: inside a detector whose wall is covered with round phot
 ![CherenkovRingDetector ruhig (t=8)](img/CherenkovRingDetector_A.jpg) ![CherenkovRingDetector ruhig (t=16)](img/CherenkovRingDetector_B.jpg) ![CherenkovRingDetector audio-heiß (t=21)](img/CherenkovRingDetector_C.jpg)
 
 
-### CherryBlossomFront
-
-`Scene2D/CherryBlossomFront.frag` · type=normal · mood=bright,calm,dreamy · complexity=1
-
-CHERRY BLOSSOM FRONT: looking down a narrow canal lined with cherry trees whose canopies arch over the water -- stone banks, a path with lanterns, the sky pale with spring. During the scene arc the blossom front travels toward the camera: far trees burst into pink first, then nearer and nearer ones, until the whole avenue is in flower and the petals come down and gather on the water as drifting pink rafts. Petals (ro…
-
-![CherryBlossomFront ruhig (t=8)](img/CherryBlossomFront_A.jpg) ![CherryBlossomFront ruhig (t=16)](img/CherryBlossomFront_B.jpg) ![CherryBlossomFront audio-heiß (t=21)](img/CherryBlossomFront_C.jpg)
-
-
 ### ChevreulStaircaseContrast
 
 `Scene2D/ChevreulStaircaseContrast.frag` · type=normal · mood=playful,gallery,electronic · complexity=2
@@ -2573,6 +2438,13 @@ CHORD COLOUR TRANSITIONS: a chord diagram of colours: the hues of the photo sit 
 ![ChordColourTransitions ruhig (t=8)](img/ChordColourTransitions_A.jpg) ![ChordColourTransitions ruhig (t=16)](img/ChordColourTransitions_B.jpg) ![ChordColourTransitions audio-heiß (t=21)](img/ChordColourTransitions_C.jpg)
 
 
+### ChordConstellation
+
+`Scene2D/ChordConstellation.frag` · type=normal · mood=dreamy,psychedelic,gallery · complexity=3
+
+CHORD CONSTELLATION: every tone has a star of its own in an endless field of mirrors. The field is a real kaleidoscope, three mirrors round a piece of the photo, and lies in the dusk; a note that sounds lights the star at its place, in the photo's own colours, and the star opens like a flower. A chord is a constellation: the stars are laid out as the net of tones (Euler's Tonnetz), where a step up is a fifth, a step …
+
+
 ### ChordOrbifoldFlight
 
 `Scene2D/ChordOrbifoldFlight.frag` · type=normal · mood=psychedelic,dreamy,cinematic · complexity=6
@@ -2580,15 +2452,6 @@ CHORD COLOUR TRANSITIONS: a chord diagram of colours: the hues of the photo sit 
 CHORD ORBIFOLD FLIGHT: a flight through the twisted triangular prism in which music theory places the three-note chords -- its three edges winding round as it runs, repeating without end -- while the current chord shines as a point inside it, wandering along the paths of voice leading and leaving a glowing trail of the chords just played. The chord's place in the prism's cross-section is the strength-weighted mean of…
 
 ![ChordOrbifoldFlight ruhig (t=8)](img/ChordOrbifoldFlight_A.jpg) ![ChordOrbifoldFlight ruhig (t=16)](img/ChordOrbifoldFlight_B.jpg) ![ChordOrbifoldFlight audio-heiß (t=21)](img/ChordOrbifoldFlight_C.jpg)
-
-
-### ChordRailwaySwitches
-
-`Scene2D/ChordRailwaySwitches.frag` · type=normal · mood=bright,calm,dreamy · complexity=5
-
-CHORD RAILWAY SWITCHES: a marshalling yard from above -- five parallel tracks crossing the field diagonally, twelve crossovers along them, one per chroma class: each crossover has a signal lit by its class and a switch blade that leans over smoothly as the class sounds. Trains of photo wagons run the yard on the scene clock, each on a route fixed for the activation, sliding across the crossovers on smooth S-curves; t…
-
-![ChordRailwaySwitches ruhig (t=8)](img/ChordRailwaySwitches_A.jpg) ![ChordRailwaySwitches ruhig (t=16)](img/ChordRailwaySwitches_B.jpg) ![ChordRailwaySwitches audio-heiß (t=21)](img/ChordRailwaySwitches_C.jpg)
 
 
 ### ChoreographedLightDots
@@ -2811,7 +2674,7 @@ CLIFFORD TORUS KLEIN BOTTLE: 4D non-orientable Klein bottle and flat Clifford to
 
 `Scene2D/CliffordTorusStereographicKaleido.frag` · type=normal · mood=psychedelic,dark · complexity=4
 
-CLIFFORD TORUS STEREOGRAPHIC KALEIDO: 4D Clifford Torus (S1 x S1 in S3) stereographically projected into 3D space. Nested Villarceau circles, continuous isoclinic SO(4) rotations, and dynamic conformal interference rings. Audio Reactivity: audioAdvance -> drives continuous 4D Villarceau circle rotation & flight audioKick -> flashes Villarceau ring intersection nodes & radial shockwave audioCentroid-> modulates ring f…
+CLIFFORD TORUS STEREOGRAPHIC KALEIDO: the one ring that is flat. On the sphere of four-dimensional space lies a torus without any curvature of its own, so a square field of mirrors fits it without strain: stars of eight and of four run round it both ways and close. It turns in four dimensions and is seen in ours by the stereographic projection, which keeps every angle: the ring swells on one side and grows thin on th…
 
 ![CliffordTorusStereographicKaleido ruhig (t=8)](img/CliffordTorusStereographicKaleido_A.jpg) ![CliffordTorusStereographicKaleido ruhig (t=16)](img/CliffordTorusStereographicKaleido_B.jpg) ![CliffordTorusStereographicKaleido audio-heiß (t=21)](img/CliffordTorusStereographicKaleido_C.jpg)
 
@@ -3090,7 +2953,7 @@ CONE DEFICIT SEAMS: a flat cone of changing angle: a wedge is cut out of the pla
 
 `Scene2D/ConformalKaleidoBloom.frag` · type=normal · mood=psychedelic,dreamy,gallery · complexity=5
 
-CONFORMAL KALEIDO BLOOM: a rosette that wells up endlessly out of one point and drains into another -- a source and a sink joined by a Moebius map: w = (z - a) / (z - b) sends the source a to 0 and the sink b to infinity, so in log w (log |w|, arg w) the stream between them is a straight shift. The rosette lives in those log coordinates, periodic in the shift, so the flow runs forever without a seam: rings bloom out …
+CONFORMAL KALEIDO BLOOM: stars well up out of a wreath of springs, run over the picture and drain away into the sinks between them. The map f = (z^n - a^n) / (z^n + a^n) has its zeros and its poles in turn on one circle; in log f the stream between them is a straight shift, and there stand the mirrors of a 45-45-90 triangle. The map keeps angles, so every star of the pattern stays an exact star, from a speck at a spr…
 
 ![ConformalKaleidoBloom ruhig (t=8)](img/ConformalKaleidoBloom_A.jpg) ![ConformalKaleidoBloom ruhig (t=16)](img/ConformalKaleidoBloom_B.jpg) ![ConformalKaleidoBloom audio-heiß (t=21)](img/ConformalKaleidoBloom_C.jpg)
 
@@ -3437,15 +3300,6 @@ CRUSHED GLASS SLIDES: slides of crushed coloured glass set in gelatine, projecte
 ![CrushedGlassSlides ruhig (t=8)](img/CrushedGlassSlides_A.jpg) ![CrushedGlassSlides ruhig (t=16)](img/CrushedGlassSlides_B.jpg) ![CrushedGlassSlides audio-heiß (t=21)](img/CrushedGlassSlides_C.jpg)
 
 
-### CryosleepChamber
-
-`Scene2D/CryosleepChamber.frag` · type=normal · mood=dark,calm,space · complexity=7
-
-CRYOSLEEP CHAMBER: Flight down an endless, monumental hallway lined with thousands of cryosleep pods aboard a generation ship. The pods pulse with vital signs and life-support lights synchronized to the beat. audioAdvance -> camera flight speed down the hallway audioKick -> flashes of alarm/activation lights audioSwell -> ambient corridor lighting and fog audioChromaHue-> palette offset for the pod lights Per-activat…
-
-![CryosleepChamber ruhig (t=8)](img/CryosleepChamber_A.jpg) ![CryosleepChamber ruhig (t=16)](img/CryosleepChamber_B.jpg) ![CryosleepChamber audio-heiß (t=21)](img/CryosleepChamber_C.jpg)
-
-
 ### CrystalAsteroidField
 
 `Scene2D/CrystalAsteroidField.frag` · type=normal · mood=bright,space · complexity=9
@@ -3488,7 +3342,7 @@ CRYSTAL GROWTH CROSSFADE: from seeds, crystals of the second photo grow in the f
 
 `Scene2D/CrystallographicKaleido3D.frag` · type=normal · mood=psychedelic,electronic,gallery · complexity=2
 
-CRYSTALLOGRAPHIC KALEIDO 3D: the photo mirrored through a three-dimensional lattice -- a space group instead of a plane group: panes of glass on the lattice' planes, each pane showing the photo turned and mirrored as the group dictates -- and the eye flies through wall after wall of mirrored images, each half seen through the ones before it. Three groups take turns: all mirrors (the cell's images mirrored across ever…
+CRYSTALLOGRAPHIC KALEIDO 3D: a room of mirrors -- six of them, floor, ceiling and four walls -- and in it one jewel on thin rods. The mirrors repeat it without end in all three directions: a crystal through whose channels the eye glides. The jewel's body is itself mirrored forty-eight ways, as a cube is, and shows the photo sharp in every facet of that symmetry. Audio Reactivity (structure, not only light): audioSect…
 
 ![CrystallographicKaleido3D ruhig (t=8)](img/CrystallographicKaleido3D_A.jpg) ![CrystallographicKaleido3D ruhig (t=16)](img/CrystallographicKaleido3D_B.jpg) ![CrystallographicKaleido3D audio-heiß (t=21)](img/CrystallographicKaleido3D_C.jpg)
 
@@ -4114,15 +3968,6 @@ DLA GLOW CRYSTAL 3D: a crystal grown by diffusion-limited aggregation in space -
 ![DLAGlowCrystal3D ruhig (t=8)](img/DLAGlowCrystal3D_A.jpg) ![DLAGlowCrystal3D ruhig (t=16)](img/DLAGlowCrystal3D_B.jpg) ![DLAGlowCrystal3D audio-heiß (t=21)](img/DLAGlowCrystal3D_C.jpg)
 
 
-### DolomitesAlpenglow
-
-`Scene2D/DolomitesAlpenglow.frag` · type=normal · mood=calm,dreamy · complexity=2
-
-DOLOMITES ALPENGLOW: the pale limestone towers of the Dolomites just after sunset -- a row of sheer, fluted rock spires above a dark alpine meadow, and on them the alpenglow: the rock burning rose and orange while the valley already lies in blue dusk, the earth's shadow climbing slowly up the walls and the glow withdrawing to the summits. Snow lies on the ledges, a hut on the meadow shows a warm window, larches stand…
-
-![DolomitesAlpenglow ruhig (t=8)](img/DolomitesAlpenglow_A.jpg) ![DolomitesAlpenglow ruhig (t=16)](img/DolomitesAlpenglow_B.jpg) ![DolomitesAlpenglow audio-heiß (t=21)](img/DolomitesAlpenglow_C.jpg)
-
-
 ### DotMatrixPrinterPass
 
 `Scene2D/DotMatrixPrinterPass.frag` · type=normal · mood=electronic,gallery,dark · complexity=1
@@ -4348,15 +4193,6 @@ EARTHRISE LUNAR: the Apollo 8 view -- the grey, cratered horizon of the Moon in 
 ![EarthriseLunar ruhig (t=8)](img/EarthriseLunar_A.jpg) ![EarthriseLunar ruhig (t=16)](img/EarthriseLunar_B.jpg) ![EarthriseLunar audio-heiß (t=21)](img/EarthriseLunar_C.jpg)
 
 
-### EclipseLeafCrescents
-
-`Scene2D/EclipseLeafCrescents.frag` · type=normal · mood=dark,dreamy · complexity=9
-
-ECLIPSE LEAF CRESCENTS: the ground under a canopy during a partial eclipse. Every gap between the leaves is a pinhole, so the dapples on the ground stop being round and become crescents, all pointing the same way, thinning as the eclipse deepens over the scene arc and filling again. The canopy sways gently on the clock, which moves the dapples; the swell is the daylight, the treble the sparkle on their rims. The phot…
-
-![EclipseLeafCrescents ruhig (t=8)](img/EclipseLeafCrescents_A.jpg) ![EclipseLeafCrescents ruhig (t=16)](img/EclipseLeafCrescents_B.jpg) ![EclipseLeafCrescents audio-heiß (t=21)](img/EclipseLeafCrescents_C.jpg)
-
-
 ### EdgeLitAcrylicStack
 
 `Scene2D/EdgeLitAcrylicStack.frag` · type=normal · mood=electronic,club,space · complexity=10
@@ -4474,15 +4310,6 @@ EL WIRE TANGLE: a room full of electroluminescent wire, tangled in knots that lo
 ![ELWireTangle ruhig (t=8)](img/ELWireTangle_A.jpg) ![ELWireTangle ruhig (t=16)](img/ELWireTangle_B.jpg) ![ELWireTangle audio-heiß (t=21)](img/ELWireTangle_C.jpg)
 
 
-### EmbroideryHoopStitches
-
-`Scene2D/EmbroideryHoopStitches.frag` · type=normal · mood=bright,calm,dreamy · complexity=7
-
-EMBROIDERY HOOP STITCHES: a hoop of linen with a design worked in it. Satin stitch fills the petals in bands of parallel floss, stem stitch draws the lines, and French knots sit as round beads in the centres. The design is worked over the scene arc, stitch after stitch, and the needle with its trailing thread sits at the working point. The chroma classes pick the flosses; the treble is the silk sheen, which is what m…
-
-![EmbroideryHoopStitches ruhig (t=8)](img/EmbroideryHoopStitches_A.jpg) ![EmbroideryHoopStitches ruhig (t=16)](img/EmbroideryHoopStitches_B.jpg) ![EmbroideryHoopStitches audio-heiß (t=21)](img/EmbroideryHoopStitches_C.jpg)
-
-
 ### EndOfTheUniverse
 
 `Scene2D/EndOfTheUniverse.frag` · type=normal · mood=dark,calm,space · complexity=3
@@ -4519,15 +4346,6 @@ ENTROPY HEAT CONTOURS: the local information density of the photo as a height ma
 ![EntropyHeatContours ruhig (t=8)](img/EntropyHeatContours_A.jpg) ![EntropyHeatContours ruhig (t=16)](img/EntropyHeatContours_B.jpg) ![EntropyHeatContours audio-heiß (t=21)](img/EntropyHeatContours_C.jpg)
 
 
-### EpoxyWaves
-
-`Scene2D/EpoxyWaves.frag` · type=normal · mood=calm,bright · complexity=1
-
-EPOXY WAVES: resin-art ocean -- the classic poured-epoxy seascape seen from above: bands of deep blue, teal and turquoise resin with white lacy "foam" cells along the wave fronts, the waves slowly washing in over a sandy shore made of the photograph, retreating and washing in again, the lacing reforming each time. Endless, mirrorable. Audio Reactivity (structure, not only light): audioAdvance -> the waves wash in and…
-
-![EpoxyWaves ruhig (t=8)](img/EpoxyWaves_A.jpg) ![EpoxyWaves ruhig (t=16)](img/EpoxyWaves_B.jpg) ![EpoxyWaves audio-heiß (t=21)](img/EpoxyWaves_C.jpg)
-
-
 ### EquipotentialShells
 
 `Scene2D/EquipotentialShells.frag` · type=normal · mood=electronic,psychedelic,space · complexity=7
@@ -4544,15 +4362,6 @@ EQUIPOTENTIAL SHELLS: the equipotential surfaces of wandering charges, cut by th
 ERODED LAND: a slow glide over a worn mountain range -- long smooth valleys and sharp crests (fractal terrain whose octaves are damped where the slope is already steep, the classic erosion look), grass on the valley floors, bare rock on the flanks, snow on the ridges, lakes in the hollows, the far ranges fading into blue haze. The sun wheels slowly overhead, so the relief keeps turning in the light. This scene used t…
 
 ![ErodedLand ruhig (t=8)](img/ErodedLand_A.jpg) ![ErodedLand ruhig (t=16)](img/ErodedLand_B.jpg) ![ErodedLand audio-heiß (t=21)](img/ErodedLand_C.jpg)
-
-
-### EscherRelativityMatrix
-
-`Scene2D/EscherRelativityMatrix.frag` · type=normal · mood=bright · complexity=1
-
-PENROSE ENDLESS STAIRCASE: a real Escher, drawn as an isometric lithograph after "Ascending and Descending". Four flights of steps (7-4-7-4) close into an impossible loop whose screen polygon closes EXACTLY — the two short flights secretly swallow the accumulated height while still showing ascending risers. Glowing walkers climb the loop forever, driven by the music. audioAdvance -> walkers march around the impossibl…
-
-![EscherRelativityMatrix ruhig (t=8)](img/EscherRelativityMatrix_A.jpg) ![EscherRelativityMatrix ruhig (t=16)](img/EscherRelativityMatrix_B.jpg) ![EscherRelativityMatrix audio-heiß (t=21)](img/EscherRelativityMatrix_C.jpg)
 
 
 ### EuclidAlgorithmSquares
@@ -4654,24 +4463,6 @@ EXEMPLAR INPAINT FRONT SPREAD: Criminisi's method: a hole in the picture is fill
 ![ExemplarInpaintFrontSpread ruhig (t=8)](img/ExemplarInpaintFrontSpread_A.jpg) ![ExemplarInpaintFrontSpread ruhig (t=16)](img/ExemplarInpaintFrontSpread_B.jpg) ![ExemplarInpaintFrontSpread audio-heiß (t=21)](img/ExemplarInpaintFrontSpread_C.jpg)
 
 
-### ExoplanetOcean
-
-`Scene2D/ExoplanetOcean.frag` · type=normal · mood=calm,dreamy,space · complexity=5
-
-EXOPLANET OCEAN: A vast, undulating alien ocean under a dark sky dominated by a massive, close gas giant or moon. The water glows with strange bio-luminescence that pulses gently to the audio swells. audioAdvance -> movement of the waves and clouds audioKick -> flashes of bio-luminescence in the wave crests audioSwell -> ambient brightness of the sky and reflection audioChromaHue-> palette offset for the alien water …
-
-![ExoplanetOcean ruhig (t=8)](img/ExoplanetOcean_A.jpg) ![ExoplanetOcean ruhig (t=16)](img/ExoplanetOcean_B.jpg) ![ExoplanetOcean audio-heiß (t=21)](img/ExoplanetOcean_C.jpg)
-
-
-### ExoplanetRings
-
-`Scene2D/ExoplanetRings.frag` · type=normal · mood=dark,space · complexity=8
-
-EXOPLANET RINGS: The camera skims closely over the immense, icy ring system of an exoplanet. Massive chunks of ice and rock tumble past, catching the light of a distant star. audioAdvance -> flight speed over the rings audioKick -> flashes from micro-collisions in the rings audioSwell -> ambient brightness of the star and ring dust audioChromaHue-> palette offset for the ice and rock colors Per-activation variety: de…
-
-![ExoplanetRings ruhig (t=8)](img/ExoplanetRings_A.jpg) ![ExoplanetRings ruhig (t=16)](img/ExoplanetRings_B.jpg) ![ExoplanetRings audio-heiß (t=21)](img/ExoplanetRings_C.jpg)
-
-
 ### ExpJuliaFlames
 
 `Scene2D/ExpJuliaFlames.frag` · type=normal · mood=psychedelic,dreamy · complexity=2
@@ -4751,24 +4542,6 @@ FARADAY QUASIPATTERN: Faraday waves on a shaken liquid, driven at two frequencie
 FAREY IDEAL TRIANGLES: the Farey diagram in the upper half-plane: ideal triangles between fractions, each the same hyperbolic triangle seen under the modular group, in every one the photo, ever narrower toward the real axis at the bottom of the picture where the fractions crowd. The picture is the modular tessellation: every point is moved back into the fundamental domain by translations and inversions, and the photo…
 
 ![FareyIdealTriangles ruhig (t=8)](img/FareyIdealTriangles_A.jpg) ![FareyIdealTriangles ruhig (t=16)](img/FareyIdealTriangles_B.jpg) ![FareyIdealTriangles audio-heiß (t=21)](img/FareyIdealTriangles_C.jpg)
-
-
-### FastRadioBurstDispersion
-
-`Scene2D/FastRadioBurstDispersion.frag` · type=normal · mood=space,dark,psychedelic · complexity=10
-
-FAST RADIO BURST DISPERSION: a radio telescope under a sky that is the dynamic spectrum -- frequency up the sky, time across it, the live spectrogram scrolling steadily. Fast radio bursts arrive as dispersed chirps: a burst that left its galaxy at one instant reaches us high frequencies first, low last, so it draws a sweeping curve (delay ~ DM / f^2) across the sky. Bursts are launched on the scene clock (each with i…
-
-![FastRadioBurstDispersion ruhig (t=8)](img/FastRadioBurstDispersion_A.jpg) ![FastRadioBurstDispersion ruhig (t=16)](img/FastRadioBurstDispersion_B.jpg) ![FastRadioBurstDispersion audio-heiß (t=21)](img/FastRadioBurstDispersion_C.jpg)
-
-
-### FataMorganaMirage
-
-`Scene2D/FataMorganaMirage.frag` · type=normal · mood=calm,dreamy,bright · complexity=3
-
-FATA MORGANA MIRAGE: a ship on the horizon seen through layered air -- the mirage stretches it, inverts it, stacks it into towers that shift as the air layers breathe. The photo is the scene beyond the horizon: it is drawn in horizontal slices, each slice mapped by a refraction profile that wobbles slowly on the scene clock; the heat is the swell (stronger stretching), the shimmer is the treble, the bass is the warm …
-
-![FataMorganaMirage ruhig (t=8)](img/FataMorganaMirage_A.jpg) ![FataMorganaMirage ruhig (t=16)](img/FataMorganaMirage_B.jpg) ![FataMorganaMirage audio-heiß (t=21)](img/FataMorganaMirage_C.jpg)
 
 
 ### FatouParabolicFlowers
@@ -5259,24 +5032,6 @@ FOCUS STACK FRINGES: a stack of five focus layers, sharp one after the other and
 ![FocusStackFringes ruhig (t=8)](img/FocusStackFringes_A.jpg) ![FocusStackFringes ruhig (t=16)](img/FocusStackFringes_B.jpg) ![FocusStackFringes audio-heiß (t=21)](img/FocusStackFringes_C.jpg)
 
 
-### FogbowMoor
-
-`Scene2D/FogbowMoor.frag` · type=normal · mood=calm,dreamy,bright · complexity=1
-
-FOGBOW MOOR: an early morning on a moor in fog, the low sun at your back -- and standing in the fog ahead a fogbow: a broad, ghostly white arch, faintly orange on its outer rim and bluish inside, far wider and paler than a rainbow. Beneath it the moor fades away in layers: brown heather and pale grass tussocks close by, dark peat pools mirroring the white sky, a line of birches and a stone wall dissolving into the fo…
-
-![FogbowMoor ruhig (t=8)](img/FogbowMoor_A.jpg) ![FogbowMoor ruhig (t=16)](img/FogbowMoor_B.jpg) ![FogbowMoor audio-heiß (t=21)](img/FogbowMoor_C.jpg)
-
-
-### FogBridgeTowers
-
-`Scene2D/FogBridgeTowers.frag` · type=normal · mood=calm,bright,dreamy · complexity=1
-
-FOG BRIDGE TOWERS: early morning above a bay filled with fog -- a smooth white sea of cloud lying in the strait, and rising out of it the two towers of a great suspension bridge, red-orange steel lit by the low sun, the main cables sweeping in catenaries between them and down into the fog, the thin suspender ropes hanging in rows. Hills stand dark on either side, the far shore's hills floating above the fog. The fog …
-
-![FogBridgeTowers ruhig (t=8)](img/FogBridgeTowers_A.jpg) ![FogBridgeTowers ruhig (t=16)](img/FogBridgeTowers_B.jpg) ![FogBridgeTowers audio-heiß (t=21)](img/FogBridgeTowers_C.jpg)
-
-
 ### FoldedStrataPhoto
 
 `Scene2D/FoldedStrataPhoto.frag` · type=normal · mood=calm,dreamy,gallery · complexity=1
@@ -5329,15 +5084,6 @@ FORD CIRCLES CASCADE: above every fraction p/q stands a circle of diameter 1/q^2
 FOREST FIRE CRITICALITY: the Drossel-Schwabl forest -- trees grow on empty ground, lightning now and then sets one alight, and fire spreads to every neighbouring tree. The forest organises itself to the edge of criticality: clusters of every size, burnt out by fronts of every length, regrowing in patches. The photo is the forest; the fronts glow, the ash smoulders. An endless, periodic field (a torus). Audio Reactivi…
 
 ![ForestFireCriticality ruhig (t=8)](img/ForestFireCriticality_A.jpg) ![ForestFireCriticality ruhig (t=16)](img/ForestFireCriticality_B.jpg) ![ForestFireCriticality audio-heiß (t=21)](img/ForestFireCriticality_C.jpg)
-
-
-### FormantVowelSpace
-
-`Scene2D/FormantVowelSpace.frag` · type=normal · mood=calm,bright,dreamy · complexity=7
-
-FORMANT VOWEL SPACE: the vowel chart of phonetics -- the second formant across (high F2 on the left, as the chart is drawn), the first formant down -- with the cardinal vowels as photo blobs at their places. A marker glides to where the spectral shape points (a smoothed centroid and spread read from the spectrogram history, so it never jumps), trailing the recent seconds as a fading path of dots; the blob nearest the…
-
-![FormantVowelSpace ruhig (t=8)](img/FormantVowelSpace_A.jpg) ![FormantVowelSpace ruhig (t=16)](img/FormantVowelSpace_B.jpg) ![FormantVowelSpace audio-heiß (t=21)](img/FormantVowelSpace_C.jpg)
 
 
 ### FossilRippleMarks
@@ -5466,15 +5212,6 @@ FRASER SPIRAL PHOTO: Fraser's spiral: concentric circles made of short slanting 
 ![FraserSpiralPhoto ruhig (t=8)](img/FraserSpiralPhoto_A.jpg) ![FraserSpiralPhoto ruhig (t=16)](img/FraserSpiralPhoto_B.jpg) ![FraserSpiralPhoto audio-heiß (t=21)](img/FraserSpiralPhoto_C.jpg)
 
 
-### FrescoRestorationReveal
-
-`Scene2D/FrescoRestorationReveal.frag` · type=normal · mood=dark,calm,dreamy · complexity=8
-
-FRESCO RESTORATION REVEAL: a chapel fresco black with centuries of soot, and the restorer at work. Beneath the grime: a lapis-blue vault strewn with gold stars and two painted panels in red-and-cream Cosmati frames, the photo rendered in them as soft tempera, with plaster cracks and a few losses. Over the scene arc the sponge works along the wall in a serpentine, row after row -- its path is continuous, and the colou…
-
-![FrescoRestorationReveal ruhig (t=8)](img/FrescoRestorationReveal_A.jpg) ![FrescoRestorationReveal ruhig (t=16)](img/FrescoRestorationReveal_B.jpg) ![FrescoRestorationReveal audio-heiß (t=21)](img/FrescoRestorationReveal_C.jpg)
-
-
 ### FresnelEdgeFringes
 
 `Scene2D/FresnelEdgeFringes.frag` · type=normal · mood=dreamy,calm,gallery · complexity=2
@@ -5518,15 +5255,6 @@ FRESNEL SPHERE LATTICE: spheres of a densest packing -- the face-centred cubic l
 FROSTED GLASS FOCUS RACK: ground glass that goes from clear to opaque with distance: the photo shows only where the pane touches it and blurs behind; the point of contact wanders slowly over the picture and the grain of the glass breaks the sharp area into a soft speckle. Audio Reactivity (structure, not only light): audioMelodyPitch -> the contact point follows the melody (smoothed) audioPhase -> the point drifts (i…
 
 ![FrostedGlassFocusRack ruhig (t=8)](img/FrostedGlassFocusRack_A.jpg) ![FrostedGlassFocusRack ruhig (t=16)](img/FrostedGlassFocusRack_B.jpg) ![FrostedGlassFocusRack audio-heiß (t=21)](img/FrostedGlassFocusRack_C.jpg)
-
-
-### FrostFernsSunrise
-
-`Scene2D/FrostFernsSunrise.frag` · type=normal · mood=calm,bright,dreamy · complexity=1
-
-FROST FERNS SUNRISE: ice flowers on a window pane at dawn. Feathery frost ferns branch across the glass from its edges -- main stems, side barbs, finer barbs again, each crystal catching the low sun -- and through the clear patches between them glows the sunrise outside: orange at the horizon, rose, then pale blue, a blurred row of snowy roofs. Where the sun stands behind the glass the frost lights up gold and sparkl…
-
-![FrostFernsSunrise ruhig (t=8)](img/FrostFernsSunrise_A.jpg) ![FrostFernsSunrise ruhig (t=16)](img/FrostFernsSunrise_B.jpg) ![FrostFernsSunrise audio-heiß (t=21)](img/FrostFernsSunrise_C.jpg)
 
 
 ### FrottageRubbingRelief
@@ -5601,15 +5329,6 @@ Displays the compute N-body simulation of two colliding galaxies (32k gravitatin
 ![GalaxyCollision ruhig (t=8)](img/GalaxyCollision_A.jpg) ![GalaxyCollision ruhig (t=16)](img/GalaxyCollision_B.jpg) ![GalaxyCollision audio-heiß (t=21)](img/GalaxyCollision_C.jpg)
 
 
-### GaltonBoardBeads
-
-`Scene2D/GaltonBoardBeads.frag` · type=normal · mood=dark,calm,psychedelic · complexity=8
-
-GALTON BOARD BEADS: the bean machine. Round beads drop through a triangular lattice of pegs, bouncing left or right at each row, and pile up in the bins below; over the scene arc the heap in the bins grows into the bell curve, which is the whole point of the machine. Every bead falls on its own continuous phase, so beads are always in flight and none ever appears from nothing. The bins take their colour from the spec…
-
-![GaltonBoardBeads ruhig (t=8)](img/GaltonBoardBeads_A.jpg) ![GaltonBoardBeads ruhig (t=16)](img/GaltonBoardBeads_B.jpg) ![GaltonBoardBeads audio-heiß (t=21)](img/GaltonBoardBeads_C.jpg)
-
-
 ### GammaRayBurst
 
 `Scene2D/GammaRayBurst.frag` · type=normal · mood=bright,aggressive,space · complexity=4
@@ -5626,15 +5345,6 @@ GAMMA RAY BURST: The most powerful explosion in the universe. We are looking alm
 GAS GIANT ATMOSPHERE: cruising low over the cloud deck of a gas giant. Billowing tops in the planet's own zone-and-belt colours (cream, ochre, rust) run to a warm hazy horizon; convective towers rise here and there, lit by a low sun with long shadows. Above, the planet's rings arch across a blue-violet sky beside a crescent moon. Storm cells deep in the deck light up from inside with the kick. sceneTime/sceneAdvance …
 
 ![GasGiantAtmosphere ruhig (t=8)](img/GasGiantAtmosphere_A.jpg) ![GasGiantAtmosphere ruhig (t=16)](img/GasGiantAtmosphere_B.jpg) ![GasGiantAtmosphere audio-heiß (t=21)](img/GasGiantAtmosphere_C.jpg)
-
-
-### GasGiantCloudCity
-
-`Scene2D/GasGiantCloudCity.frag` · type=normal · mood=calm,dreamy,space · complexity=6
-
-GAS GIANT CLOUD CITY: Floating, sleek megastructures drifting deep within the incredibly thick, turbulent atmosphere of a gas giant. Massive lightning storms illuminate the dense clouds from within, syncing to the beat. audioAdvance -> flight speed through the heavy clouds audioKick -> massive lightning flashes in the clouds audioSwell -> ambient glow of the floating city structures audioChromaHue-> palette offset fo…
-
-![GasGiantCloudCity ruhig (t=8)](img/GasGiantCloudCity_A.jpg) ![GasGiantCloudCity ruhig (t=16)](img/GasGiantCloudCity_B.jpg) ![GasGiantCloudCity audio-heiß (t=21)](img/GasGiantCloudCity_C.jpg)
 
 
 ### GaussianPrimeSnowflake
@@ -5707,15 +5417,6 @@ GIRIH STRAPWORK: Islamic strapwork by Hankin's polygons-in-contact method -- fro
 GLACIER CREVASSE DESCENT: a steady descent into a blue crevasse. The walls are old ice -- layered, veined, lit from the sky far above so they glow deep blue near the top and fall into indigo dark below; ice crystals in the walls glint with the treble; the sub-bass is the glacier's groan, felt as light welling from the depth; drips of meltwater fall as round drops on the scene clock. The crevasse narrows and widens al…
 
 ![GlacierCrevasseDescent ruhig (t=8)](img/GlacierCrevasseDescent_A.jpg) ![GlacierCrevasseDescent ruhig (t=16)](img/GlacierCrevasseDescent_B.jpg) ![GlacierCrevasseDescent audio-heiß (t=21)](img/GlacierCrevasseDescent_C.jpg)
-
-
-### GlassblowerGather
-
-`Scene2D/GlassblowerGather.frag` · type=normal · mood=dark,calm,dreamy · complexity=4
-
-GLASSBLOWER GATHER: a gather of molten glass on the end of the blowpipe, turning steadily on the scene clock, inflating with the swell (the breath), and cooling from white-orange toward the colour it will keep -- the photo, which shows through the glass as its pattern once the glow has gone. The kick is the reheat in the glory hole (a flash of orange), the treble the glints on the glass, the bass the furnace mouth gl…
-
-![GlassblowerGather ruhig (t=8)](img/GlassblowerGather_A.jpg) ![GlassblowerGather ruhig (t=16)](img/GlassblowerGather_B.jpg) ![GlassblowerGather audio-heiß (t=21)](img/GlassblowerGather_C.jpg)
 
 
 ### GlassGyroidRefraction
@@ -5839,7 +5540,7 @@ GLOWWORM CAVE THREADS: the ceiling of a glow-worm cave -- a galaxy of blue-green
 
 `Scene2D/GoldbergKaleidoShell.frag` · type=normal · mood=psychedelic,space,dreamy · complexity=5
 
-GOLDBERG KALEIDO SHELL: a shell of facets round the eye -- mostly six-sided, a few with five or seven, like a Goldberg polyhedron grown from the sunflower's spiral lattice -- every facet a little kaleidoscope of the photo; the eye circles inside the shell. The facets are the cells round the points of a spherical Fibonacci lattice: the nearest point to a view direction is found directly (Keinert's inverse mapping), th…
+GOLDBERG KALEIDO SHELL: a shell of facets round the eye -- mostly six-sided, a few with five or seven, like a Goldberg polyhedron grown from the sunflower's spiral lattice -- and every facet is a flat pane with a kaleidoscope of its own, five or six mirrors round its middle, held by lead. The eye turns slowly inside the shell, and a lamp goes round with it. The facets are the cells round the points of a spherical Fib…
 
 ![GoldbergKaleidoShell ruhig (t=8)](img/GoldbergKaleidoShell_A.jpg) ![GoldbergKaleidoShell ruhig (t=16)](img/GoldbergKaleidoShell_B.jpg) ![GoldbergKaleidoShell audio-heiß (t=21)](img/GoldbergKaleidoShell_C.jpg)
 
@@ -6087,15 +5788,6 @@ HAAR PYRAMID TILING: the photo laid out like a wavelet decomposition: in the top
 ![HaarPyramidTiling ruhig (t=8)](img/HaarPyramidTiling_A.jpg) ![HaarPyramidTiling ruhig (t=16)](img/HaarPyramidTiling_B.jpg) ![HaarPyramidTiling audio-heiß (t=21)](img/HaarPyramidTiling_C.jpg)
 
 
-### HaboobDustWall
-
-`Scene2D/HaboobDustWall.frag` · type=normal · mood=dark,dreamy · complexity=2
-
-HABOOB DUST WALL: a wall of dust a kilometre high rolling over a desert town. The wall advances steadily on the scene clock (it never quite arrives: the front breathes forward and back over a long period), its height follows the swell, its face boils with round-lobed billows, lightning flickers inside it on the kick, and the town -- the photo -- is swallowed from the far edge in. The camera stands in the street. Audi…
-
-![HaboobDustWall ruhig (t=8)](img/HaboobDustWall_A.jpg) ![HaboobDustWall ruhig (t=16)](img/HaboobDustWall_B.jpg) ![HaboobDustWall audio-heiß (t=21)](img/HaboobDustWall_C.jpg)
-
-
 ### HairCellBundleBloom
 
 `Scene2D/HairCellBundleBloom.frag` · type=normal · mood=calm,dreamy,gallery · complexity=6
@@ -6175,15 +5867,6 @@ HANGING BULB GRID: a grid of bare light bulbs hangs in the dark, row behind row 
 HANKIN STAR BREATH: Islamic star patterns made by Hankin's method, breathing: from the midpoint of every edge of a tiling two rays leave at the contact angle and run until they meet their neighbours' rays, and as that angle opens and closes the pattern glides through whole families of stars -- flat crosses, sharp stars, wide rosettes -- drawn as glowing interlaced bands on two levels, the fields between them filled w…
 
 ![HankinStarBreath ruhig (t=8)](img/HankinStarBreath_A.jpg) ![HankinStarBreath ruhig (t=16)](img/HankinStarBreath_B.jpg) ![HankinStarBreath audio-heiß (t=21)](img/HankinStarBreath_C.jpg)
-
-
-### HarmonicChangeLightning
-
-`Scene2D/HarmonicChangeLightning.frag` · type=normal · mood=dark,calm,dreamy · complexity=7
-
-HARMONIC CHANGE LIGHTNING: a still night over a dark sea. Nothing moves but the clouds' slow drift -- until the harmony changes: then a bolt strikes, and its branching is the chroma vector, twelve limbs whose lengths are the twelve pitch classes, so every chord change draws a different tree of light. The bolt lights the clouds from within and mirrors in the water. All light, no motion; the camera never moves. Audio R…
-
-![HarmonicChangeLightning ruhig (t=8)](img/HarmonicChangeLightning_A.jpg) ![HarmonicChangeLightning ruhig (t=16)](img/HarmonicChangeLightning_B.jpg) ![HarmonicChangeLightning audio-heiß (t=21)](img/HarmonicChangeLightning_C.jpg)
 
 
 ### HarmonicLatticeFlight
@@ -6573,15 +6256,6 @@ HOLO FOIL CRINKLE: a sheet of crumpled holographic foil fills the picture: every
 ![HoloFoilCrinkle ruhig (t=8)](img/HoloFoilCrinkle_A.jpg) ![HoloFoilCrinkle ruhig (t=16)](img/HoloFoilCrinkle_B.jpg) ![HoloFoilCrinkle audio-heiß (t=21)](img/HoloFoilCrinkle_C.jpg)
 
 
-### HologramGauze
-
-`Scene2D/HologramGauze.frag` · type=normal · mood=dark,dreamy · complexity=4
-
-HOLOGRAM GAUZE: the Pepper's-ghost trick of a modern stage show -- an invisible gauze stretched across a dark stage, and on it, floating in mid-air, a giant dancer of light, arms raised, her gown dissolving into light below, filled with the photograph: its bright parts glowing, its dark parts thinning out, fine scan lines running through it, a cold halo around it. It turns slowly in space as if it stood there in thre…
-
-![HologramGauze ruhig (t=8)](img/HologramGauze_A.jpg) ![HologramGauze ruhig (t=16)](img/HologramGauze_B.jpg) ![HologramGauze audio-heiß (t=21)](img/HologramGauze_C.jpg)
-
-
 ### HolographicDiffractionGratingMandala
 
 `Scene2D/HolographicDiffractionGratingMandala.frag` · type=normal · mood=psychedelic,bright · complexity=8
@@ -6663,15 +6337,6 @@ HOUNDSTOOTH SHEAR POINTS: houndstooth: the pattern of four points that is sheare
 ![HoundstoothShearPoints ruhig (t=8)](img/HoundstoothShearPoints_A.jpg) ![HoundstoothShearPoints ruhig (t=16)](img/HoundstoothShearPoints_B.jpg) ![HoundstoothShearPoints audio-heiß (t=21)](img/HoundstoothShearPoints_C.jpg)
 
 
-### HourglassSandFall
-
-`Scene2D/HourglassSandFall.frag` · type=normal · mood=calm,dark,dreamy · complexity=2
-
-HOURGLASS SAND FALL: a glass running through over the scene arc. The upper bulb empties as a cone whose surface sinks, the stream falls through the waist as a thin column of round grains, and the lower heap grows into a mound with a crater where the stream lands. All three are one function of the arc, so the glass fills and empties without a cut. The lamp behind it rides the swell, the treble is the grains catching t…
-
-![HourglassSandFall ruhig (t=8)](img/HourglassSandFall_A.jpg) ![HourglassSandFall ruhig (t=16)](img/HourglassSandFall_B.jpg) ![HourglassSandFall audio-heiß (t=21)](img/HourglassSandFall_C.jpg)
-
-
 ### HTreeBranchField
 
 `Scene2D/HTreeBranchField.frag` · type=normal · mood=electronic,playful,gallery · complexity=4
@@ -6688,15 +6353,6 @@ H TREE BRANCH FIELD: the H tree: a fractal of H shapes, each smaller and turned,
 HUFFMAN TREEMAP TILES: a treemap of the photo: the area is cut into rectangles whose size follows how frequent the colour is (here: how bright), and the cutting wanders slowly between even and weighted halves; the picture is a tiling of seven levels of cuts, each rectangle in the colour of its own place. Audio Reactivity (structure, not only light): audioHarmAdvance -> the cuts' positions wander with the harmony (int…
 
 ![HuffmanTreemapTiles ruhig (t=8)](img/HuffmanTreemapTiles_A.jpg) ![HuffmanTreemapTiles ruhig (t=16)](img/HuffmanTreemapTiles_B.jpg) ![HuffmanTreemapTiles audio-heiß (t=21)](img/HuffmanTreemapTiles_C.jpg)
-
-
-### HurricaneEyeWall
-
-`Scene2D/HurricaneEyeWall.frag` · type=normal · mood=dark,dreamy · complexity=2
-
-HURRICANE EYE WALL: standing in the eye. All around, the stadium of the eyewall rises -- a tilted amphitheatre of cloud turning steadily on the scene clock -- and above, the calm blue sky. The wall's height is the swell, lightning flickers in it on the kick, the sea below heaves with the bass, and the photo is the cloud texture of the wall. Camera fixed, looking across the eye. Audio Reactivity: sceneAdvance -> the w…
-
-![HurricaneEyeWall ruhig (t=8)](img/HurricaneEyeWall_A.jpg) ![HurricaneEyeWall ruhig (t=16)](img/HurricaneEyeWall_B.jpg) ![HurricaneEyeWall audio-heiß (t=21)](img/HurricaneEyeWall_C.jpg)
 
 
 ### HuygensWavefrontBuild
@@ -6924,15 +6580,6 @@ HYPER WARP TUNNEL: Full-screen infinite warp tunnel with dynamic polar coordinat
 ![HyperWarpTunnel ruhig (t=8)](img/HyperWarpTunnel_A.jpg) ![HyperWarpTunnel ruhig (t=16)](img/HyperWarpTunnel_B.jpg) ![HyperWarpTunnel audio-heiß (t=21)](img/HyperWarpTunnel_C.jpg)
 
 
-### IcebergWaterline
-
-`Scene2D/IcebergWaterline.frag` · type=normal · mood=calm,dreamy,bright · complexity=1
-
-ICEBERG WATERLINE: the split view of an over-under photograph -- the camera half in the water. Above the waterline a white berg under a pale polar sky, its faces lit by a low sun, blue in the crevasses; below it the nine tenths, vast and glowing turquoise, fading into the deep blue, sun rays slanting down through the water, round bubbles rising along the ice. The waterline itself wobbles as a bright meniscus with the…
-
-![IcebergWaterline ruhig (t=8)](img/IcebergWaterline_A.jpg) ![IcebergWaterline ruhig (t=16)](img/IcebergWaterline_B.jpg) ![IcebergWaterline audio-heiß (t=21)](img/IcebergWaterline_C.jpg)
-
-
 ### IceBlockMosaic
 
 `Scene2D/IceBlockMosaic.frag` · type=normal · mood=calm,dreamy,bright · complexity=4
@@ -7003,15 +6650,6 @@ IKEDA DATA STREAMS: a data-art cascade in the spirit of Ryoji Ikeda -- the whole
 IKEDA SPIRAL CARPET: the Ikeda map: a laser beam in a ring resonator with spiral arms; the photo lies as a carpet that runs through the map, and the spirals form whirls of photo colours. The map z -> 1 + u z exp(i(0.4 - 6/(1+|z|^2))) is applied a gliding number of times to the point under every pixel, and the photo is read where it lands; neighbouring numbers of steps are cross-faded. Audio Reactivity (structure, not…
 
 ![IkedaSpiralCarpet ruhig (t=8)](img/IkedaSpiralCarpet_A.jpg) ![IkedaSpiralCarpet ruhig (t=16)](img/IkedaSpiralCarpet_B.jpg) ![IkedaSpiralCarpet audio-heiß (t=21)](img/IkedaSpiralCarpet_C.jpg)
-
-
-### IlluminatedManuscript
-
-`Scene2D/IlluminatedManuscript.frag` · type=normal · mood=calm,bright,dreamy · complexity=1
-
-ILLUMINATED MANUSCRIPT: a vellum page with a gilded initial and a border of vines. The vines grow along the margins over the scene arc (each tendril extends smoothly, its leaves opening as it passes), the gold leaf catches the light as it turns on the swell (a slow sweep of a highlight across the gilding), the miniature in the initial is the photo, the text lines are ruled script; the kick is the flash of the gold, t…
-
-![IlluminatedManuscript ruhig (t=8)](img/IlluminatedManuscript_A.jpg) ![IlluminatedManuscript ruhig (t=16)](img/IlluminatedManuscript_B.jpg) ![IlluminatedManuscript audio-heiß (t=21)](img/IlluminatedManuscript_C.jpg)
 
 
 ### ImageQuiltingSeamDrift
@@ -7203,15 +6841,6 @@ INVERSE CAUSTIC PLATE: a transparent plate whose surface is shaped so that the c
 ![InverseCausticPlate ruhig (t=8)](img/InverseCausticPlate_A.jpg) ![InverseCausticPlate ruhig (t=16)](img/InverseCausticPlate_B.jpg) ![InverseCausticPlate audio-heiß (t=21)](img/InverseCausticPlate_C.jpg)
 
 
-### IoVolcanicPlumes
-
-`Scene2D/IoVolcanicPlumes.frag` · type=normal · mood=space,dark,aggressive · complexity=4
-
-IO VOLCANIC PLUMES: Jupiter fills the sky, banded and turning on the scene clock; below, Io's sulphur plains (the photo as the surface) with volcanic vents. Each vent runs a continuous umbrella plume -- material rises on a travelling phase and falls back in an arc, as Io's plumes do in vacuum -- and an onset brightens the plume from the vent up (light), so the eruptions pulse with the music without a single geometric…
-
-![IoVolcanicPlumes ruhig (t=8)](img/IoVolcanicPlumes_A.jpg) ![IoVolcanicPlumes ruhig (t=16)](img/IoVolcanicPlumes_B.jpg) ![IoVolcanicPlumes audio-heiß (t=21)](img/IoVolcanicPlumes_C.jpg)
-
-
 ### IridescentChitinMorpho
 
 `Scene2D/IridescentChitinMorpho.frag` · type=normal · mood=calm,bright,dreamy · complexity=5
@@ -7347,15 +6976,6 @@ JPEG GENERATION LOSS: generation loss: the photo is saved again and again, each 
 ![JpegGenerationLoss ruhig (t=8)](img/JpegGenerationLoss_A.jpg) ![JpegGenerationLoss ruhig (t=16)](img/JpegGenerationLoss_B.jpg) ![JpegGenerationLoss audio-heiß (t=21)](img/JpegGenerationLoss_C.jpg)
 
 
-### JukeboxBubbleTubes
-
-`Scene2D/JukeboxBubbleTubes.frag` · type=normal · mood=dark,psychedelic · complexity=8
-
-JUKEBOX BUBBLE TUBES: the front of a period jukebox. Bubble tubes arch over the case, each a glass column of coloured liquid with round bubbles rising through it on the scene clock; behind them the record carousel turns steadily, the selection board carries the photo as its title strips, and the neon trim glows. The chroma classes drive the tube colours, the swell the neon, the kick a flicker in one tube. Camera fixe…
-
-![JukeboxBubbleTubes ruhig (t=8)](img/JukeboxBubbleTubes_A.jpg) ![JukeboxBubbleTubes ruhig (t=16)](img/JukeboxBubbleTubes_B.jpg) ![JukeboxBubbleTubes audio-heiß (t=21)](img/JukeboxBubbleTubes_C.jpg)
-
-
 ### JuliaAudioMorph
 
 `Scene2D/JuliaAudioMorph.frag` · type=normal · mood=psychedelic,bright · complexity=6
@@ -7401,6 +7021,20 @@ KAGOME WEAVE TUNNEL: a tunnel woven of glowing ribbons in three directions -- th
 ![KagomeWeaveTunnel ruhig (t=8)](img/KagomeWeaveTunnel_A.jpg) ![KagomeWeaveTunnel ruhig (t=16)](img/KagomeWeaveTunnel_B.jpg) ![KagomeWeaveTunnel audio-heiß (t=21)](img/KagomeWeaveTunnel_C.jpg)
 
 
+### KaleidoBrilliant
+
+`Scene2D/KaleidoBrilliant.frag` · type=normal · mood=bright,psychedelic,gallery · complexity=6
+
+KALEIDO BRILLIANT: a cut stone through which the light is really traced. The ray enters through the crown and is refracted, meets the facets of the pavilion and is thrown back by every one of them that it meets flatly enough, three to six times, until it finds a facet that lets it out; there it sees the photo, which stands over the stone as its world, sharp and undistorted. So each of the hundred small facets the eye…
+
+
+### KaleidoBrocade
+
+`Scene2D/KaleidoBrocade.frag` · type=normal · mood=calm,gallery,dreamy · complexity=4
+
+KALEIDO BROCADE: the mirrored photo embroidered in silk. What is about equally bright in the photo becomes one field of satin stitch, thread beside thread, and every field lies its own way; round the fields runs a laid cord. A lamp goes slowly round the cloth, and silk shines only across its threads, so field after field lights up and sinks back, and the star of the mirrors seems to turn without moving. Audio Reactiv…
+
+
 ### KaleidoBubbleSwarm
 
 `Scene2D/KaleidoBubbleSwarm.frag` · type=normal · mood=dreamy,psychedelic,ambient · complexity=7
@@ -7408,6 +7042,13 @@ KAGOME WEAVE TUNNEL: a tunnel woven of glowing ribbons in three directions -- th
 KALEIDO BUBBLE SWARM: hundreds of soap bubbles drifting past in depth, each a little kaleidoscope of its own: the photo seen through a bubble is folded into a rosette and bent by the bubble's lens (stronger toward its rim), and the bubble's skin shimmers in thin-film shades of one colour family. Bubbles lie on three depth layers that slide past at different speeds; nearer bubbles are larger and softer. The photo's ow…
 
 ![KaleidoBubbleSwarm ruhig (t=8)](img/KaleidoBubbleSwarm_A.jpg) ![KaleidoBubbleSwarm ruhig (t=16)](img/KaleidoBubbleSwarm_B.jpg) ![KaleidoBubbleSwarm audio-heiß (t=21)](img/KaleidoBubbleSwarm_C.jpg)
+
+
+### KaleidoChordGlass
+
+`Scene2D/KaleidoChordGlass.frag` · type=normal · mood=psychedelic,bright,gallery · complexity=4
+
+KALEIDO CHORD GLASS: the harmony as a leaded window. Twelve panes stand between the mirrors, one for every pitch class, each cut from a place of the photo of its own, in the order of fifths: what sounds well together lies side by side. A pane grows and lights up while its note sounds, and pushes its neighbours back; the others go dark. So every chord is a star of its own, and when the chord changes the light walks th…
 
 
 ### KaleidoCubeUnfold
@@ -7419,6 +7060,20 @@ KALEIDO CUBE UNFOLD: a floor of cube nets -- crosses of six squares, which tile 
 ![KaleidoCubeUnfold ruhig (t=8)](img/KaleidoCubeUnfold_A.jpg) ![KaleidoCubeUnfold ruhig (t=16)](img/KaleidoCubeUnfold_B.jpg) ![KaleidoCubeUnfold audio-heiß (t=21)](img/KaleidoCubeUnfold_C.jpg)
 
 
+### KaleidoCurvedWorlds
+
+`Scene2D/KaleidoCurvedWorlds.frag` · type=normal · mood=psychedelic,dreamy,gallery · complexity=4
+
+KALEIDO CURVED WORLDS: the same kaleidoscope in a round world, in a flat one and in one that curves away. Three mirrors at a half, a third and a fourth or fifth of the half circle close to a ball; with a sixth they close to the plane; with a seventh or an eighth only the hyperbolic plane has room for them. So with every petal more in the middle star the whole world bends: from a globe of stars that grow towards its r…
+
+
+### KaleidoCutPaper
+
+`Scene2D/KaleidoCutPaper.frag` · type=normal · mood=calm,bright,gallery · complexity=4
+
+KALEIDO CUT PAPER: a mandala of coloured paper, seven sheets one behind the other, each cut through with rings of petals, drops and windows. The first sheet lies nearest to the eye; through its holes one sees the second, through the holes of that the third, down to a lit ground. Every sheet throws a soft shadow on the one below it, away from a lamp over the middle, and shows its cut edge as a fine bright rim. The cut…
+
+
 ### KaleidoCylinderBrass
 
 `Scene2D/KaleidoCylinderBrass.frag` · type=normal · mood=psychedelic,dreamy,gallery · complexity=3
@@ -7426,6 +7081,34 @@ KALEIDO CUBE UNFOLD: a floor of cube nets -- crosses of six squares, which tile 
 KALEIDO CYLINDER BRASS: a teleidoscope with a glass-ball lens: in front of the three mirrors sits a ball of glass, and behind the ball a wheel of colours turns -- pieces of the photo set as sectors -- so the image is a ring of facets that rolls without rest. Optics: the ball lens shows the wheel upside down and magnified, more so toward its rim (a ray at height h through a ball of radius 1 lands at about -h / (1 - 0.…
 
 ![KaleidoCylinderBrass ruhig (t=8)](img/KaleidoCylinderBrass_A.jpg) ![KaleidoCylinderBrass ruhig (t=16)](img/KaleidoCylinderBrass_B.jpg) ![KaleidoCylinderBrass audio-heiß (t=21)](img/KaleidoCylinderBrass_C.jpg)
+
+
+### KaleidoDeepSky
+
+`Scene2D/KaleidoDeepSky.frag` · type=normal · mood=dark,space,calm · complexity=4
+
+KALEIDO DEEP SKY: a piece of the night sky between three mirrors. Behind them drift clouds of gas in the photo's colours, one behind the other, darker lanes of dust before them, and stars at four depths, round, scattered and of every size. Where the mirrors meet stands one bright star, and round every such star the clouds close to a rosette that no telescope has seen: arms, shells and dark petals that open and drift …
+
+
+### KaleidoFiligree
+
+`Scene2D/KaleidoFiligree.frag` · type=normal · mood=calm,dreamy,dark · complexity=4
+
+KALEIDO FILIGREE: a chamber full of wire. The photo's light is a hill country, and fine threads of light run along its heights, on the dark: closed rings round every bright place, long lines where the country is steep, and where two hills lean against each other the threads meet, change partners and part. All heights rise slowly, so new rings are born on the bottom of the valleys and close on the tops. Three mirrors …
+
+
+### KaleidoGeodesicGlide
+
+`Scene2D/KaleidoGeodesicGlide.frag` · type=normal · mood=psychedelic,dreamy,bright · complexity=4
+
+KALEIDO GEODESIC GLIDE: a flight along a straight line of the hyperbolic plane, seen in mirrors. Three mirrors at angles too small for the plane (a half, a seventh and a third of the half circle, or a half, a fifth and a quarter ...) close to a field of stars in the hyperbolic plane, where there is more room the farther one goes. The plane is laid out as an endless ribbon that keeps every angle and every shape: along…
+
+
+### KaleidoGlassBeads
+
+`Scene2D/KaleidoGlassBeads.frag` · type=normal · mood=psychedelic,dreamy,gallery · complexity=3
+
+KALEIDO GLASS BEADS: a tube with a glass bead in every corner of its mirrors. The three beads are just so large that each touches the other two, and since they lie in the corners the mirrors complete them: large, middle and small whole beads in a dense field without end, like glass on black velvet. A glass ball turns the world upside down and gathers all of it, so each bead holds a wide view of the photo, folded by i…
 
 
 ### KaleidoHelixTower
@@ -7437,6 +7120,13 @@ KALEIDO HELIX TOWER: a spiral ramp of kaleidoscopic tiles screwing into the dept
 ![KaleidoHelixTower ruhig (t=8)](img/KaleidoHelixTower_A.jpg) ![KaleidoHelixTower ruhig (t=16)](img/KaleidoHelixTower_B.jpg) ![KaleidoHelixTower audio-heiß (t=21)](img/KaleidoHelixTower_C.jpg)
 
 
+### KaleidoLanternHaze
+
+`Scene2D/KaleidoLanternHaze.frag` · type=normal · mood=dark,psychedelic · complexity=4
+
+KALEIDO LANTERN HAZE: a kaleidoscope as a lantern slide. A dark plate stands between the mirrors, and in it wander round windows and rings that show the photo; behind it burns a lamp, before it hangs smoke, and every window throws its colours as a shaft of light through it, out of the depth towards the eye. All shafts leave one point, so they stand round it as a crown that opens, sweeps on, crosses itself and never b…
+
+
 ### KaleidoLensArray
 
 `Scene2D/KaleidoLensArray.frag` · type=normal · mood=psychedelic,dreamy,gallery · complexity=2
@@ -7446,13 +7136,76 @@ KALEIDO LENS ARRAY: a field of small round lenses lying over a large kaleidoscop
 ![KaleidoLensArray ruhig (t=8)](img/KaleidoLensArray_A.jpg) ![KaleidoLensArray ruhig (t=16)](img/KaleidoLensArray_B.jpg) ![KaleidoLensArray audio-heiß (t=21)](img/KaleidoLensArray_C.jpg)
 
 
+### KaleidoLongTube
+
+`Scene2D/KaleidoLongTube.frag` · type=normal · mood=dark,psychedelic,dreamy · complexity=5
+
+KALEIDO LONG TUBE: the eye looks along the inside of a mirrored tube that does not end. Discs, stars, leaves and rings cut out of the photo hang in it at many depths, two or three to a depth, each turning slowly on its own thread. The tube glides towards the eye: a star opens in the distance as one grain of light among hundreds, grows, shows its picture, passes and is gone, and behind it the next ones stand, smaller …
+
+
+### KaleidoMirrorTube
+
+`Scene2D/KaleidoMirrorTube.frag` · type=normal · mood=psychedelic,bright · complexity=4
+
+KALEIDO MIRROR TUBE: the classic tube with three mirrors, and the one with four. Whoever looks into it sees the triangle of the object chamber and its reflections, reflections of reflections and so on: a field of stars without end. Only three triangles close to such a field -- 60-60-60, 45-45-90 and 30-60-90 degrees -- and a rectangle; the music's sections choose among the four, and the new tube opens in the middle o…
+
+
+### KaleidoMirrorWell
+
+`Scene2D/KaleidoMirrorWell.frag` · type=normal · mood=psychedelic,dreamy · complexity=4
+
+KALEIDO MIRROR WELL: a kaleidoscope without a size. Its mirrors are rays and circles round the middle, or two families of spirals: the endless field of a tube with three mirrors, laid round a point so that the way inwards goes on for ever. Stars and flowers open out of the middle, all alike and each larger than the last, and drift past. The map that rolls the field up keeps every angle and every shape, so a star is a…
+
+
 ### KaleidoMoebiusBand
 
-`Scene2D/KaleidoMoebiusBand.frag` · type=normal · mood=psychedelic,dreamy,club · complexity=8
+`Scene2D/KaleidoMoebiusBand.frag` · type=normal · mood=psychedelic,dreamy,club · complexity=5
 
-KALEIDO MOEBIUS BAND: a flight along a wide Moebius band, so close that its surface fills the frame: the band twists half a turn over its length, so the folded photo on it comes back mirrored after one round, and the road ahead rolls slowly over as the eye follows it. The band is a ribbon round the flight line whose cross direction turns by pi per length L; a ray finds it by marching to the ribbon (the point's height…
+KALEIDO MOEBIUS BAND: a flight along a wide Moebius band. The band twists half a turn over its length, so after one round its left edge is the right one, and the road ahead rolls slowly over as the eye follows it. It is paved with the field of a 45-45-90 kaleidoscope, stars of eight and of four; mirrors run along its middle and its edges, so the pattern closes after the round. Below lies the night with the same photo…
 
 ![KaleidoMoebiusBand ruhig (t=8)](img/KaleidoMoebiusBand_A.jpg) ![KaleidoMoebiusBand ruhig (t=16)](img/KaleidoMoebiusBand_B.jpg) ![KaleidoMoebiusBand audio-heiß (t=21)](img/KaleidoMoebiusBand_C.jpg)
+
+
+### KaleidoPetalBloom
+
+`Scene2D/KaleidoPetalBloom.frag` · type=normal · mood=dreamy,psychedelic,calm,gallery · complexity=2
+
+KALEIDO PETAL BLOOM: a flower that never stops opening. Whorls of petals grow out of the heart, each turned by half a petal against the one before, spread, pass over the ones beneath with a soft shadow and leave the frame, while new ones are born in the middle. Two mirrors make every whorl whole: they stand along the petals' midribs and between them, so each petal is its own mirror image and all petals of a whorl are…
+
+
+### KaleidoPlanetFlight
+
+`Scene2D/KaleidoPlanetFlight.frag` · type=normal · mood=space,psychedelic,dreamy · complexity=4
+
+KALEIDO PLANET FLIGHT: a slow flight past worlds whose surface is a laboratory's picture. The eye goes straight on and looks aside, so a world comes up as a crescent far ahead, grows, passes close by with its night side and its thin air, and leaves while the next one is large already. Eight kinds take turns: balls of mirrors (the icosahedron's, the octahedron's, the tetrahedron's, and a rosette round two poles: exact…
+
+
+### KaleidoPolarised
+
+`Scene2D/KaleidoPolarised.frag` · type=normal · mood=psychedelic,bright,gallery · complexity=4
+
+KALEIDO POLARISED: crystals between two crossed polarisers, and mirrors before them. Needles have grown from a few seeds until they met; in polarised light each such round shows a black cross that turns with the analyser, and rings where the crystal is a little thicker or thinner. From ring to ring the photo's colour changes places with its complement, and while the analyser turns the two swap everywhere: the forms s…
+
+
+### KaleidoPoolLight
+
+`Scene2D/KaleidoPoolLight.frag` · type=normal · mood=calm,dreamy,bright · complexity=4
+
+KALEIDO POOL LIGHT: a basin of clear water between mirrors. The photo is the basin's floor, and over it runs the net of light that the sun throws through moving water: threads that bend, meet in bright knots, let go of each other and close again. The ripples are one set of waves behind the mirrors, so the net closes at every axis to stars, rings and lace, never the same twice. The water carries the photo a little to …
+
+
+### KaleidoRelief
+
+`Scene2D/KaleidoRelief.frag` · type=normal · mood=calm,gallery,psychedelic · complexity=4
+
+KALEIDO RELIEF: a goldsmith's bowl without a bottom. Wreath lies round wreath, worked out of the ground: broad petals with a rounded back, pointed leaves with a sharp ridge, beads, cords and plain fillets, each a whole number of times round the middle, so that two mirrors would show nothing new. Every petal and every leaf holds a piece of the photo as enamel, sharp and in its own colours, mirrored at the petal's rib;…
+
+
+### KaleidoRhythmRings
+
+`Scene2D/KaleidoRhythmRings.frag` · type=normal · mood=psychedelic,dreamy,dark · complexity=4
+
+KALEIDO RHYTHM RINGS: the bar as a mandala. From the middle to the rim run the sixteen steps of a bar, ring after ring, and in every petal stand four rows of glass: the kick on one mirror, the snare on the other, the hi-hat and everything else between them. Each gem grows with what its drum plays on its step, bar for bar, so after a few bars the groove itself stands in the picture as a star, and when the drummer chan…
 
 
 ### KaleidoRippleLens
@@ -7500,11 +7253,25 @@ KALEIDOSCOPIC LICHTENBERG ZOOM: Infinite recursive zoom into high-voltage dielec
 ![KaleidoscopicLichtenbergZoom ruhig (t=8)](img/KaleidoscopicLichtenbergZoom_A.jpg) ![KaleidoscopicLichtenbergZoom ruhig (t=16)](img/KaleidoscopicLichtenbergZoom_B.jpg) ![KaleidoscopicLichtenbergZoom audio-heiß (t=21)](img/KaleidoscopicLichtenbergZoom_C.jpg)
 
 
+### KaleidoSectorBirth
+
+`Scene2D/KaleidoSectorBirth.frag` · type=normal · mood=psychedelic,bright,gallery · complexity=3
+
+KALEIDO SECTOR BIRTH: two mirrors with the photo between them, a rosette over the whole frame whose petals are born and fold away again. Two mirrors close to a rosette only at a whole fraction of the circle, so a plain kaleidoscope can go from six petals to eight only by a cut. Here new petals open out of a mirror like a fan: a pair of sectors grows from nothing between its neighbours, every border stays a mirror wit…
+
+
+### KaleidoShardChamber
+
+`Scene2D/KaleidoShardChamber.frag` · type=normal · mood=psychedelic,dreamy,gallery · complexity=3
+
+KALEIDO SHARD CHAMBER: the object chamber of a real kaleidoscope, filled with oil and with shards cut from the photo. The chamber turns; its wall carries the shards up on one side, there they let go, tilt and sink through the oil down to the other side, each at its own pace, over and under each other, with a soft shadow on what lies below. The mirrors in front make a pattern of them that opens and closes: a shard tha…
+
+
 ### KaleidoSphereChain
 
 `Scene2D/KaleidoSphereChain.frag` · type=normal · mood=psychedelic,dreamy,space · complexity=2
 
-KALEIDO SPHERE CHAIN: a chain of mirror spheres winding off into the depth, each sphere reflecting the world round it -- and the world is a photo kaleidoscope, so every sphere holds a curved rosette, smaller and smaller down the chain. A sphere's normal at the point seen reflects the view ray; the reflected direction is folded into the kaleidoscope's sector (its own symmetry per sphere) and read from the photo. Betwe…
+KALEIDO SPHERE CHAIN: a string of glass balls winds round the eye's way and off into the dark, and every ball is a kaleidoscope of its own: three mirrors that meet in its middle, the group of the tetrahedron, of the cube or of the icosahedron in turn, cover it with stars of the photo. The balls turn as they pass, each about its own axis, and a lamp by the eye shines on them. Audio Reactivity (structure, not only ligh…
 
 ![KaleidoSphereChain ruhig (t=8)](img/KaleidoSphereChain_A.jpg) ![KaleidoSphereChain ruhig (t=16)](img/KaleidoSphereChain_B.jpg) ![KaleidoSphereChain audio-heiß (t=21)](img/KaleidoSphereChain_C.jpg)
 
@@ -7518,6 +7285,20 @@ KALEIDO SPHERE INTERIOR: inside a sphere whose wall is covered with a photo fold
 ![KaleidoSphereInterior ruhig (t=8)](img/KaleidoSphereInterior_A.jpg) ![KaleidoSphereInterior ruhig (t=16)](img/KaleidoSphereInterior_B.jpg) ![KaleidoSphereInterior audio-heiß (t=21)](img/KaleidoSphereInterior_C.jpg)
 
 
+### KaleidoStarGlass
+
+`Scene2D/KaleidoStarGlass.frag` · type=normal · mood=psychedelic,bright,gallery · complexity=3
+
+KALEIDO STAR GLASS: three straight cuts through the object chamber, and the mirrors make stars of them. The chamber's glass is cut along three lines that turn and slide slowly; each of the four panes shows a part of the photo of its own, and the panes turn against each other. A line that meets a mirror at an angle is thrown back at the same angle, so in the field of reflections the cuts close to stars of six, eight o…
+
+
+### KaleidoTaperedBall
+
+`Scene2D/KaleidoTaperedBall.frag` · type=normal · mood=psychedelic,gallery · complexity=3
+
+KALEIDO TAPERED BALL: a tube whose three mirrors run together towards its far end. The images of such a tube do not lie in a plane: they close to a ball of facets that floats in the dark, one facet for every way the light can take between the mirrors, 120 with the symmetry of the icosahedron. How the end of the tube is cut decides the ball's shape, and the cut wanders: the facets join to the kites, pentagons and tria…
+
+
 ### KaleidoTimeEcho
 
 `Scene2D/KaleidoTimeEcho.frag` · type=normal · mood=psychedelic,dreamy,club · complexity=2
@@ -7529,11 +7310,18 @@ KALEIDO TIME ECHO: a kaleidoscope tunnel in which every ring of the depth shows 
 
 ### KaleidoTorusFlight
 
-`Scene2D/KaleidoTorusFlight.frag` · type=normal · mood=psychedelic,club,dreamy · complexity=6
+`Scene2D/KaleidoTorusFlight.frag` · type=normal · mood=psychedelic,club,dreamy · complexity=5
 
-KALEIDO TORUS FLIGHT: a flight through the inside of a torus whose wall is covered with a photo folded doubly periodically -- mirrored in both of the torus' angles -- so the pattern runs round the tube and round the ring at once, and the tube bends away ahead as the eye travels its circle. The wall is found by marching to the tube's surface (R_tube - |(|xz| - R, y)|), its two angles give the coordinates, which are fo…
+KALEIDO TORUS FLIGHT: a flight through the inside of a ring whose wall is paved with the field of a 45-45-90 kaleidoscope: stars of eight and of four run round the tube and round the ring at once and close in both directions. The tube bends away ahead, the far wall sinks into the dark, and along the mirrors runs a thin bright seam. Audio Reactivity (structure, not only light): audioAdvance -> the travel round the rin…
 
 ![KaleidoTorusFlight ruhig (t=8)](img/KaleidoTorusFlight_A.jpg) ![KaleidoTorusFlight ruhig (t=16)](img/KaleidoTorusFlight_B.jpg) ![KaleidoTorusFlight audio-heiß (t=21)](img/KaleidoTorusFlight_C.jpg)
+
+
+### KaleidoTouchingCircles
+
+`Scene2D/KaleidoTouchingCircles.frag` · type=normal · mood=psychedelic,gallery · complexity=3
+
+KALEIDO TOUCHING CIRCLES: a kaleidoscope of round mirrors that touch each other. A ring of three to seven mirror balls, one inside the ring and one round it: each shows all the others turned inside out, and itself in them, and so on without end. What is left between them are two small gaps with three corners; all the picture is made of these two pieces of the photo. Every circle in the picture holds the whole picture…
 
 
 ### KaleidoTunnelBranching
@@ -7543,6 +7331,20 @@ KALEIDO TORUS FLIGHT: a flight through the inside of a torus whose wall is cover
 KALEIDO TUNNEL BRANCHING: a kaleidoscope tunnel that forks: ahead of the eye the tunnel splits into two branches, each with its own vanishing point, and the eye takes one of them -- its vanishing point glides to the middle of the view while the other slides off to the side -- and soon the next fork opens. The walls are drawn in the tunnel's own coordinates: depth 1/r and angle round the nearer branch's axis, blended …
 
 ![KaleidoTunnelBranching ruhig (t=8)](img/KaleidoTunnelBranching_A.jpg) ![KaleidoTunnelBranching ruhig (t=16)](img/KaleidoTunnelBranching_B.jpg) ![KaleidoTunnelBranching audio-heiß (t=21)](img/KaleidoTunnelBranching_C.jpg)
+
+
+### KaleidoTwinWheels
+
+`Scene2D/KaleidoTwinWheels.frag` · type=normal · mood=psychedelic,bright,gallery · complexity=3
+
+KALEIDO TWIN WHEELS: a wheel kaleidoscope. Instead of a closed chamber two wheels turn before the mirrors, the one against the other. The far one is the photo; the near one carries rings of round glasses, and what is seen through a glass is another part of the photo, larger or smaller, lit up and with a rim of light. A glass that wanders across a mirror meets its own image: the two circles melt to a lens, to a trefoi…
+
+
+### KaleidoTwoWells
+
+`Scene2D/KaleidoTwoWells.frag` · type=normal · mood=psychedelic,dreamy · complexity=4
+
+KALEIDO TWO WELLS: the endless field of a kaleidoscope with three mirrors, spanned between two points. The stars rise out of the one well, grow, stream over to the other in wide arcs, shrink again and sink into it, all the time. The map that spans the field so is the one of Escher's whirlpools: it keeps every angle and every shape, the mirrors become circles through the wells and spirals round them, and every star is…
 
 
 ### KaleidoVortexSheet
@@ -7561,6 +7363,13 @@ KALEIDO VORTEX SHEET: a kaleidoscopic photo surface caught in a shear layer: the
 KALEIDO WAVE FOLDS: a kaleidoscope whose mirrors are not straight but wavy: every mirror line ripples, the ripples run outward along it, and the rosette crinkles across the whole frame like a reflection in shaken foil. A wavy mirror is a straight one in coordinates where the angle has been shifted by a wave of the radius, so the point's angle is shifted by A sin(k r - phase) before the usual mirror fold, and back aft…
 
 ![KaleidoWaveFolds ruhig (t=8)](img/KaleidoWaveFolds_A.jpg) ![KaleidoWaveFolds ruhig (t=16)](img/KaleidoWaveFolds_B.jpg) ![KaleidoWaveFolds audio-heiß (t=21)](img/KaleidoWaveFolds_C.jpg)
+
+
+### KaleidoWithinKaleido
+
+`Scene2D/KaleidoWithinKaleido.frag` · type=normal · mood=psychedelic,bright,gallery · complexity=4
+
+KALEIDO WITHIN KALEIDO: a kaleidoscope pointed at the picture of another one. The far tube has three mirrors and shows a field of small stars; the near one has two mirrors at an angle that no field can have -- a fifth, seventh, eighth, ninth, tenth or twelfth of the half circle -- and folds the field into a rosette. As the near tube wanders over the field, its stars come out of the one mirror and go into the other: t…
 
 
 ### KandinskyField
@@ -7617,15 +7426,6 @@ KARMAN VORTEX STREET: a flight down the wake behind a cylinder in a stream -- th
 ![KarmanVortexStreet ruhig (t=8)](img/KarmanVortexStreet_A.jpg) ![KarmanVortexStreet ruhig (t=16)](img/KarmanVortexStreet_B.jpg) ![KarmanVortexStreet audio-heiß (t=21)](img/KarmanVortexStreet_C.jpg)
 
 
-### KarstPeaksMist
-
-`Scene2D/KarstPeaksMist.frag` · type=normal · mood=calm,bright,dreamy · complexity=1
-
-KARST PEAKS MIST: the tower karst of Guilin at dawn -- row behind row of steep, rounded limestone peaks, each range paler and bluer than the one before, with bands of mist lying between them. A calm river winds through the foreground mirroring the peaks, and a bamboo raft with a fisherman and his lamp drifts slowly across it. The morning sun glows through the mist behind the ranges. The mist drifts and the raft moves…
-
-![KarstPeaksMist ruhig (t=8)](img/KarstPeaksMist_A.jpg) ![KarstPeaksMist ruhig (t=16)](img/KarstPeaksMist_B.jpg) ![KarstPeaksMist audio-heiß (t=21)](img/KarstPeaksMist_C.jpg)
-
-
 ### KenteStripWeave
 
 `Scene2D/KenteStripWeave.frag` · type=normal · mood=playful,electronic,gallery · complexity=8
@@ -7662,15 +7462,6 @@ KERR SELF-FOCUSING FILAMENTS: an intense light beam in a Kerr medium focuses its
 ![KerrSelfFocusingFilaments ruhig (t=8)](img/KerrSelfFocusingFilaments_A.jpg) ![KerrSelfFocusingFilaments ruhig (t=16)](img/KerrSelfFocusingFilaments_B.jpg) ![KerrSelfFocusingFilaments audio-heiß (t=21)](img/KerrSelfFocusingFilaments_C.jpg)
 
 
-### KeyChangeSeasons
-
-`Scene2D/KeyChangeSeasons.frag` · type=normal · mood=calm,dreamy,bright · complexity=3
-
-KEY CHANGE SEASONS: a forest whose season is the key of the music. The chroma hue (the tonal centre) is the time of year: the foliage colour, the light, the ground (snow, leaf litter, grass) all follow it, and because the hue is a slow, smoothed value the seasons turn as seasons do, over a modulation, never with a beat. Major/minor (audioMode) is fair or overcast weather. Round particles -- pollen, falling leaves, sn…
-
-![KeyChangeSeasons ruhig (t=8)](img/KeyChangeSeasons_A.jpg) ![KeyChangeSeasons ruhig (t=16)](img/KeyChangeSeasons_B.jpg) ![KeyChangeSeasons audio-heiß (t=21)](img/KeyChangeSeasons_C.jpg)
-
-
 ### KeySpiralArray
 
 `Scene2D/KeySpiralArray.frag` · type=normal · mood=space,calm · complexity=5
@@ -7705,15 +7496,6 @@ KIKUCHI BAND PHOTO: Kikuchi bands as in electron diffraction: a net of crossing 
 KILIM STEP EDGES: the stepped edges of a kilim: the photo drawn in 45-degree steps of yarn, colour by colour with interlocking teeth, in five yarn colours taken from the photo itself. Every step is a diamond of yarn; where two colours meet the edge climbs in stairs. The step width follows the spectrum's width and the interlocking teeth the music's phase. Audio Reactivity (structure, not only light): audioSpread -> th…
 
 ![KilimStepEdges ruhig (t=8)](img/KilimStepEdges_A.jpg) ![KilimStepEdges ruhig (t=16)](img/KilimStepEdges_B.jpg) ![KilimStepEdges audio-heiß (t=21)](img/KilimStepEdges_C.jpg)
-
-
-### KilnGlazeCrystals
-
-`Scene2D/KilnGlazeCrystals.frag` · type=normal · mood=calm,bright,dreamy · complexity=6
-
-KILN GLAZE CRYSTALS: a crystalline glaze -- zinc-silicate flowers that grow in the glaze while the kiln holds its temperature. A bowl fills the frame; over the scene arc the crystals nucleate and grow as radiating fans (each a fixed seed, its radius on the arc), each lit by a chroma class; the glaze body is the photo, glossy; the kiln glow is the bass, the kick a spark of the pyrometer, the treble the gloss. Camera f…
-
-![KilnGlazeCrystals ruhig (t=8)](img/KilnGlazeCrystals_A.jpg) ![KilnGlazeCrystals ruhig (t=16)](img/KilnGlazeCrystals_B.jpg) ![KilnGlazeCrystals audio-heiß (t=21)](img/KilnGlazeCrystals_C.jpg)
 
 
 ### KilonovaRadioactiveAfterglow
@@ -7912,15 +7694,6 @@ KLUVER FORM CONSTANTS: the four geometric hallucination forms -- tunnel, spiral,
 K MEANS PALETTE VORONOI: a decomposition by k colour centres: the picture is divided into cells by the nearest palette colour, the centres wander on slow orbits, and the cell boundaries swing with them; every cell carries the colour of the photo at its centre and the photo shines through it, so the picture is half photo, half palette. Audio Reactivity (structure, not only light): sceneAdvance -> the centres wander: t…
 
 ![KMeansPaletteVoronoi ruhig (t=8)](img/KMeansPaletteVoronoi_A.jpg) ![KMeansPaletteVoronoi ruhig (t=16)](img/KMeansPaletteVoronoi_B.jpg) ![KMeansPaletteVoronoi audio-heiß (t=21)](img/KMeansPaletteVoronoi_C.jpg)
-
-
-### KnittingRowsGrow
-
-`Scene2D/KnittingRowsGrow.frag` · type=normal · mood=calm,bright,dreamy · complexity=10
-
-KNITTING ROWS GROW: stocking stitch growing row by row over the scene arc. Each stitch is a V of yarn sitting in the row below, and the fabric is built as a lattice of those Vs; colourwork bands take their yarn from the chroma classes, the photo is the yarn's own dyed shade. The live row sits on the needle at the top of the growing fabric and is a little looser than the rest. Camera fixed on the work. Audio Reactivit…
-
-![KnittingRowsGrow ruhig (t=8)](img/KnittingRowsGrow_A.jpg) ![KnittingRowsGrow ruhig (t=16)](img/KnittingRowsGrow_B.jpg) ![KnittingRowsGrow audio-heiß (t=21)](img/KnittingRowsGrow_C.jpg)
 
 
 ### KochSnowflakeBloom
@@ -8220,15 +7993,6 @@ LASER GRAPHICS FOG: laser projectors draw rosettes and Lissajous figures into la
 ![LaserGraphicsFog ruhig (t=8)](img/LaserGraphicsFog_A.jpg) ![LaserGraphicsFog ruhig (t=16)](img/LaserGraphicsFog_B.jpg) ![LaserGraphicsFog audio-heiß (t=21)](img/LaserGraphicsFog_C.jpg)
 
 
-### LaserHarpBeams
-
-`Scene2D/LaserHarpBeams.frag` · type=normal · mood=dark,aggressive,psychedelic · complexity=7
-
-LASER HARP BEAMS: twelve vertical laser beams standing in haze, one per chroma class. A beam brightens when its class sounds; a hand crosses the row on the scene clock and every beam it interrupts blooms at the point of contact and throws a splash of scattered light. The frame is the emitter bar below and the mirror strip above. The photo is the hall behind the haze. Camera fixed in front of the harp. Audio Reactivit…
-
-![LaserHarpBeams ruhig (t=8)](img/LaserHarpBeams_A.jpg) ![LaserHarpBeams ruhig (t=16)](img/LaserHarpBeams_B.jpg) ![LaserHarpBeams audio-heiß (t=21)](img/LaserHarpBeams_C.jpg)
-
-
 ### LaserProjectorLissajous
 
 `Scene2D/LaserProjectorLissajous.frag` · type=normal · mood=electronic,club,dark · complexity=9
@@ -8418,15 +8182,6 @@ LENS SPACE INTERIOR: inside a lens space -- the three-sphere wrapped p times aro
 ![LensSpaceInterior ruhig (t=8)](img/LensSpaceInterior_A.jpg) ![LensSpaceInterior ruhig (t=16)](img/LensSpaceInterior_B.jpg) ![LensSpaceInterior audio-heiß (t=21)](img/LensSpaceInterior_C.jpg)
 
 
-### LenticularCloudStack
-
-`Scene2D/LenticularCloudStack.frag` · type=normal · mood=calm,dreamy · complexity=1
-
-LENTICULAR CLOUD STACK: a lone snow volcano at dusk, and hovering over its summit a stack of lenticular clouds -- smooth lens-shaped discs piled one on the other like a stack of plates, their rims crisp, their tops catching the last pink and orange light of the sun, their undersides lavender in shadow, a thin fibrous veil trailing from their lee edges. The mountain's snowfields glow faintly rose, the sky shades from …
-
-![LenticularCloudStack ruhig (t=8)](img/LenticularCloudStack_A.jpg) ![LenticularCloudStack ruhig (t=16)](img/LenticularCloudStack_B.jpg) ![LenticularCloudStack audio-heiß (t=21)](img/LenticularCloudStack_C.jpg)
-
-
 ### LenticularFlip
 
 `Scene2D/LenticularFlip.frag` · type=normal · mood=calm,dreamy,bright · complexity=3
@@ -8614,15 +8369,6 @@ LIGHT PAINTING TRAILS: a long exposure in a dark room. A dancer swings light wan
 LIGHT PILLARS CITY: a winter night so cold that ice crystals hang flat in the air, and every streetlight, sign and floodlight of a small northern city throws a tall column of light straight up into the dark sky -- sodium orange, white, green, the odd magenta -- dozens of pillars of different heights and strengths standing over the snowy rooftops. Snow lies on the roofs and the ground; a few flakes glitter in the air.…
 
 ![LightPillarsCity ruhig (t=8)](img/LightPillarsCity_A.jpg) ![LightPillarsCity ruhig (t=16)](img/LightPillarsCity_B.jpg) ![LightPillarsCity audio-heiß (t=21)](img/LightPillarsCity_C.jpg)
-
-
-### LightScoreFlythrough
-
-`Scene2D/LightScoreFlythrough.frag` · type=normal · mood=electronic,cinematic,dreamy · complexity=9
-
-LIGHT SCORE FLYTHROUGH: a score laid out in space and coming toward the eye: every note played appears at the far end of a dark plane, at a lane set by its pitch, and travels toward the viewer as it ages -- long notes drawn as bands of light, short ones as sparks -- so the last seconds of the melody stream past underfoot, over the faint staff lines and the bar lines of the plane. The notes come from the melody's ring…
-
-![LightScoreFlythrough ruhig (t=8)](img/LightScoreFlythrough_A.jpg) ![LightScoreFlythrough ruhig (t=16)](img/LightScoreFlythrough_B.jpg) ![LightScoreFlythrough audio-heiß (t=21)](img/LightScoreFlythrough_C.jpg)
 
 
 ### LightSpaceModulator
@@ -9327,15 +9073,6 @@ MARANGONI CONVECTION TEARS OF WINE: Solutal Marangoni effect on glass surfaces. 
 ![MarangoniConvectionTearsOfWine ruhig (t=8)](img/MarangoniConvectionTearsOfWine_A.jpg) ![MarangoniConvectionTearsOfWine ruhig (t=16)](img/MarangoniConvectionTearsOfWine_B.jpg) ![MarangoniConvectionTearsOfWine audio-heiß (t=21)](img/MarangoniConvectionTearsOfWine_C.jpg)
 
 
-### MarbleRunTrack
-
-`Scene2D/MarbleRunTrack.frag` · type=normal · mood=calm,bright,dreamy · complexity=7
-
-MARBLE RUN TRACK: a looping wooden track, and marbles (round, glass, each a chroma class) rolling it on the scene clock -- down the ramps, round the loops, through the funnel, back up the lift. The rail a marble rides lights in its class colour with that class's energy; the kick is the bell at the bottom of the run; the photo is the wall behind and the marbles' glass. Camera fixed on the run. Audio Reactivity: sceneA…
-
-![MarbleRunTrack ruhig (t=8)](img/MarbleRunTrack_A.jpg) ![MarbleRunTrack ruhig (t=16)](img/MarbleRunTrack_B.jpg) ![MarbleRunTrack audio-heiß (t=21)](img/MarbleRunTrack_C.jpg)
-
-
 ### MarbleVeinsFlight
 
 `Scene2D/MarbleVeinsFlight.frag` · type=normal · mood=calm,dark · complexity=9
@@ -9408,15 +9145,6 @@ MAURER ROSE WEB: Maurer roses drawn so large that their webs of straight lines f
 ![MaurerRoseWeb ruhig (t=8)](img/MaurerRoseWeb_A.jpg) ![MaurerRoseWeb ruhig (t=16)](img/MaurerRoseWeb_B.jpg) ![MaurerRoseWeb audio-heiß (t=21)](img/MaurerRoseWeb_C.jpg)
 
 
-### MayflyStreetLamps
-
-`Scene2D/MayflyStreetLamps.frag` · type=normal · mood=dark,dreamy,calm · complexity=3
-
-MAYFLY STREET LAMPS: a summer night on an old river bridge, the mayflies hatching -- around each of the bridge's lamps a dense swirling cloud of insects, every one a tiny point of light caught in the glow, whirling in loose orbits like snow in a lamp beam. The row of lamps recedes along the bridge in perspective, their clouds smaller with distance; the iron railing stands dark, the river below mirrors the lamps in lo…
-
-![MayflyStreetLamps ruhig (t=8)](img/MayflyStreetLamps_A.jpg) ![MayflyStreetLamps ruhig (t=16)](img/MayflyStreetLamps_B.jpg) ![MayflyStreetLamps audio-heiß (t=21)](img/MayflyStreetLamps_C.jpg)
-
-
 ### McMullenCantorRings
 
 `Scene2D/McMullenCantorRings.frag` · type=normal · mood=psychedelic,bright · complexity=1
@@ -9480,26 +9208,6 @@ MELODY KALEIDOSCOPE: the mirrored motif is the melody itself. The last eight sec
 ![MelodyKaleidoscope ruhig (t=8)](img/MelodyKaleidoscope_A.jpg) ![MelodyKaleidoscope ruhig (t=16)](img/MelodyKaleidoscope_B.jpg) ![MelodyKaleidoscope audio-heiß (t=21)](img/MelodyKaleidoscope_C.jpg)
 
 
-### MelodyRidgeline
-
-`Scene2D/MelodyRidgeline.frag` · type=normal · mood=calm,bright,dreamy · complexity=7
-
-MELODY RIDGELINE: the melody as mountains. The 96-sample melody history is the profile of the nearest ridge (newest at the right), scrolling steadily leftward with the sample clock; behind it, older ridges -- the same history at larger delays, hazed by distance -- so the tune stands as a range of hills under a sky of the photo. The swell is the daylight, the kick a flash on the nearest summit, the treble the snow gli…
-
-![MelodyRidgeline ruhig (t=8)](img/MelodyRidgeline_A.jpg) ![MelodyRidgeline ruhig (t=16)](img/MelodyRidgeline_B.jpg) ![MelodyRidgeline audio-heiß (t=21)](img/MelodyRidgeline_C.jpg)
-
-
-### MelodyScript
-
-`Scene2D/MelodyScript.frag` · type=normal · mood=bright,calm,dreamy · complexity=2
-
-_(Vorschau eingeschränkt: Sim-Textur/Mehrpass — Bilder unterschätzen die echte App)_
-
-MELODY SCRIPT: the tune written as ink calligraphy on rice paper. The last eight seconds of melody run across the sheet as one brush stroke -- pitch is height, the newest note at the right -- swelling where the line lingers, thinning where it leaps, lifting off the paper where the melody rests. Fresh ink is black and wet; toward the left it dries, lightens and breaks into dry-brush streaks. A faint wash of stave line…
-
-![MelodyScript ruhig (t=8)](img/MelodyScript_A.jpg) ![MelodyScript ruhig (t=16)](img/MelodyScript_B.jpg) ![MelodyScript audio-heiß (t=21)](img/MelodyScript_C.jpg)
-
-
 ### MeltingCrayonRainbow
 
 `Scene2D/MeltingCrayonRainbow.frag` · type=normal · mood=bright,energetic · complexity=4
@@ -9507,6 +9215,13 @@ MELODY SCRIPT: the tune written as ink calligraphy on rice paper. The last eight
 MELTING CRAYON RAINBOW: rows of wax crayons melting down a canvas under a hot-air blower -- along the top of each band a row of crayons in the photograph's colours, and from each one a glossy rivulet of molten wax runs down, splitting and splattering, the runs of neighbouring colours braiding together; the drips grow slowly longer, the bands repeat so the plane is endless. Mirrorable. Audio Reactivity (structure, not…
 
 ![MeltingCrayonRainbow ruhig (t=8)](img/MeltingCrayonRainbow_A.jpg) ![MeltingCrayonRainbow ruhig (t=16)](img/MeltingCrayonRainbow_B.jpg) ![MeltingCrayonRainbow audio-heiß (t=21)](img/MeltingCrayonRainbow_C.jpg)
+
+
+### MemoryLab
+
+`Scene2D/MemoryLab.frag` · type=normal · mood=dreamy,calm,gallery · complexity=3
+
+MEMORY LAB: the photo as a ground that remembers. Every other lab computes its look anew for each frame; here what a process does to the photo stays, the next process works on what the last one has left, and what nobody works on heals, slowly, back to the whole photo. Eleven processes take turns: rain runs together into rivers that carve the photo (its brightness is the land) and carry its colours down; ice grows in …
 
 
 ### MengerVoidLight
@@ -9837,7 +9552,7 @@ MIURA FOLD FIELD: an endless sheet folded in the Miura-ori pattern -- zigzag mou
 
 `Scene2D/MobiusInversionKaleidoscope.frag` · type=normal · mood=psychedelic,dark · complexity=4
 
-An Escher "Circle Limit"-style infinite kaleidoscope: NOT an angular mirror fold and NOT escape-time iteration, but repeated CIRCLE INVERSION through a symmetric ring of n circles (the classic Apollonian-gasket / Kleinian-group construction) -- a point that falls inside any circle is inverted back out through it, over and over, so the picture appears infinitely nested into ever-smaller tangent circles right up to the…
+MOBIUS INVERSION KALEIDOSCOPE: Steiner's chain. Between two circles that do not share their middle runs a chain of round panes, each touching the next, and the chain always closes, however it is turned: a Moebius map carries it to a ring of equal panes round one middle. Every pane is a kaleidoscope with mirrors of its own; as the chain turns the panes swell and shrink, and inside it and round it runs the next chain, …
 
 ![MobiusInversionKaleidoscope ruhig (t=8)](img/MobiusInversionKaleidoscope_A.jpg) ![MobiusInversionKaleidoscope ruhig (t=16)](img/MobiusInversionKaleidoscope_B.jpg) ![MobiusInversionKaleidoscope audio-heiß (t=21)](img/MobiusInversionKaleidoscope_C.jpg)
 
@@ -9858,15 +9573,6 @@ Adapted from an untitled Shadertoy Möbius-inversion orb field (pasted by the us
 MOBIUS STRIP ROLLER DRIVE: High-velocity 3D roller coaster ride along a twisted single-sided Möbius strip. Seamless continuous surface traversal with periodic complementary color inversions, laser track rails, and neon sparks. Audio Reactivity: audioAdvance -> drives continuous forward roller-coaster velocity along the strip audioKick -> flashes track neon energy nodes & triggers orientation flip burst audioCentroid-…
 
 ![MobiusStripRollerDrive ruhig (t=8)](img/MobiusStripRollerDrive_A.jpg) ![MobiusStripRollerDrive ruhig (t=16)](img/MobiusStripRollerDrive_B.jpg) ![MobiusStripRollerDrive audio-heiß (t=21)](img/MobiusStripRollerDrive_C.jpg)
-
-
-### ModularSynthPatchbay
-
-`Scene2D/ModularSynthPatchbay.frag` · type=normal · mood=dark,psychedelic,aggressive · complexity=5
-
-MODULAR SYNTH PATCHBAY: a wall of Eurorack modules -- panels carrying the photo as their graphics, knobs turning slowly on the scene clock, LEDs lit by the chroma classes, an oscilloscope module drawing the waveform (audioWave), a spectrum module with the 32 bands, and patch cables hanging in catenaries between jacks, each cable lit by the band it carries. The kick is the trigger LED, the swell the rack light. Camera…
-
-![ModularSynthPatchbay ruhig (t=8)](img/ModularSynthPatchbay_A.jpg) ![ModularSynthPatchbay ruhig (t=16)](img/ModularSynthPatchbay_B.jpg) ![ModularSynthPatchbay audio-heiß (t=21)](img/ModularSynthPatchbay_C.jpg)
 
 
 ### ModularTessellationFlow
@@ -9977,24 +9683,6 @@ MONSTER BUILDING COURTYARD: lying on your back in the courtyard of a Hong Kong h
 ![MonsterBuildingCourtyard ruhig (t=8)](img/MonsterBuildingCourtyard_A.jpg) ![MonsterBuildingCourtyard ruhig (t=16)](img/MonsterBuildingCourtyard_B.jpg) ![MonsterBuildingCourtyard audio-heiß (t=21)](img/MonsterBuildingCourtyard_C.jpg)
 
 
-### MoodWeatherValley
-
-`Scene2D/MoodWeatherValley.frag` · type=normal · mood=calm,dreamy,bright · complexity=2
-
-MOOD WEATHER VALLEY: a valley of the photo under weather that is the mood of the music. Arousal is the wind -- the grass and the cloud drift faster, the trees lean (slowly, as a real gust builds); valence is the sun or the rain -- high valence clears the sky and warms the light, low valence brings cloud, rain as round falling drops and a cold cast. Both axes are slow, so the weather changes as weather does. The kick …
-
-![MoodWeatherValley ruhig (t=8)](img/MoodWeatherValley_A.jpg) ![MoodWeatherValley ruhig (t=16)](img/MoodWeatherValley_B.jpg) ![MoodWeatherValley audio-heiß (t=21)](img/MoodWeatherValley_C.jpg)
-
-
-### MoonriseSkyline
-
-`Scene2D/MoonriseSkyline.frag` · type=normal · mood=calm,dark · complexity=3
-
-MOONRISE SKYLINE: the telephoto shot of a full moon rising behind a city -- the moon enormous, filling half the height of the frame, its maria and bright crater rays sharp, tinted orange by the thick air near the horizon, and in front of it the skyline in silhouette: towers, spires, a radio mast with a red warning light, lit windows scattered over the dark facades. The moon rises slowly and steadily, paling as it cli…
-
-![MoonriseSkyline ruhig (t=8)](img/MoonriseSkyline_A.jpg) ![MoonriseSkyline ruhig (t=16)](img/MoonriseSkyline_B.jpg) ![MoonriseSkyline audio-heiß (t=21)](img/MoonriseSkyline_C.jpg)
-
-
 ### MoroccanLampTunnel
 
 `Scene2D/MoroccanLampTunnel.frag` · type=normal · mood=dreamy,ambient,cinematic · complexity=10
@@ -10094,15 +9782,6 @@ MUNSELL TREE CROSS SECTION: the Munsell tree: cylinder coordinates of hue, value
 ![MunsellTreeCrossSection ruhig (t=8)](img/MunsellTreeCrossSection_A.jpg) ![MunsellTreeCrossSection ruhig (t=16)](img/MunsellTreeCrossSection_B.jpg) ![MunsellTreeCrossSection audio-heiß (t=21)](img/MunsellTreeCrossSection_C.jpg)
 
 
-### MuonTomographyPyramid
-
-`Scene2D/MuonTomographyPyramid.frag` · type=normal · mood=dark,calm,dreamy · complexity=7
-
-MUON TOMOGRAPHY PYRAMID: seeing through a pyramid with cosmic rays. Muons rain from the sky in straight tracks (light events on the scene clock); where a track crosses less stone it survives, so over the arc the hidden chamber -- the photo -- resolves inside the silhouette as the region of excess flux. The kick is a bright track, the bass the detector glow beneath, the treble the scintillator sparkle. Camera still. A…
-
-![MuonTomographyPyramid ruhig (t=8)](img/MuonTomographyPyramid_A.jpg) ![MuonTomographyPyramid ruhig (t=16)](img/MuonTomographyPyramid_B.jpg) ![MuonTomographyPyramid audio-heiß (t=21)](img/MuonTomographyPyramid_C.jpg)
-
-
 ### MuqarnasCorridor
 
 `Scene2D/MuqarnasCorridor.frag` · type=normal · mood=cinematic,dreamy,psychedelic · complexity=9
@@ -10146,15 +9825,6 @@ MURMURATION OF LEAVES: a storm of round leaves moving like a flock of starlings 
 MUSICAL FOUNTAIN SHOW: a dancing fountain at night on a long basin, a row of jets across the whole frame, each lit from below, the spray hanging as glowing mist and the whole show mirrored in the dark water. Each jet is a spectrum band: its height follows the smoothed energy of that band, so the row of water draws the spectrum as a living silhouette. A few tall centre jets breathe with the swell. Behind the basin a c…
 
 ![MusicalFountainShow ruhig (t=8)](img/MusicalFountainShow_A.jpg) ![MusicalFountainShow ruhig (t=16)](img/MusicalFountainShow_B.jpg) ![MusicalFountainShow audio-heiß (t=21)](img/MusicalFountainShow_C.jpg)
-
-
-### MusicBoxCylinder
-
-`Scene2D/MusicBoxCylinder.frag` · type=normal · mood=calm,bright,dreamy · complexity=5
-
-MUSIC BOX CYLINDER: the works of a cylinder music box, lid open. The pinned brass cylinder turns steadily on the scene clock; the steel comb lies alongside it with one tooth per chroma class, and a tooth lights when its class sounds -- as if the pin passing under it had just plucked it. The pins are laid out as the score, so the cylinder reads as a rolled piece of music. The photo is the lid's inlay and the mirror in…
-
-![MusicBoxCylinder ruhig (t=8)](img/MusicBoxCylinder_A.jpg) ![MusicBoxCylinder ruhig (t=16)](img/MusicBoxCylinder_B.jpg) ![MusicBoxCylinder audio-heiß (t=21)](img/MusicBoxCylinder_C.jpg)
 
 
 ### MutoscopeCardRiffle
@@ -10323,7 +9993,7 @@ Adapted from a \@kishimisu code-golf raymarch (2022, CC BY-NC-SA 4.0). "A nice m
 
 `Scene2D/NestedMandalaInfiniteDive.frag` · type=normal · mood=psychedelic,aggressive,dark · complexity=4
 
-NESTED MANDALA INFINITE DIVE: Multi-plane continuous forward plunge through stacked ornate mandala gates with center puncture shockwaves, depth-of-field bokeh blur, and kaleidoscopic petal folding. Audio Reactivity: audioAdvance -> drives continuous forward plunge velocity through mandala gates audioKick -> triggers gate puncture shatter & radial shockwave expansion audioCentroid-> modulates mandala petal symmetry or…
+NESTED MANDALA INFINITE DIVE: gate behind gate, and every gate a mandala. Each is a pane with an opening like a flower in its middle and mirrors round it, a number of its own; through the opening one sees the next one, smaller and deeper in the shade, and the eye flies through all of them without end. The way winds a little, so the gates slide behind each other. Audio Reactivity (structure, not only light): audioAdva…
 
 ![NestedMandalaInfiniteDive ruhig (t=8)](img/NestedMandalaInfiniteDive_A.jpg) ![NestedMandalaInfiniteDive ruhig (t=16)](img/NestedMandalaInfiniteDive_B.jpg) ![NestedMandalaInfiniteDive audio-heiß (t=21)](img/NestedMandalaInfiniteDive_C.jpg)
 
@@ -10436,15 +10106,6 @@ NIELLO ENGRAVED LINES: niello: fine engravings are filled with a black silver-su
 ![NielloEngravedLines ruhig (t=8)](img/NielloEngravedLines_A.jpg) ![NielloEngravedLines ruhig (t=16)](img/NielloEngravedLines_B.jpg) ![NielloEngravedLines audio-heiß (t=21)](img/NielloEngravedLines_C.jpg)
 
 
-### NighthawksDiner
-
-`Scene2D/NighthawksDiner.frag` · type=normal · mood=dark,calm,dreamy · complexity=2
-
-NIGHTHAWKS DINER: a corner diner late at night in the manner of Edward Hopper -- a wedge of glass wall pouring green-yellow fluorescent light onto an empty street, the long counter inside, a few still figures on stools, the coffee urns, and across the street the dark shopfronts and windows above, one of them faintly lit. The light is hard and flat, the shadows cut clean, the colours those of the painting: sickly gree…
-
-![NighthawksDiner ruhig (t=8)](img/NighthawksDiner_A.jpg) ![NighthawksDiner ruhig (t=16)](img/NighthawksDiner_B.jpg) ![NighthawksDiner audio-heiß (t=21)](img/NighthawksDiner_C.jpg)
-
-
 ### NilGeometryHelix
 
 `Scene2D/NilGeometryHelix.frag` · type=normal · mood=psychedelic · complexity=5
@@ -10461,15 +10122,6 @@ NIL GEOMETRY HELIX: inside a Nil manifold -- the Heisenberg group's lattice, whe
 NIL TWIST CARPET: the Heisenberg geometry (Nil): moving across the plane twists the photo by the area swept over, so the carpet turns the farther it is dragged: the angle of the photo at a place is the cross of the drag with the place, a twist that grows linearly outward and shears the picture into whirls. The drag wanders in a Lissajous with the drive of the music, the strength of the twist follows the swell. Audio …
 
 ![NilTwistCarpet ruhig (t=8)](img/NilTwistCarpet_A.jpg) ![NilTwistCarpet ruhig (t=16)](img/NilTwistCarpet_B.jpg) ![NilTwistCarpet audio-heiß (t=21)](img/NilTwistCarpet_C.jpg)
-
-
-### NoctilucentClouds
-
-`Scene2D/NoctilucentClouds.frag` · type=normal · mood=calm,dark,dreamy · complexity=6
-
-NOCTILUCENT CLOUDS: the highest clouds there are, lit by a sun already far below the horizon -- electric blue-white sheets rippled by gravity waves, drifting slowly over a landscape in full night. The ripples run on the scene clock, their fine structure is the treble, the twilight glow at the horizon is the swell, the bass is the deep afterglow; the photo is the dark land and the far water. Camera fixed. Audio Reacti…
-
-![NoctilucentClouds ruhig (t=8)](img/NoctilucentClouds_A.jpg) ![NoctilucentClouds ruhig (t=16)](img/NoctilucentClouds_B.jpg) ![NoctilucentClouds audio-heiß (t=21)](img/NoctilucentClouds_C.jpg)
 
 
 ### NoirBlindsLight
@@ -10620,7 +10272,7 @@ OBJECT CELL KALEIDOSCOPE: the classic kaleidoscope worked out as optics -- an ob
 
 `Scene2D/OctagrammicMirrorVault.frag` · type=normal · mood=psychedelic,bright · complexity=3
 
-OCTAGRAMMIC MIRROR VAULT: 8-pointed star ({8/3}-octagram) kinetic origami mirror dome with opening/closing facet petals, central infinite light funnel, and high-velocity kaleidoscopic ray reflections. Audio Reactivity: audioAdvance -> drives continuous star facet folding & vault rotation audioKick -> explodes star facet apertures & flashes central light funnel audioCentroid-> modulates star point sharpness & facet ri…
+OCTAGRAMMIC MIRROR VAULT: a vault of star ribs seen from below. Eight lines make the star {8/3}; its innermost octagon carries the points of the next star, smaller by the square root of two less one, and so on up to the lantern. Between the ribs lie flat panes, each with a piece of the photo of its own and tilted its own way, so the light that goes round below lights one group of them after another. Audio Reactivity …
 
 ![OctagrammicMirrorVault ruhig (t=8)](img/OctagrammicMirrorVault_A.jpg) ![OctagrammicMirrorVault ruhig (t=16)](img/OctagrammicMirrorVault_B.jpg) ![OctagrammicMirrorVault audio-heiß (t=21)](img/OctagrammicMirrorVault_C.jpg)
 
@@ -10677,6 +10329,13 @@ OIL WHEEL MACRO: a close-up of the rotating liquid wheel of a vintage oil projec
 OKLAB HUE PLANE ROTOR: the Oklab colour space: a plane of constant lightness on which hue and saturation lie as a disc; the photo is projected into this plane and circles round the middle, with lightness as the third axis. Every pixel's colour is turned into Oklab, its hue is rotated by an angle that runs on, its lightness is pulled towards a plane by a share that swells and fades, and a disc of the hue plane itself …
 
 ![OklabHuePlaneRotor ruhig (t=8)](img/OklabHuePlaneRotor_A.jpg) ![OklabHuePlaneRotor ruhig (t=16)](img/OklabHuePlaneRotor_B.jpg) ![OklabHuePlaneRotor audio-heiß (t=21)](img/OklabHuePlaneRotor_C.jpg)
+
+
+### OnePicture
+
+`Scene2D/OnePicture.frag` · type=normal · mood=dreamy,calm,gallery · complexity=3
+
+ONE PICTURE: a single picture that comes into being for as long as the scene is on. Every section of the music plants a patch of its own on the canvas, grown from the photo of its time in the manner of its section -- a pane of glass, agate, crystals, scales, brush strokes, an engraving, a mosaic, a weave. A patch begins where the last one grows (or beside its section's first patch, when that section returns) and spre…
 
 
 ### OnsetCrystalSeeds
@@ -10827,7 +10486,7 @@ ORIENTATION WEAVE THREADS: the direction field of the photo as a fabric: at ever
 
 `Scene2D/OrigamiMirrorKaleidoscope.frag` · type=normal · mood=bright,psychedelic · complexity=4
 
-ORIGAMI MIRROR KALEIDOSCOPE: 100% viewport-filling 3D kinetic Miura-ori origami tessellation where every triangular mirror facet reflects dynamic sections of the photo with angle-dependent chromatic dispersion and audio-reactive mechanical folding kinematics.
+ORIGAMI MIRROR KALEIDOSCOPE: a sheet of paper with the photo printed on it behind the mirrors, folded along every mirror line. The creases are those of the waterbomb fold, mountain and valley in turn; the sheet opens and closes slowly, and a low lamp lays light on one half of the facets and shade on the other. The print is an exact kaleidoscope, the folds give it body. Audio Reactivity (structure, not only light): au…
 
 ![OrigamiMirrorKaleidoscope ruhig (t=8)](img/OrigamiMirrorKaleidoscope_A.jpg) ![OrigamiMirrorKaleidoscope ruhig (t=16)](img/OrigamiMirrorKaleidoscope_B.jpg) ![OrigamiMirrorKaleidoscope audio-heiß (t=21)](img/OrigamiMirrorKaleidoscope_C.jpg)
 
@@ -11007,7 +10666,7 @@ PARALLAX DOLLY STREAKS: a dolly shot: the camera moves forward and what is brigh
 
 `Scene2D/ParallaxKaleidoStack.frag` · type=normal · mood=psychedelic,dreamy,gallery · complexity=4
 
-PARALLAX KALEIDO STACK: five kaleidoscope planes behind each other, half transparent, each with its own symmetry and its own sense of turning, each cut from another part of the photo; the eye glides forward and the planes slide against each other in parallax -- the near ones fast, the far ones slow -- so the rosettes pass over each other in depth. A plane is see-through where its picture is dark, so the planes behind…
+PARALLAX KALEIDO STACK: round panes hang in space, four layers of them one behind the other, and every pane is a kaleidoscope of its own: its own number of mirrors, its own piece of the photo, its own sense of turning. The eye glides past them; the near ones pass fast, the far ones hardly move, and through the gaps shine the ones behind. Audio Reactivity (structure, not only light): audioAdvance -> the glide (integra…
 
 ![ParallaxKaleidoStack ruhig (t=8)](img/ParallaxKaleidoStack_A.jpg) ![ParallaxKaleidoStack ruhig (t=16)](img/ParallaxKaleidoStack_B.jpg) ![ParallaxKaleidoStack audio-heiß (t=21)](img/ParallaxKaleidoStack_C.jpg)
 
@@ -11190,15 +10849,6 @@ PENDELLOSUNG BEAT FRINGES: the Pendellosung effect: X-rays swing between two wav
 PENDULUM WAVE PHOTO: the photo in upright strips, each swinging up and down with a period of its own -- more swings in the phrase than the strip before it -- so waves run across the strips and fall apart, and at the end of the phrase all the strips stand even again, whole. The swing is a slow vertical slide of the photo within each strip, with a soft shade to show the direction. Audio Reactivity (structure, not only …
 
 ![PendulumWavePhoto ruhig (t=8)](img/PendulumWavePhoto_A.jpg) ![PendulumWavePhoto ruhig (t=16)](img/PendulumWavePhoto_B.jpg) ![PendulumWavePhoto audio-heiß (t=21)](img/PendulumWavePhoto_C.jpg)
-
-
-### PenguinHuddleRotation
-
-`Scene2D/PenguinHuddleRotation.frag` · type=normal · mood=bright,calm,dreamy · complexity=1
-
-PENGUIN HUDDLE ROTATION: emperor penguins huddled on the sea ice in the polar twilight. The huddle is a slowly turning mound of birds -- black heads, white fronts, the golden ear patches -- the ones at the front drifting one way, the ones behind the other, so over minutes every bird takes its turn at the cold edge. The sky glows rose and violet above a sun that never quite rises; blowing snow streams across in round …
-
-![PenguinHuddleRotation ruhig (t=8)](img/PenguinHuddleRotation_A.jpg) ![PenguinHuddleRotation ruhig (t=16)](img/PenguinHuddleRotation_B.jpg) ![PenguinHuddleRotation audio-heiß (t=21)](img/PenguinHuddleRotation_C.jpg)
 
 
 ### PenningTrapRosettes
@@ -11624,24 +11274,6 @@ PHRASE CLOCK ROSETTE: a 32-beat rosette that shows WHERE in the 8-bar phrase the
 ![PhraseClockRosette ruhig (t=8)](img/PhraseClockRosette_A.jpg) ![PhraseClockRosette ruhig (t=16)](img/PhraseClockRosette_B.jpg) ![PhraseClockRosette audio-heiß (t=21)](img/PhraseClockRosette_C.jpg)
 
 
-### PhraseSkyscraper
-
-`Scene2D/PhraseSkyscraper.frag` · type=normal · mood=dark,calm · complexity=7
-
-PHRASE SKYSCRAPER: the music builds a city. The current phrase is a tower going up floor by floor with the phrase position -- the floors are the photo, lit windows are the spectrum bands -- and the phrases already finished stand as a skyline behind it (one tower per finished phrase, counted from the section count), so a song ends as a city. The drop lights every window at once; the kick flashes the crane beacon; nigh…
-
-![PhraseSkyscraper ruhig (t=8)](img/PhraseSkyscraper_A.jpg) ![PhraseSkyscraper ruhig (t=16)](img/PhraseSkyscraper_B.jpg) ![PhraseSkyscraper audio-heiß (t=21)](img/PhraseSkyscraper_C.jpg)
-
-
-### PhraseTideBeach
-
-`Scene2D/PhraseTideBeach.frag` · type=normal · mood=calm,bright,dreamy · complexity=2
-
-PHRASE TIDE BEACH: a beach where the tide is the phrase clock -- the water line climbs the sand through each phrase and falls back as the next begins (a sine of the phrase position, continuous through the wrap) -- and the drop is the breaking wave: at the drop a wall of foam rolls up the beach as round spray, then draws back. The photo is the sand and the sky; wet sand mirrors it. Camera fixed on the shore. Audio Rea…
-
-![PhraseTideBeach ruhig (t=8)](img/PhraseTideBeach_A.jpg) ![PhraseTideBeach ruhig (t=16)](img/PhraseTideBeach_B.jpg) ![PhraseTideBeach audio-heiß (t=21)](img/PhraseTideBeach_C.jpg)
-
-
 ### PhyllotaxisSphereNest
 
 `Scene2D/PhyllotaxisSphereNest.frag` · type=normal · mood=dreamy,space,psychedelic · complexity=10
@@ -11707,15 +11339,6 @@ PHYTOPLANKTON SPIRALS: plankton blooms in ocean eddies seen from a satellite, wi
 ![PhytoplanktonSpirals ruhig (t=8)](img/PhytoplanktonSpirals_A.jpg) ![PhytoplanktonSpirals ruhig (t=16)](img/PhytoplanktonSpirals_B.jpg) ![PhytoplanktonSpirals audio-heiß (t=21)](img/PhytoplanktonSpirals_C.jpg)
 
 
-### PianoRollWaterfall
-
-`Scene2D/PianoRollWaterfall.frag` · type=normal · mood=bright,calm,dreamy · complexity=8
-
-PIANO ROLL WATERFALL: the melody falling onto a keyboard. The 96-sample melody history is drawn as note bars descending toward a keyboard along the bottom -- the newest sample just above the keys, the oldest at the top -- scrolling steadily with the sample clock; the key of each sounding pitch class lights (chroma), the hammer flashes on the kick, the photo is the piano's lid mirror and the bars' colour. Camera fixed…
-
-![PianoRollWaterfall ruhig (t=8)](img/PianoRollWaterfall_A.jpg) ![PianoRollWaterfall ruhig (t=16)](img/PianoRollWaterfall_B.jpg) ![PianoRollWaterfall audio-heiß (t=21)](img/PianoRollWaterfall_C.jpg)
-
-
 ### PianoStringHammerWaves
 
 `Scene2D/PianoStringHammerWaves.frag` · type=normal · mood=calm,dreamy,gallery · complexity=4
@@ -11738,7 +11361,7 @@ PICKOVER STALKS FIELD: Pickover's stalks of a wandering Julia set -- light where
 
 `Scene2D/PigmentNebulaKaleido.frag` · type=normal · mood=psychedelic,space,dreamy · complexity=3
 
-PIGMENT NEBULA KALEIDO: a volumetric kaleidoscope of coloured nebula: clouds of pigment are mirrored in space round the line of flight, so they form a three-dimensional rosette that the view flies through; the number of mirrors changes with the chords, the old rosette melting into the new. Every step of the ray folds its point round the axis into one mirrored sector (two sector counts, their densities blended by the …
+PIGMENT NEBULA KALEIDO: a flight through clouds of pigment that hang between three mirrors. The clouds have the photo's own shapes: where the photo is bright there is pigment, in the photo's colour, and its slopes catch the light of a lamp in the middle; where the photo is dark one sees through to the cloud behind. Seven of them hang one behind the other, each with the star in the middle, and come up and pass without…
 
 ![PigmentNebulaKaleido ruhig (t=8)](img/PigmentNebulaKaleido_A.jpg) ![PigmentNebulaKaleido ruhig (t=16)](img/PigmentNebulaKaleido_B.jpg) ![PigmentNebulaKaleido audio-heiß (t=21)](img/PigmentNebulaKaleido_C.jpg)
 
@@ -11813,15 +11436,6 @@ PINWHEEL ROTATION FOLD: rotation symmetry only, no mirrors: the photo is folded 
 PIVOT CHORD MODULATION BRIDGE: a modulation through a pivot chord: two colour regions (two keys) are joined by a bridge that makes sense in both; the picture shows two halves of the photo whose border glides over a shared strip when the key changes. The left half is tinted warm, the right half cool, and inside the bridge both tints stand in thin interleaved stripes that fuse to the photo's own colours at its middle. …
 
 ![PivotChordModulationBridge ruhig (t=8)](img/PivotChordModulationBridge_A.jpg) ![PivotChordModulationBridge ruhig (t=16)](img/PivotChordModulationBridge_B.jpg) ![PivotChordModulationBridge audio-heiß (t=21)](img/PivotChordModulationBridge_C.jpg)
-
-
-### PivotIrrigationCircles
-
-`Scene2D/PivotIrrigationCircles.frag` · type=normal · mood=bright,calm,psychedelic · complexity=4
-
-PIVOT IRRIGATION CIRCLES: centre-pivot fields seen from above, as a satellite sees them -- a grid of green discs on dry ground, each with its irrigation arm sweeping round on the scene clock and leaving a darker, wetter wedge behind it that dries out again over the turn. Each field takes a chroma class for its crop colour; the kick raises a dust plume behind a tractor on one of the section roads. The photo is the soi…
-
-![PivotIrrigationCircles ruhig (t=8)](img/PivotIrrigationCircles_A.jpg) ![PivotIrrigationCircles ruhig (t=16)](img/PivotIrrigationCircles_B.jpg) ![PivotIrrigationCircles audio-heiß (t=21)](img/PivotIrrigationCircles_C.jpg)
 
 
 ### PixelBinningMosaic
@@ -12364,15 +11978,6 @@ PULSAR JET: A highly energetic, rapidly spinning neutron star emitting blinding 
 ![PulsarJet ruhig (t=8)](img/PulsarJet_A.jpg) ![PulsarJet ruhig (t=16)](img/PulsarJet_B.jpg) ![PulsarJet audio-heiß (t=21)](img/PulsarJet_C.jpg)
 
 
-### PulsarLighthouse
-
-`Scene2D/PulsarLighthouse.frag` · type=normal · mood=space,dark,aggressive · complexity=8
-
-PULSAR LIGHTHOUSE: we stand on a dark plain under a pulsar. Its beam cones sweep around once in two bars -- the phrase position IS the rotation angle, four turns a phrase, so the sweep is locked to the music without a single jump -- and as a cone crosses the camera the landscape is lit and fades again: the plain, the nebula, the dust in the air. Three cones turn together: a kick cone, a snare cone and a hat cone, eac…
-
-![PulsarLighthouse ruhig (t=8)](img/PulsarLighthouse_A.jpg) ![PulsarLighthouse ruhig (t=16)](img/PulsarLighthouse_B.jpg) ![PulsarLighthouse audio-heiß (t=21)](img/PulsarLighthouse_C.jpg)
-
-
 ### PulsarMagnetosphereJets
 
 `Scene2D/PulsarMagnetosphereJets.frag` · type=normal · mood=aggressive,bright · complexity=9
@@ -12602,7 +12207,7 @@ QUASAR RELATIVISTIC JET: Raymarched look down the magnetic confinement funnel of
 
 `Scene2D/QuasicrystalPenroseKaleido.frag` · type=normal · mood=psychedelic,bright · complexity=4
 
-QUASICRYSTAL PENROSE KALEIDO: 5D-to-2D De-Bruijn aperiodic quasicrystal projection with golden-ratio phi symmetries, 10-fold non-repeating diffraction planes, and dynamic multi-frequency interference ribbons. Audio Reactivity: audioAdvance -> translates through 5D hyper-plane cut space audioKick -> flashes aperiodic Bragg diffraction nodes audioCentroid-> modulates wave grid frequency & interference sharpness audioSu…
+QUASICRYSTAL PENROSE KALEIDO: Penrose's tiling of two rhombs, which never repeats and still has the star of five in the middle. The wedge between two mirrors is cut into golden triangles again and again (each into two or three, by the golden section) until the rhombs have their size. Each rhomb is a kaleidoscope with mirrors along both its diagonals: all thick ones show one piece of the photo, all thin ones another, …
 
 ![QuasicrystalPenroseKaleido ruhig (t=8)](img/QuasicrystalPenroseKaleido_A.jpg) ![QuasicrystalPenroseKaleido ruhig (t=16)](img/QuasicrystalPenroseKaleido_B.jpg) ![QuasicrystalPenroseKaleido audio-heiß (t=21)](img/QuasicrystalPenroseKaleido_C.jpg)
 
@@ -12659,15 +12264,6 @@ QUATERNIONIC JULIA 4D FLIGHT: Raymarched flight through a true 4D Quaternion Jul
 QUILLING COILS: strips of paper rolled into spirals: every cell of a grid holds a coil in the colour of the photo at that place, and the coils roll up and down, their winding count swelling and falling, the tape shaded round its edge so each reads as a rolled strip. Audio Reactivity (structure, not only light): audioSwell -> the number of windings of every coil audioPhase -> the coils turn (integrated) Knobs: cellsP …
 
 ![QuillingCoils ruhig (t=8)](img/QuillingCoils_A.jpg) ![QuillingCoils ruhig (t=16)](img/QuillingCoils_B.jpg) ![QuillingCoils audio-heiß (t=21)](img/QuillingCoils_C.jpg)
-
-
-### QuiltBlockPatchwork
-
-`Scene2D/QuiltBlockPatchwork.frag` · type=normal · mood=bright,calm,psychedelic · complexity=8
-
-QUILT BLOCK PATCHWORK: a quilt assembling itself block by block over the scene arc. Each block is a traditional pieced pattern -- half square triangles, a nine patch, a flying goose -- cut from the photo, and the blocks arrive in row-major order, each fading in over its own slice of the arc. Running stitch lines cross every seam, the chroma classes pick the fabrics, and the kick lights the block that has just been se…
-
-![QuiltBlockPatchwork ruhig (t=8)](img/QuiltBlockPatchwork_A.jpg) ![QuiltBlockPatchwork ruhig (t=16)](img/QuiltBlockPatchwork_B.jpg) ![QuiltBlockPatchwork audio-heiß (t=21)](img/QuiltBlockPatchwork_C.jpg)
 
 
 ### QuorumGlowColonies
@@ -12740,15 +12336,6 @@ RAIN ON WINDOW CITY: a night city seen through a rain-covered window. Out of foc
 RANGOLI POWDER MANDALA: coloured powder laid on a threshold in a radial design. The design is laid down ring by ring over the scene arc (each ring fills from its start angle around, as a hand would), the grains are round specks of colour, the colours come from the chroma classes (a class per ring), the kick sprinkles an extra pinch of powder (light), the treble the mica sparkle, the swell the doorway lamp. Camera fix…
 
 ![RangoliPowderMandala ruhig (t=8)](img/RangoliPowderMandala_A.jpg) ![RangoliPowderMandala ruhig (t=16)](img/RangoliPowderMandala_B.jpg) ![RangoliPowderMandala audio-heiß (t=21)](img/RangoliPowderMandala_C.jpg)
-
-
-### RapeseedStormLight
-
-`Scene2D/RapeseedStormLight.frag` · type=normal · mood=dark,dreamy · complexity=3
-
-RAPESEED STORM LIGHT: rolling fields of flowering rapeseed under a black thunderstorm sky -- the kind of light photographers wait for: the clouds slate-dark and heavy, and through a gap in them the sun strikes the land, so the yellow blazes where the light falls and goes dull olive in the cloud shadow. The sunlit patch wanders slowly over the hills as the clouds drift; a lone tree and a farmstead stand on a crest; ra…
-
-![RapeseedStormLight ruhig (t=8)](img/RapeseedStormLight_A.jpg) ![RapeseedStormLight ruhig (t=16)](img/RapeseedStormLight_B.jpg) ![RapeseedStormLight audio-heiß (t=21)](img/RapeseedStormLight_C.jpg)
 
 
 ### RauzyFractalTiles
@@ -13100,24 +12687,6 @@ RIBBED GLASS LIGHT ORGAN: a light organ behind a pane of ribbed glass: coloured 
 RIBBON GYMNASTICS NEON: three neon ribbons whirl through a dark space like a gymnast's ribbons, drawing loops and spirals whose traces hang in the air for a moment before they fade; they rise and fall with the melody and throw a big loop at the start of every phrase. A small field of the scene's own carries each ribbon's head: it moves at a steady speed, turning by a curvature that is its own slow wave, a strong turn…
 
 ![RibbonGymnasticsNeon ruhig (t=8)](img/RibbonGymnasticsNeon_A.jpg) ![RibbonGymnasticsNeon ruhig (t=16)](img/RibbonGymnasticsNeon_B.jpg) ![RibbonGymnasticsNeon audio-heiß (t=21)](img/RibbonGymnasticsNeon_C.jpg)
-
-
-### RibosomeAssemblyLine
-
-`Scene2D/RibosomeAssemblyLine.frag` · type=normal · mood=calm,dreamy,bright · complexity=6
-
-RIBOSOME ASSEMBLY LINE: translation, seen as the factory it is. An mRNA tape runs steadily through the ribosome (two subunits, centre frame); at each codon the ribosome adds an amino acid -- a round bead coloured by the pitch class that is loudest at that moment -- to the growing chain, which curls away and begins to fold. The tape carries the photo as its codon pattern; the tRNAs arrive on the clock; the kick lights…
-
-![RibosomeAssemblyLine ruhig (t=8)](img/RibosomeAssemblyLine_A.jpg) ![RibosomeAssemblyLine ruhig (t=16)](img/RibosomeAssemblyLine_B.jpg) ![RibosomeAssemblyLine audio-heiß (t=21)](img/RibosomeAssemblyLine_C.jpg)
-
-
-### RiceTerracesDawn
-
-`Scene2D/RiceTerracesDawn.frag` · type=normal · mood=bright,calm,dreamy · complexity=2
-
-RICE TERRACES DAWN: a hillside of flooded paddies at sunrise, the way the Yuanyang photographs show it. Curving terraces step down the slope in hundreds of thin panes, each a mirror of the sky, separated by dark earthen bunds with a line of grass; mist lies in the valley below and blue ridges fade behind. Over the scene arc the sun rises: the sky and every pane with it turn from blue-grey through rose to gold, and a …
-
-![RiceTerracesDawn ruhig (t=8)](img/RiceTerracesDawn_A.jpg) ![RiceTerracesDawn ruhig (t=16)](img/RiceTerracesDawn_B.jpg) ![RiceTerracesDawn audio-heiß (t=21)](img/RiceTerracesDawn_C.jpg)
 
 
 ### RichterSqueegee
@@ -13552,15 +13121,6 @@ SAGRADA FOREST NAVE: a church nave built as a stone forest, after Gaudi -- slend
 ![SagradaForestNave ruhig (t=8)](img/SagradaForestNave_A.jpg) ![SagradaForestNave ruhig (t=16)](img/SagradaForestNave_B.jpg) ![SagradaForestNave audio-heiß (t=21)](img/SagradaForestNave_C.jpg)
 
 
-### SalarMirrorFlats
-
-`Scene2D/SalarMirrorFlats.frag` · type=normal · mood=calm,bright,dreamy · complexity=5
-
-SALAR MIRROR FLATS: the salt flat after rain -- a few centimetres of water over the crust make the largest mirror on Earth. The sky is the photo; the flat mirrors it exactly, so the horizon vanishes; under the water the hexagonal salt crust shows through; walkers stand as round-headed silhouettes on the clock, mirrored too. The cloud light is the swell, the treble is the glitter of ripples, the kick a far flash. Came…
-
-![SalarMirrorFlats ruhig (t=8)](img/SalarMirrorFlats_A.jpg) ![SalarMirrorFlats ruhig (t=16)](img/SalarMirrorFlats_B.jpg) ![SalarMirrorFlats audio-heiß (t=21)](img/SalarMirrorFlats_C.jpg)
-
-
 ### SalpChainSpirals
 
 `Scene2D/SalpChainSpirals.frag` · type=normal · mood=dreamy,space,ambient · complexity=10
@@ -13878,15 +13438,6 @@ SECTION MEMORY HALLS: the song's structure as a suite of rooms. Every section th
 ![SectionMemoryHalls ruhig (t=8)](img/SectionMemoryHalls_A.jpg) ![SectionMemoryHalls ruhig (t=16)](img/SectionMemoryHalls_B.jpg) ![SectionMemoryHalls audio-heiß (t=21)](img/SectionMemoryHalls_C.jpg)
 
 
-### SectionStrataCanyon
-
-`Scene2D/SectionStrataCanyon.frag` · type=normal · mood=calm,bright,dreamy · complexity=2
-
-SECTION STRATA CANYON: the song as geology, in a canyon at golden hour. Across the gorge rises a wall of banded rock -- deep red, orange, cream, maroon, the colours of a desert canyon -- carved into mesas and side canyons, its ledges catching the low sun; a river glints far below and a shaded near cliff frames the view. The bands at the top of the wall are the song: every section that has played is a stratum there, t…
-
-![SectionStrataCanyon ruhig (t=8)](img/SectionStrataCanyon_A.jpg) ![SectionStrataCanyon ruhig (t=16)](img/SectionStrataCanyon_B.jpg) ![SectionStrataCanyon audio-heiß (t=21)](img/SectionStrataCanyon_C.jpg)
-
-
 ### SectorTimeShearKaleido
 
 `Scene2D/SectorTimeShearKaleido.frag` · type=normal · mood=psychedelic,electronic,dreamy · complexity=3
@@ -13986,15 +13537,6 @@ SELF-SIMILARITY CORRIDOR: an endless corridor whose floor, ceiling and walls are
 SELF-SIMILARITY MANDALA: the song's memory of itself as a mandala. The self-similarity matrix (texSSM) holds how much every moment of the last stretch resembles every other. Here the row "now against the past" is wrapped into rings -- the centre is now, each ring further out a moment further back -- and folded n-way into a mandala, so a returning chorus lights whole rings at once and a new section darkens them. A sec…
 
 ![SelfSimilarityMandala ruhig (t=8)](img/SelfSimilarityMandala_A.jpg) ![SelfSimilarityMandala ruhig (t=16)](img/SelfSimilarityMandala_B.jpg) ![SelfSimilarityMandala audio-heiß (t=21)](img/SelfSimilarityMandala_C.jpg)
-
-
-### SelfSimilarityTerrain
-
-`Scene2D/SelfSimilarityTerrain.frag` · type=normal · mood=dark,calm,dreamy · complexity=2
-
-SELF SIMILARITY TERRAIN: the song's self-similarity matrix as a moonlit mountain range. Where the music repeats itself the land rises into snowy ridges -- the diagonal, "now against now", is the main range running away from the camera -- and where it is new the land falls into valleys with a still lake in them that mirrors the moon. Under a starry sky and a large moon the snow glows blue-white, mist lies in the low g…
-
-![SelfSimilarityTerrain ruhig (t=8)](img/SelfSimilarityTerrain_A.jpg) ![SelfSimilarityTerrain ruhig (t=16)](img/SelfSimilarityTerrain_B.jpg) ![SelfSimilarityTerrain audio-heiß (t=21)](img/SelfSimilarityTerrain_C.jpg)
 
 
 ### SensorRowBanding
@@ -14105,15 +13647,6 @@ SHEARING MOSAIC: a mosaic of the photo sheared along two axes -- first every row
 ![ShearingMosaic ruhig (t=8)](img/ShearingMosaic_A.jpg) ![ShearingMosaic ruhig (t=16)](img/ShearingMosaic_B.jpg) ![ShearingMosaic audio-heiß (t=21)](img/ShearingMosaic_C.jpg)
 
 
-### ShelfCloudPrairie
-
-`Scene2D/ShelfCloudPrairie.frag` · type=normal · mood=dark · complexity=1
-
-SHELF CLOUD PRAIRIE: a supercell's gust front rolling over the prairie -- a vast shelf cloud spanning the whole horizon like a stepped wedge, its leading edge smooth and layered in tiers, blue-grey and tinged green beneath, the scud ragged along its base, and behind it the black wall of rain. In front of it a strip of clear golden sky still lights the wheat, which bends and ripples in the gust. Lightning flickers dee…
-
-![ShelfCloudPrairie ruhig (t=8)](img/ShelfCloudPrairie_A.jpg) ![ShelfCloudPrairie ruhig (t=16)](img/ShelfCloudPrairie_B.jpg) ![ShelfCloudPrairie audio-heiß (t=21)](img/ShelfCloudPrairie_C.jpg)
-
-
 ### ShepardPitchHelix
 
 `Scene2D/ShepardPitchHelix.frag` · type=normal · mood=dark,calm,dreamy · complexity=5
@@ -14130,15 +13663,6 @@ SHEPARD PITCH HELIX: pitch as a helix -- one turn per octave, the twelve chroma 
 SHUTTER WAVE PHASE: venetian blinds before the photo: slats open and close in time with the bar, each one a little later than the one above it, so that a wave of opening runs down the picture and the photo shines through the slits; the slats are dark metal that catches the light by their tilt. The wave runs twice a bar. Audio Reactivity (structure, not only light): audioBarPhase -> the wave of opening runs twice thro…
 
 ![ShutterWavePhase ruhig (t=8)](img/ShutterWavePhase_A.jpg) ![ShutterWavePhase ruhig (t=16)](img/ShutterWavePhase_B.jpg) ![ShutterWavePhase audio-heiß (t=21)](img/ShutterWavePhase_C.jpg)
-
-
-### SidechainLungBreath
-
-`Scene2D/SidechainLungBreath.frag` · type=normal · mood=dark,aggressive,dreamy · complexity=7
-
-SIDECHAIN LUNG BREATH: a pair of lungs on a dark ground, the bronchial tree branching into them; the lobes inflate with the swell (a slow, smooth breath -- the scene clock adds a resting rhythm), the alveoli are round cells carrying the photo, lit by the bands from the bottom (bass) to the top (treble); the kick is the sidechain pump: a dip of the light (never of the shape), read off on a gain-reduction meter beside …
-
-![SidechainLungBreath ruhig (t=8)](img/SidechainLungBreath_A.jpg) ![SidechainLungBreath ruhig (t=16)](img/SidechainLungBreath_B.jpg) ![SidechainLungBreath audio-heiß (t=21)](img/SidechainLungBreath_C.jpg)
 
 
 ### SiegelDiskRotation
@@ -14175,15 +13699,6 @@ SIERPINSKI DUST SPACE: a Sierpinski tetrahedron of glowing dust -- every finest 
 SIERPINSKI OCTAHEDRON ABYSS: 3D Raymarching continuous dive into the heart of a Sierpinski Octahedron (IFS) fractal. Endless nested pyramid canyons, sharp triangular facet reflections, and high-voltage glowing vertex sparks. Audio Reactivity: audioAdvance -> drives continuous forward plunge into recursive pyramid voids audioCentroid-> sharpens triangular facet edge resolution audioSwell -> the octahedron breathes (sl…
 
 ![SierpinskiOctahedronAbyss ruhig (t=8)](img/SierpinskiOctahedronAbyss_A.jpg) ![SierpinskiOctahedronAbyss ruhig (t=16)](img/SierpinskiOctahedronAbyss_B.jpg) ![SierpinskiOctahedronAbyss audio-heiß (t=21)](img/SierpinskiOctahedronAbyss_C.jpg)
-
-
-### SilenceSnowfallHush
-
-`Scene2D/SilenceSnowfallHush.frag` · type=normal · mood=calm,dark,dreamy · complexity=1
-
-SILENCE SNOWFALL HUSH: a quiet street at night (the photo), snow falling as round flakes on the scene clock. When the music is quiet the snow settles: the cover grows, the picture whitens and cools, the street lamps get their halos; loud passages melt it again -- all of it on the swell, slow, never on a beat. The kick is only a faint flicker of the lamps. Camera fixed on the street. Audio Reactivity: audioSwell -> sn…
-
-![SilenceSnowfallHush ruhig (t=8)](img/SilenceSnowfallHush_A.jpg) ![SilenceSnowfallHush ruhig (t=16)](img/SilenceSnowfallHush_B.jpg) ![SilenceSnowfallHush audio-heiß (t=21)](img/SilenceSnowfallHush_C.jpg)
 
 
 ### SilkCocoonInterior
@@ -14280,7 +13795,7 @@ SL2R FLOW FIELD: the photo carried by the flows of SL(2,R), the symmetries of th
 
 `Scene2D/SlicedKaleidoReel.frag` · type=normal · mood=psychedelic,electronic,gallery · complexity=3
 
-SLICED KALEIDO REEL: a kaleidoscope cut into horizontal strips that run against each other like film reels, one strip leftward, the next rightward; each strip carries the rosette with its own symmetry, and as the strips run the rosette is broken and re-joined across the cuts; now and then a strip swaps its symmetry, gliding. The strip's run shifts the point along it before the fold, so each strip shows a different sl…
+SLICED KALEIDO REEL: a rosette cut into rings like the reels of a combination lock. Every ring turns against its neighbours by whole petals and comes to rest; when all rest the rosette is whole again, and another one than before, for the photo behind it has moved on. While they turn, the cuts between the rings catch the light. Audio Reactivity (structure, not only light): audioAdvance -> the rings' turns and rests (i…
 
 ![SlicedKaleidoReel ruhig (t=8)](img/SlicedKaleidoReel_A.jpg) ![SlicedKaleidoReel ruhig (t=16)](img/SlicedKaleidoReel_B.jpg) ![SlicedKaleidoReel audio-heiß (t=21)](img/SlicedKaleidoReel_C.jpg)
 
@@ -14310,15 +13825,6 @@ SLIT ARRAY FRINGES: the photo through a field of slits of changing width: behind
 SLIT SCAN CORRIDOR: the slit-scan corridor of "2001": two walls of coloured light patterns rushing past on either side, streaked into long bands by their speed, converging on a vanishing point ahead, endless. On a wall at distance 1 from the axis a screen point at x sees depth 1 / |x| and height y / |x|; the pattern is a photo slice stretched along the depth and scrolled by the travel, with bright slots, so it stream…
 
 ![SlitScanCorridor ruhig (t=8)](img/SlitScanCorridor_A.jpg) ![SlitScanCorridor ruhig (t=16)](img/SlitScanCorridor_B.jpg) ![SlitScanCorridor audio-heiß (t=21)](img/SlitScanCorridor_C.jpg)
-
-
-### SlotMachineReels
-
-`Scene2D/SlotMachineReels.frag` · type=normal · mood=bright,psychedelic · complexity=7
-
-SLOT MACHINE REELS: a fruit machine in a dark casino. Behind the glass three drum reels turn, each at its own steady rate for the whole activation -- cherries, lucky sevens, golden bells, BAR plates, blue diamonds and lemons wrapping round the curved drums, darkening toward the top and bottom of the window. The cabinet is red and chrome, rimmed by a chase of round bulbs; the red pay line glows across the middle; the …
-
-![SlotMachineReels ruhig (t=8)](img/SlotMachineReels_A.jpg) ![SlotMachineReels ruhig (t=16)](img/SlotMachineReels_B.jpg) ![SlotMachineReels audio-heiß (t=21)](img/SlotMachineReels_C.jpg)
 
 
 ### SmecticFocalConicMosaic
@@ -14798,15 +14304,6 @@ SPIDERWEB TESSELLATION: a spider web as a tiling -- spokes from a centre and rin
 ![SpiderwebTessellation ruhig (t=8)](img/SpiderwebTessellation_A.jpg) ![SpiderwebTessellation ruhig (t=16)](img/SpiderwebTessellation_B.jpg) ![SpiderwebTessellation audio-heiß (t=21)](img/SpiderwebTessellation_C.jpg)
 
 
-### SpillwayGateRelease
-
-`Scene2D/SpillwayGateRelease.frag` · type=normal · mood=bright,calm · complexity=3
-
-SPILLWAY GATE RELEASE: the face of a dam with radial gates. As the swell rises the gates lift and the water goes over the crest in smooth glassy sheets that break into white further down; spray hangs in front of the face as round droplets and a rainbow stands in it. Each gate takes one chroma class for the light on its pier. The kick is a surge in the plunge pool, felt as light on the foam, not as a jolt. Camera fixe…
-
-![SpillwayGateRelease ruhig (t=8)](img/SpillwayGateRelease_A.jpg) ![SpillwayGateRelease ruhig (t=16)](img/SpillwayGateRelease_B.jpg) ![SpillwayGateRelease audio-heiß (t=21)](img/SpillwayGateRelease_C.jpg)
-
-
 ### SpinArtPainting
 
 `Scene2D/SpinArtPainting.frag` · type=normal · mood=psychedelic,gallery,dreamy · complexity=7
@@ -14856,7 +14353,7 @@ SPINTRONIC DOMAIN WALL RACETRACK: Nanowire racetrack memory array. Topologically
 
 `Scene2D/SpiralArmKaleido.frag` · type=normal · mood=psychedelic,dreamy,gallery · complexity=4
 
-SPIRAL ARM KALEIDO: a kaleidoscope whose mirrors are logarithmic spirals instead of straight lines: the rosette's petals curl round the centre and the whole figure turns into itself without end. In log-polar coordinates (log r, angle) a logarithmic spiral is a straight line, so shearing the angle by the pitch times log r turns the spiral mirrors into radial ones, where the usual mirror fold applies; turning the figur…
+SPIRAL ARM KALEIDO: stars on the arms of spirals. In the logarithm of the plane a square field of mirrors lies aslant, so that it closes after one turn; seen in the plane its rows are spiral arms, some to the left and more to the right, as in a sunflower's head. The logarithm keeps angles, so every star is an exact one, small in the middle and large outside, and the whole figure grows outwards and turns into itself w…
 
 ![SpiralArmKaleido ruhig (t=8)](img/SpiralArmKaleido_A.jpg) ![SpiralArmKaleido ruhig (t=16)](img/SpiralArmKaleido_B.jpg) ![SpiralArmKaleido audio-heiß (t=21)](img/SpiralArmKaleido_C.jpg)
 
@@ -14897,15 +14394,6 @@ SPIRAL STAIRWELL DESCENT: looking straight down an endless spiral staircase. The
 ![SpiralStairwellDescent ruhig (t=8)](img/SpiralStairwellDescent_A.jpg) ![SpiralStairwellDescent ruhig (t=16)](img/SpiralStairwellDescent_B.jpg) ![SpiralStairwellDescent audio-heiß (t=21)](img/SpiralStairwellDescent_C.jpg)
 
 
-### SpirographGearDraw
-
-`Scene2D/SpirographGearDraw.frag` · type=normal · mood=calm,bright,psychedelic · complexity=4
-
-SPIROGRAPH GEAR DRAW: the toy, in gel-pen neon on dark paper. A translucent gear rolls inside a toothed ring, the pen in one of its holes drawing a hypotrochoid in glowing ink; when the figure closes, the next one begins with another gear and another colour, and the earlier figures stay on the paper, slowly fading, so the sheet is always a layered rosette of several drawings. The gear rolls on the scene clock; the pe…
-
-![SpirographGearDraw ruhig (t=8)](img/SpirographGearDraw_A.jpg) ![SpirographGearDraw ruhig (t=16)](img/SpirographGearDraw_B.jpg) ![SpirographGearDraw audio-heiß (t=21)](img/SpirographGearDraw_C.jpg)
-
-
 ### SpirogyraRibbons
 
 `Scene2D/SpirogyraRibbons.frag` · type=normal · mood=ambient,dreamy,psychedelic · complexity=9
@@ -14922,15 +14410,6 @@ SPIROGYRA RIBBONS: clear filaments of the green alga Spirogyra lie across the da
 SPIROLATERAL RHYTHMS: an endless grid of spirolaterals -- turtle figures that repeat one sequence of steps, turning a right angle after each, until they close -- all the same figure, all changing together: the five steps' lengths come from five bands of the music, smoothed, so the figures stretch, fold and blossom as the sound's balance shifts. Five steps repeated four times with right-angle turns always close; the f…
 
 ![SpirolateralRhythms ruhig (t=8)](img/SpirolateralRhythms_A.jpg) ![SpirolateralRhythms ruhig (t=16)](img/SpirolateralRhythms_B.jpg) ![SpirolateralRhythms audio-heiß (t=21)](img/SpirolateralRhythms_C.jpg)
-
-
-### SplitFlapDepartureBoard
-
-`Scene2D/SplitFlapDepartureBoard.frag` · type=normal · mood=dark,calm,dreamy · complexity=8
-
-SPLIT FLAP DEPARTURE BOARD: the old mechanical board of an airport hall. Each character is a stack of hinged flaps; when a cell changes it riffles through the alphabet, the top half falling over the bottom in a smooth rotation, then settles. Rows change one after another on the scene clock, and a whole column riffles on the kick. The photo shows through the glass as the hall behind. Camera fixed. Audio Reactivity: sc…
-
-![SplitFlapDepartureBoard ruhig (t=8)](img/SplitFlapDepartureBoard_A.jpg) ![SplitFlapDepartureBoard ruhig (t=16)](img/SplitFlapDepartureBoard_B.jpg) ![SplitFlapDepartureBoard audio-heiß (t=21)](img/SplitFlapDepartureBoard_C.jpg)
 
 
 ### SpokeShadowWheel
@@ -14996,15 +14475,6 @@ SPRING LATTICE WARP: a triangular net of nodes, each moving on a small ellipse w
 ![SpringLatticeWarp ruhig (t=8)](img/SpringLatticeWarp_A.jpg) ![SpringLatticeWarp ruhig (t=16)](img/SpringLatticeWarp_B.jpg) ![SpringLatticeWarp audio-heiß (t=21)](img/SpringLatticeWarp_C.jpg)
 
 
-### SpriteElvesUpperLightning
-
-`Scene2D/SpriteElvesUpperLightning.frag` · type=normal · mood=dark,space · complexity=2
-
-SPRITES AND ELVES: the lightning above the storm. A thundercloud on the horizon glows from within with the slowed bass; above it, red sprites -- columns of tendrils reaching up to the ionosphere -- flare each on its own clock, a little brighter on the kick (light: their shapes are fixed per column, only their brightness comes and goes), and elves -- expanding rings of light at the base of the ionosphere -- are launch…
-
-![SpriteElvesUpperLightning ruhig (t=8)](img/SpriteElvesUpperLightning_A.jpg) ![SpriteElvesUpperLightning ruhig (t=16)](img/SpriteElvesUpperLightning_B.jpg) ![SpriteElvesUpperLightning audio-heiß (t=21)](img/SpriteElvesUpperLightning_C.jpg)
-
-
 ### SprottSimplestFlowDensity
 
 `Scene2D/SprottSimplestFlowDensity.frag` · type=normal · mood=dark,psychedelic,gallery · complexity=4
@@ -15030,15 +14500,6 @@ SQUARED SQUARE COLLAGE: a square cut into twenty-one squares of all different si
 SQUARE TILED SURFACE FLOW: a surface of squares with cone points, the L-shaped table: a flow in a direction theta leads the photo past the corners and branches it, every square handing its content on to a different neighbour; the photo flows along straight lines through the squares and at the corners the flow splits. The direction theta turns steadily with the phase of the music, the number of squares follows the key…
 
 ![SquareTiledSurfaceFlow ruhig (t=8)](img/SquareTiledSurfaceFlow_A.jpg) ![SquareTiledSurfaceFlow ruhig (t=16)](img/SquareTiledSurfaceFlow_B.jpg) ![SquareTiledSurfaceFlow audio-heiß (t=21)](img/SquareTiledSurfaceFlow_C.jpg)
-
-
-### StadiumFloodlights
-
-`Scene2D/StadiumFloodlights.frag` · type=normal · mood=dark,aggressive · complexity=4
-
-STADIUM FLOODLIGHTS: an empty football stadium on a rainy night -- the four great floodlight masts at the corners, each a tall lattice tower carrying a banked grid of lamps, their beams cutting down through the drizzle and mist as solid white cones that meet over the pitch; the rain shows up as silver streaks in the light and falls away into dark outside it. The stands curve round in shadow, rows of empty seats; the …
-
-![StadiumFloodlights ruhig (t=8)](img/StadiumFloodlights_A.jpg) ![StadiumFloodlights ruhig (t=16)](img/StadiumFloodlights_B.jpg) ![StadiumFloodlights audio-heiß (t=21)](img/StadiumFloodlights_C.jpg)
 
 
 ### StageRigMovingHeads
@@ -15320,15 +14781,6 @@ STEREO KALEIDOSCOPE: the first kaleidoscope that hears in stereo. The left half 
 ![StereoKaleidoscope ruhig (t=8)](img/StereoKaleidoscope_A.jpg) ![StereoKaleidoscope ruhig (t=16)](img/StereoKaleidoscope_B.jpg) ![StereoKaleidoscope audio-heiß (t=21)](img/StereoKaleidoscope_C.jpg)
 
 
-### StereoSearchlights
-
-`Scene2D/StereoSearchlights.frag` · type=normal · mood=dark,calm,dreamy · complexity=9
-
-STEREO SEARCHLIGHTS: a night city skyline of the photo, with searchlights sweeping the sky. The beams point where the sound is: the stereo balance steers them (smoothly -- the balance is filtered and the beam follows it with a slow lag built from the scene clock), the left and right channel levels set the two banks' brightness, and the swell lights the low cloud they play on. Camera fixed on the skyline. Audio Reacti…
-
-![StereoSearchlights ruhig (t=8)](img/StereoSearchlights_A.jpg) ![StereoSearchlights ruhig (t=16)](img/StereoSearchlights_B.jpg) ![StereoSearchlights audio-heiß (t=21)](img/StereoSearchlights_C.jpg)
-
-
 ### StereoSpectrum
 
 `Scene2D/StereoSpectrum.frag` · type=normal · mood=aggressive,dark · complexity=10
@@ -15336,15 +14788,6 @@ STEREO SEARCHLIGHTS: a night city skyline of the photo, with searchlights sweepi
 Stereo spectrum analyzer with 32 frequency bands per side. Bass sits at the centre and treble runs out to the edges; the LEFT half's bar heights are scaled by the LEFT channel's energy and the RIGHT half by the RIGHT channel, so a wide stereo mix makes the two sides visibly differ. The bars are filled with the (mirror-folded) source image and tinted across the rainbow; the central seam glows with the overall stereo w…
 
 ![StereoSpectrum ruhig (t=8)](img/StereoSpectrum_A.jpg) ![StereoSpectrum ruhig (t=16)](img/StereoSpectrum_B.jpg) ![StereoSpectrum audio-heiß (t=21)](img/StereoSpectrum_C.jpg)
-
-
-### StereoWidthCanyon
-
-`Scene2D/StereoWidthCanyon.frag` · type=normal · mood=calm,bright,dreamy · complexity=3
-
-STEREO WIDTH CANYON: a slot canyon whose width is the stereo width of the mix -- a mono passage closes the walls to a crack of sky, a wide mix opens them. The width is slow (the balance is filtered), the walls carry the photo as sandstone, sunlight falls from the slot above and the left and right channel levels light their own wall. Nothing moves but the walls, slowly, and the light; the camera is fixed on the canyon…
-
-![StereoWidthCanyon ruhig (t=8)](img/StereoWidthCanyon_A.jpg) ![StereoWidthCanyon ruhig (t=16)](img/StereoWidthCanyon_B.jpg) ![StereoWidthCanyon audio-heiß (t=21)](img/StereoWidthCanyon_C.jpg)
 
 
 ### StickSlipFrictionFronts
@@ -15545,15 +14988,6 @@ SUBSTRATE CRACKS: in the manner of Jared Tarbell's "Substrate" -- straight lines
 ![SubstrateCracks ruhig (t=8)](img/SubstrateCracks_A.jpg) ![SubstrateCracks ruhig (t=16)](img/SubstrateCracks_B.jpg) ![SubstrateCracks audio-heiß (t=21)](img/SubstrateCracks_C.jpg)
 
 
-### SubwayMapPulse
-
-`Scene2D/SubwayMapPulse.frag` · type=normal · mood=bright,calm,psychedelic · complexity=1
-
-SUBWAY MAP PULSE: a transit diagram in the style of a network map -- straight runs, forty-five degree bends, interchange circles. Twelve lines, one per chroma class; a train runs each line as a pulse of light on the scene clock, and a station lights as its line sounds. The photo is the printed paper the map sits on. Camera fixed on the map. Audio Reactivity: audioChroma[12] -> line brightness and its stations (light)…
-
-![SubwayMapPulse ruhig (t=8)](img/SubwayMapPulse_A.jpg) ![SubwayMapPulse ruhig (t=16)](img/SubwayMapPulse_B.jpg) ![SubwayMapPulse audio-heiß (t=21)](img/SubwayMapPulse_C.jpg)
-
-
 ### SumiEnsoField
 
 `Scene2D/SumiEnsoField.frag` · type=normal · mood=calm,bright · complexity=1
@@ -15570,24 +15004,6 @@ SUMI ENSO FIELD: Zen ink circles drawn again and again -- bold enso brush circle
 SUNBURST HUE RINGS: a sunburst diagram: rings from inside to outside show hue, saturation and brightness of the photo, each ring in segments of different size, and the picture becomes a turning construction of ring segments, every segment filled with the colour of the photo at its own place. The rings turn against each other at different speeds, and their segment counts differ. Audio Reactivity (structure, not only l…
 
 ![SunburstHueRings ruhig (t=8)](img/SunburstHueRings_A.jpg) ![SunburstHueRings ruhig (t=16)](img/SunburstHueRings_B.jpg) ![SunburstHueRings audio-heiß (t=21)](img/SunburstHueRings_C.jpg)
-
-
-### SundialShadowSweep
-
-`Scene2D/SundialShadowSweep.frag` · type=normal · mood=bright,calm,dreamy · complexity=5
-
-SUNDIAL SHADOW SWEEP: a garden sundial from above. The gnomon throws its shadow across the dial and the shadow sweeps the hour lines over the scene arc; as it goes the light warms from morning through noon to evening and the shadow lengthens again. Each hour numeral lights as the shadow passes it, taking the colour of a chroma class. The photo is the weathered bronze of the plate. Camera fixed above. Audio Reactivity…
-
-![SundialShadowSweep ruhig (t=8)](img/SundialShadowSweep_A.jpg) ![SundialShadowSweep ruhig (t=16)](img/SundialShadowSweep_B.jpg) ![SundialShadowSweep audio-heiß (t=21)](img/SundialShadowSweep_C.jpg)
-
-
-### SundogHaloSky
-
-`Scene2D/SundogHaloSky.frag` · type=normal · mood=calm,bright,dreamy · complexity=1
-
-SUNDOG HALO SKY: a low winter sun in a sky full of ice crystals, and the optics they draw -- the 22 degree halo, the two sun dogs on the parhelic circle, the upper tangent arc, a sun pillar. The crystal load (the treble) is the halo brightness, the sun itself is the swell, the bass warms the low light; the photo is the snowy landscape below and the thin cloud the crystals float in. Camera fixed. Audio Reactivity: aud…
-
-![SundogHaloSky ruhig (t=8)](img/SundogHaloSky_A.jpg) ![SundogHaloSky ruhig (t=16)](img/SundogHaloSky_B.jpg) ![SundogHaloSky audio-heiß (t=21)](img/SundogHaloSky_C.jpg)
 
 
 ### SunflowerPhotoField
@@ -15806,15 +15222,6 @@ TAFONI HONEYCOMB WEATHERING: tafoni: honeycomb weathering in rock, with hollows 
 ![TafoniHoneycombWeathering ruhig (t=8)](img/TafoniHoneycombWeathering_A.jpg) ![TafoniHoneycombWeathering ruhig (t=16)](img/TafoniHoneycombWeathering_B.jpg) ![TafoniHoneycombWeathering audio-heiß (t=21)](img/TafoniHoneycombWeathering_C.jpg)
 
 
-### TaikoSilhouettes
-
-`Scene2D/TaikoSilhouettes.frag` · type=normal · mood=aggressive,dark · complexity=2
-
-TAIKO SILHOUETTES: a taiko ensemble on a dark stage, backlit. A row of drummers stands before the drums -- the great odaiko in the middle on its stand, smaller shime and chu-daiko to either side -- their bodies black cut-outs against a deep red backdrop, raised arms holding the bachi. Haze hangs in the stage light. The picture is still: the drum strikes are pure light -- every kick lights the skins and throws a flash…
-
-![TaikoSilhouettes ruhig (t=8)](img/TaikoSilhouettes_A.jpg) ![TaikoSilhouettes ruhig (t=16)](img/TaikoSilhouettes_B.jpg) ![TaikoSilhouettes audio-heiß (t=21)](img/TaikoSilhouettes_C.jpg)
-
-
 ### TakagiBlancmangeWarp
 
 `Scene2D/TakagiBlancmangeWarp.frag` · type=normal · mood=dreamy,gallery,psychedelic · complexity=1
@@ -15858,15 +15265,6 @@ TANGRAM SHUFFLE: the seven pieces -- two large triangles, one medium, two small,
 TAPERED MIRROR SPHERE: a kaleidoscope whose three mirrors taper toward the far end, seen from close up: the images no longer lie in a plane but close into a sphere of facets round the eye -- the sphere fills the whole frame and its facets run on past the edges. Optics: tapered mirrors are the mirror planes of a polyhedral group meeting at a point; a view direction is folded by those planes into one spherical triangle…
 
 ![TaperedMirrorSphere ruhig (t=8)](img/TaperedMirrorSphere_A.jpg) ![TaperedMirrorSphere ruhig (t=16)](img/TaperedMirrorSphere_B.jpg) ![TaperedMirrorSphere audio-heiß (t=21)](img/TaperedMirrorSphere_C.jpg)
-
-
-### TapeReelEcho
-
-`Scene2D/TapeReelEcho.frag` · type=normal · mood=dark,calm,dreamy · complexity=2
-
-TAPE REEL ECHO: a reel-to-reel machine, the tape running from the supply reel over the heads to the take-up reel on the scene clock (the reels turn at the speeds their radii give them), the tape carrying the photo as its oxide; along the tape path the spectrum is printed as a bar graph at the record head and repeats, dimmer, at each playback head -- the echo. The VU needles follow the level (slow-damped as a needle w…
-
-![TapeReelEcho ruhig (t=8)](img/TapeReelEcho_A.jpg) ![TapeReelEcho ruhig (t=16)](img/TapeReelEcho_B.jpg) ![TapeReelEcho audio-heiß (t=21)](img/TapeReelEcho_C.jpg)
 
 
 ### TartanTwillBlend
@@ -17525,15 +16923,6 @@ THERMAL COLOUR CONVECTION: warm colours rise and cool ones sink: the colour temp
 ![ThermalColourConvection ruhig (t=8)](img/ThermalColourConvection_A.jpg) ![ThermalColourConvection ruhig (t=16)](img/ThermalColourConvection_B.jpg) ![ThermalColourConvection audio-heiß (t=21)](img/ThermalColourConvection_C.jpg)
 
 
-### ThermalIronbowStreet
-
-`Scene2D/ThermalIronbowStreet.frag` · type=normal · mood=dark,psychedelic,dreamy · complexity=3
-
-THERMAL IRONBOW STREET: a street seen through a thermal camera. The photo becomes a temperature field in the ironbow palette -- black through purple and orange to white -- warm bodies walk across it on the scene clock as soft blobs with a bright core, exhaust breath drifts, and the ambient heat rises with the swell. The kick is a hot doorway opening (a local flare, not a frame flash). The camera's own furniture (spot…
-
-![ThermalIronbowStreet ruhig (t=8)](img/ThermalIronbowStreet_A.jpg) ![ThermalIronbowStreet ruhig (t=16)](img/ThermalIronbowStreet_B.jpg) ![ThermalIronbowStreet audio-heiß (t=21)](img/ThermalIronbowStreet_C.jpg)
-
-
 ### ThermalPaperFadePrint
 
 `Scene2D/ThermalPaperFadePrint.frag` · type=normal · mood=calm,dreamy,gallery · complexity=1
@@ -17678,15 +17067,6 @@ TIDAL RACE EDDIES: a tidal current at a headland: behind each promontory an eddy
 ![TidalRaceEddies ruhig (t=8)](img/TidalRaceEddies_A.jpg) ![TidalRaceEddies ruhig (t=16)](img/TidalRaceEddies_B.jpg) ![TidalRaceEddies audio-heiß (t=21)](img/TidalRaceEddies_C.jpg)
 
 
-### TidePoolRefraction
-
-`Scene2D/TidePoolRefraction.frag` · type=normal · mood=bright,calm,dreamy · complexity=7
-
-TIDE POOL REFRACTION: a rock pool from directly above. The floor of the pool -- anemones, urchins, weed, the photo as its rock -- is seen through a rippling surface that refracts it, so everything below sways while the rim stays still. The tide breathes with the swell (the water level rises and the pool widens), sun caustics move across the floor on the scene clock, and the treble is the glitter on the surface. Camer…
-
-![TidePoolRefraction ruhig (t=8)](img/TidePoolRefraction_A.jpg) ![TidePoolRefraction ruhig (t=16)](img/TidePoolRefraction_B.jpg) ![TidePoolRefraction audio-heiß (t=21)](img/TidePoolRefraction_C.jpg)
-
-
 ### TieDyeFold
 
 `Scene2D/TieDyeFold.frag` · type=normal · mood=psychedelic,bright,calm · complexity=3
@@ -17786,15 +17166,6 @@ TINTINNABULI BELL DRONE: the tintinnabuli style: a melody in steps and a triad a
 ![TintinnabuliBellDrone ruhig (t=8)](img/TintinnabuliBellDrone_A.jpg) ![TintinnabuliBellDrone ruhig (t=16)](img/TintinnabuliBellDrone_B.jpg) ![TintinnabuliBellDrone audio-heiß (t=21)](img/TintinnabuliBellDrone_C.jpg)
 
 
-### TitanMethaneRain
-
-`Scene2D/TitanMethaneRain.frag` · type=normal · mood=space,calm,dreamy · complexity=3
-
-TITAN METHANE RAIN: the shore of a hydrocarbon lake on Titan under the orange haze. Methane rain -- round drops falling slowly in the low gravity -- pocks the black lake with rings; Saturn hangs pale and huge behind the haze; the dunes of the far shore are the photo. The rain strength follows the swell, the haze glows with distant lightning in the bass, the drops catch the light on the treble. Camera fixed on the sho…
-
-![TitanMethaneRain ruhig (t=8)](img/TitanMethaneRain_A.jpg) ![TitanMethaneRain ruhig (t=16)](img/TitanMethaneRain_B.jpg) ![TitanMethaneRain audio-heiß (t=21)](img/TitanMethaneRain_C.jpg)
-
-
 ### TonalRangeOrrery
 
 `Scene2D/TonalRangeOrrery.frag` · type=normal · mood=calm,dreamy · complexity=1
@@ -17867,15 +17238,6 @@ TRACE OF ROLLING SPHERES: balls rolling over an invisible undulating surface lea
 TRACTOGRAPHY FLIGHT: a flight along bundles of nerve fibres, coloured by their direction as in tractography: thousands of fine glowing strands sweep past and away into the depth, bending and branching, while the branching changes with the harmony. The strands run along the flight at their own distances from it, each wandering slowly round; a strand parallel to the flight looks like a line from the middle outward, so …
 
 ![TractographyFlight ruhig (t=8)](img/TractographyFlight_A.jpg) ![TractographyFlight ruhig (t=16)](img/TractographyFlight_B.jpg) ![TractographyFlight audio-heiß (t=21)](img/TractographyFlight_C.jpg)
-
-
-### TransitLightCurveStars
-
-`Scene2D/TransitLightCurveStars.frag` · type=normal · mood=space,calm,dark · complexity=7
-
-TRANSIT LIGHT CURVE STARS: the exoplanet transit method as a sky. A field of stars; each hosts a planet on its own period, and when the planet crosses the star the star dims by the transit depth (a light event: nothing moves but brightness). Below the sky, three light curves scroll steadily -- the brightness histories of three host stars picked by the tonal centre -- showing the characteristic flat-bottomed dips. The…
-
-![TransitLightCurveStars ruhig (t=8)](img/TransitLightCurveStars_A.jpg) ![TransitLightCurveStars ruhig (t=16)](img/TransitLightCurveStars_B.jpg) ![TransitLightCurveStars audio-heiß (t=21)](img/TransitLightCurveStars_C.jpg)
 
 
 ### TransmissionLineStandingWave
@@ -18247,15 +17609,6 @@ TYNDALL SCATTER BEAMS: shafts of light in murky water, seen from the side: the f
 ![TyndallScatterBeams ruhig (t=8)](img/TyndallScatterBeams_A.jpg) ![TyndallScatterBeams ruhig (t=16)](img/TyndallScatterBeams_B.jpg) ![TyndallScatterBeams audio-heiß (t=21)](img/TyndallScatterBeams_C.jpg)
 
 
-### UkiyoeWaveWoodblock
-
-`Scene2D/UkiyoeWaveWoodblock.frag` · type=normal · mood=calm,bright,dreamy · complexity=1
-
-UKIYO-E WAVE WOODBLOCK: a great wave in the manner of the woodblock print -- flat colour fields in Prussian blue and cream, the black key line, the foam claws as rows of round dots, the paper grain. The wave rises and curls over the scene arc (its crest reaching further with the swell, slowly), the far mountain sits under it; the photo is the print paper and the sky's colour field. The kick brightens the claws, the t…
-
-![UkiyoeWaveWoodblock ruhig (t=8)](img/UkiyoeWaveWoodblock_A.jpg) ![UkiyoeWaveWoodblock ruhig (t=16)](img/UkiyoeWaveWoodblock_B.jpg) ![UkiyoeWaveWoodblock audio-heiß (t=21)](img/UkiyoeWaveWoodblock_C.jpg)
-
-
 ### UlamPrimeSpiral
 
 `Scene2D/UlamPrimeSpiral.frag` · type=normal · mood=dark,psychedelic,calm · complexity=7
@@ -18445,15 +17798,6 @@ VIOLIN FLUTTER FIELD: a field of violin plots: strips of the distribution of bri
 ![ViolinFlutterField ruhig (t=8)](img/ViolinFlutterField_A.jpg) ![ViolinFlutterField ruhig (t=16)](img/ViolinFlutterField_B.jpg) ![ViolinFlutterField audio-heiß (t=21)](img/ViolinFlutterField_C.jpg)
 
 
-### VirgaCurtains
-
-`Scene2D/VirgaCurtains.frag` · type=normal · mood=calm,dreamy · complexity=2
-
-VIRGA CURTAINS: late afternoon over a high desert plain -- a deck of dark storm cloud across the sky, and hanging from its base curtains of rain that never reach the ground: long soft streaks swept back by the wind, fading into nothing halfway down as the drops evaporate in the dry air. The sun stands behind the clouds, so the curtains nearest it glow gold and silver in the backlight while those further off are grey …
-
-![VirgaCurtains ruhig (t=8)](img/VirgaCurtains_A.jpg) ![VirgaCurtains ruhig (t=16)](img/VirgaCurtains_B.jpg) ![VirgaCurtains audio-heiß (t=21)](img/VirgaCurtains_C.jpg)
-
-
 ### ViscousThreadBuckling
 
 `Scene2D/ViscousThreadBuckling.frag` · type=normal · mood=dark,calm,gallery · complexity=7
@@ -18488,15 +17832,6 @@ VOID LEVIATHAN: Encounter with a colossal, space-dwelling entity in the deep aby
 VOLCANIC LIGHTNING ASH COLUMN: Plinian volcanic eruption column. Boiling turbulent tephra ash vortices rise violently, triboelectrically charging to gigavolt potentials and discharging in thousands of branching volcanic lightning bolts, incandescent lava bombs, and glow. audioAdvance -> churns convective ash plume turbulence & upward eruption velocity audioKick -> detonates explosive volcanic lightning flash discharg…
 
 ![VolcanicLightningAshColumn ruhig (t=8)](img/VolcanicLightningAshColumn_A.jpg) ![VolcanicLightningAshColumn ruhig (t=16)](img/VolcanicLightningAshColumn_B.jpg) ![VolcanicLightningAshColumn audio-heiß (t=21)](img/VolcanicLightningAshColumn_C.jpg)
-
-
-### VolcanicLightningPlume
-
-`Scene2D/VolcanicLightningPlume.frag` · type=normal · mood=aggressive,dark · complexity=2
-
-VOLCANIC LIGHTNING PLUME: Volumetric explosive volcanic ash column rising into the night sky with glowing basalt magma fountains, turbulent curl-noise smoke billowing, and branched electrostatic volcanic lightning discharges. audioKick -> triggers explosive volcanic eruption burst & branched lightning audioBassSlow -> rumbles seismic ground tremors and lava fountain height audioHigh -> sparks electrostatic lightning …
-
-![VolcanicLightningPlume ruhig (t=8)](img/VolcanicLightningPlume_A.jpg) ![VolcanicLightningPlume ruhig (t=16)](img/VolcanicLightningPlume_B.jpg) ![VolcanicLightningPlume audio-heiß (t=21)](img/VolcanicLightningPlume_C.jpg)
 
 
 ### VolumetricPOVHelix
@@ -18787,15 +18122,6 @@ WATER RIPPLE PROJECTOR: the theatre's water-ripple effect: two discs of rippled 
 ![WaterRippleProjector ruhig (t=8)](img/WaterRippleProjector_A.jpg) ![WaterRippleProjector ruhig (t=16)](img/WaterRippleProjector_B.jpg) ![WaterRippleProjector audio-heiß (t=21)](img/WaterRippleProjector_C.jpg)
 
 
-### WaterStriderDimples
-
-`Scene2D/WaterStriderDimples.frag` · type=normal · mood=dark,calm,dreamy · complexity=4
-
-WATER STRIDER DIMPLES: a pond surface from just above. The striders themselves are thin dark lines, but what you actually see are their six leg dimples: each foot presses the surface into a little lens that gathers the light into a bright ring with a dark centre on the bed below (the photo). They glide on the scene clock and push out rings on continuous phases. The bass is the pond's own colour, the treble the surfac…
-
-![WaterStriderDimples ruhig (t=8)](img/WaterStriderDimples_A.jpg) ![WaterStriderDimples ruhig (t=16)](img/WaterStriderDimples_B.jpg) ![WaterStriderDimples audio-heiß (t=21)](img/WaterStriderDimples_C.jpg)
-
-
 ### WaveBlockingOpposingCurrent
 
 `Scene2D/WaveBlockingOpposingCurrent.frag` · type=normal · mood=dreamy,gallery,calm · complexity=8
@@ -18812,15 +18138,6 @@ WAVE BLOCKING OPPOSING CURRENT: waves running against a current: as the current 
 WAVEFORM MONITOR CURTAIN: the waveform monitor of video engineering, made into a surface of light: for every column of the photo it shows how often each brightness occurs, red, green and blue overlaid, so the photo builds curtains of light that rise and fall in different jags for every photo -- a flat sky is a thin bright line, a busy place a cloud. The histogram of the columns is counted in a small field of the scen…
 
 ![WaveformMonitorCurtain ruhig (t=8)](img/WaveformMonitorCurtain_A.jpg) ![WaveformMonitorCurtain ruhig (t=16)](img/WaveformMonitorCurtain_B.jpg) ![WaveformMonitorCurtain audio-heiß (t=21)](img/WaveformMonitorCurtain_C.jpg)
-
-
-### WaveformRiver
-
-`Scene2D/WaveformRiver.frag` · type=normal · mood=calm,dark,dreamy · complexity=5
-
-WAVEFORM RIVER: the oscilloscope as geography. A river winds through a night landscape; the camera flies down it on the music's pace. The water surface IS the waveform -- audioWave[64] laid along the river as ripples of light, so the wave you hear is the water you fly over -- and the melody sets the river's width and the colour it glows: a rising line widens the river and warms it, a bass-heavy passage floods the ban…
-
-![WaveformRiver ruhig (t=8)](img/WaveformRiver_A.jpg) ![WaveformRiver ruhig (t=16)](img/WaveformRiver_B.jpg) ![WaveformRiver audio-heiß (t=21)](img/WaveformRiver_C.jpg)
 
 
 ### WaveFrontFolding
@@ -18922,15 +18239,6 @@ WEAVE DRAFT MORPH: woven cloth seen up close, its threads glowing: plain weave, 
 ![WeaveDraftMorph ruhig (t=8)](img/WeaveDraftMorph_A.jpg) ![WeaveDraftMorph ruhig (t=16)](img/WeaveDraftMorph_B.jpg) ![WeaveDraftMorph audio-heiß (t=21)](img/WeaveDraftMorph_C.jpg)
 
 
-### WeldingArcSeam
-
-`Scene2D/WeldingArcSeam.frag` · type=normal · mood=dark,aggressive · complexity=3
-
-WELDING ARC SEAM: a torch running a seam across a steel plate on the scene clock. Ahead of it the bare plate (the photo as mill scale), behind it the finished bead -- ripples of solidified metal cooling from white through orange to blue temper colours. The arc is a small violent core with a wide glow; round sparks fly off it; the visor tint darkens as the level rises, which is what a self-darkening helmet does. Camer…
-
-![WeldingArcSeam ruhig (t=8)](img/WeldingArcSeam_A.jpg) ![WeldingArcSeam ruhig (t=16)](img/WeldingArcSeam_B.jpg) ![WeldingArcSeam audio-heiß (t=21)](img/WeldingArcSeam_C.jpg)
-
-
 ### WhipPanSmear
 
 `Scene2D/WhipPanSmear.frag` · type=normal · mood=dreamy,calm,bright · complexity=2
@@ -18938,15 +18246,6 @@ WELDING ARC SEAM: a torch running a seam across a steel plate on the scene clock
 WHIP PAN SMEAR: a pan so fast that only strokes are left: with each bar the camera draws the photo across the frame and the streaks run out as it stops (a soft pulse, never a jolt). Nothing is drawn: every pixel integrates the photo over a path in time (a horizontal smear whose length pulses with the bar), so the picture is a long exposure of the photo in its own colours, over the whole frame. Audio Reactivity (struc…
 
 ![WhipPanSmear ruhig (t=8)](img/WhipPanSmear_A.jpg) ![WhipPanSmear ruhig (t=16)](img/WhipPanSmear_B.jpg) ![WhipPanSmear audio-heiß (t=21)](img/WhipPanSmear_C.jpg)
-
-
-### WhirlingDervishes
-
-`Scene2D/WhirlingDervishes.frag` · type=normal · mood=calm,dreamy · complexity=7
-
-WHIRLING DERVISHES: the sema seen as a long-exposure photograph from above. A circle of turning dancers, each a white skirt blurred into a luminous disc with soft folds, the whole ring itself slowly circling a centre; warm lamplight from above, the floor dark wood. The dancers turn at their own steady speed; the music is in the light -- each skirt glows with its band, and the swell brightens the lamps. Audio Reactivi…
-
-![WhirlingDervishes ruhig (t=8)](img/WhirlingDervishes_A.jpg) ![WhirlingDervishes ruhig (t=16)](img/WhirlingDervishes_B.jpg) ![WhirlingDervishes audio-heiß (t=21)](img/WhirlingDervishes_C.jpg)
 
 
 ### WhirlpoolCoreTunnel
@@ -18992,15 +18291,6 @@ WHITE DWARF ACCRETION: An extremely dense, hot white dwarf siphoning glowing pla
 WHITNEY ARABESQUE: after John Whitney's "Arabesque": hundreds of points on harmonic paths with graded speeds -- the n-th point turns n steps faster than the first -- so the swarm is a loose cloud most of the time and then, whenever the common clock passes a simple fraction of a step, falls into rosettes, spokes and stars, dissolves and orders itself anew. Each point draws a short glowing comet trail (the arc it cover…
 
 ![WhitneyArabesque ruhig (t=8)](img/WhitneyArabesque_A.jpg) ![WhitneyArabesque ruhig (t=16)](img/WhitneyArabesque_B.jpg) ![WhitneyArabesque audio-heiß (t=21)](img/WhitneyArabesque_C.jpg)
-
-
-### WildebeestDust
-
-`Scene2D/WildebeestDust.frag` · type=normal · mood=calm,dreamy · complexity=2
-
-WILDEBEEST DUST: the great migration crossing the savanna in the late afternoon -- a herd of wildebeest walking in a long file and in loose ranks through the dust they raise, the low sun straight ahead turning the dust into glowing gold haze, the animals black silhouettes with their humped shoulders, bearded heads and curved horns, legs swinging in step, the far ranks dissolving in the glare. A flat-topped acacia sta…
-
-![WildebeestDust ruhig (t=8)](img/WildebeestDust_A.jpg) ![WildebeestDust ruhig (t=16)](img/WildebeestDust_B.jpg) ![WildebeestDust audio-heiß (t=21)](img/WildebeestDust_C.jpg)
 
 
 ### WilliamsDomainsElectroconvection
@@ -19109,15 +18399,6 @@ XENAKIS SIEVE WEAVE: Xenakis' sieves: patterns of rhythm and pitch arise from su
 XEROGRAPHY TONER CASCADE: xerography: charged toner grains jump to an electrostatic image and draw it as dust; the photo lies in the picture as a charge image, and clouds of toner drift across it and draw it grain by grain. Where the cloud is dense the picture is complete, where it is thin only a few grains stand; the grains stay in place and only come and go. Audio Reactivity (structure, not only light): audioSwell …
 
 ![XerographyTonerCascade ruhig (t=8)](img/XerographyTonerCascade_A.jpg) ![XerographyTonerCascade ruhig (t=16)](img/XerographyTonerCascade_B.jpg) ![XerographyTonerCascade audio-heiß (t=21)](img/XerographyTonerCascade_C.jpg)
-
-
-### XrayLuggageBelt
-
-`Scene2D/XrayLuggageBelt.frag` · type=normal · mood=bright,calm,psychedelic · complexity=1
-
-XRAY LUGGAGE BELT: the operator's screen at a security scanner. Bags glide right to left on the scene clock, drawn in the false-colour palette of dual-energy X-ray -- orange for organic, green for mixed, blue for metal -- with the photo showing through as their contents. The spectrum bands set how dense each bag reads, the kick raises a threat box around the densest object (light), and the screen furniture (scan line…
-
-![XrayLuggageBelt ruhig (t=8)](img/XrayLuggageBelt_A.jpg) ![XrayLuggageBelt ruhig (t=16)](img/XrayLuggageBelt_B.jpg) ![XrayLuggageBelt audio-heiß (t=21)](img/XrayLuggageBelt_C.jpg)
 
 
 ### XylemVesselSpirals
@@ -19386,15 +18667,6 @@ ASTEROID MINING BASE: a station built round a captured rock, in the thick of the
 ![AsteroidMiningBase ruhig (t=8)](img/AsteroidMiningBase_A.jpg) ![AsteroidMiningBase ruhig (t=16)](img/AsteroidMiningBase_B.jpg) ![AsteroidMiningBase audio-heiß (t=21)](img/AsteroidMiningBase_C.jpg)
 
 
-### AsteroidRubblePileTumble
-
-`Scene3D/AsteroidRubblePileTumble.frag` · type=scene3d · geom=indirect · mood=space,dark,calm · complexity=3
-
-Fragment stage for AsteroidRubblePileTumble: boulders of the photo, grey-brown regolith with the sunward term from the generator (hard shadow on the night side, a little earthshine from the palette), the probe as a bright box, the touchdown dust as soft round puffs that the kick lights, the Sun and round stars behind. Audio Reactivity: audioKick -> dust puff light; audioSwell -> sunlight; audioHigh -> regolith glints…
-
-![AsteroidRubblePileTumble ruhig (t=8)](img/AsteroidRubblePileTumble_A.jpg) ![AsteroidRubblePileTumble ruhig (t=16)](img/AsteroidRubblePileTumble_B.jpg) ![AsteroidRubblePileTumble audio-heiß (t=21)](img/AsteroidRubblePileTumble_C.jpg)
-
-
 ### AtmosphericEntry
 
 `Scene3D/AtmosphericEntry.frag` · type=scene3d · geom=mesh · mood=dark,aggressive,space · complexity=4
@@ -19411,15 +18683,6 @@ GEOM="MESH" FAMILY: a ship commits to a descent and burns its way into a planet'
 ATMOSPHERIC GRAVITY WAVE UNDULAR BORE: 220x120 heightfield grid of mesospheric undular bore gravity wave solitons. Emits emerald hydroxyl airglow emission lines, atmospheric curvature depth, and photo texturing. audioAdvance -> drives mesospheric gravity wave soliton propagation audioKick -> flashes wave crest chemiluminescent airglow surges audioSwell -> thickens atmospheric airglow layer & wave amplitude audioCentr…
 
 ![AtmosphericGravityWaveUndularBore ruhig (t=8)](img/AtmosphericGravityWaveUndularBore_A.jpg) ![AtmosphericGravityWaveUndularBore ruhig (t=16)](img/AtmosphericGravityWaveUndularBore_B.jpg) ![AtmosphericGravityWaveUndularBore audio-heiß (t=21)](img/AtmosphericGravityWaveUndularBore_C.jpg)
-
-
-### AuroraBorealisOverFjord
-
-`Scene3D/AuroraBorealisOverFjord.frag` · type=scene3d · geom=patches · mood=calm,dreamy,bright,space · complexity=7
-
-AURORA BOREALIS OVER FJORD: night flight down a fjord - mountains on both sides, a mirror-water canal below, and a full-height AURORA CURTAIN WALL with vertical rays at the far end (arctic-green identity, tinted by the photo palette). The water reflects the curtain in drifting bands. audioAdvance -> flight down the fjord audioKick -> curtain surge audioSwell -> aurora brightness audioBass -> water ripples
-
-![AuroraBorealisOverFjord ruhig (t=8)](img/AuroraBorealisOverFjord_A.jpg) ![AuroraBorealisOverFjord ruhig (t=16)](img/AuroraBorealisOverFjord_B.jpg) ![AuroraBorealisOverFjord audio-heiß (t=21)](img/AuroraBorealisOverFjord_C.jpg)
 
 
 ### AuroraCrossing
@@ -19449,24 +18712,6 @@ BACTERIOPHAGE ICOSAHEDRAL CAPSID INJECTION: T4 Bacteriophage viral injection nan
 ![BacteriophageIcosahedralCapsidInjection ruhig (t=8)](img/BacteriophageIcosahedralCapsidInjection_A.jpg) ![BacteriophageIcosahedralCapsidInjection ruhig (t=16)](img/BacteriophageIcosahedralCapsidInjection_B.jpg) ![BacteriophageIcosahedralCapsidInjection audio-heiß (t=21)](img/BacteriophageIcosahedralCapsidInjection_C.jpg)
 
 
-### BaitBallVortex
-
-`Scene3D/BaitBallVortex.frag` · type=scene3d · geom=indirect · mood=calm,dark,dreamy · complexity=2
-
-Fragment stage for BaitBallVortex: open water lit from above -- blue-green with caustic light from the photo and god rays -- the fish silver-sided with the photo's tint, flashing as they turn (a per-fish phase) and all at once on an onset (the fright flash is light, not motion), the predator a dark shape with a pale belly. Audio Reactivity: audioOnset -> silver flash; audioKick -> caustics brighten; audioSwell -> sun…
-
-![BaitBallVortex ruhig (t=8)](img/BaitBallVortex_A.jpg) ![BaitBallVortex ruhig (t=16)](img/BaitBallVortex_B.jpg) ![BaitBallVortex audio-heiß (t=21)](img/BaitBallVortex_C.jpg)
-
-
-### BeeWaggleDance
-
-`Scene3D/BeeWaggleDance.frag` · type=scene3d · geom=indirect · mood=bright,calm,dreamy · complexity=4
-
-Fragment stage for BeeWaggleDance: the comb as a hexagonal grid of photo cells (some capped with wax, some open with honey glowing with the bass), the bees as striped ovals with wings, the dancer glowing on her waggle run, the followers dimmer; the stereo balance sweeps a warm light across the comb (the sun through the hive), the treble sparkles the honey, the kick flashes the dancers. Audio Reactivity: audioStereo -…
-
-![BeeWaggleDance ruhig (t=8)](img/BeeWaggleDance_A.jpg) ![BeeWaggleDance ruhig (t=16)](img/BeeWaggleDance_B.jpg) ![BeeWaggleDance audio-heiß (t=21)](img/BeeWaggleDance_C.jpg)
-
-
 ### BillboardCity
 
 `Scene3D/BillboardCity.frag` · type=scene3d · geom=quads · mood=bright · complexity=10
@@ -19483,15 +18728,6 @@ Shades one animated billboard screen in a night-city block: a kaleido-mirrored, 
 Shades a single soft, organic point sprite (a biological cell or particle) as a Gaussian glow, additively blended into the frame. audioLevel and audioKick both add directly to the glow's brightness multiplier, so the whole swarm of cells pulses brighter with the overall loudness and on every kick; per the comment above, this frag-side pulse was found to barely move any pixels in practice, so most of the scene's audio…
 
 ![BioCell ruhig (t=8)](img/BioCell_A.jpg) ![BioCell ruhig (t=16)](img/BioCell_B.jpg) ![BioCell audio-heiß (t=21)](img/BioCell_C.jpg)
-
-
-### BioluminescentBreakingWave
-
-`Scene3D/BioluminescentBreakingWave.frag` · type=scene3d · geom=grid · mood=dark,calm,dreamy · complexity=7
-
-BIOLUMINESCENT BREAKING WAVE: rolling Gerstner swell seen from above the surf line; the crests break into glowing dinoflagellate foam CELLS (not a full-width neon bar), dark troughs carry the photo tint. Audio Reactivity: audioBass -> swell / crest height audioKick -> breaker splash + bio-glow surge audioHigh -> cross-chop ripple audioAdvance -> wave phase (pre-integrated, jump-free) audioZCR -> grain of the foam: hi…
-
-![BioluminescentBreakingWave ruhig (t=8)](img/BioluminescentBreakingWave_A.jpg) ![BioluminescentBreakingWave ruhig (t=16)](img/BioluminescentBreakingWave_B.jpg) ![BioluminescentBreakingWave audio-heiß (t=21)](img/BioluminescentBreakingWave_C.jpg)
 
 
 ### BioluminescentCombJellyCydippid
@@ -19586,15 +18822,6 @@ Lights a tessellated, lobed sculptural bloom shape with restrained shading built
 ![BloomSculpt ruhig (t=8)](img/BloomSculpt_A.jpg) ![BloomSculpt ruhig (t=16)](img/BloomSculpt_B.jpg) ![BloomSculpt audio-heiß (t=21)](img/BloomSculpt_C.jpg)
 
 
-### Blueprint
-
-`Scene3D/Blueprint.frag` · type=scene3d · geom=grid · mood=calm · complexity=4
-
-Renders the morphing body as a cyanotype drafting drawing rather than a lit object: a dark blue paper wash with a screen-space plate grid, a fwidth-based wireframe traced from barycentric coordinates, a silhouette rim, periodic section lines, and a plotter-style measuring sweep. audioAmbient brightens the paper wash and its grid; audioBeat adds an overall brightness pulse to both paper and body; audioLevel strengthen…
-
-![Blueprint ruhig (t=8)](img/Blueprint_A.jpg) ![Blueprint ruhig (t=16)](img/Blueprint_B.jpg) ![Blueprint audio-heiß (t=21)](img/Blueprint_C.jpg)
-
-
 ### BorromeanRingsOrbit
 
 `Scene3D/BorromeanRingsOrbit.frag` · type=scene3d · geom=indirect · mood=calm,bright,dreamy · complexity=4
@@ -19620,6 +18847,13 @@ BOSE-EINSTEIN VORTEX TANGLE: an ultracold condensate cloud of ruby/cyan quantum 
 BOY SURFACE CROSS-CAP IMMERSION: 3D non-orientable immersion of the real projective plane RP^2 without singular points. Displays three-fold rotational symmetry, self-intersecting triple-point core, double-sided Fresnel glow, and continuous photo-palette texturing. audioAdvance -> rotates non-orientable surface sheets through 3D space audioKick -> flashes triple-point self-intersection contact core audioSwell -> enric…
 
 ![BoySurfaceCrossCapImmersion ruhig (t=8)](img/BoySurfaceCrossCapImmersion_A.jpg) ![BoySurfaceCrossCapImmersion ruhig (t=16)](img/BoySurfaceCrossCapImmersion_B.jpg) ![BoySurfaceCrossCapImmersion audio-heiß (t=21)](img/BoySurfaceCrossCapImmersion_C.jpg)
+
+
+### BrassHeavens
+
+`Scene3D/BrassHeavens.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=4
+
+BRASS HEAVENS: an orrery as large as a hall; eight geared wheels carry eight planets round a lamp that is the sun. The lamp is the only strong light: the planets have their day and night from it, and the shadows of wheels and planets sweep over the table's blue enamel. sceneAdvance -> the wheels turn faster where the music has more in it audioBarPhase -> on every beat a wave of light runs outwards from the sun (light…
 
 
 ### BrokenWheel
@@ -19667,15 +18901,6 @@ _(Vorschau eingeschränkt: Sim-Textur/Mehrpass — Bilder unterschätzen die ech
 Two-pass shader for the CathedralGlass.comp rose window: an opaque pass shades the stone tracery with a simple key light, and an order-independent-transparency (weighted-blended OIT) pass shades the glass panes as backlit, emissive stained glass rather than reflective plastic, writing to the accumulation/revealage targets. audioAmbient brightens both the stone and the glass's emissive glow; audioLevel and audioKick b…
 
 ![CathedralGlass ruhig (t=8)](img/CathedralGlass_A.jpg) ![CathedralGlass ruhig (t=16)](img/CathedralGlass_B.jpg) ![CathedralGlass audio-heiß (t=21)](img/CathedralGlass_C.jpg)
-
-
-### CavitationCloudPropeller
-
-`Scene3D/CavitationCloudPropeller.frag` · type=scene3d · geom=indirect · mood=dark,aggressive · complexity=4
-
-Fragment stage for CavitationCloudPropeller: green-blue water with light shafts from above, the propeller in dark bronze, the bubbles as round lenses with a bright rim that flash white as they collapse (the kick lights the collapse), the treble a sparkle on the cloud. Audio Reactivity: audioKick -> collapse flash; audioHigh -> sparkle; audioBass -> shaft glow; audioLevel -> brightness.
-
-![CavitationCloudPropeller ruhig (t=8)](img/CavitationCloudPropeller_A.jpg) ![CavitationCloudPropeller ruhig (t=16)](img/CavitationCloudPropeller_B.jpg) ![CavitationCloudPropeller audio-heiß (t=21)](img/CavitationCloudPropeller_C.jpg)
 
 
 ### ChartRoom
@@ -19768,6 +18993,13 @@ COLD HOLD: a freighter's hold, as cold as the night outside, and the cans that t
 ![ColdHold ruhig (t=8)](img/ColdHold_A.jpg) ![ColdHold ruhig (t=16)](img/ColdHold_B.jpg) ![ColdHold audio-heiß (t=21)](img/ColdHold_C.jpg)
 
 
+### CollisionCathedral
+
+`Scene3D/CollisionCathedral.frag` · type=scene3d · geom=mesh · mood=dark,dreamy,space · complexity=8
+
+COLLISION CATHEDRAL: a particle detector stands open at the end of a cavern, like the rose window of a nave. Twelve sectors, sixteen metres across: from the beam's pipe outwards petals of silicon, a ring of crystals, brass cells with milky windows, the coil's steel, three rings of red iron with chambers and cables between them. The collision point floats before the bowl. With every beat something collides there: trac…
+
+
 ### CometHarvest
 
 `Scene3D/CometHarvest.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,dark,space · complexity=5
@@ -19795,15 +19027,6 @@ COMET TREE: a tree that has taken root on a comet. It drinks the ice and has not
 ![CometTree ruhig (t=8)](img/CometTree_A.jpg) ![CometTree ruhig (t=16)](img/CometTree_B.jpg) ![CometTree audio-heiß (t=21)](img/CometTree_C.jpg)
 
 
-### ConcertCrowd
-
-`Scene3D/ConcertCrowd.frag` · type=scene3d · geom=points · mood=dark,aggressive · complexity=9
-
-Shades a single soft point sprite -- one member of a crowd of concert-goers or their raised phone-light/glow -- as a Gaussian glow, additively blended into the frame. This fragment stage carries no audio uniforms of its own -- vCol (the per-person colour, already audio-modulated per vertex, e.g. cheering brightness on the beat) is the only input, so the crowd's reactivity to the music lives entirely in the companion …
-
-![ConcertCrowd ruhig (t=8)](img/ConcertCrowd_A.jpg) ![ConcertCrowd ruhig (t=16)](img/ConcertCrowd_B.jpg) ![ConcertCrowd audio-heiß (t=21)](img/ConcertCrowd_C.jpg)
-
-
 ### Condensation
 
 `Scene3D/Condensation.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=4
@@ -19811,26 +19034,6 @@ Shades a single soft point sprite -- one member of a crowd of concert-goers or t
 Gas resolving into an object. For most of the scene there is only a slowly stirring volume; then a shape starts to be implied by where the fog is thicker, and by the end the thing is simply there. The migration itself is in the geometry stage. Density without blending: the mesh path draws opaque, so a real volume cannot be accumulated by alpha. Instead each puff DISCARDS most of its fragments on an ordered threshold,…
 
 ![Condensation ruhig (t=8)](img/Condensation_A.jpg) ![Condensation ruhig (t=16)](img/Condensation_B.jpg) ![Condensation audio-heiß (t=21)](img/Condensation_C.jpg)
-
-
-### CoralGrowth
-
-`Scene3D/CoralGrowth.frag` · type=scene3d · geom=indirect · mood=calm · complexity=4
-
-_(Vorschau eingeschränkt: Sim-Textur/Mehrpass — Bilder unterschätzen die echte App)_
-
-Lighting for a growing coral colony: bleached, hard old wood in the interior giving way to pigmented, translucent young tips at the growing edge, wrapped in a cold underwater volume. Colour is driven by growth age (vAge/vHeight) rather than position, with hue taken from a photo-palette arc (imgPalette, keyed by audioChromaHue and audioAdvance, saturation shaped by audioValence). audioKick and audioLevel pump the fluo…
-
-![CoralGrowth ruhig (t=8)](img/CoralGrowth_A.jpg) ![CoralGrowth ruhig (t=16)](img/CoralGrowth_B.jpg) ![CoralGrowth audio-heiß (t=21)](img/CoralGrowth_C.jpg)
-
-
-### CoralReefFluorescence
-
-`Scene3D/CoralReefFluorescence.frag` · type=scene3d · geom=grid · mood=calm,dreamy,bright · complexity=8
-
-CORAL REEF FLUORESCENCE: a reef ridge under UV night light - the coral tips fluoresce in colours drawn from the photo-palette arc (GFP/RFP style), deep-ocean blue ambient below. audioKick -> fluorescence pulse audioSwell -> polyp sway glowP/fluorP -> emission strength
-
-![CoralReefFluorescence ruhig (t=8)](img/CoralReefFluorescence_A.jpg) ![CoralReefFluorescence ruhig (t=16)](img/CoralReefFluorescence_B.jpg) ![CoralReefFluorescence audio-heiß (t=21)](img/CoralReefFluorescence_C.jpg)
 
 
 ### CosmicBoidsVortex
@@ -20076,15 +19279,6 @@ DEEP SEA HYDROTHERMAL CHIMNEY PILLAR: an abyssal black-smoker VENT FIELD -- fift
 ![DeepSeaHydrothermalChimneyPillar ruhig (t=8)](img/DeepSeaHydrothermalChimneyPillar_A.jpg) ![DeepSeaHydrothermalChimneyPillar ruhig (t=16)](img/DeepSeaHydrothermalChimneyPillar_B.jpg) ![DeepSeaHydrothermalChimneyPillar audio-heiß (t=21)](img/DeepSeaHydrothermalChimneyPillar_C.jpg)
 
 
-### DeepSeaVentsEcosystem
-
-`Scene3D/DeepSeaVentsEcosystem.frag` · type=scene3d · geom=indirect · mood=dark,dreamy · complexity=10
-
-Lighting for a hydrothermal-vent ecosystem's particles: colours each one by species (vSpecies) -- sulfur-mineral smoker particles, bioluminescent siphonophores, or tube-worm plume tips -- tinted toward the house photo palette and brightened by its own bio-glow value (vBioGlow). audioKick pumps the overall brightness of every organism, and hueP applies a final preset hue rotation; the photo palette itself follows the …
-
-![DeepSeaVentsEcosystem ruhig (t=8)](img/DeepSeaVentsEcosystem_A.jpg) ![DeepSeaVentsEcosystem ruhig (t=16)](img/DeepSeaVentsEcosystem_B.jpg) ![DeepSeaVentsEcosystem audio-heiß (t=21)](img/DeepSeaVentsEcosystem_C.jpg)
-
-
 ### DeepSpaceArmada
 
 `Scene3D/DeepSpaceArmada.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=4
@@ -20186,24 +19380,6 @@ DOWNSIDE BASE: houses of cloth in the mud, trees a hundred metres high, and rain
 ![DownsideBase ruhig (t=8)](img/DownsideBase_A.jpg) ![DownsideBase ruhig (t=16)](img/DownsideBase_B.jpg) ![DownsideBase audio-heiß (t=21)](img/DownsideBase_C.jpg)
 
 
-### DragonFlight
-
-`Scene3D/DragonFlight.frag` · type=scene3d · geom=points · mood=aggressive,dark · complexity=10
-
-Point-sprite shader shared by every particle of the flying dragon (body scales, wing membranes, fire breath and sky embers): a soft additive glow dot with Gaussian falloff. All of this scene's audio reactivity -- the bar-locked wingbeat (audioBarPhase), the fire breath's intensity on audioDropSlow/audioKick, body shimmer from audioBass/audioSwell, and hue drift from audioChromaHue -- is computed per-particle upstream…
-
-![DragonFlight ruhig (t=8)](img/DragonFlight_A.jpg) ![DragonFlight ruhig (t=16)](img/DragonFlight_B.jpg) ![DragonFlight audio-heiß (t=21)](img/DragonFlight_C.jpg)
-
-
-### DrumSkin
-
-`Scene3D/DrumSkin.frag` · type=scene3d · geom=indirect · mood=aggressive,dark · complexity=8
-
-Lighting for the vibrating drumhead mesh generated by DrumSkin.comp: a thin, tight, slightly iridescent mylar-film material lit by two key lights plus a pair of tight/broad specular highlights, so the Bessel-mode ripples read through the way the surface catches light rather than through flat diffuse shading. Colour is keyed off the signed displacement (vDisp) so crests and troughs read differently, with faint glowing…
-
-![DrumSkin ruhig (t=8)](img/DrumSkin_A.jpg) ![DrumSkin ruhig (t=16)](img/DrumSkin_B.jpg) ![DrumSkin audio-heiß (t=21)](img/DrumSkin_C.jpg)
-
-
 ### DysonSphereCore
 
 `Scene3D/DysonSphereCore.frag` · type=scene3d · geom=cubes · mood=dark,space · complexity=7
@@ -20249,6 +19425,13 @@ Lighting for the whipping comet-ribbon trails: a wide soft glow band across the 
 ![EchoSpiral ruhig (t=8)](img/EchoSpiral_A.jpg) ![EchoSpiral ruhig (t=16)](img/EchoSpiral_B.jpg) ![EchoSpiral audio-heiß (t=21)](img/EchoSpiral_C.jpg)
 
 
+### EmberFlotilla
+
+`Scene3D/EmberFlotilla.frag` · type=scene3d · geom=mesh · mood=calm,dark,dreamy · complexity=2
+
+EMBER FLOTILLA: forty-eight hot-air balloons float over a sea of fog, between towers of rock; nobody is aboard. Their envelopes are cloth that lets light through: the low sun shines through them from outside, their burners from within, so that they glow like lanterns. Every envelope has its own pattern of coloured panels. audioChroma -> the burners: every balloon belongs to a pitch class and glows as loud as it sound…
+
+
 ### EngineHeart
 
 `Scene3D/EngineHeart.frag` · type=scene3d · geom=mesh · mood=dark,energetic,space · complexity=10
@@ -20265,24 +19448,6 @@ ENGINE HEART: the hall in a great ship where its star burns. A vessel of glass a
 ENNEPER MINIMAL SURFACE HYPERFOLD: 220x120 parametric grid of a higher-order self-intersecting Enneper minimal surface. Gaussian curvature shading, double-sided specular glints, and photo texturing mapped along isothermal coordinate patches. audioAdvance -> rotates isometric parameter domain through 3D space audioKick -> flashes Gaussian curvature focal point highlights audioSwell -> widens self-intersecting hyperfol…
 
 ![EnneperMinimalSurfaceHyperfold ruhig (t=8)](img/EnneperMinimalSurfaceHyperfold_A.jpg) ![EnneperMinimalSurfaceHyperfold ruhig (t=16)](img/EnneperMinimalSurfaceHyperfold_B.jpg) ![EnneperMinimalSurfaceHyperfold audio-heiß (t=21)](img/EnneperMinimalSurfaceHyperfold_C.jpg)
-
-
-### EscalatorHallCrossing
-
-`Scene3D/EscalatorHallCrossing.frag` · type=scene3d · geom=indirect · mood=dark,calm,dreamy · complexity=1
-
-ESCALATOR HALL CROSSING (fragment): a station hall with crossing escalators. Steps are ribbed metal treads catching the hall light, the balustrades are glass with the photo behind them, riders are dark silhouettes with a rim, and the advertising panels on the far wall carry the photo lit by chroma classes. The swell is the hall light, the spectrum runs along the step edges as a comb of colour, the kick lifts the pane…
-
-![EscalatorHallCrossing ruhig (t=8)](img/EscalatorHallCrossing_A.jpg) ![EscalatorHallCrossing ruhig (t=16)](img/EscalatorHallCrossing_B.jpg) ![EscalatorHallCrossing audio-heiß (t=21)](img/EscalatorHallCrossing_C.jpg)
-
-
-### EuropaChaosTerrain
-
-`Scene3D/EuropaChaosTerrain.frag` · type=scene3d · geom=patches · mood=space,calm,dark · complexity=2
-
-EUROPA CHAOS TERRAIN: blue-white ice rafts in a matrix of rubble ice, the rust-red lineae along the raft edges, and -- the reason to be here -- the ocean beneath, whose light wells up through the seams with the sub-bass. Low sunlight (the swell) rakes across the rafts; the kick sparks frost on the ridges; the photo is the ice texture. Camera height fixed. Audio Reactivity: audioSubBass -> ocean light through the seam…
-
-![EuropaChaosTerrain ruhig (t=8)](img/EuropaChaosTerrain_A.jpg) ![EuropaChaosTerrain ruhig (t=16)](img/EuropaChaosTerrain_B.jpg) ![EuropaChaosTerrain audio-heiß (t=21)](img/EuropaChaosTerrain_C.jpg)
 
 
 ### ExoticStation
@@ -20330,15 +19495,6 @@ Cuts a single feather's silhouette out of its quad and shades it as a backlit, b
 ![FeatherStorm ruhig (t=8)](img/FeatherStorm_A.jpg) ![FeatherStorm ruhig (t=16)](img/FeatherStorm_B.jpg) ![FeatherStorm audio-heiß (t=21)](img/FeatherStorm_C.jpg)
 
 
-### FerrisWheelNight
-
-`Scene3D/FerrisWheelNight.frag` · type=scene3d · geom=indirect · mood=dark,dreamy · complexity=7
-
-Fragment stage for FerrisWheelNight: a night sky with round stars, the fairground below as the photo lit by stalls (the swell), the wheel's spokes and rim strung with round lamps whose patterns run with the spectrum bands (spoke i = band i, lamps along the spoke light up to the band's level; the rim lamps chase on the clock), the cabins as photo boxes with lit windows, the kick a flash of the hub star. Audio Reactivi…
-
-![FerrisWheelNight ruhig (t=8)](img/FerrisWheelNight_A.jpg) ![FerrisWheelNight ruhig (t=16)](img/FerrisWheelNight_B.jpg) ![FerrisWheelNight audio-heiß (t=21)](img/FerrisWheelNight_C.jpg)
-
-
 ### FiberopticLightLoom
 
 `Scene3D/FiberopticLightLoom.frag` · type=scene3d · geom=ribbon · mood=bright · complexity=10
@@ -20357,6 +19513,13 @@ Shades one firefly as a soft radial glow sprite (a Gaussian falloff from the poi
 ![FireflyField ruhig (t=8)](img/FireflyField_A.jpg) ![FireflyField ruhig (t=16)](img/FireflyField_B.jpg) ![FireflyField audio-heiß (t=21)](img/FireflyField_C.jpg)
 
 
+### FireflyGrove
+
+`Scene3D/FireflyGrove.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,dark · complexity=7
+
+FIREFLY GROVE: a stream through a grove of giant bamboo at night, and fireflies that find a common beat. A light stands in the haze at the stream's end; the culms are dark before it and wear the photo, which is thrown on them from behind the camera like a picture on a stage. The water mirrors all of it. The fireflies glow each for itself at first; within half a minute they agree, and their light runs up the stream as…
+
+
 ### Fireworks
 
 `Scene3D/Fireworks.frag` · type=scene3d · geom=points · mood=bright · complexity=10
@@ -20364,6 +19527,13 @@ Shades one firefly as a soft radial glow sprite (a Gaussian falloff from the poi
 Shades one firework spark as a soft radial glow point (additive blending), a tight Gaussian falloff from the point-sprite center that lets overlapping sparks pool into brighter bursts of light. This fragment shader declares no audio uniforms of its own; the spark's audio-reactive color and brightness (vCol) are computed per-vertex by the companion vertex shader and only shaped here by the radial falloff.
 
 ![Fireworks ruhig (t=8)](img/Fireworks_A.jpg) ![Fireworks ruhig (t=16)](img/Fireworks_B.jpg) ![Fireworks audio-heiß (t=21)](img/Fireworks_C.jpg)
+
+
+### FlapCanyon
+
+`Scene3D/FlapCanyon.frag` · type=scene3d · geom=mesh · mood=dark,electronic,cinematic · complexity=6
+
+FLAP CANYON: walls of split-flap modules, thousands of them, on whose cards the photo is printed. Every module is a machine: a housing of dark steel, a stack of cards on a drum, one card that falls. Every two bars a wave runs over the walls, along them, in rings, aslant or from many places at once, and one picture turns into the next card by card: the photo over the whole wall, in fields, panel by panel, as lozenges.…
 
 
 ### Fleet
@@ -20391,6 +19561,20 @@ Fragment stage for FleetJump: hulls from their own material, drives spooling up 
 Shades a twisting flow ribbon as a thin, two-sided, iridescent surface -- lit from both faces since a ribbon has no volume, with a tight specular flash that fires when a twisting face swings toward the camera and a fresnel-driven iridescent hue shift like a thin film. audioHigh brightens the specular flash, audioLevel strengthens the iridescent fresnel glow, audioKick brightens a pulse that continually travels along …
 
 ![FlowRibbons ruhig (t=8)](img/FlowRibbons_A.jpg) ![FlowRibbons ruhig (t=16)](img/FlowRibbons_B.jpg) ![FlowRibbons audio-heiß (t=21)](img/FlowRibbons_C.jpg)
+
+
+### FogHarp
+
+`Scene3D/FogHarp.frag` · type=scene3d · geom=mesh · mood=calm,dark,dreamy · complexity=4
+
+FOG HARP: a suspension bridge without an end over a sea of fog, by night; its hangers are the strings of a harp. Towers of riveted steel stand half a kilometre apart, floodlit from their feet; between them the cables hang in their curves with a lamp at every hanger. The long strings beside the towers are the bass, the short ones in the middle of a span the treble: each shines from the roadway up as far as its band is…
+
+
+### FoldingRings
+
+`Scene3D/FoldingRings.frag` · type=scene3d · geom=mesh · mood=dark,electronic,psychedelic · complexity=4
+
+FOLDING RINGS: kaleidocycles as large as houses, rings of tetrahedra that turn inside out without end. Every link is a tetrahedron of brass frames and lit glass, hinged to the next at two opposite edges; the ring as a whole turns through its own middle, and with every quarter of the turn other faces come to the front. The photo is in the glass, mirrored at every hinge, so a ring is a kaleidoscope whose mirrors move. …
 
 
 ### FortressStation
@@ -20438,15 +19622,6 @@ GATE WINDOW: a ring a kilometre across, and in it the sky of another star. Throu
 ![GateWindow ruhig (t=8)](img/GateWindow_A.jpg) ![GateWindow ruhig (t=16)](img/GateWindow_B.jpg) ![GateWindow audio-heiß (t=21)](img/GateWindow_C.jpg)
 
 
-### GearWorks
-
-`Scene3D/GearWorks.frag` · type=scene3d · geom=cubes · mood=aggressive,dark · complexity=10
-
-Shades a gear-mechanism face as flat brass with machined, luminous edges: distance from each cube corner (vCorner) picks out the beveled edge lines and brightens them against a dim flat face. This fragment shader declares no audio uniforms directly; its color (vCol) is computed per-vertex by the companion vertex shader, so any audio reactivity arrives already baked into that per-vertex color.
-
-![GearWorks ruhig (t=8)](img/GearWorks_A.jpg) ![GearWorks ruhig (t=16)](img/GearWorks_B.jpg) ![GearWorks audio-heiß (t=21)](img/GearWorks_C.jpg)
-
-
 ### GeomagneticDynamoCore
 
 `Scene3D/GeomagneticDynamoCore.frag` · type=scene3d · geom=indirect · mood=dark,aggressive · complexity=8
@@ -20465,24 +19640,6 @@ GEOTHERMAL FUMAROLE MINERAL SPIRES: Deep-sea hydrothermal vent chimneys and volc
 ![GeothermalFumaroleMineralSpires ruhig (t=8)](img/GeothermalFumaroleMineralSpires_A.jpg) ![GeothermalFumaroleMineralSpires ruhig (t=16)](img/GeothermalFumaroleMineralSpires_B.jpg) ![GeothermalFumaroleMineralSpires audio-heiß (t=21)](img/GeothermalFumaroleMineralSpires_C.jpg)
 
 
-### GlacierCalvingFront
-
-`Scene3D/GlacierCalvingFront.frag` · type=scene3d · geom=indirect · mood=calm,bright · complexity=2
-
-Fragment stage for GlacierCalvingFront: a grey polar sky, the cliff face of blue-white ice carrying the photo as its crevasse pattern and lit from within by the bass, the sea dark with the cliff reflected, slabs as photo ice, spray as round white drops, the kick a flash along the fresh calving scar. Audio Reactivity: audioBass -> ice glow; audioKick -> scar flash; audioSwell -> daylight; audioHigh -> spray sparkle; a…
-
-![GlacierCalvingFront ruhig (t=8)](img/GlacierCalvingFront_A.jpg) ![GlacierCalvingFront ruhig (t=16)](img/GlacierCalvingFront_B.jpg) ![GlacierCalvingFront audio-heiß (t=21)](img/GlacierCalvingFront_C.jpg)
-
-
-### GlacierTessellation
-
-`Scene3D/GlacierTessellation.frag` · type=scene3d · geom=patches · mood=calm,bright · complexity=1
-
-GLACIER TESSELLATION: low flight over tessellated glacier ice - white/blue subsurface-scattering ice with crevasse light from INSIDE, tinted by the photo palette; the terrain streams beneath the camera. audioAdvance -> flight speed audioKick -> crevasse flash audioBass -> ice-wave heave
-
-![GlacierTessellation ruhig (t=8)](img/GlacierTessellation_A.jpg) ![GlacierTessellation ruhig (t=16)](img/GlacierTessellation_B.jpg) ![GlacierTessellation audio-heiß (t=21)](img/GlacierTessellation_C.jpg)
-
-
 ### GlassNaveFlight
 
 `Scene3D/GlassNaveFlight.frag` · type=scene3d · geom=indirect · mood=bright,dreamy,calm · complexity=4
@@ -20490,15 +19647,6 @@ GLACIER TESSELLATION: low flight over tessellated glacier ice - white/blue subsu
 Fragment stage for GlassNaveFlight: stone (pillars, floor) and sky in the opaque pass, backlit glass panes in the weighted-blended OIT pass. Each pane's glow is its spectrum band; the sun's height and colour come from the host day clock; the floor takes the coloured light of the panes as a soft wash. Declares oitPass, so the host runs the transparent pass. Audio Reactivity: audioSpectrum[32] -> pane glow (light); aud…
 
 ![GlassNaveFlight ruhig (t=8)](img/GlassNaveFlight_A.jpg) ![GlassNaveFlight ruhig (t=16)](img/GlassNaveFlight_B.jpg) ![GlassNaveFlight audio-heiß (t=21)](img/GlassNaveFlight_C.jpg)
-
-
-### GlassVesselsOIT
-
-`Scene3D/GlassVesselsOIT.frag` · type=scene3d · geom=indirect · mood=calm,bright,dreamy · complexity=3
-
-GLASS VESSELS: two-pass shader. Opaque pass: the back wall (the photo as a lit studio wall) and the shelf. OIT pass: the glass -- each vessel tinted by its pitch class, the photo refracted through it (the wall image sampled along the refracted ray), a Fresnel reflection, a specular highlight; the class that sounds fills its vessel with light (the chroma as the liquid level glow), the kick sparks the highlights, the t…
-
-![GlassVesselsOIT ruhig (t=8)](img/GlassVesselsOIT_A.jpg) ![GlassVesselsOIT ruhig (t=16)](img/GlassVesselsOIT_B.jpg) ![GlassVesselsOIT audio-heiß (t=21)](img/GlassVesselsOIT_C.jpg)
 
 
 ### GoldenMirror
@@ -20526,15 +19674,6 @@ GRAPHENE GYROID TRIPLY PERIODIC MINIMAL SURFACE: 220x120 heightfield grid of a c
 Shades a field of grass with three materials picked by vKind: a photo-tinted sky gradient, a soil-to-lawn ground plane, and individual blades shaded mostly by occlusion along their own length (dark base, lit tip) plus backlit translucency and large-scale patchiness so the sward doesn't read as a flat green mat. audioLevel brightens a warm sky glow band, audioAmbient lifts soil brightness and blade backlight transluce…
 
 ![GrassField ruhig (t=8)](img/GrassField_A.jpg) ![GrassField ruhig (t=16)](img/GrassField_B.jpg) ![GrassField audio-heiß (t=21)](img/GrassField_C.jpg)
-
-
-### GrowthTree
-
-`Scene3D/GrowthTree.frag` · type=scene3d · geom=indirect · mood=calm · complexity=6
-
-Shades the grown grove with three materials picked by vKind: bark that warms from dark trunk to lighter young wood along vDepth with an inner sap-glow near the tips, leaves lit mainly by backlit translucency, and the forest floor, whose far reaches dissolve into a palette-tinted mist; a cool counter-light keeps the far side of the trunks from going flat black. audioChromaHue picks the sap-glow, leaf and ground-mist h…
-
-![GrowthTree ruhig (t=8)](img/GrowthTree_A.jpg) ![GrowthTree ruhig (t=16)](img/GrowthTree_B.jpg) ![GrowthTree audio-heiß (t=21)](img/GrowthTree_C.jpg)
 
 
 ### GyroRings
@@ -20636,15 +19775,6 @@ Shades one strand of a Hopf-torus / Clifford-torus tube lattice: blends its per-
 ![HopfTorusCliffordKlein ruhig (t=8)](img/HopfTorusCliffordKlein_A.jpg) ![HopfTorusCliffordKlein ruhig (t=16)](img/HopfTorusCliffordKlein_B.jpg) ![HopfTorusCliffordKlein audio-heiß (t=21)](img/HopfTorusCliffordKlein_C.jpg)
 
 
-### HotAirBalloonDawn
-
-`Scene3D/HotAirBalloonDawn.frag` · type=scene3d · geom=indirect · mood=calm,bright,dreamy · complexity=3
-
-Fragment stage for HotAirBalloonDawn: a dawn sky (orange to blue) with the sun on the horizon and the swell as its strength, the misty field below as the photo, the envelopes in gores of the photo tinted per balloon and lit from the east, the baskets in wicker, the burners flaring on the kick and glowing into the envelope from below. Audio Reactivity: audioKick -> burner flare; audioSwell -> sunrise; audioBass -> bur…
-
-![HotAirBalloonDawn ruhig (t=8)](img/HotAirBalloonDawn_A.jpg) ![HotAirBalloonDawn ruhig (t=16)](img/HotAirBalloonDawn_B.jpg) ![HotAirBalloonDawn audio-heiß (t=21)](img/HotAirBalloonDawn_C.jpg)
-
-
 ### HubStation
 
 `Scene3D/HubStation.frag` · type=scene3d · geom=mesh · mood=dark,space · complexity=1
@@ -20744,15 +19874,6 @@ Additive point-sprite shader for a bloom of bioluminescent jellyfish, rendering 
 ![Jellyfish ruhig (t=8)](img/Jellyfish_A.jpg) ![Jellyfish ruhig (t=16)](img/Jellyfish_B.jpg) ![Jellyfish audio-heiß (t=21)](img/Jellyfish_C.jpg)
 
 
-### JellyfishBioluminescenceAbyss
-
-`Scene3D/JellyfishBioluminescenceAbyss.frag` · type=scene3d · geom=indirect · mood=calm,dark,dreamy · complexity=10
-
-Shades the abyssal medusae bells and tentacle curtains generated by JellyfishBioluminescenceAbyss.comp: translucent cyan-to-violet bell material blended toward a warm pulse colour wherever bioluminescence fires along a tentacle. Per-vertex vTentacle (0..1 across a strand) and vBioGlow (pulse strength), both baked by the compute generator, mix the bell and pulse colours and scale overall brightness. Colour is tinted t…
-
-![JellyfishBioluminescenceAbyss ruhig (t=8)](img/JellyfishBioluminescenceAbyss_A.jpg) ![JellyfishBioluminescenceAbyss ruhig (t=16)](img/JellyfishBioluminescenceAbyss_B.jpg) ![JellyfishBioluminescenceAbyss audio-heiß (t=21)](img/JellyfishBioluminescenceAbyss_C.jpg)
-
-
 ### JumpArrival
 
 `Scene3D/JumpArrival.frag` · type=scene3d · geom=mesh · mood=dark,energetic,space · complexity=5
@@ -20760,15 +19881,6 @@ Shades the abyssal medusae bells and tentacle curtains generated by JellyfishBio
 JUMP ARRIVAL: a freighter falls out of the jump and sheds its speed in three dumps. An empty sky; then the ship is there, drawn out along its course and snapping to its own length. It still runs close to light: the stars crowd together ahead of the bow, blue, and are thin and red astern. Three times the vanes load and throw speed away -- a wave of light runs down the hull and out into the dark -- and each time the st…
 
 ![JumpArrival ruhig (t=8)](img/JumpArrival_A.jpg) ![JumpArrival ruhig (t=16)](img/JumpArrival_B.jpg) ![JumpArrival audio-heiß (t=21)](img/JumpArrival_C.jpg)
-
-
-### KaleidocycleFold
-
-`Scene3D/KaleidocycleFold.frag` · type=scene3d · geom=indirect · mood=bright,calm,psychedelic · complexity=3
-
-Fragment stage for KaleidocycleFold: a paper-craft desk (the photo as the cutting mat), the ring's faces as photo triangles -- each tetrahedron its own tint, each face lit by a spectrum band (24 faces, bands cycling) -- with paper-fold creases at the edges and a shading from a screen-space normal; the kick a flash on the topmost faces, the treble the paper sheen. Audio Reactivity: audioSpectrum[32] -> face light; aud…
-
-![KaleidocycleFold ruhig (t=8)](img/KaleidocycleFold_A.jpg) ![KaleidocycleFold ruhig (t=16)](img/KaleidocycleFold_B.jpg) ![KaleidocycleFold audio-heiß (t=21)](img/KaleidocycleFold_C.jpg)
 
 
 ### KaleidoDome
@@ -20789,6 +19901,13 @@ Lighting for the growing, mirror-replicated DLA organism from KaleidoscopeOrgani
 ![KaleidoscopeOrganism ruhig (t=8)](img/KaleidoscopeOrganism_A.jpg) ![KaleidoscopeOrganism ruhig (t=16)](img/KaleidoscopeOrganism_B.jpg) ![KaleidoscopeOrganism audio-heiß (t=21)](img/KaleidoscopeOrganism_C.jpg)
 
 
+### KaleidoShipChamber
+
+`Scene3D/KaleidoShipChamber.frag` · type=scene3d · geom=mesh · mood=dreamy,psychedelic,space · complexity=5
+
+KALEIDO SHIP CHAMBER: a kaleidoscope whose chamber holds a star freighter, or a station. Two mirrors stand before the eye, and between them the craft turns, close enough to read its plates and windows; behind it lies the open sky with the photo's colours as a nebula. The mirrors make a rose of it: hulls grow out of each other along the mirrors, close to rings, open to stars, and every petal is the whole craft again, …
+
+
 ### KelpForest
 
 `Scene3D/KelpForest.frag` · type=scene3d · geom=ribbon · mood=calm · complexity=10
@@ -20798,13 +19917,11 @@ Shades one kelp-blade ribbon of an underwater forest: a soft translucent body wi
 ![KelpForest ruhig (t=8)](img/KelpForest_A.jpg) ![KelpForest ruhig (t=16)](img/KelpForest_B.jpg) ![KelpForest audio-heiß (t=21)](img/KelpForest_C.jpg)
 
 
-### KelvinHelmholtzCloudWaves
+### KelpSanctum
 
-`Scene3D/KelvinHelmholtzCloudWaves.frag` · type=scene3d · geom=grid · mood=calm,dreamy,bright · complexity=9
+`Scene3D/KelpSanctum.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,ambient · complexity=3
 
-Shades a 220x120 heightfield of rolling cloud billows shaped by Kelvin-Helmholtz shear instability, lit as a sunset sky (dusk indigo troughs, amber crests, white cloud caps). The billow geometry, palette mixing and audio response (audioBass swelling the wave height, audioKick puffing the crests, audioChromaHue and hueP rotating the sky hue, audioLevel scaling brightness) are all computed upstream in KelvinHelmholtzCl…
-
-![KelvinHelmholtzCloudWaves ruhig (t=8)](img/KelvinHelmholtzCloudWaves_A.jpg) ![KelvinHelmholtzCloudWaves ruhig (t=16)](img/KelvinHelmholtzCloudWaves_B.jpg) ![KelvinHelmholtzCloudWaves audio-heiß (t=21)](img/KelvinHelmholtzCloudWaves_C.jpg)
+KELP SANCTUM: under water in a forest of giant kelp; three shoals of silver fish wind through its columns. The light comes down from the surface in shafts that wander with the waves; the blades are lit through, the fish are mirrors for the water around them. Along every fish runs a row of small lights. audioSpectrum -> the shoal is a spectrum: the lights glow as loud as their band, the bass at the head audioBarPhase …
 
 
 ### KelvinWakeShipWavePattern
@@ -20834,15 +19951,6 @@ Shades one facet of the Miura-ori origami sheet folded by KineticTesseractOrigam
 ![KineticTesseractOrigami ruhig (t=8)](img/KineticTesseractOrigami_A.jpg) ![KineticTesseractOrigami ruhig (t=16)](img/KineticTesseractOrigami_B.jpg) ![KineticTesseractOrigami audio-heiß (t=21)](img/KineticTesseractOrigami_C.jpg)
 
 
-### KiteFestival
-
-`Scene3D/KiteFestival.frag` · type=scene3d · geom=indirect · mood=bright,calm,dreamy · complexity=3
-
-Fragment stage for KiteFestival: a bright windy sky with cloud streaks, a green hillside carrying the photo as its patchwork of fields, kites as photo diamonds with bright spars, tails in palette colours that sparkle with the treble, and the kick lighting the kite edges. Audio Reactivity: audioHigh -> tail sparkle; audioKick -> kite edges; audioSwell -> sunlight; audioLevel -> brightness.
-
-![KiteFestival ruhig (t=8)](img/KiteFestival_A.jpg) ![KiteFestival ruhig (t=16)](img/KiteFestival_B.jpg) ![KiteFestival audio-heiß (t=21)](img/KiteFestival_C.jpg)
-
-
 ### LanternFestival
 
 `Scene3D/LanternFestival.frag` · type=scene3d · geom=mesh · mood=bright,calm,dreamy,space · complexity=10
@@ -20850,6 +19958,13 @@ Fragment stage for KiteFestival: a bright windy sky with cloud streaks, a green 
 LANTERN FESTIVAL: once a year a station lets its lanterns go, one for everybody who is out there. Paper on frames of wood: globes and drums, stars, fishes, lotus flowers, little boats, little ships, the station itself in paper. They rise past the camera out of the dark over the world's night side, turning and swinging, more and more of them until they are points. Behind them the station, every window lit. sceneTime -…
 
 ![LanternFestival ruhig (t=8)](img/LanternFestival_A.jpg) ![LanternFestival ruhig (t=16)](img/LanternFestival_B.jpg) ![LanternFestival audio-heiß (t=21)](img/LanternFestival_C.jpg)
+
+
+### LanternWheels
+
+`Scene3D/LanternWheels.frag` · type=scene3d · geom=mesh · mood=calm,dark,dreamy · complexity=5
+
+LANTERN WHEELS: an avenue of great wheels over dark water, their spokes hung with lamps, lanterns in their rims. Each wheel is a hundred and twenty metres across: thirty-two lattice spokes in two planes, some two thousand six hundred lamps, a hollow hub that one can fly through, thirty-two cabins whose windows show the photo like painted glass. The lamps draw figures from the middle to the rim: rings, petals, crossin…
 
 
 ### LargeHadronCollision
@@ -20978,13 +20093,11 @@ Renders an 8/10-fold (rolled per activation via sceneSeed) mirrored plasma roset
 ![MandalaGrid ruhig (t=8)](img/MandalaGrid_A.jpg) ![MandalaGrid ruhig (t=16)](img/MandalaGrid_B.jpg) ![MandalaGrid audio-heiß (t=21)](img/MandalaGrid_C.jpg)
 
 
-### MangroveRootsTide
+### MarbleSpiral
 
-`Scene3D/MangroveRootsTide.frag` · type=scene3d · geom=indirect · mood=dark,calm,dreamy · complexity=3
+`Scene3D/MarbleSpiral.frag` · type=scene3d · geom=mesh · mood=dark,dreamy,cinematic · complexity=5
 
-MANGROVE ROOTS TIDE (fragment): standing in the shallows among prop roots. Light comes down through the surface as a moving net of caustics that lands on the bed and on every root; the water is green and thickens with distance; fish flicker silver as they turn. The tide level rides the swell, the bass is the depth colour, the treble the caustic sparkle, the kick a fish flashing its flank. Audio Reactivity: audioSwell…
-
-![MangroveRootsTide ruhig (t=8)](img/MangroveRootsTide_A.jpg) ![MangroveRootsTide ruhig (t=16)](img/MangroveRootsTide_B.jpg) ![MangroveRootsTide audio-heiß (t=21)](img/MangroveRootsTide_C.jpg)
+MARBLE SPIRAL: a marble run without end, brass rails in the dark on which balls of glass run, each with a light in it. Three spirals wind down round a column clad in enamel, the photo on it, toothed rings turning round it; or seven tracks twist round the way through open space, with corkscrews of their own and portals between. The balls bend the photo as glass does; the brass mirrors it. audioBarPhase -> the balls ru…
 
 
 ### MedusaShoal
@@ -21268,15 +20381,6 @@ Shades the 220x120 heightfield of optical Moire superlattice fringes built in Mo
 ![MoireHyperInterference ruhig (t=8)](img/MoireHyperInterference_A.jpg) ![MoireHyperInterference ruhig (t=16)](img/MoireHyperInterference_B.jpg) ![MoireHyperInterference audio-heiß (t=21)](img/MoireHyperInterference_C.jpg)
 
 
-### MonarchRoostTree
-
-`Scene3D/MonarchRoostTree.frag` · type=scene3d · geom=indirect · mood=calm,bright,dreamy · complexity=3
-
-Fragment stage for MonarchRoostTree: a misty forest of the photo behind, the fir in dark green-brown, the wings orange with black veins and white-dotted margins, the photo showing through as the orange field (a wing-shaped cut of it), flying ones brighter in the sun; the kick a flash of sun through the boughs, the treble a shimmer on the wings. Audio Reactivity: audioSwell -> sun (and wing opening in the generator); …
-
-![MonarchRoostTree ruhig (t=8)](img/MonarchRoostTree_A.jpg) ![MonarchRoostTree ruhig (t=16)](img/MonarchRoostTree_B.jpg) ![MonarchRoostTree audio-heiß (t=21)](img/MonarchRoostTree_C.jpg)
-
-
 ### MonolithField
 
 `Scene3D/MonolithField.frag` · type=scene3d · geom=cubes · mood=dark,dreamy · complexity=9
@@ -21349,15 +20453,6 @@ NEBULA TRAWLERS: boats that fish for light in a cloud between the stars. Each dr
 ![NebulaTrawlers ruhig (t=8)](img/NebulaTrawlers_A.jpg) ![NebulaTrawlers ruhig (t=16)](img/NebulaTrawlers_B.jpg) ![NebulaTrawlers audio-heiß (t=21)](img/NebulaTrawlers_C.jpg)
 
 
-### NeonHighwayDrive
-
-`Scene3D/NeonHighwayDrive.frag` · type=scene3d · geom=grid · mood=dark,aggressive · complexity=6
-
-Shades the NeonHighwayDrive heightfield: a dark asphalt road strip lit by a headlight cone that travels with the camera, neon-tinted centre and edge lines, glowing roadside pylons (vPylonGlow, baked per-vertex from the height/kick pulse), and image-palette-tinted terrain either side that dims into distance haze. audioKick brightens the pylon glow and headlight reach; this stage reads no other audio directly, since dr…
-
-![NeonHighwayDrive ruhig (t=8)](img/NeonHighwayDrive_A.jpg) ![NeonHighwayDrive ruhig (t=16)](img/NeonHighwayDrive_B.jpg) ![NeonHighwayDrive audio-heiß (t=21)](img/NeonHighwayDrive_C.jpg)
-
-
 ### NeuralAxonSynapseCloud
 
 `Scene3D/NeuralAxonSynapseCloud.frag` · type=scene3d · geom=points · mood=aggressive,dark · complexity=10
@@ -21419,15 +20514,6 @@ NONLINEAR LASER PLASMA WAKEFIELD ACCELERATOR: Laser plasma wakefield acceleratio
 OBSERVATION LOUNGE: a room with one wall of glass in a turning station, and the whole sky going round. Sofas, trees in tubs, lamps on long cords; people sit, stand at the rail, talk. The room rides in a wheel, so what lies outside turns: the stars, a world with its limb of air, the ship lying off the hub, once round in somewhat over a minute. sceneTime -> the sky's turning, the camera's stroll sceneProgress -> the st…
 
 ![ObservationLounge ruhig (t=8)](img/ObservationLounge_A.jpg) ![ObservationLounge ruhig (t=16)](img/ObservationLounge_B.jpg) ![ObservationLounge audio-heiß (t=21)](img/ObservationLounge_C.jpg)
-
-
-### Ocean
-
-`Scene3D/Ocean.frag` · type=scene3d · geom=patches · mood=calm · complexity=10
-
-Shades the tessellated ocean surface: a Fresnel mix between the water body colour and a reflected sky built from the current slideshow photo. audioLevel lifts the water body's brightness, audioHigh sharpens the sun glitter's specular lobe, audioKick pumps the foam on breaking crests, audioSubBass drives a subsurface glow in the wave backs, audioBeat adds a final overall pulse, and audioChromaHue nudges the water's hu…
-
-![Ocean ruhig (t=8)](img/Ocean_A.jpg) ![Ocean ruhig (t=16)](img/Ocean_B.jpg) ![Ocean audio-heiß (t=21)](img/Ocean_C.jpg)
 
 
 ### OceanAbyssalBrinePool
@@ -21513,15 +20599,6 @@ Shades the folded Miura-ori sheet as tight-specular metallic foil, so each flat 
 ![Origami ruhig (t=8)](img/Origami_A.jpg) ![Origami ruhig (t=16)](img/Origami_B.jpg) ![Origami audio-heiß (t=21)](img/Origami_C.jpg)
 
 
-### OrreryBrass
-
-`Scene3D/OrreryBrass.frag` · type=scene3d · geom=indirect · mood=calm,dark,dreamy · complexity=6
-
-Fragment stage for OrreryBrass: a dark study (the photo as the bookshelves), the brass base engraved with rings, the arms and column in warm brass, the sun lamp glowing with the bass, the planets as photo spheres lit from the sun side (the orbit angle gives the terminator), moons as small ivory beads; the kick glints the brass, the treble the engraving. Audio Reactivity: audioBass -> sun lamp; audioKick -> brass glin…
-
-![OrreryBrass ruhig (t=8)](img/OrreryBrass_A.jpg) ![OrreryBrass ruhig (t=16)](img/OrreryBrass_B.jpg) ![OrreryBrass audio-heiß (t=21)](img/OrreryBrass_C.jpg)
-
-
 ### OscilloRings
 
 `Scene3D/OscilloRings.frag` · type=scene3d · geom=ribbon · mood=bright · complexity=10
@@ -21558,13 +20635,11 @@ Renders one particle of the mirror-kaleidoscope tunnel-flight point cloud as a t
 ![ParticleTunnelFlight ruhig (t=8)](img/ParticleTunnelFlight_A.jpg) ![ParticleTunnelFlight ruhig (t=16)](img/ParticleTunnelFlight_B.jpg) ![ParticleTunnelFlight audio-heiß (t=21)](img/ParticleTunnelFlight_C.jpg)
 
 
-### PermafrostPolygons
+### PatchHall
 
-`Scene3D/PermafrostPolygons.frag` · type=scene3d · geom=patches · mood=calm,bright,dreamy · complexity=2
+`Scene3D/PatchHall.frag` · type=scene3d · geom=mesh · mood=dark,electronic,cinematic · complexity=7
 
-PERMAFROST POLYGONS: the tundra from a low flight -- ice-wedge polygons rimmed with ridges of moss and cotton grass, the troughs between them flooded, every pond a mirror of the sky (the photo). The ponds brighten with the bass (the sky light in them), frost glints on the ridges with the treble, the low arctic sun is the swell, the kick a bird lifting as a flash of white. Camera height fixed. Audio Reactivity: audioB…
-
-![PermafrostPolygons ruhig (t=8)](img/PermafrostPolygons_A.jpg) ![PermafrostPolygons ruhig (t=16)](img/PermafrostPolygons_B.jpg) ![PermafrostPolygons audio-heiß (t=21)](img/PermafrostPolygons_C.jpg)
+PATCH HALL: a modular synthesiser as large as a cathedral. Racks of eight modules, 24 m wide, stand as the walls of a hall that lean together overhead, or lie as the floor of a valley over which one flies, the knobs like towers. Cables as thick as an arm hang from jack to jack, across the hall too, and light runs through them. The photo is on the faceplates, over all racks, and on the screens. audioBarPhase -> the li…
 
 
 ### PhotoCarousel
@@ -21657,6 +20732,13 @@ _(Vorschau eingeschränkt: Sim-Textur/Mehrpass — Bilder unterschätzen die ech
 Shades the shadow-mapped pillar hall: a warm sun-and-sky lit tiled floor and fluted colonnade with a cool second shadow-casting rim/fill light, plus an emissive band climbing the pillars. Both shadow terms are VISIBILITY MULTIPLIERS with a floor, not gates: the hall stays lit and legible even if a depth-map lookup returns nothing, and a working map still darkens what it occludes. audioLevel brightens the sun term, au…
 
 ![PillarHall ruhig (t=8)](img/PillarHall_A.jpg) ![PillarHall ruhig (t=16)](img/PillarHall_B.jpg) ![PillarHall audio-heiß (t=21)](img/PillarHall_C.jpg)
+
+
+### PinnedMelody
+
+`Scene3D/PinnedMelody.frag` · type=scene3d · geom=mesh · mood=calm,dark,dreamy · complexity=5
+
+PINNED MELODY: the inside of a music box, large as a hall; the barrel turns, its pins lift the comb's steel teeth. The pins are a tune: broken chords, a bass, a melody. A tooth is bent up by the pin that comes along, slips off it and trembles; in that moment it lights up. A lamp hangs over brass, blued screws and walnut, a tall window stands behind them; in the dark hang other lamps, out of focus. audioSpectrum -> th…
 
 
 ### Planet4D
@@ -21848,15 +20930,6 @@ RAIN PORT: a landing field on a wet world at night, ships coming down through th
 ![RainPort ruhig (t=8)](img/RainPort_A.jpg) ![RainPort ruhig (t=16)](img/RainPort_B.jpg) ![RainPort audio-heiß (t=21)](img/RainPort_C.jpg)
 
 
-### RegattaSpinnakers
-
-`Scene3D/RegattaSpinnakers.frag` · type=scene3d · geom=indirect · mood=bright,calm · complexity=1
-
-Fragment stage for RegattaSpinnakers: a bright sea sky, the sea as the photo in blue-green with whitecaps on the bass, the spinnakers as photo panels tinted per boat and lit by the sun (brighter on the belly), dark hulls, masts, white wakes; the kick a gust flash on the sails, the treble the spray sparkle. Audio Reactivity: audioBass -> whitecaps; audioKick -> gust flash; audioHigh -> spray sparkle; audioSwell -> win…
-
-![RegattaSpinnakers ruhig (t=8)](img/RegattaSpinnakers_A.jpg) ![RegattaSpinnakers ruhig (t=16)](img/RegattaSpinnakers_B.jpg) ![RegattaSpinnakers audio-heiß (t=21)](img/RegattaSpinnakers_C.jpg)
-
-
 ### RelativisticAccretionTorusMHD
 
 `Scene3D/RelativisticAccretionTorusMHD.frag` · type=scene3d · geom=grid · mood=dark · complexity=3
@@ -21938,15 +21011,6 @@ RYDBERG ATOM QUANTUM SIMULATOR ARRAY: 59,319 neutral alkali atoms trapped in a 3
 ![RydbergAtomQuantumSimulatorArray ruhig (t=8)](img/RydbergAtomQuantumSimulatorArray_A.jpg) ![RydbergAtomQuantumSimulatorArray ruhig (t=16)](img/RydbergAtomQuantumSimulatorArray_B.jpg) ![RydbergAtomQuantumSimulatorArray audio-heiß (t=21)](img/RydbergAtomQuantumSimulatorArray_C.jpg)
 
 
-### SalmonRunFalls
-
-`Scene3D/SalmonRunFalls.frag` · type=scene3d · geom=indirect · mood=bright,calm · complexity=5
-
-SALMON RUN FALLS (fragment): the step in the river where the fish jump. The chutes are white water with streaks running down them, the pool below churns, spray hangs in the light, and the salmon are silver with a red flank that catches the sun at the top of the arc. The swell is how much water comes over, the treble the spray sparkle, the kick lights the foam at the foot -- as light, never as motion. Audio Reactivity…
-
-![SalmonRunFalls ruhig (t=8)](img/SalmonRunFalls_A.jpg) ![SalmonRunFalls ruhig (t=16)](img/SalmonRunFalls_B.jpg) ![SalmonRunFalls audio-heiß (t=21)](img/SalmonRunFalls_C.jpg)
-
-
 ### SandDuneBarchanMigration
 
 `Scene3D/SandDuneBarchanMigration.frag` · type=scene3d · geom=grid · mood=calm,dreamy,bright · complexity=5
@@ -21954,17 +21018,6 @@ SALMON RUN FALLS (fragment): the step in the river where the fish jump. The chut
 SAND DUNE BARCHAN MIGRATION: golden barchan dunes seen from above in late light - crescent slip faces, wind-ripple specular, photo blended into the sand. The gold stays gold (no global hue spin). The field is a perspective carpet that runs to the horizon (see the .vert), so the dune sea fills the frame; distance is carried by a dark dusk haze whose temperature follows the same audioMode as the shadows. Audio Reactivi…
 
 ![SandDuneBarchanMigration ruhig (t=8)](img/SandDuneBarchanMigration_A.jpg) ![SandDuneBarchanMigration ruhig (t=16)](img/SandDuneBarchanMigration_B.jpg) ![SandDuneBarchanMigration audio-heiß (t=21)](img/SandDuneBarchanMigration_C.jpg)
-
-
-### SciFiHUD
-
-`Scene3D/SciFiHUD.frag` · type=scene3d · geom=ribbon · mood=aggressive,dark · complexity=7
-
-_(Vorschau eingeschränkt: Sim-Textur/Mehrpass — Bilder unterschätzen die echte App)_
-
-Shades the 20 ribbons of the diegetic sci-fi cockpit HUD (bezel rings, radar sweep, live oscilloscope trace, spectrum arc, compass ticks, target reticle with corner brackets, onset lock-on rings) as crisp glowing lines: a bright core plus a soft halo, using vSide as the distance from the ribbon's centreline. vCol already carries the vertex shader's fade (crosshair gaps, sweep trail, lock-ring pulses) baked in. audioL…
-
-![SciFiHUD ruhig (t=8)](img/SciFiHUD_A.jpg) ![SciFiHUD ruhig (t=16)](img/SciFiHUD_B.jpg) ![SciFiHUD audio-heiß (t=21)](img/SciFiHUD_C.jpg)
 
 
 ### SealedSection
@@ -21983,17 +21036,6 @@ SEALED SECTION: they have shut the doors, and everybody who was on the dock is s
 GEOM="MESH" STATION FAMILY: science/sensor/comms hulls (relay stations, laboratories, terraforming observers, comms arrays, deep-space probes), watching over a colorful deep-space nebula painted onto the sky shell Scene3DShader::buildGeometry() appends after the loaded mesh (see SensorStation.vert) -- vBg selects shell vs. hull. Cool cyan tech light plus a slow scanning band that sweeps along the hull's own local axi…
 
 ![SensorStation ruhig (t=8)](img/SensorStation_A.jpg) ![SensorStation ruhig (t=16)](img/SensorStation_B.jpg) ![SensorStation audio-heiß (t=21)](img/SensorStation_C.jpg)
-
-
-### ShadowForest
-
-`Scene3D/ShadowForest.frag` · type=scene3d · geom=indirect · mood=calm,dark · complexity=9
-
-_(Vorschau eingeschränkt: Sim-Textur/Mehrpass — Bilder unterschätzen die echte App)_
-
-Shades the ground and trunks of the ShadowForest colonnade, reading a real shadow map (texShadow/lightM, built from the geometry ShadowForest.comp generates) so the sixty overlapping trunk shadows fall correctly across the ground rather than being faked. audioLevel boosts both the direct sunlight term on the ground and the dappled canopy light that carries the floor; audioAmbient scales the sky-bounce fill light and …
-
-![ShadowForest ruhig (t=8)](img/ShadowForest_A.jpg) ![ShadowForest ruhig (t=16)](img/ShadowForest_B.jpg) ![ShadowForest audio-heiß (t=21)](img/ShadowForest_C.jpg)
 
 
 ### ShadowTheatre
@@ -22059,6 +21101,13 @@ Renders the current slideshow photo mapped straight onto a wind-rippled silk ban
 ![SilkPhoto ruhig (t=8)](img/SilkPhoto_A.jpg) ![SilkPhoto ruhig (t=16)](img/SilkPhoto_B.jpg) ![SilkPhoto audio-heiß (t=21)](img/SilkPhoto_C.jpg)
 
 
+### SilverShoal
+
+`Scene3D/SilverShoal.frag` · type=scene3d · geom=mesh · mood=calm,dreamy · complexity=6
+
+SILVER SHOAL: some thousand fish round a whale, in the light that falls down through the sea. The fish are a ball that turns and changes its shape, seen from outside or from its hollow middle, or a tunnel that swims along with the camera behind the whale. Every fish has a way of its own, bends its body as it swims and keeps clear of the whale. The shoal carries the photo: each fish has the colour of its place in it. …
+
+
 ### SineTunnel
 
 `Scene3D/SineTunnel.frag` · type=scene3d · geom=grid · mood=bright · complexity=3
@@ -22084,17 +21133,6 @@ Shades the firework spark trails built by Skyburst.comp as pure emissive light (
 SLEEPER HOLD: six hundred people asleep in the cold, for the whole of the way. Cans of glass in four storeys on both sides of an aisle, in every one somebody behind rime. A light at the foot of each says that all is well. Mist lies on the floor. One has the watch, with a trolley and a lamp, and will be old when they wake. sceneTime -> the camera's way (a residual drift), the mist sceneProgress -> the camera's way alo…
 
 ![SleeperHold ruhig (t=8)](img/SleeperHold_A.jpg) ![SleeperHold ruhig (t=16)](img/SleeperHold_B.jpg) ![SleeperHold audio-heiß (t=21)](img/SleeperHold_C.jpg)
-
-
-### SmokeHall
-
-`Scene3D/SmokeHall.frag` · type=scene3d · geom=indirect · mood=dark,dreamy · complexity=5
-
-_(Vorschau eingeschränkt: Sim-Textur/Mehrpass — Bilder unterschätzen die echte App)_
-
-Two-mode fragment shader for the SmokeHall colonnade built by SmokeHall.comp: shades opaque stone (floor, pillars, beams) in the opaque pass, and integrates light shafts through smoke as a participating medium in the OIT transparent pass, both by querying the same real shadow map the hall casts. In the stone pass, audioAmbient lifts the sky-bounce fill and audioLevel brightens the beam-underside bounce light, with au…
-
-![SmokeHall ruhig (t=8)](img/SmokeHall_A.jpg) ![SmokeHall ruhig (t=16)](img/SmokeHall_B.jpg) ![SmokeHall audio-heiß (t=21)](img/SmokeHall_C.jpg)
 
 
 ### SmokeRingChorus
@@ -22306,6 +21344,13 @@ Renders a 12-fold-mirrored cathedral rose window as a Voronoi mosaic of stained-
 ![StainedGlassRosette ruhig (t=8)](img/StainedGlassRosette_A.jpg) ![StainedGlassRosette ruhig (t=16)](img/StainedGlassRosette_B.jpg) ![StainedGlassRosette audio-heiß (t=21)](img/StainedGlassRosette_C.jpg)
 
 
+### StarAperture
+
+`Scene3D/StarAperture.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=4
+
+STAR APERTURE: an observatory by night; the dome's doors slide apart, and the sky stands over the great mirror. Inside it is dark but for the red lamps under the gallery. The Milky Way, or the moon, shines through the slit on floor, struts and ribs; the moon's light stands as a shaft in the haze. The dome creeps after the sky and the telescope with it. audioSpectrum -> the mirror: sixty hexagons in a spiral, the bass…
+
+
 ### StarlingMurmuration
 
 `Scene3D/StarlingMurmuration.frag` · type=scene3d · geom=indirect · mood=calm,dreamy,bright · complexity=3
@@ -22495,15 +21540,6 @@ SUPPLY FALL: a freighter lets its cargo down to a settlement by parachute, in th
 ![SupplyFall ruhig (t=8)](img/SupplyFall_A.jpg) ![SupplyFall ruhig (t=16)](img/SupplyFall_B.jpg) ![SupplyFall audio-heiß (t=21)](img/SupplyFall_C.jpg)
 
 
-### SuspensionBridgeCables
-
-`Scene3D/SuspensionBridgeCables.frag` · type=scene3d · geom=indirect · mood=dark,calm,dreamy · complexity=3
-
-SUSPENSION BRIDGE CABLES (fragment): under the deck of a suspension bridge, flying along it on the scene clock. The main cables sweep in their catenary with lamp beads along them, the hangers drop to the girder overhead, the towers pass, and the water below carries the lights. Each lamp takes a spectrum band; the swell is the fog that softens the far end; the kick lifts the aircraft warning lights on the tower tops (…
-
-![SuspensionBridgeCables ruhig (t=8)](img/SuspensionBridgeCables_A.jpg) ![SuspensionBridgeCables ruhig (t=16)](img/SuspensionBridgeCables_B.jpg) ![SuspensionBridgeCables audio-heiß (t=21)](img/SuspensionBridgeCables_C.jpg)
-
-
 ### Swarm
 
 `Scene3D/Swarm.frag` · type=scene3d · geom=points · mood=calm · complexity=7
@@ -22558,15 +21594,6 @@ TERRARIUM DRIFT: gardens under glass, adrift between the stars. Each is twenty m
 ![TerrariumDrift ruhig (t=8)](img/TerrariumDrift_A.jpg) ![TerrariumDrift ruhig (t=16)](img/TerrariumDrift_B.jpg) ![TerrariumDrift audio-heiß (t=21)](img/TerrariumDrift_C.jpg)
 
 
-### TeslaLightningTree
-
-`Scene3D/TeslaLightningTree.frag` · type=scene3d · geom=indirect · mood=aggressive,dark · complexity=10
-
-TESLA LIGHTNING TREE: a branching discharge tree grown fresh every frame, camera ORBITING the trunk; plasma tinted by a bounded hue wobble (never a full rainbow spin), photo colours in the corona. Three families come out of the generator, told apart by their per-segment gain (attrB.x): the main bolts striking a wide ground disc, the Lichtenberg SURFACE CREEP running outward from each strike, and a sparse CORONA of io…
-
-![TeslaLightningTree ruhig (t=8)](img/TeslaLightningTree_A.jpg) ![TeslaLightningTree ruhig (t=16)](img/TeslaLightningTree_B.jpg) ![TeslaLightningTree audio-heiß (t=21)](img/TeslaLightningTree_C.jpg)
-
-
 ### TessellatedLavaLake
 
 `Scene3D/TessellatedLavaLake.frag` · type=scene3d · geom=patches · mood=dark,aggressive,psychedelic · complexity=4
@@ -22574,15 +21601,6 @@ TESLA LIGHTNING TREE: a branching discharge tree grown fresh every frame, camera
 TESSELLATED LAVA LAKE: dark crust plates drifting on a lake of melt; between the plates the lava glows, and the glow is the music -- the bass pushes the orange-white up through the seams, the kick flares them, the swell heaves the whole surface (evaluation stage). The crust carries the photo as its scorched texture; the sky above is night with the lake's own glow on the smoke. Camera height fixed on the shore. Audio …
 
 ![TessellatedLavaLake ruhig (t=8)](img/TessellatedLavaLake_A.jpg) ![TessellatedLavaLake ruhig (t=16)](img/TessellatedLavaLake_B.jpg) ![TessellatedLavaLake audio-heiß (t=21)](img/TessellatedLavaLake_C.jpg)
-
-
-### TessellatedOcean
-
-`Scene3D/TessellatedOcean.frag` · type=scene3d · geom=patches · mood=calm,dark,dreamy · complexity=5
-
-TESSELLATED OCEAN: a night sea whose fineness is the treble. The tessellation control stage splits the water finer when the mix is bright (continuous, fractional spacing) -- a loud passage ripples the whole sea, a dull one leaves it glassy -- and the fragment stage lights it as a night ocean: a Fresnel mirror of the photo as the sky, and phosphorescence on the breaking crests that flares on the kick. Camera height fi…
-
-![TessellatedOcean ruhig (t=8)](img/TessellatedOcean_A.jpg) ![TessellatedOcean ruhig (t=16)](img/TessellatedOcean_B.jpg) ![TessellatedOcean audio-heiß (t=21)](img/TessellatedOcean_C.jpg)
 
 
 ### ThunderCloud
@@ -22639,15 +21657,6 @@ Additive glow-sprite shader for the two streaming (p,q) torus-knot particle curv
 ![TorusKnot ruhig (t=8)](img/TorusKnot_A.jpg) ![TorusKnot ruhig (t=16)](img/TorusKnot_B.jpg) ![TorusKnot audio-heiß (t=21)](img/TorusKnot_C.jpg)
 
 
-### TravertineTerracePools
-
-`Scene3D/TravertineTerracePools.frag` · type=scene3d · geom=patches · mood=bright,calm,dreamy · complexity=4
-
-TRAVERTINE TERRACE POOLS: a white limestone hillside of stacked pools. The crust is blinding white, the water in each pool is a shallow turquoise mirror of the sky (the photo), and the rims are wet and glassy where the water pours over them. The sky light in the pools rides the bass, the wet rims glint with the treble, the sun is the swell, and the kick is a wader lifting off as a flash of white. Camera height fixed.…
-
-![TravertineTerracePools ruhig (t=8)](img/TravertineTerracePools_A.jpg) ![TravertineTerracePools ruhig (t=16)](img/TravertineTerracePools_B.jpg) ![TravertineTerracePools audio-heiß (t=21)](img/TravertineTerracePools_C.jpg)
-
-
 ### TronCycles
 
 `Scene3D/TronCycles.frag` · type=scene3d · geom=ribbon · mood=aggressive,dark · complexity=4
@@ -22655,15 +21664,6 @@ TRAVERTINE TERRACE POOLS: a white limestone hillside of stacked pools. The crust
 Shades the light-cycle walls and arena floor grid of the Tron-style duel as a solid light wall with a blazing top edge (vSide selects how far across the wall's height this fragment sits). audioLevel and audioKick both scale the wall/edge brightness directly in this stage; a prior reactivity pass noted this frag-side coupling barely moves any pixels on its own -- the bulk of the audio response (racing head flash on ki…
 
 ![TronCycles ruhig (t=8)](img/TronCycles_A.jpg) ![TronCycles ruhig (t=16)](img/TronCycles_B.jpg) ![TronCycles audio-heiß (t=21)](img/TronCycles_C.jpg)
-
-
-### TurtleHatchlingsMoon
-
-`Scene3D/TurtleHatchlingsMoon.frag` · type=scene3d · geom=indirect · mood=dark,calm,dreamy · complexity=1
-
-Fragment stage for TurtleHatchlingsMoon: a night sky with a moon (the swell) and round stars, the sea as the photo in silver-blue with a moon path and waves sliding up on the clock (the bass), the beach as pale sand (the photo), the hatchlings as dark round shells with a moonlit sheen, their tracks; the kick a wave breaking brighter, the treble the wet-sand sparkle. Audio Reactivity: audioSwell -> moon; audioBass -> …
-
-![TurtleHatchlingsMoon ruhig (t=8)](img/TurtleHatchlingsMoon_A.jpg) ![TurtleHatchlingsMoon ruhig (t=16)](img/TurtleHatchlingsMoon_B.jpg) ![TurtleHatchlingsMoon audio-heiß (t=21)](img/TurtleHatchlingsMoon_C.jpg)
 
 
 ### TwinSuns
@@ -22700,26 +21700,6 @@ Lights the image-as-terrain relief built in VideoRelief.vert (the slideshow phot
 VOLCANIC BASALT COLUMNAR JOINTING HEXAGON: Hexagonal columnar jointed basalt terraces (Giant's Causeway / Fingal's Cave). Thermal contraction cracking during slow basaltic lava cooling creates stepped polygonal stone prisms with volcanic fracture magma glow and basalt photo texturing. audioAdvance -> navigates lava cooling thermal stress fracture propagation & terrace drift audioKick -> flashes subsurface molten magm…
 
 ![VolcanicBasaltColumnarJointingHexagon ruhig (t=8)](img/VolcanicBasaltColumnarJointingHexagon_A.jpg) ![VolcanicBasaltColumnarJointingHexagon ruhig (t=16)](img/VolcanicBasaltColumnarJointingHexagon_B.jpg) ![VolcanicBasaltColumnarJointingHexagon audio-heiß (t=21)](img/VolcanicBasaltColumnarJointingHexagon_C.jpg)
-
-
-### VolcanoIsland
-
-`Scene3D/VolcanoIsland.frag` · type=scene3d · geom=points · mood=aggressive,dark · complexity=7
-
-Additive glow-sprite shader for the night volcano-island scene (lava fountain, cone rock, lava rivers, rising embers, stars, and the moonlit sea with its horizon mist): renders each of the 60k points as a soft round point of light. No audio uniforms are read here; the eruption strength (kick-fed fountain, drop-triggered full eruption), lava-river pulsing, the bass/drop flare of the volcano's reflection lane on the wa…
-
-![VolcanoIsland ruhig (t=8)](img/VolcanoIsland_A.jpg) ![VolcanoIsland ruhig (t=16)](img/VolcanoIsland_B.jpg) ![VolcanoIsland audio-heiß (t=21)](img/VolcanoIsland_C.jpg)
-
-
-### VolumetricFire
-
-`Scene3D/VolumetricFire.frag` · type=scene3d · geom=ribbon · mood=aggressive,dark · complexity=7
-
-_(Vorschau eingeschränkt: Sim-Textur/Mehrpass — Bilder unterschätzen die echte App)_
-
-Companion to VolumetricFire.vert: samples the live GPU fire/smoke simulation (R = temperature, G = density) at this depth-slice billboard's atlas cell and maps it through a black -> red -> orange -> yellow -> white-hot ramp, with a grey smoke haze wherever density outlives heat. audioKick intensifies the procedural fallback flame used whenever the simulation texture is absent or black (so the scene never shows an emp…
-
-![VolumetricFire ruhig (t=8)](img/VolumetricFire_A.jpg) ![VolumetricFire ruhig (t=16)](img/VolumetricFire_B.jpg) ![VolumetricFire audio-heiß (t=21)](img/VolumetricFire_C.jpg)
 
 
 ### VoxelizedModel
@@ -22767,13 +21747,11 @@ WIGNER CRYSTAL ELECTRON LATTICE: Triangular 2D/3D quantum electron crystal forme
 ![WignerCrystalElectronLattice ruhig (t=8)](img/WignerCrystalElectronLattice_A.jpg) ![WignerCrystalElectronLattice ruhig (t=16)](img/WignerCrystalElectronLattice_B.jpg) ![WignerCrystalElectronLattice audio-heiß (t=21)](img/WignerCrystalElectronLattice_C.jpg)
 
 
-### WindTurbineFieldDusk
+### WindHarvest
 
-`Scene3D/WindTurbineFieldDusk.frag` · type=scene3d · geom=indirect · mood=calm,dark,dreamy · complexity=2
+`Scene3D/WindHarvest.frag` · type=scene3d · geom=mesh · mood=calm,dark,dreamy · complexity=1
 
-WIND TURBINE FIELD DUSK (fragment): a field of turbines at dusk. The blades are pale against a photo sky, each turbine turning at its own steady rate; the nav lights breathe with the kick (light only, never motion); the swell is the last daylight; the spectrum tints the sky band by band along the horizon. Distance haze stacks the rows. Audio Reactivity: audioSwell -> daylight and haze (slow) audioKick -> nav lights (…
-
-![WindTurbineFieldDusk ruhig (t=8)](img/WindTurbineFieldDusk_A.jpg) ![WindTurbineFieldDusk ruhig (t=16)](img/WindTurbineFieldDusk_B.jpg) ![WindTurbineFieldDusk audio-heiß (t=21)](img/WindTurbineFieldDusk_C.jpg)
+WIND HARVEST: a wind farm that stands in a sea of fog, or in the sea, by the light of the moon or the last of the day. Seventy-two turbines, a hundred and forty metres to the hub, stand in rows as far as the haze lets one see. The low light draws every tower and every turning blade as a shadow across the fog; red beacons on the nacelles flash row after row, and lamps at the tips of the blades go round in the haze; un…
 
 
 ### Wormhole
@@ -22816,7 +21794,7 @@ XENOPHYOPHORE GIANT PROTIST SARCODINA: Hadal zone giant single-celled xenophyoph
 
 ## FX-Overlays (FX/)
 
-_Overlays über der laufenden Szene, keine eigenen Szenen — angewendet über TunnelPlain (2D) und AuroraBorealisOverFjord (3D) als feste Referenz, damit der Effekt selbst vergleichbar bleibt._
+_Overlays über der laufenden Szene, keine eigenen Szenen — angewendet über TunnelPlain (2D) und BioluminescentCombJellyCydippid (3D) als feste Referenz, damit der Effekt selbst vergleichbar bleibt._
 
 
 ### FxAmbientOcclusion
@@ -22825,7 +21803,7 @@ _Overlays über der laufenden Szene, keine eigenen Szenen — angewendet über T
 
 FX AMBIENT OCCLUSION: screen-space ambient occlusion reconstructed from the scene's real depth buffer, darkening and cooling creases where nearby geometry blocks the ambient light. Rebuilds view-space position and normal per pixel from depth, samples a dithered hemisphere kernel with a range check that avoids silhouette haloing, and blends the occlusion of both incoming scene layers. A 2D scene that passes the photo'…
 
-![FxAmbientOcclusion über TunnelPlain (2D)](img/FxAmbientOcclusion_2D.jpg) ![FxAmbientOcclusion über AuroraBorealisOverFjord (3D)](img/FxAmbientOcclusion_3D.jpg)
+![FxAmbientOcclusion über TunnelPlain (2D)](img/FxAmbientOcclusion_2D.jpg) ![FxAmbientOcclusion über BioluminescentCombJellyCydippid (3D)](img/FxAmbientOcclusion_3D.jpg)
 
 
 ### FxChain
@@ -22841,7 +21819,7 @@ FX CHAIN: the chain laboratory as an overlay -- the finished frame of whatever s
 
 Monochrome colour-tint overlay: desaturates the blended scene to luminance, then recolours it into a single channel (red/blue/green, picked by uniform) -- a stark, flat colour wash.
 
-![FxDarkRed über TunnelPlain (2D)](img/FxDarkRed_2D.jpg) ![FxDarkRed über AuroraBorealisOverFjord (3D)](img/FxDarkRed_3D.jpg)
+![FxDarkRed über TunnelPlain (2D)](img/FxDarkRed_2D.jpg) ![FxDarkRed über BioluminescentCombJellyCydippid (3D)](img/FxDarkRed_3D.jpg)
 
 
 ### FxDeformationFlow
@@ -22850,7 +21828,7 @@ Monochrome colour-tint overlay: desaturates the blended scene to luminance, then
 
 Polar radial-flow warp (Inigo Quilez, iq/2013): unwraps the scene into polar coordinates around a moving point pair and scrolls it, tiled into "copies" mirrored repeats; an optional grid overlay shows the seams.
 
-![FxDeformationFlow über TunnelPlain (2D)](img/FxDeformationFlow_2D.jpg) ![FxDeformationFlow über AuroraBorealisOverFjord (3D)](img/FxDeformationFlow_3D.jpg)
+![FxDeformationFlow über TunnelPlain (2D)](img/FxDeformationFlow_2D.jpg) ![FxDeformationFlow über BioluminescentCombJellyCydippid (3D)](img/FxDeformationFlow_3D.jpg)
 
 
 ### FxDepthField
@@ -22859,7 +21837,7 @@ Polar radial-flow warp (Inigo Quilez, iq/2013): unwraps the scene into polar coo
 
 FX DEPTH FIELD: physically based depth-of-field blur driven by the scene's real depth buffer, with a 12-tap bokeh kernel and a focal plane that racks with the music. Layers without valid depth (2D scenes) pass through unblurred. A foreground-stays-sharp occlusion test keeps in-focus objects from smearing into the blurred background behind them. A 2D scene that passes the photo's depth on (26.11.2026, depthPhoto) is b…
 
-![FxDepthField über TunnelPlain (2D)](img/FxDepthField_2D.jpg) ![FxDepthField über AuroraBorealisOverFjord (3D)](img/FxDepthField_3D.jpg)
+![FxDepthField über TunnelPlain (2D)](img/FxDepthField_2D.jpg) ![FxDepthField über BioluminescentCombJellyCydippid (3D)](img/FxDepthField_3D.jpg)
 
 
 ### FxDepthFog
@@ -22868,7 +21846,7 @@ FX DEPTH FIELD: physically based depth-of-field blur driven by the scene's real 
 
 FX DEPTH FOG: physically modelled atmospheric haze that separates light absorbed by the fog from light scattered into the ray from a wandering sun (Henyey-Greenstein phase function), read against the scene's real depth buffer. Height falloff gives the fog a layer with a surface rather than a uniform fill; the sun's direction and colour drift with dayPhase and the harmonic hue. A 2D scene that passes the photo's depth…
 
-![FxDepthFog über TunnelPlain (2D)](img/FxDepthFog_2D.jpg) ![FxDepthFog über AuroraBorealisOverFjord (3D)](img/FxDepthFog_3D.jpg)
+![FxDepthFog über TunnelPlain (2D)](img/FxDepthFog_2D.jpg) ![FxDepthFog über BioluminescentCombJellyCydippid (3D)](img/FxDepthFog_3D.jpg)
 
 
 ### FxDroneWarp
@@ -22877,7 +21855,7 @@ FX DEPTH FOG: physically modelled atmospheric haze that separates light absorbed
 
 The first AMBIENT-reactive combine pass: a slow, round, liquid domain warp of the combined frame (research: harmonic/sustained material -> soft, curved forms; loudness swell -> gentle expansion). audioSwell -> warp amplitude + a slow looming zoom breathe; audioAmbient -> overall engagement (in beat music it stays nearly plain, so it can safely sit in any preset); audioPhase -> slow jump-free drift of the warp field.
 
-![FxDroneWarp über TunnelPlain (2D)](img/FxDroneWarp_2D.jpg) ![FxDroneWarp über AuroraBorealisOverFjord (3D)](img/FxDroneWarp_3D.jpg)
+![FxDroneWarp über TunnelPlain (2D)](img/FxDroneWarp_2D.jpg) ![FxDroneWarp über BioluminescentCombJellyCydippid (3D)](img/FxDroneWarp_3D.jpg)
 
 
 ### FxEdgeInk
@@ -22886,7 +21864,7 @@ The first AMBIENT-reactive combine pass: a slow, round, liquid domain warp of th
 
 FX EDGE INK: line-art / ink-outline overlay drawn from the second derivative of the scene's depth, so silhouettes and creases ink while a receding plane at any angle stays clean. Falls back to a luminance-gradient edge test where depth isn't valid (2D scenes); interior tones are flattened into a small number of posterised bands between the inked lines. interpolation -> cross-fades the two inked scene layers audioChro…
 
-![FxEdgeInk über TunnelPlain (2D)](img/FxEdgeInk_2D.jpg) ![FxEdgeInk über AuroraBorealisOverFjord (3D)](img/FxEdgeInk_3D.jpg)
+![FxEdgeInk über TunnelPlain (2D)](img/FxEdgeInk_2D.jpg) ![FxEdgeInk über BioluminescentCombJellyCydippid (3D)](img/FxEdgeInk_3D.jpg)
 
 
 ### FxGrey
@@ -22895,7 +21873,7 @@ FX EDGE INK: line-art / ink-outline overlay drawn from the second derivative of 
 
 Flat greyscale desaturation of the blended scene -- no motion, no params.
 
-![FxGrey über TunnelPlain (2D)](img/FxGrey_2D.jpg) ![FxGrey über AuroraBorealisOverFjord (3D)](img/FxGrey_3D.jpg)
+![FxGrey über TunnelPlain (2D)](img/FxGrey_2D.jpg) ![FxGrey über BioluminescentCombJellyCydippid (3D)](img/FxGrey_3D.jpg)
 
 
 ### FxHeatShimmer
@@ -22904,7 +21882,7 @@ Flat greyscale desaturation of the blended scene -- no motion, no params.
 
 FX HEAT SHIMMER: refraction of the scene through turbulent heated air, displacing pixels along the GRADIENT of an animated noise field rather than the field's raw value. Displacement strength scales with scene brightness and, where available, with depth/air-path (more haze between eye and surface bends light more); each colour channel samples at a slightly different offset for a touch of chromatic dispersion. interpo…
 
-![FxHeatShimmer über TunnelPlain (2D)](img/FxHeatShimmer_2D.jpg) ![FxHeatShimmer über AuroraBorealisOverFjord (3D)](img/FxHeatShimmer_3D.jpg)
+![FxHeatShimmer über TunnelPlain (2D)](img/FxHeatShimmer_2D.jpg) ![FxHeatShimmer über BioluminescentCombJellyCydippid (3D)](img/FxHeatShimmer_3D.jpg)
 
 
 ### FxHexagon
@@ -22913,16 +21891,16 @@ FX HEAT SHIMMER: refraction of the scene through turbulent heated air, displacin
 
 FX HEXAGON: snaps the scene onto a honeycomb of hexagonal cells. audioBeat -> thin dark cell borders flash on each beat audioOnset -> percussive hits brighten the cell interiors sizeP -> per-activation hex density
 
-![FxHexagon über TunnelPlain (2D)](img/FxHexagon_2D.jpg) ![FxHexagon über AuroraBorealisOverFjord (3D)](img/FxHexagon_3D.jpg)
+![FxHexagon über TunnelPlain (2D)](img/FxHexagon_2D.jpg) ![FxHexagon über BioluminescentCombJellyCydippid (3D)](img/FxHexagon_3D.jpg)
 
 
 ### FxKaleidoscope
 
-`FX/FxKaleidoscope.frag` · mood=psychedelic,bright · probability=0.003
+`FX/FxKaleidoscope.frag` · mood=psychedelic,dreamy · probability=0.02
 
-FX KALEIDOSCOPE: classic radial mirror-fold -- the polar angle is wrapped and mirrored into "sides" repeating wedges, slowly rotating.
+FX KALEIDOSCOPE: real mirrors in front of whatever scene is playing. A round chamber looks at the finished frame, turns slowly and wanders over it, and before it stand two mirrors whose petals are born and close again, or three mirrors with their endless field. The scene stays sharp and undistorted behind them, every reflection takes a little light, and the frame's border never comes into the chamber. (Until 25.12.20…
 
-![FxKaleidoscope über TunnelPlain (2D)](img/FxKaleidoscope_2D.jpg) ![FxKaleidoscope über AuroraBorealisOverFjord (3D)](img/FxKaleidoscope_3D.jpg)
+![FxKaleidoscope über TunnelPlain (2D)](img/FxKaleidoscope_2D.jpg) ![FxKaleidoscope über BioluminescentCombJellyCydippid (3D)](img/FxKaleidoscope_3D.jpg)
 
 
 ### FxLens
@@ -22931,7 +21909,7 @@ FX KALEIDOSCOPE: classic radial mirror-fold -- the polar angle is wrapped and mi
 
 FX LENS: four orbiting refractive lens bubbles bend the scene through a spherical-cap refraction model, like magnifying glasses drifting around the frame in a slow circle.
 
-![FxLens über TunnelPlain (2D)](img/FxLens_2D.jpg) ![FxLens über AuroraBorealisOverFjord (3D)](img/FxLens_3D.jpg)
+![FxLens über TunnelPlain (2D)](img/FxLens_2D.jpg) ![FxLens über BioluminescentCombJellyCydippid (3D)](img/FxLens_3D.jpg)
 
 
 ### FxLichtenstein
@@ -22940,7 +21918,7 @@ FX LENS: four orbiting refractive lens bubbles bend the scene through a spherica
 
 FX LICHTENSTEIN: halftone-dot pop-art look -- the scene is quantized into a grid of circular dots (Ben-Day dots), flat grey outside each dot's radius.
 
-![FxLichtenstein über TunnelPlain (2D)](img/FxLichtenstein_2D.jpg) ![FxLichtenstein über AuroraBorealisOverFjord (3D)](img/FxLichtenstein_3D.jpg)
+![FxLichtenstein über TunnelPlain (2D)](img/FxLichtenstein_2D.jpg) ![FxLichtenstein über BioluminescentCombJellyCydippid (3D)](img/FxLichtenstein_3D.jpg)
 
 
 ### FxMulti
@@ -22949,7 +21927,7 @@ FX LICHTENSTEIN: halftone-dot pop-art look -- the scene is quantized into a grid
 
 FX MULTI: mirrored tile grid -- the scene repeats into a "copies" x "copies" grid of mirrored tiles, optionally rotated 45 deg. audioPhase -> per-activation continuous grid spin (spinP) audioSwell -> the whole grid looms slightly closer on loudness swells
 
-![FxMulti über TunnelPlain (2D)](img/FxMulti_2D.jpg) ![FxMulti über AuroraBorealisOverFjord (3D)](img/FxMulti_3D.jpg)
+![FxMulti über TunnelPlain (2D)](img/FxMulti_2D.jpg) ![FxMulti über BioluminescentCombJellyCydippid (3D)](img/FxMulti_3D.jpg)
 
 
 ### FxOilPaint
@@ -22958,7 +21936,7 @@ FX MULTI: mirrored tile grid -- the scene repeats into a "copies" x "copies" gri
 
 FX OIL PAINT: Kuwahara-style edge-preserving smoothing -- each pixel picks the least-variance quadrant of its neighbourhood, giving a painterly, brushstroke-flattened look.
 
-![FxOilPaint über TunnelPlain (2D)](img/FxOilPaint_2D.jpg) ![FxOilPaint über AuroraBorealisOverFjord (3D)](img/FxOilPaint_3D.jpg)
+![FxOilPaint über TunnelPlain (2D)](img/FxOilPaint_2D.jpg) ![FxOilPaint über BioluminescentCombJellyCydippid (3D)](img/FxOilPaint_3D.jpg)
 
 
 ### FxOilPaintFlow
@@ -22967,7 +21945,7 @@ FX OIL PAINT: Kuwahara-style edge-preserving smoothing -- each pixel picks the l
 
 FX OIL PAINT FLOW: FxOilPaint's Kuwahara smoothing plus a flowing fBm warp field and Photoshop-style blend-mode compositing (overlay/screen), giving the brushstrokes a slow marbled drift.
 
-![FxOilPaintFlow über TunnelPlain (2D)](img/FxOilPaintFlow_2D.jpg) ![FxOilPaintFlow über AuroraBorealisOverFjord (3D)](img/FxOilPaintFlow_3D.jpg)
+![FxOilPaintFlow über TunnelPlain (2D)](img/FxOilPaintFlow_2D.jpg) ![FxOilPaintFlow über BioluminescentCombJellyCydippid (3D)](img/FxOilPaintFlow_3D.jpg)
 
 
 ### FxParallax
@@ -22976,7 +21954,7 @@ FX OIL PAINT FLOW: FxOilPaint's Kuwahara smoothing plus a flowing fBm warp field
 
 FX PARALLAX: 32-layer depth parallax -- the scene is resampled at increasing depths along a circling offset, retro-pixellated, each layer masked by its own luminance so nearer layers occlude farther ones.
 
-![FxParallax über TunnelPlain (2D)](img/FxParallax_2D.jpg) ![FxParallax über AuroraBorealisOverFjord (3D)](img/FxParallax_3D.jpg)
+![FxParallax über TunnelPlain (2D)](img/FxParallax_2D.jpg) ![FxParallax über BioluminescentCombJellyCydippid (3D)](img/FxParallax_3D.jpg)
 
 
 ### FxPlain
@@ -22985,7 +21963,7 @@ FX PARALLAX: 32-layer depth parallax -- the scene is resampled at increasing dep
 
 The plain (pass-through) overlay: shows the finished scene unchanged. Since the Transitions/ split, scene cross-fading is the transition pass's job and overlays receive the already-blended scene on tex0 with interpolation pinned to 1.0 - so this shader reduces to a copy. It is the resident default overlay (~90% of the time in the presets); the 28-style transition library it used to carry lives on as the individual sh…
 
-![FxPlain über TunnelPlain (2D)](img/FxPlain_2D.jpg) ![FxPlain über AuroraBorealisOverFjord (3D)](img/FxPlain_3D.jpg)
+![FxPlain über TunnelPlain (2D)](img/FxPlain_2D.jpg) ![FxPlain über BioluminescentCombJellyCydippid (3D)](img/FxPlain_3D.jpg)
 
 
 ### FxPlaneFlight
@@ -22994,7 +21972,7 @@ The plain (pass-through) overlay: shows the finished scene unchanged. Since the 
 
 FX PLANE FLIGHT: forward-flight perspective warp that projects the scene as if streaming past on either side of a travelling flight path, brightened toward the horizon line. The view direction rotates slowly over time and the sampled UV scrolls forward, giving an endless "flying alongside a wall of texture" look. This effect declares no audio-reactive uniforms. interpolation -> linearly cross-fades tex0 over tex1 in …
 
-![FxPlaneFlight über TunnelPlain (2D)](img/FxPlaneFlight_2D.jpg) ![FxPlaneFlight über AuroraBorealisOverFjord (3D)](img/FxPlaneFlight_3D.jpg)
+![FxPlaneFlight über TunnelPlain (2D)](img/FxPlaneFlight_2D.jpg) ![FxPlaneFlight über BioluminescentCombJellyCydippid (3D)](img/FxPlaneFlight_3D.jpg)
 
 
 ### FxPulse
@@ -23003,7 +21981,7 @@ FX PLANE FLIGHT: forward-flight perspective warp that projects the scene as if s
 
 The first BEAT-reactive combine pass. Classic combines are static folds; this one breathes with the music (research: loudness/beat -> expansion, impulsive pulsation with envelope release): audioBeat -> a gentle centre zoom "breath" (slew-limited upstream); audioBeatPhase -> a subtle radial shock-wave expanding outward each beat (CONTINUOUS phase - no snapping); audioPhase -> slow jump-free rotation; audioDownbeat -> …
 
-![FxPulse über TunnelPlain (2D)](img/FxPulse_2D.jpg) ![FxPulse über AuroraBorealisOverFjord (3D)](img/FxPulse_3D.jpg)
+![FxPulse über TunnelPlain (2D)](img/FxPulse_2D.jpg) ![FxPulse über BioluminescentCombJellyCydippid (3D)](img/FxPulse_3D.jpg)
 
 
 ### FxRimLight
@@ -23012,7 +21990,7 @@ The first BEAT-reactive combine pass. Classic combines are static folds; this on
 
 FX RIM LIGHT: relights the scene from behind using a surface normal reconstructed from the real depth buffer, adding a grazing-angle rim highlight plus an opposing fill light. Uses whichever of the forward/backward depth differences spans the smaller step, per axis, so the reconstructed normal (and therefore the rim) stays clean right up to silhouette edges; the key light's direction and colour drift with dayPhase an…
 
-![FxRimLight über TunnelPlain (2D)](img/FxRimLight_2D.jpg) ![FxRimLight über AuroraBorealisOverFjord (3D)](img/FxRimLight_3D.jpg)
+![FxRimLight über TunnelPlain (2D)](img/FxRimLight_2D.jpg) ![FxRimLight über BioluminescentCombJellyCydippid (3D)](img/FxRimLight_3D.jpg)
 
 
 ### FxRotate
@@ -23021,7 +21999,7 @@ FX RIM LIGHT: relights the scene from behind using a surface normal reconstructe
 
 FX ROTATE: plain continuous rotation of the scene around its centre, direction and speed set per activation.
 
-![FxRotate über TunnelPlain (2D)](img/FxRotate_2D.jpg) ![FxRotate über AuroraBorealisOverFjord (3D)](img/FxRotate_3D.jpg)
+![FxRotate über TunnelPlain (2D)](img/FxRotate_2D.jpg) ![FxRotate über BioluminescentCombJellyCydippid (3D)](img/FxRotate_3D.jpg)
 
 
 ### FxShroom
@@ -23030,7 +22008,7 @@ FX ROTATE: plain continuous rotation of the scene around its centre, direction a
 
 FX SHROOM: psychedelic "trip" warp -- a Lissajous-style offset field displaces the UVs frame to frame, smeared by a short motion-blur accumulation for a breathing, hallucinatory wobble.
 
-![FxShroom über TunnelPlain (2D)](img/FxShroom_2D.jpg) ![FxShroom über AuroraBorealisOverFjord (3D)](img/FxShroom_3D.jpg)
+![FxShroom über TunnelPlain (2D)](img/FxShroom_2D.jpg) ![FxShroom über BioluminescentCombJellyCydippid (3D)](img/FxShroom_3D.jpg)
 
 
 ### FxSphere
@@ -23039,7 +22017,7 @@ FX SHROOM: psychedelic "trip" warp -- a Lissajous-style offset field displaces t
 
 FX SPHERE: circular lens region that tiles the scene into concentric repeated copies radiating from the centre, drifting over time and optionally rotated; outside the lens the scene passes through unchanged. This effect declares no audio-reactive uniforms. interpolation -> linearly cross-fades tex0 over tex1, both inside and outside the lens
 
-![FxSphere über TunnelPlain (2D)](img/FxSphere_2D.jpg) ![FxSphere über AuroraBorealisOverFjord (3D)](img/FxSphere_3D.jpg)
+![FxSphere über TunnelPlain (2D)](img/FxSphere_2D.jpg) ![FxSphere über BioluminescentCombJellyCydippid (3D)](img/FxSphere_3D.jpg)
 
 
 ### FxSunShafts
@@ -23048,7 +22026,7 @@ FX SPHERE: circular lens region that tiles the scene into concentric repeated co
 
 FX SUN SHAFTS: volumetric light shafts (godrays) that march toward a wandering light source and are occluded by the scene's real depth buffer, so shafts fall behind objects and cut off at their silhouettes. Falls back to no shafts where depth isn't valid (2D layers); shaft intensity fades with distance from the light source, and a separate unoccluded bloom marks the source itself. A 2D scene that passes the photo's d…
 
-![FxSunShafts über TunnelPlain (2D)](img/FxSunShafts_2D.jpg) ![FxSunShafts über AuroraBorealisOverFjord (3D)](img/FxSunShafts_3D.jpg)
+![FxSunShafts über TunnelPlain (2D)](img/FxSunShafts_2D.jpg) ![FxSunShafts über BioluminescentCombJellyCydippid (3D)](img/FxSunShafts_3D.jpg)
 
 
 ### FxWater
@@ -23057,7 +22035,7 @@ FX SUN SHAFTS: volumetric light shafts (godrays) that march toward a wandering l
 
 FX WATER: multi-directional ripple interference pattern refracts and specular-highlights the scene like light through a rippling water surface.
 
-![FxWater über TunnelPlain (2D)](img/FxWater_2D.jpg) ![FxWater über AuroraBorealisOverFjord (3D)](img/FxWater_3D.jpg)
+![FxWater über TunnelPlain (2D)](img/FxWater_2D.jpg) ![FxWater über BioluminescentCombJellyCydippid (3D)](img/FxWater_3D.jpg)
 
 
 ### FxWater2
@@ -23066,7 +22044,7 @@ FX WATER: multi-directional ripple interference pattern refracts and specular-hi
 
 FX WATER 2: raymarched 3D water surface -- the scene is projected as the reflection/refraction texture of a small raymarched wave field, seen from a fixed aerial camera.
 
-![FxWater2 über TunnelPlain (2D)](img/FxWater2_2D.jpg) ![FxWater2 über AuroraBorealisOverFjord (3D)](img/FxWater2_3D.jpg)
+![FxWater2 über TunnelPlain (2D)](img/FxWater2_2D.jpg) ![FxWater2 über BioluminescentCombJellyCydippid (3D)](img/FxWater2_3D.jpg)
 
 
 ### FxWave
@@ -23075,7 +22053,7 @@ FX WATER 2: raymarched 3D water surface -- the scene is projected as the reflect
 
 FX WAVE: a soft radial ripple offsets the scene's UVs outward from the centre and blends the displaced copy back with the original.
 
-![FxWave über TunnelPlain (2D)](img/FxWave_2D.jpg) ![FxWave über AuroraBorealisOverFjord (3D)](img/FxWave_3D.jpg)
+![FxWave über TunnelPlain (2D)](img/FxWave_2D.jpg) ![FxWave über BioluminescentCombJellyCydippid (3D)](img/FxWave_3D.jpg)
 
 
 ### FxWiggle
@@ -23084,14 +22062,14 @@ FX WAVE: a soft radial ripple offsets the scene's UVs outward from the centre an
 
 FX WIGGLE: hand-drawn "boil" -- the frame-to-frame line wobble of traditional cel animation shot on twos/threes. A noise field re-seeds only on quantised time holds, never every frame and never at a rate the music can shift, and each hold eases into the next, so the whole drawing wobbles as one instead of dissolving into per-pixel video noise; a secondary coarse field adds a registration drift and paper grain, eased …
 
-![FxWiggle über TunnelPlain (2D)](img/FxWiggle_2D.jpg) ![FxWiggle über AuroraBorealisOverFjord (3D)](img/FxWiggle_3D.jpg)
+![FxWiggle über TunnelPlain (2D)](img/FxWiggle_2D.jpg) ![FxWiggle über BioluminescentCombJellyCydippid (3D)](img/FxWiggle_3D.jpg)
 
 
 ---
 
 ## Übergänge (Transitions/)
 
-_Szenen-Überblendungen: mischen die alte Szene (interpolation=1) in die neue (interpolation=0). Bilder — wo vorhanden — zeigen den Effekt mitten in der Überblendung über TunnelPlain (2D) und AuroraBorealisOverFjord (3D)._
+_Szenen-Überblendungen: mischen die alte Szene (interpolation=1) in die neue (interpolation=0). Bilder — wo vorhanden — zeigen den Effekt mitten in der Überblendung über TunnelPlain (2D) und BioluminescentCombJellyCydippid (3D)._
 
 
 ### AbrikosovVortexLatticeSweep
@@ -23100,7 +22078,7 @@ _Szenen-Überblendungen: mischen die alte Szene (interpolation=1) in die neue (i
 
 TRANSITION ABRIKOSOV VORTEX LATTICE SWEEP: Type-II superconductor vortex lattice. A triangular lattice of quantized magnetic flux vortices (Abrikosov lattice) sweeps across the screen, each vortex carrying 2pi phase winding that rotates and transitions between scenes. interpolation -> sweeps superconducting flux penetration front across viewport audioKick -> flashes quantized vortex core magnetic singularity points a…
 
-![AbrikosovVortexLatticeSweep über TunnelPlain (2D)](img/AbrikosovVortexLatticeSweep_2D.jpg) ![AbrikosovVortexLatticeSweep über AuroraBorealisOverFjord (3D)](img/AbrikosovVortexLatticeSweep_3D.jpg)
+![AbrikosovVortexLatticeSweep über TunnelPlain (2D)](img/AbrikosovVortexLatticeSweep_2D.jpg) ![AbrikosovVortexLatticeSweep über BioluminescentCombJellyCydippid (3D)](img/AbrikosovVortexLatticeSweep_3D.jpg)
 
 
 ### AcousticChladniResonance
@@ -23109,7 +22087,7 @@ TRANSITION ABRIKOSOV VORTEX LATTICE SWEEP: Type-II superconductor vortex lattice
 
 TRANSITION ACOUSTIC CHLADNI RESONANCE: 2D vibrating plate Chladni resonance transition. Acoustic standing wave eigenmodes vibrate the image plane, collecting sand grains along nodal zero-vibration lines that morph and cross-fade between scenes. interpolation -> sweeps acoustic resonance frequency & Chladni mode transitions audioKick -> flashes acoustic antinodal acceleration peaks audioSwell -> drives vibrating plate…
 
-![AcousticChladniResonance über TunnelPlain (2D)](img/AcousticChladniResonance_2D.jpg) ![AcousticChladniResonance über AuroraBorealisOverFjord (3D)](img/AcousticChladniResonance_3D.jpg)
+![AcousticChladniResonance über TunnelPlain (2D)](img/AcousticChladniResonance_2D.jpg) ![AcousticChladniResonance über BioluminescentCombJellyCydippid (3D)](img/AcousticChladniResonance_3D.jpg)
 
 
 ### AfterimageHandoffHalo
@@ -23118,7 +22096,7 @@ TRANSITION ACOUSTIC CHLADNI RESONANCE: 2D vibrating plate Chladni resonance tran
 
 TRANSITION AFTERIMAGE HANDOFF HALO: the old scene leaves a complementary afterimage that hovers over the new one and fades. A plain, slow cross-fade, but a pale negative of the old scene (its complementary colours) floats over the incoming picture, as the eye would see it after staring, and drains away. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioRolloff -> how long the afterimage lasts …
 
-![AfterimageHandoffHalo über TunnelPlain (2D)](img/AfterimageHandoffHalo_2D.jpg) ![AfterimageHandoffHalo über AuroraBorealisOverFjord (3D)](img/AfterimageHandoffHalo_3D.jpg)
+![AfterimageHandoffHalo über TunnelPlain (2D)](img/AfterimageHandoffHalo_2D.jpg) ![AfterimageHandoffHalo über BioluminescentCombJellyCydippid (3D)](img/AfterimageHandoffHalo_3D.jpg)
 
 
 ### AnamorphicFlareSweep
@@ -23127,7 +22105,7 @@ TRANSITION AFTERIMAGE HANDOFF HALO: the old scene leaves a complementary afterim
 
 TRANSITION ANAMORPHIC FLARE SWEEP: Cinematic anamorphic lens flare transition. A horizontal laser streak and luminous cylindrical flare bar sweeps across the frame, wiping the outgoing scene and leaving the incoming scene behind. interpolation -> drives the horizontal anamorphic flare position across screen audioKick -> flashes intense laser core emission and horizontal streaks audioSwell -> sharpens the flare lines …
 
-![AnamorphicFlareSweep über TunnelPlain (2D)](img/AnamorphicFlareSweep_2D.jpg) ![AnamorphicFlareSweep über AuroraBorealisOverFjord (3D)](img/AnamorphicFlareSweep_3D.jpg)
+![AnamorphicFlareSweep über TunnelPlain (2D)](img/AnamorphicFlareSweep_2D.jpg) ![AnamorphicFlareSweep über BioluminescentCombJellyCydippid (3D)](img/AnamorphicFlareSweep_3D.jpg)
 
 
 ### AnamorphicSqueezeBreath
@@ -23136,7 +22114,7 @@ TRANSITION ANAMORPHIC FLARE SWEEP: Cinematic anamorphic lens flare transition. A
 
 TRANSITION ANAMORPHIC SQUEEZE BREATH: an anamorphic lens squeezes and stretches the picture sideways while the scene changes. The old scene is squeezed towards the middle and the new one widens out of a squeezed state, like the breathing of a cinema lens; mirrored edges fill the gaps and the change is a soft cross-fade in the middle. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> h…
 
-![AnamorphicSqueezeBreath über TunnelPlain (2D)](img/AnamorphicSqueezeBreath_2D.jpg) ![AnamorphicSqueezeBreath über AuroraBorealisOverFjord (3D)](img/AnamorphicSqueezeBreath_3D.jpg)
+![AnamorphicSqueezeBreath über TunnelPlain (2D)](img/AnamorphicSqueezeBreath_2D.jpg) ![AnamorphicSqueezeBreath über BioluminescentCombJellyCydippid (3D)](img/AnamorphicSqueezeBreath_3D.jpg)
 
 
 ### AuroraCurtainFold
@@ -23145,7 +22123,7 @@ TRANSITION ANAMORPHIC SQUEEZE BREATH: an anamorphic lens squeezes and stretches 
 
 TRANSITION AURORA CURTAIN FOLD: Geomagnetic auroral curtain fold wipe transition. Luminous curtains of emerald-green and violet polar light ripple across geomagnetic field lines, folding and weaving the dual scenes together. interpolation -> sweeps auroral curtain wave front across the sky audioKick -> flashes intense substorm auroral rays audioSwell -> undulates geomagnetic curtain folding frequency Per-activation v…
 
-![AuroraCurtainFold über TunnelPlain (2D)](img/AuroraCurtainFold_2D.jpg) ![AuroraCurtainFold über AuroraBorealisOverFjord (3D)](img/AuroraCurtainFold_3D.jpg)
+![AuroraCurtainFold über TunnelPlain (2D)](img/AuroraCurtainFold_2D.jpg) ![AuroraCurtainFold über BioluminescentCombJellyCydippid (3D)](img/AuroraCurtainFold_3D.jpg)
 
 
 ### BeatGridLatticePhaseSwap
@@ -23154,7 +22132,7 @@ TRANSITION AURORA CURTAIN FOLD: Geomagnetic auroral curtain fold wipe transition
 
 TRANSITION BEAT GRID LATTICE PHASE SWAP: a grid of cells changes in waves that run through it in the rhythm of the phrase. Every cell changes at a time that mixes a random order with a wave of the phrase position, so the change runs through the grid in ripples that repeat with the music without ever jumping. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioPhrasePos -> the phase of the waves …
 
-![BeatGridLatticePhaseSwap über TunnelPlain (2D)](img/BeatGridLatticePhaseSwap_2D.jpg) ![BeatGridLatticePhaseSwap über AuroraBorealisOverFjord (3D)](img/BeatGridLatticePhaseSwap_3D.jpg)
+![BeatGridLatticePhaseSwap über TunnelPlain (2D)](img/BeatGridLatticePhaseSwap_2D.jpg) ![BeatGridLatticePhaseSwap über BioluminescentCombJellyCydippid (3D)](img/BeatGridLatticePhaseSwap_3D.jpg)
 
 
 ### BioluminescentPhytoplanktonBloom
@@ -23163,7 +22141,7 @@ TRANSITION BEAT GRID LATTICE PHASE SWAP: a grid of cells changes in waves that r
 
 TRANSITION BIOLUMINESCENT PHYTOPLANKTON BLOOM: Marine algal bloom current transition. Millions of single-celled phytoplankton form luminous cyan-turquoise swirling bloom currents that illuminate fluid vortex streamlines and reveal the next scene. interpolation -> sweeps phytoplankton algal density buildup & dissipation audioKick -> flashes shear-stress enzymatic luciferin light emission audioSwell -> undulates oceani…
 
-![BioluminescentPhytoplanktonBloom über TunnelPlain (2D)](img/BioluminescentPhytoplanktonBloom_2D.jpg) ![BioluminescentPhytoplanktonBloom über AuroraBorealisOverFjord (3D)](img/BioluminescentPhytoplanktonBloom_3D.jpg)
+![BioluminescentPhytoplanktonBloom über TunnelPlain (2D)](img/BioluminescentPhytoplanktonBloom_2D.jpg) ![BioluminescentPhytoplanktonBloom über BioluminescentCombJellyCydippid (3D)](img/BioluminescentPhytoplanktonBloom_3D.jpg)
 
 
 ### BioluminescentSparkle
@@ -23172,7 +22150,7 @@ TRANSITION BIOLUMINESCENT PHYTOPLANKTON BLOOM: Marine algal bloom current transi
 
 TRANSITION BIOLUMINESCENT SPARKLE: Marine dinoflagellate bioluminescence transition. Thousands of sparkling blue-green bioluminescent cellular flashes ignite across fluid wave currents, illuminating and transitioning between scenes. interpolation -> sweeps bioluminescent sparkling wave front audioKick -> triggers full-screen dinoflagellate flash cascade audioHigh -> ignites sharp point sparkle glints Per-activation v…
 
-![BioluminescentSparkle über TunnelPlain (2D)](img/BioluminescentSparkle_2D.jpg) ![BioluminescentSparkle über AuroraBorealisOverFjord (3D)](img/BioluminescentSparkle_3D.jpg)
+![BioluminescentSparkle über TunnelPlain (2D)](img/BioluminescentSparkle_2D.jpg) ![BioluminescentSparkle über BioluminescentCombJellyCydippid (3D)](img/BioluminescentSparkle_3D.jpg)
 
 
 ### BirefringenceCrystalSplit
@@ -23181,7 +22159,7 @@ TRANSITION BIOLUMINESCENT SPARKLE: Marine dinoflagellate bioluminescence transit
 
 TRANSITION BIREFRINGENCE CRYSTAL SPLIT: Calcite crystal optical birefringence transition. An anisotropic uniaxial crystal splits light rays into ordinary (o-ray) and extraordinary (e-ray) polarized components that separate, display polarization color fringes, and recombine seamlessly into the incoming scene. interpolation -> sweeps optical crystal thickness & o/e ray displacement audioKick -> flashes polarized isochr…
 
-![BirefringenceCrystalSplit über TunnelPlain (2D)](img/BirefringenceCrystalSplit_2D.jpg) ![BirefringenceCrystalSplit über AuroraBorealisOverFjord (3D)](img/BirefringenceCrystalSplit_3D.jpg)
+![BirefringenceCrystalSplit über TunnelPlain (2D)](img/BirefringenceCrystalSplit_2D.jpg) ![BirefringenceCrystalSplit über BioluminescentCombJellyCydippid (3D)](img/BirefringenceCrystalSplit_3D.jpg)
 
 
 ### Blinds
@@ -23190,7 +22168,7 @@ TRANSITION BIREFRINGENCE CRYSTAL SPLIT: Calcite crystal optical birefringence tr
 
 Venetian blinds: staggered vertical strips reveal the incoming scene one by one. Scene TRANSITION shader (Transitions/): blends the outgoing scene (tex0) into the incoming one (tex1) over one cross-fade. interpolation: 1 = old scene fully visible .. 0 = new scene. Extracted from the former FxPlain.frag 28-style library.
 
-![Blinds über TunnelPlain (2D)](img/Blinds_2D.jpg) ![Blinds über AuroraBorealisOverFjord (3D)](img/Blinds_3D.jpg)
+![Blinds über TunnelPlain (2D)](img/Blinds_2D.jpg) ![Blinds über BioluminescentCombJellyCydippid (3D)](img/Blinds_3D.jpg)
 
 
 ### BloomWhiteFloodHandoff
@@ -23199,7 +22177,7 @@ Venetian blinds: staggered vertical strips reveal the incoming scene one by one.
 
 TRANSITION BLOOM WHITE FLOOD HANDOFF: the lights of the old scene overflow into a soft white that clears into the new scene; the white is capped and never flashes. A bloom of the mixed picture grows, the bright parts spill over their neighbours, and the whole picture is lifted towards a pale white, to at most 45 per cent; then the white lifts again and the new scene stands there. interpolation -> the progress of the …
 
-![BloomWhiteFloodHandoff über TunnelPlain (2D)](img/BloomWhiteFloodHandoff_2D.jpg) ![BloomWhiteFloodHandoff über AuroraBorealisOverFjord (3D)](img/BloomWhiteFloodHandoff_3D.jpg)
+![BloomWhiteFloodHandoff über TunnelPlain (2D)](img/BloomWhiteFloodHandoff_2D.jpg) ![BloomWhiteFloodHandoff über BioluminescentCombJellyCydippid (3D)](img/BloomWhiteFloodHandoff_3D.jpg)
 
 
 ### BlurThrough
@@ -23208,7 +22186,7 @@ TRANSITION BLOOM WHITE FLOOD HANDOFF: the lights of the old scene overflow into 
 
 Blur-through: both scenes melt through a soft-focus dip and resolve into the new one. Scene TRANSITION shader (Transitions/): blends the outgoing scene (tex0) into the incoming one (tex1) over one cross-fade. interpolation: 1 = old scene fully visible .. 0 = new scene. Extracted from the former FxPlain.frag 28-style library.
 
-![BlurThrough über TunnelPlain (2D)](img/BlurThrough_2D.jpg) ![BlurThrough über AuroraBorealisOverFjord (3D)](img/BlurThrough_3D.jpg)
+![BlurThrough über TunnelPlain (2D)](img/BlurThrough_2D.jpg) ![BlurThrough über BioluminescentCombJellyCydippid (3D)](img/BlurThrough_3D.jpg)
 
 
 ### BreathFogGlassWipe
@@ -23217,7 +22195,7 @@ Blur-through: both scenes melt through a soft-focus dip and resolve into the new
 
 TRANSITION BREATH FOG GLASS WIPE: breath fogs a pane and a finger wipes it clear; the clear places show the new scene. The old scene goes soft and pale as if behind fogged glass, wiped clear in curving swaths; what is wiped shows the new scene sharply, the rest stays milky until the last swath closes. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> the milkiness of the fog Per-activ…
 
-![BreathFogGlassWipe über TunnelPlain (2D)](img/BreathFogGlassWipe_2D.jpg) ![BreathFogGlassWipe über AuroraBorealisOverFjord (3D)](img/BreathFogGlassWipe_3D.jpg)
+![BreathFogGlassWipe über TunnelPlain (2D)](img/BreathFogGlassWipe_2D.jpg) ![BreathFogGlassWipe über BioluminescentCombJellyCydippid (3D)](img/BreathFogGlassWipe_3D.jpg)
 
 
 ### BurnEdgeEmberRim
@@ -23226,7 +22204,7 @@ TRANSITION BREATH FOG GLASS WIPE: breath fogs a pane and a finger wipes it clear
 
 TRANSITION BURN EDGE EMBER RIM: a paper edge glows and eats its way through the old scene, and the new scene lies behind it. A ragged front of glowing ember (a narrow orange line with a pale hot core) advances; ahead of it the paper scorches brown and dark, behind it the new scene is clear. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioKick -> a little more glow in the ember (light only) P…
 
-![BurnEdgeEmberRim über TunnelPlain (2D)](img/BurnEdgeEmberRim_2D.jpg) ![BurnEdgeEmberRim über AuroraBorealisOverFjord (3D)](img/BurnEdgeEmberRim_3D.jpg)
+![BurnEdgeEmberRim über TunnelPlain (2D)](img/BurnEdgeEmberRim_2D.jpg) ![BurnEdgeEmberRim über BioluminescentCombJellyCydippid (3D)](img/BurnEdgeEmberRim_3D.jpg)
 
 
 ### CausticLiquidWarp
@@ -23235,7 +22213,7 @@ TRANSITION BURN EDGE EMBER RIM: a paper edge glows and eats its way through the 
 
 TRANSITION CAUSTIC LIQUID WARP: Underwater optical caustic refraction transition. Overlapping fluid wave harmonics generate shimmering light caustics and refraction warps that dissolve the outgoing scene into the incoming one. interpolation -> controls water surface submergence & clearing progress audioKick -> flashes sharp caustic refraction focus lines audioSwell -> undulates water wave height & refraction amplitud…
 
-![CausticLiquidWarp über TunnelPlain (2D)](img/CausticLiquidWarp_2D.jpg) ![CausticLiquidWarp über AuroraBorealisOverFjord (3D)](img/CausticLiquidWarp_3D.jpg)
+![CausticLiquidWarp über TunnelPlain (2D)](img/CausticLiquidWarp_2D.jpg) ![CausticLiquidWarp über BioluminescentCombJellyCydippid (3D)](img/CausticLiquidWarp_3D.jpg)
 
 
 ### CavitationBubbleCollapse
@@ -23244,7 +22222,7 @@ TRANSITION CAUSTIC LIQUID WARP: Underwater optical caustic refraction transition
 
 TRANSITION CAVITATION BUBBLE COLLAPSE: bubbles grow in the outgoing scene and collapse. Each collapse leaves the incoming scene where the bubble stood and sends a shock ring out through the liquid. A cavitation bubble is not a bubble that pops. It grows while the pressure is low and then collapses violently -- the collapse is far faster than the growth, and it is the collapse, not the growth, that does the work. So t…
 
-![CavitationBubbleCollapse über TunnelPlain (2D)](img/CavitationBubbleCollapse_2D.jpg) ![CavitationBubbleCollapse über AuroraBorealisOverFjord (3D)](img/CavitationBubbleCollapse_3D.jpg)
+![CavitationBubbleCollapse über TunnelPlain (2D)](img/CavitationBubbleCollapse_2D.jpg) ![CavitationBubbleCollapse über BioluminescentCombJellyCydippid (3D)](img/CavitationBubbleCollapse_3D.jpg)
 
 
 ### CellularMitosis
@@ -23253,7 +22231,7 @@ TRANSITION CAVITATION BUBBLE COLLAPSE: bubbles grow in the outgoing scene and co
 
 TRANSITION CELLULAR MITOSIS: Biological cell division & cytokinesis transition. A parent biological cell elongates, forms a pinching cleavage furrow, and divides into daughter cells that separate and morph into the incoming scene. interpolation -> controls cell elongation, cleavage furrow & cytokinesis audioKick -> flashes mitotic spindle fiber glowing microtubules audioSwell -> undulates cell membrane elasticity & e…
 
-![CellularMitosis über TunnelPlain (2D)](img/CellularMitosis_2D.jpg) ![CellularMitosis über AuroraBorealisOverFjord (3D)](img/CellularMitosis_3D.jpg)
+![CellularMitosis über TunnelPlain (2D)](img/CellularMitosis_2D.jpg) ![CellularMitosis über BioluminescentCombJellyCydippid (3D)](img/CellularMitosis_3D.jpg)
 
 
 ### ChalkDustWipeSmear
@@ -23262,7 +22240,7 @@ TRANSITION CELLULAR MITOSIS: Biological cell division & cytokinesis transition. 
 
 TRANSITION CHALK DUST WIPE SMEAR: a hand wipes chalk over the old scene in broad strokes and the new scene appears in the smears. Broad slanting strokes of a sponge smear both scenes along their direction; each stroke leaves the new scene behind it and a dusting of pale chalk grains at its edge. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> the breadth of the smear Per-activation …
 
-![ChalkDustWipeSmear über TunnelPlain (2D)](img/ChalkDustWipeSmear_2D.jpg) ![ChalkDustWipeSmear über AuroraBorealisOverFjord (3D)](img/ChalkDustWipeSmear_3D.jpg)
+![ChalkDustWipeSmear über TunnelPlain (2D)](img/ChalkDustWipeSmear_2D.jpg) ![ChalkDustWipeSmear über BioluminescentCombJellyCydippid (3D)](img/ChalkDustWipeSmear_3D.jpg)
 
 
 ### ChannelStaggerTimeBlend
@@ -23271,7 +22249,7 @@ TRANSITION CHALK DUST WIPE SMEAR: a hand wipes chalk over the old scene in broad
 
 TRANSITION CHANNEL STAGGER TIME BLEND: red, green and blue change scenes one after the other. Not a shift in space but in time: the colour channels cross-fade with a stagger, so the middle carries a slow wandering colour cast that settles when the last channel has arrived. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> the stagger grows a little Per-activation variety: staggerP flo…
 
-![ChannelStaggerTimeBlend über TunnelPlain (2D)](img/ChannelStaggerTimeBlend_2D.jpg) ![ChannelStaggerTimeBlend über AuroraBorealisOverFjord (3D)](img/ChannelStaggerTimeBlend_3D.jpg)
+![ChannelStaggerTimeBlend über TunnelPlain (2D)](img/ChannelStaggerTimeBlend_2D.jpg) ![ChannelStaggerTimeBlend über BioluminescentCombJellyCydippid (3D)](img/ChannelStaggerTimeBlend_3D.jpg)
 
 
 ### ChordColourBloomHandoff
@@ -23280,7 +22258,7 @@ TRANSITION CHANNEL STAGGER TIME BLEND: red, green and blue change scenes one aft
 
 TRANSITION CHORD COLOUR BLOOM HANDOFF: the colour of the sounding chord blooms as a halo in which the new scene stands. A halo in the colour of the key (the music's pitch-class hue, smoothed) grows from the centre; inside it the new scene, at its rim a soft glow in the chord colour. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioChromaHue -> the colour of the halo (slowly); audioSwell -> th…
 
-![ChordColourBloomHandoff über TunnelPlain (2D)](img/ChordColourBloomHandoff_2D.jpg) ![ChordColourBloomHandoff über AuroraBorealisOverFjord (3D)](img/ChordColourBloomHandoff_3D.jpg)
+![ChordColourBloomHandoff über TunnelPlain (2D)](img/ChordColourBloomHandoff_2D.jpg) ![ChordColourBloomHandoff über BioluminescentCombJellyCydippid (3D)](img/ChordColourBloomHandoff_3D.jpg)
 
 
 ### Chromatic
@@ -23289,7 +22267,7 @@ TRANSITION CHORD COLOUR BLOOM HANDOFF: the colour of the sounding chord blooms a
 
 Chromatic dissolve: red, green and blue cross over to the new scene at slightly different times. Scene TRANSITION shader (Transitions/): blends the outgoing scene (tex0) into the incoming one (tex1) over one cross-fade. interpolation: 1 = old scene fully visible .. 0 = new scene. Extracted from the former FxPlain.frag 28-style library.
 
-![Chromatic über TunnelPlain (2D)](img/Chromatic_2D.jpg) ![Chromatic über AuroraBorealisOverFjord (3D)](img/Chromatic_3D.jpg)
+![Chromatic über TunnelPlain (2D)](img/Chromatic_2D.jpg) ![Chromatic über BioluminescentCombJellyCydippid (3D)](img/Chromatic_3D.jpg)
 
 
 ### ChromaticDefocusBloom
@@ -23298,7 +22276,7 @@ Chromatic dissolve: red, green and blue cross over to the new scene at slightly 
 
 TRANSITION CHROMATIC DEFOCUS BLOOM: when the focus is lost the colour channels fall out of register in coloured halos; the new scene is brought into focus out of them. Each colour channel is blurred by its own radius (red most, blue least), so soft coloured halos stand round every light; the old scene dissolves into them and the new scene resolves from them. interpolation -> the progress of the fade (1 old scene, 0 n…
 
-![ChromaticDefocusBloom über TunnelPlain (2D)](img/ChromaticDefocusBloom_2D.jpg) ![ChromaticDefocusBloom über AuroraBorealisOverFjord (3D)](img/ChromaticDefocusBloom_3D.jpg)
+![ChromaticDefocusBloom über TunnelPlain (2D)](img/ChromaticDefocusBloom_2D.jpg) ![ChromaticDefocusBloom über BioluminescentCombJellyCydippid (3D)](img/ChromaticDefocusBloom_3D.jpg)
 
 
 ### ChromatographySeparation
@@ -23307,7 +22285,7 @@ TRANSITION CHROMATIC DEFOCUS BLOOM: when the focus is lost the colour channels f
 
 TRANSITION CHROMATOGRAPHY SEPARATION: Paper chromatography capillary transition. A liquid solvent front climbs capillary paper fibers, separating the scene's pigments into distinct chromatic bands based on chemical retention factors (Rf), resolving into the incoming scene. interpolation -> drives solvent front capillary migration across the frame audioKick -> flashes sharp chromatographic pigment separation bands aud…
 
-![ChromatographySeparation über TunnelPlain (2D)](img/ChromatographySeparation_2D.jpg) ![ChromatographySeparation über AuroraBorealisOverFjord (3D)](img/ChromatographySeparation_3D.jpg)
+![ChromatographySeparation über TunnelPlain (2D)](img/ChromatographySeparation_2D.jpg) ![ChromatographySeparation über BioluminescentCombJellyCydippid (3D)](img/ChromatographySeparation_3D.jpg)
 
 
 ### ChromatophoreSkinWave
@@ -23316,7 +22294,7 @@ TRANSITION CHROMATOGRAPHY SEPARATION: Paper chromatography capillary transition.
 
 TRANSITION CHROMATOPHORE SKIN WAVE: the picture changes the way squid skin does -- thousands of pigment sacs open, each one a round dot that takes its colour from the incoming scene, with waves of muscle running across the field. A chromatophore is not a pixel that fades. It is a pigment sac pulled open by radial muscles, so it OPENS: a small dot becomes a large one, and the colour it shows is the pigment it already …
 
-![ChromatophoreSkinWave über TunnelPlain (2D)](img/ChromatophoreSkinWave_2D.jpg) ![ChromatophoreSkinWave über AuroraBorealisOverFjord (3D)](img/ChromatophoreSkinWave_3D.jpg)
+![ChromatophoreSkinWave über TunnelPlain (2D)](img/ChromatophoreSkinWave_2D.jpg) ![ChromatophoreSkinWave über BioluminescentCombJellyCydippid (3D)](img/ChromatophoreSkinWave_3D.jpg)
 
 
 ### ClockSweep
@@ -23325,7 +22303,7 @@ TRANSITION CHROMATOPHORE SKIN WAVE: the picture changes the way squid skin does 
 
 Clock sweep: a soft radial hand sweeps once around the centre, revealing the new scene behind it. Scene TRANSITION shader (Transitions/): blends the outgoing scene (tex0) into the incoming one (tex1) over one cross-fade. interpolation: 1 = old scene fully visible .. 0 = new scene. Extracted from the former FxPlain.frag 28-style library.
 
-![ClockSweep über TunnelPlain (2D)](img/ClockSweep_2D.jpg) ![ClockSweep über AuroraBorealisOverFjord (3D)](img/ClockSweep_3D.jpg)
+![ClockSweep über TunnelPlain (2D)](img/ClockSweep_2D.jpg) ![ClockSweep über BioluminescentCombJellyCydippid (3D)](img/ClockSweep_3D.jpg)
 
 
 ### CloudShadowPass
@@ -23334,7 +22312,7 @@ Clock sweep: a soft radial hand sweeps once around the centre, revealing the new
 
 TRANSITION CLOUD SHADOW PASS: shadows of clouds glide over the picture, and wherever one has passed the scene has changed. A broad soft field of cloud shadow drifts across the frame; under it the picture is darker and already the new scene, in the sunlit places the old one is still shown, and when the shadow has left the new scene stands in full light. interpolation -> the progress of the fade (1 old scene, 0 new sce…
 
-![CloudShadowPass über TunnelPlain (2D)](img/CloudShadowPass_2D.jpg) ![CloudShadowPass über AuroraBorealisOverFjord (3D)](img/CloudShadowPass_3D.jpg)
+![CloudShadowPass über TunnelPlain (2D)](img/CloudShadowPass_2D.jpg) ![CloudShadowPass über BioluminescentCombJellyCydippid (3D)](img/CloudShadowPass_3D.jpg)
 
 
 ### ColourBlockSlideStack
@@ -23343,7 +22321,7 @@ TRANSITION CLOUD SHADOW PASS: shadows of clouds glide over the picture, and wher
 
 TRANSITION COLOUR BLOCK SLIDE STACK: blocks of different widths in alternate rows slide against each other and change the scene as they pass. The picture is cut into rows of blocks of random width; the blocks slide sideways, alternate rows in opposite directions, and each shows the new scene once it has slid half its way. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> a slight brea…
 
-![ColourBlockSlideStack über TunnelPlain (2D)](img/ColourBlockSlideStack_2D.jpg) ![ColourBlockSlideStack über AuroraBorealisOverFjord (3D)](img/ColourBlockSlideStack_3D.jpg)
+![ColourBlockSlideStack über TunnelPlain (2D)](img/ColourBlockSlideStack_2D.jpg) ![ColourBlockSlideStack über BioluminescentCombJellyCydippid (3D)](img/ColourBlockSlideStack_3D.jpg)
 
 
 ### ConcentricRingRotateReveal
@@ -23352,7 +22330,7 @@ TRANSITION COLOUR BLOCK SLIDE STACK: blocks of different widths in alternate row
 
 TRANSITION CONCENTRIC RING ROTATE REVEAL: concentric rings turn against each other, each showing the new scene in a growing angle. The picture is cut into rings; in each ring a sector of the new scene grows from zero to the full circle, the rings alternately clockwise and counter-clockwise. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> a slight breath of the brightness in the midd…
 
-![ConcentricRingRotateReveal über TunnelPlain (2D)](img/ConcentricRingRotateReveal_2D.jpg) ![ConcentricRingRotateReveal über AuroraBorealisOverFjord (3D)](img/ConcentricRingRotateReveal_3D.jpg)
+![ConcentricRingRotateReveal über TunnelPlain (2D)](img/ConcentricRingRotateReveal_2D.jpg) ![ConcentricRingRotateReveal über BioluminescentCombJellyCydippid (3D)](img/ConcentricRingRotateReveal_3D.jpg)
 
 
 ### CosmicStringLensing
@@ -23361,7 +22339,7 @@ TRANSITION CONCENTRIC RING ROTATE REVEAL: concentric rings turn against each oth
 
 TRANSITION COSMIC STRING LENSING: Relativistic topological cosmic string deficit angle. A 1D GUT-scale cosmic string passes across spacetime, cutting a conical deficit angle (Delta_theta = 8 pi G mu) that duplicates and shears the image into dual wedge copies, fusing smoothly into the incoming scene. interpolation -> sweeps cosmic string position across the cosmological horizon audioKick -> flashes relativistic cosmi…
 
-![CosmicStringLensing über TunnelPlain (2D)](img/CosmicStringLensing_2D.jpg) ![CosmicStringLensing über AuroraBorealisOverFjord (3D)](img/CosmicStringLensing_3D.jpg)
+![CosmicStringLensing über TunnelPlain (2D)](img/CosmicStringLensing_2D.jpg) ![CosmicStringLensing über BioluminescentCombJellyCydippid (3D)](img/CosmicStringLensing_3D.jpg)
 
 
 ### Crossfade
@@ -23370,7 +22348,7 @@ TRANSITION COSMIC STRING LENSING: Relativistic topological cosmic string deficit
 
 The classic linear cross-fade between outgoing (tex0) and incoming (tex1) scene. Scene TRANSITION shader (Transitions/): blends the outgoing scene (tex0) into the incoming one (tex1) over one cross-fade. interpolation: 1 = old scene fully visible .. 0 = new scene. Extracted from the former FxPlain.frag 28-style library.
 
-![Crossfade über TunnelPlain (2D)](img/Crossfade_2D.jpg) ![Crossfade über AuroraBorealisOverFjord (3D)](img/Crossfade_3D.jpg)
+![Crossfade über TunnelPlain (2D)](img/Crossfade_2D.jpg) ![Crossfade über BioluminescentCombJellyCydippid (3D)](img/Crossfade_3D.jpg)
 
 
 ### CrystalBallInversion
@@ -23379,7 +22357,7 @@ The classic linear cross-fade between outgoing (tex0) and incoming (tex1) scene.
 
 TRANSITION CRYSTAL BALL INVERSION: a glass ball grows in the middle and shows the new scene upside down; as it fills the frame the picture turns upright. A sphere of clear glass grows from the centre; inside it the incoming scene is seen reversed and magnified, with a soft bright rim; once the ball has covered the picture the reversed image has turned upright. interpolation -> the progress of the fade (1 old scene, 0…
 
-![CrystalBallInversion über TunnelPlain (2D)](img/CrystalBallInversion_2D.jpg) ![CrystalBallInversion über AuroraBorealisOverFjord (3D)](img/CrystalBallInversion_3D.jpg)
+![CrystalBallInversion über TunnelPlain (2D)](img/CrystalBallInversion_2D.jpg) ![CrystalBallInversion über BioluminescentCombJellyCydippid (3D)](img/CrystalBallInversion_3D.jpg)
 
 
 ### CurtainRaiseTwoPart
@@ -23388,7 +22366,7 @@ TRANSITION CRYSTAL BALL INVERSION: a glass ball grows in the middle and shows th
 
 TRANSITION CURTAIN RAISE TWO PART: the new scene opens as a slit that widens sideways and then opens upwards and downwards, like a letterbox. A thin horizontal slit in the middle first widens to the full width, then the two curtains rise and fall until the frame is full; the edges are soft. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioPhrasePos -> none; the two parts follow the progress P…
 
-![CurtainRaiseTwoPart über TunnelPlain (2D)](img/CurtainRaiseTwoPart_2D.jpg) ![CurtainRaiseTwoPart über AuroraBorealisOverFjord (3D)](img/CurtainRaiseTwoPart_3D.jpg)
+![CurtainRaiseTwoPart über TunnelPlain (2D)](img/CurtainRaiseTwoPart_2D.jpg) ![CurtainRaiseTwoPart über BioluminescentCombJellyCydippid (3D)](img/CurtainRaiseTwoPart_3D.jpg)
 
 
 ### CyanotypeSunPrint
@@ -23397,7 +22375,7 @@ TRANSITION CURTAIN RAISE TWO PART: the new scene opens as a slit that widens sid
 
 TRANSITION CYANOTYPE SUN PRINT: the incoming scene exposes itself onto the outgoing one as a blueprint, then a water front rinses the sheet and the true colours come back. A cyanotype exposes in order of how much light each part receives, so the shader gives every pixel a threshold taken from the incoming scene's own luminance and lets one rising exposure value cross those thresholds. The picture therefore builds sha…
 
-![CyanotypeSunPrint über TunnelPlain (2D)](img/CyanotypeSunPrint_2D.jpg) ![CyanotypeSunPrint über AuroraBorealisOverFjord (3D)](img/CyanotypeSunPrint_3D.jpg)
+![CyanotypeSunPrint über TunnelPlain (2D)](img/CyanotypeSunPrint_2D.jpg) ![CyanotypeSunPrint über BioluminescentCombJellyCydippid (3D)](img/CyanotypeSunPrint_3D.jpg)
 
 
 ### CymaticNodeLineArrival
@@ -23406,7 +22384,7 @@ TRANSITION CYANOTYPE SUN PRINT: the incoming scene exposes itself onto the outgo
 
 TRANSITION CYMATIC NODE LINE ARRIVAL: the new scene arrives along the nodal lines of a vibrating plate and fills the areas between them last. A Chladni figure (two modes superposed, the pair changing during the fade) gives lines where the plate is at rest; the new scene settles there first, like sand, and spreads over the vibrating areas. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell…
 
-![CymaticNodeLineArrival über TunnelPlain (2D)](img/CymaticNodeLineArrival_2D.jpg) ![CymaticNodeLineArrival über AuroraBorealisOverFjord (3D)](img/CymaticNodeLineArrival_3D.jpg)
+![CymaticNodeLineArrival über TunnelPlain (2D)](img/CymaticNodeLineArrival_2D.jpg) ![CymaticNodeLineArrival über BioluminescentCombJellyCydippid (3D)](img/CymaticNodeLineArrival_3D.jpg)
 
 
 ### Datamosh
@@ -23415,7 +22393,7 @@ TRANSITION CYMATIC NODE LINE ARRIVAL: the new scene arrives along the nodal line
 
 Datamosh glitch: RGB-split, stuttering block-shifted 'corrupted P-frame' look, most intense mid-fade. Scene TRANSITION shader (Transitions/): blends the outgoing scene (tex0) into the incoming one (tex1) over one cross-fade. interpolation: 1 = old scene fully visible .. 0 = new scene. Extracted from the former FxPlain.frag 28-style library.
 
-![Datamosh über TunnelPlain (2D)](img/Datamosh_2D.jpg) ![Datamosh über AuroraBorealisOverFjord (3D)](img/Datamosh_3D.jpg)
+![Datamosh über TunnelPlain (2D)](img/Datamosh_2D.jpg) ![Datamosh über BioluminescentCombJellyCydippid (3D)](img/Datamosh_3D.jpg)
 
 
 ### DepthDusk
@@ -23473,7 +22451,7 @@ TRANSITION DEPTH WORLDS MERGE: the new scene's world is pushed through the old o
 
 TRANSITION DETAIL LAYER SWAP FIRST: the fine detail changes before the base colours do. A Laplacian cross-fade: both scenes are split into a blurred base and the detail above it; the detail layers are swapped first, then the bases, so in the middle the contours of the new scene stand in the colours of the old one. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> the scale that splits…
 
-![DetailLayerSwapFirst über TunnelPlain (2D)](img/DetailLayerSwapFirst_2D.jpg) ![DetailLayerSwapFirst über AuroraBorealisOverFjord (3D)](img/DetailLayerSwapFirst_3D.jpg)
+![DetailLayerSwapFirst über TunnelPlain (2D)](img/DetailLayerSwapFirst_2D.jpg) ![DetailLayerSwapFirst über BioluminescentCombJellyCydippid (3D)](img/DetailLayerSwapFirst_3D.jpg)
 
 
 ### DewCondensationBloom
@@ -23482,7 +22460,7 @@ TRANSITION DETAIL LAYER SWAP FIRST: the fine detail changes before the base colo
 
 TRANSITION DEW CONDENSATION BLOOM: tiny drops condense on the old scene, each holding the new scene upside down, and grow together into the new picture. A field of round drops of different sizes appears and grows; every drop is a little lens that shows the incoming scene inverted around its own centre; as the drops merge the images turn upright and fill the frame. interpolation -> the progress of the fade (1 old scen…
 
-![DewCondensationBloom über TunnelPlain (2D)](img/DewCondensationBloom_2D.jpg) ![DewCondensationBloom über AuroraBorealisOverFjord (3D)](img/DewCondensationBloom_3D.jpg)
+![DewCondensationBloom über TunnelPlain (2D)](img/DewCondensationBloom_2D.jpg) ![DewCondensationBloom über BioluminescentCombJellyCydippid (3D)](img/DewCondensationBloom_3D.jpg)
 
 
 ### DewettingFilmRupture
@@ -23491,7 +22469,7 @@ TRANSITION DEW CONDENSATION BLOOM: tiny drops condense on the old scene, each ho
 
 TRANSITION DEWETTING FILM RUPTURE: the outgoing scene is a thin film that ruptures. Holes nucleate, their rims thicken as they sweep material up, the ligaments between them thin out and break, and the incoming scene is the substrate underneath. The rim is the whole point. A dewetting film does not simply vanish where a hole opens: the material has to go somewhere, and it collects in a raised ring around the hole that…
 
-![DewettingFilmRupture über TunnelPlain (2D)](img/DewettingFilmRupture_2D.jpg) ![DewettingFilmRupture über AuroraBorealisOverFjord (3D)](img/DewettingFilmRupture_3D.jpg)
+![DewettingFilmRupture über TunnelPlain (2D)](img/DewettingFilmRupture_2D.jpg) ![DewettingFilmRupture über BioluminescentCombJellyCydippid (3D)](img/DewettingFilmRupture_3D.jpg)
 
 
 ### DiagonalSliceStaircase
@@ -23500,7 +22478,7 @@ TRANSITION DEWETTING FILM RUPTURE: the outgoing scene is a thin film that ruptur
 
 TRANSITION DIAGONAL SLICE STAIRCASE: diagonal strips step past each other like a staircase, each showing the new scene. The picture is cut into diagonal strips; they take the new scene one after the other along the diagonal, alternate strips sliding a little to the side while they change. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> a slight breath of the brightness in the middle…
 
-![DiagonalSliceStaircase über TunnelPlain (2D)](img/DiagonalSliceStaircase_2D.jpg) ![DiagonalSliceStaircase über AuroraBorealisOverFjord (3D)](img/DiagonalSliceStaircase_3D.jpg)
+![DiagonalSliceStaircase über TunnelPlain (2D)](img/DiagonalSliceStaircase_2D.jpg) ![DiagonalSliceStaircase über BioluminescentCombJellyCydippid (3D)](img/DiagonalSliceStaircase_3D.jpg)
 
 
 ### DiagonalWipe
@@ -23509,7 +22487,7 @@ TRANSITION DIAGONAL SLICE STAIRCASE: diagonal strips step past each other like a
 
 Soft diagonal wipe travelling corner to corner (overshoots the widescreen extent so no corner is left behind). Scene TRANSITION shader (Transitions/): blends the outgoing scene (tex0) into the incoming one (tex1) over one cross-fade. interpolation: 1 = old scene fully visible .. 0 = new scene. Extracted from the former FxPlain.frag 28-style library.
 
-![DiagonalWipe über TunnelPlain (2D)](img/DiagonalWipe_2D.jpg) ![DiagonalWipe über AuroraBorealisOverFjord (3D)](img/DiagonalWipe_3D.jpg)
+![DiagonalWipe über TunnelPlain (2D)](img/DiagonalWipe_2D.jpg) ![DiagonalWipe über BioluminescentCombJellyCydippid (3D)](img/DiagonalWipe_3D.jpg)
 
 
 ### DichroicMirrorSlide
@@ -23518,7 +22496,7 @@ Soft diagonal wipe travelling corner to corner (overshoots the widescreen extent
 
 TRANSITION DICHROIC MIRROR SLIDE: Dichroic glass beam-splitter transition. Angled optical dichroic mirror planes slide across the screen, transmitting complementary wavelengths and reflecting the outgoing scene into the incoming one. interpolation -> slides dichroic mirror boundary across the diagonal audioKick -> flashes dichroic spectral transmission spikes Per-activation variety: dichroP float dichroic spectral sp…
 
-![DichroicMirrorSlide über TunnelPlain (2D)](img/DichroicMirrorSlide_2D.jpg) ![DichroicMirrorSlide über AuroraBorealisOverFjord (3D)](img/DichroicMirrorSlide_3D.jpg)
+![DichroicMirrorSlide über TunnelPlain (2D)](img/DichroicMirrorSlide_2D.jpg) ![DichroicMirrorSlide über BioluminescentCombJellyCydippid (3D)](img/DichroicMirrorSlide_3D.jpg)
 
 
 ### DipToDark
@@ -23527,7 +22505,7 @@ TRANSITION DICHROIC MIRROR SLIDE: Dichroic glass beam-splitter transition. Angle
 
 Dip through darkness: a gentle brightness dip at mid-transition separates the two scenes. Scene TRANSITION shader (Transitions/): blends the outgoing scene (tex0) into the incoming one (tex1) over one cross-fade. interpolation: 1 = old scene fully visible .. 0 = new scene. Extracted from the former FxPlain.frag 28-style library.
 
-![DipToDark über TunnelPlain (2D)](img/DipToDark_2D.jpg) ![DipToDark über AuroraBorealisOverFjord (3D)](img/DipToDark_3D.jpg)
+![DipToDark über TunnelPlain (2D)](img/DipToDark_2D.jpg) ![DipToDark über BioluminescentCombJellyCydippid (3D)](img/DipToDark_3D.jpg)
 
 
 ### DopplerBeamingWipe
@@ -23536,7 +22514,7 @@ Dip through darkness: a gentle brightness dip at mid-transition separates the tw
 
 TRANSITION DOPPLER BEAMING WIPE: Relativistic Doppler shift & headlamp effect. Approaching scene elements experience intense blue-shifting and relativistic beaming brightness amplification while receding elements red-shift away. interpolation -> sweeps relativistic velocity beta = v/c across screen audioKick -> flashes relativistic Lorentz headlamp focus audioSwell -> widens Doppler spectral frequency shift Per-activ…
 
-![DopplerBeamingWipe über TunnelPlain (2D)](img/DopplerBeamingWipe_2D.jpg) ![DopplerBeamingWipe über AuroraBorealisOverFjord (3D)](img/DopplerBeamingWipe_3D.jpg)
+![DopplerBeamingWipe über TunnelPlain (2D)](img/DopplerBeamingWipe_2D.jpg) ![DopplerBeamingWipe über BioluminescentCombJellyCydippid (3D)](img/DopplerBeamingWipe_3D.jpg)
 
 
 ### DoubleExposure
@@ -23545,7 +22523,7 @@ TRANSITION DOPPLER BEAMING WIPE: Relativistic Doppler shift & headlamp effect. A
 
 Double exposure: a dreamy screen-blend peak at mid-transition layers both scenes. Scene TRANSITION shader (Transitions/): blends the outgoing scene (tex0) into the incoming one (tex1) over one cross-fade. interpolation: 1 = old scene fully visible .. 0 = new scene. Extracted from the former FxPlain.frag 28-style library.
 
-![DoubleExposure über TunnelPlain (2D)](img/DoubleExposure_2D.jpg) ![DoubleExposure über AuroraBorealisOverFjord (3D)](img/DoubleExposure_3D.jpg)
+![DoubleExposure über TunnelPlain (2D)](img/DoubleExposure_2D.jpg) ![DoubleExposure über BioluminescentCombJellyCydippid (3D)](img/DoubleExposure_3D.jpg)
 
 
 ### DrainVortex
@@ -23554,7 +22532,7 @@ Double exposure: a dreamy screen-blend peak at mid-transition layers both scenes
 
 Drain vortex: the old scene magnifies and spirals away like water down a drain. Scene TRANSITION shader (Transitions/): blends the outgoing scene (tex0) into the incoming one (tex1) over one cross-fade. interpolation: 1 = old scene fully visible .. 0 = new scene. Extracted from the former FxPlain.frag 28-style library.
 
-![DrainVortex über TunnelPlain (2D)](img/DrainVortex_2D.jpg) ![DrainVortex über AuroraBorealisOverFjord (3D)](img/DrainVortex_3D.jpg)
+![DrainVortex über TunnelPlain (2D)](img/DrainVortex_2D.jpg) ![DrainVortex über BioluminescentCombJellyCydippid (3D)](img/DrainVortex_3D.jpg)
 
 
 ### DreamyBokehBloom
@@ -23563,7 +22541,7 @@ Drain vortex: the old scene magnifies and spirals away like water down a drain. 
 
 TRANSITION DREAMY BOKEH BLOOM: Smooth depth-of-field bokeh blur and lens bloom transition. The outgoing scene melts into a soft out-of-focus bokeh field of luminous circular aperture discs and resolves into the incoming scene. interpolation -> sweeps camera focus distance & circle-of-confusion blur audioKick -> flashes luminous bokeh highlight discs audioSwell -> broadens dreamy lens bloom radius Per-activation varie…
 
-![DreamyBokehBloom über TunnelPlain (2D)](img/DreamyBokehBloom_2D.jpg) ![DreamyBokehBloom über AuroraBorealisOverFjord (3D)](img/DreamyBokehBloom_3D.jpg)
+![DreamyBokehBloom über TunnelPlain (2D)](img/DreamyBokehBloom_2D.jpg) ![DreamyBokehBloom über BioluminescentCombJellyCydippid (3D)](img/DreamyBokehBloom_3D.jpg)
 
 
 ### DuotoneGhostPrelude
@@ -23572,7 +22550,7 @@ TRANSITION DREAMY BOKEH BLOOM: Smooth depth-of-field bokeh blur and lens bloom t
 
 TRANSITION DUOTONE GHOST PRELUDE: a two-colour ghost of the new scene lies over the old one first and takes on its colours afterwards. The new scene is announced as a duotone in the colour of the music's key, floats over the old picture, and then the real colours come in as the old scene leaves. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioChromaHue -> the colour of the ghost (slowly) Per…
 
-![DuotoneGhostPrelude über TunnelPlain (2D)](img/DuotoneGhostPrelude_2D.jpg) ![DuotoneGhostPrelude über AuroraBorealisOverFjord (3D)](img/DuotoneGhostPrelude_3D.jpg)
+![DuotoneGhostPrelude über TunnelPlain (2D)](img/DuotoneGhostPrelude_2D.jpg) ![DuotoneGhostPrelude über BioluminescentCombJellyCydippid (3D)](img/DuotoneGhostPrelude_3D.jpg)
 
 
 ### DustMoteLightDrift
@@ -23581,7 +22559,7 @@ TRANSITION DUOTONE GHOST PRELUDE: a two-colour ghost of the new scene lies over 
 
 TRANSITION DUST MOTE LIGHT DRIFT: specks of dust in a sunbeam grow into pools of the new scene. Round specks of different sizes drift across the picture; each speck becomes a soft pool of the new scene that grows until the pools meet and the old scene is gone. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> a little more light on the specks Per-activation variety: moteP float the nu…
 
-![DustMoteLightDrift über TunnelPlain (2D)](img/DustMoteLightDrift_2D.jpg) ![DustMoteLightDrift über AuroraBorealisOverFjord (3D)](img/DustMoteLightDrift_3D.jpg)
+![DustMoteLightDrift über TunnelPlain (2D)](img/DustMoteLightDrift_2D.jpg) ![DustMoteLightDrift über BioluminescentCombJellyCydippid (3D)](img/DustMoteLightDrift_3D.jpg)
 
 
 ### EbruMarblingRake
@@ -23590,7 +22568,7 @@ TRANSITION DUST MOTE LIGHT DRIFT: specks of dust in a sunbeam grow into pools of
 
 TRANSITION EBRU MARBLING RAKE: Turkish paper marbling (Ebru) rake transition. Fine comb teeth sweep through floating pigments in alternating directions, drawing elegant capillary plumes and chevron folds that reveal the next scene. interpolation -> drives rake comb sweep across the liquid surface audioKick -> flashes sharp pigment boundary swirls audioSwell -> undulates comb teeth displacement depth Per-activation va…
 
-![EbruMarblingRake über TunnelPlain (2D)](img/EbruMarblingRake_2D.jpg) ![EbruMarblingRake über AuroraBorealisOverFjord (3D)](img/EbruMarblingRake_3D.jpg)
+![EbruMarblingRake über TunnelPlain (2D)](img/EbruMarblingRake_2D.jpg) ![EbruMarblingRake über BioluminescentCombJellyCydippid (3D)](img/EbruMarblingRake_3D.jpg)
 
 
 ### EdgeCurrentHallSweep
@@ -23599,7 +22577,7 @@ TRANSITION EBRU MARBLING RAKE: Turkish paper marbling (Ebru) rake transition. Fi
 
 TRANSITION EDGE CURRENT HALL SWEEP: a current runs round the rim of the picture and eats its way inwards, leaving the new scene. The order of change is the distance to the frame's edge, shifted by a slow wave that makes the current run round; the front is soft and carries a faint glow. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> the width of the front Per-activation variety: cur…
 
-![EdgeCurrentHallSweep über TunnelPlain (2D)](img/EdgeCurrentHallSweep_2D.jpg) ![EdgeCurrentHallSweep über AuroraBorealisOverFjord (3D)](img/EdgeCurrentHallSweep_3D.jpg)
+![EdgeCurrentHallSweep über TunnelPlain (2D)](img/EdgeCurrentHallSweep_2D.jpg) ![EdgeCurrentHallSweep über BioluminescentCombJellyCydippid (3D)](img/EdgeCurrentHallSweep_3D.jpg)
 
 
 ### EdgeFirstSeep
@@ -23608,7 +22586,7 @@ TRANSITION EDGE CURRENT HALL SWEEP: a current runs round the rim of the picture 
 
 TRANSITION EDGE FIRST SEEP: the new scene seeps in along the edges of the old one and floods its flat areas last. Edges of the old scene (a blurred gradient magnitude) switch first, so the new scene creeps in like water in a net; broad flat areas are the last islands of the old picture. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> the seeping edge softens Per-activation variety: …
 
-![EdgeFirstSeep über TunnelPlain (2D)](img/EdgeFirstSeep_2D.jpg) ![EdgeFirstSeep über AuroraBorealisOverFjord (3D)](img/EdgeFirstSeep_3D.jpg)
+![EdgeFirstSeep über TunnelPlain (2D)](img/EdgeFirstSeep_2D.jpg) ![EdgeFirstSeep über BioluminescentCombJellyCydippid (3D)](img/EdgeFirstSeep_3D.jpg)
 
 
 ### EmbroideryStitchFill
@@ -23617,7 +22595,7 @@ TRANSITION EDGE FIRST SEEP: the new scene seeps in along the edges of the old on
 
 TRANSITION EMBROIDERY STITCH FILL: stitches fill the picture one by one with the new scene's colours, and the stitched cloth smooths into the new scene. Short slanting stitches of different length and turning angle appear on the old scene, each a rounded dash of the new scene's colour with a thread-like shading; they multiply until they overlap and then the weave is smoothed into the new picture. interpolation -> the…
 
-![EmbroideryStitchFill über TunnelPlain (2D)](img/EmbroideryStitchFill_2D.jpg) ![EmbroideryStitchFill über AuroraBorealisOverFjord (3D)](img/EmbroideryStitchFill_3D.jpg)
+![EmbroideryStitchFill über TunnelPlain (2D)](img/EmbroideryStitchFill_2D.jpg) ![EmbroideryStitchFill über BioluminescentCombJellyCydippid (3D)](img/EmbroideryStitchFill_3D.jpg)
 
 
 ### EventHorizonSwirl
@@ -23626,7 +22604,7 @@ TRANSITION EMBROIDERY STITCH FILL: stitches fill the picture one by one with the
 
 TRANSITION EVENT HORIZON SWIRL: Kerr black hole ergosphere frame-dragging transition. Spacetime frame-dragging twists the outgoing scene into a relativistic spiral vortex around a rotating event horizon, drawing the new scene out. interpolation -> controls frame-dragging angular momentum & horizon size audioKick -> flashes ergosphere frame-dragging boundary Per-activation variety: spinP float Kerr black hole spin par…
 
-![EventHorizonSwirl über TunnelPlain (2D)](img/EventHorizonSwirl_2D.jpg) ![EventHorizonSwirl über AuroraBorealisOverFjord (3D)](img/EventHorizonSwirl_3D.jpg)
+![EventHorizonSwirl über TunnelPlain (2D)](img/EventHorizonSwirl_2D.jpg) ![EventHorizonSwirl über BioluminescentCombJellyCydippid (3D)](img/EventHorizonSwirl_3D.jpg)
 
 
 ### FaradayWaveLattice
@@ -23635,7 +22613,7 @@ TRANSITION EVENT HORIZON SWIRL: Kerr black hole ergosphere frame-dragging transi
 
 TRANSITION FARADAY WAVE LATTICE: Parametric fluid surface Faraday wave transition. Vertical oscillation of a fluid layer excites subharmonic standing wave lattices (Faraday crispatio), whose undulating nodal grids cross-fade and morph between scenes. interpolation -> sweeps Faraday standing wave amplitude & lattice modes audioKick -> flashes parametric resonance wave crest peaks audioSwell -> drives vertical fluid ac…
 
-![FaradayWaveLattice über TunnelPlain (2D)](img/FaradayWaveLattice_2D.jpg) ![FaradayWaveLattice über AuroraBorealisOverFjord (3D)](img/FaradayWaveLattice_3D.jpg)
+![FaradayWaveLattice über TunnelPlain (2D)](img/FaradayWaveLattice_2D.jpg) ![FaradayWaveLattice über BioluminescentCombJellyCydippid (3D)](img/FaradayWaveLattice_3D.jpg)
 
 
 ### FeltPressFibreMerge
@@ -23644,7 +22622,7 @@ TRANSITION FARADAY WAVE LATTICE: Parametric fluid surface Faraday wave transitio
 
 TRANSITION FELT PRESS FIBRE MERGE: two layers of felt are pressed together, their fibres interlock and the pictures merge into one fibrous weave. Fine fibres of random direction mix the two scenes pixel by pixel in a felt-like grain, with a soft darkening where the layers are pressed hardest in the middle; then the new scene is carried by the fibres. interpolation -> the progress of the fade (1 old scene, 0 new scene…
 
-![FeltPressFibreMerge über TunnelPlain (2D)](img/FeltPressFibreMerge_2D.jpg) ![FeltPressFibreMerge über AuroraBorealisOverFjord (3D)](img/FeltPressFibreMerge_3D.jpg)
+![FeltPressFibreMerge über TunnelPlain (2D)](img/FeltPressFibreMerge_2D.jpg) ![FeltPressFibreMerge über BioluminescentCombJellyCydippid (3D)](img/FeltPressFibreMerge_3D.jpg)
 
 
 ### FerroelectricDomainFlip
@@ -23653,7 +22631,7 @@ TRANSITION FELT PRESS FIBRE MERGE: two layers of felt are pressed together, thei
 
 TRANSITION FERROELECTRIC DOMAIN FLIP: Perovskite crystal domain wall transition. Spontaneous electric polarization domains (180° and 90° domain walls) nucleate and propagate across crystal grains, flipping polarization and scenes. interpolation -> sweeps coercive electric field & polarization reversal audioKick -> flashes domain wall Barkhausen jump pulses audioSwell -> undulates piezoelectric crystal lattice strain …
 
-![FerroelectricDomainFlip über TunnelPlain (2D)](img/FerroelectricDomainFlip_2D.jpg) ![FerroelectricDomainFlip über AuroraBorealisOverFjord (3D)](img/FerroelectricDomainFlip_3D.jpg)
+![FerroelectricDomainFlip über TunnelPlain (2D)](img/FerroelectricDomainFlip_2D.jpg) ![FerroelectricDomainFlip über BioluminescentCombJellyCydippid (3D)](img/FerroelectricDomainFlip_3D.jpg)
 
 
 ### FerrofluidSpikes
@@ -23662,7 +22640,7 @@ TRANSITION FERROELECTRIC DOMAIN FLIP: Perovskite crystal domain wall transition.
 
 TRANSITION FERROFLUID SPIKES: Magnetic ferrofluid Rosensweig instability transition. Applied magnetic fields pull the scene into an array of sharp conical spikes, reflecting metallic gloss and dissolving into the incoming scene as spikes relax. interpolation -> sweeps magnetic field strength & spike eruption/relaxation audioKick -> flashes sharp metallic spike apex specular highlights audioSwell -> drives magnetic sp…
 
-![FerrofluidSpikes über TunnelPlain (2D)](img/FerrofluidSpikes_2D.jpg) ![FerrofluidSpikes über AuroraBorealisOverFjord (3D)](img/FerrofluidSpikes_3D.jpg)
+![FerrofluidSpikes über TunnelPlain (2D)](img/FerrofluidSpikes_2D.jpg) ![FerrofluidSpikes über BioluminescentCombJellyCydippid (3D)](img/FerrofluidSpikes_3D.jpg)
 
 
 ### FifthsWheelDissolve
@@ -23671,7 +22649,7 @@ TRANSITION FERROFLUID SPIKES: Magnetic ferrofluid Rosensweig instability transit
 
 TRANSITION FIFTHS WHEEL DISSOLVE: the twelve sectors of the circle of fifths change one after another, a fifth apart. The frame is cut into twelve sectors like a clock face; the sectors take the new scene in the order of the circle of fifths (every seventh), so neighbouring sectors never change together. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioMode -> none; the start sector is rolled…
 
-![FifthsWheelDissolve über TunnelPlain (2D)](img/FifthsWheelDissolve_2D.jpg) ![FifthsWheelDissolve über AuroraBorealisOverFjord (3D)](img/FifthsWheelDissolve_3D.jpg)
+![FifthsWheelDissolve über TunnelPlain (2D)](img/FifthsWheelDissolve_2D.jpg) ![FifthsWheelDissolve über BioluminescentCombJellyCydippid (3D)](img/FifthsWheelDissolve_3D.jpg)
 
 
 ### FireflyGlowHandoff
@@ -23680,7 +22658,7 @@ TRANSITION FIFTHS WHEEL DISSOLVE: the twelve sectors of the circle of fifths cha
 
 TRANSITION FIREFLY GLOW HANDOFF: fireflies carry the new scene as small discs of light that grow until the old scene is gone. The old scene dims into a dusk; soft green-gold lights rise in it, each a little window on the new scene with a halo, pulsing slowly; they grow and join. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> the pulse of the lights (slow) Per-activation variety: fl…
 
-![FireflyGlowHandoff über TunnelPlain (2D)](img/FireflyGlowHandoff_2D.jpg) ![FireflyGlowHandoff über AuroraBorealisOverFjord (3D)](img/FireflyGlowHandoff_3D.jpg)
+![FireflyGlowHandoff über TunnelPlain (2D)](img/FireflyGlowHandoff_2D.jpg) ![FireflyGlowHandoff über BioluminescentCombJellyCydippid (3D)](img/FireflyGlowHandoff_3D.jpg)
 
 
 ### FlatAreasFirst
@@ -23689,7 +22667,7 @@ TRANSITION FIREFLY GLOW HANDOFF: fireflies carry the new scene as small discs of
 
 TRANSITION FLAT AREAS FIRST: the smooth areas of the old scene (sky, wall, skin) change first, its detailed areas last. The mirror image of EdgeFirstSeep: the new scene takes the flat regions and leaves the textured ones (foliage, stone, hair) as islands of the old picture until the very end. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> the border between smooth and rough breathe…
 
-![FlatAreasFirst über TunnelPlain (2D)](img/FlatAreasFirst_2D.jpg) ![FlatAreasFirst über AuroraBorealisOverFjord (3D)](img/FlatAreasFirst_3D.jpg)
+![FlatAreasFirst über TunnelPlain (2D)](img/FlatAreasFirst_2D.jpg) ![FlatAreasFirst über BioluminescentCombJellyCydippid (3D)](img/FlatAreasFirst_3D.jpg)
 
 
 ### FogBankLayerSwap
@@ -23698,7 +22676,7 @@ TRANSITION FLAT AREAS FIRST: the smooth areas of the old scene (sky, wall, skin)
 
 TRANSITION FOG BANK LAYER SWAP: three banks of fog slide between the scenes, and the scene changes behind them. Three layers of drifting fog, each at its own speed and scale, thicken over the old scene, let it go and clear off the new one; nothing has an edge. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> the density of the fog Per-activation variety: fogP float how dense the fog …
 
-![FogBankLayerSwap über TunnelPlain (2D)](img/FogBankLayerSwap_2D.jpg) ![FogBankLayerSwap über AuroraBorealisOverFjord (3D)](img/FogBankLayerSwap_3D.jpg)
+![FogBankLayerSwap über TunnelPlain (2D)](img/FogBankLayerSwap_2D.jpg) ![FogBankLayerSwap über BioluminescentCombJellyCydippid (3D)](img/FogBankLayerSwap_3D.jpg)
 
 
 ### FoldedCardFlipPair
@@ -23707,7 +22685,7 @@ TRANSITION FOG BANK LAYER SWAP: three banks of fog slide between the scenes, and
 
 TRANSITION FOLDED CARD FLIP PAIR: the picture is two cards that flip over one after the other and show the new scene on their backs. The left half turns over about its own vertical axis first, then the right half, each narrowing to a line and widening again as the new scene. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> none; the order is left then right Per-activation variety: ca…
 
-![FoldedCardFlipPair über TunnelPlain (2D)](img/FoldedCardFlipPair_2D.jpg) ![FoldedCardFlipPair über AuroraBorealisOverFjord (3D)](img/FoldedCardFlipPair_3D.jpg)
+![FoldedCardFlipPair über TunnelPlain (2D)](img/FoldedCardFlipPair_2D.jpg) ![FoldedCardFlipPair über BioluminescentCombJellyCydippid (3D)](img/FoldedCardFlipPair_3D.jpg)
 
 
 ### FresnelDiffractionEdge
@@ -23716,7 +22694,7 @@ TRANSITION FOLDED CARD FLIP PAIR: the picture is two cards that flip over one af
 
 TRANSITION FRESNEL DIFFRACTION EDGE: Straight knife-edge optical Fresnel diffraction. A straight absorbing edge sweeps across the optical field, creating decaying sinusoidal diffraction fringes governed by Cornu spirals that bridge the transition. interpolation -> sweeps knife-edge shadow boundary across the screen audioKick -> flashes principal diffraction fringe maxima Per-activation variety: edgeP float Fresnel zo…
 
-![FresnelDiffractionEdge über TunnelPlain (2D)](img/FresnelDiffractionEdge_2D.jpg) ![FresnelDiffractionEdge über AuroraBorealisOverFjord (3D)](img/FresnelDiffractionEdge_3D.jpg)
+![FresnelDiffractionEdge über TunnelPlain (2D)](img/FresnelDiffractionEdge_2D.jpg) ![FresnelDiffractionEdge über BioluminescentCombJellyCydippid (3D)](img/FresnelDiffractionEdge_3D.jpg)
 
 
 ### FresnelLensSlideBands
@@ -23725,7 +22703,7 @@ TRANSITION FRESNEL DIFFRACTION EDGE: Straight knife-edge optical Fresnel diffrac
 
 TRANSITION FRESNEL LENS SLIDE BANDS: a Fresnel lens sheet slides over the picture; its rings shift strips of the image and the sheet shows the new scene. A sheet of concentric prism rings moves across; where the sheet lies the incoming scene is seen through it, cut into ring-shaped strips that are each shifted a little, and in front of the sheet the old scene is seen straight. interpolation -> the progress of the fad…
 
-![FresnelLensSlideBands über TunnelPlain (2D)](img/FresnelLensSlideBands_2D.jpg) ![FresnelLensSlideBands über AuroraBorealisOverFjord (3D)](img/FresnelLensSlideBands_3D.jpg)
+![FresnelLensSlideBands über TunnelPlain (2D)](img/FresnelLensSlideBands_2D.jpg) ![FresnelLensSlideBands über BioluminescentCombJellyCydippid (3D)](img/FresnelLensSlideBands_3D.jpg)
 
 
 ### FrostDendriteFreeze
@@ -23734,7 +22712,7 @@ TRANSITION FRESNEL LENS SLIDE BANDS: a Fresnel lens sheet slides over the pictur
 
 TRANSITION FROST DENDRITE FREEZE: Hexagonal dendritic ice crystal freeze & melt. Feathery ice frostwork branches rapidly across the viewport, freezing the outgoing scene into crystalline frost and melting away into the incoming scene. interpolation -> sweeps freezing crystallization to melting thaw audioKick -> flashes sharp dendritic ice needle growth audioSwell -> sharpens the frost facets (slow) Per-activation var…
 
-![FrostDendriteFreeze über TunnelPlain (2D)](img/FrostDendriteFreeze_2D.jpg) ![FrostDendriteFreeze über AuroraBorealisOverFjord (3D)](img/FrostDendriteFreeze_3D.jpg)
+![FrostDendriteFreeze über TunnelPlain (2D)](img/FrostDendriteFreeze_2D.jpg) ![FrostDendriteFreeze über BioluminescentCombJellyCydippid (3D)](img/FrostDendriteFreeze_3D.jpg)
 
 
 ### GauzeLayerLift
@@ -23743,7 +22721,7 @@ TRANSITION FROST DENDRITE FREEZE: Hexagonal dendritic ice crystal freeze & melt.
 
 TRANSITION GAUZE LAYER LIFT: three layers of gauze are lifted off one after another, each taking a part of the old scene with it. Three weaves of gauze at different angles and mesh sizes lie over the picture and are lifted away in turn; each lift takes a share of the old scene, and under the last layer lies the new one. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> how milky the g…
 
-![GauzeLayerLift über TunnelPlain (2D)](img/GauzeLayerLift_2D.jpg) ![GauzeLayerLift über AuroraBorealisOverFjord (3D)](img/GauzeLayerLift_3D.jpg)
+![GauzeLayerLift über TunnelPlain (2D)](img/GauzeLayerLift_2D.jpg) ![GauzeLayerLift über BioluminescentCombJellyCydippid (3D)](img/GauzeLayerLift_3D.jpg)
 
 
 ### GhostExposure
@@ -23752,7 +22730,7 @@ TRANSITION GAUZE LAYER LIFT: three layers of gauze are lifted off one after anot
 
 Ghost multi-exposure: layered ghost copies of both scenes drift apart and resolve into the new one. Scene TRANSITION shader (Transitions/): blends the outgoing scene (tex0) into the incoming one (tex1) over one cross-fade. interpolation: 1 = old scene fully visible .. 0 = new scene. Extracted from the former FxPlain.frag 28-style library.
 
-![GhostExposure über TunnelPlain (2D)](img/GhostExposure_2D.jpg) ![GhostExposure über AuroraBorealisOverFjord (3D)](img/GhostExposure_3D.jpg)
+![GhostExposure über TunnelPlain (2D)](img/GhostExposure_2D.jpg) ![GhostExposure über BioluminescentCombJellyCydippid (3D)](img/GhostExposure_3D.jpg)
 
 
 ### GlitchPixelSort
@@ -23761,7 +22739,7 @@ Ghost multi-exposure: layered ghost copies of both scenes drift apart and resolv
 
 TRANSITION GLITCH PIXEL SORT: Directional luminance pixel-sorting transition. Pixels stretch and sort into horizontal crystalline streaks based on luminance thresholds, glitching and resolving seamlessly into the incoming scene. interpolation -> sweeps pixel-sort threshold & glitch severity audioSwell -> intensifies the glitch slices (slow) Per-activation variety: glitchP float glitch slice frequency & chaos (0.5..2.…
 
-![GlitchPixelSort über TunnelPlain (2D)](img/GlitchPixelSort_2D.jpg) ![GlitchPixelSort über AuroraBorealisOverFjord (3D)](img/GlitchPixelSort_3D.jpg)
+![GlitchPixelSort über TunnelPlain (2D)](img/GlitchPixelSort_2D.jpg) ![GlitchPixelSort über BioluminescentCombJellyCydippid (3D)](img/GlitchPixelSort_3D.jpg)
 
 
 ### GoldenNautilus
@@ -23770,7 +22748,7 @@ TRANSITION GLITCH PIXEL SORT: Directional luminance pixel-sorting transition. Pi
 
 TRANSITION GOLDEN NAUTILUS: Fibonacci golden spiral nautilus chamber sweep. Logarithmic chambers unfurl across the screen in golden ratio proportions (phi = 1.618), sweeping the old scene away and breathing in the new one. interpolation -> sweeps the golden spiral chamber wipe across the screen audioKick -> flashes golden spiral septum chamber walls audioSwell -> deepens the spiral warp (slow) Per-activation variety:…
 
-![GoldenNautilus über TunnelPlain (2D)](img/GoldenNautilus_2D.jpg) ![GoldenNautilus über AuroraBorealisOverFjord (3D)](img/GoldenNautilus_3D.jpg)
+![GoldenNautilus über TunnelPlain (2D)](img/GoldenNautilus_2D.jpg) ![GoldenNautilus über BioluminescentCombJellyCydippid (3D)](img/GoldenNautilus_3D.jpg)
 
 
 ### GradientFlowDissolve
@@ -23779,7 +22757,7 @@ TRANSITION GOLDEN NAUTILUS: Fibonacci golden spiral nautilus chamber sweep. Loga
 
 TRANSITION GRADIENT FLOW DISSOLVE: the blend is carried along the old scene's contours like a dye in a current. The order of change is a noise field that is pushed along the gradient of the old scene's brightness, so the new scene flows around the shapes of the old one before it covers them. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> the softness of the flow edge Per-activation…
 
-![GradientFlowDissolve über TunnelPlain (2D)](img/GradientFlowDissolve_2D.jpg) ![GradientFlowDissolve über AuroraBorealisOverFjord (3D)](img/GradientFlowDissolve_3D.jpg)
+![GradientFlowDissolve über TunnelPlain (2D)](img/GradientFlowDissolve_2D.jpg) ![GradientFlowDissolve über BioluminescentCombJellyCydippid (3D)](img/GradientFlowDissolve_3D.jpg)
 
 
 ### GravitationalLensWarp
@@ -23788,7 +22766,7 @@ TRANSITION GRADIENT FLOW DISSOLVE: the blend is carried along the old scene's co
 
 TRANSITION GRAVITATIONAL LENS WARP: Relativistic black-hole gravitational lensing. A dark matter singularity opens at the center of the frame, bending spacetime, forming Einstein rings, swallowing the outgoing scene and expanding the new one. interpolation -> sweeps Schwarzschild radius from 0 to maximum and back audioKick -> flashes bright photon sphere ring emission audioSwell -> drives gravitational deflection dep…
 
-![GravitationalLensWarp über TunnelPlain (2D)](img/GravitationalLensWarp_2D.jpg) ![GravitationalLensWarp über AuroraBorealisOverFjord (3D)](img/GravitationalLensWarp_3D.jpg)
+![GravitationalLensWarp über TunnelPlain (2D)](img/GravitationalLensWarp_2D.jpg) ![GravitationalLensWarp über BioluminescentCombJellyCydippid (3D)](img/GravitationalLensWarp_3D.jpg)
 
 
 ### GyroidMembraneMelt
@@ -23797,7 +22775,7 @@ TRANSITION GRAVITATIONAL LENS WARP: Relativistic black-hole gravitational lensin
 
 TRANSITION GYROID MEMBRANE MELT: Triply periodic minimal surface (TPMS) gyroid transition. A mathematical gyroid labyrinth surface divides space into two continuous interlocking fluid channels, shifting its isovalue to smoothly transfer scenes. interpolation -> sweeps gyroid isovalue threshold from -1.4 to +1.4 audioKick -> flashes gyroid minimal surface nodal line boundaries audioSwell -> undulates gyroid spatial la…
 
-![GyroidMembraneMelt über TunnelPlain (2D)](img/GyroidMembraneMelt_2D.jpg) ![GyroidMembraneMelt über AuroraBorealisOverFjord (3D)](img/GyroidMembraneMelt_3D.jpg)
+![GyroidMembraneMelt über TunnelPlain (2D)](img/GyroidMembraneMelt_2D.jpg) ![GyroidMembraneMelt über BioluminescentCombJellyCydippid (3D)](img/GyroidMembraneMelt_3D.jpg)
 
 
 ### HarmonicSeriesBarReveal
@@ -23806,7 +22784,7 @@ TRANSITION GYROID MEMBRANE MELT: Triply periodic minimal surface (TPMS) gyroid t
 
 TRANSITION HARMONIC SERIES BAR REVEAL: bars with the widths of the harmonic series open one after the other and show the new scene. The frame is divided into bars whose widths fall like 1, 1/2, 1/3 ... as the harmonics of a string do; the widest opens first and the narrow ones follow in a quick flurry at the end. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> a slight breath of the…
 
-![HarmonicSeriesBarReveal über TunnelPlain (2D)](img/HarmonicSeriesBarReveal_2D.jpg) ![HarmonicSeriesBarReveal über AuroraBorealisOverFjord (3D)](img/HarmonicSeriesBarReveal_3D.jpg)
+![HarmonicSeriesBarReveal über TunnelPlain (2D)](img/HarmonicSeriesBarReveal_2D.jpg) ![HarmonicSeriesBarReveal über BioluminescentCombJellyCydippid (3D)](img/HarmonicSeriesBarReveal_3D.jpg)
 
 
 ### HeatShimmer
@@ -23815,7 +22793,7 @@ TRANSITION HARMONIC SERIES BAR REVEAL: bars with the widths of the harmonic seri
 
 Heat-shimmer morph: turbulent haze dissolves one scene into the other. Scene TRANSITION shader (Transitions/): blends the outgoing scene (tex0) into the incoming one (tex1) over one cross-fade. interpolation: 1 = old scene fully visible .. 0 = new scene. Extracted from the former FxPlain.frag 28-style library.
 
-![HeatShimmer über TunnelPlain (2D)](img/HeatShimmer_2D.jpg) ![HeatShimmer über AuroraBorealisOverFjord (3D)](img/HeatShimmer_3D.jpg)
+![HeatShimmer über TunnelPlain (2D)](img/HeatShimmer_2D.jpg) ![HeatShimmer über BioluminescentCombJellyCydippid (3D)](img/HeatShimmer_3D.jpg)
 
 
 ### HelicoidMinimalSurface
@@ -23824,7 +22802,7 @@ Heat-shimmer morph: turbulent haze dissolves one scene into the other. Scene TRA
 
 TRANSITION HELICOID MINIMAL SURFACE: Ruled helicoid minimal surface screw transition. A continuous helical ramp surface (z = c * theta) rotates and screws the outgoing scene along its ruled geodesics, seamlessly unfurling into the incoming scene. interpolation -> sweeps helicoid rotation & helical screw pitch audioKick -> flashes helicoid minimal surface ruling lines Per-activation variety: pitchP float helical screw…
 
-![HelicoidMinimalSurface über TunnelPlain (2D)](img/HelicoidMinimalSurface_2D.jpg) ![HelicoidMinimalSurface über AuroraBorealisOverFjord (3D)](img/HelicoidMinimalSurface_3D.jpg)
+![HelicoidMinimalSurface über TunnelPlain (2D)](img/HelicoidMinimalSurface_2D.jpg) ![HelicoidMinimalSurface über BioluminescentCombJellyCydippid (3D)](img/HelicoidMinimalSurface_3D.jpg)
 
 
 ### HexShutterTurn
@@ -23833,7 +22811,7 @@ TRANSITION HELICOID MINIMAL SURFACE: Ruled helicoid minimal surface screw transi
 
 TRANSITION HEX SHUTTER TURN: hexagonal slats turn over one after another from a centre and show the new scene on their backs. A honeycomb of slats; each turns about its own horizontal axis (narrowing to a line and widening again), in an order that spreads from the middle with a little randomness. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> a slight breath of the brightness in th…
 
-![HexShutterTurn über TunnelPlain (2D)](img/HexShutterTurn_2D.jpg) ![HexShutterTurn über AuroraBorealisOverFjord (3D)](img/HexShutterTurn_3D.jpg)
+![HexShutterTurn über TunnelPlain (2D)](img/HexShutterTurn_2D.jpg) ![HexShutterTurn über BioluminescentCombJellyCydippid (3D)](img/HexShutterTurn_3D.jpg)
 
 
 ### HighlightBloomReveal
@@ -23842,7 +22820,7 @@ TRANSITION HEX SHUTTER TURN: hexagonal slats turn over one after another from a 
 
 TRANSITION HIGHLIGHT BLOOM REVEAL: the lights of the new scene shine through the old one first and spread as soft halos until they close. The new scene's bright places switch first; each one carries a halo of its own blurred light, and the dark parts of the new scene arrive last. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioKick -> a little extra light in the halos (light only) Per-activa…
 
-![HighlightBloomReveal über TunnelPlain (2D)](img/HighlightBloomReveal_2D.jpg) ![HighlightBloomReveal über AuroraBorealisOverFjord (3D)](img/HighlightBloomReveal_3D.jpg)
+![HighlightBloomReveal über TunnelPlain (2D)](img/HighlightBloomReveal_2D.jpg) ![HighlightBloomReveal über BioluminescentCombJellyCydippid (3D)](img/HighlightBloomReveal_3D.jpg)
 
 
 ### HilbertCurveSweep
@@ -23851,7 +22829,7 @@ TRANSITION HIGHLIGHT BLOOM REVEAL: the lights of the new scene shine through the
 
 TRANSITION HILBERT CURVE SWEEP: a space-filling curve walks the frame and drags the boundary between the two scenes along with it, so the wipe edge is fractal instead of a line. The Hilbert index is computed, not approximated: for every cell the shader walks down the orders, reads the quadrant bit by bit and rotates the frame the way the construction does, which is what gives the curve its one useful property -- cell…
 
-![HilbertCurveSweep über TunnelPlain (2D)](img/HilbertCurveSweep_2D.jpg) ![HilbertCurveSweep über AuroraBorealisOverFjord (3D)](img/HilbertCurveSweep_3D.jpg)
+![HilbertCurveSweep über TunnelPlain (2D)](img/HilbertCurveSweep_2D.jpg) ![HilbertCurveSweep über BioluminescentCombJellyCydippid (3D)](img/HilbertCurveSweep_3D.jpg)
 
 
 ### HologramScanInterference
@@ -23860,7 +22838,7 @@ TRANSITION HILBERT CURVE SWEEP: a space-filling curve walks the frame and drags 
 
 TRANSITION HOLOGRAM SCAN INTERFERENCE: Volumetric laser holographic scanline transition. Laser interference fringes and horizontal spatial-light-modulator scanlines reconstruct the incoming scene with chromatic hologram diffraction. interpolation -> sweeps holographic phase modulation & reconstruction audioKick -> flashes laser interference fringe lines audioSwell -> sharpens the scanline edge (slow) Per-activation v…
 
-![HologramScanInterference über TunnelPlain (2D)](img/HologramScanInterference_2D.jpg) ![HologramScanInterference über AuroraBorealisOverFjord (3D)](img/HologramScanInterference_3D.jpg)
+![HologramScanInterference über TunnelPlain (2D)](img/HologramScanInterference_2D.jpg) ![HologramScanInterference über BioluminescentCombJellyCydippid (3D)](img/HologramScanInterference_3D.jpg)
 
 
 ### HorizontalStreakRelease
@@ -23869,7 +22847,7 @@ TRANSITION HOLOGRAM SCAN INTERFERENCE: Volumetric laser holographic scanline tra
 
 TRANSITION HORIZONTAL STREAK RELEASE: both scenes are drawn out into horizontal streaks and let go of each other again. A fast but smooth sideways smear, like a quick pan seen as a blur: the old scene is stretched into streaks, the new one condenses out of them, and the picture never jumps. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> the length of the streaks Per-activation vari…
 
-![HorizontalStreakRelease über TunnelPlain (2D)](img/HorizontalStreakRelease_2D.jpg) ![HorizontalStreakRelease über AuroraBorealisOverFjord (3D)](img/HorizontalStreakRelease_3D.jpg)
+![HorizontalStreakRelease über TunnelPlain (2D)](img/HorizontalStreakRelease_2D.jpg) ![HorizontalStreakRelease über BioluminescentCombJellyCydippid (3D)](img/HorizontalStreakRelease_3D.jpg)
 
 
 ### HueGateBleed
@@ -23878,7 +22856,7 @@ TRANSITION HORIZONTAL STREAK RELEASE: both scenes are drawn out into horizontal 
 
 TRANSITION HUE GATE BLEED: a band of hues travels round the colour wheel and the new scene stands wherever the old scene's hue lies in the band. The scene changes colour family by colour family: greens go first, then blues, then the rest; greys, which have no hue, follow the brightness instead. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> the band's softness breathes Per-activati…
 
-![HueGateBleed über TunnelPlain (2D)](img/HueGateBleed_2D.jpg) ![HueGateBleed über AuroraBorealisOverFjord (3D)](img/HueGateBleed_3D.jpg)
+![HueGateBleed über TunnelPlain (2D)](img/HueGateBleed_2D.jpg) ![HueGateBleed über BioluminescentCombJellyCydippid (3D)](img/HueGateBleed_3D.jpg)
 
 
 ### HuygensWaveRevealWipe
@@ -23887,7 +22865,7 @@ TRANSITION HUE GATE BLEED: a band of hues travels round the colour wheel and the
 
 TRANSITION HUYGENS WAVE REVEAL WIPE: elementary waves from a row of point sources build a front that runs over the picture and leaves the new scene. Nine point sources along the left side each send a circular wave; the order of change is the distance to the nearest source, so the front is the scalloped envelope of the circles and smooths into a straight front as it travels. Crests are lit softly. interpolation -> the…
 
-![HuygensWaveRevealWipe über TunnelPlain (2D)](img/HuygensWaveRevealWipe_2D.jpg) ![HuygensWaveRevealWipe über AuroraBorealisOverFjord (3D)](img/HuygensWaveRevealWipe_3D.jpg)
+![HuygensWaveRevealWipe über TunnelPlain (2D)](img/HuygensWaveRevealWipe_2D.jpg) ![HuygensWaveRevealWipe über BioluminescentCombJellyCydippid (3D)](img/HuygensWaveRevealWipe_3D.jpg)
 
 
 ### HyperspaceStreak
@@ -23896,7 +22874,7 @@ TRANSITION HUYGENS WAVE REVEAL WIPE: elementary waves from a row of point source
 
 TRANSITION HYPERSPACE STREAK: Relativistic warp speed streak transition. As the warp drive engages, the outgoing scene stretches into radial light streaks with intense Lorentz contraction, arriving cleanly into the incoming scene. interpolation -> sweeps sub-light to warp factor 9.9 and decelerates audioKick -> flashes warp drive entry/exit relativistic burst audioSwell -> sharpens the streak lines (slow) Per-activat…
 
-![HyperspaceStreak über TunnelPlain (2D)](img/HyperspaceStreak_2D.jpg) ![HyperspaceStreak über AuroraBorealisOverFjord (3D)](img/HyperspaceStreak_3D.jpg)
+![HyperspaceStreak über TunnelPlain (2D)](img/HyperspaceStreak_2D.jpg) ![HyperspaceStreak über BioluminescentCombJellyCydippid (3D)](img/HyperspaceStreak_3D.jpg)
 
 
 ### InkBloomWashHandoff
@@ -23905,7 +22883,7 @@ TRANSITION HYPERSPACE STREAK: Relativistic warp speed streak transition. As the 
 
 TRANSITION INK BLOOM WASH HANDOFF: ink spreads in damp paper from several drops, and the clouds carry the new scene. Several drops of ink fall; each blooms into an irregular cloud with fine fibres at its rim and a darker line where the pigment collects; the clouds grow into each other and the new scene stands where the ink has been. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> th…
 
-![InkBloomWashHandoff über TunnelPlain (2D)](img/InkBloomWashHandoff_2D.jpg) ![InkBloomWashHandoff über AuroraBorealisOverFjord (3D)](img/InkBloomWashHandoff_3D.jpg)
+![InkBloomWashHandoff über TunnelPlain (2D)](img/InkBloomWashHandoff_2D.jpg) ![InkBloomWashHandoff über BioluminescentCombJellyCydippid (3D)](img/InkBloomWashHandoff_3D.jpg)
 
 
 ### InterferenceFringeOpening
@@ -23914,7 +22892,7 @@ TRANSITION INK BLOOM WASH HANDOFF: ink spreads in damp paper from several drops,
 
 TRANSITION INTERFERENCE FRINGE OPENING: two coherent sources make a fan of fringes that opens until a single fringe fills the picture. The order of change is the cosine of the path difference to two point sources; the fringes are fine at first, broaden with the progress as if the sources approached each other, and end as one wide band. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell ->…
 
-![InterferenceFringeOpening über TunnelPlain (2D)](img/InterferenceFringeOpening_2D.jpg) ![InterferenceFringeOpening über AuroraBorealisOverFjord (3D)](img/InterferenceFringeOpening_3D.jpg)
+![InterferenceFringeOpening über TunnelPlain (2D)](img/InterferenceFringeOpening_2D.jpg) ![InterferenceFringeOpening über BioluminescentCombJellyCydippid (3D)](img/InterferenceFringeOpening_3D.jpg)
 
 
 ### Jelly
@@ -23923,7 +22901,7 @@ TRANSITION INTERFERENCE FRINGE OPENING: two coherent sources make a fan of fring
 
 Jelly wobble: the whole frame wobbles like gelatine while the scenes blend. Scene TRANSITION shader (Transitions/): blends the outgoing scene (tex0) into the incoming one (tex1) over one cross-fade. interpolation: 1 = old scene fully visible .. 0 = new scene. Extracted from the former FxPlain.frag 28-style library.
 
-![Jelly über TunnelPlain (2D)](img/Jelly_2D.jpg) ![Jelly über AuroraBorealisOverFjord (3D)](img/Jelly_3D.jpg)
+![Jelly über TunnelPlain (2D)](img/Jelly_2D.jpg) ![Jelly über BioluminescentCombJellyCydippid (3D)](img/Jelly_3D.jpg)
 
 
 ### KaleidoFold
@@ -23932,7 +22910,7 @@ Jelly wobble: the whole frame wobbles like gelatine while the scenes blend. Scen
 
 Kaleidoscope fold-through: both scenes fold into a 6-mirror rosette mid-transition and unfold into the new scene. Scene TRANSITION shader (Transitions/): blends the outgoing scene (tex0) into the incoming one (tex1) over one cross-fade. interpolation: 1 = old scene fully visible .. 0 = new scene. Extracted from the former FxPlain.frag 28-style library.
 
-![KaleidoFold über TunnelPlain (2D)](img/KaleidoFold_2D.jpg) ![KaleidoFold über AuroraBorealisOverFjord (3D)](img/KaleidoFold_3D.jpg)
+![KaleidoFold über TunnelPlain (2D)](img/KaleidoFold_2D.jpg) ![KaleidoFold über BioluminescentCombJellyCydippid (3D)](img/KaleidoFold_3D.jpg)
 
 
 ### KaleidoscopicPolytope
@@ -23941,7 +22919,7 @@ Kaleidoscope fold-through: both scenes fold into a 6-mirror rosette mid-transiti
 
 TRANSITION KALEIDOSCOPIC POLYTOPE: Coxeter reflection group 4D polytope transition. Multiple hyper-plane reflection mirrors fold and unfurl space across regular Coxeter symmetry facets, tessellating and transitioning between scenes. interpolation -> sweeps kaleidoscopic fold angle & facet recursion audioKick -> flashes mirror facet intersection reflection planes Per-activation variety: mirrorP float reflection symmet…
 
-![KaleidoscopicPolytope über TunnelPlain (2D)](img/KaleidoscopicPolytope_2D.jpg) ![KaleidoscopicPolytope über AuroraBorealisOverFjord (3D)](img/KaleidoscopicPolytope_3D.jpg)
+![KaleidoscopicPolytope über TunnelPlain (2D)](img/KaleidoscopicPolytope_2D.jpg) ![KaleidoscopicPolytope über BioluminescentCombJellyCydippid (3D)](img/KaleidoscopicPolytope_3D.jpg)
 
 
 ### KaleidoSpin
@@ -23950,7 +22928,7 @@ TRANSITION KALEIDOSCOPIC POLYTOPE: Coxeter reflection group 4D polytope transiti
 
 Spinning 8-mirror kaleido fold: an 8-fold rosette that also rotates carries the frame through the blend. Scene TRANSITION shader (Transitions/): blends the outgoing scene (tex0) into the incoming one (tex1) over one cross-fade. interpolation: 1 = old scene fully visible .. 0 = new scene. Extracted from the former FxPlain.frag 28-style library.
 
-![KaleidoSpin über TunnelPlain (2D)](img/KaleidoSpin_2D.jpg) ![KaleidoSpin über AuroraBorealisOverFjord (3D)](img/KaleidoSpin_3D.jpg)
+![KaleidoSpin über TunnelPlain (2D)](img/KaleidoSpin_2D.jpg) ![KaleidoSpin über BioluminescentCombJellyCydippid (3D)](img/KaleidoSpin_3D.jpg)
 
 
 ### KerrSchildWarpSheet
@@ -23959,7 +22937,7 @@ Spinning 8-mirror kaleido fold: an 8-fold rosette that also rotates carries the 
 
 TRANSITION KERR SCHILD WARP SHEET: Exact Kerr-Schild spacetime metric transition. Spacetime geometry deforms continuously along null vector congruences (g_ab = eta_ab + 2 H k_a k_b), stretching and shearing light rays to bridge the scenes. interpolation -> sweeps Kerr-Schild gravitational profile scalar H(r) audioKick -> flashes null geodesic caustic focus lines Per-activation variety: warpP float Kerr-Schild metric …
 
-![KerrSchildWarpSheet über TunnelPlain (2D)](img/KerrSchildWarpSheet_2D.jpg) ![KerrSchildWarpSheet über AuroraBorealisOverFjord (3D)](img/KerrSchildWarpSheet_3D.jpg)
+![KerrSchildWarpSheet über TunnelPlain (2D)](img/KerrSchildWarpSheet_2D.jpg) ![KerrSchildWarpSheet über BioluminescentCombJellyCydippid (3D)](img/KerrSchildWarpSheet_3D.jpg)
 
 
 ### LaceVeilOverlayFade
@@ -23968,7 +22946,7 @@ TRANSITION KERR SCHILD WARP SHEET: Exact Kerr-Schild spacetime metric transition
 
 TRANSITION LACE VEIL OVERLAY FADE: a lace veil lies over the old scene, and the new one shines through its holes first. A fine lace of rosettes and meshes appears as a pale veil, its holes already show the incoming scene, the veil thins away in the order of its own thread thickness until only the new scene is left. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> a slight breath of t…
 
-![LaceVeilOverlayFade über TunnelPlain (2D)](img/LaceVeilOverlayFade_2D.jpg) ![LaceVeilOverlayFade über AuroraBorealisOverFjord (3D)](img/LaceVeilOverlayFade_3D.jpg)
+![LaceVeilOverlayFade über TunnelPlain (2D)](img/LaceVeilOverlayFade_2D.jpg) ![LaceVeilOverlayFade über BioluminescentCombJellyCydippid (3D)](img/LaceVeilOverlayFade_3D.jpg)
 
 
 ### LaserSpeckleDecorrelation
@@ -23977,7 +22955,7 @@ TRANSITION LACE VEIL OVERLAY FADE: a lace veil lies over the old scene, and the 
 
 TRANSITION LASER SPECKLE DECORRELATION: a coherent speckle field lies over the outgoing scene, decorrelates until the picture is buried in grain, and correlates again onto the incoming scene. Speckle is not noise sprinkled on an image. It is the intensity of a sum of randomly phased waves, so it is built here the way it forms: eight plane waves with random directions and phases, summed as a complex amplitude, and the…
 
-![LaserSpeckleDecorrelation über TunnelPlain (2D)](img/LaserSpeckleDecorrelation_2D.jpg) ![LaserSpeckleDecorrelation über AuroraBorealisOverFjord (3D)](img/LaserSpeckleDecorrelation_3D.jpg)
+![LaserSpeckleDecorrelation über TunnelPlain (2D)](img/LaserSpeckleDecorrelation_2D.jpg) ![LaserSpeckleDecorrelation über BioluminescentCombJellyCydippid (3D)](img/LaserSpeckleDecorrelation_3D.jpg)
 
 
 ### LatentDenoiseArrival
@@ -23986,7 +22964,7 @@ TRANSITION LASER SPECKLE DECORRELATION: a coherent speckle field lies over the o
 
 TRANSITION LATENT DENOISE ARRIVAL: the incoming scene comes out of noise the way a diffusion model samples it -- the noise level falls, coarse structure settles first, detail last, and on the way there are shapes that look right and are not. The order is what makes this recognisable. A denoiser cannot recover fine detail while the noise still swamps it, so what survives early is only the low frequencies: big blocks o…
 
-![LatentDenoiseArrival über TunnelPlain (2D)](img/LatentDenoiseArrival_2D.jpg) ![LatentDenoiseArrival über AuroraBorealisOverFjord (3D)](img/LatentDenoiseArrival_3D.jpg)
+![LatentDenoiseArrival über TunnelPlain (2D)](img/LatentDenoiseArrival_2D.jpg) ![LatentDenoiseArrival über BioluminescentCombJellyCydippid (3D)](img/LatentDenoiseArrival_3D.jpg)
 
 
 ### LeafVeinPerfusion
@@ -23995,7 +22973,7 @@ TRANSITION LATENT DENOISE ARRIVAL: the incoming scene comes out of noise the way
 
 TRANSITION LEAF VEIN PERFUSION: dye enters at the petiole and runs through a leaf's venation. The incoming scene appears only where the network has already carried it. The order is the point. Dye does not arrive by distance from the stalk, it arrives by distance ALONG THE VEINS -- so a spot at the leaf's tip fills before a spot the same distance away that has to be reached the long way round a secondary. Every pixel …
 
-![LeafVeinPerfusion über TunnelPlain (2D)](img/LeafVeinPerfusion_2D.jpg) ![LeafVeinPerfusion über AuroraBorealisOverFjord (3D)](img/LeafVeinPerfusion_3D.jpg)
+![LeafVeinPerfusion über TunnelPlain (2D)](img/LeafVeinPerfusion_2D.jpg) ![LeafVeinPerfusion über BioluminescentCombJellyCydippid (3D)](img/LeafVeinPerfusion_3D.jpg)
 
 
 ### LeidenfrostSkitter
@@ -24004,7 +22982,7 @@ TRANSITION LEAF VEIN PERFUSION: dye enters at the petiole and runs through a lea
 
 TRANSITION LEIDENFROST SKITTER: the outgoing scene breaks into droplets that ride on their own vapour and skitter away, uncovering the incoming scene on the hot plate beneath. Above the Leidenfrost point a drop does not wet the surface: it floats on a cushion of its own vapour, and with almost nothing to hold it, it slides on the smallest slope and hardly slows down. So each droplet here keeps its own direction and i…
 
-![LeidenfrostSkitter über TunnelPlain (2D)](img/LeidenfrostSkitter_2D.jpg) ![LeidenfrostSkitter über AuroraBorealisOverFjord (3D)](img/LeidenfrostSkitter_3D.jpg)
+![LeidenfrostSkitter über TunnelPlain (2D)](img/LeidenfrostSkitter_2D.jpg) ![LeidenfrostSkitter über BioluminescentCombJellyCydippid (3D)](img/LeidenfrostSkitter_3D.jpg)
 
 
 ### LensBreathingRefocusSettle
@@ -24013,7 +22991,7 @@ TRANSITION LEIDENFROST SKITTER: the outgoing scene breaks into droplets that rid
 
 TRANSITION LENS BREATHING REFOCUS SETTLE: the lens breathes as the focus changes: the new scene comes in slightly enlarged and settles. A very slow, small change of the field of view while the scenes cross-fade: the old one recedes a few percent, the new one starts a few percent too large and settles to its true size. The change only follows the progress of the fade. interpolation -> the progress of the fade (1 old s…
 
-![LensBreathingRefocusSettle über TunnelPlain (2D)](img/LensBreathingRefocusSettle_2D.jpg) ![LensBreathingRefocusSettle über AuroraBorealisOverFjord (3D)](img/LensBreathingRefocusSettle_3D.jpg)
+![LensBreathingRefocusSettle über TunnelPlain (2D)](img/LensBreathingRefocusSettle_2D.jpg) ![LensBreathingRefocusSettle über BioluminescentCombJellyCydippid (3D)](img/LensBreathingRefocusSettle_3D.jpg)
 
 
 ### LenticularTilt
@@ -24022,7 +23000,7 @@ TRANSITION LENS BREATHING REFOCUS SETTLE: the lens breathes as the focus changes
 
 TRANSITION LENTICULAR TILT: two interlaced pictures under a lens array. The viewing angle swings, and the pictures trade places -- with the banding ghost across the changeover that gives every lenticular print away. Nothing moves. A lenticular sheet holds both pictures side by side under each lenticule, and which one reaches the eye depends only on the ANGLE the sheet is seen from: the lens maps that angle onto a pos…
 
-![LenticularTilt über TunnelPlain (2D)](img/LenticularTilt_2D.jpg) ![LenticularTilt über AuroraBorealisOverFjord (3D)](img/LenticularTilt_3D.jpg)
+![LenticularTilt über TunnelPlain (2D)](img/LenticularTilt_2D.jpg) ![LenticularTilt über BioluminescentCombJellyCydippid (3D)](img/LenticularTilt_3D.jpg)
 
 
 ### LetterpressImpression
@@ -24031,7 +23009,7 @@ TRANSITION LENTICULAR TILT: two interlaced pictures under a lens array. The view
 
 TRANSITION LETTERPRESS IMPRESSION: the incoming scene is a relief plate pressed into the sheet the outgoing scene is printed on. The plate's height field is the incoming scene's own luminance, so the emboss is derived from the picture rather than drawn on top of it: the lighting comes from the gradient of that field, which puts the bright edge on the side facing the light and the shadow opposite, and turns the relief…
 
-![LetterpressImpression über TunnelPlain (2D)](img/LetterpressImpression_2D.jpg) ![LetterpressImpression über AuroraBorealisOverFjord (3D)](img/LetterpressImpression_3D.jpg)
+![LetterpressImpression über TunnelPlain (2D)](img/LetterpressImpression_2D.jpg) ![LetterpressImpression über BioluminescentCombJellyCydippid (3D)](img/LetterpressImpression_3D.jpg)
 
 
 ### LichenColonisation
@@ -24040,7 +23018,7 @@ TRANSITION LETTERPRESS IMPRESSION: the incoming scene is a relief plate pressed 
 
 TRANSITION LICHEN COLONISATION: crustose lichen spreads out from spores across the outgoing scene until the incoming one has taken the rock. A crustose thallus grows only at its margin, so what it leaves behind is a record: concentric zones of older and newer growth, and a margin that is lobed rather than round because the growth rate varies around the rim. Both come free here from one radius that carries an angular …
 
-![LichenColonisation über TunnelPlain (2D)](img/LichenColonisation_2D.jpg) ![LichenColonisation über AuroraBorealisOverFjord (3D)](img/LichenColonisation_3D.jpg)
+![LichenColonisation über TunnelPlain (2D)](img/LichenColonisation_2D.jpg) ![LichenColonisation über BioluminescentCombJellyCydippid (3D)](img/LichenColonisation_3D.jpg)
 
 
 ### LichtenbergLightningWipe
@@ -24049,7 +23027,7 @@ TRANSITION LICHEN COLONISATION: crustose lichen spreads out from spores across t
 
 TRANSITION LICHTENBERG LIGHTNING WIPE: High-voltage electrical dielectric breakdown. Luminous fractal Lichtenberg discharge trees branch violently across the glass plate, conducting electrical arcs that ionize and cross-fade between scenes. interpolation -> sweeps dielectric breakdown wave front across the viewport audioKick -> triggers full-screen high-voltage lightning discharge arcs audioHigh -> sharpens micro-fra…
 
-![LichtenbergLightningWipe über TunnelPlain (2D)](img/LichtenbergLightningWipe_2D.jpg) ![LichtenbergLightningWipe über AuroraBorealisOverFjord (3D)](img/LichtenbergLightningWipe_3D.jpg)
+![LichtenbergLightningWipe über TunnelPlain (2D)](img/LichtenbergLightningWipe_2D.jpg) ![LichtenbergLightningWipe über BioluminescentCombJellyCydippid (3D)](img/LichtenbergLightningWipe_3D.jpg)
 
 
 ### LiquidCrystalDefectDomain
@@ -24058,7 +23036,7 @@ TRANSITION LICHTENBERG LIGHTNING WIPE: High-voltage electrical dielectric breakd
 
 TRANSITION LIQUID CRYSTAL DEFECT DOMAIN: Nematic liquid crystal Schlieren transition. Topological point defects (disclinations with strength s = +/-1/2), rainbow birefringence interference tints on the domains between them, and dark extinction brushes rotate and annihilate as the director field aligns, seamlessly transitioning into the incoming scene. interpolation -> sweeps director field alignment & defect annihila…
 
-![LiquidCrystalDefectDomain über TunnelPlain (2D)](img/LiquidCrystalDefectDomain_2D.jpg) ![LiquidCrystalDefectDomain über AuroraBorealisOverFjord (3D)](img/LiquidCrystalDefectDomain_3D.jpg)
+![LiquidCrystalDefectDomain über TunnelPlain (2D)](img/LiquidCrystalDefectDomain_2D.jpg) ![LiquidCrystalDefectDomain über BioluminescentCombJellyCydippid (3D)](img/LiquidCrystalDefectDomain_3D.jpg)
 
 
 ### LogarithmicSpiral
@@ -24067,7 +23045,7 @@ TRANSITION LIQUID CRYSTAL DEFECT DOMAIN: Nematic liquid crystal Schlieren transi
 
 TRANSITION LOGARITHMIC SPIRAL: Equiangular logarithmic spiral vortex (r = a * exp(b * theta)). The outgoing scene winds inward along spiral streamlines while the incoming scene unwinds outwards from the center. interpolation -> controls spiral vortex winding angle & depth audioKick -> flashes spiral arm streamline highlights Per-activation variety: spiralP float spiral winding tightness (0.5..2.2) armsP float spiral …
 
-![LogarithmicSpiral über TunnelPlain (2D)](img/LogarithmicSpiral_2D.jpg) ![LogarithmicSpiral über AuroraBorealisOverFjord (3D)](img/LogarithmicSpiral_3D.jpg)
+![LogarithmicSpiral über TunnelPlain (2D)](img/LogarithmicSpiral_2D.jpg) ![LogarithmicSpiral über BioluminescentCombJellyCydippid (3D)](img/LogarithmicSpiral_3D.jpg)
 
 
 ### LumaThresholdTide
@@ -24076,7 +23054,7 @@ TRANSITION LOGARITHMIC SPIRAL: Equiangular logarithmic spiral vortex (r = a * ex
 
 TRANSITION LUMA THRESHOLD TIDE: the new scene rises through the old one like a tide, the darkest places first. A threshold on the old scene's brightness sweeps upwards with a soft shore: shadows are swallowed first, highlights stay the longest, and a slow noise keeps the shore from being a contour line. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> the shore breathes (softness onl…
 
-![LumaThresholdTide über TunnelPlain (2D)](img/LumaThresholdTide_2D.jpg) ![LumaThresholdTide über AuroraBorealisOverFjord (3D)](img/LumaThresholdTide_3D.jpg)
+![LumaThresholdTide über TunnelPlain (2D)](img/LumaThresholdTide_2D.jpg) ![LumaThresholdTide über BioluminescentCombJellyCydippid (3D)](img/LumaThresholdTide_3D.jpg)
 
 
 ### Luminance
@@ -24085,7 +23063,7 @@ TRANSITION LUMA THRESHOLD TIDE: the new scene rises through the old one like a t
 
 Luminance-ordered dissolve: dark areas give way to the new scene first, highlights last. Scene TRANSITION shader (Transitions/): blends the outgoing scene (tex0) into the incoming one (tex1) over one cross-fade. interpolation: 1 = old scene fully visible .. 0 = new scene. Extracted from the former FxPlain.frag 28-style library.
 
-![Luminance über TunnelPlain (2D)](img/Luminance_2D.jpg) ![Luminance über AuroraBorealisOverFjord (3D)](img/Luminance_3D.jpg)
+![Luminance über TunnelPlain (2D)](img/Luminance_2D.jpg) ![Luminance über BioluminescentCombJellyCydippid (3D)](img/Luminance_3D.jpg)
 
 
 ### LuminanceRankDissolve
@@ -24094,7 +23072,7 @@ Luminance-ordered dissolve: dark areas give way to the new scene first, highligh
 
 TRANSITION LUMINANCE RANK DISSOLVE: a soft grainy dissolve ordered by the new scene's brightness, so the average never drifts to light or dark. Every pixel changes at a time that mixes its brightness rank in the new scene with a coarse grain; the middle of the fade is a fine mottling of old and new rather than a veil. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> the softness of t…
 
-![LuminanceRankDissolve über TunnelPlain (2D)](img/LuminanceRankDissolve_2D.jpg) ![LuminanceRankDissolve über AuroraBorealisOverFjord (3D)](img/LuminanceRankDissolve_3D.jpg)
+![LuminanceRankDissolve über TunnelPlain (2D)](img/LuminanceRankDissolve_2D.jpg) ![LuminanceRankDissolve über BioluminescentCombJellyCydippid (3D)](img/LuminanceRankDissolve_3D.jpg)
 
 
 ### MagmaCrustFracture
@@ -24103,7 +23081,7 @@ TRANSITION LUMINANCE RANK DISSOLVE: a soft grainy dissolve ordered by the new sc
 
 TRANSITION MAGMA CRUST FRACTURE: Tectonic basalt magma crust transition. The outgoing scene solidifies into black obsidian crust plates that fracture apart, revealing glowing 1500°C molten magma rivers that solidify into the new scene. interpolation -> controls crust fracture opening & magma cooling progress audioKick -> flashes incandescent magma crack eruptions audioSwell -> widens tectonic fault lines Per-activati…
 
-![MagmaCrustFracture über TunnelPlain (2D)](img/MagmaCrustFracture_2D.jpg) ![MagmaCrustFracture über AuroraBorealisOverFjord (3D)](img/MagmaCrustFracture_3D.jpg)
+![MagmaCrustFracture über TunnelPlain (2D)](img/MagmaCrustFracture_2D.jpg) ![MagmaCrustFracture über BioluminescentCombJellyCydippid (3D)](img/MagmaCrustFracture_3D.jpg)
 
 
 ### MagnonRippleBeams
@@ -24112,7 +23090,7 @@ TRANSITION MAGMA CRUST FRACTURE: Tectonic basalt magma crust transition. The out
 
 TRANSITION MAGNON RIPPLE BEAMS: beams of spin waves zigzag across the picture, bouncing off the walls, and the new scene stands where they have been. Diagonal beams run across the picture and are reflected at the top and bottom edges; the order of change is the position along the zigzag path, with a faint ripple along each beam. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> a slig…
 
-![MagnonRippleBeams über TunnelPlain (2D)](img/MagnonRippleBeams_2D.jpg) ![MagnonRippleBeams über AuroraBorealisOverFjord (3D)](img/MagnonRippleBeams_3D.jpg)
+![MagnonRippleBeams über TunnelPlain (2D)](img/MagnonRippleBeams_2D.jpg) ![MagnonRippleBeams über BioluminescentCombJellyCydippid (3D)](img/MagnonRippleBeams_3D.jpg)
 
 
 ### MartensiticTwinBands
@@ -24121,7 +23099,7 @@ TRANSITION MAGNON RIPPLE BEAMS: beams of spin waves zigzag across the picture, b
 
 TRANSITION MARTENSITIC TWIN BANDS: a shear transformation runs through the frame. Lens-shaped twin bands nucleate on two habit planes, widen, and each one carries the incoming scene sheared by the transformation strain. A martensitic transformation is diffusionless: the lattice SHEARS into its new shape rather than rearranging atom by atom. Two things follow, and both are what make this read as metal rather than as a…
 
-![MartensiticTwinBands über TunnelPlain (2D)](img/MartensiticTwinBands_2D.jpg) ![MartensiticTwinBands über AuroraBorealisOverFjord (3D)](img/MartensiticTwinBands_3D.jpg)
+![MartensiticTwinBands über TunnelPlain (2D)](img/MartensiticTwinBands_2D.jpg) ![MartensiticTwinBands über BioluminescentCombJellyCydippid (3D)](img/MartensiticTwinBands_3D.jpg)
 
 
 ### Melt
@@ -24130,7 +23108,7 @@ TRANSITION MARTENSITIC TWIN BANDS: a shear transformation runs through the frame
 
 Melt: the old scene drips downward like wax in noise-driven columns while the new one appears behind. Scene TRANSITION shader (Transitions/): blends the outgoing scene (tex0) into the incoming one (tex1) over one cross-fade. interpolation: 1 = old scene fully visible .. 0 = new scene. Extracted from the former FxPlain.frag 28-style library.
 
-![Melt über TunnelPlain (2D)](img/Melt_2D.jpg) ![Melt über AuroraBorealisOverFjord (3D)](img/Melt_3D.jpg)
+![Melt über TunnelPlain (2D)](img/Melt_2D.jpg) ![Melt über BioluminescentCombJellyCydippid (3D)](img/Melt_3D.jpg)
 
 
 ### MeltwaterRillReveal
@@ -24139,7 +23117,7 @@ Melt: the old scene drips downward like wax in noise-driven columns while the ne
 
 TRANSITION MELTWATER RILL REVEAL: meltwater finds rills through an iced picture, and the new scene shows in the rills. The order of change is a ridged noise: the new scene runs first along a branching net of narrow rills and then spreads sideways until nothing is left of the old picture; the ice shows as pale grain on the old scene. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> th…
 
-![MeltwaterRillReveal über TunnelPlain (2D)](img/MeltwaterRillReveal_2D.jpg) ![MeltwaterRillReveal über AuroraBorealisOverFjord (3D)](img/MeltwaterRillReveal_3D.jpg)
+![MeltwaterRillReveal über TunnelPlain (2D)](img/MeltwaterRillReveal_2D.jpg) ![MeltwaterRillReveal über BioluminescentCombJellyCydippid (3D)](img/MeltwaterRillReveal_3D.jpg)
 
 
 ### MistRiseVeil
@@ -24148,7 +23126,7 @@ TRANSITION MELTWATER RILL REVEAL: meltwater finds rills through an iced picture,
 
 TRANSITION MIST RISE VEIL: mist rises out of the picture and bleaches it; when it thins out the new scene stands there. A pale veil of rising mist, drawn as layered noise that drifts upwards and stretches into fine vertical streaks, thickens over the old scene, and clears from the new one. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> the density of the mist Per-activation variety…
 
-![MistRiseVeil über TunnelPlain (2D)](img/MistRiseVeil_2D.jpg) ![MistRiseVeil über AuroraBorealisOverFjord (3D)](img/MistRiseVeil_3D.jpg)
+![MistRiseVeil über TunnelPlain (2D)](img/MistRiseVeil_2D.jpg) ![MistRiseVeil über BioluminescentCombJellyCydippid (3D)](img/MistRiseVeil_3D.jpg)
 
 
 ### MiuraFoldReveal
@@ -24157,7 +23135,7 @@ TRANSITION MIST RISE VEIL: mist rises out of the picture and bleaches it; when i
 
 TRANSITION MIURA FOLD REVEAL: the picture opens like a Miura-folded map, every fold showing a strip of the new scene. Vertical strips with zigzag edges (the Miura pattern) open one after the other from the left, each shading light or dark like a folded sheet. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> a slight breath of the brightness in the middle (light only) Per-activation v…
 
-![MiuraFoldReveal über TunnelPlain (2D)](img/MiuraFoldReveal_2D.jpg) ![MiuraFoldReveal über AuroraBorealisOverFjord (3D)](img/MiuraFoldReveal_3D.jpg)
+![MiuraFoldReveal über TunnelPlain (2D)](img/MiuraFoldReveal_2D.jpg) ![MiuraFoldReveal über BioluminescentCombJellyCydippid (3D)](img/MiuraFoldReveal_3D.jpg)
 
 
 ### MoireDriftSwap
@@ -24166,7 +23144,7 @@ TRANSITION MIURA FOLD REVEAL: the picture opens like a Miura-folded map, every f
 
 TRANSITION MOIRE DRIFT SWAP: two line gratings of almost the same pitch drift over each other and the moire fringes swap the scene. The beat of two gratings gives broad fringes that slowly travel; the new scene is in the bright fringes and then in all of them as the fringes widen to one band. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioRoughness -> none; the detuning is rolled; the drift…
 
-![MoireDriftSwap über TunnelPlain (2D)](img/MoireDriftSwap_2D.jpg) ![MoireDriftSwap über AuroraBorealisOverFjord (3D)](img/MoireDriftSwap_3D.jpg)
+![MoireDriftSwap über TunnelPlain (2D)](img/MoireDriftSwap_2D.jpg) ![MoireDriftSwap über BioluminescentCombJellyCydippid (3D)](img/MoireDriftSwap_3D.jpg)
 
 
 ### MoireInterference
@@ -24175,7 +23153,7 @@ TRANSITION MOIRE DRIFT SWAP: two line gratings of almost the same pitch drift ov
 
 TRANSITION MOIRE INTERFERENCE: Optical Moiré superlattice interference fringes bridging the transition between scenes. Overlapping rotating line gratings produce dynamic macroscopic interference waves that carry the cross-fade. interpolation -> controls grating rotation angle & interference phase audioKick -> flashes Moiré constructive interference maxima Per-activation variety: freqP float grating spatial frequency …
 
-![MoireInterference über TunnelPlain (2D)](img/MoireInterference_2D.jpg) ![MoireInterference über AuroraBorealisOverFjord (3D)](img/MoireInterference_3D.jpg)
+![MoireInterference über TunnelPlain (2D)](img/MoireInterference_2D.jpg) ![MoireInterference über BioluminescentCombJellyCydippid (3D)](img/MoireInterference_3D.jpg)
 
 
 ### MosaicDissolve
@@ -24184,7 +23162,7 @@ TRANSITION MOIRE INTERFERENCE: Optical Moiré superlattice interference fringes 
 
 Mosaic dissolve: the frame flips to the new scene cell by cell in random order. Scene TRANSITION shader (Transitions/): blends the outgoing scene (tex0) into the incoming one (tex1) over one cross-fade. interpolation: 1 = old scene fully visible .. 0 = new scene. Extracted from the former FxPlain.frag 28-style library.
 
-![MosaicDissolve über TunnelPlain (2D)](img/MosaicDissolve_2D.jpg) ![MosaicDissolve über AuroraBorealisOverFjord (3D)](img/MosaicDissolve_3D.jpg)
+![MosaicDissolve über TunnelPlain (2D)](img/MosaicDissolve_2D.jpg) ![MosaicDissolve über BioluminescentCombJellyCydippid (3D)](img/MosaicDissolve_3D.jpg)
 
 
 ### MotifBloom
@@ -24193,7 +23171,7 @@ Mosaic dissolve: the frame flips to the new scene cell by cell in random order. 
 
 TRANSITION MOTIF BLOOM: the new picture opens over the old one like a bed of flowers, each blossom one of its own parts. The parts of the NEW picture, cut along its own outlines (Source/FrameParts.h), grow from their middles, turning a little as they open, one after another from a place outwards until they touch and the picture is whole. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell …
 
-![MotifBloom über TunnelPlain (2D)](img/MotifBloom_2D.jpg) ![MotifBloom über AuroraBorealisOverFjord (3D)](img/MotifBloom_3D.jpg)
+![MotifBloom über TunnelPlain (2D)](img/MotifBloom_2D.jpg) ![MotifBloom über BioluminescentCombJellyCydippid (3D)](img/MotifBloom_3D.jpg)
 
 
 ### MotifDrift
@@ -24202,7 +23180,7 @@ TRANSITION MOTIF BLOOM: the new picture opens over the old one like a bed of flo
 
 TRANSITION MOTIF DRIFT: the old picture comes apart without weight; its parts float off into the depth, turning slowly. The parts are those the old picture has, cut along its outlines (Source/FrameParts.h). They come loose one after another, drift apart and grow small with the distance, a little paler all the while, until the last of them is gone in the new scene. interpolation -> the progress of the fade (1 old scen…
 
-![MotifDrift über TunnelPlain (2D)](img/MotifDrift_2D.jpg) ![MotifDrift über AuroraBorealisOverFjord (3D)](img/MotifDrift_3D.jpg)
+![MotifDrift über TunnelPlain (2D)](img/MotifDrift_2D.jpg) ![MotifDrift über BioluminescentCombJellyCydippid (3D)](img/MotifDrift_3D.jpg)
 
 
 ### MotifExchange
@@ -24211,7 +23189,7 @@ TRANSITION MOTIF DRIFT: the old picture comes apart without weight; its parts fl
 
 TRANSITION MOTIF EXCHANGE: each part of the old picture flies off and becomes a part of the new one. Both pictures are cut along their own outlines (Source/FrameParts.h) and their parts paired by their light, the darkest with the darkest, the lightest with the lightest. A part lifts off, crosses the picture in a bow and on the way turns into its partner -- its shape, its size and what it shows -- until that one lies …
 
-![MotifExchange über TunnelPlain (2D)](img/MotifExchange_2D.jpg) ![MotifExchange über AuroraBorealisOverFjord (3D)](img/MotifExchange_3D.jpg)
+![MotifExchange über TunnelPlain (2D)](img/MotifExchange_2D.jpg) ![MotifExchange über BioluminescentCombJellyCydippid (3D)](img/MotifExchange_3D.jpg)
 
 
 ### MotifFlythrough
@@ -24220,7 +23198,7 @@ TRANSITION MOTIF EXCHANGE: each part of the old picture flies off and becomes a 
 
 TRANSITION MOTIF FLYTHROUGH: the camera moves forward through the old picture; its parts come past one by one, and the new scene lies behind them. The parts of the old picture (cut along its own outlines, Source/FrameParts.h) stand at different depths, the light ones in front. They grow towards the viewer and slide out over the edges, the last ones clearing away right before the lens, while the new scene comes the la…
 
-![MotifFlythrough über TunnelPlain (2D)](img/MotifFlythrough_2D.jpg) ![MotifFlythrough über AuroraBorealisOverFjord (3D)](img/MotifFlythrough_3D.jpg)
+![MotifFlythrough über TunnelPlain (2D)](img/MotifFlythrough_2D.jpg) ![MotifFlythrough über BioluminescentCombJellyCydippid (3D)](img/MotifFlythrough_3D.jpg)
 
 
 ### MotifGlow
@@ -24229,7 +23207,7 @@ TRANSITION MOTIF FLYTHROUGH: the camera moves forward through the old picture; i
 
 TRANSITION MOTIF GLOW: part after part of the picture lights up a little and is the new scene when the light sinks. Nothing moves. The parts of the old picture (cut along its own outlines, Source/FrameParts.h) change one after another where they lie, the dark ones first or the light ones, each slowly and with a soft swell of its own light, so the old picture's shapes stay readable until the last of them has gone over…
 
-![MotifGlow über TunnelPlain (2D)](img/MotifGlow_2D.jpg) ![MotifGlow über AuroraBorealisOverFjord (3D)](img/MotifGlow_3D.jpg)
+![MotifGlow über TunnelPlain (2D)](img/MotifGlow_2D.jpg) ![MotifGlow über BioluminescentCombJellyCydippid (3D)](img/MotifGlow_3D.jpg)
 
 
 ### MotifInlay
@@ -24238,7 +23216,7 @@ TRANSITION MOTIF GLOW: part after part of the picture lights up a little and is 
 
 TRANSITION MOTIF INLAY: the new picture is laid piece by piece, each piece one of its own parts, coming down from in front. The parts of the NEW picture, cut along its own outlines (Source/FrameParts.h), arrive from the viewer's side, large and still out of place, and settle where they belong; the shadow under each closes as it touches down. They follow a line across the picture, loosely, as a hand would lay stones. …
 
-![MotifInlay über TunnelPlain (2D)](img/MotifInlay_2D.jpg) ![MotifInlay über AuroraBorealisOverFjord (3D)](img/MotifInlay_3D.jpg)
+![MotifInlay über TunnelPlain (2D)](img/MotifInlay_2D.jpg) ![MotifInlay über BioluminescentCombJellyCydippid (3D)](img/MotifInlay_3D.jpg)
 
 
 ### MotifLeaves
@@ -24247,7 +23225,7 @@ TRANSITION MOTIF INLAY: the new picture is laid piece by piece, each piece one o
 
 TRANSITION MOTIF LEAVES: the old picture's own parts come loose one by one and sail down like leaves; the new scene stands behind them. The parts are those the old picture has: a leaf, a stone, a hull, a stretch of sky, cut along their outlines when the fade begins (Source/FrameParts.h). Each one hangs on for its own time, then sways and turns as it falls, tilting so that it looks narrower and darker, and its shadow …
 
-![MotifLeaves über TunnelPlain (2D)](img/MotifLeaves_2D.jpg) ![MotifLeaves über AuroraBorealisOverFjord (3D)](img/MotifLeaves_3D.jpg)
+![MotifLeaves über TunnelPlain (2D)](img/MotifLeaves_2D.jpg) ![MotifLeaves über BioluminescentCombJellyCydippid (3D)](img/MotifLeaves_3D.jpg)
 
 
 ### MotifSeams
@@ -24256,7 +23234,7 @@ TRANSITION MOTIF LEAVES: the old picture's own parts come loose one by one and s
 
 TRANSITION MOTIF SEAMS: the picture's outlines open as fine bright seams, and the new scene grows out of them into the parts. The outlines are those of the old picture (Source/FrameParts.h). From one place the seams run through it like the mended cracks of a bowl; each widens into its parts, a line of light at its edge, and closes over the middle of the part last. interpolation -> the progress of the fade (1 old scen…
 
-![MotifSeams über TunnelPlain (2D)](img/MotifSeams_2D.jpg) ![MotifSeams über AuroraBorealisOverFjord (3D)](img/MotifSeams_3D.jpg)
+![MotifSeams über TunnelPlain (2D)](img/MotifSeams_2D.jpg) ![MotifSeams über BioluminescentCombJellyCydippid (3D)](img/MotifSeams_3D.jpg)
 
 
 ### MotifTurn
@@ -24265,7 +23243,7 @@ TRANSITION MOTIF SEAMS: the picture's outlines open as fine bright seams, and th
 
 TRANSITION MOTIF TURN: the old picture's parts turn over in their places, and the new picture is on their backs. The parts are those the old picture has, cut along its outlines (Source/FrameParts.h). Each turns once about an axis of its own; while it stands edge on the dark ground shows around it, and its face catches the light. The turning runs through the picture from one point outwards. interpolation -> the progre…
 
-![MotifTurn über TunnelPlain (2D)](img/MotifTurn_2D.jpg) ![MotifTurn über AuroraBorealisOverFjord (3D)](img/MotifTurn_3D.jpg)
+![MotifTurn über TunnelPlain (2D)](img/MotifTurn_2D.jpg) ![MotifTurn über BioluminescentCombJellyCydippid (3D)](img/MotifTurn_3D.jpg)
 
 
 ### MotifWhirl
@@ -24274,7 +23252,7 @@ TRANSITION MOTIF TURN: the old picture's parts turn over in their places, and th
 
 TRANSITION MOTIF WHIRL: a whirl takes the old picture apart, part by part, and gives the new one back out of its middle. Both pictures are cut along their own outlines (Source/FrameParts.h). The old one's parts are drawn into a ring that turns about the middle, those near the middle first; there they give way to the new one's, which leave the ring along the same whirl, the outermost first, and settle in their places.…
 
-![MotifWhirl über TunnelPlain (2D)](img/MotifWhirl_2D.jpg) ![MotifWhirl über AuroraBorealisOverFjord (3D)](img/MotifWhirl_3D.jpg)
+![MotifWhirl über TunnelPlain (2D)](img/MotifWhirl_2D.jpg) ![MotifWhirl über BioluminescentCombJellyCydippid (3D)](img/MotifWhirl_3D.jpg)
 
 
 ### MovingSourceCrestFan
@@ -24283,7 +23261,7 @@ TRANSITION MOTIF WHIRL: a whirl takes the old picture apart, part by part, and g
 
 TRANSITION MOVING SOURCE CREST FAN: a source runs through the picture and its waves bunch up in front of it and spread behind, carrying the new scene. A wedge of crests, close together in front of the source and far apart behind it, sweeps across; inside the wedge the new scene, outside the old, and the crests are traced as fine lines. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell ->…
 
-![MovingSourceCrestFan über TunnelPlain (2D)](img/MovingSourceCrestFan_2D.jpg) ![MovingSourceCrestFan über AuroraBorealisOverFjord (3D)](img/MovingSourceCrestFan_3D.jpg)
+![MovingSourceCrestFan über TunnelPlain (2D)](img/MovingSourceCrestFan_2D.jpg) ![MovingSourceCrestFan über BioluminescentCombJellyCydippid (3D)](img/MovingSourceCrestFan_3D.jpg)
 
 
 ### MurmurationHandoff
@@ -24292,7 +23270,7 @@ TRANSITION MOVING SOURCE CREST FAN: a source runs through the picture and its wa
 
 TRANSITION MURMURATION HANDOFF: a starling flock lifts off the outgoing scene and settles as the incoming one. The picture is carried by the flock's DENSITY, not by any bird's position. A bird is a bird -- a small round speck with a soft edge -- and it exists at all only where the target picture is dark enough to want one. That is what lets a murmuration hold a shape while every individual keeps moving: nothing has t…
 
-![MurmurationHandoff über TunnelPlain (2D)](img/MurmurationHandoff_2D.jpg) ![MurmurationHandoff über AuroraBorealisOverFjord (3D)](img/MurmurationHandoff_3D.jpg)
+![MurmurationHandoff über TunnelPlain (2D)](img/MurmurationHandoff_2D.jpg) ![MurmurationHandoff über BioluminescentCombJellyCydippid (3D)](img/MurmurationHandoff_3D.jpg)
 
 
 ### MyceliumNetworkSprout
@@ -24301,7 +23279,7 @@ TRANSITION MURMURATION HANDOFF: a starling flock lifts off the outgoing scene an
 
 TRANSITION MYCELIUM NETWORK SPROUT: Branching fungal hyphae network transition. Organic fungal mycelial threads sprout and branch across the screen, conducting bioluminescent action-potential pulses that bridge and cross-fade the scenes. interpolation -> sweeps mycelial growth front from center to boundaries audioKick -> flashes action potential electrical pulses along hyphae cords audioSwell -> widens mycelial threa…
 
-![MyceliumNetworkSprout über TunnelPlain (2D)](img/MyceliumNetworkSprout_2D.jpg) ![MyceliumNetworkSprout über AuroraBorealisOverFjord (3D)](img/MyceliumNetworkSprout_3D.jpg)
+![MyceliumNetworkSprout über TunnelPlain (2D)](img/MyceliumNetworkSprout_2D.jpg) ![MyceliumNetworkSprout über BioluminescentCombJellyCydippid (3D)](img/MyceliumNetworkSprout_3D.jpg)
 
 
 ### NavierStokesMelt
@@ -24310,7 +23288,7 @@ TRANSITION MYCELIUM NETWORK SPROUT: Branching fungal hyphae network transition. 
 
 TRANSITION NAVIER STOKES MELT: Fluid advection vorticity melting transition. The outgoing scene liquifies into turbulent curl-noise fluid vortices, melting and swirling seamlessly to reveal the incoming scene underneath. interpolation -> drives fluid viscosity reduction & melting progress audioKick -> injects turbulent fluid velocity impulses audioSwell -> undulates large-scale convective vortex rolls Per-activation …
 
-![NavierStokesMelt über TunnelPlain (2D)](img/NavierStokesMelt_2D.jpg) ![NavierStokesMelt über AuroraBorealisOverFjord (3D)](img/NavierStokesMelt_3D.jpg)
+![NavierStokesMelt über TunnelPlain (2D)](img/NavierStokesMelt_2D.jpg) ![NavierStokesMelt über BioluminescentCombJellyCydippid (3D)](img/NavierStokesMelt_3D.jpg)
 
 
 ### NdGradientPull
@@ -24319,7 +23297,7 @@ TRANSITION NAVIER STOKES MELT: Fluid advection vorticity melting transition. The
 
 TRANSITION ND GRADIENT PULL: a graduated filter is pulled over the picture: the darkened side already shows the new scene. A broad soft front sweeps across; around it the picture darkens like under a graduated neutral-density filter, and the side the filter has passed shows the new scene in full light. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> the density of the filter Per-act…
 
-![NdGradientPull über TunnelPlain (2D)](img/NdGradientPull_2D.jpg) ![NdGradientPull über AuroraBorealisOverFjord (3D)](img/NdGradientPull_3D.jpg)
+![NdGradientPull über TunnelPlain (2D)](img/NdGradientPull_2D.jpg) ![NdGradientPull über BioluminescentCombJellyCydippid (3D)](img/NdGradientPull_3D.jpg)
 
 
 ### NeutralGreyBridgeMix
@@ -24328,7 +23306,7 @@ TRANSITION ND GRADIENT PULL: a graduated filter is pulled over the picture: the 
 
 TRANSITION NEUTRAL GREY BRIDGE MIX: both scenes are mixed without colour and the colour returns first in the new one. A plain cross-fade, but the colour sinks out of the mixture and comes back earlier for the new scene than it left the old one, so the middle is a black-and-white photograph made of both. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioMode -> none; the return of the colour fo…
 
-![NeutralGreyBridgeMix über TunnelPlain (2D)](img/NeutralGreyBridgeMix_2D.jpg) ![NeutralGreyBridgeMix über AuroraBorealisOverFjord (3D)](img/NeutralGreyBridgeMix_3D.jpg)
+![NeutralGreyBridgeMix über TunnelPlain (2D)](img/NeutralGreyBridgeMix_2D.jpg) ![NeutralGreyBridgeMix über BioluminescentCombJellyCydippid (3D)](img/NeutralGreyBridgeMix_3D.jpg)
 
 
 ### NewtonRingsInterference
@@ -24337,7 +23315,7 @@ TRANSITION NEUTRAL GREY BRIDGE MIX: both scenes are mixed without colour and the
 
 TRANSITION NEWTON RINGS INTERFERENCE: Optical thin-film Newton's rings transition. Interference between a spherical lens surface and an optical flat produces concentric chromatic interference rings that expand radially to reveal the incoming scene. interpolation -> sweeps air gap thickness & expanding interference fringe radius audioKick -> flashes constructive interference rainbow rings audioSwell -> undulates lens …
 
-![NewtonRingsInterference über TunnelPlain (2D)](img/NewtonRingsInterference_2D.jpg) ![NewtonRingsInterference über AuroraBorealisOverFjord (3D)](img/NewtonRingsInterference_3D.jpg)
+![NewtonRingsInterference über TunnelPlain (2D)](img/NewtonRingsInterference_2D.jpg) ![NewtonRingsInterference über BioluminescentCombJellyCydippid (3D)](img/NewtonRingsInterference_3D.jpg)
 
 
 ### OceanBreakerWave
@@ -24346,7 +23324,7 @@ TRANSITION NEWTON RINGS INTERFERENCE: Optical thin-film Newton's rings transitio
 
 TRANSITION OCEAN BREAKER WAVE: Ocean breaker wave rolling & foam wash transition. A powerful ocean swell rolls across the frame, cresting into a curling breaker wave that crashes with turbulent sea foam and washes into the incoming scene. interpolation -> sweeps the rolling breaker wave front across the viewport audioKick -> flashes churning sea foam spray on wave break audioSwell -> drives ocean swell wave amplitude…
 
-![OceanBreakerWave über TunnelPlain (2D)](img/OceanBreakerWave_2D.jpg) ![OceanBreakerWave über AuroraBorealisOverFjord (3D)](img/OceanBreakerWave_3D.jpg)
+![OceanBreakerWave über TunnelPlain (2D)](img/OceanBreakerWave_2D.jpg) ![OceanBreakerWave über BioluminescentCombJellyCydippid (3D)](img/OceanBreakerWave_3D.jpg)
 
 
 ### OrigamiUnfoldPlanes
@@ -24355,7 +23333,7 @@ TRANSITION OCEAN BREAKER WAVE: Ocean breaker wave rolling & foam wash transition
 
 TRANSITION ORIGAMI UNFOLD PLANES: the old scene is a folded sheet of triangles that opens and shows the new scene on its back. A triangulated grid of facets turns over from the centre outwards, each facet shading like paper at its fold angle; on the back of every facet lies the incoming scene. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> a slight breath of the brightness in the m…
 
-![OrigamiUnfoldPlanes über TunnelPlain (2D)](img/OrigamiUnfoldPlanes_2D.jpg) ![OrigamiUnfoldPlanes über AuroraBorealisOverFjord (3D)](img/OrigamiUnfoldPlanes_3D.jpg)
+![OrigamiUnfoldPlanes über TunnelPlain (2D)](img/OrigamiUnfoldPlanes_2D.jpg) ![OrigamiUnfoldPlanes über BioluminescentCombJellyCydippid (3D)](img/OrigamiUnfoldPlanes_3D.jpg)
 
 
 ### PageTurnFolio
@@ -24364,7 +23342,7 @@ TRANSITION ORIGAMI UNFOLD PLANES: the old scene is a folded sheet of triangles t
 
 TRANSITION PAGE TURN FOLIO: the outgoing scene is a sheet of paper that lifts along a slanted line and curls onto a cylinder, uncovering the incoming scene where the sheet used to lie. The curl is solved, not painted. For every pixel inside the roll band the shader asks which point of the sheet, wrapped around a cylinder of radius R, projects there: the horizontal offset from the axis IS the sine of the wrap angle, s…
 
-![PageTurnFolio über TunnelPlain (2D)](img/PageTurnFolio_2D.jpg) ![PageTurnFolio über AuroraBorealisOverFjord (3D)](img/PageTurnFolio_3D.jpg)
+![PageTurnFolio über TunnelPlain (2D)](img/PageTurnFolio_2D.jpg) ![PageTurnFolio über BioluminescentCombJellyCydippid (3D)](img/PageTurnFolio_3D.jpg)
 
 
 ### PaperFibreTearSlow
@@ -24373,7 +23351,7 @@ TRANSITION PAGE TURN FOLIO: the outgoing scene is a sheet of paper that lifts al
 
 TRANSITION PAPER FIBRE TEAR SLOW: a sheet of paper is torn in long fibres and shows the scene that lies below it. The old scene is a sheet of paper; a ragged tear travels across it, its edge a band of pale torn fibres with a soft shadow, and below the sheet lies the new scene. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> a slight breath of the brightness in the middle (light only…
 
-![PaperFibreTearSlow über TunnelPlain (2D)](img/PaperFibreTearSlow_2D.jpg) ![PaperFibreTearSlow über AuroraBorealisOverFjord (3D)](img/PaperFibreTearSlow_3D.jpg)
+![PaperFibreTearSlow über TunnelPlain (2D)](img/PaperFibreTearSlow_2D.jpg) ![PaperFibreTearSlow über BioluminescentCombJellyCydippid (3D)](img/PaperFibreTearSlow_3D.jpg)
 
 
 ### PaperGrainFibreDissolve
@@ -24382,7 +23360,7 @@ TRANSITION PAPER FIBRE TEAR SLOW: a sheet of paper is torn in long fibres and sh
 
 TRANSITION PAPER GRAIN FIBRE DISSOLVE: the order of change is the fibre structure of a handmade paper. Long fine fibres lying in a few directions form a net; the new scene is drawn in along the fibres and fills the gaps last, the way ink is taken up by laid paper. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> a slight breath of the brightness in the middle (light only) Per-activat…
 
-![PaperGrainFibreDissolve über TunnelPlain (2D)](img/PaperGrainFibreDissolve_2D.jpg) ![PaperGrainFibreDissolve über AuroraBorealisOverFjord (3D)](img/PaperGrainFibreDissolve_3D.jpg)
+![PaperGrainFibreDissolve über TunnelPlain (2D)](img/PaperGrainFibreDissolve_2D.jpg) ![PaperGrainFibreDissolve über BioluminescentCombJellyCydippid (3D)](img/PaperGrainFibreDissolve_3D.jpg)
 
 
 ### ParallaxLayerSlideOut
@@ -24391,7 +23369,7 @@ TRANSITION PAPER GRAIN FIBRE DISSOLVE: the order of change is the fibre structur
 
 TRANSITION PARALLAX LAYER SLIDE OUT: the old scene slides outwards in layers by brightness, the new one slides in with its own parallax. Each scene is read as layers by its brightness (light in front); the old scene's layers fly outwards from the centre at different speeds and the new scene's layers settle from outside, so the picture has depth in the middle of the fade. interpolation -> the progress of the fade (1 o…
 
-![ParallaxLayerSlideOut über TunnelPlain (2D)](img/ParallaxLayerSlideOut_2D.jpg) ![ParallaxLayerSlideOut über AuroraBorealisOverFjord (3D)](img/ParallaxLayerSlideOut_3D.jpg)
+![ParallaxLayerSlideOut über TunnelPlain (2D)](img/ParallaxLayerSlideOut_2D.jpg) ![ParallaxLayerSlideOut über BioluminescentCombJellyCydippid (3D)](img/ParallaxLayerSlideOut_3D.jpg)
 
 
 ### ParquetSlideInterlock
@@ -24400,7 +23378,7 @@ TRANSITION PARALLAX LAYER SLIDE OUT: the old scene slides outwards in layers by 
 
 TRANSITION PARQUET SLIDE INTERLOCK: strips of parquet slide into one another from alternating sides and change the scene as they pass. The picture is cut into horizontal rows of planks; each row slides across in the opposite direction to its neighbours, at its own time, and the new scene is behind each sliding edge. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> a slight breath of …
 
-![ParquetSlideInterlock über TunnelPlain (2D)](img/ParquetSlideInterlock_2D.jpg) ![ParquetSlideInterlock über AuroraBorealisOverFjord (3D)](img/ParquetSlideInterlock_3D.jpg)
+![ParquetSlideInterlock über TunnelPlain (2D)](img/ParquetSlideInterlock_2D.jpg) ![ParquetSlideInterlock über BioluminescentCombJellyCydippid (3D)](img/ParquetSlideInterlock_3D.jpg)
 
 
 ### PenroseMorph
@@ -24409,7 +23387,7 @@ TRANSITION PARQUET SLIDE INTERLOCK: strips of parquet slide into one another fro
 
 TRANSITION PENROSE MORPH: 5-fold aperiodic Penrose tiling morphing between scenes through recursive golden-ratio deflation (phi = 1.618). Kite and dart tiles subdivide smoothly, with glowing aperiodic grid lines guiding the cross-fade. interpolation -> drives recursive deflation hierarchy & scene swap audioKick -> flashes 5-fold golden ratio reflection lines Per-activation variety: tileP float Penrose tiling grid den…
 
-![PenroseMorph über TunnelPlain (2D)](img/PenroseMorph_2D.jpg) ![PenroseMorph über AuroraBorealisOverFjord (3D)](img/PenroseMorph_3D.jpg)
+![PenroseMorph über TunnelPlain (2D)](img/PenroseMorph_2D.jpg) ![PenroseMorph über BioluminescentCombJellyCydippid (3D)](img/PenroseMorph_3D.jpg)
 
 
 ### PetalIrisOpening
@@ -24418,7 +23396,7 @@ TRANSITION PENROSE MORPH: 5-fold aperiodic Penrose tiling morphing between scene
 
 TRANSITION PETAL IRIS OPENING: the new scene opens out of the centre like the petals of an iris, each petal a curved blade. The boundary of the opening is a round shape with petal-like lobes that turn as it grows; the blades are soft and the opening covers the whole frame at the end. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> a slight breath of the brightness in the middle (lig…
 
-![PetalIrisOpening über TunnelPlain (2D)](img/PetalIrisOpening_2D.jpg) ![PetalIrisOpening über AuroraBorealisOverFjord (3D)](img/PetalIrisOpening_3D.jpg)
+![PetalIrisOpening über TunnelPlain (2D)](img/PetalIrisOpening_2D.jpg) ![PetalIrisOpening über BioluminescentCombJellyCydippid (3D)](img/PetalIrisOpening_3D.jpg)
 
 
 ### PetalWindScatterMask
@@ -24427,7 +23405,7 @@ TRANSITION PETAL IRIS OPENING: the new scene opens out of the centre like the pe
 
 TRANSITION PETAL WIND SCATTER MASK: petals drift through the picture and each shows the new scene in its shape. Soft elliptical petals of different size and turning angle appear in growing numbers; inside each one the new scene is visible, and when they have met no old scene is left. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> a slight breath of the brightness in the middle (lig…
 
-![PetalWindScatterMask über TunnelPlain (2D)](img/PetalWindScatterMask_2D.jpg) ![PetalWindScatterMask über AuroraBorealisOverFjord (3D)](img/PetalWindScatterMask_3D.jpg)
+![PetalWindScatterMask über TunnelPlain (2D)](img/PetalWindScatterMask_2D.jpg) ![PetalWindScatterMask über BioluminescentCombJellyCydippid (3D)](img/PetalWindScatterMask_3D.jpg)
 
 
 ### PhasedBeamSweepReveal
@@ -24436,7 +23414,7 @@ TRANSITION PETAL WIND SCATTER MASK: petals drift through the picture and each sh
 
 TRANSITION PHASED BEAM SWEEP REVEAL: a beam from an antenna array sweeps over the picture and leaves the new scene, with faint side lobes beside it. A fan of angle runs from a point at the lower left over the frame; the sweep is the angle, and on both sides of the main edge fainter stripes (side lobes) show a little of the new scene early. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwel…
 
-![PhasedBeamSweepReveal über TunnelPlain (2D)](img/PhasedBeamSweepReveal_2D.jpg) ![PhasedBeamSweepReveal über AuroraBorealisOverFjord (3D)](img/PhasedBeamSweepReveal_3D.jpg)
+![PhasedBeamSweepReveal über TunnelPlain (2D)](img/PhasedBeamSweepReveal_2D.jpg) ![PhasedBeamSweepReveal über BioluminescentCombJellyCydippid (3D)](img/PhasedBeamSweepReveal_3D.jpg)
 
 
 ### PhraseHandArcSweep
@@ -24445,7 +23423,7 @@ TRANSITION PHASED BEAM SWEEP REVEAL: a beam from an antenna array sweeps over th
 
 TRANSITION PHRASE HAND ARC SWEEP: a hand like that of a phrase clock sweeps once round the picture and leaves the new scene behind it. A soft wedge turns about the centre once during the fade; behind the hand the new scene, ahead of it the old, and a pale ring of marks at the phrase's eighths gives the sweep a scale. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioPhrasePos -> the marks of t…
 
-![PhraseHandArcSweep über TunnelPlain (2D)](img/PhraseHandArcSweep_2D.jpg) ![PhraseHandArcSweep über AuroraBorealisOverFjord (3D)](img/PhraseHandArcSweep_3D.jpg)
+![PhraseHandArcSweep über TunnelPlain (2D)](img/PhraseHandArcSweep_2D.jpg) ![PhraseHandArcSweep über BioluminescentCombJellyCydippid (3D)](img/PhraseHandArcSweep_3D.jpg)
 
 
 ### Pixelation
@@ -24454,7 +23432,7 @@ TRANSITION PHRASE HAND ARC SWEEP: a hand like that of a phrase clock sweeps once
 
 Pixelation morph: the frame coarsens into blocks, swaps scenes, and sharpens back. Scene TRANSITION shader (Transitions/): blends the outgoing scene (tex0) into the incoming one (tex1) over one cross-fade. interpolation: 1 = old scene fully visible .. 0 = new scene. Extracted from the former FxPlain.frag 28-style library.
 
-![Pixelation über TunnelPlain (2D)](img/Pixelation_2D.jpg) ![Pixelation über AuroraBorealisOverFjord (3D)](img/Pixelation_3D.jpg)
+![Pixelation über TunnelPlain (2D)](img/Pixelation_2D.jpg) ![Pixelation über BioluminescentCombJellyCydippid (3D)](img/Pixelation_3D.jpg)
 
 
 ### PlasmaFilamentPinch
@@ -24463,7 +23441,7 @@ Pixelation morph: the frame coarsens into blocks, swaps scenes, and sharpens bac
 
 TRANSITION PLASMA FILAMENT PINCH: Magnetohydrodynamic Z-pinch plasma transition. Axial electric currents generate azimuthal magnetic fields, compressing plasma into ultra-dense filaments that develop sausage and kink instabilities before bursting into the incoming scene. interpolation -> sweeps magnetic Bennett pinch compression & burst audioKick -> triggers full-pinch thermonuclear radiation flash audioSwell -> driv…
 
-![PlasmaFilamentPinch über TunnelPlain (2D)](img/PlasmaFilamentPinch_2D.jpg) ![PlasmaFilamentPinch über AuroraBorealisOverFjord (3D)](img/PlasmaFilamentPinch_3D.jpg)
+![PlasmaFilamentPinch über TunnelPlain (2D)](img/PlasmaFilamentPinch_2D.jpg) ![PlasmaFilamentPinch über BioluminescentCombJellyCydippid (3D)](img/PlasmaFilamentPinch_3D.jpg)
 
 
 ### PoincareSpin
@@ -24472,7 +23450,7 @@ TRANSITION PLASMA FILAMENT PINCH: Magnetohydrodynamic Z-pinch plasma transition.
 
 TRANSITION POINCARE SPIN: Conformal hyperbolic Poincaré disk inversion and continuous Möbius transformation. The outgoing scene turns inside out through hyperbolic circle inversions while the incoming scene expands smoothly from the non-Euclidean horizon. interpolation -> sweeps hyperbolic Möbius translation from 0 to 1 audioKick -> flashes hyperbolic geodesic boundaries Per-activation variety: diskP float Poincaré d…
 
-![PoincareSpin über TunnelPlain (2D)](img/PoincareSpin_2D.jpg) ![PoincareSpin über AuroraBorealisOverFjord (3D)](img/PoincareSpin_3D.jpg)
+![PoincareSpin über TunnelPlain (2D)](img/PoincareSpin_2D.jpg) ![PoincareSpin über BioluminescentCombJellyCydippid (3D)](img/PoincareSpin_3D.jpg)
 
 
 ### PolarizerRotationFade
@@ -24481,7 +23459,7 @@ TRANSITION POINCARE SPIN: Conformal hyperbolic Poincaré disk inversion and cont
 
 TRANSITION POLARIZER ROTATION FADE: a polarising filter turns: reflections vanish, colours deepen, and the scene changes in the dark middle. The glare of the bright, unsaturated places (reflections, haze) is taken out and the saturation raised to a maximum in the middle of the turn, where the two scenes meet in deep, glare-free colour. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell ->…
 
-![PolarizerRotationFade über TunnelPlain (2D)](img/PolarizerRotationFade_2D.jpg) ![PolarizerRotationFade über AuroraBorealisOverFjord (3D)](img/PolarizerRotationFade_3D.jpg)
+![PolarizerRotationFade über TunnelPlain (2D)](img/PolarizerRotationFade_2D.jpg) ![PolarizerRotationFade über BioluminescentCombJellyCydippid (3D)](img/PolarizerRotationFade_3D.jpg)
 
 
 ### PolaroidDevelopSquare
@@ -24490,7 +23468,7 @@ TRANSITION POLARIZER ROTATION FADE: a polarising filter turns: reflections vanis
 
 TRANSITION POLAROID DEVELOP SQUARE: the incoming scene arrives as an integral print that clears from its edges inward and takes its dyes on in the order the chemistry actually releases them. Two details carry the whole thing. First the clearing runs from the border inward, because the opacifier thins first where the sheet is thinnest -- a uniform fade would look like an ordinary dissolve. Second the dyes arrive yello…
 
-![PolaroidDevelopSquare über TunnelPlain (2D)](img/PolaroidDevelopSquare_2D.jpg) ![PolaroidDevelopSquare über AuroraBorealisOverFjord (3D)](img/PolaroidDevelopSquare_3D.jpg)
+![PolaroidDevelopSquare über TunnelPlain (2D)](img/PolaroidDevelopSquare_2D.jpg) ![PolaroidDevelopSquare über BioluminescentCombJellyCydippid (3D)](img/PolaroidDevelopSquare_3D.jpg)
 
 
 ### PollenDriftHaze
@@ -24499,7 +23477,7 @@ TRANSITION POLAROID DEVELOP SQUARE: the incoming scene arrives as an integral pr
 
 TRANSITION POLLEN DRIFT HAZE: clouds of golden pollen veil the scene and drift away. Slow golden haze made of noise and fine round grains of pollen; behind it the scene changes, and the haze carries off toward the edge. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> a slight breath of the brightness in the middle (light only) Per-activation variety: hazeP float how dense the haze g…
 
-![PollenDriftHaze über TunnelPlain (2D)](img/PollenDriftHaze_2D.jpg) ![PollenDriftHaze über AuroraBorealisOverFjord (3D)](img/PollenDriftHaze_3D.jpg)
+![PollenDriftHaze über TunnelPlain (2D)](img/PollenDriftHaze_2D.jpg) ![PollenDriftHaze über BioluminescentCombJellyCydippid (3D)](img/PollenDriftHaze_3D.jpg)
 
 
 ### PoolLightLatticeWash
@@ -24508,7 +23486,7 @@ TRANSITION POLLEN DRIFT HAZE: clouds of golden pollen veil the scene and drift a
 
 TRANSITION POOL LIGHT LATTICE WASH: light through moving water paints a lattice of bright lines, and the new scene stands where the light is gathered. A caustic network of the kind that lies on the floor of a pool bounds the change: the new scene appears first in the bright net of the focused light and the dark cells are the last islands of the old one. interpolation -> the progress of the fade (1 old scene, 0 new sc…
 
-![PoolLightLatticeWash über TunnelPlain (2D)](img/PoolLightLatticeWash_2D.jpg) ![PoolLightLatticeWash über AuroraBorealisOverFjord (3D)](img/PoolLightLatticeWash_3D.jpg)
+![PoolLightLatticeWash über TunnelPlain (2D)](img/PoolLightLatticeWash_2D.jpg) ![PoolLightLatticeWash über BioluminescentCombJellyCydippid (3D)](img/PoolLightLatticeWash_3D.jpg)
 
 
 ### Portal
@@ -24517,7 +23495,7 @@ TRANSITION POOL LIGHT LATTICE WASH: light through moving water paints a lattice 
 
 Portal: the new scene opens along the OLD scene's real depth - near geometry peels away first, a glowing rim rides the depth threshold (3D scenes only; falls back to a linear mix without valid depth). Scene TRANSITION shader (Transitions/): blends the outgoing scene (tex0) into the incoming one (tex1) over one cross-fade. interpolation: 1 = old scene fully visible .. 0 = new scene. Extracted from the former FxPlain.f…
 
-![Portal über TunnelPlain (2D)](img/Portal_2D.jpg) ![Portal über AuroraBorealisOverFjord (3D)](img/Portal_3D.jpg)
+![Portal über TunnelPlain (2D)](img/Portal_2D.jpg) ![Portal über BioluminescentCombJellyCydippid (3D)](img/Portal_3D.jpg)
 
 
 ### PosterBandRelease
@@ -24526,7 +23504,7 @@ Portal: the new scene opens along the OLD scene's real depth - near geometry pee
 
 TRANSITION POSTER BAND RELEASE: the old scene is cut into tone bands and the bands give way one after the other. The old picture is quantised by brightness into a handful of bands, and a band at a time hands its area to the new scene, from the darkest to the lightest or the other way round; the edges are soft. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> a slight breath of the br…
 
-![PosterBandRelease über TunnelPlain (2D)](img/PosterBandRelease_2D.jpg) ![PosterBandRelease über AuroraBorealisOverFjord (3D)](img/PosterBandRelease_3D.jpg)
+![PosterBandRelease über TunnelPlain (2D)](img/PosterBandRelease_2D.jpg) ![PosterBandRelease über BioluminescentCombJellyCydippid (3D)](img/PosterBandRelease_3D.jpg)
 
 
 ### PrismDispersionDrift
@@ -24535,7 +23513,7 @@ TRANSITION POSTER BAND RELEASE: the old scene is cut into tone bands and the ban
 
 TRANSITION PRISM DISPERSION DRIFT: a prism pulls the colour channels slowly apart and together again as the scene changes. The red and blue channels are shifted in opposite directions by a small distance that grows towards the middle and shrinks again, so the middle carries a soft coloured fringe on every edge; the scene itself cross-fades. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwe…
 
-![PrismDispersionDrift über TunnelPlain (2D)](img/PrismDispersionDrift_2D.jpg) ![PrismDispersionDrift über AuroraBorealisOverFjord (3D)](img/PrismDispersionDrift_3D.jpg)
+![PrismDispersionDrift über TunnelPlain (2D)](img/PrismDispersionDrift_2D.jpg) ![PrismDispersionDrift über BioluminescentCombJellyCydippid (3D)](img/PrismDispersionDrift_3D.jpg)
 
 
 ### Push
@@ -24544,7 +23522,7 @@ TRANSITION PRISM DISPERSION DRIFT: a prism pulls the colour channels slowly apar
 
 Push: the incoming scene shoves the old one out to the left, film-splice style. Scene TRANSITION shader (Transitions/): blends the outgoing scene (tex0) into the incoming one (tex1) over one cross-fade. interpolation: 1 = old scene fully visible .. 0 = new scene. Extracted from the former FxPlain.frag 28-style library.
 
-![Push über TunnelPlain (2D)](img/Push_2D.jpg) ![Push über AuroraBorealisOverFjord (3D)](img/Push_3D.jpg)
+![Push über TunnelPlain (2D)](img/Push_2D.jpg) ![Push über BioluminescentCombJellyCydippid (3D)](img/Push_3D.jpg)
 
 
 ### PyramidDescentRefocus
@@ -24553,7 +23531,7 @@ Push: the incoming scene shoves the old one out to the left, film-splice style. 
 
 TRANSITION PYRAMID DESCENT REFOCUS: the old scene is taken apart by scale, the new one assembled by scale. The old scene dissolves into ever coarser blur, the new scene condenses out of the coarsest blur to full sharpness; in the middle two soft clouds lie over each other. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> a slight breath of the brightness in the middle (light only) Pe…
 
-![PyramidDescentRefocus über TunnelPlain (2D)](img/PyramidDescentRefocus_2D.jpg) ![PyramidDescentRefocus über AuroraBorealisOverFjord (3D)](img/PyramidDescentRefocus_3D.jpg)
+![PyramidDescentRefocus über TunnelPlain (2D)](img/PyramidDescentRefocus_2D.jpg) ![PyramidDescentRefocus über BioluminescentCombJellyCydippid (3D)](img/PyramidDescentRefocus_3D.jpg)
 
 
 ### QuadtreeSubdivide
@@ -24562,7 +23540,7 @@ TRANSITION PYRAMID DESCENT REFOCUS: the old scene is taken apart by scale, the n
 
 TRANSITION QUADTREE SUBDIVIDE: Hierarchical recursive quadtree partitioning dividing the viewport into multi-scale tiles. Smaller sub-quads flip and resolve with cybernetic neon boundary grids to reveal the incoming scene. interpolation -> drives recursive quadtree depth & tile flip progress audioKick -> flashes quadtree partition grid lines Per-activation variety: depthP float maximum quadtree recursion depth (0.5..…
 
-![QuadtreeSubdivide über TunnelPlain (2D)](img/QuadtreeSubdivide_2D.jpg) ![QuadtreeSubdivide über AuroraBorealisOverFjord (3D)](img/QuadtreeSubdivide_3D.jpg)
+![QuadtreeSubdivide über TunnelPlain (2D)](img/QuadtreeSubdivide_2D.jpg) ![QuadtreeSubdivide über BioluminescentCombJellyCydippid (3D)](img/QuadtreeSubdivide_3D.jpg)
 
 
 ### QuantumWaveCollapse
@@ -24571,7 +23549,7 @@ TRANSITION QUADTREE SUBDIVIDE: Hierarchical recursive quadtree partitioning divi
 
 TRANSITION QUANTUM WAVE COLLAPSE: Quantum state superposition & wavefunction collapse transition. Complex probability wavepackets interference patterns collapse abruptly from superposition into the definite incoming state. interpolation -> sweeps quantum superposition to eigenstate measurement audioKick -> triggers wavefunction collapse flash Per-activation variety: waveP float matter wave frequency & interference de…
 
-![QuantumWaveCollapse über TunnelPlain (2D)](img/QuantumWaveCollapse_2D.jpg) ![QuantumWaveCollapse über AuroraBorealisOverFjord (3D)](img/QuantumWaveCollapse_3D.jpg)
+![QuantumWaveCollapse über TunnelPlain (2D)](img/QuantumWaveCollapse_2D.jpg) ![QuantumWaveCollapse über BioluminescentCombJellyCydippid (3D)](img/QuantumWaveCollapse_3D.jpg)
 
 
 ### RackFocusBokehSwap
@@ -24580,7 +23558,7 @@ TRANSITION QUANTUM WAVE COLLAPSE: Quantum state superposition & wavefunction col
 
 TRANSITION RACK FOCUS BOKEH SWAP: the focus moves from the old scene to the new one: the old one melts into bokeh discs, the new one resolves from them. Both scenes are read through a disc-shaped aperture whose radius grows for the old scene and shrinks for the new one; bright points become discs, so the middle is two clouds of soft lights over each other. interpolation -> the progress of the fade (1 old scene, 0 new…
 
-![RackFocusBokehSwap über TunnelPlain (2D)](img/RackFocusBokehSwap_2D.jpg) ![RackFocusBokehSwap über AuroraBorealisOverFjord (3D)](img/RackFocusBokehSwap_3D.jpg)
+![RackFocusBokehSwap über TunnelPlain (2D)](img/RackFocusBokehSwap_2D.jpg) ![RackFocusBokehSwap über BioluminescentCombJellyCydippid (3D)](img/RackFocusBokehSwap_3D.jpg)
 
 
 ### RadialIris
@@ -24589,7 +23567,7 @@ TRANSITION RACK FOCUS BOKEH SWAP: the focus moves from the old scene to the new 
 
 Radial iris-open wipe: the incoming scene grows from the centre in a soft-edged circle. Scene TRANSITION shader (Transitions/): blends the outgoing scene (tex0) into the incoming one (tex1) over one cross-fade. interpolation: 1 = old scene fully visible .. 0 = new scene. Extracted from the former FxPlain.frag 28-style library.
 
-![RadialIris über TunnelPlain (2D)](img/RadialIris_2D.jpg) ![RadialIris über AuroraBorealisOverFjord (3D)](img/RadialIris_3D.jpg)
+![RadialIris über TunnelPlain (2D)](img/RadialIris_2D.jpg) ![RadialIris über BioluminescentCombJellyCydippid (3D)](img/RadialIris_3D.jpg)
 
 
 ### RadialSpeedRushCut
@@ -24598,7 +23576,7 @@ Radial iris-open wipe: the incoming scene grows from the centre in a soft-edged 
 
 TRANSITION RADIAL SPEED RUSH CUT: the picture rushes outwards in soft radial streaks, and the scene changes inside the rush. Both scenes are smeared along rays from the centre, the old one flying outwards, the new one arriving from the middle; the streaks are soft, with no flash and no jolt, and the rush grows and fades with the progress. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell…
 
-![RadialSpeedRushCut über TunnelPlain (2D)](img/RadialSpeedRushCut_2D.jpg) ![RadialSpeedRushCut über AuroraBorealisOverFjord (3D)](img/RadialSpeedRushCut_3D.jpg)
+![RadialSpeedRushCut über TunnelPlain (2D)](img/RadialSpeedRushCut_2D.jpg) ![RadialSpeedRushCut über BioluminescentCombJellyCydippid (3D)](img/RadialSpeedRushCut_3D.jpg)
 
 
 ### RaindropLensRefraction
@@ -24607,7 +23585,7 @@ TRANSITION RADIAL SPEED RUSH CUT: the picture rushes outwards in soft radial str
 
 TRANSITION RAINDROP LENS REFRACTION: drops on the lens refract the picture, each showing the new scene inverted, and they run together. Elongated drops slide slowly down a pane in front of the picture; each is a little lens that shows the incoming scene upside down and magnified, with a bright edge; they grow and merge until the new scene fills the pane. interpolation -> the progress of the fade (1 old scene, 0 new s…
 
-![RaindropLensRefraction über TunnelPlain (2D)](img/RaindropLensRefraction_2D.jpg) ![RaindropLensRefraction über AuroraBorealisOverFjord (3D)](img/RaindropLensRefraction_3D.jpg)
+![RaindropLensRefraction über TunnelPlain (2D)](img/RaindropLensRefraction_2D.jpg) ![RaindropLensRefraction über BioluminescentCombJellyCydippid (3D)](img/RaindropLensRefraction_3D.jpg)
 
 
 ### RainRivuletClearing
@@ -24616,7 +23594,7 @@ TRANSITION RAINDROP LENS REFRACTION: drops on the lens refract the picture, each
 
 TRANSITION RAIN RIVULET CLEARING: rivulets run down a misted pane and clear it, and the clear streaks show the new scene. The old scene lies behind misted glass; narrow meandering rivulets of different start times run over it, each leaving a clear path with the new scene, widening until the whole pane is clear. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> a slight breath of the b…
 
-![RainRivuletClearing über TunnelPlain (2D)](img/RainRivuletClearing_2D.jpg) ![RainRivuletClearing über AuroraBorealisOverFjord (3D)](img/RainRivuletClearing_3D.jpg)
+![RainRivuletClearing über TunnelPlain (2D)](img/RainRivuletClearing_2D.jpg) ![RainRivuletClearing über BioluminescentCombJellyCydippid (3D)](img/RainRivuletClearing_3D.jpg)
 
 
 ### RayleighTaylorInstability
@@ -24625,7 +23603,7 @@ TRANSITION RAIN RIVULET CLEARING: rivulets run down a misted pane and clear it, 
 
 TRANSITION RAYLEIGH TAYLOR INSTABILITY: Fluid density stratification transition. A denser fluid layer sinks into a lighter fluid layer under gravity, forming mushrooming Rayleigh-Taylor instability fingers and curling vortex plumes. interpolation -> drives finger penetration depth & vortex roll-up growth audioKick -> flashes turbulent finger tip vortex swirls audioSwell -> widens Rayleigh-Taylor finger spacing & buoy…
 
-![RayleighTaylorInstability über TunnelPlain (2D)](img/RayleighTaylorInstability_2D.jpg) ![RayleighTaylorInstability über AuroraBorealisOverFjord (3D)](img/RayleighTaylorInstability_3D.jpg)
+![RayleighTaylorInstability über TunnelPlain (2D)](img/RayleighTaylorInstability_2D.jpg) ![RayleighTaylorInstability über BioluminescentCombJellyCydippid (3D)](img/RayleighTaylorInstability_3D.jpg)
 
 
 ### ReactionDiffusionTuring
@@ -24634,7 +23612,7 @@ TRANSITION RAYLEIGH TAYLOR INSTABILITY: Fluid density stratification transition.
 
 TRANSITION REACTION DIFFUSION TURING: Morphogenetic Turing pattern transition. Chemical activator-inhibitor reaction-diffusion spots and labyrinthine stripes spontaneously organize across the frame, carrying the cross-fade between scenes. interpolation -> sweeps chemical reaction equilibrium & pattern growth audioKick -> flashes Turing chemical reaction boundary fronts Per-activation variety: turingP float reaction-d…
 
-![ReactionDiffusionTuring über TunnelPlain (2D)](img/ReactionDiffusionTuring_2D.jpg) ![ReactionDiffusionTuring über AuroraBorealisOverFjord (3D)](img/ReactionDiffusionTuring_3D.jpg)
+![ReactionDiffusionTuring über TunnelPlain (2D)](img/ReactionDiffusionTuring_2D.jpg) ![ReactionDiffusionTuring über BioluminescentCombJellyCydippid (3D)](img/ReactionDiffusionTuring_3D.jpg)
 
 
 ### RecrystallisationGrainGrowth
@@ -24643,7 +23621,7 @@ TRANSITION REACTION DIFFUSION TURING: Morphogenetic Turing pattern transition. C
 
 TRANSITION RECRYSTALLISATION GRAIN GROWTH: strain-free grains of the incoming scene nucleate in the deformed outgoing one and eat it, until the frame is a fresh grain structure. The tessellation is the physics. Grains nucleate at different MOMENTS and then grow at their own steady rates, so what owns a pixel is whichever grain reaches it first: distance minus rate times the time since that grain was born. That is a J…
 
-![RecrystallisationGrainGrowth über TunnelPlain (2D)](img/RecrystallisationGrainGrowth_2D.jpg) ![RecrystallisationGrainGrowth über AuroraBorealisOverFjord (3D)](img/RecrystallisationGrainGrowth_3D.jpg)
+![RecrystallisationGrainGrowth über TunnelPlain (2D)](img/RecrystallisationGrainGrowth_2D.jpg) ![RecrystallisationGrainGrowth über BioluminescentCombJellyCydippid (3D)](img/RecrystallisationGrainGrowth_3D.jpg)
 
 
 ### ReverbTailBlurWash
@@ -24652,7 +23630,7 @@ TRANSITION RECRYSTALLISATION GRAIN GROWTH: strain-free grains of the incoming sc
 
 TRANSITION REVERB TAIL BLUR WASH: the old scene fades away like a sound into a hall, in echoes that grow softer and larger, and the new scene steps out of the tail. The old scene is added to itself in six echoes, each fainter, larger and slightly turned away from the centre; the echoes grow with the fade and give way to the new scene. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> …
 
-![ReverbTailBlurWash über TunnelPlain (2D)](img/ReverbTailBlurWash_2D.jpg) ![ReverbTailBlurWash über AuroraBorealisOverFjord (3D)](img/ReverbTailBlurWash_3D.jpg)
+![ReverbTailBlurWash über TunnelPlain (2D)](img/ReverbTailBlurWash_2D.jpg) ![ReverbTailBlurWash über BioluminescentCombJellyCydippid (3D)](img/ReverbTailBlurWash_3D.jpg)
 
 
 ### RippleGridPhaseReveal
@@ -24661,7 +23639,7 @@ TRANSITION REVERB TAIL BLUR WASH: the old scene fades away like a sound into a h
 
 TRANSITION RIPPLE GRID PHASE REVEAL: a grid of wave sources sends out rings, and where a crest passes the new scene stays. Every cell has its own source with a slightly different phase; the order of change is a wave radiating from each source, so the picture is covered with small expanding rings that meet. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> a slight breath of the bright…
 
-![RippleGridPhaseReveal über TunnelPlain (2D)](img/RippleGridPhaseReveal_2D.jpg) ![RippleGridPhaseReveal über AuroraBorealisOverFjord (3D)](img/RippleGridPhaseReveal_3D.jpg)
+![RippleGridPhaseReveal über TunnelPlain (2D)](img/RippleGridPhaseReveal_2D.jpg) ![RippleGridPhaseReveal über BioluminescentCombJellyCydippid (3D)](img/RippleGridPhaseReveal_3D.jpg)
 
 
 ### RisographDrumOffset
@@ -24670,7 +23648,7 @@ TRANSITION RIPPLE GRID PHASE REVEAL: a grid of wave sources sends out rings, and
 
 TRANSITION RISOGRAPH DRUM OFFSET: the scene is printed as a two-colour risograph, and the two drums are out of register. A riso does not mix colours, it lays one spot ink on top of another, so the separation is a real one: each ink's density is its absorption in the complementary channel, and the sheet is built multiplicatively -- paper times ink times ink. That is why the midtones go muddy-warm the way a real riso d…
 
-![RisographDrumOffset über TunnelPlain (2D)](img/RisographDrumOffset_2D.jpg) ![RisographDrumOffset über AuroraBorealisOverFjord (3D)](img/RisographDrumOffset_3D.jpg)
+![RisographDrumOffset über TunnelPlain (2D)](img/RisographDrumOffset_2D.jpg) ![RisographDrumOffset über BioluminescentCombJellyCydippid (3D)](img/RisographDrumOffset_3D.jpg)
 
 
 ### SandRippleAeolian
@@ -24679,7 +23657,7 @@ TRANSITION RISOGRAPH DRUM OFFSET: the scene is printed as a two-colour risograph
 
 TRANSITION SAND RIPPLE AEOLIAN: Desert sand ripple saltation & wind shear transition. Aeolian wind gusts blow golden sand ripples across the desert dunes, carrying fine grain saltation waves that wipe between the scenes. interpolation -> sweeps sandstorm wind front across the frame audioKick -> flashes golden mineral glints in the blowing sand audioSwell -> undulates sand dune ripple frequency & wave height Per-activ…
 
-![SandRippleAeolian über TunnelPlain (2D)](img/SandRippleAeolian_2D.jpg) ![SandRippleAeolian über AuroraBorealisOverFjord (3D)](img/SandRippleAeolian_3D.jpg)
+![SandRippleAeolian über TunnelPlain (2D)](img/SandRippleAeolian_2D.jpg) ![SandRippleAeolian über BioluminescentCombJellyCydippid (3D)](img/SandRippleAeolian_3D.jpg)
 
 
 ### SandVeilPassing
@@ -24688,7 +23666,7 @@ TRANSITION SAND RIPPLE AEOLIAN: Desert sand ripple saltation & wind shear transi
 
 TRANSITION SAND VEIL PASSING: a veil of fine sand blows across the picture in long bands and leaves the new scene behind it. Long streaks of blown sand cross the frame diagonally; the veil is thick in its core and fine at its edges, and the scene changes under it. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> a slight breath of the brightness in the middle (light only) Per-activat…
 
-![SandVeilPassing über TunnelPlain (2D)](img/SandVeilPassing_2D.jpg) ![SandVeilPassing über AuroraBorealisOverFjord (3D)](img/SandVeilPassing_3D.jpg)
+![SandVeilPassing über TunnelPlain (2D)](img/SandVeilPassing_2D.jpg) ![SandVeilPassing über BioluminescentCombJellyCydippid (3D)](img/SandVeilPassing_3D.jpg)
 
 
 ### SaturationDrainBridge
@@ -24697,7 +23675,7 @@ TRANSITION SAND VEIL PASSING: a veil of fine sand blows across the picture in lo
 
 TRANSITION SATURATION DRAIN BRIDGE: the old scene drains to grey, the new one takes its colour back. Both scenes meet in a quiet grey middle: the old scene loses its colour, then the new scene, still grey, is coloured in. The middle of the fade is a soft black-and-white picture with a shimmer of both. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioRolloff -> the length of the grey stretch P…
 
-![SaturationDrainBridge über TunnelPlain (2D)](img/SaturationDrainBridge_2D.jpg) ![SaturationDrainBridge über AuroraBorealisOverFjord (3D)](img/SaturationDrainBridge_3D.jpg)
+![SaturationDrainBridge über TunnelPlain (2D)](img/SaturationDrainBridge_2D.jpg) ![SaturationDrainBridge über BioluminescentCombJellyCydippid (3D)](img/SaturationDrainBridge_3D.jpg)
 
 
 ### SchlierenKnifeEdge
@@ -24706,7 +23684,7 @@ TRANSITION SATURATION DRAIN BRIDGE: the old scene drains to grey, the new one ta
 
 TRANSITION SCHLIEREN KNIFE EDGE: a knife edge travels across the frame and, in the band around it, the difference between the two scenes shows up the way a schlieren system shows air: as brightness on one side of every gradient and darkness on the other. A schlieren system does not image density, it images the DERIVATIVE of density along the knife: light bent toward the knife is blocked and goes dark, light bent away…
 
-![SchlierenKnifeEdge über TunnelPlain (2D)](img/SchlierenKnifeEdge_2D.jpg) ![SchlierenKnifeEdge über AuroraBorealisOverFjord (3D)](img/SchlierenKnifeEdge_3D.jpg)
+![SchlierenKnifeEdge über TunnelPlain (2D)](img/SchlierenKnifeEdge_2D.jpg) ![SchlierenKnifeEdge über BioluminescentCombJellyCydippid (3D)](img/SchlierenKnifeEdge_3D.jpg)
 
 
 ### ScratchboardReveal
@@ -24715,7 +23693,7 @@ TRANSITION SCHLIEREN KNIFE EDGE: a knife edge travels across the frame and, in t
 
 TRANSITION SCRATCHBOARD REVEAL: the outgoing scene goes to a black ground, and the incoming one is scraped out of it in hatched strokes. Three hatch sets at fixed angles open one after another, and a stroke only opens where the incoming picture is bright enough to deserve it -- so the first set carves the highlights, the second the midtones, the third fills in. That is how a scratchboard is actually worked, and it is…
 
-![ScratchboardReveal über TunnelPlain (2D)](img/ScratchboardReveal_2D.jpg) ![ScratchboardReveal über AuroraBorealisOverFjord (3D)](img/ScratchboardReveal_3D.jpg)
+![ScratchboardReveal über TunnelPlain (2D)](img/ScratchboardReveal_2D.jpg) ![ScratchboardReveal über BioluminescentCombJellyCydippid (3D)](img/ScratchboardReveal_3D.jpg)
 
 
 ### SeamCarvingRetarget
@@ -24724,7 +23702,7 @@ TRANSITION SCRATCHBOARD REVEAL: the outgoing scene goes to a black ground, and t
 
 TRANSITION SEAM CARVING RETARGET: seams of lowest energy are taken out of the outgoing scene and seams of the incoming one are pushed in, so the frame is squeezed together unevenly -- quiet areas vanish first and edges hold their ground. The point of seam carving is that it is CONTENT AWARE: it does not scale, it removes the paths a picture can least afford to lose. So the compression here is driven by an energy prof…
 
-![SeamCarvingRetarget über TunnelPlain (2D)](img/SeamCarvingRetarget_2D.jpg) ![SeamCarvingRetarget über AuroraBorealisOverFjord (3D)](img/SeamCarvingRetarget_3D.jpg)
+![SeamCarvingRetarget über TunnelPlain (2D)](img/SeamCarvingRetarget_2D.jpg) ![SeamCarvingRetarget über BioluminescentCombJellyCydippid (3D)](img/SeamCarvingRetarget_3D.jpg)
 
 
 ### ShadowLiftCrossing
@@ -24733,7 +23711,7 @@ TRANSITION SEAM CARVING RETARGET: seams of lowest energy are taken out of the ou
 
 TRANSITION SHADOW LIFT CROSSING: the shadows of the old scene lift and fill with the new scene; its lights stay last. Like a tide that rises from the dark, but the old picture is lifted out of its shadows as it goes, so nothing ever turns black; the lights of the old scene hold on to the end. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> the lift deepens Per-activation variety: li…
 
-![ShadowLiftCrossing über TunnelPlain (2D)](img/ShadowLiftCrossing_2D.jpg) ![ShadowLiftCrossing über AuroraBorealisOverFjord (3D)](img/ShadowLiftCrossing_3D.jpg)
+![ShadowLiftCrossing über TunnelPlain (2D)](img/ShadowLiftCrossing_2D.jpg) ![ShadowLiftCrossing über BioluminescentCombJellyCydippid (3D)](img/ShadowLiftCrossing_3D.jpg)
 
 
 ### Shatter
@@ -24742,7 +23720,7 @@ TRANSITION SHADOW LIFT CROSSING: the shadows of the old scene lift and fill with
 
 Shatter: the old scene breaks into Voronoi shards that fly apart, spin and fall; the new scene stands behind. Scene TRANSITION shader (Transitions/): blends the outgoing scene (tex0) into the incoming one (tex1) over one cross-fade. interpolation: 1 = old scene fully visible .. 0 = new scene. Extracted from the former FxPlain.frag 28-style library.
 
-![Shatter über TunnelPlain (2D)](img/Shatter_2D.jpg) ![Shatter über AuroraBorealisOverFjord (3D)](img/Shatter_3D.jpg)
+![Shatter über TunnelPlain (2D)](img/Shatter_2D.jpg) ![Shatter über BioluminescentCombJellyCydippid (3D)](img/Shatter_3D.jpg)
 
 
 ### ShiboriFoldUnfurl
@@ -24751,7 +23729,7 @@ Shatter: the old scene breaks into Voronoi shards that fly apart, spin and fall;
 
 TRANSITION SHIBORI FOLD UNFURL: a folded cloth is unfolded strip by strip, each strip showing the new scene with the dye run of the fold. Parallel strips of cloth unfold one after the other; at every fold edge the dye has run into the cloth, a soft darker tint that fades as the strip is opened. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> the dye run at the folds Per-activation v…
 
-![ShiboriFoldUnfurl über TunnelPlain (2D)](img/ShiboriFoldUnfurl_2D.jpg) ![ShiboriFoldUnfurl über AuroraBorealisOverFjord (3D)](img/ShiboriFoldUnfurl_3D.jpg)
+![ShiboriFoldUnfurl über TunnelPlain (2D)](img/ShiboriFoldUnfurl_2D.jpg) ![ShiboriFoldUnfurl über BioluminescentCombJellyCydippid (3D)](img/ShiboriFoldUnfurl_3D.jpg)
 
 
 ### ShutterBladeTurbineOpen
@@ -24760,7 +23738,7 @@ TRANSITION SHIBORI FOLD UNFURL: a folded cloth is unfolded strip by strip, each 
 
 TRANSITION SHUTTER BLADE TURBINE OPEN: a shutter of curved blades opens in a spiral and shows the new scene through its hole. The opening is a round hole with a scalloped edge made of overlapping blades; it widens while the blades turn, so the edge runs round the hole as in a camera diaphragm. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> a slight breath of the brightness in the m…
 
-![ShutterBladeTurbineOpen über TunnelPlain (2D)](img/ShutterBladeTurbineOpen_2D.jpg) ![ShutterBladeTurbineOpen über AuroraBorealisOverFjord (3D)](img/ShutterBladeTurbineOpen_3D.jpg)
+![ShutterBladeTurbineOpen über TunnelPlain (2D)](img/ShutterBladeTurbineOpen_2D.jpg) ![ShutterBladeTurbineOpen über BioluminescentCombJellyCydippid (3D)](img/ShutterBladeTurbineOpen_3D.jpg)
 
 
 ### SilkDrapeFoldSweep
@@ -24769,7 +23747,7 @@ TRANSITION SHUTTER BLADE TURBINE OPEN: a shutter of curved blades opens in a spi
 
 TRANSITION SILK DRAPE FOLD SWEEP: a silk cloth glides over the picture; in front of it the old scene, on it and behind it the new one. A front with soft cloth folds travels across the picture; the cloth shows the new scene bent by its folds with a sheen of silk highlights, and the old scene is pushed a little by the drape in front of it. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell …
 
-![SilkDrapeFoldSweep über TunnelPlain (2D)](img/SilkDrapeFoldSweep_2D.jpg) ![SilkDrapeFoldSweep über AuroraBorealisOverFjord (3D)](img/SilkDrapeFoldSweep_3D.jpg)
+![SilkDrapeFoldSweep über TunnelPlain (2D)](img/SilkDrapeFoldSweep_2D.jpg) ![SilkDrapeFoldSweep über BioluminescentCombJellyCydippid (3D)](img/SilkDrapeFoldSweep_3D.jpg)
 
 
 ### SlidingDoors
@@ -24778,7 +23756,7 @@ TRANSITION SILK DRAPE FOLD SWEEP: a silk cloth glides over the picture; in front
 
 Sliding doors: the old scene splits at the centre and both halves slide apart to reveal the new one. Scene TRANSITION shader (Transitions/): blends the outgoing scene (tex0) into the incoming one (tex1) over one cross-fade. interpolation: 1 = old scene fully visible .. 0 = new scene. Extracted from the former FxPlain.frag 28-style library.
 
-![SlidingDoors über TunnelPlain (2D)](img/SlidingDoors_2D.jpg) ![SlidingDoors über AuroraBorealisOverFjord (3D)](img/SlidingDoors_3D.jpg)
+![SlidingDoors über TunnelPlain (2D)](img/SlidingDoors_2D.jpg) ![SlidingDoors über BioluminescentCombJellyCydippid (3D)](img/SlidingDoors_3D.jpg)
 
 
 ### SmokeTurbulenceDrift
@@ -24787,7 +23765,7 @@ Sliding doors: the old scene splits at the centre and both halves slide apart to
 
 TRANSITION SMOKE TURBULENCE DRIFT: Atmospheric smoke and turbulent vapor transition. Volumetric smoke plumes billow across the viewport, catching soft light scattering and dissolving the outgoing scene into the incoming one. interpolation -> drives smoke density buildup & atmospheric dissipation audioKick -> flashes forward light scattering through the smoke audioSwell -> drives turbulent smoke eddy swirl radius Per-…
 
-![SmokeTurbulenceDrift über TunnelPlain (2D)](img/SmokeTurbulenceDrift_2D.jpg) ![SmokeTurbulenceDrift über AuroraBorealisOverFjord (3D)](img/SmokeTurbulenceDrift_3D.jpg)
+![SmokeTurbulenceDrift über TunnelPlain (2D)](img/SmokeTurbulenceDrift_2D.jpg) ![SmokeTurbulenceDrift über BioluminescentCombJellyCydippid (3D)](img/SmokeTurbulenceDrift_3D.jpg)
 
 
 ### SnowVeilBuryMelt
@@ -24796,7 +23774,7 @@ TRANSITION SMOKE TURBULENCE DRIFT: Atmospheric smoke and turbulent vapor transit
 
 TRANSITION SNOW VEIL BURY MELT: fine snow veils bury the old scene in soft white drifts, then melt and give the new scene. Three layers of round flakes of different size fall and settle until the picture is veiled in white; the old scene goes under it and the new one comes up as the veil melts away. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> how much snow falls Per-activation v…
 
-![SnowVeilBuryMelt über TunnelPlain (2D)](img/SnowVeilBuryMelt_2D.jpg) ![SnowVeilBuryMelt über AuroraBorealisOverFjord (3D)](img/SnowVeilBuryMelt_3D.jpg)
+![SnowVeilBuryMelt über TunnelPlain (2D)](img/SnowVeilBuryMelt_2D.jpg) ![SnowVeilBuryMelt über BioluminescentCombJellyCydippid (3D)](img/SnowVeilBuryMelt_3D.jpg)
 
 
 ### SoftMatteDriftMask
@@ -24805,7 +23783,7 @@ TRANSITION SNOW VEIL BURY MELT: fine snow veils bury the old scene in soft white
 
 TRANSITION SOFT MATTE DRIFT MASK: a very low, slowly drifting cloud of noise decides what is old and what is new. No structure at all, only broad soft clouds of old and new that slide over each other; the calmest dissolve in the set. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> the clouds' edges breathe Per-activation variety: cloudP float the size of the clouds (large is high) (…
 
-![SoftMatteDriftMask über TunnelPlain (2D)](img/SoftMatteDriftMask_2D.jpg) ![SoftMatteDriftMask über AuroraBorealisOverFjord (3D)](img/SoftMatteDriftMask_3D.jpg)
+![SoftMatteDriftMask über TunnelPlain (2D)](img/SoftMatteDriftMask_2D.jpg) ![SoftMatteDriftMask über BioluminescentCombJellyCydippid (3D)](img/SoftMatteDriftMask_3D.jpg)
 
 
 ### SolitonWaveCollision
@@ -24814,7 +23792,7 @@ TRANSITION SOFT MATTE DRIFT MASK: a very low, slowly drifting cloud of noise dec
 
 TRANSITION SOLITON WAVE COLLISION: Non-linear Korteweg-de Vries (KdV) soliton transition. Two non-linear solitary waves (sech^2 solitons) propagate toward each other, collide with non-linear phase shifts without dispersing, and leave the incoming scene behind. interpolation -> sweeps soliton wave collision trajectory across viewport audioKick -> flashes maximum non-linear wave crest superposition peak audioSwell -> d…
 
-![SolitonWaveCollision über TunnelPlain (2D)](img/SolitonWaveCollision_2D.jpg) ![SolitonWaveCollision über AuroraBorealisOverFjord (3D)](img/SolitonWaveCollision_3D.jpg)
+![SolitonWaveCollision über TunnelPlain (2D)](img/SolitonWaveCollision_2D.jpg) ![SolitonWaveCollision über BioluminescentCombJellyCydippid (3D)](img/SolitonWaveCollision_3D.jpg)
 
 
 ### SpectralPrismSplit
@@ -24823,7 +23801,7 @@ TRANSITION SOLITON WAVE COLLISION: Non-linear Korteweg-de Vries (KdV) soliton tr
 
 TRANSITION SPECTRAL PRISM SPLIT: Optical prism dispersion transition. The image splits into red, green, and blue spectral sub-images that disperse across the screen with chromatic aberration and recombine smoothly into the incoming scene. interpolation -> sweeps dispersion angle & channel separation audioKick -> flashes spectral rainbow flare streaks audioSwell -> widens chromatic channel separation distance Per-acti…
 
-![SpectralPrismSplit über TunnelPlain (2D)](img/SpectralPrismSplit_2D.jpg) ![SpectralPrismSplit über AuroraBorealisOverFjord (3D)](img/SpectralPrismSplit_3D.jpg)
+![SpectralPrismSplit über TunnelPlain (2D)](img/SpectralPrismSplit_2D.jpg) ![SpectralPrismSplit über BioluminescentCombJellyCydippid (3D)](img/SpectralPrismSplit_3D.jpg)
 
 
 ### SpectrumCurtainRise
@@ -24832,7 +23810,7 @@ TRANSITION SPECTRAL PRISM SPLIT: Optical prism dispersion transition. The image 
 
 TRANSITION SPECTRUM CURTAIN RISE: a curtain of vertical bars rises from the bottom, each bar at a pace of its own, like a spectrum display. Narrow vertical bars grow from the bottom edge with heights that follow slow waves whose phase is the music's integrated phase; the new scene is seen in the risen bars and the old scene above them, until the bars reach the top. interpolation -> the progress of the fade (1 old sce…
 
-![SpectrumCurtainRise über TunnelPlain (2D)](img/SpectrumCurtainRise_2D.jpg) ![SpectrumCurtainRise über AuroraBorealisOverFjord (3D)](img/SpectrumCurtainRise_3D.jpg)
+![SpectrumCurtainRise über TunnelPlain (2D)](img/SpectrumCurtainRise_2D.jpg) ![SpectrumCurtainRise über BioluminescentCombJellyCydippid (3D)](img/SpectrumCurtainRise_3D.jpg)
 
 
 ### SpinodalDecomposition
@@ -24841,7 +23819,7 @@ TRANSITION SPECTRUM CURTAIN RISE: a curtain of vertical bars rises from the bott
 
 TRANSITION SPINODAL DECOMPOSITION: the two scenes demix like an alloy quenched below its miscibility gap -- an interpenetrating labyrinth with one scene in each phase, coarsening until one phase has taken the frame. Spinodal decomposition has no nucleation step: the mixture is unstable everywhere at once, so it separates by AMPLIFYING one wavelength of its own fluctuation across the whole volume simultaneously. That …
 
-![SpinodalDecomposition über TunnelPlain (2D)](img/SpinodalDecomposition_2D.jpg) ![SpinodalDecomposition über AuroraBorealisOverFjord (3D)](img/SpinodalDecomposition_3D.jpg)
+![SpinodalDecomposition über TunnelPlain (2D)](img/SpinodalDecomposition_2D.jpg) ![SpinodalDecomposition über BioluminescentCombJellyCydippid (3D)](img/SpinodalDecomposition_3D.jpg)
 
 
 ### SpinZoom
@@ -24850,7 +23828,7 @@ TRANSITION SPINODAL DECOMPOSITION: the two scenes demix like an alloy quenched b
 
 Spin-zoom cross-fade: the old scene twists away while the new one untwists in. Scene TRANSITION shader (Transitions/): blends the outgoing scene (tex0) into the incoming one (tex1) over one cross-fade. interpolation: 1 = old scene fully visible .. 0 = new scene. Extracted from the former FxPlain.frag 28-style library.
 
-![SpinZoom über TunnelPlain (2D)](img/SpinZoom_2D.jpg) ![SpinZoom über AuroraBorealisOverFjord (3D)](img/SpinZoom_3D.jpg)
+![SpinZoom über TunnelPlain (2D)](img/SpinZoom_2D.jpg) ![SpinZoom über BioluminescentCombJellyCydippid (3D)](img/SpinZoom_3D.jpg)
 
 
 ### SpiralWindowTurnstile
@@ -24859,7 +23837,7 @@ Spin-zoom cross-fade: the old scene twists away while the new one untwists in. S
 
 TRANSITION SPIRAL WINDOW TURNSTILE: spiral arms sweep over the picture like the blades of a turnstile and leave the new scene behind them. The picture is divided into logarithmic spiral arms; the new scene fills them from the one edge of each arm to the other as the arms turn. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> a slight breath of the brightness in the middle (light only…
 
-![SpiralWindowTurnstile über TunnelPlain (2D)](img/SpiralWindowTurnstile_2D.jpg) ![SpiralWindowTurnstile über AuroraBorealisOverFjord (3D)](img/SpiralWindowTurnstile_3D.jpg)
+![SpiralWindowTurnstile über TunnelPlain (2D)](img/SpiralWindowTurnstile_2D.jpg) ![SpiralWindowTurnstile über BioluminescentCombJellyCydippid (3D)](img/SpiralWindowTurnstile_3D.jpg)
 
 
 ### SplitFlapDeparture
@@ -24868,7 +23846,7 @@ TRANSITION SPIRAL WINDOW TURNSTILE: spiral arms sweep over the picture like the 
 
 TRANSITION SPLIT FLAP DEPARTURE: a departure board flips through to the incoming scene, one cell at a time, in rows that run at their own rates. A split-flap does not cut between two states. A leaf hinged across the middle falls, and while it falls the top half of the cell shows the leaf's back edge-on -- so the cell is briefly a squashed version of what it is leaving, then a squashed version of what it is arriving a…
 
-![SplitFlapDeparture über TunnelPlain (2D)](img/SplitFlapDeparture_2D.jpg) ![SplitFlapDeparture über AuroraBorealisOverFjord (3D)](img/SplitFlapDeparture_3D.jpg)
+![SplitFlapDeparture über TunnelPlain (2D)](img/SplitFlapDeparture_2D.jpg) ![SplitFlapDeparture über BioluminescentCombJellyCydippid (3D)](img/SplitFlapDeparture_3D.jpg)
 
 
 ### StainedGlassLeadReveal
@@ -24877,7 +23855,7 @@ TRANSITION SPLIT FLAP DEPARTURE: a departure board flips through to the incoming
 
 TRANSITION STAINED GLASS LEAD REVEAL: the new scene appears pane by pane in a leaded window, each pane changing at its own time. Large irregular panes, bordered by dark, soft lead lines, take their change one after the other in a random order; each pane is tinted like coloured glass at the moment it changes. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> a slight breath of the brig…
 
-![StainedGlassLeadReveal über TunnelPlain (2D)](img/StainedGlassLeadReveal_2D.jpg) ![StainedGlassLeadReveal über AuroraBorealisOverFjord (3D)](img/StainedGlassLeadReveal_3D.jpg)
+![StainedGlassLeadReveal über TunnelPlain (2D)](img/StainedGlassLeadReveal_2D.jpg) ![StainedGlassLeadReveal über BioluminescentCombJellyCydippid (3D)](img/StainedGlassLeadReveal_3D.jpg)
 
 
 ### StandingWaveNodeReveal
@@ -24886,7 +23864,7 @@ TRANSITION STAINED GLASS LEAD REVEAL: the new scene appears pane by pane in a le
 
 TRANSITION STANDING WAVE NODE REVEAL: a standing wave decides the order of change: the nodes change first, the antinodes last. Stripes of a standing wave whose mode changes during the fade (two, three, five half-waves); the new scene appears on the nodal lines, widens to the stripes between, and the antinodes are the last bits of the old scene. interpolation -> the progress of the fade (1 old scene, 0 new scene) audi…
 
-![StandingWaveNodeReveal über TunnelPlain (2D)](img/StandingWaveNodeReveal_2D.jpg) ![StandingWaveNodeReveal über AuroraBorealisOverFjord (3D)](img/StandingWaveNodeReveal_3D.jpg)
+![StandingWaveNodeReveal über TunnelPlain (2D)](img/StandingWaveNodeReveal_2D.jpg) ![StandingWaveNodeReveal über BioluminescentCombJellyCydippid (3D)](img/StandingWaveNodeReveal_3D.jpg)
 
 
 ### StarTwinkleDissolve
@@ -24895,7 +23873,7 @@ TRANSITION STANDING WAVE NODE REVEAL: a standing wave decides the order of chang
 
 TRANSITION STAR TWINKLE DISSOLVE: the old scene falls into night and the new one is born from stars, each a window on the new picture. The old picture dims into a deep blue dark; points of light appear in it, each a growing round window that shows the new scene; the points join until the frame is full. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> the stars' slow shimmer Per-activ…
 
-![StarTwinkleDissolve über TunnelPlain (2D)](img/StarTwinkleDissolve_2D.jpg) ![StarTwinkleDissolve über AuroraBorealisOverFjord (3D)](img/StarTwinkleDissolve_3D.jpg)
+![StarTwinkleDissolve über TunnelPlain (2D)](img/StarTwinkleDissolve_2D.jpg) ![StarTwinkleDissolve über BioluminescentCombJellyCydippid (3D)](img/StarTwinkleDissolve_3D.jpg)
 
 
 ### StereoFieldPanWipe
@@ -24904,7 +23882,7 @@ TRANSITION STAR TWINKLE DISSOLVE: the old scene falls into night and the new one
 
 TRANSITION STEREO FIELD PAN WIPE: the width of the stereo image parts the picture: left and right change at different times. The left and right halves wipe from the centre outwards, one after the other, and the delay between them follows the stereo width of the music (smoothed). interpolation -> the progress of the fade (1 old scene, 0 new scene) audioStereo -> the delay between left and right (slow) Per-activation v…
 
-![StereoFieldPanWipe über TunnelPlain (2D)](img/StereoFieldPanWipe_2D.jpg) ![StereoFieldPanWipe über AuroraBorealisOverFjord (3D)](img/StereoFieldPanWipe_3D.jpg)
+![StereoFieldPanWipe über TunnelPlain (2D)](img/StereoFieldPanWipe_2D.jpg) ![StereoFieldPanWipe über BioluminescentCombJellyCydippid (3D)](img/StereoFieldPanWipe_3D.jpg)
 
 
 ### SunbeamSheafSweep
@@ -24913,7 +23891,7 @@ TRANSITION STEREO FIELD PAN WIPE: the width of the stereo image parts the pictur
 
 TRANSITION SUNBEAM SHEAF SWEEP: a fan of sunbeams sweeps over the picture, and the scene has changed where it has passed. Soft rays fan out from a point beyond the frame's corner; the sweep follows their angle, and the front carries a warm veil of light that grows in the middle and is gone at the ends. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioKick -> a little extra light on the rays (…
 
-![SunbeamSheafSweep über TunnelPlain (2D)](img/SunbeamSheafSweep_2D.jpg) ![SunbeamSheafSweep über AuroraBorealisOverFjord (3D)](img/SunbeamSheafSweep_3D.jpg)
+![SunbeamSheafSweep über TunnelPlain (2D)](img/SunbeamSheafSweep_2D.jpg) ![SunbeamSheafSweep über BioluminescentCombJellyCydippid (3D)](img/SunbeamSheafSweep_3D.jpg)
 
 
 ### SuperfluidHe4Fountain
@@ -24922,7 +23900,7 @@ TRANSITION SUNBEAM SHEAF SWEEP: a fan of sunbeams sweeps over the picture, and t
 
 TRANSITION SUPERFLUID HE4 FOUNTAIN: Cryogenic Helium-II thermomechanical fountain. Below the Lambda point (2.17 K), zero-viscosity superfluid Helium-4 surges through a porous plug in a towering fountain geyser, wetting surfaces with quantum creep films and transitioning cleanly between scenes. interpolation -> sweeps thermomechanical fountain geyser pressure & height audioKick -> flashes cryogenic quantum vortex cavi…
 
-![SuperfluidHe4Fountain über TunnelPlain (2D)](img/SuperfluidHe4Fountain_2D.jpg) ![SuperfluidHe4Fountain über AuroraBorealisOverFjord (3D)](img/SuperfluidHe4Fountain_3D.jpg)
+![SuperfluidHe4Fountain über TunnelPlain (2D)](img/SuperfluidHe4Fountain_2D.jpg) ![SuperfluidHe4Fountain über BioluminescentCombJellyCydippid (3D)](img/SuperfluidHe4Fountain_3D.jpg)
 
 
 ### SupernovaShockwave
@@ -24931,7 +23909,7 @@ TRANSITION SUPERFLUID HE4 FOUNTAIN: Cryogenic Helium-II thermomechanical fountai
 
 TRANSITION SUPERNOVA SHOCKWAVE: Spherical supernova blast wave transition. A hyper-velocity relativistic blast wave detonates at the center, expanding radially outward with glowing shock compression and revealing the new scene. interpolation -> sweeps the spherical shockwave radius across the viewport audioKick -> detonates primary supernova core explosion flash audioSwell -> drives shockwave displacement amplitude P…
 
-![SupernovaShockwave über TunnelPlain (2D)](img/SupernovaShockwave_2D.jpg) ![SupernovaShockwave über AuroraBorealisOverFjord (3D)](img/SupernovaShockwave_3D.jpg)
+![SupernovaShockwave über TunnelPlain (2D)](img/SupernovaShockwave_2D.jpg) ![SupernovaShockwave über BioluminescentCombJellyCydippid (3D)](img/SupernovaShockwave_3D.jpg)
 
 
 ### Swirl
@@ -24940,7 +23918,7 @@ TRANSITION SUPERNOVA SHOCKWAVE: Spherical supernova blast wave transition. A hyp
 
 Whirlpool swirl: the frame twists around the centre mid-transition while the scenes cross-fade. Scene TRANSITION shader (Transitions/): blends the outgoing scene (tex0) into the incoming one (tex1) over one cross-fade. interpolation: 1 = old scene fully visible .. 0 = new scene. Extracted from the former FxPlain.frag 28-style library.
 
-![Swirl über TunnelPlain (2D)](img/Swirl_2D.jpg) ![Swirl über AuroraBorealisOverFjord (3D)](img/Swirl_3D.jpg)
+![Swirl über TunnelPlain (2D)](img/Swirl_2D.jpg) ![Swirl über BioluminescentCombJellyCydippid (3D)](img/Swirl_3D.jpg)
 
 
 ### TalbotCarpetRevival
@@ -24949,7 +23927,7 @@ Whirlpool swirl: the frame twists around the centre mid-transition while the sce
 
 TRANSITION TALBOT CARPET REVIVAL: a grating's near field scrambles the outgoing scene into an interference carpet, and the incoming scene comes back out of it at the revival distance. The carpet is the real thing, not a stripe pattern. A periodic field propagating a distance z picks up a phase -pi * (z/zT) * n^2 on its n-th diffraction order, and the intensity is what those orders add up to. Summing five orders with …
 
-![TalbotCarpetRevival über TunnelPlain (2D)](img/TalbotCarpetRevival_2D.jpg) ![TalbotCarpetRevival über AuroraBorealisOverFjord (3D)](img/TalbotCarpetRevival_3D.jpg)
+![TalbotCarpetRevival über TunnelPlain (2D)](img/TalbotCarpetRevival_2D.jpg) ![TalbotCarpetRevival über BioluminescentCombJellyCydippid (3D)](img/TalbotCarpetRevival_3D.jpg)
 
 
 ### TapeHeadCrossfade
@@ -24958,7 +23936,7 @@ TRANSITION TALBOT CARPET REVIVAL: a grating's near field scrambles the outgoing 
 
 TRANSITION TAPE HEAD CROSSFADE: a splice runs across the playback head. The cut is diagonal, the transport wows, and the join gives a bump as it passes. A tape splice is cut at an angle on purpose: a square cut would put the whole width across the head in one instant and click, while a diagonal one crosses it progressively and the join is inaudible. So the boundary here is a diagonal, and it travels at a steady rate …
 
-![TapeHeadCrossfade über TunnelPlain (2D)](img/TapeHeadCrossfade_2D.jpg) ![TapeHeadCrossfade über AuroraBorealisOverFjord (3D)](img/TapeHeadCrossfade_3D.jpg)
+![TapeHeadCrossfade über TunnelPlain (2D)](img/TapeHeadCrossfade_2D.jpg) ![TapeHeadCrossfade über BioluminescentCombJellyCydippid (3D)](img/TapeHeadCrossfade_3D.jpg)
 
 
 ### TempoPulseBreathMask
@@ -24967,7 +23945,7 @@ TRANSITION TAPE HEAD CROSSFADE: a splice runs across the playback head. The cut 
 
 TRANSITION TEMPO PULSE BREATH MASK: a round mask breathes in the rhythm of the phrase and each breath leaves more of the new scene. A circular opening grows through the fade; a slow sine of the phrase position makes its edge swell and fall like a breath, without the opening ever shrinking. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioPhrasePos -> the breath of the edge (periodic) Per-acti…
 
-![TempoPulseBreathMask über TunnelPlain (2D)](img/TempoPulseBreathMask_2D.jpg) ![TempoPulseBreathMask über AuroraBorealisOverFjord (3D)](img/TempoPulseBreathMask_3D.jpg)
+![TempoPulseBreathMask über TunnelPlain (2D)](img/TempoPulseBreathMask_2D.jpg) ![TempoPulseBreathMask über BioluminescentCombJellyCydippid (3D)](img/TempoPulseBreathMask_3D.jpg)
 
 
 ### Tesseract4DRotation
@@ -24976,7 +23954,7 @@ TRANSITION TEMPO PULSE BREATH MASK: a round mask breathes in the rhythm of the p
 
 TRANSITION TESSERACT 4D ROTATION: 4D hypercube rotation & W-axis slice transition. The image is embedded as a 3D hyperplane in 4D Euclidean space. Double rotations in XW and YZ planes rotate Universe 1 into the 4th dimension and project Universe 2 onto the 3D screen. interpolation -> sweeps 4D hyper-rotation angle from 0 to pi/2 audioKick -> flashes 4D tesseract edge boundary vertices Per-activation variety: rot4DP f…
 
-![Tesseract4DRotation über TunnelPlain (2D)](img/Tesseract4DRotation_2D.jpg) ![Tesseract4DRotation über AuroraBorealisOverFjord (3D)](img/Tesseract4DRotation_3D.jpg)
+![Tesseract4DRotation über TunnelPlain (2D)](img/Tesseract4DRotation_2D.jpg) ![Tesseract4DRotation über BioluminescentCombJellyCydippid (3D)](img/Tesseract4DRotation_3D.jpg)
 
 
 ### TideFoamLaceworkReveal
@@ -24985,7 +23963,7 @@ TRANSITION TESSERACT 4D ROTATION: 4D hypercube rotation & W-axis slice transitio
 
 TRANSITION TIDE FOAM LACEWORK REVEAL: the foam of an ebbing wave draws a net of arcs, and the new scene shows through the meshes. A cellular net of foam, thick at the cell edges and clear in the cells, advances over the picture; the new scene appears first in the clear meshes and the white edges thin out last. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> a slight breath of the br…
 
-![TideFoamLaceworkReveal über TunnelPlain (2D)](img/TideFoamLaceworkReveal_2D.jpg) ![TideFoamLaceworkReveal über AuroraBorealisOverFjord (3D)](img/TideFoamLaceworkReveal_3D.jpg)
+![TideFoamLaceworkReveal über TunnelPlain (2D)](img/TideFoamLaceworkReveal_2D.jpg) ![TideFoamLaceworkReveal über BioluminescentCombJellyCydippid (3D)](img/TideFoamLaceworkReveal_3D.jpg)
 
 
 ### TideLineWashSand
@@ -24994,7 +23972,7 @@ TRANSITION TIDE FOAM LACEWORK REVEAL: the foam of an ebbing wave draws a net of 
 
 TRANSITION TIDE LINE WASH SAND: the lines of waves slide over wet sand, and behind each line there is more of the new scene. Several lacy fronts of foam run diagonally across the picture; a front leaves a darker, wetter sheet of the new scene behind it and a thin bright line of foam on its edge. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> a slight breath of the brightness in the…
 
-![TideLineWashSand über TunnelPlain (2D)](img/TideLineWashSand_2D.jpg) ![TideLineWashSand über AuroraBorealisOverFjord (3D)](img/TideLineWashSand_3D.jpg)
+![TideLineWashSand über TunnelPlain (2D)](img/TideLineWashSand_2D.jpg) ![TideLineWashSand über BioluminescentCombJellyCydippid (3D)](img/TideLineWashSand_3D.jpg)
 
 
 ### TileFlipWaveRipple
@@ -25003,7 +23981,7 @@ TRANSITION TIDE LINE WASH SAND: the lines of waves slide over wet sand, and behi
 
 TRANSITION TILE FLIP WAVE RIPPLE: square tiles flip like cards in a wave that runs outwards from the centre. The picture is a floor of square tiles; each flips about its vertical axis when the wave reaches it, the old scene on its front and the new scene on its back. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> a slight breath of the brightness in the middle (light only) Per-acti…
 
-![TileFlipWaveRipple über TunnelPlain (2D)](img/TileFlipWaveRipple_2D.jpg) ![TileFlipWaveRipple über AuroraBorealisOverFjord (3D)](img/TileFlipWaveRipple_3D.jpg)
+![TileFlipWaveRipple über TunnelPlain (2D)](img/TileFlipWaveRipple_2D.jpg) ![TileFlipWaveRipple über BioluminescentCombJellyCydippid (3D)](img/TileFlipWaveRipple_3D.jpg)
 
 
 ### TonnetzTileFlipSlow
@@ -25012,7 +23990,7 @@ TRANSITION TILE FLIP WAVE RIPPLE: square tiles flip like cards in a wave that ru
 
 TRANSITION TONNETZ TILE FLIP SLOW: a triangular lattice turns facet by facet in the order of a wandering chord path. The lattice of the Tonnetz (triangles for the major and minor triads) turns over triangle after triangle; the order is a path through the lattice that drifts with the pitch-class hue of the music. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioChromaHue -> the drift of the pa…
 
-![TonnetzTileFlipSlow über TunnelPlain (2D)](img/TonnetzTileFlipSlow_2D.jpg) ![TonnetzTileFlipSlow über AuroraBorealisOverFjord (3D)](img/TonnetzTileFlipSlow_3D.jpg)
+![TonnetzTileFlipSlow über TunnelPlain (2D)](img/TonnetzTileFlipSlow_2D.jpg) ![TonnetzTileFlipSlow über BioluminescentCombJellyCydippid (3D)](img/TonnetzTileFlipSlow_3D.jpg)
 
 
 ### TriangleMeshWaveSwap
@@ -25021,7 +23999,7 @@ TRANSITION TONNETZ TILE FLIP SLOW: a triangular lattice turns facet by facet in 
 
 TRANSITION TRIANGLE MESH WAVE SWAP: a mesh of triangles tilts in a wave across the picture and shows the new scene on the far side of every facet. Triangular facets flip in an order that sweeps diagonally with some randomness; each facet's brightness follows the cosine of its tilt, so the wave is seen as a glint running over the mesh. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> …
 
-![TriangleMeshWaveSwap über TunnelPlain (2D)](img/TriangleMeshWaveSwap_2D.jpg) ![TriangleMeshWaveSwap über AuroraBorealisOverFjord (3D)](img/TriangleMeshWaveSwap_3D.jpg)
+![TriangleMeshWaveSwap über TunnelPlain (2D)](img/TriangleMeshWaveSwap_2D.jpg) ![TriangleMeshWaveSwap über BioluminescentCombJellyCydippid (3D)](img/TriangleMeshWaveSwap_3D.jpg)
 
 
 ### VoronoiPlateSlideApart
@@ -25030,7 +24008,7 @@ TRANSITION TRIANGLE MESH WAVE SWAP: a mesh of triangles tilts in a wave across t
 
 TRANSITION VORONOI PLATE SLIDE APART: plates of the old scene shrink and slide apart, and the new scene fills the gaps between them. The picture is a mosaic of irregular plates; each shrinks towards its own centre at its own time, a dark seam opens round it, and the new scene lies behind. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> a slight breath of the brightness in the middle…
 
-![VoronoiPlateSlideApart über TunnelPlain (2D)](img/VoronoiPlateSlideApart_2D.jpg) ![VoronoiPlateSlideApart über AuroraBorealisOverFjord (3D)](img/VoronoiPlateSlideApart_3D.jpg)
+![VoronoiPlateSlideApart über TunnelPlain (2D)](img/VoronoiPlateSlideApart_2D.jpg) ![VoronoiPlateSlideApart über BioluminescentCombJellyCydippid (3D)](img/VoronoiPlateSlideApart_3D.jpg)
 
 
 ### VoronoiShatter
@@ -25039,7 +24017,7 @@ TRANSITION VORONOI PLATE SLIDE APART: plates of the old scene shrink and slide a
 
 TRANSITION VORONOI SHATTER: Smooth transition where the scene dissolves through a floating Voronoi cell mosaic. Each polygonal cell smoothly lifts, rotates, and cross-fades with glowing cell boundaries that pulse to the audio. interpolation -> controls continuous cross-fade & cell lift progress audioKick -> flashes cell boundary edges audioSwell -> undulates cell rotation amplitude Per-activation variety: cellP float…
 
-![VoronoiShatter über TunnelPlain (2D)](img/VoronoiShatter_2D.jpg) ![VoronoiShatter über AuroraBorealisOverFjord (3D)](img/VoronoiShatter_3D.jpg)
+![VoronoiShatter über TunnelPlain (2D)](img/VoronoiShatter_2D.jpg) ![VoronoiShatter über BioluminescentCombJellyCydippid (3D)](img/VoronoiShatter_3D.jpg)
 
 
 ### WatercolorBleedFront
@@ -25048,7 +24026,7 @@ TRANSITION VORONOI SHATTER: Smooth transition where the scene dissolves through 
 
 TRANSITION WATERCOLOUR BLEED FRONT: a watercolour front moves over the picture and leaves the new scene behind it. An irregular front advances; at its edge the pigment collects in a darker, slightly granular line (the coffee-ring edge of a wash), behind it the new scene lies as a pale wash that deepens to full colour. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> a slight breath o…
 
-![WatercolorBleedFront über TunnelPlain (2D)](img/WatercolorBleedFront_2D.jpg) ![WatercolorBleedFront über AuroraBorealisOverFjord (3D)](img/WatercolorBleedFront_3D.jpg)
+![WatercolorBleedFront über TunnelPlain (2D)](img/WatercolorBleedFront_2D.jpg) ![WatercolorBleedFront über BioluminescentCombJellyCydippid (3D)](img/WatercolorBleedFront_3D.jpg)
 
 
 ### WaterRipple
@@ -25057,7 +24035,7 @@ TRANSITION WATERCOLOUR BLEED FRONT: a watercolour front moves over the picture a
 
 Water ripple: concentric waves radiate from the centre and carry the new scene in. Scene TRANSITION shader (Transitions/): blends the outgoing scene (tex0) into the incoming one (tex1) over one cross-fade. interpolation: 1 = old scene fully visible .. 0 = new scene. Extracted from the former FxPlain.frag 28-style library.
 
-![WaterRipple über TunnelPlain (2D)](img/WaterRipple_2D.jpg) ![WaterRipple über AuroraBorealisOverFjord (3D)](img/WaterRipple_3D.jpg)
+![WaterRipple über TunnelPlain (2D)](img/WaterRipple_2D.jpg) ![WaterRipple über BioluminescentCombJellyCydippid (3D)](img/WaterRipple_3D.jpg)
 
 
 ### WaveFunctionCollapseTiles
@@ -25066,7 +24044,7 @@ Water ripple: concentric waves radiate from the centre and carry the new scene i
 
 TRANSITION WAVE FUNCTION COLLAPSE TILES: the frame is a grid of tiles held in superposition -- every candidate at once, which reads as a blur -- and the certainty spreads outward from a few seeds until every tile has settled on the incoming scene. Two things make this the algorithm rather than a checkerboard fade. First, a tile in superposition is the AVERAGE of its candidates, not a faded version of the answer: it l…
 
-![WaveFunctionCollapseTiles über TunnelPlain (2D)](img/WaveFunctionCollapseTiles_2D.jpg) ![WaveFunctionCollapseTiles über AuroraBorealisOverFjord (3D)](img/WaveFunctionCollapseTiles_3D.jpg)
+![WaveFunctionCollapseTiles über TunnelPlain (2D)](img/WaveFunctionCollapseTiles_2D.jpg) ![WaveFunctionCollapseTiles über BioluminescentCombJellyCydippid (3D)](img/WaveFunctionCollapseTiles_3D.jpg)
 
 
 ### WaveguideChannelFlow
@@ -25075,7 +24053,7 @@ TRANSITION WAVE FUNCTION COLLAPSE TILES: the frame is a grid of tiles held in su
 
 TRANSITION WAVEGUIDE CHANNEL FLOW: the new scene flows in along channels like a guided wave and the channels widen until they join. Horizontal channels with a smooth cross-section run through the picture; the new scene enters each channel from the left at its own time and the channels widen sideways until no old scene is left. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> a slight…
 
-![WaveguideChannelFlow über TunnelPlain (2D)](img/WaveguideChannelFlow_2D.jpg) ![WaveguideChannelFlow über AuroraBorealisOverFjord (3D)](img/WaveguideChannelFlow_3D.jpg)
+![WaveguideChannelFlow über TunnelPlain (2D)](img/WaveguideChannelFlow_2D.jpg) ![WaveguideChannelFlow über BioluminescentCombJellyCydippid (3D)](img/WaveguideChannelFlow_3D.jpg)
 
 
 ### WaxResistDyeReveal
@@ -25084,7 +24062,7 @@ TRANSITION WAVEGUIDE CHANNEL FLOW: the new scene flows in along channels like a 
 
 TRANSITION WAX RESIST DYE REVEAL: wax lines resist the dye, so the new scene appears first between the lines and last on them. A crackle of fine wax lines, like batik, keeps the old scene on its lines; the new scene is dyed in over the open cells with a deeper tint where the dye has just reached. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> the depth of the dye tint Per-activatio…
 
-![WaxResistDyeReveal über TunnelPlain (2D)](img/WaxResistDyeReveal_2D.jpg) ![WaxResistDyeReveal über AuroraBorealisOverFjord (3D)](img/WaxResistDyeReveal_3D.jpg)
+![WaxResistDyeReveal über TunnelPlain (2D)](img/WaxResistDyeReveal_2D.jpg) ![WaxResistDyeReveal über BioluminescentCombJellyCydippid (3D)](img/WaxResistDyeReveal_3D.jpg)
 
 
 ### WormholeSpaceFold
@@ -25093,7 +24071,7 @@ TRANSITION WAX RESIST DYE REVEAL: wax lines resist the dye, so the new scene app
 
 TRANSITION WORMHOLE SPACE FOLD: Traversable Morris-Thorne wormhole transition. The camera plunges through a traversable Lorentzian wormhole throat that smoothly folds the geometry of Universe 1 (tex1) into Universe 2 (tex0). interpolation -> navigates camera through the wormhole throat tunnel audioKick -> flashes exotic matter throat stabilization rings Per-activation variety: throatP float wormhole throat radius sca…
 
-![WormholeSpaceFold über TunnelPlain (2D)](img/WormholeSpaceFold_2D.jpg) ![WormholeSpaceFold über AuroraBorealisOverFjord (3D)](img/WormholeSpaceFold_3D.jpg)
+![WormholeSpaceFold über TunnelPlain (2D)](img/WormholeSpaceFold_2D.jpg) ![WormholeSpaceFold über BioluminescentCombJellyCydippid (3D)](img/WormholeSpaceFold_3D.jpg)
 
 
 ### ZonePlateFocusPull
@@ -25102,7 +24080,7 @@ TRANSITION WORMHOLE SPACE FOLD: Traversable Morris-Thorne wormhole transition. T
 
 TRANSITION ZONE PLATE FOCUS PULL: a Fresnel zone plate takes the outgoing scene apart into its rings and pulls the incoming one into focus through the same rings. A zone plate's rings sit at radii proportional to the square root of their index, which means the pattern is a CHIRP in radius squared -- widely spaced at the centre, crowding toward the rim. Evenly spaced rings would be a target, not a lens, and would not …
 
-![ZonePlateFocusPull über TunnelPlain (2D)](img/ZonePlateFocusPull_2D.jpg) ![ZonePlateFocusPull über AuroraBorealisOverFjord (3D)](img/ZonePlateFocusPull_3D.jpg)
+![ZonePlateFocusPull über TunnelPlain (2D)](img/ZonePlateFocusPull_2D.jpg) ![ZonePlateFocusPull über BioluminescentCombJellyCydippid (3D)](img/ZonePlateFocusPull_3D.jpg)
 
 
 ### ZoomPunchBlurHandoff
@@ -25111,7 +24089,7 @@ TRANSITION ZONE PLATE FOCUS PULL: a Fresnel zone plate takes the outgoing scene 
 
 TRANSITION ZOOM PUNCH BLUR HANDOFF: the old scene zooms in with a radial blur and the new scene comes out of the middle. A soft zoom: the old picture grows and blurs radially while the new one starts enlarged and settles; the hand-over happens in the blurred middle. interpolation -> the progress of the fade (1 old scene, 0 new scene) audioSwell -> the depth of the zoom Per-activation variety: zoomP float how deep the…
 
-![ZoomPunchBlurHandoff über TunnelPlain (2D)](img/ZoomPunchBlurHandoff_2D.jpg) ![ZoomPunchBlurHandoff über AuroraBorealisOverFjord (3D)](img/ZoomPunchBlurHandoff_3D.jpg)
+![ZoomPunchBlurHandoff über TunnelPlain (2D)](img/ZoomPunchBlurHandoff_2D.jpg) ![ZoomPunchBlurHandoff über BioluminescentCombJellyCydippid (3D)](img/ZoomPunchBlurHandoff_3D.jpg)
 
 
 ### ZoomThrough
@@ -25120,4 +24098,4 @@ TRANSITION ZOOM PUNCH BLUR HANDOFF: the old scene zooms in with a radial blur an
 
 Zoom-through flight: the old scene magnifies past the camera while the new one flies in from depth. Scene TRANSITION shader (Transitions/): blends the outgoing scene (tex0) into the incoming one (tex1) over one cross-fade. interpolation: 1 = old scene fully visible .. 0 = new scene. Extracted from the former FxPlain.frag 28-style library.
 
-![ZoomThrough über TunnelPlain (2D)](img/ZoomThrough_2D.jpg) ![ZoomThrough über AuroraBorealisOverFjord (3D)](img/ZoomThrough_3D.jpg)
+![ZoomThrough über TunnelPlain (2D)](img/ZoomThrough_2D.jpg) ![ZoomThrough über BioluminescentCombJellyCydippid (3D)](img/ZoomThrough_3D.jpg)

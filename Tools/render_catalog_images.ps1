@@ -154,7 +154,7 @@ function Get-FxNode([xml]$komplett, [string]$tag, [string]$s) {
 $cfg = Join-Path $cfgD "_catalog.xml"
 
 $FX_REF_2D = "TunnelPlain"
-$FX_REF_3D = "AuroraBorealisOverFjord"
+$FX_REF_3D = "BioluminescentCombJellyCydippid"
 
 foreach ($name in $Names) {
 

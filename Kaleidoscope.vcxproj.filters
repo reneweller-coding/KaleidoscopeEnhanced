@@ -549,9 +549,6 @@
     </CustomBuild>
   </ItemGroup>
   <ItemGroup>
-    <None Include="Scene2D\Aurora.frag">
-      <Filter>Shaders\Scene</Filter>
-    </None>
     <None Include="Scene2D\BauhausGeo.frag">
       <Filter>Shaders\Scene</Filter>
     </None>
@@ -750,16 +747,10 @@
     <None Include="Scene2D\SupermassiveAccretionDisk.frag">
       <Filter>Shaders\Scene</Filter>
     </None>
-    <None Include="Scene2D\EscherRelativityMatrix.frag">
-      <Filter>Shaders\Scene</Filter>
-    </None>
     <None Include="Scene2D\MandelbulbHyperRealm.frag">
       <Filter>Shaders\Scene</Filter>
     </None>
     <None Include="Scene2D\HyperbolicHoneycombTessellation.frag">
-      <Filter>Shaders\Scene</Filter>
-    </None>
-    <None Include="Scene2D\VolcanicLightningPlume.frag">
       <Filter>Shaders\Scene</Filter>
     </None>
     <None Include="Scene2D\PrismaticRainbowCloud.frag">
@@ -1911,22 +1902,10 @@
     <None Include="Scene3D\CometRide.frag">
       <Filter>Shaders\Scene3D</Filter>
     </None>
-    <None Include="Scene3D\ConcertCrowd.frag">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\ConcertCrowd.vert">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
     <None Include="Scene3D\CrystalGrowth.frag">
       <Filter>Shaders\Scene3D</Filter>
     </None>
     <None Include="Scene3D\CrystalGrowth.vert">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\SciFiHUD.frag">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\SciFiHUD.vert">
       <Filter>Shaders\Scene3D</Filter>
     </None>
     <None Include="Scene3D\StainedGlassRosette.frag">
@@ -1942,18 +1921,6 @@
       <Filter>Shaders\Scene3D</Filter>
     </None>
     <None Include="Scene3D\CometRide.vert">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\DragonFlight.frag">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\DragonFlight.vert">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\GearWorks.frag">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\GearWorks.vert">
       <Filter>Shaders\Scene3D</Filter>
     </None>
     <None Include="Scene3D\MonolithField.frag">
@@ -1984,18 +1951,6 @@
       <Filter>Shaders\Scene3D</Filter>
     </None>
     <None Include="Scene3D\TronCycles.vert">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\VolcanoIsland.frag">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\VolcanoIsland.vert">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\VolumetricFire.frag">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\VolumetricFire.vert">
       <Filter>Shaders\Scene3D</Filter>
     </None>
     <None Include="Scene3D\AuroraVeil.vert">
@@ -2103,18 +2058,6 @@
     <None Include="Scene3D\GrassField.vert">
       <Filter>Shaders\Scene3D</Filter>
     </None>
-    <None Include="Scene3D\Ocean.frag">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\Ocean.tesc">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\Ocean.tese">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\Ocean.vert">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
     <None Include="Scene3D\SpectroCanyon.frag">
       <Filter>Shaders\Scene3D</Filter>
     </None>
@@ -2136,15 +2079,6 @@
     <None Include="Scene3D\MetaSculpt.comp">
       <Filter>Shaders\Scene3D</Filter>
     </None>
-    <None Include="Scene3D\GrowthTree.comp">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\GrowthTree.frag">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\GrowthTree.vert">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
     <None Include="Scene3D\SpectrumCity.comp">
       <Filter>Shaders\Scene3D</Filter>
     </None>
@@ -2152,15 +2086,6 @@
       <Filter>Shaders\Scene3D</Filter>
     </None>
     <None Include="Scene3D\SpectrumCity.vert">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\Blueprint.frag">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\Blueprint.geom">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\Blueprint.vert">
       <Filter>Shaders\Scene3D</Filter>
     </None>
     <None Include="Scene3D\HairCurtain.frag">
@@ -2223,15 +2148,6 @@
     <None Include="Scene3D\SpectroWeave.vert">
       <Filter>Shaders\Scene3D</Filter>
     </None>
-    <None Include="Scene3D\CoralGrowth.comp">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\CoralGrowth.frag">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\CoralGrowth.vert">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
     <None Include="Scene3D\Origami.comp">
       <Filter>Shaders\Scene3D</Filter>
     </None>
@@ -2248,33 +2164,6 @@
       <Filter>Shaders\Scene3D</Filter>
     </None>
     <None Include="Scene3D\CathedralGlass.vert">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\SmokeHall.comp">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\SmokeHall.frag">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\SmokeHall.vert">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\ShadowForest.comp">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\ShadowForest.frag">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\ShadowForest.vert">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\DrumSkin.comp">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\DrumSkin.frag">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\DrumSkin.vert">
       <Filter>Shaders\Scene3D</Filter>
     </None>
     <None Include="Scene3D\VideoRelief.frag">
@@ -2634,18 +2523,6 @@
     <None Include="Scene3D\QuantumVortexField.frag">
       <Filter>Shaders\Scene3D</Filter>
     </None>
-    <None Include="Scene3D\GlacierTessellation.vert">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\GlacierTessellation.tesc">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\GlacierTessellation.tese">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\GlacierTessellation.frag">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
     <None Include="Scene3D\TokamakFusionCore.comp">
       <Filter>Shaders\Scene3D</Filter>
     </None>
@@ -2673,15 +2550,6 @@
     <None Include="Scene3D\CyberVoxelTerraform.frag">
       <Filter>Shaders\Scene3D</Filter>
     </None>
-    <None Include="Scene3D\DeepSeaVentsEcosystem.comp">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\DeepSeaVentsEcosystem.vert">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\DeepSeaVentsEcosystem.frag">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
     <None Include="Scene3D\MyceliumNeuralPulse.comp">
       <Filter>Shaders\Scene3D</Filter>
     </None>
@@ -2691,28 +2559,10 @@
     <None Include="Scene3D\MyceliumNeuralPulse.frag">
       <Filter>Shaders\Scene3D</Filter>
     </None>
-    <None Include="Scene3D\CoralReefFluorescence.vert">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\CoralReefFluorescence.frag">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
     <None Include="Scene3D\HopfFibrationToruses.vert">
       <Filter>Shaders\Scene3D</Filter>
     </None>
     <None Include="Scene3D\HopfFibrationToruses.frag">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\AuroraBorealisOverFjord.vert">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\AuroraBorealisOverFjord.tesc">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\AuroraBorealisOverFjord.tese">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\AuroraBorealisOverFjord.frag">
       <Filter>Shaders\Scene3D</Filter>
     </None>
     <None Include="Scene3D\LargeHadronCollision.vert">
@@ -2731,15 +2581,6 @@
       <Filter>Shaders\Scene3D</Filter>
     </None>
     <None Include="Scene3D\KineticTesseractOrigami.frag">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\JellyfishBioluminescenceAbyss.comp">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\JellyfishBioluminescenceAbyss.vert">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\JellyfishBioluminescenceAbyss.frag">
       <Filter>Shaders\Scene3D</Filter>
     </None>
     <None Include="Scene3D\CyberspaceDNAHelix.vert">
@@ -2818,15 +2659,6 @@
       <Filter>Shaders\Scene3D</Filter>
     </None>
     <None Include="Scene3D\CrystallineCavernTessellation.frag">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\TeslaLightningTree.comp">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\TeslaLightningTree.vert">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\TeslaLightningTree.frag">
       <Filter>Shaders\Scene3D</Filter>
     </None>
     <None Include="Scene3D\SuperfluidVortexTangle.comp">

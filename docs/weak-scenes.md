@@ -5,7 +5,7 @@ medians are 17.7 % of full light, a spatial deviation of 22.6 and a frame change
 A scene on a list is not broken; it is where looking at the pictures starts.  Each scene was measured for
 some twenty seconds at one place of the music.
 
-## Dark -- median light under 5 % of full: 86 of 2451 scenes
+## Dark -- median light under 5 % of full: 80 of 2451 scenes
 
 | scene | light | deviation | motion |
 |---|---:|---:|---:|
@@ -14,20 +14,16 @@ some twenty seconds at one place of the music.
 | BrownianTreeRain | 1.6 % | 3.4 | 0.0341 |
 | HyperlaneJunction | 1.7 % | 4.9 | 0.4723 |
 | FleetJump | 1.8 % | 16.7 | 0.0113 |
-| HarmonicChangeLightning | 1.8 % | 3.1 | 0.1571 |
 | SynchrotronRadiationRing | 2.1 % | 16.8 | 0.1229 |
 | TextureFloatingLights | 2.4 % | 17.4 | 0.0106 |
 | PolyDance | 2.5 % | 11.5 | 0.0965 |
-| ExoplanetRings | 2.5 % | 12.8 | 0.0627 |
 | UraniumGlassUVGlow | 2.7 % | 7.4 | 0.0137 |
 | Detonation | 2.7 % | 13.7 | 0.0112 |
 | TronCycles | 2.7 % | 23.6 | 0.0204 |
 | Harmonograph | 2.8 % | 21.0 | 0.1063 |
 | VectorscopeBloom | 2.8 % | 8.8 | 0.0244 |
 | AnglerfishAbyss | 2.8 % | 17.8 | 0.0128 |
-| SciFiHUD | 2.8 % | 12.0 | 0.0683 |
 | ConicSectionDance | 2.9 % | 11.8 | 0.0700 |
-| PulsarLighthouse | 3.0 % | 15.4 | 0.3073 |
 | PhysarumGalaxy | 3.0 % | 11.1 | 0.0440 |
 | TachyonCommRelay | 3.0 % | 13.5 | 0.1372 |
 | AccretionDiskToroidVortex | 3.0 % | 19.4 | 0.0113 |
@@ -43,14 +39,12 @@ some twenty seconds at one place of the music.
 | ExBDriftCycloids | 3.6 % | 19.1 | 0.0196 |
 | PoissonDiskGrowingStipple | 3.6 % | 9.2 | 0.0081 |
 | SuperconductingQubitResonator | 3.7 % | 16.1 | 0.1099 |
-| WaterStriderDimples | 3.7 % | 8.8 | 0.0239 |
 | RibbonGymnasticsNeon | 3.7 % | 29.7 | 0.0288 |
 | TextureFireflyGathering | 3.7 % | 10.7 | 0.0447 |
 | HarmonicOscillatorCoherent | 3.8 % | 15.8 | 0.0229 |
 | PlasmaFilamentTornado | 3.8 % | 20.0 | 0.3105 |
 | TidalDisruptionEvent | 3.8 % | 9.8 | 0.0115 |
 | MicrolensingCausticSweep | 3.8 % | 11.7 | 0.0241 |
-| CoralGrowth | 3.8 % | 31.5 | 0.0110 |
 | TexturePhosphorTrails | 3.8 % | 17.3 | 0.0296 |
 | BoySurfaceCrossCapImmersion | 3.9 % | 22.6 | 0.0192 |
 | Origami | 3.9 % | 20.7 | 0.0426 |
@@ -71,7 +65,7 @@ some twenty seconds at one place of the music.
 | PhyllotaxisSphereNest | 4.4 % | 18.4 | 0.0765 |
 | ... 26 more | | | |
 
-## Empty -- median spatial deviation under 6 of 255, and not dark: 41 of 2451 scenes
+## Empty -- median spatial deviation under 6 of 255, and not dark: 40 of 2451 scenes
 
 | scene | light | deviation | motion |
 |---|---:|---:|---:|
@@ -94,7 +88,6 @@ some twenty seconds at one place of the music.
 | TurrellGanzfeld | 16.1 % | 3.9 | 0.0650 |
 | TextureMicroscopeSlide | 20.0 % | 4.2 | 0.1078 |
 | PastelDustBloom | 28.1 % | 4.3 | 0.0381 |
-| GasGiantCloudCity | 6.9 % | 4.4 | 0.3578 |
 | TextureChromatographyRings | 32.5 % | 4.7 | 0.1374 |
 | TenPrintMaze | 18.1 % | 4.8 | 0.0532 |
 | IsoluminantShimmer | 20.0 % | 4.9 | 0.1031 |
@@ -117,7 +110,7 @@ some twenty seconds at one place of the music.
 | SpiralArmKaleido | 18.5 % | 5.9 | 0.1323 |
 | MitchellStrokes | 32.8 % | 6.0 | 0.1044 |
 
-## Still -- median frame change under 0.010, neither dark nor empty: 133 of 2451 scenes
+## Still -- median frame change under 0.010, neither dark nor empty: 131 of 2451 scenes
 
 | scene | light | deviation | motion |
 |---|---:|---:|---:|
@@ -149,7 +142,6 @@ some twenty seconds at one place of the music.
 | ShearBandLocalisationFronts | 22.8 % | 51.3 | 0.0064 |
 | PhaserAllpassSwirl | 19.6 % | 14.8 | 0.0064 |
 | ZeemanTripletFan | 11.8 % | 29.8 | 0.0065 |
-| CenoteLightShaft | 7.2 % | 37.9 | 0.0065 |
 | WaveguideBendModeStripes | 7.9 % | 37.4 | 0.0065 |
 | HaarPyramidTiling | 12.3 % | 16.6 | 0.0065 |
 | ZodiacalLightBandGlow | 19.8 % | 36.9 | 0.0066 |
@@ -163,7 +155,6 @@ some twenty seconds at one place of the music.
 | RosslerFunnelDensity | 10.1 % | 42.6 | 0.0069 |
 | InterchangeLightTrails | 7.1 % | 38.0 | 0.0070 |
 | WhistlerModeSpirals | 6.8 % | 32.9 | 0.0070 |
-| MuonTomographyPyramid | 10.1 % | 33.8 | 0.0070 |
 | BlazeZigzagRadial | 24.4 % | 49.8 | 0.0073 |
 | ShatterSculpture | 6.0 % | 34.2 | 0.0073 |
 | PhysarumPhotoNetwork | 14.3 % | 15.3 | 0.0073 |

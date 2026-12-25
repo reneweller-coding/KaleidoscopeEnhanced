@@ -31,12 +31,11 @@ runs at the screen's resolution and frame rate.*
 |  |  |
 |---|---|
 | ![HexKaleido](docs/screenshots/kaleidoscope.png) | ![ChromeForm](docs/screenshots/chromeform.png) |
-| ![ShadowTheatre](docs/screenshots/shadowtheatre.png) | ![AuroraBorealisOverFjord](docs/screenshots/aurora.png) |
+| ![ShadowTheatre](docs/screenshots/shadowtheatre.png) | |
 
-*Four of the 2,529 scenes in the [scene catalogue](docs/Catalog/Katalog.md) — a
-photograph folded into a kaleidoscope, a loaded 3D model used as a mirror, one
-used as a shadow puppet, and a hardware-tessellated fjord under the northern
-lights.*
+*Three of the 2,529 scenes in the [scene catalogue](docs/Catalog/Katalog.md) — a
+photograph folded into a kaleidoscope, a loaded 3D model used as a mirror, and one
+used as a shadow puppet.*
 
 **Highlights**
 - 2,529 scenes + 30 overlay effects + 227 scene transitions, all audio-reactive

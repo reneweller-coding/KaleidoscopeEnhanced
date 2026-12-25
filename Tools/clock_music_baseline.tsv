@@ -102,15 +102,12 @@ Scene2D/TwinPhotoLab.frag	twinConnect	mix( twinA( uv - gs * st * g * m, 0.3 ), t
 Scene2D/VaultShaftUp.frag	main	stone += lc * ( corner + cornice ) * 0.15
 Scene2D/Voyager.frag	hueRot	c * cs + cross( k, c ) * sn + k * dot( k, c ) * ( 1.0 - cs )
 Scene2D/Voyager.frag	main	O += glow * pow( n, 5.0 ) / dd * pal
-Scene2D/WaveformRiver.frag	main	pos = cam + dir * t
-Scene2D/WaveformRiver.frag	terrain	h -= 0.9 * exp( -d * d / ( width * width ) )
 Scene2D/ZonohedronBloom.frag	main	float d = min( min( seg3( q, vec3( 1.0, 0.0, 0.0 ), vec3( 0.5 ) ), seg3( q, vec3( 0.0, 1.0, 0.0 ), vec3( 0.5 ) ) ), seg3( q, vec3( 0.0, 0.0, 1.0 ), vec3( 0.5 ) ) ) * open * L
 Scene3D/AuroraCrossing.frag	aurora	float y = ( h - 10.0 ) / tall
 Scene3D/AuroraCrossing.frag	aurora	sum *= 0.66 * ( 0.66 + 0.46 * audioSwell + 0.34 * audioKick )
 Scene3D/AuroraCrossing.frag	aurora	sum += tone * dens * ( shape * bright + hem * ( 0.30 + 0.35 * audioKick ) * ray ) * min( go, 2.0 * thick / flat_ ) * exp( -t / 300.0 )
 Scene3D/DarkMass.frag	wakes	sum += mix( tone, late, smoothstep( 0.0, 0.7, m ) ) * light * seen * brake * ( 0.45 + 0.80 * e + 0.50 * audioKick )
 Scene3D/FogHarp.frag	lamps	sum += RED * glow * step( 1.0, s.y ) * smoothstep( -3.0, 0.5, far - s.y ) * exp( -0.7 * s.y / a.reach ) * ( exp( -s.x * s.x / ( r * r ) ) * min( 1.0, 0.8 / r + 0.10 ) * 5.0 + 0.26 * exp( -s.x / 11.0 )
-Scene3D/GlacierTessellation.tese	glacierHeight	float h = ( base_cliff + wave1 + wave2 ) * ( 1.0 + audioSpectrumSlow[band] * 0.8 ) * wh
 Scene3D/LanternWheels.frag	glim	WARM * 0.030 + sum * ( 1.00 + 0.55 * audioSwell )
 Scene3D/LanternWheels.frag	glim	sum += w * v.x * mix( c * c * 1.3, vec3( 1.0, 0.72, 0.42 ), 0.16 )
 Scene3D/LanternWheels.vert	glim	WARM * 0.030 + sum * ( 1.00 + 0.55 * audioSwell )

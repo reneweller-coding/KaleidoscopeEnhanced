@@ -21,7 +21,6 @@ FRAME	Scene3D/BioluminescentForestCanopy.comp	float sway = sin( t * 2.0 + seed *
 FRAME	Scene3D/BioluminescentSiphonophoreChain.comp	float r = half_h * 0.0026 * ( 0.6 + 0.9 * s3 ) * ( 1.0 + 0.35 * audioHigh );
 FRAME	Scene3D/BioluminescentSiphonophoreChain.comp	float r = scale * 0.0072 * ( 1.0 + 0.6 * audioBass + 1.1 * audioKick + 0.3 * audioHigh );
 FRAME	Scene3D/BrassHeavens.frag	vec2 p = fract( vec2( 4.0 * audioBarPhase, sceneTime / 7.0 ) ), e = ( vec2( r ) - 24.0 * p ) / 2.2;
-FRAME	Scene3D/CoralGrowth.comp	float r = clamp( thickP, 0.3, 2.5 ) * ( 0.022 + 0.030 * age ) * sc * ( 1.0 + 0.25 * audioKick );
 FRAME	Scene3D/FogHarp.frag	vec2 p = fract( vec2( 4.0 * audioBarPhase, sceneTime / 7.0 ) );
 FRAME	Scene3D/GeomagneticDynamoCore.comp	float r = 0.030 * ( 1.0 + 0.55 * audioBass + 0.90 * audioKick + 0.30 * audioHigh ) * ( 1.0 + 0.25 * audioSwell );
 FRAME	Scene3D/KaleidoscopeOrganism.comp	float r = clamp( thickP, 0.3, 2.5 ) * ( 0.020 + 0.026 * age ) * sc * ( 1.0 + 0.25 * audioKick );
@@ -46,8 +45,5 @@ SHAKE	Scene3D/QuantumSpinLiquidKagomeSpinonLattice.vert	vec3 jitter = ( seeds.xy
 SHAKE	Scene3D/RydbergAtomQuantumSimulatorArray.vert	vec3 jitter = ( seeds.xyz - 0.5 ) * 0.11;
 SHAKE	Scene3D/SineTunnel.vert	float punch_z = fract( z * 0.02 - audioAdvance * 0.15 );
 SHAKE	Scene3D/SuperconductingVortexLatticeMelting.vert	vec2 jitter = vec2( seeds.x - 0.5, seeds.y - 0.5 ) * ( melting * 0.08 );
-SHAKE	Scene3D/TeslaLightningTree.comp	float jitter_amp = sin( t0 * 3.14159 ) * 0.7 * wide * ( 1.0 + 0.3 * audioHigh );
-SHAKE	Scene3D/TeslaLightningTree.comp	vec3 jitter0 = ( hash31( bolt_seed * 100.0 + float( step_idx ) ) - vec3( 0.5 ) ) * jitter_amp;
-SHAKE	Scene3D/TeslaLightningTree.comp	vec3 jitter1 = ( hash31( bolt_seed * 100.0 + float( step_idx + 1u ) ) - vec3( 0.5 ) ) * jitter_amp;
 SHAKE	Scene3D/WignerCrystalElectronLattice.vert	vec3 jitter = ( seed - 0.5 ) * jit_str;
 STEP	Scene2D/KaleidoRhythmRings.frag	float w = float( c.x ) == floor( audioBarPhase * 16.0 ) ? 0.11 : 0.0;

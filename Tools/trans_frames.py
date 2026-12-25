@@ -4,14 +4,14 @@ r"""trans_frames.py -- the catalogue's pictures of a transition from inside the 
 The catalogue rendered every transition as a real-time recording and kept the frame with the most contrast
 (Tools/pick_best_frame.py) -- for about half of them that was one of the two plain scenes, not the fade.  This renders
 each transition once by the video export on the frame clock, between the catalogue's two reference scenes,
-TunnelPlain (2D) and AuroraBorealisOverFjord (3D): both solo for 4 s, the fade 10 s, the transition forced
+TunnelPlain (2D) and BioluminescentCombJellyCydippid (3D): both solo for 4 s, the fade 10 s, the transition forced
 (KALEIDO_TRANS_STYLE), one fixed photo, 40 s of silence (so the configured fade length survives: with a beat the
 scheduler clamps a fade to four beats).  The scheduler fades from the first scene to the other and back;
 KALEIDO_FADE_LOG says for each fade which scene it went into, when it started and how long it ran, and the pictures are
 taken at known points of it:
 
-  C1  docs/Catalog/rendered/transmid/<Name>_2D.png (the fade over TunnelPlain, into the aurora) and _3D.png (over the
-      aurora, into TunnelPlain) -- the middle of the fade (progress 0.5); if that frame is less than a quarter of the way
+  C1  docs/Catalog/rendered/transmid/<Name>_2D.png (the fade over TunnelPlain, into the 3D scene) and _3D.png (the
+      other way round) -- the middle of the fade (progress 0.5); if that frame is less than a quarter of the way
       from either end (a transition that does its work late), the frame of 0.3..0.7 farthest from both
   C2  docs/Catalog/strip/<Name>.jpg -- progress 0.1, 0.3, 0.5, 0.7, 0.9 of the 2D fade, side by side
 
@@ -44,7 +44,7 @@ WORK = os.path.join(ROOT, ".screen", "transframes")
 OUT = os.path.join(ROOT, "docs", "Catalog", "rendered", "transmid")
 STRIP = os.path.join(ROOT, "docs", "Catalog", "strip")
 PHOTO = "kristallhoehle-indigo-fuchsia-2.jpg"
-A2D, A3D = "TunnelPlain", "AuroraBorealisOverFjord"
+A2D, A3D = "TunnelPlain", "BioluminescentCombJellyCydippid"
 SIZE, FPS = (960, 540), 30
 SOLO, FADE_SECS, SECS = 4, 10, 40
 STRIP_AT = (0.1, 0.3, 0.5, 0.7, 0.9)
@@ -149,7 +149,7 @@ def one(name, tblock, scenes, plain):
     fades = [(base(f.group(1)), float(f.group(3)), float(f.group(4))) for f in FADE_RE.finditer(log)
              if base(f.group(2)) == name]
     for into, dur, start in fades:
-        dim = "2D" if into == A3D else "3D"          # 2D: over TunnelPlain into the aurora; 3D: the other way
+        dim = "2D" if into == A3D else "3D"          # 2D: over TunnelPlain into the 3D scene; 3D: the other way
         if dim in rec or not vid or start + dur > SECS - 0.5:
             continue
         small = (240, 135)

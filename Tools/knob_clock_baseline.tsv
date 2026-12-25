@@ -642,11 +642,6 @@ Scene2D/FractalTreeCanopyLight.frag	hueP	main: vec3 col = [famLight] ( fh , lvl 
 Scene2D/FresnelSphereLattice.frag	audioKick	main: col += [tone] * g * flash * fade * min ( step_len , 0.05 ) * 4.0
 Scene2D/FresnelSphereLattice.frag	audioSwell	main: col += [tone] * g * flash * fade * min ( step_len , 0.05 ) * 4.0
 Scene2D/FresnelSphereLattice.frag	hueP	main: col += [tone] * g * flash * fade * min ( step_len , 0.05 ) * 4.0
-Scene2D/FrostFernsSunrise.frag	audioHigh	main: col += vec3 ( 1.0 , 0.95 , 0.85 ) * smoothstep ( 0.15 , 0.0 , length ( gf - gc ) ) * step ( 0.85 , hash21 ( gi + 7.0 ) ) * dens * wink * ( 0.4 + 1.2 * [hi] ) * ( 0.4 + lit )
-Scene2D/FrostFernsSunrise.frag	audioSwell	main: sky += vec3 ( 1.0 , 0.75 , 0.4 ) * exp ( - sd * 3.5 ) * ( 0.6 + 0.5 * [swell] ) + vec3 ( 1.0 , 0.95 , 0.8 ) * exp ( - sd * sd * 400.0 ) * 1.5
-Scene2D/FrostFernsSunrise.frag	audioSwell	main: vec3 ice = mix ( vec3 ( 0.85 , 0.9 , 1.0 ) , vec3 ( 1.0 , 0.85 , 0.55 ) , lit ) * ( 0.7 + 0.5 * lit * ( 0.7 + 0.5 * [swell] ) )
-Scene2D/FrostFernsSunrise.frag	audioValence	main: outside = mix ( outside , outside * [imgPalette] ( 0.08 + hueP * 0.159 ) * 1.4 , 0.1 )
-Scene2D/FrostFernsSunrise.frag	hueP	main: outside = mix ( outside , outside * [imgPalette] ( 0.08 + hueP * 0.159 ) * 1.4 , 0.1 )
 Scene2D/FuturisticCityFlight.frag	audioKick	main: float glow = exp ( - miss * miss * 6.0 ) * ( 1.0 + 0.8 * clamp ( [audioKick] , 0.0 , 1.0 ) )
 Scene2D/GasGiantAtmosphere.frag	audioKick	main: float glow = exp ( - dot ( xz - cc , xz - cc ) / 60.0 ) * is_storm * [fl] * sp
 Scene2D/GirihStrapwork.frag	audioKick	main: vec3 band = mix ( tone , vec3 ( 1.0 , 0.95 , 0.85 ) , 0.55 ) * ( s . y > 0.5 ? 1.25 : 0.85 ) * ( 0.8 + 0.5 * clamp ( [audioKick] , 0.0 , 1.0 ) )
@@ -858,7 +853,6 @@ Scene2D/KarmanVortexStreet.frag	hueP	main: vec3 col = dye * ( 0.5 + 0.6 * audioL
 Scene2D/KenteStripWeave.frag	audioSwell	main: float off = [spd] * ( 0.02 * audioAdvance + 0.03 * sceneTime )
 Scene2D/KenteStripWeave.frag	audioSwell	main: pat = abs ( mod ( floor ( py ) + floor ( [fx] * 4.0 ) , 2.0 ) )
 Scene2D/KerrNewmanSingularity.frag	audioSwell	main: float band = fract ( atan ( hit_p . z , hit_p . x ) / 6.2831853 + audioAdvance * 0.03 * [v_orb] + dr * 0.08 )
-Scene2D/KeyChangeSeasons.frag	hueP	main: vec2 drift = vec2 ( sceneAdvance * 0.15 + 0.05 * sin ( sceneAdvance * 0.7 ) , - sceneAdvance * ( 0.3 + 0.4 * [winter] + 0.2 * autumn ) )
 Scene2D/KeySpiralArray.frag	audioValence	main: col += mix ( [tone] , vec3 ( 1.0 ) , 0.4 ) * glow
 Scene2D/KeySpiralArray.frag	audioValence	main: vec3 c = mix ( [tn] * 1.3 , photo * 1.5 , 0.45 + 0.45 * clamp ( photoP , 0.0 , 1.0 ) ) * diff * lit
 Scene2D/KleinianLightNecklace.frag	audioSwell	main: float g = exp ( - pow ( d / ( px * sharp * ( 1.5 + 2.0 * [swell] ) ) , 1.4 ) )
@@ -1212,7 +1206,6 @@ Scene2D/SeparationLab.frag	audioSectionId	sepLook: [else] if ( k . w == 2 )
 Scene2D/SeparationLab.frag	audioSectionId	sepLook: [else] if ( k . w == 3 )
 Scene2D/SeparationLab.frag	audioSectionPrev	sepLook: [else] if ( k . w == 2 )
 Scene2D/SeparationLab.frag	audioSectionPrev	sepLook: [else] if ( k . w == 3 )
-Scene2D/ShelfCloudPrairie.frag	audioKick	main: shelf *= 1.0 + vec3 ( 0.95 , 1.0 , 1.1 ) * 0.33 * lg * [kick] * ( 0.6 + 0.6 * sm )
 Scene2D/SlicedKaleidoReel.frag	audioBarPhase	mirrorVoices: return col * ( 1.0 + 0.24 * k * [beam] * smoothstep ( 0.03 , 0.2 , audioLevel ) )
 Scene2D/SlicedKaleidoReel.frag	audioBuildUp	mirrorVoices: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * b ) , 0.0 ) * ( 1.0 - 0.35 * [b] * smoothstep ( 0.4 , 1.1 , l ) )
 Scene2D/SlicedKaleidoReel.frag	audioLevel	mirrorVoices: return col * ( 1.0 + 0.24 * k * beam * smoothstep ( 0.03 , 0.2 , [audioLevel] ) )
@@ -1544,9 +1537,6 @@ Scene2D/TorusKnotInterior.frag	audioOnset	main: col += [famLight] ( fh , 0.2 + 0
 Scene2D/TorusKnotInterior.frag	audioSwell	main: float g = exp ( - pow ( line / [width] , 2.0 ) ) * near
 Scene2D/TorusKnotInterior.frag	hueP	main: col += [famCol] ( fh , 0.4 ) * near * 0.006 * fade
 Scene2D/TorusKnotInterior.frag	hueP	main: col += [famLight] ( fh , 0.2 + 0.6 * fract ( x . z * 0.031 ) , 0.15 + 0.4 * run * onset ) * g * ( 1.0 + 2.0 * run * onset ) * fade * 0.4
-Scene2D/TransitLightCurveStars.frag	audioKick	main: col += sc3 * ( disc + glow ) * bright * [twinkle]
-Scene2D/TransitLightCurveStars.frag	audioValence	main: col += [sc3] * ( disc + glow ) * bright * twinkle
-Scene2D/TransitLightCurveStars.frag	hueP	main: col += [sc3] * ( disc + glow ) * bright * twinkle
 Scene2D/TrefoilKnotCorridor.frag	audioOnset	main: col += c * ( ga + gb ) * ( 0.55 + [pulse_amp] * pulse ) * fade * 0.11
 Scene2D/TrefoilKnotCorridor.frag	audioSwell	main: col += [c] * ( ga + gb ) * ( 0.55 + pulse_amp * pulse ) * fade * 0.11
 Scene2D/TrefoilKnotCorridor.frag	audioSwell	main: float pulse = ( [ga] * pa + gb * pb ) / max ( ga + gb , 1e-4 )
@@ -1596,10 +1586,6 @@ Scene2D/WaterJetArchway.frag	audioBeatPhase	main: col += water * exp ( - pow ( d
 Scene2D/WaterJetArchway.frag	hueP	main: col += [spray] * exp ( - dot ( lp , lp ) / 0.004 ) * land_on * fade * 0.8
 Scene2D/WaterJetArchway.frag	hueP	main: col += [water] * exp ( - dist / ( 4.0 * wpx ) ) * on * fade * 0.12
 Scene2D/WaterJetArchway.frag	hueP	main: col += [water] * exp ( - pow ( dist / wpx , 2.0 ) ) * on * sparkle * fade * 1.2
-Scene2D/WaveformRiver.frag	audioLevel	main: col += imgPalette ( hue * 0.159 + 0.15 + 0.35 * mel ) * exp ( - d * 0.8 ) * ( 0.25 + 0.6 * [audioLevel] )
-Scene2D/WaveformRiver.frag	audioMelodyPitch	main: col += [imgPalette] ( hue * 0.159 + 0.15 + 0.35 * mel ) * exp ( - d * 0.8 ) * ( 0.25 + 0.6 * audioLevel )
-Scene2D/WaveformRiver.frag	audioValence	main: col += [imgPalette] ( hue * 0.159 + 0.15 + 0.35 * mel ) * exp ( - d * 0.8 ) * ( 0.25 + 0.6 * audioLevel )
-Scene2D/WaveformRiver.frag	hueP	main: col += [imgPalette] ( hue * 0.159 + 0.15 + 0.35 * mel ) * exp ( - d * 0.8 ) * ( 0.25 + 0.6 * audioLevel )
 Scene2D/ZoetropeRingCorridor.frag	audioBeatPhase	main: col += famLight ( fh , 0.15 + 0.7 * shade , 0.1 + 0.25 * g ) * g * [beat] * fade * 0.075
 Scene2D/ZoetropeRingCorridor.frag	audioSwell	main: col += [famLight] ( fh , 0.15 + 0.7 * shade , 0.1 + 0.25 * g ) * g * beat * fade * 0.075
 Scene2D/ZoetropeRingCorridor.frag	hueP	main: col += [famLight] ( fh , 0.15 + 0.7 * shade , 0.1 + 0.25 * g ) * g * beat * fade * 0.075
@@ -1636,8 +1622,6 @@ Scene3D/FogHarp.frag	audioKick	main: col = col * [fog] . a + fog . rgb
 Scene3D/FogHarp.frag	audioSwell	main: col = col * [fog] . a + fog . rgb
 Scene3D/FoldingRings.vert	audioPhrasePos	main: n = lie * ( [f] . ex * n . x + f . ey * n . y + f . ez * n . z )
 Scene3D/FoldingRings.vert	audioPhrasePos	main: vec3 w = at + lie * ( [f] . o + f . ex * p . x + f . ey * p . y + f . ez * p . z )
-Scene3D/GlacierTessellation.tese	audioBassSlow	glacierHeight: h += [audioBassSlow] * 1.5 * crevasse
-Scene3D/GlacierTessellation.tese	waveHP	glacierHeight: float h = ( base_cliff + wave1 + wave2 ) * ( 1.0 + audioSpectrumSlow [ band ] * 0.8 ) * [wh]
 Scene3D/KelpSanctum.frag	audioSwell	main: col += ( [h] . sun * 0.35 + 0.04 ) * specks ( d , dist , px )
 Scene3D/KelpSanctum.vert	audioAmbient	main: float beat = 9.0 * t * ( 0.85 + 0.3 * [own] ) + 16.0 * sceneAdvance + 40.0 * own , back = 0.5 - q . z
 Scene3D/KelpSanctum.vert	audioBarPhase	main: float beat = 9.0 * t * ( 0.85 + 0.3 * [own] ) + 16.0 * sceneAdvance + 40.0 * own , back = 0.5 - q . z

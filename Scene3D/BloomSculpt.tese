@@ -24,9 +24,9 @@
 // with a different value for each incoming meridian, and the sphere pinches
 // into a flickering spike.
 //
-// The tangent frame is differentiated analytically for the same reason as in
-// Ocean: with the tessellation level varying across the surface, finite
-// differences would alias along every level boundary.
+// The tangent frame is differentiated analytically: with the tessellation
+// level varying across the surface, finite differences would alias along
+// every level boundary.
 // -----------------------------------------------------------------------
 /// Layout qualifiers of this stage (work-group size, or the primitive in or out).
 layout( quads, fractional_odd_spacing, ccw ) in;

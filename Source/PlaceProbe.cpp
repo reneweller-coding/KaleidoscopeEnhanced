@@ -1446,7 +1446,7 @@ std::vector<Bench::WrapS> Bench::wraps( const std::vector<float> &x, int picks, 
  * @param s  The scene. (in)
  *
  * @return
- *   "Aurora.frag".
+ *   "AuroraVeil.frag".
  **/
 std::string stem( const SceneS &s )
 {

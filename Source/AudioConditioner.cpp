@@ -259,7 +259,7 @@ void AudioConditioner::Bands::step( Step &s )
     // keeps the punch, a slow release lets bars fall gracefully.
     //
     // In a calm preset the attack is the drum envelopes' (~0.14 s): at ~0.045 s every note lit whatever a scene hangs
-    // on its band within two or three frames -- BaryonAcousticRipples' shells, ExoplanetOcean's water -- the jump
+    // on its band within two or three frames -- BaryonAcousticRipples' shells, an ocean's water -- the jump
     // screening of 02.12.2026 counted those as jumps in the SpaceAmbient preset.
     //
     // In the other presets 12 a second (~0.08 s, two or three frames), not 22 (~0.045 s): the catalogue bench over

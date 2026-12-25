@@ -37,7 +37,7 @@ replaced; the sites are placed once.  Afterwards Tools/doc_shaders.annotate() an
 Tools/cgvr_format.format_text() run on the file, as in the generators.
 
   python Tools/scenegen/patch_relief3d.py            # all scenes below
-  python Tools/scenegen/patch_relief3d.py OrreryBrass  # some
+  python Tools/scenegen/patch_relief3d.py NAME ...  # some
 """
 import io, os, re, sys
 
@@ -321,28 +321,6 @@ SITES = {
         "    vec3 photo = img( cuv );\n"
         "    if ( reliefP > 0.0 ) // the photo's relief in the crust (patch_relief3d.py)\n"
         "        n = reliefNormal( n, reliefFrame( vWorld, vWorld.xz * 0.02 + vPlate * 0.37 ), cuv, reliefP );\n")],
-    "EuropaChaosTerrain": [(
-        "    vec3 photo = img( iuv );\n",
-        "    vec3 photo = img( iuv );\n"
-        "    if ( reliefP > 0.0 ) // the photo's relief in the ice (patch_relief3d.py)\n"
-        "        n = reliefNormal( n, reliefFrame( vWorld, vWorld.xz * 0.015 + vRaft * 0.41 ), iuv, reliefP );\n")],
-    "PermafrostPolygons": [(
-        "    vec3  n = normalize( vNormal );\n",
-        "    vec3  n = normalize( vNormal );\n"
-        "    if ( reliefP > 0.0 ) // the photo's relief in the ground pattern (patch_relief3d.py)\n"
-        "        n = reliefNormal( n, reliefFrame( vWorld, vWorld.xz * 0.02 + vCell * 0.3 ),\n"
-        "                          fract( vWorld.xz * 0.02 + vCell * 0.3 ), reliefP );\n")],
-    "TravertineTerracePools": [(
-        "    vec3  n = normalize( vNormal );\n",
-        "    vec3  n = normalize( vNormal );\n"
-        "    if ( reliefP > 0.0 ) // the photo's relief in the crust's banding (patch_relief3d.py)\n"
-        "        n = reliefNormal( n, reliefFrame( vWorld, vec2( vWorld.x * 0.02, vWorld.z * 0.014 ) ),\n"
-        "                          clamp( vec2( fract( vWorld.x * 0.02 ), fract( vWorld.z * 0.014 ) ), 0.0, 1.0 ), reliefP );\n")],
-    "GlacierTessellation": [(
-        "    vec3  n = normalize( vNormal );\n",
-        "    vec3  n = normalize( vNormal );\n"
-        "    if ( reliefP > 0.0 ) // the photo's relief carved into the ice (patch_relief3d.py)\n"
-        "        n = reliefNormal( n, reliefFrame( vWorld, vUV ), vUV, reliefP );\n")],
     # The rock between the crystals, not the crystals.
     "CrystallineCavernTessellation": [(
         "    vec3 n = normalize( teNormal );\n",
@@ -364,28 +342,6 @@ SITES = {
         "    vec3  light_dir = normalize( vec3( 0.8, 0.5, -0.4 ) );\n"
         "    float diff = max( dot( dune_n, light_dir ), 0.0 );\n"
         "    float spec = pow( max( dot( reflect( -light_dir, dune_n ), vec3( 0.0, 1.0, 0.0 ) ), 0.0 ), spec_exp );\n")],
-    # The folding ring's faces: a normal from the derivatives, lit two-sided; the relief rises toward the eye.
-    "KaleidocycleFold": [(
-        "    vec3  n = normalize( cross( dFdx( vWorld ), dFdy( vWorld ) ) );\n",
-        "    vec3  n = normalize( cross( dFdx( vWorld ), dFdy( vWorld ) ) );\n"
-        "    if ( reliefP > 0.0 )\n"
-        "    {\n"
-        "        // The photo's relief on the face (patch_relief3d.py), raised toward the eye (at the origin) whichever\n"
-        "        // way the face winds; the sign of n stays (the top faces' flash reads n.y).\n"
-        "        vec2  ru = vTexCoord * 0.5 + vec2( vId * 0.17, vFace * 0.23 );\n"
-        "        float fs = dot( n, vWorld ) > 0.0 ? -1.0 : 1.0;\n"
-        "        n = fs * reliefNormal( fs * n, reliefFrame( vWorld, ru ), fract( ru ), reliefP );\n"
-        "    }\n")],
-    # The cloud sheet: one photo over the whole rolling surface.  It had no position in the fragment stage: the vertex
-    # stage hands its world point on (VSITES), in the frame of its normal.
-    "KelvinHelmholtzCloudWaves": [
-        ("in float vBillow; ///< Billow (from the vertex stage).\n",
-         "in float vBillow; ///< Billow (from the vertex stage).\n"
-         "in vec3  vReliefPos; ///< World point, the frame of vNormal (for the photo relief, patch_relief3d.py).\n"),
-        ("    vec3  n = normalize( vNormal );\n",
-         "    vec3  n = normalize( vNormal );\n"
-         "    if ( reliefP > 0.0 ) // the photo's relief on the clouds (patch_relief3d.py)\n"
-         "        n = reliefNormal( n, reliefFrame( vReliefPos, vUV ), vUV, reliefP );\n")],
     # A planet lit hard from one side, the photo as its surface (an equirect map: its seam and poles fade out).
     "Magnetosphere": [(
         "        surf = mix( vec3( dot( surf, vec3( 0.333 ) ) ), surf, 0.6 ) * 0.85;\n",
@@ -395,15 +351,7 @@ SITES = {
 }
 
 # Vertex stages that hand a position on (scenes whose fragment stage had none): placed once, like the sites.
-VSITES = {
-    "KelvinHelmholtzCloudWaves": [
-        ("out float vBillow; ///< Billow (from the vertex stage).\n",
-         "out float vBillow; ///< Billow (from the vertex stage).\n"
-         "out vec3  vReliefPos; ///< World point, the frame of vNormal (for the photo relief, patch_relief3d.py).\n"),
-        ("    vBillow = billow_crest;\n",
-         "    vBillow = billow_crest;\n"
-         "    vReliefPos = world_p;\n")],
-}
+VSITES = {}
 
 # Stage 2, the parallax (knob reliefParP): scenes with a fixed camera and one untiled photo over the whole surface.  The
 # photo's coordinate is shifted before the colour is read, and the relief's normal (stage 1) reads the map at the
@@ -428,23 +376,6 @@ SITES2 = {
          "        photo = img( vTexCoord );\n"),
         ("        dune_n = reliefNormal( vNormal, reliefFrame( vWorldPos, vTexCoord ), vTexCoord, 0.5 * reliefP );\n",
          "        dune_n = reliefNormal( vNormal, reliefFrame( vWorldPos, vTexCoord ), par_uv, 0.5 * reliefP );\n")],
-    # Camera of KelvinHelmholtzCloudWaves.vert: cam_pos = ( 0, 4.5, -16 ), no rotation.
-    "KelvinHelmholtzCloudWaves": [
-        ("    vec3 photo = ( interpolation * texture( tex0, vUV ) + ( 1.0 - interpolation ) * texture( tex1, vUV ) ).rgb;\n",
-         "    vec2 par_uv = vUV; // the photo's coordinate, shifted by its depth (patch_relief3d.py, stage 2)\n"
-         "    vec3 photo;\n"
-         "    if ( reliefParP > 0.0 )\n"
-         "    {\n"
-         "        ReliefFrame rf = reliefFrame( vReliefPos, vUV );\n"
-         "        par_uv = clamp( vUV + reliefParallax( vNormal, vec3( 0.0, 4.5, -16.0 ) - vReliefPos, rf, vUV, reliefParP,\n"
-         "                                              0.0 ),\n"
-         "                        0.0, 1.0 );\n"
-         "        photo = reliefPhoto( par_uv, rf );\n"
-         "    }\n"
-         "    else\n"
-         "        photo = ( interpolation * texture( tex0, vUV ) + ( 1.0 - interpolation ) * texture( tex1, vUV ) ).rgb;\n"),
-        ("        n = reliefNormal( n, reliefFrame( vReliefPos, vUV ), vUV, reliefP );\n",
-         "        n = reliefNormal( n, reliefFrame( vReliefPos, vUV ), par_uv, reliefP );\n")],
 }
 
 FUNC = re.compile(r"^(?:vec[234]|float|int|void|mat[234]|bool|ivec[234])\s+\w+\s*\(", re.M)

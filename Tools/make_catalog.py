@@ -12,7 +12,7 @@
 #       scan harness (see memory: scratchpad scan_all.sh).  <fx-scan-dir>
 #       holds <Fx>_{2D,3D}.png frames -- each FX shader rendered as the
 #       CombineShader over two fixed reference scenes (TunnelPlain for 2D,
-#       AuroraBorealisOverFjord for 3D; see scratchpad fx_render.sh).
+#       BioluminescentCombJellyCydippid for 3D; see scratchpad fx_render.sh).
 #       Rendering is NOT done here on purpose — the harness owns that.
 #
 #   python Tools\make_catalog.py --data-only [--data-out <file>]
@@ -60,13 +60,13 @@ except ImportError:
 # (sim textures not stepped / shadow-OIT multi-pass limitation / state
 # warm-up) — flagged in the catalogue instead of looking "broken".
 PREVIEW_LIMITED = {
-    "VolumetricFire", "Fluid", "Physarum", "SpectroWeave",
-    "PillarHall", "ShadowForest", "CathedralGlass", "SmokeHall",
-    "Detonation", "MetaSculpt", "Origami", "BloomSculpt", "CoralGrowth",
-    "MelodyScript", "Schlieren", "SelfSimilarity",
+    "Fluid", "Physarum", "SpectroWeave",
+    "PillarHall", "CathedralGlass",
+    "Detonation", "MetaSculpt", "Origami", "BloomSculpt",
+    "Schlieren", "SelfSimilarity",
     # Live-verified but preview-dark: array-fed (audioChroma/Melody) or
     # sim-textured scenes the harness cannot drive.
-    "SciFiHUD", "Tonnetz", "CrystalGrowth",
+    "Tonnetz", "CrystalGrowth",
 }
 
 def header_comment(path):
@@ -191,7 +191,7 @@ CAPTIONS = ["ruhig (t=8)", "ruhig (t=16)", "audio-heiß (t=21)"]
 # FX overlays and transitions don't have their own picture — they're shown
 # applied over two fixed reference scenes so the effect itself, not the
 # underlying content, is what's being compared across all entries.
-FX_REF_2D, FX_REF_3D = "TunnelPlain", "AuroraBorealisOverFjord"
+FX_REF_2D, FX_REF_3D = "TunnelPlain", "BioluminescentCombJellyCydippid"
 FX_CAPTIONS = {"2D": f"über {FX_REF_2D} (2D)", "3D": f"über {FX_REF_3D} (3D)"}
 def make_fx_imgs(stem):
     outs = []

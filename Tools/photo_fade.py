@@ -10,9 +10,9 @@ whatever the switch says, so the first swap comes at ~35 s, the next every ~6 s)
 absolute change from the frame before (sRGB 0..1, 160 x 90); a jump stands out as a spike far above the scene's own
 motion.
 
-    python Tools/photo_fade.py render Ocean before          # .screen/photofade/Ocean_before.mp4
-    python Tools/photo_fade.py measure Ocean before after   # the largest spikes of each run
-    python Tools/photo_fade.py sheet out.jpg Ocean:before,after:12.0,13.9,14.0 ...   # frames at those seconds
+    python Tools/photo_fade.py render Tunnel before          # .screen/photofade/Tunnel_before.mp4
+    python Tools/photo_fade.py measure Tunnel before after   # the largest spikes of each run
+    python Tools/photo_fade.py sheet out.jpg Tunnel:before,after:12.0,13.9,14.0 ...   # frames at those seconds
 
 Run render through the machine's heavy-job lock.  The photo folder is .screen/photofade/photos (filled by hand with
 copies of a few photos; never committed).

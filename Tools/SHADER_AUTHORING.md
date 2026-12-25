@@ -770,7 +770,7 @@ Eintrag (16 Szenen bis 02.12.2026). Ein einzelner Fotopunkt, der mit der
 Tonart wandert (imgPalette), liest eine grobe Mip-Stufe -- in voller
 Aufloesung blitzt die Palette bei jeder feinen Linie, die er kreuzt. Eine
 Auswahl nach der Tonart (welcher Stern, welches Intervall) blendet zwischen
-den Nachbarn statt zu waehlen (TransitLightCurveStars, Harmonograph).
+den Nachbarn statt zu waehlen (Harmonograph).
 Eine Zufallsauswahl, die auf `floor(Uhr * Rate)` neu gewuerfelt wird (Funken,
 Ausbrueche, Glitch-Baender), blendet ueber das Intervall zur naechsten ueber:
 `mix(step(s, hash(n)), step(s, hash(n + 1.0)), smoothstep(0, 1, fract(Uhr * Rate)))`
@@ -843,7 +843,7 @@ bei `n * 12.9898 + c` im Hash 1 % (`python Tools/next_hash_probe.py`
 misst es mit dem Editor). Folge: Das Bild springt in dem Bild, in dem die
 Ueberblendung endet -- jedes Labor tat das (damals labWalk: Variante in 23 %,
 Klasse in 2 % der Wechsel), dazu der eigene Gang der Kettenlabore und
-ChordRailwaySwitches (02.12.2026). `python Tools/check_next_step.py`
+einer Weichen-Szene (02.12.2026). `python Tools/check_next_step.py`
 (CI) meldet jeden neuen Fall; Aufrufe, die keine Uebergabe sind (eine
 stetige Funktion, eine Kennung), stehen dort in KNOWN mit Begruendung.
 
@@ -993,7 +993,7 @@ vec3  c = mix( hsv( hueP * 0.159 ), hsv( hueOf( ph ) ), smoothstep( 0.12, 0.28, 
   Jetzt ist die Spitze rund, zwei Bilder spaeter und ein Fuenftel niedriger. Trotzdem: `( 1.0 + 3.0 * audioKick )`
   auf einer bildfuellenden Flaeche ist ein Helligkeitssprung; ueblich sind 0,3..0,8. Ein Licht, das in JEDER
   ueberlagerten Schicht multipliziert wird, potenziert sich (FrankenthalerSoakStain).
-- **Ein Umbruch liegt ausser Sicht**: eine Reihe, die sich wiederholt, bricht HINTER dem Auge um (SmokeHall: sechs
+- **Ein Umbruch liegt ausser Sicht**: eine Reihe, die sich wiederholt, bricht HINTER dem Auge um (sonst: sechs
   Einheiten davor verschwand sie in einem Bild); eine Flugschleife zeichnet den naechsten Durchgang schon vor
   ihrem Ende und blendet (QuantumWormholeFlythrough, `flightView()` zweimal); ein Ring auf `fract( time * r )` ist
   vor dem Umbruch aus (`smoothstep`-Fenster ueber die Phase, wie bei den Taktringen).
@@ -1062,7 +1062,7 @@ col += glow * smoothstep( -0.3, -0.7, n.y );                 // richtig
   (acht Szenen, EventHorizon). `check_photo_fade.py` meldet das jetzt auch, wenn `tex1` gar nicht deklariert ist.
 - **Was in einer Reihe vorbeizieht, behaelt seine Nummer**: Band, Farbe, Zufallswahl haengen an
   `platz + floor( weg / abstand )`, nie am Platz allein (GlassNaveFlight: alle Scheiben wechselten die Farbe, wenn
-  ein Joch das Auge passierte; SuspensionBridgeCables: die Lampen wurden neu gewuerfelt). Das fernste Element
+  ein Joch das Auge passierte; an einer Haengebruecke wurden die Lampen neu gewuerfelt). Das fernste Element
   waechst aus dem Nichts.
 - **Das Auge fliegt durch freie Kanaele, nicht durch Material**: im Gyroid entlang ( pi/2, 0, z ), im Strebengitter
   auf den Zellgrenzen. Eine schraege Gerade durch ein periodisches Gebilde trifft immer irgendwann eine Wand
@@ -1211,8 +1211,8 @@ jede wurde danach im Quelltext aller Szenen gesucht:
   (PhaseFieldCrystalGrains, PhotoGuidedTuringStripes) und fuer Rauschen ueber alles (SwiftHohenbergMorph).
 - **Uhr mal Pegel.** `0.05 * audioAdvance * spannung` oder `( 0.8 + 0.8 * audioSpread ) * sceneTime`: das Produkt
   bewegt sich um Uhr mal Pegelaenderung -- nach Minuten Musik steht der Vorschub bei mehreren hundert, und ein
-  Pegel, der um ein Hundertstel steigt, dreht das Bild um einen Radiant (BuildUpFunnelRelease, WaterfallTunnel,
-  MoodWeatherValley). Der Pegel gehoert auf die Amplitude oder auf eine beschraenkte Funktion der Uhr
+  Pegel, der um ein Hundertstel steigt, dreht das Bild um einen Radiant (BuildUpFunnelRelease,
+  WaterfallTunnel). Der Pegel gehoert auf die Amplitude oder auf eine beschraenkte Funktion der Uhr
   (`T * sin( 0.05 * audioAdvance )`); Tempo aus einem Pegel integriert nur der Host. **Geprueft von
   `Tools/check_phase_products.py`** (release_check und CI).
 - **Nur die vorderste von mehreren verblassenden Ebenen.** BookPagesTunnel zeichnete von den nahen Seiten nur die
@@ -1243,9 +1243,9 @@ jede wurde danach im Quelltext aller Szenen gesucht:
   bis `gl_Position` nachgegangen: 64 Anweisungen in 44 Vertex-, Tessellations- und Geometriestufen setzten eine
   Lage, Groesse oder Hoehe auf Kick, Snare, Hat, Drop oder ein Band selbst (CrystalMonoliths: jeder Monolith zwei
   Einheiten nach aussen mit jedem Kick; OrbitalDrop: die Bahnen von 61 auf 6 Einheiten binnen fuenf Frames;
-  JellyBody, ModalVibration, Ocean, GlacierTessellation ...). Alle liegen jetzt auf dem langsamen Band ihres
+  JellyBody, ModalVibration ...). Alle liegen jetzt auf dem langsamen Band ihres
   Registers, dem Swell oder dem weichen Drop. Traegt EINE Variable den schnellen Wert in die Form UND ins Licht
-  (TeslaLightningTree: die Breite des Baums und sein Aufleuchten an der Snare), bekommt die Form einen langsamen
+  (ein Blitzbaum: seine Breite und sein Aufleuchten an der Snare), bekommt die Form einen langsamen
   Zwilling und das Licht behaelt den schnellen Wert -- nie die Variable selbst umstellen.
 - **Ein wandernder Puls mit `fract()` im Ort** springt am Umbruch vom Ende seines Wegs an den Anfang
   (`sin( r * 0.8 - fract( time * 2.0 ) * 20.0 )`: 20 Radiant Phasensprung zweimal je Sekunde -- unsichtbar, solange
@@ -1301,10 +1301,10 @@ jede wurde danach im Quelltext aller Szenen gesucht:
   Auges passt in die Raummitte, nicht in die Oeffnung am Raumende. Den Ausschlag an die Tiefe binden, in der das
   Auge gerade ist (`roomk = clamp( ( size - rand - dz ) / ausschlag, 0, 1 )`).
 - **Trommellicht gegen das eigene Licht messen, nicht gegen den alten Faktor** (04.12.2026). Die Regel heisst: die
-  Trommeln heben ein Ding um hoechstens 40 % *seines* Lichts. TaikoSilhouettes stand nach einer Runde, die den
+  Trommeln heben ein Ding um hoechstens 40 % *seines* Lichts. Eine Trommelszene stand nach einer Runde, die den
   Faktor auf 40 % des alten gekuerzt hatte, bei `0.08 + 0.48 * kick` -- das Siebenfache des Fells. Richtig:
   `basis * ( 1.0 + 0.4 * kick )` oder `0.35 + 0.14 * kick`. Ein Blitz, der zu einer dunklen Wolke *addiert*
-  wird, ist dasselbe (HaboobDustWall, ShelfCloudPrairie: das Zehnfache); multiplizieren.
+  wird, ist dasselbe (zwei Wolkenszenen: das Zehnfache); multiplizieren.
 - **Baender auf grossen Flaechen**: Fensterfamilien, Rosettenscheiben, Feldlinienschalen auf `audioSpectrum`
   gingen in einem Bild von dunkel auf voll. `0.8 * audioSpectrumSlow[b] + 0.2 * audioSpectrum[b]`.
 - **Eine Zahl von Dingen ueber eine Schwelle auf einem Wert** (`if ( hash > dichte ) continue;`, `floor()` einer
@@ -1526,7 +1526,7 @@ ohne Rücksprung. Vorher sprang er an der C-Grenze von 0,999 auf 0 -- und weil
 rund 800 Shader ihn als Winkel im Bogenmaß benutzen (`ang = audioChromaHue + ...`,
 `hueRot(c, audioChromaHue)`, `sin(audioChromaHue)`), drehte sich ihre Palette
 dabei um einen ganzen Radiant (57°) in einem Bild (gemeldet an
-QuiltBlockPatchwork: "ändert unvermittelt und unstetig die Farben"). Regel:
+einer Quilt-Szene: "ändert unvermittelt und unstetig die Farben"). Regel:
 `audioChromaHue` nur periodisch verwenden -- als Winkel, in `sin`/`cos`, in
 `fract()` --, nie als 0..1-Pegel in `mix()`, `step()`, `clamp()` oder als
 Index. Er fällt in Stille auch nicht mehr auf 0 zurück.
@@ -1543,7 +1543,7 @@ flächendeckend umgesetzt; dabei etablierte Konventionen:
   Identitätsfarbe (Feuer, Lava, Bio-Glow, Metall): biegt die Farbe
   luminanzerhaltend um `k` (0.15–0.28) Richtung Foto-Bogen — Feuer bleibt
   Feuer, der Farbton lehnt sich ans Bild an. Snippet in den
-  TOENUNG-Szenen (z. B. `Scene2D/Aurora.frag`).
+  TOENUNG-Szenen (z. B. `Scene2D/FireWhirlTornado.frag`).
 - Auch **Vertex-Shader** dürfen imgPalette nutzen (Vertex-Texture-Fetch,
   Beweis: VideoRelief.vert und die ganze Punkt/Ribbon-Familie) — Sampler-
   und Audio-Deklarationen dann im .vert.
@@ -1890,7 +1890,7 @@ Die Knöpfe der beiden Tage. Für alle gilt: **0 ist der alte Codepfad, bitgleic
 | `arcP` | die fünf Tiefen-Effekte (`FX/FxDepthFog`, `FxDepthField`, `FxSunShafts`, `FxRimLight`, `FxAmbientOcclusion`) | der Spannungsbogen: im Build-up zieht sich die Tiefe zusammen, der Drop löst sie in einer halben Sekunde | −0,3..1 (unter 0 = aus) |
 | `reliefP` | zehn 3D-Szenen, die das Foto auf einer beleuchteten Fläche zeigen | die Tiefe des Fotos als Relief im Licht der Szene; auch negative Werte sind aus | −0,4..1,2 |
 
-Achtung, gleiche Namen: `arcP` gibt es auch als eigenen Knopf einiger Blitz-Szenen (z. B. `TeslaLightningTree`),
+Achtung, gleiche Namen: `arcP` gibt es auch als eigenen Knopf einiger Blitz-Szenen (z. B. `PlasmaLightningGlobe`),
 `reliefP` als eigenen Knopf von `VideoRelief` und im 3D-Labor (dort beult die Helligkeit die Fläche) -- das sind
 andere Knöpfe mit anderen Bereichen. Den Block für `reliefP` schreibt `Tools/scenegen/patch_relief3d.py`, den für
 `envP` `Tools/scenegen/patch_env3d.py` (beide idempotent). Einzelheiten: docs/engine-internals.md, Abschnitte

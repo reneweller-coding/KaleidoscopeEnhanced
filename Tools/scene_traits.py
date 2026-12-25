@@ -8,8 +8,8 @@ wissen, womit sie es zu tun haben:
     `progress`) braucht Bilder bei Fortschritt 0.3 / 0.6 / 0.95, nicht bei
     t = 8 / 16 -- Assembly zeigte im Katalog nur seine Anflugphase;
   * eine TONHOEHEN-Szene (`audioPitch`, `audioMelody`, `audioDeltaPitch`)
-    ist mit der Drone der Pruef-WAV blind -- MelodyScript mass leer, obwohl
-    sie mit Musik eine leuchtende Handschrift schreibt.
+    ist mit der Drone der Pruef-WAV blind -- eine, die die Melodie
+    schreibt, mass leer, obwohl sie mit Musik eine leuchtende Handschrift zeigt.
 
 Abgeleitet statt deklariert, damit nichts driftet; ein `@staged` oder
 `@pitch` im Header zaehlt zusaetzlich, falls die Ableitung einmal daneben

@@ -11,8 +11,7 @@
  *   audioSwell   -> how many sparks fly
  *   audioOnset   -> a burst of brighter sparks
  *
- * Knobs: radiusP (the circle's size), foldP (the rosette's symmetry), hueP.  Distinct from BlacksmithSparks, which is
- * an anvil.
+ * Knobs: radiusP (the circle's size), foldP (the rosette's symmetry), hueP.
 //@params radiusP foldP
 //@light
 //@audio audioSwell audioOnset

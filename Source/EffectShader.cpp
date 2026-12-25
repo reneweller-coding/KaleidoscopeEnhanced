@@ -601,7 +601,7 @@ void EffectShader::checkGLErrors( const char *label )
 // editor's Scene3DPreview registers ranges right after setShader()) therefore
 // never got a location and its per-frame upload silently no-opped — every
 // per-activation param sat at GLSL's 0.0 in the whole scene3d preview, which
-// degenerated camera-height/extent scenes (Ocean at swell 0 from eye level =
+// degenerated camera-height/extent scenes (a sea at swell 0 from eye level =
 // black) and skewed the metric scan.  Binding immediately when a program
 // already exists fixes that; in the shipped app registration happens BEFORE
 // the compile, so m_shProgId is 0 here and nothing changes.
@@ -1137,7 +1137,7 @@ bool EffectShader::usesProgress()
     // that have mostly never been on screen.  Answering "no" for every
     // uncompiled shader narrowed that pool to the staged scenes that had
     // already played -- so the same handful (DamascusSteelEtch,
-    // SundialShadowSweep, KilnGlazeCrystals, ...) came back three and four
+    // ...) came back three and four
     // times in twelve minutes.  The source text says it without GL.
     if ( !m_glReady )
     {

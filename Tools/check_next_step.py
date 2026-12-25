@@ -12,7 +12,7 @@ jump screening of the labs, docs/engine-internals.md (82)): the form K * 1.7 + s
 handovers, n * 12.9898 + c inside the hash in 1 %, the plain forms hash( k + 1.0 ) and hash( vec2( k + 1.0, id ) )
 in none.  Every lab's walk of that time had it (labWalk: the variant a slot faded to was another one than it had an epoch later
 in 23 % of the handovers, the class in 2 % -- the look jumped in the frame its cross-fade ended), the chain labs' own
-walk, and ChordRailwaySwitches' next track.
+walk, and the next track of a scene with railway switches.
 
 The cure is to hand the next step over through an integer -- float( int( k ) + 1 ) -- which the compiler cannot fold
 into float arithmetic.
@@ -43,7 +43,6 @@ KNOWN = {
     ("ArpeggioSpiralSteps.frag", "treadAt"): "the tread's place, a continuous function of the age",
     ("BeadCurtainRefraction.frag", "curtain"): "a second curtain's sway offset, no pair",
     ("BesselRingWeave.frag", "besselJ"): "the Bessel function of the next order: continuous, not a hash",
-    ("PhraseSkyscraper.frag", "tower"): "a tower's id, no pair",
     ("SteppedLeaderRace.frag", "leader"): "a leader's seed, no pair",
     ("RollerCoaster.vert", "trackPos"): "the track a step ahead: continuous",
     ("FoldingRings.vert", "line"): "the tunnel's line a metre ahead, for its direction: a sum of slow sines",

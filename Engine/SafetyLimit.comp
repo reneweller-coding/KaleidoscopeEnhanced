@@ -167,7 +167,7 @@ void main()
     {
         const vec3 c = frameAt( ivec2( cell % lsize2.x, cell / lsize2.x ), lvl2 );
         // Relative luminance, as the guideline and the screening count: in sRGB values a swing of 0.1 relative
-        // luminance in a bright picture is some 0.05, and MonarchRoostTree and a ShipFlyby flashed 3.5 times a second
+        // luminance in a bright picture is some 0.05, and a butterfly scene and a ShipFlyby flashed 3.5 times a second
         // under the threshold (17.10.2026).
         cellLum[cell] = seenLinear( c, gain );
         if ( reversals( cell, cellLum[cell] ) >= 6 )
@@ -198,8 +198,8 @@ void main()
     //
     // The reversals are counted within the last second, the way the guideline counts (any one second).  Until
     // 17.10.2026 they were a sum decaying over a second, which flashing in bursts -- the way music flashes -- kept
-    // under six: measured at 60 fps over real music, VolumetricFire flashed 3.5 times a second and the dimming was
-    // on in 1 % of its frames, VolcanicLightningPlume and HarmonicRings in none.
+    // under six: measured at 60 fps over real music, a fire scene flashed 3.5 times a second and the dimming was
+    // on in 1 % of its frames, a lightning scene and HarmonicRings in none.
     // Up to 128 cells (1080p: 15 x 8).  With 7 x 4 -- 5 x 2 at 720p -- a cell spanned half the picture's height, and
     // a flashing band across the middle (a pale hull passing close) was averaged away with the calm half around it:
     // seven reversals in a second, and the hazard came on two seconds later (17.10.2026).

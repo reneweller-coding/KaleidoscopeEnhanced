@@ -73,7 +73,7 @@ screen.EXPORT_FPS = FPS
 STILL_BLOCK = ('  <TextureShader file="..\\\\Engine\\\\ProfileStill.frag" type="normal" probability="1.0" complexity="1" '
                'minTimeSolo="20" maxTimeSolo="90" minTimeInterpolation="15" maxTimeInterpolation="50">\n'
                '  </TextureShader>\n')
-REACTIVE_CONTROLS = ["AbacusBeadCount", "StepSequencerGrid", "KineticTileMosaicMatrix", "FerrofluidHexMatrix",
+REACTIVE_CONTROLS = ["StepSequencerGrid", "KineticTileMosaicMatrix", "FerrofluidHexMatrix",
                      "CyberGridCity", "ChromaAcidTrip", "GlitchMatrixHypercube", "HyperWarpTunnel",
                      "QuantumChromaField", "BallLightningPlasmoid"]
 
@@ -291,8 +291,8 @@ VSHEETS = os.path.join(os.path.dirname(ROOT), "sheets", "voices")
 QT_BIN = os.environ.get("QTDIR", r"C:\Qt\6.11.1\msvc2022_64") + r"\bin"
 # Where the voice should show and what it is measured against: kick, snare and hat answer their hits (sync), the
 # lead its line (struct: where things are), the bass both; the panned lead the balance of left against right (lr).
-VOICE_CONTROLS = ["ProfileStill", "CyberGridCity", "HyperWarpTunnel", "TaikoSilhouettes", "LightningStorm",
-                  "DrumLaneMipLayers", "StereoSearchlights", "StereoSpectrum", "CounterpointBraids"]
+VOICE_CONTROLS = ["ProfileStill", "CyberGridCity", "HyperWarpTunnel", "LightningStorm",
+                  "DrumLaneMipLayers", "StereoSpectrum", "CounterpointBraids"]
 # The labs (the five of 23.12. that are no chain of maps, the one with a memory of 25.12., the 20 of 23.10. with
 # their own walk, the four chain labs).
 LAB_SET = ["TwistLab", "SelfMapLab", "BranchLab", "GrammarLab", "PhaseLab", "MemoryLab",
