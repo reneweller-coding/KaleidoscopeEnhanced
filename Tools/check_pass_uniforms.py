@@ -11,7 +11,9 @@ screening of the labs, 02.12.2026, docs/engine-internals.md (82)).
 This check reads the source: every uniform a pass shader declares has a location in passProg(), and each of the two
 pass lambdas uploads every one of them.  (The start pass of the 3D labs, Start3D.frag, has its own three uniforms
 and its own code; they are left out.  So have the three of the tunnel's wall, Tube.frag: the flat labs' runner alone
-draws it, and must set them.  A helper a runner calls with the pass, bindParts( p, ... ), counts as its own code.)
+draws it, and must set them; the same holds for those of Kaleido.frag, the real kaleidoscope, which reads the photos
+itself.  A helper a runner calls with the pass, bindParts( p, ... ), counts as its own code.)  A pass that no line of
+EffectShader.cpp names yet is drawn by nobody and waits: the check begins with the runner that draws it.
 
     python Tools/check_pass_uniforms.py       # exit code 1 if a runner leaves one out
 """
@@ -23,22 +25,26 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OWN = {"texGPos", "plane", "solidP"}     # Start3D.frag's own, set where it is drawn
-FLAT_ONLY = {"flightW", "tubeW", "hallW"}   # Tube.frag's own: no other runner draws that pass
+FLAT_ONLY = {"flightW", "tubeW", "hallW",   # Tube.frag's own: no other runner draws that pass
+             "glassW", "glassK", "glassP", "tex0", "tex1", "texPhotoB0", "texPhotoB1", "interpolation", "photoBMix"}   # Kaleido.frag's
 HELPERS = ("bindParts",)                 # functions that set uniforms of the pass they are given
 
 
 def main():
+    cpp = io.open(os.path.join(ROOT, "Source", "EffectShader.cpp"), encoding="utf-8", errors="replace").read()
     declared = set()
     for path in glob.glob(os.path.join(ROOT, "Engine", "ChainPass", "*.frag")):
         base = os.path.basename(path)
         if base.startswith("Final_") or base.startswith("Geom_"):
             continue    # a lab's own last pass and geometry: one program per lab, set by that lab every frame
+        if not re.match(r"[A-Z]\d+\.frag$", base) and base not in cpp:      # a class's pass gets its name from passFile()
+            print("%s: no runner draws it yet" % base)
+            continue
         src = io.open(path, encoding="utf-8", errors="replace").read()
         for m in re.finditer(r"^uniform\s+\w+\s+([^;]+);", src, re.M):
             for name in m.group(1).split(","):
                 declared.add(name.strip())
     declared -= OWN
-    cpp = io.open(os.path.join(ROOT, "Source", "EffectShader.cpp"), encoding="utf-8", errors="replace").read()
     member = dict((u, mm) for mm, u in re.findall(r'p\.(\w+)\s*=\s*glGetUniformLocation\(\s*p\.prog,\s*"(\w+)"\s*\)', cpp))
     bad = 0
     for u in sorted(declared - set(member)):
