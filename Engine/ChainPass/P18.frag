@@ -98,6 +98,7 @@ vec2 gCw, gCt; ///< gCw: Centre of the wandering transforms this frame (drifts s
 /** @} */
 uniform vec4 pieceW; ///< The pieces: the world's cut (seed), the view shown (seed), the next view (seed), the change to
                      ///< it 0..1.
+uniform vec4 pieceBeat[16];
 /** @{ */
 float gPcD = 9.0, gPcS = 1.0, gPcB = 0.0; ///< gPcD: Distance to the nearest joint between the pieces, in picture
                                           ///< heights; gPcS: The light on the piece, a factor; gPcB: Share of the
@@ -172,6 +173,22 @@ vec2 pcH2( vec2 c, float s )
     return mix( hash22( c * 1.13 + s * 5.17 + pieceW.y * 2.71 ), hash22( c * 1.13 + s * 5.17 + pieceW.z * 2.71 ),
                 pcGo( c ) );
 }
+vec4 pcBeat( vec2 id )
+{
+    return pieceBeat[int( 15.99 * pcK( id, 61.0 ) )];
+}
+float pcTilt( vec2 id, vec4 b )
+{
+    return 0.11 * b.y * ( pcK( id, 62.0 ) < 0.5 ? -1.0 : 1.0 );
+}
+float pcNear( vec4 b )
+{
+    return 1.0 - 0.08 * b.x - 0.06 * b.w;
+}
+float pcLit( vec4 b )
+{
+    return 1.0 + 0.28 * b.z + 0.26 * b.w;
+}
 /**  How far the picture is taken apart, 0.3 (nearly whole) .. 1: a slow breath, so a broken photo finds together
  * again.
  *
@@ -222,10 +239,14 @@ vec2 pcCrop( vec2 id, vec2 s, float r )
     vec2  a = vec2( 1.0 / pcAsp(), 1.0 );
     float z = mix( 0.45, 1.2, pcH( id, 35.0 ) ), T = pcT();
     vec2  e = min( r * z * a, vec2( 0.5 ) );
-    vec2  at = 0.06 + 0.88 * pcH2( id, 36.0 )
-               + 0.05 * vec2( sin( 0.09 * T + 6.2832 * pcK( id, 38.0 ) ), cos( 0.08 * T + 6.2832 * pcK( id, 39.0 ) ) );
+    vec4  b = pcBeat( id );
+    gPcS *= pcLit( b );
+    vec2 at = 0.06 + 0.88 * pcH2( id, 36.0 )
+              + 0.05 * vec2( sin( 0.09 * T + 6.2832 * pcK( id, 38.0 ) ), cos( 0.08 * T + 6.2832 * pcK( id, 39.0 ) ) );
     return mix( e, 1.0 - e, at )
-           + rot2( 2.4 * ( pcH( id, 37.0 ) - 0.5 ) + 0.10 * sin( 0.11 * T + 6.2832 * pcK( id, 31.0 ) ) ) * s * z * a;
+           + rot2( 2.4 * ( pcH( id, 37.0 ) - 0.5 ) + 0.10 * sin( 0.11 * T + 6.2832 * pcK( id, 31.0 ) )
+                   + pcTilt( id, b ) )
+                 * s * z * pcNear( b ) * a;
 }
 /**  The photo seen through part id: either a window of its own (pcCrop), or the part's share of the one photo, moved
  * and turned about the part's own middle -- the world's cut decides which.
@@ -245,9 +266,12 @@ vec2 pcView( vec2 id, vec2 p, vec2 s, float r )
         return pcCrop( id, s, r );
     pcPhoto( id );
     float br = pcBr();
-    float an = br * ( 2.2 * ( pcH( id, 33.0 ) - 0.5 ) + 0.12 * sin( 0.11 * pcT() + 6.2832 * pcK( id, 31.0 ) ) );
+    vec4  b = pcBeat( id );
+    gPcS *= pcLit( b );
+    float an = br * ( 2.2 * ( pcH( id, 33.0 ) - 0.5 ) + 0.12 * sin( 0.11 * pcT() + 6.2832 * pcK( id, 31.0 ) ) )
+               + pcTilt( id, b );
     vec2  q = p - s + br * 0.34 * ( pcH2( id, 32.0 ) - 0.5 )
-              + rot2( an ) * s * mix( 1.0, mix( 0.6, 1.15, pcH( id, 34.0 ) ), br );
+              + rot2( an ) * s * mix( 1.0, mix( 0.6, 1.15, pcH( id, 34.0 ) ), br ) * pcNear( b );
     return pcWhole( q * 0.94 );
 }
 /**  Shingles: rows of round scales lying over each other like on a roof or a fish.
