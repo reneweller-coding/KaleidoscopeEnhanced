@@ -61,8 +61,8 @@ struct PassProg
     /** Location of one uniform in prog (passProg() names the uniform of each); -1 where the shader lacks it. */
     GLint texIn = -1, texB = -1, firstPass = -1, subV = -1, mixF = -1, chainOff = -1, bakeSize = -1, texStart = -1,
           useStart = -1, res = -1, sceneTime = -1, adv = -1, phase = -1, spread = -1, speed = -1, tilt = -1, swell = -1,
-          scale = -1, tiltA = -1, walkHost = -1, pieceW = -1, pieceBeat = -1, rawIn = -1, flightW = -1, tubeW = -1, hallW = -1,
-          parts0 = -1, parts1 = -1, partsW = -1;
+          scale = -1, tiltA = -1, walkHost = -1, pieceW = -1, pieceBeat = -1, rawIn = -1, flightW = -1, tubeW = -1,
+          hallW = -1, parts0 = -1, parts1 = -1, partsW = -1;
     /** @} */
 };
 std::map<std::string, PassProg> s_passProgs;            ///< pass shader file -> program and locations
@@ -142,9 +142,9 @@ const PassProg &passProg( const std::string &file )
     p.scale = glGetUniformLocation( p.prog, "passScale" ); // the pass grid relative to the frame
     p.tiltA = glGetUniformLocation( p.prog, "tiltA" );     // the tilt's direction while walking
     p.walkHost = glGetUniformLocation( p.prog, "walkHost" );
-    p.pieceW = glGetUniformLocation( p.prog, "pieceW" );   // the seeds of the pieces (stage P)
+    p.pieceW = glGetUniformLocation( p.prog, "pieceW" );       // the seeds of the pieces (stage P)
     p.pieceBeat = glGetUniformLocation( p.prog, "pieceBeat" ); // ... and what the music does to them
-    p.flightW = glGetUniformLocation( p.prog, "flightW" ); // a tunnel among the flat worlds (Tube.frag)
+    p.flightW = glGetUniformLocation( p.prog, "flightW" );     // a tunnel among the flat worlds (Tube.frag)
     p.tubeW = glGetUniformLocation( p.prog, "tubeW" );
     p.hallW = glGetUniformLocation( p.prog, "hallW" );
     p.parts0 = glGetUniformLocation( p.prog, "texParts0" ); // the photo's parts (the pieces of the group motif)

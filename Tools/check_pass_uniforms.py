@@ -40,7 +40,7 @@ def main():
         src = io.open(path, encoding="utf-8", errors="replace").read()
         for m in re.finditer(r"^uniform\s+\w+\s+([^;]+);", src, re.M):
             for name in m.group(1).split(","):
-                declared.add(name.strip())
+                declared.add(name.split("[")[0].strip())
     declared -= OWN
     member = dict((u, mm) for mm, u in re.findall(r'p\.(\w+)\s*=\s*glGetUniformLocation\(\s*p\.prog,\s*"(\w+)"\s*\)', cpp))
     bad = 0
