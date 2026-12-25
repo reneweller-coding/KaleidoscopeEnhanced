@@ -388,10 +388,10 @@ vec3 cloth( int i, vec3 q, float w )
 
 /**  What the balloons and the rocks do to a spot on the fog: their shadows, and the burners' light.
  *
- * @param p      The spot. (in)
- * @param a      The weather. (in)
- * @param soft   How wide a shadow's edge is, metres. (in)
- * @param glow   The burners' light that falls on it. (out)
+ * @param p     The spot. (in)
+ * @param a     The weather. (in)
+ * @param soft  How wide a shadow's edge is, metres. (in)
+ * @param glow  The burners' light that falls on it. (out)
  *
  * @return
  *   0 in the shadow .. 1 in the light.
