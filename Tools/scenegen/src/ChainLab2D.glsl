@@ -632,7 +632,8 @@ void main()
     // base hue that wanders with the music, a soft swing of +-0.13 turns over the chain (smooth: sines of the
     // mirrored coordinates), a moderate saturation, and the glow colours drawn from it.
     float h0 = hueP * 0.159 + 0.06 * audioPhase + 0.004 * sceneTime + 0.3 * mode;
-    float h = h0 + 0.13 * (0.6 * sin(6.2831853 * cm.x) + 0.4 * sin(6.2831853 * cm.y + 1.3)) + 0.03 * m;
+    // (cosines: at the photo's edge they are level, so the colour has no edge there, mirrored or not)
+    float h = h0 + 0.13 * (0.6 * cos(6.2831853 * cm.x) + 0.4 * cos(6.2831853 * cm.y)) + 0.03 * m;
     float fsat = 0.55 + 0.25 * swell;   // 0.55 .. 0.8: the calm palette looked washed out at 0.38 .. 0.6
     vec3 field = hsv2rgb(vec3(fract(h), fsat, 1.0)) * (0.35 + 1.3 * m);
     // The photo's colours raised 1.35 and its tones spread (darks a little darker, lights brighter): the photo and

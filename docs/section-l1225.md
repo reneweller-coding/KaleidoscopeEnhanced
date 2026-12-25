@@ -132,6 +132,8 @@ A new class is taken for continuous: draw it with an angle in it and look for a 
   over (`ChainLab::stepRest()`).
 * **The slopes** for the light and the mip level came from the mirrored coordinate, which has a kink at every edge; they come from the raw one,
   and a step of two photos counts as none (`wrapGap()`).
+* **The palette's hue** swings by +-0.13 turns over the photo's place, as a sine with a slope at the edge: under a mirror that was a crease of
+  its own.  It is a cosine now, level at every edge, in all four labs.
 
 **The names of the classes** (seen in part 1).  gen.py writes `// @chainclasses` from the branches the shader has: 58, 20, 18 and 20 names in the 3D
 labs, 29, 12, 18 and 14 in the tunnel, 58, 23, 18 and 20 in FxChain, as many as there are classes to draw.  Likes, novelty, the overlay and

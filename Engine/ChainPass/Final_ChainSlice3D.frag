@@ -545,8 +545,7 @@ vec3 chainPlaneC( vec2 c, float lod, float pal )
 
 
 
-    float h = chainHue0() + 0.13 * ( 0.6 * sin( 6.2831853 * m.x ) + 0.4 * sin( 6.2831853 * m.y + 1.3 ) )
-              + 0.03 * luma( ph );
+    float h = chainHue0() + 0.13 * ( 0.6 * cos( 6.2831853 * m.x ) + 0.4 * cos( 6.2831853 * m.y ) ) + 0.03 * luma( ph );
     float sat = 0.38 + 0.22 * clamp( audioSwell, 0.0, 1.0 );
     vec3  fc = hsv2rgb( vec3( fract( h ), sat, 1.0 ) ) * ( 0.35 + 1.3 * luma( ph ) )
                * ( 1.0 + 0.4 * clamp( audioKick, 0.0, 1.0 ) );

@@ -725,8 +725,8 @@ void main()
         float hue_w = clamp( 1.0 - ( log2( max( max( fx, fy ) * 1024.0, 1.0 ) ) - 3.0 ) / 3.0, 0.0, 1.0 );
 
 
-        float h = hue_f + hue_w * 0.13 * ( 0.6 * sin( 6.2831853 * cm.x ) + 0.4 * sin( 6.2831853 * cm.y + 1.3 ) )
-                  + 0.03 * m0;
+
+        float h = hue_f + hue_w * 0.13 * ( 0.6 * cos( 6.2831853 * cm.x ) + 0.4 * cos( 6.2831853 * cm.y ) ) + 0.03 * m0;
         vec3  field = hsv2rgb( vec3( fract( h ), 0.55 + 0.25 * swell, 1.0 ) ) * ( 0.35 + 1.3 * m0 );
         vec3  tex = max( ( ph - m0 ) * ( ChainPhotoOnly ? 1.0 : 1.35 ) + m0, 0.0 );
         if ( !ChainPhotoOnly )

@@ -1049,7 +1049,8 @@ void main()
 
 
     float h0 = hueP * 0.159 + 0.06 * audioPhase + 0.004 * sceneTime + 0.3 * mode;
-    float h = h0 + 0.13 * ( 0.6 * sin( 6.2831853 * cm.x ) + 0.4 * sin( 6.2831853 * cm.y + 1.3 ) ) + 0.03 * m;
+
+    float h = h0 + 0.13 * ( 0.6 * cos( 6.2831853 * cm.x ) + 0.4 * cos( 6.2831853 * cm.y ) ) + 0.03 * m;
     float fsat = 0.55 + 0.25 * swell;
     vec3  field = hsv2rgb( vec3( fract( h ), fsat, 1.0 ) ) * ( 0.35 + 1.3 * m );
 
