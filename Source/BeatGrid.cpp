@@ -19,7 +19,8 @@ void BeatGrid::process( AudioFrame &frame, FILE *trace )
     const bool  is_beat = frame.out.isBeat, track_change = frame.out.trackChange;
     const float beat_str = frame.out.beatStrength;
 
-    m_frameCounter += static_cast<float>( frame.frames );
+    m_frameCount += frame.frames;
+    const double rate = static_cast<double>( frame.sampleRate );
 
     // ---- Autocorrelation tempo ----
     // Feed the onset detection function into a fixed-rate envelope, then autocorrelate
@@ -66,9 +67,8 @@ void BeatGrid::process( AudioFrame &frame, FILE *trace )
     float trace_beat_iv = 0.f; // this block's kick interval, for the trace
     if ( is_beat )
     {
-        float interval_frames = m_frameCounter - m_lastBeatFrame;
-        m_lastBeatFrame = m_frameCounter;
-        trace_beat_iv = interval_frames / static_cast<float>( frame.sampleRate );
+        trace_beat_iv = static_cast<float>( static_cast<double>( m_frameCount - m_lastBeatFrame ) / rate );
+        m_lastBeatFrame = m_frameCount;
     }
     m_tempo.update( is_beat, trace_beat_iv, track_change,
                     static_cast<float>( frame.frames ) / static_cast<float>( frame.sampleRate ) );
@@ -79,8 +79,8 @@ void BeatGrid::process( AudioFrame &frame, FILE *trace )
 
     // ---- Rhythm strength: beat-interval (tempo) consistency × recency ----
     // Regular, recent beats → ~1; irregular / no recent beats / speech → ~0.
-    float frames_since_beat = m_frameCounter - m_lastBeatFrame;
-    float recency = std::exp( -frames_since_beat / ( 2.0f * static_cast<float>( frame.sampleRate ) ) ); // ~2 s
+    const double since_beat = static_cast<double>( m_frameCount - m_lastBeatFrame ) / rate; // seconds
+    const float  recency = std::exp( static_cast<float>( -since_beat / 2.0 ) );             // ~2 s
     // The share of the recent kick intervals the tempo explains (ioiPeriod()) -- not 1 minus their spread: a
     // boom-bap's 1.5- and 1-beat intervals are perfectly regular, and a spread said they were not.
     float kick_rhythm = ( m_tempo.kickCount() >= 3 ? m_tempo.kickExplained() : 0.f ) * recency;
@@ -99,7 +99,7 @@ void BeatGrid::process( AudioFrame &frame, FILE *trace )
     // PresetEditor --features ... --tempo-trace FILE): 14 float32 per block.
     if ( trace )
     {
-        const float rec[14] = { m_frameCounter / static_cast<float>( frame.sampleRate ),
+        const float rec[14] = { static_cast<float>( static_cast<double>( m_frameCount ) / rate ),
                                 static_cast<float>( trace_env_n ),
                                 trace_env[0],
                                 trace_env[1],

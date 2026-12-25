@@ -21,6 +21,7 @@
  *  @author René Weller
  */
 
+#include "AnalysisSelfTest.h"
 #include "CueReceiver.h"
 #include "LongRunVariety.h"
 #include "VoyagePlanner.h"
@@ -3889,6 +3890,7 @@ int runCueSelfTest()
     depthChecks();
     contentChecks();
     evenTriangleChecks();
+    analysisChecks( check );
 
     printf( "\n%d passed, %d failed\n", g_passed, g_failed );
     return g_failed == 0 ? 0 : 1;

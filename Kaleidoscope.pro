@@ -31,6 +31,7 @@ SOURCES += \
     Source/Configuration.cpp \
     Source/CueReceiver.cpp \
     Source/CueSelfTest.cpp \
+    Source/AnalysisSelfTest.cpp \
     Source/EffectShader.cpp \
     Source/ExprEval.cpp \
     Source/glcore.cpp \
@@ -107,6 +108,7 @@ HEADERS += \
     Source/Configuration.h \
     Source/coreclock.h \
     Source/CueReceiver.h \
+    Source/AnalysisSelfTest.h \
     Source/EffectShader.h \
     Source/ExprEval.h \
     Source/FeatureDelay.h \

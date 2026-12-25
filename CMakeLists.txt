@@ -105,6 +105,7 @@ set(KALEIDO_SOURCES
 	Source/CueReceiver.cpp
 	Source/ScoreCues.cpp
 	Source/CueSelfTest.cpp
+	Source/AnalysisSelfTest.cpp
 	Source/glcore.cpp
 	Source/glwidget.cpp
 	Source/main.cpp

@@ -768,11 +768,17 @@ bool AudioAnalyzer::dumpReplayWav( const QString &path, float seconds )
  * and returns an empty timeline if it cannot be read (parameters and return
  * value documented on the declaration in AudioAnalyzer.h).
  **/
-std::vector<AudioFeatures> AudioAnalyzer::analyzeSamples( const float *data, int frames, int channels, int sampleRate )
+std::vector<AudioFeatures> AudioAnalyzer::analyzeSamples( const float *data, int frames, int channels, int sampleRate,
+                                                          long long counted )
 {
     std::vector<AudioFeatures> timeline;
     AudioAnalyzer              az; // never start()ed: pure DSP state
     az.m_running = true;           // processBlock guards check this
+    if ( counted > 0 )
+    {
+        az.m_frame.time = static_cast<double>( counted ) / sampleRate;
+        az.m_grid.startAt( counted, sampleRate );
+    }
     const int chunk = 480;
     timeline.reserve( static_cast<size_t>( frames / chunk + 1 ) );
     for ( int at = 0; at < frames; at += chunk )

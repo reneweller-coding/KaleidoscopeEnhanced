@@ -73,8 +73,10 @@ compiler has to assume that the output it writes through a pointer may be that m
 channels' bands, the three rings, the replay) hold their state in locals and put it back at the end; the bits are the
 same.
 
-**Found on the way**, and left as it is, for this step may change nothing:
-
-* `BeatGrid` counts sample frames in a `float`.  From 2^29 frames on (3.1 hours at 48 kHz) a block of 480 counts as
-  512, and the kick intervals come out 6.7 % too long; from 2^33 on (49.7 hours) the counter stands still, and no
-  interval is measured any more.  The show is meant to run for days.
+**Found on the way, and repaired in a step of its own: a counter that grows coarse.**  `BeatGrid` counted the sample
+frames in a `float`.  From 2^29 frames on (3.1 hours at 48 kHz) a block of 480 counted as 512, and the kick intervals
+came out 6.7 % too long; from 2^33 on (49.7 hours) the counter stood still, and no interval was measured any more
+(blocks of 441 frames: wrong from 0.8 hours on, at rest after 54).  The show is meant to run for days.  Now the frames
+are counted in 64 bits, seconds and intervals are doubles, and only the small difference is a float; below 2^29 frames
+not a bit moves.  The self test starts the counter at 4 and at 60 hours and wants the tempo, the kicks and the beat of
+the first minute, block by block; with the old counter it read 120.1 and 0 BPM where 128 were played.

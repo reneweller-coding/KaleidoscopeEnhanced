@@ -280,11 +280,14 @@ public:
      * @param frames      Number of sample frames. (in)
      * @param channels    Channels per frame (1 or 2). (in)
      * @param sampleRate  Sample rate in Hz. (in)
+     * @param counted     Sample frames the analyser has already counted when the sound begins: its clocks stand where
+     *                    they are after hours of a show, everything else is fresh. (in)
      *
      * @return
      *   One AudioFeatures snapshot per 480-frame block (10 ms at 48 kHz).
      **/
-    static std::vector<AudioFeatures> analyzeSamples( const float *data, int frames, int channels, int sampleRate );
+    static std::vector<AudioFeatures> analyzeSamples( const float *data, int frames, int channels, int sampleRate,
+                                                      long long counted = 0 );
     /**  Caller-driven analysis on a never-started analyzer (the video export): one block through processBlock(), on
      * the caller's thread; getFeatures() then reads the result.
      *
