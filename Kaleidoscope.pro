@@ -196,6 +196,9 @@ HEADERS += \
     Source/SceneScheduler.h \
     Source/ScoreCues.h \
     Source/ScoreNotes.h \
+    Source/NoteGuess.h \
+    Source/ScoreHarmony.h \
+    Source/ToneSpace.h \
     Source/SettingsFile.h \
     Source/shader_setup.h \
     Source/ShaderForge.h \

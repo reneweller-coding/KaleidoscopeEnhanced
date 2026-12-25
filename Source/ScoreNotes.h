@@ -25,6 +25,9 @@
  *  last spoke of THIS note, and a layer likewise.  A sender therefore repeats what sounds every five seconds -- which
  *  also shows a drone to a picture that was started after it.
  *
+ *  When no instrument speaks, the analysis is a sender of its own (NoteGuess.h): its guesses take the same slots by the
+ *  same easing, but they are not counted where the question is whether an instrument speaks (sounding(), presence()).
+ *
  *  Kept Qt- and GL-free so `Kaleidoscope.exe -q` checks it with made-up notes.
  *
  *  @author René Weller
@@ -109,10 +112,12 @@ public:
      **/
     ScoreNotes &operator=( const ScoreNotes & ) = default;
 
-    static constexpr int   MaxNotes = 24;      ///< Slots, for the notes that sound and those that still glow.
-    static constexpr int   MaxLayers = 8;      ///< Places for the layers of the sound.
-    static constexpr int   Senders = 5;        ///< The prefixes on the wire: /phos, /tot, /parh, /eph, /noct.
-    static constexpr int   FromFile = Senders; ///< Added to a sender whose words come from a cue file.
+    static constexpr int MaxNotes = 24;      ///< Slots, for the notes that sound and those that still glow.
+    static constexpr int MaxLayers = 8;      ///< Places for the layers of the sound.
+    static constexpr int Senders = 5;        ///< The prefixes on the wire: /phos, /tot, /parh, /eph, /noct.
+    static constexpr int FromFile = Senders; ///< Added to a sender whose words come from a cue file.
+    /** The analysis as a sender (NoteGuess.h): what it guesses is shown, but no instrument has said it. */
+    static constexpr int   Analysis = 2 * Senders;
     static constexpr float LifeSecs = 30.f;    ///< So long a note or a layer stays without a word about it.
     static constexpr float LeastSecs = 0.15f;  ///< So long a note sounds at least, however soon its end arrived.
     static constexpr float RiseSecs = 0.05f;   ///< A note on its way up, per stage: nine tenths in 0.2 s.
@@ -125,13 +130,15 @@ public:
     static constexpr float ComeSecs = 0.8f;    ///< presence() on its way up, per stage: nine tenths in 3.1 s.
     static constexpr float GoSecs = 1.2f;      ///< presence() on its way down, per stage: nine tenths in 4.7 s.
     static constexpr float Gone = 0.002f;      ///< A level below this is over: half a step of an 8-bit picture.
+    static constexpr float TonalSecs = 0.5f;   ///< How tonal a layer is, if its name changes.
     static constexpr float LowPitch = 24.f;    ///< The pitch at the lower end of the shaders' seven octaves (C1).
     static constexpr float PitchSpan = 84.f;   ///< Seven octaves in semitones.
 
     /** One note, from its beginning until its ember is gone. */
     struct Note
     {
-        int        sender = 0;                ///< Whose it is: the prefix, plus #FromFile for a cue file's.
+        int sender = 0;                       ///< Whose it is: the prefix, plus #FromFile for a cue file's, or
+                                              ///< #Analysis.
         int        id = -1;                   ///< Its number at the sender; below zero the slot is free.
         NoteVoiceE voice = NoteVoiceE::OTHER; ///< The kind of voice, fixed when it begins.
         bool       on = false;                ///< Its sender has not ended it.
@@ -160,12 +167,17 @@ public:
         float bright = 0.f;      ///< The brightness, eased.
         float levelStage = 0.f;  ///< The first stage of the level.
         float brightStage = 0.f; ///< The first stage of the brightness.
+        float toTonal = 0.f;     ///< How tonal its name says it is, 0 noise .. 1 tone.
+        float tonal = 0.f;       ///< The same, eased.
+        float held = 0.f;        ///< How far the place has a layer, eased: 0 .. 1.  Its brightness and its tone count
+                                 ///< by it, so that neither jumps where the place is taken or becomes free.
+        float heldStage = 0.f;   ///< Its first stage.
         float quiet = 0.f;       ///< Seconds since its sender last spoke of it.
     };
 
     /**  A note begins, changes, is repeated or ends.
      *
-     * @param sender    Whose it is, 0..#Senders - 1, plus #FromFile for a cue file's. (in)
+     * @param sender    Whose it is, 0..#Senders - 1, plus #FromFile for a cue file's, or #Analysis. (in)
      * @param id        Its number at the sender, 0 or more. (in)
      * @param pitch     Its pitch, a MIDI number with fractions. (in)
      * @param velocity  How loud it is, 0..1; 0 ends it. (in)
@@ -237,7 +249,8 @@ public:
      * @param number  Its number at the sender, 0..#MaxLayers - 1. (in)
      * @param level   Its level, 0..1. (in)
      * @param bright  Its brightness, 0..1. (in)
-     * @param name    Its name; longer ones are cut. (in)
+     * @param name    Its name; longer ones are cut.  It counts as noise if it names percussion, noise or effects
+     *                (noteVoiceOf()), as tone if it names another voice, as something in between if it names none. (in)
      *
      * A layer stands at the place of its number.  Where another instrument's layer stands there already, it takes the
      * last free place, and none if there is none.
@@ -246,7 +259,10 @@ public:
     {
         if ( number < 0 || number >= MaxLayers )
             return;
-        Layer *l = nullptr;
+        const NoteVoiceE voice = noteVoiceOf( name );
+        const float      tonal = voice == NoteVoiceE::DRUM ? 0.1f : voice == NoteVoiceE::OTHER ? 0.5f
+                                                                                               : 0.9f;
+        Layer           *l = nullptr;
         for ( Layer &k : m_layer )
             if ( k.sender == sender && k.number == number )
                 l = &k;
@@ -257,13 +273,17 @@ public:
                 l = &m_layer[i];
             if ( l->sender >= 0 )
                 return;
-            *l = Layer();
             l->sender = sender;
             l->number = number;
-            l->bright = l->brightStage = bright; // nothing of it shows yet
+            if ( l->held < Gone ) // nothing of it shows yet; else it goes on from the one before
+            {
+                l->bright = l->brightStage = bright;
+                l->tonal = tonal;
+            }
         }
         l->toLevel = level;
         l->toBright = bright;
+        l->toTonal = tonal;
         l->quiet = 0.f;
         std::snprintf( l->name, sizeof( l->name ), "%s", name );
     }
@@ -271,9 +291,9 @@ public:
     /** The cue file has more to come: its notes and layers need no repeating. */
     void fileLives()
     {
-        for ( int i = 0; i < MaxNotes; ++i )
-            if ( m_note[i].sender >= FromFile )
-                m_note[i].quiet = 0.f;
+        for ( Note &n : m_note )
+            if ( n.sender >= FromFile && n.sender < Analysis )
+                n.quiet = 0.f;
         for ( Layer &l : m_layer )
             if ( l.sender >= FromFile )
                 l.quiet = 0.f;
@@ -326,21 +346,28 @@ public:
             }
         }
 
+        bool layers = false;
         for ( Layer &l : m_layer )
         {
+            follow( l.heldStage, l.held, l.sender >= 0 ? 1.f : 0.f, dt / LayerSecs );
             if ( l.sender < 0 )
                 continue;
             l.quiet += dt;
             const bool lives = l.quiet <= LifeSecs;
+            layers = layers || lives;
             follow( l.levelStage, l.level, lives ? l.toLevel : 0.f, dt / LayerSecs );
             follow( l.brightStage, l.bright, l.toBright, dt / LayerSecs );
+            l.tonal = l.toTonal + ( l.tonal - l.toTonal ) * std::exp( -dt / TonalSecs );
             if ( !lives && l.level < Gone && l.levelStage < Gone )
-                l = Layer();
+            {
+                l.sender = -1;
+                l.level = l.levelStage = 0.f;
+            }
         }
 
         m_sinceNote = sounding() > 0 ? 0.f : m_sinceNote + dt;
-        const bool speak = m_sinceNote < PauseSecs;
-        follow( m_presenceStage, m_presence, speak ? 1.f : 0.f, dt / ( speak ? ComeSecs : GoSecs ) );
+        m_presence.step( m_sinceNote < PauseSecs, dt );
+        m_layerPresence.step( layers, dt );
     }
 
     /**  One slot.
@@ -360,7 +387,7 @@ public:
      **/
     const Layer &layerAt( int i ) const { return m_layer[i]; }
 
-    /**  How many notes sound now, embers not counted.
+    /**  How many of the instruments' notes sound now: no embers, and not what the analysis guesses.
      *
      * @return
      *   0..#MaxNotes.
@@ -369,23 +396,30 @@ public:
     {
         int n = 0;
         for ( const Note &s : m_note )
-            n += s.id >= 0 && s.released < 0.f ? 1 : 0;
+            n += s.id >= 0 && s.sender < Analysis && s.released < 0.f ? 1 : 0;
         return n;
     }
 
-    /**  How many notes have begun since the program started: it counts up with each one.
+    /**  How many notes have begun since the program started, the analysis's among them: it counts up with each one.
      *
      * @return
      *   The number.
      **/
     int begun() const { return m_begun; }
 
-    /**  How far the notes speak for the music: 0 while none come, 1 while they do, over some seconds in between.
+    /**  How far the instruments' notes speak for the music: 0 while none come, 1 while they do, over some seconds in
+     * between.
      *
      * @return
-     *   0..1, to crossfade what the analysis guesses with what the notes say.
+     *   0..1, to crossfade what the analysis guesses with what the notes say.  Exactly 0 while nothing has been said.
      **/
-    float presence() const { return m_presence; }
+    float presence() const { return m_presence.shown; }
+    /**  The same for the instruments' layers, which come and go apart from the notes.
+     *
+     * @return
+     *   0..1.
+     **/
+    float layerPresence() const { return m_layerPresence.shown; }
 
     /**  The slots as the shaders get them.
      *
@@ -416,7 +450,40 @@ public:
         return last;
     }
 
+    /**  Two equal low-pass stages in a row, solved for a target that stands still during the step: no corner where the
+     * target jumps, no overshoot, the same at every frame rate.
+     *
+     * @param first   The first stage. (in,out)
+     * @param second  The second stage: the smooth value. (in,out)
+     * @param to      Where they go. (in)
+     * @param x       The step, in time constants of one stage. (in)
+     **/
+    static void follow( float &first, float &second, float to, float x )
+    {
+        const float keep = std::exp( -x );
+        second = to + ( second - to + ( first - to ) * x ) * keep;
+        first = to + ( first - to ) * keep;
+    }
+
 private:
+    /** How far somebody speaks: a crossfade that takes some seconds in either direction. */
+    struct Presence
+    {
+        float stage = 0.f; ///< Its first stage.
+        float shown = 0.f; ///< The crossfade, 0..1.
+        /**  One step.
+         *
+         * @param speaks  Somebody speaks. (in)
+         * @param dt      Seconds since the last one. (in)
+         **/
+        void step( bool speaks, float dt )
+        {
+            follow( stage, shown, speaks ? 1.f : 0.f, dt / ( speaks ? ComeSecs : GoSecs ) );
+            if ( !speaks && shown < 0.0005f ) // out of sight: from here on it is exactly as if nobody had spoken
+                stage = shown = 0.f;
+        }
+    };
+
     /**  The note a sender's number stands for, as long as it sounds or waits.
      *
      * @param sender  Whose number. (in)
@@ -490,25 +557,11 @@ private:
         n.top = n.level;
     }
 
-    /**  Two equal low-pass stages in a row, solved for a target that stands still during the step.
-     *
-     * @param first   The first stage. (in,out)
-     * @param second  The second stage: the smooth value. (in,out)
-     * @param to      Where they go. (in)
-     * @param x       The step, in time constants of one stage. (in)
-     **/
-    static void follow( float &first, float &second, float to, float x )
-    {
-        const float keep = std::exp( -x );
-        second = to + ( second - to + ( first - to ) * x ) * keep;
-        first = to + ( first - to ) * keep;
-    }
-
-    Note  m_note[MaxNotes];      ///< slot()
-    Note  m_wait[MaxNotes];      ///< The note that takes the slot once it is empty; Note::id below zero for none.
-    Layer m_layer[MaxLayers];    ///< layerAt()
-    int   m_begun = 0;           ///< begun()
-    float m_sinceNote = 1.0e6f;  ///< Seconds since a note sounded.
-    float m_presence = 0.f;      ///< presence()
-    float m_presenceStage = 0.f; ///< Its first stage.
+    Note     m_note[MaxNotes];     ///< slot()
+    Note     m_wait[MaxNotes];     ///< The note that takes the slot once it is empty; Note::id below zero for none.
+    Layer    m_layer[MaxLayers];   ///< layerAt()
+    int      m_begun = 0;          ///< begun()
+    float    m_sinceNote = 1.0e6f; ///< Seconds since an instrument's note sounded.
+    Presence m_presence;           ///< presence()
+    Presence m_layerPresence;      ///< layerPresence()
 };

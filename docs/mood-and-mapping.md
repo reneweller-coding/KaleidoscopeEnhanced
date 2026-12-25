@@ -235,6 +235,16 @@ gelten. `Source/ScoreNotes.h` hält daraus bis zu 24 Töne, jeder mit weichem
 Anfang und einem Nachglühen. Wovon der Sender 30 Sekunden lang nichts mehr
 sagt, das verklingt.
 
+Solange Töne kommen, stehen Harmonie und Melodie aller Szenen (`chroma`,
+`harmonicChange`, `chromaHue`, `melodyPitch`, `melodyConf`, `melodyNote` und was
+die Aufbereitung daraus macht) auf diesen Tönen statt auf der Schätzung,
+überblendet über einige Sekunden in beide Richtungen
+(`Source/ScoreHarmony.h`). Der Szenenplan hört davon nichts, er liest weiter
+die Analyse. Spricht kein Instrument, meldet die Analyse selbst einige leise,
+träge Töne (`Source/NoteGuess.h`), damit Szenen, die jedem Ton einen Platz
+geben (`audioNotes`), nicht leer bleiben. Die Schichten liegen in
+`audioSoundLayerLevel`, `audioSoundLayerBright` und `audioSoundLayerTonal`.
+
 Die Cues füttern **genau die zwei steigenden Flanken**, die die Audioanalyse
 seit jeher füttert (`Tick::sectionCount`, `Tick::dropCount`) plus die
 Downbeat-Flagge. Damit gelten alle Sicherungen des Schedulers unverändert: ein

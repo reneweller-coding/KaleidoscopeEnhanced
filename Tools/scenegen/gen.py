@@ -3908,6 +3908,9 @@ def assemble(name):
             out.append("uniform vec3 %s;" % a)                 # the engine sets these per band (glUniform3f)
         else:
             out.append("uniform float %s[%s];" % m.groups() if m else "uniform float %s;" % a)
+    notes = re.search(r"\bnote(Pitch|Voice|Light|Ember)\s*\(", src)        # the notes that sound (note_lib.glsl)
+    if notes:
+        out += ["uniform vec4 audioNotes[24];", "uniform int audioNoteCount;"]
     out.append("")
     for q in params + ["hueP"]:
         out.append("uniform float %s;" % q)
@@ -3954,6 +3957,8 @@ def assemble(name):
         if re.search(r"\bmirrorVoices\s*\(", src) and not re.search(r"\bvoiceRoles\s*\(", src):   # their knob, as in VOICE_LIB
             out.append("uniform float voiceP;")
         out.append(MIRROR_TAP + io.open(os.path.join(SP, "mirror_lib.glsl"), encoding="utf-8").read())
+    if notes:
+        out.append(io.open(os.path.join(SP, "note_lib.glsl"), encoding="utf-8").read())
     if re.search(r"\blabActs\s*\(", src):                  # a lab in acts: the slots' constants, then the acts and rooms
         out.append(LAB_LIB + "\n" + io.open(os.path.join(SP, "labact_lib.glsl"), encoding="utf-8").read())
     if re.search(r"\bvoiceRoles\s*\(", src):

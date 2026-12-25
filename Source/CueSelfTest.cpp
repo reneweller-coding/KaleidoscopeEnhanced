@@ -28,6 +28,7 @@
 #include "VoyagePlanner.h"
 #include "MidiInput.h"
 #include "MeshImport.h"
+#include "NoteGuess.h"
 #include "QrCode.h"
 #include "AudioAnalyzer.h"
 #include "AudioConditioner.h"
@@ -1000,6 +1001,505 @@ void noteStateChecks()
             own += s.layerAt( i ).sender == 1 ? 1 : 0;
         check( own == ScoreNotes::MaxLayers - 1 && s.layerAt( 2 ).sender == 0, "eight layers, and no more" );
     }
+}
+
+/** A piece as an instrument would say it: when each note sounds, its pitch, its strength, its voice. */
+struct SaidNote
+{
+    float      from;     ///< It begins, in seconds.
+    float      to;       ///< It ends.
+    float      pitch;    ///< A MIDI number.
+    float      velocity; ///< 0..1.
+    NoteVoiceE voice;    ///< Who plays it.
+};
+
+/**  Says what sounds at a time: every note that does, again and again, and the end of every one that does not.
+ *
+ * @param notes  Who is told. (in,out)
+ * @param piece  The piece. (in)
+ * @param t      The time in seconds. (in)
+ **/
+void sayNotes( ScoreNotes &notes, const std::vector<SaidNote> &piece, float t )
+{
+    for ( size_t i = 0; i < piece.size(); ++i )
+    {
+        const SaidNote &n = piece[i];
+        notes.note( 0, static_cast<int>( i ), n.pitch, t >= n.from && t < n.to ? n.velocity : 0.f, n.voice );
+    }
+}
+
+/**  A chord: the same beginning, end, strength and voice for several pitches.
+ *
+ * @param piece     Receives the notes. (in,out)
+ * @param from      It begins, in seconds. (in)
+ * @param to        It ends. (in)
+ * @param pitches   Its pitches. (in)
+ * @param velocity  Its strength. (in)
+ * @param voice     Who plays it. (in)
+ **/
+void addChord( std::vector<SaidNote> &piece, float from, float to, std::initializer_list<int> pitches, float velocity,
+               NoteVoiceE voice )
+{
+    for ( const int p : pitches )
+        piece.push_back( { from, to, static_cast<float>( p ), velocity, voice } );
+}
+
+/**  What an analysis may make of a dense mix: loudness and timbre that move, a chroma without a peak, no tune.
+ *
+ * @param t  The time in seconds. (in)
+ *
+ * @return
+ *   Its snapshot: calm music, or taken for it.
+ **/
+AudioFeatures denseMix( float t )
+{
+    AudioFeatures f;
+    f.musicPresence = 1.f;
+    f.ambientFactor = 1.f;
+    f.overallLevel = 0.4f + 0.05f * std::sin( 0.31f * t );
+    f.spectralSpread = 0.14f + 0.02f * std::sin( 0.23f * t );
+    f.spectralFlux = 0.02f + 0.01f * std::sin( 2.9f * t );
+    f.harmonicChange = 0.05f + 0.03f * std::sin( 1.3f * t );
+    f.chromaHue = 0.62f;
+    f.melodyPitch = 0.2f;
+    for ( int c = 0; c < 12; ++c )
+        f.chroma[c] = ( 1.f + 0.4f * std::sin( 0.7f * t + 2.4f * static_cast<float>( c ) ) ) / 12.f;
+    for ( int b = 0; b < AudioFeatures::SpectrumBands; ++b )
+        f.spectrum[b] = 0.5f + 0.3f * std::sin( 0.5f * t + static_cast<float>( b ) );
+    return f;
+}
+
+/**  The largest step a value has made from one frame to the next. */
+struct StepWatch
+{
+    float was = 0.f;     ///< The value in the last frame.
+    float most = 0.f;    ///< The largest step.
+    bool  begun = false; ///< There was a last frame.
+    /**  One frame.
+     *
+     * @param now  The value. (in)
+     **/
+    void see( float now )
+    {
+        most = begun ? std::max( most, std::fabs( now - was ) ) : 0.f;
+        was = now;
+        begun = true;
+    }
+};
+
+/** Harmony and tune from the notes instead of from the analysis (ScoreHarmony.h, AudioConditioner::Context::notes):
+ * exact, on the analysis's scales, and never with a jump, whoever begins or stops talking. */
+void noteHarmonyChecks()
+{
+    printf( "\nharmony and tune from the notes (ScoreHarmony.h)\n" );
+    const NoteVoiceE Lead = NoteVoiceE::LEAD, Pad = NoteVoiceE::PAD, Drone = NoteVoiceE::DRONE;
+    const float      dt = 1.f / 60.f;
+
+    // ---- chords and a tune over a drone, in a mix in which the analysis finds neither
+    {
+        std::vector<SaidNote> piece;
+        addChord( piece, 0.f, 60.f, { 36, 43 }, 0.5f, Drone );
+        const std::initializer_list<int> chords[4] = {
+            { 60, 64, 67, 72 }, { 60, 65, 69, 77 }, { 57, 60, 64, 76 }, { 59, 62, 67, 74 } }; // C F Am G
+        for ( int k = 0; k < 8; ++k )
+            addChord( piece, 6.f + 6.f * k, 12.f + 6.f * k, chords[k % 4], 0.5f, Pad );
+        static const int Tune[8] = { 84, 79, 81, 77, 76, 72, 74, 91 }; // the last lies above the analysis's scale
+        for ( int k = 0; k < 16; ++k )
+            addChord( piece, 8.f + 3.f * k, 9.6f + 3.f * k, { Tune[k % 8] }, 0.6f, Lead );
+
+        ScoreNotes                notes;
+        AudioConditioner          cond;
+        AudioConditioner::Context ctx;
+        ctx.notes = &notes;
+        int   right = 0, asked = 0, chord_pulses = 0, strokes = 0, sung = 0;
+        float advance[2] = {}, worst = 0.f, ring = 0.f, sure = 1.f;
+        bool  chord_up = false, stroke_up = false;
+        for ( int i = 0; i < 60 * 53 + 54; ++i ) // to just before the last chord ends
+        {
+            const float t = i * dt;
+            sayNotes( notes, piece, t );
+            notes.advance( dt );
+            const AudioFeatures f = cond.update( denseMix( t ), dt, ctx );
+            advance[i < 60 * 10 ? 0 : 1] = f.harmAdvance;
+            if ( i < 60 * 10 )
+                continue;
+            chord_pulses += f.kickVis > 0.45f && !chord_up ? 1 : 0;
+            chord_up = f.kickVis > ( chord_up ? 0.3f : 0.45f );
+            strokes += f.snareVis > 0.55f && !stroke_up ? 1 : 0;
+            stroke_up = f.snareVis > ( stroke_up ? 0.35f : 0.55f );
+            if ( i % 360 == 354 ) // just before the next chord: the classes that sound, and nothing else
+            {
+                float least = 1.f, most = 0.f;
+                for ( int c = 0; c < 12; ++c )
+                {
+                    bool sounds = false;
+                    for ( const SaidNote &n : piece )
+                        sounds = sounds || ( t >= n.from && t < n.to && static_cast<int>( n.pitch ) % 12 == c );
+                    least = sounds ? std::min( least, f.chromaVis[c] ) : least;
+                    most = sounds ? most : std::max( most, f.chromaVis[c] );
+                }
+                right += least > 0.06f && most < 0.02f ? 1 : 0;
+                ++asked;
+            }
+            if ( i >= 480 && ( i - 480 ) % 180 == 90 ) // a second and a half into a note of the tune
+            {
+                const int   k = ( i - 480 ) / 180;
+                const float pitch = static_cast<float>( Tune[k % 8] - ( k >= 7 ? 12 : 0 ) );
+                const float to = tones::melodyScale( tones::hzOf( pitch ) );
+                worst = std::max( worst, std::fabs( f.melodyPitch - to ) );
+                ring = std::max(
+                    ring, std::fabs( f.melody[( static_cast<int>( f.melodyHead * 96.f + 0.5f ) + 95 ) % 96] - to ) );
+                sure = std::min( sure, f.melodyConf );
+                ++sung;
+            }
+        }
+        const float per_chord = ( advance[1] - advance[0] ) / 7.f;
+        check( asked == 7 && right == asked, "the chroma has the classes that are said to sound, and no other",
+               std::to_string( right ) + " of " + std::to_string( asked ) + " chords" );
+        check(
+            chord_pulses == 7 && per_chord > 0.4f && per_chord < 1.2f,
+            "every change of the chord over a held drone lights what the kick lights in calm music, and the harmony goes on",
+            std::to_string( chord_pulses ) + " pulses for 7 changes, " + std::to_string( per_chord ).substr( 0, 4 )
+                + " a change" );
+        check(
+            sung == 14 && worst < 0.01f && ring < 0.001f && sure > 0.95f,
+            "the tune is the lead's note on the analysis's scale; a voice above it is shown an octave down and stays",
+            "off by " + std::to_string( worst ).substr( 0, 6 ) + " at most" );
+        check( strokes == 15, "every note of the tune lights what the snare lights",
+               std::to_string( strokes ) + " strokes for 15 notes" );
+    }
+
+    // ---- a line above a chord that stays, and an arpeggio
+    {
+        std::vector<SaidNote> piece;
+        addChord( piece, 0.f, 40.f, { 36, 48, 60, 63, 67 }, 0.5f, Pad );
+        static const int Line[7] = { 72, 74, 75, 79, 77, 80, 70 };
+        for ( int k = 0; k < 76; ++k )
+            addChord( piece, 2.f + 0.5f * k, 2.4f + 0.5f * k, { Line[k % 7] }, 0.7f, Lead );
+        for ( int k = 0; k < 200; ++k ) // from 40 s on arpeggios alone: twenty seconds of C, twenty of A flat
+            addChord( piece, 40.f + 0.2f * k, 40.15f + 0.2f * k,
+                      { ( k < 100 ? 60 : 56 ) + ( k % 3 ) * ( k % 3 == 1 ? 4 : 0 ) + ( k % 3 == 2 ? 7 : 0 ) }, 0.7f,
+                      Lead );
+        ScoreNotes                notes;
+        AudioConditioner          cond;
+        AudioConditioner::Context ctx;
+        ctx.notes = &notes;
+        float at[5] = {};
+        for ( int i = 0; i <= 60 * 80; ++i )
+        {
+            const float t = i * dt;
+            sayNotes( notes, piece, t );
+            notes.advance( dt );
+            const float a = cond.update( denseMix( t ), dt, ctx ).harmAdvance;
+            at[0] = i == 60 * 5 ? a : at[0];
+            at[1] = i == 60 * 39 ? a : at[1];
+            at[2] = i == 60 * 48 ? a : at[2];
+            at[3] = i == 60 * 59 ? a : at[3];
+            at[4] = a;
+        }
+        check( at[1] - at[0] < 0.15f && at[3] - at[2] < 0.15f && at[4] - at[3] > 0.2f && at[4] - at[3] < 1.5f,
+               "a tune above a held chord is no change of the harmony, an arpeggio is one chord, the next one a change",
+               std::to_string( at[1] - at[0] ).substr( 0, 4 ) + " / " + std::to_string( at[3] - at[2] ).substr( 0, 4 )
+                   + " / " + std::to_string( at[4] - at[3] ).substr( 0, 4 ) );
+    }
+
+    // ---- one quiet note over a drone; and a piece so quiet that the analysis takes it for silence
+    {
+        std::vector<SaidNote> piece;
+        addChord( piece, 0.f, 60.f, { 36, 43 }, 0.6f, Drone );
+        piece.push_back( { 20.f, 22.f, 75.f, 0.15f, Lead } );
+        ScoreNotes                notes;
+        AudioConditioner          cond, deaf;
+        AudioConditioner::Context ctx, alone;
+        ctx.notes = &notes;
+        float before = 0.f, after = 0.f, stroke = 0.f, unheard = 0.f;
+        for ( int i = 0; i < 60 * 24; ++i )
+        {
+            const float   t = i * dt;
+            AudioFeatures in = denseMix( t );
+            in.musicPresence = 0.2f;
+            sayNotes( notes, piece, t );
+            notes.advance( dt );
+            const AudioFeatures f = cond.update( in, dt, ctx ), g = deaf.update( in, dt, alone );
+            if ( t < 19.f )
+                continue;
+            before = t < 20.f ? std::max( before, std::max( f.chromaVis[3], f.snareVis ) ) : before;
+            after = std::max( after, f.chromaVis[3] );
+            stroke = std::max( stroke, f.snareVis );
+            unheard = std::max( unheard, g.snareVis );
+        }
+        check( before < 0.02f && after > 0.15f && stroke > 0.6f && unheard < 0.01f,
+               "a single quiet note over a drone has a share of the chroma and a stroke of its own, and the quietest "
+               "piece is music",
+               std::to_string( after ).substr( 0, 4 ) + " and " + std::to_string( stroke ).substr( 0, 4 ) );
+    }
+
+    // ---- an instrument begins in the middle of other music, stops dead, begins again: nothing jumps
+    {
+        std::vector<SaidNote> piece;
+        for ( float from : { 5.f, 60.f } )
+        {
+            addChord( piece, from, from + 10.f, { 62, 66, 69 }, 0.9f, Pad );
+            for ( int k = 0; k < 18; ++k )
+                addChord( piece, from + 0.5f * k, from + 0.4f + 0.5f * k, { k % 2 ? 86 : 62 }, 1.f, Lead );
+        }
+        ScoreNotes                notes;
+        AudioConditioner          cond;
+        AudioConditioner::Context ctx;
+        ctx.notes = &notes;
+        StepWatch vis[12], slow[12], change, hue, height, sure, lean, kick, snare;
+        float     none = -1.f;
+        bool      exact = true;
+        for ( int i = 0; i < 60 * 75; ++i )
+        {
+            const float t = i * dt;
+            sayNotes( notes, piece, t );
+            notes.advance( dt );
+            AudioFeatures in = denseMix( t );
+            in.chroma[1] += 0.5f; // what it guesses is far from what is said
+            in.melodyConf = 0.9f;
+            in.melodyNote = in.melodyPitch = 0.1f;
+            const AudioFeatures f = cond.update( in, dt, ctx );
+            if ( i > 60 ) // the conditioner's own first second
+            {
+                for ( int c = 0; c < 12; ++c )
+                {
+                    vis[c].see( f.chromaVis[c] );
+                    slow[c].see( f.chromaSlow[c] );
+                }
+                change.see( f.harmonicChange );
+                hue.see( f.chromaHue );
+                height.see( f.melodyPitch );
+                sure.see( f.melodyConf );
+                lean.see( f.melodyLean );
+                kick.see( f.kickVis );
+                snare.see( f.snareVis );
+            }
+            // fifteen seconds after the first end the analysis has the word again, to the last bit
+            if ( t > 45.f && t < 60.f )
+            {
+                none = std::max( none, notes.presence() );
+                exact = exact && memcmp( f.chroma, in.chroma, sizeof( f.chroma ) ) == 0
+                        && f.melodyPitch == in.melodyPitch && f.melodyConf == in.melodyConf;
+            }
+        }
+        float chroma = 0.f, shape = 0.f;
+        for ( int c = 0; c < 12; ++c )
+        {
+            chroma = std::max( chroma, vis[c].most );
+            shape = std::max( shape, slow[c].most );
+        }
+        check( chroma < 0.035f && shape < 0.008f && hue.most < 0.00095f && change.most < 0.043f,
+               "an instrument that begins, stops dead and begins again moves the harmony without a jump",
+               "largest steps a frame: classes " + std::to_string( chroma ).substr( 0, 5 ) + ", the slow ones "
+                   + std::to_string( shape ).substr( 0, 6 ) + ", change "
+                   + std::to_string( change.most ).substr( 0, 5 ) );
+        check( height.most < 0.04f && sure.most < 0.08f && lean.most < 0.04f && kick.most < 0.035f
+                   && snare.most < 0.035f,
+               "nor does the tune, nor the light of the changes and the strokes",
+               "height " + std::to_string( height.most ).substr( 0, 5 ) + ", sure "
+                   + std::to_string( sure.most ).substr( 0, 5 ) + ", lean " + std::to_string( lean.most ).substr( 0, 5 )
+                   + ", light " + std::to_string( std::max( kick.most, snare.most ) ).substr( 0, 5 ) );
+        check( none == 0.f && exact, "some seconds after the last note the analysis has the word again, to the bit" );
+    }
+
+    // ---- nobody says a note: not one bit is different
+    {
+        ScoreNotes                silent, guessed;
+        AudioConditioner          plain, with, beside;
+        AudioConditioner::Context ctx, ctx_with, ctx_beside;
+        ctx_with.notes = &silent;
+        ctx_beside.notes = &guessed;
+        bool same = true, shown = true;
+        for ( int i = 0; i < 60 * 40; ++i )
+        {
+            const float   t = i * dt;
+            AudioFeatures in;
+            memset( static_cast<void *>( &in ), 0, sizeof( in ) );
+            const AudioFeatures mix = denseMix( t );
+            memcpy( static_cast<void *>( &in ), &mix, sizeof( in ) );
+            in.harmonicChange = 0.5f + 0.5f * std::sin( 0.9f * t );
+            in.melodyNote = std::sin( 0.4f * t ) > 0.f ? 0.5f + 0.2f * std::sin( 1.1f * t ) : 0.f;
+            in.melodyConf = in.melodyNote > 0.f ? 1.f : 0.f;
+            in.soundLayerLevel[2] = 0.5f + 0.5f * std::sin( t );
+            silent.advance( dt );
+            guessed.note( ScoreNotes::Analysis, 3, 60.f, 0.5f, Pad );
+            guessed.advance( dt );
+            ctx.globalTime = ctx_with.globalTime = ctx_beside.globalTime = t;
+            const AudioFeatures a = plain.update( in, dt, ctx ), b = with.update( in, dt, ctx_with );
+            AudioFeatures       c = beside.update( in, dt, ctx_beside );
+            shown = shown && c.noteCount == 1 && c.notes[1] == guessed.slot( 0 ).level;
+            memset( c.notes, 0, sizeof( c.notes ) );
+            c.noteCount = 0;
+            same = same && memcmp( &a, &b, sizeof( a ) ) == 0 && memcmp( &a, &c, sizeof( a ) ) == 0;
+        }
+        check( same && shown && guessed.slot( 0 ).level > 0.49f && guessed.presence() == 0.f,
+               "without an instrument's notes everything is as it was, to the bit; what the analysis guesses is shown "
+               "but speaks for nobody" );
+    }
+}
+
+/** The layers an instrument says over the ones that are there (AudioConditioner::ToldLayers), crossfaded both ways. */
+void soundLayerChecks()
+{
+    printf( "\nthe layers of the sound (ScoreNotes.h, AudioConditioner)\n" );
+    const float               dt = 1.f / 60.f;
+    ScoreNotes                notes;
+    AudioConditioner          cond;
+    AudioConditioner::Context ctx;
+    ctx.notes = &notes;
+    StepWatch level[8], bright[8];
+    bool      before = true, during = true, after = true;
+    for ( int i = 0; i < 60 * 90; ++i )
+    {
+        const float   t = i * dt;
+        AudioFeatures in;
+        in.musicPresence = 1.f;
+        for ( int k = 0; k < 5; ++k ) // five that somebody has learnt
+        {
+            in.soundLayerLevel[k] = 0.5f + 0.3f * std::sin( 0.5f * t + static_cast<float>( k ) );
+            in.soundLayerBright[k] = 0.1f + 0.2f * static_cast<float>( k );
+            in.soundLayerTonal[k] = 0.3f;
+        }
+        if ( t > 10.f && t < 30.f && i % 6 == 0 ) // an instrument says three, ten times a second
+        {
+            notes.layer( 0, 0, 0.8f, 0.2f, "Foundation" );
+            notes.layer( 0, 1, 0.4f + 0.1f * std::sin( t ), 0.5f, "Noise bed" );
+            notes.layer( 0, 2, 0.6f, 0.9f, "Haze" );
+        }
+        notes.advance( dt );
+        const AudioFeatures f = cond.update( in, dt, ctx );
+        const auto          same = [&]
+        {
+            return memcmp( f.soundLayerLevel, in.soundLayerLevel, sizeof( f.soundLayerLevel ) ) == 0
+                   && memcmp( f.soundLayerBright, in.soundLayerBright, sizeof( f.soundLayerBright ) ) == 0
+                   && memcmp( f.soundLayerTonal, in.soundLayerTonal, sizeof( f.soundLayerTonal ) ) == 0;
+        };
+        before = before && ( t > 10.f || same() );
+        after = after && ( t < 85.f || same() );
+        if ( i == 60 * 28 )
+            during = std::fabs( f.soundLayerLevel[0] - 0.8f ) < 0.01f
+                     && std::fabs( f.soundLayerBright[0] - 0.2f ) < 0.01f && f.soundLayerTonal[0] > 0.85f
+                     && f.soundLayerTonal[1] < 0.15f && std::fabs( f.soundLayerTonal[2] - 0.5f ) < 0.05f
+                     && f.soundLayerLevel[3] < 0.01f && f.soundLayerLevel[4] < 0.01f && notes.presence() == 0.f;
+        for ( int k = 0; k < 8; ++k )
+        {
+            level[k].see( f.soundLayerLevel[k] );
+            bright[k].see( f.soundLayerBright[k] );
+        }
+    }
+    float loud = 0.f, light = 0.f;
+    for ( int k = 0; k < 8; ++k )
+    {
+        loud = std::max( loud, level[k].most );
+        light = std::max( light, bright[k].most );
+    }
+    check( before && during && after,
+           "an instrument's layers take the places of the learnt ones, their names say what is noise; afterwards the "
+           "learnt ones are back, to the bit" );
+    // an eased step of 0.8 is 0.041 a frame where it is steepest
+    check( loud < 0.045f && light < 0.03f, "and they come and go without a jump",
+           "largest steps a frame " + std::to_string( loud ).substr( 0, 5 ) + " and "
+               + std::to_string( light ).substr( 0, 5 ) );
+}
+
+/** The analysis as a sender of notes (NoteGuess.h): few, quiet, steady -- and silent where somebody knows better. */
+void noteGuessChecks()
+{
+    printf( "\nthe analysis as a sender of notes (NoteGuess.h)\n" );
+    const float dt = 1.f / 60.f;
+    /** What a run of the guesses showed. */
+    struct Shown
+    {
+        int   late = 0;      ///< Notes that began after the first five seconds.
+        int   most = 0;      ///< Notes that sounded at once.
+        float loudest = 0.f; ///< The highest level.
+        float spoke = 0.f;   ///< The highest presence().
+    };
+    // The chroma of a held sound: some classes that stand out, and flutter over all twelve.
+    const auto listen = [&]( std::initializer_list<int> classes, float share, float flutter, float music )
+    {
+        Shown      s;
+        ScoreNotes notes;
+        NoteGuess  guess;
+        int        early = 0;
+        for ( int i = 0; i < 60 * 60; ++i )
+        {
+            const float   t = i * dt;
+            AudioFeatures in = denseMix( t );
+            in.musicPresence = music;
+            float sum = 0.f;
+            for ( int c = 0; c < 12; ++c )
+            {
+                const float x = static_cast<float>( c );
+                in.chroma[c] = 0.05f * ( 1.f + flutter * std::sin( 7.f * t + 2.1f * x ) * std::sin( 0.9f * t + x ) );
+            }
+            for ( const int c : classes )
+                in.chroma[c] += share * ( 1.f + 0.4f * std::sin( 5.f * t + static_cast<float>( c ) ) );
+            for ( float v : in.chroma )
+                sum += v;
+            for ( float &v : in.chroma )
+                v /= sum;
+            guess.step( in, notes, dt );
+            notes.advance( dt );
+            int now = 0;
+            for ( int k = 0; k < ScoreNotes::MaxNotes; ++k )
+            {
+                now += notes.slot( k ).id >= 0 && notes.slot( k ).released < 0.f ? 1 : 0;
+                s.loudest = std::max( s.loudest, notes.slot( k ).level );
+            }
+            s.most = std::max( s.most, now );
+            s.spoke = std::max( s.spoke, notes.presence() );
+            early = i == 60 * 5 ? notes.begun() : early;
+        }
+        s.late = notes.begun() - early;
+        return s;
+    };
+    const Shown drone = listen( { 9, 4 }, 0.5f, 0.8f, 1.f ), chord = listen( { 0, 3, 7, 10, 2 }, 0.4f, 0.8f, 1.f );
+    const Shown noise = listen( {}, 0.f, 1.f, 1.f ), speech = listen( { 9, 4 }, 0.5f, 0.8f, 0.3f );
+    check( drone.most == 2 && drone.late == 0 && drone.loudest > 0.2f && drone.loudest <= 0.6f && drone.spoke == 0.f,
+           "a drone of two tones shows two quiet places, and they stay",
+           "at most " + std::to_string( drone.loudest ).substr( 0, 4 ) );
+    check( chord.most <= NoteGuess::MostClasses && chord.most >= 3 && chord.late == 0,
+           "a chord of five shows no more than four, and none take turns",
+           std::to_string( chord.most ) + " places, " + std::to_string( chord.late ) + " late" );
+    check( noise.most == 0 && speech.most == 0, "noise shows none, and neither does somebody talking" );
+
+    // ---- a tune, and an instrument that says its notes from some point on
+    ScoreNotes notes;
+    NoteGuess  guess;
+    int        begun[2] = {}, other = 0;
+    float      heard = 0.f, left = 0.f;
+    for ( int i = 0; i < 60 * 40; ++i )
+    {
+        const float   t = i * dt;
+        AudioFeatures in = denseMix( t );
+        const int     k = static_cast<int>( t ); // a note a second, of eight tenths of one; between them it stumbles
+        const float   in_note = t - static_cast<float>( k );
+        in.chroma[( 2 * ( k % 5 ) ) % 12] += 0.2f;
+        in.melodyConf = 1.f;
+        in.melodyNote = in_note < 0.8f ? tones::melodyScale( tones::hzOf( 60.3f + 2.f * ( k % 5 ) ) )
+                                       : 0.3f + 0.1f * static_cast<float>( i % 3 );
+        guess.step( in, notes, dt );
+        if ( t > 20.f )
+            notes.note( 0, 1, 50.f, 0.7f, NoteVoiceE::PAD );
+        notes.advance( dt );
+        begun[t < 20.f ? 0 : 1] = notes.begun();
+        for ( int s = 0; s < ScoreNotes::MaxNotes; ++s )
+        {
+            const ScoreNotes::Note &n = notes.slot( s );
+            if ( n.id < 0 || n.sender != ScoreNotes::Analysis )
+                continue;
+            heard = t < 20.f ? std::max( heard, n.level ) : heard;
+            left = t > 30.f ? std::max( left, n.level ) : left;
+            other += t < 20.f && n.age < 1.5f * dt && std::fabs( n.toPitch - ( 60.f + 2.f * ( k % 5 ) ) ) > 0.1f ? 1
+                                                                                                                 : 0;
+        }
+    }
+    check( begun[0] >= 19 && begun[0] <= 21 && other == 0 && heard > 0.3f && heard <= 0.6f,
+           "a tune shows a note for each of its own, and none for what is heard between them",
+           std::to_string( begun[0] ) + " in 20 s" );
+    check( left == 0.f && notes.presence() > 0.99f, "what the analysis guesses is gone once an instrument speaks" );
 }
 
 /**  The building blocks of a show that runs for days (LongRunVariety.h): the scene memory, the lab clock, the novelty
@@ -5663,6 +6163,9 @@ int runCueSelfTest()
     noteWireChecks();
     noteCueChecks();
     noteStateChecks();
+    noteHarmonyChecks();
+    soundLayerChecks();
+    noteGuessChecks();
     longRunChecks();
     voyageChecks();
     storyChecks();

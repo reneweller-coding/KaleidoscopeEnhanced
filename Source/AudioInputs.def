@@ -11,14 +11,17 @@
  *  handbook and the comments of the shaders' uniforms (Tools/audio_inputs.py).
  *
  *  To add an input, give AudioFeatures a field for it (the analyser or the conditioner fills it) and add one row
- *  AUDIO_INPUT or AUDIO_ARRAY here, anywhere above the rows FORMULA_INPUT.  Then run `python Tools/audio_inputs.py`: it
- *  writes the handbook's table, and with `--check` (in the release check and on every push) finds what was forgotten.
+ *  AUDIO_INPUT, AUDIO_ARRAY or AUDIO_VECTORS here, anywhere above the rows FORMULA_INPUT.  Then run
+ *  `python Tools/audio_inputs.py`: it writes the handbook's table, and with `--check` (in the release check and on
+ *  every push) finds what was forgotten.
  *
  *  AUDIO_INPUT( id, uniform, formula, value, speed, range, meaning )
  *      one number, for shaders (`uniform float <uniform>`) and for formulas (the variable <formula>; "": none);
  *      value: an expression of the AudioFeatures f
  *  AUDIO_ARRAY( id, uniform, count, value, speed, range, meaning )
  *      numbers in a row (`uniform float <uniform>[count]`); value: the first of them
+ *  AUDIO_VECTORS( id, uniform, count, value, speed, range, meaning )
+ *      four numbers for each of a row of places (`uniform vec4 <uniform>[count]`); value: the first of them
  *  HOST_INPUT( id, uniform, type, source, speed, range, meaning )
  *      what EffectShader::applyAudioFeatures() sets by hand: vectors, textures, the engine's own state; source: words
  *  FORMULA_INPUT( id, formula, value, speed, range, meaning )
@@ -38,6 +41,9 @@
 #endif
 #ifndef AUDIO_ARRAY
 #define AUDIO_ARRAY( id, uniform, count, value, speed, range, meaning )
+#endif
+#ifndef AUDIO_VECTORS
+#define AUDIO_VECTORS( id, uniform, count, value, speed, range, meaning )
 #endif
 #ifndef HOST_INPUT
 #define HOST_INPUT( id, uniform, type, source, speed, range, meaning )
@@ -334,6 +340,12 @@ AUDIO_INPUT( BASSLEAN, "audioBassLean", "bassLean", f.bassLean, SLOW, "-1..1",
 AUDIO_INPUT( BASSCONF, "audioBassConf", "bassConf", f.bassConf, SLOW, "0..1",
              "How much of the last seconds had a clear bass note, 0..1." )
 
+// ---- the notes that sound, as an instrument says them or as the analysis guesses them (docs/score-notes.md) ----
+AUDIO_VECTORS( NOTES, "audioNotes", AudioFeatures::Notes, f.notes, MEDIUM, "pitch, level, age, voice",
+               "The notes that sound: x pitch (0 C1 .. 1 C8), y level, z age in seconds, w voice plus its fading." )
+HOST_INPUT( NOTECOUNT, "audioNoteCount", "int", "AudioFeatures::noteCount", STEP, "0..24",
+            "So many places of audioNotes have to be looked at; the rest is dark." )
+
 // ---- for formulas alone (these rows stand last) ----
 FORMULA_INPUT( TIME, "time", timeVal, CLOCK, "seconds",
                "Seconds since this activation, plus a rolled start (the shaders' time)." )
@@ -354,5 +366,6 @@ FORMULA_INPUT( SEED3, "seed3", seeds[2], FIXED, "0..1",
 
 #undef AUDIO_INPUT
 #undef AUDIO_ARRAY
+#undef AUDIO_VECTORS
 #undef HOST_INPUT
 #undef FORMULA_INPUT
