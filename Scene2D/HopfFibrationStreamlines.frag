@@ -81,6 +81,25 @@ vec3 imgPalette( float t )
     return mix( vec3( pg ), pc, 0.55 + 0.45 * audioValence );
 }
 
+/**  The fibres' ribs: how far a point lies from the nearest streamline.
+ *
+ * @param d          The difference of the two angles on the sphere. (in)
+ * @param t          The scene's time. (in)
+ * @param fiberDens  Fibre density knob. (in)
+ *
+ * @return
+ *   0 on a streamline, 1 between two.
+ *
+ * Two whole numbers of ribs, the brighter music fading the finer set in: a number in between -- the centroid scaled it
+ * until 25.12.2026 -- does not close where the angles jump, and every rib slid with the sound.
+ **/
+float hopfRib( float d, float t, float fiberDens )
+{
+    float n = floor( 12.0 * fiberDens + 0.5 ), m = floor( 18.0 * fiberDens + 0.5 );
+    return mix( abs( sin( 0.5 * d * n + t * 4.0 ) ), abs( sin( 0.5 * d * m + t * 4.0 ) ),
+                clamp( audioCentroid, 0.0, 1.0 ) );
+}
+
 /**  Distance estimator for nested Hopf fiber tori in 3D
  *
  * @param p           The point. (in)
@@ -109,7 +128,7 @@ float mapHopf( vec3 p, float t, float fiberDens, float tubeR, out float fiberPha
     float d_tor = abs( length( vec2( length( p.xy ) - 1.6, p.z ) ) - 0.7 ) - tubeR;
 
     // Streamline periodic ribs
-    float stream_rib = abs( sin( ( u - v ) * ( 6.0 * fiberDens ) + t * 4.0 ) );
+    float stream_rib = hopfRib( u - v, t, fiberDens );
     return d_tor + stream_rib * 0.04;
 }
 
@@ -162,7 +181,6 @@ void main()
     // Brightness packs more streamline ribs onto each fiber. Only the (u-v)
     // frequency is scaled -- the t*4.0 flow phase inside stream_rib is a separate
     // summand, so the ribs keep sliding smoothly while their spacing tightens.
-    float f_dens_a = f_dens * ( 1.0 + 0.5 * audioCentroid );
 
     // Raymarching through Hopf fiber field
     float tot_dist = 0.0;
@@ -174,7 +192,7 @@ void main()
     {
         vec3  p = ro + rd * tot_dist;
         float cur_phase;
-        float d = mapHopf( p, t, f_dens_a, tube_radius, cur_phase );
+        float d = mapHopf( p, t, f_dens, tube_radius, cur_phase );
 
         // A ray that never gets close to the fiber torus (d stays large,
         // tot_dist runs out to 8.0) was previously falling into this SAME
@@ -211,14 +229,15 @@ void main()
             vec4  q4h = vec4( 2.0 * p, r2h - 1.0 ) / ( r2h + 1.0 );
             float uh = atan( q4h.y, q4h.x );
             float vh = atan( q4h.w, q4h.z );
-            float stream_rib = abs( sin( ( uh - vh ) * ( 6.0 * f_dens_a ) + t * 4.0 ) );
+            float stream_rib = hopfRib( uh - vh, t, f_dens );
             // Exponent >= 1 on a 0..1 signal only ever narrows the rib, so a
             // bright mix resolves finer streamlines without adding any light.
             fiber_glow = pow( 1.0 - stream_rib, 1.0 + 1.2 * audioCentroid ) * glw;
 
-            vec2 sample_uv = fract( vec2( atan( p.y, p.x ) / 6.2831853 + 0.5, p.z * 0.3 ) );
+            // (the photo there and back: neither its edge nor the angle's jump shows)
+            vec2 sample_uv = abs( fract( vec2( atan( p.y, p.x ) / 6.2831853 + 0.5, p.z * 0.15 + 0.25 ) ) * 2.0 - 1.0 );
             vec3 tex_col = img( sample_uv );
-            vec3 pal = imgPalette( hit_phase * 0.15 + t * 0.05 );
+            vec3 pal = imgPalette( hit_phase / 6.2831853 + t * 0.05 );
             hit_col = mix( tex_col, pal, 0.5 ) * ( 0.7 + 0.4 * ( 1.0 - d ) );
             break;
         }

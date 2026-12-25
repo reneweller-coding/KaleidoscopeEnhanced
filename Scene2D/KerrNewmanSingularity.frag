@@ -221,6 +221,7 @@ void main()
                 // Hot inside, cooler out; the photo rides the disk as its
                 // banding, drifting round with the orbit.
                 float band = fract( atan( hit_p.z, hit_p.x ) / 6.2831853 + audioAdvance * 0.03 * v_orb + dr * 0.08 );
+                band = abs( band * 2.0 - 1.0 ); // (there and back: the photo's edge would cut the disk)
                 vec3  tex = img( vec2( band, clamp( ( dr - r_disk_in ) / ( r_disk_out - r_disk_in ), 0.0, 1.0 ) ) );
                 float heat = smoothstep( r_disk_out, r_disk_in, dr );
                 vec3  hot = mix( vec3( 1.0, 0.55, 0.20 ), vec3( 1.0, 0.95, 0.85 ), heat );
@@ -252,7 +253,7 @@ void main()
         // photo, so the lensing shows as arcs and the shadow reads against it.
         vec3 far = stars( v ) * ( 0.7 + 0.5 * clamp( audioHigh * 2.0, 0.0, 1.0 ) );
         vec2 bg_uv = vec2( atan( v.z, v.x ) / 6.28318 + 0.5, acos( clamp( v.y, -1.0, 1.0 ) ) / 3.14159 );
-        far += img( fract( bg_uv * 2.0 + vec2( audioAdvance * 0.004, 0.0 ) ) ) * 0.10;
+        far += img( abs( fract( bg_uv + vec2( audioAdvance * 0.002, 0.0 ) ) * 2.0 - 1.0 ) ) * 0.10;
         col += far;
     }
 

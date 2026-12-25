@@ -161,12 +161,15 @@ void main()
     // t-driven drift phase added next to them.
     float grid_res = 1.0 + 0.6 * audioSwell; // (on the centroid until 04.12.2026: the grid rescaled from frame to
                                              // frame)
-    float meridians = abs( sin( phi * 12.0 * grid_res + t * 2.0 ) );
+    // (24 meridians or 38, the swell fading the finer ones in: a number in between does not close round the sphere)
+    float meridians = mix( smoothstep( 0.88, 1.0, abs( sin( phi * 12.0 + t * 2.0 ) ) ),
+                           smoothstep( 0.88, 1.0, abs( sin( phi * 19.0 + t * 2.0 ) ) ), clamp( audioSwell, 0.0, 1.0 ) );
     float parallels = abs( sin( theta * 16.0 * grid_res - t * 3.0 ) );
-    float grid = min( smoothstep( 0.88, 1.0, meridians ), smoothstep( 0.88, 1.0, parallels ) );
+    float grid = min( meridians, smoothstep( 0.88, 1.0, parallels ) );
 
     // Sample texture in spherical Mercator projection
-    vec2 sample_uv = fract( vec2( phi / 6.2831853 + 0.5, theta / 3.14159265 ) );
+    // (there and back round the sphere: the photo's edges would meet in a line)
+    vec2 sample_uv = vec2( abs( phi ) / 3.14159265, theta / 3.14159265 );
     vec3 tex_col = img( sample_uv );
 
     // Conformal palette coloring

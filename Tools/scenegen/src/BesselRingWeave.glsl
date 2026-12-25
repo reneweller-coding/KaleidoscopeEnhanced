@@ -49,9 +49,9 @@ void main()
         vec2 c = 0.45 * vec2(sin(0.03 * sceneTime + fi * 2.1), cos(0.025 * sceneTime + fi * 1.3)) * vec2(1.4, 0.8);
         vec2 d = p - c;
         float r = length(d), th = atan(d.y, d.x);
-        float J = mix(besselJ(n0, k * r), besselJ(n1, k * r), f);
-        float ph = mix(n0, n1, f) * th + 0.1 * audioPhase * (1.0 + fi * 0.3);
-        s += J * vec2(cos(ph), sin(ph));
+        // two waves of whole orders, the one fading into the other: an order in between would not close round its centre
+        float ph = 0.1 * audioPhase * (1.0 + fi * 0.3), pa = n0 * th + ph, pb = n1 * th + ph;
+        s += (1.0 - f) * besselJ(n0, k * r) * vec2(cos(pa), sin(pa)) + f * besselJ(n1, k * r) * vec2(cos(pb), sin(pb));
     }
     float I = dot(s, s);
     float lit = 1.0 - exp(-I * 4.0);

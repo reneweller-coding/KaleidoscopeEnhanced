@@ -32,22 +32,22 @@ void main()
     float r = length(loc);
     float a = atan(loc.y, loc.x);
     float nst = 14.0 + 4.0 * cyc;
-    float stone = 0.0;
-    vec3 sc = vec3(0.0);
     float ring = 1.0 - smoothstep(0.0, 0.06, abs(r - R));
-    float u = a / 6.2831853 * nst;
-    float k = floor(u);
-    float fu = fract(u) - 0.5;
-    vec2 sp = R * vec2(cos((k + 0.5) / nst * 6.2831853), sin((k + 0.5) / nst * 6.2831853));
-    float ds = length(loc - sp) / (R * 3.1415927 / nst);
-    float st = (1.0 - smoothstep(0.7, 0.9, ds)) * ring;
     vec3 c = imgLod((best * S) * 0.85 + 0.5, 1.5);
-    vec3 stc = imgLod((best * S + sp * S) * 0.85 + 0.5, 1.0);
-    stc = mix(vec3(luma(stc)), stc, 1.3);
     vec3 fine = mix(vec3(0.35, 0.3, 0.25), c, 0.5) * (0.8 + 0.3 * valueNoise2(p * 120.0));
     vec3 bg = mix(vec3(0.3, 0.27, 0.22), c, 0.35) * (0.7 + 0.3 * valueNoise2(p * 60.0));
     vec3 col = bg;
     col = mix(col, fine, 1.0 - smoothstep(R * 0.9, R * 0.98, r));
-    col = mix(col, stc * (0.8 + 0.4 * (1.0 - ds * 0.6)) * 1.3, st);
+    // the stones: a whole number of them in a ring, and one ring fades into the next with one stone more
+    float nk = floor(nst), nf = smoothstep(0.2, 0.8, nst - nk);
+    vec3 ground = col;
+    for (int j = 0; j < 2; ++j) {
+        float n = nk + float(j), w = (floor(a / 6.2831853 * n) + 0.5) / n * 6.2831853;
+        vec2 sp = R * vec2(cos(w), sin(w));
+        float ds = length(loc - sp) / (R * 3.1415927 / n);
+        vec3 stc = imgLod((best * S + sp * S) * 0.85 + 0.5, 1.0);
+        stc = mix(vec3(luma(stc)), stc, 1.3) * (0.8 + 0.4 * (1.0 - ds * 0.6)) * 1.3;
+        col += (j == 0 ? 1.0 - nf : nf) * (1.0 - smoothstep(0.7, 0.9, ds)) * ring * (stc - ground);
+    }
     finish(col * 1.1);
 }

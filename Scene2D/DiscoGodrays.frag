@@ -161,8 +161,9 @@ void main()
     float k = time * 0.3 + audioPhase * 0.15; // disco spin (jump-free)
 
     // Per-activation ball character (constant during the scene, so no snapping):
-    float facet = ( facetP <= 0.01 ) ? 0.3 : facetP;  // facet angle -> ray count
-    float tube_w = ( tubeP <= 0.001 ) ? 0.05 : tubeP; // ray thickness
+    float facet = ( facetP <= 0.01 ) ? 0.3 : facetP;      // facet angle -> ray count
+    facet = 6.2831853 / floor( 6.2831853 / facet + 0.5 ); // a whole number of facets: no cut one where the angle jumps
+    float tube_w = ( tubeP <= 0.001 ) ? 0.05 : tubeP;     // ray thickness
 
     vec4 O = vec4( 0.0 );
     for ( int i = 0; i < 60; ++i )

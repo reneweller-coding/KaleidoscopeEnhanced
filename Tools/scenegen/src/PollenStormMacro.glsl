@@ -40,7 +40,7 @@ void main()
             float soft = R * (0.06 + blur * 0.6);
             // the grain's outline: spines all round (sharp only in focus)
             float a = atan(d.y, d.x) + 6.2831853 * h.x + sceneTime * (h.y - 0.5) * 0.6;
-            float sp = 1.0 + (0.08 + 0.12 * clamp(spinesP, 0.0, 1.0)) * pow(abs(sin(a * (9.0 + 6.0 * h.y))), 6.0) * (1.0 - blur);
+            float sp = 1.0 + (0.08 + 0.12 * clamp(spinesP, 0.0, 1.0)) * pow(abs(sin(a * 0.5 * floor(18.5 + 12.0 * h.y))), 6.0) * (1.0 - blur);
             float edge = smoothstep(R * sp + soft, R * sp - soft, r);
             if (edge < 0.001) continue;
             float z = sqrt(max(1.0 - (r / R) * (r / R), 0.0));

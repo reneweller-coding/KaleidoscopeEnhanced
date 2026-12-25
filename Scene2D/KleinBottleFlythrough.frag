@@ -227,8 +227,8 @@ void main()
         vec3  skin = triplanar( pos, n );
         col = skin * ( 0.3 + 0.6 * audioLevel ) * ( 0.4 + 0.6 * clamp( dot( n, normalize( la ) ), 0.0, 1.0 ) );
         col += light_col * ( 0.5 + 0.5 * fres ) * 1.2;
-        // Meridian lines on the glass so the surface reads as a surface.
-        float mer = exp( -abs( fract( atan( pos.z, pos.x ) * 2.5 ) - 0.5 ) * 30.0 )
+        // Meridian lines on the glass so the surface reads as a surface: sixteen, so they close.
+        float mer = exp( -abs( fract( atan( pos.z, pos.x ) * 2.5464791 ) - 0.5 ) * 30.0 )
                     + exp( -abs( fract( pos.y * 1.5 ) - 0.5 ) * 30.0 );
         col += imgPalette( hue * 0.159 + 0.9 ) * mer * 0.15;
         col += imgPalette( hue * 0.159 + 0.85 ) * fres * 0.5;

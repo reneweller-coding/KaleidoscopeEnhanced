@@ -38,11 +38,12 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSpread;    ///< Spectral spread, 0..1.
+uniform float audioSpread;    ///< Spectral spread, 0..1 (0 a single tone .. 1 the whole range).
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioHigh;      ///< High band level, 0..1.
+uniform float audioHigh;      ///< High band level (above 6 kHz), 0..1.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioMode;      ///< Mode of the music: 0 minor .. 1 major.
 
@@ -235,15 +236,17 @@ void main()
                 float want = clamp( ( b - bb ) * 5.0 * gather + b * 0.6 - 0.05, 0.0, 1.0 )
                                  * ( 0.5 + 0.8 * clamp( countP, 0.0, 1.0 ) )
                              + 0.08;
-                if ( hash21( id + fl * 7.0 ) > want )
+                // (a firefly lights up as the photo grows bright enough for it, it is not there at a stroke)
+                float here = smoothstep( 0.0, 0.08, want - hash21( id + fl * 7.0 ) );
+                if ( here <= 0.0 )
                     continue;
                 float d = length( g - c );
                 float blink = pow(
                     max( 0.0, sin( sceneTime * ( 1.0 + hash21( id + 3.0 ) ) + hash21( id + 5.0 ) * 6.28 ) ), 3.0 );
                 float wave = kick
-                             * exp( -pow( ( cw.x + cw.y * 0.5 ) * 2.0 - fract( sceneTime * 0.2 ) * 7.0 + 3.5,
+                             * exp( -pow( ( cw.x + cw.y * 0.5 ) * 2.0 - fract( sceneTime * 0.15 ) * 9.6 + 4.8,
                                           2.0 ) ); // wraps off-screen
-                float I = ( 0.35 + 0.8 * want + blink * ( 0.8 + 0.8 * hi ) + 1.5 * wave ) / ( 1.0 + fl * 0.5 );
+                float I = here * ( 0.35 + 0.8 * want + blink * ( 0.8 + 0.8 * hi ) + 1.5 * wave ) / ( 1.0 + fl * 0.5 );
                 vec3  c3 = mix( ff_c, glowColour( imgLod( cuv, 4.0 ), cw, hueP * 0.159 ),
                                 clamp( colourP, 0.0, 1.0 ) * 0.7 );
                 col += c3 * ( smoothstep( 0.1, 0.02, d ) * 1.6 + exp( -d * 7.0 ) * 0.45 ) * I;

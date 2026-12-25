@@ -36,7 +36,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioOnset;     ///< Onset envelope (any instrument), 0..1.
 uniform float audioRoughness; ///< Roughness (dissonance) of the sound, 0..1.
@@ -297,7 +298,8 @@ void main()
     if ( hg < 0.15 + 0.35 * clamp( dabP, 0.0, 1.0 ) )
     {
         vec2  c = gid + 0.5 + 0.3 * ( vec2( fract( hg * 7.3 ), fract( hg * 3.1 ) ) - 0.5 );
-        float r = length( ( g - c ) * vec2( 1.0, 1.0 + 0.4 * fract( hg * 5.1 ) ) ) / ( 0.2 + 0.2 * fract( hg * 9.3 ) );
+        float r = length( ( g - c ) * vec2( 1.0, 1.0 + 0.4 * fract( hg * 5.1 ) ) )
+                  / ( 0.17 + 0.17 * fract( hg * 9.3 ) );
         float dab = smoothstep( 1.0, 0.85, r );
         vec3  dc = paint( fract( hg * 2.7 ), fh )
                    * ( 1.1 + 0.8 * clamp( audioOnset, 0.0, 1.0 ) * step( 0.6, fract( hg * 13.0 ) ) );

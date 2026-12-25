@@ -114,7 +114,9 @@ float mapKlein( vec3 p, float t, float rBase, out float uCoord )
     float a = atan( p.y, p.x );
     uCoord = a;
 
-    // Figure-8 cross section: r(v) = (rBase + cos(u/2)*sin(v) - sin(u/2)*sin(2v))
+    // Figure-8 cross section, two lobes that turn by half a turn on the way round: turned so, the figure falls onto
+    // itself, and the tube closes.  (cos(u/2) sin(v) - sin(u/2) sin(2v) until 25.12.2026: it came back mirrored, a step
+    // in the wall.)
     float u_half = a * 0.5 + t * 0.4;
     float v = atan( p.z, r - rBase );
     // (03.12.2026: the frame follows the slow swell, V7d)
@@ -122,8 +124,7 @@ float mapKlein( vec3 p, float t, float rBase, out float uCoord )
     // Sub-bass swells the base cross-section, i.e. the neck the camera flies
     // through; only the constant term is scaled so the figure-8 lobes keep
     // their shape and cross_sec_r can never approach 0 (min stays ~0.35).
-    float cross_sec_r = 0.65 * ( 1.0 + 0.3 * audioSwell ) + 0.25 * cos( u_half ) * sin( v )
-                        - 0.25 * sin( u_half ) * sin( 2.0 * v );
+    float cross_sec_r = 0.65 * ( 1.0 + 0.3 * audioSwell ) + 0.25 * cos( 2.0 * ( v - u_half ) );
     float d = length( vec2( r - rBase, p.z ) ) - cross_sec_r;
 
     return d * 0.65;
@@ -197,7 +198,8 @@ void main()
             hit = true;
             hit_u = cur_u;
             hit_p = p;
-            vec2 sample_uv = fract( vec2( hit_u / 6.2831853 + 0.5, p.z * 0.4 ) );
+            // (the photo there and back: its edge would run along the tube)
+            vec2 sample_uv = abs( fract( vec2( hit_u / 6.2831853 + 0.5, p.z * 0.2 + 0.25 ) ) * 2.0 - 1.0 );
             vec3 tex_col = img( sample_uv );
             vec3 pal = imgPalette( hit_u / 6.2831853 + t * 0.05 );
             hit_col = mix( tex_col, pal, 0.5 ) * ( 0.55 + 0.65 * exp( -tot_dist * 0.35 ) );
@@ -217,7 +219,9 @@ void main()
     // that is what "ribbing resolution" was meant to modulate.
     vec2  rib_vec = vec2( length( hit_p.xy ) - r_b, hit_p.z );
     float rib_v = ( dot( rib_vec, rib_vec ) > 1e-8 ) ? atan( rib_vec.y, rib_vec.x ) : 0.0;
-    float ribs = pow( max( 0.0, sin( hit_u * 3.0 + rib_v * ( 5.0 + 4.0 * audioCentroid ) + t ) ), 6.0 );
+    // (five ribs or nine, the brighter music fading the nine in: a number in between does not close round the tube)
+    float ribs = mix( pow( max( 0.0, sin( hit_u * 3.0 + rib_v * 5.0 + t ) ), 6.0 ),
+                      pow( max( 0.0, sin( hit_u * 3.0 + rib_v * 9.0 + t ) ), 6.0 ), clamp( audioCentroid, 0.0, 1.0 ) );
     float rib_glow = ribs * glw * float( hit ) * ( 0.30 + 0.25 * audioLevel );
     vec3  glow_tint = glowSat( vec3( 1.3, 1.1, 1.8 ), rib_glow * ( 1.0 + 2.5 * audioKick ), 1.15 );
 

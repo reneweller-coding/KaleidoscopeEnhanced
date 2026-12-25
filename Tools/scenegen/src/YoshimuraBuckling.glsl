@@ -33,7 +33,9 @@ void main()
     vec2 uv = vec2(a / 6.2831853 + 0.5, fract(z * 0.1)) * vec2(1.0, 0.9);
     uv = vec2(abs(uv.x * 2.0 - 1.0), uv.y);                     // mirrored round the tunnel: no seam
     vec3 photo = imgLod(uv + f * 0.03, 0.5);
-    vec3 tone = imgPalette(fract(floor(d.x) * 0.13 + floor(d.y) * 0.07) + 0.03 * audioPhase);
+    // once round both counts grow by n: the two steps add up to a whole number of colours over n diamonds
+    float stepY = floor(0.2 * n + 0.5) / n - 0.13;
+    vec3 tone = imgPalette(fract(floor(d.x) * 0.13 + floor(d.y) * stepY) + 0.03 * audioPhase);
     vec3 col = mix(tone * 1.1, photo * 1.2, 0.4 + 0.5 * clamp(photoP, 0.0, 1.0)) * shade;
     float fold = 1.0 - smoothstep(0.0, 0.04, min(abs(f.x), 0.5 - max(abs(f.x), abs(f.y))));
     col += mix(tone, vec3(1.0), 0.6) * fold * 0.3 * (0.4 + clamp(audioKick, 0.0, 1.0));

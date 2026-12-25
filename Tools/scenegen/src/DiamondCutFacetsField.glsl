@@ -19,7 +19,7 @@ void main()
     float r = length(q);
     float th = atan(q.y, q.x);
     float nf = 6.0 + 2.0 * floor(3.0 * clamp(facetsP, 0.0, 1.0));
-    float mix8 = smoothstep(0.55, 1.0, fract(0.15 * audioHarmAdvance));
+    float mix8 = smoothstep(0.3, 0.7, 0.5 - 0.5 * cos(0.9424778 * audioHarmAdvance)); // there and back, never at a stroke
     float n1 = nf, n2 = nf + 2.0;
     float zone = r < 0.18 ? 0.0 : (r < 0.45 ? 1.0 : (r < 0.8 ? 2.0 : 3.0));
     float zn = zone < 0.5 ? 1.0 : (zone < 1.5 ? 2.0 : (zone < 2.5 ? 1.0 : 2.0));

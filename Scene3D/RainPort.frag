@@ -305,7 +305,7 @@ vec3 night( vec3 d, float px, float built )
     vec3  col = mix( vec3( 0.032, 0.042, 0.072 ), town * 0.42 + vec3( 0.03, 0.05, 0.09 ), dens * exp( -1.9 * e ) );
     col += town * 0.32 * exp( -9.0 * e );
     // the town: blocks of lit windows, each block with a band of its own
-    float a = atan( d.x, d.z ) * 34.0, block = floor( a ), f = fract( a );
+    float a = atan( d.x, d.z ) * 34.059158, block = mod( floor( a ), 214.0 ), f = fract( a ); // 214 of them all round
     vec3  h = vec3( hash13( vec3( block, 1.0, 5.0 ) ), hash13( vec3( block, 2.0, 5.0 ) ),
                     hash13( vec3( block, 3.0, 5.0 ) ) );
     float tall = 0.008 + 0.034 * h.x * h.x,
@@ -382,8 +382,10 @@ vec3 rain( vec3 d, float px, float dist )
     float a = atan( d.x, d.z ) + 0.05 * d.y;
     for ( int i = 0; i < 3; ++i ) // three curtains: long threads, each on a line of its own
     {
-        float k = 46.0 + 38.0 * float( i ), x = a * k + 5.0 * float( i ), col = floor( x );
-        float h = hash13( vec3( col, float( i ), 2.0 ) ), h2 = hash13( vec3( col, float( i ), 9.0 ) );
+        // (a whole number of lines all round, or a curtain is cut where the angle starts over)
+        float lines = 289.0 + 239.0 * float( i ), k = lines / 6.2831853, x = a * k + 5.0 * float( i ), col = floor( x ),
+              own = mod( col, lines );
+        float h = hash13( vec3( own, float( i ), 2.0 ) ), h2 = hash13( vec3( own, float( i ), 9.0 ) );
         float y = d.y / sqrt( max( 1.0 - d.y * d.y, 0.05 ) ) * ( 1.1 + 0.5 * float( i ) ) + ( 1.15 + 0.35 * h ) * time
                   + 7.0 * h2;
         float s = fract( y ), thread = smoothstep( 0.0, 0.30, s ) * ( 1.0 - smoothstep( 0.30, 0.52, s ) );

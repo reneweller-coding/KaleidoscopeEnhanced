@@ -38,10 +38,10 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioMelody[96];  ///< The melody: the dominant pitch every ~80 ms, a ring of 96 (~7.7 s); 0 = no clear
-                                ///< pitch.
+uniform float audioMelody[96];  ///< The melody: the tune's note every ~80 ms, a ring of 96 (~7.7 s); 0 = none sounds.
 uniform float audioMelodyHead;  ///< Head of the audioMelody ring as a position 0..1 (the newest sample just behind it).
 uniform float audioMelodyPhase; ///< Progress toward the next audioMelody sample, 0..1 (lets a scrolling trace move
                                 ///< smoothly).
@@ -345,8 +345,10 @@ void main()
         if ( fi >= N )
             break;
         float L = RE * ( 1.6 + 0.75 * fi );
-        float lmax = acos( sqrt( RE / L ) );                             // where the line meets the planet
-        float sc = fract( 0.13 * run * ( 1.0 + 0.1 * fi ) + 0.37 * fi ); // the packet's place along the line
+        float lmax = acos( sqrt( RE / L ) ); // where the line meets the planet
+        // the packet's place along the line; it comes from behind the one foot and goes past the other before it starts
+        // over
+        float sc = -0.75 + 2.5 * fract( 0.052 * run * ( 1.0 + 0.1 * fi ) + 0.37 * fi );
         float best = 9.0, env = 0.0;
         vec2  prev = vec2( 0.0 );
         for ( int k = 0; k <= 64; ++k )

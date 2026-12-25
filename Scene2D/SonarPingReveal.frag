@@ -139,17 +139,18 @@ void main()
         // Angular texture on the ring: the echo is not uniform.
         float ang_mod = 0.8 + 0.2 * sin( a * 12.0 + fk * 2.0 + clock );
         lit = max( lit, wake * ang_mod * ( 1.0 - smoothstep( 0.85, 1.0, ph ) ) );
-        front += ring_line * ( 1.0 - smoothstep( 0.85, 1.0, ph ) );
+        front += ring_line * ( 1.0 - smoothstep( 0.85, 1.0, ph ) ) * smoothstep( 0.0, 0.08, ph );
     }
     // The kick ping: an extra bright ring that leaves the centre with the kick.
-    float kick_ring = exp( -abs( r - fract( clock * rate * 2.0 ) * 1.2 ) * 30.0 ) * audioKick;
+    float kick_way = fract( clock * rate * 2.0 );
+    float kick_ring = exp( -abs( r - kick_way * 1.25 ) * 30.0 ) * smoothstep( 0.0, 0.08, kick_way ) * audioKick;
     vec3  ring_col = mix( vec3( 0.4, 1.0, 0.7 ), imgPalette( hue * 0.159 + 0.35 ), 0.4 );
     vec3  col = photo * lit * 1.2 + photo * edge * lit * 0.8;
     col += ring_col * front * 0.6 + ring_col * kick_ring * 1.5;
     // The emitter at the centre hums with the bass; a faint grid of the sonar display.
     col += ring_col * exp( -r * 12.0 ) * ( 0.3 + 1.0 * clamp( audioBass, 0.0, 1.0 ) );
     float grid = smoothstep( 0.003, 0.0, abs( fract( r * 5.0 ) - 0.5 ) - 0.49 ) * 0.06
-                 + smoothstep( 0.003, 0.0, abs( fract( a * 1.909 ) - 0.5 ) - 0.49 ) * 0.04 * step( 0.1, r );
+                 + smoothstep( 0.003, 0.0, abs( fract( a * 1.9098593 ) - 0.5 ) - 0.49 ) * 0.04 * step( 0.1, r );
     col += ring_col * grid;
     col += ring_col * 0.015;
     col *= 0.75 + 0.5 * audioLevel;

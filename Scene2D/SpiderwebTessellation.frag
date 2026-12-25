@@ -35,7 +35,8 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioKick;        ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
@@ -147,7 +148,8 @@ vec3 web( vec2 p, float n, float q, float z )
     float ring = floor( lr );
     float d_ring = min( fract( lr ), 1.0 - fract( lr ) ) * rr * log( q );
     float d_spoke = abs( abs( am ) - 0.5 * sec ) * r;
-    return vec3( ring, k, min( d_ring, d_spoke ) );
+    return vec3( ring, mod( k, n ), min( d_ring, d_spoke ) ); // (with an odd number of spokes the angle's jump lies
+                                                              // inside a cell)
 }
 
 /** Entry point of this shader stage (the file description says what it draws). */

@@ -106,12 +106,13 @@ float mapMandelbulb( vec3 p, float power, out float trap )
         // Convert to spherical coordinates
         float theta = acos( clamp( w.z / r, -1.0, 1.0 ) );
         float phi = atan( w.y, w.x );
-        dr = pow( r, power - 1.0 ) * power * dr + 1.0;
+        dr = pow( r, power - 1.0 ) * max( power, 8.0 ) * dr + 1.0;
 
         // Scale and rotate
         float zr = pow( r, power );
         theta = theta * power;
-        phi = phi * power;
+        phi = phi * 8.0; // a whole number, whatever the power: a broken one leaves a cut through the bulb where phi
+                         // jumps
 
         // Convert back to cartesian coordinates
         w = zr * vec3( sin( theta ) * cos( phi ), sin( theta ) * sin( phi ), cos( theta ) );

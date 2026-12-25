@@ -226,18 +226,18 @@ void main()
         if ( d_ribbon < 0.004 )
         {
             hit = true;
-            // Orientation flip determination (after one 2pi revolution, side is inverted)
-            float cycle = floor( u_cam / 6.2831853 );
-            bool  inverted = ( mod( cycle, 2.0 ) == 1.0 );
+            // The camera changes sides with every round, and the colours turn with it, half a circle in a round.  (They
+            // changed at one stroke until 25.12.2026, when the round was full.)
+            float side_hue = 0.25 - 0.25 * cos( 0.5 * u_cam );
 
-            float u_wrap = mod( u_raw, 6.2831853 );
             // Texture runs ALONG the track and ACROSS the strip's width, so the
             // photo now actually wraps the ribbon instead of being sliced by a
-            // world-space z plane.
-            vec2 sample_uv = fract( vec2( u_wrap / 6.2831853 * 2.0,
-                                          along / ( 2.0 * halfW ) + 0.5 ) );
+            // world-space z plane.  There and back in both directions: after one round the strip's width lies the
+            // other way round, and only what is the same on both halves goes on there.
+            vec2 sample_uv = vec2( abs( fract( u_raw / 6.2831853 ) * 2.0 - 1.0 ),
+                                   clamp( abs( along ) / halfW, 0.0, 1.0 ) );
             vec3 tex_col = img( sample_uv );
-            vec3 pal_col = imgPalette( u_wrap / 6.2831853 + ( inverted ? 0.5 : 0.0 ) );
+            vec3 pal_col = imgPalette( u_raw / 6.2831853 + side_hue );
 
             // Depth fog: without it the strip reads as one evenly lit slab
             // rather than a ribbon running away from the camera.

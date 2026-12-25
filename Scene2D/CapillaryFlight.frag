@@ -155,8 +155,9 @@ void main()
                    + 0.4
                          * mix( valueNoise2( vec2( a * 6.0, zw * 0.8 ) ),
                                 valueNoise2( vec2( ( a - 6.2831853 ) * 6.0, zw * 0.8 ) ), seamW( a ) );
-    vec2  uv = vec2( fract( a * 0.15915494 * 2.0 ), fract( zw * 0.06 ) );
-    vec3  wall = tissue * fibres * ( 0.6 + 0.5 * img( uv ) );
+    // the photo there and back, round the vessel and along it: its edges would cross the wall as lines
+    vec2 uv = abs( fract( vec2( a * 0.15915494, zw * 0.03 ) ) * 2.0 - 1.0 );
+    vec3 wall = tissue * fibres * ( 0.6 + 0.5 * img( uv ) );
     wall *= 1.0 + 0.6 * clamp( audioSubBass, 0.0, 1.0 );
     // Side vessels: dark mouths in the wall at intervals.
     float mouth = 0.0;
@@ -198,11 +199,11 @@ void main()
               e2 = dot( d, vec2( -ax.y, ax.x ) ) / ( size * ( 0.55 + 0.45 * abs( sin( tumble * 0.7 ) ) ) );
         float disc = 1.0 - smoothstep( 0.85, 1.0, e1 * e1 + e2 * e2 );
         float dimple = 1.0 - 0.35 * exp( -( e1 * e1 + e2 * e2 ) * 4.0 );
-        float near = 1.0 - smoothstep( 0.0, 0.05, ph ); // fade out as it passes the camera
+        float gone = smoothstep( 0.88, 1.0, ph ); // fades out as it passes the camera
         vec3  cc = cell_col * dimple * ( 0.7 + 0.6 * audioKick ) * ( 0.5 + 0.5 * ( 1.0 - ph ) )
                    * smoothstep( 0.0, 0.1, ph ); // (04.12.2026: the phase starts over at full strength -- in one frame
                                                  // at every turn; it rises over some frames now)
-        col = mix( col, cc, disc * ( 1.0 - near ) * ( 1.0 - smoothstep( 10.0, 13.0, zc ) ) );
+        col = mix( col, cc, disc * ( 1.0 - gone ) * ( 1.0 - smoothstep( 10.0, 13.0, zc ) ) );
     }
 
     vec3 cat_tone = max( col, 0.0 );

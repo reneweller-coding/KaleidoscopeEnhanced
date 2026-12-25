@@ -36,7 +36,8 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
                                 ///< back).
@@ -141,7 +142,8 @@ vec3 mosaic( vec2 p, float n, float draw, int tries )
     vec3 col = vec3( 0.0 );
     for ( int d = 0; d < 2; ++d )
     {
-        float dr = floor( draw ) + float( d );
+        float dr = float( int( floor( draw ) ) + d ); // (over whole numbers: folded, floor() + 1 is not quite the next
+                                                      // step's floor())
         float wd = d == 0 ? 1.0 - smoothstep( 0.3, 0.7, fract( draw ) ) : smoothstep( 0.3, 0.7, fract( draw ) );
         float best = 1e9;
         vec2  src = vec2( 0.5 );

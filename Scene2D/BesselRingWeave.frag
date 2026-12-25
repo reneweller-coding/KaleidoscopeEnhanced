@@ -35,7 +35,8 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioKick;        ///< Kick-drum envelope, 0..1 (fast attack, short decay).
@@ -155,9 +156,11 @@ void main()
                   * vec2( 1.4, 0.8 );
         vec2  d = p - c;
         float r = length( d ), th = atan( d.y, d.x );
-        float J = mix( besselJ( n0, k * r ), besselJ( n1, k * r ), f );
-        float ph = mix( n0, n1, f ) * th + 0.1 * audioPhase * ( 1.0 + fi * 0.3 );
-        s += J * vec2( cos( ph ), sin( ph ) );
+        // two waves of whole orders, the one fading into the other: an order in between would not close round its
+        // centre
+        float ph = 0.1 * audioPhase * ( 1.0 + fi * 0.3 ), pa = n0 * th + ph, pb = n1 * th + ph;
+        s += ( 1.0 - f ) * besselJ( n0, k * r ) * vec2( cos( pa ), sin( pa ) )
+             + f * besselJ( n1, k * r ) * vec2( cos( pb ), sin( pb ) );
     }
     float I = dot( s, s );
     float lit = 1.0 - exp( -I * 4.0 );

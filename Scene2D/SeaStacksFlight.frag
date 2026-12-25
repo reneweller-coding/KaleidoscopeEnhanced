@@ -146,7 +146,8 @@ float map( vec3 p )
             float h = hash21( c );
             if ( h > 0.25 + 0.35 * g_dens )
                 continue;
-            vec2 ctr = ( c + 0.25 + 0.5 * vec2( hash21( c + 3.1 ), hash21( c + 7.3 ) ) ) * 22.0;
+            // (not so far to the back of its cell that its foot reaches into the next, which does not look back)
+            vec2 ctr = ( c + 0.3 + 0.35 * vec2( hash21( c + 3.1 ), hash21( c + 7.3 ) ) ) * 22.0;
             if ( abs( ctr.x ) < 12.0 )
                 ctr.x += sign( ctr.x + 0.01 ) * 12.0; // keep the lane open
             float ht = 12.0 + 34.0 * hash21( c + 1.7 );

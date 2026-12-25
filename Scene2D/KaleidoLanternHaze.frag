@@ -40,14 +40,16 @@ uniform float audioAdvance;          ///< The music's advance: integrated tempo-
                                      ///< backwards).
 uniform float audioLevel;            ///< Overall loudness, 0..1.
 uniform float audioValence;          ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;        ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;            ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioKick;             ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (rule
                                      ///< V7d).
 uniform float audioSnare;            ///< Snare envelope, 0..1.
 uniform float audioHat;              ///< Hi-hat / cymbal onset envelope, 0..1.
-uniform float audioMelodyPitch;      ///< Pitch of the melody, 0..1 over the tracked range.
+uniform float audioMelodyPitch;      ///< Pitch of the melody, 0..1 (60 .. 1200 Hz, searched above 150); held while none
+                                     ///< sounds.
 uniform float audioMelodyConf;       ///< How sure the analysis is that a melody sounds, 0..1 (0 for drums, noise and
                                      ///< silence).
 uniform float audioStereoBal; ///< Where the weight of the sound sits: -1 left .. 0 centre (and mono) .. +1 right, a
@@ -55,11 +57,11 @@ uniform float audioStereoBal; ///< Where the weight of the sound sits: -1 left .
 uniform float audioBuildUp;          ///< Build-up toward a drop, 0..1.
 uniform float audioBarPhase;         ///< Position within the current bar, 0..1.
 
-uniform float tubeP;   ///< Tube knob: which mirrors.
+uniform float tubeP;   ///< Tube knob: which mirrors, 0..1.
 uniform float cellP;   ///< Cell size knob, 0..1.
 uniform float pieceP;  ///< Stage P class knob (the photo taken apart), 0..1; 0: whole.
-uniform float windowP; ///< Window knob: small windows or large ones.
-uniform float smokeP;  ///< Smoke knob: thin or thick smoke.
+uniform float windowP; ///< Window knob: small windows or large ones, 0..1.
+uniform float smokeP;  ///< Smoke knob: thin or thick smoke, 0..1.
 uniform float hueP;    ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 
 /**  Pseudo-random number 0..1 from a 2D point.
@@ -596,8 +598,10 @@ void main()
               band = audioSpectrumSlow[1 + 4 * i];
         float far = wide * mix( 0.10, 1.0, way * ( 0.6 + 0.4 * way ) ),
               a = half_ * ( 0.5 + 0.5 * sin( 2.4 * f + 0.053 * sceneTime ) );
-        float size = far * min( mix( 0.12, 0.20, windowP ), 0.36 * half_ ) * ( 0.72 + 0.55 * band )
-                     * smoothstep( 0.0, 0.14, way ) * smoothstep( 1.0, 0.86, way );
+        float life = smoothstep( 0.0, 0.14, way ) * smoothstep( 1.0, 0.86, way );
+        // (closed for good at either end, a little less than a point: a point still shone through as a spot)
+        float size = far * min( mix( 0.12, 0.20, windowP ), 0.36 * half_ ) * ( 0.72 + 0.55 * band ) * life
+                     - 0.05 * ( 1.0 - life );
         gWindow[i] = vec4( far * vec2( cos( a ), sin( a ) ), size, i % 3 == 1 ? 0.20 * size : 0.5 * size );
     }
     float e, smoke = mix( 0.55, 1.15, smokeP );

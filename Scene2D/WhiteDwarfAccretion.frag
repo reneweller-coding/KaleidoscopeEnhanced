@@ -216,7 +216,9 @@ void main()
         float stream_center = 1.0 - abs( a_diff_stream ) / 0.3;
 
         // Flowing noise
-        float flow = fbm( vec3( polar_wd.x * 5.0, polar_wd.y * 5.0 + time * 5.0 * fp, 0.0 ) );
+        // (on a circle through the noise: the angle itself jumps left of the star)
+        float flow_at = polar_wd.y + time * fp;
+        float flow = fbm( vec3( 5.0 * cos( flow_at ), 5.0 * sin( flow_at ), polar_wd.x * 5.0 ) );
 
         vec3 stream_col = mix( rg_color, wd_color, 1.0 - polar_wd.x );
         col += stream_col * pow( stream_center, 3.0 ) * flow * stream_mask * ( 1.0 + audioSwell * 0.5 );
@@ -231,7 +233,8 @@ void main()
         // Fast rotation
         float disk_rot = polar_wd.y - time * 5.0 * dp - audioAdvance * 10.0;
 
-        float disk_detail = fbm( vec3( polar_wd.x * 20.0, disk_rot * 10.0, time ) );
+        // (on a circle through the noise, so the disk has no cut; the clumps drift inward as they age)
+        float disk_detail = fbm( vec3( 10.0 * cos( disk_rot ), 10.0 * sin( disk_rot ), polar_wd.x * 20.0 + time ) );
 
         // Radial intensity profile
         float disk_profile = smoothstep( disk_outer, disk_outer * 0.5, d_wd )

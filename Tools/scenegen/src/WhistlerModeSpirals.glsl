@@ -76,7 +76,8 @@ void main()
         if (fi >= N) break;
         float L = RE * (1.6 + 0.75 * fi);
         float lmax = acos(sqrt(RE / L));                               // where the line meets the planet
-        float sc = fract(0.13 * run * (1.0 + 0.1 * fi) + 0.37 * fi);   // the packet's place along the line
+        // the packet's place along the line; it comes from behind the one foot and goes past the other before it starts over
+        float sc = -0.75 + 2.5 * fract(0.052 * run * (1.0 + 0.1 * fi) + 0.37 * fi);
         float best = 9.0, env = 0.0;
         vec2 prev = vec2(0.0);
         for (int k = 0; k <= 64; ++k) {

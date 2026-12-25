@@ -23,7 +23,9 @@ void main()
         vec2 h = hash22(vec2(fj, 17.0));
         vec2 c = vec2(0.7 * (h.x - 0.5) * 1.78 + 0.12 * sin(t * (0.5 + h.y) * 3.0 + 6.28 * h.x), 0.4 * (h.y - 0.5) * 2.0 + 0.1 * cos(t * (0.4 + h.x) * 3.0 + 6.28 * h.y));
         float s = (h.x > 0.5 ? 1.0 : -1.0);
-        ph += on * s * atan(p.y - c.y, p.x - c.x);
+        // a slip that is not there yet waits far outside and comes in; half a slip would tear the stripes up to the edge
+        c += 30.0 * (1.0 - on) * vec2(cos(2.4 * fj), sin(2.4 * fj));
+        ph += s * atan(p.y - c.y, p.x - c.x);
     }
     float st = 0.5 + 0.5 * cos(ph);
     vec3 c = imgLod(p * 0.85 + 0.5, 0.6);

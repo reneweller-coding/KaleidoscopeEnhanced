@@ -32,7 +32,8 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
@@ -136,7 +137,8 @@ void main()
     float r = length( q );
     float th = atan( q.y, q.x );
     float nf = 6.0 + 2.0 * floor( 3.0 * clamp( facetsP, 0.0, 1.0 ) );
-    float mix8 = smoothstep( 0.55, 1.0, fract( 0.15 * audioHarmAdvance ) );
+    float mix8 = smoothstep( 0.3, 0.7, 0.5 - 0.5 * cos( 0.9424778 * audioHarmAdvance ) ); // there and back, never at a
+                                                                                          // stroke
     float n1 = nf, n2 = nf + 2.0;
     float zone = r < 0.18 ? 0.0 : ( r < 0.45 ? 1.0 : ( r < 0.8 ? 2.0 : 3.0 ) );
     float zn = zone < 0.5 ? 1.0 : ( zone < 1.5 ? 2.0 : ( zone < 2.5 ? 1.0 : 2.0 ) );

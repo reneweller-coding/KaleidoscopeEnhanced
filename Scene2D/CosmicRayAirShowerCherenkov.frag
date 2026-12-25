@@ -148,14 +148,15 @@ void main()
                             * ( audioHigh * 3.0 + 0.5 );
 
     // Forward Cherenkov light cone (bright circular ring expanding downward)
-    float cherenkov_phase = fract( t * 1.8 + audioPhase * 0.5 );
-    float cherenkov_y = 0.5 - cherenkov_phase * 1.0;
+    // (from above the picture to below it: it starts afresh where nobody sees it)
+    float cherenkov_phase = fract( t * 1.2 + audioPhase * 0.33 );
+    float cherenkov_y = 0.76 - cherenkov_phase * 1.52;
     float cherenkov_dist = abs( shower_y - cherenkov_y );
     float cherenkov_ring = exp( -cherenkov_dist * 20.0 ) * exp( -abs( shower_x ) * 3.0 ) * ( audioKick * 3.5 + 0.8 );
 
     // Photo texture mapping into atmospheric air shower ionization
     vec2 photo_uv = st + vec2( sin( track_coord.y ), cos( track_coord.x ) ) * 0.03 * ( 1.0 + audioKick * 0.5 );
-    vec3 photo = img( fract( photo_uv ) );
+    vec3 photo = img( 1.0 - abs( fract( photo_uv * 0.5 ) * 2.0 - 1.0 ) ); // mirrored beyond its edge
 
     // Near-UV Nitrogen fluorescence & Cherenkov blue palette
     vec3 night_sky = vec3( 0.02, 0.03, 0.08 );

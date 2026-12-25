@@ -121,6 +121,21 @@ in the menu, everything goes back within a second.
 
 @@ measured
 
+**What the bench found on the way: scenes that tear by themselves.**  Before a number is moved, the scene is drawn as it is
+with the jump of `atan()` turned to the other side of the picture, and with every clock at either end of its round.  Where that
+changes the picture, the scene has a seam or a jump of its own.  77 scenes were reported, 1 to 43,000 texels each; reading
+them sorted out those where only cells are numbered anew, or where the seam lies behind the camera or is blended over already.
+43 were real and are repaired, by few means that are worth knowing:
+
+- *An angle has to come back.*  Petals, ribs, lines, fringes and flutes go round in whole numbers; a count that changes with
+  the music or the time is two whole counts, one fading into the other.  Noise is not read at the angle but on a circle
+  (`cos`, `sin`).  What is numbered round the middle takes its number modulo the count, or the piece at the seam is two halves.
+- *A photo has to go there and back*, `1 - abs(fract(x / 2) * 2 - 1)`: `fract(x)` alone puts the picture's right edge beside its
+  left one.
+- *A round has to end as it began.*  Rings, packets, lanterns and sparks start and end outside the picture, or at strength
+  nought; a mode takes its pace from its own number, so that it does not change it when it moves from one slot to the other.
+- *`floor(x) + 1` is not the next step's `floor(x)`* once the driver has folded the sum into a hash: the step is a whole number.
+
 **Switches.**  The presets' `modAmount` scales the music as well as the drift.  `musicPlay=<0..2>` in
 `kaleidoscope_settings.ini` scales the music alone (0: the drift as before), `KALEIDO_MUSIC_PLAY=<factor>` for one run,
 `KALEIDO_MOD_DRIFT=<factor>` the drift alone.  `KALEIDO_MOD_LOG=1` prints what the audition found (`PLACE ...`) and what plays

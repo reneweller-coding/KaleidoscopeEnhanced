@@ -138,7 +138,10 @@ void main()
     // polygon step 2*r_e.
     float rot = sceneAdvance * 0.05;
     z = mat2( cos( rot ), -sin( rot ), sin( rot ), cos( rot ) ) * z;
-    float L = 2.0 * re;
+    // (two steps, for one step turns the chambers' parity over; and their depth counts from the middle of the view, not
+    // from the polygon the folding ends in, which is another one after the wrap)
+    float L = 4.0 * re;
+    float layers = 2.0 * atanh( min( length( z ), 0.9995 ) ) / ( 2.0 * re );
     float t = mod( sceneAdvance * 0.28 * ( speedP > 0.05 ? speedP : 1.0 ) + sceneTime * 0.05, L );
     float ch = cosh( t * 0.5 ), sh = sinh( t * 0.5 );
     z = cdiv( z * ch + vec2( sh, 0.0 ), cmul( z, vec2( sh, 0.0 ) ) + vec2( ch, 0.0 ) );
@@ -174,10 +177,11 @@ void main()
 
     // Colour: the photo lives in the fundamental domain (endless copies of
     // it); the chamber generation shifts the palette, parity flips the tint.
-    vec2  uv = fract( z * vec2( 1.6, 2.4 ) + vec2( 0.1, 0.5 ) + sceneAdvance * 0.01 );
+    // (there and back, so the photo's own edge does not cross the chambers)
+    vec2  uv = abs( fract( 0.5 * ( z * vec2( 1.6, 2.4 ) + vec2( 0.1, 0.5 ) + sceneAdvance * 0.01 ) ) * 2.0 - 1.0 );
     vec3  tex = img( uv );
     float par = mod( inv, 2.0 );
-    vec3  tint = imgPalette( hue * 0.159 + 0.08 * inv + 0.3 * audioMelodyPitch + 0.5 * par );
+    vec3  tint = imgPalette( hue * 0.159 + 0.08 * layers + 0.3 * audioMelodyPitch + 0.5 * par );
     vec3  col = mix( tex, tex * tint * 2.2, 0.7 );
     // Contrast: square, and darken every other chamber so the tiling reads.
     col = col * col * 2.6 * ( 0.6 + 0.6 * audioLevel ) * ( 0.55 + 0.45 * par );

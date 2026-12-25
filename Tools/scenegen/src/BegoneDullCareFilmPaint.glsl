@@ -49,7 +49,7 @@ void main()
     float hg = fract(sin(dot(gid, vec2(12.9898, 78.233))) * 43758.5453);
     if (hg < 0.15 + 0.35 * clamp(dabP, 0.0, 1.0)) {
         vec2 c = gid + 0.5 + 0.3 * (vec2(fract(hg * 7.3), fract(hg * 3.1)) - 0.5);
-        float r = length((g - c) * vec2(1.0, 1.0 + 0.4 * fract(hg * 5.1))) / (0.2 + 0.2 * fract(hg * 9.3));
+        float r = length((g - c) * vec2(1.0, 1.0 + 0.4 * fract(hg * 5.1))) / (0.17 + 0.17 * fract(hg * 9.3));
         float dab = smoothstep(1.0, 0.85, r);
         vec3 dc = paint(fract(hg * 2.7), fh) * (1.1 + 0.8 * clamp(audioOnset, 0.0, 1.0) * step(0.6, fract(hg * 13.0)));
         col = mix(col, dc, dab);

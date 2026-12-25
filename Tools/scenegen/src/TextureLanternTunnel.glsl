@@ -36,7 +36,7 @@ void main()
     vec2 g = vec2(a / 6.2831853 * nA, u / ringSp);
     vec2 gi = floor(g);
     float off = 0.5 * mod(gi.y, 2.0);                                // staggered rings
-    g.x -= off; gi.x = floor(g.x);
+    g.x -= off; gi.x = mod(floor(g.x), nA); // counted round the tunnel: one lantern has one number
     vec2 gf = fract(g) - 0.5;
     // Sway: each lantern swings slightly on its cord (stetig).
     gf.x += 0.08 * clamp(audioRoughness, 0.0, 1.0) * sin(sceneTime * 0.8 + hash21(gi) * 6.28);

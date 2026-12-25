@@ -36,7 +36,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
@@ -131,8 +132,10 @@ void main()
     float shade = 0.35 + 0.65 * max( dot( nrm, l ), 0.0 );
     vec2  uv = vec2( a / 6.2831853 + 0.5, fract( z * 0.1 ) ) * vec2( 1.0, 0.9 );
     uv = vec2( abs( uv.x * 2.0 - 1.0 ), uv.y ); // mirrored round the tunnel: no seam
-    vec3  photo = imgLod( uv + f * 0.03, 0.5 );
-    vec3  tone = imgPalette( fract( floor( d.x ) * 0.13 + floor( d.y ) * 0.07 ) + 0.03 * audioPhase );
+    vec3 photo = imgLod( uv + f * 0.03, 0.5 );
+    // once round both counts grow by n: the two steps add up to a whole number of colours over n diamonds
+    float step_y = floor( 0.2 * n + 0.5 ) / n - 0.13;
+    vec3  tone = imgPalette( fract( floor( d.x ) * 0.13 + floor( d.y ) * step_y ) + 0.03 * audioPhase );
     vec3  col = mix( tone * 1.1, photo * 1.2, 0.4 + 0.5 * clamp( photoP, 0.0, 1.0 ) ) * shade;
     float fold = 1.0 - smoothstep( 0.0, 0.04, min( abs( f.x ), 0.5 - max( abs( f.x ), abs( f.y ) ) ) );
     col += mix( tone, vec3( 1.0 ), 0.6 ) * fold * 0.3 * ( 0.4 + clamp( audioKick, 0.0, 1.0 ) );

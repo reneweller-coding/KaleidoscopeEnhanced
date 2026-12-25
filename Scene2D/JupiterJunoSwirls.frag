@@ -159,9 +159,11 @@ void main()
     // A chain of white ovals along one belt, each a smaller wound vortex.
     for ( int k = 0; k < 4; ++k )
     {
-        vec2  oc = vec2( -1.6 + float( k ) * 0.85 + mod( flow * 0.5, 0.85 ), 0.5 );
-        vec2  od = q - oc;
-        float ang = -3.5 * exp( -dot( od, od ) / 0.012 );
+        vec2 oc = vec2( -1.6 + float( k ) * 0.85 + mod( flow * 0.5, 0.85 ), 0.5 );
+        vec2 od = q - oc;
+        // (they unwind at either end of the chain, where they start over)
+        float ang = -3.5 * exp( -dot( od, od ) / 0.012 ) * smoothstep( -1.6, -1.3, oc.x )
+                    * ( 1.0 - smoothstep( 1.5, 1.8, oc.x ) );
         float ca = cos( ang ), sa = sin( ang );
         q = oc + vec2( ca * od.x - sa * od.y, sa * od.x + ca * od.y );
     }

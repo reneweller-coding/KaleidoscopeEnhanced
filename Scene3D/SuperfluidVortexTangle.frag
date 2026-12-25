@@ -73,7 +73,7 @@ void main()
     // Quantum circulation colors (deep ocean blue to electric cyan/emerald)
     vec3 blue_circ = vec3( 0.05, 0.35, 1.0 );
     vec3 green_circ = vec3( 0.10, 1.00, 0.75 );
-    vec3 vortex_col = mix( blue_circ, green_circ, fract( vRingID * 0.2 + time * 0.3 ) );
+    vec3 vortex_col = mix( blue_circ, green_circ, 0.5 - 0.5 * cos( 6.2831853 * ( vRingID * 0.2 + time * 0.15 ) ) );
 
     // Circulation pulse wave
     float pulse = sin( vCirc * 10.0 - time * 8.0 ) * 0.5 + 0.5;
@@ -81,7 +81,7 @@ void main()
 
     // Photo reflection mapping
     vec2 photo_uv = vPos.xy * 0.15 + 0.5;
-    vec3 photo_col = img( fract( photo_uv ) );
+    vec3 photo_col = img( 1.0 - abs( fract( 0.5 * photo_uv ) * 2.0 - 1.0 ) ); // mirrored beyond its edge
 
     vec3 col = ( core_glow * 2.2 + photo_col * 0.4 ) * ( 0.9 + 0.36 * audioKick ) * vtx * glw; // (0.8 + 1.2 until
                                                                                                // 04.12.2026)

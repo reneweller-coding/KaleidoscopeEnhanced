@@ -151,10 +151,10 @@ void main()
     float       disc = b * b - c;
 
     // Sun direction: the terminator runs across the view; dayPhase turns it
-    // slowly (a 4.7-minute cycle, continuous through the wrap).
+    // slowly (a 4.7-minute cycle, whole turns, so it goes on through the wrap).
     float dp = dayPhase * 6.2831853;
     vec3  sun_dir = normalize(
-        vec3( cos( dp * 0.5 + 0.6 ) * 0.9, 0.35 + 0.15 * sin( dp ), -0.4 + 0.5 * cos( dp * 0.5 + 0.6 ) ) );
+        vec3( cos( dp + 0.6 ) * 0.9, 0.35 + 0.15 * sin( dp ), -0.4 + 0.5 * cos( dp + 0.6 ) ) );
 
     vec3 col;
     if ( disc > 0.0 )

@@ -32,7 +32,8 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
@@ -124,7 +125,8 @@ void main()
     float f = smoothstep( 0.1, 0.9, fract( ph ) );
     float t = 2.0 * sceneTime;
     float amp = 0.02 + 0.05 * clamp( audioSwell, 0.0, 1.0 );
-    vec2  g = mix( modeGrad( p, n0, t, R ), modeGrad( p, n1, t * 1.2, R ), f );
+    // (each mode swings at a pace of its own number, before and after it takes over)
+    vec2  g = mix( modeGrad( p, n0, t * ( 0.7 + 0.07 * n0 ), R ), modeGrad( p, n1, t * ( 0.7 + 0.07 * n1 ), R ), f );
     float r = length( p );
     float cap = sin( 70.0 * r - 3.0 * sceneTime ) * exp( -3.0 * abs( r - R * 0.8 ) ) * 0.004;
     vec2  uv = p * 0.85 + 0.5 + amp * g + cap * p / max( r, 1e-3 ) * 4.0;

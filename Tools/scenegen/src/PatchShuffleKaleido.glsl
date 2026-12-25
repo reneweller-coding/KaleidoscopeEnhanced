@@ -35,7 +35,7 @@ vec3 mosaic(vec2 p, float n, float draw, int tries)
     vec3 plan = imgLod(0.5 + 0.6 * r * vec2(cos(a), sin(a)), 4.0);
     vec3 col = vec3(0.0);
     for (int d = 0; d < 2; ++d) {
-        float dr = floor(draw) + float(d);
+        float dr = float(int(floor(draw)) + d); // (over whole numbers: folded, floor() + 1 is not quite the next step's floor())
         float wd = d == 0 ? 1.0 - smoothstep(0.3, 0.7, fract(draw)) : smoothstep(0.3, 0.7, fract(draw));
         float best = 1e9;
         vec2 src = vec2(0.5);

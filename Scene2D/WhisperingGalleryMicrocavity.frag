@@ -105,7 +105,10 @@ void main()
 
     // Whispering gallery modes (confined near inner boundary r < r_theta)
     float mode_freq = ( fringeP > 0.01 ? fringeP : 16.0 ) + 4.0 * audioHighSlow;
-    float wgm_mode = sin( theta * mode_freq - t * 3.0 ) * 0.5 + 0.5;
+    // (whole numbers of fringes, one set fading into the next: a number in between does not close round the cavity)
+    float mode_k = floor( mode_freq ), mode_f = smoothstep( 0.2, 0.8, mode_freq - mode_k );
+    float wgm_mode = mix( sin( theta * mode_k - t * 3.0 ), sin( theta * ( mode_k + 1.0 ) - t * 3.0 ), mode_f ) * 0.5
+                     + 0.5;
     float radial_falloff = exp( -abs( dist_to_bound ) * 22.0 );
     float wgm_intensity = wgm_mode * radial_falloff * ( dist_to_bound < 0.0 ? 1.0 : 0.1 );
 
@@ -134,9 +137,9 @@ void main()
     float bound_ring = exp( -abs( dist_to_bound ) * 45.0 ) * ( 1.0 + 2.0 * audioKick );
 
     // Synthesis with photo palette
-    vec3 col_wgm = imgPalette( fract( theta * 0.159 + t * 0.05 ) ) * wgm_intensity * 2.2;
+    vec3 col_wgm = imgPalette( fract( theta * 0.15915494 + t * 0.05 ) ) * wgm_intensity * 2.2;
     vec3 col_caust = imgPalette( fract( caustic_accum * 0.3 + 0.33 ) ) * caustic_accum * 1.4;
-    vec3 col_tunnel = imgPalette( fract( theta * 0.159 + 0.66 + dist_to_bound ) ) * tunnel_rays * 2.0;
+    vec3 col_tunnel = imgPalette( fract( theta * 0.15915494 + 0.66 + dist_to_bound ) ) * tunnel_rays * 2.0;
     vec3 col_ring = imgPalette( t * 0.1 ) * bound_ring * 1.8;
 
     // Base texture backdrop

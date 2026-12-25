@@ -291,7 +291,8 @@ void main()
             float heat = pow( normalized_dist, 2.0 );
 
             // Audio kicks create massive pulses traveling down the stream
-            float pulse = step( 0.9, fract( dist_along_stream * 5.0 - speed * 0.5 ) );
+            float beat_way = fract( dist_along_stream * 5.0 - speed * 0.5 );
+            float pulse = smoothstep( 0.74, 0.88, beat_way ) * ( 1.0 - smoothstep( 0.88, 1.0, beat_way ) );
 
             float core = smoothstep( stream_width, 0.0, actual_dist_from_stream ) * plasma_noise;
 

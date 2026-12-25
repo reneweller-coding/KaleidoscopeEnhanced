@@ -50,7 +50,9 @@ void main()
     float u = log(r) * 1.1 - rise;
     float m = mix(mandala(u, th, nk, open), mandala(u, th, nk + 1.0, open), nm);
     // the mist: drifting clouds, thicker toward the rim where the mandalas dissolve
-    float mist = fbm(vec2(u * 2.0 + 0.3 * rise, th * 1.5) + vec2(0.0, 0.02 * sceneTime));
+    // (the angle's jump left of the middle: the noise beyond it fades in before, so the clouds close round the centre)
+    vec2 mq = vec2(u * 2.0 + 0.3 * rise, th * 1.5 + 0.02 * sceneTime);
+    float mist = mix(fbm(mq), fbm(mq - vec2(0.0, 9.424778)), smoothstep(1.8, 3.1415927, th));
     mist = smoothstep(0.35, 0.8, mist) * (0.3 + 0.7 * clamp(mistP, 0.0, 1.0)) * smoothstep(0.05, 0.6, r);
     vec3 col = famLight(fh, 0.3 + 0.2 * fract(u), 0.4 * m) * m * 0.9 + famCol(fh, 0.6) * mist * 0.4;
     col += famLight(fh, 0.5, 0.8) * exp(-r * 10.0) * 0.4;      // the heart, where the next one is born

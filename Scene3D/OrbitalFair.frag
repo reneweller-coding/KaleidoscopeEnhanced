@@ -451,7 +451,7 @@ void main()
                               smoothstep( 0.5 - ( 0.06 + foot ) * n / ( 6.2831853 * max( r, 1.0 ) ), 0.5, abs( o.y ) ) )
                           * min( 1.0, 0.25 / max( foot, 0.05 ) );
             k.base = mix( vec3( 0.27, 0.235, 0.20 ), vec3( 0.37, 0.325, 0.28 ),
-                          hash13( vec3( ring, floor( a * n + 0.37 * ring ), 3.0 ) ) )
+                          hash13( vec3( ring, mod( floor( a * n + 0.37 * ring ), n ), 3.0 ) ) )
                      * ( 1.0 - 0.6 * joint );
             float star = smoothstep( -0.4 - foot, 0.4 + foot, 22.0 + 6.0 * cos( 50.265482 * a ) - r )
                          * smoothstep( -0.4 - foot, 0.4 + foot, r - 12.0 );
@@ -480,9 +480,9 @@ void main()
             if ( vCell < 0.5 ) // garlands, stalls, the slide
             {
                 float a = atan( P.z, P.x ) * 7.6394373 + 24.0, r = length( P.xz );
-                band = 2 + int( mod( floor( a ), 20.0 ) );
+                band = 2 + int( mod( floor( a ), 24.0 ) ); // twice round, as the wave goes round five times
                 tone = r > 68.0 ? mix( gold, bulb( floor( a ) ), 0.65 ) : bulb( floor( a * 0.5 ) + floor( P.y * 0.4 ) );
-                wave = 0.5 + 0.5 * sin( 0.7 * a - 0.8 * time );
+                wave = 0.5 + 0.5 * sin( 0.65449847 * a - 0.8 * time );
             }
             else if ( vCell < 1.5 ) // the wheel: rings of colour that travel outwards
             {

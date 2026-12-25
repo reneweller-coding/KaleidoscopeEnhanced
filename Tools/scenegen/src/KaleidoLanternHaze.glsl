@@ -76,7 +76,9 @@ void main()
         // they leave the lamp's point one after the other and go outwards, small and growing, and close at the chamber's end
         float f = float(i), way = fract((f + 0.5) / float(Windows) + 0.009 * sceneTime + 0.10 * sceneAdvance), band = audioSpectrumSlow[1 + 4 * i];
         float far = wide * mix(0.10, 1.0, way * (0.6 + 0.4 * way)), a = half_ * (0.5 + 0.5 * sin(2.4 * f + 0.053 * sceneTime));
-        float size = far * min(mix(0.12, 0.20, windowP), 0.36 * half_) * (0.72 + 0.55 * band) * smoothstep(0.0, 0.14, way) * smoothstep(1.0, 0.86, way);
+        float life = smoothstep(0.0, 0.14, way) * smoothstep(1.0, 0.86, way);
+        // (closed for good at either end, a little less than a point: a point still shone through as a spot)
+        float size = far * min(mix(0.12, 0.20, windowP), 0.36 * half_) * (0.72 + 0.55 * band) * life - 0.05 * (1.0 - life);
         gWindow[i] = vec4(far * vec2(cos(a), sin(a)), size, i % 3 == 1 ? 0.20 * size : 0.5 * size);
     }
     float e, smoke = mix(0.55, 1.15, smokeP);

@@ -35,7 +35,8 @@ void main()
         vec2 c = p * deep - (wayAt(id) - wayAt(fly - 0.6));     // the place on the gate's plane
         float a = atan(c.y, c.x) + 6.28 * h, l = length(c), petal = 0.5 + 0.5 * cos(n * a);
         float open = mix(0.44, 0.58, openP) * (1.0 + 0.24 * (pow(petal, 0.7) - 0.5)), px = deep / resolution.y, e = l - open;
-        float on = smoothstep(-px, px, e), band = audioSpectrumSlow[int(floor(24.0 * fract(h * 6.7)))];
+        // (the farthest gate comes out of the light behind it)
+        float on = smoothstep(-px, px, e) * (1.0 - smoothstep(8.2, 9.1, deep)), band = audioSpectrumSlow[int(floor(24.0 * fract(h * 6.7)))];
         if (on > 0.0) {
             vec4 r = mirrorWedge(vec4(l * vec2(cos(a), sin(a)), deep, 0.0), n);
             vec4 u = mirrorChamber(r, vec3(0.66, 0.20, 0.74), k, (h > 0.5 ? 1.0 : -1.0) * (0.02 * sceneTime + 0.2 * audioPhase), vec2(0.0157, 0.0133) * sceneTime + 40.0 * vec2(h, fract(9.0 * h)));

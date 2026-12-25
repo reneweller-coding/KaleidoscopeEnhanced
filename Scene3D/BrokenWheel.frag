@@ -403,7 +403,9 @@ void main()
         if ( vPart > 1.5 )
         {
             float on = power( P ), a = atan( P.z, P.x );
-            int   band = 1 + int( hash13( vec3( floor( ( a + 3.2 ) / 0.2618 ), floor( P.y / 14.0 ), 1.0 ) ) * 21.0 );
+            int band = 1
+                       + int( hash13( vec3( mod( floor( ( a + 3.2 ) / 0.26179939 ), 24.0 ), floor( P.y / 14.0 ), 1.0 ) )
+                              * 21.0 );
             float e = clamp( 1.6 * ( 0.8 * audioSpectrumSlow[band] + 0.2 * audioSpectrum[band] ), 0.0, 1.0 );
             col += k.base * amber * 1.25 * on * pulse * ( 0.25 + 0.9 * k.shade ); // its own light, thrown back by the
                                                                                   // ships

@@ -251,7 +251,7 @@ vec3 hall( vec3 p, vec3 d, float px )
         float a = atan( q.x, q.z ) / TURN * 24.0, ring = floor( r / 4.2 );
         float seam = min( abs( fract( r / 4.2 + 0.5 ) - 0.5 ) * 4.2,
                           abs( fract( a + 0.5 * mod( ring, 2.0 ) + 0.5 ) - 0.5 ) * TURN / 24.0 * r );
-        float tile = hash13( vec3( ring, floor( a + 0.5 * mod( ring, 2.0 ) ), 7.0 ) );
+        float tile = hash13( vec3( ring, mod( floor( a + 0.5 * mod( ring, 2.0 ) ), 24.0 ), 7.0 ) ); // counted round
         vec3  col = mix( vec3( 0.045, 0.040, 0.042 ), vec3( 0.085, 0.070, 0.058 ), tile );
         col = mix( col, vec3( 0.50, 0.33, 0.12 ),
                    0.8 * ( 1.0 - smoothstep( 0.05, 0.05 + w, seam ) ) * min( 1.0, 0.06 / w ) );

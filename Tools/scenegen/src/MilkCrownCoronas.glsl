@@ -21,6 +21,7 @@ void main()
     float lum = 0.0;
     vec2 disp = vec2(0.0);
     float nsp = 9.0 + 4.0 * sin(0.05 * audioHarmAdvance);
+    float nk = floor(nsp), nf = smoothstep(0.2, 0.8, nsp - nk); // whole numbers of spikes, one crown fading into the next
     for (int dy = -1; dy <= 1; ++dy)
         for (int dx = -1; dx <= 1; ++dx) {
             vec2 cj = gi + vec2(float(dx), float(dy));
@@ -31,10 +32,11 @@ void main()
             vec2 d = g - cen;
             float r = length(d);
             float a = atan(d.y, d.x);
-            float spike = 0.5 + 0.5 * cos(nsp * a + 6.28 * h.y);
-            float crown = exp(-pow((r - R) / (0.025 + 0.02 * spike), 2.0)) * (0.35 + 0.65 * spike) * (1.0 - ph);
-            float tipdot = exp(-pow((r - R - 0.06 * spike) / 0.012, 2.0)) * pow(spike, 6.0) * (1.0 - ph);
-            float rip = sin(36.0 * (r - R)) * exp(-3.0 * max(r - R, 0.0)) * exp(-pow(max(R - r, 0.0) * 0.0, 2.0)) * smoothstep(R * 0.9, R * 1.05, r) * (1.0 - ph) * 0.5;
+            float spike = 0.5 + 0.5 * mix(cos(nk * a + 6.28 * h.y), cos((nk + 1.0) * a + 6.28 * h.y), nf);
+            float life = (1.0 - ph) * smoothstep(0.0, 0.08, ph); // rises, for a new drop starts where the old one ended
+            float crown = exp(-pow((r - R) / (0.025 + 0.02 * spike), 2.0)) * (0.35 + 0.65 * spike) * life;
+            float tipdot = exp(-pow((r - R - 0.06 * spike) / 0.012, 2.0)) * pow(spike, 6.0) * life;
+            float rip = sin(36.0 * (r - R)) * exp(-3.0 * max(r - R, 0.0)) * exp(-pow(max(R - r, 0.0) * 0.0, 2.0)) * smoothstep(R * 0.9, R * 1.05, r) * life * 0.5;
             lum += crown * 1.2 + tipdot;
             disp += normalize(d + 1e-4) * rip * 0.01;
         }

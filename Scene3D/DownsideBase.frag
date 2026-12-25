@@ -313,9 +313,13 @@ vec3 mist( vec3 d, float px )
     float a = atan( d.x, d.z );
     for ( int i = 0; i < 3; ++i )
     {
-        float k = 18.0 - 5.0 * float( i ), x = a * k + 0.10 * k * d.y * sin( 3.0 * a + float( i ) ) + 13.0 * float( i ),
+        // (a whole number of trees all round)
+        float trees = i == 0 ? 113.0 : i == 1 ? 82.0
+                                              : 50.0,
+              k = trees / 6.2831853, x = a * k + 0.10 * k * d.y * sin( 3.0 * a + float( i ) ) + 13.0 * float( i ),
               cell = floor( x );
-        float h = hash13( vec3( cell, float( i ), 3.0 ) ), wide = 0.07 + 0.16 * hash13( vec3( cell, float( i ), 8.0 ) ),
+        float h = hash13( vec3( mod( cell, trees ), float( i ), 3.0 ) ),
+              wide = 0.07 + 0.16 * hash13( vec3( mod( cell, trees ), float( i ), 8.0 ) ),
               off = abs( x - cell - 0.5 - 0.3 * ( h - 0.5 ) );
         wide *= 1.0 + 0.9 * exp( -max( d.y, 0.0 ) / 0.045 ); // they stand on roots
         float trunk = 1.0 - smoothstep( wide - 1.5 * px * k, wide + 0.06 + 1.5 * px * k, off );
@@ -399,8 +403,10 @@ vec3 rain( vec3 d, float px, float dist )
     float a = atan( d.x, d.z ) + 0.05 * d.y;
     for ( int i = 0; i < 3; ++i ) // three curtains: long threads, each on a line of its own
     {
-        float k = 46.0 + 38.0 * float( i ), x = a * k + 5.0 * float( i ), col = floor( x );
-        float h = hash13( vec3( col, float( i ), 2.0 ) ), h2 = hash13( vec3( col, float( i ), 9.0 ) );
+        // (a whole number of lines all round, or a curtain is cut where the angle starts over)
+        float lines = 289.0 + 239.0 * float( i ), k = lines / 6.2831853, x = a * k + 5.0 * float( i ), col = floor( x ),
+              own = mod( col, lines );
+        float h = hash13( vec3( own, float( i ), 2.0 ) ), h2 = hash13( vec3( own, float( i ), 9.0 ) );
         float y = d.y / sqrt( max( 1.0 - d.y * d.y, 0.05 ) ) * ( 1.1 + 0.5 * float( i ) ) + ( 1.15 + 0.35 * h ) * time
                   + 7.0 * h2;
         float s = fract( y ), thread = smoothstep( 0.0, 0.30, s ) * ( 1.0 - smoothstep( 0.30, 0.52, s ) );

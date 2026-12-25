@@ -27,7 +27,7 @@ void main()
     vec3 base = imgLod(vec2(fract(yr * 0.137), 0.4 + 0.3 * sin(yr)) * 0.8 + 0.1, 2.5);
     vec3 pc = imgLod(p * 0.8 + 0.5, 1.5);
     vec3 col = mix(base, pc, 0.45) * mix(0.45, 1.15, early);
-    float cr = smoothstep(0.02 + 0.03 * clamp(crackP, 0.0, 1.0), 0.0, abs(sin(a * 4.5 + 3.0 * fbm(vec2(r * 3.0, a))) * r) - 0.0 * r) * smoothstep(0.1, 0.4, r);
+    float cr = smoothstep(0.02 + 0.03 * clamp(crackP, 0.0, 1.0), 0.0, abs(sin(a * 4.5 + 3.0 * fbm(d * 2.5 + 7.0)) * r) - 0.0 * r) * smoothstep(0.1, 0.4, r);
     vec2 gc = p * 90.0;
     vec2 ic = floor(gc);
     float hc = hash21(ic);

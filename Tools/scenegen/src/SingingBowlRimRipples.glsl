@@ -44,7 +44,8 @@ void main()
     float f = smoothstep(0.1, 0.9, fract(ph));
     float t = 2.0 * sceneTime;
     float amp = 0.02 + 0.05 * clamp(audioSwell, 0.0, 1.0);
-    vec2 g = mix(modeGrad(p, n0, t, R), modeGrad(p, n1, t * 1.2, R), f);
+    // (each mode swings at a pace of its own number, before and after it takes over)
+    vec2 g = mix(modeGrad(p, n0, t * (0.7 + 0.07 * n0), R), modeGrad(p, n1, t * (0.7 + 0.07 * n1), R), f);
     float r = length(p);
     float cap = sin(70.0 * r - 3.0 * sceneTime) * exp(-3.0 * abs(r - R * 0.8)) * 0.004;
     vec2 uv = p * 0.85 + 0.5 + amp * g + cap * p / max(r, 1e-3) * 4.0;

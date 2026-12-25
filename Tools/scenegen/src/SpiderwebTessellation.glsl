@@ -35,7 +35,7 @@ vec3 web(vec2 p, float n, float q, float z)
     float ring = floor(lr);
     float dRing = min(fract(lr), 1.0 - fract(lr)) * rr * log(q);
     float dSpoke = abs(abs(am) - 0.5 * sec) * r;
-    return vec3(ring, k, min(dRing, dSpoke));
+    return vec3(ring, mod(k, n), min(dRing, dSpoke)); // (with an odd number of spokes the angle's jump lies inside a cell)
 }
 
 void main()

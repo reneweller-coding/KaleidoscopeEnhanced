@@ -44,9 +44,9 @@ uniform float audioSwell;            ///< Slow loudness envelope, 0..1 (seconds)
 uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (rule
                                      ///< V7d).
 
-uniform float petalsP; ///< Petals knob: the mirrors, 6..12.
-uniform float openP;   ///< Open knob: how wide the openings are.
-uniform float windP;   ///< Wind knob: how far the way winds.
+uniform float petalsP; ///< Petals knob: the mirrors, 0..1.
+uniform float openP;   ///< Open knob: how wide the openings are, 0..1.
+uniform float windP;   ///< Wind knob: how far the way winds, 0..1.
 uniform float pieceP;  ///< Stage P class knob (the photo taken apart), 0..1; 0: whole.
 uniform float hueP;    ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 
@@ -368,7 +368,9 @@ void main()
         float a = atan( c.y, c.x ) + 6.28 * h, l = length( c ), petal = 0.5 + 0.5 * cos( n * a );
         float open = mix( 0.44, 0.58, openP ) * ( 1.0 + 0.24 * ( pow( petal, 0.7 ) - 0.5 ) ), px = deep / resolution.y,
               e = l - open;
-        float on = smoothstep( -px, px, e ), band = audioSpectrumSlow[int( floor( 24.0 * fract( h * 6.7 ) ) )];
+        // (the farthest gate comes out of the light behind it)
+        float on = smoothstep( -px, px, e ) * ( 1.0 - smoothstep( 8.2, 9.1, deep ) ),
+              band = audioSpectrumSlow[int( floor( 24.0 * fract( h * 6.7 ) ) )];
         if ( on > 0.0 )
         {
             vec4  r = mirrorWedge( vec4( l * vec2( cos( a ), sin( a ) ), deep, 0.0 ), n );
