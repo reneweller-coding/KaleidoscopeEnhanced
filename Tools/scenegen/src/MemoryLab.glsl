@@ -3,12 +3,13 @@
  * frame; here what a process does to the photo stays, the next process works on what the last one has left,
  * and what nobody works on heals, slowly, back to the whole photo.  Eleven processes take turns: rain runs
  * together into rivers that carve the photo (its brightness is the land) and carry its colours down; ice
- * grows in ferns from a germ and melts from its edges; the second photo grows over the first in cushions or
- * leaves and dies back; drops, combs and turns marble the colours of both; wind blows the sand into ripples;
- * paper glimmers away and closes again; a tide washes the canvas and leaves the second photo or the first; a
- * skin of spots and mazes breaks out, as fine as the photo is there; cracks run, pieces drift apart like
- * floes and are joined with lacquer; threads that find their own ways carry the colours along; and the
- * colours stream along the photo's own contours and home again.
+ * grows in ferns from a germ and melts where it is oldest; the second photo grows over the first in cushions
+ * or leaves and dies back; drops, combs and turns marble the colours of both; wind blows the sand into
+ * ripples; paper glimmers away to the second photo and back, ring after ring; a tide washes the canvas and
+ * leaves the second photo or the first; a skin of spots and mazes breaks out, as fine as the photo is there;
+ * cracks run, pieces drift apart like floes and are joined with lacquer; threads that find their own ways
+ * carry the colours along; and the second photo rises as a relief around whose shapes the first one's colours
+ * stream, and home again.
  *
  * The field (EffectShader::stepState(), 240 steps a second of the scene's clock, shown between two steps)
  * holds six tiles of 640 x 360 cells -- the matter (where the colours of a cell come from, the relief, the
@@ -17,14 +18,15 @@
  * at work, the camera and its mirrors on springs, the lamp, the last hits.  An act (labActs()) rolls the
  * process, the view (the whole photo, near by, a land under a tilted camera, turned, a scope of three to ten
  * petals, a lattice of three mirrors), the light and the order of the places; the camera goes from view to
- * view without a cut, and before a third of the processes a healing edge brings the photo back first.
+ * view without a cut, and before a third of the processes, never twice in a row, a healing edge brings the
+ * photo back first.
  * Everything shows the photos' own colours (PHOTO_ONLY).
  *
  * Audio Reactivity (structure, not only light):
  *   audioKick/Snare -> a hit sets a germ, a drop, a gust, an ember, a crack or a wetting at a place of its own,
  *                      always inside the frame, in the order the act has rolled; it takes half a second or
- *                      longer to come up, great ones stand at least 1.1 s apart; without hits a clock of its
- *                      own sets them
+ *                      longer to come up, great ones (kicks; where the snare plays alone, one of its hits
+ *                      every 2.4 s) stand at least 1.1 s apart; without hits a clock of its own sets them
  *   audioSwell      -> the pace of rain, growth, wind, ember and streams
  *   audioMelodyPitch -> in one of the orders of places the height at which the tune sets them, left to right
  *   audioChromaHue  -> the chord turns the slope, the wind and the way of the waves, slowly
@@ -1261,7 +1263,7 @@ float thin() { return lv(gVar, 29.0, 0.0, 0.18); }
 
 // ---- streams ----
 
-/**  The way along the photo's own contours: around its lights one way, around its darks the other.
+/**  The way along the second photo's contours: around its lights one way, around its darks the other.
  *
  * @param P  The place, in cells. (in)
  *
@@ -1270,13 +1272,14 @@ float thin() { return lv(gVar, 29.0, 0.0, 0.18); }
  **/
 vec2 contour(vec2 P)
 {
-    vec2 e = vec2(7.0, 0.0);
-    vec2 g = vec2(luma(imgLod((P + e.xy) / TileF, 4.0)) - luma(imgLod((P - e.xy) / TileF, 4.0)), luma(imgLod((P + e.yx) / TileF, 4.0)) - luma(imgLod((P - e.yx) / TileF, 4.0)));
+    vec2 e = vec2(9.0, 0.0);
+    vec2 g = vec2(luma(imgB((P + e.xy) / TileF, 4.5)) - luma(imgB((P - e.xy) / TileF, 4.5)), luma(imgB((P + e.yx) / TileF, 4.5)) - luma(imgB((P - e.yx) / TileF, 4.5)));
     return vec2(-g.y, g.x) / (length(g) + 0.03);
 }
 
-/**  The photo's colours flow along its own contours where a hit has wetted them, and back home again: WorkA how
- *  wet.
+/**  The second photo rises as a relief where a hit has wetted the first (heightOf()), and the first one's colours
+ *  flow around its shapes and back home again: WorkA how wet.  Along its own contours a photo flows without a
+ *  change that could be seen.
  *
  * @param tile  The tile. (in)
  * @param c     The cell. (in)
@@ -1317,7 +1320,7 @@ float heightOf(ivec2 c)
     if (gProc == PSand) h += on * 1.15 * lv(gVar, 7.0, 1.0, 1.7) * w.x;
     if (gProc == PSkin) h += on * 3.0 * smoothstep(0.08, 0.34, w.w);
     if (gProc == PThreads) h += on * 5.0 * smoothstep(0.1 + thin(), 1.4 + 1.5 * thin(), cellAt(TWorkB, c).y);
-    if (gProc == PStream) h += on * 5.0 * smoothstep(0.0, 0.8, w.x) * luma(imgLod(photoOf(vec2(c) + 0.5, a), 2.0));
+    if (gProc == PStream) h += on * smoothstep(0.0, 0.8, w.x) * (3.0 * luma(imgLod(photoOf(vec2(c) + 0.5, a), 2.0)) + 7.0 * luma(imgB((vec2(c) + 0.5) / TileF, 2.5)));
     return h;
 }
 
