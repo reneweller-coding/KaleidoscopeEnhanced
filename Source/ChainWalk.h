@@ -40,11 +40,26 @@ inline constexpr const char *kWalkKnob[WalkN] = { "chainAP", "chainBP", "chainCP
 inline constexpr const char *kWalkName[WalkN] = { "A", "B", "C", "D", "look",
                                                   "space", "core", "body", "order", "pieces" };
 
-inline constexpr int WorldKinds = 9; ///< Kinds of world the labs' acts choose from (ChainLab::rollWorld()).
-inline constexpr int TunnelKind = 7; ///< The tunnel among them: the flat lab's alone, the others are spaces already.
+inline constexpr int WorldKinds = 10; ///< Kinds of world the labs' acts choose from (ChainLab::rollWorld()).
+inline constexpr int TunnelKind = 7;  ///< The tunnel among them: the flat lab's alone, the others are spaces already.
+inline constexpr int KaleidoKind = 9; ///< The real kaleidoscope: mirrors last on the screen (Kaleido.frag), the flat
+                                      ///< lab's alone.
 /** The kinds of world, as the overlay and the log name them. */
 inline constexpr const char *kWorldName[WorldKinds] = { "Spiegelkette", "Abbildung", "Fluss", "Schnitt", "Raum",
-                                                        "Nest", "Mosaik", "Tunnel", "Motiv" };
+                                                        "Nest", "Mosaik", "Tunnel", "Motiv", "Kaleidoskop" };
+
+/**  Whether a kind of world comes in the flat lab alone.  These are also the ones with a build of their own, a tube or
+ * mirrors, which never join into the whole photo: another world comes over them behind a mask.
+ *
+ * @param kind  The kind (kWorldName). (in)
+ *
+ * @return
+ *   True for the tunnel and the kaleidoscope.
+ **/
+inline bool isFlatOnly( int kind )
+{
+    return kind == TunnelKind || kind == KaleidoKind;
+}
 
 /**  Whether a walk stage is a structure stage of the 3D labs.
  *
@@ -89,6 +104,9 @@ struct ChainWorld
     float hall[2] = { 0.f, 0.f };     ///< A tunnel among the flat worlds: how far it widens into halls, where the first
                                       ///< one lies.
     float tubeSeed = 0.f;             ///< ... and the seed of its way.
+    float glass[8] = {};              ///< The kaleidoscope: which mirrors, the seed of all ways, how small the things
+                                      ///< are, the light a mirror takes (glassW), four knobs (glassK).
+    float chamber = 0.f; ///< ... its chamber: 0 the photo, 1 cut into panes, 2 with the other photo in one.
     float whole = 0.f;                ///< How far the world has joined into the whole photo, 0..1.
 
     /**  The value a stage will show once its fade is over.
@@ -243,6 +261,8 @@ struct ChainWalk : ChainWorld
         hall[0] = c.hall[0];
         hall[1] = c.hall[1];
         tubeSeed = c.tubeSeed;
+        std::copy( c.glass, c.glass + 8, glass );
+        chamber = c.chamber;
         glideWait = 9.f + 8.f * uni( rng );
     }
 };

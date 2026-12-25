@@ -29,6 +29,7 @@ static const float TubePassed = -1.4f; ///< Here it is behind the camera with al
 
 static std::vector<int> s_worldBag;       ///< Kinds of world still to come before one returns (nextWorldKind()).
 static int              s_worldLast = -1; ///< The kind drawn last, so a new bag never starts with it.
+static std::vector<int> s_mirrorBag;      ///< Sets of mirrors still to come before one returns (rollGlass()).
 
 int ChainLab::actSweep( float *secs )
 {
@@ -70,9 +71,14 @@ int ChainLab::nextWorldKind()
         at = end < all.size() ? end + 1 : 0;
         return k;
     }
-    const bool flat = m_source.isFlat();
-    // The bag is shared by all labs: one that is a space of its own leaves the tunnel in it for the flat lab.
-    if ( s_worldBag.empty() || ( !flat && s_worldBag.size() == 1 && s_worldBag[0] == TunnelKind ) )
+    const bool  flat = m_source.isFlat();
+    const float mirrors = flat ? m_scene.knobs.value( "mirrorP", 0.f ) : 0.f;
+    if ( mirrors > 0.f && std::uniform_real_distribution<float>( 0.f, 1.f )( m_walk.rng ) < mirrors )
+        return KaleidoKind;
+    // The bag is shared by all labs: one that is a space of its own leaves the flat lab's kinds in it.
+    const auto fits = [flat]( int kind )
+    { return flat || !isFlatOnly( kind ); };
+    if ( std::none_of( s_worldBag.begin(), s_worldBag.end(), fits ) )
     {
         s_worldBag.clear();
         for ( int k = 0; k < WorldKinds; ++k )
@@ -81,8 +87,8 @@ int ChainLab::nextWorldKind()
         if ( s_worldBag.back() == s_worldLast )
             std::swap( s_worldBag.back(), s_worldBag.front() );
     }
-    if ( !flat && s_worldBag.back() == TunnelKind )
-        std::swap( s_worldBag.back(), s_worldBag.front() );
+    if ( !fits( s_worldBag.back() ) )
+        std::swap( s_worldBag.back(), *std::find_if( s_worldBag.begin(), s_worldBag.end(), fits ) );
     s_worldLast = s_worldBag.back();
     s_worldBag.pop_back();
     return s_worldLast;
@@ -197,6 +203,9 @@ ChainWorld ChainLab::rollWorld( int kind, float Eb, double now )
             else
                 chain( uni( rng ) < 0.6f ? 1 : 0 );
             break;
+        case KaleidoKind: // a real kaleidoscope: no stage of the chain, it would smear the pieces or bend the mirrors
+            rollGlass( w );
+            break;
         case 8: // cut along the photo's own outlines
             piece( 4, false );
             break;
@@ -256,6 +265,33 @@ void ChainLab::rollTube( ChainWorld &w )
     w.farLight = uni( rng ) < 0.6f ? 1.f : 1.8f + 1.4f * uni( rng );
 }
 
+void ChainLab::rollGlass( ChainWorld &w )
+{
+    std::minstd_rand                     &rng = m_walk.rng;
+    std::uniform_real_distribution<float> uni( 0.f, 1.f );
+    if ( s_mirrorBag.empty() )
+    {
+        // The eight sets of glassRay() (kaleido_lib.glsl); the last one, round mirrors, is the busiest picture and
+        // comes every other time.
+        const int n = uni( rng ) < 0.5f ? 8 : 7;
+        for ( int k = 0; k < n; ++k )
+            s_mirrorBag.push_back( k );
+        std::shuffle( s_mirrorBag.begin(), s_mirrorBag.end(), rng );
+        if ( s_mirrorBag.back() == static_cast<int>( w.glass[0] ) ) // never the one on screen again
+            std::swap( s_mirrorBag.back(), s_mirrorBag.front() );
+    }
+    // It leaves the bag when it is seen (announceWorld()): a roll the judge does not like changes what lies behind the
+    // mirrors, not the mirrors, or the sets with the finest pictures (the wells) would never come.
+    w.glass[0] = static_cast<float>( s_mirrorBag.back() );
+    w.glass[1] = uni( rng );
+    w.glass[2] = 0.1f + 0.7f * uni( rng );
+    w.glass[3] = 0.2f + 0.6f * uni( rng );
+    for ( int i = 4; i < 8; ++i )
+        w.glass[i] = uni( rng );
+    const float r = uni( rng );
+    w.chamber = r < 0.6f ? 0.f : ( r < 0.8f ? 1.f : 2.f );
+}
+
 void ChainLab::announceWorld( double now )
 {
     const ChainWalk &w = m_walk;
@@ -268,6 +304,15 @@ void ChainLab::announceWorld( double now )
             line += std::string( line.empty() ? "" : " | " ) + kWalkName[s] + " " + cls;
             ChainMemory::begins( s, cls );
         }
+    if ( w.kind == KaleidoKind )
+    {
+        if ( !s_mirrorBag.empty() && s_mirrorBag.back() == static_cast<int>( w.glass[0] ) )
+            s_mirrorBag.pop_back();
+        char b[96];
+        snprintf( b, sizeof b, "mirrors %.0f, seed %.3f, pieces %.2f, chamber %.0f", w.glass[0], w.glass[1], w.glass[2],
+                  w.chamber );
+        line = b;
+    }
     static const double t0 = now; // seconds since the first world, to find a spot of an export in the log
     fprintf( stderr, "ACT %s world %s: %s%s, t=%.1f\n", name(), kWorldName[w.kind], line.c_str(),
              w.photoB > 0.5f ? " (second photo)" : "", now - t0 );
@@ -282,7 +327,7 @@ void ChainLab::firstWorld( double now )
     w.show( takeWorld( 0.5f, now ) );
     announceWorld( now );
     // Every other visit begins with the whole photo, which then breaks up.
-    if ( m_source.bake() <= 0 && w.kind != TunnelKind && actSweep() < 0 && w.rng() % 2u == 0u )
+    if ( m_source.bake() <= 0 && !isFlatOnly( w.kind ) && actSweep() < 0 && w.rng() % 2u == 0u )
     {
         w.restPhase = 3;
         w.restU = -0.5f;
@@ -437,10 +482,14 @@ void ChainLab::beginAct( const ChainWorld &to, bool back, float dur, bool two, d
         w.maskKind = 10;
         w.maskDur *= 1.25f;
     }
+    // A kaleidoscope opens and closes round its own middle, softly: any other border would cut its star in two.
+    const bool star = w.maskKind != 10 && ( w.kind == KaleidoKind || w.old.kind == KaleidoKind );
+    if ( star )
+        w.maskKind = 10;
     w.maskSeed = static_cast<float>( w.rng() % 97u );
     // The edge: soft like a haze or narrow like a cut.  Clouds and the photo's own light and depth are always soft.
     const bool haze = w.maskKind == 0 || w.maskKind == 4 || w.maskKind == 5;
-    const bool soft = w.maskKind != 10 && ( haze || uni( w.rng ) < ( calm ? 0.8f : 0.45f ) );
+    const bool soft = star || ( w.maskKind != 10 && ( haze || uni( w.rng ) < ( calm ? 0.8f : 0.45f ) ) );
     w.maskEdge = soft ? 0.16f + 0.24f * uni( w.rng ) : 0.02f + 0.04f * uni( w.rng );
     if ( m_source.bake() > 0 )
     {
@@ -473,9 +522,9 @@ void ChainLab::stepRest( float step, float Eb, bool section, bool drop, bool phr
     {
         const float      photo = w.photoB;
         const ChainWorld next = takeWorld( Eb, now );
-        // Out of the whole photo through the tunnel's mouth; and a world this photo does not show comes behind a mask,
-        // with the other one.
-        if ( next.kind == TunnelKind || !m_trial.ok[photo > 0.5f ? 1 : 0] )
+        // Out of the whole photo through the tunnel's mouth or a kaleidoscope's middle; and a world this photo does not
+        // show comes behind a mask, with the other one.
+        if ( isFlatOnly( next.kind ) || !m_trial.ok[photo > 0.5f ? 1 : 0] )
         {
             w.whole = 1.f;
             w.restPhase = 0;
@@ -662,8 +711,8 @@ void ChainLab::stepActs( const AudioFeatures &f, float dt, float Eb, bool sectio
         }
         const float dur = drop ? 1.8f : 6.f + 4.f * uni( w.rng ) - 1.5f * E;
         // Not always from one world straight into the next: at times the photo finds together, stands whole for a few
-        // seconds, and breaks up anew.  A tunnel is left through its mouth instead.
-        const bool through = m_source.bake() <= 0 && !drop && !back && !empty && !w.restLast && w.kind != TunnelKind
+        // seconds, and breaks up anew.  A tunnel is left through its mouth instead, a kaleidoscope from its middle.
+        const bool through = m_source.bake() <= 0 && !drop && !back && !empty && !w.restLast && !isFlatOnly( w.kind )
                              && actSweep() < 0 && uni( w.rng ) < 0.5f;
         w.restLast = through;
         if ( through )
@@ -676,8 +725,9 @@ void ChainLab::stepActs( const AudioFeatures &f, float dt, float Eb, bool sectio
         }
         else
         {
-            const bool       two = !drop && !empty && uni( w.rng ) < 0.45f;
+            const bool       side = !drop && !empty && uni( w.rng ) < 0.45f;
             const ChainWorld world = back ? *back : takeWorld( Eb, now );
+            const bool       two = side && w.kind != KaleidoKind && world.kind != KaleidoKind; // half a star is none
             beginAct( world, back != nullptr, dur, two, now );
             turned = true;
             w.hurry = false;

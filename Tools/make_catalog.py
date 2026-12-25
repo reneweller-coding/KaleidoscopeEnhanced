@@ -349,7 +349,7 @@ def extras(d):
         d["p"] = 1
     return d
 
-GENRES = ["Ambient", "SpaceAmbient", "Downtempo", "Cinematic", "Club", "Electronic", "Psytrance", "Psychedelic", "Noir"]
+GENRES = ["Ambient", "SpaceAmbient", "Downtempo", "Cinematic", "Club", "Electronic", "Psytrance", "Psychedelic", "Noir", "Kaleidoscopes"]
 member = {}
 for g in GENRES:
     p = os.path.join(root, "Presets", g + ".xml")

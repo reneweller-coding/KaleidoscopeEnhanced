@@ -101,11 +101,40 @@ mushy with the mirrors in front are the folds along fractal curves (stage B: 9 K
 stills is good, of the other folds' 35 it is 26.  Counted over the stills that lie clearly within one world; five worlds against fifteen, so a
 direction and not a law.
 
-**Prepared, not drawn yet: a world of its own for the 2D lab.**  `Engine/ChainPass/Kaleido.frag` (from `kaleido_lib.glsl` and the same mirrors)
-maps the screen through one of eight systems to a place on the photo and hands on the light and the share of the second photo; in such a world the
-chain's stages stay empty.  0.10 to 0.12 ms at 1080p, 0.39 to 0.46 ms on the doubled grid.  Tried in the real lab in place of its mirror chains,
-with acts, masks and voices: it needs nothing new there.  `check_pass_uniforms.py` says "no runner draws it yet" and begins to check it once
-`EffectShader.cpp` names it.
+**A world of its own in the 2D lab** (`KaleidoKind`, the tenth of `kWorldName`).  `Engine/ChainPass/Kaleido.frag` (from `kaleido_lib.glsl` and
+the same mirrors) maps the screen through one of eight sets of mirrors to a place on the photo and hands on the light and the share of the
+second photo; the chain's stages stay empty in such a world, for a warp behind the mirrors smears the pieces and one in front bends the mirrors.
+`ChainLab::rollGlass()` rolls it: the eight sets from a bag, so none returns before the others came (the round mirrors every other time; a roll
+the judge of the worlds does not like keeps its mirrors and changes the rest), the seed
+of all ways, the size of the pieces, the mirrors' loss, four knobs, and the chamber: the photo (60 %), cut into four panes (20 %), or with the other
+photo in one of them (20 %).  `ChainPasses::drawGlass()` draws it; its light goes to the last pass the way the pieces' does.  Three rules keep the
+star whole: its mask is always the soft circle round the middle of the picture (mask 10 without a tunnel), it never shares the picture with a
+second world, and it does not join into the whole photo (`isFlatOnly()`, as the tunnel).  The knob `mirrorP` of `ChainLab2D` is for the app alone:
+how many of the worlds are kaleidoscopes; 0, one kind among ten, everywhere but in the preset below, where it is 1.  `KALEIDO_ACT_KINDS=9` shows
+nothing else.  0.10 to 0.12 ms at 1080p.
+
+**Thirteen more kaleidoscopes**, on the same library: `KaleidoShipChamber` (a real ship or station turns between the mirrors, twelve models),
+`KaleidoFiligree` (gold wire with enamel between), `KaleidoCutPaper` (layers of paper, their shadows), `KaleidoRelief` (the photo as chased metal under
+a wandering lamp), `KaleidoLongTube` (one looks down the tube), `KaleidoBrilliant` (a cut stone), `KaleidoDeepSky` (stars and gas shells of the photo's
+light), `KaleidoPoolLight` (the net of light on the floor of a pool), `KaleidoLanternHaze` (beams in the haze), `KaleidoChordGlass` (twelve panes, one per
+pitch class), `KaleidoBrocade` (silk in satin stitch), `KaleidoPolarised` (crystals between crossed filters), `KaleidoRhythmRings` (the bar as gems: a
+state field keeps what the drums played on each step).  0.06 to 0.48 ms, the ship 0.49 to 0.58.
+
+**Mirrors in front of any scene.**  `FxKaleidoscope` had bent the finished picture; now it is the library with the scene in the chamber: two mirrors
+whose petals are born by the walk of `KaleidoSectorBirth`, or one of the three triangles, the chamber always inside the frame, the picture's light
+kept.  Not every scene bears it: `SceneScheduler::suitsMirrors()` lets it onto 3D scenes and onto 2D scenes with something to see, never onto labs or
+onto what is a kaleidoscope already, and `keepMirrorsToTheirScenes()` takes it off softly when the scene under it changes.  How often it comes is
+the table `MIRROR_OVERLAY` in `Tools/make_genre_configs.py`.
+
+**Sixteen older kaleidoscopes rebuilt** with the library, each keeping its idea and its name: ConformalKaleidoBloom, CrystallographicKaleido3D,
+GoldbergKaleidoShell, KaleidoMoebiusBand, KaleidoSphereChain, KaleidoTorusFlight, MobiusInversionKaleidoscope, OrigamiMirrorKaleidoscope,
+ParallaxKaleidoStack, PigmentNebulaKaleido (0.31 ms, was 2.26), QuasicrystalPenroseKaleido, SlicedKaleidoReel, SpiralArmKaleido, NestedMandalaInfiniteDive,
+OctagrammicMirrorVault, CliffordTorusStereographicKaleido.  They have sources in `Tools/scenegen/src` now.
+
+**The preset `Kaleidoscopes`**, the eleventh genre preset.  Its scenes are named one by one: the column `kaleidoscopes` of `Tools/preset_fit.tsv`, and
+`CHOSEN_ONLY` in `make_genre_configs.py` (no filling up, no rule by mood, no scene finds its home there).  118 scenes and the 2D lab with a fifth of the
+time, all of its worlds kaleidoscopes; stays of 40 s and more on the mean, fades of 14 to 28 s, the soft transitions and those along the motif, no
+overlay.  The ratings are by eye from stills.
 
 **Dropped.**  The narrowing tube with the cube's 48 facets (too large to make a pattern), the measured share of sampling and seams as a judge, and a
 stronger widening that followed the photo's fine drawing (the leaps above).

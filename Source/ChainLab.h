@@ -365,7 +365,8 @@ private:
      *   The walk stage, -1 without the variable.
      **/
     static int actSweep( float *secs = nullptr );
-    /**  The kind of the next world: from a shuffled bag, so no kind returns before all the others were shown.
+    /**  The kind of the next world: from a shuffled bag, so no kind returns before all the others were shown.  A flat
+     * lab with the knob mirrorP takes a kaleidoscope with that probability instead (the preset Kaleidoscopes: always).
      *
      * @return
      *   The kind (kWorldName).
@@ -398,6 +399,14 @@ private:
      * @param w  The world; its tube is the last one's. (in,out)
      **/
     void rollTube( ChainWorld &w );
+    /**  Rolls the mirrors of a kaleidoscope and what lies behind them.
+     *
+     * @param w  The world. (in,out)
+     *
+     * @sideeffects
+     *   Changes s_mirrorBag.
+     **/
+    void rollGlass( ChainWorld &w );
     /**  Logs the current world and remembers its classes: it is about to be seen.
      *
      * @param now  The wall clock, seconds since the epoch. (in)

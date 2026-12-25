@@ -545,7 +545,8 @@ probabilities, mood tags, and the photo folder (`ImageDirectory`, shipping as
 the Setup tool rather than in here — see
 [Extra content](#extra-content-photos-and-3d-models). Switch between them in
 the preset menu (`0`) or from the remote. Included presets, one per kind of
-music, each with at least 400 scenes picked by a rating of how well they fit:
+music, each (but the last genre preset) with at least 400 scenes picked by a rating
+of how well they fit:
 
 - **Allround** — everything, balanced; a safe default
 - **Ambient** — music without a beat: calm drift, fluid ink, lava, slow light
@@ -562,6 +563,9 @@ music, each with at least 400 scenes picked by a rating of how well they fit:
   kaleidoscopes, hard patterns
 - **Psychedelic** — breathing fractals, pills, chrome, plasma, mushrooms
 - **Noir** — dark, high-contrast: noir fractals, dark tunnels, deep drones
+- **Kaleidoscopes** — nothing but real kaleidoscopes, for calm music as for
+  driving: exact mirrors with your photos sharp behind them, some hundred scenes
+  picked one by one and the 2D lab, which builds new ones as it goes
 - **Komplett** (hidden) — every scene and overlay in one rotation: the master
   list the other presets are generated from, and where the editor starts
 
@@ -821,7 +825,7 @@ events get; each is 1 where a preset does not name it:
 
 The calm genre presets ship quieter: Ambient and SpaceAmbient `drumLight="0.5"`
 with no flashback and no dim, Cinematic 0.6 and Downtempo 0.7 with half of
-both, Noir 0.8 (`Tools/make_genre_configs.py`, `EVENT_LIGHT`). For all presets at
+both, Noir 0.8, Kaleidoscopes 0.8 with half of both (`Tools/make_genre_configs.py`, `EVENT_LIGHT`). For all presets at
 once there is `drumLight=<0..2>` in `kaleidoscope_settings.ini` (it multiplies
 each preset's value) and `KALEIDO_DRUM_LIGHT=<factor>` for one run. The raw
 envelopes -- what triggers a scene change or a simulation -- are not touched;

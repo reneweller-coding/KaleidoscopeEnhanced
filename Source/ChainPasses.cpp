@@ -48,6 +48,7 @@ const std::string MixPass = "..\\Engine\\ChainPass\\Mix.frag";           ///< Tw
 const std::string FallbackPass = "..\\Engine\\ChainPass\\Fallback.frag"; ///< The calm lattice, as strong as asked.
 const std::string TubePass = "..\\Engine\\ChainPass\\Tube.frag";                   ///< The wall of a tunnel.
 const std::string RestPass = "..\\Engine\\ChainPass\\Rest.frag";                   ///< On the way to the whole photo.
+const std::string KaleidoPass = "..\\Engine\\ChainPass\\Kaleido.frag";             ///< The mirrors of a kaleidoscope.
 const std::string Start3DPass = "..\\Engine\\ChainPass\\Start3D.frag";             ///< Where a plane's chain starts.
 const GLenum      InUnit = GL_TEXTURE0 + 41;                                       ///< Unit of a pass's input.
 const GLenum      BothTargets[2] = { GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1 }; ///< For passes that write two.
@@ -62,7 +63,8 @@ struct PassProg
     GLint texIn = -1, texB = -1, firstPass = -1, subV = -1, mixF = -1, chainOff = -1, bakeSize = -1, texStart = -1,
           useStart = -1, res = -1, sceneTime = -1, adv = -1, phase = -1, spread = -1, speed = -1, tilt = -1, swell = -1,
           scale = -1, tiltA = -1, walkHost = -1, pieceW = -1, pieceBeat = -1, rawIn = -1, flightW = -1, tubeW = -1,
-          hallW = -1, parts0 = -1, parts1 = -1, partsW = -1;
+          hallW = -1, parts0 = -1, parts1 = -1, partsW = -1, glassW = -1, glassK = -1, glassP = -1, tex0 = -1,
+          tex1 = -1, interp = -1, photoB0 = -1, photoB1 = -1, photoBMix = -1;
     /** @} */
 };
 std::map<std::string, PassProg> s_passProgs;            ///< pass shader file -> program and locations
@@ -150,6 +152,15 @@ const PassProg &passProg( const std::string &file )
     p.parts0 = glGetUniformLocation( p.prog, "texParts0" ); // the photo's parts (the pieces of the group motif)
     p.parts1 = glGetUniformLocation( p.prog, "texParts1" );
     p.partsW = glGetUniformLocation( p.prog, "partsW" );
+    p.glassW = glGetUniformLocation( p.prog, "glassW" ); // a kaleidoscope (Kaleido.frag), which looks at its photos
+    p.glassK = glGetUniformLocation( p.prog, "glassK" );
+    p.glassP = glGetUniformLocation( p.prog, "glassP" );
+    p.tex0 = glGetUniformLocation( p.prog, "tex0" );
+    p.tex1 = glGetUniformLocation( p.prog, "tex1" );
+    p.interp = glGetUniformLocation( p.prog, "interpolation" );
+    p.photoB0 = glGetUniformLocation( p.prog, "texPhotoB0" );
+    p.photoB1 = glGetUniformLocation( p.prog, "texPhotoB1" );
+    p.photoBMix = glGetUniformLocation( p.prog, "photoBMix" );
     return s_passProgs[file] = p;
 }
 
@@ -175,6 +186,27 @@ void bindParts( const PassProg &p, const LabScene &scene )
     if ( p.parts1 >= 0 )
         glUniform1i( p.parts1, 51 );
     glUniform3f( p.partsW, a ? 1.f : 0.f, b ? 1.f : 0.f, std::clamp( scene.mix, 0.f, 1.f ) );
+}
+
+/**  Hands a pass that looks at the photos (Kaleido.frag weighs their light) both of them; the host has them bound.
+ *
+ * @param p      The pass; its program is bound. (in)
+ * @param scene  The scene: how the photos are mixed. (in)
+ **/
+void bindPhotos( const PassProg &p, const LabScene &scene )
+{
+    if ( p.tex0 >= 0 )
+        glUniform1i( p.tex0, 0 );
+    if ( p.tex1 >= 0 )
+        glUniform1i( p.tex1, 1 );
+    if ( p.interp >= 0 )
+        glUniform1f( p.interp, scene.mix );
+    if ( p.photoB0 >= 0 )
+        glUniform1i( p.photoB0, 38 );
+    if ( p.photoB1 >= 0 )
+        glUniform1i( p.photoB1, 39 );
+    if ( p.photoBMix >= 0 )
+        glUniform1f( p.photoBMix, scene.mixB );
 }
 
 /**  Pass shaders built in the background a few at a time, once per session (every lab, each frame).
@@ -205,6 +237,7 @@ void warmPasses( const ChainSource &source )
                 s_passWarm.push_back( passFile( 'P', b ) );
         s_passWarm.push_back( TubePass );
         s_passWarm.push_back( RestPass );
+        s_passWarm.push_back( KaleidoPass );
     }
     static bool with_3d_done = false;
     if ( source.is3D() && !with_3d_done )
@@ -311,6 +344,8 @@ bool ChainPasses::built( const ChainSource &source, const ChainWorld &c )
     }
     if ( c.kind == TunnelKind && source.bake() <= 0 )
         need.push_back( TubePass );
+    if ( c.kind == KaleidoKind && source.isFlat() )
+        need.push_back( KaleidoPass );
     bool ready = shaderPrebuildPoll() == 0;
     for ( const std::string &file : need )
     {
@@ -608,6 +643,13 @@ void ChainPasses::pass( const std::string &file, int in, int inB, int out, float
         glUniform4fv( p.pieceBeat, AudioFeatures::GroovePlaces, beat[0] );
     }
     bindParts( p, scene );
+    bindPhotos( p, scene );
+    if ( p.glassW >= 0 && r.glass ) // Kaleido.frag's own three
+        glUniform4fv( p.glassW, 1, r.glass->glass );
+    if ( p.glassK >= 0 && r.glass )
+        glUniform4fv( p.glassK, 1, r.glass->glass + 4 );
+    if ( p.glassP >= 0 && r.glass )
+        glUniform2f( p.glassP, r.glass->chamber, r.glass->photoB );
     if ( p.flightW >= 0 && r.tube ) // Tube.frag's own three
         glUniform4f( p.flightW, r.way, r.tube->tubeSeed, r.tube->farLight, hasPieces( *r.tube ) ? 1.f : 0.f );
     if ( p.tubeW >= 0 && r.tube )
@@ -781,6 +823,8 @@ int ChainPasses::runWorld( const ChainWorld &w, int slot )
 {
     RunS          &r = m_run;
     const unsigned kept = r.busy;
+    if ( isGlass( w ) ) // its mirrors stand last on the screen, and behind them the photo lies as it is: no chain
+        return drawGlass( w, slot );
     if ( isTunnel( w ) )
         drawTube( w, slot );
     int start = -1;
@@ -842,6 +886,24 @@ void ChainPasses::drawTube( const ChainWorld &w, int slot )
     r.start = m_start.tex;
 }
 
+int ChainPasses::drawGlass( const ChainWorld &w, int slot )
+{
+    RunS &r = m_run;
+    if ( !m_piece[slot].tex )
+        shape( m_piece[slot], GL_RGBA16F, m_w, m_h );
+    const int out = spare( 0u );
+    glBindFramebuffer( GL_FRAMEBUFFER, m_piece[slot].fbo );
+    glFramebufferTexture2D( GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_coord[out].tex, 0 );
+    glFramebufferTexture2D( GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D, m_piece[slot].tex, 0 );
+    glDrawBuffers( 2, BothTargets );
+    r.target = m_piece[slot].fbo;
+    r.glass = &w;
+    pass( KaleidoPass, -1, -1, out, 0.f, 0.f );
+    r.glass = nullptr;
+    r.target = 0;
+    return out;
+}
+
 void ChainPasses::handFlat() const
 {
     const RunS      &r = m_run;
@@ -860,7 +922,8 @@ void ChainPasses::handFlat() const
         return;
 
     // A lab that plays in acts: the pieces of the shown world, and the coming one with its mask.
-    const bool         pa = hasPieces( first ), pb = r.two && hasPieces( now_on );
+    const bool         ga = isGlass( first ), gb = r.two && isGlass( now_on ); // (their light: as the pieces')
+    const bool         pa = ga || hasPieces( first ), pb = gb || ( r.two && hasPieces( now_on ) );
     const bool         ta = isTunnel( first ), tb = r.two && isTunnel( now_on );
     static const char *Sam[5] = { "texPiece", "texChainB", "texPieceB", "texPrevA", "texPrevB" };
     const GLuint       tex[5] = { pa || ta ? m_piece[0].tex : 0u, m_last[1] >= 0 ? m_coord[m_last[1]].tex : 0u,
@@ -880,6 +943,8 @@ void ChainPasses::handFlat() const
                  bakes ? now_on.farLight : now_on.whole );
     if ( const GLint mouth = loc( "mouthW" ); mouth >= 0 && ( ta || tb ) )
         putMouth( mouth, tb ? now_on : first );
+    else if ( mouth >= 0 && ( ga || gb ) )
+        glUniform4f( mouth, 0.f, 0.f, 0.f, 0.f ); // round the middle of the mirrors
     if ( bakes )
     {
         const float *a = first.tube, *b = now_on.tube;

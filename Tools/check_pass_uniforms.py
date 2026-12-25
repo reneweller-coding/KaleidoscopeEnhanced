@@ -24,7 +24,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OWN = {"texGPos", "plane", "solidP"}     # Start3D.frag's own, set where it is drawn
-HELPERS = ("bindParts",)                 # functions that set uniforms of the pass they are given
+HELPERS = ("bindParts", "bindPhotos")                 # functions that set uniforms of the pass they are given
 
 
 def main():

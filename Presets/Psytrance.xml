@@ -5543,6 +5543,7 @@
     <float name="morphP" minValue="0.5" maxValue="1"></float>
     <float name="styleP" minValue="0.4" maxValue="1"></float>
     <float name="tiltP" minValue="0" maxValue="1"></float>
+    <float name="mirrorP" minValue="0" maxValue="0"></float>
     <float name="glowP" minValue="-0.6" maxValue="0.5"></float>
     <float name="speedP" minValue="0.5" maxValue="1"></float>
     <float name="detailP" minValue="0" maxValue="1"></float>
@@ -5643,7 +5644,7 @@
     <float name="scaleFactor" minValue="1.0" maxValue="3.5"></float>
     <float name="speed" minValue="0.05" maxValue="0.9"></float>
   </CombineShader>
-  <CombineShader file="..\\FX\\FxKaleidoscope.frag" type="normal" mood="psychedelic,dreamy" probability="0.02" complexity="1">
+  <CombineShader file="..\\FX\\FxKaleidoscope.frag" type="normal" mood="psychedelic,dreamy" probability="0.03" complexity="1">
     <float name="tubeP" minValue="0" maxValue="1"></float>
     <float name="sizeP" minValue="0" maxValue="1"></float>
     <float name="pieceP" minValue="0" maxValue="1"></float>

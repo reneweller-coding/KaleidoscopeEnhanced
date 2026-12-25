@@ -301,7 +301,7 @@ LAB_SET = ["TwistLab", "SelfMapLab", "BranchLab", "GrammarLab", "PhaseLab", "Mem
            "PerceptionLab", "SeparationLab", "SequenceLab", "StripLab", "TimeChainLab", "TwinPhotoLab",
            "ChainLab2D", "ChainLab3D", "ChainLabTunnel", "ChainSlice3D"]
 GENRES = ("Ambient", "Downtempo", "SpaceAmbient", "Cinematic", "Club", "Electronic", "Psytrance", "Psychedelic",
-          "Noir", "Allround")
+          "Noir", "Kaleidoscopes", "Allround")
 # "Reads zero": no more than the engine's own answer.  The floor is ProfileStill's reading in the controls of the
 # same run (the photo as a scene: what exposure, hue drift and the house finish do with the voice).  A hit voice
 # (kick, snare, hat, bass) reads zero when its sync stays under ZERO_SYNC or its hit-locked change under ZERO_K times

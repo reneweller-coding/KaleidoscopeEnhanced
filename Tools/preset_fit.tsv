@@ -1,4 +1,4 @@
-name	ambient	space	club	noir	psychedelic	galerie	interest	electronic	psytrance	cinematic	downtempo
+name	ambient	space	club	noir	psychedelic	galerie	interest	electronic	psytrance	cinematic	downtempo	kaleidoscopes
 AbacusBeadCount	3	0	3	4	1	3	4	4	1	3	3
 AbandonedStarGate	5	9	2	7	2	5	7	2	1	6	2
 AbrikosovFluxLatticeVortices	4	5	4	5	3	3	4	6	4	1	3
@@ -125,11 +125,11 @@ ChromaKaleidoscope	4	2	6	4	7	5	6	6	7	1	3
 ChromeDreams	2	1	9	2	10	4	9	7	9	2	5
 ChromeFlow	6	3	2	5	2	6	6	4	3	4	6
 ChromeForm	6	3	3	5	2	7	6	2	1	4	3
-ChronoSynapticMandala	5	3	4	1	8	6	7	6	8	2	5
+ChronoSynapticMandala	5	3	4	1	8	6	7	6	8	2	5	7
 CityBokeh	7	2	6	4	3	7	7	5	3	5	7
 CliffordAttractorSilkRibbons	5	2	5	3	7	5	5	3	4	4	5
 CliffordTorusKleinBottle	5	4	5	4	7	6	7	5	6	2	4
-CliffordTorusStereographicKaleido	7	6	5	4	8	8	8	6	6	5	6
+CliffordTorusStereographicKaleido	7	6	5	4	8	8	8	6	6	5	6	8
 CliffordTorusVillarceauLinks	3	5	7	5	7	3	6	8	8	1	3
 CloisonneEnamelCells	4	1	2	3	3	5	4	2	2	4	4
 ClothDrape	6	0	3	2	3	6	5	2	2	3	4
@@ -264,7 +264,7 @@ FleetJump	3	7	3	6	0	3	3	3	1	2	1
 FlowingWires	5	5	5	5	5	5	6	6	5	2	4
 FlowRibbons	5	2	6	2	5	5	6	4	4	3	5
 Fluid	8	2	4	1	5	7	6	3	4	5	6
-FluidChladniKaleidoResonance	5	3	5	4	8	6	7	4	6	3	5
+FluidChladniKaleidoResonance	5	3	5	4	8	6	7	4	6	3	5	7
 FluidChromaMarangoniConvection	5	2	6	3	8	5	7	5	6	3	6
 FluidInkMandala	7	3	2	3	5	6	4	2	4	4	6
 FluidInkMarble	5	1	7	1	7	5	7	3	5	3	5
@@ -332,7 +332,7 @@ HelicoidMinimalSurfaceTunnel	5	4	4	4	4	5	5	5	5	3	5
 HeliosphericCurrentSheet	4	5	8	3	9	4	8	7	8	2	5
 HelixTower	5	6	5	4	4	4	6	6	5	3	5
 HexagonalLaserMatrixTunnel	4	3	5	3	6	4	4	7	7	1	3
-HexKaleido	4	2	8	3	9	5	8	8	8	1	4
+HexKaleido	4	2	8	3	9	5	8	8	8	1	4	8
 HigherDimensionAscension	4	3	3	2	5	4	3	2	2	3	2
 HilbertSpaceFillingCurveZoom	3	1	6	3	6	5	7	8	6	2	4
 HoliColourCloud	5	1	6	1	8	6	6	2	5	5	6
@@ -348,15 +348,15 @@ HourglassSandFall	3	0	1	4	1	4	3	0	0	4	2
 HubStation	4	8	2	6	1	4	4	2	0	4	2
 HullFlight	5	10	4	4	1	5	8	3	1	8	3
 HurricaneEyeWall	4	2	3	4	2	4	3	0	1	4	2
-HyperbolicEscherCircleLimit	5	3	4	3	7	6	5	4	6	3	5
+HyperbolicEscherCircleLimit	5	3	4	3	7	6	5	4	6	3	5	7
 HyperbolicEscherFish	6	3	3	5	7	7	6	3	6	4	6
 HyperbolicHelicoidCatenaMinimalSheet	6	5	3	4	4	7	6	6	4	3	5
 HyperbolicHoneycombTessellation	4	2	5	3	6	4	5	5	6	2	4
-HyperbolicKaleidoscope	5	2	5	3	8	6	6	4	7	3	5
+HyperbolicKaleidoscope	5	2	5	3	8	6	6	4	7	3	5	8
 HyperbolicKnotFlight	3	3	5	4	5	3	4	3	4	2	3
 HyperbolicMetamaterialSpacetime	7	4	2	2	5	6	4	3	4	4	5
 HyperbolicPenroseZoomAbyss	4	2	4	2	7	5	5	3	6	2	3
-HyperbolicPoincareTunnel	4	4	6	3	9	4	8	5	8	3	5
+HyperbolicPoincareTunnel	4	4	6	3	9	4	8	5	8	3	5	5
 HyperbolicPseudosphereTractroid	5	3	4	5	4	5	5	3	3	3	4
 HyperbolicTilingPolyhedralFlight	3	4	6	5	7	3	5	5	6	2	3
 HyperCube	3	3	8	3	8	4	7	8	8	1	4
@@ -394,10 +394,10 @@ JumpArrival	4	10	4	5	2	5	8	3	2	8	2
 JupiterJunoSwirls	7	8	4	3	7	8	8	1	3	7	5
 KaleidocycleFold	4	1	2	3	3	5	4	2	1	3	3
 KaleidoDome	6	4	4	3	7	5	6	6	6	3	5
-Kaleidoscope	5	2	5	3	9	6	9	5	8	3	6
+Kaleidoscope	5	2	5	3	9	6	9	5	8	3	6	8
 KaleidoscopeOrganism	5	4	3	5	4	5	5	3	3	3	4
 KaleidoscopicBismuthLattice	3	2	8	3	9	4	8	8	9	1	4
-KaleidoscopicLichtenbergZoom	4	3	6	5	7	4	5	5	6	2	4
+KaleidoscopicLichtenbergZoom	4	3	6	5	7	4	5	5	6	2	4	6
 KardashevTypeIIICity	5	9	3	4	4	6	8	4	3	6	4
 KarmanVortexStreet	4	2	4	4	5	4	4	3	5	3	4
 KelpForest	7	4	3	5	3	6	6	3	2	6	6
@@ -491,7 +491,7 @@ MeshDominoWave	3	0	2	5	1	3	3	2	0	3	2
 MeshFoundryPour	4	0	2	7	1	5	5	2	0	4	2
 MeshGearTrain	3	0	4	6	2	5	5	3	2	2	3
 MeshHeliostatField	2	0	1	2	1	6	5	1	0	2	2
-MeshKaleidoscope	5	5	3	6	5	5	6	3	3	3	4
+MeshKaleidoscope	5	5	3	6	5	5	6	3	3	3	4	6
 MeshMetronomes	4	0	3	6	1	4	3	3	1	2	3
 MeshPeacockDisplay	7	0	2	3	3	9	8	0	0	6	3
 MeshPendulumWave	5	1	3	6	1	5	4	3	1	3	3
@@ -514,9 +514,9 @@ MeteorStorm	4	6	7	5	4	3	6	7	5	2	2
 MicrolensingCausticSweep	6	7	2	5	3	4	4	4	3	4	4
 MinerCabin	6	9	4	8	3	6	9	5	4	9	7
 MirrorBallRoom	3	4	9	6	6	3	8	9	6	2	5
-MirrorShardKaleidoscope	4	5	5	6	7	5	6	6	6	2	4
+MirrorShardKaleidoscope	4	5	5	6	7	5	6	6	6	2	4	6
 MirrorShatterExplosion	2	2	7	4	4	2	5	6	5	1	2
-MobiusInversionKaleidoscope	8	4	5	4	9	9	9	6	7	4	7
+MobiusInversionKaleidoscope	8	4	5	4	9	9	9	6	7	4	7	9
 MobiusOrbs	6	4	4	3	7	6	7	4	5	4	5
 MobiusStripRollerDrive	3	3	6	5	6	3	5	5	6	2	3
 ModalVibration	4	2	3	7	2	5	5	2	1	3	2
@@ -547,7 +547,7 @@ NeonFluidDynamics	4	1	5	1	8	5	6	3	4	3	6
 NeonHighwayDrive	2	3	7	5	4	2	5	5	5	2	3
 NeonSignAlley	3	2	9	8	6	4	9	9	6	3	6
 NeonTubes	3	2	9	3	10	3	9	8	9	1	4
-NestedMandalaInfiniteDive	5	4	7	5	9	7	8	6	8	4	6
+NestedMandalaInfiniteDive	5	4	7	5	9	7	8	6	8	4	6	8
 NeuralAxonSynapseCloud	4	4	3	5	2	3	3	5	4	2	3
 NeuralConnectomeGlow	5	5	3	6	4	4	5	5	3	3	4
 NeuroSynapseNetwork	4	5	4	5	3	3	4	4	3	2	3
@@ -559,7 +559,7 @@ NewtonBasinPsychedelicSea	5	3	5	4	8	6	7	4	7	2	4
 NoctilucentClouds	7	5	1	5	2	6	5	2	0	6	4
 NoiseSpiral	3	2	8	3	10	3	9	7	9	1	4
 NonEuclideanDodecahedronLoom	5	4	4	4	5	4	5	4	5	3	4
-NonEuclideanHyperbolicMandala	5	4	5	3	9	6	8	6	8	3	5
+NonEuclideanHyperbolicMandala	5	4	5	3	9	6	8	6	8	3	5	7
 NonEuclideanKleinQuarticTile	5	3	4	4	4	6	6	4	3	4	5
 NonEuclideanOctahedralLabyrinth	3	3	6	4	7	3	5	6	7	2	3
 NonlinearKerrOpticalSolitonCollision	5	3	5	2	5	5	5	5	5	3	4
@@ -569,7 +569,7 @@ ObservationLounge	7	9	3	7	1	6	8	2	0	8	8
 Ocean	8	3	2	5	1	7	6	1	0	7	5
 OceanAbyssalBrinePool	6	4	3	4	4	5	6	5	3	4	5
 OceanNight	7	3	2	6	1	6	6	3	2	5	6
-OctagrammicMirrorVault	7	4	6	5	9	8	9	6	8	5	6
+OctagrammicMirrorVault	7	4	6	5	9	8	9	6	8	5	6	9
 OilProjector	7	1	4	2	9	6	9	3	6	4	7
 OortCloudDrift	7	9	2	6	3	4	6	1	0	6	3
 OpalStructuralColour	5	2	1	3	2	5	3	4	3	3	4
@@ -583,7 +583,7 @@ OrbitalShells	6	7	4	5	5	5	6	4	3	4	4
 OrbitalSunrise	8	9	1	5	1	6	6	0	0	8	3
 OrganicFlow	6	2	5	3	7	6	6	3	6	4	6
 Origami	6	1	3	2	3	6	5	4	2	4	4
-OrigamiMirrorKaleidoscope	6	2	5	5	7	9	8	6	6	3	7
+OrigamiMirrorKaleidoscope	6	2	5	5	7	9	8	6	6	3	7	8
 OrreryBrass	5	4	2	5	2	5	5	2	1	5	3
 OscilloRings	4	3	8	3	7	4	7	9	6	2	5
 OvergrownHall	8	6	2	6	4	8	9	2	3	9	7
@@ -640,9 +640,9 @@ PortalRush	3	5	9	5	6	3	7	9	8	1	3
 PowersOfTenZoom	6	8	2	4	2	5	5	3	2	5	3
 PrismaticCrystalChamber	4	3	6	3	7	5	6	3	5	2	3
 PrismaticCrystalChamber4D	4	3	6	4	7	4	5	3	5	2	3
-PrismaticKaleidoMandala	4	2	8	1	9	4	7	6	8	2	5
+PrismaticKaleidoMandala	4	2	8	1	9	4	7	6	8	2	5	7
 PrismaticLaserVault	2	2	8	5	6	3	6	8	7	2	3
-PrismaticMirrorHexTunnel	4	4	6	4	7	4	6	4	7	2	4
+PrismaticMirrorHexTunnel	4	4	6	4	7	4	6	4	7	2	4	6
 PrismaticRainbowCloud	5	3	4	4	6	5	5	2	4	4	5
 PrismaticSuperradiance	3	4	7	6	5	3	6	7	6	2	4
 PrismExplode	3	3	7	4	5	4	6	6	4	2	3
@@ -672,7 +672,7 @@ QuantumWavepacketCollapse	2	1	5	2	3	2	3	5	3	1	2
 QuantumWavepacketSuperposition	5	2	3	3	5	5	4	4	5	3	5
 QuantumWormholeFlythrough	5	6	5	3	7	5	6	4	7	3	4
 QuasarRelativisticJet	4	6	5	5	4	3	5	4	4	3	3
-QuasicrystalPenroseKaleido	7	3	6	4	9	9	9	7	7	3	7
+QuasicrystalPenroseKaleido	7	3	6	4	9	9	9	7	7	3	7	9
 QuasicrystalPenroseRhomb3D	4	6	3	5	3	3	3	6	3	2	3
 QuasiPeriodicDanzerTiling	4	2	5	3	5	4	5	6	5	2	4
 QuaternionFractalHopfLoom	4	2	4	2	5	4	4	2	3	2	3
@@ -686,7 +686,7 @@ RainPort	7	8	5	9	2	7	9	5	1	9	9
 RangoliPowderMandala	4	1	2	3	4	5	4	2	3	4	4
 RaymarchTunnel	4	3	6	5	6	4	5	7	7	1	3
 ReactionDiffusion	5	1	6	2	6	6	7	5	6	3	5
-ReactionDiffusionKaleidoscope	5	3	4	5	7	5	5	5	6	3	5
+ReactionDiffusionKaleidoscope	5	3	4	5	7	5	5	5	6	3	5	7
 ReactionDiffusionMandala	4	2	3	4	4	4	3	1	2	2	2
 RecursiveHexagonHoneycombZoom	6	0	1	1	2	7	7	2	1	4	4
 RecursiveTesseractWireframeZoom	3	4	7	4	8	3	7	8	9	1	4
@@ -820,7 +820,7 @@ StellarEngine	4	7	5	4	3	3	5	3	2	4	3
 StellarNursery	7	9	1	4	3	7	7	0	0	7	3
 StellarNurseryCollapse	7	9	2	6	3	5	7	4	3	5	4
 StepSequencerGrid	2	1	5	4	2	3	4	8	3	1	4
-StereoKaleidoscope	4	2	6	4	8	5	6	4	7	2	5
+StereoKaleidoscope	4	2	6	4	8	5	6	4	7	2	5	7
 StereoSearchlights	4	3	5	7	2	3	4	6	2	4	4
 StereoSpectrum	2	1	9	4	5	2	7	9	4	1	3
 StereoWidthCanyon	5	1	2	5	2	5	4	3	1	4	3
@@ -920,7 +920,7 @@ VolcanoIsland	5	3	4	6	2	5	5	3	1	4	3
 VolumetricFire	4	2	6	5	3	4	5	4	3	3	3
 VolumetricSupernova	4	6	5	4	4	3	4	3	3	4	3
 VoronoiMirrorShatter	4	2	6	5	7	5	6	5	7	2	4
-VoronoiPrismShatterKaleido	4	1	6	2	7	5	6	4	7	3	5
+VoronoiPrismShatterKaleido	4	1	6	2	7	5	6	4	7	3	5	8
 VoronoiPulse	5	2	5	3	7	6	6	4	7	2	5
 VoronoiShatter	5	1	6	3	6	6	6	5	6	2	4
 Vortex	2	3	9	3	9	3	9	9	9	1	4
@@ -1014,7 +1014,7 @@ TextureBoreTunnel	5	3	6	5	8	5	8	5	8	3	4
 TextureNeonTrace	3	2	8	6	8	5	8	8	7	2	4
 TextureLavaCracks	4	3	6	5	7	6	8	4	6	2	4
 TextureMaelstrom	6	3	5	5	7	6	8	3	6	4	5
-WallpaperGroupCycle	5	1	5	3	9	7	8	5	7	4	5
+WallpaperGroupCycle	5	1	5	3	9	7	8	5	7	4	5	6
 TextureFlowParticles	6	3	5	3	9	7	8	4	7	4	6
 SchillerOverTexture	5	2	5	5	7	7	8	3	5	4	5
 DewdropLensArray	7	1	2	3	6	7	7	1	2	4	5
@@ -1029,7 +1029,7 @@ TextureCausticCeiling	8	2	3	4	6	7	8	4	5	5	7
 TextureLanternField	8	3	2	6	4	6	8	3	2	8	7
 TextureCloudInterior	8	3	1	2	4	6	7	0	1	8	5
 TextureLanternTunnel	7	2	4	5	7	6	8	5	6	4	6
-CurvedMirrorKaleido	5	2	5	3	9	7	8	4	8	3	6
+CurvedMirrorKaleido	5	2	5	3	9	7	8	4	8	3	6	7
 TextureMirrorSeamsWander	4	2	5	3	8	6	7	3	6	3	5
 TextureGeodeInterior	5	3	5	4	8	6	7	6	7	3	5
 TextureHoloFoil	3	1	6	2	9	6	8	4	7	3	5
@@ -1044,7 +1044,7 @@ SoulagesOutrenoir	6	2	3	9	3	9	7	1	1	6	4
 TwinHelixTunnel	4	3	6	3	9	5	8	7	9	2	5
 WindMapStreamlines	6	3	4	4	8	7	8	3	5	5	6
 ParticleLifeClusters	4	4	8	3	9	5	8	7	7	2	5
-SymmetryBreathing	5	2	5	3	9	7	9	3	7	4	6
+SymmetryBreathing	5	2	5	3	9	7	9	3	7	4	6	7
 TextureEmberBed	5	2	6	6	6	6	8	3	4	3	4
 TextureGlowingIce	8	5	2	5	5	6	7	2	1	6	5
 TextureGlassCubeSwarm	6	3	4	3	7	7	7	4	5	4	5
@@ -1056,7 +1056,7 @@ TextureAccretionStreams	6	9	5	5	8	6	8	4	6	4	5
 TextureSpillBloom	7	0	2	2	5	8	6	1	2	5	5
 TextureLightningPaths	4	4	7	7	6	5	7	5	4	2	3
 TextureCircuitGlow	3	3	8	5	7	5	7	9	6	1	3
-TextureOrbifoldFlow	6	5	6	4	8	7	7	5	8	3	5
+TextureOrbifoldFlow	6	5	6	4	8	7	7	5	8	3	5	8
 TextureLavaFieldTop	5	5	6	6	6	6	7	4	5	2	4
 TextureFireflyGathering	8	6	3	5	5	6	6	3	2	5	5
 DropCoalescence	6	5	5	4	7	7	7	4	6	3	6
@@ -1097,7 +1097,7 @@ TextureTelescopeRings	4	7	7	6	8	6	8	5	7	3	4
 TextureDelaunayLightNet	6	8	6	5	5	5	6	6	4	3	5
 TexturePineConeSpirals	6	6	6	4	8	8	7	5	7	4	5
 TexturePinArt	5	4	5	5	5	6	6	5	3	4	4
-TextureGirihChambers	5	4	5	3	8	8	7	5	6	4	5
+TextureGirihChambers	5	4	5	3	8	8	7	5	6	4	5	7
 DelaunayDiscs	4	4	6	3	7	9	7	3	5	4	6
 TextureLightShafts	8	7	4	6	4	6	6	3	1	6	5
 MatisseCutouts	6	3	5	2	5	9	6	1	2	6	6
@@ -1128,7 +1128,7 @@ PhotoWovenThreads	6	3	3	4	3	7	5	3	2	4	4
 PolarRippleTunnel	5	7	7	5	7	5	7	5	7	2	5
 TextureCoilSpring	4	7	7	5	7	5	7	6	7	2	4
 TextureBokehStreams	7	6	4	6	4	5	5	4	3	5	6
-TextureInfiniteRosettes	5	7	7	4	9	7	8	5	8	3	5
+TextureInfiniteRosettes	5	7	7	4	9	7	8	5	8	3	5	8
 TextureAdvectionSilk	8	5	3	4	6	8	7	1	4	6	6
 TextureNeonRain	4	5	7	7	7	4	6	7	6	2	4
 TextureContourNeonMap	5	6	6	5	7	6	6	6	6	2	5
@@ -1224,28 +1224,28 @@ TextureFlowFieldHair	8	4	3	5	5	7	6	1	2	5	5
 CellophanePolarized	4	4	6	3	8	7	6	6	7	2	4
 StellaProtractors	4	3	7	3	7	8	6	4	5	5	6
 SeismicWavefronts	4	5	6	5	7	5	6	3	5	2	4
-ChainSpiralKaleido	6	6	7	5	9	7	8	4	5	3	5
-ChainKaleidoSpiral	6	6	7	5	9	7	8	4	5	3	5
-ChainMobiusKaleido	6	6	7	5	9	7	8	3	4	3	4
-ChainKaleidoMobius	6	6	7	5	9	7	8	3	5	3	5
+ChainSpiralKaleido	6	6	7	5	9	7	8	4	5	3	5	6
+ChainKaleidoSpiral	6	6	7	5	9	7	8	4	5	3	5	7
+ChainMobiusKaleido	6	6	7	5	9	7	8	3	4	3	4	7
+ChainKaleidoMobius	6	6	7	5	9	7	8	3	5	3	5	7
 ChainInvertFold	6	6	7	5	9	7	8	4	6	3	6
 ChainFoldSpiral	6	6	5	5	9	7	8	4	6	3	6
-ChainSquareKaleido	6	6	5	5	9	7	8	2	4	3	6
+ChainSquareKaleido	6	6	5	5	9	7	8	2	4	3	6	7
 ChainTwirlP4m	6	6	7	5	9	7	8	3	4	3	5
 ChainWarpKaleidoSpiral	6	6	7	5	9	7	8	3	4	3	5
 ChainSpiralInvertKaleido	6	6	7	5	9	7	8	4	6	3	5
 ChainMobiusFoldTwirl	6	6	5	5	9	7	8	3	5	3	5
-ChainP4mSpiralKaleidoWarp	6	6	7	5	9	7	8	3	5	3	5
+ChainP4mSpiralKaleidoWarp	6	6	7	5	9	7	8	3	5	3	5	7
 ChainTunnelKaleido	5	7	7	5	9	7	8	4	6	2	4
-ChainKaleidoTunnel	5	7	7	5	9	7	8	5	7	2	4
+ChainKaleidoTunnel	5	7	7	5	9	7	8	5	7	2	4	6
 ChainTunnelHex	5	7	7	5	9	7	8	4	6	2	4
 ChainHexTunnel	5	7	7	5	9	7	8	5	7	2	5
 ChainExpKaleido	5	7	7	5	9	7	8	5	7	3	5
 ChainSinFold	5	7	7	5	9	7	8	4	7	3	5
-ChainDrosteKaleido	5	7	7	5	9	7	8	4	7	3	5
+ChainDrosteKaleido	5	7	7	5	9	7	8	4	7	3	5	7
 ChainRippleHex	5	7	7	5	9	7	8	5	7	3	5
 ChainTunnelLens	5	7	7	5	9	7	8	5	6	3	4
-ChainPolarKaleidoWave	5	7	5	5	9	7	8	3	5	3	4
+ChainPolarKaleidoWave	5	7	5	5	9	7	8	3	5	3	4	6
 ChainMirrorTunnelSpiral	5	7	7	5	9	7	8	3	5	3	4
 ChainWaveDrosteHex	5	7	7	5	9	7	8	3	5	3	4
 Chain3DKifsTetra	4	8	8	6	8	6	7	5	7	2	3
@@ -1272,7 +1272,7 @@ ChainCurlAmmann	5	7	5	5	9	7	8	5	6	3	6
 ChainSquareChirikov	5	7	5	5	9	7	8	3	5	3	5
 NoirBlindsLight	5	2	3	8	2	5	6	3	2	5	5
 NoirSmokeBacklight	6	4	3	8	2	4	5	1	1	5	4
-NoirKaleidoscope	5	3	4	8	4	6	8	4	5	3	5
+NoirKaleidoscope	5	3	4	8	4	6	8	4	5	3	5	7
 NoirTunnel	4	5	6	9	4	3	8	7	6	2	4
 NoirSearchlights	4	4	5	8	2	3	6	5	4	3	4
 NoirSilverFlow	5	3	3	8	3	5	6	2	3	3	4
@@ -1526,18 +1526,18 @@ QuasiFractalGlowTiles	4	1	4	4	5	4	4	5	5	2	4
 GoldenSpiralNebula	6	5	4	4	6	6	6	4	5	4	6
 ChaosGameLight	4	1	5	4	6	5	5	6	5	2	4
 HyperbolicLightLace	4	2	4	4	5	5	5	4	4	3	4
-ObjectCellKaleidoscope	4	1	4	4	5	5	5	4	4	2	4
-OilCellKaleidoscope	5	1	4	4	5	5	5	4	4	2	5
-TwoMirrorAngleSweep	4	1	4	4	5	5	5	4	4	2	4
+ObjectCellKaleidoscope	4	1	4	4	5	5	5	4	4	2	4	8
+OilCellKaleidoscope	5	1	4	4	5	5	5	4	4	2	5	8
+TwoMirrorAngleSweep	4	1	4	4	5	5	5	4	4	2	4	8
 FourMirrorCorridor	4	1	5	4	5	5	5	5	5	3	4
-TaperedMirrorSphere	4	1	4	4	5	4	4	4	4	2	4
+TaperedMirrorSphere	4	1	4	4	5	4	4	4	4	2	4	6
 RetroReflectorBloom	4	1	6	4	5	5	5	6	5	2	4
 MirrorScaleField	3	1	3	4	4	3	3	3	3	2	3
 InfinityCubeRoom	3	2	7	5	6	5	6	7	7	3	3
 CornerCubeTunnel	4	1	3	3	4	5	5	3	3	4	4
 CurvedMirrorFunhouse	4	1	4	4	4	4	4	4	4	2	4
 MirrorBallInterior	4	1	6	4	5	5	5	5	5	3	4
-KaleidoCylinderBrass	4	1	5	4	7	6	6	4	5	3	4
+KaleidoCylinderBrass	4	1	5	4	7	6	6	4	5	3	4	8
 PolarizerStackRoom	4	1	3	4	4	4	4	3	3	2	4
 PeppersGhostLayers	5	1	3	5	4	4	4	3	3	3	5
 ConvexMirrorArray	4	1	3	4	3	4	4	3	3	3	4
@@ -1545,37 +1545,37 @@ HexMirrorHive	4	1	4	4	5	4	4	4	4	2	4
 LiquidMirrorPool	6	1	3	4	5	5	6	3	4	4	6
 MirrorPrismCanopy	3	1	3	4	4	3	3	3	3	2	3
 MirrorLabyrinthPanels	4	1	5	4	5	4	5	5	5	2	4
-TriangularPrismKaleido	4	1	5	4	6	6	6	5	5	2	4
+TriangularPrismKaleido	4	1	5	4	6	6	6	5	5	2	4	8
 DichroicCubeCluster	4	3	5	4	5	5	6	5	5	3	4
-MirrorTubeVortex	4	1	4	4	5	4	4	4	4	3	4
+MirrorTubeVortex	4	1	4	4	5	4	4	4	4	3	4	6
 BeamSplitterLattice	3	2	5	5	4	4	4	6	5	2	3
 CausticMirrorCeiling	5	2	5	5	5	5	6	5	5	3	5
 MagicLanternSlides	5	1	4	4	6	5	6	4	5	3	5
-ParallaxKaleidoStack	7	4	5	4	8	8	8	5	6	4	7
-KaleidoSphereInterior	4	1	4	4	6	5	5	4	5	2	4
-KaleidoTorusFlight	5	4	8	4	9	7	8	7	8	3	5
-CrystallographicKaleido3D	6	6	6	5	8	7	8	7	7	5	5
-KaleidoMoebiusBand	6	5	7	5	8	7	8	6	7	5	6
-DoubleKaleidoInterference	5	1	4	4	6	5	5	4	5	2	5
-KaleidoRippleLens	5	1	3	4	5	5	5	3	4	2	5
-ConformalKaleidoBloom	6	3	6	3	9	7	8	6	8	3	6
-KaleidoHelixTower	5	1	4	5	6	6	6	4	5	3	5
-HyperbolicKaleidoRoom	4	1	3	4	4	4	3	3	3	2	4
+ParallaxKaleidoStack	7	4	5	4	8	8	8	5	6	4	7	8
+KaleidoSphereInterior	4	1	4	4	6	5	5	4	5	2	4	6
+KaleidoTorusFlight	5	4	8	4	9	7	8	7	8	3	5	8
+CrystallographicKaleido3D	6	6	6	5	8	7	8	7	7	5	5	8
+KaleidoMoebiusBand	6	5	7	5	8	7	8	6	7	5	6	8
+DoubleKaleidoInterference	5	1	4	4	6	5	5	4	5	2	5	5
+KaleidoRippleLens	5	1	3	4	5	5	5	3	4	2	5	6
+ConformalKaleidoBloom	6	3	6	3	9	7	8	6	8	3	6	8
+KaleidoHelixTower	5	1	4	5	6	6	6	4	5	3	5	7
+HyperbolicKaleidoRoom	4	1	3	4	4	4	3	3	3	2	4	6
 KaleidoBubbleSwarm	5	2	4	4	5	6	6	3	4	3	5
-SpiralArmKaleido	6	4	7	3	9	8	8	7	8	3	6
-KaleidoTunnelBranching	4	1	5	4	6	5	5	4	5	2	4
-KaleidoCubeUnfold	3	1	5	4	6	5	5	5	5	2	3
-NonagonKaleidoRings	4	1	5	4	7	6	6	5	6	2	4
+SpiralArmKaleido	6	4	7	3	9	8	8	7	8	3	6	8
+KaleidoTunnelBranching	4	1	5	4	6	5	5	4	5	2	4	7
+KaleidoCubeUnfold	3	1	5	4	6	5	5	5	5	2	3	5
+NonagonKaleidoRings	4	1	5	4	7	6	6	5	6	2	4	7
 KaleidoVortexSheet	4	1	3	4	5	4	4	3	4	2	4
-KaleidoSphereChain	6	6	6	5	8	7	8	6	7	4	6
-PrismaticKaleidoRefraction	4	1	4	4	5	5	5	4	4	2	4
-KaleidoTimeEcho	4	1	5	4	6	5	5	5	5	2	4
-GoldbergKaleidoShell	7	4	5	4	8	8	8	5	6	4	7
-SlicedKaleidoReel	5	2	7	3	9	8	8	8	8	2	6
-KaleidoLensArray	4	1	4	4	6	5	5	4	4	3	4
-KaleidoWaveFolds	4	1	3	4	4	4	4	3	3	2	4
-AntiprismKaleidoTunnel	4	2	6	4	7	5	6	6	7	2	4
-KaleidoSandMandala	5	1	4	4	6	5	5	4	5	2	5
+KaleidoSphereChain	6	6	6	5	8	7	8	6	7	4	6	8
+PrismaticKaleidoRefraction	4	1	4	4	5	5	5	4	4	2	4	7
+KaleidoTimeEcho	4	1	5	4	6	5	5	5	5	2	4	6
+GoldbergKaleidoShell	7	4	5	4	8	8	8	5	6	4	7	8
+SlicedKaleidoReel	5	2	7	3	9	8	8	8	8	2	6	8
+KaleidoLensArray	4	1	4	4	6	5	5	4	4	3	4	7
+KaleidoWaveFolds	4	1	3	4	4	4	4	3	3	2	4	6
+AntiprismKaleidoTunnel	4	2	6	4	7	5	6	6	7	2	4	6
+KaleidoSandMandala	5	1	4	4	6	5	5	4	5	2	5	6
 WatchGlassWetShow	5	1	3	4	4	4	4	3	3	3	5
 CrushedGlassSlides	5	1	3	4	5	5	5	4	4	3	5
 BeamPrismFacets	4	1	4	4	6	5	5	4	5	3	4
@@ -1719,7 +1719,7 @@ StarPolygonCascade	4	1	5	4	6	5	6	5	5	2	4
 TwistFoldRosette	4	1	3	4	4	4	4	3	3	2	4
 PursuitCurveWhirls	4	1	5	4	6	5	6	5	6	3	4
 RadialTreeMandala	4	1	3	5	4	4	4	3	3	2	4
-SymmetricChaosIcons	4	3	4	4	5	5	5	4	4	2	4
+SymmetricChaosIcons	4	3	4	4	5	5	5	4	4	2	4	6
 ChaoticQuiltPatterns	4	1	5	4	6	6	6	5	5	2	4
 DihedralIFSFlower	4	1	4	4	5	5	5	4	4	2	4
 LaueDiffractionSpots	4	3	3	4	3	3	3	3	3	2	4
@@ -1759,7 +1759,7 @@ BlackbodyTemperatureField	4	2	4	4	5	4	4	4	4	3	4
 AdditiveSpotlightVenn	4	1	6	5	3	4	5	5	4	4	3
 IsoluminantShimmer	3	1	3	3	4	3	4	3	3	1	3
 ColourPhaseVortices	5	1	3	4	5	4	4	4	4	2	5
-PigmentNebulaKaleido	6	5	6	3	8	6	7	6	7	3	6
+PigmentNebulaKaleido	6	5	6	3	8	6	7	6	7	3	6	7
 ColouredSmokeRingCollisions	4	2	5	4	5	5	5	5	4	3	4
 PaintCollisionSlowMo	4	1	5	4	6	5	6	5	5	5	4
 ZeroGravityDropletMerge	4	1	3	4	4	4	4	3	3	3	4
@@ -1774,7 +1774,7 @@ ScriabinColourOrgan	4	1	2	4	3	3	3	2	2	3	4
 ChordCathedralNave	4	1	2	6	2	3	4	2	2	4	4
 MeasureRingTunnel	3	1	4	5	3	3	4	4	4	2	3
 RoomModeGlow	4	1	2	5	3	3	3	2	2	2	4
-ChromaRoseWindow	5	1	3	5	4	6	5	3	3	5	5
+ChromaRoseWindow	5	1	3	5	4	6	5	3	3	5	5	6
 CounterpointBraids	3	2	3	5	3	3	3	3	3	2	3
 ConsonanceCrystallize	4	1	4	4	4	4	4	5	4	2	4
 FifthsCircleHalls	6	1	3	5	3	5	6	3	2	6	6
@@ -1839,8 +1839,8 @@ TextureLaserScan	3	1	4	5	4	3	4	4	4	2	3
 TextureHelixBands	5	2	4	4	5	5	5	4	4	3	5
 TexturePortalRings	4	1	3	4	4	4	4	3	3	3	4
 TextureInfiniteArches	5	1	4	5	5	5	6	4	4	5	5
-TextureMirrorPavilion	4	1	4	4	5	4	5	4	4	3	4
-TextureRoseWindow	5	1	3	4	5	6	6	3	4	5	5
+TextureMirrorPavilion	4	1	4	4	5	4	5	4	4	3	4	5
+TextureRoseWindow	5	1	3	4	5	6	6	3	4	5	5	7
 TextureMuqarnasCells	5	1	3	4	5	6	6	3	4	5	5
 TextureGiantMarbles	4	1	3	4	4	4	4	3	3	4	4
 TextureSunThroughAmber	6	1	2	4	4	5	5	2	2	4	6
@@ -2128,7 +2128,7 @@ OpticalFlowSlideMorph	5	4	5	4	6	6	5	5	5	5	5
 PhotoDepthParallax	5	4	4	4	4	7	5	4	4	7	6
 HybridImageBreath	6	4	3	4	4	7	5	3	3	6	6
 DifferenceGlowDuet	4	4	5	4	5	6	5	5	4	4	4
-AlternatingWedgeKaleido	3	3	7	3	7	6	6	6	7	3	3
+AlternatingWedgeKaleido	3	3	7	3	7	6	6	6	7	3	3	6
 MipSelectByLuma	5	3	4	4	4	6	4	4	4	4	5
 MutualDisplacement	4	3	5	3	5	6	5	5	4	4	4
 LumaFrequencyBeat	3	2	6	3	6	5	5	6	6	2	3
@@ -2180,13 +2180,13 @@ ContrastQuadtreeBloom	3	2	5	3	4	6	4	5	4	3	4
 SunflowerPhotoField	4	4	5	3	7	7	6	5	6	3	5
 PolycrystalGrainLines	3	3	5	4	5	6	5	5	4	3	4
 OrientationWeaveThreads	4	2	4	3	4	6	4	4	4	3	5
-SectorTimeShearKaleido	3	4	6	3	7	5	6	5	7	3	4
+SectorTimeShearKaleido	3	4	6	3	7	5	6	5	7	3	4	7
 ChiralSectorWheel	3	3	6	3	6	5	5	5	6	3	3
-BrokenMirrorKaleido	3	3	6	3	7	5	6	5	7	3	4
-IrrationalAngleKaleido	3	4	5	3	7	6	6	5	6	3	4
-RecursiveKaleidoCells	4	5	6	3	8	6	7	5	8	4	5
+BrokenMirrorKaleido	3	3	6	3	7	5	6	5	7	3	4	7
+IrrationalAngleKaleido	3	4	5	3	7	6	6	5	6	3	4	7
+RecursiveKaleidoCells	4	5	6	3	8	6	7	5	8	4	5	7
 PinwheelRotationFold	3	3	6	3	6	5	5	5	6	3	3
-AntisymmetryNegativeKaleido	3	3	6	3	7	5	6	5	7	3	3
+AntisymmetryNegativeKaleido	3	3	6	3	7	5	6	5	7	3	3	6
 BullseyeMirrorRings	3	3	6	3	6	5	5	5	6	3	4
 SpringLatticeWarp	5	4	5	3	6	6	5	5	5	4	6
 HexLatticeBreathWarp	5	3	5	3	6	6	5	5	5	3	6
@@ -2312,7 +2312,7 @@ PythagoreanCommaSpiral	5	3	6	3	8	5	7	5	7	3	4
 SchenkerNestedSlurArcs	6	1	2	3	4	5	5	3	2	3	5
 EulerLatticeJustIntonation	3	1	6	3	5	5	5	5	4	2	3
 TwelveToneMatrixTiles	3	3	6	6	4	3	5	6	4	3	3
-MessiaenModeKaleidoscope	5	3	6	3	8	5	7	5	7	2	4
+MessiaenModeKaleidoscope	5	3	6	3	8	5	7	5	7	2	4	7
 KotekanInterlockLattice	2	1	7	4	5	3	7	7	6	0	3
 PivotChordModulationBridge	3	1	4	3	7	5	5	3	4	2	4
 RetrogradePalindromeMirror	6	3	4	3	7	5	5	3	4	3	5
@@ -2540,35 +2540,35 @@ TwistLab	5	3	6	4	8	8	8	7	6	4	6
 SelfMapLab	8	4	4	4	8	8	8	3	5	5	7
 BranchLab	8	4	4	4	8	9	9	4	5	6	7
 GrammarLab	5	3	5	4	5	9	8	6	3	4	6
-KaleidoSectorBirth	6	3	6	3	9	8	8	6	8	3	6
-KaleidoMirrorTube	5	2	6	3	9	7	8	6	8	2	5
-KaleidoWithinKaleido	5	2	6	3	9	8	9	6	8	3	6
-KaleidoMirrorWell	6	4	7	4	9	7	9	6	9	3	6
-KaleidoGeodesicGlide	6	4	6	4	9	7	8	6	8	3	6
-KaleidoCurvedWorlds	6	4	6	4	9	8	9	6	8	4	6
-KaleidoTouchingCircles	5	4	5	4	8	8	8	5	7	3	5
-KaleidoTaperedBall	5	4	5	4	8	8	8	5	7	4	5
-KaleidoStarGlass	5	2	6	3	8	8	8	6	7	3	5
-KaleidoGlassBeads	5	2	5	3	8	8	8	5	7	3	6
-KaleidoTwinWheels	5	2	5	3	8	8	8	5	7	3	5
-KaleidoShardChamber	6	2	5	3	9	8	9	5	7	4	6
-KaleidoTwoWells	6	4	7	4	9	7	9	6	8	3	6
-KaleidoPetalBloom	7	4	5	3	9	8	9	5	7	4	7
+KaleidoSectorBirth	6	3	6	3	9	8	8	6	8	3	6	10
+KaleidoMirrorTube	5	2	6	3	9	7	8	6	8	2	5	9
+KaleidoWithinKaleido	5	2	6	3	9	8	9	6	8	3	6	10
+KaleidoMirrorWell	6	4	7	4	9	7	9	6	9	3	6	10
+KaleidoGeodesicGlide	6	4	6	4	9	7	8	6	8	3	6	9
+KaleidoCurvedWorlds	6	4	6	4	9	8	9	6	8	4	6	10
+KaleidoTouchingCircles	5	4	5	4	8	8	8	5	7	3	5	9
+KaleidoTaperedBall	5	4	5	4	8	8	8	5	7	4	5	9
+KaleidoStarGlass	5	2	6	3	8	8	8	6	7	3	5	9
+KaleidoGlassBeads	5	2	5	3	8	8	8	5	7	3	6	9
+KaleidoTwinWheels	5	2	5	3	8	8	8	5	7	3	5	9
+KaleidoShardChamber	6	2	5	3	9	8	9	5	7	4	6	10
+KaleidoTwoWells	6	4	7	4	9	7	9	6	8	3	6	10
+KaleidoPetalBloom	7	4	5	3	9	8	9	5	7	4	7	10
 PhaseLab	8	5	4	6	7	8	8	4	5	6	6
 MemoryLab	9	3	5	5	9	9	9	5	5	6	8
 ChordConstellation	8	5	4	4	8	8	9	5	6	4	8
 OnePicture	9	3	5	4	8	9	9	5	5	6	9
-KaleidoFiligree	9	5	4	6	7	8	9	5	5	5	8
-KaleidoCutPaper	8	2	3	3	6	9	8	4	4	4	8
-KaleidoRelief	8	2	4	5	7	9	9	4	5	5	8
-KaleidoLongTube	7	5	8	6	9	8	10	7	9	4	7
-KaleidoBrilliant	5	3	7	3	9	9	9	7	9	3	6
-KaleidoDeepSky	9	9	4	5	7	7	9	5	5	7	7
-KaleidoPoolLight	9	2	4	3	8	8	9	5	5	4	9
-KaleidoLanternHaze	5	4	9	6	8	6	8	8	8	4	6
-KaleidoChordGlass	8	3	6	4	9	9	10	7	8	4	8
-KaleidoShipChamber	7	9	6	5	8	7	10	6	6	7	6
+KaleidoFiligree	9	5	4	6	7	8	9	5	5	5	8	9
+KaleidoCutPaper	8	2	3	3	6	9	8	4	4	4	8	9
+KaleidoRelief	8	2	4	5	7	9	9	4	5	5	8	10
+KaleidoLongTube	7	5	8	6	9	8	10	7	9	4	7	10
+KaleidoBrilliant	5	3	7	3	9	9	9	7	9	3	6	9
+KaleidoDeepSky	9	9	4	5	7	7	9	5	5	7	7	9
+KaleidoPoolLight	9	2	4	3	8	8	9	5	5	4	9	9
+KaleidoLanternHaze	5	4	9	6	8	6	8	8	8	4	6	9
+KaleidoChordGlass	8	3	6	4	9	9	10	7	8	4	8	10
+KaleidoShipChamber	7	9	6	5	8	7	10	6	6	7	6	10
+KaleidoBrocade	8	2	4	4	7	9	9	5	5	5	8	9
+KaleidoPolarised	7	3	8	3	10	9	10	8	9	3	7	10
+KaleidoRhythmRings	4	3	9	5	9	8	9	9	9	3	6	9
 KaleidoPlanetFlight	8	10	4	4	8	7	10	6	7	8	7
-KaleidoBrocade	8	2	4	4	7	9	9	5	5	5	8
-KaleidoPolarised	7	3	8	3	10	9	10	8	9	3	7
-KaleidoRhythmRings	4	3	9	5	9	8	9	9	9	3	6
