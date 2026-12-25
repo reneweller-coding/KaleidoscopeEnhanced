@@ -108,13 +108,16 @@ jobs:
 
       # The Linux/macOS build (CMakeLists.txt) and the Qt Creator one
       # (Kaleidoscope.pro) list their sources by hand; nothing built them here,
-      # so they fell weeks behind the vcxproj without anyone noticing.
-      - name: Self-test -- build lists in step (vcxproj, CMake, .pro; no GL)
+      # so they fell weeks behind the vcxproj without anyone noticing.  And a
+      # scene that is taken out goes from every table (Tools/remove_scenes.py).
+      - name: Self-test -- build lists in step (vcxproj, CMake, .pro), no name without its scene (no GL)
         shell: pwsh
         run: |
           python Tools\check_build_lists.py
           if ($LASTEXITCODE -ne 0) { exit 1 }
           python Tools\check_settings_path.py
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          python Tools\remove_scenes.py --check
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
       # A model that a preset names and no published archive holds is missing on

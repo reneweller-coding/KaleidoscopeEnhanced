@@ -18,7 +18,8 @@ Steps (each with its own threshold; --skip leaves steps out):
              check_scenegen_drift.py (every generated shader says what its source says;
              about a minute and a half) -- the standing rules
   buildlists Tools/check_build_lists.py -- CMakeLists.txt and Kaleidoscope.pro list what the vcxproj builds;
-             Tools/check_settings_path.py -- the settings file is named in SettingsFile.h only
+             Tools/check_settings_path.py -- the settings file is named in SettingsFile.h only;
+             Tools/remove_scenes.py --check -- no table, baseline, project or picture names a scene that is gone
   content    Tools/make_content_list.py --check --online -- every model of the presets is in an archive of
              Engine/content-list.txt, and those archives are published;
              Tools/test_installer_content.py -- the installer and the setup tool fetch what is missing and remove
@@ -121,8 +122,9 @@ def step_schedule():
 def step_buildlists():
     rc, out, dt = run([PY, "Tools/check_build_lists.py"], 60)
     rc2, out2, dt2 = run([PY, "Tools/check_settings_path.py"], 60)
-    last = [l for l in (out + out2).splitlines() if l.startswith(("build lists:", "settings path:"))]
-    return rc == 0 and rc2 == 0, ("; ".join(last) if last else (out + out2)[-300:]), dt + dt2
+    rc3, out3, dt3 = run([PY, "Tools/remove_scenes.py", "--check"], 60)
+    last = [l for l in (out + out2 + out3).splitlines() if l.startswith(("build lists:", "settings path:", "scene names:"))]
+    return rc == rc2 == rc3 == 0, ("; ".join(last) if last else (out + out2 + out3)[-300:]), dt + dt2 + dt3
 
 
 def step_content():

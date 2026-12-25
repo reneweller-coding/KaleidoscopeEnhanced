@@ -973,6 +973,12 @@ vec3  c = mix( thread( i, 3.0 + floor( rs ) ), thread( i, 4.0 + floor( rs ) ), w
   `KALEIDO_WATCH=log` schreibt die Zeile je Szene auch ins Log (der Pruefstand setzt das: `WATCH scene=...`).
 - **Schwache Szenen**: `python Tools/weak_scenes.py <Lauf> ...` listet aus den gespeicherten Messreihen eines Laufs
   die dunklen, leeren und stehenden Szenen (`docs/weak-scenes.md`).
+- **Eine Szene streichen**: `python Tools/remove_scenes.py Name ...` (oder `@liste.txt`) zeigt jede Stelle, an der sie
+  steht, und je Preset, was geht und was nachrueckt; `--apply` macht es: Shader samt Stufen, `Komplett.xml`, Tabellen,
+  Grundlinien, Projektdatei, Katalog mit Bildern, Listen in den Werkzeugen, Quelle des Generators, Genre-Presets. Es
+  weigert sich, solange C++ oder ein Werkzeug die Szene braucht oder ein Schiff seine Reise verloere; Saetze in
+  Kommentaren listet es nur (`--prose` nimmt neue Fassungen). `--limit Name ... --to Cinematic,Allround,Komplett` laesst
+  sie nur in diesen Presets laufen (`Tools/scene_limits.tsv`). `--check` (CI) findet Namen ohne Szene.
 - **Generator**: `gen.py` laesst weg, was eine Szene nie aufruft (die Shader im Baum sind seitdem genau die
   Ausgabe des Generators: 35,5 MB -> 14,2 MB). Eine Generator-Szene aendert man in `Tools/scenegen/src/X.glsl`
   und baut sie mit `python Tools/scenegen/gen.py X`; `check_scenegen_drift.py` vergleicht jetzt auch die
