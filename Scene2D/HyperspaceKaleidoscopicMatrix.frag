@@ -145,7 +145,9 @@ void main()
     // Random column streaming speed and phase
     float col_seed = cell_id.x * 13.37;
     float col_speed = sin( col_seed ) * 0.5 + 1.2;
-    float char_seed = cell_id.y + floor( t * 6.0 * col_speed ) + col_seed;
+    float turn = t * 6.0 * col_speed;
+    int   char_row = int( cell_id.y ) + int( floor( turn ) ); // the next sign's number in whole numbers: the same one
+                                                              // later
 
     // Trail intensity calculation along each column
     float trail_phase = fract( ( p_grid.y - t * 6.0 * col_speed ) * 0.1 );
@@ -157,7 +159,9 @@ void main()
                                                                                               // now)
 
     // Render digital glyph inside cell
-    float char_glyph = glyph( cell_uv, char_seed );
+    // (a sign melts into the next one: a whole column changed its signs at one stroke)
+    float char_glyph = mix( glyph( cell_uv, float( char_row ) + col_seed ),
+                            glyph( cell_uv, float( char_row + 1 ) + col_seed ), smoothstep( 0.6, 1.0, fract( turn ) ) );
     float glyph_brightness = char_glyph * ( trail_intensity * 2.0 + 0.2 );
 
     // Sample distorted background photo

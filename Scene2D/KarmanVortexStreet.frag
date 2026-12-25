@@ -90,7 +90,7 @@ void main()
 
     // Tunnel mapping: depth along the wake, angle around it.
     float r = length( p );
-    float a = atan( p.y, p.x );
+    float a = atan( abs( p.y ), p.x );
     float depth = 1.0 / max( r, 0.02 );
     float z = depth + travel; // distance downstream (grows away)
 
@@ -100,7 +100,7 @@ void main()
     // coordinates (angle -> lateral y, z -> downstream).
     // The angle mirrored (abs): as a coordinate it jumped by 2 pi along the left axis and the dye tore there; mirrored
     // the tunnel wall meets itself (17.10.2026).
-    vec2  w = vec2( abs( a ) * 0.6, z ); // (lateral, downstream)
+    vec2  w = vec2( a * 0.6, z ); // (lateral, downstream)
     vec2  adv = w;
     float newest = 0.0;
     for ( int k = -2; k <= 3; ++k )
@@ -119,7 +119,10 @@ void main()
         // Lamb-Oseen tangential velocity, applied as a rotation of the dye.
         float ang = gamma * ( 1.0 - exp( -rr * rr / ( core * core ) ) ) / max( rr, 0.05 ) * 0.6;
         vec2  rot = vec2( cos( ang ) * d.x - sin( ang ) * d.y, sin( ang ) * d.x + cos( ang ) * d.y );
-        adv += ( rot - d ) * exp( -rr * 0.4 );
+        // (gone where the count of whirls ends: each one's reach was cut off there, and a ring's edge ran down the
+        // tunnel)
+        float reach = smoothstep( 2.5, 1.5, abs( d.y ) / spacing );
+        adv += ( rot - d ) * exp( -rr * 0.4 ) * reach;
         // The newest vortex (smallest positive age) brightens on the onset.
         newest += exp( -rr * rr * 2.0 ) * ( 1.0 - age ) * ( 1.0 - age );
     }

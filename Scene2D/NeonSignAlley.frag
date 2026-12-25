@@ -188,6 +188,8 @@ vec4 blade( vec3 ro, vec3 rd, float k, float side )
         return vec4( 0.0 ); // a gap now and then
     float zk = k * g_sp + ( 0.2 + 0.5 * hash11( id * 6.3 ) ) * g_sp;
     float t = ( zk - ro.z ) / rd.z;
+    float seen = smoothstep( float( Nsign ) - 0.2, float( Nsign ) - 2.0, ( zk - ro.z ) / g_sp ); // the farthest come up
+                                                                                                 // slowly
     if ( t <= 0.05 )
         return vec4( 0.0 );
     vec3  hp = ro + rd * t;
@@ -221,7 +223,7 @@ vec4 blade( vec3 ro, vec3 rd, float k, float side )
     em += nc * lum * 0.22 * exp( -max( -edge, 0.0 ) * 9.0 ) * ( 1.0 - inside );
     // Distance fade toward the far end.
     float fog = exp( -t * 0.03 );
-    return vec4( em * fog, inside );
+    return vec4( em * fog, inside ) * seen;
 }
 
 /**  Everything the ray sees above the floor: walls, sky strip and signs.
@@ -273,7 +275,7 @@ vec3 alley( vec3 ro, vec3 rd, out float tWall )
             col += nc * ( fr * 1.1 + step( be, 0.0 ) * 0.12 ) * ( 0.4 + 1.0 * e );
         }
         // Spill: nearby blade signs light the wall they hang on.
-        for ( int i = -1; i < Nsign; ++i )
+        for ( int i = -2; i < Nsign; ++i )
         {
             float k = k0 + float( i );
             float side = sign( rd.x );
@@ -286,8 +288,9 @@ vec3 alley( vec3 ro, vec3 rd, out float tWall )
         tWall = tw;
         col *= exp( -tw * 0.03 );
     }
-    // Signs, far to near (painter's order), both walls.
-    for ( int i = Nsign - 1; i >= 0; --i )
+    // Signs, far to near (painter's order), both walls, down to the slot the eye is in: its sign may still be ahead (it
+    // vanished as the eye entered the slot).
+    for ( int i = Nsign - 1; i >= -1; --i )
     {
         for ( int s = 0; s < 2; ++s )
         {

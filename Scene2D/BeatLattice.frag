@@ -147,7 +147,9 @@ void main()
     float ring = exp( -pow( ( r - ring_r ) * 9.0 / ( 1.0 + 3.0 * r ), 2.0 ) ) / ( 1.0 + 3.0 * r )
                  * smoothstep( 0.0, 0.25, audioBeatPhase ) * ( 1.0 - smoothstep( 0.3, 0.55, audioBeatPhase ) );
     // Downbeat: a wider, brighter surge on the bar's "1".
-    float db_ring = exp( -pow( ( r - audioBarPhase * 1.3 ) * 5.0, 2.0 ) ) * audioDownbeat;
+    float db_ring = exp( -pow( ( r - audioBarPhase * 1.3 ) * 5.0, 2.0 ) ) * audioDownbeat
+                    * smoothstep( 0.0, 0.04, audioBarPhase ) * smoothstep( 0.95, 0.7, audioBarPhase ); // from nought to
+                                                                                                       // nought
 
     // Bar-phase highlight rotating once per bar.
     float ang = atan( p.y, p.x ) / ( 2.0 * Pi ) + 0.5;
