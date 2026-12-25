@@ -58,7 +58,7 @@ unsigned Audition::begin( StateS &s )
         for ( GLuint b : s_pbo )
         {
             glBindBuffer( GL_PIXEL_PACK_BUFFER, b );
-            glBufferData( GL_PIXEL_PACK_BUFFER, static_cast<GLsizeiptr>( 2 * PictureBytes ), nullptr,
+            glBufferData( GL_PIXEL_PACK_BUFFER, static_cast<GLsizeiptr>( Sides * PictureBytes ), nullptr,
                           0x88E1 /* GL_STREAM_READ */ );
         }
     }
@@ -102,18 +102,19 @@ void Audition::end( const StateS &s )
     glActiveTexture( static_cast<GLenum>( s.activeTex ) );
 }
 
-bool Audition::read( unsigned pair, std::vector<float> &rgba )
+bool Audition::read( unsigned pair, int sides, std::vector<float> &rgba )
 {
     if ( !s_tex || s_next - pair > static_cast<unsigned>( Pairs ) )
         return false;
-    rgba.resize( 2 * PictureBytes / sizeof( float ) );
+    const size_t bytes = static_cast<size_t>( sides ) * PictureBytes;
+    rgba.resize( bytes / sizeof( float ) );
     GLint pack = 0;
     glGetIntegerv( 0x88ED /* GL_PIXEL_PACK_BUFFER_BINDING */, &pack );
     glBindBuffer( GL_PIXEL_PACK_BUFFER, s_pbo[pair % Pairs] );
     bool good = false;
     if ( const void *p = glMapBuffer( GL_PIXEL_PACK_BUFFER, GL_READ_ONLY ) )
     {
-        std::memcpy( rgba.data(), p, 2 * PictureBytes );
+        std::memcpy( rgba.data(), p, bytes );
         glUnmapBuffer( GL_PIXEL_PACK_BUFFER );
         good = true;
     }

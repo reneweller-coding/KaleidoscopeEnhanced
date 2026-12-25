@@ -1125,7 +1125,7 @@ musicpatch::EffectS Bench::effect( size_t p, float step, int &broken )
     x[p] = 0.f;
     put( x );
     size( W, H );
-    if ( !Audition::read( m_pair, m_rgba ) )
+    if ( !Audition::read( m_pair, 2, m_rgba ) )
         return musicpatch::EffectS();
     broken = std::max( broken, static_cast<int>( std::count_if( m_rgba.begin(), m_rgba.end(), []( float v )
     { return !std::isfinite( v ); } ) ) );

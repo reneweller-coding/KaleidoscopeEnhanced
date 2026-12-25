@@ -10,8 +10,9 @@
  * drawn tiny and out of sight with one of its places moved a little to either side, and the two pictures are read back
  * some frames later without a stall.
  *
- *  One bench for all scenes: a picture of 240 x 136 and sixteen pixel buffers in a ring.  A pair of pictures is named
- * by its number; a pair whose buffer has been used again since is lost, and is drawn once more.
+ *  One bench for all scenes: a picture of 240 x 136 and sixteen pixel buffers in a ring.  A pair of pictures (or three:
+ * the third with the place at rest) is named by its number; a pair whose buffer has been used again since is lost, and
+ * is drawn once more.
  *
  *  @author René Weller
  */
@@ -35,6 +36,7 @@ public:
     static constexpr int ReadW = 120; ///< Its width.
     static constexpr int ReadH = 68;  ///< Its height.
     static constexpr int Pairs = 16;  ///< Pairs in flight at most.
+    static constexpr int Sides = 3;   ///< Pictures of one pair at most.
     static constexpr int Age = 4;     ///< Frames until a pair is read: the graphics card is done by then.
 
     /** The GL state a tiny picture changes. */
@@ -63,7 +65,7 @@ public:
     /**  Draws the bound program into the tiny picture and asks for it to be read back.
      *
      * @param pair  The pair's number. (in)
-     * @param side  0 the first picture of the pair, 1 the second. (in)
+     * @param side  0 the first picture of the pair, 1 the second, 2 one of the place at rest. (in)
      **/
     static void shoot( unsigned pair, int side );
     /**  Puts back the state begin() kept.
@@ -74,12 +76,13 @@ public:
     /**  Reads a pair.
      *
      * @param pair   Its number. (in)
-     * @param rgba   Both pictures, ReadW x ReadH texels of four floats each, one after the other. (out)
+     * @param sides  How many pictures of it were drawn. (in)
+     * @param rgba   The pictures, ReadW x ReadH texels of four floats each, one after the other. (out)
      *
      * @return
      *   False when its buffer has been used again since: the pair is lost.
      **/
-    static bool read( unsigned pair, std::vector<float> &rgba );
+    static bool read( unsigned pair, int sides, std::vector<float> &rgba );
 
 private:
     static GLuint   s_tex;        ///< The tiny picture.

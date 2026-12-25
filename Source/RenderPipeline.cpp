@@ -2513,6 +2513,15 @@ void RenderPipeline::trimProgramResidency()
     if ( static_cast<size_t>( nxt ) < m_effectTextures.size() )
         m_progLastUse[m_effectTextures[nxt]] = m_progUseClock;
 
+    // One built while the modulation was switched off is built again before it is shown next.
+    for ( size_t i = 0; i < m_effectTextures.size(); ++i )
+        if ( m_effectTextures[i]->outdated() && programBudgeted( m_effectTextures[i] )
+             && i != static_cast<size_t>( act ) && i != static_cast<size_t>( nxt ) )
+        {
+            m_effectTextures[i]->cleanShaderPrograms();
+            m_progLastUse.remove( m_effectTextures[i] );
+            break; // (one a frame)
+        }
     int resident = 0;
     for ( EffectShader *s : m_effectTextures )
         if ( s->isCompiled() && programBudgeted( s ) )

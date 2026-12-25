@@ -2897,6 +2897,41 @@ void musicPatchChecks()
                    && scan.rewrite( {} ) == src,
                "the measuring run's handles stand in the source", sites.empty() ? "" : sites[0].text );
     }
+    // A knob is still the knob behind a clamp(), a sine or an ease, and inside a function; a pattern of the place is
+    // not.
+    {
+        const modscan::Scan scan(
+            "#version 330 core\n"
+            "out vec4 FragColor;\n"
+            "uniform vec2 resolution;\n"
+            "uniform float zoomP;\n"
+            "uniform float turnP;\n"
+            "uniform float bendP;\n"
+            "uniform float edgeP;\n"
+            "uniform sampler2D tex0;\n"
+            "vec3 img( vec2 uv ) { return texture( tex0, uv ).rgb; }\n"
+            "float part( float x ) { return clamp( x, 0.0, 1.0 ); }\n"
+            "mat2 turned( float a ) { float c = cos( a ), s = sin( a ); return mat2( c, -s, s, c ); }\n"
+            "vec3 cell( vec2 q ) { return img( q * 0.77 + 0.5 ); }\n"
+            "void main()\n"
+            "{\n"
+            "    vec2 p = ( gl_FragCoord.xy - 0.5 * resolution ) / resolution.y;\n"
+            "    vec2 q = turned( 0.5 * part( turnP ) ) * p * ( 1.0 + 0.4 * part( zoomP ) );\n"
+            "    q += 0.02 * sin( 7.0 * p.yx * ( 1.0 + part( bendP ) ) );\n"
+            "    vec3 c = img( q ) * part( 9.0 * ( length( p ) - 0.2 * part( edgeP ) ) );\n"
+            "    FragColor = vec4( 0.5 * c + 0.5 * cell( p ), 1.0 );\n"
+            "}\n" );
+        const auto view = [&]( const char *n )
+        { return scan.movesView( size_t( -1 ), n ); };
+        bool inside = false;
+        for ( const modscan::Literal &l : scan.allNumbers( 72 ) )
+            inside = inside || ( std::fabs( l.value - 0.77 ) < 1e-6 && scan.movesView( l.tok ) );
+        check( view( "zoomP" ) && view( "turnP" ) && !view( "bendP" ) && !view( "edgeP" ) && inside,
+               "a knob that zooms or turns the photo through a clamp or a sine is known, inside a function too",
+               std::string( view( "zoomP" ) ? "zoom " : "" ) + ( view( "turnP" ) ? "turn " : "" )
+                   + ( view( "bendP" ) ? "bend " : "" ) + ( view( "edgeP" ) ? "edge " : "" )
+                   + ( inside ? "0.77" : "" ) );
+    }
     // What is a factor of a position that starts anew at its end has to come out whole there.
     {
         const modscan::Scan scan( "#version 330 core\n"
@@ -2978,22 +3013,84 @@ void musicPatchChecks()
         return mp::measure( a.data(), b.data(), W, H, 0.01f );
     };
     const mp::EffectS ringed = judged( true ), small_part = judged( false );
+    // The same with a picture as rough as a photo, taken as the audition takes it: four points a texel.  All of it goes
+    // behind thin rings that stand; tiles of it go, each its own way; waves bend it.
+    const auto noise = []( float x, float y )
+    {
+        const int  i = static_cast<int>( std::floor( x ) ), j = static_cast<int>( std::floor( y ) );
+        const auto dot = []( int a, int b )
+        {
+            uint32_t r = static_cast<uint32_t>( a ) * 374761393u + static_cast<uint32_t>( b ) * 668265263u;
+            r = ( r ^ ( r >> 13 ) ) * 1274126177u;
+            return static_cast<float>( ( r ^ ( r >> 16 ) ) & 0xffffu ) / 65535.f;
+        };
+        float fx = x - static_cast<float>( i ), fy = y - static_cast<float>( j );
+        fx *= fx * ( 3.f - 2.f * fx );
+        fy *= fy * ( 3.f - 2.f * fy );
+        const float a = dot( i, j ) + ( dot( i + 1, j ) - dot( i, j ) ) * fx,
+                    b = dot( i, j + 1 ) + ( dot( i + 1, j + 1 ) - dot( i, j + 1 ) ) * fx;
+        return a + ( b - a ) * fy;
+    };
+    const auto rough = [&]( float k, int kind )
+    {
+        const bool         rings = kind == 0;
+        std::vector<float> a( static_cast<size_t>( W ) * H * 4, 0.f );
+        for ( int y = 0; y < 2 * H; ++y )
+            for ( int x = 0; x < 2 * W; ++x )
+            {
+                float       u = ( static_cast<float>( x ) + 0.5f - W ) / ( 2 * H ),
+                            v = ( static_cast<float>( y ) + 0.5f - H ) / ( 2 * H );
+                const float r = std::fmod( std::sqrt( u * u + v * v ), 0.12f );
+                const int   tile = static_cast<int>( std::floor( u / 0.12f ) ) * 7
+                                   + static_cast<int>( std::floor( v / 0.12f ) ) * 3;
+                const float along = kind == 1 ? std::sin( 2.4f * static_cast<float>( tile ) ) : std::sin( 21.f * v ),
+                            down = kind == 1 ? std::cos( 2.4f * static_cast<float>( tile ) ) : std::sin( 19.f * u );
+                u = rings ? u * ( 1.f + k ) : u + 0.5f * k * along;
+                v = rings ? v * ( 1.f + k ) : v + 0.5f * k * down;
+                float light = 0.f, much = 0.42f;
+                for ( float f : { 5.f, 11.f, 23.f, 47.f } )
+                {
+                    light += much * noise( f * u + 90.f, f * v + 70.f );
+                    much *= 0.62f;
+                }
+                for ( size_t c = 0; c < 4; ++c )
+                    a[static_cast<size_t>( 4 * ( y / 2 * W + x / 2 ) ) + c] +=
+                        0.25f * ( rings && r < 0.02f ? 0.95f : light );
+            }
+        return a;
+    };
+    const auto rough_effect = [&]( int kind )
+    {
+        const auto a = rough( 0.012f, kind ), b = rough( -0.012f, kind );
+        return mp::measure( a.data(), b.data(), W, H, 0.012f );
+    };
+    const mp::EffectS photo = rough_effect( 0 ), tiles = rough_effect( 1 ), bent = rough_effect( 2 );
     char              d[200];
     snprintf( d, sizeof d, "shift %.2f (0.5) as a whole %.2f, zoom as a whole %.2f, waves %.2f as a whole %.2f",
               shift.whole, shift.glob, zoom.glob, waves.disp, waves.glob );
-    check( std::fabs( shift.whole - 0.5f ) < 0.1f && shift.glob > 0.85f && zoom.glob > 0.85f && waves.glob < 0.35f
+    check( std::fabs( shift.whole - 0.5f ) < 0.1f && shift.glob > 0.85f && zoom.glob > 0.85f && waves.glob < 0.6f
                && waves.disp > 0.1f && waves.disp < 0.9f,
            "a place that shifts or zooms the whole picture is told from one that moves things in it", d );
     snprintf( d, sizeof d, "behind rings %.2f as a whole by %.2f, a small part %.2f, its way %.2f", ringed.glob,
               ringed.whole, small_part.glob, small_part.disp );
     check( ringed.glob > 0.6f && small_part.glob < 0.35f && small_part.disp > 0.15f && small_part.disp < 0.8f,
            "a zoom of the picture is known behind things that stand still, a small thing's way by itself", d );
+    snprintf( d, sizeof d, "behind rings %.2f as a whole, tiles that go each its own way %.2f, waves %.2f", photo.glob,
+              tiles.glob, bent.glob );
+    check( photo.glob > 0.5f && tiles.glob < 0.25f && bent.glob < 0.25f,
+           "and so it is with a picture as rough as a photo", d );
     {
-        mp::EffectS was;
-        was.vis = 2.f;
-        was.whole = 0.1f;
-        const mp::EffectS dark = mp::followed( was, none ), more = mp::followed( was, shift );
-        check( std::fabs( dark.vis - 1.6f ) < 1e-4f && more.vis >= shift.vis && more.whole >= shift.whole,
+        mp::PlaceS q;
+        q.effect.vis = 2.f;
+        q.effect.whole = 0.1f;
+        q.effect.glob = 0.9f;
+        q.effect.mean = 0.4f;
+        mp::PlaceS more = q;
+        q.look( none );
+        more.look( shift );
+        check( std::fabs( q.effect.vis - 1.6f ) < 1e-4f && q.effect.glob == 0.9f && q.effect.mean == 0.4f
+                   && more.effect.vis >= shift.vis && more.effect.whole >= shift.whole && more.shows == shift.vis
+                   && mp::Patch::reach( mp::FAST, q ) == 0.f,
                "an empty picture does not open the way for a place" );
     }
     snprintf( d, sizeof d, "light %.2f by %.2f, nothing %.3f", bright.light, bright.gain, none.vis );
@@ -3014,10 +3111,13 @@ void musicPatchChecks()
                "two places that do the same are told from two that do different things", d );
     }
     {
-        const auto good = paint( []( float &, float & ) {}, 1.f ), dark = paint( []( float &, float & ) {}, 0.2f );
-        check( mp::holds( good.data(), good.data(), W, H, shift )
-                   && !mp::holds( good.data(), dark.data(), W, H, shift ),
-               "a picture that goes dark at the end of a place's way does not hold" );
+        const auto good = paint( []( float &, float & ) {}, 1.f ), dark = paint( []( float &, float & ) {}, 0.2f ),
+                   black = paint( []( float &, float & ) {}, 0.f );
+        check( mp::tried( good.data(), good.data(), good.data(), W, H ) == mp::HOLDS
+                   && mp::tried( good.data(), dark.data(), good.data(), W, H ) == mp::EMPTIES
+                   && mp::tried( dark.data(), dark.data(), dark.data(), W, H ) == mp::HOLDS
+                   && mp::tried( black.data(), black.data(), black.data(), W, H ) == mp::DARK,
+               "a picture that goes dark at the end of a place's way does not hold; one that is dark by itself does" );
     }
     {
         auto              up = paint( []( float &u, float & )
@@ -3179,6 +3279,45 @@ void musicPatchChecks()
            std::to_string( first[0].size() ) + " and " + std::to_string( first[1].size() ) + " routes, "
                + std::to_string( p.wirings() ) + " wirings" );
     check( silent, "no amount, no movement" );
+    // A place that plays is drawn in: the picture did not hold at the end of a longer way.
+    {
+        mp::PlaceS one;
+        one.effect.vis = 1.f;
+        one.effect.disp = 0.1f;
+        one.most = one.sure = 0.4f;
+        mp::Patch q;
+        q.start( 99u, 1.f );
+        q.setPlaces( { one }, 0u );
+        mp::Voices w;
+        float      was = 0.f, step1 = 0.f, step2 = 0.f, before = 0.f, after = 0.f;
+        for ( int i = 0; i < 60 * 120; ++i )
+        {
+            hear( i );
+            f.sectionCount = f.sectionId = 0;
+            if ( i == 60 * 80 )
+            {
+                one.most = one.sure = 0.05f;
+                q.setPlace( 0, one );
+            }
+            w.step( f, dt );
+            q.step( w, f, dt );
+            const float x = q.at( 0, w ), d1 = std::fabs( x - was );
+            was = x;
+            if ( i > 60 * 40 && i < 60 * 80 )
+            {
+                step1 = std::max( step1, d1 );
+                before = std::max( before, std::fabs( x ) );
+            }
+            else if ( i >= 60 * 80 && i < 60 * 81 )
+                step2 = std::max( step2, d1 );
+            else if ( i > 60 * 100 )
+                after = std::max( after, std::fabs( x ) );
+        }
+        snprintf( d, sizeof d, "up to %.3f by %.4f a frame; drawn in to %.3f, by %.4f a frame at first", before, step1,
+                  after, step2 );
+        check( before > 0.08f && after < 0.0501f && step2 < 1.2f * step1 + 1e-4f,
+               "a place whose way is cut short comes back without a jump", d );
+    }
 }
 
 /**  Calm music in its own range (AudioConditioner) and the music's light (MusicLight.h), docs/engine-internals.md

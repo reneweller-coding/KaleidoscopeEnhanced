@@ -172,6 +172,7 @@ public:
             return;
         initUniforms( m_width, m_height ); // virtual: derived locations too
         m_glReady = true;
+        m_plainBuild = !m_modPrepared;
         m_usesSim = m_usesFluid = m_usesSmoke3D = m_usesSSM = m_usesPhysarum = -1;
         m_usesSpectro = m_usesShadow = m_usesShadow2 = m_usesOit = m_usesBake = -1;
         m_usesMandelbrot = -1;
@@ -219,6 +220,13 @@ public:
      *   True once ensureCompiled() has successfully built the GL program.
      **/
     bool isCompiled() const { return m_glReady; }
+    /**  Whether the program was built while the modulation was switched off, and it is on now: its numbers cannot move
+     * until it is built again (RenderPipeline::trimProgramResidency()).
+     *
+     * @return
+     *   True for such a program.
+     **/
+    bool outdated() const { return m_glReady && m_plainBuild && M_ModOn && m_compileFile.empty(); }
 
     // Hot-reload (dev aid): recompile this effect's fragment shader from disk.
     // Not-yet-compiled (lazy) programs are left alone — their eventual compile
@@ -231,13 +239,14 @@ public:
      **/
     void reloadShader()
     {
-        if ( !m_glReady )
-            return;
+        const bool ready = m_glReady;
         // cleanShaderPrograms() now resets the ids and m_glReady itself, which is
         // what makes the following ensureCompiled() rebuild instead of returning.
-        cleanShaderPrograms();
-        forgetModulation(); // its numbers stood in the old source
-        ensureCompiled();
+        if ( ready )
+            cleanShaderPrograms();
+        forgetModulation(); // its numbers stood in the old source (that of a program not built yet, or let go, as well)
+        if ( ready )
+            ensureCompiled();
     }
 
     // Update the reported render-target resolution without recompiling the shader
@@ -1636,20 +1645,24 @@ protected:
     mutable std::vector<placeprobe::KnownS::KnobS> m_modKnobWay;
     static constexpr int             ModDriftSlots = 6; ///< The best of them, which the drift may choose from.
     mutable int                      m_modConsts = 0;   ///< Constant slots in the program (kmodC_), at most ModSlots.
-    mutable std::vector<std::string> m_modConstText;    ///< Per slot: the literal and where it stands (modInfo()).
-    mutable std::vector<int>         m_modKnobs;        ///< The knobs free to move (indices into m_uniforms).
-    modulation::Bank                               m_modBank;                    ///< The modulators of this activation.
-    modulation::Patch                              m_modPatch;                   ///< Its wiring.
+    int                              m_modConstsOn = 0; ///< Those of this activation: none if the program lacks them.
+    bool                             m_plainBuild = false; ///< The program was built with the modulation off.
+    mutable std::vector<std::string> m_modConstText;       ///< Per slot: the literal and where it stands (modInfo()).
+    mutable std::vector<int>         m_modKnobs;           ///< The knobs free to move (indices into m_uniforms).
+    modulation::Bank                 m_modBank;            ///< The modulators of this activation.
+    modulation::Patch                              m_modPatch;                    ///< Its wiring.
     uint32_t m_modSeed = 1u; ///< The activation's seed (from the clocks' hash, not rand()).
-    bool                                           m_modWired = false;           ///< The activation is wired.
-    float                                          m_modLastT = 0.f;             ///< sceneTime at the last step.
-    float                                          m_modStart = 0.f;             ///< sceneTime of the wiring.
+    bool                                           m_modWired = false;            ///< The activation is wired.
+    float                                          m_modLastT = 0.f;              ///< sceneTime at the last step.
+    float                                          m_modStart = 0.f;              ///< sceneTime of the wiring.
     GLuint                                         m_modProg = 0; ///< Program the locations below belong to.
-    GLint                                          m_modConstLoc = -1;           ///< Location of kmodC_.
+    GLint                                          m_modConstLoc = -1;            ///< Location of kmodC_.
     std::vector<GLint>                             m_modKnobLoc; ///< Locations of the free knobs (as m_modKnobs).
     std::vector<float> m_modKnobX;    ///< How far each free knob is moved now (halves of its range).
     std::vector<float> m_modKnobRoom; ///< How far drift and music may move it at the most just now.
-    float                                          m_modConstNow[ModSlots] = {}; ///< kmodC_ as uploaded last.
+    float                                          m_modConstNow[ModSlots] = {};  ///< kmodC_ as uploaded last.
+    float m_modConstLeft[ModSlots] = {}; ///< What was left of an earlier movement when it was wired: it dies away.
+    std::vector<float>                             m_modKnobLeft;                 ///< The same for the knobs.
 
     // ---- the music patch (MusicPatch.h): the scene as an instrument ----
     /** A pair of tiny pictures drawn and not read yet, or still to be drawn. */
@@ -1683,15 +1696,16 @@ protected:
     void stepAudition();
     /**  Uploads one place moved away from where it is now.
      *
-     * @param p    The place. (in)
-     * @param x    How far. (in)
+     * @param p         The place. (in)
+     * @param x         How far, 0 or more. (in)
+     * @param side      1 up, -1 down, 0 not at all. (in)
      * @param farthest  As far as the music may ever take it: from where it would rest then, not from where it is.
      *                  (in)
      *
      * @return
-     *   How far it really went: a knob ends at its range.
+     *   How far it really went, with its sign: a knob ends at its range.
      **/
-    float movePlace( const musicpatch::PlaceS &p, float x, bool farthest = false ) const;
+    float movePlace( const musicpatch::PlaceS &p, float x, int side, bool farthest ) const;
     /**  Reads the oldest pair and draws its conclusion. */
     void judgeLookPair();
     /**  The measuring run (PlaceProbe.h): hands the scene to the bench. */

@@ -379,8 +379,9 @@ struct FlowS
  * that moves -- rings, wires, a frame -- would hold an ordinary one down to nothing.  Their hard edges must not have
  * more to say than the soft ones behind them either, so the weights fall with the gradient as well (a bounded influence
  * of both sides of the equations, after Mallows).  Where such things are so close together that every texel has one
- * beside it, a second fit leaves out what has an edge and does not change, with the texels round it, and takes the
- * outliers out little by little.  The better of the two counts.
+ * beside it, a second fit leaves out what has an edge and goes much slower than the rest, with the texels round it, and
+ * takes the outliers out little by little.  A third one leaves out what stands still where the movement found so far
+ * would carry it along (a picture in layers, Wang and Adelson 1994).  The best of them counts.
  *
  * @param p  The picture's light. (in)
  * @param d  Its change per unit. (in)
@@ -397,7 +398,7 @@ inline FlowS carried( const std::vector<float> &p, const std::vector<float> &d, 
     /** A texel: its place from the middle, the picture's gradient there, its change. */
     struct CellS
     {
-        float x, y, gx, gy, d;
+        float x, y, gx, gy, d, steep;
         bool  front;
     };
     std::vector<CellS> cells;
@@ -407,48 +408,68 @@ inline FlowS carried( const std::vector<float> &p, const std::vector<float> &d, 
         for ( int x = 1; x + 1 < w; ++x )
         {
             const size_t i = static_cast<size_t>( y ) * line + static_cast<size_t>( x );
-            const CellS  c = { static_cast<float>( x ) - 0.5f * static_cast<float>( w ),
-                               static_cast<float>( y ) - 0.5f * static_cast<float>( h ),
-                               0.5f * ( p[i + 1] - p[i - 1] ),
-                               0.5f * ( p[i + line] - p[i - line] ),
-                               d[i],
-                               false };
-            all += static_cast<double>( c.d ) * c.d;
-            steep += static_cast<double>( c.gx ) * c.gx + static_cast<double>( c.gy ) * c.gy;
-            cells.push_back( c );
+            const float  gx = 0.5f * ( p[i + 1] - p[i - 1] ), gy = 0.5f * ( p[i + line] - p[i - line] );
+            cells.push_back( { static_cast<float>( x ) - 0.5f * static_cast<float>( w ),
+                               static_cast<float>( y ) - 0.5f * static_cast<float>( h ), gx, gy, d[i],
+                               gx * gx + gy * gy, false } );
+            all += static_cast<double>( d[i] ) * d[i];
+            steep += static_cast<double>( cells.back().steep );
         }
     const float n = static_cast<float>( cells.size() ),
                 usual = static_cast<float>( std::sqrt( all / n ) ), edge = static_cast<float>( 0.25 * steep / n );
     if ( usual < 1e-7f )
         return best;
-    const int across = w - 2, down = h - 2;
-    bool      fronts = false;
-    for ( int y = 1; y + 1 < down; ++y )
-        for ( int x = 1; x + 1 < across; ++x )
-        {
-            const size_t i = static_cast<size_t>( y * across + x );
-            const CellS &c = cells[i];
-            if ( std::fabs( c.d ) < 0.05f * usual && c.gx * c.gx + c.gy * c.gy > edge )
-                for ( int b = -across; b <= across; b += across )
-                    for ( int a = -1; a <= 1; ++a )
-                        cells[static_cast<size_t>( y * across + x + b + a )].front = fronts = true;
-        }
     const float        scale = 2.f / usual;
     const size_t       every = cells.size() / 2500 + 1; // (two thousand texels are plenty for four unknowns)
-    std::vector<float> steeps;
+    std::vector<float> steeps, speeds;
     for ( size_t i = 0; i < cells.size(); i += every )
-        if ( const float g = cells[i].gx * cells[i].gx + cells[i].gy * cells[i].gy; g > 1e-8f )
-            steeps.push_back( g );
-    std::nth_element( steeps.begin(), steeps.begin() + static_cast<std::ptrdiff_t>( steeps.size() / 2 ), steeps.end() );
-    const float soft = steeps.empty() ? 1.f : 2.f * steeps[steeps.size() / 2];
-    for ( int kind = 0; kind < ( fronts ? 2 : 1 ); ++kind )
-    {
-        // what the movement q makes of the change, and what is left of it
-        float      q[4] = {};
-        const auto left = [&]( const CellS &c )
+        if ( cells[i].steep > 1e-8f )
         {
-            return c.d + c.gx * ( q[0] + q[2] * c.x - q[3] * c.y ) + c.gy * ( q[1] + q[2] * c.y + q[3] * c.x );
-        };
+            steeps.push_back( cells[i].steep );
+            if ( std::fabs( cells[i].d ) > 0.5f * usual )
+                speeds.push_back( std::fabs( cells[i].d ) / std::sqrt( cells[i].steep ) );
+        }
+    const auto median = []( std::vector<float> &v, float none )
+    {
+        if ( v.empty() )
+            return none;
+        const auto mid = v.begin() + static_cast<std::ptrdiff_t>( v.size() / 2 );
+        std::nth_element( v.begin(), mid, v.end() );
+        return *mid;
+    };
+    const float soft = 2.f * median( steeps, 0.5f ), speed = median( speeds, 0.f );
+    // marks what stands in front, with the texels round it
+    const int  across = w - 2, down = h - 2;
+    const auto mark = [&]( const auto &stands )
+    {
+        for ( CellS &c : cells )
+            c.front = false;
+        bool any = false;
+        for ( int y = 0; y < down; ++y )
+            for ( int x = 0; x < across; ++x )
+                if ( stands( cells[static_cast<size_t>( y * across + x )] ) )
+                    for ( int b = std::max( y - 1, 0 ); b <= std::min( y + 1, down - 1 ); ++b )
+                        for ( int a = std::max( x - 1, 0 ); a <= std::min( x + 1, across - 1 ); ++a )
+                            cells[static_cast<size_t>( b * across + a )].front = any = true;
+        return any;
+    };
+    float      found[4] = {}; // the best movement so far: shift, zoom, turn
+    const auto change_of = []( const float q[4], const CellS &c )
+    { return -c.gx * ( q[0] + q[2] * c.x - q[3] * c.y ) - c.gy * ( q[1] + q[2] * c.y + q[3] * c.x ); };
+    const auto slow = [&]( const CellS &c )
+    { return c.steep > edge && std::fabs( c.d ) < 0.25f * speed * std::sqrt( c.steep ); };
+    const auto left_behind = [&]( const CellS &c )
+    {
+        const float would = std::fabs( change_of( found, c ) );
+        return c.steep > edge && would > 0.25f * usual && std::fabs( c.d ) < 0.3f * would;
+    };
+    for ( int kind = 0; kind < 3; ++kind )
+    {
+        if ( ( kind == 1 && !mark( slow ) ) || ( kind == 2 && ( best.share <= 0.f || !mark( left_behind ) ) ) )
+            continue;
+        float q[4] = {};
+        if ( kind == 2 )
+            std::copy( std::begin( found ), std::end( found ), std::begin( q ) );
         for ( int round = 0; round < ( kind ? 7 : 5 ); ++round )
         {
             const float strict = kind ? scale * std::min( 0.25f * std::pow( 2.f, 0.5f * ( round - 1 ) ), 1.f ) : scale;
@@ -456,18 +477,18 @@ inline FlowS carried( const std::vector<float> &p, const std::vector<float> &d, 
             for ( size_t i = round % every; i < cells.size(); i += every )
             {
                 const CellS &c = cells[i];
-                if ( kind == 1 && c.front )
+                if ( kind && c.front )
                     continue;
                 float k = 0.f;
-                if ( round == 0 ) // only what changes at all has a say in the beginning
+                if ( round == 0 && kind < 2 ) // only what changes at all has a say in the beginning
                     k = std::fabs( c.d ) > 0.5f * usual ? 1.f : 0.f;
                 else
                 {
-                    const float off = left( c ) * strict;
+                    const float off = ( c.d - change_of( q, c ) ) * strict;
                     k = 1.f / ( ( 1.f + off * off ) * ( 1.f + off * off ) );
                 }
                 if ( kind == 0 )
-                    k /= 1.f + ( c.gx * c.gx + c.gy * c.gy ) / soft;
+                    k /= 1.f + c.steep / soft;
                 const float r[5] = { -c.gx, -c.gy, -( c.gx * c.x + c.gy * c.y ), c.gx * c.y - c.gy * c.x, c.d };
                 for ( int a = 0; a < 4; ++a )
                     for ( int b = 0; b < 5; ++b )
@@ -499,38 +520,55 @@ inline FlowS carried( const std::vector<float> &p, const std::vector<float> &d, 
         }
         // How much of the change it explains, and in how many parts of the picture that has something to show.
         constexpr int Across = 12, Down = 7;
-        float         change[Across * Down] = {}, kept[Across * Down] = {}, texture[Across * Down] = {};
-        double        has = 0., rest = 0., way = 0., usual_texture = 0.;
+        /** A part of the picture. */
+        struct PartS
+        {
+            float change = 0.f;  ///< How much changes there.
+            float left = 0.f;    ///< What the movement does not explain of it.
+            float texture = 0.f; ///< The edges there, without what stands in front.
+            int   size = 0;      ///< Its texels.
+            int   front = 0;     ///< Those of what stands in front.
+        };
+        PartS  parts[Across * Down];
+        double has = 0., rest = 0., way = 0., usual_texture = 0.;
         for ( size_t i = 0; i < cells.size(); ++i )
         {
             const CellS &c = cells[i];
-            const size_t t = i / static_cast<size_t>( across ) * Down / static_cast<size_t>( down ) * Across
-                             + i % static_cast<size_t>( across ) * Across / static_cast<size_t>( across );
+            PartS       &t = parts[i / static_cast<size_t>( across ) * Down / static_cast<size_t>( down ) * Across
+                                   + i % static_cast<size_t>( across ) * Across / static_cast<size_t>( across )];
             const float  vx = q[0] + q[2] * c.x - q[3] * c.y, vy = q[1] + q[2] * c.y + q[3] * c.x;
             way += static_cast<double>( vx * vx + vy * vy );
-            texture[t] += c.gx * c.gx + c.gy * c.gy;
-            if ( kind == 1 && c.front )
+            ++t.size;
+            if ( kind && c.front )
+            {
+                ++t.front;
                 continue;
-            const float off = c.d + c.gx * vx + c.gy * vy, d2 = c.d * c.d, l = std::min( off * off, d2 );
-            change[t] += d2;
-            kept[t] += l;
+            }
+            const float off = c.d - change_of( q, c ), d2 = c.d * c.d, l = std::min( off * off, d2 );
+            t.texture += c.steep;
+            t.change += d2;
+            t.left += l;
             has += static_cast<double>( d2 );
             rest += static_cast<double>( l );
         }
-        for ( float x : texture )
-            usual_texture += static_cast<double>( x ) / ( Across * Down );
+        for ( const PartS &t : parts )
+            usual_texture += static_cast<double>( t.texture ) / ( Across * Down );
         int goes = 0, shows = 0;
-        for ( size_t t = 0; t < Across * Down; ++t )
+        for ( const PartS &t : parts )
         {
-            shows += texture[t] > 0.05 * usual_texture ? 1 : 0;
-            goes += change[t] > 0.1 * has / ( Across * Down ) && kept[t] < 0.5f * change[t] ? 1 : 0;
+            // (a part that stands still altogether is no picture behind something: it shows, and does not go)
+            shows += t.texture > 0.05 * usual_texture || t.front > 0.85f * static_cast<float>( t.size ) ? 1 : 0;
+            goes += t.change > 0.1 * has / ( Across * Down ) && t.left < 0.5f * t.change ? 1 : 0;
         }
         const double part = goes / std::max( static_cast<double>( shows ), 0.35 * Across * Down );
         const FlowS  f = { static_cast<float>(
                                std::clamp( ( 1. - rest / ( has + 1e-12 ) ) * std::min( 1.5 * part, 1. ), 0., 1. ) ),
                            static_cast<float>( std::sqrt( way / static_cast<double>( n ) ) / h ) };
         if ( f.share > best.share )
+        {
             best = f;
+            std::copy( std::begin( q ), std::end( q ), std::begin( found ) );
+        }
     }
     return best;
 }
@@ -687,8 +725,11 @@ inline EffectS measure( const float *plus, const float *minus, int w, int h, flo
     return e;
 }
 
+/** The least change per unit that is one: below it a look says nothing about a place. */
+constexpr float Blind = 0.02f;
+
 /**  A place's effect after another look: what grows counts at once, what shrinks only little by little -- the picture
- * may have been empty for a moment.
+ * may have been empty for a moment.  A look in which nothing is to be seen says nothing about what the change is like.
  *
  * @param was  What it did so far. (in)
  * @param now  What it does. (in)
@@ -698,45 +739,63 @@ inline EffectS measure( const float *plus, const float *minus, int w, int h, flo
  **/
 inline EffectS followed( const EffectS &was, const EffectS &now )
 {
-    EffectS e = now;
+    EffectS e = now.vis < Blind ? was : now;
     e.vis = std::max( now.vis, 0.8f * was.vis );
     e.disp = std::max( now.disp, 0.8f * was.disp );
     e.whole = std::max( now.whole, 0.8f * was.whole );
     e.gain = std::max( now.gain, 0.8f * was.gain );
-    if ( now.mark.empty() )
+    if ( now.vis >= Blind )
+        e.glob = std::max( now.glob, 0.8f * was.glob );
+    if ( e.mark.empty() )
         e.mark = was.mark;
     return e;
 }
 
-/**  Whether a picture holds at both ends of a place's way: it keeps its light and its contrast.
+/** What a try of a place's whole way said (tried()). */
+enum TryE
+{
+    HOLDS,   ///< The picture keeps its light and its contrast at both ends.
+    EMPTIES, ///< Either end is much darker, much brighter or much emptier.
+    DARK     ///< There is nothing to see just now, moved or not: it says nothing.
+};
+/**  Whether a picture holds at both ends of a place's way.
+ *
+ * All three pictures are of the same moment: a scene that flashes or comes out of the dark between an ordinary look and
+ * the try would be blamed on the place otherwise.
  *
  * @param plus   The picture with the place moved up as far as the music may, as for measure(). (in)
  * @param minus  The picture with it moved down. (in)
+ * @param home   The picture with it where it rests. (in)
  * @param w      Width. (in)
  * @param h      Height. (in)
- * @param here   What the place does where it stands, with the picture's light and contrast there. (in)
  *
  * @return
- *   False when either end is much darker, much brighter or much emptier.
+ *   What it said.
  **/
-inline bool holds( const float *plus, const float *minus, int w, int h, const EffectS &here )
+inline TryE tried( const float *plus, const float *minus, const float *home, int w, int h )
 {
     const size_t n = static_cast<size_t>( w ) * static_cast<size_t>( h );
-    for ( const float *q : { plus, minus } )
+    double       mean[3] = {}, contrast[3] = {};
+    const float *of[3] = { home, plus, minus };
+    for ( int k = 0; k < 3; ++k )
     {
         double sum = 0., sq = 0.;
         for ( size_t i = 0; i < n; ++i )
         {
-            const double l = 0.299 * shown( q[4 * i] ) + 0.587 * shown( q[4 * i + 1] ) + 0.114 * shown( q[4 * i + 2] );
+            const float *q = of[k] + 4 * i;
+            const double l = 0.299 * shown( q[0] ) + 0.587 * shown( q[1] ) + 0.114 * shown( q[2] );
             sum += l;
             sq += l * l;
         }
-        const double m = sum / static_cast<double>( n ),
-                     c = std::sqrt( std::max( sq / static_cast<double>( n ) - m * m, 0. ) );
-        if ( m < 0.45 * here.mean || m > 1.9 * here.mean + 0.08 || c < 0.5 * here.contrast )
-            return false;
+        mean[k] = sum / static_cast<double>( n );
+        contrast[k] = std::sqrt( std::max( sq / static_cast<double>( n ) - mean[k] * mean[k], 0. ) );
     }
-    return true;
+    if ( contrast[0] < 0.01 )
+        return DARK;
+    for ( int k = 1; k < 3; ++k )
+        if ( mean[k] < 0.45 * mean[0] || mean[k] > 1.9 * mean[0] + 0.08 || contrast[k] < 0.5 * contrast[0] )
+            return EMPTIES;
+    return HOLDS;
 }
 
 /**  Keeps a movement within its bounds without a corner: from seven tenths of the way on it goes slower and slower.
@@ -762,9 +821,27 @@ struct PlaceS
     int     index = 0;       ///< The knob or the constant's slot.
     bool    isConst = false; ///< A constant.
     float   most = 0.3f;     ///< The farthest it may move (relative; a knob: halves of its range).
-    float   sure = 1e9f;     ///< As far as it was tried: the picture holds there (holds()).
+    float   sure = 1e9f;     ///< As far as it was tried: the picture holds there (tried()).
     bool    still = false;   ///< It moves the camera or the photo as a whole: nothing for the music.
-    EffectS effect;          ///< What it does (measure()).
+    EffectS effect; ///< What it does at the most, as far as is known (measure(), Engine/places.tsv): its bounds.
+    float   shows = -1.f;    ///< The change it makes in this activation, as EffectS::vis; below 0: as effect says.
+
+    /**  The change it makes now.
+     *
+     * @return
+     *   As EffectS::vis.
+     **/
+    float vis() const { return shows < 0.f ? effect.vis : shows; }
+    /**  Takes in another look at it: the bounds may only sink slowly, and what it shows is what was seen here, not what
+     * the measuring run once saw.
+     *
+     * @param now  What it does. (in)
+     **/
+    void look( const EffectS &now )
+    {
+        effect = followed( effect, now );
+        shows = std::max( now.vis, 0.8f * shows );
+    }
 };
 
 /** A voice on a place. */
@@ -813,6 +890,9 @@ public:
     void setPlaces( const std::vector<PlaceS> &places, uint32_t own )
     {
         m_places = places;
+        m_most.clear();
+        for ( const PlaceS &p : places )
+            m_most.push_back( p.most );
         m_own = own;
         m_ready = true;
     }
@@ -866,7 +946,7 @@ public:
         static const float Gain[3] = { 0.10f, 0.12f, 0.25f };      // its light
         const EffectS     &e = p.effect;
         // what mostly shifts, turns or zooms the picture stays with the slow drift: no camera follows the music
-        if ( p.still || e.vis < 0.02f || e.glob > ( frame ? 0.7f : 0.45f ) )
+        if ( p.still || p.vis() < Blind || e.glob > ( frame ? 0.7f : 0.45f ) )
             return 0.f;
         float d = p.most;
         d = std::min( d, Far[s] / std::max( e.disp, 1e-4f ) );
@@ -886,7 +966,7 @@ public:
      **/
     float depthOf( SpeedE s, const PlaceS &p, bool frame ) const
     {
-        return std::min( { reach( s, p, frame ), want( s ) / std::max( p.effect.vis, 1e-3f ), p.sure } );
+        return std::min( { reach( s, p, frame ), want( s ) / std::max( p.vis(), 1e-3f ), p.sure } );
     }
 
     /**  One frame.
@@ -905,6 +985,9 @@ public:
             for ( int i = 0; i < 2; ++i )
                 r.depth[i] += ( r.aim[i] - r.depth[i] ) * k;
         }
+        // (a bound that was drawn in -- a try did not hold -- comes as the depths come, not in one frame)
+        for ( size_t p = 0; p < m_most.size(); ++p )
+            m_most[p] += ( m_places[p].most - m_most[p] ) * k;
         m_routes.erase( std::remove_if( m_routes.begin(), m_routes.end(),
                                         []( const RouteS &r )
         { return !r.on && r.weight <= 0.f; } ),
@@ -972,7 +1055,7 @@ public:
         for ( const RouteS &r : m_routes )
             if ( r.place == place )
                 x += r.sign * depthNow( r.depth, voices ) * ease( r.weight ) * voices.value( r.voice );
-        const float most = m_places[static_cast<size_t>( place )].most;
+        const float most = m_most[static_cast<size_t>( place )];
         return std::clamp( x, -most, most );
     }
     /**  How far the music may take a place at the most as things stand: at() stays within.
@@ -991,7 +1074,7 @@ public:
         for ( const RouteS &r : m_routes )
             if ( r.place == place )
                 x += depthNow( r.depth, voices ) * ease( r.weight );
-        return std::min( x, m_places[static_cast<size_t>( place )].most );
+        return std::min( x, m_most[static_cast<size_t>( place )] );
     }
     /**  How much of a place the music has taken (the drift gives way to it).
      *
@@ -1133,7 +1216,7 @@ private:
                         continue;
                     const SpeedE s = voice( v ).speed == FAST && voices.calm() > 0.5f ? MEDIUM : voice( v ).speed;
                     const float  shows =
-                        std::min( depthOf( s, m_places[p], carries( v ) ) * m_places[p].effect.vis / want( s ), 1.f );
+                        std::min( depthOf( s, m_places[p], carries( v ) ) * m_places[p].vis() / want( s ), 1.f );
                     if ( shows < 0.2f )
                         continue;
                     // A voice the scene shows itself already, or that has a place, comes after the others; so does the
@@ -1215,6 +1298,7 @@ private:
     modulation::Rng                        m_rng;           ///< The activation's random stream.
     float                                  m_amount = 1.f;  ///< start()
     std::vector<PlaceS>                    m_places;        ///< places()
+    std::vector<float>                     m_most;          ///< How far each may go just now: glides to PlaceS::most.
     std::vector<RouteS>                    m_routes;        ///< routes()
     std::array<std::vector<RouteS>, Parts> m_kept;          ///< The wiring of each part.
     std::array<std::vector<float>, Parts>  m_keptLuck;      ///< Its dice.

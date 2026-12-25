@@ -517,6 +517,8 @@ void EffectShader::rollClocks()
     // the modulation's seed from the same hash (its patch is wired on the first frame, see applyModulation())
     m_modSeed = ( h ^ 0x85ebca6bu ) | 1u;
     m_modWired = false;
+    std::fill( std::begin( m_modConstNow ), std::end( m_modConstNow ), 0.f );
+    m_modKnobX.clear();
     m_clocksRolled = true;
 }
 
@@ -6344,8 +6346,9 @@ void EffectShader::prepareModulation() const
     // of an angle from atan() stay; 12: nothing in a field's step, stateStep(); 13, 24.12.2026: a call goes to the
     // overload that takes as many arguments; 14, 25.12.2026: up to twelve numbers, each with every place it stands
     // in; 15: what moves the camera or the photo as a whole is marked, the music must not have it; 16: a factor of a
-    // position that starts anew at its end stays, and so do the numbers of a scene that draws over its last picture)
-    for ( unsigned char c : src + ( known ? "#places 2 " + known->line : std::string( "#modscan 16" ) ) )
+    // position that starts anew at its end stays, and so do the numbers of a scene that draws over its last picture;
+    // 17: a knob is still the knob behind a clamp() or a sine, and inside a function: it moves the view as well)
+    for ( unsigned char c : src + ( known ? "#places 2 " + known->line : std::string( "#modscan 17" ) ) )
         h = ( h ^ c ) * 1099511628211ull;
     char hs[24];
     snprintf( hs, sizeof hs, "%016llx", static_cast<unsigned long long>( h ) );
@@ -6496,7 +6499,7 @@ void EffectShader::forgetModulation()
 {
     m_modPrepared = m_modWired = false;
     m_modFile.clear();
-    m_modConsts = 0;
+    m_modConsts = m_modConstsOn = 0;
     m_modConstWay.clear();
     m_modConstText.clear();
     m_modKnobs.clear();
@@ -6544,7 +6547,7 @@ void EffectShader::restModulation()
     locateModulation();
     const float dt = std::clamp( m_lastSceneTime - m_modLastT, 0.f, 0.1f ), left = std::exp( -4.f * dt );
     m_modLastT = m_lastSceneTime;
-    m_modWired = false; // switched on again it is wired anew
+    m_modWired = false; // switched on again it is wired anew, and what is left then goes on dying away
     const auto rest = [left]( float x )
     { return std::fabs( x ) < 2e-4f ? 0.f : x * left; };
     for ( float &c : m_modConstNow )
@@ -6571,16 +6574,22 @@ void EffectShader::applyModulation( const AudioFeatures &f )
     const float now = m_lastSceneTime;
     if ( !m_modWired )
     {
+        // (built while the modulation was switched off, the program has no numbers to move: outdated())
+        m_modProg = 0;
+        locateModulation();
+        m_modConstsOn = m_modConstLoc >= 0 ? m_modConsts : 0;
+        std::copy( std::begin( m_modConstNow ), std::end( m_modConstNow ), std::begin( m_modConstLeft ) );
+        m_modKnobLeft = m_modKnobX;
+        m_modKnobLeft.resize( m_modKnobs.size(), 0.f );
         modulation::Rng rng;
         rng.s = m_modSeed;
         const float amount = std::clamp( M_ModAmount * M_ModUser, 0.f, 2.f );
         // the drift keeps to the best numbers; the music tries them all (startAudition())
-        m_modPatch.wire( rng, knobs, std::min( m_modConsts, ModDriftSlots ), amount );
+        m_modPatch.wire( rng, knobs, std::min( m_modConstsOn, ModDriftSlots ), amount );
         m_modBank.reset( m_modSeed * 2654435761u + 1u, M_ModRate );
         startAudition();
         m_modWired = true;
         m_modLastT = m_modStart = now;
-        m_modProg = 0;
         static const bool Log = getenv( "KALEIDO_MOD_LOG" ) != nullptr || getenv( "KALEIDO_SEED" ) != nullptr;
         if ( Log && !m_modPatch.routes.empty() )
             fprintf( stderr, "MOD %s: %s\n", fragmentName(), modInfo().c_str() );
@@ -6619,7 +6628,7 @@ void EffectShader::applyModulation( const AudioFeatures &f )
         const size_t t = static_cast<size_t>( std::max( ro.target, 0 ) );
         // (the places in the order of startAudition(): the constants, then the knobs)
         const int   p = !m_audition.on ? -1 : ro.isConst ? ro.target
-                                                         : m_modConsts + ro.target;
+                                                         : m_modConstsOn + ro.target;
         const float depth = Drift * ro.depth * ramp * ( 1.f - 0.6f * m_musicPatch.taken( p ) ),
                     x = ro.sign * m_modBank.out( ro.family, ro.channel ) * depth;
         if ( ro.isConst && t < m_modConstWay.size() && t < ModSlots )
@@ -6630,25 +6639,28 @@ void EffectShader::applyModulation( const AudioFeatures &f )
             m_modKnobRoom[t] = std::fabs( depth ) * m_modKnobWay[t].way / 0.9f;
         }
     }
-    // The music (MusicPatch.h), and how far the two may go together.
-    for ( int k = 0; k < m_modConsts && k < ModSlots; ++k )
+    // The music (MusicPatch.h), and how far the two may go together, with what was left when it was wired.
+    const float left = std::exp( -4.f * std::min( dt, 0.1f ) );
+    for ( int k = 0; k < m_modConstsOn && k < ModSlots; ++k )
     {
         const float way = m_modConstWay[static_cast<size_t>( k )].way;
         consts[k] += m_audition.on ? m_musicPatch.at( k, *M_Voices ) : 0.f;
-        m_modConstNow[k] = musicpatch::softly( consts[k], way );
+        m_modConstLeft[k] *= left;
+        m_modConstNow[k] = musicpatch::softly( consts[k] + m_modConstLeft[k], way );
     }
     for ( size_t k = 0; k < m_modKnobX.size(); ++k )
     {
         // A knob rolled at the end of its range, or beside a place where the picture jumps, makes room first: the
         // whole swing fits in, and no movement is cut off.
-        const int p = m_modConsts + static_cast<int>( k );
+        const int p = m_modConstsOn + static_cast<int>( k );
         if ( m_audition.on )
         {
             m_modKnobX[k] += m_musicPatch.at( p, *M_Voices );
             m_modKnobRoom[k] += m_musicPatch.swing( p, *M_Voices );
         }
         const float rest = knobRest( k, m_modKnobRoom[k] );
-        m_modKnobX[k] = rest - knobAt( k ) + musicpatch::softly( m_modKnobX[k], m_modKnobRoom[k] );
+        m_modKnobLeft[k] *= left;
+        m_modKnobX[k] = rest - knobAt( k ) + musicpatch::softly( m_modKnobX[k], m_modKnobRoom[k] ) + m_modKnobLeft[k];
     }
     uploadModulation();
 }
@@ -6676,7 +6688,7 @@ void EffectShader::startAudition()
          || m_fragmentShaderFilename.find( "Scene2D" ) == std::string::npos )
         return;
     AuditionS &a = m_audition;
-    for ( int k = 0; k < m_modConsts; ++k )
+    for ( int k = 0; k < m_modConstsOn; ++k )
     {
         const placeprobe::KnownS::NumberS &n = m_modConstWay[static_cast<size_t>( k )];
         musicpatch::PlaceS                 p;
@@ -6688,6 +6700,7 @@ void EffectShader::startAudition()
         p.effect.disp = n.disp;
         p.effect.whole = n.carry;
         p.effect.gain = n.gain;
+        p.shows = 0.f;
         p.sure = 0.f; // (its way has to be tried first)
         a.places.push_back( p );
     }
@@ -6698,6 +6711,7 @@ void EffectShader::startAudition()
         p.most = std::min( m_modKnobWay[k].way, 0.8f );
         knobRest( k, p.most );
         p.still = m_modKnobWay[k].still;
+        p.shows = 0.f;
         p.sure = 0.f;
         a.places.push_back( p );
     }
@@ -6711,21 +6725,22 @@ void EffectShader::startAudition()
     a.on = !a.todo.empty();
 }
 
-float EffectShader::movePlace( const musicpatch::PlaceS &p, float x, bool farthest ) const
+float EffectShader::movePlace( const musicpatch::PlaceS &p, float x, int side, bool farthest ) const
 {
     const size_t i = static_cast<size_t>( p.index );
+    const float  by = static_cast<float>( side ) * x;
     if ( p.isConst )
     {
         float c[ModSlots];
         std::copy( std::begin( m_modConstNow ), std::end( m_modConstNow ), std::begin( c ) );
-        c[i] = farthest ? x : c[i] + x;
+        c[i] = farthest ? by : c[i] + by;
         if ( m_modConstLoc >= 0 )
             glUniform1fv( m_modConstLoc, m_modConsts, c );
-        return x;
+        return by;
     }
-    float       need = std::fabs( x );
+    float       need = x;
     const float from = std::clamp( farthest ? knobRest( i, need ) : knobAt( i ) + m_modKnobX[i], -1.f, 1.f ),
-                to = std::clamp( from + x, -1.f, 1.f );
+                to = std::clamp( from + by, -1.f, 1.f );
     float       lo, hi;
     m_uniforms[static_cast<size_t>( m_modKnobs[i] )]->floatRange( lo, hi );
     if ( m_modKnobLoc[i] >= 0 )
@@ -6773,11 +6788,16 @@ void EffectShader::stepAudition()
         Audition::StateS          s;
         l.pair = Audition::begin( s );
         glUniform2f( m_texSizeRcpUni, static_cast<float>( Audition::W ), static_cast<float>( Audition::H ) );
-        const float up = movePlace( p, x, l.deep );
+        const float up = movePlace( p, x, 1, l.deep );
         Audition::shoot( l.pair, 0 );
-        const float down = movePlace( p, -x, l.deep );
+        const float down = movePlace( p, x, -1, l.deep );
         Audition::shoot( l.pair, 1 );
-        movePlace( p, 0.f );
+        if ( l.deep ) // (with where it rests, at the same moment: what the ends are compared with)
+        {
+            movePlace( p, x, 0, true );
+            Audition::shoot( l.pair, 2 );
+        }
+        movePlace( p, 0.f, 0, false );
         glUniform2f( m_texSizeRcpUni, static_cast<float>( m_width ), static_cast<float>( m_height ) );
         Audition::end( s );
         l.step = 0.5f * ( up - down );
@@ -6793,30 +6813,34 @@ void EffectShader::judgeLookPair()
     a.flying.erase( a.flying.begin() );
     musicpatch::PlaceS       &p = a.places[static_cast<size_t>( l.place )];
     static std::vector<float> s_rgba; // one for all scenes: a scene stays in memory long after it was shown
-    if ( !Audition::read( l.pair, s_rgba ) )
+    if ( !Audition::read( l.pair, l.deep ? 3 : 2, s_rgba ) )
         a.todo.push_back( l ); // its buffer went to another scene: once more
     else
     {
-        const float *half = s_rgba.data() + s_rgba.size() / 2;
+        constexpr size_t One = static_cast<size_t>( Audition::ReadW ) * Audition::ReadH * 4;
+        const float     *up = s_rgba.data(), *down = up + One;
+        bool             dark = false;
         if ( !l.deep )
-            p.effect = musicpatch::followed(
-                p.effect, l.step > 1e-4f
-                              ? musicpatch::measure( s_rgba.data(), half, Audition::ReadW, Audition::ReadH, l.step )
-                              : musicpatch::EffectS() );
-        // As far as the music may take it: a place that empties the picture there may go half as far.
-        else if ( musicpatch::holds( s_rgba.data(), half, Audition::ReadW, Audition::ReadH, p.effect ) )
-        {
-            p.sure = std::max( p.sure, l.step );
-            if ( l.step < 0.8f * musicpatch::Patch::reach( musicpatch::SLOW, p, true ) ) // (there was no more room)
-                p.most = std::min( p.most, l.step );
-        }
+            p.look( l.step > 1e-4f ? musicpatch::measure( up, down, Audition::ReadW, Audition::ReadH, l.step )
+                                   : musicpatch::EffectS() );
         else
-        {
-            p.most = std::min( p.most, 0.5f * l.step );
-            p.sure = std::min( p.sure, p.most );
-        }
+            // As far as the music may take it: a place that empties the picture there may go half as far.
+            switch ( musicpatch::tried( up, down, down + One, Audition::ReadW, Audition::ReadH ) )
+            {
+                case musicpatch::HOLDS:
+                    p.sure = std::max( p.sure, l.step );
+                    if ( l.step < 0.8f * musicpatch::Patch::reach( musicpatch::SLOW, p, true ) )
+                        p.most = std::min( p.most, l.step ); // (there was no more room)
+                    break;
+                case musicpatch::EMPTIES:
+                    p.most = std::min( p.most, 0.5f * l.step );
+                    p.sure = std::min( p.sure, p.most );
+                    break;
+                default:
+                    dark = true; // (the next look at it asks for another try)
+            }
         // (tried again whenever it may go farther than it was tried)
-        if ( musicpatch::Patch::reach( musicpatch::SLOW, p, true ) > 1.25f * p.sure + 1e-3f )
+        if ( !dark && musicpatch::Patch::reach( musicpatch::SLOW, p, true ) > 1.25f * p.sure + 1e-3f )
         {
             LookPairS d = l;
             d.deep = true;

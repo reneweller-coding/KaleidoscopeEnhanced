@@ -812,8 +812,8 @@ public:
      *   True when it is on.
      **/
     static bool modulation() { return EffectShader::M_ModOn; }
-    /**  Switches the modulation (the menu): the knobs at once; the constants of a scene not yet compiled at the
-     * next start (a program is built with or without them).
+    /**  Switches the modulation (the menu): the knobs at once; the constants of a scene whose program was built without
+     * them when it is shown next (EffectShader::outdated()).
      *
      * @param on  On or off. (in)
      **/

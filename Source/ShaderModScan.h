@@ -415,6 +415,10 @@ public:
      * into a photo lookup, stands beside the bare coordinate in a ray's direction, or ends in a variable named as the
      * camera.  No camera, no zoom and no turn follows the music (MusicPatch.h); the slow drift may have it.
      *
+     * A bounded call takes a value out of the running only where the place goes into it as well: a sine of the place is
+     * a pattern, however it is scaled, but a clamp(), an ease or a sine of a knob is still the knob, and what it scales
+     * is scaled by the knob.
+     *
      * The measured share of a movement of the whole picture (musicpatch::EffectS::glob) finds the same, unless
      * something stands still in front of it or the photo is too fine for the tiny picture.
      *
@@ -426,8 +430,9 @@ public:
      **/
     bool movesView( size_t lit, const std::string &name = std::string() ) const
     {
+        prepareView();
         Taint t = blank();
-        t.bounded = true; // a sine of it is a pattern, no place
+        t.bounded = t.view = true;
         t.lit = lit;
         const auto at = m_varId.find( "::" + name );
         if ( lit == size_t( -1 ) && at != m_varId.end() )
@@ -450,14 +455,14 @@ public:
             const bool is_call = m_tok[i].call >= 0 && i + 1 < m_tok.size() && m_tok[i + 1].s == "(";
             if ( is_call ? callTainted( t, i ) : tokenTainted( t, i ) )
             {
-                scales = scales || inProductWith( i, m_coord, t );
+                scales = scales || inProductWith( i, m_view.coord, t );
                 // normalize( vec3( p, 1.4 ) ), normalize( p.x * u + p.y * v + 1.4 * w )
                 for ( int dep = m_tok[i].depth; dep > 0; --dep )
                 {
                     const size_t o = openerOf( i, dep );
                     if ( o == std::string::npos || o == 0 )
                         break;
-                    if ( m_tok[o - 1].s == "normalize" && rangeTainted( m_coord, o + 1, match( o ) ) )
+                    if ( m_tok[o - 1].s == "normalize" && rangeTainted( m_view.coord, o + 1, match( o ) ) )
                         return true;
                 }
             }
@@ -755,6 +760,16 @@ private:
         bool stepped = false; ///< The coordinate's taint that stops at a step (floor, int ...): a cell's number.
         bool angle = false;   ///< Seeded by every atan() call: an angle, up to the periodic call that takes it.
         bool round = false;   ///< Seeded by every fract() and mod() of a clock: how far a round has come.
+        bool view = false;    ///< A value that may move the view: a bounded call with no place in it lets it through.
+    };
+    /** What movesView() needs, worked out on its first call: the show asks for it only where nothing was measured. */
+    struct ViewS
+    {
+        bool                           known = false; ///< The rest is there.
+        Taint coord; ///< The place itself, not a pattern of it (m_coord), inside functions too.
+        Taint                          place;         ///< Whatever depends on the place.
+        std::vector<char>              open;          ///< Per token: a '(' opening a bounded call with the place in it.
+        std::vector<std::vector<char>> reach; ///< m_reach for a value that may move the view, where the place goes in.
     };
     /** An assignment (or initialisation) inside a statement. */
     struct Assign
@@ -807,7 +822,8 @@ private:
     /** What an angle from atan() reaches before a periodic or bounded call takes it: a factor of it must stay a whole
      * number, or the angle's jump of 2 pi where atan() wraps becomes a seam (04.12.2026). */
     Taint m_coord; ///< What the coordinate reaches without a bounded call: the place itself, not a pattern of it.
-    Taint m_angle;
+    mutable ViewS m_view;  ///< prepareView()
+    Taint         m_angle;
     /** What a position reaches that starts anew at its end (audioPhrasePos, fract() of a clock) before a call that
      * closes it takes it: what a factor of it turns or shifts must come out whole there, or the picture springs at
      * every end (HemiolaRotors' 3.0 turns a phrase, 25.12.2026). */
@@ -1360,7 +1376,14 @@ private:
         if ( t.retNP[f] )
             return true;
         const std::vector<std::pair<size_t, size_t>> &args = m_callArgs[i];
-        const std::vector<char> &reach = ( t.bounded ? m_reachB : ( t.stepped ? m_reachS : m_reach ) )[f];
+        const bool pattern = t.view
+                             && ( m_view.place.retNP[f]
+                                  || std::any_of( args.begin(), args.end(), [this]( const std::pair<size_t, size_t> &r )
+        { return rangeTainted( m_view.place, r.first, r.second ); } ) );
+        const std::vector<char>                      &reach = ( t.view      ? ( pattern ? m_view.reach : m_reach )
+                                                                : t.bounded ? m_reachB
+                                                                : t.stepped ? m_reachS
+                                                                            : m_reach )[f];
         for ( size_t p = 0; p < args.size() && p < reach.size(); ++p )
             if ( reach[p] && rangeTainted( t, args[p].first, args[p].second ) )
                 return true;
@@ -1393,7 +1416,8 @@ private:
             }
             if ( k.s == "(" )
             {
-                const char bnd = t.round     ? m_closingOpen[i]
+                const char bnd = t.view      ? m_view.open[i]
+                                 : t.round   ? m_closingOpen[i]
                                  : t.bounded ? m_boundedOpen[i]
                                  : t.stepped ? m_stepOpen[i]
                                              : 0;
@@ -1493,41 +1517,67 @@ private:
     }
 
     /**  Computes, once, which parameter of which function reaches the function's result (m_reach; for a clock,
-     * which stops at bounded calls, m_reachB), through the function's own statements and the calls it makes (a
-     * fixpoint over all functions).
+     * which stops at bounded calls, m_reachB; for a coordinate that stops at steps, m_reachS).
      **/
     void computeReach()
     {
-        for ( int mode = 0; mode < 3; ++mode )
+        Taint t = blank();
+        reachOf( m_reach, t );
+        t.bounded = true;
+        reachOf( m_reachB, t );
+        t.bounded = false;
+        t.stepped = true;
+        reachOf( m_reachS, t );
+    }
+    /**  Which parameter of which function reaches the function's result, through the function's own statements and the
+     * calls it makes (a fixpoint over all functions).
+     *
+     * @param R     The table callTainted() takes for this kind of taint. (out)
+     * @param kind  An empty taint of the kind. (in)
+     **/
+    void reachOf( std::vector<std::vector<char>> &R, const Taint &kind ) const
+    {
+        R.assign( m_func.size(), {} );
+        for ( size_t f = 0; f < m_func.size(); ++f )
+            R[f].assign( m_func[f].params.size(), 0 );
+        for ( int round = 0; round < 32; ++round )
         {
-            const bool                      bounded = mode == 1;
-            std::vector<std::vector<char>> &R = mode == 1 ? m_reachB : ( mode == 2 ? m_reachS : m_reach );
-            R.assign( m_func.size(), {} );
+            bool changed = false;
             for ( size_t f = 0; f < m_func.size(); ++f )
-                R[f].assign( m_func[f].params.size(), 0 );
-            for ( int round = 0; round < 32; ++round )
-            {
-                bool changed = false;
-                for ( size_t f = 0; f < m_func.size(); ++f )
-                    for ( size_t p = 0; p < m_func[f].params.size(); ++p )
+                for ( size_t p = 0; p < m_func[f].params.size(); ++p )
+                {
+                    if ( R[f][p] )
+                        continue;
+                    Taint t = kind;
+                    t.var[static_cast<size_t>( m_func[f].paramVar[p] )] = 1;
+                    spread( t, false, static_cast<int>( f ) );
+                    if ( t.retNP[f] )
                     {
-                        if ( R[f][p] )
-                            continue;
-                        Taint t = blank();
-                        t.bounded = bounded;
-                        t.stepped = mode == 2;
-                        t.var[static_cast<size_t>( m_func[f].paramVar[p] )] = 1;
-                        spread( t, false, static_cast<int>( f ) );
-                        if ( t.retNP[f] )
-                        {
-                            R[f][p] = 1;
-                            changed = true;
-                        }
+                        R[f][p] = 1;
+                        changed = true;
                     }
-                if ( !changed )
-                    break;
-            }
+                }
+            if ( !changed )
+                break;
         }
+    }
+    /** Works out what movesView() needs (m_view), on its first call. */
+    void prepareView() const
+    {
+        if ( m_view.known )
+            return;
+        std::vector<std::string> spatial = { "gl_FragCoord" };
+        spatial.insert( spatial.end(), m_inputs.begin(), m_inputs.end() );
+        m_view.coord = taintFromNames( spatial, true );
+        m_view.place = taintFromNames( spatial );
+        m_view.open.assign( m_tok.size(), 0 );
+        for ( size_t i = 0; i < m_tok.size(); ++i )
+            if ( m_boundedOpen[i] && rangeTainted( m_view.place, i + 1, m_matchOf[i] ) )
+                m_view.open[i] = 1;
+        Taint kind = blank();
+        kind.bounded = kind.view = true;
+        reachOf( m_view.reach, kind );
+        m_view.known = true;
     }
 
     /**  True if the name at @p k is written, not read: an assignment's target or a declared name.
