@@ -7,8 +7,8 @@
  * or leaves and dies back; drops, combs and turns marble the colours of both; wind blows the sand into
  * ripples; paper glimmers away to the second photo and back, ring after ring; a tide washes the canvas and
  * leaves the second photo or the first; a skin of spots and mazes breaks out, as fine as the photo is there;
- * cracks run, pieces drift apart like floes and are joined with lacquer; threads that find their own ways
- * carry the colours along; and the second photo rises as a relief around whose shapes the first one's colours
+ * cracks run, pieces drift apart like floes, are joined with lacquer and close, and others run; threads that
+ * find their own ways carry the colours along; and the second photo rises as a relief around whose shapes the first one's colours
  * stream, and home again.
  *
  * The field (EffectShader::stepState(), 240 steps a second of the scene's clock, shown between two steps)
@@ -24,6 +24,7 @@
  *
  * Audio Reactivity (structure, not only light):
  *   audioKick/Snare -> a hit sets a germ, a drop, a gust, an ember, a crack or a wetting at a place of its own,
+ *                      or clears one in the skin and tears one in the net of threads once these stand,
  *                      always inside the frame, in the order the act has rolled; it takes half a second or
  *                      longer to come up, great ones (kicks; where the snare plays alone, one of its hits
  *                      every 2.4 s) stand at least 1.1 s apart; without hits a clock of its own sets them
@@ -48,6 +49,7 @@ const int   CtlRow = 720;                 ///< the row of the numbers: what is a
 const float Dt     = 1.0 / 240.0;         ///< a step in seconds
 const int   Events = 8;                   ///< hits that are remembered
 const float Healing = 5.0;                ///< the seconds in which the photo heals
+const float CrackTurn = 21.0;             ///< the seconds from one set of cracks to the next
 
 const int TMatter = 0;   ///< xy how far the colours of a cell come from (cells), z the relief (-1..1), w water
 const int TCover = 1;    ///< x the second photo's cover, y its age, then the rest of its place (s), z what is burnt away
@@ -398,7 +400,8 @@ vec2 hit()
  **/
 bool greatHit() { return gHit.x > 0.5 && ctl(9).x > (gHit.x == 2.0 ? 2.4 : 1.1); }
 
-/**  Whether the process at work could begin at a place: 0 where it stands already, or where a rest is due.
+/**  Whether a hit would do something at a place: 0 where the process at work stands already or rests, and for the skin,
+ *  which a hit clears, where it is bare.
  *
  * @param c  The place, in cells. (in)
  *
@@ -410,6 +413,7 @@ float room(vec2 c)
     vec4 w = cellAt(TWorkA, ivec2(c));
     if (gProc == PFrost) return (1.0 - smoothstep(0.05, 0.3, w.x)) * (1.0 - smoothstep(0.3, 0.7, w.y));
     if (gProc == PFire) return 1.0 - step(1e-3, w.w);
+    if (gProc == PSkin) return gAge > 6.0 ? smoothstep(0.02, 0.15, w.w) : 1.0;
     if (gProc == PMoss) return step(cellAt(TCover, ivec2(c)).y, 0.0) * step(cellAt(TCover, ivec2(c)).x, 0.1);
     return 1.0;
 }
@@ -1134,7 +1138,9 @@ vec4 skin(int tile, ivec2 c, vec4 v)
     float U = 1.0 - w.x, V = w.y, r = U * V * V;
     U += -l.x - r + fk.x * (1.0 - U);
     V += 0.5 * l.y + r - (fk.x + fk.y) * V;
-    V = min(V + gEnv * 1.6 * germs(P, 6.0, 0.4) + gEnv * 0.5 * drops(P, 4.0, 0.3), 1.0);
+    if (gAge > 6.0) V *= 1.0 - min(8.0 * germs(P, lv(gVar, 8.3, 38.0, 70.0), 0.8), 1.0);   // once it stands, a great hit clears a place, and it closes again
+    else V += gEnv * 1.6 * germs(P, 6.0, 0.4);
+    V = min(V + gEnv * 0.5 * drops(P, 4.0, 0.3), 1.0);
     if (gAge < 6.0) V += gEnv * 3.0 * Dt * (1.0 - cos(9.424778 * gAge)) * smoothstep(0.988 - 0.05 * smoothstep(0.02, 0.10, fine), 1.0, hash21(floor(P / 4.0) + 7.0 * floor(gAge * 1.5)));   // it breaks out first where the photo is fine
     V = clamp(V, 0.0, 1.0);
     return vec4(1.0 - clamp(U, 0.0, 1.0), V, s, w.w + (V - w.w) * Dt / 0.3);
@@ -1142,8 +1148,8 @@ vec4 skin(int tile, ivec2 c, vec4 v)
 
 // ---- cracks ----
 
-/**  Cracks that run out from a hit and gape, until lacquer runs through them: WorkA how wide, how far the crack
- *  still runs, the lacquer, how far that still runs.
+/**  Cracks that run out from a hit and gape, until lacquer runs through them; then they close, and others run in other
+ *  pieces: WorkA how wide, how far the crack still runs, the lacquer, how far that still runs.
  *
  * @param tile  The tile. (in)
  * @param c     The cell. (in)
@@ -1157,14 +1163,15 @@ vec4 cracks(int tile, ivec2 c, vec4 v)
     if (tile != TWorkA) return v;
     vec2  P = vec2(c) + 0.5;
     vec4  w = cellAt(TWorkA, c);
-    float far = 0.0, seam = 0.0, reach = lv(gVar, 10.0, 90.0, 170.0);
+    float far = 0.0, seam = 0.0, reach = lv(gVar, 10.0, 90.0, 170.0), at = mod(gAge, CrackTurn), shut = smoothstep(17.0, 19.5, at);
     for (int k = 0; k < 8; ++k) { vec4 q = cellAt(TWorkA, c + Ring8[k]); float d = k < 4 ? 1.0 : 1.41; far = max(far, q.y - d); seam = max(seam, q.w - d); }
     for (int i = 0; i < Events; ++i) {
         vec4 e = ctl(CGreat + i);
-        if (e.z < Dt * 1.5 && length(P - e.xy) < 4.0) { if (gAge < 14.0) far = max(far, reach); else seam = max(seam, 260.0); }
+        if (e.z < Dt * 1.5 && length(P - e.xy) < 4.0) { if (at < 10.5) far = max(far, reach); else seam = max(seam, 260.0); }
     }
     float y = max(w.y, far) - 0.002 * reach * Dt, g = max(w.w, seam);
-    return vec4(mix(w.x, clamp(max(y, 0.0) / reach * 1.6, 0.0, 1.0) * gEnv, Dt / 1.2), max(y, 0.0), mix(w.z, step(1.0, g) * gEnv, Dt / 0.8), g);
+    if (at > CrackTurn - 0.1) y = g = 0.0;
+    return vec4(mix(w.x, clamp(max(y, 0.0) / reach * 1.6, 0.0, 1.0) * gEnv * (1.0 - shut), Dt / mix(1.2, 0.4, shut)), max(y, 0.0), mix(w.z, step(1.0, g) * gEnv, Dt / 0.8), g);
 }
 
 // ---- threads ----
@@ -1200,6 +1207,15 @@ ivec2 comesTo(ivec2 c)
     return ivec2(9);
 }
 
+/**  How much a great hit tears the net at a place: the tips there lose their ways for a second and find new ones.
+ *
+ * @param P  The place, in cells. (in)
+ *
+ * @return
+ *   0 to 1.
+ **/
+float torn(vec2 P) { return gAge > 7.0 ? min(germs(P, lv(gVar, 8.3, 45.0, 80.0), 1.0) / Dt, 1.0) : 0.0; }
+
 /**  A net of threads that finds its own ways (after the slime mould Physarum) and carries the photo's colours along
  *  them: WorkA the tips (place in the cell, direction, life), WorkB their trail and the same slowly, for the eye.
  *
@@ -1216,7 +1232,7 @@ vec4 threads(int tile, ivec2 c, vec4 v)
     vec4 got = cellAt(TWorkA, c);
     if (tile == TWorkB) {
         vec4  w = cellAt(TWorkB, c), l = lap9(TWorkB, c);
-        float k = lv(gVar, 29.0, 0.0, 1.0), t = (w.x + 0.12 * l.x) * (0.965 - 0.1 * k) + (got.w > 0.0 ? 0.09 + 0.2 * k : 0.0);
+        float k = lv(gVar, 29.0, 0.0, 1.0), t = (w.x + 0.12 * l.x) * (0.965 - 0.1 * k) + (got.w > 0.0 ? (0.09 + 0.2 * k) * (1.0 - torn(P)) : 0.0);
         return vec4(t, w.y + 0.06 * l.y + (t - w.y) * Dt / 0.35, 0.0, 0.0);
     }
     if (tile == TPigment) {
@@ -1248,7 +1264,8 @@ vec4 threads(int tile, ivec2 c, vec4 v)
     vec2  at = P + got.xy;
     float sa = lv(gVar, 11.0, 0.4, 0.95), sd = lv(gVar, 12.0, 7.0, 15.0), z = got.z, r = stRand(3);
     float F = cellLin(TWorkB, at + sd * vec2(cos(z), sin(z))).x, A = cellLin(TWorkB, at + sd * vec2(cos(z + sa), sin(z + sa))).x, B = cellLin(TWorkB, at + sd * vec2(cos(z - sa), sin(z - sa))).x;
-    if (F < A && F < B) z += r < 0.5 ? 0.35 : -0.35;
+    if (torn(P) > 0.3) z += 3.0 * (r - 0.5);
+    else if (F < A && F < B) z += r < 0.5 ? 0.35 : -0.35;
     else if (A > B && A > F) z += 0.35;
     else if (B > A && B > F) z -= 0.35;
     return vec4(got.xy, z + 0.12 * (stRand(4) - 0.5), got.w - Dt / (gEnv > 0.9 || gAge < 3.0 ? 30.0 : 1.5));
@@ -1742,7 +1759,7 @@ void main()
     net[0] = Plate(8.0, vec2(1.0, 0.0), 0.0, 0.0, vec2(0.0));
     net[1] = net[2] = net[0];
     if (gProc == PCrack || gProc == PTide) {                  // the plates of the cracks, or the webs of light and foam on the sea
-        vec2 z = (c + 7.0 * (vec2(fbm3(c * 0.045), fbm3(c * 0.045 + 31.0)) - 0.45)) / lv(gVar, 13.0, 62.0, 110.0), z0 = z + 3.0, z1 = z * 3.3 + 11.0, z2 = z;
+        vec2 z = (c + 7.0 * (vec2(fbm3(c * 0.045), fbm3(c * 0.045 + 31.0)) - 0.45)) / lv(gVar, 13.0, 62.0, 110.0) + 19.0 * floor(gAge / CrackTurn), z0 = z + 3.0, z1 = z * 3.3 + 11.0, z2 = z;
         if (gProc == PTide) {
             z0 = c * 0.05;
             z0 += 0.30 * sin(z0.yx * 2.3 + vec2(0.9, -1.1) * gAge) + 0.12 * sin(z0.yx * 5.1 + vec2(-1.4, 1.2) * gAge);

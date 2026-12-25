@@ -918,9 +918,12 @@ Elf Vorgänge wechseln sich in Akten ab:
 * **Sand**: Wind bläst das Foto zu Rippeln auf, die wandern, sich teilen und verschmelzen.
 * **Feuer**: Papier verglimmt und gibt das zweite Foto frei; was verbrannt ist, ruht ein paar Sekunden und verglimmt dann zum ersten zurück, Ring um Ring.
 * **Flut**: Wellen gehen über das Bild, glätten es und lassen das andere Foto zurück, dazu Schaum.
-* **Haut**: Punkte, Korallen oder Labyrinthe des zweiten Fotos brechen auf, so fein, wie das Foto an der Stelle ist.
-* **Risse**: Sprünge laufen los, die Stücke kippen und treiben auseinander, bis Lack in der hellsten Farbe des Fotos sie verbindet.
-* **Fäden**: Fäden suchen sich selbst ihre Wege, treffen sich zu Netzen und nehmen die Farben mit.
+* **Haut**: Punkte, Korallen oder Labyrinthe des zweiten Fotos brechen auf, so fein, wie das Foto an der Stelle ist. Steht die Haut, reißt jeder starke
+  Schlag ein Loch hinein, das wieder zuwächst.
+* **Risse**: Sprünge laufen los, die Stücke kippen und treiben auseinander, bis Lack in der hellsten Farbe des Fotos sie verbindet. Dann schließen sie sich,
+  und andere laufen los.
+* **Fäden**: Fäden suchen sich selbst ihre Wege, treffen sich zu Netzen und nehmen die Farben mit. Ein starker Schlag zerreißt das Netz an einer Stelle,
+  und dort entsteht ein neues.
 * **Strömung**: Das zweite Foto hebt sich als Relief aus dem ersten, und dessen Farben fließen um seine Formen herum und wieder nach Hause.
 
 Dazu kommen sechs Blicke (ganz, nah, als Landschaft unter einer geneigten Kamera, gedreht, als Kaleidoskop mit drei bis zehn Blättern, als
