@@ -24,6 +24,9 @@
  *  the last moments -- and it does that across whatever screen time the
  *  scheduler gave the scene, not a fixed wall-clock duration.
  *
+ *  With leaveP 1 she casts off instead (25.12.2026, the ships' stories): from the same berth she drifts clear of the
+ *  station, then goes ahead past its face, toward the camera and out of the picture on the right.
+ *
  *  @author René Weller
  */
 
@@ -51,6 +54,7 @@ uniform float sizeP;      ///< station scale
 uniform float shipScaleP; ///< ship size AS A FRACTION of the station
 uniform float spinP;      ///< station spin (0 for a non-rotating hull)
 uniform float spinAxisP;  ///< The station's own axis it spins about: 0 = X, 1 = Y, 2 = Z (see axisSpin()).
+uniform float leaveP;     ///< 0 she comes alongside, 1 she casts off.
 
 out vec2  vUV;       ///< Texture coordinate 0..1 over the screen (from the vertex stage).
 out vec3  vNormal;   ///< Surface normal (from the vertex stage).
@@ -94,7 +98,7 @@ void main()
     float t = sceneProgress;
     float ease = 1.0 - pow( 1.0 - t, 3.0 ); // fast approach, gentle arrival
 
-    vApproach = ease;
+    vApproach = leaveP > 0.5 ? 1.0 - smoothstep( 0.05, 0.7, t ) : ease;
     vShip = is_ship ? 1.0 : 0.0;
 
     // STAGING NOTE. A truthful size ratio makes this shot unreadable: at a
@@ -167,6 +171,19 @@ void main()
         // camera while the ship came toward it, and the ship backed into the dock.
         float yaw = 0.57 * ( 1.0 - 0.7 * ease );
         float pit = 0.30 * ( 1.0 - ease );
+        if ( leaveP > 0.5 )
+        {
+            // Casting off.  She begins as the approach ends (the same place, the same heading, at rest), drifts clear
+            // of the station towards the camera and gathers way.  Her way is an arc: the integral of her heading, so
+            // that the nose points where she goes; it passes some ten units before the station's rim.
+            const float berth = 0.171, bend = 0.0030, reach = 110.0;
+            float       go = clamp( ( t - 0.12 ) / 0.88, 0.0, 1.0 ), way = reach * go * go;
+            yaw = berth + bend * way;
+            pit = 0.10 * way / reach;
+            world = dock + vec3( -2.0, -5.0, -30.0 ) * smoothstep( 0.0, 0.45, t )
+                    + vec3( sin( yaw ) - sin( berth ), 0.0, cos( yaw ) - cos( berth ) ) / bend;
+            world.y += 0.5 * pit * way;
+        }
         float cy = cos( yaw ), sy = sin( yaw ), cpi = cos( pit ), spi = sin( pit );
         mat3  yaw_m = mat3( cy, 0.0, -sy, 0.0, 1.0, 0.0, sy, 0.0, cy );
         mat3  pit_m = mat3( cpi, spi, 0.0, -spi, cpi, 0.0, 0.0, 0.0, 1.0 );

@@ -640,22 +640,37 @@
   <TextureShader minTimeSolo="42" maxTimeSolo="111" interest="8" file="..\Scene3D\DeadDrift.frag" type="scene3d" geom="mesh" model="..\Models\DriftHannahQuill.glb" model2="..\Models\ShuttleGannet.glb" instances="3" mood="calm,dark,space" probability="0.4" complexity="6" gpuMs="0.84">
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="tintP" minValue="3.55" maxValue="4.05"></float>
+    <float name="paneXP" minValue="0.0050" maxValue="0.0050"></float>
+    <float name="paneYP" minValue="0.0672" maxValue="0.0672"></float>
+    <float name="paneZP" minValue="0.2024" maxValue="0.2024"></float>
   </TextureShader>
   <TextureShader minTimeSolo="42" maxTimeSolo="111" interest="8" file="..\Scene3D\DeadDrift.frag" type="scene3d" geom="mesh" model="..\Models\DriftPaleMaren.glb" model2="..\Models\ShuttlePetrel.glb" instances="3" mood="calm,dark,space" probability="0.4" complexity="6" gpuMs="0.84">
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="2.95" maxValue="3.45"></float>
+    <float name="paneXP" minValue="0.0050" maxValue="0.0050"></float>
+    <float name="paneYP" minValue="0.0672" maxValue="0.0672"></float>
+    <float name="paneZP" minValue="0.2024" maxValue="0.2024"></float>
   </TextureShader>
   <TextureShader minTimeSolo="42" maxTimeSolo="111" interest="8" file="..\Scene3D\DeadDrift.frag" type="scene3d" geom="mesh" model="..\Models\DriftHannahQuill.glb" model2="..\Models\ShuttleMudlark.glb" instances="3" mood="calm,dark,space" probability="0.4" complexity="6" gpuMs="0.84">
     <float name="viewP" minValue="2" maxValue="2"></float>
     <float name="tintP" minValue="4.55" maxValue="5.05"></float>
+    <float name="paneXP" minValue="0.0050" maxValue="0.0050"></float>
+    <float name="paneYP" minValue="0.0672" maxValue="0.0672"></float>
+    <float name="paneZP" minValue="0.2024" maxValue="0.2024"></float>
   </TextureShader>
   <TextureShader minTimeSolo="42" maxTimeSolo="111" interest="8" file="..\Scene3D\DeadDrift.frag" type="scene3d" geom="mesh" model="..\Models\DriftPaleMaren.glb" model2="..\Models\ShuttleRainwater.glb" instances="3" mood="calm,dark,space" probability="0.4" complexity="6" gpuMs="0.84">
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="tintP" minValue="0.05" maxValue="0.55"></float>
+    <float name="paneXP" minValue="0.0050" maxValue="0.0050"></float>
+    <float name="paneYP" minValue="0.0672" maxValue="0.0672"></float>
+    <float name="paneZP" minValue="0.2024" maxValue="0.2024"></float>
   </TextureShader>
   <TextureShader minTimeSolo="42" maxTimeSolo="111" interest="8" file="..\Scene3D\DeadDrift.frag" type="scene3d" geom="mesh" model="..\Models\DriftHannahQuill.glb" model2="..\Models\ShuttleKittiwake.glb" instances="3" mood="calm,dark,space" probability="0.4" complexity="6" gpuMs="0.84">
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="5.15" maxValue="5.65"></float>
+    <float name="paneXP" minValue="0.0050" maxValue="0.0050"></float>
+    <float name="paneYP" minValue="0.0672" maxValue="0.0672"></float>
+    <float name="paneZP" minValue="0.2024" maxValue="0.2024"></float>
   </TextureShader>
   <TextureShader minTimeSolo="81" maxTimeSolo="213" interest="9" file="..\Scene3D\DownsideBase.frag" type="scene3d" geom="mesh" model="..\Models\BaseRainwood.glb" mood="calm,dark,dreamy,psychedelic,space" probability="0.4" complexity="2" gpuMs="0.55">
     <float name="viewP" minValue="0" maxValue="0"></float>

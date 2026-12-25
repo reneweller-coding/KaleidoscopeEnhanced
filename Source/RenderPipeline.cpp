@@ -127,6 +127,7 @@ bool RenderPipeline::M_PictureGuard = DefaultPictureGuard;
 bool  RenderPipeline::M_ContinuityWatch = true;
 float RenderPipeline::M_DrumLight = 1.f;
 float RenderPipeline::M_MusicLight = 1.f;
+bool  RenderPipeline::M_ShipStories = true;
 
 bool RenderPipeline::hdrBuffers()
 {
@@ -251,17 +252,80 @@ static bool scriptedRun()
     return Scripted || RenderPipeline::M_FrameStep > 0.f;
 }
 
+/**  The settings key of one of a preset's memories.
+ *
+ * @param group   What it remembers: "history" (the scenes shown) or "stories" (the ships' stories). (in)
+ * @param preset  The preset name (ConfigurationName). (in)
+ *
+ * @return
+ *   "<group>/<preset>", with any slash in the name made '_' (a slash would open a group).
+ **/
+static QString memoryKey( const char *group, QString preset )
+{
+    preset.replace( QChar( '/' ), QChar( '_' ) ).replace( QChar( '\\' ), QChar( '_' ) );
+    return QString::fromLatin1( group ) + "/" + preset;
+}
+
 /**  The settings key of a preset's scene memory.
  *
  * @param preset  The preset name (ConfigurationName). (in)
  *
  * @return
- *   "history/<preset>", with any slash in the name made '_' (a slash would open a group).
+ *   "history/<preset>", see memoryKey().
  **/
-static QString historyKey( QString preset )
+static QString historyKey( const QString &preset )
 {
-    preset.replace( QChar( '/' ), QChar( '_' ) ).replace( QChar( '\\' ), QChar( '_' ) );
-    return "history/" + preset;
+    return memoryKey( "history", preset );
+}
+
+/**  The settings key of where the ships' stories stand in a preset.
+ *
+ * @param preset  The preset name (ConfigurationName). (in)
+ *
+ * @return
+ *   "stories/<preset>", see memoryKey().
+ **/
+static QString storiesKey( const QString &preset )
+{
+    return memoryKey( "stories", preset );
+}
+
+/**  Reads one of a preset's memories: names in one line, separated by '|'.
+ *
+ * @param key  Its settings key (historyKey(), storiesKey()). (in)
+ *
+ * @return
+ *   The names, in the order they were stored; empty when there are none yet.
+ **/
+static std::vector<std::string> loadMemory( const QString &key )
+{
+    QSettings                s( SettingsFile::path(), QSettings::IniFormat );
+    std::vector<std::string> names;
+    for ( const QString &n : s.value( key ).toString().split( QChar( '|' ), Qt::SkipEmptyParts ) )
+        names.push_back( n.toStdString() );
+    return names;
+}
+
+/**  A preset's memory as Qt's list, to be joined for the settings file.
+ *
+ * @param names  The names. (in)
+ *
+ * @return
+ *   The same names in the same order.
+ **/
+static QStringList nameList( const std::vector<std::string> &names )
+{
+    QStringList list;
+    for ( const std::string &n : names )
+        list << QString::fromStdString( n );
+    return list;
+}
+
+bool RenderPipeline::shipStories()
+{
+    if ( qEnvironmentVariableIsSet( "KALEIDO_SHIP_STORIES" ) )
+        return qEnvironmentVariable( "KALEIDO_SHIP_STORIES" ).toFloat() > 0.f;
+    return M_ShipStories;
 }
 
 void RenderPipeline::loadSettings()
@@ -301,6 +365,8 @@ void RenderPipeline::loadSettings()
     M_MusicLight = clampParam( s.value( "musicLight", 1.0 ).toFloat(), 0.f, 2.f );
     if ( qEnvironmentVariableIsSet( "KALEIDO_MUSIC_LIGHT" ) )
         M_MusicLight = clampParam( qEnvironmentVariable( "KALEIDO_MUSIC_LIGHT" ).toFloat(), 0.f, 2.f );
+    // The ships' stories (VoyagePlanner.h): on unless the ini or KALEIDO_SHIP_STORIES=0 says off (shipStories()).
+    M_ShipStories = s.value( "shipStories", M_ShipStories ).toBool();
     // The modulation (Modulation.h, docs/engine-internals.md (74)): on unless the ini or KALEIDO_MOD=0 says off;
     // KALEIDO_MOD=<amount> scales it for a test run.  Never in a frozen comparison run (a picture against a picture).
     EffectShader::M_ModOn = s.value( "modulation", true ).toBool();
@@ -466,14 +532,21 @@ void RenderPipeline::saveHistory( const std::vector<std::string> &names ) const
 {
     if ( scriptedRun() )
         return;
-    QStringList list;
-    for ( const std::string &n : names )
-        list << QString::fromStdString( n );
-    QSettings s( SettingsFile::path(), QSettings::IniFormat );
+    const QStringList list = nameList( names );
+    QSettings         s( SettingsFile::path(), QSettings::IniFormat );
     s.setValue( historyKey( m_presetName ), list.join( QChar( '|' ) ) );
     for ( const std::string &k : ChainMemory::M_ClassSeenDirty )
         s.setValue( "classSeen/" + QString::fromStdString( k ), ChainMemory::M_ClassSeen[k] );
     ChainMemory::M_ClassSeenDirty.clear();
+    s.sync();
+}
+
+void RenderPipeline::saveStories( const std::vector<std::string> &list ) const
+{
+    if ( scriptedRun() )
+        return;
+    QSettings s( SettingsFile::path(), QSettings::IniFormat );
+    s.setValue( storiesKey( m_presetName ), nameList( list ).join( QChar( '|' ) ) );
     s.sync();
 }
 
@@ -489,6 +562,7 @@ QList<QPair<QString, QVariant>> RenderPipeline::lookSettings()
         { "continuityWatch", M_ContinuityWatch },
         { "drumLight", M_DrumLight },
         { "musicLight", M_MusicLight },
+        { "shipStories", M_ShipStories },
         { "hdrBuffers", M_HdrBuffers },
         { "modulation", EffectShader::M_ModOn },
         { "musicPlay", EffectShader::M_MusicPlay },
@@ -749,16 +823,16 @@ void RenderPipeline::start( int width, int height )
                     || ( m_effectTextures[i]->prepared() && m_effectTextures[i]->hasFile()
                          && shaderPrebuildReady( m_effectTextures[i]->fragmentFile() ) ) );
     } );
+    m_scheduler.setStories( shipStories() );
     if ( !scriptedRun() )
     {
-        QSettings                s( SettingsFile::path(), QSettings::IniFormat );
-        std::vector<std::string> names;
-        for ( const QString &n :
-              s.value( historyKey( m_presetName ) ).toString().split( QChar( '|' ), Qt::SkipEmptyParts ) )
-            names.push_back( n.toStdString() );
-        m_scheduler.setHistory( names );
+        m_scheduler.setHistory( loadMemory( historyKey( m_presetName ) ) );
         m_scheduler.setHistoryCallback( [this]( const std::vector<std::string> &n )
         { saveHistory( n ); } );
+        // ... and where the ships' stories stood: this evening goes on where the last one ended.
+        m_scheduler.setStoryMemory( loadMemory( storiesKey( m_presetName ) ) );
+        m_scheduler.setStoryCallback( [this]( const std::vector<std::string> &l )
+        { saveStories( l ); } );
     }
     m_scheduler.reset();
 
@@ -824,6 +898,7 @@ void RenderPipeline::simulateBegin()
     m_simSeen.assign( m_effectTextures.size(), 0 );
     m_scheduler.setReadyCallback( [this]( unsigned int i )
     { return i < m_simSeen.size() && m_simSeen[i] != 0; } );
+    m_scheduler.setStories( shipStories() );
     m_scheduler.reset();
 }
 

@@ -43,6 +43,8 @@ lights.*
   and image-driven — see the [scene catalogue](docs/Catalog/Katalog.md).
 - Now and then three to five space scenes make a journey of one ship: casting
   off, the way, the jump, a strange place -- and a drop in the music is the jump.
+  An hour or two later the same ship is back, a chapter further on: see
+  [The ships' stories](#the-ships-stories).
 - Real signal analysis (beat/onset detection, key & mood, song-structure
   tracking) drives the visuals, not a generic FFT bar graph — see
   [how it listens to the music](docs/engine-internals.md).
@@ -66,6 +68,7 @@ lights.*
 - [Mood detection, and OSC output for VJ tools](#mood-detection-and-osc-output-for-vj-tools)
   - [Score cues: letting a generator say where the bars are](#score-cues-letting-a-generator-say-where-the-bars-are)
 - [Presets](#presets)
+  - [The ships' stories](#the-ships-stories)
   - [Reviewing the shader library](#reviewing-the-shader-library)
 - [Recording](#recording)
 - [Video export](#video-export)
@@ -590,6 +593,25 @@ A handful of shaders (`ChromeDreams`, `DiscoGodrays`, `FlowingWires`,
 BY-NC-SA 4.0 — see [Credits and license](#credits-and-license).
 
 ---
+
+### The ships' stories
+
+In SpaceAmbient, Cinematic, Ambient, Noir and Allround a ship's journeys are
+the chapters of a story: she casts off; she is under way and jumps; she finds
+the strange place; something goes wrong, and she drifts without power; a yard
+takes her in; she jumps back; she comes home. Between two chapters lie an hour
+or two and the chapters of other ships -- up to five stories run side by side,
+and now and then two of their ships meet. A ship that has come home rests
+before she sails again. The music decides as always when the next scene comes,
+and a drop goes to the turning point of the chapter.
+
+The app remembers where the stories stand, so the next evening goes on where
+the last one ended (group `[stories]` in `kaleidoscope_settings.ini`, one line
+per preset; deleting it lets them all begin anew). `shipStories=false` there
+makes every journey stand alone again, as in the other presets;
+`KALEIDO_SHIP_STORIES=0` or `=1` decides for one run. To read an evening in
+advance: `python Tools/check_schedule.py --evening SpaceAmbient`. Details:
+docs/engine-internals.md, section "The ships' stories".
 
 ### Reviewing the shader library
 

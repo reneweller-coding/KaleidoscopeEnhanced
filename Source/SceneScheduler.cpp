@@ -138,6 +138,8 @@ void SceneScheduler::reset()
     for ( unsigned int i = 0; i < tex.size(); ++i )
         if ( !tex[i]->voyage().empty() )
             m_voyage.add( i, tex[i]->voyage(), fragBase( tex[i]->fragmentName() ) );
+    m_voyage.restore( m_pendingStories ); // after the last scene, so a story of a ship that is gone is left out
+    m_pendingStories.clear();
     m_labFiles = labs.size();
     // A lab's mean stay, for the lab clock's step (a walking lab's solo is not scaled by the music's timing).
     {
@@ -384,7 +386,9 @@ void SceneScheduler::noteTextureShown( unsigned int idx )
  * a lab that is not the last lab's file, or a scene outside the no-repeat
  * memory -- both conditions for the first two thirds of the search only, so a
  * narrow pool still finds a scene.  The other conditions are the old ones:
- * not @p act, the complexity budget, useShader() and moodAccept().
+ * not @p act, the complexity budget, useShader() and moodAccept().  An entry
+ * that a ship's story alone calls (probability 0) is in no pool: it would
+ * take tries from the others, and the search would run dry more often.
  * Parameters and return value are documented in SceneScheduler.h.
  **/
 unsigned int SceneScheduler::pickScene( int act, bool initial )
@@ -398,11 +402,13 @@ unsigned int SceneScheduler::pickScene( int act, bool initial )
     const bool want_lab = m_labsScheduled
                           && m_labClock.wantLab( act_lab,
                                                  static_cast<float>( rand() ) / static_cast<float>( RAND_MAX ) );
+    const bool                every = !m_labsScheduled
+                                      && std::none_of( tex.begin(), tex.end(), []( const EffectShader *s )
+    { return s->probability() <= 0.f; } );
     std::vector<unsigned int> pool;
-    if ( m_labsScheduled )
-        for ( unsigned int i = 0; i < n && i < m_isLab.size(); ++i )
-            if ( ( m_isLab[i] != 0 ) == want_lab )
-                pool.push_back( i );
+    for ( unsigned int i = 0; !every && i < n && i < m_isLab.size(); ++i )
+        if ( ( !m_labsScheduled || ( m_isLab[i] != 0 ) == want_lab ) && tex[i]->probability() > 0.f )
+            pool.push_back( i );
 
     unsigned int pick = 0;
     for ( unsigned int i = 0; i < MaxSearch; ++i )
@@ -462,6 +468,7 @@ int SceneScheduler::pickSpectacle( int act, bool readyOnly )
     for ( unsigned int i = 0; i < tex.size(); ++i )
         if ( tex[i]->interest() >= SpectacleInterest && !tex[i]->is3D() && !tex[i]->isMeshScene()
              && !tex[i]->walksWithMusic() && static_cast<int>( i ) != act && !( i < m_isLab.size() && m_isLab[i] )
+             && tex[i]->probability() > 0.f
              && !( m_bannedFor && m_bannedFor( tex[i]->fragmentName() ) )
              && !( readyOnly ? m_recent.containsLast( fragBase( tex[i]->fragmentName() ), DropRepeatSpan )
                              : isRecentTexture( i ) )
@@ -1250,6 +1257,8 @@ void SceneScheduler::tick( const Tick &t )
                 m_onHistory( m_recent.names() );
 
             beginSolo( t );
+            if ( m_onStories && !bench && m_voyage.takeChange() ) // a chapter has been told
+                m_onStories( m_voyage.stories() );
         }
     }
 }
@@ -1372,11 +1381,16 @@ void SceneScheduler::beginSolo( const Tick &t )
             m_nextTexture,
             [this, &tex]( unsigned int i )
         {
-            const char *name = fragBase( tex[i]->fragmentName() );
-            if ( i == m_actTexture || ( m_bannedFor && m_bannedFor( tex[i]->fragmentName() ) )
-                 || m_recent.containsLast( name, VoyageRepeatSpan ) )
+            if ( m_bannedFor && m_bannedFor( tex[i]->fragmentName() ) )
+                return static_cast<int>( VoyagePlanner::Never );
+            // A story takes the scene that was on longest ago; a voyage that stands alone any that is old enough.
+            const int ago = m_recent.since( fragBase( tex[i]->fragmentName() ) );
+            const int span = m_voyage.telling() ? StoryRepeatSpan : VoyageRepeatSpan;
+            if ( i == m_actTexture || ( ago >= 0 && ago < span ) )
                 return static_cast<int>( VoyagePlanner::No );
-            return static_cast<int>( m_recent.contains( name ) ? VoyagePlanner::Good : VoyagePlanner::Fresh );
+            if ( ago < 0 )
+                return static_cast<int>( VoyagePlanner::Fresh );
+            return m_voyage.telling() ? ago : static_cast<int>( VoyagePlanner::Good );
         },
             []()
         { return static_cast<float>( rand() ) / static_cast<float>( RAND_MAX ); } );
@@ -1384,7 +1398,9 @@ void SceneScheduler::beginSolo( const Tick &t )
         {
             m_nextTexture = static_cast<unsigned int>( first );
             m_nextHow = "voyage";
-            fprintf( stderr, "SCHED voyage %s\n", m_voyage.text().c_str() );
+            const std::string chapter = m_voyage.chapter(), met = m_voyage.met();
+            fprintf( stderr, "SCHED voyage %s%s%s%s%s\n", m_voyage.text().c_str(), chapter.empty() ? "" : "  -- ",
+                     chapter.c_str(), met.empty() ? "" : ", meets ", met.c_str() );
         }
         // The reserve holds until its drop: a section cut just before a drop (the rule in dance music)
         // took the reserved scene, and the drop then cut to whatever came next.  While the drop is still

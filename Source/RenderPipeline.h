@@ -1197,6 +1197,7 @@ public:
      *   Changes ChainPasses::M_ChainSS, ChainPasses::M_ChainScale, ChainMemory::M_ClassNovelty,
      *   ChainMemory::M_ClassSeen, ChainMemory::M_ClassTaste, M_CalmMotion, M_ChainScaleIni, M_ImageDirUser,
      *   M_LatencyLead, M_MoodStrength, M_Reactivity, M_StereoDepth, M_StereoMode, M_Taste, M_TrailAmount.
+     *   Also M_ShipStories.
      **/
     static void loadSettings();
     /**  The look settings as the ini keys they live under, with their values now.
@@ -2402,6 +2403,8 @@ private:
                                       ///< preset's (setEventLight()).
     static float M_MusicLight; ///< The user's share of the music's light on the finished picture (ini musicLight,
                                ///< 0..2, default 1): times the preset's (setMusicLight()).
+    static bool M_ShipStories;        ///< The ships of the space journeys have stories (ini shipStories, default on;
+                                      ///< shipStories()).
     static float M_LatencyLead;       ///< latency in seconds (default 0.05): > 0 phase lead, < 0 delay of all features.
     static bool  M_Blackout; ///< VJ blackout target (smoothed per instance) — actual fade is smoothed in PresentPass.
     static bool  M_RestDim;           ///< The rest mode's blackout target (setRestDim()).
@@ -2535,6 +2538,20 @@ private:
      *   Clears ChainMemory::M_ClassSeenDirty.
      **/
     void saveHistory( const std::vector<std::string> &names ) const;
+    /**  Stores where the ships' stories stand in the settings file (group stories, key: the preset name), in the same
+     * form as the no-repeat memory.
+     *
+     * @param list  VoyagePlanner::stories(): "Ship:next chapter", the longest wait first. (in)
+     *
+     * Called by the scheduler whenever a chapter has been told.  Nothing is written in a scripted run.
+     **/
+    void saveStories( const std::vector<std::string> &list ) const;
+    /**  Whether the ships of the space journeys have stories that go on from journey to journey.
+     *
+     * @return
+     *   The settings key shipStories (default on); KALEIDO_SHIP_STORIES=0 or 1 decides for one run.
+     **/
+    static bool shipStories();
     /**  Clamps @p v to the inclusive range [@p lo, @p hi].
      *
      * @param v   Value to clamp. (in)
