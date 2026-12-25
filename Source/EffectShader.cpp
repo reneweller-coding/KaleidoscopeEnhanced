@@ -1333,6 +1333,7 @@ LabScene EffectShader::labScene() const
     s.time = m_exprTime;
     s.sceneTime = m_lastSceneTime;
     s.mix = m_lastInterp;
+    s.mixB = M_PhotoBMix;
     s.startAdvance = m_advanceAtReset;
     s.audio = &m_audioSeen;
     s.section = m_secCur;

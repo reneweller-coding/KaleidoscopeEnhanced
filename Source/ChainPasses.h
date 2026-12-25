@@ -121,6 +121,7 @@ private:
         float             tilt = 0.f;       ///< The knob tiltP (the flat labs').
         float             way = 0.f;        ///< How far the flight through a tunnel among the flat worlds has got.
         const ChainWorld *tube = nullptr;   ///< The tunnel whose wall is being drawn.
+        const ChainWorld *glass = nullptr;  ///< The kaleidoscope being drawn.
         const float      *seeds = nullptr;  ///< The seeds of the pieces being drawn (ChainWorld::pieceW).
         GLuint            start = 0;        ///< Texture with the place where the chain starts per pixel, 0: the screen.
         GLuint            target = 0;       ///< Framebuffer of the next pass, 0: the one of its coordinate texture.
@@ -262,6 +263,14 @@ private:
      *   False in the tunnel lab, which is one itself.
      **/
     bool isTunnel( const ChainWorld &w ) const { return m_run.walk->acts && m_bake <= 0 && w.kind == TunnelKind; }
+    /**  Whether a world is a real kaleidoscope.
+     *
+     * @param w  The world. (in)
+     *
+     * @return
+     *   False in the tunnel lab, where that kind never comes.
+     **/
+    bool isGlass( const ChainWorld &w ) const { return m_run.walk->acts && m_bake <= 0 && w.kind == KaleidoKind; }
     /**  Draws one world: its tunnel, its pieces, its chain, its order fade, and the lattice where the chain is too weak
      * to carry a picture.
      *
@@ -278,6 +287,16 @@ private:
      * @param slot  As for runWorld(). (in)
      **/
     void drawTube( const ChainWorld &w, int slot );
+    /**  Draws a kaleidoscope: the place on the photo behind its mirrors for every pixel, and the light there, which
+     * goes the way of the pieces' light.
+     *
+     * @param w     The kaleidoscope. (in)
+     * @param slot  As for runWorld(). (in)
+     *
+     * @return
+     *   The coordinate texture that holds the result.
+     **/
+    int drawGlass( const ChainWorld &w, int slot );
     /** Binds the worlds' coordinates and pieces for the last pass, and tells it how they meet. */
     void handFlat() const;
     /**  Tells the last pass where a tunnel's far end stands in the picture: the mask that opens there.
