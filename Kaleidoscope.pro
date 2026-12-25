@@ -48,6 +48,15 @@ SOURCES += \
     Source/Audition.cpp \
     Source/PlaceProbe.cpp \
     Source/FrameParts.cpp \
+    Source/OutOfSight.cpp \
+    Source/ChainMemory.cpp \
+    Source/ChainVariants.cpp \
+    Source/ChainActs.cpp \
+    Source/ActLab.cpp \
+    Source/ChainLab.cpp \
+    Source/ChainTrial.cpp \
+    Source/ChainPasses.cpp \
+    Source/ChainSource.cpp \
     Source/PresentPass.cpp \
     Source/QMyWindow.cpp \
     Source/Recorder.cpp \
@@ -147,6 +156,16 @@ HEADERS += \
     Source/PhotoDepth.h \
     Source/PhotoParts.h \
     Source/FrameParts.h \
+    Source/OutOfSight.h \
+    Source/LabScene.h \
+    Source/IdleTextures.h \
+    Source/ChainSource.h \
+    Source/ChainMemory.h \
+    Source/ChainVariants.h \
+    Source/ChainPasses.h \
+    Source/ChainLab.h \
+    Source/ActLab.h \
+    Source/ChainWalk.h \
     Source/Platform.h \
     Source/Audition.h \
     Source/PlaceProbe.h \

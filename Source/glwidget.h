@@ -1175,7 +1175,7 @@ protected:
      * current).
      *
      * @sideeffects
-     *   Changes EffectShader::M_ChainScale.
+     *   Changes ChainPasses::M_ChainScale.
      **/
     void                   applyQualityProfile();
     float m_autoScaleMax = 1.f; ///< ceiling: an explicit -s, else 1.0 (never the persisted working value)

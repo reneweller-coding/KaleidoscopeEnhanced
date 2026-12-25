@@ -22,6 +22,7 @@
  */
 
 #include "CueReceiver.h"
+#include "LabActs.h"
 #include "LongRunVariety.h"
 #include "VoyagePlanner.h"
 #include "MidiInput.h"
@@ -4307,7 +4308,7 @@ void guardChecks()
                std::to_string( haze ) + ", " + std::to_string( dark ) + "; " + std::to_string( dim ) + ", "
                    + std::to_string( hues ) );
     }
-    // The next world of a lab, tried out of sight (EffectShader::stepTrial(), 24.12.2026): both photos should show it,
+    // The next world of a lab, tried out of sight (ChainLab::stepTrial(), 24.12.2026): both photos should show it,
     // after three rolls one of them is enough, and on a photo that shows nothing in any world the best of twelve is
     // taken.
     {

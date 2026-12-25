@@ -23,6 +23,8 @@
 #include <cstring>
 #include <string>
 #include "RenderPipeline.h"
+#include "ChainLab.h"
+#include "ChainMemory.h"
 #include "PlatformQt.h"
 #include "PhotoDepth.h"
 #include "SettingsFile.h"
@@ -328,11 +330,11 @@ void RenderPipeline::loadSettings()
     setRenderScaleMax( s.value( "renderScaleMax", M_RenderScaleMax ).toFloat() );
     // The chain labs' coordinate grid relative to the frame: 0.5 computes a
     // quarter of the chain (for weak GPUs), read back bilinearly.
-    EffectShader::M_ChainScale = clampParam( s.value( "chainScale", EffectShader::M_ChainScale ).toFloat(), 0.5f, 1.f );
-    M_ChainScaleIni = EffectShader::M_ChainScale; // the quality profile may lower the session's value
-    EffectShader::M_ChainSS = s.value( "chainSupersample", true ).toBool();
+    ChainPasses::M_ChainScale = clampParam( s.value( "chainScale", ChainPasses::M_ChainScale ).toFloat(), 0.5f, 1.f );
+    M_ChainScaleIni = ChainPasses::M_ChainScale; // the quality profile may lower the session's value
+    ChainPasses::M_ChainSS = s.value( "chainSupersample", true ).toBool();
     if ( qEnvironmentVariableIsSet( "KALEIDO_CHAIN_SCALE" ) )
-        EffectShader::M_ChainScale = clampParam( qEnvironmentVariable( "KALEIDO_CHAIN_SCALE" ).toFloat(), 0.5f, 1.f );
+        ChainPasses::M_ChainScale = clampParam( qEnvironmentVariable( "KALEIDO_CHAIN_SCALE" ).toFloat(), 0.5f, 1.f );
 
     // Taste learning: PER-PRESET per-shader selection-weight factors (keys
     // "<Preset>/<file>"), decayed toward 1.0 a little on every start so old
@@ -383,29 +385,29 @@ void RenderPipeline::loadSettings()
             M_Taste[k] = v;
     }
     s.endGroup();
-    // The chain labs' taste per class (EffectShader::M_ClassTaste), fading
+    // The chain labs' taste per class (ChainMemory::M_ClassTaste), fading
     // toward neutral by the same 3 % per start: an old like slowly wears off.
-    EffectShader::M_ClassTaste.clear();
+    ChainMemory::M_ClassTaste.clear();
     s.beginGroup( "classTaste" );
     for ( const QString &k : s.allKeys() ) // recursive: knob/class
     {
         float v = clampParam( s.value( k, 1.f ).toFloat(), 0.6f, 1.6f );
         v = 1.f + ( v - 1.f ) * 0.97f;
         if ( fabsf( v - 1.f ) > 0.01f )
-            EffectShader::M_ClassTaste[k.toStdString()] = v;
+            ChainMemory::M_ClassTaste[k.toStdString()] = v;
     }
     s.endGroup();
-    // When the viewer last saw each chain class (EffectShader::M_ClassSeen):
+    // When the viewer last saw each chain class (ChainMemory::M_ClassSeen):
     // the labs' walk prefers the classes not seen for hours.  Not in a
     // scripted run, which must not depend on the clock or this file.
-    EffectShader::M_ClassSeen.clear();
-    EffectShader::M_ClassSeenDirty.clear();
-    EffectShader::M_ClassNovelty = !scriptedRun();
-    if ( EffectShader::M_ClassNovelty )
+    ChainMemory::M_ClassSeen.clear();
+    ChainMemory::M_ClassSeenDirty.clear();
+    ChainMemory::M_ClassNovelty = !scriptedRun();
+    if ( ChainMemory::M_ClassNovelty )
     {
         s.beginGroup( "classSeen" );
         for ( const QString &k : s.allKeys() ) // recursive: knob/class
-            EffectShader::M_ClassSeen[k.toStdString()] = s.value( k, 0.0 ).toDouble();
+            ChainMemory::M_ClassSeen[k.toStdString()] = s.value( k, 0.0 ).toDouble();
         s.endGroup();
     }
 }
@@ -469,9 +471,9 @@ void RenderPipeline::saveHistory( const std::vector<std::string> &names ) const
         list << QString::fromStdString( n );
     QSettings s( SettingsFile::path(), QSettings::IniFormat );
     s.setValue( historyKey( m_presetName ), list.join( QChar( '|' ) ) );
-    for ( const std::string &k : EffectShader::M_ClassSeenDirty )
-        s.setValue( "classSeen/" + QString::fromStdString( k ), EffectShader::M_ClassSeen[k] );
-    EffectShader::M_ClassSeenDirty.clear();
+    for ( const std::string &k : ChainMemory::M_ClassSeenDirty )
+        s.setValue( "classSeen/" + QString::fromStdString( k ), ChainMemory::M_ClassSeen[k] );
+    ChainMemory::M_ClassSeenDirty.clear();
     s.sync();
 }
 
@@ -496,7 +498,7 @@ QList<QPair<QString, QVariant>> RenderPipeline::lookSettings()
         { "renderScale", M_RenderScale },
         { "renderScaleMax", M_RenderScaleMax },
         { "chainScale", M_ChainScaleIni },
-        { "chainSupersample", EffectShader::M_ChainSS },
+        { "chainSupersample", ChainPasses::M_ChainSS },
         // Written back even when empty (by 'k'), so the key is visible in the file for anyone who wants to point
         // the visualizer at their own pictures without hunting through documentation for its name.
         { "imageDirectory", M_ImageDirUser },
@@ -1440,7 +1442,7 @@ int RenderPipeline::requestSceneChange( bool userSkip )
     if ( userSkip && m_scheduler.actTexture() < m_effectTextures.size() )
         bumpClassTaste( m_effectTextures[m_scheduler.actTexture()],
                         m_scheduler.actElapsedSec() < 10.f ? 0.92f : 0.96f );
-    EffectShader::noCarryOver(); // skipped: the next lab must not take this chain over
+    ChainLab::noCarryOver(); // skipped: the next lab must not take this chain over
     m_scheduler.requestChange( true );
     return 0;
 }
@@ -1585,8 +1587,8 @@ void RenderPipeline::forceScene( int idx )
     if ( idx < 0 || idx >= static_cast<int>( m_effectTextures.size() ) )
         return;
     if ( M_Pinned || M_Freeze )
-        return;                  // same handbrakes as requestSceneChange
-    EffectShader::noCarryOver(); // a scene picked by hand comes as it was rolled
+        return;              // same handbrakes as requestSceneChange
+    ChainLab::noCarryOver(); // a scene picked by hand comes as it was rolled
     m_scheduler.forceScene( idx );
 }
 
@@ -2008,7 +2010,7 @@ void RenderPipeline::trackRating()
             if ( m_rateOnArrival )
             {
                 m_rateOnArrival = false;
-                EffectShader::noCarryOver();
+                ChainLab::noCarryOver();
                 m_scheduler.requestChange( false );
             }
         }
@@ -2053,7 +2055,7 @@ bool RenderPipeline::startRating( float secs )
     m_rateOnArrival = false;
     if ( first >= 0 )
     {
-        EffectShader::noCarryOver();
+        ChainLab::noCarryOver();
         m_scheduler.forceScene( first );
     }
     fprintf( stderr, "RATING: started in %s, %.0f s per scene\n", qPrintable( m_presetName ), m_rateSecs );
@@ -2149,7 +2151,7 @@ int RenderPipeline::rateScene( const QString &verdict, const QString &key, QStri
         m_rateOnArrival = true;
     else
     {
-        EffectShader::noCarryOver();
+        ChainLab::noCarryOver();
         m_scheduler.requestChange( false );
     }
     return 0;
@@ -2199,7 +2201,7 @@ bool RenderPipeline::undoRating( QString *scene )
     if ( m_rating )
     {
         m_rateShown.remove( base );
-        EffectShader::noCarryOver();
+        ChainLab::noCarryOver();
         m_scheduler.forceScene( u.idx );
         m_rateForced = u.idx;
         m_rateOnArrival = false;
@@ -2740,7 +2742,7 @@ void RenderPipeline::applyTransportModifiers( const AudioFeatures &audio, float 
     EffectShader::M_Frozen = M_Freeze || freezeTime() >= 0.f; // the walk and the 3D flight never move in a comparison
                                                               // run
     // Every preset has its own pipeline (GLwidget builds them all at the start): the one that draws says how calm.
-    EffectShader::M_CalmFadeMin = m_scheduler.sceneFadeMin();
+    ChainLab::M_CalmFadeMin = m_scheduler.sceneFadeMin();
     EffectShader::M_ModAmount = m_modAmount; // the modulation's character is the preset's too
     EffectShader::M_ModRate = m_modRate;
     EffectShader::M_Voices = &m_voices;
@@ -3009,6 +3011,11 @@ void RenderPipeline::updateImageState( float timeSinceLastFrameSec )
             // loadNewTexture( temp );
             m_waitForImageToLoad = true;
             m_triggerImageload = true;
+            // A video export waits for the photo (15 s at most), as it does for a model and for a program: the loader
+            // works in real time, so the machine's speed decided how many frames later the photo came and by which
+            // moment's mood it was chosen.
+            for ( int ms = 0; EngineClock::isVirtual() && m_triggerImageload && ms < 15000; ms += 5 )
+                QThread::msleep( 5 );
 
 
             m_interpolationTexture = 1.0;
@@ -3449,9 +3456,9 @@ SceneScheduler::Tick RenderPipeline::buildSchedulerTick( const AudioFeatures &au
     // it touches when cues are live, and why it touches exactly those four, are in the header.
     // The cues were drained in conditionAudio(), which runs first every frame.
     applyScoreCues( m_cueFrame, m_cueBridge, sched_tick );
-    EffectShader::M_CueLive = m_cueBridge.wasLive; // the chain walk follows the same counters
-    EffectShader::M_CueSections = sched_tick.sectionCount;
-    EffectShader::M_CueDrops = sched_tick.dropCount;
+    ChainLab::M_CueLive = m_cueBridge.wasLive; // the chain walk follows the same counters
+    ChainLab::M_CueSections = sched_tick.sectionCount;
+    ChainLab::M_CueDrops = sched_tick.dropCount;
     m_scheduler.tick( sched_tick );
     trackRating();
 
@@ -3591,7 +3598,7 @@ void RenderPipeline::stepSimulations( const AudioFeatures &audio, float timeSinc
             glActiveTexture( GL_TEXTURE0 );
         }
         m_cfx.retireIdle( static_cast<float>( m_globaltime ) );
-        EffectShader::retireIdleChainTextures(); // chain labs not shown for 25 s give their coordinate textures back
+        IdleTextures::retire(); // chain labs not shown for 25 s give their coordinate textures back
     }
 
     // ---- Previous-frame feedback (opt-in via texPrevFrame) ----
