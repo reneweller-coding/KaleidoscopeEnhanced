@@ -399,7 +399,8 @@ void Configuration::readConfiguration( const QString &filenameIn )
                                        ? qEnvironmentVariable( "KALEIDO_LAB_SHARE" ).toFloat()
                                        : doc_elem.attribute( "labShare" ).toFloat() );
     // Optional: how often three to five space scenes make a journey of one ship, in percent of the scene rolls (the
-    // scenes say with their attribute voyage where they belong, VoyagePlanner).  KALEIDO_VOYAGES overrides it.
+    // scenes say with their attribute voyage where they belong, VoyagePlanner; the master's second attribute, story,
+    // is for Tools/make_genre_configs.py and not read here).  KALEIDO_VOYAGES overrides it.
     m_renderPipeline->setVoyageRate( qEnvironmentVariableIsSet( "KALEIDO_VOYAGES" )
                                          ? qEnvironmentVariable( "KALEIDO_VOYAGES" ).toFloat()
                                          : doc_elem.attribute( "voyages", "5" ).toFloat() );

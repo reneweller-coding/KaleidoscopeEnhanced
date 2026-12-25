@@ -6,9 +6,9 @@
  *  @brief
  *  `Kaleidoscope.exe -q`: the score-cue receiver checked without a window, a sound card or a generator -- and the
  *  building blocks of a show that runs for days (LongRunVariety.h: scene memory, lab clock, class novelty;
- *  VoyagePlanner.h: the journeys through space), the harmonic change end to end (a synthetic chord change through the
- *  analyzer and the app's conditioning) and the video export's frame clock and command line (coreclock.h,
- *  VideoExport.h).
+ *  VoyagePlanner.h: the journeys through space), the notes the generator plays (ScoreNotes.h), the harmonic change end
+ *  to end (a synthetic chord change through the analyzer and the app's conditioning) and the video export's frame clock
+ *  and command line (coreclock.h, VideoExport.h).
  *
  *  The datagrams below are written out byte by byte from the OSC 1.0 specification -- address string
  *  terminated and padded with nulls to a multiple of four, then the type tag string beginning with a
@@ -21,7 +21,9 @@
  *  @author René Weller
  */
 
+#include "AnalysisSelfTest.h"
 #include "CueReceiver.h"
+#include "LabActs.h"
 #include "LongRunVariety.h"
 #include "VoyagePlanner.h"
 #include "MidiInput.h"
@@ -32,6 +34,8 @@
 #include "PhotoDepth.h"
 #include "ContentPacks.h"
 #include "Modulation.h"
+#include "MusicPatch.h"
+#include "PlaceProbe.h"
 #include "ShaderModScan.h"
 #include "textfile.h"
 #include "RenderPipeline.h"
@@ -57,8 +61,10 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <functional>
 #include <limits>
 #include <map>
+#include <set>
 #include <string>
 #include <thread>
 #include <vector>
@@ -257,9 +263,60 @@ SceneScheduler::Tick sampleTick()
     return t;
 }
 
+/**  Prints one cue on a line, for the checkers on the generators' side.
+ *
+ * @param c  The cue. (in)
+ **/
+void printCue( const ScoreCue &c )
+{
+    switch ( c.kind )
+    {
+        case ScoreCue::KindE::BEAT: printf( "beat %d\n", c.index ); break;
+        case ScoreCue::KindE::BAR: printf( "bar %d\n", c.index ); break;
+        case ScoreCue::KindE::SECTION: printf( "section %s %.4f\n", c.text, c.energy ); break;
+        case ScoreCue::KindE::KEY: printf( "key %s %d\n", c.text, c.keyPc ); break;
+        case ScoreCue::KindE::NOTE: printf( "note %d %.4f %.4f %s\n", c.index, c.pitch, c.level, c.text ); break;
+        case ScoreCue::KindE::LAYER: printf( "layer %d %.4f %.4f %s\n", c.index, c.level, c.bright, c.text ); break;
+        default: printf( "drop\n" ); break;
+    }
+}
+
+/**  Reads a cue file and prints one line per cue, its seconds first.
+ *
+ * @param f  The file, open for reading. (in)
+ *
+ * @return
+ *   0 when every line was a cue, a comment or blank, 1 otherwise.
+ **/
+int decodeCueFile( FILE *f )
+{
+    char line[1024];
+    int  number = 0, bad = 0, good = 0;
+    while ( fgets( line, sizeof( line ), f ) != nullptr )
+    {
+        ++number;
+        double    at = 0.0;
+        ScoreCue  c;
+        const int r = parseScoreCueLine( line, at, c );
+        if ( r > 0 )
+        {
+            printf( "%.3f ", at );
+            printCue( c );
+            ++good;
+        }
+        else if ( r < 0 )
+        {
+            printf( "bad line %d\n", number );
+            ++bad;
+        }
+    }
+    fprintf( stderr, "cue file: %d cues, %d lines refused\n", good, bad );
+    return bad == 0 && good > 0 ? 0 : 1;
+}
+
 /**  Decodes a capture file and prints one line per message, then stops.
  *
- * @param path  The capture file. (in)
+ * @param path  The capture file, or a cue file (`.tsv`). (in)
  *
  * @return
  *   0 when every record decoded, 1 otherwise.
@@ -270,6 +327,7 @@ SceneScheduler::Tick sampleTick()
  * decoder, rather than through a hand-built imitation of them: the checker on the Phosphene side
  * (Tools/cue_check.py) captures a run, decodes it with its own Python decoder, and compares that
  * with what this prints. Three decoders, one set of bytes, no shared code between any of them.
+ * A cue file is read line by line through parseScoreCueLine() and printed the same way.
  **/
 int decodeCapture( const char *path )
 {
@@ -278,6 +336,13 @@ int decodeCapture( const char *path )
     {
         fprintf( stderr, "cue capture: cannot open %s\n", path );
         return 1;
+    }
+    const size_t len = strlen( path );
+    if ( len > 4 && strcmp( path + len - 4, ".tsv" ) == 0 )
+    {
+        const int r = decodeCueFile( f );
+        fclose( f );
+        return r;
     }
     int bad = 0, good = 0;
     for ( ;; )
@@ -299,18 +364,642 @@ int decodeCapture( const char *path )
             continue;
         }
         ++good;
-        switch ( c.kind )
-        {
-            case ScoreCue::KindE::BEAT: printf( "beat %d\n", c.index ); break;
-            case ScoreCue::KindE::BAR: printf( "bar %d\n", c.index ); break;
-            case ScoreCue::KindE::SECTION: printf( "section %s %.4f\n", c.text, c.energy ); break;
-            case ScoreCue::KindE::KEY: printf( "key %s %d\n", c.text, c.keyPc ); break;
-            default: printf( "drop\n" ); break;
-        }
+        printCue( c );
     }
     fclose( f );
     fprintf( stderr, "cue capture: %d decoded, %d refused\n", good, bad );
     return bad == 0 && good > 0 ? 0 : 1;
+}
+
+/**  A note or a layer, `<address> ,iffs`, written out like the messages above.
+ *
+ * @param address  The OSC address, e.g. "/noct/note". (in)
+ * @param number   The note's id or the layer's number. (in)
+ * @param first    The pitch or the level. (in)
+ * @param second   The velocity or the brightness. (in)
+ * @param word     The voice or the name. (in)
+ *
+ * @return
+ *   The encoded datagram.
+ **/
+std::vector<char> soundMessage( const char *address, int number, float first, float second, const char *word )
+{
+    std::vector<char> b;
+    putString( b, address );
+    putString( b, ",iffs" );
+    putInt( b, number );
+    putFloat( b, first );
+    putFloat( b, second );
+    putString( b, word );
+    return b;
+}
+
+/**  The note of a sender's id that sounds.
+ *
+ * @param s   The notes. (in)
+ * @param id  The id. (in)
+ *
+ * @return
+ *   The note, or nullptr.
+ **/
+const ScoreNotes::Note *noteOf( const ScoreNotes &s, int id )
+{
+    for ( int i = 0; i < ScoreNotes::MaxNotes; ++i )
+        if ( s.slot( i ).id == id && s.slot( i ).released < 0.f )
+            return &s.slot( i );
+    return nullptr;
+}
+
+/**  How many slots are taken, by notes that sound and by embers.
+ *
+ * @param s  The notes. (in)
+ *
+ * @return
+ *   Their number.
+ **/
+int slotsTaken( const ScoreNotes &s )
+{
+    int n = 0;
+    for ( int i = 0; i < ScoreNotes::MaxNotes; ++i )
+        n += s.slot( i ).id >= 0 ? 1 : 0;
+    return n;
+}
+
+/**  Lets time pass for the notes.
+ *
+ * @param s     The notes. (in,out)
+ * @param secs  How much. (in)
+ * @param fps   In how many steps a second. (in)
+ **/
+void passTime( ScoreNotes &s, double secs, double fps = 60.0 )
+{
+    const int n = static_cast<int>( std::lround( secs * fps ) );
+    for ( int k = 0; k < n; ++k )
+        s.advance( static_cast<float>( 1.0 / fps ) );
+}
+
+/** The notes and layers on the wire and in a cue file (docs/score-notes.md): what is read, and what is refused. */
+void noteWireChecks()
+{
+    printf( "\nnotes and layers from the generator (docs/score-notes.md)\n" );
+    const float NoNumber = std::numeric_limits<float>::quiet_NaN(), Endless = std::numeric_limits<float>::infinity();
+    ScoreCue    c;
+
+    // The page's example, byte by byte as it stands there: /noct/note 17 45.0 0.6 drone.
+    static const unsigned char Page[40] = { 0x2F, 0x6E, 0x6F, 0x63, 0x74, 0x2F, 0x6E, 0x6F, 0x74, 0x65,
+                                            0x00, 0x00, 0x2C, 0x69, 0x66, 0x66, 0x73, 0x00, 0x00, 0x00,
+                                            0x00, 0x00, 0x00, 0x11, 0x42, 0x34, 0x00, 0x00, 0x3F, 0x19,
+                                            0x99, 0x9A, 0x64, 0x72, 0x6F, 0x6E, 0x65, 0x00, 0x00, 0x00 };
+    const std::vector<char>    note = soundMessage( "/noct/note", 17, 45.f, 0.6f, "drone" );
+    check( note.size() == sizeof( Page ) && memcmp( note.data(), Page, sizeof( Page ) ) == 0,
+           "a hand-built /noct/note is the 40 bytes of the protocol page", std::to_string( note.size() ) );
+    check( decodeScoreCue( reinterpret_cast<const char *>( Page ), sizeof( Page ), c )
+               && c.kind == ScoreCue::KindE::NOTE && c.sender == 4 && c.index == 17 && c.pitch == 45.f
+               && c.level == 0.6f && strcmp( c.text, "drone" ) == 0,
+           "and they decode: id, pitch, velocity and voice" );
+
+    static const char *const Prefix[] = { "/phos", "/tot", "/parh", "/eph", "/noct" };
+    bool                     same = true;
+    for ( int i = 0; i < 5; ++i )
+    {
+        const std::string p = Prefix[i];
+        same = same && decodes( soundMessage( ( p + "/note" ).c_str(), i, 60.25f, 1.f, "pad" ), c )
+               && c.kind == ScoreCue::KindE::NOTE && c.sender == i && c.index == i && c.pitch == 60.25f;
+        same = same && decodes( soundMessage( ( p + "/layer" ).c_str(), 7 - i, 0.25f, 0.75f, "Foundation" ), c )
+               && c.kind == ScoreCue::KindE::LAYER && c.sender == i && c.index == 7 - i && c.level == 0.25f
+               && c.bright == 0.75f && strcmp( c.text, "Foundation" ) == 0;
+    }
+    check( same, "both messages decode with each of the five prefixes, and say whose they are" );
+
+    int read = 0;
+    for ( int n = 0; n < static_cast<int>( note.size() ); ++n )
+        read += decodeScoreCue( note.data(), n, c ) ? 1 : 0;
+    check( read == 0, "a datagram cut short is refused at every one of its 40 lengths" );
+
+    read = 0;
+    for ( const char *tags : { ",", ",i", ",if", ",iff", ",iffss", ",iffsf", ",ffs", ",ffffs", ",ifffs", ",iiis",
+                               ",siff", ",iifs", ",sffi", "iffs" } )
+        for ( const char *address : { "/noct/note", "/phos/layer" } )
+            read += decodes( dialectMessage( address, tags, "pad", 5, 0.5f ), c ) ? 1 : 0;
+    check( read == 0, "and with any other arguments than i f f s" );
+
+    read = 0;
+    for ( size_t at : { 11u, 18u, 39u } )
+    {
+        std::vector<char> b = note;
+        b[at] = 'x';
+        read += decodes( b, c ) ? 1 : 0;
+    }
+    std::vector<char> longer = note;
+    putInt( longer, 1 );
+    read += decodes( longer, c ) ? 1 : 0;
+    for ( const char *address : { "/noct/notes", "/noct/not", "/noctnote", "/noct", "/other/note", "note" } )
+        read += decodes( soundMessage( address, 1, 60.f, 0.5f, "pad" ), c ) ? 1 : 0;
+    check( read == 0, "and with padding that is not nulls, with bytes too many, under any other address" );
+
+    /** Numbers that do not fit. */
+    struct Wrong
+    {
+        const char *address; ///< the message
+        int         number;  ///< its first argument
+        float       first;   ///< its second
+        float       second;  ///< its third
+    };
+    const Wrong Refused[] = {
+        { "/noct/note", 1, NoNumber, 0.5f }, { "/noct/note", 1, Endless, 0.5f }, { "/noct/note", 1, 60.f, NoNumber },
+        { "/noct/note", 1, 60.f, Endless },  { "/noct/note", 1, 60.f, -0.1f },   { "/noct/note", 1, 60.f, 1.1f },
+        { "/noct/note", 1, -1.f, 0.5f },     { "/noct/note", 1, 137.f, 0.5f },   { "/noct/note", -2, 60.f, 0.f },
+        { "/noct/note", -1, 60.f, 0.5f },    { "/noct/layer", 8, 0.5f, 0.5f },   { "/noct/layer", -1, 0.5f, 0.5f },
+        { "/noct/layer", 0, 1.2f, 0.5f },    { "/noct/layer", 0, 0.5f, -0.2f },  { "/noct/layer", 0, NoNumber, 0.5f },
+        { "/noct/layer", 0, 0.5f, NoNumber } };
+    read = 0;
+    for ( const Wrong &w : Refused )
+        read += decodes( soundMessage( w.address, w.number, w.first, w.second, "pad" ), c ) ? 1 : 0;
+    check( read == 0, "and with a number out of its range, or none at all (NaN, infinity)" );
+    check( decodes( soundMessage( "/noct/note", 1, 60.f, 1.0005f, "pad" ), c ) && c.level == 1.f
+               && decodes( soundMessage( "/noct/layer", 0, -0.0005f, 0.5f, "Air" ), c ) && c.level == 0.f,
+           "a velocity or a level that misses 0..1 by less than a thousandth is put right" );
+    check( decodes( soundMessage( "/noct/note", -1, 0.f, 0.f, "all" ), c ) && c.kind == ScoreCue::KindE::NOTE
+               && c.index == -1,
+           "the id -1 with the velocity 0 is every note of its sender" );
+
+    double at = 0.0;
+    check( parseScoreCueLine( "12.5\t/phos/note\t17\t45.25\t0.6\tdrone\r", at, c ) == 1 && at == 12.5
+               && c.kind == ScoreCue::KindE::NOTE && c.sender == ScoreNotes::FromFile && c.index == 17
+               && c.pitch == 45.25f && c.level == 0.6f && strcmp( c.text, "drone" ) == 0,
+           "a cue file's note reads like the one on the wire, as a sender of its own" );
+    check( parseScoreCueLine( "0\t/noct/layer\t3\t0.5\t0.125\tFoundation", at, c ) == 1
+               && c.kind == ScoreCue::KindE::LAYER && c.sender == ScoreNotes::FromFile + 4 && c.index == 3
+               && c.level == 0.5f && c.bright == 0.125f,
+           "and so does a layer" );
+    read = 0;
+    for ( const char *line :
+          { "1\t/phos/note\t17\t45\t0.6", "1\t/phos/note\t17\t45\t0.6\tdrone\tx", "1\t/phos/note\tx\t45\t0.6\tdrone",
+            "1\t/phos/note\t17\tA2\t0.6\tdrone", "1\t/phos/note\t17\t45\t\tdrone", "1\t/phos/note\t1.5\t45\t0.6\tdrone",
+            "1\t/phos/note\t17\t45\t1.6\tdrone", "1\t/phos/note\t17\tnan\t0.6\tdrone",
+            "1\t/phos/note\t-1\t45\t0.6\tall", "1\t/phos/note\t99999999999\t45\t0.6\tdrone",
+            "1\t/phos/layer\t9\t0.5\t0.5\tAir", "1\t/xyz/note\t17\t45\t0.6\tdrone" } )
+        read += parseScoreCueLine( line, at, c ) < 0 ? 0 : 1;
+    check( read == 0, "a line with a field too few or too many, no number or one out of its range is refused" );
+
+    bool words = true;
+    for ( const auto &w : { std::make_pair( "drone", NoteVoiceE::DRONE ), std::make_pair( "Bells", NoteVoiceE::BELL ),
+                            std::make_pair( "PAD", NoteVoiceE::PAD ), std::make_pair( "bassline", NoteVoiceE::BASS ),
+                            std::make_pair( "lead", NoteVoiceE::LEAD ), std::make_pair( "kick", NoteVoiceE::DRUM ),
+                            std::make_pair( "zither", NoteVoiceE::OTHER ), std::make_pair( "", NoteVoiceE::OTHER ),
+                            std::make_pair( "be", NoteVoiceE::OTHER ) } )
+        words = words && noteVoiceOf( w.first ) == w.second;
+    check( words, "a voice's word counts by its beginning, in any case; an unknown one is a voice like any other" );
+}
+
+/** The notes and layers on their way through ScoreCues: past the scheduler and the beat, through the feature delay,
+ * out of a file. */
+void noteCueChecks()
+{
+    ScoreCues &cues = ScoreCues::instance();
+    ScoreCue   c;
+
+    // ---- the scheduler and the beat never hear of them
+    {
+        cues.reset();
+        int beats = 0;
+        cues.setBeatListener( [&beats]( qint64 )
+        { ++beats; } );
+        decodes( soundMessage( "/noct/note", 1, 45.f, 0.6f, "drone" ), c );
+        cues.apply( c );
+        decodes( soundMessage( "/noct/layer", 0, 0.5f, 0.2f, "Foundation" ), c );
+        cues.apply( c );
+        SceneScheduler::Tick t = sampleTick();
+        SceneScheduler::Tick before;
+        memcpy( &before, &t, sizeof( before ) );
+        ScoreCueBridge         bridge;
+        const ScoreCues::Frame f = cues.drain( 0.016f );
+        applyScoreCues( f, bridge, t );
+        check( cues.accepted() == 2 && cues.notes().sounding() == 1 && !f.live
+                   && memcmp( &before, &t, sizeof( before ) ) == 0,
+               "a note sounds, and the scheduler's tick stays byte for byte what the audio made it" );
+
+        // Beside bar lines: they keep the cues alive for two seconds, the notes not a moment longer.
+        decodes( intMessage( "/noct/bar", 3 ), c );
+        cues.apply( c );
+        bool live = cues.drain( 0.016f ).live, late = false;
+        for ( int k = 0; k < 25; ++k )
+        {
+            decodes( soundMessage( "/noct/note", 10 + k, 60.f, 0.5f, "bell" ), c );
+            cues.apply( c );
+            late = cues.drain( 0.1f ).live;
+        }
+        check( live && !late && beats == 0,
+               "and notes after the last bar line neither keep the cues alive nor reach the beat's clock" );
+        cues.setBeatListener( nullptr );
+    }
+
+    // ---- the feature delay
+    {
+        cues.reset();
+        cues.setDelay( 0.08f );
+        decodes( soundMessage( "/noct/note", 1, 45.f, 0.6f, "drone" ), c );
+        cues.apply( c );
+        cues.drain( 0.016f );
+        const bool early = cues.notes().sounding() == 0;
+        std::this_thread::sleep_for( std::chrono::milliseconds( 120 ) );
+        cues.drain( 0.016f );
+        check( early && cues.notes().sounding() == 1, "with 80 ms of feature delay a note waits like every cue" );
+        cues.reset();
+    }
+
+    // ---- a file: the notes lie beside the cues, and one that is held needs no repeating
+    {
+        QTemporaryDir dir;
+        const QString path = dir.filePath( "piece.cues.tsv" ), notes = dir.filePath( "piece.notes.tsv" );
+        const auto    write = []( const QString &to, const char *text )
+        {
+            QFile f( to );
+            if ( f.open( QIODevice::WriteOnly | QIODevice::Truncate ) )
+                f.write( text );
+        };
+        write( path, "0.0\t/phos/bar\t0\n200.0\t/phos/bar\t50\n" );
+        ScoreCueFile &file = ScoreCueFile::instance();
+        check( file.load( path ) == 2, "a cue file without notes beside it is read as ever" );
+        write( notes, "# a drone, one bell over it, a layer\n0.5\t/phos/note\t1\t33\t0.6\tdrone\n"
+                      "0.5\t/phos/layer\t0\t0.5\t0.1\tFoundation\n2.0\t/noct/note\t2\t69.5\t0.7\tbell\n"
+                      "3.0\t/noct/note\t2\t69.5\t0\tbell\n" );
+        check( file.load( path ) == 6 && file.active(), "piece.notes.tsv is read with piece.cues.tsv" );
+        cues.reset();
+        int  most = 0;
+        bool held = true, bell = false;
+        for ( int k = 0; k < 120 * 30; ++k )
+        {
+            const double t = k / 30.0;
+            file.setClock( t );
+            file.feed();
+            cues.drain( 1.f / 30.f );
+            const ScoreNotes &n = cues.notes();
+            most = std::max( most, n.sounding() );
+            bell = bell || ( t > 2.4 && t < 2.6 && noteOf( n, 2 ) != nullptr && noteOf( n, 2 )->level > 0.6f );
+            held = held && ( t < 1.0 || ( noteOf( n, 1 ) != nullptr && n.layerAt( 0 ).level > 0.4f ) );
+        }
+        check( most == 2 && bell && held && slotsTaken( cues.notes() ) == 1,
+               "a file's drone and its layer are held for two minutes on one line each; the bell comes and goes" );
+        file.rewind();
+        passTime( cues.notes(), 6.0 );
+        check( slotsTaken( cues.notes() ) == 0 && cues.notes().layerAt( 0 ).sender < 0,
+               "the file starting over ends its notes and its layers" );
+        write( notes, "0.5\t/phos/note\t1\t33\t0.6\n" );
+        check( file.load( path ) == -1 && !file.active(), "a faulty line in the notes refuses both files" );
+        file.reset();
+        cues.reset();
+    }
+}
+
+/** The notes that sound (ScoreNotes.h): a light that rises softly and glows out, whoever stops talking, however many
+ * come. */
+void noteStateChecks()
+{
+    printf( "\nthe notes that sound (ScoreNotes.h)\n" );
+    const NoteVoiceE Lead = NoteVoiceE::LEAD, Pad = NoteVoiceE::PAD;
+
+    // ---- one note from its beginning to its end
+    {
+        ScoreNotes s;
+        s.note( 0, 1, 60.f, 0.8f, Lead );
+        float low = 0.f, high = 0.f, top = 0.f, was = 0.f, step = 0.f;
+        for ( int k = 1; k <= 480; ++k ) // two seconds at 240 fps
+        {
+            s.advance( 1.f / 240.f );
+            const float now = s.slot( 0 ).level;
+            step = std::max( step, std::fabs( now - was ) );
+            low = was < 0.08f && now >= 0.08f ? static_cast<float>( k ) / 240.f : low;
+            high = was < 0.72f && now >= 0.72f ? static_cast<float>( k ) / 240.f : high;
+            top = std::max( top, now );
+            was = now;
+        }
+        check( high - low > 0.15f && high < 0.25f && top <= 0.8f && was > 0.799f && step < 0.03f,
+               "a note comes up in a fifth of a second, softly, to its velocity and not above",
+               std::to_string( high - low ).substr( 0, 5 ) + " s from a tenth to nine tenths" );
+        s.note( 0, 1, 60.f, 0.f, Lead );
+        bool  falls = true;
+        float after[2] = {};
+        int   gone = 0;
+        step = 0.f;
+        for ( int k = 1; k <= 60 * 8; ++k )
+        {
+            s.advance( 1.f / 60.f );
+            const float now = s.slot( 0 ).level;
+            falls = falls && now <= was;
+            step = std::max( step, std::fabs( now - was ) );
+            after[0] = k == 60 ? now : after[0];
+            after[1] = k == 180 ? now : after[1];
+            gone = gone == 0 && s.slot( 0 ).id < 0 ? k : gone;
+            was = now;
+        }
+        check( falls && step < 0.01f && after[0] > 0.35f && after[0] < 0.45f && after[1] > 0.02f && after[1] < 0.05f
+                   && gone > 240 && gone < 360 && slotsTaken( s ) == 0,
+               "released it glows out like an ember: half of it after a second, 4 % after three, then its slot is free",
+               std::to_string( gone / 60.0 ).substr( 0, 4 ) + " s" );
+    }
+    {
+        float level[4] = {}, ember[4] = {};
+        int   n = 0;
+        for ( double fps : { 30.0, 60.0, 120.0, 240.0 } )
+        {
+            ScoreNotes s;
+            s.note( 0, 1, 60.f, 0.8f, Lead );
+            passTime( s, 0.2, fps );
+            level[n] = s.slot( 0 ).level;
+            s.note( 0, 1, 60.f, 0.f, Lead );
+            passTime( s, 1.0, fps );
+            ember[n++] = s.slot( 0 ).level;
+        }
+        bool same = true;
+        for ( int i = 1; i < 4; ++i )
+            same = same && std::fabs( level[i] - level[0] ) < 1e-5f && std::fabs( ember[i] - ember[0] ) < 1e-5f;
+        check( same, "at 30, 60, 120 and 240 pictures a second it is the same light",
+               std::to_string( level[0] ).substr( 0, 6 ) + " after 0.2 s" );
+    }
+    {
+        ScoreNotes s;
+        s.note( 0, 1, 60.f, 0.8f, Lead );
+        s.note( 0, 1, 60.f, 0.f, Lead ); // both before the next picture
+        float top = 0.f;
+        for ( int k = 0; k < 60; ++k )
+        {
+            s.advance( 1.f / 60.f );
+            top = std::max( top, s.slot( 0 ).level );
+        }
+        check( top > 0.6f && s.begun() == 1, "a note begun and ended between two pictures is still seen",
+               std::to_string( top ).substr( 0, 4 ) + " of 0.8" );
+    }
+
+    // ---- the same id: a change while it sounds, another note once it has ended
+    {
+        ScoreNotes s;
+        s.note( 0, 7, 60.f, 0.8f, Lead );
+        passTime( s, 1.0 );
+        s.note( 0, 7, 72.f, 0.4f, Lead );
+        float step = 0.f, was = s.slot( 0 ).pitch;
+        for ( int k = 0; k < 60; ++k )
+        {
+            s.advance( 1.f / 60.f );
+            step = std::max( step, std::fabs( s.slot( 0 ).pitch - was ) );
+            was = s.slot( 0 ).pitch;
+        }
+        check( s.begun() == 1 && was > 71.99f && step < 1.f && std::fabs( s.slot( 0 ).level - 0.4f ) < 0.01f,
+               "the same id glides to its new pitch and level, it is no new note",
+               std::to_string( step ).substr( 0, 4 ) + " of 12 semitones in a frame at most" );
+        s.note( 0, 7, 72.f, 0.f, Lead );
+        passTime( s, 0.5 );
+        const float glow = s.slot( 0 ).level;
+        s.note( 0, 7, 48.f, 0.8f, Lead );
+        s.advance( 1.f / 60.f );
+        check( s.begun() == 2 && slotsTaken( s ) == 2 && s.slot( 0 ).pitch > 71.f && s.slot( 0 ).level > 0.9f * glow
+                   && noteOf( s, 7 ) == &s.slot( 1 ),
+               "after its end the id begins another note, and the first one goes on glowing in its place" );
+    }
+
+    // ---- senders that stop, or lose a word
+    {
+        ScoreNotes s;
+        s.note( 0, 1, 33.f, 0.6f, NoteVoiceE::DRONE );
+        bool held = true;
+        for ( int k = 0; k < 60; ++k ) // five minutes, repeated every five seconds
+        {
+            passTime( s, 5.0, 30.0 );
+            held = held && s.sounding() == 1 && s.slot( 0 ).level > 0.599f;
+            s.note( 0, 1, 33.f, 0.6f, NoteVoiceE::DRONE );
+        }
+        check( held && s.begun() == 1 && s.presence() > 0.999f,
+               "a drone repeated every five seconds stands for five minutes, one note without a ripple" );
+        passTime( s, 29.5 );
+        const bool still = s.sounding() == 1;
+        passTime( s, 1.0 );
+        const bool ended = s.sounding() == 0;
+        passTime( s, 6.0 );
+        const float speaks = s.presence();
+        const bool  empty = slotsTaken( s ) == 0;
+        passTime( s, 12.0 );
+        check( still && ended && empty, "its sender dies: 30 s after the last word it fades, and nothing stays" );
+        check( speaks > 0.999f && s.presence() < 0.02f,
+               "and some seconds later the analysis is asked again",
+               std::to_string( s.presence() ).substr( 0, 5 ) );
+    }
+    {
+        ScoreNotes s;
+        s.note( 0, 1, 60.f, 0.6f, Pad ); // the word that ends it gets lost
+        for ( int k = 0; k < 7; ++k )
+        {
+            s.note( 0, 2, 64.f, 0.6f, Pad );
+            s.note( 0, 100 + k, 67.f, 0.6f, Lead );
+            passTime( s, 5.0, 30.0 );
+            s.note( 0, 100 + k, 67.f, 0.f, Lead );
+        }
+        check( noteOf( s, 1 ) == nullptr && noteOf( s, 2 ) != nullptr,
+               "a note whose end got lost ends by itself, though its sender goes on speaking of others" );
+        s.note( 4, 1, 50.f, 0.6f, Pad );
+        s.endAll( 0 );
+        passTime( s, 0.1 );
+        check( s.sounding() == 1 && noteOf( s, 1 ) != nullptr && noteOf( s, 1 )->sender == 4,
+               "'all notes off' ends one sender's notes and leaves another's" );
+    }
+
+    // ---- more notes than slots
+    {
+        ScoreNotes s;
+        for ( int i = 0; i < ScoreNotes::MaxNotes; ++i )
+            s.note( 0, i, 30.f + static_cast<float>( i ), 0.30f + 0.02f * static_cast<float>( i ), Pad );
+        passTime( s, 1.0 );
+        s.note( 0, 90, 80.f, 0.20f, Lead );
+        passTime( s, 1.0 );
+        const bool refused = noteOf( s, 90 ) == nullptr && s.sounding() == ScoreNotes::MaxNotes;
+        s.note( 0, 91, 81.f, 0.90f, Lead );
+        passTime( s, 0.6 );
+        check( refused && noteOf( s, 91 ) != nullptr && noteOf( s, 91 )->level > 0.7f && noteOf( s, 0 ) == nullptr
+                   && noteOf( s, 1 ) != nullptr && s.sounding() == ScoreNotes::MaxNotes,
+               "with 24 notes sounding a louder one takes the softest one's place, a softer one none" );
+    }
+    {
+        // Streams of short notes over some that are held: no level may jump, no slot change its note while it shows.
+        unsigned int lcg = 2463534242u;
+        const auto   uni = [&lcg]()
+        {
+            lcg = lcg * 1664525u + 1013904223u;
+            return static_cast<float>( lcg >> 8 ) / 16777216.f;
+        };
+        float jump = 0.f, traded = 0.f;
+        bool  sane = true;
+        int   most = 0, calm = 0, rush = 0; // the longest a note waited for its slot, in frames
+        int   ousted = 0;                   // held notes that lost their slot
+        for ( const auto &density : { std::make_pair( 2, 0 ), std::make_pair( 9, 6 ), std::make_pair( 16, 0 ),
+                                      std::make_pair( 40, 3 ), std::make_pair( 200, 0 ) } )
+        {
+            ScoreNotes s;
+            int        id = 0;
+            for ( ; id < density.second; ++id )
+                s.note( 0, id, 36.f + 5.f * static_cast<float>( id ), 0.5f, Pad );
+            std::vector<int>                    sent( static_cast<size_t>( id ), 0 ); // the frame each one came in
+            std::vector<std::pair<int, double>> sounding;                             // id and when it ends
+            float                               was[ScoreNotes::MaxNotes] = {};
+            int                                 who[ScoreNotes::MaxNotes];
+            std::fill( who, who + ScoreNotes::MaxNotes, -1 );
+            const int frames = 60 * 40;
+            for ( int k = 0; k < frames; ++k )
+            {
+                const double t = k / 60.0;
+                for ( auto it = sounding.begin(); it != sounding.end(); )
+                    if ( it->second <= t )
+                    {
+                        s.note( 0, it->first, 60.f, 0.f, Lead );
+                        it = sounding.erase( it );
+                    }
+                    else
+                        ++it;
+                if ( k % 300 == 0 )
+                    for ( int i = 0; i < density.second; ++i )
+                    {
+                        s.note( 0, i, 36.f + 5.f * static_cast<float>( i ), 0.5f, Pad );
+                        sent[static_cast<size_t>( i )] = k;
+                    }
+                for ( float due = static_cast<float>( density.first ) / 60.f; uni() < due; due -= 1.f )
+                {
+                    s.note( 0, id, 48.f + 48.f * uni(), 0.3f + 0.7f * uni(), Lead );
+                    sounding.emplace_back( id++, t + 0.4 * uni() );
+                    sent.push_back( k );
+                }
+                s.advance( 1.f / 60.f );
+                for ( int i = 0; i < ScoreNotes::MaxNotes; ++i )
+                {
+                    const ScoreNotes::Note &n = s.slot( i );
+                    jump = std::max( jump, std::fabs( n.level - was[i] ) );
+                    if ( n.id != who[i] )
+                    {
+                        // What leaves a slot was a faint ember; a note that waited for it begins at nothing.
+                        traded = std::max( { traded, was[i] - 0.1f, n.age <= 0.f ? n.level : 0.f } );
+                        int &longest = density.first > 16 ? rush : calm;
+                        if ( n.id >= 0 )
+                            longest = std::max( longest, k - sent[static_cast<size_t>( n.id )] );
+                        ousted += who[i] >= 0 && who[i] < density.second ? 1 : 0;
+                    }
+                    sane = sane && n.level >= 0.f && n.level <= 1.f && std::isfinite( n.pitch );
+                    was[i] = n.level;
+                    who[i] = n.id;
+                }
+                most = std::max( most, slotsTaken( s ) );
+            }
+        }
+        check( jump < 0.16f && traded <= 0.f && sane && most == ScoreNotes::MaxNotes,
+               "200 s of notes, 2 to 200 a second: no level jumps, and a slot takes another note only when it is dark",
+               std::to_string( jump ).substr( 0, 5 ) + " in a frame at most" );
+        check( calm <= 3 && rush <= 24,
+               "and a note has its slot within three frames at up to 16 a second, within 0.4 s in a rush",
+               std::to_string( calm ) + " and " + std::to_string( rush ) + " frames" );
+
+        // A gate: chords of six in sixteenths at 140 a minute over four held notes, ten sounding at once at most.
+        ScoreNotes s;
+        for ( int k = 0, id = 4, chord = 0; k < 60 * 60; ++k )
+        {
+            if ( k % 300 == 0 )
+                for ( int i = 0; i < 4; ++i )
+                    s.note( 0, i, 36.f + 5.f * static_cast<float>( i ), 0.5f, Pad );
+            const int now = static_cast<int>( k * 140 * 4 / 3600.0 );
+            for ( int i = 0; now > chord && i < 6; ++i )
+                s.note( 0, id++, 60.f + 4.f * static_cast<float>( i ), 0.3f + 0.7f * uni(), Lead );
+            chord = now;
+            s.advance( 1.f / 60.f );
+            for ( int i = 0; i < 6 && id > 4; ++i )
+                s.note( 0, id - 6 + i, 60.f, 0.f, Lead );
+            for ( int i = 0; i < 4; ++i )
+                ousted += s.slot( i ).id != i ? 1 : 0;
+        }
+        check( ousted == 0, "and no held note loses its place to a rush of short ones" );
+    }
+    {
+        ScoreNotes s;
+        s.note( 0, 1, 36.f, 1.f, NoteVoiceE::DRUM );
+        s.advance( 0.1f );
+        check( s.begun() == 0 && slotsTaken( s ) == 0 && s.presence() == 0.f,
+               "percussion is no note: the analysis hears the drums" );
+    }
+
+    // ---- what the shaders read
+    {
+        ScoreNotes s;
+        s.note( 0, 1, 66.f, 0.5f, NoteVoiceE::BELL );
+        s.note( 0, 2, 200.f, 0.5f, NoteVoiceE::DRONE );
+        s.note( 0, 3, 24.f, 0.5f, NoteVoiceE::OTHER );
+        passTime( s, 2.0 );
+        s.note( 0, 1, 66.f, 0.f, NoteVoiceE::BELL );
+        s.note( 0, 2, 100.f, 0.f, NoteVoiceE::DRONE );
+        passTime( s, 1.0 );
+        float     v[4 * ScoreNotes::MaxNotes] = {};
+        const int n = s.shaderNotes( v );
+        check( n == 3 && std::fabs( v[0] - 0.5f ) < 1e-5f && std::fabs( v[1] - 0.25f ) < 0.03f
+                   && std::fabs( v[2] - 3.f ) < 0.02f && v[3] > 5.4f && v[3] < 5.6f && v[4] == 1.f && v[8] == 0.f
+                   && v[11] == 0.f,
+               "the shaders get pitch over seven octaves, level, age, and the voice with how far it has faded",
+               std::to_string( v[0] ).substr( 0, 5 ) + " " + std::to_string( v[1] ).substr( 0, 5 ) + " "
+                   + std::to_string( v[2] ).substr( 0, 4 ) + " " + std::to_string( v[3] ).substr( 0, 4 ) );
+    }
+
+    // ---- how far the notes speak for the music
+    {
+        ScoreNotes s;
+        s.note( 0, 1, 60.f, 0.6f, Lead );
+        float was = 0.f, step = 0.f, half = 0.f, four = 0.f, pause = 0.f;
+        for ( int k = 1; k <= 60 * 40; ++k )
+        {
+            if ( k == 60 * 10 )
+                s.note( 0, 1, 60.f, 0.f, Lead );
+            s.advance( 1.f / 60.f );
+            const float now = s.presence();
+            step = std::max( step, std::fabs( now - was ) );
+            half = k == 30 ? now : half;
+            four = k == 60 * 4 ? now : four;
+            pause = k == 60 * 17 ? now : pause;
+            was = now;
+        }
+        check( half < 0.2f && four > 0.95f && pause > 0.99f && was < 0.001f && step < 0.01f,
+               "the notes take over from the analysis in some seconds, keep it through a pause, and give it back",
+               std::to_string( step ).substr( 0, 6 ) + " in a frame at most" );
+    }
+
+    // ---- the layers
+    {
+        ScoreNotes s;
+        s.layer( 0, 2, 1.f, 0.5f, "Foundation, and what else there is" );
+        float was = 0.f, step = 0.f, soon = 0.f;
+        for ( int k = 1; k <= 120; ++k )
+        {
+            s.advance( 1.f / 60.f );
+            const float now = s.layerAt( 2 ).level;
+            step = std::max( step, std::fabs( now - was ) );
+            soon = k == 6 ? now : soon;
+            was = now;
+        }
+        check( soon < 0.25f && was > 0.999f && step < 0.06f && s.layerAt( 2 ).bright == 0.5f
+                   && std::string( s.layerAt( 2 ).name ) == "Foundation, and what el",
+               "a layer stands at its number, its level eased, its name cut to fit",
+               std::to_string( step ).substr( 0, 5 ) + " in a frame at most" );
+        s.layer( 4, 2, 0.6f, 0.2f, "Air" ); // another instrument's layer 2
+        passTime( s, 1.0 );
+        int second = -1;
+        for ( int i = 0; i < ScoreNotes::MaxLayers; ++i )
+            second = s.layerAt( i ).sender == 4 ? i : second;
+        check( second == 7 && s.layerAt( 2 ).sender == 0 && s.layerAt( 7 ).level > 0.59f,
+               "another instrument's layer of the same number finds a place of its own" );
+        for ( int k = 0; k < 7; ++k )
+        {
+            s.layer( 0, 2, 0.8f, 0.5f, "Foundation" );
+            passTime( s, 5.0, 30.0 );
+        }
+        check( s.layerAt( 2 ).level > 0.799f && s.layerAt( 7 ).sender < 0,
+               "a layer lives as long as its sender repeats it, and 30 s longer" );
+        for ( int k = 0; k < ScoreNotes::MaxLayers; ++k )
+            s.layer( 1, k, 0.5f, 0.5f, "x" );
+        int own = 0;
+        for ( int i = 0; i < ScoreNotes::MaxLayers; ++i )
+            own += s.layerAt( i ).sender == 1 ? 1 : 0;
+        check( own == ScoreNotes::MaxLayers - 1 && s.layerAt( 2 ).sender == 0, "eight layers, and no more" );
+    }
 }
 
 /**  The building blocks of a show that runs for days (LongRunVariety.h): the scene memory, the lab clock, the novelty
@@ -524,6 +1213,7 @@ void voyageChecks()
     check( own, "the ship stays the same; at most one scene (of five: two) shows none" );
     check( gap && rest, "six scenes between two journeys, and no ship again within the next four" );
     check( leapt, "a drop goes to the leap, and only from before it" );
+    check( !v.telling() && v.stories().empty(), "without the later stages no ship has a story" );
 
     // A jump by hand ends the journey.
     unsigned first = 0;
@@ -538,6 +1228,395 @@ void voyageChecks()
     check( v.ahead( first ) && !v.underWay() && v.follow( first ) >= 0 && v.underWay() && v.follow( 7 ) < 0
                && !v.underWay() && v.text().empty(),
            "a jump by hand to another scene ends the journey" );
+}
+
+/** A fleet for the stories' self test (storyChecks()): twelve ships with the scenes of every chapter, scenes that show
+ * no ship, scenes that show two, a crowd of ordinary scenes -- and a show that runs over it as SceneScheduler does. */
+struct StoryBench
+{
+    static const int Ships = 12;  ///< How many ships there are.
+    static const int Plain = 200; ///< Ordinary scenes, one file each.
+    static const int Span = 40;   ///< A scene of a chapter was on at least this many scenes ago.
+    /** A voyage of the run. */
+    struct Voyage
+    {
+        std::string              ship;    ///< Whose it is.
+        std::string              chapter; ///< The chapter it tells; empty: it stands alone.
+        std::string              met;     ///< The ship it meets; empty: none.
+        std::vector<std::string> files;   ///< Its scenes.
+    };
+
+    VoyagePlanner              planner;      ///< The planner under test.
+    RecentScenes               memory;       ///< The scenes shown, as the scheduler remembers them.
+    std::vector<std::string>   files;        ///< File name per entry.
+    std::vector<Voyage>        voyages;      ///< The voyages begun, in order.
+    std::map<std::string, int> next;         ///< Per ship with a story: the chapter that comes next (0..7).
+    unsigned int               lcg = 815u;   ///< The random stream.
+    unsigned                   act = 0;      ///< The scene on screen.
+    bool                       gaps = false; ///< Some chapters have no scenes: a story may pass over them.
+    bool                       order = true; ///< Every voyage told the chapter its ship had come to, and only that one.
+    bool                       turn = true;  ///< A drop went to the turning point, and only from before it.
+    bool                       span = true;  ///< No scene of a voyage was on within the last Span scenes.
+    bool                       well = true;  ///< Only ships that were on their way, and not adrift, were met.
+    int                        told = 0;     ///< Chapters told.
+    int                        drops = 0;    ///< Drops that went to a turning point.
+    int                        most = 0;     ///< Most stories that ran side by side.
+
+    /**  Adds an entry.
+     *
+     * @param tag   Its attribute `voyage`; empty: an ordinary scene. (in)
+     * @param file  Its shader file. (in)
+     **/
+    void add( const std::string &tag, const std::string &file )
+    {
+        if ( !tag.empty() )
+            planner.add( static_cast<unsigned>( files.size() ), tag, file );
+        files.push_back( file );
+    }
+    /**  Builds the fleet.
+     *
+     * @param without  A scene is left out when this says so of its ship and its stage; null: none is. (in)
+     * @param ships    How many ships it has. (in)
+     **/
+    explicit StoryBench( const std::function<bool( int, const std::string & )> &without = nullptr, int ships = Ships )
+    {
+        static const std::pair<const char *, int> Hers[] = { { "depart", 1 }, { "way", 3 },     { "jump", 2 },
+                                                             { "far", 4 },    { "trouble", 2 }, { "adrift", 2 },
+                                                             { "repair", 2 }, { "arrive", 2 } };
+        static const std::pair<const char *, int> Nobodys[] = {
+            { "depart", 2 }, { "way", 3 }, { "adrift", 2 }, { "repair", 2 }, { "arrive", 2 } };
+        for ( int i = 0; i < Plain; ++i )
+            add( "", "plain" + std::to_string( i ) + ".frag" );
+        for ( int s = 0; s < ships; ++s )
+            for ( const auto &h : Hers )
+                for ( int k = 0; k < h.second && !( without && without( s, h.first ) ); ++k )
+                    add( std::string( h.first ) + ":Ship" + std::to_string( s ),
+                         h.first + std::to_string( k ) + ".frag" );
+        for ( const auto &h : Nobodys )
+            for ( int k = 0; k < h.second; ++k )
+                add( std::string( h.first ) + ":*", std::string( "any-" ) + h.first + std::to_string( k ) + ".frag" );
+        for ( int s = 1; s < ships; ++s )
+            add( "meet:Ship0+Ship" + std::to_string( s ), "lounge.frag" );
+        for ( int s = 1; s + 1 < ships; s += 2 )
+            add( "meet:Ship" + std::to_string( s ) + "+Ship" + std::to_string( s + 1 ), "storm.frag" );
+        memory.setCapacity( 160 );
+        planner.setRate( 12.f );
+    }
+    /**  A random number.
+     *
+     * @return
+     *   0..1.
+     **/
+    float uni()
+    {
+        lcg = lcg * 1664525u + 1013904223u;
+        return static_cast<float>( lcg >> 8 ) / 16777216.f;
+    }
+    /**  The place of a word among the chapters.
+     *
+     * @param word  The chapter's name, or "rests". (in)
+     *
+     * @return
+     *   0..7, or -1 for another word.
+     **/
+    static int chapterOf( const std::string &word )
+    {
+        static const char *Words[] = { "departure", "passage", "abroad", "trouble", "repair", "homeward", "arrival",
+                                       "rests" };
+        for ( int c = 0; c < 8; ++c )
+            if ( word == Words[c] )
+                return c;
+        return -1;
+    }
+    /**  The stage a scene of the fleet belongs to.
+     *
+     * @param file  Its shader file. (in)
+     *
+     * @return
+     *   "depart", "way" (also a scene that shows two ships), ...
+     **/
+    static std::string stageOf( const std::string &file )
+    {
+        if ( file == "lounge.frag" || file == "storm.frag" )
+            return "way";
+        const size_t from = file.compare( 0, 4, "any-" ) == 0 ? 4 : 0;
+        return file.substr( from, file.find_first_of( "0123456789" ) - from );
+    }
+    /**  Reads where the stories stand.
+     *
+     * @return
+     *   Ship -> the chapter that comes next.
+     **/
+    std::map<std::string, int> read() const
+    {
+        std::map<std::string, int> now;
+        for ( const std::string &s : planner.stories() )
+            now[s.substr( 0, s.find( ':' ) )] = chapterOf( s.substr( s.find( ':' ) + 1 ) );
+        return now;
+    }
+    /** Notes the voyage that has just begun, and checks that it tells what comes next. */
+    void noteVoyage()
+    {
+        Voyage            v;
+        const std::string text = planner.text();
+        v.ship = text.substr( 0, text.find( ':' ) );
+        v.chapter = planner.chapter();
+        v.met = planner.met();
+        for ( size_t from = text.find( ": " ) + 2; from < text.size(); )
+        {
+            const size_t to = std::min( text.find( " > ", from ), text.size() );
+            v.files.push_back( text.substr( from, to - from ) );
+            from = to + 3;
+        }
+        const int due = next.count( v.ship ) && next[v.ship] < 7 ? next[v.ship] : 0;
+        if ( !v.chapter.empty() )
+            order = order && ( gaps ? chapterOf( v.chapter ) >= due : chapterOf( v.chapter ) == due );
+        if ( !v.met.empty() )
+            well = well && next.count( v.met ) && next[v.met] >= 1 && next[v.met] <= 6 && next[v.met] != 4;
+        voyages.push_back( v );
+    }
+    /** Follows a change of the stories: one ship has come one chapter further, or a meeting has changed the turns. */
+    void noteChange()
+    {
+        const std::map<std::string, int> now = read();
+        int                              running = 0, moved = 0;
+        for ( const auto &s : now )
+        {
+            running += s.second < 7 ? 1 : 0;
+            const int was = next.count( s.first ) ? next[s.first] : 0;
+            if ( s.second == was )
+                continue;
+            ++moved;
+            order = order && ( gaps || ( s.second == was % 7 + 1 && s.first == voyages.back().ship ) );
+        }
+        order = order && ( gaps || moved <= 1 );
+        told += moved;
+        most = std::max( most, running );
+        next = now;
+    }
+    /**  One scene change: the scene to come has come on, and the one after it is chosen.
+     *
+     * @param drop  How often a drop lands on a scene of a voyage, 0..1. (in)
+     **/
+    void step( float drop = 0.1f )
+    {
+        const int  begun = planner.count(), ago = memory.since( files[act] );
+        const bool was = planner.underWay();
+        planner.noteShown();
+        memory.push( files[act] );
+        int after = planner.follow( act );
+        if ( planner.count() != begun )
+            noteVoyage();
+        if ( was || planner.underWay() )
+            span = span && ( ago < 0 || ago >= Span );
+        if ( planner.takeChange() )
+            noteChange();
+        if ( planner.underWay() && !voyages.back().chapter.empty() )
+        {
+            // The first scene of the chapter's stage is where a drop goes, until it is on.
+            static const char *Turns[] = { "way", "jump", "far", "trouble", "repair", "jump", "arrive" };
+            const Voyage      &v = voyages.back();
+            const std::string  stage = Turns[chapterOf( v.chapter )];
+            size_t             at = 0, on = 0;
+            while ( at < v.files.size() && stageOf( v.files[at] ) != stage )
+                ++at;
+            while ( on < v.files.size() && v.files[on] != files[act] )
+                ++on;
+            const int leap = planner.leap();
+            turn = turn && ( leap >= 0 ? on < at && files[leap] == v.files[at] : on >= at );
+            if ( leap >= 0 && uni() < drop )
+            {
+                after = leap;
+                ++drops;
+            }
+        }
+        if ( after < 0 )
+        {
+            after = static_cast<int>( uni() * static_cast<float>( Plain ) );
+            const int first = planner.begin( static_cast<unsigned>( after ),
+                                             [this]( unsigned e )
+            {
+                const int age = memory.since( files[e] );
+                return age < 0 ? static_cast<int>( VoyagePlanner::Fresh ) : ( age < Span ? 0 : age );
+            },
+                                             [this]()
+            { return uni(); } );
+            after = first >= 0 ? first : after;
+            if ( next.empty() )
+                next = read(); // without a memory the first stories are under way already
+        }
+        act = static_cast<unsigned>( after );
+    }
+};
+
+/**  The ships' stories (VoyagePlanner.h, StoryBench): 12000 scene changes with the show's no-repeat memory, a drop now
+ * and then.
+ *
+ * What must hold: a ship tells her chapters in order, and from the first again only after a long rest; other ships'
+ * voyages lie between two chapters; five stories run side by side at most; a chapter's scenes follow its recipe; a drop
+ * goes to its turning point; ships meet only while both are on their way, and the one met soon goes on; no scene comes
+ * back too soon.  And all of it goes on after a restart, with scenes and ships gone, and after a jump by hand.
+ **/
+void storyChecks()
+{
+    printf( "\nthe ships' stories (VoyagePlanner.h)\n" );
+    StoryBench b;
+    b.planner.restore( {} );
+    check( b.planner.telling() && b.planner.stories().empty(), "ships with the scenes of every chapter have stories" );
+    for ( int i = 0; i < 500 && b.voyages.empty(); ++i )
+        b.step();
+    std::set<int> apiece;
+    for ( const auto &s : b.next )
+        apiece.insert( s.second );
+    check( !b.voyages.empty() && b.voyages.front().chapter == "departure" && b.next.size() == apiece.size()
+               && static_cast<int>( apiece.size() ) == VoyagePlanner::MaxRunning,
+           "without a memory the stories are under way, each at another chapter; the first ship casts off" );
+    for ( int i = 0; i < 12000; ++i )
+        b.step();
+    const int n = static_cast<int>( b.voyages.size() );
+    check( n > 500 && b.told >= n - 1, "voyages come, and every one of them tells a chapter",
+           std::to_string( n ) + " voyages, " + std::to_string( b.told ) + " chapters" );
+    check( b.order, "a ship's voyages tell her chapters in order" );
+
+    static const std::map<std::string, std::vector<std::string>> Shape = {
+        { "departure", { "depart", "depart", "way", "way", "way" } },
+        { "passage", { "way", "way", "way", "jump", "far" } },
+        { "abroad", { "way", "far", "far", "far", "far" } },
+        { "trouble", { "way", "trouble", "trouble", "adrift", "adrift" } },
+        { "repair", { "repair", "repair", "repair", "repair", "way" } },
+        { "homeward", { "far", "way", "way", "jump", "way" } },
+        { "arrival", { "way", "way", "arrive", "arrive", "arrive" } } };
+    bool                       shape = true, apart = true, rest = true, seldom = true;
+    int                        homes = 0, met = 0, soon = 0, lengths[6] = {}, since = VoyagePlanner::MeetRest;
+    std::map<std::string, int> home; // per ship: how many stories had ended when hers did
+    for ( int i = 0; i < n; ++i )
+    {
+        const StoryBench::Voyage &v = b.voyages[i];
+        size_t                    at = 0;
+        int                       strangers = 0;
+        for ( size_t k = 0; k < v.files.size(); ++k )
+        {
+            const std::vector<std::string> &s = Shape.at( v.chapter );
+            while ( at < s.size() && s[at] != StoryBench::stageOf( v.files[k] ) )
+                ++at;
+            shape = shape && at++ < s.size()
+                    && std::find( v.files.begin(), v.files.begin() + static_cast<int>( k ), v.files[k] )
+                           == v.files.begin() + static_cast<int>( k );
+            strangers += v.files[k].compare( 0, 4, "any-" ) == 0 ? 1 : 0;
+        }
+        shape = shape && v.files.size() >= 3 && v.files.size() <= 5 && strangers <= ( v.files.size() == 5 ? 2 : 1 );
+        ++lengths[std::min<size_t>( v.files.size(), 5 )];
+        for ( int k = std::max( i - VoyagePlanner::Between, 0 ); k < i; ++k )
+            apart = apart && b.voyages[k].ship != v.ship;
+        if ( v.chapter == "departure" && home.count( v.ship ) )
+            rest = rest && homes - home[v.ship] >= 3; // twelve ships, five on their way: three others come home first
+        if ( v.chapter == "arrival" )
+            home[v.ship] = ++homes;
+        ++since;
+        if ( v.met.empty() || i + 3 >= n )
+            continue;
+        ++met;
+        seldom = seldom && since > VoyagePlanner::MeetRest;
+        since = 0;
+        for ( int k = i + 1; k <= i + 3; ++k )
+            if ( b.voyages[k].ship == v.met )
+            {
+                ++soon;
+                break;
+            }
+    }
+    check( shape && lengths[3] > 0 && lengths[4] > 0 && lengths[5] > 0,
+           "a chapter's scenes follow its recipe: three to five, no file twice, one without the ship (of five: two)" );
+    check( apart && b.most == VoyagePlanner::MaxRunning,
+           "other ships' voyages lie between two chapters; five stories run side by side" );
+    check( homes > 50 && rest, "stories end, and a ship that came home rests while others come home",
+           std::to_string( homes ) + " ended" );
+    check( b.well && seldom && met > n / 10 && soon > met * 3 / 4,
+           "now and then ships on their way meet, and the one met soon goes on",
+           std::to_string( met ) + " meetings, " + std::to_string( soon ) + " soon" );
+    check( b.turn && b.drops > 50, "a drop goes to the chapter's turning point, and only from before it",
+           std::to_string( b.drops ) );
+    check( b.span, "no scene of a chapter was on within the last forty scenes" );
+
+    // A restart: the list goes to a new planner, and every story goes on where it stood.
+    const std::vector<std::string> kept = b.planner.stories();
+    StoryBench                     again;
+    again.planner.restore( kept );
+    again.memory.assign( b.memory.names() );
+    again.next = again.read();
+    again.lcg = 4711u;
+    const std::string last = kept.back().substr( 0, kept.back().find( ':' ) );
+    const bool        same = kept.size() > 5 && again.planner.stories() == kept && !again.planner.takeChange();
+    for ( int i = 0; i < 2000; ++i )
+        again.step();
+    check( same && again.order && again.voyages.size() > 100 && again.voyages.front().ship != last,
+           "after a restart the stories go on where they stood" );
+
+    // Scenes and ships are gone, and the list holds what no preset knows.
+    StoryBench lost( []( int ship, const std::string &stage )
+    {
+        return ship == 3 || ( ship == 4 && ( stage == "trouble" || stage == "adrift" ) )
+               || ( ship == 5 && stage == "arrive" );
+    } );
+    lost.gaps = true;
+    lost.planner.restore( { "Ship3:repair", "Ship4:trouble", "Ship5:arrival", "Ship6:passage", "Ship6:abroad", "Ship7",
+                            ":trouble", "Ship8:nowhere", "Elsewhere:abroad", "" } );
+    const std::vector<std::string> known = lost.planner.stories();
+    lost.next = lost.read();
+    for ( int i = 0; i < 6000; ++i )
+        lost.step();
+    bool gone = true, on = false, anew = false;
+    for ( const StoryBench::Voyage &v : lost.voyages )
+    {
+        gone = gone && v.ship != "Ship3" && v.met != "Ship3" && !( v.ship == "Ship4" && v.chapter == "trouble" )
+               && !( v.ship == "Ship5" && v.chapter == "arrival" );
+        on = on || ( v.ship == "Ship4" && v.chapter == "repair" );
+        anew = anew || ( v.ship == "Ship5" && v.chapter == "departure" );
+    }
+    check( known == std::vector<std::string>( { "Ship4:trouble", "Ship5:arrival", "Ship6:passage" } ),
+           "the memory leaves out ships and chapters the preset does not know" );
+    check( gone && on && anew && lost.order, "a chapter without scenes is passed over, and the story goes on" );
+
+    // A jump by hand in the middle: before its turning point the chapter comes again, behind it the next one does.
+    bool broken = true;
+    for ( int k = 0; k < 40; ++k )
+    {
+        const bool before = k % 2 == 0;
+        do
+            again.step( 0.f );
+        while ( !again.planner.underWay() || ( again.planner.leap() >= 0 ) != before );
+        const std::string ship = again.voyages.back().ship;
+        const int         c = StoryBench::chapterOf( again.voyages.back().chapter );
+        again.act = static_cast<unsigned>( k );
+        again.step( 0.f );
+        const std::map<std::string, int> now = again.read();
+        const int                        stands = now.count( ship ) ? now.at( ship ) : 0;
+        broken = broken && !again.planner.underWay() && stands == ( before ? c : c + 1 );
+    }
+    check( broken && again.order, "a jump by hand ends the voyage; its chapter comes again unless its point was on" );
+
+    // Without stories, and with too few ships for them.
+    StoryBench off, few( nullptr, VoyagePlanner::Fleet - 1 );
+    off.planner.setStories( false );
+    off.planner.restore( kept );
+    few.planner.restore( kept );
+    bool alone = !off.planner.telling() && !few.planner.telling() && off.planner.stories().empty();
+    for ( int i = 0; i < 2000; ++i )
+    {
+        off.step();
+        few.step();
+    }
+    for ( const StoryBench *s : { &off, &few } )
+        for ( const StoryBench::Voyage &v : s->voyages )
+        {
+            alone = alone && v.chapter.empty() && v.met.empty();
+            for ( const std::string &f : v.files )
+            {
+                const std::string stage = StoryBench::stageOf( f );
+                alone = alone && ( stage == "depart" || stage == "way" || stage == "jump" || stage == "far" );
+            }
+        }
+    check( alone && off.voyages.size() > 50, "switched off, or with too few ships, every voyage stands alone" );
 }
 
 /**  The harmonic change, end to end: a held chord must stay quiet, a chord change must swell and advance the harmony.
@@ -2323,17 +3402,17 @@ void delayChecks()
         }
         ScoreCueFile &file = ScoreCueFile::instance();
         file.load( path );
-        file.setDelay( 0.5 );
-        file.setClock( 1.2 );
-        const int first = file.feed();
-        file.setClock( 1.6 );
-        const int second = file.feed();
-        file.setDelay( 0.0 );
+        cues.setDelay( 0.08f );
+        file.setClock( 1.01 );
+        const int  went = file.feed();
+        const bool soon = cues.drain( 0.016f ).drop;
+        std::this_thread::sleep_for( std::chrono::milliseconds( 120 ) );
+        const bool then = cues.drain( 0.016f ).drop;
         file.reset();
-        ScoreCues::instance().reset();
+        cues.reset();
         QFile::remove( path );
-        check( first == 1 && second == 1, "a cue file with 0.5 s of delay: the drop at 1.0 s goes in at 1.5 s",
-               std::to_string( first ) + " then " + std::to_string( second ) );
+        check( went == 2 && !soon && then,
+               "a cue file's drop waits for the same 80 ms after the WAV has reached it, and no longer" );
     }
 }
 
@@ -2475,7 +3554,8 @@ void modulationChecks()
         const std::vector<modscan::Literal> pick = sc.pickLiterals( 6 );
         const std::string                   re = sc.rewrite( pick );
         check( !pick.empty()
-                   && re.find( "uniform float kmodC_[" + std::to_string( pick.size() ) + "];" ) != std::string::npos
+                   && re.find( "uniform float kmodC_[" + std::to_string( modscan::Scan::slotsOf( pick ) ) + "];" )
+                          != std::string::npos
                    && re.find( "(6.3*(1.0+kmodC_[" ) != std::string::npos
                    && re.find( "#version 330 core\nuniform float kmodC_" ) != std::string::npos,
                "the rewrite declares the slots after #version and wraps the chosen constants" );
@@ -2689,6 +3769,705 @@ void modulationChecks()
         check( p.ramp( 0.f ) == 0.f && p.ramp( 1.f ) == 0.f && p.ramp( p.fadeIn + 1.f ) == 1.f
                    && p.ramp( 3.f ) < p.ramp( 6.f ),
                "the patch fades in from nothing over its first seconds" );
+    }
+}
+
+/**  The scene as an instrument (MusicPatch.h), docs/engine-internals.md (120): what two tiny pictures tell about a
+ * place, what is heard as a voice, and which voice gets which place.
+ **/
+void musicPatchChecks()
+{
+    printf( "\nthe scene as an instrument (MusicPatch.h)\n" );
+    namespace mp = musicpatch;
+    // A picture of soft shapes, and what happens to it when a place moves by k: u, v in screen heights from the middle.
+    constexpr int W = 120, H = 68;
+    const auto    paint = [&]( const std::function<void( float &, float & )> &warp, float gain )
+    {
+        std::vector<float> p( static_cast<size_t>( W * H * 4 ), 1.f );
+        for ( int y = 0; y < H; ++y )
+            for ( int x = 0; x < W; ++x )
+            {
+                float u = ( static_cast<float>( x ) + 0.5f - 0.5f * W ) / H,
+                      v = ( static_cast<float>( y ) + 0.5f - 0.5f * H ) / H;
+                warp( u, v );
+                const float l = 0.45f + 0.16f * std::sin( 9.f * u + 2.f * v )
+                                + 0.14f * std::sin( 11.f * v - 3.f * u + 1.f ) + 0.1f * std::sin( 17.f * u + 13.f * v );
+                for ( size_t c = 0; c < 3; ++c )
+                    p[static_cast<size_t>( 4 * ( y * W + x ) ) + c] = l * gain;
+            }
+        return p;
+    };
+    const auto effect = [&]( const std::function<void( float &, float &, float )> &warp, float gain )
+    {
+        const float k = 0.01f;
+        const auto  a = paint( [&]( float &u, float &v )
+        { warp( u, v, k ); }, 1.f + gain * k );
+        const auto  b = paint( [&]( float &u, float &v )
+        { warp( u, v, -k ); }, 1.f - gain * k );
+        return mp::measure( a.data(), b.data(), W, H, k );
+    };
+    // The measuring run's judgement of a sweep (PlaceProbe.h): what moves on is smooth, however sharp its edges and
+    // however fast it is; a tile that turns its colour at one step jumps there, at whatever part of the step, and ends
+    // the way; a picture that is another one at every step is found by the steps of a sixteenth.  And a wave round the
+    // centre looks the same wherever its angle jumps by a whole turn, until its number is no longer whole.
+    {
+        constexpr int PW = 160, PH = 96, Steps = 24;
+        const auto    sweep = []( const std::function<float( float, float, float )> &light, bool all = false )
+        {
+            return placeprobe::sweep(
+                [&]( const std::vector<float> &at, const std::function<void( const unsigned char * )> &look )
+            {
+                std::vector<unsigned char> px;
+                px.reserve( static_cast<size_t>( PW * PH * 4 ) * at.size() );
+                for ( float k : at )
+                    for ( int y = 0; y < PH; ++y )
+                        for ( int x = 0; x < PW; ++x )
+                        {
+                            const float l = light( static_cast<float>( x ), static_cast<float>( y ), k );
+                            const auto  b = static_cast<unsigned char>( 255.f * std::clamp( l, 0.f, 1.f ) );
+                            px.insert( px.end(), { b, b, b, 255 } );
+                        }
+                look( px.data() );
+            },
+                0.5f * Steps, Steps, PW, PH, all ); // a step is 1
+        };
+        const auto tile = []( float x, float y )
+        { return static_cast<int>( std::floor( x / 13.f ) ) * 7 + static_cast<int>( std::floor( y / 13.f ) ); };
+        const placeprobe::SweepS soft = sweep( []( float x, float y, float at )
+        { return 0.5f + 0.4f * std::sin( 0.3f * ( x + 0.8f * at ) ) * std::sin( 0.23f * y + 0.05f * at ); } );
+        const placeprobe::SweepS sharp = sweep( [&]( float x, float y, float at )
+        { return ( tile( x + 0.7f * at, y + 0.3f * at ) & 1 ) ? 0.9f : 0.1f; } );
+        const placeprobe::SweepS fast = sweep( []( float x, float, float at )
+        {
+            const float u = ( x + 17.f * at ) / 90.f; // farther in a step than a step's neighbourhood reaches
+            return u - std::floor( u ) < 0.5f ? 0.9f : 0.1f;
+        } );
+        const placeprobe::SweepS pops = sweep( [&]( float x, float y, float at )
+        { return tile( x, y ) == 23 && at > 3.6f ? 0.8f : 0.3f + 0.005f * at; } );
+        const placeprobe::SweepS chaos = sweep( [&]( float x, float y, float at )
+        {
+            const float n = std::sin( static_cast<float>( tile( x, y ) ) * 12.9898f * ( 1.f + 0.05f * at ) )
+                            * 43758.547f;
+            return n - std::floor( n );
+        } );
+        const auto               round = []( float whole, float cut )
+        {
+            std::vector<unsigned char> px;
+            px.reserve( static_cast<size_t>( PW * PH * 4 ) );
+            for ( int y = 0; y < PH; ++y )
+                for ( int x = 0; x < PW; ++x )
+                {
+                    const float angle = std::atan2( static_cast<float>( y ) - 0.5f * PH + 0.5f,
+                                                    static_cast<float>( x ) - 0.5f * PW + 0.5f );
+                    const float turned = angle < 3.1415927f * ( cut - 1.f ) ? angle + 6.2831853f : angle;
+                    const auto  b = static_cast<unsigned char>( 127.5f + 120.f * std::sin( whole * turned ) );
+                    px.insert( px.end(), { b, b, b, 255 } );
+                }
+            return px;
+        };
+        const auto differs = [&]( float whole )
+        {
+            const std::vector<unsigned char> left = round( whole, 0.f ), right = round( whole, 1.f );
+            return placeprobe::differs( left.data(), right.data(), PW, PH );
+        };
+        const int whole = differs( 12.f ), seam = differs( 12.4f );
+        char      j[300];
+        snprintf(
+            j, sizeof j,
+            "free %.0f waves, %.0f sharp tiles, %.0f fast bars (%d looked at), %.2f one tile that turns (%d texels), "
+            "chaos %d (stays %.2f), seam %d against %d",
+            soft.free, sharp.free, fast.free, fast.looked, pops.free, pops.hard, chaos.fine, chaos.stay, seam, whole );
+        check( soft.free == 12.f && soft.fine == 0 && soft.stay < 0.12f && sharp.free == 12.f && sharp.fine == 0
+                   && fast.free == 12.f && fast.looked > 0 && std::fabs( pops.free - 3.55f ) < 0.1f && pops.hard > 80
+                   && pops.fine == 0 && chaos.fine > 1000 && chaos.stay > 0.5f && seam > 500 && whole == 0,
+               "a sweep tells what moves on from what jumps", j );
+        // Stars of three texels: one after the other goes on, or all of them wander.
+        const auto star = [&]( float x, float y, float at, bool wander )
+        {
+            float l = 0.2f;
+            for ( int k = 0; k < 24; ++k )
+            {
+                const float sx = 14.f + 19.f * static_cast<float>( k % 8 ) + ( wander ? 0.9f * at : 0.f ),
+                            sy = 18.f + 27.f * static_cast<float>( k / 8 ),
+                            r = std::max( std::fabs( x - sx ), std::fabs( y - sy ) );
+                if ( r < 1.5f && ( wander || at > static_cast<float>( k ) - 11.5f ) )
+                    l = 0.9f;
+            }
+            return l;
+        };
+        const placeprobe::SweepS blink = sweep( [&]( float x, float y, float at )
+        { return star( x, y, at, false ); } );
+        const placeprobe::SweepS wander = sweep( [&]( float x, float y, float at )
+        { return star( x, y, at, true ); } );
+        // A net of thin lines that wanders, one that springs once by six texels, and tiles that wander and spring.
+        const auto net = []( float x, float y )
+        { return std::fmod( x + 400.f, 23.f ) < 1.f || std::fmod( y + 400.f, 19.f ) < 1.f ? 0.8f : 0.1f; };
+        const placeprobe::SweepS wanders = sweep( [&]( float x, float y, float at )
+        { return net( x + 0.6f * at, y + 0.4f * at ); } );
+        const placeprobe::SweepS springs = sweep( [&]( float x, float y, float at )
+        { return net( x + ( at > 5.3f ? 6.f : 0.f ), y ); } );
+        const placeprobe::SweepS both = sweep( [&]( float x, float y, float at )
+        { return ( tile( x + 0.7f * at + ( at > 5.3f ? 6.f : 0.f ), y + 0.3f * at ) & 1 ) ? 0.9f : 0.1f; } );
+        snprintf( j, sizeof j, "free %.0f a net that wanders, %.2f one that springs, %.2f tiles that do both",
+                  wanders.free, springs.free, both.free );
+        check( wanders.free == 12.f && std::fabs( springs.free - 5.25f ) < 0.1f && std::fabs( both.free - 5.25f ) < 0.1f
+                   && std::fabs( springs.ends - 5.3f ) < 0.1f,
+               "thin lines that spring are found, and a jump in the middle of a motion", j );
+        // A knob that switches twice.
+        const placeprobe::SweepS twice = sweep( [&]( float x, float y, float at )
+        { return at > 3.6f && x < 60.f ? 0.8f : at < -7.4f && y < 40.f ? 0.7f
+                                                                       : 0.3f + 0.005f * at; }, true );
+        snprintf( j, sizeof j, "%d dots go on (24), %d of those that wander; %d jumps of a knob, at %.2f and %.2f",
+                  blink.pops, wander.pops, static_cast<int>( twice.cuts.size() ),
+                  twice.cuts.empty() ? 0.f : *std::min_element( twice.cuts.begin(), twice.cuts.end() ),
+                  twice.cuts.empty() ? 0.f : *std::max_element( twice.cuts.begin(), twice.cuts.end() ) );
+        check( blink.pops > 18 && blink.pops < 30 && wander.pops < 3 && twice.cuts.size() == 2
+                   && std::fabs( std::max( twice.cuts[0], twice.cuts[1] ) - 3.6f ) < 0.08f
+                   && std::fabs( std::min( twice.cuts[0], twice.cuts[1] ) + 7.4f ) < 0.08f,
+               "dots that blink are told from dots that move, and every jump of a knob is found", j );
+    }
+    // What the scan says for the measuring run: the clock's round, the two ends of a ramp, what scales the photo.
+    {
+        const std::string                   src = "#version 330 core\n"
+                                                  "out vec4 FragColor;\n"
+                                                  "uniform vec2 resolution;\n"
+                                                  "uniform float sceneTime;\n"
+                                                  "uniform sampler2D tex0;\n"
+                                                  "vec3 img( vec2 uv ) { return texture( tex0, uv ).rgb; }\n"
+                                                  "void main()\n"
+                                                  "{\n"
+                                                  "    vec2 p = ( gl_FragCoord.xy - 0.5 * resolution ) / resolution.y;\n"
+                                                  "    vec3 c = img( p * 0.83 + 0.5 );\n"
+                                                  "    float a = atan( p.y, p.x );\n"
+                                                  "    float s = fract( 0.21 * sceneTime + length( p ) * 1.37 );\n"
+                                                  "    c *= smoothstep( 0.31, 0.62, s ) * ( 0.7 + 0.23 * sin( 3.0 * a ) );\n"
+                                                  "    FragColor = vec4( c, 1.0 );\n"
+                                                  "}\n";
+        const modscan::Scan                 scan( src );
+        const std::vector<modscan::Literal> lits = scan.allNumbers( 72 );
+        const auto                          slot = [&]( double v )
+        {
+            for ( const modscan::Literal &l : lits )
+                if ( std::fabs( l.value - v ) < 1e-6 )
+                    return l.slot;
+            return -1;
+        };
+        const auto view = [&]( double v )
+        {
+            for ( const modscan::Literal &l : lits )
+                if ( std::fabs( l.value - v ) < 1e-6 && scan.movesView( l.tok ) )
+                    return true;
+            return false;
+        };
+        const auto        rivals = scan.rivals( lits );
+        const auto        sites = scan.sites();
+        const std::string text = scan.rewrite( lits, true );
+        const auto        has = [&]( const char *what )
+        { return text.find( what ) != std::string::npos; };
+        check( view( 0.83 ) && !view( 1.37 ) && !view( 0.23 ), "a number that scales the photo is known as one" );
+        check( rivals.size() == 1 && slot( 0.31 ) >= 0
+                   && rivals[0] == std::minmax( slot( 0.31 ), slot( 0.62 ) ),
+               "the two ends of a ramp are known as rivals" );
+        check( sites.size() == 1 && has( "kmodAtan( p.y, p.x )" ) && has( "fract( kmodSite( " ) && has( ", 1.0, 1 ))" )
+                   && has( "void kmodMain()" ) && has( "FragColor = kmodSeen" )
+                   && scan.rewrite( {} ) == src,
+               "the measuring run's handles stand in the source", sites.empty() ? "" : sites[0].text );
+    }
+    // A knob is still the knob behind a clamp(), a sine or an ease, and inside a function; a pattern of the place is
+    // not.
+    {
+        const modscan::Scan scan(
+            "#version 330 core\n"
+            "out vec4 FragColor;\n"
+            "uniform vec2 resolution;\n"
+            "uniform float zoomP;\n"
+            "uniform float turnP;\n"
+            "uniform float bendP;\n"
+            "uniform float edgeP;\n"
+            "uniform sampler2D tex0;\n"
+            "vec3 img( vec2 uv ) { return texture( tex0, uv ).rgb; }\n"
+            "float part( float x ) { return clamp( x, 0.0, 1.0 ); }\n"
+            "mat2 turned( float a ) { float c = cos( a ), s = sin( a ); return mat2( c, -s, s, c ); }\n"
+            "vec3 cell( vec2 q ) { return img( q * 0.77 + 0.5 ); }\n"
+            "void main()\n"
+            "{\n"
+            "    vec2 p = ( gl_FragCoord.xy - 0.5 * resolution ) / resolution.y;\n"
+            "    vec2 q = turned( 0.5 * part( turnP ) ) * p * ( 1.0 + 0.4 * part( zoomP ) );\n"
+            "    q += 0.02 * sin( 7.0 * p.yx * ( 1.0 + part( bendP ) ) );\n"
+            "    vec3 c = img( q ) * part( 9.0 * ( length( p ) - 0.2 * part( edgeP ) ) );\n"
+            "    FragColor = vec4( 0.5 * c + 0.5 * cell( p ), 1.0 );\n"
+            "}\n" );
+        const auto view = [&]( const char *n )
+        { return scan.movesView( size_t( -1 ), n ); };
+        bool inside = false;
+        for ( const modscan::Literal &l : scan.allNumbers( 72 ) )
+            inside = inside || ( std::fabs( l.value - 0.77 ) < 1e-6 && scan.movesView( l.tok ) );
+        check( view( "zoomP" ) && view( "turnP" ) && !view( "bendP" ) && !view( "edgeP" ) && inside,
+               "a knob that zooms or turns the photo through a clamp or a sine is known, inside a function too",
+               std::string( view( "zoomP" ) ? "zoom " : "" ) + ( view( "turnP" ) ? "turn " : "" )
+                   + ( view( "bendP" ) ? "bend " : "" ) + ( view( "edgeP" ) ? "edge " : "" )
+                   + ( inside ? "0.77" : "" ) );
+    }
+    // What is a factor of a position that starts anew at its end has to come out whole there.
+    {
+        const modscan::Scan scan( "#version 330 core\n"
+                                  "out vec4 FragColor;\n"
+                                  "uniform vec2 resolution;\n"
+                                  "uniform float sceneTime;\n"
+                                  "uniform float audioPhrasePos;\n"
+                                  "void main()\n"
+                                  "{\n"
+                                  "    vec2 p = ( gl_FragCoord.xy - 0.5 * resolution ) / resolution.y;\n"
+                                  "    float turn = 6.2831853 * 3.1 * audioPhrasePos;\n"
+                                  "    float front = fract( 0.21 * sceneTime ) * 1.43 - 0.7;\n"
+                                  "    float soft = 0.4 + 0.3 * sin( 6.2831853 * audioPhrasePos );\n"
+                                  "    float s = sin( p.x * 7.3 + turn ) + exp( -( p.y - front ) * ( p.y - front ) );\n"
+                                  "    FragColor = vec4( vec3( s * soft ), 1.0 );\n"
+                                  "}\n" );
+        const auto          offered = [&]( double v )
+        {
+            for ( const modscan::Literal &l : scan.pickLiterals( 12 ) )
+                if ( std::fabs( l.value - v ) < 1e-6 )
+                    return true;
+            return false;
+        };
+        check( offered( 7.3 ) && offered( 0.3 ) && !offered( 3.1 ) && !offered( 1.43 ),
+               "a factor of what starts anew at its end stays as it is" );
+        const char *end = nullptr;
+        bool        same_number = true;
+        for ( const char *s : { "0.42", "43758.5453", "-2.5E2", ".5", "3.", "1e-3", "6.2831853", "0.0001", "12" } )
+            same_number = same_number && modscan::number( s, &end ) == atof( s ) && *end == 0;
+        check( same_number && modscan::number( "0.38z", &end ) == 0.38 && *end == 'z',
+               "numbers are read alike in every language" );
+        placeprobe::KnownS::KnobS knob;
+        knob.cuts = { -0.5f, 0.6f };
+        float lo = 0.f, hi = 0.f, low = 0.f, high = 0.f;
+        knob.span( 0.1f, lo, hi );
+        knob.span( 0.59f, low, high );
+        float       wide = 0.9f, little = 0.1f;
+        const float middle = knob.rest( 0.5f, wide ), aside = knob.rest( 0.5f, little );
+        check( lo > -0.5f && lo < -0.4f && hi < 0.6f && hi > 0.5f && low == lo && high == 0.59f
+                   && std::fabs( middle - 0.05f ) < 1e-3f && std::fabs( middle + wide - hi ) < 1e-3f && little == 0.1f
+                   && std::fabs( aside + little - hi ) < 1e-3f,
+               "a knob knows the jumps to either side of it, and makes room between them" );
+    }
+    // A scene with a geometry of its own: the clock comes to the fragments through what the corners hand on, the two
+    // stages share the slots, and in front of the picture only what moves the eye or turns the bodies is the view.
+    {
+        const modscan::Scan corners( "#version 330 core\n"
+                                     "layout( location = 0 ) in vec4 attrA;\n"
+                                     "uniform mat4 projM;\n"
+                                     "uniform mat4 viewM;\n"
+                                     "uniform float sceneTime;\n"
+                                     "uniform float bulgeP;\n"
+                                     "uniform float camDistP;\n"
+                                     "uniform float spinP;\n"
+                                     "uniform float restP;\n"
+                                     "out vec3 vPos;\n"
+                                     "out float vGlow;\n"
+                                     "flat out int vWho;\n"
+                                     "void main()\n"
+                                     "{\n"
+                                     "    float yaw = spinP * 0.35 * sin( 0.2 * sceneTime );\n"
+                                     "    vec3 q = attrA.xyz * ( 1.0 + 0.27 * bulgeP * sin( attrA.w * 5.3 ) );\n"
+                                     "    q.xz = mat2( cos( yaw ), -sin( yaw ), sin( yaw ), cos( yaw ) ) * q.xz;\n"
+                                     "    vec3 cam = vec3( 0.0, 0.0, 4.7 * camDistP );\n"
+                                     "    vPos = q + vec3( 0.0, 0.0, 0.6 * sceneTime );\n"
+                                     "    vGlow = 0.5 + 0.41 * sin( attrA.w );\n"
+                                     "    vWho = gl_VertexID / 3;\n"
+                                     "    gl_Position = projM * viewM * vec4( q - cam, 1.0 );\n"
+                                     "}\n" );
+        const std::string   surface = "#version 330 core\n"
+                                      "in vec3 vPos;\n"
+                                      "in float vGlow;\n"
+                                      "out vec4 FragColor;\n"
+                                      "void main()\n"
+                                      "{\n"
+                                      "    float a = sin( vPos.z * 3.3 );\n"
+                                      "    float b = smoothstep( 0.17, 0.83, vGlow * 1.7 );\n"
+                                      "    FragColor = vec4( vec3( a * b ), 1.0 );\n"
+                                      "}\n";
+        const auto          clocks = corners.clockOuts();
+        const modscan::Scan fed( surface, true, clocks ), alone( surface );
+        const auto          offered = []( const modscan::Scan &sc, double v, bool as_view )
+        {
+            for ( const modscan::Literal &l : sc.allNumbers( 72 ) )
+                if ( std::fabs( l.value - v ) < 1e-6 )
+                    return !as_view || sc.movesView( l.tok );
+            return false;
+        };
+        const auto view = [&]( const char *n )
+        { return corners.movesView( size_t( -1 ), n ); };
+        check( clocks == std::vector<std::string>{ "vPos" } && !offered( fed, 3.3, false )
+                   && offered( fed, 1.7, false ) && offered( alone, 3.3, false ),
+               "a clock is followed from the corners to the fragments",
+               clocks.empty() ? "nothing carries it" : clocks[0] );
+        check( view( "camDistP" ) && view( "spinP" ) && !view( "bulgeP" ) && corners.uses( "bulgeP" )
+                   && !corners.uses( "restP" ) && offered( corners, 0.35, true ) && offered( corners, 4.7, true )
+                   && offered( corners, 0.27, false ) && !offered( corners, 0.27, true )
+                   && offered( corners, 5.3, false ) && !offered( corners, 5.3, true ),
+               "in front of the picture only the eye and the turning are the view",
+               std::string( view( "camDistP" ) ? "eye " : "" ) + ( view( "spinP" ) ? "turn " : "" )
+                   + ( view( "bulgeP" ) ? "bulge" : "" ) );
+        std::string              name, hash;
+        const placeprobe::KnownS line = placeprobe::KnownS::of(
+            "Scene3D/Bulge\t0123\t0.27:0.31/2/0.1/0/0.3 v0.27:0.12z/4/0.2/0/0.1 1.7:0.45/1/0/0/0.9\tbulgeP:0.80@0.250",
+            name, hash );
+        const std::vector<double> of_surface = line.values(), of_shape = line.values( true );
+        const auto                in_shape = corners.numbers( of_shape ), in_surface = fed.numbers( of_surface );
+        const std::string text = corners.rewrite( in_shape, false, 3 ), other = fed.rewrite( in_surface, false, 3 );
+        check( name == "Scene3D/Bulge" && line.numbers.size() == 3 && line.numbers[1].shape && line.numbers[1].still
+                   && !line.numbers[0].shape && line.numbers[2].gain == 0.9f && of_surface.size() == 3
+                   && of_shape.size() == 3 && in_shape.size() == 1 && in_shape[0].slot == 1 && in_surface.size() == 1
+                   && in_surface[0].slot == 2
+                   && text.find( "uniform float kmodC_[3]" ) != std::string::npos
+                   && text.find( "(0.27*(1.0+kmodC_[1]))" ) != std::string::npos
+                   && other.find( "uniform float kmodC_[3]" ) != std::string::npos
+                   && other.find( "(1.7*(1.0+kmodC_[2]))" ) != std::string::npos,
+               "the stages of a scene share the table's line and its slots" );
+    }
+    const mp::EffectS shift = effect( []( float &u, float &, float k )
+    { u += 0.5f * k; }, 0.f );
+    const mp::EffectS zoom = effect( []( float &u, float &v, float k )
+    { u *= 1.f + k; v *= 1.f + k; }, 0.f );
+    const mp::EffectS bright = effect( []( float &, float &, float ) {}, 1.f );
+    const mp::EffectS waves = effect( []( float &u, float &v, float k )
+    {
+        const float du = 0.5f * k * std::sin( 21.f * v ), dv = 0.5f * k * std::sin( 19.f * u );
+        u += du;
+        v += dv;
+    }, 0.f );
+    const mp::EffectS none = effect( []( float &, float &, float ) {}, 0.f );
+    // A picture that is zoomed behind rings that stand still, and a small thing that moves in a picture that does.
+    const auto behind = [&]( float k, bool rings )
+    {
+        std::vector<float> a = paint( [&]( float &u, float &v )
+        {
+            const float zoom = rings || ( std::fabs( u - 0.4f ) < 0.12f && std::fabs( v ) < 0.12f ) ? 1.f + k : 1.f;
+            u *= zoom;
+            v *= zoom;
+        }, 1.f );
+        for ( int y = 0; y < H && rings; ++y )
+            for ( int x = 0; x < W; ++x )
+            {
+                const float u = ( static_cast<float>( x ) + 0.5f - 0.5f * W ) / H,
+                            v = ( static_cast<float>( y ) + 0.5f - 0.5f * H ) / H;
+                if ( std::fmod( std::sqrt( u * u + v * v ), 0.12f ) < 0.035f )
+                    for ( size_t c = 0; c < 3; ++c )
+                        a[static_cast<size_t>( 4 * ( y * W + x ) ) + c] = 0.95f;
+            }
+        return a;
+    };
+    const auto judged = [&]( bool rings )
+    {
+        const auto a = behind( 0.01f, rings ), b = behind( -0.01f, rings );
+        return mp::measure( a.data(), b.data(), W, H, 0.01f );
+    };
+    const mp::EffectS ringed = judged( true ), small_part = judged( false );
+    // The same with a picture as rough as a photo, taken as the audition takes it: four points a texel.  All of it goes
+    // behind thin rings that stand; tiles of it go, each its own way; waves bend it.
+    const auto noise = []( float x, float y )
+    {
+        const int  i = static_cast<int>( std::floor( x ) ), j = static_cast<int>( std::floor( y ) );
+        const auto dot = []( int a, int b )
+        {
+            uint32_t r = static_cast<uint32_t>( a ) * 374761393u + static_cast<uint32_t>( b ) * 668265263u;
+            r = ( r ^ ( r >> 13 ) ) * 1274126177u;
+            return static_cast<float>( ( r ^ ( r >> 16 ) ) & 0xffffu ) / 65535.f;
+        };
+        float fx = x - static_cast<float>( i ), fy = y - static_cast<float>( j );
+        fx *= fx * ( 3.f - 2.f * fx );
+        fy *= fy * ( 3.f - 2.f * fy );
+        const float a = dot( i, j ) + ( dot( i + 1, j ) - dot( i, j ) ) * fx,
+                    b = dot( i, j + 1 ) + ( dot( i + 1, j + 1 ) - dot( i, j + 1 ) ) * fx;
+        return a + ( b - a ) * fy;
+    };
+    const auto rough = [&]( float k, int kind )
+    {
+        const bool         rings = kind == 0;
+        std::vector<float> a( static_cast<size_t>( W ) * H * 4, 0.f );
+        for ( int y = 0; y < 2 * H; ++y )
+            for ( int x = 0; x < 2 * W; ++x )
+            {
+                float       u = ( static_cast<float>( x ) + 0.5f - W ) / ( 2 * H ),
+                            v = ( static_cast<float>( y ) + 0.5f - H ) / ( 2 * H );
+                const float r = std::fmod( std::sqrt( u * u + v * v ), 0.12f );
+                const int   tile = static_cast<int>( std::floor( u / 0.12f ) ) * 7
+                                   + static_cast<int>( std::floor( v / 0.12f ) ) * 3;
+                const float along = kind == 1 ? std::sin( 2.4f * static_cast<float>( tile ) ) : std::sin( 21.f * v ),
+                            down = kind == 1 ? std::cos( 2.4f * static_cast<float>( tile ) ) : std::sin( 19.f * u );
+                u = rings ? u * ( 1.f + k ) : u + 0.5f * k * along;
+                v = rings ? v * ( 1.f + k ) : v + 0.5f * k * down;
+                float light = 0.f, much = 0.42f;
+                for ( float f : { 5.f, 11.f, 23.f, 47.f } )
+                {
+                    light += much * noise( f * u + 90.f, f * v + 70.f );
+                    much *= 0.62f;
+                }
+                for ( size_t c = 0; c < 4; ++c )
+                    a[static_cast<size_t>( 4 * ( y / 2 * W + x / 2 ) ) + c] +=
+                        0.25f * ( rings && r < 0.02f ? 0.95f : light );
+            }
+        return a;
+    };
+    const auto rough_effect = [&]( int kind )
+    {
+        const auto a = rough( 0.012f, kind ), b = rough( -0.012f, kind );
+        return mp::measure( a.data(), b.data(), W, H, 0.012f );
+    };
+    const mp::EffectS photo = rough_effect( 0 ), tiles = rough_effect( 1 ), bent = rough_effect( 2 );
+    char              d[200];
+    snprintf( d, sizeof d, "shift %.2f (0.5) as a whole %.2f, zoom as a whole %.2f, waves %.2f as a whole %.2f",
+              shift.whole, shift.glob, zoom.glob, waves.disp, waves.glob );
+    check( std::fabs( shift.whole - 0.5f ) < 0.1f && shift.glob > 0.85f && zoom.glob > 0.85f && waves.glob < 0.6f
+               && waves.disp > 0.1f && waves.disp < 0.9f,
+           "a place that shifts or zooms the whole picture is told from one that moves things in it", d );
+    snprintf( d, sizeof d, "behind rings %.2f as a whole by %.2f, a small part %.2f, its way %.2f", ringed.glob,
+              ringed.whole, small_part.glob, small_part.disp );
+    check( ringed.glob > 0.6f && small_part.glob < 0.35f && small_part.disp > 0.15f && small_part.disp < 0.8f,
+           "a zoom of the picture is known behind things that stand still, a small thing's way by itself", d );
+    snprintf( d, sizeof d, "behind rings %.2f as a whole, tiles that go each its own way %.2f, waves %.2f", photo.glob,
+              tiles.glob, bent.glob );
+    check( photo.glob > 0.5f && tiles.glob < 0.25f && bent.glob < 0.25f,
+           "and so it is with a picture as rough as a photo", d );
+    {
+        mp::PlaceS q;
+        q.effect.vis = 2.f;
+        q.effect.whole = 0.1f;
+        q.effect.glob = 0.9f;
+        q.effect.mean = 0.4f;
+        mp::PlaceS more = q;
+        q.look( none );
+        more.look( shift );
+        check( std::fabs( q.effect.vis - 1.6f ) < 1e-4f && q.effect.glob == 0.9f && q.effect.mean == 0.4f
+                   && more.effect.vis >= shift.vis && more.effect.whole >= shift.whole && more.shows == shift.vis
+                   && mp::Patch::reach( mp::FAST, q ) == 0.f,
+               "an empty picture does not open the way for a place" );
+    }
+    snprintf( d, sizeof d, "light %.2f by %.2f, nothing %.3f", bright.light, bright.gain, none.vis );
+    check( bright.light > 0.9f && std::fabs( bright.gain - 1.f ) < 0.15f && bright.disp < 0.1f && none.vis < 1e-4f
+               && shift.light < 0.3f,
+           "a place that only changes the light is known as one", d );
+    {
+        const mp::EffectS back = effect( []( float &u, float &, float k )
+        { u -= 0.2f * k; }, 0.f );
+        const mp::EffectS up = effect( []( float &, float &v, float k )
+        { v += 0.5f * k; }, 0.f );
+        const float       same = mp::alike( shift, back ),
+                          other = std::max( mp::alike( shift, bright ), mp::alike( waves, up ) );
+        snprintf( d, sizeof d,
+                  "a shift and a slower one back %.2f, a shift and light, waves and another shift at most %.2f", same,
+                  other );
+        check( same > 0.9f && other < 0.35f && mp::alike( shift, none ) == 0.f,
+               "two places that do the same are told from two that do different things", d );
+    }
+    {
+        const auto good = paint( []( float &, float & ) {}, 1.f ), dark = paint( []( float &, float & ) {}, 0.2f ),
+                   black = paint( []( float &, float & ) {}, 0.f );
+        check( mp::tried( good.data(), good.data(), good.data(), W, H ) == mp::HOLDS
+                   && mp::tried( good.data(), dark.data(), good.data(), W, H ) == mp::EMPTIES
+                   && mp::tried( dark.data(), dark.data(), dark.data(), W, H ) == mp::HOLDS
+                   && mp::tried( black.data(), black.data(), black.data(), W, H ) == mp::DARK,
+               "a picture that goes dark at the end of a place's way does not hold; one that is dark by itself does" );
+    }
+    {
+        auto              up = paint( []( float &u, float & )
+        { u += 0.005f; }, 1.f ),
+                          down = paint( []( float &u, float & )
+        { u -= 0.005f; }, 1.f );
+        const mp::EffectS clean = mp::measure( up.data(), down.data(), W, H, 0.01f );
+        up[4000] = std::nanf( "" );
+        down[8001] = -std::nanf( "" );
+        const mp::EffectS e = mp::measure( up.data(), down.data(), W, H, 0.01f );
+        snprintf( d, sizeof d, "shows %.3f, without it %.3f", e.vis, clean.vis );
+        check( std::isfinite( e.vis ) && std::isfinite( e.glob ) && std::fabs( e.vis - clean.vis ) < 0.5f * clean.vis,
+               "a texel that is no number does not spoil what a place says", d );
+    }
+    check( mp::ownVoices( "uniform float audioKick;\nuniform float audioSnare;\nfloat x = audioKick + audioKickX;" )
+               == 1u << mp::KICK,
+           "a uniform that is only declared does not count as shown" );
+
+    // Forty minutes of made-up music: a beat with a tune (parts A B A B ...), then a drone without drums, then silence.
+    const float   dt = 1.f / 60.f;
+    mp::Voices    v;
+    AudioFeatures f;
+    float         prev[mp::VOICE_COUNT] = {}, step[3] = {}, most = 0.f;
+    const auto    hear = [&]( int i )
+    {
+        const float t = static_cast<float>( i ) * dt;
+        const bool  beat = t < 1200.f, quiet = t > 2100.f;
+        f = AudioFeatures();
+        f.musicPresence = quiet ? 0.f : 1.f;
+        f.calm = beat ? 0.f : 1.f;
+        const float in_beat = std::fmod( t, 0.5f );
+        f.kickVis = beat ? std::exp( -in_beat / 0.12f ) : 0.f;
+        f.snareVis = beat ? std::exp( -std::fmod( t + 0.5f, 1.f ) / 0.12f ) : 0.f;
+        f.hatVis = beat ? 0.7f * std::exp( -std::fmod( t + 0.25f, 0.5f ) / 0.08f ) : 0.f;
+        const int note = i / 45; // jumps every 0.75 s
+        f.melodyConf = beat ? 0.9f : 0.f;
+        f.melodyLean = beat ? static_cast<float>( ( note * 7 ) % 5 - 2 ) * 0.4f : 0.f;
+        const int chord = i / 300; // a chord every 5 s
+        for ( int n : { 0, 4, 7 } )
+            f.chromaSlow[( n + 5 * chord ) % 12] = 0.8f;
+        f.centroidLean = 0.8f * std::sin( t * 0.21f );
+        f.roughness = 0.3f + 0.1f * std::sin( t * 0.17f );
+        f.stereoBalance = quiet ? 0.f : 0.3f * std::sin( t * 0.11f );
+        f.stereoWidth = 0.4f;
+        f.phrasePos = beat ? std::fmod( t, 16.f ) / 16.f : 0.f;
+        f.swell = 0.5f + 0.2f * std::sin( t * 0.09f );
+        f.sectionCount = i / ( 60 * 60 );
+        f.sectionId = f.sectionCount % 2;
+        f.sectionKnown = f.sectionCount > 1;
+    };
+    // Places: one shifts the picture, four move things in it, one changes the light, one does nothing, one is kept
+    // from the music.
+    std::vector<mp::PlaceS> places( 8 );
+    for ( size_t i = 0; i < places.size(); ++i )
+    {
+        places[i].index = static_cast<int>( i );
+        places[i].effect.vis = i == 6 ? 0.f : 2.f;
+        places[i].effect.disp = i == 5 ? 0.02f : 0.12f;
+        places[i].effect.glob = i == 0 ? 0.9f : 0.15f;
+        places[i].effect.whole = i == 0 ? 0.3f : 0.02f;
+        places[i].effect.gain = i == 5 ? 0.6f : 0.05f;
+        places[i].still = i == 7;
+    }
+    mp::Patch p, off;
+    p.start( 4711u, 1.f );
+    off.start( 4711u, 0.f );
+    p.setPlaces( places, 0u );
+    off.setPlaces( places, 0u );
+    float            at[8] = {}, jump = 0.f, beat_kick = 0.f, drone_kick = 0.f, still = 0.f, drone_routes = 0.f;
+    bool             camera = false, same = true, bounded = true, silent = true, mixed = false;
+    int              left = -1; // drums that still have a place forty seconds after the last one
+    std::vector<int> first[2];
+    const auto       wiring = [&]()
+    {
+        std::vector<int> w;
+        for ( const mp::RouteS &r : p.routes() )
+            if ( r.on )
+                w.push_back( r.voice * 100 + r.place );
+        std::sort( w.begin(), w.end() );
+        return w;
+    };
+    for ( int i = 0; i < 60 * 2400; ++i )
+    {
+        hear( i );
+        v.step( f, dt );
+        p.step( v, f, dt );
+        off.step( v, f, dt );
+        for ( int k = 0; k < mp::VOICE_COUNT; ++k )
+        {
+            const float x = v.value( k );
+            step[mp::voice( k ).speed] = std::max( step[mp::voice( k ).speed], std::fabs( x - prev[k] ) );
+            most = std::max( most, std::fabs( x ) );
+            prev[k] = x;
+        }
+        for ( int k = 0; k < 8; ++k )
+        {
+            const float x = p.at( k, v );
+            // (what a place's step does to the picture: a hit may change its contrast by a twelfth in a frame)
+            jump = std::max( jump, std::fabs( x - at[k] ) * places[static_cast<size_t>( k )].effect.vis );
+            bounded = bounded && std::fabs( x ) <= places[static_cast<size_t>( k )].most + 1e-5f;
+            silent = silent && off.at( k, v ) == 0.f;
+            at[k] = x;
+        }
+        for ( const mp::RouteS &r : p.routes() )
+            camera = camera || r.place == 0 || r.place >= 6;
+        const int sec = i / 60;
+        if ( i % 60 == 0 && sec % 60 == 50 && sec < 1200 ) // ten seconds before each part ends
+        {
+            const std::vector<int> w = wiring();
+            std::vector<int>      &kept = first[f.sectionId];
+            if ( kept.empty() )
+                kept = w;
+            same = same && kept == w;
+        }
+        if ( i == 60 * 1190 || i == 60 * 1240 )
+        {
+            int kinds[3] = {};
+            for ( const mp::RouteS &r : p.routes() )
+                kinds[mp::voice( r.voice ).speed] += r.on ? 1 : 0;
+            if ( i == 60 * 1190 )
+            {
+                beat_kick = v.alive( mp::KICK );
+                mixed = kinds[mp::FAST] > 0 && kinds[mp::MEDIUM] > 0 && kinds[mp::SLOW] > 0;
+            }
+            else
+                left = kinds[mp::FAST];
+        }
+        if ( i == 60 * 2090 )
+        {
+            drone_kick = v.alive( mp::KICK );
+            for ( const mp::RouteS &r : p.routes() )
+                drone_routes += r.on && r.voice <= mp::MELODY ? 1.f : 0.f;
+        }
+        if ( i > 60 * 2160 )
+            for ( float x : at )
+                still = std::max( still, std::fabs( x ) );
+    }
+    snprintf( d, sizeof d, "largest step a frame: hits %.3f, notes %.3f, slow %.4f; largest value %.2f", step[0],
+              step[1], step[2], most );
+    check( step[0] < 0.24f && step[1] < 0.06f && step[2] < 0.011f && most <= 1.001f,
+           "no voice jumps, though notes, chords and parts do", d );
+    snprintf(
+        d, sizeof d,
+        "kick %.2f with a beat, %.2f in the drone; routes of drums left after forty seconds %d, of drums and tune in "
+        "the end %.0f",
+        beat_kick, drone_kick, left, drone_routes );
+    check( beat_kick > 0.8f && drone_kick < 0.05f && left == 0 && drone_routes == 0.f,
+           "a voice that falls silent gives its place to one that lives", d );
+    check( mixed, "a beat, a tune and something slow each have a place" );
+    snprintf( d, sizeof d,
+              "largest change by one place in a frame %.3f of the contrast, after the music has ended %.4f", jump,
+              still );
+    check( jump < 0.09f && bounded && still < 0.01f,
+           "the places move without a jump, within their bounds, and rest in silence", d );
+    check( !camera,
+           "nothing plays the place that shifts the whole picture, the one that does nothing, the one held back" );
+    check( same && !first[0].empty() && first[0] != first[1],
+           "every part has its own wiring, and brings it back when it returns",
+           std::to_string( first[0].size() ) + " and " + std::to_string( first[1].size() ) + " routes, "
+               + std::to_string( p.wirings() ) + " wirings" );
+    check( silent, "no amount, no movement" );
+    // A place that plays is drawn in: the picture did not hold at the end of a longer way.
+    {
+        mp::PlaceS one;
+        one.effect.vis = 1.f;
+        one.effect.disp = 0.1f;
+        one.most = one.sure = 0.4f;
+        mp::Patch q;
+        q.start( 99u, 1.f );
+        q.setPlaces( { one }, 0u );
+        mp::Voices w;
+        float      was = 0.f, step1 = 0.f, step2 = 0.f, before = 0.f, after = 0.f;
+        for ( int i = 0; i < 60 * 120; ++i )
+        {
+            hear( i );
+            f.sectionCount = f.sectionId = 0;
+            if ( i == 60 * 80 )
+            {
+                one.most = one.sure = 0.05f;
+                q.setPlace( 0, one );
+            }
+            w.step( f, dt );
+            q.step( w, f, dt );
+            const float x = q.at( 0, w ), d1 = std::fabs( x - was );
+            was = x;
+            if ( i > 60 * 40 && i < 60 * 80 )
+            {
+                step1 = std::max( step1, d1 );
+                before = std::max( before, std::fabs( x ) );
+            }
+            else if ( i >= 60 * 80 && i < 60 * 81 )
+                step2 = std::max( step2, d1 );
+            else if ( i > 60 * 100 )
+                after = std::max( after, std::fabs( x ) );
+        }
+        snprintf( d, sizeof d, "up to %.3f by %.4f a frame; drawn in to %.3f, by %.4f a frame at first", before, step1,
+                  after, step2 );
+        check( before > 0.08f && after < 0.0501f && step2 < 1.2f * step1 + 1e-4f,
+               "a place whose way is cut short comes back without a jump", d );
     }
 }
 
@@ -2921,7 +4700,7 @@ void guardChecks()
                std::to_string( haze ) + ", " + std::to_string( dark ) + "; " + std::to_string( dim ) + ", "
                    + std::to_string( hues ) );
     }
-    // The next world of a lab, tried out of sight (EffectShader::stepTrial(), 24.12.2026): both photos should show it,
+    // The next world of a lab, tried out of sight (ChainLab::stepTrial(), 24.12.2026): both photos should show it,
     // after three rolls one of them is enough, and on a photo that shows nothing in any world the best of twelve is
     // taken.
     {
@@ -3864,11 +5643,29 @@ int runCueSelfTest()
             check( f.live && f.downbeat && f.section && f.drop && f.bar == 40
                        && f.sectionType == static_cast<int>( CueSectionE::DROP ) && f.keyPc == 9,
                    "and one frame carries the bar line, the section, the drop and the key" );
+
+            // What sounds comes the same way (ScoreNotes.h).
+            for ( const std::vector<char> &m : { soundMessage( "/noct/note", 17, 45.f, 0.6f, "drone" ),
+                                                 soundMessage( "/noct/layer", 3, 0.5f, 0.2f, "Air" ) } )
+                out.writeDatagram( m.data(), static_cast<qint64>( m.size() ), to, static_cast<quint16>( port ) );
+            clock.restart();
+            while ( ScoreCues::instance().accepted() < 7 && clock.elapsed() < 1000 )
+                QCoreApplication::processEvents( QEventLoop::AllEvents, 10 );
+            ScoreCues::instance().drain( 0.2f );
+            const ScoreNotes       &sound = ScoreCues::instance().notes();
+            const ScoreNotes::Note *drone = noteOf( sound, 17 );
+            check( drone != nullptr && drone->sender == 4 && drone->pitch == 45.f && drone->level > 0.5f
+                       && sound.layerAt( 3 ).level > 0.2f,
+                   "a note and a layer over the same socket sound" );
         }
     }
 
+    noteWireChecks();
+    noteCueChecks();
+    noteStateChecks();
     longRunChecks();
     voyageChecks();
+    storyChecks();
     harmonyChecks();
     inputChecks();
     drumChecks();
@@ -3885,10 +5682,12 @@ int runCueSelfTest()
     delayChecks();
     guardChecks();
     musicLightChecks();
+    musicPatchChecks();
     modulationChecks();
     depthChecks();
     contentChecks();
     evenTriangleChecks();
+    analysisChecks( check );
 
     printf( "\n%d passed, %d failed\n", g_passed, g_failed );
     return g_failed == 0 ? 0 : 1;

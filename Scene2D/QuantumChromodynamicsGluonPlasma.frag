@@ -147,7 +147,7 @@ void main()
     col += qcd_white * collision_burst;
 
     col = hueRot( col, audioChromaHue + hue );
-    col = pow( col, vec3( 0.85 ) ); // High contrast boost
+    col = pow( max( col, 0.0 ), vec3( 0.85 ) ); // High contrast boost
     col += vec3( 0.04, 0.02, 0.06 ) * audioSwell;
 
     // Catalogue review: soft-knee exposure — hot audio compresses

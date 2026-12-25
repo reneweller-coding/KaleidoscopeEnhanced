@@ -144,6 +144,6 @@ void main()
     float isco_glow = exp( -abs( r - r_isco ) * 20.0 ) * ( 0.8 + 2.0 * audioKick );
     final_col += imgPalette( 0.85 ) * isco_glow * shadow_mask;
 
-    final_col = pow( final_col, vec3( 0.88 ) );
+    final_col = pow( max( final_col, 0.0 ), vec3( 0.88 ) );
     fragColor = vec4( clamp( final_col, 0.0, 1.0 ), 1.0 );
 }

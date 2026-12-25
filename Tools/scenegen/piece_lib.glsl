@@ -3,6 +3,8 @@
 // coordinate shown there; gPcD is the distance to the nearest joint (in screen heights), gPcS the light on the piece and
 // gPcB how far the piece shows the second photo instead of the first.
 uniform vec4 pieceW;   // the world's cut (seed), the view of the pieces shown (seed), the next view (seed), the change to it 0..1
+uniform vec4 pieceBeat[16];   // what the music does to the parts of each sixteenth of the bar: the low, the middle, the high hit that falls there (it arrives
+                              // with the hit and lets go after it), and in calm music how loud the layer of the sound is that these parts belong to
 float gPcD = 9.0, gPcS = 1.0, gPcB = 0.0;
 // The pieces' own clock (follows the chain's time gT, integrated).
 float pcT() { return 9.0 * gT; }
@@ -18,6 +20,15 @@ float pcGo(vec2 c) { return pieceW.w <= 0.0 ? 0.0 : smoothstep(0.0, 1.0, clamp(p
 float pcH(vec2 c, float s) { return mix(hash21(c * 1.37 + s * 7.31 + pieceW.y * 3.17), hash21(c * 1.37 + s * 7.31 + pieceW.z * 3.17), pcGo(c)); }
 // Two such numbers.
 vec2 pcH2(vec2 c, float s) { return mix(hash22(c * 1.13 + s * 5.17 + pieceW.y * 2.71), hash22(c * 1.13 + s * 5.17 + pieceW.z * 2.71), pcGo(c)); }
+// What the music does to part id: every part has a place of its own in the bar, for as long as the world stands, so the pattern of
+// the drums wanders through the parts instead of moving them all at once.
+vec4 pcBeat(vec2 id) { return pieceBeat[int(15.99 * pcK(id, 61.0))]; }
+// Its turn: the middle hit tilts the part one way or the other.
+float pcTilt(vec2 id, vec4 b) { return 0.11 * b.y * (pcK(id, 62.0) < 0.5 ? -1.0 : 1.0); }
+// Its closeness: the low hit and the layer bring the picture in the part nearer.
+float pcNear(vec4 b) { return 1.0 - 0.08 * b.x - 0.06 * b.w; }
+// Its light: the high hit and the layer.
+float pcLit(vec4 b) { return 1.0 + 0.28 * b.z + 0.26 * b.w; }
 // How far the picture is taken apart, 0.3 (nearly whole) .. 1: a slow breath, so a broken photo finds together again.
 float pcBr() { return 0.65 - 0.35 * cos(0.05 * pcT() + 2.0 + 6.2832 * pcK(vec2(9.0, 4.0), 90.0)); }
 // Which photo part id shows: in every second world some of the parts take the second one (gPcB).
@@ -37,8 +48,10 @@ vec2 pcCrop(vec2 id, vec2 s, float r)
     vec2 a = vec2(1.0 / pcAsp(), 1.0);
     float z = mix(0.45, 1.2, pcH(id, 35.0)), T = pcT();
     vec2 e = min(r * z * a, vec2(0.5));
+    vec4 b = pcBeat(id);
+    gPcS *= pcLit(b);
     vec2 at = 0.06 + 0.88 * pcH2(id, 36.0) + 0.05 * vec2(sin(0.09 * T + 6.2832 * pcK(id, 38.0)), cos(0.08 * T + 6.2832 * pcK(id, 39.0)));
-    return mix(e, 1.0 - e, at) + rot2(2.4 * (pcH(id, 37.0) - 0.5) + 0.10 * sin(0.11 * T + 6.2832 * pcK(id, 31.0))) * s * z * a;
+    return mix(e, 1.0 - e, at) + rot2(2.4 * (pcH(id, 37.0) - 0.5) + 0.10 * sin(0.11 * T + 6.2832 * pcK(id, 31.0)) + pcTilt(id, b)) * s * z * pcNear(b) * a;
 }
 // The photo seen through part id: either a window of its own (pcCrop), or the part's share of the one photo, moved and
 // turned about the part's own middle -- the world's cut decides which.
@@ -48,8 +61,10 @@ vec2 pcView(vec2 id, vec2 p, vec2 s, float r)
     if (pcK(vec2(7.0, 3.0), 91.0) < 0.6) return pcCrop(id, s, r);
     pcPhoto(id);
     float br = pcBr();
-    float an = br * (2.2 * (pcH(id, 33.0) - 0.5) + 0.12 * sin(0.11 * pcT() + 6.2832 * pcK(id, 31.0)));
-    vec2 q = p - s + br * 0.34 * (pcH2(id, 32.0) - 0.5) + rot2(an) * s * mix(1.0, mix(0.6, 1.15, pcH(id, 34.0)), br);
+    vec4 b = pcBeat(id);
+    gPcS *= pcLit(b);
+    float an = br * (2.2 * (pcH(id, 33.0) - 0.5) + 0.12 * sin(0.11 * pcT() + 6.2832 * pcK(id, 31.0))) + pcTilt(id, b);
+    vec2 q = p - s + br * 0.34 * (pcH2(id, 32.0) - 0.5) + rot2(an) * s * mix(1.0, mix(0.6, 1.15, pcH(id, 34.0)), br) * pcNear(b);
     return pcWhole(q * 0.94);
 }
 // A whole picture under a matrix of its own: view id of the full screen, slightly turned, a close or a wide look.
@@ -57,8 +72,10 @@ vec2 pcSheet(vec2 id, vec2 p)
 {
     pcPhoto(id);
     float z = mix(0.42, 0.84, pcH(id, 41.0)), T = pcT();
+    vec4 b = pcBeat(id);
+    gPcS *= pcLit(b);
     vec2 at = mix(vec2(0.5 * z + 0.04), vec2(0.96 - 0.5 * z), pcH2(id, 42.0));
-    return at + rot2(0.7 * (pcH(id, 43.0) - 0.5) + 0.05 * sin(0.07 * T + 6.2832 * pcK(id, 44.0))) * p * z * vec2(1.0 / pcAsp(), 1.0);
+    return at + rot2(0.7 * (pcH(id, 43.0) - 0.5) + 0.05 * sin(0.07 * T + 6.2832 * pcK(id, 44.0))) * p * z * pcNear(b) * vec2(1.0 / pcAsp(), 1.0);
 }
 // The nearest centre of a hexagonal lattice (distance 1 between centres): the centre (xy) and the place in the cell (zw).
 vec4 pcHex(vec2 q)
@@ -105,6 +122,10 @@ vec2 pcStrips(vec2 p, float v)
     gPcD = min(f, 1.0 - f) / n;
     float sh = 0.6 * br * (pcH(vec2(k, 1.0), 2.0) - 0.5) + 0.12 * sin(T * (0.06 + 0.06 * pcK(vec2(k, 2.0), 1.0)) + 6.2832 * pcK(vec2(k, 3.0), 1.0));
     float z = mix(1.0, mix(0.7, 1.15, pcH(vec2(k, 4.0), 1.0)), br);
+    vec4 b = pcBeat(vec2(k, 6.0));
+    gPcS *= pcLit(b);
+    z *= pcNear(b);
+    sh += 0.4 * pcTilt(vec2(k, 6.0), b);
     vec2 l = vec2((k + 0.5 + (f - 0.5) * z) / n + 0.3 * br * (pcH(vec2(k, 5.0), 1.0) - 0.5), q.y * z + sh);
     return pcWhole(rot2(an) * l * 0.86);
 }
@@ -137,7 +158,9 @@ vec2 pcWheels(vec2 p, float v)
         float r = length(h.zw);
         gPcD = abs(0.455 - r) / n;
         if (r > 0.455) { gPcS = 0.72; return pcWhole(p); }
-        return pcWhole(p - s + rot2(0.22 * T * (pcK(id, 6.0) - 0.5) + 5.0 * pcBr() * (pcH(id, 7.0) - 0.5)) * s);
+        vec4 b = pcBeat(id);
+        gPcS *= pcLit(b);
+        return pcWhole(p - s + rot2(0.22 * T * (pcK(id, 6.0) - 0.5) + 5.0 * pcBr() * (pcH(id, 7.0) - 0.5) + pcTilt(id, b)) * s * pcNear(b));
     }
     gPcD = (0.5 - max(abs(h.z), dot(abs(h.zw), vec2(0.5, 0.8660254)))) / n;
     return pcView(id, p, s, 0.58 / n);
@@ -160,7 +183,9 @@ vec2 pcRings(vec2 p, float v)
     vec2 c = 0.22 * vec2(sin(0.021 * T + 6.2832 * pcK(vec2(1.0), 4.0)), 0.7 * cos(0.017 * T)), q = p - c;
     float r = length(q) / w, k = floor(r), f = r - k;
     gPcD = min(f, 1.0 - f) * w;
-    float an = 2.4 * br * (pcH(vec2(k, 1.0), 5.0) - 0.5) + 0.16 * sin(0.09 * T + 2.4 * k);
+    vec4 b = pcBeat(vec2(k, 6.0));
+    gPcS *= pcLit(b);
+    float an = 2.4 * br * (pcH(vec2(k, 1.0), 5.0) - 0.5) + 0.16 * sin(0.09 * T + 2.4 * k) + pcTilt(vec2(k, 6.0), b) + 0.05 * b.x;
     return pcWhole((c + rot2(an) * q) * 0.78);
 }
 // Broken glass: shards around the place of the blow, pushed outward and tilted.
@@ -174,8 +199,10 @@ vec2 pcShards(vec2 p, float v)
     vec2 cm = rm * vec2(cos(am), sin(am)), id = vec2(a.x, b.x), s = q - cm;
     gPcD = min(a.z * 6.2831853 / ns * r, b.z * (r + 0.16) * 0.6931 / 1.5);
     vec2 o = br * (0.10 + 0.14 * pcH(id, 1.0)) * cm / max(rm, 0.05) * 0.8;
-    gPcS = 0.86 + 0.28 * pcH(id, 2.0);
-    return pcWhole((c0 + cm - o + rot2(br * 1.3 * (pcH(id, 3.0) - 0.5) + 0.05 * sin(0.1 * pcT() + 9.0 * pcK(id, 4.0))) * s * mix(1.0, 0.75, br)) * 0.96);
+    vec4 b = pcBeat(id);
+    gPcS = (0.86 + 0.28 * pcH(id, 2.0)) * pcLit(b);
+    o += 0.035 * b.x * cm / max(rm, 0.05);
+    return pcWhole((c0 + cm - o + rot2(pcTilt(id, b) + br * 1.3 * (pcH(id, 3.0) - 0.5) + 0.05 * sin(0.1 * pcT() + 9.0 * pcK(id, 4.0))) * s * mix(1.0, 0.75, br)) * 0.96);
 }
 // Basketwork: bands of the photo passing over and under each other.
 vec2 pcWeave(vec2 p, float v)

@@ -155,6 +155,6 @@ void main()
         fire_col += vec3( 1.6, 1.2, 0.6 ) * flame_glow * g * ( 0.5 + 1.5 * audioKick ) * flm;
     }
 
-    fire_col = pow( fire_col, vec3( 0.88 ) );
+    fire_col = pow( max( fire_col, 0.0 ), vec3( 0.88 ) );
     fragColor = vec4( clamp( fire_col, 0.0, 1.0 ), 1.0 );
 }

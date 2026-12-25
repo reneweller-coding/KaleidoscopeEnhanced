@@ -164,6 +164,16 @@ def make_packs():
         print("%s: %d models, %.0f MB" % (name, len(files), os.path.getsize(path) / 1e6))
 
 
+def pending():
+    """The models whose archive is still to come.  A scene with a new model may be in the repository before its archive is
+    published -- the program leaves out what it has no model for and says so -- but not in a release. @return names"""
+    path = os.path.join(ROOT, "Tools", "models_pending.txt")
+    if not os.path.exists(path):
+        return set()
+    with open(path, encoding="utf-8") as f:
+        return {line.strip() for line in f if line.strip() and not line.startswith("#")}
+
+
 def check(online):
     """Whether the written list is of use. @return the exit code"""
     archives, files, bad = [], set(), []
@@ -174,6 +184,13 @@ def check(online):
             elif line[0] not in "#-":
                 files.add(line.split("|", 1)[1])
     lost = wanted_models() - files
+    waiting = pending() & lost
+    if waiting:
+        print("%s %d models wait for the next archive (Tools/models_pending.txt): %s"
+              % ("BAD " if online else "note", len(waiting), ", ".join(sorted(waiting))))
+        if online:
+            bad.append("a release needs the archive of the models that wait")
+        lost -= waiting
     if lost:
         bad.append("the presets name models no archive has: " + ", ".join(sorted(lost)))
     if [(a[2], a[3], a[5], a[4]) for a in archives] != PACKS:

@@ -13,7 +13,8 @@
  *  real murmurations show.
  *
  *  Audio Reactivity (generator stage):
- *    audioOnset    -> a fright wave: birds near a random point scatter outward
+ *    audioDropSlow -> a fright: the birds near a wandering point scatter outward; the treble
+ *                     (audioHighSlow) stirs them half as much
  *    audioSwell    -> the flock compacts (builds pull it together)
  *    audioKick     -> a body-wide pulse
  *    sceneAdvance  -> the flow field turns; the flock wanders
@@ -41,12 +42,13 @@ uniform uint  maxVertices;   ///< Capacity of the vertex buffer (compute stage).
 uniform float time;          ///< Seconds since this activation, plus a rolled start (see sceneTime).
 uniform float sceneAdvance;  ///< The music's advance since this scene was activated (integrated, never jumps).
 uniform float sceneTime;     ///< Seconds since this scene was activated.
-uniform float audioOnset;    ///< Onset envelope (any instrument), 0..1.
+uniform float audioDropSlow; ///< The drop's envelope with an eased rise (half a second), 0..1: geometry may follow it
+                             ///< (rule V7d).
+uniform float audioHighSlow; ///< The high band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioSwell;    ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioKick;     ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioLevel;    ///< Overall loudness, 0..1.
 uniform float audioCentroid; ///< Spectral centroid (brightness of the sound), 0..1.
-uniform float audioBarPhase; ///< Position within the current bar, 0..1.
 
 uniform float birdsP;  ///< Birds knob: fraction of the 40k drawn, 0.3..0.6.
 uniform float spreadP; ///< Spread knob, 0..1.
@@ -195,10 +197,11 @@ void main()
     float t = sceneAdvance * 0.6 * spd + sceneTime * 0.15 * spd;
     float compact = clamp( audioSwell, 0.0, 1.0 );
 
-    // Fright point wanders with the bar; the onset is the fright.
-    vec3  fright = vec3( 1.2 * sin( audioBarPhase * 6.2831853 ), 0.3 * cos( audioBarPhase * 12.566 ),
-                         0.8 * cos( audioBarPhase * 6.2831853 ) );
-    float frightAmt = clamp( audioOnset, 0.0, 1.0 );
+    // The fright: its point wanders through the flock with the flow, and a drop or the treble is what frightens.  It
+    // places birds, so it goes by slow values (V7d); until 25.12.2026 it asked for the onset and the bar's phase, which
+    // no compute stage was handed: the flock never took fright.
+    vec3  fright = vec3( 1.2 * sin( t * 0.9 ), 0.3 * cos( t * 1.8 ), 0.8 * cos( t * 0.9 ) );
+    float frightAmt = clamp( audioDropSlow + 0.5 * audioHighSlow, 0.0, 1.0 );
 
     float fid = float( id );
     vec3  p0 = birdPos( fid, t, spread, compact, fright, frightAmt );

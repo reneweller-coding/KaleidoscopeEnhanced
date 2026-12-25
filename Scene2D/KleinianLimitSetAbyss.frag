@@ -199,7 +199,7 @@ void main()
     float cusp_bloom = exp( -trap * 3.0 ) * ( 0.8 + 1.2 * audioLevel );
     final_col += imgPalette( 0.8 ) * cusp_bloom;
 
-    final_col = pow( final_col, vec3( 0.87 ) );
+    final_col = pow( max( final_col, 0.0 ), vec3( 0.87 ) );
     // Highlights x0.7 before the clamp (17.10.2026): 15 % of the frame was bright, colourless and flat -- values
     // above 1 clipped to one plateau, which the soft knee and the auto exposure turned into a flat grey.  The
     // auto exposure lifts the frame back; the highlights keep their gradation.

@@ -23,7 +23,7 @@
  *  - **A look that shows nothing any more** -- the photo has changed since -- gives way like at a new section
  * (leave()).
  *
- *  Kept Qt- and GL-free so `Kaleidoscope.exe -q` checks it; EffectShader::stepLabActs() draws what nextJob() asks for.
+ *  Kept Qt- and GL-free so `Kaleidoscope.exe -q` checks it; ActLab draws what nextJob() asks for.
  *
  *  @author René Weller
  */

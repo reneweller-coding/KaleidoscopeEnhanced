@@ -248,7 +248,7 @@ void main()
     float water_fog = 1.0 - exp( -tot_dist * 0.13 );
     hit_col = mix( hit_col, imgPalette( 0.3 ) * 0.55 * exp_gain, water_fog );
 
-    hit_col = pow( hit_col, vec3( 0.88 ) );
+    hit_col = pow( max( hit_col, 0.0 ), vec3( 0.88 ) );
     vec3 cat_tone = clamp( hit_col, 0.0, 1.0 );
     cat_tone /= 1.0 + 0.22 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );
     fragColor = vec4( cat_tone, 1.0 );

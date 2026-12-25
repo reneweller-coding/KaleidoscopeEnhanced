@@ -7,6 +7,7 @@
     python Tools/check_schedule.py --audio song.wav Club  # this 16-bit WAV as the music, looped
     python Tools/check_schedule.py --audio song.wav --cues song.cues.tsv Club   # ... steered by its score cues
     python Tools/check_schedule.py --tsv plan.tsv         # check a plan written before
+    python Tools/check_schedule.py --evening SpaceAmbient # ... and print the ships' chapters: time, ship, chapter, scenes
 
 Kaleidoscope.exe --schedule (Source/ScheduleSim.h) runs SceneScheduler on a virtual clock -- the conditioner, the
 scheduler's tick and its combine half, the labs' walk decision, no window -- and writes every change with its
@@ -29,8 +30,16 @@ which makes drops, sections and phrases; silence runs on the solo times alone.  
   soft     (in floor) a change into a calmer section (score cues: a break, an outro, less energy) fades over at least
            eight beats
   voyage   a space journey (Source/VoyagePlanner.h) follows its route: three to five scenes in the order of the
-           stages, never a file twice, all but one (of five: two) showing its ship; only a drop skips scenes, and only
-           those before the leap; six other scenes at least between two journeys, and no ship again within the next four
+           stages -- of its chapter's places, where the ships have stories --, never a file twice, all but one (of
+           five: two) showing its ship; only a drop skips scenes, and only those before the leap (the chapter's turning
+           point); six other scenes at least between two journeys, and no ship again within the next four (two, where
+           each journey is a chapter)
+  story    where the ships have stories (a chapter in the journey's line): every ship tells her chapters in order,
+           from where the plan's line "stories" says she stood, and one she did not get to the turning point of again;
+           none is passed over but those the preset has no scenes for; five stories at most run side by side; a ship
+           that came home begins again only after others have come home; two ships meet only while both are on their
+           way, in a scene that shows the two, and four journeys at least lie between two meetings; and no scene of a
+           chapter was on within the last forty (the labs, which the no-repeat memory leaves out, do not count)
   fxfloor  the same for the overlay (combine) fades of a calm preset: a natural one at least timeSceneFadeMin, a
            musical trigger only after 20 s and as a natural change, never a cut
 
@@ -45,6 +54,8 @@ import sys
 import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "Tools"))
+import ship_stories                                             # noqa: E402 (the chapters' table)
 EXE = os.path.join(ROOT, "Release", "Kaleidoscope.exe")
 QT_BIN = os.environ.get("QTDIR", r"C:\Qt\6.11.1\msvc2022_64") + r"\bin"   # QTDIR: the CI runner's Qt
 OUTDIR = os.path.join(ROOT, ".screen", "schedule")
@@ -101,69 +112,200 @@ def xml_entries(preset_file):
     return (scenes, fades, float(root.get("timeSceneFadeMin", "0") or 0), float(root.get("labShare", "0") or 0))
 
 
-STAGES = ("depart", "way", "jump", "far")
+STAGES = ship_stories.STAGES[:4]                             # of a journey that stands alone
+CHAPTERS = {c[0]: i for i, c in enumerate(ship_stories.CHAPTERS)}
+STORY_REPEAT = 40                                            # SceneScheduler::StoryRepeatSpan
+
+
+def in_order(files, places, can):
+    """Whether files can stand in a chapter's places in this order: each in one that can(file, place) lets it."""
+    if not files:
+        return True
+    return any(can(files[0], p) and in_order(files[1:], places[i + 1:], can) for i, p in enumerate(places))
 
 
 def check_voyages(entries, rows, bad):
-    """The rule "voyage" (see above) against a plan's rows; returns (journeys, those a drop took to the leap)."""
-    stage_of = collections.defaultdict(set)                  # (file, ship) -> stages
+    """The rules "voyage" and "story" (see above) against a plan's rows; returns the journeys, each a dictionary:
+    start (s), ship, chapter (empty: it stands alone), met, files, seen (those that came on screen), drop (one took it
+    to its turning point), told (that scene came on)."""
+    shows = collections.defaultdict(set)                     # (file, ship) -> stages; a meeting: (file, "A+B")
     for e in entries:
-        for part in e["voyage"].split(","):
-            if ":" in part:
-                stage, ship = part.split(":", 1)
-                stage_of[e["file"], ship].add(STAGES.index(stage.split("@")[0]))
-    rows = [r for r in rows if r["kind"] in ("scene", "voyage")]
-    ships, n, by_drop, since = [], 0, 0, None
+        for stage, ship in ship_stories.parts(e["voyage"]):
+            shows[e["file"], ship].add(stage)
+    stage_of = {k: {STAGES.index(x) for x in v if x in STAGES} for k, v in shows.items()}
+    fleet = ship_stories.fleet_of([(e["file"], e["voyage"]) for e in entries])
+    running = min(max(len(fleet) // 2, 2), ship_stories.MAX_RUNNING)
+    between, rest = min(ship_stories.BETWEEN, running - 1), max((len(fleet) - running) // 2, 1)
+    labs = {e["file"] for e in entries if e["lab"]}
+    shown = []                                               # the scenes that came on, without the labs
+    rows = [r for r in rows if r["kind"] in ("scene", "voyage", "stories")]
+    journeys, since = [], None
+    stands, homes, home_at = {}, 0, {}                       # per ship: the next chapter; stories ended, and when hers
+    for r in [r for r in rows if r["kind"] == "stories"]:
+        rows.remove(r)
+        stands = {s.split(":")[0]: CHAPTERS.get(s.split(":")[1], len(CHAPTERS)) for s in r["scene"].split("|") if s}
     k = 0
     while k < len(rows):
         r = rows[k]
         k += 1
         if r["kind"] == "scene":
             since = None if since is None else since + 1
+            if r["next"] not in labs:
+                shown.append(r["next"])
             continue
-        n += 1
         ship, files = r["scene"].split(": ", 1)
         files = files.split(" > ")
+        chapter = r["next"] if r.get("next") in CHAPTERS else ""
+        met = r["why"] if chapter and r.get("why", "-") not in ("-", "") else ""
         at = "%s at %.0f s" % (r["scene"], float(r["start"]))
-        own = [bool(stage_of.get((f, ship))) for f in files]
+        pair = {"+".join(p) for p in ((ship, met), (met, ship))} if met else set()
+        meets = [f for f in files if any("meet" in shows.get((f, p), ()) for p in pair)]
+        own = [bool(shows.get((f, ship))) or f in meets for f in files]
         if not 3 <= len(files) <= 5 or len(set(files)) < len(files):
             bad["voyage"].append("%s: %d scenes, %d files" % (at, len(files), len(set(files))))
         if own.count(False) > (2 if len(files) == 5 else 1):
             bad["voyage"].append("%s: %d scenes without the ship" % (at, own.count(False)))
-        low = 0                                              # the lowest stage each scene can stand for, in order
-        for f in files:
-            can = [s for s in stage_of.get((f, ship), set()) | stage_of.get((f, "*"), set()) if s >= low]
-            if not can:
-                bad["voyage"].append("%s: %s is out of order" % (at, f))
-                break
-            low = min(can)
+        if chapter:
+            name, turn, places = ship_stories.CHAPTERS[CHAPTERS[chapter]]
+
+            def can(f, place):
+                """Whether a file can stand in a place of the chapter; a meeting is a scene under way."""
+                stage, who, _ = place
+                return (stage == "way" and f in meets or who != "*" and stage in shows.get((f, ship), ())
+                        or who != "" and stage in shows.get((f, "*"), ()))
+            if not in_order(files, places, can):
+                bad["voyage"].append("%s: not the order of the chapter %s" % (at, name))
+            turns = [i for i, f in enumerate(files) if turn in shows.get((f, ship), ()) or turn == "way" and f in meets]
+        else:
+            low = 0                                          # the lowest stage each scene can stand for, in order
+            for f in files:
+                can = [s for s in stage_of.get((f, ship), set()) | stage_of.get((f, "*"), set()) if s >= low]
+                if not can:
+                    bad["voyage"].append("%s: %s is out of order" % (at, f))
+                    break
+                low = min(can)
+            turns = [i for i, f in enumerate(files) if any(s >= 2 for s in stage_of.get((f, ship), set()))]
         if since is not None and since - 1 < 6:              # the row that brought this journey's first scene in
             bad["voyage"].append("%s: only %d scenes after the last journey" % (at, since - 1))
-        if ship in ships[-4:]:
-            bad["voyage"].append("%s: the ship travelled within the last four journeys" % at)
-        ships.append(ship)
+        last = [j["ship"] for j in journeys[-(between if chapter else 4):]]
+        if ship in last:
+            bad["voyage"].append("%s: the ship travelled within the last %d journeys" % (at, len(last)))
         if k > 1 and rows[k - 2]["kind"] == "scene" and rows[k - 2]["next"] != files[0]:
             bad["voyage"].append("%s: began on %s" % (at, rows[k - 2]["next"]))
+        journey = {"start": float(r["start"]), "ship": ship, "chapter": chapter, "met": met, "files": files,
+                   "seen": files[:1], "drop": False, "told": 0 in turns}
+        journeys.append(journey)
         pos = 0
+        begun = len(shown) - 1                               # where the first scene stands in the list
         while pos < len(files) - 1 and k < len(rows):
             r = rows[k]
             k += 1
+            if r["next"] not in labs:
+                shown.append(r["next"])
             if r["next"] == files[pos + 1]:
                 pos += 1
             elif r["next"] in files[pos + 1:] and r["why"] in ("drop", "music", "music-calm", "timer"):
                 pos = files.index(r["next"])                 # a drop: to the leap
-                by_drop += 1
-                if not any(s >= 2 for s in stage_of.get((r["next"], ship), set())):
+                journey["drop"] = True
+                if pos not in turns:
                     bad["voyage"].append("%s: a drop skipped to %s" % (at, r["next"]))
             else:
                 bad["voyage"].append("%s: left its route for %s (%s, %s)" % (at, r["next"], r["why"], r["how"]))
                 break
+            journey["seen"].append(files[pos])
+            journey["told"] = journey["told"] or bool(turns) and pos >= turns[0]
         since = 0
-    return n, by_drop
+        if not chapter:
+            if fleet and os.environ.get("KALEIDO_SHIP_STORIES") != "0":
+                bad["story"].append("%s: tells no chapter, and %d ships have a story" % (at, len(fleet)))
+            continue
+
+        # The ship's story: this is the chapter she had come to, or the next one the preset has scenes for.
+        was = stands.get(ship, 0)
+        if was >= len(CHAPTERS):                             # she had come home
+            if homes - home_at.get(ship, 0) < rest:
+                bad["story"].append("%s: only %d ships came home since she did, %d expected" % (
+                    at, homes - home_at.get(ship, 0), rest))
+            was = 0
+        due = [c for c in range(was, len(CHAPTERS)) if c in fleet.get(ship, ())]
+        if not due or CHAPTERS[chapter] != due[0]:
+            bad["story"].append("%s: tells %s, her story stood at %s" % (at, chapter, ship_stories.CHAPTERS[was][0]))
+        if met:
+            if not meets:
+                bad["story"].append("%s: no scene shows her with %s" % (at, met))
+            if not 1 <= stands.get(met, 0) < len(CHAPTERS) or stands[met] == CHAPTERS["repair"]:
+                bad["story"].append("%s: met %s, who is not on her way" % (at, met))
+            if any(j["met"] for j in journeys[-1 - ship_stories.MEET_REST:-1]):
+                bad["story"].append("%s: a meeting within the last %d journeys" % (at, ship_stories.MEET_REST))
+        if journey["told"]:
+            stands[ship] = CHAPTERS[chapter] + 1
+            if not [c for c in range(stands[ship], len(CHAPTERS)) if c in fleet.get(ship, ())]:
+                stands[ship] = len(CHAPTERS)                 # the last one this preset can tell
+                homes += 1
+                home_at[ship] = homes
+        side = sum(1 for c in stands.values() if 0 < c < len(CHAPTERS))
+        if side > running:
+            bad["story"].append("%s: %d stories run side by side, %d allowed" % (at, side, running))
+        for i, f in enumerate(shown[begun:begun + len(journey["seen"])]):
+            if f in labs:
+                continue
+            before = [n for n in range(begun + i) if shown[n] == f]
+            if before and begun + i - before[-1] - 1 < STORY_REPEAT:
+                bad["story"].append("%s: %s was on %d scenes ago" % (at, f, begun + i - before[-1] - 1))
+    return journeys
+
+
+def titles():
+    """The ships' names in words, {model: "the liner Evening Tide"} (Tools/shipyard/yard.tsv)."""
+    kinds = {"Merchanter": "freighter", "Hauler": "hauler", "Survey": "survey ship", "Carrier": "carrier",
+             "Liner": "liner", "Tanker": "tanker", "OreCarrier": "ore carrier"}
+    out = {}
+    for line in io.open(os.path.join(ROOT, "Tools", "shipyard", "yard.tsv"), encoding="utf-8"):
+        v = line.rstrip("\n").split("\t")
+        kind = [k for k in sorted(kinds, key=len, reverse=True) if v[0].startswith(k)]
+        if kind and len(v) > 4:
+            out[v[0]] = "the %s %s" % (kinds[kind[0]], v[4] or re.sub("(?<=[a-z])(?=[A-Z])", " ", v[0][len(kind[0]):]))
+    return out
+
+
+def evening(journeys):
+    """Prints a plan's journeys as a list one can read: time, ship, chapter, scenes (in brackets those a drop skipped)."""
+    name = titles()
+    words = lambda f: re.sub("(?<=[a-z])(?=[A-Z])", " ", f.replace(".frag", ""))
+    for j in journeys:
+        t = int(j["start"] / 60)
+        seen = " > ".join(words(f) if f in j["seen"] else "(%s)" % words(f) for f in j["files"])
+        print("  %2d:%02d  %-32s %-10s %s%s%s" % (t // 60, t % 60, name.get(j["ship"], j["ship"]),
+                                                  j["chapter"] or "journey", seen,
+                                                  "; meets " + name.get(j["met"], j["met"]) if j["met"] else "",
+                                                  "; a drop took it there" if j["drop"] else ""))
+
+
+def story_numbers(journeys):
+    """The stories of a plan in one line: chapters told, stories ended, meetings, hours between two chapters of a ship."""
+    told = [j for j in journeys if j["chapter"] and j["told"]]
+    if not told:
+        return ""
+    last, began, gaps, whole = {}, {}, [], []
+    for j in told:
+        ship, at = j["ship"], j["start"] / 3600
+        if j["chapter"] == "departure":
+            began[ship] = at
+        elif ship in last:
+            gaps.append(at - last[ship])
+        if j["chapter"] == "arrival" and ship in began:
+            whole.append(at - began.pop(ship))
+        last[ship] = at
+    middle = lambda v: sorted(v)[len(v) // 2]
+    ends = sum(1 for j in told if j["chapter"] == "arrival")
+    return "%d chapters of %d ships, %d stories ended%s, %d meetings%s" % (
+        len(told), len(last), ends, " (a whole one in %.1f h)" % middle(whole) if whole else "",
+        sum(1 for j in told if j["met"]),
+        ", %.1f h between two chapters of a ship (%.1f to %.1f)" % (middle(gaps), min(gaps), max(gaps)) if gaps else "")
 
 
 def check(path):
-    """The rules against one plan; returns (summary, violations)."""
+    """The rules against one plan; returns (summary, violations, journeys)."""
     head, entries, trans, rows = read_plan(path)
     bad = collections.defaultdict(list)
     fps = float(head.get("fps", 60))
@@ -273,7 +415,7 @@ def check(path):
     share = lab_secs / all_secs if all_secs else 0.0
     if share_want > 0 and hours >= 6 and abs(share - share_want) > 0.03:
         bad["share"].append("labs %.1f %% of the screen time, asked %.0f %%" % (100 * share, 100 * share_want))
-    voyages, by_drop = check_voyages(entries, rows, bad)
+    journeys = check_voyages(entries, rows, bad)
     on_phrase = sum(1 for r in scene_rows if r["phrase"] == "1")
     drops = [r for r in scene_rows if r["why"] == "drop"]
     # a drop "on a spectacle": the scene it cut to has a show value >= 8 (reserved ahead or picked by the drop itself)
@@ -282,8 +424,9 @@ def check(path):
               "spectacle)  journeys %d (%d to the leap by a drop)" % (head["preset"], head["audio"], hours, len(scene_rows),
                               " ".join("%s %d" % kv for kv in sorted(whys.items())), 100 * share, 100 * share_want,
                               on_phrase, len(drops), sum(1 for r in drops if best.get(r["next"], 0) >= 8),
-                              voyages, by_drop)
-    return summary, bad
+                              len(journeys), sum(1 for j in journeys if j["drop"]))
+    numbers = story_numbers(journeys)
+    return summary + ("\n     stories: " + numbers if numbers else ""), bad, journeys
 
 
 def main():
@@ -321,7 +464,7 @@ def main():
                 plans.append(out)
     failed = 0
     for path in plans:
-        summary, bad = check(path)
+        summary, bad, journeys = check(path)
         n = sum(len(v) for v in bad.values())
         print(("FAIL " if n else "ok   ") + summary)
         for rule, items in sorted(bad.items()):
@@ -329,6 +472,8 @@ def main():
                 print("       %-7s %s" % (rule, item))
             if len(items) > 6:
                 print("       %-7s ... and %d more" % (rule, len(items) - 6))
+        if "--evening" in opts:
+            evening(journeys)
         failed += 1 if n else 0
     print("schedule: %d plan(s), %d with violations" % (len(plans), failed))
     return 1 if failed else 0

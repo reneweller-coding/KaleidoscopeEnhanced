@@ -162,7 +162,7 @@ void main()
     vec3 crest_tint = vec3( 1.4, 1.1, 1.8 ) * crest_glow * ( 1.0 + 1.0 * audioKick );
     chem_col += crest_tint;
 
-    chem_col = pow( chem_col, vec3( 0.88 ) );
+    chem_col = pow( max( chem_col, 0.0 ), vec3( 0.88 ) );
     // The light above white is kept (block L, 16-bit intermediates); an 8-bit target cuts it at 1.
     fragColor = vec4( clamp( chem_col, 0.0, 3.0 ), 1.0 );
 }

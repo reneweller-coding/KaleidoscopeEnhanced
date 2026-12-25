@@ -163,6 +163,6 @@ void main()
     float junction_flash = exp( -length( uv - junction ) * 12.0 ) * ( 1.0 + 2.0 * audioKick );
     final_col += vec3( 1.8, 1.7, 1.9 ) * junction_flash;
 
-    final_col = pow( final_col, vec3( 0.88 ) );
+    final_col = pow( max( final_col, 0.0 ), vec3( 0.88 ) );
     fragColor = vec4( clamp( final_col, 0.0, 1.0 ), 1.0 );
 }

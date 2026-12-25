@@ -3,10 +3,9 @@
 \*****************************************************************************/
 /*! @file
  *
+ *
  *  @brief
- *  Implements AudioConditioner — see AudioConditioner.h. Verbatim port of the audio-conditioning block that used to
- *  live inline in RenderPipeline::paint(); only the storage (now member variables) and the external inputs (now
- *  Context fields) changed, never the maths or the order of operations.
+ *  Implements AudioConditioner — see AudioConditioner.h: update() hands the frame from stage to stage.
  *
  *  @author René Weller
  */
@@ -17,7 +16,9 @@
 #include <cstdio>
 #include <cstdlib>
 #include <algorithm>
+#include <iterator>
 #include <new>
+#include <numeric>
 
 // Local copies of two tiny helpers also used elsewhere in RenderPipeline.cpp
 // (both file-scope `static` there too) -- duplicated rather than shared so
@@ -62,6 +63,33 @@ static float clampParam( float v, float lo, float hi )
     return v < lo ? lo : ( v > hi ? hi : v );
 }
 
+/**  The show's clock as a float that stays exact for what repeats with it.
+ *
+ * @param secs  Seconds since the start. (in)
+ *
+ * @return
+ *   The same within a thousand of the 280-s day cycles, i.e. 77.8 h.
+ **/
+static float cycledTime( double secs )
+{
+    return static_cast<float>( std::fmod( secs, 280.0 * 1000.0 ) );
+}
+/**  An oscillation that swings with the show's clock: where it is within its turn.
+ *
+ * @param secs  Seconds since the start. (in)
+ * @param rate  Its angular velocity in rad/s. (in)
+ *
+ * @return
+ *   The phase, 0 .. 2 pi.
+ *
+ * A show runs for days: the camera's shake, 39.7 rad/s times seconds in a float, moved in steps of a thousandth of a
+ * turn after half an hour and of a tenth after a day and a half.
+ **/
+static float turning( double secs, double rate )
+{
+    return static_cast<float>( std::fmod( secs * rate, 6.283185307179586 ) );
+}
+
 void AudioConditioner::OwnRange::follow( float x, float dt )
 {
     if ( secs <= 0.f )
@@ -102,6 +130,17 @@ const char *AudioConditioner::firstNonFinite( const AudioFeatures &f )
         { "beatPhase", f.beatPhase },
         { "barPhase", f.barPhase },
         { "phrasePos", f.phrasePos },
+        { "grooveBar", f.grooveBar },
+        { "grooveConf", f.grooveConf },
+        { "grooveRamp low", f.grooveRamp[0] },
+        { "grooveRamp middle", f.grooveRamp[1] },
+        { "grooveRamp high", f.grooveRamp[2] },
+        { "grooveDepart", f.grooveDepart },
+        { "soundLayerLevel", std::accumulate( f.soundLayerLevel, std::end( f.soundLayerLevel ), 0.f ) },
+        { "soundLayerBright", std::accumulate( f.soundLayerBright, std::end( f.soundLayerBright ), 0.f ) },
+        { "soundLayerTonal", std::accumulate( f.soundLayerTonal, std::end( f.soundLayerTonal ), 0.f ) },
+        { "bassPitch", f.bassPitch },
+        { "bassLean", f.bassLean },
         { "chromaHue", f.chromaHue },
         { "overallLevel", f.overallLevel },
         { "swell", f.swell },
@@ -157,13 +196,45 @@ void AudioConditioner::reset()
 AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt, const Context &ctx )
 {
     AudioFeatures audio_fx = audio;
+    Step          s{ audio, ctx, audio_fx };
+    s.dt = clampParam( rawDt, 0.f, 0.1f ); // ignore long stalls (first frame, load hitches)
 
-    float dt = rawDt;
-    if ( dt < 0.f )
-        dt = 0.f;
-    if ( dt > 0.1f )
-        dt = 0.1f; // ignore long stalls (first frame, load hitches)
+    // The stages: each reads the raw snapshot and what the ones before it have left in the step.
+    m_bands.step( s );
+    m_musicGate.step( s );
+    m_clock.step( s );
+    m_groove.step( s );
+    m_layers.step( s );
+    m_bass.step( s );
+    m_calmMusic.step( s );
+    m_swell.step( s );
+    m_melody.step( s );
+    m_symmetry.step( s );
+    m_motion.step( s );
+    m_harmony.step( s );
+    m_pulses.step( s );
+    m_chase.step( s );
+    m_descriptors.step( s );
+    m_drop.step( s );
+    m_camera.step( s );
+    m_direction.step( s );
 
+    // Day/night cycle: a slow wall-clock sawtooth, independent of the
+    // music gate (the sky keeps turning even through silence/speech).
+    audio_fx.dayPhase = fmodf( cycledTime( ctx.globalTime ) / 280.f, 1.f );
+    // Self-similarity ring bookkeeping for the SelfSimilarity effect.
+    audio_fx.ssmHead = ctx.ssmHead;
+    audio_fx.ssmFill = ctx.ssmFill;
+    // Scrolling-spectrogram ring bookkeeping (a continuous head with the
+    // sub-row fraction - details in GpuSims::spectroHeadNorm).
+    audio_fx.spectroHead = ctx.spectroHead;
+    audio_fx.spectroFill = ctx.spectroFill;
+
+    return audio_fx;
+}
+
+void AudioConditioner::Bands::step( Step &s )
+{
     // VISUAL spectrum smoothing (anti-jitter): the analyzer's spectrum is
     // tuned for DETECTION and still flutters frame-to-frame — driving
     // GEOMETRY with it makes towers/surfaces tremble nervously (the
@@ -180,12 +251,22 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     // rows, PowersOfTenZoom's bodies, RainOnWindowCity's discs, SpectralOrb's and SpectralTorus' modes: the frame's
     // light up by a sixth to a half within one or two frames.  A note still lands within the frames it sounds; it no
     // longer arrives as a step.  The band levels below share the attack.
-    const float spec_attack = ctx.calmPreset ? 7.f : 12.f;
+    const float spec_attack = s.ctx.calmPreset ? 7.f : 12.f;
+    spectrum( s, spec_attack );
+    levels( s, spec_attack );
+}
+
+void AudioConditioner::Bands::spectrum( Step &s, float attack )
+{
+    const AudioFeatures &audio = s.audio;
+    AudioFeatures       &audio_fx = s.out;
+    const float          dt = s.dt;
+
     for ( int i = 0; i < AudioFeatures::SpectrumBands; ++i )
     {
         float v = audio.spectrum[i];
         if ( v >= m_specVis[i] )
-            m_specVis[i] += ( v - m_specVis[i] ) * std::min( 1.f, dt * spec_attack );
+            m_specVis[i] += ( v - m_specVis[i] ) * std::min( 1.f, dt * attack );
         else
             m_specVis[i] += ( v - m_specVis[i] ) * std::min( 1.f, dt * 3.2f );
         audio_fx.spectrum[i] = m_specVis[i];
@@ -207,6 +288,12 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
         }
         m_specSlowSet = true;
     }
+}
+
+void AudioConditioner::Bands::levels( Step &s, float attack )
+{
+    AudioFeatures &audio_fx = s.out;
+    const float    dt = s.dt;
 
     // The six band levels and the three relative ones get the spectrum's ballistics: its attack (7 a second in a calm
     // preset, 12 in the others since 03.12.2026, 22 before) and its release (3.2).  They came through as the analyser
@@ -221,7 +308,7 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
         float *const band[BandVisCount] = { &audio_fx.subBassLevel, &audio_fx.bassLevel, &audio_fx.lowMidLevel,
                                             &audio_fx.midLevel, &audio_fx.upperMidLevel, &audio_fx.highLevel,
                                             &audio_fx.bassRel, &audio_fx.midRel, &audio_fx.trebRel };
-        const float  k_up = std::min( 1.f, dt * spec_attack ), k_down = std::min( 1.f, dt * 3.2f );
+        const float  k_up = std::min( 1.f, dt * attack ), k_down = std::min( 1.f, dt * 3.2f );
         for ( int i = 0; i < BandVisCount; ++i )
         {
             const float v = *band[i];
@@ -249,11 +336,12 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
             *dst[i] = m_bandSlowRound[i];
         }
     }
+}
 
-    // Global reactivity strength.  All audio-driven MOTION is scaled by this
-    // single knob — raise it for a wilder show, lower it for calm.  (Motion is
-    // integrated into phases, so larger values stay smooth and never flicker.)
-    const float Reactivity = ctx.reactivity; // live-tunable (hotkeys)
+void AudioConditioner::MusicGate::step( Step &s )
+{
+    const AudioFeatures &audio = s.audio;
+    const float          dt = s.dt;
 
     // MASTER GATE: when the audio is not music (speech / video / silence) this
     // fades to 0, so all the audio-driven motion, pulses and mood shifts below
@@ -270,7 +358,13 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     // the music/speech classifier around its threshold used to pump the whole
     // show up and down.  Slew it so global reactivity fades over >~0.8 s.
     m_gateSmooth = slewToward( m_gateSmooth, gate_raw, 1.2f, dt );
-    const float gate = m_gateSmooth;
+    s.gate = m_gateSmooth;
+}
+
+void AudioConditioner::Clock::followBeat( const Step &s )
+{
+    const AudioFeatures &audio = s.audio;
+    const float          dt = s.dt, gate = s.gate;
 
     // Continuous beat phase (PLL).  The analyzer's beatPhase RESYNCS (snaps)
     // on every detected beat — early/late detections jumped the phase, and
@@ -290,6 +384,13 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
         m_beatPhasePLL += ( dt * rate + err * corr ) * gate;
         m_beatPhasePLL -= floorf( m_beatPhasePLL ); // keep in [0, 1)
     }
+}
+
+void AudioConditioner::Clock::count( const Step &s )
+{
+    const AudioFeatures &audio = s.audio;
+    const Context       &ctx = s.ctx;
+    const float          dt = s.dt, gate = s.gate;
 
     // Bar tracking: the bar position advances on each PLL wrap and re-syncs
     // to the analyzer's accent-detected downbeat.  downbeatTick marks the
@@ -303,6 +404,35 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     if ( m_downbeatTick || ctx.cueBar )
         m_barBeatHost = 0;
     m_prevRawDownbeat = audio.downbeat;
+    m_barBeats = static_cast<float>( m_barBeatHost ) + m_beatPhasePLL;
+
+    // ---- What the phrase finder has found (25.12.2026) ----
+    // The accents name the wrong beat of the bar as often as the right one (the bar's line was right in 31 % of 15
+    // scored demos and 24 % of 18 songs, 25 % is chance), the finder is right in 70 %.  So where it is sure, bar and
+    // phrase are its own; to stay it has to be less sure than to begin.  A score that is played along knows better.
+    m_sinceCue = ctx.cueBar ? 0.f : std::min( m_sinceCue + dt, 1e3f );
+    const bool alone = m_sinceCue > 12.f && audio.grooveBpm > 0.f;
+    m_barFound = alone && audio.barConf > ( m_barFound ? 0.5f : 0.65f );
+    m_found = alone && audio.phraseConf > ( m_found ? 0.35f : 0.5f );
+    // Its counts get the beat of this clock, so that beat, bar and phrase keep together -- unless it counts at half or
+    // double the tempo.
+    const bool same_tempo =
+        audio.estimatedBPM > 0.004f && alone
+        && fabsf( ( 40.f + 160.f * audio.estimatedBPM ) / audio.grooveBpm - 1.f ) < 0.08f;
+    const auto with_beat = [this, same_tempo]( float beats )
+    { return same_tempo ? roundf( beats - m_beatPhasePLL ) + m_beatPhasePLL : beats; };
+    if ( m_barFound )
+    {
+        const int before = static_cast<int>( m_foundBeats );
+        m_foundBeats = with_beat( 4.f * audio.grooveBar );
+        m_foundBeats = std::min( m_foundBeats - 4.f * floorf( 0.25f * m_foundBeats ), 3.99999f );
+        m_barBeats = m_foundBeats;
+        m_barBeatHost = static_cast<int>( m_foundBeats );
+        m_sinceOne = std::min( m_sinceOne + dt, 1e3f );
+        m_downbeatTick = before == 3 && m_barBeatHost == 0 && m_sinceOne > 120.f / audio.grooveBpm;
+        if ( m_downbeatTick )
+            m_sinceOne = 0.f;
+    }
 
     // ---- 8-bar PHRASE: where the next drop can land ----
     // Beats are INTEGRATED from the tempo since the last drop, not counted
@@ -319,18 +449,262 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
         const bool  tempo_known = audio.estimatedBPM > 0.004f;
         if ( audio.dropCount != m_phraseDrop )
         {
-            m_phraseBeats = 0.f;
+            m_phraseBeats = 0.0;
             m_phraseDrop = audio.dropCount;
         }
         else if ( tempo_known )
-            m_phraseBeats += dt * bpm / 60.f * gate;
+            m_phraseBeats += static_cast<double>( dt * bpm / 60.f * gate );
+        // Where the finder is sure of its count, that is it; once it is not sure any more, the count goes on from
+        // there.
+        if ( m_found )
+            m_phraseBeats = with_beat( audio.phraseBeat );
         // A score cue's bar line is exact: the integrated beats snap to it, so the grid cannot drift a beat off.
         if ( ctx.cueBar )
-            m_phraseBeats = 4.f * roundf( m_phraseBeats / 4.f );
-        const float beats_in = fmodf( m_phraseBeats, 32.f );
+            m_phraseBeats = 4.0 * std::round( m_phraseBeats / 4.0 );
+        double beats = std::fmod( m_phraseBeats, 32.0 );
+        beats += beats < 0.0 ? 32.0 : 0.0;
+        const float beats_in = std::min( static_cast<float>( beats ), 31.99999f );
         m_phrasePos = beats_in / 32.f;
-        m_phraseSecsLeft = tempo_known ? ( 32.f - beats_in ) * 60.f / bpm : 0.f;
+        m_phraseSecsLeft = m_found       ? ( 32.f - beats_in ) * 60.f / audio.grooveBpm
+                           : tempo_known ? ( 32.f - beats_in ) * 60.f / bpm
+                                         : 0.f;
     }
+}
+
+void AudioConditioner::Clock::step( Step &s )
+{
+    const AudioFeatures &audio = s.audio;
+    AudioFeatures       &audio_fx = s.out;
+    const Context       &ctx = s.ctx;
+    const float          dt = s.dt, gate = s.gate;
+
+    followBeat( s );
+    count( s );
+
+    // Latency compensation: lead the DISPLAY phase by M_LatencyLead seconds
+    // (loopback capture + analysis + render + scanout lag behind the heard
+    // audio) so the tempo pulse and all phase-driven movement land ON the
+    // beat the listener hears, not slightly after it.
+    float bpm_lead = 40.f + 160.f * audio.estimatedBPM;
+    float rate_lead = ( audio.estimatedBPM > 0.004f ) ? ( bpm_lead / 60.f ) : 0.f;
+    float phase_lead = m_beatPhasePLL + ctx.latencyLead * rate_lead;
+    phase_lead -= floorf( phase_lead );
+    audio_fx.beatPhase = phase_lead; // continuous (PLL + latency lead)
+
+    // The bar and the phrase as the shaders see them (02.12.2026): clocks that steer toward the counted position by
+    // running faster or slower, never by a jump and never backwards (glideClock()).  The counts themselves jump: a
+    // downbeat resyncs the bar count (the bar ran back by up to half a bar 8 times in 90 s of a pop song), a drop
+    // re-anchors the phrase, a score cue rounds it -- and 164 shaders move geometry with the bar, 243 with the
+    // phrase (FlatTorusUnfold turns the whole torus once a phrase).  Bar target with the same lead as the beat.
+    // Where the tempo is not known the bar stands (as the beat does) and the phrase runs on at 120 BPM, the
+    // sixteen-second clock the shaders used to switch to; the scheduler keeps the counted grid (phraseSecsLeft).
+    {
+        const float bar_rate = m_barFound ? audio.grooveBpm / 60.f : rate_lead;
+        float       bar_pos = m_barBeats + ctx.latencyLead * bar_rate;
+        const float bar_target = ( bar_pos - floorf( bar_pos * 0.25f ) * 4.f ) * 0.25f;
+        m_barShow = glideClock( m_barShow, bar_target, true, 0.25f * bar_rate * gate, 3.f, dt, m_barPace );
+        const bool  tempo_known = audio.estimatedBPM > 0.004f || m_found;
+        const float phrase_rate = m_found ? audio.grooveBpm / 60.f : tempo_known ? bpm_lead / 60.f
+                                                                                 : 2.f;
+        m_phraseShow = glideClock( m_phraseShow, m_phrasePos, tempo_known, phrase_rate / 32.f * gate, 4.f, dt,
+                                   m_phrasePace );
+        audio_fx.phraseConf = m_foundConf[0] += ( audio.phraseConf * gate - m_foundConf[0] ) * ( 1.f - expf( -dt ) );
+        audio_fx.barConf = m_foundConf[1] += ( audio.barConf * gate - m_foundConf[1] ) * ( 1.f - expf( -dt ) );
+        audio_fx.barPhase = m_barShow;
+        audio_fx.phrasePos = m_phraseShow;
+        audio_fx.phraseSecsLeft = m_phraseSecsLeft;
+    }
+
+    s.beatPhase = m_beatPhasePLL;
+    s.phaseLead = phase_lead;
+    s.downbeatTick = m_downbeatTick;
+    s.accent = !m_barFound ? audio.downbeat : m_downbeatTick ? 1.f
+                                                             : 0.f;
+}
+
+float AudioConditioner::Groove::way( int d ) const
+{
+    // Up over at most Rise, but not before the last hit has rung out; down within Fall.  A hit that is over on the
+    // screen and not yet for the analyser -- the lead -- has a time below zero.
+    static constexpr float Rise = 0.75f, Fall = 0.14f;
+    const float            next = m_next[d], since = next < 0.f ? -next : m_since[d];
+    const auto             soft = []( float x )
+    {
+        x = clampParam( x, 0.f, 1.f );
+        return x * x * ( 3.f - 2.f * x );
+    };
+    const float down = 1.f - soft( since / Fall );
+    if ( next < 0.f || next > 0.9f * AudioFeatures::GrooveNever )
+        return down;
+    return fmaxf( down, soft( 1.f - next / clampParam( next + since - 0.6f * Fall, 0.05f, Rise ) ) );
+}
+
+void AudioConditioner::Groove::step( Step &s )
+{
+    const AudioFeatures &audio = s.audio;
+    AudioFeatures       &audio_fx = s.out;
+    const float          dt = s.dt;
+    const auto           ease = [dt]( float &x, float to, float secs )
+    {
+        x += ( to - x ) * ( 1.f - expf( -dt / secs ) );
+        return x;
+    };
+
+    // A drone's confidence lies at a tenth and reaches 0.45 for moments, a rhythm's lies at 0.6 to 0.98.
+    const float c = clampParam( ( audio.grooveConf - 0.35f ) / 0.25f, 0.f, 1.f );
+    ease( m_shown, c * c * ( 3.f - 2.f * c ) * s.gate, 0.6f );
+
+    for ( int d = 0; d < 3; ++d )
+    {
+        // The hits' times run on by themselves between two looks at the analyser, whose blocks come in bursts, and are
+        // set right softly.  What is further off is another hit.
+        const auto run = [dt]( float &own, float heard, float by )
+        {
+            own += by;
+            const float off = heard - own;
+            own = fabsf( off ) > 0.06f ? heard : own + off * ( 1.f - expf( -dt / 0.1f ) );
+        };
+        run( m_next[d], audio.grooveNext[d] - s.ctx.latencyLead, -dt );
+        run( m_since[d], audio.grooveSince[d] + s.ctx.latencyLead, dt );
+        ease( m_sure[d], audio.grooveSure[d], 0.1f );
+        m_ramp[d] = slewToward( m_ramp[d], way( d ) * m_sure[d] * m_shown, 11.5f, dt );
+        audio_fx.grooveNext[d] = m_next[d];
+        audio_fx.grooveSince[d] = m_since[d];
+        audio_fx.grooveSure[d] = m_sure[d] * m_shown;
+        audio_fx.grooveRamp[d] = m_ramp[d];
+        for ( int j = 0; j < AudioFeatures::GroovePlaces; ++j )
+            audio_fx.groove[j][d] = ease( m_pattern[j][d], audio.groove[j][d], 0.25f ) * m_shown;
+    }
+
+    // Where the music is in the pattern: like the bar (Clock), and at rest without a pattern.
+    const float rate = audio.grooveBpm / 240.f;
+    float       at = audio.grooveBar + s.ctx.latencyLead * rate;
+    at -= floorf( at );
+    m_bar = glideClock( m_bar, at, rate > 0.f, rate * fminf( 1.f, 2.f * m_shown ), 3.f, dt, m_barPace );
+    audio_fx.grooveBar = m_bar;
+
+    audio_fx.grooveConf = audio.grooveConf * s.gate;
+    audio_fx.grooveDepart = ease( m_kind[0], audio.grooveDepart * m_shown, 0.12f );
+    audio_fx.grooveDensity = ease( m_kind[1], audio.grooveDensity * m_shown, 1.f );
+    audio_fx.grooveSyncopation = ease( m_kind[2], audio.grooveSyncopation * m_shown, 1.f );
+    audio_fx.grooveSwing = ease( m_kind[3], audio.grooveSwing * m_shown, 1.f );
+}
+
+void AudioConditioner::Layers::step( Step &s )
+{
+    const auto ease = [&s]( float &x, float to, float secs )
+    {
+        x += ( to - x ) * ( 1.f - expf( -s.dt / secs ) );
+        return x;
+    };
+    for ( int i = 0; i < AudioFeatures::SoundLayerPlaces; ++i )
+    {
+        const float before = m_level[i];
+        const float eased = ease( m_level[i], s.audio.soundLayerLevel[i], 0.15f );
+        m_level[i] = slewToward( before, eased, 3.f, s.dt );
+        s.out.soundLayerLevel[i] = m_level[i] * s.gate;
+        s.out.soundLayerBright[i] = ease( m_bright[i], s.audio.soundLayerBright[i], 1.f );
+        s.out.soundLayerTonal[i] = ease( m_tonal[i], s.audio.soundLayerTonal[i], 1.f );
+    }
+}
+
+void AudioConditioner::Bass::step( Step &s )
+{
+    const AudioFeatures &audio = s.audio;
+    const auto           ease = [&s]( float &x, float to, float secs )
+    {
+        x += ( to - x ) * ( 1.f - expf( -s.dt / secs ) );
+        return x;
+    };
+    // A bass that rests keeps its place on the keyboard, and in its own range it goes back to the middle.
+    const bool sounds = audio.bassConf > 0.3f && s.gate > 0.3f;
+    if ( sounds )
+    {
+        m_range.follow( audio.bassPitch, s.dt );
+        ease( m_pitch, audio.bassPitch, 0.25f );
+    }
+    static constexpr float Least = 5.f / 36.f; // a fourth: a bass that stays on one note is in the middle of its range
+    const float            to = sounds ? ( 2.f * m_range.place( audio.bassPitch, Least ) - 1.f ) * audio.bassConf : 0.f;
+    s.out.bassPitch = m_pitch;
+    s.out.bassConf = ease( m_conf, audio.bassConf * s.gate, 0.5f );
+    s.out.bassLean = ease( m_lean, to, 0.6f ) * s.gate;
+}
+
+void AudioConditioner::CalmMusic::step( Step &s )
+{
+    const AudioFeatures &audio = s.audio;
+    AudioFeatures       &audio_fx = s.out;
+    const float          dt = s.dt, gate = s.gate;
+
+    // ---- Calm music in its own range, and its slow pulses (24.12.2026, docs/engine-internals.md (114)) ----
+    // Measured on three drones: the plain swell (Swell) stood at 0 more than half the time (a difference of two
+    // averages, clipped below), the timbre used 4 to 18 % of its range, and the only "drums" were false kicks on a
+    // swelling bass.  With a beat (m_calm = 0) nothing here reaches the picture.
+    const float a = clampParam( ( audio.ambientFactor - 0.35f ) / 0.40f, 0.f, 1.f );
+    // KALEIDO_OWN_RANGE=0: calm music as before, for a comparison of the same show.
+    static const bool OwnRangeOn = !getenv( "KALEIDO_OWN_RANGE" ) || atoi( getenv( "KALEIDO_OWN_RANGE" ) ) != 0;
+    m_calm = slewToward( m_calm, OwnRangeOn ? a * a * ( 3.f - 2.f * a ) : 0.f, 0.2f, dt );
+    const auto average = [dt]( float &s, float x, float secs )
+    {
+        s = s < 0.f ? x : s + ( x - s ) * ( 1.f - expf( -dt / secs ) );
+        return s;
+    };
+    average( m_levelSlow, audio.overallLevel, 1.f );
+    average( m_centroidSlow, audio.spectralCentroid, 1.8f );
+    const float timbre = fabsf( average( m_timbreFast[0], audio.spectralSpread, 0.8f )
+                                - average( m_timbreSlow[0], audio.spectralSpread, 6.f ) )
+                         + fabsf( average( m_timbreFast[1], audio.spectralCentroid, 0.8f )
+                                  - average( m_timbreSlow[1], audio.spectralCentroid, 6.f ) );
+    // The tune's height, for the light: a high note against the tune's own range, not against the keyboard.
+    const bool tune = audio.melodyNote > 0.f && gate > 0.3f;
+    if ( tune )
+        m_rangeMelody.follow( audio.melodyNote, dt );
+    const float height = tune ? ( 2.f * m_rangeMelody.place( audio.melodyNote, 0.12f ) - 1.f ) * audio.melodyConf
+                              : 0.f;
+    m_melodyLean += ( height - m_melodyLean ) * ( 1.f - expf( -dt / 0.6f ) );
+    if ( gate > 0.3f ) // a pause is not part of the piece's range
+    {
+        m_rangeLevel.follow( m_levelSlow, dt );
+        m_rangeCentroid.follow( m_centroidSlow, dt );
+    }
+    // Each pulse against its own peak of late: the strongest changes of THIS piece light up, not what a dance
+    // track would call one.  The floors keep a held chord's noise from counting.
+    static constexpr float Least[3] = { 0.20f, 0.03f, 0.02f };
+    static constexpr float Forget[3] = { 45.f, 45.f, 25.f };
+    static constexpr float Release[3] = { 2.f, 1.f, 1.6f };
+    const float            now[3] = { audio.harmonicChange, audio.spectralFlux, timbre };
+    for ( int i = 0; i < 3; ++i )
+    {
+        m_pulsePeak[i] = fmaxf( fmaxf( m_pulsePeak[i] * expf( -dt / Forget[i] ), now[i] ), Least[i] );
+        float v = clampParam( ( now[i] / m_pulsePeak[i] - 0.40f ) / 0.55f, 0.f, 1.f );
+        v = v * v * ( 3.f - 2.f * v );
+        if ( i == 0 )
+            m_chordNow = v;
+        m_pulseEnv[i] = fmaxf( m_pulseEnv[i] * expf( -dt / Release[i] ), v );
+        m_pulseSlew[i] = slewToward( m_pulseSlew[i], m_pulseEnv[i], 2.f, dt );
+        m_pulseShown[i] += ( m_pulseSlew[i] - m_pulseShown[i] ) * ( 1.f - expf( -dt / CornerSecs ) );
+    }
+    const float p = m_rangeLevel.place( m_levelSlow, 0.06f );
+    m_calmSwell = slewToward( m_calmSwell, p * p * ( 3.f - 2.f * p ), 0.35f, dt );
+    audio_fx.calm = m_calm;
+    audio_fx.chordPulse = m_pulseShown[0] * gate;
+    audio_fx.strikePulse = m_pulseShown[1] * gate;
+    audio_fx.timbrePulse = m_pulseShown[2] * gate;
+    audio_fx.melodyLean = m_melodyLean * gate;
+    audio_fx.centroidLean = ( 2.f * m_rangeCentroid.place( m_centroidSlow, 0.05f ) - 1.f ) * gate;
+
+    s.calm = m_calm;
+    s.calmSwell = m_calmSwell;
+    s.chordNow = m_chordNow;
+    s.levelWide = m_rangeLevel.widened( m_levelSlow, 0.70f, 2.2f );
+    s.centroidWide = m_rangeCentroid.widened( m_centroidSlow, 0.36f, 3.f );
+}
+
+void AudioConditioner::Swell::step( Step &s )
+{
+    const AudioFeatures &audio = s.audio;
+    AudioFeatures       &audio_fx = s.out;
+    const float          dt = s.dt, gate = s.gate;
 
     // Swell: a slow loudness-build envelope (fast average minus slow average)
     // — rises while the music builds, falls in fade-outs.  THE ambient-motion
@@ -344,65 +718,18 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     }
     float swell = ( m_swellFast - m_swellSlow ) * 4.f;
     swell = ( swell < 0.f ) ? 0.f : ( swell > 1.f ? 1.f : swell );
+    s.swell = swell;
 
-    // ---- Calm music in its own range, and its slow pulses (24.12.2026, docs/engine-internals.md (114)) ----
-    // Measured on three drones: the swell above stood at 0 more than half the time (a difference of two averages,
-    // clipped below), the timbre used 4 to 18 % of its range, and the only "drums" were false kicks on a swelling
-    // bass.  With a beat (m_calm = 0) nothing here reaches the picture.
-    {
-        const float a = clampParam( ( audio.ambientFactor - 0.35f ) / 0.40f, 0.f, 1.f );
-        // KALEIDO_OWN_RANGE=0: calm music as before, for a comparison of the same show.
-        static const bool OwnRangeOn = !getenv( "KALEIDO_OWN_RANGE" ) || atoi( getenv( "KALEIDO_OWN_RANGE" ) ) != 0;
-        m_calm = slewToward( m_calm, OwnRangeOn ? a * a * ( 3.f - 2.f * a ) : 0.f, 0.2f, dt );
-        const auto average = [dt]( float &s, float x, float secs )
-        {
-            s = s < 0.f ? x : s + ( x - s ) * ( 1.f - expf( -dt / secs ) );
-            return s;
-        };
-        average( m_levelSlow, audio.overallLevel, 1.f );
-        average( m_centroidSlow, audio.spectralCentroid, 1.8f );
-        const float timbre = fabsf( average( m_timbreFast[0], audio.spectralSpread, 0.8f )
-                                    - average( m_timbreSlow[0], audio.spectralSpread, 6.f ) )
-                             + fabsf( average( m_timbreFast[1], audio.spectralCentroid, 0.8f )
-                                      - average( m_timbreSlow[1], audio.spectralCentroid, 6.f ) );
-        // The tune's height, for the light: a high note against the tune's own range, not against the keyboard.
-        const bool tune = audio.melodyNote > 0.f && gate > 0.3f;
-        if ( tune )
-            m_rangeMelody.follow( audio.melodyNote, dt );
-        const float height = tune ? ( 2.f * m_rangeMelody.place( audio.melodyNote, 0.12f ) - 1.f ) * audio.melodyConf
-                                  : 0.f;
-        m_melodyLean += ( height - m_melodyLean ) * ( 1.f - expf( -dt / 0.6f ) );
-        if ( gate > 0.3f ) // a pause is not part of the piece's range
-        {
-            m_rangeLevel.follow( m_levelSlow, dt );
-            m_rangeCentroid.follow( m_centroidSlow, dt );
-        }
-        // Each pulse against its own peak of late: the strongest changes of THIS piece light up, not what a dance
-        // track would call one.  The floors keep a held chord's noise from counting.
-        static constexpr float Least[3] = { 0.20f, 0.03f, 0.02f };
-        static constexpr float Forget[3] = { 45.f, 45.f, 25.f };
-        static constexpr float Release[3] = { 2.f, 1.f, 1.6f };
-        const float            now[3] = { audio.harmonicChange, audio.spectralFlux, timbre };
-        for ( int i = 0; i < 3; ++i )
-        {
-            m_pulsePeak[i] = fmaxf( fmaxf( m_pulsePeak[i] * expf( -dt / Forget[i] ), now[i] ), Least[i] );
-            float v = clampParam( ( now[i] / m_pulsePeak[i] - 0.40f ) / 0.55f, 0.f, 1.f );
-            v = v * v * ( 3.f - 2.f * v );
-            if ( i == 0 )
-                m_chordNow = v;
-            m_pulseEnv[i] = fmaxf( m_pulseEnv[i] * expf( -dt / Release[i] ), v );
-            m_pulseSlew[i] = slewToward( m_pulseSlew[i], m_pulseEnv[i], 2.f, dt );
-            m_pulseShown[i] += ( m_pulseSlew[i] - m_pulseShown[i] ) * ( 1.f - expf( -dt / CornerSecs ) );
-        }
-        const float p = m_rangeLevel.place( m_levelSlow, 0.06f );
-        m_calmSwell = slewToward( m_calmSwell, p * p * ( 3.f - 2.f * p ), 0.35f, dt );
-    }
-    audio_fx.calm = m_calm;
-    audio_fx.chordPulse = m_pulseShown[0] * gate;
-    audio_fx.strikePulse = m_pulseShown[1] * gate;
-    audio_fx.timbrePulse = m_pulseShown[2] * gate;
-    audio_fx.melodyLean = m_melodyLean * gate;
-    audio_fx.centroidLean = ( 2.f * m_rangeCentroid.place( m_centroidSlow, 0.05f ) - 1.f ) * gate;
+    // The swell as the shaders get it rises and falls at most 0.6 a second.  It is the slow signal the picture's
+    // frame may follow (V7d) -- hundreds of scenes put a lens, a zoom, a layer's scale on it -- but as fast minus slow
+    // average it rose at up to 2.7 a second where the music came in loud, and fine stripes scaled about the middle ran
+    // past the frame's edges in a wagon-wheel flicker (VarveYearBands; 03.12.2026).
+    // In calm music it is the loudness in the piece's own range, slower (CalmMusic::m_calmSwell, 24.12.2026): it
+    // answers both ways, where the difference above stood at 0 for more than half of a drone.
+    m_swellShown = slewToward( m_swellShown, ( swell + s.calm * ( s.calmSwell - swell ) ) * gate, 0.6f, dt );
+    m_swellRound += ( m_swellShown - m_swellRound ) * ( 1.f - expf( -dt / CornerSecs ) ); // (corners rounded,
+                                                                                          // 04.12.2026)
+    audio_fx.swell = m_swellRound;
 
     // SONG-END dramaturgy: a fade-out is the 6 s loudness average sinking
     // well below the 20 s one while music is still (barely) present.  The
@@ -422,6 +749,13 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
         m_fadeOutEnv = slewToward( m_fadeOutEnv, ev, rate, dt );
     }
     audio_fx.fadeOut = m_fadeOutEnv;
+}
+
+void AudioConditioner::MelodyRing::step( Step &s )
+{
+    const AudioFeatures &audio = s.audio;
+    AudioFeatures       &audio_fx = s.out;
+    const float          dt = s.dt;
 
     // MELODY ring: dominantPitch sampled every 80 ms (~7.7 s window).
     m_melodyAccum += dt;
@@ -432,7 +766,7 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
         // and a pen-up between phrases, where the smoothed melodyPitch drew a glissando through the drums.
         // After 2 s without a melody the ring carries the harmony instead: the strongest pitch class, in the octave
         // above middle C, while the chroma has a clear peak (over twice its mean of 1/12).  The detector finds a tune
-        // in 2 % (Thunderstruck) to 55 % (Ironic) of a track, and the six melody scenes drew an empty page through
+        // in 2 % (a rock song) to 55 % (a pop song) of a track, and the six melody scenes drew an empty page through
         // the rest (17.10.2026).  Gaps between phrases (under 2 s) stay pen-up.
         float note = audio.melodyNote;
         m_noMelodySecs = ( note > 0.f ) ? 0.f : m_noMelodySecs + 0.08f;
@@ -464,15 +798,13 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
         audio_fx.melody[i] = m_melody[i];
     audio_fx.melodyHead = static_cast<float>( m_melodyHead ) / 96.f;
     audio_fx.melodyPhase = clampParam( m_melodyAccum / 0.08f, 0.f, 1.f );
+}
 
-    // Ease rotation direction between +1/-1 so reversals never snap.  Even
-    // an instant flip would now only change the *rate*, not the phase, but
-    // easing keeps the velocity change graceful too.
-    float dir_target = ( audio.audioFlip >= 0.f ) ? 1.f : -1.f;
-    float dir_step = dt * 1.5f;
-    if ( dir_step > 1.f )
-        dir_step = 1.f;
-    m_audioDir += ( dir_target - m_audioDir ) * dir_step;
+void AudioConditioner::Symmetry::step( Step &s )
+{
+    const AudioFeatures &audio = s.audio;
+    AudioFeatures       &audio_fx = s.out;
+    const float          dt = s.dt;
 
     // The kaleidoscope symmetry: the count shown and, when the beat-chosen target differs, the target fading in over
     // SidesFadeSecs -- the shaders draw both counts and cross-fade them (sides, sidesNext, sidesMix).  A target that
@@ -495,6 +827,27 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     audio_fx.sidesFrom = m_sidesFrom;
     audio_fx.sidesTo = m_sidesTo;
     audio_fx.sidesMix = m_sidesFade * m_sidesFade * ( 3.f - 2.f * m_sidesFade );
+}
+
+void AudioConditioner::Motion::step( Step &s )
+{
+    const AudioFeatures &audio = s.audio;
+    AudioFeatures       &audio_fx = s.out;
+    const float          dt = s.dt, gate = s.gate;
+
+    // Global reactivity strength.  All audio-driven MOTION is scaled by this
+    // single knob — raise it for a wilder show, lower it for calm.  (Motion is
+    // integrated into phases, so larger values stay smooth and never flicker.)
+    const float Reactivity = s.ctx.reactivity; // live-tunable (hotkeys)
+
+    // Ease rotation direction between +1/-1 so reversals never snap.  Even
+    // an instant flip would now only change the *rate*, not the phase, but
+    // easing keeps the velocity change graceful too.
+    float dir_target = ( audio.audioFlip >= 0.f ) ? 1.f : -1.f;
+    float dir_step = dt * 1.5f;
+    if ( dir_step > 1.f )
+        dir_step = 1.f;
+    m_audioDir += ( dir_target - m_audioDir ) * dir_step;
 
     // "motion" weights INSTANTANEOUS loudness over the slow arousal mood, so the
     // speed visibly rises and falls WITH the music rather than holding a constant
@@ -507,13 +860,13 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     float motion = 0.25f * audio.arousal + 0.75f * audio.overallLevel * ( 0.55f + 0.45f * audio.arousal );
     // The SPEEDS below follow the music within a third of a second, not from frame to frame (02.12.2026): the level
     // and the flux are per 10-ms block, and the speed of audioAdvance changed by a median 17 % of itself every 50 ms
-    // (p99 148 %, Ironic), the rotation's by 16 % (p99 47 %).  The positions never jumped, but the motion jerked --
+    // (p99 148 %, a pop song), the rotation's by 16 % (p99 47 %).  The positions never jumped, but the motion jerked --
     // 2,210 shaders slide, scroll and fly with audioAdvance, and on a finely drawn photo it read as trembling.
     m_motionS += ( motion - m_motionS ) * ( 1.f - expf( -dt / 0.35f ) );
     motion = m_motionS;
 
     // A gentle in-tempo "breathing" from the continuous (PLL) beat phase.
-    float beat_breath = 0.5f - 0.5f * cosf( m_beatPhasePLL * 6.2831853f );
+    float beat_breath = 0.5f - 0.5f * cosf( s.beatPhase * 6.2831853f );
 
     // Rotation angular velocity (rad/s).  The rotation SPEED must change only
     // gradually with the music's overall energy — never jerk on individual
@@ -539,7 +892,7 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     // audioAdvance -- forward on every chord; harmAdvance below carries it.)
     float adv_rate = Reactivity * gate
                      * ( 0.015f + 0.08f * audio.spectralFlux + 0.02f * motion
-                         + 0.03f * swell );                                  // ambient builds surge gently
+                         + 0.03f * s.swell );                                // ambient builds surge gently
     m_advRateS += ( adv_rate - m_advRateS ) * ( 1.f - expf( -dt / 0.35f ) ); // a surge, not a jerk (see m_motionS)
     // and its corners rounded (04.12.2026): a one-pole's pace starts at its full rate when its target steps -- at a
     // stop of the music and at its slam-back the 2,210 shaders that fly and scroll with audioAdvance began to slow or
@@ -561,6 +914,18 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
         m_audioRotPhase += AdvanceStart;
     }
 
+    audio_fx.audioRotPhase = static_cast<float>( m_audioRotPhase );
+    audio_fx.audioAdvance = static_cast<float>( m_audioAdvance );
+    audio_fx.audioRotPhaseD = m_audioRotPhase;
+    audio_fx.audioAdvanceD = m_audioAdvance;
+}
+
+void AudioConditioner::Harmony::step( Step &s )
+{
+    const AudioFeatures &audio = s.audio;
+    AudioFeatures       &audio_fx = s.out;
+    const float          dt = s.dt, gate = s.gate;
+
     // Harmonic change: the analyzer's spike above its floor (0.3: a held
     // drone reads ~0.02, the noise of real music up to ~0.4), held at its
     // peak and released over ~1.2 s, rising over ~0.4 s: a chord change is a
@@ -575,11 +940,74 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
         h = h < 0.f ? 0.f : ( h > 1.f ? 1.f : h );
         // A drone's chord changes stay under that floor (its strongest 0.30): there the change counts against its own
         // peak (24.12.2026), at a third: a scene's phase goes about 5 on a minute, twice what a dance track's does.
-        h = fmaxf( h, m_calm * 0.3f * m_chordNow );
+        h = fmaxf( h, s.calm * 0.3f * s.chordNow );
         m_harmEnv = fmaxf( m_harmEnv * expf( -dt / 1.2f ), h );
         m_harmSmooth = slewToward( m_harmSmooth, m_harmEnv, 2.5f, dt );
         m_harmAdvance += dt * m_harmSmooth * gate / HarmPerChord;
     }
+    audio_fx.harmonicChange = m_harmSmooth * gate;
+    audio_fx.harmAdvance = static_cast<float>( m_harmAdvance );
+    audio_fx.harmAdvanceD = m_harmAdvance;
+
+    // The chroma slowed to ~1.2 s, for shapes that take their form from the harmony: the analyzer's own ~0.5 s
+    // follows a chord change within a few frames, and Harmonograph's figure, weighing its intervals by it, turned
+    // into the next one in a single frame (jump screening, 02.12.2026).
+    {
+        const float k = 1.f - expf( -dt / 1.2f );
+        for ( int i = 0; i < 12; ++i )
+        {
+            m_chromaSlow[i] += ( audio.chroma[i] - m_chromaSlow[i] ) * k;
+            audio_fx.chromaSlow[i] = m_chromaSlow[i];
+        }
+    }
+    // the pitch classes through a stage of 0.2 s (AudioFeatures::chromaVis)
+    const float kc = 1.f - expf( -dt / 0.2f );
+    for ( int i = 0; i < 12; ++i )
+    {
+        m_chromaVis[i] += ( audio_fx.chroma[i] - m_chromaVis[i] ) * kc;
+        audio_fx.chromaVis[i] = m_chromaVis[i];
+    }
+
+    // Key colour: slew the chroma hue AROUND the colour circle (shortest
+    // way, max ~20 deg/s) so key changes glide instead of jumping the
+    // global palette from one frame to the next.
+    //
+    // The result is deliberately NOT wrapped back into [0, 1) and NOT
+    // scaled by the gate.  About 800 shaders use audioChromaHue as an angle
+    // in RADIANS (imgPalette's `ang = audioChromaHue + ...`, hueRot(c, h),
+    // sin(h)), not in turns: a value that wraps from 0.999 to 0.0 turned
+    // their palette by a whole radian (57 deg) in one frame, every time the
+    // key hue crossed C -- and a key near C crosses back and forth.
+    // Multiplying by the gate pulled the hue toward 0 whenever the music
+    // thinned out, another colour sweep with no musical cause.  Unwrapped,
+    // every consumer stays continuous: the radian users see a smooth angle,
+    // the turn users (fract(h), cos(2*pi*h)) see the same colour as before.
+    // The net winding of a key walk is small, so the value stays O(1..10).
+    {
+        float d = audio.chromaHue - m_chromaHueSlew;
+        d -= floorf( d + 0.5f ); // shortest way, [-0.5, 0.5)
+        float max_step = 0.055f * dt;
+        if ( d > max_step )
+            d = max_step;
+        if ( d < -max_step )
+            d = -max_step;
+        m_chromaHueSlew += d;
+    }
+    audio_fx.chromaHue = m_chromaHueSlew;
+}
+
+void AudioConditioner::Pulses::step( Step &s )
+{
+    follow( s );
+    publish( s );
+    s.kick = m_kickSmooth;
+    s.downbeat = m_downbeatSmooth;
+}
+
+void AudioConditioner::Pulses::follow( const Step &s )
+{
+    const AudioFeatures &audio = s.audio;
+    const float          dt = s.dt;
 
     // Peak-hold + exponential-release envelopes for the transient pulses.
     // The analyzer's raw pulses decay at audio-block rate (gone in ~60 ms):
@@ -589,7 +1017,7 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     // target — beats now rise to their FULL strength and breathe out.
     m_beatEnv = fmaxf( m_beatEnv * expf( -dt / 0.30f ), audio.beatDecay );
     m_onsetEnv = fmaxf( m_onsetEnv * expf( -dt / 0.22f ), audio.onsetStrength );
-    m_downbeatEnv = fmaxf( m_downbeatEnv * expf( -dt / 0.45f ), audio.downbeat );
+    m_downbeatEnv = fmaxf( m_downbeatEnv * expf( -dt / 0.45f ), s.accent );
     // Instrument-separated onsets: same peak-hold treatment, with releases
     // matched to the instrument (kick booms, hats snap).
     m_kickEnv = fmaxf( m_kickEnv * expf( -dt / 0.24f ), audio.onsetKick );
@@ -604,15 +1032,7 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     // limit, so photosensitivity safety is unaffected.
     float conf = ( audio.rhythmStrength - 0.40f ) / 0.40f;
     conf = ( conf < 0.f ) ? 0.f : ( conf > 1.f ? 1.f : conf );
-    // Latency compensation: lead the DISPLAY phase by M_LatencyLead seconds
-    // (loopback capture + analysis + render + scanout lag behind the heard
-    // audio) so the tempo pulse and all phase-driven movement land ON the
-    // beat the listener hears, not slightly after it.
-    float bpm_lead = 40.f + 160.f * audio.estimatedBPM;
-    float rate_lead = ( audio.estimatedBPM > 0.004f ) ? ( bpm_lead / 60.f ) : 0.f;
-    float phase_lead = m_beatPhasePLL + ctx.latencyLead * rate_lead;
-    phase_lead -= floorf( phase_lead );
-    float tri = 1.f - 2.f * fminf( phase_lead, 1.f - phase_lead );
+    float tri = 1.f - 2.f * fminf( s.phaseLead, 1.f - s.phaseLead );
     float phase_pulse = tri * tri * tri; // narrow pulse peaked ON the grid
     float beat_target = fmaxf( m_beatEnv, 0.8f * conf * phase_pulse );
 
@@ -625,54 +1045,14 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     m_kickSmooth = slewToward( m_kickSmooth, m_kickEnv, 7.0f, dt );
     m_snareSmooth = slewToward( m_snareSmooth, m_snareEnv, 7.0f, dt );
     m_hatSmooth = slewToward( m_hatSmooth, m_hatEnv, 8.0f, dt );
-    m_audioLevelSmooth = slewToward( m_audioLevelSmooth, audio.overallLevel, 3.0f, dt );
-    m_audioFluxSmooth = slewToward( m_audioFluxSmooth, audio.spectralFlux, 3.0f, dt );
-    // Spectral spread, the timbre's width: 268 shaders scale a warp or a whole
-    // map with it (the 2D chain lab five of its global maps), so it may only
-    // breathe -- the analyzer's own average is ~0.2 s, and the picture's scale
-    // wobbled with every chord.  ~1.5 s here; the analysis keeps the fast one.
-    if ( m_spreadSmooth < 0.f )
-        m_spreadSmooth = audio.spectralSpread;
-    m_spreadSmooth += ( audio.spectralSpread - m_spreadSmooth ) * ( 1.f - expf( -dt / 1.5f ) );
-    if ( gate > 0.3f )
-        m_rangeSpread.follow( m_spreadSmooth, dt );
-    audio_fx.spectralSpread = m_spreadSmooth
-                              + m_calm * ( m_rangeSpread.widened( m_spreadSmooth, 0.36f, 3.f ) - m_spreadSmooth );
-    // The chroma slowed to ~1.2 s, for shapes that take their form from the harmony: the analyzer's own ~0.5 s
-    // follows a chord change within a few frames, and Harmonograph's figure, weighing its intervals by it, turned
-    // into the next one in a single frame (jump screening, 02.12.2026).
-    {
-        const float k = 1.f - expf( -dt / 1.2f );
-        for ( int i = 0; i < 12; ++i )
-        {
-            m_chromaSlow[i] += ( audio.chroma[i] - m_chromaSlow[i] ) * k;
-            audio_fx.chromaSlow[i] = m_chromaSlow[i];
-        }
-    }
+}
 
-    // Colour-chase phase: the target advances a quarter-turn on each fresh onset (music-gated), so the corner cones
-    // light up in sequence (a chase / Lauflicht).  The lamps follow it, a quarter turn in about 200 ms and never
-    // faster than 1.25 turns/s: stepped, as it was, the old corner fell and the new one rose in the same frame -- a
-    // jump in the brightness of a large corner area.  Unwrapped until both are past a whole turn, so the wrap never
-    // runs backwards; a run of onsets queues at most half a turn ahead.
-    float onset_gated = audio.onsetStrength * gate;
-    if ( onset_gated > 0.30f && m_prevChaseOnset <= 0.15f )
-        m_chaseTarget = std::min( m_chaseTarget + 0.25f, m_chasePhase + 0.5f );
-    m_prevChaseOnset = onset_gated;
-    {
-        const float cap = 1.25f * dt;
-        m_chasePhase += std::clamp( ( m_chaseTarget - m_chasePhase ) * ( 1.f - expf( -dt / 0.07f ) ), -cap, cap );
-        if ( m_chasePhase >= 1.f )
-        {
-            m_chasePhase -= 1.f;
-            m_chaseTarget -= 1.f;
-        }
-    }
+void AudioConditioner::Pulses::publish( Step &s )
+{
+    const AudioFeatures &audio = s.audio;
+    AudioFeatures       &audio_fx = s.out;
+    const float          dt = s.dt, gate = s.gate;
 
-    audio_fx.audioRotPhase = static_cast<float>( m_audioRotPhase );
-    audio_fx.audioAdvance = static_cast<float>( m_audioAdvance );
-    audio_fx.audioRotPhaseD = m_audioRotPhase;
-    audio_fx.audioAdvanceD = m_audioAdvance;
     audio_fx.beatDecay = m_audioBeatSmooth * gate;
     audio_fx.onsetStrength = m_onsetSmooth * gate;
     audio_fx.downbeat = m_downbeatSmooth * gate;
@@ -698,7 +1078,7 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
                                 &audio_fx.beatVis, &audio_fx.onsetVis, &audio_fx.downbeatVis };
         // ... times the preset's and the user's light on the drums (Context::drumLight, 03.12.2026): one place for
         // what the rounds before had to turn down shader by shader.  Within 0..1 whatever the factor.
-        const float light = std::max( ctx.drumLight, 0.f );
+        const float light = std::max( s.ctx.drumLight, 0.f );
         for ( int i = 0; i < 6; ++i )
         {
             m_drumVis[i] += ( raw[i] - m_drumVis[i] ) * k;
@@ -709,63 +1089,118 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
         // audioKick, and over a drone it was dark but for false kicks.  They rise over half a second: the root of
         // the drums' factor, so that a calm preset's 0.5 leaves seven tenths of them, and 0 none.
         const float soft = sqrtf( std::min( light, 1.f ) );
-        audio_fx.kickVis += m_calm * ( soft * audio_fx.chordPulse - audio_fx.kickVis );
-        audio_fx.snareVis += m_calm * ( soft * audio_fx.strikePulse - audio_fx.snareVis );
-        audio_fx.hatVis += m_calm * ( soft * audio_fx.timbrePulse - audio_fx.hatVis );
-        audio_fx.onsetVis += m_calm * ( soft * audio_fx.strikePulse - audio_fx.onsetVis );
-        // the pitch classes through a stage of 0.2 s (AudioFeatures::chromaVis)
-        const float kc = 1.f - expf( -dt / 0.2f );
-        for ( int i = 0; i < 12; ++i )
+        audio_fx.kickVis += s.calm * ( soft * audio_fx.chordPulse - audio_fx.kickVis );
+        audio_fx.snareVis += s.calm * ( soft * audio_fx.strikePulse - audio_fx.snareVis );
+        audio_fx.hatVis += s.calm * ( soft * audio_fx.timbrePulse - audio_fx.hatVis );
+        audio_fx.onsetVis += s.calm * ( soft * audio_fx.strikePulse - audio_fx.onsetVis );
+    }
+}
+
+void AudioConditioner::Chase::step( const Step &s )
+{
+    const AudioFeatures &audio = s.audio;
+    const float          dt = s.dt, gate = s.gate;
+
+    // Colour-chase phase: the target advances a quarter-turn on each fresh onset (music-gated), so the corner cones
+    // light up in sequence (a chase / Lauflicht).  The lamps follow it, a quarter turn in about 200 ms and never
+    // faster than 1.25 turns/s: stepped, as it was, the old corner fell and the new one rose in the same frame -- a
+    // jump in the brightness of a large corner area.  Unwrapped until both are past a whole turn, so the wrap never
+    // runs backwards; a run of onsets queues at most half a turn ahead.
+    float onset_gated = audio.onsetStrength * gate;
+    if ( onset_gated > 0.30f && m_prevChaseOnset <= 0.15f )
+        m_chaseTarget = std::min( m_chaseTarget + 0.25f, m_chasePhase + 0.5f );
+    m_prevChaseOnset = onset_gated;
+    {
+        const float cap = 1.25f * dt;
+        m_chasePhase += std::clamp( ( m_chaseTarget - m_chasePhase ) * ( 1.f - expf( -dt / 0.07f ) ), -cap, cap );
+        if ( m_chasePhase >= 1.f )
         {
-            m_chromaVis[i] += ( audio_fx.chroma[i] - m_chromaVis[i] ) * kc;
-            audio_fx.chromaVis[i] = m_chromaVis[i];
+            m_chasePhase -= 1.f;
+            m_chaseTarget -= 1.f;
         }
     }
-    audio_fx.beatPhase = phase_lead; // continuous (PLL + latency lead)
-    // The swell as the shaders get it rises and falls at most 0.6 a second.  It is the slow signal the picture's
-    // frame may follow (V7d) -- hundreds of scenes put a lens, a zoom, a layer's scale on it -- but as fast minus slow
-    // average it rose at up to 2.7 a second where the music came in loud, and fine stripes scaled about the middle ran
-    // past the frame's edges in a wagon-wheel flicker (VarveYearBands; 03.12.2026).
-    // In calm music it is the loudness in the piece's own range, slower (m_calmSwell, 24.12.2026): it answers both
-    // ways, where the difference above stood at 0 for more than half of a drone.
-    m_swellShown = slewToward( m_swellShown, ( swell + m_calm * ( m_calmSwell - swell ) ) * gate, 0.6f, dt );
-    m_swellRound += ( m_swellShown - m_swellRound ) * ( 1.f - expf( -dt / CornerSecs ) ); // (corners rounded,
-                                                                                          // 04.12.2026)
-    audio_fx.swell = m_swellRound;
-    // The bar and the phrase as the shaders see them (02.12.2026): clocks that steer toward the counted position by
-    // running faster or slower, never by a jump and never backwards (glideClock()).  The counts themselves jump: a
-    // downbeat resyncs the bar count (the bar ran back by up to half a bar 8 times in 90 s of Ironic), a drop
-    // re-anchors the phrase, a score cue rounds it -- and 164 shaders move geometry with the bar, 243 with the
-    // phrase (FlatTorusUnfold turns the whole torus once a phrase).  Bar target with the same lead as the beat.
-    // Where the tempo is not known the bar stands (as the beat does) and the phrase runs on at 120 BPM, the
-    // sixteen-second clock the shaders used to switch to; the scheduler keeps the counted grid (phraseSecsLeft).
-    {
-        float       bar_pos = static_cast<float>( m_barBeatHost ) + m_beatPhasePLL + ctx.latencyLead * rate_lead;
-        const float bar_target = ( bar_pos - floorf( bar_pos * 0.25f ) * 4.f ) * 0.25f;
-        m_barShow = glideClock( m_barShow, bar_target, true, 0.25f * rate_lead * gate, 3.f, dt, m_barPace );
-        const bool tempo_known = audio.estimatedBPM > 0.004f;
-        m_phraseShow = glideClock( m_phraseShow, m_phrasePos, tempo_known,
-                                   ( tempo_known ? bpm_lead / 60.f : 2.f ) / 32.f * gate, 4.f, dt, m_phrasePace );
-        audio_fx.barPhase = m_barShow;
-        audio_fx.phrasePos = m_phraseShow;
-        audio_fx.phraseSecsLeft = m_phraseSecsLeft;
-    }
-    audio_fx.overallLevel = ( m_audioLevelSmooth
-                              + m_calm * ( m_rangeLevel.widened( m_levelSlow, 0.70f, 2.2f ) - m_audioLevelSmooth ) )
-                            * gate;
+}
+
+void AudioConditioner::Descriptors::step( Step &s )
+{
+    const AudioFeatures &audio = s.audio;
+    AudioFeatures       &audio_fx = s.out;
+    const float          dt = s.dt, gate = s.gate;
+
+    m_audioLevelSmooth = slewToward( m_audioLevelSmooth, audio.overallLevel, 3.0f, dt );
+    m_audioFluxSmooth = slewToward( m_audioFluxSmooth, audio.spectralFlux, 3.0f, dt );
+    audio_fx.overallLevel = ( m_audioLevelSmooth + s.calm * ( s.levelWide - m_audioLevelSmooth ) ) * gate;
     audio_fx.spectralFlux = m_audioFluxSmooth * gate;
     audio_fx.stereoWidth = audio.stereoWidth * gate;
     audio_fx.buildUp = audio.buildUp * gate;
-    // Day/night cycle: a slow wall-clock sawtooth, independent of the
-    // music gate (the sky keeps turning even through silence/speech).
-    audio_fx.dayPhase = fmodf( ctx.globalTime / 280.f, 1.f );
-    // Self-similarity ring bookkeeping for the SelfSimilarity effect.
-    audio_fx.ssmHead = ctx.ssmHead;
-    audio_fx.ssmFill = ctx.ssmFill;
-    // Scrolling-spectrogram ring bookkeeping (a continuous head with the
-    // sub-row fraction - details in GpuSims::spectroHeadNorm).
-    audio_fx.spectroHead = ctx.spectroHead;
-    audio_fx.spectroFill = ctx.spectroFill;
+
+    // Spectral spread, the timbre's width: 268 shaders scale a warp or a whole
+    // map with it (the 2D chain lab five of its global maps), so it may only
+    // breathe -- the analyzer's own average is ~0.2 s, and the picture's scale
+    // wobbled with every chord.  ~1.5 s here; the analysis keeps the fast one.
+    if ( m_spreadSmooth < 0.f )
+        m_spreadSmooth = audio.spectralSpread;
+    m_spreadSmooth += ( audio.spectralSpread - m_spreadSmooth ) * ( 1.f - expf( -dt / 1.5f ) );
+    if ( gate > 0.3f )
+        m_rangeSpread.follow( m_spreadSmooth, dt );
+    audio_fx.spectralSpread = m_spreadSmooth
+                              + s.calm * ( m_rangeSpread.widened( m_spreadSmooth, 0.36f, 3.f ) - m_spreadSmooth );
+
+    // Mood signals collapse to neutral (0.5 / 0) as music fades out.  The valence is a mood as well, but a third of it
+    // is the consonance (1 - roughness) of the last ~0.14 s: it moved by 0.06 .. 0.10 in half a second (a quarter of
+    // its range in one case in twenty, seven real tracks), and some 2,100 shaders set their saturation with it
+    // (mix( grey, colour, 0.55 + 0.45 * audioValence )) -- the colour breathed with every chord.  ~1.5 s, like the
+    // arousal (02.12.2026).
+    if ( m_valenceSmooth < 0.f )
+        m_valenceSmooth = audio.valence;
+    m_valenceSmooth += ( audio.valence - m_valenceSmooth ) * ( 1.f - expf( -dt / 1.5f ) );
+    if ( gate > 0.3f )
+        m_rangeValence.follow( m_valenceSmooth, dt );
+    const float valence = m_valenceSmooth
+                          + s.calm * ( m_rangeValence.widened( m_valenceSmooth, 0.50f, 2.f ) - m_valenceSmooth );
+    audio_fx.valence = 0.5f + ( valence - 0.5f ) * gate;
+    // The arousal is a mood, but 30 % of it is the spectral flux of the last ~0.1 s: a scene that melts a crystal or
+    // spreads a swarm with it trembled with every frame (ChargedDustCrystal, the jump screening of 02.12.2026).  The
+    // shaders get it over ~1.5 s, like the spread.
+    if ( m_arousalSmooth < 0.f )
+        m_arousalSmooth = audio.arousal;
+    m_arousalSmooth += ( audio.arousal - m_arousalSmooth ) * ( 1.f - expf( -dt / 1.5f ) );
+    audio_fx.arousal = 0.5f + ( m_arousalSmooth - 0.5f ) * gate;
+    // The flatness (noise against tone) over ~0.4 s.  The analyser's is averaged over ~0.14 s and on a busy mix still
+    // moves by a fifth of its range from one frame to the next; TunnelPlain shapes its bore with it, and 0.1 / r made
+    // that the tunnel's texture flickering back and forth at half the frame rate (the catalogue bench, 03.12.2026).
+    // Nine more scenes shape a curtain, a clump or a line's width with it.
+    if ( m_flatSmooth < 0.f )
+        m_flatSmooth = audio.spectralFlatness;
+    m_flatSmooth += ( audio.spectralFlatness - m_flatSmooth ) * ( 1.f - expf( -dt / 0.4f ) );
+    audio_fx.spectralFlatness = m_flatSmooth;
+
+    const float centroid = audio.spectralCentroid + s.calm * ( s.centroidWide - audio.spectralCentroid );
+    audio_fx.spectralCentroid = 0.5f + ( centroid - 0.5f ) * gate;
+
+    // The roughness (beating partials) follows every note within ~0.14 s: on seven real tracks it moved by 0.1 in half
+    // a second as a rule and by 0.3 .. 0.43 in one case in twenty, ten times as fast as the spread.  183 shaders scale
+    // a warp, a ripple, a spatial frequency or a scatter with it (BandLab's shear, warp = 1.5 * ( 1 + 0.55 * rough )):
+    // the shape wobbled with the notes.  The shaders get it over ~1.5 s, like the spread (02.12.2026).
+    if ( m_roughSmooth < 0.f )
+        m_roughSmooth = audio.roughness;
+    m_roughSmooth += ( audio.roughness - m_roughSmooth ) * ( 1.f - expf( -dt / 1.5f ) );
+    if ( gate > 0.3f )
+        m_rangeRough.follow( m_roughSmooth, dt );
+    audio_fx.roughness = ( m_roughSmooth
+                           + s.calm * ( m_rangeRough.widened( m_roughSmooth, 0.60f, 2.f ) - m_roughSmooth ) )
+                         * gate;
+    audio_fx.sharpness = audio.sharpness * gate;
+    audio_fx.deltaPitch = audio.deltaPitch * gate;
+}
+
+void AudioConditioner::Drop::step( Step &s )
+{
+    const AudioFeatures &audio = s.audio;
+    AudioFeatures       &audio_fx = s.out;
+    const Context       &ctx = s.ctx;
+    const float          dt = s.dt, gate = s.gate;
+
     // The DJ-stop slam-back rides the same "hit" channel as a drop
     // (camera punch + shake + the shaders' audioDrop uniform).
     audio_fx.dropPulse = std::max( audio.dropPulse, audio.breakSlam ) * gate;
@@ -794,8 +1229,8 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     // drop counter's, not this pulse's.
     m_dropSmooth = slewToward( m_dropSmooth, audio_fx.dropPulse, 7.0f, dt );
     audio_fx.dropPulse = m_dropSmooth;
-    m_drumVis[6] += ( m_dropSmooth - m_drumVis[6] ) * ( 1.f - expf( -dt / 0.05f ) );   // AudioFeatures::dropVis
-    audio_fx.dropVis = std::min( m_drumVis[6] * std::max( ctx.dropFlash, 0.f ), 1.f ); // (Context::dropFlash)
+    m_dropVis += ( m_dropSmooth - m_dropVis ) * ( 1.f - expf( -dt / 0.05f ) );      // AudioFeatures::dropVis
+    audio_fx.dropVis = std::min( m_dropVis * std::max( ctx.dropFlash, 0.f ), 1.f ); // (Context::dropFlash)
     // The drop for shapes (AudioFeatures::dropSlow, 03.12.2026): two more stages of 0.15 s, so it starts with no
     // slope and takes half a second to come up.  44 vertex stages put a position on a fast value, a dozen of them on
     // the drop -- OrbitalDrop's orbits closed from 61 units to 6 within five frames.
@@ -806,287 +1241,247 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
         audio_fx.dropSlow = m_dropSlowB;
     }
 
+    s.drops = audio.dropCount + m_fakeDrops;
+}
+
+void AudioConditioner::Camera::step( const Step &s )
+{
+    const AudioFeatures &audio = s.audio;
+    const AudioFeatures &audio_fx = s.out;
+    const Context       &ctx = s.ctx;
+    const float          dt = s.dt, gate = s.gate;
+
     // ---- Virtual camera (global "Regie" layer, applied in the present
     // pass): micro drift keeps every effect subtly "filmed"; the downbeat
     // punches in and releases; the bar rolls the frame gently; a build-up
     // slowly tightens the shot; kicks add a tiny shake and a DROP hits
     // hard.  All terms are either slew-limited envelopes or fixed-
     // frequency oscillations — no phase remapping, no flicker.
+    // Downbeat punch AND kick shake damped (user feedback: the beat
+    // reaction, the pulsing in particular, was too present) - the drop
+    // hit (1.1*dropPulse further down, 0.010*dropPulse in the shake)
+    // deliberately stays strong, that is the dramatic moment; only the
+    // constant PER-BEAT pumping gets quieter.
+    if ( s.downbeatTick )
+        m_camPunch = std::max( m_camPunch, 0.13f + 0.16f * s.downbeat );
+    m_camPunch *= expf( -dt / 0.35f );
+    // The LAST beat-motion channel found in the hunt for "the models
+    // still twitch": this virtual camera punches ~1.6% zoom on every
+    // downbeat, plus kick shake and bar sway -- measured as a 3 px
+    // beat-periodic edge hop on a loaded model's silhouette after every
+    // in-scene coupling was gone. On abstract scenes the punch IS the
+    // look; on a solid object it pumps the object. Damped, not zeroed:
+    // drops still land.
+    // calmMotion (settings, default on): the virtual camera does not move
+    // at all -- no punch, no shake, no sway, no drift, no gate-weave.  A
+    // whole-frame motion that is not the scene's own travel makes some
+    // viewers ill (gaming sickness); rule V7d applies to the host too.
+    const float mesh_calm = ctx.calm ? 0.f : 1.f - 0.85f * ctx.meshUp;
+    float       punch = ( m_camPunch + 1.1f * audio_fx.dropPulse ) * mesh_calm;
+    float       zoom = 1.f + ( ctx.calm ? 0.f : 0.045f * audio_fx.buildUp * audio_fx.buildUp )
+                       + 0.055f * punch;
+    float       sway = 0.010f * sinf( 6.2831853f * audio_fx.barPhase )
+                       * audio.rhythmStrength * gate * mesh_calm;
+    float       shake_amp = ( 0.0022f * s.kick * gate
+                              + 0.010f * audio_fx.dropPulse )
+                            * mesh_calm;
+    // Gate weave: the fine 24 fps jitter of a film print in the projector
+    // - discrete, tiny offsets per "film frame" (no audio factor on
+    // absolute time, only a wall-time hash).
+    float film = floorf( cycledTime( ctx.globalTime ) * 24.f );
+    float wvx = ( sinf( film * 12.9898f ) * 43758.5453f );
+    wvx = ( wvx - floorf( wvx ) - 0.5f ) * 0.0012f;
+    float wvy = ( sinf( film * 78.2330f ) * 12543.8530f );
+    wvy = ( wvy - floorf( wvy ) - 0.5f ) * 0.0012f;
+    float ox = 0.0030f * sinf( turning( ctx.globalTime, 0.23 ) ) + wvx
+               + shake_amp * sinf( turning( ctx.globalTime, 39.7 ) );
+    float oy = 0.0030f * cosf( turning( ctx.globalTime, 0.17 ) ) + wvy
+               + shake_amp * cosf( turning( ctx.globalTime, 31.3 ) );
+    if ( ctx.calm )
     {
-        // Downbeat punch AND kick shake damped (user feedback: the beat
-        // reaction, the pulsing in particular, was too present) - the drop
-        // hit (1.1*dropPulse further down, 0.010*dropPulse in the shake)
-        // deliberately stays strong, that is the dramatic moment; only the
-        // constant PER-BEAT pumping gets quieter.
-        if ( m_downbeatTick )
-            m_camPunch = std::max( m_camPunch, 0.13f + 0.16f * m_downbeatSmooth );
-        m_camPunch *= expf( -dt / 0.35f );
-        // The LAST beat-motion channel found in the hunt for "the models
-        // still twitch": this virtual camera punches ~1.6% zoom on every
-        // downbeat, plus kick shake and bar sway -- measured as a 3 px
-        // beat-periodic edge hop on a loaded model's silhouette after every
-        // in-scene coupling was gone. On abstract scenes the punch IS the
-        // look; on a solid object it pumps the object. Damped, not zeroed:
-        // drops still land.
-        // calmMotion (settings, default on): the virtual camera does not move
-        // at all -- no punch, no shake, no sway, no drift, no gate-weave.  A
-        // whole-frame motion that is not the scene's own travel makes Rene
-        // physically ill (gaming sickness); rule V7d applies to the host too.
-        const float mesh_calm = ctx.calm ? 0.f : 1.f - 0.85f * ctx.meshUp;
-        float       punch = ( m_camPunch + 1.1f * audio_fx.dropPulse ) * mesh_calm;
-        float       zoom = 1.f + ( ctx.calm ? 0.f : 0.045f * audio_fx.buildUp * audio_fx.buildUp )
-                           + 0.055f * punch;
-        float       sway = 0.010f * sinf( 6.2831853f * audio_fx.barPhase )
-                           * audio.rhythmStrength * gate * mesh_calm;
-        float       shake_amp = ( 0.0022f * m_kickSmooth * gate
-                                  + 0.010f * audio_fx.dropPulse )
-                                * mesh_calm;
-        // Gate weave: the fine 24 fps jitter of a film print in the projector
-        // - discrete, tiny offsets per "film frame" (no audio factor on
-        // absolute time, only a wall-time hash).
-        float film = floorf( ctx.globalTime * 24.f );
-        float wvx = ( sinf( film * 12.9898f ) * 43758.5453f );
-        wvx = ( wvx - floorf( wvx ) - 0.5f ) * 0.0012f;
-        float wvy = ( sinf( film * 78.2330f ) * 12543.8530f );
-        wvy = ( wvy - floorf( wvy ) - 0.5f ) * 0.0012f;
-        float ox = 0.0030f * sinf( ctx.globalTime * 0.23f ) + wvx
-                   + shake_amp * sinf( ctx.globalTime * 39.7f );
-        float oy = 0.0030f * cosf( ctx.globalTime * 0.17f ) + wvy
-                   + shake_amp * cosf( ctx.globalTime * 31.3f );
-        if ( ctx.calm )
-        {
-            ox = 0.f;
-            oy = 0.f;
-        }
-        // The zoom must always pay for the offset + rotation so no edge
-        // ever samples outside the frame.  The 2.5D parallax shifts near
-        // structures up to 1.8x more than the frame itself - the coverage
-        // factor grows with it (the slew's previous-frame value suffices).
-        float need = ( fabsf( ox ) + fabsf( oy ) ) * ( 1.f + 1.8f * ctx.trailDepth3D )
-                     + 0.62f * fabsf( sway );
-        zoom = std::max( zoom, 1.f + 2.4f * need );
-        m_camZoom = zoom;
-        m_camRot = sway;
-        m_camOffX = ox;
-        m_camOffY = oy;
+        ox = 0.f;
+        oy = 0.f;
     }
+    // The zoom must always pay for the offset + rotation so no edge
+    // ever samples outside the frame.  The 2.5D parallax shifts near
+    // structures up to 1.8x more than the frame itself - the coverage
+    // factor grows with it (the slew's previous-frame value suffices).
+    float need = ( fabsf( ox ) + fabsf( oy ) ) * ( 1.f + 1.8f * ctx.trailDepth3D )
+                 + 0.62f * fabsf( sway );
+    zoom = std::max( zoom, 1.f + 2.4f * need );
+    m_camZoom = zoom;
+    m_camRot = sway;
+    m_camOffX = ox;
+    m_camOffY = oy;
+}
 
+void AudioConditioner::Direction::step( const Step &s )
+{
     // ---- Zeit-Regie: Drop-Rewind, Break-Scrub, Zeitecho, Atem-anhalten --
+    rewind( s );
+    breathe( s );
+    shockwave( s );
+    // Dev hook KALEIDO_REGIE_TEST: a fixed 12 s pattern (3 s echo, 3 s
+    // breath, 2 s rewind scrub, the rest live) for deterministic frame
+    // probes of the time direction without real drops/build-ups.
+    static int regie_test = -1;
+    if ( regie_test < 0 )
+        regie_test = getenv( "KALEIDO_REGIE_TEST" ) ? 1 : 0;
+    if ( regie_test )
+        testPattern( cycledTime( s.ctx.globalTime ) );
+}
+
+void AudioConditioner::Direction::rewind( const Step &s )
+{
+    const AudioFeatures &audio = s.audio;
+    const Context       &ctx = s.ctx;
+    const float          dt = s.dt, gate = s.gate;
+
+    // Drop rewind race: on ~40% of the drops the display jumps 1.6 s into
+    // the past and visibly catches up in ~0.5 s - the tape catch-up lands
+    // exactly on the drop hit.
+    const int drop_count_now = s.drops;
+    if ( m_lastDropSeen < 0 )
+        m_lastDropSeen = drop_count_now;
+    if ( drop_count_now > m_lastDropSeen )
     {
-        // Drop rewind race: on ~40% of the drops the display jumps 1.6 s into
-        // the past and visibly catches up in ~0.5 s - the tape catch-up lands
-        // exactly on the drop hit.
-        const int drop_count_now = audio.dropCount + m_fakeDrops;
-        if ( m_lastDropSeen < 0 )
-            m_lastDropSeen = drop_count_now;
-        if ( drop_count_now > m_lastDropSeen )
+        m_lastDropSeen = drop_count_now;
+        // calmMotion: the rewind race is a cut back in time -- off.
+        if ( !ctx.calm && gate > 0.5f && ( rand() % 100 ) < 40 )
         {
-            m_lastDropSeen = drop_count_now;
-            // calmMotion: the rewind race is a cut back in time -- off.
-            if ( !ctx.calm && gate > 0.5f && ( rand() % 100 ) < 40 )
-            {
-                m_rewindBack = 1.6f;
-                m_rewindRace = true;
-            }
-        }
-        // DJ stop: while the music holds its breath, the picture scrubs
-        // backwards (at most ~2.8 s of ring depth); the slam-back snaps it
-        // back to live at a high rate.
-        if ( !ctx.calm && audio.breakHold > 0.5f && !m_rewindRace )
-            m_rewindBack = std::min( m_rewindBack + 1.5f * dt, 2.8f );
-        else if ( m_rewindBack > 0.f )
-        {
-            float rate = m_rewindRace ? 3.2f : 6.0f;
-            m_rewindBack -= rate * dt;
-            if ( m_rewindBack <= 0.f )
-            {
-                m_rewindBack = 0.f;
-                m_rewindRace = false;
-            }
-        }
-        // Switch the visibility fast but not hard (12/s slew); the END of the
-        // race stays a crisp cut back to live.
-        float rm_target = ( m_rewindBack > 0.02f ) ? 1.f : 0.f;
-        m_rewindMixSm = slewToward( m_rewindMixSm, rm_target, 12.f, dt );
-
-        // Held breath: only the upper half of the build-up counts - a normal
-        // groove should not keep desaturating the picture.
-        float b_target = std::max( 0.f, std::min( 1.f,
-                                                  ( audio.buildUp - 0.5f ) * 2.2f ) )
-                         * gate;
-        // ... and the drop lets it go (the user's decision of 27.11.2026).
-        // The depth effects' tension arc (tensionArc() in FX/FxDepth*.frag
-        // and the three others) clears 0.25-0.5 s after the hit with an
-        // envelope read off the decaying drop pulse; the breath's target takes
-        // the same envelope, so the whole picture opens with the depth instead
-        // of a second later, when the build-up has fallen.  The pulse jumps
-        // 0 -> 1 at the hit and the envelope maps both to 0: no step.  The
-        // slew (2.5/s) still bounds how fast the picture brightens.
-        // KALEIDO_BREATH_DROP=0: the breath follows the build-up alone.
-        static const bool BreathDrop = !getenv( "KALEIDO_BREATH_DROP" )
-                                       || atoi( getenv( "KALEIDO_BREATH_DROP" ) ) != 0;
-        float             breath_target = b_target;
-        float             drop_open = 1.f; // 1 = held; 0 in the window after a drop
-        if ( BreathDrop )
-        {
-            const float p = audio_fx.dropPulse;
-            float       hi = std::max( 0.f, std::min( 1.f, ( p - 0.45f ) / 0.35f ) );
-            float       lo = std::max( 0.f, std::min( 1.f, ( p - 0.0005f ) / 0.0295f ) );
-            hi = hi * hi * ( 3.f - 2.f * hi ); // smoothstep( 0.45, 0.8, p )
-            lo = lo * lo * ( 3.f - 2.f * lo ); // smoothstep( 0.0005, 0.03, p )
-            drop_open = 1.f - ( 1.f - hi ) * lo;
-            breath_target *= drop_open;
-        }
-        m_breathSm = slewToward( m_breathSm, breath_target, 2.5f, dt );
-
-        // CinemaScope letterbox: the bars CREEP in during the build-up
-        // (0.8/s - one notices only late that the picture narrows) and tear
-        // open abruptly on the drop (12/s).  Until 27.11.2026 they did not: the target was the build-up alone, which
-        // is still high at the hit, so the bars stayed for the second the build-up takes to fall.  Now the target
-        // takes the breath's drop envelope (the user's decision of 27.11.2026) and the fast rate holds as long as
-        // that envelope does.  KALEIDO_LETTER_DROP=0: the target as before.
-        {
-            static const bool LetterDrop = !getenv( "KALEIDO_LETTER_DROP" )
-                                           || atoi( getenv( "KALEIDO_LETTER_DROP" ) ) != 0;
-            const float       lb_open = LetterDrop ? drop_open : 1.f;
-            const float       lb_target = b_target * lb_open;
-            // calmMotion: the bars never snap, they only creep (2/s).
-            float lb_rate = ( ( audio_fx.dropPulse > 0.4f || lb_open < 0.999f ) && !ctx.calm )
-                                ? 12.f
-                                : ( lb_target > m_letterSm ? 0.8f : 2.0f );
-            m_letterSm = slewToward( m_letterSm, lb_target, lb_rate, dt );
-        }
-
-        // Bass shockwave: every strong kick starts a distortion ring in the
-        // centre (small), a drop a big one.  Pure displacement, no brightness
-        // - harmless for photosensitivity.
-        {
-            bool kick_edge = ( m_kickSmooth > 0.55f && m_prevShockKick <= 0.55f );
-            bool drop_edge = ( audio_fx.dropPulse > 0.85f && m_prevShockDrop <= 0.85f );
-            m_prevShockKick = m_kickSmooth;
-            m_prevShockDrop = audio_fx.dropPulse;
-            // calmMotion: no displacement wave through the picture, on any hit.
-            if ( ctx.calm )
-            { /* shockAmp decays to nothing below */
-            }
-            else if ( drop_edge )
-            {
-                m_shockR = 0.f;
-                m_shockAmp = 0.030f;
-            }
-            else if ( kick_edge && gate > 0.5f )
-            {
-                m_shockR = 0.f;
-                m_shockAmp = std::max( m_shockAmp, 0.011f );
-            }
-            m_shockR += dt * 1.7f;
-            m_shockAmp *= expf( -dt / 0.30f );
-        }
-
-        // Dev hook KALEIDO_REGIE_TEST: a fixed 12 s pattern (3 s echo, 3 s
-        // breath, 2 s rewind scrub, the rest live) for deterministic frame
-        // probes of the time direction without real drops/build-ups.
-        static int regie_test = -1;
-        if ( regie_test < 0 )
-            regie_test = getenv( "KALEIDO_REGIE_TEST" ) ? 1 : 0;
-        if ( regie_test )
-        {
-            float ph = fmodf( ctx.globalTime, 12.f );
-            m_echoOverride = ( ph < 3.f ) ? 0.40f : 0.f;
-            m_breathSm = ( ph >= 3.f && ph < 6.f ) ? 1.f : 0.f;
-            m_letterSm = m_breathSm; // the bars follow the breath
-            if ( ph >= 6.0f && ph < 6.4f && m_shockR > 1.f )
-            {
-                m_shockR = 0.f;
-                m_shockAmp = 0.03f;
-            } // 1 Welle pro Zyklus
-            if ( ph >= 7.f && ph < 9.f )
-            {
-                m_rewindBack = 1.5f;
-                m_rewindMixSm = 1.f;
-            }
-            else if ( ph >= 9.f && ph < 9.5f )
-            {
-                m_rewindBack = 0.f;
-                m_rewindMixSm = 0.f;
-            }
+            m_rewindBack = 1.6f;
+            m_rewindRace = true;
         }
     }
-    // Mood signals collapse to neutral (0.5 / 0) as music fades out.  The valence is a mood as well, but a third of it
-    // is the consonance (1 - roughness) of the last ~0.14 s: it moved by 0.06 .. 0.10 in half a second (a quarter of
-    // its range in one case in twenty, seven real tracks), and some 2,100 shaders set their saturation with it
-    // (mix( grey, colour, 0.55 + 0.45 * audioValence )) -- the colour breathed with every chord.  ~1.5 s, like the
-    // arousal (02.12.2026).
-    if ( m_valenceSmooth < 0.f )
-        m_valenceSmooth = audio.valence;
-    m_valenceSmooth += ( audio.valence - m_valenceSmooth ) * ( 1.f - expf( -dt / 1.5f ) );
-    if ( gate > 0.3f )
-        m_rangeValence.follow( m_valenceSmooth, dt );
-    const float valence = m_valenceSmooth
-                          + m_calm * ( m_rangeValence.widened( m_valenceSmooth, 0.50f, 2.f ) - m_valenceSmooth );
-    audio_fx.valence = 0.5f + ( valence - 0.5f ) * gate;
-    // The arousal is a mood, but 30 % of it is the spectral flux of the last ~0.1 s: a scene that melts a crystal or
-    // spreads a swarm with it trembled with every frame (ChargedDustCrystal, the jump screening of 02.12.2026).  The
-    // shaders get it over ~1.5 s, like the spread.
-    if ( m_arousalSmooth < 0.f )
-        m_arousalSmooth = audio.arousal;
-    m_arousalSmooth += ( audio.arousal - m_arousalSmooth ) * ( 1.f - expf( -dt / 1.5f ) );
-    audio_fx.arousal = 0.5f + ( m_arousalSmooth - 0.5f ) * gate;
-    // The flatness (noise against tone) over ~0.4 s.  The analyser's is averaged over ~0.14 s and on a busy mix still
-    // moves by a fifth of its range from one frame to the next; TunnelPlain shapes its bore with it, and 0.1 / r made
-    // that the tunnel's texture flickering back and forth at half the frame rate (the catalogue bench, 03.12.2026).
-    // Nine more scenes shape a curtain, a clump or a line's width with it.
-    if ( m_flatSmooth < 0.f )
-        m_flatSmooth = audio.spectralFlatness;
-    m_flatSmooth += ( audio.spectralFlatness - m_flatSmooth ) * ( 1.f - expf( -dt / 0.4f ) );
-    audio_fx.spectralFlatness = m_flatSmooth;
-    const float centroid = audio.spectralCentroid
-                           + m_calm
-                                 * ( m_rangeCentroid.widened( m_centroidSlow, 0.36f, 3.f ) - audio.spectralCentroid );
-    audio_fx.spectralCentroid = 0.5f + ( centroid - 0.5f ) * gate;
-    // Key colour: slew the chroma hue AROUND the colour circle (shortest
-    // way, max ~20 deg/s) so key changes glide instead of jumping the
-    // global palette from one frame to the next.
-    //
-    // The result is deliberately NOT wrapped back into [0, 1) and NOT
-    // scaled by the gate.  About 800 shaders use audioChromaHue as an angle
-    // in RADIANS (imgPalette's `ang = audioChromaHue + ...`, hueRot(c, h),
-    // sin(h)), not in turns: a value that wraps from 0.999 to 0.0 turned
-    // their palette by a whole radian (57 deg) in one frame, every time the
-    // key hue crossed C -- and a key near C crosses back and forth.
-    // Multiplying by the gate pulled the hue toward 0 whenever the music
-    // thinned out, another colour sweep with no musical cause.  Unwrapped,
-    // every consumer stays continuous: the radian users see a smooth angle,
-    // the turn users (fract(h), cos(2*pi*h)) see the same colour as before.
-    // The net winding of a key walk is small, so the value stays O(1..10).
+    // DJ stop: while the music holds its breath, the picture scrubs
+    // backwards (at most ~2.8 s of ring depth); the slam-back snaps it
+    // back to live at a high rate.
+    if ( !ctx.calm && audio.breakHold > 0.5f && !m_rewindRace )
+        m_rewindBack = std::min( m_rewindBack + 1.5f * dt, 2.8f );
+    else if ( m_rewindBack > 0.f )
     {
-        float d = audio.chromaHue - m_chromaHueSlew;
-        d -= floorf( d + 0.5f ); // shortest way, [-0.5, 0.5)
-        float max_step = 0.055f * dt;
-        if ( d > max_step )
-            d = max_step;
-        if ( d < -max_step )
-            d = -max_step;
-        m_chromaHueSlew += d;
+        float rate = m_rewindRace ? 3.2f : 6.0f;
+        m_rewindBack -= rate * dt;
+        if ( m_rewindBack <= 0.f )
+        {
+            m_rewindBack = 0.f;
+            m_rewindRace = false;
+        }
     }
-    audio_fx.chromaHue = m_chromaHueSlew;
-    audio_fx.harmonicChange = m_harmSmooth * gate;
-    audio_fx.harmAdvance = static_cast<float>( m_harmAdvance );
-    audio_fx.harmAdvanceD = m_harmAdvance;
-    // The roughness (beating partials) follows every note within ~0.14 s: on seven real tracks it moved by 0.1 in half
-    // a second as a rule and by 0.3 .. 0.43 in one case in twenty, ten times as fast as the spread.  183 shaders scale
-    // a warp, a ripple, a spatial frequency or a scatter with it (BandLab's shear, warp = 1.5 * ( 1 + 0.55 * rough )):
-    // the shape wobbled with the notes.  The shaders get it over ~1.5 s, like the spread (02.12.2026).
-    if ( m_roughSmooth < 0.f )
-        m_roughSmooth = audio.roughness;
-    m_roughSmooth += ( audio.roughness - m_roughSmooth ) * ( 1.f - expf( -dt / 1.5f ) );
-    if ( gate > 0.3f )
-        m_rangeRough.follow( m_roughSmooth, dt );
-    audio_fx.roughness = ( m_roughSmooth
-                           + m_calm * ( m_rangeRough.widened( m_roughSmooth, 0.60f, 2.f ) - m_roughSmooth ) )
-                         * gate;
-    audio_fx.sharpness = audio.sharpness * gate;
-    audio_fx.deltaPitch = audio.deltaPitch * gate;
+    // Switch the visibility fast but not hard (12/s slew); the END of the
+    // race stays a crisp cut back to live.
+    float rm_target = ( m_rewindBack > 0.02f ) ? 1.f : 0.f;
+    m_rewindMixSm = slewToward( m_rewindMixSm, rm_target, 12.f, dt );
+}
 
-    return audio_fx;
+void AudioConditioner::Direction::breathe( const Step &s )
+{
+    const AudioFeatures &audio = s.audio;
+    const AudioFeatures &audio_fx = s.out;
+    const Context       &ctx = s.ctx;
+    const float          dt = s.dt, gate = s.gate;
+
+    // Held breath: only the upper half of the build-up counts - a normal
+    // groove should not keep desaturating the picture.
+    float b_target = std::max( 0.f, std::min( 1.f,
+                                              ( audio.buildUp - 0.5f ) * 2.2f ) )
+                     * gate;
+    // ... and the drop lets it go (the user's decision of 27.11.2026).
+    // The depth effects' tension arc (tensionArc() in FX/FxDepth*.frag
+    // and the three others) clears 0.25-0.5 s after the hit with an
+    // envelope read off the decaying drop pulse; the breath's target takes
+    // the same envelope, so the whole picture opens with the depth instead
+    // of a second later, when the build-up has fallen.  The pulse jumps
+    // 0 -> 1 at the hit and the envelope maps both to 0: no step.  The
+    // slew (2.5/s) still bounds how fast the picture brightens.
+    // KALEIDO_BREATH_DROP=0: the breath follows the build-up alone.
+    static const bool BreathDrop = !getenv( "KALEIDO_BREATH_DROP" )
+                                   || atoi( getenv( "KALEIDO_BREATH_DROP" ) ) != 0;
+    float             breath_target = b_target;
+    float             drop_open = 1.f; // 1 = held; 0 in the window after a drop
+    if ( BreathDrop )
+    {
+        const float p = audio_fx.dropPulse;
+        float       hi = std::max( 0.f, std::min( 1.f, ( p - 0.45f ) / 0.35f ) );
+        float       lo = std::max( 0.f, std::min( 1.f, ( p - 0.0005f ) / 0.0295f ) );
+        hi = hi * hi * ( 3.f - 2.f * hi ); // smoothstep( 0.45, 0.8, p )
+        lo = lo * lo * ( 3.f - 2.f * lo ); // smoothstep( 0.0005, 0.03, p )
+        drop_open = 1.f - ( 1.f - hi ) * lo;
+        breath_target *= drop_open;
+    }
+    m_breathSm = slewToward( m_breathSm, breath_target, 2.5f, dt );
+
+    // CinemaScope letterbox: the bars CREEP in during the build-up
+    // (0.8/s - one notices only late that the picture narrows) and tear
+    // open abruptly on the drop (12/s).  Until 27.11.2026 they did not: the target was the build-up alone, which
+    // is still high at the hit, so the bars stayed for the second the build-up takes to fall.  Now the target
+    // takes the breath's drop envelope (the user's decision of 27.11.2026) and the fast rate holds as long as
+    // that envelope does.  KALEIDO_LETTER_DROP=0: the target as before.
+    {
+        static const bool LetterDrop = !getenv( "KALEIDO_LETTER_DROP" )
+                                       || atoi( getenv( "KALEIDO_LETTER_DROP" ) ) != 0;
+        const float       lb_open = LetterDrop ? drop_open : 1.f;
+        const float       lb_target = b_target * lb_open;
+        // calmMotion: the bars never snap, they only creep (2/s).
+        float lb_rate = ( ( audio_fx.dropPulse > 0.4f || lb_open < 0.999f ) && !ctx.calm )
+                            ? 12.f
+                            : ( lb_target > m_letterSm ? 0.8f : 2.0f );
+        m_letterSm = slewToward( m_letterSm, lb_target, lb_rate, dt );
+    }
+}
+
+void AudioConditioner::Direction::shockwave( const Step &s )
+{
+    const AudioFeatures &audio_fx = s.out;
+    const Context       &ctx = s.ctx;
+    const float          dt = s.dt, gate = s.gate;
+
+    // Bass shockwave: every strong kick starts a distortion ring in the
+    // centre (small), a drop a big one.  Pure displacement, no brightness
+    // - harmless for photosensitivity.
+    {
+        bool kick_edge = ( s.kick > 0.55f && m_prevShockKick <= 0.55f );
+        bool drop_edge = ( audio_fx.dropPulse > 0.85f && m_prevShockDrop <= 0.85f );
+        m_prevShockKick = s.kick;
+        m_prevShockDrop = audio_fx.dropPulse;
+        // calmMotion: no displacement wave through the picture, on any hit.
+        if ( ctx.calm )
+        { /* shockAmp decays to nothing below */
+        }
+        else if ( drop_edge )
+        {
+            m_shockR = 0.f;
+            m_shockAmp = 0.030f;
+        }
+        else if ( kick_edge && gate > 0.5f )
+        {
+            m_shockR = 0.f;
+            m_shockAmp = std::max( m_shockAmp, 0.011f );
+        }
+        m_shockR += dt * 1.7f;
+        m_shockAmp *= expf( -dt / 0.30f );
+    }
+}
+
+void AudioConditioner::Direction::testPattern( float globalTime )
+{
+    float ph = fmodf( globalTime, 12.f );
+    m_echoOverride = ( ph < 3.f ) ? 0.40f : 0.f;
+    m_breathSm = ( ph >= 3.f && ph < 6.f ) ? 1.f : 0.f;
+    m_letterSm = m_breathSm; // the bars follow the breath
+    if ( ph >= 6.0f && ph < 6.4f && m_shockR > 1.f )
+    {
+        m_shockR = 0.f;
+        m_shockAmp = 0.03f;
+    } // 1 Welle pro Zyklus
+    if ( ph >= 7.f && ph < 9.f )
+    {
+        m_rewindBack = 1.5f;
+        m_rewindMixSm = 1.f;
+    }
+    else if ( ph >= 9.f && ph < 9.5f )
+    {
+        m_rewindBack = 0.f;
+        m_rewindMixSm = 0.f;
+    }
 }

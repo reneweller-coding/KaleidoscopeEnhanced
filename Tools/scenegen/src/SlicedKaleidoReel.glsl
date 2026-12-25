@@ -1,70 +1,37 @@
 //@doc
- * @brief SLICED KALEIDO REEL: a kaleidoscope cut into horizontal strips that run against each other like film reels,
- * one strip leftward, the next rightward; each strip carries the rosette with its own symmetry, and as the strips
- * run the rosette is broken and re-joined across the cuts; now and then a strip swaps its symmetry, gliding.  The
- * strip's run shifts the point along it before the fold, so each strip shows a different slice of the turning
- * rosette.  The photo's own colours, calmed toward one colour family; the cuts are thin dark lines with a glint.
+ * @brief SLICED KALEIDO REEL: a rosette cut into rings like the reels of a combination lock.  Every ring turns against its
+ * neighbours by whole petals and comes to rest; when all rest the rosette is whole again, and another one than before,
+ * for the photo behind it has moved on.  While they turn, the cuts between the rings catch the light.
  *
  * Audio Reactivity (structure, not only light):
- *   audioAdvance       -> the strips run (integrated: steadily, faster with the music's drive)
- *   audioSectionId/Age -> every new section swaps the strips' symmetries (over six seconds)
- *   audioSwell         -> the cuts' glint
+ *   audioAdvance      -> the rings' turns and rests (integrated)
+ *   audioPhase        -> the photo turns behind the mirrors (integrated)
+ *   audioSpectrumSlow -> the rings' light: each listens to a band of its own
+ *   audioSwell        -> the glint of the cuts
  *
- * Knobs: stripP (how many strips), runP (how fast they run), hueP.
-//@params stripP runP
-//@audio audioSectionId audioSectionPrev audioSectionAge audioSwell
+ * Knobs: stripP (how many rings), runP (how often they turn), petalsP (the mirrors), pieceP (how much of the photo is behind them), hueP.
+//@params stripP runP petalsP pieceP
+//@audio audioSwell audioSpectrumSlow[32]
 //@body
-/**  The dihedral fold: a direction folded into one mirror sector of the given count.
- *
- * @param d      The point (centre at 0). (in)
- * @param sides  The number of mirrors. (in)
- *
- * @return
- *   The folded point.
- **/
-vec2 kfold(vec2 d, float sides)
-{
-    float sec = 6.2831853 / sides;
-    float a = abs(mod(atan(d.y, d.x), sec) - 0.5 * sec);
-    return length(d) * vec2(cos(a), sin(a));
-}
-
-/**  The photo's colour calmed toward the colour family.
- *
- * @param photo  The photo's colour. (in)
- * @param fh     The family's hue. (in)
- *
- * @return
- *   The colour.
- **/
-vec3 tone(vec3 photo, float fh)
-{
-    float l = luma(photo);
-    return mix(photo * 1.1, famCol(fh, 0.15 + 0.7 * l) * (0.25 + 1.2 * l), 0.45);
-}
-
 void main()
 {
-    vec2 p = screenP();
-    float fh = famHue();
-    float strips = floor(5.0 + 6.0 * clamp(stripP, 0.0, 1.0));
-    float speed = 0.5 + 1.0 * clamp(runP, 0.0, 1.0);
-    float run = (0.03 * sceneTime + 0.15 * audioAdvance) * speed;
-    float m = smoothstep(0.0, 6.0, audioSectionAge);
-    float sA = max(audioSectionPrev, 0.0), sB = max(audioSectionId, 0.0);
-    float y = (p.y + 0.5) * strips;
-    float k = floor(y);
-    float fy = y - k;
-    float dir = mod(k, 2.0) > 0.5 ? -1.0 : 1.0;
-    vec2 q = p + vec2(dir * run * (0.6 + 0.15 * mod(k, 3.0)), 0.0);
-    // the strip's symmetry: its own, swapped by the section
-    float symA = 5.0 + mod(k + sA, 5.0), symB = 5.0 + mod(k + sB, 5.0);
-    vec2 c = vec2(0.5 * sin(1.3 * k), 0.0);                     // each strip's rosette centred a little aside
-    vec3 a = tone(imgLod(kfold(rot2(0.02 * sceneTime) * (q - c), symA) * 0.45 + vec2(0.5, 0.42), 0.6), fh);
-    vec3 b = tone(imgLod(kfold(rot2(0.02 * sceneTime) * (q - c), symB) * 0.45 + vec2(0.5, 0.42), 0.6), fh);
-    vec3 col = mix(a, b, m);
-    float cut = min(fy, 1.0 - fy) / strips;
-    col *= smoothstep(0.0, 0.004, cut);
-    col += famLight(fh, 0.6, 0.6) * exp(-cut / 0.0025) * (0.1 + 0.4 * clamp(audioSwell, 0.0, 1.0));
-    finish(col);
+    vec2 p = rot2(0.008 * sceneTime) * screenP();
+    float corner = 0.5 * length(vec2(resolution.x / resolution.y, 1.0)), n = 4.0 + floor(min(petalsP, 0.999) * 6.0), wide = corner / (5.0 + floor(min(stripP, 0.999) * 4.0));
+    float l = length(p), j = floor(l / wide), f = l - j * wide, h = hash21(vec2(j, 2.9)), way = mod(j, 2.0) < 0.5 ? 1.0 : -1.0;
+    float run = mix(0.050, 0.085, runP) * sceneTime + 0.35 * audioAdvance, st = floor(run), late = 0.05 + 0.22 * h;
+    float at = st + smoothstep(late, late + 0.55, run - st), moving = 4.0 * (at - st) * (1.0 - at + st);
+    float turn = j < 0.5 ? 0.0 : way * at * (h > 0.55 ? 2.0 : 1.0) * 6.2831853 / n;
+    vec4 r = mirrorWedge(vec4(rot2(turn) * p, 1.0, 0.0), n);
+    vec3 axis = corner * vec3(0.5, 0.2, 0.56), mean = mirrorMean(), warm = mirrorShine(mirrorTap(vec2(0.5), 7.0), mean);
+    vec2 wander = vec2(0.0187, 0.0153) * sceneTime + 6.28 * vec2(petalsP, pieceP);
+    vec4 u = mirrorChamber(r, axis, mirrorPiece(axis.z, mix(0.3, 1.0, pieceP)), 0.018 * sceneTime + 0.16 * audioPhase, wander);
+    float band = audioSpectrumSlow[int(mod(4.0 * j, 26.0))], e = min(f, wide - f), px = 1.0 / resolution.y;
+    if (j < 0.5) e = wide - f;
+    vec3 col = mirrorShine(mirrorPhoto(u, mean), mean) * (0.72 + 0.6 * band + 0.18 * moving);
+    // a ring is ground a little toward its cuts; the lamp stands above on the left
+    float lamp = dot(normalize(p + 1e-5), vec2(-0.6, 0.8)) * (f < 0.5 * wide ? -1.0 : 1.0), bevel = smoothstep(0.016, 0.003, e);
+    col *= 1.0 + 0.55 * bevel * lamp;
+    col += warm / max(max(warm.r, max(warm.g, warm.b)), 0.05) * bevel * pow(max(lamp, 0.0), 6.0) * (0.12 + 0.45 * audioSwell + 0.25 * moving);
+    col *= smoothstep(0.0004, 0.0016 + px, e);
+    finish(mirrorVoices(col * 1.08, r, axis, axis.z));
 }

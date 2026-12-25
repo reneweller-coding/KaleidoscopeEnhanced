@@ -5,21 +5,21 @@
 /*! @file
  *
  *  @brief
- *  PIGMENT NEBULA KALEIDO: a volumetric kaleidoscope of coloured nebula: clouds of pigment are mirrored in space
- *  round the line of flight, so they form a three-dimensional rosette that the view flies through; the number of
- *  mirrors changes with the chords, the old rosette melting into the new.
+ *  PIGMENT NEBULA KALEIDO: a flight through clouds of pigment that hang between three mirrors.
  *
- *  Every step of the ray folds its point round the axis into one mirrored sector (two sector counts, their
- *  densities blended by the harmony), then reads a three-dimensional noise there as the cloud's density; the cloud
- *  glows and absorbs, its colour taken from the photo at the folded place.  The colours are the photo's, calmed
- *  into one colour family.
+ *  The clouds have the photo's own shapes: where the photo is bright there is pigment, in the photo's colour, and
+ *  its slopes catch the light of a lamp in the middle; where the photo is dark one sees through to the cloud
+ *  behind.  Seven of them hang one behind the other, each with the star in the middle, and come up and pass without
+ *  end.
  *
  *  Audio Reactivity (structure, not only light):
- *    audioAdvance     -> the flight (integrated)
- *    audioHarmAdvance -> the number of mirrors changes with the chords (blended)
- *    audioSwell       -> the nebula's glow
+ *    audioAdvance      -> the flight (integrated)
+ *    audioPhase        -> the clouds turn between the mirrors (integrated)
+ *    audioSpectrumSlow -> the clouds' light: each listens to a band of its own
+ *    audioSwell        -> the lamp
  *
- *  Knobs: foldP (the base number of mirrors), densP (how dense the nebula is), hueP.
+ *  Knobs: foldP (which mirrors), densP (how dense the clouds are), pieceP (how much of the photo is in a cloud),
+ *  hueP.
  *
  *  @author René Weller
  */
@@ -31,22 +31,37 @@ uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
-uniform float sceneTime;        ///< Seconds since this scene was activated.
-uniform float sceneAdvance;     ///< The music's advance since this scene was activated (integrated, never jumps).
-uniform float audioAdvance;     ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                ///< backwards).
-uniform float audioLevel;       ///< Overall loudness, 0..1.
-uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
-uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
-                                ///< back).
-uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
+uniform float sceneTime;             ///< Seconds since this scene was activated.
+uniform float sceneAdvance;          ///< The music's advance since this scene was activated (integrated, never jumps).
+uniform float audioAdvance;          ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                     ///< backwards).
+uniform float audioLevel;            ///< Overall loudness, 0..1.
+uniform float audioValence;          ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
+uniform float audioPhase;            ///< Rotation phase driven by the music (integrated, never jumps).
+uniform float audioSwell;            ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (rule
+                                     ///< V7d).
 
-uniform float foldP; ///< Fold knob, 0..1.
-uniform float densP; ///< Density knob, 0..1.
-uniform float hueP;  ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
+uniform float foldP;  ///< Fold knob, 0..1.
+uniform float densP;  ///< Density knob, 0..1.
+uniform float pieceP; ///< Stage P class knob (the photo taken apart), 0..1; 0: whole.
+uniform float hueP;   ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 
+/**  Pseudo-random number 0..1 from a 2D point.
+ *
+ * @param p  The point. (in)
+ *
+ * @return
+ *   A pseudo-random number 0..1.
+ **/
+float hash21( vec2 p )
+{
+    vec3 p3 = fract( vec3( p.xyx ) * 0.1031 );
+    p3 += dot( p3, p3.yzx + 33.33 );
+    return fract( ( p3.x + p3.y ) * p3.z );
+}
 /**  Mirror-repeat in the shader (the engine's textures mirror, the editor's repeat -- doing it here makes both
  * identical).
  *
@@ -85,44 +100,6 @@ float luma( vec3 c )
 {
     return dot( c, vec3( 0.299, 0.587, 0.114 ) );
 }
-/**  HSV (all 0..1) to RGB.
- *
- * @param c  Hue, saturation and value, all 0..1. (in)
- *
- * @return
- *   The RGB colour.
- **/
-vec3 hsv2rgb( vec3 c )
-{
-    vec3 k = clamp( abs( mod( c.x * 6.0 + vec3( 0.0, 4.0, 2.0 ), 6.0 ) - 3.0 ) - 1.0, 0.0, 1.0 );
-    return c.z * mix( vec3( 1.0 ), k, c.y );
-}
-/**  Hue of a colour, 0..1.
- *
- * @param c  The colour. (in)
- *
- * @return
- *   The hue, 0..1.
- **/
-float hueOf( vec3 c )
-{
-    float mx = max( c.r, max( c.g, c.b ) ), mn = min( c.r, min( c.g, c.b ) ), d = mx - mn + 1e-5;
-    float h = ( mx == c.r ) ? ( c.g - c.b ) / d : ( mx == c.g ) ? 2.0 + ( c.b - c.r ) / d
-                                                                : 4.0 + ( c.r - c.g ) / d;
-    return fract( h / 6.0 );
-}
-/**  Saturation of a colour, 0..1.
- *
- * @param c  The colour. (in)
- *
- * @return
- *   The saturation, 0..1.
- **/
-float satOf( vec3 c )
-{
-    float mx = max( c.r, max( c.g, c.b ) );
-    return ( mx - min( c.r, min( c.g, c.b ) ) ) / max( mx, 1e-3 );
-}
 /**  2D rotation matrix.
  *
  * @param a  The angle in radians. (in)
@@ -157,146 +134,292 @@ void finish( vec3 col )
 }
 
 
-// ---- the scene's colour family ----
-float gFamSat = 1.0; ///< How far to trust famHue() (1, less where the two photos' hues are opposite): famCol()'s
-                     ///< saturation follows it (04.12.2026).
-
-/**  The hue one photo gives the family: that of its broad colour, or the hue knob where that colour is grey.
+/**  The photo at a mip level, as imgLod() gives it, read only from the one photo that shows while the two do not
+ * cross-fade.
  *
- * @param b  The photo's broad colour. (in)
- *
- * @return
- *   The hue as an angle (radians).
- **/
-float famAngle( vec3 b )
-{
-    float k = smoothstep( 0.06, 0.22, satOf( b ) );
-    vec2  v = mix( vec2( cos( hueP ), sin( hueP ) ),
-                   vec2( cos( 6.2831853 * hueOf( b ) ), sin( 6.2831853 * hueOf( b ) ) ), k );
-    return atan( v.y, v.x );
-}
-
-/**  The hue the scene is built on: the photo's broad colour at a slowly wandering place; where the photo is grey, the
- * hue knob.
- *
- * @return
- *   The hue in turns, 0..1.
- *
- * While the photos cross-fade it goes from the one photo's hue to the other's the short way round the colour circle, at
- * the fade's own pace.
- *
- * Until 03.12.2026 it was the hue of the two photos' mixed colour.  Where that mix passes the grey between two
- * colours -- green and red, say -- its hue runs through a third of the circle within a tenth of the fade:
- * ChihulyPersianCeiling went from green to red in five frames on the bench with the event piece (fades of a second).
- * Until 04.12.2026 it turned the short way round, which changes sides where the two hues are opposite: the hue
- * flipped by half the circle in one frame there.  The two hues are blended as directions now, and gFamSat -- the
- * blended direction's length -- greys the family's colours (famCol()) where the two are opposite.
- **/
-float famHue()
-{
-    vec2  at = mirrorUV( vec2( 0.5 )
-                         + 0.28 * vec2( cos( 0.009 * sceneTime + 0.013 * audioAdvance ), sin( 0.007 * sceneTime ) ) );
-    float a0 = famAngle( textureLod( tex0, at, 7.0 ).rgb ), a1 = famAngle( textureLod( tex1, at, 7.0 ).rgb );
-    vec2  v = mix( vec2( cos( a0 ), sin( a0 ) ), vec2( cos( a1 ), sin( a1 ) ), 1.0 - interpolation );
-    gFamSat = smoothstep( 0.0, 0.5, length( v ) );
-    return fract( atan( v.y, v.x ) / 6.2831853 + 1.0 );
-}
-
-/**  A colour of the family: t walks the neighbouring hues (a tenth of the circle around the base), at a fixed
- * saturation and full value.
- *
- * @param h  The family's hue (famHue()). (in)
- * @param t  Where in the family, 0..1. (in)
+ * @param p  The place on the photo. (in)
+ * @param l  The level. (in)
  *
  * @return
  *   The colour.
  **/
-vec3 famCol( float h, float t )
+vec3 mirrorTap( vec2 p, float l )
 {
-    return hsv2rgb( vec3( fract( h + 0.1 * ( t - 0.5 ) ), 0.7 * gFamSat, 1.0 ) );
+    if ( interpolation >= 1.0 )
+        return textureLod( tex0, p, l ).rgb;
+    if ( interpolation <= 0.0 )
+        return textureLod( tex1, p, l ).rgb;
+    return imgLod( p, l );
 }
 
-/**  The photo's colour calmed toward the colour family.
+// ---- exact mirrors: the kaleidoscopes ----
+// A ray is a vec4: xy the place it has come to, z how much a small step on the screen has grown on the way, w the
+// reflections it took.  Every map here is a reflection, a turn, a shift, a zoom or an inversion in a circle; all of
+// them keep angles and shapes, so the one number z gives the photo's mip level exactly (mirrorPhoto()) and no
+// derivative has to be taken, which would break at every mirror.  "mirror" stands in every name because the modulation
+// of a shader's numbers leaves such functions alone (Source/ShaderModScan.h, helperFunc()): mirrors at moved angles
+// close to no pattern. What the library asks the photo as a whole goes through mirrorTap(), which stands in front of
+// it: gen.py gives the scenes theirs, kaleido_lib.glsl the pass of the 2D chain lab.
+
+/**  Reflects a place in a line through the origin if it lies behind it.
  *
- * @param photo  The photo's colour. (in)
- * @param fh     The family's hue. (in)
+ * @param p  The place. (in)
+ * @param n  The line's normal, of length 1, towards the side that stays. (in)
+ *
+ * @return
+ *   The place in front of the line.
+ **/
+vec2 mirrorAcross( vec2 p, vec2 n )
+{
+    return p - 2.0 * min( dot( p, n ), 0.0 ) * n;
+}
+
+/**  Three mirrors: the tube whose field has no end.
+ *
+ * @param r     The ray. (in)
+ * @param kind  The triangle, 0..2. (in)
+ * @param d     The triangle's height (0) or its short side from the origin (1, 2): the mirrors' distance. (in)
+ *
+ * @return
+ *   The ray in the triangle with a corner in the origin; its reflections are the mirrors between the origin's star
+ *   and the place, so they are the same all round the star.
+ *
+ * The three triangles that close to a pattern of the plane: 0  60-60-60 degrees: three kinds of stars of six 1
+ * 45-45-90 degrees: stars of eight and of four 2  30-60-90 degrees: stars of twelve, of six and of four
+ **/
+vec4 mirrorTriangle( vec4 r, int kind, float d )
+{
+    vec2 p = r.xy / d;
+    if ( kind == 1 )
+    {
+        float n = floor( abs( p.x ) ) + floor( abs( p.y ) ) + floor( 0.5 * abs( p.x + p.y ) )
+                  + floor( 0.5 * abs( p.x - p.y ) );
+        p = abs( mod( p + 1.0, 2.0 ) - 1.0 );
+        return vec4( d * ( p.y > p.x ? p.yx : p ), r.z, r.w + n );
+    }
+    vec3  u = abs( vec3( p.x, dot( p, vec2( 0.5, 0.8660254 ) ), dot( p, vec2( -0.5, 0.8660254 ) ) ) );
+    float n = floor( u.x ) + floor( u.y ) + floor( u.z );
+    // the honeycomb of the shifts: the nearest centre
+    const vec2 C = vec2( 2.0, 3.4641016 );
+    vec2       a = mod( p + 0.5 * C, C ) - 0.5 * C, b = mod( p, C ) - 0.5 * C;
+    p = dot( a, a ) < dot( b, b ) ? a : b;
+    p.x = abs( p.x );
+    if ( kind == 0 )
+    {
+        p = mirrorAcross( p, vec2( 0.5, -0.8660254 ) );
+        p = mirrorAcross( p, vec2( 0.5, 0.8660254 ) );
+        return vec4( d * p, r.z, r.w + n );
+    }
+    vec3 v = abs( vec3( r.y, dot( r.xy, vec2( 0.8660254, 0.5 ) ), dot( r.xy, vec2( 0.8660254, -0.5 ) ) ) )
+             / ( 1.7320508 * d );
+    n += floor( v.x ) + floor( v.y ) + floor( v.z );
+    p.y = abs( p.y );
+    p = mirrorAcross( p, vec2( 0.8660254, -0.5 ) );
+    p = mirrorAcross( p, vec2( 0.5, -0.8660254 ) );
+    return vec4( d * p, r.z, r.w + n );
+}
+
+/**  The tube's axis in a triangle of mirrorTriangle(): the point with the smallest circle round it that holds the
+ * triangle.
+ *
+ * @param kind  The triangle, 0..2. (in)
+ * @param d     Its size, as given to mirrorTriangle(). (in)
+ *
+ * @return
+ *   xy the point, z the circle's radius.
+ **/
+vec3 mirrorAxis( int kind, float d )
+{
+    return d * ( kind == 0 ? vec3( 0.6666667, 0.0, 0.6666667 ) : kind == 1 ? vec3( 0.5, 0.5, 0.7071068 )
+                                                                           : vec3( 0.5, 0.2886751, 0.5773503 ) );
+}
+
+/**  The photo's mean colour (both photos while they cross-fade); a scene asks once and hands it on.
  *
  * @return
  *   The colour.
  **/
-vec3 tone( vec3 photo, float fh )
+vec3 mirrorMean()
 {
-    float l = luma( photo );
-    return mix( photo * 1.1, famCol( fh, 0.15 + 0.7 * l ) * ( 0.25 + 1.2 * l ), 0.45 );
+    return mirrorTap( vec2( 0.5 ), 10.0 );
 }
 
-/**  Three-dimensional value noise.
+/**  The photo's light at a place, blurred to a mip level.
  *
- * @param x  The place. (in)
+ * @param p  The place on the photo. (in)
+ * @param l  The level. (in)
  *
  * @return
- *   The noise, 0..1.
+ *   The light.
  **/
-float valueNoise3( vec3 x )
+float mirrorLight( vec2 p, float l )
 {
-    vec3 i = floor( x ), f = fract( x );
-    f = f * f * ( 3.0 - 2.0 * f );
-    float n = dot( i, vec3( 1.0, 57.0, 113.0 ) );
-    vec4  a = fract( sin( vec4( n, n + 1.0, n + 57.0, n + 58.0 ) ) * 43758.5453 );
-    vec4  b = fract( sin( vec4( n + 113.0, n + 114.0, n + 170.0, n + 171.0 ) ) * 43758.5453 );
-    vec4  l = mix( a, b, f.z );
-    vec2  m = mix( l.xz, l.yw, f.x );
-    return mix( m.x, m.y, f.y );
+    return dot( mirrorTap( p, l ), vec3( 0.299, 0.587, 0.114 ) );
 }
 
-/**  The cloud's density at a point folded into one sector.
- *
- * @param x  The point. (in)
- * @param n  The number of mirror sectors round the axis. (in)
+float gMirrorFine = 0.0; ///< How much fine drawing the photo has as a whole, 0..1: mirrorGrain() finds it on its way.
+float gMirrorEven = 0.0; ///< How even the photo is, 0 (it has masses of light and shade or a strong drawing) .. 9:
+                         ///< mirrorGrain() for mirrorForm().
+
+/**  How coarse the photo's pattern is, as a factor for the size of a piece cut out of it.
  *
  * @return
- *   The density (xy of the folded point in zw for the colour lookup).
+ *   Below 1 for a photo of many small things, 1 for one in the middle, above 1 for one of few broad masses.
+ *
+ * A watercolour has one cloud where a heap of splinters has forty: the same chamber would show nothing of the one and
+ * noise of the other.  Six places tell: how much of the photo's contrast is left when it is blurred to eight by eight
+ * fields.  Sets gMirrorFine for mirrorWiden() and gMirrorEven for mirrorForm().
  **/
-vec4 cloud( vec3 x, float n )
+float mirrorGrain()
 {
-    float sec = 6.2831853 / n;
-    float a = abs( mod( atan( x.y, x.x ), sec ) - 0.5 * sec );
-    vec3  q = vec3( length( x.xy ) * vec2( cos( a ), sin( a ) ), x.z );
-    float d = 0.5 * valueNoise3( q * 2.0 ) + 0.25 * valueNoise3( q * 4.1 + 3.0 ) + 0.125 * valueNoise3( q * 8.3 + 7.0 );
-    return vec4( d, 0.0, q.xy );
+    float all = mirrorLight( vec2( 0.5 ), 10.0 ), broad = 0.0, fine = 0.002;
+    for ( int i = 1; i < 7; ++i )
+    {
+        vec2  p = fract( 0.5 + float( i ) * vec2( 0.7548777, 0.5698403 ) );
+        float l = mirrorLight( p, 7.0 );
+        broad += abs( l - all );
+        fine += abs( mirrorLight( p, 2.0 ) - l );
+    }
+    gMirrorFine = smoothstep( 0.10, 0.30, fine / ( 6.0 * all + 0.3 ) );
+    vec2 c = vec2( broad, fine ) / ( 6.0 * all + 0.12 );
+    gMirrorEven = clamp( 0.30 / ( c.x + 0.004 ) - 1.0, 0.0, 9.0 ) * ( 1.0 - smoothstep( 0.30, 0.45, c.y ) );
+    return exp2( 2.6 * ( broad / ( broad + fine ) - 0.39 ) );
+}
+
+/**  How much of the photo a chamber shows so that the things in it stay recognisable: about as much as it is large on
+ * the screen, less of a photo of small things, more of one of broad masses (mirrorGrain()).
+ *
+ * @param s  The chamber's radius on the screen (of the picture's height). (in)
+ * @param k  A knob, 0 few things and large .. 1 many and small. (in)
+ *
+ * @return
+ *   The chamber's radius on the photo for mirrorChamber().
+ *
+ * A small chamber with half a photo of splinters in it is noise, whatever the mirrors do.
+ **/
+float mirrorPiece( float s, float k )
+{
+    return clamp( s * max( mix( 0.62, 1.20, k ) * mirrorGrain(), mix( 0.55, 0.80, k ) ), 0.09, 0.485 );
+}
+
+/**  One mip level of the photo's light as a smooth hill country: a cubic B-spline through the texels, so that a line
+ * drawn along a height runs round and not from texel to texel.
+ *
+ * @param p  The place on the photo. (in)
+ * @param l  The mip level, a whole number. (in)
+ *
+ * @return
+ *   x the height, yz its slope per unit of the photo.
+ *
+ * Twelve bilinear reads give the height and its slope.
+ **/
+vec3 mirrorSpline( vec2 p, float l )
+{
+    float n = exp2( 10.0 - l ); // the texels along a side: every photo is 1024 wide and high
+    vec2  x = p * n - 0.5, i = floor( x ), f = x - i, e = 1.0 - f;
+    vec2  g0 = ( e * e * e + 4.0 - 6.0 * f * f + 3.0 * f * f * f ) / 6.0, g1 = 1.0 - g0; // two texels in one read
+    vec2  a0 = ( i - 0.5 + ( 4.0 - 6.0 * f * f + 3.0 * f * f * f ) / ( 6.0 * g0 ) ) / n,
+          a1 = ( i + 1.5 + f * f * f / ( 6.0 * g1 ) ) / n;
+    vec2  s1 = 0.5 + f - f * f; // the slope's weights: -s1 before the place, s1 behind it
+    vec2  b0 = ( i - 0.5 + ( 4.0 * f - 3.0 * f * f ) / ( 2.0 * s1 ) ) / n, b1 = ( i + 1.5 + f * f / ( 2.0 * s1 ) ) / n;
+    float h = g0.y * ( g0.x * mirrorLight( vec2( a0.x, a0.y ), l ) + g1.x * mirrorLight( vec2( a1.x, a0.y ), l ) )
+              + g1.y * ( g0.x * mirrorLight( vec2( a0.x, a1.y ), l ) + g1.x * mirrorLight( vec2( a1.x, a1.y ), l ) );
+    float hx = g0.y * ( mirrorLight( vec2( b1.x, a0.y ), l ) - mirrorLight( vec2( b0.x, a0.y ), l ) )
+               + g1.y * ( mirrorLight( vec2( b1.x, a1.y ), l ) - mirrorLight( vec2( b0.x, a1.y ), l ) );
+    float hy = g0.x * ( mirrorLight( vec2( a0.x, b1.y ), l ) - mirrorLight( vec2( a0.x, b0.y ), l ) )
+               + g1.x * ( mirrorLight( vec2( a1.x, b1.y ), l ) - mirrorLight( vec2( a1.x, b0.y ), l ) );
+    return vec3( h, n * s1 * vec2( hx, hy ) );
+}
+
+/**  The object chamber at the tube's end: where in the photo a place between the mirrors looks.
+ *
+ * @param r  The ray between the mirrors. (in)
+ * @param c  The tube's axis and the circle that holds all places between the mirrors: xy, z the radius. (in)
+ * @param k  The circle's radius on the photo, up to 0.5. (in)
+ * @param a  The chamber's turn. (in)
+ * @param w  The wandering's two phases: only their sines count. (in)
+ *
+ * @return
+ *   The ray on the photo.
+ *
+ * The chamber turns round the tube's axis and wanders over the photo, and never reaches the photo's border.
+ **/
+vec4 mirrorChamber( vec4 r, vec3 c, float k, float a, vec2 w )
+{
+    float s = k / c.z;
+    return vec4( 0.5 + ( 0.495 - k ) * sin( w ) + s * ( rot2( a ) * ( r.xy - c.xy ) ), r.z * s, r.w );
+}
+
+/**  How much brighter mirrorShine() makes a photo: a dark one up to 2.6 times, a pale one 0.8 times.
+ *
+ * @param mean  The mean colour it is exposed for. (in)
+ *
+ * @return
+ *   The factor.
+ **/
+float mirrorGain( vec3 mean )
+{
+    return clamp( 0.46 / max( luma( mean ), 0.03 ), 0.8, 2.6 );
+}
+
+/**  The photo lit from behind, as in a tube held against a window: its own colours, a little fuller, and the photo's
+ * mean light at one place, so that a dark photo glows and a pale one keeps its drawing.
+ *
+ * @param c     The colour. (in)
+ * @param mean  The photo's mean colour (mirrorMean()). (in)
+ *
+ * @return
+ *   The light.
+ **/
+vec3 mirrorShine( vec3 c, vec3 mean )
+{
+    c *= mirrorGain( mean );
+    float l = luma( c ), g = 0.72 + 0.56 * smoothstep( 0.05, 0.75, l );
+    // the brightest tones a little closer together: room above them for the lights a scene adds
+    return max( mix( vec3( l ), c, 1.18 ), 0.0 ) * g / ( 1.0 + 0.5 * max( g * l - 0.8, 0.0 ) );
 }
 
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
-    vec2  p = screenP();
-    float fh = famHue();
-    float n0 = 4.0 + floor( 3.0 * clamp( foldP, 0.0, 1.0 ) );
-    float dens = 0.8 + 1.2 * clamp( densP, 0.0, 1.0 );
-    float h = max( audioHarmAdvance, 0.0 );
-    float hk = floor( h ), hm = smoothstep( 0.15, 0.85, h - hk );
-    float n_a = n0 + mod( hk, 3.0 ), n_b = n0 + mod( hk + 1.0, 3.0 );
-    float fly = 0.12 * sceneTime + 0.45 * audioAdvance;
-    float glow = 0.6 + 0.6 * clamp( audioSwell, 0.0, 1.0 );
-    vec3  ro = vec3( 0.0, 0.0, fly );
-    vec3  rd = normalize( vec3( p, 1.2 ) );
-    vec3  col = vec3( 0.0 );
-    float tr = 1.0, t = 0.1;
-    for ( int i = 0; i < 44; ++i )
+    const float Clouds = 7.0;
+    vec2        p = rot2( 0.012 * sceneTime ) * screenP();
+    int         tube = int( min( floor( 3.0 * foldP ), 2.0 ) );
+    float       d = 0.62, fly = 0.055 * sceneTime + 0.32 * audioAdvance, st = floor( fly ), fr = fly - st, left = 1.0;
+    vec3        axis = mirrorAxis( tube, d ), mean = mirrorMean(), col = vec3( 0.0 );
+    float       k = mirrorPiece( axis.z, mix( 0.45, 1.0, pieceP ) );
+    for ( int i = 0; i < 7; ++i )
     {
-        vec3 x = ro + rd * t;
-        x.xy = rot2( 0.1 * x.z ) * x.xy;
-        vec4  ca = cloud( x, n_a ), cb = cloud( x, n_b );
-        float d = ( 1.0 - hm ) * ca.x + hm * cb.x;
-        vec2  uq = ( 1.0 - hm ) * ca.zw + hm * cb.zw;
-        float rho = max( d - 0.47, 0.0 ) * dens * 1.6;
-        vec3  c = tone( imgLod( fract( uq * 0.35 + 0.5 + 0.05 * x.z ), 2.5 ), fh );
-        col += tr * c * rho * 0.6 * glow;
-        tr *= exp( -rho * 0.45 );
-        t += 0.09;
-        if ( tr < 0.03 )
+        float f = ( Clouds - 1.0 - float( i ) + fr ) / Clouds, id = st - ( Clouds - 1.0 - float( i ) ),
+              h = hash21( vec2( id, 5.1 ) ); // f: 0 far .. 1 at the eye
+        float far = exp2( 2.3 * ( 1.0 - f ) - 0.9 ), show = smoothstep( 0.0, 0.20, f ) * smoothstep( 1.0, 0.72, f );
+        vec4  r = mirrorTriangle( vec4( p * far, far, 0.0 ), tube, d );
+        vec4  u = mirrorChamber( r, axis, k, 6.28 * h + ( h - 0.5 ) * 0.05 * sceneTime + 0.10 * audioPhase,
+                                 40.0 * vec2( h, fract( 11.0 * h ) ) + vec2( 0.012, 0.009 ) * sceneTime );
+        float l = clamp( log2( 1024.0 * u.z / resolution.y ) + 3.1, 4.0, 7.0 );
+        vec3  s = mirrorSpline( u.xy, floor( l ) ), up = mirrorSpline( u.xy, floor( l ) + 1.0 );
+        s = mix( s, up, l - floor( l ) );
+        float mid = max( luma( mean ), 0.08 ),
+              dens = smoothstep( mix( 1.00, 0.72, densP ) * mid, mix( 1.45, 1.15, densP ) * mid, s.x ) * show;
+        if ( dens < 0.004 )
+            continue;
+        // the slope against the lamp in the middle: the photo's own axes, turned back between the mirrors
+        vec2  to = normalize( mirrorChamber( vec4( 0.0, 0.0, 1.0, 0.0 ), axis, k,
+                                             6.28 * h + ( h - 0.5 ) * 0.05 * sceneTime + 0.10 * audioPhase,
+                                             40.0 * vec2( h, fract( 11.0 * h ) ) + vec2( 0.012, 0.009 ) * sceneTime )
+                                  .xy
+                              - u.xy + 1e-5 );
+        float slope = clamp( 0.5 + 0.16 * dot( s.yz, to ) / mid * k, 0.0, 1.0 ),
+              band = audioSpectrumSlow[int( floor( 24.0 * fract( 3.3 * h ) ) )];
+        vec3  c = mirrorShine( mirrorTap( u.xy, max( l - 3.2, 0.0 ) ), mean );
+        c = max( mix( vec3( luma( c ) ), c, 1.35 ), 0.0 ) * ( 0.30 + 1.15 * slope ) * ( 0.75 + 0.7 * band )
+            * ( 0.55 + 0.55 * f );
+        col += left * dens * c;
+        left *= 1.0 - 0.93 * dens;
+        if ( left < 0.02 )
             break;
     }
-    col += famCol( fh, 0.45 ) * 0.02 * tr;
-    finish( col );
+    vec3 warm = mirrorShine( mirrorTap( vec2( 0.5 ), 7.0 ), mean );
+    col += left * warm * ( 0.05 + ( 0.35 + 0.5 * audioSwell ) * exp( -length( p ) / 0.10 ) );
+    finish( col * 1.12 );
 }

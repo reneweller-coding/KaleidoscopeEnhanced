@@ -208,7 +208,7 @@ void main()
 
     // Film tone mapping
     col = col / ( col + vec3( 0.8 ) );
-    col = pow( col, vec3( 0.9 ) );
+    col = pow( max( col, 0.0 ), vec3( 0.9 ) );
 
     fragColor = vec4( col, 1.0 );
 }

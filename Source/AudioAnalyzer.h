@@ -24,9 +24,25 @@
 #include <vector>
 
 #include "AudioFeatures.h"
+#include "AudioFrame.h"
+#include "BassLine.h"
+#include "BandLevels.h"
+#include "BeatDetector.h"
+#include "BeatGrid.h"
+#include "DropDetector.h"
+#include "DrumHits.h"
 #include "FeatureDelay.h"
-#include "DrumSeparator.h"
-#include "TempoTracker.h"
+#include "GrooveTracker.h"
+#include "HarmonyTracker.h"
+#include "MelodyTracker.h"
+#include "MoodModel.h"
+#include "PhraseFinder.h"
+#include "SectionDetector.h"
+#include "SoundLayers.h"
+#include "SpectrumAnalysis.h"
+#include "SpeechGate.h"
+#include "StereoImage.h"
+#include "Waveform.h"
 
 struct IMMDeviceEnumerator; // fwd (WASAPI) — only a pointer is used in the header
 
@@ -56,21 +72,23 @@ struct AudioDevice
  * so the exact same DSP pipeline can be driven deterministically from a WAV
  * file for testing, batch rendering, or preset tuning.
  *
- * Analysis pipeline:
- *   Raw PCM → 5 one-pole IIR LP filters → 6 band energies (RMS)
- *           → ambient-adaptive smoothing → dB-normalised outputs
- *           → energy-history beat detection (linear RMS, bass+subBass)
- *           → ambient / beat mode classifier (rolling variance)
- *           → spectral flux + centroid (6-band)
- *           → AudioFeatures struct (mutex-protected)
+ * The analysis itself is a row of stages, each a class of its own without Qt
+ * and OpenGL (Source/AudioFrame.h says what a stage is): processBlock() takes
+ * the block into an AudioFrame and hands that from stage to stage --
  *
- * 6-band decomposition via cascade subtraction:
- *   LP( 60 Hz)                        → subBass   (physical rumble, 20-60 Hz)
- *   LP(150 Hz) - LP( 60 Hz)           → bass      (drone body / kick, 60-150 Hz)
- *   LP(500 Hz) - LP(150 Hz)           → lowMid    (harmonic warmth, 150-500 Hz)
- *   LP(2k  Hz) - LP(500 Hz)           → mid       (melody / texture, 0.5-2 kHz)
- *   LP(6k  Hz) - LP(2k  Hz)           → upperMid  (metallic edge, 2-6 kHz)
- *   mono       - LP(6k  Hz)           → high      (air / shimmer, 6k+ Hz)
+ *   BandLevels        six bands, level, gain, descriptors of the sound's colour
+ *   BeatDetector      kicks, onsets, the visual pulse, beat or drone, track change
+ *   BeatGrid          tempo (TempoTracker), beat phase, the bar's "1", rhythm strength
+ *   MoodModel         arousal, valence, the pace of the show
+ *   SpectrumAnalysis  FFT, 32 bands, onset functions, rolloff, spread, roughness
+ *   DrumHits          kick, snare, hat (band groups and DrumSeparator)
+ *   SectionDetector   where a section begins, and whether it was heard before
+ *   HarmonyTracker    chroma, key, mode, harmonic change, the harmony's hue
+ *   SpeechGate        music, or somebody talking, or silence
+ *   DropDetector      build-up, drop, the DJ's stop
+ *
+ * -- and at the end to the listeners (listen()), which only read what the
+ * stages have found: MelodyTracker, StereoImage, Waveform.
  *
  * No external libraries required – only Windows SDK (mmdeviceapi, audioclient).
  *
@@ -266,11 +284,14 @@ public:
      * @param frames      Number of sample frames. (in)
      * @param channels    Channels per frame (1 or 2). (in)
      * @param sampleRate  Sample rate in Hz. (in)
+     * @param counted     Sample frames the analyser has already counted when the sound begins: its clocks stand where
+     *                    they are after hours of a show, everything else is fresh. (in)
      *
      * @return
      *   One AudioFeatures snapshot per 480-frame block (10 ms at 48 kHz).
      **/
-    static std::vector<AudioFeatures> analyzeSamples( const float *data, int frames, int channels, int sampleRate );
+    static std::vector<AudioFeatures> analyzeSamples( const float *data, int frames, int channels, int sampleRate,
+                                                      long long counted = 0 );
     /**  Caller-driven analysis on a never-started analyzer (the video export): one block through processBlock(), on
      * the caller's thread; getFeatures() then reads the result.
      *
@@ -325,402 +346,83 @@ protected:
     void analyzeWavOffline( const QString &path );
 
 private:
-    // ---- 5 one-pole IIR low-pass filter states (mono) ----
-    float m_lp60 = 0.f;  ///< LP filter state at  60 Hz cutoff.
-    float m_lp150 = 0.f; ///< LP filter state at 150 Hz cutoff.
-    float m_lp500 = 0.f; ///< LP filter state at 500 Hz cutoff.
-    float m_lp2k = 0.f;  ///< LP filter state at 2000 Hz cutoff.
-    float m_lp6k = 0.f;  ///< LP filter state at 6000 Hz cutoff.
+    // ---- The analysis: the block and its stages, in the order of processBlock() ----
+    AudioFrame       m_frame;    ///< The block being analysed and all that is known about it (analysis thread only).
+    BandLevels       m_levels;   ///< Bands, level, gain.
+    BeatDetector     m_beats;    ///< Kicks, onsets, pulse.
+    BeatGrid         m_grid;     ///< Tempo, beat phase, bar.
+    MoodModel        m_mood;     ///< Arousal, valence, timing scale.
+    SpectrumAnalysis m_spectrum; ///< FFT, 32 bands, onset functions.
+    DrumHits         m_hits;     ///< Kick, snare, hat.
+    SectionDetector  m_sections; ///< Section changes and their memory.
+    HarmonyTracker   m_harmony;  ///< Chroma, key, harmonic change.
+    SpeechGate       m_gate;     ///< Music or speech.
+    DropDetector     m_drops;    ///< Build-up, drop, stop.
 
-    // ---- Smoothed band energies (one-pole attack/release IIR) ----
-    float m_sSubBass = 0.f;  ///< Smoothed 20–60 Hz band energy (linear RMS).
-    float m_sBass = 0.f;     ///< Smoothed 60–150 Hz band energy (linear RMS); beat detection target.
-    float m_sLowMid = 0.f;   ///< Smoothed 150–500 Hz band energy (linear RMS).
-    float m_sMid = 0.f;      ///< Smoothed 500–2k Hz band energy (linear RMS).
-    float m_sUpperMid = 0.f; ///< Smoothed 2k–6k Hz band energy (linear RMS).
-    float m_sHigh = 0.f;     ///< Smoothed 6k+ Hz band energy (linear RMS).
+    // ---- The listeners (listen()) ----
+    GrooveTracker m_groove; ///< The pattern of the bar and its next hits.
+    PhraseFinder  m_phrase; ///< Which beat of its eight bars the music is at.
+    SoundLayers   m_layers; ///< The layers the sound is made of.
+    BassLine      m_bass;   ///< The bass's note.
+    MelodyTracker m_melody; ///< Dominant pitch and melody.
+    StereoImage   m_stereo; ///< Width, channel bands, balance.
+    Waveform      m_wave;   ///< The oscilloscope's 64 points.
 
-    // ---- Beat detection ----
-    /** Length of #m_bassHistory: ~1.5 s at ~10 ms poll interval. */
-    static constexpr int HistoryLen = 64;
-    float m_bassHistory[HistoryLen] = {}; ///< Ring of combined subBass+bass linear RMS, for the adaptive beat
-                                          ///< threshold.
-    int                    m_histIdx = 0;                ///< Next write index into #m_bassHistory.
-    float                  m_beatCooldown = 0.f;         ///< Blocks remaining before another beat may fire.
-    static constexpr float BeatThresholdRatio = 1.32f;   ///< Base beat-band/history-mean ratio required to fire (more
-                                                         ///< sensitive — catches softer kicks).
-    static constexpr float BeatCooldownFrames = 18.f; ///< ~180 ms cooldown — a kick's decay tail must not re-trigger.
-    float                  m_prevBeatBand = 0.f;         ///< Previous-block beat band value (rising-edge test).
-
-    // ---- Ambient detection, and the music/speech classifier's envelope ring ----
-    /** Length of #m_envHistory: 600 blocks, i.e. ~6 s at the usual 10 ms block. */
-    static constexpr int EnvHistLen = 600;
-    /** Rolling RAW LINEAR broadband envelope, one entry per block (music/speech classifier).
+    /**  Core per-block DSP pipeline: hands the block from stage to stage and publishes AudioFeatures.
      *
-     *  Deliberately NOT the dB-normalised, attack/release-smoothed `level`: both of
-     *  those destroy exactly what this ring is read for. dB compression squeezes a
-     *  speech pause at -40 dB up to 0.33 of full scale, and the release smoothing
-     *  (up to ~1 s) fills the pause in before the next word starts, so gaps stop
-     *  looking like gaps.
-     **/
-    float m_envHistory[EnvHistLen] = {};
-    int   m_envIdx = 0;          ///< Next write index into #m_envHistory.
-    float m_sBeatAC = 0.f;       ///< Envelope-autocorrelation peak over musical lags (music/speech classifier).
-    int   m_beatAcCount = 0;     ///< Block counter that paces the #m_sBeatAC recomputation.
-    float m_ambientFactor = 0.f; ///< 0 = beat-driven, 1 = ambient/drone; see AudioFeatures::ambientFactor.
-
-    // ---- Speed / power envelope state ----
-    float m_beatPulse = 0.f;     ///< Decays exponentially after each beat; drives speed/power envelopes.
-    float m_speedEnvelope = 1.f; ///< (Reserved) speed envelope state.
-    float m_powerEnvelope = 1.f; ///< (Reserved) power envelope state.
-
-    // ---- Spectral flux state (6 previous-frame band values) ----
-    float m_prevSubBass = 0.f;  ///< Previous block's normalised subBass level (for flux delta).
-    float m_prevBass = 0.f;     ///< Previous block's normalised bass level (for flux delta).
-    float m_prevLowMid = 0.f;   ///< Previous block's normalised lowMid level (for flux delta).
-    float m_prevMid = 0.f;      ///< Previous block's normalised mid level (for flux delta).
-    float m_prevUpperMid = 0.f; ///< Previous block's normalised upperMid level (for flux delta).
-    float m_prevHigh = 0.f;     ///< Previous block's normalised high level (for flux delta).
-    float m_sFlux = 0.f;        ///< Smoothed 6-band spectral-flux accumulator.
-
-    // ---- Beat-triggered discrete state ----
-    int   m_currentSides = 6; ///< Current kaleidoscope symmetry (changes every 16 beats).
-    float m_flipDir = 1.f;    ///< Rotation direction: +1 or -1 (flips on strong beats).
-    int   m_beatCount = 0;    ///< Cumulative beat counter (for sub-sampling discrete changes).
-
-    // ---- BPM estimation ----
-    TempoTracker m_tempo; ///< The tempo: autocorrelation of the onset envelope, fused with the kick intervals.
-    float        m_lastBeatFrame = 0.f; ///< Frame counter value at the last detected beat.
-    float        m_frameCounter = 0.f;  ///< Total frames processed since start (monotonic).
-
-    // ---- Log attack time state ----
-    float m_prevLevel = 0.f;                ///< Previous overall level (for rise-rate / attack detection).
-    float m_attackAccum = 0.f;              ///< Smoothed attack sharpness; see AudioFeatures::logAttackTime.
-    float m_sZCR = 0.f;                     ///< Smoothed zero-crossing rate; see AudioFeatures::zeroCrossingRate.
-    float m_sSFM = 0.f;                     ///< Smoothed spectral flatness; see AudioFeatures::spectralFlatness.
-    float m_sSharpness = 0.f;               ///< Smoothed Zwicker-style sharpness; see AudioFeatures::sharpness.
-    float m_sKeyClarity = 0.f;              ///< Smoothed key clarity (Krumhansl-Kessler best-vs-mean); see
-                                            ///< AudioFeatures::keyClarity.
-    static const int HcdfSpan = 40; ///< HCDF compares the tonal centroid with the one this many blocks ago (400 ms).
-    float m_hcdfChroma[12] = {};    ///< The chroma behind HCDF: L1-normalised, smoothed over ~0.4 s (a kick or a
-                                    ///< passing note averages out, a chord stays).
-    /// Scale of the HCDF distance to ~0..1, calibrated on Tools/make_chord_wav.py: 3.3 for the old all-bins
-    /// chroma; 1.3 since the peak chroma of 16.10.2026 (24 of 38 changes seen, 4 false alarms; 3.3 saturated it).
-    static constexpr float HcdfGain = 1.3f;
-    float m_tonalRing[HcdfSpan][6] = {}; ///< The last HcdfSpan Harte 6-D tonal centroids (ring, for HCDF).
-    int                    m_tonalPos = 0;                ///< Next write slot of m_tonalRing (its oldest entry).
-    int                    m_tonalFill = 0;               ///< Entries of m_tonalRing written so far (up to HcdfSpan).
-    float m_sHCDF = 0.f;         ///< Smoothed harmonic change detection function; see AudioFeatures::harmonicChange.
-    float m_sRoughness = 0.f;    ///< Smoothed sensory dissonance (Sethares); see AudioFeatures::roughness.
-    float m_loudnessRef = 0.10f; ///< Slow loudness reference for AGC (keeps visuals volume-independent).
-
-    // ---- Full-spectrum onset detection + downbeat ----
-    float m_onsetAvg = 0.f;      ///< Recent average of the onset detection function (m_odfFFT).
-    float m_prevODF = 0.f;       ///< Previous-frame ODF (rising-edge test).
-    float m_onsetCooldown = 0.f; ///< Blocks remaining before another onset may fire (min spacing between onsets).
-    float m_onsetRate = 0.f;     ///< Leaky onsets-per-second (percussive density).
-    float m_kickRate = 0.f;      ///< Leaky BASS-DRUM beats/second (kick dominance).
-
-    /** HPSS-inspired harmonic/percussive content measure: cosine similarity of consecutive FFT magnitude spectra.
+     * @param data         Interleaved float PCM samples for this block. (in)
+     * @param numFrames    Number of frames in `data`. (in)
+     * @param numChannels  Number of interleaved channels in `data` (1 or 2). (in)
+     * @param sampleRate   Sample rate of `data`, in Hz. (in)
      *
-     * Sustained harmonic material (drones, pads, held chords) keeps the
-     * spectrum similar frame-to-frame (measured ~0.8+ — leakage interference
-     * between close partials keeps it below 1); percussive transients punch
-     * broadband "vertical" energy into it and the similarity dips hard
-     * (measured ~0.3 on a kick pattern). Asymmetrically smoothed (dips
-     * tracked fast, recovery slow) so a beat every 0.5 s keeps the value
-     * visibly down.
+     * Called once per captured (or offline-simulated) audio block, roughly every 10 ms, always on the same thread.
+     * The averages and thresholds of the stages are mostly tuned per block, not per second, so blocks must stay at
+     * that length: analyzeWavOffline() and analyzeWavToTimeline() feed 480 samples at a time.
      **/
-    float m_sSpecSim = 1.f;
-
-    /** FFT-based onset detection function (normalised positive spectral flux of the 2048-sample magnitude spectra).
+    void processBlock( const float *data, int numFrames, int numChannels,
+                       int sampleRate );
+    /**  The listeners' turn: what the shaders get beyond the analysis' own needs.
      *
-     * The old per-block 6-band RMS deltas RIPPLED on low-frequency content
-     * (a 55 Hz sine's period beats against the ~10 ms block rate), firing
-     * ~10 phantom onsets/sec on a pure drone — which also fooled the
-     * autocorrelation into "detecting" a rhythm. The 43 ms FFT window
-     * integrates over several periods and is stable.
-     **/
-    float m_odfFFT = 0.f;
-    float m_bandRef32[32] = {};  ///< Per-band peak-hold reference (~200 ms release), used for the FFT-based ODF.
-    float m_downbeatPulse = 0.f; ///< Decaying accent on the bar's "1"; see AudioFeatures::downbeat.
-    int   m_kickCount = 0;       ///< Counts detected kicks (for downbeat every 4).
-    float m_prevBeatPhase = 0.f; ///< Previous beatPhase value (for downbeat wrap detection).
-    int   m_barBeat = 0;         ///< Beat-within-bar counter, 0..3.
-    float m_barAccum[4] = {};    ///< Per-bar-position accent strength (argmax = the musical "1").
-
-    // ---- Autocorrelation tempo (fixed-rate onset envelope) ----
-    /** Onset-envelope sample rate, in Hz. */
-    static constexpr int EnvRate = 100;
-    /** Length of #m_odfEnv: ~4 s of envelope. */
-    static constexpr int OdfEnvLen = 400;
-    // ---- SuperFlux onset function: what the tempo autocorrelation runs on (16.10.2026; TempoTracker) ----
-    float m_sfPrev[2048 / 2 + 1] = {}; ///< Previous frame's log-compressed magnitudes (FFTHalf bins, declared below).
-    float m_odfSF = 0.f;               ///< SuperFlux: rise of the log spectrum over the max-filtered previous frame.
-    float m_odfEnv[OdfEnvLen] = {};    ///< Fixed-rate ring of the onset detection function (diagnostic only:
-                                       ///< KALEIDO_SPEECH_DEBUG's odfMean/odfStd).
-    int   m_odfEnvIdx = 0;             ///< Next write index into #m_odfEnv.
-    int   m_envFrameAcc = 0;           ///< Sample-frame accumulator that paces writes into #m_odfEnv to #EnvRate.
-    float m_odfEnvMean = 0.f;          ///< Last ODF-envelope mean (diagnostic for the tempo gate).
-    float m_odfEnvStd = 0.f;           ///< Last ODF-envelope std-dev (diagnostic for the tempo gate).
-    float m_roughRaw = 0.f; ///< Unscaled roughness ratio (diagnostic; the scale constant came from measuring this).
-
-    /** Smoothed chroma-hue VECTOR (cosine component).
+     * @param frame  The finished block. (in,out)
      *
-     * Smoothing the vector (not the angle) lets the harmony→hue drift slowly
-     * without the angle jumping across the colour-wheel wrap-around → no
-     * abrupt colour changes.
+     * THE PLACE FOR A NEW LISTENER.  It gets the whole frame -- samples, spectrum, bands, onsets and hits, tempo and
+     * beat phase (a tapped tempo or an external clock already applied), chroma, form, the block's length -- and
+     * writes its own fields of AudioFrame::out.  Nothing in the analysis reads what a listener writes, and no
+     * listener what another one does, so a new one cannot change anything that was there before.  (One pair works
+     * together: the phrase is found from the groove's bars and tells the groove where a bar begins.)  It takes: a
+     * class with process( AudioFrame & ) and, if it forgets at the start of a song, newSong(); a member above; a line
+     * in listen() and in beginSong(); its fields in AudioFeatures.
      **/
-    float m_hueCos = 0.f;
-    float m_hueSin = 0.f; ///< Smoothed chroma-hue vector (sine component); see #m_hueCos.
-
-    // ---- Rhythm / dynamics / stereo / classifier state ----
-    float m_sRhythm = 0.f;      ///< Smoothed rhythm strength (beat regularity); see AudioFeatures::rhythmStrength.
-    float m_sStereoWidth = 0.f; ///< Smoothed stereo side/mid width; see AudioFeatures::stereoWidth.
-
-    // ---- Stereo per-channel band split (stereo-separated spectrum) ----
-    float m_lpStL[2] = {};      ///< L-channel LP filter states (~250 Hz, ~2500 Hz cutoffs).
-    float m_lpStR[2] = {};      ///< R-channel LP filter states (~250 Hz, ~2500 Hz cutoffs).
-    float m_sStBand[2][3] = {}; ///< Smoothed [L/R][low/mid/high] per-channel band energies.
-    float m_balNum = 0.f;       ///< Slow average of the channels' energy difference R - L (stereoBalance).
-    float m_balDen = 0.f;       ///< Slow average of their energy sum L + R (the balance's denominator).
-    float m_balSmooth = 0.f;    ///< Their ratio, smoothed once more (~0.6 s): AudioFeatures::stereoBalance.
-
-    // ---- Track-change detection (sustained silence -> first onset) ----
-    float m_silenceFrames = 0.f; ///< Consecutive near-silent update cycles.
-    bool  m_wasSilent = false;   ///< Armed once the silence is long enough to count as a track boundary.
-
-    float m_prevPitch = 0.f;   ///< Previous dominant pitch (for delta-pitch).
-    float m_sDeltaPitch = 0.f; ///< Smoothed melodic activity; see AudioFeatures::deltaPitch.
-    /** Length of #m_fluxHistory: ~1 s of spectral-flux samples. */
-    static constexpr int FluxHistLen = 100;
-    float m_fluxHistory[FluxHistLen] = {}; ///< Ring of recent spectral-flux values, for the flux-variance
-                                           ///< ("restlessness") measure.
-    int   m_fluxIdx = 0;                                  ///< Next write index into #m_fluxHistory.
-    float m_sFluxVar = 0.f;       ///< Smoothed flux variance ("restlessness"); see AudioFeatures::fluxVariance.
-    float m_sMusicPresence = 1.f; ///< Smoothed music-vs-speech gate (hysteresis); see AudioFeatures::musicPresence.
-
-    // ---- FFT analysis (Radix-2 Cooley-Tukey, real-valued audio input) ----
-    // Window: 2048 samples ≈ 42 ms at 48 kHz → 23.4 Hz / bin.
-    // Enables: spectral rolloff, spectral spread, chroma-based major/minor
-    // detection (Krumhansl-Kessler profiles), and dominant pitch via HPS.
-    /** FFT window size in samples (2048 ≈ 42 ms at 48 kHz → 23.4 Hz / bin).
-     *
-     * Must be a power of two.
-     **/
-    static constexpr int FFTSize = 2048;
-    /** Number of unique FFT bins after a real-valued FFT (FFTSize/2 + 1). */
-    static constexpr int FFTHalf = FFTSize / 2 + 1;
-
-    float m_ringBuf[FFTSize] = {}; ///< Circular buffer of most-recent mono samples, feeding the FFT window.
-    int   m_ringWrite = 0;         ///< Next write index in #m_ringBuf.
-
-    float m_fftRe[FFTSize] = {};  ///< Real-part working buffer (in-place FFT input/output).
-    float m_fftIm[FFTSize] = {};  ///< Imaginary-part working buffer (zero before FFT).
-    float m_fftWin[FFTSize] = {}; ///< Precomputed Hann window coefficients (filled in the constructor).
-
-    float m_prevMags[FFTHalf] = {}; ///< Magnitude spectrum from the previous frame (for FFT-based flux / harmonicity).
-    // ---- pitch voicing (the harmonic product spectrum's peak against its median, in log units) ----
-    float m_voiceMel = 0.f;    ///< Melody search's voicing, smoothed over ~0.2 s.
-    float m_voiceDom = 0.f;    ///< Full-range search's voicing, smoothed over ~0.2 s.
-    bool  m_melVoiced = false; ///< Melody voiced (hysteresis 10 / 7 on m_voiceMel).
-    bool  m_domVoiced = false; ///< Dominant pitch voiced (the same on m_voiceDom).
-    float m_melodyRaw[5] = {}; ///< The last five raw melody pitches (for the note's median).
-    int   m_melodyRawIdx = 0;  ///< Next write index in m_melodyRaw.
-    float m_melodyNote = 0.f;  ///< The published melody note (median while voiced, 0 otherwise).
-
-    // ---- the chroma's own, longer FFT (computeChroma()) ----
-    /** Window of the chroma's FFT: 8192 samples, 5.9 Hz a bin at 48 kHz (the 2048-point FFT's 23 Hz bin is wider
-     * than a semitone below ~400 Hz, and filed a C major triad in octave 3 as C#, F#, A#).
-     **/
-    static constexpr int ChromaFFT = 8192;
-    std::vector<float>   m_chromaRing;    ///< The last ChromaFFT mono samples, circular (on the heap: an analyzer may
-                                          ///< live on the stack).
-    int                m_chromaWrite = 0; ///< Next write index in m_chromaRing.
-    std::vector<float> m_chromaRe;        ///< FFT working buffer, real part.
-    std::vector<float> m_chromaIm;        ///< FFT working buffer, imaginary part.
-    std::vector<float> m_chromaWin;       ///< Hann window of ChromaFFT points.
-    int                m_chromaBlock = 0; ///< Blocks since the last chroma FFT (it runs every 4th, 40 ms).
-    float              m_chroma[12] = {}; ///< The last computed chroma, L1-normalised, held between its FFTs.
-    /**  The chroma of the last ChromaFFT samples, into m_chroma.
-     *
-     * @param sampleRate  The analysis rate in Hz. (in)
-     *
-     * Spectral peaks from 55 Hz to 5 kHz (within 40 dB of the strongest), their frequency interpolated
-     * parabolically on the log magnitude, their weight mildly compressed (log(1 + 10 * amplitude); on the chord
-     * track 1, 10, 30 and 100 measured alike), each spread over its two nearest pitch classes with a cos^2 window of
-     * 4/3 semitones (HPCP, Gomez 2006).  Peaks instead of every bin: the old sum filed every bin's leakage and noise
-     * into a class, and the number of bins per class ran from 12 (E) to 25 (C#).
-     **/
-    void  computeChroma( float sampleRate );
-    float m_smoothedChroma[12] = {}; ///< Smoothed 12-bin chroma vector (C .. B), L1-normalised.
-
-    // Smoothed FFT-derived outputs
-    /** 32-band log-spaced spectrum for the analyzer effects (self-normalised); see AudioFeatures::spectrum. */
-    float m_sSpectrum[AudioFeatures::SpectrumBands] = {};
-    float m_specRef = 1e-4f; ///< Decaying-peak reference for #m_sSpectrum auto-scaling.
-
-    /** MilkDrop-style relative band levels: instant / slow-average ratio per register (bass / mid / treble), ~1.0 =
-     * as loud as usual.
-     *
-     * The slow EMA (~5 s, #m_relSlow) is the "usual"; the ratio (#m_sRel) is
-     * lightly smoothed.
-     **/
-    float m_relSlow[3] = { 0.2f, 0.2f, 0.2f };
-    float m_sRel[3] = { 1.0f, 1.0f, 1.0f }; ///< Smoothed relative band levels; see
-                                            ///< AudioFeatures::bassRel/midRel/trebRel.
-
-    /** Rolling mono ring (last 2048 samples) feeding the `audioWave[64]` waveform output.
-     *
-     * Downsampled to 64 averaged points per block and normalised with a
-     * decaying-peak reference (see AudioFeatures::wave).
-     **/
-    static const int WaveRing = 2048;
-    float            m_waveRing[WaveRing] = {}; ///< Rolling mono sample ring feeding the waveform downsampler.
-    int              m_waveWritePos = 0;                      ///< Next write index into #m_waveRing.
-    float            m_waveRef = 0.05f; ///< Decaying |peak| reference (keeps the wave visible independent of volume).
-    float m_sWave[AudioFeatures::WavePoints] = {}; ///< Smoothed, downsampled waveform points; see AudioFeatures::wave.
-
-    // ---- Section-change detector (see AudioFeatures::sectionCount and processBlock) ----
-    static const int SecA = 30;                                   ///< The recent window: 3 s of 0.1-s frames.
-    static const int SecB = 120;                                  ///< The window before it: 12 s.
-    static const int SecRingLen = SecA + SecB;                    ///< Frames kept.
-    static const int SecDims = AudioFeatures::SpectrumBands + 1;  ///< The 32 bands' log shape, and the loudness.
-    static const int SecMedLen = 600;                             ///< The novelty's last minute, for its median.
-    float m_secAcc[AudioFeatures::SpectrumBands] = {}; ///< Band power summed over the current frame's blocks.
-    int              m_secAccN = 0;                               ///< Blocks in it.
-    float            m_secAccSecs = 0.f;                          ///< Seconds in it.
-    double           m_secClock = 0.0;                            ///< Seconds analysed (#M_SectionTrace's time).
-    float            m_secOnsAcc[3] = {};                         ///< The band groups' onset envelopes summed over
-                                                                  ///< the frame's blocks (#M_SectionTrace only).
-    float m_secRing[SecRingLen][SecDims] = {};                    ///< The last 15 s of frames (dB).
-    int   m_secRingPos = 0;                                       ///< Where the next frame goes (the oldest one).
-    int   m_secFrames = 0;                                        ///< Frames since the start (or the song's).
-    float m_secNovHist[SecMedLen] = {};                           ///< The novelty of the last minute.
-    int   m_secNovPos = 0;                                        ///< Where the next one goes.
-    int   m_secNovN = 0;                                          ///< How many there are.
-    int   m_secMedTick = 0;                                       ///< Frames until the median is taken again.
-    float m_secNovMed = 0.f;                                      ///< Their median.
-    float m_secNovelty = 0.f; ///< The novelty over its median of the last minute; see AudioFeatures::sectionNovelty.
-    int   m_secWarm = 0;      ///< Blocks since start (the fingerprint's EMA settles on it).
-    int   m_secCooldown = 0;                                      ///< Frames until the next section trigger is allowed.
-    bool  m_secPending = false; ///< A change found in the last frame, published in this one unless a drop came.
-    int   m_secPendingDrops = 0;                                  ///< #m_dropCount when it was found.
-    float m_secThr = 2.5f;    ///< The relative novelty a change must exceed (see AudioFeatures::sectionThreshold).
-    int   m_sectionCount = 0; ///< Cumulative section-change count; see AudioFeatures::sectionCount.
-
-    /** Song-structure memory: spectral fingerprints of the sections heard so far.
-     *
-     * #m_secPrint is a ~1 s EMA of the shape (at trigger time it is already
-     * ~90% the NEW section, unlike the laggier 2.5 s average). On a section
-     * trigger it is matched against the stored prints (cosine similarity) —
-     * the same chorus is recognised when it returns.
-     **/
-    static const int MaxSectionPrints = 8;
-    float m_secPrint[AudioFeatures::SpectrumBands] = {}; ///< ~1 s EMA of the spectral shape (used as the section
-                                                         ///< fingerprint).
-    float m_secPrints[MaxSectionPrints][AudioFeatures::SpectrumBands] = {}; ///< Stored fingerprints of
-                                                                            ///< previously-seen sections.
-    int m_secPrintUse[MaxSectionPrints] = {}; ///< Last-used stamp per stored fingerprint (LRU replacement policy).
-    int               m_secPrintN = 0;                                      ///< Number of stored fingerprints so far.
-    int m_secPrintEpoch[MaxSectionPrints] = {}; ///< The song (m_songEpoch) each stored fingerprint was heard in.
-    int m_songEpoch = 0;     ///< Songs begun so far (beginSong()): a section is only recognised within its song.
-    int m_agcFastBlocks = 0; ///< Blocks the gain still adapts quickly after a song began (5 s).
-    std::atomic<bool> m_newSongRequested{ false }; ///< newSong() was called; beginSong() runs at the next block.
+    void listen( AudioFrame &frame );
     /**  The analysis side of a new song: the kick intervals start afresh, the gain adapts quickly for 5 s, and the
      * section memory recognises only this song's sections.  Runs on the analysis thread.
      **/
-    void beginSong();
-    int  m_secCurId = -1;    ///< Current section's id (index into #m_secPrints); see AudioFeatures::sectionId.
-    bool m_secKnown = false; ///< Whether the current section matched a stored print (vs. was newly stored, possibly in
-                             ///< a recycled slot); see AudioFeatures::sectionKnown.
+    void              beginSong();
+    std::atomic<bool> m_newSongRequested{ false }; ///< newSong() was called; beginSong() runs at the next block.
 
-    /** Instrument-separated onsets (see AudioFeatures::onsetKick/Snare/Hat): per-group positive flux (low/mid/high
-     * bands) with its own spike test.
-     **/
-    float m_onsetAvgGrp[3] = {};  ///< Running ODF averages per instrument group (kick/snare/hat).
-    int   m_onsetCoolGrp[3] = {}; ///< Per-group re-trigger cooldowns, in blocks.
-    float m_onsetEnvGrp[3] = {};  ///< Decaying output envelopes per instrument group: the analyser's own readers
-                                  ///< (sections, build-up) and, per #m_oldDrum, the published kick/snare/hat.
-    /** The separator's kick/snare/hat envelopes (27.11.2026; Tools/drum_lab.py), published per #m_oldDrum. */
-    DrumSeparator m_drums;
-    /** All three drums from the band groups (KALEIDO_OLD_DRUMS=1): the separator is skipped. */
-    bool m_oldDrums = false;
-    /** Per drum (kick, snare, hat): publish its band group's envelope.  Read once at construction: unset kick and
-     * snare (the separator lost to them on a real kit), 1 all, 0 none, else the drums named in KALEIDO_OLD_DRUMS. */
-    bool   m_oldDrum[3] = {};
-    double m_drumClock = 0.0; ///< Seconds analysed (#M_DrumTrace's time).
-
-    /** Build-up / drop detection state (see AudioFeatures::buildUp/dropPulse).
+    // ---- Which build-up is published (docs/engine-internals.md (71)) ----
+    /**  The environment's choice, else the active preset's for an analyser that follows it (the EDM presets ask for the
+     * new one), else the old one.
      *
-     * Build-up evidence: fast-vs-slow (bias-corrected) EMAs of onset rate,
-     * centroid and level, plus a leaky snare-roll density. Drop: a bass
-     * vacuum while armed (recent build-up) followed by the bass slamming
-     * back.
+     * @return
+     *   True for the build-up of 27.11.2026.
      **/
-    float m_bldFastOnset = 0.f, m_bldSlowOnset = 0.f; ///< Fast (~1.5 s) / slow (~10 s) EMAs of onset rate.
-    /** Fast (~1.5 s) EMA of the smoothed spectral centroid (0..1); its rise over #m_bldSlowCent is the "filter
-     * sweep" build-up evidence.
-     **/
-    float m_bldFastCent = 0.f, m_bldSlowCent = 0.f; ///< Slow (~10 s) EMA of spectral centroid, the baseline the fast
-                                                    ///< one is compared against.
-    /** Fast (~1.5 s) EMA of the overall level (0..1); its ratio to #m_bldSlowLvl is the "swelling level" build-up
-     * evidence.
-     **/
-    float m_bldFastLvl = 0.f, m_bldSlowLvl = 0.f; ///< Slow (~10 s) EMA of overall level, the baseline the fast one is
-                                                  ///< compared against.
-    float m_bldSnareRoll = 0.f;                   ///< Smoothed snare-onset envelope mean (snare-roll density).
-    int   m_bldWarm = 0; ///< Bias-correction counter (EMA warm-up), also used as a block-count clock for build-up/drop
-                         ///< logging.
-    float m_sBuildUp = 0.f;                       ///< Smoothed 0..1 build-up output; see AudioFeatures::buildUp.
-    // ---- the build-up from the groove's missing bass and the rising top (27.11.2026; Tools/buildup_lab.py) ----
-    float m_bldPAll = 0.f;  ///< This block's power over bands 8..31 (above the bass): the new build-up's input.
-    float m_bldCent = 0.f;  ///< Their power-weighted mean band index (the centroid above the bass).
-    float m_bldHiRel = 0.f; ///< The share of bands 20..31 (2.9-16 kHz) in them, in dB.
-    float                           m_bldCentF = 0.f;               ///< ~1-s average of #m_bldCent.
-    float m_bldCentS = 0.f; ///< ~6-s average of #m_bldCent (the centroid rising: #m_bldCentF above it).
-    float                           m_bldHiF = 0.f;                 ///< ~1-s average of #m_bldHiRel.
-    float m_bldHiS = 0.f;       ///< ~6-s average of #m_bldHiRel (the top rising: #m_bldHiF above it).
-    bool  m_bldNewInit = false; ///< The averages above start at the first non-silent block.
-    float m_sBuildUpNew = 0.f;  ///< The new build-up, smoothed (published with KALEIDO_OLD_BUILDUP=0).
-    bool  m_oldBuildUp = true;  ///< Publish #m_sBuildUp, the build-up of before 27.11.2026 (the default for now).
-    bool  m_buildUpEnv = false; ///< KALEIDO_OLD_BUILDUP is set: #m_oldBuildUp stands, whatever the preset asks for.
-    float m_buildUpMix = -1.f;  ///< 0 = #m_sBuildUp, 1 = #m_sBuildUpNew is published; below 0: not started yet.
+    bool wantsNewBuildUp() const;
+    bool m_oldBuildUp = true;  ///< Publish the build-up of before 27.11.2026 (the default for now).
+    bool m_buildUpEnv = false; ///< KALEIDO_OLD_BUILDUP is set: #m_oldBuildUp stands, whatever the preset
+                               ///< asks for.
     std::atomic<bool> m_followPresetBuildUp{ false }; ///< Read #M_PresetBuildUpNew (followPresetBuildUp()).
     static inline std::atomic<bool> M_PresetBuildUpNew{ false };    ///< The active preset asks for the new build-up.
-    // ---- the drop: the bass back at its groove level (see processBlock) ----
-    static const int DropSlots = 90;              ///< Half-second slots of the groove level's 45-s memory.
-    float            m_dropBassP = 0.f;           ///< This block's bass power, the 32 bands' lowest eight (40..180 Hz).
-    float            m_dropBassFast = 0.f;        ///< ~60 ms EMA of #m_dropBassP (the return's edge).
-    float            m_dropBassSlow = 0.f; ///< ~2 s EMA of #m_dropBassP (what the groove level is the maximum of).
-    float m_dropSlots[DropSlots] = {};     ///< Per half second the loudest 2-s bass in dB; their maximum is the groove.
-    int              m_dropSlot = 0;              ///< The slot being filled.
-    float            m_dropSlotSecs = 0.f;        ///< Seconds into that slot.
-    bool             m_dropInGap = false;         ///< The bass is 30 dB under the groove (path A: a breakdown).
-    float            m_dropGapSecs = 0.f;         ///< How long, until the bass is back in full.
-    bool             m_dropInVacuum = false; ///< The bass is 45 dB under the groove with a build-up armed (path B).
-    float            m_dropVacuumSecs = 0.f;      ///< How long.
-    float            m_dropArmed = 0.f;           ///< Blocks of arming left (a recent build-up qualifies a vacuum).
-    float            m_dropPulse = 0.f; ///< Decaying drop output (1.0 at the hit); see AudioFeatures::dropPulse.
-    int              m_dropCooldown = 0;          ///< Blocks until the next drop may fire.
-    int              m_dropCount = 0; ///< Cumulative drops (host-poll counter); see AudioFeatures::dropCount.
 
-    // ---- DJ-STOP detection (see AudioFeatures::breakHold/breakSlam) ----
-    float m_lvlFast = 0.f;      ///< ~60 ms full-band level EMA.
-    float m_lvlSlow = 0.f;      ///< ~2.5 s reference level EMA (frozen during a stop).
-    float m_magRef = 0.f;       ///< The frame's spectral energy, followed up within 0.2 s and down over 5 s: what
-                                ///< "there is sound" is measured against (m_descHold).
-    float m_magPrev = 0.f;      ///< The frame's spectral energy one block ago (m_descHold: a collapse holds too).
-    float m_descHold = 1.f;     ///< How far the spectral descriptors follow their raw values: 1 with sound, 0 where
-                                ///< the frame's energy lies 40 dB under m_magRef (silence: they hold).
-    int   m_stopBlocks = 0;     ///< Blocks spent in the current stop/collapse/slam state.
-    bool  m_stopActive = false; ///< True while a DJ stop (full-spectrum collapse) is in progress.
-    float m_breakSlam = 0.f;    ///< Decaying slam-back pulse; see AudioFeatures::breakSlam.
-    int   m_breakCount = 0;     ///< Cumulative detected DJ stops.
-
-    /** Instant-replay audio ring: the last ~32 s of captured PCM (stereo s16).
+    // ---- Instant replay ----
+    /**  Takes a block into the replay ring.
      *
-     * Fed in processBlock() (capture thread), dumped by dumpReplayWav() (main
+     * @param frame  The block. (in)
+     **/
+    void keepReplay( const AudioFrame &frame );
+    /** The last ~32 s of captured PCM (stereo s16).
+     *
+     * Fed in keepReplay() (capture thread), dumped by dumpReplayWav() (main
      * thread) — guarded by #m_replayMx.
      **/
     static const int   ReplaySeconds = 32;
@@ -730,26 +432,6 @@ private:
     size_t m_replayCount = 0;        ///< Frames written so far (saturates at the ring capacity).
     int    m_replayRate = 48000;     ///< Sample rate of the audio currently feeding #m_replayRing.
     QMutex m_replayMx;               ///< Guards #m_replayRing / #m_replayPos / #m_replayCount / #m_replayRate.
-
-    float m_sRolloff = 0.5f; ///< Smoothed spectral rolloff (fraction of Nyquist, 0..1); see
-                             ///< AudioFeatures::spectralRolloff.
-    float m_sSpread = 0.f;   ///< Smoothed spectral spread, normalised by 5 kHz; see AudioFeatures::spectralSpread.
-    float m_sMode = 0.5f;    ///< Smoothed musical mode, 0 = minor/dark .. 1 = major/bright; see
-                             ///< AudioFeatures::musicalMode.
-    float m_sPitch = 0.f;    ///< Smoothed dominant pitch, log-normalised 60..1200 Hz → 0..1; see
-                             ///< AudioFeatures::dominantPitch.
-    float m_sMelody = 0.f; ///< Smoothed MELODY pitch: the same HPS restricted to >= 150 Hz, so a loud bass line cannot
-                           ///< claim it; see AudioFeatures::melodyPitch.
-
-    /**  In-place Radix-2 DIT complex FFT.
-     *
-     * @param re  Real-part array, length N: input windowed samples, output real part of the DFT coefficients
-     *            X[0..N-1]. (out)
-     * @param im  Imaginary-part array, length N: input all-zero for real-valued audio, output imaginary part of
-     *            X[0..N-1]. (out)
-     * @param N   Transform size; MUST be a power of two (e.g. 2048). (in)
-     **/
-    static void radix2fft( float *re, float *im, int N );
 
     // ---- Audio source selection (runtime device switching) ----
     /**  (Re)populates #m_devices with the current output (loopback) and input endpoints.
@@ -806,7 +488,8 @@ private:
     std::atomic<bool> m_wavOpen{ false };  ///< Whether the recording file is currently open (run thread only).
     QString           m_recWavPath;        ///< Requested recording path (set under #m_mutex).
     void             *m_wavFile = nullptr; ///< Recording file handle (FILE*, run thread only).
-    unsigned int      m_wavDataBytes = 0;  ///< Bytes written to the WAV data chunk so far.
+
+    unsigned long long m_wavDataBytes = 0; ///< Bytes written to the WAV data chunk so far (4 GB after 6.2 h).
     /**  Opens #m_wavFile at #m_recWavPath and writes a placeholder 44-byte WAV header.
      *
      * @param sampleRate  Sample rate to record at (written into the header, fixed up on close). (in)
@@ -839,6 +522,12 @@ private:
     std::atomic<bool>   m_extPhase{ false };   ///< The external beats carry the phase too.
     const char         *m_extSource = nullptr; ///< Who keeps the time (GUI thread, for the log).
     bool                m_extWasOn = false;    ///< The analysis thread's view: the clock was in charge last block.
+    /**  Lays a tapped tempo, or an external clock, over the analysis' own: tempo, beat phase, and a floor under the
+     * rhythm strength.
+     *
+     * @param out  What is about to be published. (in,out)
+     **/
+    void followClock( AudioFeatures &out );
 
     // ---- Shared output ----
     mutable QMutex m_mutex;    ///< Guards #m_features (and the device-selection / recording-path fields above).
@@ -850,31 +539,6 @@ private:
     // ---- Lifecycle ----
     std::atomic<bool> m_running{ false }; ///< Set true at the start of run(); cleared by stop() to end the
                                           ///< capture/analysis loop.
-
-    // ---- Helpers ----
-    /**  Core per-block DSP pipeline: 6-band IIR analysis, beat detection, ambient classification, FFT features,
-     * publishes AudioFeatures.
-     *
-     * @param data         Interleaved float PCM samples for this block. (in)
-     * @param numFrames    Number of frames in `data`. (in)
-     * @param numChannels  Number of interleaved channels in `data` (1 or 2). (in)
-     * @param sampleRate   Sample rate of `data`, in Hz. (in)
-     *
-     * @sideeffects
-     *   Changes s_maj_dev, s_maj_var, s_min_dev, s_min_var, s_profiles_ready.
-     **/
-    void processBlock( const float *data, int numFrames, int numChannels,
-                       int sampleRate );
-    /**  One-pole IIR low-pass filter coefficient for a given cutoff and sample rate.
-     *
-     * @param cutoffHz    Filter cutoff frequency, in Hz. (in)
-     * @param sampleRate  Sample rate, in Hz. (in)
-     *
-     * @return
-     *   Coefficient `a` such that `y[n] = a*y[n-1] + (1-a)*x[n]`; larger `a` = slower response (lower cutoff).
-     **/
-    static float coeff( float cutoffHz, int sampleRate );
-
 private:
     /** Not copyable (CGVR template: copy constructor and assignment are always declared). */
     AudioAnalyzer( const AudioAnalyzer & ) = delete;

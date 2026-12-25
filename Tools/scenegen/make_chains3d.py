@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Write 3D chain scenes (raymarched fields built from composed space folds)."""
+"""Write 3D chain scenes (raymarched fields built from composed space folds).
+
+Behind its scenes (25.12.2026): five of them were edited in src/ since; a run takes those edits back.
+"""
 import io, os
 SP = os.path.dirname(os.path.abspath(__file__))
 SPECS = [

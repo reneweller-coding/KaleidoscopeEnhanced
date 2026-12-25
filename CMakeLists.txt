@@ -62,7 +62,18 @@ set(KALEIDO_SOURCES
 	Source/ScheduleSim.cpp
 	Source/OsdMenu.cpp
 	Source/Platform.cpp
+	Source/Audition.cpp
+	Source/PlaceProbe.cpp
 	Source/FrameParts.cpp
+	Source/OutOfSight.cpp
+	Source/ChainMemory.cpp
+	Source/ChainVariants.cpp
+	Source/ChainActs.cpp
+	Source/ActLab.cpp
+	Source/ChainLab.cpp
+	Source/ChainTrial.cpp
+	Source/ChainPasses.cpp
+	Source/ChainSource.cpp
 	Source/PresentPass.cpp
 	Source/QMyWindow.cpp
 	Source/Recorder.cpp
@@ -80,6 +91,20 @@ set(KALEIDO_SOURCES
 	Source/TrackMedia.cpp
 	Source/TempoTracker.cpp
 	Source/DrumSeparator.cpp
+	Source/AudioDsp.cpp
+	Source/BandLevels.cpp
+	Source/BeatDetector.cpp
+	Source/BeatGrid.cpp
+	Source/DropDetector.cpp
+	Source/DrumHits.cpp
+	Source/HarmonyTracker.cpp
+	Source/MelodyTracker.cpp
+	Source/MoodModel.cpp
+	Source/SectionDetector.cpp
+	Source/SpectrumAnalysis.cpp
+	Source/SpeechGate.cpp
+	Source/StereoImage.cpp
+	Source/Waveform.cpp
 	Source/Uniform.cpp
 	Source/UpdateCheck.cpp
 	Source/Utils.cpp
@@ -91,6 +116,11 @@ set(KALEIDO_SOURCES
 	Source/CueReceiver.cpp
 	Source/ScoreCues.cpp
 	Source/CueSelfTest.cpp
+	Source/BassLine.cpp
+	Source/SoundLayers.cpp
+	Source/PhraseFinder.cpp
+	Source/GrooveTracker.cpp
+	Source/AnalysisSelfTest.cpp
 	Source/glcore.cpp
 	Source/glwidget.cpp
 	Source/main.cpp

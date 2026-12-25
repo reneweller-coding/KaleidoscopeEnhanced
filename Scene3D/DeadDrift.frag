@@ -18,7 +18,9 @@
  *    audioSpectrum -> each searchlight one band; the window breathes with the lows (light only)
  *
  *  Per entry: viewP 0 the whole ship, 1 past the trees of ice, 2 from behind one of the searchers; tintP the hue of the
- * sky. Models: Tools/shipyard/dark.py, cold_ship, and a shuttle, as often as the entry's instances.
+ * sky; paneXP, paneYP, paneZP where on the ship the lit window is.  Models: Tools/shipyard/dark.py, cold_ship, and a
+ * shuttle, as often as the entry's instances.  Any other ship of the yard can drift here as well (the ships' stories,
+ * Tools/ship_stories.py): she has no ice, but the rime.
  *
  *  @author René Weller
  */
@@ -36,7 +38,10 @@ uniform sampler2DArray texMeshMaterial2;       ///< The second model's material.
 uniform int            texMeshMaterialLayers;  ///< Number of layers in texMeshMaterial.
 uniform int            texMeshMaterialLayers2; ///< Number of layers in texMeshMaterial2.
 
-uniform float tintP; ///< Hue of the nebula or the light, radians.
+uniform float tintP;  ///< Hue of the nebula or the light, radians.
+uniform float paneXP; ///< Where the lit window is, in the file's own units: athwart.
+uniform float paneYP; ///< The same, upwards.
+uniform float paneZP; ///< The same, forward.
 
 in vec2  vUV;     ///< Material texture coordinate.
 in vec3  vNormal; ///< Surface normal; its length is the share of the sky the spot sees.
@@ -332,9 +337,7 @@ float nearest( vec3 d, vec3 a, vec3 b, out float t, out float m )
     return length( a + u * m - d * t );
 }
 
-const vec3 Star = vec3( 0.620, 0.420, -0.663 );   ///< Direction to the nearest sun, light years off (unit).
-const vec3 Pane = vec3( 0.0050, 0.0672, 0.2024 ); ///< Where the lit window is (WINDOW in Tools/shipyard/dark.py, in the
-                                                  ///< file's own units).
+const vec3 Star = vec3( 0.620, 0.420, -0.663 ); ///< Direction to the nearest sun, light years off (unit).
 
 /**  A searchlight's strength.
  *
@@ -370,7 +373,7 @@ void main()
     float dist = length( vPos );
     vec3  dir = vPos / max( dist, 1e-4 ), v = -dir;
     float px = clamp( length( fwidth( dir ) ), 1e-4, 0.01 );
-    vec3  col;
+    vec3  pane = vec3( paneXP, paneYP, paneZP ), col;
     if ( vPart < 0.5 )
         col = backdrop( dir, px );
     else
@@ -422,18 +425,18 @@ void main()
         }
         if ( vPart < 1.5 )
         {
-            float home = 1.0 - smoothstep( 0.012, 0.020, length( vLocal - Pane ) );
+            float home = 1.0 - smoothstep( 0.012, 0.020, length( vLocal - pane ) );
             float breath = 0.80 + 0.14 * sin( 0.6 * time ) + 0.35 * audioSpectrumSlow[1];
             col += k.lamps * ( home * 3.4 * breath + 0.004 );
-            col += k.base * vec3( 1.0, 0.62, 0.28 ) * 3.6 * breath * exp( -length( vLocal - Pane ) / 0.022 );
+            col += k.base * vec3( 1.0, 0.62, 0.28 ) * 3.6 * breath * exp( -length( vLocal - pane ) / 0.022 );
         }
         else
             col += k.lamps * ( 0.9 + run * 0.9 );
     }
     float far = vPart < 0.5 ? 1e5 : dist;
     {
-        float roll = 0.35 + 0.008 * sceneTime, c = cos( roll ), s = sin( roll );
-        vec3  q = Pane * 245.0, o = vec3( c * q.x - s * q.y, s * q.x + c * q.y, q.z ) - vEye; // the window, as one sees
+        float roll = 0.35 + 0.014 * sceneTime, c = cos( roll ), s = sin( roll ); // the hull's (DeadDrift.vert)
+        vec3  q = pane * 245.0, o = vec3( c * q.x - s * q.y, s * q.x + c * q.y, q.z ) - vEye; // the window, as one sees
                                                                                               // it from afar
         float t = dot( o, dir ), off = length( o - dir * t );
         col += vec3( 1.0, 0.62, 0.28 ) * ( 0.80 + 0.14 * sin( 0.6 * time ) + 0.35 * audioSpectrumSlow[1] )

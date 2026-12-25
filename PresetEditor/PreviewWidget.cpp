@@ -31,7 +31,7 @@
 // plain static constexpr floats, no GL calls, so unlike glcore.h (see
 // Scene3DPreview.h) this include carries no macro-collision risk here.
 #include "../Source/EffectShader.h"
-#include "../Source/ExprEval.h"
+#include "../Source/AudioInputs.h"
 
 /** Trivial fullscreen-quad vertex shader (330 core, matching the migrated .frag files).
  *
@@ -104,6 +104,7 @@ PreviewWidget::PreviewWidget( const QString &projectRoot, QWidget *parent )
       m_root( projectRoot )
 {
     setMinimumSize( 320, 240 );
+    m_features = synthFeatures( 0.f ); // the formulas' readout asks before the first frame
     // Redraw at ~60 fps so the synthesized audio animates the shaders.
     QTimer *t = new QTimer( this );
     connect( t, &QTimer::timeout, this, [this]
@@ -506,153 +507,16 @@ void PreviewWidget::setAudioTimeline( std::vector<AudioFeatures> tl )
     m_timeline = std::move( tl );
     m_wavClock.restart();
     m_tlPrevT = 0.f;
-    m_tlPhase = m_tlAdvance = 0.f;
-    m_tlBeatEnv = m_tlBeat = m_tlOnsetEnv = m_tlOnset = 0.f;
-    m_tlDownEnv = m_tlDown = 0.f;
-    m_tlKickEnv = m_tlKick = m_tlSnareEnv = m_tlSnare = m_tlHatEnv = m_tlHat = 0.f;
-    m_tlLvlFast = m_tlLvlSlow = 0.f;
-    m_tlBeatPhase = 0.f;
+    m_conditioner.reset();
     update();
 }
 
 void PreviewWidget::applyCommonUniforms( QOpenGLShaderProgram *p )
 {
-    // ---- REAL audio preview: play back the analyzer's feature timeline ----
-    // Applies a compact version of the host's mapping (RenderPipeline::paint):
-    // peak-hold + slew envelopes, integrated motion phases, fast-vs-slow swell,
-    // continuous beat phase.  Loops with the (looped) sound.
-    if ( !m_timeline.empty() )
-    {
-        const float tp = static_cast<float>( m_wavClock.elapsed() ) * 0.001f;
-        float       dt = tp - m_tlPrevT;
-        if ( dt < 0.f || dt > 0.25f )
-            dt = 0.016f;
-        m_tlPrevT = tp;
-        const size_t         n = m_timeline.size();
-        const size_t         idx = static_cast<size_t>( tp * 100.f ) % n;
-        const AudioFeatures &f = m_timeline[idx];
-
-        auto slew = [dt]( float cur, float target, float rate )
-        {
-            float d = target - cur;
-            float mx = rate * dt;
-            if ( d > mx )
-                d = mx;
-            if ( d < -mx )
-                d = -mx;
-            return cur + d;
-        };
-        m_tlBeatEnv = std::max( m_tlBeatEnv * std::exp( -dt / 0.30f ), f.beatDecay );
-        m_tlOnsetEnv = std::max( m_tlOnsetEnv * std::exp( -dt / 0.22f ), f.onsetStrength );
-        m_tlDownEnv = std::max( m_tlDownEnv * std::exp( -dt / 0.45f ), f.downbeat );
-        m_tlKickEnv = std::max( m_tlKickEnv * std::exp( -dt / 0.24f ), f.onsetKick );
-        m_tlSnareEnv = std::max( m_tlSnareEnv * std::exp( -dt / 0.20f ), f.onsetSnare );
-        m_tlHatEnv = std::max( m_tlHatEnv * std::exp( -dt / 0.14f ), f.onsetHat );
-        m_tlBeat = slew( m_tlBeat, m_tlBeatEnv, 6.f );
-        m_tlOnset = slew( m_tlOnset, m_tlOnsetEnv, 7.f );
-        m_tlDown = slew( m_tlDown, m_tlDownEnv, 5.f );
-        m_tlKick = slew( m_tlKick, m_tlKickEnv, 7.f );
-        m_tlSnare = slew( m_tlSnare, m_tlSnareEnv, 7.f );
-        m_tlHat = slew( m_tlHat, m_tlHatEnv, 8.f );
-
-        // Integrated motion phases (jump-free) + swell (fast-slow loudness).
-        m_tlPhase += ( 0.10f + 0.50f * m_tlBeat + 0.30f * f.overallLevel ) * dt;
-        m_tlAdvance += ( 0.15f + 1.00f * f.overallLevel ) * dt;
-        m_tlLvlFast += ( f.overallLevel - m_tlLvlFast ) * std::min( dt / 1.5f, 1.f );
-        m_tlLvlSlow += ( f.overallLevel - m_tlLvlSlow ) * std::min( dt / 8.0f, 1.f );
-        float swell = std::min( std::max( ( m_tlLvlFast - m_tlLvlSlow ) * 4.f, 0.f ), 1.f );
-        float bpm = 40.f + 160.f * f.estimatedBPM;
-        m_tlBeatPhase += ( f.estimatedBPM > 0.004f ? bpm / 60.f : 0.f ) * dt;
-        m_tlBeatPhase -= std::floor( m_tlBeatPhase );
-
-        p->setUniformValue( "resolution", QVector2D( static_cast<float>( m_fbW ), static_cast<float>( m_fbH ) ) );
-        p->setUniformValue( "time", m_time );
-        p->setUniformValue( "interpolation", testInterpolation() );
-        p->setUniformValue( "transStyle", static_cast<GLint>( m_transStyle >= 0 ? m_transStyle : 0 ) );
-        p->setUniformValue( "tex0", 0 );
-        p->setUniformValue( "tex1", 1 );
-        p->setUniformValue( "texSim", 7 );
-        p->setUniformValue( "texPhotoB0", 38 );
-        p->setUniformValue( "texPhotoB1", 39 );
-        p->setUniformValue( "photoBMix", 0.f );
-        setDepthUniforms( p );
-
-        p->setUniformValue( "audioBeat", m_tlBeat );
-        p->setUniformValue( "audioOnset", m_tlOnset );
-        p->setUniformValue( "audioDownbeat", m_tlDown );
-        p->setUniformValue( "audioKick", m_tlKick );
-        p->setUniformValue( "audioSnare", m_tlSnare );
-        p->setUniformValue( "audioHat", m_tlHat );
-        p->setUniformValue( "audioAmbient", f.ambientFactor );
-        p->setUniformValue( "audioSwell", swell );
-        p->setUniformValue( "audioLevel", f.overallLevel );
-        p->setUniformValue( "audioFlux", f.spectralFlux );
-        p->setUniformValue( "audioBass", f.bassLevel );
-        p->setUniformValue( "audioSubBass", f.subBassLevel );
-        p->setUniformValue( "audioLowMid", f.lowMidLevel );
-        p->setUniformValue( "audioMid", f.midLevel );
-        p->setUniformValue( "audioUpperMid", f.upperMidLevel );
-        p->setUniformValue( "audioHigh", f.highLevel );
-        p->setUniformValue( "audioCentroid", f.spectralCentroid );
-        p->setUniformValue( "audioValence", f.valence );
-        p->setUniformValue( "audioArousal", f.arousal );
-        p->setUniformValue( "audioPitch", f.dominantPitch );
-        p->setUniformValue( "audioPhase", m_tlPhase );
-        p->setUniformValue( "audioAdvance", m_tlAdvance );
-        p->setUniformValue( "audioBeatPhase", m_tlBeatPhase );
-        p->setUniformValue( "audioBarPhase", tp * 0.25f - std::floor( tp * 0.25f ) );
-        p->setUniformValue( "audioChromaHue", f.chromaHue );
-        p->setUniformValue( "audioMode", f.musicalMode );
-        p->setUniformValue( "audioStereo", f.stereoWidth );
-        p->setUniformValue( "audioDeltaPitch", f.deltaPitch );
-        p->setUniformValue( "audioHarmChange", f.harmonicChange );
-        p->setUniformValue( "audioRoughness", f.roughness );
-        p->setUniformValue( "audioSharpness", f.sharpness );
-        p->setUniformValue( "audioRolloff", f.spectralRolloff );
-        p->setUniformValue( "audioSpread", f.spectralSpread );
-        p->setUniformValue( "audioMusic", f.musicPresence );
-        p->setUniformValue( "audioChase", tp * 0.25f - std::floor( tp * 0.25f ) );
-        p->setUniformValue( "audioStereoL", QVector3D( f.stereoLowL, f.stereoMidL, f.stereoHighL ) );
-        p->setUniformValue( "audioStereoR", QVector3D( f.stereoLowR, f.stereoMidR, f.stereoHighR ) );
-
-        int spec_loc = p->uniformLocation( "audioSpectrum" );
-        if ( spec_loc >= 0 )
-            glUniform1fv( spec_loc, 32, f.spectrum );
-        spec_loc = p->uniformLocation( "audioSpectrumSlow" );
-        if ( spec_loc >= 0 )
-            glUniform1fv( spec_loc, 32, f.spectrumSlow );
-
-        // Per-shader config params (same defaults as the synthetic path).
-        p->setUniformValue( "sides", 6 );
-        p->setUniformValue( "rot", 1 );
-        p->setUniformValue( "rotate", 1 );
-        p->setUniformValue( "red", 1 );
-        p->setUniformValue( "speed", 0.05f );
-        p->setUniformValue( "speedTunnel", 0.03f );
-        p->setUniformValue( "power", 2.0f );
-        p->setUniformValue( "size", 10.0f );
-        p->setUniformValue( "copies", 6.0f );
-        applyParamOverrides( p );
-        applySceneExprs( p );
-        return;
-    }
-
-    const float t = m_time;
-    auto        sw = []( float x )
-    { return 0.5f + 0.5f * std::sin( x ); }; // 0..1 sine
-    const bool drone = ( m_mode == DRONE );
-    // Beat profile: 120 BPM kicks + onsets, audioAmbient = 0.
-    // Drone profile: no transients at all, slow majestic swells, audioAmbient = 1.
-    const float beat_phase = t * 2.0f - std::floor( t * 2.0f ); // 120 BPM
-    const float beat = drone ? 0.f : std::exp( -beat_phase * 6.0f );
-    const float onset = drone ? 0.f : std::exp( -( ( t * 3.f ) - std::floor( t * 3.f ) ) * 7.0f );
-    const float bar_ph = t * 0.5f - std::floor( t * 0.5f );
-    const float downbeat = ( !drone && ( static_cast<int>( std::floor( t * 0.5f ) ) & 3 ) == 0 ) ? beat : 0.f;
-    const float ambient = drone ? 1.f : 0.f;
-    const float swell = drone ? ( 0.35f + 0.35f * std::sin( t * 0.35f ) ) : ( 0.15f + 0.15f * sw( t * 0.5f ) );
-
     p->setUniformValue( "resolution", QVector2D( static_cast<float>( m_fbW ), static_cast<float>( m_fbH ) ) );
-    p->setUniformValue( "time", t );
+    p->setUniformValue( "time", m_time );
+    p->setUniformValue( "sceneTime", m_time );
+    p->setUniformValue( "sceneProgress", sceneProgress() );
     p->setUniformValue( "interpolation", testInterpolation() );
     p->setUniformValue( "transStyle", static_cast<GLint>( m_transStyle >= 0 ? m_transStyle : 0 ) );
     p->setUniformValue( "tex0", 0 );
@@ -663,65 +527,21 @@ void PreviewWidget::applyCommonUniforms( QOpenGLShaderProgram *p )
     p->setUniformValue( "photoBMix", 0.f );
     setDepthUniforms( p );
 
-    p->setUniformValue( "audioBeat", beat );
-    p->setUniformValue( "audioOnset", onset );
-    p->setUniformValue( "audioDownbeat", downbeat );
-    p->setUniformValue( "audioAmbient", ambient );
-    p->setUniformValue( "audioSwell", swell );
-    p->setUniformValue( "audioLevel", drone ? ( 0.30f + 0.20f * sw( t * 0.25f ) )
-                                            : ( 0.35f + 0.25f * sw( t * 0.7f ) ) );
-    p->setUniformValue( "audioFlux", drone ? ( 0.05f + 0.06f * sw( t * 0.4f ) )
-                                           : ( 0.15f + 0.15f * sw( t * 1.3f ) ) );
-    p->setUniformValue( "audioBass", drone ? ( 0.5f + 0.2f * sw( t * 0.3f ) ) : ( 0.4f + 0.4f * beat ) );
-    p->setUniformValue( "audioSubBass", drone ? ( 0.5f + 0.2f * sw( t * 0.22f ) ) : ( 0.3f + 0.4f * beat ) );
-    p->setUniformValue( "audioLowMid", 0.3f + 0.2f * sw( t * 0.9f ) );
-    p->setUniformValue( "audioMid", 0.35f + 0.25f * sw( t * 1.1f ) );
-    p->setUniformValue( "audioUpperMid", 0.3f + 0.25f * sw( t * 1.7f ) );
-    p->setUniformValue( "audioHigh", 0.25f + 0.25f * sw( t * 2.3f ) );
-    p->setUniformValue( "audioCentroid", 0.5f + 0.3f * sw( t * 0.11f ) );
-    p->setUniformValue( "audioValence", 0.5f + 0.3f * sw( t * 0.07f ) );
-    p->setUniformValue( "audioArousal", 0.55f + 0.25f * sw( t * 0.13f ) );
-    p->setUniformValue( "audioPitch", 0.5f + 0.4f * sw( t * 0.5f ) );
-    p->setUniformValue( "audioPhase", t * 0.3f );
-    p->setUniformValue( "audioAdvance", t * 0.5f );
-    p->setUniformValue( "audioBeatPhase", beat_phase );
-    p->setUniformValue( "audioBarPhase", bar_ph );
-    p->setUniformValue( "audioChromaHue", t * 0.02f - std::floor( t * 0.02f ) );
-    p->setUniformValue( "audioMode", 0.5f + 0.5f * sw( t * 0.05f ) );
-    p->setUniformValue( "audioStereo", 0.3f + 0.3f * sw( t * 0.2f ) );
-    p->setUniformValue( "audioDeltaPitch", 0.2f * sw( t * 1.9f ) );
-    p->setUniformValue( "audioHarmChange", 0.1f + 0.2f * onset );
-    p->setUniformValue( "audioRoughness", 0.3f + 0.2f * sw( t * 0.3f ) );
-    p->setUniformValue( "audioSharpness", 0.4f + 0.3f * sw( t * 0.6f ) );
-    p->setUniformValue( "audioRolloff", 0.5f + 0.3f * sw( t * 0.25f ) );
-    p->setUniformValue( "audioSpread", 0.4f + 0.2f * sw( t * 0.4f ) );
-    p->setUniformValue( "audioMusic", 1.0f );
-    p->setUniformValue( "audioChase", t * 0.25f - std::floor( t * 0.25f ) );
-    p->setUniformValue( "audioStereoL", QVector3D( 0.4f * sw( t * 0.9f ), 0.3f, 0.25f ) );
-    p->setUniformValue( "audioStereoR", QVector3D( 0.25f, 0.3f, 0.4f * sw( t * 1.2f ) ) );
-
-    // 32-band spectrum array (audioSpectrum[32]) for the analyzer shaders.
-    int spec_loc = p->uniformLocation( "audioSpectrum" );
-    if ( spec_loc >= 0 )
-    {
-        float spec[32];
-        for ( int i = 0; i < 32; ++i )
-            spec[i] = 0.15f
-                      + 0.7f * sw( t * 2.0f + static_cast<float>( i ) * 0.6f )
-                            * std::exp( -static_cast<float>( i ) / 40.f );
-        glUniform1fv( spec_loc, 32, spec );
-    }
-    // ... and the slow one (audioSpectrumSlow[32]): the same bands at a fifth of the pace.
-    spec_loc = p->uniformLocation( "audioSpectrumSlow" );
-    if ( spec_loc >= 0 )
-    {
-        float spec[32];
-        for ( int i = 0; i < 32; ++i )
-            spec[i] = 0.15f
-                      + 0.7f * sw( t * 0.4f + static_cast<float>( i ) * 0.6f )
-                            * std::exp( -static_cast<float>( i ) / 40.f );
-        glUniform1fv( spec_loc, 32, spec );
-    }
+    // Everything a shader can read about the music (Source/AudioInputs.def), then by hand what is no single number.
+    const AudioFeatures &f = m_features;
+    audioinputs::eachNumber( f, [p]( int id, float v )
+    { p->setUniformValue( p->uniformLocation( audioinputs::Inputs[id].uniform ), v ); } );
+    audioinputs::eachArray( f, [p]( int id, int count, const float *v )
+    { p->setUniformValueArray( p->uniformLocation( audioinputs::Inputs[id].uniform ), v,
+                               count, 1 ); } );
+    p->setUniformValue( "audioStereoL", QVector3D( f.stereoLowL, f.stereoMidL, f.stereoHighL ) );
+    p->setUniformValue( "audioStereoR", QVector3D( f.stereoLowR, f.stereoMidR, f.stereoHighR ) );
+    p->setUniformValue( "sceneAdvance", f.audioAdvance );
+    p->setUniformValue( "sidesNext", 6 );
+    p->setUniformValue( "audioSectionId", static_cast<float>( f.sectionId ) );
+    p->setUniformValue( "audioSectionPrev", static_cast<float>( f.sectionId ) );
+    p->setUniformValue( "audioSectionAge", 1000.f ); // as in the app at a scene's start: no change to be shown
+    p->setUniformValue( "audioSectionCount", static_cast<float>( f.sectionCount ) );
 
     // Per-shader config params (defaults so Kaleidoscope/Tunnel/Combine* look ok).
     p->setUniformValue( "sides", 6 );  // int
@@ -737,15 +557,8 @@ void PreviewWidget::applyCommonUniforms( QOpenGLShaderProgram *p )
     applySceneExprs( p );
 }
 
-// A synthetic AudioFeatures snapshot for the scene3d path -- see the header
-// comment on why this is an independent small copy of applyCommonUniforms'
-// Beat/Drone math rather than a shared refactor.  audioKick/Snare/Hat are
-// filled here even though the 2D synthetic path never has been: several of
-// this session's newest Scene3D shaders (CoralGrowth's stick probability,
-// PrismExplode's whole launch impulse, FeatherStorm's vane length, DrumSkin's
-// amplitude) are driven almost entirely by audioKick, and leaving it at 0
-// would make "Beat" preview mode look static for exactly the shaders this
-// feature exists to check.
+// The preview's own music.  Beat: kicks and onsets at 120 BPM, no ambience.  Drone: no transient at all, slow
+// swells, all ambience.
 AudioFeatures PreviewWidget::synthFeatures( float t ) const
 {
     auto sw = []( float x )
@@ -774,140 +587,97 @@ AudioFeatures PreviewWidget::synthFeatures( float t ) const
     f.swell = drone ? ( 0.35f + 0.35f * std::sin( t * 0.35f ) ) : ( 0.15f + 0.15f * sw( t * 0.5f ) );
     f.beatPhase = beat_phase;
     f.barPhase = t * 0.5f - std::floor( t * 0.5f );
+    if ( !drone )
+    {
+        f.phrasePos = t / 16.f - std::floor( t / 16.f ); // eight bars
+        f.phraseSecsLeft = 16.f * ( 1.f - f.phrasePos );
+    }
+    f.spectralFlux = drone ? ( 0.05f + 0.06f * sw( t * 0.4f ) ) : ( 0.15f + 0.15f * sw( t * 1.3f ) );
+    f.spectralCentroid = 0.5f + 0.3f * sw( t * 0.11f );
+    f.valence = 0.5f + 0.3f * sw( t * 0.07f );
+    f.arousal = 0.55f + 0.25f * sw( t * 0.13f );
+    f.dominantPitch = 0.5f + 0.4f * sw( t * 0.5f );
+    f.musicalMode = 0.5f + 0.5f * sw( t * 0.05f );
+    f.stereoWidth = 0.3f + 0.3f * sw( t * 0.2f );
+    f.stereoBalance = 0.4f * std::sin( t * 0.3f );
+    f.deltaPitch = 0.2f * sw( t * 1.9f );
+    f.harmonicChange = 0.1f + 0.2f * onset;
+    f.harmAdvance = 0.25f * t; // a chord every four seconds
+    f.roughness = 0.3f + 0.2f * sw( t * 0.3f );
+    f.sharpness = 0.4f + 0.3f * sw( t * 0.6f );
+    f.spectralRolloff = 0.5f + 0.3f * sw( t * 0.25f );
+    f.spectralSpread = 0.4f + 0.2f * sw( t * 0.4f );
+    f.rhythmStrength = drone ? 0.f : 1.f;
+    f.stereoLowL = 0.4f * sw( t * 0.9f );
+    f.stereoMidL = 0.3f;
+    f.stereoHighL = 0.25f;
+    f.stereoLowR = 0.25f;
+    f.stereoMidR = 0.3f;
+    f.stereoHighR = 0.4f * sw( t * 1.2f );
+    // a tune: the ring of its notes, the newest just behind the head
+    auto note = []( float s )
+    { return 0.45f + 0.09f * static_cast<float>( static_cast<int>( s * 2.f ) * 5 % 7 ); };
+    const float step = std::floor( t / 0.08f );
+    const int   head = static_cast<int>( std::fmod( step, static_cast<float>( AudioFeatures::MelodyLen ) ) );
+    for ( int i = 1; i <= AudioFeatures::MelodyLen; ++i )
+        f.melody[( head - i + AudioFeatures::MelodyLen ) % AudioFeatures::MelodyLen] =
+            note( std::max( ( step - static_cast<float>( i ) ) * 0.08f, 0.f ) );
+    f.melodyHead = static_cast<float>( head ) / static_cast<float>( AudioFeatures::MelodyLen );
+    f.melodyPhase = t / 0.08f - step;
+    f.melodyPitch = note( t );
+    f.melodyConf = 1.f;
+    for ( int i = 0; i < AudioFeatures::WavePoints; ++i )
+        f.wave[i] = 0.6f * std::sin( 0.3f * static_cast<float>( i ) + 5.f * t );
+    for ( int i = 0; i < 12; ++i )
+        f.chroma[i] = 0.5f * std::max( 0.f, std::cos( 0.5236f * static_cast<float>( i ) - 0.2f * t ) );
     f.chromaHue = t * 0.02f - std::floor( t * 0.02f );
     f.dayPhase = t * 0.01f - std::floor( t * 0.01f );
     f.audioRotPhase = t * 0.3f;
     f.audioAdvance = t * 0.5f;
     for ( int i = 0; i < AudioFeatures::SpectrumBands; ++i )
-        f.spectrum[i] = 0.15f
-                        + 0.7f * sw( t * 2.0f + static_cast<float>( i ) * 0.6f )
-                              * std::exp( -static_cast<float>( i ) / 40.f );
+    {
+        const float fall = std::exp( -static_cast<float>( i ) / 40.f );
+        f.spectrum[i] = 0.15f + 0.7f * sw( t * 2.0f + static_cast<float>( i ) * 0.6f ) * fall;
+        f.spectrumSlow[i] = 0.15f + 0.7f * sw( t * 0.4f + static_cast<float>( i ) * 0.6f ) * fall;
+    }
+
+    // What the app's conditioner makes of the raw values.  These are smooth as they are.
+    f.beatVis = f.beatDecay;
+    f.onsetVis = f.onsetStrength;
+    f.downbeatVis = f.downbeat;
+    f.kickVis = f.onsetKick;
+    f.snareVis = f.onsetSnare;
+    f.hatVis = f.onsetHat;
+    f.bassSlow = 0.5f * ( f.subBassLevel + f.bassLevel );
+    f.midSlow = 0.5f * ( f.lowMidLevel + f.midLevel );
+    f.highSlow = 0.5f * ( f.upperMidLevel + f.highLevel );
+    std::copy( std::begin( f.chroma ), std::end( f.chroma ), std::begin( f.chromaVis ) );
+    std::copy( std::begin( f.chroma ), std::end( f.chroma ), std::begin( f.chromaSlow ) );
     return f;
 }
 
-// Mirrors EffectShader.cpp's per-activation `<expr>` uniform upload -- same
-// AudioFeatures field -> ExprVars::Index mapping, so a formula previewed
-// here evaluates the same way it would in the shipped app given the same
-// audio state. Fields synthFeatures() never sets (bassRel/midRel/trebRel,
-// arousal/valence, musicPresence, ...) keep AudioFeatures' own neutral
-// struct defaults, which already read as "nothing unusual happening".
+float PreviewWidget::sceneProgress() const
+{
+    return m_time / 40.f - std::floor( m_time / 40.f );
+}
+
 float PreviewWidget::evalExpr( const ExprProgram &prog ) const
 {
-    const AudioFeatures f = synthFeatures( m_time );
-    float               v[ExprVars::V_COUNT];
-    v[ExprVars::V_TIME] = m_time;
-    v[ExprVars::V_BASS] = f.bassLevel;
-    v[ExprVars::V_MID] = 0.5f * ( f.lowMidLevel + f.midLevel );
-    v[ExprVars::V_TREB] = 0.5f * ( f.upperMidLevel + f.highLevel );
-    v[ExprVars::V_BASSREL] = f.bassRel;
-    v[ExprVars::V_MIDREL] = f.midRel;
-    v[ExprVars::V_TREBREL] = f.trebRel;
-    v[ExprVars::V_SUBBASS] = f.subBassLevel;
-    v[ExprVars::V_HIGH] = f.highLevel;
-    v[ExprVars::V_LEVEL] = f.overallLevel;
-    v[ExprVars::V_KICK] = f.onsetKick;
-    v[ExprVars::V_SNARE] = f.onsetSnare;
-    v[ExprVars::V_HAT] = f.onsetHat;
-    v[ExprVars::V_ONSET] = f.onsetStrength;
-    v[ExprVars::V_BEAT] = f.beatDecay;
-    v[ExprVars::V_BEATPH] = f.beatPhase;
-    v[ExprVars::V_BARPH] = f.barPhase;
-    v[ExprVars::V_DOWNBEAT] = f.downbeat;
-    v[ExprVars::V_SWELL] = f.swell;
-    v[ExprVars::V_BUILDUP] = f.buildUp;
-    v[ExprVars::V_DROP] = f.dropPulse;
-    v[ExprVars::V_CHROMA] = f.chromaHue;
-    v[ExprVars::V_CENTROID] = f.spectralCentroid;
-    v[ExprVars::V_FLUX] = f.spectralFlux;
-    v[ExprVars::V_AROUSAL] = f.arousal;
-    v[ExprVars::V_VALENCE] = f.valence;
-    v[ExprVars::V_AMBIENT] = f.ambientFactor;
-    v[ExprVars::V_RHYTHM] = f.rhythmStrength;
-    v[ExprVars::V_MUSIC] = f.musicPresence;
-    v[ExprVars::V_ADVANCE] = f.audioAdvance;
-    v[ExprVars::V_PHASE] = f.audioRotPhase;
-    v[ExprVars::V_DAYPHASE] = f.dayPhase;
-    v[ExprVars::V_FLATNESS] = f.spectralFlatness;
-    v[ExprVars::V_ZCR] = f.zeroCrossingRate;
-    v[ExprVars::V_FADEOUT] = f.fadeOut;
-    v[ExprVars::V_SEED1] = 0.3f;
-    v[ExprVars::V_SEED2] = 0.6f;
-    v[ExprVars::V_SEED3] = 0.9f;
-    v[ExprVars::V_BASSSLOW] = 0.5f * ( f.subBassLevel + f.bassLevel ); // the preview's audio is slow already
-    v[ExprVars::V_MIDSLOW] = 0.5f * ( f.lowMidLevel + f.midLevel );
-    v[ExprVars::V_HIGHSLOW] = 0.5f * ( f.upperMidLevel + f.highLevel );
+    static const float Seeds[3] = { 0.3f, 0.6f, 0.9f };
+    float              v[ExprVars::V_COUNT];
+    audioinputs::formulaValues( m_features, m_time, Seeds, sceneProgress(), v );
     return prog.eval( v );
 }
 
-// The WAV-timeline counterpart of synthFeatures(): same envelope math as the
-// timeline branch of applyCommonUniforms (peak-hold decay, slew, integrated
-// phases), an independent copy for the same reason, kept in step by updating
-// the SAME m_tl* members.  Those members already tolerate being advanced more
-// than once per frame -- applyCommonUniforms itself is called once for the
-// texture pass and once for the combine pass whenever both are 2D, and the
-// second call's dt is a few microseconds, so its update is a rounding error.
-// Adding this third call for the scene3d path relies on exactly that same
-// tolerance rather than on any new assumption.
+// The analyser's feature of this moment through the app's own conditioner (gate, envelopes, slews, clocks).
 AudioFeatures PreviewWidget::timelineFeatures()
 {
-    if ( m_timeline.empty() )
-        return synthFeatures( m_time );
-
-    const float tp = static_cast<float>( m_wavClock.elapsed() ) * 0.001f;
-    float       dt = tp - m_tlPrevT;
-    if ( dt < 0.f || dt > 0.25f )
-        dt = 0.016f;
-    m_tlPrevT = tp;
-    const size_t  n = m_timeline.size();
-    const size_t  idx = static_cast<size_t>( tp * 100.f ) % n;
-    AudioFeatures out = m_timeline[idx]; // the real analyzed frame ...
-
-    auto slew = [dt]( float cur, float target, float rate )
-    {
-        float d = target - cur;
-        float mx = rate * dt;
-        if ( d > mx )
-            d = mx;
-        if ( d < -mx )
-            d = -mx;
-        return cur + d;
-    };
-    m_tlBeatEnv = std::max( m_tlBeatEnv * std::exp( -dt / 0.30f ), out.beatDecay );
-    m_tlOnsetEnv = std::max( m_tlOnsetEnv * std::exp( -dt / 0.22f ), out.onsetStrength );
-    m_tlDownEnv = std::max( m_tlDownEnv * std::exp( -dt / 0.45f ), out.downbeat );
-    m_tlKickEnv = std::max( m_tlKickEnv * std::exp( -dt / 0.24f ), out.onsetKick );
-    m_tlSnareEnv = std::max( m_tlSnareEnv * std::exp( -dt / 0.20f ), out.onsetSnare );
-    m_tlHatEnv = std::max( m_tlHatEnv * std::exp( -dt / 0.14f ), out.onsetHat );
-    m_tlBeat = slew( m_tlBeat, m_tlBeatEnv, 6.f );
-    m_tlOnset = slew( m_tlOnset, m_tlOnsetEnv, 7.f );
-    m_tlDown = slew( m_tlDown, m_tlDownEnv, 5.f );
-    m_tlKick = slew( m_tlKick, m_tlKickEnv, 7.f );
-    m_tlSnare = slew( m_tlSnare, m_tlSnareEnv, 7.f );
-    m_tlHat = slew( m_tlHat, m_tlHatEnv, 8.f );
-
-    // ... but with the smoothed / host-integrated fields overriding the
-    // instantaneous sample, exactly as the 2D timeline path does.
-    m_tlPhase += ( 0.10f + 0.50f * m_tlBeat + 0.30f * out.overallLevel ) * dt;
-    m_tlAdvance += ( 0.15f + 1.00f * out.overallLevel ) * dt;
-    m_tlLvlFast += ( out.overallLevel - m_tlLvlFast ) * std::min( dt / 1.5f, 1.f );
-    m_tlLvlSlow += ( out.overallLevel - m_tlLvlSlow ) * std::min( dt / 8.0f, 1.f );
-    const float swell = std::min( std::max( ( m_tlLvlFast - m_tlLvlSlow ) * 4.f, 0.f ), 1.f );
-    const float bpm = 40.f + 160.f * out.estimatedBPM;
-    m_tlBeatPhase += ( out.estimatedBPM > 0.004f ? bpm / 60.f : 0.f ) * dt;
-    m_tlBeatPhase -= std::floor( m_tlBeatPhase );
-
-    out.beatDecay = m_tlBeat;
-    out.onsetStrength = m_tlOnset;
-    out.downbeat = m_tlDown;
-    out.onsetKick = m_tlKick;
-    out.onsetSnare = m_tlSnare;
-    out.onsetHat = m_tlHat;
-    out.swell = swell;
-    out.audioRotPhase = m_tlPhase;
-    out.audioAdvance = m_tlAdvance;
-    out.beatPhase = m_tlBeatPhase;
-    out.barPhase = tp * 0.25f - std::floor( tp * 0.25f );
-    return out;
+    const float               t = static_cast<float>( m_wavClock.elapsed() ) * 0.001f;
+    const float               dt = t - m_tlPrevT;
+    AudioConditioner::Context ctx;
+    ctx.globalTime = t;
+    m_tlPrevT = t;
+    return m_conditioner.update( m_timeline[static_cast<size_t>( t * 100.f ) % m_timeline.size()], dt, ctx );
 }
 
 void PreviewWidget::drawFullscreenQuad( QOpenGLShaderProgram * )
@@ -927,6 +697,7 @@ void PreviewWidget::paintGL()
     // warm up. Live GUI preview leaves m_fixedTime < 0 and free-runs off
     // m_clock instead.
     m_time = ( m_fixedTime >= 0.f ) ? m_fixedTime : m_clock.elapsed() * 0.001f;
+    m_features = m_timeline.empty() ? synthFeatures( m_time ) : timelineFeatures();
 
     const qreal dpr = devicePixelRatioF();
     const int   w = qMax( 1, static_cast<int>( width() * dpr ) );
@@ -1040,9 +811,7 @@ void PreviewWidget::paintGL()
     unsigned scene_color_tex = 0, scene_depth_tex = 0;
     if ( is_3d && m_scenePreview.active() )
     {
-        const AudioFeatures feats = m_timeline.empty() ? synthFeatures( m_time )
-                                                       : timelineFeatures();
-        m_scenePreview.render( w, h, m_time, testInterpolation(), feats,
+        m_scenePreview.render( w, h, m_time, testInterpolation(), m_features,
                                m_img0, m_img1, scene_color_tex, scene_depth_tex );
     }
     else if ( !is_3d && m_texProg )
@@ -1065,13 +834,11 @@ void PreviewWidget::paintGL()
             const float dt = ( m_cfxPrevTime < 0.f ) ? 0.f
                                                      : qBound( 0.f, now - m_cfxPrevTime, 0.1f );
             m_cfxPrevTime = now;
-            const AudioFeatures feats = m_timeline.empty() ? synthFeatures( m_time )
-                                                           : timelineFeatures();
             for ( int k = 0; k < CFX_COUNT; ++k )
             {
                 if ( !( m_cfxMask & ( 1u << k ) ) )
                     continue;
-                const GLuint tex = m_cfx.step( k, feats, dt, now, m_img0, w, h );
+                const GLuint tex = m_cfx.step( k, m_features, dt, now, m_img0, w, h );
                 if ( tex )
                 {
                     glActiveTexture( GL_TEXTURE0 + CfxInfoTable[k].unit );

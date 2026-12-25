@@ -230,7 +230,7 @@ void main()
     // Respiration pulse
     final_col *= ( 0.85 + 0.15 * sin( audioSwell * 3.0 ) );
 
-    final_col = pow( final_col, vec3( 0.88 ) );
+    final_col = pow( max( final_col, 0.0 ), vec3( 0.88 ) );
     vec3 cat_tone = clamp( final_col, 0.0, 1.0 );
     cat_tone /= 1.0 + 0.28 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );
     fragColor = vec4( cat_tone, 1.0 );

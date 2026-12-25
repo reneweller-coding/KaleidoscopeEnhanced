@@ -413,7 +413,7 @@ struct AudioFeatures
      *
      * < 1.0 → longer times (ambient: e.g. 0.15 = 6.7× slower than default).
      * > 1.0 → shorter times (energetic beat music: e.g. 1.4 = 30% faster).
-     * Derived from arousal and ambientFactor in AudioAnalyzer::processBlock().
+     * Derived from arousal and ambientFactor (MoodModel).
      **/
     float timingScale = 1.f;
 
@@ -582,6 +582,68 @@ struct AudioFeatures
     float phrasePos = 0.f;
     /** Seconds until the next 8-bar boundary at the current tempo (host-filled); 0 when the tempo is unknown. */
     float phraseSecsLeft = 0.f;
+    /** Which of the phrase's 32 beats the music is at, 0..32 with its fraction, as PhraseFinder hears it from what
+     * changes in the music.  Jumps where another count becomes the likelier one; the conditioner leads #phrasePos
+     * there without a jump once #phraseConf says that it is sure.
+     **/
+    float phraseBeat = 0.f;
+    float phraseConf = 0.f; ///< How likely #phraseBeat is, 0..1; 0.03 by chance.
+    float barConf = 0.f;    ///< How likely #groove's place 0 is the bar's first beat, 0..1; 0.25 by chance.
+
+    // ---- The groove: the pattern of the bar, and what is due next (GrooveTracker) ----
+    static const int       GroovePlaces = 16; ///< Places of the bar in #groove: sixteenths.
+    static const int       GrooveValues = 48; ///< Numbers in #groove: three registers for each place.
+    static constexpr float GrooveNever = 9.f; ///< #grooveNext and #grooveSince where no hit is due or was.
+    /** The pattern learnt from the last bars: how strong a hit is at each sixteenth of the bar, for the low, the middle
+     * and the high register (kick, snare, hats).
+     *
+     * 1: in every bar, as loud as the register's loud hits; 0: never.  Place 0 is on a beat.  The conditioner eases it
+     * over a quarter of a second and takes it down to 0 where no pattern is recognised (#grooveConf), so that a shape
+     * may be built from it.
+     **/
+    float groove[GroovePlaces][3] = {};
+    /** Where the music is in #groove: 0..1 over the bar, place = 16 times this.  The conditioner's is a clock of its
+     * own (AudioConditioner::glideClock(): never a jump, never backwards) with the latency lead; it stands where no
+     * pattern is recognised.
+     **/
+    float grooveBar = 0.f;
+    float grooveBpm = 0.f; ///< Beats a minute of the pattern's grid (not #estimatedBPM, which is found otherwise); 0:
+                           ///< there is no grid.
+    float grooveNext[3] = { GrooveNever, GrooveNever, GrooveNever };  ///< Seconds until the next hit that is due in the
+                                                                      ///< low, middle and high register.
+    float grooveSince[3] = { GrooveNever, GrooveNever, GrooveNever }; ///< Seconds since the last one that was due.
+    float grooveSure[3] = {}; ///< How often there has been a hit at the place of the next one: its probability.
+    /** The way to the next hit of the low, the middle and the high register (host-filled from #grooveNext).
+     *
+     * Rises softly over up to three quarters of a second, stands at its highest exactly when the hit comes and falls
+     * within 0.14 s: for what is to ARRIVE with the beat.  The height is how sure the hit is, 0 without a pattern.
+     **/
+    float grooveRamp[3] = {};
+    float grooveConf = 0.f; ///< How well the pattern foretells what comes: 0 there is none .. 1 every bar the same.
+                            ///< Falls within 2.5 s when the rhythm changes, and comes back when the new one is learnt.
+    float grooveDepart = 0.f;      ///< How far the last beat was from the pattern, against the piece's own habit: 0 as
+                                   ///< always, 1 a fill, a break.
+    float grooveDensity = 0.f;     ///< How many of the bar's sixteen places have a hit, 0..1.
+    float grooveSyncopation = 0.f; ///< Which share of the kicks and snares lies off the beat with the next beat left
+                                   ///< empty, 0..1.
+    float grooveSwing = 0.f;       ///< How far the hits between the beats come late: 0 straight, 1 triplets.
+
+    // ---- The layers of the sound, learnt from its last forty seconds (SoundLayers) ----
+    static const int SoundLayerPlaces = 8; ///< Places for layers.  SoundLayers fills the first five; the others are for
+                                           ///< a sender that names its own.
+    /** How loud each layer is: 0 as quiet as it gets, or there is none at this place, 1 as loud as it gets.
+     *
+     * A layer keeps its place as long as it lives; one that ends fades out before another begins there.
+     **/
+    float soundLayerLevel[SoundLayerPlaces] = {};
+    float soundLayerBright[SoundLayerPlaces] = {}; ///< Where it lies: 0 at 55 Hz .. 1 seven octaves above (7 kHz).
+    float soundLayerTonal[SoundLayerPlaces] = {};  ///< What it is made of: 0 noise, breath, cymbals .. 1 held tones.
+
+    // ---- The bass (BassLine) ----
+    float bassPitch = 0.f; ///< The bass's note, gliding: 0 at 31 Hz .. 1 three octaves above; held while none sounds.
+    float bassConf = 0.f;  ///< How much of the last second and a half had a clear bass note, 0..1.
+    float bassLean = 0.f;  ///< Where the bass stands in its own range: -1 low .. +1 high, 0 while none sounds
+                           ///< (host-filled).
 
     /** 0..1 envelope that rises while the track is FADING OUT (host-filled, song-end dramaturgy).
      *

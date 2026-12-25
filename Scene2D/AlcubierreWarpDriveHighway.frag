@@ -140,7 +140,7 @@ void main()
     float apex_flare = exp( -r * 10.0 ) * ( 1.5 + 3.5 * audioKick );
     col += vec3( 1.8, 1.8, 2.0 ) * apex_flare;
 
-    col = pow( col, vec3( 0.88 ) );
+    col = pow( max( col, 0.0 ), vec3( 0.88 ) );
     col *= 0.79; // measured luma 0.636: knee, not a linear trim
     col /= 1.0 + 0.45 * max( col.r, max( col.g, col.b ) );
     fragColor = vec4( clamp( col, 0.0, 1.0 ), 1.0 );

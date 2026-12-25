@@ -154,7 +154,7 @@ void main()
     float chakra_bloom = exp( -length( uv - chakra_pos ) * 8.0 ) * ( 1.2 + 3.0 * audioKick );
     ghost_col += vec3( 1.8, 1.6, 1.2 ) * chakra_bloom;
 
-    ghost_col = pow( ghost_col, vec3( 0.88 ) );
+    ghost_col = pow( max( ghost_col, 0.0 ), vec3( 0.88 ) );
     ghost_col /= 1.0 + 0.55 * max( ghost_col.r, max( ghost_col.g, ghost_col.b ) ); // peak knee: tame local glare, keep
                                                                                    // midtones
     fragColor = vec4( clamp( ghost_col, 0.0, 1.0 ), 1.0 );

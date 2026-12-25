@@ -386,7 +386,7 @@ springt nichts. Es sieht aus, als ob das eine Muster ins andere schmilzt.
 |---|---|---|
 | 0 – 0,15 | **fest**: Die gewürfelte Kette bleibt, nur Fluss, Drehung und Farben laufen. | – |
 | 0,15 – 0,5 | **eine Stufe wandert** (welche, folgt aus dem Wert: A, B, C oder D). | Der **Shader** selbst: Takt aus Zeit + `sceneAdvance` (steigt mit Spektralfluss und Harmoniewechseln), neue Klasse per Hash. Ohne Musik etwa alle 80 s ein Wechsel. |
-| 0,5 – 1 | **alles wandert**: A–D und der Look, im 2D-Labor auch die Reihenfolge, im 3D-Labor auch Raum, Kern und Körper. | Die **App** (`EffectShader::stepChainWalk`), nach der Musik. |
+| 0,5 – 1 | **alles wandert**: A–D und der Look, im 2D-Labor auch die Reihenfolge, im 3D-Labor auch Raum, Kern und Körper. | Die **App** (`ChainLab::stepWalk`), nach der Musik. |
 
 In **beiden Presets** ist `morphP` auf 0,5–1 eingeengt: Es wandert immer
 alles, und die App entscheidet nach der Musik. In den Genre-Presets (Club,
@@ -845,10 +845,11 @@ Messung in `docs/engine-internals.md` (16.10.2026).
 |---|---|
 | Klassenlisten, Öffnungen, Teilmengen | `Tools/scenegen/chain_classes.py` |
 | Bibliothek aller Transformationen | `Tools/scenegen/gen.py` (`CHAIN_LIB`, `CHAIN3D_LIB`) |
-| Laborquellen | `Tools/scenegen/src/ChainLab2D.glsl`, `make_chainlab3d.py`, `make_chainlabtunnel.py`, `make_fxchain.py` |
+| Laborquellen | `Tools/scenegen/src/`: `ChainLab2D.glsl`, `ChainLab3D.glsl`, `ChainLabTunnel.glsl`, `FxChain.glsl` |
 | benannte Ketten | `Tools/scenegen/make_chains.py`, `make_chains3d.py` |
-| Wandern, Öffnungs-Regel, Kamera | `Source/EffectShader.cpp` (`stepChainWalk`, `resetChainWalk`, `stepChainCam`) |
-| Durchgänge (ein Shader je Transformation), 3D-G-Buffer | `Tools/scenegen/make_chainpass.py` → `Engine/ChainPass/`; `EffectShader.cpp` (`runChainPasses`, `runChain3D`, `geomProgram`) |
+| Wandern, Öffnungs-Regel, Kamera | `Source/ChainLab.cpp` (`stepWalk`, `resetWalk`, `stepCam`) |
+| Welten und Akte, ungesehene Proben | `Source/ChainActs.cpp` (`rollWorld`, `stepActs`), `Source/ChainTrial.cpp` (`stepTrial`) |
+| Durchgänge (ein Shader je Transformation), 3D-G-Buffer | `Tools/scenegen/make_chainpass.py` → `Engine/ChainPass/`; `Source/ChainPasses.cpp` (`drawFlat`, `draw3D`, `geometry`) |
 | Programme im Helferprozess, Binär-Cache | `Source/ShaderForge.{h,cpp}`, `Source/ShaderForgeMain.{h,cpp}` |
 | Messlauf über alle Labore | `Tools/perf_labs.py` (`--wav` für Musik) |
 | Presets | `Tools/make_genre_configs.py` → die Labor-Varianten der Genre-Presets (`LAB_FLAVOURS`) |
@@ -900,3 +901,53 @@ Entfalten aus dem ganzen Foto wurde deshalb bis zur Hälfte des Bildes für eine
 
 Wie sie gebaut sind und was verworfen wurde: [engine-internals.md](engine-internals.md), Abschnitte vom 23.12.2026 (105),
 (111) und (112), die Vorprüfung vom 24.12.2026 (117).
+
+---
+
+## 17. Ein Labor mit Gedächtnis (25.12.2026)
+
+Alle Labore bis hierher rechnen jedes Bild neu aus Foto, Uhr und Musik und vergessen es wieder. **MemoryLab** merkt sich, was mit
+dem Foto geschehen ist. Ein Vorgang arbeitet an dem weiter, was der vorige hinterlassen hat, und was niemand bearbeitet, heilt langsam
+zum ganzen Foto zurück. Zu sehen sind nur die Farben der beiden Fotos.
+
+Elf Vorgänge wechseln sich in Akten ab:
+
+* **Flüsse**: Regen läuft zusammen, gräbt sich ins Foto (seine Helligkeit ist das Gelände) und trägt dessen Farben mit.
+* **Frost**: Eis wächst in Farnen und Sternen aus einem Keim, schmilzt zuerst dort, wo es am ältesten ist, und wächst an freien Stellen neu.
+* **Moos**: Das zweite Foto überwächst das erste in Polstern oder Blättern, stirbt von der ältesten Stelle aus ab und kommt anderswo wieder.
+* **Marmorieren**: Tropfen aus beiden Fotos breiten sich in Ringen aus, dann gehen Kamm und Wirbel hindurch.
+* **Sand**: Wind bläst das Foto zu Rippeln auf, die wandern, sich teilen und verschmelzen.
+* **Feuer**: Papier verglimmt und gibt das zweite Foto frei; was verbrannt ist, ruht ein paar Sekunden und verglimmt dann zum ersten zurück, Ring um Ring.
+* **Flut**: Wellen gehen über das Bild, glätten es und lassen das andere Foto zurück, dazu Schaum.
+* **Haut**: Punkte, Korallen oder Labyrinthe des zweiten Fotos brechen auf, so fein, wie das Foto an der Stelle ist. Steht die Haut, reißt jeder starke
+  Schlag ein Loch hinein, das wieder zuwächst.
+* **Risse**: Sprünge laufen los, die Stücke kippen und treiben auseinander, bis Lack in der hellsten Farbe des Fotos sie verbindet. Dann schließen sie sich,
+  und andere laufen los.
+* **Fäden**: Fäden suchen sich selbst ihre Wege, treffen sich zu Netzen und nehmen die Farben mit. Ein starker Schlag zerreißt das Netz an einer Stelle,
+  und dort entsteht ein neues.
+* **Strömung**: Das zweite Foto hebt sich als Relief aus dem ersten, und dessen Farben fließen um seine Formen herum und wieder nach Hause.
+
+Dazu kommen sechs Blicke (ganz, nah, als Landschaft unter einer geneigten Kamera, gedreht, als Kaleidoskop mit drei bis zehn Blättern, als
+Gitter aus drei Spiegeln), fünf Arten Licht und sechs Ordnungen, in denen ein Schlag seinen Ort findet, zum Beispiel wie auf einem
+Notenblatt: von links nach rechts und so hoch wie die Melodie. Hinter jedem davon stehen hundert Varianten.
+
+**Die Musik** setzt etwas an einer Stelle, nie auf dem ganzen Bild: einen Keim, einen Tropfen, einen Riss. Es braucht mindestens eine halbe
+Sekunde, bis er da ist. Schweigen die Trommeln, setzt eine eigene Uhr die Keime. Die Lautheit bestimmt das Tempo, der Akkord dreht Hang, Wind
+und Wellen. Die Stimmung der Akkorde wählt die Art: Bei dunklen bleibt die Haut bei Punkten und Würmern, Eis wächst in Platten, und das Netz hat weite
+Maschen; bei hellen schließt sich die Haut zu Korallen und Netzen, Eis verzweigt sich feiner, und die Maschen werden klein. Die Kamera hört die Musik nicht.
+
+**Wo das Gedächtnis liegt:** in einem Feld aus sechs Kacheln zu 640 x 360 Zellen (Lage der Farben und Relief, zweites Foto, mitgetragene
+Farbe, zwei für den Vorgang, Licht) und einer Zeile mit Zahlen für Kamera, Spiegel, Lampe und die letzten Schläge. Es läuft mit 240 Schritten je
+Sekunde auf der Uhr der Szene, im Video-Export also genauso wie auf dem Schirm.
+
+### Ein einziges Bild für ein ganzes Stück
+
+**OnePicture** ist kein Labor, hat aber dieselbe Art Gedächtnis. Jeder Abschnitt der Musik pflanzt ein Feld auf die Leinwand, das vom Keim aus wächst
+und dabei die Farben des Fotos behält, das gerade zu sehen war: als Glasscheibe, Achat, Kristall, Schuppen, Pinselstriche, Kupferstich, Mosaik oder
+Gewebe. Kehrt ein Abschnitt wieder, wächst sein Feld neben dem ersten und in derselben Art. Jeder starke Schlag lässt einen Ring zurück wie ein Jahr
+in einem Baum. Die Kamera bleibt nah an der Kante, die gerade wächst, und zeigt immer wieder das Ganze. Ist die Leinwand voll, wachsen neue Felder über
+die ältesten.
+
+In den gemischten Presets ist das ein Bild für einen Besuch von zwei bis viereinhalb Minuten. Allein in einem Preset wird eine Szene nie zurückgesetzt,
+dort ist es ein Bild für das ganze Stück: `Kaleidoscope.exe -c OnePicture` (das Preset steht nicht im Menü). Drei Sekunden Stille beenden das Bild, und
+das nächste Stück beginnt auf leerer Leinwand.

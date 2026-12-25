@@ -98,6 +98,7 @@ vec2 gCw, gCt; ///< gCw: Centre of the wandering transforms this frame (drifts s
 /** @} */
 uniform vec4 pieceW; ///< The pieces: the world's cut (seed), the view shown (seed), the next view (seed), the change to
                      ///< it 0..1.
+uniform vec4 pieceBeat[16];
 /** @{ */
 float gPcD = 9.0, gPcS = 1.0, gPcB = 0.0; ///< gPcD: Distance to the nearest joint between the pieces, in picture
                                           ///< heights; gPcS: The light on the piece, a factor; gPcB: Share of the
@@ -172,6 +173,18 @@ vec2 pcH2( vec2 c, float s )
     return mix( hash22( c * 1.13 + s * 5.17 + pieceW.y * 2.71 ), hash22( c * 1.13 + s * 5.17 + pieceW.z * 2.71 ),
                 pcGo( c ) );
 }
+vec4 pcBeat( vec2 id )
+{
+    return pieceBeat[int( 15.99 * pcK( id, 61.0 ) )];
+}
+float pcNear( vec4 b )
+{
+    return 1.0 - 0.08 * b.x - 0.06 * b.w;
+}
+float pcLit( vec4 b )
+{
+    return 1.0 + 0.28 * b.z + 0.26 * b.w;
+}
 /**  Which photo part id shows: in every second world some of the parts take the second one (gPcB).
  *
  * @param id  The part's number (its cell). (in)
@@ -198,10 +211,12 @@ vec2 pcSheet( vec2 id, vec2 p )
 {
     pcPhoto( id );
     float z = mix( 0.42, 0.84, pcH( id, 41.0 ) ), T = pcT();
-    vec2  at = mix( vec2( 0.5 * z + 0.04 ), vec2( 0.96 - 0.5 * z ), pcH2( id, 42.0 ) );
+    vec4  b = pcBeat( id );
+    gPcS *= pcLit( b );
+    vec2 at = mix( vec2( 0.5 * z + 0.04 ), vec2( 0.96 - 0.5 * z ), pcH2( id, 42.0 ) );
     return at
            + rot2( 0.7 * ( pcH( id, 43.0 ) - 0.5 ) + 0.05 * sin( 0.07 * T + 6.2832 * pcK( id, 44.0 ) ) ) * p * z
-                 * vec2( 1.0 / pcAsp(), 1.0 );
+                 * pcNear( b ) * vec2( 1.0 / pcAsp(), 1.0 );
 }
 /**  Turning lamellae: a billboard of square prisms, each turning to its next picture a moment after its neighbour.
  *

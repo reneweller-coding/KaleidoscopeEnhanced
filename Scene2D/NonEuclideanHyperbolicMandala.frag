@@ -174,7 +174,7 @@ void main()
     col += vec3( 1.0 ) * audioKick * exp( -length( uv ) * 4.0 ) * 1.5; // Central burst
 
     col = hueRot( col, hue ); // chromaHue handled inside imgPalette
-    col = pow( col, vec3( 0.88 ) );
+    col = pow( max( col, 0.0 ), vec3( 0.88 ) );
 
     // Catalogue review: soft-knee exposure — hot audio compresses
     // instead of clipping the whole frame to white.

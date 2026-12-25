@@ -1546,7 +1546,6 @@ Scene3D/DarkMass.frag	audioKick	main: col += tone * vane * ( 0.10 + 0.75 * e + 0
 Scene3D/DarkMass.frag	audioKick	wakes: sum += mix ( tone , late , smoothstep ( 0.0 , 0.7 , m ) ) * light * seen * brake * ( 0.45 + 0.80 * e + 0.50 * [audioKick] )
 Scene3D/DarkMass.frag	hueP	main: col += [tone] * vane * ( 0.10 + 0.75 * e + 0.40 * audioKick ) * ( 0.35 + 0.65 * fract ( 3.0 * k . base . g + 0.2 ) ) * ( 0.35 + 0.65 * exp ( - sceneTime / 40.0 ) )
 Scene3D/DarkMass.frag	hueP	wakes: sum += mix ( [tone] , late , smoothstep ( 0.0 , 0.7 , m ) ) * light * seen * brake * ( 0.45 + 0.80 * e + 0.50 * audioKick )
-Scene3D/FadeOutDissolution.comp	audioFadeOut	main: float spin = [free] * ( t * 2.0 + h . z * 6.28 )
 Scene3D/GlacierTessellation.tese	audioBassSlow	glacierHeight: h += [audioBassSlow] * 1.5 * crevasse
 Scene3D/GlacierTessellation.tese	waveHP	glacierHeight: float h = ( base_cliff + wave1 + wave2 ) * ( 1.0 + audioSpectrumSlow [ band ] * 0.8 ) * [wh]
 Scene3D/LanternFestival.frag	audioKick	backdrop: return col * ( 0.86 + 0.22 * audioSwell + 0.12 * [audioKick] )

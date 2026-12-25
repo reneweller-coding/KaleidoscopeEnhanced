@@ -55,6 +55,12 @@ public:
     /** A new song: the kick intervals and the autocorrelation tempo start over (AudioAnalyzer::beginSong()). */
     void reset();
 
+    /**  Begins its clock far out, as after hours of music (BeatGrid::startAt()).
+     *
+     * @param secs  The seconds already gone. (in)
+     **/
+    void startAt( double secs ) { m_btClock = secs; }
+
     /**  One sample of the onset envelope (SuperFlux), at #EnvRate.
      *
      * @param sf  The onset strength. (in)

@@ -20,7 +20,8 @@
  *    audioSwell    -> station lighting and beacon strength
  *
  *  Per-instance: sizeP (station scale), shipScaleP (ship size as a FRACTION of
- *                the station), spinP (station spin, 0 = none), tintP (nebula).
+ *                the station), spinP (station spin, 0 = none), tintP (nebula),
+ *                leaveP (1: she casts off and goes instead of coming; vertex stage).
  *  Per-activation variety: hueP float palette offset (0..6.28).
  *
  *  @author René Weller
@@ -48,7 +49,7 @@ in vec3  vPos;      ///< Position (from the vertex stage).
 in vec3  vLocalPos; ///< Object-space position (from the vertex stage).
 in float vBg;       ///< Background flag (from the vertex stage).
 in float vShip;     ///< Ship (from the vertex stage).
-in float vApproach; ///< Approach (from the vertex stage).
+in float vApproach; ///< 1 at the dock, 0 far from it (from the vertex stage).
 
 /**  Rotates a colour's hue by an angle (about the grey axis).
  *
@@ -322,7 +323,8 @@ void main()
     {
         // Braking thrusters: the ship is decelerating into the dock, so the
         // burn should be strongest early and taper as it arrives -- a thrust
-        // flare that peaks at contact would read as an impact.
+        // flare that peaks at contact would read as an impact.  (Casting off
+        // it is the drive, and grows as she gathers way.)
         float aft = smoothstep( -0.20, -0.46, vLocalPos.z );
         float burn = ( 1.0 - vApproach ) * 0.85 + 0.15;
         col += vec3( 0.45, 0.75, 1.0 ) * aft * burn * mix( 1.5 * lamp, 1.0, faux ) * ( 0.9 + 1.4 * audioKick );

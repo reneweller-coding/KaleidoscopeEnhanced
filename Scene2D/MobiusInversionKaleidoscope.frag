@@ -5,17 +5,22 @@
 /*! @file
  *
  *  @brief
- *  An Escher "Circle Limit"-style infinite kaleidoscope: NOT an angular mirror fold and NOT escape-time iteration,
- *  but repeated CIRCLE INVERSION through a symmetric ring of n circles (the classic Apollonian-gasket /
- *  Kleinian-group construction) -- a point that falls inside any circle is inverted back out through it, over and
- *  over, so the picture appears infinitely nested into ever-smaller tangent circles right up to their boundary.
+ *  MOBIUS INVERSION KALEIDOSCOPE: Steiner's chain.
  *
- *  Iteration count (how many inversions a pixel needed to escape) modulates brightness, giving the fractal lattice
- *  of nested circles its own visible structure independent of the photo underneath.
+ *  Between two circles that do not share their middle runs a chain of round panes, each touching the next, and the
+ *  chain always closes, however it is turned: a Moebius map carries it to a ring of equal panes round one middle.
+ *  Every pane is a kaleidoscope with mirrors of its own; as the chain turns the panes swell and shrink, and inside
+ *  it and round it runs the next chain, the other way round, without end.
  *
- *    audioPhase  -> the ring of circles slowly rotates (integrated, jump-free)
- *    audioSwell  -> circle radius breathes, changing how deep the nesting reads
- *    audioBeat/audioKick -> brief flash on the boundary lattice
+ *  Audio Reactivity (structure, not only light):
+ *    audioAdvance      -> the chains turn against each other (integrated)
+ *    audioHarmAdvance  -> the common middle wanders with the chord changes
+ *    audioPhase        -> the photo turns behind the mirrors (integrated)
+ *    audioSpectrumSlow -> the panes' light: each chain listens to a band of its own
+ *
+ *  Knobs: circlesP (five to nine panes in a chain), ringP (how far the middle is off), pieceP (how much of the
+ *  photo is in a
+ *  pane), wireP (the settings' width), hueP.
  *
  *  @author René Weller
  */
@@ -27,139 +32,370 @@ uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
-uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
-uniform float audioBeat;      ///< Beat envelope, 0..1.
-uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioOnset;     ///< Onset envelope (any instrument), 0..1.
-uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                              ///< backwards).
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
-uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioLevel;     ///< Overall loudness, 0..1.
+uniform float sceneTime;             ///< Seconds since this scene was activated.
+uniform float sceneAdvance;          ///< The music's advance since this scene was activated (integrated, never jumps).
+uniform float audioAdvance;          ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                     ///< backwards).
+uniform float audioLevel;            ///< Overall loudness, 0..1.
+uniform float audioValence;          ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
+uniform float audioPhase;            ///< Rotation phase driven by the music (integrated, never jumps).
+uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
+                                ///< back).
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (rule
+                                     ///< V7d).
 
-// Per-activation variety (re-rolled each activation; 0 = default):
-uniform int   circlesP; ///< ring circle count (0 -> 5; 3..7)
-uniform float ringP;    ///< ring radius (0 -> 0.62; 0.45..0.8)
-uniform float overlapP; ///< circle radius as a fraction of the tangent radius (0 -> 1.08; 1.0..1.25 -- >1 =
-                        ///< overlapping, cascades further)
-uniform float glowP;    ///< Glow / afterglow knob, 0..1.
+uniform float circlesP; ///< Circles knob: five to nine panes in a chain.
+uniform float ringP;    ///< Ring knob, 0..1.
+uniform float pieceP;   ///< Stage P class knob (the photo taken apart), 0..1; 0: whole.
+uniform float wireP;    ///< Wire knob: the settings' width.
 uniform float hueP;     ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 
-const int NIter = 16; ///< Number of inversion steps.
-
-/**  The photo at a coordinate: the cross-fade of tex0 and tex1.
+/**  Pseudo-random number 0..1 from a 2D point.
  *
- * @param uv  Coordinate in the photo, 0..1. (in)
+ * @param p  The point. (in)
+ *
+ * @return
+ *   A pseudo-random number 0..1.
+ **/
+float hash21( vec2 p )
+{
+    vec3 p3 = fract( vec3( p.xyx ) * 0.1031 );
+    p3 += dot( p3, p3.yzx + 33.33 );
+    return fract( ( p3.x + p3.y ) * p3.z );
+}
+/**  Mirror-repeat in the shader (the engine's textures mirror, the editor's repeat -- doing it here makes both
+ * identical).
+ *
+ * @param uv  The coordinate, any range. (in)
+ *
+ * @return
+ *   The coordinate mirror-repeated into 0..1.
+ *
+ * Identity inside [0,1].
+ **/
+vec2 mirrorUV( vec2 uv )
+{
+    return 1.0 - abs( fract( uv * 0.5 ) * 2.0 - 1.0 );
+}
+/**  The photo at a mip level: lod 0 is full detail, ~4 a soft field, ~7 broad masses.
+ *
+ * @param uv   Coordinate in the photo (mirror-repeated outside 0..1). (in)
+ * @param lod  Mip level of the photo (0 = full detail). (in)
  *
  * @return
  *   The cross-faded photo colour (RGB).
  **/
-vec3 img( vec2 uv )
+vec3 imgLod( vec2 uv, float lod )
 {
-    return ( interpolation * texture( tex0, uv )
-             + ( 1.0 - interpolation ) * texture( tex1, uv ) )
-        .rgb;
+    uv = mirrorUV( uv );
+    return ( interpolation * textureLod( tex0, uv, lod ) + ( 1.0 - interpolation ) * textureLod( tex1, uv, lod ) ).rgb;
 }
-
-/**  The house palette: a colour of the photo on an arc that turns with the music's hue.
- *
- * @param t  Position on the palette arc, 0..1 for one turn. (in)
- *
- * @return
- *   The palette colour (RGB).
- **/
-vec3 imgPalette( float t )
-{
-    float ang = audioChromaHue + audioAdvance * 0.04 + t * 6.2831853;
-    float rad = 0.16 + 0.08 * sin( audioAdvance * 0.013 );
-    // the photo at a coarse mip (~64 texels): the point drifts with the key, and at full detail every fine line it
-    // crossed flashed the palette for a few frames (the jump screening of 02.12.2026)
-    vec2  puv = clamp( vec2( 0.5 ) + rad * vec2( cos( ang ), sin( ang ) ), 0.0, 1.0 );
-    vec3  pc = ( interpolation * textureLod( tex0, puv, 4.0 ) + ( 1.0 - interpolation ) * textureLod( tex1, puv, 4.0 ) )
-                   .rgb;
-    float pg = dot( pc, vec3( 0.333 ) );
-    return mix( vec3( pg ), pc, 0.55 + 0.45 * audioValence );
-}
-
-/**  Rotates a colour's hue by an angle (about the grey axis).
+/**  Luminance of a colour (Rec. 601 weights).
  *
  * @param c  The colour. (in)
+ *
+ * @return
+ *   The luminance.
+ **/
+float luma( vec3 c )
+{
+    return dot( c, vec3( 0.299, 0.587, 0.114 ) );
+}
+/**  2D rotation matrix.
+ *
  * @param a  The angle in radians. (in)
  *
  * @return
- *   The colour with its hue turned.
+ *   The rotation matrix.
  **/
-vec3 hueRot( vec3 c, float a )
+mat2 rot2( float a )
 {
-    vec3  k = vec3( 0.57735026919 );
-    float cs = cos( a ), sn = sin( a );
-    return c * cs + cross( k, c ) * sn + k * dot( k, c ) * ( 1.0 - cs );
+    float c = cos( a ), s = sin( a );
+    return mat2( c, -s, s, c );
+}
+/**  Centred coordinates: y in -0.5..0.5, x scaled by the aspect.
+ *
+ * @return
+ *   The pixel's centred coordinate (y in -0.5..0.5, x scaled by the aspect).
+ **/
+vec2 screenP()
+{
+    return ( gl_FragCoord.xy / resolution - 0.5 ) * vec2( resolution.x / resolution.y, 1.0 );
+}
+/**  House finish: loudness brightness and the soft highlight roll-off.
+ *
+ * @param col  The scene's colour; written to fragColor after the finish. (in)
+ **/
+void finish( vec3 col )
+{
+    col *= 0.9 + 0.2 * audioLevel;
+    vec3 t = max( col, 0.0 );
+    t /= 1.0 + 0.35 * max( t.r, max( t.g, t.b ) );
+    fragColor = vec4( clamp( t, 0.0, 1.0 ), 1.0 );
+}
+
+
+/**  The photo at a mip level, as imgLod() gives it, read only from the one photo that shows while the two do not
+ * cross-fade.
+ *
+ * @param p  The place on the photo. (in)
+ * @param l  The level. (in)
+ *
+ * @return
+ *   The colour.
+ **/
+vec3 mirrorTap( vec2 p, float l )
+{
+    if ( interpolation >= 1.0 )
+        return textureLod( tex0, p, l ).rgb;
+    if ( interpolation <= 0.0 )
+        return textureLod( tex1, p, l ).rgb;
+    return imgLod( p, l );
+}
+
+// ---- exact mirrors: the kaleidoscopes ----
+// A ray is a vec4: xy the place it has come to, z how much a small step on the screen has grown on the way, w the
+// reflections it took.  Every map here is a reflection, a turn, a shift, a zoom or an inversion in a circle; all of
+// them keep angles and shapes, so the one number z gives the photo's mip level exactly (mirrorPhoto()) and no
+// derivative has to be taken, which would break at every mirror.  "mirror" stands in every name because the modulation
+// of a shader's numbers leaves such functions alone (Source/ShaderModScan.h, helperFunc()): mirrors at moved angles
+// close to no pattern. What the library asks the photo as a whole goes through mirrorTap(), which stands in front of
+// it: gen.py gives the scenes theirs, kaleido_lib.glsl the pass of the 2D chain lab.
+
+/**  Two mirrors that meet in the origin at a whole fraction of a half turn: a rosette of n petals.
+ *
+ * @param r  The ray. (in)
+ * @param n  The petals, a whole number: the mirrors stand at pi / n. (in)
+ *
+ * @return
+ *   The ray between the mirrors: at an angle of 0 (the one mirror, along +x) .. pi / n (the other one).
+ *
+ * The angle is folded, never cut: atan() jumps by a whole turn left of the origin, a multiple of the pair of sectors,
+ * and the fold gives the same place on both sides of the jump.
+ **/
+vec4 mirrorWedge( vec4 r, float n )
+{
+    float a = 3.14159265 / n, u = abs( mod( atan( r.y, r.x ) + a, 2.0 * a ) - a );
+    return vec4( length( r.xy ) * vec2( cos( u ), sin( u ) ), r.z, r.w );
+}
+
+/**  The photo's mean colour (both photos while they cross-fade); a scene asks once and hands it on.
+ *
+ * @return
+ *   The colour.
+ **/
+vec3 mirrorMean()
+{
+    return mirrorTap( vec2( 0.5 ), 10.0 );
+}
+
+/**  The photo's light at a place, blurred to a mip level.
+ *
+ * @param p  The place on the photo. (in)
+ * @param l  The level. (in)
+ *
+ * @return
+ *   The light.
+ **/
+float mirrorLight( vec2 p, float l )
+{
+    return dot( mirrorTap( p, l ), vec3( 0.299, 0.587, 0.114 ) );
+}
+
+float gMirrorFine = 0.0; ///< How much fine drawing the photo has as a whole, 0..1: mirrorGrain() finds it on its way.
+float gMirrorEven = 0.0; ///< How even the photo is, 0 (it has masses of light and shade or a strong drawing) .. 9:
+                         ///< mirrorGrain() for mirrorForm().
+
+/**  How coarse the photo's pattern is, as a factor for the size of a piece cut out of it.
+ *
+ * @return
+ *   Below 1 for a photo of many small things, 1 for one in the middle, above 1 for one of few broad masses.
+ *
+ * A watercolour has one cloud where a heap of splinters has forty: the same chamber would show nothing of the one and
+ * noise of the other.  Six places tell: how much of the photo's contrast is left when it is blurred to eight by eight
+ * fields.  Sets gMirrorFine for mirrorWiden() and gMirrorEven for mirrorForm().
+ **/
+float mirrorGrain()
+{
+    float all = mirrorLight( vec2( 0.5 ), 10.0 ), broad = 0.0, fine = 0.002;
+    for ( int i = 1; i < 7; ++i )
+    {
+        vec2  p = fract( 0.5 + float( i ) * vec2( 0.7548777, 0.5698403 ) );
+        float l = mirrorLight( p, 7.0 );
+        broad += abs( l - all );
+        fine += abs( mirrorLight( p, 2.0 ) - l );
+    }
+    gMirrorFine = smoothstep( 0.10, 0.30, fine / ( 6.0 * all + 0.3 ) );
+    vec2 c = vec2( broad, fine ) / ( 6.0 * all + 0.12 );
+    gMirrorEven = clamp( 0.30 / ( c.x + 0.004 ) - 1.0, 0.0, 9.0 ) * ( 1.0 - smoothstep( 0.30, 0.45, c.y ) );
+    return exp2( 2.6 * ( broad / ( broad + fine ) - 0.39 ) );
+}
+
+/**  How much of the photo a chamber shows so that the things in it stay recognisable: about as much as it is large on
+ * the screen, less of a photo of small things, more of one of broad masses (mirrorGrain()).
+ *
+ * @param s  The chamber's radius on the screen (of the picture's height). (in)
+ * @param k  A knob, 0 few things and large .. 1 many and small. (in)
+ *
+ * @return
+ *   The chamber's radius on the photo for mirrorChamber().
+ *
+ * A small chamber with half a photo of splinters in it is noise, whatever the mirrors do.
+ **/
+float mirrorPiece( float s, float k )
+{
+    return clamp( s * max( mix( 0.62, 1.20, k ) * mirrorGrain(), mix( 0.55, 0.80, k ) ), 0.09, 0.485 );
+}
+
+/**  The object chamber at the tube's end: where in the photo a place between the mirrors looks.
+ *
+ * @param r  The ray between the mirrors. (in)
+ * @param c  The tube's axis and the circle that holds all places between the mirrors: xy, z the radius. (in)
+ * @param k  The circle's radius on the photo, up to 0.5. (in)
+ * @param a  The chamber's turn. (in)
+ * @param w  The wandering's two phases: only their sines count. (in)
+ *
+ * @return
+ *   The ray on the photo.
+ *
+ * The chamber turns round the tube's axis and wanders over the photo, and never reaches the photo's border.
+ **/
+vec4 mirrorChamber( vec4 r, vec3 c, float k, float a, vec2 w )
+{
+    float s = k / c.z;
+    return vec4( 0.5 + ( 0.495 - k ) * sin( w ) + s * ( rot2( a ) * ( r.xy - c.xy ) ), r.z * s, r.w );
+}
+
+/**  How much brighter mirrorShine() makes a photo: a dark one up to 2.6 times, a pale one 0.8 times.
+ *
+ * @param mean  The mean colour it is exposed for. (in)
+ *
+ * @return
+ *   The factor.
+ **/
+float mirrorGain( vec3 mean )
+{
+    return clamp( 0.46 / max( luma( mean ), 0.03 ), 0.8, 2.6 );
+}
+
+/**  The size of a broad field on the photo, a twenty-fifth of the picture's height, as a mip level.
+ *
+ * @param r  The ray on the photo. (in)
+ *
+ * @return
+ *   The level.
+ **/
+float mirrorField( vec4 r )
+{
+    return max( log2( 40.0 * r.z ), 0.0 );
+}
+
+/**  A broad white field, held back.
+ *
+ * @param b     The photo's colour over a broad field round the place (mirrorField()). (in)
+ * @param mean  The mean colour the photo is exposed for, as given to mirrorShine(). (in)
+ *
+ * @return
+ *   A factor for the light, 0.45 .. 1.
+ *
+ * The mirrors repeat what the chamber shows over the whole picture, so a white patch of the photo becomes a white
+ * screen, its drawing burnt away and no room left above it for the music.  Such a field comes to rest a little below
+ * white, however bright the photo is made; small highlights and bright colours keep their light.
+ **/
+float mirrorWhite( vec3 b, vec3 mean )
+{
+    float w = max( min( b.r, min( b.g, b.b ) ) * mirrorGain( mean ) - 0.5, 0.0 );
+    return 1.0 / ( 1.0 + 0.6 * w * w / ( w + 0.15 ) );
+}
+
+/**  The photo where a ray looks, at the mip level that belongs to the ray's way, its broad white fields held back.
+ *
+ * @param r     The ray on the photo. (in)
+ * @param mean  The mean colour the photo is exposed for, as given to mirrorShine(). (in)
+ *
+ * @return
+ *   The colour.
+ **/
+vec3 mirrorPhoto( vec4 r, vec3 mean )
+{
+    return mirrorWhite( mirrorTap( r.xy, mirrorField( r ) ), mean )
+           * imgLod( r.xy, max( log2( r.z * 1024.0 / resolution.y ) - 0.4, 0.0 ) );
+}
+
+/**  The photo lit from behind, as in a tube held against a window: its own colours, a little fuller, and the photo's
+ * mean light at one place, so that a dark photo glows and a pale one keeps its drawing.
+ *
+ * @param c     The colour. (in)
+ * @param mean  The photo's mean colour (mirrorMean()). (in)
+ *
+ * @return
+ *   The light.
+ **/
+vec3 mirrorShine( vec3 c, vec3 mean )
+{
+    c *= mirrorGain( mean );
+    float l = luma( c ), g = 0.72 + 0.56 * smoothstep( 0.05, 0.75, l );
+    // the brightest tones a little closer together: room above them for the lights a scene adds
+    return max( mix( vec3( l ), c, 1.18 ), 0.0 ) * g / ( 1.0 + 0.5 * max( g * l - 0.8, 0.0 ) );
+}
+
+/**  The photo in the shade: dark, but not grey -- what light there is has the photo's own mean hue, made deeper.
+ *
+ * @param c     The light (mirrorShine()). (in)
+ * @param mean  The photo's mean colour (mirrorMean()). (in)
+ * @param k     How much of the light is left, 0..1. (in)
+ *
+ * @return
+ *   The light in the shade.
+ **/
+vec3 mirrorShade( vec3 c, vec3 mean, float k )
+{
+    vec3 h = mean / max( max( mean.r, max( mean.g, mean.b ) ), 0.03 );
+    return c * k * mix( h * h * h, vec3( 1.0 ), k );
 }
 
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
-    int   circles_v = ( circlesP < 3 ) ? 5 : circlesP;
-    float ring_v = ( ringP <= 0.01 ) ? 0.62 : ringP;
-    float overlap_v = ( overlapP <= 0.5 ) ? 1.08 : overlapP;
-    float glow_v = ( glowP <= 0.01 ) ? 1.0 : glowP;
-
-    vec2 p = ( gl_FragCoord.xy - 0.5 * resolution ) / resolution.y;
-
-    float ring_r = ring_v * ( 1.0 + 0.12 * audioSwell );
-    float tangent_r = ring_r * sin( 3.14159265 / float( circles_v ) );
-    float circ_r = tangent_r * overlap_v;
-    float ring_rot = audioPhase * 0.25 + time * 0.01;
-
-    float iters_used = 0.0;
-    for ( int it = 0; it < NIter; ++it )
-    {
-        bool hit = false;
-        for ( int k = 0; k < 7; ++k )
-        {
-            if ( k >= circles_v )
-                break;
-            float ang = ring_rot + float( k ) * 6.2831853 / float( circles_v );
-            vec2  c = ring_r * vec2( cos( ang ), sin( ang ) );
-            vec2  d = p - c;
-            float len2 = dot( d, d );
-            float r2 = circ_r * circ_r;
-            if ( len2 < r2 && len2 > 1e-8 )
-            {
-                p = c + d * ( r2 / len2 );
-                hit = true;
-                iters_used += 1.0;
-            }
-        }
-        if ( !hit )
-            break;
-    }
-
-    float depth = iters_used / float( NIter );
-
-    // Sample the (now deeply nested/inverted) coordinate as image UV, folded
-    // once more so the picture itself reads symmetric across the ring.
-    vec2 sample_uv = fract( p * 0.5 + 0.5 );
-    vec3 pic = img( sample_uv );
-
-    // Lattice structure from the inversion boundary itself (independent of
-    // the photo): brighter where a pixel needed many inversions to escape,
-    // i.e. right at the tangent points between circles.
-    vec3 lattice = imgPalette( 0.15 + depth * 0.6 ) * ( 0.3 + 1.4 * depth * depth );
-
-    vec3 col = mix( pic * ( 0.5 + 0.5 * ( 1.0 - depth ) ), lattice, 0.55 + 0.3 * depth );
-    col += lattice * pow( depth, 3.0 ) * ( 0.4 + 0.5 * audioBeat + 0.3 * audioKick ) * glow_v;
-
-    if ( hueP > 0.001 )
-        col = hueRot( col, hueP );
-
-    col *= glow_v * ( 1.05 + 0.3 * audioCentroid );
-    col *= 1.0 + 0.35 * audioLevel;
-    col += col * audioOnset * 0.12;
-
-    vec3 cat_tone = clamp( col, 0.0, 1.0 ) * 0.95;
-    cat_tone /= 1.0 + 0.35 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );
-    fragColor = vec4( cat_tone, 1.0 );
+    const float Wide = 0.98; // the radius of the circle that the Moebius map keeps
+    vec2        p = screenP(), z = p / Wide;
+    float       way = 0.021 * sceneTime + 0.35 * audioHarmAdvance + 6.28 * ringP, off = mix( 0.22, 0.46, ringP );
+    vec2  c = off * vec2( cos( way ), sin( way ) ), a = z - c, b = vec2( 1.0 - dot( c, z ), c.y * z.x - c.x * z.y );
+    float bb = max( dot( b, b ), 1e-5 ), n = 5.0 + floor( min( circlesP, 0.999 ) * 5.0 ), s = sin( 3.14159265 / n );
+    vec2        w = vec2( a.x * b.x + a.y * b.y, a.y * b.x - a.x * b.y ) / bb; // (z - c) / (1 - conj(c) z)
+    float grow = ( 1.0 - dot( c, c ) ) / ( bb * Wide ), l = max( length( w ), 1e-5 ), rho = ( 1.0 + s ) / ( 1.0 - s );
+    // which chain, and the place in it: the chain's own ring has radius 1
+    float j = floor( log( l / 0.62 ) / log( rho ) + 0.5 ), k = 0.62 * pow( rho, j ) / sqrt( 1.0 - s * s ),
+          sector = 6.2831853 / n;
+    float turn = ( mod( j, 2.0 ) < 0.5 ? 1.0 : -1.0 ) * ( 0.022 * sceneTime + 0.12 * audioAdvance ),
+          an = atan( w.y, w.x ) + turn;
+    float pane = floor( an / sector + 0.5 ), e = an - pane * sector;
+    vec2  q = l / k * vec2( cos( e ), sin( e ) ) - vec2( 1.0, 0.0 );
+    float scale = grow / k, far = length( q ), h = hash21( vec2( j, 7.7 ) ),
+          band = audioSpectrumSlow[int( mod( 5.0 * j + 60.0, 24.0 ) )];
+    vec3  mean = mirrorMean(), warm = mirrorShine( mirrorTap( vec2( 0.5 ), 7.0 ), mean );
+    warm = mix( vec3( 1.0 ), warm / max( max( warm.r, max( warm.g, warm.b ) ), 0.05 ), 0.7 );
+    vec2  wander = vec2( 0.0167, 0.0143 ) * sceneTime + 40.0 * vec2( h, fract( 9.0 * h ) );
+    float m = 4.0 + mod( j + 40.0, 3.0 ), edge = ( s - far ) / scale, lead = mix( 0.0035, 0.0075, wireP ),
+          pxl = 0.75 / resolution.y;
+    vec3  axis = s * vec3( 0.52, 0.18, 0.55 );
+    vec4  r = mirrorWedge( vec4( rot2( -0.03 * sceneTime * ( h + 0.4 ) ) * q, scale, 0.0 ), m );
+    vec4  u = mirrorChamber( r, axis, mirrorPiece( 0.17, mix( 0.3, 1.0, pieceP ) ), 0.02 * sceneTime + 0.2 * audioPhase,
+                             wander );
+    vec3  col = mirrorShine( mirrorPhoto( u, mean ), mean ) * ( 0.85 + 0.6 * band )
+                * ( 1.0 - 0.55 * exp( -max( edge - lead, 0.0 ) / ( 0.10 * s / scale ) ) );
+    // between the panes: the photo behind n mirrors, deep in the shade, and a bead where three circles leave room
+    vec4 g = mirrorWedge( vec4( l / k * vec2( cos( an ), sin( an ) ), scale, 0.0 ), n );
+    vec3 dark = mirrorShade(
+        mirrorShine(
+            mirrorPhoto( mirrorChamber( g, vec3( 1.0, 0.0, 1.05 * s + 0.12 ), 0.30, 0.0, wander + 3.0 ), mean ), mean ),
+        mean, 0.22 );
+    col = mix( dark, col, smoothstep( -pxl, pxl, edge ) );
+    float ring = 1.0 - smoothstep( lead - pxl, lead + pxl, abs( edge ) );
+    col = mix(
+        col, warm * ( 0.30 + 0.50 * band ) * ( 0.35 + 0.65 * sqrt( max( 1.0 - edge * edge / ( lead * lead ), 0.0 ) ) ),
+        ring );
+    finish( col * pow( 0.93, abs( j ) ) * 1.1 );
 }

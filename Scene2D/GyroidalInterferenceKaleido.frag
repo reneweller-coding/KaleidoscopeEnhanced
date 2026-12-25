@@ -155,7 +155,7 @@ void main()
     float center_bloom = exp( -length( uv ) * 4.0 ) * ( 0.6 + 1.2 * audioLevel );
     col += imgPalette( 0.85 ) * center_bloom;
 
-    col = pow( col, vec3( 0.88 ) );
+    col = pow( max( col, 0.0 ), vec3( 0.88 ) );
     // Highlights x0.6 before the clamp (17.10.2026): 31 % of the frame was bright, colourless and flat -- values
     // above 1 clipped to one plateau, which the soft knee and the auto exposure turned into a flat grey.  The
     // auto exposure lifts the frame back; the highlights keep their gradation.

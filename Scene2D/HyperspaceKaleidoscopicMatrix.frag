@@ -175,7 +175,7 @@ void main()
     float center_flare = exp( -r * 6.0 ) * ( 1.2 + 2.5 * audioKick );
     col += imgPalette( 0.85 ) * center_flare;
 
-    col = pow( col, vec3( 0.88 ) );
+    col = pow( max( col, 0.0 ), vec3( 0.88 ) );
     // The light above white is kept (block L, 16-bit intermediates); an 8-bit target cuts it at 1.
     fragColor = vec4( clamp( col, 0.0, 3.0 ), 1.0 );
 }

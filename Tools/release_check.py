@@ -5,20 +5,22 @@ Steps (each with its own threshold; --skip leaves steps out):
   selftest   Release/Kaleidoscope.exe -q -- the self-test (score cues, analysis, scheduler, export, QR ...)
   schedule   Tools/check_schedule.py --quick -- the real scheduler over 6 h of silence and 6 h of the structure track
              per genre preset (Kaleidoscope.exe --schedule): solo ranges, holds, labs, lab share, fade floors
-  rules      Tools/temporal_budget.py, check_uniform_types.py, check_enum_tables.py, check_strings.py,
-             check_mood_tags.py, shake_scan.py against Tools/shake_baseline.tsv (red only for NEW
-             SHAKE/FRAME/STEP hits), check_next_step.py, check_pass_uniforms.py, check_photo_fade.py,
-             check_phase_bumps.py, check_phase_products.py (no growing clock times a level of the music),
+  rules      Tools/temporal_budget.py, check_uniform_types.py, audio_inputs.py --check (program, handbook and shaders
+             against the one table of inputs, Source/AudioInputs.def), check_strings.py, check_mood_tags.py,
+             shake_scan.py against Tools/shake_baseline.tsv (red only for NEW SHAKE/FRAME/STEP hits),
+             check_next_step.py, check_pass_uniforms.py, check_photo_fade.py, check_phase_bumps.py,
+             check_phase_products.py (no growing clock times a level of the music),
              check_hull_audio.py (no vertex position on a fast audio value, followed through the variables),
              check_clock_music.py (no growing clock times the music through variables, helpers and the presets'
              formulas, against Tools/clock_music_baseline.tsv), check_knob_clock.py (the same with the modulation's
              scanner, Kaleidoscope.exe --knobclock: audio values, moving knobs and a transition's progress as a
              factor of a growing clock, against Tools/knob_clock_baseline.tsv), check_sawtooth_pulse.py (no
              pulse that a fract() of the clock starts at full strength, against Tools/sawtooth_baseline.tsv) and
-             check_scenegen_drift.py (every generated shader says what its source says;
-             about a minute and a half) -- the standing rules
+             check_scenegen_drift.py (every generated shader says what its source says; about a minute and a half)
+             and ship_stories.py --check (the ships' stories in Komplett.xml are as it writes them) -- the standing rules
   buildlists Tools/check_build_lists.py -- CMakeLists.txt and Kaleidoscope.pro list what the vcxproj builds;
-             Tools/check_settings_path.py -- the settings file is named in SettingsFile.h only
+             Tools/check_settings_path.py -- the settings file is named in SettingsFile.h only;
+             Tools/remove_scenes.py --check -- no table, baseline, project or picture names a scene that is gone
   content    Tools/make_content_list.py --check --online -- every model of the presets is in an archive of
              Engine/content-list.txt, and those archives are published;
              Tools/test_installer_content.py -- the installer and the setup tool fetch what is missing and remove
@@ -82,9 +84,10 @@ def step_selftest():
 def step_rules():
     checks = [("temporal_budget", [PY, "Tools/temporal_budget.py"]),
               ("uniform types", [PY, "Tools/check_uniform_types.py"]),
-              ("enum tables", [PY, "Tools/check_enum_tables.py"]),
+              ("audio inputs", [PY, "Tools/audio_inputs.py", "--check"]),
               ("strings", [PY, "Tools/check_strings.py"]),
               ("mood tags", [PY, "Tools/check_mood_tags.py"]),
+              ("ship stories", [PY, "Tools/ship_stories.py", "--check"]),
               ("shake", [PY, "Tools/shake_scan.py", "--summary", "--baseline", "Tools/shake_baseline.tsv"]),
               ("next step", [PY, "Tools/check_next_step.py"]),
               ("pass uniforms", [PY, "Tools/check_pass_uniforms.py"]),
@@ -121,8 +124,9 @@ def step_schedule():
 def step_buildlists():
     rc, out, dt = run([PY, "Tools/check_build_lists.py"], 60)
     rc2, out2, dt2 = run([PY, "Tools/check_settings_path.py"], 60)
-    last = [l for l in (out + out2).splitlines() if l.startswith(("build lists:", "settings path:"))]
-    return rc == 0 and rc2 == 0, ("; ".join(last) if last else (out + out2)[-300:]), dt + dt2
+    rc3, out3, dt3 = run([PY, "Tools/remove_scenes.py", "--check"], 60)
+    last = [l for l in (out + out2 + out3).splitlines() if l.startswith(("build lists:", "settings path:", "scene names:"))]
+    return rc == rc2 == rc3 == 0, ("; ".join(last) if last else (out + out2 + out3)[-300:]), dt + dt2 + dt3
 
 
 def step_content():

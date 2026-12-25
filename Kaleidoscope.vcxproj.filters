@@ -84,7 +84,40 @@
     <ClCompile Include="Source\GpuSims.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Audition.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\PlaceProbe.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="Source\FrameParts.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\OutOfSight.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\ChainMemory.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\ChainVariants.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\ChainActs.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\ActLab.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\ChainLab.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\ChainTrial.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\ChainPasses.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\ChainSource.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Source\PresentPass.cpp">
@@ -100,6 +133,48 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Source\DrumSeparator.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\AudioDsp.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\BandLevels.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\BeatDetector.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\BeatGrid.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\DropDetector.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\DrumHits.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\HarmonyTracker.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\MelodyTracker.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\MoodModel.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\SectionDetector.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\SpectrumAnalysis.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\SpeechGate.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\StereoImage.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Waveform.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="moc\moc_AudioAnalyzer.cpp">
@@ -207,12 +282,33 @@
     <ClCompile Include="Source\CueSelfTest.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Source\BassLine.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\SoundLayers.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\PhraseFinder.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\GrooveTracker.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\AnalysisSelfTest.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Configuration.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Source\AudioFeatures.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\AudioInputs.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\AudioInputs.def">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Source\SettingsFile.h">
@@ -224,13 +320,61 @@
     <ClInclude Include="Source\FrameParts.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Source\OutOfSight.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\LabScene.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\IdleTextures.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\ChainSource.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\ChainMemory.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\ChainVariants.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\ChainPasses.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\ChainLab.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\ActLab.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\ChainWalk.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Source\PhotoParts.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Source\CueReceiver.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Source\BassLine.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\SoundLayers.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\PhraseFinder.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\GrooveTracker.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\AnalysisSelfTest.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Source\ScoreCues.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\ScoreNotes.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Source\LongRunVariety.h">
@@ -243,6 +387,51 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Source\DrumSeparator.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\AudioDsp.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\AudioFrame.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\BandLevels.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\BeatDetector.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\BeatGrid.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\DropDetector.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\DrumHits.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\HarmonyTracker.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\MelodyTracker.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\MoodModel.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\SectionDetector.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\SpectrumAnalysis.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\SpeechGate.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\StereoImage.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Waveform.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Source\EffectShader.h">
@@ -1344,12 +1533,6 @@
     <None Include="Scene3D\RydbergAtomQuantumSimulatorArray.vert">
       <Filter>Shaders\Scene3D</Filter>
     </None>
-    <None Include="Scene3D\SeifertSurfaceBraidKnot.frag">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\SeifertSurfaceBraidKnot.vert">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
     <None Include="Scene3D\SolarProminenceHelicalMagneticRope.frag">
       <Filter>Shaders\Scene3D</Filter>
     </None>
@@ -1980,12 +2163,6 @@
     <None Include="Scene3D\PillarHall.vert">
       <Filter>Shaders\Scene3D</Filter>
     </None>
-    <None Include="Scene3D\GlassStack.frag">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\GlassStack.vert">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
     <None Include="Scene3D\FlowRibbons.comp">
       <Filter>Shaders\Scene3D</Filter>
     </None>
@@ -2211,22 +2388,10 @@
     <None Include="Scene3D\KelpForest.vert">
       <Filter>Shaders\Scene3D</Filter>
     </None>
-    <None Include="Scene3D\LanternRise.frag">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\LanternRise.vert">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
     <None Include="Scene3D\LaserArena.frag">
       <Filter>Shaders\Scene3D</Filter>
     </None>
     <None Include="Scene3D\LaserArena.vert">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\MelodyScript.frag">
-      <Filter>Shaders\Scene3D</Filter>
-    </None>
-    <None Include="Scene3D\MelodyScript.vert">
       <Filter>Shaders\Scene3D</Filter>
     </None>
     <None Include="Scene3D\MeteorStorm.frag">

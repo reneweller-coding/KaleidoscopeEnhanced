@@ -36,14 +36,18 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import audio_inputs                                         # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXE = os.path.join(ROOT, "Release", "Kaleidoscope.exe")
 BASELINE = os.path.join(ROOT, "Tools", "knob_clock_baseline.tsv")
 DIRS = ("Scene2D", "Scene3D", "FX", "Transitions", "Engine")
 STAGES = (".frag", ".vert", ".comp", ".geom", ".tesc", ".tese")
-# the clocks themselves (ShaderModScan.h's list): a clock times a clock is a clock
-CLOCKS = {"audioAdvance", "audioHarmAdvance", "audioPhase", "audioRotPhase", "audioChromaHue", "audioSectionAge",
-          "audioMelAdvance"}
+# the clocks themselves: a clock times a clock is a clock.  And a section's age, which runs like one and starts over:
+# the scenes take it as the weight of the fade from the look before (smoothstep( 0, 4 to 6 s )), which the scanner
+# cannot tell from a factor (80 statements in 28 scenes, read on 25.12.2026; none is a clock times it).
+CLOCKS = set(audio_inputs.names("CLOCK")) | {"audioSectionAge"}
 # what a formula may hold and still stand still while the scene runs
 STILL = {"seed1", "seed2", "seed3", "clamp", "sin", "cos", "abs", "min", "max", "mix", "pow", "sqrt", "floor", "fract",
          "smoothstep", "step", "exp", "log", "tanh", "sign", "mod", "pi"}

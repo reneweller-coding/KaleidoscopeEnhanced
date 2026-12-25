@@ -138,6 +138,8 @@ void SceneScheduler::reset()
     for ( unsigned int i = 0; i < tex.size(); ++i )
         if ( !tex[i]->voyage().empty() )
             m_voyage.add( i, tex[i]->voyage(), fragBase( tex[i]->fragmentName() ) );
+    m_voyage.restore( m_pendingStories ); // after the last scene, so a story of a ship that is gone is left out
+    m_pendingStories.clear();
     m_labFiles = labs.size();
     // A lab's mean stay, for the lab clock's step (a walking lab's solo is not scaled by the music's timing).
     {
@@ -304,11 +306,76 @@ static bool isMeshCalmFx( const char *fragPath )
         "FxLichtenstein.frag",
         "FxOilPaint.frag",
         "FxHexagon.frag",
+        "FxKaleidoscope.frag", // real mirrors: the model stands behind them undistorted, the chamber wanders slowly
     };
     for ( const char *c : calm )
         if ( strcmp( base, c ) == 0 )
             return true;
     return false;
+}
+
+/**  Tells whether an overlay is the one that puts mirrors in front of the scene.
+ *
+ * @param fragPath  Fragment-shader path of the overlay. nullptr yields false. (in)
+ *
+ * @return
+ *   True for FxKaleidoscope.
+ **/
+static bool isMirrorFx( const char *fragPath )
+{
+    return fragPath && strcmp( fragBase( fragPath ), "FxKaleidoscope.frag" ) == 0;
+}
+
+/**  Tells whether a scene gains by mirrors in front of it (see SceneScheduler.h).
+ *
+ * Ships, stations and rooms do most; a flat scene has to be a full picture (its show value, where the preset gives
+ * one, and some life).  A scene that is a kaleidoscope, a mandala or a rosette itself has its own mirrors: two
+ * symmetries over each other spoil both.  A lab makes its own forms.
+ **/
+bool SceneScheduler::suitsMirrors( unsigned int idx ) const
+{
+    const std::vector<EffectShader *> &tex = *m_textures;
+    if ( idx >= tex.size() || ( idx < m_isLab.size() && m_isLab[idx] ) || tex[idx]->walksWithMusic() )
+        return false;
+    const char *name = fragBase( tex[idx]->fragmentName() );
+    if ( !name )
+        return false;
+    static const char *own[] = { "Kaleid", "Mirror", "Mandala", "Rosette", "Rosace",
+                                 "RoseWindow", "Symmetr", "Lab2D", "Lab3D" };
+    for ( const char *o : own )
+        if ( strstr( name, o ) )
+            return false;
+    if ( tex[idx]->is3D() || tex[idx]->isMeshScene() )
+        return true;
+    return tex[idx]->getComplexity() >= 2 && ( tex[idx]->interest() == 0 || tex[idx]->interest() >= 6 );
+}
+
+/**  Takes the mirrors away from a scene that does not suit them: the overlay to come becomes the pass-through, and one
+ * on screen fades out like any other change of the overlay.
+ *
+ * The overlay is rolled a cycle ahead and stays over changes of the scene, so the roll alone cannot see what will
+ * stand behind it.  Without a pass-through in the preset nothing happens.
+ **/
+void SceneScheduler::keepMirrorsToTheirScenes()
+{
+    const std::vector<EffectShader *> &comb = *m_fxShaders;
+    const bool                         shown = isMirrorFx( comb[m_actFx]->fragmentName() );
+    if ( ( !shown && !isMirrorFx( comb[m_nextFx]->fragmentName() ) ) || m_forcedNextFx >= 0 || m_fxState != 0
+         || m_fxRunOn || ( suitsMirrors( m_actTexture ) && ( m_texState == 0 || suitsMirrors( m_nextTexture ) ) ) )
+        return;
+    for ( unsigned int i = 0; i < comb.size(); ++i )
+    {
+        const char *base = comb[i]->fragmentName() ? fragBase( comb[i]->fragmentName() ) : nullptr;
+        if ( !base || strcmp( base, "FxPlain.frag" ) != 0 )
+            continue;
+        m_nextFx = i;
+        if ( shown && !m_pendingFxChange && !m_forceFxChange )
+        {
+            m_forceFxChange = true;
+            m_forceFxSoft = true;
+        }
+        return;
+    }
 }
 
 /**  Find a registered transition shader by fragment basename.
@@ -384,7 +451,9 @@ void SceneScheduler::noteTextureShown( unsigned int idx )
  * a lab that is not the last lab's file, or a scene outside the no-repeat
  * memory -- both conditions for the first two thirds of the search only, so a
  * narrow pool still finds a scene.  The other conditions are the old ones:
- * not @p act, the complexity budget, useShader() and moodAccept().
+ * not @p act, the complexity budget, useShader() and moodAccept().  An entry
+ * that a ship's story alone calls (probability 0) is in no pool: it would
+ * take tries from the others, and the search would run dry more often.
  * Parameters and return value are documented in SceneScheduler.h.
  **/
 unsigned int SceneScheduler::pickScene( int act, bool initial )
@@ -398,11 +467,13 @@ unsigned int SceneScheduler::pickScene( int act, bool initial )
     const bool want_lab = m_labsScheduled
                           && m_labClock.wantLab( act_lab,
                                                  static_cast<float>( rand() ) / static_cast<float>( RAND_MAX ) );
+    const bool                every = !m_labsScheduled
+                                      && std::none_of( tex.begin(), tex.end(), []( const EffectShader *s )
+    { return s->probability() <= 0.f; } );
     std::vector<unsigned int> pool;
-    if ( m_labsScheduled )
-        for ( unsigned int i = 0; i < n && i < m_isLab.size(); ++i )
-            if ( ( m_isLab[i] != 0 ) == want_lab )
-                pool.push_back( i );
+    for ( unsigned int i = 0; !every && i < n && i < m_isLab.size(); ++i )
+        if ( ( !m_labsScheduled || ( m_isLab[i] != 0 ) == want_lab ) && tex[i]->probability() > 0.f )
+            pool.push_back( i );
 
     unsigned int pick = 0;
     for ( unsigned int i = 0; i < MaxSearch; ++i )
@@ -462,6 +533,7 @@ int SceneScheduler::pickSpectacle( int act, bool readyOnly )
     for ( unsigned int i = 0; i < tex.size(); ++i )
         if ( tex[i]->interest() >= SpectacleInterest && !tex[i]->is3D() && !tex[i]->isMeshScene()
              && !tex[i]->walksWithMusic() && static_cast<int>( i ) != act && !( i < m_isLab.size() && m_isLab[i] )
+             && tex[i]->probability() > 0.f
              && !( m_bannedFor && m_bannedFor( tex[i]->fragmentName() ) )
              && !( readyOnly ? m_recent.containsLast( fragBase( tex[i]->fragmentName() ), DropRepeatSpan )
                              : isRecentTexture( i ) )
@@ -901,8 +973,8 @@ void SceneScheduler::tick( const Tick &t )
     }
 
     // A chain lab walking with the music takes the music's cues itself: a new
-    // section, a drop or a harmonic change walks its chain on (EffectShader::
-    // stepChainWalk) instead of cutting the scene away, so one lab can carry a
+    // section, a drop or a harmonic change walks its chain on (ChainLab::
+    // stepWalk()) instead of cutting the scene away, so one lab can carry a
     // whole set.  A manual change ('n', the remote) still goes through, and the
     // entry's solo time still ends the scene.
     if ( m_texState == 0 && m_actTexture < tex.size() && tex[m_actTexture]->walksWithMusic()
@@ -1250,6 +1322,8 @@ void SceneScheduler::tick( const Tick &t )
                 m_onHistory( m_recent.names() );
 
             beginSolo( t );
+            if ( m_onStories && !bench && m_voyage.takeChange() ) // a chapter has been told
+                m_onStories( m_voyage.stories() );
         }
     }
 }
@@ -1372,11 +1446,16 @@ void SceneScheduler::beginSolo( const Tick &t )
             m_nextTexture,
             [this, &tex]( unsigned int i )
         {
-            const char *name = fragBase( tex[i]->fragmentName() );
-            if ( i == m_actTexture || ( m_bannedFor && m_bannedFor( tex[i]->fragmentName() ) )
-                 || m_recent.containsLast( name, VoyageRepeatSpan ) )
+            if ( m_bannedFor && m_bannedFor( tex[i]->fragmentName() ) )
+                return static_cast<int>( VoyagePlanner::Never );
+            // A story takes the scene that was on longest ago; a voyage that stands alone any that is old enough.
+            const int ago = m_recent.since( fragBase( tex[i]->fragmentName() ) );
+            const int span = m_voyage.telling() ? StoryRepeatSpan : VoyageRepeatSpan;
+            if ( i == m_actTexture || ( ago >= 0 && ago < span ) )
                 return static_cast<int>( VoyagePlanner::No );
-            return static_cast<int>( m_recent.contains( name ) ? VoyagePlanner::Good : VoyagePlanner::Fresh );
+            if ( ago < 0 )
+                return static_cast<int>( VoyagePlanner::Fresh );
+            return m_voyage.telling() ? ago : static_cast<int>( VoyagePlanner::Good );
         },
             []()
         { return static_cast<float>( rand() ) / static_cast<float>( RAND_MAX ); } );
@@ -1384,7 +1463,9 @@ void SceneScheduler::beginSolo( const Tick &t )
         {
             m_nextTexture = static_cast<unsigned int>( first );
             m_nextHow = "voyage";
-            fprintf( stderr, "SCHED voyage %s\n", m_voyage.text().c_str() );
+            const std::string chapter = m_voyage.chapter(), met = m_voyage.met();
+            fprintf( stderr, "SCHED voyage %s%s%s%s%s\n", m_voyage.text().c_str(), chapter.empty() ? "" : "  -- ",
+                     chapter.c_str(), met.empty() ? "" : ", meets ", met.c_str() );
         }
         // The reserve holds until its drop: a section cut just before a drop (the rule in dance music)
         // took the reserved scene, and the drop then cut to whatever came next.  While the drop is still
@@ -1470,6 +1551,8 @@ void SceneScheduler::tickFx( const Tick &t, bool trueStereoHold )
         }
         return;
     }
+
+    keepMirrorsToTheirScenes();
 
     // ---- Combine state machine: Solo ----
     if ( m_fxState == 0 )
@@ -1656,7 +1739,8 @@ void SceneScheduler::beginFxSolo( const Tick &t )
                          + comb[m_actFx]->getComplexity() + comb[m_nextFx]->getComplexity() )
                        < ComplexityBudget )
                      && comb[m_nextFx]->useShader() && moodAccept( comb[m_nextFx] )
-                     && ( !mesh_calm_needed || isMeshCalmFx( comb[m_nextFx]->fragmentName() ) ) )
+                     && ( !mesh_calm_needed || isMeshCalmFx( comb[m_nextFx]->fragmentName() ) )
+                     && ( !isMirrorFx( comb[m_nextFx]->fragmentName() ) || suitsMirrors( m_actTexture ) ) )
                     break;
             }
             // Unlucky rolls on a mesh scene fall back to the pass-through --

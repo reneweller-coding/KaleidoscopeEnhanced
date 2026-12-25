@@ -1,92 +1,82 @@
 //@doc
- * @brief CRYSTALLOGRAPHIC KALEIDO 3D: the photo mirrored through a three-dimensional lattice -- a space group instead
- * of a plane group: panes of glass on the lattice' planes, each pane showing the photo turned and mirrored as the
- * group dictates -- and the eye flies through wall after wall of mirrored images, each half seen through the ones
- * before it.  Three groups take turns: all mirrors (the cell's images mirrored across every face), a four-fold screw
- * (each layer along the flight turned a quarter further) and a body-centred lattice (every other layer shifted by
- * half a cell).  The photo's own colours, calmed toward one colour family.
+ * @brief CRYSTALLOGRAPHIC KALEIDO 3D: a room of mirrors -- six of them, floor, ceiling and four walls -- and in it one
+ * jewel on thin rods.  The mirrors repeat it without end in all three directions: a crystal through whose channels
+ * the eye glides.  The jewel's body is itself mirrored forty-eight ways, as a cube is, and shows the photo sharp in every
+ * facet of that symmetry.
  *
  * Audio Reactivity (structure, not only light):
- *   audioSectionId/Age -> every new section turns to the next group, over six seconds (the light cross-faded)
+ *   audioSectionId/Age -> every new section gives the jewel another body, over six seconds: ball, cushion, octahedron
  *   audioAdvance       -> the flight (integrated)
- *   audioSwell         -> the panes' reflections strengthen
+ *   audioSpectrumSlow  -> the light of the jewels: each distance listens to a band of its own
  *
- * Knobs: cellP (the lattice' cell size), paneP (how much each pane shows), hueP.
-//@params cellP paneP
-//@audio audioSectionId audioSectionPrev audioSectionAge audioSwell
+ * Knobs: cellP (the jewels' size), paneP (how much of the photo is on them), rodP (thin or thick rods), hueP.
+//@params cellP paneP rodP
+//@audio audioSectionId audioSectionPrev audioSectionAge audioSpectrumSlow[32]
 //@body
-/**  The photo's colour calmed toward the colour family.
+/**  How far a place is from a body, for one of the three.
  *
- * @param photo  The photo's colour. (in)
- * @param fh     The family's hue. (in)
+ * @param q     The place, folded into the positive corner. (in)
+ * @param s     The body's size. (in)
+ * @param kind  0 ball, 1 cushion, 2 octahedron. (in)
  *
  * @return
- *   The colour.
+ *   The distance.
  **/
-vec3 tone(vec3 photo, float fh)
+float bodyAt(vec3 q, float s, float kind)
 {
-    float l = luma(photo);
-    return mix(photo * 1.1, famCol(fh, 0.15 + 0.7 * l) * (0.25 + 1.2 * l), 0.45);
+    if (kind < 0.5) return length(q) - s;
+    if (kind < 1.5) return length(max(q - 0.52 * s, 0.0)) - 0.34 * s;
+    return ((q.x + q.y + q.z) * 0.57735 - 0.80 * s) * 0.95;
 }
 
-/**  The picture on a pane: its in-plane coordinates in the pane's cell, transformed by the group.
+/**  The room and its jewel.
  *
- * @param w      The point's coordinates in the pane (cell units). (in)
- * @param layer  The pane's layer index along the flight. (in)
- * @param kind   0 mirrors, 1 four-fold screw, 2 body-centred. (in)
+ * @param x    The place. (in)
+ * @param s    The jewel's size. (in)
+ * @param w    The rods' half width. (in)
+ * @param rod  Returns the distance to the rods alone. (out)
  *
  * @return
- *   The photo coordinate.
+ *   The distance to the nearest of both.
  **/
-vec2 paneUV(vec2 w, float layer, float kind)
+float room(vec3 x, float s, float w, out float rod)
 {
-    if (kind > 1.5) w += 0.5 * mod(layer, 2.0);                 // body-centred: every other layer shifted by half
-    vec2 c = floor(w);
-    vec2 f = fract(w);
-    if (kind < 0.5 || kind > 1.5) f = mix(f, 1.0 - f, mod(c, 2.0));   // mirrors across every face
-    if (kind > 0.5 && kind < 1.5) {                              // the screw: a quarter turn per layer
-        float q = mod(layer, 4.0);
-        f -= 0.5;
-        f = q < 0.5 ? f : q < 1.5 ? vec2(-f.y, f.x) : q < 2.5 ? -f : vec2(f.y, -f.x);
-        f += 0.5;
-        f = mix(f, 1.0 - f, mod(c, 2.0));
-    }
-    return f * 0.8 + 0.1;
+    vec3 q = abs(mod(x + 1.0, 2.0) - 1.0);
+    float body = mix(bodyAt(q, s, rhySecPrev(3.0)), bodyAt(q, s, rhySecCur(3.0)), rhySecBlend());
+    rod = min(length(q.xy), min(length(q.yz), length(q.zx))) - w;
+    return min(body, rod);
 }
 
 void main()
 {
-    vec2 p = screenP();
-    float fh = famHue();
-    float S = 1.2 + 0.8 * clamp(cellP, 0.0, 1.0);
-    float pane = 0.4 + 0.5 * clamp(paneP, 0.0, 1.0);
-    float refl = 0.45 + 0.35 * clamp(audioSwell, 0.0, 1.0);
-    float kA = mod(max(audioSectionPrev, 0.0), 3.0), kB = mod(max(audioSectionId, 0.0), 3.0);
-    float m = smoothstep(0.0, 6.0, audioSectionAge);
-    float fly = 0.25 * sceneTime + 1.0 * audioAdvance;
-    vec3 ro = vec3(0.37 * S, 0.29 * S, fly);
-    vec3 rd = normalize(vec3(p, 1.2));
-    rd.xz = rot2(0.3 * sin(0.021 * sceneTime)) * rd.xz;
-    rd.yz = rot2(0.22 * sin(0.017 * sceneTime + 1.0)) * rd.yz;
-    // the panes perpendicular to the flight (z = k S), met one after another; side panes (x, y) fainter
-    vec3 col = famCol(fh, 0.45) * 0.04;
-    float trans = 1.0;
-    float z0 = ceil(ro.z / S) * S;
-    for (int i = 0; i < 5; ++i) {
-        float zp = z0 + float(i) * S;
-        float t = (zp - ro.z) / max(rd.z, 0.05);
-        vec3 x = ro + rd * t;
-        vec2 w = x.xy / S;
-        float layer = zp / S;
-        vec3 cA = tone(imgLod(paneUV(w, layer, kA), 0.3 + 0.15 * float(i)), fh);
-        vec3 cB = tone(imgLod(paneUV(w, layer, kB), 0.3 + 0.15 * float(i)), fh);
-        vec3 c = mix(cA, cB, m);
-        // a pane reflects some of the image toward the eye, lets the rest through; the frame of each cell glows
-        vec2 f = fract(w);
-        float frame = exp(-min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)) / 0.012);
-        float a = pane * refl * (0.5 + 0.8 * luma(c)) * exp(-0.04 * t) * smoothstep(0.0, 0.35 * S, t);   // a pane passed fades
-        col += trans * a * (c * 1.5 + famLight(fh, 0.6, 0.5) * frame * 0.8);
-        trans *= 1.0 - a;
+    vec2 p = rot2(0.015 * sceneTime) * screenP();
+    float s = mix(0.42, 0.62, cellP), w = mix(0.018, 0.050, rodP), go = 0.16 * sceneTime + 0.9 * audioAdvance;
+    vec3 o = vec3(1.0 + 0.16 * sin(0.11 * sceneTime), 1.0 + 0.16 * cos(0.083 * sceneTime), go), d = normalize(vec3(p, 0.85));
+    d.xz = rot2(0.35 * sin(0.043 * sceneTime)) * d.xz;
+    d.yz = rot2(0.30 * sin(0.034 * sceneTime + 1.0)) * d.yz;
+    float t = 0.05, rod = 1.0, e = 1.0;
+    for (int i = 0; i < 64; ++i) {
+        e = room(o + t * d, s, w, rod);
+        if (e < 0.0012 * t || t > 18.0) break;
+        t += 0.92 * e;
     }
-    finish(col);
+    vec3 mean = mirrorMean(), dim = mirrorShine(mirrorTap(vec2(0.5), 7.0), mean), col = vec3(0.0), x = o + t * d;
+    float haze = exp(-0.20 * t), turn = 0.02 * sceneTime + 0.15 * audioPhase;
+    if (t < 18.0) {
+        vec2 h = vec2(0.002, -0.002);
+        float no;
+        vec3 n = normalize(h.xyy * room(x + h.xyy, s, w, no) + h.yyx * room(x + h.yyx, s, w, no) + h.yxy * room(x + h.yxy, s, w, no) + h.xxx * room(x + h.xxx, s, w, no));
+        float seen = max(-dot(n, d), 0.0), gleam = pow(seen, 40.0), band = audioSpectrumSlow[int(clamp(2.0 * t, 0.0, 30.0))];
+        if (rod > 0.004) {
+            // the jewel: its place on the body in the cube's own symmetry
+            vec3 q = abs(mod(x + 1.0, 2.0) - 1.0);
+            q = vec3(max(q.x, max(q.y, q.z)), q.x + q.y + q.z - max(q.x, max(q.y, q.z)) - min(q.x, min(q.y, q.z)), min(q.x, min(q.y, q.z)));
+            vec4 r = vec4(q.yz / q.x, t / (0.85 * s * max(seen, 0.25)), 0.0);
+            vec2 wander = vec2(0.0161, 0.0137) * sceneTime + 6.28 * vec2(paneP, cellP);
+            vec4 u = mirrorChamber(r, vec3(0.5, 0.4, 0.66), mirrorPiece(0.22, mix(0.3, 1.0, paneP)), turn, wander);
+            col = mirrorShine(mirrorPhoto(u, mean), mean) * (0.30 + 0.85 * seen) * (0.75 + 0.7 * band) + (0.10 + 0.5 * band) * gleam;
+        } else col = dim / max(max(dim.r, max(dim.g, dim.b)), 0.05) * (0.10 + 0.45 * seen + 0.6 * gleam);
+    }
+    col = col * haze + dim * dim * 0.35 * (1.0 - haze);
+    finish(col * 1.15);
 }

@@ -161,6 +161,6 @@ void main()
     float horizon_glow = exp( -abs( uv.y + 0.2 ) * 5.0 ) * 0.25 * audioSwell;
     final_col += imgPalette( 0.4 ) * horizon_glow;
 
-    final_col = pow( final_col, vec3( 0.88 ) );
+    final_col = pow( max( final_col, 0.0 ), vec3( 0.88 ) );
     fragColor = vec4( clamp( final_col, 0.0, 1.0 ), 1.0 );
 }

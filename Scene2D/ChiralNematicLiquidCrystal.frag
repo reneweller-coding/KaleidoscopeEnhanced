@@ -145,7 +145,7 @@ void main()
     float core_bloom = exp( -r_defect * 6.0 ) * ( 0.8 + 1.8 * audioKick );
     final_col += imgPalette( 0.85 ) * core_bloom;
 
-    final_col = pow( final_col, vec3( 0.88 ) );
+    final_col = pow( max( final_col, 0.0 ), vec3( 0.88 ) );
     final_col /= 1.0 + 0.60 * max( final_col.r, max( final_col.g, final_col.b ) ); // over-bright tail (final review)
     fragColor = vec4( clamp( final_col, 0.0, 1.0 ), 1.0 );
 }

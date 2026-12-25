@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
 """Write chain scenes (composed continuous transforms) to src/<Name>.glsl.
-Each spec: name, one-line description of the chain, GLSL chain body."""
+Each spec: name, one-line description of the chain, GLSL chain body.
+
+Behind its scenes (25.12.2026): twelve of them were edited in src/ since; a run takes those edits back.
+"""
 import io, os
 SP = os.path.dirname(os.path.abspath(__file__))
 M = "uv = mirrorUV(uv);"

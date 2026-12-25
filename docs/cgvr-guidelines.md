@@ -40,12 +40,12 @@ Same tokens are not enough where a program searches the shader *text*. These con
 
 | Who | Reads | How |
 |---|---|---|
-| `EffectShader::parseChainSource()` | `// @chainclasses`, `// @chainord`, `// @chainss`, `// @chainopening` | whole comment lines, never wrapped (`cgvr_format.py`) |
-| `EffectShader::parseChainSource()` | `int permCode( int i ) { ... return N; ... }` | `returnedValues()`: the definition however it is wrapped |
-| `EffectShader::parseChainSource()` | `const float chainAP = 0.4752;` (frozen likes) | lines starting with `const float `; these names mirror the knob uniforms and are not renamed |
+| `ChainSource::parseLine()` | `// @chainclasses`, `// @chainord`, `// @chainss`, `// @chainopening` | whole comment lines, never wrapped (`cgvr_format.py`) |
+| `ChainSource` constructor | `int permCode( int i ) { ... return N; ... }` | `returnedValues()`: the definition however it is wrapped |
+| `ChainSource::parseLine()` | `const float chainAP = 0.4752;` (frozen likes) | lines starting with `const float `; these names mirror the knob uniforms and are not renamed |
 | `EffectShader::usesSceneLod()` | a `textureLod( tex0, ... )` call | `callsWithFirstArg()`: spaces between name, parenthesis and argument do not matter |
-| `EffectShader` constructor | `// @chainbake`, `// @chain3d` | substring of a comment line |
-| `EffectShader::isWalkingLab()` (`sourceHasWalk()`) | the `uniform float walkHost` declaration and a `// @chainclasses ` line | `declaresWalkHost()`: any spaces between the three words; the chain lab files only |
+| `ChainSource` constructor | `// @chainbake`, `// @chain3d` | substring of a comment line |
+| `EffectShader::isWalkingLab()` (`ChainSource::walks()`) | the `uniform float walkHost` declaration and a `// @chainclasses ` line | `declaresWalkHost()`: any spaces between the three words; the chain lab files only |
 | `shaderVariantStart()` (`shader_setup.cpp`) | the `#version` line | a variant's `#define`s go in after the first line, so `#version` stays first and the file header follows it |
 | `Tools/make_catalog.py` | the file header's `@brief` and description | `header_comment()`: the banner skipped, `@author` dropped |
 | `Tools/scenegen/register_new.py` | `uniform float <knob>P;` | `uniform\s+float\s+(\w+P)\s*;` |
@@ -110,7 +110,7 @@ this is not written. Generated shaders get their names when they are written (`g
 | Local variables are lower case | `N`, `L`, `P`, `R`, `V`, `ND`, `R2` ... stay | The vectors of shading maths (normal, light, point, reflection); lower case they would clash with the scalar or 2D namesakes in the same function (`p`, `n`) |
 | Constants are written like `MaxNum` | One upper-case letter with digits (`E`, `M2`, `R0`) stays | Same notation, nothing to gain |
 | — | Uniforms, `in`/`out` variables, buffer blocks and struct members keep their names | They are the interface to the app, the presets, the other shader stage and the tools |
-| Constants are written like `MaxNum` | `const float chainAP = 0.47;` (frozen likes) keeps its name | `EffectShader::parseChainSource()` reads it under the knob's name |
+| Constants are written like `MaxNum` | `const float chainAP = 0.47;` (frozen likes) keeps its name | `ChainSource::parseLine()` reads it under the knob's name |
 | Functions are lowerCamelCase | `permCode` and `main` are kept as they are | `EffectShader` reads `permCode` by name; `main` is GLSL's |
 | — | Parameters are not renamed | The guidelines give no rule for them |
 | — | 92 locals keep their name | The new name would also be a parameter, a file-scope name or a macro word somewhere in the file: a rename there could change what a name refers to |
@@ -193,7 +193,7 @@ The rewrite changes no code token except parameter names: 24 declarations took t
 (`GpuSims::stepFluid( a, f )` was defined as `( audio, f )`), because a block can only document one set of names. A
 parameter documented above the declaration and above the definition is kept once, above the declaration. A comment
 that trailed a function (`int numV() { ... } ///< ...`) now stands above it. Declarations of two or three variables
-that needed a comment each were split (`int texW = 0, texH = 0;`), the `PassProg` locations of `EffectShader.cpp` share
+that needed a comment each were split (`int texW = 0, texH = 0;`), the `PassProg` locations of `ChainPasses.cpp` share
 one comment as a Doxygen member group, and `Uniform.h`'s include guard is `UNIFORM_H` (names with two leading
 underscores are reserved).
 

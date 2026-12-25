@@ -46,7 +46,8 @@
  *                     socket, print the result and exit with 0 or 1. No window, no audio device.
  *   - `-k <file>`     score cues from a file (CueReceiver.h, ScoreCueFile): a generator's bars,
  *                     sections, drops and key, timed by the `-w`/`-x` WAV -- a batch render follows
- *                     the score instead of guessing it.
+ *                     the score instead of guessing it. With `track.cues.tsv` it reads the notes and
+ *                     layers of `track.notes.tsv` too (docs/score-notes.md).
  *   - `-e <audio>`    VIDEO EXPORT (VideoExport.h): render the preset (-c) to this audio file (any
  *                     format ffmpeg reads) as an mp4 with the audio muxed in, on a frame clock --
  *                     constant frame rate, as fast as the GPU allows -- then exit (0 done, 1
@@ -81,10 +82,12 @@
 #include "ScheduleSim.h"
 #include "SettingsFile.h"
 #include "EffectShader.h"
+#include "ChainSource.h"
 #include "CueReceiver.h"
 #include "ShaderForgeMain.h"
 #include "ShaderModScan.h"
 #include "VideoExport.h"
+#include "coreclock.h"
 
 #include <QtWidgets/QApplication>
 #include <QtGui/QIcon>
@@ -226,7 +229,8 @@ void commandlineerror( char *cmd, char *parm )
                      "-x <wav>      batch render: record this WAV deterministically to an mp4\n"
                      "              (recordings\\rec_*), then exit automatically\n"
                      "-k <file>     score cues for the -w/-x WAV: one line per OSC cue,\n"
-                     "              tab-separated: seconds, /phos/bar|beat|section|key|drop, args\n"
+                     "              tab-separated: seconds, /phos/bar|beat|section|key|drop, args;\n"
+                     "              track.notes.tsv beside track.cues.tsv is read with it\n"
                      "-e <audio>    video export: render the preset (-c) to this audio file\n"
                      "              (wav/mp3/ogg/flac/...) as an mp4 with the audio, constant\n"
                      "              frame rate, as fast as the GPU allows; then exit\n"
@@ -583,18 +587,19 @@ static int runKnobClock( const char *jobs )
     return 0;
 }
 
-/**  `--modslots <list>`: the constants the modulation moves in each listed fragment shader.
+/**  `--modslots <list> [n]`: the constants the modulation moves in each listed fragment shader.
  *
- * The list holds one path a line.  Printed per shader: its path and the chosen constants, "<value> in <function>",
- * tab-separated (modscan::Scan::pickLiterals(), as EffectShader::prepareModulation() chooses them) -- to compare the
- * choices of two revisions of the scan.
+ * The list holds one path a line.  Printed per shader: its path and the chosen constants, "<slot>: <value> in
+ * <function>", tab-separated (modscan::Scan::pickLiterals(), as EffectShader::prepareModulation() chooses them) -- to
+ * compare the choices of two revisions of the scan.
  *
  * @param list  Path of the list. (in)
+ * @param n     How many numbers a shader: 12 is what the program takes. (in)
  *
  * @return
  *   0; 2 if the list cannot be read.
  **/
-static int runModSlots( const char *list )
+static int runModSlots( const char *list, size_t n )
 {
     std::ifstream in( list, std::ios::binary );
     if ( !in )
@@ -615,8 +620,8 @@ static int runModSlots( const char *list )
             continue;
         const modscan::Scan scan( src );
         printf( "%s", line.c_str() );
-        for ( const modscan::Literal &l : scan.pickLiterals( 6 ) )
-            printf( "\t%s in %s", scan.tokens()[l.tok].s.c_str(), l.where.c_str() );
+        for ( const modscan::Literal &l : scan.pickLiterals( n ) )
+            printf( "\t%d: %s in %s", l.slot, scan.tokens()[l.tok].s.c_str(), l.where.c_str() );
         printf( "\n" );
     }
     return 0;
@@ -674,7 +679,7 @@ static void cloakWindow( QWidget &window )
  * selecting between alternate modes (see the file-level
  *
  * @sideeffects
- *   Changes EffectShader::M_ChainRunner.
+ *   Changes ChainSource::M_ChainRunner.
  **/
 int main( int argc, char *argv[] )
 {
@@ -686,7 +691,7 @@ int main( int argc, char *argv[] )
         return runKnobClock( argv[2] );
     // --modslots: the constants the modulation moves in each listed shader (no window, no settings).
     if ( argc >= 3 && strcmp( argv[1], "--modslots" ) == 0 )
-        return runModSlots( argv[2] );
+        return runModSlots( argv[2], argc >= 4 ? static_cast<size_t>( std::max( 1, atoi( argv[3] ) ) ) : 12 );
 
     // Seed the C-runtime RNG for THIS (main/render) thread. rand() was never
     // seeded anywhere in this codebase, so it always started from the C
@@ -770,6 +775,11 @@ int main( int argc, char *argv[] )
         RenderPipeline::M_SpoutInEnabled = false;
         RenderPipeline::M_VideoPath.clear();
         fullscreen = false;
+        // Every engine timer runs on the video's frames, from before the first of them is made.  The photo's and the
+        // first scene's clocks start with the pipeline: until 25.12.2026 the frame clock began with the first frame,
+        // and the seconds the program had taken to load counted as show -- the first change of the photo and of the
+        // scene came the earlier the slower the start, and a song exported twice gave two videos.
+        EngineClock::startVirtual();
     }
 
     // Kiosk logging: send stderr (shader status, device reconnects, errors) to a
@@ -830,7 +840,7 @@ int main( int argc, char *argv[] )
     else if ( GLwidget::M_FrameDivisor > 1 )
         fmt.setSwapInterval( GLwidget::M_FrameDivisor );
     QSurfaceFormat::setDefaultFormat( fmt );
-    EffectShader::M_ChainRunner = true; // chain labs as passes (Engine/ChainPass); the editor keeps the uber-shaders
+    ChainSource::M_ChainRunner = true; // chain labs as passes (Engine/ChainPass); the editor keeps the uber-shaders
 
     // The normal windowed-app path: build the Qt application and its single top-level
     // window, then either show it windowed or on the chosen fullscreen monitor.

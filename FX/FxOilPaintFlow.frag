@@ -648,7 +648,7 @@ void main( void )
 
     vec3 c2 = sample( 0, 0, delta );
 
-    c2 -= pow( c2, vec3( 0.2126, 0.7152, 0.0722 ) ) * pow( dot( lumi, vc * vc + hc * hc ), 0.5 );
+    c2 -= pow( max( c2, 0.0 ), vec3( 0.2126, 0.7152, 0.0722 ) ) * pow( dot( lumi, vc * vc + hc * hc ), 0.5 );
 
 
     uv = uv + delta;

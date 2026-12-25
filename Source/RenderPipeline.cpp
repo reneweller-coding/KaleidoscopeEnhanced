@@ -23,6 +23,8 @@
 #include <cstring>
 #include <string>
 #include "RenderPipeline.h"
+#include "ChainLab.h"
+#include "ChainMemory.h"
 #include "PlatformQt.h"
 #include "PhotoDepth.h"
 #include "SettingsFile.h"
@@ -125,6 +127,7 @@ bool RenderPipeline::M_PictureGuard = DefaultPictureGuard;
 bool  RenderPipeline::M_ContinuityWatch = true;
 float RenderPipeline::M_DrumLight = 1.f;
 float RenderPipeline::M_MusicLight = 1.f;
+bool  RenderPipeline::M_ShipStories = true;
 
 bool RenderPipeline::hdrBuffers()
 {
@@ -249,17 +252,80 @@ static bool scriptedRun()
     return Scripted || RenderPipeline::M_FrameStep > 0.f;
 }
 
+/**  The settings key of one of a preset's memories.
+ *
+ * @param group   What it remembers: "history" (the scenes shown) or "stories" (the ships' stories). (in)
+ * @param preset  The preset name (ConfigurationName). (in)
+ *
+ * @return
+ *   "<group>/<preset>", with any slash in the name made '_' (a slash would open a group).
+ **/
+static QString memoryKey( const char *group, QString preset )
+{
+    preset.replace( QChar( '/' ), QChar( '_' ) ).replace( QChar( '\\' ), QChar( '_' ) );
+    return QString::fromLatin1( group ) + "/" + preset;
+}
+
 /**  The settings key of a preset's scene memory.
  *
  * @param preset  The preset name (ConfigurationName). (in)
  *
  * @return
- *   "history/<preset>", with any slash in the name made '_' (a slash would open a group).
+ *   "history/<preset>", see memoryKey().
  **/
-static QString historyKey( QString preset )
+static QString historyKey( const QString &preset )
 {
-    preset.replace( QChar( '/' ), QChar( '_' ) ).replace( QChar( '\\' ), QChar( '_' ) );
-    return "history/" + preset;
+    return memoryKey( "history", preset );
+}
+
+/**  The settings key of where the ships' stories stand in a preset.
+ *
+ * @param preset  The preset name (ConfigurationName). (in)
+ *
+ * @return
+ *   "stories/<preset>", see memoryKey().
+ **/
+static QString storiesKey( const QString &preset )
+{
+    return memoryKey( "stories", preset );
+}
+
+/**  Reads one of a preset's memories: names in one line, separated by '|'.
+ *
+ * @param key  Its settings key (historyKey(), storiesKey()). (in)
+ *
+ * @return
+ *   The names, in the order they were stored; empty when there are none yet.
+ **/
+static std::vector<std::string> loadMemory( const QString &key )
+{
+    QSettings                s( SettingsFile::path(), QSettings::IniFormat );
+    std::vector<std::string> names;
+    for ( const QString &n : s.value( key ).toString().split( QChar( '|' ), Qt::SkipEmptyParts ) )
+        names.push_back( n.toStdString() );
+    return names;
+}
+
+/**  A preset's memory as Qt's list, to be joined for the settings file.
+ *
+ * @param names  The names. (in)
+ *
+ * @return
+ *   The same names in the same order.
+ **/
+static QStringList nameList( const std::vector<std::string> &names )
+{
+    QStringList list;
+    for ( const std::string &n : names )
+        list << QString::fromStdString( n );
+    return list;
+}
+
+bool RenderPipeline::shipStories()
+{
+    if ( qEnvironmentVariableIsSet( "KALEIDO_SHIP_STORIES" ) )
+        return qEnvironmentVariable( "KALEIDO_SHIP_STORIES" ).toFloat() > 0.f;
+    return M_ShipStories;
 }
 
 void RenderPipeline::loadSettings()
@@ -299,6 +365,8 @@ void RenderPipeline::loadSettings()
     M_MusicLight = clampParam( s.value( "musicLight", 1.0 ).toFloat(), 0.f, 2.f );
     if ( qEnvironmentVariableIsSet( "KALEIDO_MUSIC_LIGHT" ) )
         M_MusicLight = clampParam( qEnvironmentVariable( "KALEIDO_MUSIC_LIGHT" ).toFloat(), 0.f, 2.f );
+    // The ships' stories (VoyagePlanner.h): on unless the ini or KALEIDO_SHIP_STORIES=0 says off (shipStories()).
+    M_ShipStories = s.value( "shipStories", M_ShipStories ).toBool();
     // The modulation (Modulation.h, docs/engine-internals.md (74)): on unless the ini or KALEIDO_MOD=0 says off;
     // KALEIDO_MOD=<amount> scales it for a test run.  Never in a frozen comparison run (a picture against a picture).
     EffectShader::M_ModOn = s.value( "modulation", true ).toBool();
@@ -311,6 +379,11 @@ void RenderPipeline::loadSettings()
     }
     if ( freezeTime() >= 0.f )
         EffectShader::M_ModOn = false;
+    // The music patch (MusicPatch.h, docs/engine-internals.md (120)): times each preset's modAmount.
+    // KALEIDO_MUSIC_PLAY=<factor> for one run.
+    EffectShader::M_MusicPlay = clampParam( s.value( "musicPlay", 1.0 ).toFloat(), 0.f, 2.f );
+    if ( qEnvironmentVariableIsSet( "KALEIDO_MUSIC_PLAY" ) )
+        EffectShader::M_MusicPlay = clampParam( qEnvironmentVariable( "KALEIDO_MUSIC_PLAY" ).toFloat(), 0.f, 2.f );
     // 16-bit intermediates (docs/engine-internals.md (70)): read here, used from the first pipeline on (hdrBuffers()).
     M_HdrBuffers = s.value( "hdrBuffers", M_HdrBuffers ).toBool();
     setStereoMode( s.value( "stereoMode", M_StereoMode ).toInt() ); // 0..5; anything else is off
@@ -323,11 +396,11 @@ void RenderPipeline::loadSettings()
     setRenderScaleMax( s.value( "renderScaleMax", M_RenderScaleMax ).toFloat() );
     // The chain labs' coordinate grid relative to the frame: 0.5 computes a
     // quarter of the chain (for weak GPUs), read back bilinearly.
-    EffectShader::M_ChainScale = clampParam( s.value( "chainScale", EffectShader::M_ChainScale ).toFloat(), 0.5f, 1.f );
-    M_ChainScaleIni = EffectShader::M_ChainScale; // the quality profile may lower the session's value
-    EffectShader::M_ChainSS = s.value( "chainSupersample", true ).toBool();
+    ChainPasses::M_ChainScale = clampParam( s.value( "chainScale", ChainPasses::M_ChainScale ).toFloat(), 0.5f, 1.f );
+    M_ChainScaleIni = ChainPasses::M_ChainScale; // the quality profile may lower the session's value
+    ChainPasses::M_ChainSS = s.value( "chainSupersample", true ).toBool();
     if ( qEnvironmentVariableIsSet( "KALEIDO_CHAIN_SCALE" ) )
-        EffectShader::M_ChainScale = clampParam( qEnvironmentVariable( "KALEIDO_CHAIN_SCALE" ).toFloat(), 0.5f, 1.f );
+        ChainPasses::M_ChainScale = clampParam( qEnvironmentVariable( "KALEIDO_CHAIN_SCALE" ).toFloat(), 0.5f, 1.f );
 
     // Taste learning: PER-PRESET per-shader selection-weight factors (keys
     // "<Preset>/<file>"), decayed toward 1.0 a little on every start so old
@@ -378,29 +451,29 @@ void RenderPipeline::loadSettings()
             M_Taste[k] = v;
     }
     s.endGroup();
-    // The chain labs' taste per class (EffectShader::M_ClassTaste), fading
+    // The chain labs' taste per class (ChainMemory::M_ClassTaste), fading
     // toward neutral by the same 3 % per start: an old like slowly wears off.
-    EffectShader::M_ClassTaste.clear();
+    ChainMemory::M_ClassTaste.clear();
     s.beginGroup( "classTaste" );
     for ( const QString &k : s.allKeys() ) // recursive: knob/class
     {
         float v = clampParam( s.value( k, 1.f ).toFloat(), 0.6f, 1.6f );
         v = 1.f + ( v - 1.f ) * 0.97f;
         if ( fabsf( v - 1.f ) > 0.01f )
-            EffectShader::M_ClassTaste[k.toStdString()] = v;
+            ChainMemory::M_ClassTaste[k.toStdString()] = v;
     }
     s.endGroup();
-    // When the viewer last saw each chain class (EffectShader::M_ClassSeen):
+    // When the viewer last saw each chain class (ChainMemory::M_ClassSeen):
     // the labs' walk prefers the classes not seen for hours.  Not in a
     // scripted run, which must not depend on the clock or this file.
-    EffectShader::M_ClassSeen.clear();
-    EffectShader::M_ClassSeenDirty.clear();
-    EffectShader::M_ClassNovelty = !scriptedRun();
-    if ( EffectShader::M_ClassNovelty )
+    ChainMemory::M_ClassSeen.clear();
+    ChainMemory::M_ClassSeenDirty.clear();
+    ChainMemory::M_ClassNovelty = !scriptedRun();
+    if ( ChainMemory::M_ClassNovelty )
     {
         s.beginGroup( "classSeen" );
         for ( const QString &k : s.allKeys() ) // recursive: knob/class
-            EffectShader::M_ClassSeen[k.toStdString()] = s.value( k, 0.0 ).toDouble();
+            ChainMemory::M_ClassSeen[k.toStdString()] = s.value( k, 0.0 ).toDouble();
         s.endGroup();
     }
 }
@@ -459,14 +532,21 @@ void RenderPipeline::saveHistory( const std::vector<std::string> &names ) const
 {
     if ( scriptedRun() )
         return;
-    QStringList list;
-    for ( const std::string &n : names )
-        list << QString::fromStdString( n );
-    QSettings s( SettingsFile::path(), QSettings::IniFormat );
+    const QStringList list = nameList( names );
+    QSettings         s( SettingsFile::path(), QSettings::IniFormat );
     s.setValue( historyKey( m_presetName ), list.join( QChar( '|' ) ) );
-    for ( const std::string &k : EffectShader::M_ClassSeenDirty )
-        s.setValue( "classSeen/" + QString::fromStdString( k ), EffectShader::M_ClassSeen[k] );
-    EffectShader::M_ClassSeenDirty.clear();
+    for ( const std::string &k : ChainMemory::M_ClassSeenDirty )
+        s.setValue( "classSeen/" + QString::fromStdString( k ), ChainMemory::M_ClassSeen[k] );
+    ChainMemory::M_ClassSeenDirty.clear();
+    s.sync();
+}
+
+void RenderPipeline::saveStories( const std::vector<std::string> &list ) const
+{
+    if ( scriptedRun() )
+        return;
+    QSettings s( SettingsFile::path(), QSettings::IniFormat );
+    s.setValue( storiesKey( m_presetName ), nameList( list ).join( QChar( '|' ) ) );
     s.sync();
 }
 
@@ -482,15 +562,17 @@ QList<QPair<QString, QVariant>> RenderPipeline::lookSettings()
         { "continuityWatch", M_ContinuityWatch },
         { "drumLight", M_DrumLight },
         { "musicLight", M_MusicLight },
+        { "shipStories", M_ShipStories },
         { "hdrBuffers", M_HdrBuffers },
         { "modulation", EffectShader::M_ModOn },
+        { "musicPlay", EffectShader::M_MusicPlay },
         { "modAmount", EffectShader::M_ModUser },
         { "stereoMode", M_StereoMode },
         { "stereoDepth", M_StereoDepth },
         { "renderScale", M_RenderScale },
         { "renderScaleMax", M_RenderScaleMax },
         { "chainScale", M_ChainScaleIni },
-        { "chainSupersample", EffectShader::M_ChainSS },
+        { "chainSupersample", ChainPasses::M_ChainSS },
         // Written back even when empty (by 'k'), so the key is visible in the file for anyone who wants to point
         // the visualizer at their own pictures without hunting through documentation for its name.
         { "imageDirectory", M_ImageDirUser },
@@ -738,20 +820,19 @@ void RenderPipeline::start( int width, int height )
     {
         return i < m_effectTextures.size()
                && ( m_effectTextures[i]->isCompiled()
-                    || shaderPrebuildReady( m_effectTextures[i]->fragmentFile()
-                                                ? m_effectTextures[i]->fragmentFile()
-                                                : m_effectTextures[i]->fragmentName() ) );
+                    || ( m_effectTextures[i]->prepared() && m_effectTextures[i]->hasFile()
+                         && shaderPrebuildReady( m_effectTextures[i]->fragmentFile() ) ) );
     } );
+    m_scheduler.setStories( shipStories() );
     if ( !scriptedRun() )
     {
-        QSettings                s( SettingsFile::path(), QSettings::IniFormat );
-        std::vector<std::string> names;
-        for ( const QString &n :
-              s.value( historyKey( m_presetName ) ).toString().split( QChar( '|' ), Qt::SkipEmptyParts ) )
-            names.push_back( n.toStdString() );
-        m_scheduler.setHistory( names );
+        m_scheduler.setHistory( loadMemory( historyKey( m_presetName ) ) );
         m_scheduler.setHistoryCallback( [this]( const std::vector<std::string> &n )
         { saveHistory( n ); } );
+        // ... and where the ships' stories stood: this evening goes on where the last one ended.
+        m_scheduler.setStoryMemory( loadMemory( storiesKey( m_presetName ) ) );
+        m_scheduler.setStoryCallback( [this]( const std::vector<std::string> &l )
+        { saveStories( l ); } );
     }
     m_scheduler.reset();
 
@@ -817,6 +898,7 @@ void RenderPipeline::simulateBegin()
     m_simSeen.assign( m_effectTextures.size(), 0 );
     m_scheduler.setReadyCallback( [this]( unsigned int i )
     { return i < m_simSeen.size() && m_simSeen[i] != 0; } );
+    m_scheduler.setStories( shipStories() );
     m_scheduler.reset();
 }
 
@@ -984,6 +1066,8 @@ RenderPipeline::~RenderPipeline()
     cleanTextures();
     cleanShaderPrograms();
     delete m_mesh;
+    if ( EffectShader::M_Voices == &m_voices )
+        EffectShader::M_Voices = nullptr;
 }
 
 void RenderPipeline::cleanTextures()
@@ -1433,7 +1517,7 @@ int RenderPipeline::requestSceneChange( bool userSkip )
     if ( userSkip && m_scheduler.actTexture() < m_effectTextures.size() )
         bumpClassTaste( m_effectTextures[m_scheduler.actTexture()],
                         m_scheduler.actElapsedSec() < 10.f ? 0.92f : 0.96f );
-    EffectShader::noCarryOver(); // skipped: the next lab must not take this chain over
+    ChainLab::noCarryOver(); // skipped: the next lab must not take this chain over
     m_scheduler.requestChange( true );
     return 0;
 }
@@ -1578,8 +1662,8 @@ void RenderPipeline::forceScene( int idx )
     if ( idx < 0 || idx >= static_cast<int>( m_effectTextures.size() ) )
         return;
     if ( M_Pinned || M_Freeze )
-        return;                  // same handbrakes as requestSceneChange
-    EffectShader::noCarryOver(); // a scene picked by hand comes as it was rolled
+        return;              // same handbrakes as requestSceneChange
+    ChainLab::noCarryOver(); // a scene picked by hand comes as it was rolled
     m_scheduler.forceScene( idx );
 }
 
@@ -2001,7 +2085,7 @@ void RenderPipeline::trackRating()
             if ( m_rateOnArrival )
             {
                 m_rateOnArrival = false;
-                EffectShader::noCarryOver();
+                ChainLab::noCarryOver();
                 m_scheduler.requestChange( false );
             }
         }
@@ -2046,7 +2130,7 @@ bool RenderPipeline::startRating( float secs )
     m_rateOnArrival = false;
     if ( first >= 0 )
     {
-        EffectShader::noCarryOver();
+        ChainLab::noCarryOver();
         m_scheduler.forceScene( first );
     }
     fprintf( stderr, "RATING: started in %s, %.0f s per scene\n", qPrintable( m_presetName ), m_rateSecs );
@@ -2142,7 +2226,7 @@ int RenderPipeline::rateScene( const QString &verdict, const QString &key, QStri
         m_rateOnArrival = true;
     else
     {
-        EffectShader::noCarryOver();
+        ChainLab::noCarryOver();
         m_scheduler.requestChange( false );
     }
     return 0;
@@ -2192,7 +2276,7 @@ bool RenderPipeline::undoRating( QString *scene )
     if ( m_rating )
     {
         m_rateShown.remove( base );
-        EffectShader::noCarryOver();
+        ChainLab::noCarryOver();
         m_scheduler.forceScene( u.idx );
         m_rateForced = u.idx;
         m_rateOnArrival = false;
@@ -2378,16 +2462,16 @@ void RenderPipeline::beginFrame( const AudioFeatures &audio )
         { return roomAhead || i == nextTex || !programBudgeted( m_effectTextures[i] ); };
         auto background = [&]( EffectShader *s ) -> bool
         {
-            return s->plainFragment() && s->fragmentFile() && !strstr( s->fragmentFile(), "Scene3D" )
+            return s->plainFragment() && s->hasFile() && !strstr( s->fragmentName(), "Scene3D" )
                    && shaderPrebuildAvailable();
         };
         if ( !warmed && shaderPrebuildPoll() < 4 )
         {
             auto want = [&]( EffectShader *s ) -> bool
             {
-                if ( !s || s->isCompiled() || !s->plainFragment() || !s->fragmentFile() )
+                if ( !s || s->isCompiled() || !s->plainFragment() || !s->hasFile() )
                     return false;
-                if ( strstr( s->fragmentFile(), "Scene3D" ) )
+                if ( strstr( s->fragmentName(), "Scene3D" ) )
                     return false;
                 return shaderPrebuildStart( s->fragmentFile() );
             };
@@ -2419,7 +2503,10 @@ void RenderPipeline::beginFrame( const AudioFeatures &audio )
             for ( size_t i = 0; i < m_effectTextures.size(); ++i )
             {
                 EffectShader *s = m_effectTextures[i];
-                if ( !s->isCompiled() && background( s ) && ahead( i ) && shaderPrebuildReady( s->fragmentFile() ) )
+                // (prepared() first: asking a scene for its file reads it through, and this asks all of them -- the
+                // first frame after an update stood for half a minute, 25.12.2026)
+                if ( !s->isCompiled() && background( s ) && ahead( i ) && s->prepared()
+                     && shaderPrebuildReady( s->fragmentFile() ) )
                 {
                     s->ensureCompiled(); // cache hit: instant
                     M_WarmLabel = QStringLiteral( "glsl " ) + QString::fromLocal8Bit( s->fragmentName() );
@@ -2444,7 +2531,7 @@ void RenderPipeline::beginFrame( const AudioFeatures &audio )
                 if ( !s->isCompiled() )
                 {
                     // a background build in flight: wait for it instead of blocking
-                    if ( s->plainFragment() && s->fragmentFile() && shaderPrebuildStart( s->fragmentFile() )
+                    if ( s->plainFragment() && s->hasFile() && shaderPrebuildStart( s->fragmentFile() )
                          && !shaderPrebuildReady( s->fragmentFile() ) )
                         continue;
                     s->ensureCompiled();
@@ -2488,7 +2575,7 @@ int RenderPipeline::programBudget()
 
 bool RenderPipeline::programBudgeted( EffectShader *s )
 {
-    return s->plainFragment() && s->fragmentFile() && !strstr( s->fragmentFile(), "Scene3D" ) && !s->isWalkingLab();
+    return s->plainFragment() && s->hasFile() && !strstr( s->fragmentName(), "Scene3D" ) && !s->isWalkingLab();
 }
 
 void RenderPipeline::trimProgramResidency()
@@ -2503,6 +2590,15 @@ void RenderPipeline::trimProgramResidency()
     if ( static_cast<size_t>( nxt ) < m_effectTextures.size() )
         m_progLastUse[m_effectTextures[nxt]] = m_progUseClock;
 
+    // One built while the modulation was switched off is built again before it is shown next.
+    for ( size_t i = 0; i < m_effectTextures.size(); ++i )
+        if ( m_effectTextures[i]->outdated() && programBudgeted( m_effectTextures[i] )
+             && i != static_cast<size_t>( act ) && i != static_cast<size_t>( nxt ) )
+        {
+            m_effectTextures[i]->cleanShaderPrograms();
+            m_progLastUse.remove( m_effectTextures[i] );
+            break; // (one a frame)
+        }
     int resident = 0;
     for ( EffectShader *s : m_effectTextures )
         if ( s->isCompiled() && programBudgeted( s ) )
@@ -2721,9 +2817,10 @@ void RenderPipeline::applyTransportModifiers( const AudioFeatures &audio, float 
     EffectShader::M_Frozen = M_Freeze || freezeTime() >= 0.f; // the walk and the 3D flight never move in a comparison
                                                               // run
     // Every preset has its own pipeline (GLwidget builds them all at the start): the one that draws says how calm.
-    EffectShader::M_CalmFadeMin = m_scheduler.sceneFadeMin();
+    ChainLab::M_CalmFadeMin = m_scheduler.sceneFadeMin();
     EffectShader::M_ModAmount = m_modAmount; // the modulation's character is the preset's too
     EffectShader::M_ModRate = m_modRate;
+    EffectShader::M_Voices = &m_voices;
     EffectShader::M_FreezeTime = freezeTime();
     // the fixed frames step the scenes' own fields too (stepState()): 1/120 s each, 0 while waiting for programs
     EffectShader::M_FixedDt = freezeTime() >= 0.f && !M_Freeze ? timeSinceLastFrameSec : -1.f;
@@ -2826,7 +2923,6 @@ AudioFeatures RenderPipeline::conditionAudio( const AudioFeatures &audio, float 
     // too, and whatever of it the offline WAV has reached goes in first.  buildSchedulerTick() reads the same frame.
     // A cue arrives on the audio's own timing -- with a feature delay (latency below zero) it waits as long as the
     // analysis does, or the scheduler would cut on a drop the ear has not heard yet (FeatureDelay.h).
-    ScoreCueFile::instance().setDelay( featureDelay() );
     ScoreCues::instance().setDelay( featureDelay() );
     ScoreCueFile::instance().feed();
     m_cueFrame = ScoreCues::instance().drain( timeSinceLastFrameSec );
@@ -2853,8 +2949,7 @@ AudioFeatures RenderPipeline::conditionAudio( const AudioFeatures &audio, float 
 
     AudioConditioner::Context ac_ctx;
     ac_ctx.cueBar = m_cueFrame.live && m_cueFrame.downbeat;
-    // The conditioner's day cycle is 280 s; a whole number of them keeps its phase while the float stays exact.
-    ac_ctx.globalTime = static_cast<float>( std::fmod( m_globaltime, 280.0 * 1000.0 ) );
+    ac_ctx.globalTime = m_globaltime;
     ac_ctx.trailDepth3D = m_trailDepth3D;
     ac_ctx.meshUp = m_meshUp;
     ac_ctx.calm = M_CalmMotion;
@@ -2875,6 +2970,18 @@ AudioFeatures RenderPipeline::conditionAudio( const AudioFeatures &audio, float 
         fprintf( stderr, "AUDIO: conditioned %s is not finite - conditioner reset\n", bad );
         m_audioConditioner.reset();
         out = m_audioConditioner.update( in, timeSinceLastFrameSec, ac_ctx );
+    }
+    // the music as voices, for the scenes it plays (MusicPatch.h)
+    m_voices.step( out, timeSinceLastFrameSec, M_Reactivity );
+    // KALEIDO_VOICE_LOG=<file>: the voices frame by frame, for measurements
+    static FILE *const VoiceLog =
+        qEnvironmentVariableIsSet( "KALEIDO_VOICE_LOG" ) ? fopen( getenv( "KALEIDO_VOICE_LOG" ), "w" ) : nullptr;
+    if ( VoiceLog )
+    {
+        fprintf( VoiceLog, "%.4f\t%.3f", m_voices.heard(), m_voices.calm() );
+        for ( int v = 0; v < musicpatch::VOICE_COUNT; ++v )
+            fprintf( VoiceLog, "\t%.3f\t%.2f", m_voices.value( v ), m_voices.alive( v ) );
+        fputc( '\n', VoiceLog );
     }
     return out;
 }
@@ -2978,6 +3085,11 @@ void RenderPipeline::updateImageState( float timeSinceLastFrameSec )
             // loadNewTexture( temp );
             m_waitForImageToLoad = true;
             m_triggerImageload = true;
+            // A video export waits for the photo (15 s at most), as it does for a model and for a program: the loader
+            // works in real time, so the machine's speed decided how many frames later the photo came and by which
+            // moment's mood it was chosen.
+            for ( int ms = 0; EngineClock::isVirtual() && m_triggerImageload && ms < 15000; ms += 5 )
+                QThread::msleep( 5 );
 
 
             m_interpolationTexture = 1.0;
@@ -3418,9 +3530,9 @@ SceneScheduler::Tick RenderPipeline::buildSchedulerTick( const AudioFeatures &au
     // it touches when cues are live, and why it touches exactly those four, are in the header.
     // The cues were drained in conditionAudio(), which runs first every frame.
     applyScoreCues( m_cueFrame, m_cueBridge, sched_tick );
-    EffectShader::M_CueLive = m_cueBridge.wasLive; // the chain walk follows the same counters
-    EffectShader::M_CueSections = sched_tick.sectionCount;
-    EffectShader::M_CueDrops = sched_tick.dropCount;
+    ChainLab::M_CueLive = m_cueBridge.wasLive; // the chain walk follows the same counters
+    ChainLab::M_CueSections = sched_tick.sectionCount;
+    ChainLab::M_CueDrops = sched_tick.dropCount;
     m_scheduler.tick( sched_tick );
     trackRating();
 
@@ -3560,7 +3672,7 @@ void RenderPipeline::stepSimulations( const AudioFeatures &audio, float timeSinc
             glActiveTexture( GL_TEXTURE0 );
         }
         m_cfx.retireIdle( static_cast<float>( m_globaltime ) );
-        EffectShader::retireIdleChainTextures(); // chain labs not shown for 25 s give their coordinate textures back
+        IdleTextures::retire(); // chain labs not shown for 25 s give their coordinate textures back
     }
 
     // ---- Previous-frame feedback (opt-in via texPrevFrame) ----
