@@ -1,18 +1,19 @@
 //@doc
  * @brief GOLDBERG KALEIDO SHELL: a shell of facets round the eye -- mostly six-sided, a few with five or seven, like a
- * Goldberg polyhedron grown from the sunflower's spiral lattice -- every facet a little kaleidoscope of the photo; the
- * eye circles inside the shell.  The facets are the cells round the points of a spherical Fibonacci lattice: the
- * nearest point to a view direction is found directly (Keinert's inverse mapping), the second nearest by checking
- * its neighbours, and the cell's edge lies where the two are equally near.  In each cell the direction is folded
- * six ways about the cell's point and read from the photo.  The photo's own colours, calmed toward one colour family.
+ * Goldberg polyhedron grown from the sunflower's spiral lattice -- and every facet is a flat pane with a kaleidoscope of its own,
+ * five or six mirrors round its middle, held by lead.  The eye turns slowly inside the shell, and a lamp goes round with
+ * it.  The facets are the cells round the points of a spherical Fibonacci lattice: the nearest point to a view direction is
+ * found directly (Keinert's inverse mapping), the cell's edge lies where the two nearest are equally near.
  *
  * Audio Reactivity (structure, not only light):
- *   audioSwell   -> the shell's subdivision refines (more and smaller facets, cross-faded between two counts)
- *   audioAdvance -> the eye circles (integrated)
+ *   audioAdvance      -> the eye turns inside the shell (integrated)
+ *   audioPhase        -> the photo turns behind the facets' mirrors (integrated)
+ *   audioSpectrumSlow -> the facets' light: each listens to a band of its own
+ *   audioSwell        -> the gleam on the lead
  *
- * Knobs: facetP (the base number of facets), pieceP (how much of the photo a facet shows), hueP.
+ * Knobs: facetP (the number of facets), pieceP (how much of the photo a facet shows), hueP.
 //@params facetP pieceP
-//@audio audioSwell
+//@audio audioSwell audioSpectrumSlow[32]
 //@body
 /**  The fractional part of a product.
  *
@@ -66,62 +67,29 @@ float inverseSF(vec3 p, float n, out vec3 q, out float gap)
     return j;
 }
 
-/**  The photo's colour calmed toward the colour family.
- *
- * @param photo  The photo's colour. (in)
- * @param fh     The family's hue. (in)
- *
- * @return
- *   The colour.
- **/
-vec3 tone(vec3 photo, float fh)
-{
-    float l = luma(photo);
-    return mix(photo * 1.1, famCol(fh, 0.15 + 0.7 * l) * (0.25 + 1.2 * l), 0.45);
-}
-
-/**  A facet's kaleidoscope for a direction.
- *
- * @param d    The direction. (in)
- * @param n    The number of facets. (in)
- * @param sz   The photo's piece per facet. (in)
- * @param fh   The colour family. (in)
- * @param gap  Returns the gap to the facet's edge. (out)
- *
- * @return
- *   The light.
- **/
-vec3 facet(vec3 d, float n, float sz, float fh, out float gap)
-{
-    vec3 q;
-    float j = inverseSF(d, n, q, gap);
-    vec3 u1 = normalize(cross(q, vec3(0.0, 0.0, 1.0) + vec3(0.3, 0.0, 0.0))), u2 = cross(q, u1);
-    vec2 w = vec2(dot(d, u1), dot(d, u2)) * sqrt(n) * 0.6;
-    float sec = 6.2831853 / 6.0;
-    float a = abs(mod(atan(w.y, w.x) + j, sec) - 0.5 * sec);
-    vec2 k = length(w) * vec2(cos(a), sin(a));
-    float hj = fract(j * 0.618034);
-    return tone(imgLod(k * sz + vec2(0.2 + 0.6 * hj, 0.3 + 0.4 * fract(hj * 7.0)), 0.7), fh);
-}
-
 void main()
 {
     vec2 p = screenP();
-    float fh = famHue();
-    float base = 60.0 + 120.0 * clamp(facetP, 0.0, 1.0);
-    float nf = base * (1.0 + 1.2 * clamp(audioSwell, 0.0, 1.0));
-    float n0 = floor(nf / 20.0) * 20.0, n1 = n0 + 20.0, m = smoothstep(0.2, 0.8, (nf - n0) / 20.0);
-    float sz = 0.3 + 0.4 * clamp(pieceP, 0.0, 1.0);
-    float orbit = 0.03 * sceneTime + 0.12 * audioAdvance;
-    vec3 fw = normalize(vec3(cos(orbit), 0.3 * sin(0.7 * orbit), sin(orbit)));
-    vec3 rt = normalize(cross(fw, vec3(0.0, 1.0, 0.0)));
-    vec3 up = cross(rt, fw);
-    vec3 d = normalize(fw * 0.8 + rt * p.x + up * p.y);
-    float g0, g1;
-    vec3 c0 = facet(d, n0, sz, fh, g0), c1 = facet(d, n1, sz, fh, g1);
-    vec3 col = mix(c0, c1, m);
-    float gap = mix(g0, g1, m);
-    col *= smoothstep(0.0, 0.012, gap);
-    col += famLight(fh, 0.6, 0.5) * exp(-gap / 0.006) * 0.12;
+    float n = floor(mix(26.0, 72.0, facetP)), orbit = 0.030 * sceneTime + 0.10 * audioAdvance, gap;
+    vec3 fw = normalize(vec3(cos(orbit), 0.45 * sin(0.7 * orbit), sin(orbit))), rt = normalize(cross(fw, vec3(0.0, 1.0, 0.0))), up = cross(rt, fw), q;
+    vec3 d = normalize(fw * 0.95 + rt * p.x + up * p.y);
+    float j = inverseSF(d, n, q, gap), hj = fract(j * 0.618034);
+    vec3 u1 = normalize(cross(q, vec3(0.3, 0.0, 1.0))), u2 = cross(q, u1), mean = mirrorMean();
+    // the facet is flat: where the look meets its plane, in units of the facet's radius
+    float size = sqrt(4.0 / n), to = dot(d, q);
+    vec2 w = vec2(dot(d, u1), dot(d, u2)) / (to * size);
+    vec4 r = mirrorWedge(vec4(rot2(6.2831853 * hj + 0.03 * (hj - 0.5) * sceneTime) * w, 1.0 / (0.95 * size), 0.0), j < 0.5 || mod(j, 5.0) > 0.5 ? 6.0 : 5.0);
+    vec2 wander = vec2(0.0157, 0.0139) * sceneTime + 40.0 * vec2(hj, fract(hj * 7.13));
+    vec3 axis = vec3(0.62, 0.18, 0.66);
+    vec4 u = mirrorChamber(r, axis, mirrorPiece(0.95 * size * 0.66, mix(0.3, 1.0, pieceP)), 0.02 * sceneTime + 0.12 * audioPhase + 6.28 * hj, wander);
+    vec3 col = mirrorShine(mirrorPhoto(u, mean), mean), warm = mirrorShine(mirrorTap(vec2(0.5), 7.0), mean);
+    warm = mix(vec3(1.0), warm / max(max(warm.r, max(warm.g, warm.b)), 0.05), 0.65);
+    // a lamp goes round inside the shell; every facet takes its light as a whole, its ground edge a little more
+    vec3 lamp = normalize(fw + 0.8 * cos(0.11 * sceneTime) * rt + 0.6 * sin(0.083 * sceneTime) * up);
+    float lit = pow(max(dot(q, lamp), 0.0), 3.0), band = audioSpectrumSlow[int(floor(24.0 * fract(hj * 3.7)))], e = gap / size;
+    col *= (0.42 + 0.75 * lit) * (0.80 + 0.55 * band);
+    col *= 1.0 + 0.45 * smoothstep(0.17, 0.13, e) - 0.35 * smoothstep(0.075, 0.055, e);
+    float lead = smoothstep(0.050, 0.035, e);
+    col = mix(col, warm * (0.10 + (0.45 + 0.4 * audioSwell) * lit) * (0.4 + 0.6 * smoothstep(0.0, 0.03, e)), lead);
     finish(col);
 }

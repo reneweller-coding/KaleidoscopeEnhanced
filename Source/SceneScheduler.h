@@ -627,6 +627,18 @@ private:
      **/
     float tasteOf( const char *frag ) const { return m_tasteFor ? m_tasteFor( frag ) : 1.f; }
 
+    /**  Whether a scene gains by the overlay that puts mirrors in front of it (FxKaleidoscope).
+     *
+     * @param idx  Index into the texture list. (in)
+     *
+     * @return
+     *   True for ships, stations and rooms and for full flat pictures; false for a scene that is a kaleidoscope
+     *   itself, a lab, a thin or still picture and an index out of range.
+     **/
+    bool suitsMirrors( unsigned int idx ) const;
+    /**  Takes that overlay away from a scene that does not suit it (called every frame by tickFx()). **/
+    void keepMirrorsToTheirScenes();
+
     /**  Find a registered transition by fragment basename (e.g. "Shatter.frag").
      *
      * @param basename  File name without path to look for. (in)

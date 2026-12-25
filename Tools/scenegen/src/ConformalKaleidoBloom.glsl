@@ -1,59 +1,34 @@
 //@doc
- * @brief CONFORMAL KALEIDO BLOOM: a rosette that wells up endlessly out of one point and drains into another -- a
- * source and a sink joined by a Moebius map: w = (z - a) / (z - b) sends the source a to 0 and the sink b to
- * infinity, so in log w (log |w|, arg w) the stream between them is a straight shift.  The rosette lives in those
- * log coordinates, periodic in the shift, so the flow runs forever without a seam: rings bloom out of a, sweep over
- * the frame and close round b.  The mirror fold is taken in arg w, so the petals stay petals all the way.  The
- * photo's own colours, calmed toward one colour family.
+ * @brief CONFORMAL KALEIDO BLOOM: stars well up out of a wreath of springs, run over the picture and drain away into
+ * the sinks between them.  The map f = (z^n - a^n) / (z^n + a^n) has its zeros and its poles in turn on one circle; in
+ * log f the stream between them is a straight shift, and there stand the mirrors of a 45-45-90 triangle.  The map
+ * keeps angles, so every star of the pattern stays an exact star, from a speck at a spring to the great flower in the middle.
  *
  * Audio Reactivity (structure, not only light):
- *   audioAdvance     -> the stream's strength (integrated: the rings flow faster with the music)
- *   audioHarmAdvance -> the source and the sink wander with the chord changes
- *   audioSwell       -> the rings' light
+ *   audioAdvance -> the stream from the springs to the sinks (integrated)
+ *   audioPhase   -> the photo turns behind the mirrors (integrated)
+ *   audioSwell   -> the light in the middle
  *
- * Knobs: petalP (the petals' count), ringP (the rings' spacing), hueP.  Distinct from the chains with a Moebius map,
- * which fold without a source and a sink.
-//@params petalP ringP
-//@audio audioHarmAdvance audioSwell
+ * Knobs: petalP (two to five springs), ringP (how fine the pattern is), pieceP (how much of the photo is in a star), hueP.
+ * Distinct from KaleidoTwoWells (one spring, one sink).
+//@params petalP ringP pieceP
+//@audio audioSwell
 //@body
-/**  The photo's colour calmed toward the colour family.
- *
- * @param photo  The photo's colour. (in)
- * @param fh     The family's hue. (in)
- *
- * @return
- *   The colour.
- **/
-vec3 tone(vec3 photo, float fh)
-{
-    float l = luma(photo);
-    return mix(photo * 1.1, famCol(fh, 0.15 + 0.7 * l) * (0.25 + 1.2 * l), 0.45);
-}
-
 void main()
 {
-    vec2 p = screenP();
-    float fh = famHue();
-    float h = max(audioHarmAdvance, 0.0);
-    float petals = floor(5.0 + 5.0 * clamp(petalP, 0.0, 1.0));
-    float period = 0.6 + 0.5 * clamp(ringP, 0.0, 1.0);          // log |w| per ring
-    vec2 a = vec2(-0.45, -0.1) + 0.12 * vec2(sin(0.7 * h), cos(0.5 * h));
-    vec2 b = vec2(0.5, 0.15) + 0.12 * vec2(cos(0.6 * h + 1.0), sin(0.45 * h));
-    float flow = 0.05 * sceneTime + 0.25 * audioAdvance;
-    // w = (z - a) / (z - b)
-    vec2 nu = p - a, de = p - b;
-    vec2 w = vec2(nu.x * de.x + nu.y * de.y, nu.y * de.x - nu.x * de.y) / max(dot(de, de), 1e-6);
-    float u = log(max(length(w), 1e-6)) - flow;                 // the stream: a shift in log |w|
-    float v = atan(w.y, w.x);
-    // the rosette in (u, v): rings periodic in u, petals mirrored in v
-    float uu = abs(fract(u / period) * 2.0 - 1.0);               // mirrored rings: no seam as the flow runs
-    float sec = 6.2831853 / petals;
-    float vv = abs(mod(v, sec) - 0.5 * sec) / (0.5 * sec);
-    vec2 uv = vec2(0.15 + 0.7 * uu, 0.15 + 0.7 * vv);
-    vec3 col = tone(imgLod(uv, 0.7), fh);
-    col *= 0.85 + 0.3 * clamp(audioSwell, 0.0, 1.0);
-    // the source glows, the sink darkens
-    col += famLight(fh, 0.6, 0.6) * 0.25 * exp(-length(p - a) * 9.0);
-    col *= smoothstep(0.0, 0.08, length(p - b));
-    finish(col);
+    vec2 p = rot2(0.011 * sceneTime) * screenP();
+    float n = 2.0 + floor(min(petalP, 0.999) * 4.0), a = n < 2.5 ? 0.60 : 0.52, an = pow(a, n);
+    float l = max(length(p), 1e-4), zn = pow(l, n), th = n * atan(p.y, p.x);
+    vec2 z = zn * vec2(cos(th), sin(th)), num = z - vec2(an, 0.0), den = z + vec2(an, 0.0);
+    float ln = max(length(num), 1e-9), ld = max(length(den), 1e-9);
+    vec2 w = vec2(log(ln / ld), atan(num.y * den.x - num.x * den.y, dot(num, den)));
+    float d = 3.14159265 / (3.0 + floor(min(ringP, 0.999) * 3.0)), grow = 2.0 * n * an * zn / l / (ln * ld);
+    float deep = abs(w.x) / d;                                  // how many rings toward a spring or a sink
+    vec4 r = mirrorTriangle(vec4(w.x - 0.035 * sceneTime - 0.30 * audioAdvance, w.y, max(grow, 0.02), 0.0), 1, d);
+    vec3 axis = mirrorAxis(1, d), mean = mirrorMean();
+    float k = mirrorPiece(0.22, mix(0.35, 1.0, pieceP));
+    vec4 u = mirrorChamber(r, axis, k, 0.018 * sceneTime + 0.15 * audioPhase, vec2(0.0171, 0.0143) * sceneTime + 6.28 * vec2(ringP, pieceP));
+    vec3 col = mirrorShine(mirrorPhoto(u, mean), mean);
+    col *= pow(0.90, deep) * (0.92 + 0.35 * audioSwell * exp(-l * l / 0.05));
+    finish(mirrorVoices(col, vec4(r.xyz, deep), axis, 0.22));
 }
