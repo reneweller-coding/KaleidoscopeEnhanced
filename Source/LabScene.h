@@ -132,6 +132,7 @@ struct LabScene
     float                sceneTime = 0.f;    ///< `sceneTime`: seconds since the activation.
     float                mix = 1.f;          ///< `interpolation`: the photos' cross-fade.
     float                mixB = 0.f;         ///< `photoBMix`: the one of the second photo's two slots.
+    float                lives = 0.f;        ///< `photoLives`: 1 while a running picture stands in for the photos.
     float                startAdvance = 0.f; ///< audioAdvance at the activation: `sceneAdvance` counts from here.
     const AudioFeatures *audio = nullptr;    ///< The music, its clocks relative to the activation.
     int                  section = -1;       ///< The music's section as the shaders get it (`audioSectionId`).

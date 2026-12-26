@@ -261,7 +261,7 @@ HOST_INPUT( TEXPHOTOB0, "texPhotoB0", "sampler2D", "RenderPipeline, unit 38", FI
 HOST_INPUT( TEXPHOTOB1, "texPhotoB1", "sampler2D", "RenderPipeline, unit 39", FIXED, "texture",
             "The second photo, slot 1: the next one it fades over to (unit 39)." )
 HOST_INPUT( PHOTOLIVES, "photoLives", "float", "EffectShader::M_PhotoLives", FIXED, "0 or 1",
-            "1: the photo is a running picture (a scene in the kaleidoscope, a video); what is measured from it must not set a size" )
+            "1: the photo is a running picture (a scene in the kaleidoscope, a video); what is measured from it must not set a size." )
 HOST_INPUT( PHOTOBMIX, "photoBMix", "float", "EffectShader::M_PhotoBMix", FIXED, "0..1",
             "How far the second photo has faded from slot 0 to slot 1, 0..1." )
 HOST_INPUT( PHOTODEPTHAMT, "photoDepthAmt", "vec2", "EffectShader::M_PhotoDepthAmt", FIXED, "0 or 1",

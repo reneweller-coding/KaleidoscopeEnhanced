@@ -1413,6 +1413,7 @@ LabScene EffectShader::labScene() const
     s.sceneTime = m_lastSceneTime;
     s.mix = m_lastInterp;
     s.mixB = M_PhotoBMix;
+    s.lives = M_PhotoLives;
     // (A visit's first frame steps the lab before the uniforms take the music's advance as their start.)
     s.startAdvance = m_advanceAtReset < -0.9e9f ? m_audioSeen.audioAdvance : m_advanceAtReset;
     s.audio = &m_audioSeen;

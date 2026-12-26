@@ -64,7 +64,8 @@ struct PassProg
           useStart = -1, res = -1, sceneTime = -1, adv = -1, phase = -1, spread = -1, speed = -1, tilt = -1, swell = -1,
           scale = -1, tiltA = -1, walkHost = -1, pieceW = -1, pieceBeat = -1, foldIn = -1, flightW = -1, tubeW = -1,
           hallW = -1, parts0 = -1, parts1 = -1, partsW = -1, glassW = -1, glassK = -1, glassP = -1, tex0 = -1,
-          tex1 = -1, interp = -1, photoB0 = -1, photoB1 = -1, photoBMix = -1;
+          tex1 = -1, interp = -1, photoB0 = -1, photoB1 = -1, photoBMix = -1,
+          photoLives = -1;
     /** @} */
 };
 std::map<std::string, PassProg> s_passProgs;            ///< pass shader file -> program and locations
@@ -162,6 +163,7 @@ const PassProg &passProg( const std::string &file )
     p.photoB0 = glGetUniformLocation( p.prog, "texPhotoB0" );
     p.photoB1 = glGetUniformLocation( p.prog, "texPhotoB1" );
     p.photoBMix = glGetUniformLocation( p.prog, "photoBMix" );
+    p.photoLives = glGetUniformLocation( p.prog, "photoLives" );
     return s_passProgs[file] = p;
 }
 
@@ -208,6 +210,8 @@ void bindPhotos( const PassProg &p, const LabScene &scene )
         glUniform1i( p.photoB1, 39 );
     if ( p.photoBMix >= 0 )
         glUniform1f( p.photoBMix, scene.mixB );
+    if ( p.photoLives >= 0 )
+        glUniform1f( p.photoLives, scene.lives );
 }
 
 /**  Whether the helper process builds the passes (shaderAhead(), 26.12.2026): in a live run on a machine that has it.

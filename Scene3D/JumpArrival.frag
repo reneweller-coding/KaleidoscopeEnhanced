@@ -321,8 +321,8 @@ vec2 dump( float p, int i )
  *
  * @return
  *   The speed: 0 before the arrival (the watcher is at rest there), then falling in one long, even run.  The dumps
- *   show as light alone: with a step of the speed in each of them the whole sky rushed and stopped three times over,
- *   and she seemed to fly in bursts (26.12.2026).
+ *   show as light alone: with a step of the speed in each of them the whole sky rushed and stopped three times
+ *   over, and she seemed to fly in bursts (26.12.2026).
  **/
 float speed( float p )
 {
