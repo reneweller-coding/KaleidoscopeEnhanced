@@ -47,15 +47,17 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSpread;      ///< Spectral spread, 0..1.
+uniform float audioSpread;      ///< Spectral spread, 0..1 (0 a single tone .. 1 the whole range).
 uniform float audioKick;        ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioMode;        ///< Mode of the music: 0 minor .. 1 major.
 uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioSnare;       ///< Snare envelope, 0..1.
 uniform float audioHat;         ///< Hi-hat / cymbal onset envelope, 0..1.
-uniform float audioMelodyPitch; ///< Pitch of the melody, 0..1 over the tracked range.
+uniform float audioMelodyPitch; ///< Pitch of the melody, 0..1 (60 .. 1200 Hz, searched above 150); held while none
+                                ///< sounds.
 uniform float audioMelodyConf;  ///< How sure the analysis is that a melody sounds, 0..1 (0 for drums, noise and
                                 ///< silence).
 uniform float audioStereoBal;   ///< Where the weight of the sound sits: -1 left .. 0 centre (and mono) .. +1 right, a
@@ -671,13 +673,13 @@ float chainPal()
 /**  A dark photo lifted (17.10.2026): with only the photo's own colours a dark photo left the whole world dark.
  *
  * @return
- *   The factor on the photo's colour, 1..1.8 (1 without ChainPhotoOnly).
+ *   The factor on the photo's colour, 1 and more (1 without ChainPhotoOnly).
  *
- * Its mean brightness (the last mip) is brought toward 0.32, at most 1.8 times.
+ * Its mean brightness (the last mip) is brought toward 0.32, at most 2.6 times (1.8 until 26.12.2026).
  **/
 float photoGain()
 {
-    return ChainPhotoOnly ? clamp( 0.32 / max( luma( imgLod( vec2( 0.5 ), 9.0 ) ), 0.04 ), 1.0, 1.8 ) : 1.0;
+    return ChainPhotoOnly ? clamp( 0.32 / max( luma( imgLod( vec2( 0.5 ), 9.0 ) ), 0.04 ), 1.0, 2.6 ) : 1.0;
 }
 /**  One plane: the photo through the chain, plus a colour field that follows the chain's own coordinates (mirrorUV
  * keeps it seamless at the atan cuts).
@@ -774,7 +776,7 @@ void main()
     // the haze, and a sparse world's void is no longer black.
     vec3 fog_c = mix( calmGlow( imgK( vec2( 0.5 ) + 0.2 * p, 5.0 ), 0.04 ), fog_pal,
                       ChainPhotoOnly ? 0.0 : 0.8 * clamp( paletteP, 0.0, 1.0 ) )
-                 * ( 0.08 + 0.1 * swell );
+                 * ( 0.12 + 0.1 * swell );
     vec3 col = fog_c;
     if ( hit )
     {

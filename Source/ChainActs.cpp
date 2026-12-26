@@ -135,8 +135,10 @@ ChainWorld ChainLab::rollWorld( int kind, float Eb, double now )
         w.x0[s] = v;
     };
     // The pieces: one of five classes of a group (cut, space, nested, whole), with odds after taste and novelty; big
-    // keeps the sub-variant low, where the pieces are large.
-    auto piece = [&]( int group, bool big )
+    // keeps the sub-variant low, where the pieces are large.  In the flight through a 3D world they always are: small
+    // ones on bodies that are cut up already were crumbs (26.12.2026).
+    const bool flight = m_source.is3D() && !m_source.isSlice();
+    auto       piece = [&]( int group, bool big )
     {
         const std::vector<int> &size = m_source.pieceGroups();
         const int               all = m_source.count( PieceStage );
@@ -148,7 +150,7 @@ ChainWorld ChainLab::rollWorld( int kind, float Eb, double now )
         {
             const int k = first
                           + static_cast<int>( rng() % static_cast<unsigned>( size[static_cast<size_t>( group )] ) );
-            c[i] = ( static_cast<float>( k ) + 0.03f + ( big ? 0.42f : 0.94f ) * uni( rng ) )
+            c[i] = ( static_cast<float>( k ) + 0.03f + ( big || flight ? 0.42f : 0.94f ) * uni( rng ) )
                    / static_cast<float>( all );
             odds[i] = ChainMemory::odds( PieceStage, m_source.classes( PieceStage ), k, now );
             sum += odds[i];

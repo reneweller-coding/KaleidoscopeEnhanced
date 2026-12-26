@@ -616,7 +616,9 @@ oder ein feinkörniger Teppich. `Tools/chain3d_world_probe.py` misst jede Welt
 mit Strahlen wie die Kamera des Labors und schreibt
 `Engine/chain3d_worlds.tsv`. Würfelt das Labor eine schwache Welt, wechselt eine
 Stufe auf eine klar gute; beim Wandern werden schwache Ziele neu gezogen.
-`KALEIDO_NO_WORLD_FILTER` schaltet das ab.
+`KALEIDO_NO_WORLD_FILTER` schaltet das ab. Seit 26.12. zählen Krümel
+zweieinhalbmal so viel wie Dunst, und die Fotostücke auf den Körpern sind immer
+die großen: Etwa die Hälfte der durchgelassenen Welten war noch ein Teppich.
 
 ### ChainSlice3D – der Raumschnitt (Prototyp seit 01.10.)
 Die 3D-Kette ohne Raymarching: Der Bildschirm ist eine **Ebene durch die

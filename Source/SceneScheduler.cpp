@@ -341,8 +341,8 @@ static bool isMeshCalmFx( const char *fragPath )
  **/
 static bool progressBuilds( const EffectShader *scene )
 {
-    static const char *made[] = { "Assembly.frag",         "ExplodedViewDiagram.frag", "MeshDominoWave.frag",
-                                  "MeshFoundryPour.frag",  "MeshRocketLaunch.frag",    "MeshSandSculpture.frag" };
+    static const char *made[] = { "Assembly.frag", "ExplodedViewDiagram.frag", "MeshDominoWave.frag",
+                                  "MeshFoundryPour.frag", "MeshRocketLaunch.frag", "MeshSandSculpture.frag" };
     if ( !scene->isMeshScene() )
         return true;
     for ( const char *c : made )
@@ -360,8 +360,8 @@ static bool progressBuilds( const EffectShader *scene )
  **/
 static bool isLightFx( const char *fragPath )
 {
-    static const char *light[] = { "FxPlain.frag",    "FxAmbientOcclusion.frag", "FxDepthField.frag",
-                                   "FxDepthFog.frag", "FxRimLight.frag",         "FxSunShafts.frag" };
+    static const char *light[] = { "FxPlain.frag", "FxAmbientOcclusion.frag", "FxDepthField.frag",
+                                   "FxDepthFog.frag", "FxRimLight.frag", "FxSunShafts.frag" };
     if ( !fragPath )
         return false;
     for ( const char *c : light )
@@ -747,9 +747,9 @@ void SceneScheduler::tick( const Tick &t )
     // A bench -- the review walk of the Test* presets, or the web remote's rating walk -- holds every scene for a
     // fixed span: no musical cut, no phrase wait, no fade floor.
     const bool bench = m_reviewMode || m_rateSecs > 0.f;
-    // Every preset in the folder is parsed at the start, and the span is one for the whole program: a hidden Test* preset,
-    // the last in the alphabet, set the progress of all shows to 25 seconds -- a ship was through the picture by then
-    // and hung at its edge for the rest of the scene (26.12.2026).  The show that runs says what holds.
+    // Every preset in the folder is parsed at the start, and the span is one for the whole program: a hidden Test*
+    // preset, the last in the alphabet, set the progress of all shows to 25 seconds -- a ship was through the picture
+    // by then and hung at its edge for the rest of the scene (26.12.2026).  The show that runs says what holds.
     publishReview();
 
     // Screen time of the scene on screen, for the lab clock (a stall counts
@@ -1121,9 +1121,9 @@ void SceneScheduler::tick( const Tick &t )
         // THE LONG ROUTE (VoyagePlanner.h): its scenes stand long enough for half an hour; what the music asks for
         // before that is let go, but for a drop to a leap that is near.
         const bool to_leap = m_dropCutPending && m_voyage.leap() == static_cast<int>( m_nextTexture );
-        // A SCENE THAT TELLS SOMETHING (tells()) tells it: in calm music what asks for a change before four fifths of its
-        // time is let go.  A docking ended before the ship had come alongside.
-        const bool calm_now = m_sceneFadeMin > 0.f || t.timingScale < DroneTiming;
+        // A SCENE THAT TELLS SOMETHING (tells()) tells it: in calm music what asks for a change before four fifths of
+        // its time is let go.  A docking ended before the ship had come alongside.
+        const bool  calm_now = m_sceneFadeMin > 0.f || t.timingScale < DroneTiming;
         const float stay = std::max( m_voyage.longStay( m_actTexture ),
                                      calm_now && tells( m_actTexture ) ? 0.8f * m_texFadeDur : 0.f );
         if ( !bench && !m_forceIsManual && !to_leap && ts < stay )
@@ -1277,7 +1277,8 @@ void SceneScheduler::tick( const Tick &t )
                 // stays the most common).  Portal needs REAL depth on both
                 // sides - without two 3D scenes it falls back to ZoomThrough.
                 const auto sails = [&]( unsigned int i )
-                { return m_voyage.knows( i ) || m_voyage.longStayOf( i ) > 0.f; }; // (the long route keeps its own list)
+                { return m_voyage.knows( i ) || m_voyage.longStayOf( i ) > 0.f; }; // (the long route keeps its own
+                                                                                   // list)
                 const bool journey = sails( m_actTexture ) && sails( m_nextTexture );
                 if ( m_transitions && !m_transitions->empty() )
                 {
@@ -1938,7 +1939,8 @@ void SceneScheduler::tickFx( const Tick &t, bool trueStereoHold )
         if ( !trueStereoHold
              && ( ts > m_fxFadeDur || leaves || ( forced_c && ts > min_stay ) ) )
         {
-            if ( leaves && !forced_c && ts <= m_fxFadeDur )
+            // (A musical trigger that comes too early for its own stay is not what takes it away.)
+            if ( leaves && ts <= m_fxFadeDur && !( forced_c && ts > min_stay ) )
                 m_fxChangeWhy = showsLabTrip() ? "labs" : "model";
             else if ( !m_pendingFxChange || forced_c )
                 m_fxChangeWhy = !forced_c || ( calm_trigger && ts > m_fxFadeDur ) ? "timer"

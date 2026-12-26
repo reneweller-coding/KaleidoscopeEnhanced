@@ -34,8 +34,9 @@ int   ChainLab::M_CueDrops = 0;
 static const char *kWalkUni[WalkN] = { "walkA", "walkB", "walkC", "walkD", "walkS",
                                        "walkSpace", "walkCore", "walkBody", "walkO", "walkPiece" };
 /* Where a lab's roll counts as poor (ChainSource::worldPoorness(), ChainSource::chainPoorness()) and where clearly
- * good: the 3D lab's line set on 48 rolls looked at by eye (0.4: 16 of 19 poor ones caught, 4 of 16 good ones moved --
- * 0.5 caught 12), the flat labs' line on the 2D probe (Tools/chain2d_probe.py). */
+ * good: the 3D lab's line set on 48 rolls looked at by eye and, since 26.12.2026, on films of whole visits (the crumbs
+ * count two and a half times in the table, Tools/chain3d_world_probe.py), the flat labs' line on the 2D probe
+ * (Tools/chain2d_probe.py). */
 static const float WorldLine = 0.4f;   ///< A 3D lab world above this worldPoorness() is poor.
 static const float WorldClear = 0.3f;  ///< Below this a 3D lab world is clearly good (the repair stops there).
 static const float ChainLine = 0.5f;   ///< A flat lab chain above this chainPoorness() is poor.
@@ -427,6 +428,8 @@ void ChainLab::avoidPoorRoll()
     // entry's range, tried in an order hashed from the rolled knobs (no draw from the scene's random stream): the
     // first roll clearly good (WorldClear, ChainClear), else the best one tried, if it is not poor.  (The first one
     // just below the line often still read as carpet.)  A chain stage never moves onto an opening (resetWalk()).
+    // Where no single stage makes a world good, the best one is moved and then another one: a hyperbolic honeycomb
+    // stayed as it was rolled, fifty seconds of grain (26.12.2026).
     float    x[WalkN] = {};
     Uniform *k[WalkN] = {};
     for ( int s = 0; s <= 7; ++s )
@@ -439,41 +442,47 @@ void ChainLab::avoidPoorRoll()
     const bool  world = wp > WorldLine; // which stages can help: the world's or the chain's
     if ( !world && cp <= ChainLine )
         return;
-    const float before = world ? wp : cp, clear = world ? WorldClear : ChainClear;
-    float       rolled[WalkN];
-    std::copy( x, x + WalkN, rolled );
-    int   best_s = -1;
-    float best_v = 0.f, best_p = world ? WorldLine : ChainLine;
-    for ( int i = 1; i <= 120; ++i )
+    const float clear = world ? WorldClear : ChainClear;
+    float       before = world ? wp : cp;
+    for ( int round = 0; round < ( world ? 3 : 1 ) && before > ( world ? WorldLine : ChainLine ); ++round )
     {
-        const int s = world ? 5 + i % 3 : i % 4;
-        if ( !k[s] || m_carried[s] || m_hi[s] <= m_lo[s] )
-            continue;
-        const float h = sinf( rolled[0] * 17.3f + rolled[1] * 41.9f + rolled[2] * 23.1f + rolled[3] * 11.7f
-                              + rolled[5] * 127.1f + rolled[6] * 311.7f + rolled[7] * 74.7f
-                              + static_cast<float>( i ) * 12.9898f )
-                        * 43758.5453f;
-        const float v = m_lo[s] + ( m_hi[s] - m_lo[s] ) * ( h - floorf( h ) );
-        x[s] = v < 0.999f ? v : 0.999f;
-        const float p = ( s < 4 && m_source.opensAt( s, x[s] ) )
-                            ? 1.f
-                            : ( world ? m_source.worldPoorness( x ) : m_source.chainPoorness( x ) );
-        if ( p < best_p )
+        float rolled[WalkN];
+        std::copy( x, x + WalkN, rolled );
+        int   best_s = -1;
+        float best_v = 0.f, best_p = world ? before : ChainLine;
+        for ( int i = 1; i <= 120; ++i )
         {
-            best_s = s;
-            best_v = x[s];
-            best_p = p;
+            const int s = world ? 5 + i % 3 : i % 4;
+            if ( !k[s] || m_carried[s] || m_hi[s] <= m_lo[s] )
+                continue;
+            const float h = sinf( rolled[0] * 17.3f + rolled[1] * 41.9f + rolled[2] * 23.1f + rolled[3] * 11.7f
+                                  + rolled[5] * 127.1f + rolled[6] * 311.7f + rolled[7] * 74.7f
+                                  + static_cast<float>( i ) * 12.9898f )
+                            * 43758.5453f;
+            const float v = m_lo[s] + ( m_hi[s] - m_lo[s] ) * ( h - floorf( h ) );
+            x[s] = v < 0.999f ? v : 0.999f;
+            const float p = ( s < 4 && m_source.opensAt( s, x[s] ) )
+                                ? 1.f
+                                : ( world ? m_source.worldPoorness( x ) : m_source.chainPoorness( x ) );
+            if ( p < best_p )
+            {
+                best_s = s;
+                best_v = x[s];
+                best_p = p;
+            }
+            x[s] = rolled[s];
+            if ( best_p < clear )
+                break;
         }
-        x[s] = rolled[s];
-        if ( best_p < clear )
-            break;
+        if ( best_s < 0 )
+            return;
+        fprintf( stderr, "%s: stage %s %.3f -> %.3f (a poor %s, %.2f -> %.2f)\n", name(), kWalkName[best_s],
+                 rolled[best_s], best_v, world ? "world: haze, carpet or stripes" : "chain: mush or blur", before,
+                 best_p );
+        k[best_s]->restoreValue( best_v );
+        x[best_s] = best_v;
+        before = best_p;
     }
-    if ( best_s < 0 )
-        return;
-    fprintf( stderr, "%s: stage %s %.3f -> %.3f (a poor %s, %.2f -> %.2f)\n", name(), kWalkName[best_s],
-             rolled[best_s], best_v, world ? "world: haze, carpet or stripes" : "chain: mush or blur", before,
-             best_p );
-    k[best_s]->restoreValue( best_v );
 }
 
 // ---- The walk ------------------------------------------------------------------
@@ -560,8 +569,9 @@ float ChainLab::pickWalk( const ChainWorld &in, int s, float Eb, double now )
         return c[5];
     };
     // The labs walk only to good rolls (worldPoorness() up to WorldLine, chainPoorness() up to ChainLine): a
-    // structure or chain target that would make a poor one is drawn again, a dozen times at most.
-    float v = pick_one();
+    // structure or chain target that would make a poor one is drawn again, a dozen times at most; if every world was
+    // poor, it is the best of them.
+    float v = pick_one(), best = v, least = 1e9f;
     if ( s == LookStage || s > 7 )
         return v;
     float x[WalkN];
@@ -569,14 +579,18 @@ float ChainLab::pickWalk( const ChainWorld &in, int s, float Eb, double now )
     for ( int i = 0; i < 12; ++i )
     {
         x[s] = v;
-        const bool plain = ( w.acts || w.skins ) && s + in.kind == 1 && s < 2 && m_source.isPlain( s, v );
-        if ( !plain
-             && ( isStructure( s ) ? m_source.worldPoorness( x ) <= WorldLine
-                                   : m_source.chainPoorness( x ) <= ChainLine ) )
-            break;
+        const bool  plain = ( w.acts || w.skins ) && s + in.kind == 1 && s < 2 && m_source.isPlain( s, v );
+        const float p = isStructure( s ) ? m_source.worldPoorness( x ) : m_source.chainPoorness( x );
+        if ( !plain && p <= ( isStructure( s ) ? WorldLine : ChainLine ) )
+            return v;
+        if ( p < least )
+        {
+            least = p;
+            best = v;
+        }
         v = pick_one();
     }
-    return v;
+    return isStructure( s ) ? best : v;
 }
 
 float ChainLab::pickNext( int s, float Eb, double now )

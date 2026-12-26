@@ -688,10 +688,10 @@ float chainPal()
     return chainPhotoOnly ? 0.0 : 0.2 + 0.7 * clamp(paletteP, 0.0, 1.0);
 }
 // A dark photo lifted (17.10.2026): with only the photo's own colours a dark photo left the whole world dark.  Its
-// mean brightness (the last mip) is brought toward 0.32, at most 1.8 times.
+// mean brightness (the last mip) is brought toward 0.32, at most 2.6 times (1.8 until 26.12.2026).
 float photoGain()
 {
-    return chainPhotoOnly ? clamp(0.32 / max(luma(imgLod(vec2(0.5), 9.0)), 0.04), 1.0, 1.8) : 1.0;
+    return chainPhotoOnly ? clamp(0.32 / max(luma(imgLod(vec2(0.5), 9.0)), 0.04), 1.0, 2.6) : 1.0;
 }
 // One plane: the photo through the chain, plus a colour field that follows
 // the chain's own coordinates (mirrorUV keeps it seamless at the atan cuts).
@@ -805,7 +805,7 @@ void main()
     vec3 fogPal = hsv2rgb(vec3(fract(chainHue0() + 0.08), 0.4, 1.0));
     // A little brighter and denser since the world is smaller (17.10.2026): the depth reads in layers fading into
     // the haze, and a sparse world's void is no longer black.
-    vec3 fogC = mix(calmGlow(imgK(vec2(0.5) + 0.2 * p, 5.0), 0.04), fogPal, chainPhotoOnly ? 0.0 : 0.8 * clamp(paletteP, 0.0, 1.0)) * (0.08 + 0.1 * swell);
+    vec3 fogC = mix(calmGlow(imgK(vec2(0.5) + 0.2 * p, 5.0), 0.04), fogPal, chainPhotoOnly ? 0.0 : 0.8 * clamp(paletteP, 0.0, 1.0)) * (0.12 + 0.1 * swell);
     vec3 col = fogC;
     if (hit) {
         vec3 q = ro + rd * t;

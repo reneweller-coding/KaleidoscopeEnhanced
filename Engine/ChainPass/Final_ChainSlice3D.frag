@@ -529,10 +529,10 @@ float chainPal()
 {
     return ChainPhotoOnly ? 0.0 : 0.2 + 0.7 * clamp( paletteP, 0.0, 1.0 );
 }
-/**  A dark photo lifted: its mean brightness (the last mip) brought toward 0.32, at most 1.8 times.
+/**  A dark photo lifted: its mean brightness (the last mip) brought toward 0.32, within bounds.
  *
  * @return
- *   The factor on the photo's colour, 1..1.8 (1 without ChainPhotoOnly).
+ *   The factor on the photo's colour, 1 and more (1 without ChainPhotoOnly).
  **/
 float photoGain()
 {

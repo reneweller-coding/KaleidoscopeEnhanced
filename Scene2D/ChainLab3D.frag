@@ -8648,13 +8648,13 @@ float chainPal()
 /**  A dark photo lifted (17.10.2026): with only the photo's own colours a dark photo left the whole world dark.
  *
  * @return
- *   The factor on the photo's colour, 1..1.8 (1 without ChainPhotoOnly).
+ *   The factor on the photo's colour, 1 and more (1 without ChainPhotoOnly).
  *
- * Its mean brightness (the last mip) is brought toward 0.32, at most 1.8 times.
+ * Its mean brightness (the last mip) is brought toward 0.32, at most 2.6 times (1.8 until 26.12.2026).
  **/
 float photoGain()
 {
-    return ChainPhotoOnly ? clamp( 0.32 / max( luma( imgLod( vec2( 0.5 ), 9.0 ) ), 0.04 ), 1.0, 1.8 ) : 1.0;
+    return ChainPhotoOnly ? clamp( 0.32 / max( luma( imgLod( vec2( 0.5 ), 9.0 ) ), 0.04 ), 1.0, 2.6 ) : 1.0;
 }
 /**  One plane: the photo through the chain, plus a colour field that follows the chain's own coordinates (mirrorUV
  * keeps it seamless at the atan cuts).
@@ -8850,7 +8850,7 @@ void main()
     // the haze, and a sparse world's void is no longer black.
     vec3 fog_c = mix( calmGlow( imgK( vec2( 0.5 ) + 0.2 * p, 5.0 ), 0.04 ), fog_pal,
                       ChainPhotoOnly ? 0.0 : 0.8 * clamp( paletteP, 0.0, 1.0 ) )
-                 * ( 0.08 + 0.1 * swell );
+                 * ( 0.12 + 0.1 * swell );
     vec3 col = fog_c;
     if ( hit )
     {

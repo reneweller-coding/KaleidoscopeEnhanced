@@ -8777,7 +8777,7 @@ float chainPal()
 /**  A dark photo lifted (17.10.2026): with only the photo's own colours a dark photo left the whole world dark.
  *
  * @return
- *   The factor on the photo's colour, 1..1.8 (1 without ChainPhotoOnly).
+ *   The factor on the photo's colour, 1 and more (1 without ChainPhotoOnly).
  *
  * Its mean brightness (the last mip) is brought toward 0.32, at most 1.8 times.
  **/

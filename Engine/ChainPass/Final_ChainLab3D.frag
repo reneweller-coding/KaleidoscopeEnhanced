@@ -493,14 +493,14 @@ float chainPal()
 {
     return ChainPhotoOnly ? 0.0 : 0.2 + 0.7 * clamp( paletteP, 0.0, 1.0 );
 }
-/**  A dark photo lifted: its mean brightness (the last mip) brought toward 0.32, at most 1.8 times.
+/**  A dark photo lifted: its mean brightness (the last mip) brought toward 0.32, within bounds.
  *
  * @return
- *   The factor on the photo's colour, 1..1.8 (1 without ChainPhotoOnly).
+ *   The factor on the photo's colour, 1 and more (1 without ChainPhotoOnly).
  **/
 float photoGain()
 {
-    return ChainPhotoOnly ? clamp( 0.32 / max( luma( imgLod( vec2( 0.5 ), 9.0 ) ), 0.04 ), 1.0, 1.8 ) : 1.0;
+    return ChainPhotoOnly ? clamp( 0.32 / max( luma( imgLod( vec2( 0.5 ), 9.0 ) ), 0.04 ), 1.0, 2.6 ) : 1.0;
 }
 /**  Colour of a chain coordinate: the photo, shifted toward a hue that follows the music.
  *
@@ -727,7 +727,7 @@ void main()
 
     vec3 fog_c = mix( calmGlow( imgK( vec2( 0.5 ) + 0.2 * p, 5.0 ), 0.04 ), fog_pal,
                       ChainPhotoOnly ? 0.0 : 0.8 * clamp( paletteP, 0.0, 1.0 ) )
-                 * ( 0.08 + 0.1 * swell );
+                 * ( 0.12 + 0.1 * swell );
     vec3 col = fog_c;
     // colour and relief for every pixel: the derivatives must not sit in a pixel branch
     vec3  q = ro + rd * max( t, 0.0 );

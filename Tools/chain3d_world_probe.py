@@ -16,8 +16,10 @@ tube, the thinning, the near carve) exactly as the lab marches.  Per world:
          folds that leaves the cells empty: every position has another turn (since 24.12.2026; with one turn for all,
          worlds that were empty for half of the turn passed as full ones)
 
-poorness = max(miss, bump, dark - 0.25).  Against 48 rolls looked at by eye (17.10.2026: 19 poor, 16 good) the
-line 0.4 caught 16 of the poor ones and moved 4 good ones (0.5: 12 and 2) -- 57 % of the worlds lie above it.
+poorness = max(miss, 2.5 * bump, dark - 0.25).  Haze is depth, up to a point; crumbs are not: bump counted once until
+26.12.2026 (the line 0.4 then caught 16 of 19 rolls that looked poor and moved 4 of 16 good ones, 17.10.2026), and in
+films of whole visits half of the worlds it let pass were still a carpet of crumbs.  With the same rolls and twice as
+strict a line there stood large shapes.  Two and a half times: a surface may turn between one pair of neighbours in six.
 EffectShader keeps the lab off them (WorldLine 0.4) when it rolls one -- preferring a replacement clearly below
 (WorldClear 0.3) -- or walks to one (KALEIDO_NO_WORLD_FILTER switches that off).
 
@@ -272,11 +274,11 @@ def main():
         return
     write(OUT, render("ChainLab3D", PROBE),
           ["# The 3D chain lab's worlds as its camera sees them (Tools/chain3d_world_probe.py; read by EffectShader).",
-           "# space core body (positions in the energy order), poorness = max(miss, bump, dark - 0.25) (poor above %.2f),"
-           % POOR,
+           "# space core body (positions in the energy order), poorness = max(miss, 2.5 bump, dark - 0.25) (poor above"
+           " %.2f)," % POOR,
            "# miss (share of rays into the haze), bump (share of neighbour pixels whose surface turns more than 37",
            "# degrees), dark (the largest miss share of one camera position)."],
-          lambda miss, bump, dark: max(miss, bump, dark - 0.25))
+          lambda miss, bump, dark: max(miss, 2.5 * bump, dark - 0.25))
 
 
 if __name__ == "__main__":
