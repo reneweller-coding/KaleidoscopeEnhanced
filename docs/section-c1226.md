@@ -19,6 +19,11 @@ for the second photo.  No scene knows of it: a host asks for `tex0` as ever.
   not there when the fade begins, the photo stays.  A guest never changes while its host is on screen.
 * **Pace.**  Mirrors and guest both move, and their motions add up on the screen.  A guest runs at half its pace
   (`EffectShader::setPace()`), which moves the origins of its four clocks and so never makes it jump.
+* **Nothing in it sets a size.**  A host measures its photo in every frame: how coarse it is decides how large a piece of it
+  goes into the chamber, and how even it is how strongly its light is modelled.  A photo keeps still; the lamps of a running
+  scene pass over the measuring places, and the whole pattern changed from one frame to the next, 50 times in four
+  minutes (none with photos).  With `photoLives` = 1 a picture counts as one in the middle: one such change is left, a
+  small one.  KaleidoFiligree, which draws the photo's light as contour lines, keeps its photos.
 * **It comes out.**  In four of ten cases the guest is the next scene of the show: the mirrors go, and what was in them
   stands there whole, going on where it was, while its pace comes up to the full one over seconds.  In the rest the guest
   is often the scene that just left, so that one sees it again broken into a star.  Both keep the show's rules (no scene
