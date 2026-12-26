@@ -42,7 +42,7 @@ void main()
         float h = hash11(fk * 3.7 + gen * 1.31);
         vec2 c0 = vec2(1.4 * (hash11(h * 11.0) - 0.5), 0.8 * (hash11(h * 17.0) - 0.5));
         float drawn = smoothstep(0.0, 0.4, life);
-        float alpha = smoothstep(1.0, 0.8, life) * on;
+        float alpha = smoothstep(0.0, 0.06, life) * smoothstep(1.0, 0.8, life) * on;
         // Stroke path: a parametric curve sampled in segments; distance to it,
         // with the exact curve parameter at the closest point (smooth width).
         float best = 1e3, bestT = 0.0;

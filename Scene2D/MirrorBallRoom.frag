@@ -214,7 +214,7 @@ void main()
         vec3  n = normalize( ro + rd * tb - Ball );
         float ca = cos( g_rot ), sa = sin( g_rot );
         vec3  nr = vec3( ca * n.x + sa * n.z, n.y, -sa * n.x + ca * n.z );
-        vec2  fc = floor( vec2( atan( nr.z, nr.x ) * 8.0, asin( nr.y ) * 10.0 ) );
+        vec2  fc = floor( vec2( atan( nr.z, nr.x ) * 50.0 / 6.2831853, asin( nr.y ) * 10.0 ) );
         // the draw fades into the next one over the interval instead of switching in a frame (the jump screening of
         // 02.12.2026)
         float sel = sceneTime * 3.0;

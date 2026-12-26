@@ -41,11 +41,12 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSpread;    ///< Spectral spread, 0..1.
+uniform float audioSpread;    ///< Spectral spread, 0..1 (0 a single tone .. 1 the whole range).
 uniform float audioRoughness; ///< Roughness (dissonance) of the sound, 0..1.
-uniform float audioHigh;      ///< High band level, 0..1.
+uniform float audioHigh;      ///< High band level (above 6 kHz), 0..1.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 
 uniform float speciesP; ///< Species knob: how many species/rings, 0..1.
@@ -233,7 +234,7 @@ void main()
                 vec3  sc = hsv2rgb( vec3( fract( h0 + fs * 0.27 ), 0.85 * gHueTrust, 1.0 ) );
                 float glow = smoothstep( pr, pr * 0.3, dd ) * 1.3
                              + exp( -dd / ( pr * 2.5 ) ) * 0.25 * ( 0.6 + 0.8 * swell );
-                float tw = 0.8 + 0.2 * sin( sceneTime * 4.0 + k * 1.7 + fs );
+                float tw = 0.8 + 0.2 * sin( sceneTime * 4.0 + mod( k, n ) * 1.7 + fs );
                 col += sc * glow * tw * ( 0.8 + 0.6 * hi );
             }
             // The nucleus.

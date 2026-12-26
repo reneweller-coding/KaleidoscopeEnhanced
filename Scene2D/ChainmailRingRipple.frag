@@ -139,7 +139,9 @@ void main()
     // The kick's glint wave: a ring of brightness expanding from the centre
     // on its own continuous phase, so the kick lights it but never moves it.
     float glint_r = fract( clock * 0.35 ) * 1.4;
-    float glint_wave = exp( -abs( length( p ) - glint_r ) * 9.0 ) * ( 1.0 - fract( clock * 0.35 ) );
+    float glint_wave = exp( -abs( length( p ) - glint_r ) * 9.0 ) * ( 1.0 - fract( clock * 0.35 ) )
+                       * smoothstep( 0.0, 0.12, fract( clock * 0.35 ) ); // it grows out of nought (it popped up in the
+                                                                         // middle)
 
     // The mail lattice: rows of rings, every other row offset, and the
     // rings of one row thread through the row above.

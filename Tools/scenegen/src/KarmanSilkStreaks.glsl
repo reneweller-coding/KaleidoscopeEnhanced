@@ -26,10 +26,13 @@ vec2 licVel(vec2 p, float t, int ch)
     vec2 q = p * (1.8 + 3.0 * clamp(scaleP, 0.0, 1.0));
     vec2 v = vec2(0.8, 0.0);
     float d = 1.2;
-    for (int i = -2; i <= 2; ++i) {
-        float x0 = (float(i) + fract(0.05 * t)) * d;
+    // the row moves on by one whirl a round; its ends are gone where the count ends, or the flow jumped there
+    for (int i = -3; i <= 3; ++i) {
+        float at = float(i) - 0.5 + fract(0.05 * t);
+        float there = 0.3 * (1.0 - smoothstep(2.5, 3.5, abs(at)));
+        float x0 = at * d;
         vec2 a = q - vec2(x0, 0.25), b = q - vec2(x0 + 0.5 * d, -0.25);
-        v += vec2(-a.y, a.x) / (dot(a, a) + 0.05) * 0.3 - vec2(-b.y, b.x) / (dot(b, b) + 0.05) * 0.3;
+        v += (vec2(-a.y, a.x) / (dot(a, a) + 0.05) - vec2(-b.y, b.x) / (dot(b, b) + 0.05)) * there;
     }
     return v;
 }

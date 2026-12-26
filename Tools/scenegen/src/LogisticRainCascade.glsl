@@ -36,7 +36,8 @@ void main()
     float r = clamp(cen - 0.5 * w + w * q.x, 2.8, 4.0);
     vec3 c = imgLod(p * 0.85 + 0.5, 0.6);
     float x0 = clamp(luma(c) * 0.9 + 0.05, 0.02, 0.98);
-    float nn = 6.0 + 40.0 * fract(0.01 * audioAdvance + 0.015 * sceneTime);
+    // down the cascade and up again: from the 46th step back to the 6th everything was another picture
+    float nn = 26.0 - 20.0 * cos(3.14159265 * (0.01 * audioAdvance + 0.015 * sceneTime));
     float n0 = floor(nn);
     float f = smoothstep(0.0, 1.0, fract(nn));
     float a = iter(x0, r, n0);

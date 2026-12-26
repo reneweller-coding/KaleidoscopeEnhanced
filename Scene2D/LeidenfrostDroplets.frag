@@ -119,7 +119,9 @@ void main()
         vec3  h = vec3( hash11( fi * 3.1 ), hash11( fi * 5.7 ), hash11( fi * 9.3 ) );
         // Life: the drop shrinks over its phase and is reborn.
         float life = fract( clock * ( 0.08 + 0.06 * h.z ) + h.x );
-        float sz = base_size * ( 1.2 - 0.9 * life ) * ( 0.7 + 0.6 * h.y );
+        // a new drop grows, the old one is gone before (it was full size again from one frame to the next)
+        float there = smoothstep( 0.0, 0.08, life ) * smoothstep( 1.0, 0.92, life );
+        float sz = base_size * ( 1.2 - 0.9 * life ) * ( 0.7 + 0.6 * h.y ) * max( there, 0.001 );
         // Path: a smooth wander -- sums of sines with incommensurate rates.
         vec2 c = vec2( 0.45 * aspect * sin( clock * ( 0.31 + 0.2 * h.x ) + h.y * 6.28 ) + 0.2 * sin( clock * 0.9 + fi ),
                        0.42 * sin( clock * ( 0.27 + 0.22 * h.y ) + h.z * 6.28 )

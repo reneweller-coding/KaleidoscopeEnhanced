@@ -38,12 +38,13 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSpread;    ///< Spectral spread, 0..1.
+uniform float audioSpread;    ///< Spectral spread, 0..1 (0 a single tone .. 1 the whole range).
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioMode;      ///< Mode of the music: 0 minor .. 1 major.
-uniform float audioHigh;      ///< High band level, 0..1.
+uniform float audioHigh;      ///< High band level (above 6 kHz), 0..1.
 
 uniform float twistP;  ///< Twist knob, 0..1.
 uniform float repeatP; ///< Repeat knob: photo size, 0..1.
@@ -261,8 +262,15 @@ void main()
     float turn = 0.02 * sceneTime + 0.2 * audioPhase;
     float px = 1.0 / resolution.y;
     float s_a, s_b;
-    vec3  c1 = spiralSample( L, dL, 1.0, 1.0, zoom, flow, turn, px, s_a );
-    vec3  c2 = spiralSample( L, dL, 1.0, 2.0, zoom, flow, turn, px, s_b );
+    // a whole number of photos: only then does the way round end where it began.  Between two numbers the one picture
+    // melts into the other.
+    float z0 = floor( zoom ), zm = smoothstep( 0.35, 0.65, zoom - z0 ), n_a, n_b;
+    vec3  c1 = spiralSample( L, dL, 1.0, 1.0, z0, flow, turn, px, s_a );
+    vec3  c2 = spiralSample( L, dL, 1.0, 2.0, z0, flow, turn, px, s_b );
+    c1 = mix( c1, spiralSample( L, dL, 1.0, 1.0, z0 + 1.0, flow, turn, px, n_a ), zm );
+    c2 = mix( c2, spiralSample( L, dL, 1.0, 2.0, z0 + 1.0, flow, turn, px, n_b ), zm );
+    s_a = mix( s_a, n_a, zm );
+    s_b = mix( s_b, n_b, zm );
     float tw = clamp( twistP, 0.0, 1.0 );
     float wmix = smoothstep( 0.2, 0.8, tw + 0.25 * sin( 0.013 * sceneTime ) );
     vec3  col = mix( c1, c2, wmix );

@@ -40,6 +40,7 @@ void main()
     vec2 p = screenP();
     float K = 3.0 + 3.5 * clamp(ringP, 0.0, 1.0);
     float nb = 18.0 + 10.0 * (0.5 + 0.5 * sin(0.45 * audioHarmAdvance));
-    float n0 = floor(nb);
-    finish(mix(pinnaRings(p, n0, K), pinnaRings(p, n0 + 1.0, K), smoothstep(0.0, 1.0, fract(nb))));
+    // an even number of tiles round every ring: with an odd one two dark ones or two light ones meet
+    float n0 = 2.0 * floor(0.5 * nb);
+    finish(mix(pinnaRings(p, n0, K), pinnaRings(p, n0 + 2.0, K), smoothstep(0.0, 1.0, fract(0.5 * nb))));
 }

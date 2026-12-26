@@ -50,7 +50,9 @@ void main()
             vec3 ph = imgLod(uv, 2.0);
             // Direction: along the forms (perpendicular to the gradient), plus a painter's tilt.
             vec2 gr = texGrad(uv, 3.5);
-            float ang = atan(gr.x, -gr.y) * clamp(flowP + 0.2, 0.0, 1.0) + 0.6 * (1.0 - clamp(flowP, 0.0, 1.0)) + (hh.x - 0.5) * 0.6;
+            // between the painter's own slant and the photo's contours as directions: a part of an angle jumps with it
+            vec2 slant = mix(vec2(0.825, 0.565), vec2(-gr.y, gr.x) / (length(gr) + 1e-4), clamp(flowP + 0.2, 0.0, 1.0));
+            float ang = atan(slant.y, slant.x) + (hh.x - 0.5) * 0.6;
             vec2 d = rot2(-ang) * (g - c);
             float L = len * (0.6 + 0.5 * hh.y), W = 0.3 + 0.15 * hh.x;
             // Comma shape: a capsule thicker at the start.

@@ -35,11 +35,12 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSectionId; ///< Slot of the current song section in the analyzer's fingerprint store (-1: none yet).
 uniform float audioSectionPrev; ///< Slot of the previous song section.
-uniform float audioSectionAge;  ///< Seconds since the current song section began.
+uniform float audioSectionAge;  ///< Seconds since the current song section began (starts over at every change).
 uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
 
 uniform float formP; ///< Form knob: how many forms, 0..1.
@@ -305,8 +306,8 @@ float formD( vec2 q, vec2 c, float a, float kind )
         return length( vec2( max( abs( d.x ) - 0.2, 0.0 ), d.y ) );
     if ( kind < 1.5 )
     {
-        float ang = atan( d.y, d.x );
-        return abs( length( d ) - 0.16 ) + 0.16 * max( abs( ang ) - 1.2, 0.0 );
+        float ang = atan( abs( d.y ), d.x );
+        return abs( length( d ) - 0.16 ) + 0.16 * max( ang - 1.2, 0.0 );
     }
     return abs( length( d ) - 0.1 );
 }

@@ -29,8 +29,8 @@ float formD(vec2 q, vec2 c, float a, float kind)
     vec2 d = rot2(a) * (q - c);
     if (kind < 0.5) return length(vec2(max(abs(d.x) - 0.2, 0.0), d.y));
     if (kind < 1.5) {
-        float ang = atan(d.y, d.x);
-        return abs(length(d) - 0.16) + 0.16 * max(abs(ang) - 1.2, 0.0);
+        float ang = atan(abs(d.y), d.x);
+        return abs(length(d) - 0.16) + 0.16 * max(ang - 1.2, 0.0);
     }
     return abs(length(d) - 0.1);
 }

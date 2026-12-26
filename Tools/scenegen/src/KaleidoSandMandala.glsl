@@ -44,7 +44,7 @@ void main()
     float grainN = floor(90.0 - 40.0 * clamp(grainP, 0.0, 1.0));
     vec2 g = vec2(u * W, th) * grainN / 6.2831853;
     vec2 gid = floor(g);
-    float hg = fract(sin(dot(gid, vec2(12.9898, 78.233))) * 43758.5453);
+    float hg = fract(sin(dot(vec2(gid.x, mod(gid.y, grainN)), vec2(12.9898, 78.233))) * 43758.5453);
     vec2 gat = gid + 0.5 + 0.3 * (vec2(fract(hg * 7.3), fract(hg * 3.1)) - 0.5);
     float grain = smoothstep(0.5, 0.2, length(g - gat));
     // laying and blowing: a ring is full in the middle of its life; at the rim (newest) it fills grain by grain as

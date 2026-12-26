@@ -37,7 +37,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioPhrasePos; ///< Position within the current 8-bar phrase, 0..1.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
@@ -319,8 +320,11 @@ void main()
         float sp = spin * ( 0.7 + 0.5 * fract( fi * 0.37 ) ) + fi;
         n.xz = rot2( sp ) * n.xz;
         float lat = asin( clamp( n.y, -1.0, 1.0 ) ), lon = atan( n.z, n.x );
-        vec2  cg = vec2( lon / 6.2831853 * cells * 2.0, lat / 3.14159265 * cells );
-        float dots = smoothstep( 0.32, 0.18, length( fract( cg ) - 0.5 ) );
+        // whole cells round the ball, between two numbers the one pattern melts into the other
+        float n0 = floor( 2.0 * cells );
+        vec2  cx = fract( lon / 6.2831853 * vec2( n0, n0 + 1.0 ) ) - 0.5;
+        vec2  dd2 = smoothstep( 0.32, 0.18, sqrt( cx * cx + pow( fract( lat / 3.14159265 * cells ) - 0.5, 2.0 ) ) );
+        float dots = mix( dd2.x, dd2.y, smoothstep( 0.25, 0.75, 2.0 * cells - n0 ) );
         float rim = pow( 1.0 - z, 2.0 );
         vec3  sc = famCol( gh, 0.5 ) * ( 0.06 + 0.5 * rim + 0.35 * dots * ( 0.4 + 0.6 * z ) );
         // the daughters circle inside, each splitting in two over the phrase; a granddaughter glows inside each half

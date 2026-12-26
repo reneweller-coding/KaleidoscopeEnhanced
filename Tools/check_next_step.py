@@ -56,6 +56,7 @@ KNOWN = {
     ("FoldingRings.vert", "line"): "the tunnel's line a metre ahead, for its direction: a sum of slow sines",
     ("NeonSignAlley.frag", "blade"): "the id's own arithmetic is exact (k * 2.0 + side, whole numbers)",
     ("TwinHelixTunnel.frag", "glowColour"): "a direction moved by one, no step",
+    ("TextureConformalMorph.frag", "spiralSample"): "the photo's size, a continuous function of the number",
 }
 CORNER = r"\+\s*[iu]?vec[23]\(\s*(?=[^)]*1)[01](?:\.0?)?(?:\s*,\s*[01](?:\.0?)?)*\s*\)"   # + vec3( 1.0, 0.0, 0.0 ): a lattice cell's corner
 CELL = re.compile(r"\bvec2\s+(\w+)\s*=\s*[^;=]{1,60}? - (\w+)\s*;")

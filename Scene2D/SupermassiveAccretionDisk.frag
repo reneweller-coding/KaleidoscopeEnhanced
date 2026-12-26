@@ -131,6 +131,24 @@ float noise( vec2 p )
                 mix( hash21( i + vec2( 0.0, 1.0 ) ), hash21( i + vec2( 1.0, 1.0 ) ), f.x ), f.y );
 }
 
+/**  The same noise round a ring: it repeats after n steps along x, so that it closes behind the angle's jump.
+ *
+ * @param p  The point (x along the ring). (in)
+ * @param n  The number of steps round the ring (whole). (in)
+ *
+ * @return
+ *   The value, 0..1.
+ **/
+float noiseRound( vec2 p, float n )
+{
+    vec2  i = floor( p );
+    vec2  f = fract( p );
+    float x0 = mod( i.x, n ), x1 = mod( float( int( i.x ) + 1 ), n ), y1 = float( int( i.y ) + 1 );
+    f = f * f * ( 3.0 - 2.0 * f );
+    return mix( mix( hash21( vec2( x0, i.y ) ), hash21( vec2( x1, i.y ) ), f.x ),
+                mix( hash21( vec2( x0, y1 ) ), hash21( vec2( x1, y1 ) ), f.x ), f.y );
+}
+
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
@@ -177,11 +195,12 @@ void main()
     float outer_r = 1.4 * dsk;
     float disk_mask = smoothstep( inner_r, inner_r + 0.08, disk_r ) * smoothstep( outer_r, outer_r - 0.3, disk_r );
 
-    float disk_gas = mix( noise( vec2( spiral_a * 4.0, disk_r * 12.0 - t * 2.0 ) ),
-                          noise( vec2( spiral_b * 4.0, disk_r * 12.0 - t * 2.0 ) ), xf );
-    float disk_gas2 = mix( noise( vec2( spiral_a * 8.0 + t, disk_r * 24.0 ) ),
-                           noise( vec2( spiral_b * 8.0 + t, disk_r * 24.0 ) ), xf );
-    float gas_density = ( disk_gas * 0.6 + disk_gas2 * 0.4 ) * disk_mask;
+    const float Round1 = 25.0 / 6.2831853; // steps of the noise a radian: a whole number of them round the disk
+    float       disk_gas = mix( noiseRound( vec2( spiral_a * Round1, disk_r * 12.0 - t * 2.0 ), 25.0 ),
+                                noiseRound( vec2( spiral_b * Round1, disk_r * 12.0 - t * 2.0 ), 25.0 ), xf );
+    float       disk_gas2 = mix( noiseRound( vec2( spiral_a * 2.0 * Round1 + t, disk_r * 24.0 ), 50.0 ),
+                                 noiseRound( vec2( spiral_b * 2.0 * Round1 + t, disk_r * 24.0 ), 50.0 ), xf );
+    float       gas_density = ( disk_gas * 0.6 + disk_gas2 * 0.4 ) * disk_mask;
 
     // Relativistic Doppler Beaming: Approaching side (left) is blue-shifted & much brighter
     float beaming = clamp( 1.0 - sin( disk_a ) * 0.75, 0.2, 2.5 );

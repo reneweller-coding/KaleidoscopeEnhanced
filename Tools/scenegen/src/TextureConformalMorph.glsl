@@ -58,8 +58,15 @@ void main()
     float turn = 0.02 * sceneTime + 0.2 * audioPhase;
     float px = 1.0 / resolution.y;
     float sA, sB;
-    vec3 c1 = spiralSample(L, dL, 1.0, 1.0, zoom, flow, turn, px, sA);
-    vec3 c2 = spiralSample(L, dL, 1.0, 2.0, zoom, flow, turn, px, sB);
+    // a whole number of photos: only then does the way round end where it began.  Between two numbers the one picture
+    // melts into the other.
+    float z0 = floor(zoom), zm = smoothstep(0.35, 0.65, zoom - z0), nA, nB;
+    vec3 c1 = spiralSample(L, dL, 1.0, 1.0, z0, flow, turn, px, sA);
+    vec3 c2 = spiralSample(L, dL, 1.0, 2.0, z0, flow, turn, px, sB);
+    c1 = mix(c1, spiralSample(L, dL, 1.0, 1.0, z0 + 1.0, flow, turn, px, nA), zm);
+    c2 = mix(c2, spiralSample(L, dL, 1.0, 2.0, z0 + 1.0, flow, turn, px, nB), zm);
+    sA = mix(sA, nA, zm);
+    sB = mix(sB, nB, zm);
     float tw = clamp(twistP, 0.0, 1.0);
     float wmix = smoothstep(0.2, 0.8, tw + 0.25 * sin(0.013 * sceneTime));
     vec3 col = mix(c1, c2, wmix);

@@ -123,7 +123,10 @@ void main()
             break;
 
         float tear_x = ( i - ( n_tears - 1.0 ) * 0.5 ) * ( 0.8 / n_tears );
-        float drop_y = meniscus_y - fract( t * 0.8 * v_climb + i * 0.37 ) * 0.8;
+        float fall = fract( t * 0.8 * v_climb + i * 0.37 );
+        float drop_y = meniscus_y - 0.001 - fall * 0.8;
+        // the tear gathers at the rim and has run dry before the next one starts (its whole trail vanished at once)
+        float there = smoothstep( 0.0, 0.1, fall ) * smoothstep( 1.0, 0.75, fall );
 
         // Droplet tear profile
         float d_drop = length( vec2( uv.x - tear_x, uv.y - drop_y ) );
@@ -132,7 +135,7 @@ void main()
         // Rivulet trail
         float in_trail = exp( -abs( uv.x - tear_x ) * 45.0 ) * smoothstep( drop_y, meniscus_y, uv.y )
                          * smoothstep( -0.6, drop_y, uv.y );
-        tear_rivulet += drop_core * 2.0 + in_trail * 0.6;
+        tear_rivulet += ( drop_core * 2.0 + in_trail * 0.6 ) * there;
     }
 
     // Bulk wine liquid pool at bottom (y < -0.4)

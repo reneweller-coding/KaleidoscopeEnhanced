@@ -142,7 +142,7 @@ float mapKlein( vec3 p, float rad, out float uParam, out float vParam )
     float tube_r = 0.55 * ( 0.8 + 0.3 * audioSwell );
 
     // Twisted figure-8 shape
-    float cross_dist = length( vec2( r - r_torus, p.z ) ) - tube_r * ( 1.0 + 0.35 * sin( u * 0.5 + t_4d ) );
+    float cross_dist = length( vec2( r - r_torus, p.z ) ) - tube_r * ( 1.0 + 0.35 * sin( u + t_4d ) );
     return cross_dist * 0.7;
 }
 
@@ -217,7 +217,7 @@ void main()
         refr_photo.b = img( refr_uv - vec2( 0.008, 0.0 ) ).b;
 
         // Klein bottle non-orientable rainbow gradient
-        vec3 klein_rainbow = imgPalette( ( u_p + v_p * 2.0 + audioPhase ) * 0.159 );
+        vec3 klein_rainbow = imgPalette( ( u_p + v_p * 2.0 + audioPhase ) * 0.15915494 );
 
         col = mix( refr_photo, klein_rainbow, 0.35 );
         // (03.12.2026: the drums' light at 40 %, as in the scenes that write the factor first -- the recheck of the
