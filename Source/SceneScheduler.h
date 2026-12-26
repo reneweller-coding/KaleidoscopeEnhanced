@@ -130,6 +130,9 @@ public:
      *   Changes EffectShader::M_ReviewSolo.
      **/
     void setReviewMode( bool on );
+    /**  Publishes the review walk's span, or that there is none, for the scenes' progress (EffectShader::M_ReviewSolo):
+     * one value for the whole program, so the scheduler that runs sets it again on every tick. */
+    void publishReview() const;
     /**  Preset-wide floor on every natural scene fade (seconds, 0 = none).
      *
      * @param secs  Floor in seconds; values <= 0 disable it. (in)
@@ -546,6 +549,13 @@ public:
      *   Seconds.
      **/
     float texFadeDur() const { return m_texFadeDur; }
+    /**  The music's timing scale by which the solo on screen was divided.
+     *
+     * @return
+     *   The scale as it stood when the solo was planned: at the beginning of the fade that brought the scene in
+     *   (timingOf()).
+     **/
+    float soloTiming() const { return m_soloTiming; }
     /** @return Seconds of scheduler time since the start (the sum of the ticks' dt; KALEIDO_FADE_LOG's stamp). */
     double logClock() const { return m_logClock; }
     /**  The combine slot's running fade length (meaningful while fxState() != 0).
@@ -735,6 +745,11 @@ private:
                             ///< m_fxFadeDur holds that length; the next overlay is rolled at its end.
     float m_texInterp = 1.f;                                 ///< Effect cross-fade blend factor.
     float m_fxInterp = 1.f;                                  ///< Combine cross-fade blend factor.
+    float m_lastFade = 6.f;    ///< Length of the last fade of a scene, seconds (fadeAhead()).
+    float m_plannedSolo = 0.f; ///< The solo planned for the scene that is fading in, seconds; 0: none (soloOf()).
+    unsigned int m_plannedFor = 0;                           ///< Which scene that is.
+    float m_plannedTiming = 1.f;                             ///< The music's timing scale it was planned with.
+    float m_soloTiming = 1.f;                                ///< The one of the solo on screen (soloTiming()).
     float m_texFadeDur = 10.f; ///< Duration in seconds of the effect slot's CURRENT phase: the solo span while
                                ///< m_texState == 0, the fade span while m_texState == 1 (one dual-purpose field, as in
                                ///< the old inline code).
@@ -906,6 +921,42 @@ private:
      * keeps running as it is, with no fade and no new roll.
      **/
     void beginSolo( const Tick &t );
+    /**  Whether a scene tells something from its beginning to its end: it runs on its progress (a pass, a docking, a
+     * sunrise), and is no lab.
+     *
+     * @param i  The scene. (in)
+     *
+     * @return
+     *   True if so.
+     **/
+    bool tells( unsigned int i ) const;
+    /**  By what a scene's solo is divided.
+     *
+     * @param i  The scene. (in)
+     * @param t  Frame inputs (the timing scale). (in)
+     *
+     * @return
+     *   The music's timing scale; at least 1 for a scene that tells something (tells()).  Over a drone the scale is about
+     *   0.3: a pass of 90 seconds was planned for 300, the next section of the music ended it after 80, and the ship had
+     *   not come into the picture yet (26.12.2026).
+     **/
+    float timingOf( unsigned int i, const Tick &t ) const;
+    /**  How long a scene's solo will be.
+     *
+     * @param i  The scene. (in)
+     * @param t  Frame inputs (the timing scale). (in)
+     *
+     * @return
+     *   Seconds: the length rolled from the preset, divided by the music's timing scale and times the taste; more for a
+     *   scene of the long route, the lab's own visit on a photo's journey, the rating walk's span.
+     **/
+    float soloOf( unsigned int i, const Tick &t ) const;
+    /**  About how long the fade will be that takes a scene away: as long as the one that is running or has just run.
+     *
+     * @return
+     *   Seconds.
+     **/
+    float fadeAhead() const;
     /**  Starts the solo of the overlay on screen: chooses the overlay to come after it (a section replay, a forced
      * one or the roll), rolls the solo's length and restarts the combine clock.
      *

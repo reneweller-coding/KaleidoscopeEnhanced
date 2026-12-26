@@ -11,7 +11,7 @@
  *  while nothing happens, and then there is a gap between her bow and the lit seal, a hand wide, a house wide, and
  * behind the bow the crew ring goes on turning as if none of this concerned it.
  *
- *    sceneProgress -> hoses, claws, the widening gap; the camera's turning
+ *    sceneTime     -> hoses, claws, the widening gap: she slides out at one even pace
  *    audioSpectrum -> the galleries' windows, the drums' lamps bay by bay (light only)
  *    audioSwell    -> floodlights, the seal, the sky (light only)
  *    audioKick     -> the floodlights and the windows (light only)

@@ -26,6 +26,7 @@ uniform vec3  meshOrientCenter; ///< Centre of the model in its craft frame.
 uniform float ringZP; ///< Where the crew ring sits along the ship (-0.5 stern .. 0.5 bow).
 uniform float ringWP; ///< Half the length of what turns with it (0: no ring turns).
 uniform float axisP;  ///< Height of the ship's axis over the middle of its box, ship lengths.
+uniform float axisXP; ///< The same to the side.
 uniform float sizeP;  ///< Size of the craft, 1 = as staged.
 uniform float viewP;  ///< Which of the scene's camera places (see the file description of the .frag).
 
@@ -84,7 +85,8 @@ void main()
     if ( ringWP > 0.0 && abs( q.z - ringZP ) < ringWP )
     {
         float a = 0.29 * time, c = cos( a ), s = sin( a );
-        q.xy = vec2( c * q.x - s * ( q.y - axisP ), s * q.x + c * ( q.y - axisP ) + axisP );
+        vec2  o = vec2( axisXP, axisP ), k = q.xy - o;
+        q.xy = vec2( c * k.x - s * k.y, s * k.x + c * k.y ) + o;
         n.xy = vec2( c * n.x - s * n.y, s * n.x + c * n.y );
     }
     vec3  local = q;
@@ -94,24 +96,29 @@ void main()
     vec3 w = q * len;
     w.xy *= mix( 0.02, 1.0, in_ );
     w.z = w.z * ( 1.0 + 26.0 * out_ * out_ ) - 900.0 * out_ * out_ * out_;
-    w.z += 3.0 * sceneProgress * len / 92.0;
 
-    float a = 0.035 * sceneTime;
+    // The watcher goes round her at one slow, even pace, once in some twenty minutes: however long the scene is on,
+    // nothing turns back and nothing stands still (26.12.2026: the camera swung to and fro, and the picture hung for
+    // half a minute at every turn).
+    float a = 0.0056 * sceneTime;
     vec3  eye, look, up = vec3( 0.0, 1.0, 0.0 ), to;
-    if ( viewP > 1.5 )
+    if ( viewP > 1.5 ) // from below, across under her bow
     {
-        eye = vec3( -30.0 + 0.25 * sceneTime, -34.0, 46.0 );
+        a -= 0.62;
+        eye = vec3( 57.0 * sin( a ), -34.0, 57.0 * cos( a ) );
         to = vec3( 0.0, -2.0, 6.0 );
     }
-    else if ( viewP > 0.5 )
+    else if ( viewP > 0.5 ) // from astern, up along her side
     {
-        eye = vec3( 31.0 * cos( a ), 13.0 + 6.0 * sin( a ), -62.0 );
-        to = vec3( 3.0, 1.0, 26.0 );
+        a = 2.68 - a;
+        eye = vec3( 70.0 * sin( a ), 14.0 + 0.012 * sceneTime, 70.0 * cos( a ) );
+        to = vec3( 1.0, 1.0, 12.0 );
     }
-    else
+    else // from before the bow, down along her side
     {
-        eye = vec3( 46.0 - 9.0 * sin( a ), 11.0 - 0.10 * sceneTime, 54.0 + 5.0 * sin( a ) );
-        to = vec3( -2.0, 0.0, 4.0 );
+        a += 0.70;
+        eye = vec3( 71.0 * sin( a ), 11.0 + 0.014 * sceneTime, 71.0 * cos( a ) );
+        to = vec3( -1.0, 0.0, 3.0 );
     }
     look = normalize( to - eye );
     vCraft = -eye;

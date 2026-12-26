@@ -3874,6 +3874,22 @@ void stayChecks()
                    + std::to_string( seen.restarts ) + " solos in 60 s" );
     }
 
+    // A hidden Test* preset parsed after the one that runs (26.12.2026: every scene's progress ended after 25 seconds).
+    {
+        SceneScheduler s, bench;
+        s.attach( &four, &fx_long, &trans );
+        const double t0 = 515000.0;
+        EngineClock::setVirtualSeconds( t0 );
+        s.reset();
+        bench.setReviewMode( true );
+        Seen seen;
+        run( s, t0, 1, seen );
+        const float span = EffectShader::M_ReviewSolo;
+        bench.setReviewMode( false );
+        check( span == 0.f, "a test preset beside the show does not set the span of the show's scenes",
+               std::to_string( span ) + " s" );
+    }
+
     // A jump to the scene on screen (the remote's scene browser, a sweep) leaves it running.
     {
         SceneScheduler s;

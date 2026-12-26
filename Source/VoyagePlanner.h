@@ -473,6 +473,19 @@ public:
                    ? 0.8f * 60.f * static_cast<float>( LongMinutes ) / static_cast<float>( m_route.size() )
                    : 0.f;
     }
+    /**  The same for a scene that is on screen or still to come.
+     *
+     * @param entry  The entry. (in)
+     *
+     * @return
+     *   Seconds; 0 when it is no scene of a long route.
+     **/
+    float longStayOf( unsigned entry ) const
+    {
+        return m_longOn && ( ahead( entry ) || ( m_pos >= 0 && m_route[m_pos].entry == entry ) )
+                   ? 0.8f * 60.f * static_cast<float>( LongMinutes ) / static_cast<float>( m_route.size() )
+                   : 0.f;
+    }
     /**  Whether an entry is a scene still to come of the route (also of one that has not begun).
      *
      * @param entry  The entry. (in)

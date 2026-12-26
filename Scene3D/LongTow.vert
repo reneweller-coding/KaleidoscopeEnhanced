@@ -17,7 +17,6 @@ uniform mat4  projM;                 ///< Projection matrix.
 uniform float eyeOff;                ///< Stereo eye offset (0 in mono).
 uniform float time;                  ///< Seconds since this activation, plus a rolled start (see sceneTime).
 uniform float sceneTime;             ///< Seconds since this activation (starts at 0).
-uniform float sceneProgress;         ///< Progress through this scene's solo time, 0..1.
 uniform float audioSpectrum[32];     ///< Spectrum bands, 0..1.
 uniform float audioSpectrumSlow[32]; ///< The spectrum over half a second.
 uniform int   meshVertexCount;       ///< Vertices of the first model.
@@ -182,16 +181,16 @@ vec3 bitt( int i )
 vec3 tugAt( int i )
 {
     float a = 0.7853982 + 1.5707963 * float( i ), f = float( i );
-    return vec3( 218.0 * cos( a ) + 7.0 * sin( 0.061 * sceneTime + 1.9 * f ),
-                 132.0 * sin( a ) + 5.0 * sin( 0.053 * sceneTime + 2.7 * f ),
-                 -1010.0 - 62.0 * float( ( i * 3 ) % 4 ) + 6.0 * sin( 0.047 * sceneTime + f ) );
+    return vec3( 218.0 * cos( a ) + 17.0 * sin( 0.071 * sceneTime + 1.9 * f ),
+                 132.0 * sin( a ) + 12.0 * sin( 0.059 * sceneTime + 2.7 * f ),
+                 -1010.0 - 62.0 * float( ( i * 3 ) % 4 ) + 13.0 * sin( 0.047 * sceneTime + f ) );
 }
 
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
     bool  sky = gl_VertexID >= mesh2VertexCount, second = gl_VertexID >= meshVertexCount;
-    float t = sceneTime, p = sceneProgress;
+    float t = sceneTime;
     float lamp = 1.0;
     vec3  m = attrA.xyz * ShipFile, n = attrB.xyz, local = m, tint = vec3( 1.0 ), w, eye, look,
           up = vec3( 0.0, 1.0, 0.0 );
@@ -229,20 +228,25 @@ void main()
     }
     if ( gl_InstanceID > 0 && !second && !sky )
         w = vec3( 0.0 ); // the ship once
-    if ( viewP > 1.5 )
+    // The tow is under way and the watcher is not: from ahead the tugs come up and go by, then their lines, then the
+    // hull for minutes, and the eyes turn slowly after it.  (Until 26.12.2026 the camera went along with the ship: with
+    // nothing but stars behind them the tugs seemed to lie still.)
+    float pass = 9.0 * t, pan = 0.0045 * t;
+    if ( viewP > 1.5 ) // from over the hull, gaining on the tow: along her back, over the bow and out over the lines
     {
-        eye = vec3( -172.0 + 8.0 * sin( 0.021 * t ), 136.0 + 10.0 * p, -410.0 );
-        look = normalize( vec3( 0.20 - 0.04 * p, -0.17, -1.0 ) );
+        eye = vec3( -112.0 + 0.05 * t, 146.0, -60.0 - 5.5 * t );
+        look = normalize( vec3( 0.17 + 0.0009 * t, -0.18, -1.0 ) );
     }
     else if ( viewP > 0.5 )
     {
-        eye = vec3( 330.0 - 40.0 * p, 150.0 - 14.0 * p, -1130.0 + 0.2 * t );
-        look = normalize( vec3( -0.55, -0.13, 0.83 ) );
+        eye = vec3( 318.0, 168.0, -1540.0 + pass );
+        look = vec3( -sin( 0.50 + pan ), -0.20, cos( 0.50 + pan ) );
+        look = normalize( look );
     }
     else
     {
-        eye = vec3( -390.0 + 150.0 * p, -96.0 + 40.0 * p, -1420.0 + 0.3 * t );
-        look = normalize( vec3( 40.0, 16.0, -700.0 ) - eye );
+        eye = vec3( -300.0, -72.0, -1590.0 + pass );
+        look = normalize( vec3( sin( 0.56 + pan ), 0.13, cos( 0.56 + pan ) ) );
     }
 
     if ( sky )

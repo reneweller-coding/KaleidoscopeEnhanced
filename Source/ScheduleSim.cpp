@@ -260,6 +260,7 @@ int runScheduleSim( int argc, char **argv )
     bool                       fx_on = false;
     long long                  scenes = 0, combines = 0, scenes_on = 0, combines_on = 0;
     int                        voyages = 0, lab_trips = 0;
+    bool                       told = false; // the line "stories" is written
     std::map<std::string, int> whys;
     for ( long long k = 1; k <= frames; ++k )
     {
@@ -314,7 +315,7 @@ int runScheduleSim( int argc, char **argv )
             fade.start = -1.0;
             solo.since = t;
             solo.planned = s.texFadeDur();
-            solo.timing = tick.timingScale;
+            solo.timing = s.soloTiming();
             solo.walk = tex[s.actTexture()]->walksWithMusic();
         }
         if ( fx_state == 0 && s.fxState() != 0 )
@@ -357,8 +358,9 @@ int runScheduleSim( int argc, char **argv )
         if ( s.voyage().count() != voyages )
         {
             const std::string chapter = s.voyage().chapter(), met = s.voyage().met();
-            if ( voyages == 0 && !chapter.empty() )
+            if ( !told && !chapter.empty() && chapter != "route" ) // (the long route stands outside the stories)
             {
+                told = true;
                 fprintf( out, "stories\t%.3f\t", t );
                 for ( const std::string &story : s.voyage().stories() )
                     fprintf( out, "%s|", story.c_str() );

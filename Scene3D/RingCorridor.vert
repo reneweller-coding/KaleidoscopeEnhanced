@@ -16,7 +16,6 @@ in vec4 attrB; ///< Normal (xyz; its length is the shade) and texture v (w).
 uniform mat4  projM;            ///< Projection matrix.
 uniform float eyeOff;           ///< Stereo eye offset (0 in mono).
 uniform float sceneTime;        ///< Seconds since this activation (starts at 0).
-uniform float sceneProgress;    ///< Progress through this scene's solo time, 0..1.
 uniform int   meshInstances;    ///< Number of instances the scene draws (the entry's instances).
 uniform int   mesh2VertexCount; ///< First vertex of the sky shell (the second model's run ends here).
 
@@ -83,7 +82,7 @@ vec3 place( float s, float x, float h )
  **/
 float walked()
 {
-    float s = 1.05 * sceneTime + 16.0 * sceneProgress;
+    float s = 0.80 * sceneTime;
     return dirP >= 0.0 ? 100.0 + s : 700.0 - s;
 }
 

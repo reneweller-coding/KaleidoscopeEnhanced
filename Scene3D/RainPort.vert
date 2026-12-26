@@ -88,9 +88,9 @@ vec3 ship( int i )
     if ( i == 0 )
         return vec3( 95.0, 12.0, 60.0 );
     if ( i == 1 )
-        return vec3( -40.0, 12.0 + 150.0 * exp( -t / 17.0 ), 150.0 + 90.0 * exp( -t / 15.0 ) );
+        return vec3( -40.0, 12.0 + 150.0 * exp( -t / 42.0 ), 150.0 + 90.0 * exp( -t / 38.0 ) );
     if ( i == 2 )
-        return vec3( -165.0 - 0.020 * t * t, 13.0 + 1.1 * t + 0.045 * t * t, 20.0 + 0.030 * t * t );
+        return vec3( -165.0 - 0.0040 * t * t, 13.0 + 0.40 * t + 0.0085 * t * t, 20.0 + 0.0062 * t * t );
     float k = float( i );
     return vec3( 420.0 - 190.0 * ( k - 3.0 ) - ( 7.0 + 2.0 * k ) * t, 170.0 + 55.0 * k, 560.0 + 80.0 * k );
 }
@@ -108,8 +108,8 @@ void main()
         float yaw = gl_InstanceID == 0 ? -2.5 : gl_InstanceID == 1 ? -3.0
                                             : gl_InstanceID == 2   ? -0.7
                                                                    : -1.45;
-        float nose = gl_InstanceID == 2   ? -0.10 - 0.18 * smoothstep( 0.0, 25.0, sceneTime )
-                     : gl_InstanceID == 1 ? -0.10 * exp( -sceneTime / 17.0 )
+        float nose = gl_InstanceID == 2   ? -0.10 - 0.18 * smoothstep( 0.0, 70.0, sceneTime )
+                     : gl_InstanceID == 1 ? -0.10 * exp( -sceneTime / 42.0 )
                                           : 0.0;
         vec3  q = turnAbout( turnAbout( q2, vec3( 1.0, 0.0, 0.0 ), nose ), up, yaw );
         n = turnAbout( turnAbout( n2, vec3( 1.0, 0.0, 0.0 ), nose ), up, yaw );

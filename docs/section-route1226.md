@@ -11,7 +11,7 @@ cargo.  Name, hull and places are this project's own.
 | # | Scene | What one sees | What the music does (light only) |
 |---|---|---|---|
 | 1 | BerthParting | six hoses come loose, four mooring claws swing back, a gap opens between bow and seal | floodlights, windows, drums' lamps by bay |
-| 2 | LongTow | four harbour tugs draw her out on lit lines | each line one band, each bay one band |
+| 2 | LongTow | four harbour tugs draw her out on lit lines, past the watcher: tugs, lines, bow, hull | each line one band, each bay one band |
 | 3 | RingCorridor | a walk round the crew ring on a floor that climbs; late on the lamps turn amber: the jump is called | the ceiling's lamps, bay by bay |
 | 4 | VaneUnfolding | the six vanes open like a flower, then light climbs in them | the vanes' cells |
 | 5 | ThreadTheDark | the leap: the stars draw into one point, the point runs out into a thread, she hangs on it like a bead | the light that runs along the thread |
@@ -45,6 +45,46 @@ ship (`depart:*`, `way:*`, `arrive:*`: docks, a cabin, a chart room, a lantern f
 * It exists in SpaceAmbient, Cinematic, Ambient, Noir, Allround and Komplett.  The driving presets have some of the scenes singly
   and no route.
 * Checked by the self test (`the long route`) and by Tools/check_schedule.py (rule "route").
+
+### Slow, even, never still (after the first film, 26.12.2026)
+
+The user watched the film of the whole route.  What turns was "super"; what travelled was not: it crept, hurried, then hung
+still for seconds; a ship stopped in its pass and swung about a point at its stern; the tugs seemed to lie; a bright band
+lay across the first landing field; the way round the ring flickered at some edges.  None of it was meant.
+
+* **The scene's progress runs evenly from its first frame to its last.**  `sceneProgress` began with the solo's length rolled
+  from the preset, was bent to the real one when the fade in was over, and stood at 1 for the whole fade out -- and most
+  cameras travel with it.  Now the scheduler plans the solo when the fade in begins (`soloOf()`), tells the scene
+  (`setStayIn( secs, fade )`), and the solo ends at the share of the way that leaves the rest to the fade out.  This holds
+  for all 96 scenes with a progress, not only for ships.
+* **The film had a fault of its own**: a hidden test preset in the working folder (`ZZMesh.xml`, never packaged) switched the
+  review walk's fixed span of 25 seconds on for every preset, because all of them are parsed at the start and the span is one
+  static value.  Whatever ran on the progress was through after 25 seconds and stood.  The scheduler that runs publishes the
+  span on every tick now (`publishReview()`).
+* **A scene that tells something tells it** (`tells()`: it runs on its progress and is no lab).  Over a drone a solo is divided by
+  a timing scale of about 0.3: a pass of 90 seconds was planned for 300, and the next section of the music ended it after 80 --
+  the ship had hardly come into the picture, a docking ended before she lay alongside.  Such a scene is no longer
+  stretched (`timingOf()`), and in calm music what asks for a change before four fifths of its time is let go.
+* **No predicted drop bends the progress of a scene with a model**, save the six in which something is made (`progressBuilds()`:
+  put together, poured, launched).  There the progress is the way of a ship or of the eye: a freighter would
+  race through the picture to be out in time for the drop, and hang at the edge when none came.
+* **BerthParting, LongTow, JumpArrival, RingCorridor go by the scene's own clock** at one pace, for as long as somebody looks:
+  she gathers way over half a minute and slides out at 1.6 metres a second; the tow comes past at 9; the watcher of the arrival
+  goes round her once in some twenty minutes (it swung to and fro on a sine, and hung at every turn); the walk is 0.8 metres a
+  second (1.2 before).  The arrival's three dumps are light now, and the speed runs out in one even curve.
+* **RainPort's ships take their time**: one lifts off and one comes down over the whole of the scene; both were done after 40 seconds,
+  and the field lay empty.
+* **ShipFlyby's side is a roll of its own** (`dirP`).  It was made of `hueP`, which follows the music's key: a change of key swung the
+  whole ship round where it was.  The crew ring turns there too, in the 17 entries whose ship has one; the place of each ring comes
+  from the yard's own plan (`crew_ring()`).  Twelve entries of StarshipPlanetaryOrbit had the ring of another ship -- a slice of the
+  hull turned instead --, or none; repaired.
+* **Between two scenes of a journey only fades by light, focus, depth and mist** (`suitsJourney()`, 26 of the transitions): no
+  cells, stripes, tiles, flying parts, round windows or grain, and no shatter on a drop.  The long route has a list of its own, which the rule must ask too.
+* **An overlay that moves the picture leaves as soon as a model comes on.**  The rule stood, but the overlay is rolled a cycle
+  ahead and stays over changes of the scene: FxPlaneFlight had folded RainPort's wet field along a band.  Over the long route
+  only light and air lie (`isLightFx()`), and no mirrors.
+* **The passage's bays are cut on the mitre.**  Each was five centimetres too long, so that its walls lay in the place of the next
+  one's and flickered through them: 30 square metres in the file, now 0.4, all of it behind ribs.
 
 ### The models (Tools/shipyard/route.py)
 

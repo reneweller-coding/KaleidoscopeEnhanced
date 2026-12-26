@@ -233,7 +233,7 @@ def wall(c):
             for z in (-70, -130, -190):
                 c.box((s * 164, y, z), (5, 16, 9), {"x": "light", "": "dark"}, fit=0)
             c.lamp((s * 176, y, -250), 4.0, "red")
-        c.box((s * 250, 236, -10), (104, 76, 12), "dark", bevel=2), number(c, (s * 250, 236, -16.3), (-1, 0, 0), (0, 1, 0), 58, 27)     # read from the ship's side, along +Z
+        c.box((s * 250, 236, -13), (104, 76, 12), "dark", bevel=2), number(c, (s * 250, 236, -19.3), (-1, 0, 0), (0, 1, 0), 58, 27)     # read from the ship's side, along +Z
         for k in range(3):                                    # where the hoses come out
             c.tube((s * (118 + 9 * k), -30 + 30 * k, 2), (s * (118 + 9 * k), -30 + 30 * k, -14), 7, "truss", 12, caps="hazard")
     for x in (-330, 330):
@@ -295,6 +295,18 @@ def rung(s, x=0.0, h=0.0, yaw=0.0):
     return turn("z", np.degrees(s / RING)), f, move(x, h, 0.0), turn("y", yaw)
 
 
+def mitre(c, first, half):
+    """Cuts what the bay has put up since quad list `first` at the planes through the ring's axis where the next bays
+    begin.  Pieces a little too long lay in their neighbours' place there, and the two walls flickered through each
+    other (26.12.2026: 30 square metres in the file)."""
+    r, t = c.m[:3, :3], c.m[:3, 3]
+    for k in range(first, len(c.P)):
+        p = (c.P[k] - t) @ r
+        reach = (RING - p[..., 1]) * np.tan(half)
+        p[..., 2] = np.clip(p[..., 2], -reach, reach)
+        c.P[k] = (p @ r.T + t).astype(np.float32)
+
+
 def ring_passage(c):
     """The way round the crew ring: a grating between pipe gutters, cabin doors, ports on the outer side, and what people
     have put there over the years."""
@@ -304,10 +316,11 @@ def ring_passage(c):
     c.inside = RING
     n, H = 22, 2.75
     S = RING * np.radians(ARC) / n
-    e = S + 0.05                                              # a little longer than a bay, so that no gap shows at the bends
+    e = S + 0.05                                              # a little longer than a bay: mitre() cuts it to fit
     port = lambda i: i % 4 == 1
     for i in range(n):
         with c.at(*rung((i + 0.5) * S - 0.5 * n * S)):
+            first = len(c.P)
             for j in range(2):
                 c.box((0, -0.04, (j - 0.5) * S / 2), (2.10, 0.06, S / 2 - 0.03), {"y": "name", "": "truss"})
             c.box((0, -0.55, 0), (4.4, 0.08, e), "dark")
@@ -357,6 +370,7 @@ def ring_passage(c):
                     rooms.screen(c, (x - s * 0.16, 1.52, z), 1.0, 0.38, 0, 90 * s, int(g.integers(4, 12)))
                     c.box((x - s * 0.16, 0.62, -z), (0.18, 0.7, 0.8), {"x": "dark", "": "accent"}, bevel=0.02)
                     c.greeble((x - s * 0.08, 0.1, -1.2) if s > 0 else (x + 0.08, 0.1, 1.2), (0, 0, 2.4 * s), (0, 2.0, 0), 12, 0.10)
+            mitre(c, first, 0.5 * S / RING)
             if i % 2 == 0:                                    # the ribs
                 rib = [(-1.98, -0.5), (-1.98, 2.18), (-1.32, H - 0.03), (1.32, H - 0.03), (1.98, 2.18), (1.98, -0.5)]
                 p = np.array([(a, b, -S / 2) for a, b in rib])
@@ -556,7 +570,7 @@ def cargo_mouth(c):
         c.lathe([(-3, 30), (-3, 33), (5, 33), (5, 30)], 18, ["hazard", "accent", "hazard"])
         for a in around(4, 45):
             with c.at(turn("z", a)):
-                c.box((17, 0, -5), (30, 4, 4), "truss"), c.box((34, 0, -2), (9, 8, 14), "dark", bevel=1)
+                c.box((17, 0, -5), (30, 4, 4), "truss"), c.box((34, 0, -2.6), (9, 8, 14), "dark", bevel=1)
                 c.box((34, 0, -11), (5, 5, 4), "truss")
         c.box((0, 0, -9), (16, 16, 10), {"-z": "deck", "": "plate"}, bevel=2), c.lamp((0, 0, -16), 4.0, "red"), c.lamp((0, 11, -9), 3, "white")
     pieces(c, [hall, crane, crane] + [sled] * 48)

@@ -42,7 +42,11 @@ uniform float sizeP;     ///< ship scale: the hull is 40 x sizeP long, its dista
 uniform float travelP;   ///< how far it sweeps sideways
 uniform float approachP; ///< how much closer it comes at mid-pass
 uniform float bankP;     ///< roll into the pass
-uniform float hueP;      ///< Hue knob (radians, rolled per activation): here also which way the ship flies.
+uniform float dirP;      ///< Which way the ship flies, rolled per activation: from 0 on to the right.
+uniform float ringZP;    ///< Where the crew ring sits along the ship (-0.5 stern .. 0.5 bow).
+uniform float ringWP;    ///< Half the length of what turns with it (0: no ring turns).
+uniform float axisP;     ///< Height of the ring's axis over the middle of the ship's box, ship lengths.
+uniform float axisXP;    ///< The same to the side.
 
 out vec2  vUV;       ///< Texture coordinate 0..1 over the screen (from the vertex stage).
 out vec3  vNormal;   ///< Surface normal (from the vertex stage).
@@ -68,6 +72,14 @@ void main()
         float fit = 0.5 / max( max( e.x, e.y ), e.z );
         vec3  q = ( meshOrient * attrA.xyz - meshOrientCenter ) * fit; // +-0.5 along the longest axis
         vec3  qn = meshOrient * attrB.xyz;
+        // The crew ring turns for weight, once in some twenty seconds, whatever the rest of the ship does.
+        if ( ringWP > 0.0 && abs( q.z - ringZP ) < ringWP )
+        {
+            float a = 0.29 * time, c = cos( a ), s = sin( a );
+            vec2  o = vec2( axisXP, axisP ), k = q.xy - o;
+            q.xy = vec2( c * k.x - s * k.y, s * k.x + c * k.y ) + o;
+            qn.xy = vec2( c * qn.x - s * qn.y, s * qn.x + c * qn.y );
+        }
         // Quarter turn about Y: the nose (+Z) onto +X, the direction of travel.
         vec3 p = vec3( q.z, q.y, -q.x );
         vec3 nrm = vec3( qn.z, qn.y, -qn.x );
@@ -82,18 +94,19 @@ void main()
         // three-quarters ahead to three-quarters astern.  The ship had followed a parabola and turned with it, and
         // came within 0.95 hull lengths of the lens.
         //
-        // Course angle phi toward the camera: the line's vanishing point sits at -1 / tan( phi ) off the left edge,
-        // so the ship enters from off screen.  z_near is the depth at the line's foot (screen centre); the hull fills
-        // at most about 60 % of the frame width as it leaves (depth 0.71 z_near there).
-        const float phi = 0.35, K = 1.15; // K: just off the edge, in units of the half-width per depth (0.925 at 16:9)
+        // Course angle phi toward the camera: the line's vanishing point sits at -1 / tan( phi ) off the left edge.
+        // z_near is the depth at the line's foot (screen centre); the hull fills at most about 60 % of the frame width
+        // as it leaves (depth 0.71 z_near there).  As the scene opens she is half in the picture already: from off
+        // screen she needed the first quarter of the scene to come in at all, so far away.
+        const float phi = 0.35, K_in = 0.80, K = 1.15; // half-widths per depth (0.925 is the edge at 16:9)
         float       cphi = cos( phi ), sphi = sin( phi );
         float       z_near = 1.28 * L / clamp( app, 0.5, 1.0 ) + 6.0;
-        float       s_in = -K * z_near / ( cphi - K * sphi ), s_out = K * z_near / ( cphi + K * sphi );
+        float       s_in = -K_in * z_near / ( cphi - K_in * sphi ), s_out = K * z_near / ( cphi + K * sphi );
         float       s = mix( s_in, s_out, sceneProgress );
-        // (hueP follows the key's hue in the presets -- chromaHue + a seed --, so a threshold on it flipped the course
-        // to the other side in one frame wherever a change of key carried it across pi: a step on an audio value, found
-        // in the source on 04.12.2026.  The side is a smooth function of it now; a change of key swings it over.)
-        float side = clamp( 2.0 * cos( hueP ), -1.0, 1.0 ); // which way, per activation
+        // (Until 26.12.2026 the side was made of hueP, which follows the music's key in the presets: at a change of key
+        // the whole ship swung round where it was, "impossibly, about a point at its stern" (user).  It has a roll of
+        // its own now and keeps it for as long as the scene is on.)
+        float side = dirP >= 0.0 ? 1.0 : -1.0; // which way, per activation
         float z = z_near - s * sphi;
         float x = s * cphi * side;
 

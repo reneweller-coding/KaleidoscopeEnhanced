@@ -354,7 +354,7 @@ vec3 place( float s, float x, float h )
  **/
 float walked()
 {
-    float s = 1.05 * sceneTime + 16.0 * sceneProgress;
+    float s = 0.80 * sceneTime;
     return dirP >= 0.0 ? 100.0 + s : 700.0 - s;
 }
 

@@ -14,7 +14,8 @@
  *
  *  The crowding is the aberration of light worked out for the ship's speed, so the sky moves the way it would.
  *
- *    sceneProgress -> the whole story: arrival, three dumps, the drift in
+ *    sceneProgress -> the story: arrival, three dumps (light), the speed that runs out evenly
+ *    sceneTime     -> the watcher's slow way round her, once in some twenty minutes
  *    audioSpectrum -> the lit decks: every section of a hull follows one band (light only)
  *    audioSwell    -> windows and the vanes' glow (light only)
  *    audioKick     -> the nebula, the lit decks, the vanes while they are loaded (light only)
@@ -319,11 +320,14 @@ vec2 dump( float p, int i )
  * @param p  The scene's progress. (in)
  *
  * @return
- *   The speed: 0 before the arrival (the watcher is at rest there), then falling with every dump.
+ *   The speed: 0 before the arrival (the watcher is at rest there), then falling in one long, even run.  The dumps
+ *   show as light alone: with a step of the speed in each of them the whole sky rushed and stopped three times over,
+ *   and she seemed to fly in bursts (26.12.2026).
  **/
 float speed( float p )
 {
-    return 0.90 * smoothstep( 0.075, 0.165, p ) - 0.26 * dump( p, 0 ).x - 0.27 * dump( p, 1 ).x - 0.27 * dump( p, 2 ).x;
+    float x = max( p - 0.165, 0.0 ) / 0.34;
+    return 0.90 * smoothstep( 0.075, 0.165, p ) * ( 0.16 + 0.84 / ( 1.0 + x * x ) );
 }
 
 /**  The sky as the ship's speed bends and tints it, with the waves the dumps throw off.

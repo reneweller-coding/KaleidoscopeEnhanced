@@ -17,7 +17,6 @@ uniform mat4  projM;                 ///< Projection matrix.
 uniform float eyeOff;                ///< Stereo eye offset (0 in mono).
 uniform float time;                  ///< Seconds since this activation, plus a rolled start (see sceneTime).
 uniform float sceneTime;             ///< Seconds since this activation (starts at 0).
-uniform float sceneProgress;         ///< Progress through this scene's solo time, 0..1.
 uniform float audioSpectrum[32];     ///< Spectrum bands, 0..1.
 uniform float audioSpectrumSlow[32]; ///< The spectrum over half a second.
 uniform int   meshVertexCount;       ///< Vertices of the first model.
@@ -162,11 +161,13 @@ void drumLamp( int k, inout float lamp )
 void main()
 {
     bool  sky = gl_VertexID >= mesh2VertexCount, second = gl_VertexID >= meshVertexCount;
-    float t = sceneTime, p = sceneProgress;
+    // All by the scene's own clock: she gathers way over half a minute and then slides out at one even pace for as long
+    // as somebody looks (26.12.2026: on the scene's progress she hurried when it was laid anew and hung still at its
+    // end).
+    float t = sceneTime, off = max( t - 26.0, 0.0 ), gap = 1.6 * off * off / ( off + 18.0 );
     float lamp = 1.0;
     vec3  m = attrA.xyz * ShipFile, n = attrB.xyz, local = m, tint = vec3( 1.0 ), w, eye, look,
           up = vec3( 0.0, 1.0, 0.0 );
-    float away = max( p - 0.40, 0.0 ) / 0.60, gap = 170.0 * away * away;
     if ( !second )
     {
         crewRing( m, n, 0.15 * time );
@@ -193,7 +194,7 @@ void main()
         {
             int   j = ( i - 5 ) % 3;
             float side = i < 8 ? 1.0 : -1.0, f = float( j ), y = 26.0 * ( f - 1.0 );
-            float late = 0.10 + 0.022 * float( ( i * 5 ) % 6 ), go = smoothstep( late, late + 0.15, p );
+            float late = 4.0 + 1.7 * float( ( i * 5 ) % 6 ), go = smoothstep( late, late + 13.0, t );
             vec3  a = vec3( side * ( 118.0 + 9.0 * f ), 30.0 * ( f - 1.0 ), -12.0 );
             vec3  d = vec3( side * sqrt( 3136.0 - y * y ), y, -100.0 );
             vec3  b = a + vec3( side * 24.0, 0.0, -62.0 - 12.0 * f ),
@@ -210,7 +211,7 @@ void main()
         }
         else if ( i > 0 )
         {
-            float o = 1.08 * smoothstep( 0.27 + 0.02 * float( i ), 0.41 + 0.02 * float( i ), p ), c = cos( o ),
+            float o = 1.08 * smoothstep( 14.0 + 1.6 * float( i ), 28.0 + 1.6 * float( i ), t ), c = cos( o ),
                   s = sin( o );
             m.xz = vec2( c * m.x + s * m.z, c * m.z - s * m.x );
             n.xz = vec2( c * n.x + s * n.z, c * n.z - s * n.x );
@@ -221,22 +222,21 @@ void main()
             n = vec3( c * n.x - s * n.y, s * n.x + c * n.y, n.z );
         }
     }
-    float turn = smoothstep( 0.38, 1.0, p );
+    // The eyes follow her bow out, the feet drift a hand's breadth a second.
     if ( viewP > 1.5 )
     {
-        eye = vec3( -106.0 + 5.0 * sin( 0.031 * t ), -88.0, -138.0 - 30.0 * turn );
-        look = normalize( vec3( 4.0, 4.0, -46.0 - 30.0 * turn ) - eye );
+        eye = vec3( -106.0 - 0.10 * t, -88.0 - 0.04 * t, -138.0 );
+        look = normalize( vec3( 4.0, 4.0, -46.0 - 0.95 * gap ) - eye );
     }
     else if ( viewP > 0.5 )
     {
-        eye = vec3( 74.0 + 6.0 * sin( 0.027 * t ), 116.0, -64.0 );
-        look = normalize( vec3( -8.0, -16.0 + 12.0 * turn, -196.0 - 150.0 * turn ) - eye );
+        eye = vec3( 74.0 + 0.12 * t, 116.0 + 0.05 * t, -64.0 );
+        look = normalize( vec3( -8.0, -16.0 + 12.0 * gap / ( gap + 80.0 ), -196.0 - 0.9 * gap ) - eye );
     }
     else
     {
-        eye = vec3( -186.0 + 10.0 * p, 52.0 + 4.0 * sin( 0.03 * t ), -152.0 ); // well off the ring: its windows would
-                                                                               // flash past
-        look = normalize( vec3( 8.0, -8.0, -58.0 - 66.0 * turn ) - eye );
+        eye = vec3( -186.0 + 0.09 * t, 52.0 + 0.05 * t, -152.0 ); // well off the ring: its windows would flash past
+        look = normalize( vec3( 8.0, -8.0, -58.0 - 0.55 * gap ) - eye );
     }
 
     if ( sky )

@@ -56,6 +56,7 @@ Exit code 1 on any violation.  Each run's TSV stays in .screen/schedule/ for a l
 """
 import collections
 import io
+import math
 import os
 import re
 import subprocess
@@ -151,7 +152,7 @@ def long_rows(rows):
     ids, files = set(), []
     for r in rows:
         if r["kind"] == "voyage":
-            files = r["scene"].split(": ", 1)[1].split(" > ") if r["next"] == "route" else []
+            files = r["scene"].split(": ", 1)[1].split(" > ") if r.get("next") == "route" else []  # (no stories: no chapter)
         elif r["scene"] in files:
             ids.add(id(r))
         elif r["next"] not in files:
@@ -460,6 +461,10 @@ def check(path):
     trips = check_labtrips(entries, scene_rows, [r for r in rows if r["kind"] == "labtrip"], hours, bad)
     on_trip = {id(s) for t in trips for s in t["rows"]}
     on_route = long_rows([r for r in rows if r["kind"] in ("scene", "voyage")])
+    # The long route shows no lab for half an hour, and the lab clock makes up for it afterwards: a run that ends within
+    # an hour and a half of its start is measured up to there.
+    routes = [float(r["start"]) for r in rows if r["kind"] == "voyage" and r.get("next") == "route"]
+    share_end = next((s for s in routes if s > 3600.0 * (hours - 1.5)), math.inf)
     for r in scene_rows:
         why, f = r["why"], r["scene"]
         whys[why] += 1
@@ -498,9 +503,10 @@ def check(path):
         if share_want > 0 and r["how"] == "roll" and f in lab_files and r["next"] in lab_files:
             bad["labs"].append("%s -> %s" % (at, r["next"]))
         on_screen = solo + fade
-        all_secs += on_screen
-        if f in lab_files or id(r) in on_trip:
-            lab_secs += on_screen
+        if float(r["start"]) < share_end:
+            all_secs += on_screen
+            if f in lab_files or id(r) in on_trip:
+                lab_secs += on_screen
 
         # floor
         if why in ("timer", "music-calm", "music-soft"):

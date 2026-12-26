@@ -555,12 +555,19 @@ public:
      * it would cut otherwise.
      **/
     void setClimaxIn( float secs );
-    /**  Re-time the progress ramp so progress reaches 1 in @p secs from now -- the end of the solo the scheduler has
-     * actually planned -- continuously (no jump in the current value).
+    /**  Tells the scene how long it will be on screen, so that `sceneProgress` runs evenly through all of it.
      *
-     * @param secs  Seconds from now at which the solo ends; below 1 s nothing changes. (in)
+     * @param secs  Seconds from now at which its solo ends; below 1 s nothing changes. (in)
+     * @param fade  About how long the fade that takes it away lasts, seconds. (in)
+     *
+     * Called when the scene begins to come in -- before its first frame, the ramp is a straight line then -- and again
+     * when it stands alone, with what the scheduler has planned: the same, or a ramp bent without a jump in its value.
+     * The solo ends at the share of the way that leaves the rest to the fade (#EndAtLeast .. #EndAtMost): a camera
+     * that travels with the progress is still under way when the scene has gone.  Until 26.12.2026 the ramp began with
+     * the solo's length rolled from the preset, was bent to the real one after the fade in, and stood at its end for
+     * the whole fade out: ships that flew in bursts and then stopped.
      **/
-    void setStayIn( float secs );
+    void setStayIn( float secs, float fade );
     /**  Lets the scene start in the middle of its story: its next activation begins at this progress.
      *
      * @param p  Progress 0..1 at which the scene comes in. (in)
@@ -1711,6 +1718,9 @@ protected:
     float  m_progressT0 = -1.0e9f; ///< Origin of the sceneProgress ramp; equals m_activationTime unless setClimaxIn()
                                    ///< re-timed the arc.
     static constexpr float RampEaseFrom = 0.96f; ///< From here on the ramp of sceneProgress runs out softly towards 1.
+    static constexpr float EndAtLeast = 0.86f;   ///< The ramp has come at least this far when the solo ends ...
+    static constexpr float EndAtMost = 0.985f;   ///< ... and at most this far (setStayIn()).
+    float m_endAt = 0.f; ///< The ramp's value at the end of the solo; 0: not told yet (setStayIn()).
     bool m_rampBent = false; ///< False: the ramp is a straight line from 0 to 1.  True: bendProgress() has laid it
                              ///< anew.
     float m_rampP0 = 0.f;                        ///< The bent ramp's value where it begins.

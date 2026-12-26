@@ -263,6 +263,7 @@ void EffectShader::resetParameters()
     m_activationTime = -1.0e9f;
     m_progressT0 = -1.0e9f;
     m_enterAt = 0.f;
+    m_endAt = 0.f;
     m_rampBent = false;
     m_advanceAtReset = -1.0e9f; // sceneAdvance starts again at 0
     // The clocks start again (m_clockT0): at a base of their own, hashed from the shader, the activation count and a
@@ -1314,17 +1315,22 @@ void EffectShader::setClimaxIn( float secs )
     bendProgress( 0.95f, secs, 0.93f );
 }
 
-void EffectShader::setStayIn( float secs )
+void EffectShader::setStayIn( float secs, float fade )
 {
-    // The same continuous bend as setClimaxIn(), to 1 at the end of the solo the scheduler actually gives (17.10.2026).
+    // The same continuous bend as setClimaxIn(), to the end of the solo the scheduler actually gives (17.10.2026).
     // The ramp ran over the solo time rolled from the config, but the stay is that divided by the music's timing scale
     // (up to 2.6) and times the taste (0.7 .. 1.5): ShipFlyby's pass was cut off at 40 % of the way, or the ship had
     // left long before the scene did.
     // A review bench with a fixed span per scene (KALEIDO_SOLO_SECS) keeps that span: the bench switches the scenes,
     // not the scheduler's solo.
-    if ( soloCap() > 0.01f )
+    if ( soloCap() > 0.01f || secs < 1.f )
         return;
-    bendProgress( 1.f, secs, 0.98f );
+    if ( m_endAt <= 0.f )
+        m_endAt = std::clamp( secs / ( secs + std::max( fade, 0.f ) ), EndAtLeast, EndAtMost );
+    if ( m_progressT0 < -0.9e9f ) // not on screen yet: a straight line from the first frame on
+        m_soloAtReset = secs / m_endAt;
+    else
+        bendProgress( m_endAt, secs, m_endAt - 0.02f );
 }
 
 bool EffectShader::usesFluid()

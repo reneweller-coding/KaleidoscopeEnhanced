@@ -40,7 +40,12 @@ float SceneScheduler::fadeCeiling( float configSecs )
 void SceneScheduler::setReviewMode( bool on )
 {
     m_reviewMode = on;
-    EffectShader::M_ReviewSolo = on ? ReviewSoloSecs : 0.f;
+    publishReview();
+}
+
+void SceneScheduler::publishReview() const
+{
+    EffectShader::M_ReviewSolo = m_reviewMode ? ReviewSoloSecs : 0.f;
 }
 
 // Basename of a fragment path, and a case-insensitive comparison of two (the review order).
@@ -172,6 +177,8 @@ void SceneScheduler::reset()
         fprintf( stderr,
                  "SCHED %zu scenes, no-repeat memory %zu (%zu stored); %zu lab file(s) at %.0f %% of the time\n", n,
                  m_recent.capacity(), m_recent.size(), m_labFiles, 100.f * m_labClock.target() );
+
+    publishReview();
 
     // Initial random pick - the old start() block (including the slightly
     // different complexity budgets 12 and 20 of the first pick).
@@ -323,6 +330,74 @@ static bool isMeshCalmFx( const char *fragPath )
     return false;
 }
 
+/**  Tells whether a scene's progress is something that is made, and may be finished sooner for a drop.
+ *
+ * @param scene  The scene. (in)
+ *
+ * @return
+ *   False for a scene with a loaded model, whose progress is a way that a ship or the eye goes: bent onto a drop, the
+ *   ship races through the picture, and hangs at its edge until the scene is over when the drop does not come
+ *   (26.12.2026).  True for the few models that are put together, poured or launched.
+ **/
+static bool progressBuilds( const EffectShader *scene )
+{
+    static const char *made[] = { "Assembly.frag",         "ExplodedViewDiagram.frag", "MeshDominoWave.frag",
+                                  "MeshFoundryPour.frag",  "MeshRocketLaunch.frag",    "MeshSandSculpture.frag" };
+    if ( !scene->isMeshScene() )
+        return true;
+    for ( const char *c : made )
+        if ( strcmp( fragBase( scene->fragmentName() ), c ) == 0 )
+            return true;
+    return false;
+}
+
+/**  Tells whether an overlay is only light and air: what may lie over the long tale of one ship (VoyagePlanner).
+ *
+ * @param fragPath  Fragment-shader path of the overlay. nullptr yields false. (in)
+ *
+ * @return
+ *   False for all that makes a drawing, a print or a painting of the scene.
+ **/
+static bool isLightFx( const char *fragPath )
+{
+    static const char *light[] = { "FxPlain.frag",    "FxAmbientOcclusion.frag", "FxDepthField.frag",
+                                   "FxDepthFog.frag", "FxRimLight.frag",         "FxSunShafts.frag" };
+    if ( !fragPath )
+        return false;
+    for ( const char *c : light )
+        if ( strcmp( fragBase( fragPath ), c ) == 0 )
+            return true;
+    return false;
+}
+
+/**  Tells whether a transition suits two scenes of a journey among ships (VoyagePlanner).
+ *
+ * @param fragPath  Fragment-shader path of the transition. nullptr yields false. (in)
+ *
+ * @return
+ *   True for the fades by light, focus, depth and mist.  One that tears the picture into cells, stripes, tiles or
+ *   its own parts says that this is a picture, where the eye has just been outside in the dark: after the freighter's
+ *   bridge LaceVeilOverlayFade "does not fit at all" (user, 26.12.2026).  The same goes for round windows on the next
+ *   scene, for grain, and for copies that fly apart.  A new transition does not suit until somebody adds it.
+ **/
+static bool suitsJourney( const char *fragPath )
+{
+    static const char *calm[] = {
+        "AfterimageHandoffHalo.frag", "BlurThrough.frag", "CloudShadowPass.frag", "Crossfade.frag", "DepthDusk.frag",
+        "DepthFocusPull.frag", "DepthFogWall.frag", "DepthWorldsMerge.frag", "DetailLayerSwapFirst.frag",
+        "DipToDark.frag", "DoubleExposure.frag", "DreamyBokehBloom.frag", "FogBankLayerSwap.frag",
+        "HighlightBloomReveal.frag", "LensBreathingRefocusSettle.frag", "Luminance.frag", "MistRiseVeil.frag",
+        "MotifGlow.frag", "NeutralGreyBridgeMix.frag", "PolarizerRotationFade.frag", "PyramidDescentRefocus.frag",
+        "RackFocusBokehSwap.frag", "SaturationDrainBridge.frag", "ShadowLiftCrossing.frag",
+        "SmokeTurbulenceDrift.frag", "SoftMatteDriftMask.frag" };
+    if ( !fragPath )
+        return false;
+    for ( const char *c : calm )
+        if ( strcmp( fragBase( fragPath ), c ) == 0 )
+            return true;
+    return false;
+}
+
 /**  Tells whether an overlay is the one that puts mirrors in front of the scene.
  *
  * @param fragPath  Fragment-shader path of the overlay. nullptr yields false. (in)
@@ -345,6 +420,8 @@ bool SceneScheduler::suitsMirrors( unsigned int idx ) const
 {
     const std::vector<EffectShader *> &tex = *m_textures;
     if ( idx >= tex.size() || ( idx < m_isLab.size() && m_isLab[idx] ) || tex[idx]->walksWithMusic() )
+        return false;
+    if ( m_voyage.longStayOf( idx ) > 0.f ) // half an hour's tale of one ship is told without mirrors
         return false;
     const char *name = fragBase( tex[idx]->fragmentName() );
     if ( !name )
@@ -670,6 +747,10 @@ void SceneScheduler::tick( const Tick &t )
     // A bench -- the review walk of the Test* presets, or the web remote's rating walk -- holds every scene for a
     // fixed span: no musical cut, no phrase wait, no fade floor.
     const bool bench = m_reviewMode || m_rateSecs > 0.f;
+    // Every preset in the folder is parsed at the start, and the span is one for the whole program: a hidden Test* preset,
+    // the last in the alphabet, set the progress of all shows to 25 seconds -- a ship was through the picture by then
+    // and hung at its edge for the rest of the scene (26.12.2026).  The show that runs says what holds.
+    publishReview();
 
     // Screen time of the scene on screen, for the lab clock (a stall counts
     // at most a second: the books are kept for hours, not frames).
@@ -743,7 +824,9 @@ void SceneScheduler::tick( const Tick &t )
     const bool drop_ahead = drop_told
                             || ( !bench && !knows && m_regieWarm > 20.f && t.buildUp > 0.45f && m_buildUpPrev <= 0.45f
                                  && m_arcCooldown <= 0.f && t.phraseSecsLeft >= 4.f && t.phraseSecsLeft <= 45.f );
-    if ( drop_ahead && m_actTexture < tex.size() && tex[m_actTexture]->usesProgress() )
+    // Not where a ship or the eye travels with the progress: no mass under way gathers speed for a drop.
+    if ( drop_ahead && m_actTexture < tex.size() && tex[m_actTexture]->usesProgress()
+         && progressBuilds( tex[m_actTexture] ) )
     {
         tex[m_actTexture]->setClimaxIn( drop_in );
         m_arcCooldown = 20.f;
@@ -1038,7 +1121,12 @@ void SceneScheduler::tick( const Tick &t )
         // THE LONG ROUTE (VoyagePlanner.h): its scenes stand long enough for half an hour; what the music asks for
         // before that is let go, but for a drop to a leap that is near.
         const bool to_leap = m_dropCutPending && m_voyage.leap() == static_cast<int>( m_nextTexture );
-        if ( !bench && !m_forceIsManual && !to_leap && ts < m_voyage.longStay( m_actTexture ) )
+        // A SCENE THAT TELLS SOMETHING (tells()) tells it: in calm music what asks for a change before four fifths of its
+        // time is let go.  A docking ended before the ship had come alongside.
+        const bool calm_now = m_sceneFadeMin > 0.f || t.timingScale < DroneTiming;
+        const float stay = std::max( m_voyage.longStay( m_actTexture ),
+                                     calm_now && tells( m_actTexture ) ? 0.8f * m_texFadeDur : 0.f );
+        if ( !bench && !m_forceIsManual && !to_leap && ts < stay )
         {
             m_forceEffectChange = false;
             m_forceIsSoft = false;
@@ -1188,6 +1276,9 @@ void SceneScheduler::tick( const Tick &t )
                 // probability 1.0 in the presets, so the classic linear mix
                 // stays the most common).  Portal needs REAL depth on both
                 // sides - without two 3D scenes it falls back to ZoomThrough.
+                const auto sails = [&]( unsigned int i )
+                { return m_voyage.knows( i ) || m_voyage.longStayOf( i ) > 0.f; }; // (the long route keeps its own list)
+                const bool journey = sails( m_actTexture ) && sails( m_nextTexture );
                 if ( m_transitions && !m_transitions->empty() )
                 {
                     std::vector<EffectShader *> &tr = *m_transitions;
@@ -1195,9 +1286,13 @@ void SceneScheduler::tick( const Tick &t )
                     {
                         m_actTransition = rand() % tr.size();
                         if ( tr[m_actTransition]->useShader()
-                             && moodAccept( tr[m_actTransition] ) )
+                             && moodAccept( tr[m_actTransition] )
+                             && ( !journey || suitsJourney( tr[m_actTransition]->fragmentName() ) ) )
                             break;
                     }
+                    if ( const int plain = findTransition( "Crossfade.frag" );
+                         journey && plain >= 0 && !suitsJourney( tr[m_actTransition]->fragmentName() ) )
+                        m_actTransition = static_cast<unsigned int>( plain );
                     if ( findTransition( "Portal.frag" ) == static_cast<int>( m_actTransition )
                          && !( tex[m_actTexture]->is3D()
                                && tex[m_nextTexture]->is3D() ) )
@@ -1239,7 +1334,8 @@ void SceneScheduler::tick( const Tick &t )
                         for ( unsigned int i = 0; i < MaxSearch && !depth_tr.empty(); ++i )
                         {
                             const unsigned int k = depth_tr[rand() % depth_tr.size()];
-                            if ( tr[k]->useShader() && moodAccept( tr[k] ) )
+                            if ( tr[k]->useShader() && moodAccept( tr[k] )
+                                 && ( !journey || suitsJourney( tr[k]->fragmentName() ) ) )
                             {
                                 m_actTransition = k;
                                 break;
@@ -1358,7 +1454,7 @@ void SceneScheduler::tick( const Tick &t )
                     if ( const float at = m_voyage.eventAt( m_nextTexture ); at > 0.f )
                         tex[m_nextTexture]->enterAt( at ); // the ship falls out of the jump on the drop, not after it
                     int cross = findTransition( "Crossfade.frag" );
-                    int shatter = findTransition( "Shatter.frag" );
+                    int shatter = journey ? -1 : findTransition( "Shatter.frag" );
                     if ( ( rand() % 2 || shatter < 0 ) && cross >= 0 )
                     {
                         m_actTransition = static_cast<unsigned int>( cross );
@@ -1373,6 +1469,22 @@ void SceneScheduler::tick( const Tick &t )
 
                 if ( !m_keepFor || !m_keepFor( m_nextTexture ) ) // (one that comes out of a chamber runs on)
                     tex[m_nextTexture]->startInterpolators();
+
+                // The scene hears now how long it will be on screen, and its progress runs evenly from its first frame
+                // to its last.  A lab's visit is not known before it stands alone -- nor is one on a photo's journey,
+                // which sets the visits of its labs itself, walking or not.
+                m_lastFade = m_texFadeDur;
+                m_plannedSolo = 0.f;
+                if ( !isLab( m_nextTexture ) && !tex[m_nextTexture]->walksWithMusic()
+                     && m_labTrip.next() != static_cast<int>( m_nextTexture ) )
+                {
+                    m_plannedFor = m_nextTexture;
+                    m_plannedTiming = timingOf( m_nextTexture, t );
+                    m_plannedSolo = soloOf( m_nextTexture, t );
+                    tex[m_nextTexture]->setStayIn(
+                        m_texFadeDur + ( bench ? std::min( m_plannedSolo, ReviewSoloSecs ) : m_plannedSolo ),
+                        fadeAhead() );
+                }
 
                 // Song-structure memory: set the stored parameters of the
                 // recurring section NOW - the effect then already fades in
@@ -1490,6 +1602,45 @@ bool SceneScheduler::holdsPhoto() const
     if ( !m_labTrip.begun() )
         return m_texState != 0 && onLabTrip( m_nextTexture );
     return m_labTrip.at( m_actTexture ) && ( m_texState == 0 || m_labTrip.next() == static_cast<int>( m_nextTexture ) );
+}
+
+bool SceneScheduler::tells( unsigned int i ) const
+{
+    return i < m_textures->size() && !isLab( i ) && !( *m_textures )[i]->walksWithMusic()
+           && ( *m_textures )[i]->usesProgress();
+}
+
+float SceneScheduler::timingOf( unsigned int i, const Tick &t ) const
+{
+    return tells( i ) ? std::max( t.timingScale, 1.f ) : t.timingScale;
+}
+
+float SceneScheduler::soloOf( unsigned int i, const Tick &t ) const
+{
+    // The rating walk shows every scene for its own span.
+    if ( m_rateSecs > 0.f )
+        return m_rateSecs;
+    const EffectShader *scene = ( *m_textures )[i];
+    // A chain lab walking with the music sets its own pace (its walk runs in
+    // music time), so its stay is not shortened by the music's timing scale:
+    // at 2.6 a 3-minute lab would have ended after 70 s.
+    float solo = static_cast<float>( scene->getTimeSolo() ) / ( scene->walksWithMusic() ? 1.f : timingOf( i, t ) );
+    // A liked scene stays longer, a disliked one shorter (16.10.2026): with the no-repeat memory the taste
+    // hardly changes how often a scene comes (1.08-fold for the strongest like, simulated), so it acts on
+    // how long it stays -- the square root of the taste (0.3..2.5), held in 0.7..1.5.  Not for a walking
+    // lab: its stay is its share of the screen time.
+    if ( !scene->walksWithMusic() )
+        solo *= std::clamp( std::sqrt( tasteOf( scene->fragmentName() ) ), 0.7f, 1.5f );
+    // A lab on a photo's journey has a shorter visit of its own.
+    if ( m_labTrip.at( i ) )
+        solo = m_labTrip.stay();
+    // The long route is half an hour whatever the music's timing: its scenes stand their share of it.
+    return std::max( solo, m_voyage.longStayOf( i ) );
+}
+
+float SceneScheduler::fadeAhead() const
+{
+    return std::clamp( std::max( m_lastFade, m_sceneFadeMin ), 1.f, 25.f );
 }
 
 /**  Start the solo of the scene on screen.
@@ -1704,26 +1855,13 @@ void SceneScheduler::beginSolo( const Tick &t )
 
     m_texInterp = 1.0;
 
-    // A chain lab walking with the music sets its own pace (its walk runs in
-    // music time), so its stay is not shortened by the music's timing scale:
-    // at 2.6 a 3-minute lab would have ended after 70 s.
-    m_texFadeDur = static_cast<float>( tex[m_actTexture]->getTimeSolo() )
-                   / ( tex[m_actTexture]->walksWithMusic() ? 1.f : t.timingScale );
-    // A liked scene stays longer, a disliked one shorter (16.10.2026): with the no-repeat memory the taste
-    // hardly changes how often a scene comes (1.08-fold for the strongest like, simulated), so it acts on
-    // how long it stays -- the square root of the taste (0.3..2.5), held in 0.7..1.5.  Not for a walking
-    // lab: its stay is its share of the screen time.
-    if ( !tex[m_actTexture]->walksWithMusic() )
-        m_texFadeDur *= std::clamp( std::sqrt( tasteOf( tex[m_actTexture]->fragmentName() ) ), 0.7f, 1.5f );
-    // A lab on a photo's journey has a shorter visit of its own.
-    if ( m_labTrip.at( m_actTexture ) )
-        m_texFadeDur = m_labTrip.stay();
-    // The long route is half an hour whatever the music's timing: its scenes stand their share of it.
-    m_texFadeDur = std::max( m_texFadeDur, m_voyage.longStay( m_actTexture ) );
-    // The scene's sceneProgress ends with this solo, not with the solo rolled from its config.
-    if ( m_rateSecs > 0.f )
-        m_texFadeDur = m_rateSecs;
-    tex[m_actTexture]->setStayIn( m_reviewMode ? std::min( m_texFadeDur, ReviewSoloSecs ) : m_texFadeDur );
+    // As planned when it began to come in, so that its progress keeps its pace; anew for one that comes by another way.
+    const bool planned = m_plannedSolo > 0.f && m_plannedFor == m_actTexture;
+    m_texFadeDur = planned ? m_plannedSolo : soloOf( m_actTexture, t );
+    m_soloTiming = planned ? m_plannedTiming : timingOf( m_actTexture, t );
+    m_plannedSolo = 0.f;
+    // The scene's sceneProgress ends with this solo and its fade, not with the solo rolled from its config.
+    tex[m_actTexture]->setStayIn( m_reviewMode ? std::min( m_texFadeDur, ReviewSoloSecs ) : m_texFadeDur, fadeAhead() );
 
     restart( m_clockEffectTexture );
 }
@@ -1785,7 +1923,10 @@ void SceneScheduler::tickFx( const Tick &t, bool trueStereoHold )
         // apart is the lab: an overlay that moves the picture leaves as the first lab comes on, and none comes.
         // FxChain over the BandLab showed a kaleidoscope where the whole photo was (25.12.2026).
         bool leaves = false;
-        if ( showsLabTrip() )
+        // Nor does one stay over a loaded model.  The overlay is rolled a cycle ahead and stays over changes of the
+        // scene: FxPlaneFlight folded a wet landing field along a bright band across the middle (26.12.2026).
+        if ( showsLabTrip() || ( *m_textures )[m_actTexture]->isMeshScene()
+             || ( m_texState != 0 && ( *m_textures )[m_nextTexture]->isMeshScene() ) )
         {
             if ( static_cast<int>( m_nextFx ) != m_fxByHand && !isMeshCalmFx( comb[m_nextFx]->fragmentName() ) )
                 takePlainFx();
@@ -1798,7 +1939,7 @@ void SceneScheduler::tickFx( const Tick &t, bool trueStereoHold )
              && ( ts > m_fxFadeDur || leaves || ( forced_c && ts > min_stay ) ) )
         {
             if ( leaves && !forced_c && ts <= m_fxFadeDur )
-                m_fxChangeWhy = "labs";
+                m_fxChangeWhy = showsLabTrip() ? "labs" : "model";
             else if ( !m_pendingFxChange || forced_c )
                 m_fxChangeWhy = !forced_c || ( calm_trigger && ts > m_fxFadeDur ) ? "timer"
                                 : m_forceFxIsManual                               ? "manual"
@@ -1955,6 +2096,7 @@ void SceneScheduler::beginFxSolo( const Tick &t )
         }
         else
         {
+            const bool tale = m_voyage.longStayOf( m_actTexture ) > 0.f;
             for ( unsigned int i = 0; i < MaxSearch; ++i )
             {
                 m_nextFx = rand() % comb.size();
@@ -1963,12 +2105,14 @@ void SceneScheduler::beginFxSolo( const Tick &t )
                        < ComplexityBudget )
                      && comb[m_nextFx]->useShader() && moodAccept( comb[m_nextFx] )
                      && ( !mesh_calm_needed || isMeshCalmFx( comb[m_nextFx]->fragmentName() ) )
+                     && ( !tale || isLightFx( comb[m_nextFx]->fragmentName() ) )
                      && ( !isMirrorFx( comb[m_nextFx]->fragmentName() ) || suitsMirrors( m_actTexture ) ) )
                     break;
             }
             // Unlucky rolls on a mesh scene fall back to the pass-through --
             // never to a warping overlay.
-            if ( mesh_calm_needed && !isMeshCalmFx( comb[m_nextFx]->fragmentName() ) )
+            if ( ( mesh_calm_needed && !isMeshCalmFx( comb[m_nextFx]->fragmentName() ) )
+                 || ( tale && !isLightFx( comb[m_nextFx]->fragmentName() ) ) )
                 takePlainFx();
         } // end: no forced FX choice
     }

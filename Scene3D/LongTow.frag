@@ -11,8 +11,7 @@
  * on long lines, one at each corner; light runs along the lines so that nobody flies into them.  Behind them comes the
  * ship, bow first, her ring turning, forty-eight drums of cargo round her spine, her vanes still folded.
  *
- *    sceneTime     -> the tugs' slow swaying, the ring
- *    sceneProgress -> the camera's way
+ *    sceneTime     -> the tow's way past the watcher, the tugs' work on their lines, the ring
  *    audioSpectrum -> each line one band, each bay of cargo one, the decks (light only)
  *    audioSwell    -> the tugs' drives, the sky (light only)
  *    audioKick     -> the lines' light and the decks (light only)
@@ -390,9 +389,9 @@ vec3 bitt( int i )
 vec3 tugAt( int i )
 {
     float a = 0.7853982 + 1.5707963 * float( i ), f = float( i );
-    return vec3( 218.0 * cos( a ) + 7.0 * sin( 0.061 * sceneTime + 1.9 * f ),
-                 132.0 * sin( a ) + 5.0 * sin( 0.053 * sceneTime + 2.7 * f ),
-                 -1010.0 - 62.0 * float( ( i * 3 ) % 4 ) + 6.0 * sin( 0.047 * sceneTime + f ) );
+    return vec3( 218.0 * cos( a ) + 17.0 * sin( 0.071 * sceneTime + 1.9 * f ),
+                 132.0 * sin( a ) + 12.0 * sin( 0.059 * sceneTime + 2.7 * f ),
+                 -1010.0 - 62.0 * float( ( i * 3 ) % 4 ) + 13.0 * sin( 0.047 * sceneTime + f ) );
 }
 
 /** Entry point of this shader stage (the file description says what it draws). */

@@ -1131,81 +1131,81 @@
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="kindP" minValue="2" maxValue="2"></float>
-    <float name="ringZP" minValue="0.213" maxValue="0.213"></float>
-    <float name="ringWP" minValue="0.0896" maxValue="0.0896"></float>
-    <float name="axisP" minValue="0" maxValue="0"></float>
+    <float name="ringZP" minValue="0.3545" maxValue="0.3545"></float>
+    <float name="ringWP" minValue="0.0308" maxValue="0.0308"></float>
+    <float name="axisP" minValue="0.0554" maxValue="0.0554"></float>
   </TextureShader>
   <TextureShader minTimeSolo="37" maxTimeSolo="98" interest="8" file="..\Scene3D\StarshipPlanetaryOrbit.frag" type="scene3d" geom="mesh" model="..\Models\CarrierVantage.glb" mood="calm,dreamy,space" voyage="depart:CarrierVantage,arrive:CarrierVantage" probability="0" complexity="7" gpuMs="0.57">
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="kindP" minValue="0" maxValue="0"></float>
-    <float name="ringZP" minValue="0" maxValue="0"></float>
-    <float name="ringWP" minValue="0" maxValue="0"></float>
+    <float name="ringZP" minValue="0.2128" maxValue="0.2128"></float>
+    <float name="ringWP" minValue="0.0566" maxValue="0.0566"></float>
     <float name="axisP" minValue="0" maxValue="0"></float>
   </TextureShader>
   <TextureShader minTimeSolo="37" maxTimeSolo="98" interest="8" file="..\Scene3D\StarshipPlanetaryOrbit.frag" type="scene3d" geom="mesh" model="..\Models\TankerBlueLedger.glb" mood="calm,dreamy,space" voyage="depart:TankerBlueLedger,arrive:TankerBlueLedger" probability="0" complexity="7" gpuMs="0.57">
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="kindP" minValue="0" maxValue="0"></float>
-    <float name="ringZP" minValue="0.3042" maxValue="0.3042"></float>
-    <float name="ringWP" minValue="0.0356" maxValue="0.0356"></float>
+    <float name="ringZP" minValue="0.3318" maxValue="0.3318"></float>
+    <float name="ringWP" minValue="0.0343" maxValue="0.0343"></float>
     <float name="axisP" minValue="0" maxValue="0"></float>
   </TextureShader>
   <TextureShader minTimeSolo="37" maxTimeSolo="98" interest="8" file="..\Scene3D\StarshipPlanetaryOrbit.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOxbowNine.glb" mood="calm,dreamy,space" voyage="depart:HaulerOxbowNine,arrive:HaulerOxbowNine" probability="0" complexity="7" gpuMs="0.57">
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="kindP" minValue="0" maxValue="0"></float>
-    <float name="ringZP" minValue="0" maxValue="0"></float>
-    <float name="ringWP" minValue="0" maxValue="0"></float>
-    <float name="axisP" minValue="0" maxValue="0"></float>
+    <float name="ringZP" minValue="0.3545" maxValue="0.3545"></float>
+    <float name="ringWP" minValue="0.0308" maxValue="0.0308"></float>
+    <float name="axisP" minValue="0.0544" maxValue="0.0544"></float>
   </TextureShader>
   <TextureShader minTimeSolo="37" maxTimeSolo="98" interest="8" file="..\Scene3D\StarshipPlanetaryOrbit.frag" type="scene3d" geom="mesh" model="..\Models\MerchanterQuillanRoss.glb" mood="calm,dreamy,space" voyage="depart:MerchanterQuillanRoss,arrive:MerchanterQuillanRoss" probability="0" complexity="7" gpuMs="0.57">
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="kindP" minValue="0" maxValue="0"></float>
-    <float name="ringZP" minValue="0.3323" maxValue="0.3323"></float>
-    <float name="ringWP" minValue="0.0446" maxValue="0.0446"></float>
-    <float name="axisP" minValue="0" maxValue="0"></float>
+    <float name="ringZP" minValue="0.3042" maxValue="0.3042"></float>
+    <float name="ringWP" minValue="0.0333" maxValue="0.0333"></float>
+    <float name="axisP" minValue="-0.058" maxValue="-0.058"></float>
   </TextureShader>
   <TextureShader minTimeSolo="37" maxTimeSolo="98" interest="8" file="..\Scene3D\StarshipPlanetaryOrbit.frag" type="scene3d" geom="mesh" model="..\Models\HaulerNorthwardLine.glb" mood="calm,dreamy,space" voyage="depart:HaulerNorthwardLine,arrive:HaulerNorthwardLine" probability="0" complexity="7" gpuMs="0.57">
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="kindP" minValue="0" maxValue="0"></float>
-    <float name="ringZP" minValue="0.3042" maxValue="0.3042"></float>
-    <float name="ringWP" minValue="0.0356" maxValue="0.0356"></float>
-    <float name="axisP" minValue="0" maxValue="0"></float>
+    <float name="ringZP" minValue="0.3545" maxValue="0.3545"></float>
+    <float name="ringWP" minValue="0.0308" maxValue="0.0308"></float>
+    <float name="axisP" minValue="0.0554" maxValue="0.0554"></float>
   </TextureShader>
   <TextureShader minTimeSolo="37" maxTimeSolo="98" interest="8" file="..\Scene3D\StarshipPlanetaryOrbit.frag" type="scene3d" geom="mesh" model="..\Models\SurveyFartherShore.glb" mood="calm,dreamy,space" voyage="depart:SurveyFartherShore,arrive:SurveyFartherShore" probability="0" complexity="7" gpuMs="0.57">
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="kindP" minValue="2" maxValue="2"></float>
-    <float name="ringZP" minValue="0.213" maxValue="0.213"></float>
-    <float name="ringWP" minValue="0.0896" maxValue="0.0896"></float>
-    <float name="axisP" minValue="0" maxValue="0"></float>
+    <float name="ringZP" minValue="-0.051" maxValue="-0.051"></float>
+    <float name="ringWP" minValue="0.0359" maxValue="0.0359"></float>
+    <float name="axisP" minValue="-0.0109" maxValue="-0.0109"></float>
   </TextureShader>
   <TextureShader minTimeSolo="37" maxTimeSolo="98" interest="8" file="..\Scene3D\StarshipPlanetaryOrbit.frag" type="scene3d" geom="mesh" model="..\Models\OreCarrierBlackSeam.glb" mood="calm,dreamy,space" voyage="depart:OreCarrierBlackSeam,arrive:OreCarrierBlackSeam" probability="0" complexity="7" gpuMs="0.57">
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="kindP" minValue="2" maxValue="2"></float>
-    <float name="ringZP" minValue="-0.051" maxValue="-0.051"></float>
-    <float name="ringWP" minValue="0.0359" maxValue="0.0359"></float>
+    <float name="ringZP" minValue="0" maxValue="0"></float>
+    <float name="ringWP" minValue="0" maxValue="0"></float>
     <float name="axisP" minValue="0" maxValue="0"></float>
   </TextureShader>
   <TextureShader minTimeSolo="37" maxTimeSolo="98" interest="8" file="..\Scene3D\StarshipPlanetaryOrbit.frag" type="scene3d" geom="mesh" model="..\Models\CarrierMeridian.glb" mood="calm,dreamy,space" voyage="depart:CarrierMeridian,arrive:CarrierMeridian" probability="0" complexity="7" gpuMs="0.57">
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="kindP" minValue="0" maxValue="0"></float>
-    <float name="ringZP" minValue="0" maxValue="0"></float>
-    <float name="ringWP" minValue="0" maxValue="0"></float>
+    <float name="ringZP" minValue="0.2128" maxValue="0.2128"></float>
+    <float name="ringWP" minValue="0.0566" maxValue="0.0566"></float>
     <float name="axisP" minValue="0" maxValue="0"></float>
   </TextureShader>
   <TextureShader minTimeSolo="37" maxTimeSolo="98" interest="8" file="..\Scene3D\StarshipPlanetaryOrbit.frag" type="scene3d" geom="mesh" model="..\Models\MerchanterLanternOfVire.glb" mood="calm,dreamy,space" voyage="depart:MerchanterLanternOfVire,arrive:MerchanterLanternOfVire" probability="0" complexity="7" gpuMs="0.57">
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="kindP" minValue="0" maxValue="0"></float>
-    <float name="ringZP" minValue="0.3323" maxValue="0.3323"></float>
-    <float name="ringWP" minValue="0.0446" maxValue="0.0446"></float>
-    <float name="axisP" minValue="0" maxValue="0"></float>
+    <float name="ringZP" minValue="0.3042" maxValue="0.3042"></float>
+    <float name="ringWP" minValue="0.0333" maxValue="0.0333"></float>
+    <float name="axisP" minValue="-0.0666" maxValue="-0.0666"></float>
   </TextureShader>
   <TextureShader minTimeSolo="30" maxTimeSolo="79" interest="8" file="..\Scene3D\OrbitalRingStation.frag" type="scene3d" geom="mesh" model="..\Models\StationHalloran.glb" mood="calm,dreamy,space" probability="0.4" complexity="4" gpuMs="0.55">
     <float name="sizeP" minValue="1" maxValue="1"></float>
@@ -1256,6 +1256,9 @@
     <float name="tintP" minValue="0.10" maxValue="0.10"></float>
     <expr name="hueP" formula="chromaHue + seed3*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+    <float name="dirP" minValue="-1" maxValue="1"></float>
+    <float name="ringZP" minValue="0.2128" maxValue="0.2128"></float>
+    <float name="ringWP" minValue="0.0566" maxValue="0.0566"></float>
   </TextureShader>
   <TextureShader minTimeSolo="46" maxTimeSolo="122" interest="9" file="..\Scene3D\ShipFlyby.frag" type="scene3d" geom="mesh" model="..\Models\SurveyFartherShore.glb" mood="calm,psychedelic,space" voyage="way:SurveyFartherShore" probability="0.35" complexity="5" gpuMs="0.54">
     <rig preset="mesh-18-yaw2"/>
@@ -1267,6 +1270,11 @@
     <float name="tintP" minValue="3.05" maxValue="3.05"></float>
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+    <float name="dirP" minValue="-1" maxValue="1"></float>
+    <float name="ringZP" minValue="-0.051" maxValue="-0.051"></float>
+    <float name="ringWP" minValue="0.0359" maxValue="0.0359"></float>
+    <float name="axisP" minValue="-0.0109" maxValue="-0.0109"></float>
+    <float name="axisXP" minValue="0.0216" maxValue="0.0216"></float>
   </TextureShader>
   <TextureShader minTimeSolo="46" maxTimeSolo="122" interest="9" file="..\Scene3D\ShipFlyby.frag" type="scene3d" geom="mesh" model="..\Models\HaulerNorthwardLine.glb" mood="calm,space" voyage="way:HaulerNorthwardLine" probability="0.35" complexity="5" gpuMs="0.54">
     <rig preset="mesh-18-yaw3"/>
@@ -1278,6 +1286,10 @@
     <float name="tintP" minValue="2.85" maxValue="2.85"></float>
     <expr name="hueP" formula="chromaHue + seed3*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+    <float name="dirP" minValue="-1" maxValue="1"></float>
+    <float name="ringZP" minValue="0.3545" maxValue="0.3545"></float>
+    <float name="ringWP" minValue="0.0308" maxValue="0.0308"></float>
+    <float name="axisP" minValue="0.0554" maxValue="0.0554"></float>
   </TextureShader>
   <TextureShader minTimeSolo="46" maxTimeSolo="122" interest="9" file="..\Scene3D\ShipFlyby.frag" type="scene3d" geom="mesh" model="..\Models\OreCarrierBlackSeam.glb" mood="dark,space" voyage="way:OreCarrierBlackSeam" probability="0.35" complexity="5" gpuMs="0.54">
     <rig preset="mesh-18-yaw2"/>
@@ -1289,6 +1301,7 @@
     <float name="tintP" minValue="0.85" maxValue="0.85"></float>
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+    <float name="dirP" minValue="-1" maxValue="1"></float>
   </TextureShader>
   <TextureShader minTimeSolo="46" maxTimeSolo="122" interest="9" file="..\Scene3D\ShipFlyby.frag" type="scene3d" geom="mesh" model="..\Models\HaulerTamsinGray.glb" mood="bright,space" voyage="way:HaulerTamsinGray" probability="0.35" complexity="5" gpuMs="0.54">
     <rig preset="mesh-18-yaw3"/>
@@ -1300,6 +1313,10 @@
     <float name="tintP" minValue="2.05" maxValue="2.05"></float>
     <expr name="hueP" formula="chromaHue + seed3*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+    <float name="dirP" minValue="-1" maxValue="1"></float>
+    <float name="ringZP" minValue="0.3545" maxValue="0.3545"></float>
+    <float name="ringWP" minValue="0.0308" maxValue="0.0308"></float>
+    <float name="axisP" minValue="0.0554" maxValue="0.0554"></float>
   </TextureShader>
   <TextureShader minTimeSolo="46" maxTimeSolo="122" interest="9" file="..\Scene3D\ShipFlyby.frag" type="scene3d" geom="mesh" model="..\Models\MerchanterQuillanRoss.glb" mood="dark,space" voyage="way:MerchanterQuillanRoss" probability="0.4" complexity="5" gpuMs="0.54">
     <rig preset="mesh-18"/>
@@ -1311,6 +1328,10 @@
     <float name="tintP" minValue="2.6" maxValue="2.6"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+    <float name="dirP" minValue="-1" maxValue="1"></float>
+    <float name="ringZP" minValue="0.3042" maxValue="0.3042"></float>
+    <float name="ringWP" minValue="0.0333" maxValue="0.0333"></float>
+    <float name="axisP" minValue="-0.058" maxValue="-0.058"></float>
   </TextureShader>
   <TextureShader minTimeSolo="46" maxTimeSolo="122" interest="9" file="..\Scene3D\ShipFlyby.frag" type="scene3d" geom="mesh" model="..\Models\LinerCasselmoor.glb" mood="calm,bright,space" voyage="way:LinerCasselmoor" probability="0.4" complexity="5" gpuMs="0.54">
     <rig preset="mesh-18-yaw2"/>
@@ -1322,6 +1343,9 @@
     <float name="tintP" minValue="5" maxValue="5"></float>
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+    <float name="dirP" minValue="-1" maxValue="1"></float>
+    <float name="ringZP" minValue="0.213" maxValue="0.213"></float>
+    <float name="ringWP" minValue="0.0896" maxValue="0.0896"></float>
   </TextureShader>
   <TextureShader minTimeSolo="46" maxTimeSolo="122" interest="9" file="..\Scene3D\ShipFlyby.frag" type="scene3d" geom="mesh" model="..\Models\CarrierMeridian.glb" mood="dark,space" voyage="way:CarrierMeridian" probability="0.4" complexity="5" gpuMs="0.54">
     <rig preset="mesh-18-yaw2"/>
@@ -1333,6 +1357,9 @@
     <float name="tintP" minValue="0.5" maxValue="0.5"></float>
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+    <float name="dirP" minValue="-1" maxValue="1"></float>
+    <float name="ringZP" minValue="0.2128" maxValue="0.2128"></float>
+    <float name="ringWP" minValue="0.0566" maxValue="0.0566"></float>
   </TextureShader>
   <TextureShader minTimeSolo="46" maxTimeSolo="122" interest="9" file="..\\Scene3D\\ShipFlyby.frag" type="scene3d" geom="mesh" model="..\\Models\\MarginerThreadbare.glb" mood="space,dark" voyage="way:MarginerThreadbare" probability="0.3" complexity="5" gpuMs="0.54">
     <rig preset="mesh-15"/>
@@ -1366,6 +1393,9 @@
     <float name="tintP" minValue="3.6" maxValue="3.6"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+    <float name="dirP" minValue="-1" maxValue="1"></float>
+    <float name="ringZP" minValue="0.345" maxValue="0.345"></float>
+    <float name="ringWP" minValue="0.0288" maxValue="0.0288"></float>
   </TextureShader>
   <TextureShader minTimeSolo="46" maxTimeSolo="122" interest="9" file="..\Scene3D\ShipFlyby.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOxbowNine.glb" mood="dark,psychedelic,space" voyage="way:HaulerOxbowNine" probability="0" complexity="5" gpuMs="0.54">
     <rig preset="mesh-18-yaw2"/>
@@ -1377,6 +1407,10 @@
     <float name="tintP" minValue="0.75" maxValue="0.75"></float>
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+    <float name="dirP" minValue="-1" maxValue="1"></float>
+    <float name="ringZP" minValue="0.3545" maxValue="0.3545"></float>
+    <float name="ringWP" minValue="0.0308" maxValue="0.0308"></float>
+    <float name="axisP" minValue="0.0544" maxValue="0.0544"></float>
   </TextureShader>
   <TextureShader minTimeSolo="30" maxTimeSolo="79" interest="8" file="..\Scene3D\ShipDocking.frag" type="scene3d" geom="mesh" model="..\Models\StationHalloran.glb" model2="..\Models\MerchanterLanternOfVire.glb" mood="calm,space" voyage="arrive:MerchanterLanternOfVire" probability="0.4" complexity="4" gpuMs="0.58">
     <rig preset="mesh-18"/>
@@ -2053,6 +2087,7 @@
     <float name="ringZP" minValue="-0.051" maxValue="-0.051"></float>
     <float name="ringWP" minValue="0.0359" maxValue="0.0359"></float>
     <float name="axisP" minValue="-0.0104" maxValue="-0.0104"></float>
+    <float name="axisXP" minValue="0.0216" maxValue="0.0216"></float>
   </TextureShader>
   <TextureShader minTimeSolo="46" maxTimeSolo="122" interest="8" file="..\Scene3D\JumpArrival.frag" type="scene3d" geom="mesh" model="..\Models\OreCarrierBlackSeam.glb" mood="dark,dreamy,space" voyage="jump@0.12:OreCarrierBlackSeam" probability="0.4" complexity="5" gpuMs="0.59">
     <float name="sizeP" minValue="1" maxValue="1"></float>
