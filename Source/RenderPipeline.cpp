@@ -3390,7 +3390,9 @@ void RenderPipeline::updateGuard( const AudioFeatures &audio, const AudioFeature
 
 float RenderPipeline::musicLight() const
 {
-    if ( m_scheduler.reviewMode() || freezeTime() >= 0.f )
+    // The review bench judges a scene by itself -- unless the light is what is measured there.
+    static const bool Asked = qEnvironmentVariableIsSet( "KALEIDO_MUSIC_LIGHT" );
+    if ( ( m_scheduler.reviewMode() && !Asked ) || freezeTime() >= 0.f )
         return 0.f;
     return m_musicLightPreset * M_MusicLight;
 }

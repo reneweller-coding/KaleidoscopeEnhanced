@@ -2072,7 +2072,7 @@ private:
      **/
     void updateMusicLight( float dtWall );
     /**  How strong the music's light is now: the preset's share times the user's; 0 on the review bench, which judges
-     * a scene by itself, and in a frozen comparison run.
+     * a scene by itself (unless KALEIDO_MUSIC_LIGHT is given), and in a frozen comparison run.
      *
      * @return
      *   0 .. 4, normally 1.

@@ -96,11 +96,28 @@ many pictures have none.
 
 * **Glints.**  Some three hundred round points stay where they are, each at its own place in its cell, in four groups;
   each hi-hat lights the next group, like sequins that catch the light in turn.  They multiply the picture's own light, so
-  a black sky has none and a lab keeps its photo's colours.  A group goes out by itself (120 ms), whatever the next does.
+  a black sky has none and a lab keeps its photo's colours.  A group goes out by itself (160 ms), whatever the next does, and a
+  soft hi-hat still glints (its strength goes in by the power of 0.6).
 * **Fine structure.**  The contrast of what is smaller than a twentieth of the height goes up with a hi-hat and, slowly,
   with a bright timbre in calm music; a dark timbre lets it go soft.  The surroundings are measured at the same share of
   the picture at every resolution now; at 1080 lines they had been a fourth of that of the measuring at 270.
 * As before a scene gets only what it does not show itself (`MusicLight::Meter`), nothing on the drums under the strict
   light protection, and everything goes with `musicLight` (0 .. 2).
 
-@@ measured133
+**Measured.**  The review bench judges a scene by itself and leaves this light off; it is on there now where
+`KALEIDO_MUSIC_LIGHT` is given.  Ten scenes over the drum pattern, the same film with and without: at first a hi-hat between
+two kicks changed the light by more than 3 % on a five-hundredth of the picture (the median), which nobody sees.  The points
+are twice as wide now and five times as bright; at about this strength it was one part in thirty, up to one in seven in a
+scene with much middle grey, and one looks at sequins.  A picture that is nearly black or all of one tone still shows little.
+
+The same show with and without it over two drones (two minutes each, 480x270):
+
+| calm music | without | with |
+|---|---|---|
+| the light changes within 2 s of a new chord by | 3.6 % | 10.7 % (by chance 1.0 %) |
+| the panorama found again in the picture | in 1 of 3 windows | in 3 of 3 |
+| the harmony | 1 of 3 | 2 of 3 |
+| the light changes within 2 s of a new timbre by | 0.4 % | 2.3 % (by chance 1.2 %) |
+
+The timbre of a drone is what one still has to look for.
+

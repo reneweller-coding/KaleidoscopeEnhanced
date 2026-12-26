@@ -66,10 +66,11 @@ public:
     static constexpr float WantKick = 0.11f;   ///< The change of the picture's log brightness a full kick should make.
     static constexpr float WantSnare = 0.09f;  ///< The same for a full snare.
     static constexpr float WantHat = 0.08f;    ///< The same for a full hi-hat.
-    static constexpr float ClearHat = 0.5f;    ///< Out::clear of a full hi-hat.
+    static constexpr float ClearHat = 1.0f;    ///< Out::clear of a full hi-hat.
     static constexpr float ClearBright = 0.9f; ///< Out::clear of the brightest timbre in a calm piece ...
     static constexpr float ClearDark = 0.45f;  ///< ... and, below 0, of its darkest.
-    static constexpr float GlintMost = 1.6f;   ///< What a full hi-hat adds to the light in the middle of a glint.
+    static constexpr float GlintMost = 8.f;    ///< What a full hi-hat adds to the light in the middle of a glint.
+    static constexpr float GlintGoes = 0.16f;  ///< How fast a glint goes out, seconds.
     static constexpr float LeanMost = 0.14f;   ///< The lean's largest change of the light at the picture's edge.
     static constexpr float TuneMost = 0.10f;   ///< The tune's largest lean.
     static constexpr float PartSecs = 2.5f;    ///< How fast a part's light comes (two stages of it).
@@ -115,8 +116,9 @@ public:
         m_hatWas = hat;
         for ( int i = 0; i < 4; ++i )
         {
-            const float to = i == m_group ? hat : 0.f;
-            m_glint[i] += ( to - m_glint[i] ) * ( 1.f - std::exp( -dt / ( to > m_glint[i] ? 0.02f : 0.12f ) ) );
+            // a soft hi-hat still glints: its strength goes in by the power of 0.6
+            const float to = i == m_group ? std::pow( std::max( hat, 0.f ), 0.6f ) : 0.f;
+            m_glint[i] += ( to - m_glint[i] ) * ( 1.f - std::exp( -dt / ( to > m_glint[i] ? 0.02f : GlintGoes ) ) );
             m_out.glint[i] = strength * GlintMost * m_glint[i];
         }
 

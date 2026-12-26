@@ -822,7 +822,7 @@ void main()
             vec2  gd = gp - gc - 0.5 - 0.6 * ( vec2( hash21( gc + 3.1 ), hash21( gc + 5.3 ) ) - 0.5 );
             float gk = 4.0 * hash21( gc + 11.9 );
             float on = dot( musicGlint, vec4( gk < 1.0, gk >= 1.0 && gk < 2.0, gk >= 2.0 && gk < 3.0, gk >= 3.0 ) );
-            light += on * exp( -dot( gd, gd ) / mix( 0.004, 0.016, gr * gr ) ) * smoothstep( 0.05, 0.30, around );
+            light += on * exp( -dot( gd, gd ) / mix( 0.010, 0.050, gr * gr ) ) * smoothstep( 0.03, 0.18, around );
         }
         light *= 1.0 + musicLean.x * clamp( 2.0 * uv.x - 1.0, -1.0, 1.0 )
                  + ( musicLean.y + musicPart.y ) * clamp( 2.0 * uv.y - 1.0, -1.0, 1.0 )
