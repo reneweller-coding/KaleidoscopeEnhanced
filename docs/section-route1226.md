@@ -67,3 +67,8 @@ Seven files, all with a fixed scale (Craft.frame), so the scenes know every plac
   near a leap takes up to three scenes away.
 * Seven models, 84 MB together, all new names; they need a new model archive before a release
   (Tools/models_pending.txt).
+* The jump bench (Tools/jump_screen.py, calm audio with every event, all thirty entries, 25 s each): no jump, no step, no
+  flicker, no flat frame.  It found one fault, repaired: a camera 25 m from the crew ring, past which the lit windows
+  flashed.  The ring turns once in forty seconds now in every scene, and no camera stands at its rim.
+* A normal export (300 s of show at 24 pictures a second, 960x540, fresh shader cache) took 49 s and reported nothing.
+* Not measured: the scenes' `gpuMs` (0.60 is an estimate; Tools/sync_scene_measures.py writes the real ones).
