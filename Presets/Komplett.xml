@@ -8115,6 +8115,8 @@
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
     <float name="dirP" minValue="-1" maxValue="1"></float>
+    <float name="ringZP" minValue="0" maxValue="0"></float>
+    <float name="ringWP" minValue="0" maxValue="0"></float>
   </TextureShader>
   <TextureShader file="..\Scene3D\ShipFlyby.frag" type="scene3d" geom="mesh" model="..\Models\CarrierVantage.glb" mood="dark,aggressive,space" voyage="way:CarrierVantage" probability="0.4" complexity="5" gpuMs="0.54">
     <rig preset="mesh-18-yaw3"/>
@@ -8222,6 +8224,8 @@
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
     <float name="dirP" minValue="-1" maxValue="1"></float>
+    <float name="ringZP" minValue="0" maxValue="0"></float>
+    <float name="ringWP" minValue="0" maxValue="0"></float>
   </TextureShader>
   <TextureShader file="..\Scene3D\ShipFlyby.frag" type="scene3d" geom="mesh" model="..\Models\SurveyFartherShore.glb" mood="calm,psychedelic,space" voyage="way:SurveyFartherShore" probability="0.35" complexity="5" gpuMs="0.54">
     <rig preset="mesh-18-yaw2"/>
@@ -8250,6 +8254,8 @@
     <expr name="hueP" formula="chromaHue + seed3*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
     <float name="dirP" minValue="-1" maxValue="1"></float>
+    <float name="ringZP" minValue="0" maxValue="0"></float>
+    <float name="ringWP" minValue="0" maxValue="0"></float>
   </TextureShader>
   <TextureShader file="..\Scene3D\ShipFlyby.frag" type="scene3d" geom="mesh" model="..\Models\TwinHullEastAndWest.glb" mood="dark,aggressive,space" voyage="way:TwinHullEastAndWest" probability="0.35" complexity="5" gpuMs="0.54">
     <rig preset="mesh-18"/>
@@ -8290,6 +8296,8 @@
     <expr name="hueP" formula="chromaHue + seed3*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
     <float name="dirP" minValue="-1" maxValue="1"></float>
+    <float name="ringZP" minValue="0" maxValue="0"></float>
+    <float name="ringWP" minValue="0" maxValue="0"></float>
   </TextureShader>
   <TextureShader file="..\Scene3D\ShipFlyby.frag" type="scene3d" geom="mesh" model="..\Models\SectionCarrierKeystone.glb" mood="calm,bright,space" voyage="way:SectionCarrierKeystone" probability="0.35" complexity="5" gpuMs="0.54">
     <rig preset="mesh-18"/>
@@ -8302,6 +8310,8 @@
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
     <float name="dirP" minValue="-1" maxValue="1"></float>
+    <float name="ringZP" minValue="0" maxValue="0"></float>
+    <float name="ringWP" minValue="0" maxValue="0"></float>
   </TextureShader>
   <TextureShader file="..\Scene3D\Spaceship.frag" type="scene3d" geom="mesh" model="..\Models\OreCarrierGravelRun.glb" mood="dark,space" voyage="way:OreCarrierGravelRun" probability="0.35" complexity="5" gpuMs="0.56">
     <rig preset="mesh-32-roll"/>
@@ -8348,6 +8358,8 @@
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
     <float name="dirP" minValue="-1" maxValue="1"></float>
+    <float name="ringZP" minValue="0" maxValue="0"></float>
+    <float name="ringWP" minValue="0" maxValue="0"></float>
   </TextureShader>
   <TextureShader file="..\Scene3D\ShipFlyby.frag" type="scene3d" geom="mesh" model="..\Models\HaulerTamsinGray.glb" mood="bright,space" voyage="way:HaulerTamsinGray" probability="0.35" complexity="5" gpuMs="0.54">
     <rig preset="mesh-18-yaw3"/>
@@ -11780,6 +11792,9 @@
     <float name="tintP" minValue="0.00" maxValue="0.00"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+    <float name="dirP" minValue="-1" maxValue="1"></float>
+    <float name="ringZP" minValue="0" maxValue="0"></float>
+    <float name="ringWP" minValue="0" maxValue="0"></float>
   </TextureShader>
 
   <TextureShader file="..\\Scene3D\\Hologram.frag" type="scene3d" geom="mesh" model="..\\Models\\MerchanterSaintElian.glb" mood="dark,psychedelic" story="repair:MerchanterSaintElian" probability="0.3" complexity="5" gpuMs="0.58">
@@ -11836,6 +11851,9 @@
     <float name="tintP" minValue="1.86" maxValue="1.86"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+    <float name="dirP" minValue="-1" maxValue="1"></float>
+    <float name="ringZP" minValue="0.3042" maxValue="0.3042"></float>
+    <float name="ringWP" minValue="0.0356" maxValue="0.0356"></float>
   </TextureShader>
 
   <TextureShader file="..\\Scene3D\\Hologram.frag" type="scene3d" geom="mesh" model="..\\Models\\FarmSunTable.glb" mood="dark,psychedelic" probability="0.3" complexity="5" gpuMs="0.58">
@@ -11892,6 +11910,9 @@
     <float name="tintP" minValue="3.72" maxValue="3.72"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+    <float name="dirP" minValue="-1" maxValue="1"></float>
+    <float name="ringZP" minValue="0" maxValue="0"></float>
+    <float name="ringWP" minValue="0" maxValue="0"></float>
   </TextureShader>
 
   <TextureShader file="..\\Scene3D\\Hologram.frag" type="scene3d" geom="mesh" model="..\\Models\\StationTwinAnnesley.glb" mood="dark,psychedelic" probability="0.3" complexity="5" gpuMs="0.58">
@@ -11923,6 +11944,9 @@
     <float name="tintP" minValue="4.65" maxValue="4.65"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+    <float name="dirP" minValue="-1" maxValue="1"></float>
+    <float name="ringZP" minValue="0.3323" maxValue="0.3323"></float>
+    <float name="ringWP" minValue="0.0446" maxValue="0.0446"></float>
   </TextureShader>
 
   <TextureShader file="..\\Scene3D\\Hologram.frag" type="scene3d" geom="mesh" model="..\\Models\\RefineryDunmore.glb" mood="dark,psychedelic" probability="0.3" complexity="5" gpuMs="0.58">
@@ -11954,6 +11978,9 @@
     <float name="tintP" minValue="5.58" maxValue="5.58"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+    <float name="dirP" minValue="-1" maxValue="1"></float>
+    <float name="ringZP" minValue="0.3042" maxValue="0.3042"></float>
+    <float name="ringWP" minValue="0.0356" maxValue="0.0356"></float>
   </TextureShader>
 
   <TextureShader file="..\\Scene3D\\Hologram.frag" type="scene3d" geom="mesh" model="..\\Models\\LinerCasselmoor.glb" mood="dark,psychedelic" story="repair:LinerCasselmoor" probability="0.3" complexity="5" gpuMs="0.58">

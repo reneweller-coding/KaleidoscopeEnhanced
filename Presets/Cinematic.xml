@@ -1302,6 +1302,8 @@
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
     <float name="dirP" minValue="-1" maxValue="1"></float>
+    <float name="ringZP" minValue="0" maxValue="0"></float>
+    <float name="ringWP" minValue="0" maxValue="0"></float>
   </TextureShader>
   <TextureShader minTimeSolo="46" maxTimeSolo="122" interest="9" file="..\Scene3D\ShipFlyby.frag" type="scene3d" geom="mesh" model="..\Models\HaulerTamsinGray.glb" mood="bright,space" voyage="way:HaulerTamsinGray" probability="0.35" complexity="5" gpuMs="0.54">
     <rig preset="mesh-18-yaw3"/>
@@ -1371,6 +1373,9 @@
     <float name="tintP" minValue="0.00" maxValue="0.00"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+    <float name="dirP" minValue="-1" maxValue="1"></float>
+    <float name="ringZP" minValue="0" maxValue="0"></float>
+    <float name="ringWP" minValue="0" maxValue="0"></float>
   </TextureShader>
   <TextureShader minTimeSolo="46" maxTimeSolo="122" interest="9" file="..\\Scene3D\\ShipFlyby.frag" type="scene3d" geom="mesh" model="..\\Models\\MerchanterLongPatience.glb" mood="space,dark" voyage="way:MerchanterLongPatience" probability="0.3" complexity="5" gpuMs="0.54">
     <rig preset="mesh-15"/>
@@ -1382,6 +1387,9 @@
     <float name="tintP" minValue="1.86" maxValue="1.86"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+    <float name="dirP" minValue="-1" maxValue="1"></float>
+    <float name="ringZP" minValue="0.3042" maxValue="0.3042"></float>
+    <float name="ringWP" minValue="0.0356" maxValue="0.0356"></float>
   </TextureShader>
   <TextureShader minTimeSolo="46" maxTimeSolo="122" interest="9" file="..\Scene3D\ShipFlyby.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" mood="dark,space" route="way:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
     <rig preset="mesh-18"/>

@@ -1262,6 +1262,8 @@
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
     <float name="dirP" minValue="-1" maxValue="1"></float>
+    <float name="ringZP" minValue="0" maxValue="0"></float>
+    <float name="ringWP" minValue="0" maxValue="0"></float>
   </TextureShader>
   <TextureShader minTimeSolo="50" maxTimeSolo="132" interest="9" file="..\Scene3D\ShipFlyby.frag" type="scene3d" geom="mesh" model="..\Models\SurveyQuietReach.glb" mood="calm,bright,space" voyage="way:SurveyQuietReach" probability="0.35" complexity="5" gpuMs="0.54">
     <rig preset="mesh-18"/>
