@@ -135,8 +135,9 @@ def frames(names, mp4, log, out):
 
     def grab(job):
         at, png = job
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-threads", "2", "-ss", "%.3f" % at, "-i", mp4,
-                        "-frames:v", "1", png], check=False)
+        # no keyboard for it: several at once on one inherited input hung at their end, the picture written (26.12.2026)
+        subprocess.run(["ffmpeg", "-nostdin", "-y", "-v", "error", "-threads", "2", "-ss", "%.3f" % at, "-i", mp4,
+                        "-frames:v", "1", png], check=False, stdin=subprocess.DEVNULL, timeout=120)
         return os.path.exists(png)
 
     with concurrent.futures.ThreadPoolExecutor(6) as pool:

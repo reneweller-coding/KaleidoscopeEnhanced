@@ -1,6 +1,6 @@
 # Kaleidoscope Enhanced — Szenen-Katalog
 
-_2427 Szenen, 30 FX-Overlays, 227 Übergänge. Generiert von `Tools/make_catalog.py`; Beschreibungen stammen aus den Shader-Header-Kommentaren. Szenen-Bilder aus dem Metrik-Scan-Harness (je: audio-still t=8, audio-still t=16, audio-heiß t=8; 480×300 → 320×200). FX-/Übergangs-Bilder zeigen den Effekt audio-heiß über zwei festen Referenzszenen (TunnelPlain für 2D, BioluminescentCombJellyCydippid für 3D)._
+_2445 Szenen, 30 FX-Overlays, 227 Übergänge. Generiert von `Tools/make_catalog.py`; Beschreibungen stammen aus den Shader-Header-Kommentaren. Szenen-Bilder aus dem Metrik-Scan-Harness (je: audio-still t=8, audio-still t=16, audio-heiß t=8; 480×300 → 320×200). FX-/Übergangs-Bilder zeigen den Effekt audio-heiß über zwei festen Referenzszenen (TunnelPlain für 2D, BioluminescentCombJellyCydippid für 3D)._
 
 
 ---
@@ -7023,6 +7023,15 @@ KAGOME WEAVE TUNNEL: a tunnel woven of glowing ribbons in three directions -- th
 ![KagomeWeaveTunnel ruhig (t=8)](img/KagomeWeaveTunnel_A.jpg) ![KagomeWeaveTunnel ruhig (t=16)](img/KagomeWeaveTunnel_B.jpg) ![KagomeWeaveTunnel audio-heiß (t=21)](img/KagomeWeaveTunnel_C.jpg)
 
 
+### KaleidoAlchemy
+
+`Scene2D/KaleidoAlchemy.frag` · type=normal · mood=dreamy,gallery,psychedelic · complexity=5
+
+KALEIDO ALCHEMY: mirrors that do not only turn the picture round but change what it is made of. In the star in the middle stands the photo; in its reflection the photo has become stained glass, in the reflection's reflection a copperplate engraving, then threads of gold on dark cloth, and at the far end of the tube star dust. Every change of matter lies exactly on a mirror. The order wanders slowly outwards and back,…
+
+![KaleidoAlchemy ruhig (t=8)](img/KaleidoAlchemy_A.jpg) ![KaleidoAlchemy ruhig (t=16)](img/KaleidoAlchemy_B.jpg) ![KaleidoAlchemy audio-heiß (t=21)](img/KaleidoAlchemy_C.jpg)
+
+
 ### KaleidoBrilliant
 
 `Scene2D/KaleidoBrilliant.frag` · type=normal · mood=bright,psychedelic,gallery · complexity=6
@@ -7113,6 +7122,24 @@ KALEIDO FILIGREE: a chamber full of wire. The photo's light is a hill country, a
 ![KaleidoFiligree ruhig (t=8)](img/KaleidoFiligree_A.jpg) ![KaleidoFiligree ruhig (t=16)](img/KaleidoFiligree_B.jpg) ![KaleidoFiligree audio-heiß (t=21)](img/KaleidoFiligree_C.jpg)
 
 
+### KaleidoFourthDimension
+
+`Scene2D/KaleidoFourthDimension.frag` · type=normal · mood=psychedelic,dreamy,gallery · complexity=5
+
+KALEIDO FOURTH DIMENSION: a kaleidoscope that nobody can build. Its mirrors stand in a space of four dimensions: sixty of them close to the pattern of the 600-cell, one point between them has 14,400 images, and all of them lie on a sphere without a border. The picture is a flat cut through it that turns slowly in all four dimensions, so the stars do not only drift: they well up out of a point, part, melt into others …
+
+![KaleidoFourthDimension ruhig (t=8)](img/KaleidoFourthDimension_A.jpg) ![KaleidoFourthDimension ruhig (t=16)](img/KaleidoFourthDimension_B.jpg) ![KaleidoFourthDimension audio-heiß (t=21)](img/KaleidoFourthDimension_C.jpg)
+
+
+### KaleidoFreeMirrors
+
+`Scene2D/KaleidoFreeMirrors.frag` · type=normal · mood=psychedelic,dreamy,gallery · complexity=4
+
+KALEIDO FREE MIRRORS: mirrors of any shape. A bent mirror of glass pulls the picture out of shape; these do not: the reflection in an ellipse, in a hyperbola, in a wandering wave is taken as the one map that keeps every angle, so the stars between the bent mirrors stay true stars and only their size changes along the way. One form is the family of ellipses and hyperbolas round two points, out of which stars well up; …
+
+![KaleidoFreeMirrors ruhig (t=8)](img/KaleidoFreeMirrors_A.jpg) ![KaleidoFreeMirrors ruhig (t=16)](img/KaleidoFreeMirrors_B.jpg) ![KaleidoFreeMirrors audio-heiß (t=21)](img/KaleidoFreeMirrors_C.jpg)
+
+
 ### KaleidoGeodesicGlide
 
 `Scene2D/KaleidoGeodesicGlide.frag` · type=normal · mood=psychedelic,dreamy,bright · complexity=4
@@ -7149,6 +7176,15 @@ KALEIDO LANTERN HAZE: a kaleidoscope as a lantern slide. A dark plate stands bet
 ![KaleidoLanternHaze ruhig (t=8)](img/KaleidoLanternHaze_A.jpg) ![KaleidoLanternHaze ruhig (t=16)](img/KaleidoLanternHaze_B.jpg) ![KaleidoLanternHaze audio-heiß (t=21)](img/KaleidoLanternHaze_C.jpg)
 
 
+### KaleidoLateMirrors
+
+`Scene2D/KaleidoLateMirrors.frag` · type=normal · mood=psychedelic,dreamy · complexity=4
+
+KALEIDO LATE MIRRORS: mirrors that take their time. The star in the middle shows what happens now; its reflection shows what happened a moment ago, the reflection's reflection what happened before that. So nothing moves in the whole picture at once: a movement begins in the middle and runs outwards from star to star like a ring on water. Behind the mirrors runs another scene of the show, whose last seven seconds are …
+
+![KaleidoLateMirrors ruhig (t=8)](img/KaleidoLateMirrors_A.jpg) ![KaleidoLateMirrors ruhig (t=16)](img/KaleidoLateMirrors_B.jpg) ![KaleidoLateMirrors audio-heiß (t=21)](img/KaleidoLateMirrors_C.jpg)
+
+
 ### KaleidoLensArray
 
 `Scene2D/KaleidoLensArray.frag` · type=normal · mood=psychedelic,dreamy,gallery · complexity=2
@@ -7165,6 +7201,15 @@ KALEIDO LENS ARRAY: a field of small round lenses lying over a large kaleidoscop
 KALEIDO LONG TUBE: the eye looks along the inside of a mirrored tube that does not end. Discs, stars, leaves and rings cut out of the photo hang in it at many depths, two or three to a depth, each turning slowly on its own thread. The tube glides towards the eye: a star opens in the distance as one grain of light among hundreds, grows, shows its picture, passes and is gone, and behind it the next ones stand, smaller …
 
 ![KaleidoLongTube ruhig (t=8)](img/KaleidoLongTube_A.jpg) ![KaleidoLongTube ruhig (t=16)](img/KaleidoLongTube_B.jpg) ![KaleidoLongTube audio-heiß (t=21)](img/KaleidoLongTube_C.jpg)
+
+
+### KaleidoMirrorDoors
+
+`Scene2D/KaleidoMirrorDoors.frag` · type=normal · mood=psychedelic,dreamy · complexity=5
+
+KALEIDO MIRROR DOORS: mirrors one can walk through. The heart of every star is an opening, and behind it lies another world with a field of stars of its own, in whose hearts the next world waits. The eye glides slowly through the opening in the middle: it grows beyond the picture's edge, and the stars that stood behind it are all around. There is no last door. The worlds are two running scenes of the show in turn, or…
+
+![KaleidoMirrorDoors ruhig (t=8)](img/KaleidoMirrorDoors_A.jpg) ![KaleidoMirrorDoors ruhig (t=16)](img/KaleidoMirrorDoors_B.jpg) ![KaleidoMirrorDoors audio-heiß (t=21)](img/KaleidoMirrorDoors_C.jpg)
 
 
 ### KaleidoMirrorTube
@@ -7192,6 +7237,15 @@ KALEIDO MIRROR WELL: a kaleidoscope without a size. Its mirrors are rays and cir
 KALEIDO MOEBIUS BAND: a flight along a wide Moebius band. The band twists half a turn over its length, so after one round its left edge is the right one, and the road ahead rolls slowly over as the eye follows it. It is paved with the field of a 45-45-90 kaleidoscope, stars of eight and of four; mirrors run along its middle and its edges, so the pattern closes after the round. Below lies the night with the same photo…
 
 ![KaleidoMoebiusBand ruhig (t=8)](img/KaleidoMoebiusBand_A.jpg) ![KaleidoMoebiusBand ruhig (t=16)](img/KaleidoMoebiusBand_B.jpg) ![KaleidoMoebiusBand audio-heiß (t=21)](img/KaleidoMoebiusBand_C.jpg)
+
+
+### KaleidoNeverTwice
+
+`Scene2D/KaleidoNeverTwice.frag` · type=normal · mood=psychedelic,dreamy,gallery · complexity=4
+
+KALEIDO NEVER TWICE: a kaleidoscope whose field of stars never repeats. The mirrors of a real tube can only stand so that the pattern comes back after a few stars; these belong to a crystal of four dimensions, of which the picture shows a slanting cut. Stars of ten, of eight or of twelve lie everywhere, all of them exact and the photo sharp in their petals, every border between them a mirror of both, but the field ha…
+
+![KaleidoNeverTwice ruhig (t=8)](img/KaleidoNeverTwice_A.jpg) ![KaleidoNeverTwice ruhig (t=16)](img/KaleidoNeverTwice_B.jpg) ![KaleidoNeverTwice audio-heiß (t=21)](img/KaleidoNeverTwice_C.jpg)
 
 
 ### KaleidoPetalBloom
@@ -7347,6 +7401,15 @@ KALEIDO TAPERED BALL: a tube whose three mirrors run together towards its far en
 ![KaleidoTaperedBall ruhig (t=8)](img/KaleidoTaperedBall_A.jpg) ![KaleidoTaperedBall ruhig (t=16)](img/KaleidoTaperedBall_B.jpg) ![KaleidoTaperedBall audio-heiß (t=21)](img/KaleidoTaperedBall_C.jpg)
 
 
+### KaleidoThreeColours
+
+`Scene2D/KaleidoThreeColours.frag` · type=normal · mood=psychedelic · complexity=3
+
+KALEIDO THREE COLOURS: a kaleidoscope that has another number of mirrors for every colour. Red light sees a star of a few petals, green light one of twice as many, blue light one of three times as many. Between the mirrors that all three share the photo stands in its own colours; behind the first mirror that only one light knows they part and shine over each other like three slide projectors. The whole is still an ex…
+
+![KaleidoThreeColours ruhig (t=8)](img/KaleidoThreeColours_A.jpg) ![KaleidoThreeColours ruhig (t=16)](img/KaleidoThreeColours_B.jpg) ![KaleidoThreeColours audio-heiß (t=21)](img/KaleidoThreeColours_C.jpg)
+
+
 ### KaleidoTimeEcho
 
 `Scene2D/KaleidoTimeEcho.frag` · type=normal · mood=psychedelic,dreamy,club · complexity=2
@@ -7381,6 +7444,15 @@ KALEIDO TOUCHING CIRCLES: a kaleidoscope of round mirrors that touch each other.
 KALEIDO TUNNEL BRANCHING: a kaleidoscope tunnel that forks: ahead of the eye the tunnel splits into two branches, each with its own vanishing point, and the eye takes one of them -- its vanishing point glides to the middle of the view while the other slides off to the side -- and soon the next fork opens. The walls are drawn in the tunnel's own coordinates: depth 1/r and angle round the nearer branch's axis, blended …
 
 ![KaleidoTunnelBranching ruhig (t=8)](img/KaleidoTunnelBranching_A.jpg) ![KaleidoTunnelBranching ruhig (t=16)](img/KaleidoTunnelBranching_B.jpg) ![KaleidoTunnelBranching audio-heiß (t=21)](img/KaleidoTunnelBranching_C.jpg)
+
+
+### KaleidoTurningStars
+
+`Scene2D/KaleidoTurningStars.frag` · type=normal · mood=psychedelic,dreamy · complexity=4
+
+KALEIDO TURNING STARS: a tube of three mirrors in whose field every star turns in itself. Round each corner of the triangle the pattern is wound up like a spring, most in the middle and not at all where it meets its neighbours, so all stars stay joined without a seam while their hearts turn: one kind to the left while its neighbours turn to the right, like a clockwork of flowers that breathes. Audio Reactivity (struc…
+
+![KaleidoTurningStars ruhig (t=8)](img/KaleidoTurningStars_A.jpg) ![KaleidoTurningStars ruhig (t=16)](img/KaleidoTurningStars_B.jpg) ![KaleidoTurningStars audio-heiß (t=21)](img/KaleidoTurningStars_C.jpg)
 
 
 ### KaleidoTwinWheels
@@ -11862,7 +11934,7 @@ PRESSED GLASS PATTERN: a sheet of pressed glass held against the light: its pres
 
 `Scene2D/PrintGalleryConformalLoop.frag` · type=normal · mood=psychedelic,dreamy,gallery · complexity=3
 
-PRINT GALLERY CONFORMAL LOOP: Escher's print gallery: a picture that contains itself, by a conformal map that is zoom and turn at the same time; the photo winds in a spiral towards the middle, each turn smaller and continuing the picture. In log-polar coordinates the plane is sheared so that one turn of the angle moves one period of the log radius, and the photo is read at the wrapped place. Audio Reactivity (structu…
+PRINT GALLERY CONFORMAL LOOP: Escher's print gallery: a picture that contains itself, by a conformal map that is zoom and turn at the same time; the photo winds in a spiral towards the middle, each turn smaller and continuing the picture. In log-polar coordinates the plane is turned and stretched (a multiplication by a complex number) so that one turn of the angle moves whole periods of the log radius; the photo goes…
 
 ![PrintGalleryConformalLoop ruhig (t=8)](img/PrintGalleryConformalLoop_A.jpg) ![PrintGalleryConformalLoop ruhig (t=16)](img/PrintGalleryConformalLoop_B.jpg) ![PrintGalleryConformalLoop audio-heiß (t=21)](img/PrintGalleryConformalLoop_C.jpg)
 
@@ -12114,7 +12186,7 @@ PYROSOME INTERIOR: a ride inside a pyrosome, the glowing colonial tube of the op
 
 `Scene2D/PythagoreanCommaSpiral.frag` · type=normal · mood=psychedelic,playful,gallery · complexity=4
 
-PYTHAGOREAN COMMA SPIRAL: the spiral of fifths: twelve pure fifths exceed seven octaves by the Pythagorean comma, so the spiral does not close; the picture shows a spiral of photo strips that does not quite meet itself, and the gap wanders. The seam where the end misses the beginning is a step of a fraction of a strip, and its size follows the tension of the harmony. Audio Reactivity (structure, not only light): audi…
+PYTHAGOREAN COMMA SPIRAL: the spiral of fifths: twelve pure fifths exceed seven octaves by the Pythagorean comma, so the spiral does not close; the picture shows a spiral of photo strips that does not quite meet itself, and the gap wanders. Where the end misses the beginning, by a fraction of a strip that follows the tension of the harmony, the strips of one round dissolve into the next one's. Audio Reactivity (struc…
 
 ![PythagoreanCommaSpiral ruhig (t=8)](img/PythagoreanCommaSpiral_A.jpg) ![PythagoreanCommaSpiral ruhig (t=16)](img/PythagoreanCommaSpiral_B.jpg) ![PythagoreanCommaSpiral audio-heiß (t=21)](img/PythagoreanCommaSpiral_C.jpg)
 
@@ -18772,6 +18844,24 @@ BACTERIOPHAGE ICOSAHEDRAL CAPSID INJECTION: T4 Bacteriophage viral injection nan
 ![BacteriophageIcosahedralCapsidInjection ruhig (t=8)](img/BacteriophageIcosahedralCapsidInjection_A.jpg) ![BacteriophageIcosahedralCapsidInjection ruhig (t=16)](img/BacteriophageIcosahedralCapsidInjection_B.jpg) ![BacteriophageIcosahedralCapsidInjection audio-heiß (t=21)](img/BacteriophageIcosahedralCapsidInjection_C.jpg)
 
 
+### BerthParting
+
+`Scene3D/BerthParting.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=5
+
+BERTH PARTING: a freighter lets go of the station she has lain at. One after the other the six hoses come loose and reel themselves in. The four mooring claws swing back. Then for a while nothing happens, and then there is a gap between her bow and the lit seal, a hand wide, a house wide, and behind the bow the crew ring goes on turning as if none of this concerned it. sceneTime -> hoses, claws, the widening gap: she…
+
+![BerthParting ruhig (t=8)](img/BerthParting_A.jpg) ![BerthParting ruhig (t=16)](img/BerthParting_B.jpg) ![BerthParting audio-heiß (t=21)](img/BerthParting_C.jpg)
+
+
+### BetweenStars
+
+`Scene3D/BetweenStars.frag` · type=scene3d · geom=mesh · mood=dark,dreamy,space · complexity=5
+
+BETWEEN STARS: where the freighter is while she is nowhere. The space she crosses closes on itself. A ship's length ahead of her flies a freighter, and ahead of that another, on a bend that comes round to her own stern: all of them are she, a little earlier and a little later, each fainter, each with its lamps one beat behind. There are no stars, only folds of dull light. Towards the end they part. sceneTime -> the s…
+
+![BetweenStars ruhig (t=8)](img/BetweenStars_A.jpg) ![BetweenStars ruhig (t=16)](img/BetweenStars_B.jpg) ![BetweenStars audio-heiß (t=21)](img/BetweenStars_C.jpg)
+
+
 ### BillboardCity
 
 `Scene3D/BillboardCity.frag` · type=scene3d · geom=quads · mood=bright · complexity=10
@@ -18934,6 +19024,15 @@ BROKEN WHEEL: a station with a piece torn out of it, and the ships that have now
 CALABI-YAU SIX-DIMENSIONAL MANIFOLD CROSS SECTION: 220x120 heightfield grid of a 3D projection of a 6-dimensional Ricci-flat Calabi-Yau compactification manifold (quintic threefold). Toric folds, complex Kähler metric modulations, glass specular sheen, and string-theory photo texturing. audioAdvance -> navigates complex structure moduli space deformation & rotation audioKick -> flashes singular conifold transition & …
 
 ![CalabiYauSixDimensionalManifoldCrossSection ruhig (t=8)](img/CalabiYauSixDimensionalManifoldCrossSection_A.jpg) ![CalabiYauSixDimensionalManifoldCrossSection ruhig (t=16)](img/CalabiYauSixDimensionalManifoldCrossSection_B.jpg) ![CalabiYauSixDimensionalManifoldCrossSection audio-heiß (t=21)](img/CalabiYauSixDimensionalManifoldCrossSection_C.jpg)
+
+
+### CanStream
+
+`Scene3D/CanStream.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=5
+
+CAN STREAM: the freighter is unloaded, forty-eight drums, one every five seconds. She lies alongside with her cargo open. Small sleds wait beside her, one for every drum; each draws its drum out between the hoops, turns into one of two lanes with it and pushes it down between the rails into the station's hold, where the lights are warm and cranes go to and fro. What is left on the ship is her ribs. sceneTime -> the d…
+
+![CanStream ruhig (t=8)](img/CanStream_A.jpg) ![CanStream ruhig (t=16)](img/CanStream_B.jpg) ![CanStream audio-heiß (t=21)](img/CanStream_C.jpg)
 
 
 ### CapitalShipCruise
@@ -19496,6 +19595,15 @@ Lighting for the whipping comet-ribbon trails: a wide soft glow band across the 
 EMBER FLOTILLA: forty-eight hot-air balloons float over a sea of fog, between towers of rock; nobody is aboard. Their envelopes are cloth that lets light through: the low sun shines through them from outside, their burners from within, so that they glow like lanterns. Every envelope has its own pattern of coloured panels. audioChroma -> the burners: every balloon belongs to a pitch class and glows as loud as it sound…
 
 ![EmberFlotilla ruhig (t=8)](img/EmberFlotilla_A.jpg) ![EmberFlotilla ruhig (t=16)](img/EmberFlotilla_B.jpg) ![EmberFlotilla audio-heiß (t=21)](img/EmberFlotilla_C.jpg)
+
+
+### EmptyRibs
+
+`Scene3D/EmptyRibs.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=7
+
+EMPTY RIBS: the way home, through the frame that held the cargo. Where the drums were there are cradles, rails and hoops, bay after bay, and one can see out on every side. A lamp hangs on every cradle. Ahead, past the turning ring and the bow, stands one star that is brighter than the others and does not flicker: the beacon of the harbour she comes from. sceneProgress -> the way through the eight bays (steady; a resi…
+
+![EmptyRibs ruhig (t=8)](img/EmptyRibs_A.jpg) ![EmptyRibs ruhig (t=16)](img/EmptyRibs_B.jpg) ![EmptyRibs audio-heiß (t=21)](img/EmptyRibs_C.jpg)
 
 
 ### EngineHeart
@@ -20099,6 +20207,15 @@ Additive point-sprite shader for six particle streams tracing closed 3D Lissajou
 LONG SHADOW: a hull four kilometres long goes by overhead and takes the stars with it. First its nose covers a few stars, then all of them. Then come the keels, the numbers on the holds, open bays with ships in them that looked large yesterday, cranes, pipes, a canyon of light down the middle, and it does not end. A shuttle keeps under it and runs its lamp over the plates. sceneTime -> the hull's way (a steady one, w…
 
 ![LongShadow ruhig (t=8)](img/LongShadow_A.jpg) ![LongShadow ruhig (t=16)](img/LongShadow_B.jpg) ![LongShadow audio-heiß (t=21)](img/LongShadow_C.jpg)
+
+
+### LongTow
+
+`Scene3D/LongTow.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=5
+
+LONG TOW: four harbour tugs draw a laden freighter out of the lanes. She weighs what a mountain weighs and her own drive stays cold so near the station. The tugs lie far ahead of her on long lines, one at each corner; light runs along the lines so that nobody flies into them. Behind them comes the ship, bow first, her ring turning, forty-eight drums of cargo round her spine, her vanes still folded. sceneTime -> the t…
+
+![LongTow ruhig (t=8)](img/LongTow_A.jpg) ![LongTow ruhig (t=16)](img/LongTow_B.jpg) ![LongTow audio-heiß (t=21)](img/LongTow_C.jpg)
 
 
 ### LorenzAttractorTurbulence
@@ -21043,6 +21160,15 @@ Shades the 20 twisting ribbons of the real-3D ribbon tunnel as a soft-edged addi
 ![RibbonTunnel ruhig (t=8)](img/RibbonTunnel_A.jpg) ![RibbonTunnel ruhig (t=16)](img/RibbonTunnel_B.jpg) ![RibbonTunnel audio-heiß (t=21)](img/RibbonTunnel_C.jpg)
 
 
+### RingCorridor
+
+`Scene3D/RingCorridor.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=7
+
+RING CORRIDOR: a walk round the freighter's crew ring, on a floor that climbs before and behind. The passage is as wide as two people and as long as the ring, so nobody has ever seen more than forty metres of it. Cabin doors with their numbers, lockers, somebody's crate, somebody's plants; every sixteen metres a port, and in it the stars go round. Late on the lamps turn to amber, one after the other: the jump has bee…
+
+![RingCorridor ruhig (t=8)](img/RingCorridor_A.jpg) ![RingCorridor ruhig (t=16)](img/RingCorridor_B.jpg) ![RingCorridor audio-heiß (t=21)](img/RingCorridor_C.jpg)
+
+
 ### RingPlaneCrossing
 
 `Scene3D/RingPlaneCrossing.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=10
@@ -21059,6 +21185,15 @@ RING PLANE CROSSING: down through the rings of a giant -- a sheet of light that 
 GEOM="MESH" STATION FAMILY: wheel/ring/torus-shaped stations (spin- gravity habitats, research rings, jump-gate anchors, megastructure hubs), shown against a real backdrop instead of flat black: a fake planet with animated cloud cover plus a starfield, painted directly onto the sky shell Scene3DShader::buildGeometry() appends after the loaded mesh (see RingStation.vert) -- vBg selects which of the two this fragment b…
 
 ![RingStation ruhig (t=8)](img/RingStation_A.jpg) ![RingStation ruhig (t=16)](img/RingStation_B.jpg) ![RingStation audio-heiß (t=21)](img/RingStation_C.jpg)
+
+
+### RingWaking
+
+`Scene3D/RingWaking.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=6
+
+RING WAKING: the crew ring comes to life after the jump, seen from its own rim. Whoever rides on the ring stands still and the universe turns: the ship's spine, the drums, the stars. At first every deck is dark but for the red night lamps. Then a window lights, then the next, a third a quarter of the ring away, until the whole rim is lit and people are at work behind it. sceneTime -> the turning of everything that is…
+
+![RingWaking ruhig (t=8)](img/RingWaking_A.jpg) ![RingWaking ruhig (t=16)](img/RingWaking_B.jpg) ![RingWaking audio-heiß (t=21)](img/RingWaking_C.jpg)
 
 
 ### RollerCoaster
@@ -21693,6 +21828,15 @@ TESSELLATED LAVA LAKE: dark crust plates drifting on a lake of melt; between the
 ![TessellatedLavaLake ruhig (t=8)](img/TessellatedLavaLake_A.jpg) ![TessellatedLavaLake ruhig (t=16)](img/TessellatedLavaLake_B.jpg) ![TessellatedLavaLake audio-heiß (t=21)](img/TessellatedLavaLake_C.jpg)
 
 
+### ThreadTheDark
+
+`Scene3D/ThreadTheDark.frag` · type=scene3d · geom=mesh · mood=dark,energetic,space · complexity=5
+
+THREAD THE DARK: the leap, seen by someone who goes with her. The stars draw together ahead until all of them stand in one point, and the point runs out into a line. There is nothing else then: no sky, no direction, only the bright thread and the freighter on it like a bead, lit from within by what she hangs on. sceneProgress -> her speed, the sky's drawing in, the thread; the camera's way audioSpectrum -> the light …
+
+![ThreadTheDark ruhig (t=8)](img/ThreadTheDark_A.jpg) ![ThreadTheDark ruhig (t=16)](img/ThreadTheDark_B.jpg) ![ThreadTheDark audio-heiß (t=21)](img/ThreadTheDark_C.jpg)
+
+
 ### ThunderCloud
 
 `Scene3D/ThunderCloud.frag` · type=scene3d · geom=points · mood=dark,dreamy · complexity=8
@@ -21756,6 +21900,15 @@ Shades the light-cycle walls and arena floor grid of the Tron-style duel as a so
 ![TronCycles ruhig (t=8)](img/TronCycles_A.jpg) ![TronCycles ruhig (t=16)](img/TronCycles_B.jpg) ![TronCycles audio-heiß (t=21)](img/TronCycles_C.jpg)
 
 
+### TumblingHarbour
+
+`Scene3D/TumblingHarbour.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=4
+
+TUMBLING HARBOUR: the station at the other end turns end over end, and one has to dock with it. Two kilometres of beam with a town at each end swing round like the hand of a clock, once in two minutes; those who live out there have their weight from it. Only the docks on its axis stand still, and the freighter comes in along that axis, slowly, under a world with bands of cloud. sceneTime -> the turning (steady, whate…
+
+![TumblingHarbour ruhig (t=8)](img/TumblingHarbour_A.jpg) ![TumblingHarbour ruhig (t=16)](img/TumblingHarbour_B.jpg) ![TumblingHarbour audio-heiß (t=21)](img/TumblingHarbour_C.jpg)
+
+
 ### TwinSuns
 
 `Scene3D/TwinSuns.frag` · type=scene3d · geom=mesh · mood=bright,dreamy,space · complexity=5
@@ -21772,6 +21925,15 @@ TWIN SUNS: a station between two lights -- a swollen red star that is losing its
 UNDER DECK: the way behind the station's walls, where the pipes run and nobody asks questions. A grating over black water, mains as thick as a man, valves, cables, steam where a flange gives. A lamp every eight metres, not all of them good. A well with a ladder goes up into cold light; and in a recess, behind a curtain, with a string of small lamps and all its tins in a row, somebody lives. The way is one model of ni…
 
 ![UnderDeck ruhig (t=8)](img/UnderDeck_A.jpg) ![UnderDeck ruhig (t=16)](img/UnderDeck_B.jpg) ![UnderDeck audio-heiß (t=21)](img/UnderDeck_C.jpg)
+
+
+### VaneUnfolding
+
+`Scene3D/VaneUnfolding.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=4
+
+VANE UNFOLDING: far from the station the freighter opens the six vanes that will carry her through the jump. They have lain against her stern like the leaves of a bud. One after the other they swing out, two hundred metres each, and turn their edges to the course; when the last one stands, light climbs from their roots to their tips and stays. sceneProgress -> the vanes, one after the other, then the charge in them; …
+
+![VaneUnfolding ruhig (t=8)](img/VaneUnfolding_A.jpg) ![VaneUnfolding ruhig (t=16)](img/VaneUnfolding_B.jpg) ![VaneUnfolding audio-heiß (t=21)](img/VaneUnfolding_C.jpg)
 
 
 ### VideoRelief

@@ -24,7 +24,7 @@ build. See [Quick start](#quick-start).
 
 ![Eight scenes in motion](docs/screenshots/demo.webp)
 
-*Eight of the 2,446 scenes, three seconds each, rendered by the built-in video
+*Eight of the 2,445 scenes, three seconds each, rendered by the built-in video
 export at a quarter of Full HD (`Tools/make_demo_clip.py`); the app itself
 runs at the screen's resolution and frame rate.*
 
@@ -33,12 +33,12 @@ runs at the screen's resolution and frame rate.*
 | ![HexKaleido](docs/screenshots/kaleidoscope.png) | ![ChromeForm](docs/screenshots/chromeform.png) |
 | ![ShadowTheatre](docs/screenshots/shadowtheatre.png) | ![KaleidoWithinKaleido](docs/screenshots/kaleidowithin.png) |
 
-*Four of the 2,446 scenes in the [scene catalogue](docs/Catalog/Katalog.md) — a
+*Four of the 2,445 scenes in the [scene catalogue](docs/Catalog/Katalog.md) — a
 photograph folded into a kaleidoscope, a loaded 3D model used as a mirror, one
 used as a shadow puppet, and a kaleidoscope that looks into another.*
 
 **Highlights**
-- 2,446 scenes + 30 overlay effects + 227 scene transitions, all audio-reactive
+- 2,445 scenes + 30 overlay effects + 227 scene transitions, all audio-reactive
   and image-driven — see the [scene catalogue](docs/Catalog/Katalog.md).
 - Kaleidoscopes with exact mirrors, some hundred of them -- real ones, some with a running
   scene behind the glass, and eight that nobody could build -- and a preset of nothing else.
@@ -578,7 +578,7 @@ Every scene re-rolls its own parameters each time it's picked, so one
 shader yields many different looks over a session rather than repeating
 itself identically.
 
-**[Browse the full scene catalogue](docs/Catalog/Katalog.md)** — all 2,446
+**[Browse the full scene catalogue](docs/Catalog/Katalog.md)** — all 2,445
 scenes, 30 overlay effects and 227 transitions, each with a description and
 three example frames. A printable `Katalog.pdf` ships with every release.
 The same catalogue as a page with search and filters by kind, genre preset
