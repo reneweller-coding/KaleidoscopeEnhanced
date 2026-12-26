@@ -20,9 +20,9 @@ void main()
     float circ = smoothstep(0.7, 0.2, length(p - c));
     float ang = 6.2831853 * fbm(p * 2.5 + 3.0);
     vec2 cd = p - c;
-    float angC = atan(cd.y, cd.x) + 1.5708;
-    ang = mix(ang, angC, circ);
-    vec2 dir = vec2(cos(ang), sin(ang));
+    // from the free scratches to the circles as directions: a part of an angle jumps where the angle does
+    vec2 dir = mix(vec2(cos(ang), sin(ang)), vec2(-cd.y, cd.x) / (length(cd) + 1e-4), circ);
+    dir /= length(dir) + 1e-3;
     vec2 nrm = vec2(-dir.y, dir.x);
     float dens = 0.4 + 0.9 * clamp(scratchP, 0.0, 1.0) * (0.5 + clamp(audioRoughness, 0.0, 1.0));
     float reach = 0.1 + 0.1 * dens;
@@ -36,7 +36,7 @@ void main()
         acc += c2 * smoothstep(0.55, 0.9, luma(c2)) * w;
         ws += w;
     }
-    float grain = 0.8 + 0.4 * valueNoise2(p * 300.0 + ang * 5.0);
+    float grain = 0.8 + 0.4 * valueNoise2(p * 300.0 + dir * 5.0);
     vec3 col = base + acc / ws * (0.6 + 1.0 * clamp(audioSwell, 0.0, 1.0)) * dens * grain;
     finish(col);
 }
