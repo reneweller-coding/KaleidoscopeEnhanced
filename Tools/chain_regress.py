@@ -24,7 +24,11 @@ stage A were never shown.
   python Tools/chain_regress.py                 # all combinations (72, ~25 min)
   python Tools/chain_regress.py --every 6       # every 6th (12, ~4 min)
   python Tools/chain_regress.py --only 12 30    # these combinations
-Exit code: the number of combinations whose mean difference exceeds --tol.
+Exit code: the number of combinations that differ: more than 3 of the picture's 3600
+blocks of 8 x 8 pixels whose mean is off by more than --tol.  Block by block, for the
+pictures are JPEGs: in a fine pattern the compression alone makes a mean difference of
+1.2 (26.12.2026, combination 30), and yet no block's mean is off by 3; a cell that
+shows another place of the photo is off by 100.
 """
 import argparse, io, os, re, subprocess, sys
 
@@ -77,11 +81,17 @@ def shot(pins, out, runner, photo):
     return "FREEZE shot saved" in log and os.path.exists(out)
 
 
+def off(d, tol):
+    """How many blocks of 8 x 8 pixels of a difference have a channel whose mean is off by more than tol."""
+    h, w = d.shape[0] // 8, d.shape[1] // 8
+    return int((abs(d[:8 * h, :8 * w].reshape(h, 8, w, 8, 3).mean((1, 3))).max(2) > tol).sum())
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--every", type=int, default=1, help="only every n-th combination")
     ap.add_argument("--only", type=int, nargs="*", help="these combinations (0..%d)" % (COMBOS - 1))
-    ap.add_argument("--tol", type=float, default=0.5, help="mean absolute difference (0..255) that counts as a failure")
+    ap.add_argument("--tol", type=float, default=4.0, help="how far (0..255) the mean of a block may be off")
     ap.add_argument("--photo", default=None, help="the fixed photo (default: the first in Images/)")
     ap.add_argument("--pin", action="append", default=[], metavar="NAME=VALUE",
                     help="pin one more knob of the entry in every run, e.g. --pin depthLook=6")
@@ -106,28 +116,27 @@ def main():
             # the class the shader picks from the pinned knob: pickStage(x, n) = min(floor(x * n), n - 1)
             names = " | ".join(cc.CLASSES[k][min(int(float(pins[k]) * n), n - 1)] or "none" for k, n in N.items())
             ra, rb = os.path.join(work, "run_%02d.jpg" % i), os.path.join(work, "uber_%02d.jpg" % i)
-            # A combination that fails is shown once more, with a longer wait.  After a change of the lab's text the
-            # driver's shader cache is cold for every specialised copy it has not seen: the first start of a
-            # combination then compiles past the wait and the screenshot shows the fallback or nothing (27.11.2026:
-            # 9 of 12 "differed" in release_check after look 6's constants changed; each was identical at the second
-            # start).  A real difference fails twice.
-            d, got, again = 0.0, False, ""
+            # A combination that fails is shown once more.  After a change of the lab's text the driver's shader cache
+            # is cold for every specialised copy it has not seen: the first start of a combination then may compile past
+            # the wait and show the fallback (27.11.2026: 9 of 12 "differed" in release_check after look 6's constants
+            # changed; each was identical at the second start).  A real difference fails twice.
+            d, got, again = 0, False, ""
             for attempt in (0, 1):
                 got = shot(pins, ra, True, photo) and shot(pins, rb, False, photo)
                 if got:
                     x = np.asarray(Image.open(ra).convert("RGB")).astype(float)
                     y = np.asarray(Image.open(rb).convert("RGB")).astype(float)
-                    d = abs(x - y).mean()
-                if got and d <= a.tol:
+                    d = off(x - y, a.tol)
+                if got and d <= 3:
                     break
-                again = "  (second start; the first %s)" % ("differed by %.3f" % d if got else "gave no screenshot")
+                again = "  (second start; the first %s)" % ("differed in %d blocks" % d if got else "gave no screenshot")
             if not got:
                 print("%2d  NO SCREENSHOT  %s" % (i, names), flush=True)
                 fails += 1
                 continue
-            bad = bool(d > a.tol)                       # a numpy bool would make fails a numpy int
+            bad = d > 3
             fails += bad
-            print("%2d  %s  diff %.3f  %s%s" % (i, "FAIL" if bad else "ok  ", d, names, "" if bad else again),
+            print("%2d  %s  %4d blocks off  %s%s" % (i, "FAIL" if bad else "ok  ", d, names, "" if bad else again),
                   flush=True)
     finally:
         PS.close()
@@ -136,7 +145,7 @@ def main():
         except OSError:
             pass
     print("%d of %d combinations differ" % (fails, len(combos)))
-    sys.exit(min(int(fails), 255))              # sys.exit(numpy int) prints it and exits 1
+    sys.exit(min(fails, 255))
 
 
 if __name__ == "__main__":
