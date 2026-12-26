@@ -146,6 +146,19 @@ ISO = r'''
 k = body.index("vec2 chain(vec2 uv)")
 body = body[:k] + SLICE.lstrip("\n") + body[k:]
 
+# A structure fade runs through the world as a soft wave, not everywhere at once.  Where both worlds' fields are nearly
+# flat (inside a bulb, between folds of the seventh power) the mix changed its sign over a whole face in one frame: air
+# became matter, and the face showed another plane's photo (ChainSlice3D over calm music, 26.12.2026).
+FADE = "        f = smoothstep(0.0, 1.0, max(walkSpace.z, max(walkCore.z, walkBody.z)));   // one structure stage fades at a time\n"
+WAVE = r'''        // one structure stage fades at a time -- as a soft wave through the world: where both fields are nearly
+        // flat, a whole face changed from air to matter in one frame
+        float late = 0.5 + 0.25 * (sin(1.7 * p.x + 0.9 * p.y) + sin(1.3 * p.y - 1.1 * p.z + 2.0));
+        f = max(walkSpace.z, max(walkCore.z, walkBody.z));
+        f = smoothstep(0.0, 1.0, clamp(1.6 * f - 0.6 * late, 0.0, 1.0));
+'''
+assert body.count(FADE) == 1
+body = body.replace(FADE, WAVE)
+
 m0 = body.index("void main()")
 main = body[m0:]
 a = main.index("    vec3 ro;"); b = main.index("    float t = 0.05;"); c = main.index("    vec3 lc = ")

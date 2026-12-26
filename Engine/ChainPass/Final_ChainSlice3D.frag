@@ -54,6 +54,7 @@ uniform float coreP;             ///< Fold core class knob of the 3D chain, 0..1
 uniform float hyperP;            ///< Hyper knob.
 uniform float isoP;              ///< Iso knob.
 uniform float reliefP;           ///< Relief knob, 0..1.
+uniform float morphP;            ///< Morph knob: how the scene changes over time, 0..1.
 uniform float styleP;            ///< Look knob, 0..1.
 uniform float speedP;            ///< Speed knob, 0..1.
 uniform float detailP;           ///< Detail knob, 0..1.
@@ -324,9 +325,18 @@ uniform vec3 walkA, walkB, walkC, walkD, walkS; ///< walkA: Stage A of the app's
                                                 ///< class, target class, fade); walkS: The style of the app's walk:
                                                 ///< (shown class, target class, fade).
 /** @} */
-uniform float walkHost;         ///< 1 when the app walks this lab's stages (walk uniforms valid).
+uniform float walkHost; ///< 1 when the app walks this lab's stages (walk uniforms valid).
 uniform float geomHide; ///< 1 while the app has no geometry program for the world yet (all fog), falling to 0 over a
                         ///< second once it has one (EffectShader::runChain3D); 0 in the editor.
+/**  Chain walk.
+ *
+ * @return
+ *   True if every stage walks (morphP from 0.5).
+ **/
+bool walkAll()
+{
+    return clamp( morphP, 0.0, 1.0 ) >= 0.5;
+}
 uniform float     glowP;        ///< Glow / afterglow knob, 0..1.
 uniform sampler2D texPrevFrame; ///< The last frame, fully composited (feedback).
 /**  Afterglow: the brighter of the colour and the decayed previous frame (from glowP 0.15).
@@ -772,8 +782,8 @@ void main()
     gT += hyp * 0.6 * sceneTime;
     gRot += hyp * 0.03 * sceneTime;
 
-    vec3  wcore = ( walkHost > 0.5 ) ? walkCore : vec3( coreP, coreP, 0.0 );
-    float s_view = 2.0
+    vec3  wcore = ( walkHost > 0.5 && walkAll() ) ? walkCore : vec3( coreP, coreP, 0.0 );
+    float s_view = 3.0
                    * mix( sliceZoom( ordco( pickStage( wcore.x, 22 ) ) ),
                           sliceZoom( ordco( pickStage( wcore.y, 22 ) ) ), smoothstep( 0.0, 1.0, wcore.z ) );
     float s_dz = 0.4 * s_view;
@@ -824,6 +834,10 @@ void main()
     }
     if ( hit )
     {
+
+
+
+
         vec3  n_geo = n;
         float ao = shade;
         n = n_calm;

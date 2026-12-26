@@ -8,10 +8,6 @@
  * three planes of the folded point, air stays dim, the cut edges glow.  The
  * plane drifts through the world with the flight and turns between
  * orientations (across, along, diagonal, slowly turning) every few minutes.
- * In the app the surface plays in acts (EffectShader::nextSkin, 23.12.2026): at
- * every section of the music it goes to another short chain and to pieces of the
- * photo, and the app keeps off the worlds that draw the photo out into stripes
- * (Engine/chain3d_slices.tsv).
  *
  * (The space-time cut of the 2D chain itself lives in the 2D chain labs as tiltP.)
  *
@@ -29,13 +25,12 @@
  * at rest, the world's own time running: a cut through 4D),
  * solidP (the colour chain on three planes, or as a solid texture), reliefP
  * (the surfaces bulge with the colour chain's brightness), chainAP..chainDP
- * (the 2D colour chain), pieceP (the pieces the photo lies on the cut in; in the
- * app only, see Tools/scenegen/piece_lib.glsl), orderP, morphP, styleP (lit / glowing rims), speedP
+ * (the 2D colour chain), orderP, morphP, styleP (lit / glowing rims), speedP
  * (drift speed), detailP, paletteP, camP (the first plane orientation), hueP,
  * isoP (contour lines of the distance field: the air around the bodies drawn
  * like a map's height lines, running slowly outward; none below ~0.35).
  * chainPhotoOnly (chain_classes.PHOTO_ONLY, set since 17.10.2026): only the photo -- styleP, paletteP, reliefP and isoP have no effect.
-//@params spaceP coreP bodyP layerP hyperP isoP solidP reliefP chainAP chainBP chainCP chainDP pieceP orderP morphP styleP speedP detailP paletteP camP
+//@params spaceP coreP bodyP layerP hyperP isoP solidP reliefP chainAP chainBP chainCP chainDP orderP morphP styleP speedP detailP paletteP camP
 //@audio audioSpread audioKick audioMode audioSwell
 //@body
 float gT, gTC, gSpread, gRot, gMw;
@@ -651,7 +646,11 @@ float field3(vec3 p)
     if (walkHost > 0.5) {
         xs = walkSpace.x; xc = walkCore.x; xb = walkBody.x;
         ys = walkSpace.y; yc = walkCore.y; yb = walkBody.y;
-        f = smoothstep(0.0, 1.0, max(walkSpace.z, max(walkCore.z, walkBody.z)));   // one structure stage fades at a time
+        // one structure stage fades at a time -- as a soft wave through the world: where both fields are nearly
+        // flat, a whole face changed from air to matter in one frame
+        float late = 0.5 + 0.25 * (sin(1.7 * p.x + 0.9 * p.y) + sin(1.3 * p.y - 1.1 * p.z + 2.0));
+        f = max(walkSpace.z, max(walkCore.z, walkBody.z));
+        f = smoothstep(0.0, 1.0, clamp(1.6 * f - 0.6 * late, 0.0, 1.0));
     }
     float d0 = fieldK(p, xs, xc, xb, 0);
     if (f <= 0.0) return d0;
@@ -863,8 +862,8 @@ void main()
     gT += hyp * 0.6 * sceneTime;
     gRot += hyp * 0.03 * sceneTime;
     // The view height follows the fold core (sliceZoom), gliding through a core fade.
-    vec3 wcore = (walkHost > 0.5) ? walkCore : vec3(coreP, coreP, 0.0);
-    float sView = 2.0 * mix(sliceZoom(ordco(pickStage(wcore.x, 22))), sliceZoom(ordco(pickStage(wcore.y, 22))),
+    vec3 wcore = (walkHost > 0.5 && walkAll()) ? walkCore : vec3(coreP, coreP, 0.0);
+    float sView = 3.0 * mix(sliceZoom(ordco(pickStage(wcore.x, 22))), sliceZoom(ordco(pickStage(wcore.y, 22))),
                             smoothstep(0.0, 1.0, wcore.z));
     float sDz = 0.4 * sView;                                // the planes' spacing goes with the view
     float sPx = sView / resolution.y;                       // one pixel in the world
@@ -890,7 +889,12 @@ void main()
     if (hit) {
         vec3 q = ro + rd * t;
         vec3 n = normalS(q);
-        float lod = clamp(log2(t * gWorldK * 2.0) + 1.5 * (1.0 - clamp(detailP, 0.0, 1.0)), 0.0, 7.0);
+        // The photo is read in the folded space, which the folds stretch by fdr around the hit (the relief below
+        // allows for it): its mip grows by log2(fdr) as well (since 04.12.2026 -- by the distance alone, a sharp
+        // detailP rolled with a stretching fold read the photo many texels a pixel apart, and the surfaces sparkled
+        // anew every frame: shimmer 1.06-1.09 in three runs of the lab bench, 1.4-1.6 in the same runs with other
+        // rolled knobs).
+        float lod = clamp(log2(t * gWorldK * 2.0) + log2(max(fdr, 1.0)) + 1.5 * (1.0 - clamp(detailP, 0.0, 1.0)), 0.0, 7.0);
         vec3 nGeo = n;                                          // texture on the geometric normal, light on the bumped one
         if (!chainPhotoOnly && reliefP > 0.3) {                 // a knob: every pixel takes the same branch
             vec3 t1 = normalize(cross(n, abs(n.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0))), t2 = cross(n, t1);
