@@ -87,7 +87,9 @@ eye is told by the names of the camera's variables, and the geometry of a genera
 measured and the worst counts.  Besides, a 3D scene is let run on in the proof, 6.4 seconds either way in steps, with the places at the ends of
 their ways: what tears only while it moves is found there.
 
-@@ numbers
+**How many.**  2,390 scenes are measured, 357 of them 3D.  The table takes a line only once its proof has passed: 1,553 on
+26.12.2026, all the 3D ones among them, and 837 flat scenes are still to be proven and use the scan until then.  89 of the
+1,553 have nothing that may move; of the others half have ten numbers or more (twelve is the most kept) and one knob.
 
 The table holds one line a scene, with the hash of its source (all stages): up to twelve numbers and the knobs, each with the
 way it may go, the best first -- those that show most, that bend and move things rather than light them, and that do something
@@ -118,8 +120,6 @@ dice, so that drums that came in with the part get a place; a route that is on h
 theirs.  A voice that has stood still for a while gives its place away, and one that pauses gets none.  Routes come and go over five seconds.  The drift of
 (74) goes on, at two fifths of its depth where the music plays, and in proportion to what the table allows.  Switched off
 in the menu, everything goes back within a second.
-
-@@ measured
 
 **What the bench found on the way: scenes that tear by themselves.**  Before a number is moved, the scene is drawn as it is
 with the jump of `atan()` turned to the other side of the picture, and with every clock at either end of its round.  Where that
@@ -152,6 +152,12 @@ All of them go there and back now, the ones round an angle over a whole turn.  W
 folds and the random numbers out, and compares what is left with `Tools/photo_edges_baseline.tsv`, 56 places where the number
 is one for a whole tile, a ring or a bead.  Nine kaleidoscopes and crowns had a broken number of mirrors, so that one sector
 was cut off; a search for a full turn divided by an unrounded knob found them.
+
+**75 more** (26.12.2026).  The rest of the reports, read one by one, and what a search for the same spellings found: marks
+that were all wiped at once (they come and go one by one now), tiles and grains whose count was not whole at the seam, a layer
+that began at full strength, two halves of a scene that took a different step at the same moment, and hashes that saw a
+rounding.  `Tools/check_next_step.py` looks for the last kind and for counts that are not whole.  All 75 are measured
+anew and proven: nothing jumps in any of them.
 
 **Switches.**  The presets' `modAmount` scales the music as well as the drift.  `musicPlay=<0..2>` in
 `kaleidoscope_settings.ini` scales the music alone (0: the drift as before), `KALEIDO_MUSIC_PLAY=<factor>` for one run,
