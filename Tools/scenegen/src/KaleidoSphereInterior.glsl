@@ -53,7 +53,7 @@ void main()
     vec3 mid = normalize(vec3(0.15, 0.2, 1.0));
     vec3 u1 = normalize(cross(mid, vec3(0.0, 1.0, 0.0))), u2 = cross(mid, u1);
     vec2 q = vec2(dot(d, u1), dot(d, u2)) / max(dot(d, mid), 0.3);
-    vec2 uv = q / (0.25 * sz) * 0.5 + 0.5 + 0.2 * vec2(sin(0.4 * turn), cos(0.3 * turn));
+    vec2 uv = mirrorPlay(q / (0.25 * sz)) * 0.5 + 0.5 + mirrorWay(0.0);
     vec3 col = tone(imgLod(uv, 0.7), fh);
     col *= smoothstep(0.0, 0.006, e);
     col += famLight(fh, 0.6, 0.5) * exp(-e / 0.003) * lines;

@@ -24,8 +24,6 @@
  *   audioSwell      -> how fast the front goes
  *   audioChromaHue  -> the chord says in which direction the next patch lies
  *   audioLevel      -> silence: the camera shows the whole; after it a clean canvas
- *   voiceP          -> the voices' roles (voiceRoles()): kick, snare, hi-hat, melody, stereo, build-up and bar
- *                      phase each light a part of the picture of their own; 0 = none
  *
  * Knobs: seedP (places, manners, sizes), paceP (0 a canvas for a visit of some minutes .. 1 one for a long
  * piece), hueP.
@@ -654,5 +652,5 @@ void main()
         col = manner(s, c, px, normalize(vec3(-0.6 + 0.25 * sin(0.05 * t), 0.7, 0.75))) * mix(0.3, 1.0, smoothstep(0.6, 2.6, s.edge));
         col = mix(ground * 0.42, mix(col, young, 0.75 * exp(-1.6 * (t - s.t))), s.rim);
     }
-    finish(voiceRoles(max(col, 0.0) * 1.2, p));
+    finish(max(col, 0.0) * 1.2);
 }

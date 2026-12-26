@@ -122,13 +122,6 @@ void PresentPass::setup( int renderW, int renderH,
         m_presentTexUni = glGetUniformLocation( m_presentProgId, "tex" );
         m_presentResUni = glGetUniformLocation( m_presentProgId, "resolution" );
         m_presentScaleUni = glGetUniformLocation( m_presentProgId, "scale" );
-        m_presentMusicUni[0] = glGetUniformLocation( m_presentProgId, "musicHit" );
-        m_presentMusicUni[1] = glGetUniformLocation( m_presentProgId, "musicLean" );
-        m_presentMusicUni[2] = glGetUniformLocation( m_presentProgId, "musicWaveA" );
-        m_presentMusicUni[3] = glGetUniformLocation( m_presentProgId, "musicWaveB" );
-        m_presentMusicUni[4] = glGetUniformLocation( m_presentProgId, "musicPart" );
-        m_presentMusicUni[5] = glGetUniformLocation( m_presentProgId, "musicClear" );
-        m_presentMusicUni[6] = glGetUniformLocation( m_presentProgId, "musicGlint" );
         m_presentCentroidUni = glGetUniformLocation( m_presentProgId, "audioCentroid" );
         m_presentValenceUni = glGetUniformLocation( m_presentProgId, "audioValence" );
         m_presentArousalUni = glGetUniformLocation( m_presentProgId, "audioArousal" );
@@ -1235,17 +1228,6 @@ void PresentPass::run( const Inputs &in )
         glUniform1f( m_presentFluxUni, audio_fx.spectralFlux * ms );
     if ( m_presentHueUni >= 0 )
         glUniform1f( m_presentHueUni, audio_fx.chromaHue * ms );
-    // the music's light (MusicLight.h): what the scene does not show of the drums, and calm music's panorama and chords
-    {
-        const MusicLight::Out ml = in.music ? *in.music : MusicLight::Out();
-        glUniform3f( m_presentMusicUni[0], ml.kick, ml.snare, ml.hat );
-        glUniform2f( m_presentMusicUni[1], ml.leanX, ml.leanY );
-        glUniform3f( m_presentMusicUni[4], ml.part[0], ml.part[1], ml.part[2] );
-        glUniform1f( m_presentMusicUni[5], ml.clear );
-        glUniform4f( m_presentMusicUni[6], ml.glint[0], ml.glint[1], ml.glint[2], ml.glint[3] );
-        for ( int i = 0; i < 2; ++i )
-            glUniform4f( m_presentMusicUni[2 + i], ml.wave[i][0], ml.wave[i][1], ml.wave[i][2], ml.wave[i][3] );
-    }
     // the drums as the shaders' light gets them (AudioFeatures::kickVis)
     if ( m_presentBeatUni >= 0 )
         glUniform1f( m_presentBeatUni, audio_fx.beatVis );

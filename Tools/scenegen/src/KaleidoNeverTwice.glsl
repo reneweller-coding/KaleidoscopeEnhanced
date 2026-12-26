@@ -9,7 +9,7 @@
  *   sceneAdvance      -> the glide over the field (integrated)
  *   audioPhase        -> the photo turns in every star (integrated)
  *   audioHarmAdvance  -> chord changes carry the stars on to another part of the photo (integrated)
- *   voiceP            -> the voices' roles behind the mirrors (mirrorVoices())
+ *   the drums, the bands -> the form of what lies in the chamber: it swells, twists and frets (mirrorPlay())
  *
  * Knobs: crystalP (stars of ten, of eight, of twelve), sizeP (how large the stars are), pieceP (how much of the photo a star
  * shows), hueP.
@@ -52,15 +52,15 @@ void main()
 {
     vec2 p = screenP();
     int n = crystalP < 0.3333333 ? 10 : crystalP < 0.6666667 ? 8 : 12;
-    float size = mix(0.20, 0.34, sizeP) * (n == 10 ? 1.3 : n == 8 ? 1.0 : 1.0), go = 0.10 * sceneTime + 1.6 * sceneAdvance;
+    float size = mix(0.20, 0.34, sizeP) * (n == 10 ? 1.3 : n == 8 ? 1.0 : 1.0), go = 0.10 * sceneTime + 0.9 * sceneAdvance;
     vec4 r = mirrorMove(mirrorRay(p), 1.0 / size, 0.011 * sceneTime, 0.35 * go * vec2(0.83, 0.56) + 7.0);
     r = mirrorQuasi(r, n);
     r = mirrorWedge(r, float(n));
-    vec2 wander = vec2(0.0171, 0.0143) * sceneTime + 0.3 * audioHarmAdvance + 6.28 * vec2(sizeP, pieceP);
+    vec2 wander = mirrorWay(0.0);
     vec3 axis = vec3(0.48, 0.10, 0.62), mean = mirrorMean();
-    float big = axis.z * size, piece = mirrorWiden(mirrorPiece(big, pieceP), wander);
-    vec4 u = mirrorChamber(r, axis, piece, 0.022 * sceneTime + 0.15 * audioPhase, wander);
+    float big = axis.z * size, piece = mirrorWiden(mirrorPiece(big, pieceP));
+    vec4 u = mirrorChamber(r, axis, piece, 0.022 * sceneTime + 0.18 * audioPhase, wander);
     mean = mirrorSeen(mean, piece, wander);
     vec3 col = mirrorShine(mirrorForm(u, piece, mean) * mirrorPhoto(u, mean), mean);
-    finish(mirrorVoices(col, r, axis, big));
+    finish(col);
 }

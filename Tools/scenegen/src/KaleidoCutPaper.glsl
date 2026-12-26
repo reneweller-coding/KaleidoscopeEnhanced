@@ -11,15 +11,13 @@
  *   audioAdvance      -> the rings of the cuts wander outwards and inwards (integrated)
  *   audioSpectrumSlow -> the bass opens the windows of the lowest sheets, the highs those of the first ones
  *   audioPhase        -> the photo behind the mirrors turns (integrated)
- *   audioKick         -> the lamp behind the lowest sheet
- *   voiceP            -> the voices' roles behind the mirrors (mirrorVoices()): kick, snare, hi-hat, melody,
- *                        stereo, build-up and bar phase each light a part of the chamber; 0 = none
+ *   the drums, the bands -> the form of what lies in the chamber: it swells, twists and frets (mirrorPlay())
  *
  * Knobs: petalsP (five to twelve petals), ringsP (how close the rings stand), shapeP (round windows or long
  * petals), photoP (how much the photo cuts along), lampP (lit from the front or through the holes), hueP.
  * Distinct from PapercutShadowBox and PapercutArchTunnel (scenes of paper) and MatisseCutouts.
 //@params petalsP ringsP shapeP photoP lampP
-//@audio audioKick audioSpectrumSlow[32]
+//@audio audioSpectrumSlow[32]
 //@body
 /** How many sheets lie over the ground. */
 const int Sheets = 6;
@@ -29,7 +27,7 @@ void main()
     vec2 p = screenP();
     float n = floor(mix(5.0, 12.99, petalsP)), a = 3.14159265 / n, px = 0.75 / resolution.y;
     float corner = 0.5 * length(vec2(resolution.x / resolution.y, 1.0));
-    vec4 r = mirrorWedge(mirrorMove(mirrorRay(p), 1.0, 0.012 * sceneTime + 0.1 * audioPhase, vec2(0.0)), n);
+    vec4 r = mirrorWedge(mirrorMove(mirrorRay(p), 1.0, 0.012 * sceneTime + 0.20 * audioPhase, vec2(0.0)), n);
     vec3 axis = corner * vec3(0.5, 0.2, 0.56), mean = mirrorMean();
     float rho = max(length(r.xy), 1e-4), th = atan(r.y, r.x) / a * 3.14159265, c = cos(th), dc = -sin(th) / a * 3.14159265;
     vec2 er = r.xy / rho, et = vec2(-er.y, er.x);
@@ -50,7 +48,7 @@ void main()
     vec3 col = vec3(0.0), h = col;
     for (int i = Sheets; i >= 0; --i) {
         float f = float(i), x = f / float(Sheets), s = i % 2 == 0 ? 1.0 : -1.0;
-        vec2 wander = vec2(0.017, 0.013) * sceneTime + 2.4 * f + 6.28 * vec2(shapeP, ringsP);
+        vec2 wander = mirrorWay(0.31 * f);
         vec4 u = mirrorChamber(r, axis, k, 1.1 * f + s * 0.015 * sceneTime, wander);
         // every other paper is printed with the photo, the others are plain
         float y = lampP < 0.5 ? x : 1.0 - x;                      // the bright papers lie where the lamp is
@@ -74,7 +72,7 @@ void main()
             float gone = e - (w * vq) * 0.045 * (0.35 + rho);
             col *= 1.0 - mix(0.62, 0.20, lamp) * smoothstep(-0.50, 0.30, gone);
             col *= 1.0 - mix(0.50, 0.25, lamp) * exp(-max(-d, 0.0) / 0.014);
-        } else paper *= 1.0 + 0.5 * clamp(audioKick, 0.0, 1.0) * lamp;
+        }
         paper *= 1.0 + 0.60 * exp(-max(d, 0.0) / 0.0022) - 0.22 * exp(-max(d, 0.0) / 0.02);
         if (i % 2 == 0 && i < Sheets) {                          // the plain papers: two lines pressed into them along the cut
             vec2 l = (vec2(d) - vec2(0.012, 0.021)) / 0.0016;
@@ -82,5 +80,5 @@ void main()
         }
         col = mix(col, paper, on);
     }
-    finish(mirrorVoices(col, r, axis, axis.z));
+    finish(col);
 }

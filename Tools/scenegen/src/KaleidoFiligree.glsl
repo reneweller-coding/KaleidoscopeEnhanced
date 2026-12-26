@@ -12,8 +12,7 @@
  *   audioSpectrumSlow -> every thread is a band of the spectrum: the low ones glow with the bass
  *   audioPhase        -> the photo behind the mirrors turns (integrated)
  *   audioHarmAdvance  -> chord changes carry the chamber on (integrated)
- *   voiceP            -> the voices' roles behind the mirrors (mirrorVoices()): kick, snare, hi-hat, melody,
- *                        stereo, build-up and bar phase each light a part of the chamber; 0 = none
+ *   the drums, the bands -> the form of what lies in the chamber: it swells, twists and frets (mirrorPlay())
  *
  * Knobs: tubeP (which mirrors), cellP (how large the pattern is), pieceP (how much of the photo it holds),
  * linesP (how many threads), broadP (how wide and round their curves are), enamelP (the colour between
@@ -36,13 +35,13 @@ void main()
         r = mirrorWedge(mirrorMove(r, 1.0, 0.009 * sceneTime, vec2(0.0)), tube == 3 ? 6.0 : tube == 4 ? 8.0 : 10.0);
         axis = corner * vec3(0.5, 0.2, 0.56);
     }
-    vec2 wander = vec2(0.019, 0.0157) * sceneTime + 0.30 * audioHarmAdvance + 6.28 * vec2(linesP, pieceP);
+    vec2 wander = mirrorWay(0.0);
     float k = mirrorPiece(axis.z, mix(0.3, 1.0, pieceP));
     vec3 mean = mirrorMean();
-    vec4 u = mirrorChamber(r, axis, k, 0.017 * sceneTime + 0.14 * audioPhase, wander);
+    vec4 u = mirrorChamber(r, axis, k, 0.017 * sceneTime + 0.28 * audioPhase, wander);
     // the hills, as broad on the screen whatever the chamber's size, and the thread this place belongs to
     vec3 h = mirrorHill(u.xy, log2(1024.0 * k / axis.z * mix(0.024, 0.046, broadP)) + 0.6 * gMirrorFine);
-    float n = mix(5.0, 9.0, linesP), v = n * h.x + 0.045 * sceneTime + 0.35 * audioAdvance, id = floor(v + 0.5);
+    float n = mix(5.0, 9.0, linesP), v = n * h.x + 0.045 * sceneTime + 0.12 * audioAdvance, id = floor(v + 0.5);
     float off = abs(v - id), e = off / max(n * length(h.yz) * u.z, 1e-3);      // the distance to it, on the screen
     float px = 0.75 / resolution.y, band = audioSpectrumSlow[int(mod(3.0 * id, 24.0))];
     float w = mod(id, 3.0) < 0.5 ? 0.0030 : 0.0014;
@@ -58,5 +57,5 @@ void main()
     pool *= pool / max(max(pool.r, max(pool.g, pool.b)), 0.05);
     col += pool / max(luma(pool), 0.05) * mix(0.030, 0.115, enamelP) * (0.35 + 1.1 * step_) * (0.55 + 0.45 * band) * (1.25 - 0.6 * rim);
     col += wire * (1.15 * core + 0.35 * glow);
-    finish(mirrorVoices(col, r, axis, axis.z));
+    finish(col);
 }

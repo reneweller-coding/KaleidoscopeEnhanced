@@ -34,8 +34,6 @@
  *   audioValence    -> the chords' mood chooses the species, within seconds: bright, the skin joins to mazes, ice
  *                      branches finer and the net has small meshes; dark, spots, plates and wide ones
  *   audioSectionId/Age -> a new section rolls a new act
- *   voiceP          -> the voices' roles (voiceRoles()): kick, snare, hi-hat, melody, stereo, build-up and bar
- *                      phase each light a part of the picture of their own; 0 = none
  *
  * Knobs: seedP (the walk's seed), paceP (how fast the processes work), hueP.
 //@params seedP paceP
@@ -1895,5 +1893,5 @@ void main()
     }
     if (gProc == PTide) col = seaOn(col, s, c, wa, sea, vec3(net[0].d, net[1].d, net[2].d), on);
     photoDepthOut(photoDepthLod(s.at / TileF, s.lod));
-    finish(voiceRoles(max(col, 0.0) * 1.15, p));
+    finish(max(col, 0.0) * 1.15);
 }

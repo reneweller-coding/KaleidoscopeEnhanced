@@ -56,7 +56,6 @@ void main()
         float fade = exp(-0.08 * z);
         col += famLight(fh, 0.4, 0.3) * water * streak * (0.3 + 0.9 * h.x) * fade * glow;
         col += famLight(fh, 0.5, 0.6) * exp(-pow((d - width) * resolution.y / z / 1.5, 2.0)) * 0.4 * fade;   // the banks
-        // the voices' lights floating on the river
         vec2 lm = vec2(centre - 0.5 * width, 0.0), lh = vec2(centre + 0.5 * width, 0.0);
         float pm = exp(-pow((x - lm.x) / (0.03 * z), 2.0)) * smoothstep(0.35, 0.6, h.y);
         float ph = exp(-pow((x - lh.x) / (0.03 * z), 2.0)) * smoothstep(0.3, 0.55, h.z);

@@ -60,11 +60,11 @@ void main()
         if (t > 11.0) break;
     }
     vec3 mean = mirrorMean(), warm = mirrorShine(mirrorTap(vec2(0.5), 7.0), mean);
-    vec2 wander = vec2(0.0171, 0.0139) * sceneTime + 6.28 * vec2(poseP, pieceP);
-    float turn = 0.02 * sceneTime + 0.15 * audioPhase;
+    vec2 wander = mirrorWay(0.0);
+    float turn = 0.02 * sceneTime + 0.30 * audioPhase;
     // behind the ring: the same photo behind six mirrors, deep in the shade
     vec4 r = mirrorTriangle(vec4(rot2(0.01 * sceneTime) * p, 1.0, 0.0), 0, 0.62);
-    vec3 col = mirrorShade(mirrorShine(mirrorPhoto(mirrorChamber(r, mirrorAxis(0, 0.62), 0.36, -turn, wander + 2.0), mean), mean), mean, 0.13) * (1.0 - 0.6 * exp(-near / 0.05));
+    vec3 col = mirrorShade(mirrorShine(mirrorPhoto(mirrorChamber(r, mirrorAxis(0, 0.62), 0.36, -turn, -wander.yx), mean), mean), mean, 0.13) * (1.0 - 0.6 * exp(-near / 0.05));
     if (hit > 0.5) {
         vec3 x = o + t * d;
         vec2 h = vec2(0.002, -0.002);

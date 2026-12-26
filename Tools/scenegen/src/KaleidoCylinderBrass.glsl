@@ -47,7 +47,7 @@ void main()
     vec2 p = screenP();
     float fh = famHue();
     float sectors = floor(5.0 + 7.0 * clamp(sectorP, 0.0, 1.0));
-    float lensK = 0.4 + 0.5 * clamp(lensP, 0.0, 1.0);
+    float lensK = 0.4 + 0.5 * clamp(lensP, 0.0, 1.0) + 0.18 * clamp(audioKick, 0.0, 1.0);   // the kick bends the lens
     float wheelTurn = 0.05 * sceneTime + 0.3 * audioAdvance;
     vec2 lensAt = 0.25 * vec2(sin(0.05 * sceneTime + 1.5 * clamp(audioSwell, 0.0, 1.0)), cos(0.04 * sceneTime));
     float n, e;
@@ -60,12 +60,11 @@ void main()
     float sec = floor(ang / 6.2831853 * sectors);
     float inSec = fract(ang / 6.2831853 * sectors);
     float hs = fract(sin(mod(sec, sectors) * 12.9898) * 43758.5453);
-    vec2 uv = vec2(0.2 + 0.6 * hs, 0.2 + 0.6 * fract(hs * 3.7)) + 0.25 * vec2(inSec - 0.5, length(w) - 0.5);
+    vec2 uv = mirrorWay(hs) + vec2(0.2 + 0.6 * hs, 0.2 + 0.6 * fract(hs * 3.7)) + 0.25 * vec2(inSec - 0.5, length(w) - 0.5);
     vec3 photo = imgLod(uv, 1.2);
     vec3 col = famCol(fh, 0.1 + 0.8 * hs) * (0.35 + 1.1 * luma(photo));
     float edge = min(inSec, 1.0 - inSec) * length(w) * 6.2831853 / sectors;
     col *= smoothstep(0.0, 0.01, edge);
-    col += famLight(fh, 0.6, 0.7) * exp(-edge / 0.006) * clamp(audioKick, 0.0, 1.0) * 0.5;
     // the mirrors: every bounce costs a tenth of the light, fine seams; the brass rim frames the view
     col *= pow(0.9, n) * smoothstep(0.0, 0.006, e);
     float rim = length(p) / 0.78;                               // the tube's rim, wider than the frame is high

@@ -81,6 +81,9 @@ def scan_shader(path):
     except OSError:
         return hits
     is_vert = path.endswith(".vert") or path.endswith(".comp") or path.endswith(".tese")
+    # What the music does to the things in a kaleidoscope's chamber (mirror_lib.glsl): the mirrors, the rim and with
+    # them the picture stand still.  The function's body goes, its lines stay for the numbers (26.12.2026).
+    text = re.sub(r"\bvec2\s+mirrorPlay\s*\([^)]*\)\s*\{.*?\n\}", lambda m: "\n" * m.group(0).count("\n"), text, flags=re.S)
     for n, line in logical_lines(text):
         if "uniform " in line or not line.strip():
             continue

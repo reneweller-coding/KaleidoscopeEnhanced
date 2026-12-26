@@ -9,7 +9,7 @@
  *   sceneAdvance     -> the stars stream out of the ellipses' middle, the mirrors bend on (integrated)
  *   audioPhase       -> the photo turns behind the mirrors (integrated)
  *   audioHarmAdvance -> chord changes carry the chamber on to another part of the photo (integrated)
- *   voiceP           -> the voices' roles behind the mirrors (mirrorVoices())
+ *   the drums, the bands -> the form of what lies in the chamber: it swells, twists and frets (mirrorPlay())
  *
  * Knobs: formP (below 0.5 ellipses, above it the bending field), manyP (how many stars), bendP (how far the mirrors bend, or
  * how far the two points stand apart), pieceP (how much of the photo a star shows), hueP.
@@ -82,10 +82,10 @@ void main()
     }
     r = mirrorTriangle(r, 1, d);
     vec3 axis = mirrorAxis(1, d), mean = mirrorMean();
-    vec2 wander = vec2(0.0171, 0.0143) * sceneTime + 0.3 * audioHarmAdvance + 6.28 * vec2(manyP, pieceP);
-    float big = oval ? 0.22 : axis.z, piece = mirrorWiden(mirrorPiece(big, pieceP), wander);
-    vec4 u = mirrorChamber(r, axis, piece, 0.022 * sceneTime + 0.15 * audioPhase, wander);
+    vec2 wander = mirrorWay(0.0);
+    float big = oval ? 0.22 : axis.z, piece = mirrorWiden(mirrorPiece(big, pieceP));
+    vec4 u = mirrorChamber(r, axis, piece, 0.022 * sceneTime + 0.30 * audioPhase, wander);
     mean = mirrorSeen(mean, piece, wander);
     vec3 col = mirrorShine(mirrorForm(u, piece, mean) * mirrorPhoto(u, mean), mean);
-    finish(mirrorVoices(col, r, axis, big));
+    finish(col);
 }

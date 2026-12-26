@@ -28,8 +28,6 @@
  *    audioKick       -> the edges flare (light)
  *    audioMode       -> the tint and the palette: cool in minor, warm in major
  *    audioSwell      -> the relief light and the palette saturation (slow)
- *    voiceP          -> the voices' roles (voiceRoles(), plan 26.11.2026): kick, snare, hi-hat, melody, stereo,
- *                       build-up and bar phase each light a part of the picture of their own; 0 = as before
  *    depthLook 6     -> frequency by depth (plan P3, 27.11.2026): the bass (audioKick, audioBass) brightens
  *                       the photo's near layer, the mids (audioMid) raise the colour of its middle layer, the highs
  *                       (audioHat, audioHigh) set fine round glints into its far layer; light and colour only
@@ -63,32 +61,23 @@ uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
-uniform float sceneTime;        ///< Seconds since this scene was activated.
-uniform float sceneAdvance;     ///< The music's advance since this scene was activated (integrated, never jumps).
-uniform float audioAdvance;     ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                ///< backwards).
-uniform float audioLevel;       ///< Overall loudness, 0..1.
-uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
-                                ///< 0..1 level.
-uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSpread;      ///< Spectral spread, 0..1 (0 a single tone .. 1 the whole range).
-uniform float audioKick;        ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioMode;        ///< Mode of the music: 0 minor .. 1 major.
-uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioBass;        ///< Bass band level (60-150 Hz), 0..1.
-uniform float audioMid;         ///< Mid band level (500-2000 Hz), 0..1.
-uniform float audioHigh;        ///< High band level (above 6 kHz), 0..1.
-uniform float audioHat;         ///< Hi-hat / cymbal onset envelope, 0..1.
-uniform float audioSnare;       ///< Snare envelope, 0..1.
-uniform float audioMelodyPitch; ///< Pitch of the melody, 0..1 (60 .. 1200 Hz, searched above 150); held while none
-                                ///< sounds.
-uniform float audioMelodyConf;  ///< How sure the analysis is that a melody sounds, 0..1 (0 for drums, noise and
-                                ///< silence).
-uniform float audioStereoBal;   ///< Where the weight of the sound sits: -1 left .. 0 centre (and mono) .. +1 right, a
-                                ///< second-long average.
-uniform float audioBuildUp;     ///< Build-up toward a drop, 0..1.
-uniform float audioBarPhase;    ///< Position within the current bar, 0..1.
+uniform float sceneTime;      ///< Seconds since this scene was activated.
+uniform float sceneAdvance;   ///< The music's advance since this scene was activated (integrated, never jumps).
+uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                              ///< backwards).
+uniform float audioLevel;     ///< Overall loudness, 0..1.
+uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
+uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
+uniform float audioSpread;    ///< Spectral spread, 0..1 (0 a single tone .. 1 the whole range).
+uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioMode;      ///< Mode of the music: 0 minor .. 1 major.
+uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
+uniform float audioBass;      ///< Bass band level (60-150 Hz), 0..1.
+uniform float audioMid;       ///< Mid band level (500-2000 Hz), 0..1.
+uniform float audioHigh;      ///< High band level (above 6 kHz), 0..1.
+uniform float audioHat;       ///< Hi-hat / cymbal onset envelope, 0..1.
 
 uniform float     chainAP;    ///< Stage A class knob of the chain (global map), 0..1.
 uniform float     chainBP;    ///< Stage B class knob (symmetry), 0..1.
@@ -754,66 +743,6 @@ vec3 freqDepth( vec3 col, float d, vec2 p, vec3 tint, int vi )
     float tw = 0.55 + 0.45 * sin( 6.2831853 * hash21( gc + 7.0 ) + 1.1 * sceneAdvance );
     float gl = fdVar( vi, 20.0, 2.4, 3.6 ) * hi * pt * tw * w_f;
     return col * ( 1.0 + gl ) + 0.8 * gl * own;
-}
-
-
-// ---- the voices of the music: one role each (plan 26.11.2026) ----
-uniform float voiceP; ///< Strength of the voices' roles, 0..1 (0: the scene as it was; set by an expr element in the
-                      ///< preset).
-
-/**  The voices of the music as light on parts of the picture, one role each, the same in every scene: the kick pulses
- * the bright form, the snare lights a ring of the picture, the hi-hat a fine glitter on its light parts, the
- * melody's height a soft band across it, the stereo balance the weight of left against right, the build-up the
- * tension (contrast up, the light closing in), the bar phase a beam that wanders once round per bar.
- *
- * @param col  The scene's colour before the house finish. (in)
- * @param p    The centred screen position (screenP()). (in)
- *
- * @return
- *   The colour with the voices' light; col itself while voiceP is 0.
- *
- * Every role scales the picture's own colours -- no colour, line or edge of its own -- so the chain labs stay "only the
- * photo" (the user's decision of 17.10.2026, chain_classes.PHOTO_ONLY).
- **/
-vec3 voiceRoles( vec3 col, vec2 p )
-{
-    if ( voiceP <= 0.0 )
-        return col;
-    float k = clamp( voiceP, 0.0, 1.0 );
-    float l = luma( max( col, 0.0 ) );
-    float r = length( p );
-    // kick: the bright form pulses (the highlights more than the shadows)
-    col *= 1.0 + 0.12 * k * clamp( audioKick, 0.0, 1.0 ) * smoothstep( 0.15, 0.7, l );
-    // snare: a ring of the picture lights up in its own colours; the ring wanders slowly with the music's advance. Wide
-    // and soft since 24.12.2026 (0.035 of the height at 55 % until then): in calm music, where audioSnare follows the
-    // notes that begin and stands for seconds, the narrow one lay on the picture like a drawn circle.
-    float rr = 0.27 + 0.05 * sin( 0.21 * sceneAdvance + 0.4 );
-    float ring = exp( -( r - rr ) * ( r - rr ) / ( 0.11 * 0.11 ) );
-    col *= 1.0 + 0.30 * k * clamp( audioSnare, 0.0, 1.0 ) * ring;
-    // hi-hat: a fine glitter -- the picture glints at round, jittered points (cells of 1/90 of the height), so it
-    // sparkles where it is light; every point with a weight of its own that changes slowly, the field drifting with
-    // the music's advance
-    vec2  g = p * 90.0 + vec2( 0.37, 0.11 ) * sceneAdvance;
-    vec2  gc = floor( g );
-    vec2  gf = fract( g ) - 0.5 - 0.5 * ( hash22( gc ) - 0.5 );
-    float pt = step( 0.84, hash21( gc + 17.0 ) ) * smoothstep( 0.24, 0.06, length( gf ) );
-    float tw = 0.5 + 0.5 * sin( 6.2831853 * hash21( gc + 5.0 ) + 0.9 * sceneAdvance );
-    col *= 1.0 + 0.9 * k * clamp( audioHat, 0.0, 1.0 ) * pt * tw;
-    // melody: a soft band of light whose height follows the melody (high notes high), while a melody sounds
-    float by = mix( -0.32, 0.32, clamp( audioMelodyPitch, 0.0, 1.0 ) );
-    float band = exp( -( p.y - by ) * ( p.y - by ) / ( 0.09 * 0.09 ) );
-    col *= 1.0 + 0.16 * k * clamp( audioMelodyConf, 0.0, 1.0 ) * band;
-    // stereo: the side the sound leans to is the heavier, brighter side (the balance is a second-long average)
-    float sx = clamp( p.x / ( 0.5 * resolution.x / resolution.y ), -1.0, 1.0 );
-    col *= 1.0 + 0.14 * k * clamp( audioStereoBal, -1.0, 1.0 ) * sx;
-    // build-up: the tension rises towards the drop -- more contrast, and the light closes in on the middle
-    float bu = k * clamp( audioBuildUp, 0.0, 1.0 );
-    col = max( mix( vec3( 0.3 ), col, 1.0 + 0.35 * bu ), 0.0 ) * ( 1.0 - 0.3 * bu * smoothstep( 0.2, 0.75, r ) );
-    // bar phase: a beam of light wanders once round the middle per bar (only while music plays)
-    float beam = pow( 0.5 + 0.5 * cos( atan( p.y, p.x + 1e-6 ) - 6.2831853 * audioBarPhase ), 8.0 )
-                 * smoothstep( 0.05, 0.35, r );
-    col *= 1.0 + 0.12 * k * beam * smoothstep( 0.03, 0.2, audioLevel );
-    return col;
 }
 
 
@@ -6979,17 +6908,19 @@ vec4 pcBeat( vec2 id )
 {
     return pieceBeat[int( 15.99 * pcK( id, 61.0 ) )];
 }
-/**  Its turn: the middle hit tilts the part one way or the other.
+/**  Its turn: the middle hit tilts the part one way or the other, the high hit nudges it back a little.
  *
  * @param id  The part's number (its cell). (in)
  * @param b   What the music does to it (pcBeat()). (in)
  *
  * @return
  *   The angle, in radians.
+ *
+ * What the drums do is done to the part itself, its place and its size; they lay no light on it (26.12.2026).
  **/
 float pcTilt( vec2 id, vec4 b )
 {
-    return 0.11 * b.y * ( pcK( id, 62.0 ) < 0.5 ? -1.0 : 1.0 );
+    return ( 0.20 * b.y - 0.07 * b.z ) * ( pcK( id, 62.0 ) < 0.5 ? -1.0 : 1.0 );
 }
 /**  Its closeness: the low hit and the layer bring the picture in the part nearer.
  *
@@ -7000,18 +6931,7 @@ float pcTilt( vec2 id, vec4 b )
  **/
 float pcNear( vec4 b )
 {
-    return 1.0 - 0.08 * b.x - 0.06 * b.w;
-}
-/**  Its light: the high hit and the layer.
- *
- * @param b  What the music does to it (pcBeat()). (in)
- *
- * @return
- *   A factor for its light.
- **/
-float pcLit( vec4 b )
-{
-    return 1.0 + 0.28 * b.z + 0.26 * b.w;
+    return 1.0 - 0.16 * b.x - 0.13 * b.w;
 }
 /**  How far the picture is taken apart, 0.3 (nearly whole) .. 1: a slow breath, so a broken photo finds together
  * again.
@@ -7064,9 +6984,8 @@ vec2 pcCrop( vec2 id, vec2 s, float r )
     float z = mix( 0.45, 1.2, pcH( id, 35.0 ) ), T = pcT();
     vec2  e = min( r * z * a, vec2( 0.5 ) );
     vec4  b = pcBeat( id );
-    gPcS *= pcLit( b );
-    vec2 at = 0.06 + 0.88 * pcH2( id, 36.0 )
-              + 0.05 * vec2( sin( 0.09 * T + 6.2832 * pcK( id, 38.0 ) ), cos( 0.08 * T + 6.2832 * pcK( id, 39.0 ) ) );
+    vec2  at = 0.16 + 0.68 * pcH2( id, 36.0 )
+               + 0.16 * vec2( sin( 0.09 * T + 6.2832 * pcK( id, 38.0 ) ), cos( 0.08 * T + 6.2832 * pcK( id, 39.0 ) ) );
     return mix( e, 1.0 - e, at )
            + rot2( 2.4 * ( pcH( id, 37.0 ) - 0.5 ) + 0.10 * sin( 0.11 * T + 6.2832 * pcK( id, 31.0 ) )
                    + pcTilt( id, b ) )
@@ -7091,7 +7010,6 @@ vec2 pcView( vec2 id, vec2 p, vec2 s, float r )
     pcPhoto( id );
     float br = pcBr();
     vec4  b = pcBeat( id );
-    gPcS *= pcLit( b );
     float an = br * ( 2.2 * ( pcH( id, 33.0 ) - 0.5 ) + 0.12 * sin( 0.11 * pcT() + 6.2832 * pcK( id, 31.0 ) ) )
                + pcTilt( id, b );
     vec2  q = p - s + br * 0.34 * ( pcH2( id, 32.0 ) - 0.5 )
@@ -7111,8 +7029,7 @@ vec2 pcSheet( vec2 id, vec2 p )
     pcPhoto( id );
     float z = mix( 0.42, 0.84, pcH( id, 41.0 ) ), T = pcT();
     vec4  b = pcBeat( id );
-    gPcS *= pcLit( b );
-    vec2 at = mix( vec2( 0.5 * z + 0.04 ), vec2( 0.96 - 0.5 * z ), pcH2( id, 42.0 ) );
+    vec2  at = mix( vec2( 0.5 * z + 0.04 ), vec2( 0.96 - 0.5 * z ), pcH2( id, 42.0 ) );
     return at
            + rot2( 0.7 * ( pcH( id, 43.0 ) - 0.5 ) + 0.05 * sin( 0.07 * T + 6.2832 * pcK( id, 44.0 ) ) ) * p * z
                  * pcNear( b ) * vec2( 1.0 / pcAsp(), 1.0 );
@@ -7218,7 +7135,6 @@ vec2 pcStrips( vec2 p, float v )
                + 0.12 * sin( T * ( 0.06 + 0.06 * pcK( vec2( k, 2.0 ), 1.0 ) ) + 6.2832 * pcK( vec2( k, 3.0 ), 1.0 ) );
     float z = mix( 1.0, mix( 0.7, 1.15, pcH( vec2( k, 4.0 ), 1.0 ) ), br );
     vec4  b = pcBeat( vec2( k, 6.0 ) );
-    gPcS *= pcLit( b );
     z *= pcNear( b );
     sh += 0.4 * pcTilt( vec2( k, 6.0 ), b );
     vec2 l = vec2( ( k + 0.5 + ( f - 0.5 ) * z ) / n + 0.3 * br * ( pcH( vec2( k, 5.0 ), 1.0 ) - 0.5 ), q.y * z + sh );
@@ -7287,7 +7203,6 @@ vec2 pcWheels( vec2 p, float v )
             return pcWhole( p );
         }
         vec4 b = pcBeat( id );
-        gPcS *= pcLit( b );
         return pcWhole(
             p - s
             + rot2( 0.22 * T * ( pcK( id, 6.0 ) - 0.5 ) + 5.0 * pcBr() * ( pcH( id, 7.0 ) - 0.5 ) + pcTilt( id, b ) )
@@ -7329,8 +7244,7 @@ vec2 pcRings( vec2 p, float v )
     vec2  c = 0.22 * vec2( sin( 0.021 * T + 6.2832 * pcK( vec2( 1.0 ), 4.0 ) ), 0.7 * cos( 0.017 * T ) ), q = p - c;
     float r = length( q ) / w, k = floor( r ), f = r - k;
     gPcD = min( f, 1.0 - f ) * w;
-    vec4 b = pcBeat( vec2( k, 6.0 ) );
-    gPcS *= pcLit( b );
+    vec4  b = pcBeat( vec2( k, 6.0 ) );
     float an = 2.4 * br * ( pcH( vec2( k, 1.0 ), 5.0 ) - 0.5 ) + 0.16 * sin( 0.09 * T + 2.4 * k )
                + pcTilt( vec2( k, 6.0 ), b ) + 0.05 * b.x;
     return pcWhole( ( c + rot2( an ) * q ) * 0.78 );
@@ -7355,7 +7269,7 @@ vec2 pcShards( vec2 p, float v )
     gPcD = min( a.z * 6.2831853 / ns * r, b.z * ( r + 0.16 ) * 0.6931 / 1.5 );
     vec2 o = br * ( 0.10 + 0.14 * pcH( id, 1.0 ) ) * cm / max( rm, 0.05 ) * 0.8;
     vec4 hit = pcBeat( id );
-    gPcS = ( 0.86 + 0.28 * pcH( id, 2.0 ) ) * pcLit( hit );
+    gPcS = 0.86 + 0.28 * pcH( id, 2.0 );
     o += 0.035 * hit.x * cm / max( rm, 0.05 );
     return pcWhole( ( c0 + cm - o
                       + rot2( pcTilt( id, hit ) + br * 1.3 * ( pcH( id, 3.0 ) - 0.5 )
@@ -9108,5 +9022,5 @@ void main()
         col *= mix( vec3( 0.9, 0.97, 1.08 ), vec3( 1.08, 0.98, 0.9 ), mode ); // cool .. warm with the mode
     if ( !ChainPhotoOnly ) // kick glints on photo/relief: glowing edges
         col += gc * edge * kick * 0.55 * ( ( s0 <= 1 ? 1.0 - sf : 0.0 ) + ( s1 <= 1 ? sf : 0.0 ) );
-    finish( voiceRoles( chainAfterglow( col ), screenP() ) );
+    finish( chainAfterglow( col ) );
 }

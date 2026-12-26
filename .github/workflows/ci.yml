@@ -181,6 +181,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
           python Tools\check_sawtooth_pulse.py
           if ($LASTEXITCODE -ne 0) { exit 1 }
+          python Tools\drum_light.py --check
+          if ($LASTEXITCODE -ne 0) { exit 1 }
           python Tools\check_scenegen_drift.py
           if ($LASTEXITCODE -ne 0) { exit 1 }
 

@@ -12,8 +12,7 @@
  *   audioPhase     -> the panes wander round behind the mirrors (integrated)
  *   sceneAdvance   -> the photo turns in every pane (integrated)
  *   audioKick      -> a gleam runs over the lead
- *   voiceP         -> the voices' roles behind the mirrors (mirrorVoices()): kick, snare, hi-hat, melody,
- *                     stereo, build-up and bar phase each light a part of the chamber; 0 = none
+ *   the drums, the bands -> the form of what lies in the chamber: it swells, twists and frets (mirrorPlay())
  *
  * Knobs: tubeP (which mirrors), cellP (how large the pattern is), pieceP (how much of the photo is in a
  * pane), leadP (thin or thick lead), cutP (how broad the ground border is), hueP.  Distinct from
@@ -47,7 +46,7 @@ void main()
     int tube = int(min(floor(6.0 * tubeP), 5.0));
     vec3 axis = tube < 3 ? mirrorAxis(tube, d) : corner * vec3(0.5, 0.2, 0.56), mean = mirrorMean();
     vec4 r = mirrorsAt(mirrorRay(p), tube, d);
-    float top = 0.05, way = 0.021 * sceneTime + 0.10 * audioPhase;
+    float top = 0.05, way = 0.021 * sceneTime + 0.20 * audioPhase;
     for (int i = 0; i < Notes; ++i) top = max(top, audioChromaSlow[i]);
     for (int i = 0; i < Notes; ++i) {
         float a = 0.5235988 * float(i) + way, on = smoothstep(0.12, 0.85, audioChromaSlow[(7 * i) % 12] / (top + 0.03));
@@ -70,7 +69,7 @@ void main()
         vec2 q = r.xy - gPane[i].xy;
         if (gPane[i].w > 0.04) {
             vec2 h = vec2(hash21(vec2(float(i), 3.7)), hash21(vec2(float(i), 8.1)));
-            vec3 c = imgLod(0.5 + (0.495 - k) * sin(40.0 * h + 0.013 * sceneTime), 6.5);
+            vec3 c = imgLod(0.5 + mirrorWay(h.y), 6.5);
             aura += c * c / max(luma(c), 0.08) * (gPane[i].w - 0.04) * exp(-dot(q, q) / (0.10 * axis.z * axis.z));
         }
         if (i == at) continue;
@@ -83,15 +82,15 @@ void main()
     lean /= max(sum, 1e-6);
     float facet = smoothstep(px1, -px1, e - lead - cut), lamp = dot(lean, vec2(cos(0.13 * sceneTime), sin(0.13 * sceneTime)));
     vec2 h = vec2(hash21(vec2(float(at), 3.7)), hash21(vec2(float(at), 8.1)));
-    vec4 u = mirrorChamber(vec4(r.xy - gPane[at].xy + 0.9 * cut * facet * lean, r.z, r.w), vec3(0.0, 0.0, 0.5 * axis.z), k, 6.2831853 * h.x + 0.03 * sceneTime * (h.y > 0.5 ? 1.0 : -1.0) + 0.5 * sceneAdvance, 40.0 * h + 0.013 * sceneTime);
+    vec4 u = mirrorChamber(vec4(r.xy - gPane[at].xy + 0.9 * cut * facet * lean, r.z, r.w), vec3(0.0, 0.0, 0.5 * axis.z), k, 6.2831853 * h.x + 0.03 * sceneTime * (h.y > 0.5 ? 1.0 : -1.0) + 0.5 * sceneAdvance, mirrorWay(h.y));
     vec3 glass = mirrorShine(mirrorPhoto(u, mean), mean);
     glass *= mix(vec3(1.0), 1.6 * glass / max(max(glass.r, max(glass.g, glass.b)), 0.08), 0.35);
     vec3 col = glass * mix(0.22, 1.20, on) * (1.0 + facet * (0.45 * lamp - 0.12)) + aura * facet * 0.30 * pow(max(lamp, 0.0), 3.0);
     // the lead, a round bar in the light of the panes beside it
     float bar = smoothstep(px, -px, e - lead), round_ = sqrt(max(1.0 - pow(e / lead, 2.0), 0.0));
-    vec3 metal = (vec3(0.05) + 0.5 * aura * (0.4 + 0.6 * clamp(audioKick, 0.0, 1.0))) * (0.35 + 0.65 * round_);
+    vec3 metal = (vec3(0.05) + 0.5 * aura * 0.7) * (0.35 + 0.65 * round_);
     col = mix(col, metal, bar);
     col += 0.20 * aura;
     col /= 1.0 + 0.35 * max(luma(col) - 0.55, 0.0);
-    finish(mirrorVoices(col, r, axis, axis.z));
+    finish(col);
 }

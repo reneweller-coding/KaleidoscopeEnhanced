@@ -64,8 +64,8 @@ void main()
     // each tile a little rosette: local coordinates across (c) and along (f)
     vec2 q = vec2(f - 0.5, c - 0.5);
     float hk = fract(sin(k * 12.9898) * 43758.5453);
-    vec2 uvA = kfold(rot2(6.2831853 * hk) * q, sk) * 0.55 + vec2(0.2 + 0.6 * hk, 0.3 + 0.4 * fract(hk * 3.7));
-    vec2 uvB = kfold(rot2(6.2831853 * hk) * q, sk + 1.0) * 0.55 + vec2(0.2 + 0.6 * hk, 0.3 + 0.4 * fract(hk * 3.7));
+    vec2 uvA = kfold(rot2(6.2831853 * hk) * q, sk) * 0.55 + mirrorWay(hk) + vec2(0.2 + 0.6 * hk, 0.3 + 0.4 * fract(hk * 3.7));
+    vec2 uvB = kfold(rot2(6.2831853 * hk) * q, sk + 1.0) * 0.55 + mirrorWay(hk) + vec2(0.2 + 0.6 * hk, 0.3 + 0.4 * fract(hk * 3.7));
     vec3 col = mix(tone(imgLod(uvA, 0.8), fh), tone(imgLod(uvB, 0.8), fh), sm);
     // the ramp's rim and the tiles' joints; deeper turns dimmer, the middle a soft glow
     col *= smoothstep(0.0, 0.06, min(c, 1.0 - c)) * smoothstep(0.0, 0.04, min(f, 1.0 - f));

@@ -53,12 +53,12 @@ void main()
     vec3 mean = mirrorMean(), warm = mirrorShine(mirrorTap(vec2(0.5), 7.0), mean);
     warm = mix(vec3(1.0), warm / max(max(warm.r, max(warm.g, warm.b)), 0.05), 0.7);
     vec4 u = mirrorChamber(vec4(w / rad, 1.0 / rad, 0.0), vec3(0.42, 0.24, 0.62), mirrorPiece(max(0.62 * rad, 0.10), mix(0.25, 0.9, pieceP)),
-                           (0.03 - 0.055 * kind) * sceneTime + 0.2 * audioPhase, vec2(0.0163, 0.0141) * sceneTime + 2.4 * kind + 6.28 * vec2(pieceP, leadP));
+                           (0.03 - 0.055 * kind) * sceneTime + 0.40 * audioPhase, mirrorWay(0.45 * kind));
     float far = length(mid), ring = 0.5 + 0.5 * sin(9.0 * far - 0.35 * sceneTime - 2.2 * audioAdvance), band = audioSpectrumSlow[int(clamp(26.0 * far, 0.0, 30.0))];
     vec3 col = mirrorShine(mirrorPhoto(u, mean), mean) * (0.55 + 0.40 * ring * ring + 0.7 * band) * mix(1.0, 0.72, kind);
     float lead = mix(0.0016, 0.0036, leadP), px = 0.75 / resolution.y;
     col *= 1.0 + 0.40 * exp(-max(e - lead, 0.0) / 0.006) - 0.45 * exp(-max(e - lead, 0.0) / 0.002);
     col = mix(col, warm * (0.10 + 0.5 * ring * ring), 1.0 - smoothstep(lead - px, lead + px, e));
     vec3 axis = 0.5 * length(vec2(resolution.x / resolution.y, 1.0)) * vec3(0.5, 0.2, 0.56);
-    finish(mirrorVoices(col * 1.1, r, axis, axis.z));
+    finish(col * 1.1);
 }

@@ -12,8 +12,7 @@
  *   audioPhase        -> the pieces turn on their threads (integrated)
  *   audioSpectrumSlow -> every depth glows with a band of the spectrum of its own
  *   audioKick         -> the light of the nearest pieces
- *   voiceP            -> the voices' roles behind the mirrors (mirrorVoices()): kick, snare, hi-hat, melody,
- *                        stereo, build-up and bar phase each light a part of the chamber; 0 = none
+ *   the drums, the bands -> the form of what lies in the chamber: it swells, twists and frets (mirrorPlay())
  *
  * Knobs: tubeP (which triangle: a star of six, eight or twelve sectors), wideP (how wide the tube is),
  * fullP (how much hangs in it), glassP (paper or coloured glass), pieceP (how much of the photo a piece
@@ -79,14 +78,14 @@ void main()
             float on = smoothstep(w, -w, e) * light;
             left *= 1.0 - 0.55 * light * exp(-max(e, 0.0) / (0.10 * d)) * (1.0 - on);      // it keeps the light from what hangs behind it
             if (on <= 0.001) continue;
-            vec2 wander = vec2(0.021, 0.017) * sceneTime + 6.28 * h;
-            vec4 u = vec4(0.5 + (0.495 - k) * sin(wander) + 0.95 * k * q, z * k / size, r.w);
+            vec2 wander = mirrorWay(h.x);
+            vec4 u = vec4(0.5 + wander + 0.95 * k * mirrorPlay(q), z * k / size, r.w);
             vec3 c3 = mirrorShine(mirrorPhoto(u, mean), mean);
             // the cut edge catches the light, the piece is a little rounded towards it
             float rim = exp(-abs(e + 0.006) / 0.0045), round_ = 1.10 - 0.30 * dot(q, q);
             vec3 own = c3 / max(max(c3.r, max(c3.g, c3.b)), 0.05);
             c3 = c3 * round_ + mix(own, vec3(1.0), 0.3) * 0.55 * rim;
-            c3 *= loss * (0.78 + 0.55 * band) * (1.0 + 0.35 * clamp(audioKick, 0.0, 1.0) * exp(-1.2 * z));
+            c3 *= loss * (0.78 + 0.55 * band);
             c3 = mix(deep, c3, far);
             float solid = mix(1.0, 0.62, glassP);
             col += left * on * solid * c3 * mix(1.0, 1.25, glassP);
@@ -95,5 +94,5 @@ void main()
         if (left < 0.015) break;
     }
     col += left * deep;
-    finish(mirrorVoices(col, seen, axis, axis.z));
+    finish(col);
 }

@@ -44,7 +44,7 @@ vec3 kaleidoNow(vec2 q, float sides)
     float th = atan(q.y, q.x) + 0.05 * sceneTime + 0.3 * audioAdvance;
     float a = abs(mod(th, sec) - 0.5 * sec);
     vec2 k = length(q) * vec2(cos(a), sin(a));
-    return imgLod(k * 0.42 + vec2(0.5, 0.42), 0.6);
+    return imgLod(mirrorPlay(k) * 0.42 + mirrorWay(0.0) + vec2(0.5, 0.42), 0.6);
 }
 
 /**  One step of the state field: the tile at the head gets the kaleidoscope as it is now, the others keep theirs.
@@ -99,6 +99,5 @@ void main()
     vec3 now = kaleidoNow(p / 0.62, floor(6.0 + 4.0 * clamp(sidesP, 0.0, 1.0)));
     vec3 col = tone(mix(mix(a, b, smoothstep(0.7, 1.0, fr)), now, smoothstep(0.6, 0.66, r)), fh);
     col *= pow(0.86, ringF) * (0.8 + 0.4 * clamp(audioSwell, 0.0, 1.0));
-    col += famLight(fh, 0.6, 0.6) * exp(-ringF * 3.0) * clamp(audioOnset, 0.0, 1.0) * 0.4 * smoothstep(0.62, 0.4, r);
     finish(col);
 }

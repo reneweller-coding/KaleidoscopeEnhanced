@@ -37,10 +37,10 @@ void main()
     vec3 h = vec3(hash21(vec2(code, 3.1)), hash21(vec2(code, 8.7)), hash21(vec2(code + 32.0 * mod(star, 2.0), 1.9))), mean = mirrorMean();
     vec3 warm = mirrorShine(mirrorTap(vec2(0.5), 7.0), mean);
     warm = mix(vec3(1.0), warm / max(max(warm.r, max(warm.g, warm.b)), 0.05), 0.7);
-    float turn = 0.02 * sceneTime + 0.16 * audioPhase, wedge = 0.39269908;
-    vec4 u = mirrorChamber(vec4(r.xy / scale, 1.0 / scale, r.w), vec3(1.55, 0.35, 1.45), mirrorPiece(min(1.45 * scale, 0.6), mix(0.3, 1.0, pieceP)), turn + 0.9 * h.x, vec2(0.0171, 0.0143) * sceneTime + 6.28 * h.yz);
+    float turn = 0.02 * sceneTime + 0.32 * audioPhase, wedge = 0.39269908;
+    vec4 u = mirrorChamber(vec4(r.xy / scale, 1.0 / scale, r.w), vec3(1.55, 0.35, 1.45), mirrorPiece(min(1.45 * scale, 0.6), mix(0.3, 1.0, pieceP)), turn + 0.9 * h.x, mirrorWay(h.y));
     // the lamp goes round below: in the wedge its angle runs to and fro
-    float go = 0.10 * sceneTime + 0.25 * audioPhase + 6.28 * lampP, tilt = 0.5 + 0.5 * sin(go + 6.28 * h.x), band = audioSpectrumSlow[int(floor(24.0 * h.z))];
+    float go = 0.10 * sceneTime + 0.50 * audioPhase + 6.28 * lampP, tilt = 0.5 + 0.5 * sin(go + 6.28 * h.x), band = audioSpectrumSlow[int(floor(24.0 * h.z))];
     vec3 col = mirrorShine(mirrorPhoto(u, mean), mean) * (0.28 + 0.80 * tilt * tilt + 0.55 * band);
     float rib = mix(0.0035, 0.0065, ribP) * mix(0.45, 1.0, clamp(length(p) * 1.6, 0.0, 1.0)), px = 0.75 / resolution.y;
     col *= 1.0 - 0.55 * exp(-max(e - rib, 0.0) / (2.2 * rib));
@@ -49,5 +49,5 @@ void main()
     float l = length(p);
     col = col * (0.55 + 0.45 * smoothstep(0.02, 0.45, l)) + warm * (0.55 + 0.7 * audioSwell) * exp(-l * l / 0.0011);
     vec3 axis = 0.5 * length(vec2(resolution.x / resolution.y, 1.0)) * vec3(0.5, 0.2, 0.56);
-    finish(mirrorVoices(col * 1.12, r, axis, axis.z));
+    finish(col * 1.12);
 }

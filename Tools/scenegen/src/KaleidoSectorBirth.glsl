@@ -14,9 +14,7 @@
  *   audioPhase       -> the photo turns behind the mirrors (integrated)
  *   audioHarmAdvance -> chord changes carry the tube on to another part of the photo (integrated)
  *   audioSwell       -> the light in the rosette's heart
- *   voiceP           -> the voices' roles behind the mirrors (mirrorVoices()), so that every star shows
- *                       them: kick, snare, hi-hat, melody, stereo, build-up and bar phase each light a part
- *                       of the chamber; 0 = none
+ *   the drums, the bands -> the form of what lies in the chamber: it swells, twists and frets (mirrorPlay())
  *
  * Knobs: startP (where the walk over the petals begins), paceP (its own pace), pieceP (how much of the
  * photo lies between the mirrors), axisP (how far the tube's axis lies from the rosette's middle), heartP
@@ -41,14 +39,14 @@ void main()
     int i = int(mod(st, 9.0));
     float a = WalkFrom[i], b = WalkTo[i], m = abs(b - a), g = min(a, b) / m;   // new petals open at m places, g full ones apart
     float open = smoothstep(0.1, 0.9, walk - st);
-    vec4 r = mirrorMove(mirrorRay(p), 1.0, 0.012 * sceneTime + 0.04 * audioPhase + radians(WalkTurn[i] + WalkRound * floor(st / 9.0)), vec2(0.0));
+    vec4 r = mirrorMove(mirrorRay(p), 1.0, 0.012 * sceneTime + 0.08 * audioPhase + radians(WalkTurn[i] + WalkRound * floor(st / 9.0)), vec2(0.0));
     r = mirrorFan(r, m, g, b > a ? open : 1.0 - open);
     // the wedge up to the frame's corner lies in this circle, for four petals as for twelve
     vec3 axis = corner * vec3(mix(0.46, 0.54, axisP), 0.2, 0.59);
-    vec2 wander = vec2(0.021, 0.017) * sceneTime + 0.35 * audioHarmAdvance + 6.28 * vec2(startP, axisP);
+    vec2 wander = mirrorWay(0.0);
     float piece = clamp(mix(0.34, 0.50, pieceP) * mirrorGrain(), 0.28, 0.485);
-    vec4 u = mirrorChamber(r, axis, piece, 0.03 * sceneTime + 0.22 * audioPhase, wander);
+    vec4 u = mirrorChamber(r, axis, piece, 0.03 * sceneTime + 0.44 * audioPhase, wander);
     vec3 mean = mirrorMean(), col = mirrorShine(mirrorForm(u, piece, mean) * mirrorPhoto(u, mean), mean);
     col *= 1.0 + heartP * clamp(audioSwell, 0.0, 1.0) * 0.7 * exp(-dot(p, p) / 0.035);
-    finish(mirrorVoices(col, r, axis, axis.z));
+    finish(col);
 }

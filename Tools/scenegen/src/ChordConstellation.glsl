@@ -17,8 +17,7 @@
  *                         layer of the sound is a soft band of light at the height of its brightness
  *   audioHarmAdvance, audioPhase -> the photo wanders and turns behind the mirrors (integrated)
  *   audioSwell         -> how deep the dusk is
- *   voiceP             -> the voices' roles behind the mirrors (mirrorVoices()), for music with drums; 0 =
- *                         none
+ *   the drums, the bands -> the form of what lies in the chamber: it swells, twists and frets (mirrorPlay())
  *
  * Knobs: tubeP (the mirrors: stars of six or stars of twelve), placesP (how many stars), startP (which part
  * of the field comes by first), pieceP (how much of the photo a mirror holds), glowP (how far a note throws
@@ -184,9 +183,9 @@ void main()
     r.xy += s * bulge;
     vec3 axis;
     r = mirrorNetField(r, s, many, axis);
-    vec2 wander = vec2(0.021, 0.015) * sceneTime + 0.12 * audioHarmAdvance + 6.28 * vec2(placesP, pieceP);
-    float piece = mirrorWiden(mirrorPiece(axis.z, pieceP), wander);
-    vec4 u = mirrorChamber(r, axis, piece, 0.02 * sceneTime + 0.1 * audioPhase, wander);
+    vec2 wander = mirrorWay(0.0);
+    float piece = mirrorWiden(mirrorPiece(axis.z, pieceP));
+    vec4 u = mirrorChamber(r, axis, piece, 0.02 * sceneTime + 0.20 * audioPhase, wander);
     vec3 mean = mirrorSeen(mirrorMean(), piece, wander);
     vec3 c = mirrorShine(mirrorPhoto(u, mean), mean), near = mirrorShine(mirrorTap(u.xy, 6.0), mean);
     float grain = luma(c);
@@ -207,7 +206,7 @@ void main()
     }
     float g = light + 0.5 * face;
     dusk += (1.0 - dusk) * (1.0 - exp(-1.9 * g * sqrt(g)));
-    vec3 col = mirrorShade(mirrorVoices(c, r, axis, axis.z), mean, dusk);
+    vec3 col = mirrorShade(c, mean, dusk);
     col *= 1.0 + (0.5 * max(g - 1.0, 0.0) + 0.5 * ring) / (1.0 + luma(col));
     vec3 star = (near + 0.02) / (max(near.r, max(near.g, near.b)) + 0.02);
     col += (0.9 * core + 0.55 * threadP * thread) * mix(star, vec3(1.0, 0.96, 0.9), 0.2);

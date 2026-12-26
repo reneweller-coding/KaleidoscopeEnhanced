@@ -19,9 +19,9 @@ void main()
 {
     vec2 p = screenP();
     float n = 3.0 + floor(3.99 * petalP), ring = mix(0.44, 0.62, ringP), go = 0.021 * sceneTime + 0.32 * sceneAdvance;
-    vec2 wander = vec2(0.0171, 0.0143) * sceneTime + 0.3 * audioHarmAdvance + 6.28 * vec2(ringP, pieceP);
+    vec2 wander = mirrorWay(0.0);
     vec3 axis = vec3(0.5 * ring, 0.12 * ring, 0.56 * ring), mean = mirrorMean();
-    float piece = mirrorWiden(mirrorPiece(axis.z, pieceP), wander);
+    float piece = mirrorWiden(mirrorPiece(axis.z, pieceP));
     mean = mirrorSeen(mean, piece, wander);
     const float Wide = 0.55;                                                                    // from one round mirror to the next, as a logarithm
     vec3 col = vec3(0.0), lit = vec3(0.85) + 0.45 * vec3(audioBassSlow, audioMidSlow, audioHighSlow);
@@ -32,7 +32,7 @@ void main()
         float l = max(length(r.xy), 1e-5), out1 = max(log(l / ring), 0.0), in1 = abs(mod(out1 + Wide, 2.0 * Wide) - Wide);
         r.xyz *= exp(-in1 - out1);
         r.w += ceil(out1 / Wide);
-        vec4 u = mirrorChamber(r, axis, piece, 0.022 * sceneTime + 0.15 * audioPhase, wander);
+        vec4 u = mirrorChamber(r, axis, piece, 0.022 * sceneTime + 0.30 * audioPhase, wander);
         col[i] = lit[i] * mirrorShine(mirrorPhoto(u, mean), mean)[i];
     }
     finish(col);

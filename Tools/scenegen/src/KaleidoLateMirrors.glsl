@@ -9,7 +9,7 @@
  *   audioPhase        -> the picture turns behind the mirrors (integrated)
  *   audioHarmAdvance  -> chord changes carry the chamber on to another part of the picture (integrated)
  *   audioSpectrumSlow -> every ring of stars glows with bands of its own
- *   voiceP            -> the voices' roles behind the mirrors (mirrorVoices())
+ *   the drums, the bands -> the form of what lies in the chamber: it swells, twists and frets (mirrorPlay())
  *
  * Knobs: tubeP (the triangle: stars of six, of eight or of twelve), sizeP (how large the stars are), lateP (how late every
  * mirror is), pieceP (how much of the picture a star shows), hueP.
@@ -26,11 +26,11 @@ void main()
     float ago = r.w * mix(0.5, 1.1, lateP) * (tube == 2 ? 0.8 : 1.0), then1 = sceneTime - ago;
     // to and fro, not round and round: the wave has to be seen as a wave
     float swing = 0.55 * sin(0.42 * then1) + 0.35 * sin(0.27 * then1 + 1.0);
-    vec2 wander = vec2(0.0171, 0.0143) * sceneTime + 0.3 * audioHarmAdvance + 6.28 * vec2(sizeP, pieceP);
-    float piece = mirrorWiden(mirrorPiece(axis.z, pieceP), wander);
-    vec4 u = mirrorChamber(r, axis, piece, swing + 0.15 * audioPhase, wander);
+    vec2 wander = mirrorWay(0.0);
+    float piece = mirrorWiden(mirrorPiece(axis.z, pieceP));
+    vec4 u = mirrorChamber(r, axis, piece, swing + 0.30 * audioPhase, wander);
     vec3 mean = mirrorSeen(mirrorMean(), piece, wander);
     vec3 col = mirrorShine(mirrorForm(u, piece, mean) * (mirrorWhite(mirrorPast(u.xy, mirrorField(u), ago), mean) * mirrorPast(u.xy, max(log2(u.z * 1024.0 / resolution.y) - 0.4, 0.0), ago)), mean);
     col = mirrorShade(col, mean, mirrorLoss(r.w, 0.35));
-    finish(mirrorVoices(col * mirrorOrder(0.8 * r.w, 0.45), r, axis, axis.z));
+    finish(col * mirrorOrder(0.8 * r.w, 0.45));
 }

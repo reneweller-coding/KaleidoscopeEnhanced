@@ -10913,7 +10913,6 @@
     <float name="flipP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="34" maxTimeSolo="89" interest="7" file="..\\Scene2D\\OilDropsOnWater.frag" type="normal" mood="calm,dreamy,bright" probability="0.45" complexity="4" gpuMs="0.47">
     <rig preset="flat"/>
@@ -10954,7 +10953,6 @@
     <float name="thickP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="34" maxTimeSolo="89" interest="7" file="..\\Scene2D\\SoulagesOutrenoir.frag" type="normal" mood="dark,calm" probability="0.45" complexity="6" gpuMs="0.41">
     <rig preset="flat"/>
@@ -11163,7 +11161,6 @@
     <float name="photoP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="22" maxTimeSolo="58" interest="6" file="..\\Scene2D\\TextureNacreSheen.frag" type="normal" mood="calm,bright" probability="0.45" complexity="1" gpuMs="0.66">
     <rig preset="flat"/>
@@ -11388,7 +11385,6 @@
     <float name="photoP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="22" maxTimeSolo="58" interest="6" file="..\\Scene2D\\TextureDelaunayLightNet.frag" type="normal" mood="calm,dark" probability="0.45" complexity="5" gpuMs="2.59">
     <rig preset="flat"/>
@@ -11797,7 +11793,6 @@
     <float name="fogP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="22" maxTimeSolo="58" interest="6" file="..\\Scene2D\\TextureSilkVeils.frag" type="normal" mood="calm,bright" probability="0.45" complexity="2" gpuMs="0.31">
     <rig preset="flat"/>
@@ -11870,7 +11865,6 @@
     <float name="glassP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="22" maxTimeSolo="58" interest="6" file="..\\Scene2D\\TextureGlideReflection.frag" type="normal" mood="calm,psychedelic" probability="0.45" complexity="5" gpuMs="0.30">
     <rig preset="flat"/>
@@ -12271,7 +12265,6 @@
     <float name="wallZoomP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="22" maxTimeSolo="58" interest="6" file="..\\Scene2D\\TexturePinwheelTiling.frag" type="normal" mood="psychedelic,energetic" probability="0.45" complexity="3" gpuMs="0.34">
     <rig preset="flat"/>
@@ -12432,7 +12425,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ChainKaleidoSpiral.frag" type="normal" mood="psychedelic,calm" probability="0.45" complexity="6" gpuMs="0.35">
@@ -12442,7 +12434,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ChainMobiusKaleido.frag" type="normal" mood="psychedelic,calm" probability="0.45" complexity="4" gpuMs="0.34">
@@ -12452,7 +12443,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ChainKaleidoMobius.frag" type="normal" mood="psychedelic,calm" probability="0.45" complexity="5" gpuMs="0.34">
@@ -12462,7 +12452,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ChainInvertFold.frag" type="normal" mood="psychedelic,calm" probability="0.45" complexity="3" gpuMs="0.37">
@@ -12472,7 +12461,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ChainFoldSpiral.frag" type="normal" mood="psychedelic,calm" probability="0.45" complexity="3" gpuMs="0.38">
@@ -12482,7 +12470,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ChainSquareKaleido.frag" type="normal" mood="psychedelic,calm" probability="0.45" complexity="1" gpuMs="0.35">
@@ -12492,7 +12479,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ChainTwirlP4m.frag" type="normal" mood="psychedelic,calm" probability="0.45" complexity="3" gpuMs="0.35">
@@ -12502,7 +12488,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ChainWarpKaleidoSpiral.frag" type="normal" mood="psychedelic,calm" probability="0.45" complexity="4" gpuMs="0.44">
@@ -12512,7 +12497,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ChainSpiralInvertKaleido.frag" type="normal" mood="psychedelic,calm" probability="0.45" complexity="5" gpuMs="0.39">
@@ -12522,7 +12506,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ChainMobiusFoldTwirl.frag" type="normal" mood="psychedelic,calm" probability="0.45" complexity="2" gpuMs="0.38">
@@ -12532,7 +12515,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ChainP4mSpiralKaleidoWarp.frag" type="normal" mood="psychedelic,calm" probability="0.45" complexity="4" gpuMs="0.44">
@@ -12542,7 +12524,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ChainTunnelKaleido.frag" type="normal" mood="psychedelic,energetic" probability="0.45" complexity="7" gpuMs="0.36">
@@ -12552,7 +12533,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ChainKaleidoTunnel.frag" type="normal" mood="psychedelic,energetic" probability="0.45" complexity="8" gpuMs="0.37">
@@ -12562,7 +12542,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ChainTunnelHex.frag" type="normal" mood="psychedelic,energetic" probability="0.45" complexity="7" gpuMs="0.36">
@@ -12572,7 +12551,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ChainHexTunnel.frag" type="normal" mood="psychedelic,energetic" probability="0.45" complexity="7" gpuMs="0.35">
@@ -12582,7 +12560,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ChainExpKaleido.frag" type="normal" mood="psychedelic,energetic" probability="0.45" complexity="4" gpuMs="0.33">
@@ -12592,7 +12569,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ChainSinFold.frag" type="normal" mood="psychedelic,energetic" probability="0.45" complexity="5" gpuMs="0.36">
@@ -12602,7 +12578,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ChainDrosteKaleido.frag" type="normal" mood="psychedelic,energetic" probability="0.45" complexity="7" gpuMs="0.34">
@@ -12612,7 +12587,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ChainRippleHex.frag" type="normal" mood="psychedelic,energetic" probability="0.45" complexity="4" gpuMs="0.32">
@@ -12622,7 +12596,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ChainTunnelLens.frag" type="normal" mood="psychedelic,energetic" probability="0.45" complexity="8" gpuMs="0.31">
@@ -12632,7 +12605,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ChainPolarKaleidoWave.frag" type="normal" mood="psychedelic,energetic" probability="0.45" complexity="3" gpuMs="0.34">
@@ -12642,7 +12614,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ChainMirrorTunnelSpiral.frag" type="normal" mood="psychedelic,energetic" probability="0.45" complexity="7" gpuMs="0.33">
@@ -12652,7 +12623,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ChainWaveDrosteHex.frag" type="normal" mood="psychedelic,energetic" probability="0.45" complexity="4" gpuMs="0.36">
@@ -12662,7 +12632,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\PenroseParquet.frag" type="normal" mood="psychedelic,bright,dreamy" probability="0.45" complexity="6" gpuMs="0.51">
@@ -12691,7 +12660,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ChainWarpQuasi.frag" type="normal" mood="psychedelic,dreamy" probability="0.45" complexity="3" gpuMs="0.40">
@@ -12701,7 +12669,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ChainTaylorHex.frag" type="normal" mood="psychedelic,dreamy" probability="0.45" complexity="3" gpuMs="0.36">
@@ -12711,7 +12678,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ChainGerstnerJacobi.frag" type="normal" mood="psychedelic,dreamy" probability="0.45" complexity="6" gpuMs="0.35">
@@ -12721,7 +12687,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ChainBillowPenrose.frag" type="normal" mood="psychedelic,dreamy" probability="0.45" complexity="5" gpuMs="0.42">
@@ -12731,7 +12696,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ChainConvectionSierpinski.frag" type="normal" mood="psychedelic,dreamy" probability="0.45" complexity="2" gpuMs="0.36">
@@ -12741,7 +12705,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ChainGyreSquareWave.frag" type="normal" mood="psychedelic,dreamy" probability="0.45" complexity="5" gpuMs="0.35">
@@ -12751,7 +12714,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ChainTriangleStreet.frag" type="normal" mood="psychedelic,dreamy" probability="0.45" complexity="4" gpuMs="0.34">
@@ -12761,7 +12723,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ChainWeierstrassWarp.frag" type="normal" mood="psychedelic,dreamy" probability="0.45" complexity="4" gpuMs="0.37">
@@ -12771,7 +12732,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ChainInterferenceKoch.frag" type="normal" mood="psychedelic,dreamy" probability="0.45" complexity="3" gpuMs="0.40">
@@ -12781,7 +12741,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ChainCurlAmmann.frag" type="normal" mood="psychedelic,dreamy" probability="0.45" complexity="2" gpuMs="0.45">
@@ -12791,7 +12750,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ChainSquareChirikov.frag" type="normal" mood="psychedelic,dreamy" probability="0.45" complexity="2" gpuMs="0.34">
@@ -12801,7 +12759,6 @@
     <float name="detailP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
   <TextureShader minTimeSolo="34" maxTimeSolo="89" interest="7" file="..\\Scene2D\\Chain3DKifsTetra.frag" type="normal" mood="psychedelic,energetic" probability="0.45" complexity="8" gpuMs="0.66">
@@ -12813,7 +12770,6 @@
     <float name="camP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="34" maxTimeSolo="89" interest="7" file="..\\Scene2D\\Chain3DMandelbox.frag" type="normal" mood="psychedelic,dark" probability="0.45" complexity="6" gpuMs="0.85">
     <rig preset="flat"/>
@@ -12824,7 +12780,6 @@
     <float name="camP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\Chain3DOctaGyroid.frag" type="normal" mood="psychedelic,dreamy" probability="0.45" complexity="5" gpuMs="0.47">
     <rig preset="flat"/>
@@ -12835,7 +12790,6 @@
     <float name="camP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\Chain3DPolarTunnelBoxes.frag" type="normal" mood="psychedelic,energetic" probability="0.45" complexity="4" gpuMs="0.47">
     <rig preset="flat"/>
@@ -12846,7 +12800,6 @@
     <float name="camP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\Chain3DTwistTorus.frag" type="normal" mood="psychedelic,playful" probability="0.45" complexity="8" gpuMs="0.62">
     <rig preset="flat"/>
@@ -12857,7 +12810,6 @@
     <float name="camP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="22" maxTimeSolo="58" interest="6" file="..\\Scene2D\\NoirBlindsLight.frag" type="normal" mood="dark,calm" probability="0.45" complexity="9" gpuMs="0.38">
     <rig preset="flat"/>
@@ -17228,7 +17180,6 @@
     <float name="reachP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\SeparationLab.frag" type="normal" mood="psychedelic,electronic,bright" probability="0.45" complexity="1" gpuMs="0.72">
     <rig preset="flat"/>
@@ -17237,7 +17188,6 @@
     <float name="dotsP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\PartitionLab.frag" type="normal" mood="psychedelic,bright,electronic" probability="0.45" complexity="1" gpuMs="0.72">
     <rig preset="flat"/>
@@ -17246,7 +17196,6 @@
     <float name="mixP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
     <float name="depthLook" minValue="2.70" maxValue="5.90"></float>
   </TextureShader>
@@ -17257,7 +17206,6 @@
     <float name="strengthP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\FlowPaintLab.frag" type="normal" mood="dreamy,calm,psychedelic" probability="0.45" complexity="3" gpuMs="0.68">
     <rig preset="flat"/>
@@ -17266,7 +17214,6 @@
     <float name="scaleP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\DiffractionLab.frag" type="normal" mood="psychedelic,dark,dreamy" probability="0.45" complexity="5" gpuMs="0.86">
     <rig preset="flat"/>
@@ -17275,7 +17222,6 @@
     <float name="reachP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\AtlasLab.frag" type="normal" mood="psychedelic,bright,calm" probability="0.45" complexity="2" gpuMs="0.86">
     <rig preset="flat"/>
@@ -17284,7 +17230,6 @@
     <float name="zoomP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="34" maxTimeSolo="89" interest="7" file="..\\Scene2D\\EngravingLab.frag" type="normal" mood="calm,gallery,dreamy" probability="0.45" complexity="3" gpuMs="0.88">
     <rig preset="flat"/>
@@ -17293,7 +17238,6 @@
     <float name="weightP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="34" maxTimeSolo="89" interest="7" file="..\\Scene2D\\ExposureLab.frag" type="normal" mood="dreamy,calm,bright" probability="0.45" complexity="1" gpuMs="1.55">
     <rig preset="flat"/>
@@ -17302,7 +17246,6 @@
     <float name="spreadP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\PerceptionLab.frag" type="normal" mood="psychedelic,aggressive,energetic" probability="0.45" complexity="6" gpuMs="0.60">
     <rig preset="flat"/>
@@ -17311,7 +17254,6 @@
     <float name="strengthP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\MeterLab.frag" type="normal" mood="electronic,club,energetic" probability="0.45" complexity="8" gpuMs="0.63">
     <rig preset="flat"/>
@@ -17320,7 +17262,6 @@
     <float name="spreadP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
     <float name="depthLook" minValue="2.70" maxValue="5.90"></float>
   </TextureShader>
@@ -17331,7 +17272,6 @@
     <float name="softP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
     <float name="depthLook" minValue="2.70" maxValue="5.90"></float>
   </TextureShader>
@@ -17342,7 +17282,6 @@
     <float name="contrastP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="34" maxTimeSolo="89" interest="7" file="..\\Scene2D\\LayerCutLab.frag" type="normal" mood="calm,dreamy,gallery" probability="0.45" complexity="4" gpuMs="0.65">
     <rig preset="flat"/>
@@ -17351,7 +17290,6 @@
     <float name="edgeP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="80" maxTimeSolo="211" interest="9" file="..\\Scene2D\\TimeChainLab.frag" type="normal" mood="psychedelic,dreamy,dark" probability="0.45" complexity="6" gpuMs="0.73">
     <rig preset="flat"/>
@@ -17360,7 +17298,6 @@
     <float name="strengthP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthLook" minValue="2.70" maxValue="5.90"></float>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
@@ -17371,7 +17308,6 @@
     <float name="speedP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthLook" minValue="2.70" maxValue="5.90"></float>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
@@ -17382,7 +17318,6 @@
     <float name="thickP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
     <float name="depthLook" minValue="2.70" maxValue="5.90"></float>
   </TextureShader>
@@ -17393,7 +17328,6 @@
     <float name="skewP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthLook" minValue="2.70" maxValue="5.90"></float>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
   </TextureShader>
@@ -17404,7 +17338,6 @@
     <float name="flawP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
     <float name="depthLook" minValue="2.70" maxValue="5.90"></float>
   </TextureShader>
@@ -17415,7 +17348,6 @@
     <float name="reachP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
     <float name="depthLook" minValue="2.70" maxValue="5.90"></float>
   </TextureShader>
@@ -19702,7 +19634,6 @@
     <float name="sizeP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="14" maxTimeSolo="37" interest="5" file="..\\Scene2D\\LedDiffuserBloom.frag" type="normal" mood="calm,dreamy,gallery" probability="0.45" complexity="1" gpuMs="0.66">
     <rig preset="flat"/>
@@ -20687,7 +20618,6 @@
     <float name="sizeP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="14" maxTimeSolo="37" interest="5" file="..\\Scene2D\\CometTailStriaeFan.frag" type="normal" mood="dark,cinematic,dreamy" probability="0.45" complexity="2" gpuMs="0.58">
     <rig preset="flat"/>
@@ -21084,7 +21014,6 @@
     <float name="sizeP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="14" maxTimeSolo="37" interest="5" file="..\\Scene2D\\MinimumSpanningTreeColourWeb.frag" type="normal" mood="dark,calm,gallery" probability="0.45" complexity="8" gpuMs="0.84">
     <rig preset="flat"/>
@@ -21393,7 +21322,6 @@
     <float name="turnP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\SelfMapLab.frag" type="normal" mood="dreamy,psychedelic,calm" probability="0.45" complexity="2">
     <rig preset="flat"/>
@@ -21402,7 +21330,6 @@
     <float name="bendP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="80" maxTimeSolo="211" interest="9" file="..\\Scene2D\\BranchLab.frag" type="normal" mood="dreamy,calm,gallery" probability="0.45" complexity="3">
     <rig preset="flat"/>
@@ -21411,7 +21338,6 @@
     <float name="leadP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\GrammarLab.frag" type="normal" mood="calm,gallery,bright" probability="0.45" complexity="2">
     <rig preset="flat"/>
@@ -21420,7 +21346,6 @@
     <float name="edgeP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\KaleidoSectorBirth.frag" type="normal" mood="psychedelic,bright,gallery" probability="0.45" complexity="3">
     <rig preset="flat"/>
@@ -21431,7 +21356,6 @@
     <float name="heartP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\KaleidoMirrorTube.frag" type="normal" mood="psychedelic,bright" probability="0.45" complexity="4">
     <rig preset="flat"/>
@@ -21442,7 +21366,6 @@
     <float name="bandP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="80" maxTimeSolo="211" interest="9" file="..\\Scene2D\\KaleidoWithinKaleido.frag" type="normal" mood="psychedelic,bright,gallery" probability="0.45" complexity="4">
     <rig preset="flat"/>
@@ -21453,7 +21376,6 @@
     <float name="lampP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="80" maxTimeSolo="211" interest="9" file="..\\Scene2D\\KaleidoMirrorWell.frag" type="normal" mood="psychedelic,dreamy" probability="0.45" complexity="4">
     <rig preset="flat"/>
@@ -21464,7 +21386,6 @@
     <float name="depthP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\KaleidoGeodesicGlide.frag" type="normal" mood="psychedelic,dreamy,bright" probability="0.45" complexity="4">
     <rig preset="flat"/>
@@ -21476,7 +21397,6 @@
     <float name="bandP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="80" maxTimeSolo="211" interest="9" file="..\\Scene2D\\KaleidoCurvedWorlds.frag" type="normal" mood="psychedelic,dreamy,gallery" probability="0.45" complexity="4">
     <rig preset="flat"/>
@@ -21488,7 +21408,6 @@
     <float name="bandP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="10" file="..\\Scene2D\\KaleidoPlanetFlight.frag" type="normal" mood="space,psychedelic,dreamy" probability="0.6" complexity="4">
     <rig preset="flat"/>
@@ -21500,7 +21419,6 @@
     <float name="bandP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\KaleidoTouchingCircles.frag" type="normal" mood="psychedelic,gallery" probability="0.45" complexity="3">
     <rig preset="flat"/>
@@ -21512,7 +21430,6 @@
     <float name="secondP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\KaleidoTaperedBall.frag" type="normal" mood="psychedelic,gallery" probability="0.45" complexity="3">
     <rig preset="flat"/>
@@ -21523,7 +21440,6 @@
     <float name="lampP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\KaleidoStarGlass.frag" type="normal" mood="psychedelic,bright,gallery" probability="0.45" complexity="3">
     <rig preset="flat"/>
@@ -21535,7 +21451,6 @@
     <float name="secondP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\KaleidoGlassBeads.frag" type="normal" mood="psychedelic,dreamy,gallery" probability="0.45" complexity="3">
     <rig preset="flat"/>
@@ -21546,7 +21461,6 @@
     <float name="secondP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\KaleidoTwinWheels.frag" type="normal" mood="psychedelic,bright,gallery" probability="0.45" complexity="3">
     <rig preset="flat"/>
@@ -21558,7 +21472,6 @@
     <float name="secondP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="80" maxTimeSolo="211" interest="9" file="..\\Scene2D\\KaleidoShardChamber.frag" type="normal" mood="psychedelic,dreamy,gallery" probability="0.45" complexity="3">
     <rig preset="flat"/>
@@ -21569,7 +21482,6 @@
     <float name="groundP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="80" maxTimeSolo="211" interest="9" file="..\\Scene2D\\KaleidoTwoWells.frag" type="normal" mood="psychedelic,dreamy" probability="0.45" complexity="4">
     <rig preset="flat"/>
@@ -21580,7 +21492,6 @@
     <float name="farP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="80" maxTimeSolo="211" interest="9" file="..\\Scene2D\\KaleidoPetalBloom.frag" type="normal" mood="dreamy,psychedelic,calm,gallery" probability="0.45" complexity="2">
     <rig preset="flat"/>
@@ -21591,7 +21502,6 @@
     <float name="depthP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="10" file="..\Scene3D\KaleidoShipChamber.frag" type="scene3d" geom="mesh" model="..\Models\LinerCasselmoor.glb" instances="16" mood="dreamy,psychedelic,space" probability="0.2" complexity="5">
     <float name="sizeP" minValue="1.0" maxValue="1.0"></float>
@@ -21663,7 +21573,6 @@
     <float name="enamelP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\KaleidoCutPaper.frag" type="normal" mood="calm,bright,gallery" probability="0.45" complexity="4">
     <rig preset="flat"/>
@@ -21674,7 +21583,6 @@
     <float name="lampP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="80" maxTimeSolo="211" interest="9" file="..\\Scene2D\\KaleidoRelief.frag" type="normal" mood="calm,gallery,psychedelic" probability="0.45" complexity="4">
     <rig preset="flat"/>
@@ -21685,7 +21593,6 @@
     <float name="lampP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="10" file="..\\Scene2D\\KaleidoLongTube.frag" type="normal" mood="dark,psychedelic,dreamy" probability="0.45" complexity="5">
     <rig preset="flat"/>
@@ -21697,7 +21604,6 @@
     <float name="shapeP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="10" file="..\\Scene2D\\KaleidoFourthDimension.frag" type="normal" mood="psychedelic,dreamy,gallery" probability="0.45" complexity="5">
     <rig preset="flat"/>
@@ -21715,7 +21621,6 @@
     <float name="pieceP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="80" maxTimeSolo="211" interest="9" file="..\\Scene2D\\KaleidoAlchemy.frag" type="normal" mood="dreamy,gallery,psychedelic" probability="0.45" complexity="5">
     <rig preset="flat"/>
@@ -21733,7 +21638,6 @@
     <float name="pieceP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="80" maxTimeSolo="211" interest="9" file="..\\Scene2D\\KaleidoLateMirrors.frag" type="normal" mood="psychedelic,dreamy" probability="0.45" complexity="4">
     <rig preset="flat"/>
@@ -21743,7 +21647,6 @@
     <float name="pieceP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="80" maxTimeSolo="211" interest="9" file="..\\Scene2D\\KaleidoFreeMirrors.frag" type="normal" mood="psychedelic,dreamy,gallery" probability="0.45" complexity="4">
     <rig preset="flat"/>
@@ -21753,7 +21656,6 @@
     <float name="pieceP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="80" maxTimeSolo="211" interest="9" file="..\\Scene2D\\KaleidoTurningStars.frag" type="normal" mood="psychedelic,dreamy" probability="0.45" complexity="4">
     <rig preset="flat"/>
@@ -21763,7 +21665,6 @@
     <float name="pieceP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="80" maxTimeSolo="211" interest="9" file="..\\Scene2D\\KaleidoBrilliant.frag" type="normal" mood="bright,psychedelic,gallery" probability="0.45" complexity="6">
     <rig preset="flat"/>
@@ -21774,7 +21675,6 @@
     <float name="pieceP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="80" maxTimeSolo="211" interest="9" file="..\\Scene2D\\KaleidoDeepSky.frag" type="normal" mood="dark,space,calm" probability="0.45" complexity="4">
     <rig preset="flat"/>
@@ -21785,7 +21685,6 @@
     <float name="starsP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="80" maxTimeSolo="211" interest="9" file="..\\Scene2D\\KaleidoPoolLight.frag" type="normal" mood="calm,dreamy,bright" probability="0.45" complexity="4">
     <rig preset="flat"/>
@@ -21796,7 +21695,6 @@
     <float name="rippleP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\KaleidoLanternHaze.frag" type="normal" mood="dark,psychedelic" probability="0.45" complexity="4">
     <rig preset="flat"/>
@@ -21807,7 +21705,6 @@
     <float name="smokeP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="10" file="..\\Scene2D\\KaleidoChordGlass.frag" type="normal" mood="psychedelic,bright,gallery" probability="0.45" complexity="4">
     <rig preset="flat"/>
@@ -21818,7 +21715,6 @@
     <float name="cutP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\PhaseLab.frag" type="normal" mood="dreamy,calm,dark" probability="0.45" complexity="2">
     <rig preset="flat"/>
@@ -21827,7 +21723,6 @@
     <float name="curlP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="80" maxTimeSolo="211" interest="9" file="..\\Scene2D\\MemoryLab.frag" type="normal" mood="dreamy,calm,gallery" probability="0.45" complexity="3">
     <rig preset="flat"/>
@@ -21835,7 +21730,6 @@
     <float name="paceP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="0.5"/>
   </TextureShader>
   <TextureShader minTimeSolo="80" maxTimeSolo="211" interest="9" file="..\\Scene2D\\ChordConstellation.frag" type="normal" mood="dreamy,psychedelic,gallery" probability="0.45" complexity="3">
     <rig preset="flat"/>
@@ -21848,7 +21742,6 @@
     <float name="secondP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader interest="9" file="..\\Scene2D\\OnePicture.frag" type="normal" mood="dreamy,calm,gallery" probability="0.4" complexity="3" minTimeSolo="120" maxTimeSolo="270">
     <rig preset="flat"/>
@@ -21856,7 +21749,6 @@
     <float name="paceP" minValue="0" maxValue="0.25"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="0.5"/>
   </TextureShader>
   <TextureShader minTimeSolo="80" maxTimeSolo="211" interest="9" file="..\\Scene2D\\KaleidoBrocade.frag" type="normal" mood="calm,gallery,dreamy" probability="0.45" complexity="4">
     <rig preset="flat"/>
@@ -21867,7 +21759,6 @@
     <float name="fieldsP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="88" maxTimeSolo="232" interest="10" file="..\\Scene2D\\KaleidoPolarised.frag" type="normal" mood="psychedelic,bright,gallery" probability="0.45" complexity="4">
     <rig preset="flat"/>
@@ -21878,7 +21769,6 @@
     <float name="needleP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="80" maxTimeSolo="211" interest="9" file="..\\Scene2D\\KaleidoRhythmRings.frag" type="normal" mood="psychedelic,dreamy,dark" probability="0.45" complexity="4">
     <rig preset="flat"/>
@@ -21889,7 +21779,6 @@
     <float name="wireP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ConformalKaleidoBloom.frag" type="normal" mood="psychedelic,dreamy,gallery" probability="0.45" complexity="5">
     <rig preset="flat"/>
@@ -21898,7 +21787,6 @@
     <float name="pieceP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\CrystallographicKaleido3D.frag" type="normal" mood="psychedelic,electronic,gallery" probability="0.45" complexity="2">
     <rig preset="flat"/>
@@ -21956,7 +21844,6 @@
     <float name="tubeP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\ParallaxKaleidoStack.frag" type="normal" mood="psychedelic,dreamy,gallery" probability="0.45" complexity="4">
     <rig preset="flat"/>
@@ -21982,7 +21869,6 @@
     <float name="leadP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\SlicedKaleidoReel.frag" type="normal" mood="psychedelic,electronic,gallery" probability="0.45" complexity="3">
     <rig preset="flat"/>
@@ -21992,7 +21878,6 @@
     <float name="pieceP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\SpiralArmKaleido.frag" type="normal" mood="psychedelic,dreamy,gallery" probability="0.45" complexity="4">
     <rig preset="flat"/>
@@ -22001,7 +21886,6 @@
     <float name="pieceP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\\Scene2D\\NestedMandalaInfiniteDive.frag" type="normal" mood="psychedelic,aggressive,dark" probability="0.45" complexity="4">
     <rig preset="flat"/>
@@ -22019,7 +21903,6 @@
     <float name="lampP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="80" maxTimeSolo="211" interest="9" file="..\Scene3D\LanternWheels.frag" type="scene3d" geom="mesh" model="..\Models\WheelSpokes.glb" model2="..\Models\WheelCabins.glb" instances="48" mood="calm,dark,dreamy" probability="0.4" complexity="5">
     <float name="viewP" minValue="0" maxValue="0"></float>
@@ -22425,7 +22308,6 @@
     <float name="paletteP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
     <float name="depthLook" minValue="-1.51" maxValue="6.49"></float>
     <float name="depthVar" minValue="0" maxValue="99.49"></float>
     <float name="depthRaysP" minValue="-0.4" maxValue="0.8"></float>
@@ -22452,7 +22334,6 @@
     <float name="camP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="90" maxTimeSolo="210" file="..\\Scene2D\\ChainSlice3D.frag" type="normal" mood="psychedelic,energetic" probability="0.35" complexity="7" gpuMs="0.77">
     <rig preset="flat"/>
@@ -22479,7 +22360,6 @@
     <float name="camP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-    <expr name="voiceP" formula="1"/>
   </TextureShader>
   <TextureShader minTimeSolo="52" maxTimeSolo="137" interest="8" file="..\Scene3D\ShipDocking.frag" type="scene3d" geom="mesh" model="..\Models\StationFarTessaly.glb" model2="..\Models\MerchanterSaintElian.glb" mood="calm,space" voyage="depart:MerchanterSaintElian" probability="0" complexity="4" gpuMs="0.58">
     <rig preset="mesh-18"/>

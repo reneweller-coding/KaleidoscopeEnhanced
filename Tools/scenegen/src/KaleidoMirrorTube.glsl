@@ -14,9 +14,7 @@
  *   audioPhase         -> the object chamber turns (integrated)
  *   audioSpectrumSlow  -> the light of every order of reflections
  *   audioHarmAdvance   -> chord changes carry the chamber on to another part of the photo (integrated)
- *   voiceP             -> the voices' roles behind the mirrors (mirrorVoices()), so that every star shows
- *                         them: kick, snare, hi-hat, melody, stereo, build-up and bar phase each light a
- *                         part of the chamber; 0 = none
+ *   the drums, the bands -> the form of what lies in the chamber: it swells, twists and frets (mirrorPlay())
  *
  * Knobs: tubeP (which tube comes first), cellP (its width), pieceP (how much of the photo the chamber
  * shows), lossP (what a reflection takes), bandP (how strongly the orders follow the spectrum), hueP.
@@ -48,12 +46,12 @@ vec3 tubeLight(vec2 p, int tube, vec3 mean)
         axis = vec3(0.5 * s, 0.5 * length(s));
     }
     float n = r.w;
-    vec2 wander = vec2(0.021, 0.017) * sceneTime + 0.35 * audioHarmAdvance + vec2(1.0, 4.0) + 6.28 * vec2(tubeP, cellP);
-    float piece = mirrorWiden(mirrorPiece(axis.z, pieceP), wander);
-    vec4 u = mirrorChamber(r, axis, piece, 0.04 * sceneTime + 0.25 * audioPhase, wander);
+    vec2 wander = mirrorWay(0.0);
+    float piece = mirrorWiden(mirrorPiece(axis.z, pieceP));
+    vec4 u = mirrorChamber(r, axis, piece, 0.04 * sceneTime + 0.50 * audioPhase, wander);
     mean = mirrorSeen(mean, piece, wander);
     vec3 col = mirrorShine(mirrorForm(u, piece, mean) * mirrorPhoto(u, mean), mean) * mirrorLoss(n, lossP) * mirrorOrder(n, 0.5 * bandP);
-    return mirrorVoices(col, r, axis, axis.z);
+    return col;
 }
 
 void main()

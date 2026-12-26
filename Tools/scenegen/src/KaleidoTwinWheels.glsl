@@ -12,9 +12,7 @@
  *   audioBassSlow, audioMidSlow, audioHighSlow ->
  *                        how large and how bright the glasses are: the rings take turns, a ring for each
  *   audioHarmAdvance -> chord changes carry the far wheel on to another part of the photo (integrated)
- *   voiceP           -> the voices' roles behind the mirrors (mirrorVoices()), so that every star shows
- *                       them: kick, snare, hi-hat, melody, stereo, build-up and bar phase each light a part
- *                       of the chamber; 0 = none
+ *   the drums, the bands -> the form of what lies in the chamber: it swells, twists and frets (mirrorPlay())
  *
  * Knobs: tubeP (which of the three triangles the mirrors make), cellP (its size), pieceP (how much of the
  * photo the far wheel shows), glassP (the glasses' size), powerP (how much smaller they make the photo;
@@ -39,7 +37,7 @@ void main()
     vec4 r = mirrorMove(mirrorRay(p), 1.0, 0.009 * sceneTime, vec2(0.0));
     r = mirrorTriangle(r, tube, d);
     vec3 axis = mirrorAxis(tube, d), mean = mirrorMean();
-    float turn = 0.045 * sceneTime + 0.26 * audioPhase, px = 0.75 / (resolution.y * axis.z);
+    float turn = 0.045 * sceneTime + 0.52 * audioPhase, px = 0.75 / (resolution.y * axis.z);
     vec2 hub = vec2(1.05, 0.62), q = rot2(turn) * ((r.xy - axis.xy) / axis.z - hub);
     // the nearest glass: the distance to its rim, negative beside it
     float l = length(q), a = atan(q.y, q.x), e = -9.0, voice = 0.0, ring = floor(l / Ring);
@@ -54,10 +52,10 @@ void main()
         float f = mix(Glass.x, Glass.y, glassP) * (0.86 + 0.24 * band) - length(q - z);
         if (f > e) { e = f; mid = z; voice = band; }
     }
-    vec2 wander = vec2(0.021, 0.017) * sceneTime + 0.35 * audioHarmAdvance + 6.28 * vec2(cellP, glassP);
+    vec2 wander = mirrorWay(0.0);
     // the far wheel reaches farther than the chamber: a glass at its rim looks beyond it
     vec3 wheel = axis * vec3(1.0, 1.0, 1.5);
-    float piece = mirrorWiden(mirrorPiece(wheel.z, 0.6 * pieceP), wander), against = -0.8 * turn;
+    float piece = mirrorWiden(mirrorPiece(wheel.z, 0.6 * pieceP)), against = -0.8 * turn;
     vec4 u = mirrorChamber(r, wheel, piece, against, wander);
     vec3 seen = mirrorSeen(mean, piece, wander);
     // the ground lies in the shade, a dark one less than a bright one
@@ -69,12 +67,12 @@ void main()
         vec2 m = transpose(rot2(turn)) * mid + hub;
         float power = powerP < 0.75 ? mix(2.5, 1.7, powerP / 0.75) : 0.62;
         vec4 s = vec4(axis.xy + axis.z * (m + power * ((r.xy - axis.xy) / axis.z - m)), r.z * power, r.w);
-        wander += vec2(2.1, 3.4);
+        wander = mirrorWay(0.4);
         s = mirrorChamber(s, wheel, piece, against, wander);
         vec3 near = mirrorSeen(mean, piece, wander);
         vec3 glass = secondP > 0.5 ? mirrorOther(s) : mirrorShine(mirrorPhoto(s, near), near);
         glass *= (0.88 + 0.36 * voice) * (1.0 + 0.75 * exp(-e / 0.022) - 0.70 * exp(-e / 0.007));
         col = mix(col, glass, on);
     }
-    finish(mirrorVoices(col, r, axis, axis.z));
+    finish(col);
 }

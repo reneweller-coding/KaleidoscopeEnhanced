@@ -44,10 +44,10 @@ uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round
                               ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 
-uniform float tubeP;  ///< Tube knob: two mirrors for the lower half, then the three triangles.
+uniform float tubeP;  ///< Tube knob: two mirrors for the lower half, then the three triangles, 0..1.
 uniform float sizeP;  ///< Size knob, 0..1.
 uniform float pieceP; ///< Stage P class knob (the photo taken apart), 0..1; 0: whole.
-uniform float startP; ///< Start knob: with how many petals it begins.
+uniform float startP; ///< Start knob: with how many petals it begins, 0..1.
 uniform float hueP;   ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 
 /**  Mirror-repeat in the shader (the engine's textures mirror, the editor's repeat -- doing it here makes both
@@ -233,6 +233,7 @@ vec3 mirrorAxis( int kind, float d )
                                                                            : vec3( 0.5, 0.2886751, 0.5773503 ) );
 }
 
+uniform float photoLives;        ///< 1: the photo is a running picture (a scene in the chamber, a video), else 0.
 float gMirrorFine = 0.0; ///< How much fine drawing the photo has as a whole, 0..1: mirrorGrain() finds it on its way.
 float gMirrorEven = 0.0; ///< How even the photo is, 0 (it has masses of light and shade or a strong drawing) .. 9:
                          ///< mirrorGrain() for mirrorForm().

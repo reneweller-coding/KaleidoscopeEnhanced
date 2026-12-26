@@ -8,7 +8,7 @@
  *   sceneAdvance     -> the hearts turn to and fro (integrated)
  *   audioPhase       -> the photo turns behind the mirrors (integrated)
  *   audioHarmAdvance -> chord changes carry the chamber on to another part of the photo (integrated)
- *   voiceP           -> the voices' roles behind the mirrors (mirrorVoices())
+ *   the drums, the bands -> the form of what lies in the chamber: it swells, twists and frets (mirrorPlay())
  *
  * Knobs: tubeP (the triangle: stars of six, of eight or of twelve), sizeP (how large the stars are), windP (how far the
  * hearts turn), pieceP (how much of the photo a star shows), hueP.
@@ -56,10 +56,10 @@ void main()
     r = mirrorSpring(r, tube, d, mix(0.7, 1.5, windP) * sin(go + vec3(0.0, 2.0943951, 4.1887902)));
     r = mirrorTriangle(r, tube, d);
     vec3 axis = mirrorAxis(tube, d), mean = mirrorMean();
-    vec2 wander = vec2(0.0171, 0.0143) * sceneTime + 0.3 * audioHarmAdvance + 6.28 * vec2(sizeP, pieceP);
-    float piece = mirrorWiden(mirrorPiece(axis.z, pieceP), wander);
+    vec2 wander = mirrorWay(0.0);
+    float piece = mirrorWiden(mirrorPiece(axis.z, pieceP));
     mean = mirrorSeen(mean, piece, wander);
-    vec4 u = mirrorChamber(r, axis, piece, 0.022 * sceneTime + 0.15 * audioPhase, wander);
+    vec4 u = mirrorChamber(r, axis, piece, 0.022 * sceneTime + 0.30 * audioPhase, wander);
     vec3 col = mirrorShine(mirrorForm(u, piece, mean) * mirrorPhoto(u, mean), mean);
-    finish(mirrorVoices(col, r, axis, axis.z));
+    finish(col);
 }

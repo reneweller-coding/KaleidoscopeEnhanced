@@ -9,8 +9,7 @@
  *   audioPhase        -> the photo turns behind the mirrors (integrated)
  *   audioAdvance      -> the borders of the fields wander over the photo (integrated)
  *   audioSwell        -> the lamp
- *   voiceP            -> the voices' roles behind the mirrors (mirrorVoices()): kick, snare, hi-hat, melody,
- *                        stereo, build-up and bar phase each light a part of the chamber; 0 = none
+ *   the drums, the bands -> the form of what lies in the chamber: it swells, twists and frets (mirrorPlay())
  *
  * Knobs: tubeP (which mirrors), cellP (how large the pattern is), pieceP (how much of the photo is behind it),
  * threadP (fine or coarse silk), fieldsP (few fields or many), hueP.  Distinct from KaleidoFiligree (only the borders, as
@@ -30,7 +29,7 @@ void main()
         axis = mirrorAxis(tube, d);
     } else r = mirrorWedge(mirrorMove(r, 1.0, 0.007 * sceneTime, vec2(0.0)), tube == 3 ? 5.0 : tube == 4 ? 6.0 : 8.0);
     float k = mirrorPiece(axis.z, mix(0.3, 1.0, pieceP));
-    vec4 u = mirrorChamber(r, axis, k, 0.014 * sceneTime + 0.12 * audioPhase, vec2(0.0163, 0.0139) * sceneTime + 6.28 * vec2(fieldsP, pieceP));
+    vec4 u = mirrorChamber(r, axis, k, 0.014 * sceneTime + 0.24 * audioPhase, mirrorWay(0.0));
     // the fields: bands of the photo's light
     vec3 h = mirrorHill(u.xy, log2(1024.0 * k / axis.z * 0.030) + 0.6 * gMirrorFine);
     float n = mix(1.3, 2.8, fieldsP), v = n * h.x + 0.30 * audioAdvance + 0.02 * sceneTime, id = floor(v), f = v - id;
@@ -54,5 +53,5 @@ void main()
     float on = smoothstep(cord + px, cord - px, e), turn = 0.5 + 0.5 * sin(dot(r.xy, vec2(0.8, 0.6)) / (0.45 * cord) + 2.4 * f);
     vec3 warm = mirrorShine(mirrorTap(vec2(0.5), 7.0), mean), gold = mix(vec3(1.0), warm / max(max(warm.r, max(warm.g, warm.b)), 0.05), 0.75);
     col = mix(col, gold * sqrt(max(1.0 - e * e / (cord * cord), 0.0)) * mix(0.75, 0.50 + 0.55 * turn, seen), on);
-    finish(mirrorVoices(col, r, axis, axis.z));
+    finish(col);
 }

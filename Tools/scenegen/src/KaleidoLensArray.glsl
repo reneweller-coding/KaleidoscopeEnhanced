@@ -65,7 +65,7 @@ void main()
         seen = centreS + rot2((0.4 * (hc - 0.5)) * (1.0 - rl * rl)) * (p - centreS) / k;
     }
     vec2 kk = kfold(rot2(0.03 * sceneTime + 0.12 * audioAdvance) * seen, sides);
-    vec3 col = tone(imgLod(kk * 0.45 + vec2(0.5, 0.42), 0.6), fh);
+    vec3 col = tone(imgLod(mirrorPlay(kk) * 0.45 + mirrorWay(0.0) + vec2(0.5, 0.42), 0.6), fh);
     col += famLight(fh, 0.6, 0.6) * exp(-pow((rl - 1.0) / 0.03, 2.0)) * 0.25;
     col *= 0.8 + 0.2 * smoothstep(1.0, 0.7, rl);
     finish(col);

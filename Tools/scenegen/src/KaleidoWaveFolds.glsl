@@ -44,7 +44,7 @@ void main()
     float th = atan(p.y, p.x) + wave + turn;
     float a = abs(mod(th, sec) - 0.5 * sec);
     vec2 q = r * vec2(cos(a), sin(a));
-    vec3 col = tone(imgLod(q * 0.45 + vec2(0.5, 0.42), 0.6), fh);
+    vec3 col = tone(imgLod(mirrorPlay(q) * 0.45 + mirrorWay(0.0) + vec2(0.5, 0.42), 0.6), fh);
     // the wavy mirror lines catch a little light
     float edge = min(a, 0.5 * sec - a) * r;
     col += famLight(fh, 0.6, 0.6) * exp(-edge / 0.003) * 0.12;

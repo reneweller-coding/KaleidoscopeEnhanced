@@ -24,11 +24,9 @@ Scene2D/InfinitePhotoZoomAbyss.frag	uv2	vec2(fract(oct+1.0),fract(v))
 Scene2D/InkDropsFalling.frag	direct	vec2(hk,fract(hk*7.3))
 Scene2D/IrisPortalSequence.frag	direct	fract(puv)
 Scene2D/KPZGrowthFronts.frag	direct	uv+vec2(0.29,0.47)*mod(L,7.0)
-Scene2D/KaleidoBubbleSwarm.frag	direct	k*0.3+vec2(0.2+0.6*hc,0.3+0.4*fract(hc*9.1))
-Scene2D/KaleidoCubeUnfold.frag	direct	k*0.6+vec2(0.2+0.6*h,0.3+0.4*fract(h*3.7))
-Scene2D/KaleidoGeodesicGlide.frag	r	mod(r.x+0.045*sceneTime+1.0*sceneAdvance+0.5*period,period)-0.5*period
+Scene2D/KaleidoBubbleSwarm.frag	direct	mirrorPlay(k)*0.3+mirrorWay(hc)+vec2(0.2+0.6*hc,0.3+0.4*fract(hc*9.1))
+Scene2D/KaleidoCubeUnfold.frag	direct	mirrorPlay(k)*0.6+mirrorWay(h)+vec2(0.2+0.6*h,0.3+0.4*fract(h*3.7))
 Scene2D/KerrNewmanSingularity.frag	band	fract(atan(hit_p.z,hit_p.x)/6.2831853+audioAdvance*0.03*v_orb+dr*0.08)
-Scene2D/LangtonTurmiteHighways.frag	k	mod(c.r,m)
 Scene2D/LiftingScalesTunnel.frag	direct	vec2(mod(bi,M)/M,fract(bj*0.071))*0.8+0.1
 Scene2D/MalachiteBandedWaves.frag	direct	vec2(fract(b*0.137+idc*0.31),fract(b*0.311+0.2))*0.8+0.1
 Scene2D/MeshGradientSilk.frag	direct	vec2(0.15+0.7*fract(i*0.618034),0.2+0.6*fract(i*0.381966))

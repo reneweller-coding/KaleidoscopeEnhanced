@@ -170,18 +170,7 @@ vec4 pcBeat( vec2 id )
  **/
 float pcTilt( vec2 id, vec4 b )
 {
-    return 0.11 * b.y * ( pcK( id, 62.0 ) < 0.5 ? -1.0 : 1.0 );
-}
-/**  Its light: the high hit and the layer.
- *
- * @param b  What the music does to it (pcBeat()). (in)
- *
- * @return
- *   A factor for its light.
- **/
-float pcLit( vec4 b )
-{
-    return 1.0 + 0.28 * b.z + 0.26 * b.w;
+    return ( 0.20 * b.y - 0.07 * b.z ) * ( pcK( id, 62.0 ) < 0.5 ? -1.0 : 1.0 );
 }
 /**  How far the picture is taken apart, 0.3 (nearly whole) .. 1: a slow breath, so a broken photo finds together
  * again.
@@ -218,8 +207,7 @@ vec2 pcRings( vec2 p, float v )
     vec2  c = 0.22 * vec2( sin( 0.021 * T + 6.2832 * pcK( vec2( 1.0 ), 4.0 ) ), 0.7 * cos( 0.017 * T ) ), q = p - c;
     float r = length( q ) / w, k = floor( r ), f = r - k;
     gPcD = min( f, 1.0 - f ) * w;
-    vec4 b = pcBeat( vec2( k, 6.0 ) );
-    gPcS *= pcLit( b );
+    vec4  b = pcBeat( vec2( k, 6.0 ) );
     float an = 2.4 * br * ( pcH( vec2( k, 1.0 ), 5.0 ) - 0.5 ) + 0.16 * sin( 0.09 * T + 2.4 * k )
                + pcTilt( vec2( k, 6.0 ), b ) + 0.05 * b.x;
     return pcWhole( ( c + rot2( an ) * q ) * 0.78 );

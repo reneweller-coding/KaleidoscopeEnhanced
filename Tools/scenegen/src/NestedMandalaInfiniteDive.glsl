@@ -39,7 +39,7 @@ void main()
         float on = smoothstep(-px, px, e) * (1.0 - smoothstep(8.2, 9.1, deep)), band = audioSpectrumSlow[int(floor(24.0 * fract(h * 6.7)))];
         if (on > 0.0) {
             vec4 r = mirrorWedge(vec4(l * vec2(cos(a), sin(a)), deep, 0.0), n);
-            vec4 u = mirrorChamber(r, vec3(0.66, 0.20, 0.74), k, (h > 0.5 ? 1.0 : -1.0) * (0.02 * sceneTime + 0.2 * audioPhase), vec2(0.0157, 0.0133) * sceneTime + 40.0 * vec2(h, fract(9.0 * h)));
+            vec4 u = mirrorChamber(r, vec3(0.66, 0.20, 0.74), k, (h > 0.5 ? 1.0 : -1.0) * (0.02 * sceneTime + 0.40 * audioPhase), mirrorWay(h));
             vec3 v = mirrorShine(mirrorPhoto(u, mean), mean) * (0.80 + 0.6 * band);
             float rim = 0.030, bow = clamp(e / rim, 0.0, 1.0), lamp = 0.5 + 0.5 * dot(c / max(l, 1e-4), vec2(0.6, -0.8));
             v *= 1.0 - 0.45 * exp(-max(e - rim, 0.0) / 0.035);

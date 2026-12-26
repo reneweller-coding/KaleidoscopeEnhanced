@@ -9,8 +9,7 @@
  *   audioPhase        -> the analyser turns, and the crosses with it (integrated)
  *   audioAdvance      -> the rings grow outwards (integrated)
  *   audioSpectrumSlow -> the light of the crystals: each listens to a band of its own
- *   voiceP            -> the voices' roles behind the mirrors (mirrorVoices()): kick, snare, hi-hat, melody,
- *                        stereo, build-up and bar phase each light a part of the chamber; 0 = none
+ *   the drums, the bands -> the form of what lies in the chamber: it swells, twists and frets (mirrorPlay())
  *
  * Knobs: tubeP (which mirrors), cellP (how large the pattern is), pieceP (how much of the photo is in a
  * crystal), ringsP (few rings or many), needleP (smooth fans or needles), hueP.  Distinct from CellophanePolarized and
@@ -59,14 +58,14 @@ void main()
     float fine = mix(9.0, 26.0, needleP), out_ = 3.0 * far / axis.z;
     float needle = valueNoise2(way * fine + 30.0 * h + 0.35 * out_), hair = valueNoise2(way * fine * 3.1 + 11.0 * h.yx - 0.5 * out_);
     float ray = mix(needle, hair, 0.40 * smoothstep(0.02, 0.14, far));
-    float k = mirrorPiece(0.55 * axis.z, mix(0.25, 1.0, pieceP)), analyser = 0.085 * sceneTime + 0.30 * audioPhase;
-    vec4 u = mirrorChamber(vec4(q, r.z, r.w), vec3(0.0, 0.0, 0.6 * axis.z), k, 6.2831853 * h.x + 0.015 * sceneTime, 40.0 * h + vec2(0.013, 0.011) * sceneTime);
+    float k = mirrorPiece(0.55 * axis.z, mix(0.25, 1.0, pieceP)), analyser = 0.085 * sceneTime + 0.60 * audioPhase;
+    vec4 u = mirrorChamber(vec4(q, r.z, r.w), vec3(0.0, 0.0, 0.6 * axis.z), k, 6.2831853 * h.x + 0.015 * sceneTime, mirrorWay(h.x));
     vec3 c = mirrorShine(mirrorPhoto(u, mean), mean);
     float top = max(c.r, max(c.g, c.b)), low = min(c.r, min(c.g, c.b));
     c = mix(vec3(luma(c)), c, 1.25);
     vec3 turned = vec3(top + low) - c;                                              // the complement, as bright
     float thick = mix(26.0, 62.0, ringsP) * far / axis.z * 0.5 + 1.3 * (ray - 0.5) - 1.2 * audioAdvance - 0.05 * sceneTime + 6.2831853 * h.y;
-    float swap = 0.5 + 0.5 * sin(thick), over = 0.5 + 0.5 * sin(0.045 * sceneTime + 0.2 * audioPhase);
+    float swap = 0.5 + 0.5 * sin(thick), over = 0.5 + 0.5 * sin(0.045 * sceneTime + 0.40 * audioPhase);
     vec3 col = mix(c, turned, smoothstep(0.15, 0.85, mix(swap, 1.0 - swap, smoothstep(0.2, 0.8, over))) * 0.85);
     // the dark cross: no light where the needles lie along one of the polarisers
     float turn = 2.0 * (atan(q.y, q.x) - analyser), cross_ = sin(turn) * sin(turn);
@@ -75,5 +74,5 @@ void main()
     col *= 0.90 + 0.18 * sin(2.0 * thick);
     col *= smoothstep(0.0, 0.0035 + px, seam);
     col /= 1.0 + 0.30 * max(luma(col) - 0.6, 0.0);
-    finish(mirrorVoices(col, r, axis, axis.z));
+    finish(col);
 }

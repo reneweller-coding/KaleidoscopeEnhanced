@@ -67,7 +67,7 @@ void main()
     }
     vec2 seen = p + 3.0 * depth * g;                             // refraction: what is seen below is shifted
     vec2 k = kfold(rot2(0.03 * sceneTime + 0.12 * audioAdvance) * seen, sides);
-    vec3 col = tone(imgLod(k * 0.42 + vec2(0.5, 0.45), 0.6), fh);
+    vec3 col = tone(imgLod(mirrorPlay(k) * 0.42 + mirrorWay(0.0) + vec2(0.5, 0.45), 0.6), fh);
     col += famLight(fh, 0.6, 0.8) * glint.x * 0.5;
     finish(col);
 }

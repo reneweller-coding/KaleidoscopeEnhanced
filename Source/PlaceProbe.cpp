@@ -139,6 +139,36 @@ const std::unordered_map<std::string, std::pair<std::string, KnownS>> &table()
 }
 } // namespace
 
+uint32_t drumsAsLight( const std::string &scene )
+{
+    static const std::unordered_map<std::string, uint32_t> Table = []
+    {
+        std::unordered_map<std::string, uint32_t> t;
+        std::ifstream                             in( "../Engine/drum_light.tsv" );
+        std::string                               line;
+        while ( std::getline( in, line ) )
+        {
+            const size_t tab = line.find( '\t' );
+            if ( line.empty() || line[0] == '#' || tab == std::string::npos )
+                continue;
+            const std::string drums = line.substr( tab );
+            uint32_t          bits = 0u;
+            for ( int v : { musicpatch::KICK, musicpatch::SNARE, musicpatch::HAT } )
+                if ( drums.find( musicpatch::voice( v ).name ) != std::string::npos )
+                    bits |= 1u << v;
+            t[line.substr( 0, tab )] = bits;
+        }
+        return t;
+    }();
+    // "..\\Scene2D\\X.frag", "..\Scene2D\X.frag" and "../Scene2D/X.frag" are one file
+    const size_t dot = scene.rfind( ".frag" ), at = scene.find_last_of( "\\/" );
+    if ( at == std::string::npos || dot == std::string::npos || dot < at )
+        return 0u;
+    const std::string folder = scene.find( "Scene3D" ) != std::string::npos ? "Scene3D/" : "Scene2D/";
+    const auto        it = Table.find( folder + scene.substr( at + 1, dot - at - 1 ) );
+    return it == Table.end() ? 0u : it->second;
+}
+
 KnownS KnownS::of( const std::string &line, std::string &name, std::string &hash )
 {
     std::istringstream s( line );

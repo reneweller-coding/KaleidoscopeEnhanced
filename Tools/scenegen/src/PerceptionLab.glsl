@@ -15,8 +15,6 @@
  *   audioHarmAdvance -> the pattern's scale drifts to the next size with each harmonic change (integrated)
  *   audioSectionId/Age -> a new section re-rolls every stage
  *
- *   voiceP          -> the voices' roles (voiceRoles(), plan 26.11.2026): kick, snare, hi-hat, melody, stereo,
- *                      build-up and bar phase each light a part of the picture of their own; 0 = as before
  * Knobs: seedP (the acts' seed), scaleP (the pattern's size), strengthP (the contrast of the tone stairs), hueP.
 //@params seedP scaleP strengthP
 //@audio audioSwell audioHarmAdvance
@@ -165,5 +163,5 @@ void main()
             ws += gLabW[i];
         }
     }
-    finish(voiceRoles(max(col / max(ws, 1e-3), 0.0) * gLabShade, screenP()));
+    finish(max(col / max(ws, 1e-3), 0.0) * gLabShade);
 }

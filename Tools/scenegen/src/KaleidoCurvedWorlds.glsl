@@ -13,9 +13,7 @@
  *   sceneAdvance      -> the world drifts under the tube (integrated, bounded)
  *   audioPhase        -> the object chamber turns behind the mirrors (integrated)
  *   audioSpectrumSlow -> the light of every ring of tiles round the middle star
- *   voiceP            -> the voices' roles behind the mirrors (mirrorVoices()), so that every star shows
- *                        them: kick, snare, hi-hat, melody, stereo, build-up and bar phase each light a
- *                        part of the chamber; 0 = none
+ *   the drums, the bands -> the form of what lies in the chamber: it swells, twists and frets (mirrorPlay())
  *
  * Knobs: familyP (three or four petals round the other corners), startP (the first world), cellP (the
  * middle star's size), pieceP (how much of the photo the chamber shows), lossP (the light that a ring of
@@ -47,12 +45,12 @@ vec3 worldLight(vec2 q, vec2 w, vec3 mean)
     r = mirrorWorld(mirrorMove(r, 1.0 / size, 0.0, vec2(0.0)), w.x, w.y);
     float n = r.w;
     vec3 axis = mirrorWorldAxis(w.x, w.y);
-    vec2 wander = vec2(0.021, 0.017) * sceneTime + 6.28 * vec2(cellP, startP);
-    float piece = mirrorWiden(mirrorPiece(cell * axis.z, pieceP), wander);
-    vec4 u = mirrorChamber(r, axis, piece, 0.04 * sceneTime + 0.25 * audioPhase, wander);
+    vec2 wander = mirrorWay(0.0);
+    float piece = mirrorWiden(mirrorPiece(cell * axis.z, pieceP));
+    vec4 u = mirrorChamber(r, axis, piece, 0.04 * sceneTime + 0.50 * audioPhase, wander);
     mean = mirrorSeen(mean, piece, wander);
     vec3 col = mirrorShade(mirrorShine(mirrorForm(u, piece, mean) * mirrorPhoto(u, mean), mean), mean, mirrorLoss(n, lossP)) * mirrorOrder(n, 0.5 * bandP);
-    return mirrorVoices(col, r, axis, cell * axis.z);
+    return col;
 }
 
 /**  The world on one step of the ladder: up from the ball to the hyperbolic plane and down again.

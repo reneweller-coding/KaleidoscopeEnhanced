@@ -13,9 +13,7 @@
  *   audioKick, audioSnare -> a third of the shards flashes on the kick, another third on the snare
  *   audioMidSlow          -> how flat the shards lie: they tilt with the middle voices
  *   audioHarmAdvance      -> chord changes carry the photo behind the shards on (integrated)
- *   voiceP                -> the voices' roles behind the mirrors (mirrorVoices()), so that every star
- *                            shows them: kick, snare, hi-hat, melody, stereo, build-up and bar phase each
- *                            light a part of the chamber; 0 = none
+ *   the drums, the bands -> the form of what lies in the chamber: it swells, twists and frets (mirrorPlay())
  *
  * Knobs: tubeP (two mirrors with five, six or eight petals, or three mirrors with one of the three
  * triangles), sizeP (the shards' size), pieceP (how much of the photo a shard holds), cutP (their shapes),
@@ -43,7 +41,7 @@ void main()
     }
     vec3 mean = mirrorMean();
     float th = 0.11 * sceneTime + 1.1 * sceneAdvance, g = r.z / axis.z, px = 0.75 * g / resolution.y;
-    vec4 u = mirrorChamber(r, axis, mirrorPiece(axis.z, 0.3), -0.02 * sceneTime - 0.12 * audioPhase, vec2(0.021, 0.017) * sceneTime + 0.35 * audioHarmAdvance + 6.28 * vec2(cutP, sizeP));
+    vec4 u = mirrorChamber(r, axis, mirrorPiece(axis.z, 0.3), -0.02 * sceneTime - 0.24 * audioPhase, mirrorWay(0.0));
     vec3 col = mirrorShade(mirrorShine(mirrorPhoto(u, mean), mean), mean, mix(0.30, 0.62, groundP));
     // the chamber as a disc of radius 1, the shards from the lowest to the highest
     vec2 q = (r.xy - axis.xy) / axis.z;
@@ -60,7 +58,8 @@ void main()
         float lie = sin(1.3 * ps + 6.2831853 * h.w), lean = 0.80 + 0.20 * lie - 0.14 * tilt * (1.0 - lie * lie);
         z.y /= lean;
         // a shard: five cuts at uneven angles and distances
-        float s = size * mix(0.65, 1.1, h.w), e = -9.0;
+        float hit = h.x < 0.33 ? clamp(audioKick, 0.0, 1.0) : h.x < 0.66 ? clamp(audioSnare, 0.0, 1.0) : 0.0;   // it grows with its drum
+        float s = size * mix(0.65, 1.1, h.w) * (1.0 + 0.30 * hit), e = -9.0;
         for (int j = 0; j < 5; ++j) {
             float k = 1.2566371 * (float(j) + 0.55 * hash21(vec2(s1, float(j) + 20.0)));
             e = max(e, dot(z, vec2(cos(k), sin(k))) - s * mix(0.45, 0.85, hash21(vec2(s1, float(j) + 40.0))));
@@ -69,11 +68,10 @@ void main()
         col *= 1.0 - 0.55 * smoothstep(0.10, -0.03, e);        // its shadow on what lies below
         float on = 1.0 - smoothstep(-px, px, e);
         if (on <= 0.0) continue;
-        vec3 c1 = mirrorShine(mirrorPhoto(mirrorChamber(vec4(z, g, 0.0), vec3(0.0, 0.0, 0.5), piece, 6.2831853 * h.z, 40.0 * h.xy), mean), mean);
-        float flash = h.x < 0.33 ? clamp(audioKick, 0.0, 1.0) : h.x < 0.66 ? clamp(audioSnare, 0.0, 1.0) : 0.0;
-        c1 *= 0.86 + 0.28 * lie + 0.30 * flash;
+        vec3 c1 = mirrorShine(mirrorPhoto(mirrorChamber(vec4(z, g, 0.0), vec3(0.0, 0.0, 0.5), piece, 6.2831853 * h.z, mirrorWay(h.x)), mean), mean);
+        c1 *= 0.86 + 0.28 * lie;
         c1 *= 1.0 + 0.50 * exp(e / 0.030) - 0.55 * smoothstep(-0.012, 0.0, e);           // the cut edge: a bright bevel, a dark rim
         col = mix(col, c1 * (0.82 + 0.45 * luma(col)), 0.94 * on);
     }
-    finish(mirrorVoices(col, r, axis, axis.z));
+    finish(col);
 }

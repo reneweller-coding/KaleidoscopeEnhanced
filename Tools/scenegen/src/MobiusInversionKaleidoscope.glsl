@@ -32,15 +32,15 @@ void main()
     float scale = grow / k, far = length(q), h = hash21(vec2(j, 7.7)), band = audioSpectrumSlow[int(mod(5.0 * j + 60.0, 24.0))];
     vec3 mean = mirrorMean(), warm = mirrorShine(mirrorTap(vec2(0.5), 7.0), mean);
     warm = mix(vec3(1.0), warm / max(max(warm.r, max(warm.g, warm.b)), 0.05), 0.7);
-    vec2 wander = vec2(0.0167, 0.0143) * sceneTime + 40.0 * vec2(h, fract(9.0 * h));
+    vec2 wander = mirrorWay(h);
     float m = 4.0 + mod(j + 40.0, 3.0), edge = (s - far) / scale, lead = mix(0.0035, 0.0075, wireP), pxl = 0.75 / resolution.y;
     vec3 axis = s * vec3(0.52, 0.18, 0.55);
     vec4 r = mirrorWedge(vec4(rot2(-0.03 * sceneTime * (h + 0.4)) * q, scale, 0.0), m);
-    vec4 u = mirrorChamber(r, axis, mirrorPiece(0.17, mix(0.3, 1.0, pieceP)), 0.02 * sceneTime + 0.2 * audioPhase, wander);
+    vec4 u = mirrorChamber(r, axis, mirrorPiece(0.17, mix(0.3, 1.0, pieceP)), 0.02 * sceneTime + 0.40 * audioPhase, wander);
     vec3 col = mirrorShine(mirrorPhoto(u, mean), mean) * (0.85 + 0.6 * band) * (1.0 - 0.55 * exp(-max(edge - lead, 0.0) / (0.10 * s / scale)));
     // between the panes: the photo behind n mirrors, deep in the shade, and a bead where three circles leave room
     vec4 g = mirrorWedge(vec4(l / k * vec2(cos(an), sin(an)), scale, 0.0), n);
-    vec3 dark = mirrorShade(mirrorShine(mirrorPhoto(mirrorChamber(g, vec3(1.0, 0.0, 1.05 * s + 0.12), 0.30, 0.0, wander + 3.0), mean), mean), mean, 0.22);
+    vec3 dark = mirrorShade(mirrorShine(mirrorPhoto(mirrorChamber(g, vec3(1.0, 0.0, 1.05 * s + 0.12), 0.30, 0.0, -wander.yx), mean), mean), mean, 0.22);
     col = mix(dark, col, smoothstep(-pxl, pxl, edge));
     float ring = 1.0 - smoothstep(lead - pxl, lead + pxl, abs(edge));
     col = mix(col, warm * (0.30 + 0.50 * band) * (0.35 + 0.65 * sqrt(max(1.0 - edge * edge / (lead * lead), 0.0))), ring);

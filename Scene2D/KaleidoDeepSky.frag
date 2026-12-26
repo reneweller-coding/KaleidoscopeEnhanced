@@ -18,8 +18,7 @@
  *    audioPhase        -> the piece of sky turns (integrated)
  *    audioSpectrumSlow -> every depth of clouds and stars glows with a band of the spectrum of its own
  *    audioSwell        -> the light of the star in the middle of each rosette, and of the gas round it
- *    voiceP            -> the voices' roles behind the mirrors (mirrorVoices()): kick, snare, hi-hat, melody,
- *                         stereo, build-up and bar phase each light a part of the chamber; 0 = none
+ *    the drums, the bands -> the form of what lies in the chamber: it swells, twists and frets (mirrorPlay())
  *
  *  Knobs: tubeP (which triangle), cellP (how large a rosette is), gasP (how dense the clouds are), dustP (how
  *  much dust lies before them), starsP (how many stars), hueP.  Distinct from the nebula scenes (a sky as it
@@ -50,14 +49,6 @@ uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second,
 uniform float audioKick;             ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioSnare;            ///< Snare envelope, 0..1.
 uniform float audioHat;              ///< Hi-hat / cymbal onset envelope, 0..1.
-uniform float audioMelodyPitch;      ///< Pitch of the melody, 0..1 (60 .. 1200 Hz, searched above 150); held while none
-                                     ///< sounds.
-uniform float audioMelodyConf;       ///< How sure the analysis is that a melody sounds, 0..1 (0 for drums, noise and
-                                     ///< silence).
-uniform float audioStereoBal; ///< Where the weight of the sound sits: -1 left .. 0 centre (and mono) .. +1 right, a
-                              ///< second-long average.
-uniform float audioBuildUp;          ///< Build-up toward a drop, 0..1.
-uniform float audioBarPhase;         ///< Position within the current bar, 0..1.
 
 uniform float tubeP;  ///< Tube knob: which triangle, 0..1.
 uniform float cellP;  ///< Cell size knob, 0..1.
@@ -177,8 +168,6 @@ void finish( vec3 col )
     fragColor = vec4( clamp( t, 0.0, 1.0 ), 1.0 );
 }
 
-uniform float voiceP; ///< Strength of the voices' roles, 0..1 (0: the scene as it was; set by an expr element in the
-                      ///< preset).
 
 /**  The photo at a mip level, as imgLod() gives it, read only from the one photo that shows while the two do not
  * cross-fade.
@@ -351,49 +340,6 @@ vec3 mirrorShine( vec3 c, vec3 mean )
     return max( mix( vec3( l ), c, 1.18 ), 0.0 ) * g / ( 1.0 + 0.5 * max( g * l - 0.8, 0.0 ) );
 }
 
-/**  The voices of the music (the roles of voiceRoles()) behind the mirrors: their light lies in the chamber, so every
- * star of the picture shows it and the picture stays its own mirror image while the music plays.
- *
- * @param col   The light at this place. (in)
- * @param r     The ray between the mirrors, before mirrorChamber(). (in)
- * @param axis  The tube's axis and the circle that holds all places between the mirrors: xy, z the radius. (in)
- * @param s     The chamber's radius on the screen (of the picture's height), as for mirrorPiece(). (in)
- *
- * @return
- *   The light with the voices; col itself while voiceP is 0.
- *
- * The kick pulses the bright form, the snare lights a ring round the chamber's middle, the hi-hat fine glints, the
- * melody's height a soft band, the stereo balance the one or the other side, the build-up tightens the light round the
- * middle, and once per bar a beam wanders round it: in the picture the petals open and close in light.
- **/
-vec3 mirrorVoices( vec3 col, vec4 r, vec3 axis, float s )
-{
-    if ( voiceP <= 0.0 )
-        return col;
-    float k = clamp( voiceP, 0.0, 1.0 );
-    vec2  q = ( r.xy - axis.xy ) / axis.z;
-    float l = length( q );
-    col *= 1.0 + 0.14 * k * clamp( audioKick, 0.0, 1.0 ) * smoothstep( 0.15, 0.7, luma( max( col, 0.0 ) ) );
-    float e = l - 0.55 - 0.12 * sin( 0.21 * sceneAdvance + 0.4 );
-    col *= 1.0 + 0.32 * k * clamp( audioSnare, 0.0, 1.0 ) * exp( -e * e / 0.045 );
-    // glints at round, jittered points, 1/90 of the height apart in the middle of the picture; gone where they get too
-    // small
-    vec2  g = 90.0 * s * q, c = floor( g ), f = fract( g ) - 0.5 - 0.5 * ( hash22( c ) - 0.5 );
-    float glint = step( 0.84, hash21( c + 17.0 ) ) * smoothstep( 0.24, 0.06, length( f ) )
-                  * ( 1.0 - smoothstep( 1.2, 2.2, r.z * s / axis.z ) );
-    col *= 1.0
-           + 0.9 * k * clamp( audioHat, 0.0, 1.0 ) * glint
-                 * ( 0.5 + 0.5 * sin( 6.2831853 * hash21( c + 5.0 ) + 0.9 * sceneAdvance ) );
-    float h = q.y - mix( -0.7, 0.7, clamp( audioMelodyPitch, 0.0, 1.0 ) );
-    col *= 1.0 + 0.20 * k * clamp( audioMelodyConf, 0.0, 1.0 ) * exp( -h * h / 0.05 );
-    col *= 1.0 + 0.16 * k * clamp( audioStereoBal, -1.0, 1.0 ) * clamp( q.x, -1.0, 1.0 );
-    float b = k * clamp( audioBuildUp, 0.0, 1.0 );
-    col = max( mix( vec3( 0.3 ), col, 1.0 + 0.35 * b ), 0.0 ) * ( 1.0 - 0.35 * b * smoothstep( 0.4, 1.1, l ) );
-    float beam = pow( 0.5 + 0.5 * cos( atan( q.y, q.x + 1e-6 ) - 6.2831853 * audioBarPhase ), 4.0 )
-                 * smoothstep( 0.1, 0.5, l );
-    return col * ( 1.0 + 0.24 * k * beam * smoothstep( 0.03, 0.2, audioLevel ) );
-}
-
 /**  Noise in several sizes, each turned against the one before.
  *
  * @param p  The place. (in)
@@ -505,5 +451,5 @@ void main()
                 + 0.05 * exp( -far / 0.045 ) );
     col += own * star * ( 0.9 + 0.5 * swell );
     col *= pow( 0.955, r.w );
-    finish( mirrorVoices( col, r, axis, axis.z ) );
+    finish( col );
 }

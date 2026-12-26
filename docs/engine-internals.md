@@ -17157,7 +17157,7 @@ a second, down in one to two.  Some 1,500 scenes light something with `audioKick
 kicks on a swelling bass.  Nine to twelve chord pulses a minute on the three drones, one per change on the made-up one of
 the self test.  `audioHarmAdvance` counts a drone's changes at a third (about 5 a minute, a dance track 0 to 3).
 
-**4. The music's light** (`Source/MusicLight.h`, `Engine/Present.frag`): light on the finished picture, no motion, no colour,
+**4. The music's light** (removed on 26.12.2026, section 143) (`Source/MusicLight.h`, `Engine/Present.frag`): light on the finished picture, no motion, no colour,
 so the labs that show the photo's own colours stay what they are.
 
 - *Drums at their own places*: the kick from below, the snare on the rim, the hi-hat on the fine bright grain -- and only
@@ -18146,7 +18146,7 @@ keep angles, so the one number for the growth *is* the photo's mip level.  No de
 * The photo decides how much of it a chamber shows.  Half a photo of splinters in a small chamber is noise, a corner of a watercolour is
   nothing: `mirrorPiece()` takes about as much as the chamber is large on the screen, less of a photo of small things, more of one of broad
   masses (`mirrorGrain()` looks at six places), and `mirrorWiden()` more where the photo is plain or dark.
-* `mirrorVoices()` puts the voices of the music (kick, snare, hi-hat, melody, stereo, build-up, bar) into the chamber, not onto the screen: every
+* (Removed on 26.12.2026, section 143: `mirrorPlay()` moves the chamber's things instead.)  `mirrorVoices()` puts the voices of the music (kick, snare, hi-hat, melody, stereo, build-up, bar) into the chamber, not onto the screen: every
   star shows them, and the picture stays its own mirror image while the music plays.  The entry has `voiceP` = 1 for it.
 * The names hold "mirror" on purpose: the modulation leaves such functions alone (`ShaderModScan.h`), mirrors at moved angles close to nothing.
 
@@ -19278,6 +19278,8 @@ is forgotten.  Exports never read or write it: a video would come out differentl
 
 ## 26.12.2026 (138): the hi-hats and the timbre of a drone get a light of their own
 
+*Removed the same day, section 143: no light is laid over a picture any more.*
+
 Of all the music's voices two were still hard to see (measured on 24.12.2026, section 114): the hi-hats in half of the
 windows, a drone's timbre in hardly any.  Both hung on one thing, the grain that is brighter than its surroundings, and
 many pictures have none.
@@ -19536,3 +19538,42 @@ Seven files, all with a fixed scale (Craft.frame), so the scenes know every plac
   flashed.  The ring turns once in forty seconds now in every scene, and no camera stands at its rim.
 * A normal export (300 s of show at 24 pictures a second, 960x540, fresh shader cache) took 49 s and reported nothing.
 * Not measured: the scenes' `gpuMs` (0.60 is an estimate; Tools/sync_scene_measures.py writes the real ones).
+
+## 26.12.2026 (143): the music inside the shader, and kaleidoscopes that travel
+
+The author's verdict on v1.24.0: the reaction to the music was bright specks over the picture, and the kaleidoscopes
+stood nearly still, where the first one of 2015 went *through* its photo.  Both were true.  The reactivity had been
+measured as a change of brightness, and light had been laid over the finished picture until the number was good.
+
+### No light over a picture
+
+* Gone are `Source/MusicLight.h`, its half of `Engine/Present.frag` with the setting `musicLight`, `voiceRoles()` with the
+  knob `voiceP` in the labs and chain scenes (866 lines in the presets), `mirrorVoices()` and `pcLit()`, and the step of
+  brightness the present pass gave the whole picture on a beat.  What is left there follows the loudness and the swell.
+* **A light is no answer.**  The music plays a scene's own knobs and constants (section 120) and leaves out the voices a
+  scene shows itself.  A scene counted as showing the kick as soon as its source used `audioKick` -- and in 484 of 1,221
+  such scenes the kick only makes something brighter (55 of 184 for the snare, 5 of 78 for the hi-hat).
+  `Tools/drum_light.py` reads that from the shaders: it follows a drum's uniform from statement to statement, and if it
+  ends only as a factor or a summand of a colour, `Engine/drum_light.tsv` names scene and drum.  These drums do not count as shown
+  (`placeprobe::drumsAsLight()`), and the scene gets three tenths of them, so that the flash does not hide the form.
+  CI holds the table against the shaders (`--check`).
+* **The kick chooses first.**  Of the hits any could get the first place in a scene, by the dice; in a dance track the kick
+  often had none.  It goes first now, a place that only lights things counts a fifth (it was half), and a full hit may
+  move things by 3.5 % of the height (it was 1.5 %); a kick may play two places.  The bounds for whatever moves the picture as a whole are as before:
+  no camera follows a drum.
+
+### Kaleidoscopes that travel (`Tools/scenegen/mirror_lib.glsl`)
+
+* `mirrorWay(id)` is the place a chamber has reached on the photo.  It goes on and never comes back: the photo has no end (section 126),
+  so the way needs none.  The pace is a little time, the music's advance and, in a drone, its changes of harmony, so
+  a beat drives it and a calm piece lets it drift.  Before, the chamber swung to and fro by a few hundredths of the photo.
+* Where it begins and goes comes from `startSeed`, three numbers of the activation.  They are neither the scene's knobs nor
+  anything the modulation reaches: a direction that turns by a degree is a leap of photos once the way is long.
+  Several chambers of one picture take `id` 0..1 apart and so go their own ways.
+* `mirrorPlay(q)` is what the music does, inside the chamber and before the mirrors: the kick swells the things in the
+  middle, the snare twists them, four bands of the spectrum bend them, the hi-hat frets their edges.  Every star shows
+  it, and the symmetry stays exact, for the mirrors and the rim do not move.
+* The kaleidoscope worlds of the 2D chain lab do the same (`Engine/ChainPass/Kaleido.frag`, `ChainPasses::bindPlay()`), the pieces of the
+  labs wander through three times as much of the photo, and twelve older kaleidoscopes travel as well.
+* The first of 2015 took 3 to 13 seconds to fill its wedge with something new.  That is the measure: how long until the
+  picture shows other things, not how much brighter it gets.

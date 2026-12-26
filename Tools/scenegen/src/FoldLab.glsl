@@ -13,8 +13,6 @@
  *   audioSwell      -> the fold angle: the sheet folds as the music swells and opens in the piano
  *   audioPhase      -> the lamp's turn and the wave's travel (integrated)
  *   audioSectionId/Age -> a new section re-rolls every stage (a new fold pattern)
- *   voiceP          -> the voices' roles (voiceRoles(), plan 26.11.2026): kick, snare, hi-hat, melody, stereo,
- *                      build-up and bar phase each light a part of the picture of their own; 0 = as before
  *   depthLook 4     -> the subject anchor (plan M2, 26.11.2026): each photo is sampled shifted by its own
  *                      subject's offset from the centre (photoFocus; none without a sure subject), so the
  *                      lab's centre shows the subject; 0 = the old look
@@ -162,5 +160,5 @@ void main()
     col = max(col / max(ws, 1e-3), 0.0) * 1.1;
     if (depthLook > 5.5)   // look 6: the subject anchor and frequency by depth (plan P3, 27.11.2026)
         col = freqDepth(col, phD, screenP(), imgLod(screenP() * 0.5 + 0.5, 6.0), int(clamp(depthVar, 0.0, 99.0) + 0.5));
-    finish(voiceRoles(col * gLabShade, screenP()));
+    finish(col * gLabShade);
 }

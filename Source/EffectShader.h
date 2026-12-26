@@ -1598,6 +1598,7 @@ protected:
     /**  Builds the geometry as it is at another moment, for a scene whose geometry a program makes. */
     virtual void                                buildBench( float, float ) {}
     mutable uint32_t m_modOwn = 0u; ///< The voices the scene shows itself (musicpatch::ownVoices()).
+    uint32_t m_drumsDim = 0u;       ///< The drums that only light the scene up (placeprobe::drumsAsLight()).
     musicpatch::Patch                           m_musicPatch;     ///< Which voice plays which place.
     AuditionS                                   m_audition;       ///< What the places do.
     int m_probeDraws = 0;                                ///< Draws of this activation until probePlaces() is due.

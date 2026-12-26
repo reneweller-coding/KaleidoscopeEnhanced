@@ -31,20 +31,27 @@ uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
-uniform float sceneTime;        ///< Seconds since this scene was activated.
-uniform float sceneAdvance;     ///< The music's advance since this scene was activated (integrated, never jumps).
-uniform float audioAdvance;     ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                ///< backwards).
-uniform float audioLevel;       ///< Overall loudness, 0..1.
-uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
-                                ///< 0..1 level.
-uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioBassSlow;    ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
-uniform float audioMidSlow;     ///< The middle band over about a second, 0..1: geometry may follow it (rule V7d).
-uniform float audioHighSlow;    ///< The high band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float sceneTime;             ///< Seconds since this scene was activated.
+uniform float sceneAdvance;          ///< The music's advance since this scene was activated (integrated, never jumps).
+uniform float audioAdvance;          ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                     ///< backwards).
+uniform float audioLevel;            ///< Overall loudness, 0..1.
+uniform float audioValence;          ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
+uniform float audioPhase;            ///< Rotation phase driven by the music (integrated, never jumps).
+uniform float audioBassSlow;         ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float audioMidSlow;          ///< The middle band over about a second, 0..1: geometry may follow it (rule V7d).
+uniform float audioHighSlow;         ///< The high band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
                                 ///< back).
+uniform float audioKick;             ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioSnare;            ///< Snare envelope, 0..1.
+uniform float audioHat;              ///< Hi-hat / cymbal onset envelope, 0..1.
+uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (rule
+                                     ///< V7d).
+uniform vec3 startSeed; ///< Three random numbers of this activation (seed1 .. seed3 of the formulas): neither the music
+                        ///< nor the " "modulation moves them, as they move the knobs.
 
 uniform float petalP; ///< Petal knob: the fewest petals, three to six, 0..1.
 uniform float ringP;  ///< Ring knob, 0..1.
@@ -65,6 +72,31 @@ vec2 mirrorUV( vec2 uv )
 {
     return 1.0 - abs( fract( uv * 0.5 ) * 2.0 - 1.0 );
 }
+uniform sampler2D texEndless0; ///< The photo in tex0 with its surroundings
+uniform sampler2D texEndless1; ///< The photo in tex1 with its surroundings
+uniform vec4      endlessAmt;  ///< How much of its tile each of the four shows, 0 (mirrored at the edge) .. 1
+
+/**  The photo t at uv, e its tile and on how much of that it shows.
+ *
+ * @param t    The photo. (in)
+ * @param e    Its tile of 2 x 2 photos. (in)
+ * @param on   How much of that it shows, 0..1. (in)
+ * @param uv   The point. (in)
+ * @param lod  The mip level. (in)
+ *
+ * @return
+ *   The colour, and the depth map (w).
+ **/
+vec4 photoTap( sampler2D t, sampler2D e, float on, vec2 uv, float lod )
+{
+    float w = on;
+    vec4  c = vec4( 0.0 );
+    if ( w < 1.0 )
+        c = textureLod( t, mirrorUV( uv ), lod ) * ( 1.0 - w );
+    if ( w > 0.0 )
+        c += textureLod( e, 0.5 * uv, lod ) * w;
+    return c;
+}
 /**  The photo at a mip level: lod 0 is full detail, ~4 a soft field, ~7 broad masses.
  *
  * @param uv   Coordinate in the photo (mirror-repeated outside 0..1). (in)
@@ -75,8 +107,9 @@ vec2 mirrorUV( vec2 uv )
  **/
 vec3 imgLod( vec2 uv, float lod )
 {
-    uv = mirrorUV( uv );
-    return ( interpolation * textureLod( tex0, uv, lod ) + ( 1.0 - interpolation ) * textureLod( tex1, uv, lod ) ).rgb;
+    return ( interpolation * photoTap( tex0, texEndless0, endlessAmt.x, uv, lod )
+             + ( 1.0 - interpolation ) * photoTap( tex1, texEndless1, endlessAmt.y, uv, lod ) )
+        .rgb;
 }
 /**  Luminance of a colour (Rec. 601 weights).
  *
@@ -135,9 +168,9 @@ void finish( vec3 col )
 vec3 mirrorTap( vec2 p, float l )
 {
     if ( interpolation >= 1.0 )
-        return textureLod( tex0, p, l ).rgb;
+        return photoTap( tex0, texEndless0, endlessAmt.x, p, l ).rgb;
     if ( interpolation <= 0.0 )
-        return textureLod( tex1, p, l ).rgb;
+        return photoTap( tex1, texEndless1, endlessAmt.y, p, l ).rgb;
     return imgLod( p, l );
 }
 
@@ -270,36 +303,86 @@ float mirrorPiece( float s, float k )
     return clamp( s * max( mix( 0.62, 1.20, k ) * mirrorGrain(), mix( 0.55, 0.80, k ) ), 0.09, 0.485 );
 }
 
-/**  A larger piece where the photo is plain or dark: a chamber in an even sky, in the white of a watercolour or in
- * its night shows no pattern, so it takes in more until something lies in it.
+/**  A larger piece where the photo as a whole is plain or dark: a chamber in an even sky, in the white of a
+ * watercolour or in its night shows no pattern, so it takes in more.
  *
  * @param k  The chamber's radius on the photo (mirrorPiece(), which has to come first). (in)
- * @param w  The wandering's two phases, as for mirrorChamber(). (in)
  *
  * @return
- *   The radius, up to twice as large; it follows the wandering slowly.
+ *   The radius, up to one and a half times as large.
  *
- * The size must not twitch when the chamber passes over a star or a line, so it follows the mean over a stretch of the
- * way: seven places from one radian of the wandering behind the chamber to one ahead of it, each seen only in broad
- * fields.  What lies in a place counts by its light and its drawing; the fine drawing counts for the photo as a whole
- * (gMirrorFine, which does not change on the way), for a heap of splinters looks plain in broad fields and is not.  A
- * running picture gets a middle size: a lamp that passes in it must not pump the chamber.
+ * Seven places spread over the photo tell, each seen only in broad fields.  What lies in a place counts by its light
+ * and its drawing; the fine drawing counts for the photo as a whole (gMirrorFine), for a heap of splinters looks plain
+ * in broad fields and is not.  The size belongs to the photo and not to the place the chamber has come to: it travels,
+ * and one that grew over every empty spot would pump.  A running picture gets a middle size.
  **/
-float mirrorWiden( float k, vec2 w )
+float mirrorWiden( float k )
 {
     if ( photoLives > 0.5 )
         return min( 1.3 * k, 0.485 );
     float all = max( mirrorLight( vec2( 0.5 ), 10.0 ), 0.02 ), much = 0.0;
     for ( int i = 0; i < 7; ++i )
     {
-        float s = 0.3333333 * float( i ) - 1.0, a = 2.3999632 * float( i );
-        vec2  c = 0.5 + ( 0.495 - k ) * sin( w + s * vec2( 1.0, 0.9 ) ),
+        float a = 2.3999632 * float( i );
+        vec2  c = fract( 0.5 + float( i ) * vec2( 0.7548777, 0.5698403 ) ),
               e = max( 0.6 * k, 0.11 ) * vec2( cos( a ), sin( a ) );
         float m = mirrorLight( c, 9.0 ),
               d = abs( mirrorLight( c + e, 7.5 ) - m ) + abs( mirrorLight( c - e, 7.5 ) - m );
         much += smoothstep( 0.2, 0.7, m / all ) * max( smoothstep( 0.0, 0.16, d / ( 2.0 * m + 0.14 ) ), gMirrorFine );
     }
-    return min( k * mix( 2.0, 1.0, 0.1428571 * much ), 0.485 );
+    return min( k * mix( 1.5, 1.0, 0.1428571 * much ), 0.485 );
+}
+
+/**  The way of the chamber: it travels THROUGH the photo, on and on, so that new things keep coming in at one mirror
+ * and go out at the other.
+ *
+ * @param id  Which chamber of the picture, 0..1: every one begins somewhere else and takes a way of its own. (in)
+ *
+ * @return
+ *   Where the chamber's middle is, in photos.
+ *
+ * The first kaleidoscope of 2015 swept its wedge over the whole photo and had it filled anew within seconds; those of
+ * December 2026 swayed by a twentieth of the photo within minutes and seemed to stand still (26.12.2026). The way has
+ * no end: beyond its edge the photo goes on with pieces of itself (photoTap()).  It winds a little, so that it comes by
+ * the same place at another height each time.  The music sets the pace -- a lively piece carries the chamber three
+ * times as fast as a drone, a change of the harmony a step ahead -- and nothing ever carries it back.
+ *
+ * Where it begins and where it goes belongs to one start of the scene (startSeed) and not to the scene's knobs: the
+ * music plays those, and a direction that turns a little is a leap of photos once the way is long.
+ **/
+vec2 mirrorWay( float id )
+{
+    float s = 0.018 * sceneTime + 0.30 * sceneAdvance + 0.05 * audioHarmAdvance, a = 6.2831853 * ( id + startSeed.x );
+    vec2  d = vec2( cos( a ), sin( a ) );
+    return vec2( 4.7 * startSeed.y + 3.1 * id, 5.3 * startSeed.z + 7.7 * id ) + s * d
+           + 0.15 * sin( 2.3 * s + 6.0 * startSeed.y ) * vec2( -d.y, d.x );
+}
+
+/**  What the music does to the things in the chamber: it changes their form, and through the mirrors the form of
+ * every star.
+ *
+ * @param q  The place in the chamber, a disc of radius 1. (in)
+ *
+ * @return
+ *   The place whose things are seen there.
+ *
+ * The mirrors stand still, so does the rim: no beat moves the picture as a whole. - the kick brings what lies in the
+ * middle nearer, so that the petals swell; - the snare turns the middle against the rim; - the hi-hat frets every edge;
+ * - the glass lies in waves, one for each part of the spectrum: long ones by the bass, short ones by the treble; they
+ * wander with the music and are gone in silence.
+ **/
+vec2 mirrorPlay( vec2 q )
+{
+    float heart = 1.0 - smoothstep( 0.0, 1.3, length( q ) ), t = 0.34 * clamp( audioSnare, 0.0, 1.0 ) * heart;
+    q = ( 1.0 - 0.24 * clamp( audioKick, 0.0, 1.0 ) * heart ) * ( cos( t ) * q + sin( t ) * vec2( -q.y, q.x ) );
+    for ( int i = 0; i < 4; ++i )
+    {
+        float k = float( i ), f = 2.4 * exp2( 0.8 * k ), a = 2.4 * k + 0.6;
+        vec2  d = vec2( cos( a ), sin( a ) ); // across its way: a wave shears and never zooms
+        q += 0.34 / f * clamp( audioSpectrumSlow[2 + 7 * i], 0.0, 1.0 )
+             * sin( f * dot( d, q ) + 1.9 * k + 1.6 * sceneAdvance ) * vec2( -d.y, d.x );
+    }
+    return q + 0.012 * clamp( audioHat, 0.0, 1.0 ) * sin( 26.0 * q.yx + vec2( 0.0, 1.7 ) );
 }
 
 /**  The object chamber at the tube's end: where in the photo a place between the mirrors looks.
@@ -308,17 +391,17 @@ float mirrorWiden( float k, vec2 w )
  * @param c  The tube's axis and the circle that holds all places between the mirrors: xy, z the radius. (in)
  * @param k  The circle's radius on the photo, up to 0.5. (in)
  * @param a  The chamber's turn. (in)
- * @param w  The wandering's two phases: only their sines count. (in)
+ * @param w  Where it is: the place its middle looks at, in photos from the photo's middle. (in)
  *
  * @return
  *   The ray on the photo.
  *
- * The chamber turns round the tube's axis and wanders over the photo, and never reaches the photo's border.
+ * The chamber turns round the tube's axis and travels through the photo (mirrorWay()), and the music moves what lies in
+ * it (mirrorPlay()).
  **/
 vec4 mirrorChamber( vec4 r, vec3 c, float k, float a, vec2 w )
 {
-    float s = k / c.z;
-    return vec4( 0.5 + ( 0.495 - k ) * sin( w ) + s * ( rot2( a ) * ( r.xy - c.xy ) ), r.z * s, r.w );
+    return vec4( 0.5 + w + k * ( rot2( a ) * mirrorPlay( ( r.xy - c.xy ) / c.z ) ), r.z * k / c.z, r.w );
 }
 
 /**  How much brighter mirrorShine() makes a photo: a dark one up to 2.6 times, a pale one 0.8 times.
@@ -382,17 +465,17 @@ vec3 mirrorPhoto( vec4 r, vec3 mean )
  *
  * @param mean  The photo's mean colour (mirrorMean()). (in)
  * @param k     The chamber's radius on the photo, as given to mirrorChamber(). (in)
- * @param w     The wandering's two phases, as given to mirrorChamber(). (in)
+ * @param w     Where the chamber is, as given to mirrorChamber(). (in)
  *
  * @return
  *   The colour, for mirrorShine() and mirrorShade() in place of the photo's mean.
  *
  * All of the picture is made of the one chamber, so exposing for it (mirrorShine()) is even over the frame and as slow
- * as the wandering; without it a chamber in a dark corner of the photo is a dark screen for half a minute.
+ * as the way through the photo; without it a chamber in a dark corner of the photo is a dark screen for half a minute.
  **/
 vec3 mirrorSeen( vec3 mean, float k, vec2 w )
 {
-    vec2  c = 0.5 + ( 0.495 - k ) * sin( w );
+    vec2  c = 0.5 + w;
     float l = log2( 1024.0 * k ) - 1.0;
     vec3  s = mirrorTap( c, l );
     for ( int i = 0; i < 4; ++i )
@@ -426,9 +509,9 @@ void main()
     vec2  p = screenP();
     float n = 3.0 + floor( 3.99 * petalP ), ring = mix( 0.44, 0.62, ringP ),
           go = 0.021 * sceneTime + 0.32 * sceneAdvance;
-    vec2  wander = vec2( 0.0171, 0.0143 ) * sceneTime + 0.3 * audioHarmAdvance + 6.28 * vec2( ringP, pieceP );
+    vec2  wander = mirrorWay( 0.0 );
     vec3  axis = vec3( 0.5 * ring, 0.12 * ring, 0.56 * ring ), mean = mirrorMean();
-    float piece = mirrorWiden( mirrorPiece( axis.z, pieceP ), wander );
+    float piece = mirrorWiden( mirrorPiece( axis.z, pieceP ) );
     mean = mirrorSeen( mean, piece, wander );
     const float Wide = 0.55; // from one round mirror to the next, as a logarithm
     vec3        col = vec3( 0.0 ), lit = vec3( 0.85 ) + 0.45 * vec3( audioBassSlow, audioMidSlow, audioHighSlow );
@@ -441,7 +524,7 @@ void main()
               in1 = abs( mod( out1 + Wide, 2.0 * Wide ) - Wide );
         r.xyz *= exp( -in1 - out1 );
         r.w += ceil( out1 / Wide );
-        vec4 u = mirrorChamber( r, axis, piece, 0.022 * sceneTime + 0.15 * audioPhase, wander );
+        vec4 u = mirrorChamber( r, axis, piece, 0.022 * sceneTime + 0.30 * audioPhase, wander );
         col[i] = lit[i] * mirrorShine( mirrorPhoto( u, mean ), mean )[i];
     }
     finish( col );

@@ -36,7 +36,6 @@
 
 #include "glcore.h"
 #include "AudioFeatures.h"
-#include "MusicLight.h"
 
 /** @class PresentPass
  *
@@ -420,8 +419,6 @@ public:
         float stereoPhoto = 0.f; ///< Share of the photo's real depth in the stereo's depth (slewed; 0 = the old guess).
         float photoWin[2] = { 0.f, 1.f }; ///< Window depth of the photo's near end (depth 1) and far end (depth 0).
         // rays (27.11.2026): light shafts through the photo's depth, read from sceneDepthTex like the parallax.
-        const MusicLight::Out *music = nullptr; ///< The music's light (MusicLight.h); null = none.
-
         float raysP = 0.f; ///< Strength of the light shafts through a photo's depth (slewed by the caller; 0 = off).
     };
 
@@ -492,9 +489,6 @@ private:
     GLint  m_presentTexUni = -1;   ///< Uniform location: source frame texture ("tex").
     GLint  m_presentResUni = -1;   ///< Uniform location: display resolution ("resolution").
     GLint  m_presentScaleUni = -1; ///< Uniform location: combined brightness scale ("scale").
-    GLint  m_presentMusicUni[7] = { -1, -1, -1, -1,
-                                    -1, -1, -1 }; ///< Uniform locations: "musicHit", "musicLean", "musicWaveA",
-                                                  ///< "musicWaveB", "musicPart".
     GLint m_presentCentroidUni = -1;              ///< Uniform location: audio spectral centroid ("audioCentroid").
     GLint m_presentValenceUni = -1;               ///< Uniform location: audio valence ("audioValence").
     GLint m_presentArousalUni = -1; ///< Uniform location: audio arousal ("audioArousal"); canon: arousal drives

@@ -19,8 +19,6 @@
  *   audioAdvance    -> the word goes on: the music's own advance makes the next move (integrated)
  *   audioSwell      -> how deep the shadow lies along the edge of a part that is turning
  *   audioSectionId/Age -> a new section re-rolls every stage (another puzzle, another word)
- *   voiceP          -> the voices' roles (voiceRoles()): kick, snare, hi-hat, melody, stereo, build-up and bar phase
- *                      each light a part of the picture of their own; 0 = none
  *
  * Knobs: seedP (the walk's seed), cellP (the size of the parts), turnP (how far a move turns), hueP.
 //@params seedP cellP turnP
@@ -252,5 +250,5 @@ void main()
         }
     }
     photoDepthOut(dsum / max(ws, 1e-3));
-    finish(voiceRoles(max(col / max(ws, 1e-3), 0.0) * 1.12 * gLabShade, screenP()));
+    finish(max(col / max(ws, 1e-3), 0.0) * 1.12 * gLabShade);
 }

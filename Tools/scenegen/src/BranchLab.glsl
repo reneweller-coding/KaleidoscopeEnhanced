@@ -16,8 +16,6 @@
  *   audioSwell      -> how clearly one leaf leads the others: soft passages blend, loud ones cut crisply
  *   audioPhase      -> the turn of the branches against each other (integrated)
  *   audioSectionId/Age -> a new section re-rolls every stage
- *   voiceP          -> the voices' roles (voiceRoles()): kick, snare, hi-hat, melody, stereo, build-up and bar phase
- *                      each light a part of the picture of their own; 0 = none
  *
  * Knobs: seedP (the walk's seed), spreadP (how far the branches lie apart), leadP (how clearly one leaf leads), hueP.
 //@params seedP spreadP leadP
@@ -209,5 +207,5 @@ void main()
         }
     }
     photoDepthOut(dsum / max(ws, 1e-3));
-    finish(voiceRoles(max(col / max(ws, 1e-3), 0.0) * 1.1 * gLabShade, screenP()));
+    finish(max(col / max(ws, 1e-3), 0.0) * 1.1 * gLabShade);
 }

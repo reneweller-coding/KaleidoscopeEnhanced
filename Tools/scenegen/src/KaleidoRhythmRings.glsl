@@ -10,8 +10,7 @@
  *   audioKick, audioSnare, audioHat, audioOnset -> the size of the gems, remembered over the bars
  *   audioBarPhase -> the ring of light, which runs from the middle to the rim
  *   audioPhase    -> the photo behind the gems turns (integrated)
- *   voiceP        -> the voices' roles behind the mirrors (mirrorVoices()): kick, snare, hi-hat, melody,
- *                    stereo, build-up and bar phase each light a part of the chamber; 0 = none
+ *   the drums, the bands -> the form of what lies in the chamber: it swells, twists and frets (mirrorPlay())
  *
  * Knobs: petalsP (three to six petals), pieceP (how much of the photo a gem holds), sizeP (the gems' size),
  * groundP (the light behind them), wireP (the wires between them), hueP.  Distinct from EuclideanRhythmMandala
@@ -71,8 +70,8 @@ void main()
     vec4 r = mirrorWedge(mirrorRay(p), n);
     vec3 axis = corner * vec3(0.5, 0.2, 0.56), mean = mirrorMean();
     float far = max(length(r.xy), 1e-4), z = log(far / First), ang = atan(r.y, r.x), at = z / StepWay, px = 1.0 / (resolution.y * far);
-    vec2 wander = vec2(0.0181, 0.0149) * sceneTime + 6.28 * vec2(pieceP, sizeP);
-    float turn = 0.02 * sceneTime + 0.15 * audioPhase, head = 16.0 * audioBarPhase;
+    vec2 wander = mirrorWay(0.0);
+    float turn = 0.02 * sceneTime + 0.30 * audioPhase, head = 16.0 * audioBarPhase;
     float ends = smoothstep(0.0, 1.0, head) * smoothstep(16.0, 14.8, head), ring = ends * exp(-0.55 * (at - head) * (at - head));
     vec4 u = mirrorChamber(r, axis, mirrorPiece(axis.z, 0.55), turn, wander);
     vec3 col = mirrorShine(mirrorPhoto(vec4(u.xy, max(u.z, 0.045), u.w), mean), mean) * mix(0.14, 0.34, groundP) * (0.75 + 1.1 * ring);
@@ -102,7 +101,7 @@ void main()
     if (on > 0.0) {
         vec2 h = vec2(hash21(seed + 3.1), hash21(seed + 7.7));
         float k = mirrorPiece(0.12, mix(0.2, 0.8, pieceP));
-        vec4 v = mirrorChamber(vec4(q * size * far, r.z, r.w), vec3(0.0, 0.0, 0.17 * far), k, 6.2831853 * h.x + turn, wander + 40.0 * h);
+        vec4 v = mirrorChamber(vec4(q * size * far, r.z, r.w), vec3(0.0, 0.0, 0.17 * far), k, 6.2831853 * h.x + turn, mirrorWay(h.x));
         vec3 c = mirrorShine(mirrorPhoto(v, mean), mean), own = c / max(max(c.r, max(c.g, c.b)), 0.06);
         c = c * (0.55 + 0.95 * lit) + metal * (0.05 + 0.16 * lit);
         c *= 0.80 + 0.55 * smoothstep(-0.010, 0.0, best + 0.007) - 0.7 * smoothstep(-0.0035, 0.0, best);     // the ground edge and its setting
@@ -115,5 +114,5 @@ void main()
     float dome = far / (0.80 * First), start = exp(-1.2 * head) + exp(-1.2 * (16.0 - head));
     vec3 boss = metal * (0.16 + 0.55 * max(1.0 - dome * dome, 0.0) + 0.5 * start) * (0.8 + 0.2 * cos(2.0 * n * ang + 9.0 * dome));
     col = mix(boss, col, smoothstep(1.0 - px, 1.0 + px, dome));
-    finish(mirrorVoices(col, r, axis, axis.z));
+    finish(col);
 }

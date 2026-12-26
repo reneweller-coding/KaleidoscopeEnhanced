@@ -911,7 +911,7 @@ public:
     static constexpr int   Parts = 8;          ///< The analyser's store of parts (AudioFeatures::sectionId).
     static constexpr float Least = 0.12f;      ///< A voice less alive than this gets no place.
     static constexpr float ThinkSecs = 7.f;    ///< Seconds into a new part the wiring is thought over once.
-    static constexpr float WantFast = 0.35f;   ///< The change a full hit should make, over the picture's contrast.
+    static constexpr float WantFast = 0.50f;   ///< The change a full hit should make, over the picture's contrast.
     static constexpr float WantMedium = 0.45f; ///< The same for a note or a chord.
     static constexpr float WantSlow = 0.55f;   ///< The same for a slow voice.
 
@@ -985,7 +985,7 @@ public:
      **/
     static float reach( SpeedE s, const PlaceS &p, bool frame = false )
     {
-        static const float Far[3] = { 0.015f, 0.035f, 0.13f };     // things move so far at most, screen heights
+        static const float Far[3] = { 0.035f, 0.045f, 0.13f };     // things move so far at most, screen heights
         static const float Carry[3] = { 0.0025f, 0.006f, 0.012f }; // the picture as a whole
         static const float Gain[3] = { 0.10f, 0.12f, 0.25f };      // its light
         const EffectS     &e = p.effect;
@@ -1266,13 +1266,16 @@ private:
                     // A voice the scene shows itself already, or that has a place, comes after the others; so does the
                     // harmony's next axis: four of them must not leave the rest without a place.
                     const bool  chord = v >= FIFTHS_X && v <= THIRDS_Y;
-                    const float fresh = ( ( m_own >> i ) & 1u ? 0.45f : 1.f ) * ( played[i] ? 0.25f : 1.f )
+                    const float fresh = ( ( m_own >> i ) & 1u ? 0.45f : 1.f ) * ( !played[i] ? 1.f : v == KICK ? 0.7f : 0.25f )
                                         * ( chord ? std::pow( 0.6f, static_cast<float>( axes ) ) : 1.f );
                     // In calm music the layers of the sound say what happens: they go before loudness and timbre.
                     const float says = v >= LAYER ? 0.8f + 0.9f * voices.calm() : 1.f;
                     // What moves and bends things tells more than what only lights them.
-                    const float form = 1.f - 0.5f * m_places[p].effect.light;
-                    const float score = std::sqrt( a ) * shows * fresh * says * form * own
+                    const float form = 1.f - 0.8f * m_places[p].effect.light;
+                    // The beat is what everybody hears: of the hits the kick chooses first (26.12.2026; the dice
+                    // gave the place to a hi-hat or a snare, and in a dance track no form answered the kick).
+                    const float lead = kind == FAST && v == KICK ? 3.f : 1.f;
+                    const float score = std::sqrt( a ) * shows * fresh * says * form * own * lead
                                         * std::fabs( m_luck[p * VOICE_COUNT + i] )
                                         * ( on[p * VOICE_COUNT + i] ? stay : 1.f );
                     if ( score > best )

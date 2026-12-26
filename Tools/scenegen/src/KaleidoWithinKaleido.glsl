@@ -13,9 +13,7 @@
  *   audioPhase         -> the far tube's object chamber turns, and the far tube slowly with it (integrated)
  *   audioSectionId/Age -> which triangle the far tube has; a new section opens the next one in the middle
  *   audioSwell         -> how far the light reaches from the far tube's middle
- *   voiceP             -> the voices' roles behind the mirrors (mirrorVoices()), so that every star shows
- *                         them: kick, snare, hi-hat, melody, stereo, build-up and bar phase each light a
- *                         part of the chamber; 0 = none
+ *   the drums, the bands -> the form of what lies in the chamber: it swells, twists and frets (mirrorPlay())
  *
  * Knobs: petalsP (the near tube's petals), tubeP (the far tube's triangle), cellP (the size of its stars),
  * pieceP (how much of the photo its chamber shows), lampP (how much the light gathers in its middle), hueP.
@@ -38,17 +36,17 @@ const float Petals[6] = float[6](5.0, 7.0, 8.0, 9.0, 10.0, 12.0);
 vec3 farLight(vec4 r, int tube, vec3 mean)
 {
     float d = mix(0.13, 0.25, cellP) * (tube == 1 ? 0.85 : 1.0), way = 0.05 * sceneTime + 0.9 * sceneAdvance;
-    r = mirrorMove(r, 1.0, 0.020 * sceneTime + 0.05 * audioPhase, vec2(0.0));
+    r = mirrorMove(r, 1.0, 0.020 * sceneTime + 0.10 * audioPhase, vec2(0.0));
     r.xy += vec2(0.30, 0.24) * sin(vec2(0.62, 0.47) * way + 6.28 * vec2(petalsP, cellP)) - vec2(0.2, 0.0);
     r = mirrorTriangle(r, tube, d);
     float n = r.w;
-    vec2 wander = vec2(0.021, 0.017) * sceneTime + 6.28 * vec2(tubeP, pieceP);
+    vec2 wander = mirrorWay(0.0);
     vec3 axis = mirrorAxis(tube, d);
-    float piece = mirrorWiden(mirrorPiece(axis.z, pieceP), wander);
-    vec4 u = mirrorChamber(r, axis, piece, 0.035 * sceneTime + 0.2 * audioPhase, wander);
+    float piece = mirrorWiden(mirrorPiece(axis.z, pieceP));
+    vec4 u = mirrorChamber(r, axis, piece, 0.035 * sceneTime + 0.40 * audioPhase, wander);
     mean = mirrorSeen(mean, piece, wander);
     float lamp = pow(mix(0.99, mix(0.90, 0.96, clamp(audioSwell, 0.0, 1.0)), lampP), n);
-    return mirrorVoices(mirrorShade(mirrorShine(mirrorForm(u, piece, mean) * mirrorPhoto(u, mean), mean), mean, lamp), r, axis, axis.z);
+    return mirrorShade(mirrorShine(mirrorForm(u, piece, mean) * mirrorPhoto(u, mean), mean), mean, lamp);
 }
 
 void main()

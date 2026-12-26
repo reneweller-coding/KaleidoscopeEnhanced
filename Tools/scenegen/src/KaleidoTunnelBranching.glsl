@@ -49,7 +49,7 @@ vec3 tunnelWall(vec2 d, float travel, float tiles, float fh, out float seam)
     vec2 cell = vec2(a, z * 2.0);
     vec2 f = abs(fract(cell * 0.5) * 2.0 - 1.0);               // mirrored tiles: no seam round the tunnel
     seam = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y));
-    vec3 c = tone(imgLod(f * 0.8 + 0.1, 0.7), fh);
+    vec3 c = tone(imgLod(f * 0.8 + mirrorWay(0.0) + 0.1, 0.7), fh);
     return c * smoothstep(0.02, 0.25, r);                        // the far end fades
 }
 

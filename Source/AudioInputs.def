@@ -230,6 +230,9 @@ HOST_INPUT( TEXPREVFRAME, "texPrevFrame", "sampler2D", "RenderPipeline, unit 34"
             "The last frame, fully composited (feedback)." )
 
 // ---- the piece: its advance in this scene, the tune, the phrase, the sections, the harmony ----
+HOST_INPUT( STARTSEED, "startSeed", "vec3", "EffectShader::m_exprSeeds", FIXED, "0..1",
+            "Three random numbers of this activation (seed1 .. seed3 of the formulas): neither the music nor the "
+            "modulation moves them, as they move the knobs." )
 HOST_INPUT( SCENEADVANCE, "sceneAdvance", "float", "AudioFeatures::audioAdvance since the activation", CLOCK, "grows",
             "The music's advance since this scene was activated (integrated, never jumps)." )
 AUDIO_INPUT( MELODYPITCH, "audioMelodyPitch", "melodyPitch", f.melodyPitch, MEDIUM, "0..1",

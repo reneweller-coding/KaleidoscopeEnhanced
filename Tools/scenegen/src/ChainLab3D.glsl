@@ -21,8 +21,6 @@
  *   audioKick       -> the rims flare (light)
  *   audioMode       -> the light and the palette: cool in minor, warm in major
  *   audioSwell      -> the fog glow, the colour saturation and the width of the flight tube (slow)
- *   voiceP          -> the voices' roles (voiceRoles(), plan 26.11.2026): kick, snare, hi-hat, melody, stereo,
- *                      build-up and bar phase each light a part of the picture of their own; 0 = as before
  *
  * Knobs: spaceP / coreP / bodyP (the 3D chain, rolled per start), solidP (the colour
  * chain projected on three planes, or as a solid texture with the depth as its
@@ -849,8 +847,5 @@ void main()
         col = mix(fogC, sc, exp(-t * (0.09 + 0.04 * swell)));
     }
     col = mix(col, fogC, clamp(geomHide, 0.0, 1.0));   // the world fades in once its program is there
-    // the voices on col itself: Engine/ChainPass/Final_ChainLab3D.frag ends in a finish(col) of its own
-    // (make_chainpass.py, write_3d), and a role applied only inside this call would not reach the app
-    col = voiceRoles(col, screenP());
     finish(chainAfterglow(col));
 }

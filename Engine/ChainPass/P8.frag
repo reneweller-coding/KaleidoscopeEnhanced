@@ -195,18 +195,7 @@ vec4 pcBeat( vec2 id )
  **/
 float pcTilt( vec2 id, vec4 b )
 {
-    return 0.11 * b.y * ( pcK( id, 62.0 ) < 0.5 ? -1.0 : 1.0 );
-}
-/**  Its light: the high hit and the layer.
- *
- * @param b  What the music does to it (pcBeat()). (in)
- *
- * @return
- *   A factor for its light.
- **/
-float pcLit( vec4 b )
-{
-    return 1.0 + 0.28 * b.z + 0.26 * b.w;
+    return ( 0.20 * b.y - 0.07 * b.z ) * ( pcK( id, 62.0 ) < 0.5 ? -1.0 : 1.0 );
 }
 /**  How far the picture is taken apart, 0.3 (nearly whole) .. 1: a slow breath, so a broken photo finds together
  * again.
@@ -273,7 +262,7 @@ vec2 pcShards( vec2 p, float v )
     gPcD = min( a.z * 6.2831853 / ns * r, b.z * ( r + 0.16 ) * 0.6931 / 1.5 );
     vec2 o = br * ( 0.10 + 0.14 * pcH( id, 1.0 ) ) * cm / max( rm, 0.05 ) * 0.8;
     vec4 hit = pcBeat( id );
-    gPcS = ( 0.86 + 0.28 * pcH( id, 2.0 ) ) * pcLit( hit );
+    gPcS = 0.86 + 0.28 * pcH( id, 2.0 );
     o += 0.035 * hit.x * cm / max( rm, 0.05 );
     return pcWhole( ( c0 + cm - o
                       + rot2( pcTilt( id, hit ) + br * 1.3 * ( pcH( id, 3.0 ) - 0.5 )

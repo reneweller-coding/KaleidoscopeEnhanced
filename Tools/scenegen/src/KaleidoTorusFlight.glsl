@@ -36,8 +36,8 @@ void main()
     vec2 at = vec2(4.0 * atan(x.z, x.x), atan(w.y, w.x) + mix(0.01, 0.05, twistP) * sceneTime);
     vec4 r = mirrorTriangle(vec4(at, t / (0.85 * sqrt(to)), 0.0), 1, d);
     vec3 axis = mirrorAxis(1, d), mean = mirrorMean();
-    vec2 wander = vec2(0.0177, 0.0139) * sceneTime + 6.28 * vec2(twistP, pieceP);
-    vec4 u = mirrorChamber(r, axis, mirrorPiece(0.32, mix(0.3, 1.0, pieceP)), 0.02 * sceneTime + 0.15 * audioPhase, wander);
+    vec2 wander = mirrorWay(0.0);
+    vec4 u = mirrorChamber(r, axis, mirrorPiece(0.32, mix(0.3, 1.0, pieceP)), 0.02 * sceneTime + 0.30 * audioPhase, wander);
     vec3 col = mirrorShine(mirrorPhoto(u, mean), mean), warm = mirrorShine(mirrorTap(vec2(0.5), 7.0), mean);
     float seam = min(r.y, min(d - r.x, 0.70710678 * (r.x - r.y))), band = audioSpectrumSlow[int(clamp(4.0 * t, 0.0, 30.0))];
     col *= (0.45 + 0.65 * to) * (0.80 + 0.6 * band);

@@ -221,18 +221,7 @@ vec4 pcBeat( vec2 id )
  **/
 float pcNear( vec4 b )
 {
-    return 1.0 - 0.08 * b.x - 0.06 * b.w;
-}
-/**  Its light: the high hit and the layer.
- *
- * @param b  What the music does to it (pcBeat()). (in)
- *
- * @return
- *   A factor for its light.
- **/
-float pcLit( vec4 b )
-{
-    return 1.0 + 0.28 * b.z + 0.26 * b.w;
+    return 1.0 - 0.16 * b.x - 0.13 * b.w;
 }
 /**  Which photo part id shows: in every second world some of the parts take the second one (gPcB).
  *
@@ -261,8 +250,7 @@ vec2 pcSheet( vec2 id, vec2 p )
     pcPhoto( id );
     float z = mix( 0.42, 0.84, pcH( id, 41.0 ) ), T = pcT();
     vec4  b = pcBeat( id );
-    gPcS *= pcLit( b );
-    vec2 at = mix( vec2( 0.5 * z + 0.04 ), vec2( 0.96 - 0.5 * z ), pcH2( id, 42.0 ) );
+    vec2  at = mix( vec2( 0.5 * z + 0.04 ), vec2( 0.96 - 0.5 * z ), pcH2( id, 42.0 ) );
     return at
            + rot2( 0.7 * ( pcH( id, 43.0 ) - 0.5 ) + 0.05 * sin( 0.07 * T + 6.2832 * pcK( id, 44.0 ) ) ) * p * z
                  * pcNear( b ) * vec2( 1.0 / pcAsp(), 1.0 );

@@ -79,9 +79,9 @@ void main()
     float size = sqrt(4.0 / n), to = dot(d, q);
     vec2 w = vec2(dot(d, u1), dot(d, u2)) / (to * size);
     vec4 r = mirrorWedge(vec4(rot2(6.2831853 * hj + 0.03 * (hj - 0.5) * sceneTime) * w, 1.0 / (0.95 * size), 0.0), j < 0.5 || mod(j, 5.0) > 0.5 ? 6.0 : 5.0);
-    vec2 wander = vec2(0.0157, 0.0139) * sceneTime + 40.0 * vec2(hj, fract(hj * 7.13));
+    vec2 wander = mirrorWay(hj);
     vec3 axis = vec3(0.62, 0.18, 0.66);
-    vec4 u = mirrorChamber(r, axis, mirrorPiece(0.95 * size * 0.66, mix(0.3, 1.0, pieceP)), 0.02 * sceneTime + 0.12 * audioPhase + 6.28 * hj, wander);
+    vec4 u = mirrorChamber(r, axis, mirrorPiece(0.95 * size * 0.66, mix(0.3, 1.0, pieceP)), 0.02 * sceneTime + 0.24 * audioPhase + 6.28 * hj, wander);
     vec3 col = mirrorShine(mirrorPhoto(u, mean), mean), warm = mirrorShine(mirrorTap(vec2(0.5), 7.0), mean);
     warm = mix(vec3(1.0), warm / max(max(warm.r, max(warm.g, warm.b)), 0.05), 0.65);
     // a lamp goes round inside the shell; every facet takes its light as a whole, its ground edge a little more

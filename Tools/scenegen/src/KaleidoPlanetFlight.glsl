@@ -13,19 +13,17 @@
  *
  * Audio Reactivity (structure, not only light):
  *   audioSpectrumSlow -> every ring, every plate and every order of mirrors has a band of the spectrum
- *   audioKick         -> a region of the near world lights up; the region wanders on by itself
  *   audioSnare        -> the lights of the night sides
  *   audioSwell        -> the air at the limb
  *   audioHarmAdvance  -> the chambers behind the mirrors go on over the photo (integrated)
  *   audioPhase        -> the chambers turn (integrated)
- *   voiceP            -> the voices' roles (voiceRoles()); 0 = none
  * The flight, the turn of the worlds and the look hear nothing.
  *
  * Knobs: seedP (which worlds), paceP (the pace of the flight), sunP (where the sun stands: from before the eye, thin
  * crescents, to behind it), pieceP (how much of the photo a chamber shows), airP (the air), bandP (how strongly
  * the bands follow the spectrum), hueP.
 //@params seedP paceP sunP pieceP airP bandP
-//@audio audioKick audioSnare audioSwell audioHarmAdvance audioSpectrumSlow[32]
+//@audio audioSnare audioSwell audioHarmAdvance audioSpectrumSlow[32]
 //@body
 // ---- the worlds along the way ----
 
@@ -210,8 +208,8 @@ vec4 mirrorFaces(vec3 v, float p, float slot, float id, float z, out float n)
     }
     e = normalize(e - dot(e, a) * a);
     float s = 1.0 / max(dot(v, a), 0.2), k = clamp(mix(0.55, 1.0, pieceP) * wide * gGrain[int(slot)], 0.13, 0.42);
-    vec2  way = vec2(0.021, 0.017) * sceneTime + 0.12 * audioHarmAdvance + 6.28 * vec2(id, fract(7.3 * id));
-    return mirrorChamber(vec4(s * vec2(dot(v, e), dot(v, cross(a, e))), z * s * sqrt(s), n), vec3(0.0, 0.0, wide), k, 0.045 * sceneTime + 0.2 * audioPhase + 9.0 * id, way);
+    vec2  way = mirrorWay(id);
+    return mirrorChamber(vec4(s * vec2(dot(v, e), dot(v, cross(a, e))), z * s * sqrt(s), n), vec3(0.0, 0.0, wide), k, 0.045 * sceneTime + 0.40 * audioPhase + 9.0 * id, way);
 }
 
 /**  The cell of a point set in space a direction lies in: plates and floes without a pole.
@@ -422,9 +420,7 @@ void drawWorld(inout vec4 to, World w, World o, float ring, vec3 ro, vec3 rd)
             float g = dot(gSun, w.turn[2]), h = -dot(x - w.mid, w.turn[2]) / g;
             if (h > 0.0) lit *= 1.0 - 0.8 * smoothstep(0.04, 0.22, abs(g)) * ringAt(w, length(x + h * gSun - w.mid) / R, 0.006 / max(abs(g), 0.04)).a;
         }
-        vec3  hit = normalize(vec3(sin(0.21 * sceneTime + 9.0 * w.id), cos(0.17 * sceneTime), sin(0.13 * sceneTime + 2.0)));
-        float there = exp(-7.0 * (1.0 - dot(n, normalize(hit - 1.2 * rd))));
-        vec3  day = c * (1.25 * lit * vec3(1.0, 0.965, 0.91) + 0.035) * (1.0 + 0.55 * clamp(audioKick, 0.0, 1.0) * there);
+        vec3  day = c * (1.25 * lit * vec3(1.0, 0.965, 0.91) + 0.035);
         vec3  h0 = normalize(gSun - rd);
         float gloss = (w.kind == KIce ? 0.5 : w.kind == KMosaic ? 0.45 : 0.12) * pow(max(dot(normalize(n + w.turn * (tilt * 0.6)), h0), 0.0), w.kind == KIce ? 40.0 : 60.0) * smoothstep(0.0, 0.2, lit);
         float bright = luma(c);
@@ -515,5 +511,5 @@ void main()
     }
     vec3 col = to.rgb;
     if (to.a > 0.004) col += to.a * sky(rd);
-    finish(voiceRoles(col, p));
+    finish(col);
 }

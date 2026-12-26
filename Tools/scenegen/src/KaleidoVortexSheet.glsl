@@ -66,6 +66,6 @@ void main()
         }
     }
     vec2 k2 = kfold(rot2(0.02 * sceneTime) * q, sides);
-    vec3 col = tone(imgLod(k2 * 0.45 + vec2(0.5, 0.45), 0.6), fh);
+    vec3 col = tone(imgLod(mirrorPlay(k2) * 0.45 + mirrorWay(0.0) + vec2(0.5, 0.45), 0.6), fh);
     finish(col);
 }

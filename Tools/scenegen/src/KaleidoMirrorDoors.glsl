@@ -9,7 +9,7 @@
  *   audioPhase       -> the pictures turn behind the mirrors (integrated)
  *   audioHarmAdvance -> chord changes carry the chambers on to another part of the pictures (integrated)
  *   audioSwell       -> the light that falls out of the doors
- *   voiceP           -> the voices' roles behind the mirrors (mirrorVoices())
+ *   the drums, the bands -> the form of what lies in the chamber: it swells, twists and frets (mirrorPlay())
  *
  * Knobs: tubeP (the stars: six, eight or twelve points), doorP (how wide the doors are), pieceP (how much of a picture a
  * star shows), hueP.
@@ -27,7 +27,6 @@ void main()
     vec4 r = mirrorMove(mirrorRay(p), 1.0 / big, turn, vec2(0.0));
     vec3 axis = mirrorAxis(tube, 1.0), light = vec3(0.0), mean = vec3(0.2);
     float shade = 1.0, deep = -f;
-    vec2 even = vec2(0.0171, 0.0143) * sceneTime + 0.3 * audioHarmAdvance + 6.28 * vec2(doorP, pieceP);
     for (int i = 0; i < 4; ++i) {
         r = mirrorTriangle(vec4(r.xyz, 0.0), tube, 1.0);
         float l = length(r.xy), a = atan(r.y, r.x), rim = open * (1.0 + 0.10 * cos(points * a));
@@ -35,8 +34,8 @@ void main()
         if (in1 < 1.0 || i == 3) {
             // the wall of this world: the one picture for the even worlds, the other for the odd ones
             float odd = mod(world + float(i), 2.0);
-            vec2 w = even + 2.4 * odd;
-            float s = 0.26, k = mirrorPiece(s, pieceP), t = 0.022 * sceneTime * (1.0 - 2.0 * odd) + 0.15 * audioPhase;
+            vec2 w = mirrorWay(0.45 * odd);
+            float s = 0.26, k = mirrorPiece(s, pieceP), t = 0.022 * sceneTime * (1.0 - 2.0 * odd) + 0.30 * audioPhase;
             vec4 u = mirrorChamber(r, axis, k, t, w);
             vec3 c;
             if (odd < 0.5) {
@@ -46,7 +45,6 @@ void main()
                 c = mirrorOther(u);
                 mean = mirrorShine(imgB(vec2(0.5), 10.0), imgB(vec2(0.5), 10.0));
             }
-            c = mirrorVoices(c, r, axis, s);
             // the door's frame: a bright edge, and the shadow of the wall on what lies behind it
             float edge = (l - rim) / open;
             c *= 1.0 + (0.7 + 0.9 * audioSwell) * exp(-edge * edge / 0.006) + 0.25 * exp(-max(edge, 0.0) / 0.25);

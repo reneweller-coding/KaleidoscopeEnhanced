@@ -135,6 +135,16 @@ struct KnownS
  **/
 const KnownS *known( const std::string &name, const std::string &src );
 
+/**  The drums a scene uses for nothing but its light (Engine/drum_light.tsv, written by Tools/drum_light.py; read once).
+ * They do not count as shown: the music gives them a place in the scene as if it did not know them.
+ *
+ * @param scene  The shader's file, however its path is written. (in)
+ *
+ * @return
+ *   One bit per voice (musicpatch::VoiceE): KICK, SNARE, HAT; 0 for a scene the table does not name.
+ **/
+uint32_t drumsAsLight( const std::string &scene );
+
 /** Draws the scene with the place moved to each of the given positions, and hands the pictures over: one after the
  * other, four bytes a texel. */
 using ShootF =

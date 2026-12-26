@@ -35,7 +35,7 @@ void main()
         float n = (j == 0 ? sk : sk + 1.0) + 2.0 * floor(hr * 3.0);
         float sec = 6.2831853 / n;
         float a = abs(mod(th + hr * 6.2831853, sec) - 0.5 * sec) / (0.5 * sec);
-        vec3 photo = imgLod(vec2(0.15 + 0.7 * a, 0.15 + 0.7 * abs(fu * 2.0 - 1.0)) * 0.8 + vec2(0.1 * hr, 0.05), 1.2);
+        vec3 photo = imgLod(vec2(0.15 + 0.7 * a, 0.15 + 0.7 * abs(fu * 2.0 - 1.0)) * 0.8 + mirrorWay(hr) + vec2(0.1 * hr, 0.05), 1.2);
         float l = luma(photo);
         vec3 c = mix(photo * 1.1, famCol(fh, 0.15 + 0.7 * l) * (0.3 + 1.2 * l), 0.5);
         pat += c * (j == 0 ? 1.0 - sm : sm);

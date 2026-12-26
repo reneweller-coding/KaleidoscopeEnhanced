@@ -10,9 +10,7 @@
  *   sceneAdvance -> the flower grows (integrated)
  *   audioSwell   -> the petals open wider, and the heart glows
  *   audioPhase   -> the photo turns in the petals (integrated)
- *   voiceP       -> the voices' roles behind the mirrors (mirrorVoices()), so that every star shows them:
- *                   kick, snare, hi-hat, melody, stereo, build-up and bar phase each light a part of the
- *                   chamber; 0 = none
+ *   the drums, the bands -> the form of what lies in the chamber: it swells, twists and frets (mirrorPlay())
  *
  * Knobs: petalsP (five to nine petals in a whorl), shapeP (from slender to broad), stepP (how fast the
  * whorls follow each other), pieceP (how much of the photo a petal shows), depthP (how dark the petals'
@@ -59,9 +57,9 @@ void main()
         float e = s * mirrorPetal(z, w), on = (1.0 - smoothstep(-px, px, e)) * smoothstep(1.0, 2.2, s / Bud);
         if (on > 0.0) {
             float h = hash21(vec2(float(id & 1023), 7.3)), g = hash21(vec2(float(id & 1023), 3.1));
-            vec2 wander = vec2(9.0 * h, 5.0 * g) + 0.018 * sceneTime;
+            vec2 wander = mirrorWay(fract(h + 0.61 * g));
             float k = min(piece * pow(s / 0.5, 0.4), 0.485);                              // a petal shows more of the photo as it opens
-            vec4 r = mirrorChamber(vec4(z, 1.0 / s, 0.0), vec3(0.5, 0.0, 0.52), k, 6.2831853 * g + 0.02 * sceneTime + 0.12 * audioPhase, wander);
+            vec4 r = mirrorChamber(vec4(z, 1.0 / s, 0.0), vec3(0.5, 0.0, 0.52), k, 6.2831853 * g + 0.02 * sceneTime + 0.24 * audioPhase, wander);
             vec3 c = mirrorShine(mirrorPhoto(r, mean), mean);
             c = mirrorShade(c, mean, 1.0 - mix(0.45, 0.80, depthP) * (1.0 - smoothstep(0.05, 0.85, z.x)));
             c *= 1.0 + 0.45 * exp(e / (0.018 * s + 0.003));                               // the edge catches the light
@@ -74,7 +72,6 @@ void main()
     col += left * mirrorShade(mirrorShine(mean, mean), mean, 0.12);
     float heart = exp(-l * l / 0.0011);
     col += mirrorShine(mean, mean) * heart * (0.7 + 1.1 * swell);
-    // the voices in the rosette's sector, up to the frame's corner
     vec3 axis = 0.5 * length(vec2(resolution.x / resolution.y, 1.0)) * vec3(0.5, 0.2, 0.56);
-    finish(mirrorVoices(col, vec4(l * vec2(cos(th), sin(th)), 1.0, 0.0), axis, axis.z));
+    finish(col);
 }

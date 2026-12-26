@@ -13,8 +13,6 @@
  *   audioSwell      -> the contrast: the stage lamp opens up as the music swells
  *   audioPhase      -> the illumination's direction and the focus plane's travel (integrated)
  *   audioSectionId/Age -> a new section re-rolls every stage (a new method)
- *   voiceP          -> the voices' roles (voiceRoles(), plan 26.11.2026): kick, snare, hi-hat, melody, stereo,
- *                      build-up and bar phase each light a part of the picture of their own; 0 = as before
  *
  * Knobs: seedP (the acts' seed), reachP (the scale at which thickness is read), contrastP (the base contrast), hueP.
 //@params seedP reachP contrastP
@@ -101,5 +99,5 @@ void main()
             ws += gLabW[i];
         }
     }
-    finish(voiceRoles(max(col / max(ws, 1e-3), 0.0) * gLabShade, screenP()));
+    finish(max(col / max(ws, 1e-3), 0.0) * gLabShade);
 }

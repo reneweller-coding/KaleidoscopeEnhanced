@@ -10,8 +10,7 @@
  *   audioPhase        -> the floor turns behind the mirrors (integrated)
  *   audioSpectrumSlow -> long waves follow the bass, short ones the highs: the net gets coarser or finer
  *   audioSwell        -> how bright the sun stands over the water
- *   voiceP            -> the voices' roles behind the mirrors (mirrorVoices()): kick, snare, hi-hat, melody,
- *                        stereo, build-up and bar phase each light a part of the chamber; 0 = none
+ *   the drums, the bands -> the form of what lies in the chamber: it swells, twists and frets (mirrorPlay())
  *
  * Knobs: tubeP (which mirrors), cellP (how large the pattern is), pieceP (how much of the photo is the floor),
  * depthP (how deep the basin is: a loose or a tight net), rippleP (long or short waves), hueP.  Distinct from
@@ -72,16 +71,16 @@ void main()
     }
     light = light / (1.0 + 0.08 * light);
     float swell = clamp(audioSwell, 0.0, 1.0);
-    vec2 wander = vec2(0.0157, 0.0129) * sceneTime + 6.28 * vec2(rippleP, depthP);
+    vec2 wander = mirrorWay(0.0);
     float k = mirrorPiece(axis.z, mix(0.35, 1.0, pieceP));
     // the eye looks through the same water: the floor swims to and fro
     vec3 bent;
     vec2 lean = water(q, bent);
-    vec4 u = mirrorChamber(vec4(r.xy + 0.10 * deep * lean, r.zw), axis, k, 0.017 * sceneTime + 0.14 * audioPhase, wander);
+    vec4 u = mirrorChamber(vec4(r.xy + 0.10 * deep * lean, r.zw), axis, k, 0.017 * sceneTime + 0.28 * audioPhase, wander);
     vec3 mean = mirrorSeen(mirrorMean(), k, wander), floor_ = mirrorShine(mirrorPhoto(u, mean), mean);
     vec3 own = mean / max(luma(mean), 0.05);
     vec3 col = floor_ * (0.30 + 0.60 * light * (0.85 + 0.4 * swell)) * mix(vec3(1.0), own, 0.25 * depthP);
     col += mix(vec3(1.0), own, 0.5) * 0.020 * light * light * (0.4 + 0.6 * luma(floor_));
     col *= pow(0.95, r.w);
-    finish(mirrorVoices(col, r, axis, axis.z));
+    finish(col);
 }

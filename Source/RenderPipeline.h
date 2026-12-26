@@ -43,7 +43,6 @@
 #include "ComputeFX.h"
 #include "GpuSims.h"
 #include "LiveChamber.h"
-#include "MusicLight.h"
 #include "NoteGuess.h"
 #include "PictureGuard.h"
 #include "ContinuityWatch.h"
@@ -393,12 +392,6 @@ public:
         m_dropFlash = drop < 0.f ? 0.f : ( drop > 2.f ? 2.f : drop );
         m_stopDim = stop < 0.f ? 0.f : ( stop > 2.f ? 2.f : stop );
     }
-    /**  The preset's share of the music's light on the finished picture (preset attribute musicLight, 1 where a preset
-     * does not say; MusicLight.h).
-     *
-     * @param amount  0 none, 1 normal, up to 2. (in)
-     **/
-    void setMusicLight( float amount ) { m_musicLightPreset = amount < 0.f ? 0.f : ( amount > 2.f ? 2.f : amount ); }
     /**  The walking chain labs' share of the screen time (preset attribute labShare); see
      * SceneScheduler::setLabShare().
      *
@@ -2065,19 +2058,6 @@ private:
      * @param dtWall    Wall-clock seconds of this frame (the frame step in an export). (in)
      **/
     void updateGuard( const AudioFeatures &audio, const AudioFeatures &audioFx, float dtWall );
-    /**  Feeds the music's light with the present pass's tiny picture (MusicLight::sample()), and starts its measuring
-     * over with every new scene.
-     *
-     * @param dtWall  Wall seconds since the last frame. (in)
-     **/
-    void updateMusicLight( float dtWall );
-    /**  How strong the music's light is now: the preset's share times the user's; 0 on the review bench, which judges
-     * a scene by itself (unless KALEIDO_MUSIC_LIGHT is given), and in a frozen comparison run.
-     *
-     * @return
-     *   0 .. 4, normally 1.
-     **/
-    float musicLight() const;
     /**  Labs roll their worlds, and now and then one shows nothing: haze, or one even tone.  Looks at the guard's
      * sample and has the lab go on when that lasts EmptySecs (EffectShader::leaveWorld()).  Not on the review bench,
      * not while the picture is frozen or a scene fades.  After runPresentPass().
@@ -2412,15 +2392,10 @@ private:
 
     // The picture guard (PictureGuard.h, docs/PLAN_2026-11-26.md W1) and the latency calibration ring (Z1).
     PictureGuard    m_guard;                  ///< Detection and stages for this pipeline (updateGuard()).
-    MusicLight      m_musicLight;             ///< The music's light on the finished picture (updateMusicLight()).
-    unsigned        m_musicSeq = 0;           ///< The present pass's guard sample last fed to m_musicLight.
     unsigned        m_emptySeq = 0;           ///< The present pass's guard sample last seen by updateEmptyLab().
     float           m_emptyDt = 0.f;          ///< Seconds since that sample.
     float           m_emptyFor = 0.f;         ///< Seconds the lab on screen has shown nothing.
     float           m_structure = 0.f;        ///< PictureGuard::structure() of that sample (for the log).
-    float           m_musicDt = 0.f;          ///< Wall seconds since that sample.
-    bool            m_musicFading = false;    ///< A scene fade ran at the last frame.
-    float           m_musicLightPreset = 1.f; ///< The preset's share of the music's light (setMusicLight()).
     ContinuityWatch m_watch; ///< Jumps, flat frames and flicker of the scene on screen (updateWatch()).
     unsigned        m_watchSeq = 0;           ///< The present pass's watch sample last fed to m_watch.
     float           m_watchDt = 0.f;          ///< Wall seconds since the last sample was fed.
@@ -2461,8 +2436,6 @@ private:
     static bool  M_ContinuityWatch;   ///< The continuity watch (ini continuityWatch, default on; watchModeFor()).
     static float M_DrumLight;         ///< The user's light on the drums (ini drumLight, 0..2, default 1): times the
                                       ///< preset's (setEventLight()).
-    static float M_MusicLight; ///< The user's share of the music's light on the finished picture (ini musicLight,
-                               ///< 0..2, default 1): times the preset's (setMusicLight()).
     static bool M_ShipStories;        ///< The ships of the space journeys have stories (ini shipStories, default on;
                                       ///< shipStories()).
     static float M_LiveChamber;       ///< How often a kaleidoscope holds a running scene instead of the photo (ini

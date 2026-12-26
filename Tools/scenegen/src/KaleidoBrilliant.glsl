@@ -13,8 +13,7 @@
  *   audioPhase        -> the photo over the stone turns (integrated)
  *   audioSpectrumSlow -> the lamps' light: bass, middle and highs each have one, so other facets flash for each
  *   audioSnare        -> the light on the polished crown
- *   voiceP            -> the voices' roles behind the mirrors (mirrorVoices()): kick, snare, hi-hat, melody,
- *                        stereo, build-up and bar phase each light a part of the chamber; 0 = none
+ *   the drums, the bands -> the form of what lies in the chamber: it swells, twists and frets (mirrorPlay())
  *
  * Knobs: tubeP (one stone, six- or four-cornered ones), sizeP (how large), cutP (brilliant, step or rose cut),
  * glassP (from sapphire to diamond), pieceP (how much of the photo is the stone's world), hueP.  Distinct
@@ -95,7 +94,7 @@ vec2 worldAt(vec3 o, vec3 d) { return o.xy + d.xy * (1.5 - o.z) / max(abs(d.z), 
 vec3 worldSeen(vec2 q, vec4 room, float l, vec3 mean)
 {
     q *= 1.6 / sqrt(2.56 + dot(q, q));                              // never beyond the chamber's border
-    return mirrorShine(mirrorPhoto(vec4(0.5 + (0.495 - room.x) * sin(room.zw) + room.x / 1.6 * (rot2(room.y) * q), l, 0.0), mean), mean);
+    return mirrorShine(mirrorPhoto(vec4(0.5 + room.zw + room.x * (rot2(room.y) * mirrorPlay(q / 1.6)), l, 0.0), mean), mean);
 }
 
 void main()
@@ -138,7 +137,7 @@ void main()
     }
     float ior = mix(1.76, 2.42, glassP), beat = 0.21 * sceneTime + 1.1 * sceneAdvance;
     vec3 mean = mirrorMean();
-    vec4 room = vec4(mirrorPiece(0.8, mix(0.5, 1.0, pieceP)), 0.020 * sceneTime + 0.14 * audioPhase, vec2(0.015, 0.0123) * sceneTime + 6.28 * vec2(cutP, sizeP));
+    vec4 room = vec4(mirrorPiece(0.8, mix(0.5, 1.0, pieceP)), 0.020 * sceneTime + 0.28 * audioPhase, mirrorWay(0.0));
     vec3 seen = mirrorSeen(mean, room.x, room.zw);
     // the eye's ray goes through this place of the girdle's plane, a little aslant as the stone rocks
     vec3 look = normalize(vec3(0.15 * vec2(sin(0.41 * beat), cos(0.33 * beat)), -1.0)), o = vec3(r.xy / size, 0.0), n, m;
@@ -194,5 +193,5 @@ void main()
     }
     col *= pow(0.94, r.w);
     vec3 axis = tube == 0 ? 0.5 * length(vec2(resolution.x / resolution.y, 1.0)) * vec3(0.5, 0.2, 0.56) : mirrorAxis(tube == 1 ? 2 : 1, size);
-    finish(mirrorVoices(col, r, axis, axis.z));
+    finish(col);
 }

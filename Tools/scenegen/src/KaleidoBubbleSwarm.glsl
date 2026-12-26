@@ -59,7 +59,7 @@ void main()
         float sec = 6.2831853 / sides;
         float a = abs(mod(atan(bent.y, bent.x) + 6.2831853 * hc, sec) - 0.5 * sec);
         vec2 k = length(bent) * vec2(cos(a), sin(a));
-        vec3 inside = tone(imgLod(k * 0.3 + vec2(0.2 + 0.6 * hc, 0.3 + 0.4 * fract(hc * 9.1)), 0.6 + 0.4 * fl), fh);
+        vec3 inside = tone(imgLod(mirrorPlay(k) * 0.3 + mirrorWay(hc) + vec2(0.2 + 0.6 * hc, 0.3 + 0.4 * fract(hc * 9.1)), 0.6 + 0.4 * fl), fh);
         // the skin: thin-film shades round the rim, a highlight
         float film = pow(r, 6.0);
         vec3 skin = famLight(fh, fract(hc + 2.0 * r), 0.4) * film * 0.7;

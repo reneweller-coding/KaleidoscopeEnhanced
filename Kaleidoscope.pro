@@ -189,7 +189,6 @@ HEADERS += \
     Source/Audition.h \
     Source/PlaceProbe.h \
     Source/MusicPatch.h \
-    Source/MusicLight.h \
     Source/PictureGuard.h \
     Source/LabActs.h \
     Source/ContinuityWatch.h \

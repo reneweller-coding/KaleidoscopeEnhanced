@@ -25,24 +25,15 @@ uniform float     sceneTime;     ///< Seconds since this scene was activated.
 uniform float     sceneAdvance;  ///< The music's advance since this scene was activated (integrated, never jumps).
 uniform float     audioAdvance;  ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
                                  ///< backwards).
-uniform float audioLevel;        ///< Overall loudness, 0..1.
-uniform float audioPhase;        ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioKick;         ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioMode;         ///< Mode of the music: 0 minor .. 1 major.
-uniform float audioSwell;        ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioBass;         ///< Bass band level (60-150 Hz), 0..1.
-uniform float audioMid;          ///< Mid band level (500-2000 Hz), 0..1.
-uniform float audioHigh;         ///< High band level (above 6 kHz), 0..1.
-uniform float audioHat;          ///< Hi-hat / cymbal onset envelope, 0..1.
-uniform float audioSnare;        ///< Snare envelope, 0..1.
-uniform float audioMelodyPitch;  ///< Pitch of the melody, 0..1 (60 .. 1200 Hz, searched above 150); held while none
-                                 ///< sounds.
-uniform float audioMelodyConf;   ///< How sure the analysis is that a melody sounds, 0..1 (0 for drums, noise and
-                                 ///< silence).
-uniform float audioStereoBal;    ///< Where the weight of the sound sits: -1 left .. 0 centre (and mono) .. +1 right, a
-                                 ///< second-long average.
-uniform float     audioBuildUp;  ///< Build-up toward a drop, 0..1.
-uniform float     audioBarPhase; ///< Position within the current bar, 0..1.
+uniform float     audioLevel;    ///< Overall loudness, 0..1.
+uniform float     audioPhase;    ///< Rotation phase driven by the music (integrated, never jumps).
+uniform float     audioKick;     ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float     audioMode;     ///< Mode of the music: 0 minor .. 1 major.
+uniform float     audioSwell;    ///< Slow loudness envelope, 0..1 (seconds).
+uniform float     audioBass;     ///< Bass band level (60-150 Hz), 0..1.
+uniform float     audioMid;      ///< Mid band level (500-2000 Hz), 0..1.
+uniform float     audioHigh;     ///< High band level (above 6 kHz), 0..1.
+uniform float     audioHat;      ///< Hi-hat / cymbal onset envelope, 0..1.
 uniform float     chainAP;       ///< Stage A class knob of the chain (global map), 0..1.
 uniform float     chainBP;       ///< Stage B class knob (symmetry), 0..1.
 uniform float     chainCP;       ///< Stage C class knob (second map), 0..1.
@@ -369,57 +360,6 @@ vec3 freqDepth( vec3 col, float d, vec2 p, vec3 tint, int vi )
     float tw = 0.55 + 0.45 * sin( 6.2831853 * hash21( gc + 7.0 ) + 1.1 * sceneAdvance );
     float gl = fdVar( vi, 20.0, 2.4, 3.6 ) * hi * pt * tw * w_f;
     return col * ( 1.0 + gl ) + 0.8 * gl * own;
-}
-uniform float voiceP; ///< Strength of the voices' roles, 0..1 (0: the scene as it was; set by an expr element in the
-                      ///< preset).
-/**  The voices' roles (plan 26.11.2026): kick, snare, hi-hat, melody, stereo, build-up and bar scale the picture's
- * own colours, by voiceP (0: unchanged).
- *
- * @param col  The colour so far. (in)
- * @param p    The pixel's position (screenP()). (in)
- *
- * @return
- *   The colour with the voices' roles applied (unchanged at voiceP 0).
- **/
-vec3 voiceRoles( vec3 col, vec2 p )
-{
-    if ( voiceP <= 0.0 )
-        return col;
-    float k = clamp( voiceP, 0.0, 1.0 );
-    float l = luma( max( col, 0.0 ) );
-    float r = length( p );
-
-    col *= 1.0 + 0.12 * k * clamp( audioKick, 0.0, 1.0 ) * smoothstep( 0.15, 0.7, l );
-
-
-
-    float rr = 0.27 + 0.05 * sin( 0.21 * sceneAdvance + 0.4 );
-    float ring = exp( -( r - rr ) * ( r - rr ) / ( 0.11 * 0.11 ) );
-    col *= 1.0 + 0.30 * k * clamp( audioSnare, 0.0, 1.0 ) * ring;
-
-
-
-    vec2  g = p * 90.0 + vec2( 0.37, 0.11 ) * sceneAdvance;
-    vec2  gc = floor( g );
-    vec2  gf = fract( g ) - 0.5 - 0.5 * ( hash22( gc ) - 0.5 );
-    float pt = step( 0.84, hash21( gc + 17.0 ) ) * smoothstep( 0.24, 0.06, length( gf ) );
-    float tw = 0.5 + 0.5 * sin( 6.2831853 * hash21( gc + 5.0 ) + 0.9 * sceneAdvance );
-    col *= 1.0 + 0.9 * k * clamp( audioHat, 0.0, 1.0 ) * pt * tw;
-
-    float by = mix( -0.32, 0.32, clamp( audioMelodyPitch, 0.0, 1.0 ) );
-    float band = exp( -( p.y - by ) * ( p.y - by ) / ( 0.09 * 0.09 ) );
-    col *= 1.0 + 0.16 * k * clamp( audioMelodyConf, 0.0, 1.0 ) * band;
-
-    float sx = clamp( p.x / ( 0.5 * resolution.x / resolution.y ), -1.0, 1.0 );
-    col *= 1.0 + 0.14 * k * clamp( audioStereoBal, -1.0, 1.0 ) * sx;
-
-    float bu = k * clamp( audioBuildUp, 0.0, 1.0 );
-    col = max( mix( vec3( 0.3 ), col, 1.0 + 0.35 * bu ), 0.0 ) * ( 1.0 - 0.3 * bu * smoothstep( 0.2, 0.75, r ) );
-
-    float beam = pow( 0.5 + 0.5 * cos( atan( p.y, p.x + 1e-6 ) - 6.2831853 * audioBarPhase ), 8.0 )
-                 * smoothstep( 0.05, 0.35, r );
-    col *= 1.0 + 0.12 * k * beam * smoothstep( 0.03, 0.2, audioLevel );
-    return col;
 }
 /** @{ */
 vec2 gChainM, gChainDx, gChainDy; ///< gChainM: The mirrored chain coordinate of this pixel; gChainDx: Its screen
@@ -1150,5 +1090,5 @@ void main()
         col += gc * edge * kick * 0.55 * ( ( s0 <= 1 ? 1.0 - sf : 0.0 ) + ( s1 <= 1 ? sf : 0.0 ) );
     if ( walkHost < -1.0 )
         col += vec3( walkA.x + walkB.x + walkC.x + walkD.x + walkO.x + walkPiece.x ); // keeps the walk uniforms
-    finish( voiceRoles( chainAfterglow( col ), screenP() ) );
+    finish( chainAfterglow( col ) );
 }

@@ -34,12 +34,12 @@ void main()
         if (t > 34.0) break;
     }
     vec3 mean = mirrorMean(), warm = mirrorShine(mirrorTap(vec2(0.5), 7.0), mean), col;
-    vec2 wander = vec2(0.0173, 0.0141) * sceneTime + 6.28 * vec2(widthP, pieceP);
-    float turn = 0.02 * sceneTime + 0.15 * audioPhase, k = mirrorPiece(0.30, mix(0.3, 1.0, pieceP));
+    vec2 wander = mirrorWay(0.0);
+    float turn = 0.02 * sceneTime + 0.30 * audioPhase, k = mirrorPiece(0.30, mix(0.3, 1.0, pieceP));
     // the night below: a wide rosette, dim
     vec4 r = mirrorWedge(vec4(rot2(0.012 * sceneTime) * p, 1.0, 0.0), 6.0);
     vec3 axis = vec3(0.50, 0.20, 0.57);
-    col = mirrorShade(mirrorShine(mirrorPhoto(mirrorChamber(r, axis, 0.42, -turn, wander + 2.0), mean), mean), mean, 0.16);
+    col = mirrorShade(mirrorShine(mirrorPhoto(mirrorChamber(r, axis, 0.42, -turn, -wander.yx), mean), mean), mean, 0.16);
     if (hit > 0.5) {
         vec3 x = o + t * d;
         float a = 3.14159265 * x.z / Half, slope = 3.14159265 / Half * side, size = 0.5 * w;

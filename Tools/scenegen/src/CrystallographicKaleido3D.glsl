@@ -61,7 +61,7 @@ void main()
         t += 0.92 * e;
     }
     vec3 mean = mirrorMean(), dim = mirrorShine(mirrorTap(vec2(0.5), 7.0), mean), col = vec3(0.0), x = o + t * d;
-    float haze = exp(-0.20 * t), turn = 0.02 * sceneTime + 0.15 * audioPhase;
+    float haze = exp(-0.20 * t), turn = 0.02 * sceneTime + 0.30 * audioPhase;
     if (t < 18.0) {
         vec2 h = vec2(0.002, -0.002);
         float no;
@@ -72,7 +72,7 @@ void main()
             vec3 q = abs(mod(x + 1.0, 2.0) - 1.0);
             q = vec3(max(q.x, max(q.y, q.z)), q.x + q.y + q.z - max(q.x, max(q.y, q.z)) - min(q.x, min(q.y, q.z)), min(q.x, min(q.y, q.z)));
             vec4 r = vec4(q.yz / q.x, t / (0.85 * s * max(seen, 0.25)), 0.0);
-            vec2 wander = vec2(0.0161, 0.0137) * sceneTime + 6.28 * vec2(paneP, cellP);
+            vec2 wander = mirrorWay(0.0);
             vec4 u = mirrorChamber(r, vec3(0.5, 0.4, 0.66), mirrorPiece(0.22, mix(0.3, 1.0, paneP)), turn, wander);
             col = mirrorShine(mirrorPhoto(u, mean), mean) * (0.30 + 0.85 * seen) * (0.75 + 0.7 * band) + (0.10 + 0.5 * band) * gleam;
         } else col = dim / max(max(dim.r, max(dim.g, dim.b)), 0.05) * (0.10 + 0.45 * seen + 0.6 * gleam);

@@ -583,6 +583,7 @@ uebersetzt anstandslos und bleibt 0. Die Klasse sagt, was man mit dem Wert tun d
 | `shadowPass2` | -- | 0 or 1 | 1 during the second light's depth-only shadow pass. |
 | `lightDir2` (vec3) | -- | unit vector | Direction to the second light (unit length). |
 | `texPrevFrame` (sampler2D) | -- | texture | The last frame, fully composited (feedback). |
+| `startSeed` (vec3) | -- | 0..1 | Three random numbers of this activation (seed1 .. seed3 of the formulas): neither the music nor the " "modulation moves them, as they move the knobs. |
 | `texPhotoB0` (sampler2D) | -- | texture | The second photo, slot 0: the photo shown before the current one (unit 38). |
 | `texPhotoB1` (sampler2D) | -- | texture | The second photo, slot 1: the next one it fades over to (unit 39). |
 | `photoLives` | -- | 0 or 1 | 1: the photo is a running picture (a scene in the kaleidoscope, a video); what is measured from it must not set a size. |
@@ -1185,8 +1186,8 @@ vec3  c = mix( thread( i, 3.0 + floor( rs ) ), thread( i, 4.0 + floor( rs ) ), w
 - **In ruhiger Musik sind die Trommeln langsam** (24.12.2026, engine-internals (114)): `audioKick` folgt dort der
   Harmonie, `audioSnare` und `audioOnset` den Anschlaegen, `audioHat` der Klangfarbe -- eine halbe Sekunde herauf, ein bis
   zwei herunter. Wer damit Licht macht, muss nichts tun. Wer mit einer SCHWELLE auf den Kick etwas ausloest, bekommt es
-  ueber einem Drone jetzt neun- bis zwoelfmal in der Minute und fuer Sekunden. Die Trommeln, die eine Szene nicht zeigt,
-  ergaenzt `MusicLight` am fertigen Bild: ein Shader braucht kein kuenstlich starkes Trommellicht.
+  ueber einem Drone jetzt neun- bis zwoelfmal in der Minute und fuer Sekunden. Was eine Szene
+  nicht zeigt, legt `Source/MusicPatch.h` in ihre eigenen Knoepfe und Konstanten (V14).
 - **Trommellicht je Preset**: `drumLight`, `dropFlash`, `stopDim` am `<configuration>` (README); im Shader bleibt
   das Trommellicht bei hoechstens 40 % -- der Regler skaliert die Huellkurven davor.
 
@@ -1824,21 +1825,22 @@ großer Gesamtänderung ein gemessenes `minFade="…"` (Sekunden); ruhige Preset
 setzen zusätzlich `timeSceneFadeMin` (Generator: `SCENE_FADE_MIN`). Nach jeder
 Transition-Änderung: `--transprofile` neu messen, Untergrenze nachziehen.
 
-### V14 — Stimmen der Musik: feste Rollen über `voiceRoles()` (26.11.2026)
+### V14 — Musik im Shader, nie als Licht darüber (26.12.2026)
 
-Jede Stimme hat überall dieselbe Rolle, damit das Auge sie lernt: Kick = die
-helle Form pulst, Snare = ein Ring des Bildes leuchtet, Hi-Hat = feines rundes
-Glitzern auf den hellen Stellen, Melodiehöhe = ein weiches Lichtband (hohe Töne
-oben), Stereo = die lautere Seite wird heller (`audioStereoBal`, -1 links .. +1
-rechts, über eine Sekunde gemittelt -- die Bandpegel `audioStereoL/R` folgen
-jedem Schlag), Aufbau = mehr Kontrast, das Licht zieht sich zur Mitte, Taktphase
-= ein Lichtstrahl läuft einmal je Takt herum. Alles nur Licht auf Teilen des
-Bildes, nie Kamera, Zoom, Drehung oder Lage des ganzen Bildes. Szenen aus
-`Tools/scenegen` bekommen das über `finish(voiceRoles(col, screenP()))`
-(gen.py `VOICE_LIB`; Patch: `Tools/scenegen/patch_voices.py`, Neubau ohne
-Generator-Drift: `Tools/scenegen/merge_regen.py`). Die Stärke ist der Knopf
-`voiceP`; ohne Eintrag im Preset ist er 0 und die Szene bitgleich wie vorher.
-Einschalten per `<expr name="voiceP" formula="1"/>` (zieht keine Zufallszahl).
+Musik verändert, **was der Shader rechnet**: die Form, die Größe, die Zahl, die Tiefe, die Krümmung, das Tempo einer
+integrierten Bewegung. Sie legt kein Licht über das fertige Bild. Verboten am Ende einer Szene ist alles von der Art
+`col *= 1.0 + audio… * maske(p)`: Glitzer, Lichtringe, Bänder, Strahlen, aufblitzende Stücke. Bis zum 26.12.2026 gab es
+drei solche Schichten (`voiceRoles()`, `mirrorVoices()`, `MusicLight.h`); sie sind gelöscht. Sie sahen in jeder Szene
+gleich aus und verdeckten, dass die Szene selbst nicht reagierte.
+
+- Kick, Snare, Hi-Hat: örtlich begrenzte Verformung (die Mitte schwillt, dreht sich gegen den Rand, die Kanten kräuseln
+  sich); Vorbild `mirrorPlay()` in `Tools/scenegen/mirror_lib.glsl`. Nie Kamera, Zoom oder Drehung des ganzen Bildes.
+- Spektrum, Dissonanz, Schwellen: langsame Größen für Länge, Dichte, Krümmung.
+- Tempo: über integrierte Uhren (`sceneAdvance`, `audioPhase`, `audioHarmAdvance`), nie Zeit mal Audiowert.
+- Ein Kaleidoskop **fährt durch das Foto** (`mirrorWay()`): Nach 6 bis 15 Sekunden steht neuer Inhalt zwischen den
+  Spiegeln. Eine Kammer, die um eine feste Stelle pendelt, wirkt wie ein Standbild.
+- Szenen ohne eigene Reaktion bekommen sie von `Source/MusicPatch.h` in ihre Konstanten und Knöpfe gelegt.
+
 Messen: `python Tools/reactivity.py --voices` (je Stimme stumm gegen voll).
 
 ---
@@ -1886,7 +1888,6 @@ Die Knöpfe der beiden Tage. Für alle gilt: **0 ist der alte Codepfad, bitgleic
 
 | Knopf | wo | was | in `Presets/Komplett.xml` |
 |---|---|---|---|
-| `voiceP` | Szenen mit `voiceRoles()` (V14) | feste Rollen der Stimmen | `<expr name="voiceP" formula="1"/>`, 75 Einträge |
 | `depthLook`, `depthVar` | ChainLab2D; `depthLook` auch TimeChainLab, MirrorBilliardLab | die Tiefen-Looks der Labore, siehe docs/kettenlabor-erklaert.md | −1,51..6,49 und 0..99,49; die zwei anderen Labore 2,83..5,49 |
 | `envP` | 3D-Szenen mit Spiegelung (SpectralOrb, SpectralTorus, ChromeForm, …) | das Foto als Umgebungslicht statt der eigenen Umgebung der Szene; der Wert ist die Stärke | 0,5..1, 20 Einträge |
 | `shadowMapP` | sieben Mesh-Szenen auf einem Boden | Schattenkarte der Lampe | 0,6..1, 7 Einträge |

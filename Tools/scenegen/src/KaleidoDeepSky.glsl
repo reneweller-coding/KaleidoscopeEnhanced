@@ -10,8 +10,7 @@
  *   audioPhase        -> the piece of sky turns (integrated)
  *   audioSpectrumSlow -> every depth of clouds and stars glows with a band of the spectrum of its own
  *   audioSwell        -> the light of the star in the middle of each rosette, and of the gas round it
- *   voiceP            -> the voices' roles behind the mirrors (mirrorVoices()): kick, snare, hi-hat, melody,
- *                        stereo, build-up and bar phase each light a part of the chamber; 0 = none
+ *   the drums, the bands -> the form of what lies in the chamber: it swells, twists and frets (mirrorPlay())
  *
  * Knobs: tubeP (which triangle), cellP (how large a rosette is), gasP (how dense the clouds are), dustP (how
  * much dust lies before them), starsP (how many stars), hueP.  Distinct from the nebula scenes (a sky as it
@@ -110,5 +109,5 @@ void main()
     star += 0.55 * (2.0 * exp(-far * far / (0.4 * core * core)) + 0.45 * exp(-far / 0.009) + 0.05 * exp(-far / 0.045));
     col += own * star * (0.9 + 0.5 * swell);
     col *= pow(0.955, r.w);
-    finish(mirrorVoices(col, r, axis, axis.z));
+    finish(col);
 }

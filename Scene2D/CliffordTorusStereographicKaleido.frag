@@ -44,6 +44,13 @@ uniform float audioPhase;            ///< Rotation phase driven by the music (in
 uniform float audioSwell;            ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (rule
                                      ///< V7d).
+uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
+                                ///< back).
+uniform float audioKick;             ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioSnare;            ///< Snare envelope, 0..1.
+uniform float audioHat;              ///< Hi-hat / cymbal onset envelope, 0..1.
+uniform vec3 startSeed; ///< Three random numbers of this activation (seed1 .. seed3 of the formulas): neither the music
+                        ///< nor the " "modulation moves them, as they move the knobs.
 
 uniform float cellP;  ///< Cell size knob, 0..1.
 uniform float pieceP; ///< Stage P class knob (the photo taken apart), 0..1; 0: whole.
@@ -64,6 +71,31 @@ vec2 mirrorUV( vec2 uv )
 {
     return 1.0 - abs( fract( uv * 0.5 ) * 2.0 - 1.0 );
 }
+uniform sampler2D texEndless0; ///< The photo in tex0 with its surroundings
+uniform sampler2D texEndless1; ///< The photo in tex1 with its surroundings
+uniform vec4      endlessAmt;  ///< How much of its tile each of the four shows, 0 (mirrored at the edge) .. 1
+
+/**  The photo t at uv, e its tile and on how much of that it shows.
+ *
+ * @param t    The photo. (in)
+ * @param e    Its tile of 2 x 2 photos. (in)
+ * @param on   How much of that it shows, 0..1. (in)
+ * @param uv   The point. (in)
+ * @param lod  The mip level. (in)
+ *
+ * @return
+ *   The colour, and the depth map (w).
+ **/
+vec4 photoTap( sampler2D t, sampler2D e, float on, vec2 uv, float lod )
+{
+    float w = on;
+    vec4  c = vec4( 0.0 );
+    if ( w < 1.0 )
+        c = textureLod( t, mirrorUV( uv ), lod ) * ( 1.0 - w );
+    if ( w > 0.0 )
+        c += textureLod( e, 0.5 * uv, lod ) * w;
+    return c;
+}
 /**  The photo at a mip level: lod 0 is full detail, ~4 a soft field, ~7 broad masses.
  *
  * @param uv   Coordinate in the photo (mirror-repeated outside 0..1). (in)
@@ -74,8 +106,9 @@ vec2 mirrorUV( vec2 uv )
  **/
 vec3 imgLod( vec2 uv, float lod )
 {
-    uv = mirrorUV( uv );
-    return ( interpolation * textureLod( tex0, uv, lod ) + ( 1.0 - interpolation ) * textureLod( tex1, uv, lod ) ).rgb;
+    return ( interpolation * photoTap( tex0, texEndless0, endlessAmt.x, uv, lod )
+             + ( 1.0 - interpolation ) * photoTap( tex1, texEndless1, endlessAmt.y, uv, lod ) )
+        .rgb;
 }
 /**  Luminance of a colour (Rec. 601 weights).
  *
@@ -134,9 +167,9 @@ void finish( vec3 col )
 vec3 mirrorTap( vec2 p, float l )
 {
     if ( interpolation >= 1.0 )
-        return textureLod( tex0, p, l ).rgb;
+        return photoTap( tex0, texEndless0, endlessAmt.x, p, l ).rgb;
     if ( interpolation <= 0.0 )
-        return textureLod( tex1, p, l ).rgb;
+        return photoTap( tex1, texEndless1, endlessAmt.y, p, l ).rgb;
     return imgLod( p, l );
 }
 
@@ -298,23 +331,75 @@ float mirrorPiece( float s, float k )
     return clamp( s * max( mix( 0.62, 1.20, k ) * mirrorGrain(), mix( 0.55, 0.80, k ) ), 0.09, 0.485 );
 }
 
+/**  The way of the chamber: it travels THROUGH the photo, on and on, so that new things keep coming in at one mirror
+ * and go out at the other.
+ *
+ * @param id  Which chamber of the picture, 0..1: every one begins somewhere else and takes a way of its own. (in)
+ *
+ * @return
+ *   Where the chamber's middle is, in photos.
+ *
+ * The first kaleidoscope of 2015 swept its wedge over the whole photo and had it filled anew within seconds; those of
+ * December 2026 swayed by a twentieth of the photo within minutes and seemed to stand still (26.12.2026). The way has
+ * no end: beyond its edge the photo goes on with pieces of itself (photoTap()).  It winds a little, so that it comes by
+ * the same place at another height each time.  The music sets the pace -- a lively piece carries the chamber three
+ * times as fast as a drone, a change of the harmony a step ahead -- and nothing ever carries it back.
+ *
+ * Where it begins and where it goes belongs to one start of the scene (startSeed) and not to the scene's knobs: the
+ * music plays those, and a direction that turns a little is a leap of photos once the way is long.
+ **/
+vec2 mirrorWay( float id )
+{
+    float s = 0.018 * sceneTime + 0.30 * sceneAdvance + 0.05 * audioHarmAdvance, a = 6.2831853 * ( id + startSeed.x );
+    vec2  d = vec2( cos( a ), sin( a ) );
+    return vec2( 4.7 * startSeed.y + 3.1 * id, 5.3 * startSeed.z + 7.7 * id ) + s * d
+           + 0.15 * sin( 2.3 * s + 6.0 * startSeed.y ) * vec2( -d.y, d.x );
+}
+
+/**  What the music does to the things in the chamber: it changes their form, and through the mirrors the form of
+ * every star.
+ *
+ * @param q  The place in the chamber, a disc of radius 1. (in)
+ *
+ * @return
+ *   The place whose things are seen there.
+ *
+ * The mirrors stand still, so does the rim: no beat moves the picture as a whole. - the kick brings what lies in the
+ * middle nearer, so that the petals swell; - the snare turns the middle against the rim; - the hi-hat frets every edge;
+ * - the glass lies in waves, one for each part of the spectrum: long ones by the bass, short ones by the treble; they
+ * wander with the music and are gone in silence.
+ **/
+vec2 mirrorPlay( vec2 q )
+{
+    float heart = 1.0 - smoothstep( 0.0, 1.3, length( q ) ), t = 0.34 * clamp( audioSnare, 0.0, 1.0 ) * heart;
+    q = ( 1.0 - 0.24 * clamp( audioKick, 0.0, 1.0 ) * heart ) * ( cos( t ) * q + sin( t ) * vec2( -q.y, q.x ) );
+    for ( int i = 0; i < 4; ++i )
+    {
+        float k = float( i ), f = 2.4 * exp2( 0.8 * k ), a = 2.4 * k + 0.6;
+        vec2  d = vec2( cos( a ), sin( a ) ); // across its way: a wave shears and never zooms
+        q += 0.34 / f * clamp( audioSpectrumSlow[2 + 7 * i], 0.0, 1.0 )
+             * sin( f * dot( d, q ) + 1.9 * k + 1.6 * sceneAdvance ) * vec2( -d.y, d.x );
+    }
+    return q + 0.012 * clamp( audioHat, 0.0, 1.0 ) * sin( 26.0 * q.yx + vec2( 0.0, 1.7 ) );
+}
+
 /**  The object chamber at the tube's end: where in the photo a place between the mirrors looks.
  *
  * @param r  The ray between the mirrors. (in)
  * @param c  The tube's axis and the circle that holds all places between the mirrors: xy, z the radius. (in)
  * @param k  The circle's radius on the photo, up to 0.5. (in)
  * @param a  The chamber's turn. (in)
- * @param w  The wandering's two phases: only their sines count. (in)
+ * @param w  Where it is: the place its middle looks at, in photos from the photo's middle. (in)
  *
  * @return
  *   The ray on the photo.
  *
- * The chamber turns round the tube's axis and wanders over the photo, and never reaches the photo's border.
+ * The chamber turns round the tube's axis and travels through the photo (mirrorWay()), and the music moves what lies in
+ * it (mirrorPlay()).
  **/
 vec4 mirrorChamber( vec4 r, vec3 c, float k, float a, vec2 w )
 {
-    float s = k / c.z;
-    return vec4( 0.5 + ( 0.495 - k ) * sin( w ) + s * ( rot2( a ) * ( r.xy - c.xy ) ), r.z * s, r.w );
+    return vec4( 0.5 + w + k * ( rot2( a ) * mirrorPlay( ( r.xy - c.xy ) / c.z ) ), r.z * k / c.z, r.w );
 }
 
 /**  How much brighter mirrorShine() makes a photo: a dark one up to 2.6 times, a pale one 0.8 times.
@@ -474,14 +559,13 @@ void main()
             break;
     }
     vec3  mean = mirrorMean(), warm = mirrorShine( mirrorTap( vec2( 0.5 ), 7.0 ), mean );
-    vec2  wander = vec2( 0.0171, 0.0139 ) * sceneTime + 6.28 * vec2( poseP, pieceP );
-    float turn = 0.02 * sceneTime + 0.15 * audioPhase;
+    vec2  wander = mirrorWay( 0.0 );
+    float turn = 0.02 * sceneTime + 0.30 * audioPhase;
     // behind the ring: the same photo behind six mirrors, deep in the shade
     vec4 r = mirrorTriangle( vec4( rot2( 0.01 * sceneTime ) * p, 1.0, 0.0 ), 0, 0.62 );
     vec3 col = mirrorShade(
-                   mirrorShine(
-                       mirrorPhoto( mirrorChamber( r, mirrorAxis( 0, 0.62 ), 0.36, -turn, wander + 2.0 ), mean ),
-                       mean ),
+                   mirrorShine( mirrorPhoto( mirrorChamber( r, mirrorAxis( 0, 0.62 ), 0.36, -turn, -wander.yx ), mean ),
+                                mean ),
                    mean, 0.13 )
                * ( 1.0 - 0.6 * exp( -near / 0.05 ) );
     if ( hit > 0.5 )

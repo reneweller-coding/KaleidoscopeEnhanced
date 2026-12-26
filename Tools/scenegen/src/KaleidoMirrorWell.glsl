@@ -13,9 +13,7 @@
  *   audioPhase       -> the photo turns in every star (integrated)
  *   audioHarmAdvance -> chord changes carry the stars on to another part of the photo (integrated)
  *   audioSwell       -> light out of the depth
- *   voiceP           -> the voices' roles behind the mirrors (mirrorVoices()), so that every star shows
- *                       them: kick, snare, hi-hat, melody, stereo, build-up and bar phase each light a part
- *                       of the chamber; 0 = none
+ *   the drums, the bands -> the form of what lies in the chamber: it swells, twists and frets (mirrorPlay())
  *
  * Knobs: tubeP (the triangle: stars of six, of eight or of twelve), armsP (how many stars stand round the
  * well), leanP (how far they lean into spirals), pieceP (how much of the photo a star shows), depthP (from
@@ -33,15 +31,15 @@ void main()
     vec4 r = mirrorWell(mirrorRay(p), t);
     float size = length(t) / 6.2831853;
     vec2 up = vec2(t.y, -t.x) / length(t);                                              // the way out
-    r.xy -= size * (up * (0.045 * sceneTime + 0.9 * sceneAdvance) + vec2(-up.y, up.x) * (0.012 * sceneTime + 0.03 * audioPhase));
+    r.xy -= size * (up * (0.045 * sceneTime + 0.9 * sceneAdvance) + vec2(-up.y, up.x) * (0.012 * sceneTime + 0.06 * audioPhase));
     r = mirrorTriangle(r, tube, 1.0);
-    vec2 wander = vec2(0.021, 0.017) * sceneTime + 0.35 * audioHarmAdvance + 6.28 * vec2(armsP, pieceP);
+    vec2 wander = mirrorWay(0.0);
     vec3 axis = mirrorAxis(tube, 1.0);
-    float big = 0.42 * axis.z / size, piece = mirrorWiden(mirrorPiece(big, pieceP), wander);
-    vec4 u = mirrorChamber(r, axis, piece, 0.03 * sceneTime + 0.2 * audioPhase, wander);
+    float big = 0.42 * axis.z / size, piece = mirrorWiden(mirrorPiece(big, pieceP));
+    vec4 u = mirrorChamber(r, axis, piece, 0.03 * sceneTime + 0.40 * audioPhase, wander);
     vec3 mean = mirrorSeen(mirrorMean(), piece, wander), col = mirrorShine(mirrorForm(u, piece, mean) * mirrorPhoto(u, mean), mean);
     float l = length(p), depth = exp(-l / 0.09);
     col = mix(col, mirrorShade(col, mean, 0.15), depth * (1.0 - smoothstep(0.2, 0.6, depthP)));
     col *= 1.0 + depth * smoothstep(0.4, 0.9, depthP) * (0.5 + 1.3 * clamp(audioSwell, 0.0, 1.0));
-    finish(mirrorVoices(col, r, axis, big));
+    finish(col);
 }

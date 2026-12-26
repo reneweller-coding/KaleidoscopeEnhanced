@@ -906,20 +906,11 @@ before".
 
 ### The music's light
 
-On top of what each scene does with the music, the finished picture gets a light of
-its own: the kick from below, the snare on the rim, the hi-hat on the fine bright
-grain and on small round glints that light up in turn, like sequins -- measured while
-the scene runs, and only as much as the scene does not show itself. In calm music there are no drums to show: there the light leans to the side
-the sound comes from and up or down with the timbre, a bright timbre brings out the
-picture's fine structure and a dark one softens it, and a change of harmony sends a
-soft ring of light across the picture. A tune lifts the light with its high notes, and
-each part of a piece has its own light, which returns when the part does. It is light
-only: nothing moves and no colour changes.
-
-`musicLight=<0..2>` in `kaleidoscope_settings.ini` scales it for all presets (default 1,
-0 switches it off), an attribute `musicLight` on a preset's `<configuration>` for one
-preset, `KALEIDO_MUSIC_LIGHT=<factor>` for one run. The strict light protection takes
-the drums' part away.
+What the music does, it does inside the scenes: a voice of the music changes what the shader computes -- a form, a size, a
+number, a depth, a curvature, the pace of a motion -- never a light laid over the finished picture. Kaleidoscopes travel
+through the photo, faster in lively music, and the drums form the things in the chamber: the kick swells the middle, the
+snare turns it against the rim, the hi-hat frets the edges, and every part of the spectrum bends the glass in waves of its
+own length. The mirrors stand still.
 
 Drones are heard in their own range: a piece that only moves between "quiet" and "a
 little less quiet" uses the whole range of `audioSwell`, and `audioKick`, `audioSnare`

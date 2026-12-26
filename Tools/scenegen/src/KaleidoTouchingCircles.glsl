@@ -14,9 +14,7 @@
  *   audioHarmAdvance -> chord changes carry the gaps on to other parts of the photo (integrated)
  *   audioBassSlow, audioHighSlow ->
  *                        the light of the inner gap and of the outer one
- *   voiceP           -> the voices' roles behind the mirrors (mirrorVoices()), so that every star shows
- *                       them: kick, snare, hi-hat, melody, stereo, build-up and bar phase each light a part
- *                       of the chamber; 0 = none
+ *   the drums, the bands -> the form of what lies in the chamber: it swells, twists and frets (mirrorPlay())
  *
  * Knobs: ringP (how many mirrors the ring has), sizeP (its size), axisP (the axis the sphere turns about),
  * pieceP (how much of the photo a gap shows), lossP (the light that a reflection takes), secondP (above two
@@ -40,13 +38,13 @@ void main()
     float e = inner ? 1.0 - sa : 1.0 + sa;
     vec2 A = vec2(e, 0.0), B = ca * vec2(ca, sa), C = e * vec2(ca, sa), m = 0.5 * (A + B);
     vec3 axis = vec3(m, max(length(A - m), length(C - m)));
-    vec2 wander = vec2(0.021, 0.017) * sceneTime + 0.35 * audioHarmAdvance + 6.28 * vec2(sizeP, axisP) + (inner ? vec2(0.0) : vec2(2.0, 3.6));
-    float big = size * axis.z / ca, piece = mirrorWiden(mirrorPiece(big, 0.6 + 0.8 * pieceP), wander);
-    vec4 u = mirrorChamber(r, axis, piece, (inner ? 1.0 : -1.0) * (0.035 * sceneTime + 0.2 * audioPhase), wander);
+    vec2 wander = mirrorWay(inner ? 0.0 : 0.45);
+    float big = size * axis.z / ca, piece = mirrorWiden(mirrorPiece(big, 0.6 + 0.8 * pieceP));
+    vec4 u = mirrorChamber(r, axis, piece, (inner ? 1.0 : -1.0) * (0.035 * sceneTime + 0.40 * audioPhase), wander);
     vec3 mean = mirrorSeen(mirrorMean(), piece, wander);
     bool second = !inner && secondP > 0.667;
     vec3 col = second ? mirrorOther(u) : mirrorShine(mirrorForm(u, piece, mean) * mirrorPhoto(u, mean), mean);
     col = mirrorShade(col, second ? imgB(vec2(0.5), 10.0) : mean, pow(mix(0.84, 0.70, lossP), k));
     col *= 0.86 + 0.4 * clamp(inner ? audioBassSlow : audioHighSlow, 0.0, 1.0);
-    finish(mirrorVoices(col, r, axis, big));
+    finish(col);
 }

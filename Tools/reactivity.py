@@ -25,7 +25,6 @@ against the full mix -- what each voice does in the picture.
 
     python Tools/reactivity.py --voices --set controls --tag base      # null pair, the engine's floor, known answers
     python Tools/reactivity.py --voices --set labs --tag base          # the labs; --set top60: the most shown scenes
-    python Tools/reactivity.py --voices --set labs --tag roles --expr voiceP=1   # the same with the voices' roles
     python Tools/reactivity.py --voices --set top60 --chunk 1          # one chunk only (one lock hold)
     python Tools/reactivity.py --voices --report --tag base            # Tools/scene_voices.tsv + contact sheets
     python Tools/reactivity.py --voices --scenes ChainLab2D --tag l6 --expr depthLook=6 --halves

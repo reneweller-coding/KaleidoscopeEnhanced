@@ -29,16 +29,16 @@ void main()
     vec4 r = mirrorTriangle(vec4(w.x - 0.035 * sceneTime - 0.30 * audioAdvance, w.y, max(grow, 0.02), 0.0), 1, d);
     vec3 axis = mirrorAxis(1, d), mean = mirrorMean();
     float k = mirrorPiece(0.22, mix(0.35, 1.0, pieceP));
-    vec4 u = mirrorChamber(r, axis, k, 0.018 * sceneTime + 0.15 * audioPhase, vec2(0.0171, 0.0143) * sceneTime + 6.28 * vec2(ringP, pieceP));
+    vec4 u = mirrorChamber(r, axis, k, 0.018 * sceneTime + 0.30 * audioPhase, mirrorWay(0.0));
     vec3 col = mirrorPhoto(u, mean);
     float rim = smoothstep(0.10, 0.75, grow);                   // 0 on the boss .. 1 where the wreath's own pattern carries
     if (rim < 1.0) {
         vec3 heart = vec3(0.13, 0.04, 0.15);
-        vec4 g = mirrorChamber(mirrorWedge(mirrorRay(p), 2.0 * n), heart, mirrorPiece(0.15, mix(0.35, 1.0, pieceP)), -0.021 * sceneTime - 0.15 * audioPhase,
-                               vec2(0.0143, 0.0171) * sceneTime + 6.28 * vec2(pieceP, ringP) + 2.0);
+        vec4 g = mirrorChamber(mirrorWedge(mirrorRay(p), 2.0 * n), heart, mirrorPiece(0.15, mix(0.35, 1.0, pieceP)), -0.021 * sceneTime - 0.30 * audioPhase,
+                               mirrorWay(0.4));
         col = mix(mirrorPhoto(g, mean), col, rim) * (1.0 - 0.45 * exp(-pow((rim - 0.5) / 0.22, 2.0)));
     }
     col = mirrorShine(col, mean);
     col *= pow(0.90, deep) * (0.92 + 0.35 * audioSwell * exp(-l * l / 0.05));
-    finish(mirrorVoices(col, vec4(r.xyz, deep), axis, 0.22));
+    finish(col);
 }

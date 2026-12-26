@@ -32,9 +32,9 @@ void main()
         // the shade it throws on what hangs behind
         float shade = 0.45 * exp(-max(-e, 0.0) / (0.10 * rad)) * (1.0 - on);
         if (on > 0.0) {
-            float m = 3.0 + floor(3.0 * sidesP + 3.0 * h.x * 3.33 * (i == 0 ? 1.0 : 0.6)), way = (h.y > 0.5 ? 1.0 : -1.0) * (0.03 * sceneTime + 0.25 * audioPhase);
+            float m = 3.0 + floor(3.0 * sidesP + 3.0 * h.x * 3.33 * (i == 0 ? 1.0 : 0.6)), way = (h.y > 0.5 ? 1.0 : -1.0) * (0.03 * sceneTime + 0.50 * audioPhase);
             vec4 r = mirrorWedge(vec4(rot2(way + 6.28 * h.x) * c * cell, px * resolution.y, 0.0), clamp(m, 3.0, 9.0));
-            vec4 u = mirrorChamber(r, rad * vec3(0.5, 0.18, 0.56), k, 0.4 * way, vec2(0.0171, 0.0143) * sceneTime + 40.0 * h);
+            vec4 u = mirrorChamber(r, rad * vec3(0.5, 0.18, 0.56), k, 0.4 * way, mirrorWay(h.x));
             vec3 v = mirrorShine(mirrorPhoto(u, mean), mean) * (0.85 + 0.55 * band);
             float rim = 0.055 * rad, bow = clamp(e / rim, 0.0, 1.0), lamp = 0.5 + 0.5 * dot(normalize(c + 1e-5), vec2(-0.6, 0.8));
             v *= 1.0 - 0.5 * exp(-max(e - rim, 0.0) / (0.10 * rad));
@@ -48,7 +48,7 @@ void main()
     // far behind: the photo behind six mirrors, in the shade
     if (left > 0.01) {
         vec4 r = mirrorTriangle(vec4(p + 0.3 * glide, 1.0, 0.0), 2, 0.6);
-        col += left * mirrorShade(mirrorShine(mirrorPhoto(mirrorChamber(r, mirrorAxis(2, 0.6), 0.34, 0.0, 0.015 * sceneTime + vec2(1.0, 4.0)), mean), mean), mean, 0.14);
+        col += left * mirrorShade(mirrorShine(mirrorPhoto(mirrorChamber(r, mirrorAxis(2, 0.6), 0.34, 0.0, mirrorWay(0.6)), mean), mean), mean, 0.14);
     }
     finish(col * 1.12);
 }

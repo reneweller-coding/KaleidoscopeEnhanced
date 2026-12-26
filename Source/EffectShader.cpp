@@ -795,6 +795,23 @@ inline void putAudio( const GLint *locs, float *kept, int id, float v )
     if ( locs[id] >= 0 )
         glUniform1f( locs[id], v );
 }
+
+/** How much of a drum a scene gets that would only light up with it. */
+constexpr float DrumLight = 0.3f;
+/**  The drum a uniform tells of.
+ *
+ * @param id  The uniform (AudioLocE). (in)
+ *
+ * @return
+ *   One bit per voice (musicpatch::VoiceE), 0 for all others.
+ **/
+constexpr uint32_t drumOf( int id )
+{
+    return id == AL_KICK || id == AL_BEAT || id == AL_DOWNBEAT ? 1u << musicpatch::KICK
+           : id == AL_SNARE || id == AL_ONSET                  ? 1u << musicpatch::SNARE
+           : id == AL_HAT                                      ? 1u << musicpatch::HAT
+                                                               : 0u;
+}
 } // namespace
 
 void EffectShader::flushUniformLog( double seconds )
@@ -887,6 +904,7 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
         for ( int i = 0; i < AL_COUNT; ++i )
             m_audioLocs.L[i] = glGetUniformLocation( m_shProgId, Inputs[i].uniform );
         m_audioLocs.progId = m_shProgId;
+        m_drumsDim = placeprobe::drumsAsLight( m_fragmentShaderFilename );
 
         m_powerUniform = nullptr;
         for ( Uniform *u : m_uniforms )
@@ -909,8 +927,11 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
         m_powerUniform->setGLValueScaled( f.powerScale );
 
     // ---- every number of the table and every row of numbers (AudioInputs.def) ----
+    // A drum that would only light the scene up is let in a little: what answers it is the scene's form, through the
+    // places the music plays (MusicPatch.h), and a picture that also flashes hides that (26.12.2026).
+    const uint32_t dim = m_drumsDim;
     eachNumber( f, [=]( int id, float v )
-    { putAudio( locs, kept, id, v ); } );
+    { putAudio( locs, kept, id, dim & drumOf( id ) ? DrumLight * v : v ); } );
     eachArray( f, [=]( int id, int count, const float *v )
     {
         if ( locs[id] >= 0 )
@@ -1135,6 +1156,8 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
         putAudio( locs, kept, AL_SECTIONCOUNT, static_cast<float>( m_secCount ) );
     }
     putAudio( locs, kept, AL_SCENEADVANCE, f.audioAdvance - m_advanceAtReset );
+    if ( locs[AL_STARTSEED] >= 0 )
+        glUniform3f( locs[AL_STARTSEED], m_exprSeeds[0], m_exprSeeds[1], m_exprSeeds[2] );
     // the kaleidoscope symmetry: the count shown and the one fading in (AudioFeatures::sidesFrom; their mix: the table)
     if ( locs[AL_SIDES] >= 0 )
         glUniform1i( locs[AL_SIDES], f.sidesFrom );
@@ -1639,7 +1662,7 @@ std::shared_ptr<EffectShader::ModPlanS> EffectShader::planModulation() const
 bool EffectShader::readModulation( ModPlanS &p )
 {
     const std::string src = p.src = textFileRead( p.scene.c_str() );
-    p.own |= musicpatch::ownVoices( src );
+    p.own |= musicpatch::ownVoices( src ) & ~placeprobe::drumsAsLight( p.scene ); // (a light is no answer in the form)
     p.idle = p.idle || src.empty() || src.find( "// @chainclasses" ) != std::string::npos;
     if ( p.idle )
         return true;

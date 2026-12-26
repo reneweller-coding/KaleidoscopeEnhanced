@@ -55,8 +55,11 @@ if ALL:
 BOUNDED = {'sin', 'cos', 'fract', 'mod', 'smoothstep', 'step', 'clamp', 'normalize', 'tanh', 'atan', 'sign', 'exp2',
            'texture', 'textureLod', 'texelFetch', 'img', 'imgLod', 'imgB', 'imgPalette', 'luma', 'mirrorUV',
            'stWrap', 'hueRot', 'saturate', 'sat'}
+# Between a kaleidoscope's mirrors (mirror_lib.glsl): the place these two are given is folded into a chamber of radius 1, whatever
+# grew before the mirrors, and the chamber's way on the photo is added, not multiplied (26.12.2026).
+FOLDED = {'mirrorPlay', 'mirrorChamber'}
 BOUNDED_PREFIX = ('hash', 'noise', 'fbm', 'snoise', 'vnoise', 'gnoise', 'voronoi', 'cellular', 'worley', 'rand',
-                  'palette', 'pal', 'hsv', 'hsl', 'rot2', 'rot', 'mat2', 'mat3', 'rotate', 'rotation', 'sdf', 'sd')
+                  'mirrorPlay', 'palette', 'pal', 'hsv', 'hsl', 'rot2', 'rot', 'mat2', 'mat3', 'rotate', 'rotation', 'sdf', 'sd')
 LIGHTNAME = re.compile(r'^(?:col|color|colour|rgb|glow|light|lum|bright|emis|tint|flash|spark|halo|shine|glint|lit|'
                        r'pal|hue|sat|fog|alpha|expos|diff|spec|shade|atten|irid|tone|ink|paint)\w*$|'
                        r'^\w*(?:_col|_color|_colour|_rgb|_glow|_glint|_light|_tint|_flash|_spark|_hue|Col|Color|Glow|'
@@ -381,6 +384,8 @@ def scan():
         st = Stage(rel, code, knobs.get(rel, {}))
         st.propagate()
         for fn, s, c, k in st.findings():
+            if fn in FOLDED:
+                continue
             out.append((rel, fn, " ".join(s.split()), c.strip(), k.strip(), ", ".join(sorted(st.roots(fn, k)))))
     return out, len(files)
 

@@ -30,8 +30,8 @@ void main()
     vec2 own = normalize(vec2(0.35, 0.94)) * sin(bend), tilt = odd * vec2(dot(ex, own), dot(ey, own));
     vec3 n = normalize(vec3(tilt, cos(bend) + 0.25)), lamp = normalize(vec3(-0.55, 0.62, 0.75)), look = normalize(vec3(p * 0.6, 1.0));
     float lit = max(dot(n, lamp), 0.0), gleam = pow(max(dot(n, normalize(lamp + look)), 0.0), 26.0);
-    vec2 wander = vec2(0.0171, 0.0147) * sceneTime + 6.28 * vec2(sizeP, pieceP);
-    vec4 u = mirrorChamber(r, axis, mirrorPiece(axis.z, mix(0.3, 1.0, pieceP)), 0.016 * sceneTime + 0.14 * audioPhase, wander);
+    vec2 wander = mirrorWay(0.0);
+    vec4 u = mirrorChamber(r, axis, mirrorPiece(axis.z, mix(0.3, 1.0, pieceP)), 0.016 * sceneTime + 0.28 * audioPhase, wander);
     vec3 col = mirrorShine(mirrorPhoto(u, mean), mean);
     // the crease: a fine line of light on a mountain, of shade in a valley, and shade that gathers along it
     float seam = tube == 0 ? min(min(r.y + 0.0, d - r.x), 1.0) : min(r.y, d - r.x);
@@ -40,5 +40,5 @@ void main()
     col *= (0.16 + 1.10 * lit) * (0.86 + 0.14 * smoothstep(0.0, 0.05, seam)) * mirrorOrder(r.w, 0.5);
     col += mix(col, vec3(1.0), 0.4) * 0.30 * gleam;
     col *= 1.0 + odd * 0.35 * mirrorLine(r, seam, 0.0010);
-    finish(mirrorVoices(col * 1.1, r, axis, axis.z));
+    finish(col * 1.1);
 }

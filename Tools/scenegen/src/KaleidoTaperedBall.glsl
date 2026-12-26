@@ -13,9 +13,7 @@
  *   audioHarmAdvance -> chord changes move the cut: the ball's facets join and part (integrated)
  *   audioPhase       -> the photo turns in the chamber (integrated)
  *   audioSwell       -> the glow round the ball, and how brightly a facet flashes
- *   voiceP           -> the voices' roles behind the mirrors (mirrorVoices()), so that every star shows
- *                       them: kick, snare, hi-hat, melody, stereo, build-up and bar phase each light a part
- *                       of the chamber; 0 = none
+ *   the drums, the bands -> the form of what lies in the chamber: it swells, twists and frets (mirrorPlay())
  *
  * Knobs: cutP (where the cut begins to wander), sizeP (the ball's size), pieceP (how much of the photo a
  * facet shows), domeP (how large the stars of the dome are), lampP (where the lamp stands), hueP.  Distinct
@@ -53,24 +51,23 @@ void main()
     vec3 axis = vec3(0.0, 0.0, sqrt(max(dot(e2, e2), max(dot(e3, e3), dot(ep, ep)))));
     vec3 o = turnBall(vec3(0.0, 0.0, Eye), turn), d = normalize(turnBall(vec3(p, -f), turn));
     vec3 l = turnBall(vec3(0.75 * cos(6.28 * lampP), 0.75 * sin(6.28 * lampP), 0.66), turn), mean = mirrorMean(), col;
-    float way = mirrorBall(o, d, l, g, m), spin = 0.035 * sceneTime + 0.22 * audioPhase;
-    vec2 wander = vec2(0.021, 0.017) * sceneTime + 6.28 * vec2(cutP, sizeP);
-    float big = f * axis.z / (Eye - 1.0), piece = mirrorWiden(mirrorPiece(big, 0.15 + 0.85 * pieceP), wander);
+    float way = mirrorBall(o, d, l, g, m), spin = 0.035 * sceneTime + 0.44 * audioPhase;
+    vec2 wander = mirrorWay(0.0);
+    float big = f * axis.z / (Eye - 1.0), piece = mirrorWiden(mirrorPiece(big, 0.15 + 0.85 * pieceP));
     if (way > 0.0) {
         float to = max(-dot(d, m), 0.0);                        // 1: the facet looks at the eye
         vec4 r = vec4(dot(o, u), dot(o, v), way / (f * sqrt(max(to, 0.1))), 0.0);
         float flash = pow(max(dot(reflect(d, m), l), 0.0), 24.0);
         mean = mirrorSeen(mean, piece, wander);
         col = mirrorShine(mirrorPhoto(mirrorChamber(r, axis, piece, spin, wander), mean), mean);
-        col = mirrorVoices(col, r, axis, big);
         col = mirrorShade(col, mean, 0.15 + 0.85 * pow(to, 1.3)) * (1.05 + (0.5 + 0.5 * swell) * flash);
     } else {
         // the dome: the same mirrors round the eye, their stars about a third of the frame wide
         float n;
         vec3 w = mirrorSolid(normalize(turnBall(vec3(p, -mix(0.62, 0.85, domeP)), 0.4 * turn)), g, n);
         vec4 r = vec4(vec2(dot(w, u), dot(w, v)) / dot(w, m), 1.3, 0.0);
-        col = mirrorShine(mirrorPhoto(mirrorChamber(r, axis, max(piece, 0.3), -spin, wander + 2.0), mean), mean);
-        col = mirrorShade(mirrorVoices(col, r, axis, axis.z / 1.3), mean, 0.36);
+        col = mirrorShine(mirrorPhoto(mirrorChamber(r, axis, max(piece, 0.3), -spin, -wander.yx), mean), mean);
+        col = mirrorShade(col, mean, 0.36);
         col *= 0.8 + (0.6 + 0.8 * swell) * exp(-max(length(p) - 0.36 * f, 0.0) / 0.09);
     }
     finish(col);

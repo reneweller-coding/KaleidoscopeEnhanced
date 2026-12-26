@@ -12,8 +12,7 @@
  *   audioPhase       -> the photo turns in its enamel (integrated)
  *   audioSwell       -> the gloss
  *   audioKick, audioSnare -> petals and beads each light up with one of them
- *   voiceP           -> the voices' roles behind the mirrors (mirrorVoices()): kick, snare, hi-hat, melody,
- *                       stereo, build-up and bar phase each light a part of the chamber; 0 = none
+ *   the drums, the bands -> the form of what lies in the chamber: it swells, twists and frets (mirrorPlay())
  *
  * Knobs: petalsP (how many petals), orderP (how the wreaths follow each other), pieceP (how much of the
  * photo a petal holds), depthP (how high the forms stand), lampP (where the lamp begins), hueP.  Distinct
@@ -103,7 +102,7 @@ float bowl(vec2 q, out vec4 cell, out float kind)
 void main()
 {
     vec2 p = screenP();
-    float n = floor(mix(6.0, 12.99, petalsP)), rho = max(length(p), 1e-4), turn = 0.010 * sceneTime + 0.05 * audioPhase;
+    float n = floor(mix(6.0, 12.99, petalsP)), rho = max(length(p), 1e-4), turn = 0.010 * sceneTime + 0.10 * audioPhase;
     gHalf = 3.14159265 / n;
     gOrder = floor(7.99 * orderP);
     vec2 er = p / rho, et = vec2(-er.y, er.x), q = vec2(log(rho) - 0.035 * sceneTime - 0.30 * sceneAdvance + 40.0, atan(p.y, p.x) + turn);
@@ -125,10 +124,10 @@ void main()
     // the enamel: a piece of the photo of its own for every wreath
     vec3 mean = mirrorMean();
     float k = mirrorPiece(0.20, pieceP);
-    vec2 wander = vec2(0.013, 0.011) * sceneTime + 6.28 * vec2(hash11(cell.w), hash11(cell.w + 7.3));
+    vec2 wander = mirrorWay(hash11(cell.w));
     vec4 r = vec4(cell.xy, 1.0 / (rho * gHalf), 0.0);
     vec3 axis = vec3(0.0, 0.35, 0.95), seen = mirrorSeen(mean, k, wander);
-    vec3 c = mirrorShine(mirrorPhoto(mirrorChamber(r, axis, k, 0.02 * sceneTime + 0.12 * audioPhase + 2.4 * cell.w, wander), seen), seen);
+    vec3 c = mirrorShine(mirrorPhoto(mirrorChamber(r, axis, k, 0.02 * sceneTime + 0.24 * audioPhase + 2.4 * cell.w, wander), seen), seen);
     vec3 gold = vec3(0.0);
     for (int i = 0; i < 8; ++i) {
         vec3 t = mirrorTap(fract(0.5 + float(i) * vec2(0.7548777, 0.5698403)), 6.0);
@@ -141,5 +140,5 @@ void main()
     vec3 enamel = c * (0.20 + 0.25 * deep + 1.05 * lit + 0.18 * hit) + 0.35 * (0.6 + 0.6 * swell) * pow(gloss, 40.0);
     vec3 plate = gold * (0.08 + 0.18 * deep + 0.62 * lit + 0.45 * luma(mirrorShine(mirrorTap(0.5 + 0.42 * back.xy, 5.0), mean)) + (1.1 + 0.8 * swell + 0.5 * hit) * pow(gloss, 7.0));
     vec3 col = mix(enamel, plate, metal) * mix(0.35, 1.0, deep);
-    finish(mirrorVoices(col, r, axis, 0.20) * smoothstep(0.0, 0.035, rho));
+    finish(col * smoothstep(0.0, 0.035, rho));
 }

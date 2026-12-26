@@ -59,7 +59,7 @@ vec3 squareK(vec2 f, float id, float sides, float rot, float fh, float lod)
 {
     float h = fract(sin(id * 12.9898) * 43758.5453);
     vec2 k = kfold(rot2(rot + 6.2831853 * h) * f, sides);
-    return tone(imgLod(k * 0.6 + vec2(0.2 + 0.6 * h, 0.3 + 0.4 * fract(h * 3.7)), lod), fh);
+    return tone(imgLod(mirrorPlay(k) * 0.6 + mirrorWay(h) + vec2(0.2 + 0.6 * h, 0.3 + 0.4 * fract(h * 3.7)), lod), fh);
 }
 
 void main()

@@ -89,15 +89,14 @@ void main()
     // each star its own piece of the photo
     int part = f1 > 0.0 ? 0 : f0 > 0.0 ? 1 : f2 > 0.0 ? 2 : 3;
     vec3 mean = mirrorMean(), col = vec3(0.0);
-    vec2 wander = vec2(0.0171, 0.0143) * sceneTime + 0.3 * audioHarmAdvance + 6.28 * vec2(pieceP, starP) + 1.7 * float(part);
+    vec2 wander = mirrorWay(0.27 * float(part));
     vec4 o = mirrorFourCorner[(part < 2 ? 3 : part == 2 ? 1 : 0)];
     vec4 e = normalize(mirrorFourCorner[(part < 2 ? 0 : 3)] - dot(o, mirrorFourCorner[(part < 2 ? 0 : 3)]) * o);
     vec4 t = mirrorFourCorner[2]; t = normalize(t - dot(t, o) * o - dot(t, e) * e);
     float big = mix(0.25, 0.6, pieceP) / 0.45;
     mat2 m = rot2(0.02 * sceneTime + 1.3 * float(part));
-    vec2 uv = 0.5 + 0.22 * sin(wander) + big * m * vec2(dot(x, e), dot(x, t)), ua = big * m * vec2(dot(a, e), dot(a, t)), ub = big * m * vec2(dot(b, e), dot(b, t));
-    vec3 pic = interpolation >= 1.0 ? textureGrad(tex0, uv, ua, ub).rgb : interpolation <= 0.0 ? textureGrad(tex1, uv, ua, ub).rgb
-             : mix(textureGrad(tex1, uv, ua, ub).rgb, textureGrad(tex0, uv, ua, ub).rgb, interpolation);
+    vec2 uv = 0.5 + wander + 0.45 * big * (m * mirrorPlay(vec2(dot(x, e), dot(x, t)) / 0.45)), ua = big * m * vec2(dot(a, e), dot(a, t)), ub = big * m * vec2(dot(b, e), dot(b, t));
+    vec3 pic = imgLod(uv, max(log2(1024.0 * max(length(ua), length(ub))) - 0.5, 0.0));
     col = mirrorShine(pic, mean) * (part == 0 ? 1.15 : part == 1 ? 0.9 : part == 2 ? 0.75 : 0.45);
     float line = min(abs(f.y), f1 > 0.0 ? 1e6 : min(abs(f.x), f0 > 0.0 ? 1e6 : abs(f.z))) / resolution.y;
     float gold = 1.0 - smoothstep(0.0012, 0.0012 + 1.5 / resolution.y, line);

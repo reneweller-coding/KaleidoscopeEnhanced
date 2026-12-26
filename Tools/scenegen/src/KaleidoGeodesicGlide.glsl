@@ -15,9 +15,7 @@
  *   audioSpectrumSlow -> the light of every row of tiles: the bass along the line, the highs in the lace
  *   audioHarmAdvance  -> chord changes carry the chamber on to another part of the photo (integrated)
  *   audioSwell        -> how far the light reaches into the lace
- *   voiceP            -> the voices' roles behind the mirrors (mirrorVoices()), so that every star shows
- *                        them: kick, snare, hi-hat, melody, stereo, build-up and bar phase each light a
- *                        part of the chamber; 0 = none
+ *   the drums, the bands -> the form of what lies in the chamber: it swells, twists and frets (mirrorPlay())
  *
  * Knobs: worldP (which of six star patterns), widthP (how much of the ribbon the frame shows), slopeP (how
  * the ribbon leans), pieceP (how much of the photo the chamber shows), lossP (the light that a row takes),
@@ -43,10 +41,10 @@ void main()
     r = mirrorWorld(mirrorMove(mirrorRibbon(r), 1.0 / size, 0.0, vec2(0.0)), w.x, w.y);
     float n = r.w;
     vec3 axis = mirrorWorldAxis(w.x, w.y);
-    vec2 wander = vec2(0.021, 0.017) * sceneTime + 0.35 * audioHarmAdvance + 6.28 * vec2(widthP, slopeP);
-    float big = 2.0 * size * axis.z / wide, piece = mirrorWiden(mirrorPiece(big, pieceP), wander);
-    vec4 u = mirrorChamber(r, axis, piece, 0.04 * sceneTime + 0.25 * audioPhase, wander);
+    vec2 wander = mirrorWay(0.0);
+    float big = 2.0 * size * axis.z / wide, piece = mirrorWiden(mirrorPiece(big, pieceP));
+    vec4 u = mirrorChamber(r, axis, piece, 0.04 * sceneTime + 0.50 * audioPhase, wander);
     vec3 mean = mirrorSeen(mirrorMean(), piece, wander), col = mirrorShine(mirrorForm(u, piece, mean) * mirrorPhoto(u, mean), mean);
     col = mirrorShade(col, mean, mirrorLoss(n, lossP * (0.85 - 0.3 * clamp(audioSwell, 0.0, 1.0)))) * mirrorOrder(n, 0.5 * bandP);
-    finish(mirrorVoices(col, r, axis, big));
+    finish(col);
 }

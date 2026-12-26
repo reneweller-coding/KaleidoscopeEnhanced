@@ -208,7 +208,7 @@ vec4 pcBeat( vec2 id )
  **/
 float pcTilt( vec2 id, vec4 b )
 {
-    return 0.11 * b.y * ( pcK( id, 62.0 ) < 0.5 ? -1.0 : 1.0 );
+    return ( 0.20 * b.y - 0.07 * b.z ) * ( pcK( id, 62.0 ) < 0.5 ? -1.0 : 1.0 );
 }
 /**  Its closeness: the low hit and the layer bring the picture in the part nearer.
  *
@@ -219,18 +219,7 @@ float pcTilt( vec2 id, vec4 b )
  **/
 float pcNear( vec4 b )
 {
-    return 1.0 - 0.08 * b.x - 0.06 * b.w;
-}
-/**  Its light: the high hit and the layer.
- *
- * @param b  What the music does to it (pcBeat()). (in)
- *
- * @return
- *   A factor for its light.
- **/
-float pcLit( vec4 b )
-{
-    return 1.0 + 0.28 * b.z + 0.26 * b.w;
+    return 1.0 - 0.16 * b.x - 0.13 * b.w;
 }
 /**  Which photo part id shows: in every second world some of the parts take the second one (gPcB).
  *
@@ -273,9 +262,8 @@ vec2 pcCrop( vec2 id, vec2 s, float r )
     float z = mix( 0.45, 1.2, pcH( id, 35.0 ) ), T = pcT();
     vec2  e = min( r * z * a, vec2( 0.5 ) );
     vec4  b = pcBeat( id );
-    gPcS *= pcLit( b );
-    vec2 at = 0.06 + 0.88 * pcH2( id, 36.0 )
-              + 0.05 * vec2( sin( 0.09 * T + 6.2832 * pcK( id, 38.0 ) ), cos( 0.08 * T + 6.2832 * pcK( id, 39.0 ) ) );
+    vec2  at = 0.16 + 0.68 * pcH2( id, 36.0 )
+               + 0.16 * vec2( sin( 0.09 * T + 6.2832 * pcK( id, 38.0 ) ), cos( 0.08 * T + 6.2832 * pcK( id, 39.0 ) ) );
     return mix( e, 1.0 - e, at )
            + rot2( 2.4 * ( pcH( id, 37.0 ) - 0.5 ) + 0.10 * sin( 0.11 * T + 6.2832 * pcK( id, 31.0 ) )
                    + pcTilt( id, b ) )

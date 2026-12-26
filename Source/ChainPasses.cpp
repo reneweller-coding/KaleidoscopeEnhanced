@@ -24,6 +24,8 @@
 #include <set>
 #include <vector>
 
+#include "EffectShader.h"
+#include "EndlessPhotos.h"
 #include "ShaderForge.h"
 #include "coreclock.h"
 #include "shader_setup.h"
@@ -65,7 +67,8 @@ struct PassProg
           scale = -1, tiltA = -1, walkHost = -1, pieceW = -1, pieceBeat = -1, foldIn = -1, flightW = -1, tubeW = -1,
           hallW = -1, parts0 = -1, parts1 = -1, partsW = -1, glassW = -1, glassK = -1, glassP = -1, tex0 = -1,
           tex1 = -1, interp = -1, photoB0 = -1, photoB1 = -1, photoBMix = -1,
-          photoLives = -1;
+          photoLives = -1, own = -1, harm = -1, kick = -1, snare = -1, hat = -1, bands = -1, endless = -1, tile0 = -1, tile1 = -1, tileB0 = -1,
+          tileB1 = -1;
     /** @} */
 };
 std::map<std::string, PassProg> s_passProgs;            ///< pass shader file -> program and locations
@@ -164,6 +167,17 @@ const PassProg &passProg( const std::string &file )
     p.photoB1 = glGetUniformLocation( p.prog, "texPhotoB1" );
     p.photoBMix = glGetUniformLocation( p.prog, "photoBMix" );
     p.photoLives = glGetUniformLocation( p.prog, "photoLives" );
+    p.own = glGetUniformLocation( p.prog, "sceneAdvance" ); // what moves a kaleidoscope's chamber and the things in it
+    p.harm = glGetUniformLocation( p.prog, "audioHarmAdvance" );
+    p.kick = glGetUniformLocation( p.prog, "audioKick" );
+    p.snare = glGetUniformLocation( p.prog, "audioSnare" );
+    p.hat = glGetUniformLocation( p.prog, "audioHat" );
+    p.bands = glGetUniformLocation( p.prog, "audioSpectrumSlow" );
+    p.endless = glGetUniformLocation( p.prog, "endlessAmt" );
+    p.tile0 = glGetUniformLocation( p.prog, "texEndless0" );
+    p.tile1 = glGetUniformLocation( p.prog, "texEndless1" );
+    p.tileB0 = glGetUniformLocation( p.prog, "texEndlessB0" );
+    p.tileB1 = glGetUniformLocation( p.prog, "texEndlessB1" );
     return s_passProgs[file] = p;
 }
 
@@ -212,6 +226,41 @@ void bindPhotos( const PassProg &p, const LabScene &scene )
         glUniform1f( p.photoBMix, scene.mixB );
     if ( p.photoLives >= 0 )
         glUniform1f( p.photoLives, scene.lives );
+}
+
+/**  Hands a kaleidoscope (Kaleido.frag) the music that moves its chamber and forms the things in it, and the photos beyond
+ * their edges, for the chamber travels on past them.
+ *
+ * @param p        The pass; its program is bound. (in)
+ * @param scene    The scene: the music. (in)
+ * @param endless  Whether the photos go on beyond their edges here. (in)
+ **/
+void bindPlay( const PassProg &p, const LabScene &scene, bool endless )
+{
+    const AudioFeatures &f = *scene.audio;
+    if ( p.own >= 0 )
+        glUniform1f( p.own, f.audioAdvance - scene.startAdvance );
+    if ( p.harm >= 0 )
+        glUniform1f( p.harm, f.harmAdvance );
+    if ( p.kick >= 0 )
+        glUniform1f( p.kick, f.kickVis );
+    if ( p.snare >= 0 )
+        glUniform1f( p.snare, f.snareVis );
+    if ( p.hat >= 0 )
+        glUniform1f( p.hat, f.hatVis );
+    if ( p.bands >= 0 )
+        glUniform1fv( p.bands, AudioFeatures::SpectrumBands, f.spectrumSlow );
+    static const float None[4] = {};
+    if ( p.endless >= 0 )
+        glUniform4fv( p.endless, 1, endless ? EffectShader::M_EndlessAmt : None );
+    if ( p.tile0 >= 0 )
+        glUniform1i( p.tile0, EndlessPhotos::Unit );
+    if ( p.tile1 >= 0 )
+        glUniform1i( p.tile1, EndlessPhotos::Unit + 1 );
+    if ( p.tileB0 >= 0 )
+        glUniform1i( p.tileB0, EndlessPhotos::Unit + 2 );
+    if ( p.tileB1 >= 0 )
+        glUniform1i( p.tileB1, EndlessPhotos::Unit + 3 );
 }
 
 /**  Whether the helper process builds the passes (shaderAhead(), 26.12.2026): in a live run on a machine that has it.
@@ -768,6 +817,8 @@ void ChainPasses::pass( const std::string &file, int in, int inB, int out, float
     }
     bindParts( p, scene );
     bindPhotos( p, scene );
+    if ( p.glassW >= 0 )
+        bindPlay( p, scene, r.endless );
     if ( p.glassW >= 0 && r.glass ) // Kaleido.frag's own three
         glUniform4fv( p.glassW, 1, r.glass->glass );
     if ( p.glassK >= 0 && r.glass )

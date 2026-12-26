@@ -15,8 +15,6 @@
  *   audioSwell      -> how far the walls tilt away from a perfect room: the splinters open as the music swells
  *   audioSectionId/Age -> a new section re-rolls every stage (a new room)
  *
- *   voiceP          -> the voices' roles (voiceRoles(), plan 26.11.2026): kick, snare, hi-hat, melody, stereo,
- *                      build-up and bar phase each light a part of the picture of their own; 0 = as before
  *   depthLook 6     -> frequency by depth (freqDepth(), plan P3, 27.11.2026): the bass brightens the photo's near
  *                      layer, the mids raise the colour of its middle layer, the highs set fine round glints into
  *                      its far layer; light and colour only
@@ -145,6 +143,6 @@ void main()
     col = max(col / max(ws, 1e-3), 0.0);
     if (depthLook > 5.5)   // look 6: the subject anchor and frequency by depth (plan P3, 27.11.2026; variant 0)
         col = freqDepth(col, d, p, imgLod(p * 0.5 + 0.5, 6.0), 0);
-    finish(voiceRoles(col * gLabShade, screenP()));
+    finish(col * gLabShade);
 
 }

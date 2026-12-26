@@ -2067,7 +2067,6 @@ BRIEFS = {
     'vnoise(vec3)': 'Smooth value noise, 0..1.',
     'vnoise2(vec2)': 'Smooth 2D value noise, 0..1.',
     'vnoise3(vec3)': 'Smooth 3D value noise, 0..1.',
-    'voiceRoles(vec3,vec2)': "The voices of the music as light on parts of the picture, one role each, the same in every scene: the kick pulses the bright form, the snare lights a ring of the picture, the hi-hat a fine glitter on its light parts, the melody's height a soft band across it, the stereo balance the weight of left against right, the build-up the tension (contrast up, the light closing in), the bar phase a beam that wanders once round per bar.",
     'voro(vec2)': 'Voronoi: returns (distance to nearest cell centre, distance to the border).',
     'voronoi(vec2)': 'Classic 2D Voronoi: returns (cell_hash, edgeDist F2-F1).',
     'voronoi(vec2,float)': '2D Voronoi cell with F1 and F2 distances',

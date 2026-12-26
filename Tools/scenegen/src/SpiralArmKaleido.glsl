@@ -24,11 +24,11 @@ void main()
     vec2 w = vec2(log(l), atan(p.y, p.x)), flow = vec2(-1.0, 0.35) * (mix(0.020, 0.045, sinkP) * sceneTime + 0.22 * audioAdvance);
     vec4 r = mirrorTriangle(vec4(rot2(a) * (w + flow), 1.0 / l, 0.0), 1, d);
     vec3 axis = mirrorAxis(1, d), mean = mirrorMean();
-    vec2 wander = vec2(0.0169, 0.0141) * sceneTime + 6.28 * vec2(armP, pieceP);
-    vec4 u = mirrorChamber(r, axis, mirrorPiece(0.24, mix(0.3, 1.0, pieceP)), 0.02 * sceneTime + 0.16 * audioPhase, wander);
+    vec2 wander = mirrorWay(0.0);
+    vec4 u = mirrorChamber(r, axis, mirrorPiece(0.24, mix(0.3, 1.0, pieceP)), 0.02 * sceneTime + 0.32 * audioPhase, wander);
     float band = audioSpectrumSlow[int(clamp(30.0 + 7.0 * log(l), 0.0, 30.0))];
     vec3 col = mirrorShine(mirrorPhoto(u, mean), mean) * (0.75 + 0.6 * band) * smoothstep(0.0, 0.10, l);
     vec3 warm = mirrorShine(mirrorTap(vec2(0.5), 7.0), mean);
     col += warm * 0.8 * exp(-l / 0.022);
-    finish(mirrorVoices(col * 1.08, vec4(r.xyz, max(-log(l), 0.0) / d), axis, 0.24));
+    finish(col * 1.08);
 }

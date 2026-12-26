@@ -48,13 +48,17 @@ Scene2D/HyperbolicPoincareTunnel.frag	main	vec2 p = ( uv - tunnel_center / ( z *
 Scene2D/JupiterJunoSwirls.frag	main	d = vec2( ca * d.x - sa * d.y, sa * d.x + ca * d.y )
 Scene2D/JupiterJunoSwirls.frag	main	float ang = -3.5 * exp( -dot( od, od ) / 0.012 ) * smoothstep( -1.6, -1.3, oc.x ) * ( 1.0 - smoothstep( 1.5, 1.8, oc.x ) )
 Scene2D/JupiterJunoSwirls.frag	main	q = oc + vec2( ca * od.x - sa * od.y, sa * od.x + ca * od.y )
+Scene2D/KaleidoAlchemy.frag	mirrorThread	float weave = 0.85 + 0.15 * sin( 140.0 * q.x ) * sin( 140.0 * q.y ) * ( 1.0 - smoothstep( 0.004, 0.012, step1 / k ) )
+Scene2D/KaleidoBrocade.frag	main	float e = min( f, 1.0 - f ) / max( n * length( h.yz ) * u.z, 1e-3 )
+Scene2D/KaleidoCutPaper.frag	main	d = e / slope
+Scene2D/KaleidoCutPaper.frag	main	float slope = sqrt( dot( gs, gs ) + amp * amp * dot( h.yz, h.yz ) * u.z * u.z ) + 0.5
+Scene2D/KaleidoFiligree.frag	main	float off = abs( v - id ), e = off / max( n * length( h.yz ) * u.z, 1e-3 )
 Scene2D/KaleidoMoebiusBand.frag	main	r = mirrorTriangle( vec4( x.z / along, side / size, t / ( size * sqrt( to ) ), 0.0 ), 1, 1.0 )
-Scene2D/KaleidoMoebiusBand.frag	mirrorChamber	vec4( 0.5 + ( 0.495 - k ) * sin( w ) + s * ( rot2( a ) * ( r.xy - c.xy ) ), r.z * s, r.w )
 Scene2D/KaleidoPlanetFlight.frag	drawWorld	float sun = dot( n, gSun ), low = sun + dot( tilt, side ) - ( w.kind == KGas ? 0.25 : 0.9 ) * clamp( rise, -0.3, 0.3 ) * smoothstep( -0.1, 0.2, sun )
 Scene2D/KaleidoPlanetFlight.frag	drawWorld	float swell = 0.65 + 0.8 * clamp( audioSwell, 0.0, 1.0 ), air = w.air * mix( 0.5, 1.4, airP ) * swell
-Scene2D/KaleidoPlanetFlight.frag	drawWorld	vec3 day = c * ( 1.25 * lit * vec3( 1.0, 0.965, 0.91 ) + 0.035 ) * ( 1.0 + 0.55 * clamp( audioKick, 0.0, 1.0 ) * there )
 Scene2D/KaleidoPlanetFlight.frag	mirrorShine	max( mix( vec3( l ), c, 1.18 ), 0.0 ) * g / ( 1.0 + 0.5 * max( g * l - 0.8, 0.0 ) )
 Scene2D/KaleidoPlanetFlight.frag	skin	mirrorShade( mirrorShine( c, mean ), mean, mirrorLoss( n, 0.25 ) ) * mirrorOrder( n, 0.45 * bandP )
+Scene2D/KaleidoPoolLight.frag	main	gWave[i] = vec4( k * cos( a ), k * sin( a ), 1.7 * f * f + sqrt( k ) * flow * 0.55, ( 0.75 + 0.6 * audioSpectrumSlow[2 + 2 * i] ) * pow( k, -1.75 ) * 1.05 )
 Scene2D/KaleidoVortexSheet.frag	kfold	length( d ) * vec2( cos( a ), sin( a ) )
 Scene2D/KerrNewmanSingularity.frag	main	float band = fract( atan( hit_p.z, hit_p.x ) / 6.2831853 + audioAdvance * 0.03 * v_orb + dr * 0.08 )
 Scene2D/KleinianLightNecklace.frag	main	float g = exp( -pow( d / ( px * sharp * ( 1.5 + 2.0 * swell ) ), 1.4 ) )
@@ -72,7 +76,6 @@ Scene2D/NonEuclideanOctahedralLabyrinth.frag	main	float d_s = chamber( p * scl, 
 Scene2D/NonEuclideanOctahedralLabyrinth.frag	main	vec3 n = normalize( vec3( chamber( ( p + e.xyy ) * scl, size ) - chamber( ( p - e.xyy ) * scl, size ), chamber( ( p + e.yxy ) * scl, size ) - chamber( ( p - e.yxy ) * scl, size ), chamber( ( p + e.yyx
 Scene2D/NonEuclideanOctahedralLabyrinth.frag	main	vec3 q = mod( p * scl + 2.0, 4.0 ) - 2.0
 Scene2D/NonEuclideanOctahedralLabyrinth.frag	main	vec3 ro = vec3( vec2( 0.35 * sin( t * 0.5 ), 0.30 * cos( t * 0.4 ) ) * roomk / scl, qz / scl )
-Scene2D/PenroseStairLoopTiles.frag	main	float u = a / 6.2831853 * nst + run * nst * 0.0 - run * 4.0
 Scene2D/PersistenceOfVisionFan.frag	main	vec3 fresh = paint * on_spoke * 0.9 * ( 0.9 + 0.2 * audioLevel )
 Scene2D/PrismaticMirrorHexTunnel.frag	main	strut_acc += exp( -strutDist( pRot, hex_radius ) * ( 20.0 + 12.0 * audioCentroid ) ) * dot( ray_color, vec3( 0.3333 ) ) * fog
 Scene2D/PrismaticMirrorHexTunnel.frag	main	vec2 pRot = mat2( cs, -sn, sn, cs ) * p.xy

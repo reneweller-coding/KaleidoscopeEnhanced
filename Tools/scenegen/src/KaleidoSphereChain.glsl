@@ -36,7 +36,7 @@ void main()
     vec3 o = vec3(0.12 * sin(0.17 * sceneTime), 0.12 * cos(0.13 * sceneTime), go), d = normalize(vec3(p, 0.92));
     vec3 mean = mirrorMean(), warm = mirrorShine(mirrorTap(vec2(0.5), 7.0), mean), col;
     // behind the string: the photo behind six mirrors, deep in the shade
-    vec4 back = mirrorChamber(mirrorTriangle(vec4(rot2(0.011 * sceneTime) * p, 1.0, 0.0), 2, 0.62), mirrorAxis(2, 0.62), 0.36, 0.02 * sceneTime, 0.013 * sceneTime + vec2(1.0, 4.0));
+    vec4 back = mirrorChamber(mirrorTriangle(vec4(rot2(0.011 * sceneTime) * p, 1.0, 0.0), 2, 0.62), mirrorAxis(2, 0.62), 0.36, 0.02 * sceneTime, mirrorWay(0.6));
     col = mirrorShade(mirrorShine(mirrorPhoto(back, mean), mean), mean, 0.17);
     float shade = 0.0, first = floor(go / Step) - 1.0, k = mirrorPiece(0.30, mix(0.35, 1.0, pieceP));
     for (int i = 0; i < 20; ++i) {
@@ -49,7 +49,7 @@ void main()
         float t = -b - sqrt(max(q, 0.0)), fresh = smoothstep(0.15, 0.80, near);         // a ball by the eye has gone before it fills the frame
         if (t < 0.02) continue;
         vec3 n = normalize(o + t * d - c), e = n;
-        float turn = (0.10 + 0.05 * h) * sceneTime + 0.35 * audioPhase + 6.28 * h, group = 3.0 + mod(j, 3.0), refl;
+        float turn = (0.10 + 0.05 * h) * sceneTime + 0.70 * audioPhase + 6.28 * h, group = 3.0 + mod(j, 3.0), refl;
         e.xz = rot2(turn) * e.xz;
         e.xy = rot2(0.6 + 0.37 * turn) * e.xy;
         vec3 s = mirrorSolid(e, group, refl), c2 = mirrorCorner(group, 0), c3 = mirrorCorner(group, 1), cp = mirrorCorner(group, 2);
@@ -58,7 +58,7 @@ void main()
         vec3 far = cp / dot(cp, mid) - mid, far3 = c3 / dot(c3, mid) - mid;
         float to = max(-dot(n, d), 0.0), band = audioSpectrumSlow[int(floor(24.0 * fract(h * 5.3)))];
         vec4 r = vec4(at, t / (size * max(to, 0.25)), 0.0);
-        vec4 w = mirrorChamber(r, vec3(0.0, 0.0, sqrt(max(dot(far, far), dot(far3, far3)))), k, 6.28 * h, vec2(0.0163, 0.0131) * sceneTime + 40.0 * vec2(h, fract(7.0 * h)));
+        vec4 w = mirrorChamber(r, vec3(0.0, 0.0, sqrt(max(dot(far, far), dot(far3, far3)))), k, 6.28 * h, mirrorWay(h));
         vec3 g = mirrorShine(mirrorPhoto(w, mean), mean) * (0.22 + 0.95 * pow(to, 0.8)) * (0.85 + 0.5 * band);
         float gleam = pow(max(dot(reflect(d, n), normalize(vec3(-0.35, 0.55, -0.75))), 0.0), 40.0), rim = pow(1.0 - to, 4.0);
         g += (0.25 + 0.6 * audioSwell) * gleam + 0.30 * rim * warm;

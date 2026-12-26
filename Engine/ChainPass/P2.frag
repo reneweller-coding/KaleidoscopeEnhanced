@@ -170,7 +170,7 @@ vec4 pcBeat( vec2 id )
  **/
 float pcTilt( vec2 id, vec4 b )
 {
-    return 0.11 * b.y * ( pcK( id, 62.0 ) < 0.5 ? -1.0 : 1.0 );
+    return ( 0.20 * b.y - 0.07 * b.z ) * ( pcK( id, 62.0 ) < 0.5 ? -1.0 : 1.0 );
 }
 /**  Its closeness: the low hit and the layer bring the picture in the part nearer.
  *
@@ -181,18 +181,7 @@ float pcTilt( vec2 id, vec4 b )
  **/
 float pcNear( vec4 b )
 {
-    return 1.0 - 0.08 * b.x - 0.06 * b.w;
-}
-/**  Its light: the high hit and the layer.
- *
- * @param b  What the music does to it (pcBeat()). (in)
- *
- * @return
- *   A factor for its light.
- **/
-float pcLit( vec4 b )
-{
-    return 1.0 + 0.28 * b.z + 0.26 * b.w;
+    return 1.0 - 0.16 * b.x - 0.13 * b.w;
 }
 /**  How far the picture is taken apart, 0.3 (nearly whole) .. 1: a slow breath, so a broken photo finds together
  * again.
@@ -235,7 +224,6 @@ vec2 pcStrips( vec2 p, float v )
                + 0.12 * sin( T * ( 0.06 + 0.06 * pcK( vec2( k, 2.0 ), 1.0 ) ) + 6.2832 * pcK( vec2( k, 3.0 ), 1.0 ) );
     float z = mix( 1.0, mix( 0.7, 1.15, pcH( vec2( k, 4.0 ), 1.0 ) ), br );
     vec4  b = pcBeat( vec2( k, 6.0 ) );
-    gPcS *= pcLit( b );
     z *= pcNear( b );
     sh += 0.4 * pcTilt( vec2( k, 6.0 ), b );
     vec2 l = vec2( ( k + 0.5 + ( f - 0.5 ) * z ) / n + 0.3 * br * ( pcH( vec2( k, 5.0 ), 1.0 ) - 0.5 ), q.y * z + sh );

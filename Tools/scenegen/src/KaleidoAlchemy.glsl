@@ -169,7 +169,7 @@ vec3 mirrorDust(vec2 q, float px, float k, float turn, vec2 c, vec3 mean)
 vec3 mirrorMatter(int kind, vec4 r, vec3 axis, float k, float turn, vec2 w, vec3 mean)
 {
     vec4 u = mirrorChamber(r, axis, k, turn, w);
-    vec2 q = (r.xy - axis.xy) / axis.z, c = 0.5 + (0.495 - k) * sin(w);
+    vec2 q = mirrorPlay((r.xy - axis.xy) / axis.z), c = 0.5 + w;
     float px = r.z / axis.z / resolution.y;
     if (kind == 0) return mirrorShine(mirrorForm(u, k, mean) * mirrorPhoto(u, mean), mean);
     if (kind == 1) return mirrorPanes(q, px, k, turn, c, mean);
@@ -185,8 +185,8 @@ void main()
     float d = mix(0.20, 0.32, sizeP) * (tube == 0 ? 0.9 : 1.0);
     vec4 r = mirrorTriangle(mirrorMove(mirrorRay(p), 1.0, 0.010 * sceneTime, vec2(0.0)), tube, d);
     vec3 axis = mirrorAxis(tube, d);
-    vec2 wander = vec2(0.0171, 0.0143) * sceneTime + 0.3 * audioHarmAdvance + 6.28 * vec2(sizeP, pieceP);
-    float piece = mirrorWiden(mirrorPiece(axis.z, pieceP), wander), turn = 0.022 * sceneTime + 0.15 * audioPhase;
+    vec2 wander = mirrorWay(0.0);
+    float piece = mirrorWiden(mirrorPiece(axis.z, pieceP)), turn = 0.022 * sceneTime + 0.30 * audioPhase;
     vec3 mean = mirrorSeen(mirrorMean(), piece, wander);
     // the matter by the reflections: a step at every mirror, a wave that runs out and back
     float far = r.w * mix(0.55, 0.95, orderP) * (tube == 2 ? 0.7 : 1.0) + 1.1 - 1.1 * cos(0.045 * sceneTime + 0.6 * sceneAdvance);

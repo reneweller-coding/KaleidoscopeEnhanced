@@ -11,6 +11,12 @@ uniform float passScale;      // the passes' grid relative to the picture
 uniform float sceneTime;      // seconds since the scene began
 uniform float audioAdvance;   // the music's flow, integrated
 uniform float audioPhase;     // the music's turn, integrated
+uniform float sceneAdvance;   // the music's flow since the scene began
+uniform float audioHarmAdvance; // the harmony's way: about 1 per change of the chord
+uniform float audioKick;      // the kick, 0..1
+uniform float audioSnare;     // the snare, 0..1
+uniform float audioHat;       // the hi-hat, 0..1
+uniform float audioSpectrumSlow[32]; // the spectrum, over seconds
 uniform float speedP;         // the lab's pace, 0..1
 uniform vec4 glassW;          // which mirrors (glassRay(), 0..7), the seed of all ways 0..1, few things large .. many small 0..1, the light a mirror takes 0..1
 uniform vec4 glassK;          // the four knobs of the mirrors, 0..1
@@ -21,6 +27,11 @@ uniform float interpolation;  // how far tex0 has come
 uniform sampler2D texPhotoB0; // the second photo's two slots
 uniform sampler2D texPhotoB1;
 uniform float photoBMix;      // how far its second slot has come
+uniform sampler2D texEndless0;   // the photo in tex0 with its surroundings (EndlessPhotos.h)
+uniform sampler2D texEndless1;   // the photo in tex1 with its surroundings
+uniform sampler2D texEndlessB0;  // the second photo's slot 0 with its surroundings
+uniform sampler2D texEndlessB1;  // the second photo's slot 1 with its surroundings
+uniform vec4 endlessAmt;         // how much of its tile each of the four shows beyond its edge, 0 (mirrored there) .. 1
 
 /** The petals two mirrors can make when a field lies behind them. */
 const float GlassPetals[6] = float[6](5.0, 7.0, 8.0, 9.0, 10.0, 12.0);
@@ -37,6 +48,7 @@ const float GlassTurn[9] = float[9](0.0, 0.5235988, 0.1308997, 0.3926991, 0.0436
 /** The turn that a whole round of the walk leaves behind. */
 const float GlassRound = 1.4311700;
 
+vec3 startSeed;                // where this world's chamber begins and where it goes (mirrorWay()): from the world's own seed
 bool gOther = false;          ///< Whether mirrorTap() reads the other photo of the show instead of the world's own.
 
 /**  The turn by -a.
@@ -57,6 +69,25 @@ mat2 rot2(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
  **/
 float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
 
+/**  A photo as the lab shows it: beyond its edge it goes on with its tile, or mirrored as long as it has none.
+ *
+ * @param t    The photo. (in)
+ * @param e    Its tile of two by two photos. (in)
+ * @param on   How much of the tile shows. (in)
+ * @param p    The place on the photo. (in)
+ * @param l    The level. (in)
+ *
+ * @return
+ *   The colour.
+ **/
+vec3 glassTap(sampler2D t, sampler2D e, float on, vec2 p, float l)
+{
+    vec3 c = vec3(0.0);
+    if (on < 1.0) c = textureLod(t, 1.0 - abs(fract(0.5 * p) * 2.0 - 1.0), l).rgb * (1.0 - on);
+    if (on > 0.0) c += textureLod(e, 0.5 * p, l).rgb * on;
+    return c;
+}
+
 /**  The photo at a mip level: the world's own, or with gOther the other one of the show; of its two slots only the one that
  * shows is read while they do not cross-fade (mirror_lib.glsl asks thirty times and more for every pixel).
  *
@@ -71,8 +102,8 @@ vec3 mirrorTap(vec2 p, float l)
     bool second = (glassP.y > 0.5) != gOther;
     float m = second ? 1.0 - smoothstep(0.0, 1.0, clamp(photoBMix, 0.0, 1.0)) : interpolation;
     vec3 c = vec3(0.0);
-    if (m > 0.0) c = m * (second ? textureLod(texPhotoB0, p, l) : textureLod(tex0, p, l)).rgb;
-    if (m < 1.0) c += (1.0 - m) * (second ? textureLod(texPhotoB1, p, l) : textureLod(tex1, p, l)).rgb;
+    if (m > 0.0) c = m * (second ? glassTap(texPhotoB0, texEndlessB0, endlessAmt.z, p, l) : glassTap(tex0, texEndless0, endlessAmt.x, p, l));
+    if (m < 1.0) c += (1.0 - m) * (second ? glassTap(texPhotoB1, texEndlessB1, endlessAmt.w, p, l) : glassTap(tex1, texEndless1, endlessAmt.y, p, l));
     return c;
 }
 
@@ -206,13 +237,14 @@ float glassLight(vec3 mean)
 
 void main()
 {
+    startSeed = fract(vec3(3.0, 7.0, 13.0) * glassW.y);
     vec2 fc = gl_FragCoord.xy / (passScale > 0.0 ? passScale : 1.0) + chainOff;
     vec2 p = (fc / resolution - 0.5) * vec2(resolution.x / resolution.y, 1.0);
     vec3 axis;
     float big, side, other = 0.0, line = 0.0, glow = 0.0;
     vec4 r = glassRay(p, axis, big, side);
-    float n = r.w, turn = (1.0 - 2.0 * side) * (0.035 * sceneTime + 0.22 * audioPhase);
-    vec2 wander = vec2(0.021, 0.017) * sceneTime + 0.9 * audioAdvance + 6.2831853 * vec2(fract(7.0 * glassW.y), fract(13.0 * glassW.y)) + side * vec2(2.0, 3.6);
+    float n = r.w, turn = (1.0 - 2.0 * side) * (0.035 * sceneTime + 0.40 * audioPhase);
+    vec2 wander = mirrorWay(0.45 * side);
     if (glassP.x > 0.5) {
         // the first cut goes right through the chamber, the other two each through one of its halves
         vec2 q = (r.xy - axis.xy) / axis.z;
@@ -228,7 +260,7 @@ void main()
         line = mirrorLine(r, e, 0.0024);
         glow = exp(-max(e / r.z - 0.0024, 0.0) / 0.009);
     }
-    float piece = mirrorWiden(mirrorPiece(big, glassW.z), wander);
+    float piece = mirrorWiden(mirrorPiece(big, glassW.z));
     vec4 u = mirrorChamber(r, axis, piece, turn, wander);
     vec3 mean = mirrorSeen(mirrorMean(), piece, wander);
     float light = glassLight(mean) * mirrorForm(u, piece, mean) * mirrorWhite(mirrorTap(u.xy, mirrorField(u)), mean);

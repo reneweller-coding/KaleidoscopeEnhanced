@@ -23,8 +23,8 @@ void main()
     float turn = j < 0.5 ? 0.0 : way * at * (h > 0.55 ? 2.0 : 1.0) * 6.2831853 / n;
     vec4 r = mirrorWedge(vec4(rot2(turn) * p, 1.0, 0.0), n);
     vec3 axis = corner * vec3(0.5, 0.2, 0.56), mean = mirrorMean(), warm = mirrorShine(mirrorTap(vec2(0.5), 7.0), mean);
-    vec2 wander = vec2(0.0187, 0.0153) * sceneTime + 6.28 * vec2(petalsP, pieceP);
-    vec4 u = mirrorChamber(r, axis, mirrorPiece(axis.z, mix(0.3, 1.0, pieceP)), 0.018 * sceneTime + 0.16 * audioPhase, wander);
+    vec2 wander = mirrorWay(0.0);
+    vec4 u = mirrorChamber(r, axis, mirrorPiece(axis.z, mix(0.3, 1.0, pieceP)), 0.018 * sceneTime + 0.32 * audioPhase, wander);
     float band = audioSpectrumSlow[int(mod(4.0 * j, 26.0))], e = min(f, wide - f), px = 1.0 / resolution.y;
     if (j < 0.5) e = wide - f;
     vec3 col = mirrorShine(mirrorPhoto(u, mean), mean) * (0.72 + 0.6 * band + 0.18 * moving);
@@ -33,5 +33,5 @@ void main()
     col *= 1.0 + 0.55 * bevel * lamp;
     col += warm / max(max(warm.r, max(warm.g, warm.b)), 0.05) * bevel * pow(max(lamp, 0.0), 6.0) * (0.12 + 0.45 * audioSwell + 0.25 * moving);
     col *= smoothstep(0.0004, 0.0016 + px, e);
-    finish(mirrorVoices(col * 1.08, r, axis, axis.z));
+    finish(col * 1.08);
 }

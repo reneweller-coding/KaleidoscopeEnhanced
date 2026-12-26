@@ -18,8 +18,6 @@
  *   audioSwell      -> the length of the steps: the marbling winds further in as the music swells
  *   audioPhase      -> the turn of the compass (integrated)
  *   audioSectionId/Age -> a new section re-rolls every stage
- *   voiceP          -> the voices' roles (voiceRoles()): kick, snare, hi-hat, melody, stereo, build-up and bar phase
- *                      each light a part of the picture of their own; 0 = none
  *
  * Knobs: seedP (the walk's seed), stepP (how far a colour sends a pixel), bendP (the compass' bearing: which
  *        way a colour sends), hueP.
@@ -222,5 +220,5 @@ void main()
         }
     }
     photoDepthOut(dsum / max(ws, 1e-3));
-    finish(voiceRoles(max(col / max(ws, 1e-3), 0.0) * 1.15 * gLabShade, screenP()));
+    finish(max(col / max(ws, 1e-3), 0.0) * 1.15 * gLabShade);
 }

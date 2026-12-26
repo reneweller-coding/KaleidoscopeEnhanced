@@ -547,6 +547,7 @@ void PreviewWidget::applyCommonUniforms( QOpenGLShaderProgram *p )
     p->setUniformValue( "audioStereoL", QVector3D( f.stereoLowL, f.stereoMidL, f.stereoHighL ) );
     p->setUniformValue( "audioStereoR", QVector3D( f.stereoLowR, f.stereoMidR, f.stereoHighR ) );
     p->setUniformValue( "sceneAdvance", f.audioAdvance );
+    p->setUniformValue( "startSeed", QVector3D( 0.37f, 0.61f, 0.83f ) );
     p->setUniformValue( "sidesNext", 6 );
     p->setUniformValue( "audioSectionId", static_cast<float>( f.sectionId ) );
     p->setUniformValue( "audioSectionPrev", static_cast<float>( f.sectionId ) );

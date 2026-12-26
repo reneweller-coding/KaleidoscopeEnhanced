@@ -5248,12 +5248,11 @@ void musicPatchChecks()
     }
 }
 
-/**  Calm music in its own range (AudioConditioner) and the music's light (MusicLight.h), docs/engine-internals.md
- * (114): a made-up drone and a made-up beat, and pictures that answer the drums, answer nothing, or move by themselves.
+/**  Calm music in its own range (AudioConditioner), docs/engine-internals.md (114): a made-up drone and a made-up beat.
  **/
-void musicLightChecks()
+void calmMusicChecks()
 {
-    printf( "\ncalm music and the music's light (AudioConditioner, MusicLight.h)\n" );
+    printf( "\ncalm music (AudioConditioner)\n" );
     const float dt = 1.f / 60.f;
     // A drone that swells between 0.40 and 0.48 every 20 s, a chord change every 12 s that a dance track would not
     // call one, no drums; and the same signals called a beat.
@@ -5316,156 +5315,6 @@ void musicLightChecks()
            std::to_string( drone.chords ) + " in 90 s" );
     check( drone.step < 2.f * dt, "and all of it rises over half a second, never in a frame",
            "largest step " + std::to_string( drone.step ) );
-
-    // The light: 120 BPM, kick and snare in turn; the picture's sample comes back 12 frames late, as in the app.
-    struct Lit
-    {
-        float kick = 0.f, snare = 0.f, step = 0.f, most = 0.f;
-    };
-    const auto light = [&]( const std::function<float( const AudioFeatures &, float )> &picture, bool strict )
-    {
-        Lit                l;
-        MusicLight         m;
-        AudioFeatures      f;
-        std::vector<float> lum;
-        MusicLight::Out    was;
-        for ( int i = 0; i < 60 * 60; ++i )
-        {
-            const float t = i * dt, b = std::fmod( t, 1.f );
-            f.kickVis = b < 0.5f ? 0.8f * std::exp( -b / 0.12f ) * std::min( b / 0.08f, 1.f ) : 0.f;
-            f.snareVis = b >= 0.5f ? 0.8f * std::exp( -( b - 0.5f ) / 0.12f ) * std::min( ( b - 0.5f ) / 0.08f, 1.f )
-                                   : 0.f;
-            m.step( f, dt, 1.f, strict );
-            lum.push_back( picture( f, t ) );
-            if ( i % 6 == 0 && i >= MusicLight::Lag )
-            {
-                const float v = lum[static_cast<size_t>( i - MusicLight::Lag )], rgb[3] = { v, v, v };
-                m.sample( rgb, 1, 6.f * dt, true );
-            }
-            l.step = std::max(
-                { l.step, std::fabs( m.out().kick - was.kick ), std::fabs( m.out().snare - was.snare ) } );
-            l.most = std::max( { l.most, m.out().kick, m.out().snare } );
-            was = m.out();
-        }
-        l.kick = m.share( 0 );
-        l.snare = m.share( 1 );
-        return l;
-    };
-    const Lit deaf = light( []( const AudioFeatures &, float )
-    { return 0.3f; }, false );
-    const Lit full = light( []( const AudioFeatures &f, float )
-    { return 0.3f * std::exp( 0.14f * f.kickVis ); }, false );
-    const Lit busy = light(
-        []( const AudioFeatures &, float t )
-    { return 0.3f * std::exp( 0.06f * std::sin( 3.1f * t ) * std::sin( 0.7f * t ) ); },
-        false );
-    const Lit strict = light( []( const AudioFeatures &, float )
-    { return 0.3f; }, true );
-    check( deaf.kick > 0.95f && deaf.snare > 0.95f, "a scene that shows no drum gets the whole light",
-           std::to_string( deaf.kick ) + " / " + std::to_string( deaf.snare ) );
-    check( full.kick < 0.05f && full.snare > 0.8f, "one that answers the kick gets none for it, but the snare's",
-           std::to_string( full.kick ) + " / " + std::to_string( full.snare ) );
-    check( busy.kick > 0.6f && busy.snare > 0.6f,
-           "one that changes its brightness by itself is not taken for an answer",
-           std::to_string( busy.kick ) + " / " + std::to_string( busy.snare ) );
-    check( strict.most == 0.f && deaf.most > 0.03f && deaf.most < 0.12f && deaf.step < 0.03f,
-           "the light stays small and rises over several frames; none on the drums under the strict light protection",
-           "at most " + std::to_string( deaf.most ) + ", largest step " + std::to_string( deaf.step ) );
-    // The parts of a piece: a new one has another light than the one before, the known one its own again, over seconds.
-    {
-        MusicLight    m;
-        AudioFeatures f;
-        const int     id[5] = { 0, 1, 2, 0, 1 };
-        float         seen[5][3] = {}, step = 0.f, was[3] = {};
-        for ( int p = 0; p < 5; ++p )
-        {
-            f.sectionCount = p + 1;
-            f.sectionId = id[p];
-            f.sectionKnown = p >= 3;
-            for ( int i = 0; i < 60 * 25; ++i )
-            {
-                m.step( f, dt, 1.f );
-                for ( int k = 0; k < 3; ++k )
-                {
-                    step = std::max( step, std::fabs( m.out().part[k] - was[k] ) );
-                    was[k] = m.out().part[k];
-                }
-            }
-            std::copy( was, was + 3, seen[p] );
-        }
-        const auto apart = [&]( int a, int b )
-        {
-            return std::fabs( seen[a][0] - seen[b][0] ) + std::fabs( seen[a][1] - seen[b][1] )
-                   + std::fabs( seen[a][2] - seen[b][2] );
-        };
-        check( apart( 0, 1 ) > 0.05f && apart( 1, 2 ) > 0.05f && apart( 2, 3 ) > 0.05f && apart( 0, 3 ) < 1e-3f
-                   && apart( 1, 4 ) < 1e-3f && step < 0.002f,
-               "each part of a piece has its own light, a returning part the light it had, and it comes over seconds",
-               "largest step " + std::to_string( step ) );
-    }
-    // The hi-hats light the four groups of glints in turn; the timbre of calm music sharpens or softens the picture.
-    {
-        MusicLight    m, bright, dark;
-        AudioFeatures f, hi, lo;
-        float         step = 0.f, was[4] = {}, most[4] = {};
-        int           turns = 0, last = -1;
-        for ( int i = 0; i < 60 * 8; ++i )
-        {
-            const float c = std::fmod( i * dt, 0.25f );
-            f.hatVis = std::min( c / 0.05f, 1.f ) * std::exp( -c / 0.08f );
-            m.step( f, dt, 1.f );
-            const float *g = m.out().glint;
-            const int    top = static_cast<int>( std::max_element( g, g + 4 ) - g );
-            turns += last >= 0 && top == ( last + 1 ) % 4 ? 1 : last >= 0 && top != last ? -100
-                                                                                         : 0;
-            last = top;
-            for ( int k = 0; k < 4; ++k )
-            {
-                step = std::max( step, std::fabs( g[k] - was[k] ) );
-                was[k] = g[k];
-                most[k] = std::max( most[k], g[k] );
-            }
-        }
-        hi.calm = lo.calm = 1.f;
-        hi.centroidLean = 1.f;
-        lo.centroidLean = -1.f;
-        for ( int i = 0; i < 60 * 8; ++i )
-        {
-            bright.step( hi, dt, 1.f );
-            dark.step( lo, dt, 1.f );
-        }
-        check( turns >= 28 && *std::min_element( most, most + 4 ) > 0.1f && step < 0.5f * MusicLight::GlintMost
-                   && bright.out().clear > 0.8f && dark.out().clear < -0.3f && bright.out().glint[0] == 0.f,
-               "each hi-hat lights the next group of glints; a bright timbre brings the fine structure out",
-               std::to_string( turns ) + " turns, step " + std::to_string( step ) + ", clear "
-                   + std::to_string( bright.out().clear ) + " / " + std::to_string( dark.out().clear ) );
-    }
-    // Calm music: a chord sends one ring, which comes from nothing and goes to nothing; the light leans to the sound.
-    {
-        MusicLight    m;
-        AudioFeatures f;
-        f.calm = 1.f;
-        f.stereoBalance = 0.3f;
-        float most = 0.f, step = 0.f, prev = 0.f, lean = 0.f;
-        int   rings = 0;
-        for ( int i = 0; i < 60 * 40; ++i )
-        {
-            const float t = i * dt, c = std::fmod( t, 10.f );
-            f.chordPulse = std::min( c / 0.5f, 1.f ) * std::exp( -c / 2.f );
-            m.step( f, dt, 1.f );
-            const float now = std::max( m.out().wave[0][3], m.out().wave[1][3] );
-            if ( now > 0.f && prev == 0.f )
-                ++rings;
-            most = std::max( most, now );
-            step = std::max( step, std::fabs( now - prev ) );
-            prev = now;
-            lean = m.out().leanX;
-        }
-        check( rings == 4 && most > 0.09f && step < 0.004f && lean > 0.05f && m.out().kick == 0.f,
-               "a chord change sends one soft ring of light, and the light leans to where the sound comes from",
-               std::to_string( rings ) + " rings, at most " + std::to_string( most ) + ", step "
-                   + std::to_string( step ) + ", lean " + std::to_string( lean ) );
-    }
 }
 
 /**  The picture guard (PictureGuard.h, docs/PLAN_2026-11-26.md W1): a black and a frozen scene with made-up samples,
@@ -6551,7 +6400,7 @@ int runCueSelfTest()
     stayChecks();
     delayChecks();
     guardChecks();
-    musicLightChecks();
+    calmMusicChecks();
     musicPatchChecks();
     modulationChecks();
     depthChecks();
