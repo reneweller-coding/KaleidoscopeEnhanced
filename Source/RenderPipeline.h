@@ -24,6 +24,7 @@
 #include <map>
 #include <vector>
 #include <atomic>
+#include <future>
 #include <QtCore/QHash>
 #include <QtCore/QMutex>
 #include <QtCore/QSet>
@@ -155,8 +156,8 @@ public:
      * The present pass unfolds the text out of a kaleidoscopic swirl, holds it readable and dissolves it toward the
      * viewer (~8 s).  Called by the widget on a track change (replaces the old QPainter lower third).
      *
-     * Only rasterises the text with QPainter into m_titlePending here; the actual GL upload and
-     * mood-matched reveal-style pick happen at the next paint() call, where a GL context is current.
+     * Only has the text drawn, in a thread of its own (m_titleJob); the actual GL upload and mood-matched
+     * reveal-style pick happen in the paint() call that finds it done, where a GL context is current.
      **/
     void showTitle( const QString &title, const QString &artist );
 
@@ -1738,8 +1739,8 @@ private:
                             ///< setOverlayFrame().
 
     // ---- Track-title reveal state (see showTitle) ----
-    QImage m_titlePending; ///< Rendered "title / artist" text image awaiting GL upload (consumed and cleared at the top
-                           ///< of the next paint()).
+    std::future<QImage> m_titleJob; ///< The "title / artist" text being drawn (consumed by the paint() that finds it
+                                    ///< done).
 
     // Virtual camera + Zeit-Regie (drop-rewind, break-scrub, echo, letterbox,
     // shockwave) state now lives in m_audioConditioner (see AudioConditioner.h);

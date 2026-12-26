@@ -237,6 +237,29 @@ bool passThere( const std::string &file )
     return at == BUILD_READY || at == BUILD_FAILED;
 }
 
+/**  Whether a pass is loaded; if not, loads it, unless another one was only just loaded.
+ *
+ * @param file  The pass's shader file; it lies on the disk. (in)
+ *
+ * @return
+ *   True if it is loaded now.
+ *
+ * @sideeffects
+ *   Changes s_passProgs.
+ **/
+bool loadPass( const std::string &file )
+{
+    if ( s_passProgs.count( file ) )
+        return true;
+    static auto last = std::chrono::steady_clock::time_point();
+    const auto  now = std::chrono::steady_clock::now();
+    if ( now - last < std::chrono::milliseconds( 50 ) )
+        return false;
+    last = now;
+    passProg( file );
+    return true;
+}
+
 /**  Pass shaders built in the background a few at a time, once per session (every lab, each frame).
  *
  * @param source  The lab's tables; their branches are the passes to build. (in)
@@ -248,7 +271,8 @@ void warmPasses( const ChainSource &source )
 {
     if ( helped() )
     {
-        ChainPasses::ahead( source, true );
+        if ( ChainPasses::ahead( source, true ) )
+            ChainPasses::loadNext( source );
         return;
     }
     if ( !s_passWarmInit )
@@ -292,6 +316,29 @@ void warmPasses( const ChainSource &source )
         if ( !shaderPrebuildStart( w.c_str() ) )
             s_passWarm.clear(); // no background compile: build on use
     }
+}
+
+/**  The files of a lab's passes.
+ *
+ * @param source  The lab's tables. (in)
+ * @param all     Those of every class, too; else those that any world may need. (in)
+ *
+ * @return
+ *   The files, those any world may need first.
+ **/
+std::vector<std::string> passFiles( const ChainSource &source, bool all )
+{
+    std::vector<std::string> file = { IdPass, MixPass, FallbackPass };
+    if ( !source.branches( PieceStage ).empty() )
+        file.insert( file.end(), { TubePass, RestPass, KaleidoPass } );
+    if ( source.is3D() )
+        file.push_back( Start3DPass );
+    if ( all )
+        for ( int s : { 0, 1, 2, 3, PieceStage } )
+            for ( int b : source.branches( s ) )
+                if ( s != PieceStage || b > 0 )
+                    file.push_back( passFile( s == PieceStage ? 'P' : Stage[s], b ) );
+    return file;
 }
 
 /**  Hermite smoothstep from 0 to 1.
@@ -366,22 +413,22 @@ bool ChainPasses::ahead( const ChainSource &source, bool all )
     static std::set<const ChainSource *> complete; // (the tables stay for the session: ChainSource::of())
     if ( complete.count( &source ) || !source.hasChain() || !helped() )
         return true;
-    const bool pieces = !source.branches( PieceStage ).empty();
-    for ( const std::string &file : { IdPass, MixPass, FallbackPass } )
-        if ( !passThere( file ) )
-            return false;
-    if ( pieces )
-        for ( const std::string &file : { TubePass, RestPass, KaleidoPass } )
-            if ( !passThere( file ) )
-                return false;
-    if ( source.is3D() && !passThere( Start3DPass ) )
+    const std::vector<std::string> file = passFiles( source, all );
+    if ( !std::all_of( file.begin(), file.end(), passThere ) )
         return false;
-    if ( !all )
+    if ( all )
+        complete.insert( &source );
+    return true;
+}
+
+bool ChainPasses::loadNext( const ChainSource &source )
+{
+    static std::set<const ChainSource *> complete;
+    if ( complete.count( &source ) || !source.hasChain() || !helped() )
         return true;
-    for ( int s : { 0, 1, 2, 3, PieceStage } )
-        for ( int b : source.branches( s ) )
-            if ( ( s != PieceStage || b > 0 ) && !passThere( passFile( s == PieceStage ? 'P' : Stage[s], b ) ) )
-                return false;
+    const std::vector<std::string> file = passFiles( source, true );
+    if ( !std::all_of( file.begin(), file.end(), loadPass ) )
+        return false;
     complete.insert( &source );
     return true;
 }
@@ -409,7 +456,7 @@ bool ChainPasses::built( const ChainSource &source, const ChainWorld &c )
         bool there = true;
         for ( const std::string &file : need )
             there = passThere( file ) && there;
-        return there;
+        return there && std::all_of( need.begin(), need.end(), loadPass );
     }
     bool ready = shaderPrebuildPoll() == 0;
     for ( const std::string &file : need )

@@ -62,6 +62,7 @@
 #include "VideoPiP.h"
 #include "Strings.h"
 #include "coreclock.h"
+#include "shader_setup.h"
 
 #ifndef GL_MULTISAMPLE
 #define GL_MULTISAMPLE \
@@ -1837,7 +1838,12 @@ void GLwidget::paintGL()
 
     if ( FrameLog )
     {
-        const double ms = ( m_fpsTimer.nsecsElapsed() - frame_t0 ) * 1e-6;
+        const double  ms = ( m_fpsTimer.nsecsElapsed() - frame_t0 ) * 1e-6;
+        static double programs_before = 0.0;
+        double        programs = 0.0; // spent on programs in this frame
+        shaderCacheStats( nullptr, nullptr, &programs );
+        std::swap( programs, programs_before );
+        programs = programs_before - programs;
         // The time between two frames, too: a stall in the buffer swap or outside
         // paintGL (another process holding the GPU) does not show in the frame's own time.
         static qint64 prev_t0 = 0;
@@ -1846,8 +1852,8 @@ void GLwidget::paintGL()
         if ( gap > 2.0 * FrameLimit )
             fprintf( stderr, "[gap] t=%7.2fs  %8.1f ms since the last frame\n", m_fpsTimer.elapsed() / 1000.0, gap );
         if ( ms > FrameLimit )
-            fprintf( stderr, "[frame] t=%7.2fs  %8.1f ms  warm=%s\n",
-                     m_fpsTimer.elapsed() / 1000.0, ms,
+            fprintf( stderr, "[frame] t=%7.2fs  %8.1f ms  programs %.1f ms  warm=%s\n",
+                     m_fpsTimer.elapsed() / 1000.0, ms, programs,
                      RenderPipeline::lastWarmLabel().isEmpty()
                          ? "-"
                          : RenderPipeline::lastWarmLabel().toLocal8Bit().constData() );

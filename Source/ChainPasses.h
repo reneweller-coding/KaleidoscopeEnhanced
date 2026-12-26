@@ -90,6 +90,18 @@ public:
      *   True when they are there, and without the helper: then they are built while the lab runs (warmPasses()).
      **/
     static bool ahead( const ChainSource &source, bool all );
+    /**  Loads a lab's passes from the disk, one at a time: a new act would else load all of its passes in one frame
+     * (258 ms, measured live on 26.12.2026).
+     *
+     * @param source  The lab's tables; ahead() has said they are there. (in)
+     *
+     * @return
+     *   True when all are loaded, and without the helper.
+     *
+     * @sideeffects
+     *   Adds to the loaded passes, one every 50 ms.
+     **/
+    static bool loadNext( const ChainSource &source );
     /**  The geometry program of a 3D lab for a world, both ends of a structure fade included.
      *
      * @param source  The lab's tables. (in)

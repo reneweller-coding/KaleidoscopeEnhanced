@@ -1482,10 +1482,16 @@ void RenderPipeline::setupSafety()
 //      when it clearly disagrees.  Untagged shaders stay neutral, so sparsely
 //      tagged configs keep working.  The result stays probabilistic — a bias,
 //      not a hard filter, so variety survives.
-// Track-title reveal: render "title / artist" into a transparent image; the
-// GL upload happens at the next paint() (context current there).  A soft dark
-// halo keeps the text readable over any content.
-void RenderPipeline::showTitle( const QString &title, const QString &artist )
+/**  Track-title reveal: renders "title / artist" into a transparent image.  A soft dark halo keeps the text readable
+ * over any content.
+ *
+ * @param title   Track title. (in)
+ * @param artist  Track artist, drawn smaller below it; may be empty. (in)
+ *
+ * @return
+ *   The image, 4:1.
+ **/
+static QImage titleImage( const QString &title, const QString &artist )
 {
     // 2x the resolution of the original 1024x256 (same 4:1 aspect, all
     // dimensions/font sizes scaled along): several fly-in styles enlarge the
@@ -1552,7 +1558,14 @@ void RenderPipeline::showTitle( const QString &title, const QString &artist )
         p.drawText( r_a, Qt::AlignHCenter | Qt::AlignVCenter, a );
     }
     p.end();
-    m_titlePending = img;
+    return img.convertToFormat( QImage::Format_RGBA8888 );
+}
+
+// Beside the picture since 26.12.2026: the halo draws the text 25 times over, large, and the picture stood still for
+// 0.3 to 0.7 s at every new title.  A title that comes while one is being drawn waits for that one.
+void RenderPipeline::showTitle( const QString &title, const QString &artist )
+{
+    m_titleJob = std::async( std::launch::async, titleImage, title, artist );
 }
 
 // Manual "next" (key 'n', MIDI pad, web remote): skipping an effect that has
@@ -2664,6 +2677,8 @@ void RenderPipeline::warmAhead( bool warmed )
             return;
         if ( waitsForBuild( s ) || !s->partsAhead( true ) )
             busy = true;
+        if ( s->isCompiled() && !busy )
+            s->loadParts();
         if ( s->isCompiled() || warmed || waitsForBuild( s ) )
             return;
         QElapsedTimer t;
@@ -3013,11 +3028,12 @@ void RenderPipeline::updateTitleReveal( const AudioFeatures &audio, float dtWall
     // Track-title reveal: upload a freshly rendered title (GL context is
     // current here) and advance the reveal clock on the WALL time (the
     // reveal keeps playing over a frozen/stopped picture).
-    if ( !m_titlePending.isNull() )
+    if ( m_titleJob.valid()
+         && ( EngineClock::isVirtual() // (an export waits: its frames must not depend on how long the drawing takes)
+              || m_titleJob.wait_for( std::chrono::seconds( 0 ) ) == std::future_status::ready ) )
     {
-        QImage gl = m_titlePending.convertToFormat( QImage::Format_RGBA8888 );
+        const QImage gl = m_titleJob.get();
         m_present.setTitleImage( gl.constBits(), gl.width(), gl.height() );
-        m_titlePending = QImage();
 
         // Roll a reveal STYLE that fits the music playing right now.  Each
         // mood category has its own pool of matching styles (calm -> soft

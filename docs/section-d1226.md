@@ -24,9 +24,18 @@ the picture's priority, and lies in the program cache on the disk:
 * Reading a scene's constants for the moving numbers (section 117) took up to 60 ms and runs in a thread of its own
   (`EffectShader::prepareAhead()`).
 * Scenes with a geometry of their own go the same way (vertex, tessellation, geometry stage).
+* A chain lab runs its chain in passes, up to 120 small programs (`Engine/ChainPass`).  They are asked for as soon as the lab
+  is the next scene (`EffectShader::partsAhead()`): the fade waits for the few any world needs, the rest follows.
+  From the disk they are loaded one every 50 ms (`ChainPasses::loadNext()`), and a new act waits until its own are.
+* A guest for a kaleidoscope (131) is picked from all scenes whose program lies on the disk, and loaded when it is picked.
+* All that touches the disk -- reading the sources, their key, the files for the helper -- runs in one thread below the
+  picture's priority (`aheadThread()`): on a machine with a virus scanner a file just written costs whoever opens it first
+  10 to 30 ms.
+* The title of a new song is drawn in a thread of its own (`RenderPipeline::showTitle()`): its soft halo draws the text 25
+  times over, and the picture stood still for 0.3 to 0.7 s.
 * An export, a comparison run and a machine without the helper keep the old way: an export's frames may take their time.
   `KALEIDO_NO_BUILD_AHEAD=1` switches back to it for a comparison.
 
 @@ measured134
 
-The program cache on the disk may grow to 800 MB now (300 before); it holds about 100 KB a scene.
+The program cache on the disk may grow to 800 MB now (300 before); it takes about 25 KB a program.

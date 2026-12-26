@@ -1971,6 +1971,12 @@ bool EffectShader::partsAhead( bool all ) const
            || ChainPasses::ahead( ChainSource::of( m_fragmentShaderFilename, m_compileFile ), all );
 }
 
+void EffectShader::loadParts() const
+{
+    if ( !m_compileFile.empty() )
+        ChainPasses::loadNext( ChainSource::of( m_fragmentShaderFilename, m_compileFile ) );
+}
+
 ProgramFiles EffectShader::programFiles() const
 {
     return { fragmentFile(), "", "", "", "" };

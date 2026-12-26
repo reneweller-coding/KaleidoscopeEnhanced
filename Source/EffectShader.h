@@ -233,6 +233,8 @@ public:
      *   True when they are there (or it has none).
      **/
     bool partsAhead( bool all ) const;
+    /**  Loads those programs from the disk, one at a time (ChainPasses::loadNext()): for the scene that comes next. **/
+    void loadParts() const;
     /**  Whether this effect comes from a file.
      *
      * @return
