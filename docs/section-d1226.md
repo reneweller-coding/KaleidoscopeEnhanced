@@ -36,6 +36,15 @@ the picture's priority, and lies in the program cache on the disk:
 * An export, a comparison run and a machine without the helper keep the old way: an export's frames may take their time.
   `KALEIDO_NO_BUILD_AHEAD=1` switches back to it for a comparison.
 
-@@ measured134
+The same live run now (all presets and models installed, nothing else on the machine):
+
+| | frames above 20 ms | together | longest |
+|---|---|---|---|
+| first start after an update | 18 | 2.7 s | 1.7 s |
+| everyday start | 7 | 0.2 s | 0.06 s |
+
+The longest of the first start is the very first frame, before anything is to be seen: it builds the engine's own passes.
+What is left of the first start is one frame of 0.4 s when a lab draws a new way of cutting the picture up for the first
+time: the driver translates a program for the card at its first draw, whoever built it.
 
 The program cache on the disk may grow to 800 MB now (300 before); it takes about 25 KB a program.
