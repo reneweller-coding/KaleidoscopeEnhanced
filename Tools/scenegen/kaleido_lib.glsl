@@ -150,9 +150,8 @@ vec4 glassRay(vec2 p, out vec3 axis, out float big, out float side)
         float size = mirrorWorldSize(w.x, w.y), wide = 1.0;
         if (kind == 5) {
             wide = mix(2.25, 2.70, k.y) + 0.10 * sin(1.1 * way);                              // hyperbolic length over the frame's height
-            float period = mirrorWorldPeriod(w.x, w.y);
             r = mirrorMove(mirrorRay(p), wide, 0.05 * (2.0 * k.z - 1.0) + 0.015 * sin(0.8 * way), vec2(0.0));
-            r.x = mod(r.x + way + seed + 0.5 * period, period) - 0.5 * period;
+            r.x = mirrorGlide(r.x + way + seed, w.x, w.y);
             r = mirrorRibbon(r);
             wide = 0.5 * wide / size;
         } else {

@@ -393,6 +393,27 @@ float mirrorWorldPeriod( float p, float q )
     return 2.0 * ( inner + outer + ( mod( q, 2.0 ) < 0.5 ? 0.0 : acosh( cos( a ) / sin( b ) ) ) );
 }
 
+/**  A way along the ribbon's middle line, folded at the two nearest places where a mirror crosses the line at a right
+ * angle.
+ *
+ * @param x  The way in hyperbolic length. (in)
+ * @param p  The petals round the origin. (in)
+ * @param q  The petals round the other corners. (in)
+ *
+ * @return
+ *   The place on the half period that ends at the middle of the origin tile's side.
+ *
+ * The way may be as long as it likes, and the place stays near the origin, where the numbers are exact.  The fold is a
+ * reflection of the world itself: it changes neither the pattern nor, on either side of the fold, how many mirrors
+ * mirrorWorld() counts.  A mod() over the period kept the pattern, too, but for an odd p the two ends of a period lie a
+ * different number of tiles from the origin, and the row's light stepped there: a line across the picture.
+ **/
+float mirrorGlide( float x, float p, float q )
+{
+    float full = mirrorWorldPeriod( p, q ), side = acosh( cos( 3.14159265 / q ) / sin( 3.14159265 / p ) );
+    return side - 0.5 * full + abs( mod( x - side, full ) - 0.5 * full );
+}
+
 /**  The hyperbolic plane as an endless ribbon: from the ribbon to the unit disc.
  *
  * @param r  The ray on the ribbon: x the way along the line in hyperbolic length, y -pi/2 .. pi/2 its two far
@@ -817,9 +838,8 @@ vec4 glassRay( vec2 p, out vec3 axis, out float big, out float side )
         if ( kind == 5 )
         {
             wide = mix( 2.25, 2.70, k.y ) + 0.10 * sin( 1.1 * way ); // hyperbolic length over the frame's height
-            float period = mirrorWorldPeriod( w.x, w.y );
             r = mirrorMove( mirrorRay( p ), wide, 0.05 * ( 2.0 * k.z - 1.0 ) + 0.015 * sin( 0.8 * way ), vec2( 0.0 ) );
-            r.x = mod( r.x + way + seed + 0.5 * period, period ) - 0.5 * period;
+            r.x = mirrorGlide( r.x + way + seed, w.x, w.y );
             r = mirrorRibbon( r );
             wide = 0.5 * wide / size;
         }

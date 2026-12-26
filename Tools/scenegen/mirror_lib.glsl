@@ -270,6 +270,26 @@ float mirrorWorldPeriod(float p, float q)
     return 2.0 * (inner + outer + (mod(q, 2.0) < 0.5 ? 0.0 : acosh(cos(a) / sin(b))));
 }
 
+/**  A way along the ribbon's middle line, folded at the two nearest places where a mirror crosses the line at a right angle.
+ *
+ * The way may be as long as it likes, and the place stays near the origin, where the numbers are exact.  The fold is a
+ * reflection of the world itself: it changes neither the pattern nor, on either side of the fold, how many mirrors
+ * mirrorWorld() counts.  A mod() over the period kept the pattern, too, but for an odd p the two ends of a period lie a
+ * different number of tiles from the origin, and the row's light stepped there: a line across the picture.
+ *
+ * @param x  The way in hyperbolic length. (in)
+ * @param p  The petals round the origin. (in)
+ * @param q  The petals round the other corners. (in)
+ *
+ * @return
+ *   The place on the half period that ends at the middle of the origin tile's side.
+ **/
+float mirrorGlide(float x, float p, float q)
+{
+    float full = mirrorWorldPeriod(p, q), side = acosh(cos(3.14159265 / q) / sin(3.14159265 / p));
+    return side - 0.5 * full + abs(mod(x - side, full) - 0.5 * full);
+}
+
 /**  The hyperbolic plane as an endless ribbon: from the ribbon to the unit disc.  Along the ribbon's middle runs a straight
  * line of the hyperbolic plane; a glide along it is a plain shift of the ribbon.
  *
