@@ -107,8 +107,9 @@ many pictures have none.
 **Measured.**  The review bench judges a scene by itself and leaves this light off; it is on there now where
 `KALEIDO_MUSIC_LIGHT` is given.  Ten scenes over the drum pattern, the same film with and without: at first a hi-hat between
 two kicks changed the light by more than 3 % on a five-hundredth of the picture (the median), which nobody sees.  The points
-are twice as wide now and five times as bright; at about this strength it was one part in thirty, up to one in seven in a
-scene with much middle grey, and one looks at sequins.  A picture that is nearly black or all of one tone still shows little.
+are three times as wide now and five times as bright: one part in fifty, up to one in nine in a scene with much middle grey,
+and one looks at sequins that are out again after a third of a second.  A picture that is nearly black or all of one tone still
+shows little.
 
 The same show with and without it over two drones (two minutes each, 480x270):
 
