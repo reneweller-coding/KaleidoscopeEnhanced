@@ -81,6 +81,42 @@ int shaderPrebuildPoll();
  *   True if setShaders() for this file would be a cache hit.
  **/
 bool shaderPrebuildReady( const char *frag_source );
+/** The files one program is built from: a flat scene's fragment shader, or all stages of a scene with a geometry. */
+struct ProgramFiles
+{
+    std::string frag; ///< The fragment shader.
+    std::string vert; ///< The vertex shader; empty: the shared fullscreen one (setShaders()).
+    std::string tesc; ///< Tessellation control; a file that does not exist is a stage that is not there.
+    std::string tese; ///< Tessellation evaluation, the same.
+    std::string geom; ///< Geometry, the same.
+};
+/** How far a program is that is wanted for later. */
+enum BuildStateE
+{
+    BUILD_WAITS,   ///< It is not there, and its turn has not come: ask again on a later frame.
+    BUILD_RUNNING, ///< The helper process builds it.
+    BUILD_READY,   ///< Taking it (setShaders(), setShadersPipeline()) loads it in a few ms.
+    BUILD_FAILED   ///< The helper cannot; taking it compiles it in this thread and tells why.
+};
+/**  Whether programs can be built ahead by the helper process (ShaderForge.h).
+ *
+ * @return
+ *   False without the helper, and in a run whose frames wait for nothing (KALEIDO_NO_BUILD_AHEAD).
+ **/
+bool shaderAheadAvailable();
+/**  Asks for a program that will be needed later, and tells how far it is.  Never blocks: the sources are read once
+ * for each program, and the helper takes one at a time.
+ *
+ * @param files  The program's files. (in)
+ * @param start  Have it built if it is not there. (in)
+ *
+ * @return
+ *   The state.
+ *
+ * @sideeffects
+ *   Changes s_forgeKeys.
+ **/
+BuildStateE shaderAhead( const ProgramFiles &files, bool start );
 // Specialised variants (chain labs): the fragment file with `defines` inserted
 // after its #version line, built in the background like shaderPrebuildStart().
 /**  Starts the variant's background build (no-op if built or building).

@@ -29,6 +29,8 @@
 #include "PlaceProbe.h"
 #include "LabScene.h"
 
+struct ProgramFiles; // shader_setup.h
+
 class ActLab;
 class ChainLab;
 
@@ -211,6 +213,18 @@ public:
      *   True if fragmentFile() costs nothing.
      **/
     bool prepared() const { return m_modPrepared || !M_ModOn || !m_compileFile.empty(); }
+    /**  Reads the scene through in a thread of its own, before it is due.
+     *
+     * @return
+     *   True if fragmentFile() costs nothing now; else ask again on a later frame.
+     **/
+    bool prepareAhead() const;
+    /**  The files its program is built from (prepareAhead() first, or this reads the scene through).
+     *
+     * @return
+     *   The files, as its builder takes them.
+     **/
+    virtual ProgramFiles programFiles() const;
     /**  Whether this effect comes from a file.
      *
      * @return
@@ -1382,6 +1396,37 @@ protected:
      * moving constants (cache/modsrc) -- called from fragmentFile(), so the background build compiles that file.
      **/
     void prepareModulation() const;
+    struct ModPlanS;
+    /**  Gathers what the scene itself knows of its numbers; reads no file.
+     *
+     * @return
+     *   The plan; null if the scene has no source of its own.
+     **/
+    std::shared_ptr<ModPlanS> planModulation() const;
+    /**  Everything between the plan and taking it over (readModulation(), judgeModulation()).  Touches nothing but the
+     * plan and its files, so that a thread can do it; the last thing it sets is ModPlanS::judged.
+     *
+     * @param p  The plan. (in,out)
+     **/
+    static void settleModulation( ModPlanS &p );
+    /**  Reads the scene's sources, and what an earlier session found out about them.
+     *
+     * @param p  The plan. (in,out)
+     *
+     * @return
+     *   False if the sources are to be judged (judgeModulation()).
+     **/
+    static bool readModulation( ModPlanS &p );
+    /**  Reads the source through and writes the one with moving constants.
+     *
+     * @param p  The plan. (in,out)
+     **/
+    static void judgeModulation( ModPlanS &p );
+    /**  Takes over what was found out.
+     *
+     * @param p  The judged plan. (in)
+     **/
+    void adoptModulation( const ModPlanS &p ) const;
     /**  Moves this frame's knobs and constants (the program bound): wires the activation on its first frame, steps
      * the modulators, uploads.
      *
@@ -1413,11 +1458,12 @@ protected:
      * @return
      *   -1..1 of its range.
      **/
-    float                knobRest( size_t k, float &need ) const;
-    mutable bool         m_modPrepared = false; ///< prepareModulation() ran.
-    mutable std::string  m_modFile;             ///< The rewritten source ("" = the scene's own file).
-    mutable std::string  m_modShape; ///< The same for the vertex stage of a scene with a geometry of its own.
-    static constexpr int ModSlots = 12;         ///< Numbers of a shader that can move at most.
+    float                             knobRest( size_t k, float &need ) const;
+    mutable bool                      m_modPrepared = false; ///< prepareModulation() ran.
+    mutable std::shared_ptr<ModPlanS> m_modPlan;             ///< What prepareAhead() has given to its thread.
+    mutable std::string               m_modFile;             ///< The rewritten source ("" = the scene's own file).
+    mutable std::string m_modShape; ///< The same for the vertex stage of a scene with a geometry of its own.
+    static constexpr int              ModSlots = 12;         ///< Numbers of a shader that can move at most.
     /** What each constant may do, and what it does (PlaceProbe.h). */
     mutable std::vector<placeprobe::KnownS::NumberS> m_modConstWay;
     /** What each free knob may do (as m_modKnobs). */

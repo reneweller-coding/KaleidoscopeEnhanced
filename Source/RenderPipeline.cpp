@@ -845,7 +845,9 @@ void RenderPipeline::start( int width, int height )
         return i < m_effectTextures.size()
                && ( m_effectTextures[i]->isCompiled()
                     || ( m_effectTextures[i]->prepared() && m_effectTextures[i]->hasFile()
-                         && shaderPrebuildReady( m_effectTextures[i]->fragmentFile() ) ) );
+                         && ( buildsAhead()
+                                  ? shaderAhead( m_effectTextures[i]->programFiles(), false ) == BUILD_READY
+                                  : shaderPrebuildReady( m_effectTextures[i]->fragmentFile() ) ) ) );
     } );
     m_scheduler.setStories( shipStories() );
     m_scheduler.setLabJourneys( labJourneys() );
@@ -2471,6 +2473,15 @@ void RenderPipeline::beginFrame( const AudioFeatures &audio )
                 warmed = true;
                 break;
             }
+        // With the helper process nothing is built here at all (warmAhead()); the ways below are for a machine without
+        // it, and for a video export, whose frames wait for whatever they need.
+        if ( buildsAhead() )
+        {
+            warmAhead( warmed );
+            trimMeshResidency();
+            trimProgramResidency();
+            return;
+        }
         // Background compile: the driver builds on its own threads; a shader
         // is only "compiled" here once its program waits in the cache (then
         // ensureCompiled() is a cache hit and costs nothing).  The scene and
@@ -2571,6 +2582,65 @@ void RenderPipeline::beginFrame( const AudioFeatures &audio )
 
     trimMeshResidency();
     trimProgramResidency();
+}
+
+// ---------------------------------------------------------------------------
+// Building ahead (26.12.2026).
+//
+// The warm-up built the preset's programs in the picture's thread.  Measured live over Allround (KALEIDO_FRAME_LOG):
+// after an update the picture stood still for 114 of the first 141 seconds, 4.8 s at the longest, and at every ordinary
+// start, with everything in the driver's cache, for 37 of the first 50 -- 395 of the 540 programs were 3D scenes', of
+// which one or two were ever shown.  Now a program is built by the helper process (ShaderForge.h) and lies on the disk;
+// here it is loaded when its scene comes next, a few ms, and kept as before.  What comes next is known a scene ahead
+// and goes first; if it is not there when its fade begins, the fade waits and the scene on screen plays on (paint()).
+// When nothing is due, the helper goes through the whole preset once, so that a drop may take any scene, and a cut
+// finds it.
+// ---------------------------------------------------------------------------
+bool RenderPipeline::buildsAhead()
+{
+    return M_FrameStep <= 0.f && freezeTime() < 0.f && placeprobe::file() == nullptr && shaderAheadAvailable();
+}
+
+bool RenderPipeline::waitsForBuild( EffectShader *s )
+{
+    if ( !buildsAhead() || s->isCompiled() || !s->hasFile() )
+        return false;
+    if ( !s->prepareAhead() )
+        return true;
+    const BuildStateE at = shaderAhead( s->programFiles(), true );
+    return at == BUILD_WAITS || at == BUILD_RUNNING;
+}
+
+void RenderPipeline::warmAhead( bool warmed )
+{
+    const auto due = [&warmed]( EffectShader *s )
+    {
+        if ( !s || s->isCompiled() || waitsForBuild( s ) || warmed )
+            return;
+        QElapsedTimer t;
+        t.start();
+        s->ensureCompiled(); // from the disk, a few ms (what the helper could not build is built here, and tells why)
+        M_WarmLabel = QStringLiteral( "load %1 ms " ).arg( t.elapsed() ) + QString::fromLocal8Bit( s->fragmentName() );
+        warmed = true;
+    };
+    const auto at = []( const std::vector<EffectShader *> &v, int i )
+    { return i >= 0 && static_cast<size_t>( i ) < v.size() ? v[static_cast<size_t>( i )] : nullptr; };
+    due( at( m_effectTextures, static_cast<int>( m_scheduler.nextTexture() ) ) );
+    due( at( m_effectTextures, m_scheduler.voyage().leap() ) );
+    due( at( m_effectFx, static_cast<int>( m_scheduler.nextFx() ) ) );
+    // Everything else goes to the disk only, one look a frame: the transitions, which may come at any change, the
+    // effects, the scenes.
+    size_t i = m_aheadCursor;
+    for ( const std::vector<EffectShader *> *v : { &m_effectTransitions, &m_effectFx, &m_effectTextures } )
+    {
+        if ( i < v->size() )
+        {
+            if ( !waitsForBuild( ( *v )[i] ) )
+                ++m_aheadCursor;
+            return;
+        }
+        i -= v->size();
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -3944,7 +4014,16 @@ void RenderPipeline::renderNextScenePass( const AudioFeatures &audioFx )
     // it is invisible.  Saves a whole effect pass during the common solo periods.
     EffectShader::M_DepthValid[1] = 0.f;
     EffectShader::M_DepthPhoto[1] = 0.f;
-    if ( m_scheduler.texState() != 0 )
+    if ( m_scheduler.texState() != 0 && m_nextUnbuilt )
+    {
+        // Held at its first frame.  Whatever looks at the incoming picture (the exposure measures it) sees the one on
+        // screen meanwhile.
+        glBindFramebuffer( GL_READ_FRAMEBUFFER, m_fboEffectTexture1 );
+        glBindFramebuffer( GL_DRAW_FRAMEBUFFER, m_fboEffectTexture2 );
+        glBlitFramebuffer( 0, 0, m_width, m_height, 0, 0, m_width, m_height, GL_COLOR_BUFFER_BIT, GL_NEAREST );
+        glBindFramebuffer( GL_FRAMEBUFFER, m_fboEffectTexture2 );
+    }
+    else if ( m_scheduler.texState() != 0 )
     {
         bool tex2_is_3d = m_effectTextures[m_scheduler.nextTexture()]->is3D();
         bool msaa_tex2 = tex2_is_3d && !m_trueStereoPacked;
@@ -4068,7 +4147,7 @@ GLuint RenderPipeline::renderTransitionPass( const AudioFeatures &audioFx, GLuin
     // scene into its own FBO.  While a scene plays solo the pass is
     // skipped entirely and the overlays read the scene frame directly.
     GLuint scene_tex = fxTex1;
-    if ( m_scheduler.texState() != 0 && !m_effectTransitions.empty() )
+    if ( m_scheduler.texState() != 0 && !m_effectTransitions.empty() && !m_nextUnbuilt )
     {
         EffectShader *tr = m_effectTransitions[m_scheduler.actTransition()];
         const float weight = tr->usesFrameParts() ? framePartsProgress( fxTex1, m_fadeInTex ) : m_scheduler.texInterp();
@@ -4772,7 +4851,18 @@ void RenderPipeline::paint( const float *rotMatrix, float tx, float ty, float tz
     if ( m_scheduler.texState() != 0 )
     {
         EffectShader *nx = m_effectTextures[m_scheduler.nextTexture()];
-        if ( nx->meshWarmupPending() )
+        // The programs first, its own and the transition's: without its own nothing is known of its model either, and
+        // drawing would build them on the spot.
+        m_nextUnbuilt = m_buildHoldSecs < 15.f
+                        && ( waitsForBuild( nx )
+                             || ( !m_effectTransitions.empty()
+                                  && waitsForBuild( m_effectTransitions[m_scheduler.actTransition()] ) ) );
+        if ( m_nextUnbuilt )
+        {
+            m_buildHoldSecs += dt_wall;
+            m_scheduler.absorbHitch( dt_wall );
+        }
+        else if ( nx->meshWarmupPending() )
         {
             nx->requestMeshWarmup();
             m_meshHoldSecs += dt_wall;
@@ -4784,7 +4874,8 @@ void RenderPipeline::paint( const float *rotMatrix, float tx, float ty, float tz
     }
     else
     {
-        m_meshHoldSecs = 0.f;
+        m_meshHoldSecs = m_buildHoldSecs = 0.f;
+        m_nextUnbuilt = false;
         // On a space journey the leap's models are fetched ahead of time: a drop goes there on the spot
         // (VoyagePlanner).
         const int leap = m_scheduler.voyage().leap();
