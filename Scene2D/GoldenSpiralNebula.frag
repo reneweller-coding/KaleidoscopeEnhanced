@@ -37,7 +37,8 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
                                 ///< back).
@@ -216,11 +217,13 @@ float spiralDust( vec2 lp, float arms, float pitch, float shift, float grain, fl
     // the dust: round grains on a lattice in (log r, angle * scale) -- conformal, so they stay round
     vec2  g = vec2( lp.x + shift, lp.y ) / grain;
     vec2  id = floor( g );
+    float around = floor( 6.2831853 / grain + 0.5 ); // grains round the circle: the way round ends at the first
     float light = 0.0;
     for ( int j = 0; j < 4; ++j )
     {
         vec2  c = id + vec2( float( j & 1 ), float( j >> 1 ) );
-        float hc = fract( sin( dot( c, vec2( 12.9898, 78.233 ) ) + seed * 17.0 ) * 43758.5453 );
+        float hc = fract( sin( dot( vec2( c.x, mod( c.y, around ) ), vec2( 12.9898, 78.233 ) ) + seed * 17.0 )
+                          * 43758.5453 );
         vec2  at = c + vec2( fract( hc * 7.3 ), fract( hc * 3.1 ) ) - 0.5;
         float r = length( g - at );
         light += exp( -r * r * 9.0 ) * step( 1.0 - dust, fract( hc * 11.7 ) );

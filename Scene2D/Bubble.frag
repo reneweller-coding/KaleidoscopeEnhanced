@@ -161,7 +161,8 @@ void main( void )
 
         // The POP: a bright expanding ring where the skin just was.
         float ring = exp( -abs( dis - rad * 1.12 ) * 55.0 )
-                     * pop_t * ( 1.1 + 1.4 * audioKick );
+                     * pop_t * smoothstep( 1.0, 0.985, ly ) // gone before the next bubble starts
+                     * ( 1.1 + 1.4 * audioKick );
         color += tint * ring * gate;
     }
 
