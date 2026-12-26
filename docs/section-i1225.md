@@ -87,9 +87,9 @@ eye is told by the names of the camera's variables, and the geometry of a genera
 measured and the worst counts.  Besides, a 3D scene is let run on in the proof, 6.4 seconds either way in steps, with the places at the ends of
 their ways: what tears only while it moves is found there.
 
-**How many.**  2,390 scenes are measured, 357 of them 3D.  The table takes a line only once its proof has passed: 1,553 on
-26.12.2026, all the 3D ones among them, and 837 flat scenes are still to be proven and use the scan until then.  89 of the
-1,553 have nothing that may move; of the others half have ten numbers or more (twelve is the most kept) and one knob.
+**How many.**  2,390 scenes are measured, 357 of them 3D.  The table takes a line only once its proof has passed: all of
+them have since 26.12.2026.  92 have nothing that may move; of the others half have ten numbers or more (twelve is the most
+kept) and one knob.
 
 The table holds one line a scene, with the hash of its source (all stages): up to twelve numbers and the knobs, each with the
 way it may go, the best first -- those that show most, that bend and move things rather than light them, and that do something
