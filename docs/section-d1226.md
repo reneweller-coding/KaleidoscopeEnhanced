@@ -1,0 +1,32 @@
+## 26.12.2026 (134): nothing is built in the picture's thread any more
+
+The program compiled the scenes of a preset ahead, one a frame, so that none would be built when it is due.  Measured in
+a live run at 1920x1080 (`KALEIDO_FRAME_LOG=20`, Allround, 170 s) that very thing was the stutter:
+
+| | frames above 20 ms | together | longest |
+|---|---|---|---|
+| first start after an update | 540 | 114 s of the first 141 s | 4.8 s |
+| everyday start | 213 | 38 s of the first 50 s | 2.7 s |
+
+The driver builds in threads of its own, but asking it whether a program is linked waits for it all the same, and a program
+from the driver's cache takes its time as well (a 3D scene 118 ms in the middle).  395 of the 540 were 3D scenes, of which the
+next two minutes show three.
+
+**Now** every program is built by the helper process that builds the labs' worlds (`ShaderForge`), one at a time and below
+the picture's priority, and lies in the program cache on the disk:
+
+* `RenderPipeline::warmAhead()` asks for what is due first (the next scene, the journey's leap, the next effect), then for
+  everything else of the preset: the transitions, the effects, the scenes.  Only what is due is loaded, in a few
+  milliseconds.
+* **A fade waits for its scene** (and its transition).  If the program is not there yet, the scene on screen plays on, as it
+  did for a model that is still loading; 15 s at the most.
+* A scene may be drawn at random at a drop only if its program is there (`setReadyCallback()`).
+* Reading a scene's constants for the moving numbers (section 117) took up to 60 ms and runs in a thread of its own
+  (`EffectShader::prepareAhead()`).
+* Scenes with a geometry of their own go the same way (vertex, tessellation, geometry stage).
+* An export, a comparison run and a machine without the helper keep the old way: an export's frames may take their time.
+  `KALEIDO_NO_BUILD_AHEAD=1` switches back to it for a comparison.
+
+@@ measured134
+
+The program cache on the disk may grow to 800 MB now (300 before); it holds about 100 KB a scene.

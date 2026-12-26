@@ -28,12 +28,19 @@
  *  the GPU / driver, so a program is built once and loads instantly in every
  *  later session.
  *
+ *  Since 26.12.2026 all the show's programs come that way, not only the labs': after an update the driver's cache knows
+ *  none of the changed shaders, the warm-up built 540 programs of Allround in the picture's own thread, and the picture
+ *  stood still for 114 of the first 141 seconds, 4.8 s at the longest.  Now the helper builds them, the next scene's
+ * first (shaderForgeAhead()), and a fade whose scene is not there yet waits while the old one plays on.
+ *
  *  @author René Weller
  */
 
 #pragma once
 #include <string>
 #include "glcore.h"
+
+class QThreadPool;
 
 /**  Finds the helper and the cache (GL context current).
  *
@@ -75,6 +82,89 @@ void shaderForgeStartHelper();
  * forge (cached for the session); callers must not delete it.
  **/
 GLuint shaderForgeGet( const std::string &fragSource, bool *failed = nullptr, int targets = 1 );
+/** The sources of one program, stage by stage; an empty one is not there. */
+struct ForgeStages
+{
+    std::string frag; ///< The fragment stage.
+    std::string vert; ///< The vertex stage; empty: the shared fullscreen one, and the scene is a flat one.
+    std::string tesc; ///< Tessellation control.
+    std::string tese; ///< Tessellation evaluation.
+    std::string geom; ///< Geometry.
+};
+/** How far a program built ahead has come. */
+enum ForgeStateE
+{
+    FORGE_ABSENT,  ///< Not built, and nobody builds it.
+    FORGE_RUNNING, ///< The helper has it.
+    FORGE_STORED,  ///< Its binary lies in the cache.
+    FORGE_FAILED   ///< The helper could not build it; its log was printed.
+};
+/** One program for the helper, as shaderForgeLook() hands it on. */
+struct ForgeJob
+{
+    std::string key;               ///< Its key in the disk cache; empty: the forge is off.
+    ForgeStateE at = FORGE_ABSENT; ///< Whether it is there already.
+    std::string line;              ///< What the helper is told, if it is not; its sources lie beside the cache by then.
+};
+/**  The thread that does what the show needs of the disk before it is due: one, below the others' priority.  A file
+ * that was just written costs whoever opens it first 10 to 30 ms on a machine with a virus scanner, once for each of
+ * the preset's scenes.
+ *
+ * @return
+ *   A pool of one thread.
+ **/
+QThreadPool &aheadThread();
+/**  The key of a program in the disk cache.
+ *
+ * @param s  Its sources. (in)
+ *
+ * @return
+ *   The key; empty if the forge is off.
+ **/
+std::string shaderForgeKey( const ForgeStages &s );
+/**  Looks whether the disk cache has a program, and lays its sources ready for the helper if not.  Any thread may do
+ * it.
+ *
+ * @param s  Its sources. (in)
+ *
+ * @return
+ *   The job.
+ **/
+ForgeJob shaderForgeLook( const ForgeStages &s );
+/**  Has the helper build a program for later: the scene that comes next, and little by little the whole preset.  One at
+ * a time, so that what becomes urgent never waits for more than the one that is running.
+ *
+ * @param job  The program, looked up (shaderForgeLook()). (in)
+ *
+ * @return
+ *   False if the helper is busy with another one; ask again on a later frame.
+ *
+ * @sideeffects
+ *   Changes s_ahead, s_aheadKey.
+ **/
+bool shaderForgeAhead( const ForgeJob &job );
+/**  How far a program built ahead has come; only for the one the helper has does it look at the disk.
+ *
+ * @param key  Its key. (in)
+ *
+ * @return
+ *   The state.
+ *
+ * @sideeffects
+ *   Changes s_ahead, s_aheadKey.
+ **/
+ForgeStateE shaderForgeState( const std::string &key );
+/**  Loads a program from the disk cache, if it is there.
+ *
+ * @param key  Its key. (in)
+ *
+ * @return
+ *   The linked program, which belongs to the caller; 0 if there is none (or it is of another driver).
+ *
+ * @sideeffects
+ *   Changes s_ahead.
+ **/
+GLuint shaderForgeLoad( const std::string &key );
 /**  How many programs asked for are still being built by the helper.
  *
  * @return

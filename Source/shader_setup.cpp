@@ -17,9 +17,14 @@
 
 #include "textfile.h"
 #include "shader_setup.h"
+#include "ShaderForge.h"
 #include "ShaderWorker.h"
+#include <QtCore/QThreadPool>
 
+#include <atomic>
+#include <iterator>
 #include <map>
+#include <memory>
 #include <string>
 #include <chrono>
 #include <cstdlib>
@@ -185,10 +190,21 @@ static GLuint linkOrFail( GLuint prog )
 // GL work is single-threaded here (the mesh warm-up worker loads geometry, not
 // shaders), so no locking.
 // ---------------------------------------------------------------------------
-static std::map<std::string, GLuint> s_progByKey;         ///< source files -> linked program.
-static std::map<GLuint, int>         s_progRefs;          ///< program -> how many callers hold it.
-static int                           s_progReuses = 0;    ///< How often a build was answered from the cache.
-static double                        s_progBuildMs = 0.0; ///< Wall-clock ms spent in real compiles/links.
+static std::map<std::string, GLuint> s_progByKey; ///< source files -> linked program.
+static std::map<GLuint, int>         s_progRefs;  ///< program -> how many callers hold it.
+/** The disk cache's key of each program asked for, by its key here; the sources are read for it once. */
+static std::map<std::string, std::string> s_forgeKeys;
+/** A program being looked up on the disk, in a thread of its own (aheadThread()). */
+struct LookS
+{
+    ForgeJob          job;             ///< What was found.
+    bool              missing = false; ///< A source is not there.
+    std::atomic<bool> done{ false };   ///< The rest stands.
+};
+static std::map<std::string, std::shared_ptr<LookS>> s_looks; ///< Of the programs whose job was not given to the helper
+                                                              ///< yet, by key.
+static int    s_progReuses = 0;                               ///< How often a build was answered from the cache.
+static double s_progBuildMs = 0.0;                            ///< Wall-clock ms spent in real compiles/links.
 
 /**  Monotonic milliseconds; only ever used as a difference.
  *
@@ -338,6 +354,10 @@ int shaderCacheDrop( const char *bareFileName )
     const std::string                       needle( bareFileName );
     int                                     n = 0;
     std::map<std::string, GLuint>::iterator it = s_progByKey.begin();
+    for ( auto k = s_forgeKeys.begin(); k != s_forgeKeys.end(); ) // (its sources are others now)
+        k = k->first.find( needle ) != std::string::npos ? s_forgeKeys.erase( k ) : std::next( k );
+    for ( auto k = s_looks.begin(); k != s_looks.end(); )
+        k = k->first.find( needle ) != std::string::npos ? s_looks.erase( k ) : std::next( k );
     while ( it != s_progByKey.end() )
     {
         if ( it->first.find( needle ) != std::string::npos )
@@ -467,6 +487,113 @@ bool shaderPrebuildStart( const char *frag_source )
     glLinkProgram( j.prog );
     s_prebuild[key] = j;
     return true;
+}
+
+// ---------------------------------------------------------------------------
+// Programs from the disk cache, built ahead by the helper process (ShaderForge.h, 26.12.2026).
+//
+// The driver-parallel build above still blocks: its link-status query waits until the program is really there, 70 ms
+// at the median and up to 4.8 s on a cold driver cache, in the picture's thread.  A program that the helper built is
+// loaded in a few ms.  So every build looks into the disk cache first, and the host has what comes next put there.
+// ---------------------------------------------------------------------------
+/**  The key of a program in this file's cache.
+ *
+ * @param f  Its files. (in)
+ *
+ * @return
+ *   The key its builder uses.
+ **/
+static std::string filesKey( const ProgramFiles &f )
+{
+    return f.vert.empty() ? progKey( "FS", f.frag.c_str(), 0, 0, 0, 0 )
+                          : progKey( "PL", f.vert.c_str(), f.tesc.c_str(), f.tese.c_str(), f.geom.c_str(),
+                                     f.frag.c_str() );
+}
+
+/**  Reads a program's sources.
+ *
+ * @param f  Its files. (in)
+ *
+ * @return
+ *   The stages; those whose file does not exist are empty.
+ **/
+static ForgeStages readStages( const ProgramFiles &f )
+{
+    const auto read = []( const std::string &name )
+    { return name.empty() ? std::string() : textFileRead( name.c_str() ); };
+    return { read( f.frag ), read( f.vert ), read( f.tesc ), read( f.tese ), read( f.geom ) };
+}
+
+/**  Takes a program from the disk cache.
+ *
+ * @param key  Its key in this file's cache. (in)
+ * @param f    Its files. (in)
+ *
+ * @return
+ *   The program, bound, as a build leaves it; 0 if it is not there.
+ *
+ * @sideeffects
+ *   Changes s_forgeKeys, s_progBuildMs.
+ **/
+static GLuint fromDisk( const std::string &key, const ProgramFiles &f )
+{
+    if ( !shaderForgeAvailable() )
+        return 0;
+    const double t0 = nowMs();
+    auto         at = s_forgeKeys.find( key );
+    if ( at == s_forgeKeys.end() )
+        at = s_forgeKeys.emplace( key, shaderForgeKey( readStages( f ) ) ).first;
+    const GLuint prog = shaderForgeLoad( at->second );
+    if ( prog )
+        glUseProgram( prog );
+    s_progBuildMs += nowMs() - t0;
+    return prog;
+}
+
+bool shaderAheadAvailable()
+{
+    static const bool Off = getenv( "KALEIDO_NO_BUILD_AHEAD" ) != 0;
+    return !Off && shaderForgeAvailable();
+}
+
+BuildStateE shaderAhead( const ProgramFiles &files, bool start )
+{
+    const std::string key = filesKey( files );
+    if ( s_progByKey.count( key ) )
+        return BUILD_READY;
+    const auto told = []( ForgeStateE s )
+    {
+        return s == FORGE_STORED    ? BUILD_READY
+               : s == FORGE_FAILED  ? BUILD_FAILED
+               : s == FORGE_RUNNING ? BUILD_RUNNING
+                                    : BUILD_WAITS;
+    };
+    const auto at = s_looks.find( key );
+    if ( at == s_looks.end() )
+    {
+        const auto        known = s_forgeKeys.find( key );
+        const ForgeStateE now = known != s_forgeKeys.end() ? shaderForgeState( known->second ) : FORGE_ABSENT;
+        if ( now != FORGE_ABSENT || !start )
+            return told( now );
+        const auto look = s_looks[key] = std::make_shared<LookS>();
+        aheadThread().start( [look, files]
+        {
+            const ForgeStages stages = readStages( files );
+            look->missing = stages.frag.empty() || ( !files.vert.empty() && stages.vert.empty() );
+            if ( !look->missing )
+                look->job = shaderForgeLook( stages );
+            look->done = true;
+        } );
+        return BUILD_WAITS;
+    }
+    if ( !at->second->done )
+        return BUILD_WAITS;
+    if ( at->second->missing )
+        return BUILD_FAILED; // (the builder says what is missing)
+    const std::string forge_key = s_forgeKeys[key] = at->second->job.key;
+    if ( start && shaderForgeAhead( at->second->job ) )
+        s_looks.erase( at );
+    return told( shaderForgeState( forge_key ) );
 }
 
 static std::map<std::string, int> s_variantFailed; ///< variant keys whose build failed (no retry)
@@ -629,6 +756,8 @@ GLuint setShaders( const char *vert_source, const char *frag_source )
             if ( GLuint hit = progLookup( key ) )
                 return hit;
     }
+    if ( GLuint stored = fromDisk( key, { frag_source, "", "", "", "" } ) )
+        return progStore( key, stored );
     const double t0 = nowMs();
     GLuint       s_id, sh_prog_id;
     (void)vert_source; // historical parameter; the shared fullscreen vert rules
@@ -722,6 +851,11 @@ GLuint setShadersPipeline( const char *vert_source, const char *tesc_source,
                                      geom_source, frag_source );
     if ( GLuint hit = progLookup( key ) )
         return hit;
+    const auto name = []( const char *file )
+    { return std::string( file ? file : "" ); };
+    if ( GLuint stored = fromDisk( key, { frag_source, vert_source, name( tesc_source ), name( tese_source ),
+                                          name( geom_source ) } ) )
+        return progStore( key, stored );
     const double t0 = nowMs();
 
     GLuint prog = glCreateProgram();

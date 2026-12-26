@@ -1118,13 +1118,39 @@ public:
      *   True for a plain 2D fragment scene that is not a walking lab (those take seconds to build).
      **/
     static bool programBudgeted( EffectShader *s );
+    /**  Whether programs are built by the helper process instead of in the picture's thread (warmAhead()).
+     *
+     * @return
+     *   True in a live run on a machine that has it.
+     **/
+    static bool buildsAhead();
+    /**  Has a scene's program built if it is not there yet.
+     *
+     * @param s  The scene. (in)
+     *
+     * @return
+     *   True if it has to wait for it; false if building it now takes a few ms (or if nobody else can build it).
+     **/
+    static bool waitsForBuild( EffectShader *s );
 
 private:
-    QHash<EffectShader *, qint64> m_progLastUse;      ///< Last frame stamp at which a 2D scene was active, fading in or
-                                                      ///< compiled ahead (trimProgramResidency()).
-    qint64                        m_progUseClock = 0; ///< Monotonic frame counter behind m_progLastUse.
-    int                           m_progResident = 0; ///< Budgeted programs kept at the last trimProgramResidency().
-    size_t                        m_warmCursor = 0;   ///< Where the warm-up goes on compiling ahead (it goes round).
+    QHash<EffectShader *, qint64> m_progLastUse; ///< Last frame stamp at which a 2D scene was active, fading in or
+                                                 ///< compiled ahead (trimProgramResidency()).
+    qint64 m_progUseClock = 0;                   ///< Monotonic frame counter behind m_progLastUse.
+    int    m_progResident = 0;                   ///< Budgeted programs kept at the last trimProgramResidency().
+    size_t m_warmCursor = 0;                     ///< Where the warm-up goes on compiling ahead (it goes round).
+    size_t m_aheadCursor = 0;     ///< warmAhead(): the transitions, the effects, the scenes looked after.
+    float  m_buildHoldSecs = 0.f; ///< How long this fade has waited for its scene's program; 15 s at the most.
+    bool   m_nextUnbuilt = false; ///< It waits, for the scene's or the transition's: only the scene on screen is drawn.
+    /**  The warm-up with the helper process: loads what comes next as soon as it is built, and has the rest of the
+     * preset built meanwhile.
+     *
+     * @param warmed  Something was done in this frame already: nothing is loaded. (in)
+     *
+     * @sideeffects
+     *   Changes M_WarmLabel.
+     **/
+    void                          warmAhead( bool warmed );
     QHash<EffectShader *, qint64> m_meshLastUse; ///< Last frame stamp at which a mesh scene was active or fading in.
     qint64                        m_meshUseClock = 0; ///< Monotonic frame counter behind m_meshLastUse.
 

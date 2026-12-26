@@ -74,6 +74,12 @@ public:
      *   Always false.
      **/
     bool plainFragment() const override { return false; }
+    /**  The files of all its stages.
+     *
+     * @return
+     *   The files, as setShadersPipeline() takes them.
+     **/
+    ProgramFiles programFiles() const override;
     /**  What this scene draws: loaded models, or a geometry that is computed.
      *
      * @return

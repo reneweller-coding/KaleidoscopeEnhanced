@@ -1373,6 +1373,12 @@ void Scene3DShader::runGenerator( float time )
         glBindBufferBase( GL_SHADER_STORAGE_BUFFER, 2, 0 );
 }
 
+ProgramFiles Scene3DShader::programFiles() const
+{
+    const char *const frag = fragmentFile(), *const vert = vertexFile();
+    return { frag, vert, m_tescFilename, m_teseFilename, m_geomFilename };
+}
+
 void Scene3DShader::initUniforms( int width, int height )
 {
     m_width = width;
