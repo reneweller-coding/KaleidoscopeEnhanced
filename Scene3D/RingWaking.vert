@@ -65,8 +65,8 @@ vec4 project( vec3 w, vec3 eye, vec3 look, vec3 up )
 
 /**  Turns her crew ring, and only it.
  *
- * @param m  The vertex in metres, nose +Z. (in/out)
- * @param n  Its normal. (in/out)
+ * @param m  The vertex in metres, nose +Z. (in,out)
+ * @param n  Its normal. (in,out)
  * @param a  The ring's angle in radians. (in)
  **/
 void crewRing( inout vec3 m, inout vec3 n, float a )
@@ -117,7 +117,7 @@ vec3 drumPaint( int k )
 /**  How bright the lamps of one bay of cargo stand: every bay listens to a band of its own.
  *
  * @param k     A drum's number, -1 none. (in)
- * @param lamp  The factor for its lamps; stays as it is without a drum. (inout)
+ * @param lamp  The factor for its lamps; stays as it is without a drum. (in,out)
  *
  * A light and never a place: it goes to the pixel stage only.
  **/
@@ -162,8 +162,8 @@ void main()
     }
     else if ( viewP > 0.5 )
     {
-        eye = vec3( 14.0 * sin( 0.03 * t ), 171.0, 582.0 - 6.0 * p );
-        look = normalize( vec3( 4.0, 66.0 - 30.0 * p, 330.0 ) - eye );
+        eye = vec3( 14.0 * sin( 0.03 * t ), 188.0, 652.0 - 14.0 * p );
+        look = normalize( vec3( 4.0, 52.0 - 26.0 * p, 330.0 ) - eye );
     }
     else
     {

@@ -64,8 +64,8 @@ vec4 project( vec3 w, vec3 eye, vec3 look, vec3 up )
 
 /**  Turns her crew ring, and only it.
  *
- * @param m  The vertex in metres, nose +Z. (in/out)
- * @param n  Its normal. (in/out)
+ * @param m  The vertex in metres, nose +Z. (in,out)
+ * @param n  Its normal. (in,out)
  * @param a  The ring's angle in radians. (in)
  **/
 void crewRing( inout vec3 m, inout vec3 n, float a )
@@ -86,7 +86,7 @@ void main()
     float lamp = 1.0;
     vec3  m = attrA.xyz * ShipFile, n = attrB.xyz, local = m, tint = vec3( 1.0 ), w, eye, look,
           up = vec3( 0.0, 1.0, 0.0 );
-    crewRing( m, n, 0.27 * time );
+    crewRing( m, n, 0.15 * time );
     w = m;
     float z = -318.0 + 640.0 * p + 0.3 * t;
     if ( viewP > 1.5 )

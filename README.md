@@ -634,7 +634,7 @@ drop goes to the leap when that is near.
 
 `longRoute` in `kaleidoscope_settings.ini` says how many hours of show lie
 between two of them at least (4 as delivered, 0: none); `KALEIDO_LONG_ROUTE`
-decides for one run. The first one comes after 25 minutes. Details:
+decides for one run. The first one comes after 25 minutes at the earliest. Details:
 docs/engine-internals.md, section "The long route".
 
 ### One photo through several labs

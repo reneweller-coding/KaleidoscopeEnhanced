@@ -66,8 +66,8 @@ vec4 project( vec3 w, vec3 eye, vec3 look, vec3 up )
 
 /**  Turns her crew ring, and only it.
  *
- * @param m  The vertex in metres, nose +Z. (in/out)
- * @param n  Its normal. (in/out)
+ * @param m  The vertex in metres, nose +Z. (in,out)
+ * @param n  Its normal. (in,out)
  * @param a  The ring's angle in radians. (in)
  **/
 void crewRing( inout vec3 m, inout vec3 n, float a )
@@ -82,8 +82,8 @@ void crewRing( inout vec3 m, inout vec3 n, float a )
 
 /**  Folds one of her six large vanes: laid flat against the stern like a bud's leaf, swung out, turned edge on.
  *
- * @param m     The vertex in metres, nose +Z; anything that is no vane stays as it is. (in/out)
- * @param n     Its normal. (in/out)
+ * @param m     The vertex in metres, nose +Z; anything that is no vane stays as it is. (in,out)
+ * @param n     Its normal. (in,out)
  * @param open  How far the vanes are open, 0 folded .. 1 spread. (in)
  *
  * @return
@@ -147,7 +147,7 @@ vec3 drumPaint( int k )
 /**  How bright the lamps of one bay of cargo stand: every bay listens to a band of its own.
  *
  * @param k     A drum's number, -1 none. (in)
- * @param lamp  The factor for its lamps; stays as it is without a drum. (inout)
+ * @param lamp  The factor for its lamps; stays as it is without a drum. (in,out)
  *
  * A light and never a place: it goes to the pixel stage only.
  **/
@@ -179,7 +179,7 @@ void main()
     float lamp = 1.0;
     vec3  m = attrA.xyz * ShipFile, n = attrB.xyz, local = m, tint = vec3( 1.0 ), w, eye, look,
           up = vec3( 0.0, 1.0, 0.0 );
-    crewRing( m, n, 0.27 * time );
+    crewRing( m, n, 0.15 * time );
     vaneFold( m, n, opened( local ) );
     vec3 at;
     int  k = drumOf( m, at );

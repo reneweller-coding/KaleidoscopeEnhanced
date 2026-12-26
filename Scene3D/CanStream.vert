@@ -66,8 +66,8 @@ vec4 project( vec3 w, vec3 eye, vec3 look, vec3 up )
 
 /**  Turns her crew ring, and only it.
  *
- * @param m  The vertex in metres, nose +Z. (in/out)
- * @param n  Its normal. (in/out)
+ * @param m  The vertex in metres, nose +Z. (in,out)
+ * @param n  Its normal. (in,out)
  * @param a  The ring's angle in radians. (in)
  **/
 void crewRing( inout vec3 m, inout vec3 n, float a )
@@ -118,7 +118,7 @@ vec3 drumPaint( int k )
 /**  How bright the lamps of one bay of cargo stand: every bay listens to a band of its own.
  *
  * @param k     A drum's number, -1 none. (in)
- * @param lamp  The factor for its lamps; stays as it is without a drum. (inout)
+ * @param lamp  The factor for its lamps; stays as it is without a drum. (in,out)
  *
  * A light and never a place: it goes to the pixel stage only.
  **/
@@ -190,7 +190,7 @@ void main()
           up = vec3( 0.0, 1.0, 0.0 );
     if ( !second )
     {
-        crewRing( m, n, 0.27 * time );
+        crewRing( m, n, 0.15 * time );
         vec3 at;
         int  k = drumOf( m, at );
         tint = drumPaint( k );
@@ -204,7 +204,7 @@ void main()
         // The file keeps what moves 1000 m apart: 0 the hold, 1 and 2 the cranes, 3..50 the sleds.
         m = attrA.xyz * 640.0;
         int i = int( clamp( floor( ( 400.0 - m.x ) / 1000.0 ), 0.0, 50.0 ) );
-        if ( m.x > -600.0 )
+        if ( m.x > -815.0 )
             i = 0;
         m.x += 1000.0 * float( i );
         local = m;
@@ -230,8 +230,8 @@ void main()
     }
     else if ( viewP > 0.5 )
     {
-        eye = vec3( 128.0, 96.0 + 10.0 * p, -26.0 - 40.0 * p );
-        look = normalize( vec3( -190.0 + 40.0 * p, -20.0, -560.0 ) - eye );
+        eye = vec3( 6.0 * sin( 0.04 * t ), 34.0, 150.0 - 60.0 * p );
+        look = normalize( vec3( -0.17, -0.13, -1.0 ) );
     }
     else
     {

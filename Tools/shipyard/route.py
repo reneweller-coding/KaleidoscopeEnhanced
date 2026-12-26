@@ -367,9 +367,6 @@ def ring_passage(c):
                     c.struts(p[:-1], p[1:], 0.15, "hazard" if z < 0 else "dark")
                 for s in (-1, 1):
                     c.lamp((s * 1.44, 2.22, -0.55), 0.09, "amber"), c.lamp((s * 1.44, 2.22, 0.55), 0.09, "amber")
-    for q, x, yaw, k in ((-0.86, -1.02, -78, 0), (-0.80, -0.9, 200, 2), (0.10, 1.2, 60, 1), (0.46, -1.0, -95, 4), (0.93, 0.7, 170, 3)):   # people
-        with c.at(*rung(0.5 * n * S * q, x, 0.0, yaw)):
-            rooms.standing(c, k)
     for q, x in ((-0.62, 1.45), (0.27, 1.45), (0.70, -1.45)):  # something green in a pot
         with c.at(*rung(0.5 * n * S * q, x)):
             c.tube((0, 0, 0), (0, 0.42, 0), 0.17, "accent", 12, r1=0.24, caps="dark")
@@ -478,16 +475,48 @@ def cargo_mouth(c):
 
     def hall(c):
         g = c.rng
-        X, Y = 560, 400
-        for x0, x1, y0, y1 in ((-X, -W / 2 - 14, -Y, Y), (W / 2 + 14, X, -Y, Y), (-W / 2 - 14, W / 2 + 14, H / 2 + 14, Y), (-W / 2 - 14, W / 2 + 14, -Y, -H / 2 - 14)):
-            nx, ny = max(int(round((x1 - x0) / 72)), 1), max(int(round((y1 - y0) / 64)), 1)
-            for i in range(nx):
-                for j in range(ny):
-                    a, b, h = x0 + (x1 - x0) * (i + 0.5) / nx, y0 + (y1 - y0) * (j + 0.5) / ny, float(g.choice([0, 0, 5, 9, 16, 26]))
-                    k = "deck" if g.random() < 0.38 else "plate" if g.random() < 0.8 else "dark"
-                    c.box((a, b, 16 - h / 2), ((x1 - x0) / nx - 2, (y1 - y0) / ny - 2, 32 + h), {"z": k, "": "plate"}, bevel=2.6, skip="+z")
-                    if h < 6:
-                        c.greeble((a - 28, b + 26, -h), (0, -52, 0), (56, 0, 0), 14, 9.0, lo=0.03, hi=0.16, pipes=2)
+        X, Y = 780, 540
+
+        def parts(x0, x1, y0, y1):                            # a side grown over years: no two houses alike
+            w, h = x1 - x0, y1 - y0
+            if max(w, h) < 62 or (max(w, h) < 175 and min(w, h) > 30 and g.random() < 0.34):
+                return [(x0, x1, y0, y1)]
+            q = g.uniform(0.32, 0.68)
+            if w > h * g.uniform(0.8, 1.2):
+                return parts(x0, x0 + q * w, y0, y1) + parts(x0 + q * w, x1, y0, y1)
+            return parts(x0, x1, y0, y0 + q * h) + parts(x0, x1, y0 + q * h, y1)
+
+        for r in ((-X, -W / 2 - 14, -Y, Y), (W / 2 + 14, X, -Y, Y), (-W / 2 - 14, W / 2 + 14, H / 2 + 14, Y), (-W / 2 - 14, W / 2 + 14, -Y, -H / 2 - 14)):
+            for x0, x1, y0, y1 in parts(*r):
+                a, b, w, v = (x0 + x1) / 2, (y0 + y1) / 2, x1 - x0 - 2.5, y1 - y0 - 2.5
+                far = max(abs(a) / X, abs(b) / Y)
+                if g.random() < 2.6 * (far - 0.70):           # towards its edges it thins out
+                    continue
+                by = abs(a) < 240 and abs(b) < 190             # the ship's cargo passes here: low houses
+                h = float(g.choice([0, 3, 7, 12] if by else [0, 4, 10, 20, 34, 52, 74]))
+                c.box((a, b, 24 - h / 2), (w, v, 48 + h), {"z": "dark" if g.random() < 0.22 else "plate", "x": "deck" if h > 18 else "plate", "": "plate"}, bevel=3.0, skip="+z")
+                for y in np.arange(b - v / 2 + 9, b + v / 2 - 6, 17.0):    # its windows stand in rows, not everywhere
+                    if g.random() < (0.10 if by else 0.36):
+                        c.box((a, y, -h - 0.8), (w * g.uniform(0.45, 0.86), 6.5, 3.0), {"z": "deck", "": "dark"})
+                if h < 11 and w > 24 and v > 24:
+                    c.greeble((a - 0.4 * w, b + 0.4 * v, -h), (0, -0.8 * v, 0), (0.8 * w, 0, 0), int(min(w * v / 260, 34)), 10.0, lo=0.03, hi=0.18, pipes=2)
+                elif h > 30 and g.random() < 0.5:
+                    c.lamp((a, b + v / 2 + 2, -h), 4.0, str(g.choice(["red", "white", "amber"])))
+        for s in (-1, 1):                                     # what is behind the gaps between them, round the mouth
+            c.box((s * (0.34 * X + W / 4 + 6), 0, 34), (0.68 * X - W / 2 - 12, 1.36 * Y, 4), "dark", skip="+z")
+            c.box((0, s * (0.34 * Y + H / 4 + 6), 34), (W + 24, 0.68 * Y - H / 2 - 12, 4), "dark", skip="+z")
+        for x in (-610, -330, 330, 610):                      # what holds it: posts from top to bottom, mains between them
+            c.truss((x, -0.86 * Y, -58), (x, 0.86 * Y, -58), 26, r=1.9, bays=30)
+            for y in (-0.86 * Y, 0.0, 0.86 * Y):
+                c.box((x, y, -40), (38, 30, 70), {"y": "hazard", "": "plate"}, bevel=3)
+        for s in (-1, 1):
+            for k in range(3):
+                c.tube((-610, s * (232 + 17 * k), -46 - 5 * (k % 2)), (610, s * (232 + 17 * k), -46 - 5 * (k % 2)), 5.5 + 1.5 * (k == 1), "pipe" if k != 1 else "accent", 12)
+            for k in range(4):                                # tanks beside it
+                c.tube((s * (400 + 46 * k), -s * 330 - 74, -72), (s * (400 + 46 * k), -s * 330 + 74, -72), 20, "accent" if k == 1 else "pipe", 20, caps="dark")
+            c.struts([(s * 700, 380, 0), (s * 660, 400, 0), (s * 700, 380, -60)], [(s * 700, 700, -40), (s * 660, 610, -30), (s * 700, 700, -40)], 2.4)
+            c.lamp((s * 700, 704, -40), 6, "red")
+            c.dish((s * 540, 410, -90), (0.3 * s, 0.5, -0.8), 44)
         for s in (-1, 1):                                     # the hold's lining, its frame, lamps along its edges
             c.box((s * (W / 2 + 6), 0, D / 2), (12, H + 24, D), {"x": "plate", "": "hazard"}), c.box((0, s * (H / 2 + 6), D / 2), (W, 12, D), {"y": "dark", "": "hazard"})
             for z in np.arange(10, D, 32):

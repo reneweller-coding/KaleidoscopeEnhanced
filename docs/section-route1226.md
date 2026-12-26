@@ -37,11 +37,11 @@ ship (`depart:*`, `way:*`, `arrive:*`: docks, a cabin, a chart room, a lantern f
   `longRoute` hours after the last one (ini, default 4; 0: never; `KALEIDO_LONG_ROUTE` for one run).  The show since the
   last one is remembered with the ships' stories (`[stories]`, item `LongRoute:minutes`).  One that is left before its first
   leap counts as none and comes again after 25 minutes.
-* The music has the same say as on every journey, only later: it decides when the next scene comes once a scene has stood for
-  four fifths of its share of the half hour (longStay(); without that, music that turns every half minute ended the tale in
-  eleven minutes).  A drop goes to a leap (scene 5 or
-  the arrival after it) that lies at most three scenes ahead; from the berth it would throw away a third of the route, so there it
-  brings the next scene as usual.
+* Every scene of the route stands at least four fifths of its share of the half hour, 80 to 100 seconds (longStay()): the
+  solo is no shorter, and what the music asks for before that is let go.  Without it, music that turns every half minute
+  ended the tale in eleven minutes.  From then on the music has the same say as on every journey: it decides when the next
+  scene comes.  A drop goes to a leap (scene 5 or the arrival after it) that lies at most three scenes ahead; from the berth it
+  would throw away a third of the route, so there it changes nothing.
 * It exists in SpaceAmbient, Cinematic, Ambient, Noir, Allround and Komplett.  The driving presets have some of the scenes singly
   and no route.
 * Checked by the self test (`the long route`) and by Tools/check_schedule.py (rule "route").
@@ -58,3 +58,12 @@ Seven files, all with a fixed scale (Craft.frame), so the scenes know every plac
   curve), her bow once more in finer detail; cranes and 48 sleds; the tow line.
 * `PassageOttolineDray` (100 m): 40 degrees of the ring's inside, in metres round its axis; drawn three times.
 * `StationTolliversTurn` (2600 m): the docks (|z| > 105 m within 420 m of the axis) do not turn.
+
+### Numbers
+
+* Planned shows (Tools/check_schedule.py, 14 h of silence and 7 h of the structure track, no violations): the first route
+  after 47 to 109 minutes, then one every four and a half to five and a half hours; 30 to 32 minutes in SpaceAmbient, 36 to 41 in
+  Cinematic, 36 to 38 in Allround.  Over the structure track, which has a drop every minute, 19 to 23 minutes: each drop
+  near a leap takes up to three scenes away.
+* Seven models, 84 MB together, all new names; they need a new model archive before a release
+  (Tools/models_pending.txt).

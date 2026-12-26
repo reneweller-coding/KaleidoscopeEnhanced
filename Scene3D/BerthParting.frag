@@ -382,8 +382,8 @@ void main()
                              : skin( texMeshMaterial, texMeshMaterialLayers );
         k.base *= vTint;
         float run = onSheet( vec4( 2688.0, 2560.0, 384.0, 384.0 ) );
-        col = k.base * ( cold * 0.16 + vec3( 0.022 ) ) * ( 0.30 + 1.4 * k.shade );
-        col += lit( k, v, normalize( vec3( -0.55, 0.30, -0.78 ) ), mix( cold, vec3( 1.0 ), 0.4 ) * 0.30 );
+        col = k.base * ( cold * 0.26 + vec3( 0.034 ) ) * ( 0.30 + 1.4 * k.shade );
+        col += lit( k, v, normalize( vec3( -0.55, 0.30, -0.78 ) ), mix( cold, vec3( 1.0 ), 0.55 ) * 0.85 );
         for ( int i = 0; i < 4; ++i ) // the towers' floodlights
             col += lampLight( k, v, vec3( i % 2 == 0 ? 152.0 : -152.0, i < 2 ? 106.0 : -106.0, -128.0 ) - P, 92.0,
                               vec3( 1.0, 0.84, 0.62 ) * 1.35 * beat );

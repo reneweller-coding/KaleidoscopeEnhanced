@@ -310,7 +310,7 @@ vec3 folds( vec3 d, float px, vec3 warm, vec3 cold )
     float n = fbm( d * vec3( 1.3, 3.4, 1.3 ) + 2.6 * bend - drift, px * 4.0 );
     float fold = 0.5 + 0.5 * cos( 21.0 * n + 3.0 * bend.x );
     vec3  col = mix( cold * 0.55, warm * vec3( 0.75, 0.70, 0.80 ), smoothstep( 0.35, 0.65, n ) )
-                * ( 0.05 + 0.20 * fold * fold * n );
+                * ( 0.11 + 0.52 * fold * fold * n );
     // A cleft opens in them and there are stars in it.
     float open = smoothstep( 0.66, 0.96, sceneProgress );
     vec2  e = vec2( dot( d, normalize( vec3( 0.86, -0.10, 0.50 ) ) ) - 0.34, d.y - 0.10 + 0.24 * ( n - 0.5 ) );
@@ -326,7 +326,7 @@ void main()
     vec3  dir = vPos / max( dist, 1e-4 ), v = -dir;
     float px = clamp( length( fwidth( dir ) ), 1e-4, 0.01 );
     vec3  cold, warm = skyColours( tintP, cold ), col, P = vWorld;
-    vec3  behind = folds( dir, px, warm, cold ) * ( 0.75 + 0.50 * audioSwell );
+    vec3  behind = folds( dir, px, warm, cold ) * ( 0.85 + 0.50 * audioSwell );
     if ( vPart < 0.5 )
         col = behind;
     else
@@ -337,12 +337,12 @@ void main()
         float vane = onSheet( vec4( 1536.0, 384.0, 768.0, 384.0 ) );
         vec3  field = hsv2rgb( vec3( tintP / 6.2831853 + 0.5, 0.50, 1.0 ) );
         col = k.base * ( cold * 0.30 + warm * 0.10 + 0.02 ) * ( 0.30 + 1.4 * k.shade );
-        col += lit( k, v, normalize( vec3( 0.30, 0.86, 0.10 ) ), mix( warm, vec3( 0.8 ), 0.5 ) * 0.85 );
-        col += lit( k, v, normalize( vec3( -0.40, -0.80, 0.20 ) ), cold * 0.75 );
+        col += lit( k, v, normalize( vec3( 0.30, 0.86, 0.10 ) ), mix( warm, vec3( 0.8 ), 0.5 ) * 1.55 );
+        col += lit( k, v, normalize( vec3( -0.40, -0.80, 0.20 ) ), cold * 1.2 );
         col += k.lamps * vLamp * mix( organ( vLocal / 80.0, 1.0 ), 1.0 + 0.4 * audioKick, run ) * 1.15;
-        col += vane * field * ( 0.16 + 0.24 * audioSwell );
+        col += vane * field * ( 0.24 + 0.30 * audioSwell );
         float d = dist / Unit;
-        col = mix( col, behind + field * 0.012, 1.0 - exp( -pow( d / 2500.0, 1.6 ) ) );
+        col = mix( col, behind + field * 0.012, 1.0 - exp( -pow( d / 4200.0, 1.6 ) ) );
     }
 
     fragColor = vec4( max( col, 0.0 ), 1.0 );

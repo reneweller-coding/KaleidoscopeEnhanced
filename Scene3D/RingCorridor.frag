@@ -394,12 +394,12 @@ void main()
         float run = onSheet( vec4( 2688.0, 2560.0, 384.0, 384.0 ) );
         float u = vLocal.x / Bay;
         int   bay = int( floor( u ) );
-        col = k.base * vec3( 0.050, 0.052, 0.060 ) * ( 0.25 + 1.5 * k.shade );
+        col = k.base * vec3( 0.085, 0.086, 0.096 ) * ( 0.25 + 1.5 * k.shade );
         for ( int i = -1; i <= 1; ++i )
         {
             float s = ( float( bay + i ) + 0.5 ) * Bay,
                   near_ = 1.0 - smoothstep( 0.5 * Bay, 1.5 * Bay, abs( vLocal.x - s ) );
-            col += near_ * lampLight( k, v, place( s, 0.0, 2.45 ) - P, 1.55, bayLamp( bay + i ) * 3.0 );
+            col += near_ * lampLight( k, v, place( s, 0.0, 2.45 ) - P, 1.75, bayLamp( bay + i ) * 3.5 );
         }
         // The strips along the floor.
         float side = vLocal.y > 0.0 ? 1.15 : -1.15;

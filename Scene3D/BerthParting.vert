@@ -66,8 +66,8 @@ vec4 project( vec3 w, vec3 eye, vec3 look, vec3 up )
 
 /**  Turns her crew ring, and only it.
  *
- * @param m  The vertex in metres, nose +Z. (in/out)
- * @param n  Its normal. (in/out)
+ * @param m  The vertex in metres, nose +Z. (in,out)
+ * @param n  Its normal. (in,out)
  * @param a  The ring's angle in radians. (in)
  **/
 void crewRing( inout vec3 m, inout vec3 n, float a )
@@ -82,8 +82,8 @@ void crewRing( inout vec3 m, inout vec3 n, float a )
 
 /**  Folds one of her six large vanes: laid flat against the stern like a bud's leaf, swung out, turned edge on.
  *
- * @param m     The vertex in metres, nose +Z; anything that is no vane stays as it is. (in/out)
- * @param n     Its normal. (in/out)
+ * @param m     The vertex in metres, nose +Z; anything that is no vane stays as it is. (in,out)
+ * @param n     Its normal. (in,out)
  * @param open  How far the vanes are open, 0 folded .. 1 spread. (in)
  *
  * @return
@@ -147,7 +147,7 @@ vec3 drumPaint( int k )
 /**  How bright the lamps of one bay of cargo stand: every bay listens to a band of its own.
  *
  * @param k     A drum's number, -1 none. (in)
- * @param lamp  The factor for its lamps; stays as it is without a drum. (inout)
+ * @param lamp  The factor for its lamps; stays as it is without a drum. (in,out)
  *
  * A light and never a place: it goes to the pixel stage only.
  **/
@@ -169,7 +169,7 @@ void main()
     float away = max( p - 0.40, 0.0 ) / 0.60, gap = 170.0 * away * away;
     if ( !second )
     {
-        crewRing( m, n, 0.27 * time );
+        crewRing( m, n, 0.15 * time );
         vaneFold( m, n, 0.0 );
         vec3 at;
         int  k = drumOf( m, at );
@@ -234,7 +234,8 @@ void main()
     }
     else
     {
-        eye = vec3( -152.0 + 10.0 * p, 44.0 + 4.0 * sin( 0.03 * t ), -178.0 );
+        eye = vec3( -186.0 + 10.0 * p, 52.0 + 4.0 * sin( 0.03 * t ), -152.0 ); // well off the ring: its windows would
+                                                                               // flash past
         look = normalize( vec3( 8.0, -8.0, -58.0 - 66.0 * turn ) - eye );
     }
 

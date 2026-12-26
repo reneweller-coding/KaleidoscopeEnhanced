@@ -369,8 +369,10 @@ float runs( float z )
 {
     float u = z / 210.0 + 0.55 * sceneTime, i = floor( u ), f = smoothstep( 0.0, 1.0, u - i );
     int   a = 1 + ( int( i ) * 5 + 4000 ) % 21, b = 1 + ( int( i + 1.0 ) * 5 + 4000 ) % 21;
-    return 0.55 + 1.1 * clamp( 1.5 * mix( audioSpectrumSlow[a], audioSpectrumSlow[b], f ), 0.0, 1.0 )
-           + 0.25 * audioKick;
+    // (far off the stretches lie closer than pixels: there it is their mean)
+    float e = mix( mix( audioSpectrumSlow[a], audioSpectrumSlow[b], f ), audioSpectrumSlow[8],
+                   smoothstep( 1500.0, 5000.0, abs( z ) ) );
+    return 0.55 + 1.1 * clamp( 1.5 * e, 0.0, 1.0 ) + 0.25 * audioKick;
 }
 
 /** Entry point of this shader stage (the file description says what it draws). */
@@ -401,14 +403,17 @@ void main()
         k.base *= vTint;
         float run = onSheet( vec4( 2688.0, 2560.0, 384.0, 384.0 ) );
         float vane = onSheet( vec4( 1536.0, 384.0, 768.0, 384.0 ) ), r = length( vLocal.xy );
-        col = k.base * ( cold * 0.22 * ( 1.0 - th ) + field * 0.035 + 0.012 ) * ( 0.30 + 1.4 * k.shade );
+        col = k.base * ( cold * 0.22 * ( 1.0 - th ) + field * ( 0.035 + 0.11 * th ) + 0.012 )
+              * ( 0.30 + 1.4 * k.shade );
         col += lit( k, v, normalize( vec3( -0.52, 0.58, -0.30 ) ),
                     mix( warm, vec3( 1.0 ), 0.6 ) * 1.3 * ( 1.0 - 0.94 * smoothstep( 0.30, 0.60, sceneProgress ) ) );
         col += lit( k, v, vec3( 0.0, 0.0, 1.0 ), mix( vec3( 0.7, 0.9, 1.3 ), field, 0.5 ) * 1.5 * b );
         // What hangs on the thread is lit from its own axis, and past the bow and stern from there.
         vec3  in_ = vec3( -P.xy, 0.0 ) / max( r, 1.0 );
         float bare = max( dot( k.n, in_ ), 0.0 ) * smoothstep( 0.0, 0.35, k.shade );
-        col += k.base * field * th * runs( P.z ) * ( 2.4 * bare * exp( -r / 120.0 ) + 0.10 * exp( -r / 90.0 ) );
+        col += k.base * field * th * runs( P.z )
+               * ( 2.4 * bare * exp( -r / 120.0 ) + 0.34 * exp( -r / 90.0 )
+                   + 0.55 * pow( 1.0 - abs( dot( k.n, v ) ), 3.0 ) );
         col += k.lamps * vLamp * mix( organ( vLocal / 80.0, 1.0 ), 1.0 + 0.4 * audioKick, run ) * ( 1.0 - 0.35 * th );
         col += vane * field * ( 0.18 + 0.50 * smoothstep( 0.15, 0.55, sceneProgress ) )
                * ( 0.55 + 0.45 * audioSwell + 0.30 * audioKick );
