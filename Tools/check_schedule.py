@@ -17,7 +17,8 @@ which makes drops, sections and phrases; silence runs on the solo times alone.  
   entries  the solo ranges the app read are the preset's (minTimeSolo/maxTimeSolo, absent: 20..90 s), and so are
            the transitions' minFade and the preset's timeSceneFadeMin and labShare
   solo     every planned solo is a roll of its entry: solo_planned x timing (1 for a walking lab) within
-           minTimeSolo..maxTimeSolo -- the taste is neutral in this run
+           minTimeSolo..maxTimeSolo -- the taste is neutral in this run; the scenes of the long route, which stand at
+           least their share of the half hour, are left out
   stay     a change by the timer came after the planned solo, and at most the downbeat wait later (2.5 s; 33 beats
            when the phrase held it); a drop cut not before 2 s on screen, a section or harmonic cut not before 4 s
            (20 s in a calm preset)
@@ -40,6 +41,9 @@ which makes drops, sections and phrases; silence runs on the solo times alone.  
            that came home begins again only after others have come home; two ships meet only while both are on their
            way, in a scene that shows the two, and four journeys at least lie between two meetings; and no scene of a
            chapter was on within the last forty (the labs, which the no-repeat memory leaves out, do not count)
+  route    the long route of one freighter (the journeys' line with the chapter "route"): twelve to eighteen scenes, never
+           a file twice, at least eight of her own ten and those in their order, the leap among them; only a drop
+           skips scenes, and only to a leap at most three ahead; four hours of show between two (KALEIDO_LONG_ROUTE)
   labtrip  one photo through several labs (Source/LabJourney.h, the plan's line "labtrip"): three to five labs, all of
            which can hand a photo on, never one twice, never two of a kind in a row; the show follows them; each but the
            last hands over when the photo stands whole (reason "whole"), after 60 % of its visit at the earliest and 40 s
@@ -92,7 +96,7 @@ def read_plan(path):
         elif v[0] == "# entry":
             entries.append({"file": v[2], "min": int(v[3]), "max": int(v[4]), "lab": v[5] == "1",
                             "interest": int(v[6]), "voyage": v[7] if len(v) > 7 else "-",
-                            "kind": v[8] if len(v) > 8 else "-"})
+                            "kind": v[8] if len(v) > 8 else "-", "route": v[9] if len(v) > 9 else "-"})
         elif v[0] == "# transition":
             trans[v[2]] = float(v[3])
         elif v[0] == "kind":
@@ -130,6 +134,31 @@ def in_order(files, places, can):
     return any(can(files[0], p) and in_order(files[1:], places[i + 1:], can) for i, p in enumerate(places))
 
 
+def check_long(at, r, files, own, journeys, gap, bad):
+    """The rule "route" (see above) against one long route: its row, its files, her own scenes {file: place}."""
+    places = [own[f] for f in files if own.get(f)]
+    if not 12 <= len(files) <= 18 or len(set(files)) < len(files):
+        bad["route"].append("%s: %d scenes, %d files" % (at, len(files), len(set(files))))
+    if len(places) < 8 or places != sorted(places) or 5 not in places:
+        bad["route"].append("%s: her own scenes come as %s" % (at, places))
+    last = [j for j in journeys if j["chapter"] == "route"]
+    if last and float(r["start"]) - last[-1]["end"] < gap:
+        bad["route"].append("%s: only %.1f h after the last one" % (at, (float(r["start"]) - last[-1]["end"]) / 3600))
+
+
+def long_rows(rows):
+    """The ids of the rows whose scene stood on the long route: those that left one of its scenes."""
+    ids, files = set(), []
+    for r in rows:
+        if r["kind"] == "voyage":
+            files = r["scene"].split(": ", 1)[1].split(" > ") if r["next"] == "route" else []
+        elif r["scene"] in files:
+            ids.add(id(r))
+        elif r["next"] not in files:
+            files = []
+    return ids
+
+
 def check_voyages(entries, rows, bad):
     """The rules "voyage" and "story" (see above) against a plan's rows; returns the journeys, each a dictionary:
     start (s), ship, chapter (empty: it stands alone), met, files, seen (those that came on screen), drop (one took it
@@ -139,6 +168,13 @@ def check_voyages(entries, rows, bad):
         for stage, ship in ship_stories.parts(e["voyage"]):
             shows[e["file"], ship].add(stage)
     stage_of = {k: {STAGES.index(x) for x in v if x in STAGES} for k, v in shows.items()}
+    long_own, long_leaps = {}, set()                         # the long route's own scenes, and those that are a leap
+    for e in entries:
+        stage = e["route"].split(":")[0].split("@")[0]
+        if stage.isdigit():
+            long_own[e["file"]] = int(stage)
+        if stage in ("5", "jump"):
+            long_leaps.add(e["file"])
     fleet = ship_stories.fleet_of([(e["file"], e["voyage"]) for e in entries])
     running = min(max(len(fleet) // 2, 2), ship_stories.MAX_RUNNING)
     between, rest = min(ship_stories.BETWEEN, running - 1), max((len(fleet) - running) // 2, 1)
@@ -164,6 +200,29 @@ def check_voyages(entries, rows, bad):
         chapter = r["next"] if r.get("next") in CHAPTERS else ""
         met = r["why"] if chapter and r.get("why", "-") not in ("-", "") else ""
         at = "%s at %.0f s" % (r["scene"], float(r["start"]))
+        if r.get("next") == "route":
+            check_long(at, r, files, long_own, journeys, 3600 * float(os.environ.get("KALEIDO_LONG_ROUTE", "4")), bad)
+            journey = {"start": float(r["start"]), "end": float(r["start"]), "ship": ship, "chapter": "route", "met": "",
+                       "files": files, "seen": files[:1], "drop": False, "told": True}
+            journeys.append(journey)
+            pos = 0
+            while pos < len(files) - 1 and k < len(rows):
+                r = rows[k]
+                k += 1
+                if r["next"] not in labs:
+                    shown.append(r["next"])
+                if r["next"] == files[pos + 1]:
+                    pos += 1
+                elif r["next"] in files[pos + 1:pos + 4] and r["next"] in long_leaps:
+                    pos = files.index(r["next"])             # a drop: to a leap that is near
+                    journey["drop"] = True
+                else:
+                    bad["route"].append("%s: left its route for %s (%s, %s)" % (at, r["next"], r["why"], r["how"]))
+                    break
+                journey["seen"].append(files[pos])
+                journey["end"] = float(r["start"])
+            since = 0
+            continue
         pair = {"+".join(p) for p in ((ship, met), (met, ship))} if met else set()
         meets = [f for f in files if any("meet" in shows.get((f, p), ()) for p in pair)]
         own = [bool(shows.get((f, ship))) or f in meets for f in files]
@@ -400,6 +459,7 @@ def check(path):
     scene_rows = [r for r in rows if r["kind"] == "scene"]
     trips = check_labtrips(entries, scene_rows, [r for r in rows if r["kind"] == "labtrip"], hours, bad)
     on_trip = {id(s) for t in trips for s in t["rows"]}
+    on_route = long_rows([r for r in rows if r["kind"] in ("scene", "voyage")])
     for r in scene_rows:
         why, f = r["why"], r["scene"]
         whys[why] += 1
@@ -409,7 +469,8 @@ def check(path):
 
         # solo: a roll inside the entry's range (several entries may share a file: any of them)
         raw = planned * (1.0 if r["walk"] == "1" else timing)
-        if id(r) not in on_trip and not any(e["min"] - 0.01 <= raw <= e["max"] + 0.01 for e in by_file[f]):
+        if id(r) not in on_trip and id(r) not in on_route \
+                and not any(e["min"] - 0.01 <= raw <= e["max"] + 0.01 for e in by_file[f]):
             bad["solo"].append("%s: planned %.1f s (x %.3f = %.1f), range %s" % (
                 at, planned, timing, raw, ", ".join("%d..%d" % (e["min"], e["max"]) for e in by_file[f])))
 

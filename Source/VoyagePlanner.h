@@ -37,8 +37,15 @@
  *  story runs (stage meet), and that one's chapter comes next.  stories() and restore() carry it all over a restart.  A
  *  preset without the later stages -- the driving genres carry few ships -- keeps the single voyages.
  *
- *  No GL and no clock here, so the self test (`Kaleidoscope.exe -q`) and the scene plan run (`--schedule`) exercise the
- *  same code as the show.
+ *  THE LONG ROUTE (26.12.2026).  Once in some hours of show (setLongRoute()) one freighter is followed from her berth
+ * to a foreign harbour and back, about half an hour: ten scenes of her own in a fixed order (attribute `route`,
+ *  addLong()) and between them, as many as the time asks for, scenes of hers that belong nowhere else and scenes that
+ *  show no ship.  She stands outside the stories, and no other journey uses the attribute.  The music has the same say;
+ * a drop goes to a leap that is at most LeapReach scenes ahead -- from the berth it would throw away a third of the
+ * way.
+ *
+ *  No GL and no clock of its own here (setClock()), so the self test (`Kaleidoscope.exe -q`) and the scene plan run
+ * (`--schedule`) exercise the same code as the show.
  *
  *  @author René Weller
  */
@@ -115,13 +122,21 @@ public:
     static const int Between = 2;    ///< Other ships' voyages between two chapters of a story, at least.
     static const int MeetRest = 4;   ///< Voyages between two meetings of ships, at least.
 
+    static const int LongOwn = 10;     ///< The long route: scenes of its own.
+    static const int LongNeeded = 8;   ///< So many of them must fit now, the leap among them.
+    static const int LongMinutes = 30; ///< What the scenes between them bring it to, by the show's own pace.
+    static const int LongFirst = 25;   ///< Minutes of show before the first one, when nothing is remembered.
+    static const int LeapReach = 3;    ///< On it a drop goes to a leap that lies at most so many scenes ahead.
+
     /** Default construction, which the declared copy operations would otherwise suppress: no voyages. */
     VoyagePlanner() = default;
 
-    /** Forgets every scene, the route, the ships travelled with and their stories. */
+    /** Forgets every scene, the route, the ships travelled with and their stories; not when the last long route was. */
     void clear()
     {
         m_berths.clear();
+        m_long.clear();
+        m_longOn = false;
         m_ships.clear();
         m_route.clear();
         m_rested.clear();
@@ -169,12 +184,9 @@ public:
                 b.leg.at = static_cast<float>( std::atof( word.c_str() + at + 1 ) );
                 word.resize( at );
             }
-            static const char *Names[] = { "depart", "way", "jump", "far", "trouble", "adrift", "repair", "arrive",
-                                           "meet" };
-            const auto         stage = std::find( std::begin( Names ), std::end( Names ), word );
-            if ( stage == std::end( Names ) )
+            b.leg.stage = stageOf( word );
+            if ( b.leg.stage < 0 )
                 continue;
-            b.leg.stage = static_cast<int>( stage - std::begin( Names ) );
             const std::string who = part.substr( colon + 1 );
             const size_t      plus = who.find( '+' );
             if ( ( b.leg.stage == Meet ) != ( plus != std::string::npos ) || plus == 0 || plus + 1 == who.size() )
@@ -188,6 +200,47 @@ public:
             m_mustered = false;
         }
     }
+    /**  Adds a scene of the long route.
+     *
+     * @param entry  Its index. (in)
+     * @param tag    The attribute `route`: "4:Ship" the fourth of her own scenes, "5@0.4:Ship" with the progress at
+     *               which its event happens, "way:Ship" (or another stage) a scene of hers that may stand between
+     *               them. (in)
+     * @param file   Its shader file name. (in)
+     **/
+    void addLong( unsigned entry, const std::string &tag, const std::string &file )
+    {
+        const size_t colon = tag.find( ':' );
+        if ( colon == std::string::npos || colon + 1 >= tag.size() )
+            return;
+        std::string  word = tag.substr( 0, colon );
+        const size_t at = word.find( '@' );
+        Berth        b;
+        b.leg.entry = entry;
+        b.leg.file = file;
+        if ( at != std::string::npos )
+        {
+            b.leg.at = static_cast<float>( std::atof( word.c_str() + at + 1 ) );
+            word.resize( at );
+        }
+        b.place = std::atoi( word.c_str() );
+        b.leg.stage = b.place > 0 ? stageOfPlace( b.place ) : stageOf( word );
+        if ( b.leg.stage < 0 )
+            return;
+        b.ship = shipIndex( tag.substr( colon + 1 ) );
+        if ( b.ship >= 0 )
+            m_long.push_back( b );
+    }
+    /**  How rarely the long route comes.
+     *
+     * @param hours  Hours of show between two of them, at least; 0: never. (in)
+     **/
+    void setLongRoute( float hours ) { m_longGap = hours > 0.f ? 3600.0 * hours : 0.0; }
+    /**  How long the show has run.
+     *
+     * @param secs  Seconds, never fewer than before. (in)
+     **/
+    void setClock( double secs ) { m_clock = secs; }
     /**  How often a voyage begins on its own.
      *
      * @param percent  Percent of the scheduler's rolls that become one once the gap is over; 0: no voyages at all. (in)
@@ -222,13 +275,16 @@ public:
      *
      * @return
      *   "Ship:chapter" per ship with a story -- the chapter that comes next, or "rests" for a story that is over -- in
-     *   the order in which they were told last, the longest wait first.
+     *   the order in which they were told last, the longest wait first.  Where the preset has the long route, last
+     *   "LongRoute:minutes", the show since the last one.
      **/
     std::vector<std::string> stories() const
     {
         std::vector<std::string> list;
         for ( const Story &s : m_stories )
             list.push_back( m_ships[s.ship] + ":" + recipe( s.next ).word );
+        if ( !m_long.empty() && m_longSeen )
+            list.push_back( "LongRoute:" + std::to_string( static_cast<int>( ( m_clock - m_longLast ) / 60.0 ) ) );
         return list;
     }
     /**  Takes over where the stories stood; call it after the last add() and after setStories().
@@ -242,6 +298,12 @@ public:
         muster();
         m_stories.clear();
         m_changed = false;
+        for ( const std::string &item : list )
+            if ( item.compare( 0, 10, "LongRoute:" ) == 0 && !m_longSeen )
+            {
+                m_longSeen = true;
+                m_longLast = m_clock - 60.0 * std::max( std::atoi( item.c_str() + 10 ), 0 );
+            }
         if ( !telling() )
             return;
         for ( const std::string &item : list )
@@ -278,6 +340,7 @@ public:
     /**  Counts a scene that has come on screen, for the gap between voyages. */
     void noteShown()
     {
+        ++m_shown;
         if ( m_pos < 0 )
             ++m_since;
     }
@@ -293,18 +356,22 @@ public:
      *
      * With stories (telling()) it is the next chapter of the one that has waited longest, or a new story (tell()).
      * Without, the rolled scene's ship goes first, then the others in a random order; those without a jump of their own
-     * come last.
+     * come last.  Where the long route is due (longDue()) it goes before all of them.
      **/
     int begin( unsigned rolled, const std::function<int( unsigned )> &fit, const std::function<float()> &uni )
     {
-        if ( m_berths.empty() || m_rate <= 0.f || m_since < Gap
-             || uni() * 100.f >= ( knows( rolled ) ? static_cast<float>( Chance ) : m_rate ) )
+        const bool due = longDue();
+        if ( ( m_berths.empty() && !due ) || m_rate <= 0.f || m_since < Gap
+             || uni() * 100.f >= ( knows( rolled ) || ( due && ofLong( rolled ) ) ? static_cast<float>( Chance )
+                                                                                  : m_rate ) )
             return -1;
         muster();
         // How well every scene fits now, asked once for all that follows.
         for ( size_t i = 0; i < m_berths.size(); ++i )
             m_fits[i] = i > 0 && m_berths[i].leg.entry == m_berths[i - 1].leg.entry ? m_fits[i - 1]
                                                                                     : fit( m_berths[i].leg.entry );
+        if ( const int first = due ? beginLong( fit, uni ) : -1; first >= 0 )
+            return first;
         if ( telling() )
             return tell( rolled, uni );
         std::vector<int> order;
@@ -356,6 +423,8 @@ public:
             if ( i > m_pos )
                 noteLeg( i );
             m_pos = i;
+            if ( m_longOn )
+                m_turn = nextLeap( i );
             if ( i + 1 < static_cast<int>( m_route.size() ) )
                 return static_cast<int>( m_route[i + 1].entry );
             break;
@@ -367,7 +436,16 @@ public:
             while ( static_cast<int>( m_rested.size() ) > ShipRest )
                 m_rested.pop_front();
             m_since = 0;
+            if ( m_longOn )
+            {
+                // Broken off before the first leap it was none: it comes again after some minutes.
+                const int first = nextLeap( -1 );
+                m_longSeen = true;
+                m_longLast = first < 0 || m_pos >= first ? m_clock : m_clock - m_longGap + 60.0 * LongFirst;
+                m_changed = true;
+            }
         }
+        m_longOn = false;
         m_route.clear();
         m_pos = -1;
         m_turn = -1;
@@ -380,6 +458,21 @@ public:
      *   True between the two.
      **/
     bool underWay() const { return m_pos >= 0; }
+    /**  How long a scene of the long route stands before the music may end it.
+     *
+     * @param act  The entry on screen. (in)
+     *
+     * @return
+     *   Seconds: four fifths of its share of the half hour; 0 when it is no scene of a long route.
+     *
+     * With music that turns every half minute the whole tale would be over in ten.
+     **/
+    float longStay( unsigned act ) const
+    {
+        return m_longOn && m_pos >= 0 && m_route[m_pos].entry == act
+                   ? 0.8f * 60.f * static_cast<float>( LongMinutes ) / static_cast<float>( m_route.size() )
+                   : 0.f;
+    }
     /**  Whether an entry is a scene still to come of the route (also of one that has not begun).
      *
      * @param entry  The entry. (in)
@@ -398,11 +491,13 @@ public:
      * point of its chapter -- the leap, the first sight of the strange place, the accident, the yard, the berth.
      *
      * @return
-     *   Its entry, or -1: no voyage under way, or that scene is on or behind.
+     *   Its entry, or -1: no voyage under way, or that scene is on or behind (on the long route also: far ahead).
      **/
     int leap() const
     {
-        return m_pos >= 0 && m_turn > m_pos ? static_cast<int>( m_route[m_turn].entry ) : -1;
+        return m_pos >= 0 && m_turn > m_pos && ( !m_longOn || m_turn - m_pos <= LeapReach )
+                   ? static_cast<int>( m_route[m_turn].entry )
+                   : -1;
     }
     /**  The progress at which a scene of the route has its event.
      *
@@ -441,10 +536,16 @@ public:
     /**  The chapter the route tells.
      *
      * @return
-     *   Its name ("departure", "passage", "abroad", "trouble", "repair", "homeward", "arrival"); empty for a voyage
-     * that stands alone, or without a route.
+     *   Its name ("departure", "passage", "abroad", "trouble", "repair", "homeward", "arrival"; "route" for the long
+     *   route); empty for a voyage that stands alone, or without a route.
      **/
-    std::string chapter() const { return m_route.empty() || m_chapter < 0 ? std::string() : recipe( m_chapter ).word; }
+    std::string chapter() const
+    {
+        if ( m_route.empty() )
+            return std::string();
+        return m_longOn ? "route" : m_chapter < 0 ? ""
+                                                  : recipe( m_chapter ).word;
+    }
     /**  The ship met on this route.
      *
      * @return
@@ -464,6 +565,7 @@ private:
     {
         Leg leg;       ///< The scene.
         int ship = -1; ///< Index into m_ships; -1: fits every ship.
+        int place = 0; ///< On the long route: which of its own scenes, 1..LongOwn; 0: one that may stand between them.
     };
     /** Where a ship's story stands. */
     struct Story
@@ -542,6 +644,185 @@ private:
                 { Arrive, Nobody, 4 } } },
             { "rests", Arrive, {} } };
         return Table[c < 0 ? 0 : ( c > Chapters ? static_cast<int>( Chapters ) : c )];
+    }
+    /**  The stage a word names.
+     *
+     * @param word  The word. (in)
+     *
+     * @return
+     *   The stage; -1: none.
+     **/
+    static int stageOf( const std::string &word )
+    {
+        static const char *Names[] = { "depart", "way", "jump", "far", "trouble", "adrift", "repair", "arrive",
+                                       "meet" };
+        const auto         stage = std::find( std::begin( Names ), std::end( Names ), word );
+        return stage == std::end( Names ) ? -1 : static_cast<int>( stage - std::begin( Names ) );
+    }
+
+    // ---- The long route ----
+
+    /** One scene of the long route's plan. */
+    struct Stop
+    {
+        int place; ///< Which of its own scenes, 1..LongOwn; 0: another one between them.
+        int stage; ///< The stage it belongs to (Stage).
+        int who;   ///< Whom one between them shows (Who).
+        int rank;  ///< The order in which those between them are filled in.
+    };
+    static const int Stops = 18; ///< Scenes in the plan.
+
+    /**  The long route's plan.
+     *
+     * @return
+     *   Stops scenes, in the order they are shown.
+     **/
+    static const Stop *longPlan()
+    {
+        static const Stop Plan[Stops] = {
+            { 0, Depart, Nobody, 3 }, // the last hour on the dock
+            { 1, Depart, Hers, 0 },   // she casts off
+            { 2, Way, Hers, 0 },      // the tugs
+            { 0, Way, Hers, 1 },      //
+            { 3, Way, Hers, 0 },      // weeks aboard
+            { 0, Way, Nobody, 4 },    //
+            { 4, Way, Hers, 0 },      // the vanes
+            { 5, Jump, Hers, 0 },     // the leap
+            { 6, Far, Hers, 0 },      // between
+            { 0, Jump, Hers, 0 },     // she falls out, a filler no route goes without if the preset has it
+            { 7, Far, Hers, 0 },      // the decks wake
+            { 0, Far, Hers, 2 },      //
+            { 8, Arrive, Hers, 0 },   // the foreign harbour
+            { 0, Depart, Nobody, 6 }, // its dockside
+            { 9, Arrive, Hers, 0 },   // unloading
+            { 10, Way, Hers, 0 },     // home, empty
+            { 0, Way, Either, 7 },    //
+            { 0, Arrive, Nobody, 5 }  // lights at home
+        };
+        return Plan;
+    }
+    /**  The stage of one of the long route's own scenes.
+     *
+     * @param place  Which one, 1..LongOwn. (in)
+     *
+     * @return
+     *   The stage; -1: there is no such place.
+     **/
+    static int stageOfPlace( int place )
+    {
+        for ( int i = 0; i < Stops; ++i )
+            if ( longPlan()[i].place == place )
+                return longPlan()[i].stage;
+        return -1;
+    }
+    /**  Whether an entry belongs to the long route.
+     *
+     * @param entry  Its index. (in)
+     *
+     * @return
+     *   True if addLong() took it.
+     **/
+    bool ofLong( unsigned entry ) const
+    {
+        return std::any_of( m_long.begin(), m_long.end(), [entry]( const Berth &b )
+        { return b.leg.entry == entry; } );
+    }
+    /**  Whether the time has come for the long route.
+     *
+     * @return
+     *   True if the preset has scenes of it and the last one is long enough ago.
+     **/
+    bool longDue() const
+    {
+        if ( m_long.empty() || m_longGap <= 0.0 )
+            return false;
+        return m_longSeen ? m_clock - m_longLast >= m_longGap : m_clock >= std::min( 60.0 * LongFirst, m_longGap );
+    }
+    /**  The next leap of the route after a scene.
+     *
+     * @param i  The scene's index in the route. (in)
+     *
+     * @return
+     *   The leap's, or -1.
+     **/
+    int nextLeap( int i ) const
+    {
+        for ( int k = i + 1; k < static_cast<int>( m_route.size() ); ++k )
+            if ( m_route[k].stage == Jump )
+                return k;
+        return -1;
+    }
+    /**  Writes the long route.
+     *
+     * @param fit  How well an entry fits now (Fit). (in)
+     * @param uni  A uniform random number 0..1, a new one with every call. (in)
+     *
+     * @return
+     *   The entry of its first scene, or -1: too many of its scenes were on a moment ago, or the leap was.
+     **/
+    int beginLong( const std::function<int( unsigned )> &fit, const std::function<float()> &uni )
+    {
+        std::vector<int> ships;
+        for ( const Berth &b : m_long )
+            if ( std::find( ships.begin(), ships.end(), b.ship ) == ships.end() )
+                ships.push_back( b.ship );
+        shuffle( ships, uni );
+        const Stop *plan = longPlan();
+        for ( const int ship : ships )
+        {
+            // Her scene for a stop that fits best, a random one of several; never a shader file twice.
+            std::vector<const Berth *> r( Stops, nullptr );
+            const auto                 hers = [&]( const Stop &s ) -> const Berth *
+            {
+                std::vector<const Berth *> best;
+                int                        top = No;
+                for ( const Berth &b : m_long )
+                {
+                    if ( b.ship != ship || b.place != s.place || b.leg.stage != s.stage
+                         || std::any_of( r.begin(), r.end(), [&b]( const Berth *l )
+                    { return l && l->leg.file == b.leg.file; } ) )
+                        continue;
+                    const int f = fit( b.leg.entry );
+                    if ( f <= No || f < top )
+                        continue;
+                    if ( f > top )
+                        best.clear();
+                    top = f;
+                    best.push_back( &b );
+                }
+                return best.empty() ? nullptr : best[below( best.size(), uni )];
+            };
+            int  own = 0;
+            bool leaps = false;
+            for ( int i = 0; i < Stops; ++i )
+                if ( plan[i].rank == 0 && ( r[i] = hers( plan[i] ) ) && plan[i].place > 0 )
+                {
+                    ++own;
+                    leaps = leaps || plan[i].stage == Jump;
+                }
+            if ( own < LongNeeded || !leaps )
+                continue;
+            // As many between them as make half an hour at the pace the show has had so far; faster than longStay()
+            // and a fade it does not go here.
+            const double pace = m_shown > 3 ? std::clamp( m_clock / m_shown, 105.0, 240.0 ) : 105.0;
+            int          want = std::clamp( static_cast<int>( 60.0 * LongMinutes / pace + 0.5 ) - own - 1, 2, 7 );
+            for ( int rank = 1; rank < Stops && want > 0; ++rank )
+                for ( int i = 0; i < Stops; ++i )
+                {
+                    if ( plan[i].rank != rank )
+                        continue;
+                    if ( plan[i].who != Nobody )
+                        r[i] = hers( plan[i] );
+                    if ( !r[i] && plan[i].who != Hers )
+                        r[i] = pick( r, plan[i].stage, -1, false, uni );
+                    want -= r[i] ? 1 : 0;
+                }
+            r.erase( std::remove( r.begin(), r.end(), static_cast<const Berth *>( nullptr ) ), r.end() );
+            const int first = setOut( legs( r ), ship, -1, Jump );
+            m_longOn = true;
+            return first;
+        }
+        return -1;
     }
     /**  A ship's index, added when it is new.
      *
@@ -1019,6 +1300,7 @@ private:
     }
 
     std::vector<Berth>       m_berths;           ///< Every scene of every stage.
+    std::vector<Berth>       m_long;             ///< The scenes of the long route (addLong()).
     std::vector<std::string> m_ships;            ///< The ships by name.
     std::vector<int>         m_fits;             ///< How well each of m_berths fits now (Fit), as begin() asked.
     std::vector<Leg>         m_route;            ///< The route; empty: none.
@@ -1036,6 +1318,12 @@ private:
     bool                     m_tell = true;      ///< The ships have stories (setStories()).
     bool                     m_mustered = false; ///< m_fleet is up to date.
     bool                     m_changed = false;  ///< A story has gone on since takeChange().
+    bool                     m_longOn = false;   ///< The route is the long one.
+    bool                     m_longSeen = false; ///< There was a long route before: m_longLast is true.
+    double                   m_longGap = 0.0;    ///< Seconds of show between two long routes (setLongRoute()); 0: none.
+    double                   m_longLast = 0.0;   ///< When the last one ended, on m_clock.
+    double                   m_clock = 0.0;      ///< Seconds the show has run (setClock()).
+    int                      m_shown = 0;        ///< Scenes shown in that time.
 private:
     /** Not copyable (CGVR template: copy constructor and assignment are always declared). */
     VoyagePlanner( const VoyagePlanner & ) = delete;

@@ -2465,6 +2465,8 @@ private:
                                       ///< shipStories()).
     static float M_LiveChamber;       ///< How often a kaleidoscope holds a running scene instead of the photo (ini
                                       ///< liveChamber).
+    static float M_LongRoute;  ///< Hours of show between two long routes of one freighter (ini longRoute, default 4; 0:
+                               ///< none; longRoute()).
     static bool M_LabJourneys; ///< One photo goes through several labs now and then (ini labJourneys, default on;
                                ///< labJourneys()).
     static float M_LatencyLead;       ///< latency in seconds (default 0.05): > 0 phase lead, < 0 delay of all features.
@@ -2614,6 +2616,13 @@ private:
      *   The settings key shipStories (default on); KALEIDO_SHIP_STORIES=0 or 1 decides for one run.
      **/
     static bool shipStories();
+    /**  How rarely the long route of one freighter comes.
+     *
+     * @return
+     *   Hours of show between two of them, at least: the settings key longRoute (default 4), KALEIDO_LONG_ROUTE for one
+     *   run; 0: never.
+     **/
+    static float longRoute();
     /**  How many visits to a laboratory become a journey of one photo through several labs.
      *
      * @return

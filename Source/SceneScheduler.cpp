@@ -138,6 +138,9 @@ void SceneScheduler::reset()
     for ( unsigned int i = 0; i < tex.size(); ++i )
         if ( !tex[i]->voyage().empty() )
             m_voyage.add( i, tex[i]->voyage(), fragBase( tex[i]->fragmentName() ) );
+    for ( unsigned int i = 0; i < tex.size(); ++i )
+        if ( !tex[i]->route().empty() )
+            m_voyage.addLong( i, tex[i]->route(), fragBase( tex[i]->fragmentName() ) );
     m_labTrip.clear();
     for ( unsigned int i = 0; i < tex.size(); ++i )
         if ( tex[i]->probability() > 0.f && tex[i]->canStandWhole() )
@@ -443,6 +446,7 @@ void SceneScheduler::noteTextureShown( unsigned int idx )
         return;
     const char *name = fragBase( tex[idx]->fragmentName() );
     m_voyage.noteShown();
+    m_voyage.setClock( m_logClock );
     m_labTrip.noteShown();
     if ( m_labsScheduled && idx < m_isLab.size() && m_isLab[idx] )
         m_lastLab = name;
@@ -652,7 +656,7 @@ void SceneScheduler::tick( const Tick &t )
 {
     std::vector<EffectShader *> &tex = *m_textures;
     std::vector<EffectShader *> &comb = *m_fxShaders;
-    m_logClock += t.dt; // only for KALEIDO_FADE_LOG's time stamp
+    m_logClock += t.dt; // KALEIDO_FADE_LOG's time stamp, and the pause between two long routes
 
     // Musical novelty: a strong harmonic / section change (a drop, a key
     // change) forces an early cross-fade - rate-limited, only while music
@@ -1025,6 +1029,16 @@ void SceneScheduler::tick( const Tick &t )
         const bool passes_on = on_trip && m_labTrip.next() == static_cast<int>( m_nextTexture );
         const bool hand_over = passes_on && handsOver( t, ts, music_turns );
         if ( passes_on || ( on_trip && ts < 0.6f * m_texFadeDur ) )
+        {
+            m_forceEffectChange = false;
+            m_forceIsSoft = false;
+            m_dropCutPending = false;
+        }
+
+        // THE LONG ROUTE (VoyagePlanner.h): its scenes stand long enough for half an hour; what the music asks for
+        // before that is let go, but for a drop to a leap that is near.
+        const bool to_leap = m_dropCutPending && m_voyage.leap() == static_cast<int>( m_nextTexture );
+        if ( !bench && !m_forceIsManual && !to_leap && ts < m_voyage.longStay( m_actTexture ) )
         {
             m_forceEffectChange = false;
             m_forceIsSoft = false;
@@ -1704,6 +1718,8 @@ void SceneScheduler::beginSolo( const Tick &t )
     // A lab on a photo's journey has a shorter visit of its own.
     if ( m_labTrip.at( m_actTexture ) )
         m_texFadeDur = m_labTrip.stay();
+    // The long route is half an hour whatever the music's timing: its scenes stand their share of it.
+    m_texFadeDur = std::max( m_texFadeDur, m_voyage.longStay( m_actTexture ) );
     // The scene's sceneProgress ends with this solo, not with the solo rolled from its config.
     if ( m_rateSecs > 0.f )
         m_texFadeDur = m_rateSecs;

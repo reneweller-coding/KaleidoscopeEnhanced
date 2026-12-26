@@ -587,6 +587,7 @@ void Configuration::readConfiguration( const QString &filenameIn )
             shader->setInterest( el.attribute( "interest" ).toInt() );
             shader->setGpuMs( el.attribute( "gpuMs" ).toFloat() );
             shader->setVoyage( el.attribute( "voyage" ).toStdString() ); // its place in a space journey
+            shader->setRoute( el.attribute( "route" ).toStdString() );   // ... and on the long route
             shader->setMoodFlags( mood_flags );
             shader->setGradeModes( el.attribute( "grade" ).toStdString() ); // grade="fade,grey,sepia": rolled per
                                                                             // activation, applied by Present.frag

@@ -495,6 +495,17 @@ public:
      *   The preset's voyage attribute; empty when it has none.
      **/
     const std::string &voyage() const { return m_voyage; }
+    /**  Sets where on the long route the scene belongs (the preset's route="...").
+     *
+     * @param tag  "place:Ship" or "stage:Ship", see VoyagePlanner::addLong(); empty: no part of it. (in)
+     **/
+    void setRoute( const std::string &tag ) { m_route = tag; }
+    /**  The scene's place on the long route.
+     *
+     * @return
+     *   The preset's route attribute; empty when it has none.
+     **/
+    const std::string &route() const { return m_route; }
     /**  Sets the scene's measured GPU time (the preset's gpuMs, written by Tools/sync_scene_measures.py).
      *
      * @param ms  Milliseconds a frame at 1920 x 1080 (the whole pipeline, measured in the screening); 0 = unknown. (in)
@@ -1358,6 +1369,7 @@ protected:
     float       m_probability;  ///< Threshold used by useShader() to decide whether this effect activates.
     int         m_interest = 0; ///< Show value from the preset entry (interest="..."), 0..10; 0 when not given.
     std::string m_voyage;       ///< The scene's place in a space journey (voyage="..."); empty when not given.
+    std::string m_route;        ///< The scene's place on the long route (route="..."); empty when not given.
     float       m_gpuMs = 0.f;  ///< Measured GPU time a frame at 1080p (gpuMs="..."); 0 when not given.
 
     int m_usesSim = -1;      ///< Cached usesSim() result: -1 = not yet queried, 0/1 = the compiled program does (not)

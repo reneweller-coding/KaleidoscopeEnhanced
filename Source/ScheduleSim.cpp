@@ -238,10 +238,11 @@ int runScheduleSim( int argc, char **argv )
              song ? qPrintable( QFileInfo( audio ).fileName() ) : "silence", hours, fps, seed, s.sceneFadeMin(),
              s.labShare(), cues.isEmpty() ? "-" : qPrintable( QFileInfo( cues ).fileName() ) );
     for ( unsigned i = 0; i < tex.size(); ++i )
-        fprintf( out, "# entry\t%u\t%s\t%u\t%u\t%d\t%d\t%s\t%s\n", i, fileOf( tex[i]->fragmentName() ).c_str(),
+        fprintf( out, "# entry\t%u\t%s\t%u\t%u\t%d\t%d\t%s\t%s\t%s\n", i, fileOf( tex[i]->fragmentName() ).c_str(),
                  tex[i]->minTimeSolo(), tex[i]->maxTimeSolo(), s.isLab( i ) ? 1 : 0, tex[i]->interest(),
                  tex[i]->voyage().empty() ? "-" : tex[i]->voyage().c_str(),
-                 s.labTrip().knows( i ) ? LabJourney::kindOf( fileOf( tex[i]->fragmentName() ) ).c_str() : "-" );
+                 s.labTrip().knows( i ) ? LabJourney::kindOf( fileOf( tex[i]->fragmentName() ) ).c_str() : "-",
+                 tex[i]->route().empty() ? "-" : tex[i]->route().c_str() );
     for ( unsigned i = 0; i < tr.size(); ++i )
         fprintf( out, "# transition\t%u\t%s\t%g\n", i, fileOf( tr[i]->fragmentName() ).c_str(), tr[i]->minFade() );
     fputs( "kind\tstart\tscene\tnext\twhy\tphrase\thow\tsolo_planned\tsolo\ttiming\twalk\tfade_planned\tfade\t"

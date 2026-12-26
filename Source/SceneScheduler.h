@@ -276,6 +276,11 @@ public:
      * @param on  False: every journey stands alone.  Set it before reset(). (in)
      **/
     void setStories( bool on ) { m_voyage.setStories( on ); }
+    /**  How rarely the long route of one freighter comes (VoyagePlanner::setLongRoute()).
+     *
+     * @param hours  Hours of show between two of them, at least; 0: never. (in)
+     **/
+    void setLongRoute( float hours ) { m_voyage.setLongRoute( hours ); }
     /**  Where the ships' stories stood at the end of a previous run (VoyagePlanner::stories()).
      *
      * @param list  The stored list; reset() takes it over and leaves out what the preset does not know. (in)
