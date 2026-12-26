@@ -317,10 +317,10 @@ bool LiveChamber::ensureSolid()
     return ok;
 }
 
-void LiveChamber::drawGuest( GuestS &g, EffectShader *e, bool leaves, bool fresh, float time, float photos,
+void LiveChamber::drawGuest( GuestS &g, EffectShader *e, float pace, bool fresh, float time, float photos,
                              const AudioFeatures &audio )
 {
-    e->setPace( leaves ? 1.f : Pace, fresh );
+    e->setPace( pace, fresh );
     const bool solid = e->is3D() && ensureSolid();
     glBindFramebuffer( GL_FRAMEBUFFER, solid ? m_solidFbo : g.fbo );
     glViewport( 0, 0, Size, Size );
@@ -369,11 +369,13 @@ void LiveChamber::draw( const std::vector<EffectShader *> &tex, unsigned int act
             if ( ensurePicture( g ) )
             {
                 // On its way out of the mirrors it finds back to its own pace.
-                const bool outside = g.scene == static_cast<int>( act )
-                                     || ( fading && g.scene == static_cast<int>( next ) );
-                drawGuest( g, tex[g.scene], outside && s.host == static_cast<int>( act ), !g.drawn && !outside, time,
-                           photos, audio );
-                if ( &g == s.guest && wantsPast( tex[static_cast<size_t>( s.host )]->fragmentName() ) )
+                const bool  outside = g.scene == static_cast<int>( act )
+                                      || ( fading && g.scene == static_cast<int>( next ) );
+                const bool  late = wantsPast( tex[static_cast<size_t>( s.host )]->fragmentName() );
+                const float pace = outside && s.host == static_cast<int>( act ) ? 1.f : late ? LatePace
+                                                                                             : Pace;
+                drawGuest( g, tex[g.scene], pace, !g.drawn && !outside, time, photos, audio );
+                if ( &g == s.guest && late )
                     keepPast( s, time );
             }
             glActiveTexture( GL_TEXTURE2 );

@@ -788,6 +788,12 @@ Scene2D/KaleidoBrocade.frag	audioLevel	mirrorVoices: return col * ( 1.0 + 0.24 *
 Scene2D/KaleidoFiligree.frag	audioBarPhase	mirrorVoices: return col * ( 1.0 + 0.24 * k * [beam] * smoothstep ( 0.03 , 0.2 , audioLevel ) )
 Scene2D/KaleidoFiligree.frag	audioBuildUp	mirrorVoices: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * b ) , 0.0 ) * ( 1.0 - 0.35 * [b] * smoothstep ( 0.4 , 1.1 , l ) )
 Scene2D/KaleidoFiligree.frag	audioLevel	mirrorVoices: return col * ( 1.0 + 0.24 * k * beam * smoothstep ( 0.03 , 0.2 , [audioLevel] ) )
+Scene2D/KaleidoFreeMirrors.frag	audioBarPhase	mirrorVoices: return col * ( 1.0 + 0.24 * k * [beam] * smoothstep ( 0.03 , 0.2 , audioLevel ) )
+Scene2D/KaleidoFreeMirrors.frag	audioBuildUp	mirrorVoices: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * b ) , 0.0 ) * ( 1.0 - 0.35 * [b] * smoothstep ( 0.4 , 1.1 , l ) )
+Scene2D/KaleidoFreeMirrors.frag	audioLevel	mirrorVoices: return col * ( 1.0 + 0.24 * k * beam * smoothstep ( 0.03 , 0.2 , [audioLevel] ) )
+Scene2D/KaleidoFreeMirrors.frag	audioMelodyConf	mirrorVoices: col *= 1.0 + 0.20 * k * clamp ( [audioMelodyConf] , 0.0 , 1.0 ) * exp ( - h * h / 0.05 )
+Scene2D/KaleidoFreeMirrors.frag	audioMelodyPitch	mirrorVoices: col *= 1.0 + 0.20 * k * clamp ( audioMelodyConf , 0.0 , 1.0 ) * exp ( - [h] * h / 0.05 )
+Scene2D/KaleidoFreeMirrors.frag	audioSnare	mirrorVoices: col *= 1.0 + 0.32 * k * clamp ( [audioSnare] , 0.0 , 1.0 ) * exp ( - e * e / 0.045 )
 Scene2D/KaleidoLensArray.frag	audioSwell	main: seen = centre_s + rot2 ( ( 0.4 * ( hc - 0.5 ) ) * ( 1.0 - rl * rl ) ) * ( p - centre_s ) / [k]
 Scene2D/KaleidoLongTube.frag	audioBarPhase	mirrorVoices: return col * ( 1.0 + 0.24 * k * [beam] * smoothstep ( 0.03 , 0.2 , audioLevel ) )
 Scene2D/KaleidoLongTube.frag	audioBuildUp	mirrorVoices: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * b ) , 0.0 ) * ( 1.0 - 0.35 * [b] * smoothstep ( 0.4 , 1.1 , l ) )
@@ -796,6 +802,23 @@ Scene2D/KaleidoLongTube.frag	audioKick	main: c3 = [c3] * round_ + mix ( own , ve
 Scene2D/KaleidoLongTube.frag	audioKick	main: col += left * on * solid * [c3] * mix ( 1.0 , 1.25 , glassP )
 Scene2D/KaleidoLongTube.frag	audioKick	main: vec3 own = [c3] / max ( max ( c3 . r , max ( c3 . g , c3 . b ) ) , 0.05 )
 Scene2D/KaleidoLongTube.frag	audioLevel	mirrorVoices: return col * ( 1.0 + 0.24 * k * beam * smoothstep ( 0.03 , 0.2 , [audioLevel] ) )
+Scene2D/KaleidoMirrorDoors.frag	audioBarPhase	main: light += shade * ( 1.0 - ( i == 3 ? 0.0 : in1 ) ) * [c] * far
+Scene2D/KaleidoMirrorDoors.frag	audioBarPhase	mirrorVoices: return col * ( 1.0 + 0.24 * k * [beam] * smoothstep ( 0.03 , 0.2 , audioLevel ) )
+Scene2D/KaleidoMirrorDoors.frag	audioBuildUp	main: light += shade * ( 1.0 - ( i == 3 ? 0.0 : in1 ) ) * [c] * far
+Scene2D/KaleidoMirrorDoors.frag	audioBuildUp	mirrorVoices: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * b ) , 0.0 ) * ( 1.0 - 0.35 * [b] * smoothstep ( 0.4 , 1.1 , l ) )
+Scene2D/KaleidoMirrorDoors.frag	audioHat	main: light += shade * ( 1.0 - ( i == 3 ? 0.0 : in1 ) ) * [c] * far
+Scene2D/KaleidoMirrorDoors.frag	audioKick	main: light += shade * ( 1.0 - ( i == 3 ? 0.0 : in1 ) ) * [c] * far
+Scene2D/KaleidoMirrorDoors.frag	audioLevel	main: light += shade * ( 1.0 - ( i == 3 ? 0.0 : in1 ) ) * [c] * far
+Scene2D/KaleidoMirrorDoors.frag	audioLevel	mirrorVoices: return col * ( 1.0 + 0.24 * k * beam * smoothstep ( 0.03 , 0.2 , [audioLevel] ) )
+Scene2D/KaleidoMirrorDoors.frag	audioMelodyConf	main: light += shade * ( 1.0 - ( i == 3 ? 0.0 : in1 ) ) * [c] * far
+Scene2D/KaleidoMirrorDoors.frag	audioMelodyConf	mirrorVoices: col *= 1.0 + 0.20 * k * clamp ( [audioMelodyConf] , 0.0 , 1.0 ) * exp ( - h * h / 0.05 )
+Scene2D/KaleidoMirrorDoors.frag	audioMelodyPitch	main: light += shade * ( 1.0 - ( i == 3 ? 0.0 : in1 ) ) * [c] * far
+Scene2D/KaleidoMirrorDoors.frag	audioMelodyPitch	mirrorVoices: col *= 1.0 + 0.20 * k * clamp ( audioMelodyConf , 0.0 , 1.0 ) * exp ( - [h] * h / 0.05 )
+Scene2D/KaleidoMirrorDoors.frag	audioSnare	main: light += shade * ( 1.0 - ( i == 3 ? 0.0 : in1 ) ) * [c] * far
+Scene2D/KaleidoMirrorDoors.frag	audioSnare	mirrorVoices: col *= 1.0 + 0.32 * k * clamp ( [audioSnare] , 0.0 , 1.0 ) * exp ( - e * e / 0.045 )
+Scene2D/KaleidoMirrorDoors.frag	audioStereoBal	main: light += shade * ( 1.0 - ( i == 3 ? 0.0 : in1 ) ) * [c] * far
+Scene2D/KaleidoMirrorDoors.frag	audioSwell	main: c *= 1.0 + ( 0.7 + 0.9 * [audioSwell] ) * exp ( - edge * edge / 0.006 ) + 0.25 * exp ( - max ( edge , 0.0 ) / 0.25 )
+Scene2D/KaleidoMirrorDoors.frag	audioSwell	main: light += shade * ( 1.0 - ( i == 3 ? 0.0 : in1 ) ) * [c] * far
 Scene2D/KaleidoMirrorWell.frag	audioBarPhase	mirrorVoices: return col * ( 1.0 + 0.24 * k * [beam] * smoothstep ( 0.03 , 0.2 , audioLevel ) )
 Scene2D/KaleidoMirrorWell.frag	audioBuildUp	mirrorVoices: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * b ) , 0.0 ) * ( 1.0 - 0.35 * [b] * smoothstep ( 0.4 , 1.1 , l ) )
 Scene2D/KaleidoMirrorWell.frag	audioLevel	mirrorVoices: return col * ( 1.0 + 0.24 * k * beam * smoothstep ( 0.03 , 0.2 , [audioLevel] ) )
@@ -805,6 +828,12 @@ Scene2D/KaleidoMirrorWell.frag	audioSnare	mirrorVoices: col *= 1.0 + 0.32 * k * 
 Scene2D/KaleidoMoebiusBand.frag	audioSwell	main: c += warm / max ( max ( warm . r , max ( warm . g , warm . b ) ) , 0.05 ) * exp ( - edge / 0.004 ) * ( 0.35 + 0.8 * [audioSwell] )
 Scene2D/KaleidoMoebiusBand.frag	audioSwell	main: float edge = ( w - abs ( [side] ) ) / t
 Scene2D/KaleidoMoebiusBand.frag	audioSwell	main: r = mirrorTriangle ( vec4 ( x . z / along , side / size , t / ( size * sqrt ( [to] ) ) , 0.0 ) , 1 , 1.0 )
+Scene2D/KaleidoNeverTwice.frag	audioBarPhase	mirrorVoices: return col * ( 1.0 + 0.24 * k * [beam] * smoothstep ( 0.03 , 0.2 , audioLevel ) )
+Scene2D/KaleidoNeverTwice.frag	audioBuildUp	mirrorVoices: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * b ) , 0.0 ) * ( 1.0 - 0.35 * [b] * smoothstep ( 0.4 , 1.1 , l ) )
+Scene2D/KaleidoNeverTwice.frag	audioLevel	mirrorVoices: return col * ( 1.0 + 0.24 * k * beam * smoothstep ( 0.03 , 0.2 , [audioLevel] ) )
+Scene2D/KaleidoNeverTwice.frag	audioMelodyConf	mirrorVoices: col *= 1.0 + 0.20 * k * clamp ( [audioMelodyConf] , 0.0 , 1.0 ) * exp ( - h * h / 0.05 )
+Scene2D/KaleidoNeverTwice.frag	audioMelodyPitch	mirrorVoices: col *= 1.0 + 0.20 * k * clamp ( audioMelodyConf , 0.0 , 1.0 ) * exp ( - [h] * h / 0.05 )
+Scene2D/KaleidoNeverTwice.frag	audioSnare	mirrorVoices: col *= 1.0 + 0.32 * k * clamp ( [audioSnare] , 0.0 , 1.0 ) * exp ( - e * e / 0.045 )
 Scene2D/KaleidoPetalBloom.frag	audioBarPhase	mirrorVoices: return col * ( 1.0 + 0.24 * k * [beam] * smoothstep ( 0.03 , 0.2 , audioLevel ) )
 Scene2D/KaleidoPetalBloom.frag	audioBuildUp	mirrorVoices: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * b ) , 0.0 ) * ( 1.0 - 0.35 * [b] * smoothstep ( 0.4 , 1.1 , l ) )
 Scene2D/KaleidoPetalBloom.frag	audioLevel	mirrorVoices: return col * ( 1.0 + 0.24 * k * beam * smoothstep ( 0.03 , 0.2 , [audioLevel] ) )
@@ -837,6 +866,12 @@ Scene2D/KaleidoTouchingCircles.frag	audioMelodyPitch	mirrorVoices: col *= 1.0 + 
 Scene2D/KaleidoTouchingCircles.frag	audioSnare	mirrorVoices: col *= 1.0 + 0.32 * k * clamp ( [audioSnare] , 0.0 , 1.0 ) * exp ( - e * e / 0.045 )
 Scene2D/KaleidoTunnelBranching.frag	audioSwell	main: col += famLight ( fh , 0.6 , 0.5 ) * exp ( - seam / 0.02 ) * ( 0.08 + 0.3 * clamp ( [audioSwell] , 0.0 , 1.0 ) )
 Scene2D/KaleidoTunnelBranching.frag	hueP	main: col += [famLight] ( fh , 0.6 , 0.5 ) * exp ( - seam / 0.02 ) * ( 0.08 + 0.3 * clamp ( audioSwell , 0.0 , 1.0 ) )
+Scene2D/KaleidoTurningStars.frag	audioBarPhase	mirrorVoices: return col * ( 1.0 + 0.24 * k * [beam] * smoothstep ( 0.03 , 0.2 , audioLevel ) )
+Scene2D/KaleidoTurningStars.frag	audioBuildUp	mirrorVoices: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * b ) , 0.0 ) * ( 1.0 - 0.35 * [b] * smoothstep ( 0.4 , 1.1 , l ) )
+Scene2D/KaleidoTurningStars.frag	audioLevel	mirrorVoices: return col * ( 1.0 + 0.24 * k * beam * smoothstep ( 0.03 , 0.2 , [audioLevel] ) )
+Scene2D/KaleidoTurningStars.frag	audioMelodyConf	mirrorVoices: col *= 1.0 + 0.20 * k * clamp ( [audioMelodyConf] , 0.0 , 1.0 ) * exp ( - h * h / 0.05 )
+Scene2D/KaleidoTurningStars.frag	audioMelodyPitch	mirrorVoices: col *= 1.0 + 0.20 * k * clamp ( audioMelodyConf , 0.0 , 1.0 ) * exp ( - [h] * h / 0.05 )
+Scene2D/KaleidoTurningStars.frag	audioSnare	mirrorVoices: col *= 1.0 + 0.32 * k * clamp ( [audioSnare] , 0.0 , 1.0 ) * exp ( - e * e / 0.045 )
 Scene2D/KaleidoTwoWells.frag	audioBarPhase	mirrorVoices: return col * ( 1.0 + 0.24 * k * [beam] * smoothstep ( 0.03 , 0.2 , audioLevel ) )
 Scene2D/KaleidoTwoWells.frag	audioBuildUp	mirrorVoices: col = max ( mix ( vec3 ( 0.3 ) , col , 1.0 + 0.35 * b ) , 0.0 ) * ( 1.0 - 0.35 * [b] * smoothstep ( 0.4 , 1.1 , l ) )
 Scene2D/KaleidoTwoWells.frag	audioLevel	mirrorVoices: return col * ( 1.0 + 0.24 * k * beam * smoothstep ( 0.03 , 0.2 , [audioLevel] ) )

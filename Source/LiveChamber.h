@@ -51,6 +51,7 @@ public:
     static constexpr float FollowShare = 0.5f; ///< How often the scene that goes out is the guest, where it can be.
     static constexpr float UnveilShare = 0.4f; ///< How often the guest is the next scene.
     static constexpr float Pace = 0.5f;        ///< How fast a guest runs: its own motion and the mirrors' add up.
+    static constexpr float LatePace = 0.3f;    ///< And behind late mirrors, where the wave runs outwards besides.
 
     static const int       PastSize = 512;  ///< The edge of a picture of the past in texels.
     static const int       PastLayers = 72; ///< So many of them are kept.
@@ -225,13 +226,13 @@ private:
      *
      * @param g       The guest. (in/out)
      * @param e       Its scene. (in)
-     * @param leaves  Whether it is on its way out of the mirrors and finds back to its own pace. (in)
+     * @param pace    How fast it runs, 1 when it is on its way out of the mirrors. (in)
      * @param fresh   Whether it begins here. (in)
      * @param time    The show's clock, seconds. (in)
      * @param photos  The photos' cross-fade, 1: the first alone. (in)
      * @param audio   The music, as the scenes get it. (in)
      **/
-    void drawGuest( GuestS &g, EffectShader *e, bool leaves, bool fresh, float time, float photos,
+    void drawGuest( GuestS &g, EffectShader *e, float pace, bool fresh, float time, float photos,
                     const AudioFeatures &audio );
 
     /**  Takes a picture for the past when it is time for one.

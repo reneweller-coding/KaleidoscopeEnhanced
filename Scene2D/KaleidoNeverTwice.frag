@@ -16,7 +16,6 @@
  *    sceneAdvance      -> the glide over the field (integrated)
  *    audioPhase        -> the photo turns in every star (integrated)
  *    audioHarmAdvance  -> chord changes carry the stars on to another part of the photo (integrated)
- *    audioSpectrumSlow -> stars that lie deeper in the crystal glow with other bands
  *    voiceP            -> the voices' roles behind the mirrors (mirrorVoices())
  *
  *  Knobs: crystalP (stars of ten, of eight, of twelve), sizeP (how large the stars are), pieceP (how much of the
@@ -33,30 +32,28 @@ uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
-uniform float sceneTime;             ///< Seconds since this scene was activated.
-uniform float sceneAdvance;          ///< The music's advance since this scene was activated (integrated, never jumps).
-uniform float audioAdvance;          ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                     ///< backwards).
-uniform float audioLevel;            ///< Overall loudness, 0..1.
-uniform float audioValence;          ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
-                              ///< 0..1 level.
-uniform float audioPhase;            ///< Rotation phase driven by the music (integrated, never jumps).
+uniform float sceneTime;        ///< Seconds since this scene was activated.
+uniform float sceneAdvance;     ///< The music's advance since this scene was activated (integrated, never jumps).
+uniform float audioAdvance;     ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                                ///< backwards).
+uniform float audioLevel;       ///< Overall loudness, 0..1.
+uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
+uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
                                 ///< back).
-uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (rule
-                                     ///< V7d).
-uniform float audioKick;             ///< Kick-drum envelope, 0..1 (fast attack, short decay).
-uniform float audioSnare;            ///< Snare envelope, 0..1.
-uniform float audioHat;              ///< Hi-hat / cymbal onset envelope, 0..1.
-uniform float audioMelodyPitch;      ///< Pitch of the melody, 0..1 (60 .. 1200 Hz, searched above 150); held while none
-                                     ///< sounds.
-uniform float audioMelodyConf;       ///< How sure the analysis is that a melody sounds, 0..1 (0 for drums, noise and
-                                     ///< silence).
-uniform float audioStereoBal; ///< Where the weight of the sound sits: -1 left .. 0 centre (and mono) .. +1 right, a
-                              ///< second-long average.
-uniform float audioBuildUp;          ///< Build-up toward a drop, 0..1.
-uniform float audioBarPhase;         ///< Position within the current bar, 0..1.
+uniform float audioKick;        ///< Kick-drum envelope, 0..1 (fast attack, short decay).
+uniform float audioSnare;       ///< Snare envelope, 0..1.
+uniform float audioHat;         ///< Hi-hat / cymbal onset envelope, 0..1.
+uniform float audioMelodyPitch; ///< Pitch of the melody, 0..1 (60 .. 1200 Hz, searched above 150); held while none
+                                ///< sounds.
+uniform float audioMelodyConf;  ///< How sure the analysis is that a melody sounds, 0..1 (0 for drums, noise and
+                                ///< silence).
+uniform float audioStereoBal;   ///< Where the weight of the sound sits: -1 left .. 0 centre (and mono) .. +1 right, a
+                                ///< second-long average.
+uniform float audioBuildUp;     ///< Build-up toward a drop, 0..1.
+uniform float audioBarPhase;    ///< Position within the current bar, 0..1.
 
 uniform float crystalP; ///< Crystal knob: stars of ten, of eight, of twelve, 0..1.
 uniform float sizeP;    ///< Size knob, 0..1.
@@ -532,9 +529,8 @@ vec3 mirrorVoices( vec3 col, vec4 r, vec3 axis, float s )
 /**  The star a place belongs to in a field without a period: the points of a four-dimensional crystal that lie near
  * the cut, seen in the cut.
  *
- * @param r     The ray in the field. (in)
- * @param n     The crystal: stars of 10, 8 or 12. (in)
- * @param deep  Returns how deep in the crystal the star lies, 0..1. (out)
+ * @param r  The ray in the field. (in)
+ * @param n  The crystal: stars of 10, 8 or 12. (in)
  *
  * @return
  *   The ray seen from the star's middle.
@@ -542,7 +538,7 @@ vec3 mirrorVoices( vec3 col, vec4 r, vec3 axis, float s )
  * The windows are chosen so that every border between two stars is a mirror of both: whichever two are neighbours, the
  * line from the one to the other runs along a mirror of their petals.
  **/
-vec4 mirrorQuasi( vec4 r, int n, out float deep )
+vec4 mirrorQuasi( vec4 r, int n )
 {
     const vec2 Cut = vec2( 0.13, 0.21 ); // where the cut lies in the crystal
     float      turn = n == 10 ? 1.2566371 : n == 8 ? 0.7853982
@@ -559,17 +555,13 @@ vec4 mirrorQuasi( vec4 r, int n, out float deep )
     mat4 m = mat4( e[0], f[0], e[1], f[1], e[2], f[2], e[3], f[3] );
     vec4 at = floor( inverse( m ) * vec4( r.xy, Cut ) + 0.5 );
     vec3 one = vec3( 0.0, 0.0, 9.0 ); // the nearest point, how far
-    deep = 0.0;
     for ( int i = 0; i < 81; ++i )
     {
         vec4  y = m * ( at + vec4( i % 3, ( i / 3 ) % 3, ( i / 9 ) % 3, i / 27 ) - 1.0 );
         vec2  d = r.xy - y.xy, q = y.zw - Cut;
-        float l = dot( d, d ), far = dot( q, q );
-        if ( l < one.z && far < width * width )
-        {
+        float l = dot( d, d );
+        if ( l < one.z && dot( q, q ) < width * width )
             one = vec3( y.xy, l );
-            deep = sqrt( far ) / width;
-        }
     }
     return vec4( r.xy - one.xy, r.zw );
 }
@@ -584,8 +576,7 @@ void main()
                                                                      : 1.0 ),
           go = 0.10 * sceneTime + 1.6 * sceneAdvance;
     vec4  r = mirrorMove( mirrorRay( p ), 1.0 / size, 0.011 * sceneTime, 0.35 * go * vec2( 0.83, 0.56 ) + 7.0 );
-    float deep;
-    r = mirrorQuasi( r, n, deep );
+    r = mirrorQuasi( r, n );
     r = mirrorWedge( r, float( n ) );
     vec2  wander = vec2( 0.0171, 0.0143 ) * sceneTime + 0.3 * audioHarmAdvance + 6.28 * vec2( sizeP, pieceP );
     vec3  axis = vec3( 0.48, 0.10, 0.62 ), mean = mirrorMean();
@@ -593,7 +584,5 @@ void main()
     vec4  u = mirrorChamber( r, axis, piece, 0.022 * sceneTime + 0.15 * audioPhase, wander );
     mean = mirrorSeen( mean, piece, wander );
     vec3 col = mirrorShine( mirrorForm( u, piece, mean ) * mirrorPhoto( u, mean ), mean );
-    int  band = int( clamp( 30.0 * deep, 0.0, 30.0 ) );
-    col *= mix( 1.08, 0.80, deep ) * ( 1.0 + 0.4 * ( audioSpectrumSlow[band] - 0.4 ) );
     finish( mirrorVoices( col, r, axis, big ) );
 }
