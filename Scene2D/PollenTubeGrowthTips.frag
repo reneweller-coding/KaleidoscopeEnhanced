@@ -33,7 +33,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 
@@ -129,6 +130,7 @@ void main()
         float x0 = ( h.x - 0.5 ) * asp * 0.95;
         float cyc = fract( g * ( 0.6 + 0.6 * h.y ) + h.x );
         float ytip = -0.5 + 1.15 * cyc * swl + 0.0;
+        float alive = smoothstep( 0.0, 0.06, cyc ) * ( 1.0 - smoothstep( 0.84, 1.0, cyc ) ); // grown out, it withers
         float ph = 6.2831853 * h.y;
         float kx = 3.0 + 4.0 * h.x;
         float y = p.y;
@@ -145,8 +147,8 @@ void main()
         float tip = exp( -tipd * tipd / 0.0004 );
         float ring = ( 1.0 - smoothstep( 0.0, 0.01, abs( tipd - 0.03 - 0.02 * sin( 6.0 * g * 3.0 + fk ) ) ) ) * 0.5;
         vec3  tc = mix( vec3( luma( tissue ) ), tissue, 1.4 ) * 1.5 + 0.1;
-        col = mix( col, tc, tube * 0.85 );
-        col += vec3( 1.0, 0.9, 0.5 ) * ( tip + ring * step( p.y, ytip + 0.05 ) ) * 0.7 * swl;
+        col = mix( col, tc, tube * 0.85 * alive );
+        col += vec3( 1.0, 0.9, 0.5 ) * ( tip + ring * step( p.y, ytip + 0.05 ) ) * 0.7 * swl * alive;
     }
     finish( col );
 }

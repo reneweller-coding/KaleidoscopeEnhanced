@@ -100,7 +100,7 @@ void main()
     vec3 bg = imgLod(p * 0.3 + 0.5, 3.5) * 0.14 + tone * 0.04;
     vec3 col = bg;
     if (hit) {
-        float lv = gLv;
+        float lv = gLv + mod(floor(z), 2.0);                     // the link's own level: its colour stays its own
         vec3 lq = gLq;
         float ang = atan(lq.y, lq.x), tub = atan(lq.z, length(lq.xy) - 1.0);
         vec3 photo = imgLod(mirrorUV(vec2(ang, tub) / 3.14159265), 0.5);

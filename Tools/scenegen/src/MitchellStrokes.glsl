@@ -60,7 +60,7 @@ void main()
             float w = 0.14 * (0.8 + 0.4 * hash21(id + 7.0));
             // Dry brush texture along the stroke.
             float bristle = valueNoise2(vec2(dot(d, dir) * 4.0, dot(d, vec2(-dir.y, dir.x)) * 40.0) + id);
-            float on = smoothstep(w, w * 0.6, dist) * (0.75 + 0.25 * bristle) * smoothstep(1.0, 0.75, life);
+            float on = smoothstep(w, w * 0.6, dist) * (0.75 + 0.25 * bristle) * smoothstep(1.0, 0.75, life) * smoothstep(0.0, 0.05, life);
             vec3 pc = imgPalette(fract(h * 1.3 + gen * 0.07 + hueP * 0.159));
             pc = pc / max(max(pc.r, max(pc.g, pc.b)), 0.2);
             vec3 tint = mix(mix(vec3(0.1, 0.35, 0.75), vec3(0.2, 0.6, 0.35), step(0.5, fract(h * 3.0))), mix(vec3(0.98, 0.75, 0.1), vec3(0.95, 0.4, 0.1), step(0.5, fract(h * 3.0))), mode);

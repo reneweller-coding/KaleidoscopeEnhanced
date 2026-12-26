@@ -122,10 +122,10 @@ void main()
     float tier = floor( u + 20.0 );
     float tv = fract( u ); // 0 at the inner edge of a tier
     // Cells per tier: fewer toward the oculus (inner tiers), never below 6.
-    float n = max( 8.0, base_n + ( tier - 20.0 ) * 3.0 );
-    float shift = mod( tier, 2.0 ) * 0.5; // alternate tiers interlock
+    float n = max( 8.0, base_n + ( tier - 20.0 ) * 2.0 ); // (even: every other cell is lit the other way)
+    float shift = mod( tier, 2.0 ) * 0.5;                 // alternate tiers interlock
     float ca = a / 6.2831853 * n + shift;
-    float cell = floor( ca );
+    float cell = mod( floor( ca ), n ); // the way round ends at the first cell
     float cx = fract( ca ) * 2.0 - 1.0; // -1..1 across the cell
 
     // The niche: the arch opens toward the centre (the vault hangs down).

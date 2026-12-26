@@ -23,8 +23,8 @@
  **/
 vec2 springNode(vec2 node, vec2 kv, float A)
 {
-    float ph = dot(kv, node) - 6.2831853 * rhyBar();
-    return A * vec2(cos(ph), 0.6 * sin(1.3 * ph + 1.0));
+    float at = dot(kv, node), bar = 6.2831853 * rhyBar();        // (one turn a bar, both ways: it ends where it began)
+    return A * vec2(cos(at - bar), 0.6 * sin(1.3 * at + 1.0 - bar));
 }
 void main()
 {

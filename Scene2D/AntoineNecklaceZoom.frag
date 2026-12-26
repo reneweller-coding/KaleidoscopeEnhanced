@@ -35,7 +35,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
@@ -230,7 +231,7 @@ void main()
     vec3 col = bg;
     if ( hit )
     {
-        float lv = gLv;
+        float lv = gLv + mod( floor( z ), 2.0 ); // the link's own level: its colour stays its own
         vec3  lq = gLq;
         float ang = atan( lq.y, lq.x ), tub = atan( lq.z, length( lq.xy ) - 1.0 );
         vec3  photo = imgLod( mirrorUV( vec2( ang, tub ) / 3.14159265 ), 0.5 );

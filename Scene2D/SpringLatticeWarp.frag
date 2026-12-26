@@ -35,7 +35,8 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioBeatPhase;   ///< Position within the current beat, 0..1.
@@ -43,7 +44,7 @@ uniform float audioBarPhase;    ///< Position within the current bar, 0..1.
 uniform float audioPhrasePos;   ///< Position within the current 8-bar phrase, 0..1.
 uniform float audioSectionId; ///< Slot of the current song section in the analyzer's fingerprint store (-1: none yet).
 uniform float audioSectionPrev; ///< Slot of the previous song section.
-uniform float audioSectionAge;  ///< Seconds since the current song section began.
+uniform float audioSectionAge;  ///< Seconds since the current song section began (starts over at every change).
 
 uniform float netP; ///< Net knob: the fineness of the net, 0..1.
 uniform float hueP; ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
@@ -117,8 +118,8 @@ float rhyBar()
  **/
 vec2 springNode( vec2 node, vec2 kv, float A )
 {
-    float ph = dot( kv, node ) - 6.2831853 * rhyBar();
-    return A * vec2( cos( ph ), 0.6 * sin( 1.3 * ph + 1.0 ) );
+    float at = dot( kv, node ), bar = 6.2831853 * rhyBar(); // (one turn a bar, both ways: it ends where it began)
+    return A * vec2( cos( at - bar ), 0.6 * sin( 1.3 * at + 1.0 - bar ) );
 }
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()

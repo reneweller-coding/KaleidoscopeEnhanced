@@ -36,7 +36,8 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
                                 ///< back).
@@ -374,7 +375,8 @@ void main()
         // the two kinds cross-fade in light (a blend of their distances would show neither)
         da = here ? KS * da - tube : 1e3;
         db = here ? KS * db - tube : 1e3;
-        float d = min( da, db );
+        // (the ray minds a kind only as long as it shines)
+        float d = min( da + 2.0 * smoothstep( 0.9, 1.0, hm ), db + 2.0 * ( 1.0 - smoothstep( 0.0, 0.1, hm ) ) );
         float pa = pow( 0.5 + 0.5 * cos( 6.2831853 * ( 3.0 * sa - pulse_run + hc ) ), 12.0 );
         float pb = pow( 0.5 + 0.5 * cos( 6.2831853 * ( 3.0 * sb - pulse_run + hc ) ), 12.0 );
         float ga = ( 1.0 - hm ) / ( 1.0 + pow( max( da, 0.0 ) * 30.0, 2.0 ) );

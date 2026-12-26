@@ -169,7 +169,7 @@ void main()
     vec2 grid_id = floor( grid );
     vec2 grid_f = fract( grid ) - 0.5;
 
-    float streak_seed = hash21( grid_id );
+    float streak_seed = hash21( vec2( mod( grid_id.x, 24.0 ), grid_id.y ) ); // (24 lanes go round)
     float streak_mask = step( 0.65, streak_seed );
 
     // Longitudinal streak stretch

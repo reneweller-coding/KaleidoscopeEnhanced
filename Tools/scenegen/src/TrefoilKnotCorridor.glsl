@@ -90,7 +90,8 @@ void main()
         // the two kinds cross-fade in light (a blend of their distances would show neither)
         da = here ? KS * da - tube : 1e3;
         db = here ? KS * db - tube : 1e3;
-        float d = min(da, db);
+        // (the ray minds a kind only as long as it shines)
+        float d = min(da + 2.0 * smoothstep(0.9, 1.0, hm), db + 2.0 * (1.0 - smoothstep(0.0, 0.1, hm)));
         float pa = pow(0.5 + 0.5 * cos(6.2831853 * (3.0 * sa - pulseRun + hc)), 12.0);
         float pb = pow(0.5 + 0.5 * cos(6.2831853 * (3.0 * sb - pulseRun + hc)), 12.0);
         float ga = (1.0 - hm) / (1.0 + pow(max(da, 0.0) * 30.0, 2.0));
