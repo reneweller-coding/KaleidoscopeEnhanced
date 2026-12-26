@@ -32,3 +32,29 @@ second one takes the second photo's place.  And it can keep what the guest looke
 of 512 texels with mipmaps, seven seconds of them, as the layers of `texPast`; `pastAt` tells how they lie there.
 A scene source that calls `mirrorPast()` gets both uniforms from gen.py.  With a still photo there is no past to show, and the
 late mirrors wander over the photo instead: each a little behind on the same way.
+
+## 26.12.2026 (136): the 3D chain lab without crumbs
+
+Found in the check of an installed show: a minute and a half of the 3D lab as an even carpet of crumbs.  Films of whole
+visits (fifty seconds each, ten minutes, two pieces of music) showed that it was no single mixture: about half of the worlds the
+lab let pass looked like that.
+
+- **The choice of worlds.**  `Engine/chain3d_worlds.tsv` took a world's haze and its crumbs (`bump`, the share of neighbour
+  pixels between which the surface turns away) with the same weight.  Haze is depth, up to a point; crumbs are not.  They
+  count two and a half times now, so a surface may turn between one pair of neighbours in six at most.  All classes of all three
+  stages still come.
+- **Mended in up to three steps.**  A poor roll had one of its three stages moved, and where no single one made it good it
+  stayed as it was: fifty seconds of grain round a hyperbolic honeycomb.  Now the best single step is taken and then the next
+  one.  A walk that finds only poor worlds in a dozen draws takes the best of them, not the last.
+- **The pieces.**  On bodies that are cut up already small pieces of the photo were crumbs as well: the flight takes the large
+  ones of every class (the slice lab, whose cut is one plane, keeps all).
+- **The light.**  A dark photo is lifted 2.6 times at most instead of 1.8, and the depth is a little lighter (0.12 instead of 0.08
+  of the photo's own mean colour); the same in the five single 3D chain scenes.
+
+The same ten minutes before and after: the share of the picture's contrast that is smaller than eight pixels fell from 0.42 to
+0.34, the mean light rose from 0.19 to 0.23, and the large shapes are there to see.
+
+**The overlay's reason.**  The scene plan called a change of the overlay `music-calm` that a loaded model had caused: a
+musical trigger that came too early for itself (before 20 s) hung on it.  It is called `model` or `labs` now.
+
+**The preset editor** gives `texPast` a texture unit of its own; on unit 0 it would have shared one with a photo.

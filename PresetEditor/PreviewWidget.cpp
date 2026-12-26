@@ -529,6 +529,8 @@ void PreviewWidget::applyCommonUniforms( QOpenGLShaderProgram *p )
     p->setUniformValue( "texPhotoB0", 38 ); // the second photo: the second sample image in both slots
     p->setUniformValue( "texPhotoB1", 39 );
     p->setUniformValue( "photoBMix", 0.f );
+    p->setUniformValue( "texPast", 57 ); // the last seconds of a guest (LiveChamber::PastUnit): none here, and a unit
+                                         // of its own, for an array may not share one with a photo
     setDepthUniforms( p );
 
     // Everything a shader can read about the music (Source/AudioInputs.def), then by hand what is no single number.
