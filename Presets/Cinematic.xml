@@ -838,13 +838,6 @@
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="8" maxTimeSolo="20" interest="5" file="..\Scene2D\PuddleNeonReflections.frag" type="normal" mood="dark,psychedelic,dreamy" probability="0.45" complexity="7" gpuMs="0.41">
-    <rig preset="flat"/>
-    <float name="signsP" minValue="0" maxValue="1"></float>
-    <float name="rainP" minValue="0" maxValue="1"></float>
-    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
-    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
-  </TextureShader>
   <TextureShader minTimeSolo="8" maxTimeSolo="20" interest="4" file="..\Scene2D\CloisonneEnamelCells.frag" type="normal" mood="bright,psychedelic,calm" probability="0.45" complexity="6" gpuMs="0.34">
     <rig preset="flat"/>
     <float name="cellsP" minValue="0" maxValue="1"></float>
@@ -2543,112 +2536,112 @@
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="tintP" minValue="2.7" maxValue="3.1"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\MerchanterQuillanRoss.glb" model2="..\Models\MarginerLittleWren.glb" mood="dark,dreamy,energetic,space" voyage="far:MerchanterQuillanRoss,trouble:MerchanterQuillanRoss" probability="0.4" complexity="2" gpuMs="1.70">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\MerchanterQuillanRoss.glb" model2="..\Models\MarginerLittleWren.glb" mood="dark,dreamy,energetic,space" voyage="far:MerchanterQuillanRoss,trouble:MerchanterQuillanRoss" probability="0.4" complexity="2" gpuMs="1.70">
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="tintP" minValue="3.65" maxValue="4.15"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\CarrierMeridian.glb" model2="..\Models\MarginerThreadbare.glb" mood="dark,dreamy,energetic,space" voyage="far:CarrierMeridian,trouble:CarrierMeridian" probability="0.4" complexity="2" gpuMs="1.70">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\CarrierMeridian.glb" model2="..\Models\MarginerThreadbare.glb" mood="dark,dreamy,energetic,space" voyage="far:CarrierMeridian,trouble:CarrierMeridian" probability="0.4" complexity="2" gpuMs="1.70">
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="5.15" maxValue="5.65"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\OreCarrierBlackSeam.glb" model2="..\Models\MarginerOddPenny.glb" mood="dark,dreamy,energetic,space" voyage="far:OreCarrierBlackSeam,trouble:OreCarrierBlackSeam" probability="0.4" complexity="2" gpuMs="1.70">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\OreCarrierBlackSeam.glb" model2="..\Models\MarginerOddPenny.glb" mood="dark,dreamy,energetic,space" voyage="far:OreCarrierBlackSeam,trouble:OreCarrierBlackSeam" probability="0.4" complexity="2" gpuMs="1.70">
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="tintP" minValue="0.05" maxValue="0.55"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\LinerQueenOfHalloran.glb" model2="..\Models\MarginerSecondChance.glb" mood="dark,dreamy,energetic,space" voyage="far:LinerQueenOfHalloran,trouble:LinerQueenOfHalloran" probability="0.4" complexity="2" gpuMs="1.70">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\LinerQueenOfHalloran.glb" model2="..\Models\MarginerSecondChance.glb" mood="dark,dreamy,energetic,space" voyage="far:LinerQueenOfHalloran,trouble:LinerQueenOfHalloran" probability="0.4" complexity="2" gpuMs="1.70">
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="2.45" maxValue="2.95"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\CarrierVantage.glb" model2="..\Models\MarginerLittleWren.glb" mood="dark,dreamy,energetic,space" voyage="far:CarrierVantage,trouble:CarrierVantage" probability="0.4" complexity="2" gpuMs="1.70">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\CarrierVantage.glb" model2="..\Models\MarginerLittleWren.glb" mood="dark,dreamy,energetic,space" voyage="far:CarrierVantage,trouble:CarrierVantage" probability="0.4" complexity="2" gpuMs="1.70">
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="tintP" minValue="4.55" maxValue="5.05"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\MerchanterAdeleMarrow.glb" model2="..\Models\MarginerThreadbare.glb" mood="dark,dreamy,energetic,space" voyage="far:MerchanterAdeleMarrow,trouble:MerchanterAdeleMarrow" probability="0.4" complexity="2" gpuMs="1.70">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\MerchanterAdeleMarrow.glb" model2="..\Models\MarginerThreadbare.glb" mood="dark,dreamy,energetic,space" voyage="far:MerchanterAdeleMarrow,trouble:MerchanterAdeleMarrow" probability="0.4" complexity="2" gpuMs="1.70">
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="0.05" maxValue="0.55"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\HaulerTamsinGray.glb" model2="..\Models\MarginerLittleWren.glb" mood="dark,dreamy,energetic,space" voyage="far:HaulerTamsinGray,trouble:HaulerTamsinGray" probability="0" complexity="2" gpuMs="1.70">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\HaulerTamsinGray.glb" model2="..\Models\MarginerLittleWren.glb" mood="dark,dreamy,energetic,space" voyage="far:HaulerTamsinGray,trouble:HaulerTamsinGray" probability="0" complexity="2" gpuMs="1.70">
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="tintP" minValue="3.65" maxValue="4.15"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\TankerBlueLedger.glb" model2="..\Models\MarginerOddPenny.glb" mood="dark,dreamy,energetic,space" voyage="far:TankerBlueLedger,trouble:TankerBlueLedger" probability="0" complexity="2" gpuMs="1.70">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\TankerBlueLedger.glb" model2="..\Models\MarginerOddPenny.glb" mood="dark,dreamy,energetic,space" voyage="far:TankerBlueLedger,trouble:TankerBlueLedger" probability="0" complexity="2" gpuMs="1.70">
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="tintP" minValue="0.05" maxValue="0.55"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOxbowNine.glb" model2="..\Models\MarginerLittleWren.glb" mood="dark,dreamy,energetic,space" voyage="far:HaulerOxbowNine,trouble:HaulerOxbowNine" probability="0" complexity="2" gpuMs="1.70">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOxbowNine.glb" model2="..\Models\MarginerLittleWren.glb" mood="dark,dreamy,energetic,space" voyage="far:HaulerOxbowNine,trouble:HaulerOxbowNine" probability="0" complexity="2" gpuMs="1.70">
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="tintP" minValue="4.55" maxValue="5.05"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\HaulerNorthwardLine.glb" model2="..\Models\MarginerLittleWren.glb" mood="dark,dreamy,energetic,space" voyage="far:HaulerNorthwardLine,trouble:HaulerNorthwardLine" probability="0" complexity="2" gpuMs="1.70">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\HaulerNorthwardLine.glb" model2="..\Models\MarginerLittleWren.glb" mood="dark,dreamy,energetic,space" voyage="far:HaulerNorthwardLine,trouble:HaulerNorthwardLine" probability="0" complexity="2" gpuMs="1.70">
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="tintP" minValue="4.55" maxValue="5.05"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\SurveyFartherShore.glb" model2="..\Models\MarginerThreadbare.glb" mood="dark,dreamy,energetic,space" voyage="far:SurveyFartherShore,trouble:SurveyFartherShore" probability="0" complexity="2" gpuMs="1.70">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\SurveyFartherShore.glb" model2="..\Models\MarginerThreadbare.glb" mood="dark,dreamy,energetic,space" voyage="far:SurveyFartherShore,trouble:SurveyFartherShore" probability="0" complexity="2" gpuMs="1.70">
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="0.05" maxValue="0.55"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\MerchanterLongPatience.glb" model2="..\Models\MarginerLittleWren.glb" mood="dark,dreamy,energetic,space" voyage="far:MerchanterLongPatience,trouble:MerchanterLongPatience" probability="0" complexity="2" gpuMs="1.70">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\MerchanterLongPatience.glb" model2="..\Models\MarginerLittleWren.glb" mood="dark,dreamy,energetic,space" voyage="far:MerchanterLongPatience,trouble:MerchanterLongPatience" probability="0" complexity="2" gpuMs="1.70">
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="tintP" minValue="3.65" maxValue="4.15"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\MerchanterLanternOfVire.glb" model2="..\Models\MarginerThreadbare.glb" mood="dark,dreamy,energetic,space" voyage="far:MerchanterLanternOfVire,trouble:MerchanterLanternOfVire" probability="0" complexity="2" gpuMs="1.70">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\MerchanterLanternOfVire.glb" model2="..\Models\MarginerThreadbare.glb" mood="dark,dreamy,energetic,space" voyage="far:MerchanterLanternOfVire,trouble:MerchanterLanternOfVire" probability="0" complexity="2" gpuMs="1.70">
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="5.15" maxValue="5.65"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\LinerCasselmoor.glb" model2="..\Models\MarginerOddPenny.glb" mood="dark,dreamy,energetic,space" voyage="far:LinerCasselmoor,trouble:LinerCasselmoor" probability="0" complexity="2" gpuMs="1.70">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\LinerCasselmoor.glb" model2="..\Models\MarginerOddPenny.glb" mood="dark,dreamy,energetic,space" voyage="far:LinerCasselmoor,trouble:LinerCasselmoor" probability="0" complexity="2" gpuMs="1.70">
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="tintP" minValue="0.05" maxValue="0.55"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOxbowNine.glb" model2="..\Models\MerchanterQuillanRoss.glb" mood="dark,dreamy,energetic,space" voyage="meet:HaulerOxbowNine+MerchanterQuillanRoss" probability="0" complexity="2" gpuMs="1.70">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOxbowNine.glb" model2="..\Models\MerchanterQuillanRoss.glb" mood="dark,dreamy,energetic,space" voyage="meet:HaulerOxbowNine+MerchanterQuillanRoss" probability="0" complexity="2" gpuMs="1.70">
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="tintP" minValue="3.65" maxValue="4.15"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\OreCarrierBlackSeam.glb" model2="..\Models\MerchanterQuillanRoss.glb" mood="dark,dreamy,energetic,space" voyage="meet:OreCarrierBlackSeam+MerchanterQuillanRoss" probability="0" complexity="2" gpuMs="1.70">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\OreCarrierBlackSeam.glb" model2="..\Models\MerchanterQuillanRoss.glb" mood="dark,dreamy,energetic,space" voyage="meet:OreCarrierBlackSeam+MerchanterQuillanRoss" probability="0" complexity="2" gpuMs="1.70">
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="5.15" maxValue="5.65"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\OreCarrierBlackSeam.glb" model2="..\Models\HaulerTamsinGray.glb" mood="dark,dreamy,energetic,space" voyage="meet:OreCarrierBlackSeam+HaulerTamsinGray" probability="0" complexity="2" gpuMs="1.70">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\OreCarrierBlackSeam.glb" model2="..\Models\HaulerTamsinGray.glb" mood="dark,dreamy,energetic,space" voyage="meet:OreCarrierBlackSeam+HaulerTamsinGray" probability="0" complexity="2" gpuMs="1.70">
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="tintP" minValue="0.05" maxValue="0.55"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\HaulerNorthwardLine.glb" model2="..\Models\MerchanterLanternOfVire.glb" mood="dark,dreamy,energetic,space" voyage="meet:HaulerNorthwardLine+MerchanterLanternOfVire" probability="0" complexity="2" gpuMs="1.70">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\HaulerNorthwardLine.glb" model2="..\Models\MerchanterLanternOfVire.glb" mood="dark,dreamy,energetic,space" voyage="meet:HaulerNorthwardLine+MerchanterLanternOfVire" probability="0" complexity="2" gpuMs="1.70">
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="2.35" maxValue="2.85"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\CarrierMeridian.glb" model2="..\Models\SurveyFartherShore.glb" mood="dark,dreamy,energetic,space" voyage="meet:CarrierMeridian+SurveyFartherShore" probability="0" complexity="2" gpuMs="1.70">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\CarrierMeridian.glb" model2="..\Models\SurveyFartherShore.glb" mood="dark,dreamy,energetic,space" voyage="meet:CarrierMeridian+SurveyFartherShore" probability="0" complexity="2" gpuMs="1.70">
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="tintP" minValue="3.65" maxValue="4.15"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\TankerBlueLedger.glb" model2="..\Models\SurveyFartherShore.glb" mood="dark,dreamy,energetic,space" voyage="meet:TankerBlueLedger+SurveyFartherShore" probability="0" complexity="2" gpuMs="1.70">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\TankerBlueLedger.glb" model2="..\Models\SurveyFartherShore.glb" mood="dark,dreamy,energetic,space" voyage="meet:TankerBlueLedger+SurveyFartherShore" probability="0" complexity="2" gpuMs="1.70">
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="5.15" maxValue="5.65"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\TankerBlueLedger.glb" model2="..\Models\MerchanterLongPatience.glb" mood="dark,dreamy,energetic,space" voyage="meet:TankerBlueLedger+MerchanterLongPatience" probability="0" complexity="2" gpuMs="1.70">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\TankerBlueLedger.glb" model2="..\Models\MerchanterLongPatience.glb" mood="dark,dreamy,energetic,space" voyage="meet:TankerBlueLedger+MerchanterLongPatience" probability="0" complexity="2" gpuMs="1.70">
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="tintP" minValue="0.05" maxValue="0.55"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\LinerCasselmoor.glb" model2="..\Models\MerchanterLongPatience.glb" mood="dark,dreamy,energetic,space" voyage="meet:LinerCasselmoor+MerchanterLongPatience" probability="0" complexity="2" gpuMs="1.70">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\StormPassage.frag" type="scene3d" geom="mesh" model="..\Models\LinerCasselmoor.glb" model2="..\Models\MerchanterLongPatience.glb" mood="dark,dreamy,energetic,space" voyage="meet:LinerCasselmoor+MerchanterLongPatience" probability="0" complexity="2" gpuMs="1.70">
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="2.45" maxValue="2.95"></float>
@@ -2703,63 +2696,63 @@
     <float name="tintP" minValue="3" maxValue="3.4"></float>
     <float name="wetP" minValue="0.9" maxValue="1"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\DarkMass.frag" type="scene3d" geom="mesh" model="..\Models\HaulerTamsinGray.glb" instances="6" mood="dark,dreamy,space" voyage="far:HaulerTamsinGray" probability="0.4" complexity="2" gpuMs="0.58">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\DarkMass.frag" type="scene3d" geom="mesh" model="..\Models\HaulerTamsinGray.glb" instances="6" mood="dark,dreamy,space" voyage="far:HaulerTamsinGray" probability="0.4" complexity="2" gpuMs="0.58">
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="3.35" maxValue="3.85"></float>
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\DarkMass.frag" type="scene3d" geom="mesh" model="..\Models\OreCarrierBlackSeam.glb" instances="6" mood="dark,dreamy,space" voyage="far:OreCarrierBlackSeam" probability="0.4" complexity="2" gpuMs="0.58">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\DarkMass.frag" type="scene3d" geom="mesh" model="..\Models\OreCarrierBlackSeam.glb" instances="6" mood="dark,dreamy,space" voyage="far:OreCarrierBlackSeam" probability="0.4" complexity="2" gpuMs="0.58">
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="2.75" maxValue="3.25"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\DarkMass.frag" type="scene3d" geom="mesh" model="..\Models\HaulerNorthwardLine.glb" instances="5" mood="dark,dreamy,space" voyage="far:HaulerNorthwardLine" probability="0.4" complexity="2" gpuMs="0.58">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\DarkMass.frag" type="scene3d" geom="mesh" model="..\Models\HaulerNorthwardLine.glb" instances="5" mood="dark,dreamy,space" voyage="far:HaulerNorthwardLine" probability="0.4" complexity="2" gpuMs="0.58">
     <float name="viewP" minValue="2" maxValue="2"></float>
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="4.95" maxValue="5.45"></float>
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\DarkMass.frag" type="scene3d" geom="mesh" model="..\Models\MerchanterQuillanRoss.glb" instances="4" mood="dark,dreamy,space" voyage="far:MerchanterQuillanRoss" probability="0.4" complexity="2" gpuMs="0.58">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\DarkMass.frag" type="scene3d" geom="mesh" model="..\Models\MerchanterQuillanRoss.glb" instances="4" mood="dark,dreamy,space" voyage="far:MerchanterQuillanRoss" probability="0.4" complexity="2" gpuMs="0.58">
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="4.55" maxValue="5.05"></float>
     <expr name="hueP" formula="chromaHue + seed3*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\DarkMass.frag" type="scene3d" geom="mesh" model="..\Models\CarrierVantage.glb" instances="5" mood="dark,dreamy,space" voyage="far:CarrierVantage" probability="0.4" complexity="2" gpuMs="0.58">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\DarkMass.frag" type="scene3d" geom="mesh" model="..\Models\CarrierVantage.glb" instances="5" mood="dark,dreamy,space" voyage="far:CarrierVantage" probability="0.4" complexity="2" gpuMs="0.58">
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="4.95" maxValue="5.45"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\DarkMass.frag" type="scene3d" geom="mesh" model="..\Models\TankerBlueLedger.glb" instances="6" mood="dark,dreamy,space" voyage="far:TankerBlueLedger" probability="0.4" complexity="2" gpuMs="0.58">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\DarkMass.frag" type="scene3d" geom="mesh" model="..\Models\TankerBlueLedger.glb" instances="6" mood="dark,dreamy,space" voyage="far:TankerBlueLedger" probability="0.4" complexity="2" gpuMs="0.58">
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="3.35" maxValue="3.85"></float>
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\DarkMass.frag" type="scene3d" geom="mesh" model="..\Models\MerchanterLanternOfVire.glb" instances="6" mood="dark,dreamy,space" voyage="far:MerchanterLanternOfVire" probability="0.4" complexity="2" gpuMs="0.58">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\DarkMass.frag" type="scene3d" geom="mesh" model="..\Models\MerchanterLanternOfVire.glb" instances="6" mood="dark,dreamy,space" voyage="far:MerchanterLanternOfVire" probability="0.4" complexity="2" gpuMs="0.58">
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="4.05" maxValue="4.55"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\DarkMass.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" instances="5" mood="dark,dreamy,space" route="far:HaulerOttolineDray" probability="0.4" complexity="2" gpuMs="0.60">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\DarkMass.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" instances="5" mood="dark,dreamy,space" route="far:HaulerOttolineDray" probability="0.4" complexity="2" gpuMs="0.60">
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="3.95" maxValue="4.45"></float>
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\DarkMass.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOxbowNine.glb" instances="4" mood="dark,dreamy,space" voyage="far:HaulerOxbowNine" probability="0" complexity="2" gpuMs="0.58">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\DarkMass.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOxbowNine.glb" instances="4" mood="dark,dreamy,space" voyage="far:HaulerOxbowNine" probability="0" complexity="2" gpuMs="0.58">
     <float name="viewP" minValue="2" maxValue="2"></float>
     <float name="sizeP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="0.15" maxValue="0.65"></float>
@@ -2786,42 +2779,42 @@
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="2.75" maxValue="3.25"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\RunningDark.frag" type="scene3d" geom="mesh" model="..\Models\FlotillaLastOut.glb" instances="3" mood="dark,dreamy,space" voyage="adrift:*" probability="0.4" complexity="7" gpuMs="0.84">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\RunningDark.frag" type="scene3d" geom="mesh" model="..\Models\FlotillaLastOut.glb" instances="3" mood="dark,dreamy,space" voyage="adrift:*" probability="0.4" complexity="7" gpuMs="0.84">
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="kindP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="3.55" maxValue="4.05"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\RunningDark.frag" type="scene3d" geom="mesh" model="..\Models\FlotillaNoHarbour.glb" instances="3" mood="dark,dreamy,space" voyage="adrift:*" probability="0.4" complexity="7" gpuMs="0.84">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\RunningDark.frag" type="scene3d" geom="mesh" model="..\Models\FlotillaNoHarbour.glb" instances="3" mood="dark,dreamy,space" voyage="adrift:*" probability="0.4" complexity="7" gpuMs="0.84">
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="kindP" minValue="0" maxValue="0"></float>
     <float name="tintP" minValue="3.55" maxValue="4.05"></float>
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\RunningDark.frag" type="scene3d" geom="mesh" model="..\Models\FlotillaLastOut.glb" instances="3" mood="dark,dreamy,space" voyage="adrift:*" probability="0.4" complexity="7" gpuMs="0.84">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\RunningDark.frag" type="scene3d" geom="mesh" model="..\Models\FlotillaLastOut.glb" instances="3" mood="dark,dreamy,space" voyage="adrift:*" probability="0.4" complexity="7" gpuMs="0.84">
     <float name="viewP" minValue="2" maxValue="2"></float>
     <float name="kindP" minValue="2" maxValue="2"></float>
     <float name="tintP" minValue="4.55" maxValue="5.05"></float>
     <expr name="hueP" formula="chromaHue + seed3*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\RunningDark.frag" type="scene3d" geom="mesh" model="..\Models\FlotillaNoHarbour.glb" instances="3" mood="dark,dreamy,space" voyage="adrift:*" probability="0.4" complexity="7" gpuMs="0.84">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\RunningDark.frag" type="scene3d" geom="mesh" model="..\Models\FlotillaNoHarbour.glb" instances="3" mood="dark,dreamy,space" voyage="adrift:*" probability="0.4" complexity="7" gpuMs="0.84">
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="kindP" minValue="2" maxValue="2"></float>
     <float name="tintP" minValue="0.15" maxValue="0.65"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\RunningDark.frag" type="scene3d" geom="mesh" model="..\Models\FlotillaLastOut.glb" instances="3" mood="dark,dreamy,space" voyage="adrift:*" probability="0.4" complexity="7" gpuMs="0.84">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\RunningDark.frag" type="scene3d" geom="mesh" model="..\Models\FlotillaLastOut.glb" instances="3" mood="dark,dreamy,space" voyage="adrift:*" probability="0.4" complexity="7" gpuMs="0.84">
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="kindP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="5.15" maxValue="5.65"></float>
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\RunningDark.frag" type="scene3d" geom="mesh" model="..\Models\FlotillaNoHarbour.glb" instances="3" mood="dark,dreamy,space" voyage="adrift:*" probability="0.4" complexity="7" gpuMs="0.84">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\RunningDark.frag" type="scene3d" geom="mesh" model="..\Models\FlotillaNoHarbour.glb" instances="3" mood="dark,dreamy,space" voyage="adrift:*" probability="0.4" complexity="7" gpuMs="0.84">
     <float name="viewP" minValue="2" maxValue="2"></float>
     <float name="kindP" minValue="0" maxValue="0"></float>
     <float name="tintP" minValue="2.75" maxValue="3.25"></float>
@@ -3855,35 +3848,35 @@
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="9" file="..\Scene3D\OrbitalFair.frag" type="scene3d" geom="mesh" model="..\Models\FairLanternBrothers.glb" mood="bright,energetic,space" voyage="depart:*,arrive:*" probability="0.4" complexity="6" gpuMs="0.62">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="9" file="..\Scene3D\OrbitalFair.frag" type="scene3d" geom="mesh" model="..\Models\FairLanternBrothers.glb" mood="bright,energetic,space" voyage="depart:*,arrive:*" probability="0.4" complexity="6" gpuMs="0.62">
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="kindP" minValue="0" maxValue="0"></float>
     <float name="tintP" minValue="3.55" maxValue="4.05"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="9" file="..\Scene3D\OrbitalFair.frag" type="scene3d" geom="mesh" model="..\Models\FairLanternBrothers.glb" mood="bright,energetic,space" voyage="depart:*,arrive:*" probability="0.4" complexity="6" gpuMs="0.62">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="9" file="..\Scene3D\OrbitalFair.frag" type="scene3d" geom="mesh" model="..\Models\FairLanternBrothers.glb" mood="bright,energetic,space" voyage="depart:*,arrive:*" probability="0.4" complexity="6" gpuMs="0.62">
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="kindP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="4.55" maxValue="5.05"></float>
     <expr name="hueP" formula="chromaHue + seed2*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="9" file="..\Scene3D\OrbitalFair.frag" type="scene3d" geom="mesh" model="..\Models\FairLanternBrothers.glb" mood="bright,energetic,space" voyage="depart:*,arrive:*" probability="0.4" complexity="6" gpuMs="0.62">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="9" file="..\Scene3D\OrbitalFair.frag" type="scene3d" geom="mesh" model="..\Models\FairLanternBrothers.glb" mood="bright,energetic,space" voyage="depart:*,arrive:*" probability="0.4" complexity="6" gpuMs="0.62">
     <float name="viewP" minValue="2" maxValue="2"></float>
     <float name="kindP" minValue="2" maxValue="2"></float>
     <float name="tintP" minValue="0.05" maxValue="0.55"></float>
     <expr name="hueP" formula="chromaHue + seed3*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="9" file="..\Scene3D\OrbitalFair.frag" type="scene3d" geom="mesh" model="..\Models\FairLanternBrothers.glb" mood="bright,energetic,space" voyage="depart:*,arrive:*" probability="0.4" complexity="6" gpuMs="0.62">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="9" file="..\Scene3D\OrbitalFair.frag" type="scene3d" geom="mesh" model="..\Models\FairLanternBrothers.glb" mood="bright,energetic,space" voyage="depart:*,arrive:*" probability="0.4" complexity="6" gpuMs="0.62">
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="kindP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="5.25" maxValue="5.75"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="9" file="..\Scene3D\OrbitalFair.frag" type="scene3d" geom="mesh" model="..\Models\FairLanternBrothers.glb" mood="bright,energetic,space" voyage="depart:*,arrive:*" probability="0.4" complexity="6" gpuMs="0.62">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="9" file="..\Scene3D\OrbitalFair.frag" type="scene3d" geom="mesh" model="..\Models\FairLanternBrothers.glb" mood="bright,energetic,space" voyage="depart:*,arrive:*" probability="0.4" complexity="6" gpuMs="0.62">
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="kindP" minValue="0" maxValue="0"></float>
     <float name="tintP" minValue="2.55" maxValue="3.05"></float>
@@ -4086,7 +4079,7 @@
     <float name="seaP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="-0.12" maxValue="0.16"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="9" file="..\Scene3D\CollisionCathedral.frag" type="scene3d" geom="mesh" model="..\Models\DetectorSector.glb" model2="..\Models\CavernBay.glb" instances="12" mood="dark,dreamy,space" probability="0.4" complexity="8" gpuMs="0.42">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="9" file="..\Scene3D\CollisionCathedral.frag" type="scene3d" geom="mesh" model="..\Models\DetectorSector.glb" model2="..\Models\CavernBay.glb" instances="12" mood="dark,dreamy,space" probability="0.4" complexity="8" gpuMs="0.42">
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="orderP" minValue="2" maxValue="2"></float>
     <float name="paintP" minValue="0" maxValue="0"></float>
@@ -4094,7 +4087,7 @@
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="9" file="..\Scene3D\CollisionCathedral.frag" type="scene3d" geom="mesh" model="..\Models\DetectorSector.glb" model2="..\Models\CavernBay.glb" instances="12" mood="dark,electronic,psychedelic" probability="0.4" complexity="8" gpuMs="0.42">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="9" file="..\Scene3D\CollisionCathedral.frag" type="scene3d" geom="mesh" model="..\Models\DetectorSector.glb" model2="..\Models\CavernBay.glb" instances="12" mood="dark,electronic,psychedelic" probability="0.4" complexity="8" gpuMs="0.42">
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="orderP" minValue="2" maxValue="2"></float>
     <float name="paintP" minValue="0" maxValue="0"></float>
@@ -4102,7 +4095,7 @@
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="9" file="..\Scene3D\CollisionCathedral.frag" type="scene3d" geom="mesh" model="..\Models\DetectorSector.glb" model2="..\Models\CavernBay.glb" instances="12" mood="electronic,psychedelic,energetic" probability="0.4" complexity="8" gpuMs="0.42">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="9" file="..\Scene3D\CollisionCathedral.frag" type="scene3d" geom="mesh" model="..\Models\DetectorSector.glb" model2="..\Models\CavernBay.glb" instances="12" mood="electronic,psychedelic,energetic" probability="0.4" complexity="8" gpuMs="0.42">
     <float name="viewP" minValue="2" maxValue="2"></float>
     <float name="orderP" minValue="1" maxValue="1"></float>
     <float name="paintP" minValue="0" maxValue="0"></float>
@@ -4110,7 +4103,7 @@
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="9" file="..\Scene3D\CollisionCathedral.frag" type="scene3d" geom="mesh" model="..\Models\DetectorSector.glb" model2="..\Models\CavernBay.glb" instances="12" mood="electronic,psychedelic,space" probability="0.4" complexity="8" gpuMs="0.42">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="9" file="..\Scene3D\CollisionCathedral.frag" type="scene3d" geom="mesh" model="..\Models\DetectorSector.glb" model2="..\Models\CavernBay.glb" instances="12" mood="electronic,psychedelic,space" probability="0.4" complexity="8" gpuMs="0.42">
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="orderP" minValue="1" maxValue="1"></float>
     <float name="paintP" minValue="3.3" maxValue="3.6"></float>
@@ -4118,7 +4111,7 @@
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="9" file="..\Scene3D\CollisionCathedral.frag" type="scene3d" geom="mesh" model="..\Models\DetectorSector.glb" model2="..\Models\CavernBay.glb" instances="12" mood="dark,dreamy,cinematic" probability="0.4" complexity="8" gpuMs="0.42">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="9" file="..\Scene3D\CollisionCathedral.frag" type="scene3d" geom="mesh" model="..\Models\DetectorSector.glb" model2="..\Models\CavernBay.glb" instances="12" mood="dark,dreamy,cinematic" probability="0.4" complexity="8" gpuMs="0.42">
     <float name="viewP" minValue="4" maxValue="4"></float>
     <float name="orderP" minValue="1" maxValue="1"></float>
     <float name="paintP" minValue="0" maxValue="0"></float>
@@ -4126,7 +4119,7 @@
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="9" file="..\Scene3D\CollisionCathedral.frag" type="scene3d" geom="mesh" model="..\Models\DetectorSector.glb" model2="..\Models\CavernBay.glb" instances="12" mood="electronic,energetic,space" probability="0.4" complexity="8" gpuMs="0.42">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="9" file="..\Scene3D\CollisionCathedral.frag" type="scene3d" geom="mesh" model="..\Models\DetectorSector.glb" model2="..\Models\CavernBay.glb" instances="12" mood="electronic,energetic,space" probability="0.4" complexity="8" gpuMs="0.42">
     <float name="viewP" minValue="2" maxValue="2"></float>
     <float name="orderP" minValue="0" maxValue="0"></float>
     <float name="paintP" minValue="3.5" maxValue="3.8"></float>
@@ -4577,7 +4570,7 @@
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\\Scene2D\\SeaStacksFlight.frag" type="normal" mood="calm,dreamy,bright" probability="0.45" complexity="2" gpuMs="2.21">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\\Scene2D\\SeaStacksFlight.frag" type="normal" mood="calm,dreamy,bright" probability="0.45" complexity="2" gpuMs="2.21">
     <rig preset="flat"/>
     <float name="stacksP" minValue="0" maxValue="1"></float>
     <float name="hazeP" minValue="0" maxValue="1"></float>
@@ -4659,7 +4652,7 @@
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\\Scene2D\\SagradaForestNave.frag" type="normal" mood="dreamy,calm,bright" probability="0.2" complexity="7" gpuMs="0.50">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\\Scene2D\\SagradaForestNave.frag" type="normal" mood="dreamy,calm,bright" probability="0.2" complexity="7" gpuMs="0.50">
     <rig preset="flat"/>
     <float name="branchP" minValue="0" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
@@ -6029,7 +6022,16 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
     <expr name="voiceP" formula="1"/>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="9" file="..\\Scene2D\\KaleidoDeepSky.frag" type="normal" mood="dark,space,calm" probability="0.45" complexity="4">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="10" file="..\\Scene2D\\KaleidoMirrorDoors.frag" type="normal" mood="psychedelic,dreamy" probability="0.45" complexity="5">
+    <rig preset="flat"/>
+    <float name="tubeP" minValue="0" maxValue="1"></float>
+    <float name="doorP" minValue="0" maxValue="1"></float>
+    <float name="pieceP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+    <expr name="voiceP" formula="1"/>
+  </TextureShader>
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="9" file="..\\Scene2D\\KaleidoDeepSky.frag" type="normal" mood="dark,space,calm" probability="0.45" complexity="4">
     <rig preset="flat"/>
     <float name="tubeP" minValue="0" maxValue="1"></float>
     <float name="cellP" minValue="0" maxValue="1"></float>
@@ -6143,42 +6145,42 @@
     <float name="hueP" minValue="0" maxValue="6.28"></float>
     <float name="tintP" minValue="-0.25" maxValue="0.25"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="9" file="..\Scene3D\FlapCanyon.frag" type="scene3d" geom="mesh" model="..\Models\FlapPanel.glb" instances="270" mood="dark,electronic,cinematic" probability="0.4" complexity="6">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="9" file="..\Scene3D\FlapCanyon.frag" type="scene3d" geom="mesh" model="..\Models\FlapPanel.glb" instances="270" mood="dark,electronic,cinematic" probability="0.4" complexity="6">
     <float name="formP" minValue="0" maxValue="0"></float>
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="waveP" minValue="0" maxValue="0"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="9" file="..\Scene3D\FlapCanyon.frag" type="scene3d" geom="mesh" model="..\Models\FlapPanel.glb" instances="270" mood="dark,electronic,psychedelic" probability="0.4" complexity="6">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="9" file="..\Scene3D\FlapCanyon.frag" type="scene3d" geom="mesh" model="..\Models\FlapPanel.glb" instances="270" mood="dark,electronic,psychedelic" probability="0.4" complexity="6">
     <float name="formP" minValue="0" maxValue="0"></float>
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="waveP" minValue="2" maxValue="2"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="9" file="..\Scene3D\FlapCanyon.frag" type="scene3d" geom="mesh" model="..\Models\FlapPanel.glb" instances="270" mood="dark,electronic,energetic" probability="0.4" complexity="6">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="9" file="..\Scene3D\FlapCanyon.frag" type="scene3d" geom="mesh" model="..\Models\FlapPanel.glb" instances="270" mood="dark,electronic,energetic" probability="0.4" complexity="6">
     <float name="formP" minValue="0" maxValue="0"></float>
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="waveP" minValue="1" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="9" file="..\Scene3D\FlapCanyon.frag" type="scene3d" geom="mesh" model="..\Models\FlapPanel.glb" instances="270" mood="electronic,psychedelic,dark" probability="0.4" complexity="6">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="9" file="..\Scene3D\FlapCanyon.frag" type="scene3d" geom="mesh" model="..\Models\FlapPanel.glb" instances="270" mood="electronic,psychedelic,dark" probability="0.4" complexity="6">
     <float name="formP" minValue="1" maxValue="1"></float>
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="waveP" minValue="3" maxValue="3"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="9" file="..\Scene3D\FlapCanyon.frag" type="scene3d" geom="mesh" model="..\Models\FlapPanel.glb" instances="270" mood="dark,electronic,dreamy" probability="0.4" complexity="6">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="9" file="..\Scene3D\FlapCanyon.frag" type="scene3d" geom="mesh" model="..\Models\FlapPanel.glb" instances="270" mood="dark,electronic,dreamy" probability="0.4" complexity="6">
     <float name="formP" minValue="2" maxValue="2"></float>
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="waveP" minValue="1" maxValue="1"></float>
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="9" file="..\Scene3D\FlapCanyon.frag" type="scene3d" geom="mesh" model="..\Models\FlapPanel.glb" instances="270" mood="electronic,cinematic,dark" probability="0.4" complexity="6">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="9" file="..\Scene3D\FlapCanyon.frag" type="scene3d" geom="mesh" model="..\Models\FlapPanel.glb" instances="270" mood="electronic,cinematic,dark" probability="0.4" complexity="6">
     <float name="formP" minValue="2" maxValue="2"></float>
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="waveP" minValue="3" maxValue="3"></float>
@@ -6265,41 +6267,41 @@
     <expr name="hueP" formula="chromaHue + seed1*6.28"/>
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\BerthParting.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" model2="..\Models\BerthLantryTwentySeven.glb" mood="calm,dark,space" route="1:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\BerthParting.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" model2="..\Models\BerthLantryTwentySeven.glb" mood="calm,dark,space" route="1:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="tintP" minValue="3.6" maxValue="4.1"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\BerthParting.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" model2="..\Models\BerthLantryTwentySeven.glb" mood="calm,dark,space" route="1:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\BerthParting.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" model2="..\Models\BerthLantryTwentySeven.glb" mood="calm,dark,space" route="1:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="0.2" maxValue="0.7"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\BerthParting.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" model2="..\Models\BerthLantryTwentySeven.glb" mood="calm,dark,space" route="1:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\BerthParting.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" model2="..\Models\BerthLantryTwentySeven.glb" mood="calm,dark,space" route="1:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
     <float name="viewP" minValue="2" maxValue="2"></float>
     <float name="tintP" minValue="0.5" maxValue="1"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\LongTow.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" model2="..\Models\TugCorrieBell.glb" instances="4" mood="calm,dark,space" route="2:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\LongTow.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" model2="..\Models\TugCorrieBell.glb" instances="4" mood="calm,dark,space" route="2:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="tintP" minValue="3.7" maxValue="4.2"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\LongTow.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" model2="..\Models\TugCorrieBell.glb" instances="4" mood="calm,dark,space" route="2:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\LongTow.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" model2="..\Models\TugCorrieBell.glb" instances="4" mood="calm,dark,space" route="2:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="0.3" maxValue="0.8"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\LongTow.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" model2="..\Models\TugCorrieBell.glb" instances="4" mood="calm,dark,space" route="2:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\LongTow.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" model2="..\Models\TugCorrieBell.glb" instances="4" mood="calm,dark,space" route="2:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
     <float name="viewP" minValue="2" maxValue="2"></float>
     <float name="tintP" minValue="5.2" maxValue="5.7"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\RingCorridor.frag" type="scene3d" geom="mesh" model="..\Models\PassageOttolineDray.glb" instances="3" mood="calm,dark,space" route="3:HaulerOttolineDray" probability="0.4" complexity="7" gpuMs="0.60">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\RingCorridor.frag" type="scene3d" geom="mesh" model="..\Models\PassageOttolineDray.glb" instances="3" mood="calm,dark,space" route="3:HaulerOttolineDray" probability="0.4" complexity="7" gpuMs="0.60">
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="dirP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="3.6" maxValue="4.1"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\RingCorridor.frag" type="scene3d" geom="mesh" model="..\Models\PassageOttolineDray.glb" instances="3" mood="calm,dark,space" route="3:HaulerOttolineDray" probability="0.4" complexity="7" gpuMs="0.60">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\RingCorridor.frag" type="scene3d" geom="mesh" model="..\Models\PassageOttolineDray.glb" instances="3" mood="calm,dark,space" route="3:HaulerOttolineDray" probability="0.4" complexity="7" gpuMs="0.60">
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="dirP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="0.3" maxValue="0.8"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\RingCorridor.frag" type="scene3d" geom="mesh" model="..\Models\PassageOttolineDray.glb" instances="3" mood="calm,dark,space" route="3:HaulerOttolineDray" probability="0.4" complexity="7" gpuMs="0.60">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\RingCorridor.frag" type="scene3d" geom="mesh" model="..\Models\PassageOttolineDray.glb" instances="3" mood="calm,dark,space" route="3:HaulerOttolineDray" probability="0.4" complexity="7" gpuMs="0.60">
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="dirP" minValue="-1" maxValue="-1"></float>
     <float name="tintP" minValue="5" maxValue="5.5"></float>
@@ -6328,27 +6330,27 @@
     <float name="viewP" minValue="2" maxValue="2"></float>
     <float name="tintP" minValue="4.9" maxValue="5.4"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\BetweenStars.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" instances="5" mood="dark,dreamy,space" route="6:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\BetweenStars.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" instances="5" mood="dark,dreamy,space" route="6:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="tintP" minValue="4.6" maxValue="5.1"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\BetweenStars.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" instances="5" mood="dark,dreamy,space" route="6:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\BetweenStars.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" instances="5" mood="dark,dreamy,space" route="6:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="2.9" maxValue="3.4"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\BetweenStars.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" instances="5" mood="dark,dreamy,space" route="6:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\BetweenStars.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" instances="5" mood="dark,dreamy,space" route="6:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
     <float name="viewP" minValue="2" maxValue="2"></float>
     <float name="tintP" minValue="5.4" maxValue="5.9"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\RingWaking.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" mood="calm,dark,space" route="7:HaulerOttolineDray" probability="0.4" complexity="6" gpuMs="0.60">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\RingWaking.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" mood="calm,dark,space" route="7:HaulerOttolineDray" probability="0.4" complexity="6" gpuMs="0.60">
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="tintP" minValue="0.4" maxValue="0.9"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\RingWaking.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" mood="calm,dark,space" route="7:HaulerOttolineDray" probability="0.4" complexity="6" gpuMs="0.60">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\RingWaking.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" mood="calm,dark,space" route="7:HaulerOttolineDray" probability="0.4" complexity="6" gpuMs="0.60">
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="3.7" maxValue="4.2"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\RingWaking.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" mood="calm,dark,space" route="7:HaulerOttolineDray" probability="0.4" complexity="6" gpuMs="0.60">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\RingWaking.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" mood="calm,dark,space" route="7:HaulerOttolineDray" probability="0.4" complexity="6" gpuMs="0.60">
     <float name="viewP" minValue="2" maxValue="2"></float>
     <float name="tintP" minValue="4.8" maxValue="5.3"></float>
   </TextureShader>
@@ -6367,27 +6369,27 @@
     <float name="phaseP" minValue="0.2" maxValue="0.4"></float>
     <float name="tintP" minValue="0.1" maxValue="0.5"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\CanStream.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" model2="..\Models\HoldTolliversTurn.glb" mood="calm,dark,space" route="9:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\CanStream.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" model2="..\Models\HoldTolliversTurn.glb" mood="calm,dark,space" route="9:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="tintP" minValue="3.6" maxValue="4.1"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\CanStream.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" model2="..\Models\HoldTolliversTurn.glb" mood="calm,dark,space" route="9:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\CanStream.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" model2="..\Models\HoldTolliversTurn.glb" mood="calm,dark,space" route="9:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="0.3" maxValue="0.8"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\CanStream.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" model2="..\Models\HoldTolliversTurn.glb" mood="calm,dark,space" route="9:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\CanStream.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" model2="..\Models\HoldTolliversTurn.glb" mood="calm,dark,space" route="9:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
     <float name="viewP" minValue="2" maxValue="2"></float>
     <float name="tintP" minValue="4.9" maxValue="5.4"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\EmptyRibs.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDrayEmpty.glb" mood="calm,dark,space" route="10:HaulerOttolineDray" probability="0.4" complexity="7" gpuMs="0.60">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\EmptyRibs.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDrayEmpty.glb" mood="calm,dark,space" route="10:HaulerOttolineDray" probability="0.4" complexity="7" gpuMs="0.60">
     <float name="viewP" minValue="0" maxValue="0"></float>
     <float name="tintP" minValue="3.7" maxValue="4.2"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\EmptyRibs.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDrayEmpty.glb" mood="calm,dark,space" route="10:HaulerOttolineDray" probability="0.4" complexity="7" gpuMs="0.60">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\EmptyRibs.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDrayEmpty.glb" mood="calm,dark,space" route="10:HaulerOttolineDray" probability="0.4" complexity="7" gpuMs="0.60">
     <float name="viewP" minValue="1" maxValue="1"></float>
     <float name="tintP" minValue="0.4" maxValue="0.9"></float>
   </TextureShader>
-  <TextureShader minTimeSolo="58" maxTimeSolo="152" interest="8" file="..\Scene3D\EmptyRibs.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDrayEmpty.glb" mood="calm,dark,space" route="10:HaulerOttolineDray" probability="0.4" complexity="7" gpuMs="0.60">
+  <TextureShader minTimeSolo="57" maxTimeSolo="151" interest="8" file="..\Scene3D\EmptyRibs.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDrayEmpty.glb" mood="calm,dark,space" route="10:HaulerOttolineDray" probability="0.4" complexity="7" gpuMs="0.60">
     <float name="viewP" minValue="2" maxValue="2"></float>
     <float name="tintP" minValue="5.1" maxValue="5.6"></float>
   </TextureShader>

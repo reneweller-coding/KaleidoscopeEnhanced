@@ -3900,6 +3900,28 @@ vec3 mirrorTap(vec2 p, float l)
 }
 """
 
+MIRROR_PAST = r"""
+/**  The running picture as it was some time ago: the host keeps its last seconds, ten pictures each (LiveChamber).
+ *
+ * @param p    The place on the picture. (in)
+ * @param l    The mip level of a picture 1024 wide. (in)
+ * @param ago  How long ago, seconds; no longer than the picture has run. (in)
+ *
+ * @return
+ *   The colour; the picture of this moment where no past is kept (a photo, a video).
+ **/
+vec3 mirrorPast(vec2 p, float l, float ago)
+{
+    vec3 now = imgLod(p, l);
+    if (pastAt.z < 1.0) return now;
+    float s = min(ago / max(pastAt.w, 1e-3), pastAt.y + pastAt.z - 1.0), many = float(textureSize(texPast, 0).z), m = max(l - 1.0, 0.0);
+    if (s < pastAt.y) return mix(now, textureLod(texPast, vec3(p, pastAt.x), m).rgb, s / pastAt.y);
+    s -= pastAt.y;
+    float i = floor(s), a = mod(pastAt.x - i + many, many), b = mod(pastAt.x - i - 1.0 + many, many);
+    return mix(textureLod(texPast, vec3(p, a), m).rgb, textureLod(texPast, vec3(p, b), m).rgb, s - i);
+}
+"""
+
 def assemble(name):
     """Returns (folder, text) of Scene2D|FX/<name>.frag as generated, Doxygen comments included, before
     Tools/cgvr_format.py lays it out; make_chainpass.py reads the chain labs in this form."""
@@ -3944,6 +3966,9 @@ def assemble(name):
         out.append("// @expr %s = %s" % (n, f.strip()))
     if re.search(r"\b(imgB|mirrorOther)\s*\(", src):
         out += ["uniform sampler2D texPhotoB0;", "uniform sampler2D texPhotoB1;", "uniform float photoBMix;"]
+    past = re.search(r"\bmirrorPast\s*\(", src)            # the running picture's last seconds (LiveChamber)
+    if past:
+        out += ["uniform sampler2DArray texPast;", "uniform vec4 pastAt;"]
     st = re.search(r"^//@state\s+(\d+)\s+(\d+)\s+([0-9.]+)(\s+32)?\s*$", src, re.M)
     if st:
         out.append("// @state %s %s %s%s" % (st.group(1), st.group(2), st.group(3), " 32" if st.group(4) else ""))
@@ -3981,10 +4006,10 @@ def assemble(name):
         out.append(FREQ_LIB)
     if re.search(r"\bfamHue\s*\(", src):
         out.append(FAMILY_LIB)
-    if re.search(r"\bmirror(Ray|Solid|Chamber|Photo)\s*\(", src):               # exact mirror systems: the kaleidoscopes of 25.12.2026
+    if re.search(r"\bmirror(Ray|Solid|Chamber|Photo|Mean)\s*\(", src):               # exact mirror systems: the kaleidoscopes of 25.12.2026
         if re.search(r"\bmirrorVoices\s*\(", src) and not re.search(r"\bvoiceRoles\s*\(", src):   # their knob, as in VOICE_LIB
             out.append("uniform float voiceP;")
-        out.append(MIRROR_TAP + io.open(os.path.join(SP, "mirror_lib.glsl"), encoding="utf-8").read())
+        out.append((MIRROR_PAST if past else "") + MIRROR_TAP + io.open(os.path.join(SP, "mirror_lib.glsl"), encoding="utf-8").read())
     if notes:
         out.append(io.open(os.path.join(SP, "note_lib.glsl"), encoding="utf-8").read())
     if acts:                                               # a lab in acts: the slots' constants, then the acts and rooms

@@ -880,8 +880,12 @@ public:
      * `photoBMix` every scene that declares it receives, 0 = slot 0 (unit PhotoBUnit), 1 = slot 1 (PhotoBUnit + 1).
      **/
     static float M_PhotoBMix;
-    static float M_PhotoLives;        ///< `photoLives`: 1 while a running picture stands in for the photos
-                                      ///< (RenderPipeline::bindPhotos()).
+    static float M_PhotoLives; ///< `photoLives`: 1 while a running picture stands in for the photos
+                               ///< (RenderPipeline::bindPhotos()).
+    /** `pastAt`: how the last seconds of that picture lie in `texPast` (LiveChamber::bindPast()): x the newest layer, y
+     * how far the time has gone on to the next one 0..1, z the layers filled (0: no past is kept), w a step's seconds.
+     **/
+    static float     M_PastAt[4];
     static const int PhotoBUnit = 38; ///< Units of the second photo's slots: texPhotoB0 here, texPhotoB1 one up.
     /** The photo's depth (26.11.2026, PhotoDepth.h; set by RenderPipeline::updateImageState()): `photoDepthAmt`,
      * 1 where the photo in tex0 (x) / tex1 (y) carries a depth map in its alpha channel, else 0 (alpha is 255 then).
@@ -1720,7 +1724,7 @@ protected:
     static constexpr float RampEaseFrom = 0.96f; ///< From here on the ramp of sceneProgress runs out softly towards 1.
     static constexpr float EndAtLeast = 0.86f;   ///< The ramp has come at least this far when the solo ends ...
     static constexpr float EndAtMost = 0.985f;   ///< ... and at most this far (setStayIn()).
-    float m_endAt = 0.f; ///< The ramp's value at the end of the solo; 0: not told yet (setStayIn()).
+    float                  m_endAt = 0.f; ///< The ramp's value at the end of the solo; 0: not told yet (setStayIn()).
     bool m_rampBent = false; ///< False: the ramp is a straight line from 0 to 1.  True: bendProgress() has laid it
                              ///< anew.
     float m_rampP0 = 0.f;                        ///< The bent ramp's value where it begins.

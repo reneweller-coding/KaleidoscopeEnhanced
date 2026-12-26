@@ -69,6 +69,23 @@ static bool fillsChamber( const char *frag )
     return Names.count( std::string( base, strcspn( base, "." ) ) ) > 0;
 }
 
+/**  Whether a path leads to the shader of this name.
+ *
+ * @param frag  The path, or none. (in)
+ * @param name  The name without its folder and ending. (in)
+ *
+ * @return
+ *   True for the same name.
+ **/
+static bool isNamed( const char *frag, const char *name )
+{
+    if ( !frag )
+        return false;
+    const char  *base = baseOf( frag );
+    const size_t len = strcspn( base, "." );
+    return strlen( name ) == len && strncmp( name, base, len ) == 0;
+}
+
 bool LiveChamber::isHost( const char *frag )
 {
     // The library's kaleidoscopes with the photo in the chamber.  Not here: those with an object of their own in it (a
@@ -77,11 +94,15 @@ bool LiveChamber::isHost( const char *frag )
     static const char *names[] = {
         "KaleidoBrilliant",
         "KaleidoCurvedWorlds",
+        "KaleidoFreeMirrors",
         "KaleidoGeodesicGlide",
         "KaleidoGlassBeads",
+        "KaleidoLateMirrors",
         "KaleidoLongTube",
+        "KaleidoMirrorDoors",
         "KaleidoMirrorTube",
         "KaleidoMirrorWell",
+        "KaleidoNeverTwice",
         "KaleidoPetalBloom",
         "KaleidoSectorBirth",
         "KaleidoShardChamber",
@@ -89,16 +110,23 @@ bool LiveChamber::isHost( const char *frag )
         "KaleidoStarGlass",
         "KaleidoTaperedBall",
         "KaleidoTouchingCircles",
+        "KaleidoTurningStars",
         "KaleidoTwinWheels",
         "KaleidoTwoWells",
         "KaleidoWithinKaleido",
     };
-    if ( !frag )
-        return false;
-    const char  *base = baseOf( frag );
-    const size_t len = strcspn( base, "." );
-    return std::any_of( std::begin( names ), std::end( names ), [base, len]( const char *n )
-    { return strlen( n ) == len && strncmp( n, base, len ) == 0; } );
+    return std::any_of( std::begin( names ), std::end( names ), [frag]( const char *n )
+    { return isNamed( frag, n ); } );
+}
+
+bool LiveChamber::wantsTwo( const char *frag )
+{
+    return isNamed( frag, "KaleidoMirrorDoors" );
+}
+
+bool LiveChamber::wantsPast( const char *frag )
+{
+    return isNamed( frag, "KaleidoLateMirrors" );
 }
 
 bool LiveChamber::canEnter( EffectShader *e )
@@ -128,7 +156,8 @@ float LiveChamber::roll()
 }
 
 int LiveChamber::choose( const std::vector<EffectShader *> &tex, int host, int other,
-                         const std::function<bool( unsigned int )> &suits, bool ( *loads )( EffectShader * ) )
+                         const std::function<bool( unsigned int )> &suits, bool ( *loads )( EffectShader * ),
+                         float share, bool enter )
 {
     const int n = static_cast<int>( tex.size() );
     if ( !m_wish.empty() )
@@ -144,7 +173,7 @@ int LiveChamber::choose( const std::vector<EffectShader *> &tex, int host, int o
         }
         return -1;
     }
-    if ( roll() >= m_share )
+    if ( roll() >= share )
         return -1;
     const auto fits = [&]( int i )
     {
@@ -153,7 +182,7 @@ int LiveChamber::choose( const std::vector<EffectShader *> &tex, int host, int o
                && ( tex[i]->isCompiled() ? canEnter( tex[i] ) : loads( tex[i] ) );
     };
     // The scene that goes out goes into the mirrors.
-    if ( other >= 0 && tex[other]->isCompiled() && fits( other ) && roll() < FollowShare )
+    if ( enter && other >= 0 && tex[other]->isCompiled() && fits( other ) && roll() < FollowShare )
         return other;
     std::vector<int> pool;
     for ( int i = 0; i < n; ++i )
@@ -183,12 +212,14 @@ void LiveChamber::plan( const std::vector<EffectShader *> &tex, unsigned int act
     {
         if ( s.host < 0 || s.host == seen[0] || s.host == seen[1] )
             continue;
-        const int guest = s.guest;
-        s.host = s.guest = -1;
-        s.drawn = s.out = false;
+        const int had[2] = { s.guest[0].scene, s.guest[1].scene };
+        s.host = s.guest[0].scene = s.guest[1].scene = -1;
+        s.guest[0].drawn = s.guest[1].drawn = s.out = false;
+        s.pastCount = 0;
         // Nobody shows it any more: what the scheduler left undone while it ran in here (setKeepCallback()).
-        if ( guest >= 0 && guest != seen[0] && guest != seen[1] && !holds( static_cast<unsigned int>( guest ) ) )
-            tex[guest]->resetParameters();
+        for ( const int guest : had )
+            if ( guest >= 0 && guest != seen[0] && guest != seen[1] && !holds( static_cast<unsigned int>( guest ) ) )
+                tex[guest]->resetParameters();
     }
     if ( m_share <= 0.f && m_wish.empty() )
         return;
@@ -199,46 +230,56 @@ void LiveChamber::plan( const std::vector<EffectShader *> &tex, unsigned int act
             continue;
         SlotS &s = m_slot[m_slot[0].host < 0 ? 0 : 1];
         s.host = scene;
-        s.guest = choose( tex, scene, seen[1 - k], suits, loads );
-        s.out = s.guest >= 0 && s.guest != seen[1 - k] && m_wish.empty() && roll() < UnveilShare;
-        s.drawn = false;
-        if ( s.guest < 0 )
-            continue;
-        if ( tex[s.guest]->meshWarmupPending() )
-            tex[s.guest]->requestMeshWarmup();
-        m_lately.push_back( s.guest );
-        if ( m_lately.size() > MemoryLength )
-            m_lately.erase( m_lately.begin() );
-        fprintf( stderr, "CHAMBER %s holds %s%s\n", baseOf( tex[scene]->fragmentName() ),
-                 baseOf( tex[s.guest]->fragmentName() ),
-                 s.guest == seen[1 - k] ? " (it was on screen)" : ( s.out ? " (it comes out)" : "" ) );
+        // Doors and late mirrors are nothing without a running scene; the others are as good with the photo.
+        s.two = wantsTwo( tex[scene]->fragmentName() );
+        const float share = s.two || wantsPast( tex[scene]->fragmentName() ) ? 1.f : m_share;
+        s.pastCount = 0;
+        for ( int j = 0; j < ( s.two && m_wish.empty() ? 2 : 1 ); ++j )
+        {
+            GuestS &g = s.guest[j];
+            g.scene = choose( tex, scene, seen[1 - k], suits, loads, share, j == 0 );
+            g.drawn = false;
+            if ( g.scene < 0 )
+                break;
+            const bool was = g.scene == seen[1 - k];
+            if ( j == 0 )
+                s.out = !was && m_wish.empty() && roll() < UnveilShare;
+            if ( tex[g.scene]->meshWarmupPending() )
+                tex[g.scene]->requestMeshWarmup();
+            m_lately.push_back( g.scene );
+            if ( m_lately.size() > MemoryLength )
+                m_lately.erase( m_lately.begin() );
+            fprintf( stderr, "CHAMBER %s holds %s%s\n", baseOf( tex[scene]->fragmentName() ),
+                     baseOf( tex[g.scene]->fragmentName() ),
+                     was ? " (it was on screen)" : ( s.out && j == 0 ? " (it comes out)" : "" ) );
+        }
     }
 }
 
-bool LiveChamber::ensurePicture( SlotS &s )
+bool LiveChamber::ensurePicture( GuestS &g )
 {
-    if ( s.fbo )
+    if ( g.fbo )
         return true;
     GLint fbo = 0;
     glGetIntegerv( GL_FRAMEBUFFER_BINDING, &fbo );
-    glGenTextures( 1, &s.tex );
-    glBindTexture( GL_TEXTURE_2D, s.tex );
+    glGenTextures( 1, &g.tex );
+    glBindTexture( GL_TEXTURE_2D, g.tex );
     // Eight bits, as a photo has: what the scene has above white ends there.
     glTexImage2D( GL_TEXTURE_2D, 0, GL_RGBA8, Size, Size, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr );
     glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR );
     glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR );
     glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_MIRRORED_REPEAT );
     glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_MIRRORED_REPEAT );
-    glGenFramebuffers( 1, &s.fbo );
-    glBindFramebuffer( GL_FRAMEBUFFER, s.fbo );
-    glFramebufferTexture2D( GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, s.tex, 0 );
+    glGenFramebuffers( 1, &g.fbo );
+    glBindFramebuffer( GL_FRAMEBUFFER, g.fbo );
+    glFramebufferTexture2D( GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, g.tex, 0 );
     const bool ok = glCheckFramebufferStatus( GL_FRAMEBUFFER ) == GL_FRAMEBUFFER_COMPLETE;
     glBindFramebuffer( GL_FRAMEBUFFER, static_cast<GLuint>( fbo ) );
     if ( !ok )
     {
-        glDeleteFramebuffers( 1, &s.fbo );
-        glDeleteTextures( 1, &s.tex );
-        s.fbo = s.tex = 0;
+        glDeleteFramebuffers( 1, &g.fbo );
+        glDeleteTextures( 1, &g.tex );
+        g.fbo = g.tex = 0;
     }
     return ok;
 }
@@ -276,87 +317,163 @@ bool LiveChamber::ensureSolid()
     return ok;
 }
 
+void LiveChamber::drawGuest( GuestS &g, EffectShader *e, bool leaves, bool fresh, float time, float photos,
+                             const AudioFeatures &audio )
+{
+    e->setPace( leaves ? 1.f : Pace, fresh );
+    const bool solid = e->is3D() && ensureSolid();
+    glBindFramebuffer( GL_FRAMEBUFFER, solid ? m_solidFbo : g.fbo );
+    glViewport( 0, 0, Size, Size );
+    glDisable( GL_DEPTH_TEST );
+    glDisable( GL_BLEND );
+    if ( solid )
+        glEnable( GL_MULTISAMPLE );
+    e->drawSized( Size, Size, time, photos, audio );
+    if ( solid )
+    {
+        glBindFramebuffer( GL_READ_FRAMEBUFFER, m_solidFbo );
+        glBindFramebuffer( GL_DRAW_FRAMEBUFFER, g.fbo );
+        glBlitFramebuffer( 0, 0, Size, Size, 0, 0, Size, Size, GL_COLOR_BUFFER_BIT, GL_NEAREST );
+    }
+    glActiveTexture( GL_TEXTURE2 );
+    glBindTexture( GL_TEXTURE_2D, g.tex );
+    glGenerateMipmap( GL_TEXTURE_2D );
+    g.drawn = true;
+}
+
 void LiveChamber::draw( const std::vector<EffectShader *> &tex, unsigned int act, unsigned int next, bool fading,
                         float time, float photos, const AudioFeatures &audio )
 {
     for ( SlotS &s : m_slot )
-    {
-        if ( s.guest < 0 || static_cast<size_t>( s.guest ) >= tex.size() )
-            continue;
-        const bool shown = s.host == static_cast<int>( act ) || ( fading && s.host == static_cast<int>( next ) );
-        // The model goes to the card as soon as it has arrived.  (An export waits for it in the scene's draw().)
-        if ( !shown )
+        for ( GuestS &g : s.guest )
         {
-            tex[s.guest]->finishMeshWarmup();
-            continue;
-        }
-        if ( !s.drawn && !EngineClock::isVirtual() && tex[s.guest]->meshWarmupPending() )
-        {
-            fprintf( stderr, "CHAMBER the guest has no model yet: the photo\n" );
-            s.guest = -1;
-            s.out = false;
-            continue;
-        }
-        glActiveTexture( GL_TEXTURE2 ); // (the photos on units 0 and 1 stay)
-        GLint had = 0;
-        glGetIntegerv( GL_TEXTURE_BINDING_2D, &had );
-        if ( ensurePicture( s ) )
-        {
-            EffectShader *e = tex[s.guest];
-            // On its way out of the mirrors it finds back to its own pace.
-            const bool outside = s.guest == static_cast<int>( act )
-                                 || ( fading && s.guest == static_cast<int>( next ) );
-            const bool leaves = outside && s.host == static_cast<int>( act );
-            e->setPace( leaves ? 1.f : Pace, !s.drawn && !outside );
-            const bool solid = e->is3D() && ensureSolid();
-            glBindFramebuffer( GL_FRAMEBUFFER, solid ? m_solidFbo : s.fbo );
-            glViewport( 0, 0, Size, Size );
-            glDisable( GL_DEPTH_TEST );
-            glDisable( GL_BLEND );
-            if ( solid )
-                glEnable( GL_MULTISAMPLE );
-            e->drawSized( Size, Size, time, photos, audio );
-            if ( solid )
+            if ( g.scene < 0 || static_cast<size_t>( g.scene ) >= tex.size() )
+                continue;
+            const bool shown = s.host == static_cast<int>( act ) || ( fading && s.host == static_cast<int>( next ) );
+            // The model goes to the card as soon as it has arrived.  (An export waits for it in the scene's draw().)
+            if ( !shown )
             {
-                glBindFramebuffer( GL_READ_FRAMEBUFFER, m_solidFbo );
-                glBindFramebuffer( GL_DRAW_FRAMEBUFFER, s.fbo );
-                glBlitFramebuffer( 0, 0, Size, Size, 0, 0, Size, Size, GL_COLOR_BUFFER_BIT, GL_NEAREST );
+                tex[g.scene]->finishMeshWarmup();
+                continue;
+            }
+            if ( !g.drawn && !EngineClock::isVirtual() && tex[g.scene]->meshWarmupPending() )
+            {
+                fprintf( stderr, "CHAMBER the guest has no model yet: the photo\n" );
+                g.scene = -1;
+                s.out = s.out && &g != s.guest;
+                continue;
+            }
+            glActiveTexture( GL_TEXTURE2 ); // (the photos on units 0 and 1 stay)
+            GLint had = 0;
+            glGetIntegerv( GL_TEXTURE_BINDING_2D, &had );
+            if ( ensurePicture( g ) )
+            {
+                // On its way out of the mirrors it finds back to its own pace.
+                const bool outside = g.scene == static_cast<int>( act )
+                                     || ( fading && g.scene == static_cast<int>( next ) );
+                drawGuest( g, tex[g.scene], outside && s.host == static_cast<int>( act ), !g.drawn && !outside, time,
+                           photos, audio );
+                if ( &g == s.guest && wantsPast( tex[static_cast<size_t>( s.host )]->fragmentName() ) )
+                    keepPast( s, time );
             }
             glActiveTexture( GL_TEXTURE2 );
-            glBindTexture( GL_TEXTURE_2D, s.tex );
-            glGenerateMipmap( GL_TEXTURE_2D );
-            s.drawn = true;
+            glBindTexture( GL_TEXTURE_2D, static_cast<GLuint>( had ) );
+            glActiveTexture( GL_TEXTURE0 );
         }
-        glActiveTexture( GL_TEXTURE2 );
-        glBindTexture( GL_TEXTURE_2D, static_cast<GLuint>( had ) );
-        glActiveTexture( GL_TEXTURE0 );
+}
+
+void LiveChamber::keepPast( SlotS &s, float time )
+{
+    // Half a frame early rather than up to a whole one late, so that the steps are as even as the frames allow.
+    const float frame = std::clamp( time - s.pastFrame, 0.f, PastStep );
+    s.pastFrame = time;
+    if ( s.pastCount > 0 && time >= s.pastTime && time - s.pastTime < PastStep - 0.5f * frame )
+        return;
+    static const int Levels = 7; // 512 .. 8 texels
+    if ( !s.past )
+    {
+        glGenTextures( 1, &s.past );
+        glBindTexture( GL_TEXTURE_2D_ARRAY, s.past );
+        for ( int l = 0; l < Levels; ++l )
+            glTexImage3D( GL_TEXTURE_2D_ARRAY, l, GL_RGBA8, PastSize >> l, PastSize >> l, PastLayers, 0, GL_RGBA,
+                          GL_UNSIGNED_BYTE, nullptr );
+        glTexParameteri( GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAX_LEVEL, Levels - 1 );
+        glTexParameteri( GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR );
+        glTexParameteri( GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, GL_LINEAR );
+        glTexParameteri( GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_S, GL_MIRRORED_REPEAT );
+        glTexParameteri( GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_MIRRORED_REPEAT );
+        glBindTexture( GL_TEXTURE_2D_ARRAY, 0 );
+        s.pastCount = 0;
+    }
+    if ( !m_pastFbo[0] )
+        glGenFramebuffers( 2, m_pastFbo );
+    s.pastHead = ( s.pastHead + 1 ) % PastLayers;
+    s.pastCount = std::min( s.pastCount + 1, static_cast<int>( PastLayers ) );
+    s.pastTime = time;
+    // Every level of the picture from the second on is a level of the kept one: nothing has to be made smaller anew.
+    glBindFramebuffer( GL_READ_FRAMEBUFFER, m_pastFbo[0] );
+    glBindFramebuffer( GL_DRAW_FRAMEBUFFER, m_pastFbo[1] );
+    for ( int l = 0; l < Levels; ++l )
+    {
+        const int e = PastSize >> l;
+        glFramebufferTexture2D( GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, s.guest[0].tex, l + 1 );
+        glFramebufferTextureLayer( GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, s.past, l, s.pastHead );
+        glBlitFramebuffer( 0, 0, e, e, 0, 0, e, e, GL_COLOR_BUFFER_BIT, GL_NEAREST );
     }
 }
 
 GLuint LiveChamber::pictureFor( unsigned int scene ) const
 {
     for ( const SlotS &s : m_slot )
-        if ( s.host == static_cast<int>( scene ) && s.guest >= 0 && s.drawn )
-            return s.tex;
+        if ( s.host == static_cast<int>( scene ) && s.guest[0].scene >= 0 && s.guest[0].drawn )
+            return s.guest[0].tex;
     return 0;
+}
+
+GLuint LiveChamber::secondFor( unsigned int scene ) const
+{
+    for ( const SlotS &s : m_slot )
+        if ( s.host == static_cast<int>( scene ) && s.two )
+            return s.guest[1].scene >= 0 && s.guest[1].drawn ? s.guest[1].tex : 0;
+    return pictureFor( scene );
+}
+
+void LiveChamber::bindPast( int scene, float time ) const
+{
+    const SlotS *of = nullptr;
+    for ( const SlotS &s : m_slot )
+        if ( scene >= 0 && s.host == scene && s.guest[0].drawn && s.past && s.pastCount > 0 )
+            of = &s;
+    glActiveTexture( GL_TEXTURE0 + PastUnit );
+    glBindTexture( GL_TEXTURE_2D_ARRAY, of ? of->past : 0 );
+    glActiveTexture( GL_TEXTURE0 );
+    EffectShader::M_PastAt[0] = of ? static_cast<float>( of->pastHead ) : 0.f;
+    EffectShader::M_PastAt[1] = of ? std::clamp( ( time - of->pastTime ) / PastStep, 0.f, 1.f ) : 0.f;
+    EffectShader::M_PastAt[2] = of ? static_cast<float>( of->pastCount ) : 0.f;
+    EffectShader::M_PastAt[3] = PastStep;
 }
 
 bool LiveChamber::holds( unsigned int scene ) const
 {
-    return m_slot[0].guest == static_cast<int>( scene ) || m_slot[1].guest == static_cast<int>( scene );
+    const int i = static_cast<int>( scene );
+    return std::any_of( std::begin( m_slot ), std::end( m_slot ), [i]( const SlotS &s )
+    { return s.guest[0].scene == i || s.guest[1].scene == i; } );
 }
 
 bool LiveChamber::wantsSpectro( const std::vector<EffectShader *> &tex ) const
 {
-    return std::any_of( std::begin( m_slot ), std::end( m_slot ), [&tex]( const SlotS &s )
-    { return s.guest >= 0 && static_cast<size_t>( s.guest ) < tex.size() && tex[s.guest]->usesSpectro(); } );
+    for ( const SlotS &s : m_slot )
+        for ( const GuestS &g : s.guest )
+            if ( g.scene >= 0 && static_cast<size_t>( g.scene ) < tex.size() && tex[g.scene]->usesSpectro() )
+                return true;
+    return false;
 }
 
 int LiveChamber::unveils( unsigned int host ) const
 {
     for ( const SlotS &s : m_slot )
         if ( s.host == static_cast<int>( host ) && s.out )
-            return s.guest;
+            return s.guest[0].scene;
     return -1;
 }
 
@@ -364,8 +481,9 @@ void LiveChamber::reset()
 {
     for ( SlotS &s : m_slot )
     {
-        s.host = s.guest = -1;
-        s.drawn = s.out = false;
+        s.host = s.guest[0].scene = s.guest[1].scene = -1;
+        s.guest[0].drawn = s.guest[1].drawn = s.out = false;
+        s.pastCount = 0;
     }
     m_lately.clear();
 }
@@ -374,13 +492,23 @@ void LiveChamber::release()
 {
     for ( SlotS &s : m_slot )
     {
-        if ( s.fbo )
-            glDeleteFramebuffers( 1, &s.fbo );
-        if ( s.tex )
-            glDeleteTextures( 1, &s.tex );
-        s.fbo = s.tex = 0;
-        s.drawn = false;
+        for ( GuestS &g : s.guest )
+        {
+            if ( g.fbo )
+                glDeleteFramebuffers( 1, &g.fbo );
+            if ( g.tex )
+                glDeleteTextures( 1, &g.tex );
+            g.fbo = g.tex = 0;
+            g.drawn = false;
+        }
+        if ( s.past )
+            glDeleteTextures( 1, &s.past );
+        s.past = 0;
+        s.pastCount = 0;
     }
+    if ( m_pastFbo[0] )
+        glDeleteFramebuffers( 2, m_pastFbo );
+    m_pastFbo[0] = m_pastFbo[1] = 0;
     if ( m_solidFbo )
         glDeleteFramebuffers( 1, &m_solidFbo );
     if ( m_solidColor )

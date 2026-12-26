@@ -262,6 +262,10 @@ HOST_INPUT( TEXPHOTOB1, "texPhotoB1", "sampler2D", "RenderPipeline, unit 39", FI
             "The second photo, slot 1: the next one it fades over to (unit 39)." )
 HOST_INPUT( PHOTOLIVES, "photoLives", "float", "EffectShader::M_PhotoLives", FIXED, "0 or 1",
             "1: the photo is a running picture (a scene in the kaleidoscope, a video); what is measured from it must not set a size." )
+HOST_INPUT( TEXPAST, "texPast", "sampler2DArray", "LiveChamber, unit 57", FIXED, "texture",
+            "The last seconds of the running picture in a kaleidoscope whose mirrors are late, a picture a layer (unit 57)." )
+HOST_INPUT( PASTAT, "pastAt", "vec4", "EffectShader::M_PastAt", FIXED, "--",
+            "How they lie in texPast: the newest layer, how far on to the next 0..1, the layers filled (0: none), a step's seconds." )
 HOST_INPUT( PHOTOBMIX, "photoBMix", "float", "EffectShader::M_PhotoBMix", FIXED, "0..1",
             "How far the second photo has faded from slot 0 to slot 1, 0..1." )
 HOST_INPUT( PHOTODEPTHAMT, "photoDepthAmt", "vec2", "EffectShader::M_PhotoDepthAmt", FIXED, "0 or 1",

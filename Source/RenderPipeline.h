@@ -2150,10 +2150,11 @@ private:
     void bindSceneInputs();
     /**  Binds the photos the scenes read: both cross-fading photos and the second photo's two slots.
      *
-     * @param instead  A texture that stands in for all of them (a live input, the scene in a kaleidoscope's chamber);
+     * @param instead  A texture that stands in for the photos (a live input, the scene in a kaleidoscope's chamber);
      * 0: the photos. (in)
+     * @param second   One that stands in for the second photo; 0: the second photo. (in)
      **/
-    void bindPhotos( GLuint instead );
+    void bindPhotos( GLuint instead, GLuint second );
     /**  Decides which kaleidoscope holds a running scene and draws those scenes' pictures (LiveChamber).
      *
      * @param audioFx  The conditioned music. (in)

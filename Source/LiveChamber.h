@@ -19,6 +19,10 @@
  *  Which scenes can be guests is asked of the scene: a flat picture of its own that needs nothing of the pipeline but
  * the photos and the music (canEnter()).
  *
+ *  Two hosts want more than one picture.  One whose mirrors are doors (wantsTwo()) has a second guest, whose picture
+ * stands where the second photo was.  One whose mirrors are late (wantsPast()) also gets the last seconds of its
+ * guest: ten pictures a second in the layers of a texture array, `texPast`.
+ *
  *  @author René Weller
  */
 
@@ -37,7 +41,7 @@ struct AudioFeatures;
 /** @class LiveChamber
  *
  * Up to two kaleidoscopes at a time (the one on screen and the one fading in), each with its guest and the picture of
- * it.
+ * it, or with two of them.
  **/
 class LiveChamber
 {
@@ -47,6 +51,11 @@ public:
     static constexpr float FollowShare = 0.5f; ///< How often the scene that goes out is the guest, where it can be.
     static constexpr float UnveilShare = 0.4f; ///< How often the guest is the next scene.
     static constexpr float Pace = 0.5f;        ///< How fast a guest runs: its own motion and the mirrors' add up.
+
+    static const int       PastSize = 512;  ///< The edge of a picture of the past in texels.
+    static const int       PastLayers = 72; ///< So many of them are kept.
+    static constexpr float PastStep = 0.1f; ///< Seconds from one to the next.
+    static const int       PastUnit = 57;   ///< Texture unit of `texPast`.
 
     /**  How often a kaleidoscope gets a scene instead of the photo.
      *
@@ -98,6 +107,26 @@ public:
      **/
     GLuint pictureFor( unsigned int scene ) const;
 
+    /**  The picture a scene is to read instead of the second photo: the first guest's again, or the second guest's
+     * where the mirrors are doors.
+     *
+     * @param scene  A scene's index. (in)
+     *
+     * @return
+     *   The texture, 0: the second photo.
+     **/
+    GLuint secondFor( unsigned int scene ) const;
+
+    /**  Hands a scene the last seconds of its guest: binds them to #PastUnit and tells how they lie there.
+     *
+     * @param scene  A scene's index, -1: no scene has a past any more. (in)
+     * @param time   The show's clock, seconds. (in)
+     *
+     * @sideeffects
+     *   Sets EffectShader::M_PastAt.
+     **/
+    void bindPast( int scene, float time ) const;
+
     /**  Whether a scene runs in a chamber: it must keep its program and must not be started anew.
      *
      * @param scene  A scene's index. (in)
@@ -140,6 +169,24 @@ public:
      **/
     static bool isHost( const char *frag );
 
+    /**  Whether a host shows two running scenes, one behind the other.
+     *
+     * @param frag  The fragment shader's path. (in)
+     *
+     * @return
+     *   True for the one whose mirrors are doors.
+     **/
+    static bool wantsTwo( const char *frag );
+
+    /**  Whether a host shows what its guest looked like some seconds ago.
+     *
+     * @param frag  The fragment shader's path. (in)
+     *
+     * @return
+     *   True for the one whose mirrors are late.
+     **/
+    static bool wantsPast( const char *frag );
+
     /**  Whether a scene can be drawn into a chamber: a picture of its own, nothing needed of the pipeline but a depth
      * buffer (no shadow, no see-through pass, no simulation).
      *
@@ -151,16 +198,48 @@ public:
     static bool canEnter( EffectShader *e );
 
 private:
-    /** One kaleidoscope on screen. */
-    struct SlotS
+    /** One guest and the picture of it. */
+    struct GuestS
     {
-        int    host = -1;     ///< The kaleidoscope, -1: free.
-        int    guest = -1;    ///< The scene inside, -1: the photo.
-        bool   out = false;   ///< The guest is to be the next scene.
+        int    scene = -1;    ///< The scene inside, -1: the photo.
         bool   drawn = false; ///< The picture holds this guest.
         GLuint tex = 0;       ///< The picture, with mip levels, mirrored beyond its edges as the photos are.
         GLuint fbo = 0;       ///< Its framebuffer.
     };
+
+    /** One kaleidoscope on screen. */
+    struct SlotS
+    {
+        int    host = -1;       ///< The kaleidoscope, -1: free.
+        bool   out = false;     ///< The first guest is to be the next scene.
+        bool   two = false;     ///< Its mirrors are doors: the second guest or the second photo stands behind them.
+        GuestS guest[2];        ///< The guests; the second one only where the mirrors are doors.
+        GLuint past = 0;        ///< The first guest's last seconds, #PastLayers pictures with mip levels.
+        int    pastHead = 0;    ///< The layer that holds the newest one.
+        int    pastCount = 0;   ///< So many layers are filled.
+        float  pastTime = 0.f;  ///< When the newest one was taken, the show's clock.
+        float  pastFrame = 0.f; ///< When the picture was last drawn.
+    };
+
+    /**  Draws one guest into its picture.
+     *
+     * @param g       The guest. (in/out)
+     * @param e       Its scene. (in)
+     * @param leaves  Whether it is on its way out of the mirrors and finds back to its own pace. (in)
+     * @param fresh   Whether it begins here. (in)
+     * @param time    The show's clock, seconds. (in)
+     * @param photos  The photos' cross-fade, 1: the first alone. (in)
+     * @param audio   The music, as the scenes get it. (in)
+     **/
+    void drawGuest( GuestS &g, EffectShader *e, bool leaves, bool fresh, float time, float photos,
+                    const AudioFeatures &audio );
+
+    /**  Takes a picture for the past when it is time for one.
+     *
+     * @param s     The slot, its first guest drawn. (in/out)
+     * @param time  The show's clock, seconds. (in)
+     **/
+    void keepPast( SlotS &s, float time );
 
     /**  Makes the smoothed target the 3D guests draw into, both slots one after the other.
      *
@@ -183,6 +262,8 @@ private:
      * @param other  The other scene on screen, -1: none. (in)
      * @param suits  Whether the picture of a scene gains by mirrors. (in)
      * @param loads  Whether a scene's program is loaded, or built and loaded in a few ms. (in)
+     * @param share  How often there is to be one, 0..1. (in)
+     * @param enter  Whether the other scene on screen may be the one. (in)
      *
      * @return
      *   The guest's index, -1: none.
@@ -191,25 +272,27 @@ private:
      *   Loads its program if need be.
      **/
     int choose( const std::vector<EffectShader *> &tex, int host, int other,
-                const std::function<bool( unsigned int )> &suits, bool ( *loads )( EffectShader * ) );
+                const std::function<bool( unsigned int )> &suits, bool ( *loads )( EffectShader * ), float share,
+                bool enter );
 
-    /**  Makes a slot's picture where there is none yet.
+    /**  Makes a guest's picture where there is none yet.
      *
-     * @param s  The slot. (in/out)
+     * @param g  The guest. (in/out)
      *
      * @return
      *   False if there is no picture.
      **/
-    static bool ensurePicture( SlotS &s );
+    static bool ensurePicture( GuestS &g );
 
-    SlotS              m_slot[2];        ///< The kaleidoscopes on screen.
-    GLuint             m_solidFbo = 0;   ///< The 3D guests' framebuffer, four samples a pixel.
-    GLuint             m_solidColor = 0; ///< Its colours.
-    GLuint             m_solidDepth = 0; ///< Its depth.
-    std::vector<int>   m_lately;         ///< The last guests, the newest behind: they wait before they come again.
-    std::string        m_wish;           ///< setWish()
-    float              m_share = 0.f;    ///< setShare()
-    unsigned long long m_state = 0;      ///< roll()'s stream; 0: not started.
+    SlotS              m_slot[2];               ///< The kaleidoscopes on screen.
+    GLuint             m_solidFbo = 0;          ///< The 3D guests' framebuffer, four samples a pixel.
+    GLuint             m_solidColor = 0;        ///< Its colours.
+    GLuint             m_solidDepth = 0;        ///< Its depth.
+    GLuint             m_pastFbo[2] = { 0, 0 }; ///< Read and drawn when a picture goes into the past.
+    std::vector<int>   m_lately; ///< The last guests, the newest behind: they wait before they come again.
+    std::string        m_wish;                  ///< setWish()
+    float              m_share = 0.f;           ///< setShare()
+    unsigned long long m_state = 0;             ///< roll()'s stream; 0: not started.
 };
 
 #endif

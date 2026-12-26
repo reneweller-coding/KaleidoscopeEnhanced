@@ -25,6 +25,7 @@
 #include "ComputeFX.h"
 #include "EndlessPhotos.h"
 #include "FrameParts.h"
+#include "LiveChamber.h"
 #include "coreclock.h"
 #include "textfile.h"
 #include "ShaderModScan.h"
@@ -138,6 +139,7 @@ float                     EffectShader::M_FixedDt = -1.f;
 float                     EffectShader::M_TimeRate = 1.f;
 float                     EffectShader::M_PhotoBMix = 0.f;
 float                     EffectShader::M_PhotoLives = 0.f;
+float                     EffectShader::M_PastAt[4] = { 0.f, 0.f, 0.f, 0.1f };
 float                     EffectShader::M_PhotoDepthAmt[2] = { 0.f, 0.f };
 GLuint                    EffectShader::M_PhotoPartsTex[2] = { 0, 0 };
 float                     EffectShader::M_PhotoFocus[4] = { 0.5f, 0.5f, 0.5f, 0.5f };
@@ -1021,6 +1023,11 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
         glUniform1i( locs[AL_TEXPHOTOB1], PhotoBUnit + 1 );
     putAudio( locs, kept, AL_PHOTOBMIX, M_PhotoBMix );
     putAudio( locs, kept, AL_PHOTOLIVES, M_PhotoLives );
+    // The last seconds of the picture that stands in for the photos, for the mirrors that are late (LiveChamber).
+    if ( locs[AL_TEXPAST] >= 0 )
+        glUniform1i( locs[AL_TEXPAST], LiveChamber::PastUnit );
+    if ( locs[AL_PASTAT] >= 0 )
+        glUniform4f( locs[AL_PASTAT], M_PastAt[0], M_PastAt[1], M_PastAt[2], M_PastAt[3] );
     // The photo's depth (alpha of tex0/tex1) and subject, per slot (RenderPipeline::updateImageState()).
     if ( locs[AL_PHOTODEPTHAMT] >= 0 )
         glUniform2f( locs[AL_PHOTODEPTHAMT], M_PhotoDepthAmt[0], M_PhotoDepthAmt[1] );

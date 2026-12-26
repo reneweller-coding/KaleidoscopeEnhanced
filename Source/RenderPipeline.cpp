@@ -3895,14 +3895,14 @@ void RenderPipeline::stepSimulations( const AudioFeatures &audio, float timeSinc
     }
 }
 
-void RenderPipeline::bindPhotos( GLuint instead )
+void RenderPipeline::bindPhotos( GLuint instead, GLuint second )
 {
     EffectShader::M_PhotoLives = instead ? 1.f : 0.f;
     // the second photo's slots (a live input or a chamber's scene stands in for both, as for the photos)
     glActiveTexture( GL_TEXTURE0 + EffectShader::PhotoBUnit );
-    glBindTexture( GL_TEXTURE_2D, instead ? instead : m_photoBTex[0] );
+    glBindTexture( GL_TEXTURE_2D, second ? second : m_photoBTex[0] );
     glActiveTexture( GL_TEXTURE0 + EffectShader::PhotoBUnit + 1 );
-    glBindTexture( GL_TEXTURE_2D, instead ? instead : m_photoBTex[1] );
+    glBindTexture( GL_TEXTURE_2D, second ? second : m_photoBTex[1] );
     m_endless.bind();
 
     glActiveTexture( GL_TEXTURE1 );
@@ -3933,7 +3933,8 @@ void RenderPipeline::bindSceneInputs()
 {
     // restore render destination to regular frame buffer
     glViewport( 0, 0, m_width, m_height );
-    bindPhotos( m_liveTex );
+    bindPhotos( m_liveTex, m_liveTex );
+    m_chamber.bindPast( -1, m_globaltime );
 }
 
 void RenderPipeline::updateTrueStereoState()
@@ -4064,7 +4065,10 @@ void RenderPipeline::renderActiveScenePass( const AudioFeatures &audioFx )
 
     const GLuint inside1 = m_liveTex ? 0 : m_chamber.pictureFor( m_scheduler.actTexture() ); // a scene in its chamber
     if ( inside1 )
-        bindPhotos( inside1 );
+    {
+        bindPhotos( inside1, m_chamber.secondFor( m_scheduler.actTexture() ) );
+        m_chamber.bindPast( static_cast<int>( m_scheduler.actTexture() ), m_globaltime );
+    }
     glcoreDebugMark( "scene:act" );
     m_effectTextures[m_scheduler.actTexture()]->enableShader();
     m_effectTextures[m_scheduler.actTexture()]->setUniforms( m_globaltime, m_interpolationTexture, 0, 1 );
@@ -4074,7 +4078,7 @@ void RenderPipeline::renderActiveScenePass( const AudioFeatures &audioFx )
     else
         m_effectTextures[m_scheduler.actTexture()]->draw();
     if ( inside1 )
-        bindPhotos( 0 );
+        bindPhotos( 0, 0 );
 
 
     glcoreDebugMark( "scene:resolve+cap" );
@@ -4149,7 +4153,10 @@ void RenderPipeline::renderNextScenePass( const AudioFeatures &audioFx )
         }
         const GLuint inside2 = m_liveTex ? 0 : m_chamber.pictureFor( m_scheduler.nextTexture() );
         if ( inside2 )
-            bindPhotos( inside2 );
+        {
+            bindPhotos( inside2, m_chamber.secondFor( m_scheduler.nextTexture() ) );
+            m_chamber.bindPast( static_cast<int>( m_scheduler.nextTexture() ), m_globaltime );
+        }
         glcoreDebugMark( "scene:next" );
         m_effectTextures[m_scheduler.nextTexture()]->enableShader();
         m_effectTextures[m_scheduler.nextTexture()]->setUniforms( m_globaltime, m_interpolationTexture, 0, 1 );
@@ -4159,7 +4166,7 @@ void RenderPipeline::renderNextScenePass( const AudioFeatures &audioFx )
         else
             m_effectTextures[m_scheduler.nextTexture()]->draw();
         if ( inside2 )
-            bindPhotos( 0 );
+            bindPhotos( 0, 0 );
 
 
         if ( msaa_tex2 )
