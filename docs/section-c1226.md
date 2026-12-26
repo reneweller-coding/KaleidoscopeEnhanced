@@ -75,6 +75,10 @@ the three others had not been heard as drops the first time.
   second time, except for a part that returns.
 * An unknown piece, a piece whose place is not sure and every export behave exactly as before.
 
+Planned over half an hour of one song that goes round (`--schedule`): of Electronic's 42 changes 10 fall on a known
+turning point, where 11 of 58 had followed the live detector, late by its nature; of Ambient's 39 it is 6 (8 of 44).  A
+scene stays as long as it was given, 1.1 s over it in the middle (0.6 s for an unknown piece).
+
 **One sketch per piece.**  A piece taken for a known one through half its time is that one and only counts up; between a
 seventh and a half it is left alone.  Two sketches of one song would stand in each other's way for ever, since neither
 could lead the other.
