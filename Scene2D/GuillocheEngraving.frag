@@ -125,7 +125,7 @@ void main()
         if ( float( l ) >= layers )
             break;
         float fl = float( l );
-        float ro = rose( th * ( 1.0 + fl * 0.5 ), fl );
+        float ro = rose( th * ( 1.0 + floor( fl * 0.5 ) ), fl ); // (whole turns: the line closes)
         float base = 0.12 + fl * 0.11;
         for ( int i = 0; i < 5; ++i )
         {

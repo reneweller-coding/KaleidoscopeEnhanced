@@ -38,9 +38,10 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSpread;    ///< Spectral spread, 0..1.
+uniform float audioSpread;    ///< Spectral spread, 0..1 (0 a single tone .. 1 the whole range).
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioMode;      ///< Mode of the music: 0 minor .. 1 major.
 uniform float audioRoughness; ///< Roughness (dissonance) of the sound, 0..1.
@@ -230,7 +231,8 @@ void main()
             // Grow (t 0..0.5), split (0.5..0.95), then the pair merges back into
             // one round cell right at the wrap, so the next cycle starts where
             // this one ended (the division axis changes only while merged).
-            float grow = smoothstep( 0.0, 0.5, t );
+            float grow = smoothstep( 0.0, 0.5, t ) * ( 1.0 - smoothstep( 0.88, 1.0, t ) ); // small again when the next
+                                                                                           // cycle starts
             float sep = smoothstep( 0.5, 0.95, t ) * ( 1.0 - smoothstep( 0.95, 1.0, t ) );
             float R = size * ( 0.85 + 0.25 * grow - 0.2 * sep );
             vec2  off = dir * sep * size * 0.95;

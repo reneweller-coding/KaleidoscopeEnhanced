@@ -226,7 +226,8 @@ float spiralDust( vec2 lp, float arms, float pitch, float shift, float grain, fl
                           * 43758.5453 );
         vec2  at = c + vec2( fract( hc * 7.3 ), fract( hc * 3.1 ) ) - 0.5;
         float r = length( g - at );
-        light += exp( -r * r * 9.0 ) * step( 1.0 - dust, fract( hc * 11.7 ) );
+        // (out where the four cells end that are looked at here: a grain cut off there drew the lattice's edges)
+        light += exp( -r * r * 9.0 ) * smoothstep( 0.5, 0.36, r ) * step( 1.0 - dust, fract( hc * 11.7 ) );
     }
     return arm * ( 0.25 + light );
 }

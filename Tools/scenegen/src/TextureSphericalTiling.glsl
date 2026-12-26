@@ -61,7 +61,7 @@ void main()
     vec2 fid = vec2(li, mod(lo, nLon));
     // Facet normal: flat per facet (mirror-ball look).
     float flat_ = hash21(fid + cid);
-    vec2 fuv = vec2((lo + 0.5) / nLon, (li + 0.5) / nf);
+    vec2 fuv = vec2((fid.y + 0.5) / nLon, (li + 0.5) / nf);
     vec3 ph = imgLod(fuv * 0.8 + hash22(cid) * 0.5, 2.0);
     vec3 photoC = mix(ph, glowColour(ph, fid, hueP * 0.159), 0.3);
     vec3 L = normalize(vec3(-0.5, 0.6, 0.65));

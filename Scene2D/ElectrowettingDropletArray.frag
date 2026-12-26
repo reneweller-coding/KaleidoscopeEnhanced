@@ -33,7 +33,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 
@@ -145,7 +146,8 @@ void main()
             vec2  h = hash22( cj );
             float hp = t + h.x * 4.0;
             float k = floor( hp );
-            float fr = smoothstep( 0.55, 0.95, fract( hp ) );
+            // to the next electrode and back: the round ends where the next one starts, whichever way that goes
+            float fr = smoothstep( 0.1, 0.4, fract( hp ) ) * ( 1.0 - smoothstep( 0.6, 0.9, fract( hp ) ) );
             float hh = hash21( cj + k * 3.7 );
             vec2  dir = hh < 0.25
                             ? vec2( 1.0, 0.0 )

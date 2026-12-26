@@ -28,7 +28,8 @@ void main()
             vec2 h = hash22(cj);
             float hp = t + h.x * 4.0;
             float k = floor(hp);
-            float fr = smoothstep(0.55, 0.95, fract(hp));
+            // to the next electrode and back: the round ends where the next one starts, whichever way that goes
+            float fr = smoothstep(0.1, 0.4, fract(hp)) * (1.0 - smoothstep(0.6, 0.9, fract(hp)));
             float hh = hash21(cj + k * 3.7);
             vec2 dir = hh < 0.25 ? vec2(1.0, 0.0) : (hh < 0.5 ? vec2(-1.0, 0.0) : (hh < 0.75 ? vec2(0.0, 1.0) : vec2(0.0, -1.0)));
             float alive = step(0.25, hash21(cj + 7.0));

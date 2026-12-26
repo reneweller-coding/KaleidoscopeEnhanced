@@ -902,11 +902,11 @@ Scene2D/LightThreadWeave3D.frag	audioSwell	main: float cross_ = [gx] * gy + gy *
 Scene2D/LightThreadWeave3D.frag	hueP	main: col += ( [famLight] ( fh , 0.2 , 0.1 ) * gx + famLight ( fh , 0.5 , 0.1 ) * gy + famLight ( fh , 0.8 , 0.1 ) * gz + famLight ( fh , 0.5 , 0.2 ) * gf * 0.6 + famLight ( fh , 0.5 , 0.7 ) * cross_ *
 Scene2D/LiquidCrystalOfBubbles.frag	audioValence	main: vec3 cb = mix ( [tone] * 1.2 , photo * 1.4 , 0.5 + 0.45 * clamp ( photoP , 0.0 , 1.0 ) ) * ( 0.55 + 0.6 * z )
 Scene2D/LogSpiralCellCarpet.frag	audioSwell	main: vec2 uv = rot2 ( ang ) * d * [z] + 0.5 + 0.12 * ( hash22 ( vec2 ( iu , iv ) ) - 0.5 )
-Scene2D/LongScan.frag	audioKick	main: col += ( ( j & 1 ) == 1 ? warm : cool ) * out_ * ( bar * 0.50 * ( 0.25 + 0.75 * now . z ) * [heard] ( 2 * j ) + rail * 0.22 )
+Scene2D/LongScan.frag	audioKick	main: col += ( ( j & 1 ) == 1 ? warm : cool ) * out_ * ( bar * 0.50 * now . z * [heard] ( 2 * j ) + rail * 0.22 )
 Scene2D/LongScan.frag	audioKick	main: col += mix ( tone , vec3 ( 1.0 ) , 0.6 ) * on * ( spot * 1.1 + flash * exp ( - d1 * d1 / 0.0022 ) * ( 0.7 + 0.6 * [audioKick] ) )
 Scene2D/LongScan.frag	audioKick	main: col += tone * on * ( cloud * [glow] + lines * 0.55 * smoothstep ( 0.02 , 0.10 , size ) )
 Scene2D/LongScan.frag	audioSwell	main: col += tone * on * ( cloud * [glow] + lines * 0.55 * smoothstep ( 0.02 , 0.10 , size ) )
-Scene2D/LongScan.frag	hueP	main: col += ( ( j & 1 ) == 1 ? [warm] : cool ) * out_ * ( bar * 0.50 * ( 0.25 + 0.75 * now . z ) * heard ( 2 * j ) + rail * 0.22 )
+Scene2D/LongScan.frag	hueP	main: col += ( ( j & 1 ) == 1 ? [warm] : cool ) * out_ * ( bar * 0.50 * now . z * heard ( 2 * j ) + rail * 0.22 )
 Scene2D/LongScan.frag	hueP	main: col += [tone] * on * ( cloud * glow + lines * 0.55 * smoothstep ( 0.02 , 0.10 , size ) )
 Scene2D/LongScan.frag	hueP	main: col += [tone] * on * come * stroke ( g . x , 0.0022 , px ) * 0.55
 Scene2D/LongScan.frag	hueP	main: col += mix ( [tone] , vec3 ( 1.0 ) , 0.6 ) * on * ( spot * 1.1 + flash * exp ( - d1 * d1 / 0.0022 ) * ( 0.7 + 0.6 * audioKick ) )
@@ -1290,8 +1290,6 @@ Scene2D/StarNestKaliFlight.frag	audioSwell	main: v += [famLight] ( fh , layer , 
 Scene2D/StarNestKaliFlight.frag	audioSwell	main: v = ( [v] * v * 2.2 + v * 0.35 ) * gain
 Scene2D/StarNestKaliFlight.frag	hueP	main: v += [famLight] ( fh , layer , 0.05 + 0.45 * warm * f ) * f * f * f * w
 Scene2D/StarNestKaliFlight.frag	hueP	main: v = ( [v] * v * 2.2 + v * 0.35 ) * gain
-Scene2D/SteinerChainRings.frag	audioSwell	main: vec3 col = famCol ( fh , 0.45 ) * 0.02 + famLight ( fh , 0.4 + 0.2 * outside , 0.6 ) * light * [glow]
-Scene2D/SteinerChainRings.frag	hueP	main: vec3 col = famCol ( fh , 0.45 ) * 0.02 + [famLight] ( fh , 0.4 + 0.2 * outside , 0.6 ) * light * glow
 Scene2D/StellatedStarFlight.frag	audioRolloff	main: col += ( famLight ( fh , 0.2 + 0.6 * hc , 0.15 ) * ge * 0.1 + [famLight] ( fh , 0.8 , 0.3 + 0.6 * warm ) * gc * 0.08 ) * fade
 Scene2D/StellatedStarFlight.frag	audioSwell	main: col += ( [famLight] ( fh , 0.2 + 0.6 * hc , 0.15 ) * ge * 0.1 + famLight ( fh , 0.8 , 0.3 + 0.6 * warm ) * gc * 0.08 ) * fade
 Scene2D/StellatedStarFlight.frag	audioSwell	main: float de = starEdges ( q / [sc] , tipR , m ) * sc - 0.02

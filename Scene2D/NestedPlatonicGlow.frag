@@ -36,7 +36,8 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
                                 ///< back).
@@ -434,7 +435,9 @@ void main()
         float d_tet = tetraEdges( R1 * q / 0.82 ) * 0.82;
         vec3  qi = R0 * q / 0.42;
         float d_in_a = innerSolid( qi, hk ) * 0.42, d_in_b = innerSolid( qi, hk + 1.0 ) * 0.42;
-        float d_in = min( d_in_a, d_in_b );
+        // the ray minds a solid only as long as it shines: the one that is out is out of the way as well
+        float d_in = min( d_in_a + 2.0 * smoothstep( 0.9, 1.0, hm ),
+                          d_in_b + 2.0 * ( 1.0 - smoothstep( 0.0, 0.1, hm ) ) );
         float fade = exp( -0.05 * t ) * smoothstep( 0.05, 0.5, t );
         float g_out = 1.0 / ( 1.0 + pow( max( d_out - edge, 0.0 ) * 55.0, 2.0 ) );
         float g_mid = 1.0 / ( 1.0 + pow( max( d_mid - edge, 0.0 ) * 55.0, 2.0 ) );

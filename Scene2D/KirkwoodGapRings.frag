@@ -33,7 +33,8 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
                                 ///< back).
@@ -141,12 +142,13 @@ void main()
     // (each ring of cells turns rigidly, at the pace of its middle, since 04.12.2026: at the pace of every radius the
     // cells of a ring 0.008 wide sheared apart without end -- some 8 radians across a ring after ten minutes, the
     // grains broken into slivers that shimmered; the rings still slide past one another as Kepler has them)
-    float om = wk / pow( ( floor( r / 0.008 ) + 0.5 ) * 0.008 + 0.1, 1.5 );
-    float aa = a + om * 3.0;
     float cell_r = floor( r / 0.008 );
-    float cell_a = floor( aa / 6.2831853 * ( r * 900.0 ) );
-    float h = hash21( vec2( cell_a, cell_r ) );
-    float cx = ( cell_a + 0.5 ) / ( r * 900.0 ) * 6.2831853 - om * 3.0;
+    float rc = ( cell_r + 0.5 ) * 0.008;
+    float om = mod( 3.0 * wk / pow( rc + 0.1, 1.5 ), 6.2831853 );
+    float count = floor( rc * 900.0 + 0.5 ); // a whole number of grains to every ring
+    float cell_a = floor( ( a + om ) / 6.2831853 * count );
+    float h = hash21( vec2( mod( cell_a, count ), cell_r ) );
+    float cx = ( cell_a + 0.5 ) / count * 6.2831853 - om;
     vec2  pc = ( cell_r + 0.5 ) * 0.008 * vec2( cos( cx ), sin( cx ) );
     vec3  c = imgLod( pc * 0.85 + 0.5, 1.0 );
     c = mix( vec3( luma( c ) ), c, 1.4 );

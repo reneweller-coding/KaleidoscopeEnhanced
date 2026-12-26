@@ -156,7 +156,7 @@ void main()
     // the slow loudness swell -- a mandala seen through a mandala.
     float inner_zoom = inner_z * ( 1.0 + 0.15 * audioSwell );
     vec2  ip = rot( -outer_a * 1.7 ) * ( op * inner_zoom );
-    vec2  iuv = kaleido( ip, sides_v * 0.5 ) * 0.9 + 0.5;
+    vec2  iuv = kaleido( ip, floor( sides_v * 0.5 + 0.5 ) ) * 0.9 + 0.5;
     float ib = bSmooth( iuv, px );
 
     // Structure from the field (not colour): the outer layer draws the bulk

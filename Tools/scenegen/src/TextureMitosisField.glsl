@@ -45,7 +45,7 @@ void main()
         // Grow (t 0..0.5), split (0.5..0.95), then the pair merges back into
         // one round cell right at the wrap, so the next cycle starts where
         // this one ended (the division axis changes only while merged).
-        float grow = smoothstep(0.0, 0.5, t);
+        float grow = smoothstep(0.0, 0.5, t) * (1.0 - smoothstep(0.88, 1.0, t));   // small again when the next cycle starts
         float sep = smoothstep(0.5, 0.95, t) * (1.0 - smoothstep(0.95, 1.0, t));
         float R = size * (0.85 + 0.25 * grow - 0.2 * sep);
         vec2 off = dir * sep * size * 0.95;

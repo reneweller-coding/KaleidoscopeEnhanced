@@ -120,7 +120,7 @@ void main()
     float res_flash = exp( -r * 8.0 ) * ( 1.0 + 3.5 * audioKick );
 
     // Palette assignment
-    float pal_angle = fract( total_phase * 0.159 + audioCentroid );
+    float pal_angle = fract( total_phase * 0.15915494 + audioCentroid );
     vec3  col_wave = imgPalette( pal_angle );
     vec3  col_grid = imgPalette( fract( pal_angle + 0.5 ) ) * 1.6;
 

@@ -32,12 +32,13 @@ void main()
     // (each ring of cells turns rigidly, at the pace of its middle, since 04.12.2026: at the pace of every radius the
     // cells of a ring 0.008 wide sheared apart without end -- some 8 radians across a ring after ten minutes, the
     // grains broken into slivers that shimmered; the rings still slide past one another as Kepler has them)
-    float om = wk / pow((floor(r / 0.008) + 0.5) * 0.008 + 0.1, 1.5);
-    float aa = a + om * 3.0;
     float cellR = floor(r / 0.008);
-    float cellA = floor(aa / 6.2831853 * (r * 900.0));
-    float h = hash21(vec2(cellA, cellR));
-    float cx = (cellA + 0.5) / (r * 900.0) * 6.2831853 - om * 3.0;
+    float rc = (cellR + 0.5) * 0.008;
+    float om = mod(3.0 * wk / pow(rc + 0.1, 1.5), 6.2831853);
+    float count = floor(rc * 900.0 + 0.5);                       // a whole number of grains to every ring
+    float cellA = floor((a + om) / 6.2831853 * count);
+    float h = hash21(vec2(mod(cellA, count), cellR));
+    float cx = (cellA + 0.5) / count * 6.2831853 - om;
     vec2 pc = (cellR + 0.5) * 0.008 * vec2(cos(cx), sin(cx));
     vec3 c = imgLod(pc * 0.85 + 0.5, 1.0);
     c = mix(vec3(luma(c)), c, 1.4);

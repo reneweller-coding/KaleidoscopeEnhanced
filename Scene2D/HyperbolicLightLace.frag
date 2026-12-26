@@ -41,11 +41,12 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSectionId; ///< Slot of the current song section in the analyzer's fingerprint store (-1: none yet).
 uniform float audioSectionPrev; ///< Slot of the previous song section.
-uniform float audioSectionAge;  ///< Seconds since the current song section began.
+uniform float audioSectionAge;  ///< Seconds since the current song section began (starts over at every change).
 uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
 
 uniform float laceP; ///< Lace knob: the threads' width, 0..1.
@@ -371,7 +372,9 @@ void main()
     float g_a = exp( -pow( d_a / ( px * lw ), 2.0 ) ) + 0.12 * exp( -d_a / ( px * lw * 8.0 ) );
     float g_b = exp( -pow( d_b / ( px * lw ), 2.0 ) ) + 0.12 * exp( -d_b / ( px * lw * 8.0 ) );
     float rim = 1.0 - smoothstep( 0.86, 1.0, length( z ) ); // the finest lace near the rim melts into a glow
-    vec3  col = famLight( fh, 0.3, 0.3 * g_a ) * g_a * ( 1.0 - m ) + famLight( fh, 0.6, 0.3 * g_b ) * g_b * m;
+    // the new part's lace comes in its own colour and takes on the one the old lace had
+    vec3 col = famLight( fh, 0.6, 0.3 * g_a ) * g_a * ( 1.0 - m )
+               + famLight( fh, mix( 0.3, 0.6, m ), 0.3 * g_b ) * g_b * m;
     col = col * rim + famCol( fh, 0.45 ) * ( 1.0 - rim ) * 0.15;
     col += famCol( fh, 0.5 ) * 0.012;
     finish( famExpose( col, 2.52, 1.00, 0.00, fh ) );

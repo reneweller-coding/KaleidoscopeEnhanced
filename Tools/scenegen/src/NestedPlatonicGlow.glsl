@@ -153,7 +153,8 @@ void main()
         float dTet = tetraEdges(R1 * q / 0.82) * 0.82;
         vec3 qi = R0 * q / 0.42;
         float dInA = innerSolid(qi, hk) * 0.42, dInB = innerSolid(qi, hk + 1.0) * 0.42;
-        float dIn = min(dInA, dInB);
+        // the ray minds a solid only as long as it shines: the one that is out is out of the way as well
+        float dIn = min(dInA + 2.0 * smoothstep(0.9, 1.0, hm), dInB + 2.0 * (1.0 - smoothstep(0.0, 0.1, hm)));
         float fade = exp(-0.05 * t) * smoothstep(0.05, 0.5, t);
         float gOut = 1.0 / (1.0 + pow(max(dOut - edge, 0.0) * 55.0, 2.0));
         float gMid = 1.0 / (1.0 + pow(max(dMid - edge, 0.0) * 55.0, 2.0));

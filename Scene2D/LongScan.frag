@@ -274,7 +274,7 @@ void main()
         float rail = ( 1.0 - smoothstep( 0.0008, 0.0008 + spx, abs( b.y + 0.011 ) ) ) * smoothstep( -spx, 0.0, b.x )
                      * ( 1.0 - smoothstep( 0.150, 0.150 + spx, b.x ) );
         col += ( ( j & 1 ) == 1 ? warm : cool ) * out_
-               * ( bar * 0.50 * ( 0.25 + 0.75 * now.z ) * heard( 2 * j ) + rail * 0.22 );
+               * ( bar * 0.50 * now.z * heard( 2 * j ) + rail * 0.22 );
     }
 
     // The glass: darker to its edges, the highlights rolled off.

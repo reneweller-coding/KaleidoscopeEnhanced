@@ -89,7 +89,8 @@ void main()
     float gA = exp(-pow(dA / (px * lw), 2.0)) + 0.12 * exp(-dA / (px * lw * 8.0));
     float gB = exp(-pow(dB / (px * lw), 2.0)) + 0.12 * exp(-dB / (px * lw * 8.0));
     float rim = 1.0 - smoothstep(0.86, 1.0, length(z));          // the finest lace near the rim melts into a glow
-    vec3 col = famLight(fh, 0.3, 0.3 * gA) * gA * (1.0 - m) + famLight(fh, 0.6, 0.3 * gB) * gB * m;
+    // the new part's lace comes in its own colour and takes on the one the old lace had
+    vec3 col = famLight(fh, 0.6, 0.3 * gA) * gA * (1.0 - m) + famLight(fh, mix(0.3, 0.6, m), 0.3 * gB) * gB * m;
     col = col * rim + famCol(fh, 0.45) * (1.0 - rim) * 0.15;
     col += famCol(fh, 0.5) * 0.012;
     finish(famExpose(col, 2.52, 1.00, 0.00, fh));

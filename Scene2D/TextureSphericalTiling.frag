@@ -37,12 +37,13 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSpread;    ///< Spectral spread, 0..1.
+uniform float audioSpread;    ///< Spectral spread, 0..1 (0 a single tone .. 1 the whole range).
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioMode;      ///< Mode of the music: 0 minor .. 1 major.
-uniform float audioHigh;      ///< High band level, 0..1.
+uniform float audioHigh;      ///< High band level (above 6 kHz), 0..1.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 
 uniform float facetP;  ///< Facet knob: facets, 0..1.
@@ -254,7 +255,7 @@ void main()
     vec2  fid = vec2( li, mod( lo, n_lon ) );
     // Facet normal: flat per facet (mirror-ball look).
     float flat_ = hash21( fid + cid );
-    vec2  fuv = vec2( ( lo + 0.5 ) / n_lon, ( li + 0.5 ) / nf );
+    vec2  fuv = vec2( ( fid.y + 0.5 ) / n_lon, ( li + 0.5 ) / nf );
     vec3  ph = imgLod( fuv * 0.8 + hash22( cid ) * 0.5, 2.0 );
     vec3  photo_c = mix( ph, glowColour( ph, fid, hueP * 0.159 ), 0.3 );
     vec3  L = normalize( vec3( -0.5, 0.6, 0.65 ) );

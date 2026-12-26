@@ -137,19 +137,21 @@ void main()
     // [0, s_k] of ages; layers fade in and out with their apparent size.
     vec3  col = vec3( 0.0 );
     float wsum = 0.0;
-    for ( int k = -1; k <= 2; ++k )
+    // (everything of a layer follows from its size on the screen, so that the round ends as it began)
+    for ( int k = -2; k <= 1; ++k )
     {
         float ls = zf + float( k ) * L;              // log apparent scale
         float S = 0.9 * exp( ls );                   // apparent half-size on screen of this layer's square
         vec2  uvk = ( q + vec2( S ) ) / ( 2.0 * S ); // 0..1 across the layer's square
         float inside = step( 0.0, uvk.x ) * step( uvk.x, 1.0 ) * step( 0.0, uvk.y ) * step( uvk.y, 1.0 );
-        float age_a = uvk.x * fill * exp( -float( k ) * L ) * 0.25; // this layer spans a quarter^k of the ring
-        float age_b = uvk.y * fill * exp( -float( k ) * L ) * 0.25;
+        float span = fill * min( exp( -ls ), 4.0 ) * 0.25; // the larger it is, the shorter the time it spans
+        float age_a = uvk.x * span;
+        float age_b = uvk.y * span;
         float sim = ssm( age_a, age_b );
         float w = clamp( 1.0 - abs( ls ) / ( 1.5 * L ), 0.0, 1.0 ) * inside;
         float sim_a = smoothstep( 0.15, 0.95, sim );
         vec3  layer_col = mix( heat( sim_a ),
-                               heat( sim_a ) * imgPalette( hue * 0.159 + 0.15 + 0.2 * float( k + 1 ) ) * 1.8, 0.15 )
+                               heat( sim_a ) * imgPalette( hue * 0.159 + 0.15 + 0.2 * ( ls / L + 1.0 ) ) * 1.8, 0.15 )
                           * 1.3;
         // Each cell a soft tile: the matrix as a glowing mosaic.
         vec2 tf = abs( fract( uvk * 32.0 ) - 0.5 );

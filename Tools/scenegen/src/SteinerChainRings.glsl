@@ -30,7 +30,7 @@ vec4 chain(vec2 w, float n, float roll, float px)
 {
     float s = sin(3.14159265 / n);
     float d = 1.0 / (1.0 + s), rho = s * d, r1 = d - rho;
-    float k = floor((atan(w.y, w.x) - roll) * n / 6.2831853 + 0.5);
+    float k = mod(floor((atan(w.y, w.x) - roll) * n / 6.2831853 + 0.5), n); // (one number per circle, all the way round)
     float ak = roll + 6.2831853 * k / n;
     vec2 c = d * vec2(cos(ak), sin(ak));
     float dc = abs(length(w - c) - rho);

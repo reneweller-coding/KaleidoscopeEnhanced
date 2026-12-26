@@ -33,7 +33,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 
@@ -153,14 +154,15 @@ void main()
     vec2  ax = vec2( cos( ang ), sin( ang ) );
     vec2  nx = vec2( -ax.y, ax.x );
     float cyc = fract( 0.012 * audioAdvance + 0.02 * sceneTime );
-    float front = ( cyc * 1.4 - 0.7 ) * asp * 0.8;
+    float front = ( cyc * 1.7 - 0.85 ) * asp * 0.8; // from beyond one corner to beyond the other
     float u = dot( p, ax ) - front;
     float v = dot( p, nx );
     float zone = 0.12 + 0.3 * clamp( audioSwell, 0.0, 1.0 );
     float fs = 5.0 + 22.0 * clamp( sizeP, 0.0, 1.0 );
     float f = 1.0 - abs( fbm( vec2( v * fs, u * fs * 0.15 + 3.0 ) ) - 0.5 ) * 2.0;
     float f2 = valueNoise2( vec2( v * fs * 3.0, u * 4.0 ) );
-    float peeled = smoothstep( 0.0, 0.05, -u );
+    // the pulled print takes ink again before the next pull starts
+    float peeled = smoothstep( 0.0, 0.05, -u ) * ( 1.0 - smoothstep( 0.85, 1.0, cyc ) );
     float depth = clamp( -u / zone, 0.0, 1.5 );
     float thr = mix( 0.25, 0.85, clamp( depth, 0.0, 1.0 ) );
     float keep = smoothstep( thr + 0.1, thr - 0.02, f * 0.8 + f2 * 0.3 );
